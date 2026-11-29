@@ -376,12 +376,16 @@ def main():
             # A missing directory must fail in the driver before a stage can run.
             for failing in (work / "missing", fixture):
                 bad_env = dict(env, TMPDIR=str(failing))
-                result = subprocess.run([str(ack), "-mlinux386", "-ansi", "-c", str(fixture)],
+                result = subprocess.run([str(ack), "-mlinux386", "-ansi", "-c", "-o",
+                                         str(work / "unexpected.o"), str(fixture)],
                                         env=bad_env, text=True, capture_output=True, timeout=10)
-                if result.returncode == 0 or "cannot create temporary file" not in result.stderr:
-                    raise RuntimeError(f"missing/non-directory TMPDIR did not fail clearly: {result.stderr}")
-                if str(failing) not in result.stderr:
-                    raise RuntimeError("temporary-file diagnostic omitted the selected path")
+                # The inherited DEBUG driver routes diagnostics to stdout.
+                diagnostic = result.stdout + result.stderr
+                if result.returncode == 0 or "cannot create temporary file" not in diagnostic:
+                    raise RuntimeError("missing/non-directory TMPDIR did not fail clearly: "
+                                       f"exit={result.returncode}\nstdout={result.stdout}\nstderr={result.stderr}")
+                if str(failing) not in diagnostic:
+                    raise RuntimeError("temporary-file diagnostic omitted the selected path: " + diagnostic)
             if list(tempdir.iterdir()):
                 raise RuntimeError(f"compiler left temporary files: {list(tempdir.iterdir())}")
             print("ACK driver: PASS (default/-O6 link; missing/non-directory failures)", flush=True)
