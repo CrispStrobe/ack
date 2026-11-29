@@ -18,6 +18,9 @@
 
 typedef struct { int quot, rem; } div_t;
 typedef struct { long quot, rem; } ldiv_t;
+#if _EM_LLSIZE == 8
+typedef struct { long long quot, rem; } lldiv_t;
+#endif
 
 extern double atof(const char *_nptr);
 extern int atoi(const char *_nptr);
@@ -49,6 +52,12 @@ extern int abs(int _j);
 extern div_t div(int _numer, int _denom);
 extern long labs(long _j);
 extern ldiv_t ldiv(long _numer, long _denom);
+#if _EM_LLSIZE == 8
+extern long long strtoll(const char *_nptr, char **_endptr, int _base);
+extern unsigned long long strtoull(const char *_nptr, char **_endptr, int _base);
+extern long long llabs(long long _j);
+extern lldiv_t lldiv(long long _numer, long long _denom);
+#endif
 extern int mblen(const char *_s, size_t _n);
 extern int mbtowc(wchar_t *_pwc, const char *_s, size_t _n);
 extern int wctomb(char *_s, wchar_t _wchar);

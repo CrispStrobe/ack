@@ -20,7 +20,7 @@ for platform in linux386 linux68k; do
         fi
         directory="$output/$platform/$optimization"
         mkdir -p "$directory"
-        for fixture in cuf64/cuf64 printf/printf-ll; do
+        for fixture in cuf64/cuf64 printf/printf-ll inttypes/inttypes inttypes/conversions inttypes/scanf; do
             name=${fixture##*/}
             binary="$directory/$name"
             echo "Checking $fixture on $platform ($optimization)"
@@ -39,5 +39,18 @@ for platform in linux386 linux68k; do
             fi
         done
     done
+done
+
+# Header expressions must also be valid under the real target type model.
+# These checks only produce objects, including on the two 16-bit routes.
+for platform in linux386 linux68k msdos86 cpm; do
+    directory="$output/$platform/headers"
+    mkdir -p "$directory"
+    if ! timeout 60s "$ACK" -m"$platform" -ansi -c \
+            -o "$directory/limits.o" tests/inttypes/limits.c >"$directory/limits.compile.log" 2>&1; then
+        cat "$directory/limits.compile.log"
+        echo "FAIL: integer limit headers on $platform"
+        failed=1
+    fi
 done
 exit "$failed"

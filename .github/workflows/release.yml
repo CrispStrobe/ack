@@ -70,6 +70,9 @@ jobs:
           python3 tests/frontend/check.py --ack .obj/staging/bin/ack --platform linux68k --runner qemu-m68k
           python3 scripts/test-brickwright-smoke.py
           python3 scripts/test-brickwright-basic-for.py
+          python3 scripts/test-stdlib-conversions.py
+          python3 scripts/test-native-numerics.py
+          python3 tests/inttypes/check-native.py
           python3 scripts/brickwright-smoke.py --ack .obj/staging/bin/ack
       - name: Package Linux compiler
         run: python3 scripts/package-release.py --staging .obj/staging --host linux-x86_64 --version "$RELEASE_VERSION"

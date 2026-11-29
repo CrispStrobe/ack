@@ -1,0 +1,413 @@
+{
+  "observedDate": "2026-11-29",
+  "phase": "initial audit inventory",
+  "repository": "https://github.com/CrispStrobe/ack",
+  "upstream": "https://github.com/davidgiven/ack",
+  "forkHead": "e1fe53f9305e1bdd5b7a6c5c3191d2b2ce469712",
+  "upstreamHead": "f735f09412f2a6902dfd815b1be36ba8c3ac294e",
+  "initialOpenPullRequests": 0,
+  "initialMergedPullRequests": 12,
+  "branches": [
+    {
+      "name": "agonmos",
+      "sha": "4664e0c6080c619c899e78a0b8469dbd53bc4d44",
+      "upstreamSha": "4664e0c6080c619c899e78a0b8469dbd53bc4d44",
+      "classification": "unchanged upstream history"
+    },
+    {
+      "name": "base_for_orca_with_refs",
+      "sha": "07074bc2ea09134a66d24d491a1965ee0578771b",
+      "upstreamSha": "07074bc2ea09134a66d24d491a1965ee0578771b",
+      "classification": "unchanged upstream history"
+    },
+    {
+      "name": "buildsystem",
+      "sha": "8c94b1316c14e5ad98d8518e2f9c6f25d1566f5f",
+      "upstreamSha": "8c94b1316c14e5ad98d8518e2f9c6f25d1566f5f",
+      "classification": "unchanged upstream history"
+    },
+    {
+      "name": "ci/scoped-qualification-20261129",
+      "sha": "ab6bae01b54a7b09fe48f3aecf4c766eafa66dcb",
+      "upstreamSha": null,
+      "classification": "fork work already merged into baseline"
+    },
+    {
+      "name": "codex/ack-language-plan-20261129",
+      "sha": "3c843306b4645dad1a56c3616bcba8689bc03169",
+      "upstreamSha": null,
+      "classification": "fork work already merged into baseline"
+    },
+    {
+      "name": "default",
+      "sha": "e1fe53f9305e1bdd5b7a6c5c3191d2b2ce469712",
+      "upstreamSha": "f735f09412f2a6902dfd815b1be36ba8c3ac294e",
+      "classification": "fork baseline"
+    },
+    {
+      "name": "dist2",
+      "sha": "3f3bddef8fbb49521dbe72a585c32cd62984f77f",
+      "upstreamSha": "3f3bddef8fbb49521dbe72a585c32cd62984f77f",
+      "classification": "unchanged upstream history"
+    },
+    {
+      "name": "distr2",
+      "sha": "8d7ceb6d6ccc4f503db9ff65babc6be102799692",
+      "upstreamSha": "8d7ceb6d6ccc4f503db9ff65babc6be102799692",
+      "classification": "unchanged upstream history"
+    },
+    {
+      "name": "distr3",
+      "sha": "42e84d8dd2b6a2a7214d811f58bc2634b8edeb2f",
+      "upstreamSha": "42e84d8dd2b6a2a7214d811f58bc2634b8edeb2f",
+      "classification": "unchanged upstream history"
+    },
+    {
+      "name": "dtrg-6502",
+      "sha": "ee7bc0d5886a19e6ecaaa647fb4b6baa93917724",
+      "upstreamSha": "ee7bc0d5886a19e6ecaaa647fb4b6baa93917724",
+      "classification": "unchanged upstream history"
+    },
+    {
+      "name": "dtrg-8080",
+      "sha": "63638bce98df08f84d248b0132763c155c5d8e36",
+      "upstreamSha": "63638bce98df08f84d248b0132763c155c5d8e36",
+      "classification": "unchanged upstream history"
+    },
+    {
+      "name": "dtrg-a68s",
+      "sha": "a450193bf60360b8b23c2ef81349ffa50f2fed89",
+      "upstreamSha": "a450193bf60360b8b23c2ef81349ffa50f2fed89",
+      "classification": "unchanged upstream history"
+    },
+    {
+      "name": "dtrg-ab",
+      "sha": "a71bef0febc4bb219d4c2ab432fdecde3268a734",
+      "upstreamSha": "a71bef0febc4bb219d4c2ab432fdecde3268a734",
+      "classification": "unchanged upstream history"
+    },
+    {
+      "name": "dtrg-b",
+      "sha": "be3865ce3dfaad1d751d81908bfc1a80f8545741",
+      "upstreamSha": "be3865ce3dfaad1d751d81908bfc1a80f8545741",
+      "classification": "unchanged upstream history"
+    },
+    {
+      "name": "dtrg-bcectomy",
+      "sha": "a7b0d7a473e99da686def22f00cb9f18ca9a82a8",
+      "upstreamSha": "a7b0d7a473e99da686def22f00cb9f18ca9a82a8",
+      "classification": "unchanged upstream history"
+    },
+    {
+      "name": "dtrg-buildfailures",
+      "sha": "d568ffc5d09d6671ac9411b4e5e6151722dce8da",
+      "upstreamSha": "d568ffc5d09d6671ac9411b4e5e6151722dce8da",
+      "classification": "unchanged upstream history"
+    },
+    {
+      "name": "dtrg-clang",
+      "sha": "e6396f02a536fb015a2b557c1dabc00d8cad8a62",
+      "upstreamSha": "e6396f02a536fb015a2b557c1dabc00d8cad8a62",
+      "classification": "unchanged upstream history"
+    },
+    {
+      "name": "dtrg-cleanup",
+      "sha": "7cdd15259cd5f642f52e1af930914cd8f6b3bb98",
+      "upstreamSha": "7cdd15259cd5f642f52e1af930914cd8f6b3bb98",
+      "classification": "unchanged upstream history"
+    },
+    {
+      "name": "dtrg-cpp",
+      "sha": "4eb48b4274200698d54be839a5056fb83317009a",
+      "upstreamSha": "4eb48b4274200698d54be839a5056fb83317009a",
+      "classification": "unchanged upstream history"
+    },
+    {
+      "name": "dtrg-fixes",
+      "sha": "292e97c873291058dc7219814af956cdd6fdfb0f",
+      "upstreamSha": "292e97c873291058dc7219814af956cdd6fdfb0f",
+      "classification": "unchanged upstream history"
+    },
+    {
+      "name": "dtrg-graphcolouring",
+      "sha": "0ee1bb575ec0926f3eca14edfcb76f10a35e3dae",
+      "upstreamSha": "0ee1bb575ec0926f3eca14edfcb76f10a35e3dae",
+      "classification": "unchanged upstream history"
+    },
+    {
+      "name": "dtrg-grind",
+      "sha": "7765383b60bf8abc7b16bbba974e96c5e5e59d79",
+      "upstreamSha": "7765383b60bf8abc7b16bbba974e96c5e5e59d79",
+      "classification": "unchanged upstream history"
+    },
+    {
+      "name": "dtrg-installer",
+      "sha": "c2ae9be491f7e37387a879b1ff04ee17700c37f2",
+      "upstreamSha": "c2ae9be491f7e37387a879b1ff04ee17700c37f2",
+      "classification": "unchanged upstream history"
+    },
+    {
+      "name": "dtrg-itoa",
+      "sha": "07a0fd423189c951c297fe15294a4696bb44b031",
+      "upstreamSha": "07a0fd423189c951c297fe15294a4696bb44b031",
+      "classification": "unchanged upstream history"
+    },
+    {
+      "name": "dtrg-minixst",
+      "sha": "64836c7ce812f4b36908b9acf1c4323f0fa75445",
+      "upstreamSha": "64836c7ce812f4b36908b9acf1c4323f0fa75445",
+      "classification": "unchanged upstream history"
+    },
+    {
+      "name": "dtrg-osx",
+      "sha": "a463f96a0df4700ff5869b7a21fafac796e55b7f",
+      "upstreamSha": "a463f96a0df4700ff5869b7a21fafac796e55b7f",
+      "classification": "unchanged upstream history"
+    },
+    {
+      "name": "dtrg-pc86",
+      "sha": "17a39ab1505e289f31d0ee91b09f9ee6939e456a",
+      "upstreamSha": "17a39ab1505e289f31d0ee91b09f9ee6939e456a",
+      "classification": "unchanged upstream history"
+    },
+    {
+      "name": "dtrg-pcc",
+      "sha": "bdea2b175301d70788bfa4e9b685dc0f23ac6f13",
+      "upstreamSha": "bdea2b175301d70788bfa4e9b685dc0f23ac6f13",
+      "classification": "unchanged upstream history"
+    },
+    {
+      "name": "dtrg-powerpc",
+      "sha": "f83223158848ed87c09068b4be51972ef52df88a",
+      "upstreamSha": "f83223158848ed87c09068b4be51972ef52df88a",
+      "classification": "unchanged upstream history"
+    },
+    {
+      "name": "dtrg-simplify",
+      "sha": "cea6b9a140c93f947d4e6071204f064bfd184094",
+      "upstreamSha": "cea6b9a140c93f947d4e6071204f064bfd184094",
+      "classification": "unchanged upstream history"
+    },
+    {
+      "name": "dtrg-spectrum",
+      "sha": "2b79a9bd85ea33b5e23b4e1a214b49a36dc09e67",
+      "upstreamSha": "2b79a9bd85ea33b5e23b4e1a214b49a36dc09e67",
+      "classification": "unchanged upstream history"
+    },
+    {
+      "name": "dtrg-warnings",
+      "sha": "485b77017f1dd900f74162965b24388e03af72ff",
+      "upstreamSha": "485b77017f1dd900f74162965b24388e03af72ff",
+      "classification": "unchanged upstream history"
+    },
+    {
+      "name": "dtrg-windowsd",
+      "sha": "96e06efefa39b7ccfa77e9d39129b8a2678ddc22",
+      "upstreamSha": "96e06efefa39b7ccfa77e9d39129b8a2678ddc22",
+      "classification": "unchanged upstream history"
+    },
+    {
+      "name": "dtrg-z80",
+      "sha": "7085141d4b796739a2eefced9912f04c4e4a11c2",
+      "upstreamSha": "7085141d4b796739a2eefced9912f04c4e4a11c2",
+      "classification": "unchanged upstream history"
+    },
+    {
+      "name": "ez80",
+      "sha": "bd4ae38ac268ff284cd53534713866c63f2b0711",
+      "upstreamSha": "bd4ae38ac268ff284cd53534713866c63f2b0711",
+      "classification": "unchanged upstream history"
+    },
+    {
+      "name": "gh-pages",
+      "sha": "840b61fe58561380dcd2a5174a3c6c98bfe17038",
+      "upstreamSha": "840b61fe58561380dcd2a5174a3c6c98bfe17038",
+      "classification": "unchanged upstream history"
+    },
+    {
+      "name": "hs",
+      "sha": "f02016aac6d8e277800fa472d9000232ad1555a0",
+      "upstreamSha": "f02016aac6d8e277800fa472d9000232ad1555a0",
+      "classification": "unchanged upstream history"
+    },
+    {
+      "name": "kernigh-linuxppc",
+      "sha": "12643f17401f031f7301af9c373d44b51bbe28ab",
+      "upstreamSha": "12643f17401f031f7301af9c373d44b51bbe28ab",
+      "classification": "unchanged upstream history"
+    },
+    {
+      "name": "kernigh-osx",
+      "sha": "6cbea83f7f969910b97e283297a83979634da190",
+      "upstreamSha": "6cbea83f7f969910b97e283297a83979634da190",
+      "classification": "unchanged upstream history"
+    },
+    {
+      "name": "kernigh-pr",
+      "sha": "12643f17401f031f7301af9c373d44b51bbe28ab",
+      "upstreamSha": "12643f17401f031f7301af9c373d44b51bbe28ab",
+      "classification": "unchanged upstream history"
+    },
+    {
+      "name": "kernigh-pr-osx",
+      "sha": "3fe285f8f8fcff0fd32de4c971400503d72158e0",
+      "upstreamSha": "3fe285f8f8fcff0fd32de4c971400503d72158e0",
+      "classification": "unchanged upstream history"
+    },
+    {
+      "name": "kernigh-stdc",
+      "sha": "760da1f421a2fd5f35fdc597dd389dcd332a8c5a",
+      "upstreamSha": "760da1f421a2fd5f35fdc597dd389dcd332a8c5a",
+      "classification": "unchanged upstream history"
+    },
+    {
+      "name": "less_self_calls",
+      "sha": "b7441b123e4e5a5ab0da8bc98aa228af7da61038",
+      "upstreamSha": "b7441b123e4e5a5ab0da8bc98aa228af7da61038",
+      "classification": "unchanged upstream history"
+    },
+    {
+      "name": "llgen-1-0",
+      "sha": "5cb054f106ba6c7b6db357607c2719c6dba94900",
+      "upstreamSha": "5cb054f106ba6c7b6db357607c2719c6dba94900",
+      "classification": "unchanged upstream history"
+    },
+    {
+      "name": "mcg2",
+      "sha": "f7265a4c5c2a315f7f8c3469dd7134d7cb1f2c03",
+      "upstreamSha": "f7265a4c5c2a315f7f8c3469dd7134d7cb1f2c03",
+      "classification": "unchanged upstream history"
+    },
+    {
+      "name": "no_marshalling_hooks_branch",
+      "sha": "2bef92cf9784d13d1a169f8bf0720a964929a441",
+      "upstreamSha": "2bef92cf9784d13d1a169f8bf0720a964929a441",
+      "classification": "unchanged upstream history"
+    },
+    {
+      "name": "oct-1",
+      "sha": "dc2a339e09386c2952c802ae1095c8d47ddac8e7",
+      "upstreamSha": "dc2a339e09386c2952c802ae1095c8d47ddac8e7",
+      "classification": "unchanged upstream history"
+    },
+    {
+      "name": "pcc-import",
+      "sha": "c769bdecf8c5bc9f5dc3bf8cbbe2f060727590a0",
+      "upstreamSha": "c769bdecf8c5bc9f5dc3bf8cbbe2f060727590a0",
+      "classification": "unchanged upstream history"
+    },
+    {
+      "name": "release-5-6",
+      "sha": "cf1a80ecb6f216fd01d58ce8020bdec4d24da1e7",
+      "upstreamSha": "cf1a80ecb6f216fd01d58ce8020bdec4d24da1e7",
+      "classification": "unchanged upstream history"
+    },
+    {
+      "name": "release-6-0-pre-1",
+      "sha": "2d80c1d2c81660d3d68d93549990cafa74943747",
+      "upstreamSha": "2d80c1d2c81660d3d68d93549990cafa74943747",
+      "classification": "unchanged upstream history"
+    },
+    {
+      "name": "release-6-0-pre-3",
+      "sha": "58e5e12eadb9f3e70b99859a15919dc13b3da081",
+      "upstreamSha": "58e5e12eadb9f3e70b99859a15919dc13b3da081",
+      "classification": "unchanged upstream history"
+    },
+    {
+      "name": "release-6-0-pre-4",
+      "sha": "7273130b4cfff9a29b6bdcc89b09fac135cb6804",
+      "upstreamSha": "7273130b4cfff9a29b6bdcc89b09fac135cb6804",
+      "classification": "unchanged upstream history"
+    },
+    {
+      "name": "saniya_data_parallel_version",
+      "sha": "c424e6b650349b7f8244a7222749cca426015b59",
+      "upstreamSha": "c424e6b650349b7f8244a7222749cca426015b59",
+      "classification": "unchanged upstream history"
+    },
+    {
+      "name": "stable_2",
+      "sha": "fd651d83be3fa22649ab10fb1f50532668bffa84",
+      "upstreamSha": "fd651d83be3fa22649ab10fb1f50532668bffa84",
+      "classification": "unchanged upstream history"
+    },
+    {
+      "name": "unlabeled-1.1.1",
+      "sha": "b6ff056a52629fe6f4583483c4796ca9a5080404",
+      "upstreamSha": "b6ff056a52629fe6f4583483c4796ca9a5080404",
+      "classification": "unchanged upstream history"
+    },
+    {
+      "name": "unlabeled-1.2.1",
+      "sha": "8f5c67b2255d7f469033eb97e8cb520b67845af8",
+      "upstreamSha": "8f5c67b2255d7f469033eb97e8cb520b67845af8",
+      "classification": "unchanged upstream history"
+    },
+    {
+      "name": "unlabeled-2.1.1",
+      "sha": "b353cb77515adb3ad5ad74bf4e53637f829ae148",
+      "upstreamSha": "b353cb77515adb3ad5ad74bf4e53637f829ae148",
+      "classification": "unchanged upstream history"
+    },
+    {
+      "name": "unlabeled-2.2.1",
+      "sha": "b41a45cd26e107dac4f4404b987e8a6ddb8a8918",
+      "upstreamSha": "b41a45cd26e107dac4f4404b987e8a6ddb8a8918",
+      "classification": "unchanged upstream history"
+    },
+    {
+      "name": "unlabeled-2.4.1",
+      "sha": "0bebc8f2de28cadfc6205b630a8d47fa8ad6059a",
+      "upstreamSha": "0bebc8f2de28cadfc6205b630a8d47fa8ad6059a",
+      "classification": "unchanged upstream history"
+    },
+    {
+      "name": "unlabeled-2.6.1",
+      "sha": "eebf6cca3322ece615988f0679dfdb15faae72f0",
+      "upstreamSha": "eebf6cca3322ece615988f0679dfdb15faae72f0",
+      "classification": "unchanged upstream history"
+    },
+    {
+      "name": "unlabeled-2.8.1",
+      "sha": "1535c43648423eeedd4ff06cc1af3fe7e0efe2b1",
+      "upstreamSha": "1535c43648423eeedd4ff06cc1af3fe7e0efe2b1",
+      "classification": "unchanged upstream history"
+    },
+    {
+      "name": "unlabeled-2.17.1",
+      "sha": "2be9641058b125af16bbc052fb11ede31329d68b",
+      "upstreamSha": "2be9641058b125af16bbc052fb11ede31329d68b",
+      "classification": "unchanged upstream history"
+    },
+    {
+      "name": "windows",
+      "sha": "b1e928be1613af93e35d1bf838f33d097b896b56",
+      "upstreamSha": "b1e928be1613af93e35d1bf838f33d097b896b56",
+      "classification": "unchanged upstream history"
+    },
+    {
+      "name": "zu2-emu6800",
+      "sha": "e2b8397041a0653093389c65564007c6e614df41",
+      "upstreamSha": "e2b8397041a0653093389c65564007c6e614df41",
+      "classification": "unchanged upstream history"
+    },
+    {
+      "name": "zzz-old-reloppc",
+      "sha": "34bfd8a81495f9ad793ba8f028e5ee3f085e9e87",
+      "upstreamSha": "34bfd8a81495f9ad793ba8f028e5ee3f085e9e87",
+      "classification": "unchanged upstream history"
+    }
+  ],
+  "subsequentWork": [
+    {
+      "pullRequest": 13,
+      "head": "47210a44a23256781683a2d7d3a60e49b29b61ca",
+      "description": "Integer-library work opened during audit; preserve as integration parent and review fixes."
+    },
+    {
+      "pullRequest": 14,
+      "description": "Audit and development-plan integration into newly created main."
+    }
+  ]
+}

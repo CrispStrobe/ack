@@ -29,7 +29,7 @@ jobs:
       - name: build ACK
         id: build
         run: make
-      - name: Run bounded conversion and printf regressions
+      - name: Run bounded numeric and integer-library regressions
         run: bash scripts/check-c-runtime.sh
       - name: Check C frontend and BASIC on i386
         if: ${{ !cancelled() && steps.build.outcome == 'success' }}
