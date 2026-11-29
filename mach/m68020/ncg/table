@@ -4855,6 +4855,8 @@ with D_REG STACK
 	fsub_l {const,0-2147483648},%a
 	1:
 	fmove_d %a,{pre_dec4,sp}
+pat loc loc cuf $1==8 && $2==8		leaving loc 8 cal ".cuf64"
+pat loc loc cuf $1==8 && $2==4		leaving loc 8 cal ".cuf64f" asp 4
 pat loc loc cfi $1==4 && $2==4
 with FS_REG
     uses D_REG

@@ -1,6 +1,6 @@
 .define .adf4, .adf8, .sbf4, .sbf8, .mlf4, .mlf8, .dvf4, .dvf8
 .define .ngf4, .ngf8, .fif4, .fif8, .fef4, .fef8
-.define .cif4, .cif8, .cuf4, .cuf8, .cfi, .cfu, .cff4, .cff8
+.define .cif4, .cif8, .cuf4, .cuf8, .cuf64, .cuf64f, .cfi, .cfu, .cff4, .cff8
 .define .cmf4, .cmf8
 .sect .text
 .sect .rom
@@ -11,6 +11,9 @@
 
 !	Implement interface to floating point package for M68881
 
+	.sect .rom
+big2p32:
+	.data4	0x4f800000
 	.sect .text
 .adf4:
 	move.l	(sp)+,a0
@@ -182,6 +185,44 @@
 	move.l	(sp)+,a0
 	fmove.l	(4,sp),fp0
 	fmove.d	fp0,(sp)
+	jmp	(a0)
+
+
+! Convert an unsigned 64-bit integer (big-endian: high at 4(sp),
+! low at 8(sp)) to a double. The result overwrites the source.
+.cuf64:
+	move.l	(sp)+,a0
+	fmove.l	(4,sp),fp0
+	tst.l	(4,sp)
+	bge	1f
+	fadd.s	(big2p32),fp0
+1:
+	fmul.s	(big2p32),fp0
+	fmove.l	(8,sp),fp1
+	tst.l	(8,sp)
+	bge	2f
+	fadd.s	(big2p32),fp1
+2:
+	fadd	fp1,fp0
+	fmove.d	fp0,(4,sp)
+	jmp	(a0)
+
+! Same, but produce a single at 8(sp); the caller drops the high word.
+.cuf64f:
+	move.l	(sp)+,a0
+	fmove.l	(4,sp),fp0
+	tst.l	(4,sp)
+	bge	1f
+	fadd.s	(big2p32),fp0
+1:
+	fmul.s	(big2p32),fp0
+	fmove.l	(8,sp),fp1
+	tst.l	(8,sp)
+	bge	2f
+	fadd.s	(big2p32),fp1
+2:
+	fadd	fp1,fp0
+	fmove.s	fp0,(8,sp)
 	jmp	(a0)
 
 .cuf4:
