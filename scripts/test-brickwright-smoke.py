@@ -8,10 +8,11 @@ import io
 import json
 from pathlib import Path
 import sys
+import subprocess
 import tempfile
 import unittest
 
-from brickwright_provenance import staged_inventory
+from brickwright_provenance import BUILD_PRODUCTS, source_metadata, staged_inventory
 
 sys.dont_write_bytecode = True
 SPEC = importlib.util.spec_from_file_location("smoke", Path(__file__).with_name("brickwright-smoke.py"))
@@ -90,6 +91,37 @@ class Receipts(unittest.TestCase):
         library.write_bytes(b"different runtime")
         with self.assertRaisesRegex(ValueError, "staged toolchain does not match"):
             self.compile()
+
+    def test_build_products_do_not_change_identity_without_gitignore(self):
+        checkout = self.root / "old-compiler"
+        checkout.mkdir()
+        subprocess.run(["git", "init", "--quiet", str(checkout)], check=True)
+        subprocess.run(["git", "-C", str(checkout), "remote", "add", "origin",
+                        "https://github.com/CrispStrobe/ack.git"], check=True)
+        source = checkout / "source.c"
+        source.write_text("int value = 1;\n")
+        subprocess.run(["git", "-C", str(checkout), "add", "source.c"], check=True)
+        subprocess.run(["git", "-C", str(checkout), "-c", "user.name=Receipt Test",
+                        "-c", "user.email=receipt-test@example.invalid", "commit", "--quiet",
+                        "-m", "source fixture"], check=True)
+        before = source_metadata(checkout, excluded_paths=BUILD_PRODUCTS)
+        (checkout / ".obj").mkdir()
+        (checkout / ".obj" / "compiler.o").write_bytes(b"generated object")
+        (checkout / ".ninja_log").write_text("generated log\n")
+        (checkout / "compile_commands.json").write_text("[]\n")
+        after = source_metadata(checkout, excluded_paths=BUILD_PRODUCTS)
+        self.assertEqual(before["sha256"], after["sha256"])
+        self.assertFalse(after["dirty"])
+        self.assertEqual(after["excludedPaths"], list(BUILD_PRODUCTS))
+        # Excluding products must not weaken detection of real untracked inputs
+        # or edits to existing source files.
+        (checkout / "extra.c").write_text("int extra = 2;\n")
+        untracked = source_metadata(checkout, excluded_paths=BUILD_PRODUCTS)
+        self.assertNotEqual(before["sha256"], untracked["sha256"])
+        self.assertTrue(untracked["dirty"])
+        source.write_text("int value = 3;\n")
+        changed = source_metadata(checkout, excluded_paths=BUILD_PRODUCTS)
+        self.assertNotEqual(untracked["sha256"], changed["sha256"])
 
 
 if __name__ == "__main__":

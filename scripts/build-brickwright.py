@@ -10,7 +10,7 @@ import shutil
 import subprocess
 import sys
 
-from brickwright_provenance import sha256, source_metadata, staged_inventory
+from brickwright_provenance import BUILD_PRODUCTS, sha256, source_metadata, staged_inventory
 
 
 def main():
@@ -40,8 +40,6 @@ def main():
         parser.error("upstream PLATS configuration changed; review before building")
     build = source / ".obj" / "brickwright"
     build.mkdir(parents=True, exist_ok=True)
-    temporary = build / "tmp"
-    temporary.mkdir(exist_ok=True)
     (build / "Makefile").write_text(makefile)
     staging = build / "staging"
     receipt_path = staging / "share" / "ack" / "brickwright-build.json"
@@ -50,14 +48,14 @@ def main():
     command = ["make", "-f", ".obj/brickwright/Makefile", "OBJ=.obj/brickwright",
                "DEFAULT_PLATFORM=msdos86", "PREFIX=" + str(staging), "LUA=" + lua,
                "PYTHON=" + sys.executable, "NINJA=ninja -j" + str(args.jobs), "+compiler"]
-    # LLgen reads TMP; other host tools read TMPDIR.
-    environment = dict(os.environ, TMPDIR=str(temporary), TMP=str(temporary))
-    source_before = source_metadata(source)
-    subprocess.run(command, cwd=source, check=True, env=environment)
+    # Preserve the host temporary-directory policy. In particular, do not point
+    # TMP into this checkout: upstream bubblewrap hides it behind a rule sandbox.
+    source_before = source_metadata(source, excluded_paths=BUILD_PRODUCTS)
+    subprocess.run(command, cwd=source, check=True)
     ack = staging / "bin" / "ack"
     if not ack.is_file():
         raise RuntimeError("build returned success without staging/bin/ack")
-    source_state = source_metadata(source)
+    source_state = source_metadata(source, excluded_paths=BUILD_PRODUCTS)
     if (source_before["revision"], source_before["sha256"]) != (source_state["revision"], source_state["sha256"]):
         raise RuntimeError("compiler source changed during the build; rebuild before recording provenance")
     receipt = {
@@ -68,6 +66,7 @@ def main():
         "changedPaths": source_state["changedPaths"],
         "sourceTreeSha256": source_state["sha256"],
         "sourceFileCount": len(source_state["files"]),
+        "sourceExcludedPaths": source_state["excludedPaths"],
         "platforms": ["msdos86", "cpm"],
         "command": command,
         "ackSha256": sha256(ack),

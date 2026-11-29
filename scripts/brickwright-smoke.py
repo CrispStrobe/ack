@@ -40,6 +40,7 @@ def compile_matrix(ack, output, timeout):
                         dirty=recorded["dirty"], provenance="recorded",
                         changedPaths=recorded["changedPaths"],
                         sourceTreeSha256=recorded["sourceTreeSha256"],
+                        sourceExcludedPaths=recorded.get("sourceExcludedPaths", []),
                         toolchainSha256=actual_inventory["sha256"],
                         toolchainFileCount=actual_inventory["fileCount"], toolchainVerified=True)
     input_paths = ["scripts/brickwright-smoke.py", "scripts/brickwright_provenance.py"]

@@ -99,7 +99,7 @@ operating-system ABIs interchangeable.
 Adding a workflow is not evidence that its remote run passed. Receipt helper unit
 tests use simulated compiler processes only; they do not establish ACK support.
 
-Initial local validation: all five receipt-integrity tests passed, including
+Initial local validation: all six receipt-integrity tests passed, including
 rejection after a non-driver runtime file is changed. Python and workflow YAML
 syntax were checked. A real build of the established `7afa32a` pin built its host
 tools but stopped while assembling target libraries: `mach/proto/as/comm4.c`
@@ -108,6 +108,20 @@ not honor the configured `TMP`/`TMPDIR`. No pinned compiler source was patched
 and no full eight-cell compilation or guest run is claimed from that attempt.
 The new Ubuntu CI matrix builds both the established pin and the candidate fork
 head, which remain separate compiler identities and artifacts.
+
+The first hosted [matrix run](https://github.com/CrispStrobe/ack/actions/runs/46231521565)
+found two helper defects. The retained-pin job completed all 3,386 compiler
+build targets, then its source guard mistook build products for new source
+because that revision has no `.gitignore`. The candidate-head job failed in
+LLgen because the helper placed `TMP` inside the checkout, which upstream's
+bubblewrap build hides behind each rule sandbox. The helpers now preserve the
+normal host temporary-directory policy and explicitly exclude only the known
+upstream build products (`.obj`, `.ninja_log`, `compile_commands.json`) from
+compiler-source identity. The source receipt discloses those exclusions; a
+regression checks that genuine tracked edits and new source files still change
+the identity. Neither fix changes the compiler pin, disables upstream build
+sandboxing, or relaxes staged-toolchain verification. Fresh compilation and
+runtime receipts remain required after these corrections.
 
 ### 1. Generalize the existing host service — owned by Brickwright
 
@@ -185,6 +199,9 @@ by relative path, mode, size and content hash; staging symlinks are rejected.
 The smoke helper recomputes and compares that complete inventory before
 accepting recorded compiler provenance. It is a provenance receipt, not a
 signed attestation or a proof of reproducibility across different host tools.
+`sourceExcludedPaths` records the three upstream build-product paths omitted
+from source identity, including when the chosen compiler predates `.gitignore`.
+The complete staged compiler inventory remains covered independently.
 
 To test the established pin with helpers from this fork branch:
 
