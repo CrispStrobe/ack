@@ -282,12 +282,30 @@ int _doscan(const char* format, va_list ap)
 		switch (*format)
 		{
 			case 'h':
-				flags |= FL_SHORT;
-				format++;
+				if (format[1] == 'h')
+				{
+					flags |= FL_CHAR;
+					format += 2;
+				}
+				else
+				{
+					flags |= FL_SHORT;
+					format++;
+				}
 				break;
 			case 'l':
-				flags |= FL_LONG;
-				format++;
+#if _EM_LLSIZE == 8
+				if (format[1] == 'l')
+				{
+					flags |= FL_LONGLONG;
+					format += 2;
+				}
+				else
+#endif
+				{
+					flags |= FL_LONG;
+					format++;
+				}
 				break;
 			case 'L':
 				flags |= FL_LONGDOUBLE;
@@ -321,8 +339,14 @@ int _doscan(const char* format, va_list ap)
 			case 'n':
 				if (!(flags & FL_NOASSIGN))
 				{ /* silly, though */
-					if (flags & FL_SHORT)
+					if (flags & FL_CHAR)
+						*va_arg(ap, signed char*) = (signed char)nrchars;
+					else if (flags & FL_SHORT)
 						*va_arg(ap, short*) = (short)nrchars;
+#if _EM_LLSIZE == 8
+					else if (flags & FL_LONGLONG)
+						*va_arg(ap, long long*) = (long long)nrchars;
+#endif
 					else if (flags & FL_LONG)
 						*va_arg(ap, long*) = (long)nrchars;
 					else
@@ -359,16 +383,36 @@ int _doscan(const char* format, va_list ap)
 
 				if (!(flags & FL_NOASSIGN))
 				{
-					if (kind == 'd' || kind == 'i')
-						val = strtol(inp_buf, &tmp_string, base);
+#if _EM_LLSIZE == 8
+					if (flags & FL_LONGLONG)
+					{
+						if (kind == 'd' || kind == 'i')
+						{
+							long long ll = strtoll(inp_buf, &tmp_string, base);
+							*va_arg(ap, long long*) = ll;
+						}
+						else
+						{
+							unsigned long long ll = strtoull(inp_buf, &tmp_string, base);
+							*va_arg(ap, unsigned long long*) = ll;
+						}
+					}
 					else
-						val = strtoul(inp_buf, &tmp_string, base);
-					if (flags & FL_LONG)
-						*va_arg(ap, unsigned long*) = (unsigned long)val;
-					else if (flags & FL_SHORT)
-						*va_arg(ap, unsigned short*) = (unsigned short)val;
-					else
-						*va_arg(ap, unsigned*) = (unsigned)val;
+#endif
+					{
+						if (kind == 'd' || kind == 'i')
+							val = strtol(inp_buf, &tmp_string, base);
+						else
+							val = strtoul(inp_buf, &tmp_string, base);
+						if (flags & FL_LONG)
+							*va_arg(ap, unsigned long*) = (unsigned long)val;
+						else if (flags & FL_CHAR)
+							*va_arg(ap, unsigned char*) = (unsigned char)val;
+						else if (flags & FL_SHORT)
+							*va_arg(ap, unsigned short*) = (unsigned short)val;
+						else
+							*va_arg(ap, unsigned*) = (unsigned)val;
+					}
 				}
 				break;
 			case 'c':
