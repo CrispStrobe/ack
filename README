@@ -13,6 +13,15 @@ front end compilers for a number of different languages, code generators,
 support libraries, and all the tools necessary to go from source code to
 executable on any of the platforms it supports.
 
+Brickwright fork integration
+---------------------------
+
+See doc/BRICKWRIGHT-PLAN.md for the coordinated integration plan, immutable
+consumer compiler pin, platform limits, and the DOS86/CP/M compile-receipt
+helpers in scripts/. This fork's integration helpers do not change the
+upstream language implementations or establish guest execution support by
+compilation alone.
+
 
 
 SUPPORT
