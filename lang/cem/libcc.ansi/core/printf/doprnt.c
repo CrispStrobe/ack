@@ -77,6 +77,79 @@ o_print(va_list* ap, int flags, char* s, char c, int precision, int is_signed)
 
 	if (precision > MAXPREC)
 		precision = MAXPREC;
+
+#if _EM_LLSIZE == 8
+	if (flags & FL_LONGLONG)
+	{
+		unsigned long long ull;
+		long long sll;
+		char* start;
+
+		if (is_signed)
+		{
+			sll = va_arg(*ap, long long);
+			if (sll < 0)
+			{
+				*s++ = '-';
+				ull = -(unsigned long long)sll;
+			}
+			else
+			{
+				if (flags & FL_SIGN)
+					*s++ = '+';
+				else if (flags & FL_SPACE)
+					*s++ = ' ';
+				ull = (unsigned long long)sll;
+			}
+		}
+		else
+			ull = va_arg(*ap, unsigned long long);
+
+		if ((flags & FL_ALT) && (c == 'o'))
+			*s++ = '0';
+		if (!ull)
+		{
+			if (!precision)
+				return s;
+		}
+		else if (((flags & FL_ALT) && (c == 'x' || c == 'X')) || c == 'p')
+		{
+			*s++ = '0';
+			*s++ = (c == 'X' ? 'X' : 'x');
+		}
+
+		switch (c)
+		{
+			case 'b':
+				base = 2;
+				break;
+			case 'o':
+				base = 8;
+				break;
+			case 'd':
+			case 'i':
+			case 'u':
+				base = 10;
+				break;
+			case 'x':
+			case 'X':
+			case 'p':
+				base = 16;
+				break;
+		}
+
+		start = s;
+		s = _ll_compute(ull, base, s, precision);
+		if (c == 'X')
+			while (start != s)
+			{
+				*start = toupper(*start);
+				start++;
+			}
+		return s;
+	}
+#endif
+
 	switch (flags & (FL_SHORT | FL_LONG))
 	{
 		case FL_SHORT:
@@ -258,8 +331,18 @@ int _vfprintf(const char* fmt, va_list ap)
 				fmt++;
 				break;
 			case 'l':
-				flags |= FL_LONG;
-				fmt++;
+#if _EM_LLSIZE == 8
+				if (fmt[1] == 'l')
+				{
+					flags |= FL_LONGLONG;
+					fmt += 2;
+				}
+				else
+#endif
+				{
+					flags |= FL_LONG;
+					fmt++;
+				}
 				break;
 			case 'L':
 				flags |= FL_LONGDOUBLE;
@@ -283,6 +366,10 @@ int _vfprintf(const char* fmt, va_list ap)
 			case 'n':
 				if (flags & FL_SHORT)
 					*va_arg(ap, short*) = (short)nrchars;
+#if _EM_LLSIZE == 8
+				else if (flags & FL_LONGLONG)
+					*va_arg(ap, long long*) = (long long)nrchars;
+#endif
 				else if (flags & FL_LONG)
 					*va_arg(ap, long*) = (long)nrchars;
 				else

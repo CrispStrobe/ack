@@ -14,9 +14,13 @@
 #define FL_SIGNEDCONV	0x0400		/* may contain a sign */
 #define	FL_NOASSIGN	0x0800		/* do not assign (in scanf) */
 #define	FL_NOMORE	0x1000		/* all flags collected */
+#define	FL_LONGLONG	0x2000		/* optional ll */
 
 extern int (*_doprnt_put)(int c);
 
+#if _EM_LLSIZE == 8
+extern char* _ll_compute(unsigned long long val, int base, char* s, int nrdigits);
+#endif
 extern int _vfprintf(const char* fmt, va_list ap);
 extern char* _f_print(va_list* ap, int flags, char* s, char c, int precision);
 

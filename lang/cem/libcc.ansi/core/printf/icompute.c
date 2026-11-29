@@ -21,4 +21,18 @@ char* _i_compute(unsigned long val, int base, char* s, int nrdigits)
 	return s;
 }
 
+#if _EM_LLSIZE == 8
+char* _ll_compute(unsigned long long val, int base, char* s, int nrdigits)
+{
+	int c;
+
+	c = val % base;
+	val /= base;
+	if (val || nrdigits > 1)
+		s = _ll_compute(val, base, s, nrdigits - 1);
+	*s++ = (c > 9 ? c - 10 + 'a' : c + '0');
+	return s;
+}
+#endif
+
 #endif

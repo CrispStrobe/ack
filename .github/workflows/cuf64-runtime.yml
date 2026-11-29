@@ -22,7 +22,13 @@ jobs:
           export ACKDIR="$PWD/.obj/staging"
           .obj/staging/bin/ack -mlinux386 -ansi -o /tmp/cuf64-386 tests/cuf64/cuf64.c
           .obj/staging/bin/ack -mlinux68k -ansi -o /tmp/cuf64-68k tests/cuf64/cuf64.c
+          .obj/staging/bin/ack -mlinux386 -ansi -o /tmp/printf-386 tests/printf/printf-ll.c
+          .obj/staging/bin/ack -mlinux68k -ansi -o /tmp/printf-68k tests/printf/printf-ll.c
       - name: run linux386
         run: qemu-i386 /tmp/cuf64-386
       - name: run linux68k
         run: qemu-m68k /tmp/cuf64-68k
+      - name: run printf linux386
+        run: qemu-i386 /tmp/printf-386
+      - name: run printf linux68k
+        run: qemu-m68k /tmp/printf-68k
