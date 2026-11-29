@@ -23,6 +23,6 @@ jobs:
           .obj/staging/bin/ack -mlinux386 -ansi -o /tmp/cuf64-386 tests/cuf64/cuf64.c
           .obj/staging/bin/ack -mlinux68k -ansi -o /tmp/cuf64-68k tests/cuf64/cuf64.c
       - name: run linux386
-        run: /tmp/cuf64-386
+        run: qemu-i386 /tmp/cuf64-386
       - name: run linux68k
         run: qemu-m68k /tmp/cuf64-68k
