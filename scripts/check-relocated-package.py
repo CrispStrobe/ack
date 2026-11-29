@@ -64,9 +64,10 @@ def source_identity():
     def git(*arguments):
         return subprocess.check_output(["git", "-C", str(ROOT), *arguments],
                                        text=True, timeout=30).strip()
-    if git("status", "--porcelain", "--untracked-files=all", "--", ".",
-           ":(top,exclude)ack-setup.exe"):
-        raise RuntimeError("source checkout is dirty; qualification requires committed fixtures and checker")
+    changed = git("status", "--porcelain", "--untracked-files=all", "--", ".",
+                  ":(top,exclude)ack-setup.exe")
+    if changed:
+        raise RuntimeError("source checkout is dirty; qualification requires committed fixtures and checker:\n" + changed)
     return git("rev-parse", "HEAD"), git("rev-parse", "HEAD^{tree}")
 
 

@@ -48,9 +48,10 @@ def main():
             parser.error("host and version must be safe filename components")
     # .gitignore excludes the native build tree. The Windows installer is the
     # remaining known build product; all other untracked files may affect inputs.
-    if git("status", "--porcelain", "--untracked-files=all", "--", ".",
-           ":(top,exclude)ack-setup.exe"):
-        parser.error("source tree changed; commit or restore sources before packaging")
+    changed = git("status", "--porcelain", "--untracked-files=all", "--", ".",
+                  ":(top,exclude)ack-setup.exe")
+    if changed:
+        parser.error("source tree changed; commit or restore sources before packaging:\n" + changed)
     args.output.mkdir(parents=True, exist_ok=True)
     stem = "ack-" + version + "-" + args.host
     epoch = int(git("show", "-s", "--format=%ct", "HEAD"))
@@ -112,11 +113,12 @@ def main():
             parser.error("installer does not exist")
         output = args.output / (stem + "-setup.exe")
         shutil.copyfile(args.installer, output)
+    changed = git("status", "--porcelain", "--untracked-files=all", "--", ".",
+                  ":(top,exclude)ack-setup.exe")
     if (git("rev-parse", "HEAD") != revision or
             git("show", "-s", "--format=%T", "HEAD") != manifest["sourceTree"] or
-            git("status", "--porcelain", "--untracked-files=all", "--", ".",
-                ":(top,exclude)ack-setup.exe")):
-        parser.error("source identity changed while packaging; no verified manifest written")
+            changed):
+        parser.error("source identity changed while packaging; no verified manifest written:\n" + changed)
     manifest["artifact"] = {"filename": output.name, "bytes": output.stat().st_size,
                             "sha256": sha256(output)}
     manifest_path = args.output / (stem + ".manifest.json")
