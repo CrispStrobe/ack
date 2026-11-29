@@ -26,6 +26,8 @@ jobs:
           .obj/staging/bin/ack -mlinux68k -ansi -o /tmp/printf-68k tests/printf/printf-ll.c
           .obj/staging/bin/ack -mlinux386 -ansi -o /tmp/inttypes-386 tests/inttypes/inttypes.c
           .obj/staging/bin/ack -mlinux68k -ansi -o /tmp/inttypes-68k tests/inttypes/inttypes.c
+          .obj/staging/bin/ack -mlinux386 -ansi -o /tmp/err-386 tests/err/err.c
+          .obj/staging/bin/ack -mlinux68k -ansi -o /tmp/err-68k tests/err/err.c
       - name: run linux386
         run: qemu-i386 /tmp/cuf64-386
       - name: run linux68k
@@ -38,3 +40,21 @@ jobs:
         run: qemu-i386 /tmp/inttypes-386
       - name: run inttypes linux68k
         run: qemu-m68k /tmp/inttypes-68k
+      - name: run err linux386
+        run: |
+          set +e
+          qemu-i386 /tmp/err-386 2>/tmp/err-386.txt
+          rc=$?
+          test "$rc" -eq 7
+          grep -q 'warn-test: No such file or directory' /tmp/err-386.txt
+          grep -q 'warnx-test' /tmp/err-386.txt
+          grep -q 'errx-test' /tmp/err-386.txt
+      - name: run err linux68k
+        run: |
+          set +e
+          qemu-m68k /tmp/err-68k 2>/tmp/err-68k.txt
+          rc=$?
+          test "$rc" -eq 7
+          grep -q 'warn-test: No such file or directory' /tmp/err-68k.txt
+          grep -q 'warnx-test' /tmp/err-68k.txt
+          grep -q 'errx-test' /tmp/err-68k.txt
