@@ -597,12 +597,17 @@ static int ChkElement(struct node *expp, struct type **tp,
 	if (!ChkExpression(expp)) return 0;
 	MarkUsed(expp);
 
+	if (expp->nd_type == error_type)
+		return 0;
+
 	if (*tp == emptyset_type)
 	{
 		/* first element in set determines the type of the set */
 		unsigned size;
 
 		*tp = set_type(expp->nd_type, 0);
+		if (*tp == error_type)
+			return 0;
 		size = (*tp)->tp_size * (sizeof(arith) / word_size);
 		*set = (arith *) calloc(size, 1);
 	}
