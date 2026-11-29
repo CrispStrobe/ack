@@ -12,5 +12,9 @@ void _m_a_i_n(void)
     ASSERT(s[2] == 'B');
     ASSERT(s[3] == 0);
 
+    ASSERT(L'A' == 'A');
+    ASSERT(L'\101' == 'A');
+    ASSERT(L'\x42' == 'B');
+
     finished();
 }

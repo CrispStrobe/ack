@@ -26,6 +26,22 @@ extern int ResultKnown;
 
 int flt_dbl_bits; /* 0: IEEE */
 
+static int target_infinity(struct expr* expr)
+{
+	/* flt_arith has a wider exponent range than the target and has no
+	 * infinity or NaN representation. Values beyond the target's range
+	 * become infinities when emitted, and must not participate in further
+	 * finite arithmetic here (for example, infinity times zero).
+	 */
+	if (flt_dbl_bits)
+		return 0;
+	if (expr->ex_type->tp_size == 4)
+		return expr->FL_ARITH.flt_exp > 127;
+	if (expr->ex_type->tp_size == 8)
+		return expr->FL_ARITH.flt_exp > 1023;
+	return 0;
+}
+
 void fltcstround(struct expr* expr)
 {
 	/*	The constant expr is rounded to the precision of its type, as
@@ -65,6 +81,11 @@ void fltcstbin(struct expr** expp, int oper, struct expr* expr)
 	o2 = expr->FL_ARITH;
 
 	assert(is_fp_cst(*expp) && is_fp_cst(expr));
+	if (target_infinity(*expp) || target_infinity(expr))
+	{
+		*expp = new_oper((*expp)->ex_type, *expp, oper, expr);
+		return;
+	}
 	switch (oper)
 	{
 		case '*':
@@ -125,10 +146,15 @@ void fltcstbin(struct expr** expp, int oper, struct expr* expr)
 				expr_warning(expr, "floating point overflow on %s", symbol2str(oper));
 			break;
 		case FLT_DIV0:
-			/* IEEE floating division by zero produces infinity or NaN,
-			   which is representable; keep the computed value and warn. */
+			/* flt_div returns a large finite sentinel, even for 0/0.
+			 * Preserve the operation for the target runtime instead of
+			 * silently folding a NaN to infinity (or subsequent arithmetic
+			 * to a finite value). Static initializers will be diagnosed as
+			 * nonconstant until the compiler can represent IEEE specials.
+			 */
 			expr_warning(expr, "division by 0.0");
-			break;
+			*expp = new_oper((*expp)->ex_type, *expp, oper, expr);
+			return;
 		default: /* there can't be another status */
 			crash("(fltcstoper) bad status");
 	}
