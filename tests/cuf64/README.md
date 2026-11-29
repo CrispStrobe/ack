@@ -66,7 +66,23 @@ significant digits, exponent cancellation, malformed strings, enormous
 exponent fields, target subnormals, and the internal exponent limits. At 64
 bits it checks the round-to-odd representation directly. Four allocation
 controls check both workspace failures, cleanup, recovery, and zero without
-workspace allocation. C and Modula-2 callers diagnose allocation failure.
+workspace allocation. Two additional controls require a bounded diagnostic
+failure in the shared EM emission adapter when either allocation fails.
+
+The production caller inventory, including shared include templates, is:
+
+| Call site | Allocation failure behavior |
+| --- | --- |
+| `lang/cem/cemcom.ansi/expr.c` | Fatal C frontend diagnostic |
+| `lang/m2/comp/LLlex.c` | Fatal Modula-2 lexer diagnostic |
+| `lang/m2/comp/LLmessage.c` | Fatal Modula-2 recovery diagnostic; its zero token normally allocates nothing |
+| `h/con_float` | Fatal diagnostic before writing result bytes, shared by code generators, expanders, assemblers, and the historical interpreter adapter |
+
+The remaining calls are the historical, unregistered
+`modules/src/flt_arith/test.c` comparison program and the explicit oracle and
+fault-injection harnesses. This inventory comes from a repository-wide search
+for `flt_str2flt`, including headers and include templates, rather than only
+the language source directories.
 
 The parser accepts a complete decimal string with optional leading/trailing
 whitespace. Incomplete exponents, trailing junk, hexadecimal input, `nan`,
