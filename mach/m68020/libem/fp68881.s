@@ -1,6 +1,6 @@
 .define .adf4, .adf8, .sbf4, .sbf8, .mlf4, .mlf8, .dvf4, .dvf8
 .define .ngf4, .ngf8, .fif4, .fif8, .fef4, .fef8
-.define .cif4, .cif8, .cuf4, .cuf8, .cuf64, .cuf64f, .cfi, .cfu, .cff4, .cff8
+.define .cif4, .cif8, .cuf4, .cuf8, .cuf64, .cuf64f, .cfu64, .cfi, .cfu, .cff4, .cff8
 .define .cmf4, .cmf8
 .sect .text
 .sect .rom
@@ -309,6 +309,74 @@
 	fsub.l	#-2147483648,fp0
 1:
 	fmove.d	fp0,(sp)
+	jmp	(a0)
+
+
+! Convert a non-negative finite double at 4(sp) to an unsigned 64-bit
+! integer at 4(sp). Uses integer extraction from the IEEE-754 bits, so it
+! does not depend on FPU scaling behaviour. Negative values are undefined
+! by C; overflow saturates to all ones.
+.cfu64:
+	move.l	(sp)+,a0
+	move.l	(4,sp),d0
+	move.l	(8,sp),d1
+	tst.l	d0
+	blt	.Lcfu_zero
+	move.l	d0,d2
+	lsr.l	#1,d2
+	lsr.l	#1,d2
+	lsr.l	#1,d2
+	lsr.l	#1,d2
+	lsr.l	#1,d2
+	lsr.l	#1,d2
+	lsr.l	#1,d2
+	lsr.l	#1,d2
+	lsr.l	#1,d2
+	lsr.l	#1,d2
+	lsr.l	#1,d2
+	lsr.l	#1,d2
+	lsr.l	#1,d2
+	lsr.l	#1,d2
+	lsr.l	#1,d2
+	lsr.l	#1,d2
+	lsr.l	#1,d2
+	lsr.l	#1,d2
+	lsr.l	#1,d2
+	lsr.l	#1,d2
+	and.l	#0x7ff,d2
+	cmp.l	#1023,d2
+	blt	.Lcfu_zero
+	cmp.l	#1087,d2
+	bge	.Lcfu_sat
+	and.l	#0xfffff,d0
+	or.l	#0x100000,d0
+	sub.l	#1075,d2
+	bge	.Lcfu_left
+	neg.l	d2
+.Lcfu_rloop:
+	tst.l	d2
+	beq	.Lcfu_store
+	lsr.l	#1,d0
+	roxr.l	#1,d1
+	sub.l	#1,d2
+	bra	.Lcfu_rloop
+.Lcfu_left:
+	tst.l	d2
+	beq	.Lcfu_store
+	lsl.l	#1,d1
+	roxl.l	#1,d0
+	sub.l	#1,d2
+	bra	.Lcfu_left
+.Lcfu_zero:
+	clr.l	d0
+	clr.l	d1
+	bra	.Lcfu_store
+.Lcfu_sat:
+	move.l	#-1,d0
+	move.l	#-1,d1
+.Lcfu_store:
+	move.l	d0,(4,sp)
+	move.l	d1,(8,sp)
 	jmp	(a0)
 
 .cfi:

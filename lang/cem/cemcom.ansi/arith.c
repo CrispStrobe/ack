@@ -473,7 +473,8 @@ void float2int(struct expr** expp, struct type* tp)
 		/*	Now, we defer the conversion until run time
 		    unless it fits in 4 bytes.
 		*/
-		if (flt_status != FLT_OVFL && flt_status != FLT_UNFL && fit4((writh)ar, tp->tp_unsigned))
+		if (tp->tp_size <= 4 && flt_status != FLT_OVFL && flt_status != FLT_UNFL &&
+		    fit4((writh)ar, tp->tp_unsigned))
 		{
 			ex->ex_type = tp;
 			/* The following lines are copied from fill_int_expr */

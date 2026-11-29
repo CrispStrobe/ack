@@ -1,6 +1,6 @@
 .define .adf4, .adf8, .sbf4, .sbf8, .mlf4, .mlf8, .dvf4, .dvf8
 .define .ngf4, .ngf8, .fif4, .fif8, .fef4, .fef8
-.define .cif4, .cif8, .cuf4, .cuf8, .cuf64, .cuf64f, .cfi, .cfu, .cff4, .cff8
+.define .cif4, .cif8, .cuf4, .cuf8, .cuf64, .cuf64f, .cfu64, .cfi, .cfu, .cff4, .cff8
 .define .cmf4, .cmf8
 .sect .text; .sect .rom; .sect .data; .sect .bss
 
@@ -352,6 +352,52 @@ big2p64:
 	fldd	12(bx)
 	fistpl	16(bx)
 	jmp	1b
+
+
+! Convert a non-negative finite double at 4(esp) to an unsigned 64-bit
+! integer at 4(esp). Extract the IEEE-754 bits directly; no x87 scaling.
+.cfu64:
+	pop	eax
+	mov	edx,8(esp)
+	mov	ecx,4(esp)
+	test	edx,edx
+	js	1f
+	mov	ebx,edx
+	shr	ebx,20
+	and	ebx,0x7ff
+	cmp	ebx,1023
+	jb	1f
+	cmp	ebx,1087
+	jae	3f
+	and	edx,0xfffff
+	or	edx,0x100000
+	sub	ebx,1075
+	jge	2f
+	neg	ebx
+4:
+	shrd	ecx,edx,1
+	shr	edx,1
+	dec	ebx
+	jnz	4b
+	jmp	5f
+2:
+	shld	edx,ecx,1
+	shl	ecx,1
+	dec	ebx
+	jnz	2b
+	jmp	5f
+1:
+	xor	ecx,ecx
+	xor	edx,edx
+	jmp	5f
+3:
+	mov	ecx,-1
+	mov	edx,-1
+5:
+	mov	4(esp),ecx
+	mov	8(esp),edx
+	push	eax
+	ret
 
 .cfu:
 	mov	bx,sp
