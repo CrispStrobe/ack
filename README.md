@@ -11,7 +11,7 @@ repeatable qualification, and usable native packages. Browser compilation,
 WebAssembly application output, and new MCU ports are roadmap items.
 
 **Start here:** [development plan](PLAN.md) · [documentation index](doc/README.md)
-· [audit and known gaps](doc/AUDIT-2026-11-29.md) ·
+· [foundation audit](doc/AUDIT-2026-11-29.md) ·
 [numerical and host repairs](doc/REPAIRS-2026-11-29.md) ·
 [package/release guide](doc/RELEASING.md)
 
@@ -24,8 +24,8 @@ WebAssembly application output, and new MCU ports are roadmap items.
   and BASIC integer FOR generation.
 - Reviewed integer-format headers, `strtoll`/`strtoull`, maximum-width helpers,
   and `scanf` `hh`/`ll` support, with boundary and scanner sanitizer checks.
-- Exact decimal input conversion with target rounding regressions, explicit
-  allocation diagnostics, and checked temporary-file failures in native tools.
+- Exact integer arithmetic for compiler decimal-literal conversion, with target
+  rounding regressions, allocation diagnostics, and checked host-file failures.
 - A scoped four-function `err`/`warn` interface and Pascal invalid-set recovery,
   with positive and negative regressions.
 - Bounded i386/m68k runtime regressions and DOS86/CP/M compilation helpers with
@@ -123,20 +123,24 @@ details are described in the original manuals.
 ACK's C environment starts from ANSI-era C; selected extensions do not make it a
 complete C99 or POSIX implementation. In particular:
 
-- `NAN` and `INFINITY` are float-typed **runtime expressions** on IEEE targets.
-  They are not C99 constant expressions for static initialization. Constant
-  operations requiring IEEE special values are deferred or diagnosed instead of
-  being silently folded through an invalid finite representation.
+- `NAN` and `INFINITY` are float-typed **runtime expressions**, with runtime
+  behavior exercised on linux386/linux68k. Static initializers requiring these
+  special values remain unsupported and diagnosed. Constant operations requiring
+  IEEE special values are deferred or diagnosed instead of being silently folded
+  through an invalid finite representation.
 - `powl` delegates to the double-precision `pow` implementation. It supplies the
   interface at the precision of the current runtime, not additional precision.
 - UTF-8 bytes are accepted in source strings/comments; ACK's byte-sized
   `wchar_t` and wide literals do not implement Unicode decoding.
 - Unsigned 64-bit conversions are specifically exercised on linux386/linux68k;
   this is not a promise that every backend implements every `long long` operation.
-- Decimal input uses exact integer arithmetic and supports the existing target
-  rounding pass for binary32/binary64. Its internal round-to-odd representation,
-  finite exponent range, frontend token limits, and resource behavior are
-  described in the [numeric regression notes](tests/cuf64/README.md).
+- Compiler decimal-literal conversion uses exact integer arithmetic, followed
+  by the C frontend's target rounding pass for binary32 and binary64. The emitted
+  values are exercised on linux386/linux68k at default optimization and `-O6`.
+  The shared 64-bit intermediate uses round-to-odd; its finite exponent range,
+  frontend token limits, and resource behavior are described in the
+  [numeric regression notes](tests/cuf64/README.md). This does not replace runtime
+  libc parsing or establish correctly rounded Modula-2 arithmetic.
 - `err.h` supplies `err`, `errx`, `warn`, and `warnx`. This subset omits the BSD
   program-name prefix and `va_list` entry points; see its
   [exact compatibility scope](tests/err/README.md).
@@ -158,6 +162,7 @@ python3 scripts/test-brickwright-smoke.py
 python3 scripts/test-brickwright-basic-for.py
 python3 scripts/test-native-numerics.py
 python3 scripts/test-decimal-conversion.py
+python3 scripts/test-host-subprocess.py
 python3 scripts/test-host-tempfiles.py --ack .obj/staging/bin/ack
 python3 scripts/test-stdlib-conversions.py
 python3 tests/inttypes/check-native.py

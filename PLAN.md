@@ -1,9 +1,10 @@
 # ACK development plan
 
 Status: active; foundation audit completed on 2026-11-29. A1–A3 and B1–B2
-are complete in the audit integration. The compiler, runtime, and package
-qualification is bound to `f0a71544`; the closing changes only record evidence
-and plan status. This file is the maintained roadmap for the CrispStrobe fork.
+are complete in the audit integration. The foundation audit's compiler, runtime,
+and package qualification is bound to `f0a71544`; its closing changes only record
+evidence and plan status. Later qualification is recorded separately below.
+This file is the maintained roadmap for the CrispStrobe fork.
 Completed work needs linked evidence; an unchecked step is a proposal, not a
 support claim.
 
