@@ -32,8 +32,18 @@ CASES = {
 
 
 def run(command, log, env):
-    result = subprocess.run(list(map(str, command)), text=True,
-                            capture_output=True, timeout=60, env=env)
+    command = list(map(str, command))
+    try:
+        result = subprocess.run(command, text=True,
+                                capture_output=True, timeout=60, env=env)
+    except subprocess.TimeoutExpired as failure:
+        # TimeoutExpired may contain bytes even when text=True was requested.
+        def decoded(value):
+            return value.decode(errors="replace") if isinstance(value, bytes) else value or ""
+        log.write_text("+ " + shlex.join(command) + "\nTIMEOUT after 60 seconds\n"
+                       + "stdout:\n" + decoded(failure.stdout)
+                       + "stderr:\n" + decoded(failure.stderr))
+        raise
     log.write_text("+ " + shlex.join(map(str, command)) + "\n"
                    + "exit: " + str(result.returncode) + "\n"
                    + "stdout:\n" + result.stdout + "stderr:\n" + result.stderr)

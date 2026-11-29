@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Compile and execute C frontend and BASIC regressions on an IEEE Linux target."""
+"""Check C, Pascal, and BASIC frontend regressions on an IEEE Linux target."""
 
 import argparse
 import os
@@ -39,6 +39,7 @@ def main():
             (ROOT / "tests/frontend/runtime.c", ["-ansi"], "ACK frontend regressions ok"),
             (ROOT / "lang/basic/test/test36.bas", [], "ACK integer FOR ok"),
             (ROOT / "lang/basic/test/test37.bas", [], "ACK floating FOR ok"),
+            (ROOT / "tests/frontend/sets.p", [], "ACK Pascal sets ok"),
         ]
         for flags in ([], ["-O6"]):
             for source, language, expected in cases:
@@ -60,15 +61,31 @@ def main():
                 raise RuntimeError("missing static-special diagnostic: " + result.stdout + result.stderr)
             count += 1
 
-        # Invalid Pascal set element types must be diagnosed without crashing em_pc.
-        bad_set = tmp / "bad-set.p"
-        bad_set.write_text("program p(output); var s: set of char; begin s := [0.0, 10.0] end.\n")
-        result = run(compiler + ["-c", "-o", tmp / "bad-set.o", bad_set], env=env)
-        if result.returncode == 0 or "died with signal" in result.stderr or "illegal base type of set" not in result.stderr:
-            raise RuntimeError("unexpected bad-set result: " + result.stdout + result.stderr)
-        count += 1
+        # Invalid Pascal set element types must be diagnosed without crashing
+        # em_pc, including an error-typed expression and either range endpoint.
+        bad_sets = [
+            ("real-first", "[0.0, 10.0]", "illegal base type of set"),
+            ("real-single", "[0.0]", "illegal base type of set"),
+            ("real-range", "[0.0..10.0]", "illegal base type of set"),
+            ("real-later", "['a', 0.0]", "set element has incompatible type"),
+            ("real-upper", "['a'..10.0]", "set element has incompatible type"),
+            ("string-first", "['ab']", "illegal base type of set"),
+            ("nil-first", "[nil]", "illegal base type of set"),
+            ("unknown-first", "[missing]", "not declared"),
+        ]
+        for name, expression, diagnostic in bad_sets:
+            bad_set = tmp / ("bad-set-" + name + ".p")
+            bad_set.write_text("program p(output); var s: set of char; begin s := "
+                               + expression + " end.\n")
+            result = run(compiler + ["-c", "-o", tmp / (name + ".o"), bad_set], env=env)
+            crashed = (result.returncode < 0 or "died with signal" in result.stderr
+                       or "segmentation fault" in result.stderr.lower())
+            if result.returncode == 0 or crashed or diagnostic not in result.stderr:
+                raise RuntimeError("unexpected " + name + " result: "
+                                   + result.stdout + result.stderr)
+            count += 1
 
-    print(str(count) + " frontend/BASIC checks passed on " + args.platform)
+    print(str(count) + " C/Pascal/BASIC frontend checks passed on " + args.platform)
 
 
 if __name__ == "__main__":
