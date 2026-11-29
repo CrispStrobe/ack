@@ -20,5 +20,9 @@ int main(void)
     sprintf(buf, "%020llu", 1234567890123456789ULL);
     if (strcmp(buf, "01234567890123456789") != 0) return 4;
 
+    /* Large double formatting goes through _dbl_ext_cvt. */
+    sprintf(buf, "%.0f", 18446744073709551616.0);
+    if (strcmp(buf, "18446744073709551616") != 0) return 5;
+
     return 0;
 }

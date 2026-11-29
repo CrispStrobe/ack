@@ -42,5 +42,18 @@ int main(void)
      * truncated 32-bit intermediate. */
     if ((unsigned long long)4294967297.0 != 0x0000000100000001ULL) return 10;
 
+    /* A decimal literal at the 64-bit boundary must not wrap to zero. */
+    x.d = 18446744073709551616.0;
+    if (x.u != 0x43F0000000000000ULL) return 11;
+
+    /* 32-bit unsigned conversion must not saturate at INT32_MAX. */
+    vd = 3000000000.0;
+    if ((unsigned long)vd != 3000000000UL) return 12;
+
+    {
+        volatile float vf = 3000000000.0f;
+        if ((unsigned long)vf != 3000000000UL) return 13;
+    }
+
     return 0;
 }
