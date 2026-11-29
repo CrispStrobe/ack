@@ -1,4 +1,4 @@
-10 REM Bounded diagnostic only: the 16-bit targets wrap integer addition.
+10 REM Bounded diagnostic for wrapping addition on 16-bit targets.
 20 REM This records an existing limitation, not the documented overflow trap.
 30 N% = 0
 40 FOR I% = 32767 TO 32767
