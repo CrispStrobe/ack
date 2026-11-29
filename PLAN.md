@@ -1,13 +1,18 @@
 # ACK development plan
 
-Status: active; baseline audited on 2026-11-29. This file is the maintained
-roadmap for the CrispStrobe fork. Completed work needs linked evidence; an
-unchecked step is a proposal, not a support claim.
+Status: active; foundation audit completed on 2026-11-29. A1–A3 and B1–B2
+are complete in the audit integration. The compiler, runtime, and package
+qualification is bound to `f0a71544`; the closing changes only record evidence
+and plan status. This file is the maintained roadmap for the CrispStrobe fork.
+Completed work needs linked evidence; an unchecked step is a proposal, not a
+support claim.
 
 The [audit ledger](doc/AUDIT-2026-11-29.md) records verified defects, regression
 commands, qualification results, and remaining limitations. Its
 [branch inventory](doc/audit/2026-11-29/branch-inventory.json) preserves the
-starting heads. New integer-library work in PR #13 appeared during the audit
+starting heads. The [validation record](doc/audit/2026-11-29/validation.json)
+binds passing runs and verified package hashes to exact source identities.
+New integer-library work in PR #13 appeared during the audit
 and is included in the reviewed integration; it was not an overlooked PR in
 the initial inventory.
 
@@ -42,8 +47,8 @@ and a tested application route are different deliverables.
 The starting fork head is [`e1fe53f9`](https://github.com/CrispStrobe/ack/commit/e1fe53f9305e1bdd5b7a6c5c3191d2b2ce469712),
 32 commits (including merges) beyond upstream
 [`f735f094`](https://github.com/davidgiven/ack/commit/f735f09412f2a6902dfd815b1be36ba8c3ac294e).
-All [12 existing fork PRs](https://github.com/CrispStrobe/ack/pulls?q=is%3Apr+is%3Amerged)
-are merged. The fork-specific `ci/scoped-qualification-20261129` and
+All 12 fork PRs present at the starting inventory were already merged. The
+fork-specific `ci/scoped-qualification-20261129` and
 `codex/ack-language-plan-20261129` tips are included in that history. The other
 62 historical branch heads exactly match upstream; they are preserved history,
 not pending fork implementations to combine indiscriminately.
@@ -97,7 +102,7 @@ Do not begin a hardware or browser product claim before its qualification gate.
 
 - [x] Identify upstream baseline, fork delta, all PRs, and branch ancestry.
 - [x] Establish `main` from the existing fork history without rewriting it.
-- [ ] Land this audit, corrections, and plan on remote `main`; keep the historical
+- [x] Land this audit, corrections, and plan on remote `main`; keep the historical
   `default` branch compatible during the transition.
 
 **DoD:** audit records immutable starting heads, fork-specific branches accounted
@@ -106,15 +111,15 @@ reintroduced, remote integration commit verified.
 
 ### A2. Audit the recent compiler and runtime changes
 
-- [ ] Review floating constant folding and decimal conversion; distinguish IEEE
+- [x] Review floating constant folding and decimal conversion; distinguish IEEE
   runtime values from the compiler's internal constant representation.
-- [ ] Exercise unsigned 64-bit conversions on i386/m68k across exponent/word
+- [x] Exercise unsigned 64-bit conversions on i386/m68k across exponent/word
   boundaries and 4-byte/8-byte floating results, with bounded execution.
-- [ ] Check `printf` length modifiers, argument consumption, signed extrema,
+- [x] Check `printf` length modifiers, argument consumption, signed extrema,
   precision/width, and `%n`; describe `powl`'s actual precision.
-- [ ] Verify UTF-8/wide-token handling and BASIC integer FOR control, including
+- [x] Verify UTF-8/wide-token handling and BASIC integer FOR control, including
   direction, zero step, captured operands, nesting, and overflow limits.
-- [ ] Review receipts, helper error paths, header dependencies, and CI coverage.
+- [x] Review receipts, helper error paths, header dependencies, and CI coverage.
 
 **DoD:** concrete defects have minimized regressions and scoped fixes; findings
 and residual gaps appear in the audit report; native and target tests are
@@ -122,10 +127,10 @@ reported separately; applicable remote jobs pass at the integrated revision.
 
 ### A3. Make regression gates trustworthy
 
-- [ ] Bound compiler and emulator execution; retain logs/artifacts on failure.
-- [ ] Cover the audited numeric/frontend changes automatically and retain
+- [x] Bound compiler and emulator execution; retain logs/artifacts on failure.
+- [x] Cover the audited numeric/frontend changes automatically and retain
   explicit full-platform qualification as an opt-in expansion.
-- [ ] Ensure `main` pushes and relevant PR paths actually trigger these gates.
+- [x] Ensure `main` pushes and relevant PR paths actually trigger these gates.
 
 **DoD:** a broken oracle demonstrably fails its job; no unsupported control is
 counted as a pass; a green aggregate cannot hide an omitted required check.
@@ -149,15 +154,26 @@ optimization settings; exact-reference and malformed-input tests pass; behavior
 on unsupported formats is explicit; no finite sentinel is advertised as an
 IEEE NaN; compatibility documentation states the actual supported subset.
 
+### A5. Handle host filesystem failures predictably (P1)
+
+- [ ] Make the inherited `sys_maketempfile()` stop promptly on non-`EEXIST`
+  errors and audit its callers.
+- [ ] Make the assembler's `tmpfile()`/temporary-directory requirements explicit
+  and coordinate the repair with B3's installation qualification.
+
+**DoD:** missing/unwritable/full temporary directories produce bounded,
+actionable failures; ordinary builds and sandbox policy remain intact;
+extracted-package compile/link checks pass in a clean supported host.
+
 ## Lane B — documentation and usable releases (P0/P1)
 
 ### B1. Introduce the project entry points
 
-- [ ] Add `README.md` and `doc/README.md` with architecture, build prerequisites,
+- [x] Add `README.md` and `doc/README.md` with architecture, build prerequisites,
   native CLI examples, language profiles, current evidence, and limitations.
-- [ ] Preserve `README`, `Copyright`, and historical manuals; link rather than
+- [x] Preserve `README`, `Copyright`, and historical manuals; link rather than
   rewrite them as modern conformance claims.
-- [ ] Explain fork changes, independent use, and Brickwright integration.
+- [x] Explain fork changes, independent use, and Brickwright integration.
 
 **DoD:** a new user can choose a documented target, build a compiler, compile one
 example, and understand whether it has been executed; links and commands checked
@@ -165,15 +181,20 @@ against the current tree; unsupported C99/Unicode/long-double claims removed.
 
 ### B2. Replace the inherited mutable nightly release
 
-- [ ] Separate build artifacts from publication; remove forced `dev` tag updates.
-- [ ] Build Linux packages and Windows installer artifacts with checksums and
+- [x] Separate build artifacts from publication; remove forced `dev` tag updates.
+- [x] Build Linux packages and Windows installer artifacts with checksums and
   source identity; publish only explicit immutable version tags from `main`.
-- [ ] Limit write permission to the publication job and document rollback by a
+- [x] Limit write permission to the publication job and document rollback by a
   new version instead of replacing a release.
 
 **DoD:** ordinary CI builds without release credentials; packages verify against
 their manifests; invalid/off-main tags cannot publish; both build artifacts can
 be downloaded; the first actual release remains a separately qualified action.
+
+**Evidence:** [six successful qualification runs and verified packages](doc/AUDIT-2026-11-29.md#qualified-candidate-and-results).
+The Windows installer was built and its bytes verified, not installed or run in
+this audit. Release publication itself remains unexercised; no version tag or
+published release was created. B3 remains open.
 
 ### B3. Qualify distributable packages
 
@@ -348,7 +369,7 @@ exist before publishing those capabilities as supported.
 
 | Milestone | Required steps | Exit evidence |
 | --- | --- | --- |
-| M0: reviewed foundation | A1–A3, B1 | Audit fixes and plan on remote main; applicable CI green; remaining limits recorded |
+| M0: reviewed foundation — complete | A1–A3, B1 | Audit fixes and plan on remote main; applicable CI green at `f0a71544`; closing documentation checked; remaining limits recorded |
 | M1: usable native distribution | B2–B3, C1–C2 | Verified downloadable packages and catalog; install/relocation checks; controlled first release |
 | M2: trustworthy language routes | C3, D1–D2 | Fresh stage-separated qualification and reproducible corpus baselines |
 | M3: local browser compilation | E1–E3 | Worker-based four-language compiler producing verified retro artifacts |
