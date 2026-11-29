@@ -1,6 +1,7 @@
 # ACK integration plan for Brickwright
 
-Status: implementation started, 2026-11-29. This is the compiler fork's part of
+Status: first compile/runtime matrix retained, partial guest acceptance,
+2026-11-29. This is the compiler fork's part of
 the [cross-repository language plan](https://github.com/CrispStrobe/brickwright/blob/main/docs/ACK-LANGUAGE-PLAN.md).
 All work stays in the existing repositories, including this fork. A later
 repository split needs a separate decision.
@@ -21,7 +22,8 @@ moving default branch. The fork was inspected at
 `f735f09412f2a6902dfd815b1be36ba8c3ac294e`; this newer compiler is a separate
 qualification candidate.
 
-Existing evidence is narrower than the compiler's advertised language list:
+The audit baseline was narrower than the compiler's advertised language list;
+the fresh matrix recorded below extends these program-specific observations:
 
 | Evidence | What it establishes | What it does not establish |
 | --- | --- | --- |
@@ -30,9 +32,9 @@ Existing evidence is narrower than the compiler's advertised language list:
 | Brickwright CP/M Pascal fixture/workflow | A real ACK-generated 8080 `.COM` can execute on its Z80 CP/M shim | ACK C, Modula-2 or BASIC runtime qualification on CP/M |
 | Upstream examples build rules | The configured language/platform compilation matrix | A complete Brickwright run matrix |
 
-The captured DOS Pascal proof included an `OUTPUT` close diagnostic. Preserve
-that historical observation until a fresh execution receipt establishes whether
-it remains; do not suppress a new diagnostic to claim a clean run.
+The captured DOS Pascal proof included an `OUTPUT` close diagnostic. The fresh
+matrix below reproduces that failure with exit 103; a correct output marker
+followed by that diagnostic is not a clean run.
 
 ## Division of responsibility
 
@@ -79,21 +81,22 @@ widths, memory model and library availability must be qualified independently.
 **CP/M floating point is explicitly unsupported** in
 [plat/cpm/README](../plat/cpm/README): using it terminates the program. Float and
 double widths in a descriptor are not a support guarantee. Integer BASIC source
-is only a starting fixture: its runtime might still require unsupported
-floating-point operations. Successful compilation must not be called execution
+is only a starting fixture: the current integer `FOR` lowering does require
+unsupported floating-point operations, as traced below. Successful compilation must not be called execution
 support. The default DOS `.COM` and CP/M `.COM` extensions also do not make their
 operating-system ABIs interchangeable.
 
 ## Delivery sequence and acceptance criteria
 
-### 0. Record the contract and preserve provenance — started
+### 0. Record the contract and preserve provenance — first matrix retained
 
 - [x] Record this fork's responsibilities and the upstream consumer pin.
 - [x] Add four deterministic source fixtures and a compile-only matrix receipt.
 - [x] Add a host build helper that restricts the build to `msdos86 cpm` without
   editing the tracked upstream Makefile.
 - [x] Add CI that builds the compiler and publishes compile artifacts and receipts.
-- [ ] Obtain fresh real compiler and guest execution receipts for all eight cells.
+- [x] Obtain fresh real compiler and guest execution receipts for all eight
+  cells with both compiler revisions; retain failures as well as passes.
 - [ ] Confirm the hosted deployment revision independently from source changes.
 
 Adding a workflow is not evidence that its remote run passed. Receipt helper unit
@@ -120,8 +123,47 @@ upstream build products (`.obj`, `.ninja_log`, `compile_commands.json`) from
 compiler-source identity. The source receipt discloses those exclusions; a
 regression checks that genuine tracked edits and new source files still change
 the identity. Neither fix changes the compiler pin, disables upstream build
-sandboxing, or relaxes staged-toolchain verification. Fresh compilation and
-runtime receipts remain required after these corrections.
+sandboxing, or relaxes staged-toolchain verification. The subsequent successful
+build and actual execution receipts are recorded next; the failed attempts
+above remain part of the history.
+
+#### Current recorded evidence
+
+[CI run `46232485163`](https://github.com/CrispStrobe/ack/actions/runs/46232485163)
+at helper/fixture commit `4c4250cf8b02f724d8565f2fd86846278af1e777` successfully
+built both compiler identities and compiled all eight cells for each. The
+[immutable media evidence directory](https://github.com/CrispStrobe/brickwright-media-lab/tree/93e39c456323fdc1d0a937b4cd4209cb9ba6280e/projects/ack/results/2026-11-29-matrix)
+retains both original artifact archives, all 16 `.COM` files, unmodified compile
+manifests, fresh strict runtime receipts, the qualifier identity and an index of
+payload hashes. The **retained compiler remains `7afa32a`**. The candidate uses
+`4c4250c`; both use the same fixture/helper sources at `4c4250c`.
+
+| Cell | Retained compiler `7afa32a` | Candidate compiler `4c4250c` |
+| --- | --- | --- |
+| DOS86 / ANSI C | Pass | Pass |
+| DOS86 / Pascal | Fail: `OUTPUT` close error; exit 103 | Same failure |
+| DOS86 / ACK BASIC | Fail: `LINE 0:ERROR 28: File not found`; exit 255 | Pass |
+| DOS86 / Modula-2 | Pass | Pass |
+| CP/M / ANSI C | Pass | Pass |
+| CP/M / Pascal | Pass | Pass |
+| CP/M / ACK BASIC | Fail: `TRAP!` despite exit 0 | Same failure |
+| CP/M / Modula-2 | Pass | Pass |
+
+The retained compiler passes **5/8** guest cells and the candidate **6/8**.
+Both overall runtime receipts correctly remain failures. Every run terminates
+within the 8,000,000-instruction bound, with no unsupported-service reports,
+truncated output or qualification-provenance failures. These are one-fixture
+integer-console results, not full language, numeric, file-I/O, browser, hardware
+or live-endpoint qualification. The candidate's DOS BASIC result does not
+promote it into consumers.
+
+Execution uses public bw-board revision
+`7edad380200f800fd42b4fee6c859d1cf908db33` and the clean CP/M runtime source at
+Brickwright `5890b43a1f6be35bc40bc07ff65c8279bed70db2`. The unchanged qualifier is
+public media-lab `5964bb9da7ea2ed2b58a2ceee5233b51654d2970`, SHA-256
+`fadc8f4d79c0c976ff6e2fbe7298b8b62d06a3fd5cd8a55b75e2530d17313be2`.
+The receipts also disclose unrelated dirty Brickwright work while recording
+its runtime executable source as clean.
 
 ### 1. Generalize the existing host service — owned by Brickwright
 
@@ -172,6 +214,103 @@ download size, memory and parity with native outputs before committing to it.
 An EM22 interpreter would execute intermediate code and is a different project;
 Pascal's known EM22 library collision must be solved independently. Neither is
 needed to ship the first host-based integration.
+
+## CP/M BASIC `FOR` trap — diagnosed, still blocked
+
+A bounded read-only trace of both preserved CP/M BASIC binaries identifies the
+failure at source line 20, `FOR I% = 1 TO 10`. The `%` suffix selects integer
+storage, but the frontend converts the loop bound to double during the initial
+loop test. This reaches ACK's explicitly unimplemented i80 floating-point stub.
+It is therefore a demonstrated compiler/runtime capability gap, rather than an
+inference based only on the platform README's no-floating-point policy. The
+trace does not implicate a missing BDOS service or require an emulator change.
+
+Source chain, pinned to the fixture/candidate revision:
+
+1. [`lang/basic/src/gencode.c`](https://github.com/CrispStrobe/ack/blob/4c4250cf8b02f724d8565f2fd86846278af1e777/lang/basic/src/gencode.c)
+   `forskipped()` calls `conversion(type, DOUBLETYPE)` even for integer loop
+   variables, then uses `_forsgn(double)`, floating multiplication and floating
+   comparison. `forstep()` also converts the step to double for its tests.
+2. [`lang/basic/src/eval.c`](https://github.com/CrispStrobe/ack/blob/4c4250cf8b02f724d8565f2fd86846278af1e777/lang/basic/src/eval.c)
+   `conversion()` emits EM `cif` for integer-to-float conversion.
+3. [`mach/i80/ncg/table`](https://github.com/CrispStrobe/ack/blob/4c4250cf8b02f724d8565f2fd86846278af1e777/mach/i80/ncg/table)
+   lowers two-byte-integer to eight-byte-float `cif` to three pushes of the
+   integer value, the size argument 2, and a call to `.cif8`. The actual trace
+   matches this sequence with value 1.
+4. [`mach/i80/libem/flp.s`](https://github.com/CrispStrobe/ack/blob/4c4250cf8b02f724d8565f2fd86846278af1e777/mach/i80/libem/flp.s)
+   aliases `.cif8` and the other floating operations to the same unimplemented
+   stub, which calls `eunimpl`. The observed optimized stub tail-jumps there.
+5. The [generated trap stub](https://github.com/CrispStrobe/ack/blob/4c4250cf8b02f724d8565f2fd86846278af1e777/plat/cpm/libsys/make_trap.sh)
+   loads `EUNIMPL` (63); the
+   [trap handler](https://github.com/CrispStrobe/ack/blob/4c4250cf8b02f724d8565f2fd86846278af1e777/plat/cpm/libsys/_trap.s)
+   prints `TRAP!` and executes `RST 0`. Brickwright's CP/M layer reports warm
+   boot as exit 0, which explains why the exact-output gate is necessary here.
+
+The relevant i80 floating stub, conversion rule and conversion implementation
+are byte-identical between `7afa32a` and `4c4250c`. The integer `FOR` lowering
+described above is also unchanged; other BASIC startup/DATA code did change
+between those revisions.
+
+| Preserved CP/M BASIC binary | SHA-256 | Observed path to unimplemented operation |
+| --- | --- | --- |
+| [Retained compiler](https://github.com/CrispStrobe/brickwright-media-lab/blob/93e39c456323fdc1d0a937b4cd4209cb9ba6280e/projects/ack/results/2026-11-29-matrix/consumer-pin/cpm/basic.com) | `050be0afec55a28f5bfe32a4dce381f3665cbcdf7de98fc6e58b4e582168aeac` | `0x0234 CALL 0x3165` → `JP 0x32A9` → `LD A,63`; entered at step 17,054 |
+| [Candidate compiler](https://github.com/CrispStrobe/brickwright-media-lab/blob/93e39c456323fdc1d0a937b4cd4209cb9ba6280e/projects/ack/results/2026-11-29-matrix/fork-head/cpm/basic.com) | `f42a6aa83a8738eac633260768a5d85abe839ff2ebf1fa6e082bb10872fbc36c` | `0x021F CALL 0x3187` → `JP 0x32CB` → `LD A,63`; entered at step 9,087 |
+
+To repeat only this diagnostic, use sibling checkouts of bw-board and
+Brickwright at the runtime revisions above and media-lab at
+`93e39c456323fdc1d0a937b4cd4209cb9ba6280e`. From the ACK checkout, the following
+reads the preserved binaries, checks their hashes, captures the last 12
+instructions before the known stub, and prints the actual final guest report.
+It neither rebuilds the compiler nor edits the binaries or acceptance receipts.
+
+```sh
+node --input-type=module <<'JS'
+import assert from 'node:assert/strict';
+import { createHash } from 'node:crypto';
+import { readFileSync } from 'node:fs';
+import { Z80Machine, CPM64K } from '../bw-board/src/z80-machine.js';
+import { disasmZ80 } from '../bw-board/src/z80-disasm.js';
+import { createCpm80 } from '../brickwright/overlay/scratch-gui/src/lib/bw-debug/cpm-z80.js';
+const cases = [
+  ['consumer-pin', '050be0afec55a28f5bfe32a4dce381f3665cbcdf7de98fc6e58b4e582168aeac', 0x32a9],
+  ['fork-head', 'f42a6aa83a8738eac633260768a5d85abe839ff2ebf1fa6e082bb10872fbc36c', 0x32cb]
+];
+const hex = n => n.toString(16).padStart(4, '0');
+for (const [name, hash, stub] of cases) {
+  const bytes = readFileSync('../brickwright-media-lab/projects/ack/results/' +
+    '2026-11-29-matrix/' + name + '/cpm/basic.com');
+  assert.equal(createHash('sha256').update(bytes).digest('hex'), hash);
+  const machine = new Z80Machine(CPM64K);
+  const runtime = createCpm80(machine, { blockOnKey: true });
+  runtime.install(); runtime.loadCom(bytes);
+  const tail = []; let seen = false; let steps = 0;
+  for (; !runtime.terminated && steps < 50000; steps++) {
+    const cpu = machine.cpu;
+    const op = disasmZ80(a => machine.mem[a & 65535], cpu.pc).text;
+    tail.push([hex(cpu.pc), op, 'HL=' + hex(cpu.hl), 'DE=' + hex(cpu.de)]);
+    if (tail.length > 12) tail.shift();
+    if (cpu.pc === stub && !seen) {
+      seen = true;
+      console.log(name, 'EUNIMPL entry', steps, JSON.stringify(tail));
+    }
+    runtime.step();
+  }
+  assert(seen && runtime.terminated, 'expected bounded trap path not observed');
+  console.log(name, steps, JSON.stringify(runtime.report()));
+}
+JS
+```
+
+The next narrow owning-repository change belongs in **this ACK fork**: add an
+integer-`FOR` regression that checks ascending and descending loops and a loop
+whose initial value is already beyond its bound, then consider integer-only
+lowering without `.cif8`, floating multiply/compare or `_forsgn(double)`. Preserve
+the intended loop semantics and test signed-limit/overflow behavior before
+qualifying that profile. Full i80 floating-point support is a separate, larger
+project. Keep CP/M BASIC run qualification blocked until a genuine build and
+strict run pass; do not rewrite the acceptance fixture merely to avoid `FOR` or
+weaken its output gate. This finding changes documentation only, with no
+frontend, backend, runtime, emulator, grader or pin change.
 
 ## Build and compile receipts
 
