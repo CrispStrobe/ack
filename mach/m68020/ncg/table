@@ -4868,18 +4868,8 @@ with FD_REG
     uses D_REG
     gen	fintrz %1,%1
 	fmove_l %1,%a		yields %a
-pat loc loc cfu $1==4 && $2==4
-with FS_REG
-    uses D_REG
-    gen fabs %1
-	fintrz %1,%1
-	fmove_l %1,%a		yields %a
-pat loc loc cfu $1==8 && $2==4
-with FD_REG
-    uses D_REG
-    gen fabs %1
-	fintrz %1,%1
-	fmove_l %1,%a		yields %a
+pat loc loc cfu $1==4 && $2==4		leaving loc 4 loc 4 cal ".cfu" asp 8
+pat loc loc cfu $1==8 && $2==4		leaving loc 8 loc 4 cal ".cfu" asp 12
 pat loc loc cff $1==4 && $2==8
 with FS_REG STACK
     gen fmove_d %1,{pre_dec4,sp}

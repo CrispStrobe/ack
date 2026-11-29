@@ -247,20 +247,26 @@ void flt_str2flt(const char *s, flt_arith *e)
 	while (c = *s++, isdigit(c) || (c == '.' && ! dotseen++)) {
 		if (c == '.') continue;
 		digitseen = 1;
-		if (e->m1 >= 0 && e->m1 <= 0x7FFFFFFF/5) {
-			struct flt_mantissa	a1;
+		{
+			unsigned long long m = ((unsigned long long)(unsigned long)e->m1 << 32)
+			    | (unsigned long)e->m2;
 
-			a1 = e->flt_mantissa;
-			flt_b64_sft(&(e->flt_mantissa), -3);
-			flt_b64_sft(&a1, -1);
-			flt_b64_add(&(e->flt_mantissa), &a1);
-			a1.flt_h_32 = 0;
-			a1.flt_l_32 = c - '0';
-			flt_b64_add(&(e->flt_mantissa), &a1);
-		}
-		else {
-			exp++;
-			if (c != '0') dropped = 1;
+			if (m < 0x1999999999999999ULL
+			    || (m == 0x1999999999999999ULL && (c - '0') <= 5)) {
+				struct flt_mantissa	a1;
+
+				a1 = e->flt_mantissa;
+				flt_b64_sft(&(e->flt_mantissa), -3);
+				flt_b64_sft(&a1, -1);
+				flt_b64_add(&(e->flt_mantissa), &a1);
+				a1.flt_h_32 = 0;
+				a1.flt_l_32 = c - '0';
+				flt_b64_add(&(e->flt_mantissa), &a1);
+			}
+			else {
+				exp++;
+				if (c != '0') dropped = 1;
+			}
 		}
 		if (dotseen) exp--;
 	}

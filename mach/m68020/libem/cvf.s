@@ -1,4 +1,4 @@
-.define	.cfi, .cif,.cfu,.cuf,.cff
+.define	.cif,.cuf,.cff
 .sect .text
 .sect .rom
 .sect .data
@@ -7,9 +7,7 @@
 	.sect .text
 
 	! this is a dummy float conversion routine
-.cfi:
 .cif:
-.cfu:
 .cuf:
 .cff:
 	move.l	(sp)+, a0	! return address
