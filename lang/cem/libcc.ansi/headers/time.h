@@ -12,6 +12,14 @@
 #define CLOCKS_PER_SEC 1000000
 typedef	unsigned long clock_t;	/* type returned by real time clock */
 
+#ifndef _STRUCT_TIMESPEC
+#define _STRUCT_TIMESPEC
+struct timespec {
+	time_t	tv_sec;			/* seconds */
+	long	tv_nsec;		/* nanoseconds */
+};
+#endif
+
 struct tm {
 	int	tm_sec;			/* seconds after the minute - [0, 59] */
 	int	tm_min;			/* minutes after the hour - [0, 59] */

@@ -7,6 +7,7 @@
 #define _STAT_H
 
 #include <stddef.h>
+#include <sys/types.h>
 
 struct stat
 {
