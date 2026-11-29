@@ -24,7 +24,7 @@ jobs:
     steps:
     - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
     - name: apt
-      run: sudo apt update && sudo apt install bison flex lua5.3 libconfig-dev pkg-config python3-pip
+      run: sudo apt update && sudo apt install bison flex lua5.3 libconfig-dev pkg-config python3-pip gcc-multilib qemu-user
     - name: Python build dependencies
       run: python3 -m pip install --target .obj/python-deps libconf==2.0.1
     - name: make
@@ -44,9 +44,23 @@ jobs:
     - name: Check numeric algorithms and scanner bounds
       run: |
         python3 scripts/test-native-numerics.py
+        python3 scripts/test-decimal-conversion.py --cflags=-m64 --require-long-bits=64
+        python3 scripts/test-decimal-conversion.py --cflags=-m32 --require-long-bits=32
         python3 tests/inttypes/check-native.py
+        python3 tests/err/check.py --native
+    - name: Check temporary-file failures and compiler callers
+      run: python3 scripts/test-host-tempfiles.py --ack .obj/staging/bin/ack
     - name: Package the Linux compiler
       run: python3 scripts/package-release.py --staging .obj/staging --host linux-x86_64
+    - name: Qualify the extracted Linux package
+      run: python3 scripts/check-relocated-package.py --staging .obj/staging --manifest .obj/release/ack-${{ github.sha }}-linux-x86_64.manifest.json
+    - name: Upload package qualification diagnostics
+      if: always()
+      uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+      with:
+        name: ack-package-check-${{ github.sha }}
+        path: .obj/package-check/
+        if-no-files-found: warn
     - name: Upload Linux compiler and source manifest
       uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
       with:
@@ -67,6 +81,8 @@ jobs:
     - name: make
       run: |
         gmake
+        python3 scripts/test-decimal-conversion.py --require-long-bits=64
+        python3 scripts/test-host-tempfiles.py --ack .obj/staging/bin/ack
 
   build-windows:
     if: ${{ github.event_name == 'workflow_dispatch' || (github.event_name == 'pull_request' && (contains(github.event.pull_request.labels.*.name, 'ci:full') || contains(github.event.pull_request.labels.*.name, 'ci:compiler')) && (github.event.action != 'labeled' || github.event.label.name == 'ci:full' || github.event.label.name == 'ci:compiler')) }}
@@ -100,6 +116,8 @@ jobs:
       run: |
         python3 -m pip install --target .obj/python-deps libconf==2.0.1
         make LDFLAGS="-s -static" ack-setup.exe AB_SANDBOX=no
+        python3 scripts/test-decimal-conversion.py --no-sanitize --require-long-bits=32
+        python3 scripts/test-host-tempfiles.py --no-sanitize --ack .obj/staging/bin/ack
         python3 scripts/package-release.py --installer ack-setup.exe --host windows-x86_64
     - name: upload setup
       uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2

@@ -2,6 +2,7 @@
  *  the root directory for more information.
  */
 #include <stdlib.h>
+#include <stdint.h>
 #include <stdio.h>
 #include <time.h>
 #include <fcntl.h>
@@ -10,7 +11,11 @@
 #include "system.h"
 #include "astring.h"
 
-#if defined WIN32
+#ifndef O_BINARY
+#define O_BINARY 0
+#endif
+
+#if defined(_WIN32) || defined(WIN32)
 static unsigned temper(unsigned x)
 {
 	x ^= x>>11;
@@ -27,30 +32,97 @@ static int rand_r(unsigned *seed)
 }
 #endif
 
-char* sys_maketempfile(const char* prefix, const char* suffix)
+static int create_tempfile(const char* prefix, const char* suffix,
+	int flags, char** result)
 {
 	struct timespec ts;
-	clock_gettime(CLOCK_REALTIME, &ts);
+	if (clock_gettime(CLOCK_REALTIME, &ts) != 0)
+		return -1;
 
 	unsigned int seed = (unsigned int)(intptr_t)prefix
 		^ (unsigned int)ts.tv_sec ^ (unsigned int)ts.tv_nsec;
 	const char* tempdir = sys_gettmpdir();
 
-	for (;;)
+	/* A broken random source or a hostile directory must not hang a build. */
+	for (unsigned int attempt = 0; attempt < 128; attempt++)
 	{
 		unsigned int hash = rand_r(&seed);
 		char* filename = aprintf("%s/ack.%s-%x%s%s",
 			tempdir, prefix, hash,
 			((*suffix == 0) || (*suffix == '.')) ? "" : ".",
 			suffix);
-		int fd = open(filename, O_CREAT|O_EXCL|O_RDWR, 0600);
+		int fd;
+		int saved_errno;
+		if (!filename)
+		{
+			errno = ENOMEM;
+			return -1;
+		}
+		fd = open(filename, O_CREAT|O_EXCL|O_RDWR|O_BINARY|flags, 0600);
 		if (fd != -1)
 		{
-			close(fd);
-			return filename;
+			*result = filename;
+			return fd;
 		}
-		if (errno != EEXIST)
-			perror("could not create temporary file");
+		saved_errno = errno;
 		free(filename);
+		if (saved_errno != EEXIST)
+		{
+			errno = saved_errno;
+			return -1;
+		}
 	}
+	errno = EEXIST;
+	return -1;
+}
+
+char* sys_maketempfile(const char* prefix, const char* suffix)
+{
+	char* filename;
+	int saved_errno;
+	int fd = create_tempfile(prefix, suffix, 0, &filename);
+	if (fd == -1)
+		return NULL;
+	if (close(fd) == 0)
+		return filename;
+	saved_errno = errno;
+	unlink(filename);
+	free(filename);
+	errno = saved_errno;
+	return NULL;
+}
+
+FILE* sys_tmpfile(void)
+{
+	char* filename;
+	FILE* stream;
+	int saved_errno;
+	int flags = 0;
+#if defined(_WIN32) || defined(WIN32)
+	/* Windows cannot unlink an ordinary open file. Ask the runtime to remove
+	 * this private file when its last descriptor is closed instead. */
+	flags = O_TEMPORARY;
+#endif
+	int fd = create_tempfile("stream", "dat", flags, &filename);
+	if (fd == -1)
+		return NULL;
+#if !defined(_WIN32) && !defined(WIN32)
+	if (unlink(filename) != 0)
+	{
+		saved_errno = errno;
+		close(fd);
+		free(filename);
+		errno = saved_errno;
+		return NULL;
+	}
+#endif
+	free(filename);
+	stream = fdopen(fd, "w+b");
+	if (!stream)
+	{
+		saved_errno = errno;
+		close(fd);
+		errno = saved_errno;
+	}
+	return stream;
 }

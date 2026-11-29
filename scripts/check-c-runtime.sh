@@ -20,7 +20,7 @@ for platform in linux386 linux68k; do
         fi
         directory="$output/$platform/$optimization"
         mkdir -p "$directory"
-        for fixture in cuf64/cuf64 printf/printf-ll inttypes/inttypes inttypes/conversions inttypes/scanf; do
+        for fixture in cuf64/cuf64 cuf64/decimal-rounding printf/printf-ll inttypes/inttypes inttypes/conversions inttypes/scanf; do
             name=${fixture##*/}
             binary="$directory/$name"
             echo "Checking $fixture on $platform ($optimization)"
@@ -39,6 +39,10 @@ for platform in linux386 linux68k; do
             fi
         done
     done
+    if ! python3 tests/err/check.py --ack "$ACK" --platform "$platform" --runner "$emulator"; then
+        echo "FAIL: err/warn regression on $platform"
+        failed=1
+    fi
 done
 
 # Header expressions must also be valid under the real target type model.

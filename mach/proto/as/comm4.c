@@ -17,6 +17,7 @@
 #include	"bison.h"
 #include	"object.h"
 #include <errno.h>
+#include "system.h"
 
 extern YYSTYPE	yylval;
 
@@ -142,17 +143,19 @@ pass_1(int argc, char **argv)
 	nbits = BITCHUNK;
 #endif
 
-	tempfile = tmpfile();
+	tempfile = sys_tmpfile();
 	if (!tempfile)
-		fatal("couldn't create temporary file: %s", strerror(errno));
+		fatal("cannot create temporary file in %s: %s",
+			sys_gettmpdir(), strerror(errno));
 
 #ifdef LISTING
 	listmode = dflag;
 	if (listmode & 0440)
 	{
-		listfile = tmpfile();
+		listfile = sys_tmpfile();
 		if (!listfile)
-			fatal("couldn't create temporary file: %s", strerror(errno));
+			fatal("cannot create temporary file in %s: %s",
+				sys_gettmpdir(), strerror(errno));
 	}
 #endif
 	for (ip = keytab; ip->i_type; ip++)

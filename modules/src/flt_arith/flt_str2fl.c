@@ -6,6 +6,9 @@
 /* $Id$ */
 
 #include <ctype.h>
+#include <stdint.h>
+#include <stdlib.h>
+#include <string.h>
 #include "flt_misc.h"
 
 /* The following tables can be computed with the following bc(1)
@@ -193,112 +196,265 @@ static flt_arith r_big_10pow[] = { /* representation of 10 ** -(28*i) */
 #define BIGSZ	(sizeof(big_10pow)/sizeof(big_10pow[0]))
 #define SMALLSZ	(sizeof(s10pow)/sizeof(s10pow[0]))
 
-static void add_exponent(flt_arith *e, int exp)
-{
-	int neg = exp < 0;
-	int divsz, modsz;
-	flt_arith x;
-	int status = 0;
+/* Exact decimal input. The output conversion below still uses the tables.
+ *
+ * Keep the decimal as an integer ratio until all 64 binary mantissa bits
+ * have been extracted. Jam a nonzero remainder into the low bit (round to
+ * odd), just as flt_mul/div do. A subsequent flt_rnd to at most 62 bits then
+ * rounds once, correctly, even arbitrarily close to a target midpoint.
+ * Dropping decimal digits before scaling cannot provide that guarantee.
+ */
+struct decimal_integer {
+	uint32_t *word;
+	size_t used;
+};
 
-	if (neg) exp = -exp;
-	divsz = exp / SMALLSZ;
-	modsz = exp % SMALLSZ;
-	if (!status) status = flt_status;
-	/* s10pow holds 10 ** i exactly: dividing by it is exact up to the
-	   sticky bit, multiplying by r_10pow is not */
-	if (neg)
-		flt_div(e, s10pow + modsz, &x);
-	else
-		flt_mul(e, s10pow + modsz, &x);
-	if (!status) status = flt_status;
-	while (divsz >= (int)BIGSZ) {
-		flt_mul(&x, neg ? &r_big_10pow[BIGSZ-1] : &big_10pow[BIGSZ-1],&x);
-		if (!status) status = flt_status;
-		divsz -= BIGSZ-1;
+static void decimal_multiply(struct decimal_integer *a, uint32_t factor, uint32_t add)
+{
+	uint64_t carry = add;
+	size_t i;
+
+	for (i = 0; i < a->used; i++) {
+		carry += (uint64_t)a->word[i] * factor;
+		a->word[i] = (uint32_t)carry;
+		carry >>= 32;
 	}
-	flt_mul(&x, (neg ? r_big_10pow : big_10pow) + divsz, e);
-	if (!status) status = flt_status;
-	flt_status = status;
+	if (carry) a->word[a->used++] = (uint32_t)carry;
+}
+
+static void decimal_power(struct decimal_integer *a, size_t exponent)
+{
+	uint32_t factor = 1;
+
+	while (exponent >= 9) {
+		decimal_multiply(a, 1000000000, 0);
+		exponent -= 9;
+	}
+	while (exponent--) factor *= 10;
+	decimal_multiply(a, factor, 0);
+}
+
+static size_t decimal_bits(const struct decimal_integer *a)
+{
+	uint32_t high = a->word[a->used - 1];
+	size_t bits = (a->used - 1) * 32;
+
+	while (high) {
+		bits++;
+		high >>= 1;
+	}
+	return bits;
+}
+
+static void decimal_shift(struct decimal_integer *a, unsigned int bits)
+{
+	size_t words = bits / 32;
+	size_t i;
+	uint32_t carry = 0;
+
+	bits %= 32;
+	if (words) {
+		memmove(a->word + words, a->word, a->used * sizeof(*a->word));
+		memset(a->word, 0, words * sizeof(*a->word));
+		a->used += words;
+	}
+	if (bits) {
+		for (i = words; i < a->used; i++) {
+			uint32_t next = a->word[i] >> (32 - bits);
+			a->word[i] = (a->word[i] << bits) | carry;
+			carry = next;
+		}
+		if (carry) a->word[a->used++] = carry;
+	}
+}
+
+static int decimal_compare(const struct decimal_integer *a, const struct decimal_integer *b)
+{
+	size_t i = a->used;
+
+	if (i != b->used) return i > b->used ? 1 : -1;
+	while (i--) {
+		if (a->word[i] != b->word[i])
+			return a->word[i] > b->word[i] ? 1 : -1;
+	}
+	return 0;
+}
+
+static void decimal_subtract(struct decimal_integer *a, const struct decimal_integer *b)
+{
+	uint64_t borrow = 0;
+	size_t i;
+
+	for (i = 0; i < a->used; i++) {
+		uint64_t sub = borrow + (i < b->used ? b->word[i] : 0);
+		uint32_t old = a->word[i];
+		a->word[i] = (uint32_t)((uint64_t)old - sub);
+		borrow = (uint64_t)old < sub;
+	}
+	while (a->used > 1 && !a->word[a->used - 1]) a->used--;
+}
+
+static void decimal_range(flt_arith *e, int negative)
+{
+	e->flt_exp = negative ? EXT_MIN : EXT_MAX;
+	flt_chk(e);
 }
 
 void flt_str2flt(const char *s, flt_arith *e)
 {
-	int	c;
-	int		dotseen = 0;
-	int		digitseen = 0;
-	int		dropped = 0;	/* a non-zero digit did not fit */
-	int		exp = 0;
-
-	while (isspace(*s)) s++;
+	const char *first = NULL, *last = NULL, *p;
+	size_t digits = 0, fractional = 0, trailing = 0, significant, scale;
+	size_t capacity, largest, nbits, dbits;
+	uintmax_t exponent = 0, order_magnitude;
+	int dot = 0, seen = 0, exponent_negative = 0, huge_exponent = 0;
+	int order_negative, order, positive_scale, binary_exponent, i;
+	uint32_t chunk = 0, factor = 1;
+	unsigned int chunk_digits = 0;
+	uint64_t mantissa = 0;
+	struct decimal_integer numerator = { NULL, 1 }, denominator = { NULL, 1 };
 
 	flt_status = 0;
-
-	e->flt_sign = 0;
-	e->flt_exp = 0;
+	e->flt_sign = e->flt_exp = 0;
 	e->m1 = e->m2 = 0;
-
-	c = *s;
-	switch(c) {
-	case '-':
-		e->flt_sign = 1;
-	case '+':
+	while (isspace((unsigned char)*s)) s++;
+	if (*s == '+' || *s == '-') e->flt_sign = *s++ == '-';
+	while ((*s >= '0' && *s <= '9') || (*s == '.' && !dot)) {
+		if (*s == '.') dot = 1;
+		else {
+			seen = 1;
+			if (dot) fractional++;
+			if (*s != '0' || first) {
+				if (!first) first = s;
+				digits++;
+				if (*s == '0') trailing++;
+				else { trailing = 0; last = s; }
+			}
+		}
 		s++;
 	}
-	while (c = *s++, isdigit(c) || (c == '.' && ! dotseen++)) {
-		if (c == '.') continue;
-		digitseen = 1;
-		{
-			unsigned long long m = ((unsigned long long)(unsigned long)e->m1 << 32)
-			    | (unsigned long)e->m2;
-
-			if (m < 0x1999999999999999ULL
-			    || (m == 0x1999999999999999ULL && (c - '0') <= 5)) {
-				struct flt_mantissa	a1;
-
-				a1 = e->flt_mantissa;
-				flt_b64_sft(&(e->flt_mantissa), -3);
-				flt_b64_sft(&a1, -1);
-				flt_b64_add(&(e->flt_mantissa), &a1);
-				a1.flt_h_32 = 0;
-				a1.flt_l_32 = c - '0';
-				flt_b64_add(&(e->flt_mantissa), &a1);
-			}
-			else {
-				exp++;
-				if (c != '0') dropped = 1;
-			}
+	if (!seen) goto invalid;
+	if (*s == 'e' || *s == 'E') {
+		s++;
+		if (*s == '+' || *s == '-') exponent_negative = *s++ == '-';
+		if (*s < '0' || *s > '9') goto invalid;
+		while (*s >= '0' && *s <= '9') {
+			unsigned int digit = *s++ - '0';
+			if (exponent > (UINTMAX_MAX - digit) / 10) huge_exponent = 1;
+			else if (!huge_exponent) exponent = exponent * 10 + digit;
 		}
-		if (dotseen) exp--;
 	}
-	if (! digitseen) {
-		flt_status = FLT_NOFLT;
+	while (isspace((unsigned char)*s)) s++;
+	if (*s) goto invalid;
+	if (!first) return;
+
+	/* Decimal order = explicit exponent + digits - fractional - 1.
+	 * Combine signed magnitudes without overflowing a host int, including
+	 * long significands whose length cancels a large explicit exponent.
+	 */
+	order_negative = digits <= fractional;
+	order_magnitude = order_negative ? fractional - digits + 1 : digits - fractional - 1;
+	if (huge_exponent) {
+		decimal_range(e, exponent_negative);
 		return;
 	}
-
-	if (c == 'E' || c == 'e') {
-		int	exp1 = 0;
-		int	sign = 1;
-
-		switch(*s) {
-		case '-':
-			sign = -1;
-		case '+':
-			s++;
+	if (order_negative == exponent_negative) {
+		if (exponent > UINTMAX_MAX - order_magnitude) {
+			decimal_range(e, order_negative);
+			return;
 		}
-		if (c = *s, isdigit(c)) {
-			do {
-				exp1 = 10 * exp1 + (c - '0');
-			} while (c = *++s, isdigit(c));
-		}
-		exp += sign * exp1;
+		order_magnitude += exponent;
 	}
-	if (e->m1 == 0 && e->m2 == 0) return;
-	e->flt_exp = 63;
-	flt_nrm(e);
-	add_exponent(e, exp);
-	/* the digits that did not fit as a sticky bit, for flt_rnd() */
-	if (dropped) e->m2 |= 1;
-	flt_chk(e);
+	else if (exponent > order_magnitude) {
+		order_magnitude = exponent - order_magnitude;
+		order_negative = exponent_negative;
+	}
+	else order_magnitude -= exponent;
+	/* This conservative decimal bound is outside the internal binary
+	 * range. It also bounds the exponent work for absurd exponent fields.
+	 */
+	if (order_magnitude > EXT_MAX) {
+		decimal_range(e, order_negative);
+		return;
+	}
+	order = order_negative ? -(int)order_magnitude : (int)order_magnitude;
+	significant = digits - trailing;
+	positive_scale = order >= 0 && significant <= (size_t)order + 1;
+	if (positive_scale) scale = (size_t)order + 1 - significant;
+	else if (order >= 0) scale = significant - ((size_t)order + 1);
+	else {
+		if (significant - 1 > SIZE_MAX - (size_t)-order) goto invalid;
+		scale = significant - 1 + (size_t)-order;
+	}
+	largest = positive_scale ? significant + scale : scale + 1;
+	if (largest < significant) largest = significant;
+	/* At most four binary bits per decimal digit; leave room for aligning
+	 * the two operands and for the remainder's one-bit shifts. The guard
+	 * covers allocation-size and bit-count arithmetic on 32-bit hosts too.
+	 */
+	if (largest > SIZE_MAX / 32) goto invalid;
+	capacity = largest / 8 + 4;
+	numerator.word = calloc(capacity, sizeof(*numerator.word));
+	denominator.word = calloc(capacity, sizeof(*denominator.word));
+	if (!numerator.word || !denominator.word) goto invalid;
+	denominator.word[0] = 1;
+	for (p = first; p <= last; p++) {
+		if (*p == '.') continue;
+		chunk = chunk * 10 + (*p - '0');
+		factor *= 10;
+		if (++chunk_digits == 9) {
+			decimal_multiply(&numerator, factor, chunk);
+			chunk = 0; factor = 1; chunk_digits = 0;
+		}
+	}
+	if (chunk_digits) decimal_multiply(&numerator, factor, chunk);
+	decimal_power(positive_scale ? &numerator : &denominator, scale);
+	nbits = decimal_bits(&numerator);
+	dbits = decimal_bits(&denominator);
+	if (nbits >= dbits) {
+		if (nbits - dbits > EXT_MAX) {
+			decimal_range(e, 0);
+			goto done;
+		}
+		binary_exponent = (int)(nbits - dbits);
+		decimal_shift(&denominator, (unsigned int)binary_exponent);
+	}
+	else {
+		if (dbits - nbits >= -EXT_MIN) {
+			decimal_range(e, 1);
+			goto done;
+		}
+		binary_exponent = -(int)(dbits - nbits);
+		decimal_shift(&numerator, (unsigned int)-binary_exponent);
+	}
+	if (decimal_compare(&numerator, &denominator) < 0) {
+		binary_exponent--;
+		decimal_shift(&numerator, 1);
+	}
+	e->flt_exp = binary_exponent;
+	if (binary_exponent >= EXT_MAX || binary_exponent <= EXT_MIN) {
+		flt_chk(e);
+		goto done;
+	}
+	/* The ratio is now in [1, 2). Long division needs only 64 quotient
+	 * bits; the exact remaining numerator supplies the sticky bit.
+	 */
+	for (i = 0; i < 64; i++) {
+		mantissa <<= 1;
+		if (decimal_compare(&numerator, &denominator) >= 0) {
+			decimal_subtract(&numerator, &denominator);
+			mantissa |= 1;
+		}
+		if (i != 63) decimal_multiply(&numerator, 2, 0);
+	}
+	if (numerator.used > 1 || numerator.word[0]) mantissa |= 1;
+	e->m1 = (uint32_t)(mantissa >> 32);
+	e->m2 = (uint32_t)mantissa;
+	goto done;
+invalid:
+	flt_status = FLT_NOFLT;
+done:
+	free(numerator.word);
+	free(denominator.word);
 }
 
 #define NDIG 18

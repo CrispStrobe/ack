@@ -36,7 +36,6 @@ _include	<string.h>
  *	LISTING:	include listing facilities
  *	RELOCATION:	relocatable code generated
  *	DEBUG:		for debugging purposes only
- *	TMPDIR:		directory for temporary files
  *	ASLD:		combined assembler/linker
  */
 

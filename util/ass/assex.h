@@ -122,8 +122,8 @@ extern char* opindex[];
 extern char opchoice[];
 extern int maxinsl;
 
-/* Generate temporary filename. Fatal error in case of error. */
-extern char* tmpfil(void);
+/* Create a temporary stream. Fatal error in case of error. */
+extern FILE* tmpfil(void);
 
 /* Read next byte from "af" file, fatal error if there isn't one. */
 extern int xgetc(FILE* af);

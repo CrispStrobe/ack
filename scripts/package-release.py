@@ -62,6 +62,7 @@ def main():
         "sourceCommitTime": git("show", "-s", "--format=%cI", "HEAD"),
         "host": args.host,
         "version": version,
+        "sourceUrl": "https://github.com/CrispStrobe/ack/tree/" + revision,
         "qualification": "See the workflows for this exact revision; installed targets are not all execution-qualified.",
     }
     if args.staging:
@@ -76,20 +77,46 @@ def main():
             info.uname = info.gname = "root"
             info.mtime = epoch
             return info
+        generated = {"ack/SOURCE.json", "ack/share/doc/ack/Copyright",
+                     "ack/share/doc/ack/SOURCE.txt"}
+        def staged_member(info):
+            return None if info.name in generated else normalize(info)
         with output.open("wb") as raw:
             with gzip.GzipFile(filename="", mode="wb", fileobj=raw, mtime=epoch) as gz:
                 with tarfile.open(fileobj=gz, mode="w") as archive:
-                    archive.add(staging, arcname="ack", filter=normalize)
+                    archive.add(staging, arcname="ack", filter=staged_member)
                     provenance = (json.dumps(manifest, indent=2) + "\n").encode()
                     info = normalize(tarfile.TarInfo("ack/SOURCE.json"))
                     info.size = len(provenance)
                     info.mode = 0o644
                     archive.addfile(info, io.BytesIO(provenance))
+                    # Preserve the upstream license and a durable exact-source
+                    # pointer in the extracted installation itself.
+                    notices = {
+                        "Copyright": (ROOT / "Copyright").read_bytes(),
+                        "SOURCE.txt": (
+                            "Amsterdam Compiler Kit - CrispStrobe fork\n"
+                            "Source and full historical notices: " + manifest["sourceUrl"] + "\n"
+                            "Git revision: " + revision + "\n"
+                            "Git tree: " + manifest["sourceTree"] + "\n"
+                            "See SOURCE.json for package source identity and workflow qualification.\n"
+                        ).encode(),
+                    }
+                    for name, contents in notices.items():
+                        info = normalize(tarfile.TarInfo("ack/share/doc/ack/" + name))
+                        info.size = len(contents)
+                        info.mode = 0o644
+                        archive.addfile(info, io.BytesIO(contents))
     else:
         if not args.installer.is_file():
             parser.error("installer does not exist")
         output = args.output / (stem + "-setup.exe")
         shutil.copyfile(args.installer, output)
+    if (git("rev-parse", "HEAD") != revision or
+            git("show", "-s", "--format=%T", "HEAD") != manifest["sourceTree"] or
+            git("status", "--porcelain", "--untracked-files=all", "--", ".",
+                ":(top,exclude)ack-setup.exe")):
+        parser.error("source identity changed while packaging; no verified manifest written")
     manifest["artifact"] = {"filename": output.name, "bytes": output.stat().st_size,
                             "sha256": sha256(output)}
     manifest_path = args.output / (stem + ".manifest.json")
