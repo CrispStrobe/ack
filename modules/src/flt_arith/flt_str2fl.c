@@ -338,7 +338,7 @@ void flt_str2flt(const char *s, flt_arith *e)
 		if (*s == '+' || *s == '-') exponent_negative = *s++ == '-';
 		if (*s < '0' || *s > '9') goto invalid;
 		while (*s >= '0' && *s <= '9') {
-			unsigned int digit = *s++ - '0';
+			unsigned int digit = (unsigned int)(*s++ - '0');
 			if (exponent > (UINTMAX_MAX - digit) / 10) huge_exponent = 1;
 			else if (!huge_exponent) exponent = exponent * 10 + digit;
 		}
@@ -382,7 +382,7 @@ void flt_str2flt(const char *s, flt_arith *e)
 	if (positive_scale) scale = (size_t)order + 1 - significant;
 	else if (order >= 0) scale = significant - ((size_t)order + 1);
 	else {
-		if (significant - 1 > SIZE_MAX - (size_t)-order) goto invalid;
+		if (significant - 1 > SIZE_MAX - (size_t)-order) goto no_memory;
 		scale = significant - 1 + (size_t)-order;
 	}
 	largest = positive_scale ? significant + scale : scale + 1;
@@ -391,15 +391,15 @@ void flt_str2flt(const char *s, flt_arith *e)
 	 * the two operands and for the remainder's one-bit shifts. The guard
 	 * covers allocation-size and bit-count arithmetic on 32-bit hosts too.
 	 */
-	if (largest > SIZE_MAX / 32) goto invalid;
+	if (largest > SIZE_MAX / 32) goto no_memory;
 	capacity = largest / 8 + 4;
 	numerator.word = calloc(capacity, sizeof(*numerator.word));
 	denominator.word = calloc(capacity, sizeof(*denominator.word));
-	if (!numerator.word || !denominator.word) goto invalid;
+	if (!numerator.word || !denominator.word) goto no_memory;
 	denominator.word[0] = 1;
 	for (p = first; p <= last; p++) {
 		if (*p == '.') continue;
-		chunk = chunk * 10 + (*p - '0');
+		chunk = chunk * 10 + (uint32_t)(*p - '0');
 		factor *= 10;
 		if (++chunk_digits == 9) {
 			decimal_multiply(&numerator, factor, chunk);
@@ -430,7 +430,7 @@ void flt_str2flt(const char *s, flt_arith *e)
 		binary_exponent--;
 		decimal_shift(&numerator, 1);
 	}
-	e->flt_exp = binary_exponent;
+	e->flt_exp = (short)binary_exponent;
 	if (binary_exponent >= EXT_MAX || binary_exponent <= EXT_MIN) {
 		flt_chk(e);
 		goto done;
@@ -452,6 +452,9 @@ void flt_str2flt(const char *s, flt_arith *e)
 	goto done;
 invalid:
 	flt_status = FLT_NOFLT;
+	goto done;
+no_memory:
+	flt_status = FLT_NOMEM;
 done:
 	free(numerator.word);
 	free(denominator.word);
