@@ -26,7 +26,7 @@ extern int ResultKnown;
 
 int flt_dbl_bits; /* 0: IEEE */
 
-static int target_infinity(struct expr* expr)
+int fltcstoverflow(struct expr* expr)
 {
 	/* flt_arith has a wider exponent range than the target and has no
 	 * infinity or NaN representation. Values beyond the target's range
@@ -81,7 +81,7 @@ void fltcstbin(struct expr** expp, int oper, struct expr* expr)
 	o2 = expr->FL_ARITH;
 
 	assert(is_fp_cst(*expp) && is_fp_cst(expr));
-	if (target_infinity(*expp) || target_infinity(expr))
+	if (fltcstoverflow(*expp) || fltcstoverflow(expr))
 	{
 		*expp = new_oper((*expp)->ex_type, *expp, oper, expr);
 		return;

@@ -1,0 +1,69 @@
+# ACK documentation
+
+The modern fork entry points below complement the historical manuals. Many
+`.doc`, `.nr`, and man-page files in this tree are roff sources, not Microsoft
+Word files. They describe important implementation details and historical
+interfaces, but do not establish current runtime qualification.
+
+## Start here
+
+| Document | Purpose |
+| --- | --- |
+| [Project README](../README.md) | Build, native CLI, language/platform limits, test commands |
+| [Development plan](../PLAN.md) | Prioritized lanes, scoped steps, dependencies, definitions of done |
+| [2026-11-29 audit](AUDIT-2026-11-29.md) | Fork delta, verified defects, repairs, evidence, outstanding gaps |
+| [Packages and releases](RELEASING.md) | Download/verification, immutable versions, host qualification |
+| [Brickwright plan](BRICKWRIGHT-PLAN.md) | Existing DOS/CP/M integration, compiler pin, compile/runtime evidence |
+| [Numeric regression notes](../tests/cuf64/README.md) | Conversion boundary tests and the open decimal-rounding case |
+
+## Architecture and tools
+
+The principal route is source frontend → EM → optimization → machine code
+generation → assembly/linking with a platform's language/runtime libraries.
+The native `ack` driver orchestrates those stages. A processor backend lives
+under `mach/`; a platform also supplies descriptions, runtime/startup code,
+headers, libraries, and output-format rules under `plat/`.
+
+- [ACK overview](ack.doc) and [toolkit](toolkit.doc).
+- [EM introduction](em/intro.nr), [machine model](em/mach.nr),
+  [instruction descriptions](em/descr.nr), and [traps](em/traps.nr).
+- [Code generator](cg.doc), [new code generator](ncg.doc),
+  [peephole optimizer](peep.doc), and [optimizer documentation](ego).
+- [Assembler and runtime manual pages](../man).
+- [Historical EM interpreter notes](int/README): background for future
+  investigation, not a maintained browser runtime.
+
+## Language references
+
+| Language | Reference | Qualification caution |
+| --- | --- | --- |
+| C | [ANSI C](ansi_C.doc), [C reference](crefman.doc) | Selected extensions; no full C99/POSIX claim |
+| Pascal | [Reference](pcref.doc), [detailed manuals](pascal), [deviations](pascal/deviations.doc) | Dialect, runtime, and target integer sizes matter |
+| Modula-2 | [Reference](m2ref.doc) | Module/library availability is part of each target profile |
+| ACK BASIC | [BASIC manual](basic.doc), [regression sources](../lang/basic/test) | Integer loops and floating loops require separate tests |
+
+## Targets and execution
+
+- [All platform sources](../plat) and [all machine backends](../mach).
+- [CP/M](../plat/cpm/README), [8086 PC](../plat/pc86/README),
+  [32-bit DOS](../plat/msdos386/README).
+- [Linux i386](../plat/linux386/README), [Linux m68k](../plat/linux68k/README),
+  [Linux MIPS](../plat/linuxmips/README), [Linux PowerPC](../plat/linuxppc/README).
+- [Raspberry Pi GPU target](../plat/rpi/README): this is not an RP2040 port.
+
+A target entry can be inherited source, buildable, compile-qualified, or
+execution-qualified for particular fixtures. Consult the audit and exact
+workflow receipts before selecting a route for production use. The planned
+capability catalog will make these distinctions machine-readable.
+
+## Research and change discipline
+
+The companion [ANSI C corpus](https://github.com/CrispStrobe/ansi-c-corpus) supplies
+research inputs; access may be restricted. The plan extends the method to the
+other languages while keeping acceptance, linking, execution, and observable
+correctness separate. Minimized, licensed reproductions belong in ACK's
+regression suites; bulk research collections can remain in companion projects.
+
+Keep historical evidence immutable. Update current documentation when a fix
+changes a capability, and attach the compiler/runtime revisions and commands
+that support the updated statement.

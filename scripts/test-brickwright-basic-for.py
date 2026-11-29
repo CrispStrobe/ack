@@ -75,6 +75,20 @@ class Receipts(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, "does not match"):
             self.compile()
 
+    def test_mismatched_source_exclusions_are_rejected(self):
+        manifest = json.loads(self.smoke.read_text())
+        manifest["compiler"]["sourceExcludedPaths"] = ["lang"]
+        self.smoke.write_text(json.dumps(manifest))
+        with self.assertRaisesRegex(ValueError, "does not match"):
+            self.compile()
+
+    def test_runtime_changed_during_suite_cannot_publish_a_receipt(self):
+        self.driver("Path(sys.argv[sys.argv.index('-o') + 1]).write_bytes(b'fresh')\n"
+                    "Path(__file__).with_name('runtime.a').write_bytes(b'changed')\n")
+        with self.assertRaisesRegex(ValueError, "changed during compilation"):
+            self.compile()
+        self.assertFalse((self.output / "manifest.json").exists())
+
     def test_compile_failure_cannot_reuse_previous_binaries(self):
         self.compile()
         self.driver("sys.exit(7)\n")

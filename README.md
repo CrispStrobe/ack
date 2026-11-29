@@ -1,0 +1,171 @@
+# Amsterdam Compiler Kit — CrispStrobe fork
+
+ACK is a multi-language cross-compiler toolchain. C, Pascal, Modula-2, and ACK
+BASIC share an intermediate representation (EM), optimizers, machine code
+generators, linker tools, and target runtimes.
+
+This fork develops ACK as a practical cross-development environment for
+retrocomputers, with a longer-term route to browser-hosted compilation and
+additional embedded machines. Current work concentrates on compiler correctness,
+repeatable qualification, and usable native packages. Browser compilation,
+WebAssembly application output, and new MCU ports are roadmap items.
+
+**Start here:** [development plan](PLAN.md) · [documentation index](doc/README.md)
+· [audit and known gaps](doc/AUDIT-2026-11-29.md) ·
+[package/release guide](doc/RELEASING.md)
+
+## What is here
+
+- The native `ack` compiler driver, four principal language frontends, shared
+  compiler machinery, and numerous historical platform descriptions.
+- Fork repairs to unsigned 64-bit numeric conversions, C constant handling,
+  `printf` integer formatting, UTF-8 source-byte handling, platform headers,
+  and BASIC integer FOR generation.
+- Bounded i386/m68k runtime regressions and DOS86/CP/M compilation helpers with
+  content-bound provenance. Compilation and guest execution remain separate
+  qualification stages.
+- Preserved upstream manuals, source history, license, and attribution.
+
+The source tree is broader than the set of actively qualified routes. A backend
+or platform directory does not by itself establish that applications run on a
+particular machine. See the [audit](doc/AUDIT-2026-11-29.md) for revision-specific
+results and limitations, and the [historical README](README) for the inherited
+platform inventory.
+
+## Build on Linux
+
+The CI build uses GCC, GNU Make 4+, Ninja, flex, bison, Lua, Python 3, libconfig,
+and pkg-config. One Debian/Ubuntu setup is:
+
+```sh
+sudo apt-get update
+sudo apt-get install build-essential ninja-build flex bison m4 lua5.3 lua-posix \
+    libconfig-dev pkg-config python3 python3-pip qemu-user
+python3 -m pip install --target .obj/python-deps libconf==2.0.1
+export PYTHONPATH="$PWD/.obj/python-deps${PYTHONPATH:+:$PYTHONPATH}"
+make
+```
+
+`make` builds the configured platforms and the existing automated tests. Build
+products stay under `.obj/`. Set `ACKDIR` to use the staged compiler directly:
+
+```sh
+export ACKDIR="$PWD/.obj/staging"
+"$ACKDIR/bin/ack" -mlinux386 -ansi -o .obj/hello-linux386 examples/brickwright/smoke.c
+qemu-i386 .obj/hello-linux386
+```
+
+The example should print `ACK smoke ok`. `qemu-i386` is used explicitly because
+not every modern Linux host enables native 32-bit executable support. The m68k
+route uses `-mlinux68k` and `qemu-m68k`.
+
+The default `make` target builds all configured platforms. To limit the normal
+build, edit `PLATS` in the Makefile as its instructions describe; the inherited
+build rejects a `PLATS=...` command-line override. For the established DOS/CP/M
+subset, the helper below creates a derived Makefile without editing tracked
+sources.
+
+### DOS86 and CP/M compilation
+
+```sh
+python3 scripts/build-brickwright.py
+python3 scripts/brickwright-smoke.py
+python3 scripts/brickwright-basic-for.py
+```
+
+These commands produce eight language/platform smoke programs, twelve separate
+BASIC regression/control programs, and JSON compile receipts under `.obj/`.
+They do **not** execute those programs. The [integration plan](doc/BRICKWRIGHT-PLAN.md)
+describes the consumer handoff and retained guest evidence. The helpers remain
+useful independently of the hosted service.
+
+### Windows and macOS
+
+Windows builds use MSYS2 UCRT64; the [workflow](.github/workflows/release.yml)
+records exact dependencies and creates an NSIS installer. The inherited build
+skips CP/M on Windows. macOS and expanded Windows compiler qualification remain
+available through the opt-in CI routes documented in the
+[release guide](doc/RELEASING.md). Only claim a host supported by the qualification
+attached to its particular package.
+
+## Use the native compiler driver
+
+The platform option is `-m<platform>`. The driver selects a frontend from the
+source suffix:
+
+| Language | Source | Example |
+| --- | --- | --- |
+| ANSI C | `.c` | `ack -mmsdos86 -ansi -o hello.com examples/brickwright/smoke.c` |
+| Pascal | `.p` | `ack -mmsdos86 -o hello.com examples/brickwright/smoke.p` |
+| Modula-2 | `.mod` | `ack -mcpm -o hello.com examples/brickwright/smoke.mod` |
+| ACK BASIC | `.bas` | `ack -mcpm -o hello.com examples/brickwright/smoke.bas` |
+
+Use `-c` for an ACK object, `-c.s` for assembly, and `-O` through `-O6` for
+optimization. ACK objects use ACK's own format and cannot be mixed directly
+with arbitrary host-compiler objects. Historical language suffixes and platform
+details are described in the original manuals.
+
+## Compatibility and limits
+
+ACK's C environment starts from ANSI-era C; selected extensions do not make it a
+complete C99 or POSIX implementation. In particular:
+
+- `NAN` and `INFINITY` are float-typed **runtime expressions** on IEEE targets.
+  They are not C99 constant expressions for static initialization. Constant
+  operations requiring IEEE special values are deferred or diagnosed instead of
+  being silently folded through an invalid finite representation.
+- `powl` delegates to the double-precision `pow` implementation. It supplies the
+  interface at the precision of the current runtime, not additional precision.
+- UTF-8 bytes are accepted in source strings/comments; ACK's byte-sized
+  `wchar_t` and wide literals do not implement Unicode decoding.
+- Unsigned 64-bit conversions are specifically exercised on linux386/linux68k;
+  this is not a promise that every backend implements every `long long` operation.
+- Decimal-to-binary conversion still has a documented near-halfway rounding
+  limitation; see [the minimized case](tests/cuf64/README.md).
+- The DOS/CP/M evidence qualifies named fixtures at named compiler/emulator
+  revisions. CP/M floating point in that route is unsupported, BASIC integer
+  overflow remains a limitation, and DOS floating execution needs a suitable
+  x87 implementation.
+
+Language dialects and historical deviations matter. Consult the
+[language manual index](doc/README.md#language-references) before treating a
+source-rejection result as a compiler bug.
+
+## Run the focused regression checks
+
+After building the compiler:
+
+```sh
+python3 scripts/test-brickwright-smoke.py
+python3 scripts/test-brickwright-basic-for.py
+bash scripts/check-c-runtime.sh
+python3 tests/frontend/check.py --ack .obj/staging/bin/ack --platform linux386 --runner qemu-i386
+python3 tests/frontend/check.py --ack .obj/staging/bin/ack --platform linux68k --runner qemu-m68k
+```
+
+The first two commands test receipt behavior using simulated drivers. The later
+commands compile and execute real target programs with time limits. Do not
+interpret the helper tests as language execution evidence. Runtime diagnostic
+artifacts are retained by the associated workflow.
+
+## Packages, contributions, and direction
+
+CI produces compiler packages and source/checksum manifests. Versioned releases
+use explicit immutable tags; ordinary branch builds do not publish a release or
+move a shared `dev` tag. Follow the [release guide](doc/RELEASING.md) to retrieve,
+verify, and use a package.
+
+The [plan](PLAN.md) organizes work into scoped lanes with definitions of done:
+correctness, documentation/releases, capability catalogs, four-language corpus
+research, browser-hosted compiler stages, separate EM/Wasm execution research,
+new machines, and a portable cross-language application API.
+
+For fixes, include a minimized reproducer, exact source/target/optimization
+settings, observed and expected behavior, and a regression oracle. Link corpus
+findings without copying third-party sources unless their license permits it.
+Record which stages were actually tested.
+
+ACK originated at the Vrije Universiteit, Amsterdam and has been maintained by
+many contributors, including the [upstream project](https://github.com/davidgiven/ack).
+See [Copyright](Copyright) for the license and notices, and [README](README) for
+the preserved historical introduction.

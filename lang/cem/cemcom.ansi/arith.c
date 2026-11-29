@@ -459,7 +459,11 @@ void float2int(struct expr** expp, struct type* tp)
 
 	if (is_fp_cst(ex))
 	{
-		arith ar = flt_flt2arith(&ex->FL_ARITH, tp->tp_unsigned);
+		/* On a narrow host, flt_flt2arith saturates its input on overflow.
+		 * Keep the original target value for the runtime conversion below.
+		 */
+		flt_arith value = ex->FL_ARITH;
+		arith ar = flt_flt2arith(&value, tp->tp_unsigned);
 #ifdef NOTDEF
 		/*	Historically, we always did the conversion at
 		    compile time.   This is now wrong if type arith is
@@ -473,8 +477,7 @@ void float2int(struct expr** expp, struct type* tp)
 		/*	Now, we defer the conversion until run time
 		    unless it fits in 4 bytes.
 		*/
-		if (tp->tp_size <= 4 && flt_status != FLT_OVFL && flt_status != FLT_UNFL &&
-		    fit4((writh)ar, tp->tp_unsigned))
+		if (flt_status != FLT_OVFL && flt_status != FLT_UNFL && fit4((writh)ar, tp->tp_unsigned))
 		{
 			ex->ex_type = tp;
 			/* The following lines are copied from fill_int_expr */
@@ -497,13 +500,16 @@ void float2float(struct expr** expp, struct type* tp)
 	    if the expression is a constant: it is rounded to tp.
 	*/
 
-	if (is_fp_cst(*expp))
+	if (is_fp_cst(*expp) && !fltcstoverflow(*expp))
 	{
 		(*expp)->ex_type = tp;
 		fltcstround(*expp);
 	}
 	else
 	{
+		/* An overflowing float becomes infinity before promotion to
+		 * double; changing its type here would turn it finite again.
+		 */
 		fp_used = 1;
 		*expp = arith2arith(tp, FLOAT2FLOAT, *expp);
 	}

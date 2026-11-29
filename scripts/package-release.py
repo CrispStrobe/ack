@@ -46,8 +46,11 @@ def main():
     for label in (args.host, version):
         if not re.fullmatch(r"[A-Za-z0-9][A-Za-z0-9._-]*", label):
             parser.error("host and version must be safe filename components")
-    if git("status", "--porcelain", "--untracked-files=no"):
-        parser.error("tracked sources changed; commit or restore them before packaging")
+    # .gitignore excludes the native build tree. The Windows installer is the
+    # remaining known build product; all other untracked files may affect inputs.
+    if git("status", "--porcelain", "--untracked-files=all", "--", ".",
+           ":(top,exclude)ack-setup.exe"):
+        parser.error("source tree changed; commit or restore sources before packaging")
     args.output.mkdir(parents=True, exist_ok=True)
     stem = "ack-" + version + "-" + args.host
     epoch = int(git("show", "-s", "--format=%ct", "HEAD"))

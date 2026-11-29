@@ -16,11 +16,11 @@ executable on any of the platforms it supports.
 Brickwright fork integration
 ---------------------------
 
-See doc/BRICKWRIGHT-PLAN.md for the coordinated integration plan, immutable
-consumer compiler pin, platform limits, and the DOS86/CP/M compile-receipt
-helpers in scripts/. This fork's integration helpers do not change the
-upstream language implementations or establish guest execution support by
-compilation alone.
+See README.md and doc/README.md for the current fork introduction, compiler
+repairs, qualification, and development plan. See doc/BRICKWRIGHT-PLAN.md for
+the coordinated integration plan, immutable consumer compiler pin, platform
+limits, and the DOS86/CP/M compile-receipt helpers in scripts/. Compilation
+alone does not establish guest execution support.
 
 
 

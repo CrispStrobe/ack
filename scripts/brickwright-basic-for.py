@@ -38,6 +38,7 @@ def compile_suite(ack, smoke_manifest, output, timeout):
             recorded.get("toolchain") != actual or
             compiler.get("toolchainSha256") != actual["sha256"] or
             compiler.get("toolchainFileCount") != actual["fileCount"] or
+            compiler.get("sourceExcludedPaths", []) != recorded.get("sourceExcludedPaths", []) or
             any(compiler.get(key) != recorded.get(key) for key in
                 ("repository", "revision", "dirty", "changedPaths", "sourceTreeSha256"))):
         raise ValueError("BASIC regression compiler does not match the verified smoke toolchain")
@@ -87,6 +88,13 @@ def compile_suite(ack, smoke_manifest, output, timeout):
                     cell["compile"] = result
                 manifest["cells"].append(cell)
                 print(platform + "/" + name + "/" + optimization + ": compile " + result["status"])
+    if (staged_inventory(ack.parent.parent) != actual or
+            json.loads((ack.parent.parent / "share" / "ack" /
+                        "brickwright-build.json").read_text()) != recorded):
+        raise ValueError("BASIC regression toolchain or build provenance changed during compilation")
+    final_inputs = source_metadata(ROOT, paths)
+    if any(final_inputs[key] != manifest["inputs"][key] for key in ("revision", "sha256")):
+        raise ValueError("BASIC regression source inputs changed during compilation")
     (output / "manifest.json").write_text(json.dumps(manifest, indent=2) + "\n")
     return all(cell["compile"]["status"] == "passed" for cell in manifest["cells"])
 

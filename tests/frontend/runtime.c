@@ -8,8 +8,13 @@
  */
 typedef char infinity_has_float_type[sizeof(INFINITY) == sizeof(float) ? 1 : -1];
 typedef char nan_has_float_type[sizeof(NAN) == sizeof(float) ? 1 : -1];
+typedef char overflow_comparison_has_int_type[
+    sizeof(1.0e309 > 1.0) == sizeof(int) ? 1 : -1];
 
 static int failures;
+/* Small values remain constant even when the destination is eight bytes. */
+static long long small_signed = (long long)-123.75;
+static unsigned long long small_unsigned = (unsigned long long)123.75;
 
 static void check(int ok, int line)
 {
@@ -47,12 +52,20 @@ int main(void)
     wchar_t wide_utf8[] = L"é";
 
     CHECK(sizeof(double) == 8 && sizeof(unsigned long) == 4);
+    CHECK(small_signed == -123LL);
+    CHECK(small_unsigned == 123ULL);
     d = 0.0 / 0.0; CHECK(classification(d) == 2);
     d = 1.0 / 0.0; CHECK(classification(d) == 1);
     d = -1.0 / 0.0; CHECK(classification(d) == -1);
     d = (1.0 / 0.0) - (1.0 / 0.0); CHECK(classification(d) == 2);
     d = (1.0 / 0.0) * 0.0; CHECK(classification(d) == 2);
     d = (1.0e308 * 1.0e308) * 0.0; CHECK(classification(d) == 2);
+    CHECK((1.0e309 > 1.0) == 1);
+    CHECK((1.0e309 == 1.0e309) == 1);
+    CHECK((1.0e309 < 1.0e309) == 0);
+    d = (double)1.0e39f; CHECK(classification(d) == 1);
+    d = ((double)1.0e39f) * 0.0; CHECK(classification(d) == 2);
+    d = 1.0e39f * 0.0; CHECK(classification(d) == 2);
     f = 0.0f / 0.0f; CHECK(classification((double)f) == 2);
     f = INFINITY; CHECK(classification((double)f) == 1);
     f = NAN; CHECK(classification((double)f) == 2);
