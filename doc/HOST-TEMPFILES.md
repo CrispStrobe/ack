@@ -75,3 +75,55 @@ and linking only; runtime and extracted-package checks are separate gates.
 Fault injection covers denied/full filesystems deterministically, while fresh
 package qualification must still demonstrate successful compile/link after
 relocation on each advertised host.
+
+## Host subprocess arguments
+
+Temporary names pass through the driver and optimizer's subprocess launcher.
+That launcher must preserve each argument even when a directory contains
+whitespace or punctuation. The Windows qualification of candidate `6994d7bd`
+exposed a separate inherited defect: caret-escaping a space for `cmd.exe` did
+not keep the resulting path in one argument for the child C runtime. The
+frontend consequently received extra arguments and printed its usage diagnostic.
+The [failed Windows job](https://github.com/CrispStrobe/ack/actions/runs/46317091582/job/141516364590)
+retains that reproducer after the build, installer, decimal checks, and 21 native
+temporary-file checks had passed.
+
+The Windows launcher now invokes `_spawnvp(_P_WAIT, ...)` directly. It explicitly
+selects the `.exe` program and encodes the child's arguments according to the
+[C runtime's quote/backslash rules](https://learn.microsoft.com/en-us/cpp/c-language/parsing-c-command-line-arguments).
+The [spawn API](https://learn.microsoft.com/en-us/cpp/c-runtime-library/spawn-wspawn-functions)
+concatenates its argument strings, so this encoding is needed even without a
+command shell. The inherited standard streams remain available to the child.
+Windows exit codes are converted to the wait-status form that ACK's callers
+expect, retaining a failure when a nonzero code has a zero low byte.
+
+On POSIX hosts, each program and argument is enclosed in shell single quotes,
+with literal quotes escaped between quoted segments. Empty arguments, tabs,
+newlines, backslashes, dollar signs, and shell punctuation retain their values.
+The system call's normal wait-status convention is preserved. Allocation or
+process-creation failures print the program and host error and report failure.
+
+Run the focused launcher checks with:
+
+```sh
+python3 scripts/test-host-subprocess.py
+python3 scripts/test-host-subprocess.py --baseline-ref 7299d16ac08d4c4b1a2d5d827dd9b134886de247
+```
+
+These execute a real child and compare exact argument bytes, including an empty
+argument and a 2 KiB argument to check the current runtime against the historical
+1 KiB limit mentioned in the spawn documentation. They also check executable paths with spaces/punctuation,
+inherited binary input/output, redirected stdout, exit codes, and missing
+executables. POSIX runs separately compile the Windows branch against a spawn
+shim and compare its encoder with Python's independent CRT encoder. That shim
+checks the algorithm; the Windows CI run remains required for actual Windows
+process behavior. Use `--no-sanitize` on Windows when UBSan is unavailable.
+
+The compiler caller test retains its temporary directory containing spaces.
+Its negative controls check both stdout and stderr because the inherited
+`DEBUG` driver sends its diagnostics to stdout. They still require a nonzero
+exit, a temporary-file error, and the selected directory in the diagnostic.
+The Linux/macOS failures at candidate `6994d7bd` were assertions that inspected
+only stderr; the corrected test directs any unexpected object output inside
+its test directory and includes both captured streams and exit status in a
+failure report. A corrected test is not a replacement for fresh CI evidence.
