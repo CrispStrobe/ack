@@ -12,8 +12,6 @@
 !	Implement interface to floating point package for M68881
 
 	.sect .rom
-big2p32:
-	.data4	0x4f800000
 	.sect .text
 .adf4:
 	move.l	(sp)+,a0
@@ -195,13 +193,46 @@ big2p32:
 	fmove.l	(4,sp),fp0
 	tst.l	(4,sp)
 	bge	1f
-	fadd.s	(big2p32),fp0
+	fsub.l	#-2147483648,fp0
+	fsub.l	#-2147483648,fp0
 1:
-	fmul.s	(big2p32),fp0
+	fadd	fp0,fp0
+	fadd	fp0,fp0
+	fadd	fp0,fp0
+	fadd	fp0,fp0
+	fadd	fp0,fp0
+	fadd	fp0,fp0
+	fadd	fp0,fp0
+	fadd	fp0,fp0
+	fadd	fp0,fp0
+	fadd	fp0,fp0
+	fadd	fp0,fp0
+	fadd	fp0,fp0
+	fadd	fp0,fp0
+	fadd	fp0,fp0
+	fadd	fp0,fp0
+	fadd	fp0,fp0
+	fadd	fp0,fp0
+	fadd	fp0,fp0
+	fadd	fp0,fp0
+	fadd	fp0,fp0
+	fadd	fp0,fp0
+	fadd	fp0,fp0
+	fadd	fp0,fp0
+	fadd	fp0,fp0
+	fadd	fp0,fp0
+	fadd	fp0,fp0
+	fadd	fp0,fp0
+	fadd	fp0,fp0
+	fadd	fp0,fp0
+	fadd	fp0,fp0
+	fadd	fp0,fp0
+	fadd	fp0,fp0
 	fmove.l	(8,sp),fp1
 	tst.l	(8,sp)
 	bge	2f
-	fadd.s	(big2p32),fp1
+	fsub.l	#-2147483648,fp1
+	fsub.l	#-2147483648,fp1
 2:
 	fadd	fp1,fp0
 	fmove.d	fp0,(4,sp)
@@ -213,16 +244,49 @@ big2p32:
 	fmove.l	(4,sp),fp0
 	tst.l	(4,sp)
 	bge	1f
-	fadd.s	(big2p32),fp0
+	fsub.l	#-2147483648,fp0
+	fsub.l	#-2147483648,fp0
 1:
-	fmul.s	(big2p32),fp0
+	fadd	fp0,fp0
+	fadd	fp0,fp0
+	fadd	fp0,fp0
+	fadd	fp0,fp0
+	fadd	fp0,fp0
+	fadd	fp0,fp0
+	fadd	fp0,fp0
+	fadd	fp0,fp0
+	fadd	fp0,fp0
+	fadd	fp0,fp0
+	fadd	fp0,fp0
+	fadd	fp0,fp0
+	fadd	fp0,fp0
+	fadd	fp0,fp0
+	fadd	fp0,fp0
+	fadd	fp0,fp0
+	fadd	fp0,fp0
+	fadd	fp0,fp0
+	fadd	fp0,fp0
+	fadd	fp0,fp0
+	fadd	fp0,fp0
+	fadd	fp0,fp0
+	fadd	fp0,fp0
+	fadd	fp0,fp0
+	fadd	fp0,fp0
+	fadd	fp0,fp0
+	fadd	fp0,fp0
+	fadd	fp0,fp0
+	fadd	fp0,fp0
+	fadd	fp0,fp0
+	fadd	fp0,fp0
+	fadd	fp0,fp0
 	fmove.l	(8,sp),fp1
 	tst.l	(8,sp)
 	bge	2f
-	fadd.s	(big2p32),fp1
+	fsub.l	#-2147483648,fp1
+	fsub.l	#-2147483648,fp1
 2:
 	fadd	fp1,fp0
-	fmove.s	fp0,(8,sp)
+	fmove.s	fp0,(4,sp)
 	jmp	(a0)
 
 .cuf4:
