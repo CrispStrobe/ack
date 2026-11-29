@@ -7,6 +7,7 @@
 #include <stdarg.h>
 #include <stdlib.h>
 #include <stdio.h>
+#include <errno.h>
 #include <stdbool.h>
 #include <unistd.h>
 #include <signal.h>
@@ -103,7 +104,8 @@ static void cleanup(void)
 			(void)unlink(pdump);
 	}
 
-	(void)unlink(tmpbase);
+	if (tmpbase)
+		(void)unlink(tmpbase);
 }
 
 /*VARARGS1*/
@@ -371,6 +373,11 @@ int main(int argc, char* argv[])
 	}
 
 	tmpbase = sys_maketempfile("ego", "");
+	if (!tmpbase)
+		fatal("cannot create temporary file in %s: %s",
+			sys_gettmpdir(), strerror(errno));
+	if (strlen(tmpbase) + sizeof("A.BB") > sizeof(tmpbufs[0]))
+		fatal("temporary directory path is too long: %s", sys_gettmpdir());
 
 	strcpy(ddump, tmpbase);
 	strcpy(pdump, tmpbase);

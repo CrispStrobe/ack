@@ -765,6 +765,8 @@ again:
 				tk->TOK_RSTR = strdup(buf);
 			CheckForLet();
 			flt_str2flt(tk->TOK_RSTR, &(tk->TOK_RVAL));
+			if (flt_status == FLT_NOMEM)
+				fatal("not enough memory to convert floating point constant");
 			if (flt_status == FLT_OVFL)
 			{
 				lexwarning(W_ORDINARY, "overflow in floating point constant");

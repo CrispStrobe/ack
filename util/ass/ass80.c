@@ -11,6 +11,8 @@
 #include "assrl.h"
 #include <stddef.h>
 #include <stdio.h>
+#include <errno.h>
+#include <string.h>
 #include <stdarg.h>
 #include "system.h"
 
@@ -408,7 +410,25 @@ void set_mode(int mode)
 	}
 }
 
-char* tmpfil(void)
+FILE* tmpfil(void)
 {
-	return sys_maketempfile("ack-ass", "dat");
+	FILE* stream = sys_tmpfile();
+	if (!stream)
+	{
+		error("cannot create temporary file in %s: %s",
+			sys_gettmpdir(), strerror(errno));
+		dump(0);
+		exit(EXIT_FAILURE);
+	}
+	return stream;
+}
+
+void rewind_tmpfil(FILE* stream)
+{
+	if (sys_rewind(stream) != 0)
+	{
+		error("cannot rewind temporary file in %s: %s",
+			sys_gettmpdir(), strerror(errno));
+		exit(EXIT_FAILURE);
+	}
 }

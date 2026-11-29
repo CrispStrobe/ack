@@ -382,15 +382,14 @@ void init_files(void)
 	 */
 
 	/*
-	 * The function tmpfil() returns a file-descriptor
+	 * The function tmpfil() returns an automatically removed stream
 	 * of a file that is valid for reading and writing.
-	 * It has the nice property of generating truly unique names.
 	 */
 
-	tfile = fopen(tmpfil(), "wb+");
-	dfile = fopen(tmpfil(), "wb+");
-	rtfile = fopen(tmpfil(), "wb+");
-	rdfile = fopen(tmpfil(), "wb+");
+	tfile = tmpfil();
+	dfile = tmpfil();
+	rtfile = tmpfil();
+	rdfile = tmpfil();
 }
 
 void initproc(void)

@@ -47,6 +47,7 @@ def build_as(self, name, arch, deps: Targets = []):
             bisonfiles,
         ],
         deps=(
-            ["h", "modules/src/object", "modules/src/flt_arith", archlib] + deps
+            ["h", "modules/src/object", "modules/src/flt_arith",
+             "modules/src/system", archlib] + deps
         ),
     )

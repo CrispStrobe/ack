@@ -13,7 +13,8 @@
 extern off_t sys_filesize(char *);
 /* Return the temporary directory location */
 extern char* sys_gettmpdir(void);
-/* Call another program. */
+/* Call another program, preserving argument boundaries and inherited standard
+ * streams. Returns a POSIX-style wait status on every host. */
 extern int sys_system(const char* prog, const char* const* argv);
 
 /* Extract the base name from a full path specification
@@ -27,8 +28,21 @@ extern int sys_system(const char* prog, const char* const* argv);
 extern void sys_basename(const char *str, char *dst);
 
 /* Creates a temporary filename, makes it, and returns a malloc'd string
- * containing the filename. */
+ * containing the filename. On failure, returns NULL and preserves errno.
+ * Only name collisions are retried, up to a bounded limit. The caller owns
+ * removal of the file and freeing the string on success. */
 extern char* sys_maketempfile(const char* prefix, const char* suffix);
+
+/* Create a binary update stream in sys_gettmpdir(), without closing/reopening
+ * the exclusively created descriptor. The file is removed automatically on
+ * stream close (already unlinked on POSIX). On failure, returns NULL and
+ * preserves errno. */
+extern FILE* sys_tmpfile(void);
+
+/* Rewind a stream while detecting prior errors and buffered write/seek
+ * failures. Returns 0 on success, -1 on failure with errno (EIO when only a
+ * pre-existing stream error is known). Does not clear the error indicator. */
+extern int sys_rewind(FILE* stream);
 
 #if defined WIN32
 /* Really? */

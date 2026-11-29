@@ -28,6 +28,7 @@
  */
 
 #include <fcntl.h>
+#include <errno.h>
 #include <stdlib.h>
 #include <time.h>
 #include <stdio.h>
@@ -205,7 +206,8 @@ void error(bool quit, char* str1, char* str2)
 	fwrite(errbuf, 1, strlen(errbuf), stderr);
 	if (quit)
 	{
-		remove(temp_arch);
+		if (temp_arch)
+			remove(temp_arch);
 		exit(1);
 	}
 }
@@ -333,6 +335,12 @@ int main(int argc, char* argv[])
 	}
 #endif
 	temp_arch = sys_maketempfile("aal", "dat");
+	if (!temp_arch)
+	{
+		fprintf(stderr, "%s: cannot create temporary file in %s: %s\n",
+			progname, sys_gettmpdir(), strerror(errno));
+		exit(EXIT_FAILURE);
+	}
 
 	if (app_fl + ex_fl + del_fl + rep_fl + show_fl + pr_fl != 1)
 		usage();

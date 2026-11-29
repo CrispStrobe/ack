@@ -17,6 +17,7 @@
 #include	"bison.h"
 #include	"object.h"
 #include <errno.h>
+#include "system.h"
 
 extern YYSTYPE	yylval;
 
@@ -142,17 +143,19 @@ pass_1(int argc, char **argv)
 	nbits = BITCHUNK;
 #endif
 
-	tempfile = tmpfile();
+	tempfile = sys_tmpfile();
 	if (!tempfile)
-		fatal("couldn't create temporary file: %s", strerror(errno));
+		fatal("cannot create temporary file in %s: %s",
+			sys_gettmpdir(), strerror(errno));
 
 #ifdef LISTING
 	listmode = dflag;
 	if (listmode & 0440)
 	{
-		listfile = tmpfile();
+		listfile = sys_tmpfile();
 		if (!listfile)
-			fatal("couldn't create temporary file: %s", strerror(errno));
+			fatal("cannot create temporary file in %s: %s",
+				sys_gettmpdir(), strerror(errno));
 	}
 #endif
 	for (ip = keytab; ip->i_type; ip++)
@@ -394,8 +397,9 @@ pass_23(int n)
 	pass = n;
 #ifdef LISTING
 	listmode >>= 3;
-	if (listmode & 4)
-		rewind(listfile);
+	if ((listmode & 4) && sys_rewind(listfile) != 0)
+		fatal("cannot rewind temporary listing file in %s: %s",
+			sys_gettmpdir(), strerror(errno));
 	listeoln = 1;
 #endif
 #ifdef THREE_PASS
@@ -434,7 +438,9 @@ pass_23(int n)
 #ifndef ASLD
 	newmodule(modulename);
 #endif /* ASLD */
-	rewind(tempfile);
+	if (sys_rewind(tempfile) != 0)
+		fatal("cannot rewind temporary token file in %s: %s",
+			sys_gettmpdir(), strerror(errno));
 	yyparse();
 	commfinish();
 	machfinish(n);

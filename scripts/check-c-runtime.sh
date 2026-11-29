@@ -3,8 +3,19 @@
 set -euo pipefail
 
 cd "$(dirname "$0")/.."
-ACK=${ACK:-"$PWD/.obj/staging/bin/ack"}
+source_root=$PWD
+ack_command=${ACK:-"$source_root/.obj/staging/bin/ack"}
+if ! ACK=$(command -v "$ack_command"); then
+    echo "ACK compiler is not executable: $ack_command" >&2
+    exit 1
+fi
+if [[ "$ACK" != /* ]]; then
+    ACK="$source_root/$ACK"
+fi
 export ACKDIR=${ACKDIR:-"$(dirname "$(dirname "$ACK")")"}
+if [[ "$ACKDIR" != /* ]]; then
+    export ACKDIR="$source_root/$ACKDIR"
+fi
 output="$PWD/.obj/c-runtime"
 failed=0
 
@@ -20,12 +31,14 @@ for platform in linux386 linux68k; do
         fi
         directory="$output/$platform/$optimization"
         mkdir -p "$directory"
-        for fixture in cuf64/cuf64 printf/printf-ll inttypes/inttypes inttypes/conversions inttypes/scanf; do
+        for fixture in cuf64/cuf64 cuf64/decimal-rounding printf/printf-ll inttypes/inttypes inttypes/conversions inttypes/scanf; do
             name=${fixture##*/}
             binary="$directory/$name"
             echo "Checking $fixture on $platform ($optimization)"
-            if ! timeout 60s "$ACK" -m"$platform" -ansi "${flags[@]}" \
-                    -o "$binary" "tests/$fixture.c" >"$binary.compile.log" 2>&1; then
+            # ACK retains the object before linking in its working directory.
+            if ! (cd "$directory"
+                  timeout 60s "$ACK" -m"$platform" -ansi "${flags[@]}" \
+                    -o "$binary" "$source_root/tests/$fixture.c") >"$binary.compile.log" 2>&1; then
                 cat "$binary.compile.log"
                 echo "FAIL: compile $fixture on $platform ($optimization)"
                 failed=1
@@ -39,6 +52,10 @@ for platform in linux386 linux68k; do
             fi
         done
     done
+    if ! python3 tests/err/check.py --ack "$ACK" --platform "$platform" --runner "$emulator"; then
+        echo "FAIL: err/warn regression on $platform"
+        failed=1
+    fi
 done
 
 # Header expressions must also be valid under the real target type model.
@@ -46,8 +63,9 @@ done
 for platform in linux386 linux68k msdos86 cpm; do
     directory="$output/$platform/headers"
     mkdir -p "$directory"
-    if ! timeout 60s "$ACK" -m"$platform" -ansi -c \
-            -o "$directory/limits.o" tests/inttypes/limits.c >"$directory/limits.compile.log" 2>&1; then
+    if ! (cd "$directory"
+          timeout 60s "$ACK" -m"$platform" -ansi -c \
+            -o "$directory/limits.o" "$source_root/tests/inttypes/limits.c") >"$directory/limits.compile.log" 2>&1; then
         cat "$directory/limits.compile.log"
         echo "FAIL: integer limit headers on $platform"
         failed=1

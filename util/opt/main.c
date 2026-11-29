@@ -6,6 +6,8 @@
  */
 #include <stdlib.h>
 #include <stdio.h>
+#include <errno.h>
+#include <string.h>
 #include "param.h"
 #include "types.h"
 #include "tes.h"
@@ -49,9 +51,21 @@ void fileinit(void)
 	if (Lflag)
 	{
 		tempname = sys_maketempfile("opt", "dat");
+		if (!tempname)
+		{
+			fprintf(stderr, "%s: cannot create temporary file in %s: %s\n",
+				progname, sys_gettmpdir(), strerror(errno));
+			exit(EXIT_FAILURE);
+		}
 		outfile = fopen(tempname, "wb");
 		if (outfile == NULL)
-			error("can't create %s", tempname);
+		{
+			int saved_errno = errno;
+			remove(tempname);
+			fprintf(stderr, "%s: cannot open temporary file %s: %s\n",
+				progname, tempname, strerror(saved_errno));
+			exit(EXIT_FAILURE);
+		}
 	}
 	else
 	{

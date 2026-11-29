@@ -1,11 +1,21 @@
 # ACK development plan
 
 Status: active; foundation audit completed on 2026-11-29. A1–A3 and B1–B2
-are complete in the audit integration. The compiler, runtime, and package
-qualification is bound to `f0a71544`; the closing changes only record evidence
-and plan status. This file is the maintained roadmap for the CrispStrobe fork.
+are complete in the audit integration. The foundation audit's compiler, runtime,
+and package qualification is bound to `f0a71544`; its closing changes only record
+evidence and plan status. Later qualification is recorded separately below.
+This file is the maintained roadmap for the CrispStrobe fork.
 Completed work needs linked evidence; an unchecked step is a proposal, not a
 support claim.
+
+The [numerical and host-filesystem follow-up](doc/REPAIRS-2026-11-29.md)
+completes A4's decimal-conversion substep and A5's host-filesystem repairs,
+reviews concurrent PRs #15/#16, and qualifies the extracted Linux package route.
+All six workflows passed at `8ef2b7bd`; closing changes only record documentation
+and evidence. The [follow-up validation record](doc/audit/2026-11-29/followup-validation.json)
+and [full relocation receipt](doc/audit/2026-11-29/followup-relocation.json) bind
+those results to exact source and package identities. Other A4 steps and B3
+remain open.
 
 The [audit ledger](doc/AUDIT-2026-11-29.md) records verified defects, regression
 commands, qualification results, and remaining limitations. Its
@@ -135,9 +145,9 @@ reported separately; applicable remote jobs pass at the integrated revision.
 **DoD:** a broken oracle demonstrably fails its job; no unsupported control is
 counted as a pass; a green aggregate cannot hide an omitted required check.
 
-### A4. Close the confirmed numerical compatibility gaps (next P0 repair)
+### A4. Close numerical compatibility gaps (P0; decimal substep complete)
 
-- [ ] Repair the decimal halfway case preserved in
+- [x] Repair the decimal halfway case preserved in
   `tests/cuf64/decimal-rounding.c`, then move it into the required passing suite.
   Use an exact reference across long significands, halfway neighbors,
   subnormals, exponent extremes, and 32-/64-bit hosts.
@@ -154,16 +164,24 @@ optimization settings; exact-reference and malformed-input tests pass; behavior
 on unsupported formats is explicit; no finite sentinel is advertised as an
 IEEE NaN; compatibility documentation states the actual supported subset.
 
+**Decimal evidence:** [exact oracle on four host configurations and 46 target
+checks at both optimization settings](doc/REPAIRS-2026-11-29.md#qualified-candidate-and-results).
+The remaining IEEE special-value and integer/scanner steps are independent work.
+
 ### A5. Handle host filesystem failures predictably (P1)
 
-- [ ] Make the inherited `sys_maketempfile()` stop promptly on non-`EEXIST`
+- [x] Make the inherited `sys_maketempfile()` stop promptly on non-`EEXIST`
   errors and audit its callers.
-- [ ] Make the assembler's `tmpfile()`/temporary-directory requirements explicit
+- [x] Make the assembler's `tmpfile()`/temporary-directory requirements explicit
   and coordinate the repair with B3's installation qualification.
 
 **DoD:** missing/unwritable/full temporary directories produce bounded,
 actionable failures; ordinary builds and sandbox policy remain intact;
 extracted-package compile/link checks pass in a clean supported host.
+
+**Evidence:** [host failures, subprocess arguments, and Linux package relocation](doc/REPAIRS-2026-11-29.md#qualified-candidate-and-results).
+Linux/macOS/Windows actual-driver gates passed; the Linux archive passed 32
+relocated links and 16 output-checked executions with original staging hidden.
 
 ## Lane B — documentation and usable releases (P0/P1)
 
@@ -206,6 +224,12 @@ published release was created. B3 remains open.
 **DoD:** install/relocation smoke tests pass on each advertised host; fresh build
 hash differences are explained; no package relies on an undocumented staging
 path; signed/attested provenance is added only with a tested verification route.
+
+**Incremental progress:** the [Linux relocation gate passed](doc/REPAIRS-2026-11-29.md#verified-packages)
+with 32 links and 16 expected-output executions across the four principal
+languages. Linux archive license/source notices are included and verified.
+macOS/Windows installation,
+reproducible compiler-build measurements, and release publication remain open.
 
 ## Lane C — capability catalog and qualification (P1)
 
