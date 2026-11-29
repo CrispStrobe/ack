@@ -1,0 +1,1169 @@
+{
+  "schemaVersion": 1,
+  "recordedAtUtc": "2026-11-29T23:22:13.353368+00:00",
+  "repository": "https://github.com/CrispStrobe/ack",
+  "baseline": "7299d16ac08d4c4b1a2d5d827dd9b134886de247",
+  "qualificationCandidate": "8ef2b7bd9e588a60b47f0bc9e038796b011eca60",
+  "qualifiedSourceTree": "0dc6d6e5c623ea95108cb7b5823a330fca6a6934",
+  "pullRequestCheckout": {
+    "revision": "164d85275903764430afd88750278ac23bfdb3ce",
+    "sourceTree": "0dc6d6e5c623ea95108cb7b5823a330fca6a6934",
+    "treeEqualsCandidate": true
+  },
+  "integrationPullRequest": "https://github.com/CrispStrobe/ack/pull/17",
+  "closingChanges": {
+    "scope": "Documentation and evidence only; compiler, library, tests, scripts, workflows and all other non-documentation bytes match the qualified candidate.",
+    "paths": [
+      "PLAN.md",
+      "README.md",
+      "doc/README.md",
+      "doc/RELEASING.md",
+      "doc/REPAIRS-2026-11-29.md",
+      "doc/audit/2026-11-29/followup-relocation.json",
+      "doc/audit/2026-11-29/followup-validation.json"
+    ],
+    "contentIdentity": {
+      "revision": "8ef2b7bd9e588a60b47f0bc9e038796b011eca60",
+      "gitTree": "0dc6d6e5c623ea95108cb7b5823a330fca6a6934",
+      "excludedPaths": [
+        "PLAN.md",
+        "README.md",
+        "doc/**"
+      ],
+      "fileCount": 7222,
+      "sha256": "acfedbd45726daa3284e85d43233badc2962242ec4ea6c204a2e0a027e0a5439",
+      "algorithm": "SHA-256 of UTF-8 JSON for git ls-tree -r entries outside excludedPaths; ordered list of {path,git: mode + space + type + space + object ID}; json.dumps(sort_keys=True, separators=(comma,colon), ensure_ascii=True)."
+    }
+  },
+  "includedConcurrentWork": [
+    {
+      "pullRequest": 15,
+      "initialHead": "011524dc77e8f94a8498e5230a5a2a47162621fa",
+      "latestHead": "91342495f182fb53c1b67fef23d00e65e3c40de3",
+      "defaultMerge": "3057e7a699770a34689115bc13e7094e18cff8f8",
+      "allHistoriesPreserved": true
+    },
+    {
+      "pullRequest": 16,
+      "head": "94ea443278d7cece24c47a9e3c0cdf66ed9a3c2d",
+      "historyPreserved": true
+    }
+  ],
+  "runs": [
+    {
+      "id": 46321458780,
+      "name": "C/C++ CI",
+      "event": "pull_request",
+      "headSha": "8ef2b7bd9e588a60b47f0bc9e038796b011eca60",
+      "checkoutSha": "164d85275903764430afd88750278ac23bfdb3ce",
+      "sourceTree": "0dc6d6e5c623ea95108cb7b5823a330fca6a6934",
+      "status": "completed",
+      "conclusion": "success",
+      "url": "https://github.com/CrispStrobe/ack/actions/runs/46321458780",
+      "jobs": [
+        {
+          "id": 141530292977,
+          "name": "build-windows",
+          "status": "completed",
+          "conclusion": "success",
+          "steps": [
+            {
+              "name": "Set up job",
+              "status": "completed",
+              "conclusion": "success"
+            },
+            {
+              "name": "Run msys2/setup-msys2@ec48f7c5447b3140e2b088413ae3a55687bccb6e",
+              "status": "completed",
+              "conclusion": "success"
+            },
+            {
+              "name": "Run actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1",
+              "status": "completed",
+              "conclusion": "success"
+            },
+            {
+              "name": "build",
+              "status": "completed",
+              "conclusion": "success"
+            },
+            {
+              "name": "upload setup",
+              "status": "completed",
+              "conclusion": "success"
+            },
+            {
+              "name": "Post Run actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1",
+              "status": "completed",
+              "conclusion": "success"
+            },
+            {
+              "name": "Complete job",
+              "status": "completed",
+              "conclusion": "success"
+            }
+          ]
+        },
+        {
+          "id": 141530293289,
+          "name": "build-macos",
+          "status": "completed",
+          "conclusion": "success",
+          "steps": [
+            {
+              "name": "Set up job",
+              "status": "completed",
+              "conclusion": "success"
+            },
+            {
+              "name": "Run actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1",
+              "status": "completed",
+              "conclusion": "success"
+            },
+            {
+              "name": "brew",
+              "status": "completed",
+              "conclusion": "success"
+            },
+            {
+              "name": "Python build dependencies",
+              "status": "completed",
+              "conclusion": "success"
+            },
+            {
+              "name": "make",
+              "status": "completed",
+              "conclusion": "success"
+            },
+            {
+              "name": "Post Run actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1",
+              "status": "completed",
+              "conclusion": "success"
+            },
+            {
+              "name": "Complete job",
+              "status": "completed",
+              "conclusion": "success"
+            }
+          ]
+        },
+        {
+          "id": 141530294519,
+          "name": "build-linux",
+          "status": "completed",
+          "conclusion": "skipped",
+          "steps": []
+        }
+      ]
+    },
+    {
+      "id": 46321458723,
+      "name": "Brickwright DOS and CP/M compile matrix",
+      "event": "pull_request",
+      "headSha": "8ef2b7bd9e588a60b47f0bc9e038796b011eca60",
+      "checkoutSha": "164d85275903764430afd88750278ac23bfdb3ce",
+      "sourceTree": "0dc6d6e5c623ea95108cb7b5823a330fca6a6934",
+      "status": "completed",
+      "conclusion": "success",
+      "url": "https://github.com/CrispStrobe/ack/actions/runs/46321458723",
+      "jobs": [
+        {
+          "id": 141530288823,
+          "name": "compile (fork-head)",
+          "status": "completed",
+          "conclusion": "success",
+          "steps": [
+            {
+              "name": "Set up job",
+              "status": "completed",
+              "conclusion": "success"
+            },
+            {
+              "name": "Run actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1",
+              "status": "completed",
+              "conclusion": "success"
+            },
+            {
+              "name": "Install host build dependencies",
+              "status": "completed",
+              "conclusion": "success"
+            },
+            {
+              "name": "Check receipt integrity",
+              "status": "completed",
+              "conclusion": "success"
+            },
+            {
+              "name": "Build and compile the established consumer pin",
+              "status": "completed",
+              "conclusion": "skipped"
+            },
+            {
+              "name": "Build and compile the candidate fork head",
+              "status": "completed",
+              "conclusion": "success"
+            },
+            {
+              "name": "Upload compile receipts and binaries",
+              "status": "completed",
+              "conclusion": "success"
+            },
+            {
+              "name": "Upload BASIC FOR regression receipts and binaries",
+              "status": "completed",
+              "conclusion": "success"
+            },
+            {
+              "name": "Post Run actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1",
+              "status": "completed",
+              "conclusion": "success"
+            },
+            {
+              "name": "Complete job",
+              "status": "completed",
+              "conclusion": "success"
+            }
+          ]
+        },
+        {
+          "id": 141530289087,
+          "name": "compile (consumer-pin)",
+          "status": "completed",
+          "conclusion": "success",
+          "steps": [
+            {
+              "name": "Set up job",
+              "status": "completed",
+              "conclusion": "success"
+            },
+            {
+              "name": "Run actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1",
+              "status": "completed",
+              "conclusion": "success"
+            },
+            {
+              "name": "Install host build dependencies",
+              "status": "completed",
+              "conclusion": "success"
+            },
+            {
+              "name": "Check receipt integrity",
+              "status": "completed",
+              "conclusion": "success"
+            },
+            {
+              "name": "Build and compile the established consumer pin",
+              "status": "completed",
+              "conclusion": "success"
+            },
+            {
+              "name": "Build and compile the candidate fork head",
+              "status": "completed",
+              "conclusion": "skipped"
+            },
+            {
+              "name": "Upload compile receipts and binaries",
+              "status": "completed",
+              "conclusion": "success"
+            },
+            {
+              "name": "Upload BASIC FOR regression receipts and binaries",
+              "status": "completed",
+              "conclusion": "success"
+            },
+            {
+              "name": "Post Run actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1",
+              "status": "completed",
+              "conclusion": "success"
+            },
+            {
+              "name": "Complete job",
+              "status": "completed",
+              "conclusion": "success"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": 46321458729,
+      "name": "cuf64 runtime",
+      "event": "pull_request",
+      "headSha": "8ef2b7bd9e588a60b47f0bc9e038796b011eca60",
+      "checkoutSha": "164d85275903764430afd88750278ac23bfdb3ce",
+      "sourceTree": "0dc6d6e5c623ea95108cb7b5823a330fca6a6934",
+      "status": "completed",
+      "conclusion": "success",
+      "url": "https://github.com/CrispStrobe/ack/actions/runs/46321458729",
+      "jobs": [
+        {
+          "id": 141530290996,
+          "name": "cuf64",
+          "status": "completed",
+          "conclusion": "success",
+          "steps": [
+            {
+              "name": "Set up job",
+              "status": "completed",
+              "conclusion": "success"
+            },
+            {
+              "name": "Run actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1",
+              "status": "completed",
+              "conclusion": "success"
+            },
+            {
+              "name": "dependencies",
+              "status": "completed",
+              "conclusion": "success"
+            },
+            {
+              "name": "build ACK",
+              "status": "completed",
+              "conclusion": "success"
+            },
+            {
+              "name": "Run bounded numeric and integer-library regressions",
+              "status": "completed",
+              "conclusion": "success"
+            },
+            {
+              "name": "Check C, Pascal and BASIC on i386",
+              "status": "completed",
+              "conclusion": "success"
+            },
+            {
+              "name": "Check C, Pascal and BASIC on m68k",
+              "status": "completed",
+              "conclusion": "success"
+            },
+            {
+              "name": "Verify qualification left the source checkout clean",
+              "status": "completed",
+              "conclusion": "success"
+            },
+            {
+              "name": "Upload runtime diagnostics",
+              "status": "completed",
+              "conclusion": "success"
+            },
+            {
+              "name": "Post Run actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1",
+              "status": "completed",
+              "conclusion": "success"
+            },
+            {
+              "name": "Complete job",
+              "status": "completed",
+              "conclusion": "success"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": 46321452715,
+      "name": "cuf64 runtime",
+      "event": "push",
+      "headSha": "8ef2b7bd9e588a60b47f0bc9e038796b011eca60",
+      "checkoutSha": "8ef2b7bd9e588a60b47f0bc9e038796b011eca60",
+      "sourceTree": "0dc6d6e5c623ea95108cb7b5823a330fca6a6934",
+      "status": "completed",
+      "conclusion": "success",
+      "url": "https://github.com/CrispStrobe/ack/actions/runs/46321452715",
+      "jobs": [
+        {
+          "id": 141530271903,
+          "name": "cuf64",
+          "status": "completed",
+          "conclusion": "success",
+          "steps": [
+            {
+              "name": "Set up job",
+              "status": "completed",
+              "conclusion": "success"
+            },
+            {
+              "name": "Run actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1",
+              "status": "completed",
+              "conclusion": "success"
+            },
+            {
+              "name": "dependencies",
+              "status": "completed",
+              "conclusion": "success"
+            },
+            {
+              "name": "build ACK",
+              "status": "completed",
+              "conclusion": "success"
+            },
+            {
+              "name": "Run bounded numeric and integer-library regressions",
+              "status": "completed",
+              "conclusion": "success"
+            },
+            {
+              "name": "Check C, Pascal and BASIC on i386",
+              "status": "completed",
+              "conclusion": "success"
+            },
+            {
+              "name": "Check C, Pascal and BASIC on m68k",
+              "status": "completed",
+              "conclusion": "success"
+            },
+            {
+              "name": "Verify qualification left the source checkout clean",
+              "status": "completed",
+              "conclusion": "success"
+            },
+            {
+              "name": "Upload runtime diagnostics",
+              "status": "completed",
+              "conclusion": "success"
+            },
+            {
+              "name": "Post Run actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1",
+              "status": "completed",
+              "conclusion": "success"
+            },
+            {
+              "name": "Complete job",
+              "status": "completed",
+              "conclusion": "success"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": 46321452761,
+      "name": "Brickwright DOS and CP/M compile matrix",
+      "event": "push",
+      "headSha": "8ef2b7bd9e588a60b47f0bc9e038796b011eca60",
+      "checkoutSha": "8ef2b7bd9e588a60b47f0bc9e038796b011eca60",
+      "sourceTree": "0dc6d6e5c623ea95108cb7b5823a330fca6a6934",
+      "status": "completed",
+      "conclusion": "success",
+      "url": "https://github.com/CrispStrobe/ack/actions/runs/46321452761",
+      "jobs": [
+        {
+          "id": 141530268700,
+          "name": "compile (consumer-pin)",
+          "status": "completed",
+          "conclusion": "success",
+          "steps": [
+            {
+              "name": "Set up job",
+              "status": "completed",
+              "conclusion": "success"
+            },
+            {
+              "name": "Run actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1",
+              "status": "completed",
+              "conclusion": "success"
+            },
+            {
+              "name": "Install host build dependencies",
+              "status": "completed",
+              "conclusion": "success"
+            },
+            {
+              "name": "Check receipt integrity",
+              "status": "completed",
+              "conclusion": "success"
+            },
+            {
+              "name": "Build and compile the established consumer pin",
+              "status": "completed",
+              "conclusion": "success"
+            },
+            {
+              "name": "Build and compile the candidate fork head",
+              "status": "completed",
+              "conclusion": "skipped"
+            },
+            {
+              "name": "Upload compile receipts and binaries",
+              "status": "completed",
+              "conclusion": "success"
+            },
+            {
+              "name": "Upload BASIC FOR regression receipts and binaries",
+              "status": "completed",
+              "conclusion": "success"
+            },
+            {
+              "name": "Post Run actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1",
+              "status": "completed",
+              "conclusion": "success"
+            },
+            {
+              "name": "Complete job",
+              "status": "completed",
+              "conclusion": "success"
+            }
+          ]
+        },
+        {
+          "id": 141530268955,
+          "name": "compile (fork-head)",
+          "status": "completed",
+          "conclusion": "success",
+          "steps": [
+            {
+              "name": "Set up job",
+              "status": "completed",
+              "conclusion": "success"
+            },
+            {
+              "name": "Run actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1",
+              "status": "completed",
+              "conclusion": "success"
+            },
+            {
+              "name": "Install host build dependencies",
+              "status": "completed",
+              "conclusion": "success"
+            },
+            {
+              "name": "Check receipt integrity",
+              "status": "completed",
+              "conclusion": "success"
+            },
+            {
+              "name": "Build and compile the established consumer pin",
+              "status": "completed",
+              "conclusion": "skipped"
+            },
+            {
+              "name": "Build and compile the candidate fork head",
+              "status": "completed",
+              "conclusion": "success"
+            },
+            {
+              "name": "Upload compile receipts and binaries",
+              "status": "completed",
+              "conclusion": "success"
+            },
+            {
+              "name": "Upload BASIC FOR regression receipts and binaries",
+              "status": "completed",
+              "conclusion": "success"
+            },
+            {
+              "name": "Post Run actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1",
+              "status": "completed",
+              "conclusion": "success"
+            },
+            {
+              "name": "Complete job",
+              "status": "completed",
+              "conclusion": "success"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": 46321452691,
+      "name": "C/C++ CI",
+      "event": "push",
+      "headSha": "8ef2b7bd9e588a60b47f0bc9e038796b011eca60",
+      "checkoutSha": "8ef2b7bd9e588a60b47f0bc9e038796b011eca60",
+      "sourceTree": "0dc6d6e5c623ea95108cb7b5823a330fca6a6934",
+      "status": "completed",
+      "conclusion": "success",
+      "url": "https://github.com/CrispStrobe/ack/actions/runs/46321452691",
+      "jobs": [
+        {
+          "id": 141530271736,
+          "name": "build-linux",
+          "status": "completed",
+          "conclusion": "success",
+          "steps": [
+            {
+              "name": "Set up job",
+              "status": "completed",
+              "conclusion": "success"
+            },
+            {
+              "name": "Run actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1",
+              "status": "completed",
+              "conclusion": "success"
+            },
+            {
+              "name": "apt",
+              "status": "completed",
+              "conclusion": "success"
+            },
+            {
+              "name": "Python build dependencies",
+              "status": "completed",
+              "conclusion": "success"
+            },
+            {
+              "name": "make",
+              "status": "completed",
+              "conclusion": "success"
+            },
+            {
+              "name": "Description schema tests",
+              "status": "completed",
+              "conclusion": "success"
+            },
+            {
+              "name": "Description reader tests",
+              "status": "completed",
+              "conclusion": "success"
+            },
+            {
+              "name": "Check integer parsing algorithms",
+              "status": "completed",
+              "conclusion": "success"
+            },
+            {
+              "name": "Check numeric algorithms and scanner bounds",
+              "status": "completed",
+              "conclusion": "success"
+            },
+            {
+              "name": "Check temporary-file failures and compiler callers",
+              "status": "completed",
+              "conclusion": "success"
+            },
+            {
+              "name": "Package the Linux compiler",
+              "status": "completed",
+              "conclusion": "success"
+            },
+            {
+              "name": "Qualify the extracted Linux package",
+              "status": "completed",
+              "conclusion": "success"
+            },
+            {
+              "name": "Upload package qualification diagnostics",
+              "status": "completed",
+              "conclusion": "success"
+            },
+            {
+              "name": "Upload Linux compiler and source manifest",
+              "status": "completed",
+              "conclusion": "success"
+            },
+            {
+              "name": "Post Run actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1",
+              "status": "completed",
+              "conclusion": "success"
+            },
+            {
+              "name": "Complete job",
+              "status": "completed",
+              "conclusion": "success"
+            }
+          ]
+        },
+        {
+          "id": 141530272825,
+          "name": "build-windows",
+          "status": "completed",
+          "conclusion": "skipped",
+          "steps": []
+        },
+        {
+          "id": 141530313219,
+          "name": "build-macos",
+          "status": "completed",
+          "conclusion": "skipped",
+          "steps": []
+        }
+      ]
+    }
+  ],
+  "coverage": {
+    "decimal": {
+      "exactIntegerRationalCasesPerHostConfiguration": 4692,
+      "libraryAllocationControlsPerConfiguration": 4,
+      "sharedEmEmissionAllocationControlsPerConfiguration": 2,
+      "hostConfigurations": [
+        {
+          "host": "Linux x86-64",
+          "longBits": 64,
+          "flags": [
+            "-m64"
+          ],
+          "sanitizer": "UBSan"
+        },
+        {
+          "host": "Linux 32-bit process on x86-64 runner",
+          "longBits": 32,
+          "flags": [
+            "-m32"
+          ],
+          "sanitizer": "UBSan"
+        },
+        {
+          "host": "macOS native",
+          "longBits": 64,
+          "sanitizer": "UBSan"
+        },
+        {
+          "host": "Windows x86-64 LLP64",
+          "longBits": 32,
+          "sanitizer": null
+        }
+      ],
+      "targetBinary64Constants": 26,
+      "targetBinary32Constants": 18,
+      "targetLiteralExpressionChecks": 2,
+      "targetFixtureExecutions": 4,
+      "repairedDiagnostic": "18446744073709553665.0",
+      "expectedBinary64Bits": "0x43f0000000000001",
+      "roundingContract": "64-bit round-to-odd intermediate supports subsequent target rounding through 62 significand bits; executed C routes use binary32/binary64."
+    },
+    "targetRuntime": {
+      "platforms": [
+        "linux386",
+        "linux68k"
+      ],
+      "optimization": [
+        "default",
+        "-O6"
+      ],
+      "suites": [
+        "cuf64",
+        "decimal-rounding",
+        "printf-ll",
+        "inttypes",
+        "conversions",
+        "scanf"
+      ],
+      "passingExecutableCellsPerRun": 24,
+      "errWarnChecksPerRun": 36,
+      "integerHeaderObjectCompilesPerRun": 4,
+      "headerPlatforms": [
+        "linux386",
+        "linux68k",
+        "msdos86",
+        "cpm"
+      ],
+      "cleanSourceGuardPassedOnPushAndPullRequest": true
+    },
+    "frontends": {
+      "passingExecutionsPerRun": 16,
+      "expectedCompilerRejectionsPerRun": 24,
+      "totalChecksPerRun": 40,
+      "languages": [
+        "C",
+        "Pascal",
+        "BASIC"
+      ],
+      "platforms": [
+        "linux386",
+        "linux68k"
+      ]
+    },
+    "hostFilesAndProcesses": {
+      "temporaryFileChecks": {
+        "linuxGlibcUbsan": 25,
+        "macosUbsan": 23,
+        "windowsNative": 21
+      },
+      "literalArgumentsPerHost": 24,
+      "executablePathCases": {
+        "posix": 7,
+        "windows": 4
+      },
+      "windowsEncoderReferenceCasesOnPosix": 24,
+      "windowsStatusControlsOnPosix": 4,
+      "binaryInheritedAndRedirectedStreams": true,
+      "realAckDefaultAndO6LinksWithSpacesOnAllThreeHosts": true,
+      "missingAndNonDirectoryTmpdirDiagnosticsOnAllThreeHosts": true,
+      "eexistAttemptLimit": 128
+    },
+    "nativeSupportingChecks": {
+      "sharedArithmeticUbsanChecks": 1580151,
+      "printfAlgorithmUbsanChecks": 5,
+      "errWarnUbsanErrnoInjectionChecks": 9,
+      "optimizerSchemaChecks": 24,
+      "readerInitializationChecks": 100,
+      "scannerSanitizers": [
+        "ASan",
+        "UBSan"
+      ],
+      "integerHeaderConfigurations": 3,
+      "integerConversionBoundaryAlgorithms": "passed with UBSan"
+    },
+    "dosAndCpm": {
+      "consumerCompiler": "7afa32a0a0f13e865fa2e8104e442689005cd627",
+      "smokeCompilationsPerRevision": 8,
+      "basicCompilationsPerRevision": 12,
+      "passingCompilationsPerRun": 40,
+      "receiptControlsPerJob": 14,
+      "guestExecution": false,
+      "consumerPinChanged": false
+    },
+    "linuxRelocation": {
+      "linkedPrograms": 32,
+      "outputCheckedExecutions": 16,
+      "languages": [
+        "C",
+        "Pascal",
+        "Modula-2",
+        "BASIC"
+      ],
+      "platforms": [
+        "linux386",
+        "linux68k",
+        "msdos86",
+        "cpm"
+      ],
+      "optimization": [
+        "default",
+        "-O6"
+      ],
+      "executedPlatforms": [
+        "linux386",
+        "linux68k"
+      ],
+      "sourceOutsideBuildTree": true,
+      "originalStagingHidden": true,
+      "originalStagingRestored": true,
+      "finalSourcePackageFixtureRunnerInstallationAndBinaryChecks": true,
+      "localDescendantTimeoutControl": {
+        "limitSeconds": 0.2,
+        "observedSeconds": 0.203,
+        "terminatedDriverAndDescendant": true
+      }
+    }
+  },
+  "logSummaries": [
+    {
+      "run": 46321452691,
+      "job": 141530271736,
+      "lines": [
+        "flt_arith: 1580151 results as in IEEE arithmetic",
+        "24 schema checks passed",
+        "100 reader initialization checks passed",
+        "ACK integer conversion boundaries: PASS (native algorithms, UBSan)",
+        "flt_arith: 1580151 results as in IEEE arithmetic",
+        "ACK native floating arithmetic: PASS (UBSan)",
+        "ACK native printf integer algorithm: PASS (five checks, UBSan)",
+        "Decimal exact oracle: 4692 cases passed (64-bit long, UBSan)",
+        "Decimal allocation controls: 4 passed",
+        "EM decimal allocation controls: 2 passed",
+        "Decimal exact oracle: 4692 cases passed (32-bit long, UBSan)",
+        "Decimal allocation controls: 4 passed",
+        "EM decimal allocation controls: 2 passed",
+        "ACK integer header configurations and native scanf checks passed",
+        "9 err/warn native checks passed (UBSan; errno injection)",
+        "ACK native subprocesses: PASS (24 argument cases, 7 executable paths, streams, exit status, missing program)",
+        "Windows launcher algorithm: PASS (24 CRT reference cases; four status controls; .exe selection)",
+        "Unchecked rewind controls: rejected buffered and prior write failures",
+        "ACK host temporary files: PASS (25 checks, UBSan)",
+        "ACK driver: PASS (default/-O6 link; missing/non-directory failures)",
+        "Relocation: 32 linked programs; 16 output-checked executions; original staging hidden."
+      ]
+    },
+    {
+      "run": 46321458780,
+      "job": 141530293289,
+      "lines": [
+        "HEAD is now at 164d852 Merge 8ef2b7bd9e588a60b47f0bc9e038796b011eca60 into 7299d16ac08d4c4b1a2d5d827dd9b134886de247",
+        "Decimal exact oracle: 4692 cases passed (64-bit long, UBSan)",
+        "Decimal allocation controls: 4 passed",
+        "EM decimal allocation controls: 2 passed",
+        "ACK native subprocesses: PASS (24 argument cases, 7 executable paths, streams, exit status, missing program)",
+        "Windows launcher algorithm: PASS (24 CRT reference cases; four status controls; .exe selection)",
+        "ACK host temporary files: PASS (23 checks, UBSan)",
+        "ACK driver: PASS (default/-O6 link; missing/non-directory failures)"
+      ]
+    },
+    {
+      "run": 46321458780,
+      "job": 141530292977,
+      "lines": [
+        "Decimal exact oracle: 4692 cases passed (32-bit long, no sanitizer)",
+        "Decimal allocation controls: 4 passed",
+        "EM decimal allocation controls: 2 passed",
+        "ACK native subprocesses: PASS (24 argument cases, 4 executable paths, streams, exit status, missing program)",
+        "ACK host temporary files: PASS (21 checks, native)",
+        "ACK driver: PASS (default/-O6 link; missing/non-directory failures)"
+      ]
+    },
+    {
+      "run": 46321452715,
+      "job": 141530271903,
+      "lines": [
+        "PASS: cuf64/cuf64 on linux386 (unoptimized)",
+        "PASS: cuf64/decimal-rounding on linux386 (unoptimized)",
+        "PASS: printf/printf-ll on linux386 (unoptimized)",
+        "PASS: inttypes/inttypes on linux386 (unoptimized)",
+        "PASS: inttypes/conversions on linux386 (unoptimized)",
+        "PASS: inttypes/scanf on linux386 (unoptimized)",
+        "PASS: cuf64/cuf64 on linux386 (optimized)",
+        "PASS: cuf64/decimal-rounding on linux386 (optimized)",
+        "PASS: printf/printf-ll on linux386 (optimized)",
+        "PASS: inttypes/inttypes on linux386 (optimized)",
+        "PASS: inttypes/conversions on linux386 (optimized)",
+        "PASS: inttypes/scanf on linux386 (optimized)",
+        "18 err/warn target checks passed on linux386",
+        "PASS: cuf64/cuf64 on linux68k (unoptimized)",
+        "PASS: cuf64/decimal-rounding on linux68k (unoptimized)",
+        "PASS: printf/printf-ll on linux68k (unoptimized)",
+        "PASS: inttypes/inttypes on linux68k (unoptimized)",
+        "PASS: inttypes/conversions on linux68k (unoptimized)",
+        "PASS: inttypes/scanf on linux68k (unoptimized)",
+        "PASS: cuf64/cuf64 on linux68k (optimized)",
+        "PASS: cuf64/decimal-rounding on linux68k (optimized)",
+        "PASS: printf/printf-ll on linux68k (optimized)",
+        "PASS: inttypes/inttypes on linux68k (optimized)",
+        "PASS: inttypes/conversions on linux68k (optimized)",
+        "PASS: inttypes/scanf on linux68k (optimized)",
+        "18 err/warn target checks passed on linux68k",
+        "20 C/Pascal/BASIC frontend checks passed on linux386",
+        "20 C/Pascal/BASIC frontend checks passed on linux68k"
+      ]
+    }
+  ],
+  "packages": [
+    {
+      "schemaVersion": 1,
+      "repository": "https://github.com/CrispStrobe/ack",
+      "revision": "8ef2b7bd9e588a60b47f0bc9e038796b011eca60",
+      "sourceTree": "0dc6d6e5c623ea95108cb7b5823a330fca6a6934",
+      "sourceCommitTime": "2026-11-30T00:06:15+01:00",
+      "host": "linux-x86_64",
+      "version": "8ef2b7bd9e588a60b47f0bc9e038796b011eca60",
+      "sourceUrl": "https://github.com/CrispStrobe/ack/tree/8ef2b7bd9e588a60b47f0bc9e038796b011eca60",
+      "qualification": "See the workflows for this exact revision; installed targets are not all execution-qualified.",
+      "artifact": {
+        "filename": "ack-8ef2b7bd9e588a60b47f0bc9e038796b011eca60-linux-x86_64.tar.gz",
+        "bytes": 9221420,
+        "sha256": "b563011598e3b208ec59a30f62bf187da2ab4ad6adb71660d0edf2e3f4fadea6"
+      },
+      "downloadUrl": "https://github.com/CrispStrobe/ack/actions/runs/46321452691/artifacts/15334891073",
+      "providerArtifact": {
+        "id": 15334891073,
+        "name": "ack-linux-8ef2b7bd9e588a60b47f0bc9e038796b011eca60",
+        "size_in_bytes": 9193575,
+        "url": "https://api.github.com/repos/CrispStrobe/ack/actions/artifacts/15334891073",
+        "archive_download_url": "https://api.github.com/repos/CrispStrobe/ack/actions/artifacts/15334891073/zip",
+        "expired": false,
+        "created_at": "2026-11-29T23:18:13Z",
+        "expires_at": "2027-02-27T23:06:19Z",
+        "updated_at": "2026-11-29T23:18:13Z",
+        "digest": "sha256:4c268e14ff058fa7f03570e9ea482129a497996455ac3949b171fe3c448e886d",
+        "workflow_run": {
+          "id": 46321452691,
+          "repository_id": 1476300213,
+          "head_repository_id": 1476300213,
+          "head_branch": "codex/numeric-host-repairs-20261129",
+          "head_sha": "8ef2b7bd9e588a60b47f0bc9e038796b011eca60"
+        }
+      },
+      "verification": {
+        "downloaded": true,
+        "providerArchiveSize": true,
+        "providerArchiveChecksum": true,
+        "packageChecksum": true,
+        "manifestChecksum": true,
+        "sourceIdentity": true,
+        "embeddedSourceIdentity": true,
+        "driverExecutablePermissions": true,
+        "licenseAndSourceNotices": true,
+        "relocationExecutedInCI": true,
+        "localInstallationExecuted": false
+      }
+    },
+    {
+      "schemaVersion": 1,
+      "repository": "https://github.com/CrispStrobe/ack",
+      "revision": "164d85275903764430afd88750278ac23bfdb3ce",
+      "sourceTree": "0dc6d6e5c623ea95108cb7b5823a330fca6a6934",
+      "sourceCommitTime": "2026-11-29T23:06:20Z",
+      "host": "windows-x86_64",
+      "version": "164d85275903764430afd88750278ac23bfdb3ce",
+      "sourceUrl": "https://github.com/CrispStrobe/ack/tree/164d85275903764430afd88750278ac23bfdb3ce",
+      "qualification": "See the workflows for this exact revision; installed targets are not all execution-qualified.",
+      "artifact": {
+        "filename": "ack-164d85275903764430afd88750278ac23bfdb3ce-windows-x86_64-setup.exe",
+        "bytes": 2232721,
+        "sha256": "6410bd87fd52bf95e18163eb3747319150e6d1062ae3819de4d5a7236032474f"
+      },
+      "downloadUrl": "https://github.com/CrispStrobe/ack/actions/runs/46321458780/artifacts/15334491506",
+      "providerArtifact": {
+        "id": 15334491506,
+        "name": "ack-windows-164d85275903764430afd88750278ac23bfdb3ce",
+        "size_in_bytes": 2162255,
+        "url": "https://api.github.com/repos/CrispStrobe/ack/actions/artifacts/15334491506",
+        "archive_download_url": "https://api.github.com/repos/CrispStrobe/ack/actions/artifacts/15334491506/zip",
+        "expired": false,
+        "created_at": "2026-11-29T23:17:24Z",
+        "expires_at": "2027-02-27T23:06:23Z",
+        "updated_at": "2026-11-29T23:17:24Z",
+        "digest": "sha256:92097ede3520a4596bb4ddc54aff722c0a95528b364aa7abd939e54ea361c9a2",
+        "workflow_run": {
+          "id": 46321458780,
+          "repository_id": 1476300213,
+          "head_repository_id": 1476300213,
+          "head_branch": "codex/numeric-host-repairs-20261129",
+          "head_sha": "8ef2b7bd9e588a60b47f0bc9e038796b011eca60"
+        }
+      },
+      "verification": {
+        "windowsJobSucceeded": true,
+        "providerZipSizeMatches": true,
+        "providerZipSha256Matches": true,
+        "zipContainsExactlyExpectedFiles": true,
+        "checksumFileCoversInstallerAndManifest": true,
+        "installerChecksumMatches": true,
+        "manifestChecksumMatches": true,
+        "installerSizeMatchesManifest": true,
+        "installerSha256MatchesManifest": true,
+        "artifactHeadMatchesCandidate": true,
+        "manifestRevisionMatchesExpectedPRCheckout": true,
+        "manifestTreeMatchesExpectedCandidateTree": true,
+        "candidateTreeVerifiedAgainstGit": true,
+        "checkoutTreeVerifiedAgainstGit": true,
+        "checkoutTreeEqualsCandidateTree": true,
+        "manifestCommitTimeMatchesGit": true,
+        "manifestRepositoryMatches": true,
+        "manifestHostMatches": true,
+        "manifestVersionMatchesCheckout": true,
+        "installerExecuted": false
+      },
+      "manifestSha256": "232a071cf5964ca4f469eed734f553f0e55875198c706d224276d9889da445a0"
+    }
+  ],
+  "relocationEvidence": {
+    "artifactMetadata": {
+      "id": 15334442864,
+      "name": "ack-package-check-8ef2b7bd9e588a60b47f0bc9e038796b011eca60",
+      "size_in_bytes": 18421,
+      "url": "https://api.github.com/repos/CrispStrobe/ack/actions/artifacts/15334442864",
+      "archive_download_url": "https://api.github.com/repos/CrispStrobe/ack/actions/artifacts/15334442864/zip",
+      "expired": false,
+      "created_at": "2026-11-29T23:18:11Z",
+      "expires_at": "2027-02-27T23:06:19Z",
+      "updated_at": "2026-11-29T23:18:11Z",
+      "digest": "sha256:b40cd554e45b41f39c270f7717426d4b6e47021c58ad369d64c79be908f611a9",
+      "workflow_run": {
+        "id": 46321452691,
+        "repository_id": 1476300213,
+        "head_repository_id": 1476300213,
+        "head_branch": "codex/numeric-host-repairs-20261129",
+        "head_sha": "8ef2b7bd9e588a60b47f0bc9e038796b011eca60"
+      }
+    },
+    "downloadUrl": "https://github.com/CrispStrobe/ack/actions/runs/46321452691/artifacts/15334442864",
+    "receiptPath": "doc/audit/2026-11-29/followup-relocation.json",
+    "receiptSha256": "67a06e55708448406c029b459a3829ce835fd7f211af335b6be14a71bb35728a",
+    "providerArchiveChecksum": true,
+    "verifiedLinkCells": 32,
+    "verifiedExecutionCells": 16,
+    "stagingHiddenAndRestored": true,
+    "host": "Linux-7.0.0-1020-azure-x86_64-with-glibc2.43",
+    "runners": {
+      "linux386": {
+        "version": "qemu-i386 version 10.2.1 (Debian 1:10.2.1+ds-1ubuntu3.3)",
+        "executable": "/usr/bin/qemu-i386",
+        "sha256": "9fbe4659862462e6132ef595cbf16a38e763632dfd9da8ddfc66a60bb6e86c88"
+      },
+      "linux68k": {
+        "version": "qemu-m68k version 10.2.1 (Debian 1:10.2.1+ds-1ubuntu3.3)",
+        "executable": "/usr/bin/qemu-m68k",
+        "sha256": "88aefe9b456a3883483f460ced4feff5dae1563f1476782831bd501c078b1c54"
+      }
+    },
+    "compilerInstallation": {
+      "fileCount": 497,
+      "sha256": "709cefc8283c4b081db9ebf44283831e58fdc456a579c89b2b789d5b829bdd9d"
+    }
+  },
+  "intermediateCandidates": [
+    {
+      "revision": "6994d7bd6d80dfcde9b72e9fc89ba43c9924cb54",
+      "result": "Numerical and target gates passed; real host caller qualification exposed Windows argument splitting and stderr-only negative test oracle.",
+      "linuxRun": 46317086620,
+      "hostRun": 46317091582,
+      "runtimeRun": 46317091603,
+      "dosRun": 46317091581
+    },
+    {
+      "revision": "acc86028073d2a35dacd01e2245c108f4a7637ac",
+      "result": "Numerical, EM allocation, launcher, real caller, runtime and compilation gates passed; strict Linux/Windows packaging source guard rejected retained objects in the checkout.",
+      "linuxRun": 46318954626,
+      "hostRun": 46318959317,
+      "runtimeRun": 46318954496,
+      "dosRun": 46318954542
+    },
+    {
+      "revision": "b0be9dbb01eb74175bbcd605ed6e674396dd5bda",
+      "result": "First Linux extraction/relocation gate passed; subsequent runtime helper working-directory repairs were qualified afresh at the final candidate.",
+      "linuxRun": 46320431654,
+      "receiptArtifact": 15333738158,
+      "receiptArtifactSha256": "6dac621a61094d5384adaab13383e10b35d157f313c9736dbaf72e66556686cd"
+    }
+  ],
+  "remoteCheckpoints": [
+    {
+      "role": "decimal and shared EM allocation repair",
+      "revision": "4ddef2209f57858d7ff3cb6e74244351c943523d"
+    },
+    {
+      "role": "host tempfiles and launcher",
+      "revision": "a29c51c43178f8f1ce60c94f2a9de7a8bb297fd0"
+    },
+    {
+      "role": "real compiler test working directory",
+      "revision": "1feaadf8e376f88e75f674c69872e9005990ab18"
+    },
+    {
+      "role": "PR15/16 review and regressions",
+      "revision": "9e59cfdd3629a2698a29679f27ca2c5bee0c3137"
+    },
+    {
+      "role": "first integrated candidate",
+      "revision": "6994d7bd6d80dfcde9b72e9fc89ba43c9924cb54"
+    },
+    {
+      "role": "launcher and emission follow-up",
+      "revision": "acc86028073d2a35dacd01e2245c108f4a7637ac"
+    },
+    {
+      "role": "strict package source diagnostics",
+      "revision": "a9756740b91d2c5812e55cce1bcbe12323910940"
+    },
+    {
+      "role": "first qualified Linux relocation",
+      "revision": "b0be9dbb01eb74175bbcd605ed6e674396dd5bda"
+    },
+    {
+      "role": "runtime qualification workspace ownership",
+      "revision": "d613044f648b31647a7bb9687218a02ff8c0c9eb"
+    },
+    {
+      "role": "final source candidate preserving wrapper resolution",
+      "revision": "8ef2b7bd9e588a60b47f0bc9e038796b011eca60"
+    },
+    {
+      "role": "documentation scope and failure evidence",
+      "revision": "63066c8ebaef235f76c68a2768ee3a24f8bebffa"
+    }
+  ],
+  "remainingLimits": [
+    "IEEE special values remain runtime expressions on qualified Linux targets; static NAN/INFINITY and consistent signed-zero handling remain open.",
+    "The decimal repair preserves finite internal exponent/sentinel conventions and frontend token limits; it does not replace runtime libc parsing or qualify general Modula-2 rounding.",
+    "Integer-library edge expansion and the inherited 512-character numeric scanner limit remain open; no complete C99 claim.",
+    "The Linux package route was exercised on the recorded CI host with its system runtime and libconfig dependencies, not every Linux distribution.",
+    "macOS relocation, Windows installer execution, reproducible fresh compiler builds, release rehearsal/publication and version selection remain open.",
+    "No fresh DOS/CPM guest execution, hosted consumer-pin promotion, corpus rerun, browser compiler, or new hardware qualification was performed.",
+    "Unlink denied after creation can require manual cleanup; historical build-only temporary-file helpers retain separate requirements.",
+    "The err.h subset omits the BSD program-name prefix and va_list entry points."
+  ],
+  "releasePublished": false,
+  "artifactRetention": "GitHub Actions downloads are subject to retention; this record and the full relocation receipt preserve observed identities and results in git."
+}

@@ -12,7 +12,9 @@ interfaces, but do not establish current runtime qualification.
 | [Project README](../README.md) | Build, native CLI, language/platform limits, test commands |
 | [Development plan](../PLAN.md) | Prioritized lanes, scoped steps, dependencies, definitions of done |
 | [2026-11-29 audit](AUDIT-2026-11-29.md) | Fork delta, verified defects, repairs, evidence, outstanding gaps |
-| [Numerical and host follow-up](REPAIRS-2026-11-29.md) | Decimal rounding, temporary-file failures, concurrent PR review, and fresh qualification |
+| [Numerical and host follow-up](REPAIRS-2026-11-29.md) | Completed decimal and host repairs, concurrent PR review, and six passing qualification workflows |
+| [Follow-up validation data](audit/2026-11-29/followup-validation.json) | Exact source identities, workflows, coverage, verified package hashes, and remaining limits |
+| [Linux relocation receipt](audit/2026-11-29/followup-relocation.json) | All 32 link results, 16 Linux executions, runner/binary hashes, and staging restoration |
 | [Packages and releases](RELEASING.md) | Download/verification, immutable versions, host qualification |
 | [Brickwright plan](BRICKWRIGHT-PLAN.md) | Existing DOS/CP/M integration, compiler pin, compile/runtime evidence |
 | [Numeric regression notes](../tests/cuf64/README.md) | Conversion boundaries, exact decimal input, supported rounding contract |

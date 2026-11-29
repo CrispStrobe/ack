@@ -8,7 +8,7 @@ The inherited rolling `dev` release workflow has been retired.
 
 | Trigger | Outputs | Qualification |
 | --- | --- | --- |
-| Ordinary push, or pull request from an external fork | Linux compiler archive, source manifest and checksums from C/C++ CI | Native build, optimizer tests, 32-/64-bit decimal oracles, host failure checks, extracted-package qualification |
+| Ordinary push, or pull request from an external fork | Linux compiler archive, source manifest and checksums from C/C++ CI | Native build, optimizer tests, decimal oracles in actual 32-bit and 64-bit Linux binaries, host failure checks, extracted-package qualification |
 | Push to `main` or the compatibility branch `default` | Windows installer, source manifest and checksums | Windows build; target execution is a separate result |
 | Pull request labelled `ci:compiler` or `ci:full` | macOS build and Windows installer artifacts | Opt-in host build checks; Linux push CI still runs for same-repository PRs |
 | Manual C/C++ CI dispatch | All three host builds; Linux and Windows artifacts | No release is published |
@@ -80,6 +80,11 @@ for environment precedence and diagnostics. Linux packages still require their
 host runtime dependencies (including the system C runtime and libconfig); they
 are not statically self-contained bundles.
 
+ACK retains an ordinary object file in its working directory before linking.
+Use a dedicated working directory when compiling examples if the source checkout
+must remain clean. Qualification helpers keep these objects in their own output
+directories; the runtime and packaging guards reject unexpected checkout files.
+
 Archives normalize timestamps and ownership, so packaging an unchanged staged
 tree is repeatable. This is **not yet a claim of reproducible compiler builds**:
 host toolchains, dependencies, generated paths and the target libraries must be
@@ -124,7 +129,8 @@ compiler builds. Those remain B3 follow-ups even when host build jobs pass.
 The Linux release job runs the native build tests, optimizer description checks,
 bounded i386/m68k conversion, `printf`, and integer-library programs at two
 optimization settings, four-platform integer-header compilation, native
-sanitizer checks, exact decimal oracles, err/warn output/status checks, host
+sanitizer checks, exact decimal oracles and shared EM allocation-failure controls,
+err/warn output/status checks, host
 temporary-file failure controls, C/Pascal/BASIC frontend regressions, receipt-integrity tests, and the
 eight original DOS/CP/M smoke compilations against the packaged staging tree.
 The separate DOS/CP/M workflow also rebuilds the established consumer pin and
