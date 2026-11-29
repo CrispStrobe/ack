@@ -70,6 +70,7 @@ for plat in PLATS:
             "./core/math/tanh.c",
             "./core/misc/abort.c",
             "./core/misc/assert.c",
+            "./core/misc/err.c",
             "./core/misc/getopt.c",
             "./core/misc/raise.c",
             "./core/misc/termcap.c",
