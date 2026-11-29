@@ -291,8 +291,8 @@ int main(int argc, char** argv)
 '''
 
 
-def run(command, *, env=None, expected=0, timeout=15):
-    result = subprocess.run(command, env=env, text=True, capture_output=True,
+def run(command, *, env=None, cwd=None, expected=0, timeout=15):
+    result = subprocess.run(command, env=env, cwd=cwd, text=True, capture_output=True,
                             timeout=timeout)
     if result.returncode != expected:
         raise RuntimeError(f"{command}: exit {result.returncode}, expected {expected}\n"
@@ -367,10 +367,12 @@ def main():
             env["ACKDIR"] = str(ack.parent.parent)
             fixture = work / "hello.c"
             fixture.write_text("int main(void) { return 0; }\n")
+            # ACK retains the object before a linker in the current directory.
+            # Keep that ordinary output inside the disposable test workspace.
             for flags in ([], ["-O6"]):
                 output = work / ("hello-o6" if flags else "hello")
                 run([str(ack), "-mlinux386", "-ansi", *flags, "-o", str(output), str(fixture)],
-                    env=env, timeout=120)
+                    env=env, cwd=work, timeout=120)
                 if not output.is_file() or output.stat().st_size == 0:
                     raise RuntimeError("compiler did not produce a linked executable")
             # A missing directory must fail in the driver before a stage can run.
@@ -378,7 +380,7 @@ def main():
                 bad_env = dict(env, TMPDIR=str(failing))
                 result = subprocess.run([str(ack), "-mlinux386", "-ansi", "-c", "-o",
                                          str(work / "unexpected.o"), str(fixture)],
-                                        env=bad_env, text=True, capture_output=True, timeout=10)
+                                        env=bad_env, cwd=work, text=True, capture_output=True, timeout=10)
                 # The inherited DEBUG driver routes diagnostics to stdout.
                 diagnostic = result.stdout + result.stderr
                 if result.returncode == 0 or "cannot create temporary file" not in diagnostic:
