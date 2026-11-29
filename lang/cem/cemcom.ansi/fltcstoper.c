@@ -125,10 +125,9 @@ void fltcstbin(struct expr** expp, int oper, struct expr* expr)
 				expr_warning(expr, "floating point overflow on %s", symbol2str(oper));
 			break;
 		case FLT_DIV0:
-			if (!ResultKnown)
-				expr_error(expr, "division by 0.0");
-			else
-				expr_warning(expr, "division by 0.0");
+			/* IEEE floating division by zero produces infinity or NaN,
+			   which is representable; keep the computed value and warn. */
+			expr_warning(expr, "division by 0.0");
 			break;
 		default: /* there can't be another status */
 			crash("(fltcstoper) bad status");

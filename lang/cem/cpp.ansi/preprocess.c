@@ -417,12 +417,12 @@ void preprocess(char *fn)
 					continue;
 				case STELL:
 					c = GetChar();
-					UnGetChar();
 					if (c == '"' || c == '\'')
 					{
 						echo('L');
 						continue;
 					}
+					UnGetChar();
 					c = 'L';
 				case STIDF:
 				{
