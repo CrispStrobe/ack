@@ -32,6 +32,12 @@ extern void sys_basename(const char *str, char *dst);
  * removal of the file and freeing the string on success. */
 extern char* sys_maketempfile(const char* prefix, const char* suffix);
 
+/* Create a binary update stream in sys_gettmpdir(), without closing/reopening
+ * the exclusively created descriptor. The file is removed automatically on
+ * stream close (already unlinked on POSIX). On failure, returns NULL and
+ * preserves errno. */
+extern FILE* sys_tmpfile(void);
+
 #if defined WIN32
 /* Really? */
 extern char* strndup(const char* s, size_t n);

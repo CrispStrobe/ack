@@ -410,15 +410,15 @@ void set_mode(int mode)
 	}
 }
 
-char* tmpfil(void)
+FILE* tmpfil(void)
 {
-	char* name = sys_maketempfile("ack-ass", "dat");
-	if (!name)
+	FILE* stream = sys_tmpfile();
+	if (!stream)
 	{
 		error("cannot create temporary file in %s: %s",
 			sys_gettmpdir(), strerror(errno));
 		dump(0);
 		exit(EXIT_FAILURE);
 	}
-	return name;
+	return stream;
 }

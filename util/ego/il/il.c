@@ -317,10 +317,7 @@ void il_flags(void* vp)
 			complete_program = 1;
 			break;
 		case 't':
-			strcpy(cname, ".");
-			strcpy(ccname, ".");
-			strcpy(sname, ".");
-			strcpy(cname2, ".");
+			/* Names are allocated after flags are parsed. */
 			kp_temps = 1;
 			break;
 	}

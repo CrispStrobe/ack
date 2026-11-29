@@ -59,7 +59,13 @@ void fileinit(void)
 		}
 		outfile = fopen(tempname, "wb");
 		if (outfile == NULL)
-			error("can't create %s", tempname);
+		{
+			int saved_errno = errno;
+			remove(tempname);
+			fprintf(stderr, "%s: cannot open temporary file %s: %s\n",
+				progname, tempname, strerror(saved_errno));
+			exit(EXIT_FAILURE);
+		}
 	}
 	else
 	{

@@ -11,7 +11,11 @@
 #include "system.h"
 #include "astring.h"
 
-#if defined WIN32
+#ifndef O_BINARY
+#define O_BINARY 0
+#endif
+
+#if defined(_WIN32) || defined(WIN32)
 static unsigned temper(unsigned x)
 {
 	x ^= x>>11;
@@ -28,11 +32,12 @@ static int rand_r(unsigned *seed)
 }
 #endif
 
-char* sys_maketempfile(const char* prefix, const char* suffix)
+static int create_tempfile(const char* prefix, const char* suffix,
+	int flags, char** result)
 {
 	struct timespec ts;
 	if (clock_gettime(CLOCK_REALTIME, &ts) != 0)
-		return NULL;
+		return -1;
 
 	unsigned int seed = (unsigned int)(intptr_t)prefix
 		^ (unsigned int)ts.tv_sec ^ (unsigned int)ts.tv_nsec;
@@ -51,27 +56,73 @@ char* sys_maketempfile(const char* prefix, const char* suffix)
 		if (!filename)
 		{
 			errno = ENOMEM;
-			return NULL;
+			return -1;
 		}
-		fd = open(filename, O_CREAT|O_EXCL|O_RDWR, 0600);
+		fd = open(filename, O_CREAT|O_EXCL|O_RDWR|O_BINARY|flags, 0600);
 		if (fd != -1)
 		{
-			if (close(fd) == 0)
-				return filename;
-			saved_errno = errno;
-			unlink(filename);
-			free(filename);
-			errno = saved_errno;
-			return NULL;
+			*result = filename;
+			return fd;
 		}
 		saved_errno = errno;
 		free(filename);
 		if (saved_errno != EEXIST)
 		{
 			errno = saved_errno;
-			return NULL;
+			return -1;
 		}
 	}
 	errno = EEXIST;
+	return -1;
+}
+
+char* sys_maketempfile(const char* prefix, const char* suffix)
+{
+	char* filename;
+	int saved_errno;
+	int fd = create_tempfile(prefix, suffix, 0, &filename);
+	if (fd == -1)
+		return NULL;
+	if (close(fd) == 0)
+		return filename;
+	saved_errno = errno;
+	unlink(filename);
+	free(filename);
+	errno = saved_errno;
 	return NULL;
+}
+
+FILE* sys_tmpfile(void)
+{
+	char* filename;
+	FILE* stream;
+	int saved_errno;
+	int flags = 0;
+#if defined(_WIN32) || defined(WIN32)
+	/* Windows cannot unlink an ordinary open file. Ask the runtime to remove
+	 * this private file when its last descriptor is closed instead. */
+	flags = O_TEMPORARY;
+#endif
+	int fd = create_tempfile("stream", "dat", flags, &filename);
+	if (fd == -1)
+		return NULL;
+#if !defined(_WIN32) && !defined(WIN32)
+	if (unlink(filename) != 0)
+	{
+		saved_errno = errno;
+		close(fd);
+		free(filename);
+		errno = saved_errno;
+		return NULL;
+	}
+#endif
+	free(filename);
+	stream = fdopen(fd, "w+b");
+	if (!stream)
+	{
+		saved_errno = errno;
+		close(fd);
+		errno = saved_errno;
+	}
+	return stream;
 }

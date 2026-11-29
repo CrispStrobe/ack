@@ -24,7 +24,7 @@ char* sys_gettmpdir(void)
 	if (result && *result)
 		return result;
 	/* Then try and guess. */
-	#if defined WIN32
+	#if defined(_WIN32) || defined(WIN32)
 		return ".";
 	#else
 		return "/tmp";
