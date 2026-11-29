@@ -34,7 +34,8 @@ CASES = {
 def run(command, log, env):
     command = list(map(str, command))
     try:
-        result = subprocess.run(command, text=True,
+        # Keep ACK's retained object and any child outputs beside this log.
+        result = subprocess.run(command, cwd=log.parent, text=True,
                                 capture_output=True, timeout=60, env=env)
     except subprocess.TimeoutExpired as failure:
         # TimeoutExpired may contain bytes even when text=True was requested.

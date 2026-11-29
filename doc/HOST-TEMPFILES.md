@@ -80,6 +80,14 @@ Fault injection covers denied/full filesystems deterministically, while fresh
 package qualification must still demonstrate successful compile/link after
 relocation on each advertised host.
 
+The release's runtime, frontend, and `err` checks apply the same working-directory
+rule: retained objects belong in their per-case output or disposable directory.
+The Brickwright smoke and BASIC checks already use disposable working directories.
+The runtime workflow records Git's source status after the checks, including when
+a preceding check fails, and rejects unexpected source edits or untracked files.
+That guard prevents qualification helpers from silently blocking later strict
+package creation; object files receive no exemption.
+
 ## Host subprocess arguments
 
 Temporary names pass through the driver and optimizer's subprocess launcher.

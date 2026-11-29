@@ -44,8 +44,10 @@ def main():
         for flags in ([], ["-O6"]):
             for source, language, expected in cases:
                 binary = tmp / (source.stem + ("-O6" if flags else "-O0"))
-                require_success(run(compiler + language + flags + ["-o", binary, source], env=env))
-                result = run(shlex.split(args.runner) + [binary], env=env)
+                # ACK retains a normal object before linking; keep it with
+                # this test's executable, not in the source checkout.
+                require_success(run(compiler + language + flags + ["-o", binary, source], env=env, cwd=tmp))
+                result = run(shlex.split(args.runner) + [binary], env=env, cwd=tmp)
                 require_success(result)
                 if result.stdout.strip() != expected:
                     raise RuntimeError("unexpected output: " + repr(result.stdout) + result.stderr)
@@ -56,7 +58,7 @@ def main():
         for expression in ("0.0 / 0.0", "1.0 / 0.0", "NAN", "INFINITY"):
             source = tmp / "static-special.c"
             source.write_text("#include <math.h>\ndouble value = " + expression + ";\n")
-            result = run(compiler + ["-ansi", "-c", "-o", tmp / "static-special.o", source], env=env)
+            result = run(compiler + ["-ansi", "-c", "-o", tmp / "static-special.o", source], env=env, cwd=tmp)
             if result.returncode == 0 or "illegal initialization" not in result.stderr:
                 raise RuntimeError("missing static-special diagnostic: " + result.stdout + result.stderr)
             count += 1
@@ -77,7 +79,7 @@ def main():
             bad_set = tmp / ("bad-set-" + name + ".p")
             bad_set.write_text("program p(output); var s: set of char; begin s := "
                                + expression + " end.\n")
-            result = run(compiler + ["-c", "-o", tmp / (name + ".o"), bad_set], env=env)
+            result = run(compiler + ["-c", "-o", tmp / (name + ".o"), bad_set], env=env, cwd=tmp)
             crashed = (result.returncode < 0 or "died with signal" in result.stderr
                        or "segmentation fault" in result.stderr.lower())
             if result.returncode == 0 or crashed or diagnostic not in result.stderr:
