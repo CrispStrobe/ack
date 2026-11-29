@@ -62,6 +62,7 @@ for plat in PLATS:
             "./core/math/log.c",
             "./core/math/modf.e",
             "./core/math/pow.c",
+            "./core/math/powl.c",
             "./core/math/sin.c",
             "./core/math/sinh.c",
             "./core/math/sqrt.c",
