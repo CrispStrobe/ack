@@ -22,3 +22,22 @@ ldiv(long numer, long denom)
 
 	return r;
 }
+
+#if _EM_LLSIZE == 8
+lldiv_t
+lldiv(long long numer, long long denom)
+{
+	lldiv_t r;
+
+	r.quot = numer / denom;
+	r.rem = numer % denom;
+
+	if (r.rem != 0 && (numer > 0) != (r.rem > 0))
+	{
+		r.quot++;
+		r.rem -= denom;
+	}
+
+	return r;
+}
+#endif

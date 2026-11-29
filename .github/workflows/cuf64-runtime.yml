@@ -1,34 +1,52 @@
 name: cuf64 runtime
 
+env:
+  PYTHONPATH: ${{ github.workspace }}/.obj/python-deps
+
 on:
   push:
   pull_request:
   workflow_dispatch:
 
+permissions:
+  contents: read
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.head_ref || github.ref }}
+  cancel-in-progress: true
+
 jobs:
   cuf64:
     runs-on: ubuntu-latest
+    timeout-minutes: 30
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       - name: dependencies
         run: |
           sudo apt-get update
           sudo apt-get install -y bison flex lua5.3 libconfig-dev pkg-config python3-pip qemu-user
           python3 -m pip install --target .obj/python-deps libconf==2.0.1
       - name: build ACK
+        id: build
         run: make
-      - name: build conversion tests
+      - name: Run bounded numeric and integer-library regressions
+        run: bash scripts/check-c-runtime.sh
+      - name: Check C frontend and BASIC on i386
+        if: ${{ !cancelled() && steps.build.outcome == 'success' }}
         run: |
-          export ACKDIR="$PWD/.obj/staging"
-          .obj/staging/bin/ack -mlinux386 -ansi -o /tmp/cuf64-386 tests/cuf64/cuf64.c
-          .obj/staging/bin/ack -mlinux68k -ansi -o /tmp/cuf64-68k tests/cuf64/cuf64.c
-          .obj/staging/bin/ack -mlinux386 -ansi -o /tmp/printf-386 tests/printf/printf-ll.c
-          .obj/staging/bin/ack -mlinux68k -ansi -o /tmp/printf-68k tests/printf/printf-ll.c
-      - name: run linux386
-        run: qemu-i386 /tmp/cuf64-386
-      - name: run linux68k
-        run: qemu-m68k /tmp/cuf64-68k
-      - name: run printf linux386
-        run: qemu-i386 /tmp/printf-386
-      - name: run printf linux68k
-        run: qemu-m68k /tmp/printf-68k
+          set -o pipefail
+          mkdir -p .obj/c-runtime
+          python3 tests/frontend/check.py --ack .obj/staging/bin/ack --platform linux386 --runner qemu-i386 | tee .obj/c-runtime/frontend-linux386.log
+      - name: Check C frontend and BASIC on m68k
+        if: ${{ !cancelled() && steps.build.outcome == 'success' }}
+        run: |
+          set -o pipefail
+          mkdir -p .obj/c-runtime
+          python3 tests/frontend/check.py --ack .obj/staging/bin/ack --platform linux68k --runner qemu-m68k | tee .obj/c-runtime/frontend-linux68k.log
+      - name: Upload runtime diagnostics
+        if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: ack-c-runtime-${{ github.sha }}
+          path: .obj/c-runtime/
+          if-no-files-found: warn

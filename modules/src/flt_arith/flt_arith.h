@@ -90,8 +90,7 @@ void flt_flt2str(flt_arith *e, char *buf, int bufsize);
  *  flag is set, the number n is regarded as an unsigned.
  */
 void flt_arith2flt(arith n, flt_arith *e, int uns);
-/** Truncates the number indicated by `e` to the largest integer
- *  value smaller than or equal to the number indicated by `e`. It
+/** Truncates the number indicated by `e` towards zero. It
  *  returns this value. If the uns flag is set, the result is to be
  *  regarded as unsigned.
  */

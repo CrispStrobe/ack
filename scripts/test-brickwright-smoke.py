@@ -71,6 +71,15 @@ class Receipts(unittest.TestCase):
         self.assertFalse(success)
         self.assertTrue(all(cell["artifact"] is None for cell in receipt["cells"]))
 
+    def test_compiler_changed_during_suite_cannot_publish_a_receipt(self):
+        self.driver("Path(sys.argv[sys.argv.index('-o')+1]).write_bytes(b'fresh')\n"
+                    "with open(__file__, 'a') as driver: driver.write('\\n')\n")
+        self.output.mkdir()
+        (self.output / "manifest.json").write_text("stale receipt")
+        with self.assertRaisesRegex(ValueError, "compiler changed during compilation"):
+            self.compile()
+        self.assertFalse((self.output / "manifest.json").exists())
+
     def test_mismatched_build_provenance_is_rejected(self):
         self.driver("sys.exit(0)\n")
         provenance = self.root / "staging" / "share" / "ack" / "brickwright-build.json"

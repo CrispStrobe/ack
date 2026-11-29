@@ -90,6 +90,17 @@ def compile_matrix(ack, output, timeout):
                 cell["compile"] = result
             manifest["cells"].append(cell)
             print(platform + "/" + language + ": compile " + result["status"])
+    # A receipt must describe the bytes used throughout the suite, not merely
+    # the state observed before the first compiler invocation.
+    if digest(ack) != ack_hash:
+        raise ValueError("compiler changed during compilation")
+    if compiler["toolchainVerified"]:
+        if (staged_inventory(ack.parent.parent) != actual_inventory or
+                json.loads(build_receipt.read_text()) != recorded):
+            raise ValueError("staged toolchain or build provenance changed during compilation")
+    final_inputs = source_metadata(ROOT, input_paths)
+    if any(final_inputs[key] != manifest["inputs"][key] for key in ("revision", "sha256")):
+        raise ValueError("source inputs changed during compilation")
     (output / "manifest.json").write_text(json.dumps(manifest, indent=2) + "\n")
     return all(cell["compile"]["status"] == "passed" for cell in manifest["cells"])
 

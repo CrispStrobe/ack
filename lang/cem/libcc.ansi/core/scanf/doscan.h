@@ -14,6 +14,8 @@
 #define FL_SIGNEDCONV	0x0400		/* may contain a sign */
 #define	FL_NOASSIGN	0x0800		/* do not assign (in scanf) */
 #define	FL_NOMORE	0x1000		/* all flags collected */
+#define	FL_CHAR		0x2000		/* optional hh */
+#define	FL_LONGLONG	0x4000		/* optional ll */
 
 extern int (*_doscan_get)(void);
 extern void (*_doscan_unget)(int c);

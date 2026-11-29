@@ -325,7 +325,7 @@ big2p64:
 	jge	1f
 	faddd	(big2p64)
 1:
-	fstps	8(bx)
+	fstps	12(bx)
 	wait
 	ret
 
@@ -372,6 +372,7 @@ big2p64:
 	and	edx,0xfffff
 	or	edx,0x100000
 	sub	ebx,1075
+	je	5f
 	jge	2f
 	neg	ebx
 4:

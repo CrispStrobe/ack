@@ -8,9 +8,12 @@
 
 extern double __huge_val;
 #define	HUGE_VAL (__huge_val)
-/* C99 floating classification macros. */
-#define	INFINITY (__huge_val)
-#define	NAN (__huge_val - __huge_val)
+/* Runtime extensions for IEEE targets. These have float type, but are
+ * not C99 constant expressions and cannot initialize static objects.
+ * Non-IEEE targets do not acquire NaN/infinity support from these macros.
+ */
+#define	INFINITY ((float)__huge_val)
+#define	NAN ((float)(__huge_val - __huge_val))
 
 extern int	__IsNan(double d);	/* test for Not A Number */
 

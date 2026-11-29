@@ -105,12 +105,14 @@ o_print(va_list* ap, int flags, char* s, char c, int precision, int is_signed)
 		else
 			ull = va_arg(*ap, unsigned long long);
 
-		if ((flags & FL_ALT) && (c == 'o'))
-			*s++ = '0';
 		if (!ull)
 		{
 			if (!precision)
+			{
+				if ((flags & FL_ALT) && c == 'o')
+					*s++ = '0';
 				return s;
+			}
 		}
 		else if (((flags & FL_ALT) && (c == 'x' || c == 'X')) || c == 'p')
 		{
@@ -140,6 +142,14 @@ o_print(va_list* ap, int flags, char* s, char c, int precision, int is_signed)
 
 		start = s;
 		s = _ll_compute(ull, base, s, precision);
+		/* Octal's alternate form ensures a leading zero, including that
+		 * supplied by the precision; it is not an independent prefix. */
+		if ((flags & FL_ALT) && c == 'o' && *start != '0')
+		{
+			memmove(start + 1, start, s - start);
+			*start = '0';
+			s++;
+		}
 		if (c == 'X')
 			while (start != s)
 			{
@@ -197,12 +207,14 @@ o_print(va_list* ap, int flags, char* s, char c, int precision, int is_signed)
 			*s++ = ' ';
 		unsigned_val = signed_val;
 	}
-	if ((flags & FL_ALT) && (c == 'o'))
-		*s++ = '0';
 	if (!unsigned_val)
 	{
 		if (!precision)
+		{
+			if ((flags & FL_ALT) && c == 'o')
+				*s++ = '0';
 			return s;
+		}
 	}
 	else if (((flags & FL_ALT) && (c == 'x' || c == 'X'))
 	    || c == 'p')
@@ -232,6 +244,12 @@ o_print(va_list* ap, int flags, char* s, char c, int precision, int is_signed)
 	}
 
 	s = _i_compute(unsigned_val, base, s, precision);
+	if ((flags & FL_ALT) && c == 'o' && *old_s != '0')
+	{
+		memmove(old_s + 1, old_s, s - old_s);
+		*old_s = '0';
+		s++;
+	}
 
 	if (c == 'X')
 		while (old_s != s)
@@ -451,8 +469,8 @@ int _vfprintf(const char* fmt, va_list ap)
 		 */
 		between_fill = 0;
 		if ((flags & FL_ZEROFILL)
-		    && (((c == 'x' || c == 'X') && (flags & FL_ALT))
-		           || (c == 'p')
+		    && ((((c == 'x' || c == 'X') || c == 'p')
+		            && j >= 2 && s1[0] == '0' && (s1[1] == 'x' || s1[1] == 'X'))
 		           || ((flags & FL_SIGNEDCONV)
 		                  && (*s1 == '+' || *s1 == '-' || *s1 == ' '))))
 			between_fill++;

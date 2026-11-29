@@ -1,0 +1,221 @@
+{
+  "schemaVersion": 1,
+  "recordedDate": "2026-11-29",
+  "repository": "https://github.com/CrispStrobe/ack",
+  "qualificationCandidate": "f0a7154448236c6b912c401cbbba984d8ed2e4b3",
+  "qualifiedSourceTree": "93e649fb43e072656688eeff4fb4ae6aedc8cbfb",
+  "integrationPullRequest": "https://github.com/CrispStrobe/ack/pull/14",
+  "includedConcurrentWork": {
+    "pullRequest": 13,
+    "head": "47210a44a23256781683a2d7d3a60e49b29b61ca",
+    "defaultMerge": "170a0ed494361c687dc95a6b996175d0de6328e0"
+  },
+  "closingChanges": {
+    "scope": "Documentation only; compiler, library, test, script, and workflow bytes match the qualified candidate.",
+    "paths": [
+      "PLAN.md",
+      "doc/AUDIT-2026-11-29.md",
+      "doc/audit/2026-11-29/validation.json"
+    ]
+  },
+  "runs": [
+    {
+      "id": 46310548653,
+      "name": "C/C++ CI",
+      "event": "push",
+      "headSha": "f0a7154448236c6b912c401cbbba984d8ed2e4b3",
+      "conclusion": "success",
+      "url": "https://github.com/CrispStrobe/ack/actions/runs/46310548653"
+    },
+    {
+      "id": 46310548646,
+      "name": "cuf64 runtime",
+      "event": "push",
+      "headSha": "f0a7154448236c6b912c401cbbba984d8ed2e4b3",
+      "conclusion": "success",
+      "url": "https://github.com/CrispStrobe/ack/actions/runs/46310548646"
+    },
+    {
+      "id": 46310553959,
+      "name": "cuf64 runtime",
+      "event": "pull_request",
+      "headSha": "f0a7154448236c6b912c401cbbba984d8ed2e4b3",
+      "conclusion": "success",
+      "url": "https://github.com/CrispStrobe/ack/actions/runs/46310553959"
+    },
+    {
+      "id": 46310554008,
+      "name": "C/C++ CI",
+      "event": "pull_request",
+      "headSha": "f0a7154448236c6b912c401cbbba984d8ed2e4b3",
+      "conclusion": "success",
+      "url": "https://github.com/CrispStrobe/ack/actions/runs/46310554008"
+    },
+    {
+      "id": 46310548623,
+      "name": "Brickwright DOS and CP/M compile matrix",
+      "event": "push",
+      "headSha": "f0a7154448236c6b912c401cbbba984d8ed2e4b3",
+      "conclusion": "success",
+      "url": "https://github.com/CrispStrobe/ack/actions/runs/46310548623"
+    },
+    {
+      "id": 46310553997,
+      "name": "Brickwright DOS and CP/M compile matrix",
+      "event": "pull_request",
+      "headSha": "f0a7154448236c6b912c401cbbba984d8ed2e4b3",
+      "conclusion": "success",
+      "url": "https://github.com/CrispStrobe/ack/actions/runs/46310553997"
+    }
+  ],
+  "coverage": {
+    "targetRuntime": {
+      "platforms": [
+        "linux386",
+        "linux68k"
+      ],
+      "optimization": [
+        "default",
+        "-O6"
+      ],
+      "suites": [
+        "cuf64",
+        "printf",
+        "inttypes",
+        "conversions",
+        "scanf"
+      ],
+      "passingExecutableCells": 20
+    },
+    "targetHeaders": {
+      "platforms": [
+        "linux386",
+        "linux68k",
+        "msdos86",
+        "cpm"
+      ],
+      "passingObjectCompiles": 4
+    },
+    "frontendAndBasic": {
+      "passingExecutions": 12,
+      "expectedCompilerRejections": 8,
+      "totalChecks": 20
+    },
+    "dosAndCpm": {
+      "smokeFixturesPerRevision": 8,
+      "basicFixturesPerRevision": 12,
+      "revisions": [
+        "retained consumer pin",
+        "candidate"
+      ],
+      "passingCompilations": 40,
+      "guestExecution": false
+    },
+    "native": {
+      "sharedArithmeticUbsanChecks": 1580151,
+      "integerLibraryUbsanChecks": 33,
+      "receiptControls": 14,
+      "optimizerSchemaChecks": 24,
+      "readerInitializationChecks": 100,
+      "scannerSanitizers": [
+        "ASan",
+        "UBSan"
+      ],
+      "integerHeaderConfigurations": 3,
+      "formatterNote": "Real formatting algorithms with documented host variadic adapter; target ABI tested separately."
+    }
+  },
+  "packages": [
+    {
+      "schemaVersion": 1,
+      "repository": "https://github.com/CrispStrobe/ack",
+      "revision": "21800ec4c6ea5b42debd3c82edefb860cbf45dd8",
+      "sourceTree": "93e649fb43e072656688eeff4fb4ae6aedc8cbfb",
+      "sourceCommitTime": "2026-11-29T21:09:37Z",
+      "host": "windows-x86_64",
+      "version": "21800ec4c6ea5b42debd3c82edefb860cbf45dd8",
+      "qualification": "See the workflows for this exact revision; installed targets are not all execution-qualified.",
+      "artifact": {
+        "filename": "ack-21800ec4c6ea5b42debd3c82edefb860cbf45dd8-windows-x86_64-setup.exe",
+        "bytes": 2202454,
+        "sha256": "9c855be945306cf66be97e6b42e804f0cce2243aa118e1a0dd9bebf9e5ba33e1"
+      },
+      "downloadUrl": "https://github.com/CrispStrobe/ack/actions/runs/46310554008/artifacts/15330455675",
+      "verification": {
+        "downloaded": true,
+        "providerArchiveChecksum": true,
+        "packageChecksum": true,
+        "manifestChecksum": true,
+        "sourceIdentity": true,
+        "installationExecuted": false
+      }
+    },
+    {
+      "schemaVersion": 1,
+      "repository": "https://github.com/CrispStrobe/ack",
+      "revision": "f0a7154448236c6b912c401cbbba984d8ed2e4b3",
+      "sourceTree": "93e649fb43e072656688eeff4fb4ae6aedc8cbfb",
+      "sourceCommitTime": "2026-11-29T22:09:32+01:00",
+      "host": "linux-x86_64",
+      "version": "f0a7154448236c6b912c401cbbba984d8ed2e4b3",
+      "qualification": "See the workflows for this exact revision; installed targets are not all execution-qualified.",
+      "artifact": {
+        "filename": "ack-f0a7154448236c6b912c401cbbba984d8ed2e4b3-linux-x86_64.tar.gz",
+        "bytes": 9070374,
+        "sha256": "5c0de4a18f20b5b749f4de37012da3f0a5cf9ea9a3c03199f5461113c7205844"
+      },
+      "downloadUrl": "https://github.com/CrispStrobe/ack/actions/runs/46310548653/artifacts/15330645605",
+      "verification": {
+        "downloaded": true,
+        "providerArchiveChecksum": true,
+        "packageChecksum": true,
+        "manifestChecksum": true,
+        "sourceIdentity": true,
+        "installationExecuted": false,
+        "embeddedSourceIdentity": true,
+        "driverExecutablePermissions": true
+      }
+    }
+  ],
+  "runtimeEvidence": {
+    "url": "https://github.com/CrispStrobe/ack/actions/runs/46310548646/artifacts/15330396652",
+    "archiveBytes": 214432,
+    "sha256": "cd2962d96e742f9003b834fe8b6d13154e5d917eaa82fe93e7af84bfba42af7f",
+    "retention": "Subject to GitHub Actions artifact retention; source regressions remain in git."
+  },
+  "releaseGuardValidation": {
+    "method": "Execute the source identity step from release.yml in an isolated local git fixture.",
+    "cases": [
+      {
+        "name": "branch snapshot",
+        "accepted": true
+      },
+      {
+        "name": "version tag on main",
+        "accepted": true
+      },
+      {
+        "name": "prerelease tag on main",
+        "accepted": true
+      },
+      {
+        "name": "malformed version tag",
+        "accepted": false
+      },
+      {
+        "name": "version tag off main",
+        "accepted": false
+      }
+    ],
+    "publicationConditionAndPermissions": "Inspected and asserted; no GitHub publication executed.",
+    "releasePublished": false
+  },
+  "remainingLimits": [
+    "Decimal halfway rounding diagnostic remains failing and separate from required passing tests.",
+    "IEEE special values are runtime expressions, not supported static initializers.",
+    "Scanner numeric collection remains bounded at 512 characters; no complete C99 claim.",
+    "Inherited temporary-file error handling and full package installation/relocation remain open.",
+    "Fresh DOS/CPM guest execution and consumer pin promotion were not performed.",
+    "No full corpus rerun, versioned release, reproducible-build proof, or installer execution is claimed."
+  ]
+}

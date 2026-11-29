@@ -13,10 +13,14 @@ on:
     types: [opened, synchronize, reopened, ready_for_review, labeled]
   workflow_dispatch:
 
+permissions:
+  contents: read
+
 jobs:
   build-linux:
     if: ${{ github.event_name != 'pull_request' || (github.event.pull_request.head.repo.full_name != github.repository && github.event.action != 'labeled') }}
     runs-on: ubuntu-latest
+    timeout-minutes: 30
     steps:
     - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
     - name: apt
@@ -35,10 +39,25 @@ jobs:
       run: >-
         python3 util/ego/descr/test_readers.py
         .obj/staging/lib/ack/ego .obj/staging/share/ack/ego/*.descr
+    - name: Check integer parsing algorithms
+      run: python3 scripts/test-stdlib-conversions.py
+    - name: Check numeric algorithms and scanner bounds
+      run: |
+        python3 scripts/test-native-numerics.py
+        python3 tests/inttypes/check-native.py
+    - name: Package the Linux compiler
+      run: python3 scripts/package-release.py --staging .obj/staging --host linux-x86_64
+    - name: Upload Linux compiler and source manifest
+      uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+      with:
+        name: ack-linux-${{ github.sha }}
+        path: .obj/release/
+        if-no-files-found: error
 
   build-macos:
     if: ${{ github.event_name == 'workflow_dispatch' || (github.event_name == 'pull_request' && (contains(github.event.pull_request.labels.*.name, 'ci:full') || contains(github.event.pull_request.labels.*.name, 'ci:compiler')) && (github.event.action != 'labeled' || github.event.label.name == 'ci:full' || github.event.label.name == 'ci:compiler')) }}
     runs-on: macos-latest
+    timeout-minutes: 30
     steps:
     - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
     - name: brew
@@ -52,6 +71,7 @@ jobs:
   build-windows:
     if: ${{ github.event_name == 'workflow_dispatch' || (github.event_name == 'pull_request' && (contains(github.event.pull_request.labels.*.name, 'ci:full') || contains(github.event.pull_request.labels.*.name, 'ci:compiler')) && (github.event.action != 'labeled' || github.event.label.name == 'ci:full' || github.event.label.name == 'ci:compiler')) }}
     runs-on: windows-latest
+    timeout-minutes: 30
     defaults:
       run:
         shell: msys2 {0}
@@ -80,8 +100,10 @@ jobs:
       run: |
         python3 -m pip install --target .obj/python-deps libconf==2.0.1
         make LDFLAGS="-s -static" ack-setup.exe AB_SANDBOX=no
+        python3 scripts/package-release.py --installer ack-setup.exe --host windows-x86_64
     - name: upload setup
       uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
       with:
-        name: ${{ github.event.repository.name }}.${{ github.sha }}
-        path: ack-setup.exe
+        name: ack-windows-${{ github.sha }}
+        path: .obj/release/
+        if-no-files-found: error

@@ -7,6 +7,7 @@
  */
 
 #include <math.h>
+#include <limits.h>
 #include <stdint.h>
 #include <stdio.h>
 #include <stdlib.h>
@@ -56,6 +57,57 @@ static double randnum(int emax, int bits)
 }
 
 static long checked, failures;
+
+/* These conversions are also used while folding C constants. Exercise the
+ * full host arith width: a uint32_t high word shifted before widening used
+ * to silently discard every bit above bit 31 on 64-bit hosts. */
+static void check_conversions(void)
+{
+	static const long values[] = { 0, 1, -1, LONG_MAX, LONG_MIN };
+	static const unsigned long uvalues[] = { 0, 1, ULONG_MAX, ULONG_MAX / 2 + 1 };
+	unsigned int i;
+	flt_arith e;
+	long got;
+
+	for (i = 0; i < sizeof(values) / sizeof(values[0]); i++)
+	{
+		flt_status = FLT_OVFL;
+		flt_arith2flt(values[i], &e, 0);
+		checked++;
+		if (flt_status)
+			failures++;
+		got = flt_flt2arith(&e, 0);
+		checked++;
+		if (flt_status || got != values[i])
+		{
+			printf("signed conversion: want %ld, got %ld, status %d\n",
+			    values[i], got, flt_status);
+			failures++;
+		}
+	}
+	for (i = 0; i < sizeof(uvalues) / sizeof(uvalues[0]); i++)
+	{
+		flt_arith2flt((long)uvalues[i], &e, 1);
+		got = flt_flt2arith(&e, 1);
+		checked++;
+		if (flt_status || (unsigned long)got != uvalues[i])
+		{
+			printf("unsigned conversion: want %lu, got %lu, status %d\n",
+			    uvalues[i], (unsigned long)got, flt_status);
+			failures++;
+		}
+	}
+	d2flt(-0.75, &e);
+	got = flt_flt2arith(&e, 0);
+	checked++;
+	if (got || flt_status)
+		failures++;
+	d2flt(-0.75, &e);
+	got = flt_flt2arith(&e, 1);
+	checked++;
+	if (got || flt_status)
+		failures++;
+}
 
 static void check(int isfloat, char op, double a, double b)
 {
@@ -124,6 +176,8 @@ int main(int argc, char* argv[])
 	static const char ops[] = "+-*/";
 	long i;
 	int k, isfloat;
+
+	check_conversions();
 
 	for (i = 0; i < count; i++)
 	{

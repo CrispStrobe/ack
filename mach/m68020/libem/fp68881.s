@@ -286,7 +286,7 @@
 	fsub.l	#-2147483648,fp1
 2:
 	fadd	fp1,fp0
-	fmove.s	fp0,(4,sp)
+	fmove.s	fp0,(8,sp)
 	jmp	(a0)
 
 .cuf4:
