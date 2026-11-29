@@ -31,11 +31,10 @@ CASES = {
 }
 
 
-def run(command, log, env):
+def run(command, log, env, cwd=None):
     command = list(map(str, command))
     try:
-        # Keep ACK's retained object and any child outputs beside this log.
-        result = subprocess.run(command, cwd=log.parent, text=True,
+        result = subprocess.run(command, cwd=cwd, text=True,
                                 capture_output=True, timeout=60, env=env)
     except subprocess.TimeoutExpired as failure:
         # TimeoutExpired may contain bytes even when text=True was requested.
@@ -119,8 +118,9 @@ def main():
             directory = output / label
             directory.mkdir(exist_ok=True)
             binary = directory / "err"
+            # ACK retains the object before linking; keep it with this case.
             require_success(run([ack, "-m" + args.platform, "-ansi"] + flags +
-                ["-o", binary, fixture], directory / "compile.log", env))
+                ["-o", binary, fixture], directory / "compile.log", env, cwd=directory))
             count += check_cases(shlex.split(args.runner) + [binary], directory, env)
         print(str(count) + " err/warn target checks passed on " + args.platform)
 

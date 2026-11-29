@@ -47,7 +47,7 @@ def main():
                 # ACK retains a normal object before linking; keep it with
                 # this test's executable, not in the source checkout.
                 require_success(run(compiler + language + flags + ["-o", binary, source], env=env, cwd=tmp))
-                result = run(shlex.split(args.runner) + [binary], env=env, cwd=tmp)
+                result = run(shlex.split(args.runner) + [binary], env=env)
                 require_success(result)
                 if result.stdout.strip() != expected:
                     raise RuntimeError("unexpected output: " + repr(result.stdout) + result.stderr)
