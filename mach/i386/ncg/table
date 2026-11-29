@@ -2232,6 +2232,8 @@ pat loc loc cif $1==4 && $2==4		leaving loc 4 cal ".cif4" asp 4
 pat loc loc cif $1==4 && $2==8		leaving loc 4 cal ".cif8"
 pat loc loc cuf $1==4 && $2==4		leaving loc 4 cal ".cuf4" asp 4
 pat loc loc cuf $1==4 && $2==8		leaving loc 4 cal ".cuf8"
+pat loc loc cuf $1==8 && $2==4		leaving loc 8 cal ".cuf64f" asp 4
+pat loc loc cuf $1==8 && $2==8		leaving loc 8 cal ".cuf64" asp 4
 pat loc loc cfi		leaving loc $1 loc $2 cal ".cfi" asp 8+($1-4)
 pat loc loc cfu		leaving loc $1 loc $2 cal ".cfu" asp 8+($1-4)
 pat loc loc cff $1==8 && $2==4	leaving cal ".cff4" asp 4
