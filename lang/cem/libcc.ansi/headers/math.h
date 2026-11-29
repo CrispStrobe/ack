@@ -8,6 +8,9 @@
 
 extern double __huge_val;
 #define	HUGE_VAL (__huge_val)
+/* C99 floating classification macros. */
+#define	INFINITY (__huge_val)
+#define	NAN (__huge_val - __huge_val)
 
 extern int	__IsNan(double d);	/* test for Not A Number */
 
