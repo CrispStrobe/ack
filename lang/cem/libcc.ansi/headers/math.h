@@ -38,6 +38,7 @@ extern double floor(double _x);
 
 extern double hypot(double _x, double _y);
 extern double pow(double _x, double _y);
+extern long double powl(long double _x, long double _y);
 
 extern double frexp(double _x, int *_exp);
 extern double ldexp(double _x, int _exp);
