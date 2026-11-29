@@ -215,7 +215,7 @@ An EM22 interpreter would execute intermediate code and is a different project;
 Pascal's known EM22 library collision must be solved independently. Neither is
 needed to ship the first host-based integration.
 
-## CP/M BASIC `FOR` trap — diagnosed, still blocked
+## CP/M BASIC `FOR` trap — preserved baseline diagnosis
 
 A bounded read-only trace of both preserved CP/M BASIC binaries identifies the
 failure at source line 20, `FOR I% = 1 TO 10`. The `%` suffix selects integer
@@ -311,6 +311,66 @@ project. Keep CP/M BASIC run qualification blocked until a genuine build and
 strict run pass; do not rewrite the acceptance fixture merely to avoid `FOR` or
 weaken its output gate. This finding changes documentation only, with no
 frontend, backend, runtime, emulator, grader or pin change.
+
+### Integer `FOR` repair candidate — guest qualification pending
+
+The continuation adds a narrow frontend repair in `lang/basic/src/gencode.c`.
+Integer loop variables now select an ascending or descending **signed word
+comparison** from the saved step. Both the initial skip test and the subsequent
+boundary test use that integer path; neither calls `_forsgn(double)`, converts
+an integer to double, or negates `INT_MIN`. A zero step keeps the existing
+ascending comparison. The compiler still evaluates and converts the start,
+limit and step once, preserves the previous counter when a loop is initially
+skipped, and retains the existing increment and post-loop counter behavior.
+The floating loop path and the conversion of floating expressions to integer
+loop variables are unchanged. This is not i80 floating-point support.
+
+`lang/basic/test/test36.bas` covers ascending/descending and nonunit steps,
+zero-step entry and skipping, skipped-loop counter values, both signed
+endpoints, `INT_MIN` as a step, nested `NEXT` counters, captured limit/step
+expressions and expressions reading the old loop variable. It avoids arithmetic
+overflow. `test37.bas` separately exercises floating loops and rounded integer
+coercions; CP/M remains an explicitly unsupported control for that program.
+The unchanged original `examples/brickwright/smoke.bas` remains the acceptance
+fixture that first exposed the trap.
+
+Integer addition overflow is **not repaired by this change**. The frontend
+still emits the same EM `adi`; the 16-bit target implementations can wrap,
+although `doc/basic.doc` specifies an overflow diagnostic. The bounded
+`examples/brickwright/basic-for-overflow.bas` records positive and negative
+wraparound without allowing an unbounded loop. Its output is a limitation
+observation, never a successful language-conformance result. Overflow trapping
+needs a separate frontend/backend decision and regression.
+
+The new `scripts/brickwright-basic-for.py` compiles these three programs for
+DOS and CP/M, with and without optimization: **12 compile cells per compiler**.
+It independently verifies the complete staged toolchain against both the build
+receipt and the original eight-cell compile manifest, records the five exact
+fixture/helper inputs, and preserves separate `regression`, `known-limitation`
+and `unsupported-control` purposes. All outputs begin as `run.status:
+"not-run"`; an expected CP/M `TRAP!` control cannot advertise floating support.
+The workflow uploads these as separate `ack-basic-for-*` artifacts alongside
+the original compile matrix for both retained and candidate compilers.
+
+Local validation of this candidate: the **five new receipt-integrity controls**
+and **six existing controls** pass using simulated compiler drivers; Python
+syntax and whitespace checks pass. A local real build remains unavailable
+because this workspace lacks Ninja, flex, bison, m4, Lua and `/tmp`. These tests
+are not compiler or guest proof. Hosted compilation and strict media-lab guest
+execution must still confirm the candidate before updating any qualification
+claim or consumer pin.
+
+After a real compiler build and the existing eight-cell compile command:
+
+```sh
+python3 scripts/test-brickwright-basic-for.py
+python3 scripts/brickwright-basic-for.py
+```
+
+The new compile manifest is `.obj/brickwright-basic-for/manifest.json`.
+Preserve the raw archives, manifests and binaries, and record the exact engine
+revisions when the companion media-lab runner executes them. Original receipts
+and the retained `7afa32a` consumer pin remain unchanged.
 
 ## Build and compile receipts
 
