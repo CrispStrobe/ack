@@ -24,6 +24,8 @@ jobs:
           .obj/staging/bin/ack -mlinux68k -ansi -o /tmp/cuf64-68k tests/cuf64/cuf64.c
           .obj/staging/bin/ack -mlinux386 -ansi -o /tmp/printf-386 tests/printf/printf-ll.c
           .obj/staging/bin/ack -mlinux68k -ansi -o /tmp/printf-68k tests/printf/printf-ll.c
+          .obj/staging/bin/ack -mlinux386 -ansi -o /tmp/inttypes-386 tests/inttypes/inttypes.c
+          .obj/staging/bin/ack -mlinux68k -ansi -o /tmp/inttypes-68k tests/inttypes/inttypes.c
       - name: run linux386
         run: qemu-i386 /tmp/cuf64-386
       - name: run linux68k
@@ -32,3 +34,7 @@ jobs:
         run: qemu-i386 /tmp/printf-386
       - name: run printf linux68k
         run: qemu-m68k /tmp/printf-68k
+      - name: run inttypes linux386
+        run: qemu-i386 /tmp/inttypes-386
+      - name: run inttypes linux68k
+        run: qemu-m68k /tmp/inttypes-68k

@@ -125,6 +125,7 @@ for plat in PLATS:
             "./core/stdlib/ext_comp.c",
             "./core/stdlib/ext_fmt.h",
             "./core/stdlib/getenv.c",
+            "./core/stdlib/inttypes.c",
             "./core/stdlib/labs.c",
             "./core/stdlib/ldiv.c",
             "./core/stdlib/mblen.c",

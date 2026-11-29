@@ -10,3 +10,10 @@ long labs(long l)
 {
 	return l >= 0 ? l : -l;
 }
+
+#if _EM_LLSIZE == 8
+long long llabs(long long l)
+{
+	return l >= 0 ? l : -l;
+}
+#endif
