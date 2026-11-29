@@ -1,0 +1,28 @@
+name: cuf64 runtime
+
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+
+jobs:
+  cuf64:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: dependencies
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y bison flex lua5.3 libconfig-dev pkg-config python3-pip qemu-user
+          python3 -m pip install --target .obj/python-deps libconf==2.0.1
+      - name: build ACK
+        run: make
+      - name: build conversion tests
+        run: |
+          export ACKDIR="$PWD/.obj/staging"
+          .obj/staging/bin/ack -mlinux386 -ansi -o /tmp/cuf64-386 tests/cuf64/cuf64.c
+          .obj/staging/bin/ack -mlinux68k -ansi -o /tmp/cuf64-68k tests/cuf64/cuf64.c
+      - name: run linux386
+        run: /tmp/cuf64-386
+      - name: run linux68k
+        run: qemu-m68k /tmp/cuf64-68k
