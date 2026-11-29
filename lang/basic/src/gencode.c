@@ -430,11 +430,45 @@ void forlimit(int type)
 
 
 
+static void forinttest(struct FORSTRUCT *f, int address)
+{
+	int descending, done;
+
+	descending=genlabel();
+	done=genlabel();
+	/* Like _forsgn(), a zero step takes the ascending path. Compare the
+	 * signed words directly: multiplying by -1 cannot represent -INT_MIN,
+	 * and converting to double needlessly requires floating-point support.
+	 */
+	C_lae_dlb((label)f->stepaddress,(arith)0);
+	loadvar(INTTYPE);
+	C_zlt((label)descending);
+	C_lae_dlb((label)address,(arith)0);
+	loadvar(INTTYPE);
+	C_lae_dlb((label)f->limitaddress,(arith)0);
+	loadvar(INTTYPE);
+	C_bgt((label)f->forout);
+	C_bra((label)done);
+	C_df_ilb((label)descending);
+	C_lae_dlb((label)address,(arith)0);
+	loadvar(INTTYPE);
+	C_lae_dlb((label)f->limitaddress,(arith)0);
+	loadvar(INTTYPE);
+	C_blt((label)f->forout);
+	C_df_ilb((label)done);
+}
+
+
+
 void forskipped(struct FORSTRUCT *f)
 {
 	int type;
 
 	type= f->loopvar->symtype;
+	if (type == INTTYPE) {
+		forinttest(f, f->initaddress);
+		return;
+	}
 	/* evaluate lower bound times sign of step */
 	C_lae_dlb((label)f->initaddress,(arith)0);
 	loadvar(type);
@@ -499,6 +533,10 @@ void forstep(int type)
 	C_sti((arith)typestring(result));
 	/* test boundary */
 	C_df_ilb((label)f->fortst);
+	if (result == INTTYPE) {
+		forinttest(f, varaddress);
+		return;
+	}
 	C_lae_dlb((label)varaddress,(arith)0);
 	loadvar(result);
         /* Start of NEW code */

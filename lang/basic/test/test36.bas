@@ -1,0 +1,128 @@
+10 REM Integer FOR control must not require floating point.
+20 S% = 0
+30 FOR I% = 1 TO 10
+40 S% = S% + I%
+50 NEXT I%
+60 IF S% <> 55 THEN GOTO 9000
+70 IF I% <> 11 THEN GOTO 9000
+80 S% = 0
+90 FOR I% = 10 TO 1 STEP -1
+100 S% = S% + I%
+110 NEXT I%
+120 IF S% <> 55 THEN GOTO 9000
+130 IF I% <> 0 THEN GOTO 9000
+140 S% = 0
+150 N% = 0
+160 FOR I% = -6 TO 7 STEP 4
+170 S% = S% + I%
+180 N% = N% + 1
+190 NEXT I%
+200 IF S% <> 0 THEN GOTO 9000
+210 IF N% <> 4 THEN GOTO 9000
+220 IF I% <> 10 THEN GOTO 9000
+230 S% = 0
+240 N% = 0
+250 FOR I% = 7 TO -6 STEP -4
+260 S% = S% + I%
+270 N% = N% + 1
+280 NEXT I%
+290 IF S% <> 4 THEN GOTO 9000
+300 IF N% <> 4 THEN GOTO 9000
+310 IF I% <> -9 THEN GOTO 9000
+320 REM A skipped loop retains the previous loop variable value.
+330 I% = 123
+340 FOR I% = 5 TO 2
+350 GOTO 9000
+360 NEXT I%
+370 IF I% <> 123 THEN GOTO 9000
+380 I% = 456
+390 FOR I% = 2 TO 5 STEP -1
+400 GOTO 9000
+410 NEXT I%
+420 IF I% <> 456 THEN GOTO 9000
+430 REM Zero STEP follows the ascending comparison and does not advance.
+440 FOR I% = 2 TO 1 STEP 0
+450 GOTO 9000
+460 NEXT I%
+470 IF I% <> 456 THEN GOTO 9000
+480 N% = 0
+490 FOR I% = 1 TO 2 STEP 0
+500 N% = N% + 1
+510 IF N% = 3 THEN GOTO 540
+520 NEXT I%
+530 GOTO 9000
+540 IF I% <> 1 THEN GOTO 9000
+550 N% = 0
+560 FOR I% = 3 TO 3 STEP 0
+570 N% = N% + 1
+580 IF N% = 3 THEN GOTO 610
+590 NEXT I%
+600 GOTO 9000
+610 IF I% <> 3 THEN GOTO 9000
+620 REM Compare opposite signed endpoints without subtraction overflow.
+630 M% = -32767 - 1
+640 I% = 123
+650 FOR I% = 32767 TO M%
+660 GOTO 9000
+670 NEXT I%
+680 IF I% <> 123 THEN GOTO 9000
+690 FOR I% = M% TO 32767 STEP -1
+700 GOTO 9000
+710 NEXT I%
+720 IF I% <> 123 THEN GOTO 9000
+730 REM INT_MIN is reachable in descending loops without negating it.
+740 FOR I% = M% TO M% STEP -1
+750 IF I% <> M% THEN GOTO 9000
+760 GOTO 790
+770 NEXT I%
+780 GOTO 9000
+790 FOR I% = M% TO 32767
+800 IF I% <> M% THEN GOTO 9000
+810 GOTO 840
+820 NEXT I%
+830 GOTO 9000
+840 REM The post-loop counter remains the first out-of-range value.
+850 N% = 0
+860 FOR I% = 32765 TO 32766
+870 N% = N% + 1
+880 NEXT I%
+890 IF N% <> 2 THEN GOTO 9000
+900 IF I% <> 32767 THEN GOTO 9000
+910 N% = 0
+920 FOR I% = -32765 TO -32767 STEP -1
+930 N% = N% + 1
+940 NEXT I%
+950 IF N% <> 3 THEN GOTO 9000
+960 IF I% <> M% THEN GOTO 9000
+970 REM Bounds and STEP are captured once and nested temporaries differ.
+980 L% = 3
+990 T% = 1
+1000 N% = 0
+1010 FOR I% = 1 TO L% STEP T%
+1020 L% = 0
+1030 T% = 0
+1040 FOR J% = 3 TO 1 STEP -1
+1050 N% = N% + 1
+1060 NEXT J%, I%
+1070 IF N% <> 9 THEN GOTO 9000
+1080 IF I% <> 4 THEN GOTO 9000
+1090 IF J% <> 0 THEN GOTO 9000
+1100 REM All three expressions observe the old loop variable.
+1110 I% = 2
+1120 S% = 0
+1130 FOR I% = I% TO I% + 2 STEP I% - 1
+1140 S% = S% + I%
+1150 NEXT I%
+1160 IF S% <> 9 THEN GOTO 9000
+1170 IF I% <> 5 THEN GOTO 9000
+1180 REM INT_MIN as STEP also uses the negative direction.
+1190 N% = 0
+1200 FOR I% = 0 TO -1 STEP M%
+1210 N% = N% + 1
+1220 NEXT I%
+1230 IF N% <> 1 THEN GOTO 9000
+1240 IF I% <> M% THEN GOTO 9000
+1250 PRINT "ACK integer FOR ok"
+1260 END
+9000 PRINT "ACK integer FOR failed"
+9010 END
