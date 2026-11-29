@@ -397,8 +397,9 @@ pass_23(int n)
 	pass = n;
 #ifdef LISTING
 	listmode >>= 3;
-	if (listmode & 4)
-		rewind(listfile);
+	if ((listmode & 4) && sys_rewind(listfile) != 0)
+		fatal("cannot rewind temporary listing file in %s: %s",
+			sys_gettmpdir(), strerror(errno));
 	listeoln = 1;
 #endif
 #ifdef THREE_PASS
@@ -437,7 +438,9 @@ pass_23(int n)
 #ifndef ASLD
 	newmodule(modulename);
 #endif /* ASLD */
-	rewind(tempfile);
+	if (sys_rewind(tempfile) != 0)
+		fatal("cannot rewind temporary token file in %s: %s",
+			sys_gettmpdir(), strerror(errno));
 	yyparse();
 	commfinish();
 	machfinish(n);

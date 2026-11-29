@@ -126,3 +126,15 @@ FILE* sys_tmpfile(void)
 	}
 	return stream;
 }
+
+/* Unlike rewind(), report a buffered write/seek failure and do not clear an
+ * already-recorded stream error before the caller has checked it. */
+int sys_rewind(FILE* stream)
+{
+	if (ferror(stream))
+	{
+		errno = EIO;
+		return -1;
+	}
+	return fseek(stream, 0, SEEK_SET);
+}

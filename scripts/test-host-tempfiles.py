@@ -8,6 +8,7 @@ The optional --ack check exercises a built compiler with real temporary paths.
 
 import argparse
 import os
+import platform
 from pathlib import Path
 import shlex
 import subprocess
@@ -15,6 +16,7 @@ import tempfile
 
 
 HARNESS = r'''
+#define _GNU_SOURCE
 #define _POSIX_C_SOURCE 200809L
 #include <errno.h>
 #include <fcntl.h>
@@ -52,6 +54,15 @@ char* test_aprintf(const char*, ...);
 #undef fdopen
 #undef unlink
 #undef aprintf
+
+#ifdef BROKEN_REWIND
+static int unchecked_rewind(FILE* stream)
+{
+    rewind(stream);
+    return 0;
+}
+#define sys_rewind unchecked_rewind
+#endif
 
 static int test_open(const char* path, int flags, ...)
 {
@@ -148,6 +159,25 @@ static void test_free(void* p)
     errno = EDOM;
 }
 
+#ifdef __GLIBC__
+ssize_t full_write(void* cookie, const char* bytes, size_t size)
+{
+    (void)cookie;
+    (void)bytes;
+    (void)size;
+    errno = ENOSPC;
+    return -1;
+}
+
+int full_seek(void* cookie, off64_t* offset, int whence)
+{
+    (void)cookie;
+    (void)offset;
+    (void)whence;
+    return 0;
+}
+#endif
+
 int main(int argc, char** argv)
 {
     char* name;
@@ -166,6 +196,34 @@ int main(int argc, char** argv)
     if (!strcmp(argv[1], "close")) close_failure = 1;
     if (!strcmp(argv[1], "clock")) clock_failure = 1;
     if (!strcmp(argv[1], "allocation")) allocation_failure = 1;
+#if defined(CHECK_STREAMS) && defined(__GLIBC__)
+    if (!strcmp(argv[1], "stream-full"))
+    {
+        cookie_io_functions_t io = { NULL, full_write, full_seek, NULL };
+        FILE* fp = fopencookie(NULL, "w+", io);
+        int result, saved;
+        if (!fp) return 32;
+        if (fputs("buffered tokens", fp) < 0) return 33;
+        result = sys_rewind(fp);
+        saved = errno;
+        fclose(fp);
+        return result != 0 && saved == ENOSPC ? 0 : 34;
+    }
+    if (!strcmp(argv[1], "stream-prior-error"))
+    {
+        cookie_io_functions_t io = { NULL, full_write, full_seek, NULL };
+        FILE* fp = fopencookie(NULL, "w+", io);
+        int result, saved;
+        if (!fp) return 35;
+        setvbuf(fp, NULL, _IONBF, 0);
+        if (fputc('X', fp) != EOF || !ferror(fp)) return 36;
+        errno = EDOM; /* The original write errno is no longer available. */
+        result = sys_rewind(fp);
+        saved = errno;
+        fclose(fp);
+        return result != 0 && saved == EIO ? 0 : 37;
+    }
+#endif
 #ifdef CHECK_STREAMS
     if (!strcmp(argv[1], "stream") || !strcmp(argv[1], "stream-fdopen") ||
         !strcmp(argv[1], "stream-unlink") || !strcmp(argv[1], "stream-ENOSPC"))
@@ -183,6 +241,7 @@ int main(int argc, char** argv)
             if (access(last_path, F_OK) == 0) return 21;
             return 0;
         }
+#if !defined(_WIN32) && !defined(WIN32)
         if (unlink_failure)
         {
             int saved = errno;
@@ -191,12 +250,13 @@ int main(int argc, char** argv)
             unlink(last_path); /* The injected unlink failure left this path. */
             return 0;
         }
+#endif
         if (!fp) return 24;
 #if !defined(_WIN32) && !defined(WIN32)
         if (access(last_path, F_OK) == 0) return 25;
 #endif
         if (fwrite(bytes, 1, sizeof(bytes), fp) != sizeof(bytes)) return 26;
-        if (fseek(fp, 0, SEEK_SET)) return 27;
+        if (sys_rewind(fp)) return 27;
         if (fread(copy, 1, sizeof(copy), fp) != sizeof(copy)) return 28;
         if (memcmp(bytes, copy, sizeof(bytes))) return 29;
         if (fclose(fp)) return 30;
@@ -268,13 +328,17 @@ def main():
         run(command, timeout=60)
         tempdir = work / "temporary files"
         tempdir.mkdir()
-        env = {k: v for k, v in os.environ.items() if k not in ("TMPDIR", "TMP", "temp", "TEMP")}
+        keys = ("TMPDIR", "TMP", "TEMP") if os.name == "nt" else ("TMPDIR", "TMP", "temp", "TEMP")
+        env = {k: v for k, v in os.environ.items()
+               if (k.upper() if os.name == "nt" else k) not in keys}
         env["TMPDIR"] = str(tempdir)
         cases = ["EACCES", "ENOENT", "ENOSPC", "EMFILE", "EROFS", "EINTR",
                  "collisions", "exhausted", "close", "clock", "allocation", "ordinary",
                  "stream", "stream-fdopen", "stream-ENOSPC"]
         if os.name != "nt":
             cases.append("stream-unlink")
+        if platform.libc_ver()[0] == "glibc":
+            cases += ["stream-full", "stream-prior-error"]
         for case in cases:
             run([str(exe), case, "dat"], env=env)
             checks += 1
@@ -283,12 +347,19 @@ def main():
             checks += 1
         if list(tempdir.iterdir()):
             raise RuntimeError("temporary-file test leaked a named file")
-        for chosen in ("TMPDIR", "TMP", "temp", "TEMP"):
-            directory_env = {k: v for k, v in env.items() if k not in ("TMPDIR", "TMP", "temp", "TEMP")}
-            for key in ("TMPDIR", "TMP", "temp", "TEMP"):
+        for chosen in keys:
+            directory_env = {k: v for k, v in env.items() if k not in keys}
+            for key in keys:
                 directory_env[key] = "" if key != chosen else str(tempdir)
             run([str(exe), "directory", str(tempdir)], env=directory_env)
             checks += 1
+        if platform.libc_ver()[0] == "glibc":
+            broken = work / "tempfiles-unchecked-rewind"
+            broken_command = command[:-1] + [str(broken), "-DBROKEN_REWIND"]
+            run(broken_command, timeout=60)
+            run([str(broken), "stream-full", "dat"], env=env, expected=34)
+            run([str(broken), "stream-prior-error", "dat"], env=env, expected=37)
+            print("Unchecked rewind controls: rejected buffered and prior write failures", flush=True)
         print(f"ACK host temporary files: PASS ({checks} checks, "
               f"{'UBSan' if not args.no_sanitize else 'native'})", flush=True)
         if args.ack:

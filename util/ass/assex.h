@@ -124,6 +124,7 @@ extern int maxinsl;
 
 /* Create a temporary stream. Fatal error in case of error. */
 extern FILE* tmpfil(void);
+extern void rewind_tmpfil(FILE* stream);
 
 /* Read next byte from "af" file, fatal error if there isn't one. */
 extern int xgetc(FILE* af);
