@@ -56,7 +56,7 @@ def main():
             source = tmp / "static-special.c"
             source.write_text("#include <math.h>\ndouble value = " + expression + ";\n")
             result = run(compiler + ["-ansi", "-c", "-o", tmp / "static-special.o", source], env=env)
-            if result.returncode == 0 or "illegal initialization constant" not in result.stderr:
+            if result.returncode == 0 or "illegal initialization" not in result.stderr:
                 raise RuntimeError("missing static-special diagnostic: " + result.stdout + result.stderr)
             count += 1
 

@@ -75,8 +75,9 @@ identity; they are not an independent signature or proof of language conformance
 ## Qualification boundaries
 
 The Linux release job runs the native build tests, optimizer description checks,
-bounded i386/m68k conversion and `printf` programs at two optimization settings,
-C frontend and BASIC execution regressions, receipt-integrity tests, and the
+bounded i386/m68k conversion, `printf`, and integer-library programs at two
+optimization settings, four-platform integer-header compilation, native
+sanitizer checks, C frontend and BASIC execution regressions, receipt-integrity tests, and the
 eight original DOS/CP/M smoke compilations against the packaged staging tree.
 The separate DOS/CP/M workflow also rebuilds the established consumer pin and
 compiles the broader BASIC fixture suite with source-bound receipts.

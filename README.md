@@ -21,6 +21,8 @@ WebAssembly application output, and new MCU ports are roadmap items.
 - Fork repairs to unsigned 64-bit numeric conversions, C constant handling,
   `printf` integer formatting, UTF-8 source-byte handling, platform headers,
   and BASIC integer FOR generation.
+- Reviewed integer-format headers, `strtoll`/`strtoull`, maximum-width helpers,
+  and `scanf` `hh`/`ll` support, with boundary and scanner sanitizer checks.
 - Bounded i386/m68k runtime regressions and DOS86/CP/M compilation helpers with
   content-bound provenance. Compilation and guest execution remain separate
   qualification stages.
@@ -138,14 +140,18 @@ After building the compiler:
 ```sh
 python3 scripts/test-brickwright-smoke.py
 python3 scripts/test-brickwright-basic-for.py
+python3 scripts/test-native-numerics.py
+python3 scripts/test-stdlib-conversions.py
+python3 tests/inttypes/check-native.py
 bash scripts/check-c-runtime.sh
 python3 tests/frontend/check.py --ack .obj/staging/bin/ack --platform linux386 --runner qemu-i386
 python3 tests/frontend/check.py --ack .obj/staging/bin/ack --platform linux68k --runner qemu-m68k
 ```
 
-The first two commands test receipt behavior using simulated drivers. The later
-commands compile and execute real target programs with time limits. Do not
-interpret the helper tests as language execution evidence. Runtime diagnostic
+The first two commands test receipt behavior using simulated drivers. The next
+three exercise native algorithms and header configurations with sanitizers;
+their adapters do not qualify a target ABI. The runtime and frontend commands
+compile and execute real target programs with time limits. Runtime diagnostic
 artifacts are retained by the associated workflow.
 
 ## Packages, contributions, and direction

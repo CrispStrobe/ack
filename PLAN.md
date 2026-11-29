@@ -4,6 +4,13 @@ Status: active; baseline audited on 2026-11-29. This file is the maintained
 roadmap for the CrispStrobe fork. Completed work needs linked evidence; an
 unchecked step is a proposal, not a support claim.
 
+The [audit ledger](doc/AUDIT-2026-11-29.md) records verified defects, regression
+commands, qualification results, and remaining limitations. Its
+[branch inventory](doc/audit/2026-11-29/branch-inventory.json) preserves the
+starting heads. New integer-library work in PR #13 appeared during the audit
+and is included in the reviewed integration; it was not an overlooked PR in
+the initial inventory.
+
 ## Purpose and boundaries
 
 **ACK is a multi-language compiler toolchain bringing established programming
@@ -122,6 +129,25 @@ reported separately; applicable remote jobs pass at the integrated revision.
 
 **DoD:** a broken oracle demonstrably fails its job; no unsupported control is
 counted as a pass; a green aggregate cannot hide an omitted required check.
+
+### A4. Close the confirmed numerical compatibility gaps (next P0 repair)
+
+- [ ] Repair the decimal halfway case preserved in
+  `tests/cuf64/decimal-rounding.c`, then move it into the required passing suite.
+  Use an exact reference across long significands, halfway neighbors,
+  subnormals, exponent extremes, and 32-/64-bit hosts.
+- [ ] Design explicit IEEE special-value handling through the constant folder,
+  conversions, and EM emission before offering static `NAN`/`INFINITY`
+  initializers. Include signed zero, target overflow, widening/narrowing,
+  comparisons, and subsequent arithmetic.
+- [ ] Extend integer-library edge cases after the new parsing/scanning repairs;
+  separately decide how to replace the inherited 512-character numeric scanner
+  limit. Do not infer complete C99 support from `inttypes.h` availability.
+
+**DoD:** original minimized failures pass on the supported targets at both
+optimization settings; exact-reference and malformed-input tests pass; behavior
+on unsupported formats is explicit; no finite sentinel is advertised as an
+IEEE NaN; compatibility documentation states the actual supported subset.
 
 ## Lane B — documentation and usable releases (P0/P1)
 

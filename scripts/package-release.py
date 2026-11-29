@@ -58,7 +58,7 @@ def main():
         "schemaVersion": 1,
         "repository": "https://github.com/CrispStrobe/ack",
         "revision": revision,
-        "sourceTree": git("rev-parse", "HEAD^{tree}"),
+        "sourceTree": git("show", "-s", "--format=%T", "HEAD"),
         "sourceCommitTime": git("show", "-s", "--format=%cI", "HEAD"),
         "host": args.host,
         "version": version,
