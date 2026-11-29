@@ -95,6 +95,8 @@ int sz;
 #else /* USE_FLT */
 
 #include <ctype.h>
+#include <stdio.h>
+#include <stdlib.h>
 #include <flt_arith.h>
 
 static int float_cst(const char *float_str, int sz, char *buf)
@@ -107,6 +109,15 @@ static int float_cst(const char *float_str, int sz, char *buf)
 		return 1;
 	}
 	flt_str2flt(float_str, &e);
+	if (flt_status == FLT_NOMEM)
+	{
+		/* This include is shared by code generators, expanders, assemblers,
+		 * and the historical interpreter adapter. They do not share a fatal()
+		 * interface. Stop here, before any adapter can emit the zeroed result.
+		 */
+		fputs("fatal error: not enough memory to convert floating point constant\n", stderr);
+		exit(EXIT_FAILURE);
+	}
 #ifdef IEEEFLOAT
 	if (sz == 4)
 	{

@@ -53,7 +53,7 @@ int main(void)
 """
 
 
-ALLOCATION_HARNESS = r"""
+ALLOCATION_SUPPORT = r"""
 #include <stdio.h>
 #include <stdlib.h>
 #include <stddef.h>
@@ -76,6 +76,10 @@ static void decimal_test_free(void *p)
 #include "flt_str2fl.c"
 #undef calloc
 #undef free
+"""
+
+
+ALLOCATION_HARNESS = ALLOCATION_SUPPORT + r"""
 int main(void)
 {
     flt_arith e;
@@ -93,6 +97,22 @@ int main(void)
     if (flt_status || live || calls) return 4;
     puts("Decimal allocation controls: 4 passed");
     return 0;
+}
+"""
+
+
+EM_ALLOCATION_HARNESS = ALLOCATION_SUPPORT + r"""
+#define IEEEFLOAT
+#define FL_MSL_AT_LOW_ADDRESS 0
+#define FL_MSW_AT_LOW_ADDRESS 0
+#define FL_MSB_AT_LOW_ADDRESS 0
+#include "con_float"
+int main(int argc, char **argv)
+{
+    char bytes[8];
+    fail_at = argc > 1 ? atoi(argv[1]) : 1;
+    float_cst("1.25", 8, bytes);
+    return 99; /* a conversion workspace failure must never reach emission */
 }
 """
 
@@ -310,6 +330,21 @@ def main():
             command += ["-o", str(allocation_exe)]
             subprocess.run(command, check=True, timeout=60)
             subprocess.run([str(allocation_exe)], check=True, timeout=30)
+            em_allocation = temp / "em-allocation.c"
+            em_allocation.write_text(EM_ALLOCATION_HARNESS)
+            em_allocation_exe = temp / "em-allocation"
+            command = common + ["-I" + str(root / "h"), str(em_allocation)]
+            command += [str(p) for p in sources if p.name != "flt_str2fl.c"]
+            command += ["-o", str(em_allocation_exe)]
+            subprocess.run(command, check=True, timeout=60)
+            for fail_at in (1, 2):
+                run = subprocess.run([str(em_allocation_exe), str(fail_at)],
+                                     capture_output=True, text=True, timeout=30)
+                diagnostic = "not enough memory to convert floating point constant"
+                if run.returncode != 1 or diagnostic not in run.stderr:
+                    raise SystemExit(f"EM allocation failure {fail_at} was not diagnosed: "
+                                     f"{run.returncode} {run.stdout!r} {run.stderr!r}")
+            print("EM decimal allocation controls: 2 passed")
 
 
 if __name__ == "__main__":

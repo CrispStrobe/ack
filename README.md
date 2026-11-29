@@ -12,6 +12,7 @@ WebAssembly application output, and new MCU ports are roadmap items.
 
 **Start here:** [development plan](PLAN.md) · [documentation index](doc/README.md)
 · [audit and known gaps](doc/AUDIT-2026-11-29.md) ·
+[numerical and host repairs](doc/REPAIRS-2026-11-29.md) ·
 [package/release guide](doc/RELEASING.md)
 
 ## What is here
@@ -23,6 +24,10 @@ WebAssembly application output, and new MCU ports are roadmap items.
   and BASIC integer FOR generation.
 - Reviewed integer-format headers, `strtoll`/`strtoull`, maximum-width helpers,
   and `scanf` `hh`/`ll` support, with boundary and scanner sanitizer checks.
+- Exact decimal input conversion with target rounding regressions, explicit
+  allocation diagnostics, and checked temporary-file failures in native tools.
+- A scoped four-function `err`/`warn` interface and Pascal invalid-set recovery,
+  with positive and negative regressions.
 - Bounded i386/m68k runtime regressions and DOS86/CP/M compilation helpers with
   content-bound provenance. Compilation and guest execution remain separate
   qualification stages.
@@ -60,6 +65,12 @@ qemu-i386 .obj/hello-linux386
 The example should print `ACK smoke ok`. `qemu-i386` is used explicitly because
 not every modern Linux host enables native 32-bit executable support. The m68k
 route uses `-mlinux68k` and `qemu-m68k`.
+
+Native tools need an existing writable temporary directory. Set `TMPDIR` when
+the system default is unavailable; the driver and both assemblers use this
+selection. Missing directories, denied access, full filesystems, and exhausted
+file descriptors produce bounded failures. See the
+[host temporary-file requirements](doc/HOST-TEMPFILES.md).
 
 The default `make` target builds all configured platforms. To limit the normal
 build, edit `PLATS` in the Makefile as its instructions describe; the inherited
@@ -122,8 +133,13 @@ complete C99 or POSIX implementation. In particular:
   `wchar_t` and wide literals do not implement Unicode decoding.
 - Unsigned 64-bit conversions are specifically exercised on linux386/linux68k;
   this is not a promise that every backend implements every `long long` operation.
-- Decimal-to-binary conversion still has a documented near-halfway rounding
-  limitation; see [the minimized case](tests/cuf64/README.md).
+- Decimal input uses exact integer arithmetic and supports the existing target
+  rounding pass for binary32/binary64. Its internal round-to-odd representation,
+  finite exponent range, frontend token limits, and resource behavior are
+  described in the [numeric regression notes](tests/cuf64/README.md).
+- `err.h` supplies `err`, `errx`, `warn`, and `warnx`. This subset omits the BSD
+  program-name prefix and `va_list` entry points; see its
+  [exact compatibility scope](tests/err/README.md).
 - The DOS/CP/M evidence qualifies named fixtures at named compiler/emulator
   revisions. CP/M floating point in that route is unsupported, BASIC integer
   overflow remains a limitation, and DOS floating execution needs a suitable
@@ -141,16 +157,20 @@ After building the compiler:
 python3 scripts/test-brickwright-smoke.py
 python3 scripts/test-brickwright-basic-for.py
 python3 scripts/test-native-numerics.py
+python3 scripts/test-decimal-conversion.py
+python3 scripts/test-host-tempfiles.py --ack .obj/staging/bin/ack
 python3 scripts/test-stdlib-conversions.py
 python3 tests/inttypes/check-native.py
+python3 tests/err/check.py --native
 bash scripts/check-c-runtime.sh
 python3 tests/frontend/check.py --ack .obj/staging/bin/ack --platform linux386 --runner qemu-i386
 python3 tests/frontend/check.py --ack .obj/staging/bin/ack --platform linux68k --runner qemu-m68k
 ```
 
-The first two commands test receipt behavior using simulated drivers. The next
-three exercise native algorithms and header configurations with sanitizers;
-their adapters do not qualify a target ABI. The runtime and frontend commands
+The first two commands test receipt behavior using simulated drivers. The native
+checks exercise algorithms, header configurations, and injected failures with
+sanitizers; their adapters do not qualify a target ABI. The temporary-file check
+also links real programs with the staged compiler. The runtime and frontend commands
 compile and execute real target programs with time limits. Runtime diagnostic
 artifacts are retained by the associated workflow.
 

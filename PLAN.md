@@ -7,6 +7,12 @@ and plan status. This file is the maintained roadmap for the CrispStrobe fork.
 Completed work needs linked evidence; an unchecked step is a proposal, not a
 support claim.
 
+The [numerical and host-filesystem follow-up](doc/REPAIRS-2026-11-29.md)
+implements the next decimal and temporary-file repairs, reviews concurrent
+PRs #15/#16, and adds an extracted Linux package gate. Its qualification status
+is tracked separately from the foundation audit; checkboxes below remain open
+until the required revision-specific evidence is complete.
+
 The [audit ledger](doc/AUDIT-2026-11-29.md) records verified defects, regression
 commands, qualification results, and remaining limitations. Its
 [branch inventory](doc/audit/2026-11-29/branch-inventory.json) preserves the
@@ -206,6 +212,11 @@ published release was created. B3 remains open.
 **DoD:** install/relocation smoke tests pass on each advertised host; fresh build
 hash differences are explained; no package relies on an undocumented staging
 path; signed/attested provenance is added only with a tested verification route.
+
+**Incremental progress:** the follow-up introduces a Linux relocation gate with
+32 links and 16 expected-output executions across the four principal languages,
+plus Linux archive license/source notices. macOS/Windows installation,
+reproducible compiler-build measurements, and release publication remain open.
 
 ## Lane C — capability catalog and qualification (P1)
 
