@@ -60,6 +60,14 @@ def main():
                 raise RuntimeError("missing static-special diagnostic: " + result.stdout + result.stderr)
             count += 1
 
+        # Invalid Pascal set element types must be diagnosed without crashing em_pc.
+        bad_set = tmp / "bad-set.p"
+        bad_set.write_text("program p(output); var s: set of char; begin s := [0.0, 10.0] end.\n")
+        result = run(compiler + ["-c", "-o", tmp / "bad-set.o", bad_set], env=env)
+        if result.returncode == 0 or "died with signal" in result.stderr or "illegal base type of set" not in result.stderr:
+            raise RuntimeError("unexpected bad-set result: " + result.stdout + result.stderr)
+        count += 1
+
     print(str(count) + " frontend/BASIC checks passed on " + args.platform)
 
 
