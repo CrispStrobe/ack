@@ -2,6 +2,7 @@
  *  the root directory for more information.
  */
 #include <stdlib.h>
+#include <stdint.h>
 #include <stdio.h>
 #include <time.h>
 #include <fcntl.h>
@@ -30,27 +31,47 @@ static int rand_r(unsigned *seed)
 char* sys_maketempfile(const char* prefix, const char* suffix)
 {
 	struct timespec ts;
-	clock_gettime(CLOCK_REALTIME, &ts);
+	if (clock_gettime(CLOCK_REALTIME, &ts) != 0)
+		return NULL;
 
 	unsigned int seed = (unsigned int)(intptr_t)prefix
 		^ (unsigned int)ts.tv_sec ^ (unsigned int)ts.tv_nsec;
 	const char* tempdir = sys_gettmpdir();
 
-	for (;;)
+	/* A broken random source or a hostile directory must not hang a build. */
+	for (unsigned int attempt = 0; attempt < 128; attempt++)
 	{
 		unsigned int hash = rand_r(&seed);
 		char* filename = aprintf("%s/ack.%s-%x%s%s",
 			tempdir, prefix, hash,
 			((*suffix == 0) || (*suffix == '.')) ? "" : ".",
 			suffix);
-		int fd = open(filename, O_CREAT|O_EXCL|O_RDWR, 0600);
+		int fd;
+		int saved_errno;
+		if (!filename)
+		{
+			errno = ENOMEM;
+			return NULL;
+		}
+		fd = open(filename, O_CREAT|O_EXCL|O_RDWR, 0600);
 		if (fd != -1)
 		{
-			close(fd);
-			return filename;
+			if (close(fd) == 0)
+				return filename;
+			saved_errno = errno;
+			unlink(filename);
+			free(filename);
+			errno = saved_errno;
+			return NULL;
 		}
-		if (errno != EEXIST)
-			perror("could not create temporary file");
+		saved_errno = errno;
 		free(filename);
+		if (saved_errno != EEXIST)
+		{
+			errno = saved_errno;
+			return NULL;
+		}
 	}
+	errno = EEXIST;
+	return NULL;
 }

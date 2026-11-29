@@ -6,6 +6,8 @@
 
 #include <stdlib.h>
 #include <stdio.h>
+#include <errno.h>
+#include <string.h>
 #include <sys/stat.h>
 #include "system.h"
 #include "object.h"
@@ -27,9 +29,15 @@ static int strip(char*);
 
 int main(int argc, char** argv)
 {
-	int status;
+	int status = 0;
 
 	tname = sys_maketempfile("ack", "dat");
+	if (!tname)
+	{
+		fprintf(stderr, "astrip: cannot create temporary file in %s: %s\n",
+			sys_gettmpdir(), strerror(errno));
+		return EXIT_FAILURE;
+	}
 	while (--argc)
 	{
 		if ((status = strip(argv[argc])) > 1)

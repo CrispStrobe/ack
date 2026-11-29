@@ -11,6 +11,8 @@
 #include "assrl.h"
 #include <stddef.h>
 #include <stdio.h>
+#include <errno.h>
+#include <string.h>
 #include <stdarg.h>
 #include "system.h"
 
@@ -410,5 +412,13 @@ void set_mode(int mode)
 
 char* tmpfil(void)
 {
-	return sys_maketempfile("ack-ass", "dat");
+	char* name = sys_maketempfile("ack-ass", "dat");
+	if (!name)
+	{
+		error("cannot create temporary file in %s: %s",
+			sys_gettmpdir(), strerror(errno));
+		dump(0);
+		exit(EXIT_FAILURE);
+	}
+	return name;
 }

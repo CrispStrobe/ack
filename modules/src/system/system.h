@@ -27,7 +27,9 @@ extern int sys_system(const char* prog, const char* const* argv);
 extern void sys_basename(const char *str, char *dst);
 
 /* Creates a temporary filename, makes it, and returns a malloc'd string
- * containing the filename. */
+ * containing the filename. On failure, returns NULL and preserves errno.
+ * Only name collisions are retried, up to a bounded limit. The caller owns
+ * removal of the file and freeing the string on success. */
 extern char* sys_maketempfile(const char* prefix, const char* suffix);
 
 #if defined WIN32

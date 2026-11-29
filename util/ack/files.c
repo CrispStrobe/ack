@@ -5,6 +5,7 @@
  */
 
 #include <stdlib.h>
+#include <errno.h>
 #include <string.h>
 #include <unistd.h>
 #include "system.h"
@@ -68,6 +69,9 @@ int setfiles(trf* phase)
 		if (!phase->t_keep && !t_flag)
 		{
 			out.p_path = sys_maketempfile("ack", phase->t_out);
+			if (!out.p_path)
+				fuerror("cannot create temporary file in %s: %s",
+					sys_gettmpdir(), strerror(errno));
 			out.p_keep = NO;
 		}
 		else

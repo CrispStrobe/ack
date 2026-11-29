@@ -7,6 +7,7 @@
 
 #include <stdlib.h>
 #include <stdio.h>
+#include <errno.h>
 #include <string.h>
 #include <unistd.h>
 #include <em_path.h>
@@ -325,19 +326,36 @@ void il_flags(void* vp)
 	}
 }
 
+static char* make_tempfile(const char* suffix)
+{
+	char* name = sys_maketempfile("il", suffix);
+	if (!name)
+	{
+		int saved_errno = errno;
+		/* These are initialized in order; remove any already-created files. */
+		if (cname) unlink(cname);
+		if (ccname) unlink(ccname);
+		if (sname) unlink(sname);
+		if (cname2) unlink(cname2);
+		fprintf(stderr, "ego/il: cannot create temporary file in %s: %s\n",
+			sys_gettmpdir(), strerror(saved_errno));
+		exit(EXIT_FAILURE);
+	}
+	return name;
+}
+
 int main(int argc, char* argv[])
 {
 	struct files* files = findfiles(argc, argv);
 	FILE* f;
-	char* tmpdir = sys_gettmpdir();
 
 	go(argc, argv, no_action, no_action, no_machinit, il_flags);
 	il_extptab(fproc); /* add extended data structures */
 
-	cname = sys_maketempfile("il", "i1");
-	ccname = sys_maketempfile("il", "i2");
-	sname = sys_maketempfile("il", "i3");
-	cname2 = sys_maketempfile("il", "i4");
+	cname = make_tempfile("i1");
+	ccname = make_tempfile("i2");
+	sname = make_tempfile("i3");
+	cname2 = make_tempfile("i4");
 
 	pass1(files->lname_in, files->bname_in, cname); /* grep calls, analyse procedures */
 	space = total_size * space / 100;
