@@ -70,7 +70,11 @@ python3 scripts/test-host-tempfiles.py --ack .obj/staging/bin/ack
 
 That check links a small linux386 program at default optimization and `-O6`,
 checks diagnostics for missing and non-directory `TMPDIR` paths, and checks that
-successful compilation removes its temporary files. It qualifies compilation
+successful compilation removes its temporary files. ACK deliberately retains
+the object before linking, so all compiler calls also use the disposable test
+directory as their working directory. This keeps normal object output out of
+the source checkout and allows the strict package-source guard to remain in force.
+It qualifies compilation
 and linking only; runtime and extracted-package checks are separate gates.
 Fault injection covers denied/full filesystems deterministically, while fresh
 package qualification must still demonstrate successful compile/link after
