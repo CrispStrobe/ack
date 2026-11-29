@@ -1,6 +1,6 @@
 .define .adf4, .adf8, .sbf4, .sbf8, .mlf4, .mlf8, .dvf4, .dvf8
 .define .ngf4, .ngf8, .fif4, .fif8, .fef4, .fef8
-.define .cif4, .cif8, .cuf4, .cuf8, .cfi, .cfu, .cff4, .cff8
+.define .cif4, .cif8, .cuf4, .cuf8, .cuf64, .cuf64f, .cfi, .cfu, .cff4, .cff8
 .define .cmf4, .cmf8
 .sect .text; .sect .rom; .sect .data; .sect .bss
 
@@ -15,6 +15,9 @@ two:
 	.data2	2
 bigmin:
 	.data4 	-2147483648
+big2p64:
+	.data4	0
+	.data4	0x43f00000
 
 	.sect .text
 .adf4:
@@ -297,6 +300,32 @@ bigmin:
 	fisubl	(bigmin)
 1:
 	fstpd	4(bx)
+	wait
+	ret
+
+
+! Convert an unsigned 64-bit integer (two words) to floating point.
+! The source is at 8(bx) and the result overwrites it; the caller's
+! asp removes the size word so the result is left on top of the stack.
+.cuf64:
+	mov	bx,sp
+	fildq	8(bx)
+	cmp	12(bx),0
+	jge	1f
+	faddd	(big2p64)
+1:
+	fstpd	8(bx)
+	wait
+	ret
+
+.cuf64f:
+	mov	bx,sp
+	fildq	8(bx)
+	cmp	12(bx),0
+	jge	1f
+	faddd	(big2p64)
+1:
+	fstps	8(bx)
 	wait
 	ret
 
