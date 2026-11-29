@@ -14,9 +14,9 @@ for platform in linux386 linux68k; do
         linux68k) emulator=qemu-m68k ;;
     esac
     for optimization in unoptimized optimized; do
-        flags=()
+        optimization_flag=
         if [ "$optimization" = optimized ]; then
-            flags=(-O6)
+            optimization_flag=-O6
         fi
         directory="$output/$platform/$optimization"
         mkdir -p "$directory"
@@ -24,7 +24,7 @@ for platform in linux386 linux68k; do
             name=${fixture##*/}
             binary="$directory/$name"
             echo "Checking $fixture on $platform ($optimization)"
-            if ! timeout 60s "$ACK" -m"$platform" -ansi "${flags[@]}" \
+            if ! timeout 60s "$ACK" -m"$platform" -ansi $optimization_flag \
                     -o "$binary" "tests/$fixture.c" >"$binary.compile.log" 2>&1; then
                 cat "$binary.compile.log"
                 echo "FAIL: compile $fixture on $platform ($optimization)"
@@ -39,6 +39,37 @@ for platform in linux386 linux68k; do
             fi
         done
     done
+done
+
+# The err/warn family has no non-exiting success path, so check its formatting
+# and exit status explicitly instead of using the generic fixture loop.
+for platform in linux386 linux68k; do
+    case "$platform" in
+        linux386) emulator=qemu-i386 ;;
+        linux68k) emulator=qemu-m68k ;;
+    esac
+    directory="$output/$platform/err"
+    mkdir -p "$directory"
+    binary="$directory/err"
+    if ! timeout 60s "$ACK" -m"$platform" -ansi \
+            -o "$binary" tests/err/err.c >"$binary.compile.log" 2>&1; then
+        cat "$binary.compile.log"
+        echo "FAIL: compile err on $platform"
+        failed=1
+        continue
+    fi
+    set +e
+    timeout 30s "$emulator" "$binary" 2>"$binary.run.log"
+    rc=$?
+    set -e
+    if [ "$rc" -ne 7 ] ||
+       ! grep -q 'warn-test: No such file or directory' "$binary.run.log" ||
+       ! grep -q 'warnx-test' "$binary.run.log" ||
+       ! grep -q 'errx-test' "$binary.run.log"; then
+        cat "$binary.run.log"
+        echo "FAIL: err runtime on $platform"
+        failed=1
+    fi
 done
 
 # Header expressions must also be valid under the real target type model.
