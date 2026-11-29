@@ -422,3 +422,13 @@ FILE* tmpfil(void)
 	}
 	return stream;
 }
+
+void rewind_tmpfil(FILE* stream)
+{
+	if (sys_rewind(stream) != 0)
+	{
+		error("cannot rewind temporary file in %s: %s",
+			sys_gettmpdir(), strerror(errno));
+		exit(EXIT_FAILURE);
+	}
+}

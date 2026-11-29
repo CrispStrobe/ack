@@ -61,6 +61,8 @@ void LLmessage(int tk)
 			dotp->tk_data.tk_real = new_real();
 			dotp->TOK_RSTR = strdup("0.0");
 			flt_str2flt(dotp->TOK_RSTR, &dotp->TOK_RVAL);
+			if (flt_status == FLT_NOMEM)
+				fatal("not enough memory to convert floating point constant");
 			break;
 		}
 	}

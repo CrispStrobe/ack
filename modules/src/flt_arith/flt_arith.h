@@ -41,6 +41,8 @@ extern int	flt_status;
 #define	FLT_NOFLT	010
 /** Buffer is too small. */
 #define FLT_BTSM	020
+/** Decimal conversion could not allocate its exact-integer workspace. */
+#define FLT_NOMEM	040
 
 #define FLT_STRLEN	32	/**< max length of result of flt_flt2str() */
 
@@ -76,7 +78,14 @@ int flt_cmp(flt_arith *e1, flt_arith *e2);
  *  point, a fraction part, an e or an E, and an optionally signed integer
  *  exponent. The integer and fraction parts both consist of a sequence of
  *  digits.  They may not both be missing. The decimal point, the e and the
- *  exponent may be missing.
+ *  exponent may be missing. Leading and trailing whitespace are allowed;
+ *  any other trailing characters or an incomplete exponent give FLT_NOFLT.
+ *  The exact decimal value is rounded to odd in the 64-bit mantissa, so a
+ *  subsequent flt_rnd() to at most 62 bits is correctly rounded. This is
+ *  not a nearest-rounded 64-bit conversion. The internal exponent limits
+ *  still give FLT_OVFL/FLT_UNFL; no IEEE special value is represented.
+ *  Workspace is proportional to the significant input length, conversion
+ *  work is quadratic in that length, and allocation failure gives FLT_NOMEM.
  */
 void flt_str2flt(const char *s, flt_arith *e);
 /** Converts the number indicated by `e` into a string, in a scientific

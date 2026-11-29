@@ -32,7 +32,10 @@ when the last descriptor closes. The assembler therefore no longer relies on
 libc `tmpfile()` selecting a separate, inaccessible system directory. If the
 host refuses unlink after successful creation, the helper reports that error;
 the newly created private file can remain and may require manual cleanup once
-the directory permissions are repaired.
+the directory permissions are repaired. Both assemblers check their scratch
+streams before rereading: the checked seek detects delayed buffered-write
+failures, including a full filesystem, and preserves previously recorded stream
+errors rather than clearing them through `rewind()`.
 
 These changes do not change sandbox permissions. A path must still be writable
 under the host's policy. Historical build-only helpers, including LLgen's
@@ -50,7 +53,8 @@ python3 scripts/test-host-tempfiles.py --baseline-ref 7299d16ac08d4c4b1a2d5d827d
 
 The first command checks immediate failures, collision recovery and exhaustion,
 cleanup, environment precedence, binary read/write/seek, and stream-construction
-failures under UBSan. It uses a directory inside `.obj/`; no full filesystem or
+failures under UBSan. On glibc hosts, cookie streams additionally inject a full
+filesystem during buffer flush and a pre-existing stream write error. It uses a directory inside `.obj/`; no full filesystem or
 privileged permission changes are needed. The second also compiles the baseline
 creator through the same injected `EACCES` oracle and verifies repeated retries.
 An attempt cap in the oracle and a subprocess timeout keep the old failure

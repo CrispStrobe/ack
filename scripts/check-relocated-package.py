@@ -72,18 +72,32 @@ def source_identity():
 
 def run(command, cwd, env, log, timeout):
     command = list(map(str, command))
+    process = subprocess.Popen(command, cwd=cwd, env=env, stdout=subprocess.PIPE,
+                               stderr=subprocess.PIPE, text=True, start_new_session=True)
+    def stop():
+        # ack starts compiler stages: killing only the driver can leave children
+        # writing files or keeping captured pipes open past the timeout.
+        try:
+            os.killpg(process.pid, signal.SIGKILL)
+        except ProcessLookupError:
+            pass
+        return process.communicate(timeout=5)
     try:
-        result = subprocess.run(command, cwd=cwd, env=env, capture_output=True,
-                                text=True, timeout=timeout)
-        record = {"command": command, "returncode": result.returncode,
-                  "stdout": result.stdout, "stderr": result.stderr,
+        stdout, stderr = process.communicate(timeout=timeout)
+        record = {"command": command, "returncode": process.returncode,
+                  "stdout": stdout, "stderr": stderr,
                   "timeoutSeconds": timeout, "timedOut": False}
-    except subprocess.TimeoutExpired as error:
-        def text(value):
-            return value.decode(errors="replace") if isinstance(value, bytes) else value or ""
+    except subprocess.TimeoutExpired:
+        stdout, stderr = stop()
         record = {"command": command, "returncode": None,
-                  "stdout": text(error.stdout), "stderr": text(error.stderr),
+                  "stdout": stdout, "stderr": stderr,
                   "timeoutSeconds": timeout, "timedOut": True}
+    except BaseException as error:
+        stdout, stderr = stop()
+        log.write_text(json.dumps({"command": command, "returncode": process.returncode,
+                                   "stdout": stdout, "stderr": stderr,
+                                   "interrupted": str(error)}, indent=2) + "\n")
+        raise
     log.write_text(json.dumps(record, indent=2) + "\n")
     return record
 
@@ -178,11 +192,13 @@ def main():
                         command += language_flags + flags + ["-o", binary, sources[suffix]["path"]]
                         compiled = run(command, work, env, output / (name + "-compile.json"), 60)
                         check = {"platform": target, "languageSuffix": suffix,
-                                 "optimization": flags, "stage": "linked",
+                                 "optimization": flags, "stage": "compilation-attempted",
                                  "compileReturncode": compiled["returncode"], "success": False}
                         record["checks"].append(check)
-                        if compiled["returncode"] != 0 or not binary.is_file():
+                        if (compiled["returncode"] != 0 or not binary.is_file() or
+                                binary.stat().st_size == 0):
                             raise RuntimeError("relocated compilation failed: " + name)
+                        check["stage"] = "linked"
                         check["binarySha256"] = digest(binary)
                         check["binaryPath"] = str(binary)
                         if target in runners:

@@ -38,6 +38,11 @@ extern char* sys_maketempfile(const char* prefix, const char* suffix);
  * preserves errno. */
 extern FILE* sys_tmpfile(void);
 
+/* Rewind a stream while detecting prior errors and buffered write/seek
+ * failures. Returns 0 on success, -1 on failure with errno (EIO when only a
+ * pre-existing stream error is known). Does not clear the error indicator. */
+extern int sys_rewind(FILE* stream);
+
 #if defined WIN32
 /* Really? */
 extern char* strndup(const char* s, size_t n);

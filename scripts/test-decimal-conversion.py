@@ -53,6 +53,50 @@ int main(void)
 """
 
 
+ALLOCATION_HARNESS = r"""
+#include <stdio.h>
+#include <stdlib.h>
+#include <stddef.h>
+static int fail_at, calls, live;
+static void *decimal_test_calloc(size_t count, size_t size)
+{
+    void *p;
+    if (++calls == fail_at) return NULL;
+    p = calloc(count, size);
+    if (p) live++;
+    return p;
+}
+static void decimal_test_free(void *p)
+{
+    if (p) live--;
+    free(p);
+}
+#define calloc decimal_test_calloc
+#define free decimal_test_free
+#include "flt_str2fl.c"
+#undef calloc
+#undef free
+int main(void)
+{
+    flt_arith e;
+    int attempt;
+    for (attempt = 1; attempt <= 2; attempt++) {
+        fail_at = attempt; calls = 0;
+        flt_str2flt("18446744073709553665.0", &e);
+        if (flt_status != FLT_NOMEM || live || e.m1 || e.m2) return attempt;
+    }
+    fail_at = 0; calls = 0;
+    flt_str2flt("18446744073709553665.0", &e);
+    if (flt_status || live || calls != 2) return 3;
+    fail_at = 1; calls = 0;
+    flt_str2flt("0e999999999999999999999999999999999", &e);
+    if (flt_status || live || calls) return 4;
+    puts("Decimal allocation controls: 4 passed");
+    return 0;
+}
+"""
+
+
 DECIMAL = re.compile(r"\s*([+-]?)([0-9]*)(?:\.([0-9]*))?(?:[eE]([+-]?[0-9]+))?\s*\Z", re.ASCII)
 
 
@@ -208,6 +252,7 @@ def main():
     parser.add_argument("--cflags", default="")
     parser.add_argument("--require-long-bits", type=int, choices=(32, 64))
     parser.add_argument("--case", action="append", help="check only these decimal strings")
+    parser.add_argument("--no-sanitize", action="store_true", help="for hosts without UBSan, such as MSYS2")
     args = parser.parse_args()
     root = args.source.resolve()
     build = root / ".obj"
@@ -223,9 +268,12 @@ def main():
         exe = temp / "decimal"
         sources = sorted(p for p in arithmetic.glob("*.c") if p.name not in {"test.c", "ieeetest.c"})
         cc = shlex.split(os.environ.get("CC", "cc"))
-        command = cc + ["-std=c99", "-O1", "-g", "-fsanitize=undefined", "-fno-sanitize-recover=all"]
-        command += shlex.split(args.cflags)
-        command += ["-I" + str(arithmetic), "-I" + str(root / "modules/h"), str(harness)]
+        common = cc + ["-std=c99", "-O1", "-g"]
+        if not args.no_sanitize:
+            common += ["-fsanitize=undefined", "-fno-sanitize-recover=all"]
+        common += shlex.split(args.cflags)
+        common += ["-I" + str(arithmetic), "-I" + str(root / "modules/h")]
+        command = common + [str(harness)]
         command += [str(p) for p in sources] + ["-o", str(exe)]
         subprocess.run(command, check=True, timeout=60)
         data = "".join(f"{bits}\t{emin}\t{text}\n" for bits, emin, text in fixtures).encode("latin1")
@@ -251,7 +299,17 @@ def main():
                 failures += 1
         if failures:
             raise SystemExit(f"Decimal exact oracle: {failures} failures in {len(fixtures)} cases ({long_bits}-bit long)")
-        print(f"Decimal exact oracle: {len(fixtures)} cases passed ({long_bits}-bit long, UBSan)")
+        sanitizer = "no sanitizer" if args.no_sanitize else "UBSan"
+        print(f"Decimal exact oracle: {len(fixtures)} cases passed ({long_bits}-bit long, {sanitizer})", flush=True)
+        if not args.case:
+            allocation = temp / "allocation.c"
+            allocation.write_text(ALLOCATION_HARNESS)
+            allocation_exe = temp / "allocation"
+            command = common + [str(allocation)]
+            command += [str(p) for p in sources if p.name != "flt_str2fl.c"]
+            command += ["-o", str(allocation_exe)]
+            subprocess.run(command, check=True, timeout=60)
+            subprocess.run([str(allocation_exe)], check=True, timeout=30)
 
 
 if __name__ == "__main__":

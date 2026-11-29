@@ -258,6 +258,8 @@ void float2expr(struct expr* expr)
 	expr->ex_class = Float;
 	flt_str2flt(dot.tk_fval, &(expr->FL_ARITH));
 	free(dot.tk_fval);
+	if (flt_status == FLT_NOMEM)
+		fatal("not enough memory to convert floating point constant");
 	assert(flt_status != FLT_NOFLT);
 	if (flt_status == FLT_OVFL)
 		expr_warning(expr, "internal floating point overflow");

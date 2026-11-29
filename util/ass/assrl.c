@@ -129,8 +129,8 @@ void copyout(void)
 	if ((ifile = fopen(eout, "wb")) == 0)
 		fatal("can't create e.out");
 
-	rewind(tfile);
-	rewind(dfile);
+	rewind_tmpfil(tfile);
+	rewind_tmpfil(dfile);
 
 	xput16(as_magic, ifile);
 	xput16(intflags, ifile);
@@ -169,7 +169,7 @@ static void dataprocess(FILE* f1, FILE* outf)
 	FOFFSET i;
 	int ieof;
 
-	rewind(rdfile);
+	rewind_tmpfil(rdfile);
 	ieof = getblk(rdfile, (char*)(&datareloc.r_off), sizeof datareloc - sizeof datareloc.r_next);
 	for (i = 0; i < dataoff && !ieof; i++)
 	{
@@ -219,7 +219,7 @@ static void textprocess(FILE* f1, FILE* outf)
 	char* op_curr;
 	FOFFSET keep;
 
-	rewind(rtfile);
+	rewind_tmpfil(rtfile);
 	keep = textoff;
 	textoff = 0;
 	otfile = tfile;

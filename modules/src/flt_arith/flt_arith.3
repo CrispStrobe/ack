@@ -173,6 +173,21 @@ an integer part, a decimal point, a fraction part, an \f(CWe\fP or an
 fraction parts both consist of a sequence of digits. They may not both be
 missing. The decimal point, the \f(CWe\fP and the exponent may be
 missing.
+Leading and trailing whitespace are allowed. Any other trailing characters
+or an exponent marker without exponent digits give FLT_NOFLT.
+The exact decimal value is converted to a 64-bit mantissa rounded to odd:
+any nonzero discarded binary fraction sets the lowest bit.
+A following
+.B flt_rnd
+to at most 62 bits therefore rounds correctly to the target precision,
+without a double-rounding error near a midpoint. The internal result itself
+is not rounded to nearest at 64 bits.
+The internal exponent limits and overflow/underflow behavior are unchanged;
+this conversion does not provide an IEEE infinity or NaN representation.
+Conversion workspace is proportional to the significant input length,
+and conversion work is quadratic in that length. Extremely large exponent
+fields outside the internal range are handled without constructing their
+powers of ten. Allocation or workspace-size failure gives FLT_NOMEM.
 .PP
 .B flt_flt2str
 converts the number indicated by
@@ -246,6 +261,12 @@ This can only occur with the routine
 indicates that the buffer is too small. The contents of the buffer is
 undefined. This can only occur with the routine
 .IR flt_flt2str .
+.IP FLT_NOMEM
+.br
+indicates that the exact decimal conversion workspace could not be allocated
+or its size could not be represented on the host. The result is 0.
+This can only occur with the routine
+.IR flt_str2flt .
 .PP
 The routine
 .I flt_b64_sft
