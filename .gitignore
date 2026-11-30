@@ -4,3 +4,6 @@ compile_commands.json
 bdos.img
 __pycache__/
 
+
+# Root-level compiler artifacts
+/*.o
