@@ -70,8 +70,8 @@
 00000000000000000000000011000000 "ehb"
 01000001011<RT->0110000000100000 "ei" RT=gpr
 01000001011000000110000000100000 "ei"
-011111<RS-><RT-><MSBLSB-->000000 "ext" RT=gpr ',' RS=gpr ',' extmsblsb
-011111<RS-><RT-><MSBLSB-->000100 "ins" RT=gpr ',' RS=gpr ',' insmsblsb
+011111<RS-><RT-><MSBLSB-->000000 "ext" RT=gpr ',' RS=gpr ',' MSBLSB=extmsblsb
+011111<RS-><RT-><MSBLSB-->000100 "ins" RT=gpr ',' RS=gpr ',' MSBLSB=insmsblsb
 000010<ABS---------------------> "j" ABS=abs26
 000011<ABS---------------------> "jal" ABS=abs26
 000000<RS->00000<RD->00000001001 "jalr" RD=gpr ',' RS=gpr

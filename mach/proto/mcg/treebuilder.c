@@ -1423,7 +1423,8 @@ static void insn_ivalue(int opcode, arith value)
              * the stack pointer. */
 
             push(f);
-            push(new_wordir(0));
+            /* The helper allocates its exponent result itself. A placeholder
+             * here would be read as part of the input floating value. */
 
             materialise_stack();
             appendir(
