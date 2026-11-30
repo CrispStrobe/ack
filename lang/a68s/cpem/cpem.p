@@ -2819,8 +2819,9 @@ var i,j:integer;
 
 function setcode(s:byteset):byte;
 	{level 3: <<  buildset}
-var b,i,w:byte;
+var b,i,w:integer;
 begin i:=0; w:=0; b:=1;
+  {The final doubling produces 256, although the emitted byte is <=255.}
   for i:=0 to MB1 do
     begin if i in s then w:=w+b; b:=b+b end;
   setcode := w;

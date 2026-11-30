@@ -1,5 +1,11 @@
 # Algol 68: bounded restoration probe, 2026-11-30
 
+This is the initial bounded investigation. The subsequent
+[native frontend restoration checkpoint](A68-FRONTEND-RESTORATION-2026-11-30.md)
+repairs its observed set-generation failure, executes all five image passes
+and emits EM from an actual Algol 68 source. Its target runtime and hosted
+frontend remain separately unqualified.
+
 ## Decision and exact boundary
 
 The bundled source has a practical native bootstrap route, and the first real

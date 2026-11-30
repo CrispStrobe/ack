@@ -1,0 +1,107 @@
+{
+  "schema": 1,
+  "scope": "Native Algol 68 frontend emits compact EM; target runtime and hosted frontend are not yet qualified",
+  "receipt": "qualification.json.gz",
+  "compressedSha256": "eaaf531d95309b2d88f6bde12188c68a4a408f37f12e4dd85f38d1a50b8a9f5e",
+  "uncompressedSha256": "f6173c2d22c31f695559714df2fd5a4e59bb6ad91121df706c7db75f1aa61662",
+  "sourceFilesSha256": {
+    "scripts/probe-a68-bootstrap.py": "9bb92c0910f29eb703ba5f2f6911b1e4b5e5cb9c4473e43511364cf5c9a74a0c",
+    "h/em_mes.h": "3611128fb54715cf109f48de324bda26ec0ac256fa4648e92e041d5825a5a358",
+    "h/em_reg.h": "a52a459ed64ab98118615817c7a442d60876dadf8795d1f26a205f9eb0ab6617",
+    "lang/pc/include/pc.h": "3b88221a5205ff51eb9f15ffc015ced715f4a48a4a81e3b13631cd3c9f0aa416",
+    "lang/pc/include/pc_err.h": "4710a73f8e896e8ff224d69ab0e19b0088b8c7fa756f41495032640f09944270",
+    "lang/pc/include/pc_file.h": "13e8aa2f40e82213668e57646b510c489f677d33248c546a32e32af70b407f46",
+    "lang/pc/include/pc_math.h": "344c4a8d96b6c6b33b4828a1cd9cb4ee4b9acf29d88e46c7bef536c81519cbc2",
+    "tests/a68-bootstrap/pc_size.h": "69dcdc8230f79f33977f9dab0f1184e39a6be1947d0e8b1a1938bbafc2110076",
+    "lang/a68s/cpem/cpem.p": "a96de391b01894a3dd813f5cceddc9fb4eb5dfe8852e9a9240aa6cdc5b3be722",
+    "lang/a68s/util/tailor.p": "5c03ff4161454b0c94d76dfe235bf31f99467f07b178aa8ddf9366a86190a53d",
+    "tests/a68-bootstrap/ini-adapter.c": "e3c42a9fb0067dc2b189d6c37dcb3982830331095de5e90f66fb729853a46cfc",
+    "tests/a68-bootstrap/heap.c": "a6c82c833d6bb2a1b55f504b4aa6400a8b5d2c9675388db85cebd2edd88622bc",
+    "tests/a68-bootstrap/heap-controls.c": "251d4c4289fad416224006522307b5d4c30313fd466e6a09ad210baa1f9648df",
+    "tests/a68-bootstrap/hello.p": "67eebd50b8328755e7e2bcc7ea0c0123347d6f9237207d103eb56d7873882fdb",
+    "tests/a68-bootstrap/sets.p": "ae0fd042a6acaf2401ed72b74a99490eac28a4ca75d4eb08cba93166485c3931",
+    "lang/a68s/aem/a68sdec.p": "e61bffd008c957013bb1a5964efb764afacdc4080724f5a67f5de7a183621b28",
+    "lang/a68s/aem/a68s1lx.p": "e924f5d1c171f0969b72f4cb9a1a1a0fc566907347513dd85fa8ee4a3e752821",
+    "lang/a68s/aem/dec_main.p": "dee3d397e86a4a2b085354e6aef072a7b66f30c04ca16f8d4c4e9e33ed293ee6",
+    "lang/a68s/aem/a68sint.p": "e54751a642e51423c882c9aba0591fe6df643ef2a0bb005c7f132418f35d1016",
+    "lang/a68s/aem/a68sdum.p": "f731a1270be89b022aa26dfae2bd425de5dafa027bc0f4cbb07e9a79cc6bd688",
+    "lang/a68s/aem/a68sin.p": "b684b383b518e0f2645fa31106a7867f8bbbc26264547e6a3405ffe41a2501bc",
+    "lang/a68s/aem/pcalls.e": "f51cfe531ac926146ad8390e9b01f52793235b0d0851e7813a9e3b1fddfcf768",
+    "lang/a68s/aem/getaddr.e": "a3e65d3c49402f7f13be4096bc1c482e1541dc589223d39ab663107a7b9c89c4",
+    "lang/a68s/aem/cmpdum.p": "55ea60043de44cdb36c9e97f98d9baa1c8276791b007eb565afb995de10faf7c",
+    "lang/a68s/aem/Makefile": "bfa6b6c1bf9ffb1447eda886ff6c57f3d63841cde75301bcfb58ab1aa043ec54",
+    "lang/a68s/aem/a68spar.p": "1b23690d73471b924766663cfef505bbd6239b4e23cdf2bdee551c68d4269334",
+    "lang/a68s/aem/syntax": "c3214465822cae364a598ee65994861e71d922bd8888b95ba550109dcefe131e",
+    "lang/a68s/aem/a68ssp.p": "283f35f0db5af2a9fb54bce3af263bee9c59c5aa8bc87b30ebdf709b6b8b0eab",
+    "lang/a68s/aem/a68scod.p": "cc6db7f20842aa3b74d28617d1b363206317e8a0474924ee16c435842d9cc3d5",
+    "lang/a68s/aem/dec_main_s1.p": "15d4670b6320ee8ce175ad7a1937a267fb9cbe47fbf8772493b6090584abc737",
+    "lang/a68s/aem/a68s1int.p": "b98f241c9623ca05c27e1a737cb2e8a6c8457f01b5398dedaa772fe0f9991909",
+    "lang/a68s/aem/a68s1ce.p": "533c7c389ad1f84d42f09f1eee321240bd3696b96512eac60ff460b46c71740b",
+    "lang/a68s/aem/a68s1cg.p": "bf20b4fca9f1ea0a8d59427f9fe4dc0b8d870a0e944eadef228764e150b702ab",
+    "lang/a68s/aem/a68s1md.p": "23e0670172b1f7b72a38441b9585312fe424152ad15df3c9d92be4dcc444cf48",
+    "lang/a68s/aem/a68s1s1.p": "6b111fd3b43c28e78db5b5f1e4100569ec5097403a5961e73bba79674e50e079",
+    "lang/a68s/aem/a68s1s2.p": "bdb22ffd46bfbe4ff05cbc0a398ac209492af52958147ef0349428d6c159faeb",
+    "lang/a68s/aem/a68s1pa.p": "5a9044971757aa5a8074827c3dcdfcdb1928608a9e09bdb9d9728606609af3ac"
+  },
+  "summary": {
+    "scope": "native A68 frontend source emission; target runtime remains unqualified",
+    "completeAlgol68Route": false,
+    "pascalBootstrapExactOutput": "A68 bootstrap Pascal\n",
+    "existingEmRunnerExit": 65,
+    "init1Listing": " START DUMP\n DUMPF WRITTEN\n GLOBAL LENGTH      18432 HEAP LENGTH       2480\n",
+    "init1DumpBytes": 20924,
+    "cmpdumCompiled": true,
+    "comparedInit1ImageBytes": 41832,
+    "init1Relocation": {
+      "firstHeader": [
+        18432,
+        2480,
+        134543900
+      ],
+      "secondHeader": [
+        18432,
+        2480,
+        134543908
+      ],
+      "pointerCount": 136,
+      "otherMaskCount": 0
+    },
+    "laterInitRelocations": [
+      {
+        "pass": 2,
+        "globalBytes": 18432,
+        "heapBytes": 3848,
+        "imageBytes": 44568,
+        "pointerCount": 283
+      },
+      {
+        "pass": 3,
+        "globalBytes": 18432,
+        "heapBytes": 14008,
+        "imageBytes": 64888,
+        "pointerCount": 1138
+      },
+      {
+        "pass": 4,
+        "globalBytes": 18432,
+        "heapBytes": 20936,
+        "imageBytes": 78744,
+        "pointerCount": 1855
+      },
+      {
+        "pass": 5,
+        "globalBytes": 18432,
+        "heapBytes": 20944,
+        "imageBytes": 78760,
+        "pointerCount": 1855
+      }
+    ],
+    "lastComparedInitPass": 5,
+    "algolFrontendBuilt": true,
+    "algolEmissionExit": 0,
+    "algolListing": "ALGOL68S COMPILER (VERSION 2.2)             PAGE   1\n\n      1  .PR POINT .PR \n      2  .BEGIN PRINT((\"ACK Algol 68\", NEWLINE)) .END \n",
+    "algolCompactEmBytes": 346,
+    "status": "bounded probe complete"
+  },
+  "commands": 161
+}
