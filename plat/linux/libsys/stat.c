@@ -1,4 +1,4 @@
-#if defined(__i386) || defined(__m68k)
+#if defined(__i386) || defined(__m68k) || defined(__mips) || defined(__powerpc)
 #include <sys/stat.h>
 #include "libsys.h"
 
