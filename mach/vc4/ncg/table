@@ -296,9 +296,13 @@ PATTERNS
 			loc $1
 			cal ".exg"
 
-	pat zer
+	pat zer defined($1)                /* Create a zeroed block */
 		leaving
 			loc $1
+			cal ".zer"
+
+	pat zer !defined($1)
+		leaving
 			cal ".zer"
 
 	pat stl lol $1==$2                 /* Store then load local */
@@ -1430,7 +1434,7 @@ PATTERNS
 		leaving
 			lol EM_BSIZE
 
-	pat lxl $1>1
+	pat lxl $1>1                       /* Walk lexical static links */
 		leaving
 			loc $1
 			cal ".lxl"
