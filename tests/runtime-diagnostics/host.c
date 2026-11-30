@@ -70,6 +70,12 @@ int main(void)
     char expected[8192], name[2049];
     struct file file;
     expected_fd = 2;
+    if (!ACKCONF_WANT_RUNTIME_SOURCE_CONTEXT)
+    {
+        reset(); test_file=(char*)1; test_line=INT_MIN; run(123);
+        check("unavailable source metadata",": error number 123\n",124);
+        return failed != 0;
+    }
     reset(); run(123); check("unknown", "program: error number 123\n", 124);
     reset(); test_line=42; test_file="source.p"; run(EIDIVZ);
 #if ACKCONF_WANT_RUNTIME_ERROR_TEXT
@@ -135,6 +141,12 @@ int main(void)
 {
     char expected[256];
     expected_fd=2;
+    if (!ACKCONF_WANT_RUNTIME_SOURCE_CONTEXT)
+    {
+        reset(); test_file=(char*)1; test_line=INT_MIN; run(123);
+        check("unavailable source metadata",": error number 123\n",124);
+        return failed != 0;
+    }
     reset(); run(123); check("unknown","program: error number 123\n",124);
     reset(); test_line=42; test_file="source.mod"; run(EIDIVZ);
 #if ACKCONF_WANT_RUNTIME_ERROR_TEXT

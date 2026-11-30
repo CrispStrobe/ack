@@ -18,6 +18,12 @@
 #ifndef ACKCONF_WANT_RUNTIME_ERROR_TEXT
 #define ACKCONF_WANT_RUNTIME_ERROR_TEXT 1 /* 0: report errors by number only */
 #endif
+#ifndef ACKCONF_M2_UNIX_SIGNALS
+#define ACKCONF_M2_UNIX_SIGNALS 1
+#endif
+#ifndef ACKCONF_WANT_RUNTIME_SOURCE_CONTEXT
+#define ACKCONF_WANT_RUNTIME_SOURCE_CONTEXT 1
+#endif
 
 #if ACKCONF_WANT_RUNTIME_ERROR_TEXT
 static struct errm
@@ -130,6 +136,8 @@ void catch (int trapno)
 		_Traps__Message(q, 0, (int)(p - q), 1);
 	}
 #else
+
+#if ACKCONF_WANT_RUNTIME_SOURCE_CONTEXT
 	char* name = FILN();
 	int line = LINO();
 	if (name)
@@ -145,11 +153,12 @@ void catch (int trapno)
 		report_text(", line ");
 		report_number(line);
 	}
+#endif
 	report_text(": error number ");
 	report_number(trapno);
 	report_text("\n");
 #endif
-#if !defined(__em24) && !defined(__em44) && !defined(__em22)
+#if ACKCONF_M2_UNIX_SIGNALS && !defined(__em24) && !defined(__em44) && !defined(__em22)
 	if (trapno == M2_UNIXSIG)
 	{
 		extern int __signo;

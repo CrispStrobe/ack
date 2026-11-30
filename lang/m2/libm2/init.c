@@ -13,7 +13,14 @@
 #include <em_abs.h>
 #include <m2_traps.h>
 #include "libm2.h"
+#ifdef __ACK
+#include <ack/plat.h>
+#endif
+#ifndef ACKCONF_M2_UNIX_SIGNALS
+#define ACKCONF_M2_UNIX_SIGNALS 1
+#endif
 
+#if ACKCONF_M2_UNIX_SIGNALS
 static const char signals_list[] = {
 #ifdef SIGHUP
 	SIGHUP,
@@ -53,10 +60,12 @@ static const char signals_list[] = {
 #endif
 	-1
 };
+#endif
 
 /* map unix signals onto EM traps */
 void init(void)
 {
+#if ACKCONF_M2_UNIX_SIGNALS
 	const char* p = signals_list;
 	do
 	{
@@ -69,6 +78,7 @@ void init(void)
 	sigtrp(EILLINS, SIGILL);
 #ifdef SIGSYS
 	sigtrp(EBADMON, SIGSYS);
+#endif
 #endif
 }
 #if defined(__em22) || defined(__em24) || defined(__em44)

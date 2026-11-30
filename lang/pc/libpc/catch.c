@@ -27,6 +27,9 @@
 #ifndef ACKCONF_WANT_RUNTIME_ERROR_TEXT
 #define ACKCONF_WANT_RUNTIME_ERROR_TEXT 1 /* 0: report errors by number only */
 #endif
+#ifndef ACKCONF_WANT_RUNTIME_SOURCE_CONTEXT
+#define ACKCONF_WANT_RUNTIME_SOURCE_CONTEXT 1
+#endif
 
 #if ACKCONF_WANT_RUNTIME_ERROR_TEXT
 static struct errm
@@ -115,18 +118,22 @@ static void report_number(unsigned int number, int negative)
 
 void _catch(unsigned int erno)
 {
+#if ACKCONF_WANT_RUNTIME_SOURCE_CONTEXT
 	unsigned int line = LINO;
+#endif
 #if ACKCONF_WANT_RUNTIME_ERROR_TEXT
 	struct errm* ep = &errors[0];
 	while (ep->trapno != erno && ep->errmes != 0)
 		ep++;
 #endif
+#if ACKCONF_WANT_RUNTIME_SOURCE_CONTEXT
 	report_text(FILN ? FILN : (_pargv ? _pargv[0] : 0));
 	if (line)
 	{
 		report_text(", ");
 		report_number(line, 0);
 	}
+#endif
 	report_text(": ");
 	if ((erno & ~037) == 0140 && _curfil && (_curfil->flags & 0377) == MAGIC)
 	{
