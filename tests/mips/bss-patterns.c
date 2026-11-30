@@ -10,12 +10,18 @@ static int lengths[] = { 64, 64, 64, 64, 2284, 64 };
 #ifndef WRONG_EXPECTATION
 #define WRONG_EXPECTATION 0
 #endif
+#ifndef REQUIRED_NONZERO
+#define REQUIRED_NONZERO 0
+#endif
 
 int main(void)
 {
     int i, j;
     for (j = 0; j < 64; ++j)
         if (required_zero[j] != 0) goto failed;
+    if (REQUIRED_NONZERO)
+        for (j = 0; j < 16; ++j)
+            if (((unsigned *)optional_word)[j] != 0x80000000U) goto failed;
     /* Optional patterns do not promise an initial value.  Write every byte
      * first, then verify every region after all writes to catch overlap or
      * an initializer that reserved fewer than the requested bytes. */

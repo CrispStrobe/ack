@@ -30,7 +30,7 @@ def main():
             'tests/mips/bss-patterns.c', 'tests/mips/bss-patterns.e', 'scripts/test-mcg-bss.py']},
         'backendSha256': sha(staging / 'lib/ack/linuxmips/mcg'),
         'compilerSha256': sha(staging / 'bin/ack'), 'runnerSha256': sha(runner),
-        'scope': 'Optional initialization permits ordinary BSS; required zero remains zero; unsupported required nonzero word remains an explicit compile rejection.',
+        'scope': 'Optional initialization permits ordinary BSS; required zero remains zero; required nonzero initialization fills the complete allocation.',
         'cases': []}
     for optimization in (0, 1):
         for mode in ('positive', 'wrong-byte', 'required-nonzero'):
@@ -43,18 +43,17 @@ def main():
                 (directory / ('main.c' if ext == 'c' else 'patterns.e')).write_text(source)
             image = directory / 'program.bin'
             command = [str(staging / 'bin/ack'), '-mlinuxmips', '-O' + str(optimization),
-                '-DWRONG_EXPECTATION=' + str(int(mode == 'wrong-byte')), 'main.c', 'patterns.e', '-o', str(image)]
+                '-DWRONG_EXPECTATION=' + str(int(mode == 'wrong-byte')),
+                '-DREQUIRED_NONZERO=' + str(int(mode == 'required-nonzero')), 'main.c', 'patterns.e', '-o', str(image)]
             compiled = subprocess.run(command, cwd=directory, env=os.environ | {'ACKDIR': str(staging)},
                                       capture_output=True, timeout=60)
             row = {'mode': mode, 'optimization': optimization, 'compileCommand': command,
                 'sourceSha256': {p: sha(directory / p) for p in ('main.c', 'patterns.e')},
                 'compileExitCode': compiled.returncode, 'compileStdoutHex': compiled.stdout.hex(),
                 'compileStderrHex': compiled.stderr.hex(), 'passed': False}
-            if mode == 'required-nonzero':
-                row['passed'] = compiled.returncode != 0 and b'non-zero-initialised bss not supported' in compiled.stderr
-            elif compiled.returncode == 0:
+            if compiled.returncode == 0:
                 run = subprocess.run([str(runner), str(image)], capture_output=True, timeout=30)
-                expected = b'MIPS BSS patterns: passed\n' if mode == 'positive' else b'MIPS BSS patterns: failed\n'
+                expected = b'MIPS BSS patterns: failed\n' if mode == 'wrong-byte' else b'MIPS BSS patterns: passed\n'
                 row.update(artifactSha256=sha(image), exitCode=run.returncode,
                     stdoutHex=run.stdout.hex(), stderrHex=run.stderr.hex(), expectedStdoutHex=expected.hex(),
                     passed=run.returncode == int(mode == 'wrong-byte') and run.stdout == expected and not run.stderr)

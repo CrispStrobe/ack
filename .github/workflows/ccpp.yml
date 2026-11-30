@@ -78,10 +78,11 @@ jobs:
         python3 scripts/test-pascal-writes.py --staging .obj/staging --emu8051-run .obj/emu8051-run --output .obj/pascal-writes
     - name: Check MCG conversion classes against independent IEEE values
       run: python3 scripts/test-mcg-conversions.py --staging .obj/staging --output .obj/mcg-conversions
-    - name: Check MCG scalar locals and optional BSS patterns
+    - name: Check MCG scalar locals and BSS/HOL memory semantics
       run: |
         python3 scripts/test-mcg-locals.py --staging .obj/staging --output .obj/mcg-locals
         python3 scripts/test-mcg-bss.py --staging .obj/staging --output .obj/mcg-bss
+        python3 scripts/test-mcg-hol.py --staging .obj/staging --output .obj/mcg-hol
     - name: Check Pascal division boundaries in checked EM and four Linux targets
       run: |
         make +em-interpreter
@@ -117,6 +118,7 @@ jobs:
           .obj/mcg-conversions/
           .obj/mcg-locals/
           .obj/mcg-bss/
+          .obj/mcg-hol/
           .obj/mips-frexp/
           .obj/i386-inn/
           .obj/i386-frame/

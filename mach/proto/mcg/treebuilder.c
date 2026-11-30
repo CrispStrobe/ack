@@ -963,45 +963,6 @@ static void insn_ivalue(int opcode, arith value)
             break;
         }
 
-        case op_loe:
-            push(
-                load(
-                    EM_wordsize,
-                    new_labelir(".hol0"), value
-                )
-            );
-            break;
-
-        case op_lae:
-            push(
-                new_ir2(
-                    IR_ADD, EM_pointersize,
-                    new_labelir(".hol0"),
-                    new_wordir(value)
-                )
-            );
-            break;
-
-        case op_ste:
-            appendir(
-                store(
-                    EM_wordsize,
-                    new_labelir(".hol0"), value,
-                    pop(EM_wordsize)
-                )
-            );
-            break;
-
-        case op_zre:
-            appendir(
-                store(
-                    EM_wordsize,
-                    new_labelir(".hol0"), value,
-                    new_wordir(0)
-                )
-            );
-            break;
-
         case op_loc:
             push(
                 new_wordir(value)

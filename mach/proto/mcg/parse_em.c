@@ -3,6 +3,8 @@
 static struct e_instr em;
 static struct basicblock* code_bb;
 static struct basicblock* data_bb;
+static const char* hol_label = ".hol0";
+static unsigned hol_number;
 
 static void queue_insn_label(int opcode, const char* label, arith offset);
 
@@ -224,6 +226,90 @@ static arith safe_atol(const char* s)
 	return result;
 }
 
+static void parse_bss(void)
+{
+    arith size = EM_bsssize;
+    arith width;
+
+    switch (em.em_argtype)
+    {
+        case cst_ptyp:
+            width = EM_wordsize;
+            break;
+
+        case ico_ptyp:
+        case uco_ptyp:
+            width = em.em_size;
+            if ((width != 1) && (width != 2) && (width != 4) && (width != 8))
+                fatal("unsupported BSS/HOL integer width %ld", width);
+            break;
+
+        case fco_ptyp:
+            width = em.em_size;
+            if ((width != 4) && (width != 8))
+                fatal("unsupported BSS/HOL floating width %ld", width);
+            break;
+
+        case nof_ptyp:
+        case sof_ptyp:
+        case pro_ptyp:
+        case ilb_ptyp:
+            width = EM_pointersize;
+            break;
+
+        default:
+            unknown_type("bss, hol");
+    }
+
+    if ((size < 0) || (size % EM_wordsize) || (size % width))
+        fatal("BSS/HOL size is not a multiple of the word and initializer sizes");
+
+    /* A diagnostic pattern is optional when the third argument is zero.
+     * Required patterns must fill the entire allocation, not just its first
+     * item. Zero-filled storage can stay in the BSS section. */
+    if (!EM_bssinit || !size ||
+        ((em.em_argtype == cst_ptyp) && (em.em_cst == 0)))
+    {
+        data_bss(size, 0);
+        return;
+    }
+
+    for (arith offset = 0; offset < size; offset += width)
+    {
+        switch (em.em_argtype)
+        {
+            case cst_ptyp:
+                data_int(em.em_cst, width, false);
+                break;
+
+            case ico_ptyp:
+            case uco_ptyp:
+                data_int(safe_atol(em.em_string), width, false);
+                break;
+
+            case fco_ptyp:
+                data_float(em.em_string, width, false);
+                break;
+
+            case nof_ptyp:
+                data_offset(dlabel_to_str(em.em_dlb), em.em_off, false);
+                break;
+
+            case sof_ptyp:
+                data_offset(strdup(em.em_dnam), em.em_off, false);
+                break;
+
+            case pro_ptyp:
+                data_offset(strdup(em.em_pnam), 0, false);
+                break;
+
+            case ilb_ptyp:
+                data_offset(ilabel_to_str(em.em_ilb), 0, false);
+                break;
+        }
+    }
+}
+
 static void parse_pseu(void)
 {
 	switch (em.em_opcode)
@@ -315,40 +401,13 @@ static void parse_pseu(void)
 			break;
         }
 
+        case ps_hol:
+            hol_label = aprintf(".hol%u", ++hol_number);
+            data_label(hol_label);
+            /* Fall through: HOL has the same storage contract as BSS. */
         case ps_bss:
-        {
-            /* The third BSS argument says whether the pattern is required.
-             * Frontends also supply diagnostic patterns for uninitialised
-             * objects; those may use ordinary zero-filled storage. */
-            if (!EM_bssinit)
-            {
-                data_bss(EM_bsssize, 0);
-                break;
-            }
-
-            switch (em.em_arg.ema_argtype)
-            {
-                case cst_ptyp:
-                    data_bss(EM_bsssize, em.em_cst);
-                    break;
-                    
-				case ico_ptyp:
-				case uco_ptyp:
-                {
-                    arith val = safe_atol(em.em_string);
-                    data_int(val, em.em_size, false);
-                    break;
-                }
-
-                case sof_ptyp:
-                    data_offset(strdup(em.em_dnam), em.em_off, false);
-                    break;
-
-                default:
-                    unknown_type("bss");
-            }
+            parse_bss();
             break;
-        }
 
 		case ps_pro: /* procedure start */
         {
@@ -509,6 +568,10 @@ void parse_em(void)
                             case cst_ptyp:
                                 if ((flags & EM_PAR) == PAR_B)
                                     queue_insn_ilabel(em.em_opcode, em.em_ilb);
+                                else if ((flags & EM_PAR) == PAR_G)
+                                    /* Capture this HOL scope now: later
+                                     * procedures may select another block. */
+                                    queue_insn_label(em.em_opcode, hol_label, em.em_cst);
                                 else
                                     queue_insn_value(em.em_opcode, em.em_cst);
                                 break;
