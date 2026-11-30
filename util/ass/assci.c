@@ -395,7 +395,10 @@ static void inpseudo(int instr_no)
 		case ps_con:
 			chkstart();
 			typealign(ctrunc(instr_no) == ps_rom ? ROM : CON);
-			while ((objsize = valsize()) != 0)
+			/* A zero-length string is still an initializer. Only the
+			 * argument-list delimiter ends CON/ROM; leave no stray cend
+			 * byte for the next instruction to misinterpret. */
+			while ((objsize = valsize()) != 0 || valtype == sp_scon)
 			{
 				if (valtype != sp_scon)
 					sizealign(objsize);
