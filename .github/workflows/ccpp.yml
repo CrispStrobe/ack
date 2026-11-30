@@ -83,6 +83,7 @@ jobs:
     - name: Execute restored Fortran and Occam language runtimes
       run: |
         python3 scripts/test-fortran-runtime.py --staging .obj/staging --output .obj/fortran-runtime
+        python3 scripts/test-fortran-storage.py --staging .obj/staging --output .obj/fortran-storage
         for target in linux386 linux68k linuxmips linuxppc; do
           python3 scripts/test-occam-runtime.py --staging .obj/staging --target "$target" --output ".obj/occam-runtime/$target"
         done
@@ -97,6 +98,7 @@ jobs:
           .obj/smallboard-runtime/
           .obj/pascal-writes/
           .obj/fortran-runtime/
+          .obj/fortran-storage/
           .obj/mcg-conversions/
           .obj/mips-frexp/
           .obj/i386-inn/

@@ -12,6 +12,7 @@ import json
 import os
 from pathlib import Path
 import resource
+import shutil
 import subprocess
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -77,11 +78,17 @@ def sha(path):
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--staging", type=Path, required=True)
-    parser.add_argument("--backend", type=Path, required=True)
+    parser.add_argument("--backend", type=Path, help="default: staged Linux386 backend")
     parser.add_argument("--baseline-backend", type=Path)
-    parser.add_argument("--qemu", type=Path, required=True)
+    parser.add_argument("--qemu", type=Path, help="default: qemu-i386 on PATH")
     parser.add_argument("--output", type=Path, required=True)
     args = parser.parse_args()
+    args.backend = args.backend or args.staging / "lib/ack/linux386/ncg"
+    if args.qemu is None:
+        runner = shutil.which("qemu-i386")
+        if runner is None:
+            parser.error("qemu-i386 is unavailable; supply --qemu")
+        args.qemu = Path(runner)
     for key in ("staging", "backend", "baseline_backend", "qemu", "output"):
         value = getattr(args, key)
         if value:

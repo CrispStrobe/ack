@@ -12,6 +12,7 @@ on:
       - 'scripts/test-exit-callbacks.py'
       - 'scripts/test-emvm-console.py'
       - 'scripts/test-fortran-runtime.py'
+      - 'scripts/test-fortran-storage.py'
       - 'scripts/test-mcg-conversions.py'
       - 'scripts/test-mips-frexp.py'
       - 'scripts/test-i386-inn.py'
@@ -49,6 +50,7 @@ on:
       - 'scripts/test-exit-callbacks.py'
       - 'scripts/test-emvm-console.py'
       - 'scripts/test-fortran-runtime.py'
+      - 'scripts/test-fortran-storage.py'
       - 'scripts/test-mcg-conversions.py'
       - 'scripts/test-mips-frexp.py'
       - 'scripts/test-i386-inn.py'
@@ -162,6 +164,10 @@ jobs:
           --cpm-emu .obj/wasm/native/plat/cpm/emu/+emu/emu
           --emvm .obj/wasm/native/util/emvm/+emvm/emvm
           --emu8051-run .obj/emu8051-run --output .obj/wasm/fortran-runtime
+      - name: Check Fortran format growth, all unit IDs and allocation failures
+        run: >-
+          python3 scripts/test-fortran-storage.py --staging .obj/wasm/native/staging
+          --output .obj/wasm/fortran-storage
       - name: Execute restored Occam parallel and channel controls on four Linux targets
         run: |
           for target in linux386 linux68k linuxmips linuxppc; do
@@ -313,6 +319,7 @@ jobs:
             .obj/wasm/smallboard-runtime/
             .obj/wasm/pascal-writes/
             .obj/wasm/fortran-runtime/
+            .obj/wasm/fortran-storage/
             .obj/wasm/mcg-conversions/
             .obj/wasm/mips-frexp/
             .obj/wasm/i386-inn/
