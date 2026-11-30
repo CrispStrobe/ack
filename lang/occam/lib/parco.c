@@ -117,14 +117,14 @@ void delete_between(group) register struct procgroup *group;
 		free(group->between);
 }
 
-void *malloc();
+
 
 void *alloc(size) unsigned size;
 {
 	void *mem;
 
 	if ((mem=malloc(size))==nil) {
-		write(2, "Heap error\n", 14);
+		write(2, "Heap error\n", 11);
 		abort();
 	}
 	return mem;

@@ -18,6 +18,8 @@ struct table {
 };
 
 struct expr;
+struct par_list;
+struct symbol;
 
 struct expr_list {
 	struct expr_list	*next;
@@ -53,11 +55,21 @@ struct expr {
 	} u;
 };
 
-struct expr *new_node(), *new_var(), *new_const(), *new_table(), *new_now();
-struct expr *new_io(), *new_call(), *copy_const();
-void table_add(), expr_list_add();
-void check_param(), check_io(), check_wait();
-void destroy(), used();
+struct expr * new_node(int op, struct expr *left, struct expr *right, int byte);
+struct expr * new_var(struct symbol *var);
+struct expr * new_const(long cst);
+struct expr * new_table(int kind, struct table *tab);
+struct expr * new_now(void);
+struct expr * new_io(int out, struct expr *chan, struct expr_list *args);
+struct expr * new_call(struct expr *proc, struct expr_list *args);
+struct expr * copy_const(struct expr *e);
+void table_add(struct table ***aapt, long val);
+void expr_list_add(struct expr_list ***aaelp, struct expr *arg);
+void check_param(struct par_list **aform, struct expr *act, int *err);
+void check_io(int out, struct expr *arg);
+void check_wait(struct expr *e);
+void destroy(struct expr *e);
+void used(struct expr *e);
 
 #define valueless(e)		(((e)->type&T_TYPE)==T_VOID)
 #define valued(e)		(((e)->type&T_TYPE)==T_VALUE)

@@ -1,5 +1,6 @@
 /* $Id$ */
 /*	ocrt.c - Occam runtime support */
+#include <stdlib.h>
 #include "ocm_chan.h"
 
 int chandes[]= { 0, 0, sizeof(int)+sizeof(long) };
@@ -34,7 +35,7 @@ FILE *unix_file[20];
 
 void initfile()
 {
-	i;
+	int i;
 	chan *c=file;
 
 	for (i=0; i<20; i++) {

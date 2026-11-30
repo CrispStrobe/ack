@@ -4,34 +4,41 @@
  * See the copyright notice in the ACK home directory, in the file "Copyright".
  */
 
-#include <stdlib.h>
-#include <system.h>
+#include <stdarg.h>
+#include "frontend.h"
 
 extern int err, lineno;
 extern char *curr_file;
 
-/*VARARGS1*/
-report(fmt, arg1, arg2, arg3) char *fmt;
+static void diagnostic(const char *kind, const char *fmt, va_list args)
 {
-	fprintf(stderr, "%s (%d) F: ", curr_file, lineno);
-	fprintf(stderr, fmt, arg1, arg2, arg3);
-	fprintf(stderr,"\n");
-	err=1;
+	fprintf(stderr, "%s (%d) %s: ", curr_file, lineno, kind);
+	vfprintf(stderr, fmt, args);
+	fputc('\n', stderr);
 }
 
-/*VARARGS1*/
-warning(fmt, arg1, arg2, arg3) char *fmt, *arg1;
+void report(const char *fmt, ...)
 {
-	fprintf(stderr, "%s (%d) E: ", curr_file, lineno);
-	fprintf(stderr, fmt, arg1, arg2, arg3);
-	fprintf(stderr,"\n");
+	va_list args;
+	va_start(args, fmt);
+	diagnostic("F", fmt, args);
+	va_end(args);
+	err = 1;
 }
 
-/*VARARGS1*/
-fatal(fmt, arg1, arg2, arg3) char *fmt, *arg1;
+void warning(const char *fmt, ...)
 {
-	fprintf(stderr, "%s (%d) X: ", curr_file, lineno);
-	fprintf(stderr, fmt, arg1, arg2, arg3);
-	fprintf(stderr,"\n");
+	va_list args;
+	va_start(args, fmt);
+	diagnostic("E", fmt, args);
+	va_end(args);
+}
+
+void fatal(const char *fmt, ...)
+{
+	va_list args;
+	va_start(args, fmt);
+	diagnostic("X", fmt, args);
+	va_end(args);
 	exit(1);
 }

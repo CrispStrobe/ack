@@ -3,24 +3,27 @@
  * (c) copyright 1987 by the Vrije Universiteit, Amsterdam, The Netherlands.
  * See the copyright notice in the ACK home directory, in the file "Copyright".
  */
+#include "frontend.h"
 #include <stdio.h>
 #include "symtab.h"
 #include "sizes.h"
 #include "expr.h"
 #include "Lpars.h"
+#include "occam-em.h"
 
-static void rvalue(), assignable(), inputable(), outputable(), subscriptable();
-static void assigned();
-char *malloc();
+static void rvalue(struct expr *e);
+static void assignable(struct expr *l, struct expr *r);
+static void inputable(struct expr *e);
+static void outputable(struct expr *e);
+static void subscriptable(struct expr *l, struct expr *r, int byte, int *atype, int *arr_siz);
+static void assigned(struct expr *e);
+
 
 /* The new_* functions make use of the used() and assinged() functions to
  * make known what is done to a variable.
  */
 
-struct expr *new_node(op, left, right, byte)
-	int op;
-	struct expr *left, *right;
-	int byte;
+struct expr * new_node(int op, struct expr *left, struct expr *right, int byte)
 /* Makes a new node with given operator, left and right operand.
  * Constant folding is done if possible.
  */
@@ -32,30 +35,44 @@ struct expr *new_node(op, left, right, byte)
 		if (right) rc=right->u.cst; else rc = 0;
 
 		switch (op) {
-		case '+':	lc+=rc; break;
-		case '-':	lc-=rc; break;
-		case '*':	lc*=rc; break;
+		case '+':	lc=ocm_integer((uint32_t)lc+(uint32_t)rc); break;
+		case '-':	lc=ocm_integer((uint32_t)lc-(uint32_t)rc); break;
+		case '*':	lc=ocm_integer((uint32_t)lc*(uint32_t)rc); break;
 		case '/':	if (rc==0L)
 					report("division by zero");
 				else
-					lc/=rc;
+					lc=ocm_integer((uint32_t)((int64_t)lc/rc));
 				break;
-		case BS:	lc%=rc; break;
+		case BS:	if (rc==0L)
+					report("division by zero");
+				else
+					lc=(int64_t)lc%rc;
+				break;
 		case '<':	lc= lc<rc ? -1L : 0L; break;
 		case '>':	lc= lc>rc ? -1L : 0L; break;
 		case LE:	lc= lc<=rc ? -1L : 0L; break;
 		case GE:	lc= lc>=rc ? -1L : 0L; break;
 		case NE:	lc= lc!=rc ? -1L : 0L; break;
 		case '=':	lc= lc==rc ? -1L : 0L; break;
-		case AFTER:	lc= (lc-rc)>0 ? -1L : 0L; break;
+		case AFTER:	lc= ocm_integer((uint32_t)lc-(uint32_t)rc)>0 ? -1L : 0L; break;
 		case BA:	lc&=rc; break;
 		case BO:	lc|=rc; break;
 		case BX:	lc^=rc; break;
 		case AND:	lc= lc&&rc ? -1L : 0L; break;
 		case OR:	lc= lc||rc ? -1L : 0L; break;
-		case LS:	lc<<=rc; break;
-		case RS:	lc>>=rc; break;
-		case '~':	lc= -lc; break;
+		case LS:
+		case RS:
+			if (rc < 0 || rc >= 32)
+				report("shift count must be between 0 and 31");
+			else if (op == LS)
+				lc=ocm_integer((uint32_t)lc << rc);
+			else if (rc != 0) {
+				uint32_t shifted=(uint32_t)lc >> rc;
+				if (lc < 0) shifted |= UINT32_MAX << (32-rc);
+				lc=ocm_integer(shifted);
+			}
+			break;
+		case '~':	lc=ocm_integer(0-(uint32_t)lc); break;
 		case NOT:	lc= ~lc; break;
 		default:
 			report("illegal operator on constants");
@@ -104,8 +121,7 @@ struct expr *new_node(op, left, right, byte)
 	}
 }
 
-struct expr *new_var(var)
-	struct symbol *var;
+struct expr * new_var(struct symbol *var)
 /* Given a variable an expression node is constructed.  Note the changes in
  * type!  T_VAR becomes T_VALUE with flag T_LVALUE.
  */
@@ -129,8 +145,7 @@ struct expr *new_var(var)
 	return pe;
 }
 
-struct expr *new_const(cst)
-	long cst;
+struct expr * new_const(long cst)
 /* Make a constant, which is a VALUE, of course. */
 {
 	struct expr *pe;
@@ -144,9 +159,7 @@ struct expr *new_const(cst)
 	return pe;
 }
 
-struct expr *new_table(kind, tab)
-	kind;
-	struct table *tab;
+struct expr * new_table(int kind, struct table *tab)
 /* One table is being made, it is no doubt a VALUEd ARRay, but maybe even a
  * BYTE array.  A label is reserved for it and the individual elements are
  * rommified.
@@ -175,7 +188,7 @@ struct expr *new_table(kind, tab)
 	return pe;
 }
 
-struct expr *copy_const(e) struct expr *e;
+struct expr * copy_const(struct expr *e)
 /* If you double it up, you've got one you can throw away.  (Or do something
  * useful with).
  */
@@ -188,7 +201,7 @@ struct expr *copy_const(e) struct expr *e;
 	return c;
 }
 
-struct expr *new_now()
+struct expr * new_now(void)
 /* Now is the time to make a VALUE cell for the clock. */
 {
 	struct expr *pe;
@@ -201,10 +214,7 @@ struct expr *new_now()
 	return pe;
 }
 
-struct expr *new_io(out, chan, args)
-	int out;
-	struct expr *chan;
-	struct expr_list *args;
+struct expr * new_io(int out, struct expr *chan, struct expr_list *args)
 /* Either c ? v0; v1; v2; ... (out=0) or c ! e0; e1; e2; ... (out=1). */
 {
 	struct expr *pe;
@@ -226,9 +236,7 @@ struct expr *new_io(out, chan, args)
 	return pe;
 }
 
-struct expr *new_call(proc, args)
-	struct expr *proc;
-	struct expr_list *args;
+struct expr * new_call(struct expr *proc, struct expr_list *args)
 /* Dial proc(arg1, arg2, ...) and you'll hear the tone of this function.
  * Dialing yourself is not allowed, but it will work if you ignore the
  * compiler generated noise.
@@ -250,7 +258,7 @@ struct expr *new_call(proc, args)
 	return pe;
 }
 
-void table_add(aapt, val) register struct table ***aapt; long val;
+void table_add(struct table ***aapt, long val)
 /* Adds a value to a table using a hook to a hook. */
 {
 	struct table *pt;
@@ -264,9 +272,7 @@ void table_add(aapt, val) register struct table ***aapt; long val;
 	*aapt= &pt->next;
 }
 
-void expr_list_add(aaelp, arg)
-	struct expr_list ***aaelp;
-	struct expr *arg;
+void expr_list_add(struct expr_list ***aaelp, struct expr *arg)
 /* Another add, this time for actual arguments and the like. */
 {
 	struct expr_list *elp;
@@ -279,7 +285,7 @@ void expr_list_add(aaelp, arg)
 	*aaelp= &elp->next;
 }
 
-void check_io(out, arg) int out; struct expr *arg;
+void check_io(int out, struct expr *arg)
 {
 	if (out)
 		outputable(arg);
@@ -287,13 +293,13 @@ void check_io(out, arg) int out; struct expr *arg;
 		inputable(arg);
 }
 
-void check_wait(e) struct expr *e;
+void check_wait(struct expr *e)
 {
 	if ((e->type&T_TYPE)!=T_VALUE)
 		report("WAIT process needs valued operand");
 }
 
-static void assigned(e) register struct expr *e;
+static void assigned(struct expr *e)
 /* Tries to tell e that it is assigned to. */
 {
 	if (e->kind==E_VAR || (e->kind==E_NODE && e->u.node.op=='['
@@ -310,7 +316,7 @@ static void assigned(e) register struct expr *e;
 	}
 }
 
-void used(e) register struct expr *e;
+void used(struct expr *e)
 {
 	if (e->kind==E_VAR || (e->kind==E_NODE && e->u.node.op=='['
 		&& (e=e->u.node.left)->kind==E_VAR)
@@ -325,14 +331,14 @@ void used(e) register struct expr *e;
 	}
 }
 
-static void rvalue(e) register struct expr *e;
+static void rvalue(struct expr *e)
 {
 	if ((e->type&T_TYPE)!=T_VALUE || e->type&T_ARR)
 		report("illegal operand of arithmetic operator");
 	used(e);
 }
 
-static void assignable(l, r) register struct expr *l, *r;
+static void assignable(struct expr *l, struct expr *r)
 /* See if l can be assigned r. */
 {
 	if ( ! ( (l->type&T_LVALUE && (r->type&T_TYPE)==T_VALUE
@@ -342,7 +348,7 @@ static void assignable(l, r) register struct expr *l, *r;
 		report("operands of assignment are not conformable");
 	else
 	if (l->type&T_ARR && ! ( (l->type|r->type)&T_NOTDECL ) ) {
-		lsiz=l->arr_siz, rsiz=r->arr_siz;
+		int lsiz=l->arr_siz, rsiz=r->arr_siz;
 
 		if (lsiz!=0 && rsiz!=0 && lsiz!=rsiz)
 			report("arrays have incompatible sizes");
@@ -352,7 +358,7 @@ static void assignable(l, r) register struct expr *l, *r;
 	
 }
 
-static void inputable(e) struct expr *e;
+static void inputable(struct expr *e)
 {
 	if ( ! (e->type&T_LVALUE) )
 		report("operand of input process can't be assigned");
@@ -360,20 +366,17 @@ static void inputable(e) struct expr *e;
 	assigned(e);
 }
 
-static void outputable(e) struct expr *e;
+static void outputable(struct expr *e)
 {
 	if ( ! ( (e->type&T_TYPE)==T_VALUE ) )
 		report("operand of output process has no value");
 	used(e);
 }
 
-static void subscriptable(l, r, byte, atype, arr_siz)
-	struct expr *l, *r;
-	byte;
-	int *atype, *arr_siz;
+static void subscriptable(struct expr *l, struct expr *r, int byte, int *atype, int *arr_siz)
 /* Tries to subscript l by r, returning type and array size for slices. */
 {
-	type= (l->type&T_TYPE)|byte;
+	int type= (l->type&T_TYPE)|byte;
 
 	if ( !(l->type&(T_ARR|T_NOTDECL) ) )
 		report("indexing on a non-array");
@@ -397,10 +400,7 @@ static void subscriptable(l, r, byte, atype, arr_siz)
 	*atype=type;
 }
 
-void check_param(aform, act, err)
-	struct par_list **aform;
-	struct expr *act;
-	int *err;
+void check_param(struct par_list **aform, struct expr *act, int *err)
 /* Test if formal parameter *aform corresponds with actual act.  Err returns
  * error status.  The aform hook is set to the next formal after the check.
  */
@@ -447,7 +447,7 @@ void check_param(aform, act, err)
 	*aform= form->pr_next;
 }
 
-void destroy(e) register struct expr *e;
+void destroy(struct expr *e)
 /* Opposite of making. */
 {
 	if (e!=nil) {

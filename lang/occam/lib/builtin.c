@@ -1,81 +1,66 @@
-/* $Id$ */
 /*
  * (c) copyright 1987 by the Vrije Universiteit, Amsterdam, The Netherlands.
  * See the copyright notice in the ACK home directory, in the file "Copyright".
  */
-
-/*	builtin.c - built in named processes */
+#include <errno.h>
+#include <stdlib.h>
+#include <string.h>
 #include "ocm_chan.h"
-#ifndef nil
-#define nil 0
-#endif
 
-extern int errno;
-
-static void nullterm(s) register char *s;
-/* Change Occam string to C string */
+static char *cstring(const char *s)
 {
-	len= (*s & 0377);
-	char *p;
-
-	while (--len>=0) {
-		p=s++;
-		*p = *s;
-	}
-	*s=0;
+    unsigned int len = (unsigned char)*s++;
+    char *result = malloc(len + 1);
+    if (result != NULL) {
+        memcpy(result, s, len);
+        result[len] = 0;
+    }
+    return result;
 }
 
-static void lenterm(s) register char *s;
-/* Change C string to Occam string */
+void b_open(char *mode, char *name, long *index)
 {
-	i=0;
-	c0, c1;
+    FILE *fp;
+    char *cmode, *cname;
+    int i, saved_errno;
 
-	c0=0;
-	do {
-		c1=s[i];
-		s[i++]=c0;
-		c0=c1;
-	} while (c0!=0);
-	*s= i-1;
+    for (i = 0; i < 20 && (file[i].f.flgs & C_F_INUSE); i++) {}
+    if (i == 20) {
+        *index = -EMFILE;
+        return;
+    }
+    cmode = cstring(mode);
+    cname = cstring(name);
+    if (cmode == NULL || cname == NULL) {
+        free(cmode);
+        free(cname);
+        *index = -ENOMEM;
+        return;
+    }
+    fp = fopen(cname, cmode);
+    saved_errno = errno;
+    free(cmode);
+    free(cname);
+    if (fp == NULL) {
+        *index = -saved_errno;
+    } else {
+        file[i].f.flgs = C_F_INUSE;
+        unix_file[i] = fp;
+        *index = i;
+    }
 }
 
-void b_open(mode, name, index) register char *mode, *name; long *index;
-/* PROC open(VAR index, VALUE name[], mode[])=	*/
+void b_close(long index)
 {
-	FILE *fp;
-	i;
-
-	nullterm(name);
-	nullterm(mode);
-
-	fp=fopen(name, mode);
-
-	lenterm(name);
-	lenterm(mode);
-
-	if (fp==nil)
-		*index= -errno;
-	else {
-		/* Find free file channel, there must be one free! */
-
-		for (i=0; (file[i].f.flgs&C_F_INUSE)!=0; i++) ;
-
-		file[i].f.flgs|=C_F_INUSE;
-		unix_file[i]=fp;
-		*index=i;
-	}
+    if (index < 0 || index >= 20 || !(file[index].f.flgs & C_F_INUSE)) {
+        fputs("Occam close: invalid file channel\n", stderr);
+        abort();
+    }
+    fclose(unix_file[index]);
+    file[index].f.flgs = 0;
 }
 
-void b_close(index) long index;
-/* PROC close(VALUE index)=	*/
+void b_exit(long code)
 {
-	fclose(unix_file[index]);
-	file[index].f.flgs&= ~C_F_INUSE;
-}
-
-void b_exit(code) long code;
-/* PROC exit(VALUE code)=	*/
-{
-	exit((int) code);
+    exit((int)code);
 }

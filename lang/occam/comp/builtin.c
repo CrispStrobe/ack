@@ -3,11 +3,12 @@
  * (c) copyright 1987 by the Vrije Universiteit, Amsterdam, The Netherlands.
  * See the copyright notice in the ACK home directory, in the file "Copyright".
  */
+#include "frontend.h"
 #include "symtab.h"
 #include "expr.h"
 #include "sizes.h"
 
-void init_builtins()
+void init_builtins(void)
 /* Insert all builtin names into the outermost symbol table (first statement
  * is sym_down() ).  Note that this table is never destroy()ed, so static
  * initializers may be used.

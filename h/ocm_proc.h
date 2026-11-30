@@ -9,6 +9,8 @@
  *      level routines
  *
  */
+#include <stdlib.h>
+#include <unistd.h>
 #include "ocm_parco.h"
 
 #ifndef ptrdiff	/* This type must be able to hold a pointer difference */
@@ -20,7 +22,7 @@
 #endif
 
 #define nil	0
-void *alloc(), free();
+void *alloc(unsigned size);
 
 typedef ptrdiff wordsize, identification;
 

@@ -3,6 +3,7 @@
  * (c) copyright 1987 by the Vrije Universiteit, Amsterdam, The Netherlands.
  * See the copyright notice in the ACK home directory, in the file "Copyright".
  */
+#include "frontend.h"
 #include "occam-em.h"
 #include "expr.h"
 #include "symtab.h"
@@ -10,12 +11,12 @@
 #include "Lpars.h"
 #include "code.h"
 
-extern err;
+extern int err;
 
-static void subscript();
 enum addr_val { address, value };
+static void subscript(struct expr *e, enum addr_val av);
 
-void code_val(e) register struct expr *e;
+void code_val(struct expr *e)
 /* Compile e for its value, which is put on the stack. */
 {
 	struct expr *left, *right;
@@ -140,7 +141,7 @@ void code_val(e) register struct expr *e;
 	}
 }
 
-static void subscript(e, av) register struct expr *e; enum addr_val av;
+static void subscript(struct expr *e, enum addr_val av)
 /* Produce code to compute the address or value of e->left[e->right] or
  * the address of e->left[e->right->left FOR e->right->right].
  */
@@ -148,6 +149,7 @@ static void subscript(e, av) register struct expr *e; enum addr_val av;
 	char *des;
 	struct expr *left;
 	struct expr *index;
+	int lsiz, offset;
 
 	code_addr(left=e->u.node.left);
 
@@ -221,7 +223,7 @@ static void subscript(e, av) register struct expr *e; enum addr_val av;
 	}
 }
 
-void code_addr(e) register struct expr *e;
+void code_addr(struct expr *e)
 /* The address of e is wat we want. */
 {
 	if (err) return;
@@ -261,10 +263,7 @@ void code_addr(e) register struct expr *e;
 	}
 }
 
-void code_bool(e, pos, T, F)
-	struct expr *e;
-	pos;
-	int *T, *F;
+void code_bool(struct expr *e, int pos, int *T, int *F)
 /* if e = pos then
 	fall through or jump to T;
    else
@@ -272,7 +271,7 @@ void code_bool(e, pos, T, F)
    fi
  */
 {
-	Default=0;
+	int Default=0;
 
 	if (err) return;
 
@@ -328,14 +327,14 @@ void code_bool(e, pos, T, F)
 	}
 }
 
-void code_assignment(e) register struct expr *e;
+void code_assignment(struct expr *e)
 /* e->left := e->right */
 {
 	struct expr *left=e->u.node.left;
 	struct expr *right=e->u.node.right;
 
 	if (left->type&T_ARR) {
-		siz=left->arr_siz;
+		int siz=left->arr_siz;
 
 		code_addr(right);
 		code_addr(left);
@@ -347,7 +346,7 @@ void code_assignment(e) register struct expr *e;
 	}
 }
 
-void code_input(e) register struct expr *e;
+void code_input(struct expr *e)
 /* Input one v from c ? v0; v1; ... */
 {
 	if (e==nil) {
@@ -367,7 +366,7 @@ void code_input(e) register struct expr *e;
 	}
 }
 
-void code_output(e) register struct expr *e;
+void code_output(struct expr *e)
 /* Output one e from c ? e0; e1; ... */
 {
 	if (e==nil) {
@@ -387,7 +386,7 @@ void code_output(e) register struct expr *e;
 	} 
 }
 
-void code_any(e, NO) register struct expr *e; int *NO;
+void code_any(struct expr *e, int *NO)
 /* Test if the channel (push address on stack) has input. If not so remove the
  * channel pointer and jump to NO.  Otherwise input values.
  */
@@ -413,7 +412,7 @@ void code_any(e, NO) register struct expr *e; int *NO;
 	asp(pz);
 }
 
-void code_void(e) register struct expr *e;
+void code_void(struct expr *e)
 /* Assignment, I/O, or procedure call. */
 {
 	if (err) return;
@@ -439,7 +438,7 @@ void code_void(e) register struct expr *e;
 		}
 		break;
 	case E_CALL: {
-		size=0;
+		int size=0;
 		struct expr_list *elp=e->u.call.c_args;
 		struct symbol *proc=e->u.call.c_proc->u.var;
 		struct par_list *pars=proc->s_info.proc.pars;
@@ -479,10 +478,10 @@ void code_void(e) register struct expr *e;
 	}
 }
 
-void prologue(proc) register struct symbol *proc;
+void prologue(struct symbol *proc)
 /* Open up the scope for a new proc definition. */
 {
-	static P=0;
+	static int P=0;
 
 	if (err) return;
 
@@ -494,7 +493,7 @@ void prologue(proc) register struct symbol *proc;
 	if (curr_level==1) fil();
 }
 
-void epilogue(proc) register struct symbol *proc;
+void epilogue(struct symbol *proc)
 /* Close the scope of a proc def. */
 {
 	if (err) return;
@@ -504,10 +503,7 @@ void epilogue(proc) register struct symbol *proc;
 	x_end(-min_offset);
 }
 
-void rep_init(v, e1, e2, r_info)
-	struct symbol *v;
-	struct expr *e1, *e2;
-	struct replicator *r_info;
+void rep_init(struct symbol *v, struct expr *e1, struct expr *e2, struct replicator *r_info)
 /* Compile v=[e1 FOR e2].  Info tells rep_test what decisions rep_init makes. */
 {
 	if (err) return;
@@ -533,10 +529,7 @@ void rep_init(v, e1, e2, r_info)
 	Label(new_label(&r_info->BEGIN));
 }
 
-void rep_test(v, e1, e2, r_info)
-	struct symbol *v;
-	struct expr *e1, *e2;
-	struct replicator *r_info;
+void rep_test(struct symbol *v, struct expr *e1, struct expr *e2, struct replicator *r_info)
 {
 	if (err) return;
 
@@ -571,7 +564,7 @@ void rep_test(v, e1, e2, r_info)
 	}
 }
 
-void chan_init(info, arr_siz) union type_info *info; int arr_siz;
+void chan_init(union type_info *info, int arr_siz)
 /* Garbage disposal unit for fresh channels. */
 {
 	if (err) return;
@@ -582,7 +575,7 @@ void chan_init(info, arr_siz) union type_info *info; int arr_siz;
 	asp(wz+pz);
 }
 
-void leader()
+void leader(void)
 {
 	init();
 	openfile((char *) nil);
@@ -591,7 +584,7 @@ void leader()
 	maxdes();
 }
 
-void header()
+void header(void)
 {
 	exp("main");
 	pro("main");
@@ -599,7 +592,7 @@ void header()
 	main_fil();
 }
 
-void trailer()
+void trailer(void)
 {
 	if (err)
 		meserr();

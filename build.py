@@ -37,6 +37,7 @@ export(
         "lang/basic/src+all",
         "lang/fortran/comp+all",
         "lang/m2/comp+all",
+        "lang/occam/comp+all",
         "lang/pc/comp+all",
         "util/ack+all",
         "util/amisc+all",

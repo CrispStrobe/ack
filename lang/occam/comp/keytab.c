@@ -4,6 +4,7 @@
  * See the copyright notice in the ACK home directory, in the file "Copyright".
  */
 /*		keytab.c		*/
+#include "frontend.h"
 # include "Lpars.h"
 # include <ctype.h>
 
@@ -27,7 +28,7 @@ KTAB keytab[] = {
 	{ PLACED,	"PLACED"   }, { PORT,		"PORT"	   },
 	{ PRI,		"PRI"	   }, { PROC,		"PROC"	   },
 	{ SEQ,		"SEQ"	   }, { SKIP,		"SKIP"	   },
-	{ TABLE,	"TABLE"	   }, { true,		"true"	   },
+	{ TABLE,	"TABLE"	   }, { TRUE,		"TRUE"	   },
 	{ VALUE,	"VALUE"	   }, { VAR,		"VAR"	   },
 	{ WAIT,		"WAIT"	   }, { WHILE,		"WHILE"	   },
 };
@@ -37,12 +38,12 @@ KTAB keytab[] = {
  *	if found the corresponding token number is returned,
  *	otherwise IDENTIFIER is the returned token number.
  */
-keyword(str) char *str;
+int keyword(char *str)
 {
 	int high= NKEYWORDS-1;
 	int low= 0;
 	int i, cmp;
-	char *lowerupper();
+	
 	char *key;
 
 	if ((key=lowerupper(str))==0) return IDENTIFIER;
@@ -57,7 +58,7 @@ keyword(str) char *str;
 	return low<=high ? keytab[i].k_token : IDENTIFIER;
 }
 
-char *lowerupper(str) register char *str;
+char * lowerupper(char *str)
 {
 	static char keyword[MAXKEYLEN+1];
 	char *key=keyword;
@@ -77,7 +78,7 @@ char *lowerupper(str) register char *str;
 	return *str==0 ? keyword : 0;
 }
 
-char *keyname(key) register int key;
+char * keyname(int key)
 {
 	KTAB *kp;
 

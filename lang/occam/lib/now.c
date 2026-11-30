@@ -1,8 +1,8 @@
 /* $Id$ */
-long now()
+#include <time.h>
+long now(void)
 {
 	extern int deadlock;
-	long time();
 
 	deadlock = 0;
 	return time((long *) 0);
