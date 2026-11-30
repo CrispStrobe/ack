@@ -9,7 +9,17 @@ Completed work needs linked evidence; an unchecked step is a proposal, not a
 support claim.
 
 **Current priority (2026-11-30): WebAssembly hosting for in-app and browser
-use.** Lane E now hosts C, Pascal, Modula-2 and ACK BASIC through the existing
+use.** The [CP/M execution continuation](doc/WASM-CPM-RUNNER-2026-11-30.md)
+adds a bounded application worker and explicit editor Run action. Clean source
+`0317e3c3`, reconciled with main `9f79aabb` and offline PR #55 through `848203c3`,
+passes local compiler, four-host execution and three-engine cold-offline gates.
+Its 45-file package and raw evidence are retained: 116 application executions
+and 252 runner controls across Node/Chromium/Firefox/WebKit, plus 21 actual
+cold-offline editor executions. Required remote CI and conditional main/default
+delivery remain pending in [PR #57](https://github.com/CrispStrobe/ack/pull/57).
+Mobile/webview qualification remains open.
+
+**Earlier compiler-only boundary:** Lane E hosts C, Pascal, Modula-2 and ACK BASIC through the existing
 `ack` driver, targeting CP/M at `-O0` and `-O1`. The
 [four-language continuation](doc/WASM-LANGUAGES-2026-11-30.md) records the
 candidate's exact source, package and delivery status. The hosted-compiler CI
@@ -564,8 +574,8 @@ execute in the native CP/M runner for output checks. That historical C result
 does not qualify the later language expansion, browser-side CP/M
 execution, mobile webviews, or offline startup.
 
-**Next scope:** finish the offline continuation's integration gate, extend
-browser qualification to mobile devices and embedded webviews, and expand
+**Next scope:** finish the combined offline/compiler/runner integration gate,
+extend browser qualification to mobile devices and embedded webviews, and expand
 application fixtures where concrete usage needs justify it.
 Keep this lane ahead of unrelated A4/B3 work unless a defect blocks the
 selected Wasm route. Browser execution of the emitted CP/M application remains
@@ -577,18 +587,20 @@ offline behavior and supported browsers are measured, not assumed.
 
 ### E4. Execute the emitted CP/M programs in a worker (scoped continuation)
 
-- [ ] Host the existing 8080 CP/M runner in WebAssembly with fresh per-run
+- [x] Host the existing 8080 CP/M runner in WebAssembly with fresh per-run
   memory, console and files, bounded instructions/output and parent-side
   timeout/cancellation.
-- [ ] Execute the native-qualified four-language artifacts in Node and
+- [x] Execute the native-qualified four-language artifacts in Node and
   desktop browser workers, with independent binary I/O, file and failure
   controls and source-bound receipts.
-- [ ] Add an explicit Run action to the packaged editor and verify it with
+- [x] Add an explicit Run action to the packaged editor and verify it with
   the existing compile/download and offline flows.
 
 The [CP/M execution continuation](doc/WASM-CPM-RUNNER-2026-11-30.md) tracks
-this separately from compiler hosting and the concurrently finishing offline
-PR #55. It reuses ACK's CPU/BIOS/BDOS implementation and project-owned startup
+the exact clean `0317e3c3` local qualification and preserved package, separately
+from compiler hosting and earlier offline PR #55 evidence. All three local
+steps above are complete; required remote full CI and integration remain
+pending in PR #57. It reuses ACK's CPU/BIOS/BDOS implementation and project-owned startup
 image. It is not EM interpretation, a WebAssembly application backend, a Z80
 core or broader CP/M compatibility. The same current Wasm priority and
 source-bound qualification policy apply.

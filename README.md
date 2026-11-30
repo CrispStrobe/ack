@@ -12,8 +12,10 @@ Linux/m68k, regression-tested compiler/runtime repairs, and downloadable
 CI-built packages. See the platform inventory and exact qualification levels
 below. The **four-language CP/M WebAssembly compiler** provides a JavaScript
 API and dedicated compiler workers for C, Pascal, Modula-2 and ACK BASIC.
-Start with the
-[download and embedding guide](doc/WASM.md) or the
+The current package also runs the emitted CP/M programs in bounded local
+workers and supports an explicit offline editor installation. Start with the
+[download and embedding guide](doc/WASM.md), the
+[CP/M runner qualification](doc/WASM-CPM-RUNNER-2026-11-30.md), or the
 [continuation report](doc/WASM-LANGUAGES-2026-11-30.md) for exact source,
 package and qualification status. WebAssembly application output remains
 roadmap work; target build definitions and hardware qualification are distinct.
@@ -27,11 +29,20 @@ roadmap work; target build definitions and hardware qualification are distinct.
 [Wasm compiler](doc/WASM.md) ·
 [four-language Wasm qualification](doc/WASM-LANGUAGES-2026-11-30.md) ·
 [offline compiler continuation](doc/WASM-OFFLINE-2026-11-30.md) ·
+[CP/M execution in Wasm](doc/WASM-CPM-RUNNER-2026-11-30.md) ·
 [historical C pilot qualification](doc/WASM-2026-11-30.md) ·
 [package/release guide](doc/RELEASING.md)
 
 **Current development priority:** host the existing ACK compiler in
-WebAssembly for in-app and browser use. The [four-language route](doc/WASM.md)
+WebAssembly for in-app and browser use. The [CP/M runner continuation](doc/WASM-CPM-RUNNER-2026-11-30.md)
+adds Compile/Run/Cancel to the packaged editor and a `createCpmRunner()` API.
+Clean source `0317e3c3` passes local execution in Node, Chromium, Firefox and
+WebKit, with 29 programs and 63 controls per host. Each browser also compiles
+and runs seven selected programs after a cold restart with the origin stopped.
+The qualified 45-file package is retained; required remote full CI and delivery
+remain pending in [PR #57](https://github.com/CrispStrobe/ack/pull/57).
+
+The earlier [four-language compiler route](doc/WASM.md)
 preserves the `ack` driver and emits existing CP/M `.COM` programs at `-O0`
 and `-O1`. Integrated main `92e02dc9` passes the hosted-compiler CI gate with 29 fixed
 cells in each of native ACK, Node and Chromium: 87 exact-output executions, 58 hosted/native byte
@@ -72,6 +83,12 @@ bound to its original revisions in the [earlier report](doc/WASM-2026-11-30.md).
   [API guide](doc/WASM.md) and
   [revision-bound qualification](doc/WASM-LANGUAGES-2026-11-30.md).
 
+- **Local CP/M execution:** a separate 8080 application worker, buffered console
+  input/output and ephemeral files, with instruction/output/file limits,
+  deadlines and cancellation. The packaged editor runs compiled artifacts
+  online or after verified offline installation. See the
+  [source-bound runner report](doc/WASM-CPM-RUNNER-2026-11-30.md) for measured
+  hosts and the existing C main-return-status limitation.
 - **Compiler and runtime improvements:** reviewed i386/m68k unsigned 64-bit
   conversions; C integer formatting, scanning, parsing, and constant handling;
   exact-rational decimal literal conversion and binary32/binary64 target rounding;

@@ -1,0 +1,4592 @@
+{
+  "archive": {
+    "bytes": 1515004,
+    "path": "evidence.tar.gz",
+    "sha256": "1992ea03ba5d0a5abc98c779871a6725fe9b20ebe22f80897c74bda5d7b00ce5"
+  },
+  "description": "Exact0317 final local qualification, retained programs and raw receipts; ownership and runner-probe folders also retain explicitly named failing-before diagnostics.",
+  "files": [
+    {
+      "bytes": 2820,
+      "path": "build-final.log",
+      "sha256": "e13b72e8da18ad5171bfdf574e7a0f9cf20b8db03b3ad4434415ff09ab660dcd"
+    },
+    {
+      "bytes": 485587,
+      "path": "build-receipt.json",
+      "sha256": "e144cd7a4d6497545bcf8677feb7bc5c2e5ad4a074855907b5b0b388c085ddce"
+    },
+    {
+      "bytes": 3,
+      "path": "check/browser-console.json",
+      "sha256": "37517e5f3dc66819f61f5a7bb8ace1921282415f10551d2defa5c3eb0985b570"
+    },
+    {
+      "bytes": 7396,
+      "path": "check/cases.json",
+      "sha256": "a94a63e5236b2d5da0ee72321bd804ecad83022c6730d54bb6d967d2f27afc1f"
+    },
+    {
+      "bytes": 21153,
+      "path": "check/chromium/basic-hello-O0.com",
+      "sha256": "a5837bc0767d54471d4ea7de1bf33cbcb4067062d523e92c2d1104d165b3f906"
+    },
+    {
+      "bytes": 21153,
+      "path": "check/chromium/basic-hello-O1.com",
+      "sha256": "a5837bc0767d54471d4ea7de1bf33cbcb4067062d523e92c2d1104d165b3f906"
+    },
+    {
+      "bytes": 21811,
+      "path": "check/chromium/basic-integers-O0.com",
+      "sha256": "d8ae2837fe65b9bcf3c3b6d08c7b50a76c4b1ae411bcad51450683030156b68d"
+    },
+    {
+      "bytes": 21811,
+      "path": "check/chromium/basic-integers-O1.com",
+      "sha256": "d8ae2837fe65b9bcf3c3b6d08c7b50a76c4b1ae411bcad51450683030156b68d"
+    },
+    {
+      "bytes": 21485,
+      "path": "check/chromium/basic-strings-O0.com",
+      "sha256": "c2e40c3f21124986e6081ee2621bb40e39f6d9dd4b39fa56756d39afbe6d04c8"
+    },
+    {
+      "bytes": 21485,
+      "path": "check/chromium/basic-strings-O1.com",
+      "sha256": "c2e40c3f21124986e6081ee2621bb40e39f6d9dd4b39fa56756d39afbe6d04c8"
+    },
+    {
+      "bytes": 21535,
+      "path": "check/chromium/basic-syntax-O0.com",
+      "sha256": "c9d69740665db23fbbdcbfc8c01e5780187f02607b2b06d0cbca28b4aeba24f1"
+    },
+    {
+      "bytes": 21535,
+      "path": "check/chromium/basic-syntax-O1.com",
+      "sha256": "c9d69740665db23fbbdcbfc8c01e5780187f02607b2b06d0cbca28b4aeba24f1"
+    },
+    {
+      "bytes": 5590,
+      "path": "check/chromium/changed-source-O0.com",
+      "sha256": "46b1572dac4c32e6926e472ba31c1a85d14eac40a04519200c08b040c7ab6485"
+    },
+    {
+      "bytes": 5586,
+      "path": "check/chromium/hello-O0.com",
+      "sha256": "8d479cd0b94cabd028226df49138d70d0c60b595d48064626a762623d508c7a4"
+    },
+    {
+      "bytes": 5586,
+      "path": "check/chromium/hello-O1.com",
+      "sha256": "8d479cd0b94cabd028226df49138d70d0c60b595d48064626a762623d508c7a4"
+    },
+    {
+      "bytes": 10214,
+      "path": "check/chromium/integers-O0.com",
+      "sha256": "8ff9be5732afc47cda9cc541da6999bcd2915db1d010af886c79f0cea81db764"
+    },
+    {
+      "bytes": 10214,
+      "path": "check/chromium/integers-O1.com",
+      "sha256": "8ff9be5732afc47cda9cc541da6999bcd2915db1d010af886c79f0cea81db764"
+    },
+    {
+      "bytes": 26161,
+      "path": "check/chromium/modula2-hello-O0.com",
+      "sha256": "7426b90f8352c6e87ecec28c3c77d446dfcc4160998976d5a5f61f0a812764a5"
+    },
+    {
+      "bytes": 26161,
+      "path": "check/chromium/modula2-hello-O1.com",
+      "sha256": "7426b90f8352c6e87ecec28c3c77d446dfcc4160998976d5a5f61f0a812764a5"
+    },
+    {
+      "bytes": 26545,
+      "path": "check/chromium/modula2-integers-O0.com",
+      "sha256": "ba52470648b9b6a2398bfb66d26f5057501b0de44c33911bbfe5997244c18595"
+    },
+    {
+      "bytes": 26545,
+      "path": "check/chromium/modula2-integers-O1.com",
+      "sha256": "ba52470648b9b6a2398bfb66d26f5057501b0de44c33911bbfe5997244c18595"
+    },
+    {
+      "bytes": 26271,
+      "path": "check/chromium/modula2-multiple-O0.com",
+      "sha256": "150498a4c44a2d59693c3369b88553a36c954e8e980a4f2b27b160574baeec5e"
+    },
+    {
+      "bytes": 26271,
+      "path": "check/chromium/modula2-multiple-O1.com",
+      "sha256": "150498a4c44a2d59693c3369b88553a36c954e8e980a4f2b27b160574baeec5e"
+    },
+    {
+      "bytes": 9615,
+      "path": "check/chromium/multiple-O0.com",
+      "sha256": "b5048c4edb4d3e5c7d68141f386caf475c19572e09bac6ca47d3b2cbedd02bfd"
+    },
+    {
+      "bytes": 9615,
+      "path": "check/chromium/multiple-O1.com",
+      "sha256": "b5048c4edb4d3e5c7d68141f386caf475c19572e09bac6ca47d3b2cbedd02bfd"
+    },
+    {
+      "bytes": 5082,
+      "path": "check/chromium/pascal-hello-O0.com",
+      "sha256": "cc9680b500c070fc4e1fe2c5810f75c9f221af6bda4d29c4f847633a8941c878"
+    },
+    {
+      "bytes": 5082,
+      "path": "check/chromium/pascal-hello-O1.com",
+      "sha256": "cc9680b500c070fc4e1fe2c5810f75c9f221af6bda4d29c4f847633a8941c878"
+    },
+    {
+      "bytes": 5873,
+      "path": "check/chromium/pascal-integers-O0.com",
+      "sha256": "f575051f050ff539b8780293f4cc60575c6d1cf95af041b6a5e739b255ee47ca"
+    },
+    {
+      "bytes": 5873,
+      "path": "check/chromium/pascal-integers-O1.com",
+      "sha256": "f575051f050ff539b8780293f4cc60575c6d1cf95af041b6a5e739b255ee47ca"
+    },
+    {
+      "bytes": 5298,
+      "path": "check/chromium/pascal-sets-O0.com",
+      "sha256": "3f3a22d986f20fe9a9e3ccabae47d99a5ca263d46950385304c4fe0ecab099ba"
+    },
+    {
+      "bytes": 5298,
+      "path": "check/chromium/pascal-sets-O1.com",
+      "sha256": "3f3a22d986f20fe9a9e3ccabae47d99a5ca263d46950385304c4fe0ecab099ba"
+    },
+    {
+      "bytes": 9609,
+      "path": "check/chromium/source-path-O0.com",
+      "sha256": "57527eabf512b886866594d60e1e19cd2e6c602f56e64bb3bd38c7fcd9274425"
+    },
+    {
+      "bytes": 9609,
+      "path": "check/chromium/source-path-O1.com",
+      "sha256": "57527eabf512b886866594d60e1e19cd2e6c602f56e64bb3bd38c7fcd9274425"
+    },
+    {
+      "bytes": 277,
+      "path": "check/native/basic-hello-O0/compile.json",
+      "sha256": "362ecc2098ceb22864fbd9a54cda90af483d7ca296440fb2dcd8d3ac329431f8"
+    },
+    {
+      "bytes": 459,
+      "path": "check/native/basic-hello-O0/execution.json",
+      "sha256": "612fb822aca3893db77c03a53e7fa770f2ac0df1363555c2357ac27089e1cd5f"
+    },
+    {
+      "bytes": 37,
+      "path": "check/native/basic-hello-O0/main.bas",
+      "sha256": "9e07cab5d2c70273630dd3d86aede8833faa5f915b34fe6a69ca08f31b3b58cc"
+    },
+    {
+      "bytes": 1084,
+      "path": "check/native/basic-hello-O0/main.o",
+      "sha256": "9e2cd92d54ffaef17c545a4f81d396e55eb8b5e8e675d279e376afb45ce8b77d"
+    },
+    {
+      "bytes": 21153,
+      "path": "check/native/basic-hello-O0/program.com",
+      "sha256": "a5837bc0767d54471d4ea7de1bf33cbcb4067062d523e92c2d1104d165b3f906"
+    },
+    {
+      "bytes": 276,
+      "path": "check/native/basic-hello-O1/compile.json",
+      "sha256": "7d24bfdbdccee2844bf578ea91587d85448dacfc325b21bda11fdcc49c04c816"
+    },
+    {
+      "bytes": 459,
+      "path": "check/native/basic-hello-O1/execution.json",
+      "sha256": "9ae1dd9ed34532772492195d349f244e260025010a94f57e1398a9ad6efbf22c"
+    },
+    {
+      "bytes": 37,
+      "path": "check/native/basic-hello-O1/main.bas",
+      "sha256": "9e07cab5d2c70273630dd3d86aede8833faa5f915b34fe6a69ca08f31b3b58cc"
+    },
+    {
+      "bytes": 1084,
+      "path": "check/native/basic-hello-O1/main.o",
+      "sha256": "9e2cd92d54ffaef17c545a4f81d396e55eb8b5e8e675d279e376afb45ce8b77d"
+    },
+    {
+      "bytes": 21153,
+      "path": "check/native/basic-hello-O1/program.com",
+      "sha256": "a5837bc0767d54471d4ea7de1bf33cbcb4067062d523e92c2d1104d165b3f906"
+    },
+    {
+      "bytes": 278,
+      "path": "check/native/basic-integers-O0/compile.json",
+      "sha256": "5a1015526e9bb34073432ae71b48bfb8c2552c016cc1fb02127cb13701823565"
+    },
+    {
+      "bytes": 495,
+      "path": "check/native/basic-integers-O0/execution.json",
+      "sha256": "e430f04535a83864d6237f3eee8152d0e9eb976d98b0dd4c38361b2c0df09032"
+    },
+    {
+      "bytes": 348,
+      "path": "check/native/basic-integers-O0/main.bas",
+      "sha256": "a4d5495068a34aef33ba1c1e91b12615aee816c51cb3ae7d79b36c64fee16d98"
+    },
+    {
+      "bytes": 2787,
+      "path": "check/native/basic-integers-O0/main.o",
+      "sha256": "f31311acfad6f8fa54fcd1e990eb3bb301e5467189df5d49592b689543b47ead"
+    },
+    {
+      "bytes": 21811,
+      "path": "check/native/basic-integers-O0/program.com",
+      "sha256": "d8ae2837fe65b9bcf3c3b6d08c7b50a76c4b1ae411bcad51450683030156b68d"
+    },
+    {
+      "bytes": 278,
+      "path": "check/native/basic-integers-O1/compile.json",
+      "sha256": "b31767b25d1c3573331653e77f7cc05f8a72b88667e8bf1b90bd0823993ce438"
+    },
+    {
+      "bytes": 495,
+      "path": "check/native/basic-integers-O1/execution.json",
+      "sha256": "f320fe049e2d44f701b12bc1ee53d96ca424a6dc2956a6665c5167a7ed7cf962"
+    },
+    {
+      "bytes": 348,
+      "path": "check/native/basic-integers-O1/main.bas",
+      "sha256": "a4d5495068a34aef33ba1c1e91b12615aee816c51cb3ae7d79b36c64fee16d98"
+    },
+    {
+      "bytes": 2787,
+      "path": "check/native/basic-integers-O1/main.o",
+      "sha256": "f31311acfad6f8fa54fcd1e990eb3bb301e5467189df5d49592b689543b47ead"
+    },
+    {
+      "bytes": 21811,
+      "path": "check/native/basic-integers-O1/program.com",
+      "sha256": "d8ae2837fe65b9bcf3c3b6d08c7b50a76c4b1ae411bcad51450683030156b68d"
+    },
+    {
+      "bytes": 278,
+      "path": "check/native/basic-strings-O0/compile.json",
+      "sha256": "1502dd4312f7adb5067bf9a50f67dc10f098a155191ca0b540eed7d956c2d029"
+    },
+    {
+      "bytes": 481,
+      "path": "check/native/basic-strings-O0/execution.json",
+      "sha256": "e45ce111c255bc2f1023cdaa5da1c84a209b699878056d46b4055a170e433c49"
+    },
+    {
+      "bytes": 168,
+      "path": "check/native/basic-strings-O0/main.bas",
+      "sha256": "146a9a9e4f9b2b411c3dac8d17849fbf89ad76a7f0b542b798fa00c4dfbfa42d"
+    },
+    {
+      "bytes": 1958,
+      "path": "check/native/basic-strings-O0/main.o",
+      "sha256": "779188248f4d9572cee7726120c042c9feb5212e358f21f609e66392cb5ed41a"
+    },
+    {
+      "bytes": 21485,
+      "path": "check/native/basic-strings-O0/program.com",
+      "sha256": "c2e40c3f21124986e6081ee2621bb40e39f6d9dd4b39fa56756d39afbe6d04c8"
+    },
+    {
+      "bytes": 278,
+      "path": "check/native/basic-strings-O1/compile.json",
+      "sha256": "4fc4979840be2ba94c5192cba2d02f848f9d11caad0a75111cc70049ed6a4e13"
+    },
+    {
+      "bytes": 482,
+      "path": "check/native/basic-strings-O1/execution.json",
+      "sha256": "7a95022e41cb65352c909cc300174aca2c94a04e42515834381f00fdb410781f"
+    },
+    {
+      "bytes": 168,
+      "path": "check/native/basic-strings-O1/main.bas",
+      "sha256": "146a9a9e4f9b2b411c3dac8d17849fbf89ad76a7f0b542b798fa00c4dfbfa42d"
+    },
+    {
+      "bytes": 1958,
+      "path": "check/native/basic-strings-O1/main.o",
+      "sha256": "779188248f4d9572cee7726120c042c9feb5212e358f21f609e66392cb5ed41a"
+    },
+    {
+      "bytes": 21485,
+      "path": "check/native/basic-strings-O1/program.com",
+      "sha256": "c2e40c3f21124986e6081ee2621bb40e39f6d9dd4b39fa56756d39afbe6d04c8"
+    },
+    {
+      "bytes": 453,
+      "path": "check/native/basic-syntax-O0/compile.json",
+      "sha256": "0d7cd653697b0c0ece2a4fe78c1e8c058e054b8a93e7cb8daac1a52a5cb3f297"
+    },
+    {
+      "bytes": 487,
+      "path": "check/native/basic-syntax-O0/execution.json",
+      "sha256": "872ddf2ffde633da36a70f008ad2243fcefc9c06c2b3931f2ec1205d00a11bb4"
+    },
+    {
+      "bytes": 380,
+      "path": "check/native/basic-syntax-O0/main.bas",
+      "sha256": "26617bb0d55dcc40ba1d4e66f1ed696dce87908472f78f6b4eb6c4531791edd2"
+    },
+    {
+      "bytes": 1862,
+      "path": "check/native/basic-syntax-O0/main.o",
+      "sha256": "68ea0319fcd4283045fb7fedba71d70d60ed2e0b003792cd5108a2d4222434b7"
+    },
+    {
+      "bytes": 21535,
+      "path": "check/native/basic-syntax-O0/program.com",
+      "sha256": "c9d69740665db23fbbdcbfc8c01e5780187f02607b2b06d0cbca28b4aeba24f1"
+    },
+    {
+      "bytes": 452,
+      "path": "check/native/basic-syntax-O1/compile.json",
+      "sha256": "a7326bf7f9867a42b04f1d2b5ed497937aeaff93ba32bbabed954cb35164bf90"
+    },
+    {
+      "bytes": 487,
+      "path": "check/native/basic-syntax-O1/execution.json",
+      "sha256": "7edfd200d8940520be29c6cb400b1264024654cdc1bce29c4bbe05e3ab156033"
+    },
+    {
+      "bytes": 380,
+      "path": "check/native/basic-syntax-O1/main.bas",
+      "sha256": "26617bb0d55dcc40ba1d4e66f1ed696dce87908472f78f6b4eb6c4531791edd2"
+    },
+    {
+      "bytes": 1862,
+      "path": "check/native/basic-syntax-O1/main.o",
+      "sha256": "68ea0319fcd4283045fb7fedba71d70d60ed2e0b003792cd5108a2d4222434b7"
+    },
+    {
+      "bytes": 21535,
+      "path": "check/native/basic-syntax-O1/program.com",
+      "sha256": "c9d69740665db23fbbdcbfc8c01e5780187f02607b2b06d0cbca28b4aeba24f1"
+    },
+    {
+      "bytes": 276,
+      "path": "check/native/changed-source-O0/compile.json",
+      "sha256": "895693449c752b5edfe80f7b081526d0d61dd8e7c5b780f281bb6d390689e79b"
+    },
+    {
+      "bytes": 462,
+      "path": "check/native/changed-source-O0/execution.json",
+      "sha256": "d830a766c5f18306a54a9202b51dc42ec186be963391fcd0a8df9db051b49c4a"
+    },
+    {
+      "bytes": 76,
+      "path": "check/native/changed-source-O0/main.c",
+      "sha256": "dae42f9928a94ba35e88ce6d558a27b520bf413df87bc50904842fc808b752b9"
+    },
+    {
+      "bytes": 333,
+      "path": "check/native/changed-source-O0/main.o",
+      "sha256": "09628ae8f642eef16e6690d33d2a8504440de0900425afc0a52d2d8d39a57566"
+    },
+    {
+      "bytes": 5590,
+      "path": "check/native/changed-source-O0/program.com",
+      "sha256": "46b1572dac4c32e6926e472ba31c1a85d14eac40a04519200c08b040c7ab6485"
+    },
+    {
+      "bytes": 276,
+      "path": "check/native/hello-O0/compile.json",
+      "sha256": "3122c084f65bf43728fd6287a42a8764ab6d357b2b77c25f7cadb67ee844d20d"
+    },
+    {
+      "bytes": 441,
+      "path": "check/native/hello-O0/execution.json",
+      "sha256": "6d0aa227f8a275b989cfee8d37c49a1874c9e51d33a57dc7e55caf4dfa7a6480"
+    },
+    {
+      "bytes": 81,
+      "path": "check/native/hello-O0/main.c",
+      "sha256": "bb11109424fef6bd970b3e0561be71ecdf1e2eae32b22b20c3b908ec0dc13efa"
+    },
+    {
+      "bytes": 329,
+      "path": "check/native/hello-O0/main.o",
+      "sha256": "e017689dc57cf9adf8f61f9089d07955179aeaa1a5a1bc30bbdd8ed8cb32ce79"
+    },
+    {
+      "bytes": 5586,
+      "path": "check/native/hello-O0/program.com",
+      "sha256": "8d479cd0b94cabd028226df49138d70d0c60b595d48064626a762623d508c7a4"
+    },
+    {
+      "bytes": 276,
+      "path": "check/native/hello-O1/compile.json",
+      "sha256": "9bbb7404355d728758574cd0c31acf869331099e3528694492092ee921e4d3f0"
+    },
+    {
+      "bytes": 440,
+      "path": "check/native/hello-O1/execution.json",
+      "sha256": "e7af73998affa2a6a62841b0413f1fc1e18ac13aee7535ce8a9ea4c941d15993"
+    },
+    {
+      "bytes": 81,
+      "path": "check/native/hello-O1/main.c",
+      "sha256": "bb11109424fef6bd970b3e0561be71ecdf1e2eae32b22b20c3b908ec0dc13efa"
+    },
+    {
+      "bytes": 329,
+      "path": "check/native/hello-O1/main.o",
+      "sha256": "e017689dc57cf9adf8f61f9089d07955179aeaa1a5a1bc30bbdd8ed8cb32ce79"
+    },
+    {
+      "bytes": 5586,
+      "path": "check/native/hello-O1/program.com",
+      "sha256": "8d479cd0b94cabd028226df49138d70d0c60b595d48064626a762623d508c7a4"
+    },
+    {
+      "bytes": 275,
+      "path": "check/native/integers-O0/compile.json",
+      "sha256": "6d962fb6d004d9297539b143b05f004c16a08a8a6b721c5af5f3c5db3cfa9431"
+    },
+    {
+      "bytes": 498,
+      "path": "check/native/integers-O0/execution.json",
+      "sha256": "6a896b971559433590fb014867d469f3a05d39c59df01e56dbddcbd43bc2b2f6"
+    },
+    {
+      "bytes": 546,
+      "path": "check/native/integers-O0/main.c",
+      "sha256": "bcdf148d70c87a44b1bab64137a2d3c93bbcdf89650aff0f4379c0f26a2986b8"
+    },
+    {
+      "bytes": 1443,
+      "path": "check/native/integers-O0/main.o",
+      "sha256": "3d543055b870828c883fcecb942c428139c534acb15136f75d582a58d2891d73"
+    },
+    {
+      "bytes": 10214,
+      "path": "check/native/integers-O0/program.com",
+      "sha256": "8ff9be5732afc47cda9cc541da6999bcd2915db1d010af886c79f0cea81db764"
+    },
+    {
+      "bytes": 276,
+      "path": "check/native/integers-O1/compile.json",
+      "sha256": "0b7dd189e4687689d5d6587f4f5dd2049d7480c3c6f31cabdb2a10b2d26c25c1"
+    },
+    {
+      "bytes": 498,
+      "path": "check/native/integers-O1/execution.json",
+      "sha256": "ba42ac65f7e1e685099b03be3603961292917777ff3e0e30a06a1dfe9565495a"
+    },
+    {
+      "bytes": 546,
+      "path": "check/native/integers-O1/main.c",
+      "sha256": "bcdf148d70c87a44b1bab64137a2d3c93bbcdf89650aff0f4379c0f26a2986b8"
+    },
+    {
+      "bytes": 1443,
+      "path": "check/native/integers-O1/main.o",
+      "sha256": "3d543055b870828c883fcecb942c428139c534acb15136f75d582a58d2891d73"
+    },
+    {
+      "bytes": 10214,
+      "path": "check/native/integers-O1/program.com",
+      "sha256": "8ff9be5732afc47cda9cc541da6999bcd2915db1d010af886c79f0cea81db764"
+    },
+    {
+      "bytes": 277,
+      "path": "check/native/modula2-hello-O0/compile.json",
+      "sha256": "d0df6d0b65214252bf19cc928c87f529b274b870bcb8cc9bf7f1750a99dc8fda"
+    },
+    {
+      "bytes": 470,
+      "path": "check/native/modula2-hello-O0/execution.json",
+      "sha256": "fd351ef5d8f0bf2aa687ddc8b5711bd75189824d44db85dc5e775234521ae328"
+    },
+    {
+      "bytes": 119,
+      "path": "check/native/modula2-hello-O0/main.mod",
+      "sha256": "b77deb4d6dd3afea10ffb23834a909a64207c5632ac9d25b8f4eab6c301e2691"
+    },
+    {
+      "bytes": 626,
+      "path": "check/native/modula2-hello-O0/main.o",
+      "sha256": "4531e68b99b567c4eb57f44b3692f39604a098299a9fed1ed0e2b349b947d12e"
+    },
+    {
+      "bytes": 26161,
+      "path": "check/native/modula2-hello-O0/program.com",
+      "sha256": "7426b90f8352c6e87ecec28c3c77d446dfcc4160998976d5a5f61f0a812764a5"
+    },
+    {
+      "bytes": 277,
+      "path": "check/native/modula2-hello-O1/compile.json",
+      "sha256": "ef3cd2294543c6e7892ef4dd845df4a16d7233adba642c514ef67b0fa18863ec"
+    },
+    {
+      "bytes": 470,
+      "path": "check/native/modula2-hello-O1/execution.json",
+      "sha256": "029636dbbe1940b5463ede3a7fe11021ad457fd199eba5d28f8cfcc6d2d7146f"
+    },
+    {
+      "bytes": 119,
+      "path": "check/native/modula2-hello-O1/main.mod",
+      "sha256": "b77deb4d6dd3afea10ffb23834a909a64207c5632ac9d25b8f4eab6c301e2691"
+    },
+    {
+      "bytes": 626,
+      "path": "check/native/modula2-hello-O1/main.o",
+      "sha256": "4531e68b99b567c4eb57f44b3692f39604a098299a9fed1ed0e2b349b947d12e"
+    },
+    {
+      "bytes": 26161,
+      "path": "check/native/modula2-hello-O1/program.com",
+      "sha256": "7426b90f8352c6e87ecec28c3c77d446dfcc4160998976d5a5f61f0a812764a5"
+    },
+    {
+      "bytes": 346,
+      "path": "check/native/modula2-integers-O0/compile.json",
+      "sha256": "dd51ddcc56083f0aab3402dbb3e5ecd0af21c6bc4d96e2bb781428e5eaf61b62"
+    },
+    {
+      "bytes": 499,
+      "path": "check/native/modula2-integers-O0/execution.json",
+      "sha256": "594d847bcdd473fc5009b6b3616bb81fd8bee54d4626766fbe5f7a60293742f2"
+    },
+    {
+      "bytes": 612,
+      "path": "check/native/modula2-integers-O0/main.mod",
+      "sha256": "12e074cb6001fdf88838f17bbd29c9559b734ef75605229073d7afacf99a5211"
+    },
+    {
+      "bytes": 1915,
+      "path": "check/native/modula2-integers-O0/main.o",
+      "sha256": "a665154ea8aa2d148a76ad6281f15e02b04843544d872ec665e060132844b34d"
+    },
+    {
+      "bytes": 26545,
+      "path": "check/native/modula2-integers-O0/program.com",
+      "sha256": "ba52470648b9b6a2398bfb66d26f5057501b0de44c33911bbfe5997244c18595"
+    },
+    {
+      "bytes": 347,
+      "path": "check/native/modula2-integers-O1/compile.json",
+      "sha256": "edb5a35423e9a4c0d87c1a3691e9aefeca6f3e3ce8d02b55e2ab41d6f749c0e5"
+    },
+    {
+      "bytes": 500,
+      "path": "check/native/modula2-integers-O1/execution.json",
+      "sha256": "49f3acc505c6dd0e7700dbb3b6b56f4fed291f2a9d23089d1e03b4d7cd728b25"
+    },
+    {
+      "bytes": 612,
+      "path": "check/native/modula2-integers-O1/main.mod",
+      "sha256": "12e074cb6001fdf88838f17bbd29c9559b734ef75605229073d7afacf99a5211"
+    },
+    {
+      "bytes": 1915,
+      "path": "check/native/modula2-integers-O1/main.o",
+      "sha256": "a665154ea8aa2d148a76ad6281f15e02b04843544d872ec665e060132844b34d"
+    },
+    {
+      "bytes": 26545,
+      "path": "check/native/modula2-integers-O1/program.com",
+      "sha256": "ba52470648b9b6a2398bfb66d26f5057501b0de44c33911bbfe5997244c18595"
+    },
+    {
+      "bytes": 87,
+      "path": "check/native/modula2-multiple-O0/Values.def",
+      "sha256": "c2abde9af63911e6a57b75baf4b305582b711ecc1d4201d533d0baf87b186a8a"
+    },
+    {
+      "bytes": 138,
+      "path": "check/native/modula2-multiple-O0/Values.mod",
+      "sha256": "155688520a50a089b8870b54289504befbf6ca4e2947bd7b97bc5b5c92bcc84e"
+    },
+    {
+      "bytes": 506,
+      "path": "check/native/modula2-multiple-O0/Values.o",
+      "sha256": "920f61b41ab9eebbe01182d37d5390f323c9d53f90572f8068ce97b0b83b5f66"
+    },
+    {
+      "bytes": 296,
+      "path": "check/native/modula2-multiple-O0/compile.json",
+      "sha256": "b50048e833dc0cfe4ffee14cf605bde4c8aba47d8dfa6f339f084934b61bc2b8"
+    },
+    {
+      "bytes": 468,
+      "path": "check/native/modula2-multiple-O0/execution.json",
+      "sha256": "0b519af1f4ad8bd80642d82d1f5a16ef7ec2f978fedd8bbf9c423797ba15d5ec"
+    },
+    {
+      "bytes": 189,
+      "path": "check/native/modula2-multiple-O0/main.mod",
+      "sha256": "eb4e9ba3bfa468c861eb75a0d7a90b47b1dd293637c2c05ce25032595edbac0c"
+    },
+    {
+      "bytes": 844,
+      "path": "check/native/modula2-multiple-O0/main.o",
+      "sha256": "bf5ae4ac5968d05c96937b3454739af176f81e15ada1c9433bb1784d3a0ebe65"
+    },
+    {
+      "bytes": 26271,
+      "path": "check/native/modula2-multiple-O0/program.com",
+      "sha256": "150498a4c44a2d59693c3369b88553a36c954e8e980a4f2b27b160574baeec5e"
+    },
+    {
+      "bytes": 87,
+      "path": "check/native/modula2-multiple-O1/Values.def",
+      "sha256": "c2abde9af63911e6a57b75baf4b305582b711ecc1d4201d533d0baf87b186a8a"
+    },
+    {
+      "bytes": 138,
+      "path": "check/native/modula2-multiple-O1/Values.mod",
+      "sha256": "155688520a50a089b8870b54289504befbf6ca4e2947bd7b97bc5b5c92bcc84e"
+    },
+    {
+      "bytes": 506,
+      "path": "check/native/modula2-multiple-O1/Values.o",
+      "sha256": "920f61b41ab9eebbe01182d37d5390f323c9d53f90572f8068ce97b0b83b5f66"
+    },
+    {
+      "bytes": 296,
+      "path": "check/native/modula2-multiple-O1/compile.json",
+      "sha256": "e49eb0ad304b3019b29a0721454d77d1ce245b3dc384c974ba06463d29fe9d42"
+    },
+    {
+      "bytes": 467,
+      "path": "check/native/modula2-multiple-O1/execution.json",
+      "sha256": "7232e99d6c2e26fb267e298c4c87e0f971684b8a4e736e147c1df445d6305de9"
+    },
+    {
+      "bytes": 189,
+      "path": "check/native/modula2-multiple-O1/main.mod",
+      "sha256": "eb4e9ba3bfa468c861eb75a0d7a90b47b1dd293637c2c05ce25032595edbac0c"
+    },
+    {
+      "bytes": 844,
+      "path": "check/native/modula2-multiple-O1/main.o",
+      "sha256": "bf5ae4ac5968d05c96937b3454739af176f81e15ada1c9433bb1784d3a0ebe65"
+    },
+    {
+      "bytes": 26271,
+      "path": "check/native/modula2-multiple-O1/program.com",
+      "sha256": "150498a4c44a2d59693c3369b88553a36c954e8e980a4f2b27b160574baeec5e"
+    },
+    {
+      "bytes": 295,
+      "path": "check/native/multiple-O0/compile.json",
+      "sha256": "bb9d646d4c26aeb299c5e2f32b05cd6ab1c1089c0c2fc9b8f1dd4fe54ea48070"
+    },
+    {
+      "bytes": 456,
+      "path": "check/native/multiple-O0/execution.json",
+      "sha256": "205cc648d0827e453c362e3e0abe0d9fab12bf80fe130f341085ad4465e86794"
+    },
+    {
+      "bytes": 116,
+      "path": "check/native/multiple-O0/include/value.h",
+      "sha256": "5450353ca169f5ea90d0063de17e98aa08ea9dc0252e119cdffd2eecb2673ee9"
+    },
+    {
+      "bytes": 95,
+      "path": "check/native/multiple-O0/lib/value.c",
+      "sha256": "20aa0fc6648a3f9a0487eac36ea05efe0993e93b7210b727c096ee7eb74be21b"
+    },
+    {
+      "bytes": 163,
+      "path": "check/native/multiple-O0/main.c",
+      "sha256": "f508cd602cf9119f9db7d9cadf1a72f1a094553132b2d619a88d5713f05dfbee"
+    },
+    {
+      "bytes": 401,
+      "path": "check/native/multiple-O0/main.o",
+      "sha256": "bfbed82bc58e3fb89298ee6991b8c7779c89668e1285f81e54ac3eb53f2d30a2"
+    },
+    {
+      "bytes": 9615,
+      "path": "check/native/multiple-O0/program.com",
+      "sha256": "b5048c4edb4d3e5c7d68141f386caf475c19572e09bac6ca47d3b2cbedd02bfd"
+    },
+    {
+      "bytes": 277,
+      "path": "check/native/multiple-O0/value.o",
+      "sha256": "9376db8e067ac7f67991088a812852a499298ca457f663c7480b78fb67f7af7c"
+    },
+    {
+      "bytes": 295,
+      "path": "check/native/multiple-O1/compile.json",
+      "sha256": "a73dd779a48abc4a22fa1662bd1f8dc57c6cef226abad961b25d927ff7f41c76"
+    },
+    {
+      "bytes": 456,
+      "path": "check/native/multiple-O1/execution.json",
+      "sha256": "2d95c8edb77d1c8f247017e9b945540ad2a2514b4761d65230cff94145370c2f"
+    },
+    {
+      "bytes": 116,
+      "path": "check/native/multiple-O1/include/value.h",
+      "sha256": "5450353ca169f5ea90d0063de17e98aa08ea9dc0252e119cdffd2eecb2673ee9"
+    },
+    {
+      "bytes": 95,
+      "path": "check/native/multiple-O1/lib/value.c",
+      "sha256": "20aa0fc6648a3f9a0487eac36ea05efe0993e93b7210b727c096ee7eb74be21b"
+    },
+    {
+      "bytes": 163,
+      "path": "check/native/multiple-O1/main.c",
+      "sha256": "f508cd602cf9119f9db7d9cadf1a72f1a094553132b2d619a88d5713f05dfbee"
+    },
+    {
+      "bytes": 401,
+      "path": "check/native/multiple-O1/main.o",
+      "sha256": "bfbed82bc58e3fb89298ee6991b8c7779c89668e1285f81e54ac3eb53f2d30a2"
+    },
+    {
+      "bytes": 9615,
+      "path": "check/native/multiple-O1/program.com",
+      "sha256": "b5048c4edb4d3e5c7d68141f386caf475c19572e09bac6ca47d3b2cbedd02bfd"
+    },
+    {
+      "bytes": 277,
+      "path": "check/native/multiple-O1/value.o",
+      "sha256": "9376db8e067ac7f67991088a812852a499298ca457f663c7480b78fb67f7af7c"
+    },
+    {
+      "bytes": 276,
+      "path": "check/native/pascal-hello-O0/compile.json",
+      "sha256": "d487973bc27c71a0c28cfb4f9116a418eedefb5c1c53ccabd1a8548cb7ed3f95"
+    },
+    {
+      "bytes": 463,
+      "path": "check/native/pascal-hello-O0/execution.json",
+      "sha256": "417dbcbe4ecf5d60d5b13469d414c3cbf286be8a5dc39c598b9896b130abd133"
+    },
+    {
+      "bytes": 646,
+      "path": "check/native/pascal-hello-O0/main.o",
+      "sha256": "2683e295eca8c92333749a023c1f8fcba4c66c66764d774816a1f04d83286284"
+    },
+    {
+      "bytes": 67,
+      "path": "check/native/pascal-hello-O0/main.p",
+      "sha256": "2f17aac4ec9b6accc50b45d8ef624fca34f715327da62647180df5c188c87b8e"
+    },
+    {
+      "bytes": 5082,
+      "path": "check/native/pascal-hello-O0/program.com",
+      "sha256": "cc9680b500c070fc4e1fe2c5810f75c9f221af6bda4d29c4f847633a8941c878"
+    },
+    {
+      "bytes": 276,
+      "path": "check/native/pascal-hello-O1/compile.json",
+      "sha256": "c155821ecb2ec23d1cd1c8ab010bab26e1a94ec6efc721fd4d3e231d7837961d"
+    },
+    {
+      "bytes": 463,
+      "path": "check/native/pascal-hello-O1/execution.json",
+      "sha256": "b8311cc1d140c2296687fc68b2d1e06e289ce3c61280075b5adfc238de34599b"
+    },
+    {
+      "bytes": 646,
+      "path": "check/native/pascal-hello-O1/main.o",
+      "sha256": "2683e295eca8c92333749a023c1f8fcba4c66c66764d774816a1f04d83286284"
+    },
+    {
+      "bytes": 67,
+      "path": "check/native/pascal-hello-O1/main.p",
+      "sha256": "2f17aac4ec9b6accc50b45d8ef624fca34f715327da62647180df5c188c87b8e"
+    },
+    {
+      "bytes": 5082,
+      "path": "check/native/pascal-hello-O1/program.com",
+      "sha256": "cc9680b500c070fc4e1fe2c5810f75c9f221af6bda4d29c4f847633a8941c878"
+    },
+    {
+      "bytes": 276,
+      "path": "check/native/pascal-integers-O0/compile.json",
+      "sha256": "19561e68e063773527e576ef2b85d1c89e70430fbea0d9867b54801d4ffd9816"
+    },
+    {
+      "bytes": 493,
+      "path": "check/native/pascal-integers-O0/execution.json",
+      "sha256": "b8a0eb89820dc4398de667fd4fb918eccd73c84dc28913fce4635b9c9028ab9d"
+    },
+    {
+      "bytes": 1999,
+      "path": "check/native/pascal-integers-O0/main.o",
+      "sha256": "b4ef0e681c087f7fcfedcd6951a7d336b292fb07c8ff9efea57fd0bf023275ef"
+    },
+    {
+      "bytes": 515,
+      "path": "check/native/pascal-integers-O0/main.p",
+      "sha256": "6ed983f2532734f9c45cb652e91cbbd02d80abf7ade5a15c9508c527a2c70f96"
+    },
+    {
+      "bytes": 5873,
+      "path": "check/native/pascal-integers-O0/program.com",
+      "sha256": "f575051f050ff539b8780293f4cc60575c6d1cf95af041b6a5e739b255ee47ca"
+    },
+    {
+      "bytes": 275,
+      "path": "check/native/pascal-integers-O1/compile.json",
+      "sha256": "a63bd8190d44a6afe85b919b8868476a84b3aab5639cea4631ebb3c63c7714a0"
+    },
+    {
+      "bytes": 493,
+      "path": "check/native/pascal-integers-O1/execution.json",
+      "sha256": "841d401dcce4332960ab92945d287bd5592277c78b7ec585b8b8cc19634cf4c5"
+    },
+    {
+      "bytes": 1999,
+      "path": "check/native/pascal-integers-O1/main.o",
+      "sha256": "b4ef0e681c087f7fcfedcd6951a7d336b292fb07c8ff9efea57fd0bf023275ef"
+    },
+    {
+      "bytes": 515,
+      "path": "check/native/pascal-integers-O1/main.p",
+      "sha256": "6ed983f2532734f9c45cb652e91cbbd02d80abf7ade5a15c9508c527a2c70f96"
+    },
+    {
+      "bytes": 5873,
+      "path": "check/native/pascal-integers-O1/program.com",
+      "sha256": "f575051f050ff539b8780293f4cc60575c6d1cf95af041b6a5e739b255ee47ca"
+    },
+    {
+      "bytes": 277,
+      "path": "check/native/pascal-sets-O0/compile.json",
+      "sha256": "1c52b59737a6de8d66dd8b09c121c1e93345bead971b797b4a23f25c06a36eaf"
+    },
+    {
+      "bytes": 474,
+      "path": "check/native/pascal-sets-O0/execution.json",
+      "sha256": "9db9a47075ff2b27bcf33600bfdd576089082580c84baedc36201f94ead0fd1a"
+    },
+    {
+      "bytes": 1312,
+      "path": "check/native/pascal-sets-O0/main.o",
+      "sha256": "f1670d29edbc6208d6d7e19c441e0f94a03eea79dbbed1f989dd0ce9998422a1"
+    },
+    {
+      "bytes": 357,
+      "path": "check/native/pascal-sets-O0/main.pas",
+      "sha256": "fb9e7fb07439e879f7bb0be8c16e01f09e3c74f48db7506bba67d2f4307d29de"
+    },
+    {
+      "bytes": 5298,
+      "path": "check/native/pascal-sets-O0/program.com",
+      "sha256": "3f3a22d986f20fe9a9e3ccabae47d99a5ca263d46950385304c4fe0ecab099ba"
+    },
+    {
+      "bytes": 278,
+      "path": "check/native/pascal-sets-O1/compile.json",
+      "sha256": "5420fff49a5bea5ad49938cdfe2b15f98490ae1bb76f40d4781538c04eaac0c8"
+    },
+    {
+      "bytes": 474,
+      "path": "check/native/pascal-sets-O1/execution.json",
+      "sha256": "f011dcac17a8262022493be96bd75e9c9cce78a8ff171d2eed50207127c122d9"
+    },
+    {
+      "bytes": 1312,
+      "path": "check/native/pascal-sets-O1/main.o",
+      "sha256": "f1670d29edbc6208d6d7e19c441e0f94a03eea79dbbed1f989dd0ce9998422a1"
+    },
+    {
+      "bytes": 357,
+      "path": "check/native/pascal-sets-O1/main.pas",
+      "sha256": "fb9e7fb07439e879f7bb0be8c16e01f09e3c74f48db7506bba67d2f4307d29de"
+    },
+    {
+      "bytes": 5298,
+      "path": "check/native/pascal-sets-O1/program.com",
+      "sha256": "3f3a22d986f20fe9a9e3ccabae47d99a5ca263d46950385304c4fe0ecab099ba"
+    },
+    {
+      "bytes": 283,
+      "path": "check/native/source-path-O0/compile.json",
+      "sha256": "b7cad1426e65464c1c52922e7a45387938db87f28f1d616f95fc3d9244dbcae4"
+    },
+    {
+      "bytes": 545,
+      "path": "check/native/source-path-O0/execution.json",
+      "sha256": "8326616b057bbe53d11d4f6a7f16e3e9b50c80329743dbca5bde742e764d2d32"
+    },
+    {
+      "bytes": 473,
+      "path": "check/native/source-path-O0/main.o",
+      "sha256": "5b1e24c940da04d1760e8dba5f53245b3fe4303f8a8c391dbd4499e3b77ce557"
+    },
+    {
+      "bytes": 50,
+      "path": "check/native/source-path-O0/nested/identity.h",
+      "sha256": "57673abcf3746c31155f7bc3e3d394fec2d963b146af09f2ce085ab0a1fe89cb"
+    },
+    {
+      "bytes": 143,
+      "path": "check/native/source-path-O0/nested/main.c",
+      "sha256": "630ecfae7f103bc587f05a4683a5deaba54f7ee6c4550d543e6314b0f86ae270"
+    },
+    {
+      "bytes": 9609,
+      "path": "check/native/source-path-O0/program.com",
+      "sha256": "57527eabf512b886866594d60e1e19cd2e6c602f56e64bb3bd38c7fcd9274425"
+    },
+    {
+      "bytes": 283,
+      "path": "check/native/source-path-O1/compile.json",
+      "sha256": "edfdf58594c30c1a277a748ca075c5f598f2e0b4335fd29ce7641b839da27bc2"
+    },
+    {
+      "bytes": 545,
+      "path": "check/native/source-path-O1/execution.json",
+      "sha256": "b32bb51d3eebc0895c6460fd9320965530fd89d540b610ff02e837ad30182cca"
+    },
+    {
+      "bytes": 473,
+      "path": "check/native/source-path-O1/main.o",
+      "sha256": "5b1e24c940da04d1760e8dba5f53245b3fe4303f8a8c391dbd4499e3b77ce557"
+    },
+    {
+      "bytes": 50,
+      "path": "check/native/source-path-O1/nested/identity.h",
+      "sha256": "57673abcf3746c31155f7bc3e3d394fec2d963b146af09f2ce085ab0a1fe89cb"
+    },
+    {
+      "bytes": 143,
+      "path": "check/native/source-path-O1/nested/main.c",
+      "sha256": "630ecfae7f103bc587f05a4683a5deaba54f7ee6c4550d543e6314b0f86ae270"
+    },
+    {
+      "bytes": 9609,
+      "path": "check/native/source-path-O1/program.com",
+      "sha256": "57527eabf512b886866594d60e1e19cd2e6c602f56e64bb3bd38c7fcd9274425"
+    },
+    {
+      "bytes": 5586,
+      "path": "check/negative-artifact-control/hello-O0.com",
+      "sha256": "16e59450fb0f734294c1b681e4718eedc5a7fcc05b6a703d6c54e4536880f134"
+    },
+    {
+      "bytes": 946,
+      "path": "check/negative-controls.json",
+      "sha256": "39e6a1590f635c1a96f7eab63282b89fc950c3f360762cdb60232b48c0af8be0"
+    },
+    {
+      "bytes": 440,
+      "path": "check/node-process.json",
+      "sha256": "b75cbbca58dfd93c8948c5e4cf237341a5497c4f9d9e1ec47f7e7b365877c266"
+    },
+    {
+      "bytes": 770201,
+      "path": "check/node-raw.json",
+      "sha256": "55968982111ab04ea731b8c8bc87d0aa552293c9e231942e09d03bf38969c364"
+    },
+    {
+      "bytes": 21153,
+      "path": "check/node/basic-hello-O0.com",
+      "sha256": "a5837bc0767d54471d4ea7de1bf33cbcb4067062d523e92c2d1104d165b3f906"
+    },
+    {
+      "bytes": 21153,
+      "path": "check/node/basic-hello-O1.com",
+      "sha256": "a5837bc0767d54471d4ea7de1bf33cbcb4067062d523e92c2d1104d165b3f906"
+    },
+    {
+      "bytes": 21811,
+      "path": "check/node/basic-integers-O0.com",
+      "sha256": "d8ae2837fe65b9bcf3c3b6d08c7b50a76c4b1ae411bcad51450683030156b68d"
+    },
+    {
+      "bytes": 21811,
+      "path": "check/node/basic-integers-O1.com",
+      "sha256": "d8ae2837fe65b9bcf3c3b6d08c7b50a76c4b1ae411bcad51450683030156b68d"
+    },
+    {
+      "bytes": 21485,
+      "path": "check/node/basic-strings-O0.com",
+      "sha256": "c2e40c3f21124986e6081ee2621bb40e39f6d9dd4b39fa56756d39afbe6d04c8"
+    },
+    {
+      "bytes": 21485,
+      "path": "check/node/basic-strings-O1.com",
+      "sha256": "c2e40c3f21124986e6081ee2621bb40e39f6d9dd4b39fa56756d39afbe6d04c8"
+    },
+    {
+      "bytes": 21535,
+      "path": "check/node/basic-syntax-O0.com",
+      "sha256": "c9d69740665db23fbbdcbfc8c01e5780187f02607b2b06d0cbca28b4aeba24f1"
+    },
+    {
+      "bytes": 21535,
+      "path": "check/node/basic-syntax-O1.com",
+      "sha256": "c9d69740665db23fbbdcbfc8c01e5780187f02607b2b06d0cbca28b4aeba24f1"
+    },
+    {
+      "bytes": 5590,
+      "path": "check/node/changed-source-O0.com",
+      "sha256": "46b1572dac4c32e6926e472ba31c1a85d14eac40a04519200c08b040c7ab6485"
+    },
+    {
+      "bytes": 5586,
+      "path": "check/node/hello-O0.com",
+      "sha256": "8d479cd0b94cabd028226df49138d70d0c60b595d48064626a762623d508c7a4"
+    },
+    {
+      "bytes": 5586,
+      "path": "check/node/hello-O1.com",
+      "sha256": "8d479cd0b94cabd028226df49138d70d0c60b595d48064626a762623d508c7a4"
+    },
+    {
+      "bytes": 10214,
+      "path": "check/node/integers-O0.com",
+      "sha256": "8ff9be5732afc47cda9cc541da6999bcd2915db1d010af886c79f0cea81db764"
+    },
+    {
+      "bytes": 10214,
+      "path": "check/node/integers-O1.com",
+      "sha256": "8ff9be5732afc47cda9cc541da6999bcd2915db1d010af886c79f0cea81db764"
+    },
+    {
+      "bytes": 26161,
+      "path": "check/node/modula2-hello-O0.com",
+      "sha256": "7426b90f8352c6e87ecec28c3c77d446dfcc4160998976d5a5f61f0a812764a5"
+    },
+    {
+      "bytes": 26161,
+      "path": "check/node/modula2-hello-O1.com",
+      "sha256": "7426b90f8352c6e87ecec28c3c77d446dfcc4160998976d5a5f61f0a812764a5"
+    },
+    {
+      "bytes": 26545,
+      "path": "check/node/modula2-integers-O0.com",
+      "sha256": "ba52470648b9b6a2398bfb66d26f5057501b0de44c33911bbfe5997244c18595"
+    },
+    {
+      "bytes": 26545,
+      "path": "check/node/modula2-integers-O1.com",
+      "sha256": "ba52470648b9b6a2398bfb66d26f5057501b0de44c33911bbfe5997244c18595"
+    },
+    {
+      "bytes": 26271,
+      "path": "check/node/modula2-multiple-O0.com",
+      "sha256": "150498a4c44a2d59693c3369b88553a36c954e8e980a4f2b27b160574baeec5e"
+    },
+    {
+      "bytes": 26271,
+      "path": "check/node/modula2-multiple-O1.com",
+      "sha256": "150498a4c44a2d59693c3369b88553a36c954e8e980a4f2b27b160574baeec5e"
+    },
+    {
+      "bytes": 9615,
+      "path": "check/node/multiple-O0.com",
+      "sha256": "b5048c4edb4d3e5c7d68141f386caf475c19572e09bac6ca47d3b2cbedd02bfd"
+    },
+    {
+      "bytes": 9615,
+      "path": "check/node/multiple-O1.com",
+      "sha256": "b5048c4edb4d3e5c7d68141f386caf475c19572e09bac6ca47d3b2cbedd02bfd"
+    },
+    {
+      "bytes": 5082,
+      "path": "check/node/pascal-hello-O0.com",
+      "sha256": "cc9680b500c070fc4e1fe2c5810f75c9f221af6bda4d29c4f847633a8941c878"
+    },
+    {
+      "bytes": 5082,
+      "path": "check/node/pascal-hello-O1.com",
+      "sha256": "cc9680b500c070fc4e1fe2c5810f75c9f221af6bda4d29c4f847633a8941c878"
+    },
+    {
+      "bytes": 5873,
+      "path": "check/node/pascal-integers-O0.com",
+      "sha256": "f575051f050ff539b8780293f4cc60575c6d1cf95af041b6a5e739b255ee47ca"
+    },
+    {
+      "bytes": 5873,
+      "path": "check/node/pascal-integers-O1.com",
+      "sha256": "f575051f050ff539b8780293f4cc60575c6d1cf95af041b6a5e739b255ee47ca"
+    },
+    {
+      "bytes": 5298,
+      "path": "check/node/pascal-sets-O0.com",
+      "sha256": "3f3a22d986f20fe9a9e3ccabae47d99a5ca263d46950385304c4fe0ecab099ba"
+    },
+    {
+      "bytes": 5298,
+      "path": "check/node/pascal-sets-O1.com",
+      "sha256": "3f3a22d986f20fe9a9e3ccabae47d99a5ca263d46950385304c4fe0ecab099ba"
+    },
+    {
+      "bytes": 9609,
+      "path": "check/node/source-path-O0.com",
+      "sha256": "57527eabf512b886866594d60e1e19cd2e6c602f56e64bb3bd38c7fcd9274425"
+    },
+    {
+      "bytes": 9609,
+      "path": "check/node/source-path-O1.com",
+      "sha256": "57527eabf512b886866594d60e1e19cd2e6c602f56e64bb3bd38c7fcd9274425"
+    },
+    {
+      "bytes": 781515,
+      "path": "check/qualification.json",
+      "sha256": "9ca0df5c671682578e95351c7342f75cdce1fa5732b0f297fa58684eaf0c3167"
+    },
+    {
+      "bytes": 758,
+      "path": "cpm-buffer-before.json",
+      "sha256": "cc3a5d317df1cea2bd1110db1bc3607b9f093fb9620c2146c72425894d73b80b"
+    },
+    {
+      "bytes": 109,
+      "path": "cpm-final-0317-chromium.log",
+      "sha256": "f3b95ce7512ab2772f6d1377d3cc14cef06a710ef2200056c937e5b7145c41cc"
+    },
+    {
+      "bytes": 108,
+      "path": "cpm-final-0317-firefox.log",
+      "sha256": "e23a1d615e783a2101923346a8edb0ca1da0b2a021da810ef8cc50178c87b954"
+    },
+    {
+      "bytes": 107,
+      "path": "cpm-final-0317-webkit.log",
+      "sha256": "5b26fe29db464bfd60c1e3ce5329e888c348abd4fda0fecab4503b51499ec232"
+    },
+    {
+      "bytes": 32251,
+      "path": "cpm-final-0317/chromium/chromium-observations.json",
+      "sha256": "a3d1140f11f8e4532b595aede2377ec4f6df16214222b900fc8c6206f0124fd3"
+    },
+    {
+      "bytes": 72928,
+      "path": "cpm-final-0317/chromium/chromium-raw.json",
+      "sha256": "eeda81f080ffc0d7f521fff0abac847ef31555da87040c964ee46176fca2fee7"
+    },
+    {
+      "bytes": 0,
+      "path": "cpm-final-0317/chromium/chromium/aliasing-artifact-ownership.stderr.bin",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "bytes": 6,
+      "path": "cpm-final-0317/chromium/chromium/aliasing-artifact-ownership.stdout.bin",
+      "sha256": "725580ea784246f3fb9724345dd1e463ca118359844e0d194aafbdb87b9062ee"
+    },
+    {
+      "bytes": 2,
+      "path": "cpm-final-0317/chromium/chromium/aliasing-file-ownership.files/owned.bin",
+      "sha256": "3a103a4e5729ad68c02a678ae39accfbc0ae208096437401b7ceab63cca0622f"
+    },
+    {
+      "bytes": 0,
+      "path": "cpm-final-0317/chromium/chromium/aliasing-file-ownership.stderr.bin",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "bytes": 0,
+      "path": "cpm-final-0317/chromium/chromium/aliasing-file-ownership.stdout.bin",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "bytes": 0,
+      "path": "cpm-final-0317/chromium/chromium/aliasing-stdin-ownership.stderr.bin",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "bytes": 1,
+      "path": "cpm-final-0317/chromium/chromium/aliasing-stdin-ownership.stdout.bin",
+      "sha256": "6922e93e3827642ce4b883c756b31abf80036649d3614bf5fcb3adda43b8ea32"
+    },
+    {
+      "bytes": 0,
+      "path": "cpm-final-0317/chromium/chromium/basic-hello-O0.stderr.bin",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "bytes": 20,
+      "path": "cpm-final-0317/chromium/chromium/basic-hello-O0.stdout.bin",
+      "sha256": "476e70c68dc8fe714d74e8811e80d8899cae7654a302ffa0f212051f6bbbec7e"
+    },
+    {
+      "bytes": 0,
+      "path": "cpm-final-0317/chromium/chromium/basic-hello-O1.stderr.bin",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "bytes": 20,
+      "path": "cpm-final-0317/chromium/chromium/basic-hello-O1.stdout.bin",
+      "sha256": "476e70c68dc8fe714d74e8811e80d8899cae7654a302ffa0f212051f6bbbec7e"
+    },
+    {
+      "bytes": 0,
+      "path": "cpm-final-0317/chromium/chromium/basic-integers-O0.stderr.bin",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "bytes": 31,
+      "path": "cpm-final-0317/chromium/chromium/basic-integers-O0.stdout.bin",
+      "sha256": "5085abc3c3d2aaba2c0518f9152d92f73865d9fddb4d3efc1f0eb3c1c037e76a"
+    },
+    {
+      "bytes": 0,
+      "path": "cpm-final-0317/chromium/chromium/basic-integers-O1.stderr.bin",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "bytes": 31,
+      "path": "cpm-final-0317/chromium/chromium/basic-integers-O1.stdout.bin",
+      "sha256": "5085abc3c3d2aaba2c0518f9152d92f73865d9fddb4d3efc1f0eb3c1c037e76a"
+    },
+    {
+      "bytes": 0,
+      "path": "cpm-final-0317/chromium/chromium/basic-strings-O0.stderr.bin",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "bytes": 27,
+      "path": "cpm-final-0317/chromium/chromium/basic-strings-O0.stdout.bin",
+      "sha256": "518697856696c1a944a79eb70afb36a005b9f5e449bf6267b44f355e323feb45"
+    },
+    {
+      "bytes": 0,
+      "path": "cpm-final-0317/chromium/chromium/basic-strings-O1.stderr.bin",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "bytes": 27,
+      "path": "cpm-final-0317/chromium/chromium/basic-strings-O1.stdout.bin",
+      "sha256": "518697856696c1a944a79eb70afb36a005b9f5e449bf6267b44f355e323feb45"
+    },
+    {
+      "bytes": 0,
+      "path": "cpm-final-0317/chromium/chromium/basic-syntax-O0.stderr.bin",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "bytes": 29,
+      "path": "cpm-final-0317/chromium/chromium/basic-syntax-O0.stdout.bin",
+      "sha256": "ae8860e7b88f39d79df6a3d021d3d189e632e4f7d006de511480c15c30aa4673"
+    },
+    {
+      "bytes": 0,
+      "path": "cpm-final-0317/chromium/chromium/basic-syntax-O1.stderr.bin",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "bytes": 29,
+      "path": "cpm-final-0317/chromium/chromium/basic-syntax-O1.stdout.bin",
+      "sha256": "ae8860e7b88f39d79df6a3d021d3d189e632e4f7d006de511480c15c30aa4673"
+    },
+    {
+      "bytes": 45,
+      "path": "cpm-final-0317/chromium/chromium/bdos-fcb-crosses-ram.stderr.bin",
+      "sha256": "99688a003f0f66f2562b9dbd4571a0f5630f0062de9a1634c87e445645fcfd4a"
+    },
+    {
+      "bytes": 0,
+      "path": "cpm-final-0317/chromium/chromium/bdos-fcb-crosses-ram.stdout.bin",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "bytes": 45,
+      "path": "cpm-final-0317/chromium/chromium/bdos-line-data-crosses-ram.stderr.bin",
+      "sha256": "99688a003f0f66f2562b9dbd4571a0f5630f0062de9a1634c87e445645fcfd4a"
+    },
+    {
+      "bytes": 0,
+      "path": "cpm-final-0317/chromium/chromium/bdos-line-data-crosses-ram.stdout.bin",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "bytes": 45,
+      "path": "cpm-final-0317/chromium/chromium/bdos-line-header-crosses-ram.stderr.bin",
+      "sha256": "99688a003f0f66f2562b9dbd4571a0f5630f0062de9a1634c87e445645fcfd4a"
+    },
+    {
+      "bytes": 0,
+      "path": "cpm-final-0317/chromium/chromium/bdos-line-header-crosses-ram.stdout.bin",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "bytes": 45,
+      "path": "cpm-final-0317/chromium/chromium/bdos-search-dma-crosses-ram.stderr.bin",
+      "sha256": "99688a003f0f66f2562b9dbd4571a0f5630f0062de9a1634c87e445645fcfd4a"
+    },
+    {
+      "bytes": 0,
+      "path": "cpm-final-0317/chromium/chromium/bdos-search-dma-crosses-ram.stdout.bin",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "bytes": 0,
+      "path": "cpm-final-0317/chromium/chromium/binary-input-and-lf-contract.stderr.bin",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "bytes": 5,
+      "path": "cpm-final-0317/chromium/chromium/binary-input-and-lf-contract.stdout.bin",
+      "sha256": "f770ab7787a85ccf9c080840b8d67ae6e655768e52a67818c4933573e34c20a0"
+    },
+    {
+      "bytes": 0,
+      "path": "cpm-final-0317/chromium/chromium/changed-source-O0.stderr.bin",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "bytes": 20,
+      "path": "cpm-final-0317/chromium/chromium/changed-source-O0.stdout.bin",
+      "sha256": "b2f31479128cfccbcd99df43a1ab3a11601a68a978e9a96dbb2e1f1dc5ca4f68"
+    },
+    {
+      "bytes": 0,
+      "path": "cpm-final-0317/chromium/chromium/command-tail-dash-arguments.stderr.bin",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "bytes": 9,
+      "path": "cpm-final-0317/chromium/chromium/command-tail-dash-arguments.stdout.bin",
+      "sha256": "ba7ede53743387062693b0712a1a571f4a816b7924b5f63e8ef86e06f7c49573"
+    },
+    {
+      "bytes": 0,
+      "path": "cpm-final-0317/chromium/chromium/command-tail-uppercase.stderr.bin",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "bytes": 10,
+      "path": "cpm-final-0317/chromium/chromium/command-tail-uppercase.stdout.bin",
+      "sha256": "7a7205f31a1571be03581d685c97c092b2d932d32f477a90a4058a8530b47c96"
+    },
+    {
+      "bytes": 128,
+      "path": "cpm-final-0317/chromium/chromium/copied-input-ownership.files/owned.bin",
+      "sha256": "92107914ec20f017d0a3960e2db83dd766fe59277615c0e7a907a7c128f1f0b2"
+    },
+    {
+      "bytes": 0,
+      "path": "cpm-final-0317/chromium/chromium/copied-input-ownership.stderr.bin",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "bytes": 6,
+      "path": "cpm-final-0317/chromium/chromium/copied-input-ownership.stdout.bin",
+      "sha256": "725580ea784246f3fb9724345dd1e463ca118359844e0d194aafbdb87b9062ee"
+    },
+    {
+      "bytes": 128,
+      "path": "cpm-final-0317/chromium/chromium/create-write-close-file.files/result.bin",
+      "sha256": "92107914ec20f017d0a3960e2db83dd766fe59277615c0e7a907a7c128f1f0b2"
+    },
+    {
+      "bytes": 0,
+      "path": "cpm-final-0317/chromium/chromium/create-write-close-file.stderr.bin",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "bytes": 3,
+      "path": "cpm-final-0317/chromium/chromium/create-write-close-file.stdout.bin",
+      "sha256": "709e80c88487a2411e1ee4dfb9f22a861492d20c4765150c0c794abd70f8147c"
+    },
+    {
+      "bytes": 0,
+      "path": "cpm-final-0317/chromium/chromium/guest-files-isolated.stderr.bin",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "bytes": 1,
+      "path": "cpm-final-0317/chromium/chromium/guest-files-isolated.stdout.bin",
+      "sha256": "a8100ae6aa1940d0b663bb31cd466142ebbdbd5187131b92d93818987832eb89"
+    },
+    {
+      "bytes": 0,
+      "path": "cpm-final-0317/chromium/chromium/hello-O0.stderr.bin",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "bytes": 16,
+      "path": "cpm-final-0317/chromium/chromium/hello-O0.stdout.bin",
+      "sha256": "8e2f74534441e3edfc058d68f8846c3bf6bab01b1b0f36c614fc70d3d80501ea"
+    },
+    {
+      "bytes": 0,
+      "path": "cpm-final-0317/chromium/chromium/hello-O1.stderr.bin",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "bytes": 16,
+      "path": "cpm-final-0317/chromium/chromium/hello-O1.stdout.bin",
+      "sha256": "8e2f74534441e3edfc058d68f8846c3bf6bab01b1b0f36c614fc70d3d80501ea"
+    },
+    {
+      "bytes": 0,
+      "path": "cpm-final-0317/chromium/chromium/independent-client-after-dispose.stderr.bin",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "bytes": 6,
+      "path": "cpm-final-0317/chromium/chromium/independent-client-after-dispose.stdout.bin",
+      "sha256": "725580ea784246f3fb9724345dd1e463ca118359844e0d194aafbdb87b9062ee"
+    },
+    {
+      "bytes": 0,
+      "path": "cpm-final-0317/chromium/chromium/integers-O0.stderr.bin",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "bytes": 34,
+      "path": "cpm-final-0317/chromium/chromium/integers-O0.stdout.bin",
+      "sha256": "b197f852869a4f148e7d7976d24807001b08953406174d8f46f42294037e4981"
+    },
+    {
+      "bytes": 0,
+      "path": "cpm-final-0317/chromium/chromium/integers-O1.stderr.bin",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "bytes": 34,
+      "path": "cpm-final-0317/chromium/chromium/integers-O1.stdout.bin",
+      "sha256": "b197f852869a4f148e7d7976d24807001b08953406174d8f46f42294037e4981"
+    },
+    {
+      "bytes": 0,
+      "path": "cpm-final-0317/chromium/chromium/memory-isolated.stderr.bin",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "bytes": 1,
+      "path": "cpm-final-0317/chromium/chromium/memory-isolated.stdout.bin",
+      "sha256": "6e340b9cffb37a989ca544e6bb780a2c78901d3fb33738768511a30617afa01d"
+    },
+    {
+      "bytes": 0,
+      "path": "cpm-final-0317/chromium/chromium/memory-write.stderr.bin",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "bytes": 0,
+      "path": "cpm-final-0317/chromium/chromium/memory-write.stdout.bin",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "bytes": 0,
+      "path": "cpm-final-0317/chromium/chromium/modula2-hello-O0.stderr.bin",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "bytes": 23,
+      "path": "cpm-final-0317/chromium/chromium/modula2-hello-O0.stdout.bin",
+      "sha256": "e1f5b04a3dd4d8a7a742194b44f5436eb0b107a9dc2c1959ecf62fb518099500"
+    },
+    {
+      "bytes": 0,
+      "path": "cpm-final-0317/chromium/chromium/modula2-hello-O1.stderr.bin",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "bytes": 23,
+      "path": "cpm-final-0317/chromium/chromium/modula2-hello-O1.stdout.bin",
+      "sha256": "e1f5b04a3dd4d8a7a742194b44f5436eb0b107a9dc2c1959ecf62fb518099500"
+    },
+    {
+      "bytes": 0,
+      "path": "cpm-final-0317/chromium/chromium/modula2-integers-O0.stderr.bin",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "bytes": 32,
+      "path": "cpm-final-0317/chromium/chromium/modula2-integers-O0.stdout.bin",
+      "sha256": "0cfe3b95b1f3b95b5d4f20010fedb694baa6463780bd828571ddc45c581c3fde"
+    },
+    {
+      "bytes": 0,
+      "path": "cpm-final-0317/chromium/chromium/modula2-integers-O1.stderr.bin",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "bytes": 32,
+      "path": "cpm-final-0317/chromium/chromium/modula2-integers-O1.stdout.bin",
+      "sha256": "0cfe3b95b1f3b95b5d4f20010fedb694baa6463780bd828571ddc45c581c3fde"
+    },
+    {
+      "bytes": 0,
+      "path": "cpm-final-0317/chromium/chromium/modula2-multiple-O0.stderr.bin",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "bytes": 21,
+      "path": "cpm-final-0317/chromium/chromium/modula2-multiple-O0.stdout.bin",
+      "sha256": "198bf40d2c52126ce49ec659d69a2e1c94ab5744998dbd08fa272b4ff2863bc2"
+    },
+    {
+      "bytes": 0,
+      "path": "cpm-final-0317/chromium/chromium/modula2-multiple-O1.stderr.bin",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "bytes": 21,
+      "path": "cpm-final-0317/chromium/chromium/modula2-multiple-O1.stdout.bin",
+      "sha256": "198bf40d2c52126ce49ec659d69a2e1c94ab5744998dbd08fa272b4ff2863bc2"
+    },
+    {
+      "bytes": 0,
+      "path": "cpm-final-0317/chromium/chromium/multiple-O0.stderr.bin",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "bytes": 20,
+      "path": "cpm-final-0317/chromium/chromium/multiple-O0.stdout.bin",
+      "sha256": "d9ade4034ab077d33f4edf8a9b5beb9b2fcfcfaef8d90a709837578205d49d73"
+    },
+    {
+      "bytes": 0,
+      "path": "cpm-final-0317/chromium/chromium/multiple-O1.stderr.bin",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "bytes": 20,
+      "path": "cpm-final-0317/chromium/chromium/multiple-O1.stdout.bin",
+      "sha256": "d9ade4034ab077d33f4edf8a9b5beb9b2fcfcfaef8d90a709837578205d49d73"
+    },
+    {
+      "bytes": 0,
+      "path": "cpm-final-0317/chromium/chromium/pascal-hello-O0.stderr.bin",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "bytes": 21,
+      "path": "cpm-final-0317/chromium/chromium/pascal-hello-O0.stdout.bin",
+      "sha256": "810a3662a3f3cc1da018b2672df476d811a03e6af6da1c66f0fbf278cc53026b"
+    },
+    {
+      "bytes": 0,
+      "path": "cpm-final-0317/chromium/chromium/pascal-hello-O1.stderr.bin",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "bytes": 21,
+      "path": "cpm-final-0317/chromium/chromium/pascal-hello-O1.stdout.bin",
+      "sha256": "810a3662a3f3cc1da018b2672df476d811a03e6af6da1c66f0fbf278cc53026b"
+    },
+    {
+      "bytes": 0,
+      "path": "cpm-final-0317/chromium/chromium/pascal-integers-O0.stderr.bin",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "bytes": 30,
+      "path": "cpm-final-0317/chromium/chromium/pascal-integers-O0.stdout.bin",
+      "sha256": "46385a4054212e909b47d40d023b31e31cf0202935619f412e4513111c92f1f7"
+    },
+    {
+      "bytes": 0,
+      "path": "cpm-final-0317/chromium/chromium/pascal-integers-O1.stderr.bin",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "bytes": 30,
+      "path": "cpm-final-0317/chromium/chromium/pascal-integers-O1.stdout.bin",
+      "sha256": "46385a4054212e909b47d40d023b31e31cf0202935619f412e4513111c92f1f7"
+    },
+    {
+      "bytes": 0,
+      "path": "cpm-final-0317/chromium/chromium/pascal-sets-O0.stderr.bin",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "bytes": 25,
+      "path": "cpm-final-0317/chromium/chromium/pascal-sets-O0.stdout.bin",
+      "sha256": "27b4d0d2e19a2cdc17493b0a750fb8bf174063c45fba6406e36bcecc09279d70"
+    },
+    {
+      "bytes": 0,
+      "path": "cpm-final-0317/chromium/chromium/pascal-sets-O1.stderr.bin",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "bytes": 25,
+      "path": "cpm-final-0317/chromium/chromium/pascal-sets-O1.stdout.bin",
+      "sha256": "27b4d0d2e19a2cdc17493b0a750fb8bf174063c45fba6406e36bcecc09279d70"
+    },
+    {
+      "bytes": 0,
+      "path": "cpm-final-0317/chromium/chromium/raw-binary-console.stderr.bin",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "bytes": 6,
+      "path": "cpm-final-0317/chromium/chromium/raw-binary-console.stdout.bin",
+      "sha256": "725580ea784246f3fb9724345dd1e463ca118359844e0d194aafbdb87b9062ee"
+    },
+    {
+      "bytes": 128,
+      "path": "cpm-final-0317/chromium/chromium/read-eof-close-file.files/input.bin",
+      "sha256": "92107914ec20f017d0a3960e2db83dd766fe59277615c0e7a907a7c128f1f0b2"
+    },
+    {
+      "bytes": 0,
+      "path": "cpm-final-0317/chromium/chromium/read-eof-close-file.stderr.bin",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "bytes": 132,
+      "path": "cpm-final-0317/chromium/chromium/read-eof-close-file.stdout.bin",
+      "sha256": "4f14e925a7bc88e6ff0e4543ed7169be2ee4c2793fc0299ad24c61ce75d60d13"
+    },
+    {
+      "bytes": 0,
+      "path": "cpm-final-0317/chromium/chromium/recovery-after-cancellation.stderr.bin",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "bytes": 6,
+      "path": "cpm-final-0317/chromium/chromium/recovery-after-cancellation.stdout.bin",
+      "sha256": "725580ea784246f3fb9724345dd1e463ca118359844e0d194aafbdb87b9062ee"
+    },
+    {
+      "bytes": 0,
+      "path": "cpm-final-0317/chromium/chromium/recovery-after-file-limit.stderr.bin",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "bytes": 6,
+      "path": "cpm-final-0317/chromium/chromium/recovery-after-file-limit.stdout.bin",
+      "sha256": "725580ea784246f3fb9724345dd1e463ca118359844e0d194aafbdb87b9062ee"
+    },
+    {
+      "bytes": 0,
+      "path": "cpm-final-0317/chromium/chromium/recovery-after-instruction-limit.stderr.bin",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "bytes": 6,
+      "path": "cpm-final-0317/chromium/chromium/recovery-after-instruction-limit.stdout.bin",
+      "sha256": "725580ea784246f3fb9724345dd1e463ca118359844e0d194aafbdb87b9062ee"
+    },
+    {
+      "bytes": 0,
+      "path": "cpm-final-0317/chromium/chromium/recovery-after-invalid-requests.stderr.bin",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "bytes": 6,
+      "path": "cpm-final-0317/chromium/chromium/recovery-after-invalid-requests.stdout.bin",
+      "sha256": "725580ea784246f3fb9724345dd1e463ca118359844e0d194aafbdb87b9062ee"
+    },
+    {
+      "bytes": 0,
+      "path": "cpm-final-0317/chromium/chromium/recovery-after-output-limit.stderr.bin",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "bytes": 6,
+      "path": "cpm-final-0317/chromium/chromium/recovery-after-output-limit.stdout.bin",
+      "sha256": "725580ea784246f3fb9724345dd1e463ca118359844e0d194aafbdb87b9062ee"
+    },
+    {
+      "bytes": 0,
+      "path": "cpm-final-0317/chromium/chromium/recovery-after-timeout.stderr.bin",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "bytes": 6,
+      "path": "cpm-final-0317/chromium/chromium/recovery-after-timeout.stdout.bin",
+      "sha256": "725580ea784246f3fb9724345dd1e463ca118359844e0d194aafbdb87b9062ee"
+    },
+    {
+      "bytes": 0,
+      "path": "cpm-final-0317/chromium/chromium/source-path-O0.stderr.bin",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "bytes": 48,
+      "path": "cpm-final-0317/chromium/chromium/source-path-O0.stdout.bin",
+      "sha256": "8e4c5b1a5b1ddb421c331744d7b04a58f6286fabe6de58df68de697de1d1fea0"
+    },
+    {
+      "bytes": 0,
+      "path": "cpm-final-0317/chromium/chromium/source-path-O1.stderr.bin",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "bytes": 48,
+      "path": "cpm-final-0317/chromium/chromium/source-path-O1.stdout.bin",
+      "sha256": "8e4c5b1a5b1ddb421c331744d7b04a58f6286fabe6de58df68de697de1d1fea0"
+    },
+    {
+      "bytes": 0,
+      "path": "cpm-final-0317/chromium/chromium/stdin-isolated-eof.stderr.bin",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "bytes": 1,
+      "path": "cpm-final-0317/chromium/chromium/stdin-isolated-eof.stdout.bin",
+      "sha256": "6e340b9cffb37a989ca544e6bb780a2c78901d3fb33738768511a30617afa01d"
+    },
+    {
+      "bytes": 0,
+      "path": "cpm-final-0317/chromium/chromium/string-console-input.stderr.bin",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "bytes": 2,
+      "path": "cpm-final-0317/chromium/chromium/string-console-input.stdout.bin",
+      "sha256": "77ca81513e2501152d26017870fb2330fbb699cc809513be3f7091ef00ab316d"
+    },
+    {
+      "bytes": 89,
+      "path": "cpm-final-0317/chromium/chromium/unsupported-bdos-explicit.stderr.bin",
+      "sha256": "9c15e5ce66196a37371bd6dba9f5d7b6fe8997b17187ca320337f39e9fd6a833"
+    },
+    {
+      "bytes": 0,
+      "path": "cpm-final-0317/chromium/chromium/unsupported-bdos-explicit.stdout.bin",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "bytes": 0,
+      "path": "cpm-final-0317/chromium/chromium/warmboot-exit-isolated.stderr.bin",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "bytes": 0,
+      "path": "cpm-final-0317/chromium/chromium/warmboot-exit-isolated.stdout.bin",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "bytes": 0,
+      "path": "cpm-final-0317/chromium/chromium/warmboot-nonzero-exit.stderr.bin",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "bytes": 0,
+      "path": "cpm-final-0317/chromium/chromium/warmboot-nonzero-exit.stdout.bin",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "bytes": 56,
+      "path": "cpm-final-0317/chromium/native-controls/binary-input-and-lf-contract/program.com",
+      "sha256": "0c741cf936e6327c7d666dd08dc1d6a539f9dd1b1b48ac802815318d384c1ca3"
+    },
+    {
+      "bytes": 18,
+      "path": "cpm-final-0317/chromium/native-controls/command-tail-dash-arguments/program.com",
+      "sha256": "74244527a22526781939a438cd93331056a0e4d27d5776d08cb4e8e1a0502615"
+    },
+    {
+      "bytes": 18,
+      "path": "cpm-final-0317/chromium/native-controls/command-tail-uppercase/program.com",
+      "sha256": "74244527a22526781939a438cd93331056a0e4d27d5776d08cb4e8e1a0502615"
+    },
+    {
+      "bytes": 640,
+      "path": "cpm-final-0317/chromium/native-controls/create-write-close-file/program.com",
+      "sha256": "82a84c2948d22978ef851aa7f974e1e90a7495b03fe41ba638fe99134b1d67be"
+    },
+    {
+      "bytes": 128,
+      "path": "cpm-final-0317/chromium/native-controls/create-write-close-file/result.bin",
+      "sha256": "92107914ec20f017d0a3960e2db83dd766fe59277615c0e7a907a7c128f1f0b2"
+    },
+    {
+      "bytes": 292,
+      "path": "cpm-final-0317/chromium/native-controls/guest-files-isolated/program.com",
+      "sha256": "a3139b482f8d38fe9ed6adb4ef5c133103726ad527374d4944978148e618b119"
+    },
+    {
+      "bytes": 43,
+      "path": "cpm-final-0317/chromium/native-controls/independent-client-after-dispose/program.com",
+      "sha256": "c1a1edc893422ad784022874ac680c4363fdd32cb06cdf8d5f41bbeff6064898"
+    },
+    {
+      "bytes": 10,
+      "path": "cpm-final-0317/chromium/native-controls/memory-isolated/program.com",
+      "sha256": "2adfadf14f7ac8ea07514f7cb257c701ee167baf6c8d1612052fb4cd9418a253"
+    },
+    {
+      "bytes": 6,
+      "path": "cpm-final-0317/chromium/native-controls/memory-write/program.com",
+      "sha256": "91482f4b2c8c5fd0ddea2ef521631fe02e485cda8a3a3f5e48ac0f2b3d21a28a"
+    },
+    {
+      "bytes": 43,
+      "path": "cpm-final-0317/chromium/native-controls/raw-binary-console/program.com",
+      "sha256": "c1a1edc893422ad784022874ac680c4363fdd32cb06cdf8d5f41bbeff6064898"
+    },
+    {
+      "bytes": 128,
+      "path": "cpm-final-0317/chromium/native-controls/read-eof-close-file/input.bin",
+      "sha256": "92107914ec20f017d0a3960e2db83dd766fe59277615c0e7a907a7c128f1f0b2"
+    },
+    {
+      "bytes": 292,
+      "path": "cpm-final-0317/chromium/native-controls/read-eof-close-file/program.com",
+      "sha256": "42d77daf4738f6004fead1479433bacb08b27c4feecfeac6919d377ffa715147"
+    },
+    {
+      "bytes": 43,
+      "path": "cpm-final-0317/chromium/native-controls/recovery-after-cancellation/program.com",
+      "sha256": "c1a1edc893422ad784022874ac680c4363fdd32cb06cdf8d5f41bbeff6064898"
+    },
+    {
+      "bytes": 43,
+      "path": "cpm-final-0317/chromium/native-controls/recovery-after-file-limit/program.com",
+      "sha256": "c1a1edc893422ad784022874ac680c4363fdd32cb06cdf8d5f41bbeff6064898"
+    },
+    {
+      "bytes": 43,
+      "path": "cpm-final-0317/chromium/native-controls/recovery-after-instruction-limit/program.com",
+      "sha256": "c1a1edc893422ad784022874ac680c4363fdd32cb06cdf8d5f41bbeff6064898"
+    },
+    {
+      "bytes": 43,
+      "path": "cpm-final-0317/chromium/native-controls/recovery-after-invalid-requests/program.com",
+      "sha256": "c1a1edc893422ad784022874ac680c4363fdd32cb06cdf8d5f41bbeff6064898"
+    },
+    {
+      "bytes": 43,
+      "path": "cpm-final-0317/chromium/native-controls/recovery-after-output-limit/program.com",
+      "sha256": "c1a1edc893422ad784022874ac680c4363fdd32cb06cdf8d5f41bbeff6064898"
+    },
+    {
+      "bytes": 43,
+      "path": "cpm-final-0317/chromium/native-controls/recovery-after-timeout/program.com",
+      "sha256": "c1a1edc893422ad784022874ac680c4363fdd32cb06cdf8d5f41bbeff6064898"
+    },
+    {
+      "bytes": 12,
+      "path": "cpm-final-0317/chromium/native-controls/stdin-isolated-eof/program.com",
+      "sha256": "2b984c51c7c9f79513442a6fb5d2ba61a0583b1c8d6bcde153d8688de63892b9"
+    },
+    {
+      "bytes": 23,
+      "path": "cpm-final-0317/chromium/native-controls/string-console-input/program.com",
+      "sha256": "6cf67fa9c4a34465856c68206bf3f09a50e4660139bec47d76e6713681a40a5e"
+    },
+    {
+      "bytes": 3,
+      "path": "cpm-final-0317/chromium/native-controls/warmboot-exit-isolated/program.com",
+      "sha256": "c7d386e7a9c7d4d5194fd076af8b34f2b5fa01536b5f14b5ab54440bc020afd2"
+    },
+    {
+      "bytes": 11,
+      "path": "cpm-final-0317/chromium/native-controls/warmboot-nonzero-exit/program.com",
+      "sha256": "19d3a40b8b51dfd8300b26519eb622721be1221d9c887eb33776298b6275596d"
+    },
+    {
+      "bytes": 52,
+      "path": "cpm-final-0317/chromium/node-process.json",
+      "sha256": "6d620d1c454a90e41ee536109b1fee6ba5177ac2ee9d3aeb3a9f1e108bf3f044"
+    },
+    {
+      "bytes": 34739,
+      "path": "cpm-final-0317/chromium/node-raw.json",
+      "sha256": "0f741151094c681fd7560399edf5ba69770de704fd6216a97f03d689b89b0f92"
+    },
+    {
+      "bytes": 0,
+      "path": "cpm-final-0317/chromium/node/aliasing-artifact-ownership.stderr.bin",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "bytes": 6,
+      "path": "cpm-final-0317/chromium/node/aliasing-artifact-ownership.stdout.bin",
+      "sha256": "725580ea784246f3fb9724345dd1e463ca118359844e0d194aafbdb87b9062ee"
+    },
+    {
+      "bytes": 2,
+      "path": "cpm-final-0317/chromium/node/aliasing-file-ownership.files/owned.bin",
+      "sha256": "3a103a4e5729ad68c02a678ae39accfbc0ae208096437401b7ceab63cca0622f"
+    },
+    {
+      "bytes": 0,
+      "path": "cpm-final-0317/chromium/node/aliasing-file-ownership.stderr.bin",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "bytes": 0,
+      "path": "cpm-final-0317/chromium/node/aliasing-file-ownership.stdout.bin",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "bytes": 0,
+      "path": "cpm-final-0317/chromium/node/aliasing-stdin-ownership.stderr.bin",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "bytes": 1,
+      "path": "cpm-final-0317/chromium/node/aliasing-stdin-ownership.stdout.bin",
+      "sha256": "6922e93e3827642ce4b883c756b31abf80036649d3614bf5fcb3adda43b8ea32"
+    },
+    {
+      "bytes": 0,
+      "path": "cpm-final-0317/chromium/node/basic-hello-O0.stderr.bin",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "bytes": 20,
+      "path": "cpm-final-0317/chromium/node/basic-hello-O0.stdout.bin",
+      "sha256": "476e70c68dc8fe714d74e8811e80d8899cae7654a302ffa0f212051f6bbbec7e"
+    },
+    {
+      "bytes": 0,
+      "path": "cpm-final-0317/chromium/node/basic-hello-O1.stderr.bin",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "bytes": 20,
+      "path": "cpm-final-0317/chromium/node/basic-hello-O1.stdout.bin",
+      "sha256": "476e70c68dc8fe714d74e8811e80d8899cae7654a302ffa0f212051f6bbbec7e"
+    },
+    {
+      "bytes": 0,
+      "path": "cpm-final-0317/chromium/node/basic-integers-O0.stderr.bin",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "bytes": 31,
+      "path": "cpm-final-0317/chromium/node/basic-integers-O0.stdout.bin",
+      "sha256": "5085abc3c3d2aaba2c0518f9152d92f73865d9fddb4d3efc1f0eb3c1c037e76a"
+    },
+    {
+      "bytes": 0,
+      "path": "cpm-final-0317/chromium/node/basic-integers-O1.stderr.bin",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "bytes": 31,
+      "path": "cpm-final-0317/chromium/node/basic-integers-O1.stdout.bin",
+      "sha256": "5085abc3c3d2aaba2c0518f9152d92f73865d9fddb4d3efc1f0eb3c1c037e76a"
+    },
+    {
+      "bytes": 0,
+      "path": "cpm-final-0317/chromium/node/basic-strings-O0.stderr.bin",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "bytes": 27,
+      "path": "cpm-final-0317/chromium/node/basic-strings-O0.stdout.bin",
+      "sha256": "518697856696c1a944a79eb70afb36a005b9f5e449bf6267b44f355e323feb45"
+    },
+    {
+      "bytes": 0,
+      "path": "cpm-final-0317/chromium/node/basic-strings-O1.stderr.bin",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "bytes": 27,
+      "path": "cpm-final-0317/chromium/node/basic-strings-O1.stdout.bin",
+      "sha256": "518697856696c1a944a79eb70afb36a005b9f5e449bf6267b44f355e323feb45"
+    },
+    {
+      "bytes": 0,
+      "path": "cpm-final-0317/chromium/node/basic-syntax-O0.stderr.bin",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "bytes": 29,
+      "path": "cpm-final-0317/chromium/node/basic-syntax-O0.stdout.bin",
+      "sha256": "ae8860e7b88f39d79df6a3d021d3d189e632e4f7d006de511480c15c30aa4673"
+    },
+    {
+      "bytes": 0,
+      "path": "cpm-final-0317/chromium/node/basic-syntax-O1.stderr.bin",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "bytes": 29,
+      "path": "cpm-final-0317/chromium/node/basic-syntax-O1.stdout.bin",
+      "sha256": "ae8860e7b88f39d79df6a3d021d3d189e632e4f7d006de511480c15c30aa4673"
+    },
+    {
+      "bytes": 45,
+      "path": "cpm-final-0317/chromium/node/bdos-fcb-crosses-ram.stderr.bin",
+      "sha256": "99688a003f0f66f2562b9dbd4571a0f5630f0062de9a1634c87e445645fcfd4a"
+    },
+    {
+      "bytes": 0,
+      "path": "cpm-final-0317/chromium/node/bdos-fcb-crosses-ram.stdout.bin",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "bytes": 45,
+      "path": "cpm-final-0317/chromium/node/bdos-line-data-crosses-ram.stderr.bin",
+      "sha256": "99688a003f0f66f2562b9dbd4571a0f5630f0062de9a1634c87e445645fcfd4a"
+    },
+    {
+      "bytes": 0,
+      "path": "cpm-final-0317/chromium/node/bdos-line-data-crosses-ram.stdout.bin",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "bytes": 45,
+      "path": "cpm-final-0317/chromium/node/bdos-line-header-crosses-ram.stderr.bin",
+      "sha256": "99688a003f0f66f2562b9dbd4571a0f5630f0062de9a1634c87e445645fcfd4a"
+    },
+    {
+      "bytes": 0,
+      "path": "cpm-final-0317/chromium/node/bdos-line-header-crosses-ram.stdout.bin",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "bytes": 45,
+      "path": "cpm-final-0317/chromium/node/bdos-search-dma-crosses-ram.stderr.bin",
+      "sha256": "99688a003f0f66f2562b9dbd4571a0f5630f0062de9a1634c87e445645fcfd4a"
+    },
+    {
+      "bytes": 0,
+      "path": "cpm-final-0317/chromium/node/bdos-search-dma-crosses-ram.stdout.bin",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "bytes": 0,
+      "path": "cpm-final-0317/chromium/node/binary-input-and-lf-contract.stderr.bin",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "bytes": 5,
+      "path": "cpm-final-0317/chromium/node/binary-input-and-lf-contract.stdout.bin",
+      "sha256": "f770ab7787a85ccf9c080840b8d67ae6e655768e52a67818c4933573e34c20a0"
+    },
+    {
+      "bytes": 0,
+      "path": "cpm-final-0317/chromium/node/changed-source-O0.stderr.bin",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "bytes": 20,
+      "path": "cpm-final-0317/chromium/node/changed-source-O0.stdout.bin",
+      "sha256": "b2f31479128cfccbcd99df43a1ab3a11601a68a978e9a96dbb2e1f1dc5ca4f68"
+    },
+    {
+      "bytes": 0,
+      "path": "cpm-final-0317/chromium/node/command-tail-dash-arguments.stderr.bin",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "bytes": 9,
+      "path": "cpm-final-0317/chromium/node/command-tail-dash-arguments.stdout.bin",
+      "sha256": "ba7ede53743387062693b0712a1a571f4a816b7924b5f63e8ef86e06f7c49573"
+    },
+    {
+      "bytes": 0,
+      "path": "cpm-final-0317/chromium/node/command-tail-uppercase.stderr.bin",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "bytes": 10,
+      "path": "cpm-final-0317/chromium/node/command-tail-uppercase.stdout.bin",
+      "sha256": "7a7205f31a1571be03581d685c97c092b2d932d32f477a90a4058a8530b47c96"
+    },
+    {
+      "bytes": 128,
+      "path": "cpm-final-0317/chromium/node/copied-input-ownership.files/owned.bin",
+      "sha256": "92107914ec20f017d0a3960e2db83dd766fe59277615c0e7a907a7c128f1f0b2"
+    },
+    {
+      "bytes": 0,
+      "path": "cpm-final-0317/chromium/node/copied-input-ownership.stderr.bin",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "bytes": 6,
+      "path": "cpm-final-0317/chromium/node/copied-input-ownership.stdout.bin",
+      "sha256": "725580ea784246f3fb9724345dd1e463ca118359844e0d194aafbdb87b9062ee"
+    },
+    {
+      "bytes": 128,
+      "path": "cpm-final-0317/chromium/node/create-write-close-file.files/result.bin",
+      "sha256": "92107914ec20f017d0a3960e2db83dd766fe59277615c0e7a907a7c128f1f0b2"
+    },
+    {
+      "bytes": 0,
+      "path": "cpm-final-0317/chromium/node/create-write-close-file.stderr.bin",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "bytes": 3,
+      "path": "cpm-final-0317/chromium/node/create-write-close-file.stdout.bin",
+      "sha256": "709e80c88487a2411e1ee4dfb9f22a861492d20c4765150c0c794abd70f8147c"
+    },
+    {
+      "bytes": 0,
+      "path": "cpm-final-0317/chromium/node/guest-files-isolated.stderr.bin",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "bytes": 1,
+      "path": "cpm-final-0317/chromium/node/guest-files-isolated.stdout.bin",
+      "sha256": "a8100ae6aa1940d0b663bb31cd466142ebbdbd5187131b92d93818987832eb89"
+    },
+    {
+      "bytes": 0,
+      "path": "cpm-final-0317/chromium/node/hello-O0.stderr.bin",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "bytes": 16,
+      "path": "cpm-final-0317/chromium/node/hello-O0.stdout.bin",
+      "sha256": "8e2f74534441e3edfc058d68f8846c3bf6bab01b1b0f36c614fc70d3d80501ea"
+    },
+    {
+      "bytes": 0,
+      "path": "cpm-final-0317/chromium/node/hello-O1.stderr.bin",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "bytes": 16,
+      "path": "cpm-final-0317/chromium/node/hello-O1.stdout.bin",
+      "sha256": "8e2f74534441e3edfc058d68f8846c3bf6bab01b1b0f36c614fc70d3d80501ea"
+    },
+    {
+      "bytes": 0,
+      "path": "cpm-final-0317/chromium/node/independent-client-after-dispose.stderr.bin",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "bytes": 6,
+      "path": "cpm-final-0317/chromium/node/independent-client-after-dispose.stdout.bin",
+      "sha256": "725580ea784246f3fb9724345dd1e463ca118359844e0d194aafbdb87b9062ee"
+    },
+    {
+      "bytes": 0,
+      "path": "cpm-final-0317/chromium/node/integers-O0.stderr.bin",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "bytes": 34,
+      "path": "cpm-final-0317/chromium/node/integers-O0.stdout.bin",
+      "sha256": "b197f852869a4f148e7d7976d24807001b08953406174d8f46f42294037e4981"
+    },
+    {
+      "bytes": 0,
+      "path": "cpm-final-0317/chromium/node/integers-O1.stderr.bin",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "bytes": 34,
+      "path": "cpm-final-0317/chromium/node/integers-O1.stdout.bin",
+      "sha256": "b197f852869a4f148e7d7976d24807001b08953406174d8f46f42294037e4981"
+    },
+    {
+      "bytes": 0,
+      "path": "cpm-final-0317/chromium/node/memory-isolated.stderr.bin",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "bytes": 1,
+      "path": "cpm-final-0317/chromium/node/memory-isolated.stdout.bin",
+      "sha256": "6e340b9cffb37a989ca544e6bb780a2c78901d3fb33738768511a30617afa01d"
+    },
+    {
+      "bytes": 0,
+      "path": "cpm-final-0317/chromium/node/memory-write.stderr.bin",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "bytes": 0,
+      "path": "cpm-final-0317/chromium/node/memory-write.stdout.bin",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "bytes": 0,
+      "path": "cpm-final-0317/chromium/node/modula2-hello-O0.stderr.bin",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "bytes": 23,
+      "path": "cpm-final-0317/chromium/node/modula2-hello-O0.stdout.bin",
+      "sha256": "e1f5b04a3dd4d8a7a742194b44f5436eb0b107a9dc2c1959ecf62fb518099500"
+    },
+    {
+      "bytes": 0,
+      "path": "cpm-final-0317/chromium/node/modula2-hello-O1.stderr.bin",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "bytes": 23,
+      "path": "cpm-final-0317/chromium/node/modula2-hello-O1.stdout.bin",
+      "sha256": "e1f5b04a3dd4d8a7a742194b44f5436eb0b107a9dc2c1959ecf62fb518099500"
+    },
+    {
+      "bytes": 0,
+      "path": "cpm-final-0317/chromium/node/modula2-integers-O0.stderr.bin",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "bytes": 32,
+      "path": "cpm-final-0317/chromium/node/modula2-integers-O0.stdout.bin",
+      "sha256": "0cfe3b95b1f3b95b5d4f20010fedb694baa6463780bd828571ddc45c581c3fde"
+    },
+    {
+      "bytes": 0,
+      "path": "cpm-final-0317/chromium/node/modula2-integers-O1.stderr.bin",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "bytes": 32,
+      "path": "cpm-final-0317/chromium/node/modula2-integers-O1.stdout.bin",
+      "sha256": "0cfe3b95b1f3b95b5d4f20010fedb694baa6463780bd828571ddc45c581c3fde"
+    },
+    {
+      "bytes": 0,
+      "path": "cpm-final-0317/chromium/node/modula2-multiple-O0.stderr.bin",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "bytes": 21,
+      "path": "cpm-final-0317/chromium/node/modula2-multiple-O0.stdout.bin",
+      "sha256": "198bf40d2c52126ce49ec659d69a2e1c94ab5744998dbd08fa272b4ff2863bc2"
+    },
+    {
+      "bytes": 0,
+      "path": "cpm-final-0317/chromium/node/modula2-multiple-O1.stderr.bin",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "bytes": 21,
+      "path": "cpm-final-0317/chromium/node/modula2-multiple-O1.stdout.bin",
+      "sha256": "198bf40d2c52126ce49ec659d69a2e1c94ab5744998dbd08fa272b4ff2863bc2"
+    },
+    {
+      "bytes": 0,
+      "path": "cpm-final-0317/chromium/node/multiple-O0.stderr.bin",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "bytes": 20,
+      "path": "cpm-final-0317/chromium/node/multiple-O0.stdout.bin",
+      "sha256": "d9ade4034ab077d33f4edf8a9b5beb9b2fcfcfaef8d90a709837578205d49d73"
+    },
+    {
+      "bytes": 0,
+      "path": "cpm-final-0317/chromium/node/multiple-O1.stderr.bin",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "bytes": 20,
+      "path": "cpm-final-0317/chromium/node/multiple-O1.stdout.bin",
+      "sha256": "d9ade4034ab077d33f4edf8a9b5beb9b2fcfcfaef8d90a709837578205d49d73"
+    },
+    {
+      "bytes": 0,
+      "path": "cpm-final-0317/chromium/node/pascal-hello-O0.stderr.bin",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "bytes": 21,
+      "path": "cpm-final-0317/chromium/node/pascal-hello-O0.stdout.bin",
+      "sha256": "810a3662a3f3cc1da018b2672df476d811a03e6af6da1c66f0fbf278cc53026b"
+    },
+    {
+      "bytes": 0,
+      "path": "cpm-final-0317/chromium/node/pascal-hello-O1.stderr.bin",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "bytes": 21,
+      "path": "cpm-final-0317/chromium/node/pascal-hello-O1.stdout.bin",
+      "sha256": "810a3662a3f3cc1da018b2672df476d811a03e6af6da1c66f0fbf278cc53026b"
+    },
+    {
+      "bytes": 0,
+      "path": "cpm-final-0317/chromium/node/pascal-integers-O0.stderr.bin",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "bytes": 30,
+      "path": "cpm-final-0317/chromium/node/pascal-integers-O0.stdout.bin",
+      "sha256": "46385a4054212e909b47d40d023b31e31cf0202935619f412e4513111c92f1f7"
+    },
+    {
+      "bytes": 0,
+      "path": "cpm-final-0317/chromium/node/pascal-integers-O1.stderr.bin",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "bytes": 30,
+      "path": "cpm-final-0317/chromium/node/pascal-integers-O1.stdout.bin",
+      "sha256": "46385a4054212e909b47d40d023b31e31cf0202935619f412e4513111c92f1f7"
+    },
+    {
+      "bytes": 0,
+      "path": "cpm-final-0317/chromium/node/pascal-sets-O0.stderr.bin",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "bytes": 25,
+      "path": "cpm-final-0317/chromium/node/pascal-sets-O0.stdout.bin",
+      "sha256": "27b4d0d2e19a2cdc17493b0a750fb8bf174063c45fba6406e36bcecc09279d70"
+    },
+    {
+      "bytes": 0,
+      "path": "cpm-final-0317/chromium/node/pascal-sets-O1.stderr.bin",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "bytes": 25,
+      "path": "cpm-final-0317/chromium/node/pascal-sets-O1.stdout.bin",
+      "sha256": "27b4d0d2e19a2cdc17493b0a750fb8bf174063c45fba6406e36bcecc09279d70"
+    },
+    {
+      "bytes": 0,
+      "path": "cpm-final-0317/chromium/node/raw-binary-console.stderr.bin",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "bytes": 6,
+      "path": "cpm-final-0317/chromium/node/raw-binary-console.stdout.bin",
+      "sha256": "725580ea784246f3fb9724345dd1e463ca118359844e0d194aafbdb87b9062ee"
+    },
+    {
+      "bytes": 128,
+      "path": "cpm-final-0317/chromium/node/read-eof-close-file.files/input.bin",
+      "sha256": "92107914ec20f017d0a3960e2db83dd766fe59277615c0e7a907a7c128f1f0b2"
+    },
+    {
+      "bytes": 0,
+      "path": "cpm-final-0317/chromium/node/read-eof-close-file.stderr.bin",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "bytes": 132,
+      "path": "cpm-final-0317/chromium/node/read-eof-close-file.stdout.bin",
+      "sha256": "4f14e925a7bc88e6ff0e4543ed7169be2ee4c2793fc0299ad24c61ce75d60d13"
+    },
+    {
+      "bytes": 0,
+      "path": "cpm-final-0317/chromium/node/recovery-after-cancellation.stderr.bin",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "bytes": 6,
+      "path": "cpm-final-0317/chromium/node/recovery-after-cancellation.stdout.bin",
+      "sha256": "725580ea784246f3fb9724345dd1e463ca118359844e0d194aafbdb87b9062ee"
+    },
+    {
+      "bytes": 0,
+      "path": "cpm-final-0317/chromium/node/recovery-after-file-limit.stderr.bin",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "bytes": 6,
+      "path": "cpm-final-0317/chromium/node/recovery-after-file-limit.stdout.bin",
+      "sha256": "725580ea784246f3fb9724345dd1e463ca118359844e0d194aafbdb87b9062ee"
+    },
+    {
+      "bytes": 0,
+      "path": "cpm-final-0317/chromium/node/recovery-after-instruction-limit.stderr.bin",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "bytes": 6,
+      "path": "cpm-final-0317/chromium/node/recovery-after-instruction-limit.stdout.bin",
+      "sha256": "725580ea784246f3fb9724345dd1e463ca118359844e0d194aafbdb87b9062ee"
+    },
+    {
+      "bytes": 0,
+      "path": "cpm-final-0317/chromium/node/recovery-after-invalid-requests.stderr.bin",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "bytes": 6,
+      "path": "cpm-final-0317/chromium/node/recovery-after-invalid-requests.stdout.bin",
+      "sha256": "725580ea784246f3fb9724345dd1e463ca118359844e0d194aafbdb87b9062ee"
+    },
+    {
+      "bytes": 0,
+      "path": "cpm-final-0317/chromium/node/recovery-after-output-limit.stderr.bin",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "bytes": 6,
+      "path": "cpm-final-0317/chromium/node/recovery-after-output-limit.stdout.bin",
+      "sha256": "725580ea784246f3fb9724345dd1e463ca118359844e0d194aafbdb87b9062ee"
+    },
+    {
+      "bytes": 0,
+      "path": "cpm-final-0317/chromium/node/recovery-after-timeout.stderr.bin",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "bytes": 6,
+      "path": "cpm-final-0317/chromium/node/recovery-after-timeout.stdout.bin",
+      "sha256": "725580ea784246f3fb9724345dd1e463ca118359844e0d194aafbdb87b9062ee"
+    },
+    {
+      "bytes": 0,
+      "path": "cpm-final-0317/chromium/node/source-path-O0.stderr.bin",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "bytes": 48,
+      "path": "cpm-final-0317/chromium/node/source-path-O0.stdout.bin",
+      "sha256": "8e4c5b1a5b1ddb421c331744d7b04a58f6286fabe6de58df68de697de1d1fea0"
+    },
+    {
+      "bytes": 0,
+      "path": "cpm-final-0317/chromium/node/source-path-O1.stderr.bin",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "bytes": 48,
+      "path": "cpm-final-0317/chromium/node/source-path-O1.stdout.bin",
+      "sha256": "8e4c5b1a5b1ddb421c331744d7b04a58f6286fabe6de58df68de697de1d1fea0"
+    },
+    {
+      "bytes": 0,
+      "path": "cpm-final-0317/chromium/node/stdin-isolated-eof.stderr.bin",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "bytes": 1,
+      "path": "cpm-final-0317/chromium/node/stdin-isolated-eof.stdout.bin",
+      "sha256": "6e340b9cffb37a989ca544e6bb780a2c78901d3fb33738768511a30617afa01d"
+    },
+    {
+      "bytes": 0,
+      "path": "cpm-final-0317/chromium/node/string-console-input.stderr.bin",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "bytes": 2,
+      "path": "cpm-final-0317/chromium/node/string-console-input.stdout.bin",
+      "sha256": "77ca81513e2501152d26017870fb2330fbb699cc809513be3f7091ef00ab316d"
+    },
+    {
+      "bytes": 89,
+      "path": "cpm-final-0317/chromium/node/unsupported-bdos-explicit.stderr.bin",
+      "sha256": "9c15e5ce66196a37371bd6dba9f5d7b6fe8997b17187ca320337f39e9fd6a833"
+    },
+    {
+      "bytes": 0,
+      "path": "cpm-final-0317/chromium/node/unsupported-bdos-explicit.stdout.bin",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "bytes": 0,
+      "path": "cpm-final-0317/chromium/node/warmboot-exit-isolated.stderr.bin",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "bytes": 0,
+      "path": "cpm-final-0317/chromium/node/warmboot-exit-isolated.stdout.bin",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "bytes": 0,
+      "path": "cpm-final-0317/chromium/node/warmboot-nonzero-exit.stderr.bin",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "bytes": 0,
+      "path": "cpm-final-0317/chromium/node/warmboot-nonzero-exit.stdout.bin",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "bytes": 213076,
+      "path": "cpm-final-0317/chromium/qualification.json",
+      "sha256": "9a7018717eb251d8927a37cbe96f2bf81f01c7bcee6fa6799d79e14f50a9fab7"
+    },
+    {
+      "bytes": 593019,
+      "path": "cpm-final-0317/chromium/runner-cases.json",
+      "sha256": "6b3e80b8e2719888f7cf89b85dd1ffa152bba0218e3a85523429307c2e55bcfc"
+    },
+    {
+      "bytes": 22816,
+      "path": "cpm-final-0317/firefox/firefox-observations.json",
+      "sha256": "341efde7b53d48bbc41875a41212c1378c4f32130fcc8742f444069d0c8f6390"
+    },
+    {
+      "bytes": 62436,
+      "path": "cpm-final-0317/firefox/firefox-raw.json",
+      "sha256": "50ccf7fc45fd6ece7492370b4cb16671754767e691f17883446ec4ba02186f05"
+    },
+    {
+      "bytes": 0,
+      "path": "cpm-final-0317/firefox/firefox/aliasing-artifact-ownership.stderr.bin",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "bytes": 6,
+      "path": "cpm-final-0317/firefox/firefox/aliasing-artifact-ownership.stdout.bin",
+      "sha256": "725580ea784246f3fb9724345dd1e463ca118359844e0d194aafbdb87b9062ee"
+    },
+    {
+      "bytes": 2,
+      "path": "cpm-final-0317/firefox/firefox/aliasing-file-ownership.files/owned.bin",
+      "sha256": "3a103a4e5729ad68c02a678ae39accfbc0ae208096437401b7ceab63cca0622f"
+    },
+    {
+      "bytes": 0,
+      "path": "cpm-final-0317/firefox/firefox/aliasing-file-ownership.stderr.bin",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "bytes": 0,
+      "path": "cpm-final-0317/firefox/firefox/aliasing-file-ownership.stdout.bin",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "bytes": 0,
+      "path": "cpm-final-0317/firefox/firefox/aliasing-stdin-ownership.stderr.bin",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "bytes": 1,
+      "path": "cpm-final-0317/firefox/firefox/aliasing-stdin-ownership.stdout.bin",
+      "sha256": "6922e93e3827642ce4b883c756b31abf80036649d3614bf5fcb3adda43b8ea32"
+    },
+    {
+      "bytes": 0,
+      "path": "cpm-final-0317/firefox/firefox/basic-hello-O0.stderr.bin",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "bytes": 20,
+      "path": "cpm-final-0317/firefox/firefox/basic-hello-O0.stdout.bin",
+      "sha256": "476e70c68dc8fe714d74e8811e80d8899cae7654a302ffa0f212051f6bbbec7e"
+    },
+    {
+      "bytes": 0,
+      "path": "cpm-final-0317/firefox/firefox/basic-hello-O1.stderr.bin",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "bytes": 20,
+      "path": "cpm-final-0317/firefox/firefox/basic-hello-O1.stdout.bin",
+      "sha256": "476e70c68dc8fe714d74e8811e80d8899cae7654a302ffa0f212051f6bbbec7e"
+    },
+    {
+      "bytes": 0,
+      "path": "cpm-final-0317/firefox/firefox/basic-integers-O0.stderr.bin",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "bytes": 31,
+      "path": "cpm-final-0317/firefox/firefox/basic-integers-O0.stdout.bin",
+      "sha256": "5085abc3c3d2aaba2c0518f9152d92f73865d9fddb4d3efc1f0eb3c1c037e76a"
+    },
+    {
+      "bytes": 0,
+      "path": "cpm-final-0317/firefox/firefox/basic-integers-O1.stderr.bin",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "bytes": 31,
+      "path": "cpm-final-0317/firefox/firefox/basic-integers-O1.stdout.bin",
+      "sha256": "5085abc3c3d2aaba2c0518f9152d92f73865d9fddb4d3efc1f0eb3c1c037e76a"
+    },
+    {
+      "bytes": 0,
+      "path": "cpm-final-0317/firefox/firefox/basic-strings-O0.stderr.bin",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "bytes": 27,
+      "path": "cpm-final-0317/firefox/firefox/basic-strings-O0.stdout.bin",
+      "sha256": "518697856696c1a944a79eb70afb36a005b9f5e449bf6267b44f355e323feb45"
+    },
+    {
+      "bytes": 0,
+      "path": "cpm-final-0317/firefox/firefox/basic-strings-O1.stderr.bin",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "bytes": 27,
+      "path": "cpm-final-0317/firefox/firefox/basic-strings-O1.stdout.bin",
+      "sha256": "518697856696c1a944a79eb70afb36a005b9f5e449bf6267b44f355e323feb45"
+    },
+    {
+      "bytes": 0,
+      "path": "cpm-final-0317/firefox/firefox/basic-syntax-O0.stderr.bin",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "bytes": 29,
+      "path": "cpm-final-0317/firefox/firefox/basic-syntax-O0.stdout.bin",
+      "sha256": "ae8860e7b88f39d79df6a3d021d3d189e632e4f7d006de511480c15c30aa4673"
+    },
+    {
+      "bytes": 0,
+      "path": "cpm-final-0317/firefox/firefox/basic-syntax-O1.stderr.bin",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "bytes": 29,
+      "path": "cpm-final-0317/firefox/firefox/basic-syntax-O1.stdout.bin",
+      "sha256": "ae8860e7b88f39d79df6a3d021d3d189e632e4f7d006de511480c15c30aa4673"
+    },
+    {
+      "bytes": 45,
+      "path": "cpm-final-0317/firefox/firefox/bdos-fcb-crosses-ram.stderr.bin",
+      "sha256": "99688a003f0f66f2562b9dbd4571a0f5630f0062de9a1634c87e445645fcfd4a"
+    },
+    {
+      "bytes": 0,
+      "path": "cpm-final-0317/firefox/firefox/bdos-fcb-crosses-ram.stdout.bin",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "bytes": 45,
+      "path": "cpm-final-0317/firefox/firefox/bdos-line-data-crosses-ram.stderr.bin",
+      "sha256": "99688a003f0f66f2562b9dbd4571a0f5630f0062de9a1634c87e445645fcfd4a"
+    },
+    {
+      "bytes": 0,
+      "path": "cpm-final-0317/firefox/firefox/bdos-line-data-crosses-ram.stdout.bin",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "bytes": 45,
+      "path": "cpm-final-0317/firefox/firefox/bdos-line-header-crosses-ram.stderr.bin",
+      "sha256": "99688a003f0f66f2562b9dbd4571a0f5630f0062de9a1634c87e445645fcfd4a"
+    },
+    {
+      "bytes": 0,
+      "path": "cpm-final-0317/firefox/firefox/bdos-line-header-crosses-ram.stdout.bin",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "bytes": 45,
+      "path": "cpm-final-0317/firefox/firefox/bdos-search-dma-crosses-ram.stderr.bin",
+      "sha256": "99688a003f0f66f2562b9dbd4571a0f5630f0062de9a1634c87e445645fcfd4a"
+    },
+    {
+      "bytes": 0,
+      "path": "cpm-final-0317/firefox/firefox/bdos-search-dma-crosses-ram.stdout.bin",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "bytes": 0,
+      "path": "cpm-final-0317/firefox/firefox/binary-input-and-lf-contract.stderr.bin",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "bytes": 5,
+      "path": "cpm-final-0317/firefox/firefox/binary-input-and-lf-contract.stdout.bin",
+      "sha256": "f770ab7787a85ccf9c080840b8d67ae6e655768e52a67818c4933573e34c20a0"
+    },
+    {
+      "bytes": 0,
+      "path": "cpm-final-0317/firefox/firefox/changed-source-O0.stderr.bin",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "bytes": 20,
+      "path": "cpm-final-0317/firefox/firefox/changed-source-O0.stdout.bin",
+      "sha256": "b2f31479128cfccbcd99df43a1ab3a11601a68a978e9a96dbb2e1f1dc5ca4f68"
+    },
+    {
+      "bytes": 0,
+      "path": "cpm-final-0317/firefox/firefox/command-tail-dash-arguments.stderr.bin",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "bytes": 9,
+      "path": "cpm-final-0317/firefox/firefox/command-tail-dash-arguments.stdout.bin",
+      "sha256": "ba7ede53743387062693b0712a1a571f4a816b7924b5f63e8ef86e06f7c49573"
+    },
+    {
+      "bytes": 0,
+      "path": "cpm-final-0317/firefox/firefox/command-tail-uppercase.stderr.bin",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "bytes": 10,
+      "path": "cpm-final-0317/firefox/firefox/command-tail-uppercase.stdout.bin",
+      "sha256": "7a7205f31a1571be03581d685c97c092b2d932d32f477a90a4058a8530b47c96"
+    },
+    {
+      "bytes": 128,
+      "path": "cpm-final-0317/firefox/firefox/copied-input-ownership.files/owned.bin",
+      "sha256": "92107914ec20f017d0a3960e2db83dd766fe59277615c0e7a907a7c128f1f0b2"
+    },
+    {
+      "bytes": 0,
+      "path": "cpm-final-0317/firefox/firefox/copied-input-ownership.stderr.bin",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "bytes": 6,
+      "path": "cpm-final-0317/firefox/firefox/copied-input-ownership.stdout.bin",
+      "sha256": "725580ea784246f3fb9724345dd1e463ca118359844e0d194aafbdb87b9062ee"
+    },
+    {
+      "bytes": 128,
+      "path": "cpm-final-0317/firefox/firefox/create-write-close-file.files/result.bin",
+      "sha256": "92107914ec20f017d0a3960e2db83dd766fe59277615c0e7a907a7c128f1f0b2"
+    },
+    {
+      "bytes": 0,
+      "path": "cpm-final-0317/firefox/firefox/create-write-close-file.stderr.bin",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "bytes": 3,
+      "path": "cpm-final-0317/firefox/firefox/create-write-close-file.stdout.bin",
+      "sha256": "709e80c88487a2411e1ee4dfb9f22a861492d20c4765150c0c794abd70f8147c"
+    },
+    {
+      "bytes": 0,
+      "path": "cpm-final-0317/firefox/firefox/guest-files-isolated.stderr.bin",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "bytes": 1,
+      "path": "cpm-final-0317/firefox/firefox/guest-files-isolated.stdout.bin",
+      "sha256": "a8100ae6aa1940d0b663bb31cd466142ebbdbd5187131b92d93818987832eb89"
+    },
+    {
+      "bytes": 0,
+      "path": "cpm-final-0317/firefox/firefox/hello-O0.stderr.bin",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "bytes": 16,
+      "path": "cpm-final-0317/firefox/firefox/hello-O0.stdout.bin",
+      "sha256": "8e2f74534441e3edfc058d68f8846c3bf6bab01b1b0f36c614fc70d3d80501ea"
+    },
+    {
+      "bytes": 0,
+      "path": "cpm-final-0317/firefox/firefox/hello-O1.stderr.bin",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "bytes": 16,
+      "path": "cpm-final-0317/firefox/firefox/hello-O1.stdout.bin",
+      "sha256": "8e2f74534441e3edfc058d68f8846c3bf6bab01b1b0f36c614fc70d3d80501ea"
+    },
+    {
+      "bytes": 0,
+      "path": "cpm-final-0317/firefox/firefox/independent-client-after-dispose.stderr.bin",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "bytes": 6,
+      "path": "cpm-final-0317/firefox/firefox/independent-client-after-dispose.stdout.bin",
+      "sha256": "725580ea784246f3fb9724345dd1e463ca118359844e0d194aafbdb87b9062ee"
+    },
+    {
+      "bytes": 0,
+      "path": "cpm-final-0317/firefox/firefox/integers-O0.stderr.bin",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "bytes": 34,
+      "path": "cpm-final-0317/firefox/firefox/integers-O0.stdout.bin",
+      "sha256": "b197f852869a4f148e7d7976d24807001b08953406174d8f46f42294037e4981"
+    },
+    {
+      "bytes": 0,
+      "path": "cpm-final-0317/firefox/firefox/integers-O1.stderr.bin",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "bytes": 34,
+      "path": "cpm-final-0317/firefox/firefox/integers-O1.stdout.bin",
+      "sha256": "b197f852869a4f148e7d7976d24807001b08953406174d8f46f42294037e4981"
+    },
+    {
+      "bytes": 0,
+      "path": "cpm-final-0317/firefox/firefox/memory-isolated.stderr.bin",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "bytes": 1,
+      "path": "cpm-final-0317/firefox/firefox/memory-isolated.stdout.bin",
+      "sha256": "6e340b9cffb37a989ca544e6bb780a2c78901d3fb33738768511a30617afa01d"
+    },
+    {
+      "bytes": 0,
+      "path": "cpm-final-0317/firefox/firefox/memory-write.stderr.bin",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "bytes": 0,
+      "path": "cpm-final-0317/firefox/firefox/memory-write.stdout.bin",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "bytes": 0,
+      "path": "cpm-final-0317/firefox/firefox/modula2-hello-O0.stderr.bin",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "bytes": 23,
+      "path": "cpm-final-0317/firefox/firefox/modula2-hello-O0.stdout.bin",
+      "sha256": "e1f5b04a3dd4d8a7a742194b44f5436eb0b107a9dc2c1959ecf62fb518099500"
+    },
+    {
+      "bytes": 0,
+      "path": "cpm-final-0317/firefox/firefox/modula2-hello-O1.stderr.bin",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "bytes": 23,
+      "path": "cpm-final-0317/firefox/firefox/modula2-hello-O1.stdout.bin",
+      "sha256": "e1f5b04a3dd4d8a7a742194b44f5436eb0b107a9dc2c1959ecf62fb518099500"
+    },
+    {
+      "bytes": 0,
+      "path": "cpm-final-0317/firefox/firefox/modula2-integers-O0.stderr.bin",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "bytes": 32,
+      "path": "cpm-final-0317/firefox/firefox/modula2-integers-O0.stdout.bin",
+      "sha256": "0cfe3b95b1f3b95b5d4f20010fedb694baa6463780bd828571ddc45c581c3fde"
+    },
+    {
+      "bytes": 0,
+      "path": "cpm-final-0317/firefox/firefox/modula2-integers-O1.stderr.bin",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "bytes": 32,
+      "path": "cpm-final-0317/firefox/firefox/modula2-integers-O1.stdout.bin",
+      "sha256": "0cfe3b95b1f3b95b5d4f20010fedb694baa6463780bd828571ddc45c581c3fde"
+    },
+    {
+      "bytes": 0,
+      "path": "cpm-final-0317/firefox/firefox/modula2-multiple-O0.stderr.bin",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "bytes": 21,
+      "path": "cpm-final-0317/firefox/firefox/modula2-multiple-O0.stdout.bin",
+      "sha256": "198bf40d2c52126ce49ec659d69a2e1c94ab5744998dbd08fa272b4ff2863bc2"
+    },
+    {
+      "bytes": 0,
+      "path": "cpm-final-0317/firefox/firefox/modula2-multiple-O1.stderr.bin",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "bytes": 21,
+      "path": "cpm-final-0317/firefox/firefox/modula2-multiple-O1.stdout.bin",
+      "sha256": "198bf40d2c52126ce49ec659d69a2e1c94ab5744998dbd08fa272b4ff2863bc2"
+    },
+    {
+      "bytes": 0,
+      "path": "cpm-final-0317/firefox/firefox/multiple-O0.stderr.bin",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "bytes": 20,
+      "path": "cpm-final-0317/firefox/firefox/multiple-O0.stdout.bin",
+      "sha256": "d9ade4034ab077d33f4edf8a9b5beb9b2fcfcfaef8d90a709837578205d49d73"
+    },
+    {
+      "bytes": 0,
+      "path": "cpm-final-0317/firefox/firefox/multiple-O1.stderr.bin",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "bytes": 20,
+      "path": "cpm-final-0317/firefox/firefox/multiple-O1.stdout.bin",
+      "sha256": "d9ade4034ab077d33f4edf8a9b5beb9b2fcfcfaef8d90a709837578205d49d73"
+    },
+    {
+      "bytes": 0,
+      "path": "cpm-final-0317/firefox/firefox/pascal-hello-O0.stderr.bin",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "bytes": 21,
+      "path": "cpm-final-0317/firefox/firefox/pascal-hello-O0.stdout.bin",
+      "sha256": "810a3662a3f3cc1da018b2672df476d811a03e6af6da1c66f0fbf278cc53026b"
+    },
+    {
+      "bytes": 0,
+      "path": "cpm-final-0317/firefox/firefox/pascal-hello-O1.stderr.bin",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "bytes": 21,
+      "path": "cpm-final-0317/firefox/firefox/pascal-hello-O1.stdout.bin",
+      "sha256": "810a3662a3f3cc1da018b2672df476d811a03e6af6da1c66f0fbf278cc53026b"
+    },
+    {
+      "bytes": 0,
+      "path": "cpm-final-0317/firefox/firefox/pascal-integers-O0.stderr.bin",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "bytes": 30,
+      "path": "cpm-final-0317/firefox/firefox/pascal-integers-O0.stdout.bin",
+      "sha256": "46385a4054212e909b47d40d023b31e31cf0202935619f412e4513111c92f1f7"
+    },
+    {
+      "bytes": 0,
+      "path": "cpm-final-0317/firefox/firefox/pascal-integers-O1.stderr.bin",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "bytes": 30,
+      "path": "cpm-final-0317/firefox/firefox/pascal-integers-O1.stdout.bin",
+      "sha256": "46385a4054212e909b47d40d023b31e31cf0202935619f412e4513111c92f1f7"
+    },
+    {
+      "bytes": 0,
+      "path": "cpm-final-0317/firefox/firefox/pascal-sets-O0.stderr.bin",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "bytes": 25,
+      "path": "cpm-final-0317/firefox/firefox/pascal-sets-O0.stdout.bin",
+      "sha256": "27b4d0d2e19a2cdc17493b0a750fb8bf174063c45fba6406e36bcecc09279d70"
+    },
+    {
+      "bytes": 0,
+      "path": "cpm-final-0317/firefox/firefox/pascal-sets-O1.stderr.bin",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "bytes": 25,
+      "path": "cpm-final-0317/firefox/firefox/pascal-sets-O1.stdout.bin",
+      "sha256": "27b4d0d2e19a2cdc17493b0a750fb8bf174063c45fba6406e36bcecc09279d70"
+    },
+    {
+      "bytes": 0,
+      "path": "cpm-final-0317/firefox/firefox/raw-binary-console.stderr.bin",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "bytes": 6,
+      "path": "cpm-final-0317/firefox/firefox/raw-binary-console.stdout.bin",
+      "sha256": "725580ea784246f3fb9724345dd1e463ca118359844e0d194aafbdb87b9062ee"
+    },
+    {
+      "bytes": 128,
+      "path": "cpm-final-0317/firefox/firefox/read-eof-close-file.files/input.bin",
+      "sha256": "92107914ec20f017d0a3960e2db83dd766fe59277615c0e7a907a7c128f1f0b2"
+    },
+    {
+      "bytes": 0,
+      "path": "cpm-final-0317/firefox/firefox/read-eof-close-file.stderr.bin",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "bytes": 132,
+      "path": "cpm-final-0317/firefox/firefox/read-eof-close-file.stdout.bin",
+      "sha256": "4f14e925a7bc88e6ff0e4543ed7169be2ee4c2793fc0299ad24c61ce75d60d13"
+    },
+    {
+      "bytes": 0,
+      "path": "cpm-final-0317/firefox/firefox/recovery-after-cancellation.stderr.bin",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "bytes": 6,
+      "path": "cpm-final-0317/firefox/firefox/recovery-after-cancellation.stdout.bin",
+      "sha256": "725580ea784246f3fb9724345dd1e463ca118359844e0d194aafbdb87b9062ee"
+    },
+    {
+      "bytes": 0,
+      "path": "cpm-final-0317/firefox/firefox/recovery-after-file-limit.stderr.bin",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "bytes": 6,
+      "path": "cpm-final-0317/firefox/firefox/recovery-after-file-limit.stdout.bin",
+      "sha256": "725580ea784246f3fb9724345dd1e463ca118359844e0d194aafbdb87b9062ee"
+    },
+    {
+      "bytes": 0,
+      "path": "cpm-final-0317/firefox/firefox/recovery-after-instruction-limit.stderr.bin",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "bytes": 6,
+      "path": "cpm-final-0317/firefox/firefox/recovery-after-instruction-limit.stdout.bin",
+      "sha256": "725580ea784246f3fb9724345dd1e463ca118359844e0d194aafbdb87b9062ee"
+    },
+    {
+      "bytes": 0,
+      "path": "cpm-final-0317/firefox/firefox/recovery-after-invalid-requests.stderr.bin",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "bytes": 6,
+      "path": "cpm-final-0317/firefox/firefox/recovery-after-invalid-requests.stdout.bin",
+      "sha256": "725580ea784246f3fb9724345dd1e463ca118359844e0d194aafbdb87b9062ee"
+    },
+    {
+      "bytes": 0,
+      "path": "cpm-final-0317/firefox/firefox/recovery-after-output-limit.stderr.bin",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "bytes": 6,
+      "path": "cpm-final-0317/firefox/firefox/recovery-after-output-limit.stdout.bin",
+      "sha256": "725580ea784246f3fb9724345dd1e463ca118359844e0d194aafbdb87b9062ee"
+    },
+    {
+      "bytes": 0,
+      "path": "cpm-final-0317/firefox/firefox/recovery-after-timeout.stderr.bin",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "bytes": 6,
+      "path": "cpm-final-0317/firefox/firefox/recovery-after-timeout.stdout.bin",
+      "sha256": "725580ea784246f3fb9724345dd1e463ca118359844e0d194aafbdb87b9062ee"
+    },
+    {
+      "bytes": 0,
+      "path": "cpm-final-0317/firefox/firefox/source-path-O0.stderr.bin",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "bytes": 48,
+      "path": "cpm-final-0317/firefox/firefox/source-path-O0.stdout.bin",
+      "sha256": "8e4c5b1a5b1ddb421c331744d7b04a58f6286fabe6de58df68de697de1d1fea0"
+    },
+    {
+      "bytes": 0,
+      "path": "cpm-final-0317/firefox/firefox/source-path-O1.stderr.bin",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "bytes": 48,
+      "path": "cpm-final-0317/firefox/firefox/source-path-O1.stdout.bin",
+      "sha256": "8e4c5b1a5b1ddb421c331744d7b04a58f6286fabe6de58df68de697de1d1fea0"
+    },
+    {
+      "bytes": 0,
+      "path": "cpm-final-0317/firefox/firefox/stdin-isolated-eof.stderr.bin",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "bytes": 1,
+      "path": "cpm-final-0317/firefox/firefox/stdin-isolated-eof.stdout.bin",
+      "sha256": "6e340b9cffb37a989ca544e6bb780a2c78901d3fb33738768511a30617afa01d"
+    },
+    {
+      "bytes": 0,
+      "path": "cpm-final-0317/firefox/firefox/string-console-input.stderr.bin",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "bytes": 2,
+      "path": "cpm-final-0317/firefox/firefox/string-console-input.stdout.bin",
+      "sha256": "77ca81513e2501152d26017870fb2330fbb699cc809513be3f7091ef00ab316d"
+    },
+    {
+      "bytes": 89,
+      "path": "cpm-final-0317/firefox/firefox/unsupported-bdos-explicit.stderr.bin",
+      "sha256": "9c15e5ce66196a37371bd6dba9f5d7b6fe8997b17187ca320337f39e9fd6a833"
+    },
+    {
+      "bytes": 0,
+      "path": "cpm-final-0317/firefox/firefox/unsupported-bdos-explicit.stdout.bin",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "bytes": 0,
+      "path": "cpm-final-0317/firefox/firefox/warmboot-exit-isolated.stderr.bin",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "bytes": 0,
+      "path": "cpm-final-0317/firefox/firefox/warmboot-exit-isolated.stdout.bin",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "bytes": 0,
+      "path": "cpm-final-0317/firefox/firefox/warmboot-nonzero-exit.stderr.bin",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "bytes": 0,
+      "path": "cpm-final-0317/firefox/firefox/warmboot-nonzero-exit.stdout.bin",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "bytes": 56,
+      "path": "cpm-final-0317/firefox/native-controls/binary-input-and-lf-contract/program.com",
+      "sha256": "0c741cf936e6327c7d666dd08dc1d6a539f9dd1b1b48ac802815318d384c1ca3"
+    },
+    {
+      "bytes": 18,
+      "path": "cpm-final-0317/firefox/native-controls/command-tail-dash-arguments/program.com",
+      "sha256": "74244527a22526781939a438cd93331056a0e4d27d5776d08cb4e8e1a0502615"
+    },
+    {
+      "bytes": 18,
+      "path": "cpm-final-0317/firefox/native-controls/command-tail-uppercase/program.com",
+      "sha256": "74244527a22526781939a438cd93331056a0e4d27d5776d08cb4e8e1a0502615"
+    },
+    {
+      "bytes": 640,
+      "path": "cpm-final-0317/firefox/native-controls/create-write-close-file/program.com",
+      "sha256": "82a84c2948d22978ef851aa7f974e1e90a7495b03fe41ba638fe99134b1d67be"
+    },
+    {
+      "bytes": 128,
+      "path": "cpm-final-0317/firefox/native-controls/create-write-close-file/result.bin",
+      "sha256": "92107914ec20f017d0a3960e2db83dd766fe59277615c0e7a907a7c128f1f0b2"
+    },
+    {
+      "bytes": 292,
+      "path": "cpm-final-0317/firefox/native-controls/guest-files-isolated/program.com",
+      "sha256": "a3139b482f8d38fe9ed6adb4ef5c133103726ad527374d4944978148e618b119"
+    },
+    {
+      "bytes": 43,
+      "path": "cpm-final-0317/firefox/native-controls/independent-client-after-dispose/program.com",
+      "sha256": "c1a1edc893422ad784022874ac680c4363fdd32cb06cdf8d5f41bbeff6064898"
+    },
+    {
+      "bytes": 10,
+      "path": "cpm-final-0317/firefox/native-controls/memory-isolated/program.com",
+      "sha256": "2adfadf14f7ac8ea07514f7cb257c701ee167baf6c8d1612052fb4cd9418a253"
+    },
+    {
+      "bytes": 6,
+      "path": "cpm-final-0317/firefox/native-controls/memory-write/program.com",
+      "sha256": "91482f4b2c8c5fd0ddea2ef521631fe02e485cda8a3a3f5e48ac0f2b3d21a28a"
+    },
+    {
+      "bytes": 43,
+      "path": "cpm-final-0317/firefox/native-controls/raw-binary-console/program.com",
+      "sha256": "c1a1edc893422ad784022874ac680c4363fdd32cb06cdf8d5f41bbeff6064898"
+    },
+    {
+      "bytes": 128,
+      "path": "cpm-final-0317/firefox/native-controls/read-eof-close-file/input.bin",
+      "sha256": "92107914ec20f017d0a3960e2db83dd766fe59277615c0e7a907a7c128f1f0b2"
+    },
+    {
+      "bytes": 292,
+      "path": "cpm-final-0317/firefox/native-controls/read-eof-close-file/program.com",
+      "sha256": "42d77daf4738f6004fead1479433bacb08b27c4feecfeac6919d377ffa715147"
+    },
+    {
+      "bytes": 43,
+      "path": "cpm-final-0317/firefox/native-controls/recovery-after-cancellation/program.com",
+      "sha256": "c1a1edc893422ad784022874ac680c4363fdd32cb06cdf8d5f41bbeff6064898"
+    },
+    {
+      "bytes": 43,
+      "path": "cpm-final-0317/firefox/native-controls/recovery-after-file-limit/program.com",
+      "sha256": "c1a1edc893422ad784022874ac680c4363fdd32cb06cdf8d5f41bbeff6064898"
+    },
+    {
+      "bytes": 43,
+      "path": "cpm-final-0317/firefox/native-controls/recovery-after-instruction-limit/program.com",
+      "sha256": "c1a1edc893422ad784022874ac680c4363fdd32cb06cdf8d5f41bbeff6064898"
+    },
+    {
+      "bytes": 43,
+      "path": "cpm-final-0317/firefox/native-controls/recovery-after-invalid-requests/program.com",
+      "sha256": "c1a1edc893422ad784022874ac680c4363fdd32cb06cdf8d5f41bbeff6064898"
+    },
+    {
+      "bytes": 43,
+      "path": "cpm-final-0317/firefox/native-controls/recovery-after-output-limit/program.com",
+      "sha256": "c1a1edc893422ad784022874ac680c4363fdd32cb06cdf8d5f41bbeff6064898"
+    },
+    {
+      "bytes": 43,
+      "path": "cpm-final-0317/firefox/native-controls/recovery-after-timeout/program.com",
+      "sha256": "c1a1edc893422ad784022874ac680c4363fdd32cb06cdf8d5f41bbeff6064898"
+    },
+    {
+      "bytes": 12,
+      "path": "cpm-final-0317/firefox/native-controls/stdin-isolated-eof/program.com",
+      "sha256": "2b984c51c7c9f79513442a6fb5d2ba61a0583b1c8d6bcde153d8688de63892b9"
+    },
+    {
+      "bytes": 23,
+      "path": "cpm-final-0317/firefox/native-controls/string-console-input/program.com",
+      "sha256": "6cf67fa9c4a34465856c68206bf3f09a50e4660139bec47d76e6713681a40a5e"
+    },
+    {
+      "bytes": 3,
+      "path": "cpm-final-0317/firefox/native-controls/warmboot-exit-isolated/program.com",
+      "sha256": "c7d386e7a9c7d4d5194fd076af8b34f2b5fa01536b5f14b5ab54440bc020afd2"
+    },
+    {
+      "bytes": 11,
+      "path": "cpm-final-0317/firefox/native-controls/warmboot-nonzero-exit/program.com",
+      "sha256": "19d3a40b8b51dfd8300b26519eb622721be1221d9c887eb33776298b6275596d"
+    },
+    {
+      "bytes": 124596,
+      "path": "cpm-final-0317/firefox/qualification.json",
+      "sha256": "ff5ff9622602e096fc11f1db7aa484d9a7a81f6e35e305820fefe39da8d06d7d"
+    },
+    {
+      "bytes": 593019,
+      "path": "cpm-final-0317/firefox/runner-cases.json",
+      "sha256": "6b3e80b8e2719888f7cf89b85dd1ffa152bba0218e3a85523429307c2e55bcfc"
+    },
+    {
+      "bytes": 56,
+      "path": "cpm-final-0317/webkit/native-controls/binary-input-and-lf-contract/program.com",
+      "sha256": "0c741cf936e6327c7d666dd08dc1d6a539f9dd1b1b48ac802815318d384c1ca3"
+    },
+    {
+      "bytes": 18,
+      "path": "cpm-final-0317/webkit/native-controls/command-tail-dash-arguments/program.com",
+      "sha256": "74244527a22526781939a438cd93331056a0e4d27d5776d08cb4e8e1a0502615"
+    },
+    {
+      "bytes": 18,
+      "path": "cpm-final-0317/webkit/native-controls/command-tail-uppercase/program.com",
+      "sha256": "74244527a22526781939a438cd93331056a0e4d27d5776d08cb4e8e1a0502615"
+    },
+    {
+      "bytes": 640,
+      "path": "cpm-final-0317/webkit/native-controls/create-write-close-file/program.com",
+      "sha256": "82a84c2948d22978ef851aa7f974e1e90a7495b03fe41ba638fe99134b1d67be"
+    },
+    {
+      "bytes": 128,
+      "path": "cpm-final-0317/webkit/native-controls/create-write-close-file/result.bin",
+      "sha256": "92107914ec20f017d0a3960e2db83dd766fe59277615c0e7a907a7c128f1f0b2"
+    },
+    {
+      "bytes": 292,
+      "path": "cpm-final-0317/webkit/native-controls/guest-files-isolated/program.com",
+      "sha256": "a3139b482f8d38fe9ed6adb4ef5c133103726ad527374d4944978148e618b119"
+    },
+    {
+      "bytes": 43,
+      "path": "cpm-final-0317/webkit/native-controls/independent-client-after-dispose/program.com",
+      "sha256": "c1a1edc893422ad784022874ac680c4363fdd32cb06cdf8d5f41bbeff6064898"
+    },
+    {
+      "bytes": 10,
+      "path": "cpm-final-0317/webkit/native-controls/memory-isolated/program.com",
+      "sha256": "2adfadf14f7ac8ea07514f7cb257c701ee167baf6c8d1612052fb4cd9418a253"
+    },
+    {
+      "bytes": 6,
+      "path": "cpm-final-0317/webkit/native-controls/memory-write/program.com",
+      "sha256": "91482f4b2c8c5fd0ddea2ef521631fe02e485cda8a3a3f5e48ac0f2b3d21a28a"
+    },
+    {
+      "bytes": 43,
+      "path": "cpm-final-0317/webkit/native-controls/raw-binary-console/program.com",
+      "sha256": "c1a1edc893422ad784022874ac680c4363fdd32cb06cdf8d5f41bbeff6064898"
+    },
+    {
+      "bytes": 128,
+      "path": "cpm-final-0317/webkit/native-controls/read-eof-close-file/input.bin",
+      "sha256": "92107914ec20f017d0a3960e2db83dd766fe59277615c0e7a907a7c128f1f0b2"
+    },
+    {
+      "bytes": 292,
+      "path": "cpm-final-0317/webkit/native-controls/read-eof-close-file/program.com",
+      "sha256": "42d77daf4738f6004fead1479433bacb08b27c4feecfeac6919d377ffa715147"
+    },
+    {
+      "bytes": 43,
+      "path": "cpm-final-0317/webkit/native-controls/recovery-after-cancellation/program.com",
+      "sha256": "c1a1edc893422ad784022874ac680c4363fdd32cb06cdf8d5f41bbeff6064898"
+    },
+    {
+      "bytes": 43,
+      "path": "cpm-final-0317/webkit/native-controls/recovery-after-file-limit/program.com",
+      "sha256": "c1a1edc893422ad784022874ac680c4363fdd32cb06cdf8d5f41bbeff6064898"
+    },
+    {
+      "bytes": 43,
+      "path": "cpm-final-0317/webkit/native-controls/recovery-after-instruction-limit/program.com",
+      "sha256": "c1a1edc893422ad784022874ac680c4363fdd32cb06cdf8d5f41bbeff6064898"
+    },
+    {
+      "bytes": 43,
+      "path": "cpm-final-0317/webkit/native-controls/recovery-after-invalid-requests/program.com",
+      "sha256": "c1a1edc893422ad784022874ac680c4363fdd32cb06cdf8d5f41bbeff6064898"
+    },
+    {
+      "bytes": 43,
+      "path": "cpm-final-0317/webkit/native-controls/recovery-after-output-limit/program.com",
+      "sha256": "c1a1edc893422ad784022874ac680c4363fdd32cb06cdf8d5f41bbeff6064898"
+    },
+    {
+      "bytes": 43,
+      "path": "cpm-final-0317/webkit/native-controls/recovery-after-timeout/program.com",
+      "sha256": "c1a1edc893422ad784022874ac680c4363fdd32cb06cdf8d5f41bbeff6064898"
+    },
+    {
+      "bytes": 12,
+      "path": "cpm-final-0317/webkit/native-controls/stdin-isolated-eof/program.com",
+      "sha256": "2b984c51c7c9f79513442a6fb5d2ba61a0583b1c8d6bcde153d8688de63892b9"
+    },
+    {
+      "bytes": 23,
+      "path": "cpm-final-0317/webkit/native-controls/string-console-input/program.com",
+      "sha256": "6cf67fa9c4a34465856c68206bf3f09a50e4660139bec47d76e6713681a40a5e"
+    },
+    {
+      "bytes": 3,
+      "path": "cpm-final-0317/webkit/native-controls/warmboot-exit-isolated/program.com",
+      "sha256": "c7d386e7a9c7d4d5194fd076af8b34f2b5fa01536b5f14b5ab54440bc020afd2"
+    },
+    {
+      "bytes": 11,
+      "path": "cpm-final-0317/webkit/native-controls/warmboot-nonzero-exit/program.com",
+      "sha256": "19d3a40b8b51dfd8300b26519eb622721be1221d9c887eb33776298b6275596d"
+    },
+    {
+      "bytes": 142007,
+      "path": "cpm-final-0317/webkit/qualification.json",
+      "sha256": "c651484e399033244b4d078b9e8d510c8c7be8a89606ad3afb202fc223825ab4"
+    },
+    {
+      "bytes": 593019,
+      "path": "cpm-final-0317/webkit/runner-cases.json",
+      "sha256": "6b3e80b8e2719888f7cf89b85dd1ffa152bba0218e3a85523429307c2e55bcfc"
+    },
+    {
+      "bytes": 36933,
+      "path": "cpm-final-0317/webkit/webkit-observations.json",
+      "sha256": "cf9f58299e12b2da9168de34b6447a0e6345d1dfb1ff82f8cdf2fcbe8827639e"
+    },
+    {
+      "bytes": 77731,
+      "path": "cpm-final-0317/webkit/webkit-raw.json",
+      "sha256": "3f927b9e526aaa1481e2aa53249a342a910c11e3f5d5ae266c817f1398aca68a"
+    },
+    {
+      "bytes": 0,
+      "path": "cpm-final-0317/webkit/webkit/aliasing-artifact-ownership.stderr.bin",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "bytes": 6,
+      "path": "cpm-final-0317/webkit/webkit/aliasing-artifact-ownership.stdout.bin",
+      "sha256": "725580ea784246f3fb9724345dd1e463ca118359844e0d194aafbdb87b9062ee"
+    },
+    {
+      "bytes": 2,
+      "path": "cpm-final-0317/webkit/webkit/aliasing-file-ownership.files/owned.bin",
+      "sha256": "3a103a4e5729ad68c02a678ae39accfbc0ae208096437401b7ceab63cca0622f"
+    },
+    {
+      "bytes": 0,
+      "path": "cpm-final-0317/webkit/webkit/aliasing-file-ownership.stderr.bin",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "bytes": 0,
+      "path": "cpm-final-0317/webkit/webkit/aliasing-file-ownership.stdout.bin",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "bytes": 0,
+      "path": "cpm-final-0317/webkit/webkit/aliasing-stdin-ownership.stderr.bin",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "bytes": 1,
+      "path": "cpm-final-0317/webkit/webkit/aliasing-stdin-ownership.stdout.bin",
+      "sha256": "6922e93e3827642ce4b883c756b31abf80036649d3614bf5fcb3adda43b8ea32"
+    },
+    {
+      "bytes": 0,
+      "path": "cpm-final-0317/webkit/webkit/basic-hello-O0.stderr.bin",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "bytes": 20,
+      "path": "cpm-final-0317/webkit/webkit/basic-hello-O0.stdout.bin",
+      "sha256": "476e70c68dc8fe714d74e8811e80d8899cae7654a302ffa0f212051f6bbbec7e"
+    },
+    {
+      "bytes": 0,
+      "path": "cpm-final-0317/webkit/webkit/basic-hello-O1.stderr.bin",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "bytes": 20,
+      "path": "cpm-final-0317/webkit/webkit/basic-hello-O1.stdout.bin",
+      "sha256": "476e70c68dc8fe714d74e8811e80d8899cae7654a302ffa0f212051f6bbbec7e"
+    },
+    {
+      "bytes": 0,
+      "path": "cpm-final-0317/webkit/webkit/basic-integers-O0.stderr.bin",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "bytes": 31,
+      "path": "cpm-final-0317/webkit/webkit/basic-integers-O0.stdout.bin",
+      "sha256": "5085abc3c3d2aaba2c0518f9152d92f73865d9fddb4d3efc1f0eb3c1c037e76a"
+    },
+    {
+      "bytes": 0,
+      "path": "cpm-final-0317/webkit/webkit/basic-integers-O1.stderr.bin",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "bytes": 31,
+      "path": "cpm-final-0317/webkit/webkit/basic-integers-O1.stdout.bin",
+      "sha256": "5085abc3c3d2aaba2c0518f9152d92f73865d9fddb4d3efc1f0eb3c1c037e76a"
+    },
+    {
+      "bytes": 0,
+      "path": "cpm-final-0317/webkit/webkit/basic-strings-O0.stderr.bin",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "bytes": 27,
+      "path": "cpm-final-0317/webkit/webkit/basic-strings-O0.stdout.bin",
+      "sha256": "518697856696c1a944a79eb70afb36a005b9f5e449bf6267b44f355e323feb45"
+    },
+    {
+      "bytes": 0,
+      "path": "cpm-final-0317/webkit/webkit/basic-strings-O1.stderr.bin",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "bytes": 27,
+      "path": "cpm-final-0317/webkit/webkit/basic-strings-O1.stdout.bin",
+      "sha256": "518697856696c1a944a79eb70afb36a005b9f5e449bf6267b44f355e323feb45"
+    },
+    {
+      "bytes": 0,
+      "path": "cpm-final-0317/webkit/webkit/basic-syntax-O0.stderr.bin",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "bytes": 29,
+      "path": "cpm-final-0317/webkit/webkit/basic-syntax-O0.stdout.bin",
+      "sha256": "ae8860e7b88f39d79df6a3d021d3d189e632e4f7d006de511480c15c30aa4673"
+    },
+    {
+      "bytes": 0,
+      "path": "cpm-final-0317/webkit/webkit/basic-syntax-O1.stderr.bin",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "bytes": 29,
+      "path": "cpm-final-0317/webkit/webkit/basic-syntax-O1.stdout.bin",
+      "sha256": "ae8860e7b88f39d79df6a3d021d3d189e632e4f7d006de511480c15c30aa4673"
+    },
+    {
+      "bytes": 45,
+      "path": "cpm-final-0317/webkit/webkit/bdos-fcb-crosses-ram.stderr.bin",
+      "sha256": "99688a003f0f66f2562b9dbd4571a0f5630f0062de9a1634c87e445645fcfd4a"
+    },
+    {
+      "bytes": 0,
+      "path": "cpm-final-0317/webkit/webkit/bdos-fcb-crosses-ram.stdout.bin",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "bytes": 45,
+      "path": "cpm-final-0317/webkit/webkit/bdos-line-data-crosses-ram.stderr.bin",
+      "sha256": "99688a003f0f66f2562b9dbd4571a0f5630f0062de9a1634c87e445645fcfd4a"
+    },
+    {
+      "bytes": 0,
+      "path": "cpm-final-0317/webkit/webkit/bdos-line-data-crosses-ram.stdout.bin",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "bytes": 45,
+      "path": "cpm-final-0317/webkit/webkit/bdos-line-header-crosses-ram.stderr.bin",
+      "sha256": "99688a003f0f66f2562b9dbd4571a0f5630f0062de9a1634c87e445645fcfd4a"
+    },
+    {
+      "bytes": 0,
+      "path": "cpm-final-0317/webkit/webkit/bdos-line-header-crosses-ram.stdout.bin",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "bytes": 45,
+      "path": "cpm-final-0317/webkit/webkit/bdos-search-dma-crosses-ram.stderr.bin",
+      "sha256": "99688a003f0f66f2562b9dbd4571a0f5630f0062de9a1634c87e445645fcfd4a"
+    },
+    {
+      "bytes": 0,
+      "path": "cpm-final-0317/webkit/webkit/bdos-search-dma-crosses-ram.stdout.bin",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "bytes": 0,
+      "path": "cpm-final-0317/webkit/webkit/binary-input-and-lf-contract.stderr.bin",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "bytes": 5,
+      "path": "cpm-final-0317/webkit/webkit/binary-input-and-lf-contract.stdout.bin",
+      "sha256": "f770ab7787a85ccf9c080840b8d67ae6e655768e52a67818c4933573e34c20a0"
+    },
+    {
+      "bytes": 0,
+      "path": "cpm-final-0317/webkit/webkit/changed-source-O0.stderr.bin",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "bytes": 20,
+      "path": "cpm-final-0317/webkit/webkit/changed-source-O0.stdout.bin",
+      "sha256": "b2f31479128cfccbcd99df43a1ab3a11601a68a978e9a96dbb2e1f1dc5ca4f68"
+    },
+    {
+      "bytes": 0,
+      "path": "cpm-final-0317/webkit/webkit/command-tail-dash-arguments.stderr.bin",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "bytes": 9,
+      "path": "cpm-final-0317/webkit/webkit/command-tail-dash-arguments.stdout.bin",
+      "sha256": "ba7ede53743387062693b0712a1a571f4a816b7924b5f63e8ef86e06f7c49573"
+    },
+    {
+      "bytes": 0,
+      "path": "cpm-final-0317/webkit/webkit/command-tail-uppercase.stderr.bin",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "bytes": 10,
+      "path": "cpm-final-0317/webkit/webkit/command-tail-uppercase.stdout.bin",
+      "sha256": "7a7205f31a1571be03581d685c97c092b2d932d32f477a90a4058a8530b47c96"
+    },
+    {
+      "bytes": 128,
+      "path": "cpm-final-0317/webkit/webkit/copied-input-ownership.files/owned.bin",
+      "sha256": "92107914ec20f017d0a3960e2db83dd766fe59277615c0e7a907a7c128f1f0b2"
+    },
+    {
+      "bytes": 0,
+      "path": "cpm-final-0317/webkit/webkit/copied-input-ownership.stderr.bin",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "bytes": 6,
+      "path": "cpm-final-0317/webkit/webkit/copied-input-ownership.stdout.bin",
+      "sha256": "725580ea784246f3fb9724345dd1e463ca118359844e0d194aafbdb87b9062ee"
+    },
+    {
+      "bytes": 128,
+      "path": "cpm-final-0317/webkit/webkit/create-write-close-file.files/result.bin",
+      "sha256": "92107914ec20f017d0a3960e2db83dd766fe59277615c0e7a907a7c128f1f0b2"
+    },
+    {
+      "bytes": 0,
+      "path": "cpm-final-0317/webkit/webkit/create-write-close-file.stderr.bin",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "bytes": 3,
+      "path": "cpm-final-0317/webkit/webkit/create-write-close-file.stdout.bin",
+      "sha256": "709e80c88487a2411e1ee4dfb9f22a861492d20c4765150c0c794abd70f8147c"
+    },
+    {
+      "bytes": 0,
+      "path": "cpm-final-0317/webkit/webkit/guest-files-isolated.stderr.bin",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "bytes": 1,
+      "path": "cpm-final-0317/webkit/webkit/guest-files-isolated.stdout.bin",
+      "sha256": "a8100ae6aa1940d0b663bb31cd466142ebbdbd5187131b92d93818987832eb89"
+    },
+    {
+      "bytes": 0,
+      "path": "cpm-final-0317/webkit/webkit/hello-O0.stderr.bin",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "bytes": 16,
+      "path": "cpm-final-0317/webkit/webkit/hello-O0.stdout.bin",
+      "sha256": "8e2f74534441e3edfc058d68f8846c3bf6bab01b1b0f36c614fc70d3d80501ea"
+    },
+    {
+      "bytes": 0,
+      "path": "cpm-final-0317/webkit/webkit/hello-O1.stderr.bin",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "bytes": 16,
+      "path": "cpm-final-0317/webkit/webkit/hello-O1.stdout.bin",
+      "sha256": "8e2f74534441e3edfc058d68f8846c3bf6bab01b1b0f36c614fc70d3d80501ea"
+    },
+    {
+      "bytes": 0,
+      "path": "cpm-final-0317/webkit/webkit/independent-client-after-dispose.stderr.bin",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "bytes": 6,
+      "path": "cpm-final-0317/webkit/webkit/independent-client-after-dispose.stdout.bin",
+      "sha256": "725580ea784246f3fb9724345dd1e463ca118359844e0d194aafbdb87b9062ee"
+    },
+    {
+      "bytes": 0,
+      "path": "cpm-final-0317/webkit/webkit/integers-O0.stderr.bin",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "bytes": 34,
+      "path": "cpm-final-0317/webkit/webkit/integers-O0.stdout.bin",
+      "sha256": "b197f852869a4f148e7d7976d24807001b08953406174d8f46f42294037e4981"
+    },
+    {
+      "bytes": 0,
+      "path": "cpm-final-0317/webkit/webkit/integers-O1.stderr.bin",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "bytes": 34,
+      "path": "cpm-final-0317/webkit/webkit/integers-O1.stdout.bin",
+      "sha256": "b197f852869a4f148e7d7976d24807001b08953406174d8f46f42294037e4981"
+    },
+    {
+      "bytes": 0,
+      "path": "cpm-final-0317/webkit/webkit/memory-isolated.stderr.bin",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "bytes": 1,
+      "path": "cpm-final-0317/webkit/webkit/memory-isolated.stdout.bin",
+      "sha256": "6e340b9cffb37a989ca544e6bb780a2c78901d3fb33738768511a30617afa01d"
+    },
+    {
+      "bytes": 0,
+      "path": "cpm-final-0317/webkit/webkit/memory-write.stderr.bin",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "bytes": 0,
+      "path": "cpm-final-0317/webkit/webkit/memory-write.stdout.bin",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "bytes": 0,
+      "path": "cpm-final-0317/webkit/webkit/modula2-hello-O0.stderr.bin",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "bytes": 23,
+      "path": "cpm-final-0317/webkit/webkit/modula2-hello-O0.stdout.bin",
+      "sha256": "e1f5b04a3dd4d8a7a742194b44f5436eb0b107a9dc2c1959ecf62fb518099500"
+    },
+    {
+      "bytes": 0,
+      "path": "cpm-final-0317/webkit/webkit/modula2-hello-O1.stderr.bin",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "bytes": 23,
+      "path": "cpm-final-0317/webkit/webkit/modula2-hello-O1.stdout.bin",
+      "sha256": "e1f5b04a3dd4d8a7a742194b44f5436eb0b107a9dc2c1959ecf62fb518099500"
+    },
+    {
+      "bytes": 0,
+      "path": "cpm-final-0317/webkit/webkit/modula2-integers-O0.stderr.bin",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "bytes": 32,
+      "path": "cpm-final-0317/webkit/webkit/modula2-integers-O0.stdout.bin",
+      "sha256": "0cfe3b95b1f3b95b5d4f20010fedb694baa6463780bd828571ddc45c581c3fde"
+    },
+    {
+      "bytes": 0,
+      "path": "cpm-final-0317/webkit/webkit/modula2-integers-O1.stderr.bin",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "bytes": 32,
+      "path": "cpm-final-0317/webkit/webkit/modula2-integers-O1.stdout.bin",
+      "sha256": "0cfe3b95b1f3b95b5d4f20010fedb694baa6463780bd828571ddc45c581c3fde"
+    },
+    {
+      "bytes": 0,
+      "path": "cpm-final-0317/webkit/webkit/modula2-multiple-O0.stderr.bin",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "bytes": 21,
+      "path": "cpm-final-0317/webkit/webkit/modula2-multiple-O0.stdout.bin",
+      "sha256": "198bf40d2c52126ce49ec659d69a2e1c94ab5744998dbd08fa272b4ff2863bc2"
+    },
+    {
+      "bytes": 0,
+      "path": "cpm-final-0317/webkit/webkit/modula2-multiple-O1.stderr.bin",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "bytes": 21,
+      "path": "cpm-final-0317/webkit/webkit/modula2-multiple-O1.stdout.bin",
+      "sha256": "198bf40d2c52126ce49ec659d69a2e1c94ab5744998dbd08fa272b4ff2863bc2"
+    },
+    {
+      "bytes": 0,
+      "path": "cpm-final-0317/webkit/webkit/multiple-O0.stderr.bin",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "bytes": 20,
+      "path": "cpm-final-0317/webkit/webkit/multiple-O0.stdout.bin",
+      "sha256": "d9ade4034ab077d33f4edf8a9b5beb9b2fcfcfaef8d90a709837578205d49d73"
+    },
+    {
+      "bytes": 0,
+      "path": "cpm-final-0317/webkit/webkit/multiple-O1.stderr.bin",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "bytes": 20,
+      "path": "cpm-final-0317/webkit/webkit/multiple-O1.stdout.bin",
+      "sha256": "d9ade4034ab077d33f4edf8a9b5beb9b2fcfcfaef8d90a709837578205d49d73"
+    },
+    {
+      "bytes": 0,
+      "path": "cpm-final-0317/webkit/webkit/pascal-hello-O0.stderr.bin",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "bytes": 21,
+      "path": "cpm-final-0317/webkit/webkit/pascal-hello-O0.stdout.bin",
+      "sha256": "810a3662a3f3cc1da018b2672df476d811a03e6af6da1c66f0fbf278cc53026b"
+    },
+    {
+      "bytes": 0,
+      "path": "cpm-final-0317/webkit/webkit/pascal-hello-O1.stderr.bin",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "bytes": 21,
+      "path": "cpm-final-0317/webkit/webkit/pascal-hello-O1.stdout.bin",
+      "sha256": "810a3662a3f3cc1da018b2672df476d811a03e6af6da1c66f0fbf278cc53026b"
+    },
+    {
+      "bytes": 0,
+      "path": "cpm-final-0317/webkit/webkit/pascal-integers-O0.stderr.bin",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "bytes": 30,
+      "path": "cpm-final-0317/webkit/webkit/pascal-integers-O0.stdout.bin",
+      "sha256": "46385a4054212e909b47d40d023b31e31cf0202935619f412e4513111c92f1f7"
+    },
+    {
+      "bytes": 0,
+      "path": "cpm-final-0317/webkit/webkit/pascal-integers-O1.stderr.bin",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "bytes": 30,
+      "path": "cpm-final-0317/webkit/webkit/pascal-integers-O1.stdout.bin",
+      "sha256": "46385a4054212e909b47d40d023b31e31cf0202935619f412e4513111c92f1f7"
+    },
+    {
+      "bytes": 0,
+      "path": "cpm-final-0317/webkit/webkit/pascal-sets-O0.stderr.bin",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "bytes": 25,
+      "path": "cpm-final-0317/webkit/webkit/pascal-sets-O0.stdout.bin",
+      "sha256": "27b4d0d2e19a2cdc17493b0a750fb8bf174063c45fba6406e36bcecc09279d70"
+    },
+    {
+      "bytes": 0,
+      "path": "cpm-final-0317/webkit/webkit/pascal-sets-O1.stderr.bin",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "bytes": 25,
+      "path": "cpm-final-0317/webkit/webkit/pascal-sets-O1.stdout.bin",
+      "sha256": "27b4d0d2e19a2cdc17493b0a750fb8bf174063c45fba6406e36bcecc09279d70"
+    },
+    {
+      "bytes": 0,
+      "path": "cpm-final-0317/webkit/webkit/raw-binary-console.stderr.bin",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "bytes": 6,
+      "path": "cpm-final-0317/webkit/webkit/raw-binary-console.stdout.bin",
+      "sha256": "725580ea784246f3fb9724345dd1e463ca118359844e0d194aafbdb87b9062ee"
+    },
+    {
+      "bytes": 128,
+      "path": "cpm-final-0317/webkit/webkit/read-eof-close-file.files/input.bin",
+      "sha256": "92107914ec20f017d0a3960e2db83dd766fe59277615c0e7a907a7c128f1f0b2"
+    },
+    {
+      "bytes": 0,
+      "path": "cpm-final-0317/webkit/webkit/read-eof-close-file.stderr.bin",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "bytes": 132,
+      "path": "cpm-final-0317/webkit/webkit/read-eof-close-file.stdout.bin",
+      "sha256": "4f14e925a7bc88e6ff0e4543ed7169be2ee4c2793fc0299ad24c61ce75d60d13"
+    },
+    {
+      "bytes": 0,
+      "path": "cpm-final-0317/webkit/webkit/recovery-after-cancellation.stderr.bin",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "bytes": 6,
+      "path": "cpm-final-0317/webkit/webkit/recovery-after-cancellation.stdout.bin",
+      "sha256": "725580ea784246f3fb9724345dd1e463ca118359844e0d194aafbdb87b9062ee"
+    },
+    {
+      "bytes": 0,
+      "path": "cpm-final-0317/webkit/webkit/recovery-after-file-limit.stderr.bin",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "bytes": 6,
+      "path": "cpm-final-0317/webkit/webkit/recovery-after-file-limit.stdout.bin",
+      "sha256": "725580ea784246f3fb9724345dd1e463ca118359844e0d194aafbdb87b9062ee"
+    },
+    {
+      "bytes": 0,
+      "path": "cpm-final-0317/webkit/webkit/recovery-after-instruction-limit.stderr.bin",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "bytes": 6,
+      "path": "cpm-final-0317/webkit/webkit/recovery-after-instruction-limit.stdout.bin",
+      "sha256": "725580ea784246f3fb9724345dd1e463ca118359844e0d194aafbdb87b9062ee"
+    },
+    {
+      "bytes": 0,
+      "path": "cpm-final-0317/webkit/webkit/recovery-after-invalid-requests.stderr.bin",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "bytes": 6,
+      "path": "cpm-final-0317/webkit/webkit/recovery-after-invalid-requests.stdout.bin",
+      "sha256": "725580ea784246f3fb9724345dd1e463ca118359844e0d194aafbdb87b9062ee"
+    },
+    {
+      "bytes": 0,
+      "path": "cpm-final-0317/webkit/webkit/recovery-after-output-limit.stderr.bin",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "bytes": 6,
+      "path": "cpm-final-0317/webkit/webkit/recovery-after-output-limit.stdout.bin",
+      "sha256": "725580ea784246f3fb9724345dd1e463ca118359844e0d194aafbdb87b9062ee"
+    },
+    {
+      "bytes": 0,
+      "path": "cpm-final-0317/webkit/webkit/recovery-after-timeout.stderr.bin",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "bytes": 6,
+      "path": "cpm-final-0317/webkit/webkit/recovery-after-timeout.stdout.bin",
+      "sha256": "725580ea784246f3fb9724345dd1e463ca118359844e0d194aafbdb87b9062ee"
+    },
+    {
+      "bytes": 0,
+      "path": "cpm-final-0317/webkit/webkit/source-path-O0.stderr.bin",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "bytes": 48,
+      "path": "cpm-final-0317/webkit/webkit/source-path-O0.stdout.bin",
+      "sha256": "8e4c5b1a5b1ddb421c331744d7b04a58f6286fabe6de58df68de697de1d1fea0"
+    },
+    {
+      "bytes": 0,
+      "path": "cpm-final-0317/webkit/webkit/source-path-O1.stderr.bin",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "bytes": 48,
+      "path": "cpm-final-0317/webkit/webkit/source-path-O1.stdout.bin",
+      "sha256": "8e4c5b1a5b1ddb421c331744d7b04a58f6286fabe6de58df68de697de1d1fea0"
+    },
+    {
+      "bytes": 0,
+      "path": "cpm-final-0317/webkit/webkit/stdin-isolated-eof.stderr.bin",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "bytes": 1,
+      "path": "cpm-final-0317/webkit/webkit/stdin-isolated-eof.stdout.bin",
+      "sha256": "6e340b9cffb37a989ca544e6bb780a2c78901d3fb33738768511a30617afa01d"
+    },
+    {
+      "bytes": 0,
+      "path": "cpm-final-0317/webkit/webkit/string-console-input.stderr.bin",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "bytes": 2,
+      "path": "cpm-final-0317/webkit/webkit/string-console-input.stdout.bin",
+      "sha256": "77ca81513e2501152d26017870fb2330fbb699cc809513be3f7091ef00ab316d"
+    },
+    {
+      "bytes": 89,
+      "path": "cpm-final-0317/webkit/webkit/unsupported-bdos-explicit.stderr.bin",
+      "sha256": "9c15e5ce66196a37371bd6dba9f5d7b6fe8997b17187ca320337f39e9fd6a833"
+    },
+    {
+      "bytes": 0,
+      "path": "cpm-final-0317/webkit/webkit/unsupported-bdos-explicit.stdout.bin",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "bytes": 0,
+      "path": "cpm-final-0317/webkit/webkit/warmboot-exit-isolated.stderr.bin",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "bytes": 0,
+      "path": "cpm-final-0317/webkit/webkit/warmboot-exit-isolated.stdout.bin",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "bytes": 0,
+      "path": "cpm-final-0317/webkit/webkit/warmboot-nonzero-exit.stderr.bin",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "bytes": 0,
+      "path": "cpm-final-0317/webkit/webkit/warmboot-nonzero-exit.stdout.bin",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "bytes": 873,
+      "path": "offline-0317/chromium.log",
+      "sha256": "726bd29f9bf148d23d499fc156696f465abcc1e94e4775f2e35e104e05963d14"
+    },
+    {
+      "bytes": 21153,
+      "path": "offline-0317/chromium/basic-cold-offline.com",
+      "sha256": "a5837bc0767d54471d4ea7de1bf33cbcb4067062d523e92c2d1104d165b3f906"
+    },
+    {
+      "bytes": 5586,
+      "path": "offline-0317/chromium/c-cold-offline.com",
+      "sha256": "8d479cd0b94cabd028226df49138d70d0c60b595d48064626a762623d508c7a4"
+    },
+    {
+      "bytes": 26161,
+      "path": "offline-0317/chromium/modula2-cold-offline.com",
+      "sha256": "7426b90f8352c6e87ecec28c3c77d446dfcc4160998976d5a5f61f0a812764a5"
+    },
+    {
+      "bytes": 5586,
+      "path": "offline-0317/chromium/offline-recovery-after-cancellation.com",
+      "sha256": "8d479cd0b94cabd028226df49138d70d0c60b595d48064626a762623d508c7a4"
+    },
+    {
+      "bytes": 5082,
+      "path": "offline-0317/chromium/offline-recovery-after-diagnostics.com",
+      "sha256": "cc9680b500c070fc4e1fe2c5810f75c9f221af6bda4d29c4f847633a8941c878"
+    },
+    {
+      "bytes": 26161,
+      "path": "offline-0317/chromium/offline-reloaded-page.com",
+      "sha256": "7426b90f8352c6e87ecec28c3c77d446dfcc4160998976d5a5f61f0a812764a5"
+    },
+    {
+      "bytes": 5082,
+      "path": "offline-0317/chromium/pascal-cold-offline.com",
+      "sha256": "cc9680b500c070fc4e1fe2c5810f75c9f221af6bda4d29c4f847633a8941c878"
+    },
+    {
+      "bytes": 137377,
+      "path": "offline-0317/chromium/qualification.json",
+      "sha256": "ef0fdb91da99dec52fa8d55ebe010a414ee47c3fb672f83c11131ab1e37106ff"
+    },
+    {
+      "bytes": 865,
+      "path": "offline-0317/firefox.log",
+      "sha256": "60d53374204c2460fe438ccd87acca2b05957428fff6eab0a8b130819b64d00d"
+    },
+    {
+      "bytes": 21153,
+      "path": "offline-0317/firefox/basic-cold-offline.com",
+      "sha256": "a5837bc0767d54471d4ea7de1bf33cbcb4067062d523e92c2d1104d165b3f906"
+    },
+    {
+      "bytes": 5586,
+      "path": "offline-0317/firefox/c-cold-offline.com",
+      "sha256": "8d479cd0b94cabd028226df49138d70d0c60b595d48064626a762623d508c7a4"
+    },
+    {
+      "bytes": 26161,
+      "path": "offline-0317/firefox/modula2-cold-offline.com",
+      "sha256": "7426b90f8352c6e87ecec28c3c77d446dfcc4160998976d5a5f61f0a812764a5"
+    },
+    {
+      "bytes": 5586,
+      "path": "offline-0317/firefox/offline-recovery-after-cancellation.com",
+      "sha256": "8d479cd0b94cabd028226df49138d70d0c60b595d48064626a762623d508c7a4"
+    },
+    {
+      "bytes": 5082,
+      "path": "offline-0317/firefox/offline-recovery-after-diagnostics.com",
+      "sha256": "cc9680b500c070fc4e1fe2c5810f75c9f221af6bda4d29c4f847633a8941c878"
+    },
+    {
+      "bytes": 26161,
+      "path": "offline-0317/firefox/offline-reloaded-page.com",
+      "sha256": "7426b90f8352c6e87ecec28c3c77d446dfcc4160998976d5a5f61f0a812764a5"
+    },
+    {
+      "bytes": 5082,
+      "path": "offline-0317/firefox/pascal-cold-offline.com",
+      "sha256": "cc9680b500c070fc4e1fe2c5810f75c9f221af6bda4d29c4f847633a8941c878"
+    },
+    {
+      "bytes": 94798,
+      "path": "offline-0317/firefox/qualification.json",
+      "sha256": "3401002730b0f7a4569369f05c0b25508ccb863d1ecb836c436a245a91ba358d"
+    },
+    {
+      "bytes": 3504,
+      "path": "offline-0317/summary.json",
+      "sha256": "d36ef91a0411bca4661c689a575a98757266757d8a5c3a0b7c81629fc58179c7"
+    },
+    {
+      "bytes": 857,
+      "path": "offline-0317/webkit.log",
+      "sha256": "6d2120b6302da109767ad6c8f743612bd463ede5132d121fcdc42b7cefc3120b"
+    },
+    {
+      "bytes": 21153,
+      "path": "offline-0317/webkit/basic-cold-offline.com",
+      "sha256": "a5837bc0767d54471d4ea7de1bf33cbcb4067062d523e92c2d1104d165b3f906"
+    },
+    {
+      "bytes": 5586,
+      "path": "offline-0317/webkit/c-cold-offline.com",
+      "sha256": "8d479cd0b94cabd028226df49138d70d0c60b595d48064626a762623d508c7a4"
+    },
+    {
+      "bytes": 26161,
+      "path": "offline-0317/webkit/modula2-cold-offline.com",
+      "sha256": "7426b90f8352c6e87ecec28c3c77d446dfcc4160998976d5a5f61f0a812764a5"
+    },
+    {
+      "bytes": 5586,
+      "path": "offline-0317/webkit/offline-recovery-after-cancellation.com",
+      "sha256": "8d479cd0b94cabd028226df49138d70d0c60b595d48064626a762623d508c7a4"
+    },
+    {
+      "bytes": 5082,
+      "path": "offline-0317/webkit/offline-recovery-after-diagnostics.com",
+      "sha256": "cc9680b500c070fc4e1fe2c5810f75c9f221af6bda4d29c4f847633a8941c878"
+    },
+    {
+      "bytes": 26161,
+      "path": "offline-0317/webkit/offline-reloaded-page.com",
+      "sha256": "7426b90f8352c6e87ecec28c3c77d446dfcc4160998976d5a5f61f0a812764a5"
+    },
+    {
+      "bytes": 5082,
+      "path": "offline-0317/webkit/pascal-cold-offline.com",
+      "sha256": "cc9680b500c070fc4e1fe2c5810f75c9f221af6bda4d29c4f847633a8941c878"
+    },
+    {
+      "bytes": 117666,
+      "path": "offline-0317/webkit/qualification.json",
+      "sha256": "ff4c9399b1ca5b6f97b0302fabcf60036b54ec45254605dea0d9e49d80cbe267"
+    },
+    {
+      "bytes": 123,
+      "path": "offline-lifecycle-0317/chromium.log",
+      "sha256": "b72168d948dc64cc9d25c3415d3f3c8e5a0349196bcba64bf4857e5571bccc80"
+    },
+    {
+      "bytes": 5586,
+      "path": "offline-lifecycle-0317/chromium/a-while-update-waits.com",
+      "sha256": "8d479cd0b94cabd028226df49138d70d0c60b595d48064626a762623d508c7a4"
+    },
+    {
+      "bytes": 5586,
+      "path": "offline-lifecycle-0317/chromium/b-after-natural-activation.com",
+      "sha256": "8d479cd0b94cabd028226df49138d70d0c60b595d48064626a762623d508c7a4"
+    },
+    {
+      "bytes": 90472,
+      "path": "offline-lifecycle-0317/chromium/qualification.json",
+      "sha256": "484e8ff43079212577fe7502cd0e182d0c45a051e16489e844998634df18bc19"
+    },
+    {
+      "bytes": 122,
+      "path": "offline-lifecycle-0317/firefox.log",
+      "sha256": "2530b8bbe963e9e70a1334f52981229ad93e2a527f921ea33cd38ef5d5543c67"
+    },
+    {
+      "bytes": 5586,
+      "path": "offline-lifecycle-0317/firefox/a-while-update-waits.com",
+      "sha256": "8d479cd0b94cabd028226df49138d70d0c60b595d48064626a762623d508c7a4"
+    },
+    {
+      "bytes": 5586,
+      "path": "offline-lifecycle-0317/firefox/b-after-natural-activation.com",
+      "sha256": "8d479cd0b94cabd028226df49138d70d0c60b595d48064626a762623d508c7a4"
+    },
+    {
+      "bytes": 91018,
+      "path": "offline-lifecycle-0317/firefox/qualification.json",
+      "sha256": "cf7146af49529d4f8dea61564b4464269c997bcf746d4f5582baf4a9de77179f"
+    },
+    {
+      "bytes": 121,
+      "path": "offline-lifecycle-0317/webkit.log",
+      "sha256": "9606be29411d8d7abd412a4ce5f0a8236b7c85911a6ce42615c272fcd7907f5b"
+    },
+    {
+      "bytes": 5586,
+      "path": "offline-lifecycle-0317/webkit/a-while-update-waits.com",
+      "sha256": "8d479cd0b94cabd028226df49138d70d0c60b595d48064626a762623d508c7a4"
+    },
+    {
+      "bytes": 5586,
+      "path": "offline-lifecycle-0317/webkit/b-after-natural-activation.com",
+      "sha256": "8d479cd0b94cabd028226df49138d70d0c60b595d48064626a762623d508c7a4"
+    },
+    {
+      "bytes": 90598,
+      "path": "offline-lifecycle-0317/webkit/qualification.json",
+      "sha256": "e60cae8a5b3831715d57a8e96252e1e05bf8003a902fc510d7490a3be97b928a"
+    },
+    {
+      "bytes": 3081,
+      "path": "ownership/compiler-after-check.mjs",
+      "sha256": "97db09551c9e8d5dcf874ca07905e2641b9893136b64e32111bea428ac5a76d5"
+    },
+    {
+      "bytes": 4256,
+      "path": "ownership/compiler-after.json",
+      "sha256": "69bc72965ca2b417d3a04d284bb04808f879864dc8dfe7e0c01d4e8770277b16"
+    },
+    {
+      "bytes": 5686,
+      "path": "ownership/compiler-before.json",
+      "sha256": "3bb9cd6aaef421708616e2ae79a96e6ab52689b4563b0e609d552d232124ad3c"
+    },
+    {
+      "bytes": 5584,
+      "path": "ownership/compiler-owned-source.com",
+      "sha256": "ee184aa7afa9a11713711a2246a94601b9b20867992507d86b7039e5bd4de45c"
+    },
+    {
+      "bytes": 4538,
+      "path": "qualification-final.log",
+      "sha256": "dc8c3a5be91e1a3632cb1e72b59ea030ec9143fbae520b6adb1582d21d47b783"
+    },
+    {
+      "bytes": 486,
+      "path": "runner-probe/buffer-after.json",
+      "sha256": "31b9a8bb57f1506247d77ac0d54e9d59e4feb887d1bf12bedf8649d8b7d8580f"
+    },
+    {
+      "bytes": 499,
+      "path": "runner-probe/buffer-before.json",
+      "sha256": "c44a97e06f58fed0f331ec6634793d164137b4e3b1b0f4baa32ceea6de01a4a3"
+    },
+    {
+      "bytes": 1363,
+      "path": "runner-probe/buffer-ownership.mjs",
+      "sha256": "c9e910d51e9362a6e989175cc7e61653038a629ed26bf18299ebbbf856b04bdf"
+    },
+    {
+      "bytes": 127,
+      "path": "runner-probe/cases.json",
+      "sha256": "1cec79fa1f886b2e141eef5bde67f2d3431e69c0c146d0376bef1f335f7ff7b5"
+    },
+    {
+      "bytes": 24192,
+      "path": "runner-probe/control-result.json",
+      "sha256": "ac6431d04fff8e8b94f4020a98513193d7c89cc31ab1dd0bea6a22d4e0ae1137"
+    },
+    {
+      "bytes": 9880,
+      "path": "runner-probe/cpm-runtime.mjs",
+      "sha256": "d3e689faf1bc77835224c282781ceabfc76539ece8e8611ab62dc025c2371bd0"
+    },
+    {
+      "bytes": 1208,
+      "path": "runner-probe/cpm-worker.mjs",
+      "sha256": "aa136679d637584a5a62c961d120d4d1ebdf50dae029a969c827f933aa5cde2f"
+    },
+    {
+      "bytes": 8589,
+      "path": "runner-probe/cpm.mjs",
+      "sha256": "c44922d92976ef954828c0277dfd782e0179359478697783a6e9cd0b87268e91"
+    },
+    {
+      "bytes": 61121,
+      "path": "runner-probe/cpmemu.mjs",
+      "sha256": "963330f841dde136d6e651839bf9876bf01eb4fd05bee62c3dc2d06e79eb8210"
+    },
+    {
+      "bytes": 39445,
+      "path": "runner-probe/cpmemu.wasm",
+      "sha256": "18f5222c0339f7837efd0f5a9476befd6e21ad607602ab7cf64a950f308e8746"
+    },
+    {
+      "bytes": 744,
+      "path": "runner-probe/manifest.json",
+      "sha256": "1f0c1ef316102b2e3d8b193daa40a371af361c7aa5455f675380d012bbba0f56"
+    },
+    {
+      "bytes": 4256,
+      "path": "supporting-0317/compiler-ownership.json",
+      "sha256": "69bc72965ca2b417d3a04d284bb04808f879864dc8dfe7e0c01d4e8770277b16"
+    },
+    {
+      "bytes": 177,
+      "path": "supporting-0317/compiler-ownership.log",
+      "sha256": "6c9b9c48b4692584f0a94f3f425a910b61d34d5dd8c74b24d11960e6fc3101aa"
+    },
+    {
+      "bytes": 652,
+      "path": "supporting-0317/cpm-files.log",
+      "sha256": "0912d4eaf1e932a68d1cbb6e49389a923a7bd22b45ce3548356343c9002faebe"
+    },
+    {
+      "bytes": 7499,
+      "path": "supporting-0317/cpm-files/O0/cpm-files.o",
+      "sha256": "284cd3f7f4466ab110f232f6cafcbf3cb399c3d54204301187fba06b1dd2e238"
+    },
+    {
+      "bytes": 8053,
+      "path": "supporting-0317/cpm-files/O0/program.com",
+      "sha256": "cb0de937991221977350e8cce6c7fd5b47b4d4e9391d337e3af3a2f53d68800d"
+    },
+    {
+      "bytes": 7499,
+      "path": "supporting-0317/cpm-files/O1/cpm-files.o",
+      "sha256": "284cd3f7f4466ab110f232f6cafcbf3cb399c3d54204301187fba06b1dd2e238"
+    },
+    {
+      "bytes": 8053,
+      "path": "supporting-0317/cpm-files/O1/program.com",
+      "sha256": "cb0de937991221977350e8cce6c7fd5b47b4d4e9391d337e3af3a2f53d68800d"
+    },
+    {
+      "bytes": 23877,
+      "path": "supporting-0317/cpm-files/qualification.json",
+      "sha256": "16f5d58686bc76b49a8d49dee4ff8ecc3bc39019cbccc5819d45fbb7f00fefd1"
+    },
+    {
+      "bytes": 403,
+      "path": "supporting-0317/em-opt-binary.log",
+      "sha256": "c62c4ae24273c37e514a11316fe6964c305415fede9743d021cdd4780512eb50"
+    },
+    {
+      "bytes": 155,
+      "path": "supporting-0317/em-opt-binary/0-em_opt-filename-library.e",
+      "sha256": "f5641ae43648ea7b3a09309c47a133352b591e57480a68cb07ea9c13390a67c4"
+    },
+    {
+      "bytes": 89,
+      "path": "supporting-0317/em-opt-binary/0-em_opt-filename-library.m",
+      "sha256": "1fbc538d1844da3a15b50dcce80118b2ea2612048e34f586ea8858d0ff9031dd"
+    },
+    {
+      "bytes": 89,
+      "path": "supporting-0317/em-opt-binary/0-em_opt-filename-library.roundtrip.k",
+      "sha256": "1fbc538d1844da3a15b50dcce80118b2ea2612048e34f586ea8858d0ff9031dd"
+    },
+    {
+      "bytes": 133,
+      "path": "supporting-0317/em-opt-binary/0-em_opt-filename-ordinary.e",
+      "sha256": "da49a0d933c3a2ad2dbae3dc0bf96c9d994c52127a671266ba2a7788a66b78f1"
+    },
+    {
+      "bytes": 70,
+      "path": "supporting-0317/em-opt-binary/0-em_opt-filename-ordinary.m",
+      "sha256": "6facf0539c23fd29ac8b1b01dc851f04e7106fab7fc3811f28add961021faf6b"
+    },
+    {
+      "bytes": 70,
+      "path": "supporting-0317/em-opt-binary/0-em_opt-filename-ordinary.roundtrip.k",
+      "sha256": "6facf0539c23fd29ac8b1b01dc851f04e7106fab7fc3811f28add961021faf6b"
+    },
+    {
+      "bytes": 155,
+      "path": "supporting-0317/em-opt-binary/0-em_opt-stdin-library.e",
+      "sha256": "f5641ae43648ea7b3a09309c47a133352b591e57480a68cb07ea9c13390a67c4"
+    },
+    {
+      "bytes": 89,
+      "path": "supporting-0317/em-opt-binary/0-em_opt-stdin-library.m",
+      "sha256": "1fbc538d1844da3a15b50dcce80118b2ea2612048e34f586ea8858d0ff9031dd"
+    },
+    {
+      "bytes": 89,
+      "path": "supporting-0317/em-opt-binary/0-em_opt-stdin-library.roundtrip.k",
+      "sha256": "1fbc538d1844da3a15b50dcce80118b2ea2612048e34f586ea8858d0ff9031dd"
+    },
+    {
+      "bytes": 133,
+      "path": "supporting-0317/em-opt-binary/0-em_opt-stdin-ordinary.e",
+      "sha256": "da49a0d933c3a2ad2dbae3dc0bf96c9d994c52127a671266ba2a7788a66b78f1"
+    },
+    {
+      "bytes": 70,
+      "path": "supporting-0317/em-opt-binary/0-em_opt-stdin-ordinary.m",
+      "sha256": "6facf0539c23fd29ac8b1b01dc851f04e7106fab7fc3811f28add961021faf6b"
+    },
+    {
+      "bytes": 70,
+      "path": "supporting-0317/em-opt-binary/0-em_opt-stdin-ordinary.roundtrip.k",
+      "sha256": "6facf0539c23fd29ac8b1b01dc851f04e7106fab7fc3811f28add961021faf6b"
+    },
+    {
+      "bytes": 155,
+      "path": "supporting-0317/em-opt-binary/1-em_opt2-filename-library.e",
+      "sha256": "f5641ae43648ea7b3a09309c47a133352b591e57480a68cb07ea9c13390a67c4"
+    },
+    {
+      "bytes": 89,
+      "path": "supporting-0317/em-opt-binary/1-em_opt2-filename-library.m",
+      "sha256": "1fbc538d1844da3a15b50dcce80118b2ea2612048e34f586ea8858d0ff9031dd"
+    },
+    {
+      "bytes": 89,
+      "path": "supporting-0317/em-opt-binary/1-em_opt2-filename-library.roundtrip.k",
+      "sha256": "1fbc538d1844da3a15b50dcce80118b2ea2612048e34f586ea8858d0ff9031dd"
+    },
+    {
+      "bytes": 133,
+      "path": "supporting-0317/em-opt-binary/1-em_opt2-filename-ordinary.e",
+      "sha256": "da49a0d933c3a2ad2dbae3dc0bf96c9d994c52127a671266ba2a7788a66b78f1"
+    },
+    {
+      "bytes": 70,
+      "path": "supporting-0317/em-opt-binary/1-em_opt2-filename-ordinary.m",
+      "sha256": "6facf0539c23fd29ac8b1b01dc851f04e7106fab7fc3811f28add961021faf6b"
+    },
+    {
+      "bytes": 70,
+      "path": "supporting-0317/em-opt-binary/1-em_opt2-filename-ordinary.roundtrip.k",
+      "sha256": "6facf0539c23fd29ac8b1b01dc851f04e7106fab7fc3811f28add961021faf6b"
+    },
+    {
+      "bytes": 155,
+      "path": "supporting-0317/em-opt-binary/1-em_opt2-stdin-library.e",
+      "sha256": "f5641ae43648ea7b3a09309c47a133352b591e57480a68cb07ea9c13390a67c4"
+    },
+    {
+      "bytes": 89,
+      "path": "supporting-0317/em-opt-binary/1-em_opt2-stdin-library.m",
+      "sha256": "1fbc538d1844da3a15b50dcce80118b2ea2612048e34f586ea8858d0ff9031dd"
+    },
+    {
+      "bytes": 89,
+      "path": "supporting-0317/em-opt-binary/1-em_opt2-stdin-library.roundtrip.k",
+      "sha256": "1fbc538d1844da3a15b50dcce80118b2ea2612048e34f586ea8858d0ff9031dd"
+    },
+    {
+      "bytes": 133,
+      "path": "supporting-0317/em-opt-binary/1-em_opt2-stdin-ordinary.e",
+      "sha256": "da49a0d933c3a2ad2dbae3dc0bf96c9d994c52127a671266ba2a7788a66b78f1"
+    },
+    {
+      "bytes": 70,
+      "path": "supporting-0317/em-opt-binary/1-em_opt2-stdin-ordinary.m",
+      "sha256": "6facf0539c23fd29ac8b1b01dc851f04e7106fab7fc3811f28add961021faf6b"
+    },
+    {
+      "bytes": 70,
+      "path": "supporting-0317/em-opt-binary/1-em_opt2-stdin-ordinary.roundtrip.k",
+      "sha256": "6facf0539c23fd29ac8b1b01dc851f04e7106fab7fc3811f28add961021faf6b"
+    },
+    {
+      "bytes": 122,
+      "path": "supporting-0317/em-opt-binary/input.e",
+      "sha256": "c0b81ae1e35d77c639066787535253324bba6bea68547fec3eef01715252d205"
+    },
+    {
+      "bytes": 67,
+      "path": "supporting-0317/em-opt-binary/input.k",
+      "sha256": "10357f87d59412f478db7cfae696fedee3c9cb6e673b764f728628f7d9d37815"
+    },
+    {
+      "bytes": 177,
+      "path": "supporting-0317/em-opt-binary/negative-lf-to-crlf.e",
+      "sha256": "2d4ae68366c08d00b9f6d51c7569a16450c4eed820f445f8a59d3ff22d9cde97"
+    },
+    {
+      "bytes": 91,
+      "path": "supporting-0317/em-opt-binary/negative-lf-to-crlf.m",
+      "sha256": "68cddd8afe8bb3acd468539658103763e80a45697f2af16931b9ad3d96f7086f"
+    },
+    {
+      "bytes": 95,
+      "path": "supporting-0317/em-opt-binary/negative-lf-to-crlf.roundtrip.k",
+      "sha256": "2549bdc83b20efa0253b3d980ad6a6929ffaf8c9814806c347f6d60c36727c36"
+    },
+    {
+      "bytes": 109,
+      "path": "supporting-0317/em-opt-binary/negative-sub-as-eof.e",
+      "sha256": "a19474634f314f10ad3fe6129dd36fc3fdb2461e31d9f2baba4799cf12cd23d0"
+    },
+    {
+      "bytes": 54,
+      "path": "supporting-0317/em-opt-binary/negative-sub-as-eof.m",
+      "sha256": "a261e8b8748917334c713f2a8f2484bd0c2aefd9a0ab61fdb3efda923521bcb9"
+    },
+    {
+      "bytes": 63,
+      "path": "supporting-0317/em-opt-binary/negative-sub-as-eof.roundtrip.k",
+      "sha256": "1763b4dca630071d0bc75939166d028ba8bf35729c0fcff12a7c4f61540e551a"
+    },
+    {
+      "bytes": 18128,
+      "path": "supporting-0317/em-opt-binary/qualification.json",
+      "sha256": "8b0541e1bc6bd81d1d0f46431f7093526c41d9be984436575d9528c254b838aa"
+    },
+    {
+      "bytes": 40,
+      "path": "supporting-0317/pascal-host.log",
+      "sha256": "b05a47b4f9dc961afd0a9ac06a55ad35dfc278eb9b3a7705315551f2ed1eaea1"
+    },
+    {
+      "bytes": 51,
+      "path": "supporting-0317/pascal-host/non-ascii-bom-cpm16.em",
+      "sha256": "8375e91d377354f695515ff962ad95d1ee13c8a5c766045d68b56f8c6eca30a4"
+    },
+    {
+      "bytes": 4325,
+      "path": "supporting-0317/pascal-host/qualification.json",
+      "sha256": "9e2b0631f3710c9252498f7a3699143fe60c7b54f33dbb6a9fd221311c2101fa"
+    },
+    {
+      "bytes": 240,
+      "path": "supporting-0317/pascal-host/small-variant-cpm16.em",
+      "sha256": "33a32f8dd01403eeb23e2cc48594900456af488bdb41c4c595f0a44e0d8d7911"
+    },
+    {
+      "bytes": 88,
+      "path": "supporting-0317/pascal-host/wide-variant-tag-32.em",
+      "sha256": "5b50c812d48500bdc4e394656c3bd7a2d3f27b8a3a19a7f99613411b2a4f6e29"
+    },
+    {
+      "bytes": 2041,
+      "path": "supporting-0317/summary.json",
+      "sha256": "14cc545786d2280a202c32463c1b1e9ed3e85bf8f87117a7a01dee6b06247be1"
+    },
+    {
+      "bytes": 5620,
+      "path": "ui-run-0317/bdos7-after-run.com",
+      "sha256": "bbea8b50fb22f26563a00ce9945053db5ba51c0698c60e60f5945df041880fcb"
+    },
+    {
+      "bytes": 5620,
+      "path": "ui-run-0317/bdos7.com",
+      "sha256": "bbea8b50fb22f26563a00ce9945053db5ba51c0698c60e60f5945df041880fcb"
+    },
+    {
+      "bytes": 102210,
+      "path": "ui-run-0317/exit7-console.png",
+      "sha256": "131d5bb1b7e68bf8649061a269de6da6a302fb5876b8c7f0aef9e5b0c35af3e0"
+    },
+    {
+      "bytes": 5590,
+      "path": "ui-run-0317/exit7.com",
+      "sha256": "9df4b3863e8b6023b593d8bdd1a90ddfe3a3ff9da9d5cccc53713cce423a26e3"
+    },
+    {
+      "bytes": 5586,
+      "path": "ui-run-0317/hello.com",
+      "sha256": "8d479cd0b94cabd028226df49138d70d0c60b595d48064626a762623d508c7a4"
+    },
+    {
+      "bytes": 442,
+      "path": "ui-run-0317/loop-after-cancellation.com",
+      "sha256": "fd0ea6d31c353f4151f8b1ec259aed485f927692d084b573a1bb9228ba1be440"
+    },
+    {
+      "bytes": 442,
+      "path": "ui-run-0317/loop.com",
+      "sha256": "fd0ea6d31c353f4151f8b1ec259aed485f927692d084b573a1bb9228ba1be440"
+    },
+    {
+      "bytes": 289,
+      "path": "ui-run-0317/native/bdos7/main.c",
+      "sha256": "4dd438fd141420c8cbf22668fa36e7595239d51252c2e037d07ddf0959f6be23"
+    },
+    {
+      "bytes": 422,
+      "path": "ui-run-0317/native/bdos7/main.o",
+      "sha256": "3e9c30f0f12728cd9a724557b858ae4e3aa911daf36f0523f44988da25f0a66e"
+    },
+    {
+      "bytes": 5620,
+      "path": "ui-run-0317/native/bdos7/program.com",
+      "sha256": "bbea8b50fb22f26563a00ce9945053db5ba51c0698c60e60f5945df041880fcb"
+    },
+    {
+      "bytes": 77,
+      "path": "ui-run-0317/native/exit7/main.c",
+      "sha256": "76cd048a6f43420d51bb4eca575c2fa0240558d26f924cc202046258a425e151"
+    },
+    {
+      "bytes": 333,
+      "path": "ui-run-0317/native/exit7/main.o",
+      "sha256": "502f6e436c8352ef3a7a29f626ad7392744393ab4ab893324d8b4a016532fc52"
+    },
+    {
+      "bytes": 5590,
+      "path": "ui-run-0317/native/exit7/program.com",
+      "sha256": "9df4b3863e8b6023b593d8bdd1a90ddfe3a3ff9da9d5cccc53713cce423a26e3"
+    },
+    {
+      "bytes": 81,
+      "path": "ui-run-0317/native/hello/main.c",
+      "sha256": "bb11109424fef6bd970b3e0561be71ecdf1e2eae32b22b20c3b908ec0dc13efa"
+    },
+    {
+      "bytes": 329,
+      "path": "ui-run-0317/native/hello/main.o",
+      "sha256": "e017689dc57cf9adf8f61f9089d07955179aeaa1a5a1bc30bbdd8ed8cb32ce79"
+    },
+    {
+      "bytes": 5586,
+      "path": "ui-run-0317/native/hello/program.com",
+      "sha256": "8d479cd0b94cabd028226df49138d70d0c60b595d48064626a762623d508c7a4"
+    },
+    {
+      "bytes": 78,
+      "path": "ui-run-0317/native/loop/main.c",
+      "sha256": "9cc1ca45829b4672b00bdf54b0992dc630121fabcad7eb85c9d0311cfbcd39bc"
+    },
+    {
+      "bytes": 247,
+      "path": "ui-run-0317/native/loop/main.o",
+      "sha256": "159d6b8735fdb0c3f40547cc90430fa9cffc46fbf082c9803f44eac554a680cf"
+    },
+    {
+      "bytes": 442,
+      "path": "ui-run-0317/native/loop/program.com",
+      "sha256": "fd0ea6d31c353f4151f8b1ec259aed485f927692d084b573a1bb9228ba1be440"
+    },
+    {
+      "bytes": 138,
+      "path": "ui-run-0317/probe.log",
+      "sha256": "da5d57379173331b6c59c9afc7bfc69fdbedcab34a8c47c25d225d555bee1cc2"
+    },
+    {
+      "bytes": 13094,
+      "path": "ui-run-0317/probe.py",
+      "sha256": "38753c46f0d3f891672938bfc4360f77e492be1d5562e0b4a12354e2444d353e"
+    },
+    {
+      "bytes": 21533,
+      "path": "ui-run-0317/qualification.json",
+      "sha256": "3dd5ddf6bec935194a3c864d717a4f8431dda4785eb3dea08af55211073b5d89"
+    }
+  ],
+  "root": ".obj/wasm",
+  "schemaVersion": 1
+}

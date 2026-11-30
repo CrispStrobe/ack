@@ -6,8 +6,9 @@ C, Pascal, Modula-2 and ACK BASIC to Intel 8080 CP/M `.COM` at `-O0` and
 `-O1`, using the normal ACK driver and target description. The application receives executable bytes and
 compiler diagnostics. The [CP/M runner continuation](WASM-CPM-RUNNER-2026-11-30.md)
 adds a separate local execution worker and an explicit Run action to the new
-package. Its qualification is tracked in [PR #57](https://github.com/CrispStrobe/ack/pull/57);
-the older package linked below does not contain this runner.
+package. Local qualification passed at `0317e3c3`; required remote CI and
+integration are tracked in [PR #57](https://github.com/CrispStrobe/ack/pull/57).
+The current downloadable package is linked below with its exact source identity.
 
 ## Run a compiled CP/M application
 
@@ -55,6 +56,12 @@ streams where available: `STEP_LIMIT`, `OUTPUT_LIMIT`, `FILE_LIMIT`,
 Cancellation (`ABORTED`) and wall deadline (`TIMEOUT`) terminate the worker;
 they do not wait for synchronous Wasm to yield. Bytes retained only inside a
 terminated worker are not returned as a complete output transcript.
+
+`exitCode` is the emulator's termination status. ACK's current CP/M startup
+does not forward C `main()`'s return value: ordinary `return 7` reports 0,
+matching the native runner. An explicit BDOS 108 return-code request followed
+by warm boot preserves status 7 and is independently tested. Check expected
+output as well as status for the ordinary C route.
 
 The second argument accepts `{ signal, timeoutMs, onProgress }`, with
 `loading`, `start` and `end` progress events. One run may be active per facade
@@ -155,11 +162,20 @@ native CI and delivery status.
 
 ## Download and embed the compiler package
 
-For the offline editor package, use the source-qualified artifact linked from
-[PR #55](https://github.com/CrispStrobe/ack/pull/55), or build the current branch
-with the instructions below. Its 39-file package includes the four offline
-editor/installer assets. The historical 35-file online package below retains
-its separate source identity.
+The current combined compiler, runner and offline editor package is
+[ack-wasm-cpm.zip](audit/2026-11-30/wasm-cpm-runner/ack-wasm-cpm.zip), locally
+qualified at clean source `0317e3c34aca73dfb1186375cc0c42e99ff85c88`. It contains
+45 files: 44 manifest-listed assets and the manifest itself. The ZIP is
+1,003,225 bytes, SHA-256
+`95d675c7587f9d253b793c9f8606e769fea0ccdbc5cfcccb9cd9d5007020546e`.
+The [CP/M runner report](WASM-CPM-RUNNER-2026-11-30.md) records exact host,
+package and qualification identities; [PR #57](https://github.com/CrispStrobe/ack/pull/57)
+tracks required remote CI and delivery. You can also build the current branch
+using the instructions below.
+
+The preceding [offline-only continuation](WASM-OFFLINE-2026-11-30.md) records
+its own 39-file package. The historical 35-file online package below retains
+its separate source identity and has no CP/M application runner.
 
 For that earlier four-language package, open the successful
 [Wasm workflow run](https://github.com/CrispStrobe/ack/actions/runs/46453096033)
@@ -177,7 +193,8 @@ is **949,595 bytes**, SHA-256
 It contains 35 package files totaling 3,021,738 bytes and 68 virtual
 target-installation files. The package layout and existing C request shape remain
 compatible. The language-selection interface and `language` result field below
-apply to the four-language package; the historical package supports C only.
+apply to both four-language packages. The still earlier 29-file C-pilot
+package described at the end of this guide supports C only.
 
 Serve the extracted compiler files together from the application's static
 HTTP(S) origin, preserving filenames. Import that directory's `ack.mjs`; its
@@ -190,11 +207,13 @@ serve JavaScript modules with a JavaScript content type and allow that worker
 and its neighboring assets under its resource policy. The qualified browser
 routes use HTTP-served local assets. The full API suite runs in Chromium;
 the narrower editor harness has separate Chromium, Firefox and WebKit gates.
-Opening files directly with `file:` URLs, disconnected startup, mobile devices
-and embedded webviews remain separate gates. Desktop Playwright WebKit does
+Opening files directly with `file:` URLs, mobile devices and embedded
+webviews remain separate gates. The current package has its own measured
+cold-offline gate after verified installation. Desktop Playwright WebKit does
 not establish Safari or iOS support.
-Downloading `program.com` does not execute it: use a separate CP/M environment
-for the resulting application.
+Downloading `program.com` saves the artifact. Execute it with the current
+package's **Run** action or `createCpmRunner()`, or use another CP/M environment.
+The 35-file package linked above contains the compiler only.
 
 ## Embedding interface
 
@@ -291,8 +310,8 @@ inherit a failed stage's state.
 
 For a browser download, put the returned bytes in a `Blob` and use its object
 URL as an anchor's `href`, with `download` set to `result.filename`. Revoke
-the object URL when the application no longer needs it. This is delivery of
-an artifact; execution requires a separate CP/M environment.
+the object URL when the application no longer needs it. Execute those bytes
+through `createCpmRunner()` or another CP/M environment.
 
 ### Resource envelope
 
@@ -339,9 +358,9 @@ fixed-fixture qualification exercises integer/control-flow/string/console
 programs; CP/M floating-point support is not inferred from the compiler accepting a
 floating constant.
 
-This work does not implement EM interpretation, a Wasm application backend,
-new MCU targets, or browser execution of the resulting `.COM` program. Those
-are separate roadmap lanes with different runtime and ABI requirements.
+Compiler hosting and CP/M application execution use separate APIs and workers.
+EM interpretation, a Wasm application backend and new MCU targets remain
+separate roadmap lanes with different runtime and ABI requirements.
 
 ## Why Emscripten and separate stage instances
 
@@ -611,12 +630,18 @@ host. For each cell:
 The current matrix requires 87 output-checked executions and 58 hosted/native
 byte comparisons; its fresh source-bound results are recorded separately from
 the intermediate checkpoint's 81 executions and 54 comparisons.
-Node and Chromium also run 62 API/lifecycle controls each. Each editor-engine
+Node and Chromium now run 63 API/lifecycle controls each, including the
+byte-source ownership regression; the earlier four-language report preserves
+its original 62-control boundary. Each compiler-only editor-engine
 gate instead selects one single-source fixture per language at `-O0` and
 checks seven downloaded artifacts, including recovery/reload repeats. Those
 downloads must match already output-checked native bytes; the editor harness
 does not execute them again. A passing Firefox or WebKit editor result does
-not imply that the complete 29-cell API suite ran in that engine.
+not imply that the complete 29-cell compiler API suite ran in that engine.
+The separate [CP/M runner continuation](WASM-CPM-RUNNER-2026-11-30.md) executes
+all 29 already-qualified artifacts in Node and all three browser engines,
+with 63 runner controls per host. The cold-offline editor gate additionally
+runs each of its seven downloaded programs per engine.
 
 Byte identity is appropriate for these fixed fixtures. `__FILE__` expands
 the provided source path, while `__DATE__` and `__TIME__` depend on the
@@ -695,7 +720,8 @@ The ACK source and target runtime materials retain the repository's
 include that notice and any applicable component notices, along with an
 identifiable source revision. The generated package includes
 `ACK-Copyright.txt`, `Emscripten-LICENSE.txt`, `musl-COPYRIGHT.txt`, and the
-compiler-rt, libcxxabi, and libunwind notices from the source/toolchain inputs,
+compiler-rt, libcxxabi, libunwind, and original public-domain 8080 core notices
+from the source/toolchain inputs,
 and records their hashes. A CP/M system disk is
 not needed to run the selected repository emulator test route.
 

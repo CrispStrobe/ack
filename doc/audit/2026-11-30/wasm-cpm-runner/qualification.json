@@ -1,0 +1,326 @@
+{
+  "coldOffline": {
+    "chromium": {
+      "browserRestarted": true,
+      "controls": 9,
+      "downloads": 7,
+      "engine": {
+        "name": "chromium",
+        "playwrightVersion": "1.62.0",
+        "version": "156.0.8078.79"
+      },
+      "executions": 7,
+      "originStopped": true
+    },
+    "firefox": {
+      "browserRestarted": true,
+      "controls": 9,
+      "downloads": 7,
+      "engine": {
+        "name": "firefox",
+        "playwrightVersion": "1.62.0",
+        "version": "153.0"
+      },
+      "executions": 7,
+      "originStopped": true
+    },
+    "webkit": {
+      "browserRestarted": true,
+      "controls": 9,
+      "downloads": 7,
+      "engine": {
+        "name": "webkit",
+        "playwrightVersion": "1.62.0",
+        "version": "26.5"
+      },
+      "executions": 7,
+      "originStopped": true
+    }
+  },
+  "compiler": {
+    "chromiumExecutions": 29,
+    "controlsPerJavaScriptHost": 63,
+    "engines": {
+      "chromium": {
+        "name": "chromium",
+        "playwrightVersion": "1.62.0",
+        "version": "156.0.8078.79"
+      },
+      "node": {
+        "arch": "x64",
+        "name": "node",
+        "platform": "linux",
+        "version": "v22.16.0"
+      }
+    },
+    "executions": 87,
+    "nativeByteComparisons": 58,
+    "nativeExecutions": 29,
+    "nodeExecutions": 29
+  },
+  "createdAt": "2026-11-30T17:34:24.563349+00:00",
+  "evidence": {
+    "earlier": {
+      "additionalArchiveIndex": "EVIDENCE-INDEX.json",
+      "archive": {
+        "bytes": 2487023,
+        "path": "previous-d66.tar.gz",
+        "sha256": "d44ac5af10f73201e9a3835aa26457419844a4f5ae4055214bfc60d199a1f48f"
+      },
+      "indexedPayloadFiles": 906,
+      "uncompressedBytes": 8487251
+    },
+    "final": {
+      "additionalArchiveIndex": "EVIDENCE-INDEX.json",
+      "archive": {
+        "bytes": 1515004,
+        "path": "evidence.tar.gz",
+        "sha256": "1992ea03ba5d0a5abc98c779871a6725fe9b20ebe22f80897c74bda5d7b00ce5"
+      },
+      "indexedPayloadFiles": 916,
+      "uncompressedBytes": 7434327
+    }
+  },
+  "focusedUI": {
+    "activeCancellationMilliseconds": [
+      47.63,
+      47.022
+    ],
+    "checks": 6,
+    "checksPassed": [
+      "hello-compile-run",
+      "active-run-cancel-1",
+      "active-run-cancel-2",
+      "ordinary-c-return7-reports-native-status0",
+      "guest-exit7-and-literal-output",
+      "source-edit-invalidates-artifact-output"
+    ],
+    "downloads": 6,
+    "engine": {
+      "name": "chromium",
+      "playwrightVersion": "1.62.0",
+      "version": "156.0.8078.79"
+    }
+  },
+  "gitTree": "2bc55678f70d85190feaf95fbfb7f29cc1e823cc",
+  "integration": {
+    "defaultAtQualification": "92e02dc9ebf543ce99da16be6b301eb18b668cb1",
+    "mainAtQualification": "9f79aabb873cb59cd3f0ee70514b2571cf191e98",
+    "masterExists": false,
+    "predecessorPullRequest": 55,
+    "predecessorRevision": "848203c31a8d4cdd258bfb349e4ff79831802bf1",
+    "pullRequest": 57,
+    "remoteCI": "pending; no merge authorized until applicable real jobs pass"
+  },
+  "limitations": [
+    "Ordinary C main return value is not forwarded by the existing CP/M startup; explicit BDOS108 plus warm boot preserves status7.",
+    "Intel8080 CPU only; no Z80 expansion, CP/M floating-point qualification or arbitrary CP/M compatibility claim.",
+    "Desktop engines tested here do not qualify physical mobile browsers, Safari/iOS or embedded webviews.",
+    "The compiler emits CP/M COM programs; a Wasm application backend and EM interpretation remain separate work.",
+    "Final source qualification uses the local toolchain/browser versions recorded in receipts; remote full native CI is separately required before merge."
+  ],
+  "offlineLifecycle": {
+    "chromium": {
+      "controls": 3,
+      "downloads": 2,
+      "engine": {
+        "name": "chromium",
+        "playwrightVersion": "1.62.0",
+        "version": "156.0.8078.79"
+      }
+    },
+    "firefox": {
+      "controls": 3,
+      "downloads": 2,
+      "engine": {
+        "name": "firefox",
+        "playwrightVersion": "1.62.0",
+        "version": "153.0"
+      }
+    },
+    "webkit": {
+      "controls": 3,
+      "downloads": 2,
+      "engine": {
+        "name": "webkit",
+        "playwrightVersion": "1.62.0",
+        "version": "26.5"
+      }
+    }
+  },
+  "package": {
+    "bytes": 1003225,
+    "files": 45,
+    "inventorySha256": "0c6cc804bc1363b6c5de4e21090df5fbd05433b899463ce76615f145c9070387",
+    "manifestSha256": "0a07fe2030fa82dd4b163f973ee44c2c650b6e7a9d2d29c8fd832f1c3f7ad5e5",
+    "path": "ack-wasm-cpm.zip",
+    "sha256": "95d675c7587f9d253b793c9f8606e769fea0ccdbc5cfcccb9cd9d5007020546e"
+  },
+  "qualifiedSource": {
+    "changedPaths": [],
+    "dirty": false,
+    "repository": "https://github.com/CrispStrobe/ack",
+    "revision": "0317e3c34aca73dfb1186375cc0c42e99ff85c88",
+    "sourceFileCount": 8072,
+    "sourceTreeSha256": "276ebde40bd948174969814107b50a646de1776e5ae746dea77e508c75adf1b3"
+  },
+  "receipts": [
+    {
+      "bytes": 781515,
+      "path": "check/qualification.json",
+      "sha256": "9ca0df5c671682578e95351c7342f75cdce1fa5732b0f297fa58684eaf0c3167"
+    },
+    {
+      "bytes": 213076,
+      "path": "cpm-final-0317/chromium/qualification.json",
+      "sha256": "9a7018717eb251d8927a37cbe96f2bf81f01c7bcee6fa6799d79e14f50a9fab7"
+    },
+    {
+      "bytes": 124596,
+      "path": "cpm-final-0317/firefox/qualification.json",
+      "sha256": "ff5ff9622602e096fc11f1db7aa484d9a7a81f6e35e305820fefe39da8d06d7d"
+    },
+    {
+      "bytes": 142007,
+      "path": "cpm-final-0317/webkit/qualification.json",
+      "sha256": "c651484e399033244b4d078b9e8d510c8c7be8a89606ad3afb202fc223825ab4"
+    },
+    {
+      "bytes": 137377,
+      "path": "offline-0317/chromium/qualification.json",
+      "sha256": "ef0fdb91da99dec52fa8d55ebe010a414ee47c3fb672f83c11131ab1e37106ff"
+    },
+    {
+      "bytes": 90472,
+      "path": "offline-lifecycle-0317/chromium/qualification.json",
+      "sha256": "484e8ff43079212577fe7502cd0e182d0c45a051e16489e844998634df18bc19"
+    },
+    {
+      "bytes": 94798,
+      "path": "offline-0317/firefox/qualification.json",
+      "sha256": "3401002730b0f7a4569369f05c0b25508ccb863d1ecb836c436a245a91ba358d"
+    },
+    {
+      "bytes": 91018,
+      "path": "offline-lifecycle-0317/firefox/qualification.json",
+      "sha256": "cf7146af49529d4f8dea61564b4464269c997bcf746d4f5582baf4a9de77179f"
+    },
+    {
+      "bytes": 117666,
+      "path": "offline-0317/webkit/qualification.json",
+      "sha256": "ff4c9399b1ca5b6f97b0302fabcf60036b54ec45254605dea0d9e49d80cbe267"
+    },
+    {
+      "bytes": 90598,
+      "path": "offline-lifecycle-0317/webkit/qualification.json",
+      "sha256": "e60cae8a5b3831715d57a8e96252e1e05bf8003a902fc510d7490a3be97b928a"
+    },
+    {
+      "bytes": 21533,
+      "path": "ui-run-0317/qualification.json",
+      "sha256": "3dd5ddf6bec935194a3c864d717a4f8431dda4785eb3dea08af55211073b5d89"
+    },
+    {
+      "bytes": 23877,
+      "path": "supporting-0317/cpm-files/qualification.json",
+      "sha256": "16f5d58686bc76b49a8d49dee4ff8ecc3bc39019cbccc5819d45fbb7f00fefd1"
+    },
+    {
+      "bytes": 18128,
+      "path": "supporting-0317/em-opt-binary/qualification.json",
+      "sha256": "8b0541e1bc6bd81d1d0f46431f7093526c41d9be984436575d9528c254b838aa"
+    },
+    {
+      "bytes": 4325,
+      "path": "supporting-0317/pascal-host/qualification.json",
+      "sha256": "9e2b0631f3710c9252498f7a3699143fe60c7b54f33dbb6a9fd221311c2101fa"
+    },
+    {
+      "bytes": 4256,
+      "path": "supporting-0317/compiler-ownership.json",
+      "sha256": "69bc72965ca2b417d3a04d284bb04808f879864dc8dfe7e0c01d4e8770277b16"
+    }
+  ],
+  "runner": {
+    "controls": 252,
+    "executions": 116,
+    "hosts": {
+      "chromium": {
+        "controls": 63,
+        "engine": {
+          "name": "chromium",
+          "playwrightVersion": "1.62.0",
+          "version": "156.0.8078.79"
+        },
+        "executions": 29,
+        "mainThreadTimerTicks": 228
+      },
+      "firefox": {
+        "controls": 63,
+        "engine": {
+          "name": "firefox",
+          "playwrightVersion": "1.62.0",
+          "version": "153.0"
+        },
+        "executions": 29,
+        "mainThreadTimerTicks": 361
+      },
+      "node": {
+        "controls": 63,
+        "engine": {
+          "arch": "x64",
+          "name": "node",
+          "platform": "linux",
+          "version": "v22.16.0"
+        },
+        "executions": 29,
+        "mainThreadTimerTicks": null
+      },
+      "webkit": {
+        "controls": 63,
+        "engine": {
+          "name": "webkit",
+          "playwrightVersion": "1.62.0",
+          "version": "26.5"
+        },
+        "executions": 29,
+        "mainThreadTimerTicks": 334
+      }
+    },
+    "independentlyAuthoredNativeControls": 20
+  },
+  "schemaVersion": 1,
+  "status": "local-qualification-passed-remote-ci-pending",
+  "supporting": {
+    "compiler-buffer-ownership": {
+      "cases": 1,
+      "nativeExitCode": 0,
+      "passed": 1,
+      "receipt": ".obj/wasm/supporting-0317/compiler-ownership.json",
+      "receiptSha256": "69bc72965ca2b417d3a04d284bb04808f879864dc8dfe7e0c01d4e8770277b16",
+      "status": "passed",
+      "stdoutHex": "6f776e656420736f757263650d0a"
+    },
+    "cpm-files": {
+      "cases": 18,
+      "passed": 18,
+      "receipt": ".obj/wasm/supporting-0317/cpm-files/qualification.json",
+      "receiptSha256": "16f5d58686bc76b49a8d49dee4ff8ecc3bc39019cbccc5819d45fbb7f00fefd1",
+      "status": "passed"
+    },
+    "em-opt-binary": {
+      "cases": 4,
+      "passed": 4,
+      "receipt": ".obj/wasm/supporting-0317/em-opt-binary/qualification.json",
+      "receiptSha256": "8b0541e1bc6bd81d1d0f46431f7093526c41d9be984436575d9528c254b838aa",
+      "status": "passed"
+    },
+    "pascal-host": {
+      "cases": 3,
+      "passed": 3,
+      "receipt": ".obj/wasm/supporting-0317/pascal-host/qualification.json",
+      "receiptSha256": "9e2b0631f3710c9252498f7a3699143fe60c7b54f33dbb6a9fd221311c2101fa",
+      "status": "passed"
+    }
+  }
+}

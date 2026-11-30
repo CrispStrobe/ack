@@ -108,7 +108,7 @@ jobs:
               --oracle-report .obj/wasm/check/qualification.json \
               --output ".obj/wasm/embedding/$browser"
           done
-      - name: Qualify disconnected startup and compiler downloads in three browser engines
+      - name: Qualify disconnected startup, compilation and CP/M execution in three browser engines
         run: |
           for browser in chromium firefox webkit; do
             python3 scripts/test-wasm-offline.py \
