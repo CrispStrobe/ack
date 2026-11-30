@@ -12,7 +12,7 @@ const CLI = ['-Vw4p4l4', 'input.ocm'];
 const TIMEOUT_MS = 15000;
 const OUTPUT_LIMIT = 1024 * 1024;
 const commandFor = (fixture, host) => [...(fixture[host + 'Flags'] ?? []),
-    CLI[0], fixture.sourceName ?? CLI[1]];
+    fixture.model ?? CLI[0], fixture.sourceName ?? CLI[1]];
 
 async function stage() {
     const {fixture, moduleURL, wasmBytes} = workerData;
@@ -124,6 +124,11 @@ async function main() {
         nativeOutputSha256: hash(preprocessed), wasmOutputSha256: hash(wasmPreprocessed)};
     const cases = [
         {id: 'hello', source: await source('../occam/hello.ocm')},
+        {id: 'byte-width-em22', model: '-Vw2p2l4', source: await source('../occam/byte-width.ocm')},
+        {id: 'arrays-em22', model: '-Vw2p2l4', source: await source('../occam/arrays.ocm')},
+        {id: 'signed-width-boundaries-em22', model: '-Vw2p2l4', source: await source('./occam/frontend-integers.ocm')},
+        {id: 'nested-par-alt-channels-em22', model: '-Vw2p2l4', source: await source('./occam/frontend-channels.ocm')},
+
         {id: 'signed-width-boundaries', source: await source('./occam/frontend-integers.ocm')},
         {id: 'arrays-and-strings', source: await source('../occam/arrays.ocm')},
         {id: 'nested-par-alt-channels', source: await source('./occam/frontend-channels.ocm')},

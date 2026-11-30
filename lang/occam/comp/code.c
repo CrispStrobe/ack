@@ -351,6 +351,7 @@ void code_assignment(struct expr *e)
 		blm(left->type&T_BYTE ? siz : siz*vz);
 	} else {
 		code_val(right);
+		if (left->type&T_BYTE) cvbyte();
 		code_addr(left);
 		sti(left->type&T_BYTE ? 1 : vz);
 	}

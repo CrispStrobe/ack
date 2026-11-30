@@ -128,6 +128,17 @@ void cvw(void)
 	}
 }
 
+/* STI of a byte consumes one EM word. Keep the low bits without a signed
+ * range conversion: assigning a byte view has always truncated the value. */
+void cvbyte(void)
+{
+	if (vz>wz) {
+		C_loc((arith) vz);
+		C_loc((arith) wz);
+		C_cuu();
+	}
+}
+
 void Loc(long cst)
 {
 	if (vz>wz) C_ldc((arith) cst); else C_loc((arith) cst);

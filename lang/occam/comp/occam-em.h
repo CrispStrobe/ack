@@ -22,6 +22,7 @@ extern char *curr_file;
 void cwv(void);
 void cvw(void);
 void bxx(int pos, int op, int L);
+void cvbyte(void);
 void Loc(long cst);
 void Lol(int offset);
 void Lolp(int offset);

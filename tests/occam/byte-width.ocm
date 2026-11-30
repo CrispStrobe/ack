@@ -1,0 +1,29 @@
+-- Byte stores consume a whole EM word, even when Occam values are wider.
+var bytes[byte 1]:
+seq
+    seq i=[0 for 20000]
+        bytes[byte 0]:=i
+    if
+        bytes[byte 0]<>31
+            exit(91)
+        true
+            skip
+    bytes[byte 0]:= -1
+    if
+        bytes[byte 0]<>255
+            exit(92)
+        true
+            skip
+    bytes[byte 0]:=#12345678
+    if
+        bytes[byte 0]<>120
+            exit(93)
+        true
+            skip
+    bytes[byte 0]:= -2147483648
+    if
+        bytes[byte 0]<>0
+            exit(94)
+        true
+            skip
+    output ! 'B'; 'Y'; 'T'; 'E'; '*n'
