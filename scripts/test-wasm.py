@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Qualify the C/CP/M Wasm pilot with native byte and runtime output oracles."""
+"""Qualify four ACK languages in Wasm with native byte and CP/M output oracles."""
 
 import argparse
 import asyncio
@@ -25,6 +25,7 @@ from brickwright_provenance import BUILD_PRODUCTS, inventory_hash, sha256, sourc
 ROOT = Path(__file__).resolve().parents[1]
 FIXTURES = ROOT / "tests" / "wasm"
 SOURCE_EXCLUDED = BUILD_PRODUCTS + ("bdos.img",)
+LANGUAGES = ["c", "pascal", "modula2", "basic"]
 
 
 def write_json(path, data):
@@ -32,20 +33,46 @@ def write_json(path, data):
 
 
 def cases():
-    return [
-        {"id": "hello", "files": {"main.c": (FIXTURES / "hello.c").read_text()},
+    fixtures = [
+        {"id": "hello", "language": "c", "files": {"main.c": (FIXTURES / "hello.c").read_text()},
          "entrypoints": ["main.c"], "expectedOutput": "ACK wasm C/CPM\n"},
-        {"id": "integers", "files": {"main.c": (FIXTURES / "integers.c").read_text()},
+        {"id": "integers", "language": "c", "files": {"main.c": (FIXTURES / "integers.c").read_text()},
          "entrypoints": ["main.c"], "expectedOutput": "CP/M sum=21 factorial=720 wrap=0\n"},
-        {"id": "multiple", "files": {
+        {"id": "multiple", "language": "c", "files": {
             path.relative_to(FIXTURES / "multiple").as_posix(): path.read_text()
             for path in sorted((FIXTURES / "multiple").rglob("*")) if path.is_file()},
          "entrypoints": ["main.c", "lib/value.c"], "expectedOutput": "multiple files: 22\n"},
+        {"id": "source-path", "language": "c", "files": {
+            path.relative_to(FIXTURES / "source-path").as_posix(): path.read_text()
+            for path in sorted((FIXTURES / "source-path").rglob("*")) if path.is_file()},
+         "entrypoints": ["nested/main.c"],
+         "expectedOutput": "source=nested/main.c\nheader=nested/identity.h\n"},
     ]
+    for language, basename, entrypoint, expected in [
+        ("pascal", "hello.p", "main.p", "ACK wasm Pascal/CPM\n"),
+        ("pascal", "integers.p", "main.p", "Pascal sum=127 factorial=720\n"),
+        ("pascal", "sets.pas", "main.pas", "Pascal sets and .pas ok\n"),
+        ("modula2", "hello.mod", "main.mod", "ACK wasm Modula-2/CPM\n"),
+        ("modula2", "integers.mod", "main.mod", "Modula-2 sum=127 factorial=720\n"),
+        ("basic", "hello.bas", "main.bas", "ACK wasm BASIC/CPM\n"),
+        ("basic", "integers.bas", "main.bas", "BASIC sum= 91 factorial= 720 \n"),
+        ("basic", "strings.bas", "main.bas", "ACK wasm BASIC strings ok\n"),
+    ]:
+        fixtures.append({"id": language + "-" + Path(basename).stem,
+                         "language": language,
+                         "files": {entrypoint: (FIXTURES / language / basename).read_text()},
+                         "entrypoints": [entrypoint], "expectedOutput": expected})
+    module_root = FIXTURES / "modula2/multiple"
+    fixtures.append({"id": "modula2-multiple", "language": "modula2",
+                     "files": {path.name: path.read_text() for path in sorted(module_root.iterdir())
+                               if path.is_file()},
+                     "entrypoints": ["Values.mod", "main.mod"],
+                     "expectedOutput": "Modula-2 modules=23\n"})
+    return fixtures
 
 
 def changed_case():
-    return {"id": "changed-source", "files": {
+    return {"id": "changed-source", "language": "c", "files": {
         "main.c": '#include <stdio.h>\nint main(void) { puts("ACK fresh instance"); return 0; }\n'},
         "entrypoints": ["main.c"], "expectedOutput": "ACK fresh instance\n"}
 
@@ -135,7 +162,7 @@ def native_oracles(args, fixtures, report):
                 raise RuntimeError("native compiler returned no artifact")
             executed = run_artifact(args.emu, artifact, fixture["expectedOutput"], args.timeout)
             write_json(cell_dir / "execution.json", executed)
-            cell = {"id": fixture["id"], "optimize": optimize,
+            cell = {"id": fixture["id"], "language": fixture["language"], "optimize": optimize,
                     "compile": compiled, "run": executed, "artifact": {
                         "path": artifact.relative_to(args.output).as_posix(),
                         "bytes": artifact.stat().st_size, "sha256": sha256(artifact)}}
@@ -258,10 +285,13 @@ async def browser_suite(args, case_file):
 
 def validate_engine(name, engine, oracle, args):
     seen = set()
+    languages = {fixture["id"]: fixture["language"] for fixture in cases() + [changed_case()]}
     for cell in engine["cells"]:
         key = (cell["id"], cell["optimize"])
         if key not in oracle or key in seen:
             raise RuntimeError(name + " returned an unexpected or duplicate cell: " + repr(key))
+        if cell.get("language") != languages[cell["id"]]:
+            raise RuntimeError(name + " returned an incorrect source language: " + repr(key))
         seen.add(key)
         reference, expected = oracle[key]
         data = base64.b64decode(cell.pop("artifactBase64"), validate=True)
@@ -281,6 +311,29 @@ def validate_engine(name, engine, oracle, args):
     return engine
 
 
+def verify_retained_artifacts(report, output, expected_cells):
+    """Bind the final receipt to the executable bytes still on disk."""
+    groups = {"native": report["nativeCells"]}
+    groups.update({name: engine["cells"] for name, engine in report["engines"].items()
+                   if "cells" in engine})
+    inventory = []
+    seen = set()
+    for name, cells in groups.items():
+        if len(cells) != expected_cells:
+            raise RuntimeError(name + " retained an incorrect artifact count")
+        for cell in cells:
+            recorded = cell["artifact"]
+            path = output / recorded["path"]
+            if recorded["path"] in seen or not path.is_file() or path.is_symlink():
+                raise RuntimeError("missing or duplicate retained artifact: " + str(path))
+            seen.add(recorded["path"])
+            actual = {"path": recorded["path"], "bytes": path.stat().st_size, "sha256": sha256(path)}
+            if actual != recorded:
+                raise RuntimeError("compiled artifact changed during qualification: " + str(path))
+            inventory.append(actual)
+    return {"fileCount": len(inventory), "sha256": inventory_hash(sorted(inventory, key=lambda item: item["path"]))}
+
+
 def negative_oracles(oracle, args):
     """Prove the output and byte-equality gates reject deliberately bad controls."""
     controls = []
@@ -295,7 +348,7 @@ def negative_oracles(oracle, args):
         raise RuntimeError("runtime output gate accepted an incorrect expectation")
     changed = bytearray(reference)
     changed[-1] ^= 1
-    bad = {"cells": [{"id": "hello", "optimize": 0,
+    bad = {"cells": [{"id": "hello", "language": "c", "optimize": 0,
                       "artifactBase64": base64.b64encode(changed).decode()}]}
     try:
         validate_engine("negative-artifact-control", bad, oracle, args)
@@ -345,6 +398,8 @@ def main():
     inputs = cases()
     case_file = args.output / "cases.json"
     write_json(case_file, inputs)
+    case_identity = {"path": case_file.relative_to(args.output).as_posix(),
+                     "bytes": case_file.stat().st_size, "sha256": sha256(case_file)}
     initial_source = source_metadata(ROOT, excluded_paths=SOURCE_EXCLUDED)
     initial_package = package_inventory(args.package)
     manifest = json.loads((args.package / "manifest.json").read_text())
@@ -352,10 +407,11 @@ def main():
     native_identity = {"ackSha256": sha256(args.native_ack), "emuSha256": sha256(args.emu),
                        "toolchainSha256": native_inventory["sha256"],
                        "toolchainFileCount": native_inventory["fileCount"]}
-    report = {"schemaVersion": 1, "status": "running", "language": "ANSI C",
+    report = {"schemaVersion": 2, "status": "running", "languages": LANGUAGES,
               "target": "cpm", "format": "COM", "optimizations": [0, 1],
               "compilerSource": {key: value for key, value in initial_source.items() if key != "files"},
-              "package": initial_package, "fixtures": [{"id": fixture["id"],
+              "hostedCaseInput": case_identity,
+              "package": initial_package, "fixtures": [{"id": fixture["id"], "language": fixture["language"],
                   "entrypoints": fixture["entrypoints"], "expectedOutput": fixture["expectedOutput"],
                   "files": {name: hashlib.sha256(text.encode()).hexdigest()
                             for name, text in fixture["files"].items()}} for fixture in inputs + [changed_case()]],
@@ -367,12 +423,15 @@ def main():
               "nativeCells": [], "engines": {},
               "limits": {"executionTimeoutSeconds": args.timeout,
                          "workerTimeoutMs": 30000, "timedCancellationUpperBoundMs": 10000},
-              "limitations": ["C/CP/M integer console fixtures only; no full C conformance claim",
+              "limitations": ["C, Pascal, Modula-2 and ACK BASIC integer/string console fixtures; no language-wide conformance claim",
+                              "CP/M floating-point execution is outside the qualified subset",
                               "Node and Chromium only; other browsers and mobile webviews untested",
                               "All assets served locally; disconnected/offline cache operation untested",
                               "Target programs execute in the native CP/M emulator, not in the browser"]}
     try:
         validate_provenance(manifest, initial_source, initial_package, native_identity)
+        if manifest.get("capabilities", {}).get("languages") != LANGUAGES:
+            raise RuntimeError("package must advertise exactly the four qualified language routes")
         oracle = native_oracles(args, inputs, report)
         report["oracleControls"] = negative_oracles(oracle, args)
         node_file = args.output / "node-raw.json"
@@ -396,6 +455,10 @@ def main():
             raise RuntimeError("native toolchain changed during qualification")
         if sha256(args.native_ack) != report["nativeAck"]["sha256"] or sha256(args.emu) != report["runner"]["sha256"]:
             raise RuntimeError("native oracle tools changed during qualification")
+        if not case_file.is_file() or case_file.is_symlink() or (
+                case_file.stat().st_size, sha256(case_file)) != (case_identity["bytes"], case_identity["sha256"]):
+            raise RuntimeError("hosted fixture input changed during qualification")
+        report["retainedArtifacts"] = verify_retained_artifacts(report, args.output, len(oracle))
         report["status"] = "passed"
     except Exception as error:
         report["status"] = "failed"

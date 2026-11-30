@@ -204,8 +204,11 @@ export async function runCompilation(base, request, onProgress = () => {}) {
   });
   let exitCode = 1;
   try {
+    // The driver already runs in /work. Keep the caller's logical filenames:
+    // Pascal embeds its source name, and C's __FILE__ must match the same
+    // relative invocation used by the native compiler oracle.
     exitCode = runMain(driver, ['-mcpm', '-O' + request.optimize,
-      ...request.entrypoints.map(path => '/work/' + path), '-o', '/work/' + request.output]);
+      ...request.entrypoints, '-o', request.output]);
   } catch (error) {
     hostErrors.push(error.message || String(error));
   }

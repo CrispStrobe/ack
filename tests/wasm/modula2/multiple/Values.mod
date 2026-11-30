@@ -1,0 +1,6 @@
+IMPLEMENTATION MODULE Values;
+PROCEDURE TwicePlusOne(value: INTEGER): INTEGER;
+BEGIN
+  RETURN 2 * value + 1
+END TwicePlusOne;
+END Values.

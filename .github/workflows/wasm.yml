@@ -50,10 +50,10 @@ env:
   PYTHONPATH: ${{ github.workspace }}/.obj/python-deps
 
 jobs:
-  c-cpm-pilot:
+  multi-language-cpm:
     if: ${{ github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name != github.repository }}
     runs-on: ubuntu-24.04
-    timeout-minutes: 30
+    timeout-minutes: 40
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4.4.0
@@ -64,9 +64,9 @@ jobs:
       - name: Install native and browser dependencies
         run: |
           sudo apt-get update
-          sudo apt-get install -y build-essential ninja-build bison flex lua5.3 libconfig-dev pkg-config
+          sudo apt-get install -y --no-install-recommends build-essential ninja-build bison flex lua5.3 libconfig-dev pkg-config
           python3 -m pip install --target .obj/python-deps libconf==2.0.1 playwright==1.58.0
-          python3 -m playwright install --with-deps chromium
+          python3 -m playwright install --with-deps chromium firefox webkit
       - name: Install the pinned Emscripten SDK
         run: |
           git clone https://github.com/emscripten-core/emsdk.git .obj/emsdk
@@ -80,17 +80,30 @@ jobs:
           python3 scripts/build-wasm.py 2>&1 | tee .obj/wasm-build.log
       - name: Extract the distributable compiler package
         run: python3 -m zipfile -e .obj/wasm/ack-wasm-cpm.zip .obj/wasm/extracted
+      - name: Check CP/M console closure and failed file operations
+        run: python3 scripts/test-cpm-files.py
       - name: Compare native, Node and browser artifacts and execute CP/M outputs
         run: python3 scripts/test-wasm.py --package .obj/wasm/extracted --browser
+      - name: Qualify application embedding and artifact downloads in three browser engines
+        run: |
+          for browser in chromium firefox webkit; do
+            python3 scripts/test-wasm-embedding.py \
+              --package .obj/wasm/extracted --browser "$browser" \
+              --cases .obj/wasm/check/cases.json \
+              --oracle-report .obj/wasm/check/qualification.json \
+              --output ".obj/wasm/embedding/$browser"
+          done
       - name: Preserve the package and qualification receipts
         if: always()
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
-          name: ack-wasm-c-cpm-${{ github.sha }}
+          name: ack-wasm-cpm-${{ github.sha }}
           path: |
             .obj/wasm/ack-wasm-cpm.zip
             .obj/wasm/build-receipt.json
             .obj/wasm/package/
             .obj/wasm/check/
+            .obj/wasm/embedding/
+            .obj/wasm/cpm-files/
             .obj/wasm-build.log
           if-no-files-found: error

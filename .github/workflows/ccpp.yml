@@ -24,7 +24,7 @@ jobs:
     steps:
     - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
     - name: apt
-      run: sudo apt update && sudo apt install bison flex lua5.3 libconfig-dev pkg-config python3-pip gcc-multilib qemu-user sdcc
+      run: sudo apt-get update && sudo apt-get install -y --no-install-recommends bison flex lua5.3 libconfig-dev pkg-config python3-pip gcc-multilib qemu-user sdcc
     - name: Python build dependencies
       run: python3 -m pip install --target .obj/python-deps libconf==2.0.1 z80==1.2.0
     - name: make
