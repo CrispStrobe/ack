@@ -41,11 +41,13 @@ history; its grammar/type changes are rebuilt alongside the target-sized file
 records and compact board buffers. Its title is not used as a language-wide
 conformance claim for this package.
 
-PR #70 (`54807891b`, sdas8051 assembly conversion) appeared during this work.
-Its converter/relocation work is a separate open assembler lane, not a missing
-implementation of these language runtimes. It was inventoried and reviewed;
-it has not been silently replayed or declared qualified by this continuation.
-The final delivery check must inspect main again before integration.
+Main through `d8464c5bb` includes PR #70's sdas8051 conversion/relocations,
+PR #72's ASM51 converter and PR #73's VideoCore patterns. The candidate reconciles
+those original histories with its own helper fixes and retains both assembler
+CI gates. PR #71's allocator is included through `f0de76324`; its last change
+only merges main `ae31d3d0e`, with no new backend or board runtime changes.
+PRs #74 (`b47175840`) and #75 (`44b2d8f69`) are inventoried as separate,
+unmerged ASM51 extensions. The final delivery check must inspect main again.
 
 Checkpoints are saved to the remote PR branch with verified Git tree identities.
 The retained component receipts explicitly identify their own revision or
@@ -76,8 +78,9 @@ by the regressions:
 
 - Stream fixed diagnostics without pulling in the generic formatting machinery
   or allocating oversized stack buffers.
-- Allocate C `atexit` and Modula-2 `CallAtEnd` callback storage only when needed,
-  retaining capacity, ordering and registration-during-exit behavior.
+- Link C's static `atexit` table only when registration is used and allocate
+  Modula-2 `CallAtEnd` storage when needed, retaining capacity, ordering and
+  registration-during-exit behavior.
 - Use the actual no-Unix-signals contract of the small STC runtime; avoid treating
   debug labels as readable program-memory strings.
 - Remove unused BASIC compiler globals and use its real compact error mapping.
@@ -94,13 +97,21 @@ Successful board fixtures must emit exactly the platform's zero exit-status
 byte. Deliberately wrong expectations must trigger the independently specified
 language diagnostic and status, rather than also appearing successful.
 
-Full Pascal formatted-integer images now fit flash (7,225/7,320 bytes at the
-component boundary), but their stack behavior still fails on these 256-byte
-parts. The old compact-console fixture also fails its stack check. The catalog
+The [PR #71 board qualification](I51-PR71-QUALIFICATION-2026-11-30.md)
+rebuilds the runtimes with the allocator changes. Its larger Pascal console
+fixture fits flash at 7,991/8,038 bytes, but fails the real RAM guard on these
+256-byte parts. The old compact-console fixture also fails its stack check. The catalog
 therefore uses the executed integer profile for all five languages. A fitting
 hello program does not establish a general console profile. The earlier
 9-byte/111-byte flash overruns remain historical measurements, not the current
 reason to exclude broader Pascal console programs.
+
+PR #71 used writable `stdout` and `open_memstream` for its peephole capture,
+which cannot build against Emscripten's constant standard stream pointers.
+The [portable emitter repair](I51-WASM-OUTPUT-2026-11-30.md) uses an explicit
+growable output buffer. All 69 native/retained-backend/Wasm comparisons pass,
+including a procedure larger than 32 KiB and real malformed-input diagnostics.
+Its support-archive boundaries are recorded; it is a component qualification.
 
 ## Fortran: restored compiler and target libraries
 
@@ -125,6 +136,14 @@ every integer-only program pay their RAM cost. Target-specific unsupported file
 operations return real failures. Integer power handles negative exponents; EM
 console `lseek` consumes the correct monitor arguments and returns ESPIPE or
 EBADF instead of corrupting the stack or pretending to seek.
+
+The combined package's first CP/M character tests exposed excessive unit and
+FORMAT storage despite the earlier component results. The
+[demand-storage repair](FORTRAN-STORAGE-2026-11-30.md) allocates eight-unit pages
+without losing any of the 100 unit IDs and grows FORMAT instructions only when
+needed. The repaired component suite passes all 138 runtime cells, alongside
+allocation-failure, stable-address and wrong-oracle controls. The original
+failures remain in the evidence.
 
 The [native Fortran report](FORTRAN-NATIVE-2026-11-30.md) preserves the initial
 42 integer artifact cells and 80 execution cells with exact component hashes.
@@ -182,21 +201,31 @@ coroutine/console runtimes remain unqualified and explicitly excluded.
 
 ## Historical Algol 68
 
-Algol 68 is being assessed as a separate bootstrap/runtime route. The historical
-Pascal tailoring utility executes, and its specialized Pascal bootstrap
-compiler (`cpem`) builds using the existing STANDARD mode. Real entry-point
-and Pascal `_ini` ABI adapters let its emitted Pascal program execute. Initial
-Algol initialization modules also compile and the first produces a real dump.
-These are bootstrap results, not an Algol 68 source-program execution claim.
+The real Algol 68S compiler is restored: nine tailored Pascal modules, all five
+paired initialization/relocation passes, and the original 119-member runtime.
+The [portable bootstrap](A68-PORTABLE-BOOTSTRAP-2026-11-30.md) builds its compiler
+image under the checked EM 4/4 interpreter without QEMU. The earlier
+[native runtime restoration](A68-NATIVE-RUNTIME-RESTORATION-2026-11-30.md)
+records actual Algol source execution, including 18 arithmetic, array,
+recursive-procedure, string and binary64 checks and a deliberately wrong oracle.
+Linux i386, m68k and PowerPC have passed their component runtime controls;
+MIPS is still being repaired and is not promoted by a successful module link.
 
-The actual `a68s` frontend still needs its nine tailored Pascal modules, five
-initialization passes, paired runs and pointer-relocation images. Heap dump/
-restore assumes a compatible contiguous layout and must be qualified. The
-current C EM runner also lacks the argv and named-file operations needed to
-host that compiler; compiling the runner to Wasm alone would not complete the
-route. The [bounded probe and feasibility report](A68-BOOTSTRAP-PROBE-2026-11-30.md)
-preserve exact progress and remaining dependencies, including the first failing
-`cmpdum` compilation. Algol 68 is not yet advertised.
+The [interpreter host receipts](audit/2026-11-30/em-interpreter/README.md)
+pass 145 paired native/Wasm controls: 68 for EM 2/2, 71 for EM 4/4 and six for
+the actual Algol frontend. The frontend emits identical compact EM, listings
+and complete interpreter logs. Syntax/type errors and missing image files
+remain normal failures. The full interpreter provides real argv, named files,
+seeking and binary64 arithmetic; the smaller console-only EM runner is retained
+for its separate route. Memory, type and stack checks remain enabled.
+
+This work also fixes [packed Pascal field alignment](A68-PACKED-FIELD-REGRESSION-2026-11-30.md),
+[signed Pascal division](PASCAL-DIVISION-2026-11-30.md), and
+[MCG aggregate/BSS handling](MCG-MEMORY-2026-11-30.md), with independent controls
+and preserved original failures. The public `algol68` key and `.8`/`.a68`
+suffixes are prepared. Normal build integration, advertised target selection
+and full package comparison are the remaining promotion gates; Algol 68 is
+not yet advertised in the current 109-pair catalog.
 
 ## Combined qualification gate
 
@@ -219,3 +248,19 @@ A skipped execution is recorded as not run. Fixed fixtures are not general
 language conformance. Desktop browsers are not mobile/webview qualification.
 The evidence and delivery section will be updated after these gates finish;
 no pending or failed lane is counted as a pass.
+
+### Preserved combined baseline
+
+The [clean `86b67feb` baseline](audit/2026-11-30/restoration-baseline-86b67/index.json)
+retains 36 compressed receipts and its exact package manifest. All 424 native
+cells compiled. Node, Firefox and WebKit compiled every cell but correctly
+failed two Occam channel byte comparisons because installed include paths were
+embedded in the generated program. The frontend now maps its installation
+prefix reproducibly, with independent path/diagnostic controls. Chromium's full
+run stopped creating workers after 123 cells; an unchanged-package 160-cell
+diagnostic rerun passed, but does not replace the required full matrix.
+
+That baseline also preserves the two failing CP/M Fortran character cells,
+33-case CP/M API results, four-host application-runner results, and three-engine
+embedding/offline/lifecycle results. The next complete build must establish its
+own clean source, byte comparisons and execution results after all repairs.

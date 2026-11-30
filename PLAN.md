@@ -13,7 +13,10 @@ use across every feasible maintained language/platform pair.** The
 [language and runtime restoration](doc/WASM-RESTORATION-2026-11-30.md)
 continues the [all-target package](doc/WASM-TARGETS-2026-11-30.md), restores
 VideoCore Pascal/Modula-2 helpers, qualifies integer profiles on the two small
-STC parts, and adds Fortran and Occam on four Linux targets. The candidate catalog contains
+STC parts, adds Fortran on every maintained target and Occam on four Linux targets.
+The full checked EM interpreter and real Algol 68 frontend now execute on native
+and Wasm hosts; their normal build and target-runtime integration are in progress.
+The candidate catalog contains
 109 pairs at `-O0`/`-O1`; its 436-cell native/hosted matrix and combined CI are
 being qualified in [PR #68](https://github.com/CrispStrobe/ack/pull/68).
 Historical receipts below retain their exact source boundaries.
