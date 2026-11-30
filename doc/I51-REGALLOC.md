@@ -139,3 +139,33 @@ and the outputs must match. It is added to CI.
   rise for 3 (structcopy +14%, calloc +7%, bug-157 +3%), inline code
   being longer than a call where little is folded. All plat suites,
   parity columns, examples and 37/37 fuzz programs pass.
+- **R3: no separate change.** Leaves have kept their locals and
+  arguments in idata (0x30..0x3F) since M3.9, and the second path reads
+  them lazily as instruction operands (`add a,0x32`), which on the 8051
+  costs the same cycles as a register; keeping them in R2..R7 instead
+  would only collide with the temporaries and the runtime's use of them.
+- **R4 (2026-11-30): done.** Four parts:
+  - *Variable pool:* a procedure with a frame keeps up to 8 of the front
+    end's register candidates (`mes 3`; arguments used at least 5 times,
+    locals 3) in idata 0x40..0x4F, callee-saved in extra frame words; the
+    hardware stack now starts at 0x50. Procedures with a non-local goto
+    target (`mes 11`: setjmp, Pascal) or calling topsave/topload
+    (coroutines) save and restore the whole pool, since frames between
+    can be abandoned without restoring it.
+  - *Light procedures:* a non-leaf procedure reached only by direct calls
+    in its file, with 2 or 4 bytes of arguments and at most 4 plain
+    2-byte variables, gets no EM frame: arguments in R6:R7 (R4:R5), its
+    variables in pool slots saved with PUSH/POP, the result in R6:R7.
+    (fib in intops.)
+  - *Temporaries across calls:* register items below a call's arguments
+    are kept on the hardware stack, constants and pool variables in the
+    model, instead of going through the EM stack.
+  - *Merge labels:* a label where the EM stack holds one word and only
+    `bra` and fall-through arrive (`c ? a : b` as a value) takes it in
+    R6:R7; the depth comes from simulating the procedure's stack effects.
+  Sweep: cycles 2.79x -> 1.34x SDCC's, size 2.72x -> 2.68x. intops -67%
+  (fib's calls), table -24%, calloc -9%, volatile -7%; setjmp +2.3%
+  cycles and +2.8% size (it saves the whole pool); no other test slower,
+  every size down except setjmp. One bug found by the parity check on
+  the way (a byte `sti` counted as 3 stack bytes in the depth
+  simulation); the fuzz test now has the loop shape that showed it.

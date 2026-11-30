@@ -58,6 +58,9 @@ static int ralab;        /* local labels .R<n> */
 static int ra_skip_asp;  /* drop the asp after a register-argument call */
 static int ra_result67;  /* and the lfr 2 after it finds R6:R7 */
 static int ra_dead;      /* after an unconditional transfer */
+static int ra_after_call; /* the asp after a call drops memory only */
+static int light;        /* the procedure being emitted is light (R4) */
+static void light_epilogue(void);
 
 static char* rn(int pair, int byte)
 {
@@ -432,7 +435,7 @@ static void pool_plan(struct proc* f)
 			if (na >= 2 && a[1] == 2 && a[0] != -99999 && nc < 64)
 			{
 				cand[nc].off = a[0];
-				cand[nc].count = na >= 5 ? (long)a[4] : 1;
+				cand[nc].count = na >= 4 ? (long)a[3] : 1; /* mes 3,off,size,type,count */
 				nc++;
 			}
 			continue;
@@ -489,12 +492,14 @@ static void pool_plan(struct proc* f)
 				; /* another object's address */
 		}
 	}
-	/* the most used first */
+	/* the most used first; a slot costs a save and a restore per call
+	 * (and a load for an argument), so rarely used variables stay */
 	for (m = 0; m < POOLN; m++)
 	{
 		int best = -1;
 		for (j = 0; j < nc; j++)
-			if (cand[j].off != -99999 && (best < 0 || cand[j].count > cand[best].count))
+			if (cand[j].off != -99999 && cand[j].count >= (cand[j].off >= 0 ? 5 : 3)
+			    && (best < 0 || cand[j].count > cand[best].count))
 				best = j;
 		if (best < 0)
 			break;
@@ -604,8 +609,8 @@ enum { B_ADD, B_SUB, B_AND, B_OR, B_XOR };
 
 static void ra_binop(int op)
 {
-	struct ve *a, *b;
-	int d, i;
+	struct ve *a, *b, src;
+	int d, i, fresh;
 
 	need(2);
 	a = &vs[nv - 2];
@@ -650,15 +655,17 @@ static void ra_binop(int op)
 	a = &vs[nv - 2];
 	b = &vs[nv - 1];
 	d = dest_for(nv - 2);
-	if (d < 0)
+	fresh = d < 0;
+	if (fresh)
 	{
-		/* a fresh pair; b must keep its register */
-		must_reg(nv - 2);
+		/* a fresh pair for the result, computed from a where it is */
+		src = *a;
+		d = alloc_pair(); /* a spill only takes items below a */
 		a = &vs[nv - 2];
 		b = &vs[nv - 1];
-		d = a->r;
-		/* materialize loaded a already: now combine in place */
 	}
+	else
+		src = *a;
 	if (op == B_SUB)
 		printf("\tclr c\n");
 	for (i = 0; i < 2; i++)
@@ -668,10 +675,12 @@ static void ra_binop(int op)
 		if (b->k == VC)
 		{
 			int c = (int)((b->v >> (8 * i)) & 0xff);
-			if ((op == B_OR || op == B_XOR) && c == 0)
+			if (((op == B_OR || op == B_XOR) && c == 0) || (op == B_AND && c == 0xff))
+			{
+				if (fresh)
+					printf("\tmov %s,%s\n", rn(d, i), bsrc(&src, i));
 				continue;
-			if (op == B_AND && c == 0xff)
-				continue;
+			}
 			if (op == B_AND && c == 0)
 			{
 				printf("\tmov %s,#0\n", rn(d, i));
@@ -686,9 +695,10 @@ static void ra_binop(int op)
 			case B_OR: ins = "orl"; break;
 			default: ins = "xrl"; break;
 		}
-		printf("\tmov a,%s\n\t%s a,%s\n\tmov %s,a\n", rn(d, i), ins, bsrc(b, i), rn(d, i));
+		printf("\tmov a,%s\n\t%s a,%s\n\tmov %s,a\n", bsrc(&src, i), ins, bsrc(b, i), rn(d, i));
 	}
-	pop_n(1);
+	pop_n(2);
+	push_vr(d);
 }
 
 /* Unary in place: the top item into a register of its own. */
@@ -970,13 +980,277 @@ static int ra_shift_const(int op)
 
 /* ------------------------------------------------------------------ */
 
+/*
+ * Items below a call's arguments survive the call outside the EM stack:
+ * a register item on the hardware stack, a constant or a pool variable
+ * as it is (callees preserve the pool). keep_below takes them out of the
+ * model (into kept[]); restore_below puts them back after the call, the
+ * register items popped into pairs other than R6:R7 when the result
+ * comes there. Too many register items: the old way, all pushed.
+ */
+static struct ve kept[MAXV];
+static int nkept;
+
+static int keep_below(int k, int result67)
+{
+	int below = nv - k, i, regs = 0;
+	if (below <= 0)
+		return 0;
+	for (i = 0; i < below; i++)
+	{
+		if (vs[i].k == VR)
+			regs++;
+		else if (vs[i].k == VL && leaf)
+			regs = 99; /* leaf block: not preserved (no calls in leaves anyway) */
+	}
+	if (regs > 3)
+	{
+		flush_n(below); /* the items below onto the EM stack, in order */
+		return 0;
+	}
+	for (i = 0; i < below; i++)
+		if (vs[i].k == VR)
+			printf("\tpush 0x%02x\n\tpush 0x%02x\n", pairlo[vs[i].r], pairlo[vs[i].r] + 1);
+	memcpy(kept, vs, below * sizeof(vs[0]));
+	nkept = below;
+	memmove(&vs[0], &vs[below], k * sizeof(vs[0]));
+	nv = k;
+	return below;
+}
+
+static void restore_below(int n, int result67)
+{
+	int i, j, used = 0;
+	if (!n)
+		return;
+	/* pairs: the original ones, except R6:R7 under a result */
+	for (i = 0; i < n; i++)
+		if (kept[i].k == VR && !(result67 && kept[i].r == P67))
+			used |= 1 << kept[i].r;
+	for (i = 0; i < n; i++)
+		if (kept[i].k == VR && result67 && kept[i].r == P67)
+		{
+			for (j = 0; j < NPAIR; j++)
+				if (j != P67 && !(used & (1 << j)))
+					break;
+			kept[i].r = j;
+			used |= 1 << j;
+		}
+	for (i = n - 1; i >= 0; i--)
+		if (kept[i].k == VR)
+			printf("\tpop 0x%02x\n\tpop 0x%02x\n", pairlo[kept[i].r] + 1, pairlo[kept[i].r]);
+	/* back under whatever the model holds now (nothing, or the result) */
+	memmove(&vs[n], &vs[0], nv * sizeof(vs[0]));
+	memcpy(vs, kept, n * sizeof(vs[0]));
+	nv += n;
+}
+
+
+/*
+ * Merge labels: a label where the EM stack holds exactly one word, and
+ * which only bra and falling through reach (the value of c ? a : b, or
+ * of && and || as a value), takes that word in R6:R7 instead of memory.
+ * The stack depth at each label comes from simulating the procedure;
+ * an instruction whose stack effect is not known here leaves the
+ * procedure without merge labels.
+ */
+#define MAXMERGE 256
+static long merge_lab[MAXMERGE];
+static int nmerge;
+
+static int is_merge(long ilb)
+{
+	int i;
+	for (i = 0; i < nmerge; i++)
+		if (merge_lab[i] == ilb)
+			return 1;
+	return 0;
+}
+
+/* Stack effect in bytes of p; 0x7fff if unknown. lc1, lc2: the operands
+ * of the last two loc (for the conversions). */
+static int stack_effect(struct e_instr* p, long lc1, long lc2)
+{
+	int n = p->em_argtype == cst_ptyp ? (int)p->em_cst : -1;
+	switch (p->em_opcode)
+	{
+		case op_lin: case op_lni: case op_nop: case op_fil: case op_cal: case op_bra:
+		case op_adp: case op_inc: case op_dec: case op_inl: case op_del: case op_ine:
+		case op_dee: case op_zrl: case op_zre: case op_lof:
+		case op_teq: case op_tne: case op_tlt: case op_tle: case op_tgt: case op_tge:
+		case op_ret: case op_rtt: case op_gto: case op_sig:
+			return 0; /* (ret and the like end the block anyway) */
+		case op_csa: case op_csb:
+			return -4;
+		case op_lim:
+			return 2;
+		case op_trp: case op_sim: case op_rck:
+			return -2;
+		case op_loc: case op_lol: case op_loe: case op_lae: case op_lal: case op_lpi:
+		case op_lxl: case op_lxa: case op_lor: case op_lil:
+			return 2;
+		case op_ldc: case op_ldl: case op_lde:
+			return 4;
+		case op_ldf: return 2;
+		case op_lfr: case op_zer: case op_dup:
+			return n < 0 || (n & 1) ? 0x7fff : n;
+		case op_loi: /* a byte takes a word; other odd sizes: not here */
+			return n < 0 || (n > 1 && (n & 1)) ? 0x7fff : (n == 1 ? 2 : n) - 2;
+		case op_stl: case op_ste: case op_sil:
+		case op_zeq: case op_zne: case op_zlt: case op_zle: case op_zgt: case op_zge:
+		case op_cai: case op_sli: case op_slu: case op_sri: case op_sru: case op_rol: case op_ror:
+			return -2;
+		case op_sdl: case op_sde: case op_stf:
+		case op_beq: case op_bne: case op_blt: case op_ble: case op_bgt: case op_bge:
+			return -4;
+		case op_sdf: return -6;
+		case op_sti: return n < 0 || (n > 1 && (n & 1)) ? 0x7fff : -2 - (n == 1 ? 2 : n);
+		case op_asp: return n < 0 ? 0x7fff : -n;
+		case op_adi: case op_adu: case op_sbi: case op_sbu: case op_mli: case op_mlu:
+		case op_dvi: case op_dvu: case op_rmi: case op_rmu: case op_and: case op_ior:
+		case op_xor: case op_ads:
+			return n < 0 ? 0x7fff : -n;
+		case op_sbs: return n < 0 ? 0x7fff : n - 4;
+		case op_ngi: case op_com: case op_exg:
+			return n < 0 ? 0x7fff : 0;
+		case op_cmi: case op_cmu: return n < 0 ? 0x7fff : 2 - 2 * n;
+		case op_cmp: return -2;
+		case op_cii: case op_ciu: case op_cui: case op_cuu:
+			return -4 - (int)lc1 + (int)lc2; /* loc from; loc to */
+	}
+	return 0x7fff;
+}
+
+static void merge_plan(struct proc* f)
+{
+	size_t i;
+	int pass, depth, changed;
+	long lc1 = 0, lc2 = 0;
+	struct { long ilb; int depth; int bad; } lab[MAXMERGE];
+	int nl = 0, k;
+
+	nmerge = 0;
+	/* the labels; any use other than bra makes one unsuitable */
+	for (i = f->from; i < f->to; i++)
+	{
+		struct e_instr* p = &body[i];
+		if (p->em_type == EM_DEFILB && nl < MAXMERGE)
+		{
+			lab[nl].ilb = p->em_ilb;
+			lab[nl].depth = -1;
+			lab[nl].bad = 0;
+			nl++;
+		}
+	}
+	if (nl == MAXMERGE)
+		return;
+	for (i = f->from; i < f->to; i++)
+	{
+		struct e_instr* p = &body[i];
+		long ref = -1;
+		if ((p->em_type == EM_MNEM || p->em_type == EM_PSEU) && p->em_argtype == ilb_ptyp)
+			ref = p->em_ilb;
+		if (p->em_type == EM_MNEM && p->em_argtype == cst_ptyp
+		    && (em_flag[p->em_opcode - sp_fmnem] & EM_PAR) == PAR_B)
+			ref = p->em_cst;
+		if (ref < 0)
+			continue;
+		if (p->em_type == EM_MNEM && p->em_opcode == op_bra)
+			continue;
+		for (k = 0; k < nl; k++)
+			if (lab[k].ilb == ref)
+				lab[k].bad = 1;
+	}
+	/* depths: forward simulation, again until nothing changes */
+	for (pass = 0; pass < 4; pass++)
+	{
+		changed = 0;
+		depth = 0;
+		for (i = f->from; i < f->to; i++)
+		{
+			struct e_instr* p = &body[i];
+			int e;
+			long ref = -1;
+			if (p->em_type == EM_DEFILB)
+			{
+				for (k = 0; k < nl; k++)
+					if (lab[k].ilb == p->em_ilb)
+						break;
+				if (depth >= 0 && lab[k].depth < 0)
+				{
+					lab[k].depth = depth;
+					changed = 1;
+				}
+				else if (depth >= 0 && lab[k].depth != depth)
+					return; /* inconsistent: give up */
+				depth = lab[k].depth;
+				continue;
+			}
+			if (p->em_type != EM_MNEM)
+				continue;
+			if (depth < 0)
+				continue; /* unreachable so far */
+			e = stack_effect(p, lc1, lc2);
+			if (e == 0x7fff)
+			{
+				if (getenv("I51_RA_DEBUG"))
+					fprintf(stderr, "%s: unknown effect of %s\n", f->name, em_mnem[p->em_opcode - sp_fmnem]);
+				return;
+			}
+			if (p->em_opcode == op_loc && p->em_argtype == cst_ptyp)
+			{
+				lc1 = lc2;
+				lc2 = p->em_cst;
+			}
+			depth += e;
+			if (depth < 0)
+				return; /* the simulation is wrong somewhere: no merges */
+			if (p->em_argtype == ilb_ptyp)
+				ref = p->em_ilb;
+			else if (p->em_argtype == cst_ptyp
+			    && (em_flag[p->em_opcode - sp_fmnem] & EM_PAR) == PAR_B)
+				ref = p->em_cst;
+			if (ref >= 0)
+				for (k = 0; k < nl; k++)
+					if (lab[k].ilb == ref && lab[k].depth < 0)
+					{
+						lab[k].depth = depth;
+						changed = 1;
+					}
+			switch (p->em_opcode)
+			{
+				case op_bra: case op_ret: case op_rtt: case op_csa: case op_csb: case op_gto:
+					depth = -1; /* no fall-through */
+			}
+		}
+		if (!changed)
+			break;
+	}
+	if (getenv("I51_RA_DEBUG"))
+		for (k = 0; k < nl; k++)
+			fprintf(stderr, "%s: label %ld depth %d bad %d\n", f->name, lab[k].ilb, lab[k].depth, lab[k].bad);
+	for (k = 0; k < nl; k++)
+		if (!lab[k].bad && lab[k].depth == 2 && nmerge < MAXMERGE)
+			merge_lab[nmerge++] = lab[k].ilb;
+}
+
+/* Into a merge label: the one word in R6:R7, nothing else in the model. */
+static void to_merge(void)
+{
+	need(1);
+	flush_below(1);
+	simple(nv - 1);
+	ra_place(nv - 1, P67);
+	nv = 0;
+}
+
 static void ra_ret(arith n)
 {
 	if (n == 2)
 	{
 		need(1);
 		simple(nv - 1);
-		if (leaf)
+		if (leaf || light)
 		{
 			/* the value in R6:R7 and .fra (register-argument callers
 			 * take R6:R7, others lfr) */
@@ -988,7 +1262,9 @@ static void ra_ret(arith n)
 			    FRA + 1, bsrc(&vs[nv - 1], 1));
 	}
 	nv = 0;
-	if (leaf)
+	if (light)
+		light_epilogue();
+	else if (leaf)
 		printf("\tmov 0x08,0x%02x\n\tmov 0x09,0x%02x\n\tret\n", LEAFSP, LEAFSP + 1);
 	else
 	{
@@ -1014,8 +1290,12 @@ static int ra_mnem(struct e_instr* p)
 		p->em_argtype = ilb_ptyp;
 	}
 
+	if (op == op_lin || op == op_lni || op == op_nop || op == op_fil)
+		return 1; /* no code, and no effect on the call state below */
 	if (op != op_asp && op != op_lfr)
 		ra_skip_asp = ra_result67 = 0;
+	if (op != op_asp)
+		ra_after_call = 0;
 
 	switch (op)
 	{
@@ -1313,7 +1593,10 @@ static int ra_mnem(struct e_instr* p)
 		case op_zge: ra_zbr(C_GE, p); return 1;
 
 		case op_bra:
-			ra_flush();
+			if (is_merge(p->em_ilb))
+				to_merge();
+			else
+				ra_flush();
 			jump_to("sjmp", p);
 			ra_dead = 1;
 			return 1;
@@ -1425,24 +1708,35 @@ static int ra_mnem(struct e_instr* p)
 		case op_cal:
 		{
 			struct proc* f = find_proc(p->em_pnam);
+			int k, saved;
 			if (f && f->regarg)
 			{
-				int k = (int)(f->leafa / 2);
+				k = (int)(f->leafa / 2);
 				need(k);
-				flush_below(k);
 				simple(nv - 1);
 				if (k == 2)
 					simple(nv - 2);
 				ra_place(nv - 1, P67);
 				if (k == 2)
 					ra_place(nv - 2, P45);
+				saved = keep_below(k, 1);
 				pop_n(k);
 				printf("\tlcall _%s\t! arguments in R6:R7 (R4:R5)\n", p->em_pnam);
+				restore_below(saved, 1);
 				ra_skip_asp = 1;
 				return 1;
 			}
-			ra_flush();
+			/* the arguments: as many items as the asp after the call drops */
+			k = nv;
+			if (ra_next && ra_next->em_opcode == op_asp && ra_next->em_argtype == cst_ptyp
+			    && ra_next->em_cst >= 0 && !(ra_next->em_cst & 1)
+			    && ra_next->em_cst / 2 < nv)
+				k = (int)(ra_next->em_cst / 2);
+			saved = keep_below(k, 0);
+			flush_n(nv); /* the arguments; the items kept are out of the model */
 			printf("\tlcall _%s\n", p->em_pnam);
+			restore_below(saved, 0);
+			ra_after_call = 1; /* the arguments are all in memory */
 			return 1;
 		}
 		case op_asp:
@@ -1454,7 +1748,7 @@ static int ra_mnem(struct e_instr* p)
 			}
 			if (p->em_argtype != cst_ptyp || n < 0 || (n & 1))
 				return 0;
-			while (n > 0 && nv > 0)
+			while (n > 0 && nv > 0 && !ra_after_call)
 			{
 				nv--;
 				n -= 2;
@@ -1491,13 +1785,175 @@ static int ra_mnem(struct e_instr* p)
 /* Whether the procedure procs[k] can take this path. */
 static int pool_on = 1; /* I51_RA=1: no pool (R2 only); 2 or more: pool */
 
+/*
+ * Light procedures (I51-REGALLOC R4): a procedure that is not a leaf but
+ * is reached only by direct calls in this file, each followed by an asp
+ * of its 2 or 4 argument bytes, and whose locals and arguments are all
+ * plain 2-byte variables (at most LIGHTN of them), gets no EM frame: its
+ * arguments come in R6:R7 (R4:R5), its variables live in pool slots it
+ * saves on the hardware stack, and it returns in R6:R7 (and .fra). The
+ * callers are the register-argument callers of the first path.
+ */
+#define LIGHTN 4
+
+static int light_ok(struct proc* f, arith* args)
+{
+	size_t i, j;
+	arith asp = -1;
+	arith offs[16];
+	int no = 0, k;
+
+	if (f->leaf || f->nlocals < 0)
+		return 0;
+	/* every reference: a call followed by the same asp of 2 or 4 */
+	for (i = 0; i < nbody; i++)
+	{
+		struct e_instr* p = &body[i];
+		if (!((p->em_type == EM_MNEM || p->em_type == EM_PSEU) && p->em_argtype == pro_ptyp
+		    && p->em_pnam && !strcmp(p->em_pnam, f->name)))
+			continue;
+		if (p->em_type == EM_PSEU && (p->em_opcode == ps_inp || p->em_opcode == ps_pro))
+			continue;
+		if (p->em_type == EM_PSEU && p->em_opcode == ps_exp)
+			return 0;
+		if (p->em_type != EM_MNEM || p->em_opcode != op_cal)
+			return 0;
+		for (j = i + 1; j < nbody; j++)
+		{
+			struct e_instr* q = &body[j];
+			if (q->em_type != EM_MNEM)
+				return 0;
+			if (q->em_opcode == op_lin || q->em_opcode == op_lni || q->em_opcode == op_nop
+			    || q->em_opcode == op_fil)
+				continue;
+			if (q->em_opcode != op_asp || q->em_argtype != cst_ptyp
+			    || (asp >= 0 && q->em_cst != asp))
+				return 0;
+			asp = q->em_cst;
+			break;
+		}
+	}
+	/* exported names: a ps_exp anywhere */
+	for (i = 0; i < nbody; i++)
+		if (body[i].em_type == EM_PSEU && body[i].em_opcode == ps_exp
+		    && body[i].em_argtype == pro_ptyp && !strcmp(body[i].em_pnam, f->name))
+			return 0;
+	if (asp != 2 && asp != 4)
+		return 0;
+	for (i = f->from; i < f->to; i++)
+	{
+		struct e_instr* p = &body[i];
+		if (p->em_type == EM_STARTMES && p->em_cst == 11)
+			return 0;
+		if (p->em_type != EM_MNEM)
+			continue;
+		switch (p->em_opcode)
+		{
+			case op_lal: case op_lil: case op_sil: case op_ldl: case op_sdl:
+			case op_lxl: case op_lxa: case op_lor: case op_str: case op_gto:
+			case op_lpb: case op_dch: case op_rtt:
+				return 0;
+			case op_cal:
+				if (!strcmp(p->em_pnam, "topsave") || !strcmp(p->em_pnam, "topload"))
+					return 0;
+				break;
+			case op_ret:
+				if (p->em_argtype != cst_ptyp || (p->em_cst != 0 && p->em_cst != 2))
+					return 0;
+				break;
+			case op_lol: case op_stl: case op_inl: case op_del: case op_zrl:
+				if (p->em_argtype != cst_ptyp)
+					return 0;
+				if (p->em_cst >= 0 ? p->em_cst + 2 > asp : p->em_cst < -f->nlocals)
+					return 0;
+				for (k = 0; k < no; k++)
+					if (offs[k] == p->em_cst)
+						break;
+					else if (offs[k] > p->em_cst - 2 && offs[k] < p->em_cst + 2)
+						return 0;
+				if (k == no)
+				{
+					if (no == LIGHTN)
+						return 0;
+					offs[no++] = p->em_cst;
+				}
+				break;
+		}
+	}
+	*args = asp;
+	return 1;
+}
+
+/* Decide the light procedures, before any is emitted (their callers
+ * must know). */
+static void ra_analyse(void)
+{
+	size_t k;
+	const char* e = getenv("I51_RA");
+	if ((e ? atoi(e) : 2) < 2)
+		return;
+	for (k = 0; k < nprocs; k++)
+	{
+		arith a;
+		if (light_ok(&procs[k], &a))
+		{
+			procs[k].light = 1;
+			procs[k].regarg = 1;
+			procs[k].leafa = a;
+		}
+	}
+}
+
+
+static void light_prologue(struct proc* f, struct e_instr* p)
+{
+	size_t i;
+	int j;
+	procno++;
+	section(0);
+	printf("_%s:\n", p->em_pnam);
+	hasnloc = 1;
+	/* the slots: every variable the body names */
+	pool_n = 0;
+	for (i = f->from; i < f->to; i++)
+	{
+		struct e_instr* q = &body[i];
+		if (q->em_type != EM_MNEM)
+			continue;
+		switch (q->em_opcode)
+		{
+			case op_lol: case op_stl: case op_inl: case op_del: case op_zrl:
+				for (j = 0; j < pool_n; j++)
+					if (pool_off[j] == q->em_cst)
+						break;
+				if (j == pool_n)
+					pool_off[pool_n++] = q->em_cst;
+		}
+	}
+	for (j = 0; j < pool_n; j++)
+		printf("\tpush 0x%02x\n\tpush 0x%02x\n", POOL + 2 * j, POOL + 2 * j + 1);
+	for (j = 0; j < pool_n; j++)
+		if (pool_off[j] == 0)
+			printf("\tmov 0x%02x,r6\n\tmov 0x%02x,r7\n", POOL + 2 * j, POOL + 2 * j + 1);
+		else if (pool_off[j] == 2)
+			printf("\tmov 0x%02x,r4\n\tmov 0x%02x,r5\n", POOL + 2 * j, POOL + 2 * j + 1);
+}
+
+static void light_epilogue(void)
+{
+	int j;
+	for (j = pool_n - 1; j >= 0; j--)
+		printf("\tpop 0x%02x\n\tpop 0x%02x\n", POOL + 2 * j + 1, POOL + 2 * j);
+	printf("\tret\n");
+}
+
 static int ra_ok(size_t k)
 {
 	static int env = -1;
 	if (env < 0)
 	{
 		const char* e = getenv("I51_RA");
-		env = e ? atoi(e) : 1;
+		env = e ? atoi(e) : 2;
 		pool_on = env >= 2;
 	}
 	if (!env)
@@ -1515,7 +1971,9 @@ static void ra_emit(size_t k)
 	nv = 0;
 	ra_skip_asp = ra_result67 = 0;
 	pool_n = pool_save = 0;
-	if (!leaf && pool_on && f->nlocals >= 0)
+	light = f->light;
+	merge_plan(f);
+	if (!leaf && !light && pool_on && f->nlocals >= 0)
 		pool_plan(f);
 	for (i = f->from; i < f->to; i++)
 	{
@@ -1558,6 +2016,17 @@ static void ra_emit(size_t k)
 				}
 				break;
 			case EM_DEFILB:
+				if (is_merge(p->em_ilb))
+				{
+					if (!ra_dead)
+						to_merge();
+					nv = 0;
+					section(0);
+					printf(".I%d_%ld:\n", procno, (long)p->em_ilb);
+					push_vr(P67);
+					ra_dead = 0;
+					break;
+				}
 				ra_flush();
 				section(0);
 				printf(".I%d_%ld:\n", procno, (long)p->em_ilb);
@@ -1565,6 +2034,12 @@ static void ra_emit(size_t k)
 			case EM_PSEU:
 				if (p->em_opcode == ps_end)
 					ra_flush();
+				if (p->em_opcode == ps_pro && light)
+				{
+					flush_loc();
+					light_prologue(f, p);
+					break;
+				}
 				if (p->em_opcode == ps_pro && !leaf && pool_on && f->nlocals >= 0)
 				{
 					flush_loc();
@@ -1580,4 +2055,5 @@ static void ra_emit(size_t k)
 	}
 	nv = 0;
 	pool_n = pool_save = 0;
+	light = 0;
 }

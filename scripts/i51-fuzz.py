@@ -124,6 +124,9 @@ class Gen:
             elif k < 0.9:
                 lines.append(f"\tfor (j = 0; j < 6; j++) {{ p[j & 7] = p[(j + 1) & 7] + {v}; "
                              f"barr[j] += (unsigned char){self.expr(allv + ['j'], 1)}; }}")
+            elif k < 0.95:
+                lines.append(f"\t{{ unsigned char acc = 0; for (j = 0; j < 6; j++) acc |= barr[j]; "
+                             f"out8(acc); {v} = acc ? {self.expr(allv, 1)} : {self.expr(allv, 1)}; }}")
             else:
                 lines.append(f"\tswitch ({v} & 3) {{ case 0: {v} = {self.expr(allv, 1)}; break; "
                              f"case 1: {v} <<= 1; break; default: {v}--; }}")

@@ -950,6 +950,7 @@ struct proc {
 	arith nlocals;
 	int leaf, regarg;
 	arith leafn, leafa;
+	int light; /* no frame, register arguments (ra.h) */
 };
 static struct proc* procs;
 static size_t nprocs;
@@ -1001,6 +1002,7 @@ static void analyse(void)
 			procs[nprocs].leafn = leafn;
 			procs[nprocs].leafa = leafa;
 			procs[nprocs].regarg = 0;
+			procs[nprocs].light = 0;
 			nprocs++;
 		}
 		else if ((p->em_type == EM_MNEM || p->em_type == EM_PSEU)
@@ -1064,6 +1066,7 @@ static void emit_all(void)
 {
 	size_t i, k = 0;
 
+	ra_analyse();
 	for (i = 0; i < nbody; i++)
 	{
 		if (k < nprocs && i == procs[k].from)

@@ -6,7 +6,7 @@
 
 image.out is the same link as image.ihx (ack -c.out). Each code address
 is charged to the nearest text symbol at or below it; compiler-local
-labels (I<n>_<m>) are charged to the procedure around them.
+labels (I<n>_<m>, R<n>, S<n>) are charged to the procedure around them.
 """
 import argparse
 import bisect
@@ -26,7 +26,7 @@ def main():
     for line in subprocess.run([args.anm, args.image], capture_output=True,
                                text=True, check=True).stdout.splitlines():
         f = line.split()
-        if len(f) >= 4 and f[1] == "0" and not re.fullmatch(r"\.?I\d+_\d+", f[3]) \
+        if len(f) >= 4 and f[1] == "0" and not re.fullmatch(r"\.?(I\d+_\d+|[RS]\d+)", f[3]) \
                 and f[3] != "(NULL)":
             syms.append((int(f[0], 16), f[3]))
     syms.sort()
