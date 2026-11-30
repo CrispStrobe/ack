@@ -76,8 +76,13 @@ LabelDeclarationPart
                 if (nd)
                 {
                     DeclLabel(nd);
-                    nd->nd_next = CurrentScope->sc_lablist;
-                    CurrentScope->sc_lablist = nd;
+                    if (nd->nd_def)
+                    {
+                        nd->nd_next = CurrentScope->sc_lablist;
+                        CurrentScope->sc_lablist = nd;
+                    }
+                    else
+                        FreeNode(nd);
                 }
             }
         [
@@ -88,8 +93,13 @@ LabelDeclarationPart
                     if (nd)
                     {
                         DeclLabel(nd);
-                        nd->nd_next = CurrentScope->sc_lablist;
-                        CurrentScope->sc_lablist = nd;
+                        if (nd->nd_def)
+                        {
+                            nd->nd_next = CurrentScope->sc_lablist;
+                            CurrentScope->sc_lablist = nd;
+                        }
+                        else
+                            FreeNode(nd);
                     }
                 }
         ]*

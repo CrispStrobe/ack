@@ -156,13 +156,25 @@ void ProcStat(struct node *nd)
 void ChkForStat(struct node *nd)
 {
 	struct def *df;
+	struct node *left = nd->nd_left;
+	struct node *right = nd->nd_right;
 	int retvar = 0;
 
 	retvar = ChkVariable(nd);
-	retvar &= ChkExpression(nd->nd_left);
-	MarkUsed(nd->nd_left);
-	retvar &= ChkExpression(nd->nd_right);
-	MarkUsed(nd->nd_right);
+	if (left)
+	{
+		retvar &= ChkExpression(left);
+		MarkUsed(left);
+	}
+	else
+		retvar = 0;
+	if (right)
+	{
+		retvar &= ChkExpression(right);
+		MarkUsed(right);
+	}
+	else
+		retvar = 0;
 	if (!retvar)
 		return;
 
@@ -218,7 +230,8 @@ void EndForStat(struct node *nd)
 {
 	struct def *df;
 
-	df = nd->nd_def;
+	if (nd->nd_class != Def || !(df = nd->nd_def) || df->df_kind != D_VARIABLE)
+		return;
 
 	if ((df->df_scope != BlockScope)
 			|| (df->df_scope != GlobalScope && df->var_off >= 0)

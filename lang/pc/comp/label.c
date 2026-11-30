@@ -24,6 +24,7 @@ void DeclLabel(struct node *nd)
 
 	if( !(df = define(nd->nd_IDF, CurrentScope, D_LABEL)) ) {
 		node_error(nd, "label %s redeclared", nd->nd_IDF->id_text);
+		nd->nd_def = (struct def *) 0;
 	}
 	else	{
 		df->lab_no = ++text_label;
@@ -38,6 +39,10 @@ void chk_labels(int Slevel)
 
 	while( labnd )	{
 		df = labnd->nd_def;
+		if( !df )	{
+			labnd = labnd->nd_next;
+			continue;
+		}
 		if( Slevel == 1 )	{
 			if( !df->lab_level )
 				if( df->lab_next )

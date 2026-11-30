@@ -278,10 +278,17 @@ static int ChkUnOper(struct node *expp)
 	struct node *right = expp->nd_right;
 	struct type *tpr;
 
-	if (!ChkExpression(right)) return 0;
+	if (!ChkExpression(right))
+	{
+		if (!expp->nd_type)
+			expp->nd_type = error_type;
+		return 0;
+	}
 
 	MarkUsed(right);
 
+	if (!right->nd_type)
+		right->nd_type = error_type;
 	expp->nd_type = tpr = BaseType(right->nd_type);
 
 	switch (expp->nd_symb)
@@ -428,6 +435,11 @@ static int ChkBinOper(struct node *expp)
 
 	MarkUsed(left);
 	MarkUsed(right);
+
+	if (!left->nd_type)
+		left->nd_type = error_type;
+	if (!right->nd_type)
+		right->nd_type = error_type;
 
 	tpl = BaseType(left->nd_type);
 	tpr = BaseType(right->nd_type);
@@ -982,11 +994,16 @@ int ChkCall(struct node *expp)
 static int ChkExCall(struct node *expp)
 {
 	if (!ChkCall(expp))
+	{
+		if (!expp->nd_type)
+			expp->nd_type = error_type;
 		return 0;
+	}
 
 	if (!expp->nd_type)
 	{
 		node_error(expp, "function call expected");
+		expp->nd_type = error_type;
 		return 0;
 	}
 	return 1;
