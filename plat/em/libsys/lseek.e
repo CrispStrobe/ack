@@ -3,7 +3,8 @@
  exp $lseek
  pro $lseek,0
  lal 0
- loi 4*EM_WSIZE
+ /* File descriptor and origin are words; the monitor offset is always 4 bytes. */
+ loi 2*EM_WSIZE+4
  loc 19
  mon
  zeq *1
