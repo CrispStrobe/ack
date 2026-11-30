@@ -1,9 +1,9 @@
 #!/usr/bin/env python3
-"""Build the bounded four-language CP/M WebAssembly compiler package.
+"""Build the bounded four-language, multi-platform WebAssembly compiler package.
 
 The native ACK build remains the authority for stage sources, generated tables,
 headers, and target libraries. This script recompiles the dependency closure of
-the twelve selected host executables from that build's recipes; it does not copy
+the selected host executables from that build's recipes; it does not copy
 or reimplement the driver's stage-selection rules.
 """
 
@@ -29,7 +29,7 @@ EMSCRIPTEN_RELEASE = "aaa43392544d695232b70eda706d751f18980c2a"
 EMSCRIPTEN_COMPILER_COMMIT = "7a5d93b50f6a3a35e85a0d2fc9e667b8498e6aed"
 NATIVE = Path(".obj/wasm/native")
 OBJECTS = Path(".obj/wasm/objects")
-STAGES = {
+COMMON_STAGES = {
     "ack-driver": ("/ack/bin/ack", "util/ack/+ack/ack"),
     "stage-cpp": ("/ack/lib/ack/cpp.ansi", "lang/cem/cpp.ansi/+cpp.ansi/cpp.ansi"),
     "stage-cem": ("/ack/lib/ack/em_cemcom.ansi", "lang/cem/cemcom.ansi/+cemcom/cemcom"),
@@ -37,11 +37,6 @@ STAGES = {
     "stage-m2": ("/ack/lib/ack/em_m2", "lang/m2/comp/+em_m2/em_m2"),
     "stage-basic": ("/ack/lib/ack/em_bem", "lang/basic/src/+em_bem/em_bem"),
     "stage-opt": ("/ack/lib/ack/em_opt", "util/opt/+em_opt/em_opt"),
-    "stage-ncg": ("/ack/lib/ack/cpm/ncg", "plat/cpm/+ncg/ncg"),
-    "stage-top": ("/ack/lib/ack/cpm/top", "plat/cpm/+top/top"),
-    "stage-as": ("/ack/lib/ack/cpm/as", "plat/cpm/+as/as"),
-    "stage-led": ("/ack/lib/ack/em_led", "util/led/+led/led"),
-    "stage-aslod": ("/ack/bin/aslod", "util/amisc/+aslod/aslod"),
 }
 LINK_FLAGS = [
     "-O2", "-g0", "-sMODULARIZE=1", "-sEXPORT_ES6=1",
@@ -90,7 +85,7 @@ def emscripten_version(output):
 
 
 def package_archive(output):
-    archive = output.parent / "ack-wasm-cpm.zip"
+    archive = output.parent / "ack-wasm.zip"
     with zipfile.ZipFile(archive, "w", compression=zipfile.ZIP_DEFLATED,
                          compresslevel=9) as zipped:
         for path in sorted(output.iterdir()):
@@ -101,7 +96,29 @@ def package_archive(output):
             entry.external_attr = 0o100644 << 16
             entry.compress_type = zipfile.ZIP_DEFLATED
             zipped.writestr(entry, path.read_bytes(), compresslevel=9)
+    # Keep the original downloadable name usable by existing CP/M consumers.
+    # The manifest, rather than the legacy filename, defines the package scope.
+    shutil.copyfile(archive, output.parent / "ack-wasm-cpm.zip")
     return archive
+
+
+def clear_generated_package(output):
+    # Do not silently erase unrelated files when --output names an existing
+    # directory. Also recognize incomplete builds without a success manifest.
+    fixed = {"manifest.json", "filesystem.json", "ack.mjs", "runtime.mjs",
+             "worker.mjs", "offline.mjs", "cpm.mjs", "cpm-worker.mjs",
+             "cpm-runtime.mjs", "offline-worker.js", "index.html", "editor.mjs",
+             "ACK-Copyright.txt", "8080-NOTICE.txt", "Emscripten-LICENSE.txt",
+             "musl-COPYRIGHT.txt", "compiler-rt-LICENSE.txt", "libunwind-LICENSE.txt",
+             "libcxxabi-LICENSE.txt"}
+    files = list(output.iterdir())
+    for path in files:
+        if (not path.is_file() or path.is_symlink()
+                or not (path.name in fixed or re.fullmatch(
+                    r"(?:ack-driver|cpmemu|stage-[A-Za-z0-9_.-]+)\.(?:mjs|wasm)", path.name))):
+            raise ValueError("package output contains an unrelated file: " + str(path))
+    for path in files:
+        path.unlink()
 
 
 def native_tool_versions(native_command):
@@ -123,13 +140,125 @@ def native_tool_versions(native_command):
             for name, command in commands.items()}
 
 
-def native_build(source, jobs):
+def load_targets(path, selection):
+    catalog = json.loads(path.read_text())
+    if catalog.get("schemaVersion") != 1 or catalog.get("defaultTarget") != "cpm":
+        raise ValueError("unsupported Wasm target catalog")
+    targets = catalog.get("targets")
+    if not isinstance(targets, dict) or not targets:
+        raise ValueError("Wasm target catalog must contain named targets")
+    maintained = {p.parent.name for p in Path("plat").glob("*/build.py")}
+    if set(targets) != maintained:
+        raise ValueError("Wasm catalog must account for every maintained platform: "
+                         + repr(sorted(set(targets) ^ maintained)))
+    for name, details in targets.items():
+        if not re.fullmatch(r"[a-z][a-z0-9]*", name):
+            raise ValueError("invalid target identifier: " + name)
+        if (not isinstance(details, dict)
+                or not isinstance(details.get("label"), str)
+                or not isinstance(details.get("languages"), list)
+                or not details["languages"]
+                or not all(isinstance(value, str) for value in details["languages"])
+                or len(set(details["languages"])) != len(details["languages"])
+                or not set(details["languages"]) <= {"c", "pascal", "modula2", "basic"}
+                or details.get("optimization") != [0, 1]
+                or not isinstance(details.get("extension"), str)
+                or not re.fullmatch(r"\.[a-z0-9]+", details["extension"])
+                or type(details.get("maxArtifactBytes")) is not int
+                or not 1 <= details["maxArtifactBytes"] <= 16 * 1024 * 1024
+                or details.get("runner") not in (None, "cpm")):
+            raise ValueError("invalid capability contract for " + name)
+        if details.get("runner") == "cpm" and name != "cpm":
+            raise ValueError("the CP/M runner cannot execute " + name)
+    if selection == ["all"]:
+        selection = sorted(targets)
+    elif "all" in selection or len(set(selection)) != len(selection):
+        raise ValueError("--targets must be all or distinct target identifiers")
+    if not selection or any(name not in targets for name in selection):
+        raise ValueError("unknown target selection; choices: " + ", ".join(sorted(targets)))
+    return {name: targets[name] for name in sorted(selection)}, set(targets)
+
+
+def descriptor_programs(path, target):
+    """Inventory programs without duplicating ACK's pipeline selection.
+
+    Only the literal program names and the three path substitutions used by
+    the maintained platform descriptions are needed. The native driver still
+    interprets all flags, compilation stages, libraries and linker rules.
+    Fail on a new substitution rather than silently omit a required tool.
+    """
+    text = path.read_text()
+    variables = {"EM": "/ack", "PLATFORM": target}
+    for key in ("LOD",):
+        match = re.search(r"^var " + key + r"=(\S+)$", text, re.MULTILINE)
+        if match:
+            variables[key] = match.group(1)
+    programs = set()
+    for value in re.findall(r"^\s*program (\S+)\s*$", text, re.MULTILINE):
+        for key, replacement in variables.items():
+            value = value.replace("{" + key + "}", replacement)
+        if (not re.fullmatch(r"/ack/(?:bin|lib/ack)/[A-Za-z0-9_./-]+", value)
+                or any(part in (".", "..") for part in value.split("/"))):
+            raise ValueError("unresolved platform program: " + value)
+        programs.add(value)
+    if not programs:
+        raise ValueError("platform has no compiler programs: " + target)
+    return programs
+
+
+def compiler_stages(targets):
+    """Resolve staged executable exports back to their native link recipes."""
+    exports = {}
+    prefix = (NATIVE / "staging").as_posix() + "/"
+    for line in (NATIVE / "build.ninja").read_text().splitlines():
+        match = re.fullmatch(r"build (\S+) :rule (\S+)", line)
+        if match and match.group(1).startswith(prefix):
+            exports["/ack/" + match.group(1).removeprefix(prefix)] = match.group(2)
+
+    stages = dict(COMMON_STAGES)
+    by_native = {str(NATIVE / relative): name for name, (_, relative) in stages.items()}
+    modules = {virtual: {"module": name + ".mjs", "wasm": name + ".wasm"}
+               for name, (virtual, _) in stages.items() if name != "ack-driver"}
+    common = set(modules)
+    details = {}
+    old_names = {"/ack/lib/ack/cpm/ncg": "stage-ncg",
+                 "/ack/lib/ack/cpm/top": "stage-top",
+                 "/ack/lib/ack/cpm/as": "stage-as",
+                 "/ack/lib/ack/em_led": "stage-led",
+                 "/ack/bin/aslod": "stage-aslod"}
+    for target, contract in targets.items():
+        programs = descriptor_programs(Path("plat") / target / "descr", target)
+        for virtual in sorted(programs):
+            if virtual not in exports:
+                raise RuntimeError("platform program has no native export: " + virtual)
+            native = exports[virtual]
+            name = by_native.get(native)
+            if name is None:
+                name = old_names.get(virtual, "stage-" + virtual.removeprefix("/ack/").replace("/", "-"))
+                if name in stages:
+                    raise RuntimeError("duplicate stage asset name: " + name)
+                relative = Path(native).relative_to(NATIVE).as_posix()
+                stages[name] = (virtual, relative)
+                by_native[native] = name
+            modules[virtual] = {"module": name + ".mjs", "wasm": name + ".wasm"}
+        details[target] = contract | {"stages": sorted(common | programs)}
+    return stages, modules, details
+
+
+def native_build(source, jobs, targets):
     NATIVE.mkdir(parents=True, exist_ok=True)
-    makefile, count = re.subn(r"^PLATS = all$", "PLATS = cpm",
+    # Keep the independently tested CP/M runner available even in a package
+    # explicitly selecting another target. It is not advertised for that target.
+    native_targets = sorted(set(targets) | {"cpm"})
+    makefile, count = re.subn(r"^PLATS = all$", "PLATS = " + " ".join(native_targets),
                              Path("Makefile").read_text(), flags=re.MULTILINE)
     if count != 1:
-        raise RuntimeError("ACK platform build definition changed; review the pilot")
+        raise RuntimeError("ACK platform build definition changed; review the target inventory")
     (NATIVE / "Makefile").write_text(makefile)
+    # Export only this build's outputs, including when a previous invocation
+    # selected different targets. Native object caching remains available.
+    if (NATIVE / "staging").exists():
+        shutil.rmtree(NATIVE / "staging")
     temporary = source / ".obj/wasm/tmp"
     temporary.mkdir(parents=True, exist_ok=True)
     env = os.environ | {"TMP": str(temporary), "TMPDIR": str(temporary)}
@@ -174,7 +303,7 @@ def read_recipes():
     return recipes
 
 
-def dependency_closure(recipes):
+def dependency_closure(recipes, stages):
     selected = {}
 
     def visit(output):
@@ -190,7 +319,7 @@ def dependency_closure(recipes):
                     raise RuntimeError("unexpected native link input: " + item)
                 visit(item)
 
-    for _, relative in STAGES.values():
+    for _, relative in stages.values():
         visit(str(NATIVE / relative))
     return selected
 
@@ -199,7 +328,7 @@ def wasm_path(native):
     return str(OBJECTS / Path(native).relative_to(NATIVE))
 
 
-def rebuild_stages(recipes, emcc, output, jobs):
+def rebuild_stages(recipes, stages, emcc, output, jobs):
     include = Path(".obj/wasm/include")
     include.mkdir(parents=True, exist_ok=True)
     (include / "em_path.h").write_text('#define EM_DIR "/ack"\n#define ACK_PATH "share/ack/descr"\n')
@@ -237,7 +366,7 @@ def rebuild_stages(recipes, emcc, output, jobs):
         command = [emar, "rcsD", str(destination)] + [wasm_path(p) for p in original[3:]]
         run(command)
         commands.append(command)
-    for name, (_, relative) in STAGES.items():
+    for name, (_, relative) in stages.items():
         native = str(NATIVE / relative)
         kind, original = recipes[native]
         if kind != "cc" or "-c" in original:
@@ -297,15 +426,21 @@ def build_cpm_runner(emcc, output):
     return command
 
 
-def package_filesystem(output):
+def package_filesystem(output, targets, all_targets):
     staging = NATIVE / "staging"
-    paths = ["share/ack/descr/fe", "share/ack/descr/cpm"]
-    paths += ["share/ack/cpm/" + name for name in
-              ("boot.o", "c-ansi.o", "pascal.o", "modula2.o", "libc.a",
-               "libpascal.a", "libmodula2.a", "libbasic.a", "libem.a", "libsys.a", "libend.a")]
-    for prefix in ("share/ack/include/ansi", "share/ack/include/modula2", "share/ack/cpm/include"):
-        paths += [p.relative_to(staging).as_posix() for p in (staging / prefix).rglob("*")
-                  if p.is_file()]
+    paths = []
+    for path in (staging / "share/ack").rglob("*"):
+        if not path.is_file():
+            continue
+        relative = path.relative_to(staging / "share/ack")
+        # Include the selected runtimes and shared headers (Linux, MINIX,
+        # DOS, Darwin and EM each export a shared include directory). Do not
+        # let cached, unselected platform payloads change subset packages.
+        if relative.parts[0] in all_targets and relative.parts[0] not in targets:
+            continue
+        if relative.parts[0] == "descr" and relative.name not in {"fe", *targets}:
+            continue
+        paths.append(path.relative_to(staging).as_posix())
     files = []
     inventory = []
     for relative in sorted(set(paths)):
@@ -326,10 +461,16 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--jobs", type=int, default=min(4, os.cpu_count() or 1))
     parser.add_argument("--emcc", default="emcc")
+    parser.add_argument("--targets", nargs="+", default=["all"],
+                        help="all (default), or one or more maintained platform identifiers")
     parser.add_argument("--output", type=Path, default=Path(".obj/wasm/package"))
     args = parser.parse_args()
     source = Path(__file__).resolve().parents[1]
     os.chdir(source)
+    try:
+        targets, all_targets = load_targets(source / "wasm/targets.json", args.targets)
+    except ValueError as error:
+        parser.error(str(error))
     if args.jobs < 1 or args.jobs > 64:
         parser.error("--jobs must be between 1 and 64")
     if not re.fullmatch(r"[A-Za-z0-9_./-]+", str(source)):
@@ -346,14 +487,21 @@ def main():
     if output.is_relative_to(source) and not output.is_relative_to(source / ".obj"):
         parser.error("an output inside the source checkout must be below .obj")
     output.mkdir(parents=True, exist_ok=True)
+    # Target selection can shrink between builds. Do not retain obsolete stage
+    # files in the manifest or silently remove unrelated output-directory files.
+    try:
+        clear_generated_package(output)
+    except ValueError as error:
+        parser.error(str(error))
     # A failed build must never leave a previous success manifest in place.
     (output / "manifest.json").unlink(missing_ok=True)
     before = source_metadata(source, excluded_paths=BUILD_PRODUCTS + ("bdos.img",))
-    native_command = native_build(source, args.jobs)
+    native_command = native_build(source, args.jobs, targets)
     native_versions = native_tool_versions(native_command)
-    commands = rebuild_stages(dependency_closure(read_recipes()), emcc, output, args.jobs)
+    stages, stage_modules, target_details = compiler_stages(targets)
+    commands = rebuild_stages(dependency_closure(read_recipes(), stages), stages, emcc, output, args.jobs)
     commands.append(build_cpm_runner(emcc, output))
-    filesystem_inventory = package_filesystem(output)
+    filesystem_inventory = package_filesystem(output, targets, all_targets)
     # Keep the editor and its explicit offline installer beside the compiler.
     # A host can serve this flat directory at any nested URL without rewriting
     # imports or broadening the service worker's scope beyond this package.
@@ -394,8 +542,7 @@ def main():
                    "cpu": "8080", "target": "cpm", "apiVersion": 1,
                    "initialMemoryBytes": 16777216, "maximumMemoryBytes": 67108864,
                    "stackBytes": 1048576, "maximumProgramBytes": 65020},
-        "stages": {virtual: {"module": name + ".mjs", "wasm": name + ".wasm"}
-                   for name, (virtual, _) in STAGES.items() if name != "ack-driver"},
+        "stages": stage_modules,
         "filesystem": "filesystem.json", "filesystemFileCount": len(filesystem_inventory),
         "filesystemInventory": filesystem_inventory,
         "native": native_identity,
@@ -407,8 +554,11 @@ def main():
                       "emcc": version},
         "limits": {"initialMemoryBytes": 16777216, "maximumMemoryBytes": 134217728,
                    "stackBytes": 4194304},
-        "capabilities": {"languages": ["c", "pascal", "modula2", "basic"],
-                         "targets": ["cpm"], "optimization": [0, 1]},
+        "capabilities": {"languages": [language for language in ("c", "pascal", "modula2", "basic")
+                                        if any(language in target["languages"] for target in targets.values())],
+                         "targets": list(targets), "optimization": [0, 1],
+                         "defaultTarget": "cpm" if "cpm" in targets else next(iter(targets)),
+                         "targetDetails": target_details},
         "files": [{"path": p.name, "bytes": p.stat().st_size, "sha256": sha256(p)}
                   for p in sorted(output.iterdir()) if p.is_file() and p.name != "manifest.json"],
     }
