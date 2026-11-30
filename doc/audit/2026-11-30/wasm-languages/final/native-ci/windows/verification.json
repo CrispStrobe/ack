@@ -1,0 +1,177 @@
+{
+  "schemaVersion": 1,
+  "status": "passed",
+  "verifiedAt": "2026-11-30T15:42:04.367791+00:00",
+  "repository": "CrispStrobe/ack",
+  "runId": 46448272471,
+  "jobId": 141951710699,
+  "artifactId": 15394553208,
+  "candidate": "bf7e6db1a4ebab67bbb30ba2effad095098b6c16",
+  "checkoutRevision": "c3fbe7c04511267b20800be0bf25ef3f6ee41f52",
+  "checkoutTree": "9b9fa305db06e2c45174af84fef7885d01496d32",
+  "candidateTree": "9b9fa305db06e2c45174af84fef7885d01496d32",
+  "currentMain": "33eed1b799383d95b98cf375250b55f4110a0c13",
+  "computedCurrentMainMergeTree": "9b9fa305db06e2c45174af84fef7885d01496d32",
+  "jobConclusion": "success",
+  "jobUrl": "https://github.com/CrispStrobe/ack/actions/runs/46448272471/job/141951710699",
+  "artifactUrl": "https://github.com/CrispStrobe/ack/actions/runs/46448272471/artifacts/15394553208",
+  "zipBytes": 8962,
+  "zipSha256": "7cae4e8cec0893e742e9a341b893c574eef8f990374173cc6df99be23e47afcf",
+  "zipMatchesActionsUploadDigest": true,
+  "receipt": "artifact/qualification.json",
+  "receiptSha256": "af205ff9f5823a62cb6c2cc3adb2eabebef7878a5b7868ca4f19f083f0ea99ec",
+  "receiptStatus": "passed",
+  "sourceInventorySha256Recorded": "d6696657d3700d7e1e63d83adb2408090364143ce1a0e50da64f8739012b5513",
+  "sourceCheckoutDirtyRecorded": true,
+  "sourceChangedPathsRecorded": [
+    "?? ack-setup.exe"
+  ],
+  "sourceInventoryIndependentlyRecomputed": false,
+  "sourceInventoryNote": "Git commit and tree identities verified against GitHub. The artifact does not include the Windows source checkout or staged optimizer executables, so their inventories/tool hashes are recorded by the gate but cannot be independently recomputed from this artifact.",
+  "fixtureSha256": "c0b81ae1e35d77c639066787535253324bba6bea68547fec3eef01715252d205",
+  "cellCount": 4,
+  "compactOutputCount": 8,
+  "roundtripCount": 8,
+  "negativeControlCount": 2,
+  "files": [
+    {
+      "path": "input.k",
+      "kind": "encoded-fixture",
+      "bytes": 67,
+      "sha256": "10357f87d59412f478db7cfae696fedee3c9cb6e673b764f728628f7d9d37815",
+      "matchesRecordedSizeAndHash": true
+    },
+    {
+      "path": "0-em_opt-filename-ordinary.m",
+      "kind": "ordinary-compact",
+      "bytes": 70,
+      "sha256": "6facf0539c23fd29ac8b1b01dc851f04e7106fab7fc3811f28add961021faf6b",
+      "matchesRecordedSizeAndHash": true
+    },
+    {
+      "path": "0-em_opt-filename-library.m",
+      "kind": "library-compact",
+      "bytes": 89,
+      "sha256": "1fbc538d1844da3a15b50dcce80118b2ea2612048e34f586ea8858d0ff9031dd",
+      "matchesRecordedSizeAndHash": true
+    },
+    {
+      "path": "0-em_opt-stdin-ordinary.m",
+      "kind": "ordinary-compact",
+      "bytes": 70,
+      "sha256": "6facf0539c23fd29ac8b1b01dc851f04e7106fab7fc3811f28add961021faf6b",
+      "matchesRecordedSizeAndHash": true
+    },
+    {
+      "path": "0-em_opt-stdin-library.m",
+      "kind": "library-compact",
+      "bytes": 89,
+      "sha256": "1fbc538d1844da3a15b50dcce80118b2ea2612048e34f586ea8858d0ff9031dd",
+      "matchesRecordedSizeAndHash": true
+    },
+    {
+      "path": "1-em_opt2-filename-ordinary.m",
+      "kind": "ordinary-compact",
+      "bytes": 70,
+      "sha256": "6facf0539c23fd29ac8b1b01dc851f04e7106fab7fc3811f28add961021faf6b",
+      "matchesRecordedSizeAndHash": true
+    },
+    {
+      "path": "1-em_opt2-filename-library.m",
+      "kind": "library-compact",
+      "bytes": 89,
+      "sha256": "1fbc538d1844da3a15b50dcce80118b2ea2612048e34f586ea8858d0ff9031dd",
+      "matchesRecordedSizeAndHash": true
+    },
+    {
+      "path": "1-em_opt2-stdin-ordinary.m",
+      "kind": "ordinary-compact",
+      "bytes": 70,
+      "sha256": "6facf0539c23fd29ac8b1b01dc851f04e7106fab7fc3811f28add961021faf6b",
+      "matchesRecordedSizeAndHash": true
+    },
+    {
+      "path": "1-em_opt2-stdin-library.m",
+      "kind": "library-compact",
+      "bytes": 89,
+      "sha256": "1fbc538d1844da3a15b50dcce80118b2ea2612048e34f586ea8858d0ff9031dd",
+      "matchesRecordedSizeAndHash": true
+    },
+    {
+      "path": "negative-lf-to-crlf.m",
+      "kind": "negative-control",
+      "bytes": 91,
+      "sha256": "68cddd8afe8bb3acd468539658103763e80a45697f2af16931b9ad3d96f7086f",
+      "matchesRecordedSizeAndHash": true
+    },
+    {
+      "path": "negative-sub-as-eof.m",
+      "kind": "negative-control",
+      "bytes": 54,
+      "sha256": "a261e8b8748917334c713f2a8f2484bd0c2aefd9a0ab61fdb3efda923521bcb9",
+      "matchesRecordedSizeAndHash": true
+    }
+  ],
+  "roundtrips": [
+    {
+      "path": "0-em_opt-filename-ordinary.roundtrip.k",
+      "matchesCompact": "0-em_opt-filename-ordinary.m",
+      "bytes": 70,
+      "sha256": "6facf0539c23fd29ac8b1b01dc851f04e7106fab7fc3811f28add961021faf6b",
+      "byteIdentical": true
+    },
+    {
+      "path": "0-em_opt-filename-library.roundtrip.k",
+      "matchesCompact": "0-em_opt-filename-library.m",
+      "bytes": 89,
+      "sha256": "1fbc538d1844da3a15b50dcce80118b2ea2612048e34f586ea8858d0ff9031dd",
+      "byteIdentical": true
+    },
+    {
+      "path": "0-em_opt-stdin-ordinary.roundtrip.k",
+      "matchesCompact": "0-em_opt-stdin-ordinary.m",
+      "bytes": 70,
+      "sha256": "6facf0539c23fd29ac8b1b01dc851f04e7106fab7fc3811f28add961021faf6b",
+      "byteIdentical": true
+    },
+    {
+      "path": "0-em_opt-stdin-library.roundtrip.k",
+      "matchesCompact": "0-em_opt-stdin-library.m",
+      "bytes": 89,
+      "sha256": "1fbc538d1844da3a15b50dcce80118b2ea2612048e34f586ea8858d0ff9031dd",
+      "byteIdentical": true
+    },
+    {
+      "path": "1-em_opt2-filename-ordinary.roundtrip.k",
+      "matchesCompact": "1-em_opt2-filename-ordinary.m",
+      "bytes": 70,
+      "sha256": "6facf0539c23fd29ac8b1b01dc851f04e7106fab7fc3811f28add961021faf6b",
+      "byteIdentical": true
+    },
+    {
+      "path": "1-em_opt2-filename-library.roundtrip.k",
+      "matchesCompact": "1-em_opt2-filename-library.m",
+      "bytes": 89,
+      "sha256": "1fbc538d1844da3a15b50dcce80118b2ea2612048e34f586ea8858d0ff9031dd",
+      "byteIdentical": true
+    },
+    {
+      "path": "1-em_opt2-stdin-ordinary.roundtrip.k",
+      "matchesCompact": "1-em_opt2-stdin-ordinary.m",
+      "bytes": 70,
+      "sha256": "6facf0539c23fd29ac8b1b01dc851f04e7106fab7fc3811f28add961021faf6b",
+      "byteIdentical": true
+    },
+    {
+      "path": "1-em_opt2-stdin-library.roundtrip.k",
+      "matchesCompact": "1-em_opt2-stdin-library.m",
+      "bytes": 89,
+      "sha256": "1fbc538d1844da3a15b50dcce80118b2ea2612048e34f586ea8858d0ff9031dd",
+      "byteIdentical": true
+    }
+  ],
+  "successExcerpt": "success-excerpt.log",
+  "githubEvidence": "github-evidence.json",
+  "sameGitTreeAcrossCandidateCheckoutCommitAndCurrentMainMerge": true,
+  "sourceDirtyAttribution": "The gate recorded one untracked build artifact, ack-setup.exe, and no tracked source changes. The raw receipt remains unchanged; this is not a claim that the Windows working checkout was clean."
+}

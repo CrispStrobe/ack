@@ -1,0 +1,44 @@
+{
+  "schemaVersion": 1,
+  "checkedAt": "2026-11-30T15:27:47.097381+00:00",
+  "repository": "https://github.com/CrispStrobe/ack",
+  "main": {
+    "sha": "33eed1b799383d95b98cf375250b55f4110a0c13",
+    "tree": "84003841183bc78dab29045afe726e5a863905a6",
+    "parents": [
+      "d1fcaea5614c7a688547c254a47dc80d4542ba08",
+      "95a3f3b28459d6894a2cf30ae4b7aab4824dc535"
+    ]
+  },
+  "candidate": {
+    "sha": "bf7e6db1a4ebab67bbb30ba2effad095098b6c16",
+    "tree": "9b9fa305db06e2c45174af84fef7885d01496d32",
+    "parents": [
+      "75ae07c7beb77eaf8a554145adb2cb73e752aa7a",
+      "302d753be103ef28c6d8a8954ce26804bad6571c"
+    ]
+  },
+  "command": [
+    "git",
+    "merge-tree",
+    "--write-tree",
+    "33eed1b799383d95b98cf375250b55f4110a0c13",
+    "bf7e6db1a4ebab67bbb30ba2effad095098b6c16"
+  ],
+  "exitCode": 0,
+  "stdout": "9b9fa305db06e2c45174af84fef7885d01496d32\n",
+  "stderr": "",
+  "githubMergeRefObserved": "c3fbe7c04511267b20800be0bf25ef3f6ee41f52",
+  "githubMergeRefBaseObserved": "302d753be103ef28c6d8a8954ce26804bad6571c",
+  "workingBefore": {
+    "head": "bf7e6db1a4ebab67bbb30ba2effad095098b6c16",
+    "status": ""
+  },
+  "workingAfter": {
+    "head": "bf7e6db1a4ebab67bbb30ba2effad095098b6c16",
+    "status": ""
+  },
+  "computedMergeTree": "9b9fa305db06e2c45174af84fef7885d01496d32",
+  "matchesQualifiedCandidateTree": true,
+  "status": "passed"
+}
