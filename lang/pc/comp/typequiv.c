@@ -139,6 +139,8 @@ int TstParEquiv(struct type *tp1, struct type *tp2)
 		   &&
 		     IsPacked(tp1) == IsPacked(tp2)
 		   &&
+		     TstTypeEquiv(IndexType(tp1), IndexType(tp2))
+		   &&
 		     TstParEquiv(tp1->arr_elem, tp2->arr_elem)
 		   )
 		||
@@ -213,8 +215,10 @@ int TstParCompat(struct type *formaltype, struct type *actualtype,
 		)
 	) {
 		if( !VARflag && IsConformantArray(actualtype) )	{
-			node_warning(nd,
-				"conformant array used as value parameter");
+			/* ISO 7185 6.6.3.7.2: a conformant-array parameter
+			 * cannot be passed as an actual value conformant-array parameter.
+			 */
+			return 0;
 		}
 		return 1;
 	}
@@ -223,11 +227,7 @@ int TstParCompat(struct type *formaltype, struct type *actualtype,
 
 int TstConform(struct type *formaltype, struct type * actualtype, int new_par_section)
 {
-	/*	Check conformability.
-		
-		DEVIATION FROM STANDARD (ISO 6.6.3.7.2):
-		Allow with value parameters also conformant arrays as actual
-		type.(ISO only with var. parameters)
+	/*	Check conformability (ISO 6.6.3.8).
 
 		Do as much checking on indextypes as possible.
 	*/
@@ -245,20 +245,22 @@ int TstConform(struct type *formaltype, struct type * actualtype, int new_par_se
 	lastactual = actualtype;
 
 	if( actualtype->tp_fund == T_STRINGCONST )	{
+		/* ISO 6.6.3.7.2 / 6.1.7: string constant is packed array [1..n] of char */
+		if( !IsPacked(formaltype) )
+			return 0;
 		actualindextp = int_type;
 		alb = 1;
 		aub = actualtype->tp_psize;
 	}
 	else if( actualtype->tp_fund == T_ARRAY )	{
+		/* clause (d) */
+		if( IsPacked(actualtype) != IsPacked(formaltype) )
+			return 0;
 		actualindextp = IndexType(actualtype);
 		if( bounded(actualindextp) )
 			getbounds(actualindextp, &alb, &aub);
 	}
 	else
-		return 0;
-
-	/* clause (d) */
-	if( IsPacked(actualtype) != IsPacked(formaltype) )
 		return 0;
 
 	formalindextp = IndexType(formaltype);
@@ -269,7 +271,7 @@ int TstConform(struct type *formaltype, struct type * actualtype, int new_par_se
 
 	/* clause (b) */
 	if( bounded(actualindextp) ||
-			actualindextp->tp_fund == T_STRINGCONST ) {
+			actualtype->tp_fund == T_STRINGCONST ) {
 		/* test was necessary because the actual type could be confor-
 		   mant !!
 		*/
@@ -281,6 +283,9 @@ int TstConform(struct type *formaltype, struct type * actualtype, int new_par_se
 	}
 
 	/* clause (c) */
+	if( actualtype->tp_fund == T_STRINGCONST )
+		return !IsConformantArray(formaltype->arr_elem)
+			&& TstTypeEquiv(char_type, formaltype->arr_elem);
 	if( !IsConformantArray(formaltype->arr_elem) )
 		return TstTypeEquiv(actualtype->arr_elem, formaltype->arr_elem);
 	else

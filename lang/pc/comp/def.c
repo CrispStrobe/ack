@@ -4,6 +4,7 @@
 #include	"debug.h"
 
 #include	<stdlib.h>
+#include	<string.h>
 #include	<alloc.h>
 #include	<assert.h>
 #include	<em_arith.h>
@@ -20,6 +21,8 @@
 #include	"type.h"
 #include	"lookup.h"
 #include	"error.h"
+
+static int collides_with_runtime_sym(const char *s);
 
 struct def *MkDef(struct idf *id, struct scope *scope,
 		long kind)
@@ -137,7 +140,7 @@ void DoDirective(struct idf *directive, struct node *nd, struct type *tp,
 	if (df->df_kind == D_FORWARD)
 	{
 		kind = function ? D_FWFUNCTION : D_FWPROCEDURE;
-		inp = (proclevel > 1);
+		inp = (proclevel > 1) || collides_with_runtime_sym(nd->nd_IDF->id_text);
 	}
 	else if (df->df_kind == D_EXTERN)
 	{
@@ -178,6 +181,18 @@ void DoDirective(struct idf *directive, struct node *nd, struct type *tp,
 	}
 }
 
+/* Avoid exporting top-level Pascal procedures under names that collide with
+ * C/POSIX runtime symbols called by libpc (e.g. ISO 6.6.4.1 user procedure
+ * "write" overriding write(2)).
+ */
+static int collides_with_runtime_sym(const char *s)
+{
+	return !strcmp(s, "read") || !strcmp(s, "write") || !strcmp(s, "open")
+		|| !strcmp(s, "close") || !strcmp(s, "creat") || !strcmp(s, "lseek")
+		|| !strcmp(s, "unlink") || !strcmp(s, "exit") || !strcmp(s, "brk")
+		|| !strcmp(s, "sbrk") || !strcmp(s, "main");
+}
+
 struct def *DeclProc(struct node *nd, struct type *tp,
 		struct scopelist *scl)
 {
@@ -201,7 +216,8 @@ struct def *DeclProc(struct node *nd, struct type *tp,
 		else
 		{ /* normal declaration */
 			df->df_type = tp;
-			df->prc_name = gen_proc_name(nd->nd_IDF, (proclevel > 1));
+			df->prc_name = gen_proc_name(nd->nd_IDF,
+				(proclevel > 1) || collides_with_runtime_sym(nd->nd_IDF->id_text));
 			/* simulate open_scope() */
 			CurrVis = df->prc_vis = scl;
 		}
@@ -233,7 +249,8 @@ DeclFunc(struct node *nd, struct type *tp,
 			/* simulate open_scope() */
 			CurrVis = df->prc_vis = scl;
 			df->df_type = tp;
-			df->prc_name = gen_proc_name(nd->nd_IDF, (proclevel > 1));
+			df->prc_name = gen_proc_name(nd->nd_IDF,
+				(proclevel > 1) || collides_with_runtime_sym(nd->nd_IDF->id_text));
 		}
 		else
 		{ /* identification */

@@ -494,5 +494,5 @@ void InitCst(void)
 	maxint_str = long2str(max_int, 10);
 	maxint_str = strdup(maxint_str);
 	wrd_bits = 8 * (int) word_size;
-	if( !max_intset ) max_intset = wrd_bits - 1;
+	if( !max_intset ) max_intset = (wrd_bits > 128) ? wrd_bits - 1 : 127;
 }

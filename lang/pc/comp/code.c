@@ -781,7 +781,12 @@ static struct type * CodeParameters(struct paramlist *param, struct node *arg)
 			/* push descriptors only once */
 			CodeConfDescr(tp, left_tp);
 
-		CodeDAddress(left);
+		while (left->nd_class == Uoper && left->nd_symb == '(')
+			left = left->nd_right;
+		if (left_tp->tp_fund == T_STRINGCONST)
+			C_lae_dlb(left->nd_SLA, (arith) 0);
+		else
+			CodeDAddress(left);
 		return tp;
 	}
 	if (IsVarParam(param))
@@ -1076,7 +1081,8 @@ static void CodeStd(struct node *nd)
 
 	case R_PACK:
 	{
-		label lba = tp->arr_ardescr;
+		struct type *atp = tp;
+		struct type *ztp;
 
 		CodeDAddress(left);
 		arg = arg->nd_right;
@@ -1084,9 +1090,32 @@ static void CodeStd(struct node *nd)
 		CodePExpr(left);
 		arg = arg->nd_right;
 		left = arg->nd_left;
+		ztp = left->nd_type;
 		CodeDAddress(left);
-		C_lae_dlb(left->nd_type->arr_ardescr, (arith) 0);
-		C_lae_dlb(lba, (arith) 0);
+		if (IsConformantArray(ztp))
+		{
+			if (ztp->arr_sclevel < proclevel)
+			{
+				C_lxa((arith) (proclevel - ztp->arr_sclevel));
+				C_adp(ztp->arr_cfdescr);
+			}
+			else
+				C_lal(ztp->arr_cfdescr);
+		}
+		else
+			C_lae_dlb(ztp->arr_ardescr, (arith) 0);
+		if (IsConformantArray(atp))
+		{
+			if (atp->arr_sclevel < proclevel)
+			{
+				C_lxa((arith) (proclevel - atp->arr_sclevel));
+				C_adp(atp->arr_cfdescr);
+			}
+			else
+				C_lal(atp->arr_cfdescr);
+		}
+		else
+			C_lae_dlb(atp->arr_ardescr, (arith) 0);
 		C_cal("_pac");
 		C_asp(4 * pointer_size + word_size);
 		break;
@@ -1097,7 +1126,7 @@ static void CodeStd(struct node *nd)
 		/* change sequence of arguments of the library routine
 		 _unp to merge code of R_PACK and R_UNPACK.
 		 */
-		label lba, lbz = tp->arr_ardescr;
+		struct type *atp, *ztp = tp;
 
 		tp = tp->arr_elem;
 		if (tp->tp_fund == T_SUBRANGE && tp->sub_lb >= 0)
@@ -1110,12 +1139,34 @@ static void CodeStd(struct node *nd)
 		arg = arg->nd_right;
 		left = arg->nd_left;
 		CodeDAddress(left);
-		lba = left->nd_type->arr_ardescr;
+		atp = left->nd_type;
 		arg = arg->nd_right;
 		left = arg->nd_left;
 		CodePExpr(left);
-		C_lae_dlb(lbz, (arith) 0);
-		C_lae_dlb(lba, (arith) 0);
+		if (IsConformantArray(ztp))
+		{
+			if (ztp->arr_sclevel < proclevel)
+			{
+				C_lxa((arith) (proclevel - ztp->arr_sclevel));
+				C_adp(ztp->arr_cfdescr);
+			}
+			else
+				C_lal(ztp->arr_cfdescr);
+		}
+		else
+			C_lae_dlb(ztp->arr_ardescr, (arith) 0);
+		if (IsConformantArray(atp))
+		{
+			if (atp->arr_sclevel < proclevel)
+			{
+				C_lxa((arith) (proclevel - atp->arr_sclevel));
+				C_adp(atp->arr_cfdescr);
+			}
+			else
+				C_lal(atp->arr_cfdescr);
+		}
+		else
+			C_lae_dlb(atp->arr_ardescr, (arith) 0);
 		C_cal("_unp");
 		C_asp(4 * pointer_size + 2 * word_size);
 		break;

@@ -11,6 +11,10 @@ enum
     R_RESET,
     R_GET,
     R_PAGE,
+    R_READ,
+    R_READLN,
+    R_WRITE,
+    R_WRITELN,
 
     /* DYNAMIC ALLOCATION */
     R_NEW,
