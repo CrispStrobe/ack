@@ -6,7 +6,7 @@ EM intermediate representation, optimizers, machine-code generators, linker
 tools, and target runtimes. This repository extends the
 [original Amsterdam Compiler Kit](https://github.com/davidgiven/ack).
 
-**Available today:** build definitions for 18 target platforms, native compiler
+**Available today:** build definitions for 21 target platforms, native compiler
 builds and selected target linking, output-checked execution on Linux/i386 and
 Linux/m68k, regression-tested compiler/runtime repairs, and downloadable
 CI-built packages. See the platform inventory and exact qualification levels
@@ -32,7 +32,7 @@ roadmap work; target build definitions and hardware qualification are distinct.
 **Current development priority:** host the existing ACK compiler in
 WebAssembly for in-app and browser use. The [four-language route](doc/WASM.md)
 preserves the `ack` driver and emits existing CP/M `.COM` programs at `-O0`
-and `-O1`. Candidate `bf7e6db1` passes the hosted-compiler CI gate with 29 fixed
+and `-O1`. Integrated main `92e02dc9` passes the hosted-compiler CI gate with 29 fixed
 cells in each of native ACK, Node and Chromium: 87 exact-output executions, 58 hosted/native byte
 comparisons, and 62 API controls per JavaScript host. The separate editor
 embedding gate passes Compile/Cancel/Download interactions in Chromium,
@@ -40,9 +40,11 @@ Firefox and WebKit using a smaller single-source `-O0` fixture set; each
 engine has its own result. The
 [continuation report](doc/WASM-LANGUAGES-2026-11-30.md) records required CI,
 engine versions, delivery status and verified package identities. All 34
-non-manifest distribution files and 68 decoded target files match the independent
-local build; the manifests record different host provenance, and the ZIP hashes
-differ. Full native CI and final main/default promotion remain pending.
+non-manifest distribution files and 68 decoded target files match the separately
+qualified `bf7e6db1` CI package; the manifests preserve different source/build
+provenance, and the ZIP hashes differ. The report preserves the external PR #43
+merge before full native completion and the newer PR #48 source boundary.
+Full native CI and closing documentation gates remain pending.
 Offline startup and
 mobile/webview qualification remain open. Historical C-only evidence remains
 bound to its original revisions in the [earlier report](doc/WASM-2026-11-30.md).
@@ -83,7 +85,7 @@ bound to its original revisions in the [earlier report](doc/WASM-2026-11-30.md).
 
 ### Platform target inventory
 
-ACK has **18 configured target platforms**, not just the four in the
+ACK has **21 configured target platforms**, not just the four in the
 qualification table below. Each has a platform build definition under
 `plat/<name>/build.py`; the normal `Makefile` uses `PLATS = all` and the
 example build includes target-specific programs. Platform descriptions and
@@ -99,6 +101,7 @@ runtime function, or generated executable works on hardware.
 | `linux68k` | Motorola 68020 Linux ELF executable |
 | `linuxmips` | Little-endian MIPS32r2 Linux ELF executable |
 | `linuxppc` | PowerPC Linux ELF executable |
+| `mcs51` | Native 8051 Intel HEX `.ihx` image for the generic 8052 contract |
 | `minix68k` | Motorola 68000 Minix executable |
 | `msdos386` | i386 MS-DOS DPMI `.EXE` executable |
 | `msdos86` | Intel 8086 MS-DOS `.COM` program |
@@ -109,6 +112,8 @@ runtime function, or generated executable works on hardware.
 | `rpi` | Raspberry Pi **VideoCore IV GPU** code, *not* ARM or RP2040 firmware |
 | `stc12` | Native 8051 Intel HEX `.ihx` image for the STC12C5A60S2 contract |
 | `stc15` | Native 8051 Intel HEX `.ihx` image for the STC15F2K60S2 contract |
+| `stc15w` | Native 8051 Intel HEX `.ihx` image for the STC15W408AS contract |
+| `stc89` | Native 8051 Intel HEX `.ihx` image for the STC89C52RC contract |
 | `z80bench` | Raw ROM image (up to 32 KiB) with 8080 code for the Z80 bench machine |
 
 The build's [example matrix](examples/build.py) includes C, Pascal, Modula-2
@@ -121,8 +126,12 @@ four-route *extracted package* test described next.
 The added EM VM and STC routes have their own memory, runtime and execution
 boundaries in the [8051/Z80 plan](doc/I51-PLAN.md). Their presence in this
 source inventory is not evidence of physical-board execution.
+The `mcs51`, `stc89` and `stc15w` definitions were added by PR #48. This table
+records their source presence and intended output; the CP/M Wasm evidence
+does not qualify their runtime execution or hardware behavior. Consult the
+separate route evidence in the 8051/Z80 plan for those qualification levels.
 
-`PLATS = all` includes the 18 configured platforms on non-Windows hosts; the
+`PLATS = all` includes the 21 configured platforms on non-Windows hosts; the
 build intentionally omits `cpm` on Windows. Some other directories under
 `plat/` contain shared support or historical experiments rather than
 independent configured targets (for example `qemuppc` lacks a `build.py`).
@@ -400,9 +409,11 @@ The [roadmap](PLAN.md) distinguishes completed work from future plans:
   The [continuation report](doc/WASM-LANGUAGES-2026-11-30.md) separates the
   complete Node/Chromium API suite from the narrower per-engine editor tests
   and records the verified downloaded Wasm package and local/CI content
-  comparison. Full native CI and final branch promotion remain pending.
-- **Current implementation priority:** finish the repaired source's required
-  CI and promotion gate, then complete the remaining
+  comparison. The report records PR #43's external merge while native gates
+  were pending and keeps newer PR #48 source qualification separate. Full
+  native CI and closing documentation gates remain pending.
+- **Current implementation priority:** finish the integrated source's required
+  CI and closing documentation gate, then complete the remaining
   [Wasm application/browser qualification](doc/WASM.md), including disconnected
   startup and mobile or embedded webviews. The broader M3 milestone remains open.
 - **Planned or under research, not shipped:** browser EM execution or WebAssembly

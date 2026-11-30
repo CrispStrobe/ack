@@ -1,0 +1,389 @@
+{
+  "apiQualification": {
+    "actualHostedNativeByteComparisons": 58,
+    "additionalNegativeComVerified": 1,
+    "caseInputSha256": "a94a63e5236b2d5da0ee72321bd804ecad83022c6730d54bb6d967d2f27afc1f",
+    "groups": {
+      "chromium": {
+        "artifactsVerified": 29,
+        "controlsPassed": 62,
+        "engine": {
+          "name": "chromium",
+          "playwrightVersion": "1.58.0",
+          "version": "145.0.7632.6"
+        },
+        "languageCounts": {
+          "basic": 8,
+          "c": 9,
+          "modula2": 6,
+          "pascal": 6
+        },
+        "recordedExecutionsVerified": 29,
+        "status": "passed"
+      },
+      "native": {
+        "artifactsVerified": 29,
+        "languageCounts": {
+          "basic": 8,
+          "c": 9,
+          "modula2": 6,
+          "pascal": 6
+        },
+        "recordedExecutionsVerified": 29,
+        "status": "passed"
+      },
+      "node": {
+        "artifactsVerified": 29,
+        "controlsPassed": 62,
+        "engine": {
+          "arch": "x64",
+          "name": "node",
+          "platform": "linux",
+          "version": "v22.16.0"
+        },
+        "languageCounts": {
+          "basic": 8,
+          "c": 9,
+          "modula2": 6,
+          "pascal": 6
+        },
+        "recordedExecutionsVerified": 29,
+        "status": "passed"
+      }
+    },
+    "oracleControlsRejected": 2,
+    "recordedExecutionsVerified": 87,
+    "retainedArtifacts": {
+      "fileCount": 87,
+      "sha256": "7707be46da508422c32cb7b946e975cc87f7492f230db40d439f3739163cb4c5"
+    },
+    "status": "passed"
+  },
+  "crossRevisionComparison": {
+    "manifestDifferenceCategories": {
+      "canonicalArchiveNativeHash": 7,
+      "nativeBuildHash": 1,
+      "sourceIdentity": 3
+    },
+    "manifestDifferenceCount": 11,
+    "nonManifestFilesIdentical": 34,
+    "referenceRevision": "bf7e6db1a4ebab67bbb30ba2effad095098b6c16",
+    "referenceZip": {
+      "bytes": 949600,
+      "path": "/tmp/ack-wasm-42f033f4b655/.obj/wasm/remote-ci-final/artifact/wasm/ack-wasm-cpm.zip",
+      "sha256": "b252348795967ccd769a4df69d52e987880327730443430b18192bc69ede0194"
+    },
+    "report": {
+      "bytes": 48025,
+      "path": ".obj/wasm/remote-ci-main92/cross-revision-comparison.json",
+      "sha256": "9a4a54a4c29f22eb3fdd18acce9b0a1fb008464eeacbbe6acc96d1a34f10ada8"
+    },
+    "status": "passed",
+    "targetPayloadFilesIdentical": 68,
+    "zipReproducibilityClaimed": false
+  },
+  "embeddingQualification": {
+    "actualNativeByteComparisons": 21,
+    "downloadInventorySha256": "3e42f1100e09b954ef956f7103e9a6fda92ee4f78801ee7f6f983e1249c7f3aa",
+    "downloadsVerified": 21,
+    "engines": {
+      "chromium": {
+        "controlsPassed": 4,
+        "downloadsVerified": 7,
+        "engine": {
+          "name": "chromium",
+          "playwrightVersion": "1.58.0",
+          "version": "145.0.7632.6"
+        },
+        "forbiddenRequests": 0,
+        "nativeByteComparisons": 7,
+        "offlineModeTested": false,
+        "pageErrors": 0,
+        "status": "passed",
+        "workers": 9
+      },
+      "firefox": {
+        "controlsPassed": 4,
+        "downloadsVerified": 7,
+        "engine": {
+          "name": "firefox",
+          "playwrightVersion": "1.58.0",
+          "version": "146.0.1"
+        },
+        "forbiddenRequests": 0,
+        "nativeByteComparisons": 7,
+        "offlineModeTested": false,
+        "pageErrors": 0,
+        "status": "passed",
+        "workers": 9
+      },
+      "webkit": {
+        "controlsPassed": 4,
+        "downloadsVerified": 7,
+        "engine": {
+          "name": "webkit",
+          "playwrightVersion": "1.58.0",
+          "version": "26.0"
+        },
+        "forbiddenRequests": 0,
+        "nativeByteComparisons": 7,
+        "offlineModeTested": false,
+        "pageErrors": 0,
+        "status": "passed",
+        "workers": 9
+      }
+    },
+    "status": "passed"
+  },
+  "files": [
+    {
+      "bytes": 12878,
+      "path": "build-receipt.json.gz",
+      "sha256": "5c126064bc343d63061bf4e738734dc56480a735fe847ab3cf6d36f4a0efd4c5",
+      "sourceBytes": 477171,
+      "sourcePath": ".obj/wasm/remote-ci-main92/artifact/wasm/build-receipt.json",
+      "sourceSha256": "6b47d23152d580c4b457798b57a65c9b380a4b1b9ed00116ce6709fb33e9dcb6"
+    },
+    {
+      "bytes": 44608,
+      "path": "qualification.json.gz",
+      "sha256": "90564bf92fc00298f3de7dda071f1bc91b146cd1dee0f7456141044414c4762d",
+      "sourceBytes": 767705,
+      "sourcePath": ".obj/wasm/remote-ci-main92/artifact/wasm/check/qualification.json",
+      "sourceSha256": "00cebc294e4f3e9ab41862ee1c0c29de9237d2826d37347b02926d1472f77f80"
+    },
+    {
+      "bytes": 2141,
+      "path": "cases.json.gz",
+      "sha256": "80e40b17d73cd753da30e82ad91843ad7773d37a8cd4d1f26343a1d987c7c7ce",
+      "sourceBytes": 7396,
+      "sourcePath": ".obj/wasm/remote-ci-main92/artifact/wasm/check/cases.json",
+      "sourceSha256": "a94a63e5236b2d5da0ee72321bd804ecad83022c6730d54bb6d967d2f27afc1f"
+    },
+    {
+      "bytes": 1363,
+      "path": "cpm-files.json.gz",
+      "sha256": "5cf0458516bb28d2b104cf1418661bcf5796b5eee8e32e200483cd9a5e6a73d4",
+      "sourceBytes": 22944,
+      "sourcePath": ".obj/wasm/remote-ci-main92/artifact/wasm/cpm-files/qualification.json",
+      "sourceSha256": "170805044d115c9f0f88ea9a296ff18814fdc3143bf272f0e0f1b0c40c6e363c"
+    },
+    {
+      "bytes": 1634,
+      "path": "em-opt-binary.json.gz",
+      "sha256": "dfeb25f1d00b1fc4dec76a6dd7be9150b61c90b168e18a255ae62214e8a386da",
+      "sourceBytes": 17181,
+      "sourcePath": ".obj/wasm/remote-ci-main92/artifact/wasm/em-opt-binary/qualification.json",
+      "sourceSha256": "61f5fecb622ebd1fe90f6b67338195bd54ea0de4b1aefb48beb78deb745cf8fe"
+    },
+    {
+      "bytes": 4197,
+      "path": "embedding-chromium.json.gz",
+      "sha256": "a56c70e26dadf1edbcf45b024ae14c23b8eb65a1f7edf7eaea154af60111b8be",
+      "sourceBytes": 42526,
+      "sourcePath": ".obj/wasm/remote-ci-main92/artifact/wasm/embedding/chromium/qualification.json",
+      "sourceSha256": "96af7515007d93fc4c5378dec2f92ff4cc5a3150238c7653bc446de0e08c8b03"
+    },
+    {
+      "bytes": 4028,
+      "path": "embedding-firefox.json.gz",
+      "sha256": "1035177348631772a371b1d6e9efa17bfbced0dcba1099f585d7e75263f39a83",
+      "sourceBytes": 29291,
+      "sourcePath": ".obj/wasm/remote-ci-main92/artifact/wasm/embedding/firefox/qualification.json",
+      "sourceSha256": "fec959596fba2041ac567511aec5222619ddc49d0b2f97bd42b1dad6912c8fc9"
+    },
+    {
+      "bytes": 4191,
+      "path": "embedding-webkit.json.gz",
+      "sha256": "c7f0d8f6494d07b3c1c6d02fe9c08c00555832dc6fd38f6d616ba9f9d68395a9",
+      "sourceBytes": 42516,
+      "sourcePath": ".obj/wasm/remote-ci-main92/artifact/wasm/embedding/webkit/qualification.json",
+      "sourceSha256": "e3eec23398d66e3c84d0416b3a6492880bc760680f3edff9a9603790d3ed30df"
+    },
+    {
+      "bytes": 25603,
+      "path": "package-manifest.json",
+      "sha256": "b196a63ac3ebfe26d327ff2e9752eaf4d8bb767edbb2647fc1a8ad5470ea1339",
+      "sourceBytes": 25603,
+      "sourcePath": ".obj/wasm/remote-ci-main92/inner-extracted/manifest.json",
+      "sourceSha256": "b196a63ac3ebfe26d327ff2e9752eaf4d8bb767edbb2647fc1a8ad5470ea1339"
+    },
+    {
+      "bytes": 7725,
+      "path": "verification.json",
+      "sha256": "f3047dbbdb94919f12fdf19933773bd045eb684da76db0775266cd9934b1d0c7",
+      "sourceBytes": 7725,
+      "sourcePath": ".obj/wasm/remote-ci-main92/verification.json",
+      "sourceSha256": "f3047dbbdb94919f12fdf19933773bd045eb684da76db0775266cd9934b1d0c7"
+    },
+    {
+      "bytes": 4027,
+      "path": "github-metadata.json",
+      "sha256": "7cfcd186ae73764c51620e68c131247570bd507621f7ab44c1b5aef30fa8ba63",
+      "sourceBytes": 4027,
+      "sourcePath": ".obj/wasm/remote-ci-main92/github-metadata.json",
+      "sourceSha256": "7cfcd186ae73764c51620e68c131247570bd507621f7ab44c1b5aef30fa8ba63"
+    },
+    {
+      "bytes": 8538,
+      "path": "cross-revision-comparison.json.gz",
+      "sha256": "e1cb0937f04ba47117c46d13b456311a4dcc65b3953838f54ee211d7de4ef1f5",
+      "sourceBytes": 48025,
+      "sourcePath": ".obj/wasm/remote-ci-main92/cross-revision-comparison.json",
+      "sourceSha256": "9a4a54a4c29f22eb3fdd18acce9b0a1fb008464eeacbbe6acc96d1a34f10ada8"
+    },
+    {
+      "bytes": 23627,
+      "path": "build.log.gz",
+      "sha256": "40d4fad67cff72d23c6660476d5458cb350b5dc9f9a4d4cfd1465cea34e44e64",
+      "sourceBytes": 210631,
+      "sourcePath": ".obj/wasm/remote-ci-main92/artifact/wasm-build.log",
+      "sourceSha256": "905f0339af454ca5f02608622645fe1e36e6ef35a6b05a1ed75afba35c9bae14"
+    },
+    {
+      "bytes": 4872,
+      "path": "helpers/compare-revisions.py",
+      "sha256": "033a98372c273b7c5810971cf8248b1c15869cf34c8eb6232ba2bdd785c9428e",
+      "sourceBytes": 4872,
+      "sourcePath": ".obj/wasm/remote-ci-main92/compare-revisions.py",
+      "sourceSha256": "033a98372c273b7c5810971cf8248b1c15869cf34c8eb6232ba2bdd785c9428e"
+    },
+    {
+      "bytes": 20386,
+      "path": "helpers/verify-artifact.py",
+      "sha256": "00e79f3af092d29c57a585420175395a7f534f6ee941c915b8d6e496bc74766b",
+      "sourceBytes": 20386,
+      "sourcePath": ".obj/wasm/remote-ci-main92/verify-artifact.py",
+      "sourceSha256": "00e79f3af092d29c57a585420175395a7f534f6ee941c915b8d6e496bc74766b"
+    },
+    {
+      "bytes": 14354,
+      "path": "helpers/compare-final-packages.py",
+      "sha256": "c1bfa494e1baa4fc3224f70dab6bec7a5bf86c09617d2d6f8c07a7e3496a1ccd",
+      "sourceBytes": 14354,
+      "sourcePath": ".obj/wasm/compare-final-packages.py",
+      "sourceSha256": "c1bfa494e1baa4fc3224f70dab6bec7a5bf86c09617d2d6f8c07a7e3496a1ccd"
+    },
+    {
+      "bytes": 1284,
+      "path": "merge-audit/active-closure-review.json.gz",
+      "sha256": "da0e3d1451fd856b2d7c26454daff5cafbdb624054a8fa88095d852ba632cc1c",
+      "sourceBytes": 3634,
+      "sourcePath": ".obj/wasm/merge-audit/active-closure-review.json",
+      "sourceSha256": "f20327ab6d4bbc6ae0614c2b6b1ffdc8b75e9e1567b7d5fc4ccff32b031976fc"
+    },
+    {
+      "bytes": 34012,
+      "path": "merge-audit/active-inputs.json.gz",
+      "sha256": "03de6cd347ab21d97da04e9103f25e6eab359c73197e0e74f173650f79fdba5e",
+      "sourceBytes": 353157,
+      "sourcePath": ".obj/wasm/merge-audit/active-inputs.json",
+      "sourceSha256": "f64181a1ccf91984e9e8b136771f93f49adb50bd2b717d28d1c165fc42fb1daf"
+    },
+    {
+      "bytes": 1464,
+      "path": "merge-audit/merge-status.json.gz",
+      "sha256": "f0b0d5af9aa0776ed88c2ed0a3966261a63940bab843414fe410d738572b43fb",
+      "sourceBytes": 6444,
+      "sourcePath": ".obj/wasm/merge-audit/merge-status.json",
+      "sourceSha256": "ef52982c67f81574b2e9720ee8d2f75083ac48e7989ebe5d46ea59e34c47027f"
+    },
+    {
+      "bytes": 521,
+      "path": "merge-audit/current-main-ci.json.gz",
+      "sha256": "5427f50c6e48c193abc9f41a0196ff31383a6ef64670da7a7488e09c9862e6a5",
+      "sourceBytes": 2485,
+      "sourcePath": ".obj/wasm/merge-audit/current-main-ci.json",
+      "sourceSha256": "4d1b8332c576ea552c7844c208faf660b2b8db5118928bb81d4e5cd27d88a2e1"
+    }
+  ],
+  "github": {
+    "artifactCreatedAt": "2026-11-30T15:45:53Z",
+    "artifactExpiresAt": "2027-02-28T15:40:49Z",
+    "artifactId": 15396155856,
+    "artifactName": "ack-wasm-cpm-92e02dc9ebf543ce99da16be6b301eb18b668cb1",
+    "jobs": [
+      {
+        "conclusion": "success",
+        "id": 141968622314,
+        "name": "multi-language-cpm",
+        "status": "completed"
+      }
+    ],
+    "repository": "CrispStrobe/ack",
+    "runId": 46453096033,
+    "runUrl": "https://github.com/CrispStrobe/ack/actions/runs/46453096033"
+  },
+  "guardQualifications": {
+    "cpmFiles": {
+      "cells": 18,
+      "retainedProgramsVerified": 2,
+      "status": "passed"
+    },
+    "optimizerBinaryOutput": {
+      "binaryOutputsAndRoundtripsVerified": 8,
+      "cells": 4,
+      "negativeControlsRejected": 2,
+      "status": "passed"
+    }
+  },
+  "helperReproduction": {
+    "commands": [
+      "python3 .obj/wasm/remote-ci-main92/compare-revisions.py",
+      "python3 .obj/wasm/remote-ci-main92/verify-artifact.py"
+    ],
+    "inputs": "Download the outer Actions artifacts for bf7e (15394180477) and main92 (15396155856), verify their recorded SHA-256 values, extract into remote-ci-final/artifact and remote-ci-main92/artifact, and extract each inner compiler ZIP into that directory sibling inner-extracted. Restore bf7e verification.json from final/remote-ci/verification.json.",
+    "layout": "Restore helpers/compare-final-packages.py to .obj/wasm/compare-final-packages.py and the other two helpers to .obj/wasm/remote-ci-main92/. Restore downloaded metadata/verification records and extracted artifact trees to their sourcePath layouts recorded here. The helper paths are intentionally preserved verbatim.",
+    "outputs": "The helpers write comparison/verification JSON in the restored .obj layout; they do not modify package or executable inputs.",
+    "workingDirectory": "Repository root with both recorded source commits available."
+  },
+  "innerZip": {
+    "buildReceiptIdentityMatches": true,
+    "bytes": 949595,
+    "crcStatus": "passed",
+    "entries": 35,
+    "path": ".obj/wasm/remote-ci-main92/artifact/wasm/ack-wasm-cpm.zip",
+    "sha256": "ae183156ff90773f079b011a3fbeac4f954c709b269f31b71edb895f6b289540"
+  },
+  "mergeAudit": {
+    "activeChangedPaths": [],
+    "activeSourceBlobDifferences": [],
+    "allGreenBeforePR43Merge": false,
+    "changedPaths": 61,
+    "interpretation": "PR48 changes no active CP/M/Wasm source inputs in the recorded graph. PLATS=cpm and +compiler selection exclude added i51 platforms; new files change repository-wide provenance and require current-main receipts. This is an input-closure review, not a substitute for current-main executable qualification.",
+    "scope": "Native Ninja transitive inputs for all12 hosted stages, all packaged CP/M filesystem files, and the CP/M execution oracle; unchanged global build controls and Wasm glue checked separately.",
+    "trackedSourceInputs": 1339,
+    "transitiveInputs": 4357
+  },
+  "outerZip": {
+    "bytes": 3036781,
+    "crcStatus": "passed",
+    "entries": 324,
+    "githubIdentityMatches": true,
+    "path": ".obj/wasm/remote-ci-main92/artifact-15396155856.zip",
+    "sha256": "7a4422bea6ac6ef62cfc69146dd47842ad7c76438dfa44ce3dbf631483528722"
+  },
+  "package": {
+    "bytes": 3021738,
+    "fileCount": 35,
+    "virtualFileCount": 68
+  },
+  "preservationRecheck": {
+    "apiExecutableFiles": 87,
+    "editorDownloadFiles": 21,
+    "packageFiles": 35,
+    "programsRerun": false,
+    "status": "sizes-and-sha256-matched-verified-receipts"
+  },
+  "schemaVersion": 1,
+  "scope": "Separately rebuilt and qualified integrated-main92 Wasm artifact. Earlier bf7e local/CI and Windows synthetic-checkout receipts retain their original boundaries. Full native CI and closing delivery gates remain pending.",
+  "source": {
+    "changedPaths": [],
+    "dirty": false,
+    "repository": "https://github.com/CrispStrobe/ack",
+    "revision": "92e02dc9ebf543ce99da16be6b301eb18b668cb1",
+    "sourceFileCount": 7882,
+    "sourceTreeSha256": "e2b85c24571b0c16f96c11974bbc5b8a97fc653f5767981060e0869f826d870f"
+  },
+  "status": "passed-wasm-scope"
+}

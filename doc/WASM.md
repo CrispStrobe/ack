@@ -18,23 +18,27 @@ A separate application harness exercises actual Compile/Cancel/Download UI
 interactions in Chromium, Firefox and WebKit with independently recorded engine
 results. The
 [continuation report](WASM-LANGUAGES-2026-11-30.md) records its exact
-qualification state, repairs and remaining boundaries. Candidate `bf7e6db1`
+qualification state, repairs and remaining boundaries. Integrated main `92e02dc9`
 passes the complete 29-cell/62-control Node/Chromium API gate and the narrower
-Chromium/Firefox/WebKit editor gates. Its downloaded Wasm package is verified;
-full native CI and final main/default promotion remain separate pending gates.
+Chromium/Firefox/WebKit editor gates. Its downloaded Wasm package is verified.
+It has its own source-bound qualification and verified download, separate from
+the earlier `bf7e6db1` implementation. Full native CI and closing documentation
+remain separate pending gates.
 
 ## Download and embed the compiler package
 
 For the current four-language package, open the successful
-[Wasm workflow run](https://github.com/CrispStrobe/ack/actions/runs/46448256014)
-and download `ack-wasm-cpm-bf7e6db1a4ebab67bbb30ba2effad095098b6c16` from its
+[Wasm workflow run](https://github.com/CrispStrobe/ack/actions/runs/46453096033)
+and download `ack-wasm-cpm-92e02dc9ebf543ce99da16be6b301eb18b668cb1` from its
 Artifacts section. Extract the outer Actions archive, then extract its inner
 `wasm/ack-wasm-cpm.zip` into an application asset directory. The
 [continuation report](WASM-LANGUAGES-2026-11-30.md) records the verified
 download/package identities and distinguishes this completed Wasm gate from
-the still-pending full native CI and branch promotion. The inner compiler ZIP
-is **949,600 bytes**, SHA-256
-`b252348795967ccd769a4df69d52e987880327730443430b18192bc69ede0194`.
+the still-pending full native CI and closing documentation. This download
+is bound to integrated main `92e02dc9`; the report preserves the earlier
+implementation package separately. The inner compiler ZIP
+is **949,595 bytes**, SHA-256
+`ae183156ff90773f079b011a3fbeac4f954c709b269f31b71edb895f6b289540`.
 It contains 35 package files totaling 3,021,738 bytes and 68 virtual
 target-installation files. The package layout and existing C request shape remain
 compatible. The language-selection interface and `language` result field below

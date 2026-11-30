@@ -13,7 +13,7 @@ use.** Lane E now hosts C, Pascal, Modula-2 and ACK BASIC through the existing
 `ack` driver, targeting CP/M at `-O0` and `-O1`. The
 [four-language continuation](doc/WASM-LANGUAGES-2026-11-30.md) records the
 candidate's exact source, package and delivery status. The hosted-compiler CI
-gate at `bf7e6db1` passes 29 cells in each of native ACK, Node and Chromium: 87
+gate at integrated main `92e02dc9` passes 29 cells in each of native ACK, Node and Chromium: 87
 expected-output executions, 58 hosted/native byte comparisons, and 62 API
 controls in each JavaScript host. These are fixed-fixture results, not
 language-wide conformance or equivalence guarantees for arbitrary programs.
@@ -22,9 +22,16 @@ diagnostics and downloads in Chromium, Firefox and WebKit; its narrower
 single-source `-O0` results are recorded per engine. The verified downloaded
 package passes the 18 CP/M file controls and binary-output regressions for both
 EM optimizers. All 34 non-manifest distribution files and 68 decoded target
-payloads match the independently built local package; manifest provenance and
-ZIP hashes differ. Full native CI and final main/default promotion remain
-pending. Offline startup and
+payloads match the separately qualified `bf7e6db1` CI package; that earlier
+implementation also has its own local/CI comparison. Manifest provenance and
+ZIP hashes differ. PR #43 was merged externally at 15:40:48 UTC as
+`2a5a8d25`, while full native gates were still pending; its Git tree is
+identical to `bf7e6db1`. PR #48 then merged as `92e02dc9`, creating a newer
+source boundary. Its Wasm run `46453096033` passed and the downloaded artifact,
+retained executables and editor downloads were independently verified. This
+is not an all-green-before-merge result.
+Full native CI, closing documentation and default-branch reconciliation remain
+open. Offline startup and
 mobile/browser-webview qualification remain open. The
 [Wasm architecture and API guide](doc/WASM.md) defines the supported interface.
 
@@ -39,7 +46,7 @@ has a separate integrated-source qualification.
 Node 22.16.0 and Chromium 145.0.7632.6 produce 14 hosted artifacts identical
 to their native references. All 21 native and hosted programs pass the
 expected-output CP/M runner gate, and both JavaScript hosts pass 28 API controls.
-Finish the current source's required CI and promotion gate, then continue with
+Finish the integrated source's required CI and closing documentation gate, then continue with
 the remaining application/browser and offline qualification before unrelated
 native distribution or numerical-compatibility work.
 Broader A4 repairs and B3 distribution work remain open; they do not block
@@ -459,9 +466,10 @@ no browser support claim based solely on compiling individual C sources.
 - [x] Compare pilot output/behavior with the native compiler on fixed fixtures.
 - [x] Extend that comparison to Pascal, Modula-2 and ACK BASIC with their own
   target startup/runtime data. The [continuation](doc/WASM-LANGUAGES-2026-11-30.md)
-  records the 29-cell native/Node comparison at `bf7e6db1`, scoped CP/M repairs
-  and verified Wasm distribution. Full native CI and final branch promotion
-  retain their own pending gates.
+  records the 29-cell native/Node comparisons at `bf7e6db1` and integrated main
+  `92e02dc9`, scoped CP/M repairs and both verified Wasm distributions. The report separately records the external
+  PR #43 merge before full native completion and the newer PR #48 source.
+  Full native CI and closing documentation retain their own pending gates.
 
 **Historical C qualification evidence:** the [report](doc/WASM-2026-11-30.md)
 separates the
@@ -509,15 +517,17 @@ compiler and target runtime, and packaging is reproducible.
 - [ ] Extend measured browser/application qualification to mobile devices and
   embedded webviews, and qualify disconnected/offline startup.
 
-**Four-language evidence:** `bf7e6db1` passes the complete
+**Four-language evidence:** integrated main `92e02dc9` passes the complete
 29-cell/62-control API suite in Node and Chromium and the separate editor gate
 in Chromium, Firefox and WebKit. The editor gate selects one single-source
 fixture per language at `-O0`, then repeats downloads after cancellation, diagnostics and page
 reload. Its seven checked downloads per engine do not substitute for the full
 API suite in Firefox or WebKit. The
 [continuation report](doc/WASM-LANGUAGES-2026-11-30.md) records the downloaded
-Wasm artifact and independent local/CI content comparison, preserves earlier
-failed checkpoints, and keeps full native CI and final promotion separate.
+Wasm artifact and cross-revision content comparison with the independently
+qualified `bf7e6db1` implementation, preserves earlier
+failed checkpoints, and separates full native CI, observed merge timing and
+closing documentation.
 Desktop Playwright WebKit
 does not establish Safari, iOS or embedded-webview support.
 
@@ -725,7 +735,7 @@ capabilities as supported.
 | M0: reviewed foundation — complete | A1–A3, B1 | Audit fixes and plan on remote main; applicable CI green at `f0a71544`; closing documentation checked; remaining limits recorded |
 | M1: usable native distribution | B2–B3, C1–C2 | Verified downloadable packages and catalog; install/relocation checks; controlled first release |
 | M2: trustworthy language routes | C3, D1–D2 | Fresh stage-separated qualification and reproducible corpus baselines |
-| M3: local browser compilation — four-language Wasm gate passed, final promotion pending, broader milestone open | E1–E3 | [Four-language continuation](doc/WASM-LANGUAGES-2026-11-30.md): `bf7e6db1` passes the 29-cell/62-control Node/Chromium API and narrower Chromium/Firefox/WebKit editor gates; the downloaded Wasm package is verified. Full native CI and final main/default promotion remain pending. Mobile/webview and offline gates remain open; historical evidence keeps its original revisions. |
+| M3: local browser compilation — four-language Wasm gate passed, closing delivery gates pending, broader milestone open | E1–E3 | [Four-language continuation](doc/WASM-LANGUAGES-2026-11-30.md): integrated main `92e02dc9` passes the 29-cell/62-control Node/Chromium API and narrower Chromium/Firefox/WebKit editor gates; its downloaded package is verified separately from `bf7e6db1`. PR #43 merged externally before full native completion. Native CI, closing documentation and default-branch reconciliation remain open. Mobile/webview and offline gates remain open. |
 | M4: one new machine and shared API | G1–G2, H1 | Reproducible Uno/Pico cross-project feasibility and one independently qualified ACK route with cross-language console/timing ABI |
 | M5: additional shared board families (conditional) | G3, H2 | Concrete board selection, new ACK runtime/ABI evidence and scoped executable/physical checks; logical simulation is not firmware |
 | Research gates | F1–F2 | Explicit decision records and separately tested EM/Wasm capabilities |

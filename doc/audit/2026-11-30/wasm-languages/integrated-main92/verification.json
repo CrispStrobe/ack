@@ -1,0 +1,240 @@
+{
+  "apiQualification": {
+    "actualHostedNativeByteComparisons": 58,
+    "additionalNegativeComVerified": 1,
+    "caseInputSha256": "a94a63e5236b2d5da0ee72321bd804ecad83022c6730d54bb6d967d2f27afc1f",
+    "groups": {
+      "chromium": {
+        "artifactsVerified": 29,
+        "controlsPassed": 62,
+        "engine": {
+          "name": "chromium",
+          "playwrightVersion": "1.58.0",
+          "version": "145.0.7632.6"
+        },
+        "languageCounts": {
+          "basic": 8,
+          "c": 9,
+          "modula2": 6,
+          "pascal": 6
+        },
+        "recordedExecutionsVerified": 29,
+        "status": "passed"
+      },
+      "native": {
+        "artifactsVerified": 29,
+        "languageCounts": {
+          "basic": 8,
+          "c": 9,
+          "modula2": 6,
+          "pascal": 6
+        },
+        "recordedExecutionsVerified": 29,
+        "status": "passed"
+      },
+      "node": {
+        "artifactsVerified": 29,
+        "controlsPassed": 62,
+        "engine": {
+          "arch": "x64",
+          "name": "node",
+          "platform": "linux",
+          "version": "v22.16.0"
+        },
+        "languageCounts": {
+          "basic": 8,
+          "c": 9,
+          "modula2": 6,
+          "pascal": 6
+        },
+        "recordedExecutionsVerified": 29,
+        "status": "passed"
+      }
+    },
+    "oracleControlsRejected": 2,
+    "recordedExecutionsVerified": 87,
+    "retainedArtifacts": {
+      "fileCount": 87,
+      "sha256": "7707be46da508422c32cb7b946e975cc87f7492f230db40d439f3739163cb4c5"
+    },
+    "status": "passed"
+  },
+  "ciPackage": {
+    "completeFileCount": 35,
+    "completeInventorySha256": "263414b0d875bd579fd39968fe98c04b673d739db7929b848d2790bb93972e6c",
+    "directory": ".obj/wasm/remote-ci-main92/inner-extracted",
+    "manifestSha256": "b196a63ac3ebfe26d327ff2e9752eaf4d8bb767edbb2647fc1a8ad5470ea1339",
+    "receiptInventoriesVerified": 4,
+    "uploadedDirectoryMatchesInnerZip": true
+  },
+  "crossRevisionComparison": {
+    "manifestDifferenceCategories": {
+      "canonicalArchiveNativeHash": 7,
+      "nativeBuildHash": 1,
+      "sourceIdentity": 3
+    },
+    "manifestDifferenceCount": 11,
+    "nonManifestFilesIdentical": 34,
+    "referenceRevision": "bf7e6db1a4ebab67bbb30ba2effad095098b6c16",
+    "referenceZip": {
+      "bytes": 949600,
+      "path": "/tmp/ack-wasm-42f033f4b655/.obj/wasm/remote-ci-final/artifact/wasm/ack-wasm-cpm.zip",
+      "sha256": "b252348795967ccd769a4df69d52e987880327730443430b18192bc69ede0194"
+    },
+    "report": {
+      "bytes": 48025,
+      "path": ".obj/wasm/remote-ci-main92/cross-revision-comparison.json",
+      "sha256": "9a4a54a4c29f22eb3fdd18acce9b0a1fb008464eeacbbe6acc96d1a34f10ada8"
+    },
+    "status": "passed",
+    "targetPayloadFilesIdentical": 68,
+    "zipReproducibilityClaimed": false
+  },
+  "embeddingQualification": {
+    "actualNativeByteComparisons": 21,
+    "downloadInventorySha256": "3e42f1100e09b954ef956f7103e9a6fda92ee4f78801ee7f6f983e1249c7f3aa",
+    "downloadsVerified": 21,
+    "engines": {
+      "chromium": {
+        "controlsPassed": 4,
+        "downloadsVerified": 7,
+        "engine": {
+          "name": "chromium",
+          "playwrightVersion": "1.58.0",
+          "version": "145.0.7632.6"
+        },
+        "forbiddenRequests": 0,
+        "nativeByteComparisons": 7,
+        "offlineModeTested": false,
+        "pageErrors": 0,
+        "status": "passed",
+        "workers": 9
+      },
+      "firefox": {
+        "controlsPassed": 4,
+        "downloadsVerified": 7,
+        "engine": {
+          "name": "firefox",
+          "playwrightVersion": "1.58.0",
+          "version": "146.0.1"
+        },
+        "forbiddenRequests": 0,
+        "nativeByteComparisons": 7,
+        "offlineModeTested": false,
+        "pageErrors": 0,
+        "status": "passed",
+        "workers": 9
+      },
+      "webkit": {
+        "controlsPassed": 4,
+        "downloadsVerified": 7,
+        "engine": {
+          "name": "webkit",
+          "playwrightVersion": "1.58.0",
+          "version": "26.0"
+        },
+        "forbiddenRequests": 0,
+        "nativeByteComparisons": 7,
+        "offlineModeTested": false,
+        "pageErrors": 0,
+        "status": "passed",
+        "workers": 9
+      }
+    },
+    "status": "passed"
+  },
+  "github": {
+    "artifactCreatedAt": "2026-11-30T15:45:53Z",
+    "artifactExpiresAt": "2027-02-28T15:40:49Z",
+    "artifactId": 15396155856,
+    "artifactName": "ack-wasm-cpm-92e02dc9ebf543ce99da16be6b301eb18b668cb1",
+    "jobs": [
+      {
+        "conclusion": "success",
+        "id": 141968622314,
+        "name": "multi-language-cpm",
+        "status": "completed"
+      }
+    ],
+    "repository": "CrispStrobe/ack",
+    "runId": 46453096033,
+    "runUrl": "https://github.com/CrispStrobe/ack/actions/runs/46453096033"
+  },
+  "guardQualifications": {
+    "cpmFiles": {
+      "cells": 18,
+      "retainedProgramsVerified": 2,
+      "status": "passed"
+    },
+    "optimizerBinaryOutput": {
+      "binaryOutputsAndRoundtripsVerified": 8,
+      "cells": 4,
+      "negativeControlsRejected": 2,
+      "status": "passed"
+    }
+  },
+  "innerZip": {
+    "buildReceiptIdentityMatches": true,
+    "bytes": 949595,
+    "crcStatus": "passed",
+    "entries": 35,
+    "path": ".obj/wasm/remote-ci-main92/artifact/wasm/ack-wasm-cpm.zip",
+    "sha256": "ae183156ff90773f079b011a3fbeac4f954c709b269f31b71edb895f6b289540"
+  },
+  "outerZip": {
+    "bytes": 3036781,
+    "crcStatus": "passed",
+    "entries": 324,
+    "githubIdentityMatches": true,
+    "path": ".obj/wasm/remote-ci-main92/artifact-15396155856.zip",
+    "sha256": "7a4422bea6ac6ef62cfc69146dd47842ad7c76438dfa44ce3dbf631483528722"
+  },
+  "receipts": {
+    "api": {
+      "bytes": 767705,
+      "path": ".obj/wasm/remote-ci-main92/artifact/wasm/check/qualification.json",
+      "sha256": "00cebc294e4f3e9ab41862ee1c0c29de9237d2826d37347b02926d1472f77f80"
+    },
+    "build": {
+      "bytes": 477171,
+      "path": ".obj/wasm/remote-ci-main92/artifact/wasm/build-receipt.json",
+      "sha256": "6b47d23152d580c4b457798b57a65c9b380a4b1b9ed00116ce6709fb33e9dcb6"
+    },
+    "cpm-files": {
+      "bytes": 22944,
+      "path": ".obj/wasm/remote-ci-main92/artifact/wasm/cpm-files/qualification.json",
+      "sha256": "170805044d115c9f0f88ea9a296ff18814fdc3143bf272f0e0f1b0c40c6e363c"
+    },
+    "em-opt-binary": {
+      "bytes": 17181,
+      "path": ".obj/wasm/remote-ci-main92/artifact/wasm/em-opt-binary/qualification.json",
+      "sha256": "61f5fecb622ebd1fe90f6b67338195bd54ea0de4b1aefb48beb78deb745cf8fe"
+    },
+    "embedding-chromium": {
+      "bytes": 42526,
+      "path": ".obj/wasm/remote-ci-main92/artifact/wasm/embedding/chromium/qualification.json",
+      "sha256": "96af7515007d93fc4c5378dec2f92ff4cc5a3150238c7653bc446de0e08c8b03"
+    },
+    "embedding-firefox": {
+      "bytes": 29291,
+      "path": ".obj/wasm/remote-ci-main92/artifact/wasm/embedding/firefox/qualification.json",
+      "sha256": "fec959596fba2041ac567511aec5222619ddc49d0b2f97bd42b1dad6912c8fc9"
+    },
+    "embedding-webkit": {
+      "bytes": 42516,
+      "path": ".obj/wasm/remote-ci-main92/artifact/wasm/embedding/webkit/qualification.json",
+      "sha256": "e3eec23398d66e3c84d0416b3a6492880bc760680f3edff9a9603790d3ed30df"
+    }
+  },
+  "schemaVersion": 1,
+  "source": {
+    "changedPaths": [],
+    "dirty": false,
+    "repository": "https://github.com/CrispStrobe/ack",
+    "revision": "92e02dc9ebf543ce99da16be6b301eb18b668cb1",
+    "sourceFileCount": 7882,
+    "sourceTreeSha256": "e2b85c24571b0c16f96c11974bbc5b8a97fc653f5767981060e0869f826d870f"
+  },
+  "status": "passed",
+  "verificationMethod": "Read-only validation of downloaded bytes, inventories and retained execution/browser records; downloaded programs were not rerun."
+}

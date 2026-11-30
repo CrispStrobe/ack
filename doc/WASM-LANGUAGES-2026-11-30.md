@@ -3,19 +3,25 @@
 ## Status and scope
 
 The four-language compiler, expanded regression oracle and desktop editor
-harness pass the Wasm gate at
-`bf7e6db1a4ebab67bbb30ba2effad095098b6c16`. The downloaded CI artifact contains
+harness pass the Wasm gate at integrated main
+`92e02dc9ebf543ce99da16be6b301eb18b668cb1`. The downloaded CI artifact contains
 87 checked native/Node/Chromium executables, 58 exact hosted/native byte
 comparisons and 62 API controls per JavaScript host. Separate Chromium,
 Firefox and WebKit editor gates pass 21 checked downloads in total. The
 18 CP/M file controls and both EM optimizers' binary-output regressions also
-pass in that Wasm workflow. Full native CI and final main/default promotion
-remain pending in the [final qualification record](#final-qualification-record).
+pass in that Wasm workflow. PR #43 was merged externally before the remaining
+native gates completed; PR #48 then created a newer source boundary. Full
+native CI and closing delivery gates remain pending. The
+[final qualification record](#final-qualification-record) preserves the
+`bf7e6db1` results, and [integrated results](#integrated-results) records the
+actual merge timing and separate current-main verification.
 
-The local and CI builds produce identical bytes for all 34 non-manifest
-distribution assets and all 68 decoded target files. Their manifests retain
-different host-build provenance, and their ZIP hashes differ; this result does
-not claim ZIP or general cross-host reproducibility. The Windows optimizer
+The integrated-main package has identical bytes to the separately qualified
+`bf7e6db1` CI package for all 34 non-manifest distribution assets and all 68
+decoded target files. The earlier implementation also has its own local/CI
+comparison. The manifests preserve their different source/build provenance,
+and ZIP hashes differ; these results do not claim ZIP or general cross-host
+reproducibility. The Windows optimizer
 repair and stable build-input ordering were saved at `f7a4fbf3d` before the
 final integration. Earlier successful and failed checkpoint evidence is
 preserved separately in the qualification history below.
@@ -203,7 +209,7 @@ binds the candidate, actual checkout and computed current-main merge trees.
 The archive contains the optimizer outputs, not the Windows source checkout
 or staged executables, so download verification cannot independently
 recompute those source/tool inventories. This completes the scoped actual
-Windows repair gate; full native CI and branch promotion remain pending.
+Windows repair gate; full native CI and closing documentation remain pending.
 
 ### Stable build-input enumeration
 
@@ -306,7 +312,8 @@ relabeled as the follow-up source package after the new fixes.
 
 ### Final qualification record
 
-The frozen candidate is `bf7e6db1a4ebab67bbb30ba2effad095098b6c16`, Git tree
+This implementation qualification is bound to
+`bf7e6db1a4ebab67bbb30ba2effad095098b6c16`, Git tree
 `9b9fa305db06e2c45174af84fef7885d01496d32`. It includes the Windows and
 ordering repairs and the concurrent-source integration described above.
 The fresh local and remote build/qualification receipts identify a clean 7,840-file
@@ -316,7 +323,8 @@ The [local preservation index](audit/2026-11-30/wasm-languages/final/local/index
 records that source, every retained local receipt/log hash and the package
 identity. The [remote preservation index](audit/2026-11-30/wasm-languages/final/remote-ci/index.json)
 binds the independently downloaded artifact and its successful Wasm records to
-the same source. Full native CI and branch promotion remain separate gates.
+the same source. Full native CI and closing documentation remain separate
+gates; the actual external merge is recorded below.
 
 | Required gate | Fresh local result at `bf7e6db1` | Remote final-source result |
 | --- | --- | --- |
@@ -330,7 +338,7 @@ the same source. Full native CI and branch promotion remain separate gates.
 | Required native and Wasm workflow/job matrix | Local checks do not establish CI completion | Wasm run/job and actual Windows job passed; full native CI pending |
 | Source/package verification | Passed for the local extracted package | Passed for downloaded outer/inner ZIPs and all extracted package files |
 | Local/CI package-content comparison | All 34 non-manifest assets and 68 decoded target files identical | Passed; remaining manifest differences attributed, ZIP hashes differ |
-| Remote main/default integration or auto-merge | Not a local gate | Pending |
+| Remote main integration and closing delivery | Not a local gate | PR #43 merged externally as `2a5a8d25` at 15:40:48 UTC while native gates were pending; default-branch reconciliation and closing documentation remain open |
 
 The [fresh local API receipt](audit/2026-11-30/wasm-languages/final/local/qualification.json.gz)
 uses Node 22.16.0 and Chromium 156.0.8078.79 with Playwright 1.62.0. Separate
@@ -402,8 +410,97 @@ The [API guide](WASM.md#regression-oracle-and-promotion-gate) gives the
 reproduction commands and separates the complete API suite from the smaller
 editor gate. The optimizer regression additionally checks both `em_opt` and
 `em_opt2` ordinary and `-L` output, each with filename and stdin inputs and
-binary payload controls. Full native CI conclusions and the final branch
-promotion result will be added here before claiming the complete delivery gate.
+binary payload controls. Full native CI conclusions and the closing
+documentation/default-branch results will be added before claiming the
+complete delivery gate. They do not change the earlier external merge timing.
+
+### Integrated results
+
+An external actor merged [PR #43](https://github.com/CrispStrobe/ack/pull/43)
+at **15:40:48 UTC on 2026-11-30** as
+`2a5a8d2520d2a7b24d4d4591ccaecf62e7b08999`, while the remaining native gates
+were still pending. Its Git tree,
+`9b9fa305db06e2c45174af84fef7885d01496d32`, is exactly the qualified
+`bf7e6db1` tree. The merge preceded completion of the full gate; it is not an
+all-green-before-merge result. Existing local, Wasm and Windows receipts remain
+unchanged and retain their original source/provenance boundaries.
+The preserved [merge-status snapshot](audit/2026-11-30/wasm-languages/integrated-main92/merge-audit/merge-status.json.gz)
+explicitly records `allGreenBeforePR43Merge: false`, including the queued or
+incomplete native gates observed after the merge.
+
+[PR #48](https://github.com/CrispStrobe/ack/pull/48) then merged as
+`92e02dc9ebf543ce99da16be6b301eb18b668cb1`, Git tree
+`fc89421c727e800c2379e61961444dcfc3d35f69`. It adds the `mcs51`, `stc89` and
+`stc15w` platform definitions and related MCS-51/ROM-constant work. This is a
+newer source boundary. The README's 21-platform table records source
+inventory; the CP/M Wasm checks do not establish those new platforms' runtime
+or hardware qualification.
+
+The current-main
+[Wasm run 46453096033](https://github.com/CrispStrobe/ack/actions/runs/46453096033)
+and job `141968622314` passed. Artifact `15396155856`, named
+`ack-wasm-cpm-92e02dc9ebf543ce99da16be6b301eb18b668cb1`, was downloaded and
+independently verified against its own source, build and qualification records.
+Its clean 7,882-file source tree has SHA-256
+`e2b85c24571b0c16f96c11974bbc5b8a97fc653f5767981060e0869f826d870f`.
+The [preservation index](audit/2026-11-30/wasm-languages/integrated-main92/index.json),
+[GitHub metadata](audit/2026-11-30/wasm-languages/integrated-main92/github-metadata.json)
+and [download verification](audit/2026-11-30/wasm-languages/integrated-main92/verification.json)
+keep this result separate from the `bf7e6db1` implementation package.
+
+| Integrated-main result | Status |
+| --- | --- |
+| Source revision | Clean `92e02dc9ebf543ce99da16be6b301eb18b668cb1`; source-tree hash recorded above |
+| Wasm workflow | Run `46453096033`, job `141968622314`: passed |
+| Native/Node/Chromium artifacts and execution records | Passed: 29 per host, all 87 retained executables verified, 58 exact hosted/native comparisons |
+| API controls | Passed: 62 each in Node and Chromium |
+| Chromium/Firefox/WebKit editor gates | Passed separately: 7 verified downloads, 4 controls and 9 workers per engine |
+| Native file and optimizer controls in the Wasm workflow | Passed: 18 CP/M cells; 4 optimizer cells, 8 ordinary/library outputs with round trips, 2 rejected corruptions |
+| Downloaded artifact and inner ZIP | Passed: hashes, inventories and retained-output checks |
+| Comparison with the separately qualified `bf7e6db1` CI package | All 34 non-manifest assets and 68 decoded target payloads byte-identical; manifest differences attributed; ZIP hashes differ |
+| Full native CI | Pending |
+| Closing documentation and default-branch reconciliation | Pending; kept separate from the already completed external PR #43/#48 merges |
+
+| Integrated-main remote artifact | Bytes | SHA-256 |
+| --- | ---: | --- |
+| Outer GitHub Actions artifact ZIP | 3,036,781 | `7a4422bea6ac6ef62cfc69146dd47842ad7c76438dfa44ce3dbf631483528722` |
+| Inner compiler `ack-wasm-cpm.zip` | 949,595 | `ae183156ff90773f079b011a3fbeac4f954c709b269f31b71edb895f6b289540` |
+
+The extracted package contains 35 files totaling 3,021,738 bytes and 68
+virtual target-installation files. Its
+[manifest](audit/2026-11-30/wasm-languages/integrated-main92/package-manifest.json),
+[build receipt](audit/2026-11-30/wasm-languages/integrated-main92/build-receipt.json.gz)
+and [API receipt](audit/2026-11-30/wasm-languages/integrated-main92/qualification.json.gz)
+identify this integrated source directly. The API engines are Node 22.16.0
+and Chromium 145.0.7632.6, with Playwright 1.58.0. Editor receipts separately
+record
+[Chromium 145.0.7632.6](audit/2026-11-30/wasm-languages/integrated-main92/embedding-chromium.json.gz),
+[Firefox 146.0.1](audit/2026-11-30/wasm-languages/integrated-main92/embedding-firefox.json.gz)
+and [WebKit 26.0](audit/2026-11-30/wasm-languages/integrated-main92/embedding-webkit.json.gz).
+All three have zero forbidden requests and zero page errors. The
+[CP/M file](audit/2026-11-30/wasm-languages/integrated-main92/cpm-files.json.gz)
+and [optimizer](audit/2026-11-30/wasm-languages/integrated-main92/em-opt-binary.json.gz)
+receipts retain their own regression outcomes. Download verification and
+preservation checked retained bytes and execution records; they did not rerun
+the downloaded programs.
+
+The [active-input review](audit/2026-11-30/wasm-languages/integrated-main92/merge-audit/active-closure-review.json.gz)
+finds that none of PR #48's 61 changed paths intersects the recorded CP/M/Wasm
+dependency graph's 1,339 tracked source inputs or its 4,357 total transitive
+inputs. The active source blobs and separately checked global controls are
+unchanged. Its [full input inventory](audit/2026-11-30/wasm-languages/integrated-main92/merge-audit/active-inputs.json.gz)
+preserves the graph/source identities and paths. That review explains why the
+new MCS-51 work does not affect the selected route; it does not replace the
+fresh integrated-source execution gate.
+
+The separate [cross-revision package comparison](audit/2026-11-30/wasm-languages/integrated-main92/cross-revision-comparison.json.gz)
+validates each package against its own clean revision before comparing their
+bytes. Its eleven manifest differences comprise three source-identity fields,
+seven raw native archive hashes with identical packaged canonical archives,
+and one native toolchain inventory hash. All 34 distributed assets and 68
+decoded target files are identical; neither source-tree identity nor full ZIP
+identity is claimed. The preserved comparison/verification helpers and their
+reproduction layout are listed in the integrated-main preservation index.
 
 ## Boundaries
 
