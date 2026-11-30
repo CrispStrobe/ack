@@ -12,12 +12,21 @@
 #include <m2_traps.h>
 #include <signal.h>
 #include "libm2.h"
+#ifdef __ACK
+#include <ack/plat.h>
+#endif
+#ifndef ACKCONF_WANT_RUNTIME_ERROR_TEXT
+#define ACKCONF_WANT_RUNTIME_ERROR_TEXT 1 /* 0: report errors by number only */
+#endif
 
 static struct errm
 {
 	int errno;
 	char* errmes;
-} errors[] = { { EARRAY, "array bound error" },
+} errors[] = {
+#if ACKCONF_WANT_RUNTIME_ERROR_TEXT
+	/* Without the table every error is reported as "error number N". */
+	           { EARRAY, "array bound error" },
 	           { ERANGE, "range bound error" },
 	           { ESET, "set bound error" },
 	           { EIOVFL, "integer overflow" },
@@ -50,6 +59,7 @@ static struct errm
 	           { M2_UUVFL, "cardinal underflow" },
 	           { M2_INTERNAL, "internal error; ask an expert for help" },
 	           { M2_UNIXSIG, "got a unix signal" },
+#endif
 	           { -1, 0 } };
 
 void catch (int trapno)

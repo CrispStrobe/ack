@@ -4,6 +4,7 @@
 #include	"debug.h"
 
 #include	<stdlib.h>
+#include	<stddef.h>
 #include	<alloc.h>
 #include	<assert.h>
 #include	<em.h>
@@ -201,7 +202,7 @@ struct type *construct_type(int fund, struct type *tp)
 
 		case T_FILE:
 			dtp->tp_align = dtp->tp_palign = word_align;
-			dtp->tp_size = dtp->tp_psize = sizeof(struct file);
+			dtp->tp_size = dtp->tp_psize = file_size();
 			break;
 
 		case T_SUBRANGE:
@@ -582,6 +583,35 @@ void TstCaseConstants(struct node *nd, struct selector *sel,
 		}
 		nd = nd->nd_next;
 	}
+}
+
+/* -B<n>: the target's Pascal file buffer length. 0 keeps the historical
+ * size, the host's sizeof(struct file); with -B the record is laid out
+ * with the target's int and pointer sizes, and the runtime for that
+ * target must be built with the same PC_BUFLEN. */
+arith file_buflen = 0;
+
+/* Size of struct file (lang/pc/include/pc_file.h) on the target:
+ * ptr, flags, fname, ufd, size, count, buflen, then the buffer. */
+arith file_size(void)
+{
+	arith off = 0;
+
+	if (!file_buflen)
+		return sizeof(struct file);
+	off = align(off, pointer_align) + pointer_size;	/* ptr */
+	off = align(off, int_align) + int_size;		/* flags */
+	off = align(off, pointer_align) + pointer_size;	/* fname */
+	off = align(off, int_align) + 4 * int_size;	/* ufd .. buflen */
+	return align(off + file_buflen, word_align);
+}
+
+/* Space for the buffer within struct file. */
+arith file_bufsize(void)
+{
+	if (!file_buflen)
+		return sizeof(struct file) - offsetof(struct file, bufadr);
+	return file_buflen;
 }
 
 arith align(arith pos, int al)

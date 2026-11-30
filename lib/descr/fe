@@ -98,7 +98,7 @@ name pc
 #range checks can only be disabled through comments
 	args \
 		-Vw{w}.{w}i{w}.{w}l{l}.{w}p{p}.{w}f{d}.{w}S{w}.{w} \
-		{PC_F?} < > {SOURCE}
+		{PC_PLAT_F?} {PC_F?} < > {SOURCE}
 	prep cond
 	rts .p
 	need .p

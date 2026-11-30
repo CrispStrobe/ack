@@ -167,6 +167,41 @@ Consequences for the DoDs below:
   language runtime and make the large items configurable for the VM
   platform. DoD: a Pascal fixture runs at level 3 within 1 KB of xdata,
   or the record states the smallest xdata size each runtime needs.
+  Measured 2026-11-30 (EM `bss`/`con`/`rom` per linked module):
+
+  | Program | Data | Largest contributors |
+  | --- | --- | --- |
+  | Pascal, `writeln` | ~2.3 KB | `output` file record 1,064 B (a fixed 1 KB buffer, `PC_BUFLEN` in `lang/pc/include/pc_file.h`, compiled into every program); runtime error messages 1,166 B (`libpascal` `catch`) |
+  | C, `printf` | ~2.2 KB | floating-point conversion tables 1,374 B (`ext_comp`), linked although em22 has no floating point; `doprnt` 612 B |
+
+  Candidate changes, cheapest first: a platform for the VM (derived from
+  em22) that sets `ACKCONF_WANT_STDIO_FLOAT 0` as the i80 platforms do;
+  numeric instead of text Pascal runtime errors there; a per-target Pascal
+  file buffer size (compiler and runtime agree on it today through one
+  header, so this needs a compiler option); and placing EM `rom` data in
+  code memory, which the e.out format does not currently distinguish from
+  initialised data.
+
+  Result (2026-11-30): a platform for the VM, `emvm` (em22 code;
+  `ACKCONF_WANT_STDIO_FLOAT 0`; `ACKCONF_WANT_RUNTIME_ERROR_TEXT 0`, which
+  reports Pascal, Modula-2 and BASIC runtime errors by number;
+  `PC_BUFLEN` 64 with the Pascal compiler's new `-B64`, which sizes file
+  records for the target instead of the host; Modula-2 `Streams` buffers
+  64 via `ACKCONF_M2_BUFSIZ`). Defaults are unchanged on every other
+  platform; `em22` keeps its full runtimes.
+
+  | Program | em22 data | emvm data | STC12 (768 B for EM) | STC15F2K60S2 (1,536 B) |
+  | --- | --- | --- | --- | --- |
+  | C, `write` | 86 | 86 | runs | runs |
+  | C, `printf` | 2,546 | 482 | — | — |
+  | Pascal | 2,174 | 192 | **runs** | runs |
+  | Modula-2 | 4,702 | 1,014 | no-mem | **runs** |
+  | ACK BASIC | 4,346 | 1,022 | no-mem | **runs** |
+
+  "Runs" = the fixture's trace matches the native z80bench build, on
+  emu8051-stc. Smallest part per language today: C and Pascal fit the
+  STC12's 1 KB of xdata; Modula-2 and BASIC need about 1 KB of data plus
+  stack, so the STC15F2K60S2 (or moving the VM's own state out of xdata).
 - M2.2 VM core: EM image in code memory, EM stack and heap in xdata,
   integer instruction set, traps reported over UART. One portable C source,
   built for the host (test runner) and with SDCC for the part. DoD: host
@@ -213,14 +248,18 @@ The main route. Split into small, separately reviewable steps.
   are lowered to direct SFR `MOV`/`SETB`/`CLR`; per-part headers define named
   macros over that range. Interrupts: platform vector table dispatches to
   fixed-name C functions with full register save. DoD: headers generated (not
-  hand-written) from the same datasheet facts the SDCC shims use; a fixture
-  per mechanism at level 3; an interrupt-driven timer fixture at level 5.
+  hand-written) from the same datasheet facts the SDCC shims use; vectors at
+  `0x03 + 8·N` as SDCC places them (PCA at `0x3B`), with Timer 0, UART and
+  PCA sources; a fixture per mechanism at level 3; an interrupt-driven timer
+  fixture at level 5.
 - **M3.5 Platform** `plat/stc12`: `boot.s` (SP, xdata clear, data init from
   code, `_main`), linker layout, Intel HEX output, `libsys` UART console.
   DoD: blink at level 5; HEX loads in the existing flashing tools unchanged.
 - **M3.6 Remaining parts**: `stc15`, `stc89`, generic `mcs51`; memory sizes
-  per part, a reduced profile for 256-byte xdata parts. DoD: per part, a
-  fixture at level 3; at least one level-5 result per family.
+  per part, a reduced profile for 256-byte xdata parts. DoD: one part table
+  agreed with stc-compiler, the lab and brickwright (they differ today), and
+  used by every ACK platform; per part, a fixture at level 3; at least one
+  level-5 result per family.
 - **M3.7 Constants in flash**: a library read path (`code_read8/16`,
   string helpers) for tables in code memory. DoD: lookup-table fixture at
   level 4.
@@ -247,9 +286,11 @@ DOS/CP-M matrix in BRICKWRIGHT-PLAN.
   converter. DoD: the documented subset assembles to the same bytes as
   sdas8051 for a fixture set.
 - **M5.2 Listings and symbols**: `as` listing with addresses and bytes; `led`
-  symbol map. DoD: a parser in stc-compiler yields the same artifact shape as
-  its SDCC `.rst`/`.cdb` parsers for a fixture; disassembly view and debugger
-  work on an ACK build.
+  symbol map. DoD: ACK builds yield the listing `{asm, lineMap, format, v:1}`
+  and the spec-004 symbols JSON (including `bw_ms`, `<task>_state`,
+  `<task>_until`) that the SDCC route produces for the same pseudocode
+  fixture; emu8051-stc and ucsim-stc load them; the debugger steps an ACK
+  build.
 - **M5.3 Keil C51 input**: the Keil translator gets an ACK output mode using
   the M3.4 convention instead of SDCC keywords. DoD: translator test suite
   passes in both modes; compile-success rate on a Keil benchmark reported
@@ -265,10 +306,12 @@ Owned outside this repository; listed for sequencing.
 
 - M6.1 stc-compiler: optional `toolchain: "ack"` for 8051/Z80 targets with
   allowlisted language field, provenance in the response, SDCC remaining
-  the default. DoD: API tests + real-compiler tests; `/health` reports the
-  ACK identity.
+  the default. DoD: the same response shape (`success`, `base64`,
+  `errors[{line, message}]`, `log`, `toolchain`) plus a size report; API
+  tests + real-compiler tests; `/health` reports the ACK identity.
 - M6.2 Brickwright: route labels and readiness generated from capability
-  data; a route enabled only at level 5.
+  data; a browser ACK build (M5.4) returns the same result shape as the
+  sdcc-wasm path; a route enabled only at level 5.
 
 ## Cross-repository responsibilities
 
