@@ -445,6 +445,17 @@ DOS/CP-M matrix in BRICKWRIGHT-PLAN.
   assembly users (directives, local labels, expressions), or provide a
   converter. DoD: the documented subset assembles to the same bytes as
   sdas8051 for a fixture set.
+  Status 2026-11-30: `scripts/sdas2ack.py` converts the documented
+  sdas8051 subset (labels incl. `::` and `n$`, `.area`, `.org`, `.globl`,
+  `.equ`/`=`, `.db`/`.dw`/`.ascii`/`.asciz`/`.ds`, sdas8051's number and
+  bit notation) and refuses anything else. `scripts/test-sdas2ack.py`
+  (CI) assembles six MIT-licensed 8051 lab programs, as Brickwright's
+  assembler lane ships them, and a feature fixture with both toolchains:
+  all byte-identical. New in the toolchain for it: AJMP/ACALL to a
+  relocatable label (relocation RELO8051A; the linker checks the 2 KB
+  page at the final address), a big-endian `.dw` in the i51 assembler,
+  and `scripts/i51-aout2ihx.py` (sections at their own bases, for .org
+  areas). Limit: AJMP/ACALL only within one .org area; at most three.
 - **M5.2 Listings and symbols**: `as` listing with addresses and bytes; `led`
   symbol map. DoD: ACK builds yield the listing `{asm, lineMap, format, v:1}`
   and the spec-004 symbols JSON (including `bw_ms`, `<task>_state`,
