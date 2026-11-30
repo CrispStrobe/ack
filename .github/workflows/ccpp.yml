@@ -24,11 +24,26 @@ jobs:
     steps:
     - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
     - name: apt
-      run: sudo apt update && sudo apt install bison flex lua5.3 libconfig-dev pkg-config python3-pip gcc-multilib qemu-user
+      run: sudo apt update && sudo apt install bison flex lua5.3 libconfig-dev pkg-config python3-pip gcc-multilib qemu-user sdcc
     - name: Python build dependencies
-      run: python3 -m pip install --target .obj/python-deps libconf==2.0.1
+      run: python3 -m pip install --target .obj/python-deps libconf==2.0.1 z80==1.2.0
     - name: make
       run: make
+    - name: z80bench parity (ACK and SDCC on a Z80 core)
+      run: >-
+        python3 scripts/z80bench-parity.py
+        --ack .obj/staging/bin/ack
+        --emu .obj/plat/z80bench/emu/+emu/emu
+        --sdcc sdcc
+        --require-all
+        --receipt .obj/z80bench-parity.json
+    - name: Upload z80bench parity receipt
+      if: always()
+      uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+      with:
+        name: z80bench-parity-${{ github.sha }}
+        path: .obj/z80bench-parity.json
+        if-no-files-found: warn
     - name: Description schema tests
       run: >-
         python3 util/ego/descr/test_schemachecker.py

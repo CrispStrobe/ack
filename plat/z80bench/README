@@ -1,0 +1,53 @@
+The z80bench platform
+=====================
+
+A bare-metal Z80 bench machine: 32 KB ROM at 0x0000, 32 KB RAM at
+0x8000, and one I/O port, port 0 (writes go to an 8-bit output latch,
+reads come from an 8-bit input buffer). This is the memory map and I/O
+contract of the `z80` target in CrispStrobe/stc-compiler, so an image
+from either toolchain runs on the same machine.
+
+Code generation is the i80 backend, as for cpm: the output is 8080 code,
+which the Z80 executes unchanged.
+
+Usage
+-----
+
+    ack -mz80bench -O -o prog.bin prog.c
+
+The result is a raw ROM image starting at 0x0000. Initialised data is
+stored straight after ROM (aslod -r) and copied to RAM by boot.s, which
+also clears BSS and points the stack at the top of RAM. Links larger than
+32 KB fail (aslod -l 32768).
+
+I/O
+---
+
+<z80bench.h> provides bench_out(), bench_in(), bench_latch() (the last
+value written; the latch itself is write-only) and bench_halt().
+
+stdout and stderr write each byte to the port-0 latch, unchanged; stdin
+reads the input buffer. A program that returns from main() halts the CPU.
+A fatal EM trap writes 0xEE to the latch and halts.
+
+Limits
+------
+
+- No floating point (as for cpm). Programs using it build, then trap at
+  run time; examples/mandelbrot.c is an example.
+- No interrupts, no timer, no files; time() returns 0.
+- 32 KB of ROM: the paranoia and startrek examples, the ACK BASIC hilo
+  example and the upstream ACK BASIC data test do not fit.
+
+Testing
+-------
+
+plat/z80bench/emu is a host runner for these images, built on the 8080
+core from plat/cpm/emu. By default it copies port-0 writes to stdout,
+which is what the plat test suite reads; -t prints one "OUT 00 xx" line
+per write instead. It stops at HALT, or fails after an instruction budget.
+
+The core, bugs and m2 test sets run on it. scripts/z80bench-parity.py
+additionally runs the fixtures in tests/parity (C, Pascal, Modula-2, ACK
+BASIC) on a Z80 core, and compares the C fixtures against SDCC -mz80
+builds with the same memory map.
