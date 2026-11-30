@@ -102,6 +102,7 @@ int jflag;
 int wflag = 0; /* don't issue warning messages */
 int Uflag = 0; /* exit status 0 on unresolved refs */
 int eof_seen;
+int archskips; /* library modules skipped as not needed */
 int mod_sizes; /* Size info in current module ok? */
 
 #define BASE (sizeof(struct lines) - sizeof(addr_u))

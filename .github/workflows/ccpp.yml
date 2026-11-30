@@ -31,12 +31,30 @@ jobs:
       run: make
     - name: Check large archive member lists
       run: python3 tests/archiver/member-list.py --runner qemu-i386
-    - name: z80bench parity (ACK and SDCC on a Z80 core)
+    - name: em_ass library selection
+      run: python3 scripts/test-em-ass-archive.py --staging .obj/staging
+    - name: Check out emu8051-stc (pinned)
+      uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      with:
+        repository: CrispStrobe/emu8051-stc
+        ref: df59238dbd557083b1270a1f8d615099431b722a
+        path: .obj/emu8051-stc
+    - name: Build the emu8051-stc runner
+      run: >-
+        cc -O2 -w -Iscripts/stc12-run -I.obj/emu8051-stc
+        -o .obj/emu8051-run scripts/stc12-run/emu8051-run.c
+        .obj/emu8051-stc/wasm_api.c .obj/emu8051-stc/core.c
+        .obj/emu8051-stc/opcodes.c .obj/emu8051-stc/disasm.c
+        .obj/emu8051-stc/stc12.c .obj/emu8051-stc/debug.c
+        .obj/emu8051-stc/checkpoint.c -lm
+    - name: z80bench and emvm parity (ACK, SDCC, em22 on the host and on an STC12)
       run: >-
         python3 scripts/z80bench-parity.py
         --ack .obj/staging/bin/ack
         --emu .obj/plat/z80bench/emu/+emu/emu
         --sdcc sdcc
+        --emvm .obj/util/emvm/+emvm/emvm
+        --emu8051-run .obj/emu8051-run
         --require-all
         --receipt .obj/z80bench-parity.json
     - name: Upload z80bench parity receipt

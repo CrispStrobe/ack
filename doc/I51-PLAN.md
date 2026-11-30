@@ -1,6 +1,6 @@
 # 8051 / STC family plan
 
-Status: 2026-11-30. M1 implemented (see M1 below); M2 onward not started.
+Status: 2026-11-30. M1 implemented; M2.1 decided (record under M2); M2.2 host and STC12 builds working (see M2.2); M2.2b onward not started.
 Companion to [BRICKWRIGHT-PLAN.md](BRICKWRIGHT-PLAN.md), which records that this
 fork has no 8051 target. This plan describes how to add one, and how to reach
 parity with what the SDCC routes in
@@ -36,6 +36,35 @@ Non-goals:
 | `plat/cpm` uses the `i80` `ncg` backend and runs on a Z80. | A Z80 bench platform is a new platform on an existing backend (M1). |
 | ACK is BSD-licensed. | A browser build can ship inside BSD/MIT applications; no separate GPL distribution as for SDCC. |
 
+## The SDCC surface to match
+
+What the STC / 8051 repositories do with or around SDCC today, surveyed
+2026-11-30, and what an ACK route must honour to be a drop-in. Repository
+names refer to the table in each repository's README ("Related
+repositories").
+
+| Area | Today (SDCC) | Where | ACK must |
+| --- | --- | --- | --- |
+| Part IDs and limits | `stc12c5a60s2`, `stc12c5a16s2`, `stc15f2k60s2`, `stc15w408as`, `stc89c52(rc)`, `mcs51`; per-part `--iram-size/--xram-size/--code-size` | stc-compiler (service), lab (Makefile), brickwright (browser table) | accept the same IDs and limits; fail an image that overflows. The three tables disagree today (e.g. `stc15w408as` xdata); reconcile before copying. |
+| Front ends | C; Keil C51 translated to SDCC dialect; block pseudocode emitting `__sfr __at`, `__sbit`, `__interrupt(N)`, `<stc12.h>`/`<8052.h>` names | stc-compiler | provide its own SFR / bit / interrupt convention (M3.4) and an emitter mode for it; Keil input via a second translator mode (M5.3) |
+| Runtime | stock SDCC crt0/gsinit, small model; interrupt vectors at `0x03 + 8·N` (PCA at `0x3B`); scheduler state (`bw_ms`, `<task>_state`, `<task>_until`) in internal RAM | SDCC; emu8051-stc spec 008; stc-compiler emitter | keep the vector table and the timer-tick / UART / PCA interrupt sources; expose the scheduler variables at known addresses |
+| Output | Intel HEX from address 0 (`packihx`), `.bin` (`makebin`), `.mem` size report | stc-compiler, lab | emit Intel HEX from 0; a size report in place of `.mem` |
+| Debug data | listing `{asm, lineMap, format, v:1}` from `.rst`; spec-004 symbols JSON from the linked `.cdb`; Z80 from `.map`/`.lst`/`.sym` | stc-compiler (`listing.py`, `stc_symtab.py`), brickwright (browser) | produce the same listing and spec-004 JSON from ACK's own listing and symbol map (M5.2). The emulators read only HEX + spec-004 JSON, never SDCC files. |
+| Response shape | `success`, `base64`, `errors[{line, message}]`, `log`, `toolchain` | stc-compiler REST | same shape, with ACK provenance (M6.1) |
+| Browser compile | SDCC 4.5.0 as WASM (four stages, `runtime.json`), byte-identical to native; driven by brickwright | sdcc-wasm, emu8051-stc (build workflow), brickwright | an ACK WASM build returning the same result shape (M5.4); being BSD it need not be distributed separately |
+| Assembler lane | `sdas8051` syntax; `.lst`/`.sym` parsed into debug stages | stc-compiler | optional: accept a documented sdas8051 subset (M5.1) |
+| Flashing | stcgal, stcbsl, WebSerial flashers | lab, stc-compiler, emu8051-stc | nothing beyond Intel HEX: flashers are toolchain-neutral |
+| Verification | HEX into emu8051-stc and ucsim-stc; differential traces; bench ledger | emu8051-stc, ucsim-stc, lab | the qualification ladder below, with both STC simulators |
+
+Versions: the hosted service builds with SDCC 4.0.0 (host glibc), the
+bench and the browser with 4.5.0. A comparison against "SDCC" must name
+the version it used; the parity receipts here record it.
+
+Can stay SDCC-only: the Keil C51 route as it stands, the sdas8051 lane and
+its parsers, the `.cdb`/`.rst`/`.mem` parsers, the sdcc-wasm distribution
+and its byte-identity acceptance, and the SDCC Z80 routes (M1 adds an ACK
+Z80 platform beside them, not in place of them).
+
 ## Qualification ladder (applies to every milestone)
 
 Same evidence rules as BRICKWRIGHT-PLAN: each level is separate evidence and a
@@ -44,9 +73,9 @@ lower level never implies a higher one.
 1. **Build** — the compiler/runtime builds in CI from a pinned commit.
 2. **Compile receipt** — fixture source hash, command, compiler identity,
    output hash.
-3. **Emulator run** — the HEX runs in an 8051 emulator (`emu8051-stc` or
-   ucsim) and its observable I/O trace (port writes, UART bytes) matches the
-   expected trace.
+3. **Emulator run** — the HEX runs on the STC models of `emu8051-stc` and
+   `ucsim-stc` and its observable I/O trace (port writes, UART bytes)
+   matches the expected trace on both.
 4. **Differential** — the same C fixture built with SDCC and with ACK produces
    the same I/O trace. This is the parity gate.
 5. **Hardware** — the HEX runs on the real part, flashed by the existing
@@ -90,10 +119,70 @@ and executes the EM image from flash.
 - M2.1 Feasibility: measure `util/int` size and its assumptions (host I/O,
   allocation, 32-bit types). Decide port vs. a minimal interpreter written
   for the 8051. DoD: a short decision record with sizes.
+
+#### M2.1 decision record (2026-11-30)
+
+**Do not port `util/int`; write a minimal interpreter for the 8051.**
+`util/int` is ~11,200 lines, has no build rule in this tree, copies the
+whole program text into `malloc`'d RAM, uses 32-bit `long` for every EM
+address and size, and keeps a shadow byte per memory byte for checking.
+None of that fits 256 B–1.75 KB of xdata. The new interpreter fixes word
+and pointer size at 2, executes the EM text in place from code memory,
+and keeps EM data, heap and stack in xdata.
+
+**Prerequisite found and fixed: `em22` linked whole libraries.** `em_ass`
+loads an archive member selectively only when the member carries a
+library message, which `em_opt` inserts under `-O -LIB`; `em22` libraries
+were built without it, so every program received all of libc. With `-LIB`,
+a second defect appeared: `em_ass` scanned each archive once, so a member
+needed only by a later member went unresolved. Both are fixed in this
+step (library-only `-O -LIB` for EM plats in `build/ack.py`; `em_ass`
+rescans an archive until a pass loads nothing new;
+`scripts/test-em-ass-archive.py` fails on the old behaviour).
+
+`em22` image sizes, from the e.out header (`text` = EM code bytes,
+`data` = initialised data and BSS):
+
+| Program | Before: file / text / data | After: file / text / data |
+| --- | --- | --- |
+| C, `write()` only (no stdio) | 40,846 / 29,454 / 8,094 | 198 / 102 / 86 |
+| C, `printf` | 40,816 / 29,432 / 8,094 | 11,371 / 7,772 / 2,546 |
+| Pascal, `writeln` | link failed | 2,605 / 1,120 / 2,174 |
+| Modula-2, `InOut` | 71,336 / 53,302 / 19,550 | 9,805 / 7,660 / 4,702 |
+| ACK BASIC, `PRINT` | 47,813 / 34,106 / 12,034 | 17,216 / 11,492 / 4,346 |
+
+Consequences for the DoDs below:
+
+- EM text fits comfortably in 60 KB of flash next to the interpreter.
+- **Data, not code, is the limit.** On `stc12c5a60s2` (1 KB xdata, before
+  any EM stack) only stdio-free C fits today. Pascal, Modula-2, BASIC and
+  `printf` need their runtime data reduced (buffers, tables) or a part
+  with more xdata; that becomes M2.2b. M2.2's Pascal fixture is therefore
+  moved to M2.2b.
+- No interpreter in the tree can run `em22` images, so the VM's host build
+  is also the first runtime check of these images. Its oracle is the native
+  `z80bench` build of the same source: identical output is required.
+
+- M2.2b Runtime data budget: measure what occupies `data` for each
+  language runtime and make the large items configurable for the VM
+  platform. DoD: a Pascal fixture runs at level 3 within 1 KB of xdata,
+  or the record states the smallest xdata size each runtime needs.
 - M2.2 VM core: EM image in code memory, EM stack and heap in xdata,
-  integer instruction set, traps reported over UART. DoD: VM + one C and one
-  Pascal fixture at level 3 on `stc12c5a60s2`; code size and xdata use
-  recorded.
+  integer instruction set, traps reported over UART. One portable C source,
+  built for the host (test runner) and with SDCC for the part. DoD: host
+  build runs a C fixture with the same output as its native `z80bench`
+  build; SDCC build runs it at level 3 on `stc12c5a60s2`; code size and
+  xdata use recorded.
+- Result (2026-11-30): `util/emvm`. The host build passes the upstream
+  core, bugs and m2 sets as the `em22` test runner (`core/cii` skipped:
+  `em_ass` rejects that source independently of this work) and gives the
+  native `z80bench` trace for C, Pascal, Modula-2 and ACK BASIC fixtures.
+  The SDCC build for the STC12 (17 KB flash, 959 of 1024 bytes xdata with
+  768 bytes of EM memory) gives the same trace for the C fixtures on
+  CrispStrobe/emu8051-stc (in CI, pinned) and on ucsim's 8052 model.
+  ucsim-stc's STC12 model does not transmit on UART1 with Timer 1 baud
+  (TI never sets), so that run is not yet usable. Pascal, Modula-2 and
+  BASIC report `no-mem` on the STC12: their data needs 2.2–4.7 KB (M2.2b).
 - M2.3 Native procedures: a fixed table of EM procedures implemented in the
   VM (pin read/write, ADC, UART, delay, timer tick), declared by a header per
   language. DoD: blink and button fixtures at level 5.

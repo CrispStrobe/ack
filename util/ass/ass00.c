@@ -1,3 +1,4 @@
+#include <stdlib.h>
 #include <string.h>
 #include <stddef.h>
 #include <stdint.h>
@@ -297,56 +298,87 @@ void do_proc(void)
 
 static void archive(void)
 {
-	int i;
-	char* p;
-
 	/*
 	 * Read a library.
 	 * The format of the libary used is that of a UNIX/V7(PDP)-archive.
 	 *
-	 * NOTE: If it was allowed for an archive to contain
-	 *       obligatory modules as well as optionals,
-	 *       it would not be possible to speed up things a bit
-	 *       by stopping when all references are resolved.
-	 *       This is the only reason.
+	 * A member that defines something still unresolved is loaded. Members
+	 * loaded later can need members that come earlier in the archive, so
+	 * the archive is scanned again until a pass loads nothing new; a member
+	 * is never loaded twice. Members without a library message are always
+	 * needed, so they load on the first pass.
 	 */
+	long start = ftell(ifile);
+	char* loaded = NULL;
+	int nloaded = 0;
+	int progress;
 
-	for (;;)
+	do
 	{
-		if (unresolved == 0)
-		{ /* no use for this library anymore */
-			return;
-		}
-		p = chp_cast & archhdr;
-		if ((i = fgetc(ifile)) == EOF)
+		int member = 0;
+
+		progress = 0;
+		if (fseek(ifile, start, SEEK_SET) != 0)
+			fatal("cannot rescan library");
+		for (;; member++)
 		{
-			return;
-		}
-		*p++ = i;
-		for (i = 1; i < sizeof archhdr.ar_name; i++)
-			*p++ = get8();
-		for (i = 0; i < 8; i++)
-			get8();
-		archhdr.ar_size = ((long)get16() << 16);
-		archhdr.ar_size += getu16();
-		inpoff = 0;
-		libeof = archhdr.ar_size;
-		/*
-		 * UNIX archiveheader is read now, now process the contents
-		 * of it. Note that recursive archives are not implemented.
-		 *
-		 * The variable libeof is used by get8() to check
-		 * whether or not we try to pass the library-boundary.
-		 */
-		if (getu16() == sp_magic)
-		{
-			read_compact();
-		}
-		else
-			error("bad archive entry");
-		skipentry();
-		libeof = 0;
-	} /* up to the next entry */
+			int i;
+			char* p;
+			int skips;
+
+			if (unresolved == 0)
+			{ /* no use for this library anymore */
+				free(loaded);
+				return;
+			}
+			p = chp_cast & archhdr;
+			if ((i = fgetc(ifile)) == EOF)
+				break;
+			*p++ = i;
+			for (i = 1; i < sizeof archhdr.ar_name; i++)
+				*p++ = get8();
+			for (i = 0; i < 8; i++)
+				get8();
+			archhdr.ar_size = ((long)get16() << 16);
+			archhdr.ar_size += getu16();
+			inpoff = 0;
+			libeof = archhdr.ar_size;
+			/*
+			 * UNIX archiveheader is read now, now process the contents
+			 * of it. Note that recursive archives are not implemented.
+			 *
+			 * The variable libeof is used by get8() to check
+			 * whether or not we try to pass the library-boundary.
+			 */
+			if (member >= nloaded)
+			{
+				int n = (member + 1) * 2;
+				loaded = realloc(loaded, n);
+				if (!loaded)
+					fatal("out of memory");
+				memset(loaded + nloaded, 0, n - nloaded);
+				nloaded = n;
+			}
+			if (!loaded[member])
+			{
+				skips = archskips;
+				if (getu16() == sp_magic)
+				{
+					read_compact();
+					if (archskips == skips)
+					{
+						loaded[member] = 1;
+						progress = 1;
+					}
+				}
+				else
+					error("bad archive entry");
+			}
+			skipentry();
+			libeof = 0;
+		} /* up to the next entry */
+	} while (progress);
+	free(loaded);
 }
 
 static void skipentry(void)
