@@ -52,6 +52,8 @@ FILE* output; /* Output stream */
 #define writef(a, b, c) fwrite((a), (b), (int)(c), output)
 
 bool verbose = false;
+bool romimage = false;
+uint32_t romlimit = 0;
 
 /* Segment numbers understood by aslod. */
 
@@ -226,11 +228,23 @@ int main(int argc, char* argv[])
 		switch (argv[1][1])
 		{
 			case 'h':
-				fprintf(stderr, "%s: Syntax: aslod [-h] <inputfile> <outputfile>\n", program);
+				fprintf(stderr, "%s: Syntax: aslod [-h] [-v] [-r] [-l limit] [-p prefixfile] <inputfile> <outputfile>\n", program);
 				exit(0);
 
 			case 'v':
 				verbose = true;
+				break;
+
+			case 'r':
+				romimage = true;
+				break;
+
+			case 'l':
+				argv++;
+				argc--;
+				if (argc < 2)
+					goto syntaxerror;
+				romlimit = strtoul(argv[1], NULL, 0);
 				break;
 
 			case 'p':
@@ -305,8 +319,19 @@ int main(int argc, char* argv[])
 	if (!follows(&outsect[ROM], &outsect[TEXT]))
 		fatal("the rom segment must follow the text segment.");
 
-	if (!follows(&outsect[DATA], &outsect[ROM]))
+	/* In a ROM image, DATA runs from RAM elsewhere; its initial
+	 * contents are stored straight after ROM for startup code to copy. */
+	if (!romimage && !follows(&outsect[DATA], &outsect[ROM]))
 		fatal("the data segment must follow the rom segment.");
+
+	if (romlimit)
+	{
+		uint32_t image = outsect[ROM].os_base + outsect[ROM].os_size
+			+ outsect[DATA].os_size - outsect[TEXT].os_base;
+		if (image > romlimit)
+			fatal("image is %" PRIu32 " bytes; the limit is %" PRIu32 ".",
+				image, romlimit);
+	}
 
 	/* Check for an optional end segment (which is otherwise
 	 * ignored). */
@@ -324,7 +349,7 @@ int main(int argc, char* argv[])
 	if (prefixfile)
 		emitprefixfile();
 	emits(&outsect[TEXT], &outsect[ROM]);
-	emits(&outsect[ROM], &outsect[DATA]);
+	emits(&outsect[ROM], romimage ? NULL : &outsect[DATA]);
 	emits(&outsect[DATA], NULL);
 
 	if (ferror(output))

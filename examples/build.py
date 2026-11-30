@@ -25,6 +25,14 @@ PROGRAMS = {
     "osxppc": ALL,
     "pc86": ALL,
     "pdpv7": ALL,
+    "z80bench": [
+        # 32 KB ROM. Measured images that do not fit: hilo.bas 40968 bytes,
+        # paranoia.c 51497, startrek.c 41142.
+        "hilo.c",
+        "hilo.mod",
+        "hilo.p",
+        "mandelbrot.c",
+    ],
     "rpi": [
         # The rpi plat only supports C.
         "hilo.c",

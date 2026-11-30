@@ -23,6 +23,7 @@ TEST_PLATS = [
     "linux68k",
     "linuxppc",
     "pc86",
+    "z80bench",
 ]
 
 # This contains the platform-independent host tooling required to build the plats.

@@ -1,6 +1,6 @@
 # 8051 / STC family plan
 
-Status: plan only, 2026-11-30. Nothing below is implemented or qualified yet.
+Status: 2026-11-30. M1 implemented (see M1 below); M2 onward not started.
 Companion to [BRICKWRIGHT-PLAN.md](BRICKWRIGHT-PLAN.md), which records that this
 fork has no 8051 target. This plan describes how to add one, and how to reach
 parity with what the SDCC routes in
@@ -70,13 +70,17 @@ New platform on the `i80` backend for the Z80 bench machine: ROM
 `0x0000-0x7FFF`, RAM `0x8000-0xFFFF`, I/O via port 0 (OUT latch, IN buffer),
 matching stc-compiler's `z80` target contract.
 
-- M1.1 `descr`, `boot.s` (stack, BSS clear, call `_main`, halt loop),
-  `libsys` with `putchar`/`getchar` on the bench ports; binary output at the
+- M1.1 `descr`, `boot.s` (stack, data copy, BSS clear, call `_main`, halt
+  loop), `libsys` with stdout/stdin on the bench port; binary output at the
   bench ROM base.
 - DoD: CI builds it; C, Pascal and Modula-2 integer fixtures reach level 3
   on the bench emulator with an expected port trace; one level-4 comparison
   against SDCC `-mz80` for a C fixture; README states integer-only and
   ACK BASIC status explicitly.
+- Result (first PR): upstream core, bugs and m2 sets (56 tests) pass on the
+  host runner; C, Pascal, Modula-2 and ACK BASIC fixtures match their
+  expected traces on two emulator cores; two C fixtures match SDCC `-mz80`
+  on a Z80 core. Not yet run on the physical bench (level 5).
 
 ### M2 — EM virtual machine on the 8051
 

@@ -3,7 +3,7 @@
 aslod \- ACK simple loader
 .SH SYNOPSIS
 .B aslod
-[\-h] [\-v] [\-p prefixfile] inputfile outputfile
+[\-h] [\-v] [\-r] [\-l limit] [\-p prefixfile] inputfile outputfile
 .SH DESCRIPTION
 .I aslod
 converts an absolute ack.out file into a simple binary memory dump.
@@ -16,6 +16,18 @@ The file must have all references resolved and be linked to a
 fixed address. aslod will dump the segments, in order, such
 that the first byte of TEXT is at offset 0 in the file
 (regardless of where it is in memory).
+.PP
+With
+.BR \-r ,
+the DATA segment may be linked at a separate address (typically RAM).
+Its initial contents are written straight after ROM, with no padding, so
+that startup code can copy them from the address of the end of ROM.
+.PP
+With
+.BR "\-l limit" ,
+aslod fails if the image (TEXT, ROM and DATA) would exceed
+.I limit
+bytes.
 .PP
 If a prefix file is specified, this is prepended to the output before writing.
 No changes to the output itself are made.
