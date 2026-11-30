@@ -1,0 +1,63 @@
+{
+  "schema": 1,
+  "recorded_at_utc": "2026-11-30T07:48:25.215640+00:00",
+  "qualified_revision": "7b60771b6f43e44cfa8d8748fa81fe3cf56941a7",
+  "qualified_tree": "f777cdee94112186c1f781c85fcb4526d3e3f652",
+  "closing_base_revision": "1ec4f0862040c9ae3002bbf25689c2e82179eda6",
+  "closing_base_tree": "f777cdee94112186c1f781c85fcb4526d3e3f652",
+  "integration_merge_entire_tree_matches_qualified": true,
+  "scope": {
+    "excluded_exact_paths": [
+      "README.md",
+      "PLAN.md"
+    ],
+    "excluded_directory_prefixes": [
+      "doc/"
+    ],
+    "comparison": "Exact equality of all remaining recursive Git tree entries, including mode, object type, object ID, and full path. No implementation, test, script, or workflow exception is allowed."
+  },
+  "entries_compared": 7233,
+  "different_entries": 0,
+  "qualified_filtered_tree_sha256": "2d4af6d47f9b3273aaae910099bdc982b08c32a01798edd55d91ac53d6b67159",
+  "closing_filtered_tree_sha256": "2d4af6d47f9b3273aaae910099bdc982b08c32a01798edd55d91ac53d6b67159",
+  "digest_serialization": "Preserve the byte order from git ls-tree -rz --full-tree REV; omit excluded paths; join retained entries with NUL and include a final NUL.",
+  "reproduction": {
+    "qualified_command": [
+      "git",
+      "ls-tree",
+      "-rz",
+      "--full-tree",
+      "7b60771b6f43e44cfa8d8748fa81fe3cf56941a7"
+    ],
+    "closing_command": [
+      "git",
+      "ls-tree",
+      "-rz",
+      "--full-tree",
+      "c7db282801d4411bbfb9bf40c997023320dc028b"
+    ],
+    "procedure": "Apply the exact exclusions above to both byte streams; require identical entries and the recorded SHA-256. This comparison is explicitly bound to the closing documentation checkpoint, before the separately inventoried PR26 merge."
+  },
+  "limits": [
+    "This establishes source-content identity in the declared scope, not bit-for-bit reproducible builds.",
+    "CI runs and downloaded package bytes are bound to the qualified revision or its identical synthetic PR checkout.",
+    "Later independent compiler/runtime changes are not covered by this identity claim.",
+    "The subsequent main integration includes the separate PR26 delta. This receipt is not a claim that the whole later main tree equals the qualified candidate."
+  ],
+  "checked_closing_revision": "c7db282801d4411bbfb9bf40c997023320dc028b",
+  "checked_closing_tree": "af276a9082abaa6ac08b12c755314cf52d38a51c",
+  "closing_paths_at_checkpoint": [
+    "PLAN.md",
+    "README.md",
+    "doc/SCANF-INTEGER-FIELDS-2026-11-30.md",
+    "doc/audit/2026-11-30/scanner/README.md",
+    "doc/audit/2026-11-30/scanner/closing-content-identity.json",
+    "doc/audit/2026-11-30/scanner/integration-merge-7b60771b.json",
+    "doc/audit/2026-11-30/scanner/packages-7b60771b.json",
+    "doc/audit/2026-11-30/scanner/qualification-7b60771b.json",
+    "doc/audit/2026-11-30/scanner/relocation-7b60771b.json",
+    "doc/audit/2026-11-30/scanner/relocation-verification-7b60771b.json",
+    "doc/audit/2026-11-30/scanner/runtime-7b60771b.json"
+  ],
+  "later_integration_record": "later-integration-7262fb55.json"
+}

@@ -1,0 +1,113 @@
+{
+  "schema": 1,
+  "recorded_at_utc": "2026-11-30T07:56:18.343505+00:00",
+  "qualified_revision": "7b60771b6f43e44cfa8d8748fa81fe3cf56941a7",
+  "qualified_tree": "f777cdee94112186c1f781c85fcb4526d3e3f652",
+  "closing_documentation_checkpoint": "c7db282801d4411bbfb9bf40c997023320dc028b",
+  "later_main_revision": "7262fb5543c604576f1bff91dec70bfbe3b5928f",
+  "later_main_tree": "6c4856dd49324eb66fd2e606fe3df092dc8e495c",
+  "later_main_parents": [
+    "1ec4f0862040c9ae3002bbf25689c2e82179eda6",
+    "049f32b253af06bb18939a520c919f6f39650092"
+  ],
+  "pull_request": {
+    "number": 26,
+    "url": "https://github.com/CrispStrobe/ack/pull/26",
+    "head_revision": "049f32b253af06bb18939a520c919f6f39650092",
+    "merged_at_utc": "2026-11-30T07:52:20Z"
+  },
+  "scope": {
+    "excluded_exact_paths": [
+      "README.md",
+      "PLAN.md"
+    ],
+    "excluded_directory_prefixes": [
+      "doc/"
+    ],
+    "qualified_entries": 7233,
+    "later_main_entries": 7234,
+    "unchanged_qualified_entries": 7230,
+    "qualified_filtered_tree_sha256": "2d4af6d47f9b3273aaae910099bdc982b08c32a01798edd55d91ac53d6b67159",
+    "later_main_filtered_tree_sha256": "9af313997dae16e437b08525addee28f95fda84fba224d6ea5dae4da909a8325"
+  },
+  "differences": [
+    {
+      "path": "lang/basic/src/gencode.c",
+      "status": "modified",
+      "qualified": {
+        "mode": "100644",
+        "type": "blob",
+        "object": "fa42b3ab99ea46d91a808d29281b4ccfffa0cb09"
+      },
+      "later_main": {
+        "mode": "100644",
+        "type": "blob",
+        "object": "4d44ed2a874070e72279184c747b96b95354221f"
+      }
+    },
+    {
+      "path": "lang/basic/test/test40.bas",
+      "status": "added",
+      "qualified": null,
+      "later_main": {
+        "mode": "100644",
+        "type": "blob",
+        "object": "081ceed64eb3be4d4a5eb240fa7b06598bc1605e"
+      }
+    },
+    {
+      "path": "mach/proto/mcg/treebuilder.c",
+      "status": "modified",
+      "qualified": {
+        "mode": "100644",
+        "type": "blob",
+        "object": "11b5a75744c003c2c4f2337548195096081ee966"
+      },
+      "later_main": {
+        "mode": "100644",
+        "type": "blob",
+        "object": "f848b46c4c924ea6c93b6349569e2239ce78bf00"
+      }
+    },
+    {
+      "path": "tests/frontend/check.py",
+      "status": "modified",
+      "qualified": {
+        "mode": "100644",
+        "type": "blob",
+        "object": "2cd5fb1acb0f32162a9429a0e57642f222b12abc"
+      },
+      "later_main": {
+        "mode": "100644",
+        "type": "blob",
+        "object": "95bcba4ecaf72de298c8b2e1e767523ea12b7f2b"
+      }
+    }
+  ],
+  "qualification_limits": [
+    "The six workflows and nine jobs recorded for 7b60771b do not qualify the later PR26 compiler/runtime source changes.",
+    "The four-path delta is preserved as separate concurrent work. It changes BASIC DATA emission, MCG tree building, and frontend tests; it does not modify the integer scanner or the C linux386/linux68k NCG implementation.",
+    "Source-derived expectations for the later frontend suite are not reported as observed passing tests in the scanner report."
+  ],
+  "source_route_references": [
+    "plat/linux386/build.py",
+    "plat/linux386/descr",
+    "plat/linux68k/build.py",
+    "plat/linux68k/descr",
+    "mach/proto/mcg/build.py",
+    "mach/proto/ncg/build.py"
+  ],
+  "reproduction_command": [
+    "git",
+    "diff",
+    "--raw",
+    "--no-abbrev",
+    "7b60771b6f43e44cfa8d8748fa81fe3cf56941a7",
+    "7262fb5543c604576f1bff91dec70bfbe3b5928f",
+    "--",
+    ".",
+    ":(exclude)README.md",
+    ":(exclude)PLAN.md",
+    ":(exclude)doc/**"
+  ]
+}
