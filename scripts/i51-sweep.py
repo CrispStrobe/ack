@@ -219,7 +219,8 @@ def main():
 
 def baseline(rows):
     """The fixed cost: the empty test (core/_dummy) on both sides."""
-    d = next((r for r in rows if r["test"] == "core/_dummy" and "sdccBytes" in r), None)
+    d = next((r for r in rows if r["test"] == "core/_dummy"
+              and "sdccBytes" in r and "ackBytes" in r), None)
     if not d:
         return ""
     return (f" Much of the size is fixed: the empty test takes {d['ackBytes']} bytes "
