@@ -58,8 +58,17 @@ def ackcfile(name, plat=None, **kwargs):
     return cfile(name=name, toolchain=AckToolchain, **kwargs)
 
 
+# Plats whose output is EM code linked by em_ass. em_ass loads an archive
+# member selectively only if it carries a library message, which em_opt adds
+# under -LIB (and em_opt runs only under -O). Without it, every member of
+# every library is linked into every program.
+EM_PLATS = {"em22"}
+
+
 def ackclibrary(name, plat=None, **kwargs):
     assert plat
+    if plat in EM_PLATS:
+        kwargs["cflags"] = list(kwargs.get("cflags", [])) + ["-O", "-LIB"]
     kwargs["deps"] = kwargs.get("deps", []) + [
         f"plat/{plat}+tools",
         f"plat/{plat}/include",

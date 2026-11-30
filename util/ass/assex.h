@@ -101,6 +101,7 @@ extern int jflag;
 extern int wflag;
 extern int Uflag;
 extern int eof_seen;
+extern int archskips;
 extern int mod_sizes;
 /*
  * miscellaneous

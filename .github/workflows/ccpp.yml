@@ -29,6 +29,8 @@ jobs:
       run: python3 -m pip install --target .obj/python-deps libconf==2.0.1 z80==1.2.0
     - name: make
       run: make
+    - name: em_ass library selection
+      run: python3 scripts/test-em-ass-archive.py --staging .obj/staging
     - name: z80bench parity (ACK and SDCC on a Z80 core)
       run: >-
         python3 scripts/z80bench-parity.py

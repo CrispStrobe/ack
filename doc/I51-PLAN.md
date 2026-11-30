@@ -1,6 +1,6 @@
 # 8051 / STC family plan
 
-Status: 2026-11-30. M1 implemented (see M1 below); M2 onward not started.
+Status: 2026-11-30. M1 implemented; M2.1 decided (record under M2); M2.2 onward not started.
 Companion to [BRICKWRIGHT-PLAN.md](BRICKWRIGHT-PLAN.md), which records that this
 fork has no 8051 target. This plan describes how to add one, and how to reach
 parity with what the SDCC routes in
@@ -90,10 +90,60 @@ and executes the EM image from flash.
 - M2.1 Feasibility: measure `util/int` size and its assumptions (host I/O,
   allocation, 32-bit types). Decide port vs. a minimal interpreter written
   for the 8051. DoD: a short decision record with sizes.
+
+#### M2.1 decision record (2026-11-30)
+
+**Do not port `util/int`; write a minimal interpreter for the 8051.**
+`util/int` is ~11,200 lines, has no build rule in this tree, copies the
+whole program text into `malloc`'d RAM, uses 32-bit `long` for every EM
+address and size, and keeps a shadow byte per memory byte for checking.
+None of that fits 256 B–1.75 KB of xdata. The new interpreter fixes word
+and pointer size at 2, executes the EM text in place from code memory,
+and keeps EM data, heap and stack in xdata.
+
+**Prerequisite found and fixed: `em22` linked whole libraries.** `em_ass`
+loads an archive member selectively only when the member carries a
+library message, which `em_opt` inserts under `-O -LIB`; `em22` libraries
+were built without it, so every program received all of libc. With `-LIB`,
+a second defect appeared: `em_ass` scanned each archive once, so a member
+needed only by a later member went unresolved. Both are fixed in this
+step (library-only `-O -LIB` for EM plats in `build/ack.py`; `em_ass`
+rescans an archive until a pass loads nothing new;
+`scripts/test-em-ass-archive.py` fails on the old behaviour).
+
+`em22` image sizes, from the e.out header (`text` = EM code bytes,
+`data` = initialised data and BSS):
+
+| Program | Before: file / text / data | After: file / text / data |
+| --- | --- | --- |
+| C, `write()` only (no stdio) | 40,846 / 29,454 / 8,094 | 198 / 102 / 86 |
+| C, `printf` | 40,816 / 29,432 / 8,094 | 11,371 / 7,772 / 2,546 |
+| Pascal, `writeln` | link failed | 2,605 / 1,120 / 2,174 |
+| Modula-2, `InOut` | 71,336 / 53,302 / 19,550 | 9,805 / 7,660 / 4,702 |
+| ACK BASIC, `PRINT` | 47,813 / 34,106 / 12,034 | 17,216 / 11,492 / 4,346 |
+
+Consequences for the DoDs below:
+
+- EM text fits comfortably in 60 KB of flash next to the interpreter.
+- **Data, not code, is the limit.** On `stc12c5a60s2` (1 KB xdata, before
+  any EM stack) only stdio-free C fits today. Pascal, Modula-2, BASIC and
+  `printf` need their runtime data reduced (buffers, tables) or a part
+  with more xdata; that becomes M2.2b. M2.2's Pascal fixture is therefore
+  moved to M2.2b.
+- No interpreter in the tree can run `em22` images, so the VM's host build
+  is also the first runtime check of these images. Its oracle is the native
+  `z80bench` build of the same source: identical output is required.
+
+- M2.2b Runtime data budget: measure what occupies `data` for each
+  language runtime and make the large items configurable for the VM
+  platform. DoD: a Pascal fixture runs at level 3 within 1 KB of xdata,
+  or the record states the smallest xdata size each runtime needs.
 - M2.2 VM core: EM image in code memory, EM stack and heap in xdata,
-  integer instruction set, traps reported over UART. DoD: VM + one C and one
-  Pascal fixture at level 3 on `stc12c5a60s2`; code size and xdata use
-  recorded.
+  integer instruction set, traps reported over UART. One portable C source,
+  built for the host (test runner) and with SDCC for the part. DoD: host
+  build runs a C fixture with the same output as its native `z80bench`
+  build; SDCC build runs it at level 3 on `stc12c5a60s2`; code size and
+  xdata use recorded.
 - M2.3 Native procedures: a fixed table of EM procedures implemented in the
   VM (pin read/write, ADC, UART, delay, timer tick), declared by a header per
   language. DoD: blink and button fixtures at level 5.

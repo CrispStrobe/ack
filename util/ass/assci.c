@@ -481,6 +481,7 @@ static void inpseudo(int instr_no)
 					if (!needed())
 					{
 						eof_seen++;
+						archskips++;
 					}
 					if (line_num > 2)
 					{
