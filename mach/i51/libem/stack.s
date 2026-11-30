@@ -20,15 +20,14 @@
 ! held top of stack of mach/i51/be (I51-PLAN M3.9).
 .push16:
 	jbc HOUT,9f
-	clr c
 	mov a,.spl
-	subb a,#2
+	add a,#0xfe		! SP - 2; C clear means a borrow
 	mov .spl,a
 	mov DPL,a
-	mov a,.sph
-	subb a,#0
-	mov .sph,a
-	mov DPH,a
+	jc 8f
+	dec .sph
+8:
+	mov DPH,.sph
 	mov a,r6
 	movx @dptr,a
 	inc dptr

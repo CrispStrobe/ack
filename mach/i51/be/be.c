@@ -355,6 +355,52 @@ static void flush_loc(void)
 	}
 }
 
+/*
+ * Locals of leaf procedures in idata (I51-PLAN M3.9). A procedure that
+ * calls nothing, takes no local's address and reaches no other frame
+ * keeps up to 16 bytes of locals at LEAF (0x30..0x3f, libem/i51.h)
+ * instead of its frame in xdata: leaves never nest, so they share the
+ * block; .isave saves it for interrupt handlers. A local is then one MOV.
+ */
+#define LEAF 0x30
+#define LEAFSIZE 16
+static int leaf;     /* the current procedure keeps its locals at LEAF */
+static arith leafn;  /* its locals size */
+
+static int leaf_local(struct e_instr* p)
+{
+	int a;
+
+	if (!leaf || p->em_argtype != cst_ptyp || p->em_cst >= 0)
+		return 0;
+	a = LEAF + (int)(p->em_cst + leafn);
+	switch (p->em_opcode)
+	{
+		case op_lol:
+			flush_held();
+			printf("\tmov r6,0x%02x\n\tmov r7,0x%02x\n", a, a + 1);
+			held = 1;
+			return 1;
+		case op_stl:
+			if (!held)
+				printf("\tlcall .pop16\n");
+			printf("\tmov 0x%02x,r6\n\tmov 0x%02x,r7\n", a, a + 1);
+			held = 0;
+			return 1;
+		case op_inl:
+		case op_del:
+			printf("\tmov a,0x%02x\n\tadd a,#%d\n\tmov 0x%02x,a\n"
+			       "\tmov a,0x%02x\n\taddc a,#%d\n\tmov 0x%02x,a\n",
+			    a, p->em_opcode == op_inl ? 1 : 0xff, a,
+			    a + 1, p->em_opcode == op_inl ? 0 : 0xff, a + 1);
+			return 1;
+		case op_zrl:
+			printf("\tmov 0x%02x,#0\n\tmov 0x%02x,#0\n", a, a + 1);
+			return 1;
+	}
+	return 0;
+}
+
 static void mnem(struct e_instr* p)
 {
 	switch (p->em_opcode)
@@ -363,6 +409,8 @@ static void mnem(struct e_instr* p)
 			return; /* no code: keep any held-back load */
 	}
 	resolve(p);
+	if (heldloc < 0 && leaf_local(p))
+		return;
 	if (heldloc >= 0)
 	{
 		int sfr = heldloc & 0xff;
@@ -641,7 +689,12 @@ static void pseudo(struct e_instr* p)
 			section(0);
 			printf("_%s:\n", p->em_pnam);
 			hasnloc = p->em_nlocals != -1;
-			if (hasnloc)
+			if (leaf)
+			{
+				hasnloc = 1;
+				dptr_cst(0); /* the locals are in idata */
+			}
+			else if (hasnloc)
 				dptr_cst(p->em_nlocals);
 			else
 				printf("\tmov dptr,#.N%d\n", procno);
@@ -659,9 +712,94 @@ static void pseudo(struct e_instr* p)
 	}
 }
 
+static void dispatch(struct e_instr* p);
+
+/* A procedure is buffered from pro to end, to decide whether it is a leaf. */
+static struct e_instr* body;
+static size_t nbody, maxbody;
+
+static char* dup_bytes(const char* s, size_t n)
+{
+	char* d = malloc(n + 1);
+	if (!d)
+		fatal("out of memory", NULL);
+	memcpy(d, s, n);
+	d[n] = 0;
+	return d;
+}
+
+static void keep(struct e_instr* p)
+{
+	struct e_instr* c;
+
+	if (nbody == maxbody)
+	{
+		maxbody = maxbody ? 2 * maxbody : 256;
+		body = realloc(body, maxbody * sizeof(*body));
+		if (!body)
+			fatal("out of memory", NULL);
+	}
+	c = &body[nbody++];
+	*c = *p;
+	if (p->em_type == EM_DEFDNAM)
+		c->em_dnam = dup_bytes(p->em_dnam, strlen(p->em_dnam));
+	else if (p->em_type == EM_MNEM || p->em_type == EM_PSEU)
+		switch (p->em_argtype)
+		{
+			case sof_ptyp: c->em_dnam = dup_bytes(p->em_dnam, strlen(p->em_dnam)); break;
+			case pro_ptyp: c->em_pnam = dup_bytes(p->em_pnam, strlen(p->em_pnam)); break;
+			case str_ptyp: c->em_string = dup_bytes(p->em_string, p->em_size); break;
+			case ico_ptyp: case uco_ptyp: case fco_ptyp:
+				c->em_string = dup_bytes(p->em_string, strlen(p->em_string));
+				break;
+		}
+}
+
+/* Whether the buffered procedure (body[0] is its pro) can keep its
+ * locals at LEAF; sets leafn. */
+static int is_leaf(arith nlocals)
+{
+	size_t i;
+
+	if (nlocals <= 0 || nlocals > LEAFSIZE)
+		return 0;
+	for (i = 1; i < nbody; i++)
+	{
+		struct e_instr* p = &body[i];
+		if (p->em_type != EM_MNEM)
+			continue;
+		switch (p->em_opcode)
+		{
+			case op_cal: case op_cai: case op_lal: case op_lxl: case op_lxa:
+			case op_lpb: case op_dch: case op_lor: case op_str: case op_gto:
+			case op_lil: case op_sil: case op_ldl: case op_sdl:
+				return 0;
+			case op_lol: case op_stl:
+				/* a 2-byte local must lie wholly in the block */
+				if (p->em_argtype == cst_ptyp && p->em_cst < 0 && p->em_cst + 2 > 0)
+					return 0;
+				break;
+		}
+	}
+	leafn = nlocals;
+	return 1;
+}
+
+static void flush_body(arith nlocals)
+{
+	size_t i;
+
+	leaf = is_leaf(nlocals);
+	for (i = 0; i < nbody; i++)
+		dispatch(&body[i]);
+	leaf = 0;
+	nbody = 0; /* the copied strings are kept: small, and freed at exit */
+}
+
 int main(int argc, char** argv)
 {
 	struct e_instr instr, *p = &instr;
+	int inproc = 0;
 
 	if (!EM_open(argc > 1 ? argv[1] : (char*)0))
 		fatal("cannot read EM: ", EM_error);
@@ -673,6 +811,29 @@ int main(int argc, char** argv)
 			break;
 		if (p->em_type == EM_FATAL)
 			fatal("", EM_error);
+		if (p->em_type == EM_PSEU && p->em_opcode == ps_pro)
+			inproc = 1;
+		if (inproc)
+		{
+			keep(p);
+			if (p->em_type == EM_PSEU && p->em_opcode == ps_end)
+			{
+				arith nlocals = body[0].em_nlocals != -1 ? body[0].em_nlocals : p->em_cst;
+				inproc = 0;
+				flush_body(nlocals);
+			}
+			continue;
+		}
+		dispatch(p);
+	}
+	flush_loc();
+	EM_close();
+	return 0;
+}
+
+static void dispatch(struct e_instr* p)
+{
+	{
 		switch (p->em_type)
 		{
 			case EM_MNEM:
@@ -701,7 +862,4 @@ int main(int argc, char** argv)
 				break;
 		}
 	}
-	flush_loc();
-	EM_close();
-	return 0;
 }
