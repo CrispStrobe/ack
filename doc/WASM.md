@@ -4,8 +4,8 @@
 
 Run the existing ACK compiler inside an application or browser through a
 JavaScript API and dedicated compiler worker. The current candidate packages
-**120 language/platform pairs**: C, Pascal, Modula-2, ACK BASIC and Fortran on
-all 22 configured platforms, Occam on all four Linux targets, and Algol 68S
+**122 language/platform pairs**: C, Pascal, Modula-2, ACK BASIC and Fortran on
+all 22 configured platforms, Occam on all four Linux targets and full EM22/EM44, and Algol 68S
 on Linux i386/m68k/PowerPC, Darwin i386/PowerPC and DOS/386. The
 [restoration report](WASM-RESTORATION-2026-11-30.md) records exact qualification
 status and the [catalog](../wasm/targets.json) records per-language profiles.

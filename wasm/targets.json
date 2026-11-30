@@ -19,7 +19,7 @@
       "maxArtifactBytes": 65536,
       "runner": "cpm",
       "unsupportedLanguages": {
-        "occam": "The restored coroutine and console runtime is currently qualified on the four Linux targets.",
+        "occam": "The coroutine and OS/monitor adapter is qualified on the four Linux targets and full EM22/EM44 interpreters; this platform adapter has not been restored and checked.",
         "algol68": "The restored Algol compiler/runtime uses 4-byte words and pointers. A 2/2 target profile has not been restored or capacity-qualified."
       },
       "note": "Fortran qualification covers integer, character and internal-I/O programs. Floating point and large external-input images are outside the measured CP/M profile."
@@ -31,7 +31,8 @@
         "pascal",
         "modula2",
         "basic",
-        "fortran"
+        "fortran",
+        "occam"
       ],
       "extension": ".out",
       "optimization": [
@@ -41,9 +42,9 @@
       "maxArtifactBytes": 16777216,
       "runner": null,
       "unsupportedLanguages": {
-        "occam": "The restored coroutine and console runtime is currently qualified on the four Linux targets.",
         "algol68": "The restored Algol compiler/runtime uses 4-byte words and pointers. A 2/2 target profile has not been restored or capacity-qualified."
-      }
+      },
+      "note": "Compile to a full checked EM load image. Occam channels, files and terminal behavior use the full interpreter; the compact EMVM and editor CP/M Run action are separate routes."
     },
     "em44": {
       "label": "EM 4-byte abstract machine",
@@ -52,7 +53,8 @@
         "pascal",
         "modula2",
         "basic",
-        "fortran"
+        "fortran",
+        "occam"
       ],
       "extension": ".out",
       "optimization": [
@@ -62,10 +64,9 @@
       "maxArtifactBytes": 16777216,
       "runner": null,
       "unsupportedLanguages": {
-        "occam": "EM monitor and coroutine adapters are under separate execution qualification.",
         "algol68": "The compiler image works on EM44; the Algol target runtime still needs a stack-compatible initial frame."
       },
-      "note": "Compile to a full EM 4/4 load image. Native interpreter qualification is separate from the editor CP/M Run action."
+      "note": "Compile to a full checked EM load image. Occam channels, files and terminal behavior use the full interpreter; the compact EMVM and editor CP/M Run action are separate routes."
     },
     "emvm": {
       "label": "EM virtual machine",
@@ -84,7 +85,7 @@
       "maxArtifactBytes": 16777216,
       "runner": null,
       "unsupportedLanguages": {
-        "occam": "The restored coroutine and console runtime is currently qualified on the four Linux targets.",
+        "occam": "The coroutine and OS/monitor adapter is qualified on the four Linux targets and full EM22/EM44 interpreters; this platform adapter has not been restored and checked.",
         "algol68": "The restored Algol compiler/runtime uses 4-byte words and pointers. A 2/2 target profile has not been restored or capacity-qualified."
       }
     },
@@ -187,7 +188,7 @@
       "maxArtifactBytes": 16777216,
       "runner": null,
       "unsupportedLanguages": {
-        "occam": "The restored coroutine and console runtime is currently qualified on the four Linux targets.",
+        "occam": "The coroutine and OS/monitor adapter is qualified on the four Linux targets and full EM22/EM44 interpreters; this platform adapter has not been restored and checked.",
         "algol68": "The restored Algol compiler/runtime uses 4-byte words and pointers. A 2/2 target profile has not been restored or capacity-qualified."
       },
       "languageProfiles": {
@@ -212,7 +213,7 @@
       "maxArtifactBytes": 16777216,
       "runner": null,
       "unsupportedLanguages": {
-        "occam": "The restored coroutine and console runtime is currently qualified on the four Linux targets.",
+        "occam": "The coroutine and OS/monitor adapter is qualified on the four Linux targets and full EM22/EM44 interpreters; this platform adapter has not been restored and checked.",
         "algol68": "The 2-byte-word/4-byte-pointer Algol compiler and initialization images need a separate model-specific bootstrap."
       }
     },
@@ -234,7 +235,7 @@
       "maxArtifactBytes": 16777216,
       "runner": null,
       "unsupportedLanguages": {
-        "occam": "The restored coroutine and console runtime is currently qualified on the four Linux targets."
+        "occam": "The coroutine and OS/monitor adapter is qualified on the four Linux targets and full EM22/EM44 interpreters; this platform adapter has not been restored and checked."
       },
       "note": "Algol 68 has compile/link and native/hosted byte-comparison scope; target-OS execution is not qualified."
     },
@@ -255,7 +256,7 @@
       "maxArtifactBytes": 16777216,
       "runner": null,
       "unsupportedLanguages": {
-        "occam": "The restored coroutine and console runtime is currently qualified on the four Linux targets.",
+        "occam": "The coroutine and OS/monitor adapter is qualified on the four Linux targets and full EM22/EM44 interpreters; this platform adapter has not been restored and checked.",
         "algol68": "The restored Algol compiler/runtime uses 4-byte words and pointers. A 2/2 target profile has not been restored or capacity-qualified."
       }
     },
@@ -277,7 +278,7 @@
       "maxArtifactBytes": 16777216,
       "runner": null,
       "unsupportedLanguages": {
-        "occam": "The restored coroutine and console runtime is currently qualified on the four Linux targets."
+        "occam": "The coroutine and OS/monitor adapter is qualified on the four Linux targets and full EM22/EM44 interpreters; this platform adapter has not been restored and checked."
       },
       "note": "Algol 68 has compile/link and native/hosted byte-comparison scope; target-OS execution is not qualified."
     },
@@ -299,7 +300,7 @@
       "maxArtifactBytes": 16777216,
       "runner": null,
       "unsupportedLanguages": {
-        "occam": "The restored coroutine and console runtime is currently qualified on the four Linux targets."
+        "occam": "The coroutine and OS/monitor adapter is qualified on the four Linux targets and full EM22/EM44 interpreters; this platform adapter has not been restored and checked."
       },
       "note": "Algol 68 has compile/link and native/hosted byte-comparison scope; target-OS execution is not qualified."
     },
@@ -320,7 +321,7 @@
       "maxArtifactBytes": 16777216,
       "runner": null,
       "unsupportedLanguages": {
-        "occam": "The restored coroutine and console runtime is currently qualified on the four Linux targets.",
+        "occam": "The coroutine and OS/monitor adapter is qualified on the four Linux targets and full EM22/EM44 interpreters; this platform adapter has not been restored and checked.",
         "algol68": "The restored Algol compiler/runtime uses 4-byte words and pointers. A 2/2 target profile has not been restored or capacity-qualified."
       }
     },
@@ -341,7 +342,7 @@
       "maxArtifactBytes": 16777216,
       "runner": null,
       "unsupportedLanguages": {
-        "occam": "The restored coroutine and console runtime is currently qualified on the four Linux targets.",
+        "occam": "The coroutine and OS/monitor adapter is qualified on the four Linux targets and full EM22/EM44 interpreters; this platform adapter has not been restored and checked.",
         "algol68": "The restored Algol compiler/runtime uses 4-byte words and pointers. A 2/2 target profile has not been restored or capacity-qualified."
       }
     },
@@ -363,7 +364,7 @@
       "runner": null,
       "note": "VideoCore IV GPU image. C, Pascal, Modula-2, BASIC and Fortran compile and link; the scalar helper model is separate from physical GPU execution.",
       "unsupportedLanguages": {
-        "occam": "The restored coroutine and console runtime is currently qualified on the four Linux targets.",
+        "occam": "The coroutine and OS/monitor adapter is qualified on the four Linux targets and full EM22/EM44 interpreters; this platform adapter has not been restored and checked.",
         "algol68": "This platform uses 4-byte C doubles; the restored Algol runtime requires an 8-byte REAL ABI."
       }
     },
@@ -384,7 +385,7 @@
       "maxArtifactBytes": 16777216,
       "runner": null,
       "unsupportedLanguages": {
-        "occam": "The restored coroutine and console runtime is currently qualified on the four Linux targets.",
+        "occam": "The coroutine and OS/monitor adapter is qualified on the four Linux targets and full EM22/EM44 interpreters; this platform adapter has not been restored and checked.",
         "algol68": "The restored Algol compiler/runtime uses 4-byte words and pointers. A 2/2 target profile has not been restored or capacity-qualified."
       },
       "languageProfiles": {
@@ -409,7 +410,7 @@
       "maxArtifactBytes": 16777216,
       "runner": null,
       "unsupportedLanguages": {
-        "occam": "The restored coroutine and console runtime is currently qualified on the four Linux targets.",
+        "occam": "The coroutine and OS/monitor adapter is qualified on the four Linux targets and full EM22/EM44 interpreters; this platform adapter has not been restored and checked.",
         "algol68": "The restored Algol compiler/runtime uses 4-byte words and pointers. A 2/2 target profile has not been restored or capacity-qualified."
       },
       "languageProfiles": {
@@ -447,7 +448,7 @@
       ],
       "note": "8,185-byte image limit. All five language examples use checked integer calculations without console output. Code and RAM limits still apply; general formatted I/O is outside this profile.",
       "unsupportedLanguages": {
-        "occam": "The restored coroutine and console runtime is currently qualified on the four Linux targets.",
+        "occam": "The coroutine and OS/monitor adapter is qualified on the four Linux targets and full EM22/EM44 interpreters; this platform adapter has not been restored and checked.",
         "algol68": "The restored Algol compiler/runtime uses 4-byte words and pointers. A 2/2 target profile has not been restored or capacity-qualified."
       }
     },
@@ -481,7 +482,7 @@
       ],
       "note": "8,192-byte image limit. All five language examples use checked integer calculations without console output. Code and RAM limits still apply; general formatted I/O is outside this profile.",
       "unsupportedLanguages": {
-        "occam": "The restored coroutine and console runtime is currently qualified on the four Linux targets.",
+        "occam": "The coroutine and OS/monitor adapter is qualified on the four Linux targets and full EM22/EM44 interpreters; this platform adapter has not been restored and checked.",
         "algol68": "The restored Algol compiler/runtime uses 4-byte words and pointers. A 2/2 target profile has not been restored or capacity-qualified."
       }
     },
@@ -502,7 +503,7 @@
       "maxArtifactBytes": 16777216,
       "runner": null,
       "unsupportedLanguages": {
-        "occam": "The restored coroutine and console runtime is currently qualified on the four Linux targets.",
+        "occam": "The coroutine and OS/monitor adapter is qualified on the four Linux targets and full EM22/EM44 interpreters; this platform adapter has not been restored and checked.",
         "algol68": "The restored Algol compiler/runtime uses 4-byte words and pointers. A 2/2 target profile has not been restored or capacity-qualified."
       },
       "languageProfiles": {

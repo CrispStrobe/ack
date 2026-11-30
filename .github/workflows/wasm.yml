@@ -190,18 +190,19 @@ jobs:
         run: >-
           python3 scripts/test-fortran-runtime.py --staging .obj/wasm/native/staging
           --target linux386 --target linux68k --target linuxmips --target linuxppc
-          --target cpm --target em22 --target emvm
+          --target cpm --target em22 --target em44 --target emvm
           --target stc12 --target stc15 --target stc89 --target stc15w
           --cpm-emu .obj/wasm/native/plat/cpm/emu/+emu/emu
           --emvm .obj/wasm/native/util/emvm/+emvm/emvm
+          --em-int .obj/wasm/native/staging/lib/ack/em_int
           --emu8051-run .obj/emu8051-run --output .obj/wasm/fortran-runtime
       - name: Check Fortran format growth, all unit IDs and allocation failures
         run: >-
           python3 scripts/test-fortran-storage.py --staging .obj/wasm/native/staging
           --output .obj/wasm/fortran-storage
-      - name: Execute restored Occam parallel and channel controls on four Linux targets
+      - name: Execute restored Occam controls on four Linux targets and both full EM models
         run: |
-          for target in linux386 linux68k linuxmips linuxppc; do
+          for target in linux386 linux68k linuxmips linuxppc em22 em44; do
             python3 scripts/test-occam-runtime.py --staging .obj/wasm/native/staging --target "$target" --output ".obj/wasm/occam-runtime/$target"
           done
       - name: Check i386 set membership before variable shifts
@@ -231,6 +232,14 @@ jobs:
               --native-int .obj/wasm/native/staging/lib/ack/em_int \
               --ackdir .obj/wasm/native/staging --platform "$model" \
               --output ".obj/wasm/em-int-host/$model"
+          done
+      - name: Compare full Occam runtime execution on native and Wasm EM hosts
+        run: |
+          for model in em22 em44; do
+            node tests/wasm/occam-runtime-host.mjs --package .obj/wasm/extracted \
+              --native-int .obj/wasm/native/staging/lib/ack/em_int \
+              --ackdir .obj/wasm/native/staging --platform "$model" \
+              --output ".obj/wasm/occam-runtime-host/$model"
           done
       - name: Compare the real Algol compiler image and source failures on native and Wasm hosts
         run: >-
@@ -389,6 +398,7 @@ jobs:
             .obj/wasm/mcg-hol/
             .obj/wasm/pascal-division/
             .obj/wasm/em-int-host/
+            .obj/wasm/occam-runtime-host/
             .obj/wasm/a68-host/
             .obj/wasm/a68-runtime/
             .obj/wasm/em-ass-empty/
