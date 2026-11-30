@@ -412,8 +412,9 @@ The main route. Split into small, separately reviewable steps.
   Now a second load moves R6:R7 down to R4:R5; compare-and-branch,
   2-byte arithmetic and shifts take both operands from registers (bit
   HIN2), anything else pushes R4:R5 first (.push45). Address loads
-  (lae, lpi) are held loads too. Per test: equal or faster except csa
-  (+1%), up to -9.5%; blink's delay loop -30% (its toggle is now about
+  (lae, lpi) are held loads too. Per test against the previous round: 7
+  faster (to -9.5%), 6 slightly slower (to +1.0%, among them intops,
+  most of the summed cycles), 13 unchanged; blink's delay loop -30% (its toggle is now about
   0.35 s at the default DELAY, the most a 16-bit DELAY gives). Sweep
   aggregate 4.20x cycles, 3.09x size.
   Not done, on purpose: register arguments for non-leaf procedures (the
