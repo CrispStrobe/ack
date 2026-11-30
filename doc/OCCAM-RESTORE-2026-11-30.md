@@ -1,11 +1,12 @@
-# Occam restoration: Linux/i386 qualification
+# Occam restoration: Linux i386 and PPC qualification
 
 The historical Occam frontend now builds with ACK's normal strict host compiler
 flags. The restored driver route is `.ocm` → `lib/ack/em_occam`, with
-`share/ack/linux386/liboccam.a` and headers in `share/ack/include/occam`.
+`share/ack/<target>/liboccam.a` for `linux386` and `linuxppc`, and headers in
+`share/ack/include/occam`.
 
-The qualification executes Linux/i386 binaries under `qemu-i386` at `-O0`
-and `-O1`. Its 42 controls comprise:
+The qualification executes Linux i386 and PPC binaries under `qemu-i386` and
+`qemu-ppc` at `-O0` and `-O1`. Each target passes the same 42 controls:
 
 | Controls | Evidence |
 | --- | --- |
@@ -75,32 +76,38 @@ printed correctly. Target frame sizes and combined strings are checked before
 host arithmetic can overflow or length fields can wrap.
 
 The runtime retains the original stack-copy coroutine implementation. The
-Linux/i386 adapter replaces obsolete `sgtty` and alarm-based reads with Linux
+Linux adapter replaces obsolete `sgtty` and alarm-based reads with Linux
 `fcntl` nonblocking reads and the kernel terminal-control ABI. It preserves
 descriptor flags, supports buffered read-ahead and EOF, and yields to other
 Occam processes while an external input is unavailable. File opening copies
 Occam strings rather than modifying read-only constants; file-slot exhaustion
-and invalid closes are checked.
+and invalid closes are checked. PPC uses its own kernel termios layout, terminal
+ioctl numbers, control-character indexes, and flag bits. These definitions are
+derived from the [Linux v6.12 PPC termbits header](https://github.com/torvalds/linux/blob/v6.12/arch/powerpc/include/uapi/asm/termbits.h),
+[ioctl encoding](https://github.com/torvalds/linux/blob/v6.12/arch/powerpc/include/uapi/asm/ioctl.h),
+and [terminal requests](https://github.com/torvalds/linux/blob/v6.12/arch/powerpc/include/uapi/asm/ioctls.h).
 
-Run the current controls after a native build that includes `linux386`:
+Run the current controls after a native build that includes both targets:
 
 ```sh
 python3 scripts/test-occam-runtime.py \
   --staging .obj/wasm/native/staging --output .obj/occam-runtime
+python3 scripts/test-occam-runtime.py --target linuxppc \
+  --staging .obj/wasm/native/staging --output .obj/occam-runtime-ppc
 ```
 
 The canonical WASM matrix fixtures are `tests/occam/hello.ocm`, with stdout
 `ACK\n`, and `tests/occam/channels.ocm`, with stdout `100000\nABCD\n`. The
 frontend stage is `stage-occam`, mapped to `/ack/lib/ack/em_occam`; its native
 build artifact is `lang/occam/comp/+em_occam/em_occam`. It reads source from
-stdin and writes compact EM to stdout. For Linux/i386 its arguments are
+stdin and writes compact EM to stdout. For these 32-bit Linux targets its arguments are
 `-Vw4p4l4 <source-name>`. Sources using `#include` need the normal ACK
 preprocessor with `-I/ack/share/ack/include/occam`.
 
 This qualification does not establish browser API execution,
-execution on physical i386 hardware, or runtime support on other platforms.
+execution on physical i386/PPC hardware, or runtime support on other platforms.
 Those targets need their own channel adapter and coroutine/EM ABI evidence.
 Historical `ALLOCATE`, `LOAD`, `PLACED`, and `PORT` syntax remains unimplemented
 in the supplied grammar. This is the supplied historical Occam dialect, not an
 implementation of later Occam 2 or occam-pi language extensions. Other target
-runtimes remain unqualified; the build exports `liboccam.a` for Linux/i386 only.
+runtimes remain unqualified; the build exports `liboccam.a` for Linux i386 and PPC.

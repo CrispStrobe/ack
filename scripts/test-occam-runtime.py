@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Compile and execute the restored Occam route on Linux/i386."""
+"""Compile and execute a restored Occam route on a Linux target."""
 
 import argparse
 import fcntl
@@ -17,6 +17,8 @@ import termios
 import time
 
 ROOT = Path(__file__).resolve().parents[1]
+TARGETS = {"linux386": ("i386", "ncg"), "linux68k": ("m68k", "ncg"),
+           "linuxmips": ("mipsel", "mcg"), "linuxppc": ("ppc", "ncg")}
 
 
 def sha256(path):
@@ -35,23 +37,27 @@ def run(command, *, env=None, data=None, stdin=None, cwd=ROOT, success=True):
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--staging", type=Path, required=True)
+    parser.add_argument("--target", choices=TARGETS, default="linux386")
     parser.add_argument("--output", type=Path, default=ROOT / ".obj/occam-runtime")
-    parser.add_argument("--qemu-i386", default="qemu-i386")
+    for architecture, _ in TARGETS.values():
+        parser.add_argument("--qemu-" + architecture, default="qemu-" + architecture)
     args = parser.parse_args()
     resource.setrlimit(resource.RLIMIT_CORE, (0, 0))
     staging, output = args.staging.resolve(), args.output.resolve()
     output.mkdir(parents=True, exist_ok=True)
     env = dict(os.environ, ACKDIR=str(staging))
-    qemu = shutil.which(args.qemu_i386)
+    architecture, backend = TARGETS[args.target]
+    qemu_name = getattr(args, "qemu_" + architecture)
+    qemu = shutil.which(qemu_name)
     if qemu is None:
-        raise RuntimeError(f"missing emulator: {args.qemu_i386}")
+        raise RuntimeError(f"missing emulator: {qemu_name}")
     results = []
 
     def compile_source(name, source, opt, *, diagnostic=None):
         binary = output / f"{name}-O{opt}.exe"
         binary.unlink(missing_ok=True)
-        compiled = run([str(staging / "bin/ack"), "-mlinux386", f"-O{opt}",
-                        "-o", str(binary), str(source)], env=env,
+        compiled = run([str(staging / "bin/ack"), "-m" + args.target, f"-O{opt}",
+                        "-o", str(binary), str(source)], env=env, cwd=output,
                        success=diagnostic is None)
         if diagnostic is not None:
             if not 0 < compiled.returncode < 128 or diagnostic not in compiled.stderr:
@@ -186,13 +192,16 @@ def main():
     for directory in ("lang/occam/comp", "lang/occam/lib", "lang/occam/headers", "tests/occam"):
         sources += [p for p in (ROOT / directory).iterdir() if p.is_file()]
     stage_files = ["bin/ack", "bin/aelflod", "lib/ack/em_occam", "lib/ack/cpp.ansi",
-                   "lib/ack/em_opt", "lib/ack/em_led", "lib/ack/linux386/ncg", "lib/ack/linux386/as",
-                   "share/ack/descr/fe", "share/ack/descr/linux386"]
-    stage_files += [f"share/ack/linux386/{name}" for name in
+                   "lib/ack/em_opt", "lib/ack/em_led", f"lib/ack/{args.target}/{backend}",
+                   f"lib/ack/{args.target}/as", "share/ack/descr/fe", f"share/ack/descr/{args.target}"]
+    if args.target in ("linuxmips", "linuxppc"):
+        stage_files.append(f"lib/ack/{args.target}/top")
+    stage_files += [f"share/ack/{args.target}/{name}" for name in
                     ("liboccam.a", "libc.a", "libem.a", "libsys.a", "libend.a", "boot.o", "c-ansi.o")]
     stage_files += [f"share/ack/include/occam/{name}.ocm" for name in ("dec", "printd", "prints")]
     receipt = {
-        "scope": "native ACK Occam compile/link and qemu-i386 execution; linux386 only",
+        "scope": f"native ACK Occam compile/link and {qemu_name} execution for {args.target}",
+        "target": args.target,
         "revision": run(["git", "rev-parse", "HEAD"]).stdout.decode().strip(),
         "worktree_dirty": bool(run(["git", "status", "--porcelain"]).stdout),
         "source_sha256": {str(p.relative_to(ROOT)): sha256(p) for p in sorted(sources)},

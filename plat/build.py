@@ -21,5 +21,6 @@ def build_plat_libs(self, name, arch, plat, is_em=False):
             f"lang/fortran/lib+all_{plat}",
             f"lang/m2/libm2+all_{plat}",
             f"lang/pc/libpc+all_{plat}",
-        ] + ([f"lang/occam/lib+all_{plat}"] if plat == "linux386" else []),
+        ] + ([f"lang/occam/lib+all_{plat}"]
+             if plat in ("linux386", "linuxppc") else []),
     )

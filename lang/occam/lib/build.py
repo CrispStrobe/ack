@@ -3,9 +3,9 @@ from build.ab import export
 from build.ack import ackclibrary
 from glob import glob
 
-# The coroutine stack ABI and Unix channel adapter are qualified on linux386.
+# Linux channel adapters use each target's kernel ABI.
 for plat in PLATS:
-    if plat != "linux386":
+    if plat not in ("linux386", "linuxppc"):
         continue
     ackclibrary(
         name=f"lib_{plat}",
