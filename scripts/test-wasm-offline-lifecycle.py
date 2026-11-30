@@ -16,6 +16,7 @@ import importlib.util
 from importlib.metadata import version
 import json
 from pathlib import Path
+import re
 import threading
 from urllib.parse import urlsplit
 
@@ -98,11 +99,13 @@ async def qualify(args, references, inventory, report):
     report["origin"] = origin
 
     async def install(page, state):
+        states = (state,) if isinstance(state, str) else tuple(state)
         await page.locator("#offline-save").click()
         await expect(page.locator("#app")).to_have_attribute(
-            "data-offline", state, timeout=args.install_timeout * 1000)
+            "data-offline", re.compile("^(?:" + "|".join(map(re.escape, states)) + ")$"),
+            timeout=args.install_timeout * 1000)
         result = await asyncio.wait_for(offline.offline_status(page), args.install_timeout + 5)
-        require(result.get("state") == state, "unexpected offline installation state: " + repr(result))
+        require(result.get("state") in states, "unexpected offline installation state: " + repr(result))
         return result
 
     async def compile_c(page, label):
@@ -208,13 +211,32 @@ async def qualify(args, references, inventory, report):
                 require(removed, "repair control did not remove its cached compiler asset")
                 damaged = await offline.offline_status(page)
                 require(damaged.get("state") == "failed", "missing asset was incorrectly reported ready")
-                repaired = await install(page, "ready")
+                # Firefox may retain a same-version waiting replacement after
+                # reverting the deliberately inconsistent worker response. Its
+                # complete A cache is usable by the current A controller too.
+                repaired = await install(page, ("ready", "update-ready"))
                 require(repaired.get("manifestSha256") == version_a,
                         "same-version repair unexpectedly changed package identity")
+                repaired_workers = await page.evaluate("""async () => {
+                    const registration = await navigator.serviceWorker.getRegistration();
+                    const versionOf = worker => worker
+                        ? new URL(worker.scriptURL).searchParams.get('version') : null;
+                    return {activeVersion: versionOf(registration.active),
+                        waitingVersion: versionOf(registration.waiting),
+                        controllerVersion: versionOf(navigator.serviceWorker.controller)};
+                }""")
+                require(repaired_workers["activeVersion"] == version_a
+                        and repaired_workers["controllerVersion"] == version_a
+                        and repaired_workers["waitingVersion"] in (None, version_a),
+                        "repair changed the active, waiting, or controlling package identity")
+                if repaired["state"] == "update-ready":
+                    require(repaired_workers["waitingVersion"] == version_a,
+                            "repair reported a waiting update without a matching A worker")
                 require(await offline.cache_inventory(page, origin) == baseline,
                         "same-version repair did not restore the exact baseline cache")
                 report["controls"].append({"name": "missing-active-asset-repaired", "status": "passed",
-                                            "asset": offline.CORRUPTED_ASSET, "damagedStatus": damaged})
+                                            "asset": offline.CORRUPTED_ASSET, "damagedStatus": damaged,
+                                            "repairedStatus": repaired, "workerIdentities": repaired_workers})
 
                 server.phase = "package-b-update"
                 waiting = await install(page, "update-ready")

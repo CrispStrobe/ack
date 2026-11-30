@@ -1,0 +1,160 @@
+{
+  "schemaVersion": 1,
+  "status": "passed",
+  "qualificationMode": "reviewed-harness-only-source-delta",
+  "compilerSource": {
+    "changedPaths": [],
+    "dirty": false,
+    "repository": "https://github.com/CrispStrobe/ack",
+    "revision": "987dd0ae17e822c0c008e650fd22dc87b67a7a66",
+    "sourceFileCount": 7998,
+    "sourceTreeSha256": "f96ea3bed048f56b1ef7c981144aa9ffefa5a917ffaea3e61beae9d794c66759"
+  },
+  "executedHarnessSource": {
+    "repository": "https://github.com/CrispStrobe/ack",
+    "revision": "987dd0ae17e822c0c008e650fd22dc87b67a7a66",
+    "sourceTreeSha256": "cb2699a2c0d4a304c60498a3cc28d7ebe62bc8596dff5f92186ba031e4222d2c",
+    "dirty": true,
+    "changedPaths": [
+      "M scripts/test-wasm-offline-lifecycle.py"
+    ],
+    "sourceFileCount": 7998
+  },
+  "reviewedSourceDelta": [
+    {
+      "path": "scripts/test-wasm-offline-lifecycle.py",
+      "oldSha256": "1cd89c119c15a4a879f8bc42166cbd1ab8f278bf4d4c974ac86c411465bfd11c",
+      "newSha256": "528655d56c4476c6a06acb895c10c92d066f7bc5e5c05f7ee65c085fe031a541"
+    }
+  ],
+  "patchSha256": "89b7541e0fd2bf916a22c738d2b0d414f02be9dc061f66129940f8e68af136d0",
+  "runnerSha256": "db380cd7ba27daedf6a5867f737924a6b225ce3647b0a4edb862c6c4447128af",
+  "packageInventorySha256": "57b50f259cdcfd1bcf36b5009891121747f97fa0452bffea073522ea91e0a7db",
+  "manifestSha256": "58337dce3deb569d8f01f8ac3a0903e8f7eef4706a1259e849c680e767881526",
+  "nativeOracleSha256": "fed4d74a955fe30f9f49c6c7d6a0b347ddc6dd82a125349546a5fd28186c230b",
+  "casesSha256": "a94a63e5236b2d5da0ee72321bd804ecad83022c6730d54bb6d967d2f27afc1f",
+  "invariants": {
+    "onlyReviewedHarnessChanged": true,
+    "reconstructedSourceMatchesQualifiedCompilerSource": true,
+    "packageInventoryUnchanged": true,
+    "nativeOracleAndCasesUnchanged": true,
+    "sixRetainedArtifactsMatchNativeOracle": true,
+    "initialReceiptsPreserved": true
+  },
+  "initialQualification": [
+    {
+      "engine": "chromium",
+      "status": "passed",
+      "path": ".obj/wasm/evidence-987dd0ae/lifecycle-initial/chromium.json.gz",
+      "compressedSha256": "e76e04da0cde63bcddf789a4d283e53f773cc362969f1501cf6ec10cf459c25f",
+      "receiptSha256": "d6765766e156258b11f6651f730d0977da8426312dee021dbef176069d49ce59",
+      "error": null
+    },
+    {
+      "engine": "firefox",
+      "status": "failed",
+      "path": ".obj/wasm/evidence-987dd0ae/lifecycle-initial/firefox.json.gz",
+      "compressedSha256": "d1c182cb81224faead7a1454246e61146869b5160580afb372e00aa13b6d2ba8",
+      "receiptSha256": "96881dcfdeb219d208e934f05d6f75f15727a553c9332867a077586bc33ed4c8",
+      "error": "Locator expected to have attribute 'ready'\nActual value: update-ready \nCall log:\n  - Expect \"to_have_attribute\" with timeout 120000ms\n  - waiting for locator(\"#app\")\n    4 \u00d7 locator resolved to <main id=\"app\" data-phase=\"idle\" data-offline=\"saving\" data-offline-version=\"58337dce3deb569d8f01f8ac3a0903e8f7eef4706a1259e849c680e767881526\">\u2026</main>\n      - unexpected value \"saving\"\n    233 \u00d7 locator resolved to <main id=\"app\" data-phase=\"idle\" data-offline=\"update-ready\" data-offline-version=\"58337dce3deb569d8f01f8ac3a0903e8f7eef4706a1259e849c680e767881526\">\u2026</main>\n        - unexpected value \"update-ready\"\n\nAria snapshot:\n- main:\n  - heading \"ACK compiler\" [level=1]\n  - paragraph: Compile one source file to a CP/M program in a dedicated browser worker. Download the result to run it in a CP/M environment.\n  - region \"Use without a connection\"\n  - text: Language\n  - combobox \"Language\"\n  - text: Source filename\n  - textbox \"Source filename\": main.c\n  - text: Source\n  - textbox \"Source\": \"#include <stdio.h> int main(void) { puts(\\\"ACK wasm C/CPM\\\"); return 0; }\"\n  - button \"Compile\"\n  - button \"Cancel\" [disabled]\n  - status: Ready to compile.\n  - paragraph\n  - heading \"Diagnostics\" [level=2]"
+    },
+    {
+      "engine": "webkit",
+      "status": "passed",
+      "path": ".obj/wasm/evidence-987dd0ae/lifecycle-initial/webkit.json.gz",
+      "compressedSha256": "33df38dbe74b3515a01e6e7efff8b9be923235a40e311cf21b6020b5af34f73f",
+      "receiptSha256": "32add18031f2df0d5d8161263dd383dc2b16f709b46db920a1377c32d3a338cb",
+      "error": null
+    }
+  ],
+  "refinedQualification": [
+    {
+      "engine": {
+        "name": "chromium",
+        "version": "156.0.8078.79",
+        "playwrightVersion": "1.62.0"
+      },
+      "status": "passed",
+      "controls": 3,
+      "nativeIdenticalArtifacts": 2,
+      "path": ".obj/wasm/evidence-987dd0ae/lifecycle-harness-correction/chromium.json.gz",
+      "compressedSha256": "21dda63a3b472da6dec60ee272cadc9153f7967d693f846ea91434842b4bfdde",
+      "receiptSha256": "0bf7dd6cb629c360f4bf7f92438005824fe0edb8ff7929862f0abec95676893f",
+      "repairedStatus": {
+        "state": "ready",
+        "manifestSha256": "58337dce3deb569d8f01f8ac3a0903e8f7eef4706a1259e849c680e767881526",
+        "files": 39,
+        "bytes": 3052787,
+        "scope": "http://127.0.0.1:44681/apps/ack/compiler/"
+      },
+      "workerIdentities": {
+        "activeVersion": "58337dce3deb569d8f01f8ac3a0903e8f7eef4706a1259e849c680e767881526",
+        "waitingVersion": null,
+        "controllerVersion": "58337dce3deb569d8f01f8ac3a0903e8f7eef4706a1259e849c680e767881526"
+      }
+    },
+    {
+      "engine": {
+        "name": "firefox",
+        "version": "153.0",
+        "playwrightVersion": "1.62.0"
+      },
+      "status": "passed",
+      "controls": 3,
+      "nativeIdenticalArtifacts": 2,
+      "path": ".obj/wasm/evidence-987dd0ae/lifecycle-harness-correction/firefox.json.gz",
+      "compressedSha256": "818dd27524aa25ae2503f24b80e4fb7ff64f10a307595d9bf5efd3405815e80c",
+      "receiptSha256": "25009b2f7f166a3a38e9534c35e9baa5e8082a54d8840b7d5cb55fbdbf579b8b",
+      "repairedStatus": {
+        "state": "ready",
+        "manifestSha256": "58337dce3deb569d8f01f8ac3a0903e8f7eef4706a1259e849c680e767881526",
+        "files": 39,
+        "bytes": 3052787,
+        "scope": "http://127.0.0.1:43793/apps/ack/compiler/"
+      },
+      "workerIdentities": {
+        "activeVersion": "58337dce3deb569d8f01f8ac3a0903e8f7eef4706a1259e849c680e767881526",
+        "waitingVersion": null,
+        "controllerVersion": "58337dce3deb569d8f01f8ac3a0903e8f7eef4706a1259e849c680e767881526"
+      }
+    },
+    {
+      "engine": {
+        "name": "webkit",
+        "version": "26.5",
+        "playwrightVersion": "1.62.0"
+      },
+      "status": "passed",
+      "controls": 3,
+      "nativeIdenticalArtifacts": 2,
+      "path": ".obj/wasm/evidence-987dd0ae/lifecycle-harness-correction/webkit.json.gz",
+      "compressedSha256": "150329c4cf52a278a108691e6969560ef352fa33f666605915962103148093ac",
+      "receiptSha256": "9fdd49ada5b53cfb21de0430c0047042f8f1a475126ebb210d9e474fcc870f36",
+      "repairedStatus": {
+        "state": "ready",
+        "manifestSha256": "58337dce3deb569d8f01f8ac3a0903e8f7eef4706a1259e849c680e767881526",
+        "files": 39,
+        "bytes": 3052787,
+        "scope": "http://127.0.0.1:39843/apps/ack/compiler/"
+      },
+      "workerIdentities": {
+        "activeVersion": "58337dce3deb569d8f01f8ac3a0903e8f7eef4706a1259e849c680e767881526",
+        "waitingVersion": null,
+        "controllerVersion": "58337dce3deb569d8f01f8ac3a0903e8f7eef4706a1259e849c680e767881526"
+      }
+    }
+  ],
+  "reviewFinding": {
+    "productionBehavior": "getOfflineCompilerStatus chooses registration.waiting before registration.active and returns update-ready after that worker validates the complete package cache. A same-version waiting replacement is legitimate after the HTTP-only inconsistent-worker control is reverted.",
+    "narrowOracleChange": "Repair accepts ready or update-ready; both require returned manifest A, active/controller version A, waiting version absent or A, and cache entries byte-identical to baseline A. update-ready additionally requires a waiting worker of version A.",
+    "observedRefinedRepairStates": {
+      "chromium": "ready",
+      "firefox": "ready",
+      "webkit": "ready"
+    },
+    "limitations": [
+      "These passes use the immutable compiler package built from clean 987dd0ae plus exactly one reviewed harness change; they are not a rebuilt clean-source qualification.",
+      "The initial exact-source Firefox failure remains preserved. All three refined runs observed ready after repair, so the update-ready acceptance branch was validated by invariants and production code review rather than observed again in these refined runs."
+    ]
+  }
+}

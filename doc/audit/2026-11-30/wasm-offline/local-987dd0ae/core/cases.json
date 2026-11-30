@@ -1,0 +1,163 @@
+[
+  {
+    "id": "hello",
+    "language": "c",
+    "files": {
+      "main.c": "#include <stdio.h>\n\nint main(void)\n{\n    puts(\"ACK wasm C/CPM\");\n    return 0;\n}\n"
+    },
+    "entrypoints": [
+      "main.c"
+    ],
+    "expectedOutput": "ACK wasm C/CPM\n"
+  },
+  {
+    "id": "integers",
+    "language": "c",
+    "files": {
+      "main.c": "#include <stdio.h>\n#include <string.h>\n\nstatic int add(int left, int right)\n{\n    return left + right;\n}\n\nint main(void)\n{\n    char name[16];\n    int i;\n    int sum = 0;\n    long product = 1;\n    unsigned int wrap = 65535U;\n\n    strcpy(name, \"CP/M\");\n    if (strlen(name) != 4 || strcmp(name, \"CP/M\") != 0)\n        return 1;\n    for (i = 1; i <= 6; ++i)\n    {\n        sum = add(sum, i);\n        product *= i;\n    }\n    printf(\"%s sum=%d factorial=%ld wrap=%u\\n\",\n        name, sum, product, wrap + 1U);\n    return sum != 21 || product != 720L;\n}\n"
+    },
+    "entrypoints": [
+      "main.c"
+    ],
+    "expectedOutput": "CP/M sum=21 factorial=720 wrap=0\n"
+  },
+  {
+    "id": "multiple",
+    "language": "c",
+    "files": {
+      "include/value.h": "#ifndef ACK_WASM_TEST_VALUE_H\n#define ACK_WASM_TEST_VALUE_H\n\n#define VALUE_BIAS 7\nint transform(int value);\n\n#endif\n",
+      "lib/value.c": "#include \"../include/value.h\"\n\nint transform(int value)\n{\n    return value * 3 + VALUE_BIAS;\n}\n",
+      "main.c": "#include <stdio.h>\n#include \"include/value.h\"\n\nint main(void)\n{\n    int value = transform(5);\n    printf(\"multiple files: %d\\n\", value);\n    return value != 22;\n}\n"
+    },
+    "entrypoints": [
+      "main.c",
+      "lib/value.c"
+    ],
+    "expectedOutput": "multiple files: 22\n"
+  },
+  {
+    "id": "source-path",
+    "language": "c",
+    "files": {
+      "nested/identity.h": "static const char* header_source_path = __FILE__;\n",
+      "nested/main.c": "#include <stdio.h>\n#include \"identity.h\"\n\nint main(void)\n{\n    printf(\"source=%s\\nheader=%s\\n\", __FILE__, header_source_path);\n    return 0;\n}\n"
+    },
+    "entrypoints": [
+      "nested/main.c"
+    ],
+    "expectedOutput": "source=nested/main.c\nheader=nested/identity.h\n"
+  },
+  {
+    "id": "pascal-hello",
+    "language": "pascal",
+    "files": {
+      "main.p": "program hello(output);\nbegin\n  writeln('ACK wasm Pascal/CPM')\nend.\n"
+    },
+    "entrypoints": [
+      "main.p"
+    ],
+    "expectedOutput": "ACK wasm Pascal/CPM\n"
+  },
+  {
+    "id": "pascal-integers",
+    "language": "pascal",
+    "files": {
+      "main.p": "program integers(output);\nvar i, sum, factorial: integer;\nfunction square(x: integer): integer;\nbegin\n  square := x * x\nend;\nprocedure accumulate(var value: integer; limit: integer);\nvar n: integer;\n  function term(x: integer): integer;\n  begin\n    term := square(x) + limit\n  end;\nbegin\n  for n := 1 to limit do value := value + term(n)\nend;\nbegin\n  sum := 0;\n  accumulate(sum, 6);\n  factorial := 1;\n  for i := 1 to 6 do factorial := factorial * i;\n  writeln('Pascal sum=', sum:1, ' factorial=', factorial:1)\nend.\n"
+    },
+    "entrypoints": [
+      "main.p"
+    ],
+    "expectedOutput": "Pascal sum=127 factorial=720\n"
+  },
+  {
+    "id": "pascal-sets",
+    "language": "pascal",
+    "files": {
+      "main.pas": "program sets(output);\ntype smallset = set of 0..15;\nvar selected: smallset; i, total: integer;\nbegin\n  selected := [1, 3, 5, 7] + [2, 4, 6] - [3];\n  total := 0;\n  for i := 0 to 15 do\n    if i in selected then total := total + i;\n  if (total = 25) and not (3 in selected) then\n    writeln('Pascal sets and .pas ok')\n  else writeln('Pascal sets failed')\nend.\n"
+    },
+    "entrypoints": [
+      "main.pas"
+    ],
+    "expectedOutput": "Pascal sets and .pas ok\n"
+  },
+  {
+    "id": "modula2-hello",
+    "language": "modula2",
+    "files": {
+      "main.mod": "MODULE hello;\nFROM InOut IMPORT WriteString, WriteLn;\nBEGIN\n  WriteString('ACK wasm Modula-2/CPM'); WriteLn\nEND hello.\n"
+    },
+    "entrypoints": [
+      "main.mod"
+    ],
+    "expectedOutput": "ACK wasm Modula-2/CPM\n"
+  },
+  {
+    "id": "modula2-integers",
+    "language": "modula2",
+    "files": {
+      "main.mod": "MODULE integers;\nFROM InOut IMPORT WriteString, WriteInt, WriteLn;\nVAR i, sum: INTEGER;\nPROCEDURE Factorial(n: INTEGER): INTEGER;\nBEGIN\n  IF n = 0 THEN RETURN 1 END;\n  RETURN n * Factorial(n - 1)\nEND Factorial;\nPROCEDURE AddSquares(VAR value: INTEGER; limit: INTEGER);\nVAR n: INTEGER;\n  PROCEDURE Term(x: INTEGER): INTEGER;\n  BEGIN\n    RETURN x * x + limit\n  END Term;\nBEGIN\n  FOR n := 1 TO limit DO value := value + Term(n) END\nEND AddSquares;\nBEGIN\n  sum := 0; AddSquares(sum, 6);\n  WriteString('Modula-2 sum='); WriteInt(sum, 1);\n  WriteString(' factorial='); WriteInt(Factorial(6), 1); WriteLn\nEND integers.\n"
+    },
+    "entrypoints": [
+      "main.mod"
+    ],
+    "expectedOutput": "Modula-2 sum=127 factorial=720\n"
+  },
+  {
+    "id": "basic-hello",
+    "language": "basic",
+    "files": {
+      "main.bas": "10 PRINT \"ACK wasm BASIC/CPM\"\n20 END\n"
+    },
+    "entrypoints": [
+      "main.bas"
+    ],
+    "expectedOutput": "ACK wasm BASIC/CPM\n"
+  },
+  {
+    "id": "basic-integers",
+    "language": "basic",
+    "files": {
+      "main.bas": "10 REM All variables and FOR bounds use integer expressions on CP/M.\n20 Z% = 0 : O% = 1 : N% = 6\n30 S% = Z% : F% = O%\n40 FOR I% = O% TO N% STEP O%\n50 S% = S% + I% * I%\n60 F% = F% * I%\n70 NEXT I%\n80 IF S% = 91 AND F% = 720 THEN 100\n90 PRINT \"BASIC integers failed\" : END\n100 GOSUB 200\n110 END\n200 PRINT \"BASIC sum=\"; S%; \"factorial=\"; F%\n210 RETURN\n"
+    },
+    "entrypoints": [
+      "main.bas"
+    ],
+    "expectedOutput": "BASIC sum= 91 factorial= 720 \n"
+  },
+  {
+    "id": "basic-strings",
+    "language": "basic",
+    "files": {
+      "main.bas": "10 A$ = \"ACK\" : B$ = \" wasm\"\n20 C$ = A$ + B$\n30 IF C$ = \"ACK wasm\" THEN GOSUB 100 ELSE PRINT \"BASIC strings failed\"\n40 END\n100 PRINT C$; \" BASIC strings ok\"\n110 RETURN\n"
+    },
+    "entrypoints": [
+      "main.bas"
+    ],
+    "expectedOutput": "ACK wasm BASIC strings ok\n"
+  },
+  {
+    "id": "basic-syntax",
+    "language": "basic",
+    "files": {
+      "main.bas": "10 REM Exercise the concurrent BASIC parser fixes without a final newline.\n20 CLEAR\n30 CLEAR 500\n40 CLEAR , 1000\n50 CLEAR ,, 2000\n60 CLEAR 100, 200, 300\n70 X% = 0\n80 GO SUB 200\n90 IF X% <> 7 THEN GO TO 900\n100 GO TO 120\n110 X% = 99\n120 IF X% <> 7 THEN GO TO 900\n130 PRINT \"ACK BASIC syntax and EOF ok\"\n140 END\n200 X% = X% + 7\n210 RETURN\n900 PRINT \"ACK BASIC syntax failed\"\n910 END"
+    },
+    "entrypoints": [
+      "main.bas"
+    ],
+    "expectedOutput": "ACK BASIC syntax and EOF ok\n"
+  },
+  {
+    "id": "modula2-multiple",
+    "language": "modula2",
+    "files": {
+      "Values.def": "DEFINITION MODULE Values;\nPROCEDURE TwicePlusOne(value: INTEGER): INTEGER;\nEND Values.\n",
+      "Values.mod": "IMPLEMENTATION MODULE Values;\nPROCEDURE TwicePlusOne(value: INTEGER): INTEGER;\nBEGIN\n  RETURN 2 * value + 1\nEND TwicePlusOne;\nEND Values.\n",
+      "main.mod": "MODULE main;\nFROM InOut IMPORT WriteString, WriteInt, WriteLn;\nFROM Values IMPORT TwicePlusOne;\nBEGIN\n  WriteString('Modula-2 modules=');\n  WriteInt(TwicePlusOne(11), 1); WriteLn\nEND main.\n"
+    },
+    "entrypoints": [
+      "Values.mod",
+      "main.mod"
+    ],
+    "expectedOutput": "Modula-2 modules=23\n"
+  }
+]
