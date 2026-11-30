@@ -10,8 +10,10 @@ tools, and target runtimes. This repository extends the
 compiler builds and selected target linking, output-checked execution on
 Linux/i386 and Linux/m68k, regression-tested compiler/runtime repairs, and
 downloadable CI-built packages. See the platform inventory and exact
-qualification levels below. Browser-hosted compilation, WebAssembly application output,
-and new MCU support are **not shipped features**.
+qualification levels below. A scoped **C-to-CP/M WebAssembly compiler pilot**
+now passes local Node and Chromium worker qualification; its remote publication,
+CI, and integration are pending. WebAssembly application output and new MCU
+support remain unimplemented roadmap work.
 
 **Start here:** [development plan](PLAN.md) · [documentation index](doc/README.md)
 · [foundation audit](doc/AUDIT-2026-11-29.md) ·
@@ -19,7 +21,19 @@ and new MCU support are **not shipped features**.
 [IEEE constants and signed zero](doc/IEEE-CONSTANTS-2026-11-30.md) ·
 [integer scanner repair](doc/SCANF-INTEGER-FIELDS-2026-11-30.md) ·
 [integer printf repair](doc/INTEGER-PRINTF-2026-11-30.md) ·
+[Wasm compiler pilot](doc/WASM.md) ·
+[Wasm qualification](doc/WASM-2026-11-30.md) ·
 [package/release guide](doc/RELEASING.md)
+
+**Current development priority:** host the existing ACK compiler in
+WebAssembly for in-app and browser use. The first
+[pilot](doc/WASM.md) is C to CP/M `.COM`, preserving the `ack` driver. At clean
+candidate `939e81fc9`, the extracted ZIP produces 14 native-identical Wasm
+artifacts across Node 22.16.0 and Chromium 156.0.8078.79; all 21 artifacts,
+including seven native references, pass the expected-output CP/M runner gate.
+See the [exact qualification and limits](doc/WASM-2026-11-30.md). Remote CI
+and integration remain pending. The next priority is Wasm language/runtime
+expansion and application embedding/browser qualification.
 
 ## Available capabilities
 
@@ -29,6 +43,10 @@ and new MCU support are **not shipped features**.
 - **Cross-target tools:** native `ack` driver, EM optimizers, assemblers,
   linkers, target libraries, and many inherited machine descriptions.
   The qualified routes below are a subset of the source tree's platform inventory.
+- **Locally qualified Wasm pilot:** a JavaScript API and dedicated compiler
+  worker for C-to-CP/M artifacts, with diagnostics, cancellation, request limits,
+  and a self-contained ZIP. Node and Chromium fixtures have exact native-byte
+  and target-output comparisons; see [the pilot guide](doc/WASM.md).
 - **Compiler and runtime improvements:** reviewed i386/m68k unsigned 64-bit
   conversions; C integer formatting, scanning, parsing, and constant handling;
   exact-rational decimal literal conversion and binary32/binary64 target rounding;
@@ -352,8 +370,16 @@ The [roadmap](PLAN.md) distinguishes completed work from future plans:
   machine-readable capability catalog remain open); M2 language/runtime
   qualification (focused suites work; broader reproducible corpora and guest
   execution are still needed).
-- **Planned or under research, not shipped:** browser/WASI-hosted compiler
-  stages; EM execution or WebAssembly application output; new 6502/65C02,
+- **Locally completed Wasm scope:** E1, the C/CP/M E2 pilot, and E3's C worker
+  substep at `939e81fc9`. The extracted package passes both host suites, with
+  28 controls per host, and repeats byte-for-byte across two Wasm rebuilds
+  using the same native generated sources and target data. Remote CI and
+  integration are pending. [Evidence and remaining gates](doc/WASM-2026-11-30.md).
+- **Current implementation priority:** expand [Wasm language/runtime coverage
+  and application embedding](doc/WASM.md), while qualifying additional browser
+  environments. M3's full four-language milestone remains open.
+- **Planned or under research, not shipped:** EM execution or WebAssembly
+  application output; additional Wasm compiler languages/targets; new 6502/65C02,
   bare-metal 68000, RP2040 or RV32 routes; and a shared cross-language
   hardware/graphics API. Historical source directories or experiments do not
   count as qualified product support.

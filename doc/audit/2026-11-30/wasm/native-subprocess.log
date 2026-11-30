@@ -1,0 +1,2 @@
+ACK native subprocesses: PASS (24 argument cases, 7 executable paths, streams, exit status, missing program)
+Windows launcher algorithm: PASS (24 CRT reference cases; four status controls; .exe selection)

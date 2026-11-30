@@ -1,0 +1,181 @@
+{
+  "archiveBytesEqual": true,
+  "buildCommandsEqual": true,
+  "firstArchive": {
+    "bytes": 599242,
+    "sha256": "9ec19c8ad0165eea8b388c030ab089f72a7bc13114e5457a5393848b1bf429ff"
+  },
+  "firstBuildLogSha256": "93d3116812e2c264bc81301b0f795013aa7434e5775de272ae0a8c4c135034ba",
+  "firstBuildReceiptSha256": "2335d39bc60da6c016b1cdb973067cd25852fd830a18468563b08268fc2b5921",
+  "gitStatusAfter": "",
+  "manifestEqual": true,
+  "nativeStagingIdentityEqual": true,
+  "nativeToolVersionsEqual": true,
+  "packageBytes": 1965459,
+  "packageFileCount": 29,
+  "packageFileInventory": [
+    {
+      "bytes": 1649,
+      "path": "ACK-Copyright.txt",
+      "sha256": "9cd72a06dabcb75ce3a80d255ba37c507d43fa781e84780467e5c0b7d57eab02"
+    },
+    {
+      "bytes": 5093,
+      "path": "Emscripten-LICENSE.txt",
+      "sha256": "620a78084fc7ca97c0b5dea9abf891f3ffcadfdbf305276f099c9c4e12fc1d86"
+    },
+    {
+      "bytes": 67207,
+      "path": "ack-driver.mjs",
+      "sha256": "8f5d357600e185a1d4cdb414ae337ab067349799ee8dff9156a4f8f1d2ea24cb"
+    },
+    {
+      "bytes": 44962,
+      "path": "ack-driver.wasm",
+      "sha256": "1dfd662079139d00a40a77ae81236f50f98f7125a1f9b433c7c354336a3b2ea6"
+    },
+    {
+      "bytes": 8397,
+      "path": "ack.mjs",
+      "sha256": "b780566085dec6947a7a99dc7ec4093272953e6a784ad9706933bc00aa015b5d"
+    },
+    {
+      "bytes": 16708,
+      "path": "compiler-rt-LICENSE.txt",
+      "sha256": "1a8f1058753f1ba890de984e48f0242a3a5c29a6a8f2ed9fd813f36985387e8d"
+    },
+    {
+      "bytes": 731439,
+      "path": "filesystem.json",
+      "sha256": "b0a6993afc275759f910bac13bf548960708c20205b877f7f547a5ca6a76e1cb"
+    },
+    {
+      "bytes": 16706,
+      "path": "libcxxabi-LICENSE.txt",
+      "sha256": "e2b35be49f7284a45b7baca8fc7b3ab7440e7902392b2528a457816b5bb2a15c"
+    },
+    {
+      "bytes": 16706,
+      "path": "libunwind-LICENSE.txt",
+      "sha256": "b5efebcaca80879234098e52d1725e6d9eb8fb96a19fce625d39184b705f7b6d"
+    },
+    {
+      "bytes": 16410,
+      "path": "manifest.json",
+      "sha256": "3fb6627fbf952c0844408b8e4935b84aca013818e3ab41141d055296174fd2a8"
+    },
+    {
+      "bytes": 6204,
+      "path": "musl-COPYRIGHT.txt",
+      "sha256": "f9bc4423732350eb0b3f7ed7e91d530298476f8fec0c6c427a1c04ade22655af"
+    },
+    {
+      "bytes": 9025,
+      "path": "runtime.mjs",
+      "sha256": "95c92ec180b7efa4330abff8c98e1e41cc75f1ca9f20ae7279b1d421bc996c47"
+    },
+    {
+      "bytes": 66168,
+      "path": "stage-as.mjs",
+      "sha256": "0bcbf259be3dead0a951e7fce9a272a2914ce7e868eeaac3aa5fa54f787f77b3"
+    },
+    {
+      "bytes": 59950,
+      "path": "stage-as.wasm",
+      "sha256": "61f07013baf3d7dabba37b3c01271675fd874f28d39728af1f450b6af372cc86"
+    },
+    {
+      "bytes": 64585,
+      "path": "stage-aslod.mjs",
+      "sha256": "165af578028b954451815f532d7204b0ec4e2d3f44be7a1d81f124175672f6f9"
+    },
+    {
+      "bytes": 21424,
+      "path": "stage-aslod.wasm",
+      "sha256": "63ccfa22861c3493368ecfacd67b8121bad8d77315ed6fcb40909e72f3db245e"
+    },
+    {
+      "bytes": 65353,
+      "path": "stage-cem.mjs",
+      "sha256": "b71e663acabbe2a576cef440c1f777cf976e63e59d6bec4f11879baa04e21bd0"
+    },
+    {
+      "bytes": 137740,
+      "path": "stage-cem.wasm",
+      "sha256": "2d56b191c95d7426d5aa52a20378f2a6e637cc45ac4cbd21c1f59493c0605de9"
+    },
+    {
+      "bytes": 66575,
+      "path": "stage-cpp.mjs",
+      "sha256": "ca3dae0a02a6c81c3b89fc97c3fc7d8488580776454e136e41784f0d6e83bd6c"
+    },
+    {
+      "bytes": 59967,
+      "path": "stage-cpp.wasm",
+      "sha256": "e1c3e3cf2268fe941f2c390632b6b5219c406d370746f982baf8ecd5ead3d24a"
+    },
+    {
+      "bytes": 64812,
+      "path": "stage-led.mjs",
+      "sha256": "35422ab127c27b30af1ac4070e6606c5835127e08736928d8afbdb954b3a931c"
+    },
+    {
+      "bytes": 48056,
+      "path": "stage-led.wasm",
+      "sha256": "55f45f0dcd37754b46fe4a22e2a94b28c919e4aebfef842ac14d2d35541a546d"
+    },
+    {
+      "bytes": 65146,
+      "path": "stage-ncg.mjs",
+      "sha256": "140c0d160b447208f11c7c568dd52986dde52498b0461d6123e53dec65b8712d"
+    },
+    {
+      "bytes": 88088,
+      "path": "stage-ncg.wasm",
+      "sha256": "dd1c14bf43131248acced89e8197d1fd139af3fbca14307f20ad609944bd741e"
+    },
+    {
+      "bytes": 66793,
+      "path": "stage-opt.mjs",
+      "sha256": "f263d9eba6a0e71afdf50e8a5ea5207ccdad5ce14fa5b6d09a57b6fce1f2c205"
+    },
+    {
+      "bytes": 59826,
+      "path": "stage-opt.wasm",
+      "sha256": "58944a9b16c96d44e6b84cf2883bd0124423ee608b0b063808b83a4f8a116ff6"
+    },
+    {
+      "bytes": 61053,
+      "path": "stage-top.mjs",
+      "sha256": "6b313767b250823ccf7f8dbf500bec038233e333c835af374a3e485f1ee1dcd2"
+    },
+    {
+      "bytes": 28241,
+      "path": "stage-top.wasm",
+      "sha256": "6ed102d07fbb4bdae431fd973042b98e771a2e6cef4d0297c6c1a986e095b69d"
+    },
+    {
+      "bytes": 1176,
+      "path": "worker.mjs",
+      "sha256": "10f8fa57876df1a3bfed2ea0ca906dcc8c12b4a48042e96e48e1c56715f78366"
+    }
+  ],
+  "packageFilesEqual": true,
+  "schemaVersion": 1,
+  "scope": "Recompile the 259 selected WebAssembly objects and relink all nine modules twice from the same native generated sources and target runtime staging. This is not a fresh native build or cross-host reproducibility result.",
+  "secondArchive": {
+    "bytes": 599242,
+    "sha256": "9ec19c8ad0165eea8b388c030ab089f72a7bc13114e5457a5393848b1bf429ff"
+  },
+  "secondBuildLogSha256": "93d3116812e2c264bc81301b0f795013aa7434e5775de272ae0a8c4c135034ba",
+  "secondBuildReceiptSha256": "2335d39bc60da6c016b1cdb973067cd25852fd830a18468563b08268fc2b5921",
+  "source": {
+    "changedPaths": [],
+    "dirty": false,
+    "repository": "https://github.com/CrispStrobe/ack",
+    "revision": "939e81fc945380d034af8df15cf14ca0ce4239bd",
+    "sourceFileCount": 7579,
+    "sourceTreeSha256": "d4a9296a62eb289c8b5e5b070640c7b2b36f3db5e523861f174dd7419390936c"
+  },
+  "sourceIdentityEqual": true
+}

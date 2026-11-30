@@ -1,0 +1,186 @@
+{
+  "node": "v22.16.0",
+  "source": "int main(void) { return 0; }\n",
+  "sourceSha256": "2ad75d95660563887d8d3f1d0ae1dcf18c2379cbd83a5c72f5ab276351ee6949",
+  "withoutDupAdapter": {
+    "status": "failed-as-required",
+    "code": "COMPILE_FAILED",
+    "exitCode": 1,
+    "diagnostics": "opt: error on line 0: wrong input file\n\nAborted(). Build with -sASSERTIONS for more info.\n",
+    "stages": [
+      {
+        "program": "/ack/lib/ack/cpp.ansi",
+        "args": [
+          "cpp",
+          "-D__unix",
+          "-D__i80",
+          "-D__cpm",
+          "-D__ACK",
+          "-I/ack/share/ack/cpm/include",
+          "-I/ack/share/ack/include/ansi",
+          "-Di80",
+          "-DEM_WSIZE=2",
+          "-DEM_PSIZE=2",
+          "-DEM_SSIZE=2",
+          "-DEM_LSIZE=4",
+          "-DEM_FSIZE=4",
+          "-DEM_DSIZE=8",
+          "-D_EM_WSIZE=2",
+          "-D_EM_PSIZE=2",
+          "-D_EM_SSIZE=2",
+          "-D_EM_LSIZE=4",
+          "-D_EM_FSIZE=4",
+          "-D_EM_DSIZE=8",
+          "/work/main.c"
+        ],
+        "exitCode": 0,
+        "durationMs": 15.749490999999978
+      },
+      {
+        "program": "/ack/lib/ack/em_cemcom.ansi",
+        "args": [
+          "cem",
+          "-Vw2.2i2.2p2.2f4.2s2.2l4.2d8.2x8.2",
+          "-L",
+          "/tmp/ack.ack-1149b866.i",
+          "/tmp/ack.ack-697cba9a.k"
+        ],
+        "exitCode": 0,
+        "durationMs": 10.967711000000008
+      },
+      {
+        "program": "/ack/lib/ack/em_opt",
+        "args": [
+          "opt",
+          "-m8",
+          "/tmp/ack.ack-697cba9a.k"
+        ],
+        "exitCode": 127,
+        "durationMs": 8.384633000000008,
+        "error": "Aborted(). Build with -sASSERTIONS for more info."
+      }
+    ]
+  },
+  "qualifiedPackage": {
+    "status": "compiled",
+    "bytes": 430,
+    "sha256": "1ec46a70b916cd03bd9190286e5ba378a7c78920c2a88abc16d0fbdbad9cb180",
+    "exitCode": 0,
+    "stages": [
+      {
+        "program": "/ack/lib/ack/cpp.ansi",
+        "args": [
+          "cpp",
+          "-D__unix",
+          "-D__i80",
+          "-D__cpm",
+          "-D__ACK",
+          "-I/ack/share/ack/cpm/include",
+          "-I/ack/share/ack/include/ansi",
+          "-Di80",
+          "-DEM_WSIZE=2",
+          "-DEM_PSIZE=2",
+          "-DEM_SSIZE=2",
+          "-DEM_LSIZE=4",
+          "-DEM_FSIZE=4",
+          "-DEM_DSIZE=8",
+          "-D_EM_WSIZE=2",
+          "-D_EM_PSIZE=2",
+          "-D_EM_SSIZE=2",
+          "-D_EM_LSIZE=4",
+          "-D_EM_FSIZE=4",
+          "-D_EM_DSIZE=8",
+          "/work/main.c"
+        ],
+        "exitCode": 0,
+        "durationMs": 6.248665000000017
+      },
+      {
+        "program": "/ack/lib/ack/em_cemcom.ansi",
+        "args": [
+          "cem",
+          "-Vw2.2i2.2p2.2f4.2s2.2l4.2d8.2x8.2",
+          "-L",
+          "/tmp/ack.ack-305f7ee7.i",
+          "/tmp/ack.ack-72fb5ead.k"
+        ],
+        "exitCode": 0,
+        "durationMs": 6.924314999999979
+      },
+      {
+        "program": "/ack/lib/ack/em_opt",
+        "args": [
+          "opt",
+          "-m8",
+          "/tmp/ack.ack-72fb5ead.k"
+        ],
+        "exitCode": 0,
+        "durationMs": 7.506388999999956
+      },
+      {
+        "program": "/ack/lib/ack/cpm/ncg",
+        "args": [
+          "be",
+          "/tmp/ack.ack-343e904d.m"
+        ],
+        "exitCode": 0,
+        "durationMs": 6.000576999999964
+      },
+      {
+        "program": "/ack/lib/ack/cpm/top",
+        "args": [
+          "asopt"
+        ],
+        "exitCode": 0,
+        "durationMs": 8.202846000000022
+      },
+      {
+        "program": "/ack/lib/ack/cpm/as",
+        "args": [
+          "as",
+          "-",
+          "-o",
+          "main.o",
+          "/tmp/ack.ack-4fb825e1.so"
+        ],
+        "exitCode": 0,
+        "durationMs": 11.649541999999997
+      },
+      {
+        "program": "/ack/lib/ack/em_led",
+        "args": [
+          "led",
+          "-a0:1",
+          "-a1:1",
+          "-a2:1",
+          "-a3:1",
+          "-b0:0x0100",
+          "/ack/share/ack/cpm/boot.o",
+          "/ack/share/ack/cpm/c-ansi.o",
+          "-o",
+          "/tmp/ack.ack-4e5d10d9.out",
+          "main.o",
+          "/ack/share/ack/cpm/libc.a",
+          "/ack/share/ack/cpm/libem.a",
+          "/ack/share/ack/cpm/libsys.a",
+          "/ack/share/ack/cpm/libc.a",
+          "/ack/share/ack/cpm/libem.a",
+          "/ack/share/ack/cpm/libsys.a",
+          "/ack/share/ack/cpm/libend.a"
+        ],
+        "exitCode": 0,
+        "durationMs": 9.248151000000007
+      },
+      {
+        "program": "/ack/bin/aslod",
+        "args": [
+          "cv",
+          "/tmp/ack.ack-4e5d10d9.out",
+          "/work/program.com"
+        ],
+        "exitCode": 0,
+        "durationMs": 5.2893530000000055
+      }
+    ]
+  }
+}

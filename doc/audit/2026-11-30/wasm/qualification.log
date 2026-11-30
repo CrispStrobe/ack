@@ -1,0 +1,22 @@
+native hello -O0: output checked
+native hello -O1: output checked
+native integers -O0: output checked
+native integers -O1: output checked
+native multiple -O0: output checked
+native multiple -O1: output checked
+native changed-source -O0: output checked
+node hello -O0: native bytes and output checked
+node hello -O1: native bytes and output checked
+node integers -O0: native bytes and output checked
+node integers -O1: native bytes and output checked
+node multiple -O0: native bytes and output checked
+node multiple -O1: native bytes and output checked
+node changed-source -O0: native bytes and output checked
+chromium hello -O0: native bytes and output checked
+chromium hello -O1: native bytes and output checked
+chromium integers -O0: native bytes and output checked
+chromium integers -O1: native bytes and output checked
+chromium multiple -O0: native bytes and output checked
+chromium multiple -O1: native bytes and output checked
+chromium changed-source -O0: native bytes and output checked
+Wasm qualification: /workspace/scratch/bab08c7d4173/ack/.obj/wasm/check/qualification.json
