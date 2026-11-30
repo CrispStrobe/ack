@@ -22,6 +22,42 @@
 
 static ARRAYOF(struct hreg) saved_regs;
 
+/* MIPS memory operations have a signed 16-bit displacement.  Large frames
+ * need an address in a scratch register instead.  r2 is not allocated by the
+ * MCG register allocator; it is only used as a short-lived address base here. */
+
+static int fits_signed16(int offset)
+{
+    return offset >= -32768 && offset <= 32767;
+}
+
+static void add_fp_access(struct hop* hop, const char* op, struct hreg* reg,
+    int index, int offset)
+{
+    if (fits_signed16(offset))
+    {
+        hop_add_insel(hop, aprintf("%s %%%dH, %d(fp)", op, index, offset), reg);
+        return;
+    }
+
+    hop_add_insel(hop, "li r2, %d", offset);
+    hop_add_insel(hop, "addu r2, fp, r2");
+    hop_add_insel(hop, aprintf("%s %%%dH, 0(r2)", op, index), reg);
+}
+
+static void add_fp_reg_access(struct hop* hop, const char* op, int offset)
+{
+    if (fits_signed16(offset))
+    {
+        hop_add_insel(hop, "%s, %d(fp)", op, offset);
+        return;
+    }
+
+    hop_add_insel(hop, "li r2, %d", offset);
+    hop_add_insel(hop, "addu r2, fp, r2");
+    hop_add_insel(hop, "%s, 0(r2)", op);
+}
+
 void platform_calculate_offsets(void)
 {
     int i;
@@ -82,31 +118,44 @@ struct hop* platform_prologue(void)
             hreg->id, -(current_proc->fp_to_rb + hreg->offset));
     }
 
-	hop_add_insel(hop, "addiu sp, sp, %d", -(spoffset + 8));
-	hop_add_insel(hop, "sw fp, %d(sp)", spoffset + 0);
-	hop_add_insel(hop, "sw ra, %d(sp)", spoffset + 4);
-	hop_add_insel(hop, "addiu fp, sp, %d", spoffset);
+    if (fits_signed16(spoffset + 8) && fits_signed16(spoffset))
+    {
+        hop_add_insel(hop, "addiu sp, sp, %d", -(spoffset + 8));
+        hop_add_insel(hop, "sw fp, %d(sp)", spoffset + 0);
+        hop_add_insel(hop, "sw ra, %d(sp)", spoffset + 4);
+        hop_add_insel(hop, "addiu fp, sp, %d", spoffset);
+    }
+    else
+    {
+        hop_add_insel(hop, "li at, %d", -(spoffset + 8));
+        hop_add_insel(hop, "addu sp, sp, at");
+        hop_add_insel(hop, "li r2, %d", spoffset);
+        hop_add_insel(hop, "addu r2, sp, r2");
+        hop_add_insel(hop, "sw fp, 0(r2)");
+        hop_add_insel(hop, "sw ra, 4(r2)");
+        hop_add_insel(hop, "mov fp, r2");
+    }
 
     /* Saved reg offsets are negative. */
     for (i=0; i<saved_regs.count; i++)
     {
         struct hreg* hreg = saved_regs.item[i];
         if (hreg->attrs & burm_int_ATTR)
-            hop_add_insel(hop, "sw %H, %d(fp)",
-                hreg, current_proc->fp_to_rb + hreg->offset);
+            add_fp_access(hop, "sw", hreg, 0,
+                current_proc->fp_to_rb + hreg->offset);
         else if (hreg->attrs & burm_long_ATTR)
         {
-            hop_add_insel(hop, "sw %0H, %d(fp)",
-                hreg, current_proc->fp_to_rb + hreg->offset + 0);
-            hop_add_insel(hop, "sw %1H, %d(fp)",
-                hreg, current_proc->fp_to_rb + hreg->offset + 4);
+            add_fp_access(hop, "sw", hreg, 0,
+                current_proc->fp_to_rb + hreg->offset + 0);
+            add_fp_access(hop, "sw", hreg, 1,
+                current_proc->fp_to_rb + hreg->offset + 4);
         }
         else if (hreg->attrs & burm_float_ATTR)
-            hop_add_insel(hop, "swc1 %H, %d(fp)",
-                hreg, current_proc->fp_to_rb + hreg->offset);
+            add_fp_access(hop, "swc1", hreg, 0,
+                current_proc->fp_to_rb + hreg->offset);
         else if (hreg->attrs & burm_double_ATTR)
-            hop_add_insel(hop, "sdc1 %H, %d(fp)",
-                hreg, current_proc->fp_to_rb + hreg->offset);
+            add_fp_access(hop, "sdc1", hreg, 0,
+                current_proc->fp_to_rb + hreg->offset);
         else
             fatal("unsavable non-volatile register %s", hreg->id);
     }
@@ -122,21 +171,21 @@ struct hop* platform_epilogue(void)
     {
         struct hreg* hreg = saved_regs.item[i];
         if (hreg->attrs & burm_int_ATTR)
-            hop_add_insel(hop, "lw %H, %d(fp)",
-                hreg, current_proc->fp_to_rb + hreg->offset);
+            add_fp_access(hop, "lw", hreg, 0,
+                current_proc->fp_to_rb + hreg->offset);
         else if (hreg->attrs & burm_long_ATTR)
         {
-            hop_add_insel(hop, "lw %0H, %d(fp)",
-                hreg, current_proc->fp_to_rb + hreg->offset + 0);
-            hop_add_insel(hop, "lw %1H, %d(fp)",
-                hreg, current_proc->fp_to_rb + hreg->offset + 4);
+            add_fp_access(hop, "lw", hreg, 0,
+                current_proc->fp_to_rb + hreg->offset + 0);
+            add_fp_access(hop, "lw", hreg, 1,
+                current_proc->fp_to_rb + hreg->offset + 4);
         }
         else if (hreg->attrs & burm_float_ATTR)
-            hop_add_insel(hop, "lwc1 %H, %d(fp)",
-                hreg, current_proc->fp_to_rb + hreg->offset);
+            add_fp_access(hop, "lwc1", hreg, 0,
+                current_proc->fp_to_rb + hreg->offset);
         else if (hreg->attrs & burm_double_ATTR)
-            hop_add_insel(hop, "ldc1 %H, %d(fp)",
-                hreg, current_proc->fp_to_rb + hreg->offset);
+            add_fp_access(hop, "ldc1", hreg, 0,
+                current_proc->fp_to_rb + hreg->offset);
         else
             fatal("unloadable non-volatile register %s", hreg->id);
     }
@@ -166,20 +215,25 @@ struct hop* platform_move(struct basicblock* bb, struct vreg* vreg, struct hreg*
             switch (type)
             {
                 case burm_int_ATTR:
-                    hop_add_insel(hop, "sw %H, %S(fp) ! %H", src, dest, dest);
+                    add_fp_access(hop, "sw", src, 0,
+                        current_proc->fp_to_sb + dest->offset);
                     break;
 
                 case burm_long_ATTR:
-                    hop_add_insel(hop, "sw %0H, 0+%S(fp) ! %H", src, dest, dest);
-                    hop_add_insel(hop, "sw %1H, 4+%S(fp) ! %H", src, dest, dest);
+                    add_fp_access(hop, "sw", src, 0,
+                        current_proc->fp_to_sb + dest->offset + 0);
+                    add_fp_access(hop, "sw", src, 1,
+                        current_proc->fp_to_sb + dest->offset + 4);
                     break;
 
                 case burm_float_ATTR:
-                    hop_add_insel(hop, "swc1 %H, %S(fp) ! %H", src, dest, dest);
+                    add_fp_access(hop, "swc1", src, 0,
+                        current_proc->fp_to_sb + dest->offset);
                     break;
 
                 case burm_double_ATTR:
-                    hop_add_insel(hop, "sdc1 %H, %S(fp) ! %H", src, dest, dest);
+                    add_fp_access(hop, "sdc1", src, 0,
+                        current_proc->fp_to_sb + dest->offset);
                     break;
 
                 default:
@@ -191,22 +245,28 @@ struct hop* platform_move(struct basicblock* bb, struct vreg* vreg, struct hreg*
             switch (type)
             {
                 case burm_int_ATTR:
-                    hop_add_insel(hop, "lw %H, %S(fp) ! %H", dest, src, src);
+                    add_fp_access(hop, "lw", dest, 0,
+                        current_proc->fp_to_sb + src->offset);
                     break;
 
                 case burm_long_ATTR:
                     /* Can't load straight into dest because it might overlap with src. */
-                    hop_add_insel(hop, "lw at, 0+%S(fp) ! %H", dest, src, src);
-                    hop_add_insel(hop, "lw %1H, 4+%S(fp) ! %H", dest, src, src);
+                    add_fp_access(hop, "lw", dest, 0,
+                        current_proc->fp_to_sb + src->offset + 0);
+                    hop_add_insel(hop, "mov at, %0H", dest);
+                    add_fp_access(hop, "lw", dest, 1,
+                        current_proc->fp_to_sb + src->offset + 4);
                     hop_add_insel(hop, "mov %0H, at", dest);
                     break;
 
                 case burm_float_ATTR:
-                    hop_add_insel(hop, "lwc1 %H, %S(fp) ! %H", dest, src, src);
+                    add_fp_access(hop, "lwc1", dest, 0,
+                        current_proc->fp_to_sb + src->offset);
                     break;
 
                 case burm_double_ATTR:
-                    hop_add_insel(hop, "ldc1 %H, %S(fp) ! %H", dest, src, src);
+                    add_fp_access(hop, "ldc1", dest, 0,
+                        current_proc->fp_to_sb + src->offset);
                     break;
 
                 default:
@@ -256,30 +316,40 @@ static void swap_reg_and_stack(struct hop* hop, struct hreg* reg, struct hreg* s
     {
         case burm_int_ATTR:
             hop_add_insel(hop, "mov at, %H", reg);
-            hop_add_insel(hop, "lw %H, %S(fp) ! %H", reg, stack, stack);
-            hop_add_insel(hop, "sw at, %S(fp) ! %H", stack, stack);
+            add_fp_access(hop, "lw", reg, 0,
+                current_proc->fp_to_sb + stack->offset);
+            add_fp_reg_access(hop, "sw at",
+                current_proc->fp_to_sb + stack->offset);
             break;
 
         case burm_long_ATTR:
             hop_add_insel(hop, "mov at, %0H", reg);
-            hop_add_insel(hop, "lw %0H, 0+%S(fp) ! %H", reg, stack, stack);
-            hop_add_insel(hop, "sw at, 0+%S(fp) ! %H", stack, stack);
+            add_fp_access(hop, "lw", reg, 0,
+                current_proc->fp_to_sb + stack->offset + 0);
+            add_fp_reg_access(hop, "sw at",
+                current_proc->fp_to_sb + stack->offset + 0);
 
             hop_add_insel(hop, "mov at, %1H", reg);
-            hop_add_insel(hop, "lw %1H, 4+%S(fp) ! %H", reg, stack, stack);
-            hop_add_insel(hop, "sw at, 4+%S(fp) ! %H", stack, stack);
+            add_fp_access(hop, "lw", reg, 1,
+                current_proc->fp_to_sb + stack->offset + 4);
+            add_fp_reg_access(hop, "sw at",
+                current_proc->fp_to_sb + stack->offset + 4);
             break;
 
         case burm_float_ATTR:
             hop_add_insel(hop, "mov.s f30, %H", reg);
-            hop_add_insel(hop, "lwc1 %H, %S(fp) ! %H", reg, stack, stack);
-            hop_add_insel(hop, "swc1 f30, %S(fp) ! %H", stack, stack);
+            add_fp_access(hop, "lwc1", reg, 0,
+                current_proc->fp_to_sb + stack->offset);
+            add_fp_reg_access(hop, "swc1 f30",
+                current_proc->fp_to_sb + stack->offset);
             break;
 
         case burm_double_ATTR:
             hop_add_insel(hop, "mov.d f30, %H", reg);
-            hop_add_insel(hop, "ldc1 %H, %S(fp) ! %H", reg, stack, stack);
-            hop_add_insel(hop, "sdc1 f30, %S(fp) ! %H", stack, stack);
+            add_fp_access(hop, "ldc1", reg, 0,
+                current_proc->fp_to_sb + stack->offset);
+            add_fp_reg_access(hop, "sdc1 f30",
+                current_proc->fp_to_sb + stack->offset);
             break;
 
         default:
@@ -296,21 +366,29 @@ static void swap_stack_and_stack(struct hop* hop, struct hreg* src, struct hreg*
             hop_add_insel(hop, "addiu sp, sp, -4");
             if (src->attrs & burm_int_ATTR)
             {
-                hop_add_insel(hop, "lw at, %S(fp) ! %H", src, src);
+                add_fp_access(hop, "lw", src, 0,
+                    current_proc->fp_to_sb + src->offset);
                 hop_add_insel(hop, "sw at, 0(sp)");
-                hop_add_insel(hop, "lw at, %S(fp) ! %H", dest, dest);
-                hop_add_insel(hop, "sw at, %S(fp) ! %H", src, src);
+                add_fp_access(hop, "lw", dest, 0,
+                    current_proc->fp_to_sb + dest->offset);
+                add_fp_reg_access(hop, "sw at",
+                    current_proc->fp_to_sb + src->offset);
                 hop_add_insel(hop, "lw at, 0(sp)");
-                hop_add_insel(hop, "sw at, %S(fp) ! %H", dest, dest);
+                add_fp_reg_access(hop, "sw at",
+                    current_proc->fp_to_sb + dest->offset);
             }
             else
             {
-                hop_add_insel(hop, "lwc1 f30, %S(fp) ! %H", src, src);
+                add_fp_access(hop, "lwc1", src, 0,
+                    current_proc->fp_to_sb + src->offset);
                 hop_add_insel(hop, "swc1 f30, 0(sp)");
-                hop_add_insel(hop, "lwc1 f30, %S(fp) ! %H", dest, dest);
-                hop_add_insel(hop, "swc1 f30, %S(fp) ! %H", src, src);
+                add_fp_access(hop, "lwc1", dest, 0,
+                    current_proc->fp_to_sb + dest->offset);
+                add_fp_reg_access(hop, "swc1 f30",
+                    current_proc->fp_to_sb + src->offset);
                 hop_add_insel(hop, "lwc1 f30, 0(sp)");
-                hop_add_insel(hop, "swc1 f30, %S(fp) ! %H", dest, dest);
+                add_fp_reg_access(hop, "swc1 f30",
+                    current_proc->fp_to_sb + dest->offset);
             }
             hop_add_insel(hop, "addiu sp, sp, 4");
             break;
@@ -320,29 +398,41 @@ static void swap_stack_and_stack(struct hop* hop, struct hreg* src, struct hreg*
             hop_add_insel(hop, "addiu sp, sp, -8");
             if (src->attrs & burm_long_ATTR)
             {
-                hop_add_insel(hop, "lw at, 0+%S(fp) ! %H", src, src);
+                add_fp_access(hop, "lw", src, 0,
+                    current_proc->fp_to_sb + src->offset + 0);
                 hop_add_insel(hop, "sw at, 0(sp)");
-                hop_add_insel(hop, "lw at, 4+%S(fp) ! %H", src, src);
+                add_fp_access(hop, "lw", src, 1,
+                    current_proc->fp_to_sb + src->offset + 4);
                 hop_add_insel(hop, "sw at, 4(sp)");
 
-                hop_add_insel(hop, "lw at, 0+%S(fp) ! %H", dest, dest);
-                hop_add_insel(hop, "sw at, 0+%S(fp) ! %H", src, src);
-                hop_add_insel(hop, "lw at, 4+%S(fp) ! %H", dest, dest);
-                hop_add_insel(hop, "sw at, 4+%S(fp) ! %H", src, src);
+                add_fp_access(hop, "lw", dest, 0,
+                    current_proc->fp_to_sb + dest->offset + 0);
+                add_fp_reg_access(hop, "sw at",
+                    current_proc->fp_to_sb + src->offset + 0);
+                add_fp_access(hop, "lw", dest, 1,
+                    current_proc->fp_to_sb + dest->offset + 4);
+                add_fp_reg_access(hop, "sw at",
+                    current_proc->fp_to_sb + src->offset + 4);
 
                 hop_add_insel(hop, "lw at, 0(sp)");
-                hop_add_insel(hop, "sw at, 0+%S(fp) ! %H", dest, dest);
+                add_fp_reg_access(hop, "sw at",
+                    current_proc->fp_to_sb + dest->offset + 0);
                 hop_add_insel(hop, "lw at, 4(sp)");
-                hop_add_insel(hop, "sw at, 4+%S(fp) ! %H", dest, dest);
+                add_fp_reg_access(hop, "sw at",
+                    current_proc->fp_to_sb + dest->offset + 4);
             }
             else
             {
-                hop_add_insel(hop, "ldc1 f30, %S(fp) ! %H", src, src);
+                add_fp_access(hop, "ldc1", src, 0,
+                    current_proc->fp_to_sb + src->offset);
                 hop_add_insel(hop, "sdc1 f30, 0(sp)");
-                hop_add_insel(hop, "ldc1 f30, %S(fp) ! %H", dest, dest);
-                hop_add_insel(hop, "sdc1 f30, %S(fp) ! %H", src, src);
+                add_fp_access(hop, "ldc1", dest, 0,
+                    current_proc->fp_to_sb + dest->offset);
+                add_fp_reg_access(hop, "sdc1 f30",
+                    current_proc->fp_to_sb + src->offset);
                 hop_add_insel(hop, "ldc1 f30, 0(sp)");
-                hop_add_insel(hop, "sdc1 f30, %S(fp) ! %H", dest, dest);
+                add_fp_reg_access(hop, "sdc1 f30",
+                    current_proc->fp_to_sb + dest->offset);
             }
             hop_add_insel(hop, "addiu sp, sp, 8");
             break;
