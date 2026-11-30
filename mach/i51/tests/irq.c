@@ -4,6 +4,16 @@
 #include "test.h"
 #include "part.h"
 
+/* Timer 0 reload: on the 1T parts the timer counts at a twelfth of the
+ * instruction rate; on the 12T STC89 at the same rate, so its handler
+ * (32-bit multiply and divide, thousands of cycles) needs a longer period
+ * or interrupts would arrive faster than it returns. */
+#if defined(__stc89) || defined(__mcs51)
+#define RELOAD_HI 0xc0
+#else
+#define RELOAD_HI 0xfe
+#endif
+
 volatile unsigned int ticks;
 
 void isr_timer0(void)
@@ -12,7 +22,7 @@ void isr_timer0(void)
 
 	t = t * 3 + 1;           /* use the EM stack and 32-bit helpers */
 	ticks = (unsigned int)((t - 1) / 3) + 1;
-	TH0 = 0xfe;
+	TH0 = RELOAD_HI;
 	TL0 = 0x00;
 }
 
@@ -31,7 +41,7 @@ int main(void)
 	unsigned long with, without;
 
 	TMOD = (TMOD & 0xf0) | 0x01;     /* timer 0, 16-bit */
-	TH0 = 0xfe;
+	TH0 = RELOAD_HI;
 	TL0 = 0x00;
 	SETB(ET0);
 	SETB(EA);

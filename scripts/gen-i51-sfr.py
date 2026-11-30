@@ -67,7 +67,8 @@ def main():
             out.append(f"#define {name}_BIT {b['bit']}")
     # Pin functions: a function the datasheet gives for exactly one port
     # pin is an alias of that pin's bit (RXD -> P3, 0). Functions on more
-    # than one pin, and the datasheet's unexplained "INT" and "NA", are not.
+    # than one pin, names that are no C identifier, and the datasheet's
+    # unexplained "INT" and "NA", are not.
     where = {}
     for p in data.get("pins", []):
         for f in p["functions"]:
@@ -76,6 +77,8 @@ def main():
     for f, ps in sorted(where.items()):
         if len(ps) != 1 or f in ("INT", "NA"):
             continue
+        if not re.fullmatch(r"[A-Za-z_][A-Za-z0-9_]*", f):
+            continue  # e.g. the comparator input "CMP+"
         port, bit = ps[0]["pin"][1:].split(".")
         name = ident(f)
         if name in sfrs or name in seen or f"P{port}" not in sfrs:

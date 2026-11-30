@@ -1,0 +1,1175 @@
+{
+ "part": "STC15W408AS",
+ "source": "STC15F2K60S2-en.pdf (STC15 series manual, linked by STC as the STC15W408AS datasheet; SHA-256 c1df3cdb156465ac...) and STC15W408AS_Features.pdf (SHA-256 6129da6f667beb9d...), stcmicro.com",
+ "sfrs": [
+  {
+   "name": "ACC",
+   "address": 224,
+   "page": 294
+  },
+  {
+   "name": "B",
+   "address": 240,
+   "page": 294
+  },
+  {
+   "name": "PSW",
+   "address": 208,
+   "page": 294
+  },
+  {
+   "name": "SP",
+   "address": 129,
+   "page": 292
+  },
+  {
+   "name": "DPL",
+   "address": 130,
+   "page": 292
+  },
+  {
+   "name": "DPH",
+   "address": 131,
+   "page": 292
+  },
+  {
+   "name": "P1",
+   "address": 144,
+   "page": 292
+  },
+  {
+   "name": "P2",
+   "address": 160,
+   "page": 292
+  },
+  {
+   "name": "P3",
+   "address": 176,
+   "page": 293
+  },
+  {
+   "name": "P5",
+   "address": 200,
+   "page": 293
+  },
+  {
+   "name": "P1M1",
+   "address": 145,
+   "page": 292
+  },
+  {
+   "name": "P1M0",
+   "address": 146,
+   "page": 292
+  },
+  {
+   "name": "P2M1",
+   "address": 149,
+   "page": 292
+  },
+  {
+   "name": "P2M0",
+   "address": 150,
+   "page": 292
+  },
+  {
+   "name": "P3M1",
+   "address": 177,
+   "page": 293
+  },
+  {
+   "name": "P3M0",
+   "address": 178,
+   "page": 293
+  },
+  {
+   "name": "P5M1",
+   "address": 201,
+   "page": 293
+  },
+  {
+   "name": "P5M0",
+   "address": 202,
+   "page": 293
+  },
+  {
+   "name": "TCON",
+   "address": 136,
+   "page": 433
+  },
+  {
+   "name": "TMOD",
+   "address": 137,
+   "page": 433
+  },
+  {
+   "name": "TL0",
+   "address": 138,
+   "page": 433
+  },
+  {
+   "name": "TH0",
+   "address": 140,
+   "page": 433
+  },
+  {
+   "name": "AUXR",
+   "address": 142,
+   "page": 433
+  },
+  {
+   "name": "INT_CLKO",
+   "address": 143,
+   "page": 392
+  },
+  {
+   "name": "T2H",
+   "address": 214,
+   "page": 433
+  },
+  {
+   "name": "T2L",
+   "address": 215,
+   "page": 433
+  },
+  {
+   "name": "PCON",
+   "address": 135,
+   "page": 557
+  },
+  {
+   "name": "SCON",
+   "address": 152,
+   "page": 557
+  },
+  {
+   "name": "SBUF",
+   "address": 153,
+   "page": 557
+  },
+  {
+   "name": "SADDR",
+   "address": 169,
+   "page": 557
+  },
+  {
+   "name": "SADEN",
+   "address": 185,
+   "page": 557
+  },
+  {
+   "name": "AUXR1",
+   "address": 162,
+   "page": 6
+  },
+  {
+   "name": "CLK_DIV",
+   "address": 151,
+   "page": 6
+  },
+  {
+   "name": "IE",
+   "address": 168,
+   "page": 392
+  },
+  {
+   "name": "IP",
+   "address": 184,
+   "page": 392
+  },
+  {
+   "name": "IE2",
+   "address": 175,
+   "page": 392
+  },
+  {
+   "name": "IP2",
+   "address": 181,
+   "page": 392
+  },
+  {
+   "name": "ADC_CONTR",
+   "address": 188,
+   "page": 293
+  },
+  {
+   "name": "ADC_RES",
+   "address": 189,
+   "page": 293
+  },
+  {
+   "name": "ADC_RESL",
+   "address": 190,
+   "page": 293
+  },
+  {
+   "name": "P1ASF",
+   "address": 157,
+   "page": 663
+  },
+  {
+   "name": "WDT_CONTR",
+   "address": 193,
+   "page": 293
+  },
+  {
+   "name": "IAP_DATA",
+   "address": 194,
+   "page": 293
+  },
+  {
+   "name": "IAP_ADDRH",
+   "address": 195,
+   "page": 293
+  },
+  {
+   "name": "IAP_ADDRL",
+   "address": 196,
+   "page": 293
+  },
+  {
+   "name": "IAP_CMD",
+   "address": 197,
+   "page": 293
+  },
+  {
+   "name": "IAP_TRIG",
+   "address": 198,
+   "page": 293
+  },
+  {
+   "name": "IAP_CONTR",
+   "address": 199,
+   "page": 293
+  },
+  {
+   "name": "SPSTAT",
+   "address": 205,
+   "page": 294
+  },
+  {
+   "name": "SPCTL",
+   "address": 206,
+   "page": 294
+  },
+  {
+   "name": "SPDAT",
+   "address": 207,
+   "page": 294
+  },
+  {
+   "name": "CCON",
+   "address": 216,
+   "page": 392
+  },
+  {
+   "name": "CMOD",
+   "address": 217,
+   "page": 392
+  },
+  {
+   "name": "CCAPM0",
+   "address": 218,
+   "page": 392
+  },
+  {
+   "name": "CCAPM1",
+   "address": 219,
+   "page": 392
+  },
+  {
+   "name": "CCAPM2",
+   "address": 220,
+   "page": 392
+  },
+  {
+   "name": "CL",
+   "address": 233,
+   "page": 294
+  },
+  {
+   "name": "CH",
+   "address": 249,
+   "page": 295
+  },
+  {
+   "name": "CCAP0L",
+   "address": 234,
+   "page": 294
+  },
+  {
+   "name": "CCAP1L",
+   "address": 235,
+   "page": 294
+  },
+  {
+   "name": "CCAP2L",
+   "address": 236,
+   "page": 294
+  },
+  {
+   "name": "CCAP0H",
+   "address": 250,
+   "page": 295
+  },
+  {
+   "name": "CCAP1H",
+   "address": 251,
+   "page": 295
+  },
+  {
+   "name": "CCAP2H",
+   "address": 252,
+   "page": 295
+  },
+  {
+   "name": "PCA_PWM0",
+   "address": 242,
+   "page": 295
+  },
+  {
+   "name": "PCA_PWM1",
+   "address": 243,
+   "page": 295
+  },
+  {
+   "name": "PCA_PWM2",
+   "address": 244,
+   "page": 295
+  },
+  {
+   "name": "CMPCR1",
+   "address": 230,
+   "page": 760
+  },
+  {
+   "name": "CMPCR2",
+   "address": 231,
+   "page": 760
+  },
+  {
+   "name": "WKTCL",
+   "address": 170,
+   "page": 550
+  },
+  {
+   "name": "WKTCH",
+   "address": 171,
+   "page": 550
+  }
+ ],
+ "bits": [
+  {
+   "sfr": "P1",
+   "bit": 7,
+   "name": "P1.7",
+   "page": 292
+  },
+  {
+   "sfr": "P1",
+   "bit": 6,
+   "name": "P1.6",
+   "page": 292
+  },
+  {
+   "sfr": "P1",
+   "bit": 5,
+   "name": "P1.5",
+   "page": 292
+  },
+  {
+   "sfr": "P1",
+   "bit": 4,
+   "name": "P1.4",
+   "page": 292
+  },
+  {
+   "sfr": "P1",
+   "bit": 3,
+   "name": "P1.3",
+   "page": 292
+  },
+  {
+   "sfr": "P1",
+   "bit": 2,
+   "name": "P1.2",
+   "page": 292
+  },
+  {
+   "sfr": "P1",
+   "bit": 1,
+   "name": "P1.1",
+   "page": 292
+  },
+  {
+   "sfr": "P1",
+   "bit": 0,
+   "name": "P1.0",
+   "page": 292
+  },
+  {
+   "sfr": "P2",
+   "bit": 7,
+   "name": "P2.7",
+   "page": 292
+  },
+  {
+   "sfr": "P2",
+   "bit": 6,
+   "name": "P2.6",
+   "page": 292
+  },
+  {
+   "sfr": "P2",
+   "bit": 5,
+   "name": "P2.5",
+   "page": 292
+  },
+  {
+   "sfr": "P2",
+   "bit": 4,
+   "name": "P2.4",
+   "page": 292
+  },
+  {
+   "sfr": "P2",
+   "bit": 3,
+   "name": "P2.3",
+   "page": 292
+  },
+  {
+   "sfr": "P2",
+   "bit": 2,
+   "name": "P2.2",
+   "page": 292
+  },
+  {
+   "sfr": "P2",
+   "bit": 1,
+   "name": "P2.1",
+   "page": 292
+  },
+  {
+   "sfr": "P2",
+   "bit": 0,
+   "name": "P2.0",
+   "page": 292
+  },
+  {
+   "sfr": "P3",
+   "bit": 7,
+   "name": "P3.7",
+   "page": 293
+  },
+  {
+   "sfr": "P3",
+   "bit": 6,
+   "name": "P3.6",
+   "page": 293
+  },
+  {
+   "sfr": "P3",
+   "bit": 5,
+   "name": "P3.5",
+   "page": 293
+  },
+  {
+   "sfr": "P3",
+   "bit": 4,
+   "name": "P3.4",
+   "page": 293
+  },
+  {
+   "sfr": "P3",
+   "bit": 3,
+   "name": "P3.3",
+   "page": 293
+  },
+  {
+   "sfr": "P3",
+   "bit": 2,
+   "name": "P3.2",
+   "page": 293
+  },
+  {
+   "sfr": "P3",
+   "bit": 1,
+   "name": "P3.1",
+   "page": 293
+  },
+  {
+   "sfr": "P3",
+   "bit": 0,
+   "name": "P3.0",
+   "page": 293
+  },
+  {
+   "sfr": "P5",
+   "bit": 5,
+   "name": "P5.5",
+   "page": 293
+  },
+  {
+   "sfr": "P5",
+   "bit": 4,
+   "name": "P5.4",
+   "page": 293
+  },
+  {
+   "sfr": "P5",
+   "bit": 3,
+   "name": "P5.3",
+   "page": 293
+  },
+  {
+   "sfr": "P5",
+   "bit": 2,
+   "name": "P5.2",
+   "page": 293
+  },
+  {
+   "sfr": "P5",
+   "bit": 1,
+   "name": "P5.1",
+   "page": 293
+  },
+  {
+   "sfr": "P5",
+   "bit": 0,
+   "name": "P5.0",
+   "page": 293
+  },
+  {
+   "sfr": "TCON",
+   "bit": 7,
+   "name": "TF1",
+   "page": 392
+  },
+  {
+   "sfr": "TCON",
+   "bit": 6,
+   "name": "TR1",
+   "page": 392
+  },
+  {
+   "sfr": "TCON",
+   "bit": 5,
+   "name": "TF0",
+   "page": 392
+  },
+  {
+   "sfr": "TCON",
+   "bit": 4,
+   "name": "TR0",
+   "page": 392
+  },
+  {
+   "sfr": "TCON",
+   "bit": 3,
+   "name": "IE1",
+   "page": 392
+  },
+  {
+   "sfr": "TCON",
+   "bit": 2,
+   "name": "IT1",
+   "page": 392
+  },
+  {
+   "sfr": "TCON",
+   "bit": 1,
+   "name": "IE0",
+   "page": 392
+  },
+  {
+   "sfr": "TCON",
+   "bit": 0,
+   "name": "IT0",
+   "page": 392
+  },
+  {
+   "sfr": "SCON",
+   "bit": 7,
+   "name": "SM0/FE",
+   "page": 558
+  },
+  {
+   "sfr": "SCON",
+   "bit": 6,
+   "name": "SM1",
+   "page": 558
+  },
+  {
+   "sfr": "SCON",
+   "bit": 5,
+   "name": "SM2",
+   "page": 558
+  },
+  {
+   "sfr": "SCON",
+   "bit": 4,
+   "name": "REN",
+   "page": 558
+  },
+  {
+   "sfr": "SCON",
+   "bit": 3,
+   "name": "TB8",
+   "page": 558
+  },
+  {
+   "sfr": "SCON",
+   "bit": 2,
+   "name": "RB8",
+   "page": 558
+  },
+  {
+   "sfr": "SCON",
+   "bit": 1,
+   "name": "TI",
+   "page": 558
+  },
+  {
+   "sfr": "SCON",
+   "bit": 0,
+   "name": "RI",
+   "page": 558
+  },
+  {
+   "sfr": "IE",
+   "bit": 7,
+   "name": "EA",
+   "page": 392
+  },
+  {
+   "sfr": "IE",
+   "bit": 6,
+   "name": "ELVD",
+   "page": 392
+  },
+  {
+   "sfr": "IE",
+   "bit": 5,
+   "name": "EADC",
+   "page": 392
+  },
+  {
+   "sfr": "IE",
+   "bit": 4,
+   "name": "ES",
+   "page": 392
+  },
+  {
+   "sfr": "IE",
+   "bit": 3,
+   "name": "ET1",
+   "page": 392
+  },
+  {
+   "sfr": "IE",
+   "bit": 2,
+   "name": "EX1",
+   "page": 392
+  },
+  {
+   "sfr": "IE",
+   "bit": 1,
+   "name": "ET0",
+   "page": 392
+  },
+  {
+   "sfr": "IE",
+   "bit": 0,
+   "name": "EX0",
+   "page": 392
+  },
+  {
+   "sfr": "IP",
+   "bit": 7,
+   "name": "PPCA",
+   "page": 392
+  },
+  {
+   "sfr": "IP",
+   "bit": 6,
+   "name": "PLVD",
+   "page": 392
+  },
+  {
+   "sfr": "IP",
+   "bit": 5,
+   "name": "PADC",
+   "page": 392
+  },
+  {
+   "sfr": "IP",
+   "bit": 4,
+   "name": "PS",
+   "page": 392
+  },
+  {
+   "sfr": "IP",
+   "bit": 3,
+   "name": "PT1",
+   "page": 392
+  },
+  {
+   "sfr": "IP",
+   "bit": 2,
+   "name": "PX1",
+   "page": 392
+  },
+  {
+   "sfr": "IP",
+   "bit": 1,
+   "name": "PT0",
+   "page": 392
+  },
+  {
+   "sfr": "IP",
+   "bit": 0,
+   "name": "PX0",
+   "page": 392
+  },
+  {
+   "sfr": "PSW",
+   "bit": 7,
+   "name": "CY",
+   "page": 280
+  },
+  {
+   "sfr": "PSW",
+   "bit": 6,
+   "name": "AC",
+   "page": 280
+  },
+  {
+   "sfr": "PSW",
+   "bit": 5,
+   "name": "F0",
+   "page": 280
+  },
+  {
+   "sfr": "PSW",
+   "bit": 4,
+   "name": "RS1",
+   "page": 280
+  },
+  {
+   "sfr": "PSW",
+   "bit": 3,
+   "name": "RS0",
+   "page": 280
+  },
+  {
+   "sfr": "PSW",
+   "bit": 2,
+   "name": "OV",
+   "page": 280
+  },
+  {
+   "sfr": "PSW",
+   "bit": 1,
+   "name": "F1",
+   "page": 280
+  },
+  {
+   "sfr": "PSW",
+   "bit": 0,
+   "name": "P",
+   "page": 280
+  },
+  {
+   "sfr": "CCON",
+   "bit": 7,
+   "name": "CF",
+   "page": 392
+  },
+  {
+   "sfr": "CCON",
+   "bit": 6,
+   "name": "CR",
+   "page": 392
+  },
+  {
+   "sfr": "CCON",
+   "bit": 2,
+   "name": "CCF2",
+   "page": 392
+  },
+  {
+   "sfr": "CCON",
+   "bit": 1,
+   "name": "CCF1",
+   "page": 392
+  },
+  {
+   "sfr": "CCON",
+   "bit": 0,
+   "name": "CCF0",
+   "page": 392
+  }
+ ],
+ "vectors": [
+  {
+   "source": "INT0",
+   "number": 0,
+   "address": 3,
+   "page": 390,
+   "present": true
+  },
+  {
+   "source": "Timer0",
+   "number": 1,
+   "address": 11,
+   "page": 390,
+   "present": true
+  },
+  {
+   "source": "INT1",
+   "number": 2,
+   "address": 19,
+   "page": 390,
+   "present": true
+  },
+  {
+   "source": "Timer1",
+   "number": 3,
+   "address": 27,
+   "page": 390,
+   "present": false
+  },
+  {
+   "source": "UART1",
+   "number": 4,
+   "address": 35,
+   "page": 390,
+   "present": true
+  },
+  {
+   "source": "ADC",
+   "number": 5,
+   "address": 43,
+   "page": 390,
+   "present": true
+  },
+  {
+   "source": "LVD",
+   "number": 6,
+   "address": 51,
+   "page": 390,
+   "present": true
+  },
+  {
+   "source": "PCA",
+   "number": 7,
+   "address": 59,
+   "page": 390,
+   "present": true
+  },
+  {
+   "source": "UART2",
+   "number": 8,
+   "address": 67,
+   "page": 390,
+   "present": false
+  },
+  {
+   "source": "SPI",
+   "number": 9,
+   "address": 75,
+   "page": 390,
+   "present": true
+  },
+  {
+   "source": "INT2",
+   "number": 10,
+   "address": 83,
+   "page": 390,
+   "present": true
+  },
+  {
+   "source": "INT3",
+   "number": 11,
+   "address": 91,
+   "page": 390,
+   "present": true
+  },
+  {
+   "source": "Timer2",
+   "number": 12,
+   "address": 99,
+   "page": 390,
+   "present": true
+  },
+  {
+   "source": "INT4",
+   "number": 16,
+   "address": 131,
+   "page": 390,
+   "present": true
+  },
+  {
+   "source": "UART3",
+   "number": 17,
+   "address": 139,
+   "page": 390,
+   "present": false
+  },
+  {
+   "source": "UART4",
+   "number": 18,
+   "address": 147,
+   "page": 390,
+   "present": false
+  },
+  {
+   "source": "Timer3",
+   "number": 19,
+   "address": 155,
+   "page": 390,
+   "present": false
+  },
+  {
+   "source": "Timer4",
+   "number": 20,
+   "address": 163,
+   "page": 390,
+   "present": false
+  },
+  {
+   "source": "Comparator",
+   "number": 21,
+   "address": 171,
+   "page": 390,
+   "present": true
+  }
+ ],
+ "pins": [
+  {
+   "pin": "P1.0",
+   "functions": [
+    "ADC0",
+    "CCP1"
+   ],
+   "page": 5
+  },
+  {
+   "pin": "P1.1",
+   "functions": [
+    "ADC1",
+    "CCP0"
+   ],
+   "page": 5
+  },
+  {
+   "pin": "P1.2",
+   "functions": [
+    "ADC2",
+    "SS",
+    "ECI",
+    "CMPO"
+   ],
+   "page": 5
+  },
+  {
+   "pin": "P1.3",
+   "functions": [
+    "ADC3",
+    "MOSI"
+   ],
+   "page": 5
+  },
+  {
+   "pin": "P1.4",
+   "functions": [
+    "ADC4",
+    "MISO"
+   ],
+   "page": 5
+  },
+  {
+   "pin": "P1.5",
+   "functions": [
+    "ADC5",
+    "SCLK"
+   ],
+   "page": 5
+  },
+  {
+   "pin": "P1.6",
+   "functions": [
+    "ADC6",
+    "RxD_3",
+    "XTAL2",
+    "SysClkO_2"
+   ],
+   "page": 5
+  },
+  {
+   "pin": "P1.7",
+   "functions": [
+    "ADC7",
+    "TxD_3",
+    "XTAL1"
+   ],
+   "page": 5
+  },
+  {
+   "pin": "P2.0",
+   "functions": [
+    "RSTOUT_LOW"
+   ],
+   "page": 5
+  },
+  {
+   "pin": "P2.1",
+   "functions": [
+    "SCLK_2"
+   ],
+   "page": 5
+  },
+  {
+   "pin": "P2.2",
+   "functions": [
+    "MISO_2"
+   ],
+   "page": 5
+  },
+  {
+   "pin": "P2.3",
+   "functions": [
+    "MOSI_2"
+   ],
+   "page": 5
+  },
+  {
+   "pin": "P2.4",
+   "functions": [
+    "ECI_3",
+    "SS_2"
+   ],
+   "page": 5
+  },
+  {
+   "pin": "P2.5",
+   "functions": [
+    "CCP0_3"
+   ],
+   "page": 5
+  },
+  {
+   "pin": "P2.6",
+   "functions": [
+    "CCP1_3"
+   ],
+   "page": 5
+  },
+  {
+   "pin": "P2.7",
+   "functions": [
+    "CCP2_3"
+   ],
+   "page": 5
+  },
+  {
+   "pin": "P3.0",
+   "functions": [
+    "RxD",
+    "INT4",
+    "T2CLKO"
+   ],
+   "page": 5
+  },
+  {
+   "pin": "P3.1",
+   "functions": [
+    "TxD",
+    "T2"
+   ],
+   "page": 5
+  },
+  {
+   "pin": "P3.2",
+   "functions": [
+    "INT0"
+   ],
+   "page": 5
+  },
+  {
+   "pin": "P3.3",
+   "functions": [
+    "INT1"
+   ],
+   "page": 5
+  },
+  {
+   "pin": "P3.4",
+   "functions": [
+    "T0",
+    "ECI_2"
+   ],
+   "page": 5
+  },
+  {
+   "pin": "P3.5",
+   "functions": [
+    "T0CLKO",
+    "CCP0_2"
+   ],
+   "page": 5
+  },
+  {
+   "pin": "P3.6",
+   "functions": [
+    "INT2",
+    "RxD_2",
+    "CCP1_2"
+   ],
+   "page": 5
+  },
+  {
+   "pin": "P3.7",
+   "functions": [
+    "INT3",
+    "TxD_2",
+    "CCP2",
+    "CCP2_2"
+   ],
+   "page": 5
+  },
+  {
+   "pin": "P5.4",
+   "functions": [
+    "RST",
+    "SysClkO",
+    "CMP-"
+   ],
+   "page": 5
+  },
+  {
+   "pin": "P5.5",
+   "functions": [
+    "CMP+"
+   ],
+   "page": 5
+  }
+ ],
+ "memory": {
+  "flash_bytes": 8192,
+  "flash_page": 9,
+  "internal_ram_bytes": 256,
+  "aux_ram_bytes": 256,
+  "total_sram_bytes": 512,
+  "ram_page": 279,
+  "aux_enable_page": 282,
+  "aux_ram_note": "enabled by AUXR.1 EXTRAM = 0 (reset value); the address range is not stated for this series, 0x0000-0x00FF is assumed as for the other STC15 parts"
+ },
+ "uart": {
+  "uart1_baud": "Timer 2 only: the series has T0 and T2 (Features p2, p9) and S1ST2 (AUXR.0) selects Timer 2 (p282); baud = SYSclk/12/(65536-[T2H,T2L])/4 in 12T mode (p504)"
+ },
+ "notes": [
+  "Kept only the registers, bits, vectors and pin functions that two independent extractions agree on.",
+  "Registers of absent peripherals (Timer 1, UART2-4, Timer 3/4, ports P0/P4/P6/P7) are left out."
+ ]
+}

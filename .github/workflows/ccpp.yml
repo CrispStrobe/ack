@@ -64,19 +64,45 @@ jobs:
         --emu8051-run .obj/emu8051-run
         --require-all
         --receipt .obj/z80bench-parity.json
-    - name: i51 SFR headers match mach/i51/parts
+    - name: i51 SFR headers and boot.s match mach/i51/parts
       run: |
         python3 scripts/gen-i51-sfr.py mach/i51/parts/stc12c5a60s2.json _STC12_H | diff - plat/stc12/include/stc12.h
         python3 scripts/gen-i51-sfr.py mach/i51/parts/stc15f2k60s2.json _STC15_H | diff - plat/stc15/include/stc15.h
+        python3 scripts/gen-i51-sfr.py mach/i51/parts/stc89c52rc.json _STC89_H | diff - plat/stc89/include/stc89.h
+        python3 scripts/gen-i51-sfr.py mach/i51/parts/stc15w408as.json _STC15W_H | diff - plat/stc15w/include/stc15w.h
+        python3 scripts/gen-i51-sfr.py mach/i51/parts/mcs51.json _MCS51_H | diff - plat/mcs51/include/mcs51.h
+        for p in stc12 stc15 stc89 stc15w mcs51; do python3 scripts/gen-i51-boot.py $p | diff - plat/$p/boot.s; done
     - name: i51 bench examples on emu8051-stc; HEX in stcgal's reader
       run: |
         python3 scripts/i51-examples.py --staging .obj/staging --emu8051-run .obj/emu8051-run --plat stc12 --part 0
         python3 scripts/i51-examples.py --staging .obj/staging --emu8051-run .obj/emu8051-run --plat stc15 --part 1
+        python3 scripts/i51-examples.py --staging .obj/staging --emu8051-run .obj/emu8051-run --plat stc89 --part 2
+        python3 scripts/i51-examples.py --staging .obj/staging --emu8051-run .obj/emu8051-run --plat stc15w --part 3
+        python3 scripts/i51-examples.py --staging .obj/staging --emu8051-run .obj/emu8051-run --plat mcs51 --part 2
         python3 scripts/test-i51-hex-loaders.py --staging .obj/staging --plat stc12 --stcgal
     - name: Native 8051 test suite (mach/i51) on emu8051-stc
       run: |
         python3 scripts/i51-suite.py --staging .obj/staging --emu8051-run .obj/emu8051-run --plat stc12 --part 0 --no-mem bss,SemaTest,StringTest
         python3 scripts/i51-suite.py --staging .obj/staging --emu8051-run .obj/emu8051-run --plat stc15 --part 1 --no-mem bss,SemaTest
+        python3 scripts/i51-suite.py --staging .obj/staging --emu8051-run .obj/emu8051-run --plat stc89 --part 2 --cycles 2000000000 --no-mem bss,calloc,pascalsets,setjmp,structcopy,bug-157-i80-varargs,bug-164-faddrn,newdispose,bug-22-inn,ConvTest,NestProc,OpenArray,SemaTest,Set100,StringTest
+        python3 scripts/i51-suite.py --staging .obj/staging --emu8051-run .obj/emu8051-run --plat stc15w --part 3 --no-mem bss,calloc,pascalsets,setjmp,structcopy,bug-157-i80-varargs,bug-164-faddrn,newdispose,bug-22-inn,ConvTest,NestProc,OpenArray,SemaTest,Set100,StringTest
+        # A generic 8052 with 32 KB of external RAM, run on the 12T STC89 model.
+        # SemaTest (Modula-2 coroutines) fails on i51 with EMEMFLT: I51-PLAN M3.8.
+        python3 scripts/i51-suite.py --staging .obj/staging --emu8051-run .obj/emu8051-run --plat mcs51 --part 2 --cycles 2000000000 --skip SemaTest
+    - name: Check out bw-board (pinned)
+      uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      with:
+        repository: CrispStrobe/bw-board
+        ref: 04f461d00ad1236493767a305847e69c7e5a20e7
+        path: .obj/bw-board
+    - name: Blink in bw-board's circuit model (LED on P1.0)
+      run: |
+        echo '{"type":"commonjs"}' > .obj/emu8051-stc/build/package.json
+        for p in "stc12 stc12c5a60s2 1000" "stc15 stc15f2k60s2 1000" "stc89 stc89c52rc 80" "stc15w stc15w408as 1000" "mcs51 stc89c52rc 80"; do
+          set -- $p
+          ACKDIR=$PWD/.obj/staging .obj/staging/bin/ack -m$1 -O -DDELAY=$3 -o .obj/blink-$1.ihx mach/i51/examples/blink.c
+          node scripts/i51-circuit.mjs --bw-board .obj/bw-board --emu8051 .obj/emu8051-stc/build/emu8051.js --hex .obj/blink-$1.ihx --part $2 --ms 300
+        done
     - name: Upload z80bench parity receipt
       if: always()
       uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
