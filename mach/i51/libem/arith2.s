@@ -14,12 +14,33 @@
 
 ! Pop b into R2:R3, then a into R6:R7.
 .bin2:
-	lcall .pop16
+	jbc HIN,1f		! HIN: the right operand is in R6:R7
+	mov DPL,.spl
+	mov DPH,.sph
+	movx a,@dptr
+	mov r2,a
+	inc dptr
+	movx a,@dptr
+	mov r3,a
+	inc dptr
+	sjmp 2f
+1:
 	mov a,r6
 	mov r2,a
 	mov a,r7
 	mov r3,a
-	ljmp .pop16
+	mov DPL,.spl
+	mov DPH,.sph
+2:
+	movx a,@dptr
+	mov r6,a
+	inc dptr
+	movx a,@dptr
+	mov r7,a
+	inc dptr
+	mov .spl,DPL
+	mov .sph,DPH
+	ret
 
 .adi2:
 	lcall .bin2

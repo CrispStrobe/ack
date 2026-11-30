@@ -190,6 +190,8 @@ TI = 0x99
 	push .td
 	push .te
 	push .tf
+	clr HIN			! the handler starts with nothing held
+	clr HOUT
 	push .fra
 	push .fra+1
 	push .fra+2
