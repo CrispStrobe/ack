@@ -1,0 +1,59 @@
+var w=4
+var wa=4
+var p=4
+var pa=4
+var s=2
+var sa=2
+var l=4
+var la=4
+var f=4
+var fa=4
+var d=8
+var da=4
+var x=8
+var xa=4
+var ARCH=em44
+var PLATFORM=em44
+var PLATFORMDIR={EM}/share/ack/{PLATFORM}
+var CPP_F=-D__unix
+var ALIGN=-a0:4 -a1:4 -a2:4 -a3:4
+var MACHOPT_F=-m10
+var EGO_PLAT_FLAGS=-M{EM}/share/ack/ego/{ARCH}.descr
+var SIZE_FLAG=-sx
+
+# Override the setting in fe so that files compiled for this platform can see
+# the platform-specific headers.
+
+var C_INCLUDES=-I{EM}/share/ack/em/include -I{EM}/share/ack/include/ansi
+
+name asld
+	from .k.m.a.g
+	to .out
+	outfile e.out
+	program {EM}/lib/ack/em_ass
+	# No -lm: the maths functions are in libc.a, which is always linked,
+	# and em_ass cannot take a library twice.
+	mapflag -l* LNAME={PLATFORMDIR}/lib*.a
+	mapflag -+* ASS_F={ASS_F?} -+*
+	mapflag --* ASS_F={ASS_F?} --*
+	mapflag -s* SIZE_FLAG=-s*
+	mapflag -ansi C_LIB={EM}/{LIB}ac
+	args {SIZE_FLAG} \
+		({RTS}:.ocm.bas.b.f={PLATFORMDIR}/c-ansi.m) \
+		({RTS}:.c={PLATFORMDIR}/c-ansi.m) \
+		({RTS}:.mod={PLATFORMDIR}/modula2.m) \
+		({RTS}:.p.8={PLATFORMDIR}/pascal.m) \
+		-o > < \
+		(.8:{TAIL}={PLATFORMDIR}/liba68s.a) \
+		(.p.8:{TAIL}={PLATFORMDIR}/libpascal.a) \
+		(.b:{TAIL}={PLATFORMDIR}/libb.a) \
+		(.bas:{TAIL}={PLATFORMDIR}/libbasic.a) \
+		(.f:{TAIL}={PLATFORMDIR}/libfortran.a) \
+		(.mod:{TAIL}={PLATFORMDIR}/libmodula2.a) \
+		(.ocm:{TAIL}={PLATFORMDIR}/liboccam.a) \
+		(.ocm.bas.mod.b.c.p.f.8:{TAIL}={PLATFORMDIR}/libc.a) \
+		{FLOATS?} \
+		{PLATFORMDIR}/libsys.a \
+	    {PLATFORMDIR}/libend.a
+	linker
+end

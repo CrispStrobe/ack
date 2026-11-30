@@ -18,6 +18,7 @@ for name, source in (("warn.h", "doc/int/appA"), ("warn_msg", "doc/int/appA"),
 
 hostclibrary(
     name="interpreter",
+    hdrs={"host.h": "./host.h"},
     srcs=(sorted(glob("util/int/*.c")) + sorted(glob("util/int/*.h"))
           + [".+DoCases", ".+PrCases", ".+warn_h", ".+warn_msg", ".+trap_msg"]),
     deps=["modules/src/em_data", "h"],

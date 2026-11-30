@@ -1,0 +1,76 @@
+{
+  "scope": "normal source build and installed Linux386/68k/PPC driver execution",
+  "records": {
+    "bootstrap": {
+      "file": "bootstrap.json.gz",
+      "sha256": "afdf483f16f73c3ff3a3cc152bc65d7c43d0a3055e17eb28c014cc4311c7866d",
+      "compressedSha256": "d859314a3401621e014b3743e8d9a168a60bd3b598e3b87a3b4f94417e4e009c"
+    },
+    "installed-driver": {
+      "file": "installed-driver.json.gz",
+      "sha256": "40463afcbadfd53e4d6be058409fe52710b9c2eb63efc12258b50c484fd33f02",
+      "compressedSha256": "655d2cd1db211d2cbed0840d976dadd87a7b3238a667938255454519432c05b4"
+    }
+  },
+  "sources": {
+    "lang/a68s/build.py": "d88a20bcfb40c4a594b114690f6b4c8f283268b3671395b652fa58c0e9f3ee11",
+    "lang/a68s/bootstrap.py": "451da47a4e13c54e5ef570544319831f5a4468eaa437b8f597070d40a0cb74af",
+    "lang/a68s/runtime.py": "acdd784b94bab3c95e8674846596909730d55c178aa473f9703b7c8e1dfe3801",
+    "lang/a68s/README.md": "abb247261eb8dc50d47fc0af02e3aa0b31ad7a7647578026da7c431a7ad3a1e5",
+    "lang/a68s/aem/heap.c": "bd14f4c10549e2df9a0db5afd918ea6cbadece514a98c2d4df929b6568fe3f32",
+    "lang/a68s/aem/a68s1ce.p": "8f2e25da1045a94722b413aadec9aa322e1d44e7c183f630a6c74e396d77d08a",
+    "lang/a68s/cpem/pc_size.h": "93fd0c30f54f10f6a4977e76c4f8874ccf9d8d4b09de5439723799be9b77507b",
+    "lang/a68s/liba68s/ini.c": "c56f75d6b0d4b60a1902b9258b34bb43aa29ab9f529ee2bae662c54a6c25695b",
+    "plat/em44/build.py": "0996a807a7f7dbcf7d41028722ff6910129d2f11739381526fb54391672e42e9",
+    "plat/em44/include/build.py": "134bd87e62ffb0e14c64e51395df60f7042f43b8ae8f454a250d9f3dd89b865c",
+    "plat/em44/libsys/build.py": "06936fe7c3fd195bd8366c7b7104bbd132015140f9ac3e42ccaf48b44b8d2f41",
+    "plat/em44/descr": "4ba5c5615852959e7d10b65197cbce35c9bcfcaa9fa7aa166874cc79105f634a",
+    "build.py": "6b7d8ac942d3a4847f736f9663952d112fca9cbbfe7658bb15a7e4858b0e56d6",
+    "build/ack.py": "45367d814ac54de806e28f7be66556fab0c5f6b8bc74a4cfbddca0c33b657869",
+    "plat/build.py": "c256368e156b0def3e16810426355b784a29a7d155494da01c939f975f44a2e3",
+    "util/int/build.py": "30ab9b29482cfc1df72b3e9a40a53d93d43394e99b95ae99e26b710114dd64e0",
+    "util/int/host/main.c": "43e93bbeb0e582cd9b0d7ef8d53ae8ec40a9eb97f0d970541368bc52cde47bd4",
+    "util/int/host/a68s44.c": "b3b47e3f501be6d6dad4d236722c5d447b738123dd1d5d246acb16b6f3758e68"
+  },
+  "artifacts": {
+    "lib/ack/em_a68s44": {
+      "bytes": 493816,
+      "sha256": "a8a16962eed8e3518edb388be9b8dd2e69dc24549f6dd36a20be4f7251c87b13"
+    },
+    "lib/ack/em_a68s44.out": {
+      "bytes": 50372,
+      "sha256": "da52a7e9dcfc5c3dd58c21d88b73365c5842136a7c666feedb0232daf3120b1e"
+    },
+    "lib/ack/em_a68s_init44": {
+      "bytes": 78760,
+      "sha256": "1075ef402ff21c653e2ac01dfe30f8b0896fc3bac2e1d0e8ab8fefb8b4bb1bb9"
+    },
+    "lib/ack/em_int": {
+      "bytes": 487208,
+      "sha256": "3c00262d335a6303a67a7055ca96a7e293811fb025acade5d543d1779ebd7752"
+    },
+    "share/ack/em44/liba68s.a": {
+      "bytes": 95874,
+      "sha256": "da4691ba684b51e2ddf13f7904c5b34f5d66aef6ae44e597a2806b2eb7e57d95"
+    },
+    "share/ack/linux386/liba68s.a": {
+      "bytes": 183240,
+      "sha256": "77251eb5dad230f90abb3b163ab922f83d3050a4171d2f93c4b3a5bfcf371172"
+    },
+    "share/ack/linux68k/liba68s.a": {
+      "bytes": 185694,
+      "sha256": "bac27aef947913a48065e0fe30602fe9dfc01c59431142521dbbebfc667c46fd"
+    },
+    "share/ack/linuxppc/liba68s.a": {
+      "bytes": 231246,
+      "sha256": "b9e7fb5de2489474f1e663b67c080f36b7fcfb3994bb54a657701d002f82e80d"
+    }
+  },
+  "installedGateSourceSha256": "e62d2699bfd9a1e557408b2d9b6fcbde0d362d1417eaf2bbb72f774d51a36eca",
+  "result": {
+    "controls": 30,
+    "passed": 30,
+    "executions": 18,
+    "syntaxAndTypeRejections": 12
+  }
+}

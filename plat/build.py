@@ -1,4 +1,5 @@
 from build.ab import Rule, simplerule, export
+from build import A68_PLATS
 
 
 @Rule
@@ -22,5 +23,6 @@ def build_plat_libs(self, name, arch, plat, is_em=False):
             f"lang/m2/libm2+all_{plat}",
             f"lang/pc/libpc+all_{plat}",
         ] + ([f"lang/occam/lib+all_{plat}"]
-             if plat in ("linux386", "linux68k", "linuxmips", "linuxppc") else []),
+             if plat in ("linux386", "linux68k", "linuxmips", "linuxppc") else [])
+          + ([f"lang/a68s+all_{plat}"] if plat in A68_PLATS else []),
     )

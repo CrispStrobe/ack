@@ -1,0 +1,50 @@
+# Algol 68S in modern ACK
+
+The historical Manchester Algol 68S implementation is built from its Pascal
+sources using CPEM and the full EM interpreter. CPEM is a Pascal compiler;
+the actual Algol compiler comprises nine separate generated Pascal modules.
+The modern build runs both tools and all five paired initialization passes
+as EM44 programs. No target CPU emulator, prebuilt compiler image or shell
+subprocess is part of the installed frontend.
+
+The native bootstrap currently requires the POSIX full EM host. Native
+Windows builds explicitly skip EM44 and these Algol runtime recipes while
+continuing to build their existing compiler targets. This host restriction
+does not restrict the operating system running the separately built browser
+or Node WebAssembly package.
+
+The native `em_a68s44` entry and its WebAssembly equivalent execute the same
+real EM load image. The required files are `lib/ack/em_a68s44.out` and
+`lib/ack/em_a68s_init44`. Missing images and malformed input return failure.
+Compiler diagnostics also include a source listing at the path passed by
+the ACK driver. Source suffixes are `.8` and `.a68`.
+
+The restored profile uses 4-byte words, integers and pointers and 8-byte
+reals. Its runtime is generated as EM with explicit target field widths;
+little- and big-endian runtime bitmap layouts are generated separately.
+Compilation of a runtime and qualification of a complete language/platform
+route remain distinct. The repository qualification catalog records which
+targets have linked and which have actually executed with exact oracles.
+
+The Algol runtime for the checked EM44 target is still being qualified.
+Its historical startup moves the initial local base into global storage,
+which violates the interpreter's stack bounds. The ordinary Pascal compiler
+image used to host the frontend does not use this target-runtime startup.
+The native Linux target routes have separate execution evidence.
+
+Compiler initialization uses a scoped headerless allocator because the
+original image format stores object bytes and relocation masks. This allocator
+belongs only to the frontend and initialization programs. Ordinary Algol
+target programs use the real historical Pascal allocation and collection
+runtime. The startup adapter translates old external-file offsets into the
+current Pascal file-pointer table.
+
+For source-bound diagnostics and independent controls, run
+`scripts/probe-a68-bootstrap.py --host em44 --full-frontend` with the native
+staging tree, generated EM headers and full interpreter. Runtime execution
+controls are in `scripts/probe-a68-runtime.py`. Their audit records document
+the exact source, tool, artifact and output hashes for each qualification.
+
+Original source copyright and license notices are preserved in each source
+file. The historical implementation's background and portability notes
+remain in `lang/a68s/README`.

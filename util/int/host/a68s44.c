@@ -4,7 +4,7 @@
 #include <string.h>
 #include <errno.h>
 #include "em_path.h"
-#include "../host.h"
+#include "host.h"
 
 int main(int argc, char* argv[])
 {

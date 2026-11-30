@@ -55,7 +55,7 @@ def ackcfile(name, plat=None, **kwargs):
 # member selectively only if it carries a library message, which em_opt adds
 # under -LIB (and em_opt runs only under -O). Without it, every member of
 # every library is linked into every program.
-EM_PLATS = {"em22", "emvm"}
+EM_PLATS = {"em22", "emvm", "em44"}
 
 
 def ackclibrary(name, plat=None, **kwargs):

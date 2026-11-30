@@ -1,4 +1,4 @@
-#include "../host.h"
+#include "host.h"
 
 int main(int argc, char* argv[])
 {

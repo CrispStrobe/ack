@@ -66,15 +66,16 @@ name led
 	    (.e:{HEAD}={PLATFORMDIR}/boot.o) \
 		({RTS}:.ocm.bas.b.c.f={PLATFORMDIR}/c-ansi.o) \
 		({RTS}:.mod={PLATFORMDIR}/modula2.o) \
-		({RTS}:.p={PLATFORMDIR}/pascal.o) \
+		({RTS}:.p.8={PLATFORMDIR}/pascal.o) \
 		-o > < \
 		(.b:{TAIL}={PLATFORMDIR}/libb.a) \
 		(.bas:{TAIL}={PLATFORMDIR}/libbasic.a) \
 		(.f:{TAIL}={PLATFORMDIR}/libfortran.a) \
 		(.mod:{TAIL}={PLATFORMDIR}/libmodula2.a) \
 		(.ocm:{TAIL}={PLATFORMDIR}/liboccam.a) \
-		(.p:{TAIL}={PLATFORMDIR}/libpascal.a) \
-		(.ocm.bas.mod.b.c.p.f:{TAIL}={PLATFORMDIR}/libc.a) \
+		(.8:{TAIL}={PLATFORMDIR}/liba68s.a) \
+		(.p.8:{TAIL}={PLATFORMDIR}/libpascal.a) \
+		(.ocm.bas.mod.b.c.p.f.8:{TAIL}={PLATFORMDIR}/libc.a) \
 		{FLOATS?} \
 		(.e:{TAIL}={PLATFORMDIR}/libem.a \
 		           {PLATFORMDIR}/libsys.a \

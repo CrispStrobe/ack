@@ -148,7 +148,7 @@ def main():
                    "a68s1s1", "a68s1s2", "a68s1pa")
         inputs = [ROOT / "lang/a68s/aem/pcalls.e", ROOT / "lang/a68s/aem/getaddr.e"]
         inputs += [args.frontend / (name + "-adapted.e") for name in modules]
-        inputs += [ROOT / "tests/a68-bootstrap/ini-adapter.c", ROOT / "tests/a68-bootstrap/heap.c"]
+        inputs += [ROOT / "lang/a68s/liba68s/ini.c", ROOT / "lang/a68s/aem/heap.c"]
         for path in inputs:
             if path.is_relative_to(ROOT) and not path.is_relative_to(args.frontend):
                 source(path)

@@ -8,7 +8,18 @@ _plats = os.getenv("PLATS")
 if _plats == "all":
     PLATS = {dirname(p) for p in glob("*/build.py", root_dir="plat")}
 else:
-    PLATS = _plats.split(" ")
+    PLATS = set(_plats.split(" "))
+
+# The historical Algol frontend is itself a real EM44 program. Its bootstrap
+# uses the native EM interpreter, so any selected Algol target also needs this
+# host-independent C/Pascal runtime; no target CPU emulator is a build tool.
+A68_PLATS = ({"em44", "linux386", "linux68k", "linuxppc", "osx386", "osxppc",
+              "msdos386", "qemuppc"} if not IS_WINDOWS else set())
+if IS_WINDOWS and "em44" in PLATS:
+    print("EM44 and native Algol bootstrap require the POSIX EM host; skipping on Windows.")
+    PLATS.discard("em44")
+if set(PLATS) & A68_PLATS:
+    PLATS = set(PLATS) | {"em44"}
 
 if IS_WINDOWS and ("cpm" in PLATS):
     print(

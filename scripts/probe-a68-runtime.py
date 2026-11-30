@@ -30,8 +30,12 @@ def main():
     parser.add_argument("--frontend", type=Path, required=True)
     parser.add_argument("--backend", type=Path)
     parser.add_argument("--platform", default="linux386",
-                        choices=("linux386", "linux68k", "linuxppc", "linuxmips"))
-    parser.add_argument("--runner", type=Path, required=True)
+                        choices=("linux386", "linux68k", "linuxppc", "linuxmips",
+                                 "osx386", "osxppc", "msdos386", "qemuppc", "rpi", "em44"))
+    parser.add_argument("--runner", type=Path)
+    parser.add_argument("--link-only", action="store_true",
+                        help="record final artifacts without claiming execution")
+    parser.add_argument("--frontend-host", choices=("linux386", "em44"), default="linux386")
     parser.add_argument("--frontend-runner", type=Path,
                         help="runner for the Linux i386 bootstrap tools; defaults to --runner")
     parser.add_argument("--workdir", type=Path, required=True)
@@ -41,6 +45,8 @@ def main():
         if value:
             setattr(args, key, value.resolve())
     frontend_runner = args.frontend_runner or args.runner
+    if not frontend_runner or (not args.link_only and not args.runner):
+        parser.error("a frontend runner and, unless --link-only, a target runner are required")
     out = args.workdir
     out.mkdir(parents=True, exist_ok=True)
     src = ROOT / "lang/a68s/liba68s"
@@ -51,7 +57,10 @@ def main():
            "-I" + str(ROOT / "h"), "-I" + str(src)]
     if args.backend:
         ack.append("-Rbe=" + str(args.backend))
-    report = {"platform": args.platform, "scope": "native historical Algol 68 runtime probe", "sources": {},
+    object_suffix = ".m" if args.platform == "em44" else ".o"
+    compile_flags = ["-LIB"] if args.platform == "em44" else []
+    report = {"platform": args.platform, "scope": "native historical Algol 68 runtime probe",
+              "executionRequested": not args.link_only, "sources": {},
               "tools": {}, "commands": [], "artifacts": {}, "passed": False}
 
     def source(path):
@@ -103,10 +112,11 @@ def main():
     try:
         source("scripts/probe-a68-runtime.py")
         source("tests/a68-bootstrap/ini-adapter.c")
-        for path in ([args.backend] if args.backend else []) + [args.runner, frontend_runner, args.ackdir / "bin/ack",
+        source("lang/a68s/liba68s/ini.c")
+        for path in ([args.backend] if args.backend else []) + ([args.runner] if args.runner else []) + [frontend_runner, args.ackdir / "bin/ack",
                      args.ackdir / "bin/aal", args.ackdir / "lib/ack/em_opt",
                      args.ackdir / "lib/ack/em_decode", args.ackdir / "lib/ack/cpp.ansi",
-                     args.frontend / "cpem-linux386", args.frontend / "tailor",
+                     args.frontend / ("cpem-" + args.frontend_host), args.frontend / "tailor",
                      args.frontend / "a68s44", args.frontend / "init5.image"]:
             report["tools"][str(path)] = sha(path)
         for path in (args.ackdir / "share/ack" / args.platform).glob("*.a"):
@@ -136,7 +146,7 @@ def main():
             control = "4\n8\n28\n1024\n32\n4\n4\n4\n4\n" + name + "\ne1.\n"
             errors.write_text(control)
             compact = out / (stem + ".k")
-            run("emit " + name, [frontend_runner, args.frontend / "cpem-linux386", compact, errors],
+            run("emit " + name, [frontend_runner, args.frontend / ("cpem-" + args.frontend_host), compact, errors],
                 preprocessed.read_bytes())
             report["commands"][-1].update(control=control, diagnostics=errors.read_text())
             if errors.read_bytes():
@@ -149,8 +159,8 @@ def main():
                     raise RuntimeError("expected exactly one dummy runtime main")
             assembled = out / (stem + ".e")
             assembled.write_bytes(em)
-            obj = out / (stem + ".o")
-            run("assemble " + stem, ack + ["-.p", "-c.o", "-o", obj, assembled])
+            obj = out / (stem + object_suffix)
+            run("assemble " + stem, ack + compile_flags + ["-.p", "-c" + object_suffix, "-o", obj, assembled])
             objects.append(obj)
         for name in group("CFILES") + group("EFILES"):
             data = source("lang/a68s/liba68s/" + name)
@@ -158,8 +168,8 @@ def main():
             if name == "globale.e":
                 input_path = out / "globale-adapted.e"
                 input_path.write_bytes(data.replace(b"$_ini", b"$_c68ini"))
-            obj = out / (Path(name).stem + ".o")
-            run("compile " + name, ack + ["-P", "-c.o", "-o", obj, input_path])
+            obj = out / (Path(name).stem + object_suffix)
+            run("compile " + name, ack + compile_flags + ["-P", "-c" + object_suffix, "-o", obj, input_path])
             objects.append(obj)
         library = out / "liba68s.a"
         library.unlink(missing_ok=True)
@@ -189,6 +199,11 @@ def main():
                 run("link actual Algol " + program.name, prefix + ["-.p", "-o", program, em, library,
                      ROOT / "tests/a68-bootstrap/ini-adapter.c"])
                 report["artifacts"][program.name] = {"sha256": sha(program), "bytes": program.stat().st_size}
+                if args.link_only:
+                    report["cases"].append({"fixture": name, "optimization": optimization,
+                        "sourceSha256": sha(algol), "artifactSha256": sha(program),
+                        "linked": True, "executed": False, "passed": True})
+                    continue
                 executed = run("execute actual Algol " + program.name, [args.runner, program], check=False)
                 expected = (b"STARTING ...\n" + expected_body +
                             b"\n ... AND YET ANOTHER ALGOL68 PROGRAM RUNS TO COMPLETION\n")
