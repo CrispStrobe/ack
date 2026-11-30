@@ -1,0 +1,453 @@
+{
+  "schemaVersion": 1,
+  "sourceRevision": "86b67febf8b8ddd8009277a3351525ef8e2a252b",
+  "status": "failed",
+  "scope": "Historical combined-source baseline; subsequent code fixes and the expanded catalog require a fresh package gate.",
+  "findings": [
+    "Native matrix:424 compilations and192 configured CPU executions pass.",
+    "Node,Firefox andWebKit:424 compilations,422 native byte matches and192 configured CPU executions pass;both Occam channel comparisons fail because installation paths differ.",
+    "Chromium full matrix:123 compilations pass,then301 worker startup failures;the worker invariant fails and this is not a passing matrix.",
+    "An unchanged diagnostic Chromium rerun passes160 compilations;it checks worker creation only and is not the final byte/execution matrix.",
+    "CP/M API:33 cases in native,Node andChromium;70 API controls in each hosted engine.",
+    "CP/M runner:33 programs and63 controls on each ofNode,Chromium,Firefox,WebKit;browser reports also repeat theNode gate.",
+    "Embedding,cold-offline andoffline lifecycle reports pass in all three browser engines.",
+    "Combined Fortran runtime:136/138 pass;CP/M character O0/O1 fail startup with No room. Subsequent demand-allocation repairs have separate source-bound receipts."
+  ],
+  "files": [
+    {
+      "source": "package/manifest.json",
+      "path": "package__manifest.json.gz",
+      "uncompressedBytes": 175945,
+      "sha256": "dee1d8055a954eb11548ecbbdeac143417741b64a20a9f9969148b51b75fb5be",
+      "compressedBytes": 36486,
+      "compressedSha256": "902c48a27e45506d688a5667e76cf1a87311e17293af7ceb9751af88ddb452c3",
+      "reportedStatus": null,
+      "summary": null
+    },
+    {
+      "source": "check/qualification.json",
+      "path": "check__qualification.json.gz",
+      "uncompressedBytes": 1240370,
+      "sha256": "c5e290d4ea20600915fd1ecf25d1372c97dd686fc484e06ee9042a91b84cab06",
+      "compressedBytes": 105944,
+      "compressedSha256": "52bbfe65b9d5760e37b859e64acbf80609c8e18a914e2397d7e4feaf2e79680a",
+      "reportedStatus": "passed",
+      "summary": null
+    },
+    {
+      "source": "final-chromium-matrix/qualification.json",
+      "path": "final-chromium-matrix__qualification.json.gz",
+      "uncompressedBytes": 3017837,
+      "sha256": "4c5e9b75263f01727678b3adc5d157adfcb3c81349a4642623b97dc5b7dade58",
+      "compressedBytes": 199982,
+      "compressedSha256": "9611294a0ebd5723924287946cdda16b7be9a1878d7acc712b3c943a0e69b79d",
+      "reportedStatus": "failed",
+      "summary": null
+    },
+    {
+      "source": "final-firefox-matrix/qualification.json",
+      "path": "final-firefox-matrix__qualification.json.gz",
+      "uncompressedBytes": 5598304,
+      "sha256": "4a764069060c163a6ac42b69c31738f6efdab65cd9ed7b10bf042e86de52f635",
+      "compressedBytes": 276627,
+      "compressedSha256": "6c83b19a94199e5fb84450153b7b27b85480f6a8b93ba78871e0c85e89bbff49",
+      "reportedStatus": "failed",
+      "summary": {
+        "native": {
+          "cells": 424,
+          "compiled": 424,
+          "nativeByteMatches": 0,
+          "executionsPassed": 192,
+          "executionsFailed": 0,
+          "executionsNotRun": 232
+        },
+        "node": {
+          "cells": 424,
+          "compiled": 424,
+          "nativeByteMatches": 422,
+          "executionsPassed": 192,
+          "executionsFailed": 0,
+          "executionsNotRun": 232
+        },
+        "firefox": {
+          "cells": 424,
+          "compiled": 424,
+          "nativeByteMatches": 422,
+          "executionsPassed": 192,
+          "executionsFailed": 0,
+          "executionsNotRun": 232
+        }
+      }
+    },
+    {
+      "source": "final-webkit-matrix/qualification.json",
+      "path": "final-webkit-matrix__qualification.json.gz",
+      "uncompressedBytes": 6195780,
+      "sha256": "c9f50618bece3b5af4821b66d2d9a5f93968e229847b7d901bc2a4c85a9097cd",
+      "compressedBytes": 282031,
+      "compressedSha256": "b91cb0397e5bfbc477988c93b29de82169c263df4a681c4525f8a0f6afa7637e",
+      "reportedStatus": "failed",
+      "summary": {
+        "native": {
+          "cells": 424,
+          "compiled": 424,
+          "nativeByteMatches": 0,
+          "executionsPassed": 192,
+          "executionsFailed": 0,
+          "executionsNotRun": 232
+        },
+        "node": {
+          "cells": 424,
+          "compiled": 424,
+          "nativeByteMatches": 422,
+          "executionsPassed": 192,
+          "executionsFailed": 0,
+          "executionsNotRun": 232
+        },
+        "webkit": {
+          "cells": 424,
+          "compiled": 424,
+          "nativeByteMatches": 422,
+          "executionsPassed": 192,
+          "executionsFailed": 0,
+          "executionsNotRun": 232
+        }
+      }
+    },
+    {
+      "source": "final-fortran-host/qualification.json",
+      "path": "final-fortran-host__qualification.json.gz",
+      "uncompressedBytes": 5116,
+      "sha256": "d6d4eb126dcb43237c1967d1988286d53756a27c8adc0cd9070d0effc015b5d3",
+      "compressedBytes": 1362,
+      "compressedSha256": "53352744f1a7f9ea4c99f75dfecb277b1ad1f654fe0f07e97d022ef0d1038e98",
+      "reportedStatus": "passed",
+      "summary": null
+    },
+    {
+      "source": "final-occam-host/qualification.json",
+      "path": "final-occam-host__qualification.json.gz",
+      "uncompressedBytes": 12587,
+      "sha256": "5c87b8be944925ee1047f585d9175f9245666178d4719bdca49a7fc1eb79277f",
+      "compressedBytes": 2874,
+      "compressedSha256": "5eae9816fcfba3e936517ad2916f117ed3a2657b7528a979c25130dfd38992ba",
+      "reportedStatus": "passed",
+      "summary": null
+    },
+    {
+      "source": "final-fortran-runtime/qualification.json",
+      "path": "final-fortran-runtime__qualification.json.gz",
+      "uncompressedBytes": 195163,
+      "sha256": "3e46039c9602c72860f1f40ddfe34f0fda85408530b5ae2e29afa216b693bb17",
+      "compressedBytes": 11914,
+      "compressedSha256": "9c03c36f4844a80a49818b59ec37b23be8a67c8d0b0cdb772ad218d909849838",
+      "reportedStatus": "failed",
+      "summary": null
+    },
+    {
+      "source": "final-mcg-conversions/qualification.json",
+      "path": "final-mcg-conversions__qualification.json.gz",
+      "uncompressedBytes": 4068,
+      "sha256": "c1d73aa075da2efa154b8c06e22927804a9bd648a312b059c1509ce9832f9f79",
+      "compressedBytes": 1134,
+      "compressedSha256": "3b0668587f2ab699cee223db56df4d2d6079c66d5b88359b871ee56165b145cb",
+      "reportedStatus": true,
+      "summary": null
+    },
+    {
+      "source": "final-mips-frexp/qualification.json",
+      "path": "final-mips-frexp__qualification.json.gz",
+      "uncompressedBytes": 3913,
+      "sha256": "4c18e9f8eaf628554bc5c3c6c17ee4c1726cce83cf24db36c8ec3664096623a9",
+      "compressedBytes": 1232,
+      "compressedSha256": "a434eae9c5c2ab9fdf667f9b7f4d388fbf6cca975436f53e83af9bd5c9d88ef9",
+      "reportedStatus": true,
+      "summary": null
+    },
+    {
+      "source": "final-exit-callbacks/qualification.json",
+      "path": "final-exit-callbacks__qualification.json.gz",
+      "uncompressedBytes": 46541,
+      "sha256": "90cfeb79cc74db9497447f85e2b10e37466b548499e6f25b07a2901c307bf29b",
+      "compressedBytes": 2592,
+      "compressedSha256": "a2164ed1d65b4738d863513db8675472b2c64fee79132d4f78c195595f7767f6",
+      "reportedStatus": true,
+      "summary": null
+    },
+    {
+      "source": "final-runtime-diagnostics/qualification.json",
+      "path": "final-runtime-diagnostics__qualification.json.gz",
+      "uncompressedBytes": 9185,
+      "sha256": "1e2cc984228ca20b219323dae72e1bdbaafc513235235ddadd8c84fd62a60301",
+      "compressedBytes": 1011,
+      "compressedSha256": "37357a2d7b4047b155822a2c8af2548da3528f497e9332ea455964ad2f8a75b2",
+      "reportedStatus": true,
+      "summary": null
+    },
+    {
+      "source": "final-pascal-writes/qualification.json",
+      "path": "final-pascal-writes__qualification.json.gz",
+      "uncompressedBytes": 9239,
+      "sha256": "5923be3aabd9bf116e6a5beb8a55ab0cda95f52b8230ed9bd66a945f78d2e801",
+      "compressedBytes": 1152,
+      "compressedSha256": "a82f214fef82862d4b4426ed0a248f7efc4da70712e48d5ee2c9584adeb8e1ff",
+      "reportedStatus": true,
+      "summary": null
+    },
+    {
+      "source": "final-emvm-console/qualification.json",
+      "path": "final-emvm-console__qualification.json.gz",
+      "uncompressedBytes": 2513,
+      "sha256": "afc3e8fa37e3b45eef4474f804d58ee63302d5d51c9fa96a76c5f035230fd3de",
+      "compressedBytes": 629,
+      "compressedSha256": "ec443b18668b90c79798d701ad47d1d7c772f488b49e3050a825b1986e06226f",
+      "reportedStatus": "passed",
+      "summary": null
+    },
+    {
+      "source": "final-pascal-file-layout/qualification.json",
+      "path": "final-pascal-file-layout__qualification.json.gz",
+      "uncompressedBytes": 22113,
+      "sha256": "d3fe96f52be81084523973d6774a76bef226751fac93478f20b52ee5c454f13c",
+      "compressedBytes": 2105,
+      "compressedSha256": "d5ca28313868f5d3818c4781a8dc0c89bdc7de54e68041ba4a95553871468135",
+      "reportedStatus": "passed",
+      "summary": {
+        "layoutCases": 6,
+        "layoutCasesPassed": 6,
+        "invalidFlags": 5,
+        "invalidFlagsRejected": 5
+      }
+    },
+    {
+      "source": "final-minix-converter/qualification.json",
+      "path": "final-minix-converter__qualification.json.gz",
+      "uncompressedBytes": 9193,
+      "sha256": "0ef59fe5b61773b9cca131a5e413f28fb5372a4ac68e240e5385286ef70d94c1",
+      "compressedBytes": 1832,
+      "compressedSha256": "070a0175cdac127be1317a72811da0601a2c582a6859421eef17c1936fae2bab",
+      "reportedStatus": "passed",
+      "summary": null
+    },
+    {
+      "source": "final-pascal-host/qualification.json",
+      "path": "final-pascal-host__qualification.json.gz",
+      "uncompressedBytes": 4326,
+      "sha256": "afa2bdc95cb098518478bf95a678f872ec2c348ee7a61615af838dca1a33dec1",
+      "compressedBytes": 1557,
+      "compressedSha256": "03caf51e23cc36ba7945d4803b4dfd23e05afcb84b339381fd95489eac2f091a",
+      "reportedStatus": "passed",
+      "summary": null
+    },
+    {
+      "source": "final-cpm-files/qualification.json",
+      "path": "final-cpm-files__qualification.json.gz",
+      "uncompressedBytes": 24350,
+      "sha256": "aa712c2bcf6390e1962e1ee70b1faaaec2f77267213627a7d86b191aceb329a7",
+      "compressedBytes": 1381,
+      "compressedSha256": "3d8624564a7d070a8cfe9049c2042a57013fe3f0f458a6441c4f50604496a197",
+      "reportedStatus": "passed",
+      "summary": null
+    },
+    {
+      "source": "final-em-opt-binary/qualification.json",
+      "path": "final-em-opt-binary__qualification.json.gz",
+      "uncompressedBytes": 18255,
+      "sha256": "2eedbe689aaca93f632292e8def9df6f8762b84bda0efd67b13983f8fdfaff15",
+      "compressedBytes": 1652,
+      "compressedSha256": "df48c6dc9815f47abd1fa548ffaa660fff1a70b03b9000eaa102d83480b56be0",
+      "reportedStatus": "passed",
+      "summary": null
+    },
+    {
+      "source": "final-cpm-runner/node/qualification.json",
+      "path": "final-cpm-runner__node__qualification.json.gz",
+      "uncompressedBytes": 111452,
+      "sha256": "8d29e8cccc3fbb0a7b361e62c8e47bab452b78dce105c8c2c3e29dbf2e6a9349",
+      "compressedBytes": 15289,
+      "compressedSha256": "9b34a73dfdfcb5d9ea28bf77477605dc20d000b27846ac07cba6fa8fecee9c5c",
+      "reportedStatus": "passed",
+      "summary": {
+        "hosts": 1,
+        "nativeCasesPerHost": 33,
+        "controlsPerHost": 63,
+        "nativeControlComparisons": 20
+      }
+    },
+    {
+      "source": "final-cpm-runner/chromium/qualification.json",
+      "path": "final-cpm-runner__chromium__qualification.json.gz",
+      "uncompressedBytes": 240572,
+      "sha256": "2d72c117f711355b477656ce568c1c18470f7f61d9bfce9d92948a4f42078c35",
+      "compressedBytes": 21791,
+      "compressedSha256": "6bff00b9386f4d3b72b18a964f2645ec75fca685ed6fd535b953c9720d4fa325",
+      "reportedStatus": "passed",
+      "summary": {
+        "hosts": 2,
+        "nativeCasesPerHost": 33,
+        "controlsPerHost": 63,
+        "nativeControlComparisons": 20
+      }
+    },
+    {
+      "source": "final-cpm-runner/firefox/qualification.json",
+      "path": "final-cpm-runner__firefox__qualification.json.gz",
+      "uncompressedBytes": 226829,
+      "sha256": "fd418cc93f799faa4eccc0b3a080bbafb4a6edf73cc4f8467c97272bd983fab1",
+      "compressedBytes": 21626,
+      "compressedSha256": "5618a094dca0d18f9b677d3e9af9d096b1baf8e05dd921cf8fc1d5baf1301a6a",
+      "reportedStatus": "passed",
+      "summary": {
+        "hosts": 2,
+        "nativeCasesPerHost": 33,
+        "controlsPerHost": 63,
+        "nativeControlComparisons": 20
+      }
+    },
+    {
+      "source": "final-cpm-runner/webkit/qualification.json",
+      "path": "final-cpm-runner__webkit__qualification.json.gz",
+      "uncompressedBytes": 245179,
+      "sha256": "d74b73dee882247f7de2343c97bd27025e74b55aea193060cffa8486c4f0c924",
+      "compressedBytes": 23490,
+      "compressedSha256": "b16c686a123c898c23b3213414efbfb85e193ce8d25278a859141d924c3844e7",
+      "reportedStatus": "passed",
+      "summary": {
+        "hosts": 2,
+        "nativeCasesPerHost": 33,
+        "controlsPerHost": 63,
+        "nativeControlComparisons": 20
+      }
+    },
+    {
+      "source": "final-embedding/chromium/qualification.json",
+      "path": "final-embedding__chromium__qualification.json.gz",
+      "uncompressedBytes": 69639,
+      "sha256": "1d6b655381d705ca906b5da6564f191f8a543eb1429e115cb45ae918f1d44b52",
+      "compressedBytes": 9271,
+      "compressedSha256": "d79f62cba5f5e511321094dc9cce6b4d2d59b9453520f91a03b11953a8a563cf",
+      "reportedStatus": "passed",
+      "summary": null
+    },
+    {
+      "source": "final-embedding/firefox/qualification.json",
+      "path": "final-embedding__firefox__qualification.json.gz",
+      "uncompressedBytes": 52478,
+      "sha256": "ced02484f2e9772dae43c7796ac20caac691a59c8d1bd2033809da6de45645c8",
+      "compressedBytes": 8984,
+      "compressedSha256": "e3f3d3d255bf7d444cf09abd34018552a81b8a551091612b4c5fde8837a3bd10",
+      "reportedStatus": "passed",
+      "summary": null
+    },
+    {
+      "source": "final-embedding/webkit/qualification.json",
+      "path": "final-embedding__webkit__qualification.json.gz",
+      "uncompressedBytes": 69628,
+      "sha256": "29cf9f36eb51b48a1fedddea2844f3b79bad0645a2bac970329d305600b4e456",
+      "compressedBytes": 9266,
+      "compressedSha256": "056d46ca35a8a416babf8341841e61bf1c554b4ed79cc0fbe484d90c7eecf2b1",
+      "reportedStatus": "passed",
+      "summary": null
+    },
+    {
+      "source": "final-offline/chromium/qualification.json",
+      "path": "final-offline__chromium__qualification.json.gz",
+      "uncompressedBytes": 297933,
+      "sha256": "490f9768b21c4a142b1ab94fe503bdb3c610bd44585d92b5046baa71987a1d23",
+      "compressedBytes": 16383,
+      "compressedSha256": "41d2215105b494243e4bd296c1b535938018add21c6824933d05e4e1525c3c8a",
+      "reportedStatus": "passed",
+      "summary": null
+    },
+    {
+      "source": "final-offline/firefox/qualification.json",
+      "path": "final-offline__firefox__qualification.json.gz",
+      "uncompressedBytes": 204778,
+      "sha256": "d9fe9fcbac9c1c6cdd55efd95ad6b06d1d19cfbe21701f8f9389bf1d17727642",
+      "compressedBytes": 14740,
+      "compressedSha256": "cf8008fdc039d11c240eb9548dc6d467bf14fb31e1393604de86ca7c14005aef",
+      "reportedStatus": "passed",
+      "summary": null
+    },
+    {
+      "source": "final-offline/webkit/qualification.json",
+      "path": "final-offline__webkit__qualification.json.gz",
+      "uncompressedBytes": 233543,
+      "sha256": "0f9a4f7af5361851cf20052410af6aa5cb91600afe76f05b7dd7ec0a6d4bb88f",
+      "compressedBytes": 15130,
+      "compressedSha256": "9aa6b0380a34eeca8fee5226b5c2338a731b2f2f71cbc4375d206f3613016461",
+      "reportedStatus": "passed",
+      "summary": null
+    },
+    {
+      "source": "final-lifecycle/chromium/qualification.json",
+      "path": "final-lifecycle__chromium__qualification.json.gz",
+      "uncompressedBytes": 258258,
+      "sha256": "23df4dcd20e19d7d15d1940346c1b9ee04f5ae71b0cad1b62e9197117809d16c",
+      "compressedBytes": 15358,
+      "compressedSha256": "9ef467d513af407519b6723135d16f184b1c68c06584da454c6e1fb0a74c3baf",
+      "reportedStatus": "passed",
+      "summary": null
+    },
+    {
+      "source": "final-lifecycle/firefox/qualification.json",
+      "path": "final-lifecycle__firefox__qualification.json.gz",
+      "uncompressedBytes": 258805,
+      "sha256": "0c35771df3aa949e87c4910b9634ce8fad5441344a4f7bde8f6d7d0bfb31cc32",
+      "compressedBytes": 15372,
+      "compressedSha256": "b77e0c702253012a575978eda97c4afcfc51faf76eacd12067213a2ee43a4cdb",
+      "reportedStatus": "passed",
+      "summary": null
+    },
+    {
+      "source": "final-lifecycle/webkit/qualification.json",
+      "path": "final-lifecycle__webkit__qualification.json.gz",
+      "uncompressedBytes": 261467,
+      "sha256": "856179ee67627c34261d73a8583f958ac4c4e4e9628dfff22ef2aee9893f5bc8",
+      "compressedBytes": 15376,
+      "compressedSha256": "a7ae31b93f8578e89e90a6aac2b798bec32c191ed2d3932d687d3ec2880cd15c",
+      "reportedStatus": "passed",
+      "summary": null
+    },
+    {
+      "source": "final-chromium-matrix/chromium-raw.json",
+      "path": "final-chromium-matrix__chromium-raw.json.gz",
+      "uncompressedBytes": 4918229,
+      "sha256": "96d786213c10846cd8bff839d33e485c6249e6e1ad3ec8684b28c1bcec944a5e",
+      "compressedBytes": 1556750,
+      "compressedSha256": "0e37ce69120a7dff1cfe68d63a60b290ebd09ac095cf6adfe44ad4e67f0eec9d",
+      "reportedStatus": "running",
+      "summary": null
+    },
+    {
+      "source": "final-chromium-matrix/chromium-observation.json",
+      "path": "final-chromium-matrix__chromium-observation.json.gz",
+      "uncompressedBytes": 297716,
+      "sha256": "c818be62625c8360da578bfc7df6f17363474680f5f1d93fdbd3730ece686585",
+      "compressedBytes": 2216,
+      "compressedSha256": "858230865c05cae343ed911759b50a5d0860cea87dcc5036813995f2f836dd50",
+      "reportedStatus": null,
+      "summary": null
+    },
+    {
+      "source": "probe-chromium-lifetime/chromium-raw.json",
+      "path": "probe-chromium-lifetime__chromium-raw.json.gz",
+      "uncompressedBytes": 7608040,
+      "sha256": "f923229022c6ba02c4ffcb7351835c670bb96100557b739433b54aaef8c0fa25",
+      "compressedBytes": 2263305,
+      "compressedSha256": "d91d370e26b28a0ee49b825f064ac3d7510b6138921fc6feca9d872a2ba79166",
+      "reportedStatus": "passed",
+      "summary": null
+    },
+    {
+      "source": "probe-chromium-lifetime/chromium-observation.json",
+      "path": "probe-chromium-lifetime__chromium-observation.json.gz",
+      "uncompressedBytes": 367357,
+      "sha256": "f005d1038720320e8244088faf7a3adcde45a83d8a0414a335f1964d62449239",
+      "compressedBytes": 2695,
+      "compressedSha256": "9a2a186d1409c282c7dc3de1b3b8f473ec63fe9e42b358bcd9327094a8a28930",
+      "reportedStatus": null,
+      "summary": null
+    }
+  ]
+}
