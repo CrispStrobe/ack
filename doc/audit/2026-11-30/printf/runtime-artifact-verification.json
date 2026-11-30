@@ -1,0 +1,695 @@
+{
+  "schema": "ack-printf-runtime-artifact-verification-v1",
+  "candidate": "eb8c7e6686d8a16eb1bac75a5ed7ca06765d16cf",
+  "candidate_tree": "df664b900111b76a34002b490b119453b2875a22",
+  "artifact": {
+    "id": 15357694232,
+    "name": "ack-c-runtime-eb8c7e6686d8a16eb1bac75a5ed7ca06765d16cf",
+    "size_in_bytes": 702367,
+    "url": "https://api.github.com/repos/CrispStrobe/ack/actions/artifacts/15357694232",
+    "archive_download_url": "https://api.github.com/repos/CrispStrobe/ack/actions/artifacts/15357694232/zip",
+    "expired": false,
+    "created_at": "2026-11-30T08:25:04Z",
+    "expires_at": "2027-02-28T08:18:14Z",
+    "updated_at": "2026-11-30T08:25:04Z",
+    "digest": "sha256:528f2809755b739892a2487fc7091e802f0b1b8405907b73e60304c573a8c70c",
+    "workflow_run": {
+      "id": 46380521667,
+      "repository_id": 1476300213,
+      "head_repository_id": 1476300213,
+      "head_branch": "codex/integer-printf-20261130",
+      "head_sha": "eb8c7e6686d8a16eb1bac75a5ed7ca06765d16cf"
+    }
+  },
+  "zip_sha256": "528f2809755b739892a2487fc7091e802f0b1b8405907b73e60304c573a8c70c",
+  "provider_digest_verified": true,
+  "ci_job_id": 141718260371,
+  "ci_job_url": "https://github.com/CrispStrobe/ack/actions/runs/46380521667/job/141718260371",
+  "ci_job_log_sha256": "5c421fe4b36557f93baf9cccbb28c597e8c26b84929c4731d6a6b0dfeb48545d",
+  "ci_job_conclusion": "success",
+  "check_script": {
+    "path": "scripts/check-c-runtime.sh",
+    "sha256": "bc32c1cbecc0e10987bce340fb5cbc8884494d721341871f75eb8f02e79f516b",
+    "git_blob": "39665debaefd73ab53fbc4dddb5fb2de0b1fc5d2"
+  },
+  "workflow": {
+    "path": ".github/workflows/cuf64-runtime.yml",
+    "sha256": "5104e1c7f4b023f3ddd99cbf3b7e7704b37f00ab192c68b205af0a5246f38977",
+    "git_blob": "28fd2ab54ee5f0cfdb5becdec708d19c88f1d790"
+  },
+  "compile_timeout_seconds": 60,
+  "execute_timeout_seconds": 30,
+  "fixtures": {
+    "cuf64": {
+      "path": "tests/cuf64/cuf64.c",
+      "sha256": "6971d7e4b1bb0460eab37b014ae3cd92c643b8823f1925811d7c738b79f18522",
+      "git_blob": "27be6dc9ba1542132ab5cac2002b2d41b4496d28",
+      "expected_stdout": ""
+    },
+    "decimal-rounding": {
+      "path": "tests/cuf64/decimal-rounding.c",
+      "sha256": "4e89c7af58f2df4fa9c48c8c5da058cb9c2a888649c785b737a359eafbdfa4a6",
+      "git_blob": "d70b9234206af4b5f6b5a0133011e42ee48dcedc",
+      "expected_stdout": ""
+    },
+    "ieee-specials": {
+      "path": "tests/cuf64/ieee-specials.c",
+      "sha256": "0feab6ca11eff2e90986d56bbba487843952cda30a1124f5a31215243fb95621",
+      "git_blob": "91d6a9850c0252d12e0cb6973316b2a1de20d22e",
+      "expected_stdout": "IEEE specials: 2250 checks passed\n"
+    },
+    "printf-ll": {
+      "path": "tests/printf/printf-ll.c",
+      "sha256": "9d7a001660e04df917dc60ee71ae6a8a0c73469480e6dfbb10da7d146a1258b6",
+      "git_blob": "05dbb4b3bd1ccecda40408cd7ff4247597d736c5",
+      "expected_stdout": ""
+    },
+    "inttypes": {
+      "path": "tests/inttypes/inttypes.c",
+      "sha256": "d722b15cd999be2986c3cb58e93db05485771e6667d3e603168ee5370bd7e8b9",
+      "git_blob": "95a4a0a4e0b185983c7a5c220cc775b1cdcb8999",
+      "expected_stdout": ""
+    },
+    "conversions": {
+      "path": "tests/inttypes/conversions.c",
+      "sha256": "4b2200a2d592a7f6c89655789a8051058fb1e2a13ca2ba9158f6a5f760fd3df7",
+      "git_blob": "cf3601b148499a056557558355ef1c78cc2229ec",
+      "expected_stdout": ""
+    },
+    "scanf": {
+      "path": "tests/inttypes/scanf.c",
+      "sha256": "813844e8216140276571a58ae994afc300d6b1068f9fb28fd659a5aefa094c92",
+      "git_blob": "ae8e27c46981de7b61128c42a3e2532bc69fd79c",
+      "expected_stdout": "ACK integer scanf regressions ok\n"
+    },
+    "scanf-fields": {
+      "path": "tests/inttypes/scanf-fields.c",
+      "sha256": "05521696a17c4fe1be5b1a84b94376fe171cad6d02f0b962f37781b62dfa46fe",
+      "git_blob": "1f55218160ecfdf225a85edaf9042b9075ecd1e7",
+      "expected_stdout": "ACK integer scanf fields: 1324 checks passed\n"
+    },
+    "printf-fields": {
+      "path": "tests/inttypes/printf-fields.c",
+      "sha256": "63f46933bc058688389e2d8ba3d299fa4c48bb3f2b7de26c79687344aaa2ff7f",
+      "git_blob": "d9a76d95316a555f34132a0d7b3fe66d29d4ec2d",
+      "expected_stdout": "ACK integer printf fields: 291 checks passed\n"
+    }
+  },
+  "matrix": [
+    {
+      "target": "linux386",
+      "optimization": [],
+      "fixture": "cuf64",
+      "artifact_path": "linux386/unoptimized/cuf64",
+      "binary_bytes": 4871,
+      "binary_sha256": "070df5cb2209e6806c01609bed0b557b99d4dfc44c15a294dde80181c650bdc7",
+      "elf_machine": 3,
+      "elf_byteorder": "little",
+      "combined_output": "",
+      "output_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "compile_log_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "expected_output_verified": true,
+      "matching_ci_pass_verified": true
+    },
+    {
+      "target": "linux386",
+      "optimization": [],
+      "fixture": "decimal-rounding",
+      "artifact_path": "linux386/unoptimized/decimal-rounding",
+      "binary_bytes": 2113,
+      "binary_sha256": "718fc67f0a4e3b2e78460b6d057f7947c02b0243a752e05e68d99b6ac6a4f067",
+      "elf_machine": 3,
+      "elf_byteorder": "little",
+      "combined_output": "",
+      "output_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "compile_log_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "expected_output_verified": true,
+      "matching_ci_pass_verified": true
+    },
+    {
+      "target": "linux386",
+      "optimization": [],
+      "fixture": "ieee-specials",
+      "artifact_path": "linux386/unoptimized/ieee-specials",
+      "binary_bytes": 32610,
+      "binary_sha256": "2d7293333092424f16a7c5087a53d9a6f138c5b72436571bcfcb88f75828567f",
+      "elf_machine": 3,
+      "elf_byteorder": "little",
+      "combined_output": "IEEE specials: 2250 checks passed\n",
+      "output_sha256": "12879bf92678515c47713ad0e7f06aae236a084c868805c897db4252c203d02b",
+      "compile_log_sha256": "3534b0fb8a891f4fcd723d032707d7599219c01286ce245d8d5265b5820ff44d",
+      "expected_output_verified": true,
+      "matching_ci_pass_verified": true
+    },
+    {
+      "target": "linux386",
+      "optimization": [],
+      "fixture": "printf-ll",
+      "artifact_path": "linux386/unoptimized/printf-ll",
+      "binary_bytes": 18437,
+      "binary_sha256": "476736f4b9aa5bddff99196179c1a80b53268ca633131eccc8afc70681514b26",
+      "elf_machine": 3,
+      "elf_byteorder": "little",
+      "combined_output": "",
+      "output_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "compile_log_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "expected_output_verified": true,
+      "matching_ci_pass_verified": true
+    },
+    {
+      "target": "linux386",
+      "optimization": [],
+      "fixture": "inttypes",
+      "artifact_path": "linux386/unoptimized/inttypes",
+      "binary_bytes": 24689,
+      "binary_sha256": "41a85819ff595fba322170818e6424e18402bfc14d90f6e06ac1d07e42bf5852",
+      "elf_machine": 3,
+      "elf_byteorder": "little",
+      "combined_output": "",
+      "output_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "compile_log_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "expected_output_verified": true,
+      "matching_ci_pass_verified": true
+    },
+    {
+      "target": "linux386",
+      "optimization": [],
+      "fixture": "conversions",
+      "artifact_path": "linux386/unoptimized/conversions",
+      "binary_bytes": 26210,
+      "binary_sha256": "bd0cddb3906b37cb6b3f1ec53db135265d8217828255ac5e0e59489135d3aed9",
+      "elf_machine": 3,
+      "elf_byteorder": "little",
+      "combined_output": "",
+      "output_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "compile_log_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "expected_output_verified": true,
+      "matching_ci_pass_verified": true
+    },
+    {
+      "target": "linux386",
+      "optimization": [],
+      "fixture": "scanf",
+      "artifact_path": "linux386/unoptimized/scanf",
+      "binary_bytes": 21257,
+      "binary_sha256": "fb1075b8ef9272488cd1b8e7ce2b7291732233ad994a20c862e19b3716e0c34b",
+      "elf_machine": 3,
+      "elf_byteorder": "little",
+      "combined_output": "ACK integer scanf regressions ok\n",
+      "output_sha256": "d21edfe6ac2399126ec4ca1f1599e41bcacae4e5b79be4e5ea805128c6e73373",
+      "compile_log_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "expected_output_verified": true,
+      "matching_ci_pass_verified": true
+    },
+    {
+      "target": "linux386",
+      "optimization": [],
+      "fixture": "scanf-fields",
+      "artifact_path": "linux386/unoptimized/scanf-fields",
+      "binary_bytes": 53509,
+      "binary_sha256": "5418ecaf1875146bfc0e2601dc9ef126c864a462334f398d6e1c812886b8ef29",
+      "elf_machine": 3,
+      "elf_byteorder": "little",
+      "combined_output": "ACK integer scanf fields: 1324 checks passed\n",
+      "output_sha256": "ec08182bbf60f268c2be01cd3865e6cb38440a703e1a4bf32337653fe88c275f",
+      "compile_log_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "expected_output_verified": true,
+      "matching_ci_pass_verified": true
+    },
+    {
+      "target": "linux386",
+      "optimization": [],
+      "fixture": "printf-fields",
+      "artifact_path": "linux386/unoptimized/printf-fields",
+      "binary_bytes": 30089,
+      "binary_sha256": "67db9ca932c772dcc95ed96d58b8e7e234e7158eaecac79062199935814f2b20",
+      "elf_machine": 3,
+      "elf_byteorder": "little",
+      "combined_output": "ACK integer printf fields: 291 checks passed\n",
+      "output_sha256": "6130e6f14c21a19c91e0504e32c81881b6295cb31b0347c168ed1e164a441eb5",
+      "compile_log_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "expected_output_verified": true,
+      "matching_ci_pass_verified": true
+    },
+    {
+      "target": "linux386",
+      "optimization": [
+        "-O6"
+      ],
+      "fixture": "cuf64",
+      "artifact_path": "linux386/optimized/cuf64",
+      "binary_bytes": 5889,
+      "binary_sha256": "6d085a69bd2d68c0aaad8e120b73afa5af84e3c454f8597e9964d4f2100d759f",
+      "elf_machine": 3,
+      "elf_byteorder": "little",
+      "combined_output": "",
+      "output_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "compile_log_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "expected_output_verified": true,
+      "matching_ci_pass_verified": true
+    },
+    {
+      "target": "linux386",
+      "optimization": [
+        "-O6"
+      ],
+      "fixture": "decimal-rounding",
+      "artifact_path": "linux386/optimized/decimal-rounding",
+      "binary_bytes": 2162,
+      "binary_sha256": "89ee29cfc0a42706c8cfd9cdc1e4df0ce3887290cc39c3fd2e9e11b890a93753",
+      "elf_machine": 3,
+      "elf_byteorder": "little",
+      "combined_output": "",
+      "output_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "compile_log_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "expected_output_verified": true,
+      "matching_ci_pass_verified": true
+    },
+    {
+      "target": "linux386",
+      "optimization": [
+        "-O6"
+      ],
+      "fixture": "ieee-specials",
+      "artifact_path": "linux386/optimized/ieee-specials",
+      "binary_bytes": 37323,
+      "binary_sha256": "fc6ea0560e1832147c95ac990f3c9b0d094131c373282526a316f93cd56d94c4",
+      "elf_machine": 3,
+      "elf_byteorder": "little",
+      "combined_output": "IEEE specials: 2250 checks passed\n",
+      "output_sha256": "12879bf92678515c47713ad0e7f06aae236a084c868805c897db4252c203d02b",
+      "compile_log_sha256": "3534b0fb8a891f4fcd723d032707d7599219c01286ce245d8d5265b5820ff44d",
+      "expected_output_verified": true,
+      "matching_ci_pass_verified": true
+    },
+    {
+      "target": "linux386",
+      "optimization": [
+        "-O6"
+      ],
+      "fixture": "printf-ll",
+      "artifact_path": "linux386/optimized/printf-ll",
+      "binary_bytes": 19794,
+      "binary_sha256": "943a98b8df69273e302d25b503ed3a1714fde7b58e221ee98a2d7da444ec3d32",
+      "elf_machine": 3,
+      "elf_byteorder": "little",
+      "combined_output": "",
+      "output_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "compile_log_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "expected_output_verified": true,
+      "matching_ci_pass_verified": true
+    },
+    {
+      "target": "linux386",
+      "optimization": [
+        "-O6"
+      ],
+      "fixture": "inttypes",
+      "artifact_path": "linux386/optimized/inttypes",
+      "binary_bytes": 25246,
+      "binary_sha256": "958a1fa955bf22684b9cbd9d43d37ef29f12786c1f99b68447c39de0362ab56c",
+      "elf_machine": 3,
+      "elf_byteorder": "little",
+      "combined_output": "",
+      "output_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "compile_log_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "expected_output_verified": true,
+      "matching_ci_pass_verified": true
+    },
+    {
+      "target": "linux386",
+      "optimization": [
+        "-O6"
+      ],
+      "fixture": "conversions",
+      "artifact_path": "linux386/optimized/conversions",
+      "binary_bytes": 28706,
+      "binary_sha256": "2c57e19ab83f79c70ca3297fc210853a65f079af08e5cb1e9d8512cae72c0af7",
+      "elf_machine": 3,
+      "elf_byteorder": "little",
+      "combined_output": "",
+      "output_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "compile_log_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "expected_output_verified": true,
+      "matching_ci_pass_verified": true
+    },
+    {
+      "target": "linux386",
+      "optimization": [
+        "-O6"
+      ],
+      "fixture": "scanf",
+      "artifact_path": "linux386/optimized/scanf",
+      "binary_bytes": 21887,
+      "binary_sha256": "dc654da89bb85935fd5382b2565ec56721afd481cf438e772dc650fab3925f04",
+      "elf_machine": 3,
+      "elf_byteorder": "little",
+      "combined_output": "ACK integer scanf regressions ok\n",
+      "output_sha256": "d21edfe6ac2399126ec4ca1f1599e41bcacae4e5b79be4e5ea805128c6e73373",
+      "compile_log_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "expected_output_verified": true,
+      "matching_ci_pass_verified": true
+    },
+    {
+      "target": "linux386",
+      "optimization": [
+        "-O6"
+      ],
+      "fixture": "scanf-fields",
+      "artifact_path": "linux386/optimized/scanf-fields",
+      "binary_bytes": 66561,
+      "binary_sha256": "6e11e970ec03fd404e5d407d323223c2dedcaeec6780efc69ae22a4d6291e38a",
+      "elf_machine": 3,
+      "elf_byteorder": "little",
+      "combined_output": "ACK integer scanf fields: 1324 checks passed\n",
+      "output_sha256": "ec08182bbf60f268c2be01cd3865e6cb38440a703e1a4bf32337653fe88c275f",
+      "compile_log_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "expected_output_verified": true,
+      "matching_ci_pass_verified": true
+    },
+    {
+      "target": "linux386",
+      "optimization": [
+        "-O6"
+      ],
+      "fixture": "printf-fields",
+      "artifact_path": "linux386/optimized/printf-fields",
+      "binary_bytes": 36680,
+      "binary_sha256": "a40334ea9b6091de3b62164d3c9e8eb517e2f9025dd689fb2149f092c3043bd4",
+      "elf_machine": 3,
+      "elf_byteorder": "little",
+      "combined_output": "ACK integer printf fields: 291 checks passed\n",
+      "output_sha256": "6130e6f14c21a19c91e0504e32c81881b6295cb31b0347c168ed1e164a441eb5",
+      "compile_log_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "expected_output_verified": true,
+      "matching_ci_pass_verified": true
+    },
+    {
+      "target": "linux68k",
+      "optimization": [],
+      "fixture": "cuf64",
+      "artifact_path": "linux68k/unoptimized/cuf64",
+      "binary_bytes": 5549,
+      "binary_sha256": "4a1b2d7562500989c82ff7ada57f77c5ea2bdbbd1a9aec05a2cc38d6f28bdba4",
+      "elf_machine": 4,
+      "elf_byteorder": "big",
+      "combined_output": "",
+      "output_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "compile_log_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "expected_output_verified": true,
+      "matching_ci_pass_verified": true
+    },
+    {
+      "target": "linux68k",
+      "optimization": [],
+      "fixture": "decimal-rounding",
+      "artifact_path": "linux68k/unoptimized/decimal-rounding",
+      "binary_bytes": 2290,
+      "binary_sha256": "5f24c9bdfcf3ee314d699ca4a4aefda804ffcf9739d7fab9a69575c160ce90c0",
+      "elf_machine": 4,
+      "elf_byteorder": "big",
+      "combined_output": "",
+      "output_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "compile_log_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "expected_output_verified": true,
+      "matching_ci_pass_verified": true
+    },
+    {
+      "target": "linux68k",
+      "optimization": [],
+      "fixture": "ieee-specials",
+      "artifact_path": "linux68k/unoptimized/ieee-specials",
+      "binary_bytes": 35754,
+      "binary_sha256": "91e10e43735e70ed56205b730bb9bf38a0d089aa5eb6cc9be1962a7aa5c67c48",
+      "elf_machine": 4,
+      "elf_byteorder": "big",
+      "combined_output": "IEEE specials: 2250 checks passed\n",
+      "output_sha256": "12879bf92678515c47713ad0e7f06aae236a084c868805c897db4252c203d02b",
+      "compile_log_sha256": "3534b0fb8a891f4fcd723d032707d7599219c01286ce245d8d5265b5820ff44d",
+      "expected_output_verified": true,
+      "matching_ci_pass_verified": true
+    },
+    {
+      "target": "linux68k",
+      "optimization": [],
+      "fixture": "printf-ll",
+      "artifact_path": "linux68k/unoptimized/printf-ll",
+      "binary_bytes": 20604,
+      "binary_sha256": "59eab484b29da00ee54573d4973a8977d976b47bbbbcee07cbe6fa8efb7db24a",
+      "elf_machine": 4,
+      "elf_byteorder": "big",
+      "combined_output": "",
+      "output_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "compile_log_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "expected_output_verified": true,
+      "matching_ci_pass_verified": true
+    },
+    {
+      "target": "linux68k",
+      "optimization": [],
+      "fixture": "inttypes",
+      "artifact_path": "linux68k/unoptimized/inttypes",
+      "binary_bytes": 26916,
+      "binary_sha256": "fefda5056d244b2f6e154b03c6e26e610f41071d1bb0910be1804925fd71498d",
+      "elf_machine": 4,
+      "elf_byteorder": "big",
+      "combined_output": "",
+      "output_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "compile_log_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "expected_output_verified": true,
+      "matching_ci_pass_verified": true
+    },
+    {
+      "target": "linux68k",
+      "optimization": [],
+      "fixture": "conversions",
+      "artifact_path": "linux68k/unoptimized/conversions",
+      "binary_bytes": 28942,
+      "binary_sha256": "c2b5508364d05dbec2897bf08726db57598005612f173ebdcfb71aa5484c2ed2",
+      "elf_machine": 4,
+      "elf_byteorder": "big",
+      "combined_output": "",
+      "output_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "compile_log_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "expected_output_verified": true,
+      "matching_ci_pass_verified": true
+    },
+    {
+      "target": "linux68k",
+      "optimization": [],
+      "fixture": "scanf",
+      "artifact_path": "linux68k/unoptimized/scanf",
+      "binary_bytes": 23433,
+      "binary_sha256": "30d5417fec3d62426ebe8f373d5900c3b947e85871c45e4b51343390587fd587",
+      "elf_machine": 4,
+      "elf_byteorder": "big",
+      "combined_output": "ACK integer scanf regressions ok\n",
+      "output_sha256": "d21edfe6ac2399126ec4ca1f1599e41bcacae4e5b79be4e5ea805128c6e73373",
+      "compile_log_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "expected_output_verified": true,
+      "matching_ci_pass_verified": true
+    },
+    {
+      "target": "linux68k",
+      "optimization": [],
+      "fixture": "scanf-fields",
+      "artifact_path": "linux68k/unoptimized/scanf-fields",
+      "binary_bytes": 57393,
+      "binary_sha256": "a14b333c42c3ed0b7ed30481263112d0c17017d0fa570caa6504a34754a8e777",
+      "elf_machine": 4,
+      "elf_byteorder": "big",
+      "combined_output": "ACK integer scanf fields: 1324 checks passed\n",
+      "output_sha256": "ec08182bbf60f268c2be01cd3865e6cb38440a703e1a4bf32337653fe88c275f",
+      "compile_log_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "expected_output_verified": true,
+      "matching_ci_pass_verified": true
+    },
+    {
+      "target": "linux68k",
+      "optimization": [],
+      "fixture": "printf-fields",
+      "artifact_path": "linux68k/unoptimized/printf-fields",
+      "binary_bytes": 33033,
+      "binary_sha256": "74c5b1a9aa6010817bff617563d23655b1b1aa7c53126e1c78a4edd4be5a9848",
+      "elf_machine": 4,
+      "elf_byteorder": "big",
+      "combined_output": "ACK integer printf fields: 291 checks passed\n",
+      "output_sha256": "6130e6f14c21a19c91e0504e32c81881b6295cb31b0347c168ed1e164a441eb5",
+      "compile_log_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "expected_output_verified": true,
+      "matching_ci_pass_verified": true
+    },
+    {
+      "target": "linux68k",
+      "optimization": [
+        "-O6"
+      ],
+      "fixture": "cuf64",
+      "artifact_path": "linux68k/optimized/cuf64",
+      "binary_bytes": 6551,
+      "binary_sha256": "a1033602f8259a190df18b51cc821a2cf67b4dde18253726d80050db8347c320",
+      "elf_machine": 4,
+      "elf_byteorder": "big",
+      "combined_output": "",
+      "output_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "compile_log_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "expected_output_verified": true,
+      "matching_ci_pass_verified": true
+    },
+    {
+      "target": "linux68k",
+      "optimization": [
+        "-O6"
+      ],
+      "fixture": "decimal-rounding",
+      "artifact_path": "linux68k/optimized/decimal-rounding",
+      "binary_bytes": 2331,
+      "binary_sha256": "6ab973ec0c952909754635d6b06fb502d3450c858602356a9a2387156869925c",
+      "elf_machine": 4,
+      "elf_byteorder": "big",
+      "combined_output": "",
+      "output_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "compile_log_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "expected_output_verified": true,
+      "matching_ci_pass_verified": true
+    },
+    {
+      "target": "linux68k",
+      "optimization": [
+        "-O6"
+      ],
+      "fixture": "ieee-specials",
+      "artifact_path": "linux68k/optimized/ieee-specials",
+      "binary_bytes": 40167,
+      "binary_sha256": "dabc326daafe50218fab88911aacb716ac38ebe60691d2fbca5e2ebd7e264b5b",
+      "elf_machine": 4,
+      "elf_byteorder": "big",
+      "combined_output": "IEEE specials: 2250 checks passed\n",
+      "output_sha256": "12879bf92678515c47713ad0e7f06aae236a084c868805c897db4252c203d02b",
+      "compile_log_sha256": "3534b0fb8a891f4fcd723d032707d7599219c01286ce245d8d5265b5820ff44d",
+      "expected_output_verified": true,
+      "matching_ci_pass_verified": true
+    },
+    {
+      "target": "linux68k",
+      "optimization": [
+        "-O6"
+      ],
+      "fixture": "printf-ll",
+      "artifact_path": "linux68k/optimized/printf-ll",
+      "binary_bytes": 21817,
+      "binary_sha256": "1008bdf5287dfa7ef11992ac797d80b4a9ebd017d0f357d6d1c6c5a70fdcb84b",
+      "elf_machine": 4,
+      "elf_byteorder": "big",
+      "combined_output": "",
+      "output_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "compile_log_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "expected_output_verified": true,
+      "matching_ci_pass_verified": true
+    },
+    {
+      "target": "linux68k",
+      "optimization": [
+        "-O6"
+      ],
+      "fixture": "inttypes",
+      "artifact_path": "linux68k/optimized/inttypes",
+      "binary_bytes": 27473,
+      "binary_sha256": "983686d86f3f4b5436b3907f92afaa2dcc44f6e92450307df8e7032ef8d877c5",
+      "elf_machine": 4,
+      "elf_byteorder": "big",
+      "combined_output": "",
+      "output_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "compile_log_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "expected_output_verified": true,
+      "matching_ci_pass_verified": true
+    },
+    {
+      "target": "linux68k",
+      "optimization": [
+        "-O6"
+      ],
+      "fixture": "conversions",
+      "artifact_path": "linux68k/optimized/conversions",
+      "binary_bytes": 31106,
+      "binary_sha256": "f3acebd8fd14b16be17afcdbce07781a88768773b442a5fcff9757329d979ce2",
+      "elf_machine": 4,
+      "elf_byteorder": "big",
+      "combined_output": "",
+      "output_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "compile_log_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "expected_output_verified": true,
+      "matching_ci_pass_verified": true
+    },
+    {
+      "target": "linux68k",
+      "optimization": [
+        "-O6"
+      ],
+      "fixture": "scanf",
+      "artifact_path": "linux68k/optimized/scanf",
+      "binary_bytes": 24063,
+      "binary_sha256": "2c42b104dc0bdaf9598c070fae323d69a0bca8119c9f2b41ebeb1e7ff8d88699",
+      "elf_machine": 4,
+      "elf_byteorder": "big",
+      "combined_output": "ACK integer scanf regressions ok\n",
+      "output_sha256": "d21edfe6ac2399126ec4ca1f1599e41bcacae4e5b79be4e5ea805128c6e73373",
+      "compile_log_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "expected_output_verified": true,
+      "matching_ci_pass_verified": true
+    },
+    {
+      "target": "linux68k",
+      "optimization": [
+        "-O6"
+      ],
+      "fixture": "scanf-fields",
+      "artifact_path": "linux68k/optimized/scanf-fields",
+      "binary_bytes": 68077,
+      "binary_sha256": "a8939e71fb0110dc72739e2561ea82bd0ff46be8bff1fbc8b1c256da5f010f6e",
+      "elf_machine": 4,
+      "elf_byteorder": "big",
+      "combined_output": "ACK integer scanf fields: 1324 checks passed\n",
+      "output_sha256": "ec08182bbf60f268c2be01cd3865e6cb38440a703e1a4bf32337653fe88c275f",
+      "compile_log_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "expected_output_verified": true,
+      "matching_ci_pass_verified": true
+    },
+    {
+      "target": "linux68k",
+      "optimization": [
+        "-O6"
+      ],
+      "fixture": "printf-fields",
+      "artifact_path": "linux68k/optimized/printf-fields",
+      "binary_bytes": 38948,
+      "binary_sha256": "46131f959d0f363f9c29fa7dbe7fdd317076ec8aba6e43315e34babd3f0fd7ea",
+      "elf_machine": 4,
+      "elf_byteorder": "big",
+      "combined_output": "ACK integer printf fields: 291 checks passed\n",
+      "output_sha256": "6130e6f14c21a19c91e0504e32c81881b6295cb31b0347c168ed1e164a441eb5",
+      "compile_log_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "expected_output_verified": true,
+      "matching_ci_pass_verified": true
+    }
+  ],
+  "inspection_scope": "Downloaded ZIP, ELF headers, binary hashes and output bytes inspected locally; binaries were executed only in the matching successful CI job.",
+  "zip_crc_verified": true,
+  "zip_regular_files": 221,
+  "source_status_empty": true,
+  "new_16bit_fixture_objects": [
+    {
+      "target": "msdos86",
+      "object_sha256": "4a6af5210a2c47a7ab672f416bcfa0703727746d153d1ad1a0c3d9a4c1d72a7f",
+      "compile_log_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "execution": "not-run"
+    },
+    {
+      "target": "cpm",
+      "object_sha256": "60692939bda2b9a2c0a9cc22ab27e1e37a81d8fcdf6eec5e321c8cc67559e3d0",
+      "compile_log_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "execution": "not-run"
+    }
+  ],
+  "runtime_pairs_verified": 36
+}

@@ -1,0 +1,418 @@
+{
+  "schema_version": 1,
+  "repository": "CrispStrobe/ack",
+  "candidate_sha": "eb8c7e6686d8a16eb1bac75a5ed7ca06765d16cf",
+  "candidate_tree": "df664b900111b76a34002b490b119453b2875a22",
+  "pr_checkout_tree_matches_candidate": true,
+  "fixture_sha256": {
+    ".github/workflows/cuf64-runtime.yml": "5104e1c7f4b023f3ddd99cbf3b7e7704b37f00ab192c68b205af0a5246f38977",
+    "scripts/check-c-runtime.sh": "bc32c1cbecc0e10987bce340fb5cbc8884494d721341871f75eb8f02e79f516b",
+    "tests/inttypes/printf-fields.c": "63f46933bc058688389e2d8ba3d299fa4c48bb3f2b7de26c79687344aaa2ff7f",
+    "tests/printf/printf-ll.c": "9d7a001660e04df917dc60ee71ae6a8a0c73469480e6dfbb10da7d146a1258b6",
+    "tests/frontend/check.py": "5efb9b5b4b02572ab835d3299dc71d2c938457c813eaae4db5c52620b842f7e7",
+    "tests/err/check.py": "381a82195caa2fda5525331e768557e22888e89537d1b63d0bce826e9d7cfa46",
+    "tests/inttypes/scanf-fields.c": "05521696a17c4fe1be5b1a84b94376fe171cad6d02f0b962f37781b62dfa46fe",
+    "tests/cuf64/ieee-specials.c": "0feab6ca11eff2e90986d56bbba487843952cda30a1124f5a31215243fb95621"
+  },
+  "runs": [
+    {
+      "run_id": 46380521667,
+      "job_id": 141718260371,
+      "event": "push",
+      "conclusion": "success",
+      "run_attempt": 1,
+      "head_sha": "eb8c7e6686d8a16eb1bac75a5ed7ca06765d16cf",
+      "checkout_sha": "eb8c7e6686d8a16eb1bac75a5ed7ca06765d16cf",
+      "checkout_tree": "df664b900111b76a34002b490b119453b2875a22",
+      "url": "https://github.com/CrispStrobe/ack/actions/runs/46380521667",
+      "log": "job-141718260371.log",
+      "log_bytes": 1130350,
+      "log_sha256": "5c421fe4b36557f93baf9cccbb28c597e8c26b84929c4731d6a6b0dfeb48545d",
+      "steps": [
+        {
+          "name": "Set up job",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 1
+        },
+        {
+          "name": "Run actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 2
+        },
+        {
+          "name": "dependencies",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 3
+        },
+        {
+          "name": "build ACK",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 4
+        },
+        {
+          "name": "Run bounded numeric and integer-library regressions",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 5
+        },
+        {
+          "name": "Check C, Pascal and BASIC on i386",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 6
+        },
+        {
+          "name": "Check C, Pascal and BASIC on m68k",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 7
+        },
+        {
+          "name": "Verify qualification left the source checkout clean",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 8
+        },
+        {
+          "name": "Upload runtime diagnostics",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 9
+        },
+        {
+          "name": "Post Run actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 18
+        },
+        {
+          "name": "Complete job",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 19
+        }
+      ],
+      "observed": {
+        "numeric_library_executions": 36,
+        "cells": [
+          {
+            "platform": "linux386",
+            "optimization": "unoptimized",
+            "fixtures": [
+              "cuf64/cuf64",
+              "cuf64/decimal-rounding",
+              "cuf64/ieee-specials",
+              "printf/printf-ll",
+              "inttypes/inttypes",
+              "inttypes/conversions",
+              "inttypes/scanf",
+              "inttypes/scanf-fields",
+              "inttypes/printf-fields"
+            ]
+          },
+          {
+            "platform": "linux386",
+            "optimization": "optimized",
+            "fixtures": [
+              "cuf64/cuf64",
+              "cuf64/decimal-rounding",
+              "cuf64/ieee-specials",
+              "printf/printf-ll",
+              "inttypes/inttypes",
+              "inttypes/conversions",
+              "inttypes/scanf",
+              "inttypes/scanf-fields",
+              "inttypes/printf-fields"
+            ]
+          },
+          {
+            "platform": "linux68k",
+            "optimization": "unoptimized",
+            "fixtures": [
+              "cuf64/cuf64",
+              "cuf64/decimal-rounding",
+              "cuf64/ieee-specials",
+              "printf/printf-ll",
+              "inttypes/inttypes",
+              "inttypes/conversions",
+              "inttypes/scanf",
+              "inttypes/scanf-fields",
+              "inttypes/printf-fields"
+            ]
+          },
+          {
+            "platform": "linux68k",
+            "optimization": "optimized",
+            "fixtures": [
+              "cuf64/cuf64",
+              "cuf64/decimal-rounding",
+              "cuf64/ieee-specials",
+              "printf/printf-ll",
+              "inttypes/inttypes",
+              "inttypes/conversions",
+              "inttypes/scanf",
+              "inttypes/scanf-fields",
+              "inttypes/printf-fields"
+            ]
+          }
+        ],
+        "printf_fields": {
+          "executions": 4,
+          "checks_each": 291,
+          "exact_line": "ACK integer printf fields: 291 checks passed"
+        },
+        "printf_ll": {
+          "executions": 4,
+          "floating_layout_controls_per_execution": 3,
+          "scope": "Exact-output assertions for sign/space/zero and left alignment; no broad floating formatting qualification"
+        },
+        "scanf_fields": {
+          "executions": 4,
+          "checks_each": 1324
+        },
+        "ieee_specials": {
+          "executions": 4,
+          "checks_each": 2250
+        },
+        "err_warn": {
+          "platforms": 2,
+          "checks_each": 18,
+          "total": 36
+        },
+        "frontend": {
+          "reported_checks_per_platform": 44,
+          "platforms": 2,
+          "executions_total": 30,
+          "link_only_total": 2,
+          "required_rejections_total": 50,
+          "compile_only_total": 6,
+          "classification_basis": "Read tests/frontend/check.py at the hashed candidate revision; successful job executed those assertions"
+        },
+        "runtime_script_compile_only_controls": 13,
+        "compile_only_total_including_frontend": 19,
+        "source_checkout_clean": true,
+        "source_cleanliness_scope": "git status --porcelain --untracked-files=all -- . ':(top,exclude)ack-setup.exe'; build directory ignored",
+        "qemu_package_evidence": [
+          "Get:8 http://azure.archive.ubuntu.com/ubuntu resolute-updates/universe amd64v3 qemu-user amd64 1:10.2.1+ds-1ubuntu3.3 [14.8 MB]",
+          "Get:9 http://azure.archive.ubuntu.com/ubuntu resolute-updates/universe amd64v3 qemu-user-binfmt amd64 1:10.2.1+ds-1ubuntu3.3 [1696 B]",
+          "Setting up qemu-user (1:10.2.1+ds-1ubuntu3.3) ...",
+          "Setting up qemu-user-binfmt (1:10.2.1+ds-1ubuntu3.3) ..."
+        ]
+      },
+      "runtime_artifact_provider_receipt": {
+        "id": 15357694232,
+        "bytes": 702367,
+        "sha256": "528f2809755b739892a2487fc7091e802f0b1b8405907b73e60304c573a8c70c",
+        "download_url": "https://github.com/CrispStrobe/ack/actions/runs/46380521667/artifacts/15357694232",
+        "download_verified_here": false
+      }
+    },
+    {
+      "run_id": 46380578792,
+      "job_id": 141718444182,
+      "event": "pull_request",
+      "conclusion": "success",
+      "run_attempt": 1,
+      "head_sha": "eb8c7e6686d8a16eb1bac75a5ed7ca06765d16cf",
+      "checkout_sha": "75d10f81cf90c8d8f3f6ddb169fb637bc008645e",
+      "checkout_tree": "df664b900111b76a34002b490b119453b2875a22",
+      "url": "https://github.com/CrispStrobe/ack/actions/runs/46380578792",
+      "log": "job-141718444182.log",
+      "log_bytes": 1130881,
+      "log_sha256": "bc4386a0ce683c77d5a28c15d0bae4dd6d8d55603b9b63dbe302f79d1f4dd4bc",
+      "steps": [
+        {
+          "name": "Set up job",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 1
+        },
+        {
+          "name": "Run actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 2
+        },
+        {
+          "name": "dependencies",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 3
+        },
+        {
+          "name": "build ACK",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 4
+        },
+        {
+          "name": "Run bounded numeric and integer-library regressions",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 5
+        },
+        {
+          "name": "Check C, Pascal and BASIC on i386",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 6
+        },
+        {
+          "name": "Check C, Pascal and BASIC on m68k",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 7
+        },
+        {
+          "name": "Verify qualification left the source checkout clean",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 8
+        },
+        {
+          "name": "Upload runtime diagnostics",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 9
+        },
+        {
+          "name": "Post Run actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 18
+        },
+        {
+          "name": "Complete job",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 19
+        }
+      ],
+      "observed": {
+        "numeric_library_executions": 36,
+        "cells": [
+          {
+            "platform": "linux386",
+            "optimization": "unoptimized",
+            "fixtures": [
+              "cuf64/cuf64",
+              "cuf64/decimal-rounding",
+              "cuf64/ieee-specials",
+              "printf/printf-ll",
+              "inttypes/inttypes",
+              "inttypes/conversions",
+              "inttypes/scanf",
+              "inttypes/scanf-fields",
+              "inttypes/printf-fields"
+            ]
+          },
+          {
+            "platform": "linux386",
+            "optimization": "optimized",
+            "fixtures": [
+              "cuf64/cuf64",
+              "cuf64/decimal-rounding",
+              "cuf64/ieee-specials",
+              "printf/printf-ll",
+              "inttypes/inttypes",
+              "inttypes/conversions",
+              "inttypes/scanf",
+              "inttypes/scanf-fields",
+              "inttypes/printf-fields"
+            ]
+          },
+          {
+            "platform": "linux68k",
+            "optimization": "unoptimized",
+            "fixtures": [
+              "cuf64/cuf64",
+              "cuf64/decimal-rounding",
+              "cuf64/ieee-specials",
+              "printf/printf-ll",
+              "inttypes/inttypes",
+              "inttypes/conversions",
+              "inttypes/scanf",
+              "inttypes/scanf-fields",
+              "inttypes/printf-fields"
+            ]
+          },
+          {
+            "platform": "linux68k",
+            "optimization": "optimized",
+            "fixtures": [
+              "cuf64/cuf64",
+              "cuf64/decimal-rounding",
+              "cuf64/ieee-specials",
+              "printf/printf-ll",
+              "inttypes/inttypes",
+              "inttypes/conversions",
+              "inttypes/scanf",
+              "inttypes/scanf-fields",
+              "inttypes/printf-fields"
+            ]
+          }
+        ],
+        "printf_fields": {
+          "executions": 4,
+          "checks_each": 291,
+          "exact_line": "ACK integer printf fields: 291 checks passed"
+        },
+        "printf_ll": {
+          "executions": 4,
+          "floating_layout_controls_per_execution": 3,
+          "scope": "Exact-output assertions for sign/space/zero and left alignment; no broad floating formatting qualification"
+        },
+        "scanf_fields": {
+          "executions": 4,
+          "checks_each": 1324
+        },
+        "ieee_specials": {
+          "executions": 4,
+          "checks_each": 2250
+        },
+        "err_warn": {
+          "platforms": 2,
+          "checks_each": 18,
+          "total": 36
+        },
+        "frontend": {
+          "reported_checks_per_platform": 44,
+          "platforms": 2,
+          "executions_total": 30,
+          "link_only_total": 2,
+          "required_rejections_total": 50,
+          "compile_only_total": 6,
+          "classification_basis": "Read tests/frontend/check.py at the hashed candidate revision; successful job executed those assertions"
+        },
+        "runtime_script_compile_only_controls": 13,
+        "compile_only_total_including_frontend": 19,
+        "source_checkout_clean": true,
+        "source_cleanliness_scope": "git status --porcelain --untracked-files=all -- . ':(top,exclude)ack-setup.exe'; build directory ignored",
+        "qemu_package_evidence": [
+          "Get:8 http://azure.archive.ubuntu.com/ubuntu resolute-updates/universe amd64v3 qemu-user amd64 1:10.2.1+ds-1ubuntu3.3 [14.8 MB]",
+          "Get:9 http://azure.archive.ubuntu.com/ubuntu resolute-updates/universe amd64v3 qemu-user-binfmt amd64 1:10.2.1+ds-1ubuntu3.3 [1696 B]",
+          "Setting up qemu-user (1:10.2.1+ds-1ubuntu3.3) ...",
+          "Setting up qemu-user-binfmt (1:10.2.1+ds-1ubuntu3.3) ..."
+        ]
+      },
+      "runtime_artifact_provider_receipt": {
+        "id": 15357809766,
+        "bytes": 702366,
+        "sha256": "0b5081b3f1cd7a654b8086478762703664b768927a966212f962ff768f52ee00",
+        "download_url": "https://github.com/CrispStrobe/ack/actions/runs/46380578792/artifacts/15357809766",
+        "download_verified_here": false
+      }
+    }
+  ],
+  "limitations": [
+    "Target execution applies to C linux386/linux68k at default optimization and -O6 under qemu-user, plus the named C/Pascal/BASIC frontend fixtures.",
+    "The 19 compile-only controls per workflow establish compilation only, including DOS/CP/M and MIPS/PDP routes.",
+    "Floating output evidence is limited to existing printf-ll assertions and three added outer-layout cases; integer precision removal does not remove the float precision cap.",
+    "Runtime artifact hashes in this receipt are provider-reported; this task retained full decoded job logs but did not download and verify the archives.",
+    "Windows/macOS installation, physical hardware, new DOS/CP/M guest execution, compiler-pin promotion and release publication are not qualified here."
+  ]
+}

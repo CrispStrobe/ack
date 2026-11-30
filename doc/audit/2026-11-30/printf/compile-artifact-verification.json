@@ -1,0 +1,236 @@
+{
+  "schema": "ack-printf-compile-artifact-verification-v1",
+  "recorded_at_utc": "2026-11-30T08:23:30.269581+00:00",
+  "artifact": {
+    "id": 15357803536,
+    "name": "ack-compile-matrix-fork-head-eb8c7e6686d8a16eb1bac75a5ed7ca06765d16cf",
+    "size_in_bytes": 59247,
+    "url": "https://api.github.com/repos/CrispStrobe/ack/actions/artifacts/15357803536",
+    "archive_download_url": "https://api.github.com/repos/CrispStrobe/ack/actions/artifacts/15357803536/zip",
+    "expired": false,
+    "created_at": "2026-11-30T08:20:33Z",
+    "expires_at": "2027-02-28T08:18:14Z",
+    "updated_at": "2026-11-30T08:20:33Z",
+    "digest": "sha256:8bb048da2c8f996e1a02f63c6a05daad19bc975d5def1e648965346f6cdda7a7",
+    "workflow_run": {
+      "id": 46380521621,
+      "repository_id": 1476300213,
+      "head_repository_id": 1476300213,
+      "head_branch": "codex/integer-printf-20261130",
+      "head_sha": "eb8c7e6686d8a16eb1bac75a5ed7ca06765d16cf"
+    }
+  },
+  "zip_sha256": "8bb048da2c8f996e1a02f63c6a05daad19bc975d5def1e648965346f6cdda7a7",
+  "zip_bytes": 59247,
+  "provider_digest_verified": true,
+  "zip_crc_verified": true,
+  "manifest_sha256": "d3002f031ac5bf8999aace2384462a89ab657415a46ab916d71182cdd493b8a7",
+  "compiler": {
+    "repository": "https://github.com/CrispStrobe/ack",
+    "revision": "eb8c7e6686d8a16eb1bac75a5ed7ca06765d16cf",
+    "dirty": false,
+    "ackPath": "/home/runner/work/ack/ack/.obj/brickwright/staging/bin/ack",
+    "ackSha256": "a0c4d1a90524d2dcba667b6b8d00587c405e1f491bdc26365806a045cd115289",
+    "provenance": "recorded",
+    "toolchainVerified": true,
+    "changedPaths": [],
+    "sourceTreeSha256": "aa31adc0a429c86a99a668f567767bfbacde3c6bfb638a5d68b81a096f8ab699",
+    "sourceExcludedPaths": [
+      ".obj",
+      ".ninja_log",
+      "compile_commands.json"
+    ],
+    "toolchainSha256": "5a5ee8320223755b74d1329b4024ecae7610eb22a39b35a8ac111b4db61e3f74",
+    "toolchainFileCount": 136
+  },
+  "input_file_hashes_verified": true,
+  "cells": [
+    {
+      "platform": "msdos86",
+      "language": "c",
+      "artifact": {
+        "path": "msdos86/c.com",
+        "bytes": 3096,
+        "sha256": "30d642bf5b33fb81d39a0697c4e3ba13c89d74ad54fb204d5b58878c67ab1ac9"
+      },
+      "compile_command": [
+        "/home/runner/work/ack/ack/.obj/brickwright/staging/bin/ack",
+        "-mmsdos86",
+        "-ansi",
+        "-O",
+        "-o",
+        "/tmp/ack-smoke-j56y3uhy/smoke.com",
+        "/home/runner/work/ack/ack/examples/brickwright/smoke.c"
+      ],
+      "compile_status": 0,
+      "guest_execution": "not-run",
+      "source": {
+        "path": "examples/brickwright/smoke.c",
+        "sha256": "dbe60dda66774e37a868acc14998224c69c23b2a90ac2d121e986cfcd64cb3a0"
+      }
+    },
+    {
+      "platform": "msdos86",
+      "language": "pascal",
+      "artifact": {
+        "path": "msdos86/pascal.com",
+        "bytes": 3858,
+        "sha256": "3e695ac41792bc0d34f32312e537788a4161667dff6696ff85efb9ff8412c4b4"
+      },
+      "compile_command": [
+        "/home/runner/work/ack/ack/.obj/brickwright/staging/bin/ack",
+        "-mmsdos86",
+        "-O",
+        "-o",
+        "/tmp/ack-smoke-pdtfa28u/smoke.com",
+        "/home/runner/work/ack/ack/examples/brickwright/smoke.p"
+      ],
+      "compile_status": 0,
+      "guest_execution": "not-run",
+      "source": {
+        "path": "examples/brickwright/smoke.p",
+        "sha256": "278ffdce7bc33df4cfb7cf1e09191d1a90121639515611fa91beb42fc33caaf2"
+      }
+    },
+    {
+      "platform": "msdos86",
+      "language": "basic",
+      "artifact": {
+        "path": "msdos86/basic.com",
+        "bytes": 21608,
+        "sha256": "3d318b6ba873bfe68202be09505f0b10b01300f862dbc8422d1d53e45cc56cf9"
+      },
+      "compile_command": [
+        "/home/runner/work/ack/ack/.obj/brickwright/staging/bin/ack",
+        "-mmsdos86",
+        "-O",
+        "-o",
+        "/tmp/ack-smoke-g0l7if_z/smoke.com",
+        "/home/runner/work/ack/ack/examples/brickwright/smoke.bas"
+      ],
+      "compile_status": 0,
+      "guest_execution": "not-run",
+      "source": {
+        "path": "examples/brickwright/smoke.bas",
+        "sha256": "0bdfdfcfadea5f81154e07ed0fd655f963933dd5ebdf927a1f7b95f7b6ed9dda"
+      }
+    },
+    {
+      "platform": "msdos86",
+      "language": "modula2",
+      "artifact": {
+        "path": "msdos86/modula2.com",
+        "bytes": 18462,
+        "sha256": "5090a64043a139af08f9ef2b57e53ac7d3abb265c806f5cb92c04b311f7e13f3"
+      },
+      "compile_command": [
+        "/home/runner/work/ack/ack/.obj/brickwright/staging/bin/ack",
+        "-mmsdos86",
+        "-O",
+        "-o",
+        "/tmp/ack-smoke-uk63sdcv/smoke.com",
+        "/home/runner/work/ack/ack/examples/brickwright/smoke.mod"
+      ],
+      "compile_status": 0,
+      "guest_execution": "not-run",
+      "source": {
+        "path": "examples/brickwright/smoke.mod",
+        "sha256": "4cbb7efbe64a9db000296993edc89fe4bdeddc93ba2862bb8faf572c7b382d5e"
+      }
+    },
+    {
+      "platform": "cpm",
+      "language": "c",
+      "artifact": {
+        "path": "cpm/c.com",
+        "bytes": 5686,
+        "sha256": "bc31fdf2856775a6e9c08e3d1e7aec4f4b60913ddde438d40528833c367e9063"
+      },
+      "compile_command": [
+        "/home/runner/work/ack/ack/.obj/brickwright/staging/bin/ack",
+        "-mcpm",
+        "-ansi",
+        "-O",
+        "-o",
+        "/tmp/ack-smoke-mvcg1nmu/smoke.com",
+        "/home/runner/work/ack/ack/examples/brickwright/smoke.c"
+      ],
+      "compile_status": 0,
+      "guest_execution": "not-run",
+      "source": {
+        "path": "examples/brickwright/smoke.c",
+        "sha256": "dbe60dda66774e37a868acc14998224c69c23b2a90ac2d121e986cfcd64cb3a0"
+      }
+    },
+    {
+      "platform": "cpm",
+      "language": "pascal",
+      "artifact": {
+        "path": "cpm/pascal.com",
+        "bytes": 5202,
+        "sha256": "0c91df8b7d2c272118d82b0443adf2c8604ea5908b33740f98a10b7cd7e6a276"
+      },
+      "compile_command": [
+        "/home/runner/work/ack/ack/.obj/brickwright/staging/bin/ack",
+        "-mcpm",
+        "-O",
+        "-o",
+        "/tmp/ack-smoke-238u8nas/smoke.com",
+        "/home/runner/work/ack/ack/examples/brickwright/smoke.p"
+      ],
+      "compile_status": 0,
+      "guest_execution": "not-run",
+      "source": {
+        "path": "examples/brickwright/smoke.p",
+        "sha256": "278ffdce7bc33df4cfb7cf1e09191d1a90121639515611fa91beb42fc33caaf2"
+      }
+    },
+    {
+      "platform": "cpm",
+      "language": "basic",
+      "artifact": {
+        "path": "cpm/basic.com",
+        "bytes": 21329,
+        "sha256": "386195fd933a2f454abfcbea3d83510874273d34a9a76720e40f8f6a9b285334"
+      },
+      "compile_command": [
+        "/home/runner/work/ack/ack/.obj/brickwright/staging/bin/ack",
+        "-mcpm",
+        "-O",
+        "-o",
+        "/tmp/ack-smoke-wzid4rjt/smoke.com",
+        "/home/runner/work/ack/ack/examples/brickwright/smoke.bas"
+      ],
+      "compile_status": 0,
+      "guest_execution": "not-run",
+      "source": {
+        "path": "examples/brickwright/smoke.bas",
+        "sha256": "0bdfdfcfadea5f81154e07ed0fd655f963933dd5ebdf927a1f7b95f7b6ed9dda"
+      }
+    },
+    {
+      "platform": "cpm",
+      "language": "modula2",
+      "artifact": {
+        "path": "cpm/modula2.com",
+        "bytes": 26347,
+        "sha256": "b8b14ac2f68284797a6b66978ffb0d4ca6be0de72c0f2e0080ca230a8b04d9bc"
+      },
+      "compile_command": [
+        "/home/runner/work/ack/ack/.obj/brickwright/staging/bin/ack",
+        "-mcpm",
+        "-O",
+        "-o",
+        "/tmp/ack-smoke-1_nmiu6m/smoke.com",
+        "/home/runner/work/ack/ack/examples/brickwright/smoke.mod"
+      ],
+      "compile_status": 0,
+      "guest_execution": "not-run",
+      "source": {
+        "path": "examples/brickwright/smoke.mod",
+        "sha256": "4cbb7efbe64a9db000296993edc89fe4bdeddc93ba2862bb8faf572c7b382d5e"
+      }
+    }
+  ],
+  "limitation": "Only this eight-cell fork-head smoke ZIP was independently downloaded here; other compile artifact digests in the workflow receipt are provider metadata. No guest binaries executed."
+}
