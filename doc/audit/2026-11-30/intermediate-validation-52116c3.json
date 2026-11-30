@@ -30,7 +30,8 @@
       "candidate_sha": "52116c3d849bc7ff399a35f9802d5a07e3196732",
       "conclusion": "success",
       "successful_step_count": 7,
-      "receipt": "windows-52116c3.json"
+      "receipt": "windows-52116c3.json",
+      "checkout_sha": "5557e1f10d42311182cfcab4ee65808a30eab622"
     },
     {
       "job_id": 141650734435,
@@ -63,7 +64,8 @@
       "compiler_source_sha": "7afa32a0a0f13e865fa2e8104e442689005cd627",
       "conclusion": "success",
       "successful_step_count": 9,
-      "receipt": "dos-cpm-52116c3.json"
+      "receipt": "dos-cpm-52116c3.json",
+      "checkout_sha": "52116c3d849bc7ff399a35f9802d5a07e3196732"
     },
     {
       "job_id": 141650734622,
@@ -74,7 +76,8 @@
       "compiler_source_sha": "52116c3d849bc7ff399a35f9802d5a07e3196732",
       "conclusion": "success",
       "successful_step_count": 9,
-      "receipt": "dos-cpm-52116c3.json"
+      "receipt": "dos-cpm-52116c3.json",
+      "checkout_sha": "52116c3d849bc7ff399a35f9802d5a07e3196732"
     },
     {
       "job_id": 141650749643,
@@ -85,7 +88,8 @@
       "compiler_source_sha": "7afa32a0a0f13e865fa2e8104e442689005cd627",
       "conclusion": "success",
       "successful_step_count": 9,
-      "receipt": "dos-cpm-52116c3.json"
+      "receipt": "dos-cpm-52116c3.json",
+      "checkout_sha": "5557e1f10d42311182cfcab4ee65808a30eab622"
     },
     {
       "job_id": 141650750040,
@@ -93,10 +97,11 @@
       "run_id": 46359350823,
       "job_url": "https://github.com/CrispStrobe/ack/actions/runs/46359350823/job/141650750040",
       "candidate_sha": "52116c3d849bc7ff399a35f9802d5a07e3196732",
-      "compiler_source_sha": "52116c3d849bc7ff399a35f9802d5a07e3196732",
+      "compiler_source_sha": "5557e1f10d42311182cfcab4ee65808a30eab622",
       "conclusion": "success",
       "successful_step_count": 9,
-      "receipt": "dos-cpm-52116c3.json"
+      "receipt": "dos-cpm-52116c3.json",
+      "checkout_sha": "5557e1f10d42311182cfcab4ee65808a30eab622"
     },
     {
       "job_id": 141650734393,
@@ -123,7 +128,7 @@
       "long_bits": 64,
       "sanitizer": "UBSan",
       "shared_arithmetic_per_execution": 1606612,
-      "shared_arithmetic_executions": 2,
+      "shared_arithmetic_executions": 1,
       "exact_decimal_cases": 4771,
       "decimal_allocation_controls": 4,
       "em_allocation_controls": 2,
@@ -133,7 +138,9 @@
       "em_malformed_controls": 7,
       "assembler_checks": 94,
       "m2_frontend_checks": 12,
-      "temporary_file_checks": 23
+      "temporary_file_checks": 23,
+      "build_internal_arithmetic_checks": 1606612,
+      "build_internal_arithmetic_sanitizer": null
     },
     "windows_native": {
       "long_bits": 32,

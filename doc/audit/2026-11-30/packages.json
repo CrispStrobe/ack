@@ -1,0 +1,106 @@
+{
+  "schema": 1,
+  "qualified_revision": "ed1c6d4c3bacdb2eb03aa1ae14c8889cb8d30bf1",
+  "qualified_tree": "bef5cd9bb07fdd66b9cee1d765f549aa951ff7ea",
+  "synthetic_pr_checkout": {
+    "revision": "d2a2c6834ef5af789569038ea159a812b8983f47",
+    "parents": [
+      "548c9645ede2731e98f6ea5642288b446d9e0454",
+      "ed1c6d4c3bacdb2eb03aa1ae14c8889cb8d30bf1"
+    ],
+    "tree": "bef5cd9bb07fdd66b9cee1d765f549aa951ff7ea",
+    "exact_tree_match": true,
+    "source": "https://api.github.com/repos/CrispStrobe/ack/git/commits/d2a2c6834ef5af789569038ea159a812b8983f47"
+  },
+  "packages": [
+    {
+      "schema": 1,
+      "artifact_id": 15351195382,
+      "artifact_name": "ack-linux-ed1c6d4c3bacdb2eb03aa1ae14c8889cb8d30bf1",
+      "workflow_run": {
+        "id": 46360926850,
+        "repository_id": 1476300213,
+        "head_repository_id": 1476300213,
+        "head_branch": "codex/ieee-constants-20261130",
+        "head_sha": "ed1c6d4c3bacdb2eb03aa1ae14c8889cb8d30bf1"
+      },
+      "provider_zip_bytes": 9308555,
+      "provider_zip_sha256": "0f09f3dfcb02185dc35a3812c357c7cbb251c71936692ea30ebb9ca9784f9bbc",
+      "provider_digest_verified": true,
+      "source_revision": "ed1c6d4c3bacdb2eb03aa1ae14c8889cb8d30bf1",
+      "source_tree": "bef5cd9bb07fdd66b9cee1d765f549aa951ff7ea",
+      "verification": "Downloaded bytes verified locally; no contained program was executed.",
+      "zip_regular_files": 3,
+      "zip_crc_verified": true,
+      "manifest": {
+        "schemaVersion": 1,
+        "repository": "https://github.com/CrispStrobe/ack",
+        "revision": "ed1c6d4c3bacdb2eb03aa1ae14c8889cb8d30bf1",
+        "sourceTree": "bef5cd9bb07fdd66b9cee1d765f549aa951ff7ea",
+        "sourceCommitTime": "2026-11-30T06:38:07+01:00",
+        "host": "linux-x86_64",
+        "version": "ed1c6d4c3bacdb2eb03aa1ae14c8889cb8d30bf1",
+        "sourceUrl": "https://github.com/CrispStrobe/ack/tree/ed1c6d4c3bacdb2eb03aa1ae14c8889cb8d30bf1",
+        "qualification": "See the workflows for this exact revision; installed targets are not all execution-qualified.",
+        "artifact": {
+          "filename": "ack-ed1c6d4c3bacdb2eb03aa1ae14c8889cb8d30bf1-linux-x86_64.tar.gz",
+          "bytes": 9336634,
+          "sha256": "c65f5e991c12a9ac1741cb4e40f7c310892fb6f9fe2d260ffcba574c4056ae04"
+        }
+      },
+      "manifest_sha256": "482b0df105e937a6b51cc874b8b70bc5de81ae5a4d99980638cb8d32fd2ba156",
+      "checksum_file_sha256": "34cf4e1198430a1beaa4861b4928bc1a76b573a7c9c21d74f0e0c19b83526d4b",
+      "package_checksum_verified": true,
+      "manifest_checksum_verified": true,
+      "embedded_source_verified": true,
+      "tar_regular_files": 497,
+      "member_inventory_sha256": "54b45eb49756475948f8b04d3206f9cfe19b82ffeefd3482bab00cdc562da04c"
+    },
+    {
+      "schema": 1,
+      "artifact_id": 15350891417,
+      "artifact_name": "ack-windows-d2a2c6834ef5af789569038ea159a812b8983f47",
+      "workflow_run": {
+        "id": 46360942379,
+        "repository_id": 1476300213,
+        "head_repository_id": 1476300213,
+        "head_branch": "codex/ieee-constants-20261130",
+        "head_sha": "ed1c6d4c3bacdb2eb03aa1ae14c8889cb8d30bf1"
+      },
+      "provider_zip_bytes": 2174122,
+      "provider_zip_sha256": "255cb3097e22065210030d88f723ea627ba6808b1473e80bf6ac9e08b4dd2c31",
+      "provider_digest_verified": true,
+      "source_revision": "d2a2c6834ef5af789569038ea159a812b8983f47",
+      "source_tree": "bef5cd9bb07fdd66b9cee1d765f549aa951ff7ea",
+      "verification": "Downloaded bytes verified locally; no contained program was executed.",
+      "zip_regular_files": 3,
+      "zip_crc_verified": true,
+      "manifest": {
+        "schemaVersion": 1,
+        "repository": "https://github.com/CrispStrobe/ack",
+        "revision": "d2a2c6834ef5af789569038ea159a812b8983f47",
+        "sourceTree": "bef5cd9bb07fdd66b9cee1d765f549aa951ff7ea",
+        "sourceCommitTime": "2026-11-30T05:38:23Z",
+        "host": "windows-x86_64",
+        "version": "d2a2c6834ef5af789569038ea159a812b8983f47",
+        "sourceUrl": "https://github.com/CrispStrobe/ack/tree/d2a2c6834ef5af789569038ea159a812b8983f47",
+        "qualification": "See the workflows for this exact revision; installed targets are not all execution-qualified.",
+        "artifact": {
+          "filename": "ack-d2a2c6834ef5af789569038ea159a812b8983f47-windows-x86_64-setup.exe",
+          "bytes": 2244584,
+          "sha256": "292183df7e30768f55187307eca61a43f295f6d666b952755b7b10ad421dc0aa"
+        }
+      },
+      "manifest_sha256": "d904d566101b502a856f4ab1f609b4b47611ee4f5fff2f37f339c793a7162a4c",
+      "checksum_file_sha256": "05fae3cdc7ef4ba16500f418f375877eb229ea4ff9f6fd856cfb5410b298904a",
+      "package_checksum_verified": true,
+      "manifest_checksum_verified": true,
+      "installer_executed": false
+    }
+  ],
+  "limits": [
+    "Windows installer was not executed.",
+    "Linux relocation was exercised by the exact recorded CI host, with its runtime dependencies; this is not broad installation qualification.",
+    "Provider ZIP, package, manifest and source identities were verified locally; no local target execution is claimed."
+  ]
+}

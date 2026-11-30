@@ -117,6 +117,13 @@ for compiler candidate `8ef2b7bd`, integrated through
 [PR #17](https://github.com/CrispStrobe/ack/pull/17).
 The verified source identity and individual results are in those records.
 
+The same package matrix passed again at `ed1c6d4c`, with 32 successful links
+and 16 output-checked Linux executions. The
+[IEEE follow-up qualification](doc/IEEE-CONSTANTS-2026-11-30.md#qualification),
+[validation record](doc/audit/2026-11-30/validation.json), and
+[relocation receipt](doc/audit/2026-11-30/relocation.json) bind this
+requalification to its exact compiler revision, source tree, and outputs.
+
 ### Native hosts and packages
 
 Linux builds and the extracted Linux archive have passed the scoped checks
@@ -307,7 +314,10 @@ understand host installation limits.
 The [roadmap](PLAN.md) distinguishes completed work from future plans:
 
 - **Completed:** M0 reviewed foundation (A1–A3 and B1), release *infrastructure*
-  (B2), host filesystem repairs (A5), and the decimal-conversion substep of A4.
+  (B2), host filesystem repairs (A5), and A4's decimal-conversion and scoped
+  IEEE/static-value/signed-zero substeps. The
+  [IEEE qualification](doc/IEEE-CONSTANTS-2026-11-30.md#qualification) passed
+  all six workflows at `ed1c6d4c`; A4 remains open for integer/scanner work.
 - **Partly qualified:** M1 native distribution (Linux package relocation works;
   other-host installation, reproducible compiler builds, first release and the
   machine-readable capability catalog remain open); M2 language/runtime

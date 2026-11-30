@@ -344,8 +344,134 @@ execution, or finish package distribution/release qualification.
 
 ## Qualification
 
-The implementation and local observations above are ready for the required
-remote gates. This section is reserved for the integration owner's exact
-candidate SHA, source-tree identity, workflow links, execution matrix, test
-counts, and any remaining failures or limitations. No remote result is claimed
-until those records are attached.
+All six required workflows passed at candidate
+[`ed1c6d4c3bacdb2eb03aa1ae14c8889cb8d30bf1`](https://github.com/CrispStrobe/ack/commit/ed1c6d4c3bacdb2eb03aa1ae14c8889cb8d30bf1),
+whose Git tree is `bef5cd9bb07fdd66b9cee1d765f549aa951ff7ea`.
+The [validation record](audit/2026-11-30/validation.json) preserves the exact
+job identities, observed check counts, host images, checkout revisions, and
+sanitizer scope. The selected successful runs are:
+
+| Workflow | Result and exact run |
+| --- | --- |
+| Linux compiler build and package relocation | [Passed](https://github.com/CrispStrobe/ack/actions/runs/46360926850) |
+| macOS and Windows compiler qualification | [Both passed](https://github.com/CrispStrobe/ack/actions/runs/46360942379) |
+| i386/m68k runtime, direct push | [Passed](https://github.com/CrispStrobe/ack/actions/runs/46360926837) |
+| i386/m68k runtime, PR | [Passed](https://github.com/CrispStrobe/ack/actions/runs/46360931786) |
+| DOS/CP/M compilation, direct push | [Both candidate and retained-pin jobs passed](https://github.com/CrispStrobe/ack/actions/runs/46360926853) |
+| DOS/CP/M compilation, PR | [Both candidate and retained-pin jobs passed](https://github.com/CrispStrobe/ack/actions/runs/46360931761) |
+
+The PR workflows checked out GitHub's synthetic merge
+`d2a2c6834ef5af789569038ea159a812b8983f47`. Its full tree exactly matches the
+candidate tree. The candidate also preserves the concurrent README commits
+`6a271ffca5c1ab6a9896d71ac5b81211b3ee7d38` and
+`548c9645ede2731e98f6ea5642288b446d9e0454` through a normal merge; those
+contributions only changed documentation.
+
+Closing changes record documentation and evidence. All **7,227 Git entries**
+outside `README.md`, `PLAN.md`, and `doc/` retain the qualified content identity
+recorded in [qualified-content.json](audit/2026-11-30/qualified-content.json).
+This includes the compiler, libraries, fixtures, test runners, and workflows.
+The [PR](https://github.com/CrispStrobe/ack/pull/18) retains the incremental
+checkpoints and the preserved concurrent history.
+
+### Native host checks
+
+The explicit arithmetic, decimal, and emission suites passed in four native
+configurations. Each verifies the actual `long` width; the arithmetic oracle
+also reports `FLT_EVAL_METHOD=0`.
+
+| Host configuration | Actual `long` | Sanitizer |
+| --- | --- | --- |
+| Linux `-m64` | 64 bits | UBSan |
+| Linux `-m32 -msse2 -mfpmath=sse` arithmetic reference | 32 bits | UBSan |
+| macOS ARM64 | 64 bits | UBSan |
+| Windows UCRT64 / LLP64 | 32 bits | None |
+
+Linux's 32-bit decimal and emission suites use plain `-m32`; they do not need
+a host floating-arithmetic oracle. The successful explicit native runs have
+these counts:
+
+| Check | Result |
+| --- | --- |
+| Shared arithmetic | 1,606,614 checks per configuration |
+| Exact decimal conversion | 4,771 cases plus four library and two shared-EM allocation controls per configuration |
+| IEEE byte emission | 429 controls per configuration, including all eight configured byte orders |
+| Actual EM transport | 12 value/width cases, binary/label/signed/integer round trips, and seven malformed controls on each host |
+| Actual assembler and MCG transport | 94 controls on each host, inspecting i386/m68k/MIPS object bytes |
+| Modula-2 recovery | Six real-driver controls per target, for linux386 and linux68k, on each host |
+| Temporary files and compiler callers | 25 Linux, 23 macOS, and 21 Windows checks, plus real default/`-O6` links and failure controls |
+
+The normal builds also run arithmetic checks. Those build-internal executions
+are recorded separately and do not acquire UBSan coverage merely because the
+later explicit native suite uses a sanitizer. Host subprocess, integer parsing,
+header, and error-interface gates also passed at this candidate.
+
+### Target executions
+
+Each successful runtime workflow executes seven numeric/library fixtures on
+linux386 and linux68k at default optimization and `-O6`: **28 executable matrix
+entries**. The new IEEE fixture passes **2,250 checks in each of its four
+executions**, or 9,000 checks per workflow:
+
+| IEEE fixture category | Checks per execution |
+| --- | ---: |
+| Static binary64/binary32 bits | 81 |
+| Folded predicates | 29 |
+| Volatile float/double comparison matrices in value and branch contexts | 1,536 |
+| Truth of volatile special values | 64 |
+| Logical operators, short-circuiting, and operand evaluation counts | 512 |
+| Volatile arithmetic and conversion bit checks | 28 |
+
+The retained decimal fixture still performs 46 bit-pattern/expression checks
+per execution. The runtime gate also passes 36 exact-output/status `err`/`warn`
+checks, four integer-header object-compilation routes, and 46 C/Pascal/BASIC
+frontend controls: 16 positive executions and 30 required rejections. Both
+runtime jobs verify that qualification leaves the source checkout clean.
+
+Both runtime hosts recorded Ubuntu 26.04.1 and the installed `qemu-user`
+package `1:10.2.1+ds-1ubuntu3.3`. The
+[downloaded runtime-artifact record](audit/2026-11-30/runtime-artifact.json)
+binds the direct-push artifact to its provider ZIP hash, all 28 binary and
+fixture hashes, and the exact archived outputs. Local artifact inspection did
+not re-execute those binaries; their execution and exit results come from the
+linked successful CI jobs.
+
+### Packages and relocation
+
+The [package verification record](audit/2026-11-30/packages.json) records
+independently downloaded and checked provider ZIPs, payload checksums,
+manifests, and source identities for the
+[Linux archive](https://github.com/CrispStrobe/ack/actions/runs/46360926850/artifacts/15351195382)
+and [Windows installer](https://github.com/CrispStrobe/ack/actions/runs/46360942379/artifacts/15350891417).
+The Linux archive contains 497 regular files and a matching embedded
+`SOURCE.json`. The Windows manifest identifies the exact-tree-equivalent PR
+checkout above. The installer was not executed.
+
+The Linux package passed the existing relocation gate again at this candidate:
+32 links across C, Pascal, Modula-2, and BASIC on linux386, linux68k, msdos86,
+and cpm, at two optimization settings. Its 16 Linux programs produced exact
+expected output under QEMU 10.2.1. The checker used a private `ACKDIR` and
+temporary directory outside the checkout, hid the original staging installation
+for the entire matrix, checked final source/package/fixture/runner/binary
+identities, and restored staging. The
+[full relocation record](audit/2026-11-30/relocation.json) retains each bounded
+compile and execution command, exit status, output, and binary hash.
+
+These package results apply to the recorded CI host and its runtime dependencies,
+including libconfig. They do not complete macOS relocation, Windows installer
+execution, reproducible fresh compiler builds, or release qualification.
+
+### Completion boundary
+
+This completes A4's scoped IEEE static-constant and signed-zero substep. A4
+remains open for integer/scanner edges and replacement of the inherited
+512-character numeric-token limit. Runtime libc decimal parsing, broader
+language corpora, other runtime comparison ABIs, historical EM interpreter
+execution, browser hosting, and hardware lanes remain separate work.
+
+DOS/CP/M CI performed 40 compilations across the candidate and retained consumer
+pin, with 14 receipt controls per job, in each workflow. It did not execute
+new guest programs. The hosted consumer compiler pin remains unchanged.
+No version tag or public release was created. Representative failed gates and
+their repairs are retained in the
+[qualification failure ledger](audit/2026-11-30/qualification-failures.json).

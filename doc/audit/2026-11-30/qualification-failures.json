@@ -1,0 +1,54 @@
+{
+  "schema": 1,
+  "scope": "Representative failing gates encountered during this phase. None of these failures is counted as a successful final qualification.",
+  "records": [
+    {
+      "candidate": "cfc1a8b8f652493c2dff3a13e9e81c1200b9cc02",
+      "workflow_run": 46356527647,
+      "job_id": 141641886673,
+      "url": "https://github.com/CrispStrobe/ack/actions/runs/46356527647/job/141641886673",
+      "conclusion": "failure",
+      "issue": "MIPS MCG floating operand",
+      "diagnostics": [
+        "2026-11-30T05:00:17.7936574Z [3196/10101] ACKCC lang/cem/libcc.ansi/+lib_linuxmips/lang/cem/libcc.ansi/core/math/hugeval.c",
+        "2026-11-30T05:00:17.7937396Z FAILED: [code=1] .obj/lang/cem/libcc.ansi/+lib_linuxmips/lang/cem/libcc.ansi/core/math/hugeval.c/hugeval.o ",
+        "2026-11-30T05:00:17.7940547Z rm -rf  .obj/lang/cem/libcc.ansi/+lib_linuxmips/lang/cem/libcc.ansi/core/math/hugeval.c/sandbox&&mkdir -p  .obj/lang/cem/libcc.ansi/+lib_linuxmips/lang/cem/libcc.ansi/core/math/hugeval.c/sandbox&&bwrap --args 3 3< .obj/lang/cem/libcc.ansi/+lib_linuxmips/lang/cem/libcc.ansi/core/math/hugeval.c/bwrap.args sh .obj/lang/cem/libcc.ansi/+lib_linuxmips/lang/cem/libcc.ansi/core/math/hugeval.c/rule-69be9470e808c65d0e589222c899b878d7ba20e2.sh&&cp .obj/lang/cem/libcc.ansi/+lib_linuxmips/lang/cem/libcc.ansi/core/math/hugeval.c/sandbox/.obj/lang/cem/libcc.ansi/+lib_linuxmips/lang/cem/libcc.ansi/core/math/hugeval.c/hugeval.o .obj/lang/cem/libcc.ansi/+lib_linuxmips/lang/cem/libcc.ansi/core/math/hugeval.c/hugeval.o",
+        "2026-11-30T05:00:17.7942497Z \"ack.ack-67a34520.so\", line 10: syntax error",
+        "2026-11-30T05:00:17.8055132Z [3197/10101] ACKCC lang/cem/libcc.ansi/+lib_linuxmips/lang/cem/libcc.ansi/core/math/hypot.c",
+        "2026-11-30T05:00:17.8440928Z [3198/10101] ACKCC lang/cem/libcc.ansi/+lib_linuxmips/lang/cem/libcc.ansi/core/math/isnan.c"
+      ],
+      "resolution": "Quote MCG floating operands, accept quoted floating directives, and verify exact object bytes and directive widths. Fixed in 88290a29743161c438bd0c7ccdf3e8784f53f3bb."
+    },
+    {
+      "candidate": "88290a29743161c438bd0c7ccdf3e8784f53f3bb",
+      "workflow_run": 46358649943,
+      "job_id": 141648532929,
+      "url": "https://github.com/CrispStrobe/ack/actions/runs/46358649943/job/141648532929",
+      "conclusion": "failure",
+      "issue": "PDP finite underflow probe",
+      "diagnostics": [
+        "2026-11-30T05:21:33.4995887Z [7117/10101] ACKCC lang/pc/libpc/+lib_pdpv7/lang/pc/libpc/exp.c",
+        "2026-11-30T05:21:33.4996293Z FAILED: [code=1] .obj/lang/pc/libpc/+lib_pdpv7/lang/pc/libpc/exp.c/exp.o ",
+        "2026-11-30T05:21:33.4997325Z rm -rf  .obj/lang/pc/libpc/+lib_pdpv7/lang/pc/libpc/exp.c/sandbox&&mkdir -p  .obj/lang/pc/libpc/+lib_pdpv7/lang/pc/libpc/exp.c/sandbox&&bwrap --args 3 3< .obj/lang/pc/libpc/+lib_pdpv7/lang/pc/libpc/exp.c/bwrap.args sh .obj/lang/pc/libpc/+lib_pdpv7/lang/pc/libpc/exp.c/rule-2e0f991f950ebcc852761214bdd7b3a4308820fb.sh&&cp .obj/lang/pc/libpc/+lib_pdpv7/lang/pc/libpc/exp.c/sandbox/.obj/lang/pc/libpc/+lib_pdpv7/lang/pc/libpc/exp.c/exp.o .obj/lang/pc/libpc/+lib_pdpv7/lang/pc/libpc/exp.c/exp.o",
+        "2026-11-30T05:21:33.4998314Z fatal error: floating point constant too small for target format",
+        "2026-11-30T05:21:33.5256160Z [7118/10101] ACKCC lang/pc/libpc/+lib_pdpv7/lang/pc/libpc/get.c",
+        "2026-11-30T05:21:33.5536407Z [7119/10101] ACKCC lang/pc/libpc/+lib_pdpv7/lang/pc/libpc/hlt.c"
+      ],
+      "resolution": "Retain PDP finite-underflow behavior by emitting the format's unique positive zero, allowing the Pascal DBL_MIN/4 probe. Fixed in 52116c3d849bc7ff399a35f9802d5a07e3196732."
+    },
+    {
+      "candidate": "52116c3d849bc7ff399a35f9802d5a07e3196732",
+      "workflow_run": 46359345769,
+      "job_id": 141650734393,
+      "url": "https://github.com/CrispStrobe/ack/actions/runs/46359345769/job/141650734393",
+      "conclusion": "failure",
+      "issue": "Native 32-bit arithmetic reference used excess x87 precision",
+      "resolution": "Require nominal host evaluation, select SSE2 in the actual 32-bit arithmetic test, and preserve exact-result reference controls. Fixed in ed1c6d4c3bacdb2eb03aa1ae14c8889cb8d30bf1.",
+      "evidence": [
+        "intermediate-validation-52116c3.json",
+        "x87-reference-proof.json",
+        "prove-x87-reference.py"
+      ]
+    }
+  ]
+}

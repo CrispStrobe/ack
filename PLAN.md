@@ -18,13 +18,14 @@ those results to exact source and package identities. Other A4 steps and B3
 remain open.
 
 The [IEEE constants and signed-zero follow-up](doc/IEEE-CONSTANTS-2026-11-30.md)
-implements the next scoped A4 repair for binary32/binary64 constants, EM
-emission, and C runtime comparisons on linux386/linux68k. Qualification is
-in progress; completion still requires the exact passing
-[qualification record](doc/IEEE-CONSTANTS-2026-11-30.md#qualification) and
-verified integration. A4 remains open for integer/scanner work. This phase does
-not close package distribution, fresh DOS/CP/M guest execution, interpreter,
-browser, or hardware qualification.
+completes A4's scoped binary32/binary64 constant and signed-zero repair,
+including EM emission and C runtime comparisons on linux386/linux68k. All six
+workflows passed at `ed1c6d4c`. The
+[qualification report](doc/IEEE-CONSTANTS-2026-11-30.md#qualification) and
+[validation record](doc/audit/2026-11-30/validation.json) bind those results to
+the exact compiler revision and source tree. A4 remains open for integer/scanner
+work. This phase does not close package distribution, fresh DOS/CP/M guest
+execution, interpreter, browser, or hardware qualification.
 
 The [audit ledger](doc/AUDIT-2026-11-29.md) records verified defects, regression
 commands, qualification results, and remaining limitations. Its
@@ -154,7 +155,7 @@ reported separately; applicable remote jobs pass at the integrated revision.
 **DoD:** a broken oracle demonstrably fails its job; no unsupported control is
 counted as a pass; a green aggregate cannot hide an omitted required check.
 
-### A4. Close numerical compatibility gaps (P0; IEEE qualification pending)
+### A4. Close numerical compatibility gaps (P0; decimal and IEEE substeps complete)
 
 - [x] Repair the decimal halfway case preserved in
   `tests/cuf64/decimal-rounding.c`, then move it into the required passing suite.
@@ -173,10 +174,11 @@ counted as a pass; a green aggregate cannot hide an omitted required check.
   with volatile binary32/binary64 predicates, conditions, short-circuiting,
   and counted operand evaluation in the regression suite. Preserve the
   historical EM `cmf` ABI for other languages and targets.
-- [ ] Complete the scoped IEEE qualification and integration gate: bind all
+- [x] Complete the scoped IEEE qualification gate: bind all
   required passing host and target results to the reviewed source identity,
-  record limitations, and verify the integrated remote head. See the
-  [pending qualification record](doc/IEEE-CONSTANTS-2026-11-30.md#qualification).
+  and record limitations. See the
+  [qualification report](doc/IEEE-CONSTANTS-2026-11-30.md#qualification) and
+  [validation record](doc/audit/2026-11-30/validation.json).
 - [ ] Extend integer-library edge cases after the new parsing/scanning repairs;
   separately decide how to replace the inherited 512-character numeric scanner
   limit. Do not infer complete C99 support from `inttypes.h` availability.
@@ -197,10 +199,13 @@ runtime qualification. Non-IEEE formats, signaling NaNs, payload preservation,
 floating-environment controls, directed rounding, and extra long-double
 precision are not added by this substep.
 
-**Qualification pending:** the reviewed candidate must receive its final
-evidence record before the IEEE gate above is marked complete. The integer/scanner step
-remains open after that gate closes, including the inherited 512-character
-numeric scanner limit. Runtime libc decimal parsing is a separate scope.
+**IEEE evidence:** all six workflows passed at `ed1c6d4c`, with exact source,
+host, target, optimization, and fixture identities in the
+[qualification report](doc/IEEE-CONSTANTS-2026-11-30.md#qualification) and
+[validation record](doc/audit/2026-11-30/validation.json).
+The decimal and scoped IEEE substeps are complete. The integer/scanner step
+remains open, including the inherited 512-character numeric scanner limit.
+Runtime libc decimal parsing is a separate scope.
 
 ### A5. Handle host filesystem failures predictably (P1)
 
