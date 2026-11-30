@@ -29,6 +29,8 @@ jobs:
       run: python3 -m pip install --target .obj/python-deps libconf==2.0.1 z80==1.2.0
     - name: make
       run: make
+    - name: Check large archive member lists
+      run: python3 tests/archiver/member-list.py --runner qemu-i386
     - name: em_ass library selection
       run: python3 scripts/test-em-ass-archive.py --staging .obj/staging
     - name: Check out emu8051-stc (pinned)
@@ -126,6 +128,7 @@ jobs:
     - name: make
       run: |
         gmake
+        python3 tests/archiver/member-list.py
         python3 scripts/test-native-numerics.py --require-long-bits=64 --arithmetic-only
         python3 scripts/test-decimal-conversion.py --require-long-bits=64
         python3 scripts/test-ieee-emission.py --require-long-bits=64
@@ -170,6 +173,7 @@ jobs:
       run: |
         python3 -m pip install --target .obj/python-deps libconf==2.0.1
         make LDFLAGS="-s -static" ack-setup.exe AB_SANDBOX=no
+        python3 tests/archiver/member-list.py
         python3 scripts/test-native-numerics.py --no-sanitize --require-long-bits=32 --arithmetic-only
         python3 scripts/test-decimal-conversion.py --no-sanitize --require-long-bits=32
         python3 scripts/test-ieee-emission.py --no-sanitize --require-long-bits=32

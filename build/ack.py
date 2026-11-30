@@ -2,7 +2,6 @@ from build.ab import targetof, filenameof, filenamesof
 from build.toolchain import Toolchain
 from build.c import cfile, clibrary, cprogram
 from build.utils import collectattrs
-import os
 from os.path import *
 
 
@@ -14,24 +13,18 @@ class AckToolchain(Toolchain):
     CLINK = [
         "ACKDIR=$(INSDIR) $(INSDIR)/bin/ack -m$[plat] -.$[lang] -o $[outs[0]] $[ins] $(ACKLDFLAGS) $[ldflags]"
     ]
-    AR = ["$(INSDIR)/bin/aal qc $[outs] $[ins]"]
-    if os.name == "nt":
-        # Keep each native invocation below the Windows process argument limit.
-        AR = ["""archive="$[outs[0]]"
+    # printf is a shell builtin: the member list can exceed the native process
+    # argument limit without invoking aal with that argument list. Keep one
+    # archiver invocation so duplicate/truncated member names retain their
+    # original ordering and index semantics. Build a fresh temporary archive,
+    # then replace the complete output only after the archiver succeeds.
+    AR = ["""archive="$[outs[0]]"
 temporary="$archive.tmp"
+members="$temporary.members"
+trap 'rm -f "$temporary" "$members"' 0
+printf '%s\\n' $[ins] > "$members"
 rm -f "$temporary"
-trap 'rm -f "$temporary"' 0
-set --
-for object in $[ins]; do
-    set -- "$@" "$object"
-    if [ "$#" -eq 64 ]; then
-        $(INSDIR)/bin/aal qc "$temporary" "$@"
-        set --
-    fi
-done
-if [ "$#" -ne 0 ]; then
-    $(INSDIR)/bin/aal qc "$temporary" "$@"
-fi
+$(INSDIR)/bin/aal qcF "$temporary" "$members"
 mv -f "$temporary" "$archive"
 """]
 

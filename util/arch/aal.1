@@ -5,6 +5,9 @@ aal \- archive and library maintainer
 .SH SYNOPSIS
 .B aal
 key afile name ...
+.br
+.B aal
+keyF afile member-list
 .SH DESCRIPTION
 .I Aal
 maintains groups of ACK-object files
@@ -20,7 +23,7 @@ is one character from the set
 .BR qdrtx ,
 optionally concatenated with
 one or more of
-.BR vlc .
+.BR vlcF .
 .I Afile
 is the archive file.
 The
@@ -80,6 +83,35 @@ when it needs to.
 The create option supresses the normal message that is produced when
 .I afile
 is created.
+.TP
+.B F
+Read the member names from exactly one
+.I member-list
+file instead of taking names from the command line.
+For example,
+.B aal qcF library.a members.txt
+appends the names listed in
+.IR members.txt .
+The list contains one filename per line.
+LF and CRLF line endings are accepted, and the final filename need not have
+a terminating newline.
+Leading and trailing spaces in a filename are preserved; there is no shell
+quoting, escape processing, or recursive list expansion.
+Relative filenames are resolved against the current working directory,
+not against the list file's directory.
+.PP
+The complete list is read before the archive is opened or changed.
+An unreadable list, a NUL byte, or an empty entry is an error.
+An empty list is accepted only by operations that also permit no names on
+the command line; in particular, it is rejected by
+.BR q .
+Members retain their listed order and the existing archive name/index
+semantics, including names that coincide after archive-name truncation.
+Without
+.BR F ,
+command-line filenames retain their existing meaning, including names
+beginning with
+.BR @ .
 .SH FILES
 .IP /tmp/ar.* 16
 temporaries
