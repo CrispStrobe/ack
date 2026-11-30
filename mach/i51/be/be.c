@@ -203,8 +203,10 @@ static int heldloc = -1; /* held loc operand, or -1 */
  */
 #define HIN "0x7a"
 #define HOUT "0x7b"
+#define HIN2 "0x7c" /* with HIN: the item below the top is in R4:R5 */
 #define FRA 0x0e /* .fra, the function return area (libem/i51.h) */
 static int held; /* R6:R7 holds the top of the EM stack */
+static int held2; /* and R4:R5 the item below it (only with held) */
 static int regarg;   /* the current procedure takes its argument in R6:R7 */
 static int skip_asp; /* drop the asp after a register-argument call */
 static int result_held; /* and its 2-byte result is still in R6:R7 */
@@ -214,7 +216,32 @@ static void flush_held(void)
 	if (held)
 	{
 		section(0); /* a rom or con may have switched to data */
+		if (held2)
+			printf("\tlcall .push45\n"); /* the deeper item first */
 		printf("\tlcall .push16\n");
+		held = held2 = 0;
+	}
+}
+
+/* Before an instruction that consumes only the top: R4:R5 to memory. */
+static void spill2(void)
+{
+	if (held2)
+	{
+		section(0);
+		printf("\tlcall .push45\n");
+		held2 = 0;
+	}
+}
+
+/* Before a load into R6:R7: what is there moves down to R4:R5. */
+static void push_down(void)
+{
+	if (held)
+	{
+		spill2();
+		printf("\tmov 0x04,r6\n\tmov 0x05,r7\n");
+		held2 = 1;
 		held = 0;
 	}
 }
@@ -227,7 +254,7 @@ static int producer(struct e_instr* p)
 	switch (p->em_opcode)
 	{
 		case op_loc: return p->em_argtype == cst_ptyp;
-		case op_lol: case op_loe: return 1;
+		case op_lol: case op_loe: case op_lae: case op_lpi: return 1;
 		case op_lfr: return p->em_argtype == cst_ptyp && p->em_cst == 2;
 	}
 	return 0;
@@ -267,10 +294,15 @@ static int consumer(struct e_instr* p)
 /* Emit a load into R6:R7 (held) instead of onto the stack. */
 static void load_held(struct e_instr* p)
 {
-	flush_held();
+	push_down();
 	if (p->em_opcode == op_loc)
 		printf("\tmov r6,#%d\n\tmov r7,#%d\n",
 		    (int)(p->em_cst & 0xff), (int)((p->em_cst >> 8) & 0xff));
+	else if (p->em_opcode == op_lae || p->em_opcode == op_lpi)
+	{
+		dptr_arg(p); /* an address: through DPTR */
+		printf("\tmov r6,0x82\n\tmov r7,0x83\n");
+	}
 	else
 	{
 		printf("\tsetb " HOUT "\n");
@@ -329,10 +361,18 @@ static int held_op(struct e_instr* p)
 			return 1; /* no code */
 		case op_stl: case op_ste:
 		case op_zeq: case op_zne: case op_zlt: case op_zle: case op_zgt: case op_zge:
-		case op_beq: case op_bne: case op_blt: case op_ble: case op_bgt: case op_bge:
+			spill2(); /* these take the top only */
 			if (held)
 				printf("\tsetb " HIN "\n");
 			held = 0;
+			mnem1(p);
+			return 1;
+		case op_beq: case op_bne: case op_blt: case op_ble: case op_bgt: case op_bge:
+			if (held)
+				printf("\tsetb " HIN "\n");
+			if (held2)
+				printf("\tsetb " HIN2 "\n");
+			held = held2 = 0;
 			mnem1(p);
 			return 1;
 		case op_adi: case op_adu: case op_sbi: case op_sbu: case op_mli: case op_mlu:
@@ -341,20 +381,28 @@ static int held_op(struct e_instr* p)
 		case op_inc: case op_dec: case op_loi:
 			if (!two && p->em_opcode != op_inc && p->em_opcode != op_dec)
 				return 0;
+			if (p->em_opcode == op_inc || p->em_opcode == op_dec || p->em_opcode == op_loi)
+				spill2(); /* one operand */
 			if (held)
 				printf("\tsetb " HIN "\n");
+			if (held2)
+				printf("\tsetb " HIN2 "\n"); /* two operands, both held */
 			printf("\tsetb " HOUT "\n");
 			mnem1(p);
 			held = 1;
+			held2 = 0;
 			return 1;
 		case op_cal:
 			if (!regarg_call(p))
 				return 0;
+			if (proc_args(p->em_pnam) == 2)
+				spill2();
 			if (!held)
 				printf("\tlcall .pop16\n");
 			held = 0;
-			if (proc_args(p->em_pnam) == 4)
+			if (proc_args(p->em_pnam) == 4 && !held2)
 				printf("\tlcall .pop45\t\t! second argument\n");
+			held2 = 0;
 			printf("\tlcall _%s\t! arguments in R6:R7 (R4:R5)\n", p->em_pnam);
 			skip_asp = 1;
 			return 1;
@@ -362,7 +410,7 @@ static int held_op(struct e_instr* p)
 			if (!two || !held)
 				return 0;
 			printf("\tmov 0x%02x,r6\n\tmov 0x%02x,r7\n\tlcall .unwind\n\tret\n", FRA, FRA + 1);
-			held = 0;
+			held = held2 = 0;
 			return 1;
 	}
 	return 0;
@@ -410,7 +458,7 @@ static int leaf_local(struct e_instr* p)
 		}
 		else
 			flush_held(); /* ret 0: drop nothing held */
-		held = 0;
+		held = held2 = 0;
 		printf("\tmov 0x08,0x%02x\n\tmov 0x09,0x%02x\n\tret\n", LEAFSP, LEAFSP + 1);
 		return 1;
 	}
@@ -421,11 +469,12 @@ static int leaf_local(struct e_instr* p)
 	switch (p->em_opcode)
 	{
 		case op_lol:
-			flush_held();
+			push_down();
 			printf("\tmov r6,0x%02x\n\tmov r7,0x%02x\n", a, a + 1);
 			held = 1;
 			return 1;
 		case op_stl:
+			spill2();
 			if (!held)
 				printf("\tlcall .pop16\n");
 			printf("\tmov 0x%02x,r6\n\tmov 0x%02x,r7\n", a, a + 1);
@@ -482,12 +531,13 @@ static void mnem(struct e_instr* p)
 		{
 			if (p->em_opcode == op_loi)
 			{
-				flush_held();
+				push_down();
 				printf("\tmov a,0x%02x\n\tmov r6,a\n\tmov r7,#0\n", sfr);
 				held = 1;
 			}
 			else
 			{
+				spill2();
 				if (!held)
 					printf("\tlcall .pop16\n");
 				printf("\tmov a,r6\n\tmov 0x%02x,a\n", sfr);

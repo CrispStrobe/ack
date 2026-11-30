@@ -42,6 +42,7 @@
 2:
 	clr HIN			! not ignored: nothing is held from here on
 	clr HOUT
+	clr HIN2
 	mov a,.trpl
 	orl a,.trph
 	jnz 4f
