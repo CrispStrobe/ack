@@ -140,14 +140,31 @@ Targets: STC12C5A60S2, STC15F2K60S2, STC89C52(RC), generic 8051/8052.
 8. Platforms (I51-PLAN M3.5, M3.6)
 ----------------------------------
 
-  plat/stc12 first (60 KB code, 1 KB on-chip xdata at 0x0000); then stc15,
-  stc89 and mcs51. Part limits come from one table shared with
-  stc-compiler, the lab and brickwright. The boot code sets SP, clears
-  BSS, copies initialised data from code memory, sets .sp to the top of
-  xdata and calls _m_a_i_n.
+  plat/stc12    STC12C5A60S2, 60 KB code, 1 KB on-chip xdata at 0x0000
+  plat/stc15    STC15F2K60S2, 60 KB code, 1792 bytes of xdata
+  plat/stc89    STC89C52RC, 12T, 8 KB code, 256 bytes of xdata
+  plat/stc15w   STC15W408AS, 8 KB code, 256 bytes of xdata, no Timer 1
+  plat/mcs51    generic 8052, 12T, 32 KB of external RAM at 0x0000
 
-9. Checks
----------
+  Part limits come from one table (mach/i51/parts/README) shared with
+  stc-compiler, the lab and brickwright. Each platform's boot.s is
+  generated from its part data (scripts/gen-i51-boot.py): the vector
+  table and the console UART setup. The startup code (libem/start.s) sets
+  SP, clears BSS, copies initialised data from code memory, sets .sp to
+  the top of xdata and calls _m_a_i_n.
+
+9. Constants in code memory (I51-PLAN M3.7)
+-------------------------------------------
+
+  EM has one data space, so const data lives in xdata like any other.
+  <i51code.h> keeps a table in flash instead: CODE_TABLE(type, name)
+  declares name__code, which mach/i51/be places in .text (a data label
+  ending in "__code" and the items after it); CODE_READ8/16 and
+  code_memcpy (libem/code.s) read it with MOVC. Indexing the table
+  directly would read xdata at its code address.
+
+10. Checks
+----------
 
   Every milestone is measured against util/emvm (same EM, same sizes)
   and against SDCC through scripts/z80bench-parity.py's STC columns, on

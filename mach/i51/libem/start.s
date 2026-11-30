@@ -9,6 +9,7 @@
 ! platform's boot.s provides the vector table and these symbols:
 !   .stacktop  top of the main EM stack (xdata)
 !   .isrtop    top of the interrupt EM stack, above .stacktop
+!   .minstack  EM stack (bytes) a program must have left at reset
 ! The console is UART1, 9600 baud from 11.0592 MHz (timer 1, mode 2).
 
 .define .start, .putc, .getc, .exit, .fatal, .isave, .irestore
@@ -27,9 +28,13 @@ TI = 0x99
 	! Data, BSS and a minimal stack must fit below .stacktop; otherwise
 	! report 0xED instead of running into a trap.
 	lcall .uart
-	mov dptr,#endbss + 128
-	mov r6,DPL
-	mov r7,DPH
+	mov dptr,#endbss
+	mov a,DPL
+	add a,#.minstack
+	mov r6,a
+	mov a,DPH
+	addc a,#0
+	mov r7,a
 	mov dptr,#.stacktop
 	clr c
 	mov a,DPL
@@ -112,14 +117,6 @@ TI = 0x99
 	lcall __m_a_i_n
 	clr a
 	ljmp .exit
-
-.uart:
-	mov SCON,#0x50
-	mov TMOD,#0x20
-	mov TH1,#0xfd
-	setb TR1
-	setb TI
-	ret
 
 .putc:
 	jnb TI,.putc

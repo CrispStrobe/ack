@@ -5,7 +5,11 @@ from glob import glob
 
 headers = glob("**/*.h", root_dir="plat/stc15/include", recursive=True)
 
-clibrary(name="include", hdrs={k: f"./{k}" for k in headers})
+# <i51code.h> is shared by the i51 platforms (mach/i51/include).
+clibrary(
+    name="include",
+    hdrs={k: f"./{k}" for k in headers} | {"i51code.h": "mach/i51/include/i51code.h"},
+)
 export(
     name="all",
     items=exportheaders(".+include", prefix="$(PLATIND)/stc15/include"),

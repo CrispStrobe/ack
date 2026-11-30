@@ -1,9 +1,18 @@
 Part data for the i51 platforms
 ===============================
 
-stc12c5a60s2.json and stc15f2k60s2.json list each part's special function
-registers, the named bits of its bit-addressable registers, and its
-interrupt vectors, each with the page of the datasheet it comes from.
+Each file lists a part's special function registers, the named bits of
+its bit-addressable registers, its interrupt vectors and its pin
+functions, each with the page of the datasheet it comes from:
+
+  stc12c5a60s2.json   STC12C5A60S2 datasheet          plat/stc12
+  stc15f2k60s2.json   STC15 series manual             plat/stc15
+  stc89c52rc.json     STC89C51RC series datasheet     plat/stc89
+  stc15w408as.json    STC15 series manual and STC's
+                      STC15W408AS series overview     plat/stc15w
+  mcs51.json          Intel MCS-51 Microcontroller
+                      Family User's Manual (1994)     plat/mcs51
+
 scripts/gen-i51-sfr.py turns them into plat/<plat>/include/<plat>.h.
 
 Provenance (clean room)
@@ -28,4 +37,51 @@ STC15F2K60S2. The generator makes a function that the datasheet gives for
 exactly one pin an alias of that pin's bit (e.g. RXD -> P3 bit 0); functions
 on several pins, and the datasheet's unexplained "INT" and "NA", are not.
 
+The STC89C52RC, STC15W408AS and 8052 files were made the same way, by two
+independent extractions each, and keep only what both agree on. For the
+STC15W408AS the manual describes the whole STC15 family; a register is in
+the file only if the documents tie it to the STC15W401AS series, so those
+of the peripherals the part lacks (Timer 1, UART2-4, Timer 3/4, ports
+P0/P4) are left out, and their vectors are marked "present": false. The
+Intel manual is a scanned book: each value was confirmed in two places
+(the SFR map and the register's own description).
+
+The UART that the runtime uses for its console is set up in each
+platform's generated boot.s: Timer 1 in mode 2 where there is one, Timer 2
+on the STC15W408AS, which has no Timer 1 (manual p282, p504).
+
 Do not edit the generated headers; correct the data here, citing a page.
+
+Part limits
+-----------
+
+One table for every consumer of these parts (I51-PLAN M3.6). Sizes are
+the datasheets' (on-chip; "xdata" is the expanded/auxiliary RAM MOVX
+reaches without external memory):
+
+  part          flash   internal RAM  xdata   source                      ACK
+  STC12C5A60S2  60 KB   256           1024    STC12 datasheet p13, p61    plat/stc12
+  STC12C5A16S2  16 KB   256           1024    STC12 datasheet p13         -
+  STC15F2K60S2  60 KB   256           1792    STC15 manual p15, p23       plat/stc15
+  STC89C52RC     8 KB   256            256*   STC89C51RC datasheet p22,
+                                              p24, p165                   plat/stc89
+  STC15W408AS    8 KB   256            256**  STC15 manual p76, p279,
+                                              p282; overview p9          plat/stc15w
+  8052          8 KB   256              -    Intel manual p11, p112      plat/mcs51
+                                              (64 KB external data)
+
+  * 512 bytes of RAM in total; the 256 of xdata at 0x00-0xFF follow from
+    p22/p24/p165 (both extractions agree), not from one statement.
+  ** 512 bytes of SRAM in total, 256 of them internal RAM and 256 expanded
+    RAM (p279); 0x0000-0x00FF is assumed, the manual states the range for
+    other STC15 parts only. The last 7 bytes of the flash hold the part's
+    ID, so 8185 bytes are usable (overview p9).
+
+plat/mcs51 assumes 32 KB of external RAM at 0x0000-0x7FFF.
+
+Compared (2026-11-30) with stc-compiler (app.py TARGETS), the lab
+(Makefile) and brickwright (sdcc-wasm compiler.js LOCAL_TARGETS): all
+agree on the STC12C5A60S2, STC12C5A16S2, STC15F2K60S2 and STC89C52RC.
+brickwright gave the STC15W408AS 0x200 (512) bytes of xdata where
+stc-compiler and emu8051-stc give 256; it now gives 256, as above.
+brickwright has no plain "stc89c52" entry (that part compiles hosted).

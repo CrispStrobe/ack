@@ -1,0 +1,1081 @@
+{
+ "part": "STC89C52RC",
+ "source": "STC89C51RC-en.pdf (STC, stcmicro.com, 165 pages, modified 2016-09-27, SHA-256 ec153ee74611f0aa63ca0d8529d2d9dbf9cc45679713476ee15a4c0bd976d990)",
+ "sfrs": [
+  {
+   "name": "P0",
+   "address": 128,
+   "page": 32
+  },
+  {
+   "name": "SP",
+   "address": 129,
+   "page": 32
+  },
+  {
+   "name": "DPL",
+   "address": 130,
+   "page": 32
+  },
+  {
+   "name": "DPH",
+   "address": 131,
+   "page": 32
+  },
+  {
+   "name": "PCON",
+   "address": 135,
+   "page": 32
+  },
+  {
+   "name": "TCON",
+   "address": 136,
+   "page": 32
+  },
+  {
+   "name": "TMOD",
+   "address": 137,
+   "page": 32
+  },
+  {
+   "name": "TL0",
+   "address": 138,
+   "page": 32
+  },
+  {
+   "name": "TL1",
+   "address": 139,
+   "page": 32
+  },
+  {
+   "name": "TH0",
+   "address": 140,
+   "page": 32
+  },
+  {
+   "name": "TH1",
+   "address": 141,
+   "page": 32
+  },
+  {
+   "name": "AUXR",
+   "address": 142,
+   "page": 32
+  },
+  {
+   "name": "P1",
+   "address": 144,
+   "page": 32
+  },
+  {
+   "name": "SCON",
+   "address": 152,
+   "page": 32
+  },
+  {
+   "name": "SBUF",
+   "address": 153,
+   "page": 32
+  },
+  {
+   "name": "P2",
+   "address": 160,
+   "page": 32
+  },
+  {
+   "name": "AUXR1",
+   "address": 162,
+   "page": 32
+  },
+  {
+   "name": "IE",
+   "address": 168,
+   "page": 32
+  },
+  {
+   "name": "SADDR",
+   "address": 169,
+   "page": 32
+  },
+  {
+   "name": "P3",
+   "address": 176,
+   "page": 32
+  },
+  {
+   "name": "IPH",
+   "address": 183,
+   "page": 32
+  },
+  {
+   "name": "IP",
+   "address": 184,
+   "page": 32
+  },
+  {
+   "name": "SADEN",
+   "address": 185,
+   "page": 32
+  },
+  {
+   "name": "XICON",
+   "address": 192,
+   "page": 32
+  },
+  {
+   "name": "T2CON",
+   "address": 200,
+   "page": 32
+  },
+  {
+   "name": "T2MOD",
+   "address": 201,
+   "page": 32
+  },
+  {
+   "name": "RCAP2L",
+   "address": 202,
+   "page": 32
+  },
+  {
+   "name": "RCAP2H",
+   "address": 203,
+   "page": 33
+  },
+  {
+   "name": "TL2",
+   "address": 204,
+   "page": 33
+  },
+  {
+   "name": "TH2",
+   "address": 205,
+   "page": 33
+  },
+  {
+   "name": "PSW",
+   "address": 208,
+   "page": 33
+  },
+  {
+   "name": "ACC",
+   "address": 224,
+   "page": 33
+  },
+  {
+   "name": "WDT_CONTR",
+   "address": 225,
+   "page": 33,
+   "note": "Same register at E1H: map p31 spells WDT_CONR, table p33 spells WDT_CONTR (likely typo on p31)"
+  },
+  {
+   "name": "ISP_DATA",
+   "address": 226,
+   "page": 33
+  },
+  {
+   "name": "ISP_ADDRH",
+   "address": 227,
+   "page": 33
+  },
+  {
+   "name": "ISP_ADDRL",
+   "address": 228,
+   "page": 33
+  },
+  {
+   "name": "ISP_CMD",
+   "address": 229,
+   "page": 33
+  },
+  {
+   "name": "ISP_TRIG",
+   "address": 230,
+   "page": 33
+  },
+  {
+   "name": "ISP_CONTR",
+   "address": 231,
+   "page": 33
+  },
+  {
+   "name": "P4",
+   "address": 232,
+   "page": 33
+  },
+  {
+   "name": "B",
+   "address": 240,
+   "page": 33
+  }
+ ],
+ "bits": [
+  {
+   "sfr": "P0",
+   "bit": 7,
+   "name": "P0.7",
+   "page": 32
+  },
+  {
+   "sfr": "P0",
+   "bit": 6,
+   "name": "P0.6",
+   "page": 32
+  },
+  {
+   "sfr": "P0",
+   "bit": 5,
+   "name": "P0.5",
+   "page": 32
+  },
+  {
+   "sfr": "P0",
+   "bit": 4,
+   "name": "P0.4",
+   "page": 32
+  },
+  {
+   "sfr": "P0",
+   "bit": 3,
+   "name": "P0.3",
+   "page": 32
+  },
+  {
+   "sfr": "P0",
+   "bit": 2,
+   "name": "P0.2",
+   "page": 32
+  },
+  {
+   "sfr": "P0",
+   "bit": 1,
+   "name": "P0.1",
+   "page": 32
+  },
+  {
+   "sfr": "P0",
+   "bit": 0,
+   "name": "P0.0",
+   "page": 32
+  },
+  {
+   "sfr": "TCON",
+   "bit": 7,
+   "name": "TF1",
+   "page": 32
+  },
+  {
+   "sfr": "TCON",
+   "bit": 6,
+   "name": "TR1",
+   "page": 32
+  },
+  {
+   "sfr": "TCON",
+   "bit": 5,
+   "name": "TF0",
+   "page": 32
+  },
+  {
+   "sfr": "TCON",
+   "bit": 4,
+   "name": "TR0",
+   "page": 32
+  },
+  {
+   "sfr": "TCON",
+   "bit": 3,
+   "name": "IE1",
+   "page": 32
+  },
+  {
+   "sfr": "TCON",
+   "bit": 2,
+   "name": "IT1",
+   "page": 32
+  },
+  {
+   "sfr": "TCON",
+   "bit": 1,
+   "name": "IE0",
+   "page": 32
+  },
+  {
+   "sfr": "TCON",
+   "bit": 0,
+   "name": "IT0",
+   "page": 32
+  },
+  {
+   "sfr": "P1",
+   "bit": 7,
+   "name": "P1.7",
+   "page": 32
+  },
+  {
+   "sfr": "P1",
+   "bit": 6,
+   "name": "P1.6",
+   "page": 32
+  },
+  {
+   "sfr": "P1",
+   "bit": 5,
+   "name": "P1.5",
+   "page": 32
+  },
+  {
+   "sfr": "P1",
+   "bit": 4,
+   "name": "P1.4",
+   "page": 32
+  },
+  {
+   "sfr": "P1",
+   "bit": 3,
+   "name": "P1.3",
+   "page": 32
+  },
+  {
+   "sfr": "P1",
+   "bit": 2,
+   "name": "P1.2",
+   "page": 32
+  },
+  {
+   "sfr": "P1",
+   "bit": 1,
+   "name": "P1.1",
+   "page": 32
+  },
+  {
+   "sfr": "P1",
+   "bit": 0,
+   "name": "P1.0",
+   "page": 32
+  },
+  {
+   "sfr": "SCON",
+   "bit": 7,
+   "name": "SM0/FE",
+   "page": 32
+  },
+  {
+   "sfr": "SCON",
+   "bit": 6,
+   "name": "SM1",
+   "page": 32
+  },
+  {
+   "sfr": "SCON",
+   "bit": 5,
+   "name": "SM2",
+   "page": 32
+  },
+  {
+   "sfr": "SCON",
+   "bit": 4,
+   "name": "REN",
+   "page": 32
+  },
+  {
+   "sfr": "SCON",
+   "bit": 3,
+   "name": "TB8",
+   "page": 32
+  },
+  {
+   "sfr": "SCON",
+   "bit": 2,
+   "name": "RB8",
+   "page": 32
+  },
+  {
+   "sfr": "SCON",
+   "bit": 1,
+   "name": "TI",
+   "page": 32
+  },
+  {
+   "sfr": "SCON",
+   "bit": 0,
+   "name": "RI",
+   "page": 32
+  },
+  {
+   "sfr": "P2",
+   "bit": 7,
+   "name": "P2.7",
+   "page": 32
+  },
+  {
+   "sfr": "P2",
+   "bit": 6,
+   "name": "P2.6",
+   "page": 32
+  },
+  {
+   "sfr": "P2",
+   "bit": 5,
+   "name": "P2.5",
+   "page": 32
+  },
+  {
+   "sfr": "P2",
+   "bit": 4,
+   "name": "P2.4",
+   "page": 32
+  },
+  {
+   "sfr": "P2",
+   "bit": 3,
+   "name": "P2.3",
+   "page": 32
+  },
+  {
+   "sfr": "P2",
+   "bit": 2,
+   "name": "P2.2",
+   "page": 32
+  },
+  {
+   "sfr": "P2",
+   "bit": 1,
+   "name": "P2.1",
+   "page": 32
+  },
+  {
+   "sfr": "P2",
+   "bit": 0,
+   "name": "P2.0",
+   "page": 32
+  },
+  {
+   "sfr": "IE",
+   "bit": 7,
+   "name": "EA",
+   "page": 32
+  },
+  {
+   "sfr": "IE",
+   "bit": 5,
+   "name": "ET2",
+   "page": 32
+  },
+  {
+   "sfr": "IE",
+   "bit": 4,
+   "name": "ES",
+   "page": 32
+  },
+  {
+   "sfr": "IE",
+   "bit": 3,
+   "name": "ET1",
+   "page": 32
+  },
+  {
+   "sfr": "IE",
+   "bit": 2,
+   "name": "EX1",
+   "page": 32
+  },
+  {
+   "sfr": "IE",
+   "bit": 1,
+   "name": "ET0",
+   "page": 32
+  },
+  {
+   "sfr": "IE",
+   "bit": 0,
+   "name": "EX0",
+   "page": 32
+  },
+  {
+   "sfr": "P3",
+   "bit": 7,
+   "name": "P3.7",
+   "page": 32
+  },
+  {
+   "sfr": "P3",
+   "bit": 6,
+   "name": "P3.6",
+   "page": 32
+  },
+  {
+   "sfr": "P3",
+   "bit": 5,
+   "name": "P3.5",
+   "page": 32
+  },
+  {
+   "sfr": "P3",
+   "bit": 4,
+   "name": "P3.4",
+   "page": 32
+  },
+  {
+   "sfr": "P3",
+   "bit": 3,
+   "name": "P3.3",
+   "page": 32
+  },
+  {
+   "sfr": "P3",
+   "bit": 2,
+   "name": "P3.2",
+   "page": 32
+  },
+  {
+   "sfr": "P3",
+   "bit": 1,
+   "name": "P3.1",
+   "page": 32
+  },
+  {
+   "sfr": "P3",
+   "bit": 0,
+   "name": "P3.0",
+   "page": 32
+  },
+  {
+   "sfr": "IP",
+   "bit": 5,
+   "name": "PT2",
+   "page": 32
+  },
+  {
+   "sfr": "IP",
+   "bit": 4,
+   "name": "PS",
+   "page": 32
+  },
+  {
+   "sfr": "IP",
+   "bit": 3,
+   "name": "PT1",
+   "page": 32
+  },
+  {
+   "sfr": "IP",
+   "bit": 2,
+   "name": "PX1",
+   "page": 32
+  },
+  {
+   "sfr": "IP",
+   "bit": 1,
+   "name": "PT0",
+   "page": 32
+  },
+  {
+   "sfr": "IP",
+   "bit": 0,
+   "name": "PX0",
+   "page": 32
+  },
+  {
+   "sfr": "XICON",
+   "bit": 7,
+   "name": "PX3",
+   "page": 83
+  },
+  {
+   "sfr": "XICON",
+   "bit": 6,
+   "name": "EX3",
+   "page": 83
+  },
+  {
+   "sfr": "XICON",
+   "bit": 5,
+   "name": "IE3",
+   "page": 83
+  },
+  {
+   "sfr": "XICON",
+   "bit": 4,
+   "name": "IT3",
+   "page": 83
+  },
+  {
+   "sfr": "XICON",
+   "bit": 3,
+   "name": "PX2",
+   "page": 83
+  },
+  {
+   "sfr": "XICON",
+   "bit": 2,
+   "name": "EX2",
+   "page": 83
+  },
+  {
+   "sfr": "XICON",
+   "bit": 1,
+   "name": "IE2",
+   "page": 83
+  },
+  {
+   "sfr": "XICON",
+   "bit": 0,
+   "name": "IT2",
+   "page": 83
+  },
+  {
+   "sfr": "T2CON",
+   "bit": 7,
+   "name": "TF2",
+   "page": 32
+  },
+  {
+   "sfr": "T2CON",
+   "bit": 6,
+   "name": "EXF2",
+   "page": 32
+  },
+  {
+   "sfr": "T2CON",
+   "bit": 5,
+   "name": "RCLK",
+   "page": 32
+  },
+  {
+   "sfr": "T2CON",
+   "bit": 4,
+   "name": "TCLK",
+   "page": 32
+  },
+  {
+   "sfr": "T2CON",
+   "bit": 3,
+   "name": "EXEN2",
+   "page": 32
+  },
+  {
+   "sfr": "T2CON",
+   "bit": 2,
+   "name": "TR2",
+   "page": 32
+  },
+  {
+   "sfr": "T2CON",
+   "bit": 1,
+   "name": "C/T2",
+   "page": 32
+  },
+  {
+   "sfr": "T2CON",
+   "bit": 0,
+   "name": "CP/RL2",
+   "page": 32
+  },
+  {
+   "sfr": "PSW",
+   "bit": 7,
+   "name": "CY",
+   "page": 23
+  },
+  {
+   "sfr": "PSW",
+   "bit": 6,
+   "name": "AC",
+   "page": 23
+  },
+  {
+   "sfr": "PSW",
+   "bit": 5,
+   "name": "F0",
+   "page": 23
+  },
+  {
+   "sfr": "PSW",
+   "bit": 4,
+   "name": "RS1",
+   "page": 23
+  },
+  {
+   "sfr": "PSW",
+   "bit": 3,
+   "name": "RS0",
+   "page": 23
+  },
+  {
+   "sfr": "PSW",
+   "bit": 2,
+   "name": "OV",
+   "page": 23
+  },
+  {
+   "sfr": "PSW",
+   "bit": 1,
+   "name": "F1",
+   "page": 23
+  },
+  {
+   "sfr": "PSW",
+   "bit": 0,
+   "name": "P",
+   "page": 23
+  },
+  {
+   "sfr": "P4",
+   "bit": 7,
+   "name": "P4.7",
+   "page": 33
+  },
+  {
+   "sfr": "P4",
+   "bit": 6,
+   "name": "P4.6",
+   "page": 33
+  },
+  {
+   "sfr": "P4",
+   "bit": 5,
+   "name": "P4.5",
+   "page": 33
+  },
+  {
+   "sfr": "P4",
+   "bit": 4,
+   "name": "P4.4",
+   "page": 33
+  },
+  {
+   "sfr": "P4",
+   "bit": 3,
+   "name": "P4.3",
+   "page": 33
+  },
+  {
+   "sfr": "P4",
+   "bit": 2,
+   "name": "P4.2",
+   "page": 33
+  },
+  {
+   "sfr": "P4",
+   "bit": 1,
+   "name": "P4.1",
+   "page": 33
+  },
+  {
+   "sfr": "P4",
+   "bit": 0,
+   "name": "P4.0",
+   "page": 33
+  }
+ ],
+ "vectors": [
+  {
+   "source": "INT0 (External interrupt 0)",
+   "number": 0,
+   "address": 3,
+   "page": 78
+  },
+  {
+   "source": "Timer 0",
+   "number": 1,
+   "address": 11,
+   "page": 78
+  },
+  {
+   "source": "INT1 (External interrupt 1)",
+   "number": 2,
+   "address": 19,
+   "page": 78
+  },
+  {
+   "source": "Timer 1",
+   "number": 3,
+   "address": 27,
+   "page": 78
+  },
+  {
+   "source": "UART (Serial Interface)",
+   "number": 4,
+   "address": 35,
+   "page": 78
+  },
+  {
+   "source": "Timer 2",
+   "number": 5,
+   "address": 43,
+   "page": 78
+  },
+  {
+   "source": "INT2",
+   "number": 6,
+   "address": 51,
+   "page": 78
+  },
+  {
+   "source": "INT3",
+   "number": 7,
+   "address": 59,
+   "page": 78
+  }
+ ],
+ "pins": [
+  {
+   "pin": "P0.0",
+   "functions": [],
+   "page": 7
+  },
+  {
+   "pin": "P0.1",
+   "functions": [],
+   "page": 7
+  },
+  {
+   "pin": "P0.2",
+   "functions": [],
+   "page": 7
+  },
+  {
+   "pin": "P0.3",
+   "functions": [],
+   "page": 7
+  },
+  {
+   "pin": "P0.4",
+   "functions": [],
+   "page": 7
+  },
+  {
+   "pin": "P0.5",
+   "functions": [],
+   "page": 7
+  },
+  {
+   "pin": "P0.6",
+   "functions": [],
+   "page": 7
+  },
+  {
+   "pin": "P0.7",
+   "functions": [],
+   "page": 7
+  },
+  {
+   "pin": "P1.0",
+   "functions": [
+    "T2"
+   ],
+   "page": 7
+  },
+  {
+   "pin": "P1.1",
+   "functions": [
+    "T2EX"
+   ],
+   "page": 7
+  },
+  {
+   "pin": "P1.2",
+   "functions": [],
+   "page": 7
+  },
+  {
+   "pin": "P1.3",
+   "functions": [],
+   "page": 7
+  },
+  {
+   "pin": "P1.4",
+   "functions": [],
+   "page": 7
+  },
+  {
+   "pin": "P1.5",
+   "functions": [],
+   "page": 7
+  },
+  {
+   "pin": "P1.6",
+   "functions": [],
+   "page": 7
+  },
+  {
+   "pin": "P1.7",
+   "functions": [],
+   "page": 7
+  },
+  {
+   "pin": "P2.0",
+   "functions": [],
+   "page": 7
+  },
+  {
+   "pin": "P2.1",
+   "functions": [],
+   "page": 7
+  },
+  {
+   "pin": "P2.2",
+   "functions": [],
+   "page": 7
+  },
+  {
+   "pin": "P2.3",
+   "functions": [],
+   "page": 7
+  },
+  {
+   "pin": "P2.4",
+   "functions": [],
+   "page": 7
+  },
+  {
+   "pin": "P2.5",
+   "functions": [],
+   "page": 7
+  },
+  {
+   "pin": "P2.6",
+   "functions": [],
+   "page": 7
+  },
+  {
+   "pin": "P2.7",
+   "functions": [],
+   "page": 7
+  },
+  {
+   "pin": "P3.0",
+   "functions": [
+    "RxD"
+   ],
+   "page": 7
+  },
+  {
+   "pin": "P3.1",
+   "functions": [
+    "TxD"
+   ],
+   "page": 7
+  },
+  {
+   "pin": "P3.2",
+   "functions": [
+    "INT0"
+   ],
+   "page": 7
+  },
+  {
+   "pin": "P3.3",
+   "functions": [
+    "INT1"
+   ],
+   "page": 7
+  },
+  {
+   "pin": "P3.4",
+   "functions": [
+    "T0"
+   ],
+   "page": 7
+  },
+  {
+   "pin": "P3.5",
+   "functions": [
+    "T1"
+   ],
+   "page": 7
+  },
+  {
+   "pin": "P3.6",
+   "functions": [
+    "WR"
+   ],
+   "page": 7
+  },
+  {
+   "pin": "P3.7",
+   "functions": [
+    "RD"
+   ],
+   "page": 7
+  },
+  {
+   "pin": "P4.0",
+   "functions": [],
+   "page": 7
+  },
+  {
+   "pin": "P4.1",
+   "functions": [],
+   "page": 7
+  },
+  {
+   "pin": "P4.2",
+   "functions": [
+    "INT3"
+   ],
+   "page": 7
+  },
+  {
+   "pin": "P4.3",
+   "functions": [
+    "INT2"
+   ],
+   "page": 7
+  }
+ ],
+ "memory": {
+  "internal_ram_idata_bytes": 256,
+  "internal_ram_page": 22,
+  "aux_ram_bytes": 256,
+  "aux_ram_range": [
+   0,
+   255
+  ],
+  "aux_ram_page": [
+   22,
+   24
+  ],
+  "total_onchip_ram_bytes": 512,
+  "total_page": 165,
+  "aux_enable": "AUXR (8EH) bit1 EXTRAM: 0 = on-chip aux RAM enabled at 00H-FFH for RC series (addresses above go to external RAM); 1 = aux RAM disabled (p24). Accessed by MOVX @Ri / MOVX @DPTR (p22).",
+  "flash_bytes": 8192,
+  "flash_page": [
+   21,
+   165
+  ],
+  "flash_note": "8K internal program memory 0000H-1FFFH for STC89C52RC (p21); selection table p165: 8K flash, 512 RAM, 4K EEPROM"
+ },
+ "clock": {
+  "summary": "Machine cycle is 12 clocks in 12T mode (standard 80C51) or 6 clocks in 6T mode; mode is user-configured.",
+  "pages": [
+   4,
+   5,
+   37,
+   89
+  ],
+  "details": [
+   "p4: 6T or 12T per machine cycle; 0-48MHz@12T or 0-24MHz@6T",
+   "p5: fastest instructions per 6 or 12 clock cycles",
+   "p37: machine cycle contains 12 clocks (1us @12MHz in 12T), 6 clocks in 6T mode",
+   "p89: timers increment every 12 or 6 system clocks per 12T/6T mode the user configured",
+   "p24: ALE rate 1/3 SYSclk in 6T, 1/6 in 12T"
+  ],
+  "mode_selection": "Not specified as an SFR bit in this datasheet ('the user configured this device', p89)."
+ },
+ "notes": [
+  "Aux RAM for STC89C52RC: p22 text says 1024B for RD+ and 256B for 'STC89C51RC'; p24 EXTRAM says RC series at 00H-FFH; p165 lists 512B total RAM for 52RC => 256 idata + 256 aux (inferred arithmetic). Block diagram p5 and RAM map p23 show 1024B AUX-RAM (RD+ figure, generic).",
+  "WDT register at E1H named WDT_CONR on map p31, WDT_CONTR on table p33.",
+  "XICON bit0 is IT1 in table p80 but IT2 in bit table p83 and p32; used IT2.",
+  "XICON description p83 says PX2 sets priority for 'external interrupt 3' (likely typo).",
+  "Reset values disagree: IP x0x0,0000 (p31) vs xx00 0000B (p32); P4 xxxx,1111 (p31) vs 1111 1111B (p33); AUXR1 xxxx,0xx0 (p31) vs 0xxx 0xx0B (p32).",
+  "AUXR1 (A2H) has GF2 (bit3) and DPS (bit0) but is not bit-addressable; AUXR (8EH) EXTRAM/ALEOFF also not bit-addressable; not in bits list.",
+  "Address A7H marked \"Don't use\" on SFR map p31.",
+  "IE bit6 and IP bits7-6 unnamed ('-').",
+  "P4 shown with bits P4.7..P4.0 in SFR table p33 but only P4.0-P4.3 are pins (p7); bits list includes all 8 names from table.",
+  "Vector numbers = polling sequence 0(highest)..7(lowest) from p78; vector list also on p85.",
+  "PCON (87H) bits SMOD SMOD0 - POF GF1 GF0 PD IDL (p32) not bit-addressable.",
+  "WDT_CONR (SFR map, p31) is taken as a misspelling of WDT_CONTR (register table, p33); only WDT_CONTR is listed."
+ ]
+}

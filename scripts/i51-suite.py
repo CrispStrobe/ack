@@ -40,8 +40,8 @@ def main():
     p.add_argument("--extra", default="mach/i51/tests",
                    help="directory of further C tests for the platform (set 'i51')")
     p.add_argument("--no-mem", default="",
-                   help="tests expected to report 0xED (data does not fit the part); "
-                        "any other 0xED is a failure")
+                   help="tests expected not to fit the part: data/stack (0xED) or "
+                        "code (larger than flash); any other such test is a failure")
     args = p.parse_args()
     staging = args.staging.resolve()
     ack = staging / "bin" / "ack"
@@ -75,7 +75,12 @@ def main():
                                      str(tmp / "test.o")],
                                     cwd=tmp, env=env, capture_output=True, text=True)
                 if cc.returncode != 0:
-                    results[name] = "build-failed: " + (cc.stdout + cc.stderr).strip().splitlines()[-1]
+                    msg = (cc.stdout + cc.stderr).strip().splitlines()[-1]
+                    if "the limit is" in msg:  # aslod -l: larger than the part's flash
+                        results[name] = ("no-mem (expected)" if Path(path).name in nomem
+                                         or name in nomem else "fail: too large: " + msg)
+                    else:
+                        results[name] = "build-failed: " + msg
                     continue
                 run = subprocess.run([str(runner), "-p", args.part, "-n", args.cycles, str(image)],
                                      stdin=subprocess.DEVNULL, capture_output=True, timeout=600)
