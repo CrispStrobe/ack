@@ -52,9 +52,9 @@ def main():
             failures.append(f"blink: {len(toggles)} toggles of P1.0, status {out[-1:].hex()}")
         else:
             # The emulator counts oscillator clocks (11.0592 MHz); blink.c's
-            # default DELAY is 1300 on the 12T platforms (stc89, mcs51), 16000 elsewhere.
+            # default DELAY is 3200 on the 12T platforms (stc89, mcs51), 52000 elsewhere.
             per = toggles[1] - toggles[0]
-            default = 1300 if args.plat in ("stc89", "mcs51") else 16000
+            default = 3200 if args.plat in ("stc89", "mcs51") else 52000
             print(f"blink: 6 toggles of P1.0, {per} clocks apart at DELAY=1000 "
                   f"(~{per * default / 1000 / 11059.2:.0f} ms at the default DELAY={default})")
 

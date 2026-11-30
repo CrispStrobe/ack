@@ -47,6 +47,7 @@ for plat in PLATS:
             "./core/math/asin.c",
             "./core/math/atan2.c",
             "./core/math/atan.c",
+            "./core/math/c99math.c",
             "./core/math/ceil.c",
             "./core/math/exp.c",
             "./core/math/fabs.c",

@@ -190,6 +190,24 @@ TI = 0x99
 	push .td
 	push .te
 	push .tf
+	clr HIN			! the handler starts with nothing held
+	clr HOUT
+	push LEAF		! leaf locals: the handler may use them
+	push LEAF+1
+	push LEAF+2
+	push LEAF+3
+	push LEAF+4
+	push LEAF+5
+	push LEAF+6
+	push LEAF+7
+	push LEAF+8
+	push LEAF+9
+	push LEAF+10
+	push LEAF+11
+	push LEAF+12
+	push LEAF+13
+	push LEAF+14
+	push LEAF+15
 	push .fra
 	push .fra+1
 	push .fra+2
@@ -220,6 +238,22 @@ TI = 0x99
 	pop .fra+2
 	pop .fra+1
 	pop .fra
+	pop LEAF+15
+	pop LEAF+14
+	pop LEAF+13
+	pop LEAF+12
+	pop LEAF+11
+	pop LEAF+10
+	pop LEAF+9
+	pop LEAF+8
+	pop LEAF+7
+	pop LEAF+6
+	pop LEAF+5
+	pop LEAF+4
+	pop LEAF+3
+	pop LEAF+2
+	pop LEAF+1
+	pop LEAF
 	pop .tf
 	pop .te
 	pop .td

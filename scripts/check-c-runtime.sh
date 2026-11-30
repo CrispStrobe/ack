@@ -140,6 +140,34 @@ for platform in linuxmips linuxppc; do
     fi
 done
 
+# C99 math additions.
+for platform in linux386 linux68k; do
+    case "$platform" in
+        linux386) emulator=qemu-i386 ;;
+        linux68k) emulator=qemu-m68k ;;
+    esac
+    directory="$output/$platform/math"
+    mkdir -p "$directory"
+    binary="$directory/c99"
+    if ! timeout 60s "$ACK" -m"$platform" -ansi \
+            -o "$binary" tests/math/c99.c >"$binary.compile.log" 2>&1; then
+        cat "$binary.compile.log"
+        echo "FAIL: compile C99 math on $platform"
+        failed=1
+    else
+        rm -f c99.o
+        if ! timeout 30s "$emulator" "$binary" >"$binary.run.log" 2>&1; then
+            cat "$binary.run.log"
+            echo "FAIL: C99 math runtime on $platform"
+            failed=1
+        elif ! grep -qx 'c99math ok' "$binary.run.log"; then
+            cat "$binary.run.log"
+            echo "FAIL: C99 math output on $platform"
+            failed=1
+        fi
+    fi
+done
+
 # A large MIPS frame must be addressable at runtime, not just compile.
 directory="$output/linuxmips/large-frame"
 mkdir -p "$directory"

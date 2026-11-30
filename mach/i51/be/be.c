@@ -191,20 +191,226 @@ static void branch(const char* cond, struct e_instr* p)
 #define SFR_WINDOW 0xff80
 static int heldloc = -1; /* held loc operand, or -1 */
 
+/*
+ * The held top of stack (I51-PLAN M3.9): a 2-byte value the EM code has
+ * pushed may stay in R6:R7 instead of the EM stack in xdata. Runtime
+ * routines learn of it through two bits: HIN (the top item is in R6:R7:
+ * their first .pop16 or .bin2 takes it from there) and HOUT (their final
+ * .push16 leaves the result in R6:R7). Only routines whose first stack
+ * access is that pop, or whose last is that push, get them; anything
+ * else sees the value pushed first. Labels, procedure boundaries and
+ * branches see nothing held.
+ */
+#define HIN "0x7a"
+#define HOUT "0x7b"
+#define FRA 0x0e /* .fra, the function return area (libem/i51.h) */
+static int held; /* R6:R7 holds the top of the EM stack */
+
+static void flush_held(void)
+{
+	if (held)
+	{
+		section(0); /* a rom or con may have switched to data */
+		printf("\tlcall .push16\n");
+		held = 0;
+	}
+}
+
 static void mnem1(struct e_instr* p);
+
+/* A load that may leave its value in R6:R7 (loc, lol, loe, lfr 2). */
+static int producer(struct e_instr* p)
+{
+	switch (p->em_opcode)
+	{
+		case op_loc: return p->em_argtype == cst_ptyp;
+		case op_lol: case op_loe: return 1;
+		case op_lfr: return p->em_argtype == cst_ptyp && p->em_cst == 2;
+	}
+	return 0;
+}
+
+/* An instruction held_op takes its top operand from R6:R7 for. */
+static int consumer(struct e_instr* p)
+{
+	int two = p->em_argtype == cst_ptyp && p->em_cst == 2;
+
+	switch (p->em_opcode)
+	{
+		case op_stl: case op_ste:
+		case op_zeq: case op_zne: case op_zlt: case op_zle: case op_zgt: case op_zge:
+		case op_beq: case op_bne: case op_blt: case op_ble: case op_bgt: case op_bge:
+			return 1;
+		case op_adi: case op_adu: case op_sbi: case op_sbu: case op_mli: case op_mlu:
+		case op_ads: case op_sbs:
+		case op_sli: case op_slu: case op_sri: case op_sru:
+		case op_ret:
+			return two;
+	}
+	return 0;
+}
+
+/* Emit a load into R6:R7 (held) instead of onto the stack. */
+static void load_held(struct e_instr* p)
+{
+	flush_held();
+	if (p->em_opcode == op_loc)
+		printf("\tmov r6,#%d\n\tmov r7,#%d\n",
+		    (int)(p->em_cst & 0xff), (int)((p->em_cst >> 8) & 0xff));
+	else
+	{
+		printf("\tsetb " HOUT "\n");
+		mnem1(p);
+	}
+	held = 1;
+}
+
+/*
+ * One instruction of lookahead: a load is kept back until the next
+ * instruction shows whether it consumes the value (then the load leaves
+ * it in R6:R7) or not (then it is emitted as before, onto the stack).
+ */
+static struct e_instr pend;
+static int pending_load;
+static char pend_name[256];
+
+static void hold_back(struct e_instr* p)
+{
+	pend = *p;
+	if (p->em_argtype == sof_ptyp || p->em_argtype == pro_ptyp)
+	{
+		snprintf(pend_name, sizeof(pend_name), "%s",
+		    p->em_argtype == sof_ptyp ? p->em_dnam : p->em_pnam);
+		if (p->em_argtype == sof_ptyp)
+			pend.em_dnam = pend_name;
+		else
+			pend.em_pnam = pend_name;
+	}
+	pending_load = 1;
+}
+
+/* Resolve a held-back load before p (or before a label: p = 0). */
+static void resolve(struct e_instr* p)
+{
+	if (!pending_load)
+		return;
+	pending_load = 0;
+	if (p && consumer(p))
+		load_held(&pend);
+	else
+	{
+		flush_held();
+		mnem1(&pend);
+	}
+}
+
+/* Instructions that work on the held value; 0 for any other. */
+static int held_op(struct e_instr* p)
+{
+	int two = p->em_argtype == cst_ptyp && p->em_cst == 2;
+
+	switch (p->em_opcode)
+	{
+		case op_lin: case op_lni: case op_fil: case op_nop:
+			return 1; /* no code */
+		case op_stl: case op_ste:
+		case op_zeq: case op_zne: case op_zlt: case op_zle: case op_zgt: case op_zge:
+		case op_beq: case op_bne: case op_blt: case op_ble: case op_bgt: case op_bge:
+			if (held)
+				printf("\tsetb " HIN "\n");
+			held = 0;
+			mnem1(p);
+			return 1;
+		case op_adi: case op_adu: case op_sbi: case op_sbu: case op_mli: case op_mlu:
+		case op_ads: case op_sbs:
+		case op_sli: case op_slu: case op_sri: case op_sru:
+			if (!two)
+				return 0;
+			if (held)
+				printf("\tsetb " HIN "\n");
+			printf("\tsetb " HOUT "\n");
+			mnem1(p);
+			held = 1;
+			return 1;
+		case op_ret:
+			if (!two || !held)
+				return 0;
+			printf("\tmov 0x%02x,r6\n\tmov 0x%02x,r7\n\tlcall .unwind\n\tret\n", FRA, FRA + 1);
+			held = 0;
+			return 1;
+	}
+	return 0;
+}
 
 static void flush_loc(void)
 {
+	resolve(0);
+	flush_held();
 	if (heldloc >= 0)
 	{
+		section(0);
 		printf("\tmov dptr,#%d\n", heldloc);
 		printf("\tlcall .pushd\n");
 		heldloc = -1;
 	}
 }
 
+/*
+ * Locals of leaf procedures in idata (I51-PLAN M3.9). A procedure that
+ * calls nothing, takes no local's address and reaches no other frame
+ * keeps up to 16 bytes of locals at LEAF (0x30..0x3f, libem/i51.h)
+ * instead of its frame in xdata: leaves never nest, so they share the
+ * block; .isave saves it for interrupt handlers. A local is then one MOV.
+ */
+#define LEAF 0x30
+#define LEAFSIZE 16
+static int leaf;     /* the current procedure keeps its locals at LEAF */
+static arith leafn;  /* its locals size */
+
+static int leaf_local(struct e_instr* p)
+{
+	int a;
+
+	if (!leaf || p->em_argtype != cst_ptyp || p->em_cst >= 0)
+		return 0;
+	a = LEAF + (int)(p->em_cst + leafn);
+	switch (p->em_opcode)
+	{
+		case op_lol:
+			flush_held();
+			printf("\tmov r6,0x%02x\n\tmov r7,0x%02x\n", a, a + 1);
+			held = 1;
+			return 1;
+		case op_stl:
+			if (!held)
+				printf("\tlcall .pop16\n");
+			printf("\tmov 0x%02x,r6\n\tmov 0x%02x,r7\n", a, a + 1);
+			held = 0;
+			return 1;
+		case op_inl:
+		case op_del:
+			printf("\tmov a,0x%02x\n\tadd a,#%d\n\tmov 0x%02x,a\n"
+			       "\tmov a,0x%02x\n\taddc a,#%d\n\tmov 0x%02x,a\n",
+			    a, p->em_opcode == op_inl ? 1 : 0xff, a,
+			    a + 1, p->em_opcode == op_inl ? 0 : 0xff, a + 1);
+			return 1;
+		case op_zrl:
+			printf("\tmov 0x%02x,#0\n\tmov 0x%02x,#0\n", a, a + 1);
+			return 1;
+	}
+	return 0;
+}
+
 static void mnem(struct e_instr* p)
 {
+	switch (p->em_opcode)
+	{
+		case op_lin: case op_lni: case op_fil: case op_nop:
+			return; /* no code: keep any held-back load */
+	}
+	resolve(p);
+	if (heldloc < 0 && leaf_local(p))
+		return;
 	if (heldloc >= 0)
 	{
 		int sfr = heldloc & 0xff;
@@ -212,9 +418,18 @@ static void mnem(struct e_instr* p)
 		    && p->em_argtype == cst_ptyp && p->em_cst == 1)
 		{
 			if (p->em_opcode == op_loi)
-				printf("\tmov a,0x%02x\n\tmov r6,a\n\tmov r7,#0\n\tlcall .push16\n", sfr);
+			{
+				flush_held();
+				printf("\tmov a,0x%02x\n\tmov r6,a\n\tmov r7,#0\n", sfr);
+				held = 1;
+			}
 			else
-				printf("\tlcall .pop16\n\tmov a,r6\n\tmov 0x%02x,a\n", sfr);
+			{
+				if (!held)
+					printf("\tlcall .pop16\n");
+				printf("\tmov a,r6\n\tmov 0x%02x,a\n", sfr);
+				held = 0;
+			}
 			heldloc = -1;
 			return;
 		}
@@ -226,6 +441,14 @@ static void mnem(struct e_instr* p)
 		heldloc = (int)(p->em_cst & 0xffff);
 		return;
 	}
+	if (producer(p))
+	{
+		hold_back(p);
+		return;
+	}
+	if (held_op(p))
+		return;
+	flush_held();
 	mnem1(p);
 }
 
@@ -466,7 +689,12 @@ static void pseudo(struct e_instr* p)
 			section(0);
 			printf("_%s:\n", p->em_pnam);
 			hasnloc = p->em_nlocals != -1;
-			if (hasnloc)
+			if (leaf)
+			{
+				hasnloc = 1;
+				dptr_cst(0); /* the locals are in idata */
+			}
+			else if (hasnloc)
 				dptr_cst(p->em_nlocals);
 			else
 				printf("\tmov dptr,#.N%d\n", procno);
@@ -484,9 +712,94 @@ static void pseudo(struct e_instr* p)
 	}
 }
 
+static void dispatch(struct e_instr* p);
+
+/* A procedure is buffered from pro to end, to decide whether it is a leaf. */
+static struct e_instr* body;
+static size_t nbody, maxbody;
+
+static char* dup_bytes(const char* s, size_t n)
+{
+	char* d = malloc(n + 1);
+	if (!d)
+		fatal("out of memory", NULL);
+	memcpy(d, s, n);
+	d[n] = 0;
+	return d;
+}
+
+static void keep(struct e_instr* p)
+{
+	struct e_instr* c;
+
+	if (nbody == maxbody)
+	{
+		maxbody = maxbody ? 2 * maxbody : 256;
+		body = realloc(body, maxbody * sizeof(*body));
+		if (!body)
+			fatal("out of memory", NULL);
+	}
+	c = &body[nbody++];
+	*c = *p;
+	if (p->em_type == EM_DEFDNAM)
+		c->em_dnam = dup_bytes(p->em_dnam, strlen(p->em_dnam));
+	else if (p->em_type == EM_MNEM || p->em_type == EM_PSEU)
+		switch (p->em_argtype)
+		{
+			case sof_ptyp: c->em_dnam = dup_bytes(p->em_dnam, strlen(p->em_dnam)); break;
+			case pro_ptyp: c->em_pnam = dup_bytes(p->em_pnam, strlen(p->em_pnam)); break;
+			case str_ptyp: c->em_string = dup_bytes(p->em_string, p->em_size); break;
+			case ico_ptyp: case uco_ptyp: case fco_ptyp:
+				c->em_string = dup_bytes(p->em_string, strlen(p->em_string));
+				break;
+		}
+}
+
+/* Whether the buffered procedure (body[0] is its pro) can keep its
+ * locals at LEAF; sets leafn. */
+static int is_leaf(arith nlocals)
+{
+	size_t i;
+
+	if (nlocals <= 0 || nlocals > LEAFSIZE)
+		return 0;
+	for (i = 1; i < nbody; i++)
+	{
+		struct e_instr* p = &body[i];
+		if (p->em_type != EM_MNEM)
+			continue;
+		switch (p->em_opcode)
+		{
+			case op_cal: case op_cai: case op_lal: case op_lxl: case op_lxa:
+			case op_lpb: case op_dch: case op_lor: case op_str: case op_gto:
+			case op_lil: case op_sil: case op_ldl: case op_sdl:
+				return 0;
+			case op_lol: case op_stl:
+				/* a 2-byte local must lie wholly in the block */
+				if (p->em_argtype == cst_ptyp && p->em_cst < 0 && p->em_cst + 2 > 0)
+					return 0;
+				break;
+		}
+	}
+	leafn = nlocals;
+	return 1;
+}
+
+static void flush_body(arith nlocals)
+{
+	size_t i;
+
+	leaf = is_leaf(nlocals);
+	for (i = 0; i < nbody; i++)
+		dispatch(&body[i]);
+	leaf = 0;
+	nbody = 0; /* the copied strings are kept: small, and freed at exit */
+}
+
 int main(int argc, char** argv)
 {
 	struct e_instr instr, *p = &instr;
+	int inproc = 0;
 
 	if (!EM_open(argc > 1 ? argv[1] : (char*)0))
 		fatal("cannot read EM: ", EM_error);
@@ -498,6 +811,29 @@ int main(int argc, char** argv)
 			break;
 		if (p->em_type == EM_FATAL)
 			fatal("", EM_error);
+		if (p->em_type == EM_PSEU && p->em_opcode == ps_pro)
+			inproc = 1;
+		if (inproc)
+		{
+			keep(p);
+			if (p->em_type == EM_PSEU && p->em_opcode == ps_end)
+			{
+				arith nlocals = body[0].em_nlocals != -1 ? body[0].em_nlocals : p->em_cst;
+				inproc = 0;
+				flush_body(nlocals);
+			}
+			continue;
+		}
+		dispatch(p);
+	}
+	flush_loc();
+	EM_close();
+	return 0;
+}
+
+static void dispatch(struct e_instr* p)
+{
+	{
 		switch (p->em_type)
 		{
 			case EM_MNEM:
@@ -505,7 +841,8 @@ int main(int argc, char** argv)
 				mnem(p);
 				break;
 			case EM_PSEU:
-				flush_loc();
+				if (p->em_opcode != ps_mes) /* messages make no code */
+					flush_loc();
 				pseudo(p);
 				break;
 			case EM_DEFILB:
@@ -525,7 +862,4 @@ int main(int argc, char** argv)
 				break;
 		}
 	}
-	flush_loc();
-	EM_close();
-	return 0;
 }

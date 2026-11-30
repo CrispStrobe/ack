@@ -22,9 +22,9 @@
 #endif
 #ifndef DELAY
 #if defined(__stc89) || defined(__mcs51)
-#define DELAY 1300	/* the STC89 and a classic 8052 are 12T: about 0.5 s per toggle */
+#define DELAY 3200	/* the STC89 and a classic 8052 are 12T: about 0.5 s per toggle */
 #else
-#define DELAY 16000	/* about 0.5 s per toggle on the 1T STC12 at 11.0592 MHz */
+#define DELAY 52000	/* about 0.5 s per toggle on the 1T STC12 at 11.0592 MHz */
 #endif
 #endif
 
