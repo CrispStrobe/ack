@@ -53,18 +53,20 @@ jobs:
   multi-language-cpm:
     if: ${{ github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name != github.repository }}
     runs-on: ubuntu-24.04
-    timeout-minutes: 40
+    timeout-minutes: 60
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4.4.0
         with:
           node-version: '22.16.0'
       - name: Check pinned SDK version parsing
-        run: python3 tests/wasm/build.py
+        run: |
+          python3 tests/wasm/build.py
+          node tests/wasm/targets.mjs
       - name: Install native and browser dependencies
         run: |
           sudo apt-get update
-          sudo apt-get install -y --no-install-recommends build-essential ninja-build bison flex lua5.3 libconfig-dev pkg-config
+          sudo apt-get install -y --no-install-recommends build-essential ninja-build bison flex lua5.3 libconfig-dev pkg-config qemu-user
           # Playwright 1.62 fixes WebKit disk-backed CacheStorage decoding:
           # https://github.com/microsoft/playwright/pull/41701
           python3 -m pip install --target .obj/python-deps libconf==2.0.1 playwright==1.62.0
@@ -82,6 +84,13 @@ jobs:
           python3 scripts/build-wasm.py 2>&1 | tee .obj/wasm-build.log
       - name: Extract the distributable compiler package
         run: python3 -m zipfile -e .obj/wasm/ack-wasm-cpm.zip .obj/wasm/extracted
+      - name: Compare every advertised language and target in Node and three browsers
+        run: |
+          for browser in chromium firefox webkit; do
+            python3 scripts/test-wasm-targets.py \
+              --package .obj/wasm/extracted --browser "$browser" \
+              --output ".obj/wasm/targets/$browser"
+          done
       - name: Check Pascal bounds and diagnostics in the actual Wasm frontend
         run: node tests/wasm/pascal-host.mjs --package .obj/wasm/extracted --output .obj/wasm/pascal-host
       - name: Check CP/M console closure and failed file operations
@@ -120,13 +129,33 @@ jobs:
               --package .obj/wasm/extracted --browser "$browser" \
               --output ".obj/wasm/offline-lifecycle/$browser"
           done
+      - name: Summarize source-bound Wasm qualification
+        if: always()
+        run: |
+          python3 - <<'PY'
+          from pathlib import Path
+          import json
+          manifest = Path(".obj/wasm/package/manifest.json")
+          if manifest.is_file():
+              value = json.loads(manifest.read_text())
+              print(json.dumps({"source": value["source"], "targets": value["capabilities"]["targets"],
+                  "languageTargetPairs": sum(len(d["languages"]) for d in value["capabilities"]["targetDetails"].values()),
+                  "packageFiles": len(value["files"]) + 1,
+                  "packageBytes": sum(f["bytes"] for f in value["files"])}, sort_keys=True))
+          for path in sorted(Path(".obj/wasm").glob("**/qualification.json")):
+              value = json.loads(path.read_text())
+              print(json.dumps({"receipt": str(path), "status": value.get("status"),
+                  "summary": value.get("summary"), "error": value.get("error")}, sort_keys=True))
+          PY
       - name: Preserve the package and qualification receipts
         if: always()
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
-          name: ack-wasm-cpm-${{ github.sha }}
+          name: ack-wasm-targets-${{ github.sha }}
           path: |
+            .obj/wasm/ack-wasm.zip
             .obj/wasm/ack-wasm-cpm.zip
+            .obj/wasm/targets/
             .obj/wasm/build-receipt.json
             .obj/wasm/package/
             .obj/wasm/check/

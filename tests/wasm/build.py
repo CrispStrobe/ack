@@ -1,7 +1,10 @@
 #!/usr/bin/env python3
-"""Regression controls for the Wasm build's pinned SDK version check."""
+"""Regression controls for SDK, target inventory and package boundaries."""
 
 import importlib.util
+import json
+import os
+import tempfile
 from pathlib import Path
 import sys
 import unittest
@@ -52,6 +55,94 @@ class ToolchainVersion(unittest.TestCase):
     def test_multiple_banners(self):
         with self.assertRaisesRegex(ValueError, "found 2"):
             build.emscripten_version(BANNER + "\n" + BANNER)
+
+
+class TargetCatalog(unittest.TestCase):
+    def setUp(self):
+        self.previous_cwd = Path.cwd()
+        self.root = Path(__file__).resolve().parents[2]
+        os.chdir(self.root)
+        self.catalog = self.root / "wasm/targets.json"
+
+    def tearDown(self):
+        os.chdir(self.previous_cwd)
+
+    def test_all_maintained_targets_are_accounted_for(self):
+        targets, maintained = build.load_targets(self.catalog, ["all"])
+        self.assertEqual(len(targets), 21)
+        self.assertEqual(set(targets), maintained)
+        self.assertEqual(sum(len(value["languages"]) for value in targets.values()), 78)
+        self.assertEqual(targets["rpi"]["languages"], ["c", "basic"])
+        for target in ("stc89", "stc15w"):
+            self.assertEqual(targets[target]["languages"], ["c", "pascal"])
+            self.assertEqual(targets[target]["languageProfiles"]["c"], "integer")
+
+    def test_single_target_package(self):
+        targets, maintained = build.load_targets(self.catalog, ["cpm"])
+        self.assertEqual(list(targets), ["cpm"])
+        self.assertEqual(targets["cpm"]["extension"], ".com")
+        self.assertEqual(targets["cpm"]["runner"], "cpm")
+        self.assertEqual(len(maintained), 21)
+
+    def test_invalid_selection_fails_closed(self):
+        for selected in ([], ["missing"], ["../cpm"], ["all", "cpm"], ["cpm", "cpm"]):
+            with self.subTest(selected=selected), self.assertRaises(ValueError):
+                build.load_targets(self.catalog, selected)
+
+    def test_incomplete_platform_inventory_is_rejected(self):
+        catalog = json.loads(self.catalog.read_text())
+        del catalog["targets"]["pdpv7"]
+        with tempfile.TemporaryDirectory() as temporary:
+            path = Path(temporary) / "targets.json"
+            path.write_text(json.dumps(catalog))
+            with self.assertRaisesRegex(ValueError, "every maintained platform"):
+                build.load_targets(path, ["all"])
+
+    def test_runner_cannot_be_assigned_to_another_machine(self):
+        catalog = json.loads(self.catalog.read_text())
+        catalog["targets"]["linux386"]["runner"] = "cpm"
+        with tempfile.TemporaryDirectory() as temporary:
+            path = Path(temporary) / "targets.json"
+            path.write_text(json.dumps(catalog))
+            with self.assertRaisesRegex(ValueError, "cannot execute"):
+                build.load_targets(path, ["all"])
+
+    def test_native_descriptor_programs(self):
+        self.assertEqual(
+            build.descriptor_programs(self.root / "plat/msdos86/descr", "msdos86"),
+            {"/ack/lib/ack/msdos86/ncg", "/ack/lib/ack/msdos86/as",
+             "/ack/lib/ack/em_led", "/ack/bin/aslod"})
+        self.assertEqual(
+            build.descriptor_programs(self.root / "plat/emvm/descr", "emvm"),
+            {"/ack/lib/ack/em_ass"})
+
+    def test_unknown_program_substitution_is_rejected(self):
+        with tempfile.TemporaryDirectory() as temporary:
+            path = Path(temporary) / "descr"
+            for text in ("program {EM}/bin/{NEW_TOOL}\n",
+                         "program {EM}/bin/../../outside\n", "name empty\nend\n"):
+                path.write_text(text)
+                with self.subTest(text=text), self.assertRaises(ValueError):
+                    build.descriptor_programs(path, "cpm")
+
+    def test_cleanup_refuses_unrelated_files_before_removing_anything(self):
+        with tempfile.TemporaryDirectory() as temporary:
+            output = Path(temporary)
+            (output / "ack-driver.wasm").write_bytes(b"old")
+            (output / "user-source.c").write_text("do not remove")
+            with self.assertRaisesRegex(ValueError, "unrelated file"):
+                build.clear_generated_package(output)
+            self.assertEqual((output / "ack-driver.wasm").read_bytes(), b"old")
+            self.assertEqual((output / "user-source.c").read_text(), "do not remove")
+
+    def test_cleanup_removes_obsolete_generated_stages(self):
+        with tempfile.TemporaryDirectory() as temporary:
+            output = Path(temporary)
+            for name in ("manifest.json", "stage-obsolete.wasm", "stage-obsolete.mjs",
+                         "ack.mjs", "ACK-Copyright.txt"):
+                (output / name).write_bytes(b"old")
+            build.clear_generated_package(output)
+            self.assertEqual(list(output.iterdir()), [])
 
 
 if __name__ == "__main__":

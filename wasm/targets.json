@@ -1,0 +1,362 @@
+{
+  "schemaVersion": 1,
+  "defaultTarget": "cpm",
+  "targets": {
+    "cpm": {
+      "label": "CP/M (Intel 8080)",
+      "languages": [
+        "c",
+        "pascal",
+        "modula2",
+        "basic"
+      ],
+      "extension": ".com",
+      "optimization": [
+        0,
+        1
+      ],
+      "maxArtifactBytes": 65536,
+      "runner": "cpm"
+    },
+    "em22": {
+      "label": "EM 2-byte abstract machine",
+      "languages": [
+        "c",
+        "pascal",
+        "modula2",
+        "basic"
+      ],
+      "extension": ".out",
+      "optimization": [
+        0,
+        1
+      ],
+      "maxArtifactBytes": 16777216,
+      "runner": null
+    },
+    "emvm": {
+      "label": "EM virtual machine",
+      "languages": [
+        "c",
+        "pascal",
+        "modula2",
+        "basic"
+      ],
+      "extension": ".out",
+      "optimization": [
+        0,
+        1
+      ],
+      "maxArtifactBytes": 16777216,
+      "runner": null
+    },
+    "linux386": {
+      "label": "Linux i386",
+      "languages": [
+        "c",
+        "pascal",
+        "modula2",
+        "basic"
+      ],
+      "extension": ".exe",
+      "optimization": [
+        0,
+        1
+      ],
+      "maxArtifactBytes": 16777216,
+      "runner": null
+    },
+    "linux68k": {
+      "label": "Linux m68k",
+      "languages": [
+        "c",
+        "pascal",
+        "modula2",
+        "basic"
+      ],
+      "extension": ".exe",
+      "optimization": [
+        0,
+        1
+      ],
+      "maxArtifactBytes": 16777216,
+      "runner": null
+    },
+    "linuxmips": {
+      "label": "Linux MIPS",
+      "languages": [
+        "c",
+        "pascal",
+        "modula2",
+        "basic"
+      ],
+      "extension": ".exe",
+      "optimization": [
+        0,
+        1
+      ],
+      "maxArtifactBytes": 16777216,
+      "runner": null
+    },
+    "linuxppc": {
+      "label": "Linux PowerPC",
+      "languages": [
+        "c",
+        "pascal",
+        "modula2",
+        "basic"
+      ],
+      "extension": ".exe",
+      "optimization": [
+        0,
+        1
+      ],
+      "maxArtifactBytes": 16777216,
+      "runner": null
+    },
+    "mcs51": {
+      "label": "Generic 8052 with external RAM",
+      "languages": [
+        "c",
+        "pascal",
+        "modula2",
+        "basic"
+      ],
+      "extension": ".ihx",
+      "optimization": [
+        0,
+        1
+      ],
+      "maxArtifactBytes": 16777216,
+      "runner": null
+    },
+    "minix68k": {
+      "label": "MINIX m68k",
+      "languages": [
+        "c",
+        "pascal",
+        "modula2",
+        "basic"
+      ],
+      "extension": ".out",
+      "optimization": [
+        0,
+        1
+      ],
+      "maxArtifactBytes": 16777216,
+      "runner": null
+    },
+    "msdos386": {
+      "label": "DOS i386",
+      "languages": [
+        "c",
+        "pascal",
+        "modula2",
+        "basic"
+      ],
+      "extension": ".exe",
+      "optimization": [
+        0,
+        1
+      ],
+      "maxArtifactBytes": 16777216,
+      "runner": null
+    },
+    "msdos86": {
+      "label": "DOS 8086",
+      "languages": [
+        "c",
+        "pascal",
+        "modula2",
+        "basic"
+      ],
+      "extension": ".com",
+      "optimization": [
+        0,
+        1
+      ],
+      "maxArtifactBytes": 16777216,
+      "runner": null
+    },
+    "osx386": {
+      "label": "Mac OS X i386",
+      "languages": [
+        "c",
+        "pascal",
+        "modula2",
+        "basic"
+      ],
+      "extension": ".exe",
+      "optimization": [
+        0,
+        1
+      ],
+      "maxArtifactBytes": 16777216,
+      "runner": null
+    },
+    "osxppc": {
+      "label": "Mac OS X PowerPC",
+      "languages": [
+        "c",
+        "pascal",
+        "modula2",
+        "basic"
+      ],
+      "extension": ".exe",
+      "optimization": [
+        0,
+        1
+      ],
+      "maxArtifactBytes": 16777216,
+      "runner": null
+    },
+    "pc86": {
+      "label": "IBM PC 8086 boot image",
+      "languages": [
+        "c",
+        "pascal",
+        "modula2",
+        "basic"
+      ],
+      "extension": ".img",
+      "optimization": [
+        0,
+        1
+      ],
+      "maxArtifactBytes": 16777216,
+      "runner": null
+    },
+    "pdpv7": {
+      "label": "Unix V7 PDP-11",
+      "languages": [
+        "c",
+        "pascal",
+        "modula2",
+        "basic"
+      ],
+      "extension": ".out",
+      "optimization": [
+        0,
+        1
+      ],
+      "maxArtifactBytes": 16777216,
+      "runner": null
+    },
+    "rpi": {
+      "label": "Raspberry Pi VideoCore IV GPU",
+      "languages": [
+        "c",
+        "basic"
+      ],
+      "extension": ".bin",
+      "optimization": [
+        0,
+        1
+      ],
+      "maxArtifactBytes": 16777216,
+      "runner": null,
+      "unsupportedLanguages": {
+        "pascal": "Native VideoCore IV runtime has unresolved Pascal trap helpers.",
+        "modula2": "Native VideoCore IV runtime has unresolved Modula-2 runtime helpers."
+      }
+    },
+    "stc12": {
+      "label": "STC12 8051",
+      "languages": [
+        "c",
+        "pascal",
+        "modula2",
+        "basic"
+      ],
+      "extension": ".ihx",
+      "optimization": [
+        0,
+        1
+      ],
+      "maxArtifactBytes": 16777216,
+      "runner": null
+    },
+    "stc15": {
+      "label": "STC15 8051",
+      "languages": [
+        "c",
+        "pascal",
+        "modula2",
+        "basic"
+      ],
+      "extension": ".ihx",
+      "optimization": [
+        0,
+        1
+      ],
+      "maxArtifactBytes": 16777216,
+      "runner": null
+    },
+    "stc15w": {
+      "label": "STC15W408AS 8051",
+      "languages": [
+        "c",
+        "pascal"
+      ],
+      "extension": ".ihx",
+      "optimization": [
+        0,
+        1
+      ],
+      "maxArtifactBytes": 16777216,
+      "runner": null,
+      "languageProfiles": {
+        "c": "integer"
+      },
+      "unsupportedLanguages": {
+        "modula2": "Even an empty program exceeds this platform's 8 KiB code limit.",
+        "basic": "Even an END-only program exceeds this platform's 8 KiB code limit."
+      },
+      "limitations": [
+        "C console-library programs can exceed the 8 KiB code limit; qualification uses integer/control-flow fixtures without console output.",
+        "A linked image does not establish available stack/heap or physical-board operation."
+      ]
+    },
+    "stc89": {
+      "label": "STC89C52RC 8051",
+      "languages": [
+        "c",
+        "pascal"
+      ],
+      "extension": ".ihx",
+      "optimization": [
+        0,
+        1
+      ],
+      "maxArtifactBytes": 16777216,
+      "runner": null,
+      "languageProfiles": {
+        "c": "integer"
+      },
+      "unsupportedLanguages": {
+        "modula2": "Even an empty program exceeds this platform's 8 KiB code limit.",
+        "basic": "Even an END-only program exceeds this platform's 8 KiB code limit."
+      },
+      "limitations": [
+        "C console-library programs can exceed the 8 KiB code limit; qualification uses integer/control-flow fixtures without console output.",
+        "A linked image does not establish available stack/heap or physical-board operation."
+      ]
+    },
+    "z80bench": {
+      "label": "Z80 benchmark ROM (8080 instructions)",
+      "languages": [
+        "c",
+        "pascal",
+        "modula2",
+        "basic"
+      ],
+      "extension": ".bin",
+      "optimization": [
+        0,
+        1
+      ],
+      "maxArtifactBytes": 16777216,
+      "runner": null
+    }
+  }
+}

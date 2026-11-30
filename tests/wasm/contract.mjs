@@ -271,7 +271,7 @@ export async function qualify(createCompiler, cases, baseURL) {
             ['pascal-alias-basename-collision', {files: {'main.p': 'program main; begin end.',
                 'main.pas': 'program main; begin end.'}, entrypoints: ['main.p', 'main.pas']}, {}, 'INVALID_REQUEST'],
             ['unsupported-optimization', {...request(cases[0]), optimize: 2}, {}, 'UNSUPPORTED_OPTION'],
-            ['unsupported-target', {...request(cases[0]), target: 'linux386'}, {}, 'UNSUPPORTED_OPTION'],
+            ['unsupported-target', {...request(cases[0]), target: 'unavailable'}, {}, 'UNSUPPORTED_TARGET'],
             ['traversal-input', {...request(cases[0]), files: {'../main.c': 'int main(void){return 0;}'},
                 entrypoints: ['../main.c']}, {}, 'INVALID_REQUEST'],
             ['missing-entrypoint', {...request(cases[0]), entrypoints: ['missing.c']}, {}, 'INVALID_REQUEST'],

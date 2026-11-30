@@ -391,9 +391,19 @@ The main route. Split into small, separately reviewable steps.
   overflow; with less stack it now reaches calloc(1, 1), which fails for
   lack of heap, and malloc then hangs on the exhausted heap. Skipped on
   those parts in CI; the hang is to be looked at.
-  Next: passing arguments in registers needs caller and callee to agree
-  (a calling-convention change across every language runtime), and a
-  dedicated .loi2 for the held top of stack.
+  Fifth round, register arguments: mach/i51/be reads the whole file
+  before emitting, so every call of a procedure that is not exported and
+  whose address is never taken is in view. A frameless leaf with one
+  2-byte argument, all of whose calls are followed by asp 2, takes its
+  argument in R6:R7 (often already there, as the held top of stack) and
+  returns its result there too: the caller neither pushes the argument,
+  nor pops it (asp), nor fetches the result (lfr). inc and dec work on
+  the held value. Exported procedures keep the EM convention, so
+  separately compiled code is unaffected. Sweep: cycles 4.19x SDCC's,
+  size 3.07x.
+  Next: more arguments in registers (R4:R5, idata) for such procedures,
+  and register arguments for non-leaf static procedures; a .loi2 for the
+  held top of stack.
 - **M3.10 Floating point**: separate, after integer qualification. DoD: own
   fixtures; until then floats are documented as unsupported.
 
