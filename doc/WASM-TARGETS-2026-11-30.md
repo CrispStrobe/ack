@@ -20,7 +20,7 @@ native/hosted artifact comparison before this expansion is considered qualified.
 | Platforms | Languages planned for the package | Qualification boundary |
 | --- | --- | --- |
 | `cpm`, `em22`, `emvm`, `linux386`, `linux68k`, `linuxmips`, `linuxppc`, `mcs51`, `minix68k`, `msdos386`, `msdos86`, `osx386`, `osxppc`, `pc86`, `pdpv7`, `stc12`, `stc15`, `z80bench` | C, Pascal, Modula-2, ACK BASIC | Fixed-fixture native/Wasm linking and artifact identity; execution recorded separately |
-| `stc89` | C, Pascal | Integer-only C fixtures; ordinary Pascal console fixtures within the 8,192-byte image limit |
+| `stc89` | C, Pascal | Integer-only C and compact Pascal console fixtures within the 8,192-byte image limit |
 | `stc15w` | C, Pascal | Integer-only C and compact Pascal console fixtures within the 8,185-byte image limit |
 | `rpi` | C, ACK BASIC | VideoCore IV GPU output; not ARM or RP2040 firmware |
 
@@ -101,16 +101,17 @@ fixture on `stc15w`, at both optimization levels: its image needs 8,246 bytes,
 61 bytes beyond that target's 8,185-byte loader limit. The same fixture fits
 `stc89`. The loader correctly rejects the oversized image.
 
-The catalog therefore gives only `stc15w` Pascal an explicit
-`compact-console` qualification profile. It retains the fitting hello fixture
+This first measurement led to an explicit `compact-console` qualification
+profile for `stc15w` Pascal. It retains the fitting hello fixture
 and adds [compact-integers.p](../tests/wasm/pascal/compact-integers.p), which
 exercises a loop, integer multiplication, a function, a procedure with a
 variable parameter, and a checked result before fixed console output. This
 program occupies 7,658 image bytes on `stc15w`, leaving 527 bytes of code
 space in the measured build; its expected output also passes on both native
 EM runners at both optimization levels. The original nested-procedure and
-formatted-integer fixture remains unchanged and required on every other
-advertised Pascal target, including `stc89`.
+formatted-integer fixture remains unchanged. Its use on `stc89` was subsequently
+remeasured after integrating PR #64, as described below; all larger advertised
+Pascal targets still require it.
 
 The [capacity evidence](audit/2026-11-30/wasm-targets/stc15w-pascal-capacity.json)
 preserves the original rejected commands/diagnostics and the compact-program
@@ -118,6 +119,16 @@ probe with their exact source and artifact identities. This profile describes
 tested resource limits, not another Pascal dialect or a guarantee that larger
 programs fit. The updated package must still pass native/hosted comparisons;
 the earlier failed matrix is not a qualification pass.
+
+After the reviewed i51 integration, clean `d19ad9be` reproduced the expected
+capacity risk: the full Pascal integer fixture grows to 8,201 bytes on `stc89`
+and 8,296 on `stc15w`. Both loaders correctly reject those images. The compact
+fixture fits at both optimization levels: 7,609/8,192 bytes on `stc89` and
+7,704/8,185 on `stc15w`. The [combined-source capacity receipt](audit/2026-11-30/wasm-targets/pr64-capacity.json)
+records checksummed Intel HEX decoding, contiguous image ranges, exact source
+and staging identities, accepted fixtures and the rejected full fixtures.
+Both small boards now explicitly advertise the compact Pascal console
+profile. The other 18 Pascal targets retain the ordinary full fixtures.
 
 ### Host-width defects found by the complete matrix
 

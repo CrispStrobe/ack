@@ -335,7 +335,8 @@
       "maxArtifactBytes": 16777216,
       "runner": null,
       "languageProfiles": {
-        "c": "integer"
+        "c": "integer",
+        "pascal": "compact-console"
       },
       "unsupportedLanguages": {
         "modula2": "Even an empty program exceeds this platform's 8 KiB code limit.",
@@ -343,9 +344,10 @@
       },
       "limitations": [
         "C console-library programs can exceed the 8 KiB code limit; qualification uses integer/control-flow fixtures without console output.",
+        "Pascal qualification uses compact console/control-flow fixtures; larger nested-procedure and formatted-integer programs can exceed the 8,192-byte image limit.",
         "A linked image does not establish available stack/heap or physical-board operation."
       ],
-      "note": "8 KiB code limit: the C example uses integer operations without console output; larger library programs may not fit. Modula-2 and BASIC are unavailable."
+      "note": "8,192-byte image limit: C uses integer examples without console output; Pascal uses compact console fixtures. Larger programs may not fit. Modula-2 and BASIC are unavailable."
     },
     "z80bench": {
       "label": "Z80 benchmark ROM (8080 instructions)",

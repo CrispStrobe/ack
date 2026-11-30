@@ -635,7 +635,7 @@ bounded and cancellable; required CI passes before integration.
 
 The [target-expansion report](doc/WASM-TARGETS-2026-11-30.md) records the
 78-pair intended matrix, measured 8 KB MCU restrictions (including the explicit
-STC15W compact Pascal console profile), missing VideoCore language helpers and
+STC89/STC15W compact Pascal console profiles), missing VideoCore language helpers and
 remote recovery/qualification status. Implementation completion above does not
 mark the outstanding matrix or delivery gates complete.
 
