@@ -191,8 +191,9 @@ initialization passes, paired runs and pointer-relocation images. Heap dump/
 restore assumes a compatible contiguous layout and must be qualified. The
 current C EM runner also lacks the argv and named-file operations needed to
 host that compiler; compiling the runner to Wasm alone would not complete the
-route. The bounded probe and feasibility report preserve exact progress and
-remaining dependencies. Algol 68 is not yet advertised.
+route. The [bounded probe and feasibility report](A68-BOOTSTRAP-PROBE-2026-11-30.md)
+preserve exact progress and remaining dependencies, including the first failing
+`cmpdum` compilation. Algol 68 is not yet advertised.
 
 ## Combined qualification gate
 
