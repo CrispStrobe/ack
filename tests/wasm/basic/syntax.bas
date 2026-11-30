@@ -1,0 +1,18 @@
+10 REM Exercise the concurrent BASIC parser fixes without a final newline.
+20 CLEAR
+30 CLEAR 500
+40 CLEAR , 1000
+50 CLEAR ,, 2000
+60 CLEAR 100, 200, 300
+70 X% = 0
+80 GO SUB 200
+90 IF X% <> 7 THEN GO TO 900
+100 GO TO 120
+110 X% = 99
+120 IF X% <> 7 THEN GO TO 900
+130 PRINT "ACK BASIC syntax and EOF ok"
+140 END
+200 X% = X% + 7
+210 RETURN
+900 PRINT "ACK BASIC syntax failed"
+910 END

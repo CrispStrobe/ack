@@ -57,6 +57,7 @@ def cases():
         ("basic", "hello.bas", "main.bas", "ACK wasm BASIC/CPM\n"),
         ("basic", "integers.bas", "main.bas", "BASIC sum= 91 factorial= 720 \n"),
         ("basic", "strings.bas", "main.bas", "ACK wasm BASIC strings ok\n"),
+        ("basic", "syntax.bas", "main.bas", "ACK BASIC syntax and EOF ok\n"),
     ]:
         fixtures.append({"id": language + "-" + Path(basename).stem,
                          "language": language,
