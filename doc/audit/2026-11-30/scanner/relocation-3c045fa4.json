@@ -1,0 +1,468 @@
+{
+  "schemaVersion": 1,
+  "revision": "3c045fa4ad6d38f3aafc1adedbdfa593ac984947",
+  "sourceTree": "aef898922bc9abbcb181a05da19dbae469940aef",
+  "archiveSha256": "73a7c2e357943e2f2e0a020c6ca7cbeb03acfe65237af096e7e5a79d6c2ef5a0",
+  "manifestSha256": "14b28f29c00ba8513fc04bd3f57138aff5124856dc2835e7389c5d7a53bab90c",
+  "host": "Linux-7.0.0-1020-azure-x86_64-with-glibc2.43",
+  "workspace": "/tmp/ack-relocation-o7f0s0li",
+  "stagingHidden": true,
+  "stagingRestored": true,
+  "checks": [
+    {
+      "platform": "linux386",
+      "languageSuffix": "c",
+      "optimization": [],
+      "stage": "executed-output-checked",
+      "compileReturncode": 0,
+      "success": true,
+      "binarySha256": "1d145660df7712ad50b625a8c92bfa66a7014dcbcc3c7174b6ca8014d06bd4de",
+      "binaryPath": "/tmp/ack-relocation-o7f0s0li/work/linux386-c-default",
+      "executionReturncode": 0,
+      "expectedStdout": "ACK smoke ok\n",
+      "actualStdout": "ACK smoke ok\n",
+      "actualStderr": ""
+    },
+    {
+      "platform": "linux386",
+      "languageSuffix": "p",
+      "optimization": [],
+      "stage": "executed-output-checked",
+      "compileReturncode": 0,
+      "success": true,
+      "binarySha256": "d1e1a8d46b0783018748d4dbc2202d79d212d8488f5acba3709ab5871dedbbb7",
+      "binaryPath": "/tmp/ack-relocation-o7f0s0li/work/linux386-p-default",
+      "executionReturncode": 0,
+      "expectedStdout": "ACK smoke ok\n",
+      "actualStdout": "ACK smoke ok\n",
+      "actualStderr": ""
+    },
+    {
+      "platform": "linux386",
+      "languageSuffix": "mod",
+      "optimization": [],
+      "stage": "executed-output-checked",
+      "compileReturncode": 0,
+      "success": true,
+      "binarySha256": "f8ba38102475b3df049c3f6e3191d47729deffee779c2e8e9e7fce526a482c5b",
+      "binaryPath": "/tmp/ack-relocation-o7f0s0li/work/linux386-mod-default",
+      "executionReturncode": 0,
+      "expectedStdout": "ACK smoke ok\n",
+      "actualStdout": "ACK smoke ok\n",
+      "actualStderr": ""
+    },
+    {
+      "platform": "linux386",
+      "languageSuffix": "bas",
+      "optimization": [],
+      "stage": "executed-output-checked",
+      "compileReturncode": 0,
+      "success": true,
+      "binarySha256": "056836a212dc0701dbf6c61c629e169dcedb146fb6187d394fb5f448361d10d8",
+      "binaryPath": "/tmp/ack-relocation-o7f0s0li/work/linux386-bas-default",
+      "executionReturncode": 0,
+      "expectedStdout": "ACK smoke ok\n",
+      "actualStdout": "ACK smoke ok\n",
+      "actualStderr": ""
+    },
+    {
+      "platform": "linux386",
+      "languageSuffix": "c",
+      "optimization": [
+        "-O6"
+      ],
+      "stage": "executed-output-checked",
+      "compileReturncode": 0,
+      "success": true,
+      "binarySha256": "3fca8fc6ad0a0cc9319712c24cc4e7c9e532173a4fce8739a0c3bad20ca8f764",
+      "binaryPath": "/tmp/ack-relocation-o7f0s0li/work/linux386-c-O6",
+      "executionReturncode": 0,
+      "expectedStdout": "ACK smoke ok\n",
+      "actualStdout": "ACK smoke ok\n",
+      "actualStderr": ""
+    },
+    {
+      "platform": "linux386",
+      "languageSuffix": "p",
+      "optimization": [
+        "-O6"
+      ],
+      "stage": "executed-output-checked",
+      "compileReturncode": 0,
+      "success": true,
+      "binarySha256": "8cbd43ff219edc1b5d7613cfb183d32a2ae038d3ef120b182e42c039f8f550ba",
+      "binaryPath": "/tmp/ack-relocation-o7f0s0li/work/linux386-p-O6",
+      "executionReturncode": 0,
+      "expectedStdout": "ACK smoke ok\n",
+      "actualStdout": "ACK smoke ok\n",
+      "actualStderr": ""
+    },
+    {
+      "platform": "linux386",
+      "languageSuffix": "mod",
+      "optimization": [
+        "-O6"
+      ],
+      "stage": "executed-output-checked",
+      "compileReturncode": 0,
+      "success": true,
+      "binarySha256": "c8aaa864fdfc5f996087c6183b040b75fd1922da5ab3ed84cffe658dfcdde910",
+      "binaryPath": "/tmp/ack-relocation-o7f0s0li/work/linux386-mod-O6",
+      "executionReturncode": 0,
+      "expectedStdout": "ACK smoke ok\n",
+      "actualStdout": "ACK smoke ok\n",
+      "actualStderr": ""
+    },
+    {
+      "platform": "linux386",
+      "languageSuffix": "bas",
+      "optimization": [
+        "-O6"
+      ],
+      "stage": "executed-output-checked",
+      "compileReturncode": 0,
+      "success": true,
+      "binarySha256": "2e856dedccea7f8bd47e039c1b268d3e5a68bebd346166ba38dbf4ab0c35583a",
+      "binaryPath": "/tmp/ack-relocation-o7f0s0li/work/linux386-bas-O6",
+      "executionReturncode": 0,
+      "expectedStdout": "ACK smoke ok\n",
+      "actualStdout": "ACK smoke ok\n",
+      "actualStderr": ""
+    },
+    {
+      "platform": "linux68k",
+      "languageSuffix": "c",
+      "optimization": [],
+      "stage": "executed-output-checked",
+      "compileReturncode": 0,
+      "success": true,
+      "binarySha256": "e80c63ca210cbda59bc173eafe295b700e893d6c648ff4139c6db12ad676be6d",
+      "binaryPath": "/tmp/ack-relocation-o7f0s0li/work/linux68k-c-default",
+      "executionReturncode": 0,
+      "expectedStdout": "ACK smoke ok\n",
+      "actualStdout": "ACK smoke ok\n",
+      "actualStderr": ""
+    },
+    {
+      "platform": "linux68k",
+      "languageSuffix": "p",
+      "optimization": [],
+      "stage": "executed-output-checked",
+      "compileReturncode": 0,
+      "success": true,
+      "binarySha256": "0f9673deadfb577143f1000d572e17420c2505d307d9a2308b445335c36c616a",
+      "binaryPath": "/tmp/ack-relocation-o7f0s0li/work/linux68k-p-default",
+      "executionReturncode": 0,
+      "expectedStdout": "ACK smoke ok\n",
+      "actualStdout": "ACK smoke ok\n",
+      "actualStderr": ""
+    },
+    {
+      "platform": "linux68k",
+      "languageSuffix": "mod",
+      "optimization": [],
+      "stage": "executed-output-checked",
+      "compileReturncode": 0,
+      "success": true,
+      "binarySha256": "cd5e817eff491760220cc8e04950340bae501b2587f1e2a23f40856918356189",
+      "binaryPath": "/tmp/ack-relocation-o7f0s0li/work/linux68k-mod-default",
+      "executionReturncode": 0,
+      "expectedStdout": "ACK smoke ok\n",
+      "actualStdout": "ACK smoke ok\n",
+      "actualStderr": ""
+    },
+    {
+      "platform": "linux68k",
+      "languageSuffix": "bas",
+      "optimization": [],
+      "stage": "executed-output-checked",
+      "compileReturncode": 0,
+      "success": true,
+      "binarySha256": "6be426085aa17d2100a8fe260a87b85d1c70cf0611b8d84c6e6bab76f8eedd98",
+      "binaryPath": "/tmp/ack-relocation-o7f0s0li/work/linux68k-bas-default",
+      "executionReturncode": 0,
+      "expectedStdout": "ACK smoke ok\n",
+      "actualStdout": "ACK smoke ok\n",
+      "actualStderr": ""
+    },
+    {
+      "platform": "linux68k",
+      "languageSuffix": "c",
+      "optimization": [
+        "-O6"
+      ],
+      "stage": "executed-output-checked",
+      "compileReturncode": 0,
+      "success": true,
+      "binarySha256": "2b8c52e7cfe11c7b83fdcd345c5073fbe6485364433481e5a8d890969ce490ec",
+      "binaryPath": "/tmp/ack-relocation-o7f0s0li/work/linux68k-c-O6",
+      "executionReturncode": 0,
+      "expectedStdout": "ACK smoke ok\n",
+      "actualStdout": "ACK smoke ok\n",
+      "actualStderr": ""
+    },
+    {
+      "platform": "linux68k",
+      "languageSuffix": "p",
+      "optimization": [
+        "-O6"
+      ],
+      "stage": "executed-output-checked",
+      "compileReturncode": 0,
+      "success": true,
+      "binarySha256": "32d2c0fff8b384b3a40e92b4ed1741da982deced045feba47da411821c9dd2cb",
+      "binaryPath": "/tmp/ack-relocation-o7f0s0li/work/linux68k-p-O6",
+      "executionReturncode": 0,
+      "expectedStdout": "ACK smoke ok\n",
+      "actualStdout": "ACK smoke ok\n",
+      "actualStderr": ""
+    },
+    {
+      "platform": "linux68k",
+      "languageSuffix": "mod",
+      "optimization": [
+        "-O6"
+      ],
+      "stage": "executed-output-checked",
+      "compileReturncode": 0,
+      "success": true,
+      "binarySha256": "3ff579ddd0e4dc18181b4dc8edd2a46b644f04eabcd69c3f779a11604482b3f4",
+      "binaryPath": "/tmp/ack-relocation-o7f0s0li/work/linux68k-mod-O6",
+      "executionReturncode": 0,
+      "expectedStdout": "ACK smoke ok\n",
+      "actualStdout": "ACK smoke ok\n",
+      "actualStderr": ""
+    },
+    {
+      "platform": "linux68k",
+      "languageSuffix": "bas",
+      "optimization": [
+        "-O6"
+      ],
+      "stage": "executed-output-checked",
+      "compileReturncode": 0,
+      "success": true,
+      "binarySha256": "702ef085d9ce59e045452c4d1357ea7ee8f77324b966c993e7f7ce8d68857775",
+      "binaryPath": "/tmp/ack-relocation-o7f0s0li/work/linux68k-bas-O6",
+      "executionReturncode": 0,
+      "expectedStdout": "ACK smoke ok\n",
+      "actualStdout": "ACK smoke ok\n",
+      "actualStderr": ""
+    },
+    {
+      "platform": "msdos86",
+      "languageSuffix": "c",
+      "optimization": [],
+      "stage": "linked",
+      "compileReturncode": 0,
+      "success": true,
+      "binarySha256": "30d642bf5b33fb81d39a0697c4e3ba13c89d74ad54fb204d5b58878c67ab1ac9",
+      "binaryPath": "/tmp/ack-relocation-o7f0s0li/work/msdos86-c-default"
+    },
+    {
+      "platform": "msdos86",
+      "languageSuffix": "p",
+      "optimization": [],
+      "stage": "linked",
+      "compileReturncode": 0,
+      "success": true,
+      "binarySha256": "8e990d624e3493c8f522d7e7918dc2799b8b2216aeca2aff9305c7f3c5197a70",
+      "binaryPath": "/tmp/ack-relocation-o7f0s0li/work/msdos86-p-default"
+    },
+    {
+      "platform": "msdos86",
+      "languageSuffix": "mod",
+      "optimization": [],
+      "stage": "linked",
+      "compileReturncode": 0,
+      "success": true,
+      "binarySha256": "69253beabf0f015d0500f49eaf5e859aca950c45883278a0fc80c8d68c296185",
+      "binaryPath": "/tmp/ack-relocation-o7f0s0li/work/msdos86-mod-default"
+    },
+    {
+      "platform": "msdos86",
+      "languageSuffix": "bas",
+      "optimization": [],
+      "stage": "linked",
+      "compileReturncode": 0,
+      "success": true,
+      "binarySha256": "59a0172d178c66e32d94724c955d06acf20bebeb1e898af27c8b947d15051277",
+      "binaryPath": "/tmp/ack-relocation-o7f0s0li/work/msdos86-bas-default"
+    },
+    {
+      "platform": "msdos86",
+      "languageSuffix": "c",
+      "optimization": [
+        "-O6"
+      ],
+      "stage": "linked",
+      "compileReturncode": 0,
+      "success": true,
+      "binarySha256": "826851d4b0ccc6f0f5f39db83c45686a280e64907a0330c6622a2798b9b2378a",
+      "binaryPath": "/tmp/ack-relocation-o7f0s0li/work/msdos86-c-O6"
+    },
+    {
+      "platform": "msdos86",
+      "languageSuffix": "p",
+      "optimization": [
+        "-O6"
+      ],
+      "stage": "linked",
+      "compileReturncode": 0,
+      "success": true,
+      "binarySha256": "f15a78f402fd9cb8b3fadd7a13fc80655b76670261413a92cd5287aad7175af2",
+      "binaryPath": "/tmp/ack-relocation-o7f0s0li/work/msdos86-p-O6"
+    },
+    {
+      "platform": "msdos86",
+      "languageSuffix": "mod",
+      "optimization": [
+        "-O6"
+      ],
+      "stage": "linked",
+      "compileReturncode": 0,
+      "success": true,
+      "binarySha256": "9c0149b43a3f9857058eee94416954db5c3f0dd58ee3994dd5227f5cd694460a",
+      "binaryPath": "/tmp/ack-relocation-o7f0s0li/work/msdos86-mod-O6"
+    },
+    {
+      "platform": "msdos86",
+      "languageSuffix": "bas",
+      "optimization": [
+        "-O6"
+      ],
+      "stage": "linked",
+      "compileReturncode": 0,
+      "success": true,
+      "binarySha256": "7479db016ce5e38b38a12fb13d3b73c061d01098cc1fbaf08cfe81d38c3d0f9d",
+      "binaryPath": "/tmp/ack-relocation-o7f0s0li/work/msdos86-bas-O6"
+    },
+    {
+      "platform": "cpm",
+      "languageSuffix": "c",
+      "optimization": [],
+      "stage": "linked",
+      "compileReturncode": 0,
+      "success": true,
+      "binarySha256": "18632af1a6413413a3316cf3e42228a4ecf689e50542c68f407f6168782d34a5",
+      "binaryPath": "/tmp/ack-relocation-o7f0s0li/work/cpm-c-default"
+    },
+    {
+      "platform": "cpm",
+      "languageSuffix": "p",
+      "optimization": [],
+      "stage": "linked",
+      "compileReturncode": 0,
+      "success": true,
+      "binarySha256": "bba2f57cd017e7d93e3fd8c93ba4879d0f2f266808fba92a97eb0efff1a058bf",
+      "binaryPath": "/tmp/ack-relocation-o7f0s0li/work/cpm-p-default"
+    },
+    {
+      "platform": "cpm",
+      "languageSuffix": "mod",
+      "optimization": [],
+      "stage": "linked",
+      "compileReturncode": 0,
+      "success": true,
+      "binarySha256": "39005b5e74a7abe6af3a08c6885fd5b899d0c9b60ac3507fcbe6271344fb2ea4",
+      "binaryPath": "/tmp/ack-relocation-o7f0s0li/work/cpm-mod-default"
+    },
+    {
+      "platform": "cpm",
+      "languageSuffix": "bas",
+      "optimization": [],
+      "stage": "linked",
+      "compileReturncode": 0,
+      "success": true,
+      "binarySha256": "4f1c0d3c2780cced7b4faf605f384cf1be41907ba15ddb03dca0f215c3375752",
+      "binaryPath": "/tmp/ack-relocation-o7f0s0li/work/cpm-bas-default"
+    },
+    {
+      "platform": "cpm",
+      "languageSuffix": "c",
+      "optimization": [
+        "-O6"
+      ],
+      "stage": "linked",
+      "compileReturncode": 0,
+      "success": true,
+      "binarySha256": "83da8a0764a15c81fb9728a8e78de860b74581d73db38e6990930673530c0c41",
+      "binaryPath": "/tmp/ack-relocation-o7f0s0li/work/cpm-c-O6"
+    },
+    {
+      "platform": "cpm",
+      "languageSuffix": "p",
+      "optimization": [
+        "-O6"
+      ],
+      "stage": "linked",
+      "compileReturncode": 0,
+      "success": true,
+      "binarySha256": "ee5cc08b10a5651d7e049c62650820da3a31b0fb8cc92f3600ce26b7d199c45c",
+      "binaryPath": "/tmp/ack-relocation-o7f0s0li/work/cpm-p-O6"
+    },
+    {
+      "platform": "cpm",
+      "languageSuffix": "mod",
+      "optimization": [
+        "-O6"
+      ],
+      "stage": "linked",
+      "compileReturncode": 0,
+      "success": true,
+      "binarySha256": "40a1df1cecfa117571fdd7fac8e59f6ace5899049bbc528fd19c2d7f624051a8",
+      "binaryPath": "/tmp/ack-relocation-o7f0s0li/work/cpm-mod-O6"
+    },
+    {
+      "platform": "cpm",
+      "languageSuffix": "bas",
+      "optimization": [
+        "-O6"
+      ],
+      "stage": "linked",
+      "compileReturncode": 0,
+      "success": true,
+      "binarySha256": "425550369b1a18d16cd10ef86f2616be3b87e3631072ef7c9ab5fa2e24d50f6d",
+      "binaryPath": "/tmp/ack-relocation-o7f0s0li/work/cpm-bas-O6"
+    }
+  ],
+  "success": true,
+  "compilerInstallation": {
+    "fileCount": 497,
+    "sha256": "e5c8f0ba2f32aa4e5fff691116b2731daf6023231a206aff8d7964f9c76d9743"
+  },
+  "environment": {
+    "ACKDIR": "/tmp/ack-relocation-o7f0s0li/ack",
+    "TMPDIR": "/tmp/ack-relocation-o7f0s0li/temporary"
+  },
+  "runners": {
+    "linux386": {
+      "version": "qemu-i386 version 10.2.1 (Debian 1:10.2.1+ds-1ubuntu3.3)",
+      "executable": "/usr/bin/qemu-i386",
+      "sha256": "9fbe4659862462e6132ef595cbf16a38e763632dfd9da8ddfc66a60bb6e86c88"
+    },
+    "linux68k": {
+      "version": "qemu-m68k version 10.2.1 (Debian 1:10.2.1+ds-1ubuntu3.3)",
+      "executable": "/usr/bin/qemu-m68k",
+      "sha256": "88aefe9b456a3883483f460ced4feff5dae1563f1476782831bd501c078b1c54"
+    }
+  },
+  "sources": {
+    "c": {
+      "path": "/tmp/ack-relocation-o7f0s0li/work/smoke.c",
+      "sha256": "dbe60dda66774e37a868acc14998224c69c23b2a90ac2d121e986cfcd64cb3a0"
+    },
+    "p": {
+      "path": "/tmp/ack-relocation-o7f0s0li/work/smoke.p",
+      "sha256": "278ffdce7bc33df4cfb7cf1e09191d1a90121639515611fa91beb42fc33caaf2"
+    },
+    "mod": {
+      "path": "/tmp/ack-relocation-o7f0s0li/work/smoke.mod",
+      "sha256": "4cbb7efbe64a9db000296993edc89fe4bdeddc93ba2862bb8faf572c7b382d5e"
+    },
+    "bas": {
+      "path": "/tmp/ack-relocation-o7f0s0li/work/smoke.bas",
+      "sha256": "0bdfdfcfadea5f81154e07ed0fd655f963933dd5ebdf927a1f7b95f7b6ed9dda"
+    }
+  }
+}

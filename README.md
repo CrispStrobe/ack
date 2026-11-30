@@ -3,7 +3,7 @@
 ACK is a **working, native multi-language cross-compiler toolchain** for retro
 and legacy machines. Its C, Pascal, Modula-2, and BASIC frontends share the
 EM intermediate representation, optimizers, machine-code generators, linker
-tools, and target runtimes. This repository actively maintains and extends the
+tools, and target runtimes. This repository extends the
 [original Amsterdam Compiler Kit](https://github.com/davidgiven/ack).
 
 **Available today:** build definitions for 14 target platforms, native
@@ -17,6 +17,7 @@ and new MCU support are **not shipped features**.
 · [foundation audit](doc/AUDIT-2026-11-29.md) ·
 [numerical and host repairs](doc/REPAIRS-2026-11-29.md) ·
 [IEEE constants and signed zero](doc/IEEE-CONSTANTS-2026-11-30.md) ·
+[integer scanner repair](doc/SCANF-INTEGER-FIELDS-2026-11-30.md) ·
 [package/release guide](doc/RELEASING.md)
 
 ## Available capabilities
@@ -238,6 +239,13 @@ compatibility with every modern compiler or interpreter:
 
 Current implementation boundaries include:
 
+- ANSI C integer `scanf` fields stream past the former 512-character cutoff,
+  preserving explicit widths, `%n`, assignment suppression, and the next unread
+  byte. The scanner uses fixed storage and the existing integer conversion
+  routines. The [repair and qualification](doc/SCANF-INTEGER-FIELDS-2026-11-30.md)
+  cover native scanner checks and linux386/linux68k execution at both
+  optimization settings. Floating `scanf` fields retain their separate
+  512-character limit; this is not complete C99 scanning support.
 - `NAN` and `INFINITY` are float-typed compiler constants and can initialize
   static objects with IEEE binary32/binary64 formats. The folder represents
   quiet NaNs and signed infinities explicitly, preserves signed zero, and
@@ -315,9 +323,12 @@ The [roadmap](PLAN.md) distinguishes completed work from future plans:
 
 - **Completed:** M0 reviewed foundation (A1–A3 and B1), release *infrastructure*
   (B2), host filesystem repairs (A5), and A4's decimal-conversion and scoped
-  IEEE/static-value/signed-zero substeps. The
+  IEEE/static-value/signed-zero and integer scanner substeps. The
   [IEEE qualification](doc/IEEE-CONSTANTS-2026-11-30.md#qualification) passed
-  all six workflows at `ed1c6d4c`; A4 remains open for integer/scanner work.
+  all six workflows at `ed1c6d4c`, and the
+  [integer scanner qualification](doc/SCANF-INTEGER-FIELDS-2026-11-30.md#qualification)
+  passed all six at `3c045fa4`. Broader integer and floating parsing work remains
+  open in A4.
 - **Partly qualified:** M1 native distribution (Linux package relocation works;
   other-host installation, reproducible compiler builds, first release and the
   machine-readable capability catalog remain open); M2 language/runtime

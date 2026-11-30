@@ -1,0 +1,27 @@
+Undefined:
+	_strlen
+	___flushbuf
+	_fscanf
+	_vfscanf
+	_fputs
+	___fillbuf
+	_remove
+	_strcat
+	_fclose
+	_fopen
+	_errno
+	_strcpy
+	_sprintf
+	_printf
+	_fseek
+	_memset
+	_strtoull
+	.dvu8
+	.mli8
+	_strtoll
+	.csb4
+	___ctype
+	_strtoul
+	_strtod
+	_strtol
+	.cff4

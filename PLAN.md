@@ -27,6 +27,15 @@ the exact compiler revision and source tree. A4 remains open for integer/scanner
 work. This phase does not close package distribution, fresh DOS/CP/M guest
 execution, interpreter, browser, or hardware qualification.
 
+The [integer scanner follow-up](doc/SCANF-INTEGER-FIELDS-2026-11-30.md)
+removes the hidden 512-character limit for ANSI C integer `scanf` fields,
+preserving explicit widths, counts, suppression, and unread input with bounded
+storage. All six workflows passed at `3c045fa4`, and PR #22 is merged. The
+[qualification record](doc/audit/2026-11-30/scanner/qualification-3c045fa4.json)
+binds those results to the exact source tree. Later concurrent BASIC/MIPS
+changes and README history are being qualified together in the closing
+integration; their results must not be inferred from the earlier candidate.
+
 The [audit ledger](doc/AUDIT-2026-11-29.md) records verified defects, regression
 commands, qualification results, and remaining limitations. Its
 [branch inventory](doc/audit/2026-11-29/branch-inventory.json) preserves the
@@ -155,7 +164,7 @@ reported separately; applicable remote jobs pass at the integrated revision.
 **DoD:** a broken oracle demonstrably fails its job; no unsupported control is
 counted as a pass; a green aggregate cannot hide an omitted required check.
 
-### A4. Close numerical compatibility gaps (P0; decimal and IEEE substeps complete)
+### A4. Close numerical compatibility gaps (P0; scoped decimal, IEEE, and integer scanner repairs complete)
 
 - [x] Repair the decimal halfway case preserved in
   `tests/cuf64/decimal-rounding.c`, then move it into the required passing suite.
@@ -179,9 +188,14 @@ counted as a pass; a green aggregate cannot hide an omitted required check.
   and record limitations. See the
   [qualification report](doc/IEEE-CONSTANTS-2026-11-30.md#qualification) and
   [validation record](doc/audit/2026-11-30/validation.json).
-- [ ] Extend integer-library edge cases after the new parsing/scanning repairs;
-  separately decide how to replace the inherited 512-character numeric scanner
-  limit. Do not infer complete C99 support from `inttypes.h` availability.
+- [x] Remove the inherited 512-character integer `scanf` field limit with
+  streaming collection, explicit-width and `%n` accounting, assignment
+  suppression, and exact unread-byte checks. Cover the long-long and
+  no-long-long paths, incomplete prefixes, and byte-valued string input.
+- [ ] Continue integer-library compatibility edge cases beyond the scoped
+  scanner repair. Separately address the floating scanner's retained
+  512-character limit and runtime decimal parsing; compiler token limits are
+  a separate task. Do not infer complete C99 support from `inttypes.h`.
 
 **DoD:** original minimized failures pass on the supported targets at both
 optimization settings; exact-reference and malformed-input tests pass; behavior
@@ -203,9 +217,12 @@ precision are not added by this substep.
 host, target, optimization, and fixture identities in the
 [qualification report](doc/IEEE-CONSTANTS-2026-11-30.md#qualification) and
 [validation record](doc/audit/2026-11-30/validation.json).
-The decimal and scoped IEEE substeps are complete. The integer/scanner step
-remains open, including the inherited 512-character numeric scanner limit.
-Runtime libc decimal parsing is a separate scope.
+The decimal, scoped IEEE, and scoped integer scanner substeps are complete.
+The [scanner evidence](doc/SCANF-INTEGER-FIELDS-2026-11-30.md) includes 611 failing
+baseline checks, 1,324 passing target checks per execution, native sanitizers
+on actual Linux 32-/64-bit and macOS hosts, and exact package identities.
+Broader integer compatibility, floating field collection, runtime libc decimal
+parsing, and compiler token limits remain separate open work.
 
 ### A5. Handle host filesystem failures predictably (P1)
 

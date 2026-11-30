@@ -1,0 +1,1160 @@
+{
+  "schema": "ack-local-replacement-scanner-target-v1",
+  "created_utc": "2026-11-30T06:57:14.207243+00:00",
+  "scope": "Archived baseline compiler and runtime package; explicit replacement doscan.o and sscanf.o linked before archived libc. This is local target scanner validation, not a fresh compiler/runtime build qualification.",
+  "source_head": "3c045fa4ad6d38f3aafc1adedbdfa593ac984947",
+  "source_tree": "aef898922bc9abbcb181a05da19dbae469940aef",
+  "source_status": "",
+  "package": {
+    "source": {
+      "schemaVersion": 1,
+      "repository": "https://github.com/CrispStrobe/ack",
+      "revision": "6e3daf9a3ee3fc444235ec09b431c84d62f5ef51",
+      "sourceTree": "21f025189a7201666e4d2ee51765782f3f6fc16b",
+      "sourceCommitTime": "2026-11-30T07:40:43+01:00",
+      "host": "linux-x86_64",
+      "version": "6e3daf9a3ee3fc444235ec09b431c84d62f5ef51",
+      "sourceUrl": "https://github.com/CrispStrobe/ack/tree/6e3daf9a3ee3fc444235ec09b431c84d62f5ef51",
+      "qualification": "See the workflows for this exact revision; installed targets are not all execution-qualified."
+    },
+    "manifest": {
+      "schemaVersion": 1,
+      "repository": "https://github.com/CrispStrobe/ack",
+      "revision": "6e3daf9a3ee3fc444235ec09b431c84d62f5ef51",
+      "sourceTree": "21f025189a7201666e4d2ee51765782f3f6fc16b",
+      "sourceCommitTime": "2026-11-30T07:40:43+01:00",
+      "host": "linux-x86_64",
+      "version": "6e3daf9a3ee3fc444235ec09b431c84d62f5ef51",
+      "sourceUrl": "https://github.com/CrispStrobe/ack/tree/6e3daf9a3ee3fc444235ec09b431c84d62f5ef51",
+      "qualification": "See the workflows for this exact revision; installed targets are not all execution-qualified.",
+      "artifact": {
+        "filename": "ack-6e3daf9a3ee3fc444235ec09b431c84d62f5ef51-linux-x86_64.tar.gz",
+        "bytes": 9335561,
+        "sha256": "c5a3cb39af7d88f91438cb5178b6583dddce628c360f3269ee29e9078ce7abbb"
+      }
+    },
+    "manifest_sha256": "3f43e7be33a1f1e86c8697b300d72caf73d5f79cb7865a989146f07ae400ed64",
+    "archive_sha256": "c5a3cb39af7d88f91438cb5178b6583dddce628c360f3269ee29e9078ce7abbb",
+    "provider_zip_sha256": "fb3cbc03ce4b9796b9ae2cd36dab8ea7d1d2b14f19d192e96e68cb78b817158b",
+    "ack_sha256": "b43e16dc6d062fb363cafebba2ed1a9f943c00a51505dc8211ec78654a70f890",
+    "source_json_sha256": "5e2cab7a65a2d12b1e485968e5117b38068a714211a705d00cd30cf784c72268",
+    "libc_sha256": {
+      "linux386": "5a4eb65dc63a393e84cd675f2c59fb831334c4e2606a3f720e3c6569581a178d",
+      "linux68k": "37d05bf45fdc3fd2b7bb69988d61dd03b3d7ffa15338cb28a8332bc3ad6f4407",
+      "msdos86": "643eb0b3cce6c8dd16b39fff585ab719a014f8eae72da83f69195732373f0dd3",
+      "cpm": "ee9ce5482047976f89b97d7e0b77160b07e322001ff34f3d404a3f7ed05ad07e"
+    }
+  },
+  "environment_overrides": {
+    "ACKDIR": "/workspace/scratch/fad37fcb2fd4/ack/.obj/baseline-package/extracted/ack",
+    "TMPDIR": "/workspace/scratch/fad37fcb2fd4/ack/.obj/scanner-target-local/tmp"
+  },
+  "emulators": {
+    "linux386": {
+      "executable": "/workspace/scratch/fad37fcb2fd4/ack/.obj/host-tools/usr/bin/qemu-i386",
+      "sha256": "3378bb95493e33dc6cb215a8d89c4aeb58d12201b817413a4c0449ffa5abb443",
+      "version": "qemu-i386 version 10.0.13 (Debian 1:10.0.13+ds-0+deb13u1)\nCopyright (c) 2003-2025 Fabrice Bellard and the QEMU Project developers\n"
+    },
+    "linux68k": {
+      "executable": "/workspace/scratch/fad37fcb2fd4/ack/.obj/host-tools/usr/bin/qemu-m68k",
+      "sha256": "fa4bfd33554d6aaf2243358ff63b550380b4e938c52148a3bb7d576661df1ba9",
+      "version": "qemu-m68k version 10.0.13 (Debian 1:10.0.13+ds-0+deb13u1)\nCopyright (c) 2003-2025 Fabrice Bellard and the QEMU Project developers\n"
+    }
+  },
+  "sources": {
+    "doscan": {
+      "repository_path": "lang/cem/libcc.ansi/core/scanf/doscan.c",
+      "sha256": "f32ecc0509aa77de88a6e30d58f29d2c76d2df23e4c9ebb866235479d1b11262",
+      "snapshot": ".obj/scanner-target-local/sources/doscan.c",
+      "git_blob_at_head": "ca033c188f719e76f6f67b6b0e9af07b5a5a00e9"
+    },
+    "sscanf": {
+      "repository_path": "lang/cem/libcc.ansi/core/scanf/sscanf.c",
+      "sha256": "d561d42f286d37204bc3b288f0a036a306130740f1a9b50e6bcc95719ee6b3eb",
+      "snapshot": ".obj/scanner-target-local/sources/sscanf.c",
+      "git_blob_at_head": "6e600ce21d6a7fcc2622fb46bb695b4d96d6e236"
+    },
+    "doscan-header": {
+      "repository_path": "lang/cem/libcc.ansi/core/scanf/doscan.h",
+      "sha256": "d330c769588e33545b45df85e0dce68f3bc246de3e290d16e7f349343593702a",
+      "snapshot": ".obj/scanner-target-local/sources/doscan.h",
+      "git_blob_at_head": "fa88144f62e9ed8d239863a339c01c2845476ad1"
+    },
+    "full": {
+      "repository_path": "tests/inttypes/scanf-fields.c",
+      "sha256": "05521696a17c4fe1be5b1a84b94376fe171cad6d02f0b962f37781b62dfa46fe",
+      "snapshot": ".obj/scanner-target-local/sources/scanf-fields.c",
+      "git_blob_at_head": "1f55218160ecfdf225a85edaf9042b9075ecd1e7"
+    },
+    "minimal": {
+      "repository_path": "doc/audit/2026-11-30/scanner/minimal.c",
+      "sha256": "7fec60255f86331d914135e09d2ccf0fedf6ea4474c1421efd727b80894f2bc3",
+      "snapshot": ".obj/scanner-target-local/sources/minimal.c",
+      "git_blob_at_head": "61ec3e3ea61ccf23adb5806ef3ce589431be02d9"
+    }
+  },
+  "cells": [
+    {
+      "platform": "linux386",
+      "optimization": "default",
+      "flags": [
+        "-mlinux386",
+        "-ansi"
+      ],
+      "objects": {
+        "doscan": {
+          "compile": {
+            "argv": [
+              "/workspace/scratch/fad37fcb2fd4/ack/.obj/baseline-package/extracted/ack/bin/ack",
+              "-mlinux386",
+              "-ansi",
+              "-c",
+              "-o",
+              "/workspace/scratch/fad37fcb2fd4/ack/.obj/scanner-target-local/linux386/default/doscan.o",
+              "/workspace/scratch/fad37fcb2fd4/ack/.obj/scanner-target-local/sources/doscan.c"
+            ],
+            "cwd": "/workspace/scratch/fad37fcb2fd4/ack/.obj/scanner-target-local/linux386/default",
+            "timeout_seconds": 60,
+            "timed_out": false,
+            "exit_status": 0,
+            "elapsed_seconds": 0.013613,
+            "stdout": "",
+            "stderr": "",
+            "stdout_file": ".obj/scanner-target-local/linux386/default/doscan-compile.stdout",
+            "stderr_file": ".obj/scanner-target-local/linux386/default/doscan-compile.stderr",
+            "stdout_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+            "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+          },
+          "sha256": "88bc733ee750f784b48bf4f2f1190ca365646d8e75dacd15e64194be90004c7b"
+        },
+        "sscanf": {
+          "compile": {
+            "argv": [
+              "/workspace/scratch/fad37fcb2fd4/ack/.obj/baseline-package/extracted/ack/bin/ack",
+              "-mlinux386",
+              "-ansi",
+              "-c",
+              "-o",
+              "/workspace/scratch/fad37fcb2fd4/ack/.obj/scanner-target-local/linux386/default/sscanf.o",
+              "/workspace/scratch/fad37fcb2fd4/ack/.obj/scanner-target-local/sources/sscanf.c"
+            ],
+            "cwd": "/workspace/scratch/fad37fcb2fd4/ack/.obj/scanner-target-local/linux386/default",
+            "timeout_seconds": 60,
+            "timed_out": false,
+            "exit_status": 0,
+            "elapsed_seconds": 0.008102,
+            "stdout": "",
+            "stderr": "",
+            "stdout_file": ".obj/scanner-target-local/linux386/default/sscanf-compile.stdout",
+            "stderr_file": ".obj/scanner-target-local/linux386/default/sscanf-compile.stderr",
+            "stdout_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+            "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+          },
+          "sha256": "9c7f26cfac134391698f5b6d9b46f2ad03a8102faa780a4e2fc93998b1f825e2"
+        },
+        "full": {
+          "compile": {
+            "argv": [
+              "/workspace/scratch/fad37fcb2fd4/ack/.obj/baseline-package/extracted/ack/bin/ack",
+              "-mlinux386",
+              "-ansi",
+              "-c",
+              "-o",
+              "/workspace/scratch/fad37fcb2fd4/ack/.obj/scanner-target-local/linux386/default/full.o",
+              "/workspace/scratch/fad37fcb2fd4/ack/.obj/scanner-target-local/sources/scanf-fields.c"
+            ],
+            "cwd": "/workspace/scratch/fad37fcb2fd4/ack/.obj/scanner-target-local/linux386/default",
+            "timeout_seconds": 60,
+            "timed_out": false,
+            "exit_status": 0,
+            "elapsed_seconds": 0.017325,
+            "stdout": "",
+            "stderr": "",
+            "stdout_file": ".obj/scanner-target-local/linux386/default/full-compile.stdout",
+            "stderr_file": ".obj/scanner-target-local/linux386/default/full-compile.stderr",
+            "stdout_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+            "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+          },
+          "sha256": "c4178869f800999773aa6b6cf6f085126c7591e1c00421109796d6e30dc0b7d2"
+        },
+        "minimal": {
+          "compile": {
+            "argv": [
+              "/workspace/scratch/fad37fcb2fd4/ack/.obj/baseline-package/extracted/ack/bin/ack",
+              "-mlinux386",
+              "-ansi",
+              "-Dack_test_scan=sscanf",
+              "-c",
+              "-o",
+              "/workspace/scratch/fad37fcb2fd4/ack/.obj/scanner-target-local/linux386/default/minimal.o",
+              "/workspace/scratch/fad37fcb2fd4/ack/.obj/scanner-target-local/sources/minimal.c"
+            ],
+            "cwd": "/workspace/scratch/fad37fcb2fd4/ack/.obj/scanner-target-local/linux386/default",
+            "timeout_seconds": 60,
+            "timed_out": false,
+            "exit_status": 0,
+            "elapsed_seconds": 0.008043,
+            "stdout": "",
+            "stderr": "",
+            "stdout_file": ".obj/scanner-target-local/linux386/default/minimal-compile.stdout",
+            "stderr_file": ".obj/scanner-target-local/linux386/default/minimal-compile.stderr",
+            "stdout_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+            "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+          },
+          "sha256": "deaf907afafeddf5b0162e5e5d2dc0ee2a57af16995dc20e2319cdd593279be7"
+        }
+      },
+      "executables": {
+        "candidate-full": {
+          "replacement_objects": true,
+          "link": {
+            "argv": [
+              "/workspace/scratch/fad37fcb2fd4/ack/.obj/baseline-package/extracted/ack/bin/ack",
+              "-mlinux386",
+              "-ansi",
+              "-o",
+              "/workspace/scratch/fad37fcb2fd4/ack/.obj/scanner-target-local/linux386/default/candidate-full",
+              "/workspace/scratch/fad37fcb2fd4/ack/.obj/scanner-target-local/sources/scanf-fields.c",
+              "/workspace/scratch/fad37fcb2fd4/ack/.obj/scanner-target-local/linux386/default/doscan.o",
+              "/workspace/scratch/fad37fcb2fd4/ack/.obj/scanner-target-local/linux386/default/sscanf.o"
+            ],
+            "cwd": "/workspace/scratch/fad37fcb2fd4/ack/.obj/scanner-target-local/linux386/default",
+            "timeout_seconds": 60,
+            "timed_out": false,
+            "exit_status": 0,
+            "elapsed_seconds": 0.018547,
+            "stdout": "",
+            "stderr": "",
+            "stdout_file": ".obj/scanner-target-local/linux386/default/candidate-full-link.stdout",
+            "stderr_file": ".obj/scanner-target-local/linux386/default/candidate-full-link.stderr",
+            "stdout_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+            "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+          },
+          "binary_sha256": "ce758923fd3fd4d9de5f32eb24481cad2bc0e5a7e8e6ead334a21e6cef7b7cb1",
+          "binary_bytes": 53329,
+          "run": {
+            "argv": [
+              "/workspace/scratch/fad37fcb2fd4/ack/.obj/host-tools/usr/bin/qemu-i386",
+              "/workspace/scratch/fad37fcb2fd4/ack/.obj/scanner-target-local/linux386/default/candidate-full"
+            ],
+            "cwd": "/workspace/scratch/fad37fcb2fd4/ack/.obj/scanner-target-local/linux386/default",
+            "timeout_seconds": 30,
+            "timed_out": false,
+            "exit_status": 0,
+            "elapsed_seconds": 0.033525,
+            "stdout": "ACK integer scanf fields: 1324 checks passed\n",
+            "stderr": "",
+            "stdout_file": ".obj/scanner-target-local/linux386/default/candidate-full-run.stdout",
+            "stderr_file": ".obj/scanner-target-local/linux386/default/candidate-full-run.stderr",
+            "stdout_sha256": "ec08182bbf60f268c2be01cd3865e6cb38440a703e1a4bf32337653fe88c275f",
+            "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+          },
+          "expected_status": 0,
+          "expected_stdout": "ACK integer scanf fields: 1324 checks passed\n",
+          "oracle_passed": true
+        },
+        "baseline-full": {
+          "replacement_objects": false,
+          "link": {
+            "argv": [
+              "/workspace/scratch/fad37fcb2fd4/ack/.obj/baseline-package/extracted/ack/bin/ack",
+              "-mlinux386",
+              "-ansi",
+              "-o",
+              "/workspace/scratch/fad37fcb2fd4/ack/.obj/scanner-target-local/linux386/default/baseline-full",
+              "/workspace/scratch/fad37fcb2fd4/ack/.obj/scanner-target-local/sources/scanf-fields.c"
+            ],
+            "cwd": "/workspace/scratch/fad37fcb2fd4/ack/.obj/scanner-target-local/linux386/default",
+            "timeout_seconds": 60,
+            "timed_out": false,
+            "exit_status": 0,
+            "elapsed_seconds": 0.020445,
+            "stdout": "",
+            "stderr": "",
+            "stdout_file": ".obj/scanner-target-local/linux386/default/baseline-full-link.stdout",
+            "stderr_file": ".obj/scanner-target-local/linux386/default/baseline-full-link.stderr",
+            "stdout_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+            "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+          },
+          "binary_sha256": "a6a2d1960328d7a8b5ab46a1f724016af2c2b3e20d6c1ba44efa93b957e2ef52",
+          "binary_bytes": 51960,
+          "run": {
+            "argv": [
+              "/workspace/scratch/fad37fcb2fd4/ack/.obj/host-tools/usr/bin/qemu-i386",
+              "/workspace/scratch/fad37fcb2fd4/ack/.obj/scanner-target-local/linux386/default/baseline-full"
+            ],
+            "cwd": "/workspace/scratch/fad37fcb2fd4/ack/.obj/scanner-target-local/linux386/default",
+            "timeout_seconds": 30,
+            "timed_out": false,
+            "exit_status": 1,
+            "elapsed_seconds": 0.02308,
+            "stdout": "FAIL integer scanf fields: string case 31 line 129\nFAIL integer scanf fields: string case 31 line 130\nFAIL integer scanf fields: string case 31 line 131\nFAIL integer scanf fields: string case 36 line 129\nFAIL integer scanf fields: string case 36 line 130\nFAIL integer scanf fields: string case 36 line 131\nFAIL integer scanf fields: string case 37 line 129\nFAIL integer scanf fields: string case 37 line 130\nFAIL integer scanf fields: string case 37 line 131\nFAIL integer scanf fields: string case 39 line 129\nFAIL integer scanf fields: string case 39 line 130\nFAIL integer scanf fields: string case 39 line 131\nFAIL integer scanf fields: string case 41 line 129\nFAIL integer scanf fields: string case 41 line 130\nFAIL integer scanf fields: string case 41 line 131\nFAIL integer scanf fields: string case 42 line 129\nACK integer scanf fields: 611 failures in 1324 checks\n",
+            "stderr": "",
+            "stdout_file": ".obj/scanner-target-local/linux386/default/baseline-full-run.stdout",
+            "stderr_file": ".obj/scanner-target-local/linux386/default/baseline-full-run.stderr",
+            "stdout_sha256": "75c15a1955d6cbba836877575323d1ec0a8067ce0c9e9bcba81f39a11f7fb689",
+            "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+          },
+          "expected_status": 1,
+          "expected_stdout": null,
+          "oracle_passed": true
+        },
+        "baseline-minimal": {
+          "replacement_objects": false,
+          "link": {
+            "argv": [
+              "/workspace/scratch/fad37fcb2fd4/ack/.obj/baseline-package/extracted/ack/bin/ack",
+              "-mlinux386",
+              "-ansi",
+              "-Dack_test_scan=sscanf",
+              "-o",
+              "/workspace/scratch/fad37fcb2fd4/ack/.obj/scanner-target-local/linux386/default/baseline-minimal",
+              "/workspace/scratch/fad37fcb2fd4/ack/.obj/scanner-target-local/sources/minimal.c"
+            ],
+            "cwd": "/workspace/scratch/fad37fcb2fd4/ack/.obj/scanner-target-local/linux386/default",
+            "timeout_seconds": 60,
+            "timed_out": false,
+            "exit_status": 0,
+            "elapsed_seconds": 0.011083,
+            "stdout": "",
+            "stderr": "",
+            "stdout_file": ".obj/scanner-target-local/linux386/default/baseline-minimal-link.stdout",
+            "stderr_file": ".obj/scanner-target-local/linux386/default/baseline-minimal-link.stderr",
+            "stdout_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+            "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+          },
+          "binary_sha256": "f2943b4c371f3767da906e6a41cc128bdce03f8d2a941352aae9294feb6e7cdb",
+          "binary_bytes": 24188,
+          "run": {
+            "argv": [
+              "/workspace/scratch/fad37fcb2fd4/ack/.obj/host-tools/usr/bin/qemu-i386",
+              "/workspace/scratch/fad37fcb2fd4/ack/.obj/scanner-target-local/linux386/default/baseline-minimal"
+            ],
+            "cwd": "/workspace/scratch/fad37fcb2fd4/ack/.obj/scanner-target-local/linux386/default",
+            "timeout_seconds": 30,
+            "timed_out": false,
+            "exit_status": 1,
+            "elapsed_seconds": 0.004126,
+            "stdout": "result=2 value=0 count=512 next=0\n",
+            "stderr": "",
+            "stdout_file": ".obj/scanner-target-local/linux386/default/baseline-minimal-run.stdout",
+            "stderr_file": ".obj/scanner-target-local/linux386/default/baseline-minimal-run.stderr",
+            "stdout_sha256": "7a42d0b0ddab70799028d4af803461cca8b8d56a84cf12d0c71b6766c9bddc5f",
+            "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+          },
+          "expected_status": 1,
+          "expected_stdout": "result=2 value=0 count=512 next=0\n",
+          "oracle_passed": true
+        },
+        "candidate-minimal": {
+          "replacement_objects": true,
+          "link": {
+            "argv": [
+              "/workspace/scratch/fad37fcb2fd4/ack/.obj/baseline-package/extracted/ack/bin/ack",
+              "-mlinux386",
+              "-ansi",
+              "-Dack_test_scan=sscanf",
+              "-o",
+              "/workspace/scratch/fad37fcb2fd4/ack/.obj/scanner-target-local/linux386/default/candidate-minimal",
+              "/workspace/scratch/fad37fcb2fd4/ack/.obj/scanner-target-local/sources/minimal.c",
+              "/workspace/scratch/fad37fcb2fd4/ack/.obj/scanner-target-local/linux386/default/doscan.o",
+              "/workspace/scratch/fad37fcb2fd4/ack/.obj/scanner-target-local/linux386/default/sscanf.o"
+            ],
+            "cwd": "/workspace/scratch/fad37fcb2fd4/ack/.obj/scanner-target-local/linux386/default",
+            "timeout_seconds": 60,
+            "timed_out": false,
+            "exit_status": 0,
+            "elapsed_seconds": 0.010158,
+            "stdout": "",
+            "stderr": "",
+            "stdout_file": ".obj/scanner-target-local/linux386/default/candidate-minimal-link.stdout",
+            "stderr_file": ".obj/scanner-target-local/linux386/default/candidate-minimal-link.stderr",
+            "stdout_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+            "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+          },
+          "binary_sha256": "4b66f350f1b022cbd830b7494ffd1bfc51e26798dfeca800b85e74c34f5357a5",
+          "binary_bytes": 25557,
+          "run": {
+            "argv": [
+              "/workspace/scratch/fad37fcb2fd4/ack/.obj/host-tools/usr/bin/qemu-i386",
+              "/workspace/scratch/fad37fcb2fd4/ack/.obj/scanner-target-local/linux386/default/candidate-minimal"
+            ],
+            "cwd": "/workspace/scratch/fad37fcb2fd4/ack/.obj/scanner-target-local/linux386/default",
+            "timeout_seconds": 30,
+            "timed_out": false,
+            "exit_status": 0,
+            "elapsed_seconds": 0.005124,
+            "stdout": "result=2 value=1 count=601 next=Z\n",
+            "stderr": "",
+            "stdout_file": ".obj/scanner-target-local/linux386/default/candidate-minimal-run.stdout",
+            "stderr_file": ".obj/scanner-target-local/linux386/default/candidate-minimal-run.stderr",
+            "stdout_sha256": "3c0e1b8aa2314047e795d44dc783b3feae6d069b12775a8e50956f06dccfc66a",
+            "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+          },
+          "expected_status": 0,
+          "expected_stdout": "result=2 value=1 count=601 next=Z\n",
+          "oracle_passed": true
+        }
+      }
+    },
+    {
+      "platform": "linux386",
+      "optimization": "O6",
+      "flags": [
+        "-mlinux386",
+        "-ansi",
+        "-O6"
+      ],
+      "objects": {
+        "doscan": {
+          "compile": {
+            "argv": [
+              "/workspace/scratch/fad37fcb2fd4/ack/.obj/baseline-package/extracted/ack/bin/ack",
+              "-mlinux386",
+              "-ansi",
+              "-O6",
+              "-c",
+              "-o",
+              "/workspace/scratch/fad37fcb2fd4/ack/.obj/scanner-target-local/linux386/O6/doscan.o",
+              "/workspace/scratch/fad37fcb2fd4/ack/.obj/scanner-target-local/sources/doscan.c"
+            ],
+            "cwd": "/workspace/scratch/fad37fcb2fd4/ack/.obj/scanner-target-local/linux386/O6",
+            "timeout_seconds": 60,
+            "timed_out": false,
+            "exit_status": 0,
+            "elapsed_seconds": 0.083446,
+            "stdout": "",
+            "stderr": "",
+            "stdout_file": ".obj/scanner-target-local/linux386/O6/doscan-compile.stdout",
+            "stderr_file": ".obj/scanner-target-local/linux386/O6/doscan-compile.stderr",
+            "stdout_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+            "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+          },
+          "sha256": "dfed66160155e939bbf309bda704a7a325ddb28b9f92f50b58146d319056ea29"
+        },
+        "sscanf": {
+          "compile": {
+            "argv": [
+              "/workspace/scratch/fad37fcb2fd4/ack/.obj/baseline-package/extracted/ack/bin/ack",
+              "-mlinux386",
+              "-ansi",
+              "-O6",
+              "-c",
+              "-o",
+              "/workspace/scratch/fad37fcb2fd4/ack/.obj/scanner-target-local/linux386/O6/sscanf.o",
+              "/workspace/scratch/fad37fcb2fd4/ack/.obj/scanner-target-local/sources/sscanf.c"
+            ],
+            "cwd": "/workspace/scratch/fad37fcb2fd4/ack/.obj/scanner-target-local/linux386/O6",
+            "timeout_seconds": 60,
+            "timed_out": false,
+            "exit_status": 0,
+            "elapsed_seconds": 0.028681,
+            "stdout": "",
+            "stderr": "",
+            "stdout_file": ".obj/scanner-target-local/linux386/O6/sscanf-compile.stdout",
+            "stderr_file": ".obj/scanner-target-local/linux386/O6/sscanf-compile.stderr",
+            "stdout_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+            "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+          },
+          "sha256": "1e0c6ef3afe5a188af91feaa6bf5715f17f325b02f01bfc728984011101f0243"
+        },
+        "full": {
+          "compile": {
+            "argv": [
+              "/workspace/scratch/fad37fcb2fd4/ack/.obj/baseline-package/extracted/ack/bin/ack",
+              "-mlinux386",
+              "-ansi",
+              "-O6",
+              "-c",
+              "-o",
+              "/workspace/scratch/fad37fcb2fd4/ack/.obj/scanner-target-local/linux386/O6/full.o",
+              "/workspace/scratch/fad37fcb2fd4/ack/.obj/scanner-target-local/sources/scanf-fields.c"
+            ],
+            "cwd": "/workspace/scratch/fad37fcb2fd4/ack/.obj/scanner-target-local/linux386/O6",
+            "timeout_seconds": 60,
+            "timed_out": false,
+            "exit_status": 0,
+            "elapsed_seconds": 0.05265,
+            "stdout": "",
+            "stderr": "",
+            "stdout_file": ".obj/scanner-target-local/linux386/O6/full-compile.stdout",
+            "stderr_file": ".obj/scanner-target-local/linux386/O6/full-compile.stderr",
+            "stdout_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+            "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+          },
+          "sha256": "58e9e97346e2a224f187d21b5f5a0ae1ff791ddfe324364537867e887c78ce6e"
+        }
+      },
+      "executables": {
+        "candidate-full": {
+          "replacement_objects": true,
+          "link": {
+            "argv": [
+              "/workspace/scratch/fad37fcb2fd4/ack/.obj/baseline-package/extracted/ack/bin/ack",
+              "-mlinux386",
+              "-ansi",
+              "-O6",
+              "-o",
+              "/workspace/scratch/fad37fcb2fd4/ack/.obj/scanner-target-local/linux386/O6/candidate-full",
+              "/workspace/scratch/fad37fcb2fd4/ack/.obj/scanner-target-local/sources/scanf-fields.c",
+              "/workspace/scratch/fad37fcb2fd4/ack/.obj/scanner-target-local/linux386/O6/doscan.o",
+              "/workspace/scratch/fad37fcb2fd4/ack/.obj/scanner-target-local/linux386/O6/sscanf.o"
+            ],
+            "cwd": "/workspace/scratch/fad37fcb2fd4/ack/.obj/scanner-target-local/linux386/O6",
+            "timeout_seconds": 60,
+            "timed_out": false,
+            "exit_status": 0,
+            "elapsed_seconds": 0.052805,
+            "stdout": "",
+            "stderr": "",
+            "stdout_file": ".obj/scanner-target-local/linux386/O6/candidate-full-link.stdout",
+            "stderr_file": ".obj/scanner-target-local/linux386/O6/candidate-full-link.stderr",
+            "stdout_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+            "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+          },
+          "binary_sha256": "78d2555c69ea89a5476ccd62830a21d31e3a59512d54d439024ded38e94ab0d4",
+          "binary_bytes": 67339,
+          "run": {
+            "argv": [
+              "/workspace/scratch/fad37fcb2fd4/ack/.obj/host-tools/usr/bin/qemu-i386",
+              "/workspace/scratch/fad37fcb2fd4/ack/.obj/scanner-target-local/linux386/O6/candidate-full"
+            ],
+            "cwd": "/workspace/scratch/fad37fcb2fd4/ack/.obj/scanner-target-local/linux386/O6",
+            "timeout_seconds": 30,
+            "timed_out": false,
+            "exit_status": 0,
+            "elapsed_seconds": 0.030602,
+            "stdout": "ACK integer scanf fields: 1324 checks passed\n",
+            "stderr": "",
+            "stdout_file": ".obj/scanner-target-local/linux386/O6/candidate-full-run.stdout",
+            "stderr_file": ".obj/scanner-target-local/linux386/O6/candidate-full-run.stderr",
+            "stdout_sha256": "ec08182bbf60f268c2be01cd3865e6cb38440a703e1a4bf32337653fe88c275f",
+            "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+          },
+          "expected_status": 0,
+          "expected_stdout": "ACK integer scanf fields: 1324 checks passed\n",
+          "oracle_passed": true
+        }
+      }
+    },
+    {
+      "platform": "linux68k",
+      "optimization": "default",
+      "flags": [
+        "-mlinux68k",
+        "-ansi"
+      ],
+      "objects": {
+        "doscan": {
+          "compile": {
+            "argv": [
+              "/workspace/scratch/fad37fcb2fd4/ack/.obj/baseline-package/extracted/ack/bin/ack",
+              "-mlinux68k",
+              "-ansi",
+              "-c",
+              "-o",
+              "/workspace/scratch/fad37fcb2fd4/ack/.obj/scanner-target-local/linux68k/default/doscan.o",
+              "/workspace/scratch/fad37fcb2fd4/ack/.obj/scanner-target-local/sources/doscan.c"
+            ],
+            "cwd": "/workspace/scratch/fad37fcb2fd4/ack/.obj/scanner-target-local/linux68k/default",
+            "timeout_seconds": 60,
+            "timed_out": false,
+            "exit_status": 0,
+            "elapsed_seconds": 0.015228,
+            "stdout": "",
+            "stderr": "",
+            "stdout_file": ".obj/scanner-target-local/linux68k/default/doscan-compile.stdout",
+            "stderr_file": ".obj/scanner-target-local/linux68k/default/doscan-compile.stderr",
+            "stdout_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+            "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+          },
+          "sha256": "f4b833071a2a95cfac027bbccf98f7d85e31207a6f5ff8813295251ed76c4a76"
+        },
+        "sscanf": {
+          "compile": {
+            "argv": [
+              "/workspace/scratch/fad37fcb2fd4/ack/.obj/baseline-package/extracted/ack/bin/ack",
+              "-mlinux68k",
+              "-ansi",
+              "-c",
+              "-o",
+              "/workspace/scratch/fad37fcb2fd4/ack/.obj/scanner-target-local/linux68k/default/sscanf.o",
+              "/workspace/scratch/fad37fcb2fd4/ack/.obj/scanner-target-local/sources/sscanf.c"
+            ],
+            "cwd": "/workspace/scratch/fad37fcb2fd4/ack/.obj/scanner-target-local/linux68k/default",
+            "timeout_seconds": 60,
+            "timed_out": false,
+            "exit_status": 0,
+            "elapsed_seconds": 0.008225,
+            "stdout": "",
+            "stderr": "",
+            "stdout_file": ".obj/scanner-target-local/linux68k/default/sscanf-compile.stdout",
+            "stderr_file": ".obj/scanner-target-local/linux68k/default/sscanf-compile.stderr",
+            "stdout_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+            "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+          },
+          "sha256": "c308c7ecde567e29b0467ebb8a7020e11fc6d77e9d87e3b800c4578105fa11e4"
+        },
+        "full": {
+          "compile": {
+            "argv": [
+              "/workspace/scratch/fad37fcb2fd4/ack/.obj/baseline-package/extracted/ack/bin/ack",
+              "-mlinux68k",
+              "-ansi",
+              "-c",
+              "-o",
+              "/workspace/scratch/fad37fcb2fd4/ack/.obj/scanner-target-local/linux68k/default/full.o",
+              "/workspace/scratch/fad37fcb2fd4/ack/.obj/scanner-target-local/sources/scanf-fields.c"
+            ],
+            "cwd": "/workspace/scratch/fad37fcb2fd4/ack/.obj/scanner-target-local/linux68k/default",
+            "timeout_seconds": 60,
+            "timed_out": false,
+            "exit_status": 0,
+            "elapsed_seconds": 0.01664,
+            "stdout": "",
+            "stderr": "",
+            "stdout_file": ".obj/scanner-target-local/linux68k/default/full-compile.stdout",
+            "stderr_file": ".obj/scanner-target-local/linux68k/default/full-compile.stderr",
+            "stdout_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+            "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+          },
+          "sha256": "ab0171c40876eb3133ea4e0dcb54860e86146e6c9e4d6257852427687fb1ce88"
+        },
+        "minimal": {
+          "compile": {
+            "argv": [
+              "/workspace/scratch/fad37fcb2fd4/ack/.obj/baseline-package/extracted/ack/bin/ack",
+              "-mlinux68k",
+              "-ansi",
+              "-Dack_test_scan=sscanf",
+              "-c",
+              "-o",
+              "/workspace/scratch/fad37fcb2fd4/ack/.obj/scanner-target-local/linux68k/default/minimal.o",
+              "/workspace/scratch/fad37fcb2fd4/ack/.obj/scanner-target-local/sources/minimal.c"
+            ],
+            "cwd": "/workspace/scratch/fad37fcb2fd4/ack/.obj/scanner-target-local/linux68k/default",
+            "timeout_seconds": 60,
+            "timed_out": false,
+            "exit_status": 0,
+            "elapsed_seconds": 0.007962,
+            "stdout": "",
+            "stderr": "",
+            "stdout_file": ".obj/scanner-target-local/linux68k/default/minimal-compile.stdout",
+            "stderr_file": ".obj/scanner-target-local/linux68k/default/minimal-compile.stderr",
+            "stdout_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+            "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+          },
+          "sha256": "a2d5b2f23a96ffe2e512c5ae81da1276aac86999be3959b0465f7cef1380f29a"
+        }
+      },
+      "executables": {
+        "candidate-full": {
+          "replacement_objects": true,
+          "link": {
+            "argv": [
+              "/workspace/scratch/fad37fcb2fd4/ack/.obj/baseline-package/extracted/ack/bin/ack",
+              "-mlinux68k",
+              "-ansi",
+              "-o",
+              "/workspace/scratch/fad37fcb2fd4/ack/.obj/scanner-target-local/linux68k/default/candidate-full",
+              "/workspace/scratch/fad37fcb2fd4/ack/.obj/scanner-target-local/sources/scanf-fields.c",
+              "/workspace/scratch/fad37fcb2fd4/ack/.obj/scanner-target-local/linux68k/default/doscan.o",
+              "/workspace/scratch/fad37fcb2fd4/ack/.obj/scanner-target-local/linux68k/default/sscanf.o"
+            ],
+            "cwd": "/workspace/scratch/fad37fcb2fd4/ack/.obj/scanner-target-local/linux68k/default",
+            "timeout_seconds": 60,
+            "timed_out": false,
+            "exit_status": 0,
+            "elapsed_seconds": 0.019015,
+            "stdout": "",
+            "stderr": "",
+            "stdout_file": ".obj/scanner-target-local/linux68k/default/candidate-full-link.stdout",
+            "stderr_file": ".obj/scanner-target-local/linux68k/default/candidate-full-link.stderr",
+            "stdout_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+            "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+          },
+          "binary_sha256": "a74365a520c792d63fa6c2c72dbe8dc563e88c8d4503ce63dfed4603eff96ecc",
+          "binary_bytes": 57233,
+          "run": {
+            "argv": [
+              "/workspace/scratch/fad37fcb2fd4/ack/.obj/host-tools/usr/bin/qemu-m68k",
+              "/workspace/scratch/fad37fcb2fd4/ack/.obj/scanner-target-local/linux68k/default/candidate-full"
+            ],
+            "cwd": "/workspace/scratch/fad37fcb2fd4/ack/.obj/scanner-target-local/linux68k/default",
+            "timeout_seconds": 30,
+            "timed_out": false,
+            "exit_status": 0,
+            "elapsed_seconds": 0.028843,
+            "stdout": "ACK integer scanf fields: 1324 checks passed\n",
+            "stderr": "",
+            "stdout_file": ".obj/scanner-target-local/linux68k/default/candidate-full-run.stdout",
+            "stderr_file": ".obj/scanner-target-local/linux68k/default/candidate-full-run.stderr",
+            "stdout_sha256": "ec08182bbf60f268c2be01cd3865e6cb38440a703e1a4bf32337653fe88c275f",
+            "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+          },
+          "expected_status": 0,
+          "expected_stdout": "ACK integer scanf fields: 1324 checks passed\n",
+          "oracle_passed": true
+        },
+        "baseline-full": {
+          "replacement_objects": false,
+          "link": {
+            "argv": [
+              "/workspace/scratch/fad37fcb2fd4/ack/.obj/baseline-package/extracted/ack/bin/ack",
+              "-mlinux68k",
+              "-ansi",
+              "-o",
+              "/workspace/scratch/fad37fcb2fd4/ack/.obj/scanner-target-local/linux68k/default/baseline-full",
+              "/workspace/scratch/fad37fcb2fd4/ack/.obj/scanner-target-local/sources/scanf-fields.c"
+            ],
+            "cwd": "/workspace/scratch/fad37fcb2fd4/ack/.obj/scanner-target-local/linux68k/default",
+            "timeout_seconds": 60,
+            "timed_out": false,
+            "exit_status": 0,
+            "elapsed_seconds": 0.020688,
+            "stdout": "",
+            "stderr": "",
+            "stdout_file": ".obj/scanner-target-local/linux68k/default/baseline-full-link.stdout",
+            "stderr_file": ".obj/scanner-target-local/linux68k/default/baseline-full-link.stderr",
+            "stdout_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+            "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+          },
+          "binary_sha256": "509a79e1573171ebd19fdf5270fa25775479cf2aa753d5b0374a8a7f0b0290ee",
+          "binary_bytes": 55716,
+          "run": {
+            "argv": [
+              "/workspace/scratch/fad37fcb2fd4/ack/.obj/host-tools/usr/bin/qemu-m68k",
+              "/workspace/scratch/fad37fcb2fd4/ack/.obj/scanner-target-local/linux68k/default/baseline-full"
+            ],
+            "cwd": "/workspace/scratch/fad37fcb2fd4/ack/.obj/scanner-target-local/linux68k/default",
+            "timeout_seconds": 30,
+            "timed_out": false,
+            "exit_status": 1,
+            "elapsed_seconds": 0.014466,
+            "stdout": "FAIL integer scanf fields: string case 31 line 129\nFAIL integer scanf fields: string case 31 line 130\nFAIL integer scanf fields: string case 31 line 131\nFAIL integer scanf fields: string case 36 line 129\nFAIL integer scanf fields: string case 36 line 130\nFAIL integer scanf fields: string case 36 line 131\nFAIL integer scanf fields: string case 37 line 129\nFAIL integer scanf fields: string case 37 line 130\nFAIL integer scanf fields: string case 37 line 131\nFAIL integer scanf fields: string case 39 line 129\nFAIL integer scanf fields: string case 39 line 130\nFAIL integer scanf fields: string case 39 line 131\nFAIL integer scanf fields: string case 41 line 129\nFAIL integer scanf fields: string case 41 line 130\nFAIL integer scanf fields: string case 41 line 131\nFAIL integer scanf fields: string case 42 line 129\nACK integer scanf fields: 611 failures in 1324 checks\n",
+            "stderr": "",
+            "stdout_file": ".obj/scanner-target-local/linux68k/default/baseline-full-run.stdout",
+            "stderr_file": ".obj/scanner-target-local/linux68k/default/baseline-full-run.stderr",
+            "stdout_sha256": "75c15a1955d6cbba836877575323d1ec0a8067ce0c9e9bcba81f39a11f7fb689",
+            "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+          },
+          "expected_status": 1,
+          "expected_stdout": null,
+          "oracle_passed": true
+        },
+        "baseline-minimal": {
+          "replacement_objects": false,
+          "link": {
+            "argv": [
+              "/workspace/scratch/fad37fcb2fd4/ack/.obj/baseline-package/extracted/ack/bin/ack",
+              "-mlinux68k",
+              "-ansi",
+              "-Dack_test_scan=sscanf",
+              "-o",
+              "/workspace/scratch/fad37fcb2fd4/ack/.obj/scanner-target-local/linux68k/default/baseline-minimal",
+              "/workspace/scratch/fad37fcb2fd4/ack/.obj/scanner-target-local/sources/minimal.c"
+            ],
+            "cwd": "/workspace/scratch/fad37fcb2fd4/ack/.obj/scanner-target-local/linux68k/default",
+            "timeout_seconds": 60,
+            "timed_out": false,
+            "exit_status": 0,
+            "elapsed_seconds": 0.010344,
+            "stdout": "",
+            "stderr": "",
+            "stdout_file": ".obj/scanner-target-local/linux68k/default/baseline-minimal-link.stdout",
+            "stderr_file": ".obj/scanner-target-local/linux68k/default/baseline-minimal-link.stderr",
+            "stdout_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+            "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+          },
+          "binary_sha256": "439302b2066443669987bda16501c4ccf67d65e261316e5ea7d9c18d2a7e140d",
+          "binary_bytes": 26436,
+          "run": {
+            "argv": [
+              "/workspace/scratch/fad37fcb2fd4/ack/.obj/host-tools/usr/bin/qemu-m68k",
+              "/workspace/scratch/fad37fcb2fd4/ack/.obj/scanner-target-local/linux68k/default/baseline-minimal"
+            ],
+            "cwd": "/workspace/scratch/fad37fcb2fd4/ack/.obj/scanner-target-local/linux68k/default",
+            "timeout_seconds": 30,
+            "timed_out": false,
+            "exit_status": 1,
+            "elapsed_seconds": 0.003569,
+            "stdout": "result=2 value=0 count=512 next=0\n",
+            "stderr": "",
+            "stdout_file": ".obj/scanner-target-local/linux68k/default/baseline-minimal-run.stdout",
+            "stderr_file": ".obj/scanner-target-local/linux68k/default/baseline-minimal-run.stderr",
+            "stdout_sha256": "7a42d0b0ddab70799028d4af803461cca8b8d56a84cf12d0c71b6766c9bddc5f",
+            "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+          },
+          "expected_status": 1,
+          "expected_stdout": "result=2 value=0 count=512 next=0\n",
+          "oracle_passed": true
+        },
+        "candidate-minimal": {
+          "replacement_objects": true,
+          "link": {
+            "argv": [
+              "/workspace/scratch/fad37fcb2fd4/ack/.obj/baseline-package/extracted/ack/bin/ack",
+              "-mlinux68k",
+              "-ansi",
+              "-Dack_test_scan=sscanf",
+              "-o",
+              "/workspace/scratch/fad37fcb2fd4/ack/.obj/scanner-target-local/linux68k/default/candidate-minimal",
+              "/workspace/scratch/fad37fcb2fd4/ack/.obj/scanner-target-local/sources/minimal.c",
+              "/workspace/scratch/fad37fcb2fd4/ack/.obj/scanner-target-local/linux68k/default/doscan.o",
+              "/workspace/scratch/fad37fcb2fd4/ack/.obj/scanner-target-local/linux68k/default/sscanf.o"
+            ],
+            "cwd": "/workspace/scratch/fad37fcb2fd4/ack/.obj/scanner-target-local/linux68k/default",
+            "timeout_seconds": 60,
+            "timed_out": false,
+            "exit_status": 0,
+            "elapsed_seconds": 0.01055,
+            "stdout": "",
+            "stderr": "",
+            "stdout_file": ".obj/scanner-target-local/linux68k/default/candidate-minimal-link.stdout",
+            "stderr_file": ".obj/scanner-target-local/linux68k/default/candidate-minimal-link.stderr",
+            "stdout_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+            "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+          },
+          "binary_sha256": "7e5ed7e7ff2a9702c46bf1bf39c12456deed3aa4d8d1f52f9e1a8e3bf7622b5c",
+          "binary_bytes": 27953,
+          "run": {
+            "argv": [
+              "/workspace/scratch/fad37fcb2fd4/ack/.obj/host-tools/usr/bin/qemu-m68k",
+              "/workspace/scratch/fad37fcb2fd4/ack/.obj/scanner-target-local/linux68k/default/candidate-minimal"
+            ],
+            "cwd": "/workspace/scratch/fad37fcb2fd4/ack/.obj/scanner-target-local/linux68k/default",
+            "timeout_seconds": 30,
+            "timed_out": false,
+            "exit_status": 0,
+            "elapsed_seconds": 0.003956,
+            "stdout": "result=2 value=1 count=601 next=Z\n",
+            "stderr": "",
+            "stdout_file": ".obj/scanner-target-local/linux68k/default/candidate-minimal-run.stdout",
+            "stderr_file": ".obj/scanner-target-local/linux68k/default/candidate-minimal-run.stderr",
+            "stdout_sha256": "3c0e1b8aa2314047e795d44dc783b3feae6d069b12775a8e50956f06dccfc66a",
+            "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+          },
+          "expected_status": 0,
+          "expected_stdout": "result=2 value=1 count=601 next=Z\n",
+          "oracle_passed": true
+        }
+      }
+    },
+    {
+      "platform": "linux68k",
+      "optimization": "O6",
+      "flags": [
+        "-mlinux68k",
+        "-ansi",
+        "-O6"
+      ],
+      "objects": {
+        "doscan": {
+          "compile": {
+            "argv": [
+              "/workspace/scratch/fad37fcb2fd4/ack/.obj/baseline-package/extracted/ack/bin/ack",
+              "-mlinux68k",
+              "-ansi",
+              "-O6",
+              "-c",
+              "-o",
+              "/workspace/scratch/fad37fcb2fd4/ack/.obj/scanner-target-local/linux68k/O6/doscan.o",
+              "/workspace/scratch/fad37fcb2fd4/ack/.obj/scanner-target-local/sources/doscan.c"
+            ],
+            "cwd": "/workspace/scratch/fad37fcb2fd4/ack/.obj/scanner-target-local/linux68k/O6",
+            "timeout_seconds": 60,
+            "timed_out": false,
+            "exit_status": 0,
+            "elapsed_seconds": 0.037551,
+            "stdout": "",
+            "stderr": "",
+            "stdout_file": ".obj/scanner-target-local/linux68k/O6/doscan-compile.stdout",
+            "stderr_file": ".obj/scanner-target-local/linux68k/O6/doscan-compile.stderr",
+            "stdout_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+            "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+          },
+          "sha256": "ccfbb650a6cd020b916cfeee281be05e1a7e0d576c98e88e57992a1e09ac995d"
+        },
+        "sscanf": {
+          "compile": {
+            "argv": [
+              "/workspace/scratch/fad37fcb2fd4/ack/.obj/baseline-package/extracted/ack/bin/ack",
+              "-mlinux68k",
+              "-ansi",
+              "-O6",
+              "-c",
+              "-o",
+              "/workspace/scratch/fad37fcb2fd4/ack/.obj/scanner-target-local/linux68k/O6/sscanf.o",
+              "/workspace/scratch/fad37fcb2fd4/ack/.obj/scanner-target-local/sources/sscanf.c"
+            ],
+            "cwd": "/workspace/scratch/fad37fcb2fd4/ack/.obj/scanner-target-local/linux68k/O6",
+            "timeout_seconds": 60,
+            "timed_out": false,
+            "exit_status": 0,
+            "elapsed_seconds": 0.029317,
+            "stdout": "",
+            "stderr": "",
+            "stdout_file": ".obj/scanner-target-local/linux68k/O6/sscanf-compile.stdout",
+            "stderr_file": ".obj/scanner-target-local/linux68k/O6/sscanf-compile.stderr",
+            "stdout_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+            "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+          },
+          "sha256": "a60f0e4559d5edb61b4ca5e1f199e60b2fbe178dd9bc9fee3dbb0406196fa186"
+        },
+        "full": {
+          "compile": {
+            "argv": [
+              "/workspace/scratch/fad37fcb2fd4/ack/.obj/baseline-package/extracted/ack/bin/ack",
+              "-mlinux68k",
+              "-ansi",
+              "-O6",
+              "-c",
+              "-o",
+              "/workspace/scratch/fad37fcb2fd4/ack/.obj/scanner-target-local/linux68k/O6/full.o",
+              "/workspace/scratch/fad37fcb2fd4/ack/.obj/scanner-target-local/sources/scanf-fields.c"
+            ],
+            "cwd": "/workspace/scratch/fad37fcb2fd4/ack/.obj/scanner-target-local/linux68k/O6",
+            "timeout_seconds": 60,
+            "timed_out": false,
+            "exit_status": 0,
+            "elapsed_seconds": 0.051242,
+            "stdout": "",
+            "stderr": "",
+            "stdout_file": ".obj/scanner-target-local/linux68k/O6/full-compile.stdout",
+            "stderr_file": ".obj/scanner-target-local/linux68k/O6/full-compile.stderr",
+            "stdout_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+            "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+          },
+          "sha256": "423b3d83bea7754fc532da16f66a9deea059db025de59a7b692ecbef55098da8"
+        }
+      },
+      "executables": {
+        "candidate-full": {
+          "replacement_objects": true,
+          "link": {
+            "argv": [
+              "/workspace/scratch/fad37fcb2fd4/ack/.obj/baseline-package/extracted/ack/bin/ack",
+              "-mlinux68k",
+              "-ansi",
+              "-O6",
+              "-o",
+              "/workspace/scratch/fad37fcb2fd4/ack/.obj/scanner-target-local/linux68k/O6/candidate-full",
+              "/workspace/scratch/fad37fcb2fd4/ack/.obj/scanner-target-local/sources/scanf-fields.c",
+              "/workspace/scratch/fad37fcb2fd4/ack/.obj/scanner-target-local/linux68k/O6/doscan.o",
+              "/workspace/scratch/fad37fcb2fd4/ack/.obj/scanner-target-local/linux68k/O6/sscanf.o"
+            ],
+            "cwd": "/workspace/scratch/fad37fcb2fd4/ack/.obj/scanner-target-local/linux68k/O6",
+            "timeout_seconds": 60,
+            "timed_out": false,
+            "exit_status": 0,
+            "elapsed_seconds": 0.059786,
+            "stdout": "",
+            "stderr": "",
+            "stdout_file": ".obj/scanner-target-local/linux68k/O6/candidate-full-link.stdout",
+            "stderr_file": ".obj/scanner-target-local/linux68k/O6/candidate-full-link.stderr",
+            "stdout_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+            "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+          },
+          "binary_sha256": "7b63ea3a30313fe7d80fafca67a339ce5a99b65217b201c3df79aa792ab8140b",
+          "binary_bytes": 68811,
+          "run": {
+            "argv": [
+              "/workspace/scratch/fad37fcb2fd4/ack/.obj/host-tools/usr/bin/qemu-m68k",
+              "/workspace/scratch/fad37fcb2fd4/ack/.obj/scanner-target-local/linux68k/O6/candidate-full"
+            ],
+            "cwd": "/workspace/scratch/fad37fcb2fd4/ack/.obj/scanner-target-local/linux68k/O6",
+            "timeout_seconds": 30,
+            "timed_out": false,
+            "exit_status": 0,
+            "elapsed_seconds": 0.027152,
+            "stdout": "ACK integer scanf fields: 1324 checks passed\n",
+            "stderr": "",
+            "stdout_file": ".obj/scanner-target-local/linux68k/O6/candidate-full-run.stdout",
+            "stderr_file": ".obj/scanner-target-local/linux68k/O6/candidate-full-run.stderr",
+            "stdout_sha256": "ec08182bbf60f268c2be01cd3865e6cb38440a703e1a4bf32337653fe88c275f",
+            "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+          },
+          "expected_status": 0,
+          "expected_stdout": "ACK integer scanf fields: 1324 checks passed\n",
+          "oracle_passed": true
+        }
+      }
+    },
+    {
+      "platform": "msdos86",
+      "optimization": "default",
+      "flags": [
+        "-mmsdos86",
+        "-ansi"
+      ],
+      "objects": {
+        "doscan": {
+          "compile": {
+            "argv": [
+              "/workspace/scratch/fad37fcb2fd4/ack/.obj/baseline-package/extracted/ack/bin/ack",
+              "-mmsdos86",
+              "-ansi",
+              "-c",
+              "-o",
+              "/workspace/scratch/fad37fcb2fd4/ack/.obj/scanner-target-local/msdos86/default/doscan.o",
+              "/workspace/scratch/fad37fcb2fd4/ack/.obj/scanner-target-local/sources/doscan.c"
+            ],
+            "cwd": "/workspace/scratch/fad37fcb2fd4/ack/.obj/scanner-target-local/msdos86/default",
+            "timeout_seconds": 60,
+            "timed_out": false,
+            "exit_status": 0,
+            "elapsed_seconds": 0.011482,
+            "stdout": "",
+            "stderr": "",
+            "stdout_file": ".obj/scanner-target-local/msdos86/default/doscan-compile.stdout",
+            "stderr_file": ".obj/scanner-target-local/msdos86/default/doscan-compile.stderr",
+            "stdout_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+            "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+          },
+          "sha256": "a6eb3fcc76477910148b6352481b286bcba8450b0ac450b376d290ed67f7e613"
+        },
+        "sscanf": {
+          "compile": {
+            "argv": [
+              "/workspace/scratch/fad37fcb2fd4/ack/.obj/baseline-package/extracted/ack/bin/ack",
+              "-mmsdos86",
+              "-ansi",
+              "-c",
+              "-o",
+              "/workspace/scratch/fad37fcb2fd4/ack/.obj/scanner-target-local/msdos86/default/sscanf.o",
+              "/workspace/scratch/fad37fcb2fd4/ack/.obj/scanner-target-local/sources/sscanf.c"
+            ],
+            "cwd": "/workspace/scratch/fad37fcb2fd4/ack/.obj/scanner-target-local/msdos86/default",
+            "timeout_seconds": 60,
+            "timed_out": false,
+            "exit_status": 0,
+            "elapsed_seconds": 0.008142,
+            "stdout": "",
+            "stderr": "",
+            "stdout_file": ".obj/scanner-target-local/msdos86/default/sscanf-compile.stdout",
+            "stderr_file": ".obj/scanner-target-local/msdos86/default/sscanf-compile.stderr",
+            "stdout_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+            "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+          },
+          "sha256": "dc6247df9800803dff31d20055e9df73e613d0353659260c17373931af9a8fa8"
+        },
+        "full": {
+          "compile": {
+            "argv": [
+              "/workspace/scratch/fad37fcb2fd4/ack/.obj/baseline-package/extracted/ack/bin/ack",
+              "-mmsdos86",
+              "-ansi",
+              "-c",
+              "-o",
+              "/workspace/scratch/fad37fcb2fd4/ack/.obj/scanner-target-local/msdos86/default/full.o",
+              "/workspace/scratch/fad37fcb2fd4/ack/.obj/scanner-target-local/sources/scanf-fields.c"
+            ],
+            "cwd": "/workspace/scratch/fad37fcb2fd4/ack/.obj/scanner-target-local/msdos86/default",
+            "timeout_seconds": 60,
+            "timed_out": false,
+            "exit_status": 0,
+            "elapsed_seconds": 0.015683,
+            "stdout": "",
+            "stderr": "",
+            "stdout_file": ".obj/scanner-target-local/msdos86/default/full-compile.stdout",
+            "stderr_file": ".obj/scanner-target-local/msdos86/default/full-compile.stderr",
+            "stdout_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+            "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+          },
+          "sha256": "41593f66b3fb5b52b5d5a10d30b46f27ab559b4f106594abaaa99ffec3c06efe"
+        }
+      },
+      "executables": {}
+    },
+    {
+      "platform": "cpm",
+      "optimization": "default",
+      "flags": [
+        "-mcpm",
+        "-ansi"
+      ],
+      "objects": {
+        "doscan": {
+          "compile": {
+            "argv": [
+              "/workspace/scratch/fad37fcb2fd4/ack/.obj/baseline-package/extracted/ack/bin/ack",
+              "-mcpm",
+              "-ansi",
+              "-c",
+              "-o",
+              "/workspace/scratch/fad37fcb2fd4/ack/.obj/scanner-target-local/cpm/default/doscan.o",
+              "/workspace/scratch/fad37fcb2fd4/ack/.obj/scanner-target-local/sources/doscan.c"
+            ],
+            "cwd": "/workspace/scratch/fad37fcb2fd4/ack/.obj/scanner-target-local/cpm/default",
+            "timeout_seconds": 60,
+            "timed_out": false,
+            "exit_status": 0,
+            "elapsed_seconds": 0.011232,
+            "stdout": "",
+            "stderr": "",
+            "stdout_file": ".obj/scanner-target-local/cpm/default/doscan-compile.stdout",
+            "stderr_file": ".obj/scanner-target-local/cpm/default/doscan-compile.stderr",
+            "stdout_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+            "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+          },
+          "sha256": "288267ff82d026da1afc2ed5a7c9be8bdbe8f4d4f6e2dc1c78f56c790048bb27"
+        },
+        "sscanf": {
+          "compile": {
+            "argv": [
+              "/workspace/scratch/fad37fcb2fd4/ack/.obj/baseline-package/extracted/ack/bin/ack",
+              "-mcpm",
+              "-ansi",
+              "-c",
+              "-o",
+              "/workspace/scratch/fad37fcb2fd4/ack/.obj/scanner-target-local/cpm/default/sscanf.o",
+              "/workspace/scratch/fad37fcb2fd4/ack/.obj/scanner-target-local/sources/sscanf.c"
+            ],
+            "cwd": "/workspace/scratch/fad37fcb2fd4/ack/.obj/scanner-target-local/cpm/default",
+            "timeout_seconds": 60,
+            "timed_out": false,
+            "exit_status": 0,
+            "elapsed_seconds": 0.008819,
+            "stdout": "",
+            "stderr": "",
+            "stdout_file": ".obj/scanner-target-local/cpm/default/sscanf-compile.stdout",
+            "stderr_file": ".obj/scanner-target-local/cpm/default/sscanf-compile.stderr",
+            "stdout_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+            "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+          },
+          "sha256": "ab473d8c2c4c30de2a32257ad0248064e5b55327694c1fe7de536784220df830"
+        },
+        "full": {
+          "compile": {
+            "argv": [
+              "/workspace/scratch/fad37fcb2fd4/ack/.obj/baseline-package/extracted/ack/bin/ack",
+              "-mcpm",
+              "-ansi",
+              "-c",
+              "-o",
+              "/workspace/scratch/fad37fcb2fd4/ack/.obj/scanner-target-local/cpm/default/full.o",
+              "/workspace/scratch/fad37fcb2fd4/ack/.obj/scanner-target-local/sources/scanf-fields.c"
+            ],
+            "cwd": "/workspace/scratch/fad37fcb2fd4/ack/.obj/scanner-target-local/cpm/default",
+            "timeout_seconds": 60,
+            "timed_out": false,
+            "exit_status": 0,
+            "elapsed_seconds": 0.016805,
+            "stdout": "",
+            "stderr": "",
+            "stdout_file": ".obj/scanner-target-local/cpm/default/full-compile.stdout",
+            "stderr_file": ".obj/scanner-target-local/cpm/default/full-compile.stderr",
+            "stdout_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+            "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+          },
+          "sha256": "7fa79130018e9cb7f35159486df5ec6a7e6685277a1bb540a63b433800e65ea5"
+        }
+      },
+      "executables": {}
+    }
+  ],
+  "complete": true,
+  "source_unchanged_during_execution": true,
+  "temporary_files_after_execution": [],
+  "capture_script_sha256": "9a54fb2b0304b05beca37724b72182d810998d40c6055969e6bfb7e3b02d56c4"
+}

@@ -1,0 +1,1143 @@
+{
+  "candidate": "3c045fa4ad6d38f3aafc1adedbdfa593ac984947",
+  "candidate_tree": "aef898922bc9abbcb181a05da19dbae469940aef",
+  "verified_checkout_trees": {
+    "3c045fa4ad6d38f3aafc1adedbdfa593ac984947": "aef898922bc9abbcb181a05da19dbae469940aef",
+    "250489d3592d465b38808791d13a4c757337c98d": "aef898922bc9abbcb181a05da19dbae469940aef"
+  },
+  "scope_notes": [
+    "Windows built the compiler/installer and ran inherited numeric checks; this workflow did not run the native scanner matrix.",
+    "Artifact digests are provider metadata; this collector did not download and verify binary ZIP contents.",
+    "DOS/CPM results are compilations, not guest execution."
+  ],
+  "runs": [
+    {
+      "run_id": 46369567617,
+      "workflow": "C/C++ CI",
+      "event": "push",
+      "url": "https://github.com/CrispStrobe/ack/actions/runs/46369567617",
+      "jobs": [
+        {
+          "id": 141683018626,
+          "name": "build-linux",
+          "head_sha": "3c045fa4ad6d38f3aafc1adedbdfa593ac984947",
+          "status": "completed",
+          "conclusion": "success",
+          "started_at": "2026-11-30T07:12:07Z",
+          "completed_at": "2026-11-30T07:18:43Z",
+          "runner_name": "GitHub Actions 1000523530",
+          "labels": [
+            "ubuntu-latest"
+          ],
+          "html_url": "https://github.com/CrispStrobe/ack/actions/runs/46369567617/job/141683018626",
+          "source_cleanliness_step": [],
+          "log": {
+            "path": "3c045fa4-linux-141683018626.log",
+            "sha256": "594127bf2232a3859b646a91c1b96650d937e2abdaa85cd79ec452ff8ffa8d84",
+            "bytes": 1143556,
+            "checkout_shas": [
+              "3c045fa4ad6d38f3aafc1adedbdfa593ac984947"
+            ],
+            "runner_version": "Current runner version: '2.338.2'",
+            "operating_system": [
+              "Ubuntu",
+              "26.04.1",
+              "LTS"
+            ],
+            "runner_image": [
+              "Image: ubuntu-26.04",
+              "Version: 20261122.9.1",
+              "Included Software: https://github.com/actions/runner-images/blob/ubuntu26/20261122.9/images/ubuntu/Ubuntu2604-Readme.md",
+              "Image Release: https://github.com/actions/runner-images/releases/tag/ubuntu26%2F20261122.9"
+            ],
+            "qemu_package_lines": [
+              "Get:29 http://azure.archive.ubuntu.com/ubuntu resolute-updates/universe amd64v3 qemu-user amd64 1:10.2.1+ds-1ubuntu3.3 [14.8 MB]",
+              "Get:30 http://azure.archive.ubuntu.com/ubuntu resolute-updates/universe amd64v3 qemu-user-binfmt amd64 1:10.2.1+ds-1ubuntu3.3 [1696 B]",
+              "Unpacking qemu-user (1:10.2.1+ds-1ubuntu3.3) ...",
+              "Unpacking qemu-user-binfmt (1:10.2.1+ds-1ubuntu3.3) ...",
+              "Setting up qemu-user (1:10.2.1+ds-1ubuntu3.3) ...",
+              "Setting up qemu-user-binfmt (1:10.2.1+ds-1ubuntu3.3) ..."
+            ],
+            "scanner_native_abi_lines": [
+              "Native scanner ABI: int=4, long=8, pointer=8 bytes",
+              "Native scanner ABI: int=4, long=4, pointer=4 bytes"
+            ],
+            "scanner_field_counts": [
+              1324,
+              1324,
+              1288,
+              1288,
+              1324,
+              1324,
+              1288,
+              1288
+            ],
+            "scanner_field_check_total": 10448,
+            "scanner_compiler_commands": [
+              "+ cc -m64 -std=c99 -g -O1 -fno-builtin -DNATIVE_SCANF -DACKCONF_WANT_STDIO=1 -D_EM_LLSIZE=8 -DACKCONF_WANT_STDIO_FLOAT=0 -fsanitize=address,undefined -fno-sanitize-recover=all -D_EM_WSIZE=4 -D_EM_LSIZE=8 -D_EM_PSIZE=8 -Dstrtol=ack_test_strtol -Dstrtoul=ack_test_strtoul -Dstrtoll=ack_test_strtoll -Dstrtoull=ack_test_strtoull /home/runner/work/ack/ack/tests/inttypes/scanf-fields.c /home/runner/work/ack/ack/tests/inttypes/native-scanf.c /home/runner/work/ack/ack/lang/cem/libcc.ansi/core/scanf/doscan.c /home/runner/work/ack/ack/lang/cem/libcc.ansi/core/stdlib/strtol.c -o /home/runner/work/ack/ack/.obj/inttypes-native-fsj_d98_/scanf-fields-ll8-float0",
+              "+ cc -m64 -std=c99 -g -O1 -fno-builtin -DNATIVE_SCANF -DACKCONF_WANT_STDIO=1 -D_EM_LLSIZE=8 -DACKCONF_WANT_STDIO_FLOAT=1 -fsanitize=address,undefined -fno-sanitize-recover=all -D_EM_WSIZE=4 -D_EM_LSIZE=8 -D_EM_PSIZE=8 -Dstrtol=ack_test_strtol -Dstrtoul=ack_test_strtoul -Dstrtoll=ack_test_strtoll -Dstrtoull=ack_test_strtoull /home/runner/work/ack/ack/tests/inttypes/scanf-fields.c /home/runner/work/ack/ack/tests/inttypes/native-scanf.c /home/runner/work/ack/ack/lang/cem/libcc.ansi/core/scanf/doscan.c /home/runner/work/ack/ack/lang/cem/libcc.ansi/core/stdlib/strtol.c -o /home/runner/work/ack/ack/.obj/inttypes-native-fsj_d98_/scanf-fields-ll8-float1",
+              "+ cc -m64 -std=c99 -g -O1 -fno-builtin -DNATIVE_SCANF -DACKCONF_WANT_STDIO=1 -D_EM_LLSIZE=0 -DACKCONF_WANT_STDIO_FLOAT=0 -fsanitize=address,undefined -fno-sanitize-recover=all -D_EM_WSIZE=4 -D_EM_LSIZE=8 -D_EM_PSIZE=8 -Dstrtol=ack_test_strtol -Dstrtoul=ack_test_strtoul -Dstrtoll=ack_test_strtoll -Dstrtoull=ack_test_strtoull /home/runner/work/ack/ack/tests/inttypes/scanf-fields.c /home/runner/work/ack/ack/tests/inttypes/native-scanf.c /home/runner/work/ack/ack/lang/cem/libcc.ansi/core/scanf/doscan.c /home/runner/work/ack/ack/lang/cem/libcc.ansi/core/stdlib/strtol.c -o /home/runner/work/ack/ack/.obj/inttypes-native-fsj_d98_/scanf-fields-ll0-float0",
+              "+ cc -m64 -std=c99 -g -O1 -fno-builtin -DNATIVE_SCANF -DACKCONF_WANT_STDIO=1 -D_EM_LLSIZE=0 -DACKCONF_WANT_STDIO_FLOAT=1 -fsanitize=address,undefined -fno-sanitize-recover=all -D_EM_WSIZE=4 -D_EM_LSIZE=8 -D_EM_PSIZE=8 -Dstrtol=ack_test_strtol -Dstrtoul=ack_test_strtoul -Dstrtoll=ack_test_strtoll -Dstrtoull=ack_test_strtoull /home/runner/work/ack/ack/tests/inttypes/scanf-fields.c /home/runner/work/ack/ack/tests/inttypes/native-scanf.c /home/runner/work/ack/ack/lang/cem/libcc.ansi/core/scanf/doscan.c /home/runner/work/ack/ack/lang/cem/libcc.ansi/core/stdlib/strtol.c -o /home/runner/work/ack/ack/.obj/inttypes-native-fsj_d98_/scanf-fields-ll0-float1",
+              "+ cc -m32 -std=c99 -g -O1 -fno-builtin -DNATIVE_SCANF -DACKCONF_WANT_STDIO=1 -D_EM_LLSIZE=8 -DACKCONF_WANT_STDIO_FLOAT=0 -fsanitize=address,undefined -fno-sanitize-recover=all -D_EM_WSIZE=4 -D_EM_LSIZE=4 -D_EM_PSIZE=4 -Dstrtol=ack_test_strtol -Dstrtoul=ack_test_strtoul -Dstrtoll=ack_test_strtoll -Dstrtoull=ack_test_strtoull /home/runner/work/ack/ack/tests/inttypes/scanf-fields.c /home/runner/work/ack/ack/tests/inttypes/native-scanf.c /home/runner/work/ack/ack/lang/cem/libcc.ansi/core/scanf/doscan.c /home/runner/work/ack/ack/lang/cem/libcc.ansi/core/stdlib/strtol.c -o /home/runner/work/ack/ack/.obj/inttypes-native-nsfts92_/scanf-fields-ll8-float0",
+              "+ cc -m32 -std=c99 -g -O1 -fno-builtin -DNATIVE_SCANF -DACKCONF_WANT_STDIO=1 -D_EM_LLSIZE=8 -DACKCONF_WANT_STDIO_FLOAT=1 -fsanitize=address,undefined -fno-sanitize-recover=all -D_EM_WSIZE=4 -D_EM_LSIZE=4 -D_EM_PSIZE=4 -Dstrtol=ack_test_strtol -Dstrtoul=ack_test_strtoul -Dstrtoll=ack_test_strtoll -Dstrtoull=ack_test_strtoull /home/runner/work/ack/ack/tests/inttypes/scanf-fields.c /home/runner/work/ack/ack/tests/inttypes/native-scanf.c /home/runner/work/ack/ack/lang/cem/libcc.ansi/core/scanf/doscan.c /home/runner/work/ack/ack/lang/cem/libcc.ansi/core/stdlib/strtol.c -o /home/runner/work/ack/ack/.obj/inttypes-native-nsfts92_/scanf-fields-ll8-float1",
+              "+ cc -m32 -std=c99 -g -O1 -fno-builtin -DNATIVE_SCANF -DACKCONF_WANT_STDIO=1 -D_EM_LLSIZE=0 -DACKCONF_WANT_STDIO_FLOAT=0 -fsanitize=address,undefined -fno-sanitize-recover=all -D_EM_WSIZE=4 -D_EM_LSIZE=4 -D_EM_PSIZE=4 -Dstrtol=ack_test_strtol -Dstrtoul=ack_test_strtoul -Dstrtoll=ack_test_strtoll -Dstrtoull=ack_test_strtoull /home/runner/work/ack/ack/tests/inttypes/scanf-fields.c /home/runner/work/ack/ack/tests/inttypes/native-scanf.c /home/runner/work/ack/ack/lang/cem/libcc.ansi/core/scanf/doscan.c /home/runner/work/ack/ack/lang/cem/libcc.ansi/core/stdlib/strtol.c -o /home/runner/work/ack/ack/.obj/inttypes-native-nsfts92_/scanf-fields-ll0-float0",
+              "+ cc -m32 -std=c99 -g -O1 -fno-builtin -DNATIVE_SCANF -DACKCONF_WANT_STDIO=1 -D_EM_LLSIZE=0 -DACKCONF_WANT_STDIO_FLOAT=1 -fsanitize=address,undefined -fno-sanitize-recover=all -D_EM_WSIZE=4 -D_EM_LSIZE=4 -D_EM_PSIZE=4 -Dstrtol=ack_test_strtol -Dstrtoul=ack_test_strtoul -Dstrtoll=ack_test_strtoll -Dstrtoull=ack_test_strtoull /home/runner/work/ack/ack/tests/inttypes/scanf-fields.c /home/runner/work/ack/ack/tests/inttypes/native-scanf.c /home/runner/work/ack/ack/lang/cem/libcc.ansi/core/scanf/doscan.c /home/runner/work/ack/ack/lang/cem/libcc.ansi/core/stdlib/strtol.c -o /home/runner/work/ack/ack/.obj/inttypes-native-nsfts92_/scanf-fields-ll0-float1"
+            ],
+            "scanner_regression_pass_count": 8,
+            "native_scanner_complete_pass_count": 2,
+            "runtime_fixture_pass_lines": [],
+            "dos_compile_pass_lines": [],
+            "consumer_pin_commands": [],
+            "relocation_result_lines": [
+              "Relocation: 32 linked programs; 16 output-checked executions; original staging hidden."
+            ],
+            "frontend_result_lines": [],
+            "dos_receipt_result_lines": [],
+            "test_summary_lines": [],
+            "checkout_tree_matches_candidate": {
+              "3c045fa4ad6d38f3aafc1adedbdfa593ac984947": true
+            }
+          }
+        }
+      ],
+      "status": "completed",
+      "conclusion": "success",
+      "head_sha": "3c045fa4ad6d38f3aafc1adedbdfa593ac984947",
+      "artifacts": [
+        {
+          "id": 15355052501,
+          "name": "ack-package-check-3c045fa4ad6d38f3aafc1adedbdfa593ac984947",
+          "size_in_bytes": 18345,
+          "digest": "sha256:1e020dd12047c95662b7608d05a8afb971262ea56990d79d5864790fb4650ef3",
+          "expired": false,
+          "created_at": "2026-11-30T07:18:39Z"
+        },
+        {
+          "id": 15354858094,
+          "name": "ack-linux-3c045fa4ad6d38f3aafc1adedbdfa593ac984947",
+          "size_in_bytes": 9325204,
+          "digest": "sha256:22d321b8b19e40a8c26dcb6246a8aa387f096fb7c3404dd1ebfd7d12f3c6925e",
+          "expired": false,
+          "created_at": "2026-11-30T07:18:41Z"
+        }
+      ]
+    },
+    {
+      "run_id": 46369574014,
+      "workflow": "C/C++ CI",
+      "event": "pull_request",
+      "url": "https://github.com/CrispStrobe/ack/actions/runs/46369574014",
+      "jobs": [
+        {
+          "id": 141683038542,
+          "name": "build-macos",
+          "head_sha": "3c045fa4ad6d38f3aafc1adedbdfa593ac984947",
+          "status": "completed",
+          "conclusion": "success",
+          "started_at": "2026-11-30T06:55:30Z",
+          "completed_at": "2026-11-30T07:00:24Z",
+          "runner_name": "GitHub Actions 1000523458",
+          "labels": [
+            "macos-latest"
+          ],
+          "html_url": "https://github.com/CrispStrobe/ack/actions/runs/46369574014/job/141683038542",
+          "source_cleanliness_step": [],
+          "log": {
+            "path": "3c045fa4-macos-141683038542.log",
+            "sha256": "de6269ae96dbbcbf0dd7eddfcb5a33086a83e461e3a78a7ee12894a43af514e5",
+            "bytes": 1193143,
+            "checkout_shas": [
+              "250489d3592d465b38808791d13a4c757337c98d"
+            ],
+            "runner_version": "Current runner version: '2.338.2'",
+            "operating_system": [
+              "macOS",
+              "26.7.2",
+              "25G332"
+            ],
+            "runner_image": [
+              "Image: macos-26-arm64",
+              "Version: 20261123.0526.1",
+              "Included Software: https://github.com/actions/runner-images/blob/macos-26-arm64/20261123.0526/images/macos/macos-26-arm64-Readme.md",
+              "Image Release: https://github.com/actions/runner-images/releases/tag/macos-26-arm64%2F20261123.0526"
+            ],
+            "qemu_package_lines": [],
+            "scanner_native_abi_lines": [
+              "Native scanner ABI: int=4, long=8, pointer=8 bytes"
+            ],
+            "scanner_field_counts": [
+              1324,
+              1324,
+              1288,
+              1288
+            ],
+            "scanner_field_check_total": 5224,
+            "scanner_compiler_commands": [
+              "+ cc -std=c99 -g -O1 -fno-builtin -DNATIVE_SCANF -DACKCONF_WANT_STDIO=1 -D_EM_LLSIZE=8 -DACKCONF_WANT_STDIO_FLOAT=0 -fsanitize=address,undefined -fno-sanitize-recover=all -D_EM_WSIZE=4 -D_EM_LSIZE=8 -D_EM_PSIZE=8 -Dstrtol=ack_test_strtol -Dstrtoul=ack_test_strtoul -Dstrtoll=ack_test_strtoll -Dstrtoull=ack_test_strtoull /Users/runner/work/ack/ack/tests/inttypes/scanf-fields.c /Users/runner/work/ack/ack/tests/inttypes/native-scanf.c /Users/runner/work/ack/ack/lang/cem/libcc.ansi/core/scanf/doscan.c /Users/runner/work/ack/ack/lang/cem/libcc.ansi/core/stdlib/strtol.c -o /Users/runner/work/ack/ack/.obj/inttypes-native-ke30310a/scanf-fields-ll8-float0",
+              "+ cc -std=c99 -g -O1 -fno-builtin -DNATIVE_SCANF -DACKCONF_WANT_STDIO=1 -D_EM_LLSIZE=8 -DACKCONF_WANT_STDIO_FLOAT=1 -fsanitize=address,undefined -fno-sanitize-recover=all -D_EM_WSIZE=4 -D_EM_LSIZE=8 -D_EM_PSIZE=8 -Dstrtol=ack_test_strtol -Dstrtoul=ack_test_strtoul -Dstrtoll=ack_test_strtoll -Dstrtoull=ack_test_strtoull /Users/runner/work/ack/ack/tests/inttypes/scanf-fields.c /Users/runner/work/ack/ack/tests/inttypes/native-scanf.c /Users/runner/work/ack/ack/lang/cem/libcc.ansi/core/scanf/doscan.c /Users/runner/work/ack/ack/lang/cem/libcc.ansi/core/stdlib/strtol.c -o /Users/runner/work/ack/ack/.obj/inttypes-native-ke30310a/scanf-fields-ll8-float1",
+              "+ cc -std=c99 -g -O1 -fno-builtin -DNATIVE_SCANF -DACKCONF_WANT_STDIO=1 -D_EM_LLSIZE=0 -DACKCONF_WANT_STDIO_FLOAT=0 -fsanitize=address,undefined -fno-sanitize-recover=all -D_EM_WSIZE=4 -D_EM_LSIZE=8 -D_EM_PSIZE=8 -Dstrtol=ack_test_strtol -Dstrtoul=ack_test_strtoul -Dstrtoll=ack_test_strtoll -Dstrtoull=ack_test_strtoull /Users/runner/work/ack/ack/tests/inttypes/scanf-fields.c /Users/runner/work/ack/ack/tests/inttypes/native-scanf.c /Users/runner/work/ack/ack/lang/cem/libcc.ansi/core/scanf/doscan.c /Users/runner/work/ack/ack/lang/cem/libcc.ansi/core/stdlib/strtol.c -o /Users/runner/work/ack/ack/.obj/inttypes-native-ke30310a/scanf-fields-ll0-float0",
+              "+ cc -std=c99 -g -O1 -fno-builtin -DNATIVE_SCANF -DACKCONF_WANT_STDIO=1 -D_EM_LLSIZE=0 -DACKCONF_WANT_STDIO_FLOAT=1 -fsanitize=address,undefined -fno-sanitize-recover=all -D_EM_WSIZE=4 -D_EM_LSIZE=8 -D_EM_PSIZE=8 -Dstrtol=ack_test_strtol -Dstrtoul=ack_test_strtoul -Dstrtoll=ack_test_strtoll -Dstrtoull=ack_test_strtoull /Users/runner/work/ack/ack/tests/inttypes/scanf-fields.c /Users/runner/work/ack/ack/tests/inttypes/native-scanf.c /Users/runner/work/ack/ack/lang/cem/libcc.ansi/core/scanf/doscan.c /Users/runner/work/ack/ack/lang/cem/libcc.ansi/core/stdlib/strtol.c -o /Users/runner/work/ack/ack/.obj/inttypes-native-ke30310a/scanf-fields-ll0-float1"
+            ],
+            "scanner_regression_pass_count": 4,
+            "native_scanner_complete_pass_count": 1,
+            "runtime_fixture_pass_lines": [],
+            "dos_compile_pass_lines": [],
+            "consumer_pin_commands": [],
+            "relocation_result_lines": [],
+            "frontend_result_lines": [],
+            "dos_receipt_result_lines": [],
+            "test_summary_lines": [],
+            "checkout_tree_matches_candidate": {
+              "250489d3592d465b38808791d13a4c757337c98d": true
+            }
+          }
+        },
+        {
+          "id": 141683038879,
+          "name": "build-windows",
+          "head_sha": "3c045fa4ad6d38f3aafc1adedbdfa593ac984947",
+          "status": "completed",
+          "conclusion": "success",
+          "started_at": "2026-11-30T07:04:45Z",
+          "completed_at": "2026-11-30T07:10:17Z",
+          "runner_name": "GitHub Actions 1000523486",
+          "labels": [
+            "windows-latest"
+          ],
+          "html_url": "https://github.com/CrispStrobe/ack/actions/runs/46369574014/job/141683038879",
+          "source_cleanliness_step": [],
+          "log": {
+            "path": "3c045fa4-windows-141683038879.log",
+            "sha256": "a675aab8e338116713b674b8d38bf4c5c3b5f3903df81a2a6eaabff53ad29040",
+            "bytes": 818532,
+            "checkout_shas": [
+              "250489d3592d465b38808791d13a4c757337c98d"
+            ],
+            "runner_version": "Current runner version: '2.338.2'",
+            "operating_system": [
+              "Microsoft Windows Server 2025",
+              "10.0.26100",
+              "Datacenter"
+            ],
+            "runner_image": [
+              "Image: windows-2025-vs2026",
+              "Version: 20261123.321.1",
+              "Included Software: https://github.com/actions/runner-images/blob/win25-vs2026/20261123.321/images/windows/Windows2025-VS2026-Readme.md",
+              "Image Release: https://github.com/actions/runner-images/releases/tag/win25-vs2026%2F20261123.321"
+            ],
+            "qemu_package_lines": [],
+            "scanner_native_abi_lines": [],
+            "scanner_field_counts": [],
+            "scanner_field_check_total": 0,
+            "scanner_compiler_commands": [],
+            "scanner_regression_pass_count": 0,
+            "native_scanner_complete_pass_count": 0,
+            "runtime_fixture_pass_lines": [],
+            "dos_compile_pass_lines": [],
+            "consumer_pin_commands": [],
+            "relocation_result_lines": [],
+            "frontend_result_lines": [],
+            "dos_receipt_result_lines": [],
+            "test_summary_lines": [],
+            "checkout_tree_matches_candidate": {
+              "250489d3592d465b38808791d13a4c757337c98d": true
+            }
+          }
+        }
+      ],
+      "status": "completed",
+      "conclusion": "success",
+      "head_sha": "3c045fa4ad6d38f3aafc1adedbdfa593ac984947",
+      "artifacts": [
+        {
+          "id": 15354826499,
+          "name": "ack-windows-250489d3592d465b38808791d13a4c757337c98d",
+          "size_in_bytes": 2178758,
+          "digest": "sha256:1d717b1cc795c1fe2a760e1752b546584d5d2661a2d537ff36c4a5f928344f96",
+          "expired": false,
+          "created_at": "2026-11-30T07:10:12Z"
+        }
+      ]
+    },
+    {
+      "run_id": 46369567636,
+      "workflow": "cuf64 runtime",
+      "event": "push",
+      "url": "https://github.com/CrispStrobe/ack/actions/runs/46369567636",
+      "jobs": [
+        {
+          "id": 141683018516,
+          "name": "cuf64",
+          "head_sha": "3c045fa4ad6d38f3aafc1adedbdfa593ac984947",
+          "status": "completed",
+          "conclusion": "success",
+          "started_at": "2026-11-30T07:05:29Z",
+          "completed_at": "2026-11-30T07:11:19Z",
+          "runner_name": "GitHub Actions 1000523491",
+          "labels": [
+            "ubuntu-latest"
+          ],
+          "html_url": "https://github.com/CrispStrobe/ack/actions/runs/46369567636/job/141683018516",
+          "source_cleanliness_step": [
+            {
+              "name": "Verify qualification left the source checkout clean",
+              "status": "completed",
+              "conclusion": "success",
+              "number": 8,
+              "started_at": "2026-11-30T07:11:14Z",
+              "completed_at": "2026-11-30T07:11:14Z"
+            }
+          ],
+          "log": {
+            "path": "3c045fa4-runtime-push-141683018516.log",
+            "sha256": "bc843a3c313ac47bd9bef9e4d43bde00e17e239e39ccde3627ce413100f9fd21",
+            "bytes": 1125382,
+            "checkout_shas": [
+              "3c045fa4ad6d38f3aafc1adedbdfa593ac984947"
+            ],
+            "runner_version": "Current runner version: '2.338.2'",
+            "operating_system": [
+              "Ubuntu",
+              "26.04.1",
+              "LTS"
+            ],
+            "runner_image": [
+              "Image: ubuntu-26.04",
+              "Version: 20261122.9.1",
+              "Included Software: https://github.com/actions/runner-images/blob/ubuntu26/20261122.9/images/ubuntu/Ubuntu2604-Readme.md",
+              "Image Release: https://github.com/actions/runner-images/releases/tag/ubuntu26%2F20261122.9"
+            ],
+            "qemu_package_lines": [
+              "Get:8 http://azure.archive.ubuntu.com/ubuntu resolute-updates/universe amd64v3 qemu-user amd64 1:10.2.1+ds-1ubuntu3.3 [14.8 MB]",
+              "Get:9 http://azure.archive.ubuntu.com/ubuntu resolute-updates/universe amd64v3 qemu-user-binfmt amd64 1:10.2.1+ds-1ubuntu3.3 [1696 B]",
+              "Unpacking qemu-user (1:10.2.1+ds-1ubuntu3.3) ...",
+              "Unpacking qemu-user-binfmt (1:10.2.1+ds-1ubuntu3.3) ...",
+              "Setting up qemu-user (1:10.2.1+ds-1ubuntu3.3) ...",
+              "Setting up qemu-user-binfmt (1:10.2.1+ds-1ubuntu3.3) ..."
+            ],
+            "scanner_native_abi_lines": [],
+            "scanner_field_counts": [
+              1324,
+              1324,
+              1324,
+              1324
+            ],
+            "scanner_field_check_total": 5296,
+            "scanner_compiler_commands": [],
+            "scanner_regression_pass_count": 4,
+            "native_scanner_complete_pass_count": 0,
+            "runtime_fixture_pass_lines": [
+              "PASS: cuf64/cuf64 on linux386 (unoptimized)",
+              "PASS: cuf64/decimal-rounding on linux386 (unoptimized)",
+              "PASS: cuf64/ieee-specials on linux386 (unoptimized)",
+              "PASS: printf/printf-ll on linux386 (unoptimized)",
+              "PASS: inttypes/inttypes on linux386 (unoptimized)",
+              "PASS: inttypes/conversions on linux386 (unoptimized)",
+              "PASS: inttypes/scanf on linux386 (unoptimized)",
+              "PASS: inttypes/scanf-fields on linux386 (unoptimized)",
+              "PASS: cuf64/cuf64 on linux386 (optimized)",
+              "PASS: cuf64/decimal-rounding on linux386 (optimized)",
+              "PASS: cuf64/ieee-specials on linux386 (optimized)",
+              "PASS: printf/printf-ll on linux386 (optimized)",
+              "PASS: inttypes/inttypes on linux386 (optimized)",
+              "PASS: inttypes/conversions on linux386 (optimized)",
+              "PASS: inttypes/scanf on linux386 (optimized)",
+              "PASS: inttypes/scanf-fields on linux386 (optimized)",
+              "PASS: cuf64/cuf64 on linux68k (unoptimized)",
+              "PASS: cuf64/decimal-rounding on linux68k (unoptimized)",
+              "PASS: cuf64/ieee-specials on linux68k (unoptimized)",
+              "PASS: printf/printf-ll on linux68k (unoptimized)",
+              "PASS: inttypes/inttypes on linux68k (unoptimized)",
+              "PASS: inttypes/conversions on linux68k (unoptimized)",
+              "PASS: inttypes/scanf on linux68k (unoptimized)",
+              "PASS: inttypes/scanf-fields on linux68k (unoptimized)",
+              "PASS: cuf64/cuf64 on linux68k (optimized)",
+              "PASS: cuf64/decimal-rounding on linux68k (optimized)",
+              "PASS: cuf64/ieee-specials on linux68k (optimized)",
+              "PASS: printf/printf-ll on linux68k (optimized)",
+              "PASS: inttypes/inttypes on linux68k (optimized)",
+              "PASS: inttypes/conversions on linux68k (optimized)",
+              "PASS: inttypes/scanf on linux68k (optimized)",
+              "PASS: inttypes/scanf-fields on linux68k (optimized)"
+            ],
+            "dos_compile_pass_lines": [],
+            "consumer_pin_commands": [],
+            "relocation_result_lines": [],
+            "frontend_result_lines": [
+              "35 C/Pascal/BASIC frontend checks passed on linux386",
+              "35 C/Pascal/BASIC frontend checks passed on linux68k"
+            ],
+            "dos_receipt_result_lines": [],
+            "test_summary_lines": [],
+            "checkout_tree_matches_candidate": {
+              "3c045fa4ad6d38f3aafc1adedbdfa593ac984947": true
+            }
+          }
+        }
+      ],
+      "status": "completed",
+      "conclusion": "success",
+      "head_sha": "3c045fa4ad6d38f3aafc1adedbdfa593ac984947",
+      "artifacts": [
+        {
+          "id": 15354179384,
+          "name": "ack-c-runtime-3c045fa4ad6d38f3aafc1adedbdfa593ac984947",
+          "size_in_bytes": 591297,
+          "digest": "sha256:0195aca73c91136fdf4d8f5c5f911aa6f62fb7f78eb9e5aeaf4d4ef6d84a3329",
+          "expired": false,
+          "created_at": "2026-11-30T07:11:16Z"
+        }
+      ]
+    },
+    {
+      "run_id": 46369573938,
+      "workflow": "cuf64 runtime",
+      "event": "pull_request",
+      "url": "https://github.com/CrispStrobe/ack/actions/runs/46369573938",
+      "jobs": [
+        {
+          "id": 141683037743,
+          "name": "cuf64",
+          "head_sha": "3c045fa4ad6d38f3aafc1adedbdfa593ac984947",
+          "status": "completed",
+          "conclusion": "success",
+          "started_at": "2026-11-30T07:07:19Z",
+          "completed_at": "2026-11-30T07:12:45Z",
+          "runner_name": "GitHub Actions 1000523502",
+          "labels": [
+            "ubuntu-latest"
+          ],
+          "html_url": "https://github.com/CrispStrobe/ack/actions/runs/46369573938/job/141683037743",
+          "source_cleanliness_step": [
+            {
+              "name": "Verify qualification left the source checkout clean",
+              "status": "completed",
+              "conclusion": "success",
+              "number": 8,
+              "started_at": "2026-11-30T07:12:40Z",
+              "completed_at": "2026-11-30T07:12:40Z"
+            }
+          ],
+          "log": {
+            "path": "3c045fa4-runtime-pr-141683037743.log",
+            "sha256": "a2b8728a21a8067e54a21916f9271dfd808035ad7c034bb464f61f9c42c52d58",
+            "bytes": 1125875,
+            "checkout_shas": [
+              "250489d3592d465b38808791d13a4c757337c98d"
+            ],
+            "runner_version": "Current runner version: '2.338.2'",
+            "operating_system": [
+              "Ubuntu",
+              "26.04.1",
+              "LTS"
+            ],
+            "runner_image": [
+              "Image: ubuntu-26.04",
+              "Version: 20261122.9.1",
+              "Included Software: https://github.com/actions/runner-images/blob/ubuntu26/20261122.9/images/ubuntu/Ubuntu2604-Readme.md",
+              "Image Release: https://github.com/actions/runner-images/releases/tag/ubuntu26%2F20261122.9"
+            ],
+            "qemu_package_lines": [
+              "Get:8 http://azure.archive.ubuntu.com/ubuntu resolute-updates/universe amd64v3 qemu-user amd64 1:10.2.1+ds-1ubuntu3.3 [14.8 MB]",
+              "Get:9 http://azure.archive.ubuntu.com/ubuntu resolute-updates/universe amd64v3 qemu-user-binfmt amd64 1:10.2.1+ds-1ubuntu3.3 [1696 B]",
+              "Unpacking qemu-user (1:10.2.1+ds-1ubuntu3.3) ...",
+              "Unpacking qemu-user-binfmt (1:10.2.1+ds-1ubuntu3.3) ...",
+              "Setting up qemu-user (1:10.2.1+ds-1ubuntu3.3) ...",
+              "Setting up qemu-user-binfmt (1:10.2.1+ds-1ubuntu3.3) ..."
+            ],
+            "scanner_native_abi_lines": [],
+            "scanner_field_counts": [
+              1324,
+              1324,
+              1324,
+              1324
+            ],
+            "scanner_field_check_total": 5296,
+            "scanner_compiler_commands": [],
+            "scanner_regression_pass_count": 4,
+            "native_scanner_complete_pass_count": 0,
+            "runtime_fixture_pass_lines": [
+              "PASS: cuf64/cuf64 on linux386 (unoptimized)",
+              "PASS: cuf64/decimal-rounding on linux386 (unoptimized)",
+              "PASS: cuf64/ieee-specials on linux386 (unoptimized)",
+              "PASS: printf/printf-ll on linux386 (unoptimized)",
+              "PASS: inttypes/inttypes on linux386 (unoptimized)",
+              "PASS: inttypes/conversions on linux386 (unoptimized)",
+              "PASS: inttypes/scanf on linux386 (unoptimized)",
+              "PASS: inttypes/scanf-fields on linux386 (unoptimized)",
+              "PASS: cuf64/cuf64 on linux386 (optimized)",
+              "PASS: cuf64/decimal-rounding on linux386 (optimized)",
+              "PASS: cuf64/ieee-specials on linux386 (optimized)",
+              "PASS: printf/printf-ll on linux386 (optimized)",
+              "PASS: inttypes/inttypes on linux386 (optimized)",
+              "PASS: inttypes/conversions on linux386 (optimized)",
+              "PASS: inttypes/scanf on linux386 (optimized)",
+              "PASS: inttypes/scanf-fields on linux386 (optimized)",
+              "PASS: cuf64/cuf64 on linux68k (unoptimized)",
+              "PASS: cuf64/decimal-rounding on linux68k (unoptimized)",
+              "PASS: cuf64/ieee-specials on linux68k (unoptimized)",
+              "PASS: printf/printf-ll on linux68k (unoptimized)",
+              "PASS: inttypes/inttypes on linux68k (unoptimized)",
+              "PASS: inttypes/conversions on linux68k (unoptimized)",
+              "PASS: inttypes/scanf on linux68k (unoptimized)",
+              "PASS: inttypes/scanf-fields on linux68k (unoptimized)",
+              "PASS: cuf64/cuf64 on linux68k (optimized)",
+              "PASS: cuf64/decimal-rounding on linux68k (optimized)",
+              "PASS: cuf64/ieee-specials on linux68k (optimized)",
+              "PASS: printf/printf-ll on linux68k (optimized)",
+              "PASS: inttypes/inttypes on linux68k (optimized)",
+              "PASS: inttypes/conversions on linux68k (optimized)",
+              "PASS: inttypes/scanf on linux68k (optimized)",
+              "PASS: inttypes/scanf-fields on linux68k (optimized)"
+            ],
+            "dos_compile_pass_lines": [],
+            "consumer_pin_commands": [],
+            "relocation_result_lines": [],
+            "frontend_result_lines": [
+              "35 C/Pascal/BASIC frontend checks passed on linux386",
+              "35 C/Pascal/BASIC frontend checks passed on linux68k"
+            ],
+            "dos_receipt_result_lines": [],
+            "test_summary_lines": [],
+            "checkout_tree_matches_candidate": {
+              "250489d3592d465b38808791d13a4c757337c98d": true
+            }
+          }
+        }
+      ],
+      "status": "completed",
+      "conclusion": "success",
+      "head_sha": "3c045fa4ad6d38f3aafc1adedbdfa593ac984947",
+      "artifacts": [
+        {
+          "id": 15354826971,
+          "name": "ack-c-runtime-250489d3592d465b38808791d13a4c757337c98d",
+          "size_in_bytes": 591294,
+          "digest": "sha256:20635fc19c4886bfc0d75f919342ff1d1ac143a24053adf8c9692cf0cfe99941",
+          "expired": false,
+          "created_at": "2026-11-30T07:12:42Z"
+        }
+      ]
+    },
+    {
+      "run_id": 46369567642,
+      "workflow": "Brickwright DOS and CP/M compile matrix",
+      "event": "push",
+      "url": "https://github.com/CrispStrobe/ack/actions/runs/46369567642",
+      "jobs": [
+        {
+          "id": 141683013706,
+          "name": "compile (fork-head)",
+          "head_sha": "3c045fa4ad6d38f3aafc1adedbdfa593ac984947",
+          "status": "completed",
+          "conclusion": "success",
+          "started_at": "2026-11-30T07:08:07Z",
+          "completed_at": "2026-11-30T07:09:39Z",
+          "runner_name": "GitHub Actions 1000523508",
+          "labels": [
+            "ubuntu-latest"
+          ],
+          "html_url": "https://github.com/CrispStrobe/ack/actions/runs/46369567642/job/141683013706",
+          "source_cleanliness_step": [],
+          "log": {
+            "path": "3c045fa4-dos-141683013706.log",
+            "sha256": "50fcb3947b8e56ec244898c7ce74ccbb139f6564db8c89ab74c4c565ed106812",
+            "bytes": 381545,
+            "checkout_shas": [
+              "3c045fa4ad6d38f3aafc1adedbdfa593ac984947"
+            ],
+            "runner_version": "Current runner version: '2.338.2'",
+            "operating_system": [
+              "Ubuntu",
+              "26.04.1",
+              "LTS"
+            ],
+            "runner_image": [
+              "Image: ubuntu-26.04",
+              "Version: 20261122.9.1",
+              "Included Software: https://github.com/actions/runner-images/blob/ubuntu26/20261122.9/images/ubuntu/Ubuntu2604-Readme.md",
+              "Image Release: https://github.com/actions/runner-images/releases/tag/ubuntu26%2F20261122.9"
+            ],
+            "qemu_package_lines": [],
+            "scanner_native_abi_lines": [],
+            "scanner_field_counts": [],
+            "scanner_field_check_total": 0,
+            "scanner_compiler_commands": [],
+            "scanner_regression_pass_count": 0,
+            "native_scanner_complete_pass_count": 0,
+            "runtime_fixture_pass_lines": [],
+            "dos_compile_pass_lines": [
+              "msdos86/c: compile passed",
+              "msdos86/pascal: compile passed",
+              "msdos86/basic: compile passed",
+              "msdos86/modula2: compile passed",
+              "cpm/c: compile passed",
+              "cpm/pascal: compile passed",
+              "cpm/basic: compile passed",
+              "cpm/modula2: compile passed",
+              "msdos86/integer-for/unoptimized: compile passed",
+              "msdos86/integer-for/optimized: compile passed",
+              "msdos86/integer-for-overflow/unoptimized: compile passed",
+              "msdos86/integer-for-overflow/optimized: compile passed",
+              "msdos86/floating-for/unoptimized: compile passed",
+              "msdos86/floating-for/optimized: compile passed",
+              "cpm/integer-for/unoptimized: compile passed",
+              "cpm/integer-for/optimized: compile passed",
+              "cpm/integer-for-overflow/unoptimized: compile passed",
+              "cpm/integer-for-overflow/optimized: compile passed",
+              "cpm/floating-for/unoptimized: compile passed",
+              "cpm/floating-for/optimized: compile passed"
+            ],
+            "consumer_pin_commands": [],
+            "relocation_result_lines": [],
+            "frontend_result_lines": [],
+            "dos_receipt_result_lines": [
+              "##[group]Run python3 scripts/test-brickwright-smoke.py",
+              "\u001b[36;1mpython3 scripts/test-brickwright-smoke.py\u001b[0m",
+              "\u001b[36;1mpython3 scripts/brickwright-smoke.py\u001b[0m",
+              "\".obj/brickwright/lang/cem/cpp.ansi/+tokenfile-g/tokenfile.g\", line 1: (Warning) terminal IDENTIFIER not used",
+              "\".obj/brickwright/lang/cem/cpp.ansi/+tokenfile-g/tokenfile.g\", line 2: (Warning) terminal STRING not used",
+              "\".obj/brickwright/lang/cem/cpp.ansi/+tokenfile-g/tokenfile.g\", line 3: (Warning) terminal FILESPECIFIER not used",
+              "\".obj/brickwright/lang/cem/cpp.ansi/+tokenfile-g/tokenfile.g\", line 5: (Warning) terminal PLUSAB not used",
+              "\".obj/brickwright/lang/cem/cpp.ansi/+tokenfile-g/tokenfile.g\", line 6: (Warning) terminal MINAB not used",
+              "\".obj/brickwright/lang/cem/cpp.ansi/+tokenfile-g/tokenfile.g\", line 7: (Warning) terminal TIMESAB not used",
+              "\".obj/brickwright/lang/cem/cpp.ansi/+tokenfile-g/tokenfile.g\", line 8: (Warning) terminal DIVAB not used",
+              "\".obj/brickwright/lang/cem/cpp.ansi/+tokenfile-g/tokenfile.g\", line 9: (Warning) terminal MODAB not used",
+              "\".obj/brickwright/lang/cem/cpp.ansi/+tokenfile-g/tokenfile.g\", line 10: (Warning) terminal LEFTAB not used",
+              "\".obj/brickwright/lang/cem/cpp.ansi/+tokenfile-g/tokenfile.g\", line 11: (Warning) terminal RIGHTAB not used",
+              "\".obj/brickwright/lang/cem/cpp.ansi/+tokenfile-g/tokenfile.g\", line 12: (Warning) terminal ANDAB not used",
+              "\".obj/brickwright/lang/cem/cpp.ansi/+tokenfile-g/tokenfile.g\", line 13: (Warning) terminal XORAB not used",
+              "\".obj/brickwright/lang/cem/cpp.ansi/+tokenfile-g/tokenfile.g\", line 14: (Warning) terminal ORAB not used",
+              "\".obj/brickwright/lang/cem/cpp.ansi/+tokenfile-g/tokenfile.g\", line 17: (Warning) terminal PLUSPLUS not used",
+              "\".obj/brickwright/lang/cem/cpp.ansi/+tokenfile-g/tokenfile.g\", line 18: (Warning) terminal MINMIN not used",
+              "\".obj/brickwright/lang/cem/cpp.ansi/+tokenfile-g/tokenfile.g\", line 19: (Warning) terminal ARROW not used",
+              "\".obj/brickwright/lang/cem/cpp.ansi/+tokenfile-g/tokenfile.g\", line 26: (Warning) terminal ELLIPSIS not used",
+              "\".obj/brickwright/lang/cem/cpp.ansi/+tokenfile-g/tokenfile.g\", line 27: (Warning) terminal ERRONEOUS not used",
+              ".obj/brickwright/lang/cem/cpp.ansi/+llgen/tokenfile.c",
+              "\".obj/brickwright/lang/cem/cemcom.ansi/+tokenfile-g/tokenfile.g\", line 6: (Warning) terminal WCHAR not used",
+              "\".obj/brickwright/lang/cem/cemcom.ansi/+tokenfile-g/tokenfile.g\", line 7: (Warning) terminal FILESPECIFIER not used",
+              "\".obj/brickwright/lang/cem/cemcom.ansi/+tokenfile-g/tokenfile.g\", line 64: (Warning) terminal LNGLNG not used",
+              "\".obj/brickwright/lang/cem/cemcom.ansi/+tokenfile-g/tokenfile.g\", line 65: (Warning) terminal LNGDBL not used",
+              "\".obj/brickwright/lang/cem/cemcom.ansi/+tokenfile-g/tokenfile.g\", line 66: (Warning) terminal ULONG not used",
+              "\".obj/brickwright/lang/cem/cemcom.ansi/+tokenfile-g/tokenfile.g\", line 67: (Warning) terminal ULNGLNG not used",
+              "\".obj/brickwright/lang/cem/cemcom.ansi/+tokenfile-g/tokenfile.g\", line 68: (Warning) terminal ARRAY not used",
+              "\".obj/brickwright/lang/cem/cemcom.ansi/+tokenfile-g/tokenfile.g\", line 69: (Warning) terminal FUNCTION not used",
+              "\".obj/brickwright/lang/cem/cemcom.ansi/+tokenfile-g/tokenfile.g\", line 70: (Warning) terminal POINTER not used",
+              "\".obj/brickwright/lang/cem/cemcom.ansi/+tokenfile-g/tokenfile.g\", line 71: (Warning) terminal FIELD not used",
+              "\".obj/brickwright/lang/cem/cemcom.ansi/+tokenfile-g/tokenfile.g\", line 72: (Warning) terminal GLOBAL not used",
+              "\".obj/brickwright/lang/cem/cemcom.ansi/+tokenfile-g/tokenfile.g\", line 73: (Warning) terminal FORMAL not used",
+              "\".obj/brickwright/lang/cem/cemcom.ansi/+tokenfile-g/tokenfile.g\", line 74: (Warning) terminal LABEL not used",
+              "\".obj/brickwright/lang/cem/cemcom.ansi/+tokenfile-g/tokenfile.g\", line 75: (Warning) terminal ERRONEOUS not used",
+              "\".obj/brickwright/lang/cem/cemcom.ansi/+tokenfile-g/tokenfile.g\", line 76: (Warning) terminal PARCOMMA not used",
+              "\".obj/brickwright/lang/cem/cemcom.ansi/+tokenfile-g/tokenfile.g\", line 77: (Warning) terminal INITCOMMA not used",
+              "\".obj/brickwright/lang/cem/cemcom.ansi/+tokenfile-g/tokenfile.g\", line 78: (Warning) terminal CAST not used",
+              "\".obj/brickwright/lang/cem/cemcom.ansi/+tokenfile-g/tokenfile.g\", line 79: (Warning) terminal CASTAB not used",
+              "\".obj/brickwright/lang/cem/cemcom.ansi/+tokenfile-g/tokenfile.g\", line 80: (Warning) terminal ADDRESSOF not used",
+              "\".obj/brickwright/lang/cem/cemcom.ansi/+tokenfile-g/tokenfile.g\", line 81: (Warning) terminal POSTINCR not used",
+              "\".obj/brickwright/lang/cem/cemcom.ansi/+tokenfile-g/tokenfile.g\", line 82: (Warning) terminal POSTDECR not used",
+              "\".obj/brickwright/lang/cem/cemcom.ansi/+tokenfile-g/tokenfile.g\", line 83: (Warning) terminal INT2INT not used",
+              "\".obj/brickwright/lang/cem/cemcom.ansi/+tokenfile-g/tokenfile.g\", line 84: (Warning) terminal INT2FLOAT not used",
+              "\".obj/brickwright/lang/cem/cemcom.ansi/+tokenfile-g/tokenfile.g\", line 85: (Warning) terminal FLOAT2INT not used",
+              "\".obj/brickwright/lang/cem/cemcom.ansi/+tokenfile-g/tokenfile.g\", line 86: (Warning) terminal FLOAT2FLOAT not used",
+              ".obj/brickwright/lang/cem/cemcom.ansi/+llgen/tokenfile.c",
+              "\".obj/brickwright/lang/m2/comp/+tokenfile-g/tokenfile.g\", line 49: (Warning) terminal PROGRAM not used",
+              "\".obj/brickwright/lang/m2/comp/+tokenfile-g/tokenfile.g\", line 50: (Warning) terminal COERCION not used",
+              "\".obj/brickwright/lang/m2/comp/+tokenfile-g/tokenfile.g\", line 51: (Warning) terminal CAST not used",
+              ".obj/brickwright/lang/m2/comp/+llgen/tokenfile.c",
+              ".obj/brickwright/lang/pc/comp/+llgen/tokenfile.c",
+              "  path: .obj/brickwright-smoke/"
+            ],
+            "test_summary_lines": [
+              "Ran 7 tests in 0.857s",
+              "OK",
+              "Ran 7 tests in 1.578s",
+              "OK"
+            ],
+            "checkout_tree_matches_candidate": {
+              "3c045fa4ad6d38f3aafc1adedbdfa593ac984947": true
+            }
+          }
+        },
+        {
+          "id": 141683014014,
+          "name": "compile (consumer-pin)",
+          "head_sha": "3c045fa4ad6d38f3aafc1adedbdfa593ac984947",
+          "status": "completed",
+          "conclusion": "success",
+          "started_at": "2026-11-30T07:07:36Z",
+          "completed_at": "2026-11-30T07:10:13Z",
+          "runner_name": "GitHub Actions 1000523505",
+          "labels": [
+            "ubuntu-latest"
+          ],
+          "html_url": "https://github.com/CrispStrobe/ack/actions/runs/46369567642/job/141683014014",
+          "source_cleanliness_step": [],
+          "log": {
+            "path": "3c045fa4-dos-141683014014.log",
+            "sha256": "06c033d087bdb4f6d6953a49e2f2215c4c32a658e70a99e1f35b1d6dae360556",
+            "bytes": 399484,
+            "checkout_shas": [
+              "3c045fa4ad6d38f3aafc1adedbdfa593ac984947"
+            ],
+            "runner_version": "Current runner version: '2.338.2'",
+            "operating_system": [
+              "Ubuntu",
+              "26.04.1",
+              "LTS"
+            ],
+            "runner_image": [
+              "Image: ubuntu-26.04",
+              "Version: 20261122.9.1",
+              "Included Software: https://github.com/actions/runner-images/blob/ubuntu26/20261122.9/images/ubuntu/Ubuntu2604-Readme.md",
+              "Image Release: https://github.com/actions/runner-images/releases/tag/ubuntu26%2F20261122.9"
+            ],
+            "qemu_package_lines": [],
+            "scanner_native_abi_lines": [],
+            "scanner_field_counts": [],
+            "scanner_field_check_total": 0,
+            "scanner_compiler_commands": [],
+            "scanner_regression_pass_count": 0,
+            "native_scanner_complete_pass_count": 0,
+            "runtime_fixture_pass_lines": [],
+            "dos_compile_pass_lines": [
+              "msdos86/c: compile passed",
+              "msdos86/pascal: compile passed",
+              "msdos86/basic: compile passed",
+              "msdos86/modula2: compile passed",
+              "cpm/c: compile passed",
+              "cpm/pascal: compile passed",
+              "cpm/basic: compile passed",
+              "cpm/modula2: compile passed",
+              "msdos86/integer-for/unoptimized: compile passed",
+              "msdos86/integer-for/optimized: compile passed",
+              "msdos86/integer-for-overflow/unoptimized: compile passed",
+              "msdos86/integer-for-overflow/optimized: compile passed",
+              "msdos86/floating-for/unoptimized: compile passed",
+              "msdos86/floating-for/optimized: compile passed",
+              "cpm/integer-for/unoptimized: compile passed",
+              "cpm/integer-for/optimized: compile passed",
+              "cpm/integer-for-overflow/unoptimized: compile passed",
+              "cpm/integer-for-overflow/optimized: compile passed",
+              "cpm/floating-for/unoptimized: compile passed",
+              "cpm/floating-for/optimized: compile passed"
+            ],
+            "consumer_pin_commands": [
+              "\u001b[36;1mgit worktree add --detach .obj/consumer-pin 7afa32a0a0f13e865fa2e8104e442689005cd627\u001b[0m"
+            ],
+            "relocation_result_lines": [],
+            "frontend_result_lines": [],
+            "dos_receipt_result_lines": [
+              "##[group]Run python3 scripts/test-brickwright-smoke.py",
+              "\u001b[36;1mpython3 scripts/test-brickwright-smoke.py\u001b[0m",
+              "\u001b[36;1mpython3 scripts/brickwright-smoke.py --ack .obj/consumer-pin/.obj/brickwright/staging/bin/ack\u001b[0m",
+              "\".obj/brickwright/lang/cem/cpp.ansi/+tokenfile-g/tokenfile.g\", line 1: (Warning) terminal IDENTIFIER not used",
+              "\".obj/brickwright/lang/cem/cpp.ansi/+tokenfile-g/tokenfile.g\", line 2: (Warning) terminal STRING not used",
+              "\".obj/brickwright/lang/cem/cpp.ansi/+tokenfile-g/tokenfile.g\", line 3: (Warning) terminal FILESPECIFIER not used",
+              "\".obj/brickwright/lang/cem/cpp.ansi/+tokenfile-g/tokenfile.g\", line 5: (Warning) terminal PLUSAB not used",
+              "\".obj/brickwright/lang/cem/cpp.ansi/+tokenfile-g/tokenfile.g\", line 6: (Warning) terminal MINAB not used",
+              "\".obj/brickwright/lang/cem/cpp.ansi/+tokenfile-g/tokenfile.g\", line 7: (Warning) terminal TIMESAB not used",
+              "\".obj/brickwright/lang/cem/cpp.ansi/+tokenfile-g/tokenfile.g\", line 8: (Warning) terminal DIVAB not used",
+              "\".obj/brickwright/lang/cem/cpp.ansi/+tokenfile-g/tokenfile.g\", line 9: (Warning) terminal MODAB not used",
+              "\".obj/brickwright/lang/cem/cpp.ansi/+tokenfile-g/tokenfile.g\", line 10: (Warning) terminal LEFTAB not used",
+              "\".obj/brickwright/lang/cem/cpp.ansi/+tokenfile-g/tokenfile.g\", line 11: (Warning) terminal RIGHTAB not used",
+              "\".obj/brickwright/lang/cem/cpp.ansi/+tokenfile-g/tokenfile.g\", line 12: (Warning) terminal ANDAB not used",
+              "\".obj/brickwright/lang/cem/cpp.ansi/+tokenfile-g/tokenfile.g\", line 13: (Warning) terminal XORAB not used",
+              "\".obj/brickwright/lang/cem/cpp.ansi/+tokenfile-g/tokenfile.g\", line 14: (Warning) terminal ORAB not used",
+              "\".obj/brickwright/lang/cem/cpp.ansi/+tokenfile-g/tokenfile.g\", line 17: (Warning) terminal PLUSPLUS not used",
+              "\".obj/brickwright/lang/cem/cpp.ansi/+tokenfile-g/tokenfile.g\", line 18: (Warning) terminal MINMIN not used",
+              "\".obj/brickwright/lang/cem/cpp.ansi/+tokenfile-g/tokenfile.g\", line 19: (Warning) terminal ARROW not used",
+              "\".obj/brickwright/lang/cem/cpp.ansi/+tokenfile-g/tokenfile.g\", line 26: (Warning) terminal ELLIPSIS not used",
+              "\".obj/brickwright/lang/cem/cpp.ansi/+tokenfile-g/tokenfile.g\", line 27: (Warning) terminal ERRONEOUS not used",
+              "\".obj/brickwright/lang/cem/cemcom.ansi/+tokenfile-g/tokenfile.g\", line 6: (Warning) terminal WCHAR not used",
+              "\".obj/brickwright/lang/cem/cemcom.ansi/+tokenfile-g/tokenfile.g\", line 7: (Warning) terminal FILESPECIFIER not used",
+              "\".obj/brickwright/lang/cem/cemcom.ansi/+tokenfile-g/tokenfile.g\", line 64: (Warning) terminal LNGLNG not used",
+              "\".obj/brickwright/lang/cem/cemcom.ansi/+tokenfile-g/tokenfile.g\", line 65: (Warning) terminal LNGDBL not used",
+              "\".obj/brickwright/lang/cem/cemcom.ansi/+tokenfile-g/tokenfile.g\", line 66: (Warning) terminal ULONG not used",
+              "\".obj/brickwright/lang/cem/cemcom.ansi/+tokenfile-g/tokenfile.g\", line 67: (Warning) terminal ULNGLNG not used",
+              "\".obj/brickwright/lang/cem/cemcom.ansi/+tokenfile-g/tokenfile.g\", line 68: (Warning) terminal ARRAY not used",
+              "\".obj/brickwright/lang/cem/cemcom.ansi/+tokenfile-g/tokenfile.g\", line 69: (Warning) terminal FUNCTION not used",
+              "\".obj/brickwright/lang/cem/cemcom.ansi/+tokenfile-g/tokenfile.g\", line 70: (Warning) terminal POINTER not used",
+              "\".obj/brickwright/lang/cem/cemcom.ansi/+tokenfile-g/tokenfile.g\", line 71: (Warning) terminal FIELD not used",
+              "\".obj/brickwright/lang/cem/cemcom.ansi/+tokenfile-g/tokenfile.g\", line 72: (Warning) terminal GLOBAL not used",
+              "\".obj/brickwright/lang/cem/cemcom.ansi/+tokenfile-g/tokenfile.g\", line 73: (Warning) terminal FORMAL not used",
+              "\".obj/brickwright/lang/cem/cemcom.ansi/+tokenfile-g/tokenfile.g\", line 74: (Warning) terminal LABEL not used",
+              "\".obj/brickwright/lang/cem/cemcom.ansi/+tokenfile-g/tokenfile.g\", line 75: (Warning) terminal ERRONEOUS not used",
+              "\".obj/brickwright/lang/cem/cemcom.ansi/+tokenfile-g/tokenfile.g\", line 76: (Warning) terminal PARCOMMA not used",
+              "\".obj/brickwright/lang/cem/cemcom.ansi/+tokenfile-g/tokenfile.g\", line 77: (Warning) terminal INITCOMMA not used",
+              "\".obj/brickwright/lang/cem/cemcom.ansi/+tokenfile-g/tokenfile.g\", line 78: (Warning) terminal CAST not used",
+              "\".obj/brickwright/lang/cem/cemcom.ansi/+tokenfile-g/tokenfile.g\", line 79: (Warning) terminal CASTAB not used",
+              "\".obj/brickwright/lang/cem/cemcom.ansi/+tokenfile-g/tokenfile.g\", line 80: (Warning) terminal ADDRESSOF not used",
+              "\".obj/brickwright/lang/cem/cemcom.ansi/+tokenfile-g/tokenfile.g\", line 81: (Warning) terminal POSTINCR not used",
+              "\".obj/brickwright/lang/cem/cemcom.ansi/+tokenfile-g/tokenfile.g\", line 82: (Warning) terminal POSTDECR not used",
+              "\".obj/brickwright/lang/cem/cemcom.ansi/+tokenfile-g/tokenfile.g\", line 83: (Warning) terminal INT2INT not used",
+              "\".obj/brickwright/lang/cem/cemcom.ansi/+tokenfile-g/tokenfile.g\", line 84: (Warning) terminal INT2FLOAT not used",
+              "\".obj/brickwright/lang/cem/cemcom.ansi/+tokenfile-g/tokenfile.g\", line 85: (Warning) terminal FLOAT2INT not used",
+              "\".obj/brickwright/lang/cem/cemcom.ansi/+tokenfile-g/tokenfile.g\", line 86: (Warning) terminal FLOAT2FLOAT not used",
+              "\".obj/brickwright/lang/m2/comp/+tokenfile-g/tokenfile.g\", line 49: (Warning) terminal PROGRAM not used",
+              "\".obj/brickwright/lang/m2/comp/+tokenfile-g/tokenfile.g\", line 50: (Warning) terminal COERCION not used",
+              "\".obj/brickwright/lang/m2/comp/+tokenfile-g/tokenfile.g\", line 51: (Warning) terminal CAST not used",
+              "  path: .obj/brickwright-smoke/"
+            ],
+            "test_summary_lines": [
+              "Ran 7 tests in 0.988s",
+              "OK",
+              "Ran 7 tests in 1.908s",
+              "OK"
+            ],
+            "checkout_tree_matches_candidate": {
+              "3c045fa4ad6d38f3aafc1adedbdfa593ac984947": true
+            }
+          }
+        }
+      ],
+      "status": "completed",
+      "conclusion": "success",
+      "head_sha": "3c045fa4ad6d38f3aafc1adedbdfa593ac984947",
+      "artifacts": [
+        {
+          "id": 15355340014,
+          "name": "ack-compile-matrix-consumer-pin-3c045fa4ad6d38f3aafc1adedbdfa593ac984947",
+          "size_in_bytes": 57219,
+          "digest": "sha256:e1fbb84768bf187718e7c2566f0e316d78a94999bf13b698a655068f40e47f77",
+          "expired": false,
+          "created_at": "2026-11-30T07:10:10Z"
+        },
+        {
+          "id": 15354661983,
+          "name": "ack-basic-for-consumer-pin-3c045fa4ad6d38f3aafc1adedbdfa593ac984947",
+          "size_in_bytes": 147395,
+          "digest": "sha256:4447ffd19b012ed8bd5813d843a5d7c24f1f5ab206a12236e97ce7b200352bf2",
+          "expired": false,
+          "created_at": "2026-11-30T07:10:10Z"
+        },
+        {
+          "id": 15354587249,
+          "name": "ack-compile-matrix-fork-head-3c045fa4ad6d38f3aafc1adedbdfa593ac984947",
+          "size_in_bytes": 57404,
+          "digest": "sha256:d8b0cd7354625a7437989bfedf474d72f02bfc5529f41e396bb92e440ea6e80b",
+          "expired": false,
+          "created_at": "2026-11-30T07:09:35Z"
+        },
+        {
+          "id": 15354562422,
+          "name": "ack-basic-for-fork-head-3c045fa4ad6d38f3aafc1adedbdfa593ac984947",
+          "size_in_bytes": 145972,
+          "digest": "sha256:b1a789f5d776a67be12439fb46d61a3fe20105a59ba3f23e18f28f0b14f61129",
+          "expired": false,
+          "created_at": "2026-11-30T07:09:37Z"
+        }
+      ]
+    },
+    {
+      "run_id": 46369573949,
+      "workflow": "Brickwright DOS and CP/M compile matrix",
+      "event": "pull_request",
+      "url": "https://github.com/CrispStrobe/ack/actions/runs/46369573949",
+      "jobs": [
+        {
+          "id": 141683034040,
+          "name": "compile (fork-head)",
+          "head_sha": "3c045fa4ad6d38f3aafc1adedbdfa593ac984947",
+          "status": "completed",
+          "conclusion": "success",
+          "started_at": "2026-11-30T07:11:34Z",
+          "completed_at": "2026-11-30T07:13:32Z",
+          "runner_name": "GitHub Actions 1000523526",
+          "labels": [
+            "ubuntu-latest"
+          ],
+          "html_url": "https://github.com/CrispStrobe/ack/actions/runs/46369573949/job/141683034040",
+          "source_cleanliness_step": [],
+          "log": {
+            "path": "3c045fa4-dos-pr-141683034040.log",
+            "sha256": "786e28a4b54e3a7604ac1136e9089a91eb4da3c4ff70ba03e2ec54ef5d278384",
+            "bytes": 382043,
+            "checkout_shas": [
+              "250489d3592d465b38808791d13a4c757337c98d"
+            ],
+            "runner_version": "Current runner version: '2.338.2'",
+            "operating_system": [
+              "Ubuntu",
+              "26.04.1",
+              "LTS"
+            ],
+            "runner_image": [
+              "Image: ubuntu-26.04",
+              "Version: 20261122.9.1",
+              "Included Software: https://github.com/actions/runner-images/blob/ubuntu26/20261122.9/images/ubuntu/Ubuntu2604-Readme.md",
+              "Image Release: https://github.com/actions/runner-images/releases/tag/ubuntu26%2F20261122.9"
+            ],
+            "qemu_package_lines": [],
+            "scanner_native_abi_lines": [],
+            "scanner_field_counts": [],
+            "scanner_field_check_total": 0,
+            "scanner_compiler_commands": [],
+            "scanner_regression_pass_count": 0,
+            "native_scanner_complete_pass_count": 0,
+            "runtime_fixture_pass_lines": [],
+            "dos_compile_pass_lines": [
+              "msdos86/c: compile passed",
+              "msdos86/pascal: compile passed",
+              "msdos86/basic: compile passed",
+              "msdos86/modula2: compile passed",
+              "cpm/c: compile passed",
+              "cpm/pascal: compile passed",
+              "cpm/basic: compile passed",
+              "cpm/modula2: compile passed",
+              "msdos86/integer-for/unoptimized: compile passed",
+              "msdos86/integer-for/optimized: compile passed",
+              "msdos86/integer-for-overflow/unoptimized: compile passed",
+              "msdos86/integer-for-overflow/optimized: compile passed",
+              "msdos86/floating-for/unoptimized: compile passed",
+              "msdos86/floating-for/optimized: compile passed",
+              "cpm/integer-for/unoptimized: compile passed",
+              "cpm/integer-for/optimized: compile passed",
+              "cpm/integer-for-overflow/unoptimized: compile passed",
+              "cpm/integer-for-overflow/optimized: compile passed",
+              "cpm/floating-for/unoptimized: compile passed",
+              "cpm/floating-for/optimized: compile passed"
+            ],
+            "consumer_pin_commands": [],
+            "relocation_result_lines": [],
+            "frontend_result_lines": [],
+            "dos_receipt_result_lines": [
+              "##[group]Run python3 scripts/test-brickwright-smoke.py",
+              "\u001b[36;1mpython3 scripts/test-brickwright-smoke.py\u001b[0m",
+              "\u001b[36;1mpython3 scripts/brickwright-smoke.py\u001b[0m",
+              "\".obj/brickwright/lang/cem/cpp.ansi/+tokenfile-g/tokenfile.g\", line 1: (Warning) terminal IDENTIFIER not used",
+              "\".obj/brickwright/lang/cem/cpp.ansi/+tokenfile-g/tokenfile.g\", line 2: (Warning) terminal STRING not used",
+              "\".obj/brickwright/lang/cem/cpp.ansi/+tokenfile-g/tokenfile.g\", line 3: (Warning) terminal FILESPECIFIER not used",
+              "\".obj/brickwright/lang/cem/cpp.ansi/+tokenfile-g/tokenfile.g\", line 5: (Warning) terminal PLUSAB not used",
+              "\".obj/brickwright/lang/cem/cpp.ansi/+tokenfile-g/tokenfile.g\", line 6: (Warning) terminal MINAB not used",
+              "\".obj/brickwright/lang/cem/cpp.ansi/+tokenfile-g/tokenfile.g\", line 7: (Warning) terminal TIMESAB not used",
+              "\".obj/brickwright/lang/cem/cpp.ansi/+tokenfile-g/tokenfile.g\", line 8: (Warning) terminal DIVAB not used",
+              "\".obj/brickwright/lang/cem/cpp.ansi/+tokenfile-g/tokenfile.g\", line 9: (Warning) terminal MODAB not used",
+              "\".obj/brickwright/lang/cem/cpp.ansi/+tokenfile-g/tokenfile.g\", line 10: (Warning) terminal LEFTAB not used",
+              "\".obj/brickwright/lang/cem/cpp.ansi/+tokenfile-g/tokenfile.g\", line 11: (Warning) terminal RIGHTAB not used",
+              "\".obj/brickwright/lang/cem/cpp.ansi/+tokenfile-g/tokenfile.g\", line 12: (Warning) terminal ANDAB not used",
+              "\".obj/brickwright/lang/cem/cpp.ansi/+tokenfile-g/tokenfile.g\", line 13: (Warning) terminal XORAB not used",
+              "\".obj/brickwright/lang/cem/cpp.ansi/+tokenfile-g/tokenfile.g\", line 14: (Warning) terminal ORAB not used",
+              "\".obj/brickwright/lang/cem/cpp.ansi/+tokenfile-g/tokenfile.g\", line 17: (Warning) terminal PLUSPLUS not used",
+              "\".obj/brickwright/lang/cem/cpp.ansi/+tokenfile-g/tokenfile.g\", line 18: (Warning) terminal MINMIN not used",
+              "\".obj/brickwright/lang/cem/cpp.ansi/+tokenfile-g/tokenfile.g\", line 19: (Warning) terminal ARROW not used",
+              "\".obj/brickwright/lang/cem/cpp.ansi/+tokenfile-g/tokenfile.g\", line 26: (Warning) terminal ELLIPSIS not used",
+              "\".obj/brickwright/lang/cem/cpp.ansi/+tokenfile-g/tokenfile.g\", line 27: (Warning) terminal ERRONEOUS not used",
+              ".obj/brickwright/lang/cem/cpp.ansi/+llgen/tokenfile.c",
+              "\".obj/brickwright/lang/cem/cemcom.ansi/+tokenfile-g/tokenfile.g\", line 6: (Warning) terminal WCHAR not used",
+              "\".obj/brickwright/lang/cem/cemcom.ansi/+tokenfile-g/tokenfile.g\", line 7: (Warning) terminal FILESPECIFIER not used",
+              "\".obj/brickwright/lang/cem/cemcom.ansi/+tokenfile-g/tokenfile.g\", line 64: (Warning) terminal LNGLNG not used",
+              "\".obj/brickwright/lang/cem/cemcom.ansi/+tokenfile-g/tokenfile.g\", line 65: (Warning) terminal LNGDBL not used",
+              "\".obj/brickwright/lang/cem/cemcom.ansi/+tokenfile-g/tokenfile.g\", line 66: (Warning) terminal ULONG not used",
+              "\".obj/brickwright/lang/cem/cemcom.ansi/+tokenfile-g/tokenfile.g\", line 67: (Warning) terminal ULNGLNG not used",
+              "\".obj/brickwright/lang/cem/cemcom.ansi/+tokenfile-g/tokenfile.g\", line 68: (Warning) terminal ARRAY not used",
+              "\".obj/brickwright/lang/cem/cemcom.ansi/+tokenfile-g/tokenfile.g\", line 69: (Warning) terminal FUNCTION not used",
+              "\".obj/brickwright/lang/cem/cemcom.ansi/+tokenfile-g/tokenfile.g\", line 70: (Warning) terminal POINTER not used",
+              "\".obj/brickwright/lang/cem/cemcom.ansi/+tokenfile-g/tokenfile.g\", line 71: (Warning) terminal FIELD not used",
+              "\".obj/brickwright/lang/cem/cemcom.ansi/+tokenfile-g/tokenfile.g\", line 72: (Warning) terminal GLOBAL not used",
+              "\".obj/brickwright/lang/cem/cemcom.ansi/+tokenfile-g/tokenfile.g\", line 73: (Warning) terminal FORMAL not used",
+              "\".obj/brickwright/lang/cem/cemcom.ansi/+tokenfile-g/tokenfile.g\", line 74: (Warning) terminal LABEL not used",
+              "\".obj/brickwright/lang/cem/cemcom.ansi/+tokenfile-g/tokenfile.g\", line 75: (Warning) terminal ERRONEOUS not used",
+              "\".obj/brickwright/lang/cem/cemcom.ansi/+tokenfile-g/tokenfile.g\", line 76: (Warning) terminal PARCOMMA not used",
+              "\".obj/brickwright/lang/cem/cemcom.ansi/+tokenfile-g/tokenfile.g\", line 77: (Warning) terminal INITCOMMA not used",
+              "\".obj/brickwright/lang/cem/cemcom.ansi/+tokenfile-g/tokenfile.g\", line 78: (Warning) terminal CAST not used",
+              "\".obj/brickwright/lang/cem/cemcom.ansi/+tokenfile-g/tokenfile.g\", line 79: (Warning) terminal CASTAB not used",
+              "\".obj/brickwright/lang/cem/cemcom.ansi/+tokenfile-g/tokenfile.g\", line 80: (Warning) terminal ADDRESSOF not used",
+              "\".obj/brickwright/lang/cem/cemcom.ansi/+tokenfile-g/tokenfile.g\", line 81: (Warning) terminal POSTINCR not used",
+              "\".obj/brickwright/lang/cem/cemcom.ansi/+tokenfile-g/tokenfile.g\", line 82: (Warning) terminal POSTDECR not used",
+              "\".obj/brickwright/lang/cem/cemcom.ansi/+tokenfile-g/tokenfile.g\", line 83: (Warning) terminal INT2INT not used",
+              "\".obj/brickwright/lang/cem/cemcom.ansi/+tokenfile-g/tokenfile.g\", line 84: (Warning) terminal INT2FLOAT not used",
+              "\".obj/brickwright/lang/cem/cemcom.ansi/+tokenfile-g/tokenfile.g\", line 85: (Warning) terminal FLOAT2INT not used",
+              "\".obj/brickwright/lang/cem/cemcom.ansi/+tokenfile-g/tokenfile.g\", line 86: (Warning) terminal FLOAT2FLOAT not used",
+              ".obj/brickwright/lang/cem/cemcom.ansi/+llgen/tokenfile.c",
+              "\".obj/brickwright/lang/m2/comp/+tokenfile-g/tokenfile.g\", line 49: (Warning) terminal PROGRAM not used",
+              "\".obj/brickwright/lang/m2/comp/+tokenfile-g/tokenfile.g\", line 50: (Warning) terminal COERCION not used",
+              "\".obj/brickwright/lang/m2/comp/+tokenfile-g/tokenfile.g\", line 51: (Warning) terminal CAST not used",
+              ".obj/brickwright/lang/m2/comp/+llgen/tokenfile.c",
+              ".obj/brickwright/lang/pc/comp/+llgen/tokenfile.c",
+              "  path: .obj/brickwright-smoke/"
+            ],
+            "test_summary_lines": [
+              "Ran 7 tests in 1.098s",
+              "OK",
+              "Ran 7 tests in 2.043s",
+              "OK"
+            ],
+            "checkout_tree_matches_candidate": {
+              "250489d3592d465b38808791d13a4c757337c98d": true
+            }
+          }
+        },
+        {
+          "id": 141683034391,
+          "name": "compile (consumer-pin)",
+          "head_sha": "3c045fa4ad6d38f3aafc1adedbdfa593ac984947",
+          "status": "completed",
+          "conclusion": "success",
+          "started_at": "2026-11-30T07:12:46Z",
+          "completed_at": "2026-11-30T07:15:38Z",
+          "runner_name": "GitHub Actions 1000523535",
+          "labels": [
+            "ubuntu-latest"
+          ],
+          "html_url": "https://github.com/CrispStrobe/ack/actions/runs/46369573949/job/141683034391",
+          "source_cleanliness_step": [],
+          "log": {
+            "path": "3c045fa4-dos-pr-141683034391.log",
+            "sha256": "80fd70035b4171dcf711eb462a197209549247ad995df38fdc9d7b52419e4e75",
+            "bytes": 399978,
+            "checkout_shas": [
+              "250489d3592d465b38808791d13a4c757337c98d"
+            ],
+            "runner_version": "Current runner version: '2.338.2'",
+            "operating_system": [
+              "Ubuntu",
+              "26.04.1",
+              "LTS"
+            ],
+            "runner_image": [
+              "Image: ubuntu-26.04",
+              "Version: 20261122.9.1",
+              "Included Software: https://github.com/actions/runner-images/blob/ubuntu26/20261122.9/images/ubuntu/Ubuntu2604-Readme.md",
+              "Image Release: https://github.com/actions/runner-images/releases/tag/ubuntu26%2F20261122.9"
+            ],
+            "qemu_package_lines": [],
+            "scanner_native_abi_lines": [],
+            "scanner_field_counts": [],
+            "scanner_field_check_total": 0,
+            "scanner_compiler_commands": [],
+            "scanner_regression_pass_count": 0,
+            "native_scanner_complete_pass_count": 0,
+            "runtime_fixture_pass_lines": [],
+            "dos_compile_pass_lines": [
+              "msdos86/c: compile passed",
+              "msdos86/pascal: compile passed",
+              "msdos86/basic: compile passed",
+              "msdos86/modula2: compile passed",
+              "cpm/c: compile passed",
+              "cpm/pascal: compile passed",
+              "cpm/basic: compile passed",
+              "cpm/modula2: compile passed",
+              "msdos86/integer-for/unoptimized: compile passed",
+              "msdos86/integer-for/optimized: compile passed",
+              "msdos86/integer-for-overflow/unoptimized: compile passed",
+              "msdos86/integer-for-overflow/optimized: compile passed",
+              "msdos86/floating-for/unoptimized: compile passed",
+              "msdos86/floating-for/optimized: compile passed",
+              "cpm/integer-for/unoptimized: compile passed",
+              "cpm/integer-for/optimized: compile passed",
+              "cpm/integer-for-overflow/unoptimized: compile passed",
+              "cpm/integer-for-overflow/optimized: compile passed",
+              "cpm/floating-for/unoptimized: compile passed",
+              "cpm/floating-for/optimized: compile passed"
+            ],
+            "consumer_pin_commands": [
+              "\u001b[36;1mgit worktree add --detach .obj/consumer-pin 7afa32a0a0f13e865fa2e8104e442689005cd627\u001b[0m"
+            ],
+            "relocation_result_lines": [],
+            "frontend_result_lines": [],
+            "dos_receipt_result_lines": [
+              "##[group]Run python3 scripts/test-brickwright-smoke.py",
+              "\u001b[36;1mpython3 scripts/test-brickwright-smoke.py\u001b[0m",
+              "\u001b[36;1mpython3 scripts/brickwright-smoke.py --ack .obj/consumer-pin/.obj/brickwright/staging/bin/ack\u001b[0m",
+              "\".obj/brickwright/lang/cem/cpp.ansi/+tokenfile-g/tokenfile.g\", line 1: (Warning) terminal IDENTIFIER not used",
+              "\".obj/brickwright/lang/cem/cpp.ansi/+tokenfile-g/tokenfile.g\", line 2: (Warning) terminal STRING not used",
+              "\".obj/brickwright/lang/cem/cpp.ansi/+tokenfile-g/tokenfile.g\", line 3: (Warning) terminal FILESPECIFIER not used",
+              "\".obj/brickwright/lang/cem/cpp.ansi/+tokenfile-g/tokenfile.g\", line 5: (Warning) terminal PLUSAB not used",
+              "\".obj/brickwright/lang/cem/cpp.ansi/+tokenfile-g/tokenfile.g\", line 6: (Warning) terminal MINAB not used",
+              "\".obj/brickwright/lang/cem/cpp.ansi/+tokenfile-g/tokenfile.g\", line 7: (Warning) terminal TIMESAB not used",
+              "\".obj/brickwright/lang/cem/cpp.ansi/+tokenfile-g/tokenfile.g\", line 8: (Warning) terminal DIVAB not used",
+              "\".obj/brickwright/lang/cem/cpp.ansi/+tokenfile-g/tokenfile.g\", line 9: (Warning) terminal MODAB not used",
+              "\".obj/brickwright/lang/cem/cpp.ansi/+tokenfile-g/tokenfile.g\", line 10: (Warning) terminal LEFTAB not used",
+              "\".obj/brickwright/lang/cem/cpp.ansi/+tokenfile-g/tokenfile.g\", line 11: (Warning) terminal RIGHTAB not used",
+              "\".obj/brickwright/lang/cem/cpp.ansi/+tokenfile-g/tokenfile.g\", line 12: (Warning) terminal ANDAB not used",
+              "\".obj/brickwright/lang/cem/cpp.ansi/+tokenfile-g/tokenfile.g\", line 13: (Warning) terminal XORAB not used",
+              "\".obj/brickwright/lang/cem/cpp.ansi/+tokenfile-g/tokenfile.g\", line 14: (Warning) terminal ORAB not used",
+              "\".obj/brickwright/lang/cem/cpp.ansi/+tokenfile-g/tokenfile.g\", line 17: (Warning) terminal PLUSPLUS not used",
+              "\".obj/brickwright/lang/cem/cpp.ansi/+tokenfile-g/tokenfile.g\", line 18: (Warning) terminal MINMIN not used",
+              "\".obj/brickwright/lang/cem/cpp.ansi/+tokenfile-g/tokenfile.g\", line 19: (Warning) terminal ARROW not used",
+              "\".obj/brickwright/lang/cem/cpp.ansi/+tokenfile-g/tokenfile.g\", line 26: (Warning) terminal ELLIPSIS not used",
+              "\".obj/brickwright/lang/cem/cpp.ansi/+tokenfile-g/tokenfile.g\", line 27: (Warning) terminal ERRONEOUS not used",
+              "\".obj/brickwright/lang/cem/cemcom.ansi/+tokenfile-g/tokenfile.g\", line 6: (Warning) terminal WCHAR not used",
+              "\".obj/brickwright/lang/cem/cemcom.ansi/+tokenfile-g/tokenfile.g\", line 7: (Warning) terminal FILESPECIFIER not used",
+              "\".obj/brickwright/lang/cem/cemcom.ansi/+tokenfile-g/tokenfile.g\", line 64: (Warning) terminal LNGLNG not used",
+              "\".obj/brickwright/lang/cem/cemcom.ansi/+tokenfile-g/tokenfile.g\", line 65: (Warning) terminal LNGDBL not used",
+              "\".obj/brickwright/lang/cem/cemcom.ansi/+tokenfile-g/tokenfile.g\", line 66: (Warning) terminal ULONG not used",
+              "\".obj/brickwright/lang/cem/cemcom.ansi/+tokenfile-g/tokenfile.g\", line 67: (Warning) terminal ULNGLNG not used",
+              "\".obj/brickwright/lang/cem/cemcom.ansi/+tokenfile-g/tokenfile.g\", line 68: (Warning) terminal ARRAY not used",
+              "\".obj/brickwright/lang/cem/cemcom.ansi/+tokenfile-g/tokenfile.g\", line 69: (Warning) terminal FUNCTION not used",
+              "\".obj/brickwright/lang/cem/cemcom.ansi/+tokenfile-g/tokenfile.g\", line 70: (Warning) terminal POINTER not used",
+              "\".obj/brickwright/lang/cem/cemcom.ansi/+tokenfile-g/tokenfile.g\", line 71: (Warning) terminal FIELD not used",
+              "\".obj/brickwright/lang/cem/cemcom.ansi/+tokenfile-g/tokenfile.g\", line 72: (Warning) terminal GLOBAL not used",
+              "\".obj/brickwright/lang/cem/cemcom.ansi/+tokenfile-g/tokenfile.g\", line 73: (Warning) terminal FORMAL not used",
+              "\".obj/brickwright/lang/cem/cemcom.ansi/+tokenfile-g/tokenfile.g\", line 74: (Warning) terminal LABEL not used",
+              "\".obj/brickwright/lang/cem/cemcom.ansi/+tokenfile-g/tokenfile.g\", line 75: (Warning) terminal ERRONEOUS not used",
+              "\".obj/brickwright/lang/cem/cemcom.ansi/+tokenfile-g/tokenfile.g\", line 76: (Warning) terminal PARCOMMA not used",
+              "\".obj/brickwright/lang/cem/cemcom.ansi/+tokenfile-g/tokenfile.g\", line 77: (Warning) terminal INITCOMMA not used",
+              "\".obj/brickwright/lang/cem/cemcom.ansi/+tokenfile-g/tokenfile.g\", line 78: (Warning) terminal CAST not used",
+              "\".obj/brickwright/lang/cem/cemcom.ansi/+tokenfile-g/tokenfile.g\", line 79: (Warning) terminal CASTAB not used",
+              "\".obj/brickwright/lang/cem/cemcom.ansi/+tokenfile-g/tokenfile.g\", line 80: (Warning) terminal ADDRESSOF not used",
+              "\".obj/brickwright/lang/cem/cemcom.ansi/+tokenfile-g/tokenfile.g\", line 81: (Warning) terminal POSTINCR not used",
+              "\".obj/brickwright/lang/cem/cemcom.ansi/+tokenfile-g/tokenfile.g\", line 82: (Warning) terminal POSTDECR not used",
+              "\".obj/brickwright/lang/cem/cemcom.ansi/+tokenfile-g/tokenfile.g\", line 83: (Warning) terminal INT2INT not used",
+              "\".obj/brickwright/lang/cem/cemcom.ansi/+tokenfile-g/tokenfile.g\", line 84: (Warning) terminal INT2FLOAT not used",
+              "\".obj/brickwright/lang/cem/cemcom.ansi/+tokenfile-g/tokenfile.g\", line 85: (Warning) terminal FLOAT2INT not used",
+              "\".obj/brickwright/lang/cem/cemcom.ansi/+tokenfile-g/tokenfile.g\", line 86: (Warning) terminal FLOAT2FLOAT not used",
+              "\".obj/brickwright/lang/m2/comp/+tokenfile-g/tokenfile.g\", line 49: (Warning) terminal PROGRAM not used",
+              "\".obj/brickwright/lang/m2/comp/+tokenfile-g/tokenfile.g\", line 50: (Warning) terminal COERCION not used",
+              "\".obj/brickwright/lang/m2/comp/+tokenfile-g/tokenfile.g\", line 51: (Warning) terminal CAST not used",
+              "  path: .obj/brickwright-smoke/"
+            ],
+            "test_summary_lines": [
+              "Ran 7 tests in 1.009s",
+              "OK",
+              "Ran 7 tests in 1.840s",
+              "OK"
+            ],
+            "checkout_tree_matches_candidate": {
+              "250489d3592d465b38808791d13a4c757337c98d": true
+            }
+          }
+        }
+      ],
+      "status": "completed",
+      "conclusion": "success",
+      "head_sha": "3c045fa4ad6d38f3aafc1adedbdfa593ac984947",
+      "artifacts": [
+        {
+          "id": 15355281151,
+          "name": "ack-basic-for-consumer-pin-250489d3592d465b38808791d13a4c757337c98d",
+          "size_in_bytes": 147400,
+          "digest": "sha256:c1833f1630a7232db56995a46d172cb2997369dc9e4c2ed7f497ce1d493d1eb6",
+          "expired": false,
+          "created_at": "2026-11-30T07:15:36Z"
+        },
+        {
+          "id": 15355016559,
+          "name": "ack-basic-for-fork-head-250489d3592d465b38808791d13a4c757337c98d",
+          "size_in_bytes": 145968,
+          "digest": "sha256:1e67b3f68b0d6321100767b73b1b5fe2314855e6221157924303e1df952227ac",
+          "expired": false,
+          "created_at": "2026-11-30T07:13:29Z"
+        },
+        {
+          "id": 15354588294,
+          "name": "ack-compile-matrix-consumer-pin-250489d3592d465b38808791d13a4c757337c98d",
+          "size_in_bytes": 57224,
+          "digest": "sha256:4578ca6f297ea0bfb0cb21f2d03f7d5c4aa99f2f364f21a3a83626b86c700f39",
+          "expired": false,
+          "created_at": "2026-11-30T07:15:35Z"
+        },
+        {
+          "id": 15354513303,
+          "name": "ack-compile-matrix-fork-head-250489d3592d465b38808791d13a4c757337c98d",
+          "size_in_bytes": 57402,
+          "digest": "sha256:a4a613f510ccf497b75207f5134089e840fbfd952de6fbe24a3385989f99ef60",
+          "expired": false,
+          "created_at": "2026-11-30T07:13:28Z"
+        }
+      ]
+    }
+  ],
+  "active_job_count": 9,
+  "successful_job_count": 9
+}

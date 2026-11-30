@@ -1,0 +1,354 @@
+{
+  "schema": 1,
+  "qualified_revision": "3c045fa4ad6d38f3aafc1adedbdfa593ac984947",
+  "qualified_tree": "aef898922bc9abbcb181a05da19dbae469940aef",
+  "synthetic_pr_checkout": {
+    "revision": "250489d3592d465b38808791d13a4c757337c98d",
+    "parents": [
+      "efdc535ae3290cd3de774ae9fd52d0260f7364ab",
+      "3c045fa4ad6d38f3aafc1adedbdfa593ac984947"
+    ],
+    "tree": "aef898922bc9abbcb181a05da19dbae469940aef",
+    "exact_tree_match": true,
+    "source": "https://api.github.com/repos/CrispStrobe/ack/git/commits/250489d3592d465b38808791d13a4c757337c98d"
+  },
+  "packages": [
+    {
+      "artifact_id": 15354858094,
+      "artifact_name": "ack-linux-3c045fa4ad6d38f3aafc1adedbdfa593ac984947",
+      "workflow_run": {
+        "id": 46369567617,
+        "repository_id": 1476300213,
+        "head_repository_id": 1476300213,
+        "head_branch": "fix/scanf-integer-fields-20261130",
+        "head_sha": "3c045fa4ad6d38f3aafc1adedbdfa593ac984947"
+      },
+      "provider_zip_bytes": 9325204,
+      "provider_zip_sha256": "22d321b8b19e40a8c26dcb6246a8aa387f096fb7c3404dd1ebfd7d12f3c6925e",
+      "provider_digest_verified": true,
+      "zip_crc_verified": true,
+      "zip_regular_files": 3,
+      "source_revision": "3c045fa4ad6d38f3aafc1adedbdfa593ac984947",
+      "source_tree": "aef898922bc9abbcb181a05da19dbae469940aef",
+      "qualified_head": "3c045fa4ad6d38f3aafc1adedbdfa593ac984947",
+      "qualified_tree": "aef898922bc9abbcb181a05da19dbae469940aef",
+      "manifest": {
+        "schemaVersion": 1,
+        "repository": "https://github.com/CrispStrobe/ack",
+        "revision": "3c045fa4ad6d38f3aafc1adedbdfa593ac984947",
+        "sourceTree": "aef898922bc9abbcb181a05da19dbae469940aef",
+        "sourceCommitTime": "2026-11-30T07:53:09+01:00",
+        "host": "linux-x86_64",
+        "version": "3c045fa4ad6d38f3aafc1adedbdfa593ac984947",
+        "sourceUrl": "https://github.com/CrispStrobe/ack/tree/3c045fa4ad6d38f3aafc1adedbdfa593ac984947",
+        "qualification": "See the workflows for this exact revision; installed targets are not all execution-qualified.",
+        "artifact": {
+          "filename": "ack-3c045fa4ad6d38f3aafc1adedbdfa593ac984947-linux-x86_64.tar.gz",
+          "bytes": 9354098,
+          "sha256": "73a7c2e357943e2f2e0a020c6ca7cbeb03acfe65237af096e7e5a79d6c2ef5a0"
+        }
+      },
+      "manifest_sha256": "14b28f29c00ba8513fc04bd3f57138aff5124856dc2835e7389c5d7a53bab90c",
+      "checksum_file_sha256": "fae5d752a5c0d3cbdde980f8591a1e49e245423ddb674e8e1e2ecada3fede278",
+      "package_checksum_verified": true,
+      "manifest_checksum_verified": true,
+      "verification": "Downloaded archive and payload bytes verified locally; no contained program executed.",
+      "embedded_source_verified": true,
+      "embedded_source": {
+        "schemaVersion": 1,
+        "repository": "https://github.com/CrispStrobe/ack",
+        "revision": "3c045fa4ad6d38f3aafc1adedbdfa593ac984947",
+        "sourceTree": "aef898922bc9abbcb181a05da19dbae469940aef",
+        "sourceCommitTime": "2026-11-30T07:53:09+01:00",
+        "host": "linux-x86_64",
+        "version": "3c045fa4ad6d38f3aafc1adedbdfa593ac984947",
+        "sourceUrl": "https://github.com/CrispStrobe/ack/tree/3c045fa4ad6d38f3aafc1adedbdfa593ac984947",
+        "qualification": "See the workflows for this exact revision; installed targets are not all execution-qualified."
+      },
+      "license_source_notices_verified": true,
+      "tar_regular_files": 497,
+      "compilerInstallation": {
+        "fileCount": 497,
+        "sha256": "e5c8f0ba2f32aa4e5fff691116b2731daf6023231a206aff8d7964f9c76d9743"
+      }
+    },
+    {
+      "artifact_id": 15354826499,
+      "artifact_name": "ack-windows-250489d3592d465b38808791d13a4c757337c98d",
+      "workflow_run": {
+        "id": 46369574014,
+        "repository_id": 1476300213,
+        "head_repository_id": 1476300213,
+        "head_branch": "fix/scanf-integer-fields-20261130",
+        "head_sha": "3c045fa4ad6d38f3aafc1adedbdfa593ac984947"
+      },
+      "provider_zip_bytes": 2178758,
+      "provider_zip_sha256": "1d717b1cc795c1fe2a760e1752b546584d5d2661a2d537ff36c4a5f928344f96",
+      "provider_digest_verified": true,
+      "zip_crc_verified": true,
+      "zip_regular_files": 3,
+      "source_revision": "250489d3592d465b38808791d13a4c757337c98d",
+      "source_tree": "aef898922bc9abbcb181a05da19dbae469940aef",
+      "qualified_head": "3c045fa4ad6d38f3aafc1adedbdfa593ac984947",
+      "qualified_tree": "aef898922bc9abbcb181a05da19dbae469940aef",
+      "manifest": {
+        "schemaVersion": 1,
+        "repository": "https://github.com/CrispStrobe/ack",
+        "revision": "250489d3592d465b38808791d13a4c757337c98d",
+        "sourceTree": "aef898922bc9abbcb181a05da19dbae469940aef",
+        "sourceCommitTime": "2026-11-30T06:53:13Z",
+        "host": "windows-x86_64",
+        "version": "250489d3592d465b38808791d13a4c757337c98d",
+        "sourceUrl": "https://github.com/CrispStrobe/ack/tree/250489d3592d465b38808791d13a4c757337c98d",
+        "qualification": "See the workflows for this exact revision; installed targets are not all execution-qualified.",
+        "artifact": {
+          "filename": "ack-250489d3592d465b38808791d13a4c757337c98d-windows-x86_64-setup.exe",
+          "bytes": 2249211,
+          "sha256": "f3a04443a05e077fc5b48b0cad86cd217f9a37fde98dbe771b65942ac3089945"
+        }
+      },
+      "manifest_sha256": "5e80b2c56534f5dd0631a753aacb0029da2893766eb789674dd9edcd572fd8ae",
+      "checksum_file_sha256": "a4b870e3c7934eb6b694fd2985e6e5bd1e6148aa9f0a1a8a116cfd2256ecff5b",
+      "package_checksum_verified": true,
+      "manifest_checksum_verified": true,
+      "verification": "Downloaded archive and payload bytes verified locally; no contained program executed.",
+      "synthetic_pr_checkout": {
+        "revision": "250489d3592d465b38808791d13a4c757337c98d",
+        "parents": [
+          "efdc535ae3290cd3de774ae9fd52d0260f7364ab",
+          "3c045fa4ad6d38f3aafc1adedbdfa593ac984947"
+        ],
+        "tree": "aef898922bc9abbcb181a05da19dbae469940aef",
+        "exact_tree_match": true,
+        "source": "https://api.github.com/repos/CrispStrobe/ack/git/commits/250489d3592d465b38808791d13a4c757337c98d"
+      },
+      "installer_executed": false
+    }
+  ],
+  "relocation_artifact": {
+    "artifact_id": 15355052501,
+    "artifact_name": "ack-package-check-3c045fa4ad6d38f3aafc1adedbdfa593ac984947",
+    "workflow_run": {
+      "id": 46369567617,
+      "repository_id": 1476300213,
+      "head_repository_id": 1476300213,
+      "head_branch": "fix/scanf-integer-fields-20261130",
+      "head_sha": "3c045fa4ad6d38f3aafc1adedbdfa593ac984947"
+    },
+    "provider_zip_bytes": 18345,
+    "provider_zip_sha256": "1e020dd12047c95662b7608d05a8afb971262ea56990d79d5864790fb4650ef3",
+    "provider_digest_verified": true,
+    "zip_crc_verified": true,
+    "zip_regular_files": 51,
+    "source_revision": "3c045fa4ad6d38f3aafc1adedbdfa593ac984947",
+    "source_tree": "aef898922bc9abbcb181a05da19dbae469940aef",
+    "summary_sha256": "6584cac6d6e2e48be396e9c977f32674f0631a47cc0efd7ca89fbf1749d26964",
+    "links_verified": 32,
+    "executions_verified": 16,
+    "package_identity_verified": true,
+    "installation_identity_verified": true,
+    "fixture_hashes_verified": true,
+    "archived_logs_verified": [
+      {
+        "name": "linux386-c-default-compile.json",
+        "sha256": "ac06b1975c2802b1942783bc9176ec6a1d569467358ee5c85c782e44ebc1a8e4"
+      },
+      {
+        "name": "linux386-c-default-execute.json",
+        "sha256": "6bf3dca27ecf4d58b081051822f7797b83524ac78f9566f3e87c7e7262f7e1fb"
+      },
+      {
+        "name": "linux386-p-default-compile.json",
+        "sha256": "3f1633f274f77b33d210e12a172bde53a0987a896060bfb39f6639615ac6bd6b"
+      },
+      {
+        "name": "linux386-p-default-execute.json",
+        "sha256": "f5877c82187601acb6f004e109b434c41962eff4dddfd5d2a2bfecd9f192ac14"
+      },
+      {
+        "name": "linux386-mod-default-compile.json",
+        "sha256": "f454aef942e8717715f9d30f6045efd5c45f6babf9961ac5f800e1ea523b1b73"
+      },
+      {
+        "name": "linux386-mod-default-execute.json",
+        "sha256": "c6638e6ef6665632570fef38a4f8d95f8089704344effbdd1843ffe98ed8b201"
+      },
+      {
+        "name": "linux386-bas-default-compile.json",
+        "sha256": "e4f502e4d0dcc771b21310e90358a7b2be0a9058ef6850416ba4eec571526c5a"
+      },
+      {
+        "name": "linux386-bas-default-execute.json",
+        "sha256": "c827688370657a02d336dac46126275811b1feb5a90d5945a0f06f6fe5567108"
+      },
+      {
+        "name": "linux386-c-O6-compile.json",
+        "sha256": "dc073eb3b82792c8502e7db70fff20bb52bed7505eb635b8d1312e6ec77892e0"
+      },
+      {
+        "name": "linux386-c-O6-execute.json",
+        "sha256": "e2e9547fc504a2ef8b2228bbcd43b23798e67e50a74c3c98b998cf94eeb77876"
+      },
+      {
+        "name": "linux386-p-O6-compile.json",
+        "sha256": "864bffbbe34f2f3f47817f27d7bf428dd8bc178378c2ea92d98db5241e5828bf"
+      },
+      {
+        "name": "linux386-p-O6-execute.json",
+        "sha256": "cc5d7e8be1c78b08248a6a73bddc58ad26fa1041e276a02c48114e73c9aa837c"
+      },
+      {
+        "name": "linux386-mod-O6-compile.json",
+        "sha256": "fcf2c23880c7c33726191f8e156fab39a62f26d130b4a7eb6b614914fe5d3f82"
+      },
+      {
+        "name": "linux386-mod-O6-execute.json",
+        "sha256": "a7dd402f94460f3e6cda3b27f0fe8c92c400f9db8df80367bc898a550abf7603"
+      },
+      {
+        "name": "linux386-bas-O6-compile.json",
+        "sha256": "8ca8a0dd08fad28b99f8394b2b122adbf482b375c05f3cf6e09f1d66ef0f8458"
+      },
+      {
+        "name": "linux386-bas-O6-execute.json",
+        "sha256": "79ab9f865d6c106ba15ab4aec645220e6420e7ae4bfbfeed141f5caccedbc358"
+      },
+      {
+        "name": "linux68k-c-default-compile.json",
+        "sha256": "91ee1eba6fd2b90f0104c6e60bde8179e112d537baedd08596ebc6c48aae5524"
+      },
+      {
+        "name": "linux68k-c-default-execute.json",
+        "sha256": "684f18aa4bbacbd6bd8c24080784ab29ba5d13b3634a0d4cd2febb7144912068"
+      },
+      {
+        "name": "linux68k-p-default-compile.json",
+        "sha256": "63fa249789d5d3c6e5a85c6c339176a282d9ef8a00adc4bda1d0200e92e261bf"
+      },
+      {
+        "name": "linux68k-p-default-execute.json",
+        "sha256": "db82689a65fb036364054322084ccde36ea24cbe43d3d364996cb40daab64122"
+      },
+      {
+        "name": "linux68k-mod-default-compile.json",
+        "sha256": "e7dafda99573d1c38112039d1c19c3c1902bc1f8e67e9256cdc1f09c7b66f487"
+      },
+      {
+        "name": "linux68k-mod-default-execute.json",
+        "sha256": "5ea77bff43ceaa841b6f7995457674bfc2e0a51d2510ed9932f9f1eb0ca5bad5"
+      },
+      {
+        "name": "linux68k-bas-default-compile.json",
+        "sha256": "530015cb57f24b49dd6b1a7361a5430fe266c999e05104124eee4a5f5509a3ae"
+      },
+      {
+        "name": "linux68k-bas-default-execute.json",
+        "sha256": "7273e40a727e9c864d6ac0669a26aa47fd2f3b9e5f3654928d1e33356107f8aa"
+      },
+      {
+        "name": "linux68k-c-O6-compile.json",
+        "sha256": "303ff53cb85b62b6d89dfdccadce877ece94098a9e3c6865dfcc36bcfad3cdc1"
+      },
+      {
+        "name": "linux68k-c-O6-execute.json",
+        "sha256": "9b3145ede58e2faa208d79f721cfe6dceffd9c3d7e3858d1a901a9098be02469"
+      },
+      {
+        "name": "linux68k-p-O6-compile.json",
+        "sha256": "efbf6cc98a6a5a6f6e021890c830f4e3b66e014b356ac9eff1acae03091cce30"
+      },
+      {
+        "name": "linux68k-p-O6-execute.json",
+        "sha256": "a8745f676a2a40bcb60fc60775077b9a974da53a048ef83a02a6f6e04d59a07b"
+      },
+      {
+        "name": "linux68k-mod-O6-compile.json",
+        "sha256": "36f345f44c10b8f27eda5969018b3bbb07b9c338954a6cf37789dd69635201ef"
+      },
+      {
+        "name": "linux68k-mod-O6-execute.json",
+        "sha256": "d30c30b61d4a7fa1b52bea9713394abbd393c689997e722ad7d2d7240f060b12"
+      },
+      {
+        "name": "linux68k-bas-O6-compile.json",
+        "sha256": "aa12adc8faa9636f25953ab69ebc52c47ad237a3fe621adde0d70ca1697cbc7e"
+      },
+      {
+        "name": "linux68k-bas-O6-execute.json",
+        "sha256": "94c64f58bf0fa2dc70e6cb15675e595e2265d7de23eaf84b298c4b5a2246662d"
+      },
+      {
+        "name": "msdos86-c-default-compile.json",
+        "sha256": "4aec1f211823479cd4f9dbad30481ef606e3d34ab3fc19cb74c592f5eb6c60be"
+      },
+      {
+        "name": "msdos86-p-default-compile.json",
+        "sha256": "28fd20de7921cef3f32530222ae77793440ea7a844122572665376c9904268f5"
+      },
+      {
+        "name": "msdos86-mod-default-compile.json",
+        "sha256": "5ed9304ea7276291570d050a130a37b805184c9064ceb6ce3e3135ab54e8b614"
+      },
+      {
+        "name": "msdos86-bas-default-compile.json",
+        "sha256": "a4aa25c69ad7a0c6dd08daeb216f5c819322fd7286cbced8013476fa59147801"
+      },
+      {
+        "name": "msdos86-c-O6-compile.json",
+        "sha256": "caaaed02b183f19dadc0300320f91bb1f799f9fc1d6beca2e8e5c7311fef2d2e"
+      },
+      {
+        "name": "msdos86-p-O6-compile.json",
+        "sha256": "420044f6cc8d8f565440e3949a21d7dac83c2be65fb50e5fdc7faef715071da4"
+      },
+      {
+        "name": "msdos86-mod-O6-compile.json",
+        "sha256": "9f4a80909b493e748d1cff428e6642ea211a83bc868037aff859f0fb0365fa35"
+      },
+      {
+        "name": "msdos86-bas-O6-compile.json",
+        "sha256": "fe3d251bdd90b91f04aa031ba378ebc53117cff9d87cd9e2dabc1a34ff0eb112"
+      },
+      {
+        "name": "cpm-c-default-compile.json",
+        "sha256": "36729240b45ba858dcfa76198f8cc26760c6806f21c48faffe085f2a7938c25f"
+      },
+      {
+        "name": "cpm-p-default-compile.json",
+        "sha256": "046991384c8a52b985dfb7cb224d9f2dca688ce1c6debc284dee887b8a7d4c21"
+      },
+      {
+        "name": "cpm-mod-default-compile.json",
+        "sha256": "54aaa909bcd16b8a2f94f0acf83dab39de3f60dc0857d5200772db2e7ff39678"
+      },
+      {
+        "name": "cpm-bas-default-compile.json",
+        "sha256": "228073a9cce76e36951802698abff637c3df3595706334e12d2d4d57bb7310e9"
+      },
+      {
+        "name": "cpm-c-O6-compile.json",
+        "sha256": "c90ea41d15363b93c0840b2fd3fa0acf72ce4e7dae7fd1497850917921be8987"
+      },
+      {
+        "name": "cpm-p-O6-compile.json",
+        "sha256": "9500b330c5e04a800f4f69f3663dba1ec2962b582362d5e507bd610ea2597ae3"
+      },
+      {
+        "name": "cpm-mod-O6-compile.json",
+        "sha256": "a09af58a66c1d0b0fe5781a6dfda43ba27de219389d002a9b948dc4894ae298b"
+      },
+      {
+        "name": "cpm-bas-O6-compile.json",
+        "sha256": "c237d79e6b1db44e225db77d19c618d689c0e99a997b14eb1ce66466e461de75"
+      }
+    ],
+    "staging_hidden": true,
+    "staging_restored": true,
+    "verification": "Archived CI relocation receipt and all compile/execution logs checked against the downloaded package. No local relocation execution claimed."
+  },
+  "limits": [
+    "The Windows installer was verified as bytes and was not executed.",
+    "Linux relocation is archived CI evidence for the recorded host and dependencies; verification here inspected its receipt and logs rather than rerunning it.",
+    "Downloaded archives, payload manifests, checksum lists, embedded Linux source identity and extracted installation hash were verified. No new installer or target execution is claimed by package inspection."
+  ]
+}
