@@ -1,0 +1,41 @@
+{
+  "implementationRevision": "475105e57",
+  "files": {
+    "a68-hello.e.gz": {
+      "bytes": 295,
+      "sha256": "31e9122225248523276d8eaa8cf4b770900fdc1d749b43986b0133ff246360df"
+    },
+    "a68-ini.c.gz": {
+      "bytes": 333,
+      "sha256": "6d4d739e5750ff2abb54b8e0b844d92c95c25f48f894a3a1522ec761549f8da6"
+    },
+    "a68-link-before-after.json.gz": {
+      "bytes": 1000,
+      "sha256": "3ee7c515d1eae519c15d8303f16c3314d66042f71b803c7e327f6ef71e04fc11"
+    },
+    "a68-old-transput-failure.json.gz": {
+      "bytes": 348,
+      "sha256": "eb16fde1de2d05ffd6c46b6681ed11a223b468c29fb9ff5559b5d830648b7abb"
+    },
+    "bss-final.json.gz": {
+      "bytes": 1260,
+      "sha256": "c2778a5622905b40c29bb1722fb5f60b584573d520ebda9b0103849cd61d81de"
+    },
+    "build-and-gates.json": {
+      "bytes": 1318,
+      "sha256": "a19b2cb0d867d455be564d35f411e5d62c34aa7bf1d1a89929db312a1942d118"
+    },
+    "fortran-final.json.gz": {
+      "bytes": 2828,
+      "sha256": "1a8e5d678e746c2e1f0a39a4848af6ea013b7c35e7a74f794edc017b25de93e4"
+    },
+    "sections-before.json.gz": {
+      "bytes": 1595,
+      "sha256": "76857db6b9fdccfda3e06c99d7bce76d719c910e8b3809e6cd2e151d35e7469f"
+    },
+    "sections-final.json.gz": {
+      "bytes": 1828,
+      "sha256": "b845c47409a63bcced91197d9de3d7c2fb9007a4c2fb73528d826058aa9d2f68"
+    }
+  }
+}
