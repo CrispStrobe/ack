@@ -26,7 +26,7 @@ jobs:
     - name: apt
       run: sudo apt-get update && sudo apt-get install -y --no-install-recommends bison flex lua5.3 libconfig-dev pkg-config python3-pip gcc-multilib qemu-user sdcc
     - name: Python build dependencies
-      run: python3 -m pip install --target .obj/python-deps libconf==2.0.1 z80==1.2.0
+      run: python3 -m pip install --target .obj/python-deps libconf==2.0.1 z80==1.2.0 stcgal==1.10
     - name: make
       run: make
     - name: Check large archive member lists
@@ -77,6 +77,11 @@ jobs:
       run: |
         python3 scripts/gen-i51-sfr.py mach/i51/parts/stc12c5a60s2.json _STC12_H | diff - plat/stc12/include/stc12.h
         python3 scripts/gen-i51-sfr.py mach/i51/parts/stc15f2k60s2.json _STC15_H | diff - plat/stc15/include/stc15.h
+    - name: i51 bench examples on emu8051-stc; HEX in stcgal's reader
+      run: |
+        python3 scripts/i51-examples.py --staging .obj/staging --emu8051-run .obj/emu8051-run --plat stc12 --part 0
+        python3 scripts/i51-examples.py --staging .obj/staging --emu8051-run .obj/emu8051-run --plat stc15 --part 1
+        python3 scripts/test-i51-hex-loaders.py --staging .obj/staging --plat stc12 --stcgal
     - name: Native 8051 test suite (mach/i51) on emu8051-stc
       run: |
         python3 scripts/i51-suite.py --staging .obj/staging --emu8051-run .obj/emu8051-run --plat stc12 --part 0 --no-mem bss,SemaTest,StringTest

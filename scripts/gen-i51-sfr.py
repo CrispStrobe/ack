@@ -65,6 +65,26 @@ def main():
             seen.add(name)
             out.append(f"#define {name}_SFR {first[sfrs[sfr][0]]}\t/* p. {b['page']} */")
             out.append(f"#define {name}_BIT {b['bit']}")
+    # Pin functions: a function the datasheet gives for exactly one port
+    # pin is an alias of that pin's bit (RXD -> P3, 0). Functions on more
+    # than one pin, and the datasheet's unexplained "INT" and "NA", are not.
+    where = {}
+    for p in data.get("pins", []):
+        for f in p["functions"]:
+            where.setdefault(f, []).append(p)
+    aliases = []
+    for f, ps in sorted(where.items()):
+        if len(ps) != 1 or f in ("INT", "NA"):
+            continue
+        port, bit = ps[0]["pin"][1:].split(".")
+        name = ident(f)
+        if name in sfrs or name in seen or f"P{port}" not in sfrs:
+            continue
+        seen.add(name)
+        aliases += [f"#define {name}_SFR P{port}\t/* p. {ps[0]['page']} */",
+                    f"#define {name}_BIT {bit}"]
+    if aliases:
+        out += ["", "/* Pin functions (one pin each), as bits of their port. */"] + aliases
     out += ["", "#endif", ""]
     sys.stdout.write("\n".join(out))
 
