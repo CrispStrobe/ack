@@ -19,9 +19,9 @@ SPEC = importlib.util.spec_from_file_location('ack_editor_base', ROOT / 'scripts
 BASE = importlib.util.module_from_spec(SPEC)
 SPEC.loader.exec_module(BASE)
 PACKAGE = '/compiler/'
-PREFERRED = ('cpm', 'linux386', 'msdos86', 'stc89', 'stc15w')
+PREFERRED = ('cpm', 'linux386', 'msdos86', 'rpi', 'stc89', 'stc15w')
 STARTERS = {'c': 'hello', 'pascal': 'pascal-hello',
-            'modula2': 'modula2-hello', 'basic': 'basic-hello'}
+            'modula2': 'modula2-hello', 'basic': 'basic-hello', 'fortran': 'fortran-hello'}
 PROFILE_STARTERS = {('c', 'integer'): 'c-integer-machine-smoke',
                     ('pascal', 'compact-console'): 'pascal-compact-hello'}
 

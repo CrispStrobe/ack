@@ -28,12 +28,13 @@ const stdout = document.querySelector('#stdout');
 const stderr = document.querySelector('#stderr');
 const offlineSave = document.querySelector('#offline-save');
 const offlineStatus = document.querySelector('#offline-status');
-const names = {c: 'C', pascal: 'Pascal', modula2: 'Modula-2', basic: 'ACK BASIC'};
+const names = {c: 'C', pascal: 'Pascal', modula2: 'Modula-2', basic: 'ACK BASIC', fortran: 'Fortran 77'};
 const examples = {
     c: ['main.c', '#include <stdio.h>\nint main(void) { puts("ACK wasm C/CPM"); return 0; }\n'],
     pascal: ['main.p', "program hello(output);\nbegin writeln('ACK wasm Pascal/CPM') end.\n"],
     modula2: ['main.mod', 'MODULE hello;\nFROM InOut IMPORT WriteString, WriteLn;\nBEGIN\n  WriteString("ACK wasm Modula-2/CPM"); WriteLn\nEND hello.\n'],
     basic: ['main.bas', '10 PRINT "ACK wasm BASIC/CPM"\n20 END\n'],
+    fortran: ['main.f', "      PROGRAM HELLO\n      WRITE (*, '(A)') 'ACK wasm Fortran'\n      END\n"],
 };
 const integerExample = ['main.c',
     'int main(void) { volatile unsigned int x; x=21; x=x*2; return x==42 ? 0 : 1; }\n'];

@@ -31,7 +31,7 @@ FIXTURES = ROOT / 'tests/wasm'
 SPEC = importlib.util.spec_from_file_location('ack_wasm_base', ROOT / 'scripts/test-wasm.py')
 BASE = importlib.util.module_from_spec(SPEC)
 SPEC.loader.exec_module(BASE)
-LANGUAGES = ('c', 'pascal', 'modula2', 'basic')
+LANGUAGES = ('c', 'pascal', 'modula2', 'basic', 'fortran')
 HARNESS = ('scripts/test-wasm-targets.py', 'tests/wasm/target-contract.mjs', 'tests/wasm/target-node.mjs')
 
 
@@ -59,6 +59,15 @@ def fixtures():
             fixture['derivation'] = {'path': 'tests/wasm/integers.c',
                 'sourceSha256': hashlib.sha256(original.encode()).hexdigest(),
                 'replacement': {'before': before, 'after': after}}
+    for name, expected in (
+            ('hello', 'ACK wasm Fortran\n'),
+            ('integers', 'Fortran sum=  91 product= 720\n')):
+        path = FIXTURES / 'fortran' / (name + '.f')
+        result.append({'id': 'fortran-' + name, 'language': 'fortran',
+            'profile': 'console', 'files': {'main.f': path.read_text()},
+            'entrypoints': ['main.f'], 'expectedOutput': expected,
+            'source': {'path': path.relative_to(ROOT).as_posix(), 'sha256': sha256(path)},
+            'scope': 'Fixed-form Fortran 77 through the bundled f2c frontend and ACK C backend.'})
     # STC15W's 8,185-byte image budget rejects the ordinary nested-procedure
     # integer fixture (8,246 bytes). Keep its explicit compact-console scope
     # separate; other Pascal targets retain both ordinary fixtures unchanged.

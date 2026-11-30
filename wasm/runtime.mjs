@@ -27,7 +27,7 @@ export function compilerCapabilities(manifest) {
   if (manifest?.schemaVersion !== 1 || !manifest.driver || !manifest.stages ||
       typeof manifest.stages !== 'object' || Array.isArray(manifest.stages) ||
       !Array.isArray(caps?.languages) || !caps.languages.length ||
-      caps.languages.some(language => !['c', 'pascal', 'modula2', 'basic'].includes(language)) ||
+      caps.languages.some(language => !['c', 'pascal', 'modula2', 'basic', 'fortran'].includes(language)) ||
       new Set(caps.languages).size !== caps.languages.length ||
       !Array.isArray(caps.targets) || !caps.targets.length || caps.targets.length > 128 ||
       caps.targets.some(target => typeof target !== 'string' || !/^[a-z][a-z0-9_]{0,63}$/.test(target)) ||

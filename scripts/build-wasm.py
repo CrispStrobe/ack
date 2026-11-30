@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Build the bounded four-language, multi-platform WebAssembly compiler package.
+"""Build the bounded multi-language, multi-platform WebAssembly compiler package.
 
 The native ACK build remains the authority for stage sources, generated tables,
 headers, and target libraries. This script recompiles the dependency closure of
@@ -160,7 +160,7 @@ def load_targets(path, selection):
                 or not details["languages"]
                 or not all(isinstance(value, str) for value in details["languages"])
                 or len(set(details["languages"])) != len(details["languages"])
-                or not set(details["languages"]) <= {"c", "pascal", "modula2", "basic"}
+                or not set(details["languages"]) <= {"c", "pascal", "modula2", "basic", "fortran"}
                 or details.get("optimization") != [0, 1]
                 or not isinstance(details.get("extension"), str)
                 or not re.fullmatch(r"\.[a-z0-9]+", details["extension"])
@@ -216,6 +216,8 @@ def compiler_stages(targets):
             exports["/ack/" + match.group(1).removeprefix(prefix)] = match.group(2)
 
     stages = dict(COMMON_STAGES)
+    if any("fortran" in target["languages"] for target in targets.values()):
+        stages["stage-f2c"] = ("/ack/lib/ack/f2c", "lang/fortran/comp/+f2c/f2c")
     by_native = {str(NATIVE / relative): name for name, (_, relative) in stages.items()}
     modules = {virtual: {"module": name + ".mjs", "wasm": name + ".wasm"}
                for name, (virtual, _) in stages.items() if name != "ack-driver"}
@@ -554,7 +556,7 @@ def main():
                       "emcc": version},
         "limits": {"initialMemoryBytes": 16777216, "maximumMemoryBytes": 134217728,
                    "stackBytes": 4194304},
-        "capabilities": {"languages": [language for language in ("c", "pascal", "modula2", "basic")
+        "capabilities": {"languages": [language for language in ("c", "pascal", "modula2", "basic", "fortran")
                                         if any(language in target["languages"] for target in targets.values())],
                          "targets": list(targets), "optimization": [0, 1],
                          "defaultTarget": "cpm" if "cpm" in targets else next(iter(targets)),
