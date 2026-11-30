@@ -24,7 +24,7 @@ import sys
 import tempfile
 from pathlib import Path
 
-COLUMNS = ("ack-8080", "ack-z80", "sdcc-z80", "em22-vm", "stc12-emu8051", "stc12-ucsim")
+COLUMNS = ("ack-8080", "ack-z80", "sdcc-z80", "em22-vm", "stc12-emu8051", "stc15-emu8051", "stc12-ucsim")
 ROM_SIZE = 0x8000
 INPUT_BYTE = 0x5A
 TICK_BUDGET = 400_000_000
@@ -71,23 +71,28 @@ def trace_emvm(emvm, image):
     return list(out.stdout)
 
 
-STC12_MEMSIZE = 768  # EM bytes of the STC12's 1024 bytes of xdata
+# Per part: xdata size, EM bytes the VM gets of it, emu8051-stc part id.
+PARTS = {
+    "stc12": (1024, 768, 0),   # STC12C5A60S2
+    "stc15": (1792, 1536, 1),  # STC15F2K60S2
+}
 
 
-def build_stc12_vm(root, image, tmp):
-    """Build util/emvm for the STC12 with SDCC around this em22 image.
+def build_stc12_vm(root, image, tmp, part="stc12"):
+    """Build util/emvm with SDCC for an STC part around this emvm image.
     Returns the directory holding vm.ihx."""
-    work = tmp / ("stc12-" + image.name)
+    xram, memsize, _ = PARTS[part]
+    work = tmp / (part + "-" + image.name)
     work.mkdir()
     emvm = root / "util" / "emvm"
     run([sys.executable, str(emvm / "bin2c.py"), str(image), str(work / "image.h")])
     run([sys.executable, str(emvm / "gen_optab.py"), str(root / "etc/ip_spec.t"),
          str(root / "h/em_table"), str(work / "optab.h")])
     flags = ["-mmcs51", "--model-large", "--std-c99", "-DEMCODE=__code",
-             "-DEMXDATA=__xdata", f"-DEM_MEMSIZE={STC12_MEMSIZE}", "-I.", f"-I{emvm}"]
+             "-DEMXDATA=__xdata", f"-DEM_MEMSIZE={memsize}", "-I.", f"-I{emvm}"]
     for src in ("emvm.c", "stc12.c"):
         run(["sdcc", *flags, "-c", str(emvm / src)], cwd=work)
-    run(["sdcc", *flags, "--xram-size", "1024", "--iram-size", "256",
+    run(["sdcc", *flags, "--xram-size", str(xram), "--iram-size", "256",
          "--code-size", "61440", "-o", "vm.ihx", "stc12.rel", "emvm.rel"], cwd=work)
     (work / "in.bin").write_bytes(bytes([INPUT_BYTE]) * 64)
     return work
@@ -105,8 +110,8 @@ def stc12_result(out, simulator):
     return body
 
 
-def trace_emu8051(runner, work):
-    out = subprocess.run([str(runner), "vm.ihx"], cwd=work,
+def trace_emu8051(runner, work, part="stc12"):
+    out = subprocess.run([str(runner), "-p", str(PARTS[part][2]), "vm.ihx"], cwd=work,
                          input=(work / "in.bin").read_bytes(),
                          capture_output=True, timeout=600, check=False)
     if out.returncode != 0:
@@ -222,9 +227,17 @@ def main():
                 row["em22ImageBytes"] = em_img.stat().st_size
                 traces["em22-vm"] = trace_emvm(args.emvm, em_img)
                 if args.emu8051_run or args.ucsim:
-                    work = build_stc12_vm(root, em_img, tmp)
+                    # The 8051 builds use the emvm platform: em22 code with
+                    # runtimes sized for 1-2 KB of RAM.
+                    vm_img = tmp / f"{name}.emvm.out"
+                    run([str(args.ack), "-memvm", "-O", "-o", str(vm_img), str(src)], cwd=tmp)
+                    row["emvmImageSha256"] = sha256(vm_img)
+                    work = build_stc12_vm(root, vm_img, tmp)
                     if args.emu8051_run:
                         traces["stc12-emu8051"] = trace_emu8051(args.emu8051_run.resolve(), work)
+                        work15 = build_stc12_vm(root, vm_img, tmp, "stc15")
+                        traces["stc15-emu8051"] = trace_emu8051(args.emu8051_run.resolve(),
+                                                                work15, "stc15")
                     if args.ucsim:
                         traces["stc12-ucsim"] = trace_ucsim(args.ucsim.resolve(),
                                                             args.ucsim_model, work)

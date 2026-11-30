@@ -76,6 +76,18 @@ void DoOption(char *text)
 		break;
 	}
 
+	case 'B': {	/* Pascal file buffer length on the target */
+		char *t = text;
+
+		file_buflen = txt2int(&t);
+		text = t;
+		if( file_buflen <= (arith) 0 || *t )	{
+			error("bad -B flag : use -B<num>");
+			file_buflen = 0;
+		}
+		break;
+	}
+
 	case 'M': {	/* maximum identifier length */
 		char *t = text;
 

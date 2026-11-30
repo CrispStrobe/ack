@@ -19,7 +19,14 @@ IMPLEMENTATION MODULE Streams;
   FROM	Storage IMPORT	Allocate, Available;
   IMPORT StripUnix;
 
-  CONST BUFSIZ = 1024;	(* tunable *)
+#ifdef __ACK
+#include <ack/plat.h>
+#undef BUFSIZ	/* C stdio's; the Modula-2 constant below has this name */
+#endif
+#ifndef ACKCONF_M2_BUFSIZ
+#define ACKCONF_M2_BUFSIZ 1024
+#endif
+  CONST BUFSIZ = ACKCONF_M2_BUFSIZ;	(* tunable per platform in <ack/plat.h> *)
   TYPE	IOB = RECORD
 		kind: StreamKind;
 		mode: StreamMode;

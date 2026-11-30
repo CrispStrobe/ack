@@ -20,6 +20,13 @@ while the EM code is written on
 .br
 .I Option
 is a, possibly empty, sequence of the following combinations:
+.IP \fB\-B\fP\fIn\fP
+set the length of a file buffer on the target to \fIn\fP bytes, and lay out
+file records with the target's integer and pointer sizes.
+The Pascal runtime for that target must be built with the same
+\fBPC_BUFLEN\fP (see \fIpc_file.h\fP); a platform does both through its
+descr file and \fI<ack/plat.h>\fP.
+Without this flag a file record has the host's \fIsizeof(struct file)\fP.
 .IP \fB\-M\fP\fIn\fP
 set maximum identifier length to \fIn\fP.
 The minimum value for \fIn\fR is 9, because the keyword

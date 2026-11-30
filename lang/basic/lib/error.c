@@ -1,6 +1,12 @@
 #include <stdlib.h>
 #include <stdio.h>
 #include "lib.h"
+#ifdef __ACK
+#include <ack/plat.h>
+#endif
+#ifndef ACKCONF_WANT_RUNTIME_ERROR_TEXT
+#define ACKCONF_WANT_RUNTIME_ERROR_TEXT 1 /* 0: report errors by number only */
+#endif
 
 int _errsym;
 int _erlsym;
@@ -8,6 +14,7 @@ int _erlsym;
 /* error takes an error value in the range of 0-255 */
 /* and generates a trap */
 
+#if ACKCONF_WANT_RUNTIME_ERROR_TEXT
 char* errortable[255] = {
 	/* 0  */ "",
 	/* 1  */ "RETURN without GOSUB",
@@ -52,14 +59,19 @@ char* errortable[255] = {
 	/* 40 */ "Syntax error in data",
 	0
 };
+#endif
 
 void error(int index)
 {
 	_setline();
+#if ACKCONF_WANT_RUNTIME_ERROR_TEXT
 	if (index < 0 || index > 40)
 		printf("LINE %d:ERROR %d: Unprintable error\n", _erlsym, index);
 	else
 		printf("LINE %d:ERROR %d: %s\n", _erlsym, index, errortable[index]);
+#else
+	printf("LINE %d:ERROR %d\n", _erlsym, index);
+#endif
 	_errsym = index;
 	_trap();
 }

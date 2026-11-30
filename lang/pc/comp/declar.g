@@ -38,7 +38,6 @@
         #include "stab.h"
     #endif
 
-    #define PC_BUFSIZ (sizeof(struct file) - offsetof(struct file, bufadr))
 
     int proclevel = 0; /* nesting level of procedures */
     int parlevel = 0; /* nesting level of parametersections */
@@ -934,9 +933,9 @@ FileType(struct type** ptp;)
             }
             else
             {
-                if ((*ptp)->next->tp_size > PC_BUFSIZ)
+                if ((*ptp)->next->tp_size > file_bufsize())
                     (*ptp)->tp_size = (*ptp)->tp_psize
-                        = (*ptp)->next->tp_size + sizeof(struct file) - PC_BUFSIZ;
+                        = (*ptp)->next->tp_size + file_size() - file_bufsize();
             }
         }
     ;

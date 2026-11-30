@@ -218,6 +218,9 @@ void TstCaseConstants(struct node *nd, register struct selector *sel,
 		register struct selector *sel1);
 /* Return the "pos" aligned to "al". */
 arith align(arith pos, int al);
+extern arith file_buflen;
+arith file_size(void);
+arith file_bufsize(void);
 /* Print type information for "tp". */
 void DumpType(struct type *tp);
 /* Least Common Multiple */

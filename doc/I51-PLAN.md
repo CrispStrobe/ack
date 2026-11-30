@@ -181,6 +181,27 @@ Consequences for the DoDs below:
   header, so this needs a compiler option); and placing EM `rom` data in
   code memory, which the e.out format does not currently distinguish from
   initialised data.
+
+  Result (2026-11-30): a platform for the VM, `emvm` (em22 code;
+  `ACKCONF_WANT_STDIO_FLOAT 0`; `ACKCONF_WANT_RUNTIME_ERROR_TEXT 0`, which
+  reports Pascal, Modula-2 and BASIC runtime errors by number;
+  `PC_BUFLEN` 64 with the Pascal compiler's new `-B64`, which sizes file
+  records for the target instead of the host; Modula-2 `Streams` buffers
+  64 via `ACKCONF_M2_BUFSIZ`). Defaults are unchanged on every other
+  platform; `em22` keeps its full runtimes.
+
+  | Program | em22 data | emvm data | STC12 (768 B for EM) | STC15F2K60S2 (1,536 B) |
+  | --- | --- | --- | --- | --- |
+  | C, `write` | 86 | 86 | runs | runs |
+  | C, `printf` | 2,546 | 482 | — | — |
+  | Pascal | 2,174 | 192 | **runs** | runs |
+  | Modula-2 | 4,702 | 1,014 | no-mem | **runs** |
+  | ACK BASIC | 4,346 | 1,022 | no-mem | **runs** |
+
+  "Runs" = the fixture's trace matches the native z80bench build, on
+  emu8051-stc. Smallest part per language today: C and Pascal fit the
+  STC12's 1 KB of xdata; Modula-2 and BASIC need about 1 KB of data plus
+  stack, so the STC15F2K60S2 (or moving the VM's own state out of xdata).
 - M2.2 VM core: EM image in code memory, EM stack and heap in xdata,
   integer instruction set, traps reported over UART. One portable C source,
   built for the host (test runner) and with SDCC for the part. DoD: host

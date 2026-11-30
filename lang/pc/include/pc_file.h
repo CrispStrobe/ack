@@ -10,7 +10,12 @@
 #define	WINDOW	04000
 #define	MAGIC	0252
 
-#define	PC_BUFLEN	1024
+#ifdef __ACK
+#include <ack/plat.h>	/* a platform may set PC_BUFLEN */
+#endif
+#ifndef PC_BUFLEN
+#define	PC_BUFLEN	1024	/* a platform may set its own; see -B in the compiler */
+#endif
 
 struct file {
 	char	*ptr;

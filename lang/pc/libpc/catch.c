@@ -21,12 +21,20 @@
 #include <unistd.h>
 #include <em_abs.h>
 #include "pc.h"
+#ifdef __ACK
+#include <ack/plat.h>
+#endif
+#ifndef ACKCONF_WANT_RUNTIME_ERROR_TEXT
+#define ACKCONF_WANT_RUNTIME_ERROR_TEXT 1 /* 0: report errors by number only */
+#endif
 
 static struct errm
 {
 	int errno;
 	char* errmes;
 } errors[] = {
+#if ACKCONF_WANT_RUNTIME_ERROR_TEXT
+	/* Without the table every error is reported as "error number N". */
 	{ EARRAY, "array bound error" },
 	{ ERANGE, "range bound error" },
 	{ ESET, "set bound error" },
@@ -76,6 +84,7 @@ static struct errm
 	{ EWRITE, "write error" },
 	{ EDIGIT, "digit expected" },
 	{ EASCII, "non-ASCII char read" },
+#endif
 	{ -1, 0 }
 };
 
