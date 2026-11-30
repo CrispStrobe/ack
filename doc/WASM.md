@@ -6,6 +6,44 @@ C, Pascal, Modula-2 and ACK BASIC to Intel 8080 CP/M `.COM` at `-O0` and
 `-O1`, using the normal ACK driver and target description. The application receives executable bytes and
 compiler diagnostics. Run those bytes separately in a CP/M environment.
 
+## Offline editor continuation
+
+The distribution now also contains a flat `index.html` editor and an explicit
+offline installer. Its [continuation report](WASM-OFFLINE-2026-11-30.md) and
+[PR #55](https://github.com/CrispStrobe/ack/pull/55) track the new package's
+source-bound browser qualification; the older download below retains its
+own 35-file identity and does not contain these four new files.
+
+Serve the new package directory under HTTPS or localhost, open `index.html`,
+select **Save compiler offline**, and wait for readiness. Reopen the same page
+to use the saved compiler. For an embedded page within that directory:
+
+```js
+import { installOfflineCompiler, getOfflineCompilerStatus } from "./offline.mjs";
+
+const saved = await installOfflineCompiler({
+  onProgress: event => console.log(event.phase, event.completed, event.total),
+});
+console.log(saved.state, saved.manifestSha256);
+const retained = await getOfflineCompilerStatus(); // No network request.
+```
+
+The installer verifies every package asset, then saves the manifest as the
+completion record. It never caches source text or produced programs. A
+`ready` result means the complete cached package is available; the first page
+must be reopened before it uses the service worker. An `update-ready` result
+means the new package is complete but waits for pages using the old compiler
+to close. The API does not force activation or discard edited source by
+reloading. A failed or evicted cache reports failure and can be repaired after
+reconnecting. `timeoutMs` defaults to 120,000 and is limited to 300,000.
+
+The cache and service worker are confined to the same-origin package
+directory; other application caches remain untouched. The calling page must
+be within that directory. For a separate host application, continue using
+`createCompiler()` directly and integrate this optional installer in its
+package-scoped page. A desktop browser gate does not establish mobile,
+Safari/iOS or embedded-webview support.
+
 ## Four-language continuation
 
 The language expansion packages twelve executable modules (the driver plus
@@ -500,8 +538,8 @@ which is necessary to detect accidental reuse of process-lifetime state.
 The browser test records actual worker creation, requires the packaged worker
 URL, and observes a main-thread timer while the suite runs. A Node pass alone
 cannot satisfy the browser gate. The browser harness serves static package
-assets locally and rejects external requests; disconnected startup and offline
-cache behavior remain separate, untested capabilities.
+assets locally and rejects external requests. Disconnected startup and offline
+cache behavior use the separate [offline gate](WASM-OFFLINE-2026-11-30.md).
 
 Evidence must preserve the selected fixture and package hashes, compiler source
 identity, Node/browser/runner versions, timeouts, expected and actual output,

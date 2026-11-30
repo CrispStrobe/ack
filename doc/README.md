@@ -12,6 +12,7 @@ interfaces, but do not establish current runtime qualification.
 | [Project README](../README.md) | Build, native CLI, language/platform limits, test commands |
 | [Development plan](../PLAN.md) | Prioritized lanes, scoped steps, dependencies, definitions of done |
 | [Wasm compiler](WASM.md) | Four-language CP/M package: existing ACK driver, worker API, source selection, resource budgets and build commands |
+| [Offline compiler continuation](WASM-OFFLINE-2026-11-30.md) | Verified package caching, cold browser startup, update lifecycle, concurrent-branch review and live qualification status |
 | [Wasm language expansion](WASM-LANGUAGES-2026-11-30.md) | Pascal, Modula-2 and BASIC qualification, CP/M and source-identity repairs, and browser embedding |
 | [Wasm qualification](WASM-2026-11-30.md) | Revision-bound packages and worker/CP/M checks, the full native matrix, integrated Wasm qualification, and SDK/archive regressions |
 | [2026-11-29 audit](AUDIT-2026-11-29.md) | Fork delta, verified defects, repairs, evidence, outstanding gaps |

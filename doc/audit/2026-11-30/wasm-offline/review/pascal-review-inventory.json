@@ -1,0 +1,29 @@
+{
+  "pr": 54,
+  "original": "f2b5ec5cea0ed49030c6ca71c0088599d466d269",
+  "repair": "6affa794180fee5fb828b7b396a38516773bea4b",
+  "scope": "Wasm32 span arithmetic review; full frontend regression is separate",
+  "files": [
+    {
+      "path": "pascal-span-wasm-results.json",
+      "bytes": 1122,
+      "sha256": "20ccbb10dc71031d4cb87babd9ee20407be7736af9eb2a2a977875bf87acc2ad"
+    },
+    {
+      "path": "tag.wasm",
+      "bytes": 395,
+      "sha256": "dbbf2bb59deb7a9909b75d98aa8e23d8aed4d3541a31022f283d9f288ccad1fa"
+    },
+    {
+      "path": "tag_range32.c",
+      "bytes": 902,
+      "sha256": "99967e524dc62e5fcb78c0865fd6499e355e3e2217ae95dd1779cfbd18deb557"
+    },
+    {
+      "path": "tag_wasm.c",
+      "bytes": 244,
+      "sha256": "0542e8842658f90f0cd43b8930c666785dd119f6aad9c7131d212afe2c76b129"
+    }
+  ],
+  "reproduction": "clang --target=wasm32-unknown-unknown -O2 -nostdlib -I modules/h -Wl,--no-entry -Wl,--export=original -Wl,--export=fixed -Wl,--export=arithbytes doc/audit/2026-11-30/wasm-offline/review/tag_wasm.c -o tag.wasm"
+}

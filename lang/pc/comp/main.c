@@ -102,7 +102,7 @@ int Compile(char *src, char *dst)
 
 	if( options['c'] ) tkclass['"'] = STSTR;
 	if( options['u'] || options['U'] ) {
-		class('_') = STIDF;
+		tkclass['_'] = STIDF;
 		inidf['_'] = 1;
 	}
 	if( tk == '"' || tk == '_' ) {

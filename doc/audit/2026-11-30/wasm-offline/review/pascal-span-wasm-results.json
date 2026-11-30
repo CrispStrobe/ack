@@ -1,0 +1,57 @@
+{
+  "status": "passed",
+  "node": "v24.22.3",
+  "arithBytes": 4,
+  "wasmSha256": "dbbf2bb59deb7a9909b75d98aa8e23d8aed4d3541a31022f283d9f288ccad1fa",
+  "cases": [
+    {
+      "lb": -2147483647,
+      "ub": 2147483647,
+      "expectedRejected": 1,
+      "originalRejected": 0,
+      "fixedRejected": 1
+    },
+    {
+      "lb": -2147483648,
+      "ub": 2147483647,
+      "expectedRejected": 1,
+      "originalRejected": 0,
+      "fixedRejected": 1
+    },
+    {
+      "lb": -32767,
+      "ub": 32767,
+      "expectedRejected": 0,
+      "originalRejected": 0,
+      "fixedRejected": 0
+    },
+    {
+      "lb": 0,
+      "ub": 65535,
+      "expectedRejected": 0,
+      "originalRejected": 0,
+      "fixedRejected": 0
+    },
+    {
+      "lb": 0,
+      "ub": 65536,
+      "expectedRejected": 1,
+      "originalRejected": 1,
+      "fixedRejected": 1
+    },
+    {
+      "lb": 2147418112,
+      "ub": 2147483647,
+      "expectedRejected": 0,
+      "originalRejected": 0,
+      "fixedRejected": 0
+    },
+    {
+      "lb": 2,
+      "ub": 1,
+      "expectedRejected": 1,
+      "originalRejected": 1,
+      "fixedRejected": 1
+    }
+  ]
+}

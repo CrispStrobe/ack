@@ -31,8 +31,12 @@ source boundary. Its Wasm run `46453096033` passed and the downloaded artifact,
 retained executables and editor downloads were independently verified. This
 is not an all-green-before-merge result.
 See [closing PR #52](https://github.com/CrispStrobe/ack/pull/52) for current
-full native CI, closing documentation and default-branch status. Offline startup and
-mobile/browser-webview qualification remain open. The
+full native CI, closing documentation and default-branch status. The
+[offline continuation](doc/WASM-OFFLINE-2026-11-30.md) in
+[PR #55](https://github.com/CrispStrobe/ack/pull/55) reconciles the newer Pascal
+and backend changes and implements verified package caching and a cold-browser
+gate with the HTTP origin stopped. Its qualification is in progress; mobile
+and embedded-webview qualification remains open. The
 [Wasm architecture and API guide](doc/WASM.md) defines the supported interface.
 
 **Earlier C pilot evidence:** the [historical report](doc/WASM-2026-11-30.md)
@@ -516,8 +520,12 @@ compiler and target runtime, and packaging is reproducible.
 - [x] Qualify scoped application embedding with actual Compile/Cancel/Download
   interactions in Chromium, Firefox and WebKit, with independently recorded
   engine results and native-checked download bytes.
+- [ ] Qualify disconnected/offline startup after a complete, verified package
+  installation, including interrupted downloads, damaged-cache repair and
+  update isolation. The [offline continuation](doc/WASM-OFFLINE-2026-11-30.md)
+  and [PR #55](https://github.com/CrispStrobe/ack/pull/55) track this gate.
 - [ ] Extend measured browser/application qualification to mobile devices and
-  embedded webviews, and qualify disconnected/offline startup.
+  embedded webviews.
 
 **Four-language evidence:** integrated main `92e02dc9` passes the complete
 29-cell/62-control API suite in Node and Chromium and the separate editor gate

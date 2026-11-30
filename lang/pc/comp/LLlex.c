@@ -320,10 +320,10 @@ again:
 		if( !tokenseen && (ch == '"' || ch == '_') ) {
 			return tk->tk_symb = ch;
 		}
-		if( (unsigned) ch < 0177 )
+		if( (unsigned) ch < 0177 && ch >= ' ' )
 			lexerror("garbage char %c", ch);
 		else
-			crash("(LLlex) garbage char \\%03o", ch);
+			lexerror("garbage char \\%03o", (unsigned) ch & 0377);
 		goto again;
 
 	case STSIMP:

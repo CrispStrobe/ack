@@ -180,6 +180,13 @@ def main():
             ("new-nil",
              "program p(output); begin new(nil) end.\n",
              "variable-access expected"),
+            ("wide-variant-tag",
+             "program p(output); type r = record case i: integer of 1: (a: integer) end; "
+             "var x: ^r; begin new(x, 1) end.\n",
+             "range of variant tag too wide"),
+            ("non-ascii-char",
+             "\ufeffprogram p(output); begin end.\n",
+             "garbage char"),
         ]
         for name, program, diagnostic in bad_pascal:
             bad_src = tmp / ("bad-pc-" + name + ".p")

@@ -1,0 +1,352 @@
+{
+  "review": "PR #53 MCG aggregate-initializer correction",
+  "reviewed_pr_head": "505ccfd97e20f5d90e1cd61c0a3c6c60b11dd89d",
+  "repair_head": "80dc71860a193aa93aa29b615ea68f69bc89daac",
+  "repair_tree": "8ab0abe898ef556846a372ce5153b0226dbe5c52",
+  "source_dirty": false,
+  "diagnosis": "data_float aligned every binary64 field to 8 absolute bytes, inserting unrequested padding inside frontend-laid-out aggregates whose label is 4 modulo 8. Retain size alignment for a new float symbol but word alignment within an existing object.",
+  "mcg_consumers": [
+    "plat/linuxmips/build.py"
+  ],
+  "controlled_comparison": "Only the linuxmips mcg executable was exchanged between baseline and repaired fixture runs. Frontend, optimizer, assembler, linker, target libraries and QEMU were held fixed. Original pre-fix compiler package also reproduced both failures before rebuilding target libraries.",
+  "original_full_build_failures": {
+    "source": "tests/mips/data-layout.c",
+    "source_sha256": "7584e6926a95814455832927de8c080542e960c11e41f9c7c19fa4194dd9275c",
+    "expected_stdout": "ACK MIPS aggregate layout ok\n",
+    "cases": [
+      {
+        "optimization": "-O0",
+        "compile": {
+          "command": [
+            "/tmp/ack-pr53-review-ce4696/.obj/review/staging/bin/ack",
+            "-mlinuxmips",
+            "-O0",
+            "-o",
+            "/tmp/ack-pr53-review-ce4696/.obj/review/layout-before/data-layout-O0",
+            "/tmp/ack-pr53-review-ce4696/tests/mips/data-layout.c"
+          ],
+          "returncode": 0,
+          "stdout": "",
+          "stderr": ""
+        },
+        "passed": false,
+        "artifact_sha256": "5d3ec93349547f424d33e9275f3d0280400b4f6937f9284c6815bc7b3db9979e",
+        "execute": {
+          "command": [
+            "/workspace/scratch/e28a3b0105d6/toolchain/root/usr/bin/qemu-mipsel",
+            "/tmp/ack-pr53-review-ce4696/.obj/review/layout-before/data-layout-O0"
+          ],
+          "returncode": 1,
+          "stdout": "",
+          "stderr": ""
+        }
+      },
+      {
+        "optimization": "-O1",
+        "compile": {
+          "command": [
+            "/tmp/ack-pr53-review-ce4696/.obj/review/staging/bin/ack",
+            "-mlinuxmips",
+            "-O1",
+            "-o",
+            "/tmp/ack-pr53-review-ce4696/.obj/review/layout-before/data-layout-O1",
+            "/tmp/ack-pr53-review-ce4696/tests/mips/data-layout.c"
+          ],
+          "returncode": 0,
+          "stdout": "",
+          "stderr": ""
+        },
+        "passed": false,
+        "artifact_sha256": "5d3ec93349547f424d33e9275f3d0280400b4f6937f9284c6815bc7b3db9979e",
+        "execute": {
+          "command": [
+            "/workspace/scratch/e28a3b0105d6/toolchain/root/usr/bin/qemu-mipsel",
+            "/tmp/ack-pr53-review-ce4696/.obj/review/layout-before/data-layout-O1"
+          ],
+          "returncode": 1,
+          "stdout": "",
+          "stderr": ""
+        }
+      }
+    ],
+    "passed": false
+  },
+  "original_mcg_control": {
+    "source": "tests/mips/data-layout.c",
+    "source_sha256": "7584e6926a95814455832927de8c080542e960c11e41f9c7c19fa4194dd9275c",
+    "ack": {
+      "path": "/tmp/ack-pr53-review-ce4696/.obj/review/staging/bin/ack",
+      "sha256": "eaa0a07512e8f0b7bda5ab4bf2d0e599b8278edfe1762cdeec549ef66e11fd85"
+    },
+    "runner_version": {
+      "command": [
+        "/workspace/scratch/e28a3b0105d6/toolchain/root/usr/bin/qemu-mipsel",
+        "--version"
+      ],
+      "returncode": 0,
+      "stdout": "qemu-mipsel version 10.0.13 (Debian 1:10.0.13+ds-0+deb13u1)\nCopyright (c) 2003-2025 Fabrice Bellard and the QEMU Project developers\n",
+      "stderr": ""
+    },
+    "expected_stdout": "ACK MIPS aggregate layout ok\n",
+    "cases": [
+      {
+        "optimization": "-O0",
+        "compile": {
+          "command": [
+            "/tmp/ack-pr53-review-ce4696/.obj/review/staging/bin/ack",
+            "-mlinuxmips",
+            "-O0",
+            "-o",
+            "/tmp/ack-pr53-review-ce4696/.obj/review/layout-before-final/data-layout-O0",
+            "/tmp/ack-pr53-review-ce4696/tests/mips/data-layout.c"
+          ],
+          "returncode": 0,
+          "stdout": "",
+          "stderr": ""
+        },
+        "passed": false,
+        "artifact_sha256": "5d3ec93349547f424d33e9275f3d0280400b4f6937f9284c6815bc7b3db9979e",
+        "execute": {
+          "command": [
+            "/workspace/scratch/e28a3b0105d6/toolchain/root/usr/bin/qemu-mipsel",
+            "/tmp/ack-pr53-review-ce4696/.obj/review/layout-before-final/data-layout-O0"
+          ],
+          "returncode": 1,
+          "stdout": "",
+          "stderr": ""
+        }
+      },
+      {
+        "optimization": "-O1",
+        "compile": {
+          "command": [
+            "/tmp/ack-pr53-review-ce4696/.obj/review/staging/bin/ack",
+            "-mlinuxmips",
+            "-O1",
+            "-o",
+            "/tmp/ack-pr53-review-ce4696/.obj/review/layout-before-final/data-layout-O1",
+            "/tmp/ack-pr53-review-ce4696/tests/mips/data-layout.c"
+          ],
+          "returncode": 0,
+          "stdout": "",
+          "stderr": ""
+        },
+        "passed": false,
+        "artifact_sha256": "5d3ec93349547f424d33e9275f3d0280400b4f6937f9284c6815bc7b3db9979e",
+        "execute": {
+          "command": [
+            "/workspace/scratch/e28a3b0105d6/toolchain/root/usr/bin/qemu-mipsel",
+            "/tmp/ack-pr53-review-ce4696/.obj/review/layout-before-final/data-layout-O1"
+          ],
+          "returncode": 1,
+          "stdout": "",
+          "stderr": ""
+        }
+      }
+    ],
+    "passed": false,
+    "mcg": {
+      "path": "/tmp/ack-pr53-review-ce4696/.obj/review/staging/lib/ack/linuxmips/mcg",
+      "sha256": "811f5cf7f1ad32817127f098a209f9b542429d575b0f057ac02aae8ab7c6f390"
+    },
+    "runner": {
+      "path": "/workspace/scratch/e28a3b0105d6/toolchain/root/usr/bin/qemu-mipsel",
+      "sha256": "40be2a933d47494134ddc8947ce09c41af6ea29056a4e552da8e8cd8375f2229"
+    }
+  },
+  "repaired": {
+    "source": "tests/mips/data-layout.c",
+    "source_sha256": "7584e6926a95814455832927de8c080542e960c11e41f9c7c19fa4194dd9275c",
+    "ack": {
+      "path": "/tmp/ack-pr53-review-ce4696/.obj/review/staging/bin/ack",
+      "sha256": "eaa0a07512e8f0b7bda5ab4bf2d0e599b8278edfe1762cdeec549ef66e11fd85"
+    },
+    "runner_version": {
+      "command": [
+        "/workspace/scratch/e28a3b0105d6/toolchain/root/usr/bin/qemu-mipsel",
+        "--version"
+      ],
+      "returncode": 0,
+      "stdout": "qemu-mipsel version 10.0.13 (Debian 1:10.0.13+ds-0+deb13u1)\nCopyright (c) 2003-2025 Fabrice Bellard and the QEMU Project developers\n",
+      "stderr": ""
+    },
+    "expected_stdout": "ACK MIPS aggregate layout ok\n",
+    "cases": [
+      {
+        "optimization": "-O0",
+        "compile": {
+          "command": [
+            "/tmp/ack-pr53-review-ce4696/.obj/review/staging/bin/ack",
+            "-mlinuxmips",
+            "-O0",
+            "-o",
+            "/tmp/ack-pr53-review-ce4696/.obj/review/layout-after/data-layout-O0",
+            "/tmp/ack-pr53-review-ce4696/tests/mips/data-layout.c"
+          ],
+          "returncode": 0,
+          "stdout": "",
+          "stderr": ""
+        },
+        "passed": true,
+        "artifact_sha256": "f037cfff96415cd895ba6ad873daa427622e81ed86580cbffac7d20675dd8ac7",
+        "execute": {
+          "command": [
+            "/workspace/scratch/e28a3b0105d6/toolchain/root/usr/bin/qemu-mipsel",
+            "/tmp/ack-pr53-review-ce4696/.obj/review/layout-after/data-layout-O0"
+          ],
+          "returncode": 0,
+          "stdout": "ACK MIPS aggregate layout ok\n",
+          "stderr": ""
+        }
+      },
+      {
+        "optimization": "-O1",
+        "compile": {
+          "command": [
+            "/tmp/ack-pr53-review-ce4696/.obj/review/staging/bin/ack",
+            "-mlinuxmips",
+            "-O1",
+            "-o",
+            "/tmp/ack-pr53-review-ce4696/.obj/review/layout-after/data-layout-O1",
+            "/tmp/ack-pr53-review-ce4696/tests/mips/data-layout.c"
+          ],
+          "returncode": 0,
+          "stdout": "",
+          "stderr": ""
+        },
+        "passed": true,
+        "artifact_sha256": "f037cfff96415cd895ba6ad873daa427622e81ed86580cbffac7d20675dd8ac7",
+        "execute": {
+          "command": [
+            "/workspace/scratch/e28a3b0105d6/toolchain/root/usr/bin/qemu-mipsel",
+            "/tmp/ack-pr53-review-ce4696/.obj/review/layout-after/data-layout-O1"
+          ],
+          "returncode": 0,
+          "stdout": "ACK MIPS aggregate layout ok\n",
+          "stderr": ""
+        }
+      }
+    ],
+    "passed": true,
+    "mcg": {
+      "path": "/tmp/ack-pr53-review-ce4696/.obj/review/staging/lib/ack/linuxmips/mcg",
+      "sha256": "fa2a61ac2a4638f6a915746aa767fa3e2bc53beb61722769045d64999794b8f2"
+    },
+    "runner": {
+      "path": "/workspace/scratch/e28a3b0105d6/toolchain/root/usr/bin/qemu-mipsel",
+      "sha256": "40be2a933d47494134ddc8947ce09c41af6ea29056a4e552da8e8cd8375f2229"
+    }
+  },
+  "retained_pr_regressions": [
+    {
+      "name": "large-frame",
+      "optimization": "-O0",
+      "compile": {
+        "command": [
+          "/tmp/ack-pr53-review-ce4696/.obj/review/staging/bin/ack",
+          "-mlinuxmips",
+          "-O0",
+          "-o",
+          "/tmp/ack-pr53-review-ce4696/.obj/review/followup/large-frame-O0",
+          "/tmp/ack-pr53-review-ce4696/tests/mips/large-frame.c"
+        ],
+        "returncode": 0,
+        "stdout": "",
+        "stderr": ""
+      },
+      "execute": {
+        "returncode": 0,
+        "stdout": "AZ 1\n",
+        "stderr": ""
+      },
+      "artifact_sha256": "14a6011c9284b9d4efdacaff91043d20988d8345feba2d32589fe43d4e8a36eb",
+      "passed": true
+    },
+    {
+      "name": "float-conversions",
+      "optimization": "-O0",
+      "compile": {
+        "command": [
+          "/tmp/ack-pr53-review-ce4696/.obj/review/staging/bin/ack",
+          "-mlinuxmips",
+          "-O0",
+          "-o",
+          "/tmp/ack-pr53-review-ce4696/.obj/review/followup/float-conversions-O0",
+          "/tmp/ack-pr53-review-ce4696/tests/mips/float-conversions.c"
+        ],
+        "returncode": 0,
+        "stdout": "",
+        "stderr": ""
+      },
+      "execute": {
+        "returncode": 0,
+        "stdout": "",
+        "stderr": ""
+      },
+      "artifact_sha256": "bb37dac4714ac9a1ce500ffa75366e660024769c3fe97d859abdcc59b0638280",
+      "passed": true
+    },
+    {
+      "name": "large-frame",
+      "optimization": "-O1",
+      "compile": {
+        "command": [
+          "/tmp/ack-pr53-review-ce4696/.obj/review/staging/bin/ack",
+          "-mlinuxmips",
+          "-O1",
+          "-o",
+          "/tmp/ack-pr53-review-ce4696/.obj/review/followup/large-frame-O1",
+          "/tmp/ack-pr53-review-ce4696/tests/mips/large-frame.c"
+        ],
+        "returncode": 0,
+        "stdout": "",
+        "stderr": ""
+      },
+      "execute": {
+        "returncode": 0,
+        "stdout": "AZ 1\n",
+        "stderr": ""
+      },
+      "artifact_sha256": "14a6011c9284b9d4efdacaff91043d20988d8345feba2d32589fe43d4e8a36eb",
+      "passed": true
+    },
+    {
+      "name": "float-conversions",
+      "optimization": "-O1",
+      "compile": {
+        "command": [
+          "/tmp/ack-pr53-review-ce4696/.obj/review/staging/bin/ack",
+          "-mlinuxmips",
+          "-O1",
+          "-o",
+          "/tmp/ack-pr53-review-ce4696/.obj/review/followup/float-conversions-O1",
+          "/tmp/ack-pr53-review-ce4696/tests/mips/float-conversions.c"
+        ],
+        "returncode": 0,
+        "stdout": "",
+        "stderr": ""
+      },
+      "execute": {
+        "returncode": 0,
+        "stdout": "",
+        "stderr": ""
+      },
+      "artifact_sha256": "bb37dac4714ac9a1ce500ffa75366e660024769c3fe97d859abdcc59b0638280",
+      "passed": true
+    }
+  ],
+  "gate_controls": {
+    "timeout_serialization": "Passed with simulated TimeoutExpired retaining partial stdout/stderr as JSON text",
+    "stale_artifact": "Passed: preexisting output removed; a compiler stub returning success without producing a new binary fails both cases without executing the stale file"
+  },
+  "limitations": [
+    "Native linuxmips/QEMU scope only; not an all-target or hosted WASM qualification.",
+    "PR #53 remote CI had pending jobs at initial review."
+  ],
+  "changed_paths": [
+    ".github/workflows/ccpp.yml",
+    "mach/proto/mcg/data.c",
+    "tests/mips/check-data-layout.py",
+    "tests/mips/data-layout.c"
+  ]
+}

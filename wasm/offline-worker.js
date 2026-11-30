@@ -71,6 +71,7 @@ async function notify(message) {
 async function populate(cleanupOnFailure) {
   require(/^[0-9a-f]{64}$/.test(version || ''), 'Missing offline manifest identity');
   let opened = false;
+  let existing = false;
   const controller = new AbortController();
   const timer = setTimeout(() => controller.abort(), 120000);
   try {
@@ -81,6 +82,7 @@ async function populate(cleanupOnFailure) {
     require(bytes.byteLength <= 1024 * 1024 && await digest(bytes) === version,
       'Compiler package changed during offline installation; retry');
     const {manifest, total} = parseManifest(bytes);
+    existing = await caches.has(cacheName);
     const cache = await caches.open(cacheName);
     opened = true;
     let completed = 0;
@@ -104,7 +106,10 @@ async function populate(cleanupOnFailure) {
     return {state: 'ready', manifestSha256: version, files: manifest.files.length + 1,
       bytes: total, scope: baseURL.href};
   } catch (error) {
-    if (opened && cleanupOnFailure) await caches.delete(cacheName);
+    // A browser may notice a changed worker script before the server's
+    // manifest is updated. That failed install can share the active version's
+    // cache; its verified writes are harmless, but deleting that cache is not.
+    if (opened && cleanupOnFailure && !existing) await caches.delete(cacheName);
     manifestPromise = undefined;
     await notify({phase: 'failed', message: error.message});
     throw error;

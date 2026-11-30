@@ -1248,7 +1248,7 @@ static int ChkStandard(struct node *expp, struct node *left)
 			sel = PointedtoType(left->nd_type) ->rec_sel;
 			do
 			{
-				if (!sel)
+				if (!sel || !sel->sel_ptrs)
 					break;
 
 				arg = arg->nd_right;

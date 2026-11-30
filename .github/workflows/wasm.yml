@@ -80,6 +80,8 @@ jobs:
           python3 scripts/build-wasm.py 2>&1 | tee .obj/wasm-build.log
       - name: Extract the distributable compiler package
         run: python3 -m zipfile -e .obj/wasm/ack-wasm-cpm.zip .obj/wasm/extracted
+      - name: Check Pascal bounds and diagnostics in the actual Wasm frontend
+        run: node tests/wasm/pascal-host.mjs --package .obj/wasm/extracted --output .obj/wasm/pascal-host
       - name: Check CP/M console closure and failed file operations
         run: python3 scripts/test-cpm-files.py
       - name: Check native optimizer binary library output
@@ -103,6 +105,9 @@ jobs:
               --cases .obj/wasm/check/cases.json \
               --oracle-report .obj/wasm/check/qualification.json \
               --output ".obj/wasm/offline/$browser"
+            python3 scripts/test-wasm-offline-lifecycle.py \
+              --package .obj/wasm/extracted --browser "$browser" \
+              --output ".obj/wasm/offline-lifecycle/$browser"
           done
       - name: Preserve the package and qualification receipts
         if: always()
@@ -116,6 +121,8 @@ jobs:
             .obj/wasm/check/
             .obj/wasm/embedding/
             .obj/wasm/offline/
+            .obj/wasm/offline-lifecycle/
+            .obj/wasm/pascal-host/
             .obj/wasm/cpm-files/
             .obj/wasm/em-opt-binary/
             .obj/wasm-build.log

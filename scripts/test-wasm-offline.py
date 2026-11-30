@@ -15,6 +15,7 @@ import importlib.util
 from importlib.metadata import version
 import json
 from pathlib import Path
+import re
 import socket
 import tempfile
 import threading
@@ -166,26 +167,31 @@ async def qualify(args, references, inventory, report):
             "package is missing the offline editor/runtime assets")
     phase = "online-install"
 
+    def allowed_request(request):
+        parsed = urlsplit(request.url)
+        allowed_query = (not parsed.query
+            or (parsed.path == PACKAGE + "manifest.json" and parsed.query == "ack-offline-refresh=1")
+            or (parsed.path == PACKAGE + "offline-worker.js"
+                and re.fullmatch(r"version=[0-9a-f]{64}", parsed.query)))
+        return (request.url.startswith(origin + "/") and parsed.path in allowed_paths
+                and allowed_query and request.method == "GET" and request.post_data is None)
+
     async def attach(context):
         context.set_default_timeout(args.timeout * 1000)
 
         def record_request(request):
             if request.url.startswith("blob:" + origin + "/"):
                 return
-            parsed = urlsplit(request.url)
             record = {"url": request.url.removeprefix(origin), "method": request.method,
                       "hasBody": request.post_data is not None, "phase": phase}
             report["network"]["browserRequests"].append(record)
-            if not (request.url.startswith(origin + "/") and parsed.path in allowed_paths
-                    and request.method == "GET" and request.post_data is None):
+            if not allowed_request(request):
                 report["network"]["forbiddenRequests"].append(record)
 
         async def local_only(route):
             request = route.request
-            parsed = urlsplit(request.url)
             if (request.url.startswith("blob:" + origin + "/")
-                    or (request.url.startswith(origin + "/") and parsed.path in allowed_paths
-                        and request.method == "GET" and request.post_data is None)):
+                    or allowed_request(request)):
                 await route.continue_()
             else:
                 await route.abort()
@@ -325,7 +331,12 @@ async def qualify(args, references, inventory, report):
                 report["network"]["listenerClosed"] = True
                 report["network"]["closedListenerConnectResult"] = port_result
                 phase = "offline-after-browser-restart"
-                context = await browser_type.launch_persistent_context(profile, offline=True, **launch)
+                # The origin is physically stopped. Do not additionally enable
+                # Playwright's offline emulation: WebKit can reject navigation
+                # before its persisted service worker runs under that setting.
+                # TCP refusal and the uncached-page control below independently
+                # establish that these are cached responses, not network data.
+                context = await browser_type.launch_persistent_context(profile, **launch)
                 try:
                     require(context.browser.version == report["engine"]["version"],
                             "browser engine changed between installation and offline restart")
@@ -456,7 +467,9 @@ def main():
     report = {"schemaVersion": 1, "status": "running", "target": "cpm", "format": "COM",
               "engine": {"name": args.browser}, "languages": list(LANGUAGES), "optimization": 0,
               "pagePath": PAGE, "packagePath": PACKAGE, "downloads": [], "controls": [],
-              "network": {"policy": "Only local GET requests; HTTP no-store; stopped origin and fresh offline browser",
+              "network": {"policy": "Only local GET requests; HTTP no-store; stopped origin and fresh browser",
+                          "offlineEnforcement": "Closed HTTP listener, refused TCP probe, failed uncached navigation, blocked external requests",
+                          "playwrightOfflineEmulation": False,
                           "browserRequests": [], "serverRequests": [], "forbiddenRequests": [],
                           "offlineModeTested": False, "listenerClosed": False, "browserProcessRestarted": False},
               "workers": {"count": 0, "urls": []}, "console": [], "pageErrors": [],

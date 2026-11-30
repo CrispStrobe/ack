@@ -26,6 +26,7 @@ roadmap work; target build definitions and hardware qualification are distinct.
 [integer printf repair](doc/INTEGER-PRINTF-2026-11-30.md) ·
 [Wasm compiler](doc/WASM.md) ·
 [four-language Wasm qualification](doc/WASM-LANGUAGES-2026-11-30.md) ·
+[offline compiler continuation](doc/WASM-OFFLINE-2026-11-30.md) ·
 [historical C pilot qualification](doc/WASM-2026-11-30.md) ·
 [package/release guide](doc/RELEASING.md)
 
@@ -46,8 +47,11 @@ provenance, and the ZIP hashes differ. The report preserves the external PR #43
 merge before full native completion and the newer PR #48 source boundary.
 See [closing PR #52](https://github.com/CrispStrobe/ack/pull/52) for current
 full native CI and delivery status.
-Offline startup and
-mobile/webview qualification remain open. Historical C-only evidence remains
+The [offline continuation](doc/WASM-OFFLINE-2026-11-30.md) adds a packaged
+editor, explicit verified caching, and a cold browser restart gate with the
+HTTP origin stopped. Its current qualification and integration are tracked in
+[PR #55](https://github.com/CrispStrobe/ack/pull/55). Mobile/webview
+qualification remains open. Historical C-only evidence remains
 bound to its original revisions in the [earlier report](doc/WASM-2026-11-30.md).
 
 ## Available capabilities
