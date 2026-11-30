@@ -1,4 +1,5 @@
 #include "e.h"
+ exp $SETSTAMP
  exp $GETLINEN
  exp $ME
  exp $STATIC
@@ -10,6 +11,16 @@
  exp $ISPUT
  exp $ISGET
  exp $GETCALLE
+
+ ; Set the stamp on the actual caller frame, after its normal Pascal entry.
+ ; Transput uses the stamp when unwinding objects after an Algol runtime error.
+ pro $SETSTAMP,0
+ lol SZADDR
+ lor 0
+ dch
+ stf -SZWORD
+ ret 0
+ end 0
 
  ; function getlineno :integer;
  pro $GETLINEN,0	; return line no from hol0

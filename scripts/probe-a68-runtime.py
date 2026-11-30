@@ -177,13 +177,17 @@ def main():
         report["runtimeObjects"] = len(objects)
         report["artifacts"][library.name] = {"sha256": sha(library), "bytes": library.stat().st_size}
         fixtures = [("hello", b'.PR POINT .PR\n.BEGIN PRINT(("ACK Algol 68", NEWLINE)) .END\n',
-                     b"ACK Algol 68\n")]
+                     b"ACK Algol 68\n", b"")]
         runtime = source("tests/a68-bootstrap/runtime.8")
-        fixtures += [("runtime", runtime, b"Algol 68 runtime: 18 checks, 0 failures\n"),
+        fixtures += [("runtime", runtime, b"Algol 68 runtime: 18 checks, 0 failures\n", b""),
                      ("runtime-negative", runtime.replace(b"SUM = 91", b"SUM = 92"),
-                      b"Failed check 1\nAlgol 68 runtime: 18 checks, 1 failures\n")]
+                      b"Failed check 1\nAlgol 68 runtime: 18 checks, 1 failures\n", b"")]
+        transput = source("tests/a68-bootstrap/transput.8")
+        fixtures += [("transput", transput, b"read:42:3.25\nwrite:-17\nput:25\n", b"42 3.25 -17\n"),
+                     ("transput-altered-input", transput,
+                      b"read:43:3.25\nwrite:-17\nput:26\n", b"43 3.25 -17\n")]
         report["cases"] = []
-        for name, data, expected_body in fixtures:
+        for name, data, expected_body, stdin in fixtures:
             algol = out / (name + ".8")
             algol.write_bytes(data)
             compact = out / (name + ".k")
@@ -204,12 +208,12 @@ def main():
                         "sourceSha256": sha(algol), "artifactSha256": sha(program),
                         "linked": True, "executed": False, "passed": True})
                     continue
-                executed = run("execute actual Algol " + program.name, [args.runner, program], check=False)
+                executed = run("execute actual Algol " + program.name, [args.runner, program], stdin=stdin, check=False)
                 expected = (b"STARTING ...\n" + expected_body +
                             b"\n ... AND YET ANOTHER ALGOL68 PROGRAM RUNS TO COMPLETION\n")
                 report["cases"].append({"fixture": name, "optimization": optimization,
                     "sourceSha256": sha(algol), "artifactSha256": sha(program),
-                    "exit": executed.returncode, "stdoutHex": executed.stdout.hex(),
+                    "stdinHex": stdin.hex(), "exit": executed.returncode, "stdoutHex": executed.stdout.hex(),
                     "stderrHex": executed.stderr.hex(), "expectedStdoutHex": expected.hex(),
                     "passed": executed.returncode == 0 and executed.stdout == expected and not executed.stderr})
         report["passed"] = all(case["passed"] for case in report["cases"])

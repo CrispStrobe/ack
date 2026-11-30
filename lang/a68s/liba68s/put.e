@@ -1,5 +1,4 @@
 #include "e.h"
- exa _1PUTT		; 1st label in PUTT (run68d)
  exp $PUT
  exp $PRINT
  exp $WRITE
@@ -7,13 +6,10 @@
  exp $NXTBIT
  exp $STANDOUT
 
- ina jumpdesc
-jumpdesc
- con 0I SZADDR,0I SZADDR,0I SZADDR	; enough space for 3 pointers
 
- pro $PUT,PUTTVARSPACE
+ pro $PUT,SZWORD
  mes 11
- loc PUTSTAMP
+ loc PASCALSTAMP
  stl -SZWORD		; set up frame stamp
  lxa 0			; load argument base
  lol SZADDR+SZADDR	; load length of data lost, skip static link & space
@@ -22,44 +18,65 @@ jumpdesc
  ads SZWORD		; add argument base and offset
  loi SZADDR		; load file address, objectp
  SFL SZADDR		; store in space, left for this reason
- lor 1			; fill in jump info with SP
- SFE jumpdesc+SZADDR
- lxl 0			; and LB
- SFE jumpdesc+SZADDR+SZADDR
- LFE _1PUTT-ENTRYOFFSET ; and code entry point
- SFE jumpdesc
- gto jumpdesc		; jump to PUTT, in run68d
- end PUTTVARSPACE
+ ; Copy the complete argument block before the real call. The Pascal entry
+ ; must run its prologue; jumping to an instruction in another procedure is
+ ; invalid EM and bypasses register and local initialization on native targets.
+ lxa 0
+ lol SZADDR+SZADDR
+ loc SZADDR+SZADDR+SZWORD
+ adu SZWORD
+ los SZWORD
+ cal $PUTT
+ lol SZADDR+SZADDR
+ loc SZADDR+SZADDR+SZWORD
+ adu SZWORD
+ ass SZWORD
+ ret 0
+ end SZWORD
 
- pro $PRINT,PUTTVARSPACE
+ pro $PRINT,SZWORD
  mes 11
- loc PUTSTAMP
+ loc PASCALSTAMP
  stl -SZWORD		; set up frame stamp
  LFE .HTOP-STOUTOFFSET; address of stout in global frame
  SFL SZADDR		; store in first param after static link
- lor 1			; fill in jump info with SP
- SFE jumpdesc+SZADDR
- lxl 0			; and LB
- SFE jumpdesc+SZADDR+SZADDR
- LFE _1PUTT-ENTRYOFFSET ; and code entry point
- SFE jumpdesc
- gto jumpdesc		; jump to PUTT, in run68d
- end PUTTVARSPACE
+ ; Copy the complete argument block before the real call. The Pascal entry
+ ; must run its prologue; jumping to an instruction in another procedure is
+ ; invalid EM and bypasses register and local initialization on native targets.
+ lxa 0
+ lol SZADDR+SZADDR
+ loc SZADDR+SZADDR+SZWORD
+ adu SZWORD
+ los SZWORD
+ cal $PUTT
+ lol SZADDR+SZADDR
+ loc SZADDR+SZADDR+SZWORD
+ adu SZWORD
+ ass SZWORD
+ ret 0
+ end SZWORD
 
- pro $WRITE,PUTTVARSPACE
+ pro $WRITE,SZWORD
  mes 11
- loc PUTSTAMP
+ loc PASCALSTAMP
  stl -SZWORD		; set up frame stamp
  LFE .HTOP-STOUTOFFSET; address of stout in global frame
  SFL SZADDR		; store in first param after static link
- lor 1			; fill in jump info with SP
- SFE jumpdesc+SZADDR
- lxl 0			; and LB
- SFE jumpdesc+SZADDR+SZADDR
- LFE _1PUTT-ENTRYOFFSET ; and code entry point
- SFE jumpdesc
- gto jumpdesc		; jump to PUTT, in run68d
- end PUTTVARSPACE
+ ; Copy the complete argument block before the real call. The Pascal entry
+ ; must run its prologue; jumping to an instruction in another procedure is
+ ; invalid EM and bypasses register and local initialization on native targets.
+ lxa 0
+ lol SZADDR+SZADDR
+ loc SZADDR+SZADDR+SZWORD
+ adu SZWORD
+ los SZWORD
+ cal $PUTT
+ lol SZADDR+SZADDR
+ loc SZADDR+SZADDR+SZWORD
+ adu SZWORD
+ ass SZWORD
+ ret 0
+ end SZWORD
 
  pro $NXTBIT,SZWORD	; FUNCTION(VAR N: INTEGER): INTEGER;
  loc PASCALSTAMP
