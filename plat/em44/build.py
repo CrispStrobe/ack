@@ -12,4 +12,4 @@ export(name="bootstrap", items={
 
 export(name="all", deps=[".+bootstrap", "lang/basic/lib+all_em44",
                           "lang/fortran/lib+all_em44", "lang/m2/libm2+all_em44",
-                          "lang/a68s+all_em44", "util/int+all"])
+                          "lang/a68s+all_em44", "lang/occam/lib+all_em44", "util/int+all"])

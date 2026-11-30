@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Compile and execute a restored Occam route on a Linux target."""
+"""Compile and execute a restored Occam route on Linux or a checked EM host."""
 
 import argparse
 import fcntl
@@ -18,7 +18,8 @@ import time
 
 ROOT = Path(__file__).resolve().parents[1]
 TARGETS = {"linux386": ("i386", "ncg"), "linux68k": ("m68k", "ncg"),
-           "linuxmips": ("mipsel", "mcg"), "linuxppc": ("ppc", "ncg")}
+           "linuxmips": ("mipsel", "mcg"), "linuxppc": ("ppc", "ncg"),
+           "em22": (None, None), "em44": (None, None)}
 
 
 def sha256(path):
@@ -39,18 +40,27 @@ def main():
     parser.add_argument("--staging", type=Path, required=True)
     parser.add_argument("--target", choices=TARGETS, default="linux386")
     parser.add_argument("--output", type=Path, default=ROOT / ".obj/occam-runtime")
+    parser.add_argument("--em-int", type=Path, help="full checked EM interpreter")
     for architecture, _ in TARGETS.values():
-        parser.add_argument("--qemu-" + architecture, default="qemu-" + architecture)
+        if architecture:
+            parser.add_argument("--qemu-" + architecture, default="qemu-" + architecture)
     args = parser.parse_args()
     resource.setrlimit(resource.RLIMIT_CORE, (0, 0))
     staging, output = args.staging.resolve(), args.output.resolve()
     output.mkdir(parents=True, exist_ok=True)
     env = dict(os.environ, ACKDIR=str(staging))
     architecture, backend = TARGETS[args.target]
-    qemu_name = getattr(args, "qemu_" + architecture)
-    qemu = shutil.which(qemu_name)
-    if qemu is None:
-        raise RuntimeError(f"missing emulator: {qemu_name}")
+    is_em = architecture is None
+    if is_em:
+        qemu = str((args.em_int or staging / "lib/ack/em_int").resolve())
+        qemu_name = "full checked EM interpreter"
+        if not Path(qemu).is_file():
+            raise RuntimeError(f"missing interpreter: {qemu}")
+    else:
+        qemu_name = getattr(args, "qemu_" + architecture)
+        qemu = shutil.which(qemu_name)
+        if qemu is None:
+            raise RuntimeError(f"missing emulator: {qemu_name}")
     results = []
 
     def compile_source(name, source, opt, *, diagnostic=None):
@@ -69,6 +79,21 @@ def main():
         return binary, compiled
 
     def record(name, source, opt, binary, actual, *, kind="execution", **extra):
+        if is_em:
+            import re
+            log = (output / "int.mess").read_bytes()
+            warnings = [int(x) for x in re.findall(rb"^\(Warning (\d+),", log, re.M)]
+            # The legacy coroutine adapter deliberately copies saved frame
+            # bytes into/out of heap storage and walks across stack frames.
+            # Preserve those shadow diagnostics; uninitialized reads, traps,
+            # unbalanced returns and all other warning classes fail the gate.
+            allowed = {5, 43, 64, 71, 72, 93, 94}
+            if kind != "runtime-rejection" and any(w not in allowed for w in warnings):
+                raise RuntimeError(f"{name}/O{opt}: unexpected interpreter warnings: {warnings}")
+            log_name = f"{name}-O{opt}.int.mess"
+            (output / log_name).write_bytes(log)
+            extra.update(interpreter_log=log_name, interpreter_log_sha256=hashlib.sha256(log).hexdigest(),
+                         interpreter_warnings=warnings, allowed_warnings=sorted(allowed))
         results.append({"case": name, "optimization": opt, "kind": kind,
                         "source": str(source.relative_to(ROOT)),
                         "source_sha256": sha256(source),
@@ -80,6 +105,7 @@ def main():
 
     cases = [
         ("hello", "tests/occam/hello.ocm", b"", b"ACK\n"),
+        ("byte-width", "tests/occam/byte-width.ocm", b"", b"BYTE\n"),
         ("use_prnt", "lang/occam/test/use_prnt.ocm", b"",
          b"philosopher 2048 eats ice\nphil.                65536 also\n"
          b"10 times 10 makes 100\n"),
@@ -167,11 +193,20 @@ def main():
                 if process.poll() is not None or time.monotonic() > deadline:
                     raise RuntimeError("Occam RAW did not enter cbreak mode")
                 time.sleep(0.01)
+            raw_attributes = termios.tcgetattr(slave)
+            if (not raw_attributes[3] & termios.ISIG
+                    or raw_attributes[0] & termios.ICRNL
+                    or raw_attributes[1] & termios.ONLCR
+                    or raw_attributes[6][termios.VMIN] not in (1, b"\x01")
+                    or raw_attributes[6][termios.VTIME] not in (0, b"\x00")):
+                raise RuntimeError("Occam RAW did not preserve signals and configure byte input")
             os.write(master, b"Q")
             _, stderr = process.communicate(timeout=10)
             attributes = termios.tcgetattr(slave)
             if attributes[3] & (termios.ICANON | termios.ECHO) != (termios.ICANON | termios.ECHO):
                 raise RuntimeError("Occam TEXT did not restore canonical echo mode")
+            if (not attributes[0] & termios.ICRNL or not attributes[1] & termios.ONLCR):
+                raise RuntimeError("Occam TEXT did not restore newline translation")
             data = b""
             while select.select([master], [], [], 0.1)[0]:
                 data += os.read(master, 4096)
@@ -212,13 +247,22 @@ def main():
                                       "mach/m68020/libem/rck.s")]
     for directory in ("lang/occam/comp", "lang/occam/lib", "lang/occam/headers", "tests/occam"):
         sources += [p for p in (ROOT / directory).iterdir() if p.is_file()]
-    stage_files = ["bin/ack", "bin/aelflod", "lib/ack/em_occam", "lib/ack/cpp.ansi",
-                   "lib/ack/em_opt", "lib/ack/em_led", f"lib/ack/{args.target}/{backend}",
-                   f"lib/ack/{args.target}/as", "share/ack/descr/fe", f"share/ack/descr/{args.target}"]
-    if args.target in ("linuxmips", "linuxppc"):
-        stage_files.append(f"lib/ack/{args.target}/top")
-    stage_files += [f"share/ack/{args.target}/{name}" for name in
-                    ("liboccam.a", "libc.a", "libem.a", "libsys.a", "libend.a", "boot.o", "c-ansi.o")]
+    stage_files = ["bin/ack", "lib/ack/em_occam", "lib/ack/cpp.ansi",
+                   "lib/ack/em_opt", "share/ack/descr/fe", f"share/ack/descr/{args.target}"]
+    if is_em:
+        stage_files += ["lib/ack/em_ass", "lib/ack/em_encode"]
+        stage_files += [f"share/ack/{args.target}/{name}" for name in
+                        ("liboccam.a", "libc.a", "libsys.a", "libend.a", "c-ansi.m")]
+        stage_files += ["share/ack/em/include/ack/fcntl.h", "share/ack/em/include/em_mon.h"]
+        sources += [ROOT / p for p in ("h/em_mon.h", "util/int/m_hostio.c", "util/int/moncalls.c",
+                    "util/int/m_ioctl.c", "plat/em/libsys/fcntl.c", "plat/em/libsys/_fcntl.e")]
+    else:
+        stage_files += ["bin/aelflod", "lib/ack/em_led", f"lib/ack/{args.target}/{backend}",
+                       f"lib/ack/{args.target}/as"]
+        if args.target in ("linuxmips", "linuxppc"):
+            stage_files.append(f"lib/ack/{args.target}/top")
+        stage_files += [f"share/ack/{args.target}/{name}" for name in
+                        ("liboccam.a", "libc.a", "libem.a", "libsys.a", "libend.a", "boot.o", "c-ansi.o")]
     stage_files += [f"share/ack/include/occam/{name}.ocm" for name in ("dec", "printd", "prints")]
     receipt = {
         "scope": f"native ACK Occam compile/link and {qemu_name} execution for {args.target}",
@@ -227,7 +271,7 @@ def main():
         "worktree_dirty": bool(run(["git", "status", "--porcelain"]).stdout),
         "source_sha256": {str(p.relative_to(ROOT)): sha256(p) for p in sorted(sources)},
         "stage_sha256": {p: sha256(staging / p) for p in stage_files},
-        "emulator": run([qemu, "--version"]).stdout.decode().splitlines()[0],
+        "emulator": qemu_name if is_em else run([qemu, "--version"]).stdout.decode().splitlines()[0],
         "emulator_sha256": sha256(Path(qemu)),
         "results": results,
     }
