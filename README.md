@@ -1,4 +1,4 @@
-Dr# Amsterdam Compiler Kit (ACK) — CrispStrobe fork
+# Amsterdam Compiler Kit (ACK) — CrispStrobe fork
 
 ACK is a **working, native multi-language cross-compiler toolchain** for retro
 and legacy machines. Its C, Pascal, Modula-2, and BASIC frontends share the
