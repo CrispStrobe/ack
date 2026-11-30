@@ -16,6 +16,7 @@ Accepted (anything else stops with the line number):
   bits          NAME.n / 20H.n for bit-addressable bytes; SBIT NAME = P1^0
   directives    ORG  END  DB ('...' or "..." strings)  DW (big-endian)  DS
                 NAME EQU|SET|DATA|IDATA|XDATA|BIT|CODE value
+                (NAME EQU R7 names a register)
                 USING n (no effect)
   controls      $INCLUDE(...) of an MCU/SFR file, $MOD51/$MOD52/$NOMOD51,
                 and listing controls: the 8052 SFR and bit names are always
@@ -23,9 +24,11 @@ Accepted (anything else stops with the line number):
                 the source defines a name itself
   branches      SJMP, Jcc, JB/JNB/JBC, DJNZ, CJNE always in their short
                 form, as ASM51 assembles them (never widened to LJMP)
-  JMP/CALL      generic: LJMP/LCALL to a label defined later, as ASEM-51
-                does; to an earlier label (where ASEM-51 picks the
-                shortest form) they are refused for now
+  JMP/CALL      generic, as ASEM-51 assembles them: to a label defined
+                later LJMP/LCALL; to an earlier one SJMP if in range, else
+                AJMP/ACALL in the same 2 KB page, else LJMP/LCALL
+  vectors       RESET EXTI0 TIMER0 EXTI1 TIMER1 SINT TIMER2 (addresses
+                from the part data's vector table)
 
 Each ORG starts a new area; areas are laid out in address order. All areas
 are one section, padded with zeros
@@ -75,6 +78,11 @@ def predefined():
     for b in data["bits"]:
         if re.fullmatch(r"[A-Z_]\w*", b["name"]):
             names.setdefault(b["name"], sfr[b["sfr"]] + b["bit"])
+    # interrupt vector addresses, by the names ASM51 programs use for them
+    vectors = sorted(v["address"] for v in data["vectors"])
+    for name, addr in zip(["EXTI0", "TIMER0", "EXTI1", "TIMER1", "SINT", "TIMER2"], vectors):
+        names.setdefault(name, addr)
+    names.setdefault("RESET", 0)
     # pin functions as bit names: P3.7 RD, P1.0 T2 (the 8052's), ...
     for p in data.get("pins", []):
         port, bit = p["pin"][1:].split(".")
@@ -159,6 +167,8 @@ class Converter:
         self.values = {}          # constant symbol values, for NAME.n
         self.pre = predefined()
         self.ended = False
+        self.generic = []         # backward generic JMP/CALL: (kind, label, expr)
+        self.aliases = {}         # NAME EQU R7 and the like
 
     def area(self):
         if not self.areas:
@@ -196,6 +206,8 @@ class Converter:
             u = w.upper()
             if w.lower() in REGS:
                 return w.lower()
+            if u in self.aliases:
+                return self.aliases[u]
             if u in OPS:
                 return f" {OPS[u]} "
             if u in ("HIGH", "LOW"):
@@ -211,6 +223,12 @@ class Converter:
 
     def define(self, name, value):
         name = name.upper()
+        if value.strip().lower() in REGS:
+            # NAME EQU R7: a name for a register, not a value
+            self.aliases[name] = value.strip().lower()
+            self.defined.add(name)
+            self.used.discard(name)
+            return
         self.defined.add(name)
         self.used.discard(name)
         try:
@@ -285,9 +303,12 @@ class Converter:
         elif w in ("JMP", "CALL") and not args.upper().startswith("@"):
             target = args.strip().upper()
             if target in self.defined:
-                raise Error(f"generic {w} to the earlier label {target}: "
-                            f"use SJMP/AJMP/LJMP (ACALL/LCALL)")
-            self.area().append(f"\t{'ljmp' if w == 'JMP' else 'lcall'} {self.expr(args)}")
+                # Backward: ASEM-51 takes the shortest form that reaches the
+                # target; build() decides once the addresses are known.
+                self.generic.append((w, target, self.expr(args)))
+                self.area().append(f"@G{len(self.generic) - 1}")
+            else:
+                self.area().append(f"\t{'ljmp' if w == 'JMP' else 'lcall'} {self.expr(args)}")
         elif w.startswith(".") or w in ("CSEG", "DSEG", "XSEG", "ISEG", "BSEG", "RSEG",
                                          "SEGMENT", "MACRO", "ENDM", "IF", "IFDEF", "ELSE",
                                          "ENDIF", "PUBLIC", "EXTRN", "NAME", "#DEFINE"):
@@ -309,12 +330,23 @@ class Converter:
 
     def const(self, text):
         e = self.expr(text)
+        known = {**self.pre, **self.values}
+        e = re.sub(r"\b[A-Z_?][\w?]*\b", lambda m: str(known.get(m.group(0), m.group(0))), e)
         try:
             return int(eval(e.replace("[", "(").replace("]", ")"), {"__builtins__": {}}, {}))
         except Exception:
             raise Error(f"ORG needs a constant: {text}")
 
-    def source(self, pads):
+    def form(self, k, f):
+        """Generic JMP/CALL number k as form f: s(hort), a(bsolute 11-bit), l(ong)."""
+        kind, _, e = self.generic[k]
+        if f == "s":
+            return relative("sjmp", [e])
+        if f == "a":
+            return f"\t{'ajmp' if kind == 'JMP' else 'acall'} {e}"
+        return f"\t{'ljmp' if kind == 'JMP' else 'lcall'} {e}"
+
+    def source(self, pads, forms=()):
         out = [".sect .text", ".sect .rom", ".sect .data", ".sect .bss", ".sect .text"]
         for name in sorted(self.used - self.defined):
             if name in self.pre:
@@ -326,7 +358,13 @@ class Converter:
             if i == 0:
                 # address 0 of the program, as a label of this section
                 out.append(f".Lorg0 = .Larea0 - {org}")
-            out += lines
+            for line in lines:
+                m = re.fullmatch(r"@G(\d+)", line)
+                if m:
+                    k = int(m.group(1))
+                    out += [f".Lg{k}:", self.form(k, forms[k] if forms else "l")]
+                else:
+                    out.append(line)
         return "\n".join(out) + "\n"
 
 
@@ -356,16 +394,35 @@ def build(conv, staging, plat, work):
     conv.areas.sort(key=lambda a: a[0])
     orgs = [o for o, _ in conv.areas]
     pads = [0] * len(orgs)
-    for _ in range(12):
-        (work / "a.s").write_text(conv.source(pads))
+    forms = ["l"] * len(conv.generic)
+    for _ in range(40):
+        (work / "a.s").write_text(conv.source(pads, forms))
         run([as_, "-o", "a.o", "a.s"], work)
         run([led, f"-b0:0x{orgs[0]:x}", "-o", "a.out", "a.o"], work)
-        where = {}
+        where, sym = {}, {}
         for line in run([anm, "a.out"], work).splitlines():
             f = line.split()
-            m = re.fullmatch(r"\.Larea(\d+)", f[3]) if len(f) >= 4 else None
+            if len(f) < 4:
+                continue
+            sym.setdefault(f[3], int(f[0], 16))
+            m = re.fullmatch(r"\.Larea(\d+)", f[3])
             if m:
                 where[int(m.group(1))] = int(f[0], 16)
+        # Backward generic JMP/CALL, as ASEM-51 decides them: SJMP if the
+        # target is in range, else AJMP (ACALL) in the same 2 KB page, else
+        # LJMP (LCALL). Each depends only on code before it, so this settles.
+        new_forms = list(forms)
+        for k, (kind, label, _) in enumerate(conv.generic):
+            site, t = sym.get(f".Lg{k}"), sym.get(label)
+            if site is None or t is None:
+                continue  # a target that is not a plain label: LJMP/LCALL
+            nxt = site + 2
+            if kind == "JMP" and -128 <= t - nxt <= 127:
+                new_forms[k] = "s"
+            elif (nxt & 0xF800) == (t & 0xF800):
+                new_forms[k] = "a"
+            else:
+                new_forms[k] = "l"
         # Correct the gaps in order: changing one moves every later area.
         new = list(pads)
         shift = 0
@@ -375,10 +432,10 @@ def build(conv, staging, plat, work):
             shift += delta
             if new[i] < 0:
                 raise Error(f"the code before ORG 0x{orgs[i]:04X} runs past it")
-        if new == pads:
+        if new == pads and new_forms == forms:
             return work / "a.out"
-        pads = new
-    raise Error("the ORG padding did not settle")
+        pads, forms = new, new_forms
+    raise Error("the ORG padding and generic jumps did not settle")
 
 
 def main():
