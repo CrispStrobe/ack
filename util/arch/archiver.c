@@ -24,11 +24,13 @@
  #endif
  #ifdef AAL
  *    s: ignored; for compatibility with GNU ar (says to build index table)
+ *    F: read member names from one file, one name per line
  #endif
  */
 
 #include <fcntl.h>
 #include <errno.h>
+#include <limits.h>
 #include <stdlib.h>
 #include <time.h>
 #include <stdio.h>
@@ -194,8 +196,139 @@ static short mode2ar(mode_t mode)
 
 static void usage(void)
 {
+#ifdef AAL
+	error(true, "usage: %s [qdprtx][vcuFs] archive [file ... | member-list]\n", progname);
+#else
 	error(true, "usage: %s [qdprtxl][vc] archive [file] ...\n", progname);
+#endif
 }
+
+#ifdef AAL
+/* Expand the complete list before opening or changing an archive. Keep the
+ * strings in one owned buffer: get() replaces consumed argv entries with "".
+ * F is explicit, so ordinary filenames beginning with @ remain literal. */
+static char** read_member_list(char* name, char* original[], int* argc, char** contents)
+{
+	FILE* list = fopen(name, "rb");
+	char* buffer = NULL;
+	char** arguments = NULL;
+	const char* reason = NULL;
+	size_t capacity = 4096;
+	size_t used = 0;
+	size_t count = 0;
+	size_t start = 0;
+	size_t i;
+	int ch;
+	int argument;
+
+	if (!list)
+	{
+		reason = "cannot open member list";
+		goto failure;
+	}
+	buffer = malloc(capacity);
+	if (!buffer)
+	{
+		reason = "out of memory reading member list";
+		goto failure;
+	}
+	while ((ch = fgetc(list)) != EOF)
+	{
+		if (ch == '\0')
+		{
+			reason = "NUL byte in member list";
+			goto failure;
+		}
+		if (used == capacity - 1)
+		{
+			char* grown;
+			if (capacity > (size_t)-1 / 2)
+			{
+				reason = "member list is too large";
+				goto failure;
+			}
+			capacity *= 2;
+			grown = realloc(buffer, capacity);
+			if (!grown)
+			{
+				reason = "out of memory reading member list";
+				goto failure;
+			}
+			buffer = grown;
+		}
+		buffer[used++] = (char)ch;
+	}
+	if (ferror(list))
+	{
+		reason = "cannot read member list";
+		goto failure;
+	}
+	if (fclose(list) != 0)
+	{
+		list = NULL;
+		reason = "cannot close member list";
+		goto failure;
+	}
+	list = NULL;
+	buffer[used] = '\0';
+
+	for (i = 0; i < used; i++)
+	{
+		if (buffer[i] == '\n')
+		{
+			size_t end = i;
+			if (end > start && buffer[end - 1] == '\r')
+				end--;
+			if (end == start)
+			{
+				reason = "empty entry in member list";
+				goto failure;
+			}
+			buffer[end] = buffer[i] = '\0';
+			count++;
+			start = i + 1;
+		}
+	}
+	if (start < used)
+		count++; /* The final filename need not end with a newline. */
+	if (count > INT_MAX - 3 || count > (size_t)-1 / sizeof(char*) - 4)
+	{
+		reason = "too many member names";
+		goto failure;
+	}
+	arguments = malloc((count + 4) * sizeof(char*));
+	if (!arguments)
+	{
+		reason = "out of memory expanding member list";
+		goto failure;
+	}
+	for (argument = 0; argument < 3; argument++)
+		arguments[argument] = original[argument];
+	for (i = 0; i < used;)
+	{
+		if (buffer[i] == '\0')
+		{
+			i++;
+			continue;
+		}
+		arguments[argument++] = buffer + i;
+		while (i < used && buffer[i] != '\0')
+			i++;
+	}
+	arguments[argument] = NULL;
+	*argc = argument;
+	*contents = buffer;
+	return arguments;
+
+failure:
+	if (list)
+		fclose(list);
+	free(arguments);
+	free(buffer);
+	fprintf(stderr, "%s: %s: %s\n", progname, reason, name);
+	exit(EXIT_FAILURE);
+}
+#endif
 
 /*VARARGS2*/
 void error(bool quit, char* str1, char* str2)
@@ -268,6 +401,11 @@ int main(int argc, char* argv[])
 {
 	char* ptr;
 	int needs_arg = 0;
+#ifdef AAL
+	bool member_list = false;
+	char* member_contents = NULL;
+	char** member_arguments = NULL;
+#endif
 
 	progname = argv[0];
 
@@ -317,14 +455,40 @@ int main(int argc, char* argv[])
 #ifdef AAL
 			case 's':
 				break;
+			case 'F':
+				member_list = true;
+				break;
 #endif
 			default:
 				usage();
 		}
 	}
 
+#ifdef AAL
+	if (member_list)
+	{
+		if (argc != 4)
+		{
+			fprintf(stderr, "%s: F requires exactly one member list argument\n", progname);
+			exit(EXIT_FAILURE);
+		}
+		member_arguments = read_member_list(argv[3], argv, &argc, &member_contents);
+		argv = member_arguments;
+	}
+#endif
 	if (needs_arg && argc <= 3)
+	{
+#ifdef AAL
+		if (member_list)
+		{
+			free(member_arguments);
+			free(member_contents);
+			fprintf(stderr, "%s: empty member list for this operation\n", progname);
+			exit(EXIT_FAILURE);
+		}
+#endif
 		usage();
+	}
 #ifdef DISTRIBUTION
 	if (distr_fl)
 	{
@@ -368,6 +532,10 @@ int main(int argc, char* argv[])
 	signal(SIGINT, catch);
 	get(argc, argv);
 
+#ifdef AAL
+	free(member_arguments);
+	free(member_contents);
+#endif
 	return 0;
 }
 
