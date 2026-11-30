@@ -26,13 +26,24 @@
 	subb a,#0
 	mov .sph,a
 	mov DPH,a
-	ljmp .st16
+	mov a,r6
+	movx @dptr,a
+	inc dptr
+	mov a,r7
+	movx @dptr,a
+	inc dptr
+	ret
 
-! Pop into R6:R7.
+! Pop into R6:R7. (.ld16 and .st16 are inlined in the hot paths: M3.9.)
 .pop16:
 	mov DPL,.spl
 	mov DPH,.sph
-	lcall .ld16
+	movx a,@dptr
+	mov r6,a
+	inc dptr
+	movx a,@dptr
+	mov r7,a
+	inc dptr
 	mov .spl,DPL
 	mov .sph,DPH
 	ret

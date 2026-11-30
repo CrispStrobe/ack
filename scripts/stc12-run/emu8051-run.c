@@ -1,7 +1,7 @@
 /* Run an 8051 Intel HEX image on emu8051-stc (CrispStrobe/emu8051-stc,
  * MIT) through its C API, headless.
  *
- *   emu8051-run [-p part] [-n cycles] [-w pins.log] image.ihx < uart-in > uart-out
+ *   emu8051-run [-c] [-P prof] [-p part] [-n cycles] [-w pins.log] image.ihx < uart-in > uart-out
  *
  * part is emu8051-stc's part number (0 = STC12C5A60S2, the default).
  * stdin is injected into UART1 RX; UART1 TX goes to stdout. The run stops
@@ -9,7 +9,11 @@
  * machine cycles (exit 2). With -w, every change the firmware makes to a
  * port pin is logged as "<cycles> P<port>.<bit> <latch> <mode>", where
  * cycles counts machine cycles since reset (to 64) and mode is 0 quasi,
- * 1 push-pull, 2 input, 3 open-drain); pins read back as high.
+ * 1 push-pull, 2 input, 3 open-drain); pins read back as high. With -c,
+ * a finished run prints "cycles <n>" (machine cycles, to 64) to stderr.
+ * With -P, the run goes one machine cycle at a time and writes the machine
+ * cycles spent at each code address ("<pc hex> <cycles>") to prof, for
+ * scripts/i51-profile.py.
  *
  * Build with that repository's sources:
  *   cc -O2 -I. -I<emu8051-stc> emu8051-run.c <emu8051-stc>/{wasm_api,core,
@@ -25,6 +29,7 @@ void emu_init(int stc12_mode);
 void emu_set_part(int part_id);
 int emu_load_hex(const char* hex_data, int length);
 int emu_run(int cycles);
+int emu_tick(void);
 uint16_t emu_get_pc(void);
 uint8_t emu_get_code(int addr);
 void emu_serial_write(uint8_t byte);
@@ -72,18 +77,31 @@ static void on_tx(uint8_t byte, void* user_data)
 
 int main(int argc, char* argv[])
 {
-	int part = 0, c;
+	int part = 0, c, showcycles = 0;
+	FILE* prof = NULL;
+	static unsigned long hist[65536];
 	long budget = 2000000000L;
 	static char hex[1 << 20];
 	size_t n;
 	FILE* f;
 
-	while ((c = getopt(argc, argv, "p:n:w:")) != -1)
+	while ((c = getopt(argc, argv, "cP:p:n:w:")) != -1)
 	{
 		if (c == 'w')
 		{
 			pinlog = fopen(optarg, "w");
 			if (!pinlog)
+			{
+				perror(optarg);
+				return 64;
+			}
+		}
+		else if (c == 'c')
+			showcycles = 1;
+		else if (c == 'P')
+		{
+			prof = fopen(optarg, "w");
+			if (!prof)
 			{
 				perror(optarg);
 				return 64;
@@ -98,7 +116,7 @@ int main(int argc, char* argv[])
 	}
 	if (optind != argc - 1)
 	{
-		fprintf(stderr, "usage: emu8051-run [-p part] [-n cycles] image.ihx\n");
+		fprintf(stderr, "usage: emu8051-run [-c] [-P prof] [-p part] [-n cycles] [-w pins.log] image.ihx\n");
 		return 64;
 	}
 	f = fopen(argv[optind], "rb");
@@ -131,10 +149,28 @@ int main(int argc, char* argv[])
 			fflush(stdout);
 			if (pinlog)
 				fclose(pinlog);
+			if (showcycles)
+				fprintf(stderr, "cycles %ld\n", (long)spent);
+			if (prof)
+			{
+				for (long a = 0; a < 65536; a++)
+					if (hist[a])
+						fprintf(prof, "%04lx %lu\n", a, hist[a]);
+				fclose(prof);
+			}
 			return 0;
 		}
-		emu_run(64);
-		spent += 64;
+		if (prof)
+		{
+			emu_tick();	/* one machine cycle */
+			hist[pc]++;
+			spent++;
+		}
+		else
+		{
+			emu_run(64);
+			spent += 64;
+		}
 	}
 	fflush(stdout);
 	fprintf(stderr, "emu8051-run: cycle budget exhausted at pc %04x\n", emu_get_pc());

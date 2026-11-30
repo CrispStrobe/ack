@@ -1,8 +1,21 @@
-/* One source for three builds: ACK z80bench, ACK em22 (run by util/emvm),
- * the mach/i51 platforms, and SDCC -mz80. On em22 and i51 the port is the
+/* One source for several builds: ACK z80bench, ACK em22 (run by util/emvm),
+ * the mach/i51 platforms, SDCC -mz80 and SDCC -mmcs51. On em22 and i51 the port is the
  * console: output is fd 1, and
  * input is read from fd 0. */
-#if defined(__SDCC)
+#if defined(__SDCC_mcs51)
+/* SDCC for the 8051 (scripts/i51-sweep.py): the UART, as on i51. */
+#include "unistd.h"
+static unsigned char shadow;
+static unsigned char em_in(void)
+{
+	unsigned char c = 0;
+	read(0, &c, 1);
+	return c;
+}
+#define OUT(v) (shadow = (unsigned char)(v), write(1, &shadow, 1))
+#define IN() em_in()
+#define LATCH() (shadow)
+#elif defined(__SDCC)
 __sfr __at 0x00 port0;
 static unsigned char shadow;
 #define OUT(v) (shadow = (unsigned char)(v), port0 = shadow)

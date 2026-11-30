@@ -65,6 +65,11 @@
 
  lor 1			; stack-break  SP
  sbs EM_WSIZE		; stack-break-SP
+#ifdef __i51
+ cal $i51_hwsize	; return addresses live on the 8051 stack in idata:
+ lfr EM_WSIZE		; they are saved after the EM block
+ adu EM_WSIZE
+#endif
  ret EM_WSIZE		; return size of block to be saved
  end 3*EM_WSIZE+3*EM_PSIZE
 
@@ -106,6 +111,14 @@
  lol 0			; size
  bls EM_WSIZE		; move whole block
  asp 3*EM_PSIZE+3*EM_WSIZE	; remove the lot from the stack
+#ifdef __i51
+ lal EM_PSIZE
+ loi EM_PSIZE
+ lol 0
+ ads EM_WSIZE		; area + size of the EM block
+ cal $i51_hwsave
+ asp EM_PSIZE
+#endif
  loc 1
  ret EM_WSIZE			; return 1
  end 0
@@ -170,6 +183,16 @@ sv
  lae 4
  sti EM_PSIZE
  ste 0			; line and file
+#ifdef __i51
+ lae sv
+ loi EM_PSIZE
+ dup EM_PSIZE
+ adp EM_PSIZE
+ loi EM_WSIZE
+ ads EM_WSIZE		; area + size of the EM block
+ cal $i51_hwload	; the 8051 stack as topsave left it
+ asp EM_PSIZE
+#endif
  loc 0
  ret EM_WSIZE
  end 0

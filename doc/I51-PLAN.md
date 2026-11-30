@@ -329,12 +329,41 @@ The main route. Split into small, separately reviewable steps.
   targets the macros are plain array reads); its tables take 0 bytes of
   xdata on i51, 96 as plain `const` arrays.
 - **M3.8 Parity sweep**: differential (level 4) over the shared C fixture set.
-  Known: Modula-2 coroutines (SemaTest) stop with EMEMFLT on i51, seen
-  first on `plat/mcs51`, the only platform with room to run the test.
+  Status 2026-11-30: `scripts/i51-sweep.py` builds every C test of the
+  plat suite, the parity fixtures and the i51 tests with ACK and with SDCC
+  `-mmcs51 --model-large` (same memory limits, SDCC's side through a small
+  test library in `scripts/i51-sweep/`), runs both on emu8051-stc and
+  writes `doc/I51-PARITY.md`: result with reason, bytes and cycles per
+  test. On stc12 ACK passes 32 of 33 (bss: too large for 1 KB, as for
+  SDCC), SDCC 26 (no brk/sbrk, no fcntl.h, no struct passing, calloc
+  too large). Where both pass, ACK's images are 3.7x SDCC's size and
+  5.8x its cycles; the empty program alone is 3951 bytes against 733.
+  CI runs the sweep and fails on any ACK regression.
+  Fixed on the way: Modula-2 coroutines (SemaTest) stopped with EMEMFLT
+  on i51. TRANSFER saves and restores the EM stack only, but i51 keeps
+  return addresses on the 8051 stack in idata; topsize/topsave/topload
+  now save that too (`mach/i51/libem/hwstack.s`). SemaTest passes on
+  `plat/mcs51`, the only platform with room for it.
   DoD: published pass/fail table with the failure reason for every non-pass;
   code size and cycle counts vs. SDCC recorded.
 - **M3.9 Optimisation**: peephole table, register reuse; only driven by M3.8
   numbers. DoD: measured improvement, no parity regression.
+  Status 2026-11-30, first round (runtime only, no code generator change):
+  - The runtime is split into one object per routine at build time
+    (`mach/i51/libem/split.py`), so led links only what a program uses:
+    the empty program went from 3951 to 2772 bytes, every test lost about
+    1 KB.
+  - A cycle profile (`emu8051-run -P`, `scripts/i51-profile.py`) showed
+    over half the cycles in the 16-bit stack primitives and a fifth in
+    procedure entry and return. Inlining loads and stores in the hot
+    routines, a one-pass frame header in `.pro`, and fast paths for
+    2-byte return values took `intops` from 1.48M to 1.16M cycles.
+  - Sweep against SDCC (tests both pass): size 3.69x -> 2.93x, cycles
+    5.80x -> 4.60x. No parity regression.
+  Next: the code generator itself. Every EM instruction is still a call
+  into the runtime through the EM stack in xdata; keeping the top of the
+  stack in registers and fusing common sequences (load local, compare,
+  branch) is where the remaining factor is.
 - **M3.10 Floating point**: separate, after integer qualification. DoD: own
   fixtures; until then floats are documented as unsupported.
 

@@ -18,15 +18,28 @@
 .pro:
 	mov r2,DPL
 	mov r3,DPH
+	clr c			! the 4-byte header in one go: [saved LB][saved SP]
+	mov a,.spl
+	subb a,#4
+	mov .spl,a
+	mov DPL,a
+	mov a,.sph
+	subb a,#0
+	mov .sph,a
+	mov DPH,a
+	mov a,.lbl
+	movx @dptr,a
+	inc dptr
+	mov a,.lbh
+	movx @dptr,a
+	inc dptr
 	mov a,HSP
 	clr c
 	subb a,#2		! the body's SP: without .pro's return address
-	mov r6,a
-	mov r7,#0
-	lcall .push16		! saved hardware SP
-	mov r6,.lbl
-	mov r7,.lbh
-	lcall .push16		! saved LB
+	movx @dptr,a
+	inc dptr
+	clr a
+	movx @dptr,a
 	mov .lbl,.spl
 	mov .lbh,.sph
 	clr c
@@ -58,8 +71,14 @@
 ! Return DPTR bytes (at most 8) from the top of the stack in .fra,
 ! then unwind the frame. The caller's code follows with RET.
 .ret2:
-	mov dptr,#2
-	sjmp .retn
+	mov DPL,.spl		! the common case, without the loop
+	mov DPH,.sph
+	movx a,@dptr
+	mov .fra,a
+	inc dptr
+	movx a,@dptr
+	mov .fra+1,a
+	sjmp .unwind
 .ret4:
 	mov dptr,#4
 .retn:
@@ -67,19 +86,23 @@
 	mov DPL,.spl
 	mov DPH,.sph
 	mov r0,#.fra
-1:
 	mov a,r2
-	jz 2f
+	jz .unwind
+1:
 	movx a,@dptr
 	mov @r0,a
 	inc dptr
 	inc r0
-	dec r2
-	sjmp 1b
-2:
+	djnz r2,1b
+.unwind:
 	mov DPL,.lbl
 	mov DPH,.lbh
-	lcall .ld16		! saved LB
+	movx a,@dptr		! saved LB
+	mov r6,a
+	inc dptr
+	movx a,@dptr
+	mov r7,a
+	inc dptr
 	inc dptr
 	inc dptr		! past the saved SP
 	mov .spl,DPL
@@ -90,8 +113,9 @@
 
 ! Push DPTR bytes from .fra.
 .lfr2:
-	mov dptr,#2
-	sjmp .lfrn
+	mov r6,.fra		! the common case, without the loop
+	mov r7,.fra+1
+	ljmp .push16
 .lfr4:
 	mov dptr,#4
 .lfrn:
@@ -106,15 +130,14 @@
 	mov .sph,a
 	mov DPH,a
 	mov r0,#.fra
-1:
 	mov a,r2
 	jz 2f
+1:
 	mov a,@r0
 	movx @dptr,a
 	inc dptr
 	inc r0
-	dec r2
-	sjmp 1b
+	djnz r2,1b
 2:
 	ret
 
@@ -129,20 +152,41 @@
 	ret
 
 .lol:
-	lcall .lbadd
+	mov a,DPL		! LB + offset, inline (M3.9)
+	add a,.lbl
+	mov DPL,a
+	mov a,DPH
+	addc a,.lbh
+	mov DPH,a
 .loe:
-	lcall .ld16
+	movx a,@dptr
+	mov r6,a
+	inc dptr
+	movx a,@dptr
+	mov r7,a
+	inc dptr
 	ljmp .push16
 
 .stl:
-	lcall .lbadd
+	mov a,DPL		! LB + offset, inline (M3.9)
+	add a,.lbl
+	mov DPL,a
+	mov a,DPH
+	addc a,.lbh
+	mov DPH,a
 .ste:
 	mov r2,DPL
 	mov r3,DPH
 	lcall .pop16
 	mov DPL,r2
 	mov DPH,r3
-	ljmp .st16
+	mov a,r6
+	movx @dptr,a
+	inc dptr
+	mov a,r7
+	movx @dptr,a
+	inc dptr
+	ret
 
 .ldl:
 	lcall .lbadd

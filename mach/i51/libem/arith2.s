@@ -14,12 +14,23 @@
 
 ! Pop b into R2:R3, then a into R6:R7.
 .bin2:
-	lcall .pop16
-	mov a,r6
+	mov DPL,.spl
+	mov DPH,.sph
+	movx a,@dptr
 	mov r2,a
-	mov a,r7
+	inc dptr
+	movx a,@dptr
 	mov r3,a
-	ljmp .pop16
+	inc dptr
+	movx a,@dptr
+	mov r6,a
+	inc dptr
+	movx a,@dptr
+	mov r7,a
+	inc dptr
+	mov .spl,DPL
+	mov .sph,DPH
+	ret
 
 .adi2:
 	lcall .bin2
