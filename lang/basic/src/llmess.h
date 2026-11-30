@@ -54,6 +54,46 @@ void LLmessage(int insertedtok )
 	    error_char("%c inserted\n", (char)insertedtok);
 	else
 	    error_string("%s inserted\n", tokentab[ insertedtok-256 ]);
-	toknum = insertedtok;
+	if (LLsymb > 0) {
+	    toknum = LLsymb;
+	    aside_yylval = yylval;
+	    aside_ival = ival;
+	    aside_dval = dval;
+	    aside_sval = sval;
+	}
+	LLsymb = insertedtok;
+	switch (insertedtok) {
+	    case IDENTIFIER:
+		yylval.Sptr = srchsymbol("_err_id");
+		break;
+	    case FUNCTID:
+		yylval.Sptr = srchsymbol("fn_err");
+		break;
+	    case STRVALUE:
+		sval = "";
+		yylval.cptr = sval;
+		break;
+	    case INTVALUE:
+		ival = 0;
+		yylval.integer = 0;
+		break;
+	    case FLTVALUE:
+	    case DBLVALUE:
+		dval = "0.0";
+		yylval.cptr = dval;
+		break;
+	    case FUNCTION:
+		yylval.integer = ABSSYM;
+		break;
+	    case RELOP:
+		yylval.integer = '=';
+		break;
+	    case BOOLOP:
+		yylval.integer = ANDSYM;
+		break;
+	    case UNARYSYM:
+		yylval.integer = '-';
+		break;
+	}
     }
 }

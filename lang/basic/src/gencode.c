@@ -382,6 +382,13 @@ void forinit(Symbol *s)
 	int type;
 	struct FORSTRUCT *f;
 
+	if (!s) {
+		error("Illegal loop variable");
+		forcnt++;
+		if (forcnt >= 0 && forcnt < MAXFORDEPTH)
+			fortable[forcnt].loopvar = 0;
+		return;
+	}
 	dcltype(s);
 	type= s->symtype;
 	forcnt++;
@@ -411,6 +418,8 @@ void forexpr(int type)
 	/* to avoid clashing with final value and step expression */
 	int result;
 
+	if (forcnt < 0 || forcnt >= MAXFORDEPTH || !fortable[forcnt].loopvar)
+		return;
 	result= fortable[forcnt].loopvar->symtype;
 	conversion(type,result);
 	storevar(fortable[forcnt].initaddress, result);
@@ -423,6 +432,8 @@ void forlimit(int type)
 	/* save the limit value too*/
 	int result;
 
+	if (forcnt < 0 || forcnt >= MAXFORDEPTH || !fortable[forcnt].loopvar)
+		return;
 	result= fortable[forcnt].loopvar->symtype;
 	conversion(type,result);
 	storevar(fortable[forcnt].limitaddress, result);
@@ -506,9 +517,13 @@ void forstep(int type)
 	int varaddress;
 	struct FORSTRUCT *f;
 
+	if (forcnt < 0 || forcnt >= MAXFORDEPTH || !fortable[forcnt].loopvar)
+		return;
 	f= fortable+forcnt;
 	result= f->loopvar->symtype;
 	varaddress= f->loopvar->symalias;
+	if (varaddress <= 0)
+		return;
 	conversion(type,result);
 	storevar(f->stepaddress, result);
 	/* all information available, generate for-loop head */
@@ -575,7 +590,11 @@ void forstep(int type)
 
 void nextstmt(Symbol *s)
 {
-	if (forcnt>MAXFORDEPTH || forcnt<0 || 
+	if (forcnt >= MAXFORDEPTH) {
+		error("NEXT without FOR");
+		forcnt--;
+	}
+	else if (forcnt < 0 || !fortable[forcnt].loopvar ||
 	    (s && s!= fortable[forcnt].loopvar))
 		error("NEXT without FOR");
 	else {
@@ -708,6 +727,18 @@ void epilogcode(void)
 {
 	/* finalization code */
 	int nr;
+	while (forcnt >= 0) {
+		error("FOR without NEXT");
+		if (forcnt < MAXFORDEPTH)
+			C_df_ilb((label)fortable[forcnt].forout);
+		forcnt--;
+	}
+	while (whilecnt >= 1) {
+		error("WHILE without WEND");
+		if (whilecnt < MAXDEPTH)
+			C_df_ilb((label)whilelabels[whilecnt][1]);
+		whilecnt--;
+	}
 	nr= genlabel();
 	C_bra((label)nr);
 	genreturns();

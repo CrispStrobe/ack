@@ -283,9 +283,10 @@ int lookup(void)
 	int i, typech;
 
 	sval= name;
-	for(c=cptr; *c && isalnum(*c);c++) 
+	for(c=cptr; *c && (isalnum(*c) || *c == '_');c++) 
 	if ( isupper(*c) )
 		*c= tolower(*c);
+	if (*cptr >= 'a' && *cptr <= 'z')
 	for (k= keywords+kex[*cptr-'a']; k->name != 0 && *(k->name)== *cptr;k++)
 		if ( strncmp(cptr,k->name,k->length)==0)
 		{
@@ -314,9 +315,9 @@ int lookup(void)
 	c=cptr;
 	/* Identifier found, update the symbol table */
 	i=0;
-	while (( isalnum(*c) || *c == '.') && i < SIGNIFICANT)
+	while (( isalnum(*c) || *c == '.' || *c == '_') && i < SIGNIFICANT)
 		name[i++]= *c++;
-	while (isalnum(*c) || *c == '.') c++; /* skip rest */
+	while (isalnum(*c) || *c == '.' || *c == '_') c++; /* skip rest */
 	name[i]=0;
 	cptr=c;
 	Sym= srchsymbol(name);
