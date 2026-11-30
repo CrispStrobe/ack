@@ -19,18 +19,12 @@
 /* Author: J.W. Stevenson */
 /*         extracted from hlt.c by C.H. Lindsey */
 
-#include	<pc_file.h>
+#include "pc.h"
 
-extern char	*_hbase;
-extern int	*_extfl;
-extern		_cls();
-extern		exit();
-
-_cleanup() {
+void _cleanup(void) {
 	int i;
 
-	for (i = 1; i <= _extfl[0]; i++)
-		if (_extfl[i] != -1)
-			_cls(EXTFL(i));
-	return;
+	for (i = 0; i < _extflc; i++)
+		if (_extfl[i])
+			_cls(_extfl[i]);
 }
