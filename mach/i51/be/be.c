@@ -909,6 +909,7 @@ static int is_leaf(size_t from, size_t to, arith nlocals)
 		{
 			case op_cal: case op_cai: case op_lal: case op_lxl: case op_lxa:
 			case op_lpb: case op_dch: case op_lor: case op_str: case op_gto:
+			case op_rtt: /* a trap handler unwinds a real frame */
 			case op_lil: case op_sil: case op_ldl: case op_sdl:
 				return 0;
 			case op_ret:
@@ -1057,6 +1058,8 @@ static void analyse(void)
 	free(calls);
 }
 
+#include "ra.h" /* the second code path */
+
 static void emit_all(void)
 {
 	size_t i, k = 0;
@@ -1069,6 +1072,14 @@ static void emit_all(void)
 			leafn = procs[k].leafn;
 			leafa = procs[k].leafa;
 			regarg = procs[k].regarg;
+			if (ra_ok(k))
+			{
+				ra_emit(k);
+				i = procs[k].to - 1;
+				leaf = regarg = 0;
+				k++;
+				continue;
+			}
 		}
 		EM_holsize = bodyhol[i];
 		dispatch(&body[i]);

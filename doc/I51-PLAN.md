@@ -424,6 +424,17 @@ The main route. Split into small, separately reviewable steps.
   procedure that calls out of the file, or is reached from an interrupt
   handler, can be re-entered; proving it cannot needs the whole
   program).
+- **M3.11 Register allocation** (doc/I51-REGALLOC.md): a second code
+  path in mach/i51/be, per procedure.
+  R1, 2026-11-30: the runtime's clobber table (`mach/i51/libem/CLOBBERS`,
+  checked against the sources by `scripts/i51-clobbers.py --check`), the
+  new path present but off (`I51_RA`), the differential fuzz test
+  `scripts/i51-fuzz.py` (40 programs: 37 agree, 3 have no reference
+  because em22 traps). Images unchanged except core/brk and
+  core/calloc: procedures with `rtt` are no longer frameless leaves (a
+  trap handler unwinds a frame). Also fixed: em_pc overran a buffer on
+  long file names in line directives (newdispose and pascalsets failed
+  to build in deep checkouts).
 - **M3.10 Floating point**: separate, after integer qualification. DoD: own
   fixtures; until then floats are documented as unsupported.
 

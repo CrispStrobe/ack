@@ -9,10 +9,10 @@ ACK passes 32 of 33, SDCC 26. Over the 26 tests both pass, ACK's images are 3.09
 |---|---|---|---:|---:|---:|---:|---:|---:|
 | core/_dummy | pass | pass | 2916 | 733 | 3.98 | 3200 | 2368 | 1.35 |
 | core/andbool | pass | pass | 4818 | 1762 | 2.73 | 15232 | 3968 | 3.84 |
-| core/brk | pass | build-failed: no brk/sbrk in SDCC's library (brk,c,.c:13: error 101: too many parameters) | 4504 | - | - | 14528 | - | - |
+| core/brk | pass | build-failed: no brk/sbrk in SDCC's library (brk,c,.c:13: error 101: too many parameters) | 4468 | - | - | 14656 | - | - |
 | core/bss | no-mem: stack or heap overflow at run time | no-mem: ?ASlink-Error-Insufficient EXTERNAL RAM memory. | 3346 | - | - | 64 | - | - |
 | core/bytediv | pass | pass | 3521 | 1233 | 2.86 | 8640 | 10560 | 0.82 |
-| core/calloc | pass | no-mem: ?ASlink-Error-Insufficient EXTERNAL RAM memory. | 5632 | - | - | 35008 | - | - |
+| core/calloc | pass | no-mem: ?ASlink-Error-Insufficient EXTERNAL RAM memory. | 5614 | - | - | 35008 | - | - |
 | core/csa | pass | pass | 3692 | 948 | 3.89 | 6400 | 2688 | 2.38 |
 | core/csb | pass | pass | 3696 | 948 | 3.90 | 6976 | 2688 | 2.60 |
 | core/foldcii | pass | pass | 4425 | 1025 | 4.32 | 12416 | 2816 | 4.41 |

@@ -9,7 +9,7 @@
 ! bytes read or written.
 
 .define .pushd, .push16, .pop16, .popdptr, .push32, .pop32, .pop45, .push45
-.define .ld16, .st16, .ld32, .st32, .lbadd
+.define .ld16, .st16, .ld32, .st32, .lbadd, .pushab, .popab, .dptrwin
 
 ! Push DPTR.
 .pushd:
@@ -160,4 +160,53 @@
 	mov a,DPH
 	addc a,.lbh
 	mov DPH,a
+	ret
+
+! Push A (low byte) and B (high byte); R0..R7 untouched. For the second
+! code path of mach/i51/be (doc/I51-REGALLOC.md).
+.pushab:
+	push ACC
+	mov a,.spl
+	add a,#0xfe
+	mov .spl,a
+	mov DPL,a
+	jc 1f
+	dec .sph
+1:
+	mov DPH,.sph
+	pop ACC
+	movx @dptr,a
+	inc dptr
+	mov a,BREG
+	movx @dptr,a
+	ret
+
+! Pop into A (low byte) and B (high byte); R0..R7 untouched.
+.popab:
+	mov DPL,.spl
+	mov DPH,.sph
+	movx a,@dptr
+	push ACC
+	inc dptr
+	movx a,@dptr
+	mov BREG,a
+	inc dptr
+	mov .spl,DPL
+	mov .sph,DPH
+	pop ACC
+	ret
+
+! DPTR (DPH = 0xFF) in the SFR window? SFRs are not indirectly
+! addressable (mach/i51/README, section 7): trap EMEMFLT. DPTR is kept.
+.dptrwin:
+	mov a,DPL
+	jnb ACC7,1f
+	push DPL
+	push DPH
+	mov r6,#21		! EMEMFLT
+	mov r7,#0
+	lcall .trap
+	pop DPH
+	pop DPL
+1:
 	ret

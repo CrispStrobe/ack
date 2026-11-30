@@ -246,14 +246,16 @@ void CheckForLineDirective(void)
 	if( ch == '"' )	{
 		do {
 			LoadChar(ch);
-			*c++ = ch;
+			if( c < &buf[sizeof(buf) - 1] )
+				*c++ = ch;	/* a longer name is cut */
 			if( class(ch) == STNL ) {
 				LineNumber++;
 				error(s_error);
 				return;
 			}
 		} while( ch != '"' );
-		*--c = '\0';
+		if( c > buf && c[-1] == '"' ) c--;
+		*c = '\0';
 		do {
 			LoadChar(ch);
 		} while( class(ch) != STNL );
