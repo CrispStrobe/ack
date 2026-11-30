@@ -7,8 +7,13 @@ on:
       - 'wasm/**'
       - 'scripts/*wasm*'
       - 'scripts/test-pascal-file-layout.py'
+      - 'scripts/test-vc4-runtime.py'
+      - 'scripts/test-runtime-diagnostics.py'
+      - 'scripts/test-exit-callbacks.py'
       - 'scripts/brickwright_provenance.py'
       - 'tests/wasm/**'
+      - 'tests/vc4/**'
+      - 'tests/runtime-diagnostics/**'
       - '.github/workflows/wasm.yml'
       - 'plat/**'
       - 'lang/**'
@@ -26,8 +31,13 @@ on:
       - 'wasm/**'
       - 'scripts/*wasm*'
       - 'scripts/test-pascal-file-layout.py'
+      - 'scripts/test-vc4-runtime.py'
+      - 'scripts/test-runtime-diagnostics.py'
+      - 'scripts/test-exit-callbacks.py'
       - 'scripts/brickwright_provenance.py'
       - 'tests/wasm/**'
+      - 'tests/vc4/**'
+      - 'tests/runtime-diagnostics/**'
       - '.github/workflows/wasm.yml'
       - 'plat/**'
       - 'lang/**'
@@ -87,6 +97,14 @@ jobs:
           python3 scripts/build-wasm.py 2>&1 | tee .obj/wasm-build.log
       - name: Extract the distributable compiler package
         run: python3 -m zipfile -e .obj/wasm/ack-wasm-cpm.zip .obj/wasm/extracted
+      - name: Check compact diagnostics and unchanged exit callback semantics
+        run: |
+          python3 scripts/test-runtime-diagnostics.py --output .obj/wasm/runtime-diagnostics
+          python3 scripts/test-exit-callbacks.py --output .obj/wasm/exit-callbacks
+      - name: Execute VideoCore IV helper bytes and check language links
+        run: >-
+          python3 scripts/test-vc4-runtime.py
+          --staging .obj/wasm/native/staging --output .obj/wasm/vc4-runtime
       - name: Check Pascal file records against target data models
         run: >-
           python3 scripts/test-pascal-file-layout.py
@@ -199,5 +217,8 @@ jobs:
             .obj/wasm/minix-converter/
             .obj/wasm/cpm-files/
             .obj/wasm/em-opt-binary/
+            .obj/wasm/runtime-diagnostics/
+            .obj/wasm/exit-callbacks/
+            .obj/wasm/vc4-runtime/
             .obj/wasm-build.log
           if-no-files-found: error

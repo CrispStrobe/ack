@@ -110,7 +110,7 @@ def clear_generated_package(output):
              "cpm-runtime.mjs", "offline-worker.js", "index.html", "editor.mjs",
              "ACK-Copyright.txt", "8080-NOTICE.txt", "Emscripten-LICENSE.txt",
              "musl-COPYRIGHT.txt", "compiler-rt-LICENSE.txt", "libunwind-LICENSE.txt",
-             "libcxxabi-LICENSE.txt"}
+             "libcxxabi-LICENSE.txt", "Fortran-NOTICE.txt"}
     files = list(output.iterdir())
     for path in files:
         if (not path.is_file() or path.is_symlink()
@@ -512,6 +512,13 @@ def main():
                  "offline-worker.js", "index.html", "editor.mjs"):
         shutil.copyfile(source / "wasm" / name, output / name)
     shutil.copyfile(source / "Copyright", output / "ACK-Copyright.txt")
+    # f2c and its F77/I77 runtime carry their own permissive AT&T/Bellcore
+    # notice. Retain the exact notice alongside every exported runtime archive.
+    fortran_notice = source / "lang/fortran/comp/Notice"
+    for runtime in ("libF77", "libI77"):
+        if (source / "lang/fortran/lib" / runtime / "Notice").read_bytes() != fortran_notice.read_bytes():
+            raise RuntimeError("Fortran component notices differ; review package attribution")
+    shutil.copyfile(fortran_notice, output / "Fortran-NOTICE.txt")
     # Preserve the CPU core's separate public-domain attribution verbatim.
     cpu_source = (source / "plat/cpm/emu/intel_8080_emulator.c").read_text()
     notice = re.match(r"/\*.*?\*/", cpu_source, flags=re.DOTALL)
