@@ -236,13 +236,21 @@ char *our_fgets(char* buffer, int n_char, FILE*  stream)
 int getinputline(void)
 {
 	/* get next input line */
+	size_t len;
 
 	if ( our_fgets(inputline,MAXLINELENGTH,yyin) == 0)
 		return(false);
 	yylineno ++;
-	if ( strchr(inputline,'\n') == 0)
-		error("source line too long");
 	inputline[MAXLINELENGTH-1]=0;
+	len = strlen(inputline);
+	if ( strchr(inputline,'\n') == 0) {
+		if (len >= MAXLINELENGTH - 1)
+			error("source line too long");
+		else {
+			inputline[len] = '\n';
+			inputline[len + 1] = '\0';
+		}
+	}
 	if ( listing)
 		fprintf(stderr, "%s", inputline);
 	cptr= inputline;
@@ -311,6 +319,25 @@ int lookup(void)
 						cptr++;
 				return( k->token);
 		}
+	/* ANSI Minimal BASIC / Microsoft BASIC-80 two-word GO TO and GO SUB */
+	if (cptr[0] == 'g' && cptr[1] == 'o' && (cptr[2] == ' ' || cptr[2] == '\t'))
+	{
+		char *p = cptr + 2;
+		while (*p == ' ' || *p == '\t') p++;
+		if ((p[0] == 't' || p[0] == 'T') && (p[1] == 'o' || p[1] == 'O') &&
+		    !isalpha((unsigned char)p[2]) && p[2] != '_')
+		{
+			cptr = p + 2;
+			return(GOTOSYM);
+		}
+		if ((p[0] == 's' || p[0] == 'S') && (p[1] == 'u' || p[1] == 'U') &&
+		    (p[2] == 'b' || p[2] == 'B') &&
+		    !isalpha((unsigned char)p[3]) && p[3] != '_')
+		{
+			cptr = p + 3;
+			return(GOSUBSYM);
+		}
+	}
 	/* Is it  a function  name ? */
 	c=cptr;
 	/* Identifier found, update the symbol table */

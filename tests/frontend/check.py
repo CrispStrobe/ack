@@ -42,6 +42,7 @@ def main():
             (ROOT / "lang/basic/test/test38.bas", [], "ACK BASIC FN ok"),
             (ROOT / "lang/basic/test/test39.bas", [], "ACK BASIC bss/defint/inkey ok"),
             (ROOT / "lang/basic/test/test40.bas", [], "ACK BASIC large DATA ok"),
+            (ROOT / "lang/basic/test/test41.bas", [], "ACK BASIC goto/gosub/clear ok"),
             (ROOT / "tests/frontend/sets.p", [], "ACK Pascal sets ok"),
         ]
         for flags in ([], ["-O6"]):
@@ -67,6 +68,18 @@ def main():
             raise RuntimeError("unexpected inkey output: " + repr(result.stdout) + result.stderr)
         count += 1
         require_success(run(compiler + ["-o", tmp / "creator", ROOT / "lang/basic/test/creator.bas"], env=env, cwd=tmp))
+        count += 1
+
+        # A BASIC source file whose final line lacks a trailing newline must
+        # compile and run cleanly instead of reporting "source line too long".
+        noeol_src = tmp / "no-trailing-newline.bas"
+        noeol_src.write_bytes(b'10 PRINT "ACK BASIC no-eof-nl ok"\n20 END')
+        noeol_bin = tmp / "no-trailing-newline"
+        require_success(run(compiler + ["-o", noeol_bin, noeol_src], env=env, cwd=tmp))
+        result = run(shlex.split(args.runner) + [noeol_bin], env=env, stdin=subprocess.DEVNULL)
+        require_success(result)
+        if result.stdout.strip() != "ACK BASIC no-eof-nl ok":
+            raise RuntimeError("unexpected no-eof-nl output: " + repr(result.stdout) + result.stderr)
         count += 1
 
         # Large BASIC DATA tables must stay within pdpv7/cg's string buffer limit,

@@ -255,8 +255,15 @@ clearstmt
     }
     : CLEARSYM
     [
-        ','
         expression(&exp)
+            { C_asp((arith)typesize(exp)); }
+    ]?
+    [
+        ','
+        [
+            expression(&exp)
+                { C_asp((arith)typesize(exp)); }
+        ]?
     ]*2
         { warning("statement ignored"); }
     ;
