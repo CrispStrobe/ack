@@ -23,4 +23,9 @@
 
 #define BUFSIZ 256
 
+/* Match the Pascal frontend's -B1024 in the CP/M descriptor. This preserves
+ * the existing runtime buffer length while making its file-record layout
+ * independent of the host on which the frontend was built. */
+#define PC_BUFLEN 1024
+
 #endif

@@ -23,6 +23,11 @@ var CPP_F=-D__unix
 var ALIGN=-a0:1 -a1:1 -a2:1 -a3:1 -b0:0x0100
 var MACHOPT_F=-m8
 
+# Retain the target runtime's 1024-byte Pascal buffer while laying out its
+# file records with CP/M sizes, independently of the compiler host ABI.
+# Keep this value in sync with PC_BUFLEN in include/ack/plat.h.
+var PC_PLAT_F=-B1024
+
 # Override the setting in fe so that files compiled for linux386 can see
 # the platform-specific headers.
 

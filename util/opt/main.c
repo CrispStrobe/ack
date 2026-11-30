@@ -48,6 +48,10 @@ void fileinit(void)
 {
 	if (readshort() != (short) sp_magic)
 		error("wrong input file");
+	/* Both routes emit compact EM on stdout. With -L, cleanup() first
+	 * adds the library message and then copies the binary temporary file;
+	 * its stdout must not translate LF bytes to CRLF on Windows either. */
+	sys_setbinarymode(stdout);
 	if (Lflag)
 	{
 		tempname = sys_maketempfile("opt", "dat");
@@ -69,7 +73,6 @@ void fileinit(void)
 	}
 	else
 	{
-		sys_setbinarymode(stdout);
 		outfile = stdout;
 		outshort(sp_magic);
 	}

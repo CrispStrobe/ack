@@ -52,8 +52,8 @@ tabgen(name="tabgen", src="./char.tab")
 cprogram(
     name="em_m2",
     srcs=(
-        glob("lang/m2/comp/*.c")
-        + glob("lang/m2/comp/*.h")
+        sorted(glob("lang/m2/comp/*.c"))
+        + sorted(glob("lang/m2/comp/*.h"))
         + [".+parameters", ".+llgen", ".+symbol2str-c", ".+tabgen"]
     ),
     deps=[

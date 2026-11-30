@@ -1,14 +1,25 @@
-# WebAssembly-hosted ACK compiler pilot
+# WebAssembly-hosted ACK compiler
 
 Run the **existing ACK compiler inside an application or browser** through a
-JavaScript API and dedicated compiler worker. The supported pilot compiles
-ANSI-era C to Intel 8080 CP/M `.COM` at `-O0` and `-O1`, using the normal ACK
-driver and target description. The application receives executable bytes and
+JavaScript API and dedicated compiler worker. The package compiles ANSI-era
+C, Pascal, Modula-2 and ACK BASIC to Intel 8080 CP/M `.COM` at `-O0` and
+`-O1`, using the normal ACK driver and target description. The application receives executable bytes and
 compiler diagnostics. Run those bytes separately in a CP/M environment.
 
-## Qualified compiler package
+## Four-language continuation
 
-The current package is built from PR #36's integrated source
+The language expansion packages twelve host modules and each language's CP/M
+startup/runtime data. The API keeps existing C requests working and adds
+explicit or inferred language selection. Its regression suite requires native,
+Node and Chromium byte equality and exact CP/M output for every fixture.
+A separate application harness qualifies actual Compile/Cancel/Download UI
+interactions in Chromium, Firefox and WebKit. The
+[continuation report](WASM-LANGUAGES-2026-11-30.md) records its exact
+qualification state, repairs and remaining boundaries.
+
+## Historical C pilot package
+
+The preceding C-only package was built from PR #36's integrated source
 [`e5bc9361`](https://github.com/CrispStrobe/ack/commit/e5bc93612715136cf468a62a9aa6f9636b0ef435).
 Node 22.16.0 and Chromium 145.0.7632.6 produce 14 hosted artifacts identical
 to their native references. All 21 native and hosted programs pass the
@@ -20,7 +31,7 @@ It contains 29 package files totaling 1,965,982 bytes and bundles
 38 files in the virtual target installation.
 The [qualification receipt](audit/2026-11-30/wasm/remote-ci/wasm-qualification.json)
 and [download verification](audit/2026-11-30/wasm/remote-ci/artifact-verification.json)
-bind the current package to its tested source and files.
+bind that historical package to its tested source and files.
 
 The preceding `603b3f41` implementation passed all seven required workflow
 runs and ten active jobs. Those native results retain that source boundary;
@@ -30,7 +41,10 @@ engine and runner identities, and earlier checkpoints.
 
 ## Download and embed the compiler package
 
-Open the qualified [Wasm workflow run](https://github.com/CrispStrobe/ack/actions/runs/46418533000)
+For the four-language package, use the successful run and artifact identified
+in the [continuation report](WASM-LANGUAGES-2026-11-30.md). Extract its inner
+`ack-wasm-cpm.zip`; the package layout and API below apply to both revisions.
+The earlier C-only package remains available from the qualified [Wasm workflow run](https://github.com/CrispStrobe/ack/actions/runs/46418533000)
 and download the artifact named
 `ack-wasm-c-cpm-e5bc93612715136cf468a62a9aa6f9636b0ef435` from its Artifacts
 section. GitHub Actions supplies an outer ZIP containing the compiler
@@ -78,23 +92,63 @@ compiler.dispose();
 ```
 
 `files` maps request-relative names to strings or `Uint8Array` values.
-`entrypoints` names the C translation units to compile and link. Headers can
-be present in `files` without being entrypoints. `output` chooses the returned
+`entrypoints` names the source files to compile and link, in the supplied
+order. Headers and Modula-2 definition modules can be present in `files`
+without being entrypoints. `output` chooses the returned
 artifact filename; `optimize` is `0` or `1`. The target is fixed to CP/M for
 this pilot, and the public API does not accept arbitrary driver arguments or
 external executable names.
 
-C entrypoints must have distinct basenames, even when they are in different
+### Language selection
+
+| `language` | Source entrypoints | Auxiliary inputs |
+| --- | --- | --- |
+| `c` | `.c` | `.h` and other explicitly included files |
+| `pascal` | `.p`, `.pas` | Supplied include files when used by the frontend |
+| `modula2` | `.mod` | `.def` definition modules |
+| `basic` | `.bas` | ACK BASIC source, using its existing dialect |
+
+`language` is optional. With explicit `entrypoints`, the API infers the
+language from their extensions. With neither option, recognized source files
+are selected in sorted order and must belong to one language. An explicit
+`language` filters automatic entrypoint selection. Mixed or mismatched
+entrypoints fail as `INVALID_REQUEST`; unknown languages fail as
+`UNSUPPORTED_OPTION`. A package missing the requested frontend rejects with
+`UNSUPPORTED_LANGUAGE`.
+
+For multiple Modula-2 files, list implementation modules and the program in
+the required native order, for example `entrypoints: ["Values.mod", "main.mod"]`,
+and supply `Values.def` in `files`. The public API keeps `.def` files out of
+automatically selected entrypoints. The driver remains responsible for
+compilation, initialization and linking.
+
+```js
+const result = await compiler.compile({
+  language: "pascal",
+  files: { "main.p": "program hello(output); begin writeln('Hello') end.\n" },
+  output: "hello.com",
+  optimize: 1,
+});
+```
+
+The caller's relative source names are preserved when invoking the driver in
+its virtual working directory. This matters for Pascal's embedded filename
+and C's `__FILE__`, both covered by the native/Wasm byte comparisons.
+CP/M Pascal uses a target-sized file record and a 1,024-byte file buffer,
+independent of compiler-host pointer width.
+
+Entrypoints must have distinct basenames, even when they are in different
 directories: `one/main.c` and `two/main.c` would both make the native driver
 write `main.o`. Supplied root files also cannot collide with those generated
-object names. The API rejects either collision as `INVALID_REQUEST` before
+object names, including supplied directories with those names. The API rejects
+either collision as `INVALID_REQUEST` before
 starting a worker. This preserves the driver's actual file-naming behavior.
 
 `createCompiler({ baseURL, timeoutMs })` resolves package resources relative
 to `baseURL`, which defaults to the directory containing the imported module.
 The default request deadline is 30 seconds. A successful result contains
 `artifact`, `filename`, `exitCode: 0`, `stdout`, `stderr`, `diagnostics`,
-`stages`, and `elapsedMs`. The executable is returned only after the complete
+`stages`, `language`, and `elapsedMs`. The executable is returned only after the complete
 driver invocation succeeds.
 
 The second `compile()` argument accepts `{ signal, timeoutMs, onProgress }`.
@@ -118,7 +172,7 @@ an artifact; execution requires a separate CP/M environment.
 | Active jobs per compiler facade | 1 |
 | Source/header files per request | 128 |
 | Total source/header bytes | 1 MiB |
-| C translation units per request | 32 |
+| Source entrypoints per request | 32, in one language |
 | Dispatched compiler stages per request | 256 |
 | Captured stdout/stderr bytes | 64 KiB |
 | Returned CP/M artifact | Nonempty, at most 64 KiB |
@@ -141,7 +195,7 @@ budget.
 | --- | --- |
 | Compiler host | Emscripten-generated WebAssembly modules, hosted by JavaScript |
 | Compiler interface | The existing `util/ack` driver, its argument processing, and its descriptors |
-| Source language | ACK's existing ANSI-era C frontend |
+| Source languages | ACK's existing ANSI-era C, Pascal, Modula-2 and BASIC-EM frontends |
 | Target | `-mcpm`: Intel 8080 code, 16-bit `int` and pointers, 32-bit `long`, CP/M `.COM` image |
 | Optimization | Default/`-O0` and `-O1`; global optimization is outside the pilot |
 | Target libraries | Native-built ACK CP/M startup objects, archives, and headers from the same source tree |
@@ -223,6 +277,12 @@ The driver interprets [`lib/descr/fe`](../lib/descr/fe) and
 | 8080 assembler | `lib/ack/cpm/as` | `mach/proto/as/`, `mach/i80/as/` | Reads assembly; writes ACK object format, with private temporary storage |
 | Linker | `lib/ack/em_led` | `util/led/` | Reads user objects and CP/M startup/runtime archives; writes linked ACK output |
 | Image converter | `bin/aslod` | `util/amisc/aslod.c` | Converts linked ACK output to the CP/M memory image |
+
+The additional frontends are `lib/ack/em_pc` (Pascal), `lib/ack/em_m2`
+(Modula-2), and `lib/ack/em_bem` (ACK BASIC). They enter the same EM optimizer,
+8080 backend, linker and image-converter route. The package also contains
+`pascal.o`, `modula2.o`, `libpascal.a`, `libmodula2.a`, `libbasic.a`, and
+Modula-2 definition modules. These are built by the existing native recipes.
 
 The target libraries are target data, not Wasm host libraries. In particular,
 the driver keeps the startup and archive ordering specified by the platform

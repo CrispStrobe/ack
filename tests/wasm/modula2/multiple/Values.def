@@ -1,0 +1,3 @@
+DEFINITION MODULE Values;
+PROCEDURE TwicePlusOne(value: INTEGER): INTEGER;
+END Values.

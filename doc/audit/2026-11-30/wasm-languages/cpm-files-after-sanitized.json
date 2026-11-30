@@ -1,0 +1,679 @@
+{
+  "schemaVersion": 1,
+  "status": "passed",
+  "fixture": {
+    "path": "tests/wasm/cpm-files.c",
+    "sha256": "29c2f262a4179056ebeca244084048ac349136ce90dfad7d934521ad3bd99e61"
+  },
+  "ack": {
+    "path": "/tmp/ack-wasm-42f033f4b655/.obj/wasm/native/staging/bin/ack",
+    "sha256": "72b9e4277ff70bb33d00d8f109ae8aef6f9ca4804bb86b3fda6ff6369d53f8d7"
+  },
+  "emu": {
+    "path": "/tmp/ack-wasm-42f033f4b655/.obj/wasm/emu-audit/emu-asan-after",
+    "sha256": "031142fa58b95fa4c7e984d2ac4db04a4f1617ae7f11b25f3d750947ffb0d654"
+  },
+  "runtimeArchive": {
+    "path": "/tmp/ack-wasm-42f033f4b655/.obj/wasm/native/staging/share/ack/cpm/libsys.a",
+    "sha256": "49edd91b736543a9cd4b0c66fc2b636fd7802d2e1cb87c11ff2ca5d0dd44f101"
+  },
+  "sourceFiles": {
+    "plat/cpm/emu/biosbdos.c": "b8b6d5ed7ca09080a538361ebdc3c547a318233b211454381e238b5e943f9c23",
+    "plat/cpm/libsys/close.c": "75c52e6337b6b448c877b223b01427d1a8416d42b95fb6b62856ec0097cba3dd",
+    "plat/cpm/libsys/cpmsys.h": "a95b94a52ff8bd4124e36fe8ae67a3ece107b4a69f25b7a4251796e2a6c2d990"
+  },
+  "sanitizerOptions": {
+    "ASAN_OPTIONS": "detect_leaks=0",
+    "UBSAN_OPTIONS": "halt_on_error=1"
+  },
+  "cells": [
+    {
+      "name": "missing-close",
+      "optimize": 0,
+      "status": "passed",
+      "compile": {
+        "command": [
+          "/tmp/ack-wasm-42f033f4b655/.obj/wasm/native/staging/bin/ack",
+          "-mcpm",
+          "-O0",
+          "-I/tmp/ack-wasm-42f033f4b655/plat/cpm/libsys",
+          "/tmp/ack-wasm-42f033f4b655/tests/wasm/cpm-files.c",
+          "-o",
+          "/tmp/ack-wasm-42f033f4b655/.obj/wasm/emu-audit/after-address-undefined/O0/program.com"
+        ],
+        "timeoutSeconds": 10,
+        "exitCode": 0,
+        "timedOut": false,
+        "stdout": "",
+        "stderr": ""
+      },
+      "artifactSha256": "cb0de937991221977350e8cce6c7fd5b47b4d4e9391d337e3af3a2f53d68800d",
+      "run": {
+        "command": [
+          "/tmp/ack-wasm-42f033f4b655/.obj/wasm/emu-audit/emu-asan-after",
+          "/tmp/ack-wasm-42f033f4b655/.obj/wasm/emu-audit/after-address-undefined/O0/program.com",
+          "1"
+        ],
+        "timeoutSeconds": 10,
+        "exitCode": 0,
+        "timedOut": false,
+        "stdout": "CP/M file control 1 passed\r\n",
+        "stderr": "",
+        "expectedOutput": "CP/M file control 1 passed\n",
+        "remainingDriveFiles": []
+      }
+    },
+    {
+      "name": "missing-sequential-read",
+      "optimize": 0,
+      "status": "passed",
+      "compile": {
+        "command": [
+          "/tmp/ack-wasm-42f033f4b655/.obj/wasm/native/staging/bin/ack",
+          "-mcpm",
+          "-O0",
+          "-I/tmp/ack-wasm-42f033f4b655/plat/cpm/libsys",
+          "/tmp/ack-wasm-42f033f4b655/tests/wasm/cpm-files.c",
+          "-o",
+          "/tmp/ack-wasm-42f033f4b655/.obj/wasm/emu-audit/after-address-undefined/O0/program.com"
+        ],
+        "timeoutSeconds": 10,
+        "exitCode": 0,
+        "timedOut": false,
+        "stdout": "",
+        "stderr": ""
+      },
+      "artifactSha256": "cb0de937991221977350e8cce6c7fd5b47b4d4e9391d337e3af3a2f53d68800d",
+      "run": {
+        "command": [
+          "/tmp/ack-wasm-42f033f4b655/.obj/wasm/emu-audit/emu-asan-after",
+          "/tmp/ack-wasm-42f033f4b655/.obj/wasm/emu-audit/after-address-undefined/O0/program.com",
+          "2"
+        ],
+        "timeoutSeconds": 10,
+        "exitCode": 0,
+        "timedOut": false,
+        "stdout": "CP/M file control 2 passed\r\n",
+        "stderr": "",
+        "expectedOutput": "CP/M file control 2 passed\n",
+        "remainingDriveFiles": []
+      }
+    },
+    {
+      "name": "missing-sequential-write",
+      "optimize": 0,
+      "status": "passed",
+      "compile": {
+        "command": [
+          "/tmp/ack-wasm-42f033f4b655/.obj/wasm/native/staging/bin/ack",
+          "-mcpm",
+          "-O0",
+          "-I/tmp/ack-wasm-42f033f4b655/plat/cpm/libsys",
+          "/tmp/ack-wasm-42f033f4b655/tests/wasm/cpm-files.c",
+          "-o",
+          "/tmp/ack-wasm-42f033f4b655/.obj/wasm/emu-audit/after-address-undefined/O0/program.com"
+        ],
+        "timeoutSeconds": 10,
+        "exitCode": 0,
+        "timedOut": false,
+        "stdout": "",
+        "stderr": ""
+      },
+      "artifactSha256": "cb0de937991221977350e8cce6c7fd5b47b4d4e9391d337e3af3a2f53d68800d",
+      "run": {
+        "command": [
+          "/tmp/ack-wasm-42f033f4b655/.obj/wasm/emu-audit/emu-asan-after",
+          "/tmp/ack-wasm-42f033f4b655/.obj/wasm/emu-audit/after-address-undefined/O0/program.com",
+          "3"
+        ],
+        "timeoutSeconds": 10,
+        "exitCode": 0,
+        "timedOut": false,
+        "stdout": "CP/M file control 3 passed\r\n",
+        "stderr": "",
+        "expectedOutput": "CP/M file control 3 passed\n",
+        "remainingDriveFiles": []
+      }
+    },
+    {
+      "name": "missing-random-read",
+      "optimize": 0,
+      "status": "passed",
+      "compile": {
+        "command": [
+          "/tmp/ack-wasm-42f033f4b655/.obj/wasm/native/staging/bin/ack",
+          "-mcpm",
+          "-O0",
+          "-I/tmp/ack-wasm-42f033f4b655/plat/cpm/libsys",
+          "/tmp/ack-wasm-42f033f4b655/tests/wasm/cpm-files.c",
+          "-o",
+          "/tmp/ack-wasm-42f033f4b655/.obj/wasm/emu-audit/after-address-undefined/O0/program.com"
+        ],
+        "timeoutSeconds": 10,
+        "exitCode": 0,
+        "timedOut": false,
+        "stdout": "",
+        "stderr": ""
+      },
+      "artifactSha256": "cb0de937991221977350e8cce6c7fd5b47b4d4e9391d337e3af3a2f53d68800d",
+      "run": {
+        "command": [
+          "/tmp/ack-wasm-42f033f4b655/.obj/wasm/emu-audit/emu-asan-after",
+          "/tmp/ack-wasm-42f033f4b655/.obj/wasm/emu-audit/after-address-undefined/O0/program.com",
+          "4"
+        ],
+        "timeoutSeconds": 10,
+        "exitCode": 0,
+        "timedOut": false,
+        "stdout": "CP/M file control 4 passed\r\n",
+        "stderr": "",
+        "expectedOutput": "CP/M file control 4 passed\n",
+        "remainingDriveFiles": []
+      }
+    },
+    {
+      "name": "missing-random-write",
+      "optimize": 0,
+      "status": "passed",
+      "compile": {
+        "command": [
+          "/tmp/ack-wasm-42f033f4b655/.obj/wasm/native/staging/bin/ack",
+          "-mcpm",
+          "-O0",
+          "-I/tmp/ack-wasm-42f033f4b655/plat/cpm/libsys",
+          "/tmp/ack-wasm-42f033f4b655/tests/wasm/cpm-files.c",
+          "-o",
+          "/tmp/ack-wasm-42f033f4b655/.obj/wasm/emu-audit/after-address-undefined/O0/program.com"
+        ],
+        "timeoutSeconds": 10,
+        "exitCode": 0,
+        "timedOut": false,
+        "stdout": "",
+        "stderr": ""
+      },
+      "artifactSha256": "cb0de937991221977350e8cce6c7fd5b47b4d4e9391d337e3af3a2f53d68800d",
+      "run": {
+        "command": [
+          "/tmp/ack-wasm-42f033f4b655/.obj/wasm/emu-audit/emu-asan-after",
+          "/tmp/ack-wasm-42f033f4b655/.obj/wasm/emu-audit/after-address-undefined/O0/program.com",
+          "5"
+        ],
+        "timeoutSeconds": 10,
+        "exitCode": 0,
+        "timedOut": false,
+        "stdout": "CP/M file control 5 passed\r\n",
+        "stderr": "",
+        "expectedOutput": "CP/M file control 5 passed\n",
+        "remainingDriveFiles": []
+      }
+    },
+    {
+      "name": "missing-file-length",
+      "optimize": 0,
+      "status": "passed",
+      "compile": {
+        "command": [
+          "/tmp/ack-wasm-42f033f4b655/.obj/wasm/native/staging/bin/ack",
+          "-mcpm",
+          "-O0",
+          "-I/tmp/ack-wasm-42f033f4b655/plat/cpm/libsys",
+          "/tmp/ack-wasm-42f033f4b655/tests/wasm/cpm-files.c",
+          "-o",
+          "/tmp/ack-wasm-42f033f4b655/.obj/wasm/emu-audit/after-address-undefined/O0/program.com"
+        ],
+        "timeoutSeconds": 10,
+        "exitCode": 0,
+        "timedOut": false,
+        "stdout": "",
+        "stderr": ""
+      },
+      "artifactSha256": "cb0de937991221977350e8cce6c7fd5b47b4d4e9391d337e3af3a2f53d68800d",
+      "run": {
+        "command": [
+          "/tmp/ack-wasm-42f033f4b655/.obj/wasm/emu-audit/emu-asan-after",
+          "/tmp/ack-wasm-42f033f4b655/.obj/wasm/emu-audit/after-address-undefined/O0/program.com",
+          "6"
+        ],
+        "timeoutSeconds": 10,
+        "exitCode": 0,
+        "timedOut": false,
+        "stdout": "CP/M file control 6 passed\r\n",
+        "stderr": "",
+        "expectedOutput": "CP/M file control 6 passed\n",
+        "remainingDriveFiles": []
+      }
+    },
+    {
+      "name": "invalid-drive",
+      "optimize": 0,
+      "status": "passed",
+      "compile": {
+        "command": [
+          "/tmp/ack-wasm-42f033f4b655/.obj/wasm/native/staging/bin/ack",
+          "-mcpm",
+          "-O0",
+          "-I/tmp/ack-wasm-42f033f4b655/plat/cpm/libsys",
+          "/tmp/ack-wasm-42f033f4b655/tests/wasm/cpm-files.c",
+          "-o",
+          "/tmp/ack-wasm-42f033f4b655/.obj/wasm/emu-audit/after-address-undefined/O0/program.com"
+        ],
+        "timeoutSeconds": 10,
+        "exitCode": 0,
+        "timedOut": false,
+        "stdout": "",
+        "stderr": ""
+      },
+      "artifactSha256": "cb0de937991221977350e8cce6c7fd5b47b4d4e9391d337e3af3a2f53d68800d",
+      "run": {
+        "command": [
+          "/tmp/ack-wasm-42f033f4b655/.obj/wasm/emu-audit/emu-asan-after",
+          "/tmp/ack-wasm-42f033f4b655/.obj/wasm/emu-audit/after-address-undefined/O0/program.com",
+          "7"
+        ],
+        "timeoutSeconds": 10,
+        "exitCode": 0,
+        "timedOut": false,
+        "stdout": "CP/M file control 7 passed\r\n",
+        "stderr": "",
+        "expectedOutput": "CP/M file control 7 passed\n",
+        "remainingDriveFiles": []
+      }
+    },
+    {
+      "name": "disk-roundtrip",
+      "optimize": 0,
+      "status": "passed",
+      "compile": {
+        "command": [
+          "/tmp/ack-wasm-42f033f4b655/.obj/wasm/native/staging/bin/ack",
+          "-mcpm",
+          "-O0",
+          "-I/tmp/ack-wasm-42f033f4b655/plat/cpm/libsys",
+          "/tmp/ack-wasm-42f033f4b655/tests/wasm/cpm-files.c",
+          "-o",
+          "/tmp/ack-wasm-42f033f4b655/.obj/wasm/emu-audit/after-address-undefined/O0/program.com"
+        ],
+        "timeoutSeconds": 10,
+        "exitCode": 0,
+        "timedOut": false,
+        "stdout": "",
+        "stderr": ""
+      },
+      "artifactSha256": "cb0de937991221977350e8cce6c7fd5b47b4d4e9391d337e3af3a2f53d68800d",
+      "run": {
+        "command": [
+          "/tmp/ack-wasm-42f033f4b655/.obj/wasm/emu-audit/emu-asan-after",
+          "/tmp/ack-wasm-42f033f4b655/.obj/wasm/emu-audit/after-address-undefined/O0/program.com",
+          "8"
+        ],
+        "timeoutSeconds": 10,
+        "exitCode": 0,
+        "timedOut": false,
+        "stdout": "CP/M file control 8 passed\r\n",
+        "stderr": "",
+        "expectedOutput": "CP/M file control 8 passed\n",
+        "remainingDriveFiles": []
+      }
+    },
+    {
+      "name": "runtime-descriptors",
+      "optimize": 0,
+      "status": "passed",
+      "compile": {
+        "command": [
+          "/tmp/ack-wasm-42f033f4b655/.obj/wasm/native/staging/bin/ack",
+          "-mcpm",
+          "-O0",
+          "-I/tmp/ack-wasm-42f033f4b655/plat/cpm/libsys",
+          "/tmp/ack-wasm-42f033f4b655/tests/wasm/cpm-files.c",
+          "-o",
+          "/tmp/ack-wasm-42f033f4b655/.obj/wasm/emu-audit/after-address-undefined/O0/program.com"
+        ],
+        "timeoutSeconds": 10,
+        "exitCode": 0,
+        "timedOut": false,
+        "stdout": "",
+        "stderr": ""
+      },
+      "artifactSha256": "cb0de937991221977350e8cce6c7fd5b47b4d4e9391d337e3af3a2f53d68800d",
+      "run": {
+        "command": [
+          "/tmp/ack-wasm-42f033f4b655/.obj/wasm/emu-audit/emu-asan-after",
+          "/tmp/ack-wasm-42f033f4b655/.obj/wasm/emu-audit/after-address-undefined/O0/program.com",
+          "9"
+        ],
+        "timeoutSeconds": 10,
+        "exitCode": 0,
+        "timedOut": false,
+        "stdout": "CP/M file control 9 passed\r\n",
+        "stderr": "",
+        "expectedOutput": "CP/M file control 9 passed\n",
+        "remainingDriveFiles": []
+      }
+    },
+    {
+      "name": "missing-close",
+      "optimize": 1,
+      "status": "passed",
+      "compile": {
+        "command": [
+          "/tmp/ack-wasm-42f033f4b655/.obj/wasm/native/staging/bin/ack",
+          "-mcpm",
+          "-O1",
+          "-I/tmp/ack-wasm-42f033f4b655/plat/cpm/libsys",
+          "/tmp/ack-wasm-42f033f4b655/tests/wasm/cpm-files.c",
+          "-o",
+          "/tmp/ack-wasm-42f033f4b655/.obj/wasm/emu-audit/after-address-undefined/O1/program.com"
+        ],
+        "timeoutSeconds": 10,
+        "exitCode": 0,
+        "timedOut": false,
+        "stdout": "",
+        "stderr": ""
+      },
+      "artifactSha256": "cb0de937991221977350e8cce6c7fd5b47b4d4e9391d337e3af3a2f53d68800d",
+      "run": {
+        "command": [
+          "/tmp/ack-wasm-42f033f4b655/.obj/wasm/emu-audit/emu-asan-after",
+          "/tmp/ack-wasm-42f033f4b655/.obj/wasm/emu-audit/after-address-undefined/O1/program.com",
+          "1"
+        ],
+        "timeoutSeconds": 10,
+        "exitCode": 0,
+        "timedOut": false,
+        "stdout": "CP/M file control 1 passed\r\n",
+        "stderr": "",
+        "expectedOutput": "CP/M file control 1 passed\n",
+        "remainingDriveFiles": []
+      }
+    },
+    {
+      "name": "missing-sequential-read",
+      "optimize": 1,
+      "status": "passed",
+      "compile": {
+        "command": [
+          "/tmp/ack-wasm-42f033f4b655/.obj/wasm/native/staging/bin/ack",
+          "-mcpm",
+          "-O1",
+          "-I/tmp/ack-wasm-42f033f4b655/plat/cpm/libsys",
+          "/tmp/ack-wasm-42f033f4b655/tests/wasm/cpm-files.c",
+          "-o",
+          "/tmp/ack-wasm-42f033f4b655/.obj/wasm/emu-audit/after-address-undefined/O1/program.com"
+        ],
+        "timeoutSeconds": 10,
+        "exitCode": 0,
+        "timedOut": false,
+        "stdout": "",
+        "stderr": ""
+      },
+      "artifactSha256": "cb0de937991221977350e8cce6c7fd5b47b4d4e9391d337e3af3a2f53d68800d",
+      "run": {
+        "command": [
+          "/tmp/ack-wasm-42f033f4b655/.obj/wasm/emu-audit/emu-asan-after",
+          "/tmp/ack-wasm-42f033f4b655/.obj/wasm/emu-audit/after-address-undefined/O1/program.com",
+          "2"
+        ],
+        "timeoutSeconds": 10,
+        "exitCode": 0,
+        "timedOut": false,
+        "stdout": "CP/M file control 2 passed\r\n",
+        "stderr": "",
+        "expectedOutput": "CP/M file control 2 passed\n",
+        "remainingDriveFiles": []
+      }
+    },
+    {
+      "name": "missing-sequential-write",
+      "optimize": 1,
+      "status": "passed",
+      "compile": {
+        "command": [
+          "/tmp/ack-wasm-42f033f4b655/.obj/wasm/native/staging/bin/ack",
+          "-mcpm",
+          "-O1",
+          "-I/tmp/ack-wasm-42f033f4b655/plat/cpm/libsys",
+          "/tmp/ack-wasm-42f033f4b655/tests/wasm/cpm-files.c",
+          "-o",
+          "/tmp/ack-wasm-42f033f4b655/.obj/wasm/emu-audit/after-address-undefined/O1/program.com"
+        ],
+        "timeoutSeconds": 10,
+        "exitCode": 0,
+        "timedOut": false,
+        "stdout": "",
+        "stderr": ""
+      },
+      "artifactSha256": "cb0de937991221977350e8cce6c7fd5b47b4d4e9391d337e3af3a2f53d68800d",
+      "run": {
+        "command": [
+          "/tmp/ack-wasm-42f033f4b655/.obj/wasm/emu-audit/emu-asan-after",
+          "/tmp/ack-wasm-42f033f4b655/.obj/wasm/emu-audit/after-address-undefined/O1/program.com",
+          "3"
+        ],
+        "timeoutSeconds": 10,
+        "exitCode": 0,
+        "timedOut": false,
+        "stdout": "CP/M file control 3 passed\r\n",
+        "stderr": "",
+        "expectedOutput": "CP/M file control 3 passed\n",
+        "remainingDriveFiles": []
+      }
+    },
+    {
+      "name": "missing-random-read",
+      "optimize": 1,
+      "status": "passed",
+      "compile": {
+        "command": [
+          "/tmp/ack-wasm-42f033f4b655/.obj/wasm/native/staging/bin/ack",
+          "-mcpm",
+          "-O1",
+          "-I/tmp/ack-wasm-42f033f4b655/plat/cpm/libsys",
+          "/tmp/ack-wasm-42f033f4b655/tests/wasm/cpm-files.c",
+          "-o",
+          "/tmp/ack-wasm-42f033f4b655/.obj/wasm/emu-audit/after-address-undefined/O1/program.com"
+        ],
+        "timeoutSeconds": 10,
+        "exitCode": 0,
+        "timedOut": false,
+        "stdout": "",
+        "stderr": ""
+      },
+      "artifactSha256": "cb0de937991221977350e8cce6c7fd5b47b4d4e9391d337e3af3a2f53d68800d",
+      "run": {
+        "command": [
+          "/tmp/ack-wasm-42f033f4b655/.obj/wasm/emu-audit/emu-asan-after",
+          "/tmp/ack-wasm-42f033f4b655/.obj/wasm/emu-audit/after-address-undefined/O1/program.com",
+          "4"
+        ],
+        "timeoutSeconds": 10,
+        "exitCode": 0,
+        "timedOut": false,
+        "stdout": "CP/M file control 4 passed\r\n",
+        "stderr": "",
+        "expectedOutput": "CP/M file control 4 passed\n",
+        "remainingDriveFiles": []
+      }
+    },
+    {
+      "name": "missing-random-write",
+      "optimize": 1,
+      "status": "passed",
+      "compile": {
+        "command": [
+          "/tmp/ack-wasm-42f033f4b655/.obj/wasm/native/staging/bin/ack",
+          "-mcpm",
+          "-O1",
+          "-I/tmp/ack-wasm-42f033f4b655/plat/cpm/libsys",
+          "/tmp/ack-wasm-42f033f4b655/tests/wasm/cpm-files.c",
+          "-o",
+          "/tmp/ack-wasm-42f033f4b655/.obj/wasm/emu-audit/after-address-undefined/O1/program.com"
+        ],
+        "timeoutSeconds": 10,
+        "exitCode": 0,
+        "timedOut": false,
+        "stdout": "",
+        "stderr": ""
+      },
+      "artifactSha256": "cb0de937991221977350e8cce6c7fd5b47b4d4e9391d337e3af3a2f53d68800d",
+      "run": {
+        "command": [
+          "/tmp/ack-wasm-42f033f4b655/.obj/wasm/emu-audit/emu-asan-after",
+          "/tmp/ack-wasm-42f033f4b655/.obj/wasm/emu-audit/after-address-undefined/O1/program.com",
+          "5"
+        ],
+        "timeoutSeconds": 10,
+        "exitCode": 0,
+        "timedOut": false,
+        "stdout": "CP/M file control 5 passed\r\n",
+        "stderr": "",
+        "expectedOutput": "CP/M file control 5 passed\n",
+        "remainingDriveFiles": []
+      }
+    },
+    {
+      "name": "missing-file-length",
+      "optimize": 1,
+      "status": "passed",
+      "compile": {
+        "command": [
+          "/tmp/ack-wasm-42f033f4b655/.obj/wasm/native/staging/bin/ack",
+          "-mcpm",
+          "-O1",
+          "-I/tmp/ack-wasm-42f033f4b655/plat/cpm/libsys",
+          "/tmp/ack-wasm-42f033f4b655/tests/wasm/cpm-files.c",
+          "-o",
+          "/tmp/ack-wasm-42f033f4b655/.obj/wasm/emu-audit/after-address-undefined/O1/program.com"
+        ],
+        "timeoutSeconds": 10,
+        "exitCode": 0,
+        "timedOut": false,
+        "stdout": "",
+        "stderr": ""
+      },
+      "artifactSha256": "cb0de937991221977350e8cce6c7fd5b47b4d4e9391d337e3af3a2f53d68800d",
+      "run": {
+        "command": [
+          "/tmp/ack-wasm-42f033f4b655/.obj/wasm/emu-audit/emu-asan-after",
+          "/tmp/ack-wasm-42f033f4b655/.obj/wasm/emu-audit/after-address-undefined/O1/program.com",
+          "6"
+        ],
+        "timeoutSeconds": 10,
+        "exitCode": 0,
+        "timedOut": false,
+        "stdout": "CP/M file control 6 passed\r\n",
+        "stderr": "",
+        "expectedOutput": "CP/M file control 6 passed\n",
+        "remainingDriveFiles": []
+      }
+    },
+    {
+      "name": "invalid-drive",
+      "optimize": 1,
+      "status": "passed",
+      "compile": {
+        "command": [
+          "/tmp/ack-wasm-42f033f4b655/.obj/wasm/native/staging/bin/ack",
+          "-mcpm",
+          "-O1",
+          "-I/tmp/ack-wasm-42f033f4b655/plat/cpm/libsys",
+          "/tmp/ack-wasm-42f033f4b655/tests/wasm/cpm-files.c",
+          "-o",
+          "/tmp/ack-wasm-42f033f4b655/.obj/wasm/emu-audit/after-address-undefined/O1/program.com"
+        ],
+        "timeoutSeconds": 10,
+        "exitCode": 0,
+        "timedOut": false,
+        "stdout": "",
+        "stderr": ""
+      },
+      "artifactSha256": "cb0de937991221977350e8cce6c7fd5b47b4d4e9391d337e3af3a2f53d68800d",
+      "run": {
+        "command": [
+          "/tmp/ack-wasm-42f033f4b655/.obj/wasm/emu-audit/emu-asan-after",
+          "/tmp/ack-wasm-42f033f4b655/.obj/wasm/emu-audit/after-address-undefined/O1/program.com",
+          "7"
+        ],
+        "timeoutSeconds": 10,
+        "exitCode": 0,
+        "timedOut": false,
+        "stdout": "CP/M file control 7 passed\r\n",
+        "stderr": "",
+        "expectedOutput": "CP/M file control 7 passed\n",
+        "remainingDriveFiles": []
+      }
+    },
+    {
+      "name": "disk-roundtrip",
+      "optimize": 1,
+      "status": "passed",
+      "compile": {
+        "command": [
+          "/tmp/ack-wasm-42f033f4b655/.obj/wasm/native/staging/bin/ack",
+          "-mcpm",
+          "-O1",
+          "-I/tmp/ack-wasm-42f033f4b655/plat/cpm/libsys",
+          "/tmp/ack-wasm-42f033f4b655/tests/wasm/cpm-files.c",
+          "-o",
+          "/tmp/ack-wasm-42f033f4b655/.obj/wasm/emu-audit/after-address-undefined/O1/program.com"
+        ],
+        "timeoutSeconds": 10,
+        "exitCode": 0,
+        "timedOut": false,
+        "stdout": "",
+        "stderr": ""
+      },
+      "artifactSha256": "cb0de937991221977350e8cce6c7fd5b47b4d4e9391d337e3af3a2f53d68800d",
+      "run": {
+        "command": [
+          "/tmp/ack-wasm-42f033f4b655/.obj/wasm/emu-audit/emu-asan-after",
+          "/tmp/ack-wasm-42f033f4b655/.obj/wasm/emu-audit/after-address-undefined/O1/program.com",
+          "8"
+        ],
+        "timeoutSeconds": 10,
+        "exitCode": 0,
+        "timedOut": false,
+        "stdout": "CP/M file control 8 passed\r\n",
+        "stderr": "",
+        "expectedOutput": "CP/M file control 8 passed\n",
+        "remainingDriveFiles": []
+      }
+    },
+    {
+      "name": "runtime-descriptors",
+      "optimize": 1,
+      "status": "passed",
+      "compile": {
+        "command": [
+          "/tmp/ack-wasm-42f033f4b655/.obj/wasm/native/staging/bin/ack",
+          "-mcpm",
+          "-O1",
+          "-I/tmp/ack-wasm-42f033f4b655/plat/cpm/libsys",
+          "/tmp/ack-wasm-42f033f4b655/tests/wasm/cpm-files.c",
+          "-o",
+          "/tmp/ack-wasm-42f033f4b655/.obj/wasm/emu-audit/after-address-undefined/O1/program.com"
+        ],
+        "timeoutSeconds": 10,
+        "exitCode": 0,
+        "timedOut": false,
+        "stdout": "",
+        "stderr": ""
+      },
+      "artifactSha256": "cb0de937991221977350e8cce6c7fd5b47b4d4e9391d337e3af3a2f53d68800d",
+      "run": {
+        "command": [
+          "/tmp/ack-wasm-42f033f4b655/.obj/wasm/emu-audit/emu-asan-after",
+          "/tmp/ack-wasm-42f033f4b655/.obj/wasm/emu-audit/after-address-undefined/O1/program.com",
+          "9"
+        ],
+        "timeoutSeconds": 10,
+        "exitCode": 0,
+        "timedOut": false,
+        "stdout": "CP/M file control 9 passed\r\n",
+        "stderr": "",
+        "expectedOutput": "CP/M file control 9 passed\n",
+        "remainingDriveFiles": []
+      }
+    }
+  ]
+}

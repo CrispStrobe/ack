@@ -1,9 +1,9 @@
 #!/usr/bin/env python3
-"""Build the bounded C-to-CP/M WebAssembly compiler pilot.
+"""Build the bounded four-language CP/M WebAssembly compiler package.
 
 The native ACK build remains the authority for stage sources, generated tables,
 headers, and target libraries. This script recompiles the dependency closure of
-the nine selected host executables from that build's recipes; it does not copy
+the twelve selected host executables from that build's recipes; it does not copy
 or reimplement the driver's stage-selection rules.
 """
 
@@ -33,6 +33,9 @@ STAGES = {
     "ack-driver": ("/ack/bin/ack", "util/ack/+ack/ack"),
     "stage-cpp": ("/ack/lib/ack/cpp.ansi", "lang/cem/cpp.ansi/+cpp.ansi/cpp.ansi"),
     "stage-cem": ("/ack/lib/ack/em_cemcom.ansi", "lang/cem/cemcom.ansi/+cemcom/cemcom"),
+    "stage-pc": ("/ack/lib/ack/em_pc", "lang/pc/comp/+em_pc/em_pc"),
+    "stage-m2": ("/ack/lib/ack/em_m2", "lang/m2/comp/+em_m2/em_m2"),
+    "stage-basic": ("/ack/lib/ack/em_bem", "lang/basic/src/+em_bem/em_bem"),
     "stage-opt": ("/ack/lib/ack/em_opt", "util/opt/+em_opt/em_opt"),
     "stage-ncg": ("/ack/lib/ack/cpm/ncg", "plat/cpm/+ncg/ncg"),
     "stage-top": ("/ack/lib/ack/cpm/top", "plat/cpm/+top/top"),
@@ -271,8 +274,9 @@ def package_filesystem(output):
     staging = NATIVE / "staging"
     paths = ["share/ack/descr/fe", "share/ack/descr/cpm"]
     paths += ["share/ack/cpm/" + name for name in
-              ("boot.o", "c-ansi.o", "libc.a", "libem.a", "libsys.a", "libend.a")]
-    for prefix in ("share/ack/include/ansi", "share/ack/cpm/include"):
+              ("boot.o", "c-ansi.o", "pascal.o", "modula2.o", "libc.a",
+               "libpascal.a", "libmodula2.a", "libbasic.a", "libem.a", "libsys.a", "libend.a")]
+    for prefix in ("share/ack/include/ansi", "share/ack/include/modula2", "share/ack/cpm/include"):
         paths += [p.relative_to(staging).as_posix() for p in (staging / prefix).rglob("*")
                   if p.is_file()]
     files = []
@@ -360,7 +364,8 @@ def main():
                       "emcc": version},
         "limits": {"initialMemoryBytes": 16777216, "maximumMemoryBytes": 134217728,
                    "stackBytes": 4194304},
-        "capabilities": {"languages": ["c"], "targets": ["cpm"], "optimization": [0, 1]},
+        "capabilities": {"languages": ["c", "pascal", "modula2", "basic"],
+                         "targets": ["cpm"], "optimization": [0, 1]},
         "files": [{"path": p.name, "bytes": p.stat().st_size, "sha256": sha256(p)}
                   for p in sorted(output.iterdir()) if p.is_file() and p.name != "manifest.json"],
     }

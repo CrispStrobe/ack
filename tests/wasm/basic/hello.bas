@@ -1,0 +1,2 @@
+10 PRINT "ACK wasm BASIC/CPM"
+20 END
