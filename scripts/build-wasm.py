@@ -275,7 +275,7 @@ def native_build(source, jobs, targets):
                "DEFAULT_PLATFORM=cpm", "PREFIX=" + str(source / NATIVE / "staging"),
                "LUA=" + lua, "PYTHON=" + sys.executable,
                "NINJA=ninja -j" + str(jobs), "AB_SANDBOX=no",
-               "+compiler", "plat/cpm/emu/+emu"]
+               "+compiler", "plat/cpm/emu/+emu", "util/emvm/+emvm"]
     run(command, env=env)
     return command
 

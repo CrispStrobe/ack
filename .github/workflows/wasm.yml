@@ -10,6 +10,7 @@ on:
       - 'scripts/test-vc4-runtime.py'
       - 'scripts/test-runtime-diagnostics.py'
       - 'scripts/test-exit-callbacks.py'
+      - 'scripts/test-emvm-console.py'
       - 'scripts/brickwright_provenance.py'
       - 'tests/wasm/**'
       - 'tests/vc4/**'
@@ -34,6 +35,7 @@ on:
       - 'scripts/test-vc4-runtime.py'
       - 'scripts/test-runtime-diagnostics.py'
       - 'scripts/test-exit-callbacks.py'
+      - 'scripts/test-emvm-console.py'
       - 'scripts/brickwright_provenance.py'
       - 'tests/wasm/**'
       - 'tests/vc4/**'
@@ -105,6 +107,14 @@ jobs:
         run: >-
           python3 scripts/test-vc4-runtime.py
           --staging .obj/wasm/native/staging --output .obj/wasm/vc4-runtime
+      - name: Compare native and Wasm Fortran frontend output and diagnostics
+        run: >-
+          node tests/wasm/fortran-host.mjs --package .obj/wasm/extracted
+          --native-f2c .obj/wasm/native/staging/lib/ack/f2c --output .obj/wasm/fortran-host
+      - name: Check EM console seek refusal and monitor stack effects
+        run: >-
+          python3 scripts/test-emvm-console.py --staging .obj/wasm/native/staging
+          --runner .obj/wasm/native/util/emvm/+emvm/emvm --output .obj/wasm/emvm-console
       - name: Check Pascal file records against target data models
         run: >-
           python3 scripts/test-pascal-file-layout.py
@@ -121,6 +131,7 @@ jobs:
           for browser in chromium firefox webkit; do
             python3 scripts/test-wasm-targets.py \
               --package .obj/wasm/extracted --browser "$browser" \
+              --emvm .obj/wasm/native/util/emvm/+emvm/emvm \
               --output ".obj/wasm/targets/$browser"
           done
       - name: Qualify target selection and real editor downloads in three browsers
@@ -220,5 +231,7 @@ jobs:
             .obj/wasm/runtime-diagnostics/
             .obj/wasm/exit-callbacks/
             .obj/wasm/vc4-runtime/
+            .obj/wasm/fortran-host/
+            .obj/wasm/emvm-console/
             .obj/wasm-build.log
           if-no-files-found: error

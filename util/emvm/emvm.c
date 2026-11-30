@@ -391,6 +391,13 @@ static void monitor(void)
 			push16(0);
 			return;
 
+		case 19: /* lseek: the only descriptors are nonseekable console streams */
+			fd = pop16();
+			pop32(); /* signed 32-bit file offset */
+			pop16(); /* whence */
+			push_err(fd <= 2 ? 29 : 9); /* ESPIPE or EBADF */
+			return;
+
 		case 20: /* getpid */
 			push16(1);
 			push16(0);
