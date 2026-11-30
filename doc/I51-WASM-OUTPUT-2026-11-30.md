@@ -20,8 +20,9 @@ modes. All emitted assembly is byte-identical. The large procedure exceeds
 32 KiB and exercises buffer growth. Three malformed-EM controls require the
 same normal nonzero exit and diagnostic bytes.
 
-The commands and stage hashes are preserved. Component native/Wasm linking
-reuses the recorded unchanged support-library archives from the clean
-65415d8b build; this is not a claim that the earlier failed package succeeded.
+The commands, source files, stage hashes and support-archive hashes are preserved.
+The component comparison uses native support archives from the 65415d8b build
+and retained Wasm support archives from 86b67feb. This is a mixed-stage input
+boundary, not a claim that the earlier failed package succeeded.
 The final package must rebuild the stage and pass its complete matrix. CI also
 runs `scripts/test-i51-output.py` against the extracted package.

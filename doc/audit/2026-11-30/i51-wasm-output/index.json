@@ -16,5 +16,86 @@
       "sha256": "1ff45e98c6405781f3256e3dac292cf3b200e8d88aa29e48b9a5fdb99d5d21ac",
       "compressedSha256": "9a143ae579c43ac8cc9a06691673ce261656fa2a7b660bc59527e17312778759"
     }
-  ]
+  ],
+  "supportArchives": [
+    {
+      "path": ".obj/wasm/native/modules/src/alloc/+alloc_lib/alloc.a",
+      "bytes": 11196,
+      "sha256": "073d48aa9cee835b0c038c9262ddee6d2cac804e373af8bd603dac25e3899a2f"
+    },
+    {
+      "path": ".obj/wasm/native/modules/src/data/+data_lib/data.a",
+      "bytes": 65726,
+      "sha256": "bc8a4ce8e54f13a4a1e176a18fb694539e454bb3f5927357241883867f82fb59"
+    },
+    {
+      "path": ".obj/wasm/native/modules/src/em_data/+em_data_lib/em_data.a",
+      "bytes": 11160,
+      "sha256": "f99933a0e0bcce5e03f20f71b843d872bfd524cb2df8c95f9ceb586cc18de712"
+    },
+    {
+      "path": ".obj/wasm/native/modules/src/read_em/+lib_kv_lib/lib_kv.a",
+      "bytes": 95120,
+      "sha256": "0c992760afead0d8234c83ec55cca6c157cd423d8d2275d2298b2b027fa91c31"
+    },
+    {
+      "path": ".obj/wasm/native/modules/src/string/+string_lib/string.a",
+      "bytes": 9826,
+      "sha256": "c0bd20e27b76e2c339fd5d9a6dbc9db3fd2b99ba37d63e33404c170d111eaa4c"
+    },
+    {
+      "path": ".obj/wasm/native/modules/src/system/+system_lib/system.a",
+      "bytes": 50666,
+      "sha256": "446f008ba082f64c9354907ae8482553443736be0c0303e4da00653e1f94279d"
+    },
+    {
+      "path": ".obj/wasm/objects/modules/src/alloc/+alloc_lib/alloc.a",
+      "bytes": 1864,
+      "sha256": "51e14bed0f1a90a2f8d9e086d026d5a4e0b80458d32c671ae7f039054ce1b6a0"
+    },
+    {
+      "path": ".obj/wasm/objects/modules/src/data/+data_lib/data.a",
+      "bytes": 8904,
+      "sha256": "46d90a8ff1b5d02442356792f9008bf945e33ca5c4a79ed433555a74ae150bca"
+    },
+    {
+      "path": ".obj/wasm/objects/modules/src/em_data/+em_data_lib/em_data.a",
+      "bytes": 2688,
+      "sha256": "57aa8ac68eb143ee0dd40420dc62a4b81beb8cfb427ae2064a3cddcca2694501"
+    },
+    {
+      "path": ".obj/wasm/objects/modules/src/read_em/+lib_kv_lib/lib_kv.a",
+      "bytes": 24504,
+      "sha256": "2a9569b9821aa7efad5c654a224ca30bcd8aa7e7df6ba62c2e6f3360cef78d66"
+    },
+    {
+      "path": ".obj/wasm/objects/modules/src/string/+string_lib/string.a",
+      "bytes": 1762,
+      "sha256": "8f9d2b1a3cb5040203e29d15eaff76c251ed92e1448274ad402e562e9cf8c89b"
+    },
+    {
+      "path": ".obj/wasm/objects/modules/src/system/+system_lib/system.a",
+      "bytes": 6644,
+      "sha256": "3c2b69cad5b26b4c162845cc85d6f5239f0d8480554b43a65e4cb21509e16493"
+    }
+  ],
+  "sources": [
+    {
+      "path": "mach/i51/be/be.c",
+      "sha256": "5645a8d3cf4a57c012a27527fa040d2918f8fa384272bdcc572a40886268420a"
+    },
+    {
+      "path": "mach/i51/be/ra.h",
+      "sha256": "0b16575944f7432444fc576161a433c0bcb925d063429a49732250a986e5643f"
+    },
+    {
+      "path": "scripts/test-i51-output.py",
+      "sha256": "d8e3dd2d75a03531cf6b3d415a592ac61037b2ff4c7ba0cbb7d71a297fa15f00"
+    },
+    {
+      "path": "tests/wasm/i51-stage.mjs",
+      "sha256": "b8be32dab32f20ae0b1c767033a3544d9f60bf6715642dca07e626126a90158a"
+    }
+  ],
+  "stagingBoundary": "Native support archives from65415d8b; Wasm support archives retained from86b67feb. Exact input hashes above bind the component comparison; a fresh complete package is still required."
 }
