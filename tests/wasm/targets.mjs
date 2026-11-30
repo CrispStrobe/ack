@@ -52,6 +52,14 @@ control(() => {
     assert.equal(caps.targetDetails.cpm.extension, '.com');
     assert.equal(caps.targetDetails.cpm.maxArtifactBytes, 65536);
 });
+control(() => {
+    const compact = structuredClone(manifest);
+    compact.capabilities.targetDetails.cpm.languageProfiles = {pascal: 'compact-console'};
+    const caps = compilerCapabilities(compact);
+    assert.equal(caps.targetDetails.cpm.languageProfiles.pascal, 'compact-console');
+    caps.targetDetails.cpm.languageProfiles.pascal = 'console';
+    assert.equal(compact.capabilities.targetDetails.cpm.languageProfiles.pascal, 'compact-console');
+});
 for (const mutate of [
     value => { delete value.capabilities.targetDetails; },
     value => { delete value.capabilities.targetDetails.linux386; },
@@ -64,6 +72,7 @@ for (const mutate of [
     value => { value.capabilities.defaultTarget = 'missing'; },
     value => { value.capabilities.targetDetails.linux386.note = {}; },
     value => { value.capabilities.targetDetails.linux386.languageProfiles = {c: 'unbounded'}; },
+    value => { value.capabilities.targetDetails.linux386.languageProfiles = {c: 'compact-console'}; },
     value => { value.capabilities.targetDetails.linux386.languageProfiles = {pascal: 'console'}; },
     value => { value.capabilities.targets.push('../escape'); },
     value => { value.capabilities.targets.push('cpm'); },

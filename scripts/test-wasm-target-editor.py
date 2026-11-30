@@ -22,6 +22,8 @@ PACKAGE = '/compiler/'
 PREFERRED = ('cpm', 'linux386', 'msdos86', 'stc89', 'stc15w')
 STARTERS = {'c': 'hello', 'pascal': 'pascal-hello',
             'modula2': 'modula2-hello', 'basic': 'basic-hello'}
+PROFILE_STARTERS = {('c', 'integer'): 'c-integer-machine-smoke',
+                    ('pascal', 'compact-console'): 'pascal-compact-hello'}
 
 
 def require(condition, message):
@@ -62,7 +64,7 @@ def read_references(args, report):
         detail = caps['targetDetails'][target]
         for language in detail['languages']:
             profile = detail.get('languageProfiles', {}).get(language, 'console')
-            fixture_id = 'c-integer-machine-smoke' if profile == 'integer' else STARTERS[language]
+            fixture_id = PROFILE_STARTERS.get((language, profile), STARTERS[language])
             fixture = fixture_by_id[fixture_id]
             require(len(fixture['files']) == len(fixture['entrypoints']) == 1,
                     'editor reference must be a single source')

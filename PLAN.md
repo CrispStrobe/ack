@@ -624,9 +624,9 @@ bounded and cancellable; required CI passes before integration.
 
 ### E5. Host all feasible maintained language/platform pairs (current continuation)
 
-- [ ] Package the driver-selected native stages and runtime data for all 21
+- [x] Package the driver-selected native stages and runtime data for all 21
   configured platforms, with explicit per-language capability restrictions.
-- [ ] Add target selection to the public API and editor, preserving the
+- [x] Add target selection to the public API and editor, preserving the
   existing CP/M default and separate CP/M execution worker.
 - [ ] Require native/Wasm artifact equality at `-O0` and `-O1` for every
   advertised pair; record independent target execution only where available.
@@ -634,8 +634,10 @@ bounded and cancellable; required CI passes before integration.
   controls; complete applicable native CI before guarded integration.
 
 The [target-expansion report](doc/WASM-TARGETS-2026-11-30.md) records the
-78-pair intended matrix, measured 8 KB MCU restrictions, missing VideoCore
-language helpers and remote recovery/qualification status.
+78-pair intended matrix, measured 8 KB MCU restrictions (including the explicit
+STC15W compact Pascal console profile), missing VideoCore language helpers and
+remote recovery/qualification status. Implementation completion above does not
+mark the outstanding matrix or delivery gates complete.
 
 **DoD:** no feasible maintained route silently omitted; unsupported cells
 have reproducible reasons; every advertised cell has a fresh source-bound
@@ -817,7 +819,7 @@ capabilities as supported.
 | M0: reviewed foundation — complete | A1–A3, B1 | Audit fixes and plan on remote main; applicable CI green at `f0a71544`; closing documentation checked; remaining limits recorded |
 | M1: usable native distribution | B2–B3, C1–C2 | Verified downloadable packages and catalog; install/relocation checks; controlled first release |
 | M2: trustworthy language routes | C3, D1–D2 | Fresh stage-separated qualification and reproducible corpus baselines |
-| M3: local browser compilation — four-language and local offline gates passed, broader milestone open | E1–E3 | [Four-language continuation](doc/WASM-LANGUAGES-2026-11-30.md): integrated main `92e02dc9` passes the 29-cell/62-control Node/Chromium API and narrower Chromium/Firefox/WebKit editor gates; its downloaded package is verified separately from `bf7e6db1`. PR #43 merged externally before full native completion. The [offline continuation](doc/WASM-OFFLINE-2026-11-30.md) records local cold-browser and update-lifecycle qualification plus the pinned-WebKit storage repair. [PR #55](https://github.com/CrispStrobe/ack/pull/55) tracks final combined CI and default-branch delivery. Mobile/webview qualification remains open. |
+| M3: local browser compilation — four-language and local offline gates passed, broader milestone open | E1–E5 | [Four-language continuation](doc/WASM-LANGUAGES-2026-11-30.md): integrated main `92e02dc9` passes the 29-cell/62-control Node/Chromium API and narrower Chromium/Firefox/WebKit editor gates; its downloaded package is verified separately from `bf7e6db1`. PR #43 merged externally before full native completion. The [offline continuation](doc/WASM-OFFLINE-2026-11-30.md) records local cold-browser and update-lifecycle qualification plus the pinned-WebKit storage repair. PR #55 is superseded; [PR #63](https://github.com/CrispStrobe/ack/pull/63) tracks the reconciled all-target package, final combined CI and default-branch delivery. Mobile/webview qualification remains open. |
 | M4: one new machine and shared API | G1–G2, H1 | Reproducible Uno/Pico cross-project feasibility and one independently qualified ACK route with cross-language console/timing ABI |
 | M5: additional shared board families (conditional) | G3, H2 | Concrete board selection, new ACK runtime/ABI evidence and scoped executable/physical checks; logical simulation is not firmware |
 | Research gates | F1–F2 | Explicit decision records and separately tested EM/Wasm capabilities |

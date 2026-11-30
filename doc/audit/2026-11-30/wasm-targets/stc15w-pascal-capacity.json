@@ -1,0 +1,357 @@
+{
+  "schemaVersion": 1,
+  "status": "capacity-boundary-reproduced",
+  "source": {
+    "changedPaths": [],
+    "dirty": false,
+    "repository": "https://github.com/CrispStrobe/ack",
+    "revision": "3d0a9a11c7046fc6faf088076ca6d5e7fb3b608d",
+    "sourceFileCount": 8095,
+    "sourceTreeSha256": "351326b3b6fc7d8ea26900e0397354bc40d541238fb9f2a9b69dfa967d5c50f2"
+  },
+  "manifestSha256": "be510cc7d174026dbf588636f08f70695460bdcb6f018ba92a75d3d3ba19e6c3",
+  "archiveSha256": "17dd0dc7c37c4ec4fdb38649b8f0b7bb647315da8c5c571944e1a29565f265ea",
+  "nativeAckSha256": "b54e0a1b4210dcc22b35c8d3ed341d798658ae546e8343878495e933c883bd9f",
+  "originalPreflight": {
+    "summary": {
+      "native": {
+        "cells": 312,
+        "compiled": 310,
+        "nativeByteMatches": 0,
+        "executionsPassed": 80,
+        "executionsFailed": 0,
+        "executionsNotRun": 232
+      }
+    },
+    "harnessSha256": "54051c23b097447f9d3dc8b79da24f09ae5f1ba63496ec1818704643521c0f65",
+    "catalogSha256": "fbac9b88a4efe170fa493f3041dc4f2e5a585990887ce534769c10ef1d0c7fe7",
+    "rejectedCells": [
+      {
+        "target": "stc15w",
+        "language": "pascal",
+        "profile": "console",
+        "id": "pascal-integers",
+        "optimize": 0,
+        "filename": "program.ihx",
+        "maxArtifactBytes": 16777216,
+        "compile": {
+          "command": [
+            "/workspace/scratch/372870ef0d26/ack/.obj/wasm/native/staging/bin/ack",
+            "-mstc15w",
+            "-O0",
+            "-o",
+            "program.ihx",
+            "main.p"
+          ],
+          "timeoutSeconds": 30,
+          "exitCode": 1,
+          "timedOut": false,
+          "stdout": "",
+          "stderr": "/workspace/scratch/372870ef0d26/ack/.obj/wasm/native/staging/bin/aslod: image is 8246 bytes; the limit is 8185.\n",
+          "durationMs": 11.401,
+          "status": "failed"
+        },
+        "execution": {
+          "status": "not-run",
+          "reason": "native compilation failed"
+        }
+      },
+      {
+        "target": "stc15w",
+        "language": "pascal",
+        "profile": "console",
+        "id": "pascal-integers",
+        "optimize": 1,
+        "filename": "program.ihx",
+        "maxArtifactBytes": 16777216,
+        "compile": {
+          "command": [
+            "/workspace/scratch/372870ef0d26/ack/.obj/wasm/native/staging/bin/ack",
+            "-mstc15w",
+            "-O1",
+            "-o",
+            "program.ihx",
+            "main.p"
+          ],
+          "timeoutSeconds": 30,
+          "exitCode": 1,
+          "timedOut": false,
+          "stdout": "",
+          "stderr": "/workspace/scratch/372870ef0d26/ack/.obj/wasm/native/staging/bin/aslod: image is 8246 bytes; the limit is 8185.\n",
+          "durationMs": 12.355,
+          "status": "failed"
+        },
+        "execution": {
+          "status": "not-run",
+          "reason": "native compilation failed"
+        }
+      }
+    ]
+  },
+  "originalPascalFixture": {
+    "path": "tests/wasm/pascal/integers.p",
+    "sha256": "6ed983f2532734f9c45cb652e91cbbd02d80abf7ade5a15c9508c527a2c70f96",
+    "source": "program integers(output);\nvar i, sum, factorial: integer;\nfunction square(x: integer): integer;\nbegin\n  square := x * x\nend;\nprocedure accumulate(var value: integer; limit: integer);\nvar n: integer;\n  function term(x: integer): integer;\n  begin\n    term := square(x) + limit\n  end;\nbegin\n  for n := 1 to limit do value := value + term(n)\nend;\nbegin\n  sum := 0;\n  accumulate(sum, 6);\n  factorial := 1;\n  for i := 1 to 6 do factorial := factorial * i;\n  writeln('Pascal sum=', sum:1, ' factorial=', factorial:1)\nend.\n"
+  },
+  "compactFixtureProbe": {
+    "sourceRevision": "3d0a9a11c7046fc6faf088076ca6d5e7fb3b608d",
+    "source": "program arithmetic(output);\nvar i, sum, product: integer;\nfunction square(x: integer): integer;\nbegin square := x * x end;\nprocedure accumulate(var value: integer; x: integer);\nbegin value := value + square(x) end;\nbegin\n  sum := 0; product := 1;\n  for i := 1 to 6 do begin\n    accumulate(sum, i); product := product * i\n  end;\n  if (sum = 91) and (product = 720) then\n    writeln('Pascal arithmetic ok')\n  else writeln('Pascal arithmetic failed')\nend.\n",
+    "sourceSha256": "9401abbd5f1676353cf0c2572edbb416ac62dfb17f6d241122966db7f50e25f3",
+    "expectedOutput": "Pascal arithmetic ok\n",
+    "cells": [
+      {
+        "target": "stc89",
+        "optimize": 0,
+        "loaderLimit": 8192,
+        "compile": {
+          "command": [
+            "/workspace/scratch/372870ef0d26/ack/.obj/wasm/native/staging/bin/ack",
+            "-mstc89",
+            "-O0",
+            "main.p",
+            "-o",
+            "program.ihx"
+          ],
+          "timeoutSeconds": 20,
+          "exitCode": 0,
+          "timedOut": false,
+          "stdout": "",
+          "stderr": "",
+          "durationMs": 14.367
+        },
+        "artifactBytes": 20814,
+        "artifactSha256": "9b6643aebfae0cc226dffb7ea9c2ee135588e169e7b859464d953c23dae202d9",
+        "imageBytes": 7563,
+        "firstAddress": 0,
+        "lastAddress": 7562,
+        "remainingCodeBytes": 629
+      },
+      {
+        "target": "stc89",
+        "optimize": 1,
+        "loaderLimit": 8192,
+        "compile": {
+          "command": [
+            "/workspace/scratch/372870ef0d26/ack/.obj/wasm/native/staging/bin/ack",
+            "-mstc89",
+            "-O1",
+            "main.p",
+            "-o",
+            "program.ihx"
+          ],
+          "timeoutSeconds": 20,
+          "exitCode": 0,
+          "timedOut": false,
+          "stdout": "",
+          "stderr": "",
+          "durationMs": 14.636
+        },
+        "artifactBytes": 20814,
+        "artifactSha256": "9b6643aebfae0cc226dffb7ea9c2ee135588e169e7b859464d953c23dae202d9",
+        "imageBytes": 7563,
+        "firstAddress": 0,
+        "lastAddress": 7562,
+        "remainingCodeBytes": 629
+      },
+      {
+        "target": "stc15w",
+        "optimize": 0,
+        "loaderLimit": 8185,
+        "compile": {
+          "command": [
+            "/workspace/scratch/372870ef0d26/ack/.obj/wasm/native/staging/bin/ack",
+            "-mstc15w",
+            "-O0",
+            "main.p",
+            "-o",
+            "program.ihx"
+          ],
+          "timeoutSeconds": 20,
+          "exitCode": 0,
+          "timedOut": false,
+          "stdout": "",
+          "stderr": "",
+          "durationMs": 17.222
+        },
+        "artifactBytes": 21076,
+        "artifactSha256": "eb001c5562fe6b32aa274dcf38781e100f946ebc26072ad0840bfb32930a9e60",
+        "imageBytes": 7658,
+        "firstAddress": 0,
+        "lastAddress": 7657,
+        "remainingCodeBytes": 527
+      },
+      {
+        "target": "stc15w",
+        "optimize": 1,
+        "loaderLimit": 8185,
+        "compile": {
+          "command": [
+            "/workspace/scratch/372870ef0d26/ack/.obj/wasm/native/staging/bin/ack",
+            "-mstc15w",
+            "-O1",
+            "main.p",
+            "-o",
+            "program.ihx"
+          ],
+          "timeoutSeconds": 20,
+          "exitCode": 0,
+          "timedOut": false,
+          "stdout": "",
+          "stderr": "",
+          "durationMs": 13.771
+        },
+        "artifactBytes": 21076,
+        "artifactSha256": "eb001c5562fe6b32aa274dcf38781e100f946ebc26072ad0840bfb32930a9e60",
+        "imageBytes": 7658,
+        "firstAddress": 0,
+        "lastAddress": 7657,
+        "remainingCodeBytes": 527
+      },
+      {
+        "target": "em22",
+        "optimize": 0,
+        "loaderLimit": null,
+        "compile": {
+          "command": [
+            "/workspace/scratch/372870ef0d26/ack/.obj/wasm/native/staging/bin/ack",
+            "-mem22",
+            "-O0",
+            "main.p",
+            "-o",
+            "program.out"
+          ],
+          "timeoutSeconds": 20,
+          "exitCode": 0,
+          "timedOut": false,
+          "stdout": "",
+          "stderr": "",
+          "durationMs": 12.163
+        },
+        "artifactBytes": 2607,
+        "artifactSha256": "7168f84bfa16b214c51fdc02fae716703e0a56c789d01d08bfd27f20603d5980",
+        "execution": {
+          "command": [
+            "/workspace/scratch/372870ef0d26/tools/emvm-3d0a9a/emvm",
+            "/workspace/scratch/372870ef0d26/ack/.obj/wasm/pascal-size-probe/em22-O0/program.out"
+          ],
+          "timeoutSeconds": 20,
+          "exitCode": 0,
+          "timedOut": false,
+          "stdout": "Pascal arithmetic ok\n",
+          "stderr": "",
+          "durationMs": 1.0
+        },
+        "outputPassed": true
+      },
+      {
+        "target": "em22",
+        "optimize": 1,
+        "loaderLimit": null,
+        "compile": {
+          "command": [
+            "/workspace/scratch/372870ef0d26/ack/.obj/wasm/native/staging/bin/ack",
+            "-mem22",
+            "-O1",
+            "main.p",
+            "-o",
+            "program.out"
+          ],
+          "timeoutSeconds": 20,
+          "exitCode": 0,
+          "timedOut": false,
+          "stdout": "",
+          "stderr": "",
+          "durationMs": 12.352
+        },
+        "artifactBytes": 2607,
+        "artifactSha256": "7168f84bfa16b214c51fdc02fae716703e0a56c789d01d08bfd27f20603d5980",
+        "execution": {
+          "command": [
+            "/workspace/scratch/372870ef0d26/tools/emvm-3d0a9a/emvm",
+            "/workspace/scratch/372870ef0d26/ack/.obj/wasm/pascal-size-probe/em22-O1/program.out"
+          ],
+          "timeoutSeconds": 20,
+          "exitCode": 0,
+          "timedOut": false,
+          "stdout": "Pascal arithmetic ok\n",
+          "stderr": "",
+          "durationMs": 0.96
+        },
+        "outputPassed": true
+      },
+      {
+        "target": "emvm",
+        "optimize": 0,
+        "loaderLimit": null,
+        "compile": {
+          "command": [
+            "/workspace/scratch/372870ef0d26/ack/.obj/wasm/native/staging/bin/ack",
+            "-memvm",
+            "-O0",
+            "main.p",
+            "-o",
+            "program.out"
+          ],
+          "timeoutSeconds": 20,
+          "exitCode": 0,
+          "timedOut": false,
+          "stdout": "",
+          "stderr": "",
+          "durationMs": 10.109
+        },
+        "artifactBytes": 1415,
+        "artifactSha256": "97114dee2b7c13db9707b290fb6891bf4772141aef4ccd5d47a2f284d621dea8",
+        "execution": {
+          "command": [
+            "/workspace/scratch/372870ef0d26/tools/emvm-3d0a9a/emvm",
+            "/workspace/scratch/372870ef0d26/ack/.obj/wasm/pascal-size-probe/emvm-O0/program.out"
+          ],
+          "timeoutSeconds": 20,
+          "exitCode": 0,
+          "timedOut": false,
+          "stdout": "Pascal arithmetic ok\n",
+          "stderr": "",
+          "durationMs": 1.077
+        },
+        "outputPassed": true
+      },
+      {
+        "target": "emvm",
+        "optimize": 1,
+        "loaderLimit": null,
+        "compile": {
+          "command": [
+            "/workspace/scratch/372870ef0d26/ack/.obj/wasm/native/staging/bin/ack",
+            "-memvm",
+            "-O1",
+            "main.p",
+            "-o",
+            "program.out"
+          ],
+          "timeoutSeconds": 20,
+          "exitCode": 0,
+          "timedOut": false,
+          "stdout": "",
+          "stderr": "",
+          "durationMs": 9.874
+        },
+        "artifactBytes": 1415,
+        "artifactSha256": "97114dee2b7c13db9707b290fb6891bf4772141aef4ccd5d47a2f284d621dea8",
+        "execution": {
+          "command": [
+            "/workspace/scratch/372870ef0d26/tools/emvm-3d0a9a/emvm",
+            "/workspace/scratch/372870ef0d26/ack/.obj/wasm/pascal-size-probe/emvm-O1/program.out"
+          ],
+          "timeoutSeconds": 20,
+          "exitCode": 0,
+          "timedOut": false,
+          "stdout": "Pascal arithmetic ok\n",
+          "stderr": "",
+          "durationMs": 1.009
+        },
+        "outputPassed": true
+      }
+    ]
+  },
+  "qualificationBoundary": "Native development probe. Full original matrix fails; hosted qualification for the explicitly declared compact profile remains required. Intel HEX text bytes are distinct from decoded image bytes; no physical-board execution is claimed."
+}

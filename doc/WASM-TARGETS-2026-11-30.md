@@ -20,7 +20,8 @@ native/hosted artifact comparison before this expansion is considered qualified.
 | Platforms | Languages planned for the package | Qualification boundary |
 | --- | --- | --- |
 | `cpm`, `em22`, `emvm`, `linux386`, `linux68k`, `linuxmips`, `linuxppc`, `mcs51`, `minix68k`, `msdos386`, `msdos86`, `osx386`, `osxppc`, `pc86`, `pdpv7`, `stc12`, `stc15`, `z80bench` | C, Pascal, Modula-2, ACK BASIC | Fixed-fixture native/Wasm linking and artifact identity; execution recorded separately |
-| `stc89`, `stc15w` | C, Pascal | Small-program profile within each actual 8 KB flash limit |
+| `stc89` | C, Pascal | Integer-only C fixtures; ordinary Pascal console fixtures within the 8,192-byte image limit |
+| `stc15w` | C, Pascal | Integer-only C and compact Pascal console fixtures within the 8,185-byte image limit |
 | `rpi` | C, ACK BASIC | VideoCore IV GPU output; not ARM or RP2040 firmware |
 
 The machine-readable package catalog is [wasm/targets.json](../wasm/targets.json).
@@ -82,6 +83,34 @@ These observations are exploratory evidence, not final package receipts.
 The final matrix must reproduce the supported profiles and preserve negative
 controls for unsupported requests.
 
+### Reproduced small-board capacity boundary
+
+A fresh clean build of `3d0a9a11c7046fc6faf088076ca6d5e7fb3b608d`
+completed all 21 native targets and all 54 hosted compiler modules. Its full
+native fixture preflight compiled 310 of 312 cells and passed all 80 configured
+CP/M and Linux executions. The two failures were the ordinary Pascal integer
+fixture on `stc15w`, at both optimization levels: its image needs 8,246 bytes,
+61 bytes beyond that target's 8,185-byte loader limit. The same fixture fits
+`stc89`. The loader correctly rejects the oversized image.
+
+The catalog therefore gives only `stc15w` Pascal an explicit
+`compact-console` qualification profile. It retains the fitting hello fixture
+and adds [compact-integers.p](../tests/wasm/pascal/compact-integers.p), which
+exercises a loop, integer multiplication, a function, a procedure with a
+variable parameter, and a checked result before fixed console output. This
+program occupies 7,658 image bytes on `stc15w`, leaving 527 bytes of code
+space in the measured build; its expected output also passes on both native
+EM runners at both optimization levels. The original nested-procedure and
+formatted-integer fixture remains unchanged and required on every other
+advertised Pascal target, including `stc89`.
+
+The [capacity evidence](audit/2026-11-30/wasm-targets/stc15w-pascal-capacity.json)
+preserves the original rejected commands/diagnostics and the compact-program
+probe with their exact source and artifact identities. This profile describes
+tested resource limits, not another Pascal dialect or a guarantee that larger
+programs fit. The updated package must still pass native/hosted comparisons;
+the earlier failed matrix is not a qualification pass.
+
 ## API and editor behavior
 
 The public request adds `target`, defaulting to `cpm` for existing
@@ -139,8 +168,12 @@ passed, before an integrated all-target Wasm package was built. Recovery uses
 separate remote source checkpoints, all read back and verified, followed by
 combined GitHub CI. The recovered package's all-target native/Wasm build has
 passed its build step; its earlier API and the final combined qualification
-remain separate source boundaries. No local
-development result substitutes for those final remote gates.
+remain separate source boundaries. The subsequently restored local environment
+also built clean `3d0a9a11`, reproducing the capacity boundary above. Its archive
+SHA-256 is `17dd0dc7c37c4ec4fdb38649b8f0b7bb647315da8c5c571944e1a29565f265ea`
+and manifest SHA-256 is
+`be510cc7d174026dbf588636f08f70695460bdcb6f018ba92a75d3d3ba19e6c3`.
+No local development result substitutes for the final remote gates.
 
 ## Remaining work after this expansion
 

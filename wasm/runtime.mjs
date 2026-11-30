@@ -65,7 +65,8 @@ export function compilerCapabilities(manifest) {
           typeof detail.languageProfiles !== 'object' || Array.isArray(detail.languageProfiles) ||
           Object.entries(detail.languageProfiles).some(([language, profile]) =>
             !detail.languages.includes(language) ||
-            !(profile === 'console' || (language === 'c' && profile === 'integer'))))) ||
+            !(profile === 'console' || (language === 'c' && profile === 'integer') ||
+              (language === 'pascal' && profile === 'compact-console'))))) ||
         !Array.isArray(detail.stages) || !detail.stages.length ||
         new Set(detail.stages).size !== detail.stages.length ||
         detail.stages.some(path => typeof path !== 'string' || !path.startsWith('/ack/') ||

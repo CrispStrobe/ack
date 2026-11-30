@@ -59,6 +59,23 @@ def fixtures():
             fixture['derivation'] = {'path': 'tests/wasm/integers.c',
                 'sourceSha256': hashlib.sha256(original.encode()).hexdigest(),
                 'replacement': {'before': before, 'after': after}}
+    # STC15W's 8,185-byte image budget rejects the ordinary nested-procedure
+    # integer fixture (8,246 bytes). Keep its explicit compact-console scope
+    # separate; other Pascal targets retain both ordinary fixtures unchanged.
+    pascal_hello = next(fixture for fixture in result if fixture['id'] == 'pascal-hello')
+    result.append({**pascal_hello, 'id': 'pascal-compact-hello',
+        'profile': 'compact-console', 'files': dict(pascal_hello['files']),
+        'derivation': {'path': 'tests/wasm/pascal/hello.p',
+            'sourceSha256': sha256(FIXTURES / 'pascal/hello.p'),
+            'change': 'Unchanged source; explicit compact-console qualification profile.'}})
+    compact_path = FIXTURES / 'pascal/compact-integers.p'
+    result.append({'id': 'pascal-compact-integers', 'language': 'pascal',
+        'profile': 'compact-console', 'files': {'main.p': compact_path.read_text()},
+        'entrypoints': ['main.p'], 'expectedOutput': 'Pascal arithmetic ok\n',
+        'source': {'path': 'tests/wasm/pascal/compact-integers.p',
+                   'sha256': sha256(compact_path)},
+        'scope': 'Integer arithmetic, loop, functions/procedures and result checking with a fixed console message; '
+                 'does not establish the oversized nested-procedure/integer-formatting fixture.'})
     # The 8 KiB STC89/STC15W C routes cannot link the existing puts fixture.
     # These are explicit integer/link/byte-identity fixtures, not a smaller
     # substitute for the failed console qualification.
@@ -109,7 +126,8 @@ def validate_capabilities(capabilities):
         profiles = detail.get('languageProfiles', {})
         require(isinstance(profiles, dict) and set(profiles) <= set(languages), target + ': invalid profiles')
         for language, profile in profiles.items():
-            require(profile == 'console' or (language == 'c' and profile == 'integer'),
+            require(profile == 'console' or (language == 'c' and profile == 'integer')
+                    or (language == 'pascal' and profile == 'compact-console'),
                     target + ': no maintained fixtures for language profile')
     require(observed_languages == set(global_languages),
             'package language catalog must equal the union of advertised target languages')
