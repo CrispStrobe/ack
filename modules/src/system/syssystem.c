@@ -11,7 +11,28 @@ static int execution_error(const char* program, int error)
 	return 127 << 8;
 }
 
-#if defined(_WIN32) || defined(WIN32)
+#if defined(__EMSCRIPTEN__)
+#include <emscripten.h>
+
+/* The hosted compiler keeps the native driver's descriptor/argument logic.
+ * A worker supplies a fresh Wasm instance for each requested child process;
+ * it also forwards the descriptors redirected by the driver. */
+EM_JS(int, wasm_run_stage, (const char* program, const char* const* argv), {
+	if (typeof Module['ackRunStage'] !== 'function')
+		return -1;
+	var args = [];
+	for (var p = argv; HEAPU32[p >> 2]; p += 4)
+		args.push(UTF8ToString(HEAPU32[p >> 2]));
+	return Module['ackRunStage'](UTF8ToString(program), args);
+});
+
+int sys_system(const char* prog, const char* const* arglist)
+{
+	int status = wasm_run_stage(prog, arglist);
+	return status < 0 ? execution_error(prog, ENOSYS) : status;
+}
+
+#elif defined(_WIN32) || defined(WIN32)
 #include <process.h>
 
 /* The Windows CRT spawn functions concatenate argv strings before starting

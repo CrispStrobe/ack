@@ -1,0 +1,14 @@
+[
+  {
+    "name": "incorrect-expected-output",
+    "status": "rejected-as-required",
+    "failure": "CP/M runtime oracle failed: {\"command\": [\"/workspace/scratch/bab08c7d4173/ack/.obj/wasm/native/plat/cpm/emu/+emu/emu\", \"/workspace/scratch/bab08c7d4173/ack/.obj/wasm/check/native/hello-O0/program.com\"], \"timeoutSeconds\": 30, \"exitCode\": 0, \"timedOut\": false, \"stdout\": \"ACK wasm C/CPM\\r\\n\", \"stderr\": \"\", \"durationMs\": 1.147, \"expectedOutput\": \"ACK wasm C/CPM\\nWRONG EXPECTATION\\n\", \"expectedExitCode\": 0, \"normalizedOutput\": \"ACK wasm C/CPM\\n\", \"status\": \"failed\"}"
+  },
+  {
+    "name": "modified-artifact",
+    "status": "rejected-as-required",
+    "referenceSha256": "8d479cd0b94cabd028226df49138d70d0c60b595d48064626a762623d508c7a4",
+    "modifiedSha256": "16e59450fb0f734294c1b681e4718eedc5a7fcc05b6a703d6c54e4536880f134",
+    "failure": "negative-artifact-control output differs from native: ('hello', 0)"
+  }
+]

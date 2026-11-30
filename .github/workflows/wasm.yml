@@ -1,0 +1,96 @@
+name: Wasm hosted compiler
+
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - 'wasm/**'
+      - 'scripts/*wasm*'
+      - 'scripts/brickwright_provenance.py'
+      - 'tests/wasm/**'
+      - '.github/workflows/wasm.yml'
+      - 'plat/**'
+      - 'lang/**'
+      - 'mach/**'
+      - 'util/**'
+      - 'modules/**'
+      - 'h/**'
+      - 'lib/**'
+      - 'include/**'
+      - 'build/**'
+      - 'build.py'
+      - 'Makefile'
+  pull_request:
+    paths:
+      - 'wasm/**'
+      - 'scripts/*wasm*'
+      - 'scripts/brickwright_provenance.py'
+      - 'tests/wasm/**'
+      - '.github/workflows/wasm.yml'
+      - 'plat/**'
+      - 'lang/**'
+      - 'mach/**'
+      - 'util/**'
+      - 'modules/**'
+      - 'h/**'
+      - 'lib/**'
+      - 'include/**'
+      - 'build/**'
+      - 'build.py'
+      - 'Makefile'
+
+permissions:
+  contents: read
+
+concurrency:
+  group: wasm-${{ github.head_ref || github.ref }}
+  cancel-in-progress: true
+
+env:
+  PYTHONPATH: ${{ github.workspace }}/.obj/python-deps
+
+jobs:
+  c-cpm-pilot:
+    if: ${{ github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name != github.repository }}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4.4.0
+        with:
+          node-version: '22.16.0'
+      - name: Check pinned SDK version parsing
+        run: python3 tests/wasm/build.py
+      - name: Install native and browser dependencies
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y build-essential ninja-build bison flex lua5.3 libconfig-dev pkg-config
+          python3 -m pip install --target .obj/python-deps libconf==2.0.1 playwright==1.58.0
+          python3 -m playwright install --with-deps chromium
+      - name: Install the pinned Emscripten SDK
+        run: |
+          git clone https://github.com/emscripten-core/emsdk.git .obj/emsdk
+          git -C .obj/emsdk checkout --detach 7e1b0f258bba6269d03a505fb448f9eb91aa31ab
+          .obj/emsdk/emsdk install 4.0.23
+          .obj/emsdk/emsdk activate 4.0.23
+      - name: Build the native oracle and hosted compiler
+        run: |
+          source .obj/emsdk/emsdk_env.sh
+          set -o pipefail
+          python3 scripts/build-wasm.py 2>&1 | tee .obj/wasm-build.log
+      - name: Extract the distributable compiler package
+        run: python3 -m zipfile -e .obj/wasm/ack-wasm-cpm.zip .obj/wasm/extracted
+      - name: Compare native, Node and browser artifacts and execute CP/M outputs
+        run: python3 scripts/test-wasm.py --package .obj/wasm/extracted --browser
+      - name: Preserve the package and qualification receipts
+        if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: ack-wasm-c-cpm-${{ github.sha }}
+          path: |
+            .obj/wasm/ack-wasm-cpm.zip
+            .obj/wasm/build-receipt.json
+            .obj/wasm/package/
+            .obj/wasm/check/
+            .obj/wasm-build.log
+          if-no-files-found: error

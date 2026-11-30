@@ -1,0 +1,76 @@
+{
+  "schemaVersion": 1,
+  "candidate": "939e81fc945380d034af8df15cf14ca0ce4239bd",
+  "files": [
+    {
+      "path": "build-first.log.gz",
+      "bytes": 600,
+      "sha256": "dff21226e3512a0e0b543590cfaa95695a086ffbda41467a6d8db8a50d8a00b0"
+    },
+    {
+      "path": "build-receipt.json",
+      "bytes": 359507,
+      "sha256": "2335d39bc60da6c016b1cdb973067cd25852fd830a18468563b08268fc2b5921"
+    },
+    {
+      "path": "build-second.log.gz",
+      "bytes": 600,
+      "sha256": "dff21226e3512a0e0b543590cfaa95695a086ffbda41467a6d8db8a50d8a00b0"
+    },
+    {
+      "path": "closing-content-identity.json",
+      "bytes": 769,
+      "sha256": "e20f5346a127913395a2152bf67708c2ec4cc7f0cdfe3fb688084b69d249d282"
+    },
+    {
+      "path": "independent-review.json",
+      "bytes": 1400,
+      "sha256": "d571df088f877d6117c372e3a8b577c89f811b67a2be2dd8d8033b424ab887ea"
+    },
+    {
+      "path": "native-subprocess.log",
+      "bytes": 205,
+      "sha256": "c126db14fc46f8ac952af94e7991dd38f89d1f44ae7ca563871da885a3aa5b66"
+    },
+    {
+      "path": "negative-controls.json",
+      "bytes": 960,
+      "sha256": "b8b659a338a1c09a7411221b1ab842006faa684e4b61b87e833f592c5ce5f052"
+    },
+    {
+      "path": "package-manifest.json",
+      "bytes": 16410,
+      "sha256": "3fb6627fbf952c0844408b8e4935b84aca013818e3ab41141d055296174fd2a8"
+    },
+    {
+      "path": "proxyfs-control-identity.json",
+      "bytes": 394,
+      "sha256": "c1c2d63f9e73d38a3ab33deb2290dfe63203fa9b6c6ebafa7b7608e5c0531b2c"
+    },
+    {
+      "path": "proxyfs-freopen.json",
+      "bytes": 4715,
+      "sha256": "cdbca977c6c6ff863db0a27a59179110b7d9546ff45f602f14976e662e81f03e"
+    },
+    {
+      "path": "qualification.json",
+      "bytes": 269802,
+      "sha256": "0516760e45a9d37df259d79cb494b4090bd03ce80a22adb07485219fa50779e7"
+    },
+    {
+      "path": "qualification.log",
+      "bytes": 1085,
+      "sha256": "bc57e5f153949abcf2418b66fca7ce581f252f26163d475816764f42916f16e2"
+    },
+    {
+      "path": "repeatability.json",
+      "bytes": 5885,
+      "sha256": "97e6df672131c3466b34620da6790b345edb49a74c3e489d6409f98a8ec45ad0"
+    },
+    {
+      "path": "zip-verification.json",
+      "bytes": 7278,
+      "sha256": "fd0f40c73af7e027212fdbaa9b0c871f70421833da81473ac884e33e4dbb8129"
+    }
+  ]
+}

@@ -1,0 +1,49 @@
+{
+  "schemaVersion": 1,
+  "candidate": "939e81fc945380d034af8df15cf14ca0ce4239bd",
+  "kind": "independent agent review and archive integrity check",
+  "reviewed": [
+    "modules/src/system/syssystem.c",
+    "wasm/ack.mjs",
+    "wasm/runtime.mjs",
+    "wasm/worker.mjs",
+    "scripts/build-wasm.py",
+    "scripts/test-wasm.py",
+    "tests/wasm/contract.mjs",
+    "tests/wasm/node.mjs",
+    "tests/wasm fixtures",
+    ".github/workflows/wasm.yml",
+    "native driver, descriptors, build recipes",
+    "pinned Emscripten source callback, exit, filesystem behavior"
+  ],
+  "findingsAddressed": [
+    "unsupported request properties",
+    "file-count input limit",
+    "output directory provenance isolation",
+    "source/package/native toolchain provenance binding",
+    "actual browser worker observation",
+    "missing-header and link-error recovery"
+  ],
+  "archiveCheck": {
+    "status": "passed",
+    "members": {
+      "libc.a": 174,
+      "libem.a": 812,
+      "libend.a": 5,
+      "libsys.a": 102
+    },
+    "totalMembers": 1093,
+    "preserved": [
+      "archive length",
+      "member bytes",
+      "member offsets"
+    ],
+    "metadataOnlyChanges": true,
+    "idempotent": true
+  },
+  "remainingMaterialFindings": [],
+  "limitations": [
+    "static code review plus independent archive check; full runtime qualification performed separately",
+    "no remote CI or integration performed"
+  ]
+}

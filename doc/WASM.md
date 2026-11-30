@@ -1,0 +1,422 @@
+# WebAssembly-hosted ACK compiler pilot
+
+The current WebAssembly priority is to run the **existing ACK compiler inside
+an application or browser**, producing an existing target executable. The first
+pilot is ANSI-era C to Intel 8080 CP/M `.COM`, using the normal ACK driver and
+target description. The application receives the executable bytes and compiler
+diagnostics. Execution of those bytes is a separate operation in a CP/M runner.
+
+This guide records the architecture and qualification boundary for Lane E of
+[the development plan](../PLAN.md). The **C/CP/M pilot is locally qualified**
+at `939e81fc945380d034af8df15cf14ca0ce4239bd`, using the extracted distribution
+ZIP in Node 22.16.0 and Chromium 156.0.8078.79. The
+[qualification report](WASM-2026-11-30.md) and
+[exact receipt](audit/2026-11-30/wasm/qualification.json) record the tested
+source, package, fixtures, runner, results, and remaining limits.
+
+Remote CI and integration remain pending publication. The results below are
+local qualification of the named candidate,
+not a completed remote integration or a language-wide/browser-wide claim.
+
+## Qualified local scope
+
+| Gate | Observed result |
+| --- | --- |
+| Native reference | Seven C/CP/M cells: three fixtures at `-O0` and `-O1`, plus a changed-source control |
+| Wasm artifact equivalence | All seven Node and seven Chromium artifacts are byte-identical to their native references |
+| Target execution | All 21 native/Node/browser-produced artifacts execute in the native CP/M runner with checked expected output and exit status |
+| Host integration | 28 controls pass in each JavaScript host, including diagnostics, cancellation, deadlines, invalid requests, repeated compilation, and recovery |
+| Independent oracle failures | A deliberately wrong expected output and a modified artifact are rejected |
+| Browser execution | 21 dedicated workers observed; 302 main-thread timer ticks; no external requests |
+| Package repeatability | Two recompilations of 259 Wasm objects and nine module links preserve all 29 package files, the complete manifest, build receipt/log, and ZIP bytes |
+
+The ZIP is 599,242 bytes with SHA-256
+`9ec19c8ad0165eea8b388c030ab089f72a7bc13114e5457a5393848b1bf429ff`.
+Repeatability uses the **same native staging and generated sources**; it does
+not qualify fresh native builds or different hosts. The local browser harness
+used Playwright 1.62.0; the configured CI pin is separate and has not yet run.
+
+Pascal, Modula-2, BASIC, additional target platforms, other browsers/mobile
+webviews, disconnected startup, and browser execution of the resulting CP/M
+program remain outside this qualification. The next work stays in Lane E:
+extend language/runtime coverage one route at a time and qualify application
+embedding and additional browser environments.
+
+## Pilot boundary
+
+| Dimension | Pilot contract |
+| --- | --- |
+| Compiler host | Emscripten-generated WebAssembly modules, hosted by JavaScript |
+| Compiler interface | The existing `util/ack` driver, its argument processing, and its descriptors |
+| Source language | ACK's existing ANSI-era C frontend |
+| Target | `-mcpm`: Intel 8080 code, 16-bit `int` and pointers, 32-bit `long`, CP/M `.COM` image |
+| Optimization | Default/`-O0` and `-O1`; global optimization is outside the pilot |
+| Target libraries | Native-built ACK CP/M startup objects, archives, and headers from the same source tree |
+| Application output | The existing CP/M image format, unchanged by hosting the compiler in Wasm |
+| Browser execution model | A dedicated worker owns the compilation request and all its stage instances |
+| Execution oracle | The repository's `plat/cpm/emu`, with a bounded run, exit check, and exact output check |
+
+The compiler's Wasm memory model and the target program's ABI are different.
+Making compiler host pointers 32 bits does not make CP/M pointers 32 bits.
+The existing `plat/cpm/descr` supplies the target sizes and link layout. The
+first qualification exercises integer/control-flow/string/console programs;
+CP/M floating-point support is not inferred from the compiler accepting a
+floating constant.
+
+This work does not implement EM interpretation, a Wasm application backend,
+new MCU targets, or browser execution of the resulting `.COM` program. Those
+are separate roadmap lanes with different runtime and ABI requirements.
+
+## Embedding interface
+
+The package's `ack.mjs` exports `createCompiler()`. It is an adapter around
+the hosted driver, with a deliberately small supported request surface:
+
+```js
+import { createCompiler } from "./ack-wasm/ack.mjs";
+
+const compiler = createCompiler({ timeoutMs: 30000 });
+const result = await compiler.compile({
+  files: {
+    "main.c": '#include <stdio.h>\nint main(void) { puts("Hello from ACK"); return 0; }\n',
+  },
+  entrypoints: ["main.c"],
+  output: "hello.com",
+  optimize: 1,
+});
+
+// The returned bytes are a CP/M executable.
+const executable = result.artifact;
+console.log(result.filename, executable.length, result.stderr);
+compiler.dispose();
+```
+
+`files` maps request-relative names to strings or `Uint8Array` values.
+`entrypoints` names the C translation units to compile and link. Headers can
+be present in `files` without being entrypoints. `output` chooses the returned
+artifact filename; `optimize` is `0` or `1`. The target is fixed to CP/M for
+this pilot, and the public API does not accept arbitrary driver arguments or
+external executable names.
+
+C entrypoints must have distinct basenames, even when they are in different
+directories: `one/main.c` and `two/main.c` would both make the native driver
+write `main.o`. Supplied root files also cannot collide with those generated
+object names. The API rejects either collision as `INVALID_REQUEST` before
+starting a worker. This preserves the driver's actual file-naming behavior.
+
+`createCompiler({ baseURL, timeoutMs })` resolves package resources relative
+to `baseURL`, which defaults to the directory containing the imported module.
+The default request deadline is 30 seconds. A successful result contains
+`artifact`, `filename`, `exitCode: 0`, `stdout`, `stderr`, `diagnostics`,
+`stages`, and `elapsedMs`. The executable is returned only after the complete
+driver invocation succeeds.
+
+The second `compile()` argument accepts `{ signal, timeoutMs, onProgress }`.
+Use an `AbortController` to cancel a request, or `timeoutMs` to select its
+deadline. The facade allows one active compilation at a time and creates a
+fresh worker for each request. `dispose()` releases the facade and terminates
+an active request. Compiler errors reject with code `COMPILE_FAILED`;
+cancellation uses `AbortError` / `ABORTED`, and a deadline uses
+`TimeoutError` / `TIMEOUT`. A later request uses a new worker and does not
+inherit a failed stage's state.
+
+For a browser download, put the returned bytes in a `Blob` and use its object
+URL as an anchor's `href`, with `download` set to `result.filename`. Revoke
+the object URL when the application no longer needs it. This is delivery of
+an artifact; execution requires a separate CP/M environment.
+
+### Resource envelope
+
+| Resource | Configured limit |
+| --- | --- |
+| Active jobs per compiler facade | 1 |
+| Source/header files per request | 128 |
+| Total source/header bytes | 1 MiB |
+| C translation units per request | 32 |
+| Dispatched compiler stages per request | 256 |
+| Captured stdout/stderr bytes | 64 KiB |
+| Returned CP/M artifact | Nonempty, at most 64 KiB |
+| Default job deadline | 30 seconds; configurable up to 300 seconds |
+| Initial linear memory per Wasm instance | 16 MiB |
+| Maximum linear memory per Wasm instance | 128 MiB |
+| C stack per Wasm instance | 4 MiB |
+
+The memory limits apply to each Wasm instance. They are not a whole-browser
+or whole-worker heap limit: the driver and a stage coexist, virtual files
+occupy JavaScript memory, and discarded stage instances are reclaimed by the
+host's garbage collector. The worker boundary provides an independent way to
+stop a request and release its complete state. Applications should account
+for package buffers and concurrent compiler facades in their own memory
+budget.
+
+## Why Emscripten and separate stage instances
+
+ACK already separates compilation into programs and exchanges their results
+through files. The only process-launch abstraction needed for the selected
+driver chain is `sys_system()` in
+[`modules/src/system/syssystem.c`](../modules/src/system/syssystem.c), called
+from [`util/ack/run.c`](../util/ack/run.c). The native implementation launches
+an external program. The Wasm implementation can dispatch the same program
+name and argument vector to a registered JavaScript module.
+
+Emscripten supplies the filesystem and C library adaptation needed by these
+existing programs, as well as a JavaScript embedding surface. Starting with
+the same modules in Node and a browser worker makes the host comparison
+direct. A WASI-only pilot would still require a browser-side filesystem,
+process-dispatch convention, and worker integration; it is a possible later
+host adapter, rather than a requirement for this first route.
+
+Each invocation creates a **fresh instance of its compiler stage**. Existing
+frontends, optimizers, assembler, and linker contain process-lifetime globals,
+static allocators, stdio state, and calls to `exit()`. Their native process
+boundary resets that state. A single combined binary that renames every
+`main()` would also require resolving global-symbol collisions, resetting all
+that state, and converting error/exit paths. Fresh instances preserve the
+existing isolation model. The worker loads each stage's JavaScript and Wasm
+bytes once for the request, then uses those bytes to initialize a fresh stage
+instance whenever the driver invokes it.
+
+The wrapper loads stage code before entering the driver. For the pinned
+Emscripten SDK, a supplied `wasmBinary`, `WASM_ASYNC_COMPILATION=0`, and the
+`web,worker` environment initialize the supplied Module object synchronously,
+even though the ES-module factory itself returns a Promise. The adapter
+requires `onRuntimeInitialized` to have fired before using that object; it
+fails if initialization becomes asynchronous. It does not cache precompiled
+`WebAssembly.Module` objects or use the SDK's asynchronous `instantiateWasm`
+hook. Node uses the same host adapter and supplied bytes.
+
+This preserves ordinary synchronous C control flow without adding an
+asynchronous suspension boundary to the compiler. Worker termination supplies
+cancellation even if a stage stops yielding to JavaScript. The UI thread owns
+the deadline and can terminate the worker.
+
+The JavaScript adapter **does not select stages, recreate the driver command
+line, or decide link order**. `ack` and its existing descriptions retain
+those responsibilities. The adapter only provides process-like isolation,
+registered executable lookup, virtual files, standard streams, and a
+POSIX-style wait status. Native builds continue using the native launcher.
+
+## Stage map
+
+The driver interprets [`lib/descr/fe`](../lib/descr/fe) and
+[`plat/cpm/descr`](../plat/cpm/descr). Its normal C chain is:
+
+| Role | Installed executable | Source/build definition | Data and stream behavior |
+| --- | --- | --- | --- |
+| Driver | `bin/ack` | `util/ack/` | Reads descriptions, maps flags, chooses stages, and owns temporary-file cleanup |
+| C preprocessor | `lib/ack/cpp.ansi` | `lang/cem/cpp.ansi/` | Reads source and includes; writes preprocessed bytes to redirected stdout |
+| C frontend | `lib/ack/em_cemcom.ansi` | `lang/cem/cemcom.ansi/` | Reads the preprocessed file; writes compact EM to its output path |
+| EM peephole optimizer | `lib/ack/em_opt` | `util/opt/` | Reads compact EM; writes the next intermediate file through stdout |
+| 8080 code generator | `lib/ack/cpm/ncg` | `mach/proto/ncg/`, `mach/i80/ncg/` | Reads EM; writes target assembly through stdout |
+| Optional assembly optimizer | `lib/ack/cpm/top` | `mach/proto/top/`, `mach/i80/top/` | Reads stdin and writes stdout when selected by the driver |
+| 8080 assembler | `lib/ack/cpm/as` | `mach/proto/as/`, `mach/i80/as/` | Reads assembly; writes ACK object format, with private temporary storage |
+| Linker | `lib/ack/em_led` | `util/led/` | Reads user objects and CP/M startup/runtime archives; writes linked ACK output |
+| Image converter | `bin/aslod` | `util/amisc/aslod.c` | Converts linked ACK output to the CP/M memory image |
+
+The target libraries are target data, not Wasm host libraries. In particular,
+the driver keeps the startup and archive ordering specified by the platform
+description: `boot.o`, `c-ansi.o`, and the required `libc`, `libem`, `libsys`,
+and `libend` archives. Packaging their object/member bytes avoids building
+target runtimes in the browser. Archive timestamps, owner/group identifiers,
+and modes are normalized for packaging; member contents and offsets are
+preserved, and the bundled archive bytes have their own recorded hashes.
+
+Higher optimization levels select `em_ego`, whose own launcher starts more
+compiler programs through `sys_system()`. That extra stage tree is outside
+this package. Unsupported options must fail explicitly rather than silently
+fall back to a different compilation mode or a native service.
+
+## Filesystem and host assumptions
+
+| Assumption in the native chain | Wasm host treatment |
+| --- | --- |
+| Child program invocation | Exact registered stage lookup; fresh module instance and wait-status conversion |
+| Installed descriptions, headers, and target archives | A fixed virtual installation directory populated from the package |
+| Source files and relative includes | A request-local work directory; explicit file bytes supplied by the caller |
+| Intermediate files | A request-local virtual temporary directory, with normal ACK cleanup |
+| Shared files between processes | Emscripten PROXYFS mounts from each stage into the driver's filesystem |
+| Redirected file descriptors | Byte-oriented forwarding of stdin/stdout/stderr, including driver redirections |
+| `exit()` and fatal diagnostics | Stage status and diagnostic collection; failed requests never return a successful executable |
+| Signals and stuck compilation | Worker termination and request deadline; no dependence on native process signals |
+| `long`, pointer widths, and byte order | Wasm32 host; target formats stay controlled by ACK's existing explicit serialization and target descriptions |
+| Runtime date/time macros | Existing preprocessor behavior; excluded from deterministic byte-comparison fixtures |
+
+Binary standard output must not pass through a text-line callback: compact EM
+contains arbitrary bytes. `util/ack/run.c` redirects descriptor 0 or 1 before
+invoking `sys_system()` and restores them afterward. The stage bridge must
+therefore forward to the currently active parent descriptors, including their
+file positions, rather than treat every child stdout as a console message.
+
+Emscripten 4.0.23's PROXYFS does not supply a descriptor-duplication hook.
+The adapter supplies one using the parent filesystem's `dupStream()`.
+This matters when an optimizer calls `freopen()`: closing the original
+descriptor must not close its duplicate, and both must retain native-style
+shared file-position behavior. Without the hook, the optimizer's reopened
+input can lose its backing descriptor.
+
+The assembler and linker use seekable temporary streams. In particular,
+`sys_tmpfile()` creates, unlinks, and continues using an open temporary file.
+The mounted filesystem must preserve that behavior. The driver and stages
+must agree on installation, work, and temporary paths while retaining separate
+stdio and C runtime state.
+
+No host filesystem mount is required for compilation. An application supplies
+the source files and receives result bytes. The Node entry point may read and
+write files on behalf of its caller, but that is separate from the compiler's
+virtual filesystem.
+
+## Build separation and provenance
+
+The build requires the native ACK dependencies described in the
+[project README](../README.md#build-on-linux), Node for the hosted regression,
+and the pinned **Emscripten 4.0.23** toolchain. The build checks its version
+and compiler source revision. The package records these identifiers
+separately:
+
+| Toolchain identity | Pin |
+| --- | --- |
+| SDK version | `4.0.23` |
+| Emscripten compiler source revision | `7a5d93b50f6a3a35e85a0d2fc9e667b8498e6aed` |
+| Expected emsdk release archive identifier | `aaa43392544d695232b70eda706d751f18980c2a` |
+| emsdk checkout used by the workflow | `7e1b0f258bba6269d03a505fb448f9eb91aa31ab` |
+
+Activate that SDK before building, or name its `emcc` explicitly:
+
+```sh
+python3 scripts/build-wasm.py --jobs 4 --emcc /path/to/emsdk/upstream/emscripten/emcc
+```
+
+The default package directory is `.obj/wasm/package`; `--output` chooses
+another directory below `.obj` or outside the source checkout. Other output
+directories inside the checkout are rejected so generated package files cannot
+enter the source-identity inventory. Native generator/reference outputs live in
+`.obj/wasm/native`, with temporary build files in `.obj/wasm/tmp`. These are
+generated files, not tracked replacements for compiler sources. Serve the
+package directory from the application's static-resource origin and import
+its `ack.mjs`; the package includes the worker, stage modules, manifest, and
+virtual installation data required by the adapter.
+
+The build also creates `ack-wasm-cpm.zip` beside the package directory
+(`.obj/wasm/ack-wasm-cpm.zip` by default). Its entries are sorted and have
+fixed timestamps and modes; the build receipt records the archive's hash.
+Extract the archive into the application's asset directory before importing
+`ack.mjs`. ZIP normalization makes the archive container deterministic for
+identical package bytes; it does not establish that a fresh compiler build
+will reproduce those bytes.
+
+ACK's build already distinguishes native generator programs from compiler
+stage programs, but some generator dependencies are shared with compiler
+libraries. Replacing `CC` globally with `emcc` is insufficient: generators
+must execute on the build host, and target runtime archives must be compiled
+for CP/M.
+
+The build records three explicit identities:
+
+1. The native build that produces generated parser/backend sources, the
+   reference compiler, and CP/M target data.
+2. The Emscripten build of the selected compiler stages, reusing the same
+   generated source and compiler build definitions.
+3. The packaged JavaScript/Wasm modules and virtual installation data used by
+   Node or a browser worker.
+
+The Wasm build follows the selected executables' object and library dependency
+closures from ACK's generated native build recipes, reusing their generated
+sources and include paths. This avoids maintaining a second source list for
+each compiler stage. The native recipes still produce and run native parser
+and code-generator generators before those stage sources are cross-compiled.
+
+The package record must identify source revision and dirty state, source-tree
+hash, Emscripten version, commands/options, every included file hash, and the
+native target-data identity. Wasm module and archive hashes must refer to
+downloaded or extracted bytes when making a distribution claim. Building
+twice and comparing bytes is a separate reproducibility gate; one successful
+build alone does not establish reproducible binaries.
+
+## Regression oracle and promotion gate
+
+After building, run the complete local gate with:
+
+```sh
+python3 scripts/test-wasm.py --browser
+```
+
+To qualify the delivered ZIP independently of its build directory:
+
+```sh
+python3 -m zipfile -e .obj/wasm/ack-wasm-cpm.zip .obj/wasm/extracted
+python3 scripts/test-wasm.py --package .obj/wasm/extracted \
+    --output .obj/wasm/extracted-check --browser
+```
+
+The browser gate uses Python Playwright and its installed Chromium. The
+workflow pins `playwright==1.58.0`; install its Chromium with
+`python3 -m playwright install chromium`. `--chromium /path/to/chromium`
+selects a local browser explicitly. Omitting `--browser` runs the Node and
+native checks and records the browser as **not run**.
+
+The default receipt directory is `.obj/wasm/check`, with
+`qualification.json`, native command/execution records, engine results,
+fixture/output hashes, and retained artifacts. Preflight checks require the
+package's source identity, complete package inventory, native compiler
+installation, and emulator hashes to match the tested inputs. They are checked
+again after execution. Stale packages or modified inputs cannot inherit a
+passing receipt from an earlier build.
+
+The primary comparison is the **same native ACK revision and target data**
+against the Wasm-hosted ACK driver. Fixed fixtures cover console output,
+integer arithmetic/control flow, strings, and multiple C translation units
+with a shared header, at default/`-O0` and `-O1` optimization. For each cell:
+
+1. Compile and link with native ACK; retain command, status, diagnostics, and
+   executable hash.
+2. Compile and link the same file bytes with the Wasm package in Node; compare
+   its complete executable bytes with native output.
+3. Run both artifacts in the recorded native CP/M emulator under a deadline;
+   require the expected exit status and exact expected output.
+4. Compile with the same package in a headless browser worker and compare the
+   returned executable bytes with the independently checked native output.
+
+Byte identity is appropriate for these fixed fixtures. `__FILE__` expands
+the provided source path, while `__DATE__` and `__TIME__` depend on the
+preprocessor's host clock. Fixtures that depend on those values need a
+controlled path/time policy or an explained comparison boundary. Debug
+metadata and transient intermediate filenames are also not interchangeable
+with the final executable's identity.
+
+Host-integration controls must also cover a malformed source, a missing
+include, a link failure, unsupported options/targets, repeated compilations,
+and cancellation followed by a fresh successful request. A multi-source
+fixture exercises a second invocation of the frontend in one driver run,
+which is necessary to detect accidental reuse of process-lifetime state.
+The browser test records actual worker creation, requires the packaged worker
+URL, and observes a main-thread timer while the suite runs. A Node pass alone
+cannot satisfy the browser gate. The browser harness serves static package
+assets locally and rejects external requests; disconnected startup and offline
+cache behavior remain separate, untested capabilities.
+
+Evidence must preserve the selected fixture and package hashes, compiler
+source identity, Node/browser/runner versions, timeouts, expected and actual
+output, and separate accepted/object/linked/executed/checked outcomes. A
+failed or omitted cell stays visible. The completed local pilot qualification
+applies only to the recorded C/CP/M cells and browser version, not automatically
+to all four languages, every browser, or offline startup.
+
+## Licensing and upstream references
+
+The ACK source and target runtime materials retain the repository's
+[`Copyright`](../Copyright) notice. Distributing the compiled package must
+include that notice and any applicable component notices, along with an
+identifiable source revision. The generated package includes
+`ACK-Copyright.txt`, `Emscripten-LICENSE.txt`, `musl-COPYRIGHT.txt`, and the
+compiler-rt, libcxxabi, and libunwind notices from the source/toolchain inputs,
+and records their hashes. A CP/M system disk is
+not needed to run the selected repository emulator test route.
+
+The host design uses Emscripten's documented
+[modularized output](https://emscripten.org/docs/compiling/Modularized-Output.html),
+[filesystem and PROXYFS interfaces](https://emscripten.org/docs/api_reference/Filesystem-API.html#proxyfs),
+and [compiler settings](https://emscripten.org/docs/tools_reference/settings_reference.html).
+Wasm indirect calls also require matching function-pointer types; see
+[Emscripten's portability guidance](https://emscripten.org/docs/porting/guidelines/function_pointer_issues.html).
+These references explain the host mechanisms. The repository's own measured
+regressions are the evidence for this ACK package.

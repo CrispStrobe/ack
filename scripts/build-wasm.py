@@ -1,0 +1,383 @@
+#!/usr/bin/env python3
+"""Build the bounded C-to-CP/M WebAssembly compiler pilot.
+
+The native ACK build remains the authority for stage sources, generated tables,
+headers, and target libraries. This script recompiles the dependency closure of
+the nine selected host executables from that build's recipes; it does not copy
+or reimplement the driver's stage-selection rules.
+"""
+
+import argparse
+import base64
+from concurrent.futures import ThreadPoolExecutor
+import hashlib
+import json
+import os
+from pathlib import Path
+import re
+import shlex
+import shutil
+import subprocess
+import sys
+import zipfile
+
+from brickwright_provenance import BUILD_PRODUCTS, sha256, source_metadata, staged_inventory
+
+
+EMSCRIPTEN_VERSION = "4.0.23"
+EMSCRIPTEN_RELEASE = "aaa43392544d695232b70eda706d751f18980c2a"
+EMSCRIPTEN_COMPILER_COMMIT = "7a5d93b50f6a3a35e85a0d2fc9e667b8498e6aed"
+NATIVE = Path(".obj/wasm/native")
+OBJECTS = Path(".obj/wasm/objects")
+STAGES = {
+    "ack-driver": ("/ack/bin/ack", "util/ack/+ack/ack"),
+    "stage-cpp": ("/ack/lib/ack/cpp.ansi", "lang/cem/cpp.ansi/+cpp.ansi/cpp.ansi"),
+    "stage-cem": ("/ack/lib/ack/em_cemcom.ansi", "lang/cem/cemcom.ansi/+cemcom/cemcom"),
+    "stage-opt": ("/ack/lib/ack/em_opt", "util/opt/+em_opt/em_opt"),
+    "stage-ncg": ("/ack/lib/ack/cpm/ncg", "plat/cpm/+ncg/ncg"),
+    "stage-top": ("/ack/lib/ack/cpm/top", "plat/cpm/+top/top"),
+    "stage-as": ("/ack/lib/ack/cpm/as", "plat/cpm/+as/as"),
+    "stage-led": ("/ack/lib/ack/em_led", "util/led/+led/led"),
+    "stage-aslod": ("/ack/bin/aslod", "util/amisc/+aslod/aslod"),
+}
+LINK_FLAGS = [
+    "-O2", "-g0", "-sMODULARIZE=1", "-sEXPORT_ES6=1",
+    "-sWASM_ASYNC_COMPILATION=0", "-sENVIRONMENT=web,worker",
+    "-sEXIT_RUNTIME=1", "-sINVOKE_RUN=0", "-sALLOW_MEMORY_GROWTH=1",
+    "-sINITIAL_MEMORY=16777216", "-sMAXIMUM_MEMORY=134217728",
+    "-sSTACK_SIZE=4194304", "-sEXPORTED_RUNTIME_METHODS=FS,PROXYFS,callMain,ENV",
+    "-lproxyfs.js",
+]
+
+
+def run(command, *, env=None, capture=False):
+    return subprocess.run(command, check=True, env=env,
+                          stdout=subprocess.PIPE if capture else None,
+                          stderr=subprocess.STDOUT if capture else None,
+                          text=capture)
+
+
+def write_json(path, value):
+    path.write_text(json.dumps(value, sort_keys=True, indent=2) + "\n")
+
+
+def emscripten_version(output):
+    # A fresh SDK can print sanity-check diagnostics before its version banner.
+    # run(capture=True) deliberately retains both stdout and stderr.
+    banners = [line for line in output.splitlines()
+               if line.startswith("emcc (Emscripten ")]
+    if len(banners) != 1:
+        raise ValueError("expected one Emscripten emcc version banner; found "
+                         + str(len(banners)))
+    version = banners[0]
+    if not re.search(r"\b" + re.escape(EMSCRIPTEN_VERSION) + r"(?:-git)?(?:\s|$)", version):
+        raise ValueError("expected Emscripten " + EMSCRIPTEN_VERSION + "; found " + version)
+    if EMSCRIPTEN_COMPILER_COMMIT not in version:
+        raise ValueError("expected the pinned emsdk compiler source revision "
+                         + EMSCRIPTEN_COMPILER_COMMIT)
+    return version
+
+
+def package_archive(output):
+    archive = output.parent / "ack-wasm-cpm.zip"
+    with zipfile.ZipFile(archive, "w", compression=zipfile.ZIP_DEFLATED,
+                         compresslevel=9) as zipped:
+        for path in sorted(output.iterdir()):
+            if not path.is_file():
+                raise RuntimeError("unexpected non-file in compiler package: " + str(path))
+            entry = zipfile.ZipInfo(path.name, date_time=(1980, 1, 1, 0, 0, 0))
+            entry.create_system = 3
+            entry.external_attr = 0o100644 << 16
+            entry.compress_type = zipfile.ZIP_DEFLATED
+            zipped.writestr(entry, path.read_bytes(), compresslevel=9)
+    return archive
+
+
+def native_tool_versions(native_command):
+    lua = next(value.removeprefix("LUA=") for value in native_command if value.startswith("LUA="))
+    commands = {
+        "python": [sys.executable, "--version"],
+        "cc": shlex.split(os.environ.get("CC", "cc")) + ["--version"],
+        "hostcc": shlex.split(os.environ.get("HOSTCC", "gcc")) + ["--version"],
+        "make": ["make", "--version"],
+        "ninja": ["ninja", "--version"],
+        "flex": ["flex", "--version"],
+        "bison": ["bison", "--version"],
+        "m4": [os.environ.get("M4", "m4"), "--version"],
+        "lua": [lua, "-v"],
+        "pkg-config": ["pkg-config", "--version"],
+        "libconfig": ["pkg-config", "--modversion", "libconfig"],
+    }
+    return {name: run(command, capture=True).stdout.splitlines()[0]
+            for name, command in commands.items()}
+
+
+def native_build(source, jobs):
+    NATIVE.mkdir(parents=True, exist_ok=True)
+    makefile, count = re.subn(r"^PLATS = all$", "PLATS = cpm",
+                             Path("Makefile").read_text(), flags=re.MULTILINE)
+    if count != 1:
+        raise RuntimeError("ACK platform build definition changed; review the pilot")
+    (NATIVE / "Makefile").write_text(makefile)
+    temporary = source / ".obj/wasm/tmp"
+    temporary.mkdir(parents=True, exist_ok=True)
+    env = os.environ | {"TMP": str(temporary), "TMPDIR": str(temporary)}
+    lua = shutil.which("lua") or shutil.which("lua5.4") or shutil.which("lua5.3")
+    missing = [name for name in ("make", "ninja", "cc", "flex", "bison", "m4", "pkg-config")
+               if not shutil.which(name)]
+    if not lua:
+        missing.append("lua")
+    if missing:
+        raise RuntimeError("missing native dependencies: " + ", ".join(missing))
+    command = ["make", "-f", str(NATIVE / "Makefile"), "OBJ=" + str(NATIVE),
+               "DEFAULT_PLATFORM=cpm", "PREFIX=" + str(source / NATIVE / "staging"),
+               "LUA=" + lua, "PYTHON=" + sys.executable,
+               "NINJA=ninja -j" + str(jobs), "AB_SANDBOX=no",
+               "+compiler", "plat/cpm/emu/+emu"]
+    run(command, env=env)
+    return command
+
+
+def read_recipes():
+    """Read only the simple C/archive recipes emitted by ACK's build system.
+
+    Commands are tokenized and passed as argv, never evaluated as shell text.
+    Unexpected graph or command shapes fail closed instead of inventing inputs.
+    """
+    recipes = {}
+    output = None
+    for line in (NATIVE / "build.ninja").read_text().splitlines():
+        match = re.fullmatch(r"build (\S+) :rule(?: .*)?", line)
+        if line.startswith("build "):
+            output = match.group(1) if match else None
+        elif output and line.startswith(" command= sh "):
+            script = Path(line.removeprefix(" command= sh "))
+            for command in script.read_text().splitlines():
+                if not (command.startswith("( ") and command.endswith(" )")):
+                    continue
+                argv = shlex.split(command[2:-2])
+                if "-o" in argv and argv[argv.index("-o") + 1] == output:
+                    recipes[output] = ("cc", argv)
+                elif len(argv) > 3 and argv[1] == "cqs" and argv[2] == output:
+                    recipes[output] = ("ar", argv)
+    return recipes
+
+
+def dependency_closure(recipes):
+    selected = {}
+
+    def visit(output):
+        if output in selected:
+            return
+        if output not in recipes:
+            raise RuntimeError("missing native compiler recipe: " + output)
+        kind, argv = recipes[output]
+        selected[output] = (kind, argv)
+        for item in argv[1:]:
+            if item != output and item.endswith((".o", ".a")):
+                if not item.startswith(str(NATIVE) + "/"):
+                    raise RuntimeError("unexpected native link input: " + item)
+                visit(item)
+
+    for _, relative in STAGES.values():
+        visit(str(NATIVE / relative))
+    return selected
+
+
+def wasm_path(native):
+    return str(OBJECTS / Path(native).relative_to(NATIVE))
+
+
+def rebuild_stages(recipes, emcc, output, jobs):
+    include = Path(".obj/wasm/include")
+    include.mkdir(parents=True, exist_ok=True)
+    (include / "em_path.h").write_text('#define EM_DIR "/ack"\n#define ACK_PATH "share/ack/descr"\n')
+    commands = []
+    for native, (kind, original) in recipes.items():
+        if kind != "cc" or "-c" not in original:
+            continue
+        destination = Path(wasm_path(native))
+        destination.parent.mkdir(parents=True, exist_ok=True)
+        argv = [emcc, "-I" + str(include)] + original[1:]
+        argv[argv.index("-o") + 1] = str(destination)
+        argv += ["-O2", "-g0"]
+        commands.append(argv)
+    print("Compiling", len(commands), "WebAssembly objects", flush=True)
+    # Keep failure logs attached to the failing command while independent C
+    # compilations use the requested bounded job count.
+    def compile_one(command):
+        try:
+            run(command, capture=True)
+        except subprocess.CalledProcessError as error:
+            print(shlex.join(command), file=sys.stderr)
+            print(error.stdout, file=sys.stderr)
+            raise
+    with ThreadPoolExecutor(max_workers=jobs) as pool:
+        list(pool.map(compile_one, commands))
+    emar = str(Path(emcc).with_name("emar"))
+    if not Path(emar).is_file():
+        raise RuntimeError("emar must accompany emcc: " + emar)
+    for native, (kind, original) in recipes.items():
+        if kind != "ar":
+            continue
+        destination = Path(wasm_path(native))
+        destination.parent.mkdir(parents=True, exist_ok=True)
+        destination.unlink(missing_ok=True)
+        command = [emar, "rcsD", str(destination)] + [wasm_path(p) for p in original[3:]]
+        run(command)
+        commands.append(command)
+    for name, (_, relative) in STAGES.items():
+        native = str(NATIVE / relative)
+        kind, original = recipes[native]
+        if kind != "cc" or "-c" in original:
+            raise RuntimeError("stage is not a native link recipe: " + native)
+        command = [emcc] + [wasm_path(p) if p.endswith((".o", ".a")) else p
+                           for p in original[1:]]
+        command[command.index("-o") + 1] = str(output / (name + ".mjs"))
+        command += LINK_FLAGS
+        print("Linking", name, flush=True)
+        run(command)
+        commands.append(command)
+    return commands
+
+
+def canonical_archive(data):
+    """Normalize only ACK archive metadata; member contents/index stay intact."""
+    result = bytearray(data)
+    if int.from_bytes(result[:2], "little") != 0o177454:
+        raise RuntimeError("unexpected target archive format")
+    offset = 2
+    while offset < len(result):
+        if offset + 26 > len(result):
+            raise RuntimeError("truncated target archive header")
+        size = (int.from_bytes(result[offset + 22:offset + 24], "little") << 16
+                | int.from_bytes(result[offset + 24:offset + 26], "little"))
+        if offset + 26 + size > len(result):
+            raise RuntimeError("truncated target archive member")
+        # ar_date (two little-endian words), uid, gid, mode. ACK's linker uses
+        # none of these fields; preserving member offsets keeps its index valid.
+        result[offset + 14:offset + 22] = b"\0" * 6 + (0o644).to_bytes(2, "little")
+        offset += 26 + size
+        # ACK aal omits padding after the final member. Intermediate odd-sized
+        # members are padded so the next header starts on an even boundary.
+        if offset < len(result):
+            offset += size & 1
+    if offset != len(result):
+        raise RuntimeError("invalid target archive padding")
+    return bytes(result)
+
+
+def package_filesystem(output):
+    staging = NATIVE / "staging"
+    paths = ["share/ack/descr/fe", "share/ack/descr/cpm"]
+    paths += ["share/ack/cpm/" + name for name in
+              ("boot.o", "c-ansi.o", "libc.a", "libem.a", "libsys.a", "libend.a")]
+    for prefix in ("share/ack/include/ansi", "share/ack/cpm/include"):
+        paths += [p.relative_to(staging).as_posix() for p in (staging / prefix).rglob("*")
+                  if p.is_file()]
+    files = []
+    inventory = []
+    for relative in sorted(set(paths)):
+        data = (staging / relative).read_bytes()
+        native_digest = hashlib.sha256(data).hexdigest()
+        if relative.endswith(".a"):
+            data = canonical_archive(data)
+        files.append({"path": "/ack/" + relative,
+                      "data": base64.b64encode(data).decode("ascii")})
+        inventory.append({"path": "/ack/" + relative, "bytes": len(data),
+                          "nativeSha256": native_digest,
+                          "sha256": hashlib.sha256(data).hexdigest()})
+    write_json(output / "filesystem.json", {"schemaVersion": 1, "files": files})
+    return inventory
+
+
+def main():
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--jobs", type=int, default=min(4, os.cpu_count() or 1))
+    parser.add_argument("--emcc", default="emcc")
+    parser.add_argument("--output", type=Path, default=Path(".obj/wasm/package"))
+    args = parser.parse_args()
+    source = Path(__file__).resolve().parents[1]
+    os.chdir(source)
+    if args.jobs < 1 or args.jobs > 64:
+        parser.error("--jobs must be between 1 and 64")
+    if not re.fullmatch(r"[A-Za-z0-9_./-]+", str(source)):
+        parser.error("ACK's upstream build requires a source path without spaces/metacharacters")
+    emcc = shutil.which(args.emcc)
+    if not emcc:
+        parser.error("install Emscripten " + EMSCRIPTEN_VERSION + " and activate its environment")
+    emcc = str(Path(emcc).resolve())
+    try:
+        version = emscripten_version(run([emcc, "--version"], capture=True).stdout)
+    except ValueError as error:
+        parser.error(str(error))
+    output = args.output.resolve()
+    if output.is_relative_to(source) and not output.is_relative_to(source / ".obj"):
+        parser.error("an output inside the source checkout must be below .obj")
+    output.mkdir(parents=True, exist_ok=True)
+    # A failed build must never leave a previous success manifest in place.
+    (output / "manifest.json").unlink(missing_ok=True)
+    before = source_metadata(source, excluded_paths=BUILD_PRODUCTS + ("bdos.img",))
+    native_command = native_build(source, args.jobs)
+    native_versions = native_tool_versions(native_command)
+    commands = rebuild_stages(dependency_closure(read_recipes()), emcc, output, args.jobs)
+    filesystem_inventory = package_filesystem(output)
+    for name in ("ack.mjs", "runtime.mjs", "worker.mjs"):
+        shutil.copyfile(source / "wasm" / name, output / name)
+    shutil.copyfile(source / "Copyright", output / "ACK-Copyright.txt")
+    shutil.copyfile(Path(emcc).parent / "LICENSE", output / "Emscripten-LICENSE.txt")
+    shutil.copyfile(Path(emcc).parent / "system/lib/libc/musl/COPYRIGHT",
+                    output / "musl-COPYRIGHT.txt")
+    for component in ("compiler-rt", "libunwind", "libcxxabi"):
+        shutil.copyfile(Path(emcc).parent / ("system/lib/" + component + "/LICENSE.TXT"),
+                        output / (component + "-LICENSE.txt"))
+    after = source_metadata(source, excluded_paths=BUILD_PRODUCTS + ("bdos.img",))
+    if (before["revision"], before["sha256"]) != (after["revision"], after["sha256"]):
+        raise RuntimeError("source changed during build; rerun before recording a qualified package")
+    provenance = {"repository": after["repository"], "revision": after["revision"],
+                  "sourceTreeSha256": after["sha256"], "dirty": after["dirty"],
+                  "changedPaths": after["changedPaths"], "sourceFileCount": len(after["files"])}
+    native_inventory = staged_inventory(NATIVE / "staging")
+    native_identity = {
+        "ackSha256": sha256(NATIVE / "staging/bin/ack"),
+        "emuSha256": sha256(NATIVE / "plat/cpm/emu/+emu/emu"),
+        "toolchainSha256": native_inventory["sha256"],
+        "toolchainFileCount": native_inventory["fileCount"],
+    }
+    manifest = {
+        "schemaVersion": 1,
+        "driver": {"module": "ack-driver.mjs", "wasm": "ack-driver.wasm"},
+        "stages": {virtual: {"module": name + ".mjs", "wasm": name + ".wasm"}
+                   for name, (virtual, _) in STAGES.items() if name != "ack-driver"},
+        "filesystem": "filesystem.json", "filesystemFileCount": len(filesystem_inventory),
+        "filesystemInventory": filesystem_inventory,
+        "native": native_identity,
+        "sourceExcludedPaths": list(BUILD_PRODUCTS + ("bdos.img",)),
+        "source": provenance,
+        "toolchain": {"emscriptenVersion": EMSCRIPTEN_VERSION,
+                      "expectedReleaseArchiveId": EMSCRIPTEN_RELEASE,
+                      "compilerSourceRevision": EMSCRIPTEN_COMPILER_COMMIT,
+                      "emcc": version},
+        "limits": {"initialMemoryBytes": 16777216, "maximumMemoryBytes": 134217728,
+                   "stackBytes": 4194304},
+        "capabilities": {"languages": ["c"], "targets": ["cpm"], "optimization": [0, 1]},
+        "files": [{"path": p.name, "bytes": p.stat().st_size, "sha256": sha256(p)}
+                  for p in sorted(output.iterdir()) if p.is_file() and p.name != "manifest.json"],
+    }
+    write_json(output / "manifest.json", manifest)
+    archive = package_archive(output)
+    write_json(Path(".obj/wasm/build-receipt.json"), {
+        "schemaVersion": 1, "source": provenance, "nativeCommand": native_command,
+        "nativeBuildTools": native_versions,
+        "wasmCommands": commands, "linkFlags": LINK_FLAGS,
+        "manifestSha256": sha256(output / "manifest.json"),
+        "archive": {"path": str(archive), "sha256": sha256(archive),
+                    "bytes": archive.stat().st_size},
+        "archiveNormalization": "member timestamp/uid/gid=0; mode=0644; contents and offsets preserved",
+    })
+    print("Built Wasm package:", output)
+    print("Distributable archive:", archive)
+
+
+if __name__ == "__main__":
+    main()

@@ -1,0 +1,8 @@
+{
+  "schemaVersion": 1,
+  "candidate": "939e81fc945380d034af8df15cf14ca0ce4239bd",
+  "control": "Remove only the PROXYFS dup adapter from the qualified extracted package",
+  "originalRuntimeSha256": "95c92ec180b7efa4330abff8c98e1e41cc75f1ca9f20ae7279b1d421bc996c47",
+  "modifiedRuntimeSha256": "b2d674147cb169abf98177fa315eb0a925a8b4bb92d9b086278a27891d4ffc43",
+  "otherFilesIdentical": true
+}

@@ -1,0 +1,444 @@
+{
+  "archive": ".obj/wasm/ack-wasm-cpm.zip",
+  "sha256": "9ec19c8ad0165eea8b388c030ab089f72a7bc13114e5457a5393848b1bf429ff",
+  "bytes": 599242,
+  "entries": [
+    {
+      "path": "ACK-Copyright.txt",
+      "bytes": 1649,
+      "compressedBytes": 869,
+      "crc32": "c573a59c",
+      "dateTime": [
+        1980,
+        1,
+        1,
+        0,
+        0,
+        0
+      ],
+      "mode": 33188
+    },
+    {
+      "path": "Emscripten-LICENSE.txt",
+      "bytes": 5093,
+      "compressedBytes": 1570,
+      "crc32": "c52f171e",
+      "dateTime": [
+        1980,
+        1,
+        1,
+        0,
+        0,
+        0
+      ],
+      "mode": 33188
+    },
+    {
+      "path": "ack-driver.mjs",
+      "bytes": 67207,
+      "compressedBytes": 18952,
+      "crc32": "3261d710",
+      "dateTime": [
+        1980,
+        1,
+        1,
+        0,
+        0,
+        0
+      ],
+      "mode": 33188
+    },
+    {
+      "path": "ack-driver.wasm",
+      "bytes": 44962,
+      "compressedBytes": 20720,
+      "crc32": "c79140b4",
+      "dateTime": [
+        1980,
+        1,
+        1,
+        0,
+        0,
+        0
+      ],
+      "mode": 33188
+    },
+    {
+      "path": "ack.mjs",
+      "bytes": 8397,
+      "compressedBytes": 2731,
+      "crc32": "1d233481",
+      "dateTime": [
+        1980,
+        1,
+        1,
+        0,
+        0,
+        0
+      ],
+      "mode": 33188
+    },
+    {
+      "path": "compiler-rt-LICENSE.txt",
+      "bytes": 16708,
+      "compressedBytes": 5442,
+      "crc32": "2a5bcfb1",
+      "dateTime": [
+        1980,
+        1,
+        1,
+        0,
+        0,
+        0
+      ],
+      "mode": 33188
+    },
+    {
+      "path": "filesystem.json",
+      "bytes": 731439,
+      "compressedBytes": 158161,
+      "crc32": "b41f097a",
+      "dateTime": [
+        1980,
+        1,
+        1,
+        0,
+        0,
+        0
+      ],
+      "mode": 33188
+    },
+    {
+      "path": "libcxxabi-LICENSE.txt",
+      "bytes": 16706,
+      "compressedBytes": 5443,
+      "crc32": "33ea0bec",
+      "dateTime": [
+        1980,
+        1,
+        1,
+        0,
+        0,
+        0
+      ],
+      "mode": 33188
+    },
+    {
+      "path": "libunwind-LICENSE.txt",
+      "bytes": 16706,
+      "compressedBytes": 5442,
+      "crc32": "f86b3f6a",
+      "dateTime": [
+        1980,
+        1,
+        1,
+        0,
+        0,
+        0
+      ],
+      "mode": 33188
+    },
+    {
+      "path": "manifest.json",
+      "bytes": 16410,
+      "compressedBytes": 4800,
+      "crc32": "ad90d549",
+      "dateTime": [
+        1980,
+        1,
+        1,
+        0,
+        0,
+        0
+      ],
+      "mode": 33188
+    },
+    {
+      "path": "musl-COPYRIGHT.txt",
+      "bytes": 6204,
+      "compressedBytes": 2932,
+      "crc32": "f9a46198",
+      "dateTime": [
+        1980,
+        1,
+        1,
+        0,
+        0,
+        0
+      ],
+      "mode": 33188
+    },
+    {
+      "path": "runtime.mjs",
+      "bytes": 9025,
+      "compressedBytes": 3248,
+      "crc32": "68079f0b",
+      "dateTime": [
+        1980,
+        1,
+        1,
+        0,
+        0,
+        0
+      ],
+      "mode": 33188
+    },
+    {
+      "path": "stage-as.mjs",
+      "bytes": 66168,
+      "compressedBytes": 18760,
+      "crc32": "3dd0afb5",
+      "dateTime": [
+        1980,
+        1,
+        1,
+        0,
+        0,
+        0
+      ],
+      "mode": 33188
+    },
+    {
+      "path": "stage-as.wasm",
+      "bytes": 59950,
+      "compressedBytes": 27509,
+      "crc32": "be8af08f",
+      "dateTime": [
+        1980,
+        1,
+        1,
+        0,
+        0,
+        0
+      ],
+      "mode": 33188
+    },
+    {
+      "path": "stage-aslod.mjs",
+      "bytes": 64585,
+      "compressedBytes": 18120,
+      "crc32": "82394b0a",
+      "dateTime": [
+        1980,
+        1,
+        1,
+        0,
+        0,
+        0
+      ],
+      "mode": 33188
+    },
+    {
+      "path": "stage-aslod.wasm",
+      "bytes": 21424,
+      "compressedBytes": 10616,
+      "crc32": "a6f06567",
+      "dateTime": [
+        1980,
+        1,
+        1,
+        0,
+        0,
+        0
+      ],
+      "mode": 33188
+    },
+    {
+      "path": "stage-cem.mjs",
+      "bytes": 65353,
+      "compressedBytes": 18299,
+      "crc32": "20c1af8f",
+      "dateTime": [
+        1980,
+        1,
+        1,
+        0,
+        0,
+        0
+      ],
+      "mode": 33188
+    },
+    {
+      "path": "stage-cem.wasm",
+      "bytes": 137740,
+      "compressedBytes": 55497,
+      "crc32": "6bd13e37",
+      "dateTime": [
+        1980,
+        1,
+        1,
+        0,
+        0,
+        0
+      ],
+      "mode": 33188
+    },
+    {
+      "path": "stage-cpp.mjs",
+      "bytes": 66575,
+      "compressedBytes": 18896,
+      "crc32": "ce16e05b",
+      "dateTime": [
+        1980,
+        1,
+        1,
+        0,
+        0,
+        0
+      ],
+      "mode": 33188
+    },
+    {
+      "path": "stage-cpp.wasm",
+      "bytes": 59967,
+      "compressedBytes": 24829,
+      "crc32": "4da35594",
+      "dateTime": [
+        1980,
+        1,
+        1,
+        0,
+        0,
+        0
+      ],
+      "mode": 33188
+    },
+    {
+      "path": "stage-led.mjs",
+      "bytes": 64812,
+      "compressedBytes": 18221,
+      "crc32": "9774a72c",
+      "dateTime": [
+        1980,
+        1,
+        1,
+        0,
+        0,
+        0
+      ],
+      "mode": 33188
+    },
+    {
+      "path": "stage-led.wasm",
+      "bytes": 48056,
+      "compressedBytes": 21625,
+      "crc32": "715a04bc",
+      "dateTime": [
+        1980,
+        1,
+        1,
+        0,
+        0,
+        0
+      ],
+      "mode": 33188
+    },
+    {
+      "path": "stage-ncg.mjs",
+      "bytes": 65146,
+      "compressedBytes": 18354,
+      "crc32": "8188c71c",
+      "dateTime": [
+        1980,
+        1,
+        1,
+        0,
+        0,
+        0
+      ],
+      "mode": 33188
+    },
+    {
+      "path": "stage-ncg.wasm",
+      "bytes": 88088,
+      "compressedBytes": 38750,
+      "crc32": "11dd8c56",
+      "dateTime": [
+        1980,
+        1,
+        1,
+        0,
+        0,
+        0
+      ],
+      "mode": 33188
+    },
+    {
+      "path": "stage-opt.mjs",
+      "bytes": 66793,
+      "compressedBytes": 18860,
+      "crc32": "2fcfbb91",
+      "dateTime": [
+        1980,
+        1,
+        1,
+        0,
+        0,
+        0
+      ],
+      "mode": 33188
+    },
+    {
+      "path": "stage-opt.wasm",
+      "bytes": 59826,
+      "compressedBytes": 28213,
+      "crc32": "99edc26d",
+      "dateTime": [
+        1980,
+        1,
+        1,
+        0,
+        0,
+        0
+      ],
+      "mode": 33188
+    },
+    {
+      "path": "stage-top.mjs",
+      "bytes": 61053,
+      "compressedBytes": 17339,
+      "crc32": "3280461f",
+      "dateTime": [
+        1980,
+        1,
+        1,
+        0,
+        0,
+        0
+      ],
+      "mode": 33188
+    },
+    {
+      "path": "stage-top.wasm",
+      "bytes": 28241,
+      "compressedBytes": 11446,
+      "crc32": "c2cf1797",
+      "dateTime": [
+        1980,
+        1,
+        1,
+        0,
+        0,
+        0
+      ],
+      "mode": 33188
+    },
+    {
+      "path": "worker.mjs",
+      "bytes": 1176,
+      "compressedBytes": 522,
+      "crc32": "75d1c43d",
+      "dateTime": [
+        1980,
+        1,
+        1,
+        0,
+        0,
+        0
+      ],
+      "mode": 33188
+    }
+  ],
+  "extractedTo": ".obj/wasm/extracted",
+  "crcVerified": true
+}

@@ -1,0 +1,19 @@
+{
+  "schemaVersion": 1,
+  "qualifiedRevision": "939e81fc945380d034af8df15cf14ca0ce4239bd",
+  "qualifiedGitTree": "29d81096e8259c679d0312f109dd76386a8989b6",
+  "closingDocumentationRevision": "1c90c6d6e0776a0b45e1bb2b8d0082d682253f38",
+  "closingGitTree": "8fdbf27937dfa1811c84b8ee2c142bb2bfedc2cd",
+  "excludedPrefixes": [
+    "doc/"
+  ],
+  "excludedFiles": [
+    "PLAN.md",
+    "README.md"
+  ],
+  "status": "identical",
+  "nonDocumentationEntryCount": 7250,
+  "nonDocumentationTreeSha256": "4d20d7dd83105d74066a4e7c0a9c9e7af4856b43064354daad161414ac490cfa",
+  "changedNonDocumentationPaths": [],
+  "note": "This record and its evidence inventory are subsequent documentation-only additions; no implementation, fixture, script, workflow, or runtime content changes."
+}

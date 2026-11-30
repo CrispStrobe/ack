@@ -8,6 +8,19 @@ This file is the maintained roadmap for the CrispStrobe fork.
 Completed work needs linked evidence; an unchecked step is a proposal, not a
 support claim.
 
+**Current priority (2026-11-30): WebAssembly hosting for in-app and browser
+use.** Advance Lane E with a scoped C-to-CP/M pilot, preserving the existing
+`ack` driver and requiring native/Wasm artifact and execution comparisons.
+The [Wasm architecture and pilot guide](doc/WASM.md) defines that route.
+The [C/CP/M local qualification](doc/WASM-2026-11-30.md) now completes E1,
+the scoped E2 pilot, and E3's C worker substep at `939e81fc9`. Remote CI and
+integration remain pending publication approval; the new working branch has
+not been published. Continue with language/runtime expansion and application
+embedding/browser qualification before unrelated native distribution or
+numerical-compatibility work.
+Broader A4 repairs and B3 distribution work remain open; they do not block
+the selected pilot unless a concrete defect affects its own qualification.
+
 The [numerical and host-filesystem follow-up](doc/REPAIRS-2026-11-29.md)
 completes A4's decimal-conversion substep and A5's host-filesystem repairs,
 reviews concurrent PRs #15/#16, and qualifies the extracted Linux package route.
@@ -75,10 +88,12 @@ attribution. Keep ACK useful independently of Brickwright, with the native
 `ack` driver as the supported command-line interface. Integration helpers should
 describe and qualify that driver, rather than become a competing compiler driver.
 
-The near-term order is **correctness and honest qualification; approachable
-documentation and controlled artifacts; wider language coverage; then browser
-hosting and additional hardware**. Documentation and packaging can proceed in
-parallel with repairs, but passing a build is not a release-quality claim.
+The current implementation priority is **hosting ACK in WebAssembly for
+in-app and browser use**, beginning with one language and one existing target.
+Correctness, honest qualification, approachable documentation, and controlled
+artifacts remain requirements for that route. Wider language coverage and
+additional hardware proceed through their own gates; passing a build is not
+a release-quality claim.
 
 Three separate WebAssembly questions must remain separate:
 
@@ -377,34 +392,71 @@ the claimed compiler improvement and target scope.
 one executed reference suite; unique source counts and stage outcomes remain
 separate; regressions feed Lane A rather than inflate acceptance statistics.
 
-## Lane E — WebAssembly-hosted compiler (P2; depends on B/C)
+## Lane E — WebAssembly-hosted compiler (current priority)
+
+The first pilot is Emscripten-hosted ANSI-era C to Intel 8080 CP/M `.COM` at
+default/`-O0` and `-O1`, using the existing ACK driver. Fresh stage instances
+share a request-local virtual filesystem; browser compilation runs in a
+dedicated worker. The [architecture and pilot guide](doc/WASM.md) records the
+stage map, host assumptions, native comparison oracle, and limits. This lane
+reuses the relevant build/package and evidence work from B/C without requiring
+all unrelated distribution and capability-catalog work to finish first.
 
 ### E1. Inventory host assumptions and choose a pilot
 
-- [ ] Map subprocess orchestration, filesystem/temp-file use, endianness,
+- [x] Map subprocess orchestration, filesystem/temp-file use, endianness,
   pointer/integer assumptions, memory, and licensing of required stages.
-- [ ] Choose a Node/WASI or Emscripten pilot using one language and one existing
+- [x] Choose a Node/WASI or Emscripten pilot using one language and one existing
   retro target; keep output formats unchanged.
+
+**Architecture evidence:** the [Wasm pilot guide](doc/WASM.md) records the
+C/CP/M stage chain, SDK and compiler-source pins, worker/instance decision,
+filesystem/descriptor adaptation, per-resource limits, and bundled notices.
+This completes E1's scoped design; execution qualification belongs to E2/E3.
 
 **DoD:** written stage map, bounded resource budget, reproducible host toolchain
 pin, and an architecture decision for in-process stage dispatch versus workers;
 no browser support claim based solely on compiling individual C sources.
 
-### E2. Produce equivalent artifacts outside the browser
+### E2. Produce equivalent artifacts outside the browser (C/CP/M pilot locally complete)
 
-- [ ] Port the minimum stage chain and target runtime data into a deterministic
+- [x] Port the minimum stage chain and target runtime data into a deterministic
   virtual filesystem; provide cancellation and useful diagnostics.
-- [ ] Compare pilot output/behavior with the native compiler on fixed fixtures.
+- [x] Compare pilot output/behavior with the native compiler on fixed fixtures.
+
+**Local evidence:** the [qualification report](doc/WASM-2026-11-30.md) and
+[receipt](doc/audit/2026-11-30/wasm/qualification.json) bind the extracted ZIP
+to clean implementation `939e81fc945380d034af8df15cf14ca0ce4239bd`. Seven Node
+artifacts match native bytes and execute with expected CP/M output. The
+[repeatability record](doc/audit/2026-11-30/wasm/repeatability.json) preserves
+all 29 package files and the ZIP across two complete Wasm recompilations and
+links from the same native staging/generated data. Fresh-native and cross-host
+reproducibility remain unqualified. Remote CI/integration are still pending.
 
 **DoD:** Node/WASI builds and executes the pilot through the existing target
 runner; expected differences are explained; provenance records the hosted
 compiler and target runtime, and packaging is reproducible.
 
-### E3. Browser workers and multi-language expansion
+### E3. Browser workers and multi-language expansion (C worker locally qualified)
 
-- [ ] Run compilation off the UI thread; set memory/time limits and download
-  artifacts; provide a headless browser regression path.
+- [x] Run the C pilot off the UI thread; set memory/time limits and return
+  downloadable artifact bytes; provide a headless browser regression path.
 - [ ] Add Pascal, Modula-2, and BASIC incrementally with their own runtime data.
+- [ ] Qualify application embedding, additional browsers/mobile webviews, and
+  disconnected/offline startup with explicit fixture and host evidence.
+
+**Local evidence:** all seven Chromium 156.0.8078.79 artifacts match native
+bytes and execute in the native CP/M runner with expected output. Both Node
+and Chromium pass 28 host-integration controls, including errors, cancellation,
+deadlines and recovery. The browser run records 21 dedicated workers, 302 UI
+timer ticks, and no external requests. See the
+[qualification report](doc/WASM-2026-11-30.md). This scoped C result does not
+complete the four-language M3 milestone or qualify browser-side CP/M execution.
+
+**Next scope:** add one frontend with its required target libraries and
+native/Node/browser artifact and execution oracles; qualify the embedding
+surface and additional browser hosts in parallel. Keep this lane ahead of
+unrelated A4/B3 work unless a defect blocks the selected Wasm route.
 
 **DoD:** each advertised language compiles locally in a browser worker, produces
 an independently executable artifact, and passes diagnostics/cancellation tests;
@@ -454,7 +506,7 @@ routes, but with different mechanisms: CrispBASIC interprets BASIC with BBCSDL
 (including WASM); Cowgol compiles host applications through C and has WASM
 application/compiler tools. ACK already runs its *compiler host tools* on
 Linux x86-64 but does not thereby generate native x86-64 target binaries.
-Use this overlap to inform [Lane E](#lane-e--webassembly-hosted-compiler-p2-depends-on-bc)
+Use this overlap to inform [Lane E](#lane-e--webassembly-hosted-compiler-current-priority)
 and [Lane F](#lane-f--em-execution-and-webassembly-output-research-p3);
 do not count it as a new MCU or as completed ACK Wasm support.
 
@@ -586,7 +638,7 @@ capabilities as supported.
 | M0: reviewed foundation — complete | A1–A3, B1 | Audit fixes and plan on remote main; applicable CI green at `f0a71544`; closing documentation checked; remaining limits recorded |
 | M1: usable native distribution | B2–B3, C1–C2 | Verified downloadable packages and catalog; install/relocation checks; controlled first release |
 | M2: trustworthy language routes | C3, D1–D2 | Fresh stage-separated qualification and reproducible corpus baselines |
-| M3: local browser compilation | E1–E3 | Worker-based four-language compiler producing verified retro artifacts |
+| M3: local browser compilation — C pilot locally qualified, broader milestone open | E1–E3 | C/CP/M passes at `939e81fc9`; remote integration pending. Four-language worker compilation, embedding and broader host gates remain open |
 | M4: one new machine and shared API | G1–G2, H1 | Reproducible Uno/Pico cross-project feasibility and one independently qualified ACK route with cross-language console/timing ABI |
 | M5: additional shared board families (conditional) | G3, H2 | Concrete board selection, new ACK runtime/ABI evidence and scoped executable/physical checks; logical simulation is not firmware |
 | Research gates | F1–F2 | Explicit decision records and separately tested EM/Wasm capabilities |
