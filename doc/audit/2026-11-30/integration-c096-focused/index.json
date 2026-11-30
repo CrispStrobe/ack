@@ -1,0 +1,57 @@
+{
+  "schemaVersion": 1,
+  "status": "passed",
+  "scope": "Focused clean-source 120-pair package qualification. Only linux386, linux68k, linuxppc and em44 target cells were selected; this is not the full catalog or a browser qualification. Later EM monitors and Algol transput fixes have separate source boundaries.",
+  "sourceRevision": "c096467b20feae4285848f5caa58e7a64b48344c",
+  "sourceTree": "be68bed6c2b0b1aee5eb680ab08f4195b955a441",
+  "matrixSummary": {
+    "native": {
+      "cells": 104,
+      "compiled": 104,
+      "nativeByteMatches": 0,
+      "executionsPassed": 104,
+      "executionsFailed": 0,
+      "executionsNotRun": 0
+    },
+    "node": {
+      "cells": 104,
+      "compiled": 104,
+      "nativeByteMatches": 104,
+      "executionsPassed": 104,
+      "executionsFailed": 0,
+      "executionsNotRun": 0
+    }
+  },
+  "algolFrontendControls": 6,
+  "packageFileCount": 138,
+  "archive": {
+    "bytes": 10768398,
+    "sha256": "47d7d154967c3ce476db9f403ec3429c14bf2e496ca32777eef8f47903ec8349"
+  },
+  "receipts": [
+    {
+      "path": "target-matrix.json.gz",
+      "sha256": "4f8d2509ccdb5a995213ad50ce28214a6ee94a6b3fac73c3d8c45319376e1785",
+      "bytes": 113731,
+      "uncompressedSha256": "37e5885c33fbe4a257cd347754b8a7ddd87e5934e51d504940d6dffc2ecd7e5f"
+    },
+    {
+      "path": "algol-frontend.json.gz",
+      "sha256": "c45670e192add61f5dc70a2f3f24e71dfc647c9130bdfedee8976109be636be5",
+      "bytes": 2518,
+      "uncompressedSha256": "ccda8939cb6356d8c56a2942bd926047de970d5b561771633bff781363ccc3a9"
+    },
+    {
+      "path": "manifest.json.gz",
+      "sha256": "7ce2782e4c5de521e954f7c464c205fd4ceb5f50b64884bd9112b99d88650d1b",
+      "bytes": 39247,
+      "uncompressedSha256": "8e51323eda8e65f2986f915e45e1038f1224c25ed4d5573fb829e60a6f3e8f94"
+    },
+    {
+      "path": "build.log.gz",
+      "sha256": "5f8554aaff3bda5e04aee94b5a7dfc53c104e33e4e22bba30d829292dad8c8cc",
+      "bytes": 254956,
+      "uncompressedSha256": "ae363d525a3fcdfcd10fd7609dbbf0f519d871cd811e0ef31d5da02dee7332ca"
+    }
+  ]
+}
