@@ -196,6 +196,10 @@ void AddRequired(void)
 	(void) Enter("reset", D_PROCEDURE, std_type, R_RESET);
 	(void) Enter("get", D_PROCEDURE, std_type, R_GET);
 	(void) Enter("page", D_PROCEDURE, std_type, R_PAGE);
+	(void) Enter("read", D_PROCEDURE, std_type, R_READ);
+	(void) Enter("readln", D_PROCEDURE, std_type, R_READLN);
+	(void) Enter("write", D_PROCEDURE, std_type, R_WRITE);
+	(void) Enter("writeln", D_PROCEDURE, std_type, R_WRITELN);
 
 	/* DYNAMIC ALLOCATION PROCEDURES */
 	(void) Enter("new", D_PROCEDURE, std_type, R_NEW);

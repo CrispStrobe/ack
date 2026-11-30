@@ -259,6 +259,36 @@ void chk_type_id(struct type **ptp, struct node *nd)
 				else
 				    *ptp = df->df_type;
 			}
+			else if( df->df_kind == D_FORWTYPE ) {
+				/* ISO 6.2.2.9: a non-pointer reference to an identifier
+				 * that only has a forward pointer placeholder in the current
+				 * type-definition part binds to an enclosing type definition
+				 * and forbids redeclaration later in this block.
+				 */
+				struct scopelist *scl = nextvisible(CurrVis);
+				struct def *df1 = 0;
+
+				while( scl ) {
+					df1 = lookup(df->df_idf, scl->sc_scope, D_INUSE);
+					if( df1 ) break;
+					scl = nextvisible(scl);
+				}
+				if( df1 && df1->df_kind == D_TYPE ) {
+					struct forwtype *fw = df->df_fortype;
+
+					while( fw ) {
+						fw->f_type->next = df1->df_type;
+						fw = fw->f_next;
+					}
+					FreeForward(df->df_fortype);
+					df->df_kind = D_INUSE;
+					df->usd_def = df1;
+					*ptp = df1->df_type;
+				}
+				else
+					node_error(nd, "identifier \"%s\" is not a type",
+							df->df_idf->id_text);
+			}
 			else
 				node_error(nd,"identifier \"%s\" is not a type",
 							df->df_idf->id_text);
@@ -521,15 +551,6 @@ void chk_forw_types(void)
 			}
 			else	{	/* ok */
 				tp = df1->df_type;
-
-				/* remove the def struct in the current scope */
-				if( !ldf )
-				      CurrentScope->sc_def = df->df_nextinscope;
-				else
-				      ldf->df_nextinscope = df->df_nextinscope;
-
-				/* remove the def struct from symbol-table */
-				remove_def(df);
 			}
 		    }
 		    else		/* forward type was resolved */
@@ -553,6 +574,21 @@ void chk_forw_types(void)
 		    df->df_flags |= D_USED;
 		    if( tp == error_type )
 				df->df_kind = D_ERROR;
+		    else if( df->df_kind == D_FORWTYPE ) {
+				/* Keep as D_INUSE so ISO 6.2.2.8 rejects later
+				 * redeclaration in this same block (e.g. DEV264).
+				 */
+				struct scopelist *scl2 = nextvisible(CurrVis);
+				struct def *df2 = 0;
+
+				while( scl2 ) {
+					df2 = lookup(df->df_idf, scl2->sc_scope, D_INUSE);
+					if( df2 ) break;
+					scl2 = nextvisible(scl2);
+				}
+				df->df_kind = D_INUSE;
+				df->usd_def = df2;
+		    }
 		    else
 				df->df_kind = D_TYPE;
 		}

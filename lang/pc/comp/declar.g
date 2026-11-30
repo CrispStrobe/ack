@@ -43,6 +43,27 @@
     int parlevel = 0; /* nesting level of parametersections */
     int expect_label = 0; /* so the parser knows that we expect a label */
     static int in_type_defs; /* in type definition part or not */
+
+    /* ISO 6.2.2 / 6.6.3.1: type identifiers used in a formal parameter list
+     * prevent parameter-name clashes in the same heading (DEV044), but do not
+     * enter the procedure/function block's own defining region (CONF104).
+     */
+    static void clear_heading_inuse(void)
+    {
+        struct def** pp = &CurrentScope->sc_def;
+
+        while (*pp)
+        {
+            struct def* df = *pp;
+            if (df->df_kind == D_INUSE)
+            {
+                *pp = df->df_nextinscope;
+                remove_def(df);
+            }
+            else
+                pp = &df->df_nextinscope;
+        }
+    }
 }
 
 /* ISO section 6.2.1, p. 93 */
@@ -322,6 +343,24 @@ TypeIdentifier(struct type** ptp;)
         }
     ;
 
+/* ISO 6.2.2 / 6.6.3.1: type identifiers in a procedure/function heading
+ * (formal parameter types, conformant array index/component types, and
+ * function result type) are resolved in the enclosing scope, outside the
+ * procedure/function's own parameter and block scope.
+ */
+HeadingTypeIdentifier(struct type** ptp;)
+    {
+        struct scopelist* save_vis = CurrVis;
+    }
+    :
+        {
+            if (nextvisible(CurrVis))
+                CurrVis = nextvisible(CurrVis);
+        }
+    TypeIdentifier(ptp)
+        { CurrVis = save_vis; }
+    ;
+
 /* ISO section 6.5.1, p. 105 */
 VariableDeclaration
     {
@@ -393,8 +432,11 @@ ProcedureHeading(struct node** pnd; register struct type** ptp;)
                 struct paramlist* pr = 0;
 
                 if (!parlevel)
+                {
                     /* procedure declaration */
                     nb_pars = EnterParamList(fpl, &pr);
+                    clear_heading_inuse();
+                }
                 else
                     /* procedure parameter */
                     nb_pars = EnterParTypes(fpl, &pr);
@@ -494,8 +536,11 @@ FunctionHeading(struct node** pnd; register struct type** ptp;)
             FormalParameterList(&fpl)
                 {
                     if (!parlevel)
+                    {
                         /* function declaration */
                         nb_pars = EnterParamList(fpl, &pr);
+                        clear_heading_inuse();
+                    }
                     else
                         /* function parameter */
                         nb_pars = EnterParTypes(fpl, &pr);
@@ -504,7 +549,7 @@ FunctionHeading(struct node** pnd; register struct type** ptp;)
             /* empty */
         ]
         ':'
-        TypeIdentifier(&tp)
+        HeadingTypeIdentifier(&tp)
             {
                 if (IsConstructed(tp))
                 {
@@ -1153,6 +1198,9 @@ Index_TypeSpecification(struct type** ptp; register struct type* tp;)
                 error("Indextypespecification: illegal type");
                 *ptp = error_type;
             }
-            df1->df_type = df2->df_type = *ptp;
+            if (df1)
+                df1->df_type = *ptp;
+            if (df2)
+                df2->df_type = *ptp;
         }
     ;
