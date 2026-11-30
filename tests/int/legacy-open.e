@@ -1,7 +1,7 @@
 #
  mes 2,EM_WSIZE,EM_PSIZE
- exp $open
- pro $open,0
+ exp $legacy_open
+ pro $legacy_open,0
  lal 0
  loi EM_WSIZE+EM_PSIZE
  loc 5

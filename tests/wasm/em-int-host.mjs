@@ -1,6 +1,6 @@
 /* Exercise the full checked EM interpreter on actual native and Wasm hosts. */
 import {createHash} from 'node:crypto';
-import {mkdir, readFile, rm, writeFile} from 'node:fs/promises';
+import {mkdir, readFile, rm, stat, writeFile} from 'node:fs/promises';
 import {dirname, resolve, sep} from 'node:path';
 import {spawnSync} from 'node:child_process';
 import {fileURLToPath, pathToFileURL} from 'node:url';
@@ -44,11 +44,14 @@ async function stage() {
             else throw error;
         }
     } catch (error) { crash = {name: error.name, message: error.message}; }
-    const files = {};
+    const files = {}, modes = {};
     for (const name of ['int.mess', ...Object.keys(fixture.outputFiles ?? {})]) {
         try { files[name] = module.FS.readFile(name); } catch { /* Missing output is checked by the parent. */ }
     }
-    parentPort.postMessage({exitCode, aborted, crash, files,
+    for (const name of Object.keys(fixture.outputModes ?? {})) {
+        try { modes[name] = module.FS.stat(name).mode & 0o777; } catch { /* Checked below. */ }
+    }
+    parentPort.postMessage({exitCode, aborted, crash, files, modes,
         stdout: Uint8Array.from(stdout), stderr: Uint8Array.from(stderr)});
 }
 
@@ -165,6 +168,15 @@ async function main() {
                 }
             }
         }
+        const legacyOpen = resolve(ROOT, 'tests/int/legacy-open.e'); await snapshot(legacyOpen);
+        for (const opt of [0, 1]) {
+            cases.push({id: 'monitor-O' + opt, image: await compile('monitor-O' + opt,
+                'tests/int/monitor.c', [legacyOpen], opt), stdout: 'monitor flags, errors and pipe: ok\n',
+                outputFiles: {'monitor.bin': '4342', 'exclusive.bin': '6775617264'},
+                outputModes: {'monitor.bin': 0o600, 'exclusive.bin': 0o640}, warnings: [5]});
+        }
+        cases.push({id: 'monitor-wrong-oracle', image: await compile('monitor-wrong-oracle',
+            'tests/int/monitor.c', [legacyOpen, '-DWRONG_EXPECTATION=1']), exit: 71, warnings: [5]});
         const wrong = await compile('array-wrong-oracle', 'tests/int/arrays.e', ['-.c', '-DWRONG_EXPECTATION=1']);
         cases.push({id: 'array-wrong-oracle', image: wrong, exit: 71, warnings: [5]});
         if (args['--platform'] === 'em44') {
@@ -224,8 +236,13 @@ async function main() {
             for (const [name, hex] of Object.entries(fixture.outputFiles ?? {})) {
                 const nativeBytes = await readFile(resolve(directory, name));
                 const wasmBytes = Buffer.from(hosted.files?.[name] ?? []);
-                files[name] = {passed: nativeBytes.toString('hex') === hex && wasmBytes.toString('hex') === hex,
-                    nativeSha256: hash(nativeBytes), wasmSha256: hash(wasmBytes)};
+                const mode = fixture.outputModes?.[name];
+                const nativeMode = (await stat(resolve(directory, name))).mode & 0o777;
+                const wasmMode = hosted.modes?.[name];
+                files[name] = {passed: nativeBytes.toString('hex') === hex && wasmBytes.toString('hex') === hex
+                        && (mode === undefined || (nativeMode === mode && wasmMode === mode)),
+                    nativeSha256: hash(nativeBytes), wasmSha256: hash(wasmBytes),
+                    expectedMode: mode, nativeMode, wasmMode};
             }
             const warnings = text => [...text.matchAll(/^\(Warning (\d+),/gm)].map(match => Number(match[1]));
             const healthy = !native.error && !native.signal && !hosted.timedOut && !hosted.outputLimited

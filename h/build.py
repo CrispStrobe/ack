@@ -38,6 +38,7 @@ clibrary(
             "em_ego.h",
             "em_flag.h",
             "em_mes.h",
+            "em_mon.h",
             "em_ptyp.h",
             "em_reg.h",
             "out.h",

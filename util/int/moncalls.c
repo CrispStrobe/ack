@@ -27,7 +27,7 @@
 extern int running; /* from main.c */
 extern int fd_limit; /* from io.c */
 
-#define good_fd(fd) (fd < fd_limit ? 1 : (errno = 9 /* EBADF */, 0))
+#define good_fd(fd) (fd >= 0 && fd < fd_limit ? 1 : (errno = EBADF, 0))
 
 #ifdef BSD_X /* from system.h */
 #include <sys/timeb.h>
@@ -55,6 +55,8 @@ struct timeb
 #include "trap.h"
 #include "warn.h"
 #include "mem.h"
+#include "hostio.h"
+#include "em_mon.h"
 
 /* Detect supported system calls. */
 
@@ -87,8 +89,9 @@ struct timeb
 
 #define push_err()                                                                                 \
 	{                                                                                              \
-		push_int(errno);                                                                           \
-		push_int(errno);                                                                           \
+		int em_error = em_errno(errno);                                                            \
+		push_int(em_error);                                                                        \
+		push_int(em_error);                                                                        \
 	}
 
 /************************************************************************
@@ -244,12 +247,12 @@ void moncall(void)
 				goto read_error;
 			if (nbytes < 0)
 			{
-				errno = 22; /* EINVAL */
+				errno = EINVAL;
 				goto read_error;
 			}
 
 			check_buf(0, (size)nbytes);
-			if ((n = read(fd, buf[0], nbytes)) == -1)
+			if ((n = em_read(fd, buf[0], nbytes)) == -1)
 				goto read_error;
 
 #ifdef LOGGING
@@ -312,7 +315,7 @@ void moncall(void)
 				goto write_error;
 			if (nbytes < 0)
 			{
-				errno = 22; /* EINVAL */
+				errno = EINVAL;
 				goto read_error;
 			}
 
@@ -372,7 +375,12 @@ void moncall(void)
 
 			dsp1 = pop_ptr();
 			flag = pop_int();
-			if (!savestr(0, dsp1) || (fd = open(buf[0], flag)) == -1)
+			if ((flag & ~EM_O_ACCMODE) || flag == EM_O_ACCMODE) {
+				errno = EINVAL;
+				push_err();
+				break;
+			}
+			if (!savestr(0, dsp1) || (fd = em_open(buf[0], flag, 0)) == -1)
 			{
 				push_err();
 				LOG(
@@ -988,6 +996,30 @@ void moncall(void)
 #endif
 			break;
 
+		case EM_MON_OPEN:
+			dsp1 = pop_ptr();
+			flag = pop_int();
+			mode = pop_int();
+			if (!savestr(0, dsp1) || (fd = em_open(buf[0], flag, mode)) == -1) {
+				push_err();
+			} else {
+				push_int(fd);
+				push_int(0);
+			}
+			break;
+
+		case EM_MON_FCNTL:
+			fd = pop_int();
+			request = pop_int();
+			flag = pop_int();
+			if (!good_fd(fd) || (n = em_fcntl(fd, request, flag)) == -1) {
+				push_err();
+			} else {
+				push_int(n);
+				push_int(0);
+			}
+			break;
+
 		case 54: /* Ioctl */
 
 			fd = pop_int();
@@ -1170,11 +1202,11 @@ int memfault(ptr addr, size length)
 void efault(int wrn /* warning number */)
 {
 	warning(wrn);
-	errno = 14; /* EFAULT */
+	errno = EFAULT;
 }
 
 void einval(int wrn /* warning number */)
 {
 	warning(wrn);
-	errno = 22; /* EINVAL */
+	errno = EINVAL;
 }

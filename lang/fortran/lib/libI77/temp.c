@@ -6,7 +6,8 @@
 
 #if !defined(__ACK) || defined(__linux386) || defined(__linux68k) \
     || defined(__linuxppc) || defined(__linuxmips) || defined(__osx386) \
-    || defined(__osxppc) || defined(__minix68k)
+    || defined(__osxppc) || defined(__minix68k) \
+    || defined(__em22) || defined(__em44)
 #define F77_EXCLUSIVE_OPEN
 #endif
 
