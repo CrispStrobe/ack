@@ -141,8 +141,14 @@ void cstbin(struct node *expp)
 				node_error(expp, "modulo by 0");
 				return;
 			}
-			else
+			else if( o2 < 0 )
+				return;
+			else {
+				/* ISO 7185 6.7.2.2: i mod j yields 0 <= r < j. */
 				o1 %= o2;
+				if( o1 < 0 )
+					o1 += o2;
+			}
 			break;
 
 		case OR:

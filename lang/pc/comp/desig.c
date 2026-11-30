@@ -24,6 +24,7 @@
 #include	"scope.h"
 #include	"type.h"
 #include	"code.h"
+#include	"tmpvar.h"
 #include	"error.h"
 
 struct desig	InitDesig = {DSG_INIT, 0, 0, NULL, 0};
@@ -83,12 +84,96 @@ void CodeMove(struct desig *rhs, struct node *left, struct type *rtp)
 		a BLM can be generated.
 	*/
 
+	if (IsConformantArray(rtp))
+	{
+		/* ISO 7185 6.6.3.7.1: assignment between conformant array
+		 * parameters of the same schema uses dynamic size from the
+		 * conformant array descriptor and EM bls.
+		 */
+		CodeAddress(rhs);
+		CodeDesig(left, lhs);
+		CodeAddress(lhs);
+		if (rtp->arr_sclevel < proclevel)
+		{
+			C_lxa((arith)(proclevel - rtp->arr_sclevel));
+			C_adp(rtp->arr_cfdescr + word_size);
+			C_loi(word_size);
+		}
+		else
+			C_lol(rtp->arr_cfdescr + word_size);
+		C_inc();
+		if (rtp->arr_sclevel < proclevel)
+		{
+			C_lxa((arith)(proclevel - rtp->arr_sclevel));
+			C_adp(rtp->arr_cfdescr + 2 * word_size);
+			C_loi(word_size);
+		}
+		else
+			C_lol(rtp->arr_cfdescr + 2 * word_size);
+		C_mli(word_size);
+		C_loc(word_size - 1);
+		C_adi(word_size);
+		C_loc(word_size - 1);
+		C_com(word_size);
+		C_and(word_size);
+		C_bls(word_size);
+		return;
+	}
+
 	switch( rhs->dsg_kind )	{
 	case DSG_LOADED:
 		CodeDesig(left, lhs);
 		if( rtp->tp_fund == T_STRINGCONST )	{
+			arith sz = lhs->dsg_packed ? ltp->tp_psize : ltp->tp_size;
 			CodeAddress(lhs);
-			C_blm(lhs->dsg_packed ? ltp->tp_psize : ltp->tp_size);
+			if( sz % word_size == 0 )	{
+				C_blm(sz);
+			}
+			else	{
+				/* EM blm requires a multiple of word_size; copy whole
+				 * words with blm and any trailing bytes individually.
+				 */
+				arith words = (sz / word_size) * word_size;
+				arith off;
+				arith dst_tmp = NewPtr(0);
+				arith src_tmp = NewPtr(0);
+
+				if (pointer_size == word_size) {
+					C_stl(dst_tmp);
+					C_stl(src_tmp);
+				} else {
+					C_sdl(dst_tmp);
+					C_sdl(src_tmp);
+				}
+				if (words > 0) {
+					if (pointer_size == word_size) {
+						C_lol(src_tmp);
+						C_lol(dst_tmp);
+					} else {
+						C_ldl(src_tmp);
+						C_ldl(dst_tmp);
+					}
+					C_blm(words);
+				}
+				for (off = words; off < sz; off++) {
+					if (pointer_size == word_size)
+						C_lol(src_tmp);
+					else
+						C_ldl(src_tmp);
+					if (off)
+						C_adp(off);
+					C_loi((arith) 1);
+					if (pointer_size == word_size)
+						C_lol(dst_tmp);
+					else
+						C_ldl(dst_tmp);
+					if (off)
+						C_adp(off);
+					C_sti((arith) 1);
+				}
+				FreePtr(src_tmp);
+				FreePtr(dst_tmp);
+			}
 			return;
 		}
 		CodeStore(lhs, ltp);

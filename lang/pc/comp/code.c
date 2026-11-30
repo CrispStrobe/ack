@@ -1122,15 +1122,42 @@ static void CodeStd(struct node *nd)
 	}
 
 	case R_NEW:
-	case R_DISPOSE:
 		CodeDAddress(left);
 		C_loc(PointedtoType(tp)->tp_size);
-		if (req == R_NEW)
-			C_cal("_new");
-		else
-			C_cal("_dis");
+		C_cal("_new");
 		C_asp(pointer_size + word_size);
 		break;
+
+	case R_DISPOSE:
+	{
+		if ((left->nd_class == Def &&
+		     (left->nd_def->df_kind == D_VARIABLE ||
+		      left->nd_def->df_kind == D_FIELD)) ||
+		    left->nd_class == LinkDef ||
+		    left->nd_class == Arrow ||
+		    left->nd_class == Arrsel)
+		{
+			CodeDAddress(left);
+		}
+		else
+		{
+			/* ISO 7185 6.6.5.3: dispose() accepts any pointer
+			 * expression (e.g. a function call). Materialize it
+			 * in an addressable temporary slot for _dis().
+			 */
+			arith tmp = TmpSpace(pointer_size, pointer_align);
+			CodePExpr(left);
+			if (pointer_size == word_size)
+				C_stl(tmp);
+			else
+				C_sdl(tmp);
+			C_lal(tmp);
+		}
+		C_loc(PointedtoType(tp)->tp_size);
+		C_cal("_dis");
+		C_asp(pointer_size + word_size);
+		break;
+	}
 
 	case R_HALT:
 		if (left)

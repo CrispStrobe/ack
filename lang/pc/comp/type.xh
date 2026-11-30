@@ -101,6 +101,7 @@ struct type	{
 #define T_HASFILE	0x1	/* set if type has a filecomponent */
 #define T_PACKED	0x2	/* set if type is packed */
 #define T_CHECKED	0x4	/* set if array has been checked */
+#define T_SETCONST	0x8	/* set if type comes from a set-constructor (ISO 6.7.1) */
 #ifdef DBSYMTAB
 	short tp_dbindex;	/* index in debugger symbol table */
 #endif
