@@ -140,6 +140,34 @@ for platform in linuxmips linuxppc; do
     fi
 done
 
+# Short local string initializers (m68k word/stack regression).
+for platform in linux386 linux68k; do
+    case "$platform" in
+        linux386) emulator=qemu-i386 ;;
+        linux68k) emulator=qemu-m68k ;;
+    esac
+    directory="$output/$platform/string-init"
+    mkdir -p "$directory"
+    binary="$directory/string-init"
+    if ! timeout 60s "$ACK" -m"$platform" -ansi \
+            -o "$binary" tests/string/init.c >"$binary.compile.log" 2>&1; then
+        cat "$binary.compile.log"
+        echo "FAIL: compile string initializer on $platform"
+        failed=1
+    else
+        rm -f init.o
+        if ! timeout 30s "$emulator" "$binary" >"$binary.run.log" 2>&1; then
+            cat "$binary.run.log"
+            echo "FAIL: string initializer runtime on $platform"
+            failed=1
+        elif ! grep -qx 'string init ok' "$binary.run.log"; then
+            cat "$binary.run.log"
+            echo "FAIL: string initializer output on $platform"
+            failed=1
+        fi
+    fi
+done
+
 # libgen basename/dirname.
 for platform in linux386 linux68k; do
     case "$platform" in

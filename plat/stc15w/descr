@@ -32,7 +32,9 @@ name be
 	from .m.g
 	to .s
 	program {EM}/lib/ack/{PLATFORM}/be
-	args <
+	# -Gline: line labels for scripts/i51-debuginfo.py (I51-PLAN M5.2)
+	mapflag -Gline BE_G=-g
+	args {BE_G?} <
 	stdout
 	need .e
 end
