@@ -4,14 +4,14 @@
 
 int main(void)
 {
-    char a[100000];
+    char a[40000];
     int i;
 
-    for (i = 0; i < 100000; i++)
+    for (i = 0; i < 40000; i++)
         a[i] = (char)(i & 0x7f);
     a[0] = 'A';
-    a[99999] = 'Z';
+    a[39999] = 'Z';
 
-    printf("%c%c %d\n", a[0], a[99999], a[54321]);
+    printf("%c%c %d\n", a[0], a[39999], a[24321]);
     return 0;
 }

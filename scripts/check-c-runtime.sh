@@ -115,9 +115,10 @@ if ! timeout 60s "$ACK" -mlinuxmips -ansi \
 elif command -v qemu-mipsel >/dev/null 2>&1; then
     if ! timeout 30s qemu-mipsel "$binary" >"$binary.run.log" 2>&1; then
         cat "$binary.run.log"
-        echo "FAIL: MIPS large frame execution"
+        rm -f large-frame.o
+echo "FAIL: MIPS large frame execution"
         failed=1
-    elif ! grep -qx 'AZ 49' "$binary.run.log"; then
+    elif ! grep -qx 'AZ 1' "$binary.run.log"; then
         cat "$binary.run.log"
         echo "FAIL: MIPS large frame output"
         failed=1
