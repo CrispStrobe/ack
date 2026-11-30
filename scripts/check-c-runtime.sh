@@ -130,6 +130,17 @@ else
     fi
 fi
 
+# PowerPC NCG large frames use a separate compile path.
+directory="$output/linuxppc/large-frame"
+mkdir -p "$directory"
+if ! timeout 60s "$ACK" -mlinuxppc -ansi -c \
+        -o "$directory/large-frame.o" tests/ppc/large-frame.c \
+        >"$directory/large-frame.compile.log" 2>&1; then
+    cat "$directory/large-frame.compile.log"
+    echo "FAIL: PowerPC large frame"
+    failed=1
+fi
+
 # Header expressions must also be valid under the real target type model.
 # These checks only produce objects, including on the two 16-bit routes.
 for platform in linux386 linux68k msdos86 cpm; do

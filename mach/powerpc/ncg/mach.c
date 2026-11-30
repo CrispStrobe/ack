@@ -16,6 +16,36 @@ static int writing_stabs = 0;
 
 #ifdef REGVARS
 static long framesize;
+
+static int
+fits_signed16(long offset)
+{
+	return offset >= -32768 && offset <= 32767;
+}
+
+static void
+adjust_sp(long amount)
+{
+	if (fits_signed16(amount))
+		fprintf(codefile, "addi sp, sp, %ld\n", amount);
+	else {
+		fprintf(codefile, "addis sp, sp, hi16[%ld]\n", amount);
+		fprintf(codefile, "addi sp, sp, lo16[%ld]\n", amount);
+	}
+}
+
+static void
+print_fp_mem(const char* op, const char* reg, long offset)
+{
+	if (fits_signed16(offset)) {
+		fprintf(codefile, "%s %s,%ld(fp)\n", op, reg, offset);
+	} else {
+		fprintf(codefile, "lis r12, hi16[%ld]\n", offset);
+		fprintf(codefile, "ori r12, r12, lo16[%ld]\n", offset);
+		fprintf(codefile, "add r12, fp, r12\n");
+		fprintf(codefile, "%s %s,0(r12)\n", op, reg);
+	}
+}
 #endif
 
 void
@@ -83,7 +113,7 @@ prolog(full nlocals)
 	/* regsave() increases framesize; f_regsave() adjusts sp. */
 #else
 	if (nlocals)
-		fprintf(codefile, "addi sp, sp, %ld\n", -nlocals);
+		adjust_sp(-nlocals);
 #endif
 }
 
@@ -244,9 +274,10 @@ saveloadregs(const char* ops, const char* opm, const char *opf)
 	/* Do floating-point registers. */
 	for (reg = 31; reg >= 0; reg--) {
 		if (savedf[reg] != LONG_MIN) {
+			char name[8];
 			offset -= 8;
-			fprintf(codefile, "%s f%d,%ld(fp)\n",
-				opf, reg, offset);
+			snprintf(name, sizeof name, "f%d", reg);
+			print_fp_mem(opf, name, offset);
 		}
 	}
 
@@ -262,16 +293,21 @@ saveloadregs(const char* ops, const char* opm, const char *opf)
 		while (reg > 0 && savedi[reg - 1] != LONG_MIN)
 			reg--;
 		offset -= (32 - reg) * 4;
-		fprintf(codefile, "%s r%d,%ld(fp)\n", opm, reg, offset);
+		{
+			char name[8];
+			snprintf(name, sizeof name, "r%d", reg);
+			print_fp_mem(opm, name, offset);
+		}
 	} else
 		reg = 32;
 
 	/* Do single general-purpose registers. */
 	for (reg--; reg >= 0; reg--) {
 		if (savedi[reg] != LONG_MIN) {
+			char name[8];
 			offset -= 4;
-			fprintf(codefile, "%s r%d,%ld(fp)\n",
-				ops, reg, offset);
+			snprintf(name, sizeof name, "r%d", reg);
+			print_fp_mem(ops, name, offset);
 		}
 	}
 }
@@ -282,7 +318,7 @@ f_regsave(void)
 	int reg;
 
 	if (framesize)
-		fprintf(codefile, "addi sp, sp, %ld\n", -framesize);
+		adjust_sp(-framesize);
 	saveloadregs("stw", "stmw", "stfd");
 
 	/*
