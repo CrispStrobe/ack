@@ -103,7 +103,9 @@ jobs:
         echo '{"type":"commonjs"}' > .obj/emu8051-stc/build/package.json
         for p in "stc12 stc12c5a60s2 1000" "stc15 stc15f2k60s2 1000" "stc89 stc89c52rc 80" "stc15w stc15w408as 1000" "mcs51 stc89c52rc 80"; do
           set -- $p
-          ACKDIR=$PWD/.obj/staging .obj/staging/bin/ack -m$1 -O -DDELAY=$3 -o .obj/blink-$1.ihx mach/i51/examples/blink.c
+          # compile inside .obj: ack leaves blink.o in the working directory,
+          # and the release packaging below needs a clean source tree
+          (cd .obj && ACKDIR=$PWD/staging staging/bin/ack -m$1 -O -DDELAY=$3 -o blink-$1.ihx ../mach/i51/examples/blink.c)
           node scripts/i51-circuit.mjs --bw-board .obj/bw-board --emu8051 .obj/emu8051-stc/build/emu8051.js --hex .obj/blink-$1.ihx --part $2 --ms 300
         done
     - name: Upload z80bench parity receipt
