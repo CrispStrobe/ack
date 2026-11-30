@@ -1,5 +1,6 @@
 #include <stdlib.h>
 #include <stdio.h>
+#include <unistd.h>
 #include "lib.h"
 #ifdef __ACK
 #include <ack/plat.h>
@@ -61,6 +62,40 @@ char* errortable[255] = {
 };
 #endif
 
+#if !ACKCONF_WANT_RUNTIME_ERROR_TEXT
+/* Numeric diagnostics on constrained targets must not pull printf and its
+ * entire formatting runtime into even an END-only program. */
+static void report_text(const char* text)
+{
+	const char* end = text;
+	while (*end)
+		end++;
+	write(1, text, (int)(end - text));
+}
+
+static void report_number(int number)
+{
+	char buffer[3 * sizeof(unsigned int) + 1];
+	char* p = buffer + sizeof(buffer);
+	unsigned int magnitude = number < 0 ? 0U - (unsigned int)number : number;
+	do
+		*--p = '0' + magnitude % 10;
+	while (magnitude /= 10);
+	if (number < 0)
+		*--p = '-';
+	write(1, p, (int)(buffer + sizeof(buffer) - p));
+}
+
+void _basic_report(int number, int fatal)
+{
+	report_text("LINE ");
+	report_number(_erlsym);
+	report_text(fatal ? ": FATAL ERROR: trap " : ":ERROR ");
+	report_number(number);
+	report_text("\n");
+}
+#endif
+
 void error(int index)
 {
 	_setline();
@@ -70,7 +105,7 @@ void error(int index)
 	else
 		printf("LINE %d:ERROR %d: %s\n", _erlsym, index, errortable[index]);
 #else
-	printf("LINE %d:ERROR %d\n", _erlsym, index);
+	_basic_report(index, 0);
 #endif
 	_errsym = index;
 	_trap();

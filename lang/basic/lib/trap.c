@@ -3,6 +3,12 @@
 #include <signal.h>
 #include <setjmp.h>
 #include "lib.h"
+#ifdef __ACK
+#include <ack/plat.h>
+#endif
+#ifndef ACKCONF_WANT_RUNTIME_ERROR_TEXT
+#define ACKCONF_WANT_RUNTIME_ERROR_TEXT 1
+#endif
 
 #ifndef NSIG
 #define NSIG _NSIG
@@ -24,7 +30,11 @@ void _trpfatal(int i)
 	_errsym = i;
 	_setline();
 	if (_trpline == 0)
+#if ACKCONF_WANT_RUNTIME_ERROR_TEXT
 		printf("LINE %d: FATAL ERROR: trap %d\n", _erlsym, i);
+#else
+		_basic_report(i, 1);
+#endif
 #ifdef DEBUG
 	printf("trap occurred %d return %d\n", i, _trpline);
 #endif

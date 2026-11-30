@@ -19,13 +19,12 @@
 #define ACKCONF_WANT_RUNTIME_ERROR_TEXT 1 /* 0: report errors by number only */
 #endif
 
+#if ACKCONF_WANT_RUNTIME_ERROR_TEXT
 static struct errm
 {
-	int errno;
+	int trapno;
 	char* errmes;
 } errors[] = {
-#if ACKCONF_WANT_RUNTIME_ERROR_TEXT
-	/* Without the table every error is reported as "error number N". */
 	           { EARRAY, "array bound error" },
 	           { ERANGE, "range bound error" },
 	           { ESET, "set bound error" },
@@ -59,17 +58,50 @@ static struct errm
 	           { M2_UUVFL, "cardinal underflow" },
 	           { M2_INTERNAL, "internal error; ask an expert for help" },
 	           { M2_UNIXSIG, "got a unix signal" },
-#endif
 	           { -1, 0 } };
+#else
+/* The default numeric trap diagnostic does not need the public Traps module,
+ * whose open-array Message implementation reserves two 256-byte buffers.
+ * Keep the same filename/line prefix and numeric message, streamed directly.
+ */
+#undef LINO
+#undef FILN
+extern int LINO(void);
+extern char* FILN(void);
+
+static void report_text(const char* text)
+{
+	const char* end;
+	if (!text)
+		return;
+	end = text;
+	while (*end)
+		end++;
+	write(2, text, (int)(end - text));
+}
+
+static void report_number(int number)
+{
+	char buffer[3 * sizeof(unsigned int) + 1];
+	char* p = buffer + sizeof(buffer);
+	unsigned int magnitude = number < 0 ? 0U - (unsigned int)number : number;
+	do
+		*--p = '0' + magnitude % 10;
+	while (magnitude /= 10);
+	if (number < 0)
+		*--p = '-';
+	write(2, p, (int)(buffer + sizeof(buffer) - p));
+}
+#endif
 
 void catch (int trapno)
 {
+#if ACKCONF_WANT_RUNTIME_ERROR_TEXT
 	struct errm* ep = &errors[0];
-	char* errmessage;
 	char buf[20];
 	char *p, *s;
 
-	while (ep->errno != trapno && ep->errmes != 0)
+	while (ep->trapno != trapno && ep->errmes != 0)
 		ep++;
 	if (p = ep->errmes)
 	{
@@ -97,6 +129,26 @@ void catch (int trapno)
 		*p = 0;
 		_Traps__Message(q, 0, (int)(p - q), 1);
 	}
+#else
+	char* name = FILN();
+	int line = LINO();
+	if (name)
+	{
+		report_text("\"");
+		report_text(name);
+		report_text("\"");
+	}
+	else if (argc > 0 && argv)
+		report_text(argv[0]);
+	if (line)
+	{
+		report_text(", line ");
+		report_number(line);
+	}
+	report_text(": error number ");
+	report_number(trapno);
+	report_text("\n");
+#endif
 #if !defined(__em24) && !defined(__em44) && !defined(__em22)
 	if (trapno == M2_UNIXSIG)
 	{
