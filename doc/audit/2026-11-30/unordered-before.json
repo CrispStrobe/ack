@@ -1,0 +1,13 @@
+[
+  {
+    "platform": "linux386",
+    "optimization": "default",
+    "compile_returncode": 0,
+    "execution_error": "[Errno 8] Exec format error: '/workspace/scratch/acfe07ad69a8/ack/.obj/ieee-specials/unordered-baseline/linux386'"
+  },
+  {
+    "platform": "linux68k",
+    "optimization": "default",
+    "compile_returncode": 0
+  }
+]

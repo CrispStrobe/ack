@@ -1,0 +1,44 @@
+[
+  {
+    "name": "finite",
+    "returncode": 0,
+    "stdout": "",
+    "stderr": "\"/workspace/scratch/acfe07ad69a8/ack/.obj/ieee-specials/m2-baseline/finite.mod\", line 3: (warning) constant \"value\" never used\n",
+    "produced_bytes": 262
+  },
+  {
+    "name": "divzero",
+    "returncode": 1,
+    "stdout": "",
+    "stderr": "\"/workspace/scratch/acfe07ad69a8/ack/.obj/ieee-specials/m2-baseline/divzero.mod\", line 2: division by 0.0\n",
+    "produced_bytes": null
+  },
+  {
+    "name": "invalid",
+    "returncode": 1,
+    "stdout": "",
+    "stderr": "\"/workspace/scratch/acfe07ad69a8/ack/.obj/ieee-specials/m2-baseline/invalid.mod\", line 2: division by 0.0\n",
+    "produced_bytes": null
+  },
+  {
+    "name": "infinities",
+    "returncode": 0,
+    "stdout": "",
+    "stderr": "\"/workspace/scratch/acfe07ad69a8/ack/.obj/ieee-specials/m2-baseline/infinities.mod\", line 2: (warning) overflow in floating point constant\n\"/workspace/scratch/acfe07ad69a8/ack/.obj/ieee-specials/m2-baseline/infinities.mod\", line 2: (warning) overflow in floating point constant\n\"/workspace/scratch/acfe07ad69a8/ack/.obj/ieee-specials/m2-baseline/infinities.mod\", line 3: (warning) constant \"value\" never used\n",
+    "produced_bytes": 270
+  },
+  {
+    "name": "conversion",
+    "returncode": 0,
+    "stdout": "",
+    "stderr": "\"/workspace/scratch/acfe07ad69a8/ack/.obj/ieee-specials/m2-baseline/conversion.mod\", line 2: (warning) overflow in floating point constant\n\"/workspace/scratch/acfe07ad69a8/ack/.obj/ieee-specials/m2-baseline/conversion.mod\", line 2: (warning) might cause conversion error\n\"/workspace/scratch/acfe07ad69a8/ack/.obj/ieee-specials/m2-baseline/conversion.mod\", line 3: (warning) constant \"value\" never used\n",
+    "produced_bytes": 270
+  },
+  {
+    "name": "nancompare",
+    "returncode": 0,
+    "stdout": "",
+    "stderr": "\"/workspace/scratch/acfe07ad69a8/ack/.obj/ieee-specials/m2-baseline/nancompare.mod\", line 2: (warning) overflow in floating point constant\n\"/workspace/scratch/acfe07ad69a8/ack/.obj/ieee-specials/m2-baseline/nancompare.mod\", line 2: (warning) overflow in floating point constant\n\"/workspace/scratch/acfe07ad69a8/ack/.obj/ieee-specials/m2-baseline/nancompare.mod\", line 3: (warning) constant \"value\" never used\n",
+    "produced_bytes": 270
+  }
+]

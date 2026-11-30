@@ -1,0 +1,249 @@
+{
+  "revision": "1ec999d960edf6dcc4bb1a270c6585575eef1f04",
+  "tree": "67f3111e97ee7d4076580691c29b91634704f61e",
+  "package": [
+    {
+      "file": "ack-1ec999d960edf6dcc4bb1a270c6585575eef1f04-linux-x86_64.tar.gz",
+      "sha256": "70e696385829ba8ad9a1d07bbd52c874a257ddc1ec5dfb2b56676b403e24d956",
+      "bytes": 9220804
+    },
+    {
+      "file": "ack-1ec999d960edf6dcc4bb1a270c6585575eef1f04-linux-x86_64.manifest.json",
+      "sha256": "b0a7e7c507ce5690066a9c0200e0eb09575d934560a724a749c6f0aed84303a5",
+      "bytes": 754
+    }
+  ],
+  "extractedFilesChecked": 497,
+  "staticSpecials": [
+    {
+      "platform": "linux386",
+      "expression": "NAN",
+      "command": [
+        "/workspace/scratch/acfe07ad69a8/ack/.obj/baseline-package/extracted/ack/bin/ack",
+        "-mlinux386",
+        "-ansi",
+        "-c",
+        "-o",
+        "/workspace/scratch/acfe07ad69a8/ack/.obj/ieee-specials/baseline-target/linux386-special-0.o",
+        "/workspace/scratch/acfe07ad69a8/ack/.obj/ieee-specials/baseline-target/linux386-special-0.c"
+      ],
+      "exit": 1,
+      "stderr": "\"/workspace/scratch/acfe07ad69a8/ack/.obj/ieee-specials/baseline-target/linux386-special-0.c\", line 2: illegal initialization\n",
+      "sourceSha256": "f775040a750d78239389ef7b5bfbd7d32bd95039f69bcda9fd4b4da16d67c025"
+    },
+    {
+      "platform": "linux386",
+      "expression": "INFINITY",
+      "command": [
+        "/workspace/scratch/acfe07ad69a8/ack/.obj/baseline-package/extracted/ack/bin/ack",
+        "-mlinux386",
+        "-ansi",
+        "-c",
+        "-o",
+        "/workspace/scratch/acfe07ad69a8/ack/.obj/ieee-specials/baseline-target/linux386-special-1.o",
+        "/workspace/scratch/acfe07ad69a8/ack/.obj/ieee-specials/baseline-target/linux386-special-1.c"
+      ],
+      "exit": 1,
+      "stderr": "\"/workspace/scratch/acfe07ad69a8/ack/.obj/ieee-specials/baseline-target/linux386-special-1.c\", line 2: illegal initialization\n",
+      "sourceSha256": "80aa004f131209f4a9d07bbebd8bd2f2fa9443d2f6cca1f8d764d40c6cf4b7af"
+    },
+    {
+      "platform": "linux386",
+      "expression": "0.0 / 0.0",
+      "command": [
+        "/workspace/scratch/acfe07ad69a8/ack/.obj/baseline-package/extracted/ack/bin/ack",
+        "-mlinux386",
+        "-ansi",
+        "-c",
+        "-o",
+        "/workspace/scratch/acfe07ad69a8/ack/.obj/ieee-specials/baseline-target/linux386-special-2.o",
+        "/workspace/scratch/acfe07ad69a8/ack/.obj/ieee-specials/baseline-target/linux386-special-2.c"
+      ],
+      "exit": 1,
+      "stderr": "\"/workspace/scratch/acfe07ad69a8/ack/.obj/ieee-specials/baseline-target/linux386-special-2.c\", line 2: (warning) division by 0.0\n\"/workspace/scratch/acfe07ad69a8/ack/.obj/ieee-specials/baseline-target/linux386-special-2.c\", line 2: illegal initialization\n",
+      "sourceSha256": "c28b53389a08b6197ca9bb349b6e054a9771a31c4b7ef7674fa8e1e61c27e54d"
+    },
+    {
+      "platform": "linux386",
+      "expression": "1.0 / 0.0",
+      "command": [
+        "/workspace/scratch/acfe07ad69a8/ack/.obj/baseline-package/extracted/ack/bin/ack",
+        "-mlinux386",
+        "-ansi",
+        "-c",
+        "-o",
+        "/workspace/scratch/acfe07ad69a8/ack/.obj/ieee-specials/baseline-target/linux386-special-3.o",
+        "/workspace/scratch/acfe07ad69a8/ack/.obj/ieee-specials/baseline-target/linux386-special-3.c"
+      ],
+      "exit": 1,
+      "stderr": "\"/workspace/scratch/acfe07ad69a8/ack/.obj/ieee-specials/baseline-target/linux386-special-3.c\", line 2: (warning) division by 0.0\n\"/workspace/scratch/acfe07ad69a8/ack/.obj/ieee-specials/baseline-target/linux386-special-3.c\", line 2: illegal initialization\n",
+      "sourceSha256": "e25c4f8fac076a38e538d6f95ada3b5797a1098bdac518a78876bfe53bb1320e"
+    },
+    {
+      "platform": "linux68k",
+      "expression": "NAN",
+      "command": [
+        "/workspace/scratch/acfe07ad69a8/ack/.obj/baseline-package/extracted/ack/bin/ack",
+        "-mlinux68k",
+        "-ansi",
+        "-c",
+        "-o",
+        "/workspace/scratch/acfe07ad69a8/ack/.obj/ieee-specials/baseline-target/linux68k-special-4.o",
+        "/workspace/scratch/acfe07ad69a8/ack/.obj/ieee-specials/baseline-target/linux68k-special-4.c"
+      ],
+      "exit": 1,
+      "stderr": "\"/workspace/scratch/acfe07ad69a8/ack/.obj/ieee-specials/baseline-target/linux68k-special-4.c\", line 2: illegal initialization\n",
+      "sourceSha256": "f775040a750d78239389ef7b5bfbd7d32bd95039f69bcda9fd4b4da16d67c025"
+    },
+    {
+      "platform": "linux68k",
+      "expression": "INFINITY",
+      "command": [
+        "/workspace/scratch/acfe07ad69a8/ack/.obj/baseline-package/extracted/ack/bin/ack",
+        "-mlinux68k",
+        "-ansi",
+        "-c",
+        "-o",
+        "/workspace/scratch/acfe07ad69a8/ack/.obj/ieee-specials/baseline-target/linux68k-special-5.o",
+        "/workspace/scratch/acfe07ad69a8/ack/.obj/ieee-specials/baseline-target/linux68k-special-5.c"
+      ],
+      "exit": 1,
+      "stderr": "\"/workspace/scratch/acfe07ad69a8/ack/.obj/ieee-specials/baseline-target/linux68k-special-5.c\", line 2: illegal initialization\n",
+      "sourceSha256": "80aa004f131209f4a9d07bbebd8bd2f2fa9443d2f6cca1f8d764d40c6cf4b7af"
+    },
+    {
+      "platform": "linux68k",
+      "expression": "0.0 / 0.0",
+      "command": [
+        "/workspace/scratch/acfe07ad69a8/ack/.obj/baseline-package/extracted/ack/bin/ack",
+        "-mlinux68k",
+        "-ansi",
+        "-c",
+        "-o",
+        "/workspace/scratch/acfe07ad69a8/ack/.obj/ieee-specials/baseline-target/linux68k-special-6.o",
+        "/workspace/scratch/acfe07ad69a8/ack/.obj/ieee-specials/baseline-target/linux68k-special-6.c"
+      ],
+      "exit": 1,
+      "stderr": "\"/workspace/scratch/acfe07ad69a8/ack/.obj/ieee-specials/baseline-target/linux68k-special-6.c\", line 2: (warning) division by 0.0\n\"/workspace/scratch/acfe07ad69a8/ack/.obj/ieee-specials/baseline-target/linux68k-special-6.c\", line 2: illegal initialization\n",
+      "sourceSha256": "c28b53389a08b6197ca9bb349b6e054a9771a31c4b7ef7674fa8e1e61c27e54d"
+    },
+    {
+      "platform": "linux68k",
+      "expression": "1.0 / 0.0",
+      "command": [
+        "/workspace/scratch/acfe07ad69a8/ack/.obj/baseline-package/extracted/ack/bin/ack",
+        "-mlinux68k",
+        "-ansi",
+        "-c",
+        "-o",
+        "/workspace/scratch/acfe07ad69a8/ack/.obj/ieee-specials/baseline-target/linux68k-special-7.o",
+        "/workspace/scratch/acfe07ad69a8/ack/.obj/ieee-specials/baseline-target/linux68k-special-7.c"
+      ],
+      "exit": 1,
+      "stderr": "\"/workspace/scratch/acfe07ad69a8/ack/.obj/ieee-specials/baseline-target/linux68k-special-7.c\", line 2: (warning) division by 0.0\n\"/workspace/scratch/acfe07ad69a8/ack/.obj/ieee-specials/baseline-target/linux68k-special-7.c\", line 2: illegal initialization\n",
+      "sourceSha256": "e25c4f8fac076a38e538d6f95ada3b5797a1098bdac518a78876bfe53bb1320e"
+    }
+  ],
+  "signedZero": [
+    {
+      "platform": "linux386",
+      "flags": [],
+      "compileCommand": [
+        "/workspace/scratch/acfe07ad69a8/ack/.obj/baseline-package/extracted/ack/bin/ack",
+        "-mlinux386",
+        "-ansi",
+        "-o",
+        "/workspace/scratch/acfe07ad69a8/ack/.obj/ieee-specials/baseline-target/signed-zero-O0",
+        "/workspace/scratch/acfe07ad69a8/ack/.obj/ieee-specials/baseline-target/signed-zero.c"
+      ],
+      "compileExit": 0,
+      "compileStderr": "",
+      "sourceSha256": "87cd774c108d5f0e21d9706f02e60198f4f99a326277ba47b9d43d69eaac014b",
+      "executionUnavailable": "[Errno 8] Exec format error: '/workspace/scratch/acfe07ad69a8/ack/.obj/ieee-specials/baseline-target/signed-zero-O0'"
+    },
+    {
+      "platform": "linux386",
+      "flags": [
+        "-O6"
+      ],
+      "compileCommand": [
+        "/workspace/scratch/acfe07ad69a8/ack/.obj/baseline-package/extracted/ack/bin/ack",
+        "-mlinux386",
+        "-ansi",
+        "-O6",
+        "-o",
+        "/workspace/scratch/acfe07ad69a8/ack/.obj/ieee-specials/baseline-target/signed-zero-O6",
+        "/workspace/scratch/acfe07ad69a8/ack/.obj/ieee-specials/baseline-target/signed-zero.c"
+      ],
+      "compileExit": 1,
+      "compileStderr": "/workspace/scratch/acfe07ad69a8/ack/.obj/baseline-package/extracted/ack/lib/ack/ego/il: error while loading shared libraries: libconfig.so.11: cannot open shared object file: No such file or directory\n",
+      "sourceSha256": "87cd774c108d5f0e21d9706f02e60198f4f99a326277ba47b9d43d69eaac014b"
+    }
+  ],
+  "signedZeroEmission": [
+    {
+      "platform": "linux386",
+      "stage": "assembly-byte directives inspected; target execution unavailable",
+      "optimization": "default",
+      "byteOrder": "little",
+      "observedBits": [
+        "8000000000000000",
+        "8000000000000000",
+        "0000000000000000",
+        "8000000000000000",
+        "8000000000000000",
+        "0000000000000000",
+        "8000000000000000",
+        "0000000000000000"
+      ],
+      "expectedBits": [
+        "8000000000000000",
+        "8000000000000000",
+        "8000000000000000",
+        "8000000000000000",
+        "8000000000000000",
+        "8000000000000000",
+        "8000000000000000",
+        "8000000000000000"
+      ],
+      "failingIndices": [
+        2,
+        5,
+        7
+      ],
+      "assemblySha256": "8018eb2ce5e6e1e750c90fdf236dcf134d679df78f6ea7486884c5e187d4a141"
+    },
+    {
+      "platform": "linux68k",
+      "stage": "assembly-byte directives inspected; target execution unavailable",
+      "optimization": "default",
+      "byteOrder": "big",
+      "observedBits": [
+        "8000000000000000",
+        "8000000000000000",
+        "0000000000000000",
+        "8000000000000000",
+        "8000000000000000",
+        "0000000000000000",
+        "8000000000000000",
+        "0000000000000000"
+      ],
+      "expectedBits": [
+        "8000000000000000",
+        "8000000000000000",
+        "8000000000000000",
+        "8000000000000000",
+        "8000000000000000",
+        "8000000000000000",
+        "8000000000000000",
+        "8000000000000000"
+      ],
+      "failingIndices": [
+        2,
+        5,
+        7
+      ],
+      "assemblySha256": "75b6a44018079c3c0b46ab4051ea0f8c81847d3cf77184a92eb3d36066418dc8"
+    }
+  ]
+}

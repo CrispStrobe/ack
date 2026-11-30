@@ -1,0 +1,66 @@
+{
+  "schema": 1,
+  "baseline_revision": "1ec999d960edf6dcc4bb1a270c6585575eef1f04",
+  "baseline_tree": "67f3111e97ee7d4076580691c29b91634704f61e",
+  "baseline_workflow_url": "https://github.com/CrispStrobe/ack/actions/runs/46323512914",
+  "baseline_artifact_id": 15335212390,
+  "provider_zip_sha256": "e89ae05859e4e3f414b8ee11adafc94dd905cd7358b75b38da944fb24248be96",
+  "emission_reproducer": "scripts/test-ieee-emission.py",
+  "emission_reproducer_sha256": "bd08724e45031d81a9618a50846444838312e85d7a30f7d0489c1c8c2e236cd1",
+  "baseline_emission_result": "IEEE emission: 214 of 427 checks failed",
+  "local_scope": "Native shared algorithms, actual frontend/EM tools, target assembly and links only. No local target execution; mixed manual installation is not a complete compiler qualification.",
+  "files": [
+    {
+      "path": "native-reproducer.c",
+      "sha256": "687f4ae357a415d24827df76427d48ee3cd06df543b5336b4a83bbbfbceb095c"
+    },
+    {
+      "path": "native-before.log",
+      "sha256": "6375313c544905c4f1be5662907ce9af26f72e25f9e8805589da750b56af5423"
+    },
+    {
+      "path": "native-after.log",
+      "sha256": "bb66b842ff11427e3654f7afb178525976644deba7affe78671c6daa9d400091"
+    },
+    {
+      "path": "emission-before.log",
+      "sha256": "157b014b387881e14b2e6716b5273dba3bc61b1f5ed04f7dbc1fa932017b0523"
+    },
+    {
+      "path": "transport-before.log",
+      "sha256": "43af617b55a6c481923475c5db37225b600586c3bde53e2e3aa685bd9da5b142"
+    },
+    {
+      "path": "baseline-target.json",
+      "sha256": "b298f73063f1a4c7ae22aa3b15bc2340d02685c7f8ec60a8478a8a5ac8066372"
+    },
+    {
+      "path": "signed-zero-reproducer.c",
+      "sha256": "87cd774c108d5f0e21d9706f02e60198f4f99a326277ba47b9d43d69eaac014b"
+    },
+    {
+      "path": "modula2-before.json",
+      "sha256": "3bec9791f236c4f19969474e615756959ee0f1ab6951f0d91d850f3b2b641315"
+    },
+    {
+      "path": "unordered-before.json",
+      "sha256": "4b6f3a0ba5946942be592d430726c355e20f1815e6319a779d01f949899c78f3"
+    },
+    {
+      "path": "unordered-reproducer.c",
+      "sha256": "305787934d156527948c9cb3b378cb0a1ad34ee5b4d67d9d88cb5ef98d5a4f9d"
+    },
+    {
+      "path": "local-frontend.json",
+      "sha256": "9bff83e3d13af09252132d587dfd9d248dab9dfe28ca3a6717cee7de81f53735"
+    },
+    {
+      "path": "local-assembly.json",
+      "sha256": "7333673deed1ec5d693cd4740dba61c83557e5f42cf5a784df42a067e9927869"
+    },
+    {
+      "path": "local-link.json",
+      "sha256": "ed21a1cfef0f1b25468517c984d6261ea896138782dc00c55ae2ee5c9773d564"
+    }
+  ]
+}

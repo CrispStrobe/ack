@@ -1,0 +1,6 @@
+Traceback (most recent call last):
+  File "/workspace/scratch/acfe07ad69a8/ack/scripts/test-em-float-transport.py", line 86, in <module>
+    main()
+  File "/workspace/scratch/acfe07ad69a8/ack/scripts/test-em-float-transport.py", line 60, in main
+    raise RuntimeError("readable EM is missing numeric token " + token
+RuntimeError: readable EM is missing numeric token +infF4: b' mes 2,4,4\n rom infF4\n rom -infF4\n rom nanF4\n rom -nanF4\n rom 0.0F4\n rom -0.0F4\n rom infF8\n rom -infF8\n rom nanF8\n rom -nanF8\n rom 0.0F8\n rom -0.0F8\n'
