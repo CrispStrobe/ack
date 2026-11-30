@@ -1,0 +1,32 @@
+{
+  "scope": "real Darwin386/PowerPC syscall wrappers and A68 final artifacts; no Darwin execution claimed",
+  "records": {
+    "preceding-osx386": {
+      "file": "preceding-osx386.json.gz",
+      "sha256": "eba92646eabc710e33bc7abcdcb73e5afaec679e931c488a7bfd816bc1ae4f19",
+      "compressedSha256": "97cd80365d076953bc62840b0fe541f52a4f5e4114236bd3bc720cd5499a7ae3",
+      "passed": false,
+      "finalArtifacts": 0
+    },
+    "osx386": {
+      "file": "osx386.json.gz",
+      "sha256": "5b6eadd83ba89e3c3fdd19f1f07f5ac05e3b92aa3539f2852ee21070979f53b3",
+      "compressedSha256": "900e4ab0c6649c6d1f59c5e8855d870d66831871dbac369340a438f08cb461ce",
+      "passed": true,
+      "finalArtifacts": 6
+    },
+    "osxppc": {
+      "file": "osxppc.json.gz",
+      "sha256": "3bf6f8a5fd36e1bf9d3770473260df388282b0ce5742b6bd4c97ce19135468f6",
+      "compressedSha256": "97df9ac8ce0d8f7675259b1f340e73b9d41be0631f41ad475af683f96d1aeb00",
+      "passed": true,
+      "finalArtifacts": 6
+    }
+  },
+  "sources": {
+    "plat/osx386/libsys/unlink.s": "79a507abeafaec35755adc8313af46214cb3fa3e3f3e69e2447e7fd6bbdd26ec",
+    "plat/osxppc/libsys/unlink.s": "e44fe8240b2d873023ddf341fb0b6533984fbccbc6371f58932269cfa49b4d75"
+  },
+  "syscallReference": "https://github.com/apple-oss-distributions/xnu/blob/main/bsd/kern/syscalls.master",
+  "syscall": "Darwin BSD unlink has number10 and one path argument; wrapper calling/error conventions match adjacent open/close source."
+}
