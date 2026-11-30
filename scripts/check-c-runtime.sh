@@ -116,7 +116,7 @@ for platform in linux386 linux68k; do
         cat "$binary.compile.log"
         echo "FAIL: compile stat on $platform"
         failed=1
-    elif ! timeout 30s "$emulator" "$binary" >"$binary.run.log" 2>&1; then
+    elif ! rm -f stat.o || ! timeout 30s "$emulator" "$binary" >"$binary.run.log" 2>&1; then
         cat "$binary.run.log"
         echo "FAIL: stat runtime on $platform"
         failed=1
