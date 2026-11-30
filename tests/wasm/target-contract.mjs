@@ -29,7 +29,9 @@ export async function qualifyTargets(createCompiler, getCompilerCapabilities, in
         }
     }
     const compiler = createCompiler({baseURL, timeoutMs: input.timeoutMs});
-    const report = {status: 'running', cells: [], capabilities};
+    const report = {status: 'running',
+        scope: 'Compiler results; native byte identity and target execution are checked separately.',
+        cells: [], capabilities};
     try {
         for (const expected of input.cells) {
             const detail = input.capabilities.targetDetails[expected.target];

@@ -82,7 +82,7 @@ def fixtures():
             'files': {'main.ocm': path.read_text()}, 'entrypoints': ['main.ocm'],
             'expectedOutput': expected,
             'source': {'path': path.relative_to(ROOT).as_posix(), 'sha256': sha256(path)},
-            'scope': 'Restored Occam frontend and Linux i386 coroutine runtime; channels fixture '
+            'scope': 'Restored Occam frontend and four-Linux coroutine runtime; channels fixture '
                      'checks arithmetic, nested PAR, replicated ALT and byte/word channel transfers.'})
     return result
 
@@ -285,14 +285,19 @@ async def browser_suite(args, input_file, expected_cells):
                 }'''), timeout=max(120, args.timeout * expected_cells + 60))
                 result['engine'] = {'name': args.browser, 'version': browser.version,
                                     'playwrightVersion': version('playwright')}
+                # Preserve the completed compiler receipt even if an observation
+                # invariant fails. The last periodic checkpoint may still say
+                # "running" and omit the final worker failures.
+                result['observation'] = observation
+                BASE.write_json(raw_path, result)
                 require(not observation['externalRequests'], 'browser attempted external requests')
                 require(not observation['pageErrors'], 'browser recorded page errors')
                 require(len(observation['workers']) == expected_cells and
                     all(url == origin + '/package/worker.mjs' for url in observation['workers']),
-                    'browser did not start one dedicated compiler worker per cell')
+                    'browser did not start one dedicated compiler worker per cell: '
+                    + str(len(observation['workers'])) + ' observed, '
+                    + str(expected_cells) + ' required')
                 require(result['mainThreadTimerTicks'] > 0, 'browser responsiveness was not observed')
-                result['observation'] = observation
-                BASE.write_json(raw_path, result)
                 await context.close()
                 return result
             finally:

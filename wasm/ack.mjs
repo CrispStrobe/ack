@@ -191,7 +191,8 @@ export function createCompiler({ baseURL = new URL('./', import.meta.url), timeo
             if (typeof globalThis.Worker === 'function') {
               worker = new globalThis.Worker(workerURL, { type: 'module' });
               worker.addEventListener('message', event => receive(event.data));
-              worker.addEventListener('error', event => finish(failure('Error', 'WORKER_ERROR', event.message)));
+              worker.addEventListener('error', event => finish(failure('Error', 'WORKER_ERROR',
+                event.message || 'Compiler worker failed to start or load')));
               worker.addEventListener('messageerror', () => finish(failure('Error', 'WORKER_ERROR', 'Invalid worker message')));
             } else {
               const { Worker } = await import('node:worker_threads');
