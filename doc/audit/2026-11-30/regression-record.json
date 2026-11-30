@@ -61,6 +61,18 @@
     {
       "path": "local-link.json",
       "sha256": "ed21a1cfef0f1b25468517c984d6261ea896138782dc00c55ae2ee5c9773d564"
+    },
+    {
+      "path": "assembler-before.json",
+      "sha256": "ad4fddc1778c1649e2e99eeaa01c934453c84da2b7adff1d79706d1f4880811a"
+    },
+    {
+      "path": "assembler-width-before.json",
+      "sha256": "a2c57ab9a009f0ddc99bc1a6cb13d9e1b7417126078933e9c954e4daf0c85f8c"
+    },
+    {
+      "path": "local-ieee-fixture.json",
+      "sha256": "a0c2fef02c1ec9e6199735433e84555554269e20f2aa7a64a6cb30a039ffe858"
     }
   ]
 }

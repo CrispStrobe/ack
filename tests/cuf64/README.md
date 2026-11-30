@@ -60,10 +60,11 @@ for that qualification. On hosts without UBSan, use `--no-sanitize` and record
 that limitation with the result.
 
 The oracle uses Python integer/rational arithmetic, never a host floating
-parser. It checks 4,692 deterministic inputs/results at 24, 53, 62, and 64
+parser. It checks deterministic inputs/results at 24, 53, 62, and 64
 mantissa bits, including both sides of exact halfway cases, up to 20,002
 significant digits, exponent cancellation, malformed strings, enormous
-exponent fields, target subnormals, and the internal exponent limits. At 64
+exponent fields, target subnormals, signed zero, special interchange tokens,
+and the internal exponent limits. The runner prints its exact case count. At 64
 bits it checks the round-to-odd representation directly. Four allocation
 controls check both workspace failures, cleanup, recovery, and zero without
 workspace allocation. Two additional controls require a bounded diagnostic
@@ -85,14 +86,106 @@ for `flt_str2flt`, including headers and include templates, rather than only
 the language source directories.
 
 The parser accepts a complete decimal string with optional leading/trailing
-whitespace. Incomplete exponents, trailing junk, hexadecimal input, `nan`,
-and `inf` give `FLT_NOFLT`. Its internal range is still limited to normalized
-exponents strictly between -16384 and 16384; underflow produces zero and
-overflow produces the existing finite sentinel, not IEEE infinity. Workspace
-grows with the significant input length and conversion work is quadratic;
-the language frontends impose their own numeric-token length limits.
+whitespace. It also accepts exactly `inf` and `nan`, with an optional sign,
+for compiler/EM interchange. Incomplete exponents, trailing junk, hexadecimal
+input, other special spellings, and NaN payload syntax give `FLT_NOFLT`.
+These interchange tokens do not become new C source-number spellings.
+The internal finite range remains limited to normalized exponents strictly
+between -16384 and 16384. Underflow produces signed zero with `FLT_UNFL`;
+overflow produces signed infinity with `FLT_OVFL`. Neither is represented by
+a finite sentinel. Workspace grows with significant input length and conversion
+work is quadratic; frontend numeric-token limits remain separate.
 
-This repair does not add static IEEE special values, guarantee nearest
-rounding for a 64-bit target mantissa, change the inherited zero-sign behavior,
-or qualify every language's constant arithmetic. Modula-2 arithmetic does not
-apply the C frontend's target rounding pass. Those remain separate scopes.
+The original decimal repair and its recorded case count are preserved in the
+[2026-11-29 repair report](../../doc/REPAIRS-2026-11-29.md). The later
+[IEEE repair](../../doc/IEEE-CONSTANTS-2026-11-30.md) extends special values and
+zero signs without changing the finite round-to-odd contract. It does not
+guarantee nearest rounding for a 64-bit target mantissa or qualify every
+language's constant arithmetic. Modula-2 does not apply the C frontend's
+target rounding pass.
+
+## IEEE constants, signed zero, and comparisons
+
+The C frontend represents infinity and quiet NaN explicitly. `<math.h>` supplies
+float-typed `INFINITY` and `NAN` compiler constants, which support static
+initialization for IEEE binary32/binary64 formats. Constant arithmetic retains
+the sign of zero, including underflow, division, multiplication, and
+widening/narrowing. Rounding occurs in the source type before conversion:
+`(double)1.0e39f` is positive infinity; widening cannot recover its original
+finite decimal value.
+
+The compiler's canonical positive quiet NaNs have bits `0x7fc00000` and
+`0x7ff8000000000000`. Negation may set their sign bit. Runtime hardware NaN
+payloads are not promised to match the compiler's canonical representation.
+Both zero signs compare equal. A NaN compares unequal to every value,
+including itself, and all four ordered comparisons are false. A NaN is true
+in a condition, while either zero sign is false.
+
+`ieee-specials.c` is the target regression for this contract. It checks static
+bit patterns, target overflow, casts, folding, and subsequent arithmetic;
+volatile binary32/binary64 comparison matrices exercise both value and branch
+contexts. Counted operands detect duplicate evaluation. Run it through the
+[C runtime runner](../../scripts/check-c-runtime.sh) at default optimization
+and `-O6` on linux386/linux68k. Fixture inclusion and a successful compilation
+are not execution results: the [qualification record](../../doc/IEEE-CONSTANTS-2026-11-30.md#qualification)
+identifies the exact verified revision and matrix.
+
+Those two C platform routes opt into `-Vn1`, whose runtime helpers distinguish
+unordered operands. Other frontends and targets retain the historical `cmf`
+ABI. Shared `flt_arith` changes and EM emission alone do not qualify their
+runtime comparisons. Floating-environment controls, signaling NaNs, payload
+preservation, directed rounding, extra long-double precision, and complete
+IEC 60559 conformance are outside this regression's scope.
+
+### Native arithmetic, emission, and transport checks
+
+```sh
+python3 scripts/test-native-numerics.py --require-long-bits=64
+python3 scripts/test-native-numerics.py --cflags=-m32 --require-long-bits=32 --arithmetic-only
+python3 scripts/test-ieee-emission.py --require-long-bits=64
+python3 scripts/test-ieee-emission.py --cflags=-m32 --require-long-bits=32
+python3 scripts/test-em-float-transport.py --ack-dir .obj/staging
+```
+
+The native arithmetic oracle now compares zero signs and special
+classifications; it no longer discards negative-zero results or skips every
+exceptional value. Deterministic exceptional cases accompany finite randomized
+arithmetic. Tests run actual host processes; `--require-long-bits` verifies the
+host `long` width. Use `--no-sanitize` only where UBSan is unavailable and record
+that limitation. `--arithmetic-only` avoids the separate x86-64 printf adapter.
+
+The emission test calls the shared `h/con_float` implementation and checks
+independent expected bytes in all eight configured byte/word/long orders.
+It covers both floating widths, signed special values, signed underflow,
+midpoint neighbors, subnormal boundaries, target/internal overflow, malformed
+strings, invalid sizes, and rejection by unsupported format adapters. The
+IEEE path rounds to nearest, ties to even, before packing; this also protects
+EM input that has not passed through the C constant folder.
+
+The transport check uses the installed `em_encode` and `em_decode` programs.
+Compact EM preserves its existing floating-argument tag; readable EM uses
+explicitly signed tokens such as `+infF8`, `-nanF4`, and `-0.0F8`.
+Bare `inf`, `nan`, `infF8`, and `nanF4` remain legal data labels. Tests include
+round trips, malformed special spellings, and signed integer boundaries in
+the compact decoder.
+
+### Diagnostics and other consumers
+
+The [frontend regression](../frontend/check.py) accepts and executes static
+floating specials, and requires diagnostics for nonfinite integer casts,
+non-IEEE `-Vm` special values, and unsupported special widths. Unevaluated
+`sizeof` and discarded constant branches do not require an integer result.
+
+Modula-2 callers now handle invalid conversion/arithmetic status and unordered
+constant comparisons explicitly. The
+[Modula-2 guard runner](../../scripts/test-m2-specials.py) checks their
+diagnostics. This prevents new shared-library results from becoming silent
+integer zero or incorrectly ordered constants; it is not general Modula-2
+IEEE arithmetic or runtime qualification.
+
+PDP floating emission rejects IEEE specials and canonicalizes zero to its
+supported positive encoding; its historical finite rounding remains separate.
+The unspecified host-format fallback rejects malformed input and nonfinite
+values and continues to use host `strtod` for finite input. Neither adapter
+inherits the IEEE emission guarantee merely because `flt_arith` can represent
+infinity and NaN.

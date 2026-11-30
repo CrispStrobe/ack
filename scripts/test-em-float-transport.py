@@ -60,6 +60,14 @@ def main():
     if run(encode, readable) != compact:
         raise RuntimeError("IEEE floating constants changed during compact/readable round trip")
 
+    # Pipes must stay binary on Windows as well. Include CR/LF, the text-mode
+    # end-of-file byte, an embedded NUL, and a byte above the ASCII range.
+    raw = b"\r\n\x1a\x00\xff"
+    binary = compact + bytes([pseudo["rom"], spec["scon"]]) + small(len(raw)) + raw
+    binary += bytes([spec["cend"]])
+    if run(encode, run(decode, binary)) != binary:
+        raise RuntimeError("EM pipe transport changed binary string bytes")
+
     # Unprefixed identifiers remain labels, including names which resemble a
     # floating constant followed by its width marker.
     labels = b" mes 2,4,4\n rom inf,nan,infF8,nanF4\n"
@@ -83,7 +91,7 @@ def main():
     for value in malformed:
         run(encode, (" mes 2,4,4\n rom " + value + "\n").encode("ascii"), good=False)
 
-    print("EM IEEE transport: 12 value/width cases, label/signed/integer round trips, "
+    print("EM IEEE transport: 12 value/width cases, binary/label/signed/integer round trips, "
           + str(len(malformed)) + " malformed controls passed")
 
 

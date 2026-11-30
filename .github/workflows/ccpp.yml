@@ -50,6 +50,7 @@ jobs:
         python3 scripts/test-ieee-emission.py --cflags=-m64 --require-long-bits=64
         python3 scripts/test-ieee-emission.py --cflags=-m32 --require-long-bits=32
         python3 scripts/test-em-float-transport.py
+        python3 scripts/test-assembler-floats.py
         python3 scripts/test-m2-specials.py --platform linux386
         python3 scripts/test-m2-specials.py --platform linux68k
         python3 tests/inttypes/check-native.py
@@ -93,6 +94,7 @@ jobs:
         python3 scripts/test-decimal-conversion.py --require-long-bits=64
         python3 scripts/test-ieee-emission.py --require-long-bits=64
         python3 scripts/test-em-float-transport.py
+        python3 scripts/test-assembler-floats.py
         python3 scripts/test-m2-specials.py --platform linux386
         python3 scripts/test-m2-specials.py --platform linux68k
         python3 scripts/test-host-subprocess.py
@@ -134,6 +136,7 @@ jobs:
         python3 scripts/test-decimal-conversion.py --no-sanitize --require-long-bits=32
         python3 scripts/test-ieee-emission.py --no-sanitize --require-long-bits=32
         python3 scripts/test-em-float-transport.py
+        python3 scripts/test-assembler-floats.py
         python3 scripts/test-m2-specials.py --platform linux386
         python3 scripts/test-m2-specials.py --platform linux68k
         python3 scripts/test-host-subprocess.py --no-sanitize

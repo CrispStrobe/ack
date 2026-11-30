@@ -394,7 +394,11 @@ void emitf(int size, int negative)
 {
 	char buffer[40];
 
-	if (stringlen > sizeof(buffer)-1)
+	/* Quoted operands retain their byte length. Do not let an embedded NUL
+	 * hide a suffix from the floating parser's C-string interface. */
+	if (memchr(stringbuf, '\0', stringlen) != NULL)
+		fatal("invalid floating point constant");
+	if (stringlen > sizeof(buffer) - 1 - negative)
 		fatal("floating point constant too long");
 
 	if (negative)

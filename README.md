@@ -13,6 +13,7 @@ WebAssembly application output, and new MCU ports are roadmap items.
 **Start here:** [development plan](PLAN.md) · [documentation index](doc/README.md)
 · [foundation audit](doc/AUDIT-2026-11-29.md) ·
 [numerical and host repairs](doc/REPAIRS-2026-11-29.md) ·
+[IEEE constants and signed zero](doc/IEEE-CONSTANTS-2026-11-30.md) ·
 [package/release guide](doc/RELEASING.md)
 
 ## What is here
@@ -26,6 +27,9 @@ WebAssembly application output, and new MCU ports are roadmap items.
   and `scanf` `hh`/`ll` support, with boundary and scanner sanitizer checks.
 - Exact integer arithmetic for compiler decimal-literal conversion, with target
   rounding regressions, allocation diagnostics, and checked host-file failures.
+- Explicit IEEE constant values, signed-zero propagation, and static `NAN` and
+  `INFINITY` initializers for binary32/binary64 formats. The Linux i386/m68k C
+  routes also select runtime comparisons that distinguish unordered operands.
 - A scoped four-function `err`/`warn` interface and Pascal invalid-set recovery,
   with positive and negative regressions.
 - Bounded i386/m68k runtime regressions and DOS86/CP/M compilation helpers with
@@ -123,11 +127,17 @@ details are described in the original manuals.
 ACK's C environment starts from ANSI-era C; selected extensions do not make it a
 complete C99 or POSIX implementation. In particular:
 
-- `NAN` and `INFINITY` are float-typed **runtime expressions**, with runtime
-  behavior exercised on linux386/linux68k. Static initializers requiring these
-  special values remain unsupported and diagnosed. Constant operations requiring
-  IEEE special values are deferred or diagnosed instead of being silently folded
-  through an invalid finite representation.
+- `NAN` and `INFINITY` are float-typed compiler constants and can initialize
+  static objects with IEEE binary32/binary64 formats. The folder represents
+  quiet NaNs and signed infinities explicitly, preserves signed zero, and
+  rounds an overflowing source type before widening it. Nonfinite constant
+  casts to integers and unsupported special-value formats are diagnosed.
+  C runtime NaN comparisons use dedicated helpers selected only by the
+  linux386/linux68k platform descriptions; this leaves the historical EM
+  comparison ABI in place for other languages and platforms. See the
+  [implementation and exact qualification scope](doc/IEEE-CONSTANTS-2026-11-30.md).
+  This does not add floating-environment control, signaling NaNs, NaN payloads,
+  directed rounding, or full C99/IEC 60559 conformance.
 - `powl` delegates to the double-precision `pow` implementation. It supplies the
   interface at the precision of the current runtime, not additional precision.
 - UTF-8 bytes are accepted in source strings/comments; ACK's byte-sized
@@ -139,8 +149,9 @@ complete C99 or POSIX implementation. In particular:
   values are exercised on linux386/linux68k at default optimization and `-O6`.
   The shared 64-bit intermediate uses round-to-odd; its finite exponent range,
   frontend token limits, and resource behavior are described in the
-  [numeric regression notes](tests/cuf64/README.md). This does not replace runtime
-  libc parsing or establish correctly rounded Modula-2 arithmetic.
+  [numeric regression notes](tests/cuf64/README.md). IEEE EM emission also
+  rounds to nearest, with ties to even, before packing bytes. This does not
+  replace runtime libc parsing or establish correctly rounded Modula-2 arithmetic.
 - `err.h` supplies `err`, `errx`, `warn`, and `warnx`. This subset omits the BSD
   program-name prefix and `va_list` entry points; see its
   [exact compatibility scope](tests/err/README.md).
@@ -162,6 +173,10 @@ python3 scripts/test-brickwright-smoke.py
 python3 scripts/test-brickwright-basic-for.py
 python3 scripts/test-native-numerics.py
 python3 scripts/test-decimal-conversion.py
+python3 scripts/test-ieee-emission.py
+python3 scripts/test-em-float-transport.py
+python3 scripts/test-m2-specials.py --platform linux386
+python3 scripts/test-m2-specials.py --platform linux68k
 python3 scripts/test-host-subprocess.py
 python3 scripts/test-host-tempfiles.py --ack .obj/staging/bin/ack
 python3 scripts/test-stdlib-conversions.py

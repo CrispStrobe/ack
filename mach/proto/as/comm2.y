@@ -15,6 +15,7 @@
 #include	"comm1.h"
 
 static item_t	*o_it;
+static int float_size;
 %}
 
 /* ========== Machine independent Yacc definitions ========== */
@@ -265,7 +266,9 @@ operation
 			}
 	|	DATA datalist
 	|	DATA8 data8list
-	|	DATAF dataflist
+	|	DATAF
+			{	float_size = (int)$1;}
+		dataflist
 	|	ASCII STRING
 			{	emitstr($1);}
 	;
@@ -304,11 +307,15 @@ data8list
 numberf
 	:	NUMBERF
 			{
-				emitf((int)$<y_word>-1, 0);
+				emitf(float_size, 0);
+			}
+	|	STRING
+			{
+				emitf(float_size, 0);
 			}
 	|	'-' NUMBERF
 			{
-				emitf((int)$<y_word>-1, 1);
+				emitf(float_size, 1);
 			}
 	;
 
