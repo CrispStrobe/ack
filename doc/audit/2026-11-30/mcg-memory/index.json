@@ -1,0 +1,54 @@
+{
+  "sourceRevision": "1108af32b9bc40e8cc563ead8ad80d88542e071e",
+  "files": {
+    "locals-before.json.gz": {
+      "sha256": "346ab0d90d2d6e0d59a9414214227e9d1723b0e050b8c0545edd8f639e0b374e",
+      "uncompressedSha256": "806c50005dd4d839de83ea43568f5f89d40f318a759d393e691e282dd0c0148a"
+    },
+    "locals-final.json.gz": {
+      "sha256": "40583529ce7785a3235f8a5d0c62371c736140a93e7ae2f250d117d05fc1b2ae",
+      "uncompressedSha256": "897d7f5e7af96cc7da6fe80b886e04c52c77a5f7addc17f04211f0e491897a60"
+    },
+    "bss-before.json.gz": {
+      "sha256": "d2d7075a77510497507bc6deffec8f94b9b743e955785bb050d47e13d068b0f0",
+      "uncompressedSha256": "ffdb20498fb6ef9b6ec13bb496484e2f0f43d4ea92beb60db6d870e5b58315f4"
+    },
+    "bss-final.json.gz": {
+      "sha256": "e32ffebda8c42eee7cc83b9af0c6231ded49edf138465e075f1bb468a4b579b0",
+      "uncompressedSha256": "050042072a5a4573ce697eda4b3fd2d4199fd95ba00c90a650b0e05a6362379b"
+    },
+    "a68-original-modules.json.gz": {
+      "sha256": "d4f922917fcd55b6faae11064f61ea29105844ea4f6b76ce5f54fa7eb1068363",
+      "uncompressedSha256": "a35a16a2a127cf6972e8b050e5dd93ea15c3527650284b5f3a6fb824d616a427"
+    },
+    "conversions-final.json.gz": {
+      "sha256": "0c86734f423215ecd552b445cb1a44c2b9c63a4a057955a1c94e5791d2c9829d",
+      "uncompressedSha256": "a190b0a078db16b7bdf69aa4961af318dff03703b7d9ba85bbf585955a1a6d1c"
+    },
+    "frexp-final.json.gz": {
+      "sha256": "c666d57080eb9b9233abb2bba9466d3b1689d7fe60a1fe7d3e8c08d80e6d66dc",
+      "uncompressedSha256": "3ce711b1a2f3e08825f810d26cb0daab754af8d8ec3b58c93a206ce2c53ce9be"
+    },
+    "fortran-final.json.gz": {
+      "sha256": "8d65e5abf64f16c84a2e1ced5899c24ef494fa843cf434f112d674cf0b9fb80e",
+      "uncompressedSha256": "f6182ffdb79a67bb1a8ccf038bce4cf826d860ed6779e72e127c9c8b2bbb2be4"
+    },
+    "occam-final.json.gz": {
+      "sha256": "93c203471b91500ffa3ccd3aa19c8a05a10915a80a384dc76a25e5bd8301d92b",
+      "uncompressedSha256": "a280c7d628be7111286d4433a221f794c863f5e256d535f48bb15152dc204645"
+    },
+    "onend.e.gz": {
+      "sha256": "5cee6b8b1c3ac06c2f8c3f39ce1fe41b7ea07662b5a837f094ebb4644f7e2deb",
+      "uncompressedSha256": "45d6d2c64b263e7fb5fcec8116e77ade20d5f5beba31036417c97a1ef987ed11"
+    },
+    "run68g.e.gz": {
+      "sha256": "18446b6a0ca54adad56550e16775094953e67b9ca4f74d37047de5162c40aeb2",
+      "uncompressedSha256": "4b10d3fc971ac43a53a1e2efe7559bd8b2783437ddb17b62d711b3f2a7bc9dc1"
+    },
+    "onend-before-trace.log.gz": {
+      "sha256": "b3f5430058c9ecf1860c7545b189a832f0241cdf704bdfa9e51c08d1ec30e20d",
+      "uncompressedSha256": "73d34e0a2f2ac89ccb9b402ba478c7944da0c15aecc4f695691b18df5fdddac4"
+    }
+  },
+  "metadataSha256": "d1cd98d0a6ee141a73de2e66fb4b3f95facaa57703bb9a50fbc35dd1f3b34193"
+}
