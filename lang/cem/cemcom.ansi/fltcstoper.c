@@ -25,6 +25,7 @@
 extern int ResultKnown;
 
 int flt_dbl_bits; /* 0: IEEE */
+int flt_unordered_compare; /* -Vn1: C runtime comparison helpers available */
 
 void fltcstround(struct expr* expr)
 {
@@ -37,12 +38,6 @@ void fltcstround(struct expr* expr)
 	int size = (int)expr->ex_type->tp_size;
 	flt_arith* value = &expr->FL_ARITH;
 
-	if (!flt_isfinite(value))
-	{
-		if (flt_dbl_bits || (size != 4 && size != 8))
-			expr_error(expr, "IEEE special value is not supported by this floating-point format");
-		return;
-	}
 	switch (size)
 	{
 		case 4:
@@ -58,6 +53,15 @@ void fltcstround(struct expr* expr)
 				flt_rnd(&expr->FL_ARITH, 53, -1022);
 			break;
 	}
+	/* Check after rounding as well as for an already-special operand:
+	 * rounding a finite value can overflow the internal exponent range.
+	 */
+	if (!flt_isfinite(value))
+	{
+		if (flt_dbl_bits || (size != 4 && size != 8))
+			expr_error(expr, "IEEE special value is not supported by this floating-point format");
+		return;
+	}
 	/* Overflow belongs to the source type before a subsequent conversion.
 	 * For example, widening 1.0e39f must widen infinity, not recover the
 	 * finite decimal value in double precision. Rounding can also carry
@@ -66,7 +70,11 @@ void fltcstround(struct expr* expr)
 	if (!flt_dbl_bits && !flt_iszero(value)
 	    && ((size == 4 && value->flt_exp > 127)
 	        || (size == 8 && value->flt_exp > 1023)))
+	{
+		if (!ResultKnown)
+			expr_warning(expr, "floating point constant exceeds target range");
 		flt_setinf(value, value->flt_sign);
+	}
 }
 
 void fltcstbin(struct expr** expp, int oper, struct expr* expr)

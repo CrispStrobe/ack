@@ -32,6 +32,8 @@ static int zero_false = -0.0 ? 7 : 9;
 /* Unevaluated and unselected conversions do not need an integral value. */
 static unsigned int int_size = sizeof((int)NAN);
 static int selected = 0 ? (int)INFINITY : 37;
+static int short_or = NAN || (int)INFINITY;
+static int short_and = -0.0 && (int)NAN;
 
 static void check(int ok, int line)
 {
@@ -81,6 +83,7 @@ int main(void)
     CHECK(nan_true == 7 && nan_not == 0);
     CHECK(zero_false == 9);
     CHECK(int_size == sizeof(int) && selected == 37);
+    CHECK(short_or == 1 && short_and == 0);
     d = 0.0 / 0.0; CHECK(classification(d) == 2);
     d = 1.0 / 0.0; CHECK(classification(d) == 1);
     d = -1.0 / 0.0; CHECK(classification(d) == -1);

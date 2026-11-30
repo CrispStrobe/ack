@@ -16,6 +16,7 @@
 #include <em_reg.h>
 #include <alloc.h>
 #include <flt_arith.h>
+#include "fltcstoper.h"
 #include "interface.h"
 #include "eval.h"
 #include "idf.h"
@@ -340,7 +341,35 @@ void EVAL(struct expr* expr, int val, int code, label true_label, label false_la
 							case FLOAT:
 							case DOUBLE:
 							case LNGDBL:
-								C_cmf(size);
+								if (flt_unordered_compare && !flt_dbl_bits && word_size == 4
+								    && (size == 4 || size == 8))
+								{
+									/* The existing EM cmf ABI has three results.
+									 * These opt-in C helpers additionally return 2
+									 * for unordered, without reevaluating operands.
+									 */
+									fp_used = 1;
+									C_cal(size == 4 ? "__ack_cmf4u" : "__ack_cmf8u");
+									C_asp(2 * size);
+									C_lfr(word_size);
+									if (oper == '>')
+									{
+										C_loc((arith)1);
+										C_cmi(word_size);
+										oper = EQUAL;
+									}
+									else if (oper == GREATEREQ)
+									{
+										/* Only 0 and 1 are <= 1 as unsigned;
+										 * -1 and unordered (2) both fail.
+										 */
+										C_loc((arith)1);
+										C_cmu(word_size);
+										oper = LESSEQ;
+									}
+								}
+								else
+									C_cmf(size);
 								break;
 							case POINTER:
 								C_cmp();

@@ -17,4 +17,8 @@ void fltcstround(struct expr* expr);
    is not IEEE (-Vm), else 0. */
 extern int flt_dbl_bits;
 
+/* Target runtime supplies __ack_cmf4u/__ack_cmf8u, whose result includes
+   unordered (2), in addition to less (-1), equal (0), and greater (1). */
+extern int flt_unordered_compare;
+
 #endif /* FLTCSTOPER_H_ */
