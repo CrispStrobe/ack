@@ -1,11 +1,12 @@
 #include "sys/types.h"
-#ifndef MSDOS
+#if !defined(MSDOS) && !defined(F77_NO_STAT)
 #include "sys/stat.h"
 #endif
 #include "f2c.h"
 #include "fio.h"
 #include "string.h"
 #include "fcntl.h"
+#include "unistd.h"
 #ifndef O_WRONLY
 #define O_RDONLY 0
 #define O_WRONLY 1
@@ -27,7 +28,7 @@ integer f_open(a) olist *a;
 	int n;
 	char buf[256];
 	cllist x;
-#ifndef MSDOS
+#if !defined(MSDOS) && !defined(F77_NO_STAT)
 	struct stat stb;
 #endif
 	if(a->ounit>=MXUNIT || a->ounit<0)
@@ -40,10 +41,10 @@ integer f_open(a) olist *a;
 				b->ublnk = *a->oblnk == 'z' || *a->oblnk == 'Z';
 			return(0);
 		}
-#ifdef MSDOS
+#if defined(MSDOS) || defined(F77_NO_STAT)
 		if (b->ufnm
 		 && strlen(b->ufnm) == a->ofnmlen
-		 && !strncmp(b->ufnm, b->ufnm, (unsigned)a->ofnmlen))
+		 && !strncmp(b->ufnm, a->ofnm, (unsigned)a->ofnmlen))
 			goto same;
 #else
 		g_char(a->ofnm,a->ofnmlen,buf);
@@ -79,8 +80,8 @@ integer f_open(a) olist *a;
 	{
 	case 'o':
 	case 'O':
-#ifdef MSDOS
-		if(access(buf,0))
+#if defined(MSDOS) || defined(F77_NO_STAT)
+		if(f77_access(buf))
 #else
 		if(stat(buf,&stb))
 #endif
@@ -92,22 +93,21 @@ integer f_open(a) olist *a;
 		n = f77_temp(buf);
 		if (n < 0) err(a->oerr, errno, "scratch file");
 		if (close(n) < 0) {
-			(void) unlink(buf);
+			(void) f77_unlink(buf);
 			err(a->oerr, errno, "scratch file close");
 		}
 		break;
 	case 'n':
 	case 'N':
-#ifdef MSDOS
-		if(!access(buf,0))
-#else
-		if(!stat(buf,&stb))
-#endif
-			err(a->oerr,128,"open")
-		/* no break */
+		n = f77_new(buf);
+		if (n < 0) err(a->oerr, errno, "new file");
+		if (close(n) < 0) err(a->oerr, errno, "new file close");
+		break;
 	case 'r':	/* Fortran 90 replace option */
 	case 'R':
-		(void) close(creat(buf, 0666));
+		n = creat(buf, 0666);
+		if (n < 0) err(a->oerr, errno, "replace file");
+		if (close(n) < 0) err(a->oerr, errno, "replace file close");
 		break;
 	}
 
@@ -135,7 +135,7 @@ integer f_open(a) olist *a;
 			}
 	}
 	b->useek=canseek(b->ufd);
-#ifndef MSDOS
+#if !defined(MSDOS) && !defined(F77_NO_STAT)
 	if((b->uinode=inode(buf,&b->udev))==-1)
 		err(a->oerr,108,"open")
 #endif
@@ -159,35 +159,10 @@ fk_open(seq,fmt,n) ftnint n;
 }
 isdev(s) char *s;
 {
-#ifdef MSDOS
-	int i, j;
-
-	i = open(s,O_RDONLY);
-	if (i == -1)
-		return 0;
-	j = isatty(i);
-	close(i);
-	return j;
-#else
-	struct stat x;
-
-	if(stat(s, &x) == -1) return(0);
-#ifdef S_IFMT
-	switch(x.st_mode&S_IFMT) {
-		case S_IFREG:
-		case S_IFDIR:
-			return(0);
-		}
-#else
-#ifdef S_ISREG
-	/* POSIX version */
-	if(S_ISREG(x.st_mode) || S_ISDIR(x.st_mode))
-		return(0);
-	else
-#else
-	Help! How does stat work on this system?
-#endif
-#endif
-		return(1);
-#endif
+    int fd = open(s, O_RDONLY);
+    int answer;
+    if (fd < 0) return 0;
+    answer = isatty(fd);
+    close(fd);
+    return answer;
 }

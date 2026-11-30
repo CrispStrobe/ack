@@ -4,14 +4,41 @@
 #include <unistd.h>
 #include <errno.h>
 
+#if !defined(__ACK) || defined(__linux386) || defined(__linux68k) \
+    || defined(__linuxppc) || defined(__linuxmips) || defined(__osx386) \
+    || defined(__osxppc) || defined(__minix68k)
+#define F77_EXCLUSIVE_OPEN
+#endif
+
+int f77_unlink(char *name)
+{
+#ifndef F77_NO_UNLINK
+    return unlink(name);
+#else
+    (void)name;
+    errno = EINVAL;
+    return -1;
+#endif
+}
+
+/* STATUS='NEW' must never truncate an existing or unreadable file. */
+int f77_new(char *name)
+{
+#ifdef F77_EXCLUSIVE_OPEN
+    return open(name, O_CREAT | O_EXCL | O_RDWR, 0666);
+#else
+    (void)name;
+    errno = EINVAL;
+    return -1;
+#endif
+}
+
 /* The caller supplies 16 bytes, owns the returned descriptor, and removes
  * the file. Exclusive creation both avoids mktemp's race and works on targets
  * that implement open() but do not expose the historical access() syscall. */
 int f77_temp(char *name)
 {
-#if !defined(__ACK) || defined(__linux386) || defined(__linux68k) \
-    || defined(__linuxppc) || defined(__linuxmips) || defined(__osx386) \
-    || defined(__osxppc) || defined(__minix68k)
+#if defined(F77_EXCLUSIVE_OPEN) && !defined(F77_NO_UNLINK)
     static unsigned serial;
     unsigned attempt;
     unsigned pid = (unsigned)getpid();

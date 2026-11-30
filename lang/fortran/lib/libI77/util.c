@@ -1,4 +1,4 @@
-#ifndef MSDOS
+#if !defined(MSDOS) && !defined(F77_NO_STAT)
 #include "sys/types.h"
 #include "sys/stat.h"
 #endif
@@ -27,7 +27,7 @@ b_char(a,b,blen) char *a,*b; ftnlen blen;
 	for(i=0;i<blen && *a!=0;i++) *b++= *a++;
 	for(;i<blen;i++) *b++=' ';
 }
-#ifndef MSDOS
+#if !defined(MSDOS) && !defined(F77_NO_STAT)
 long inode(a, dev) char *a; int *dev;
 {	struct stat x;
 	if(stat(a,&x)<0) return(-1);
@@ -50,4 +50,13 @@ mvgbt(n,len,a,b) char *a,*b;
 		if(x>y) for(;num>0;num--) *y++= *x++;
 		else for(num--;num>=0;num--) *(y+num)= *(x+num);
 	}
+}
+
+/* The no-stat profile can inspect ordinary readable files. It does not
+ * identify hard-link aliases; full inode identity uses stat() above. */
+int f77_access(char *name)
+{
+    FILE *f = fopen(name, "rb");
+    if (!f) return -1;
+    return fclose(f);
 }

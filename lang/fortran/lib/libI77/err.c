@@ -1,5 +1,6 @@
 #include "sys/types.h"
-#ifndef MSDOS
+#include <unistd.h>
+#if !defined(MSDOS) && !defined(F77_NO_STAT)
 #include "sys/stat.h"
 #endif
 #include "f2c.h"
@@ -128,54 +129,11 @@ f_init()
 	p->ufmt=1;
 	p->uwrt=1;
 }
-canseek(f) FILE *f; /*SYSDEP*/
+canseek(f) FILE *f;
 {
-#ifdef MSDOS
-	return !isatty(fileno(f));
-#else
-	struct stat x;
-
-	if (fstat(fileno(f),&x) < 0)
-		return(0);
-#ifdef S_IFMT
-	switch(x.st_mode & S_IFMT) {
-	case S_IFDIR:
-	case S_IFREG:
-		if(x.st_nlink > 0)	/* !pipe */
-			return(1);
-		else
-			return(0);
-	case S_IFCHR:
-		if(isatty(fileno(f)))
-			return(0);
-		return(1);
-#ifdef S_IFBLK
-	case S_IFBLK:
-		return(1);
-#endif
-	}
-#else
-#ifdef S_ISDIR
-	/* POSIX version */
-	if (S_ISREG(x.st_mode) || S_ISDIR(x.st_mode)) {
-		if(x.st_nlink > 0)	/* !pipe */
-			return(1);
-		else
-			return(0);
-		}
-	if (S_ISCHR(x.st_mode)) {
-		if(isatty(fileno(f)))
-			return(0);
-		return(1);
-		}
-	if (S_ISBLK(x.st_mode))
-		return(1);
-#else
-	Help! How does fstat work on this system?
-#endif
-#endif
-	return(0);	/* who knows what it is? */
-#endif
+    /* Query the descriptor without depending on a particular stat layout or
+     * on whether S_IF* are macros, enums, or unavailable on this target. */
+    return lseek(fileno(f), 0L, SEEK_CUR) >= 0;
 }
 nowreading(x) unit *x;
 {

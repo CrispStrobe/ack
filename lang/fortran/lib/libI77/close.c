@@ -2,7 +2,8 @@
 #include "fio.h"
 integer f_clos(a) cllist *a;
 {	unit *b;
-	if(a->cunit >= MXUNIT) return(0);
+	int rc = 0;
+	if(a->cunit >= MXUNIT || a->cunit < 0) return(0);
 	b= &units[a->cunit];
 	if(b->ufd==NULL)
 		goto done;
@@ -28,7 +29,7 @@ integer f_clos(a) cllist *a;
 		delete:
 			if(b->ufnm) {
 				(void) fclose(b->ufd);
-				(void) unlink(b->ufnm); /*SYSDEP*/
+				if (f77_unlink(b->ufnm)) rc = errno;
 				free(b->ufnm);
 				}
 		}
@@ -36,6 +37,7 @@ integer f_clos(a) cllist *a;
  done:
 	b->uend=0;
 	b->ufnm=NULL;
+	if (rc) err(a->cerr, rc, "delete file");
 	return(0);
 	}
  void

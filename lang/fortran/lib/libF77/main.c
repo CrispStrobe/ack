@@ -69,7 +69,9 @@ char **argv;
 {
 xargc = argc;
 xargv = argv;
+#ifdef SIGFPE
 signal(SIGFPE, sigfdie);	/* ignore underflow, enable overflow */
+#endif
 signal(SIGIOT, sigidie);
 #ifdef SIGQUIT
 if(signal(SIGQUIT,sigqdie) == SIG_IGN)
@@ -77,7 +79,9 @@ if(signal(SIGQUIT,sigqdie) == SIG_IGN)
 #endif
 if(signal(SIGINT, sigindie) == SIG_IGN)
 	signal(SIGINT, SIG_IGN);
+#ifdef SIGTERM
 signal(SIGTERM,sigtdie);
+#endif
 
 #ifdef pdp11
 	ldfps(01200); /* detect overflow as an exception */

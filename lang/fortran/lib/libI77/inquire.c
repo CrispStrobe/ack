@@ -9,8 +9,8 @@ integer f_inqu(a) inlist *a;
 	if(a->infile!=NULL)
 	{	byfile=1;
 		g_char(a->infile,a->infilen,buf);
-#ifdef MSDOS
-		x = access(buf,0) ? -1 : 0;
+#if defined(MSDOS) || defined(F77_NO_STAT)
+		x = f77_access(buf) ? -1 : 0;
 		for(i=0,p=NULL;i<MXUNIT;i++)
 			if(units[i].ufd!=NULL && !strcmp(units[i].ufnm,buf)) {
 				p = &units[i];

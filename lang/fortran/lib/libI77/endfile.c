@@ -74,13 +74,13 @@ t_runc(a) alist *a;
 	fd = f77_temp(nm);
 	if (fd < 0) err(a->aerr,111,"endfile temporary file");
 	if (close(fd) < 0) {
-		unlink(nm);
+		f77_unlink(nm);
 		err(a->aerr,111,"endfile temporary file close");
 	}
 	if (copy(b->ufnm, loc, nm)
 	 || copy(nm, loc, b->ufnm))
 		rc = 1;
-	unlink(nm);
+	if (f77_unlink(nm)) rc = 1;
 done:
 	fseek(b->ufd, loc, SEEK_SET);
 	if (rc)
