@@ -417,10 +417,14 @@ int loadaddr(Symbol *s)
 	int i,j;
 	arith sum;
 
+	if (!s) {
+		C_loc((arith)0);
+		return(DOUBLETYPE);
+	}
 	if (debug) printf("load %s %d\n",s->symname,s->symtype);
 	if ( s->symalias>0)
 		C_lae_dlb((label)s->symalias,(arith)0);
-	else {	
+	else if (s->symalias < 0 && fcn) {	
 		j= -s->symalias;
 		if (debug) printf("load parm %d\n",j);
 		/* first count the sizes. */
@@ -428,6 +432,13 @@ int loadaddr(Symbol *s)
 		for(i=fcn->dimensions;i>j;i--)
 			sum += typesize(fcn->dimlimit[i-1]);
 		C_lal(sum);
+	}
+	else {
+		if (s->symtype == DEFAULTTYPE)
+			dcltype(s);
+		if (s->symalias == 0)
+			s->symalias = dclspace(s->symtype);
+		C_lae_dlb((label)s->symalias,(arith)0);
 	}
 	return(s->symtype);
 }

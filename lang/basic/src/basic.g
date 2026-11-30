@@ -101,7 +101,6 @@
     #include "gencode.h"
     #include "eval.h"
     #include "func.h"
-    #include "llmess.h"
 
     typedef union
     {
@@ -115,16 +114,20 @@
     int yydebug;
 
     YYSTYPE yylval;
+    YYSTYPE aside_yylval;
 
-    int ival;
+    int ival, aside_ival;
     char* dval;
+    char* aside_dval;
     char* sval;
+    char* aside_sval;
     int in_data = 0; /* set if processing DATA statement */
 
     char* formatstring; /* formatstring used for printing */
     Symbol* s; /* Symbol dummy */
 
     #include "yylexp.h"
+    #include "llmess.h"
     #include "basic.lex"
 }
 
