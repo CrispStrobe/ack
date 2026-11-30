@@ -407,9 +407,23 @@ The main route. Split into small, separately reviewable steps.
   takes its address from and leaves its result in R6:R7. The sweep does
   not move (none of its tests has a static two-argument leaf or a .loi2
   feeding arithmetic); code like "s = mac(s, p[i])" in a loop does.
-  Next: register arguments for non-leaf static procedures (their frame
-  must then account for an argument that was never pushed), and an
-  idata frame for non-recursive procedures (a call graph per file).
+  Seventh round, a two-deep held stack: most remaining pushes were the
+  first operand of an expression, forced out when the second was loaded.
+  Now a second load moves R6:R7 down to R4:R5; compare-and-branch,
+  2-byte arithmetic and shifts take both operands from registers (bit
+  HIN2), anything else pushes R4:R5 first (.push45). Address loads
+  (lae, lpi) are held loads too. Per test against the previous round: 7
+  faster (to -9.5%), 6 slightly slower (to +1.0%, among them intops,
+  most of the summed cycles), 13 unchanged; blink's delay loop -30% (its toggle is now about
+  0.35 s at the default DELAY, the most a 16-bit DELAY gives). Sweep
+  aggregate 4.20x cycles, 3.09x size.
+  Not done, on purpose: register arguments for non-leaf procedures (the
+  frame needs the argument in memory, so the push only moves to the
+  callee, and .unwind overwrites R6:R7, so the result cannot stay
+  there either), and idata frames for non-leaf procedures (a file-local
+  procedure that calls out of the file, or is reached from an interrupt
+  handler, can be re-entered; proving it cannot needs the whole
+  program).
 - **M3.10 Floating point**: separate, after integer qualification. DoD: own
   fixtures; until then floats are documented as unsupported.
 

@@ -29,6 +29,7 @@
 	mov r2,a
 	mov a,r7
 	mov r3,a
+	jbc HIN2,3f		! HIN2: the left operand is in R4:R5
 	mov DPL,.spl
 	mov DPH,.sph
 2:
@@ -40,6 +41,12 @@
 	inc dptr
 	mov .spl,DPL
 	mov .sph,DPH
+	ret
+3:
+	mov a,r4
+	mov r6,a
+	mov a,r5
+	mov r7,a
 	ret
 
 .adi2:
@@ -231,7 +238,14 @@
 2:
 	mov a,r6
 	mov r2,a
+	jbc HIN2,3f		! HIN2: the value is in R4:R5
 	ljmp .pop16
+3:
+	mov a,r4
+	mov r6,a
+	mov a,r5
+	mov r7,a
+	ret
 
 .sli2:
 	lcall .shift2
