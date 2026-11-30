@@ -31,7 +31,7 @@ FIXTURES = ROOT / 'tests/wasm'
 SPEC = importlib.util.spec_from_file_location('ack_wasm_base', ROOT / 'scripts/test-wasm.py')
 BASE = importlib.util.module_from_spec(SPEC)
 SPEC.loader.exec_module(BASE)
-LANGUAGES = ('c', 'pascal', 'modula2', 'basic', 'fortran', 'occam')
+LANGUAGES = ('c', 'pascal', 'modula2', 'basic', 'fortran', 'occam', 'algol68')
 HARNESS = ('scripts/test-wasm-targets.py', 'tests/wasm/target-contract.mjs', 'tests/wasm/target-node.mjs')
 
 
@@ -120,7 +120,7 @@ def validate_capabilities(capabilities):
         profiles = detail.get('languageProfiles', {})
         require(isinstance(profiles, dict) and set(profiles) <= set(languages), target + ': invalid profiles')
         for language, profile in profiles.items():
-            require(profile == 'console' or (language != 'occam' and profile == 'integer'),
+            require(profile == 'console' or (language in ('c', 'pascal', 'modula2', 'basic', 'fortran') and profile == 'integer'),
                     target + ': no maintained fixtures for language profile')
     require(observed_languages == set(global_languages),
             'package language catalog must equal the union of advertised target languages')

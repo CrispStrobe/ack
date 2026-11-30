@@ -263,7 +263,7 @@ export async function qualify(createCompiler, cases, baseURL) {
         await recovery('recovery-after-timeout');
 
         const validation = [
-            ['unsupported-language', {...request(cases[0]), language: 'algol68'}, {}, 'UNSUPPORTED_OPTION'],
+            ['unsupported-language', {...request(cases[0]), language: 'cobol'}, {}, 'UNSUPPORTED_OPTION'],
             ['mismatched-language', {...request(cases[0]), language: 'pascal'}, {}, 'INVALID_REQUEST'],
             ['mixed-language-entrypoints', {files: {'main.c': cases[0].files['main.c'],
                 'unit.p': 'program unit; begin end.'}, entrypoints: ['main.c', 'unit.p']}, {}, 'INVALID_REQUEST'],

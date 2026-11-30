@@ -28,7 +28,7 @@ const stdout = document.querySelector('#stdout');
 const stderr = document.querySelector('#stderr');
 const offlineSave = document.querySelector('#offline-save');
 const offlineStatus = document.querySelector('#offline-status');
-const names = {c: 'C', pascal: 'Pascal', modula2: 'Modula-2', basic: 'ACK BASIC', fortran: 'Fortran 77', occam: 'Occam'};
+const names = {c: 'C', pascal: 'Pascal', modula2: 'Modula-2', basic: 'ACK BASIC', fortran: 'Fortran 77', occam: 'Occam', algol68: 'Algol 68S'};
 const examples = {
     c: ['main.c', '#include <stdio.h>\nint main(void) { puts("ACK wasm C/CPM"); return 0; }\n'],
     pascal: ['main.p', "program hello(output);\nbegin writeln('ACK wasm Pascal/CPM') end.\n"],
@@ -36,6 +36,7 @@ const examples = {
     basic: ['main.bas', '10 PRINT "ACK wasm BASIC/CPM"\n20 END\n'],
     fortran: ['main.f', "      PROGRAM HELLO\n      WRITE (*, '(A)') 'ACK wasm Fortran'\n      END\n"],
     occam: ['main.ocm', "output ! 'A'; 'C'; 'K'; '*n'\n"],
+    algol68: ['main.8', '.PR POINT .PR\n.BEGIN PRINT(("ACK Algol 68", NEWLINE)) .END\n'],
 };
 // Keep these byte-identical to the canonical runtime fixtures checked by the editor gate.
 const integerExamples = {

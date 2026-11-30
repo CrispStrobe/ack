@@ -160,7 +160,7 @@ def load_targets(path, selection):
                 or not details["languages"]
                 or not all(isinstance(value, str) for value in details["languages"])
                 or len(set(details["languages"])) != len(details["languages"])
-                or not set(details["languages"]) <= {"c", "pascal", "modula2", "basic", "fortran", "occam"}
+                or not set(details["languages"]) <= {"c", "pascal", "modula2", "basic", "fortran", "occam", "algol68"}
                 or details.get("optimization") != [0, 1]
                 or not isinstance(details.get("extension"), str)
                 or not re.fullmatch(r"\.[a-z0-9]+", details["extension"])
@@ -220,6 +220,10 @@ def compiler_stages(targets):
         stages["stage-f2c"] = ("/ack/lib/ack/f2c", "lang/fortran/comp/+f2c/f2c")
     if any("occam" in target["languages"] for target in targets.values()):
         stages["stage-occam"] = ("/ack/lib/ack/em_occam", "lang/occam/comp/+em_occam/em_occam")
+    if any("algol68" in target["languages"] for target in targets.values()):
+        stages["stage-a68s44"] = ("/ack/lib/ack/em_a68s44", "util/int/+em_a68s44/em_a68s44")
+    if any(name in targets for name in ("em22", "em44", "emvm")) or "stage-a68s44" in stages:
+        stages["stage-em-int"] = ("/ack/lib/ack/em_int", "util/int/+int/int")
     by_native = {str(NATIVE / relative): name for name, (_, relative) in stages.items()}
     modules = {virtual: {"module": name + ".mjs", "wasm": name + ".wasm"}
                for name, (virtual, _) in stages.items() if name != "ack-driver"}
@@ -278,6 +282,11 @@ def native_build(source, jobs, targets):
                "LUA=" + lua, "PYTHON=" + sys.executable,
                "NINJA=ninja -j" + str(jobs), "AB_SANDBOX=no",
                "+compiler", "plat/cpm/emu/+emu", "util/emvm/+emvm"]
+    algol_targets = [name for name, details in targets.items() if "algol68" in details["languages"]]
+    if algol_targets:
+        command.extend(["lang/a68s/+all", *["lang/a68s/+all_" + name for name in algol_targets]])
+    if algol_targets or any(name in targets for name in ("em22", "em44", "emvm")):
+        command.append("+em-interpreter")
     run(command, env=env)
     return command
 
@@ -445,6 +454,10 @@ def package_filesystem(output, targets, all_targets):
         if relative.parts[0] == "descr" and relative.name not in {"fe", *targets}:
             continue
         paths.append(path.relative_to(staging).as_posix())
+    if any("algol68" in details["languages"] for details in targets.values()):
+        # These are portable EM compiler data, not host executables. The real
+        # image wrapper resolves them beside its installed virtual entry point.
+        paths.extend(["lib/ack/em_a68s44.out", "lib/ack/em_a68s_init44"])
     files = []
     inventory = []
     for relative in sorted(set(paths)):
@@ -565,7 +578,7 @@ def main():
                       "emcc": version},
         "limits": {"initialMemoryBytes": 16777216, "maximumMemoryBytes": 134217728,
                    "stackBytes": 4194304},
-        "capabilities": {"languages": [language for language in ("c", "pascal", "modula2", "basic", "fortran", "occam")
+        "capabilities": {"languages": [language for language in ("c", "pascal", "modula2", "basic", "fortran", "occam", "algol68")
                                         if any(language in target["languages"] for target in targets.values())],
                          "targets": list(targets), "optimization": [0, 1],
                          "defaultTarget": "cpm" if "cpm" in targets else next(iter(targets)),

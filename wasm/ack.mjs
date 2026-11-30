@@ -6,6 +6,7 @@ const SOURCE_LANGUAGES = new Map([
   ['.mod', 'modula2'], ['.bas', 'basic'],
   ['.f', 'fortran'],
   ['.ocm', 'occam'],
+  ['.8', 'algol68'], ['.a68', 'algol68'],
 ]);
 const LANGUAGES = new Set(SOURCE_LANGUAGES.values());
 
@@ -74,7 +75,7 @@ function normalizeRequest(request) {
   let language = request.language;
   if (language !== undefined && !LANGUAGES.has(language)) {
     throw failure('RangeError', 'UNSUPPORTED_OPTION',
-      'language must be c, pascal, modula2, basic, fortran, or occam');
+      'language must be c, pascal, modula2, basic, fortran, occam, or algol68');
   }
   // A Modula-2 definition module is an auxiliary input, like a C header. Only
   // implementation/program sources become driver arguments. Explicit ordering
@@ -85,7 +86,7 @@ function normalizeRequest(request) {
       entrypoints.some(path => !relativePath(path) || !sourceLanguage(path) ||
         !Object.hasOwn(files, path)) || new Set(entrypoints).size !== entrypoints.length) {
     throw failure('TypeError', 'INVALID_REQUEST',
-      'entrypoints must name 1–32 distinct supplied .c, .p, .pas, .mod, .bas, .f, or .ocm source files');
+      'entrypoints must name 1–32 distinct supplied .c, .p, .pas, .mod, .bas, .f, .ocm, .8, or .a68 source files');
   }
   language ??= sourceLanguage(entrypoints[0]);
   if (entrypoints.some(path => sourceLanguage(path) !== language)) {
