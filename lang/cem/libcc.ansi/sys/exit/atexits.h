@@ -5,5 +5,6 @@
 
 extern void (*__functab[NEXITS])(void);
 extern int __funccnt;
+extern void (*__exit_callbacks)(void);
 
 #endif

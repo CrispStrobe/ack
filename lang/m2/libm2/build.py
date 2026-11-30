@@ -52,6 +52,7 @@ for plat in PLATS:
             "./Conversions.mod",
             "./CSP.mod",
             "./dvi.c",
+            "./epilogue.c",
             "./halt.c",
             "./init.c",
             "./InOut.mod",
