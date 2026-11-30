@@ -44,9 +44,9 @@ must therefore not be replayed over subsequent i51 improvements.
 Checkpoint `3b2b50e904572050a2585e21ae5be940d003e95d` preserves both histories
 with the exact starting-main tree
 `dda890e5633e02f176e80663a2c82bf2dde85c7d`.
-Concurrent i51 PR #60 merged to main as `f6f2c895` and is included in the
-combined candidate. PR #61 remains separately owned work and will be rechecked
-before integration.
+Concurrent i51 PRs #60 and #61 merged to main as `f6f2c895` and `5901b0d3`.
+Both are included in the combined candidate with their exact backend/runtime
+content and original histories. Final qualification covers the resulting source.
 
 PR #57 was merged externally at **2026-11-30 18:32:53 UTC** as
 `bb92962bf7f088d4aeb8e8c35edb5b572d602462`.

@@ -77,20 +77,33 @@ def fixtures():
 
 
 def validate_capabilities(capabilities):
-    require(capabilities.get('languages') == list(LANGUAGES), 'unexpected package language catalog')
+    require(isinstance(capabilities, dict), 'invalid package capabilities')
+    global_languages = capabilities.get('languages')
+    require(isinstance(global_languages, list) and global_languages
+            and all(isinstance(item, str) and item in LANGUAGES for item in global_languages)
+            and global_languages == [item for item in LANGUAGES if item in global_languages],
+            'package languages must be a nonempty canonical subset')
     targets = capabilities.get('targets')
-    require(isinstance(targets, list) and targets and len(set(targets)) == len(targets), 'invalid target catalog')
+    require(isinstance(targets, list) and targets
+            and all(isinstance(item, str) and re.fullmatch(r'[a-z][a-z0-9]*', item) for item in targets)
+            and len(set(targets)) == len(targets), 'invalid target catalog')
     details = capabilities.get('targetDetails')
     require(isinstance(details, dict) and set(details) == set(targets), 'targetDetails must exactly cover targets')
+    observed_languages = set()
     for target in targets:
-        require(re.fullmatch(r'[a-z][a-z0-9]*', target), 'unsafe target identifier')
         detail = details[target]
+        require(isinstance(detail, dict), target + ': invalid target details')
         languages = detail.get('languages')
-        require(isinstance(languages, list) and languages and len(set(languages)) == len(languages)
-                and set(languages) <= set(LANGUAGES), target + ': invalid languages')
+        require(isinstance(languages, list) and languages
+                and all(isinstance(item, str) and item in global_languages for item in languages)
+                and languages == [item for item in global_languages if item in languages],
+                target + ': languages must be a nonempty canonical subset of package languages')
+        observed_languages.update(languages)
         require(detail.get('optimization') == [0, 1], target + ': review optimization coverage')
-        require(re.fullmatch(r'\.[a-z0-9]+', detail.get('extension', '')), target + ': invalid extension')
-        require(isinstance(detail.get('maxArtifactBytes'), int) and detail['maxArtifactBytes'] > 0,
+        extension = detail.get('extension')
+        require(isinstance(extension, str) and re.fullmatch(r'\.[a-z0-9]+', extension),
+                target + ': invalid extension')
+        require(type(detail.get('maxArtifactBytes')) is int and detail['maxArtifactBytes'] > 0,
                 target + ': missing artifact limit')
         require(isinstance(detail.get('stages'), list) and detail['stages'], target + ': missing stage closure')
         profiles = detail.get('languageProfiles', {})
@@ -98,6 +111,8 @@ def validate_capabilities(capabilities):
         for language, profile in profiles.items():
             require(profile == 'console' or (language == 'c' and profile == 'integer'),
                     target + ': no maintained fixtures for language profile')
+    require(observed_languages == set(global_languages),
+            'package language catalog must equal the union of advertised target languages')
 
 
 def cell_key(cell):
@@ -268,6 +283,9 @@ async def browser_suite(args, input_file, expected_cells):
 
 
 def validate_engine(name, engine, expected, fixture_by_id, runners, args):
+    require(engine.get('status') in ('passed', 'failed'), name + ': incomplete matrix receipt')
+    require(engine['status'] == ('passed' if all(cell.get('status') == 'passed'
+            for cell in engine['cells']) else 'failed'), name + ': inconsistent matrix status')
     native = {cell_key(cell): cell for cell in expected}
     seen = set()
     for cell in engine['cells']:
@@ -405,7 +423,11 @@ def main():
         BASE.write_json(args.output / 'node-process.json', process)
         require(not process['timedOut'] and process['exitCode'] in (0, 1) and raw_file.is_file(),
                 'Node target matrix process did not complete: ' + json.dumps(process))
-        report['engines']['node'] = validate_engine('node', json.loads(raw_file.read_text()),
+        raw_node = json.loads(raw_file.read_text())
+        require(raw_node.get('status') in ('passed', 'failed'), 'Node matrix receipt is incomplete')
+        require(process['exitCode'] == (0 if raw_node['status'] == 'passed' else 1),
+                'Node exit status disagrees with its matrix receipt')
+        report['engines']['node'] = validate_engine('node', raw_node,
             report['nativeCells'], fixture_by_id, runners, args)
         checkpoint()
         if args.browser:

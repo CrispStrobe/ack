@@ -401,9 +401,15 @@ The main route. Split into small, separately reviewable steps.
   the held value. Exported procedures keep the EM convention, so
   separately compiled code is unaffected. Sweep: cycles 4.19x SDCC's,
   size 3.07x.
-  Next: more arguments in registers (R4:R5, idata) for such procedures,
-  and register arguments for non-leaf static procedures; a .loi2 for the
-  held top of stack.
+  Sixth round: such leaves may take 4 bytes of arguments, the second
+  word in R4:R5 (the caller pops it with .pop45); every call must drop
+  exactly the callee's argument bytes. .loi2 (a word through a pointer)
+  takes its address from and leaves its result in R6:R7. The sweep does
+  not move (none of its tests has a static two-argument leaf or a .loi2
+  feeding arithmetic); code like "s = mac(s, p[i])" in a loop does.
+  Next: register arguments for non-leaf static procedures (their frame
+  must then account for an argument that was never pushed), and an
+  idata frame for non-recursive procedures (a call graph per file).
 - **M3.10 Floating point**: separate, after integer qualification. DoD: own
   fixtures; until then floats are documented as unsupported.
 

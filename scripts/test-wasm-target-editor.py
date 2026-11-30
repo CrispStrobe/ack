@@ -72,7 +72,9 @@ def read_references(args, report):
             cell = cells[0]
             require(cell['compile']['status'] == 'passed' and cell['compile']['exitCode'] == 0
                     and not cell['compile']['timedOut'], 'native editor reference did not compile')
-            artifact = (args.oracle_report.parent / cell['artifact']['path']).resolve()
+            artifact = args.oracle_report.parent / cell['artifact']['path']
+            require(not artifact.is_symlink(), 'native reference must not be a symlink')
+            artifact = artifact.resolve()
             require(artifact.is_relative_to(args.oracle_report.parent) and artifact.is_file()
                     and artifact.stat().st_size == cell['artifact']['bytes']
                     and sha256(artifact) == cell['artifact']['sha256'], 'native reference bytes changed')
@@ -164,8 +166,9 @@ async def qualify(args, references, report):
                     await page.locator('#target').select_option(target)
                     disabled = await page.locator('#language option').evaluate_all(
                         '(options) => Object.fromEntries(options.map(o => [o.value, o.disabled]))')
+                    require(set(disabled) == set(STARTERS), 'editor language choices changed')
                     expected = {language: language not in caps['targetDetails'][target]['languages']
-                                for language in caps['languages']}
+                                for language in STARTERS}
                     require(disabled == expected, target + ': editor language choices differ from manifest')
                 report['controls'].append({'name': 'all-advertised-target-language-choices', 'status': 'passed',
                     'targets': len(caps['targets'])})
@@ -297,7 +300,8 @@ def main():
         require(all(sha256(ROOT / path) == digest for path, digest in report['harness'].items()),
                 'editor harness changed during qualification')
         for reference in references.values():
-            require(reference['path'].read_bytes() == reference['bytes'], 'native reference changed')
+            require(not reference['path'].is_symlink()
+                    and reference['path'].read_bytes() == reference['bytes'], 'native reference changed')
         for cell in report['downloads']:
             artifact = args.output / cell['artifact']['path']
             require(artifact.stat().st_size == cell['artifact']['bytes']

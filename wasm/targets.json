@@ -258,7 +258,8 @@
       "unsupportedLanguages": {
         "pascal": "Native VideoCore IV runtime has unresolved Pascal trap helpers.",
         "modula2": "Native VideoCore IV runtime has unresolved Modula-2 runtime helpers."
-      }
+      },
+      "note": "VideoCore IV GPU image, with C and ACK BASIC. Pascal and Modula-2 runtime helpers remain unavailable."
     },
     "stc12": {
       "label": "STC12 8051",
@@ -315,7 +316,8 @@
       "limitations": [
         "C console-library programs can exceed the 8 KiB code limit; qualification uses integer/control-flow fixtures without console output.",
         "A linked image does not establish available stack/heap or physical-board operation."
-      ]
+      ],
+      "note": "8 KiB code limit: the C example uses integer operations without console output; larger library programs may not fit. Modula-2 and BASIC are unavailable."
     },
     "stc89": {
       "label": "STC89C52RC 8051",
@@ -340,7 +342,8 @@
       "limitations": [
         "C console-library programs can exceed the 8 KiB code limit; qualification uses integer/control-flow fixtures without console output.",
         "A linked image does not establish available stack/heap or physical-board operation."
-      ]
+      ],
+      "note": "8 KiB code limit: the C example uses integer operations without console output; larger library programs may not fit. Modula-2 and BASIC are unavailable."
     },
     "z80bench": {
       "label": "Z80 benchmark ROM (8080 instructions)",
