@@ -213,14 +213,18 @@ The main route. Split into small, separately reviewable steps.
   are lowered to direct SFR `MOV`/`SETB`/`CLR`; per-part headers define named
   macros over that range. Interrupts: platform vector table dispatches to
   fixed-name C functions with full register save. DoD: headers generated (not
-  hand-written) from the same datasheet facts the SDCC shims use; a fixture
-  per mechanism at level 3; an interrupt-driven timer fixture at level 5.
+  hand-written) from the same datasheet facts the SDCC shims use; vectors at
+  `0x03 + 8·N` as SDCC places them (PCA at `0x3B`), with Timer 0, UART and
+  PCA sources; a fixture per mechanism at level 3; an interrupt-driven timer
+  fixture at level 5.
 - **M3.5 Platform** `plat/stc12`: `boot.s` (SP, xdata clear, data init from
   code, `_main`), linker layout, Intel HEX output, `libsys` UART console.
   DoD: blink at level 5; HEX loads in the existing flashing tools unchanged.
 - **M3.6 Remaining parts**: `stc15`, `stc89`, generic `mcs51`; memory sizes
-  per part, a reduced profile for 256-byte xdata parts. DoD: per part, a
-  fixture at level 3; at least one level-5 result per family.
+  per part, a reduced profile for 256-byte xdata parts. DoD: one part table
+  agreed with stc-compiler, the lab and brickwright (they differ today), and
+  used by every ACK platform; per part, a fixture at level 3; at least one
+  level-5 result per family.
 - **M3.7 Constants in flash**: a library read path (`code_read8/16`,
   string helpers) for tables in code memory. DoD: lookup-table fixture at
   level 4.
@@ -247,9 +251,11 @@ DOS/CP-M matrix in BRICKWRIGHT-PLAN.
   converter. DoD: the documented subset assembles to the same bytes as
   sdas8051 for a fixture set.
 - **M5.2 Listings and symbols**: `as` listing with addresses and bytes; `led`
-  symbol map. DoD: a parser in stc-compiler yields the same artifact shape as
-  its SDCC `.rst`/`.cdb` parsers for a fixture; disassembly view and debugger
-  work on an ACK build.
+  symbol map. DoD: ACK builds yield the listing `{asm, lineMap, format, v:1}`
+  and the spec-004 symbols JSON (including `bw_ms`, `<task>_state`,
+  `<task>_until`) that the SDCC route produces for the same pseudocode
+  fixture; emu8051-stc and ucsim-stc load them; the debugger steps an ACK
+  build.
 - **M5.3 Keil C51 input**: the Keil translator gets an ACK output mode using
   the M3.4 convention instead of SDCC keywords. DoD: translator test suite
   passes in both modes; compile-success rate on a Keil benchmark reported
@@ -265,10 +271,12 @@ Owned outside this repository; listed for sequencing.
 
 - M6.1 stc-compiler: optional `toolchain: "ack"` for 8051/Z80 targets with
   allowlisted language field, provenance in the response, SDCC remaining
-  the default. DoD: API tests + real-compiler tests; `/health` reports the
-  ACK identity.
+  the default. DoD: the same response shape (`success`, `base64`,
+  `errors[{line, message}]`, `log`, `toolchain`) plus a size report; API
+  tests + real-compiler tests; `/health` reports the ACK identity.
 - M6.2 Brickwright: route labels and readiness generated from capability
-  data; a route enabled only at level 5.
+  data; a browser ACK build (M5.4) returns the same result shape as the
+  sdcc-wasm path; a route enabled only at level 5.
 
 ## Cross-repository responsibilities
 
