@@ -1,7 +1,7 @@
 /* Compare actual native and wasm32 Occam frontends, including failed inputs. */
 import {createHash} from 'node:crypto';
 import {mkdir, readFile, writeFile} from 'node:fs/promises';
-import {resolve, sep} from 'node:path';
+import {dirname, resolve, sep} from 'node:path';
 import {spawnSync} from 'node:child_process';
 import {fileURLToPath, pathToFileURL} from 'node:url';
 import {isMainThread, parentPort, Worker, workerData} from 'node:worker_threads';
@@ -11,10 +11,12 @@ const check = (condition, message) => { if (!condition) throw new Error(message)
 const CLI = ['-Vw4p4l4', 'input.ocm'];
 const TIMEOUT_MS = 15000;
 const OUTPUT_LIMIT = 1024 * 1024;
+const commandFor = (fixture, host) => [...(fixture[host + 'Flags'] ?? []),
+    CLI[0], fixture.sourceName ?? CLI[1]];
 
 async function stage() {
     const {fixture, moduleURL, wasmBytes} = workerData;
-    const input = new TextEncoder().encode(fixture.source);
+    const input = new TextEncoder().encode(fixture.wasmSource ?? fixture.source);
     const stdout = [], stderr = [];
     let position = 0, captured = 0, aborted = false, exitCode = null, crash = null;
     const capture = destination => byte => {
@@ -36,7 +38,7 @@ async function stage() {
                 instance.FS.writeFile('input.ocm', input);
             }],
         });
-        try { exitCode = module.callMain(CLI); }
+        try { exitCode = module.callMain(commandFor(fixture, 'wasm')); }
         catch (error) {
             if (error?.name === 'ExitStatus' && Number.isInteger(error.status)) exitCode = error.status;
             else throw error;
@@ -90,11 +92,51 @@ async function main() {
     const wasmPath = resolve(packagePath, 'stage-occam.wasm');
     const modulePath = resolve(packagePath, 'stage-occam.mjs');
     const source = name => readFile(new URL(name, import.meta.url), 'utf8');
+    const inputs = new Map();
+    const snapshot = async path => {
+        const bytes = await readFile(path); inputs.set(path, hash(bytes)); return bytes;
+    };
+    const nativeRoot = dirname(dirname(dirname(args['--native-occam'])));
+    const cppPath = resolve(nativeRoot, 'lib/ack/cpp.ansi');
+    const includePath = resolve(nativeRoot, 'share/ack/include/occam/dec.ocm');
+    const canonicalSource = await source('../occam/channels.ocm');
+    const cppDirectory = resolve(output, 'canonical-preprocessing');
+    await mkdir(cppDirectory, {recursive: true});
+    await writeFile(resolve(cppDirectory, 'input.ocm'), canonicalSource);
+    const cppCommand = ['-I' + dirname(includePath), 'input.ocm'];
+    const cppSha256 = hash(await snapshot(cppPath));
+    const includeSha256 = hash(await snapshot(includePath));
+    const cpp = spawnSync(cppPath, cppCommand, {cwd: cppDirectory, timeout: TIMEOUT_MS,
+        killSignal: 'SIGKILL', maxBuffer: OUTPUT_LIMIT});
+    check(!cpp.error && !cpp.signal && cpp.status === 0 && cpp.stderr?.length === 0,
+        'Canonical Occam preprocessing failed: ' + (cpp.error?.message ?? cpp.stderr?.toString()));
+    const preprocessed = cpp.stdout.toString();
+    check(preprocessed.includes('"' + includePath + '"'), 'Canonical CPP output omitted installed dec.ocm');
+    // The full driver uses host installation paths and /ack in Wasm. Change
+    // only CPP line-marker paths, preserving every token and user filename.
+    const wasmPreprocessed = preprocessed.replace(/^(#\s+\d+\s+")([^"\n]+)("[^\n]*)$/gm,
+        (_, before, path, after) => before + (path.startsWith(nativeRoot + '/')
+            ? '/ack/' + path.slice(nativeRoot.length + 1) : path) + after);
+    check(wasmPreprocessed !== preprocessed && wasmPreprocessed.includes('"/ack/share/ack/include/occam/dec.ocm"'),
+        'Canonical Wasm CPP path derivation did not apply');
+    const preprocessor = {command: [cppPath, ...cppCommand], sourceSha256: hash(canonicalSource),
+        binarySha256: cppSha256, includeSha256,
+        nativeOutputSha256: hash(preprocessed), wasmOutputSha256: hash(wasmPreprocessed)};
     const cases = [
         {id: 'hello', source: await source('../occam/hello.ocm')},
         {id: 'signed-width-boundaries', source: await source('./occam/frontend-integers.ocm')},
         {id: 'arrays-and-strings', source: await source('../occam/arrays.ocm')},
         {id: 'nested-par-alt-channels', source: await source('./occam/frontend-channels.ocm')},
+        ...[false, true].map(trailing => ({id: 'canonical-preprocessed-channels' + (trailing ? '-trailing-prefix' : ''),
+            source: preprocessed, wasmSource: wasmPreprocessed,
+            nativeFlags: ['-R' + nativeRoot + (trailing ? '/' : '')],
+            wasmFlags: ['-R/ack' + (trailing ? '/' : '')],
+            emittedNames: ['share/ack/include/occam/dec.ocm', 'input.ocm'],
+            excludedNames: [nativeRoot + '/', '/ack/share/ack/']})),
+        {id: 'installation-prefix-boundary', source: 'output ! \'B\'\n', sourceName: '/ackother/user.ocm',
+            nativeFlags: ['-R/ack'], wasmFlags: ['-R/ack'], emittedNames: ['/ackother/user.ocm']},
+        {id: 'relative-user-source-path', source: 'output ! \'U\'\n', sourceName: 'nested/source.ocm',
+            nativeFlags: ['-R/ack'], wasmFlags: ['-R/ack'], emittedNames: ['nested/source.ocm']},
         {id: 'leading-zero-boundaries', source: 'var minimum, maximum:\nseq\n'
             + '    minimum:=-0002147483648\n    maximum:=0002147483647\n'
             + '    output ! minimum; maximum; #00000000ffffffff\n'},
@@ -113,11 +155,7 @@ async function main() {
     const report = {schemaVersion: 1, status: 'failed', scope: 'Native/wasm32 Occam frontend compact-EM byte '
         + 'equality and normal diagnostic rejection; target execution is qualified separately.',
         node: process.version, command: ['em_occam', ...CLI], timeoutMs: TIMEOUT_MS,
-        outputLimitBytes: OUTPUT_LIMIT, cases: []};
-    const inputs = new Map();
-    const snapshot = async path => {
-        const bytes = await readFile(path); inputs.set(path, hash(bytes)); return bytes;
-    };
+        outputLimitBytes: OUTPUT_LIMIT, preprocessor, cases: []};
     try {
         const wasm = await snapshot(wasmPath), module = await snapshot(modulePath);
         report.nativeFrontendSha256 = hash(await snapshot(args['--native-occam']));
@@ -143,7 +181,9 @@ async function main() {
             const directory = resolve(output, fixture.id);
             await mkdir(directory, {recursive: true});
             await writeFile(resolve(directory, 'input.ocm'), fixture.source);
-            const native = spawnSync(args['--native-occam'], CLI, {cwd: directory, input: fixture.source,
+            if (fixture.wasmSource) await writeFile(resolve(directory, 'wasm-input.ocm'), fixture.wasmSource);
+            const nativeCommand = commandFor(fixture, 'native');
+            const native = spawnSync(args['--native-occam'], nativeCommand, {cwd: directory, input: fixture.source,
                 timeout: TIMEOUT_MS, killSignal: 'SIGKILL', maxBuffer: OUTPUT_LIMIT});
             const hosted = await boundedStage({fixture, wasmBytes: wasm, moduleURL: pathToFileURL(modulePath).href});
             const nativeOutput = native.stdout ?? Buffer.alloc(0), hostedOutput = Buffer.from(hosted.stdout ?? []);
@@ -156,13 +196,17 @@ async function main() {
                 && Number.isInteger(hosted.exitCode)
                 && !/out of memory|aborted|unreachable|runtimeerror|internal error/i.test(wasmDiagnostics);
             const same = nativeOutput.equals(hostedOutput);
+            const namesPreserved = (fixture.emittedNames ?? []).every(name => nativeOutput.includes(Buffer.from(name)))
+                && (fixture.excludedNames ?? []).every(name => !nativeOutput.includes(Buffer.from(name)));
             const passed = healthy && (fixture.diagnostic
                 ? native.status > 0 && native.status < 128 && hosted.exitCode > 0 && hosted.exitCode < 128
                     && nativeDiagnostics.includes(fixture.diagnostic) && wasmDiagnostics.includes(fixture.diagnostic)
-                : native.status === 0 && hosted.exitCode === 0 && nativeOutput.length > 0 && same
+                : native.status === 0 && hosted.exitCode === 0 && nativeOutput.length > 0 && same && namesPreserved
                     && nativeDiagnostics === '' && wasmDiagnostics === '');
             report.cases.push({id: fixture.id, passed, rejected: !!fixture.diagnostic,
                 source: fixture.source, sourceSha256: hash(fixture.source), expectedDiagnostic: fixture.diagnostic,
+                wasmSourceSha256: hash(fixture.wasmSource ?? fixture.source),
+                nativeCommand, wasmCommand: commandFor(fixture, 'wasm'), namesPreserved,
                 nativeExit: native.status, nativeSignal: native.signal, nativeError: native.error?.message,
                 nativeStderr: nativeDiagnostics, wasmExit: hosted.exitCode, wasmCrash: hosted.crash,
                 wasmAborted: hosted.aborted, wasmTimedOut: hosted.timedOut, wasmOutputLimited: hosted.outputLimited,

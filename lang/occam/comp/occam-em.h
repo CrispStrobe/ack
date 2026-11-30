@@ -96,3 +96,4 @@ void par_end(void);
 void resumenext(void);
 void no_deadlock(void);
 extern int Lflag;
+extern char *file_prefix;

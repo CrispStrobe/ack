@@ -22,6 +22,7 @@
 
 int wz = 4, pz = 4, vz = 4;
 int Lflag;
+char *file_prefix;
 static int Lab=0;
 
 
@@ -435,8 +436,17 @@ static void do_fil(struct ftree *f)
 {
 	if (Lflag) return;
 	if (f->lab==0) {
+		const char *name=f->file;
+		if (file_prefix) {
+			size_t length=strlen(file_prefix);
+			while (length>1 && file_prefix[length-1]=='/') length--;
+			/* Strip only a complete installation directory. User source
+			 * paths, diagnostics, and include identity remain unchanged. */
+			if (strncmp(name, file_prefix, length)==0 && name[length]=='/')
+				name+=length+1;
+		}
 		dot_label(new_dot_label(&f->lab));
-		C_rom_scon(f->file, (arith) (strlen(f->file)+1));
+		C_rom_scon(name, (arith) (strlen(name)+1));
 	}
 	C_fil_dlb((label) f->lab, (arith) 0);
 }

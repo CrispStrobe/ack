@@ -136,7 +136,7 @@ name ocm
 	program {EM}/lib/ack/em_occam
 	mapflag -L OCM_F={OCM_F?} -L
 	mapflag -V* OCM_F={OCM_F?} -V*
-	args -Vw{w}p{p}l{l} {OCM_F?} {SOURCE}
+	args -Vw{w}p{p}l{l} -R{EM} {OCM_F?} {SOURCE}
 	stdin
 	stdout
 	rts .ocm

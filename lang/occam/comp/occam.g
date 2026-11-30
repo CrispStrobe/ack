@@ -923,6 +923,10 @@ val_expr(struct expr** e;)
             case 'L': /* no fil/lin */
                 Lflag++;
                 break;
+            case 'R': /* installation prefix for emitted file names only */
+                if (!*text) fatal("-R needs an installation directory");
+                file_prefix=text;
+                break;
             case 'V': /* set object sizes and alignment requirements	*/
             {
                 arith size, align;
