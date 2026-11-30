@@ -95,7 +95,10 @@ void data_float(const char* data, size_t size, bool is_ro)
 	emit_header_aligned(is_ro ? SECTION_ROM : SECTION_DATA, alignment);
     assert((size == 4) || (size == 8));
 	if (!had_pending)
-		align_to(alignment);
+		/* The frontend has already laid out an aggregate's fields and
+		 * padding. Aligning an interior double to its size can change
+		 * those offsets when the enclosing label is only word-aligned. */
+		align_to_word();
 
     /* Keep canonical inf/nan strings in the floating operand grammar;
      * unquoted alphabetic names remain ordinary assembler identifiers. */

@@ -29,6 +29,15 @@ jobs:
       run: python3 -m pip install --target .obj/python-deps libconf==2.0.1 z80==1.2.0 stcgal==1.10
     - name: make
       run: make
+    - name: Check MIPS aggregate initializer layout
+      run: python3 tests/mips/check-data-layout.py --ack .obj/staging/bin/ack --runner qemu-mipsel
+    - name: Preserve MIPS aggregate layout regression
+      if: always()
+      uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+      with:
+        name: ack-mips-data-layout-${{ github.sha }}
+        path: .obj/mips-data-layout/
+        if-no-files-found: warn
     - name: Check large archive member lists
       run: python3 tests/archiver/member-list.py --runner qemu-i386
     - name: Check optimizer binary library output
