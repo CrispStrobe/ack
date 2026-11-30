@@ -6,10 +6,11 @@ EM intermediate representation, optimizers, machine-code generators, linker
 tools, and target runtimes. This repository actively maintains and extends the
 [original Amsterdam Compiler Kit](https://github.com/davidgiven/ack).
 
-**Available today:** native compiler builds, compilation and linking for
-selected Linux, DOS, and CP/M targets, output-checked execution on Linux/i386
-and Linux/m68k, regression-tested compiler/runtime repairs, and downloadable
-CI-built packages. Browser-hosted compilation, WebAssembly application output,
+**Available today:** build definitions for 14 target platforms, native
+compiler builds and selected target linking, output-checked execution on
+Linux/i386 and Linux/m68k, regression-tested compiler/runtime repairs, and
+downloadable CI-built packages. See the platform inventory and exact
+qualification levels below. Browser-hosted compilation, WebAssembly application output,
 and new MCU support are **not shipped features**.
 
 **Start here:** [development plan](PLAN.md) · [documentation index](doc/README.md)
@@ -39,6 +40,50 @@ and new MCU support are **not shipped features**.
   compiler controls, artifact hashes, source/fixture identities, and retained
   diagnostic evidence. Compilation, linking, execution, and checked output
   are recorded separately.
+
+### Platform target inventory
+
+ACK has **14 configured target platforms**, not just the four in the
+qualification table below. Each has a platform build definition under
+`plat/<name>/build.py`; the normal `Makefile` uses `PLATS = all` and
+the example build includes target-specific programs. Platform descriptions
+and successful example builds are **not** by themselves proof that every
+language, runtime function, or generated executable works on hardware.
+
+| `ack -m...` target | Intended output / machine |
+| --- | --- |
+| `cpm` | Intel 8080 CP/M `.COM` program |
+| `em22` | EM22 bytecode file; historical EM execution tooling is not a qualified current runtime |
+| `linux386` | i386 Linux ELF executable |
+| `linux68k` | Motorola 68020 Linux ELF executable |
+| `linuxmips` | Little-endian MIPS32r2 Linux ELF executable |
+| `linuxppc` | PowerPC Linux ELF executable |
+| `minix68k` | Motorola 68000 Minix executable |
+| `msdos386` | i386 MS-DOS DPMI `.EXE` executable |
+| `msdos86` | Intel 8086 MS-DOS `.COM` program |
+| `osx386` | i386 Mac OS X Mach-O executable |
+| `osxppc` | PowerPC Mac OS X Mach-O executable |
+| `pc86` | Bootable 8086 PC floppy-disk image |
+| `pdpv7` | PDP-11 Version 7 Unix binary |
+| `rpi` | Raspberry Pi **VideoCore IV GPU** code, *not* ARM or RP2040 firmware |
+
+The build's [example matrix](examples/build.py) includes C, Pascal,
+Modula-2 and BASIC examples for most targets, but individual language
+support varies: `rpi` examples are C-only, and `em22` excludes Pascal
+because of a library conflict. The inherited per-platform test selection
+also covers `cpm`, `linux68k`, `linuxppc` and `pc86`; this is different
+from the four-route *extracted package* test described next.
+
+`PLATS = all` includes the 14 configured platforms on non-Windows hosts;
+the build intentionally omits `cpm` on Windows. Some other directories
+under `plat/` contain shared support or historical experiments rather than
+independent configured targets (for example `qemuppc` lacks a `build.py`).
+
+See the [historical platform inventory](README),
+[platform-specific notes](doc/README.md#targets-and-execution) and
+[examples/build.py](examples/build.py) before selecting a toolchain route.
+The future capability catalog will distinguish buildable, compile-qualified
+and execution-qualified combinations.
 
 ### Verified compiler routes
 
@@ -77,9 +122,10 @@ has not been installation-tested, and macOS package relocation has not been
 qualified.** A passing host build is not a guarantee of working programs on
 every target. See [release and package qualification](doc/RELEASING.md).
 
-The inherited [historical README](README) lists additional targets and
-platforms. The presence of a backend, platform directory, or historical branch
-does not by itself establish a working application route.
+The inherited [historical README](README) describes additional platform
+constraints and historical interfaces. The presence of a backend, platform
+directory, or historical branch does not by itself establish a working
+application route.
 
 ## Build on Linux
 
