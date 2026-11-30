@@ -8,7 +8,7 @@
 ! Frames, loads and stores, calls. A frame is [args][saved LB, saved
 ! hardware SP][locals]; LB points at the saved LB.
 
-.define .pro, .retn, .ret2, .ret4, .lfrn, .lfr2, .lfr4, .asp, .asp2, .asp4
+.define .pro, .retn, .ret2, .ret4, .lfrn, .lfr2, .lfr4, .asp, .asp2, .asp4, .asp6, .aspa
 .define .lol, .stl, .ldl, .sdl, .lal, .lil, .sil, .loe, .ste, .lde, .sde
 .define .lof, .stf, .ldf, .sdf, .adp, .inl, .del, .ine, .dee, .zrl, .zre
 .define .inc, .dec, .lor0, .lor1, .lor2, .str0, .str1, .str2
@@ -142,7 +142,11 @@
 	ret
 
 ! SP += DPTR.
-! SP += 2 or 4: one LCALL instead of MOV DPTR + LCALL after most calls.
+! SP += 2, 4 or 6: one LCALL instead of MOV DPTR + LCALL after most
+! calls; SP += A (.aspa) for other sizes below 256.
+.asp6:
+	mov a,#6
+	sjmp .aspa
 .asp2:
 	mov a,#2
 	sjmp .aspa

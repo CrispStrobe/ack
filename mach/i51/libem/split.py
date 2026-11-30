@@ -103,8 +103,27 @@ def split(lines):
 
 
 def join_short(pieces):
-    """Merge the pieces between a conditional short branch and its target;
-    an SJMP to another piece becomes an LJMP instead."""
+    """Merge the pieces between a short branch and its target. An SJMP to
+    a piece that is not next to its own becomes an LJMP instead: one byte
+    more, but it works across objects, so what lies in between is not
+    linked along. (Into the next or previous piece, merging costs less.)"""
+    where = {}
+    for i, (_, body) in enumerate(pieces):
+        for l in body:
+            m = LABEL.match(l)
+            if m:
+                where[m.group(1)] = i
+    for i, (_, body) in enumerate(pieces):
+        for k, l in enumerate(body):
+            c = code(l)
+            m = LABEL.match(c)
+            if m:
+                c = code(c[m.end():])
+            if not c or c.split()[0].lower() != "sjmp":
+                continue
+            j = where.get(c.split()[-1])
+            if j is not None and abs(i - j) > 1:
+                body[k] = re.sub(r"\bsjmp\b", "ljmp", l, count=1, flags=re.I)
     while True:
         where = {}
         for i, (_, body) in enumerate(pieces):
@@ -124,13 +143,6 @@ def join_short(pieces):
                 target = c.split(",")[-1].split()[-1]
                 j = where.get(target)
                 if j is not None and j != i:
-                    if c.split()[0].lower() == "sjmp":
-                        # An unconditional jump into another routine: one
-                        # byte more as LJMP, which works across objects,
-                        # instead of linking everything in between.
-                        k = body.index(l)
-                        body[k] = re.sub(r"\bsjmp\b", "ljmp", l, count=1, flags=re.I)
-                        continue
                     span = (min(i, j), max(i, j))
                     break
             if span:
