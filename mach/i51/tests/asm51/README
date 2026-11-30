@@ -1,0 +1,23 @@
+Intel ASM51 / Keil A51 fixtures for scripts/asm51toack.py (I51-PLAN M5.1)
+==========================================================================
+
+8051 teaching and experiment programs, unchanged except that blanks in
+file and directory names are underscores. Each source has the image
+ASEM-51 V1.3 (an Intel ASM51-compatible assembler) makes of it beside it
+(.hex); scripts/test-asm51toack.py requires ACK to give the same bytes.
+
+  akshitanchan/  27 programs, https://github.com/akshitanchan/8051-assembly-codes
+                 at 39a795c4c23a2348639019f72a555ba7f13a9fe6
+                 MIT License, Copyright (c) 2023 Akshit Anchan (LICENSE)
+  asterix/       39 programs, https://github.com/asterix/8051-Experiments
+                 at c2b949a602812993096ceb0743d1c870d1286c79
+                 MIT/X11 License, Copyright (C) 2007-2016 Vaibhav Desai
+                 (LICENSE). The repository's Assembler/ also holds three
+                 sample files of ASEM-51 itself, under its author's own
+                 terms; they are not included.
+
+These are the programs of those two repositories that ASEM-51 assembles
+without an error and that ACK assembles to the same bytes. Of the rest
+that ASEM-51 assembles, two have ORG areas that overlap (ASEM-51 lets the
+later bytes win; asm51toack refuses) and one uses T2MOD, an AT89C52
+register outside the 8052 set.
