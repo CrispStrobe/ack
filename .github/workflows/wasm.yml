@@ -15,6 +15,7 @@ on:
       - 'scripts/test-mcg-conversions.py'
       - 'scripts/test-mips-frexp.py'
       - 'scripts/test-i386-inn.py'
+      - 'scripts/test-i386-frame.py'
       - 'scripts/test-occam-runtime.py'
       - 'scripts/test-smallboard-runtime.py'
       - 'scripts/test-pascal-writes.py'
@@ -51,6 +52,7 @@ on:
       - 'scripts/test-mcg-conversions.py'
       - 'scripts/test-mips-frexp.py'
       - 'scripts/test-i386-inn.py'
+      - 'scripts/test-i386-frame.py'
       - 'scripts/test-occam-runtime.py'
       - 'scripts/test-smallboard-runtime.py'
       - 'scripts/test-pascal-writes.py'
@@ -169,6 +171,10 @@ jobs:
         run: >-
           python3 scripts/test-i386-inn.py --staging .obj/wasm/native/staging
           --output .obj/wasm/i386-inn
+      - name: Preserve cached local-frame values across i386 STR 0
+        run: >-
+          python3 scripts/test-i386-frame.py --staging .obj/wasm/native/staging
+          --output .obj/wasm/i386-frame
       - name: Execute VideoCore IV helper bytes and check language links
         run: >-
           python3 scripts/test-vc4-runtime.py
@@ -310,6 +316,7 @@ jobs:
             .obj/wasm/mcg-conversions/
             .obj/wasm/mips-frexp/
             .obj/wasm/i386-inn/
+            .obj/wasm/i386-frame/
             .obj/wasm/occam-runtime/
             .obj/wasm/occam-host/
             .obj/wasm-build.log

@@ -87,6 +87,7 @@ jobs:
           python3 scripts/test-occam-runtime.py --staging .obj/staging --target "$target" --output ".obj/occam-runtime/$target"
         done
         python3 scripts/test-i386-inn.py --staging .obj/staging --output .obj/i386-inn
+        python3 scripts/test-i386-frame.py --staging .obj/staging --output .obj/i386-frame
     - name: Preserve restored runtime qualification
       if: always()
       uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
@@ -99,6 +100,7 @@ jobs:
           .obj/mcg-conversions/
           .obj/mips-frexp/
           .obj/i386-inn/
+          .obj/i386-frame/
           .obj/occam-runtime/
         if-no-files-found: warn
     - name: z80bench and emvm parity (ACK, SDCC, em22 on the host and on an STC12)
