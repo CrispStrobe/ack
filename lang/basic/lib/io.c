@@ -108,3 +108,17 @@ void _spc(int x)
 	while (x-- > 0)
 		_out(" ");
 }
+
+String* _inkey(void)
+{
+	int c;
+	char buf[2];
+
+	fflush(_chanwr);
+	c = fgetc(stdin);
+	if (c == EOF)
+		return _newstr("");
+	buf[0] = (char)c;
+	buf[1] = 0;
+	return _newstr(buf);
+}

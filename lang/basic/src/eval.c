@@ -396,7 +396,7 @@ int loaddbl(char* value)
 
 	index=genlabel();
 	C_df_dlb((label)index);
-	C_bss_fcon((arith)BEMFLTSIZE,value,(arith)BEMFLTSIZE,1);
+	C_rom_fcon(value,(arith)BEMFLTSIZE);
 	C_lae_dlb((label)index,(arith)0);
 	C_loi((arith)BEMFLTSIZE);
 	return(DOUBLETYPE);
