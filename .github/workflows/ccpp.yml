@@ -29,6 +29,15 @@ jobs:
       run: python3 -m pip install --target .obj/python-deps libconf==2.0.1 z80==1.2.0 stcgal==1.10
     - name: make
       run: make
+    - name: Check MIPS aggregate initializer layout
+      run: python3 tests/mips/check-data-layout.py --ack .obj/staging/bin/ack --runner qemu-mipsel
+    - name: Preserve MIPS aggregate layout regression
+      if: always()
+      uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+      with:
+        name: ack-mips-data-layout-${{ github.sha }}
+        path: .obj/mips-data-layout/
+        if-no-files-found: warn
     - name: Check large archive member lists
       run: python3 tests/archiver/member-list.py --runner qemu-i386
     - name: Check optimizer binary library output
@@ -110,9 +119,17 @@ jobs:
     - name: Blink in bw-board's circuit model (LED on P1.0)
       run: |
         echo '{"type":"commonjs"}' > .obj/emu8051-stc/build/package.json
+        task_ack_root=$PWD
+        mkdir -p .obj/i51-circuit
         for p in "stc12 stc12c5a60s2 1000" "stc15 stc15f2k60s2 1000" "stc89 stc89c52rc 80" "stc15w stc15w408as 1000" "mcs51 stc89c52rc 80"; do
           set -- $p
-          ACKDIR=$PWD/.obj/staging .obj/staging/bin/ack -m$1 -O -DDELAY=$3 -o .obj/blink-$1.ihx mach/i51/examples/blink.c
+          # ACK writes intermediate objects in its working directory, even
+          # when the final output has a path. Keep them below .obj so the
+          # subsequent package gate can require an unchanged source tree.
+          (
+            cd "$task_ack_root/.obj/i51-circuit"
+            ACKDIR="$task_ack_root/.obj/staging" "$task_ack_root/.obj/staging/bin/ack" -m$1 -O -DDELAY=$3 -o "$task_ack_root/.obj/blink-$1.ihx" "$task_ack_root/mach/i51/examples/blink.c"
+          )
           node scripts/i51-circuit.mjs --bw-board .obj/bw-board --emu8051 .obj/emu8051-stc/build/emu8051.js --hex .obj/blink-$1.ihx --part $2 --ms 300
         done
     - name: Upload z80bench parity receipt

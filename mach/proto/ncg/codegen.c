@@ -486,8 +486,19 @@ unsigned codegen(byte* codep, int ply, int toplevel, unsigned costlimit, int for
 					}
 #endif
 					ntup = tup->p_next;
-					for (i = 0, t = 0; i < nregneeded && t < mincost; i++)
-						t += docoerc(regtp[i], regcp[i], ply, false, tup->p_rar[i]);
+					{
+						int sh0 = stackheight;
+						for (i = 0, t = 0; i < nregneeded && t < mincost; i++)
+						{
+							int idx = (int)(regtp[i] - fakestack) - (sh0 - stackheight);
+							if (idx < 0 || idx >= stackheight)
+							{
+								t = mincost;
+								break;
+							}
+							t += docoerc(&fakestack[idx], regcp[i], ply, false, tup->p_rar[i]);
+						}
+					}
 #ifndef NDEBUG
 					if (Debug > 1)
 						fprintf(stderr, "cost after coercions: %u\n", t);
@@ -539,8 +550,15 @@ unsigned codegen(byte* codep, int ply, int toplevel, unsigned costlimit, int for
 					stackheight -= stackpad;
 					BROKE();
 				}
-				for (i = 0; i < nregneeded; i++)
-					totalcost += docoerc(regtp[i], regcp[i], ply, toplevel, besttup->p_rar[i]);
+				{
+					int sh0 = stackheight;
+					for (i = 0; i < nregneeded; i++)
+					{
+						int idx = (int)(regtp[i] - fakestack) - (sh0 - stackheight);
+						assert(idx >= 0 && idx < stackheight);
+						totalcost += docoerc(&fakestack[idx], regcp[i], ply, toplevel, besttup->p_rar[i]);
+					}
+				}
 				assert(totalcost <= costlimit);
 				myfree((string)besttup);
 				break;

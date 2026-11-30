@@ -326,7 +326,11 @@ def main():
     native_versions = native_tool_versions(native_command)
     commands = rebuild_stages(dependency_closure(read_recipes()), emcc, output, args.jobs)
     filesystem_inventory = package_filesystem(output)
-    for name in ("ack.mjs", "runtime.mjs", "worker.mjs"):
+    # Keep the editor and its explicit offline installer beside the compiler.
+    # A host can serve this flat directory at any nested URL without rewriting
+    # imports or broadening the service worker's scope beyond this package.
+    for name in ("ack.mjs", "runtime.mjs", "worker.mjs", "offline.mjs",
+                 "offline-worker.js", "index.html", "editor.mjs"):
         shutil.copyfile(source / "wasm" / name, output / name)
     shutil.copyfile(source / "Copyright", output / "ACK-Copyright.txt")
     shutil.copyfile(Path(emcc).parent / "LICENSE", output / "Emscripten-LICENSE.txt")

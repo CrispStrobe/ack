@@ -145,9 +145,12 @@ PATTERNS
 		cost 8;
 
 	out:(double)reg = POP.D
-		emit "ldc1 %out, 0(sp)"
+		emit "lw at, 0(sp)"
+		emit "mtc1 at, %out"
+		emit "lw at, 4(sp)"
+		emit "mthc1 at, %out"
 		emit "addiu sp, sp, 8"
-		cost 8;
+		cost 20;
 
 	SETRET.I(in:(iret)reg)
 		emit "! setret.i"
@@ -264,102 +267,113 @@ PATTERNS
 		cost 8;
 
 	STORE.D(addr:address, value:(double)reg)
-		emit "sdc1 %value, %addr"
-		cost 4;
-
-    STORE.D(label:LABEL.I, value:(double)reg)
-        emit "lui at, ha16[$label]"
-        emit "sdc1 %value, lo16[$label] (at)"
-		cost 8;
+		emit "mfc1 at, %value"
+		emit "sw at, 0+%addr"
+		emit "mfhc1 at, %value"
+		emit "sw at, 4+%addr"
+		cost 16;
 
     /* Loads */
 
 	out:(int)reg = LOAD.I(in:LOCAL.I)
-		emit "li r2, $in"
-		emit "addu r2, fp, r2"
-		emit "lw %out, 0(r2)"
+		emit "li at, $in"
+		emit "addu at, fp, at"
+		emit "lw %out, 0(at)"
 		cost 12;
 
 	out:(long)reg = LOAD.L(in:LOCAL.I)
-		emit "li r2, $in"
-		emit "addu r2, fp, r2"
-		emit "lw at, 0(r2)"
-		emit "lw %out.1, 4(r2)"
-		emit "mov %out.0, at"
+		emit "li at, $in"
+		emit "addu at, fp, at"
+		emit "lw %out.0, 0(at)"
+		emit "lw %out.1, 4(at)"
 		cost 16;
 
 	out:(int)ushort0 = LOADH.I(in:LOCAL.I)
-		emit "li r2, $in"
-		emit "addu r2, fp, r2"
-		emit "lhu %out, 0(r2)"
+		emit "li at, $in"
+		emit "addu at, fp, at"
+		emit "lhu %out, 0(at)"
 		cost 12;
 
 	out:(int)reg = EXTENDH.I(LOADH.I(in:LOCAL.I))
-		emit "li r2, $in"
-		emit "addu r2, fp, r2"
-		emit "lh %out, 0(r2)"
+		emit "li at, $in"
+		emit "addu at, fp, at"
+		emit "lh %out, 0(at)"
 		cost 12;
 
 	out:(int)ubyte0 = LOADB.I(in:LOCAL.I)
-		emit "li r2, $in"
-		emit "addu r2, fp, r2"
-		emit "lbu %out, 0(r2)"
+		emit "li at, $in"
+		emit "addu at, fp, at"
+		emit "lbu %out, 0(at)"
 		cost 12;
 
 	out:(int)reg = EXTENDB.I(LOADB.I(in:LOCAL.I))
-		emit "li r2, $in"
-		emit "addu r2, fp, r2"
-		emit "lb %out, 0(r2)"
+		emit "li at, $in"
+		emit "addu at, fp, at"
+		emit "lb %out, 0(at)"
 		cost 12;
 
 	out:(float)reg = LOAD.F(in:LOCAL.I)
-		emit "li r2, $in"
-		emit "addu r2, fp, r2"
-		emit "lwc1 %out, 0(r2)"
+		emit "li at, $in"
+		emit "addu at, fp, at"
+		emit "lwc1 %out, 0(at)"
 		cost 12;
 
 	out:(double)reg = LOAD.D(in:LOCAL.I)
-		emit "li r2, $in"
-		emit "addu r2, fp, r2"
-		emit "ldc1 %out, 0(r2)"
-		cost 12;
+		emit "addiu sp, sp, -4"
+		emit "sw r8, 0(sp)"
+		emit "li r8, $in"
+		emit "addu r8, fp, r8"
+		emit "lw at, 0(r8)"
+		emit "mtc1 at, %out"
+		emit "lw at, 4(r8)"
+		emit "mthc1 at, %out"
+		emit "lw r8, 0(sp)"
+		emit "addiu sp, sp, 4"
+		cost 40;
 
 	STORE.I(in:LOCAL.I, value:intregorzero)
-		emit "li r2, $in"
-		emit "addu r2, fp, r2"
-		emit "sw %value, 0(r2)"
+		emit "li at, $in"
+		emit "addu at, fp, at"
+		emit "sw %value, 0(at)"
 		cost 12;
 
 	STORE.L(in:LOCAL.I, value:(long)reg)
-		emit "li r2, $in"
-		emit "addu r2, fp, r2"
-		emit "sw %value.0, 0(r2)"
-		emit "sw %value.1, 4(r2)"
+		emit "li at, $in"
+		emit "addu at, fp, at"
+		emit "sw %value.0, 0(at)"
+		emit "sw %value.1, 4(at)"
 		cost 16;
 
 	STOREH.I(in:LOCAL.I, value:shortregorzero)
-		emit "li r2, $in"
-		emit "addu r2, fp, r2"
-		emit "sh %value, 0(r2)"
+		emit "li at, $in"
+		emit "addu at, fp, at"
+		emit "sh %value, 0(at)"
 		cost 12;
 
 	STOREB.I(in:LOCAL.I, value:byteregorzero)
-		emit "li r2, $in"
-		emit "addu r2, fp, r2"
-		emit "sb %value, 0(r2)"
+		emit "li at, $in"
+		emit "addu at, fp, at"
+		emit "sb %value, 0(at)"
 		cost 12;
 
 	STORE.F(in:LOCAL.I, value:(float)reg)
-		emit "li r2, $in"
-		emit "addu r2, fp, r2"
-		emit "swc1 %value, 0(r2)"
+		emit "li at, $in"
+		emit "addu at, fp, at"
+		emit "swc1 %value, 0(at)"
 		cost 12;
 
 	STORE.D(in:LOCAL.I, value:(double)reg)
-		emit "li r2, $in"
-		emit "addu r2, fp, r2"
-		emit "sdc1 %value, 0(r2)"
-		cost 12;
+		emit "addiu sp, sp, -4"
+		emit "sw r8, 0(sp)"
+		emit "li r8, $in"
+		emit "addu r8, fp, r8"
+		emit "mfc1 at, %value"
+		emit "sw at, 0(r8)"
+		emit "mfhc1 at, %value"
+		emit "sw at, 4(r8)"
+		emit "lw r8, 0(sp)"
+		emit "addiu sp, sp, 4"
+		cost 40;
 
 	out:(int)reg = LOAD.I(addr:address)
 		emit "lw %out, %addr"
@@ -425,13 +439,11 @@ PATTERNS
 		cost 8;
 
 	out:(double)reg = LOAD.D(addr:address)
-		emit "ldc1 %out, %addr"
-		cost 4;
-
-	out:(double)reg = LOAD.D(label:LABEL.I)
-		emit "lui at, ha16[$label]"
-        emit "ldc1 %out, lo16[$label] (at)"
-		cost 8;
+		emit "lw at, 0+%addr"
+		emit "mtc1 at, %out"
+		emit "lw at, 4+%addr"
+		emit "mthc1 at, %out"
+		cost 16;
 
     /* ubyte intrinsics */
 

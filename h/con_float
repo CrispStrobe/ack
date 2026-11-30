@@ -76,8 +76,7 @@ static void float_cst_fail(const char *message)
 }
 
 #ifndef USE_FLT
-static int float_cst(str, sz, buf) char *str, *buf;
-int sz;
+static int float_cst(char *str, int sz, char *buf)
 {
 	int i;
 	char* p;
