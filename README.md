@@ -44,7 +44,8 @@ non-manifest distribution files and 68 decoded target files match the separately
 qualified `bf7e6db1` CI package; the manifests preserve different source/build
 provenance, and the ZIP hashes differ. The report preserves the external PR #43
 merge before full native completion and the newer PR #48 source boundary.
-Full native CI and closing documentation gates remain pending.
+See [closing PR #52](https://github.com/CrispStrobe/ack/pull/52) for current
+full native CI and delivery status.
 Offline startup and
 mobile/webview qualification remain open. Historical C-only evidence remains
 bound to its original revisions in the [earlier report](doc/WASM-2026-11-30.md).
@@ -410,10 +411,10 @@ The [roadmap](PLAN.md) distinguishes completed work from future plans:
   complete Node/Chromium API suite from the narrower per-engine editor tests
   and records the verified downloaded Wasm package and local/CI content
   comparison. The report records PR #43's external merge while native gates
-  were pending and keeps newer PR #48 source qualification separate. Full
-  native CI and closing documentation gates remain pending.
-- **Current implementation priority:** finish the integrated source's required
-  CI and closing documentation gate, then complete the remaining
+  were pending and keeps newer PR #48 source qualification separate.
+  [Closing PR #52](https://github.com/CrispStrobe/ack/pull/52) tracks current
+  full native CI and delivery status.
+- **Next Wasm implementation work:** complete the remaining
   [Wasm application/browser qualification](doc/WASM.md), including disconnected
   startup and mobile or embedded webviews. The broader M3 milestone remains open.
 - **Planned or under research, not shipped:** browser EM execution or WebAssembly

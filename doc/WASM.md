@@ -22,8 +22,9 @@ qualification state, repairs and remaining boundaries. Integrated main `92e02dc9
 passes the complete 29-cell/62-control Node/Chromium API gate and the narrower
 Chromium/Firefox/WebKit editor gates. Its downloaded Wasm package is verified.
 It has its own source-bound qualification and verified download, separate from
-the earlier `bf7e6db1` implementation. Full native CI and closing documentation
-remain separate pending gates.
+the earlier `bf7e6db1` implementation. See
+[closing PR #52](https://github.com/CrispStrobe/ack/pull/52) for current full
+native CI and delivery status.
 
 ## Download and embed the compiler package
 
@@ -34,7 +35,8 @@ Artifacts section. Extract the outer Actions archive, then extract its inner
 `wasm/ack-wasm-cpm.zip` into an application asset directory. The
 [continuation report](WASM-LANGUAGES-2026-11-30.md) records the verified
 download/package identities and distinguishes this completed Wasm gate from
-the still-pending full native CI and closing documentation. This download
+the full native CI and closing delivery status tracked in
+[PR #52](https://github.com/CrispStrobe/ack/pull/52). This download
 is bound to integrated main `92e02dc9`; the report preserves the earlier
 implementation package separately. The inner compiler ZIP
 is **949,595 bytes**, SHA-256

@@ -10,8 +10,9 @@ comparisons and 62 API controls per JavaScript host. Separate Chromium,
 Firefox and WebKit editor gates pass 21 checked downloads in total. The
 18 CP/M file controls and both EM optimizers' binary-output regressions also
 pass in that Wasm workflow. PR #43 was merged externally before the remaining
-native gates completed; PR #48 then created a newer source boundary. Full
-native CI and closing delivery gates remain pending. The
+native gates completed; PR #48 then created a newer source boundary.
+[Closing PR #52](https://github.com/CrispStrobe/ack/pull/52) tracks current
+full native CI and delivery status. The
 [final qualification record](#final-qualification-record) preserves the
 `bf7e6db1` results, and [integrated results](#integrated-results) records the
 actual merge timing and separate current-main verification.
@@ -209,7 +210,8 @@ binds the candidate, actual checkout and computed current-main merge trees.
 The archive contains the optimizer outputs, not the Windows source checkout
 or staged executables, so download verification cannot independently
 recompute those source/tool inventories. This completes the scoped actual
-Windows repair gate; full native CI and closing documentation remain pending.
+Windows repair gate. Current full native CI and closing delivery status is
+tracked in [PR #52](https://github.com/CrispStrobe/ack/pull/52).
 
 ### Stable build-input enumeration
 
@@ -323,8 +325,10 @@ The [local preservation index](audit/2026-11-30/wasm-languages/final/local/index
 records that source, every retained local receipt/log hash and the package
 identity. The [remote preservation index](audit/2026-11-30/wasm-languages/final/remote-ci/index.json)
 binds the independently downloaded artifact and its successful Wasm records to
-the same source. Full native CI and closing documentation remain separate
-gates; the actual external merge is recorded below.
+the same source. The table preserves the qualification snapshot, including
+native checks that were pending when recorded. See
+[closing PR #52](https://github.com/CrispStrobe/ack/pull/52) for current delivery
+status; the actual external merge chronology remains recorded below.
 
 | Required gate | Fresh local result at `bf7e6db1` | Remote final-source result |
 | --- | --- | --- |
@@ -335,10 +339,10 @@ gates; the actual external merge is recorded below.
 | Chromium editor/download gate | Passed: 7 downloads, 4 controls, 9 workers | Passed with the same counts |
 | Firefox editor/download gate | Not run locally | Passed: 7 downloads, 4 controls, 9 workers |
 | WebKit editor/download gate | Not run locally | Passed: 7 downloads, 4 controls, 9 workers |
-| Required native and Wasm workflow/job matrix | Local checks do not establish CI completion | Wasm run/job and actual Windows job passed; full native CI pending |
+| Required native and Wasm workflow/job matrix | Local checks do not establish CI completion | Wasm run/job and actual Windows job passed; other native checks were pending in the recorded snapshot |
 | Source/package verification | Passed for the local extracted package | Passed for downloaded outer/inner ZIPs and all extracted package files |
 | Local/CI package-content comparison | All 34 non-manifest assets and 68 decoded target files identical | Passed; remaining manifest differences attributed, ZIP hashes differ |
-| Remote main integration and closing delivery | Not a local gate | PR #43 merged externally as `2a5a8d25` at 15:40:48 UTC while native gates were pending; default-branch reconciliation and closing documentation remain open |
+| Remote main integration and closing delivery | Not a local gate | PR #43 merged externally as `2a5a8d25` at 15:40:48 UTC while native gates were pending; [PR #52](https://github.com/CrispStrobe/ack/pull/52) tracks current closing/default-branch status |
 
 The [fresh local API receipt](audit/2026-11-30/wasm-languages/final/local/qualification.json.gz)
 uses Node 22.16.0 and Chromium 156.0.8078.79 with Playwright 1.62.0. Separate
@@ -410,9 +414,9 @@ The [API guide](WASM.md#regression-oracle-and-promotion-gate) gives the
 reproduction commands and separates the complete API suite from the smaller
 editor gate. The optimizer regression additionally checks both `em_opt` and
 `em_opt2` ordinary and `-L` output, each with filename and stdin inputs and
-binary payload controls. Full native CI conclusions and the closing
-documentation/default-branch results will be added before claiming the
-complete delivery gate. They do not change the earlier external merge timing.
+binary payload controls. [Closing PR #52](https://github.com/CrispStrobe/ack/pull/52)
+records current full native CI conclusions and documentation/default-branch
+delivery status. Later results do not change the earlier external merge timing.
 
 ### Integrated results
 
@@ -458,8 +462,8 @@ keep this result separate from the `bf7e6db1` implementation package.
 | Native file and optimizer controls in the Wasm workflow | Passed: 18 CP/M cells; 4 optimizer cells, 8 ordinary/library outputs with round trips, 2 rejected corruptions |
 | Downloaded artifact and inner ZIP | Passed: hashes, inventories and retained-output checks |
 | Comparison with the separately qualified `bf7e6db1` CI package | All 34 non-manifest assets and 68 decoded target payloads byte-identical; manifest differences attributed; ZIP hashes differ |
-| Full native CI | Pending |
-| Closing documentation and default-branch reconciliation | Pending; kept separate from the already completed external PR #43/#48 merges |
+| Full native CI | Pending in the [recorded snapshot](audit/2026-11-30/wasm-languages/integrated-main92/merge-audit/current-main-ci.json.gz); [PR #52](https://github.com/CrispStrobe/ack/pull/52) provides current status |
+| Closing documentation and default-branch reconciliation | Live status in [closing PR #52](https://github.com/CrispStrobe/ack/pull/52), separate from the already completed external PR #43/#48 merges |
 
 | Integrated-main remote artifact | Bytes | SHA-256 |
 | --- | ---: | --- |
