@@ -31,6 +31,9 @@ integer f_open(a) olist *a;
 #if !defined(MSDOS) && !defined(F77_NO_STAT)
 	struct stat stb;
 #endif
+	if (!init) f_init();
+	if (a->ofnm && (a->ofnmlen < 0 || a->ofnmlen >= sizeof(buf)))
+		err(a->oerr,107,"open file name");
 	if(a->ounit>=MXUNIT || a->ounit<0)
 		err(a->oerr,101,"open")
 	curunit = b = &units[a->ounit];

@@ -49,5 +49,9 @@ export(
     items={
         "$(PLATDEP)/f2c$(EXT)": ".+f2c",
         "$(PLATIND)/include/ansi/f2c.h": "./f2c.h",
+        "$(PLATIND)/doc/fortran/f2c-Notice": "./Notice",
+        "$(PLATIND)/doc/fortran/libF77-Notice": "lang/fortran/lib/libF77/Notice",
+        "$(PLATIND)/doc/fortran/libI77-Notice": "lang/fortran/lib/libI77/Notice",
+        "$(PLATIND)/doc/fortran/README.md": "lang/fortran/README.md",
     },
 )

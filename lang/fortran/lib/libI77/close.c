@@ -3,6 +3,7 @@
 integer f_clos(a) cllist *a;
 {	unit *b;
 	int rc = 0;
+	if (!init) f_init();
 	if(a->cunit >= MXUNIT || a->cunit < 0) return(0);
 	b= &units[a->cunit];
 	if(b->ufd==NULL)
@@ -49,6 +50,8 @@ f_exit()
 		xx.csta=NULL;
 		for(i=0;i<MXUNIT;i++)
 		{
+			if (units[i].ufd && units[i].uwrt)
+				(void) fflush(units[i].ufd);
 			xx.cunit=i;
 			(void) f_clos(&xx);
 		}

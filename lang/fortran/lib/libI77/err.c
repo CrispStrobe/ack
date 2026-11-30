@@ -90,8 +90,15 @@ fatal(n,s) char *s;
 /*initialization routine*/
 f_init()
 {	unit *p;
+	extern void f_exit(void), f77_cleanup(void);
+	extern void (*f77_io_cleanup)(void);
+	if (init) return 0;
 
 	init=1;
+	f77_io_cleanup = f_exit;
+#ifndef NO_ONEXIT
+	if (atexit(f77_cleanup)) fatal(113, "exit registration");
+#endif
 	p= &units[0];
 	p->ufd=stderr;
 	p->useek=canseek(stderr);

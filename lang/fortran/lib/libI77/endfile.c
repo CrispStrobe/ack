@@ -11,6 +11,7 @@ extern char *strcpy();
 integer f_end(a) alist *a;
 {
 	unit *b;
+	if (!init) f_init();
 	if(a->aunit>=MXUNIT || a->aunit<0) err(a->aerr,101,"endfile");
 	b = &units[a->aunit];
 	if(b->ufd==NULL) {
