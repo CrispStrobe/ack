@@ -1,5 +1,11 @@
 # WebAssembly target expansion — 30 November 2026
 
+**Later continuation:** [language and runtime restoration](WASM-RESTORATION-2026-11-30.md)
+replaces the capacity/helper exclusions below with measured integer profiles,
+VideoCore runtime helpers, Fortran and Linux/i386 Occam. This report retains
+the original 78-pair candidate and its source-bound measurements; use the later
+report for the current catalog and delivery status.
+
 ## Scope and delivery status
 
 This continuation expands the existing four-language WebAssembly compiler from

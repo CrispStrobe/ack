@@ -10,11 +10,13 @@ support claim.
 
 **Current priority (2026-11-30): WebAssembly hosting for in-app and browser
 use across every feasible maintained language/platform pair.** The
-[all-target continuation](doc/WASM-TARGETS-2026-11-30.md) expands the package,
-API and qualification matrix across the 21 current platforms, with explicit
-per-language runtime and memory limits. Implementation and combined CI are
-in progress; the intended matrix has 78 supported pairs at `-O0`/`-O1`.
-Historical CP/M receipts below retain their exact source boundaries.
+[language and runtime restoration](doc/WASM-RESTORATION-2026-11-30.md)
+continues the [all-target package](doc/WASM-TARGETS-2026-11-30.md), restores
+VideoCore Pascal/Modula-2 helpers, qualifies integer profiles on the two small
+STC parts, and adds Fortran and Linux/i386 Occam. The candidate catalog contains
+106 pairs at `-O0`/`-O1`; its 424-cell native/hosted matrix and combined CI are
+being qualified in [PR #68](https://github.com/CrispStrobe/ack/pull/68).
+Historical receipts below retain their exact source boundaries.
 
 **Integrated predecessor, qualification still separately recorded:** The [CP/M execution continuation](doc/WASM-CPM-RUNNER-2026-11-30.md)
 adds a bounded application worker and explicit editor Run action. Clean source
@@ -633,11 +635,12 @@ bounded and cancellable; required CI passes before integration.
 - [ ] Requalify the combined package, offline editor and existing runtime
   controls; complete applicable native CI before guarded integration.
 
-The [target-expansion report](doc/WASM-TARGETS-2026-11-30.md) records the
-78-pair intended matrix, measured 8 KB MCU restrictions (including the explicit
-STC89/STC15W compact Pascal console profiles), missing VideoCore language helpers and
-remote recovery/qualification status. Implementation completion above does not
-mark the outstanding matrix or delivery gates complete.
+The [restoration report](doc/WASM-RESTORATION-2026-11-30.md) extends the
+original 78-pair matrix to 106 pairs: all five principal/restored Fortran
+languages on all 21 targets, and Occam on Linux i386. VideoCore helper repairs,
+small-board integer profiles and the historical frontend/runtime restorations
+have separate source-bound native evidence. Complete hosted matrix and delivery
+gates remain explicit; implementation completion alone does not close them.
 
 **DoD:** no feasible maintained route silently omitted; unsupported cells
 have reproducible reasons; every advertised cell has a fresh source-bound

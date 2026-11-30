@@ -1,24 +1,44 @@
 # WebAssembly-hosted ACK compiler
 
-## Multi-target continuation
+## Multi-target and historical-language continuation
 
-The [target-expansion report](WASM-TARGETS-2026-11-30.md) describes the current
-extension to all 21 configured target platforms, with explicit per-language
-capability restrictions. The API adds `target` and a capability query; the
-packaged editor adds target selection. Existing requests keep the CP/M default.
-Implementation and full combined qualification are in progress. The earlier
-packages and measurements below retain their original scope.
+Run the existing ACK compiler inside an application or browser through a
+JavaScript API and dedicated compiler worker. The current candidate packages
+**106 language/platform pairs**: C, Pascal, Modula-2, ACK BASIC and Fortran on
+all 21 configured platforms, plus Occam on Linux i386. The
+[restoration report](WASM-RESTORATION-2026-11-30.md) records exact qualification
+status and the [catalog](../wasm/targets.json) records per-language profiles.
+The earlier [target expansion](WASM-TARGETS-2026-11-30.md) and CP/M receipts
+below preserve their original source/package identities.
 
+The API's `target` selects the native driver's platform description and output
+format. Existing requests keep the CP/M default. Both `-O0` and `-O1` are
+supported. The package's capability query supplies target IDs, languages,
+output extensions and resource profiles:
 
-Run the **existing ACK compiler inside an application or browser** through a
-JavaScript API and dedicated compiler worker. The package compiles ANSI-era
-C, Pascal, Modula-2 and ACK BASIC to Intel 8080 CP/M `.COM` at `-O0` and
-`-O1`, using the normal ACK driver and target description. The application receives executable bytes and
-compiler diagnostics. The [CP/M runner continuation](WASM-CPM-RUNNER-2026-11-30.md)
-adds a separate local execution worker and an explicit Run action to the new
-package. Local qualification passed at `0317e3c3`; required remote CI and
-integration are tracked in [PR #57](https://github.com/CrispStrobe/ack/pull/57).
-The current downloadable package is linked below with its exact source identity.
+```js
+import { createCompiler, getCompilerCapabilities } from './ack.mjs';
+const capabilities = await getCompilerCapabilities();
+const compiler = createCompiler();
+const result = await compiler.compile({
+  target: 'linux386', language: 'occam',
+  files: { 'main.ocm': "output ! 'A'; 'C'; 'K'; '*n'\n" },
+  optimize: 1,
+});
+compiler.dispose();
+```
+
+The small STC89/STC15W parts use self-checking integer programs in all five
+languages. Fortran also uses an integer profile on the other 8051 targets and
+Z80 benchmark machine. The editor's Example action selects the same measured
+fixture. These profiles preserve real code/RAM limits; they do not promise
+arbitrary formatted I/O or floating-point programs fit.
+
+The editor can download every advertised target artifact. Its separate local
+Run worker executes CP/M programs. Other targets require their own emulator or
+hardware. Native CPU/model execution evidence is recorded separately from
+native/hosted artifact equality; desktop browser gates do not establish
+physical hardware, mobile or embedded-webview behavior.
 
 ## Run a compiled CP/M application
 
@@ -253,9 +273,9 @@ compiler.dispose();
 `entrypoints` names the source files to compile and link, in the supplied
 order. Headers and Modula-2 definition modules can be present in `files`
 without being entrypoints. `output` chooses the returned
-artifact filename; `optimize` is `0` or `1`. The target is fixed to CP/M for
-this pilot, and the public API does not accept arbitrary driver arguments or
-external executable names.
+artifact filename; `optimize` is `0` or `1`. `target` selects an advertised
+platform and defaults to CP/M. The public API does not accept arbitrary driver
+arguments or external executable names.
 
 ### Language selection
 
@@ -265,6 +285,8 @@ external executable names.
 | `pascal` | `.p`, `.pas` | Supplied include files when used by the frontend |
 | `modula2` | `.mod` | `.def` definition modules |
 | `basic` | `.bas` | ACK BASIC source, using its existing dialect |
+| `fortran` | `.f` | Fixed-form Fortran 77; supplied INCLUDE files and separate `.f` subprograms |
+| `occam` | `.ocm` | Historical supplied Occam dialect; bundled preprocessor include procedures |
 
 `language` is optional. With explicit `entrypoints`, the API infers the
 language from their extensions. With neither option, recognized source files
@@ -321,7 +343,7 @@ inherit a failed stage's state.
 For a browser download, put the returned bytes in a `Blob` and use its object
 URL as an anchor's `href`, with `download` set to `result.filename`. Revoke
 the object URL when the application no longer needs it. Execute those bytes
-through `createCpmRunner()` or another CP/M environment.
+through `createCpmRunner()` for CP/M, or the selected target’s execution environment.
 
 ### Resource envelope
 
@@ -333,7 +355,7 @@ through `createCpmRunner()` or another CP/M environment.
 | Source entrypoints per request | 32, in one language |
 | Dispatched compiler stages per request | 256 |
 | Captured stdout/stderr bytes | 64 KiB |
-| Returned CP/M artifact | Nonempty, at most 64 KiB |
+| Returned artifact | Nonempty; bounded by the selected target’s `maxArtifactBytes` (64 KiB for CP/M, at most 16 MiB) |
 | Default job deadline | 30 seconds; configurable up to 300 seconds |
 | Initial linear memory per Wasm instance | 16 MiB |
 | Maximum linear memory per Wasm instance | 128 MiB |

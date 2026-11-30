@@ -1,0 +1,205 @@
+# WebAssembly language and runtime restoration — 30 November 2026
+
+## Current scope and delivery
+
+This continuation extends the all-target package from 78 to **106 advertised
+language/platform pairs**, with two fixtures at each of `-O0` and `-O1`:
+**424 required compilation and native/hosted byte-comparison cells per host**.
+The candidate is tracked in [PR #68](https://github.com/CrispStrobe/ack/pull/68),
+on `work/wasm-language-gaps-20261130`. Implementation is saved incrementally;
+final combined package qualification and green-only integration remain in
+progress. The component receipts below are not a substitute for that gate.
+
+| Target group | Languages in the candidate | Measured scope |
+| --- | --- | --- |
+| All 21 configured targets | C, Pascal, Modula-2, ACK BASIC, Fortran | Two maintained fixtures per advertised profile and both optimization levels; execution requires its own recorded runner |
+| `linux386` | The five languages above, plus Occam | Restored Occam compiler, original coroutine implementation, Linux channel/console adapter |
+| `stc89`, `stc15w` | All five languages, `integer` profile | Self-checking arithmetic, arrays and control flow, with no ordinary console output; real flash and RAM limits retained |
+| `mcs51`, `stc12`, `stc15`, `z80bench` | Ordinary profiles for the first four languages; Fortran `integer` profile | Full Fortran formatted I/O is outside this measured memory profile |
+| `rpi` | All five languages | VideoCore IV scalar GPU image; linked helper/model evidence is separate from physical GPU execution |
+
+The authoritative package declarations are in [targets.json](../wasm/targets.json).
+`integer` describes the fixtures and resource scope, not a new language dialect
+or a promise that every integer program fits. The editor uses those exact
+checked fixtures for its Example action. The existing public API still uses
+the native `ack` driver and CP/M as its default target. No replacement compiler
+pipeline, relaxed image limit or successful placeholder runtime is introduced.
+
+The editor downloads artifacts for all advertised targets. Its separate Run
+worker executes CP/M applications. CPU emulators used by qualification run
+outside the browser; this report does not imply new in-page execution engines
+for Linux, EM, the STC parts or VideoCore.
+
+## Reconciliation and preserved history
+
+The starting all-target work and `PLAN.md` were inspected before implementation.
+PR #63's current reconciliation head `445e667d9` is an ancestor of this candidate.
+The original histories of the recent i51 trap-return (#65), backend (#66) and
+debugging (#67) changes are included, together with main's merge objects.
+Pascal PR #69 (`91a69aea0`) is merged into the candidate with its original
+history; its grammar/type changes are rebuilt alongside the target-sized file
+records and compact board buffers. Its title is not used as a language-wide
+conformance claim for this package.
+
+PR #70 (`54807891b`, sdas8051 assembly conversion) appeared during this work.
+Its converter/relocation work is a separate open assembler lane, not a missing
+implementation of these language runtimes. It was inventoried and reviewed;
+it has not been silently replayed or declared qualified by this continuation.
+The final delivery check must inspect main again before integration.
+
+Checkpoints are saved to the remote PR branch with verified Git tree identities.
+The retained component receipts explicitly identify their own revision or
+mixed-stage input boundaries. Final package receipts must identify one clean
+combined source, native staging inventory, SDK, fixture hashes and package.
+
+## VideoCore IV: Pascal and Modula-2
+
+The missing trap, array, set and block helpers are implemented. Runtime and
+backend fixes also cover stack-sized operations, range checks, prior signal
+handler return values, PIC/static-link pointers, indirect calls, aggregate
+load/store order, multiword duplication and rotates. These are actual
+implementations, not empty symbols added to satisfy the linker.
+
+The [VideoCore report](VC4-RUNTIME-2026-11-30.md) retains the original eight
+missing-helper link failures and the restored results: eight ordinary Pascal
+and Modula-2 fixture links, 56 existing core/bug/Modula-2 links, and 279
+linked-instruction controls in a bounded scalar model. The model executes
+emitted machine bytes at a nonzero load address and rejects unknown
+instructions. It is not a GPU hardware emulator and does not qualify
+peripherals, firmware loading or physical boards.
+
+## Small STC parts: runtime footprint and real execution
+
+The previous exclusions were reproduced before changing the runtimes. The
+repairs reduce shared runtime overhead while preserving the behaviors exercised
+by the regressions:
+
+- Stream fixed diagnostics without pulling in the generic formatting machinery
+  or allocating oversized stack buffers.
+- Allocate C `atexit` and Modula-2 `CallAtEnd` callback storage only when needed,
+  retaining capacity, ordering and registration-during-exit behavior.
+- Use the actual no-Unix-signals contract of the small STC runtime; avoid treating
+  debug labels as readable program-memory strings.
+- Remove unused BASIC compiler globals and use its real compact error mapping.
+- Match Pascal's frontend `-B8` file record to the eight-byte runtime buffers;
+  avoid deep string-output calls and split Boolean formatting into its own
+  archive member.
+
+The [small-board report](SMALL-BOARD-RUNTIMES-2026-11-30.md) records 72
+positive/negative integer controls across four languages, two boards and both
+optimization levels; eight Pascal output controls; nine diagnostic
+configurations; and 48 target callback controls plus host checks. The canonical
+sources live in [tests/smallboard-runtime](../tests/smallboard-runtime).
+Successful board fixtures must emit exactly the platform's zero exit-status
+byte. Deliberately wrong expectations must trigger the independently specified
+language diagnostic and status, rather than also appearing successful.
+
+Full Pascal formatted-integer images now fit flash (7,225/7,320 bytes at the
+component boundary), but their stack behavior still fails on these 256-byte
+parts. The old compact-console fixture also fails its stack check. The catalog
+therefore uses the executed integer profile for all five languages. A fitting
+hello program does not establish a general console profile. The earlier
+9-byte/111-byte flash overruns remain historical measurements, not the current
+reason to exclude broader Pascal console programs.
+
+## Fortran: restored compiler and target libraries
+
+The bundled fixed-form Fortran 77 frontend now participates in the modern
+native build and the hosted package. It translates to ACK C, then follows the
+normal driver/backend path. The original permissive AT&T/Bellcore notices are
+retained in the sources, native installation and `Fortran-NOTICE.txt` in the
+Wasm package. This work does not introduce a dependency on an external Fortran
+compiler.
+
+Frontend repairs include modern build declarations, true variadic output
+functions (required by Wasm's strict function signatures), bounded formatting,
+64-bit-host allocation alignment, EOF scanning, an external-function lifetime
+bug, ordered INCLUDE search and exclusive temporary files without a fork-based
+compile path. Successful native and Wasm frontend output is compared as exact
+C bytes; rejected syntax and missing includes must fail normally within a
+bounded worker.
+
+The target libraries build for all 21 maintained platforms. Lazy Fortran I/O
+initialization keeps the full unit tables available when needed without making
+every integer-only program pay their RAM cost. Target-specific unsupported file
+operations return real failures. Integer power handles negative exponents; EM
+console `lseek` consumes the correct monitor arguments and returns ESPIPE or
+EBADF instead of corrupting the stack or pretending to seek.
+
+The [native Fortran report](FORTRAN-NATIVE-2026-11-30.md) preserves the initial
+42 integer artifact cells and 80 execution cells with exact component hashes.
+The combined suite adds the independent integer-array fixture and deliberate
+STOP controls. Historical numeric `STOP` writes a diagnostic but exits zero;
+qualification checks the actual streams, not a fictitious nonzero status.
+
+Runtime scope is explicit:
+
+- All targets can use the measured integer profile. The smallest STC integer
+  images are about 5 KiB at the component boundary, below their actual limits.
+- CP/M has checked integer, character and internal-I/O cases. Large external
+  formatted/list-input images exceed its usable memory; floating point remains
+  outside the supported CP/M execution route.
+- Linux exercises integer, character, formatted/list input, REAL/DOUBLE/COMPLEX
+  calculations and file creation, rewind and deletion. Every selected target
+  must pass its own current execution cells before broader runtime qualification
+  is claimed.
+- MIPS testing exposed an MCG type-selection defect: float-to-double promotion
+  was lowered as conversion to a signed integer. The fix preserves the EM
+  destination class. Independent IEEE bit oracles cover promotion/narrowing,
+  return and store paths, rounding boundaries, subnormals, signed zero and
+  integer limits. Additional library failures are retained until repaired.
+
+## Occam: a real Linux i386 route
+
+The restored `.ocm` frontend emits compact EM and uses the original stack-copy
+coroutine runtime, with a Linux nonblocking console adapter replacing obsolete
+sgtty/alarm handling. The supplied historical dialect supports the measured
+`PAR`, channel, `ALT`, array and file routes; this is not a claim of Occam 2 or
+occam-pi support. Historical `ALLOCATE`, `LOAD`, `PLACED` and `PORT` syntax is
+still unimplemented.
+
+Repairs include strict prototypes and variadic diagnostics, deterministic
+32-bit constant folding, nonzero syntax-error status, string ownership,
+explicit dynamic array bounds, immutable index descriptors, replicator counts
+across signed wrap, `INT32_MIN` decimal output, copying file-name strings and
+preservation of descriptor flags. Terminal RAW/TEXT controls use actual
+pseudo-terminals in the regression suite.
+
+The [Occam report](OCCAM-RESTORE-2026-11-30.md) and its clean component receipt
+record 42 controls: 18 normal executions, four expected bounds/deadlock
+failures, four pipe/descriptor cases, two terminal transitions and 14 rejected
+sources. The package matrix uses hello and a nested PAR/ALT/channel fixture,
+whose exact outputs are `ACK\n` and `100000\nABCD\n`. Other target coroutine
+and console runtimes remain unqualified and are explicitly excluded.
+
+## Historical Algol 68
+
+Algol 68 is being assessed as a separate bootstrap/runtime route. The historical
+Pascal tailoring utility can be built and executed to generate its declaration
+header. The compiler still depends on removed/generated EM/Pascal interfaces
+and nonstandard `MARK`/`RELEASE` heap-region primitives. Pascal PR #69 does not
+supply those primitives. The final feasibility note records the remaining ABI
+and runtime dependencies; source presence or a working tailoring utility is
+not an advertised compiler/runtime route.
+
+## Combined qualification gate
+
+The following checks are wired into the candidate workflows and must be run
+against the combined source before delivery:
+
+1. Native build and all hosted stages with the pinned Emscripten SDK; exact
+   package inventory, notices, target data and source provenance.
+2. All 424 matrix cells in native ACK, Node, Chromium, Firefox and WebKit;
+   exact native/hosted artifact equality and separate expected-output execution
+   for available CP/M, Linux, EM and STC integer runners.
+3. Real editor target/language selection and downloads, plus every selected
+   integer starter; unsupported selections retain user source.
+4. VideoCore, compact diagnostics, callbacks, Pascal buffers, Fortran, MIPS
+   conversions, Occam and EM console regression controls.
+5. Existing CP/M compiler/API and application-worker suites, three-engine
+   embedding, cold-offline and lifecycle tests, and applicable native CI lanes.
+
+A skipped execution is recorded as not run. Fixed fixtures are not general
+language conformance. Desktop browsers are not mobile/webview qualification.
+The evidence and delivery section will be updated after these gates finish;
+no pending or failed lane is counted as a pass.

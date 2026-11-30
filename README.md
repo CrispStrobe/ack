@@ -1,13 +1,15 @@
 # Amsterdam Compiler Kit (ACK) — CrispStrobe fork
 
-**Current continuation:** [WebAssembly target expansion](doc/WASM-TARGETS-2026-11-30.md)
-extends the hosted compiler to feasible language/platform combinations across
-all 21 configured targets. The branch's intended 78-pair matrix, explicit
-runtime exclusions and pending combined qualification are documented there.
-The earlier CP/M results below remain bound to their own revisions.
+**Current continuation:** [WebAssembly language and runtime restoration](doc/WASM-RESTORATION-2026-11-30.md)
+extends the hosted compiler to a candidate **106 language/platform pairs**:
+C, Pascal, Modula-2, ACK BASIC and Fortran on all 21 configured targets,
+plus Occam on Linux i386. VideoCore helpers and small-board runtimes are
+restored; constrained integer profiles, source-bound evidence and the combined
+qualification status are recorded there. Earlier CP/M results retain their
+own revision boundaries.
 
 ACK is a **working, native multi-language cross-compiler toolchain** for retro
-and legacy machines. Its C, Pascal, Modula-2, and BASIC frontends share the
+and legacy machines. Its C, Pascal, Modula-2, BASIC and restored historical frontends share the
 EM intermediate representation, optimizers, machine-code generators, linker
 tools, and target runtimes. This repository extends the
 [original Amsterdam Compiler Kit](https://github.com/davidgiven/ack).
@@ -77,14 +79,15 @@ bound to its original revisions in the [earlier report](doc/WASM-2026-11-30.md).
 
 ## Available capabilities
 
-- **Four compiled languages:** ANSI-era C, Pascal, Modula-2, and the historical
-  ACK BASIC (BASIC-EM) dialect. They use the native `ack` command and the
+- **Compiled languages:** ANSI-era C, Pascal, Modula-2, historical
+  ACK BASIC (BASIC-EM), restored fixed-form Fortran 77 through bundled f2c,
+  and the supplied Occam dialect on Linux i386. They use the native `ack` command and the
   shared EM/backend toolchain; see [language references](doc/README.md#language-references).
 - **Cross-target tools:** native `ack` driver, EM optimizers, assemblers,
   linkers, target libraries, and many inherited machine descriptions.
   The qualified routes below are a subset of the source tree's platform inventory.
 - **Wasm-hosted compiler:** a JavaScript API and dedicated compiler worker for
-  C, Pascal, Modula-2 and ACK BASIC to CP/M, with diagnostics, cancellation,
+  the advertised language/target combinations, with diagnostics, cancellation,
   request limits, and a self-contained compiler ZIP. Fixed Node and Chromium
   fixtures have exact native-byte and target-output comparisons; the separate
   desktop editor tests exercise real artifact downloads. See the
@@ -171,8 +174,9 @@ independent configured targets (for example `qemuppc` lacks a `build.py`).
 See the [historical platform inventory](README),
 [platform-specific notes](doc/README.md#targets-and-execution) and
 [examples/build.py](examples/build.py) before selecting a toolchain route.
-The future capability catalog will distinguish buildable, compile-qualified
-and execution-qualified combinations.
+The [capability catalog](wasm/targets.json) and
+[restoration report](doc/WASM-RESTORATION-2026-11-30.md) distinguish scoped
+compile/byte-identity results from CPU execution and hardware qualification.
 
 ### Verified compiler routes
 
