@@ -22,6 +22,43 @@ into one `f` byte. Arithmetic controls include signed extrema, host-independent
 constant wrapping, division/remainder signs, and a replicator that crosses the
 signed boundary.
 
+## Native/WASM frontend parity
+
+`tests/wasm/occam-host.mjs` directly executes the native frontend and the actual
+`stage-occam.wasm` module. Eleven controls passed on a standalone stage built
+from the native build's dependency closure with the production Emscripten link
+flags: 94 C objects were compiled using Emscripten 4.0.23, with two build jobs.
+
+Five successful cases require byte-for-byte identical compact EM: hello,
+signed 32-bit boundaries, arrays and adjacent strings, nested `PAR`/replicated
+`ALT`/channels, and literals with leading zeros. Six rejection cases cover bad
+syntax, positive and negative decimal overflow, a very wide decimal literal,
+and two over-wide hexadecimal literals. Both hosts must exit normally with a
+nonzero status and the expected diagnostic; crashes, aborts, and timeouts fail
+the control. Each Wasm case uses a fresh worker with a 15-second deadline,
+bounded worker memory, and a 1 MiB output limit. The native process has the same
+deadline and output limit. The gate records hashes of the frontend, module,
+Wasm binary, harness, sources, and compact-EM output; it validates package
+manifest entries when a manifest is present.
+
+The literal checks retain valid decimal `-2147483648` and hexadecimal
+`#ffffffff`, while rejecting positive `2147483648`, negative `-2147483649`,
+and hexadecimal values wider than 32 bits. Arithmetic on valid constants
+continues to use target-width wrapping. The two include-free host fixtures also
+execute successfully on Linux/i386: the integer fixture prints `OK\n`, and the
+channel fixture prints `ABCD\n`.
+
+```sh
+node tests/wasm/occam-host.mjs --package .obj/wasm/package \
+  --native-occam .obj/wasm/native/staging/lib/ack/em_occam \
+  --output .obj/wasm/occam-host
+```
+
+The retained standalone-stage evidence is in
+`doc/audit/2026-11-30/occam/host-qualification.json`, with build identity in
+`host-build.json`. Final package and browser qualification remains a separate
+integration gate.
+
 The frontend repairs include modern prototypes, real variadic diagnostics,
 explicit local types, the broken `TRUE` keyword table entry, owned lexer string
 storage, deterministic target-width constant folding, and nonzero status on
@@ -60,7 +97,7 @@ stdin and writes compact EM to stdout. For Linux/i386 its arguments are
 `-Vw4p4l4 <source-name>`. Sources using `#include` need the normal ACK
 preprocessor with `-I/ack/share/ack/include/occam`.
 
-This qualification does not yet establish a browser/WASM frontend build,
+This qualification does not establish browser API execution,
 execution on physical i386 hardware, or runtime support on other platforms.
 Those targets need their own channel adapter and coroutine/EM ABI evidence.
 Historical `ALLOCATE`, `LOAD`, `PLACED`, and `PORT` syntax remains unimplemented

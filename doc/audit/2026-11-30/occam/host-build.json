@@ -1,0 +1,30 @@
+{
+  "scope": "Standalone production-linked Occam wasm32 frontend, not a complete compiler package",
+  "sourceRevision": "1fc379c77f92fd9267de67a555ca3c328db0d200",
+  "emcc": "emcc (Emscripten gcc/clang-like replacement + linker emulating GNU ld) 4.0.23 (7a5d93b50f6a3a35e85a0d2fc9e667b8498e6aed)",
+  "jobs": 2,
+  "objectCompilations": 94,
+  "productionLinkFlags": [
+    "-O2",
+    "-g0",
+    "-sMODULARIZE=1",
+    "-sEXPORT_ES6=1",
+    "-sWASM_ASYNC_COMPILATION=0",
+    "-sENVIRONMENT=web,worker",
+    "-sEXIT_RUNTIME=1",
+    "-sINVOKE_RUN=0",
+    "-sALLOW_MEMORY_GROWTH=1",
+    "-sINITIAL_MEMORY=16777216",
+    "-sMAXIMUM_MEMORY=134217728",
+    "-sSTACK_SIZE=4194304",
+    "-sEXPORTED_RUNTIME_METHODS=FS,PROXYFS,callMain,ENV",
+    "-lproxyfs.js"
+  ],
+  "harnessSha256": "ee8f6e241bfb337d4d9627e96e86f6ead9eb6bb5f34c6f7f9f12a33aa8bffbab",
+  "nativeFrontendSha256": "14cf644603b282e4cce134dcb05081e037385dd3b7b9fb37068a779218161aa7",
+  "moduleSha256": "29721acfa03bffa57fd62dfbd31d9fdfd5b58d382ac4390f324d6c63f5f5963d",
+  "wasmSha256": "f4b3d2e3ffd15ae0670daae6a3ce5b4fbd609f4b7af8f1b4becc55a7d210e499",
+  "stageBytes": 61569,
+  "moduleBytes": 64491,
+  "passedControls": 11
+}
