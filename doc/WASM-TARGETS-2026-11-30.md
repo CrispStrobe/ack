@@ -111,6 +111,34 @@ tested resource limits, not another Pascal dialect or a guarantee that larger
 programs fit. The updated package must still pass native/hosted comparisons;
 the earlier failed matrix is not a qualification pass.
 
+### Host-width defects found by the complete matrix
+
+The completed `3d0a9a11` Node, Chromium, Firefox and WebKit sweeps produced
+identical hosted bytes for all 310 compilable cells. Of those, 64 did not match
+the native oracle: 52 Pascal cells across 13 targets and 16 MINIX68k cells,
+with four cells in both groups. Every configured execution still passed, so
+execution alone would not have detected these layout defects.
+
+- The Pascal frontend's ordinary file record used the compiler host's
+  `sizeof(struct file)`. The repair calculates every file record from target
+  integer/pointer sizes and alignment, with a target-independent 1024-byte
+  default buffer and the existing explicit `-B` overrides. The focused
+  regression checks text and large typed files for all three target data
+  models, explicit buffer settings, and malformed options. The actual C
+  runtime's file size and buffer offset were independently checked for all
+  21 platforms.
+- The MINIX68k converter wrote a host `long[8]` header, yielding 64 bytes
+  on LP64 instead of the format's required 32. Its first relocation also
+  used a host-width store, and the relocation allocation did not reserve
+  enough space for its terminator or large gaps. The repair serializes
+  fixed-width big-endian bytes and streams the relocation encoding. Direct
+  converter controls compare against independent expected header, payload
+  and relocation bytes in both native and Wasm builds.
+
+These are compiler/converter repairs, not artifact normalization or relaxed
+comparisons. The [before-fix evidence](audit/2026-11-30/wasm-targets/host-width-regressions.json)
+keeps the failed matrix separate from the corrected-source qualification.
+
 ## API and editor behavior
 
 The public request adds `target`, defaulting to `cpm` for existing

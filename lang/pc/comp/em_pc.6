@@ -26,7 +26,9 @@ file records with the target's integer and pointer sizes.
 The Pascal runtime for that target must be built with the same
 \fBPC_BUFLEN\fP (see \fIpc_file.h\fP); a platform does both through its
 descr file and \fI<ack/plat.h>\fP.
-Without this flag a file record has the host's \fIsizeof(struct file)\fP.
+Without this flag the buffer has 1024 bytes. File record size and alignment
+always follow the target's integer and pointer model, independently of the
+compiler host's \fIsizeof(struct file)\fP.
 .IP \fB\-M\fP\fIn\fP
 set maximum identifier length to \fIn\fP.
 The minimum value for \fIn\fR is 9, because the keyword

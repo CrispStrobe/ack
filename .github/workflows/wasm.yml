@@ -6,6 +6,7 @@ on:
     paths:
       - 'wasm/**'
       - 'scripts/*wasm*'
+      - 'scripts/test-pascal-file-layout.py'
       - 'scripts/brickwright_provenance.py'
       - 'tests/wasm/**'
       - '.github/workflows/wasm.yml'
@@ -24,6 +25,7 @@ on:
     paths:
       - 'wasm/**'
       - 'scripts/*wasm*'
+      - 'scripts/test-pascal-file-layout.py'
       - 'scripts/brickwright_provenance.py'
       - 'tests/wasm/**'
       - '.github/workflows/wasm.yml'
@@ -84,6 +86,17 @@ jobs:
           python3 scripts/build-wasm.py 2>&1 | tee .obj/wasm-build.log
       - name: Extract the distributable compiler package
         run: python3 -m zipfile -e .obj/wasm/ack-wasm-cpm.zip .obj/wasm/extracted
+      - name: Check Pascal file records against target data models
+        run: >-
+          python3 scripts/test-pascal-file-layout.py
+          --frontend .obj/wasm/native/staging/lib/ack/em_pc
+          --output .obj/wasm/pascal-file-layout
+      - name: Check MINIX header and relocation bytes in native and Wasm
+        run: >-
+          node tests/wasm/minix-converter.mjs
+          --native-converter .obj/wasm/native/staging/lib/ack/minix68k/cv
+          --package .obj/wasm/extracted
+          --output .obj/wasm/minix-converter
       - name: Compare every advertised language and target in Node and three browsers
         run: |
           for browser in chromium firefox webkit; do
@@ -181,6 +194,8 @@ jobs:
             .obj/wasm/offline/
             .obj/wasm/offline-lifecycle/
             .obj/wasm/pascal-host/
+            .obj/wasm/pascal-file-layout/
+            .obj/wasm/minix-converter/
             .obj/wasm/cpm-files/
             .obj/wasm/em-opt-binary/
             .obj/wasm-build.log
