@@ -140,9 +140,14 @@ static void bios_warmboot(void)
 
 static void bios_const(void)
 {
+#ifdef __EMSCRIPTEN__
+	extern int cpm_host_input_available(void);
+	set_a(cpm_host_input_available() ? 0xff : 0);
+#else
 	struct pollfd pollfd = { 0, POLLIN, 0 };
 	poll(&pollfd, 1, 0);
 	set_a((pollfd.revents & POLLIN) ? 0xff : 0);
+#endif
 }
 
 static void bios_getchar(void)
