@@ -33,13 +33,13 @@ def main():
         for pattern in patterns) + '\n};\n'
     report = {'sourceRevision': subprocess.check_output(['git', 'rev-parse', 'HEAD'], cwd=ROOT, text=True).strip(),
         'sourceDirty': bool(subprocess.check_output(['git', 'status', '--porcelain', '--untracked-files=no'], cwd=ROOT)),
-        'sources': {p: sha(ROOT / p) for p in ['mach/proto/mcg/parse_em.c', 'mach/proto/mcg/treebuilder.c',
+        'sources': {p: sha(ROOT / p) for p in ['mach/proto/mcg/parse_em.c', 'mach/proto/mcg/treebuilder.c', 'mach/proto/mcg/data.c',
             'tests/mips/hol-patterns.c', 'tests/mips/hol-patterns.e', 'scripts/test-mcg-hol.py']},
         'platform': args.platform, 'backendSha256': sha(staging / ('lib/ack/' + args.platform) / ('mcg' if args.platform == 'linuxmips' else 'ncg')),
         'compilerSha256': sha(staging / 'bin/ack'), 'runnerSha256': sha(runner),
-        'scope': 'Twelve separate HOL allocations; inherited and implicit scope; byte/half/word/wide/float/double/data/procedure/instruction-label initialization; all numeric global load/store/address/increment/decrement/zero operations. Python literal/IEEE bytes provide the numeric initializer oracle.',
+        'scope': 'Anonymous CON/ROM/BSS fragments and section transitions; twelve separate HOL allocations; inherited and implicit scope; byte/half/word/wide/float/double/data/procedure/instruction-label initialization; all numeric global load/store/address/increment/decrement/zero operations. Python literal/IEEE bytes provide the numeric initializer oracle.',
         'cases': []}
-    modes = [('positive', 0), ('wrong-pattern', 1), ('wrong-scope', 2)]
+    modes = [('positive', 0), ('wrong-pattern', 1), ('wrong-scope', 2), ('wrong-fragment', 3)]
     if args.platform == 'linuxmips':
         modes.append(('invalid-size', 0))
     for optimization in (0, 1):

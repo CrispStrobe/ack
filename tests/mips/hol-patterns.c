@@ -9,6 +9,7 @@ extern unsigned char *procedure_address(void), *label_address(void), *numeric_ta
 extern void *label_target(void);
 extern int sentinel(void), anchor[2];
 extern void optional_accesses(unsigned *);
+extern void fragment_values(unsigned *);
 #include "hol-cases.h"
 
 #ifndef WRONG_EXPECTATION
@@ -19,7 +20,13 @@ int main(void)
 {
     unsigned char *regions[12];
     unsigned observed[6];
+    unsigned fragments[10];
+    static unsigned expected_fragments[10] = { 17, 23, 19, 29, 0, 0, 31, 37, 41, 43 };
     int i, j;
+    fragment_values(fragments);
+    if (WRONG_EXPECTATION == 3) expected_fragments[9] = 44;
+    for (i = 0; i < 10; ++i)
+        if (fragments[i] != expected_fragments[i]) goto failed;
     regions[0] = optional_address();
     regions[1] = zero_address();
     regions[2] = byte_address();

@@ -1,4 +1,63 @@
  mes 2,4,4
+ con 17
+leading_data
+ con 23
+ rom 19
+leading_rom
+ rom 29
+ bss 8,0,1
+leading_bss
+ bss 8,0,1
+ con 31
+resumed_data
+ con 37
+ rom 41
+resumed_rom
+ rom 43
+ exp $fragment_values
+ pro $fragment_values,0
+ loe leading_data+-4
+ lol 0
+ sti 4
+ loe leading_data
+ lol 0
+ adp 4
+ sti 4
+ loe leading_rom+-4
+ lol 0
+ adp 8
+ sti 4
+ loe leading_rom
+ lol 0
+ adp 12
+ sti 4
+ loe leading_bss+-8
+ lol 0
+ adp 16
+ sti 4
+ loe leading_bss+4
+ lol 0
+ adp 20
+ sti 4
+ loe resumed_data+-4
+ lol 0
+ adp 24
+ sti 4
+ loe resumed_data
+ lol 0
+ adp 28
+ sti 4
+ loe resumed_rom+-4
+ lol 0
+ adp 32
+ sti 4
+ loe resumed_rom
+ lol 0
+ adp 36
+ sti 4
+ ret 0
+ end 0
+
  exp $default_address
  pro $default_address,0
  lae 0

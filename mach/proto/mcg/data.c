@@ -2,6 +2,7 @@
 #include <ctype.h>
 
 static struct symbol* pending;
+static int current_section = SECTION_UNKNOWN;
 
 void data_label(const char* label)
 {
@@ -51,8 +52,17 @@ static void emit_header_aligned(int desired_section, int alignment)
 		else if (pending->section != desired_section)
 			fatal("label '%s' can't change sections", pending->name);
 
-		fprintf(outputfile, "\n.sect %s\n", section_to_str(pending->section));
+	}
+	/* EM fragments do not need a leading label. In particular, anonymous
+	 * constants may precede the first named datum or follow a BSS/HOL block. */
+	if (pending || current_section != desired_section)
+	{
+		fprintf(outputfile, "\n.sect %s\n", section_to_str(desired_section));
 		align_to(alignment);
+		current_section = desired_section;
+	}
+	if (pending)
+	{
         fprintf(outputfile, "%s:\n", platform_label(pending->name));
         pending = NULL;
     }
