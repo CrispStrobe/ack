@@ -360,10 +360,23 @@ The main route. Split into small, separately reviewable steps.
     2-byte return values took `intops` from 1.48M to 1.16M cycles.
   - Sweep against SDCC (tests both pass): size 3.69x -> 2.93x, cycles
     5.80x -> 4.60x. No parity regression.
-  Next: the code generator itself. Every EM instruction is still a call
-  into the runtime through the EM stack in xdata; keeping the top of the
-  stack in registers and fusing common sequences (load local, compare,
-  branch) is where the remaining factor is.
+  Second round, the code generator: a held top of stack. A 2-byte load
+  (loc, lol, loe, lfr 2) whose value the next instruction consumes leaves
+  it in R6:R7 instead of the EM stack in xdata; stores, compare-and-branch,
+  2-byte add/subtract/multiply/shift and ret 2 take it from there, and
+  arithmetic results stay held. Runtime routines learn of it through two
+  bits (HIN: the top item is in R6:R7; HOUT: leave the result there);
+  interrupts and unignored traps clear them. Sweep: cycles 4.60x -> 4.36x
+  SDCC's; size 2.93x -> 3.00x (the runtime's held-value paths add 53
+  bytes to every program).
+  Found on the way, not caused by M3.9: sums.bas on stc15 already ran out
+  of memory on main (a 512-byte BASIC buffer leaves the EM stack a few
+  bytes short of the 32-byte gap above the heap); the parity check counts
+  no-mem as a non-failure, so it went unnoticed.
+  Next: locals. They live in the frame in xdata, and every access is a
+  runtime call; SDCC keeps them in registers and internal RAM. Locals in
+  idata for leaf procedures, and inline code for the commonest loads and
+  stores where it is smaller, are where the remaining factor is.
 - **M3.10 Floating point**: separate, after integer qualification. DoD: own
   fixtures; until then floats are documented as unsupported.
 

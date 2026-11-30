@@ -12,7 +12,7 @@
 .define .lol, .stl, .ldl, .sdl, .lal, .lil, .sil, .loe, .ste, .lde, .sde
 .define .lof, .stf, .ldf, .sdf, .adp, .inl, .del, .ine, .dee, .zrl, .zre
 .define .inc, .dec, .lor0, .lor1, .lor2, .str0, .str1, .str2
-.define .lxl, .lxa, .lpb, .dch, .cai, .calldptr, .gto
+.define .lxl, .lxa, .lpb, .dch, .cai, .calldptr, .gto, .unwind
 
 ! Procedure entry; DPTR = size of locals.
 .pro:

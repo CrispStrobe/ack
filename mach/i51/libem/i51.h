@@ -30,6 +30,8 @@
 .tf = 0x2f
 SIGNA = 0x78	! bit 0x2f.0: sign of the left operand
 SIGNB = 0x79	! bit 0x2f.1: sign of the right operand
+HIN = 0x7a	! bit 0x2f.2: the top 2-byte stack item is in R6:R7 (M3.9)
+HOUT = 0x7b	! bit 0x2f.3: leave the result in R6:R7, do not push it
 STACK0 = 0x2f	! hardware SP at reset: the stack starts at 0x30
 
 HSP = 0x81	! SFRs

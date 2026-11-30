@@ -15,8 +15,11 @@
 .pushd:
 	mov r6,DPL
 	mov r7,DPH
-! Push R6:R7.
+! Push R6:R7. With HOUT set (by the code generator, before a routine
+! whose last act is this push), the value stays in R6:R7 instead: the
+! held top of stack of mach/i51/be (I51-PLAN M3.9).
 .push16:
+	jbc HOUT,9f
 	clr c
 	mov a,.spl
 	subb a,#2
@@ -33,9 +36,12 @@
 	movx @dptr,a
 	inc dptr
 	ret
+9:
+	ret
 
 ! Pop into R6:R7. (.ld16 and .st16 are inlined in the hot paths: M3.9.)
 .pop16:
+	jbc HIN,9f		! HIN: the item is already in R6:R7
 	mov DPL,.spl
 	mov DPH,.sph
 	movx a,@dptr
@@ -46,6 +52,8 @@
 	inc dptr
 	mov .spl,DPL
 	mov .sph,DPH
+	ret
+9:
 	ret
 
 ! Pop into DPTR.
