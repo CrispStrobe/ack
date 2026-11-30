@@ -91,12 +91,21 @@ Windows still validates target libc through its full compiler build.
 
 ## Evidence
 
-Implementation checkpoints and qualification receipts will be linked here as
-they are completed. An unchecked or pending result is not a pass.
+The [reproducible native before/after receipt](audit/2026-11-30/scanner/README.md)
+uses immutable baseline `5ae409d2` and implementation checkpoint `d8952999`.
+The baseline fails 611 of the new fixture's 1,324 checks; the candidate passes
+all 1,324. Both compile the actual production scanner, wrappers, and integer
+conversion routines with ASan and UBSan. The standalone minimized case
+separately records the original truncation and repaired result.
+
+The branch subsequently merged current main `efdc535a`, preserving the
+concurrent Pascal repair (PR #20) and BASIC repair (PR #21) with their original
+histories. The expanded frontend gate now requires 20 positive executions and
+50 rejections across the two execution targets. Final remote qualification
+must cover this integrated source. Pending results are not passes.
 
 Local LP64 native checks currently pass in all four long-long/floating feature
 configurations. A minimized baseline control returns `value=0`, `count=512`,
 and next character `0` for 600 zeroes followed by `1Z`; the required result is
-`value=1`, `count=601`, and `Z`. Full before/after receipts and remote results
-are being collected. The local full build could not initialize the nested
+`value=1`, `count=601`, and `Z`. Remote results are being collected. The local full build could not initialize the nested
 Bubblewrap sandbox in this environment; no sandbox policy was disabled.

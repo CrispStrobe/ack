@@ -6,6 +6,7 @@ import os
 from pathlib import Path
 import shlex
 import subprocess
+import sys
 import tempfile
 
 
@@ -14,7 +15,17 @@ ROOT = Path(__file__).resolve().parents[2]
 
 def run(command, **kwargs):
     print("+ " + shlex.join(map(str, command)), flush=True)
-    return subprocess.run(list(map(str, command)), check=True, timeout=60, **kwargs)
+    try:
+        return subprocess.run(list(map(str, command)), check=True, timeout=60, **kwargs)
+    except (subprocess.CalledProcessError, subprocess.TimeoutExpired) as error:
+        # Captured fixture failures must retain their case IDs and sanitizer
+        # diagnostics in CI logs, including output produced before a timeout.
+        for output, stream in ((error.stdout, sys.stdout), (error.stderr, sys.stderr)):
+            if output:
+                if isinstance(output, bytes):
+                    output = output.decode(errors="replace")
+                print(output, end="", file=stream, flush=True)
+        raise
 
 
 def main():

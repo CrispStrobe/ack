@@ -1,0 +1,17 @@
+FAIL integer scanf fields: string case 31 line 128
+FAIL integer scanf fields: string case 31 line 130
+FAIL integer scanf fields: string case 31 line 131
+FAIL integer scanf fields: string case 36 line 128
+FAIL integer scanf fields: string case 36 line 130
+FAIL integer scanf fields: string case 36 line 131
+FAIL integer scanf fields: string case 37 line 128
+FAIL integer scanf fields: string case 37 line 130
+FAIL integer scanf fields: string case 37 line 131
+FAIL integer scanf fields: string case 39 line 128
+FAIL integer scanf fields: string case 39 line 130
+FAIL integer scanf fields: string case 39 line 131
+FAIL integer scanf fields: string case 41 line 128
+FAIL integer scanf fields: string case 41 line 130
+FAIL integer scanf fields: string case 41 line 131
+FAIL integer scanf fields: string case 42 line 128
+ACK integer scanf fields: 611 failures in 1324 checks
