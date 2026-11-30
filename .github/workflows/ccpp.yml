@@ -72,6 +72,25 @@ jobs:
         .obj/emu8051-stc/opcodes.c .obj/emu8051-stc/disasm.c
         .obj/emu8051-stc/stc12.c .obj/emu8051-stc/debug.c
         .obj/emu8051-stc/checkpoint.c -lm
+    - name: Execute compact small-board language runtimes
+      run: |
+        python3 scripts/test-smallboard-runtime.py --staging .obj/staging --emu8051-run .obj/emu8051-run --output .obj/smallboard-runtime
+        python3 scripts/test-pascal-writes.py --staging .obj/staging --emu8051-run .obj/emu8051-run --output .obj/pascal-writes
+    - name: Execute restored Fortran and Occam language runtimes
+      run: |
+        python3 scripts/test-fortran-runtime.py --staging .obj/staging --output .obj/fortran-runtime
+        python3 scripts/test-occam-runtime.py --staging .obj/staging --output .obj/occam-runtime
+    - name: Preserve restored runtime qualification
+      if: always()
+      uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+      with:
+        name: ack-restored-runtimes-${{ github.sha }}
+        path: |
+          .obj/smallboard-runtime/
+          .obj/pascal-writes/
+          .obj/fortran-runtime/
+          .obj/occam-runtime/
+        if-no-files-found: warn
     - name: z80bench and emvm parity (ACK, SDCC, em22 on the host and on an STC12)
       run: >-
         python3 scripts/z80bench-parity.py

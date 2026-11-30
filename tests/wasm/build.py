@@ -71,10 +71,10 @@ class TargetCatalog(unittest.TestCase):
         targets, maintained = build.load_targets(self.catalog, ["all"])
         self.assertEqual(len(targets), 21)
         self.assertEqual(set(targets), maintained)
-        self.assertEqual(sum(len(value["languages"]) for value in targets.values()), 78)
-        self.assertEqual(targets["rpi"]["languages"], ["c", "basic"])
+        self.assertEqual(sum(len(value["languages"]) for value in targets.values()), 106)
+        self.assertEqual(targets["rpi"]["languages"], ["c", "pascal", "modula2", "basic", "fortran"])
         for target in ("stc89", "stc15w"):
-            self.assertEqual(targets[target]["languages"], ["c", "pascal"])
+            self.assertEqual(targets[target]["languages"], ["c", "pascal", "modula2", "basic", "fortran"])
             self.assertEqual(targets[target]["languageProfiles"]["c"], "integer")
 
     def test_single_target_package(self):

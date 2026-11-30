@@ -69,6 +69,22 @@ control(() => {
     assert(caps.targetDetails.linux386.languages.includes('fortran'));
     assert(!caps.targetDetails.cpm.languages.includes('fortran'));
 });
+for (const language of ['pascal', 'modula2', 'basic', 'fortran']) {
+    control(() => {
+        const restored = structuredClone(manifest);
+        if (!restored.capabilities.languages.includes(language)) restored.capabilities.languages.push(language);
+        restored.capabilities.targetDetails.linux386.languages.push(language);
+        restored.capabilities.targetDetails.linux386.languageProfiles[language] = 'integer';
+        const caps = compilerCapabilities(restored);
+        assert.equal(caps.targetDetails.linux386.languageProfiles[language], 'integer');
+    });
+}
+control(() => {
+    const restored = structuredClone(manifest);
+    restored.capabilities.languages.push('occam');
+    restored.capabilities.targetDetails.linux386.languages.push('occam');
+    assert(compilerCapabilities(restored).targetDetails.linux386.languages.includes('occam'));
+});
 for (const mutate of [
     value => { delete value.capabilities.targetDetails; },
     value => { delete value.capabilities.targetDetails.linux386; },
@@ -112,6 +128,7 @@ try {
             [{files: {'main.p': 'program main; begin end.\n'}, target: 'linux386'}, 'UNSUPPORTED_LANGUAGE', 'linux386'],
             [{files: {'main.f': '      END\n'}, target: 'linux386'}, 'UNSUPPORTED_LANGUAGE', 'linux386'],
             [{files: {'main.f': '      END\n'}, language: 'fortran'}, 'UNSUPPORTED_LANGUAGE', 'cpm'],
+            [{files: {'main.ocm': 'SKIP\n'}, language: 'occam'}, 'UNSUPPORTED_LANGUAGE', 'cpm'],
             [{...source, target: 'linux386', optimize: 1}, 'UNSUPPORTED_OPTION', 'linux386'],
             [{...source, target: 'linux386', output: 'program.com'}, 'INVALID_REQUEST', 'linux386'],
             [{...source, output: 'program.elf'}, 'INVALID_REQUEST', 'cpm'],

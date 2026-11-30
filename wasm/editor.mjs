@@ -28,16 +28,38 @@ const stdout = document.querySelector('#stdout');
 const stderr = document.querySelector('#stderr');
 const offlineSave = document.querySelector('#offline-save');
 const offlineStatus = document.querySelector('#offline-status');
-const names = {c: 'C', pascal: 'Pascal', modula2: 'Modula-2', basic: 'ACK BASIC', fortran: 'Fortran 77'};
+const names = {c: 'C', pascal: 'Pascal', modula2: 'Modula-2', basic: 'ACK BASIC', fortran: 'Fortran 77', occam: 'Occam'};
 const examples = {
     c: ['main.c', '#include <stdio.h>\nint main(void) { puts("ACK wasm C/CPM"); return 0; }\n'],
     pascal: ['main.p', "program hello(output);\nbegin writeln('ACK wasm Pascal/CPM') end.\n"],
     modula2: ['main.mod', 'MODULE hello;\nFROM InOut IMPORT WriteString, WriteLn;\nBEGIN\n  WriteString("ACK wasm Modula-2/CPM"); WriteLn\nEND hello.\n'],
     basic: ['main.bas', '10 PRINT "ACK wasm BASIC/CPM"\n20 END\n'],
     fortran: ['main.f', "      PROGRAM HELLO\n      WRITE (*, '(A)') 'ACK wasm Fortran'\n      END\n"],
+    occam: ['main.ocm', "output ! 'A'; 'C'; 'K'; '*n'\n"],
 };
-const integerExample = ['main.c',
-    'int main(void) { volatile unsigned int x; x=21; x=x*2; return x==42 ? 0 : 1; }\n'];
+// Keep these byte-identical to the canonical runtime fixtures checked by the editor gate.
+const integerExamples = {
+    "c": [
+        "main.c",
+        "#include <stdlib.h>\n\nstatic int square(int value)\n{\n    return value * value;\n}\n\nstatic void accumulate(int* sum, int value)\n{\n    *sum += square(value);\n}\n\nint main(void)\n{\n    int i, sum = 0, product = 1;\n    for (i = 1; i <= 6; i++)\n    {\n        accumulate(&sum, i);\n        product *= i;\n    }\n    exit(sum == 91 && product == 720 ? 0 : 1);\n}\n"
+    ],
+    "pascal": [
+        "main.p",
+        "program arithmetic;\nvar i, sum, product: integer;\nfunction square(x: integer): integer;\nbegin square := x * x end;\nprocedure accumulate(var value: integer; x: integer);\nbegin value := value + square(x) end;\nbegin\n  sum := 0; product := 1;\n  for i := 1 to 6 do begin\n    accumulate(sum, i); product := product * i\n  end;\n  assert((sum = 91) and (product = 720))\nend.\n"
+    ],
+    "modula2": [
+        "main.mod",
+        "MODULE m;\nFROM EM IMPORT TRP;\nVAR i,sum,product: INTEGER;\nPROCEDURE square(x: INTEGER): INTEGER;\nBEGIN RETURN x*x END square;\nPROCEDURE add(VAR value: INTEGER; x: INTEGER);\nBEGIN value:=value+square(x) END add;\nBEGIN sum:=0; product:=1;\nFOR i:=1 TO 6 DO add(sum,i); product:=product*i END;\nIF (sum#91) OR (product#720) THEN TRP(123) END\nEND m.\n"
+    ],
+    "basic": [
+        "main.bas",
+        "10 S%=0\n20 FOR I%=1 TO 10\n30 S%=S%+I%*I%\n40 NEXT I%\n50 IF S%<>385 THEN ERROR 3\n60 END\n"
+    ],
+    "fortran": [
+        "main.f",
+        "      PROGRAM INTEGERCORE\n      INTEGER I, S, A(4), P, E\n      INTEGER*2 H\n      DATA A /3,5,7,9/\n      S=0\n      DO 10 I=1,4\n      S=S+A(I)*I\n   10 CONTINUE\n      IF(S.NE.70) STOP 1\n      I=32767\n      I=I+1\n      IF(I.NE.32768) STOP 2\n      H=-12345\n      I=H\n      IF(I.NE.-12345) STOP 3\n      P=3\n      E=5\n      I=P**E\n      IF(I.NE.243) STOP 4\n      E=-2\n      I=P**E\n      IF(I.NE.0) STOP 5\n      P=-1\n      E=-3\n      I=P**E\n      IF(I.NE.-1) STOP 6\n      END\n"
+    ]
+};
 let active = null;
 let artifactURL = null;
 let artifact = null;
@@ -117,7 +139,7 @@ function selectTarget() {
         ? 'Download the compiled program or run it in the console below.'
         : 'Download the compiled program for this target. The in-page console runs CP/M programs.';
     targetHelp.textContent = help + (detail.note ? ' ' + detail.note : '') +
-        (detail.languageProfiles.c === 'integer' ? ' The C example uses integer calculations without console output.' : '');
+        (Object.values(detail.languageProfiles).includes('integer') ? ' Constrained examples use integer calculations without console output.' : '');
     app.dataset.target = target.value;
     edited();
     busy(false);
@@ -126,8 +148,8 @@ function selectTarget() {
 target.addEventListener('change', selectTarget);
 function loadExample() {
     if (!supportedLanguage() || active || savingOffline) return;
-    const selected = language.value === 'c' && targetDetail().languageProfiles.c === 'integer'
-        ? integerExample : examples[language.value];
+    const selected = targetDetail().languageProfiles[language.value] === 'integer'
+        ? integerExamples[language.value] : examples[language.value];
     [filename.value, source.value] = selected;
     edited();
     busy(false);

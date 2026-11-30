@@ -22,6 +22,7 @@ LINUX = {"linux386": "qemu-i386", "linux68k": "qemu-m68k",
          "linuxmips": "qemu-mipsel", "linuxppc": "qemu-ppc"}
 CASES = {
     "integer-core": (b"", b""),
+    "integer-arrays": (b"", b""),
     "character": (b"", b"Fortran character and internal IO passed\n"),
     "input": (b"    21     3\n", b"Fortran input sum=  24\n"),
     "list-input": (b"21,3\n", b"Fortran list input sum=  24\n"),
@@ -123,7 +124,7 @@ def main():
     failed = False
     try:
         for target in targets:
-            cases = ["integer-core"]
+            cases = ["integer-core", "integer-arrays"]
             if target not in I51:
                 cases += ["character"]
             if target != "cpm" and target not in I51:
@@ -131,12 +132,13 @@ def main():
             if target in LINUX:
                 cases += ["list-input", "arithmetic", "files"]
             for name in cases:
-                for negative in ([False, True] if name == "integer-core" else [False]):
+                for negative in ([False, True] if name in ("integer-core", "integer-arrays") else [False]):
                     source = (FIXTURES / (name + ".f")).read_text()
                     if negative:
-                        if source.count("S.NE.70") != 1:
+                        expected_sum = "S.NE.70" if name == "integer-core" else "S.NE.124"
+                        if source.count(expected_sum) != 1:
                             raise ValueError("negative control replacement is not unique")
-                        source = source.replace("S.NE.70", "S.NE.71")
+                        source = source.replace(expected_sum, "S.NE.999")
                     for opt in (0, 1):
                         cell_name = f"{target}-{name}-negative{int(negative)}-O{opt}"
                         directory = out / cell_name

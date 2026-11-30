@@ -3,8 +3,8 @@
 
 Two fixtures per language and both advertised optimization levels must compile
 and produce identical bytes. Execution is a separate measurement using available
-native runners. Constrained-machine integer fixtures have no console/execution
-claim. The original CP/M suite supplies broader API and application controls.
+native runners. Integer profiles use the canonical self-checking fixtures and
+can execute under the explicitly supplied CPU runner. The original CP/M suite supplies broader API and application controls.
 """
 import argparse
 import asyncio
@@ -31,7 +31,7 @@ FIXTURES = ROOT / 'tests/wasm'
 SPEC = importlib.util.spec_from_file_location('ack_wasm_base', ROOT / 'scripts/test-wasm.py')
 BASE = importlib.util.module_from_spec(SPEC)
 SPEC.loader.exec_module(BASE)
-LANGUAGES = ('c', 'pascal', 'modula2', 'basic', 'fortran')
+LANGUAGES = ('c', 'pascal', 'modula2', 'basic', 'fortran', 'occam')
 HARNESS = ('scripts/test-wasm-targets.py', 'tests/wasm/target-contract.mjs', 'tests/wasm/target-node.mjs')
 
 
@@ -75,37 +75,30 @@ def fixtures():
             'source': {'path': path.relative_to(ROOT).as_posix(), 'sha256': sha256(path)},
             'scope': 'Fixed-form Fortran 77 through the bundled f2c frontend and ACK C backend; '
                      'the integer fixture also checks INCLUDE, separate compilation, arrays and reference arguments.'})
-    # STC15W's 8,185-byte image budget rejects the ordinary nested-procedure
-    # integer fixture (8,246 bytes). Keep its explicit compact-console scope
-    # separate; other Pascal targets retain both ordinary fixtures unchanged.
-    pascal_hello = next(fixture for fixture in result if fixture['id'] == 'pascal-hello')
-    result.append({**pascal_hello, 'id': 'pascal-compact-hello',
-        'profile': 'compact-console', 'files': dict(pascal_hello['files']),
-        'derivation': {'path': 'tests/wasm/pascal/hello.p',
-            'sourceSha256': sha256(FIXTURES / 'pascal/hello.p'),
-            'change': 'Unchanged source; explicit compact-console qualification profile.'}})
-    compact_path = FIXTURES / 'pascal/compact-integers.p'
-    result.append({'id': 'pascal-compact-integers', 'language': 'pascal',
-        'profile': 'compact-console', 'files': {'main.p': compact_path.read_text()},
-        'entrypoints': ['main.p'], 'expectedOutput': 'Pascal arithmetic ok\n',
-        'source': {'path': 'tests/wasm/pascal/compact-integers.p',
-                   'sha256': sha256(compact_path)},
-        'scope': 'Integer arithmetic, loop, functions/procedures and result checking with a fixed console message; '
-                 'does not establish the oversized nested-procedure/integer-formatting fixture.'})
-    # The 8 KiB STC89/STC15W C routes cannot link the existing puts fixture.
-    # These are explicit integer/link/byte-identity fixtures, not a smaller
-    # substitute for the failed console qualification.
-    for name, source in [
-        ('c-integer-machine-smoke',
-         'int main(void) { volatile unsigned int x; x=21; x=x*2; return x==42 ? 0 : 1; }\n'),
-        ('c-integer-machine-array',
-         'static unsigned int values[6] = {1,2,3,4,5,6};\n'
-         'int main(void) { unsigned int i; volatile unsigned int sum=0; '
-         'for(i=0;i<6;++i) sum += values[i]*values[i]; return sum==91 ? 0 : 1; }\n')]:
-        result.append({'id': name, 'language': 'c', 'profile': 'integer',
-            'files': {'main.c': source}, 'entrypoints': ['main.c'],
-            'expectedOutput': None, 'executionLimitation':
-            'Integer link/byte fixture; board startup does not expose ordinary C main return status.'})
+    for language, extension, names in (
+            ('c', 'c', ('arithmetic', 'arrays')),
+            ('pascal', 'p', ('arithmetic', 'arrays')),
+            ('modula2', 'mod', ('arithmetic', 'arrays')),
+            ('basic', 'bas', ('arithmetic', 'branches')),
+            ('fortran', 'f', ('core', 'arrays'))):
+        for name in names:
+            path = (ROOT / 'tests/fortran' / ('integer-' + name + '.f') if language == 'fortran'
+                    else ROOT / 'tests/smallboard-runtime' / (language + '-' + name + '.' + extension))
+            entrypoint = 'main.' + extension
+            result.append({'id': language + '-integer-' + name, 'language': language,
+                'profile': 'integer', 'files': {entrypoint: path.read_text()},
+                'entrypoints': [entrypoint], 'expectedOutput': '',
+                'source': {'path': path.relative_to(ROOT).as_posix(), 'sha256': sha256(path)},
+                'scope': 'Self-checking integer, array and control-flow program; no ordinary console output. '
+                         'The small-board runtime gate separately checks deliberate failing controls.'})
+    for name, expected in (('hello', 'ACK\n'), ('channels', '100000\nABCD\n')):
+        path = ROOT / 'tests/occam' / (name + '.ocm')
+        result.append({'id': 'occam-' + name, 'language': 'occam', 'profile': 'console',
+            'files': {'main.ocm': path.read_text()}, 'entrypoints': ['main.ocm'],
+            'expectedOutput': expected,
+            'source': {'path': path.relative_to(ROOT).as_posix(), 'sha256': sha256(path)},
+            'scope': 'Restored Occam frontend and Linux i386 coroutine runtime; channels fixture '
+                     'checks arithmetic, nested PAR, replicated ALT and byte/word channel transfers.'})
     return result
 
 
@@ -142,8 +135,7 @@ def validate_capabilities(capabilities):
         profiles = detail.get('languageProfiles', {})
         require(isinstance(profiles, dict) and set(profiles) <= set(languages), target + ': invalid profiles')
         for language, profile in profiles.items():
-            require(profile == 'console' or (language == 'c' and profile == 'integer')
-                    or (language == 'pascal' and profile == 'compact-console'),
+            require(profile == 'console' or (language != 'occam' and profile == 'integer'),
                     target + ': no maintained fixtures for language profile')
     require(observed_languages == set(global_languages),
             'package language catalog must equal the union of advertised target languages')
@@ -189,6 +181,14 @@ def runner_catalog(args, targets):
             if target in catalog:
                 catalog[target] = {'status': 'available', 'kind': 'ack-emvm', 'command': [str(args.emvm)],
                     'sha256': sha256(args.emvm), 'normalizeCRLF': False}
+    if args.i51_emu:
+        require(args.i51_emu.is_file() and os.access(args.i51_emu, os.X_OK), 'requested i51 runner missing')
+        for target, part in (('stc12', 0), ('stc15', 1), ('stc89', 2), ('stc15w', 3)):
+            if target in catalog:
+                catalog[target] = {'status': 'available', 'kind': 'emu8051-stc',
+                    'command': [str(args.i51_emu), '-p', str(part), '-n', '100000000'],
+                    'sha256': sha256(args.i51_emu), 'normalizeCRLF': False,
+                    'profile': 'integer', 'exitStatusByte': True}
     return catalog
 
 
@@ -197,17 +197,20 @@ def execute_artifact(artifact, fixture, runner, args):
         return {'status': 'not-run', 'reason': fixture['executionLimitation']}
     if runner['status'] != 'available':
         return {'status': 'not-run', 'reason': runner['reason']}
+    if runner.get('profile') and fixture['profile'] != runner['profile']:
+        return {'status': 'not-run', 'reason': 'This CPU gate qualifies the integer profile; console/runtime suites are separate.'}
     artifact.chmod(artifact.stat().st_mode | 0o100)
     command = [*runner['command'], str(artifact)]
     try:
         result = BASE.command(command, artifact.parent, args.timeout)
     except OSError as error:
         return {'status': 'failed', 'command': command, 'error': str(error), 'runner': runner['kind']}
-    result.update(expectedOutput=fixture['expectedOutput'], expectedExitCode=0, runner=runner['kind'])
+    expected = fixture['expectedOutput'] + ('\0' if runner.get('exitStatusByte') else '')
+    result.update(expectedOutput=expected, expectedExitCode=0, runner=runner['kind'])
     actual = result['stdout'].replace('\r\n', '\n') if runner['normalizeCRLF'] else result['stdout']
     result['normalizedOutput'] = actual
     result['status'] = 'passed' if (not result['timedOut'] and result['exitCode'] == 0
-        and actual == fixture['expectedOutput'] and result['stderr'] == '') else 'failed'
+        and actual == expected and result['stderr'] == '') else 'failed'
     return result
 
 
@@ -377,6 +380,7 @@ def main():
     parser.add_argument('--native-ack', type=Path, default=ROOT / '.obj/wasm/native/staging/bin/ack')
     parser.add_argument('--emu', type=Path, default=ROOT / '.obj/wasm/native/plat/cpm/emu/+emu/emu')
     parser.add_argument('--emvm', type=Path, help='also require execution of em22/emvm with this native EM runner')
+    parser.add_argument('--i51-emu', type=Path, help='also require integer-profile execution on four STC parts')
     parser.add_argument('--output', type=Path, default=ROOT / '.obj/wasm/targets-check')
     parser.add_argument('--targets', nargs='+', help='explicitly scoped subset; default checks every advertised target')
     parser.add_argument('--node', default='node')
@@ -386,7 +390,7 @@ def main():
     args = parser.parse_args()
     if not math.isfinite(args.timeout) or not 0 < args.timeout <= 300:
         parser.error('--timeout must be finite and between 0 and 300 seconds')
-    for attribute in ('package', 'native_ack', 'emu', 'output', 'emvm', 'executable'):
+    for attribute in ('package', 'native_ack', 'emu', 'output', 'emvm', 'i51_emu', 'executable'):
         if getattr(args, attribute) is not None:
             setattr(args, attribute, getattr(args, attribute).resolve())
     if not args.native_ack.is_file() or not os.access(args.native_ack, os.X_OK):
@@ -400,7 +404,7 @@ def main():
     receipt = args.output / 'qualification.json'
     report = {'schemaVersion': 1, 'status': 'running', 'nativeCells': [], 'engines': {},
         'limitations': ['Fixed fixtures, not language-wide conformance.',
-            'Unrun targets and integer-only profiles have no execution pass.',
+            'An execution pass requires an available runner and an exact checked result; other cells establish compilation and byte identity only.',
             'Hosted artifacts execute in native runners, not in the browser.',
             'Desktop browser qualification does not establish mobile or embedded-webview support.']}
     checkpoint = lambda: BASE.write_json(receipt, report)

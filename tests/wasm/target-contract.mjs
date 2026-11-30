@@ -1,7 +1,7 @@
 /* A real compiler worker for each advertised target/language/optimization cell.
  * Target execution is measured separately by the Python native oracle.
  */
-const FRONTENDS = {c: 'em_cemcom.ansi', pascal: 'em_pc', modula2: 'em_m2', basic: 'em_bem', fortran: 'f2c'};
+const FRONTENDS = {c: 'em_cemcom.ansi', pascal: 'em_pc', modula2: 'em_m2', basic: 'em_bem', fortran: 'f2c', occam: 'em_occam'};
 function check(condition, message) {
     if (!condition) throw new Error(message);
 }

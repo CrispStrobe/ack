@@ -5,6 +5,7 @@ const SOURCE_LANGUAGES = new Map([
   ['.c', 'c'], ['.p', 'pascal'], ['.pas', 'pascal'],
   ['.mod', 'modula2'], ['.bas', 'basic'],
   ['.f', 'fortran'],
+  ['.ocm', 'occam'],
 ]);
 const LANGUAGES = new Set(SOURCE_LANGUAGES.values());
 
@@ -73,7 +74,7 @@ function normalizeRequest(request) {
   let language = request.language;
   if (language !== undefined && !LANGUAGES.has(language)) {
     throw failure('RangeError', 'UNSUPPORTED_OPTION',
-      'language must be c, pascal, modula2, basic, or fortran');
+      'language must be c, pascal, modula2, basic, fortran, or occam');
   }
   // A Modula-2 definition module is an auxiliary input, like a C header. Only
   // implementation/program sources become driver arguments. Explicit ordering

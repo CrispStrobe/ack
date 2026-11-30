@@ -27,7 +27,7 @@ export function compilerCapabilities(manifest) {
   if (manifest?.schemaVersion !== 1 || !manifest.driver || !manifest.stages ||
       typeof manifest.stages !== 'object' || Array.isArray(manifest.stages) ||
       !Array.isArray(caps?.languages) || !caps.languages.length ||
-      caps.languages.some(language => !['c', 'pascal', 'modula2', 'basic', 'fortran'].includes(language)) ||
+      caps.languages.some(language => !['c', 'pascal', 'modula2', 'basic', 'fortran', 'occam'].includes(language)) ||
       new Set(caps.languages).size !== caps.languages.length ||
       !Array.isArray(caps.targets) || !caps.targets.length || caps.targets.length > 128 ||
       caps.targets.some(target => typeof target !== 'string' || !/^[a-z][a-z0-9_]{0,63}$/.test(target)) ||
@@ -65,7 +65,7 @@ export function compilerCapabilities(manifest) {
           typeof detail.languageProfiles !== 'object' || Array.isArray(detail.languageProfiles) ||
           Object.entries(detail.languageProfiles).some(([language, profile]) =>
             !detail.languages.includes(language) ||
-            !(profile === 'console' || (language === 'c' && profile === 'integer') ||
+            !(profile === 'console' || (language !== 'occam' && profile === 'integer') ||
               (language === 'pascal' && profile === 'compact-console'))))) ||
         !Array.isArray(detail.stages) || !detail.stages.length ||
         new Set(detail.stages).size !== detail.stages.length ||

@@ -11,9 +11,16 @@ on:
       - 'scripts/test-runtime-diagnostics.py'
       - 'scripts/test-exit-callbacks.py'
       - 'scripts/test-emvm-console.py'
+      - 'scripts/test-fortran-runtime.py'
+      - 'scripts/test-occam-runtime.py'
+      - 'scripts/test-smallboard-runtime.py'
+      - 'scripts/test-pascal-writes.py'
       - 'scripts/brickwright_provenance.py'
       - 'tests/wasm/**'
       - 'tests/vc4/**'
+      - 'tests/fortran/**'
+      - 'tests/occam/**'
+      - 'tests/smallboard-runtime/**'
       - 'tests/runtime-diagnostics/**'
       - '.github/workflows/wasm.yml'
       - 'plat/**'
@@ -36,9 +43,16 @@ on:
       - 'scripts/test-runtime-diagnostics.py'
       - 'scripts/test-exit-callbacks.py'
       - 'scripts/test-emvm-console.py'
+      - 'scripts/test-fortran-runtime.py'
+      - 'scripts/test-occam-runtime.py'
+      - 'scripts/test-smallboard-runtime.py'
+      - 'scripts/test-pascal-writes.py'
       - 'scripts/brickwright_provenance.py'
       - 'tests/wasm/**'
       - 'tests/vc4/**'
+      - 'tests/fortran/**'
+      - 'tests/occam/**'
+      - 'tests/smallboard-runtime/**'
       - 'tests/runtime-diagnostics/**'
       - '.github/workflows/wasm.yml'
       - 'plat/**'
@@ -99,10 +113,41 @@ jobs:
           python3 scripts/build-wasm.py 2>&1 | tee .obj/wasm-build.log
       - name: Extract the distributable compiler package
         run: python3 -m zipfile -e .obj/wasm/ack-wasm-cpm.zip .obj/wasm/extracted
+      - name: Check out the pinned STC CPU emulator
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          repository: CrispStrobe/emu8051-stc
+          ref: df59238dbd557083b1270a1f8d615099431b722a
+          path: .obj/emu8051-stc
+      - name: Build the bounded STC CPU runner
+        run: >-
+          cc -O2 -w -Iscripts/stc12-run -I.obj/emu8051-stc
+          -o .obj/emu8051-run scripts/stc12-run/emu8051-run.c
+          .obj/emu8051-stc/wasm_api.c .obj/emu8051-stc/core.c
+          .obj/emu8051-stc/opcodes.c .obj/emu8051-stc/disasm.c
+          .obj/emu8051-stc/stc12.c .obj/emu8051-stc/debug.c
+          .obj/emu8051-stc/checkpoint.c -lm
       - name: Check compact diagnostics and unchanged exit callback semantics
         run: |
           python3 scripts/test-runtime-diagnostics.py --output .obj/wasm/runtime-diagnostics
-          python3 scripts/test-exit-callbacks.py --output .obj/wasm/exit-callbacks
+          python3 scripts/test-exit-callbacks.py --staging .obj/wasm/native/staging --emu8051-run .obj/emu8051-run --output .obj/wasm/exit-callbacks
+      - name: Execute constrained language profiles and Pascal buffer controls
+        run: |
+          python3 scripts/test-smallboard-runtime.py --staging .obj/wasm/native/staging --emu8051-run .obj/emu8051-run --output .obj/wasm/smallboard-runtime
+          python3 scripts/test-pascal-writes.py --staging .obj/wasm/native/staging --emu8051-run .obj/emu8051-run --output .obj/wasm/pascal-writes
+      - name: Execute restored Fortran runtimes on Linux, CP/M, EM and four STC parts
+        run: >-
+          python3 scripts/test-fortran-runtime.py --staging .obj/wasm/native/staging
+          --target linux386 --target linux68k --target linuxmips --target linuxppc
+          --target cpm --target em22 --target emvm
+          --target stc12 --target stc15 --target stc89 --target stc15w
+          --cpm-emu .obj/wasm/native/plat/cpm/emu/+emu/emu
+          --emvm .obj/wasm/native/util/emvm/+emvm/emvm
+          --emu8051-run .obj/emu8051-run --output .obj/wasm/fortran-runtime
+      - name: Execute restored Occam parallel and channel controls
+        run: >-
+          python3 scripts/test-occam-runtime.py --staging .obj/wasm/native/staging
+          --output .obj/wasm/occam-runtime
       - name: Execute VideoCore IV helper bytes and check language links
         run: >-
           python3 scripts/test-vc4-runtime.py
@@ -132,6 +177,7 @@ jobs:
             python3 scripts/test-wasm-targets.py \
               --package .obj/wasm/extracted --browser "$browser" \
               --emvm .obj/wasm/native/util/emvm/+emvm/emvm \
+              --i51-emu .obj/emu8051-run \
               --output ".obj/wasm/targets/$browser"
           done
       - name: Qualify target selection and real editor downloads in three browsers
@@ -233,5 +279,9 @@ jobs:
             .obj/wasm/vc4-runtime/
             .obj/wasm/fortran-host/
             .obj/wasm/emvm-console/
+            .obj/wasm/smallboard-runtime/
+            .obj/wasm/pascal-writes/
+            .obj/wasm/fortran-runtime/
+            .obj/wasm/occam-runtime/
             .obj/wasm-build.log
           if-no-files-found: error

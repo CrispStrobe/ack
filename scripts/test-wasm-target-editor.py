@@ -21,9 +21,9 @@ SPEC.loader.exec_module(BASE)
 PACKAGE = '/compiler/'
 PREFERRED = ('cpm', 'linux386', 'msdos86', 'rpi', 'stc89', 'stc15w')
 STARTERS = {'c': 'hello', 'pascal': 'pascal-hello',
-            'modula2': 'modula2-hello', 'basic': 'basic-hello', 'fortran': 'fortran-hello'}
-PROFILE_STARTERS = {('c', 'integer'): 'c-integer-machine-smoke',
-                    ('pascal', 'compact-console'): 'pascal-compact-hello'}
+            'modula2': 'modula2-hello', 'basic': 'basic-hello', 'fortran': 'fortran-hello', 'occam': 'occam-hello'}
+PROFILE_STARTERS = {(language, 'integer'): language + '-integer-' + ('core' if language == 'fortran' else 'arithmetic')
+                    for language in ('c', 'pascal', 'modula2', 'basic', 'fortran')}
 
 
 def require(condition, message):
@@ -235,21 +235,23 @@ async def qualify(args, references, report):
                     require(not await page.locator('#download').is_visible(), 'target change retained stale artifact')
                     report['controls'].append({'name': 'unsupported-target-preserves-source', 'status': 'passed',
                         'target': target, 'language': unsupported})
-                constrained = next((target for target in report['selectedTargets']
-                    if caps['targetDetails'][target].get('languageProfiles', {}).get('c') == 'integer'), None)
-                if constrained:
+                constrained_profiles = [(target, language) for target in report['selectedTargets']
+                    for language, profile in caps['targetDetails'][target].get('languageProfiles', {}).items()
+                    if profile == 'integer']
+                for constrained, language in constrained_profiles:
                     await page.locator('#target').select_option(constrained)
-                    await page.locator('#language').select_option('c')
+                    await page.locator('#language').select_option(language)
                     await page.locator('#source').fill('temporary user draft')
                     await page.locator('#example').click()
-                    reference = references[(constrained, 'c')]
-                    require(await page.locator('#source').input_value() == reference['fixture']['files']['main.c'],
+                    reference = references[(constrained, language)]
+                    entrypoint = reference['fixture']['entrypoints'][0]
+                    require(await page.locator('#source').input_value() == reference['fixture']['files'][entrypoint],
                             'constrained target starter differs from the measured integer fixture')
                     require('without console output' in (await page.locator('#target-help').inner_text()),
                             'constrained starter limitation is not visible')
-                    await compile_download(constrained, 'c', constrained + '-integer-starter', fill=False)
+                    await compile_download(constrained, language, constrained + '-' + language + '-integer-starter', fill=False)
                     report['controls'].append({'name': 'constrained-integer-starter', 'status': 'passed',
-                        'target': constrained})
+                        'target': constrained, 'language': language})
                 report['engine'] = {'name': args.browser, 'version': browser.version,
                                     'playwrightVersion': version('playwright')}
                 require(not observation['forbiddenRequests'], 'editor attempted forbidden requests')
