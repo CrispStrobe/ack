@@ -65,7 +65,9 @@ jobs:
         run: |
           sudo apt-get update
           sudo apt-get install -y --no-install-recommends build-essential ninja-build bison flex lua5.3 libconfig-dev pkg-config
-          python3 -m pip install --target .obj/python-deps libconf==2.0.1 playwright==1.58.0
+          # Playwright 1.62 fixes WebKit disk-backed CacheStorage decoding:
+          # https://github.com/microsoft/playwright/pull/41701
+          python3 -m pip install --target .obj/python-deps libconf==2.0.1 playwright==1.62.0
           python3 -m playwright install --with-deps chromium firefox webkit
       - name: Install the pinned Emscripten SDK
         run: |

@@ -298,14 +298,16 @@ async def qualify(args, references, inventory, report):
                     await expect(app).to_have_attribute("data-offline", "ready",
                                                       timeout=args.install_timeout * 1000)
                     status = await offline_status(page)
-                    require(status.get("state") == "ready", "successful installation did not report ready")
+                    report["cache"] = {"readiness": status}
+                    installed = await cache_inventory(page, origin)
+                    report["cache"]["installed"] = installed
+                    require(status.get("state") == "ready",
+                            "successful installation did not report ready: " + json.dumps(status, sort_keys=True))
                     require(status.get("manifestSha256") == sha256(args.package / "manifest.json"),
                             "offline readiness identifies a different package manifest")
                     require(status.get("scope") == origin + PACKAGE, "service worker controls the wrong scope")
-                    installed = await cache_inventory(page, origin)
                     cache_name = check_cache_inventory(installed, inventory, sentinel)
-                    report["cache"] = {"name": cache_name, "installed": installed,
-                                       "readiness": status, "unrelatedCachePreserved": True}
+                    report["cache"].update(name=cache_name, unrelatedCachePreserved=True)
                     report["controls"].append({"name": "complete-install-after-failures", "status": "passed"})
                     # No compilation has yet occurred: the cold test cannot be
                     # satisfied by a warm compiler instance or a previous job.

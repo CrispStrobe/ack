@@ -49,7 +49,9 @@ See [closing PR #52](https://github.com/CrispStrobe/ack/pull/52) for current
 full native CI and delivery status.
 The [offline continuation](doc/WASM-OFFLINE-2026-11-30.md) adds a packaged
 editor, explicit verified caching, and a cold browser restart gate with the
-HTTP origin stopped. Its current qualification and integration are tracked in
+HTTP origin stopped. The report preserves local three-engine passes, exact
+package identities and the diagnosed Playwright WebKit storage repair.
+Its current integrated qualification and delivery are tracked in
 [PR #55](https://github.com/CrispStrobe/ack/pull/55). Mobile/webview
 qualification remains open. Historical C-only evidence remains
 bound to its original revisions in the [earlier report](doc/WASM-2026-11-30.md).
@@ -419,8 +421,10 @@ The [roadmap](PLAN.md) distinguishes completed work from future plans:
   [Closing PR #52](https://github.com/CrispStrobe/ack/pull/52) tracks current
   full native CI and delivery status.
 - **Next Wasm implementation work:** complete the remaining
-  [Wasm application/browser qualification](doc/WASM.md), including disconnected
-  startup and mobile or embedded webviews. The broader M3 milestone remains open.
+  [Wasm application/browser qualification](doc/WASM.md), including mobile or
+  embedded webviews. The offline implementation and local browser checks are
+  recorded in the [offline report](doc/WASM-OFFLINE-2026-11-30.md), with final
+  combined CI tracked in PR #55. The broader M3 milestone remains open.
 - **Planned or under research, not shipped:** browser EM execution or WebAssembly
   application output; additional Wasm compiler targets; new 6502/65C02,
   bare-metal 68000, RP2040 or RV32 routes; and a shared cross-language

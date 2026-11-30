@@ -1,0 +1,140 @@
+{
+  "schemaVersion": 1,
+  "status": "passed",
+  "scope": "Development diagnosis and controlled JavaScript overlay; full source-bound qualification remains a separate build gate.",
+  "baselineSourceRevision": "987dd0ae17e822c0c008e650fd22dc87b67a7a66",
+  "overlayChangedFiles": [
+    "manifest.json",
+    "offline-worker.js"
+  ],
+  "upstream": {
+    "issue": "https://github.com/microsoft/playwright/issues/41618",
+    "fixPR": "https://github.com/microsoft/playwright/pull/41701",
+    "fixedReleaseLabel": "v1.62",
+    "maintainerComment": "Persistent-context CacheStorage bug; ephemeral context behavior separately differs."
+  },
+  "findings": {
+    "baseline": "PW1.58.0/WebKit26.0 cache.put resolves without readable entries in a fresh persistent context. No application, SW, routing, or hooks are needed.",
+    "workingControl": "Identical minimal probe on PW1.62.0/WebKit26.5 reads entries immediately and after page reload.",
+    "productionFix": "populate awaits status after all writes; status reopens the named cache and rechecks completion record plus all asset lengths/hashes. Cleanup remains inside existing try/catch.",
+    "negativeControl": "PW1.58.0/WebKit26.0 patched installation and retry both fail closed: UI failed, no active registration/cache, API available.",
+    "positiveControl": "PW1.62.0/WebKit26.5 complete existing cold offline gate passed with all seven native-identical downloads and unchanged gate assertions."
+  },
+  "artifacts": [
+    {
+      "path": "baseline-manifest.json",
+      "bytes": 26191,
+      "sha256": "3263cb4da74784e751149a4ad73acd9458372ef0e124e57984a37c6ccd42ab39"
+    },
+    {
+      "path": "baseline-package-probe.py",
+      "bytes": 6481,
+      "sha256": "dc0a19ae8229cdcbc769c95c13d61f9eddbd3cc1f6b6136813c7f5d197e88b69"
+    },
+    {
+      "path": "baseline-package-result.json",
+      "bytes": 14210,
+      "sha256": "7bf703dc29171a3388cdef78a4ac784da3995cd223d652958b9e07c38549e1fd"
+    },
+    {
+      "path": "minimal-cache.py",
+      "bytes": 3320,
+      "sha256": "779d7d1d78ecbc10e71efdc1c528c63544c4ecf8f6468ff58d71c89165851454"
+    },
+    {
+      "path": "minimal-webkit26.json",
+      "bytes": 1113,
+      "sha256": "a928dd8fe39001125102f99f21d140bb26ef7c378b6f27a99c39af5a07376678"
+    },
+    {
+      "path": "minimal-webkit26_5.json",
+      "bytes": 1274,
+      "sha256": "67dbc4972e739ac5904eaba6b444296d1f1d1d3437a4a5c754028caa96f063d8"
+    },
+    {
+      "path": "negative-webkit26.json",
+      "bytes": 14002,
+      "sha256": "8207ac258962962dde2216b5a6e24703c7f928e2a437233bc19eaa6f19345256"
+    },
+    {
+      "path": "negative-webkit26.py",
+      "bytes": 6660,
+      "sha256": "2b14838f16dd4f2ad815e7d1d052151b0c52fcdf940464dc5015c562d69e3078"
+    },
+    {
+      "path": "offline-worker.after.js",
+      "bytes": 10049,
+      "sha256": "e4fe28872a7f7b15694e5c2859b9ec89d2073aa85c6259672dee6a5e3dea63b4"
+    },
+    {
+      "path": "offline-worker.before.js",
+      "bytes": 9977,
+      "sha256": "2dbfcf134e3f25d36d752e9cec49ebe70915d3de554679835924ca69739b9dcf"
+    },
+    {
+      "path": "offline-worker.patch",
+      "bytes": 1367,
+      "sha256": "bdd482d3a3aff0f60b41ae7657f3cecbb6c8116c83fff198559800a01547a5f6"
+    },
+    {
+      "path": "overlay-manifest.json",
+      "bytes": 26192,
+      "sha256": "6bb400563a6d7be6c247ed469075526a80558af114f03bd3b30134531e30dfeb"
+    },
+    {
+      "path": "positive/basic-cold-offline.com",
+      "bytes": 21153,
+      "sha256": "a5837bc0767d54471d4ea7de1bf33cbcb4067062d523e92c2d1104d165b3f906"
+    },
+    {
+      "path": "positive/c-cold-offline.com",
+      "bytes": 5586,
+      "sha256": "8d479cd0b94cabd028226df49138d70d0c60b595d48064626a762623d508c7a4"
+    },
+    {
+      "path": "positive/modula2-cold-offline.com",
+      "bytes": 26161,
+      "sha256": "7426b90f8352c6e87ecec28c3c77d446dfcc4160998976d5a5f61f0a812764a5"
+    },
+    {
+      "path": "positive/offline-recovery-after-cancellation.com",
+      "bytes": 5586,
+      "sha256": "8d479cd0b94cabd028226df49138d70d0c60b595d48064626a762623d508c7a4"
+    },
+    {
+      "path": "positive/offline-recovery-after-diagnostics.com",
+      "bytes": 5082,
+      "sha256": "cc9680b500c070fc4e1fe2c5810f75c9f221af6bda4d29c4f847633a8941c878"
+    },
+    {
+      "path": "positive/offline-reloaded-page.com",
+      "bytes": 26161,
+      "sha256": "7426b90f8352c6e87ecec28c3c77d446dfcc4160998976d5a5f61f0a812764a5"
+    },
+    {
+      "path": "positive/pascal-cold-offline.com",
+      "bytes": 5082,
+      "sha256": "cc9680b500c070fc4e1fe2c5810f75c9f221af6bda4d29c4f847633a8941c878"
+    },
+    {
+      "path": "positive/qualification.json",
+      "bytes": 91146,
+      "sha256": "3a11c886114b69f30adb20f5840f7b82f513022c7cbc59c8bcf0f36b17136b5e"
+    },
+    {
+      "path": "positive-overlay-proof.py",
+      "bytes": 2411,
+      "sha256": "f73b1d51c69b91f7872e5171c2fcd8a1198bd92977095f106d2931eb3c0d6669"
+    },
+    {
+      "path": "webkit26-headless.sh",
+      "bytes": 448,
+      "sha256": "52c3280ef1adec4cca13766e2df968bf5f079d1dddd450bd32b4355a8f78f6c1"
+    },
+    {
+      "path": "webkit26_5-headless.sh",
+      "bytes": 412,
+      "sha256": "28ffa4e647162190af26d511b06cf8c2c8129185386fd9b87fdb5c79c1bf5c76"
+    }
+  ]
+}

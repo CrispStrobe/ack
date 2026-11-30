@@ -1,0 +1,137 @@
+{
+  "schemaVersion": 1,
+  "scope": "Read-only reconciliation; no shared source/index or remote mutations",
+  "isolatedCheckout": "/tmp/ack-main-reconcile-round2-ce4696",
+  "ours": "1d4eb6babd9c23c26f0200a316b3a9c58e7c48a1",
+  "currentMain": "9f79aabb873cb59cd3f0ee70514b2571cf191e98",
+  "pr": {
+    "number": 51,
+    "url": "https://github.com/CrispStrobe/ack/pull/51",
+    "title": "mach/i51: smaller and faster runtime; held top of stack (I51-PLAN M3.9)",
+    "state": "open",
+    "head": "8e0a9316ec719dc417ab5556b713df425b8eba31",
+    "headRef": "feat/i51-m3-9",
+    "metadataBase": "86402bb1b95f0b4eb6b3b8aea4871e99e031c1f7",
+    "updatedAt": "2026-11-30T16:58:24Z"
+  },
+  "alreadyIntegratedRound1": "e620a28f3ea0bf5dcb7b7e3564eb4dd3d6fdd5cd",
+  "rewrittenRound1": "ea058884cc5d3ba355ffc68475ed4c073c47f8bf",
+  "newRound2": "8e0a9316ec719dc417ab5556b713df425b8eba31",
+  "historyFinding": "The rewritten round1 tree differs from the already integrated round1 only in .github/workflows/ccpp.yml's equivalent blink working-directory fix. New round2 is substantive code generation/runtime work, not already integrated.",
+  "newRound2Paths": [
+    "doc/I51-PARITY.md",
+    "doc/I51-PLAN.md",
+    "mach/i51/be/be.c",
+    "mach/i51/libem/arith2.s",
+    "mach/i51/libem/frame.s",
+    "mach/i51/libem/i51.h",
+    "mach/i51/libem/stack.s",
+    "mach/i51/libem/start.s",
+    "mach/i51/libem/trap.s"
+  ],
+  "directMergeConflictPaths": [
+    ".github/workflows/ccpp.yml",
+    "doc/I51-PARITY.md",
+    "doc/I51-PLAN.md",
+    "mach/i51/libem/arith2.s",
+    "mach/i51/libem/stack.s"
+  ],
+  "review": {
+    "scope": "Static dependency/content review only; no independent MCS-51 execution qualification for round2",
+    "behavior": "A 2-byte top-of-stack value can remain in R6:R7; HIN/HOUT communicate this to selected runtime operations. One-instruction lookahead, stores, branches, arithmetic, shifts, return handling, interrupt entry and traps change together.",
+    "cpMWasmOverlap": "No new round2 compiler/runtime file is in the active i80 CP/M Wasm compiler closure. Shared CI workflow has equivalent blink fix; doc metadata changes separately.",
+    "finding": "No new confirmed correctness defect from this scoped static review. Round2 must remain a distinct pending change and cannot inherit round1 qualification.",
+    "existingLimitationFromPR": "The PR reports pre-existing sums.bas out-of-memory on stc15 and a parity no-mem classification that does not fail the gate; this report did not independently reproduce it.",
+    "recommendation": "Absorb main separately using the proven ancestry-only resolution. Leave pending PR51 round2 to its owner and exact-head native/MCS-51 CI unless deliberately starting a separate reviewed integration. Do not replay/re-add round1 as unrelated new work. PR57 is a separate stack on PR55 and was not merged or inspected here."
+  },
+  "workflowSnapshot": [
+    {
+      "id": 46467965418,
+      "name": "Brickwright DOS and CP/M compile matrix",
+      "event": "pull_request",
+      "status": "queued",
+      "conclusion": null,
+      "headSha": "8e0a9316ec719dc417ab5556b713df425b8eba31",
+      "url": "https://github.com/CrispStrobe/ack/actions/runs/46467965418",
+      "createdAt": "2026-11-30T16:58:18Z",
+      "updatedAt": "2026-11-30T16:58:18Z"
+    },
+    {
+      "id": 46467965468,
+      "name": "Wasm hosted compiler",
+      "event": "pull_request",
+      "status": "completed",
+      "conclusion": "skipped",
+      "headSha": "8e0a9316ec719dc417ab5556b713df425b8eba31",
+      "url": "https://github.com/CrispStrobe/ack/actions/runs/46467965468",
+      "createdAt": "2026-11-30T16:58:18Z",
+      "updatedAt": "2026-11-30T16:58:19Z"
+    },
+    {
+      "id": 46467965517,
+      "name": "C/C++ CI",
+      "event": "pull_request",
+      "status": "completed",
+      "conclusion": "skipped",
+      "headSha": "8e0a9316ec719dc417ab5556b713df425b8eba31",
+      "url": "https://github.com/CrispStrobe/ack/actions/runs/46467965517",
+      "createdAt": "2026-11-30T16:58:18Z",
+      "updatedAt": "2026-11-30T16:58:25Z"
+    },
+    {
+      "id": 46467965616,
+      "name": "cuf64 runtime",
+      "event": "pull_request",
+      "status": "in_progress",
+      "conclusion": null,
+      "headSha": "8e0a9316ec719dc417ab5556b713df425b8eba31",
+      "url": "https://github.com/CrispStrobe/ack/actions/runs/46467965616",
+      "createdAt": "2026-11-30T16:58:18Z",
+      "updatedAt": "2026-11-30T17:11:02Z"
+    },
+    {
+      "id": 46467952022,
+      "name": "Brickwright DOS and CP/M compile matrix",
+      "event": "push",
+      "status": "queued",
+      "conclusion": null,
+      "headSha": "8e0a9316ec719dc417ab5556b713df425b8eba31",
+      "url": "https://github.com/CrispStrobe/ack/actions/runs/46467952022",
+      "createdAt": "2026-11-30T16:58:14Z",
+      "updatedAt": "2026-11-30T16:58:14Z"
+    },
+    {
+      "id": 46467952049,
+      "name": "C/C++ CI",
+      "event": "push",
+      "status": "queued",
+      "conclusion": null,
+      "headSha": "8e0a9316ec719dc417ab5556b713df425b8eba31",
+      "url": "https://github.com/CrispStrobe/ack/actions/runs/46467952049",
+      "createdAt": "2026-11-30T16:58:14Z",
+      "updatedAt": "2026-11-30T16:58:14Z"
+    },
+    {
+      "id": 46467951948,
+      "name": "cuf64 runtime",
+      "event": "push",
+      "status": "in_progress",
+      "conclusion": null,
+      "headSha": "8e0a9316ec719dc417ab5556b713df425b8eba31",
+      "url": "https://github.com/CrispStrobe/ack/actions/runs/46467951948",
+      "createdAt": "2026-11-30T16:58:14Z",
+      "updatedAt": "2026-11-30T17:07:11Z"
+    },
+    {
+      "id": 46467952128,
+      "name": "Wasm hosted compiler",
+      "event": "push",
+      "status": "completed",
+      "conclusion": "success",
+      "headSha": "8e0a9316ec719dc417ab5556b713df425b8eba31",
+      "url": "https://github.com/CrispStrobe/ack/actions/runs/46467952128",
+      "createdAt": "2026-11-30T16:58:14Z",
+      "updatedAt": "2026-11-30T17:10:16Z"
+    }
+  ]
+}

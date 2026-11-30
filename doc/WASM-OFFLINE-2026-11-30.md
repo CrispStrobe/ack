@@ -8,8 +8,8 @@ in the browser or generate WebAssembly application output.
 Delivery and current required CI are tracked in
 [PR #55](https://github.com/CrispStrobe/ack/pull/55). The first implementation
 checkpoint is `29e861f874c2f5764bea75b07588c0c6d31c784d`. Qualification is in
-progress: the local desktop checks below pass, while the pinned CI WebKit
-gate still requires repair. Individual earlier passes must not be relabeled as
+progress: the local desktop checks below pass, and the pinned CI WebKit
+storage failure has a reproduced upstream fix awaiting integrated CI. Individual earlier passes must not be relabeled as
 final integration evidence. The previous [four-language report](WASM-LANGUAGES-2026-11-30.md)
 retains its own source and package boundaries.
 
@@ -39,6 +39,14 @@ Main subsequently merged the reviewed #53 and #54 branches as `606b1f26` and
 of this continuation. A merge-tree check of main `86402bb1` with candidate
 `987dd0ae` produces exactly the candidate's tree, so this reconciliation changes
 ancestry only. The independently opened C99 math PR #56 remains a separate lane.
+
+Main then merged #49 as `9f79aabb`. Its additional circuit working-directory
+fix is equivalent to the one already in this branch; retaining this branch's
+explicit `.obj/i51-circuit` version resolves the sole workflow conflict without
+changing the candidate's content. The newer #51 round-two code-generator work
+at `8e0a9316` is separate from the earlier round-one runtime changes already
+included here. PR #57 stacks browser-side CP/M execution on this offline work;
+it is an independent continuation and is not folded back into its base PR.
 
 ## Offline package and API
 
@@ -178,6 +186,30 @@ The downloaded artifact digest is
 `796803f8c327d45151a02628b90ca0e7a382c501cbc61921d78a0cf2bf84ef5b`.
 The [retained CI failure receipt](audit/2026-11-30/wasm-offline/ci-987dd0ae/)
 keeps this result separate from the newer local WebKit's pass.
+
+The failure was reproduced with an isolated three-byte CacheStorage write,
+without ACK code, a service worker, routing hooks or response-header changes.
+In the old persistent WebKit context, `cache.put()` resolved but a fresh lookup
+found no stored entry. This matches the confirmed Playwright
+[CacheStorage persistence issue #41618](https://github.com/microsoft/playwright/issues/41618).
+The upstream [fix #41701](https://github.com/microsoft/playwright/pull/41701)
+corrects the browser patch's persisted-response encoding. The workflow now pins
+Playwright 1.62.0, the fixed release used by the local three-engine checks.
+The cold-profile restart and all cache-integrity requirements remain in place.
+
+Independently, the production worker now reopens and verifies the named cache
+after population before reporting success. A storage backend that accepts
+writes but cannot read them back must fail installation, rather than advertise
+a compiler that will be missing on restart. The harness retains the actual
+readiness response and observed cache inventory before asserting readiness,
+so future failures preserve their diagnostic state.
+The [readback diagnosis](audit/2026-11-30/wasm-offline/cache-readback/diagnosis.json)
+and its [complete proof archive](audit/2026-11-30/wasm-offline/cache-readback/proof.tar.gz)
+retain the no-application probes, original false readiness, old-engine
+failure/retry with the safeguard, and a full passing stopped-origin WebKit
+26.5 run with seven native-identical downloads. The latter changes only the
+worker and its manifest entry in an immutable-package development overlay;
+it is not relabeled as a clean-source release build.
 
 Required native/runtime/matrix CI and final integration remain tracked in
 [PR #55](https://github.com/CrispStrobe/ack/pull/55). A successful local run,

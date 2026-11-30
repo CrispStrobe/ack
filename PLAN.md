@@ -36,7 +36,10 @@ full native CI, closing documentation and default-branch status. The
 [PR #55](https://github.com/CrispStrobe/ack/pull/55) reconciles the newer Pascal
 and backend changes and implements verified package caching and a cold-browser
 gate with the HTTP origin stopped. Its qualification is in progress; mobile
-and embedded-webview qualification remains open. The
+and embedded-webview qualification remains open. The local three-engine
+offline receipts are preserved at `987dd0ae`; the later readback safeguard and
+fixed Playwright bundle have their own controlled development evidence.
+Final integrated CI and delivery remain tracked in PR #55. The
 [Wasm architecture and API guide](doc/WASM.md) defines the supported interface.
 
 **Earlier C pilot evidence:** the [historical report](doc/WASM-2026-11-30.md)
@@ -520,10 +523,12 @@ compiler and target runtime, and packaging is reproducible.
 - [x] Qualify scoped application embedding with actual Compile/Cancel/Download
   interactions in Chromium, Firefox and WebKit, with independently recorded
   engine results and native-checked download bytes.
-- [ ] Qualify disconnected/offline startup after a complete, verified package
+- [x] Implement and locally qualify disconnected/offline startup after a complete, verified package
   installation, including interrupted downloads, damaged-cache repair and
   update isolation. The [offline continuation](doc/WASM-OFFLINE-2026-11-30.md)
-  and [PR #55](https://github.com/CrispStrobe/ack/pull/55) track this gate.
+  records exact source/package boundaries, the Firefox lifecycle assertion
+  correction and the pinned-WebKit cache-persistence repair. Final combined
+  CI and delivery are tracked in [PR #55](https://github.com/CrispStrobe/ack/pull/55).
 - [ ] Extend measured browser/application qualification to mobile devices and
   embedded webviews.
 
@@ -559,8 +564,9 @@ execute in the native CP/M runner for output checks. That historical C result
 does not qualify the later language expansion, browser-side CP/M
 execution, mobile webviews, or offline startup.
 
-**Next scope:** complete the remaining browser/device and offline-startup
-gates, and expand application fixtures where concrete usage needs justify it.
+**Next scope:** finish the offline continuation's integration gate, extend
+browser qualification to mobile devices and embedded webviews, and expand
+application fixtures where concrete usage needs justify it.
 Keep this lane ahead of unrelated A4/B3 work unless a defect blocks the
 selected Wasm route. Browser execution of the emitted CP/M application remains
 a separate capability from hosting the compiler.
@@ -745,7 +751,7 @@ capabilities as supported.
 | M0: reviewed foundation — complete | A1–A3, B1 | Audit fixes and plan on remote main; applicable CI green at `f0a71544`; closing documentation checked; remaining limits recorded |
 | M1: usable native distribution | B2–B3, C1–C2 | Verified downloadable packages and catalog; install/relocation checks; controlled first release |
 | M2: trustworthy language routes | C3, D1–D2 | Fresh stage-separated qualification and reproducible corpus baselines |
-| M3: local browser compilation — four-language Wasm gate passed, broader milestone open | E1–E3 | [Four-language continuation](doc/WASM-LANGUAGES-2026-11-30.md): integrated main `92e02dc9` passes the 29-cell/62-control Node/Chromium API and narrower Chromium/Firefox/WebKit editor gates; its downloaded package is verified separately from `bf7e6db1`. PR #43 merged externally before full native completion. [Closing PR #52](https://github.com/CrispStrobe/ack/pull/52) tracks current native CI, documentation and default-branch delivery status. Mobile/webview and offline gates remain open. |
+| M3: local browser compilation — four-language and local offline gates passed, broader milestone open | E1–E3 | [Four-language continuation](doc/WASM-LANGUAGES-2026-11-30.md): integrated main `92e02dc9` passes the 29-cell/62-control Node/Chromium API and narrower Chromium/Firefox/WebKit editor gates; its downloaded package is verified separately from `bf7e6db1`. PR #43 merged externally before full native completion. The [offline continuation](doc/WASM-OFFLINE-2026-11-30.md) records local cold-browser and update-lifecycle qualification plus the pinned-WebKit storage repair. [PR #55](https://github.com/CrispStrobe/ack/pull/55) tracks final combined CI and default-branch delivery. Mobile/webview qualification remains open. |
 | M4: one new machine and shared API | G1–G2, H1 | Reproducible Uno/Pico cross-project feasibility and one independently qualified ACK route with cross-language console/timing ABI |
 | M5: additional shared board families (conditional) | G3, H2 | Concrete board selection, new ACK runtime/ABI evidence and scoped executable/physical checks; logical simulation is not firmware |
 | Research gates | F1–F2 | Explicit decision records and separately tested EM/Wasm capabilities |
