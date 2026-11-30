@@ -754,6 +754,11 @@ VariantPart(
 
         {
             *sel = (struct selector*)malloc(sizeof(struct selector));
+            if (!*sel)
+                fatal("out of memory");
+            (*sel)->sel_type = 0;
+            (*sel)->sel_ncst = 0;
+            (*sel)->sel_lb = 0;
             (*sel)->sel_ptrs = 0;
         }
     CASE
@@ -776,18 +781,23 @@ VariantPart(
                 arith lb, ub;
 
                 getbounds(tp, &lb, &ub);
-                ncst = ub - lb + 1;
-                if (ncst < 0
-                    || ncst > (~(1L << (8 * sizeof(arith) - 1))) / sizeof(struct selector*))
+                /* Cap the flat tagvalue table to avoid multi-gigabyte allocations
+                 * on 64-bit hosts when a 32-bit integer tag type is used; ISO 6.4.3.3
+                 * requires every value of the tag-type to be listed explicitly.
+                 */
+                if (ub < lb || ub - lb >= 65536)
                 {
                     error("range of variant tag too wide");
                     tp = error_type;
                 }
                 else
                 {
+                    ncst = ub - lb + 1;
                     /* initialize selector */
                     (*sel)->sel_ptrs
-                        = (struct selector**)malloc((unsigned)ncst * sizeof(struct selector*));
+                        = (struct selector**)malloc((size_t)ncst * sizeof(struct selector*));
+                    if (!(*sel)->sel_ptrs)
+                        fatal("out of memory");
                     (*sel)->sel_ncst = ncst;
                     (*sel)->sel_lb = lb;
 

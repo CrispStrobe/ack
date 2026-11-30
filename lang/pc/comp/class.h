@@ -5,7 +5,7 @@
 	At present such a class number is supposed to fit in 4 bits.
 */
 
-#define	class(ch)	(tkclass[ch])
+#define	class(ch)	((unsigned)(ch) <= 0200 ? tkclass[(unsigned)(ch)] : STGARB)
 
 /*	Being the start of a token is, fortunately, a mutual exclusive
 	property, so, as there are less than 16 classes they can be
