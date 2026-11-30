@@ -30,8 +30,34 @@
     #include "casestat.h"
     #include "tmpvar.h"
     #include "label.h"
+    #include "lookup.h"
+    #include "required.h"
 
     int slevel = 0; /* nesting level of statements */
+
+    /* Return R_READ/R_READLN/R_WRITE/R_WRITELN if nd resolves to the
+     * predefined standard I/O procedure, or 0 if shadowed or unrelated.
+     */
+    static int std_io_kind(struct node* nd)
+    {
+        struct scopelist* sc = CurrVis;
+        struct def* df = 0;
+
+        while (sc)
+        {
+            df = lookup(nd->nd_IDF, sc->sc_scope, D_INUSE);
+            if (df)
+                break;
+            sc = nextvisible(sc);
+        }
+        if (df && df->df_kind == D_PROCEDURE && df->df_type == std_type)
+        {
+            int req = df->df_value.df_reqname;
+            if (req == R_READ || req == R_READLN || req == R_WRITE || req == R_WRITELN)
+                return req;
+        }
+        return 0;
+    }
 }
 
 
@@ -130,45 +156,66 @@ SimpleStatement
         Expression(&expp)
             { AssignStat(pnd, expp); }
         |
-            { pnd = MkNode(Call, pnd, NULLNODE, &dot); }
-        ActualParameterList(&(pnd->nd_right))?
-            {
-                ProcStat(pnd);
+            [
+                %if (std_io_kind(pnd) == R_READ)
+                    {
+                        (void)lookfor(pnd, CurrVis, 0);
+                        FreeNode(pnd);
+                        pnd = NULLNODE;
+                    }
+                ReadParameterList(&pnd)
+                    {
+                        ChkRead(pnd);
+                        FreeNode(pnd);
+                    }
+                | %if (std_io_kind(pnd) == R_READLN)
+                    {
+                        (void)lookfor(pnd, CurrVis, 0);
+                        FreeNode(pnd);
+                        pnd = NULLNODE;
+                    }
+                ReadParameterList(&pnd)?
+                    {
+                        ChkReadln(pnd);
+                        FreeNode(pnd);
+                    }
+                | %if (std_io_kind(pnd) == R_WRITE)
+                    {
+                        (void)lookfor(pnd, CurrVis, 0);
+                        FreeNode(pnd);
+                        pnd = NULLNODE;
+                    }
+                WriteParameterList(&pnd)
+                    {
+                        ChkWrite(pnd);
+                        FreeNode(pnd);
+                    }
+                | %if (std_io_kind(pnd) == R_WRITELN)
+                    {
+                        (void)lookfor(pnd, CurrVis, 0);
+                        FreeNode(pnd);
+                        pnd = NULLNODE;
+                    }
+                WriteParameterList(&pnd)?
+                    {
+                        ChkWriteln(pnd);
+                        FreeNode(pnd);
+                    }
+                |
+                    { pnd = MkNode(Call, pnd, NULLNODE, &dot); }
+                ActualParameterList(&(pnd->nd_right))?
+                    {
+                        ProcStat(pnd);
 
-                if (!err_occurred)
-                    CodeCall(pnd);
+                        if (!err_occurred)
+                            CodeCall(pnd);
 
-                FreeNode(pnd);
-            }
+                        FreeNode(pnd);
+                    }
+            ]
     ]
-    | InputOutputStatement
     /* end of changed part
      */
-    ;
-
-InputOutputStatement
-    {
-        struct node* nd = NULLNODE;
-    }
-    :
-    /* This is a new rule because the grammar specified by the standard
-     * is not exactly LL(1) (see SimpleStatement).
-     */
-    [
-        READ
-        ReadParameterList(&nd)
-            { ChkRead(nd); }
-        | READLN
-        ReadParameterList(&nd)?
-            { ChkReadln(nd); }
-        | WRITE
-        WriteParameterList(&nd)
-            { ChkWrite(nd); }
-        | WRITELN
-        WriteParameterList(&nd)?
-            { ChkWriteln(nd); }
-    ]
-        { FreeNode(nd); }
     ;
 
 EmptyStatement

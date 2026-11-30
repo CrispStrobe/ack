@@ -74,14 +74,9 @@ struct tokenname tkidf[] =	{	/* names of the identifier tokens */
 };
 
 struct tokenname tkstandard[] =	{	/* standard identifiers */
-	/* These are the only standard identifiers entered here, because
-	 * they can get a variable number of arguments, and there are
-	 * special syntaxrules in the grammar for them
+	/* Kept empty: read/readln/write/writeln are predefined standard
+	 * procedure identifiers (ISO 6.6.4.1) so user code may redefine them.
 	 */
-	{READ, "read"},
-	{READLN, "readln"},
-	{WRITE, "write"},
-	{WRITELN, "writeln"},
 	{0, ""}
 };
 
