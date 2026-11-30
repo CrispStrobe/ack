@@ -40,6 +40,7 @@ name f77
 	to .c
 	program {EM}/lib/ack/f2c
 	mapflag -ansi F2_F={F2_F?} -A
+	mapflag -I* F2_F={F2_F?} -J*
 	mapflag -w* F2_F={F2_F?} -w*
 	args \
 		-A {F2_F?}

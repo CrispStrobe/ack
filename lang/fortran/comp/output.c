@@ -954,23 +954,23 @@ expptr len, name, args;
 
 /* Now we can actually start to write out the function invocation */
 
+    /* expr_out consumes non-name expression nodes. Read procedure metadata
+       before it can release the address node for an external call. */
+    np = name->tag == TEXPR && name->exprblock.opcode == OPWHATSIN
+	? (Namep)name->exprblock.leftp : (Namep)name;
+    A = np->tag == TNAME && (at = np->arginfo) && at->nargs > 0
+	? at->atypes : 0;
+
     if (ftype == TYREAL && forcereal)
 	nice_printf(outfile, "(real)");
     if (name -> tag == TEXPR && name -> exprblock.opcode == OPWHATSIN) {
 	nice_printf (outfile, "(");
-	np = (Namep)name->exprblock.leftp; /*expr_out will free name */
 	expr_out (outfile, name);
 	nice_printf (outfile, ")");
 	}
     else {
-	np = (Namep)name;
 	expr_out(outfile, name);
 	}
-
-    /* prepare to cast procedure parameters -- set A if we know how */
-
-    A = np->tag == TNAME && (at = np->arginfo) && at->nargs > 0
-	? at->atypes : 0;
 
     nice_printf(outfile, "(");
 

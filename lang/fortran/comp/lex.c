@@ -275,6 +275,10 @@ char *name;
 {
 	FILEP fp;
 	struct Inclfile *t;
+	extern char **include_dirs;
+	extern int ninclude_dirs;
+	char *candidate;
+	int i;
 
 	if(inclp)
 	{
@@ -294,6 +298,21 @@ char *name;
 		fp = stdin;
 	else
 		fp = fopen(name, textread);
+	if (!fp && inclp && name[0] != '/')
+		for (i = 0; i < ninclude_dirs; ++i) {
+			candidate = (char *)ckalloc(strlen(include_dirs[i])
+				+ strlen(name) + 2);
+			strcpy(candidate, include_dirs[i]);
+			strcat(candidate, "/");
+			strcat(candidate, name);
+			fp = fopen(candidate, textread);
+			if (fp) {
+				free(name);
+				name = candidate;
+				break;
+			}
+			free(candidate);
+		}
 	if (fp)
 	{
 		t = inclp;
@@ -603,7 +622,7 @@ top:
 
 /* Handle the Comment cards (a 'C', 'c', '*', or '!' in the first column). */
 
-	else if(comstart[c & 0xfff])
+	else if(c != EOF && comstart[(unsigned char)c])
 	{
 		if (feof (infile))
 		    return STEOF;

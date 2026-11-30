@@ -32,6 +32,8 @@ LOCAL int Max_ftn_files;
 
 char **ftn_files;
 int current_ftn_file = 0;
+char **include_dirs;
+int ninclude_dirs;
 
 flag ftn66flag = NO;
 flag nowarnflag = NO;
@@ -385,7 +387,7 @@ main(argc, argv)
 int argc;
 char **argv;
 {
-	int c2d, k;
+	int c2d, j, k;
 	FILE *c_output;
 	char *filename, *cdfilename;
 	static char stderrbuf[BUFSIZ];
@@ -395,6 +397,25 @@ char **argv;
 
 	diagfile = stderr;
 	setbuf(stderr, stderrbuf);	/* arrange for fast error msgs */
+
+	/* ACK maps its -I directory option to -J so the historical -I2/-I4
+	 * integer-size switches keep their meaning. Keep search order and permit
+	 * both -Jdirectory and -J directory for standalone invocations. */
+	include_dirs = (char **)ckalloc((argc+1)*sizeof(char *));
+	for (j = k = 1; k < argc; ++k) {
+		if (argv[k][0] == '-' && argv[k][1] == 'J') {
+			if (argv[k][2])
+				include_dirs[ninclude_dirs++] = argv[k]+2;
+			else if (++k < argc)
+				include_dirs[ninclude_dirs++] = argv[k];
+			else
+				Fatal("missing include directory after -J");
+		}
+		else
+			argv[j++] = argv[k];
+	}
+	argc = j;
+	argv[argc] = NULL;
 
 	Max_ftn_files = argc - 1;
 	ftn_files = (char **)ckalloc((argc+1)*sizeof(char *));

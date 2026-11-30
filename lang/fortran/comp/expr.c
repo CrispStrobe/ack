@@ -602,7 +602,7 @@ Exprp p;
 
 		if( ISCONST(q) ) {
 			p->leftp = p->rightp = 0;
-			frexpr(p);
+			frexpr((expptr)p);
 			return(q);
 			}
 		free( (charptr) q );	/* constants did not fold */
