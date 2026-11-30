@@ -55,6 +55,10 @@ export async function qualifyTargets(createCompiler, getCompilerCapabilities, in
                     'successful compile contains a failed stage');
                 check(result.stages.some(stage => stage.program === '/ack/lib/ack/' + FRONTENDS[cell.language]),
                     'compile omitted the selected language frontend');
+                if (cell.language === 'fortran') {
+                    check(result.stages.some(stage => stage.program === '/ack/lib/ack/em_cemcom.ansi'),
+                        'Fortran translation did not continue through the ACK C frontend');
+                }
                 check(result.stages.every(stage => detail.stages.includes(stage.program)),
                     'compile invoked a stage outside the selected target');
                 Object.assign(cell, {status: 'passed', artifactBase64: bytes64(result.artifact),

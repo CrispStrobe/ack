@@ -60,6 +60,15 @@ control(() => {
     caps.targetDetails.cpm.languageProfiles.pascal = 'console';
     assert.equal(compact.capabilities.targetDetails.cpm.languageProfiles.pascal, 'compact-console');
 });
+control(() => {
+    const restored = structuredClone(manifest);
+    restored.capabilities.languages.push('fortran');
+    restored.capabilities.targetDetails.linux386.languages.push('fortran');
+    const caps = compilerCapabilities(restored);
+    assert(caps.languages.includes('fortran'));
+    assert(caps.targetDetails.linux386.languages.includes('fortran'));
+    assert(!caps.targetDetails.cpm.languages.includes('fortran'));
+});
 for (const mutate of [
     value => { delete value.capabilities.targetDetails; },
     value => { delete value.capabilities.targetDetails.linux386; },
@@ -101,6 +110,8 @@ try {
         for (const [request, code, target] of [
             [{...source, target: 'missing'}, 'UNSUPPORTED_TARGET', 'missing'],
             [{files: {'main.p': 'program main; begin end.\n'}, target: 'linux386'}, 'UNSUPPORTED_LANGUAGE', 'linux386'],
+            [{files: {'main.f': '      END\n'}, target: 'linux386'}, 'UNSUPPORTED_LANGUAGE', 'linux386'],
+            [{files: {'main.f': '      END\n'}, language: 'fortran'}, 'UNSUPPORTED_LANGUAGE', 'cpm'],
             [{...source, target: 'linux386', optimize: 1}, 'UNSUPPORTED_OPTION', 'linux386'],
             [{...source, target: 'linux386', output: 'program.com'}, 'INVALID_REQUEST', 'linux386'],
             [{...source, output: 'program.elf'}, 'INVALID_REQUEST', 'cpm'],

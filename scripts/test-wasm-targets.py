@@ -63,11 +63,18 @@ def fixtures():
             ('hello', 'ACK wasm Fortran\n'),
             ('integers', 'Fortran sum=  91 product= 720\n')):
         path = FIXTURES / 'fortran' / (name + '.f')
+        files = {'main.f': path.read_text()}
+        entrypoints = ['main.f']
+        if name == 'integers':
+            for auxiliary in ('square.f', 'values.inc'):
+                files[auxiliary] = (path.parent / auxiliary).read_text()
+            entrypoints.append('square.f')
         result.append({'id': 'fortran-' + name, 'language': 'fortran',
-            'profile': 'console', 'files': {'main.f': path.read_text()},
-            'entrypoints': ['main.f'], 'expectedOutput': expected,
+            'profile': 'console', 'files': files,
+            'entrypoints': entrypoints, 'expectedOutput': expected,
             'source': {'path': path.relative_to(ROOT).as_posix(), 'sha256': sha256(path)},
-            'scope': 'Fixed-form Fortran 77 through the bundled f2c frontend and ACK C backend.'})
+            'scope': 'Fixed-form Fortran 77 through the bundled f2c frontend and ACK C backend; '
+                     'the integer fixture also checks INCLUDE, separate compilation, arrays and reference arguments.'})
     # STC15W's 8,185-byte image budget rejects the ordinary nested-procedure
     # integer fixture (8,246 bytes). Keep its explicit compact-console scope
     # separate; other Pascal targets retain both ordinary fixtures unchanged.
