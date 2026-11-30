@@ -40,9 +40,20 @@ static char pending[4096]; /* data labels waiting for their section */
 static void section(int s);
 
 /* EM defines a data label before the con/rom/bss that decides whether it
- * lives in .data or .bss, so labels are held until then. */
+ * lives in .data or .bss, so labels are held until then.
+ *
+ * Constants in code memory (I51-PLAN M3.7): data whose label ends in
+ * "__code" (<i51code.h>'s CODE_TABLE) goes into .text, and so do the
+ * items that follow it up to the next label. It stays in flash, is not
+ * copied to xdata, and must be read with code_read8/16 (MOVC). */
+static int incode; /* the current data object lives in code memory */
+
 static void place(int s)
 {
+	if (pending[0])
+		incode = strstr(pending, "__code:\n") != NULL;
+	if (incode)
+		s = 0;
 	section(s);
 	if (pending[0])
 	{

@@ -27,6 +27,16 @@ static unsigned char em_in(void)
 #define LATCH() bench_latch()
 #endif
 
+/* Constant tables: in code memory on the i51 platforms (<i51code.h>),
+ * plain const arrays elsewhere. */
+#if defined(__i51)
+#include <i51code.h>
+#else
+#define CODE_TABLE(type, name) const type name
+#define CODE_READ8(name, i) ((name)[i])
+#define CODE_READ16(name, i) ((name)[i])
+#endif
+
 /* 16-bit and 32-bit values as bytes, low byte first. */
 #define OUT16(v) do { unsigned int w16_ = (unsigned int)(v); OUT(w16_); OUT(w16_ >> 8); } while (0)
 #define OUT32(v) do { unsigned long w32_ = (unsigned long)(v); \
