@@ -141,6 +141,7 @@ for plat in PLATS:
             "./core/stdlib/strtol.c",
             "./core/stdlib/wcstombs.c",
             "./core/stdlib/wctomb.c",
+            "./core/string/libgen.c",
             "./core/string/memchr.c",
             "./core/string/memcmp.c",
             "./core/string/memcpy.c",
