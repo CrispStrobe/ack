@@ -42,7 +42,9 @@ extern int (*getn)(),(*putn)();	/*for formatted io*/
 extern long inode();
 extern FILE *cf;	/*current file*/
 extern unit *curunit;	/*current unit*/
-extern unit units[];
+extern unit *f77_get_unit(int);
+extern unit *f77_find_unit(int);
+extern int f77_unit_number(unit *);
 extern VOID sig_die();
 extern int f77_temp(char *);
 extern int f77_new(char *);

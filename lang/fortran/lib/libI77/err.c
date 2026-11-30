@@ -13,7 +13,6 @@
 extern FILE *fdopen();
 
 /*global definitions*/
-unit units[MXUNIT];	/*unit table*/
 flag init;	/*0 on entry, 1 after initializations*/
 cilist *elist;	/*active external io list*/
 flag reading;	/*1 if reading, 0 if writing*/
@@ -74,7 +73,7 @@ fatal(n,s) char *s;
 	else
 		fprintf(stderr,"%s: %s\n",s,F_err[n-100]);
 	if (curunit) {
-		fprintf(stderr,"apparent state: unit %d ",curunit-units);
+		fprintf(stderr,"apparent state: unit %d ",f77_unit_number(curunit));
 		fprintf(stderr, curunit->ufnm ? "named %s\n" : "(unnamed)\n",
 			curunit->ufnm);
 		}
@@ -99,7 +98,8 @@ f_init()
 #ifndef NO_ONEXIT
 	if (atexit(f77_cleanup)) fatal(113, "exit registration");
 #endif
-	p= &units[0];
+	p = f77_get_unit(0);
+	if (!p) fatal(113, "unit storage");
 	p->ufd=stderr;
 	p->useek=canseek(stderr);
 #ifdef COMMENTED_OUT
@@ -116,12 +116,12 @@ f_init()
 #endif
 	p->ufmt=1;
 	p->uwrt=1;
-	p = &units[5];
+	p = f77_get_unit(5);
 	p->ufd=stdin;
 	p->useek=canseek(stdin);
 	p->ufmt=1;
 	p->uwrt=0;
-	p= &units[6];
+	p= f77_get_unit(6);
 	p->ufd=stdout;
 	p->useek=canseek(stdout);
 	/* IOLBUF and setvbuf only in system 5+ */

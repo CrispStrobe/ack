@@ -36,7 +36,8 @@ integer f_open(a) olist *a;
 		err(a->oerr,107,"open file name");
 	if(a->ounit>=MXUNIT || a->ounit<0)
 		err(a->oerr,101,"open")
-	curunit = b = &units[a->ounit];
+	curunit = b = f77_get_unit(a->ounit);
+	if (!b) err(a->oerr,113,"unit storage");
 	if(b->ufd) {
 		if(a->ofnm==0)
 		{

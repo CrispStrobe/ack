@@ -18,7 +18,8 @@ integer s_wsfe(a) cilist *a;	/*start*/
 	nonl = 0;
 	scale=0;
 	fmtbuf=a->cifmt;
-	curunit = &units[a->ciunit];
+	curunit = f77_get_unit(a->ciunit);
+	if (!curunit) err(a->cierr,113,"unit storage");
 	cf=curunit->ufd;
 	if(pars_f(fmtbuf)<0) err(a->cierr,100,"startio");
 	putn= x_putc;

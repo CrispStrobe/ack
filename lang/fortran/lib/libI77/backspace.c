@@ -8,8 +8,8 @@ integer f_back(a) alist *a;
 	if (!init) f_init();
 	if(a->aunit >= MXUNIT || a->aunit < 0)
 		err(a->aerr,101,"backspace")
-	b= &units[a->aunit];
-	if(b->useek==0) err(a->aerr,106,"backspace")
+	b = f77_find_unit(a->aunit);
+	if(b == NULL || b->useek==0) err(a->aerr,106,"backspace")
 	if(b->ufd==NULL) {
 		fk_open(1, 1, a->aunit);
 		return(0);

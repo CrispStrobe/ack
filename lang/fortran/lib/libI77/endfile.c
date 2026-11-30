@@ -13,8 +13,8 @@ integer f_end(a) alist *a;
 	unit *b;
 	if (!init) f_init();
 	if(a->aunit>=MXUNIT || a->aunit<0) err(a->aerr,101,"endfile");
-	b = &units[a->aunit];
-	if(b->ufd==NULL) {
+	b = f77_find_unit(a->aunit);
+	if(b == NULL || b->ufd==NULL) {
 		char nbuf[10];
 		(void) sprintf(nbuf,"fort.%ld",a->aunit);
 		close(creat(nbuf, 0666));
@@ -57,7 +57,8 @@ t_runc(a) alist *a;
 	unit *b;
 	int rc = 0, fd;
 
-	b = &units[a->aunit];
+	b = f77_find_unit(a->aunit);
+	if (!b) return 0;
 	if(b->url) return(0);	/*don't truncate direct files*/
 	loc=ftell(b->ufd);
 	(void) fseek(b->ufd,0L,SEEK_END);

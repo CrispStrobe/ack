@@ -5,7 +5,8 @@ integer f_clos(a) cllist *a;
 	int rc = 0;
 	if (!init) f_init();
 	if(a->cunit >= MXUNIT || a->cunit < 0) return(0);
-	b= &units[a->cunit];
+	b = f77_find_unit(a->cunit);
+	if (!b) return 0;
 	if(b->ufd==NULL)
 		goto done;
 	if (!a->csta)
@@ -44,14 +45,17 @@ integer f_clos(a) cllist *a;
  void
 f_exit()
 {	int i;
+	unit *b;
 	static cllist xx;
 	if (!xx.cerr) {
 		xx.cerr=1;
 		xx.csta=NULL;
 		for(i=0;i<MXUNIT;i++)
 		{
-			if (units[i].ufd && units[i].uwrt)
-				(void) fflush(units[i].ufd);
+			b = f77_find_unit(i);
+			if (!b) continue;
+			if (b->ufd && b->uwrt)
+				(void) fflush(b->ufd);
 			xx.cunit=i;
 			(void) f_clos(&xx);
 		}
@@ -59,6 +63,9 @@ f_exit()
 }
 flush_()
 {	int i;
+	unit *b;
 	for(i=0;i<MXUNIT;i++)
-		if(units[i].ufd != NULL) (void) fflush(units[i].ufd);
+	{	b = f77_find_unit(i);
+		if(b && b->ufd != NULL) (void) fflush(b->ufd);
+	}
 }
