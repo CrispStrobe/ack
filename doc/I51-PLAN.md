@@ -390,7 +390,11 @@ The main route. Split into small, separately reviewable steps.
   Found: on the 256-byte parts core/calloc used to stop with a stack
   overflow; with less stack it now reaches calloc(1, 1), which fails for
   lack of heap, and malloc then hangs on the exhausted heap. Skipped on
-  those parts in CI; the hang is to be looked at.
+  those parts in CI. Cause, found later: not malloc but this round --
+  sbrk's trap handler (no locals, no calls) became a frameless leaf, and
+  its rtt unwound a frame that did not exist, corrupting LB and SP on
+  every caught trap. Procedures with rtt are no longer leaves; calloc
+  on those parts is again a plain no-mem, and the CI skip is gone.
   Fifth round, register arguments: mach/i51/be reads the whole file
   before emitting, so every call of a procedure that is not exported and
   whose address is never taken is in view. A frameless leaf with one
