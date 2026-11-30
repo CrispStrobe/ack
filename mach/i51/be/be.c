@@ -494,11 +494,69 @@ static int leaf_local(struct e_instr* p)
 	return 0;
 }
 
+/*
+ * Line labels (-g, I51-PLAN M5.2): a local label ".Ll<n>_<line>" where the
+ * code of each source line of the main file begins. They cost no code;
+ * the linked image's symbol table then gives scripts/i51-debuginfo.py the
+ * line-to-address map. Lines of other files (headers) are left out: the
+ * main file is the one named by the first "fil".
+ */
+static int debug_lines;
+static long cur_line;
+static int fil_seen, in_main_file = 1;
+static long fil_dlb;
+static char fil_name[256];
+
+static void line_info(struct e_instr* p)
+{
+	static int n;
+
+	switch (p->em_opcode)
+	{
+		case op_fil:
+		{
+			int same;
+			if (p->em_argtype == nof_ptyp)
+				same = fil_seen && fil_name[0] == 0 && p->em_dlb == fil_dlb;
+			else if (p->em_argtype == sof_ptyp)
+				same = fil_seen && !strcmp(fil_name, p->em_dnam);
+			else
+				return;
+			if (!fil_seen)
+			{
+				fil_seen = 1;
+				same = 1;
+				if (p->em_argtype == nof_ptyp)
+					fil_dlb = p->em_dlb;
+				else
+					snprintf(fil_name, sizeof(fil_name), "%s", p->em_dnam);
+			}
+			in_main_file = same;
+			return;
+		}
+		case op_lin:
+			cur_line = p->em_cst;
+			break;
+		case op_lni:
+			cur_line++;
+			break;
+		default:
+			return;
+	}
+	if (in_main_file)
+	{
+		section(0);
+		printf(".Ll%d_%ld:\n", ++n, cur_line);
+	}
+}
+
 static void mnem(struct e_instr* p)
 {
 	switch (p->em_opcode)
 	{
 		case op_lin: case op_lni: case op_fil: case op_nop:
+			if (debug_lines)
+				line_info(p);
 			return; /* no code: keep any held-back load */
 		case op_asp:
 			if (skip_asp)
@@ -1085,6 +1143,12 @@ int main(int argc, char** argv)
 {
 	struct e_instr instr, *p = &instr;
 
+	if (argc > 1 && !strcmp(argv[1], "-g"))
+	{
+		debug_lines = 1; /* line labels (M5.2) */
+		argc--;
+		argv++;
+	}
 	if (!EM_open(argc > 1 ? argv[1] : (char*)0))
 		fatal("cannot read EM: ", EM_error);
 	printf(".sect .text\n.sect .rom\n.sect .data\n.sect .bss\n");
