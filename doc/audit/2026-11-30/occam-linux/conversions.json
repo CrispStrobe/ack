@@ -1,0 +1,115 @@
+{
+  "sourceRevision": "685209a10586f972179047c662d281e9d32d5b68",
+  "oracle": "Python IEEE struct pack/unpack and int; target outputs compared as raw words",
+  "vectorCounts": {
+    "promotions": 150,
+    "narrowings": 164,
+    "signed_integers": 10,
+    "unsigned_integers": 8,
+    "float_to_signed": 11,
+    "float_to_unsigned": 10,
+    "double_to_signed": 12,
+    "double_to_unsigned": 11,
+    "float_arithmetic": 8
+  },
+  "qemuVersion": "qemu-mipsel version 10.0.13 (Debian 1:10.0.13+ds-0+deb13u1)",
+  "sources": {
+    "mach/proto/mcg/treebuilder.c": "5add4a310b9441847a465833c81541c43e60fa10f7e1a96bcae6552122b775c2",
+    "mach/mips/mcg/table": "f38e7b3ea1eecff3dc03a01750b50d2d208306739a942416ebbb689225cb2db1",
+    "tests/mips/conversions.c": "ae5231b61e90c84720910e92ef42fdb06cca75f39991972ca5c7fe4f28526b8e",
+    "tests/mips/conversion-functions.c": "db1752ad314499df3c12e683e985a15c9e286605e6c9770ea77e990f00586451",
+    "scripts/test-mcg-conversions.py": "7661ca5c6f3b1aac6ab556279cbad888aadfc9343d96c1f708e2ddbb3e577d39"
+  },
+  "compilerSha256": "28bc2283d0a88228dc6dd5bacae6dc5d78e7771ca0ac753be35b0bdb380ae151",
+  "cases": [
+    {
+      "optimization": 0,
+      "negativeControl": false,
+      "oracleHeaderSha256": "78fca95a21b384373ad66d818079ed59503afedc0f91833cb23afa1bbc1ae4e7",
+      "compileCommand": [
+        "/workspace/scratch/e68198d07786/ack-occam-port/.obj/occam-linux/staging/bin/ack",
+        "-mlinuxmips",
+        "-O0",
+        "-o",
+        "program.exe",
+        "conversions.c",
+        "conversion-functions.c"
+      ],
+      "compileExitCode": 0,
+      "compileLog": "",
+      "passed": true,
+      "artifactSha256": "e608bde7ddee1dcbe7a1c1d37252526afa67e19a31c2c7a543380b6b24e64bb5",
+      "exitCode": 0,
+      "stdoutHex": "4d49505320636f6e76657273696f6e733a207061737365640a",
+      "stderrHex": "",
+      "expectedStdoutHex": "4d49505320636f6e76657273696f6e733a207061737365640a"
+    },
+    {
+      "optimization": 0,
+      "negativeControl": true,
+      "oracleHeaderSha256": "2056f29afa7d92b14a6b0c94833b2ae8ed2d3f011d1c9b1cdbc9c648fdb48c97",
+      "compileCommand": [
+        "/workspace/scratch/e68198d07786/ack-occam-port/.obj/occam-linux/staging/bin/ack",
+        "-mlinuxmips",
+        "-O0",
+        "-o",
+        "program.exe",
+        "conversions.c",
+        "conversion-functions.c"
+      ],
+      "compileExitCode": 0,
+      "compileLog": "",
+      "passed": true,
+      "artifactSha256": "81f867d3127ef8bd3c3555ddcbfd9dea39046e52f545b1fe33c01086068f3f26",
+      "exitCode": 1,
+      "stdoutHex": "",
+      "stderrHex": "",
+      "expectedStdoutHex": ""
+    },
+    {
+      "optimization": 1,
+      "negativeControl": false,
+      "oracleHeaderSha256": "78fca95a21b384373ad66d818079ed59503afedc0f91833cb23afa1bbc1ae4e7",
+      "compileCommand": [
+        "/workspace/scratch/e68198d07786/ack-occam-port/.obj/occam-linux/staging/bin/ack",
+        "-mlinuxmips",
+        "-O1",
+        "-o",
+        "program.exe",
+        "conversions.c",
+        "conversion-functions.c"
+      ],
+      "compileExitCode": 0,
+      "compileLog": "",
+      "passed": true,
+      "artifactSha256": "e608bde7ddee1dcbe7a1c1d37252526afa67e19a31c2c7a543380b6b24e64bb5",
+      "exitCode": 0,
+      "stdoutHex": "4d49505320636f6e76657273696f6e733a207061737365640a",
+      "stderrHex": "",
+      "expectedStdoutHex": "4d49505320636f6e76657273696f6e733a207061737365640a"
+    },
+    {
+      "optimization": 1,
+      "negativeControl": true,
+      "oracleHeaderSha256": "2056f29afa7d92b14a6b0c94833b2ae8ed2d3f011d1c9b1cdbc9c648fdb48c97",
+      "compileCommand": [
+        "/workspace/scratch/e68198d07786/ack-occam-port/.obj/occam-linux/staging/bin/ack",
+        "-mlinuxmips",
+        "-O1",
+        "-o",
+        "program.exe",
+        "conversions.c",
+        "conversion-functions.c"
+      ],
+      "compileExitCode": 0,
+      "compileLog": "",
+      "passed": true,
+      "artifactSha256": "81f867d3127ef8bd3c3555ddcbfd9dea39046e52f545b1fe33c01086068f3f26",
+      "exitCode": 1,
+      "stdoutHex": "",
+      "stderrHex": "",
+      "expectedStdoutHex": ""
+    }
+  ],
+  "passed": true
+}

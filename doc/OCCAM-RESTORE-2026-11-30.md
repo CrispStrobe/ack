@@ -24,6 +24,13 @@ into one `f` byte. Arithmetic controls include signed extrema, host-independent
 constant wrapping, division/remainder signs, and a replicator that crosses the
 signed boundary.
 
+Clean native qualification at source `685209a10586f972179047c662d281e9d32d5b68`
+is retained in `doc/audit/2026-11-30/occam-linux/qualification.json` and its
+per-target receipts: **172 Occam controls** (42 each on i386, MIPS and PPC;
+46 on 68k), plus 36 Fortran runtime, four MIPS frexp, four conversion and two
+existing C setjmp controls. The records bind fixture, compiler, runtime and
+emulator bytes; final integrated Wasm package qualification remains separate.
+
 ## Native/WASM frontend parity
 
 `tests/wasm/occam-host.mjs` directly executes the native frontend and the actual
@@ -144,3 +151,23 @@ Historical `ALLOCATE`, `LOAD`, `PLACED`, and `PORT` syntax remains unimplemented
 in the supplied grammar. This is the supplied historical Occam dialect, not an
 implementation of later Occam 2 or occam-pi language extensions. Other target
 runtimes remain unqualified; the build exports `liboccam.a` for the four Linux targets.
+
+## Remaining platform boundaries
+
+The portability probe enabled the three other Linux routes and executed the full
+suite before expanding support. The Linux adapter does not directly fit the
+other 17 catalog targets. These are restoration tasks, not claims that Occam is
+impossible on those processors:
+
+| Targets | Concrete adapter or runtime work still needed |
+| --- | --- |
+| `minix68k` | Its runtime supplies `fcntl` and legacy `sgtty` control in `plat/minix68k/libsys`, but uses Minix message calls and `TIOCGETP`/`TIOCSETP`, not Linux syscalls/termios. A Minix adapter and execution checks for its 16-bit-word/32-bit-pointer coroutine frames are needed. |
+| `osx386`, `osxppc` | Darwin has its own terminal ABI and `O_NONBLOCK=0x0004`; the current platform runtime exports `ioctl` but no `fcntl` wrapper. Both require a Darwin adapter and execution environment. |
+| `pdpv7` | The V7 runtime has legacy `ioctl`/`gtty`, but no POSIX `fcntl` nonblocking route. File readiness and the 16-bit stack/data model need a real implementation and validation. |
+| `em22`, `emvm` | The maintained EM monitor returns `ENOTTY` for ioctl and has no fcntl monitor operation. Cooperative file readiness and the 16-bit monitor/coroutine interface need an explicit implementation. |
+| `rpi` | The board supplies UART polling (`_sys_rawpoll` and `select`), but no Linux descriptor/termios interface. Its file-channel mapping, RAW/TEXT behavior and coroutine execution require a board adapter and target evidence. |
+| `cpm`, `msdos86`, `msdos386`, `pc86`, `z80bench` | Console and file I/O use platform services rather than the Linux descriptor/termios ABI. They need concrete readiness and mode adapters plus coroutine tests in those execution environments. |
+| `mcs51`, `stc12`, `stc15`, `stc15w`, `stc89` | A board channel adapter and the separate 8051 hardware return-stack preservation used by the restored Modula-2 runtime must be implemented for Occam, followed by complete linked-image and live process-stack capacity measurements. |
+
+No Occam image-capacity claim is made for these 17 targets: no complete Occam
+runtime image was built for them in this bounded Linux portability probe.

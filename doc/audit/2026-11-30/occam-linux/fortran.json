@@ -1,0 +1,1379 @@
+{
+  "schemaVersion": 1,
+  "status": "passed",
+  "scope": "Exact target execution of the selected fixtures; no hardware claim",
+  "sourceRevision": "685209a10586f972179047c662d281e9d32d5b68",
+  "inputSha256": {
+    "/workspace/scratch/e68198d07786/ack-occam-port/scripts/test-fortran-runtime.py": "e69f723416c66e7ba17b395fae61b3de567a2382afdc1319dcdc729edc5f3c4a",
+    "/workspace/scratch/e68198d07786/ack-occam-port/tests/fortran/files.f": "aa6e7859caa74a4cb1ecaae433d10a78eac2313f434f1285fc00f922bf5eecc3",
+    "/workspace/scratch/e68198d07786/ack-occam-port/tests/fortran/character.f": "4fa622a9f677c9e62e70cc29407455fcda482ed2b6de66c04f3bf5b90f5f467c",
+    "/workspace/scratch/e68198d07786/ack-occam-port/tests/fortran/list-input.f": "834ef5761dab76e6551a7505b31766c65c9be353be9bd4be2a672fb99758e47b",
+    "/workspace/scratch/e68198d07786/ack-occam-port/tests/fortran/integer-core.f": "f2a273d150776f264e63677b5311590c5eda2070b469e68e562b7a80281ddf0a",
+    "/workspace/scratch/e68198d07786/ack-occam-port/tests/fortran/input.f": "0d880de4992a4b9a2092ba9fbedfdd6e5916bfe461662768f3b27a8fae4e7399",
+    "/workspace/scratch/e68198d07786/ack-occam-port/tests/fortran/integer-arrays.f": "51ff857d4c46eeff69afe00dd582eb437dac68a7646928091ea84695d20820bb",
+    "/workspace/scratch/e68198d07786/ack-occam-port/tests/fortran/arithmetic.f": "340e83578b4879e27b52ebab5dfa9c93a886cefd861934baacef450c6e0b4277",
+    "/workspace/scratch/e68198d07786/ack-occam-port/.obj/occam-linux/staging/bin/ack": "201a108c7e3a4d697c00fc18f03012c328d494ec04f9a57369185ceba5318933",
+    "/workspace/scratch/e68198d07786/ack-occam-port/.obj/occam-linux/staging/lib/ack/f2c": "bb778926a06927d13184bee92db683a9d5c4867bc1206be000be342bf5282ec2",
+    "/workspace/scratch/e68198d07786/ack-occam-port/.obj/occam-linux/staging/share/ack/descr/fe": "6f36b24dcd06ef21bd9e5b43bedaf42913bcdad78b1b2415e5b82f1768d98f39",
+    "/workspace/scratch/e68198d07786/ack-occam-port/.obj/occam-linux/staging/share/ack/linux68k/libbasic.a": "f70643db0385d7cbdd9907a755fe38fb2792c0923b5a75595cb89522f7d3595a",
+    "/workspace/scratch/e68198d07786/ack-occam-port/.obj/occam-linux/staging/share/ack/linux68k/libend.a": "5641db4af0df037c77c122b5a84866462ba66f56c4fa252191e40610a0732acd",
+    "/workspace/scratch/e68198d07786/ack-occam-port/.obj/occam-linux/staging/share/ack/linux68k/libc.a": "3acff286869b42c5cd88a8ac696f27a430ccb1db38e7ccfd19088d7370427a0a",
+    "/workspace/scratch/e68198d07786/ack-occam-port/.obj/occam-linux/staging/share/ack/linux68k/libem.a": "52de88857437334e54366c4216039b555596e593e52d81e68e27b90de016d9b2",
+    "/workspace/scratch/e68198d07786/ack-occam-port/.obj/occam-linux/staging/share/ack/linux68k/libsys.a": "7fb1217f8b8af66d3b4a962bbbf9f063c7d1a9a46f71b6a1fdeab76340749177",
+    "/workspace/scratch/e68198d07786/ack-occam-port/.obj/occam-linux/staging/share/ack/linux68k/libpascal.a": "701d93620ffe7c9bc417b882b130598a4032e91fc8a2a069dc106863585508d6",
+    "/workspace/scratch/e68198d07786/ack-occam-port/.obj/occam-linux/staging/share/ack/linux68k/libmodula2.a": "3bce335bd3f4b8f4fd5ba03b6c3642a2f4c22d0916dc4be951da9c447001a592",
+    "/workspace/scratch/e68198d07786/ack-occam-port/.obj/occam-linux/staging/share/ack/linux68k/libfortran.a": "44c87a3fbd1f789db8f457fa62f91a6bd79ba40f63fa89341a1b9a4bb2756544",
+    "/workspace/scratch/e68198d07786/ack-occam-port/.obj/occam-linux/staging/share/ack/linux68k/liboccam.a": "2143dff29b403222bd921946e64a1a43b510244a5113972d2de800ba65839643",
+    "/workspace/scratch/e68198d07786/ack-occam-port/.obj/occam-linux/staging/share/ack/descr/linux68k": "b0e4551cff8d2b6ec62f3f38acd4d84ebadaf2fb8be46997fec09a4b1b8d27d8",
+    "/workspace/scratch/372870ef0d26/tools/native/usr/bin/qemu-m68k": "fa4bfd33554d6aaf2243358ff63b550380b4e938c52148a3bb7d576661df1ba9",
+    "/workspace/scratch/e68198d07786/ack-occam-port/.obj/occam-linux/staging/share/ack/linuxmips/libbasic.a": "eca65adb0f8fa2fb343d9970a435cc6f8682c4088c92c126c226def67a6fa500",
+    "/workspace/scratch/e68198d07786/ack-occam-port/.obj/occam-linux/staging/share/ack/linuxmips/libend.a": "8e2ed4269dd9d079ea39e1e65e9858158e8ff9e19bf9c367aefdf169c3ae0971",
+    "/workspace/scratch/e68198d07786/ack-occam-port/.obj/occam-linux/staging/share/ack/linuxmips/libc.a": "7b8d682e8a97f8f768438646b8dfba4039aba9ca91cecd4d52259e446540071e",
+    "/workspace/scratch/e68198d07786/ack-occam-port/.obj/occam-linux/staging/share/ack/linuxmips/libem.a": "368450d1fad9b2b887f494b18b07ab54562231fa62515f54a944ef3d8c62d6f3",
+    "/workspace/scratch/e68198d07786/ack-occam-port/.obj/occam-linux/staging/share/ack/linuxmips/libsys.a": "89b38aa6dda22ab13839c56530656c0b7a968f8d107141596c201019bafc67b9",
+    "/workspace/scratch/e68198d07786/ack-occam-port/.obj/occam-linux/staging/share/ack/linuxmips/libpascal.a": "34af88401ba47425d282d54f4e9c4d8282639e84cda90fc7061af2a98e550f01",
+    "/workspace/scratch/e68198d07786/ack-occam-port/.obj/occam-linux/staging/share/ack/linuxmips/libmodula2.a": "f0576d5b536d08608dabd580fbb33a5a1832bbd4c18de38109f0b036450c928e",
+    "/workspace/scratch/e68198d07786/ack-occam-port/.obj/occam-linux/staging/share/ack/linuxmips/libfortran.a": "1a1881eee91206556144d95981be03be692f75e037861c6f42fd9aaf26783e09",
+    "/workspace/scratch/e68198d07786/ack-occam-port/.obj/occam-linux/staging/share/ack/linuxmips/liboccam.a": "b6e2bb4a88f47d376fdce52e0f7afcb2c471d62012159a438e8f5d891efa68ee",
+    "/workspace/scratch/e68198d07786/ack-occam-port/.obj/occam-linux/staging/share/ack/descr/linuxmips": "fff357f195bcf7c8f417ae847565f701be3706397e19d1a9fa95d6ed1a2f30f2",
+    "/workspace/scratch/372870ef0d26/tools/native/usr/bin/qemu-mipsel": "40be2a933d47494134ddc8947ce09c41af6ea29056a4e552da8e8cd8375f2229"
+  },
+  "cells": [
+    {
+      "target": "linux68k",
+      "fixture": "integer-core",
+      "negativeControl": false,
+      "optimization": 0,
+      "compile": {
+        "command": [
+          "/workspace/scratch/e68198d07786/ack-occam-port/.obj/occam-linux/staging/bin/ack",
+          "-mlinux68k",
+          "-O0",
+          "-w",
+          "main.f",
+          "-o",
+          "program.bin"
+        ],
+        "exitCode": 0,
+        "timedOut": false,
+        "stdoutHex": "",
+        "stderrHex": "2020204d41494e20696e7465676572636f72653a0a"
+      },
+      "passed": true,
+      "sourceSha256": "f2a273d150776f264e63677b5311590c5eda2070b469e68e562b7a80281ddf0a",
+      "artifactSha256": "6848e2e7f05f352890fcf01417f34dfa8a368e282d5978125a7c0bf657aa6a1d",
+      "artifactBytes": 3643,
+      "run": {
+        "command": [
+          "/workspace/scratch/372870ef0d26/tools/native/usr/bin/qemu-m68k",
+          "/workspace/scratch/e68198d07786/ack-occam-port/.obj/occam-linux/final-fortran/linux68k-integer-core-negative0-O0/program.bin"
+        ],
+        "exitCode": 0,
+        "timedOut": false,
+        "stdoutHex": "",
+        "stderrHex": ""
+      },
+      "expectedStdoutHex": "",
+      "expectedStderrHex": ""
+    },
+    {
+      "target": "linux68k",
+      "fixture": "integer-core",
+      "negativeControl": false,
+      "optimization": 1,
+      "compile": {
+        "command": [
+          "/workspace/scratch/e68198d07786/ack-occam-port/.obj/occam-linux/staging/bin/ack",
+          "-mlinux68k",
+          "-O1",
+          "-w",
+          "main.f",
+          "-o",
+          "program.bin"
+        ],
+        "exitCode": 0,
+        "timedOut": false,
+        "stdoutHex": "",
+        "stderrHex": "2020204d41494e20696e7465676572636f72653a0a"
+      },
+      "passed": true,
+      "sourceSha256": "f2a273d150776f264e63677b5311590c5eda2070b469e68e562b7a80281ddf0a",
+      "artifactSha256": "6848e2e7f05f352890fcf01417f34dfa8a368e282d5978125a7c0bf657aa6a1d",
+      "artifactBytes": 3643,
+      "run": {
+        "command": [
+          "/workspace/scratch/372870ef0d26/tools/native/usr/bin/qemu-m68k",
+          "/workspace/scratch/e68198d07786/ack-occam-port/.obj/occam-linux/final-fortran/linux68k-integer-core-negative0-O1/program.bin"
+        ],
+        "exitCode": 0,
+        "timedOut": false,
+        "stdoutHex": "",
+        "stderrHex": ""
+      },
+      "expectedStdoutHex": "",
+      "expectedStderrHex": ""
+    },
+    {
+      "target": "linux68k",
+      "fixture": "integer-core",
+      "negativeControl": true,
+      "optimization": 0,
+      "compile": {
+        "command": [
+          "/workspace/scratch/e68198d07786/ack-occam-port/.obj/occam-linux/staging/bin/ack",
+          "-mlinux68k",
+          "-O0",
+          "-w",
+          "main.f",
+          "-o",
+          "program.bin"
+        ],
+        "exitCode": 0,
+        "timedOut": false,
+        "stdoutHex": "",
+        "stderrHex": "2020204d41494e20696e7465676572636f72653a0a"
+      },
+      "passed": true,
+      "sourceSha256": "59a53b160a5235a27c85ea10c9aa035dcc4ade1c32e85e7ea057fc50bd81ccdf",
+      "artifactSha256": "912dc47555e80a24bb8bbd61db461e4d2984154623438e0d24a125b8f6d25543",
+      "artifactBytes": 3643,
+      "run": {
+        "command": [
+          "/workspace/scratch/372870ef0d26/tools/native/usr/bin/qemu-m68k",
+          "/workspace/scratch/e68198d07786/ack-occam-port/.obj/occam-linux/final-fortran/linux68k-integer-core-negative1-O0/program.bin"
+        ],
+        "exitCode": 0,
+        "timedOut": false,
+        "stdoutHex": "",
+        "stderrHex": "53544f5020312073746174656d656e742065786563757465640a"
+      },
+      "expectedStdoutHex": "",
+      "expectedStderrHex": "53544f5020312073746174656d656e742065786563757465640a"
+    },
+    {
+      "target": "linux68k",
+      "fixture": "integer-core",
+      "negativeControl": true,
+      "optimization": 1,
+      "compile": {
+        "command": [
+          "/workspace/scratch/e68198d07786/ack-occam-port/.obj/occam-linux/staging/bin/ack",
+          "-mlinux68k",
+          "-O1",
+          "-w",
+          "main.f",
+          "-o",
+          "program.bin"
+        ],
+        "exitCode": 0,
+        "timedOut": false,
+        "stdoutHex": "",
+        "stderrHex": "2020204d41494e20696e7465676572636f72653a0a"
+      },
+      "passed": true,
+      "sourceSha256": "59a53b160a5235a27c85ea10c9aa035dcc4ade1c32e85e7ea057fc50bd81ccdf",
+      "artifactSha256": "912dc47555e80a24bb8bbd61db461e4d2984154623438e0d24a125b8f6d25543",
+      "artifactBytes": 3643,
+      "run": {
+        "command": [
+          "/workspace/scratch/372870ef0d26/tools/native/usr/bin/qemu-m68k",
+          "/workspace/scratch/e68198d07786/ack-occam-port/.obj/occam-linux/final-fortran/linux68k-integer-core-negative1-O1/program.bin"
+        ],
+        "exitCode": 0,
+        "timedOut": false,
+        "stdoutHex": "",
+        "stderrHex": "53544f5020312073746174656d656e742065786563757465640a"
+      },
+      "expectedStdoutHex": "",
+      "expectedStderrHex": "53544f5020312073746174656d656e742065786563757465640a"
+    },
+    {
+      "target": "linux68k",
+      "fixture": "integer-arrays",
+      "negativeControl": false,
+      "optimization": 0,
+      "compile": {
+        "command": [
+          "/workspace/scratch/e68198d07786/ack-occam-port/.obj/occam-linux/staging/bin/ack",
+          "-mlinux68k",
+          "-O0",
+          "-w",
+          "main.f",
+          "-o",
+          "program.bin"
+        ],
+        "exitCode": 0,
+        "timedOut": false,
+        "stdoutHex": "",
+        "stderrHex": "2020204d41494e20696e74656765726172726179733a0a"
+      },
+      "passed": true,
+      "sourceSha256": "51ff857d4c46eeff69afe00dd582eb437dac68a7646928091ea84695d20820bb",
+      "artifactSha256": "2c1796987c84e3e0858bb7f7a9a1e724cb68dfad71da3f3ea69e1fd136c65ef8",
+      "artifactBytes": 3333,
+      "run": {
+        "command": [
+          "/workspace/scratch/372870ef0d26/tools/native/usr/bin/qemu-m68k",
+          "/workspace/scratch/e68198d07786/ack-occam-port/.obj/occam-linux/final-fortran/linux68k-integer-arrays-negative0-O0/program.bin"
+        ],
+        "exitCode": 0,
+        "timedOut": false,
+        "stdoutHex": "",
+        "stderrHex": ""
+      },
+      "expectedStdoutHex": "",
+      "expectedStderrHex": ""
+    },
+    {
+      "target": "linux68k",
+      "fixture": "integer-arrays",
+      "negativeControl": false,
+      "optimization": 1,
+      "compile": {
+        "command": [
+          "/workspace/scratch/e68198d07786/ack-occam-port/.obj/occam-linux/staging/bin/ack",
+          "-mlinux68k",
+          "-O1",
+          "-w",
+          "main.f",
+          "-o",
+          "program.bin"
+        ],
+        "exitCode": 0,
+        "timedOut": false,
+        "stdoutHex": "",
+        "stderrHex": "2020204d41494e20696e74656765726172726179733a0a"
+      },
+      "passed": true,
+      "sourceSha256": "51ff857d4c46eeff69afe00dd582eb437dac68a7646928091ea84695d20820bb",
+      "artifactSha256": "2c1796987c84e3e0858bb7f7a9a1e724cb68dfad71da3f3ea69e1fd136c65ef8",
+      "artifactBytes": 3333,
+      "run": {
+        "command": [
+          "/workspace/scratch/372870ef0d26/tools/native/usr/bin/qemu-m68k",
+          "/workspace/scratch/e68198d07786/ack-occam-port/.obj/occam-linux/final-fortran/linux68k-integer-arrays-negative0-O1/program.bin"
+        ],
+        "exitCode": 0,
+        "timedOut": false,
+        "stdoutHex": "",
+        "stderrHex": ""
+      },
+      "expectedStdoutHex": "",
+      "expectedStderrHex": ""
+    },
+    {
+      "target": "linux68k",
+      "fixture": "integer-arrays",
+      "negativeControl": true,
+      "optimization": 0,
+      "compile": {
+        "command": [
+          "/workspace/scratch/e68198d07786/ack-occam-port/.obj/occam-linux/staging/bin/ack",
+          "-mlinux68k",
+          "-O0",
+          "-w",
+          "main.f",
+          "-o",
+          "program.bin"
+        ],
+        "exitCode": 0,
+        "timedOut": false,
+        "stdoutHex": "",
+        "stderrHex": "2020204d41494e20696e74656765726172726179733a0a"
+      },
+      "passed": true,
+      "sourceSha256": "5f3dd3a02c3225b7f5d51bbeb72d13832decf76005583b47c41279f29aa6c44b",
+      "artifactSha256": "f2872b0f7675b94d6c6958267fbedf1701a8091a469f2e5c30ddd9e9e1b97dbb",
+      "artifactBytes": 3333,
+      "run": {
+        "command": [
+          "/workspace/scratch/372870ef0d26/tools/native/usr/bin/qemu-m68k",
+          "/workspace/scratch/e68198d07786/ack-occam-port/.obj/occam-linux/final-fortran/linux68k-integer-arrays-negative1-O0/program.bin"
+        ],
+        "exitCode": 0,
+        "timedOut": false,
+        "stdoutHex": "",
+        "stderrHex": "53544f5020312073746174656d656e742065786563757465640a"
+      },
+      "expectedStdoutHex": "",
+      "expectedStderrHex": "53544f5020312073746174656d656e742065786563757465640a"
+    },
+    {
+      "target": "linux68k",
+      "fixture": "integer-arrays",
+      "negativeControl": true,
+      "optimization": 1,
+      "compile": {
+        "command": [
+          "/workspace/scratch/e68198d07786/ack-occam-port/.obj/occam-linux/staging/bin/ack",
+          "-mlinux68k",
+          "-O1",
+          "-w",
+          "main.f",
+          "-o",
+          "program.bin"
+        ],
+        "exitCode": 0,
+        "timedOut": false,
+        "stdoutHex": "",
+        "stderrHex": "2020204d41494e20696e74656765726172726179733a0a"
+      },
+      "passed": true,
+      "sourceSha256": "5f3dd3a02c3225b7f5d51bbeb72d13832decf76005583b47c41279f29aa6c44b",
+      "artifactSha256": "f2872b0f7675b94d6c6958267fbedf1701a8091a469f2e5c30ddd9e9e1b97dbb",
+      "artifactBytes": 3333,
+      "run": {
+        "command": [
+          "/workspace/scratch/372870ef0d26/tools/native/usr/bin/qemu-m68k",
+          "/workspace/scratch/e68198d07786/ack-occam-port/.obj/occam-linux/final-fortran/linux68k-integer-arrays-negative1-O1/program.bin"
+        ],
+        "exitCode": 0,
+        "timedOut": false,
+        "stdoutHex": "",
+        "stderrHex": "53544f5020312073746174656d656e742065786563757465640a"
+      },
+      "expectedStdoutHex": "",
+      "expectedStderrHex": "53544f5020312073746174656d656e742065786563757465640a"
+    },
+    {
+      "target": "linux68k",
+      "fixture": "character",
+      "negativeControl": false,
+      "optimization": 0,
+      "compile": {
+        "command": [
+          "/workspace/scratch/e68198d07786/ack-occam-port/.obj/occam-linux/staging/bin/ack",
+          "-mlinux68k",
+          "-O0",
+          "-w",
+          "main.f",
+          "-o",
+          "program.bin"
+        ],
+        "exitCode": 0,
+        "timedOut": false,
+        "stdoutHex": "",
+        "stderrHex": "2020204d41494e20636861726163746572696f3a0a"
+      },
+      "passed": true,
+      "sourceSha256": "4fa622a9f677c9e62e70cc29407455fcda482ed2b6de66c04f3bf5b90f5f467c",
+      "artifactSha256": "c4320b86856d9a5f2e5651708aaa4f4cee68693a0596c73bb700569279c66dea",
+      "artifactBytes": 51830,
+      "run": {
+        "command": [
+          "/workspace/scratch/372870ef0d26/tools/native/usr/bin/qemu-m68k",
+          "/workspace/scratch/e68198d07786/ack-occam-port/.obj/occam-linux/final-fortran/linux68k-character-negative0-O0/program.bin"
+        ],
+        "exitCode": 0,
+        "timedOut": false,
+        "stdoutHex": "466f727472616e2063686172616374657220616e6420696e7465726e616c20494f207061737365640a",
+        "stderrHex": ""
+      },
+      "expectedStdoutHex": "466f727472616e2063686172616374657220616e6420696e7465726e616c20494f207061737365640a",
+      "expectedStderrHex": ""
+    },
+    {
+      "target": "linux68k",
+      "fixture": "character",
+      "negativeControl": false,
+      "optimization": 1,
+      "compile": {
+        "command": [
+          "/workspace/scratch/e68198d07786/ack-occam-port/.obj/occam-linux/staging/bin/ack",
+          "-mlinux68k",
+          "-O1",
+          "-w",
+          "main.f",
+          "-o",
+          "program.bin"
+        ],
+        "exitCode": 0,
+        "timedOut": false,
+        "stdoutHex": "",
+        "stderrHex": "2020204d41494e20636861726163746572696f3a0a"
+      },
+      "passed": true,
+      "sourceSha256": "4fa622a9f677c9e62e70cc29407455fcda482ed2b6de66c04f3bf5b90f5f467c",
+      "artifactSha256": "c4320b86856d9a5f2e5651708aaa4f4cee68693a0596c73bb700569279c66dea",
+      "artifactBytes": 51830,
+      "run": {
+        "command": [
+          "/workspace/scratch/372870ef0d26/tools/native/usr/bin/qemu-m68k",
+          "/workspace/scratch/e68198d07786/ack-occam-port/.obj/occam-linux/final-fortran/linux68k-character-negative0-O1/program.bin"
+        ],
+        "exitCode": 0,
+        "timedOut": false,
+        "stdoutHex": "466f727472616e2063686172616374657220616e6420696e7465726e616c20494f207061737365640a",
+        "stderrHex": ""
+      },
+      "expectedStdoutHex": "466f727472616e2063686172616374657220616e6420696e7465726e616c20494f207061737365640a",
+      "expectedStderrHex": ""
+    },
+    {
+      "target": "linux68k",
+      "fixture": "input",
+      "negativeControl": false,
+      "optimization": 0,
+      "compile": {
+        "command": [
+          "/workspace/scratch/e68198d07786/ack-occam-port/.obj/occam-linux/staging/bin/ack",
+          "-mlinux68k",
+          "-O0",
+          "-w",
+          "main.f",
+          "-o",
+          "program.bin"
+        ],
+        "exitCode": 0,
+        "timedOut": false,
+        "stdoutHex": "",
+        "stderrHex": "2020204d41494e20696e707574746573743a0a"
+      },
+      "passed": true,
+      "sourceSha256": "0d880de4992a4b9a2092ba9fbedfdd6e5916bfe461662768f3b27a8fae4e7399",
+      "artifactSha256": "7877ad12bf802fc3ccccf8fdf356d561e561c87a64dc1b7ccdef9b57b5b24571",
+      "artifactBytes": 50957,
+      "run": {
+        "command": [
+          "/workspace/scratch/372870ef0d26/tools/native/usr/bin/qemu-m68k",
+          "/workspace/scratch/e68198d07786/ack-occam-port/.obj/occam-linux/final-fortran/linux68k-input-negative0-O0/program.bin"
+        ],
+        "exitCode": 0,
+        "timedOut": false,
+        "stdoutHex": "466f727472616e20696e7075742073756d3d202032340a",
+        "stderrHex": ""
+      },
+      "expectedStdoutHex": "466f727472616e20696e7075742073756d3d202032340a",
+      "expectedStderrHex": ""
+    },
+    {
+      "target": "linux68k",
+      "fixture": "input",
+      "negativeControl": false,
+      "optimization": 1,
+      "compile": {
+        "command": [
+          "/workspace/scratch/e68198d07786/ack-occam-port/.obj/occam-linux/staging/bin/ack",
+          "-mlinux68k",
+          "-O1",
+          "-w",
+          "main.f",
+          "-o",
+          "program.bin"
+        ],
+        "exitCode": 0,
+        "timedOut": false,
+        "stdoutHex": "",
+        "stderrHex": "2020204d41494e20696e707574746573743a0a"
+      },
+      "passed": true,
+      "sourceSha256": "0d880de4992a4b9a2092ba9fbedfdd6e5916bfe461662768f3b27a8fae4e7399",
+      "artifactSha256": "7877ad12bf802fc3ccccf8fdf356d561e561c87a64dc1b7ccdef9b57b5b24571",
+      "artifactBytes": 50957,
+      "run": {
+        "command": [
+          "/workspace/scratch/372870ef0d26/tools/native/usr/bin/qemu-m68k",
+          "/workspace/scratch/e68198d07786/ack-occam-port/.obj/occam-linux/final-fortran/linux68k-input-negative0-O1/program.bin"
+        ],
+        "exitCode": 0,
+        "timedOut": false,
+        "stdoutHex": "466f727472616e20696e7075742073756d3d202032340a",
+        "stderrHex": ""
+      },
+      "expectedStdoutHex": "466f727472616e20696e7075742073756d3d202032340a",
+      "expectedStderrHex": ""
+    },
+    {
+      "target": "linux68k",
+      "fixture": "list-input",
+      "negativeControl": false,
+      "optimization": 0,
+      "compile": {
+        "command": [
+          "/workspace/scratch/e68198d07786/ack-occam-port/.obj/occam-linux/staging/bin/ack",
+          "-mlinux68k",
+          "-O0",
+          "-w",
+          "main.f",
+          "-o",
+          "program.bin"
+        ],
+        "exitCode": 0,
+        "timedOut": false,
+        "stdoutHex": "",
+        "stderrHex": "2020204d41494e206c697374696e7075743a0a"
+      },
+      "passed": true,
+      "sourceSha256": "834ef5761dab76e6551a7505b31766c65c9be353be9bd4be2a672fb99758e47b",
+      "artifactSha256": "d4ececa416e36611af35bf52148d13ebe7f9bda52bac40693a88892101ed587f",
+      "artifactBytes": 53025,
+      "run": {
+        "command": [
+          "/workspace/scratch/372870ef0d26/tools/native/usr/bin/qemu-m68k",
+          "/workspace/scratch/e68198d07786/ack-occam-port/.obj/occam-linux/final-fortran/linux68k-list-input-negative0-O0/program.bin"
+        ],
+        "exitCode": 0,
+        "timedOut": false,
+        "stdoutHex": "466f727472616e206c69737420696e7075742073756d3d202032340a",
+        "stderrHex": ""
+      },
+      "expectedStdoutHex": "466f727472616e206c69737420696e7075742073756d3d202032340a",
+      "expectedStderrHex": ""
+    },
+    {
+      "target": "linux68k",
+      "fixture": "list-input",
+      "negativeControl": false,
+      "optimization": 1,
+      "compile": {
+        "command": [
+          "/workspace/scratch/e68198d07786/ack-occam-port/.obj/occam-linux/staging/bin/ack",
+          "-mlinux68k",
+          "-O1",
+          "-w",
+          "main.f",
+          "-o",
+          "program.bin"
+        ],
+        "exitCode": 0,
+        "timedOut": false,
+        "stdoutHex": "",
+        "stderrHex": "2020204d41494e206c697374696e7075743a0a"
+      },
+      "passed": true,
+      "sourceSha256": "834ef5761dab76e6551a7505b31766c65c9be353be9bd4be2a672fb99758e47b",
+      "artifactSha256": "d4ececa416e36611af35bf52148d13ebe7f9bda52bac40693a88892101ed587f",
+      "artifactBytes": 53025,
+      "run": {
+        "command": [
+          "/workspace/scratch/372870ef0d26/tools/native/usr/bin/qemu-m68k",
+          "/workspace/scratch/e68198d07786/ack-occam-port/.obj/occam-linux/final-fortran/linux68k-list-input-negative0-O1/program.bin"
+        ],
+        "exitCode": 0,
+        "timedOut": false,
+        "stdoutHex": "466f727472616e206c69737420696e7075742073756d3d202032340a",
+        "stderrHex": ""
+      },
+      "expectedStdoutHex": "466f727472616e206c69737420696e7075742073756d3d202032340a",
+      "expectedStderrHex": ""
+    },
+    {
+      "target": "linux68k",
+      "fixture": "arithmetic",
+      "negativeControl": false,
+      "optimization": 0,
+      "compile": {
+        "command": [
+          "/workspace/scratch/e68198d07786/ack-occam-port/.obj/occam-linux/staging/bin/ack",
+          "-mlinux68k",
+          "-O0",
+          "-w",
+          "main.f",
+          "-o",
+          "program.bin"
+        ],
+        "exitCode": 0,
+        "timedOut": false,
+        "stdoutHex": "",
+        "stderrHex": "2020204d41494e2061726974686d657469633a0a"
+      },
+      "passed": true,
+      "sourceSha256": "340e83578b4879e27b52ebab5dfa9c93a886cefd861934baacef450c6e0b4277",
+      "artifactSha256": "26c58fc33cc20c2a950f111f17ee1635cf63e6427109b823cf6af449e6bae9ed",
+      "artifactBytes": 48491,
+      "run": {
+        "command": [
+          "/workspace/scratch/372870ef0d26/tools/native/usr/bin/qemu-m68k",
+          "/workspace/scratch/e68198d07786/ack-occam-port/.obj/occam-linux/final-fortran/linux68k-arithmetic-negative0-O0/program.bin"
+        ],
+        "exitCode": 0,
+        "timedOut": false,
+        "stdoutHex": "466f727472616e207265616c3d2020342e353020646f75626c653d2020392e30300a",
+        "stderrHex": ""
+      },
+      "expectedStdoutHex": "466f727472616e207265616c3d2020342e353020646f75626c653d2020392e30300a",
+      "expectedStderrHex": ""
+    },
+    {
+      "target": "linux68k",
+      "fixture": "arithmetic",
+      "negativeControl": false,
+      "optimization": 1,
+      "compile": {
+        "command": [
+          "/workspace/scratch/e68198d07786/ack-occam-port/.obj/occam-linux/staging/bin/ack",
+          "-mlinux68k",
+          "-O1",
+          "-w",
+          "main.f",
+          "-o",
+          "program.bin"
+        ],
+        "exitCode": 0,
+        "timedOut": false,
+        "stdoutHex": "",
+        "stderrHex": "2020204d41494e2061726974686d657469633a0a"
+      },
+      "passed": true,
+      "sourceSha256": "340e83578b4879e27b52ebab5dfa9c93a886cefd861934baacef450c6e0b4277",
+      "artifactSha256": "26c58fc33cc20c2a950f111f17ee1635cf63e6427109b823cf6af449e6bae9ed",
+      "artifactBytes": 48491,
+      "run": {
+        "command": [
+          "/workspace/scratch/372870ef0d26/tools/native/usr/bin/qemu-m68k",
+          "/workspace/scratch/e68198d07786/ack-occam-port/.obj/occam-linux/final-fortran/linux68k-arithmetic-negative0-O1/program.bin"
+        ],
+        "exitCode": 0,
+        "timedOut": false,
+        "stdoutHex": "466f727472616e207265616c3d2020342e353020646f75626c653d2020392e30300a",
+        "stderrHex": ""
+      },
+      "expectedStdoutHex": "466f727472616e207265616c3d2020342e353020646f75626c653d2020392e30300a",
+      "expectedStderrHex": ""
+    },
+    {
+      "target": "linux68k",
+      "fixture": "files",
+      "negativeControl": false,
+      "optimization": 0,
+      "compile": {
+        "command": [
+          "/workspace/scratch/e68198d07786/ack-occam-port/.obj/occam-linux/staging/bin/ack",
+          "-mlinux68k",
+          "-O0",
+          "-w",
+          "main.f",
+          "-o",
+          "program.bin"
+        ],
+        "exitCode": 0,
+        "timedOut": false,
+        "stdoutHex": "",
+        "stderrHex": "2020204d41494e2066696c65746573743a0a"
+      },
+      "passed": true,
+      "sourceSha256": "aa6e7859caa74a4cb1ecaae433d10a78eac2313f434f1285fc00f922bf5eecc3",
+      "artifactSha256": "cc1b06f0e8f647db0c16aad03782dc72cb5dbe771cda55cf724b4d189679e416",
+      "artifactBytes": 53654,
+      "run": {
+        "command": [
+          "/workspace/scratch/372870ef0d26/tools/native/usr/bin/qemu-m68k",
+          "/workspace/scratch/e68198d07786/ack-occam-port/.obj/occam-linux/final-fortran/linux68k-files-negative0-O0/program.bin"
+        ],
+        "exitCode": 0,
+        "timedOut": false,
+        "stdoutHex": "466f727472616e2066696c6573207061737365640a",
+        "stderrHex": ""
+      },
+      "expectedStdoutHex": "466f727472616e2066696c6573207061737365640a",
+      "expectedStderrHex": "",
+      "remainingFiles": []
+    },
+    {
+      "target": "linux68k",
+      "fixture": "files",
+      "negativeControl": false,
+      "optimization": 1,
+      "compile": {
+        "command": [
+          "/workspace/scratch/e68198d07786/ack-occam-port/.obj/occam-linux/staging/bin/ack",
+          "-mlinux68k",
+          "-O1",
+          "-w",
+          "main.f",
+          "-o",
+          "program.bin"
+        ],
+        "exitCode": 0,
+        "timedOut": false,
+        "stdoutHex": "",
+        "stderrHex": "2020204d41494e2066696c65746573743a0a"
+      },
+      "passed": true,
+      "sourceSha256": "aa6e7859caa74a4cb1ecaae433d10a78eac2313f434f1285fc00f922bf5eecc3",
+      "artifactSha256": "cc1b06f0e8f647db0c16aad03782dc72cb5dbe771cda55cf724b4d189679e416",
+      "artifactBytes": 53654,
+      "run": {
+        "command": [
+          "/workspace/scratch/372870ef0d26/tools/native/usr/bin/qemu-m68k",
+          "/workspace/scratch/e68198d07786/ack-occam-port/.obj/occam-linux/final-fortran/linux68k-files-negative0-O1/program.bin"
+        ],
+        "exitCode": 0,
+        "timedOut": false,
+        "stdoutHex": "466f727472616e2066696c6573207061737365640a",
+        "stderrHex": ""
+      },
+      "expectedStdoutHex": "466f727472616e2066696c6573207061737365640a",
+      "expectedStderrHex": "",
+      "remainingFiles": []
+    },
+    {
+      "target": "linuxmips",
+      "fixture": "integer-core",
+      "negativeControl": false,
+      "optimization": 0,
+      "compile": {
+        "command": [
+          "/workspace/scratch/e68198d07786/ack-occam-port/.obj/occam-linux/staging/bin/ack",
+          "-mlinuxmips",
+          "-O0",
+          "-w",
+          "main.f",
+          "-o",
+          "program.bin"
+        ],
+        "exitCode": 0,
+        "timedOut": false,
+        "stdoutHex": "",
+        "stderrHex": "2020204d41494e20696e7465676572636f72653a0a"
+      },
+      "passed": true,
+      "sourceSha256": "f2a273d150776f264e63677b5311590c5eda2070b469e68e562b7a80281ddf0a",
+      "artifactSha256": "3e27312c6f9001674602ea94faacaa8d44ddd03795cd170dbdb40d033e82b5b5",
+      "artifactBytes": 9018,
+      "run": {
+        "command": [
+          "/workspace/scratch/372870ef0d26/tools/native/usr/bin/qemu-mipsel",
+          "/workspace/scratch/e68198d07786/ack-occam-port/.obj/occam-linux/final-fortran/linuxmips-integer-core-negative0-O0/program.bin"
+        ],
+        "exitCode": 0,
+        "timedOut": false,
+        "stdoutHex": "",
+        "stderrHex": ""
+      },
+      "expectedStdoutHex": "",
+      "expectedStderrHex": ""
+    },
+    {
+      "target": "linuxmips",
+      "fixture": "integer-core",
+      "negativeControl": false,
+      "optimization": 1,
+      "compile": {
+        "command": [
+          "/workspace/scratch/e68198d07786/ack-occam-port/.obj/occam-linux/staging/bin/ack",
+          "-mlinuxmips",
+          "-O1",
+          "-w",
+          "main.f",
+          "-o",
+          "program.bin"
+        ],
+        "exitCode": 0,
+        "timedOut": false,
+        "stdoutHex": "",
+        "stderrHex": "2020204d41494e20696e7465676572636f72653a0a"
+      },
+      "passed": true,
+      "sourceSha256": "f2a273d150776f264e63677b5311590c5eda2070b469e68e562b7a80281ddf0a",
+      "artifactSha256": "3e27312c6f9001674602ea94faacaa8d44ddd03795cd170dbdb40d033e82b5b5",
+      "artifactBytes": 9018,
+      "run": {
+        "command": [
+          "/workspace/scratch/372870ef0d26/tools/native/usr/bin/qemu-mipsel",
+          "/workspace/scratch/e68198d07786/ack-occam-port/.obj/occam-linux/final-fortran/linuxmips-integer-core-negative0-O1/program.bin"
+        ],
+        "exitCode": 0,
+        "timedOut": false,
+        "stdoutHex": "",
+        "stderrHex": ""
+      },
+      "expectedStdoutHex": "",
+      "expectedStderrHex": ""
+    },
+    {
+      "target": "linuxmips",
+      "fixture": "integer-core",
+      "negativeControl": true,
+      "optimization": 0,
+      "compile": {
+        "command": [
+          "/workspace/scratch/e68198d07786/ack-occam-port/.obj/occam-linux/staging/bin/ack",
+          "-mlinuxmips",
+          "-O0",
+          "-w",
+          "main.f",
+          "-o",
+          "program.bin"
+        ],
+        "exitCode": 0,
+        "timedOut": false,
+        "stdoutHex": "",
+        "stderrHex": "2020204d41494e20696e7465676572636f72653a0a"
+      },
+      "passed": true,
+      "sourceSha256": "59a53b160a5235a27c85ea10c9aa035dcc4ade1c32e85e7ea057fc50bd81ccdf",
+      "artifactSha256": "08dab255cad6b0cd63746dcf6b12e4b63678908898b1bd1f931598f296df3dc7",
+      "artifactBytes": 9018,
+      "run": {
+        "command": [
+          "/workspace/scratch/372870ef0d26/tools/native/usr/bin/qemu-mipsel",
+          "/workspace/scratch/e68198d07786/ack-occam-port/.obj/occam-linux/final-fortran/linuxmips-integer-core-negative1-O0/program.bin"
+        ],
+        "exitCode": 0,
+        "timedOut": false,
+        "stdoutHex": "",
+        "stderrHex": "53544f5020312073746174656d656e742065786563757465640a"
+      },
+      "expectedStdoutHex": "",
+      "expectedStderrHex": "53544f5020312073746174656d656e742065786563757465640a"
+    },
+    {
+      "target": "linuxmips",
+      "fixture": "integer-core",
+      "negativeControl": true,
+      "optimization": 1,
+      "compile": {
+        "command": [
+          "/workspace/scratch/e68198d07786/ack-occam-port/.obj/occam-linux/staging/bin/ack",
+          "-mlinuxmips",
+          "-O1",
+          "-w",
+          "main.f",
+          "-o",
+          "program.bin"
+        ],
+        "exitCode": 0,
+        "timedOut": false,
+        "stdoutHex": "",
+        "stderrHex": "2020204d41494e20696e7465676572636f72653a0a"
+      },
+      "passed": true,
+      "sourceSha256": "59a53b160a5235a27c85ea10c9aa035dcc4ade1c32e85e7ea057fc50bd81ccdf",
+      "artifactSha256": "08dab255cad6b0cd63746dcf6b12e4b63678908898b1bd1f931598f296df3dc7",
+      "artifactBytes": 9018,
+      "run": {
+        "command": [
+          "/workspace/scratch/372870ef0d26/tools/native/usr/bin/qemu-mipsel",
+          "/workspace/scratch/e68198d07786/ack-occam-port/.obj/occam-linux/final-fortran/linuxmips-integer-core-negative1-O1/program.bin"
+        ],
+        "exitCode": 0,
+        "timedOut": false,
+        "stdoutHex": "",
+        "stderrHex": "53544f5020312073746174656d656e742065786563757465640a"
+      },
+      "expectedStdoutHex": "",
+      "expectedStderrHex": "53544f5020312073746174656d656e742065786563757465640a"
+    },
+    {
+      "target": "linuxmips",
+      "fixture": "integer-arrays",
+      "negativeControl": false,
+      "optimization": 0,
+      "compile": {
+        "command": [
+          "/workspace/scratch/e68198d07786/ack-occam-port/.obj/occam-linux/staging/bin/ack",
+          "-mlinuxmips",
+          "-O0",
+          "-w",
+          "main.f",
+          "-o",
+          "program.bin"
+        ],
+        "exitCode": 0,
+        "timedOut": false,
+        "stdoutHex": "",
+        "stderrHex": "2020204d41494e20696e74656765726172726179733a0a"
+      },
+      "passed": true,
+      "sourceSha256": "51ff857d4c46eeff69afe00dd582eb437dac68a7646928091ea84695d20820bb",
+      "artifactSha256": "02bf39b4a3c6a3f9f75f1bd79c021e52aba37037600048c334159a89a06c1b00",
+      "artifactBytes": 7634,
+      "run": {
+        "command": [
+          "/workspace/scratch/372870ef0d26/tools/native/usr/bin/qemu-mipsel",
+          "/workspace/scratch/e68198d07786/ack-occam-port/.obj/occam-linux/final-fortran/linuxmips-integer-arrays-negative0-O0/program.bin"
+        ],
+        "exitCode": 0,
+        "timedOut": false,
+        "stdoutHex": "",
+        "stderrHex": ""
+      },
+      "expectedStdoutHex": "",
+      "expectedStderrHex": ""
+    },
+    {
+      "target": "linuxmips",
+      "fixture": "integer-arrays",
+      "negativeControl": false,
+      "optimization": 1,
+      "compile": {
+        "command": [
+          "/workspace/scratch/e68198d07786/ack-occam-port/.obj/occam-linux/staging/bin/ack",
+          "-mlinuxmips",
+          "-O1",
+          "-w",
+          "main.f",
+          "-o",
+          "program.bin"
+        ],
+        "exitCode": 0,
+        "timedOut": false,
+        "stdoutHex": "",
+        "stderrHex": "2020204d41494e20696e74656765726172726179733a0a"
+      },
+      "passed": true,
+      "sourceSha256": "51ff857d4c46eeff69afe00dd582eb437dac68a7646928091ea84695d20820bb",
+      "artifactSha256": "02bf39b4a3c6a3f9f75f1bd79c021e52aba37037600048c334159a89a06c1b00",
+      "artifactBytes": 7634,
+      "run": {
+        "command": [
+          "/workspace/scratch/372870ef0d26/tools/native/usr/bin/qemu-mipsel",
+          "/workspace/scratch/e68198d07786/ack-occam-port/.obj/occam-linux/final-fortran/linuxmips-integer-arrays-negative0-O1/program.bin"
+        ],
+        "exitCode": 0,
+        "timedOut": false,
+        "stdoutHex": "",
+        "stderrHex": ""
+      },
+      "expectedStdoutHex": "",
+      "expectedStderrHex": ""
+    },
+    {
+      "target": "linuxmips",
+      "fixture": "integer-arrays",
+      "negativeControl": true,
+      "optimization": 0,
+      "compile": {
+        "command": [
+          "/workspace/scratch/e68198d07786/ack-occam-port/.obj/occam-linux/staging/bin/ack",
+          "-mlinuxmips",
+          "-O0",
+          "-w",
+          "main.f",
+          "-o",
+          "program.bin"
+        ],
+        "exitCode": 0,
+        "timedOut": false,
+        "stdoutHex": "",
+        "stderrHex": "2020204d41494e20696e74656765726172726179733a0a"
+      },
+      "passed": true,
+      "sourceSha256": "5f3dd3a02c3225b7f5d51bbeb72d13832decf76005583b47c41279f29aa6c44b",
+      "artifactSha256": "2435cced16bf1db8169216375c004c00cf4824ea912af893388d9f8eb4532917",
+      "artifactBytes": 7634,
+      "run": {
+        "command": [
+          "/workspace/scratch/372870ef0d26/tools/native/usr/bin/qemu-mipsel",
+          "/workspace/scratch/e68198d07786/ack-occam-port/.obj/occam-linux/final-fortran/linuxmips-integer-arrays-negative1-O0/program.bin"
+        ],
+        "exitCode": 0,
+        "timedOut": false,
+        "stdoutHex": "",
+        "stderrHex": "53544f5020312073746174656d656e742065786563757465640a"
+      },
+      "expectedStdoutHex": "",
+      "expectedStderrHex": "53544f5020312073746174656d656e742065786563757465640a"
+    },
+    {
+      "target": "linuxmips",
+      "fixture": "integer-arrays",
+      "negativeControl": true,
+      "optimization": 1,
+      "compile": {
+        "command": [
+          "/workspace/scratch/e68198d07786/ack-occam-port/.obj/occam-linux/staging/bin/ack",
+          "-mlinuxmips",
+          "-O1",
+          "-w",
+          "main.f",
+          "-o",
+          "program.bin"
+        ],
+        "exitCode": 0,
+        "timedOut": false,
+        "stdoutHex": "",
+        "stderrHex": "2020204d41494e20696e74656765726172726179733a0a"
+      },
+      "passed": true,
+      "sourceSha256": "5f3dd3a02c3225b7f5d51bbeb72d13832decf76005583b47c41279f29aa6c44b",
+      "artifactSha256": "2435cced16bf1db8169216375c004c00cf4824ea912af893388d9f8eb4532917",
+      "artifactBytes": 7634,
+      "run": {
+        "command": [
+          "/workspace/scratch/372870ef0d26/tools/native/usr/bin/qemu-mipsel",
+          "/workspace/scratch/e68198d07786/ack-occam-port/.obj/occam-linux/final-fortran/linuxmips-integer-arrays-negative1-O1/program.bin"
+        ],
+        "exitCode": 0,
+        "timedOut": false,
+        "stdoutHex": "",
+        "stderrHex": "53544f5020312073746174656d656e742065786563757465640a"
+      },
+      "expectedStdoutHex": "",
+      "expectedStderrHex": "53544f5020312073746174656d656e742065786563757465640a"
+    },
+    {
+      "target": "linuxmips",
+      "fixture": "character",
+      "negativeControl": false,
+      "optimization": 0,
+      "compile": {
+        "command": [
+          "/workspace/scratch/e68198d07786/ack-occam-port/.obj/occam-linux/staging/bin/ack",
+          "-mlinuxmips",
+          "-O0",
+          "-w",
+          "main.f",
+          "-o",
+          "program.bin"
+        ],
+        "exitCode": 0,
+        "timedOut": false,
+        "stdoutHex": "",
+        "stderrHex": "2020204d41494e20636861726163746572696f3a0a"
+      },
+      "passed": true,
+      "sourceSha256": "4fa622a9f677c9e62e70cc29407455fcda482ed2b6de66c04f3bf5b90f5f467c",
+      "artifactSha256": "04ae4fc0f122b90892e8e2a3ea76449aabd8d27210e1300b2708f76bb6bf5036",
+      "artifactBytes": 202120,
+      "run": {
+        "command": [
+          "/workspace/scratch/372870ef0d26/tools/native/usr/bin/qemu-mipsel",
+          "/workspace/scratch/e68198d07786/ack-occam-port/.obj/occam-linux/final-fortran/linuxmips-character-negative0-O0/program.bin"
+        ],
+        "exitCode": 0,
+        "timedOut": false,
+        "stdoutHex": "466f727472616e2063686172616374657220616e6420696e7465726e616c20494f207061737365640a",
+        "stderrHex": ""
+      },
+      "expectedStdoutHex": "466f727472616e2063686172616374657220616e6420696e7465726e616c20494f207061737365640a",
+      "expectedStderrHex": ""
+    },
+    {
+      "target": "linuxmips",
+      "fixture": "character",
+      "negativeControl": false,
+      "optimization": 1,
+      "compile": {
+        "command": [
+          "/workspace/scratch/e68198d07786/ack-occam-port/.obj/occam-linux/staging/bin/ack",
+          "-mlinuxmips",
+          "-O1",
+          "-w",
+          "main.f",
+          "-o",
+          "program.bin"
+        ],
+        "exitCode": 0,
+        "timedOut": false,
+        "stdoutHex": "",
+        "stderrHex": "2020204d41494e20636861726163746572696f3a0a"
+      },
+      "passed": true,
+      "sourceSha256": "4fa622a9f677c9e62e70cc29407455fcda482ed2b6de66c04f3bf5b90f5f467c",
+      "artifactSha256": "04ae4fc0f122b90892e8e2a3ea76449aabd8d27210e1300b2708f76bb6bf5036",
+      "artifactBytes": 202120,
+      "run": {
+        "command": [
+          "/workspace/scratch/372870ef0d26/tools/native/usr/bin/qemu-mipsel",
+          "/workspace/scratch/e68198d07786/ack-occam-port/.obj/occam-linux/final-fortran/linuxmips-character-negative0-O1/program.bin"
+        ],
+        "exitCode": 0,
+        "timedOut": false,
+        "stdoutHex": "466f727472616e2063686172616374657220616e6420696e7465726e616c20494f207061737365640a",
+        "stderrHex": ""
+      },
+      "expectedStdoutHex": "466f727472616e2063686172616374657220616e6420696e7465726e616c20494f207061737365640a",
+      "expectedStderrHex": ""
+    },
+    {
+      "target": "linuxmips",
+      "fixture": "input",
+      "negativeControl": false,
+      "optimization": 0,
+      "compile": {
+        "command": [
+          "/workspace/scratch/e68198d07786/ack-occam-port/.obj/occam-linux/staging/bin/ack",
+          "-mlinuxmips",
+          "-O0",
+          "-w",
+          "main.f",
+          "-o",
+          "program.bin"
+        ],
+        "exitCode": 0,
+        "timedOut": false,
+        "stdoutHex": "",
+        "stderrHex": "2020204d41494e20696e707574746573743a0a"
+      },
+      "passed": true,
+      "sourceSha256": "0d880de4992a4b9a2092ba9fbedfdd6e5916bfe461662768f3b27a8fae4e7399",
+      "artifactSha256": "f61cb25f05474c01ff5b1da947cb61077af0870a2f9770943fb26d3f8e2eec4a",
+      "artifactBytes": 200927,
+      "run": {
+        "command": [
+          "/workspace/scratch/372870ef0d26/tools/native/usr/bin/qemu-mipsel",
+          "/workspace/scratch/e68198d07786/ack-occam-port/.obj/occam-linux/final-fortran/linuxmips-input-negative0-O0/program.bin"
+        ],
+        "exitCode": 0,
+        "timedOut": false,
+        "stdoutHex": "466f727472616e20696e7075742073756d3d202032340a",
+        "stderrHex": ""
+      },
+      "expectedStdoutHex": "466f727472616e20696e7075742073756d3d202032340a",
+      "expectedStderrHex": ""
+    },
+    {
+      "target": "linuxmips",
+      "fixture": "input",
+      "negativeControl": false,
+      "optimization": 1,
+      "compile": {
+        "command": [
+          "/workspace/scratch/e68198d07786/ack-occam-port/.obj/occam-linux/staging/bin/ack",
+          "-mlinuxmips",
+          "-O1",
+          "-w",
+          "main.f",
+          "-o",
+          "program.bin"
+        ],
+        "exitCode": 0,
+        "timedOut": false,
+        "stdoutHex": "",
+        "stderrHex": "2020204d41494e20696e707574746573743a0a"
+      },
+      "passed": true,
+      "sourceSha256": "0d880de4992a4b9a2092ba9fbedfdd6e5916bfe461662768f3b27a8fae4e7399",
+      "artifactSha256": "f61cb25f05474c01ff5b1da947cb61077af0870a2f9770943fb26d3f8e2eec4a",
+      "artifactBytes": 200927,
+      "run": {
+        "command": [
+          "/workspace/scratch/372870ef0d26/tools/native/usr/bin/qemu-mipsel",
+          "/workspace/scratch/e68198d07786/ack-occam-port/.obj/occam-linux/final-fortran/linuxmips-input-negative0-O1/program.bin"
+        ],
+        "exitCode": 0,
+        "timedOut": false,
+        "stdoutHex": "466f727472616e20696e7075742073756d3d202032340a",
+        "stderrHex": ""
+      },
+      "expectedStdoutHex": "466f727472616e20696e7075742073756d3d202032340a",
+      "expectedStderrHex": ""
+    },
+    {
+      "target": "linuxmips",
+      "fixture": "list-input",
+      "negativeControl": false,
+      "optimization": 0,
+      "compile": {
+        "command": [
+          "/workspace/scratch/e68198d07786/ack-occam-port/.obj/occam-linux/staging/bin/ack",
+          "-mlinuxmips",
+          "-O0",
+          "-w",
+          "main.f",
+          "-o",
+          "program.bin"
+        ],
+        "exitCode": 0,
+        "timedOut": false,
+        "stdoutHex": "",
+        "stderrHex": "2020204d41494e206c697374696e7075743a0a"
+      },
+      "passed": true,
+      "sourceSha256": "834ef5761dab76e6551a7505b31766c65c9be353be9bd4be2a672fb99758e47b",
+      "artifactSha256": "b8d1096ea49f3ac386795bab8f66fd75c68809ec38da0effce1d22d95dff280b",
+      "artifactBytes": 205021,
+      "run": {
+        "command": [
+          "/workspace/scratch/372870ef0d26/tools/native/usr/bin/qemu-mipsel",
+          "/workspace/scratch/e68198d07786/ack-occam-port/.obj/occam-linux/final-fortran/linuxmips-list-input-negative0-O0/program.bin"
+        ],
+        "exitCode": 0,
+        "timedOut": false,
+        "stdoutHex": "466f727472616e206c69737420696e7075742073756d3d202032340a",
+        "stderrHex": ""
+      },
+      "expectedStdoutHex": "466f727472616e206c69737420696e7075742073756d3d202032340a",
+      "expectedStderrHex": ""
+    },
+    {
+      "target": "linuxmips",
+      "fixture": "list-input",
+      "negativeControl": false,
+      "optimization": 1,
+      "compile": {
+        "command": [
+          "/workspace/scratch/e68198d07786/ack-occam-port/.obj/occam-linux/staging/bin/ack",
+          "-mlinuxmips",
+          "-O1",
+          "-w",
+          "main.f",
+          "-o",
+          "program.bin"
+        ],
+        "exitCode": 0,
+        "timedOut": false,
+        "stdoutHex": "",
+        "stderrHex": "2020204d41494e206c697374696e7075743a0a"
+      },
+      "passed": true,
+      "sourceSha256": "834ef5761dab76e6551a7505b31766c65c9be353be9bd4be2a672fb99758e47b",
+      "artifactSha256": "b8d1096ea49f3ac386795bab8f66fd75c68809ec38da0effce1d22d95dff280b",
+      "artifactBytes": 205021,
+      "run": {
+        "command": [
+          "/workspace/scratch/372870ef0d26/tools/native/usr/bin/qemu-mipsel",
+          "/workspace/scratch/e68198d07786/ack-occam-port/.obj/occam-linux/final-fortran/linuxmips-list-input-negative0-O1/program.bin"
+        ],
+        "exitCode": 0,
+        "timedOut": false,
+        "stdoutHex": "466f727472616e206c69737420696e7075742073756d3d202032340a",
+        "stderrHex": ""
+      },
+      "expectedStdoutHex": "466f727472616e206c69737420696e7075742073756d3d202032340a",
+      "expectedStderrHex": ""
+    },
+    {
+      "target": "linuxmips",
+      "fixture": "arithmetic",
+      "negativeControl": false,
+      "optimization": 0,
+      "compile": {
+        "command": [
+          "/workspace/scratch/e68198d07786/ack-occam-port/.obj/occam-linux/staging/bin/ack",
+          "-mlinuxmips",
+          "-O0",
+          "-w",
+          "main.f",
+          "-o",
+          "program.bin"
+        ],
+        "exitCode": 0,
+        "timedOut": false,
+        "stdoutHex": "",
+        "stderrHex": "2020204d41494e2061726974686d657469633a0a"
+      },
+      "passed": true,
+      "sourceSha256": "340e83578b4879e27b52ebab5dfa9c93a886cefd861934baacef450c6e0b4277",
+      "artifactSha256": "54cd40d6618487e8ab0fc46508bfa5bf841683e0c690b121002aa7b1564aceee",
+      "artifactBytes": 180369,
+      "run": {
+        "command": [
+          "/workspace/scratch/372870ef0d26/tools/native/usr/bin/qemu-mipsel",
+          "/workspace/scratch/e68198d07786/ack-occam-port/.obj/occam-linux/final-fortran/linuxmips-arithmetic-negative0-O0/program.bin"
+        ],
+        "exitCode": 0,
+        "timedOut": false,
+        "stdoutHex": "466f727472616e207265616c3d2020342e353020646f75626c653d2020392e30300a",
+        "stderrHex": ""
+      },
+      "expectedStdoutHex": "466f727472616e207265616c3d2020342e353020646f75626c653d2020392e30300a",
+      "expectedStderrHex": ""
+    },
+    {
+      "target": "linuxmips",
+      "fixture": "arithmetic",
+      "negativeControl": false,
+      "optimization": 1,
+      "compile": {
+        "command": [
+          "/workspace/scratch/e68198d07786/ack-occam-port/.obj/occam-linux/staging/bin/ack",
+          "-mlinuxmips",
+          "-O1",
+          "-w",
+          "main.f",
+          "-o",
+          "program.bin"
+        ],
+        "exitCode": 0,
+        "timedOut": false,
+        "stdoutHex": "",
+        "stderrHex": "2020204d41494e2061726974686d657469633a0a"
+      },
+      "passed": true,
+      "sourceSha256": "340e83578b4879e27b52ebab5dfa9c93a886cefd861934baacef450c6e0b4277",
+      "artifactSha256": "54cd40d6618487e8ab0fc46508bfa5bf841683e0c690b121002aa7b1564aceee",
+      "artifactBytes": 180369,
+      "run": {
+        "command": [
+          "/workspace/scratch/372870ef0d26/tools/native/usr/bin/qemu-mipsel",
+          "/workspace/scratch/e68198d07786/ack-occam-port/.obj/occam-linux/final-fortran/linuxmips-arithmetic-negative0-O1/program.bin"
+        ],
+        "exitCode": 0,
+        "timedOut": false,
+        "stdoutHex": "466f727472616e207265616c3d2020342e353020646f75626c653d2020392e30300a",
+        "stderrHex": ""
+      },
+      "expectedStdoutHex": "466f727472616e207265616c3d2020342e353020646f75626c653d2020392e30300a",
+      "expectedStderrHex": ""
+    },
+    {
+      "target": "linuxmips",
+      "fixture": "files",
+      "negativeControl": false,
+      "optimization": 0,
+      "compile": {
+        "command": [
+          "/workspace/scratch/e68198d07786/ack-occam-port/.obj/occam-linux/staging/bin/ack",
+          "-mlinuxmips",
+          "-O0",
+          "-w",
+          "main.f",
+          "-o",
+          "program.bin"
+        ],
+        "exitCode": 0,
+        "timedOut": false,
+        "stdoutHex": "",
+        "stderrHex": "2020204d41494e2066696c65746573743a0a"
+      },
+      "passed": true,
+      "sourceSha256": "aa6e7859caa74a4cb1ecaae433d10a78eac2313f434f1285fc00f922bf5eecc3",
+      "artifactSha256": "dd3183258a8b66e7d331cbd474f3e1eeba25f8f1961086237ba3d6c4859ae929",
+      "artifactBytes": 212881,
+      "run": {
+        "command": [
+          "/workspace/scratch/372870ef0d26/tools/native/usr/bin/qemu-mipsel",
+          "/workspace/scratch/e68198d07786/ack-occam-port/.obj/occam-linux/final-fortran/linuxmips-files-negative0-O0/program.bin"
+        ],
+        "exitCode": 0,
+        "timedOut": false,
+        "stdoutHex": "466f727472616e2066696c6573207061737365640a",
+        "stderrHex": ""
+      },
+      "expectedStdoutHex": "466f727472616e2066696c6573207061737365640a",
+      "expectedStderrHex": "",
+      "remainingFiles": []
+    },
+    {
+      "target": "linuxmips",
+      "fixture": "files",
+      "negativeControl": false,
+      "optimization": 1,
+      "compile": {
+        "command": [
+          "/workspace/scratch/e68198d07786/ack-occam-port/.obj/occam-linux/staging/bin/ack",
+          "-mlinuxmips",
+          "-O1",
+          "-w",
+          "main.f",
+          "-o",
+          "program.bin"
+        ],
+        "exitCode": 0,
+        "timedOut": false,
+        "stdoutHex": "",
+        "stderrHex": "2020204d41494e2066696c65746573743a0a"
+      },
+      "passed": true,
+      "sourceSha256": "aa6e7859caa74a4cb1ecaae433d10a78eac2313f434f1285fc00f922bf5eecc3",
+      "artifactSha256": "dd3183258a8b66e7d331cbd474f3e1eeba25f8f1961086237ba3d6c4859ae929",
+      "artifactBytes": 212881,
+      "run": {
+        "command": [
+          "/workspace/scratch/372870ef0d26/tools/native/usr/bin/qemu-mipsel",
+          "/workspace/scratch/e68198d07786/ack-occam-port/.obj/occam-linux/final-fortran/linuxmips-files-negative0-O1/program.bin"
+        ],
+        "exitCode": 0,
+        "timedOut": false,
+        "stdoutHex": "466f727472616e2066696c6573207061737365640a",
+        "stderrHex": ""
+      },
+      "expectedStdoutHex": "466f727472616e2066696c6573207061737365640a",
+      "expectedStderrHex": "",
+      "remainingFiles": []
+    }
+  ]
+}
