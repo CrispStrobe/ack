@@ -30,6 +30,7 @@ for plat in PLATS:
             "./arith4.s",
             "./case.s",
             "./code.s",
+            "./hwstack.s",
             "./cmp.s",
             "./conv.s",
             "./copy.s",

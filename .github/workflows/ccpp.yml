@@ -87,8 +87,11 @@ jobs:
         python3 scripts/i51-suite.py --staging .obj/staging --emu8051-run .obj/emu8051-run --plat stc89 --part 2 --cycles 2000000000 --no-mem bss,calloc,pascalsets,setjmp,structcopy,bug-157-i80-varargs,bug-164-faddrn,newdispose,bug-22-inn,ConvTest,NestProc,OpenArray,SemaTest,Set100,StringTest
         python3 scripts/i51-suite.py --staging .obj/staging --emu8051-run .obj/emu8051-run --plat stc15w --part 3 --no-mem bss,calloc,pascalsets,setjmp,structcopy,bug-157-i80-varargs,bug-164-faddrn,newdispose,bug-22-inn,ConvTest,NestProc,OpenArray,SemaTest,Set100,StringTest
         # A generic 8052 with 32 KB of external RAM, run on the 12T STC89 model.
-        # SemaTest (Modula-2 coroutines) fails on i51 with EMEMFLT: I51-PLAN M3.8.
-        python3 scripts/i51-suite.py --staging .obj/staging --emu8051-run .obj/emu8051-run --plat mcs51 --part 2 --cycles 2000000000 --skip SemaTest
+        python3 scripts/i51-suite.py --staging .obj/staging --emu8051-run .obj/emu8051-run --plat mcs51 --part 2 --cycles 2000000000
+    - name: i51 parity sweep against SDCC -mmcs51 (doc/I51-PARITY.md)
+      run: |
+        python3 scripts/i51-sweep.py --staging .obj/staging --emu8051-run .obj/emu8051-run --markdown .obj/I51-PARITY.md
+        cat .obj/I51-PARITY.md >> "$GITHUB_STEP_SUMMARY"
     - name: Check out bw-board (pinned)
       uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       with:
