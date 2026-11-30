@@ -11,6 +11,7 @@ interfaces, but do not establish current runtime qualification.
 | --- | --- |
 | [Project README](../README.md) | Build, native CLI, language/platform limits, test commands |
 | [Development plan](../PLAN.md) | Prioritized lanes, scoped steps, dependencies, definitions of done |
+| [Wasm target expansion](WASM-TARGETS-2026-11-30.md) | All 21 maintained target platforms, feasible language pairs, capability catalog, native/Wasm matrix and explicit exclusions |
 | [Wasm compiler](WASM.md) | Four-language CP/M package: existing ACK driver, worker API, source selection, resource budgets and build commands |
 | [CP/M worker execution](WASM-CPM-RUNNER-2026-11-30.md) | Bounded local execution of emitted 8080 programs, raw console/files API, editor Run action and source-bound qualification |
 | [Offline compiler continuation](WASM-OFFLINE-2026-11-30.md) | Verified package caching, cold browser startup, update lifecycle, concurrent-branch review and live qualification status |

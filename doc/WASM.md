@@ -1,5 +1,15 @@
 # WebAssembly-hosted ACK compiler
 
+## Multi-target continuation
+
+The [target-expansion report](WASM-TARGETS-2026-11-30.md) describes the current
+extension to all 21 configured target platforms, with explicit per-language
+capability restrictions. The API adds `target` and a capability query; the
+packaged editor adds target selection. Existing requests keep the CP/M default.
+Implementation and full combined qualification are in progress. The earlier
+packages and measurements below retain their original scope.
+
+
 Run the **existing ACK compiler inside an application or browser** through a
 JavaScript API and dedicated compiler worker. The package compiles ANSI-era
 C, Pascal, Modula-2 and ACK BASIC to Intel 8080 CP/M `.COM` at `-O0` and

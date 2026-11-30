@@ -9,7 +9,14 @@ Completed work needs linked evidence; an unchecked step is a proposal, not a
 support claim.
 
 **Current priority (2026-11-30): WebAssembly hosting for in-app and browser
-use.** The [CP/M execution continuation](doc/WASM-CPM-RUNNER-2026-11-30.md)
+use across every feasible maintained language/platform pair.** The
+[all-target continuation](doc/WASM-TARGETS-2026-11-30.md) expands the package,
+API and qualification matrix across the 21 current platforms, with explicit
+per-language runtime and memory limits. Implementation and combined CI are
+in progress; the intended matrix has 78 supported pairs at `-O0`/`-O1`.
+Historical CP/M receipts below retain their exact source boundaries.
+
+**Integrated predecessor, qualification still separately recorded:** The [CP/M execution continuation](doc/WASM-CPM-RUNNER-2026-11-30.md)
 adds a bounded application worker and explicit editor Run action. Clean source
 `0317e3c3`, reconciled with main `9f79aabb` and offline PR #55 through `848203c3`,
 passes local compiler, four-host execution and three-engine cold-offline gates.
@@ -577,9 +584,10 @@ execute in the native CP/M runner for output checks. That historical C result
 does not qualify the later language expansion, browser-side CP/M
 execution, mobile webviews, or offline startup.
 
-**Next scope:** finish the combined offline/compiler/runner integration gate,
-extend browser qualification to mobile devices and embedded webviews, and expand
-application fixtures where concrete usage needs justify it.
+**Next scope:** complete the [all-target hosted-compiler expansion](doc/WASM-TARGETS-2026-11-30.md)
+and its native/Wasm matrix for all feasible maintained language/platform pairs.
+Preserve existing offline/compiler/runner gates. Mobile and embedded-webview
+qualification and additional target runners remain subsequent measured work.
 Keep this lane ahead of unrelated A4/B3 work unless a defect blocks the
 selected Wasm route. Browser execution of the emitted CP/M application remains
 a separate capability from hosting the compiler.
@@ -611,6 +619,25 @@ source-bound qualification policy apply.
 **DoD:** existing four-language expected outputs pass through the worker;
 resource controls and fresh-state behavior are verified; editor execution is
 bounded and cancellable; required CI passes before integration.
+
+### E5. Host all feasible maintained language/platform pairs (current continuation)
+
+- [ ] Package the driver-selected native stages and runtime data for all 21
+  configured platforms, with explicit per-language capability restrictions.
+- [ ] Add target selection to the public API and editor, preserving the
+  existing CP/M default and separate CP/M execution worker.
+- [ ] Require native/Wasm artifact equality at `-O0` and `-O1` for every
+  advertised pair; record independent target execution only where available.
+- [ ] Requalify the combined package, offline editor and existing runtime
+  controls; complete applicable native CI before guarded integration.
+
+The [target-expansion report](doc/WASM-TARGETS-2026-11-30.md) records the
+78-pair intended matrix, measured 8 KB MCU restrictions, missing VideoCore
+language helpers and remote recovery/qualification status.
+
+**DoD:** no feasible maintained route silently omitted; unsupported cells
+have reproducible reasons; every advertised cell has a fresh source-bound
+artifact comparison; the existing CP/M and offline behaviors remain qualified.
 
 ## Lane F — EM execution and WebAssembly output research (P3)
 

@@ -1,5 +1,11 @@
 # Amsterdam Compiler Kit (ACK) — CrispStrobe fork
 
+**Current continuation:** [WebAssembly target expansion](doc/WASM-TARGETS-2026-11-30.md)
+extends the hosted compiler to feasible language/platform combinations across
+all 21 configured targets. The branch's intended 78-pair matrix, explicit
+runtime exclusions and pending combined qualification are documented there.
+The earlier CP/M results below remain bound to their own revisions.
+
 ACK is a **working, native multi-language cross-compiler toolchain** for retro
 and legacy machines. Its C, Pascal, Modula-2, and BASIC frontends share the
 EM intermediate representation, optimizers, machine-code generators, linker
