@@ -54,6 +54,9 @@ export(
     deps=([".+common"] + [f"plat/{p}+all" for p in PLATS]),
 )
 
+# The full checked EM interpreter is an optional POSIX host tool.
+export(name="em-interpreter", deps=["util/int+all"])
+
 export(
     name="all",
     deps=(
