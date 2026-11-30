@@ -1,0 +1,37 @@
+{
+  "schemaVersion": 1,
+  "status": "exact-static-reconstruction",
+  "scope": "Reconstruct the failed MSYS2 UCRT64 Windows rule text from the retained generated CP/M recipe; no reconstructed command was executed.",
+  "candidate": "b77ff7ced4ed50523756b472a093e9db73615672",
+  "runId": 46405685908,
+  "jobId": 141803489624,
+  "failedArchive": ".obj/mach/i80/libem/+lib_z80bench_lib/lib_z80bench.a",
+  "failedRuleSha1": "3f42c013baff078671452fc37f0b001ff5ca60dd",
+  "reconstructedRuleSha1": "3f42c013baff078671452fc37f0b001ff5ca60dd",
+  "ruleIdentityMatches": true,
+  "archiveCommandCharacters": 77999,
+  "objectArguments": 811,
+  "archiveCommandSha256": "2e0acca89f1d9a389f8a4db2d00991a2818f3d332a97ddf8523a2e1a01004ed8",
+  "sourceRecipe": {
+    "path": ".obj/wasm/native/mach/i80/libem/+lib_cpm_lib/rule-a4510989303ec4db25599269d612a7e6d400bd34.sh",
+    "sha256": "d98d05466daa91ae5de3e1a41510d52ccafb57c91a47a83fffd874fdd18d8d59"
+  },
+  "substitutions": [
+    {
+      "from": ".obj/wasm/native",
+      "to": ".obj"
+    },
+    {
+      "from": "lib_cpm",
+      "to": "lib_z80bench"
+    }
+  ],
+  "failure": "native aal launch rejected by the Windows process argument-length boundary; shell exit126",
+  "failureLog": {
+    "path": ".obj/wasm/remote-ci/run-46405685908-job-141803489624-build-windows-failure.log.gz",
+    "compressedSha256": "6636ec224a2ec9ad4651cdfc25dc8198aa6557af6609c2243e728636f7744293",
+    "decodedSha256": "a60fb8dbce4401913d6ed98035c8bb15e6e94aba847aefb12ff144122018f1ca"
+  },
+  "preservationRequirement": "One archiver operation retains member order, duplicate/truncated14byte names, and symbol index; blanket repeated qc batches can suppress later members.",
+  "fixContract": "Explicit F: aal qcF archive member-list; one filename per LF/CRLF line, final line need not have LF; read/validate all names before opening archive; preserve ordinary literal filenames and normal archive operations."
+}

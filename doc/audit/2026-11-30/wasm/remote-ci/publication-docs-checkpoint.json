@@ -1,0 +1,803 @@
+{
+  "schema": 1,
+  "repository": "CrispStrobe/ack",
+  "phase": "documentation_checkpoint_A",
+  "local_commit": "d806718e22d591bc361fbf266d5a0b62e08c80ca",
+  "remote_commit": "1043f0f90245763089a227845051010102e63e94",
+  "base_commit": "e5bc93612715136cf468a62a9aa6f9636b0ef435",
+  "base_tree": "72f717fdcf27fcae54e542d210c14286c053cf6c",
+  "tree": "e8ce1bd8b1f94655f2be32560e45eb8328adce11",
+  "commit_message": "docs: close Wasm host qualification and integration evidence",
+  "all_changed_blob_identities_verified": true,
+  "complete_tree_identity_verified": true,
+  "commit_parent_and_tree_readback_verified": true,
+  "changed_paths": 78,
+  "reused_preuploaded_blobs": 71,
+  "new_blobs": 7,
+  "raw_bytes_preserved": true,
+  "blobs": [
+    {
+      "path": "doc/audit/2026-11-30/wasm/remote-ci/aal-member-list-before.json",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "73287b21f29876ef342ca58cd0231f8525c98f56",
+      "bytes": 1729,
+      "encoding": "utf-8",
+      "remote_sha": "73287b21f29876ef342ca58cd0231f8525c98f56",
+      "reused_preuploaded": true
+    },
+    {
+      "path": "doc/audit/2026-11-30/wasm/remote-ci/aal-member-list-control.json",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "53d1899d61ac3f05ad79834f4a363299d3a485e8",
+      "bytes": 2776,
+      "encoding": "utf-8",
+      "remote_sha": "53d1899d61ac3f05ad79834f4a363299d3a485e8",
+      "reused_preuploaded": true
+    },
+    {
+      "path": "doc/audit/2026-11-30/wasm/remote-ci/aal-member-list-linux-ci.json",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "7e4dc32546815564b4e90aa0ccf21fbda97ed6f5",
+      "bytes": 2781,
+      "encoding": "utf-8",
+      "remote_sha": "7e4dc32546815564b4e90aa0ccf21fbda97ed6f5",
+      "reused_preuploaded": true
+    },
+    {
+      "path": "doc/audit/2026-11-30/wasm/remote-ci/aal-member-list-macos-ci.json",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "ce1f38a4524248a234ac59d9492c5c6ea8b5f2ae",
+      "bytes": 2389,
+      "encoding": "utf-8",
+      "remote_sha": "ce1f38a4524248a234ac59d9492c5c6ea8b5f2ae",
+      "reused_preuploaded": true
+    },
+    {
+      "path": "doc/audit/2026-11-30/wasm/remote-ci/aal-member-list-windows-ci.json",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "ce5a7ebe428c02e1b135332d3d90de35c8cdf037",
+      "bytes": 2389,
+      "encoding": "utf-8",
+      "remote_sha": "ce5a7ebe428c02e1b135332d3d90de35c8cdf037",
+      "reused_preuploaded": true
+    },
+    {
+      "path": "doc/audit/2026-11-30/wasm/remote-ci/artifact-verification-603b3f41.json",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "dbb123d02c621941c168880d80f3521876252d7e",
+      "bytes": 65720,
+      "encoding": "utf-8",
+      "remote_sha": "dbb123d02c621941c168880d80f3521876252d7e",
+      "reused_preuploaded": true
+    },
+    {
+      "path": "doc/audit/2026-11-30/wasm/remote-ci/artifact-verification-b77ff7ce.json",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "30b88755c7b9715bbfa301e2f0d60f58f089dc17",
+      "bytes": 64980,
+      "encoding": "utf-8",
+      "remote_sha": "30b88755c7b9715bbfa301e2f0d60f58f089dc17",
+      "reused_preuploaded": true
+    },
+    {
+      "path": "doc/audit/2026-11-30/wasm/remote-ci/artifact-verification.json",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "53e671cbc81876bf34f3242bd050a4b04232ac5c",
+      "bytes": 79812,
+      "encoding": "utf-8",
+      "remote_sha": "53e671cbc81876bf34f3242bd050a4b04232ac5c",
+      "reused_preuploaded": true
+    },
+    {
+      "path": "doc/audit/2026-11-30/wasm/remote-ci/build-receipt-603b3f41.json",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "ce7fa9a74c7304ab9d19cab4ae96b54215eb5e6c",
+      "bytes": 353993,
+      "encoding": "utf-8",
+      "remote_sha": "ce7fa9a74c7304ab9d19cab4ae96b54215eb5e6c",
+      "reused_preuploaded": true
+    },
+    {
+      "path": "doc/audit/2026-11-30/wasm/remote-ci/build-receipt-b77ff7ce.json",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "d1b87bdddc1f6e7ea42b34f35726e19bd3ca149e",
+      "bytes": 353993,
+      "encoding": "utf-8",
+      "remote_sha": "d1b87bdddc1f6e7ea42b34f35726e19bd3ca149e",
+      "reused_preuploaded": true
+    },
+    {
+      "path": "doc/audit/2026-11-30/wasm/remote-ci/build-receipt.json",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "c5eab2e8e469d7ddec3d82fc3bb427b5d5f071df",
+      "bytes": 353993,
+      "encoding": "utf-8",
+      "remote_sha": "c5eab2e8e469d7ddec3d82fc3bb427b5d5f071df",
+      "reused_preuploaded": true
+    },
+    {
+      "path": "doc/audit/2026-11-30/wasm/remote-ci/evidence-inventory.json",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "7ed5d5494f167547a2fb25b1bbfd577047aa820d",
+      "bytes": 15909,
+      "encoding": "utf-8",
+      "remote_sha": "7ed5d5494f167547a2fb25b1bbfd577047aa820d",
+      "reused_preuploaded": false
+    },
+    {
+      "path": "doc/audit/2026-11-30/wasm/remote-ci/failed-wasm-b967ff30.json",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "ef4ba61c38ae94cee58e4c41905e230de278a7ca",
+      "bytes": 5243,
+      "encoding": "utf-8",
+      "remote_sha": "ef4ba61c38ae94cee58e4c41905e230de278a7ca",
+      "reused_preuploaded": true
+    },
+    {
+      "path": "doc/audit/2026-11-30/wasm/remote-ci/failed-windows-b77ff7ce.json",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "9c4835d2b01e78240a7b4ac9454d28eb947474b2",
+      "bytes": 1605,
+      "encoding": "utf-8",
+      "remote_sha": "9c4835d2b01e78240a7b4ac9454d28eb947474b2",
+      "reused_preuploaded": true
+    },
+    {
+      "path": "doc/audit/2026-11-30/wasm/remote-ci/generated-archive-rule-603b3f41.sh",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "c29c95039bd7a68ee1b5d21bd05f30193e5e6f33",
+      "bytes": 88030,
+      "encoding": "utf-8",
+      "remote_sha": "c29c95039bd7a68ee1b5d21bd05f30193e5e6f33",
+      "reused_preuploaded": true
+    },
+    {
+      "path": "doc/audit/2026-11-30/wasm/remote-ci/generated-archive-rule-verification.json",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "af5838b17512d850e9406958124f1025f4abaedb",
+      "bytes": 3227,
+      "encoding": "utf-8",
+      "remote_sha": "af5838b17512d850e9406958124f1025f4abaedb",
+      "reused_preuploaded": true
+    },
+    {
+      "path": "doc/audit/2026-11-30/wasm/remote-ci/independent-review.json",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "6eaa4c0dd885a3b944ef94b6da766560251aac58",
+      "bytes": 10706,
+      "encoding": "utf-8",
+      "remote_sha": "6eaa4c0dd885a3b944ef94b6da766560251aac58",
+      "reused_preuploaded": false
+    },
+    {
+      "path": "doc/audit/2026-11-30/wasm/remote-ci/integrated-source-e5bc9361.json",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "8c46c4960d10c7c6e10331a2522d62ff8d2bbe09",
+      "bytes": 326,
+      "encoding": "utf-8",
+      "remote_sha": "8c46c4960d10c7c6e10331a2522d62ff8d2bbe09",
+      "reused_preuploaded": true
+    },
+    {
+      "path": "doc/audit/2026-11-30/wasm/remote-ci/integration-delta-e5bc9361.json",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "5ff5d3e5ca374d2e71c0d8b6c2fb15c6e987be31",
+      "bytes": 10624,
+      "encoding": "utf-8",
+      "remote_sha": "5ff5d3e5ca374d2e71c0d8b6c2fb15c6e987be31",
+      "reused_preuploaded": true
+    },
+    {
+      "path": "doc/audit/2026-11-30/wasm/remote-ci/integration-qualification-e5bc9361.json",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "738de0831e7ad750bc33fe4253313eb32f93caa5",
+      "bytes": 17943,
+      "encoding": "utf-8",
+      "remote_sha": "738de0831e7ad750bc33fe4253313eb32f93caa5",
+      "reused_preuploaded": true
+    },
+    {
+      "path": "doc/audit/2026-11-30/wasm/remote-ci/integration-run-46418533000-job-141847366144-wasm-success.log.gz",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "84efee15706e780bf2c7c42de1da40bca511658c",
+      "bytes": 54745,
+      "encoding": "base64",
+      "remote_sha": "84efee15706e780bf2c7c42de1da40bca511658c",
+      "reused_preuploaded": true
+    },
+    {
+      "path": "doc/audit/2026-11-30/wasm/remote-ci/linux-package-manifest-603b3f41.json",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "63d21af6842b5e62f2a044c373b0e7a2906e5fd3",
+      "bytes": 754,
+      "encoding": "utf-8",
+      "remote_sha": "63d21af6842b5e62f2a044c373b0e7a2906e5fd3",
+      "reused_preuploaded": true
+    },
+    {
+      "path": "doc/audit/2026-11-30/wasm/remote-ci/linux-package-manifest-b77ff7ce.json",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "560027a6384a8ecd032319b002d9307c36073387",
+      "bytes": 754,
+      "encoding": "utf-8",
+      "remote_sha": "560027a6384a8ecd032319b002d9307c36073387",
+      "reused_preuploaded": true
+    },
+    {
+      "path": "doc/audit/2026-11-30/wasm/remote-ci/linux-package-qualification-603b3f41.json",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "75495cc0cb1e076decd0f2ea7143a17b4641be0a",
+      "bytes": 15565,
+      "encoding": "utf-8",
+      "remote_sha": "75495cc0cb1e076decd0f2ea7143a17b4641be0a",
+      "reused_preuploaded": true
+    },
+    {
+      "path": "doc/audit/2026-11-30/wasm/remote-ci/linux-package-qualification-b77ff7ce.json",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "642020a5a499b7c74a57edae4d2b292c051e6a77",
+      "bytes": 15565,
+      "encoding": "utf-8",
+      "remote_sha": "642020a5a499b7c74a57edae4d2b292c051e6a77",
+      "reused_preuploaded": true
+    },
+    {
+      "path": "doc/audit/2026-11-30/wasm/remote-ci/native-artifact-metadata-603b3f41.json",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "3a86bbc17ff97683ce60cefdd5347dfad79a6776",
+      "bytes": 4502,
+      "encoding": "utf-8",
+      "remote_sha": "3a86bbc17ff97683ce60cefdd5347dfad79a6776",
+      "reused_preuploaded": true
+    },
+    {
+      "path": "doc/audit/2026-11-30/wasm/remote-ci/native-artifact-verification-603b3f41.json",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "68ea8f2f22bd64e3a54207677aaba648e588fa4b",
+      "bytes": 3554,
+      "encoding": "utf-8",
+      "remote_sha": "68ea8f2f22bd64e3a54207677aaba648e588fa4b",
+      "reused_preuploaded": true
+    },
+    {
+      "path": "doc/audit/2026-11-30/wasm/remote-ci/native-artifact-verification-b77ff7ce.json",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "48e9cc3211bf072e316eaa4b56eb9c4b92f1ae53",
+      "bytes": 2480,
+      "encoding": "utf-8",
+      "remote_sha": "48e9cc3211bf072e316eaa4b56eb9c4b92f1ae53",
+      "reused_preuploaded": true
+    },
+    {
+      "path": "doc/audit/2026-11-30/wasm/remote-ci/package-comparison-603b3f41-e5bc9361.json",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "ba26096672900ee0b67ac0ad981682a4bfa02701",
+      "bytes": 12706,
+      "encoding": "utf-8",
+      "remote_sha": "ba26096672900ee0b67ac0ad981682a4bfa02701",
+      "reused_preuploaded": true
+    },
+    {
+      "path": "doc/audit/2026-11-30/wasm/remote-ci/package-manifest-603b3f41.json",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "dfa4f5be318c6bf7a9c642569b5c82ca311f923f",
+      "bytes": 16406,
+      "encoding": "utf-8",
+      "remote_sha": "dfa4f5be318c6bf7a9c642569b5c82ca311f923f",
+      "reused_preuploaded": true
+    },
+    {
+      "path": "doc/audit/2026-11-30/wasm/remote-ci/package-manifest-b77ff7ce.json",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "d868a64f146b90cbd6531d210256d2a15c60e8d6",
+      "bytes": 16406,
+      "encoding": "utf-8",
+      "remote_sha": "d868a64f146b90cbd6531d210256d2a15c60e8d6",
+      "reused_preuploaded": true
+    },
+    {
+      "path": "doc/audit/2026-11-30/wasm/remote-ci/package-manifest.json",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "742775189e790af371d95311473d8d0033987ac8",
+      "bytes": 16406,
+      "encoding": "utf-8",
+      "remote_sha": "742775189e790af371d95311473d8d0033987ac8",
+      "reused_preuploaded": true
+    },
+    {
+      "path": "doc/audit/2026-11-30/wasm/remote-ci/publication-identity.json",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "3dba03405fbe71c7e1e08658e78d0f730418a2e6",
+      "bytes": 16588,
+      "encoding": "utf-8",
+      "remote_sha": "3dba03405fbe71c7e1e08658e78d0f730418a2e6",
+      "reused_preuploaded": true
+    },
+    {
+      "path": "doc/audit/2026-11-30/wasm/remote-ci/qualification-603b3f41-integrity.json",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "08f6cc09e504369e7fd7321553e1f81b5d992f6b",
+      "bytes": 1032,
+      "encoding": "utf-8",
+      "remote_sha": "08f6cc09e504369e7fd7321553e1f81b5d992f6b",
+      "reused_preuploaded": true
+    },
+    {
+      "path": "doc/audit/2026-11-30/wasm/remote-ci/qualification-603b3f41.json",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "174fcb389123c2e17e63146eaf8db1dbf885d27b",
+      "bytes": 59036,
+      "encoding": "utf-8",
+      "remote_sha": "174fcb389123c2e17e63146eaf8db1dbf885d27b",
+      "reused_preuploaded": true
+    },
+    {
+      "path": "doc/audit/2026-11-30/wasm/remote-ci/qualification-b77ff7ce.json",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "7ded8b629606ef532f99a0043dd5f6e4529aecba",
+      "bytes": 52575,
+      "encoding": "utf-8",
+      "remote_sha": "7ded8b629606ef532f99a0043dd5f6e4529aecba",
+      "reused_preuploaded": true
+    },
+    {
+      "path": "doc/audit/2026-11-30/wasm/remote-ci/remote-summary-603b3f41.json",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "f52a27b33447af07a037a183fff8fe7203756fa4",
+      "bytes": 2580,
+      "encoding": "utf-8",
+      "remote_sha": "f52a27b33447af07a037a183fff8fe7203756fa4",
+      "reused_preuploaded": true
+    },
+    {
+      "path": "doc/audit/2026-11-30/wasm/remote-ci/remote-summary-b77ff7ce.json",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "b90e7929830653cab46702747e0c762783789f36",
+      "bytes": 2371,
+      "encoding": "utf-8",
+      "remote_sha": "b90e7929830653cab46702747e0c762783789f36",
+      "reused_preuploaded": true
+    },
+    {
+      "path": "doc/audit/2026-11-30/wasm/remote-ci/remote-summary.json",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "cb89bfe6632a79162a418c40e0cb397a6dd72f3e",
+      "bytes": 2876,
+      "encoding": "utf-8",
+      "remote_sha": "cb89bfe6632a79162a418c40e0cb397a6dd72f3e",
+      "reused_preuploaded": true
+    },
+    {
+      "path": "doc/audit/2026-11-30/wasm/remote-ci/run-46405676562-job-141803263643-build-linux-success.log.gz",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "08bb9bf308152d3fe2d056ea465e3a0b47487205",
+      "bytes": 184697,
+      "encoding": "base64",
+      "remote_sha": "08bb9bf308152d3fe2d056ea465e3a0b47487205",
+      "reused_preuploaded": true
+    },
+    {
+      "path": "doc/audit/2026-11-30/wasm/remote-ci/run-46405676563-job-141803270257-cuf64-success.log.gz",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "d5932cc7ecdcab019017b3c737733273122e56f6",
+      "bytes": 177101,
+      "encoding": "base64",
+      "remote_sha": "d5932cc7ecdcab019017b3c737733273122e56f6",
+      "reused_preuploaded": true
+    },
+    {
+      "path": "doc/audit/2026-11-30/wasm/remote-ci/run-46405676579-job-141803264623-c-cpm-pilot-success.log.gz",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "6f2b74581356d30b0ce3fe520df0bd8d5f9cabf1",
+      "bytes": 55138,
+      "encoding": "base64",
+      "remote_sha": "6f2b74581356d30b0ce3fe520df0bd8d5f9cabf1",
+      "reused_preuploaded": true
+    },
+    {
+      "path": "doc/audit/2026-11-30/wasm/remote-ci/run-46405676587-job-141803262786-compile-consumer-pin--success.log.gz",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "1a56cf05f0ccae1d6df66323a122c5ded9e919d3",
+      "bytes": 58674,
+      "encoding": "base64",
+      "remote_sha": "1a56cf05f0ccae1d6df66323a122c5ded9e919d3",
+      "reused_preuploaded": true
+    },
+    {
+      "path": "doc/audit/2026-11-30/wasm/remote-ci/run-46405676587-job-141803263231-compile-fork-head--success.log.gz",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "9cbf7b4b525d5e649acf7677f8a1dc6ea3b1d32a",
+      "bytes": 55434,
+      "encoding": "base64",
+      "remote_sha": "9cbf7b4b525d5e649acf7677f8a1dc6ea3b1d32a",
+      "reused_preuploaded": true
+    },
+    {
+      "path": "doc/audit/2026-11-30/wasm/remote-ci/run-46405685908-job-141803489183-build-macos-success.log.gz",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "bfc0a20ad7a7c475e5dc158ed68362b0a07a5750",
+      "bytes": 181384,
+      "encoding": "base64",
+      "remote_sha": "bfc0a20ad7a7c475e5dc158ed68362b0a07a5750",
+      "reused_preuploaded": true
+    },
+    {
+      "path": "doc/audit/2026-11-30/wasm/remote-ci/run-46405685908-job-141803489624-build-windows-failure.log.gz",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "41e9abd94bc3ed328d602d654fe97cabc4b3a403",
+      "bytes": 135652,
+      "encoding": "base64",
+      "remote_sha": "41e9abd94bc3ed328d602d654fe97cabc4b3a403",
+      "reused_preuploaded": true
+    },
+    {
+      "path": "doc/audit/2026-11-30/wasm/remote-ci/run-46405685933-job-141803443050-cuf64-success.log.gz",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "aa9c62b3a8bb118c5722a6dd1f2f82227d745b8e",
+      "bytes": 179286,
+      "encoding": "base64",
+      "remote_sha": "aa9c62b3a8bb118c5722a6dd1f2f82227d745b8e",
+      "reused_preuploaded": true
+    },
+    {
+      "path": "doc/audit/2026-11-30/wasm/remote-ci/run-46405685970-job-141803295923-compile-consumer-pin--success.log.gz",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "72771c8bcd14641ec07378c790bfecdad9f1e580",
+      "bytes": 59240,
+      "encoding": "base64",
+      "remote_sha": "72771c8bcd14641ec07378c790bfecdad9f1e580",
+      "reused_preuploaded": true
+    },
+    {
+      "path": "doc/audit/2026-11-30/wasm/remote-ci/run-46405685970-job-141803296317-compile-fork-head--success.log.gz",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "c43031b746687a6a675898785fa06232f62c2c4f",
+      "bytes": 56076,
+      "encoding": "base64",
+      "remote_sha": "c43031b746687a6a675898785fa06232f62c2c4f",
+      "reused_preuploaded": true
+    },
+    {
+      "path": "doc/audit/2026-11-30/wasm/remote-ci/run-46413249339-job-141829322991-compile-fork-head--success.log.gz",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "e2ee0a4c81f6013c3447e832d5fd5811550dc829",
+      "bytes": 56298,
+      "encoding": "base64",
+      "remote_sha": "e2ee0a4c81f6013c3447e832d5fd5811550dc829",
+      "reused_preuploaded": true
+    },
+    {
+      "path": "doc/audit/2026-11-30/wasm/remote-ci/run-46413249339-job-141829323386-compile-consumer-pin--success.log.gz",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "fdd066a7922b430096184c803981ab1cedb6d46b",
+      "bytes": 58720,
+      "encoding": "base64",
+      "remote_sha": "fdd066a7922b430096184c803981ab1cedb6d46b",
+      "reused_preuploaded": true
+    },
+    {
+      "path": "doc/audit/2026-11-30/wasm/remote-ci/run-46413249438-job-141829323722-build-linux-success.log.gz",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "92de784b432e38d39e9b4d14c749fc7a96af7c05",
+      "bytes": 185249,
+      "encoding": "base64",
+      "remote_sha": "92de784b432e38d39e9b4d14c749fc7a96af7c05",
+      "reused_preuploaded": true
+    },
+    {
+      "path": "doc/audit/2026-11-30/wasm/remote-ci/run-46413249485-job-141829323315-cuf64-success.log.gz",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "7b9cf5902011a5fb46d53429a67ff807a6c7e9ad",
+      "bytes": 179345,
+      "encoding": "base64",
+      "remote_sha": "7b9cf5902011a5fb46d53429a67ff807a6c7e9ad",
+      "reused_preuploaded": true
+    },
+    {
+      "path": "doc/audit/2026-11-30/wasm/remote-ci/run-46413249499-job-141829323383-c-cpm-pilot-success.log.gz",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "94044cc89f65655f5c1b27be8767ab3b5314d525",
+      "bytes": 54772,
+      "encoding": "base64",
+      "remote_sha": "94044cc89f65655f5c1b27be8767ab3b5314d525",
+      "reused_preuploaded": true
+    },
+    {
+      "path": "doc/audit/2026-11-30/wasm/remote-ci/run-46413303406-job-141829514494-compile-consumer-pin--success.log.gz",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "689e3b42da374a53c6a4951c1b30b6cba4691206",
+      "bytes": 59257,
+      "encoding": "base64",
+      "remote_sha": "689e3b42da374a53c6a4951c1b30b6cba4691206",
+      "reused_preuploaded": true
+    },
+    {
+      "path": "doc/audit/2026-11-30/wasm/remote-ci/run-46413303406-job-141829514705-compile-fork-head--success.log.gz",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "1baca1bd3a47db3b1a3163539deb65c9396b3f1d",
+      "bytes": 56135,
+      "encoding": "base64",
+      "remote_sha": "1baca1bd3a47db3b1a3163539deb65c9396b3f1d",
+      "reused_preuploaded": true
+    },
+    {
+      "path": "doc/audit/2026-11-30/wasm/remote-ci/run-46413303522-job-141829514524-cuf64-success.log.gz",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "f14b914217026a964447b14c72c99e7c9438c1d8",
+      "bytes": 179664,
+      "encoding": "base64",
+      "remote_sha": "f14b914217026a964447b14c72c99e7c9438c1d8",
+      "reused_preuploaded": true
+    },
+    {
+      "path": "doc/audit/2026-11-30/wasm/remote-ci/run-46413313108-job-141829547474-build-macos-success.log.gz",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "4a8f800482dd6b27003faae2f1682864c8f52933",
+      "bytes": 181877,
+      "encoding": "base64",
+      "remote_sha": "4a8f800482dd6b27003faae2f1682864c8f52933",
+      "reused_preuploaded": true
+    },
+    {
+      "path": "doc/audit/2026-11-30/wasm/remote-ci/run-46413313108-job-141829548031-build-windows-success.log.gz",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "2a09a0a1b8d508455c638634a08c41122df398c3",
+      "bytes": 149096,
+      "encoding": "base64",
+      "remote_sha": "2a09a0a1b8d508455c638634a08c41122df398c3",
+      "reused_preuploaded": true
+    },
+    {
+      "path": "doc/audit/2026-11-30/wasm/remote-ci/sdk-version-control.json",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "8c8c8838d31d927c025ea5dd85891110089bd5da",
+      "bytes": 1401,
+      "encoding": "utf-8",
+      "remote_sha": "8c8c8838d31d927c025ea5dd85891110089bd5da",
+      "reused_preuploaded": true
+    },
+    {
+      "path": "doc/audit/2026-11-30/wasm/remote-ci/verify-downloaded-artifact-603b3f41.py",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "7b054c5e07cf91a138c8d9ed5d1c564e19f2c071",
+      "bytes": 28281,
+      "encoding": "utf-8",
+      "remote_sha": "7b054c5e07cf91a138c8d9ed5d1c564e19f2c071",
+      "reused_preuploaded": true
+    },
+    {
+      "path": "doc/audit/2026-11-30/wasm/remote-ci/verify-downloaded-artifact-b77ff7ce.py",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "56418365188c0025452bb40fdab620d5d3510554",
+      "bytes": 25164,
+      "encoding": "utf-8",
+      "remote_sha": "56418365188c0025452bb40fdab620d5d3510554",
+      "reused_preuploaded": true
+    },
+    {
+      "path": "doc/audit/2026-11-30/wasm/remote-ci/verify-downloaded-artifact-e5bc9361.py",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "83c01a0353e50e1509078e93053397651dd0d862",
+      "bytes": 32159,
+      "encoding": "utf-8",
+      "remote_sha": "83c01a0353e50e1509078e93053397651dd0d862",
+      "reused_preuploaded": true
+    },
+    {
+      "path": "doc/audit/2026-11-30/wasm/remote-ci/verify-native-artifacts-603b3f41.py",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "4a51a9032a131ec5bc3bf230ddc535f63558e5ea",
+      "bytes": 14840,
+      "encoding": "utf-8",
+      "remote_sha": "4a51a9032a131ec5bc3bf230ddc535f63558e5ea",
+      "reused_preuploaded": true
+    },
+    {
+      "path": "doc/audit/2026-11-30/wasm/remote-ci/wasm-46404406549-job-141798921321-failed.log.gz",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "22ef89a33b6a07d258f56f8760432f2713b56974",
+      "bytes": 13511,
+      "encoding": "base64",
+      "remote_sha": "22ef89a33b6a07d258f56f8760432f2713b56974",
+      "reused_preuploaded": true
+    },
+    {
+      "path": "doc/audit/2026-11-30/wasm/remote-ci/wasm-artifact-metadata-e5bc9361.json",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "6d3d50b009589516bd262d3a74fec4548d8567e5",
+      "bytes": 797,
+      "encoding": "utf-8",
+      "remote_sha": "6d3d50b009589516bd262d3a74fec4548d8567e5",
+      "reused_preuploaded": true
+    },
+    {
+      "path": "doc/audit/2026-11-30/wasm/remote-ci/wasm-qualification-603b3f41.json",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "07c3a14a04c31548dbe7c466cdce3bbd42acb980",
+      "bytes": 269445,
+      "encoding": "utf-8",
+      "remote_sha": "07c3a14a04c31548dbe7c466cdce3bbd42acb980",
+      "reused_preuploaded": true
+    },
+    {
+      "path": "doc/audit/2026-11-30/wasm/remote-ci/wasm-qualification-b77ff7ce.json",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "b86312fd6068554adfd4a9a22d3c2966db2fd858",
+      "bytes": 269229,
+      "encoding": "utf-8",
+      "remote_sha": "b86312fd6068554adfd4a9a22d3c2966db2fd858",
+      "reused_preuploaded": true
+    },
+    {
+      "path": "doc/audit/2026-11-30/wasm/remote-ci/wasm-qualification.json",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "401bbb77da0ba89e05ab9f44be38f6bd7be8db98",
+      "bytes": 269257,
+      "encoding": "utf-8",
+      "remote_sha": "401bbb77da0ba89e05ab9f44be38f6bd7be8db98",
+      "reused_preuploaded": true
+    },
+    {
+      "path": "doc/audit/2026-11-30/wasm/remote-ci/windows-archive-limit-control.json",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "b586c6de22b726255f3e5c7d871a500e0e90aa4f",
+      "bytes": 1919,
+      "encoding": "utf-8",
+      "remote_sha": "b586c6de22b726255f3e5c7d871a500e0e90aa4f",
+      "reused_preuploaded": true
+    },
+    {
+      "path": "doc/audit/2026-11-30/wasm/remote-ci/windows-package-manifest-603b3f41.json",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "de1eb04e0b2b086e182a52eb6e5ef5b6087f1ebe",
+      "bytes": 777,
+      "encoding": "utf-8",
+      "remote_sha": "de1eb04e0b2b086e182a52eb6e5ef5b6087f1ebe",
+      "reused_preuploaded": true
+    },
+    {
+      "path": "doc/audit/2026-11-30/wasm/remote-ci/z80bench-parity-603b3f41.json",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "9d26699a526a10c0ba7452de9015ca1f5b9e8f8a",
+      "bytes": 2319,
+      "encoding": "utf-8",
+      "remote_sha": "9d26699a526a10c0ba7452de9015ca1f5b9e8f8a",
+      "reused_preuploaded": true
+    },
+    {
+      "path": "doc/audit/2026-11-30/wasm/remote-ci/z80bench-parity-b77ff7ce.json",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "110c03a95e70db3a990c487b47a17663ae64257e",
+      "bytes": 2319,
+      "encoding": "utf-8",
+      "remote_sha": "110c03a95e70db3a990c487b47a17663ae64257e",
+      "reused_preuploaded": true
+    },
+    {
+      "path": "doc/README.md",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "5333512ce172303d6ebb80600838f539e478c3bf",
+      "bytes": 5417,
+      "encoding": "utf-8",
+      "remote_sha": "5333512ce172303d6ebb80600838f539e478c3bf",
+      "reused_preuploaded": false
+    },
+    {
+      "path": "doc/WASM-2026-11-30.md",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "f1926cc3e5103c5800b41c865091961be197952c",
+      "bytes": 32121,
+      "encoding": "utf-8",
+      "remote_sha": "f1926cc3e5103c5800b41c865091961be197952c",
+      "reused_preuploaded": false
+    },
+    {
+      "path": "doc/WASM.md",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "63172f2e56cf15efa6d5a2390467db53d752ec69",
+      "bytes": 25222,
+      "encoding": "utf-8",
+      "remote_sha": "63172f2e56cf15efa6d5a2390467db53d752ec69",
+      "reused_preuploaded": false
+    },
+    {
+      "path": "PLAN.md",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "b0588a06807e8f0ce9099b849427515bd820dba0",
+      "bytes": 44289,
+      "encoding": "utf-8",
+      "remote_sha": "b0588a06807e8f0ce9099b849427515bd820dba0",
+      "reused_preuploaded": false
+    },
+    {
+      "path": "README.md",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "54a10930a45242758706d3dce30a770891c369a4",
+      "bytes": 22473,
+      "encoding": "utf-8",
+      "remote_sha": "54a10930a45242758706d3dce30a770891c369a4",
+      "reused_preuploaded": false
+    }
+  ],
+  "main_observed_before_publication": "e5bc93612715136cf468a62a9aa6f9636b0ef435",
+  "refs_changed": false,
+  "pull_request_created": false
+}

@@ -1,0 +1,25 @@
+{
+  "candidate": "603b3f410639a3bb4ccc59b13aa9ffb84776f6a6",
+  "tree": "0ea73a8352316cfca8dea615e210f4c29555a65a",
+  "required_runs_passed": 7,
+  "active_jobs_passed": 10,
+  "complete_logs_verified": 10,
+  "compressed_log_bytes": 1160413,
+  "decoded_utf8_log_bytes": 8309606,
+  "archiver_receipts_verified": 3,
+  "archiver_controls_per_host": 15,
+  "canonical_archive_sha256": "fbcddc49bb54a038910d05954309bcfaa7cedd1695aab10564b396d40e14fd81",
+  "symbol_index_sha256": "e053d6bafc6c027eb26fee1075bf477381c3c1da0dc6c9fdf84b2afb6dd6ef11",
+  "qualification_metadata_sha256": "c3e82fb3c9519db545ad7d07c1019e22e2ac3b84e88d8eb6fdfcd37103aece1d",
+  "observed_integration": {
+    "commit": "e5bc93612715136cf468a62a9aa6f9636b0ef435",
+    "tree": "72f717fdcf27fcae54e542d210c14286c053cf6c",
+    "parents": [
+      "8817e741f4edb565f61868a65d24c7a06d6f2aeb",
+      "603b3f410639a3bb4ccc59b13aa9ffb84776f6a6"
+    ],
+    "matches_candidate_tree": false,
+    "role": "observed PR36 merge",
+    "source": "GitHub Git Data commit readback"
+  }
+}

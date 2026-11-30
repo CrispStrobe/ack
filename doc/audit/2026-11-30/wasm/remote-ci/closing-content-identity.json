@@ -1,0 +1,51 @@
+{
+  "schemaVersion": 1,
+  "scope": "Documentation/evidence closeout preserves the integrated Wasm implementation. The earlier complete native matrix retains its separate source boundary.",
+  "fullMatrix": {
+    "revision": "603b3f410639a3bb4ccc59b13aa9ffb84776f6a6",
+    "gitTree": "0ea73a8352316cfca8dea615e210f4c29555a65a",
+    "record": "qualification-603b3f41.json",
+    "recordSha256": "c3e82fb3c9519db545ad7d07c1019e22e2ac3b84e88d8eb6fdfcd37103aece1d"
+  },
+  "integratedWasm": {
+    "revision": "e5bc93612715136cf468a62a9aa6f9636b0ef435",
+    "gitTree": "72f717fdcf27fcae54e542d210c14286c053cf6c",
+    "sourceTreeSha256": "7b2e0fe53c3731412cdef5f1cbcefb32eecd7acdebd88197dcd06dc0f4d92dc1",
+    "record": "integration-qualification-e5bc9361.json",
+    "recordSha256": "1bc730888fb67632da322b16c0ecd79dc62c2297d011af08e92108050272bcfc",
+    "deltaFromFullMatrixRecord": "integration-delta-e5bc9361.json"
+  },
+  "documentationCheckpoint": {
+    "remoteCommit": "1043f0f90245763089a227845051010102e63e94",
+    "localEquivalentCommit": "d806718e22d591bc361fbf266d5a0b62e08c80ca",
+    "gitTree": "e8ce1bd8b1f94655f2be32560e45eb8328adce11",
+    "soleParent": "e5bc93612715136cf468a62a9aa6f9636b0ef435",
+    "remoteCommitTreeAndParentVerified": true,
+    "publicationRecord": "publication-docs-checkpoint.json",
+    "publicationRecordSha256": "0c0071c1e9cd34df8887bf65ea6ccab72e2ee258a5b09296d2e7135cf9bc478e"
+  },
+  "comparison": {
+    "excludedPaths": [
+      "README.md",
+      "PLAN.md",
+      "doc/**"
+    ],
+    "nonDocumentationEntries": 7306,
+    "inventoryEncoding": "UTF-8 JSON array of path/mode/type/sha objects in git ls-tree order, keys sorted and separators comma/colon",
+    "inventorySha256": "d02b0eac6909a45dc7ba6e68156d65c2efffc905310b3dadac00f64cd451ed9c",
+    "allPathsModesTypesAndBlobsIdentical": true,
+    "differentNonDocumentationPaths": []
+  },
+  "verification": {
+    "gitCommand": [
+      "git",
+      "ls-tree",
+      "-rz",
+      "--full-tree",
+      "REVISION"
+    ],
+    "checkpointChangesLimitedToDocumentationAndEvidence": true,
+    "rawArtifactNote": "The Windows package manifest retains its original CRLF bytes and provider-verified hash; whitespace validation accepts CR at end of line."
+  },
+  "continuation": "This record, the checkpoint publication map, and the updated evidence inventory are added in the following documentation-only commit. Subsequent closeout commits must preserve this same non-documentation inventory; the checkpoint is intentionally earlier than this record to avoid a self-reference."
+}

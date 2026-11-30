@@ -1,0 +1,24 @@
+{
+  "schemaVersion": 1,
+  "status": "baseline-rejected-as-required",
+  "scope": "The retained pre-F local aal rejects the new member-list invocation; the original Windows command-length failure is separately preserved in its CI log and exact rule reconstruction.",
+  "baselineAalSha256": "67fc53391b950cfa96cbbd6718d1e6b714b29f0a7723a55cc7063123327e6b53",
+  "baselineArchiverSourceBlob": "01644be633f82cb7fa529dd10a456e2882b3d042",
+  "regressionScriptSha256": "28fa021f528bd160e130fd072e1cf4ff4b8cf92b90d5e9f2281c8bb6924aae3d",
+  "command": [
+    "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/bin/python3",
+    "tests/archiver/member-list.py",
+    "--ack",
+    ".obj/wasm/native/staging/bin/ack",
+    "--aal",
+    ".obj/wasm/aal-before-member-list",
+    "--platform",
+    "cpm",
+    "--receipt",
+    ".obj/wasm/aal-baseline-unexpected-success.json"
+  ],
+  "exitCode": 1,
+  "stdout": "",
+  "stderr": "Traceback (most recent call last):\n  File \"/workspace/scratch/bab08c7d4173/ack/tests/archiver/member-list.py\", line 243, in <module>\n    main()\n  File \"/workspace/scratch/bab08c7d4173/ack/tests/archiver/member-list.py\", line 126, in main\n    run([aal, 'qcF', response.name, member_list.name], work)\n  File \"/workspace/scratch/bab08c7d4173/ack/tests/archiver/member-list.py\", line 46, in run\n    raise RuntimeError('command failed: ' + repr(argv[:5]) + '\\n'\nRuntimeError: command failed: [PosixPath('/workspace/scratch/bab08c7d4173/ack/.obj/wasm/aal-before-member-list'), 'qcF', 'response.a', 'lf.members']\nusage: /workspace/scratch/bab08c7d4173/ack/.obj/wasm/aal-before-member-list [qdprtxl][vc] archive [file] ...\n\n",
+  "currentRegressionRevision": "603b3f410639a3bb4ccc59b13aa9ffb84776f6a6"
+}

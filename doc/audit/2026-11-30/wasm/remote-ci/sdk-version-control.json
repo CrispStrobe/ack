@@ -1,0 +1,23 @@
+{
+  "schemaVersion": 1,
+  "baselineRevision": "b967ff30ddcb0198a289469fcc6777cd079867f5",
+  "sdkOutput": "shared:INFO: (Emscripten: Running sanity checks)\nemcc (Emscripten gcc/clang-like replacement + linker emulating GNU ld) 4.0.23-git (7a5d93b50f6a3a35e85a0d2fc9e667b8498e6aed)\nCopyright (C) 2026 the Emscripten authors (see AUTHORS.txt)\nThis is free and open source software under the MIT license.\nThere is NO warranty; not even for MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.\n\n",
+  "sdkOutputSha256": "612bde2dd92db202f0a7570513280b8f7e6085bdfb2b97937c6563737220a912",
+  "scope": "Real emcc --version output with a fresh EM_CACHE; CLI version validation replayed before the native-build boundary. Native compilation is intentionally not performed by this control.",
+  "results": [
+    {
+      "candidate": "baseline",
+      "reachedNativeBuild": false,
+      "exitCode": 2,
+      "stderr": "usage: build-wasm.py [-h] [--jobs JOBS] [--emcc EMCC] [--output OUTPUT]\nbuild-wasm.py: error: expected Emscripten 4.0.23; found shared:INFO: (Emscripten: Running sanity checks)\n",
+      "scriptSha256": "b0269168a366e59dd84d771e035b1c1f15ba6ce17e67b31d7e715ad0727a953c"
+    },
+    {
+      "candidate": "fixed",
+      "reachedNativeBuild": true,
+      "exitCode": null,
+      "stderr": "",
+      "scriptSha256": "0531645030a358093e91f4e3b16b6bbe7638d8e75afda52621909af623c9db0d"
+    }
+  ]
+}

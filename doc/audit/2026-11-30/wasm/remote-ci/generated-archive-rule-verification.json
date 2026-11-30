@@ -1,0 +1,74 @@
+{
+  "schemaVersion": 2,
+  "status": "passed-static-materialization",
+  "sourceRevision": "603b3f410639a3bb4ccc59b13aa9ffb84776f6a6",
+  "gitTree": "0ea73a8352316cfca8dea615e210f4c29555a65a",
+  "sourceDirty": false,
+  "buildAckSha256": "4c6c06a3f2b6fc8f838a92d45af1fa174aa2cfa5edd5457d024b3b7c9464fc19",
+  "scope": "Materialized only a separate CP/M Ninja graph. No archive command or compilation executed. Reproducible generated directory removed after saving this receipt and exact rule text.",
+  "generatedRule": ".obj/wasm/rule-review/mach/i80/libem/+lib_cpm_lib/rule-001e021282d1d15a8c207f8321dd9876795537a8.sh",
+  "preservedRule": ".obj/wasm/remote-ci/generated-archive-rule-603b3f41.sh",
+  "generatedRuleSha256": "8eba912c30a69484705abe2d0d10edbd535bc409ab5de9b4dc695b0dc0578f17",
+  "generator": {
+    "command": [
+      "python3",
+      "-X",
+      "pycache_prefix=.obj/wasm/rule-review/__pycache__",
+      "build/ab.py",
+      "-q",
+      "-o",
+      ".obj/wasm/rule-review",
+      "-D",
+      "OBJ=.obj/wasm/rule-review",
+      "-D",
+      "INSDIR=.obj/wasm/native/staging",
+      "-D",
+      "AB_SANDBOX=no",
+      "-v",
+      ".obj/wasm/native/vars.txt",
+      "build.py"
+    ],
+    "environmentOverrides": {
+      "PLATS": "cpm",
+      "PYTHONHASHSEED": "1"
+    },
+    "nativeVarsSha256": "03cb31ac5a9e91c2dec8fcfc2a8d0b6167c1fa64ffb9ef84a61ff694150551de",
+    "buildAbSha256": "391ff6a00f666c7a8420f1055d107c6d27c8b6c24957e4373cc5ab86f49acd7b"
+  },
+  "wrappedShellCommands": 2,
+  "sameShellCommandString": true,
+  "archiveOperations": 1,
+  "memberCount": 811,
+  "shellBuiltinCheck": "printf is a shell builtin",
+  "printfFormat": "%s\\n",
+  "archiveArgv": [
+    ".obj/wasm/native/staging/bin/aal",
+    "qcF",
+    ".obj/wasm/rule-review/mach/i80/libem/+lib_cpm_lib/lib_cpm.a.tmp",
+    ".obj/wasm/rule-review/mach/i80/libem/+lib_cpm_lib/lib_cpm.a.tmp.members"
+  ],
+  "archiveArgc": 4,
+  "resolvedArchiveCommandCharacters": 172,
+  "memberListOutput": ".obj/wasm/rule-review/mach/i80/libem/+lib_cpm_lib/lib_cpm.a.tmp.members",
+  "trapRemovesTemporaryArchiveAndList": true,
+  "previousOutputRemovedBeforeArchiveSuccess": false,
+  "freshTemporaryRemovedBeforeInvocation": true,
+  "outputReplacedByMvOnlyAfterArchiveSuccess": true,
+  "temporaryArchiveOnSameDirectoryAsOutput": true,
+  "nativeHostArRecipesModified": false,
+  "firstMember": ".obj/wasm/rule-review/mach/i80/libem/+lib_cpm/mach/i80/libem/+fload1/mach/i80/libem/+fload1.s/+fload1.o",
+  "lastMember": ".obj/wasm/rule-review/mach/i80/libem/+lib_cpm/mach/i80/libem/xor.s/xor.o",
+  "batchingNegativeControl": {
+    "receipt": ".obj/wasm/aal-member-list-control.json",
+    "receiptSha256": "4eb34f1471647b10c7302809ee6bfda53b2096bcbd3863c28a201b25fc545959",
+    "result": {
+      "name": "64-member-batching-negative-control",
+      "status": "different-as-required",
+      "lostMembers": 2,
+      "canonicalSha256": "7920d2ad82c4d7920f19e19b6595116d6d44c8cf873b890e64c56b271c44fe31"
+    },
+    "totalControlCount": 15,
+    "executionStatus": "passed",
+    "scope": "The fixture demonstrates two member losses under repeated64member q batches. It does not assert that CP/M is built on Windows or that a currently shipped Windows library has this collision."
+  }
+}

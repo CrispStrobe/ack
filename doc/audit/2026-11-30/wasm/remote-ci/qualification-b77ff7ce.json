@@ -1,0 +1,1429 @@
+{
+  "schema": 1,
+  "repository": "CrispStrobe/ack",
+  "pull_request": 34,
+  "source_commit": "b77ff7ced4ed50523756b472a093e9db73615672",
+  "source_tree": "8a82daf886326204571ad21969e05f7dbba52861",
+  "observed_at_utc": "2026-11-30 11:22:55 UTC",
+  "expected_required_runs": 7,
+  "expected_active_jobs": 10,
+  "status": "failure",
+  "all_required_runs_and_jobs_succeeded": false,
+  "required_runs": [
+    {
+      "id": 46405685970,
+      "name": "Brickwright DOS and CP/M compile matrix",
+      "event": "pull_request",
+      "run_head_sha": "b77ff7ced4ed50523756b472a093e9db73615672",
+      "run_attempt": 1,
+      "status": "completed",
+      "conclusion": "success",
+      "html_url": "https://github.com/CrispStrobe/ack/actions/runs/46405685970",
+      "created_at": "2026-11-30T11:03:17Z",
+      "updated_at": "2026-11-30T11:19:37Z",
+      "run_started_at": "2026-11-30T11:03:17Z",
+      "jobs": [
+        {
+          "id": 141803295923,
+          "name": "compile (consumer-pin)",
+          "status": "completed",
+          "conclusion": "success",
+          "run_head_sha": "b77ff7ced4ed50523756b472a093e9db73615672",
+          "started_at": "2026-11-30T11:17:04Z",
+          "completed_at": "2026-11-30T11:19:25Z",
+          "html_url": "https://github.com/CrispStrobe/ack/actions/runs/46405685970/job/141803295923",
+          "runner_id": 1000524651,
+          "runner_name": "GitHub Actions 1000524651",
+          "labels": [
+            "ubuntu-latest"
+          ],
+          "steps": [
+            {
+              "name": "Set up job",
+              "status": "completed",
+              "conclusion": "success",
+              "number": 1,
+              "started_at": "2026-11-30T11:17:04Z",
+              "completed_at": "2026-11-30T11:17:06Z"
+            },
+            {
+              "name": "Run actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1",
+              "status": "completed",
+              "conclusion": "success",
+              "number": 2,
+              "started_at": "2026-11-30T11:17:06Z",
+              "completed_at": "2026-11-30T11:17:11Z"
+            },
+            {
+              "name": "Install host build dependencies",
+              "status": "completed",
+              "conclusion": "success",
+              "number": 3,
+              "started_at": "2026-11-30T11:17:11Z",
+              "completed_at": "2026-11-30T11:17:35Z"
+            },
+            {
+              "name": "Check receipt integrity",
+              "status": "completed",
+              "conclusion": "success",
+              "number": 4,
+              "started_at": "2026-11-30T11:17:35Z",
+              "completed_at": "2026-11-30T11:17:37Z"
+            },
+            {
+              "name": "Build and compile the established consumer pin",
+              "status": "completed",
+              "conclusion": "success",
+              "number": 5,
+              "started_at": "2026-11-30T11:17:37Z",
+              "completed_at": "2026-11-30T11:19:21Z"
+            },
+            {
+              "name": "Build and compile the candidate fork head",
+              "status": "completed",
+              "conclusion": "skipped",
+              "number": 6,
+              "started_at": "2026-11-30T11:19:21Z",
+              "completed_at": "2026-11-30T11:19:21Z"
+            },
+            {
+              "name": "Upload compile receipts and binaries",
+              "status": "completed",
+              "conclusion": "success",
+              "number": 7,
+              "started_at": "2026-11-30T11:19:21Z",
+              "completed_at": "2026-11-30T11:19:22Z"
+            },
+            {
+              "name": "Upload BASIC FOR regression receipts and binaries",
+              "status": "completed",
+              "conclusion": "success",
+              "number": 8,
+              "started_at": "2026-11-30T11:19:22Z",
+              "completed_at": "2026-11-30T11:19:23Z"
+            },
+            {
+              "name": "Post Run actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1",
+              "status": "completed",
+              "conclusion": "success",
+              "number": 16,
+              "started_at": "2026-11-30T11:19:23Z",
+              "completed_at": "2026-11-30T11:19:23Z"
+            },
+            {
+              "name": "Complete job",
+              "status": "completed",
+              "conclusion": "success",
+              "number": 17,
+              "started_at": "2026-11-30T11:19:23Z",
+              "completed_at": "2026-11-30T11:19:23Z"
+            }
+          ]
+        },
+        {
+          "id": 141803296317,
+          "name": "compile (fork-head)",
+          "status": "completed",
+          "conclusion": "success",
+          "run_head_sha": "b77ff7ced4ed50523756b472a093e9db73615672",
+          "started_at": "2026-11-30T11:18:00Z",
+          "completed_at": "2026-11-30T11:19:37Z",
+          "html_url": "https://github.com/CrispStrobe/ack/actions/runs/46405685970/job/141803296317",
+          "runner_id": 1000524654,
+          "runner_name": "GitHub Actions 1000524654",
+          "labels": [
+            "ubuntu-latest"
+          ],
+          "steps": [
+            {
+              "name": "Set up job",
+              "status": "completed",
+              "conclusion": "success",
+              "number": 1,
+              "started_at": "2026-11-30T11:18:00Z",
+              "completed_at": "2026-11-30T11:18:01Z"
+            },
+            {
+              "name": "Run actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1",
+              "status": "completed",
+              "conclusion": "success",
+              "number": 2,
+              "started_at": "2026-11-30T11:18:01Z",
+              "completed_at": "2026-11-30T11:18:04Z"
+            },
+            {
+              "name": "Install host build dependencies",
+              "status": "completed",
+              "conclusion": "success",
+              "number": 3,
+              "started_at": "2026-11-30T11:18:04Z",
+              "completed_at": "2026-11-30T11:18:18Z"
+            },
+            {
+              "name": "Check receipt integrity",
+              "status": "completed",
+              "conclusion": "success",
+              "number": 4,
+              "started_at": "2026-11-30T11:18:18Z",
+              "completed_at": "2026-11-30T11:18:21Z"
+            },
+            {
+              "name": "Build and compile the established consumer pin",
+              "status": "completed",
+              "conclusion": "skipped",
+              "number": 5,
+              "started_at": "2026-11-30T11:18:21Z",
+              "completed_at": "2026-11-30T11:18:21Z"
+            },
+            {
+              "name": "Build and compile the candidate fork head",
+              "status": "completed",
+              "conclusion": "success",
+              "number": 6,
+              "started_at": "2026-11-30T11:18:21Z",
+              "completed_at": "2026-11-30T11:19:33Z"
+            },
+            {
+              "name": "Upload compile receipts and binaries",
+              "status": "completed",
+              "conclusion": "success",
+              "number": 7,
+              "started_at": "2026-11-30T11:19:33Z",
+              "completed_at": "2026-11-30T11:19:34Z"
+            },
+            {
+              "name": "Upload BASIC FOR regression receipts and binaries",
+              "status": "completed",
+              "conclusion": "success",
+              "number": 8,
+              "started_at": "2026-11-30T11:19:34Z",
+              "completed_at": "2026-11-30T11:19:35Z"
+            },
+            {
+              "name": "Post Run actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1",
+              "status": "completed",
+              "conclusion": "success",
+              "number": 16,
+              "started_at": "2026-11-30T11:19:35Z",
+              "completed_at": "2026-11-30T11:19:35Z"
+            },
+            {
+              "name": "Complete job",
+              "status": "completed",
+              "conclusion": "success",
+              "number": 17,
+              "started_at": "2026-11-30T11:19:35Z",
+              "completed_at": "2026-11-30T11:19:35Z"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": 46405685933,
+      "name": "cuf64 runtime",
+      "event": "pull_request",
+      "run_head_sha": "b77ff7ced4ed50523756b472a093e9db73615672",
+      "run_attempt": 1,
+      "status": "completed",
+      "conclusion": "success",
+      "html_url": "https://github.com/CrispStrobe/ack/actions/runs/46405685933",
+      "created_at": "2026-11-30T11:03:17Z",
+      "updated_at": "2026-11-30T11:22:19Z",
+      "run_started_at": "2026-11-30T11:03:17Z",
+      "jobs": [
+        {
+          "id": 141803443050,
+          "name": "cuf64",
+          "status": "completed",
+          "conclusion": "success",
+          "run_head_sha": "b77ff7ced4ed50523756b472a093e9db73615672",
+          "started_at": "2026-11-30T11:14:45Z",
+          "completed_at": "2026-11-30T11:22:18Z",
+          "html_url": "https://github.com/CrispStrobe/ack/actions/runs/46405685933/job/141803443050",
+          "runner_id": 1000524643,
+          "runner_name": "GitHub Actions 1000524643",
+          "labels": [
+            "ubuntu-latest"
+          ],
+          "steps": [
+            {
+              "name": "Set up job",
+              "status": "completed",
+              "conclusion": "success",
+              "number": 1,
+              "started_at": "2026-11-30T11:14:46Z",
+              "completed_at": "2026-11-30T11:14:47Z"
+            },
+            {
+              "name": "Run actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1",
+              "status": "completed",
+              "conclusion": "success",
+              "number": 2,
+              "started_at": "2026-11-30T11:14:47Z",
+              "completed_at": "2026-11-30T11:14:48Z"
+            },
+            {
+              "name": "dependencies",
+              "status": "completed",
+              "conclusion": "success",
+              "number": 3,
+              "started_at": "2026-11-30T11:14:48Z",
+              "completed_at": "2026-11-30T11:14:58Z"
+            },
+            {
+              "name": "build ACK",
+              "status": "completed",
+              "conclusion": "success",
+              "number": 4,
+              "started_at": "2026-11-30T11:14:58Z",
+              "completed_at": "2026-11-30T11:22:11Z"
+            },
+            {
+              "name": "Run bounded numeric and integer-library regressions",
+              "status": "completed",
+              "conclusion": "success",
+              "number": 5,
+              "started_at": "2026-11-30T11:22:11Z",
+              "completed_at": "2026-11-30T11:22:13Z"
+            },
+            {
+              "name": "Check C, Pascal and BASIC on i386",
+              "status": "completed",
+              "conclusion": "success",
+              "number": 6,
+              "started_at": "2026-11-30T11:22:13Z",
+              "completed_at": "2026-11-30T11:22:14Z"
+            },
+            {
+              "name": "Check C, Pascal and BASIC on m68k",
+              "status": "completed",
+              "conclusion": "success",
+              "number": 7,
+              "started_at": "2026-11-30T11:22:14Z",
+              "completed_at": "2026-11-30T11:22:15Z"
+            },
+            {
+              "name": "Verify qualification left the source checkout clean",
+              "status": "completed",
+              "conclusion": "success",
+              "number": 8,
+              "started_at": "2026-11-30T11:22:15Z",
+              "completed_at": "2026-11-30T11:22:15Z"
+            },
+            {
+              "name": "Upload runtime diagnostics",
+              "status": "completed",
+              "conclusion": "success",
+              "number": 9,
+              "started_at": "2026-11-30T11:22:15Z",
+              "completed_at": "2026-11-30T11:22:16Z"
+            },
+            {
+              "name": "Post Run actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1",
+              "status": "completed",
+              "conclusion": "success",
+              "number": 18,
+              "started_at": "2026-11-30T11:22:16Z",
+              "completed_at": "2026-11-30T11:22:17Z"
+            },
+            {
+              "name": "Complete job",
+              "status": "completed",
+              "conclusion": "success",
+              "number": 19,
+              "started_at": "2026-11-30T11:22:17Z",
+              "completed_at": "2026-11-30T11:22:17Z"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": 46405685908,
+      "name": "C/C++ CI",
+      "event": "pull_request",
+      "run_head_sha": "b77ff7ced4ed50523756b472a093e9db73615672",
+      "run_attempt": 1,
+      "status": "completed",
+      "conclusion": "failure",
+      "html_url": "https://github.com/CrispStrobe/ack/actions/runs/46405685908",
+      "created_at": "2026-11-30T11:03:17Z",
+      "updated_at": "2026-11-30T11:19:53Z",
+      "run_started_at": "2026-11-30T11:03:17Z",
+      "jobs": [
+        {
+          "id": 141803489183,
+          "name": "build-macos",
+          "status": "completed",
+          "conclusion": "success",
+          "run_head_sha": "b77ff7ced4ed50523756b472a093e9db73615672",
+          "started_at": "2026-11-30T11:05:12Z",
+          "completed_at": "2026-11-30T11:12:43Z",
+          "html_url": "https://github.com/CrispStrobe/ack/actions/runs/46405685908/job/141803489183",
+          "runner_id": 1000524588,
+          "runner_name": "GitHub Actions 1000524588",
+          "labels": [
+            "macos-latest"
+          ],
+          "steps": [
+            {
+              "name": "Set up job",
+              "status": "completed",
+              "conclusion": "success",
+              "number": 1,
+              "started_at": "2026-11-30T11:05:12Z",
+              "completed_at": "2026-11-30T11:05:13Z"
+            },
+            {
+              "name": "Run actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1",
+              "status": "completed",
+              "conclusion": "success",
+              "number": 2,
+              "started_at": "2026-11-30T11:05:13Z",
+              "completed_at": "2026-11-30T11:05:17Z"
+            },
+            {
+              "name": "brew",
+              "status": "completed",
+              "conclusion": "success",
+              "number": 3,
+              "started_at": "2026-11-30T11:05:17Z",
+              "completed_at": "2026-11-30T11:05:31Z"
+            },
+            {
+              "name": "Python build dependencies",
+              "status": "completed",
+              "conclusion": "success",
+              "number": 4,
+              "started_at": "2026-11-30T11:05:31Z",
+              "completed_at": "2026-11-30T11:05:32Z"
+            },
+            {
+              "name": "make",
+              "status": "completed",
+              "conclusion": "success",
+              "number": 5,
+              "started_at": "2026-11-30T11:05:32Z",
+              "completed_at": "2026-11-30T11:12:36Z"
+            },
+            {
+              "name": "Post Run actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1",
+              "status": "completed",
+              "conclusion": "success",
+              "number": 10,
+              "started_at": "2026-11-30T11:12:36Z",
+              "completed_at": "2026-11-30T11:12:38Z"
+            },
+            {
+              "name": "Complete job",
+              "status": "completed",
+              "conclusion": "success",
+              "number": 11,
+              "started_at": "2026-11-30T11:12:38Z",
+              "completed_at": "2026-11-30T11:12:41Z"
+            }
+          ]
+        },
+        {
+          "id": 141803489624,
+          "name": "build-windows",
+          "status": "completed",
+          "conclusion": "failure",
+          "run_head_sha": "b77ff7ced4ed50523756b472a093e9db73615672",
+          "started_at": "2026-11-30T11:11:27Z",
+          "completed_at": "2026-11-30T11:19:53Z",
+          "html_url": "https://github.com/CrispStrobe/ack/actions/runs/46405685908/job/141803489624",
+          "runner_id": 1000524627,
+          "runner_name": "GitHub Actions 1000524627",
+          "labels": [
+            "windows-latest"
+          ],
+          "steps": [
+            {
+              "name": "Set up job",
+              "status": "completed",
+              "conclusion": "success",
+              "number": 1,
+              "started_at": "2026-11-30T11:11:28Z",
+              "completed_at": "2026-11-30T11:11:29Z"
+            },
+            {
+              "name": "Run msys2/setup-msys2@ec48f7c5447b3140e2b088413ae3a55687bccb6e",
+              "status": "completed",
+              "conclusion": "success",
+              "number": 2,
+              "started_at": "2026-11-30T11:11:29Z",
+              "completed_at": "2026-11-30T11:12:42Z"
+            },
+            {
+              "name": "Run actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1",
+              "status": "completed",
+              "conclusion": "success",
+              "number": 3,
+              "started_at": "2026-11-30T11:12:42Z",
+              "completed_at": "2026-11-30T11:12:49Z"
+            },
+            {
+              "name": "build",
+              "status": "completed",
+              "conclusion": "failure",
+              "number": 4,
+              "started_at": "2026-11-30T11:12:49Z",
+              "completed_at": "2026-11-30T11:19:44Z"
+            },
+            {
+              "name": "upload setup",
+              "status": "completed",
+              "conclusion": "skipped",
+              "number": 5,
+              "started_at": "2026-11-30T11:19:44Z",
+              "completed_at": "2026-11-30T11:19:44Z"
+            },
+            {
+              "name": "Post Run actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1",
+              "status": "completed",
+              "conclusion": "success",
+              "number": 10,
+              "started_at": "2026-11-30T11:19:44Z",
+              "completed_at": "2026-11-30T11:19:47Z"
+            },
+            {
+              "name": "Complete job",
+              "status": "completed",
+              "conclusion": "success",
+              "number": 11,
+              "started_at": "2026-11-30T11:19:47Z",
+              "completed_at": "2026-11-30T11:19:47Z"
+            }
+          ]
+        },
+        {
+          "id": 141803491340,
+          "name": "build-linux",
+          "status": "completed",
+          "conclusion": "skipped",
+          "run_head_sha": "b77ff7ced4ed50523756b472a093e9db73615672",
+          "started_at": "2026-11-30T11:03:39Z",
+          "completed_at": "2026-11-30T11:03:39Z",
+          "html_url": "https://github.com/CrispStrobe/ack/actions/runs/46405685908/job/141803491340",
+          "runner_id": null,
+          "runner_name": null,
+          "labels": [
+            "ubuntu-latest"
+          ],
+          "steps": []
+        }
+      ]
+    },
+    {
+      "id": 46405676562,
+      "name": "C/C++ CI",
+      "event": "push",
+      "run_head_sha": "b77ff7ced4ed50523756b472a093e9db73615672",
+      "run_attempt": 1,
+      "status": "completed",
+      "conclusion": "success",
+      "html_url": "https://github.com/CrispStrobe/ack/actions/runs/46405676562",
+      "created_at": "2026-11-30T11:03:14Z",
+      "updated_at": "2026-11-30T11:16:47Z",
+      "run_started_at": "2026-11-30T11:03:14Z",
+      "jobs": [
+        {
+          "id": 141803263643,
+          "name": "build-linux",
+          "status": "completed",
+          "conclusion": "success",
+          "run_head_sha": "b77ff7ced4ed50523756b472a093e9db73615672",
+          "started_at": "2026-11-30T11:08:09Z",
+          "completed_at": "2026-11-30T11:16:47Z",
+          "html_url": "https://github.com/CrispStrobe/ack/actions/runs/46405676562/job/141803263643",
+          "runner_id": 1000524604,
+          "runner_name": "GitHub Actions 1000524604",
+          "labels": [
+            "ubuntu-latest"
+          ],
+          "steps": [
+            {
+              "name": "Set up job",
+              "status": "completed",
+              "conclusion": "success",
+              "number": 1,
+              "started_at": "2026-11-30T11:08:10Z",
+              "completed_at": "2026-11-30T11:08:11Z"
+            },
+            {
+              "name": "Run actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1",
+              "status": "completed",
+              "conclusion": "success",
+              "number": 2,
+              "started_at": "2026-11-30T11:08:11Z",
+              "completed_at": "2026-11-30T11:08:13Z"
+            },
+            {
+              "name": "apt",
+              "status": "completed",
+              "conclusion": "success",
+              "number": 3,
+              "started_at": "2026-11-30T11:08:13Z",
+              "completed_at": "2026-11-30T11:08:30Z"
+            },
+            {
+              "name": "Python build dependencies",
+              "status": "completed",
+              "conclusion": "success",
+              "number": 4,
+              "started_at": "2026-11-30T11:08:30Z",
+              "completed_at": "2026-11-30T11:08:37Z"
+            },
+            {
+              "name": "make",
+              "status": "completed",
+              "conclusion": "success",
+              "number": 5,
+              "started_at": "2026-11-30T11:08:37Z",
+              "completed_at": "2026-11-30T11:15:56Z"
+            },
+            {
+              "name": "z80bench parity (ACK and SDCC on a Z80 core)",
+              "status": "completed",
+              "conclusion": "success",
+              "number": 6,
+              "started_at": "2026-11-30T11:15:56Z",
+              "completed_at": "2026-11-30T11:15:57Z"
+            },
+            {
+              "name": "Upload z80bench parity receipt",
+              "status": "completed",
+              "conclusion": "success",
+              "number": 7,
+              "started_at": "2026-11-30T11:15:57Z",
+              "completed_at": "2026-11-30T11:15:58Z"
+            },
+            {
+              "name": "Description schema tests",
+              "status": "completed",
+              "conclusion": "success",
+              "number": 8,
+              "started_at": "2026-11-30T11:15:58Z",
+              "completed_at": "2026-11-30T11:15:59Z"
+            },
+            {
+              "name": "Description reader tests",
+              "status": "completed",
+              "conclusion": "success",
+              "number": 9,
+              "started_at": "2026-11-30T11:15:59Z",
+              "completed_at": "2026-11-30T11:15:59Z"
+            },
+            {
+              "name": "Check integer parsing algorithms",
+              "status": "completed",
+              "conclusion": "success",
+              "number": 10,
+              "started_at": "2026-11-30T11:15:59Z",
+              "completed_at": "2026-11-30T11:16:00Z"
+            },
+            {
+              "name": "Check numeric algorithms and formatted I/O bounds",
+              "status": "completed",
+              "conclusion": "success",
+              "number": 11,
+              "started_at": "2026-11-30T11:16:00Z",
+              "completed_at": "2026-11-30T11:16:34Z"
+            },
+            {
+              "name": "Check temporary-file failures and compiler callers",
+              "status": "completed",
+              "conclusion": "success",
+              "number": 12,
+              "started_at": "2026-11-30T11:16:34Z",
+              "completed_at": "2026-11-30T11:16:35Z"
+            },
+            {
+              "name": "Package the Linux compiler",
+              "status": "completed",
+              "conclusion": "success",
+              "number": 13,
+              "started_at": "2026-11-30T11:16:35Z",
+              "completed_at": "2026-11-30T11:16:41Z"
+            },
+            {
+              "name": "Qualify the extracted Linux package",
+              "status": "completed",
+              "conclusion": "success",
+              "number": 14,
+              "started_at": "2026-11-30T11:16:41Z",
+              "completed_at": "2026-11-30T11:16:43Z"
+            },
+            {
+              "name": "Upload package qualification diagnostics",
+              "status": "completed",
+              "conclusion": "success",
+              "number": 15,
+              "started_at": "2026-11-30T11:16:43Z",
+              "completed_at": "2026-11-30T11:16:43Z"
+            },
+            {
+              "name": "Upload Linux compiler and source manifest",
+              "status": "completed",
+              "conclusion": "success",
+              "number": 16,
+              "started_at": "2026-11-30T11:16:43Z",
+              "completed_at": "2026-11-30T11:16:45Z"
+            },
+            {
+              "name": "Post Run actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1",
+              "status": "completed",
+              "conclusion": "success",
+              "number": 32,
+              "started_at": "2026-11-30T11:16:45Z",
+              "completed_at": "2026-11-30T11:16:45Z"
+            },
+            {
+              "name": "Complete job",
+              "status": "completed",
+              "conclusion": "success",
+              "number": 33,
+              "started_at": "2026-11-30T11:16:45Z",
+              "completed_at": "2026-11-30T11:16:45Z"
+            }
+          ]
+        },
+        {
+          "id": 141803265994,
+          "name": "build-windows",
+          "status": "completed",
+          "conclusion": "skipped",
+          "run_head_sha": "b77ff7ced4ed50523756b472a093e9db73615672",
+          "started_at": "2026-11-30T11:03:15Z",
+          "completed_at": "2026-11-30T11:03:14Z",
+          "html_url": "https://github.com/CrispStrobe/ack/actions/runs/46405676562/job/141803265994",
+          "runner_id": null,
+          "runner_name": null,
+          "labels": [
+            "windows-latest"
+          ],
+          "steps": []
+        },
+        {
+          "id": 141803266130,
+          "name": "build-macos",
+          "status": "completed",
+          "conclusion": "skipped",
+          "run_head_sha": "b77ff7ced4ed50523756b472a093e9db73615672",
+          "started_at": "2026-11-30T11:03:15Z",
+          "completed_at": "2026-11-30T11:03:14Z",
+          "html_url": "https://github.com/CrispStrobe/ack/actions/runs/46405676562/job/141803266130",
+          "runner_id": null,
+          "runner_name": null,
+          "labels": [
+            "macos-latest"
+          ],
+          "steps": []
+        }
+      ]
+    },
+    {
+      "id": 46405676563,
+      "name": "cuf64 runtime",
+      "event": "push",
+      "run_head_sha": "b77ff7ced4ed50523756b472a093e9db73615672",
+      "run_attempt": 1,
+      "status": "completed",
+      "conclusion": "success",
+      "html_url": "https://github.com/CrispStrobe/ack/actions/runs/46405676563",
+      "created_at": "2026-11-30T11:03:14Z",
+      "updated_at": "2026-11-30T11:10:49Z",
+      "run_started_at": "2026-11-30T11:03:14Z",
+      "jobs": [
+        {
+          "id": 141803270257,
+          "name": "cuf64",
+          "status": "completed",
+          "conclusion": "success",
+          "run_head_sha": "b77ff7ced4ed50523756b472a093e9db73615672",
+          "started_at": "2026-11-30T11:06:16Z",
+          "completed_at": "2026-11-30T11:10:49Z",
+          "html_url": "https://github.com/CrispStrobe/ack/actions/runs/46405676563/job/141803270257",
+          "runner_id": 1000524598,
+          "runner_name": "GitHub Actions 1000524598",
+          "labels": [
+            "ubuntu-latest"
+          ],
+          "steps": [
+            {
+              "name": "Set up job",
+              "status": "completed",
+              "conclusion": "success",
+              "number": 1,
+              "started_at": "2026-11-30T11:06:17Z",
+              "completed_at": "2026-11-30T11:06:17Z"
+            },
+            {
+              "name": "Run actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1",
+              "status": "completed",
+              "conclusion": "success",
+              "number": 2,
+              "started_at": "2026-11-30T11:06:17Z",
+              "completed_at": "2026-11-30T11:06:19Z"
+            },
+            {
+              "name": "dependencies",
+              "status": "completed",
+              "conclusion": "success",
+              "number": 3,
+              "started_at": "2026-11-30T11:06:19Z",
+              "completed_at": "2026-11-30T11:06:28Z"
+            },
+            {
+              "name": "build ACK",
+              "status": "completed",
+              "conclusion": "success",
+              "number": 4,
+              "started_at": "2026-11-30T11:06:28Z",
+              "completed_at": "2026-11-30T11:10:42Z"
+            },
+            {
+              "name": "Run bounded numeric and integer-library regressions",
+              "status": "completed",
+              "conclusion": "success",
+              "number": 5,
+              "started_at": "2026-11-30T11:10:42Z",
+              "completed_at": "2026-11-30T11:10:44Z"
+            },
+            {
+              "name": "Check C, Pascal and BASIC on i386",
+              "status": "completed",
+              "conclusion": "success",
+              "number": 6,
+              "started_at": "2026-11-30T11:10:44Z",
+              "completed_at": "2026-11-30T11:10:44Z"
+            },
+            {
+              "name": "Check C, Pascal and BASIC on m68k",
+              "status": "completed",
+              "conclusion": "success",
+              "number": 7,
+              "started_at": "2026-11-30T11:10:44Z",
+              "completed_at": "2026-11-30T11:10:45Z"
+            },
+            {
+              "name": "Verify qualification left the source checkout clean",
+              "status": "completed",
+              "conclusion": "success",
+              "number": 8,
+              "started_at": "2026-11-30T11:10:45Z",
+              "completed_at": "2026-11-30T11:10:45Z"
+            },
+            {
+              "name": "Upload runtime diagnostics",
+              "status": "completed",
+              "conclusion": "success",
+              "number": 9,
+              "started_at": "2026-11-30T11:10:45Z",
+              "completed_at": "2026-11-30T11:10:47Z"
+            },
+            {
+              "name": "Post Run actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1",
+              "status": "completed",
+              "conclusion": "success",
+              "number": 18,
+              "started_at": "2026-11-30T11:10:47Z",
+              "completed_at": "2026-11-30T11:10:47Z"
+            },
+            {
+              "name": "Complete job",
+              "status": "completed",
+              "conclusion": "success",
+              "number": 19,
+              "started_at": "2026-11-30T11:10:47Z",
+              "completed_at": "2026-11-30T11:10:47Z"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": 46405676579,
+      "name": "Wasm hosted compiler",
+      "event": "push",
+      "run_head_sha": "b77ff7ced4ed50523756b472a093e9db73615672",
+      "run_attempt": 1,
+      "status": "completed",
+      "conclusion": "success",
+      "html_url": "https://github.com/CrispStrobe/ack/actions/runs/46405676579",
+      "created_at": "2026-11-30T11:03:14Z",
+      "updated_at": "2026-11-30T11:09:06Z",
+      "run_started_at": "2026-11-30T11:03:14Z",
+      "jobs": [
+        {
+          "id": 141803264623,
+          "name": "c-cpm-pilot",
+          "status": "completed",
+          "conclusion": "success",
+          "run_head_sha": "b77ff7ced4ed50523756b472a093e9db73615672",
+          "started_at": "2026-11-30T11:06:45Z",
+          "completed_at": "2026-11-30T11:09:05Z",
+          "html_url": "https://github.com/CrispStrobe/ack/actions/runs/46405676579/job/141803264623",
+          "runner_id": 1000524601,
+          "runner_name": "GitHub Actions 1000524601",
+          "labels": [
+            "ubuntu-24.04"
+          ],
+          "steps": [
+            {
+              "name": "Set up job",
+              "status": "completed",
+              "conclusion": "success",
+              "number": 1,
+              "started_at": "2026-11-30T11:06:46Z",
+              "completed_at": "2026-11-30T11:06:47Z"
+            },
+            {
+              "name": "Run actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1",
+              "status": "completed",
+              "conclusion": "success",
+              "number": 2,
+              "started_at": "2026-11-30T11:06:47Z",
+              "completed_at": "2026-11-30T11:06:49Z"
+            },
+            {
+              "name": "Run actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020",
+              "status": "completed",
+              "conclusion": "success",
+              "number": 3,
+              "started_at": "2026-11-30T11:06:49Z",
+              "completed_at": "2026-11-30T11:06:54Z"
+            },
+            {
+              "name": "Check pinned SDK version parsing",
+              "status": "completed",
+              "conclusion": "success",
+              "number": 4,
+              "started_at": "2026-11-30T11:06:54Z",
+              "completed_at": "2026-11-30T11:06:54Z"
+            },
+            {
+              "name": "Install native and browser dependencies",
+              "status": "completed",
+              "conclusion": "success",
+              "number": 5,
+              "started_at": "2026-11-30T11:06:54Z",
+              "completed_at": "2026-11-30T11:07:32Z"
+            },
+            {
+              "name": "Install the pinned Emscripten SDK",
+              "status": "completed",
+              "conclusion": "success",
+              "number": 6,
+              "started_at": "2026-11-30T11:07:32Z",
+              "completed_at": "2026-11-30T11:08:03Z"
+            },
+            {
+              "name": "Build the native oracle and hosted compiler",
+              "status": "completed",
+              "conclusion": "success",
+              "number": 7,
+              "started_at": "2026-11-30T11:08:03Z",
+              "completed_at": "2026-11-30T11:08:49Z"
+            },
+            {
+              "name": "Extract the distributable compiler package",
+              "status": "completed",
+              "conclusion": "success",
+              "number": 8,
+              "started_at": "2026-11-30T11:08:49Z",
+              "completed_at": "2026-11-30T11:08:49Z"
+            },
+            {
+              "name": "Compare native, Node and browser artifacts and execute CP/M outputs",
+              "status": "completed",
+              "conclusion": "success",
+              "number": 9,
+              "started_at": "2026-11-30T11:08:49Z",
+              "completed_at": "2026-11-30T11:09:01Z"
+            },
+            {
+              "name": "Preserve the package and qualification receipts",
+              "status": "completed",
+              "conclusion": "success",
+              "number": 10,
+              "started_at": "2026-11-30T11:09:01Z",
+              "completed_at": "2026-11-30T11:09:03Z"
+            },
+            {
+              "name": "Post Run actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020",
+              "status": "completed",
+              "conclusion": "success",
+              "number": 19,
+              "started_at": "2026-11-30T11:09:03Z",
+              "completed_at": "2026-11-30T11:09:03Z"
+            },
+            {
+              "name": "Post Run actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1",
+              "status": "completed",
+              "conclusion": "success",
+              "number": 20,
+              "started_at": "2026-11-30T11:09:03Z",
+              "completed_at": "2026-11-30T11:09:03Z"
+            },
+            {
+              "name": "Complete job",
+              "status": "completed",
+              "conclusion": "success",
+              "number": 21,
+              "started_at": "2026-11-30T11:09:03Z",
+              "completed_at": "2026-11-30T11:09:03Z"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": 46405676587,
+      "name": "Brickwright DOS and CP/M compile matrix",
+      "event": "push",
+      "run_head_sha": "b77ff7ced4ed50523756b472a093e9db73615672",
+      "run_attempt": 1,
+      "status": "completed",
+      "conclusion": "success",
+      "html_url": "https://github.com/CrispStrobe/ack/actions/runs/46405676587",
+      "created_at": "2026-11-30T11:03:14Z",
+      "updated_at": "2026-11-30T11:15:01Z",
+      "run_started_at": "2026-11-30T11:03:14Z",
+      "jobs": [
+        {
+          "id": 141803262786,
+          "name": "compile (consumer-pin)",
+          "status": "completed",
+          "conclusion": "success",
+          "run_head_sha": "b77ff7ced4ed50523756b472a093e9db73615672",
+          "started_at": "2026-11-30T11:12:33Z",
+          "completed_at": "2026-11-30T11:15:01Z",
+          "html_url": "https://github.com/CrispStrobe/ack/actions/runs/46405676587/job/141803262786",
+          "runner_id": 1000524633,
+          "runner_name": "GitHub Actions 1000524633",
+          "labels": [
+            "ubuntu-latest"
+          ],
+          "steps": [
+            {
+              "name": "Set up job",
+              "status": "completed",
+              "conclusion": "success",
+              "number": 1,
+              "started_at": "2026-11-30T11:12:33Z",
+              "completed_at": "2026-11-30T11:12:35Z"
+            },
+            {
+              "name": "Run actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1",
+              "status": "completed",
+              "conclusion": "success",
+              "number": 2,
+              "started_at": "2026-11-30T11:12:35Z",
+              "completed_at": "2026-11-30T11:12:41Z"
+            },
+            {
+              "name": "Install host build dependencies",
+              "status": "completed",
+              "conclusion": "success",
+              "number": 3,
+              "started_at": "2026-11-30T11:12:41Z",
+              "completed_at": "2026-11-30T11:13:07Z"
+            },
+            {
+              "name": "Check receipt integrity",
+              "status": "completed",
+              "conclusion": "success",
+              "number": 4,
+              "started_at": "2026-11-30T11:13:07Z",
+              "completed_at": "2026-11-30T11:13:10Z"
+            },
+            {
+              "name": "Build and compile the established consumer pin",
+              "status": "completed",
+              "conclusion": "success",
+              "number": 5,
+              "started_at": "2026-11-30T11:13:10Z",
+              "completed_at": "2026-11-30T11:14:58Z"
+            },
+            {
+              "name": "Build and compile the candidate fork head",
+              "status": "completed",
+              "conclusion": "skipped",
+              "number": 6,
+              "started_at": "2026-11-30T11:14:58Z",
+              "completed_at": "2026-11-30T11:14:58Z"
+            },
+            {
+              "name": "Upload compile receipts and binaries",
+              "status": "completed",
+              "conclusion": "success",
+              "number": 7,
+              "started_at": "2026-11-30T11:14:58Z",
+              "completed_at": "2026-11-30T11:14:59Z"
+            },
+            {
+              "name": "Upload BASIC FOR regression receipts and binaries",
+              "status": "completed",
+              "conclusion": "success",
+              "number": 8,
+              "started_at": "2026-11-30T11:14:59Z",
+              "completed_at": "2026-11-30T11:14:59Z"
+            },
+            {
+              "name": "Post Run actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1",
+              "status": "completed",
+              "conclusion": "success",
+              "number": 16,
+              "started_at": "2026-11-30T11:14:59Z",
+              "completed_at": "2026-11-30T11:14:59Z"
+            },
+            {
+              "name": "Complete job",
+              "status": "completed",
+              "conclusion": "success",
+              "number": 17,
+              "started_at": "2026-11-30T11:14:59Z",
+              "completed_at": "2026-11-30T11:15:00Z"
+            }
+          ]
+        },
+        {
+          "id": 141803263231,
+          "name": "compile (fork-head)",
+          "status": "completed",
+          "conclusion": "success",
+          "run_head_sha": "b77ff7ced4ed50523756b472a093e9db73615672",
+          "started_at": "2026-11-30T11:12:44Z",
+          "completed_at": "2026-11-30T11:14:04Z",
+          "html_url": "https://github.com/CrispStrobe/ack/actions/runs/46405676587/job/141803263231",
+          "runner_id": 1000524634,
+          "runner_name": "GitHub Actions 1000524634",
+          "labels": [
+            "ubuntu-latest"
+          ],
+          "steps": [
+            {
+              "name": "Set up job",
+              "status": "completed",
+              "conclusion": "success",
+              "number": 1,
+              "started_at": "2026-11-30T11:12:45Z",
+              "completed_at": "2026-11-30T11:12:46Z"
+            },
+            {
+              "name": "Run actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1",
+              "status": "completed",
+              "conclusion": "success",
+              "number": 2,
+              "started_at": "2026-11-30T11:12:46Z",
+              "completed_at": "2026-11-30T11:12:51Z"
+            },
+            {
+              "name": "Install host build dependencies",
+              "status": "completed",
+              "conclusion": "success",
+              "number": 3,
+              "started_at": "2026-11-30T11:12:51Z",
+              "completed_at": "2026-11-30T11:13:12Z"
+            },
+            {
+              "name": "Check receipt integrity",
+              "status": "completed",
+              "conclusion": "success",
+              "number": 4,
+              "started_at": "2026-11-30T11:13:12Z",
+              "completed_at": "2026-11-30T11:13:14Z"
+            },
+            {
+              "name": "Build and compile the established consumer pin",
+              "status": "completed",
+              "conclusion": "skipped",
+              "number": 5,
+              "started_at": "2026-11-30T11:13:14Z",
+              "completed_at": "2026-11-30T11:13:14Z"
+            },
+            {
+              "name": "Build and compile the candidate fork head",
+              "status": "completed",
+              "conclusion": "success",
+              "number": 6,
+              "started_at": "2026-11-30T11:13:14Z",
+              "completed_at": "2026-11-30T11:14:01Z"
+            },
+            {
+              "name": "Upload compile receipts and binaries",
+              "status": "completed",
+              "conclusion": "success",
+              "number": 7,
+              "started_at": "2026-11-30T11:14:01Z",
+              "completed_at": "2026-11-30T11:14:02Z"
+            },
+            {
+              "name": "Upload BASIC FOR regression receipts and binaries",
+              "status": "completed",
+              "conclusion": "success",
+              "number": 8,
+              "started_at": "2026-11-30T11:14:02Z",
+              "completed_at": "2026-11-30T11:14:03Z"
+            },
+            {
+              "name": "Post Run actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1",
+              "status": "completed",
+              "conclusion": "success",
+              "number": 16,
+              "started_at": "2026-11-30T11:14:03Z",
+              "completed_at": "2026-11-30T11:14:03Z"
+            },
+            {
+              "name": "Complete job",
+              "status": "completed",
+              "conclusion": "success",
+              "number": 17,
+              "started_at": "2026-11-30T11:14:03Z",
+              "completed_at": "2026-11-30T11:14:03Z"
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "logs": [
+    {
+      "run_id": 46405676579,
+      "job_id": 141803264623,
+      "name": "c-cpm-pilot",
+      "conclusion": "success",
+      "run_head_sha": "b77ff7ced4ed50523756b472a093e9db73615672",
+      "actual_checkouts": [
+        {
+          "repository": "CrispStrobe/ack",
+          "commit": "b77ff7ced4ed50523756b472a093e9db73615672",
+          "log_line": 122,
+          "tree": "8a82daf886326204571ad21969e05f7dbba52861",
+          "matches_candidate_tree": true
+        }
+      ],
+      "file": "run-46405676579-job-141803264623-c-cpm-pilot-success.log.gz",
+      "bytes": 55138,
+      "sha256": "3ef2d630ca77397b4cb64b291eb1ba7617a13e3cab35eb6b53170cb67d8946f5",
+      "decoded_utf8_bytes": 363407,
+      "decoded_utf8_sha256": "a3d7da93ffd79e4fddebb8ca627425532b62576055e91aa01907fa59dc6f653b"
+    },
+    {
+      "run_id": 46405676563,
+      "job_id": 141803270257,
+      "name": "cuf64",
+      "conclusion": "success",
+      "run_head_sha": "b77ff7ced4ed50523756b472a093e9db73615672",
+      "actual_checkouts": [
+        {
+          "repository": "CrispStrobe/ack",
+          "commit": "b77ff7ced4ed50523756b472a093e9db73615672",
+          "log_line": 121,
+          "tree": "8a82daf886326204571ad21969e05f7dbba52861",
+          "matches_candidate_tree": true
+        }
+      ],
+      "file": "run-46405676563-job-141803270257-cuf64-success.log.gz",
+      "bytes": 177101,
+      "sha256": "374e6d772edfb2910c72673cf809bea298700b508cd84d0b4993350553420fc8",
+      "decoded_utf8_bytes": 1303081,
+      "decoded_utf8_sha256": "f7a69348d7521aa5fcbd54431a5834e9b5bd737386823f498f469132ecc1ee2e"
+    },
+    {
+      "run_id": 46405685908,
+      "job_id": 141803489183,
+      "name": "build-macos",
+      "conclusion": "success",
+      "run_head_sha": "b77ff7ced4ed50523756b472a093e9db73615672",
+      "actual_checkouts": [
+        {
+          "repository": "CrispStrobe/ack",
+          "commit": "60dda004ef9b21de235488fc7f02a146d1fc0c91",
+          "log_line": 141,
+          "tree": "8a82daf886326204571ad21969e05f7dbba52861",
+          "matches_candidate_tree": true
+        }
+      ],
+      "file": "run-46405685908-job-141803489183-build-macos-success.log.gz",
+      "bytes": 181384,
+      "sha256": "cde8daf0b985527ef92d48831e67580bb798be2818dac9415e0e10c7966350ec",
+      "decoded_utf8_bytes": 1377267,
+      "decoded_utf8_sha256": "9ebf7329cfcb930aafad6480f6939f5f45526648701f02b432dc529f3f37e9a7"
+    },
+    {
+      "run_id": 46405676587,
+      "job_id": 141803262786,
+      "name": "compile (consumer-pin)",
+      "conclusion": "success",
+      "run_head_sha": "b77ff7ced4ed50523756b472a093e9db73615672",
+      "actual_checkouts": [
+        {
+          "repository": "CrispStrobe/ack",
+          "commit": "b77ff7ced4ed50523756b472a093e9db73615672",
+          "log_line": 119,
+          "tree": "8a82daf886326204571ad21969e05f7dbba52861",
+          "matches_candidate_tree": true
+        }
+      ],
+      "file": "run-46405676587-job-141803262786-compile-consumer-pin--success.log.gz",
+      "bytes": 58674,
+      "sha256": "9c4014a457e1f648831519618e68f7296be9d227ca3962bb0cf3a3334bdbdc96",
+      "decoded_utf8_bytes": 399585,
+      "decoded_utf8_sha256": "37d27659df3bca2bb68f71b3a12cb8d919b4a0517ab25e1524b0d37a36124aea"
+    },
+    {
+      "run_id": 46405676587,
+      "job_id": 141803263231,
+      "name": "compile (fork-head)",
+      "conclusion": "success",
+      "run_head_sha": "b77ff7ced4ed50523756b472a093e9db73615672",
+      "actual_checkouts": [
+        {
+          "repository": "CrispStrobe/ack",
+          "commit": "b77ff7ced4ed50523756b472a093e9db73615672",
+          "log_line": 119,
+          "tree": "8a82daf886326204571ad21969e05f7dbba52861",
+          "matches_candidate_tree": true
+        }
+      ],
+      "file": "run-46405676587-job-141803263231-compile-fork-head--success.log.gz",
+      "bytes": 55434,
+      "sha256": "66628dd66fad132b34e3a523f1cdeb165c1b422bc5750d7e9af4f0025fd880f8",
+      "decoded_utf8_bytes": 381646,
+      "decoded_utf8_sha256": "842226d003bb078ba4c3ae66e050efb86feada3368e4c94b31955983ee9c1ca6"
+    },
+    {
+      "run_id": 46405676562,
+      "job_id": 141803263643,
+      "name": "build-linux",
+      "conclusion": "success",
+      "run_head_sha": "b77ff7ced4ed50523756b472a093e9db73615672",
+      "actual_checkouts": [
+        {
+          "repository": "CrispStrobe/ack",
+          "commit": "b77ff7ced4ed50523756b472a093e9db73615672",
+          "log_line": 121,
+          "tree": "8a82daf886326204571ad21969e05f7dbba52861",
+          "matches_candidate_tree": true
+        }
+      ],
+      "file": "run-46405676562-job-141803263643-build-linux-success.log.gz",
+      "bytes": 184697,
+      "sha256": "7325cf6885820bf12ee5ad48d92bd65fbc0cd5e8c9caa2638e1b194b3c40e6de",
+      "decoded_utf8_bytes": 1331369,
+      "decoded_utf8_sha256": "320bc5f0dfec048fefef8bfe897eee806f40e97a4f6499ee5167360f26cc99fd"
+    },
+    {
+      "run_id": 46405685970,
+      "job_id": 141803295923,
+      "name": "compile (consumer-pin)",
+      "conclusion": "success",
+      "run_head_sha": "b77ff7ced4ed50523756b472a093e9db73615672",
+      "actual_checkouts": [
+        {
+          "repository": "CrispStrobe/ack",
+          "commit": "60dda004ef9b21de235488fc7f02a146d1fc0c91",
+          "log_line": 131,
+          "tree": "8a82daf886326204571ad21969e05f7dbba52861",
+          "matches_candidate_tree": true
+        }
+      ],
+      "file": "run-46405685970-job-141803295923-compile-consumer-pin--success.log.gz",
+      "bytes": 59240,
+      "sha256": "12df54728769a858a6ea06a655c0ce52a6a9d747daa99338bc4a4a39c1b36229",
+      "decoded_utf8_bytes": 400167,
+      "decoded_utf8_sha256": "11a281f2e6d397460dffff823bd34cb19ec6d02605a5805bf4b93d9e6960de6f"
+    },
+    {
+      "run_id": 46405685970,
+      "job_id": 141803296317,
+      "name": "compile (fork-head)",
+      "conclusion": "success",
+      "run_head_sha": "b77ff7ced4ed50523756b472a093e9db73615672",
+      "actual_checkouts": [
+        {
+          "repository": "CrispStrobe/ack",
+          "commit": "60dda004ef9b21de235488fc7f02a146d1fc0c91",
+          "log_line": 131,
+          "tree": "8a82daf886326204571ad21969e05f7dbba52861",
+          "matches_candidate_tree": true
+        }
+      ],
+      "file": "run-46405685970-job-141803296317-compile-fork-head--success.log.gz",
+      "bytes": 56076,
+      "sha256": "7ec601752db39e469740dac9556825f240fa18a08469e9e38e2d847ba6d7a55a",
+      "decoded_utf8_bytes": 382038,
+      "decoded_utf8_sha256": "b9e03ab17bdd488252447f796720b18684fb4d858ce21ed170111a737cbfcd9a"
+    },
+    {
+      "run_id": 46405685908,
+      "job_id": 141803489624,
+      "name": "build-windows",
+      "conclusion": "failure",
+      "run_head_sha": "b77ff7ced4ed50523756b472a093e9db73615672",
+      "actual_checkouts": [
+        {
+          "repository": "CrispStrobe/ack",
+          "commit": "60dda004ef9b21de235488fc7f02a146d1fc0c91",
+          "log_line": 550,
+          "tree": "8a82daf886326204571ad21969e05f7dbba52861",
+          "matches_candidate_tree": true
+        }
+      ],
+      "file": "run-46405685908-job-141803489624-build-windows-failure.log.gz",
+      "bytes": 135652,
+      "sha256": "6636ec224a2ec9ad4651cdfc25dc8198aa6557af6609c2243e728636f7744293",
+      "decoded_utf8_bytes": 960056,
+      "decoded_utf8_sha256": "a60fb8dbce4401913d6ed98035c8bb15e6e94aba847aefb12ff144122018f1ca"
+    },
+    {
+      "run_id": 46405685933,
+      "job_id": 141803443050,
+      "name": "cuf64",
+      "conclusion": "success",
+      "run_head_sha": "b77ff7ced4ed50523756b472a093e9db73615672",
+      "actual_checkouts": [
+        {
+          "repository": "CrispStrobe/ack",
+          "commit": "60dda004ef9b21de235488fc7f02a146d1fc0c91",
+          "log_line": 133,
+          "tree": "8a82daf886326204571ad21969e05f7dbba52861",
+          "matches_candidate_tree": true
+        }
+      ],
+      "file": "run-46405685933-job-141803443050-cuf64-success.log.gz",
+      "bytes": 179286,
+      "sha256": "09cc7073dbf093c4ff01988194640715957953a821119997e787f86026d66786",
+      "decoded_utf8_bytes": 1303660,
+      "decoded_utf8_sha256": "635443d367ded3110b4ef555daaad2bc1fc1ef97f0ddeaf85026bfc48ce2d8fb"
+    }
+  ],
+  "verified_commit_trees": [
+    {
+      "commit": "b77ff7ced4ed50523756b472a093e9db73615672",
+      "tree": "8a82daf886326204571ad21969e05f7dbba52861",
+      "parents": [
+        "b967ff30ddcb0198a289469fcc6777cd079867f5"
+      ],
+      "source": "GitHub Git Data commit readback",
+      "matches_candidate_tree": true
+    },
+    {
+      "commit": "60dda004ef9b21de235488fc7f02a146d1fc0c91",
+      "tree": "8a82daf886326204571ad21969e05f7dbba52861",
+      "parents": [
+        "d72de1561c585d98ce37255159b4bf6d9f20dab0",
+        "b77ff7ced4ed50523756b472a093e9db73615672"
+      ],
+      "source": "GitHub Git Data commit readback",
+      "matches_candidate_tree": true
+    }
+  ],
+  "tree_mismatches": [],
+  "deliberately_skipped_wasm_pr_run": 46405685961,
+  "historical_candidate_receipt": "superseded-b967ff30.json"
+}

@@ -1,0 +1,266 @@
+{
+  "schemaVersion": 1,
+  "status": "verified-source-delta-and-downloaded-package-comparison",
+  "observedAtUtc": "2026-11-30T12:34:37.373327+00:00",
+  "repository": "https://github.com/CrispStrobe/ack",
+  "repositoryRoot": "/workspace/scratch/bab08c7d4173/ack",
+  "before": {
+    "revision": "603b3f410639a3bb4ccc59b13aa9ffb84776f6a6",
+    "gitTree": "0ea73a8352316cfca8dea615e210f4c29555a65a",
+    "gitEntries": 7649,
+    "sourceTreeSha256": "029cc512001a4dcc03ea6c0e41e9183281c5734480907b3f70dd6afa273f82c1"
+  },
+  "after": {
+    "revision": "e5bc93612715136cf468a62a9aa6f9636b0ef435",
+    "gitTree": "72f717fdcf27fcae54e542d210c14286c053cf6c",
+    "gitEntries": 7651,
+    "sourceTreeSha256": "7b2e0fe53c3731412cdef5f1cbcefb32eecd7acdebd88197dcd06dc0f4d92dc1",
+    "sourceFileCount": 7651,
+    "sourceDirty": false,
+    "parents": [
+      "8817e741f4edb565f61868a65d24c7a06d6f2aeb",
+      "603b3f410639a3bb4ccc59b13aa9ffb84776f6a6"
+    ]
+  },
+  "changes": [
+    {
+      "path": "plat/linux/libsys/stat.c",
+      "change": "modified",
+      "before": {
+        "mode": "100644",
+        "type": "blob",
+        "blob": "e6724b7f1b1fcdafbd554dde0d0a9e1fdac16c79",
+        "bytes": 591,
+        "sha256": "4fafedd51ba97bc65f1c2ca94df23516404d21190b60d82ba1efd3f93b403d6d"
+      },
+      "after": {
+        "mode": "100644",
+        "type": "blob",
+        "blob": "3ccccdd6ff2e3d299bbb97795674a5e977dc0056",
+        "bytes": 632,
+        "sha256": "3fa91084ccd5c6caac77939b55ec2222a31d513ed4fbfdaea38d8f60be9af183"
+      },
+      "relationToSelectedWasmPilot": "Expands the Linux stat wrapper to MIPS and PowerPC targets. CP/M uses its own plat/cpm/libsys sources; none of the recorded 259 Wasm compiler C recipes compile this target runtime file."
+    },
+    {
+      "path": "plat/linuxmips/include/build.py",
+      "change": "modified",
+      "before": {
+        "mode": "100644",
+        "type": "blob",
+        "blob": "77d3ba6eae7636ea010ec6b23871ce7be4e54fc3",
+        "bytes": 406,
+        "sha256": "faf6ebb5c6a04b7a48aa52e07a9930feb5ba35f7dd259119df0abf740afcf6d7"
+      },
+      "after": {
+        "mode": "100644",
+        "type": "blob",
+        "blob": "c038a06ee9714169af27dc0b1b383ec7443ef44d",
+        "bytes": 357,
+        "sha256": "abcd6f00271e08a90d55283a49e0c75bdaeafcfa8e67f5d60bf862b27acbc392"
+      },
+      "relationToSelectedWasmPilot": "Changes export of Linux MIPS target headers. The selected native reference build has PLATS=cpm, and the hosted pilot selects the unchanged CP/M description and headers."
+    },
+    {
+      "path": "plat/linuxmips/include/sys/stat.h",
+      "change": "added",
+      "before": null,
+      "after": {
+        "mode": "100644",
+        "type": "blob",
+        "blob": "da24fa05d364da6523ab974c6201c1224dd2ae27",
+        "bytes": 1340,
+        "sha256": "dcf601456cf5e360f02d436fe13b1b8abd30e1034b9deaae9df79b63e8868354"
+      },
+      "relationToSelectedWasmPilot": "Adds the Linux MIPS target stat ABI header. It is outside the CP/M include paths and selected Wasm host compiler recipe inputs."
+    },
+    {
+      "path": "plat/linuxppc/descr",
+      "change": "modified",
+      "before": {
+        "mode": "100644",
+        "type": "blob",
+        "blob": "983b2bb595f630d857b77fd58d56e93b5457e7e3",
+        "bytes": 1868,
+        "sha256": "50d8eccac893842aa8c912a469239c75284fa8e3221a84b79cdffeb86e7024d9"
+      },
+      "after": {
+        "mode": "100644",
+        "type": "blob",
+        "blob": "f5668a7a0087a0c24f6f2852b0620d8e8f90863a",
+        "bytes": 1892,
+        "sha256": "103757b2c25f2c1bd051c1a24915e4bb3bcf5e43b0e6df58a101aba40444d546"
+      },
+      "relationToSelectedWasmPilot": "Changes only the Linux PowerPC target C include search path. The public hosted pilot fixes the target to -mcpm and uses plat/cpm/descr, which is unchanged."
+    },
+    {
+      "path": "plat/linuxppc/include/build.py",
+      "change": "modified",
+      "before": {
+        "mode": "100644",
+        "type": "blob",
+        "blob": "cfe225476d9521f5649dbc4dc4a4416174e1f39a",
+        "bytes": 167,
+        "sha256": "f072764125349aacec98676951e405956f089b5a618a45a2493918ebed28bc9e"
+      },
+      "after": {
+        "mode": "100644",
+        "type": "blob",
+        "blob": "ba4a850dbd895901eb4e51f7f48ef7ced9828f8e",
+        "bytes": 355,
+        "sha256": "586be6cd440e7d49fb22e9ae74818713c2d8b17a6311f2ecfa6385f37b80e8ca"
+      },
+      "relationToSelectedWasmPilot": "Changes export of Linux PowerPC target headers. The selected native reference build has PLATS=cpm."
+    },
+    {
+      "path": "plat/linuxppc/include/sys/stat.h",
+      "change": "added",
+      "before": null,
+      "after": {
+        "mode": "100644",
+        "type": "blob",
+        "blob": "1c15f14b2d4ee23e7963adc10257a451bd9a4aee",
+        "bytes": 1406,
+        "sha256": "d148938bd63bb7e5d97e130eb88a7f9baf4f935ff7c16561176bd59a9b06ee7c"
+      },
+      "relationToSelectedWasmPilot": "Adds the Linux PowerPC target stat ABI header. It is outside the CP/M include paths and selected Wasm host compiler recipe inputs."
+    },
+    {
+      "path": "scripts/check-c-runtime.sh",
+      "change": "modified",
+      "before": {
+        "mode": "100644",
+        "type": "blob",
+        "blob": "519fac050b32e6b7c3bbc931df83c089f5e623ca",
+        "bytes": 7910,
+        "sha256": "08d499939a4acdf07f0780d56866c52fddc0833d58b308f50990b3f2bd130118"
+      },
+      "after": {
+        "mode": "100644",
+        "type": "blob",
+        "blob": "0c0e4a8a1c364533e0582ff438804bca686e08e5",
+        "bytes": 8360,
+        "sha256": "da9bdf804f7906e4b1c0579f8ff604c1fcdd65a9527dcdf88bf9751b5b09df63"
+      },
+      "relationToSelectedWasmPilot": "Adds compile-only Linux MIPS/PowerPC stat probes to the native runtime gate. This script is not the Wasm package build or its test runner; the Wasm workflow invokes scripts/build-wasm.py and scripts/test-wasm.py."
+    }
+  ],
+  "changeSummary": {
+    "totalPaths": 7,
+    "added": 2,
+    "modified": 5,
+    "deleted": 0
+  },
+  "allOtherGitEntriesUnchanged": true,
+  "unchangedReviewScopes": {
+    "wasmRuntime": {
+      "selectors": [
+        "wasm/"
+      ],
+      "entries": 3,
+      "byteModeAndBlobIdentityUnchanged": true,
+      "gitEntryInventorySha256": "22657eac5b71f8effa1b2e58b8b146314e358b852f88610b72f304e4d24ddfc7"
+    },
+    "wasmBuildAndQualification": {
+      "selectors": [
+        "scripts/build-wasm.py",
+        "scripts/test-wasm.py",
+        "scripts/brickwright_provenance.py",
+        "tests/wasm/",
+        ".github/workflows/wasm.yml"
+      ],
+      "entries": 12,
+      "byteModeAndBlobIdentityUnchanged": true,
+      "gitEntryInventorySha256": "20a9d9d837fb4146936634625d89e3d82758b9107e03ceef33b6b35b2ee4a678"
+    },
+    "sharedBuildFramework": {
+      "selectors": [
+        "build/",
+        "build.py",
+        "Makefile"
+      ],
+      "entries": 14,
+      "byteModeAndBlobIdentityUnchanged": true,
+      "gitEntryInventorySha256": "6280d380cf5f138507f7b667e262afd27a7562d2756720f427804de49f09629e"
+    },
+    "selectedCompilerStagesAndSupport": {
+      "selectors": [
+        "util/ack/",
+        "util/opt/",
+        "util/led/",
+        "util/amisc/",
+        "lang/cem/",
+        "mach/i80/",
+        "mach/proto/",
+        "modules/",
+        "h/",
+        "include/",
+        "lib/"
+      ],
+      "entries": 1386,
+      "byteModeAndBlobIdentityUnchanged": true,
+      "gitEntryInventorySha256": "8cb43e5be0d6011aa26c559f2fbc0e186c6d9856049e26aea7c544c3132c1bad"
+    },
+    "cpmRuntimeAndDescription": {
+      "selectors": [
+        "plat/cpm/",
+        "plat/build.py",
+        "mach/i80/",
+        "mach/proto/libem/",
+        "lang/cem/libcc.ansi/"
+      ],
+      "entries": 342,
+      "byteModeAndBlobIdentityUnchanged": true,
+      "gitEntryInventorySha256": "ede4f28b5894792f70355033970dc1e7862900957f512014d8aa789b5ee71ec8"
+    },
+    "archiveMemberListRepair": {
+      "selectors": [
+        "util/arch/",
+        "build/ack.py",
+        "tests/archiver/member-list.py",
+        ".github/workflows/ccpp.yml"
+      ],
+      "entries": 8,
+      "byteModeAndBlobIdentityUnchanged": true,
+      "gitEntryInventorySha256": "a2ff0856f6c4b0e8953c7ffb3f7e821321d5cd19437810450b0adce3636f30e0"
+    }
+  },
+  "recordedWasmCompileRecipes": {
+    "source": "wasm-ci-603b3f41/wasm/build-receipt.json",
+    "receiptSha256": "f8aa8dfa3aa0f41a2f29e3f4fec1c6993738e359646a7a50dc46301d61f229a1",
+    "compileCommands": 259,
+    "distinctCSourceArguments": 259,
+    "changedPathsAmongRecordedCSourceArguments": [],
+    "scope": "Direct C source arguments plus the unchanged source groups above; this is not a newly generated exhaustive dependency closure."
+  },
+  "buildRouteEvidence": {
+    "buildHelper": "scripts/build-wasm.py",
+    "buildHelperSha256": "0531645030a358093e91f4e3b16b6bbe7638d8e75afda52621909af623c9db0d",
+    "nativePlatformSelection": "PLATS=cpm",
+    "targetDescription": "plat/cpm/descr",
+    "targetIncludeDirectories": [
+      "share/ack/cpm/include",
+      "share/ack/include/ansi"
+    ],
+    "targetSystemLibraryDefinition": "plat/cpm/libsys/build.py"
+  },
+  "actualPackageComparison": {
+    "receipt": ".obj/wasm/remote-ci/package-comparison-603b3f41-e5bc9361.json",
+    "receiptSha256": "371469dc320bb85415728a8b5ff7e10c1e094b52d9c375888d1027d571178ee5",
+    "nonmanifestFilesCompared": 28,
+    "nonmanifestFilesByteIdentical": 28,
+    "manifestByteIdentical": false,
+    "scope": "Actual byte comparison of these two downloaded CI distributions. The manifest retains each distinct source/toolchain provenance. This does not imply cross-host reproducibility or extend the earlier native matrix to the integrated source."
+  },
+  "qualificationBoundaries": [
+    "The complete 603b3f41 native/hosted CI matrix remains bound to its recorded tree; seven non-documentation source paths differ at integration.",
+    "The integrated e5bc9361 Wasm workflow and retrieved package verification are separate fresh evidence for the C/CP/M hosted route.",
+    "All seven changed paths affect the global source inventory and are reflected by new manifest provenance even though all 28 other downloaded package files compare byte-identical.",
+    "This receipt does not transfer native MIPS/PowerPC, other target, or full-matrix execution qualification to the integrated revision, and makes no fresh-native or cross-host reproducibility claim."
+  ],
+  "commands": [
+    "git diff --raw --no-abbrev 603b3f410639a3bb4ccc59b13aa9ffb84776f6a6..e5bc93612715136cf468a62a9aa6f9636b0ef435",
+    "git ls-tree -rz 603b3f410639a3bb4ccc59b13aa9ffb84776f6a6",
+    "git ls-tree -rz e5bc93612715136cf468a62a9aa6f9636b0ef435"
+  ]
+}

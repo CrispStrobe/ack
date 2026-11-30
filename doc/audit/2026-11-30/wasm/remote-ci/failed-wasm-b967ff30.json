@@ -1,0 +1,144 @@
+{
+  "schema": 1,
+  "repository": "CrispStrobe/ack",
+  "run_id": 46404406549,
+  "job_id": 141798921321,
+  "head_sha": "b967ff30ddcb0198a289469fcc6777cd079867f5",
+  "conclusion": "failure",
+  "failed_step": "Build the native oracle and hosted compiler",
+  "reason": "First-run Emscripten sanity-check output was selected as the version banner instead of the actual emcc banner.",
+  "error": "expected Emscripten 4.0.23; found shared:INFO: (Emscripten: Running sanity checks)",
+  "log": {
+    "file": "wasm-46404406549-job-141798921321-failed.log.gz",
+    "sha256": "78f1136fcdd3030d500e0d11897d4b12c7398c377e55a0566c78a4bdc5c6975c",
+    "bytes": 13511,
+    "decoded_utf8_bytes": 57830,
+    "decoded_utf8_sha256": "b85ec17764c1d00cf3b43bed6e8ecb93aa733ad955a500103b7dc58ab49a52d2"
+  },
+  "jobs": [
+    {
+      "id": 141798921321,
+      "run_id": 46404406549,
+      "workflow_name": "Wasm hosted compiler",
+      "head_branch": "codex/wasm-host-20261130",
+      "run_url": "https://api.github.com/repos/CrispStrobe/ack/actions/runs/46404406549",
+      "run_attempt": 1,
+      "node_id": "CR_kwDOV_6Ntc8AAAAhA9_UaQ",
+      "head_sha": "b967ff30ddcb0198a289469fcc6777cd079867f5",
+      "url": "https://api.github.com/repos/CrispStrobe/ack/actions/jobs/141798921321",
+      "html_url": "https://github.com/CrispStrobe/ack/actions/runs/46404406549/job/141798921321",
+      "status": "completed",
+      "conclusion": "failure",
+      "created_at": "2026-11-30T10:55:06Z",
+      "started_at": "2026-11-30T10:57:16Z",
+      "completed_at": "2026-11-30T10:58:28Z",
+      "name": "c-cpm-pilot",
+      "steps": [
+        {
+          "name": "Set up job",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 1,
+          "started_at": "2026-11-30T10:57:16Z",
+          "completed_at": "2026-11-30T10:57:17Z"
+        },
+        {
+          "name": "Run actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 2,
+          "started_at": "2026-11-30T10:57:17Z",
+          "completed_at": "2026-11-30T10:57:20Z"
+        },
+        {
+          "name": "Run actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 3,
+          "started_at": "2026-11-30T10:57:20Z",
+          "completed_at": "2026-11-30T10:57:26Z"
+        },
+        {
+          "name": "Install native and browser dependencies",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 4,
+          "started_at": "2026-11-30T10:57:26Z",
+          "completed_at": "2026-11-30T10:57:54Z"
+        },
+        {
+          "name": "Install the pinned Emscripten SDK",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 5,
+          "started_at": "2026-11-30T10:57:54Z",
+          "completed_at": "2026-11-30T10:58:23Z"
+        },
+        {
+          "name": "Build the native oracle and hosted compiler",
+          "status": "completed",
+          "conclusion": "failure",
+          "number": 6,
+          "started_at": "2026-11-30T10:58:23Z",
+          "completed_at": "2026-11-30T10:58:24Z"
+        },
+        {
+          "name": "Extract the distributable compiler package",
+          "status": "completed",
+          "conclusion": "skipped",
+          "number": 7,
+          "started_at": "2026-11-30T10:58:24Z",
+          "completed_at": "2026-11-30T10:58:24Z"
+        },
+        {
+          "name": "Compare native, Node and browser artifacts and execute CP/M outputs",
+          "status": "completed",
+          "conclusion": "skipped",
+          "number": 8,
+          "started_at": "2026-11-30T10:58:24Z",
+          "completed_at": "2026-11-30T10:58:24Z"
+        },
+        {
+          "name": "Preserve the package and qualification receipts",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 9,
+          "started_at": "2026-11-30T10:58:24Z",
+          "completed_at": "2026-11-30T10:58:25Z"
+        },
+        {
+          "name": "Post Run actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020",
+          "status": "completed",
+          "conclusion": "skipped",
+          "number": 17,
+          "started_at": "2026-11-30T10:58:25Z",
+          "completed_at": "2026-11-30T10:58:25Z"
+        },
+        {
+          "name": "Post Run actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 18,
+          "started_at": "2026-11-30T10:58:25Z",
+          "completed_at": "2026-11-30T10:58:25Z"
+        },
+        {
+          "name": "Complete job",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 19,
+          "started_at": "2026-11-30T10:58:25Z",
+          "completed_at": "2026-11-30T10:58:25Z"
+        }
+      ],
+      "check_run_url": "https://api.github.com/repos/CrispStrobe/ack/check-runs/141798921321",
+      "labels": [
+        "ubuntu-24.04"
+      ],
+      "runner_id": 1000524537,
+      "runner_name": "GitHub Actions 1000524537",
+      "runner_group_id": 0,
+      "runner_group_name": "GitHub Actions"
+    }
+  ]
+}

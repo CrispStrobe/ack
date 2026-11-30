@@ -1,0 +1,92 @@
+{
+  "schemaVersion": 1,
+  "status": "passed",
+  "sourceRevision": "603b3f410639a3bb4ccc59b13aa9ffb84776f6a6",
+  "sourceGitTree": "0ea73a8352316cfca8dea615e210f4c29555a65a",
+  "verifierSha256": "4cf1d4d1addc8be876754887939a03e5d83e772ac1d16aee14d5332ae71eaf0b",
+  "providerMetadataSha256": "6cd35d2639f97583f77fede72124da11a9e451aac9e05fe1583a983f85575f48",
+  "providerArchives": [
+    {
+      "artifactId": 15376074884,
+      "name": "ack-windows-b717e5a046daa9ab3452b6d233296e6f13867776",
+      "bytes": 2363501,
+      "sha256": "72618667018814c0fd54096417f0eb6f51b475a79f0f8b261998ad942dde4194",
+      "providerDigestMatches": true,
+      "crc": "passed",
+      "entries": 3,
+      "runId": 46413313108
+    },
+    {
+      "artifactId": 15378122027,
+      "name": "ack-linux-603b3f410639a3bb4ccc59b13aa9ffb84776f6a6",
+      "bytes": 9822358,
+      "sha256": "64c959c723f6c44a2fb29cf308a81f423cf4f8d103f0e88b2ae5a6ef48416787",
+      "providerDigestMatches": true,
+      "crc": "passed",
+      "entries": 3,
+      "runId": 46413249438
+    },
+    {
+      "artifactId": 15377587562,
+      "name": "ack-package-check-603b3f410639a3bb4ccc59b13aa9ffb84776f6a6",
+      "bytes": 18363,
+      "sha256": "ce577b3116d11e981a96d6dd20de13273e796bcfb8d65f5e566d1ea1ca6e0351",
+      "providerDigestMatches": true,
+      "crc": "passed",
+      "entries": 51,
+      "runId": 46413249438
+    },
+    {
+      "artifactId": 15376458697,
+      "name": "z80bench-parity-603b3f410639a3bb4ccc59b13aa9ffb84776f6a6",
+      "bytes": 1072,
+      "sha256": "94c503b8f6c35471b48916741b21a74037e26c395d9d58e96b168bce6f80c8a9",
+      "providerDigestMatches": true,
+      "crc": "passed",
+      "entries": 1,
+      "runId": 46413249438
+    }
+  ],
+  "linuxPackage": {
+    "archive": {
+      "filename": "ack-603b3f410639a3bb4ccc59b13aa9ffb84776f6a6-linux-x86_64.tar.gz",
+      "bytes": 9854564,
+      "sha256": "1109a58cb890d9e6c998f039d365aefc7765f9293921d242c2d189d54c42b21e"
+    },
+    "manifestSha256": "00abf2093b92b7a05a4e3b4bc6ed0a7a0335dbab637b8a4ce2e975875b55bc80",
+    "checksumFileVerified": true,
+    "installedFileInventory": {
+      "fileCount": 534,
+      "sha256": "4669cf0770ff7a6ede4d145f9e14492f31ca08cbe41f4f0a41e222219d836737"
+    },
+    "installedFileInventoryMatchesQualification": true
+  },
+  "windowsPackage": {
+    "archive": {
+      "filename": "ack-b717e5a046daa9ab3452b6d233296e6f13867776-windows-x86_64-setup.exe",
+      "bytes": 2433902,
+      "sha256": "dfdfc629c7d5e85ff3d8f5c5dd32e1fa6254a94cf0520dbf1954fa8a6a8e4d9d"
+    },
+    "manifestSha256": "dc1d83c029a3c01de1e5ed7514b92fda89cd41d77f492fd58e768396bfb851c6",
+    "revision": "b717e5a046daa9ab3452b6d233296e6f13867776",
+    "sourceGitTree": "0ea73a8352316cfca8dea615e210f4c29555a65a",
+    "checksumFileVerified": true,
+    "installationPerformed": false
+  },
+  "relocatedPackageQualification": {
+    "checks": 32,
+    "successfulLinks": 32,
+    "executedOutputChecked": 16,
+    "stagingHidden": true,
+    "stagingRestored": true,
+    "summarySha256": "d8484a64daa34a2ce974763f1f19036a53d1acb498dae93e316453476fb1ba4d"
+  },
+  "z80Parity": {
+    "fixtures": 5,
+    "ack8080Passes": 5,
+    "ackZ80Passes": 5,
+    "sdccZ80Passes": 2,
+    "summarySha256": "9bf902c41116579972e73439c012c88b5d2af57abad29fae81ae602d1d636a92"
+  },
+  "scope": "Provider/inner checksums and CRCs, complete Linux installation inventory and embedded provenance, recorded relocation outputs, fixture hashes and Z80 parity outcomes. Native package programs were not re-executed locally; the Windows installer was not installed."
+}

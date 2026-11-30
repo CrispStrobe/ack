@@ -1,0 +1,90 @@
+{
+  "schemaVersion": 1,
+  "platform": "linux386",
+  "status": "passed",
+  "ackSha256": "e7183135da68042eb9e9dd7dce9f7a5fe2c40f08e9b7a98447cc92d4631b5352",
+  "aalSha256": "dc6627cfe3ffcc5681e3b09e05c746882a3a4e71039e8b7a513216ef8e7c9fa3",
+  "controls": [
+    {
+      "name": "lf-811-members",
+      "status": "passed",
+      "listBytes": 92498
+    },
+    {
+      "name": "crlf-811-members",
+      "status": "passed",
+      "listBytes": 93309
+    },
+    {
+      "name": "unterminated-811-members",
+      "status": "passed",
+      "listBytes": 92497
+    },
+    {
+      "name": "64-member-batching-negative-control",
+      "status": "different-as-required",
+      "lostMembers": 2,
+      "canonicalSha256": "d2ec025679fadc9e90104976ac5967c305e4b315dcd9ea0245d0d1c24799f8a6"
+    },
+    {
+      "name": "literal-spaces-and-apostrophe",
+      "status": "passed"
+    },
+    {
+      "name": "complete-library-rebuild-replaces-old-member",
+      "status": "passed"
+    },
+    {
+      "name": "empty-list",
+      "status": "rejected-before-archive-change"
+    },
+    {
+      "name": "empty-entry",
+      "status": "rejected-before-archive-change"
+    },
+    {
+      "name": "embedded-empty-entry",
+      "status": "rejected-before-archive-change"
+    },
+    {
+      "name": "nul-entry",
+      "status": "rejected-before-archive-change"
+    },
+    {
+      "name": "crlf-empty-entry",
+      "status": "rejected-before-archive-change"
+    },
+    {
+      "name": "missing-list",
+      "status": "rejected-before-archive-change"
+    },
+    {
+      "name": "extra-list-operand",
+      "status": "rejected-before-archive-change"
+    },
+    {
+      "name": "missing-member-legacy-parity",
+      "status": "passed",
+      "exitCode": 0
+    },
+    {
+      "name": "linked-symbol-selection",
+      "status": "passed",
+      "artifactSha256": "caaaa24e175e9e4772630890c0bfd7c02759a79eb0c6f4a677db903555c746ed",
+      "bytes": 4372
+    }
+  ],
+  "largeArchive": {
+    "memberCount": 811,
+    "unboundedCommandCharacters": 92546,
+    "memberListCommandCharacters": 63,
+    "canonicalSha256": "fbcddc49bb54a038910d05954309bcfaa7cedd1695aab10564b396d40e14fd81",
+    "canonicalBytes": 195526,
+    "symbolIndexSha256": "e053d6bafc6c027eb26fee1075bf477381c3c1da0dc6c9fdf84b2afb6dd6ef11",
+    "duplicateNamesRetained": true,
+    "truncatedNameCollisionsRetained": true
+  },
+  "execution": {
+    "status": "not-run"
+  }
+}

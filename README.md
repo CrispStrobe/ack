@@ -6,14 +6,16 @@ EM intermediate representation, optimizers, machine-code generators, linker
 tools, and target runtimes. This repository extends the
 [original Amsterdam Compiler Kit](https://github.com/davidgiven/ack).
 
-**Available today:** build definitions for 14 target platforms, native
-compiler builds and selected target linking, output-checked execution on
-Linux/i386 and Linux/m68k, regression-tested compiler/runtime repairs, and
-downloadable CI-built packages. See the platform inventory and exact
-qualification levels below. A scoped **C-to-CP/M WebAssembly compiler pilot**
-now passes local Node and Chromium worker qualification; its remote publication,
-CI, and integration are pending. WebAssembly application output and new MCU
-support remain unimplemented roadmap work.
+**Available today:** build definitions for 15 target platforms, native compiler
+builds and selected target linking, output-checked execution on Linux/i386 and
+Linux/m68k, regression-tested compiler/runtime repairs, and downloadable
+CI-built packages. See the platform inventory and exact qualification levels
+below. The **C-to-CP/M WebAssembly compiler pilot** provides a JavaScript API
+and dedicated compiler workers. The current package comes from
+integration `e5bc9361`; start with the
+[download and embedding guide](doc/WASM.md) or the
+[qualification report](doc/WASM-2026-11-30.md). WebAssembly application output
+and new MCU support remain roadmap work.
 
 **Start here:** [development plan](PLAN.md) · [documentation index](doc/README.md)
 · [foundation audit](doc/AUDIT-2026-11-29.md) ·
@@ -26,14 +28,17 @@ support remain unimplemented roadmap work.
 [package/release guide](doc/RELEASING.md)
 
 **Current development priority:** host the existing ACK compiler in
-WebAssembly for in-app and browser use. The first
-[pilot](doc/WASM.md) is C to CP/M `.COM`, preserving the `ack` driver. At clean
-candidate `939e81fc9`, the extracted ZIP produces 14 native-identical Wasm
-artifacts across Node 22.16.0 and Chromium 156.0.8078.79; all 21 artifacts,
-including seven native references, pass the expected-output CP/M runner gate.
-See the [exact qualification and limits](doc/WASM-2026-11-30.md). Remote CI
-and integration remain pending. The next priority is Wasm language/runtime
-expansion and application embedding/browser qualification.
+WebAssembly for in-app and browser use. The C-to-CP/M [pilot](doc/WASM.md)
+preserves the `ack` driver; its current package is built from integration
+`e5bc9361`. Node 22.16.0 and Chromium 145.0.7632.6 produce 14 hosted artifacts
+identical to their native references. All 21 native and hosted programs pass
+the expected-output CP/M runner gate, and both JavaScript hosts pass 28 API
+controls. The preceding `603b3f41` implementation passed all seven required
+workflow runs and ten active jobs.
+The [qualification report](doc/WASM-2026-11-30.md) keeps those native results
+separate from the integrated package's source and Wasm qualification. The next
+priority is Wasm language/runtime expansion and application embedding/browser
+qualification.
 
 ## Available capabilities
 
@@ -43,10 +48,12 @@ expansion and application embedding/browser qualification.
 - **Cross-target tools:** native `ack` driver, EM optimizers, assemblers,
   linkers, target libraries, and many inherited machine descriptions.
   The qualified routes below are a subset of the source tree's platform inventory.
-- **Locally qualified Wasm pilot:** a JavaScript API and dedicated compiler
-  worker for C-to-CP/M artifacts, with diagnostics, cancellation, request limits,
-  and a self-contained ZIP. Node and Chromium fixtures have exact native-byte
-  and target-output comparisons; see [the pilot guide](doc/WASM.md).
+- **Wasm compiler pilot:** a JavaScript API and dedicated compiler worker for
+  C-to-CP/M artifacts, with diagnostics, cancellation, request limits, and a
+  self-contained downloadable ZIP. Node and Chromium fixtures have exact
+  native-byte and target-output comparisons; see [the pilot guide](doc/WASM.md)
+  and [revision-bound qualification](doc/WASM-2026-11-30.md).
+
 - **Compiler and runtime improvements:** reviewed i386/m68k unsigned 64-bit
   conversions; C integer formatting, scanning, parsing, and constant handling;
   exact-rational decimal literal conversion and binary32/binary64 target rounding;
@@ -67,12 +74,12 @@ expansion and application embedding/browser qualification.
 
 ### Platform target inventory
 
-ACK has **14 configured target platforms**, not just the four in the
+ACK has **15 configured target platforms**, not just the four in the
 qualification table below. Each has a platform build definition under
-`plat/<name>/build.py`; the normal `Makefile` uses `PLATS = all` and
-the example build includes target-specific programs. Platform descriptions
-and successful example builds are **not** by themselves proof that every
-language, runtime function, or generated executable works on hardware.
+`plat/<name>/build.py`; the normal `Makefile` uses `PLATS = all` and the
+example build includes target-specific programs. Platform descriptions and
+successful example builds are **not** by themselves proof that every language,
+runtime function, or generated executable works on hardware.
 
 | `ack -m...` target | Intended output / machine |
 | --- | --- |
@@ -90,17 +97,18 @@ language, runtime function, or generated executable works on hardware.
 | `pc86` | Bootable 8086 PC floppy-disk image |
 | `pdpv7` | PDP-11 Version 7 Unix binary |
 | `rpi` | Raspberry Pi **VideoCore IV GPU** code, *not* ARM or RP2040 firmware |
+| `z80bench` | Raw ROM image (up to 32 KiB) with 8080 code for the Z80 bench machine |
 
-The build's [example matrix](examples/build.py) includes C, Pascal,
-Modula-2 and BASIC examples for most targets, but individual language
-support varies: `rpi` examples are C-only, and `em22` excludes Pascal
-because of a library conflict. The inherited per-platform test selection
-also covers `cpm`, `linux68k`, `linuxppc` and `pc86`; this is different
-from the four-route *extracted package* test described next.
+The build's [example matrix](examples/build.py) includes C, Pascal, Modula-2
+and BASIC examples for most targets, but individual language support varies:
+`rpi` examples are C-only, and `em22` excludes Pascal because of a library
+conflict. The per-platform test selection also covers `cpm`, `linux68k`,
+`linuxppc`, `pc86` and `z80bench`; this is different from the four-route
+*extracted package* test described next.
 
-`PLATS = all` includes the 14 configured platforms on non-Windows hosts;
-the build intentionally omits `cpm` on Windows. Some other directories
-under `plat/` contain shared support or historical experiments rather than
+`PLATS = all` includes the 15 configured platforms on non-Windows hosts; the
+build intentionally omits `cpm` on Windows. Some other directories under
+`plat/` contain shared support or historical experiments rather than
 independent configured targets (for example `qemuppc` lacks a `build.py`).
 
 See the [historical platform inventory](README),
@@ -370,11 +378,12 @@ The [roadmap](PLAN.md) distinguishes completed work from future plans:
   machine-readable capability catalog remain open); M2 language/runtime
   qualification (focused suites work; broader reproducible corpora and guest
   execution are still needed).
-- **Locally completed Wasm scope:** E1, the C/CP/M E2 pilot, and E3's C worker
-  substep at `939e81fc9`. The extracted package passes both host suites, with
-  28 controls per host, and repeats byte-for-byte across two Wasm rebuilds
-  using the same native generated sources and target data. Remote CI and
-  integration are pending. [Evidence and remaining gates](doc/WASM-2026-11-30.md).
+- **Completed scoped Wasm work:** E1, the C/CP/M E2 pilot, and E3's C worker
+  substep, delivered from integration `e5bc9361`: a packaged JavaScript compiler
+  API with diagnostics, cancellation, request limits, and native-byte and
+  checked-output comparisons.
+  The [qualification report](doc/WASM-2026-11-30.md) records the delivery gates,
+  exact source and package identities, and remaining boundaries.
 - **Current implementation priority:** expand [Wasm language/runtime coverage
   and application embedding](doc/WASM.md), while qualifying additional browser
   environments. M3's full four-language milestone remains open.

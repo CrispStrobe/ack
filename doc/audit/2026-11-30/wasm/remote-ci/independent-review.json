@@ -1,0 +1,245 @@
+{
+  "schemaVersion": 1,
+  "status": "passed-no-open-material-findings",
+  "reviewer": "independent architecture/artifact-review agent",
+  "reviewedAtUtc": "2026-11-30T12:40:10.086614+00:00",
+  "scope": "Read-only review of the five prepared closeout documents, revision-qualified evidence routing, archive-control scope, integrated package metrics/download/API wording, limitations, and relative links. This receipt is the sole newly written audit file; no compiler or host suite was rerun for this documentation review.",
+  "integratedImplementation": {
+    "revision": "e5bc93612715136cf468a62a9aa6f9636b0ef435",
+    "gitTree": "72f717fdcf27fcae54e542d210c14286c053cf6c",
+    "sourceTreeSha256": "7b2e0fe53c3731412cdef5f1cbcefb32eecd7acdebd88197dcd06dc0f4d92dc1",
+    "sourceFileCount": 7651,
+    "cleanIdentityEvidence": "doc/audit/2026-11-30/wasm/remote-ci/integrated-source-e5bc9361.json",
+    "freshQualification": "Wasm-hosted C/CPM pilot only"
+  },
+  "fullMatrixImplementation": {
+    "revision": "603b3f410639a3bb4ccc59b13aa9ffb84776f6a6",
+    "gitTree": "0ea73a8352316cfca8dea615e210f4c29555a65a",
+    "requiredRunsPassed": 7,
+    "activeJobsPassed": 10,
+    "archiveControls": {
+      "linux": {
+        "controls": 15,
+        "target": "linux386",
+        "targetExecutions": 2
+      },
+      "macos": {
+        "controls": 15,
+        "target": "linux386",
+        "targetExecutions": 0
+      },
+      "windows": {
+        "controls": 15,
+        "target": "linux386",
+        "targetExecutions": 0
+      }
+    },
+    "totalArchiveControlOutcomes": 45,
+    "linuxI386ArchiveExecutions": 2
+  },
+  "workingTreeAtReview": {
+    "head": "e5bc93612715136cf468a62a9aa6f9636b0ef435",
+    "gitTree": "72f717fdcf27fcae54e542d210c14286c053cf6c",
+    "state": "Documentation/evidence closeout changes present; implementation files unchanged from integrated HEAD",
+    "modifiedTrackedPaths": [
+      "PLAN.md",
+      "README.md",
+      "doc/README.md",
+      "doc/WASM-2026-11-30.md",
+      "doc/WASM.md"
+    ],
+    "untrackedPathsConfinedTo": "doc/audit/2026-11-30/wasm/remote-ci"
+  },
+  "documents": [
+    {
+      "path": "README.md",
+      "bytes": 22473,
+      "sha256": "774d859355e319080eab7aef5363e8f82a37738837e77eb94829945c4bc16e6c"
+    },
+    {
+      "path": "PLAN.md",
+      "bytes": 44289,
+      "sha256": "432949416a092c7362876d8562a7cc7c3114d002fb9b2e7aefe8c116df21174d"
+    },
+    {
+      "path": "doc/README.md",
+      "bytes": 5417,
+      "sha256": "d5a032d678d94e1a69873031e4cafe99a9fd2872ebf3fc4c030ea3d90764e443"
+    },
+    {
+      "path": "doc/WASM.md",
+      "bytes": 25222,
+      "sha256": "bd198dd0da0b71059a010063fc918f754ab4e8bf512fd98bde0a4c01ab6e7647"
+    },
+    {
+      "path": "doc/WASM-2026-11-30.md",
+      "bytes": 32121,
+      "sha256": "fcef6c556b61986f31cd0bb1a50eb962bd2506700bf40fe199f1317574464fe1"
+    }
+  ],
+  "evidenceReviewed": [
+    {
+      "path": "doc/audit/2026-11-30/wasm/remote-ci/qualification-603b3f41.json",
+      "bytes": 59036,
+      "sha256": "c3e82fb3c9519db545ad7d07c1019e22e2ac3b84e88d8eb6fdfcd37103aece1d"
+    },
+    {
+      "path": "doc/audit/2026-11-30/wasm/remote-ci/qualification-603b3f41-integrity.json",
+      "bytes": 1032,
+      "sha256": "0878948e012c9dd054e3790e2385e8697921399b8ec83de769e21f3758b37d03"
+    },
+    {
+      "path": "doc/audit/2026-11-30/wasm/remote-ci/native-artifact-verification-603b3f41.json",
+      "bytes": 3554,
+      "sha256": "0421314c7698f4936ae2961dac177e76e9f0a0ec37719b656cfd58e30f9f1db1"
+    },
+    {
+      "path": "doc/audit/2026-11-30/wasm/remote-ci/aal-member-list-linux-ci.json",
+      "bytes": 2781,
+      "sha256": "a648fc32ebc4ebda34308cdea639b978e750b2fc293f75b72af03876a8b4ebcf"
+    },
+    {
+      "path": "doc/audit/2026-11-30/wasm/remote-ci/aal-member-list-macos-ci.json",
+      "bytes": 2389,
+      "sha256": "4a212c8b0b588414551a8ef75bdce8ce37d3375b8f868d9428e23b1fa8aaa99d"
+    },
+    {
+      "path": "doc/audit/2026-11-30/wasm/remote-ci/aal-member-list-windows-ci.json",
+      "bytes": 2389,
+      "sha256": "73f0cd2e27b2ccc8b2ea70b5d20c0913607c37c63710f2723b98fb0dc2f68168"
+    },
+    {
+      "path": "doc/audit/2026-11-30/wasm/remote-ci/integration-qualification-e5bc9361.json",
+      "bytes": 17943,
+      "sha256": "1bc730888fb67632da322b16c0ecd79dc62c2297d011af08e92108050272bcfc"
+    },
+    {
+      "path": "doc/audit/2026-11-30/wasm/remote-ci/integrated-source-e5bc9361.json",
+      "bytes": 326,
+      "sha256": "74b900d2150eda3546578d653da18ec9f036d33f66fe350b473ea0e980cfe5c3"
+    },
+    {
+      "path": "doc/audit/2026-11-30/wasm/remote-ci/integration-delta-e5bc9361.json",
+      "bytes": 10624,
+      "sha256": "4eb9e638d3b51540b31332cdb8520b00fd2d754f329cc87d80ba6909623a75ec"
+    },
+    {
+      "path": "doc/audit/2026-11-30/wasm/remote-ci/package-comparison-603b3f41-e5bc9361.json",
+      "bytes": 12706,
+      "sha256": "371469dc320bb85415728a8b5ff7e10c1e094b52d9c375888d1027d571178ee5"
+    },
+    {
+      "path": "doc/audit/2026-11-30/wasm/remote-ci/build-receipt.json",
+      "bytes": 353993,
+      "sha256": "36edd615d6c302fb6368e6874a40211743d787dd0d2caf1c0c0b00937e7266c4"
+    },
+    {
+      "path": "doc/audit/2026-11-30/wasm/remote-ci/package-manifest.json",
+      "bytes": 16406,
+      "sha256": "54afb2fe8653ecddddf1e6880eee61eda820f1911121d2e7f4bdad5f700cc0f4"
+    },
+    {
+      "path": "doc/audit/2026-11-30/wasm/remote-ci/wasm-qualification.json",
+      "bytes": 269257,
+      "sha256": "0b4fa304154468f932d2074891e865aadcbf54b1973ba496bc5cef5c0eba9159"
+    },
+    {
+      "path": "doc/audit/2026-11-30/wasm/remote-ci/artifact-verification.json",
+      "bytes": 79812,
+      "sha256": "6282b4135575e8c485f8968be4d88366dcb100b986f47e940e88abc97ebb85fd"
+    },
+    {
+      "path": "doc/audit/2026-11-30/wasm/remote-ci/remote-summary.json",
+      "bytes": 2876,
+      "sha256": "3ebc7edb80ccac3c695faad1dd2e35c3526dd21fd022cb16f2a1688acd448849"
+    },
+    {
+      "path": "doc/audit/2026-11-30/wasm/remote-ci/wasm-artifact-metadata-e5bc9361.json",
+      "bytes": 797,
+      "sha256": "bedfdef9c13ff092ff26ff2da0f92d5639d52b205ec15f3a6d5f155229497886"
+    },
+    {
+      "path": "doc/audit/2026-11-30/wasm/remote-ci/qualification-b77ff7ce.json",
+      "bytes": 52575,
+      "sha256": "208268fcfc84a0a07d69be753e03be0b8ebadd7e764063ee2473cae2fe7382fd"
+    },
+    {
+      "path": "doc/audit/2026-11-30/wasm/remote-ci/artifact-verification-603b3f41.json",
+      "bytes": 65720,
+      "sha256": "f8ad47fb0ab5ae164137b3ffecf960f57749c407a0cc49d06e48fe74286fb772"
+    }
+  ],
+  "checks": [
+    {
+      "name": "revision-bound-full-matrix",
+      "status": "passed",
+      "detail": "Every full seven-run/ten-job claim remains attached to 603b3f41; integrated e5bc9361 has a separate fresh Wasm qualification."
+    },
+    {
+      "name": "native-archive-control-boundary",
+      "status": "passed",
+      "detail": "45 outcomes across three native hosts and two Linux/i386 executions belong to 603b3f41. macOS/Windows link checks and the two separate local CP/M executions are not promoted to target execution on those hosts."
+    },
+    {
+      "name": "integrated-package-and-engines",
+      "status": "passed",
+      "detail": "The current guide and report identify the e5bc9361 artifact/run, 600050-byte ZIP, 29 package files, 38 virtual files, 14 hosted/native comparisons, 21 checked CI outputs, 56 controls, two negative oracles, and 312 UI timer ticks."
+    },
+    {
+      "name": "actual-downloaded-package-comparison",
+      "status": "passed",
+      "detail": "All 28 nonmanifest files compare byte-identical between retrieved 603 and integrated packages; the changed manifest preserves distinct provenance and no cross-host reproducibility claim is made."
+    },
+    {
+      "name": "download-and-embedding-interface",
+      "status": "passed",
+      "detail": "Workflow/artifact identifiers and outer-then-inner ZIP instructions point to integrated e5bc9361. The example uses createCompiler, explicit files/entrypoints, C/CPM O0/O1, and the static HTTP module-worker route."
+    },
+    {
+      "name": "limits-and-open-work",
+      "status": "passed",
+      "detail": "Browser compilation is distinct from native CP/M execution. Other hosted languages, additional browsers/mobile webviews, offline startup, aggregate memory caps and broader reproducibility remain outside the measured scope."
+    },
+    {
+      "name": "integration-delta-preserved",
+      "status": "passed",
+      "detail": "The seven-file concurrent Linux MIPS/PowerPC stat delta is explicit. Final content-identity comparison is scoped to the integrated implementation, not an assertion that 603 and integrated source are identical."
+    },
+    {
+      "name": "relative-links-and-markers",
+      "status": "passed-with-announced-future-evidence",
+      "detail": "No template markers remain. All relative links resolve through the prepared/current documentation overlay except the two announced closeout records listed below."
+    },
+    {
+      "name": "unrelated-upstream-documentation",
+      "status": "passed",
+      "detail": "The reviewed diffs preserve unrelated upstream documentation; the 15-platform inventory and Z80 additions match current build definitions."
+    }
+  ],
+  "resolvedPriorDocumentationFindings": [
+    "The adapter description now says it does not recreate per-stage command lines, while allowing construction of the public top-level ack request.",
+    "The regression oracle now explicitly executes browser-produced artifacts in the native CP/M runner."
+  ],
+  "openMaterialFindings": [],
+  "announcedFutureEvidence": [
+    {
+      "path": "doc/audit/2026-11-30/wasm/remote-ci/closing-content-identity.json",
+      "state": "Not yet created; contents and final published identity were not reviewed here"
+    },
+    {
+      "path": "doc/audit/2026-11-30/wasm/remote-ci/evidence-inventory.json",
+      "state": "Not yet created; contents and final published identity were not reviewed here"
+    }
+  ],
+  "frozenExistingAuditFiles": {
+    "count": 71,
+    "inventorySha256": "0972bb9fa8a3fe6324ddb8e4af5b729729014ca148fcd35cd14a568c18624fc4",
+    "unchangedDuringReview": true,
+    "inventoryEncoding": "Sorted objects containing repository path, byte length, SHA-256; JSON with sort_keys=True and compact separators"
+  },
+  "limitations": [
+    "This is review of the prepared closeout, not proof that its documentation commit has already been published or main/default aligned.",
+    "CI provider/artifact and local execution checks are retained in their respective receipts; this final documentation review does not rerun them.",
+    "The full native matrix remains bound to 603b3f41 and is not transferred to the seven-file-different integrated tree."
+  ]
+}

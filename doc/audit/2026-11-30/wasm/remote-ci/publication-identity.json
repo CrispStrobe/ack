@@ -1,0 +1,422 @@
+{
+  "schemaVersion": 1,
+  "note": "GitHub commits were created through the connected Git Data API after explicit user authorization; each published tree and changed blob matched the locally reviewed Git objects. Local and API-created commit metadata differ.",
+  "records": [
+    {
+      "record": "publication-object-map.json",
+      "details": {
+        "schema": 1,
+        "repository": "CrispStrobe/ack",
+        "method": "GitHub connector Git Data objects",
+        "local_commit": "1001566f5ee497a75e934ead26b7a5fcedd47d2b",
+        "remote_commit": "ecf3e34c35c4e17247f95bc1c88c62d24e4131f1",
+        "base_commit": "c9155c3bca046bc09a1113477608cb454466515a",
+        "base_tree": "d040cc36551b678231cda92429d36ccc6f6dd22c",
+        "tree": "17d5566388fc683787a023a3621b12b0c004a2fb",
+        "tree_identity_verified": true,
+        "original_local_qualification_commit": "939e81fc945380d034af8df15cf14ca0ce4239bd",
+        "commit_message": "wasm: host ACK C compiler in Node and browser workers\n\nPublish combined tree 17d5566388fc683787a023a3621b12b0c004a2fb, identical to local commit 1001566f5ee497a75e934ead26b7a5fcedd47d2b.\n\nOriginal local qualification used candidate 939e81fc945380d034af8df15cf14ca0ce4239bd. This tree includes current upstream platform changes and the extracted-package workflow correction; fresh combined CI is required.",
+        "blobs": [
+          {
+            "path": ".github/workflows/wasm.yml",
+            "mode": "100644",
+            "type": "blob",
+            "sha": "bd3e420e4857680d5b6a27d22bcc1b3413489c39",
+            "bytes": 3043,
+            "remote_sha": "bd3e420e4857680d5b6a27d22bcc1b3413489c39"
+          },
+          {
+            "path": "PLAN.md",
+            "mode": "100644",
+            "type": "blob",
+            "sha": "a520c00d37dee0eb5ba40d20f9a3c9af2fcb6e7e",
+            "bytes": 40936,
+            "remote_sha": "a520c00d37dee0eb5ba40d20f9a3c9af2fcb6e7e"
+          },
+          {
+            "path": "README.md",
+            "mode": "100644",
+            "type": "blob",
+            "sha": "f87a7716d731b1c46fb259875c00659d61a7e4c3",
+            "bytes": 22031,
+            "remote_sha": "f87a7716d731b1c46fb259875c00659d61a7e4c3"
+          },
+          {
+            "path": "doc/README.md",
+            "mode": "100644",
+            "type": "blob",
+            "sha": "53b4cd53b8c96362d81644ad69ee9783ad19a162",
+            "bytes": 5456,
+            "remote_sha": "53b4cd53b8c96362d81644ad69ee9783ad19a162"
+          },
+          {
+            "path": "doc/WASM-2026-11-30.md",
+            "mode": "100644",
+            "type": "blob",
+            "sha": "08e57e2e035a3d15c3c9b299b3586b5890108f3a",
+            "bytes": 9913,
+            "remote_sha": "08e57e2e035a3d15c3c9b299b3586b5890108f3a"
+          },
+          {
+            "path": "doc/WASM.md",
+            "mode": "100644",
+            "type": "blob",
+            "sha": "07bf7d5650524065e50f8e3a268e5bab8ccf351d",
+            "bytes": 24206,
+            "remote_sha": "07bf7d5650524065e50f8e3a268e5bab8ccf351d"
+          },
+          {
+            "path": "doc/audit/2026-11-30/wasm/build-first.log.gz",
+            "mode": "100644",
+            "type": "blob",
+            "sha": "efbd4cff2f80115ea4224ec5e0873d8153aa0c70",
+            "bytes": 600,
+            "remote_sha": "efbd4cff2f80115ea4224ec5e0873d8153aa0c70"
+          },
+          {
+            "path": "doc/audit/2026-11-30/wasm/build-receipt.json",
+            "mode": "100644",
+            "type": "blob",
+            "sha": "beb294c4a9c1b2081e2ecb772b4905cbed44b396",
+            "bytes": 359507,
+            "remote_sha": "beb294c4a9c1b2081e2ecb772b4905cbed44b396"
+          },
+          {
+            "path": "doc/audit/2026-11-30/wasm/build-second.log.gz",
+            "mode": "100644",
+            "type": "blob",
+            "sha": "efbd4cff2f80115ea4224ec5e0873d8153aa0c70",
+            "bytes": 600,
+            "remote_sha": "efbd4cff2f80115ea4224ec5e0873d8153aa0c70"
+          },
+          {
+            "path": "doc/audit/2026-11-30/wasm/closing-content-identity.json",
+            "mode": "100644",
+            "type": "blob",
+            "sha": "e627b5c80549705e0be2d416e11c46c0dadf654f",
+            "bytes": 769,
+            "remote_sha": "e627b5c80549705e0be2d416e11c46c0dadf654f"
+          },
+          {
+            "path": "doc/audit/2026-11-30/wasm/evidence-inventory.json",
+            "mode": "100644",
+            "type": "blob",
+            "sha": "02b0cc60ccf4d89370bc2b2bb5c52f7c5e749565",
+            "bytes": 2284,
+            "remote_sha": "02b0cc60ccf4d89370bc2b2bb5c52f7c5e749565"
+          },
+          {
+            "path": "doc/audit/2026-11-30/wasm/independent-review.json",
+            "mode": "100644",
+            "type": "blob",
+            "sha": "79ff99e0bef2b7f11d8974ca682b4f9a194f84bc",
+            "bytes": 1400,
+            "remote_sha": "79ff99e0bef2b7f11d8974ca682b4f9a194f84bc"
+          },
+          {
+            "path": "doc/audit/2026-11-30/wasm/native-subprocess.log",
+            "mode": "100644",
+            "type": "blob",
+            "sha": "b84885b5528c371d101736e101d1e4ad282f6215",
+            "bytes": 205,
+            "remote_sha": "b84885b5528c371d101736e101d1e4ad282f6215"
+          },
+          {
+            "path": "doc/audit/2026-11-30/wasm/negative-controls.json",
+            "mode": "100644",
+            "type": "blob",
+            "sha": "3f9d0949d55157d08d49109e319ab919f581eeee",
+            "bytes": 960,
+            "remote_sha": "3f9d0949d55157d08d49109e319ab919f581eeee"
+          },
+          {
+            "path": "doc/audit/2026-11-30/wasm/package-manifest.json",
+            "mode": "100644",
+            "type": "blob",
+            "sha": "a810bf676e74c997e670fe4de00228d4b70941d7",
+            "bytes": 16410,
+            "remote_sha": "a810bf676e74c997e670fe4de00228d4b70941d7"
+          },
+          {
+            "path": "doc/audit/2026-11-30/wasm/proxyfs-control-identity.json",
+            "mode": "100644",
+            "type": "blob",
+            "sha": "a73d5301f4cd57c2c6f136d721914bd302dc410e",
+            "bytes": 394,
+            "remote_sha": "a73d5301f4cd57c2c6f136d721914bd302dc410e"
+          },
+          {
+            "path": "doc/audit/2026-11-30/wasm/proxyfs-freopen.json",
+            "mode": "100644",
+            "type": "blob",
+            "sha": "7bee8686aa8ee0ee571b624d87437beefb40984a",
+            "bytes": 4715,
+            "remote_sha": "7bee8686aa8ee0ee571b624d87437beefb40984a"
+          },
+          {
+            "path": "doc/audit/2026-11-30/wasm/qualification.json",
+            "mode": "100644",
+            "type": "blob",
+            "sha": "a66b99eebbda1d520f6e5e2fb5632b0f175aeea6",
+            "bytes": 269802,
+            "remote_sha": "a66b99eebbda1d520f6e5e2fb5632b0f175aeea6"
+          },
+          {
+            "path": "doc/audit/2026-11-30/wasm/qualification.log",
+            "mode": "100644",
+            "type": "blob",
+            "sha": "b63d37f38a7ab7e4d68cf5b13c19e2381975b7d3",
+            "bytes": 1085,
+            "remote_sha": "b63d37f38a7ab7e4d68cf5b13c19e2381975b7d3"
+          },
+          {
+            "path": "doc/audit/2026-11-30/wasm/repeatability.json",
+            "mode": "100644",
+            "type": "blob",
+            "sha": "053fb9f09e6c94787bce149df4422a2b05a93313",
+            "bytes": 5885,
+            "remote_sha": "053fb9f09e6c94787bce149df4422a2b05a93313"
+          },
+          {
+            "path": "doc/audit/2026-11-30/wasm/zip-verification.json",
+            "mode": "100644",
+            "type": "blob",
+            "sha": "11718c1bffb6857b08c7aeca8a27d6bfabc2f76d",
+            "bytes": 7278,
+            "remote_sha": "11718c1bffb6857b08c7aeca8a27d6bfabc2f76d"
+          },
+          {
+            "path": "modules/src/system/syssystem.c",
+            "mode": "100644",
+            "type": "blob",
+            "sha": "2791608a79c8eaf58bc95bf9894250f42c8043bc",
+            "bytes": 5616,
+            "remote_sha": "2791608a79c8eaf58bc95bf9894250f42c8043bc"
+          },
+          {
+            "path": "scripts/build-wasm.py",
+            "mode": "100644",
+            "type": "blob",
+            "sha": "55ce9d758f6f070e95f1ef49ead4fa75519b7655",
+            "bytes": 17217,
+            "remote_sha": "55ce9d758f6f070e95f1ef49ead4fa75519b7655"
+          },
+          {
+            "path": "scripts/test-wasm.py",
+            "mode": "100644",
+            "type": "blob",
+            "sha": "2b5f4dcaaf4a76954f70a1e89b7144c403f9476c",
+            "bytes": 20904,
+            "remote_sha": "2b5f4dcaaf4a76954f70a1e89b7144c403f9476c"
+          },
+          {
+            "path": "tests/wasm/contract.mjs",
+            "mode": "100644",
+            "type": "blob",
+            "sha": "4fe9cfc4d47871e545d77c041312a2af682e514d",
+            "bytes": 9833,
+            "remote_sha": "4fe9cfc4d47871e545d77c041312a2af682e514d"
+          },
+          {
+            "path": "tests/wasm/hello.c",
+            "mode": "100644",
+            "type": "blob",
+            "sha": "651c2d3786bb93861068d7d76c7a5742914cbb41",
+            "bytes": 81,
+            "remote_sha": "651c2d3786bb93861068d7d76c7a5742914cbb41"
+          },
+          {
+            "path": "tests/wasm/integers.c",
+            "mode": "100644",
+            "type": "blob",
+            "sha": "5b8ffc47ef9fcccfc8218fe7f846b10b7417d6c5",
+            "bytes": 546,
+            "remote_sha": "5b8ffc47ef9fcccfc8218fe7f846b10b7417d6c5"
+          },
+          {
+            "path": "tests/wasm/multiple/include/value.h",
+            "mode": "100644",
+            "type": "blob",
+            "sha": "7767d048c23baab4b4f944a3c9fbf07a006d6f48",
+            "bytes": 116,
+            "remote_sha": "7767d048c23baab4b4f944a3c9fbf07a006d6f48"
+          },
+          {
+            "path": "tests/wasm/multiple/lib/value.c",
+            "mode": "100644",
+            "type": "blob",
+            "sha": "0d66cefd5656e2b78dc736c48502c61b575f0219",
+            "bytes": 95,
+            "remote_sha": "0d66cefd5656e2b78dc736c48502c61b575f0219"
+          },
+          {
+            "path": "tests/wasm/multiple/main.c",
+            "mode": "100644",
+            "type": "blob",
+            "sha": "91775bee45392ecb0974bf6b29a0d251bed0e0b2",
+            "bytes": 163,
+            "remote_sha": "91775bee45392ecb0974bf6b29a0d251bed0e0b2"
+          },
+          {
+            "path": "tests/wasm/node.mjs",
+            "mode": "100644",
+            "type": "blob",
+            "sha": "bc494b87b46ea62cdeb10b1ee2fa034117f4f5d1",
+            "bytes": 800,
+            "remote_sha": "bc494b87b46ea62cdeb10b1ee2fa034117f4f5d1"
+          },
+          {
+            "path": "wasm/ack.mjs",
+            "mode": "100644",
+            "type": "blob",
+            "sha": "2ffbb17989c422bb0470ee43b6d8818a787e9f20",
+            "bytes": 8397,
+            "remote_sha": "2ffbb17989c422bb0470ee43b6d8818a787e9f20"
+          },
+          {
+            "path": "wasm/runtime.mjs",
+            "mode": "100644",
+            "type": "blob",
+            "sha": "6e58de056b2fbd8c5673e9150a3b8fa39ee1579d",
+            "bytes": 9025,
+            "remote_sha": "6e58de056b2fbd8c5673e9150a3b8fa39ee1579d"
+          },
+          {
+            "path": "wasm/worker.mjs",
+            "mode": "100644",
+            "type": "blob",
+            "sha": "fab2fc53fffe5ecfa963df32df43ce7ed85354b2",
+            "bytes": 1176,
+            "remote_sha": "fab2fc53fffe5ecfa963df32df43ce7ed85354b2"
+          }
+        ],
+        "refs_changed": false,
+        "pull_request_created": false
+      }
+    },
+    {
+      "record": "publication-main-merge.json",
+      "details": {
+        "schema": 1,
+        "repository": "CrispStrobe/ack",
+        "method": "GitHub connector Git Data objects",
+        "local_commit": "becae1e132cbcbf0ffcc3d29c7cf4bc91b5e44de",
+        "parents": [
+          "ecf3e34c35c4e17247f95bc1c88c62d24e4131f1",
+          "d72de1561c585d98ce37255159b4bf6d9f20dab0"
+        ],
+        "base_tree": "17d5566388fc683787a023a3621b12b0c004a2fb",
+        "tree": "6f445c74cdb0c82a9f1ce43f61cd05f3f906bd4d",
+        "entries": [
+          {
+            "path": "mach/powerpc/ncg/mach.c",
+            "mode": "100644",
+            "type": "blob",
+            "sha": "b425db4bb9a83813b0e898682cc62f2646d30b93"
+          },
+          {
+            "path": "scripts/check-c-runtime.sh",
+            "mode": "100644",
+            "type": "blob",
+            "sha": "902c23c8a532962eb9470d2ac1cddac9699e2f09"
+          },
+          {
+            "path": "tests/ppc/large-frame.c",
+            "mode": "100644",
+            "type": "blob",
+            "sha": "928f78f9d6911af341e1743231ae00ef346e24ed"
+          }
+        ],
+        "remote_commit": "b967ff30ddcb0198a289469fcc6777cd079867f5",
+        "tree_identity_verified": true,
+        "ordered_parents_verified": true,
+        "commit_message": "Merge current main into the Wasm host pilot\n\nInclude upstream PowerPC frame repairs through d72de1561c585d98ce37255159b4bf6d9f20dab0 before combined qualification. Tree is identical to local merge becae1e132cbcbf0ffcc3d29c7cf4bc91b5e44de.",
+        "refs_changed": false
+      }
+    },
+    {
+      "record": "publication-sdk-fix.json",
+      "details": {
+        "schemaVersion": 1,
+        "localCommit": "ce5ec3f3900cb28cb0d7cf78bf5492ffe486376a",
+        "remoteCommit": "b77ff7ced4ed50523756b472a093e9db73615672",
+        "parentCommit": "b967ff30ddcb0198a289469fcc6777cd079867f5",
+        "verifiedIdenticalTree": "8a82daf886326204571ad21969e05f7dbba52861",
+        "files": [
+          {
+            "path": ".github/workflows/wasm.yml",
+            "verifiedBlob": "e731fb524d25e6eb6fce66eeb4dd615071004af8"
+          },
+          {
+            "path": "scripts/build-wasm.py",
+            "verifiedBlob": "f0ff0dd213f80139d4b57592bd4ff34f9deaa1cb"
+          },
+          {
+            "path": "tests/wasm/build.py",
+            "verifiedBlob": "8d64c8ab9d5518f863f57ef1751a750273ac9cc3"
+          }
+        ]
+      }
+    },
+    {
+      "record": "publication-archive-list.json",
+      "details": {
+        "schema": 1,
+        "repository": "CrispStrobe/ack",
+        "method": "GitHub connector Git Data objects",
+        "local_commit": "3edbdf529f49d112150be0601366cb54c4f37cd9",
+        "remote_commit": "603b3f410639a3bb4ccc59b13aa9ffb84776f6a6",
+        "parent_commit": "36f99a17cf099dddc87637f369a079c11eaa7a68",
+        "base_tree": "39ea52144dadb86b9a99694f23b0986fa7288ef3",
+        "tree": "0ea73a8352316cfca8dea615e210f4c29555a65a",
+        "tree_identity_verified": true,
+        "commit_metadata_readback_verified": true,
+        "commit_message": "build: preserve archive members with bounded Windows commands\n\nPass archive member paths through one member-list invocation to preserve colliding historical member names without exceeding Windows command limits.\n\nPublished tree 0ea73a8352316cfca8dea615e210f4c29555a65a is identical to local qualified commit 3edbdf529f49d112150be0601366cb54c4f37cd9.",
+        "blobs": [
+          {
+            "path": ".github/workflows/ccpp.yml",
+            "mode": "100644",
+            "type": "blob",
+            "sha": "a2f7a0ccb945f900052bd275b059249a6f388cc0",
+            "bytes": 8283,
+            "remote_sha": "a2f7a0ccb945f900052bd275b059249a6f388cc0"
+          },
+          {
+            "path": "build/ack.py",
+            "mode": "100644",
+            "type": "blob",
+            "sha": "75babd2c3b5956c8dc46d0c56af703fbcd9d2d09",
+            "bytes": 2942,
+            "remote_sha": "75babd2c3b5956c8dc46d0c56af703fbcd9d2d09"
+          },
+          {
+            "path": "tests/archiver/member-list.py",
+            "mode": "100644",
+            "type": "blob",
+            "sha": "dc3cf76751892c8f769c999950a6bc8923da6e99",
+            "bytes": 14010,
+            "remote_sha": "dc3cf76751892c8f769c999950a6bc8923da6e99"
+          },
+          {
+            "path": "util/arch/aal.1",
+            "mode": "100644",
+            "type": "blob",
+            "sha": "9722b9a1ce68421725b6d53f9c9837ad4c22f20e",
+            "bytes": 2937,
+            "remote_sha": "9722b9a1ce68421725b6d53f9c9837ad4c22f20e"
+          },
+          {
+            "path": "util/arch/archiver.c",
+            "mode": "100644",
+            "type": "blob",
+            "sha": "924277266b42f695d1f78fa4b50c4b38c3105ccd",
+            "bytes": 21544,
+            "remote_sha": "924277266b42f695d1f78fa4b50c4b38c3105ccd"
+          }
+        ],
+        "refs_changed": false,
+        "pull_request_created": false
+      }
+    }
+  ]
+}

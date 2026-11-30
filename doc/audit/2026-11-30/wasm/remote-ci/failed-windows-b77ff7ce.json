@@ -1,0 +1,45 @@
+{
+  "schema": 1,
+  "repository": "CrispStrobe/ack",
+  "source_commit": "b77ff7ced4ed50523756b472a093e9db73615672",
+  "source_tree": "8a82daf886326204571ad21969e05f7dbba52861",
+  "run_id": 46405685908,
+  "job_id": 141803489624,
+  "conclusion": "failure",
+  "failed_step": "build",
+  "reason": "Windows argument-list limit hit while creating the new z80bench libem archive.",
+  "failed_target": ".obj/mach/i80/libem/+lib_z80bench_lib/lib_z80bench.a",
+  "command_error": ".obj/staging/bin/aal: Argument list too long",
+  "ninja_exit_code": 126,
+  "workflow_exit_code": 2,
+  "actual_checkouts": [
+    {
+      "repository": "CrispStrobe/ack",
+      "commit": "60dda004ef9b21de235488fc7f02a146d1fc0c91",
+      "log_line": 550,
+      "tree": "8a82daf886326204571ad21969e05f7dbba52861",
+      "matches_candidate_tree": true
+    }
+  ],
+  "log": {
+    "run_id": 46405685908,
+    "job_id": 141803489624,
+    "name": "build-windows",
+    "conclusion": "failure",
+    "run_head_sha": "b77ff7ced4ed50523756b472a093e9db73615672",
+    "actual_checkouts": [
+      {
+        "repository": "CrispStrobe/ack",
+        "commit": "60dda004ef9b21de235488fc7f02a146d1fc0c91",
+        "log_line": 550,
+        "tree": "8a82daf886326204571ad21969e05f7dbba52861",
+        "matches_candidate_tree": true
+      }
+    ],
+    "file": "run-46405685908-job-141803489624-build-windows-failure.log.gz",
+    "bytes": 135652,
+    "sha256": "6636ec224a2ec9ad4651cdfc25dc8198aa6557af6609c2243e728636f7744293",
+    "decoded_utf8_bytes": 960056,
+    "decoded_utf8_sha256": "a60fb8dbce4401913d6ed98035c8bb15e6e94aba847aefb12ff144122018f1ca"
+  }
+}

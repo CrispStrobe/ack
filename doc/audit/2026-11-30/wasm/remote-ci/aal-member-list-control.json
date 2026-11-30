@@ -1,0 +1,105 @@
+{
+  "schemaVersion": 1,
+  "platform": "cpm",
+  "status": "passed",
+  "ackSha256": "05722a586ca21581a5cc85e971a65a31725c172be57eb93bb3132cbf38b04828",
+  "aalSha256": "9ac4e6713036267670bc022beee8a574b5d302edf4eeb942a054f0e1ed4e9602",
+  "controls": [
+    {
+      "name": "lf-811-members",
+      "status": "passed",
+      "listBytes": 92498
+    },
+    {
+      "name": "crlf-811-members",
+      "status": "passed",
+      "listBytes": 93309
+    },
+    {
+      "name": "unterminated-811-members",
+      "status": "passed",
+      "listBytes": 92497
+    },
+    {
+      "name": "64-member-batching-negative-control",
+      "status": "different-as-required",
+      "lostMembers": 2,
+      "canonicalSha256": "7920d2ad82c4d7920f19e19b6595116d6d44c8cf873b890e64c56b271c44fe31"
+    },
+    {
+      "name": "literal-spaces-and-apostrophe",
+      "status": "passed"
+    },
+    {
+      "name": "complete-library-rebuild-replaces-old-member",
+      "status": "passed"
+    },
+    {
+      "name": "empty-list",
+      "status": "rejected-before-archive-change"
+    },
+    {
+      "name": "empty-entry",
+      "status": "rejected-before-archive-change"
+    },
+    {
+      "name": "embedded-empty-entry",
+      "status": "rejected-before-archive-change"
+    },
+    {
+      "name": "nul-entry",
+      "status": "rejected-before-archive-change"
+    },
+    {
+      "name": "crlf-empty-entry",
+      "status": "rejected-before-archive-change"
+    },
+    {
+      "name": "missing-list",
+      "status": "rejected-before-archive-change"
+    },
+    {
+      "name": "extra-list-operand",
+      "status": "rejected-before-archive-change"
+    },
+    {
+      "name": "missing-member-legacy-parity",
+      "status": "passed",
+      "exitCode": 0
+    },
+    {
+      "name": "linked-symbol-selection",
+      "status": "passed",
+      "artifactSha256": "48167cfc3172e247a4a8da4eb7f9ec860b68439e1b015d61f9e94dcd4c14eb1e",
+      "bytes": 5734
+    }
+  ],
+  "largeArchive": {
+    "memberCount": 811,
+    "unboundedCommandCharacters": 92577,
+    "memberListCommandCharacters": 94,
+    "canonicalSha256": "844a6ac93915c0762de63913e66430d23530d00b56b1f7c3599624ddfb86e870",
+    "canonicalBytes": 242540,
+    "symbolIndexSha256": "d1f84a5d50b34ec9026c43df369a0fab2fd698ff96afca4f3b9fc37aed3d95ea",
+    "duplicateNamesRetained": true,
+    "truncatedNameCollisionsRetained": true
+  },
+  "execution": {
+    "status": "passed",
+    "runnerSha256": "847302fabd230d79c9cfdb9a227fcf3cab724014aef2a62a8f4134d6cbf33c45",
+    "cells": [
+      {
+        "artifact": "direct-program",
+        "exitCode": 0,
+        "stdout": "aal member list ok\n",
+        "stderr": ""
+      },
+      {
+        "artifact": "response-program",
+        "exitCode": 0,
+        "stdout": "aal member list ok\n",
+        "stderr": ""
+      }
+    ]
+  }
+}

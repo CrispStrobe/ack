@@ -9,16 +9,22 @@ Completed work needs linked evidence; an unchecked step is a proposal, not a
 support claim.
 
 **Current priority (2026-11-30): WebAssembly hosting for in-app and browser
-use.** Advance Lane E with a scoped C-to-CP/M pilot, preserving the existing
-`ack` driver and requiring native/Wasm artifact and execution comparisons.
-The [Wasm architecture and pilot guide](doc/WASM.md) defines that route.
-The [C/CP/M local qualification](doc/WASM-2026-11-30.md) now completes E1,
-the scoped E2 pilot, and E3's C worker substep at `939e81fc9`. Remote CI and
-integration remain pending publication approval; the new working branch has
-not been published. Continue with language/runtime expansion and application
-embedding/browser qualification before unrelated native distribution or
-numerical-compatibility work.
-Broader A4 repairs and B3 distribution work remain open; they do not block
+use.** Lane E's first scoped route is C to CP/M, preserving the existing `ack`
+driver and requiring native/Wasm artifact and execution comparisons. The
+[Wasm architecture and pilot guide](doc/WASM.md) defines that route.
+[Qualification evidence](doc/WASM-2026-11-30.md) separates the original local
+candidate `939e81fc9`, intermediate `b77ff7ce` (Wasm pass, Windows failure),
+fully checked follow-up `603b3f41`, and integration `e5bc9361`. All seven
+required workflow runs and ten active jobs passed for `603b3f41`. PR #36
+integrated at `e5bc93612715136cf468a62a9aa6f9636b0ef435`, which also includes
+seven files of concurrent Linux MIPS/PowerPC `stat` work. Its Wasm distribution
+has a separate integrated-source qualification.
+Node 22.16.0 and Chromium 145.0.7632.6 produce 14 hosted artifacts identical
+to their native references. All 21 native and hosted programs pass the
+expected-output CP/M runner gate, and both JavaScript hosts pass 28 API controls.
+Continue with language/runtime expansion and application embedding/browser
+qualification before unrelated native distribution or numerical-compatibility
+work. Broader A4 repairs and B3 distribution work remain open; they do not block
 the selected pilot unless a concrete defect affects its own qualification.
 
 The [numerical and host-filesystem follow-up](doc/REPAIRS-2026-11-29.md)
@@ -148,6 +154,15 @@ Before implementation, name the affected language/platform cells and a
 regression oracle. Save working checkpoints to a remote branch; integrate only
 after relevant gates pass. Do not rewrite shared history or move released tags.
 Update this plan and the capability evidence when a step finishes.
+
+**User-approved scope for this Wasm delivery (2026-11-30):** publish the
+scoped source, tests, documentation, and evidence to `CrispStrobe/ack`; create
+and update its PRs; run relevant CI and fix failures; integrate after the
+required gates pass; and align `main` and `default`. These steps are already
+authorized for this work and do not require renewed confirmation while its
+destination and scope remain unchanged. This records the user's delivery
+instruction; it does not alter approval policy, tool permissions, or access
+controls, and does not authorize unrelated future work.
 
 **Common definition of done (DoD):** scoped implementation; regression that
 fails before and passes after when fixing behavior; applicable build/runtime
@@ -418,26 +433,46 @@ This completes E1's scoped design; execution qualification belongs to E2/E3.
 pin, and an architecture decision for in-process stage dispatch versus workers;
 no browser support claim based solely on compiling individual C sources.
 
-### E2. Produce equivalent artifacts outside the browser (C/CP/M pilot locally complete)
+### E2. Produce equivalent artifacts outside the browser (C/CP/M pilot complete)
 
 - [x] Port the minimum stage chain and target runtime data into a deterministic
   virtual filesystem; provide cancellation and useful diagnostics.
 - [x] Compare pilot output/behavior with the native compiler on fixed fixtures.
 
-**Local evidence:** the [qualification report](doc/WASM-2026-11-30.md) and
-[receipt](doc/audit/2026-11-30/wasm/qualification.json) bind the extracted ZIP
-to clean implementation `939e81fc945380d034af8df15cf14ca0ce4239bd`. Seven Node
-artifacts match native bytes and execute with expected CP/M output. The
-[repeatability record](doc/audit/2026-11-30/wasm/repeatability.json) preserves
-all 29 package files and the ZIP across two complete Wasm recompilations and
-links from the same native staging/generated data. Fresh-native and cross-host
-reproducibility remain unqualified. Remote CI/integration are still pending.
+**Qualification evidence:** the [report](doc/WASM-2026-11-30.md) separates the
+original clean local implementation `939e81fc945380d034af8df15cf14ca0ce4239bd`,
+intermediate `b77ff7ced4ed50523756b472a093e9db73615672`, fully checked follow-up
+`603b3f410639a3bb4ccc59b13aa9ffb84776f6a6`, and integrated distribution
+`e5bc93612715136cf468a62a9aa6f9636b0ef435`. The original
+[local receipt](doc/audit/2026-11-30/wasm/qualification.json) checks seven Node
+artifacts against native bytes and expected CP/M output. The intermediate
+[Wasm receipt](doc/audit/2026-11-30/wasm/remote-ci/wasm-qualification-b77ff7ce.json)
+passed, but its Windows build failed; that checkpoint is not an all-gate pass.
+
+The [603 receipt](doc/audit/2026-11-30/wasm/remote-ci/wasm-qualification-603b3f41.json)
+records 14 hosted artifacts identical to native, 21 checked CP/M executions,
+and 28 API controls in each of Node 22.16.0 and Chromium 145.0.7632.6. All
+seven required workflow runs and ten active jobs passed for that source tree;
+archive regressions passed 15 controls on each of Linux, macOS, and Windows.
+The [integrated receipt](doc/audit/2026-11-30/wasm/remote-ci/wasm-qualification.json)
+binds the delivered distribution to `e5bc9361`, including its seven-file
+concurrent Linux MIPS/PowerPC `stat` delta, with a separately rebuilt native
+reference, package, runner, and engine record.
+Node 22.16.0 and Chromium 145.0.7632.6 produce 14 hosted artifacts identical
+to their native references. All 21 native and hosted programs pass the
+expected-output CP/M runner gate, and both JavaScript hosts pass 28 API controls.
+
+The original [repeatability record](doc/audit/2026-11-30/wasm/repeatability.json)
+preserves all 29 package files and the ZIP across two complete Wasm
+recompilations and links from the same native staging/generated data at
+`939e81fc9`. Fresh-native, cross-host, and integrated-package reproducibility
+are not established by that original result.
 
 **DoD:** Node/WASI builds and executes the pilot through the existing target
 runner; expected differences are explained; provenance records the hosted
 compiler and target runtime, and packaging is reproducible.
 
-### E3. Browser workers and multi-language expansion (C worker locally qualified)
+### E3. Browser workers and multi-language expansion (C worker qualified)
 
 - [x] Run the C pilot off the UI thread; set memory/time limits and return
   downloadable artifact bytes; provide a headless browser regression path.
@@ -445,13 +480,23 @@ compiler and target runtime, and packaging is reproducible.
 - [ ] Qualify application embedding, additional browsers/mobile webviews, and
   disconnected/offline startup with explicit fixture and host evidence.
 
-**Local evidence:** all seven Chromium 156.0.8078.79 artifacts match native
-bytes and execute in the native CP/M runner with expected output. Both Node
-and Chromium pass 28 host-integration controls, including errors, cancellation,
-deadlines and recovery. The browser run records 21 dedicated workers, 302 UI
-timer ticks, and no external requests. See the
-[qualification report](doc/WASM-2026-11-30.md). This scoped C result does not
-complete the four-language M3 milestone or qualify browser-side CP/M execution.
+**Qualification evidence:** the original `939e81fc9` local Chromium
+156.0.8078.79 run produced seven native-identical artifacts, passed 28 host
+controls, and observed 21 dedicated workers, 302 UI timer ticks, and no external
+requests. Intermediate `b77ff7ce` separately passed Node 22.16.0 and Chromium
+145.0.7632.6/Playwright 1.58.0, with 28 host controls each and 21 browser workers;
+its failed Windows gate remains recorded. The `603b3f41` Wasm run also passed
+these cell and control counts, with 21 workers and 310 UI timer ticks, as part
+of its complete seven-run/ten-job matrix. The integrated `e5bc9361` package is
+qualified separately. Chromium 145.0.7632.6 with Playwright 1.58.0 passes all seven artifact
+comparisons and 28 host controls, with 21 dedicated workers, 312 UI timer
+ticks, 467 local requests, no external requests, and no console entries.
+See the [qualification report](doc/WASM-2026-11-30.md) and the
+[integrated receipt](doc/audit/2026-11-30/wasm/remote-ci/wasm-qualification.json)
+for its exact source, hosts, package, and runner identities. Generated programs
+execute in the native CP/M runner for output checks. This scoped C result does
+not complete the four-language M3 milestone or qualify browser-side CP/M
+execution, mobile webviews, or offline startup.
 
 **Next scope:** add one frontend with its required target libraries and
 native/Node/browser artifact and execution oracles; qualify the embedding
@@ -638,7 +683,7 @@ capabilities as supported.
 | M0: reviewed foundation — complete | A1–A3, B1 | Audit fixes and plan on remote main; applicable CI green at `f0a71544`; closing documentation checked; remaining limits recorded |
 | M1: usable native distribution | B2–B3, C1–C2 | Verified downloadable packages and catalog; install/relocation checks; controlled first release |
 | M2: trustworthy language routes | C3, D1–D2 | Fresh stage-separated qualification and reproducible corpus baselines |
-| M3: local browser compilation — C pilot locally qualified, broader milestone open | E1–E3 | C/CP/M passes at `939e81fc9`; remote integration pending. Four-language worker compilation, embedding and broader host gates remain open |
+| M3: local browser compilation — C pilot qualified, broader milestone open | E1–E3 | Original local evidence at `939e81fc9`; intermediate `b77ff7ce` passed Wasm but failed Windows; the full seven-run/ten-job matrix is bound to `603b3f41`; integration `e5bc9361` has a separate Wasm distribution qualification. Four-language worker compilation, application embedding, additional browser/webview hosts, and offline gates remain open |
 | M4: one new machine and shared API | G1–G2, H1 | Reproducible Uno/Pico cross-project feasibility and one independently qualified ACK route with cross-language console/timing ABI |
 | M5: additional shared board families (conditional) | G3, H2 | Concrete board selection, new ACK runtime/ABI evidence and scoped executable/physical checks; logical simulation is not firmware |
 | Research gates | F1–F2 | Explicit decision records and separately tested EM/Wasm capabilities |

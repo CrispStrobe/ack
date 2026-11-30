@@ -1,0 +1,67 @@
+{
+  "schemaVersion": 1,
+  "status": "passed",
+  "sourceRevision": "b77ff7ced4ed50523756b472a093e9db73615672",
+  "sourceTreeSha256": "59d42b519b4a06a073bde6102c1a0bc1f6c958aa034c6a633674f31602e7fd92",
+  "sourceFileCount": 7644,
+  "sourceDirty": false,
+  "innerZip": {
+    "path": ".obj/wasm/remote-ci/wasm-ci-b77ff7ce/wasm/ack-wasm-cpm.zip",
+    "bytes": 599842,
+    "sha256": "39597de0f2cced029529627d40af3b0ea5b8b9b144cb7c030a7163e7221bc064"
+  },
+  "packageFiles": 29,
+  "packageBytes": 1966276,
+  "manifestSha256": "2f2546c70e60019167b2c7036a87291b53660f8624b971f6d6c2c4da0ce1dc90",
+  "packageInventorySha256": "61ae2380f3ab61d8b63a4d170efa359e3f6290561075b45d32c185dff9a43e67",
+  "virtualFiles": 38,
+  "nativeCells": 7,
+  "nodeCells": 7,
+  "chromiumCells": 7,
+  "artifactHashesVerified": 21,
+  "hostedArtifactsIdenticalToNative": 14,
+  "recordedTargetExecutionsVerified": 21,
+  "hostControlsVerified": 56,
+  "negativeOracleControlsVerified": 2,
+  "localTargetExecutionsPassed": 21,
+  "node": {
+    "name": "node",
+    "version": "v22.16.0",
+    "platform": "linux",
+    "arch": "x64"
+  },
+  "browser": {
+    "engine": {
+      "name": "chromium",
+      "version": "145.0.7632.6",
+      "playwrightVersion": "1.58.0"
+    },
+    "workers": 21,
+    "mainThreadTimerTicks": 446,
+    "localRequests": 467,
+    "externalRequests": 0,
+    "consoleEntries": 0,
+    "offlineModeTested": false
+  },
+  "verificationReceipt": {
+    "path": ".obj/wasm/remote-ci/artifact-verification.json",
+    "bytes": 64980,
+    "sha256": "4671d770485afaa53817556b9ac71d13f9c2d6df3ff2aa04bb740b293773712c"
+  },
+  "localRunner": {
+    "path": ".obj/wasm/native/plat/cpm/emu/+emu/emu",
+    "bytes": 112840,
+    "sha256": "847302fabd230d79c9cfdb9a227fcf3cab724014aef2a62a8f4134d6cbf33c45"
+  },
+  "ciRunner": {
+    "path": "/home/runner/work/ack/ack/.obj/wasm/native/plat/cpm/emu/+emu/emu",
+    "sha256": "ba78239b0ed66d6ce495437ce419210e19a1afeabf6874c77e245b4e33eeed1c"
+  },
+  "sameRunnerBytesAsCI": false,
+  "limitations": [
+    "No JavaScript host suite rerun; detailed downloaded outcomes verified",
+    "Downloaded CI native tool/runner binaries not included; their claimed inventory is checked internally",
+    "Independent local execution uses its separately identified retained emulator",
+    "No cross-host binary reproducibility or additional language/browser/offline qualification"
+  ]
+}

@@ -1,0 +1,72 @@
+{
+  "schemaVersion": 1,
+  "status": "passed",
+  "sourceRevision": "603b3f410639a3bb4ccc59b13aa9ffb84776f6a6",
+  "sourceTreeSha256": "029cc512001a4dcc03ea6c0e41e9183281c5734480907b3f70dd6afa273f82c1",
+  "sourceFileCount": 7649,
+  "sourceDirty": false,
+  "innerZip": {
+    "path": ".obj/wasm/remote-ci/wasm-ci-603b3f41/wasm/ack-wasm-cpm.zip",
+    "bytes": 600043,
+    "sha256": "5dbf0033ef84e021c83a102df089ca4f044cadca058da7cc7f49c85329072bdf"
+  },
+  "packageFiles": 29,
+  "packageBytes": 1965982,
+  "manifestSha256": "184af9436d7f581516b7ae0c21608a847a9eb7ceeb467e5386d20047e9bf3617",
+  "packageInventorySha256": "e0228df36b52fa690d5a1ec9f95c904fc3751b50b12081bb62781aed9d95ac2b",
+  "virtualFiles": 38,
+  "nativeCells": 7,
+  "nodeCells": 7,
+  "chromiumCells": 7,
+  "artifactHashesVerified": 21,
+  "hostedArtifactsIdenticalToNative": 14,
+  "recordedTargetExecutionsVerified": 21,
+  "hostControlsVerified": 56,
+  "negativeOracleControlsVerified": 2,
+  "localTargetExecutionsPassed": 21,
+  "node": {
+    "name": "node",
+    "version": "v22.16.0",
+    "platform": "linux",
+    "arch": "x64"
+  },
+  "browser": {
+    "engine": {
+      "name": "chromium",
+      "version": "145.0.7632.6",
+      "playwrightVersion": "1.58.0"
+    },
+    "workers": 21,
+    "mainThreadTimerTicks": 310,
+    "localRequests": 467,
+    "externalRequests": 0,
+    "consoleEntries": 0,
+    "offlineModeTested": false
+  },
+  "verificationReceipt": {
+    "path": ".obj/wasm/remote-ci/artifact-verification-603b3f41.json",
+    "bytes": 65720,
+    "sha256": "f8ad47fb0ab5ae164137b3ffecf960f57749c407a0cc49d06e48fe74286fb772"
+  },
+  "deliveryCopy": {
+    "path": "/workspace/scratch/bab08c7d4173/ack-wasm-cpm-603b3f41.zip",
+    "bytes": 600043,
+    "sha256": "5dbf0033ef84e021c83a102df089ca4f044cadca058da7cc7f49c85329072bdf"
+  },
+  "localRunner": {
+    "path": ".obj/wasm/native/plat/cpm/emu/+emu/emu",
+    "bytes": 112840,
+    "sha256": "847302fabd230d79c9cfdb9a227fcf3cab724014aef2a62a8f4134d6cbf33c45"
+  },
+  "ciRunner": {
+    "path": "/home/runner/work/ack/ack/.obj/wasm/native/plat/cpm/emu/+emu/emu",
+    "sha256": "ba78239b0ed66d6ce495437ce419210e19a1afeabf6874c77e245b4e33eeed1c"
+  },
+  "sameRunnerBytesAsCI": false,
+  "limitations": [
+    "No JavaScript host suite rerun; detailed downloaded outcomes verified",
+    "Downloaded CI native tool/runner binaries not included; their claimed inventory is checked internally",
+    "Independent local execution uses its separately identified retained emulator",
+    "No cross-host binary reproducibility or additional language/browser/offline qualification"
+  ]
+}
