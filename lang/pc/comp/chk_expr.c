@@ -551,7 +551,11 @@ static int ChkBinOper(struct node *expp)
 		else if (tpr == emptyset_type)
 			right->nd_type = tpl;
 
-		if (expp->nd_type == emptyset_type)
+		if (expp->nd_type == emptyset_type ||
+		    ((expp->nd_type->tp_flags & T_SETCONST) &&
+		     !(tpr->tp_flags & T_SETCONST) &&
+		     (expp->nd_symb == '+' || expp->nd_symb == '-' ||
+		      expp->nd_symb == '*')))
 			expp->nd_type = tpr;
 		if (left->nd_class == Set && right->nd_class == Set)
 			cstset(expp);
@@ -620,6 +624,7 @@ static int ChkElement(struct node *expp, struct type **tp,
 		*tp = set_type(expp->nd_type, 0);
 		if (*tp == error_type)
 			return 0;
+		(*tp)->tp_flags |= T_SETCONST;
 		size = (*tp)->tp_size * (sizeof(arith) / word_size);
 		*set = (arith *) calloc(size, 1);
 	}
@@ -835,6 +840,19 @@ getarg(struct node **argp, int bases, int varaccess, struct node *name,
 		else
 			return 0;
 	}
+	else if (varaccess == 2)
+	{
+		/* Standard procedures taking a file-variable (ISO 6.6.5.2)
+		 * or pointer variable-access (new, ISO 6.6.5.3) are not
+		 * subject to the user VAR-parameter packed-component ban.
+		 */
+		if (!ChkVariable(left))
+		{
+			MarkUsed(left);
+			return 0;
+		}
+		MarkDef(left, D_SET, 1);
+	}
 	else if (varaccess)
 	{
 		if (!ChkVarPar(left, name))
@@ -899,7 +917,7 @@ static int ChkProcCall(struct node *expp)
 	 */
 	for (param = ParamList(left->nd_type) ; param; param = param->next)
 	{
-		if (!(left = getarg(&expp, 0, (int) IsVarParam(param), name,
+		if (!(left = getarg(&expp, 0, IsVarParam(param) ? 1 : 0, name,
 				TypeOfParam(param))))
 			return 0;
 
@@ -1141,7 +1159,7 @@ static int ChkStandard(struct node *expp, struct node *left)
 		}
 		else
 		{
-			if (!(left = getarg(&arg, T_FILE, 1, name, NULLTYPE )))
+			if (!(left = getarg(&arg, T_FILE, 2, name, NULLTYPE )))
 				return 0;
 			if ((req == R_PAGE || req == R_EOLN) && left->nd_type != text_type)
 			{
@@ -1155,7 +1173,7 @@ static int ChkStandard(struct node *expp, struct node *left)
 	case R_REWRITE:
 	case R_PUT:
 	case R_RESET:
-		if (!(left = getarg(&arg, T_FILE, 1, name, NULLTYPE )))
+		if (!(left = getarg(&arg, T_FILE, 2, name, NULLTYPE )))
 			return 0;
 		expp->nd_type = NULLTYPE;
 		break;
@@ -1217,7 +1235,7 @@ static int ChkStandard(struct node *expp, struct node *left)
 
 	case R_NEW:
 	case R_DISPOSE:
-		if (!(left = getarg(&arg, T_POINTER, 1, name, NULLTYPE )))
+		if (!(left = getarg(&arg, T_POINTER, req == R_NEW ? 2 : 0, name, NULLTYPE )))
 			return 0;
 		if (arg->nd_right)
 		{

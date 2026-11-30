@@ -74,11 +74,15 @@ int TstCompat(struct type *tp1, struct type *tp2)
 		return tp1 == tp2 || tp1 == nil_type || tp2 == nil_type;
 
 	/* clause c */
-	/* if both types are sets then both must be packed or not */
+	/* if both types are sets then both must be packed or not,
+	 * except a set-constructor denotes a canonical set compatible
+	 * with both packed and unpacked set types (ISO 7185 6.7.1).
+	 */
 	if( tp1->tp_fund & T_SET && tp2->tp_fund & T_SET )	{
 		if( tp1 == emptyset_type || tp2 == emptyset_type )
 			return 1;
-		if( IsPacked(tp1) != IsPacked(tp2) )
+		if( IsPacked(tp1) != IsPacked(tp2) &&
+		    !((tp1->tp_flags | tp2->tp_flags) & T_SETCONST) )
 			return 0;
 		if( TstCompat(ElementType(tp1), ElementType(tp2)) )	{
 			/*

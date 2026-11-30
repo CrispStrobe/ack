@@ -656,6 +656,14 @@ RecordType(struct type** ptp; unsigned short packed;)
                 size = 1;
             }
             *ptp = standard_type(T_RECORD, xalign, size);
+            if (word_size % (*ptp)->tp_psize != 0)
+            {
+                /* EM loi/sti require size to divide or be a multiple of word_size. */
+                (*ptp)->tp_psize = (*ptp)->tp_size;
+                (*ptp)->tp_palign = word_align;
+            }
+            else if ((*ptp)->tp_palign < (*ptp)->tp_psize)
+                (*ptp)->tp_palign = (*ptp)->tp_psize;
             (*ptp)->rec_scope = scope;
             (*ptp)->rec_sel = sel;
             (*ptp)->tp_flags |= packed;

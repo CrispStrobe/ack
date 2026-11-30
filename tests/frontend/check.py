@@ -44,6 +44,7 @@ def main():
             (ROOT / "lang/basic/test/test40.bas", [], "ACK BASIC large DATA ok"),
             (ROOT / "lang/basic/test/test41.bas", [], "ACK BASIC goto/gosub/clear ok"),
             (ROOT / "tests/frontend/sets.p", [], "ACK Pascal sets ok"),
+            (ROOT / "tests/frontend/iso7185.p", [], "ACK Pascal ISO 7185 ok"),
         ]
         for flags in ([], ["-O6"]):
             for source, language, expected in cases:
@@ -165,6 +166,17 @@ def main():
             ("const-for-var",
              "program p(output); const c = 1; var n: integer; begin for c := 1 to 10 do n := c end.\n",
              "can't access a value"),
+            ("packed-vs-unpacked-set",
+             "program p(output); var a: set of boolean; b: packed set of boolean; "
+             "begin a := [true]; b := [true]; if a >= b then writeln end.\n",
+             "incompatible types"),
+            ("const-var-param",
+             "program p(output); const c = 1; procedure q(var x: integer); begin x := 2 end; "
+             "begin q(c) end.\n",
+             "can't access a value"),
+            ("new-nil",
+             "program p(output); begin new(nil) end.\n",
+             "variable-access expected"),
         ]
         for name, program, diagnostic in bad_pascal:
             bad_src = tmp / ("bad-pc-" + name + ".p")

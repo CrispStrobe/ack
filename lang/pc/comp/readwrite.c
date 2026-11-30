@@ -369,9 +369,14 @@ static void CodeRead(struct node *file, struct node *arg)
 		C_cal("_wdw");
 		C_asp(pointer_size);
 		C_lfr(pointer_size);
-		RangeCheck(arg->nd_type, file->nd_type->next);
 
-		C_loi(file->nd_type->next->tp_psize);
+		{
+			arith sz = file->nd_type->next->tp_psize;
+			if (sz % word_size != 0 && word_size % sz != 0)
+				sz = file->nd_type->next->tp_size;
+			C_loi(sz);
+		}
+		RangeCheck(arg->nd_type, file->nd_type->next);
 		if( tp == real_type ) {
 		    if( BaseType(file->nd_type->next) == int_type ||
 			BaseType(file->nd_type->next) == long_type )
@@ -462,16 +467,38 @@ static void CodeWrite(struct node *file, struct node *arg)
 		C_asp(nbpars);
 	}
 	else	{
+		arith sz = file->nd_type->next->tp_psize;
+
 		if( file->nd_type->next == real_type && tp == int_type )
 			Int2Real(int_size);
 		else if( file->nd_type->next == real_type && tp == long_type )
 			Int2Real(long_size);
 
-		CodeDAddress(file);
-		C_cal("_wdw");
-		C_asp(pointer_size);
-		C_lfr(pointer_size);
-		C_sti(file->nd_type->next->tp_psize);
+		if( tp->tp_fund & (T_ARRAY | T_RECORD | T_STRINGCONST) )	{
+			/* CodePExpr pushed the address of the composite value. */
+			if( sz < word_size && word_size % sz == 0 )	{
+				C_loi(sz);
+				CodeDAddress(file);
+				C_cal("_wdw");
+				C_asp(pointer_size);
+				C_lfr(pointer_size);
+				C_sti(sz);
+			}
+			else	{
+				CodeDAddress(file);
+				C_cal("_wdw");
+				C_asp(pointer_size);
+				C_lfr(pointer_size);
+				C_blm(file->nd_type->next->tp_size);
+			}
+		}
+		else	{
+			CodeDAddress(file);
+			C_cal("_wdw");
+			C_asp(pointer_size);
+			C_lfr(pointer_size);
+			C_sti(sz);
+		}
 
 		C_cal("_put");
 		C_asp(pointer_size);
