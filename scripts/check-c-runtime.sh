@@ -58,6 +58,17 @@ for platform in linux386 linux68k; do
     fi
 done
 
+# MIPS floating conversion patterns are compile-only, but they must exist.
+directory="$output/linuxmips/float-conversions"
+mkdir -p "$directory"
+if ! timeout 60s "$ACK" -mlinuxmips -ansi -c \
+        -o "$directory/float-conversions.o" tests/mips/float-conversions.c \
+        >"$directory/float-conversions.compile.log" 2>&1; then
+    cat "$directory/float-conversions.compile.log"
+    echo "FAIL: MIPS double/float conversion patterns"
+    failed=1
+fi
+
 # Header expressions must also be valid under the real target type model.
 # These checks only produce objects, including on the two 16-bit routes.
 for platform in linux386 linux68k msdos86 cpm; do
