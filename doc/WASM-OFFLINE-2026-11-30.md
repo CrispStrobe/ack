@@ -8,8 +8,9 @@ in the browser or generate WebAssembly application output.
 Delivery and current required CI are tracked in
 [PR #55](https://github.com/CrispStrobe/ack/pull/55). The first implementation
 checkpoint is `29e861f874c2f5764bea75b07588c0c6d31c784d`. Qualification is in
-progress; individual earlier passes must not be relabeled as final integration
-evidence. The previous [four-language report](WASM-LANGUAGES-2026-11-30.md)
+progress: the local desktop checks below pass, while the pinned CI WebKit
+gate still requires repair. Individual earlier passes must not be relabeled as
+final integration evidence. The previous [four-language report](WASM-LANGUAGES-2026-11-30.md)
 retains its own source and package boundaries.
 
 ## Reconciliation before implementation
@@ -32,6 +33,12 @@ previous #52 merge watcher is paused while this combined continuation is
 active, to avoid competing edits. GitHub's repository-native auto-merge setting
 is disabled. Integration remains conditional on successful applicable checks,
 followed by a non-forced fast-forward of `default` where ancestry permits.
+
+Main subsequently merged the reviewed #53 and #54 branches as `606b1f26` and
+`86402bb1`. Both original changes and both review repairs are already ancestors
+of this continuation. A merge-tree check of main `86402bb1` with candidate
+`987dd0ae` produces exactly the candidate's tree, so this reconciliation changes
+ancestry only. The independently opened C99 math PR #56 remains a separate lane.
 
 ## Offline package and API
 
@@ -112,6 +119,69 @@ Receipts distinguish a pass, a failure, a missing prerequisite, and an untested
 host. Desktop Playwright WebKit is not Safari, iOS, or an embedded webview.
 Mobile devices, arbitrary browser/OS storage eviction, first-ever startup
 without a prior installation, and `file:` URLs remain outside this scope.
+
+## Recorded local qualification
+
+The clean local build is bound to commit
+`987dd0ae17e822c0c008e650fd22dc87b67a7a66`, with 7,998 source files and inventory
+SHA-256 `f96ea3bed048f56b1ef7c981144aa9ffefa5a917ffaea3e61beae9d794c66759`.
+The [retained evidence](audit/2026-11-30/wasm-offline/local-987dd0ae/)
+preserves its source inventory, package, receipts, logs and compiled artifacts.
+The package has 39 files totaling 3,052,787 bytes and 68 virtual target files.
+Its manifest SHA-256 is
+`58337dce3deb569d8f01f8ac3a0903e8f7eef4706a1259e849c680e767881526`.
+The retained ZIP is 960,460 bytes, SHA-256
+`58831d41b4d1f8108049a2f7d1c229a64b89cbc38e1b45f5e372372e824690a4`.
+
+| Check | Local result | Evidence boundary |
+| --- | --- | --- |
+| Native, Node and Chromium compiler API | 29 cells per host; 87 exact-output CP/M executions; 58 hosted/native byte comparisons; 62 controls per JavaScript host | Clean `987dd0ae`; Node 22.16.0 and Chromium 156.0.8078.79 |
+| Actual Wasm Pascal frontend | 3 controls passed: rejected wide variant range, accepted small range, diagnosed UTF-8 BOM | Frontend-to-EM checks; no additional complete target claim |
+| Online editor embedding | 7 native-identical downloads and 4 controls per engine | Chromium 156.0.8078.79, Firefox 153.0, WebKit 26.5; Playwright 1.62.0 |
+| Cold offline editor | 7 native-identical downloads and 9 controls per engine | Same three local engines; fresh browser process, stopped origin and failed uncached navigation |
+| Offline update lifecycle, initial harness | Chromium and WebKit passed; Firefox failed a status expectation | Original clean-source receipt retained unchanged |
+| Offline update lifecycle, refined harness | 3 controls and 2 native-identical C artifacts per engine | Same immutable compiler package, with one explicitly recorded harness-only source delta |
+| CP/M file operations and optimizer output | 18 CP/M controls and 4 optimizer input/output cells passed | Local native tools; receipts retain their tool and input hashes |
+
+All cold-offline runs observe exactly 39 cached package files, preserve an
+unrelated cache, and leave the package cache unchanged after compilation.
+Each starts nine dedicated compiler workers only after the browser restart.
+No forbidden network requests or unhandled page errors were observed.
+The 42 online/offline editor downloads and six lifecycle artifacts are compared
+with native output-qualified bytes; they are not 48 additional program executions.
+
+The initial Firefox lifecycle failure followed a deliberately inconsistent
+worker deployment. Repair restored package A, but a same-version replacement
+could remain waiting and return `update-ready`. The refined assertion accepts
+`ready` or `update-ready` only when the returned manifest, active worker and
+controlling worker all identify A, any waiting worker also identifies A, and
+the complete cache is byte-identical to A. A reported `update-ready` additionally
+requires that matching waiting worker. The three refined runs all observed
+`ready`; the original failure remains the evidence for the other transition.
+The exact patch, reviewed-delta runner and receipts are retained separately in
+[the lifecycle correction record](audit/2026-11-30/wasm-offline/local-987dd0ae/lifecycle-harness-correction/summary.json).
+
+## CI checkpoint and remaining gate
+
+The earlier `29e861f8` CI attempt failed Firefox navigation when Playwright's
+synthetic offline switch was enabled. The physical-origin shutdown gate now
+avoids that framework-specific emulation while requiring a refused TCP
+connection, a failed uncached navigation and no external requests.
+
+[Wasm run 46466396137](https://github.com/CrispStrobe/ack/actions/runs/46466396137)
+at `987dd0ae` passed the Pascal controls, core compiler/API suite, all three
+online editor engines, and Chromium/Firefox cold-offline and lifecycle checks.
+It then failed WebKit 26.0 with Playwright 1.58.0: the editor reported a successful
+save but an immediate offline-status query did not report ready. The failure
+occurred before WebKit's cold restart; no CI WebKit offline pass is claimed.
+The downloaded artifact digest is
+`796803f8c327d45151a02628b90ca0e7a382c501cbc61921d78a0cf2bf84ef5b`.
+The [retained CI failure receipt](audit/2026-11-30/wasm-offline/ci-987dd0ae/)
+keeps this result separate from the newer local WebKit's pass.
+
+Required native/runtime/matrix CI and final integration remain tracked in
+[PR #55](https://github.com/CrispStrobe/ack/pull/55). A successful local run,
+skipped duplicate job or queued workflow is not an all-green merge result.
 
 ## Review repairs required for integration
 

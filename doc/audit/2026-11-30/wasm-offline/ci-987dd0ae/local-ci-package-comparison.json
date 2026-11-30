@@ -1,0 +1,901 @@
+{
+  "schemaVersion": 1,
+  "status": "passed",
+  "purpose": "Compare exact987 CI and local packages while diagnosing the CI WebKit offline readiness failure; this is byte comparison evidence, not a replacement qualification.",
+  "ci": {
+    "packagePath": "/tmp/ack-wasm-ci-987dd0ae/wasm/package",
+    "source": {
+      "changedPaths": [],
+      "dirty": false,
+      "repository": "https://github.com/CrispStrobe/ack",
+      "revision": "987dd0ae17e822c0c008e650fd22dc87b67a7a66",
+      "sourceFileCount": 7998,
+      "sourceTreeSha256": "f96ea3bed048f56b1ef7c981144aa9ffefa5a917ffaea3e61beae9d794c66759"
+    },
+    "manifest": {
+      "bytes": 26191,
+      "sha256": "3263cb4da74784e751149a4ad73acd9458372ef0e124e57984a37c6ccd42ab39"
+    }
+  },
+  "local": {
+    "packagePath": "/tmp/ack-wasm-continuation-ce4696/.obj/wasm/extracted",
+    "source": {
+      "changedPaths": [],
+      "dirty": false,
+      "repository": "https://github.com/CrispStrobe/ack",
+      "revision": "987dd0ae17e822c0c008e650fd22dc87b67a7a66",
+      "sourceFileCount": 7998,
+      "sourceTreeSha256": "f96ea3bed048f56b1ef7c981144aa9ffefa5a917ffaea3e61beae9d794c66759"
+    },
+    "manifest": {
+      "bytes": 26195,
+      "sha256": "58337dce3deb569d8f01f8ac3a0903e8f7eef4706a1259e849c680e767881526"
+    }
+  },
+  "sameQualifiedSource": true,
+  "sameDeclaredPackageAssets": true,
+  "sameCompilerStageMap": true,
+  "packageFileCount": 39,
+  "matchingNonManifestFileCount": 38,
+  "matchingNonManifestFiles": [
+    {
+      "path": "ACK-Copyright.txt",
+      "bytes": 1649,
+      "sha256": "9cd72a06dabcb75ce3a80d255ba37c507d43fa781e84780467e5c0b7d57eab02"
+    },
+    {
+      "path": "Emscripten-LICENSE.txt",
+      "bytes": 5093,
+      "sha256": "620a78084fc7ca97c0b5dea9abf891f3ffcadfdbf305276f099c9c4e12fc1d86"
+    },
+    {
+      "path": "ack-driver.mjs",
+      "bytes": 67207,
+      "sha256": "8f5d357600e185a1d4cdb414ae337ab067349799ee8dff9156a4f8f1d2ea24cb"
+    },
+    {
+      "path": "ack-driver.wasm",
+      "bytes": 44962,
+      "sha256": "1dfd662079139d00a40a77ae81236f50f98f7125a1f9b433c7c354336a3b2ea6"
+    },
+    {
+      "path": "ack.mjs",
+      "bytes": 9748,
+      "sha256": "146bcc4e3e2d8f8eef363256631ebd832ace617ccdfd886162d70f7c8a12363a"
+    },
+    {
+      "path": "compiler-rt-LICENSE.txt",
+      "bytes": 16708,
+      "sha256": "1a8f1058753f1ba890de984e48f0242a3a5c29a6a8f2ed9fd813f36985387e8d"
+    },
+    {
+      "path": "editor.mjs",
+      "bytes": 7554,
+      "sha256": "95aeb9e28819bbe4ddcffd647225012c68c7abcf8a625fbda378091d38102e44"
+    },
+    {
+      "path": "filesystem.json",
+      "bytes": 1233402,
+      "sha256": "b0d0a1d6f3ab6dc19135ca664bfee406c56853d9ce5c50b06e36b3c40cc2c250"
+    },
+    {
+      "path": "index.html",
+      "bytes": 2493,
+      "sha256": "e75c4dcafca311aa7651d9bd3ce5ac1c158b608b82e0f3e7806c4a1cbae75010"
+    },
+    {
+      "path": "libcxxabi-LICENSE.txt",
+      "bytes": 16706,
+      "sha256": "e2b35be49f7284a45b7baca8fc7b3ab7440e7902392b2528a457816b5bb2a15c"
+    },
+    {
+      "path": "libunwind-LICENSE.txt",
+      "bytes": 16706,
+      "sha256": "b5efebcaca80879234098e52d1725e6d9eb8fb96a19fce625d39184b705f7b6d"
+    },
+    {
+      "path": "musl-COPYRIGHT.txt",
+      "bytes": 6204,
+      "sha256": "f9bc4423732350eb0b3f7ed7e91d530298476f8fec0c6c427a1c04ade22655af"
+    },
+    {
+      "path": "offline-worker.js",
+      "bytes": 9977,
+      "sha256": "2dbfcf134e3f25d36d752e9cec49ebe70915d3de554679835924ca69739b9dcf"
+    },
+    {
+      "path": "offline.mjs",
+      "bytes": 8839,
+      "sha256": "fff92ddf1e35a81d959cbf4cf1bb5173540fee3e84c9e40ef9765fc5c34b0ce9"
+    },
+    {
+      "path": "runtime.mjs",
+      "bytes": 9545,
+      "sha256": "d5cc6c2b0d5879ab01e2c1d6690b572ad9f788cb3cfec4756876fe34724183c6"
+    },
+    {
+      "path": "stage-as.mjs",
+      "bytes": 66168,
+      "sha256": "0bcbf259be3dead0a951e7fce9a272a2914ce7e868eeaac3aa5fa54f787f77b3"
+    },
+    {
+      "path": "stage-as.wasm",
+      "bytes": 59950,
+      "sha256": "f9041e0e2c3a46937bbba90f7627b4b8baeb99bb5fdbf1e5644670e93a038357"
+    },
+    {
+      "path": "stage-aslod.mjs",
+      "bytes": 64585,
+      "sha256": "165af578028b954451815f532d7204b0ec4e2d3f44be7a1d81f124175672f6f9"
+    },
+    {
+      "path": "stage-aslod.wasm",
+      "bytes": 26322,
+      "sha256": "e8aa5caead934fd06195156ae917a1d46bdc95fc30c079919b2d590e1e0c5a02"
+    },
+    {
+      "path": "stage-basic.mjs",
+      "bytes": 64043,
+      "sha256": "ed29e13a4631b3090faf3ef2b2c12df8fec00b17e840a33ec34684b6733d7fa2"
+    },
+    {
+      "path": "stage-basic.wasm",
+      "bytes": 90756,
+      "sha256": "0b4385a5e50a25e9a2b9471b2ad87d0e4e78f5bf1e6689bdfe95f738064eac8c"
+    },
+    {
+      "path": "stage-cem.mjs",
+      "bytes": 65353,
+      "sha256": "b71e663acabbe2a576cef440c1f777cf976e63e59d6bec4f11879baa04e21bd0"
+    },
+    {
+      "path": "stage-cem.wasm",
+      "bytes": 137708,
+      "sha256": "853e464b9b15920357a84408911660b1668c6375da3d9a34c1d7718f0bb15652"
+    },
+    {
+      "path": "stage-cpp.mjs",
+      "bytes": 66575,
+      "sha256": "ca3dae0a02a6c81c3b89fc97c3fc7d8488580776454e136e41784f0d6e83bd6c"
+    },
+    {
+      "path": "stage-cpp.wasm",
+      "bytes": 59741,
+      "sha256": "8cf1ba1e500cfed9105b135358680410a3ad926e3d281040e89535d17d433495"
+    },
+    {
+      "path": "stage-led.mjs",
+      "bytes": 64812,
+      "sha256": "35422ab127c27b30af1ac4070e6606c5835127e08736928d8afbdb954b3a931c"
+    },
+    {
+      "path": "stage-led.wasm",
+      "bytes": 47969,
+      "sha256": "359007e04987400cfb949eb37fde9bb78545ca5a6562295de47625589b5d9b5b"
+    },
+    {
+      "path": "stage-m2.mjs",
+      "bytes": 65110,
+      "sha256": "8819874f90551e85d249abb86890772186bff1561948b42c8f729348d82d740e"
+    },
+    {
+      "path": "stage-m2.wasm",
+      "bytes": 135784,
+      "sha256": "9d9565fb8463d80011607ec5f576fddcb9f74a905f47539b7cad7a35527e0d10"
+    },
+    {
+      "path": "stage-ncg.mjs",
+      "bytes": 65146,
+      "sha256": "140c0d160b447208f11c7c568dd52986dde52498b0461d6123e53dec65b8712d"
+    },
+    {
+      "path": "stage-ncg.wasm",
+      "bytes": 88335,
+      "sha256": "89c9e9f20985b87210949b943a3c6bf5f8d677af34f1985c57da1ded3f8d23d6"
+    },
+    {
+      "path": "stage-opt.mjs",
+      "bytes": 66793,
+      "sha256": "f263d9eba6a0e71afdf50e8a5ea5207ccdad5ce14fa5b6d09a57b6fce1f2c205"
+    },
+    {
+      "path": "stage-opt.wasm",
+      "bytes": 59830,
+      "sha256": "7b8a39865733a15623db7e40605ff1a8b48e3ad3b1f2204cdb4ecfc5aa8f2cee"
+    },
+    {
+      "path": "stage-pc.mjs",
+      "bytes": 65351,
+      "sha256": "649572fd9ea1420053024692ff85f8300f7e6eb0733678b46895c51424d5bff6"
+    },
+    {
+      "path": "stage-pc.wasm",
+      "bytes": 118938,
+      "sha256": "77f64dff9e8c20f93cc67e1f440528dcc039fff88be5cc04021490eeb459572c"
+    },
+    {
+      "path": "stage-top.mjs",
+      "bytes": 61053,
+      "sha256": "6b313767b250823ccf7f8dbf500bec038233e333c835af374a3e485f1ee1dcd2"
+    },
+    {
+      "path": "stage-top.wasm",
+      "bytes": 28241,
+      "sha256": "6ed102d07fbb4bdae431fd973042b98e771a2e6cef4d0297c6c1a986e095b69d"
+    },
+    {
+      "path": "worker.mjs",
+      "bytes": 1236,
+      "sha256": "b650f323c544a449a263d51c8e72334453d9b7bad95832efdc64fccc6bfe83f1"
+    }
+  ],
+  "targetFilesystemFileCount": 68,
+  "targetFilesystemDecodedBytesMatch": true,
+  "targetFilesystemFiles": [
+    {
+      "path": "/ack/share/ack/cpm/boot.o",
+      "bytes": 1515,
+      "sha256": "d54cf40734234a0491f2c83d0d80c5b80d90b29dc525ed33de4cf22e7949d224",
+      "decodedBytesIdentical": true,
+      "ciNativeSha256": "d54cf40734234a0491f2c83d0d80c5b80d90b29dc525ed33de4cf22e7949d224",
+      "localNativeSha256": "d54cf40734234a0491f2c83d0d80c5b80d90b29dc525ed33de4cf22e7949d224"
+    },
+    {
+      "path": "/ack/share/ack/cpm/c-ansi.o",
+      "bytes": 462,
+      "sha256": "3011d0f2ba2fec8382b5c838dca01265ecb09e3e3605ee0744be3f0a4f86d458",
+      "decodedBytesIdentical": true,
+      "ciNativeSha256": "3011d0f2ba2fec8382b5c838dca01265ecb09e3e3605ee0744be3f0a4f86d458",
+      "localNativeSha256": "3011d0f2ba2fec8382b5c838dca01265ecb09e3e3605ee0744be3f0a4f86d458"
+    },
+    {
+      "path": "/ack/share/ack/cpm/include/ack/file.h",
+      "bytes": 978,
+      "sha256": "9ce27f9f261ef7fd0bd74842e16a878bbd35c6d6ce6d54231b22afff7509a68b",
+      "decodedBytesIdentical": true,
+      "ciNativeSha256": "9ce27f9f261ef7fd0bd74842e16a878bbd35c6d6ce6d54231b22afff7509a68b",
+      "localNativeSha256": "9ce27f9f261ef7fd0bd74842e16a878bbd35c6d6ce6d54231b22afff7509a68b"
+    },
+    {
+      "path": "/ack/share/ack/cpm/include/ack/plat.h",
+      "bytes": 748,
+      "sha256": "cc569b88a1e2a1404d1f14c660f01ef36d988a79e8b82c669bf41524d6bf957d",
+      "decodedBytesIdentical": true,
+      "ciNativeSha256": "cc569b88a1e2a1404d1f14c660f01ef36d988a79e8b82c669bf41524d6bf957d",
+      "localNativeSha256": "cc569b88a1e2a1404d1f14c660f01ef36d988a79e8b82c669bf41524d6bf957d"
+    },
+    {
+      "path": "/ack/share/ack/cpm/include/cpm.h",
+      "bytes": 5396,
+      "sha256": "92df8beb4de5683ea588533e2751e2d538a80261d606f64d6660f80ce5c202e0",
+      "decodedBytesIdentical": true,
+      "ciNativeSha256": "92df8beb4de5683ea588533e2751e2d538a80261d606f64d6660f80ce5c202e0",
+      "localNativeSha256": "92df8beb4de5683ea588533e2751e2d538a80261d606f64d6660f80ce5c202e0"
+    },
+    {
+      "path": "/ack/share/ack/cpm/include/sys/types.h",
+      "bytes": 137,
+      "sha256": "8343235eefb2c030d6dba9846155898f81b9948d1da1f653e20233d62dbf2aff",
+      "decodedBytesIdentical": true,
+      "ciNativeSha256": "8343235eefb2c030d6dba9846155898f81b9948d1da1f653e20233d62dbf2aff",
+      "localNativeSha256": "8343235eefb2c030d6dba9846155898f81b9948d1da1f653e20233d62dbf2aff"
+    },
+    {
+      "path": "/ack/share/ack/cpm/libbasic.a",
+      "bytes": 42370,
+      "sha256": "7675b806bef39e64f4984360d12417e610782f80d611a124fc4dc43850871b16",
+      "decodedBytesIdentical": true,
+      "ciNativeSha256": "8108226a4435bb52cc2e4bf07c53c034ab843d44bd43e233599e11020a5ae935",
+      "localNativeSha256": "7c8d1b67f863352e1761a50fd5e0127c2c1fc20e61ee8fdc414b92135b459abe"
+    },
+    {
+      "path": "/ack/share/ack/cpm/libc.a",
+      "bytes": 243218,
+      "sha256": "26212a0c46954a5a8b95b4866e164762101f2f3d10e6c481aa6c41a6b6d154a6",
+      "decodedBytesIdentical": true,
+      "ciNativeSha256": "11b27501d3f64717e10839e00f27ccbb3d85e55f02765225e4c245ec149e48cb",
+      "localNativeSha256": "f232060e3e4da92db4accfce21ee2f6596166a50fb2215ed074956ce8cbc7733"
+    },
+    {
+      "path": "/ack/share/ack/cpm/libem.a",
+      "bytes": 205660,
+      "sha256": "a3c9bc9b0b92be3314089251e4b94aa69c4488ee366fbff6a4b6fa0d136ba5aa",
+      "decodedBytesIdentical": true,
+      "ciNativeSha256": "82fb01ba990d192f21bc2ffba131bbef1644c7058c8a7736a82c484c4cad78c8",
+      "localNativeSha256": "98fc2e3c6a1cd7688ccb274022509d916d71885f1018e6c4c094d5c0e774484f"
+    },
+    {
+      "path": "/ack/share/ack/cpm/libend.a",
+      "bytes": 1168,
+      "sha256": "62aaf0edd325aa639d7d46e8a133395a809e723e2fd788f90fc04857115291eb",
+      "decodedBytesIdentical": true,
+      "ciNativeSha256": "a1c35a6be922940cf2d9b475e18c1834de1a4a89825445d3720eb3fdd87a271e",
+      "localNativeSha256": "34cc7d5024bd027c883c89ed4b337350b1c3a685d6f9684027dfd5fe40945776"
+    },
+    {
+      "path": "/ack/share/ack/cpm/libmodula2.a",
+      "bytes": 210556,
+      "sha256": "bfe23bdc318f5b3f05dae52aa1785926026dd2e64196d9a2139228f0eba85b3a",
+      "decodedBytesIdentical": true,
+      "ciNativeSha256": "bf01c8559fb875278733ba70127341187bf881c8aa8931ad5c3aafdf4c154544",
+      "localNativeSha256": "82b1e14e21764e99c30438242dded660afaf9aa538f7d670d9414d716540d066"
+    },
+    {
+      "path": "/ack/share/ack/cpm/libpascal.a",
+      "bytes": 74932,
+      "sha256": "0b45828a28c5e036a4261e70dc7d0d8dff691ece7677eb9e8fef373cef596257",
+      "decodedBytesIdentical": true,
+      "ciNativeSha256": "c3933d4a4a47b2306b81f8b87d9006d78dac0190cc10941067d2f2b57a0d0444",
+      "localNativeSha256": "ad9c3700c34c1bb06be4ba6900beafa900dd16bed8d736e4f09faeae5acf1283"
+    },
+    {
+      "path": "/ack/share/ack/cpm/libsys.a",
+      "bytes": 39302,
+      "sha256": "3deb3f257cf1288998223a26ab63856fd4cc66f7b0b3b28f40091e4292dc2960",
+      "decodedBytesIdentical": true,
+      "ciNativeSha256": "b4e87575b63260e5471887f073da66086647e5ae4f86494d984ff966b2f80326",
+      "localNativeSha256": "afda61837f857b7ae7a4ab0bf5f6b3c62be90768d435842bb6841be2ac59c0fa"
+    },
+    {
+      "path": "/ack/share/ack/cpm/modula2.o",
+      "bytes": 846,
+      "sha256": "24202aead5bbcf2985f49ae4287c253613d0b5113bfdf8cd4980b8634521dedf",
+      "decodedBytesIdentical": true,
+      "ciNativeSha256": "24202aead5bbcf2985f49ae4287c253613d0b5113bfdf8cd4980b8634521dedf",
+      "localNativeSha256": "24202aead5bbcf2985f49ae4287c253613d0b5113bfdf8cd4980b8634521dedf"
+    },
+    {
+      "path": "/ack/share/ack/cpm/pascal.o",
+      "bytes": 170,
+      "sha256": "54e132595bd58e9b4b29522cd63959244d2cce8f7db16d51e5d26414f21de175",
+      "decodedBytesIdentical": true,
+      "ciNativeSha256": "54e132595bd58e9b4b29522cd63959244d2cce8f7db16d51e5d26414f21de175",
+      "localNativeSha256": "54e132595bd58e9b4b29522cd63959244d2cce8f7db16d51e5d26414f21de175"
+    },
+    {
+      "path": "/ack/share/ack/descr/cpm",
+      "bytes": 2123,
+      "sha256": "00566e64c2091df0ad1a0af804934bd977d7e92e716adcddcfa8bf103b1a47f9",
+      "decodedBytesIdentical": true,
+      "ciNativeSha256": "00566e64c2091df0ad1a0af804934bd977d7e92e716adcddcfa8bf103b1a47f9",
+      "localNativeSha256": "00566e64c2091df0ad1a0af804934bd977d7e92e716adcddcfa8bf103b1a47f9"
+    },
+    {
+      "path": "/ack/share/ack/descr/fe",
+      "bytes": 5024,
+      "sha256": "f47b28a973437dfc632697ddf878ecd21ab098044f794e2c06a6b98511d12683",
+      "decodedBytesIdentical": true,
+      "ciNativeSha256": "f47b28a973437dfc632697ddf878ecd21ab098044f794e2c06a6b98511d12683",
+      "localNativeSha256": "f47b28a973437dfc632697ddf878ecd21ab098044f794e2c06a6b98511d12683"
+    },
+    {
+      "path": "/ack/share/ack/include/ansi/ack/config.h",
+      "bytes": 1883,
+      "sha256": "29eb5ba8b275ae3d25b62c27d01b6dbf0bcd79cce144425d72b601997fb40612",
+      "decodedBytesIdentical": true,
+      "ciNativeSha256": "29eb5ba8b275ae3d25b62c27d01b6dbf0bcd79cce144425d72b601997fb40612",
+      "localNativeSha256": "29eb5ba8b275ae3d25b62c27d01b6dbf0bcd79cce144425d72b601997fb40612"
+    },
+    {
+      "path": "/ack/share/ack/include/ansi/ack/emufile.h",
+      "bytes": 1530,
+      "sha256": "1d5b1a0bdeb88f9ec92032f90b68714932ee91e63424df63098b026fa3f10a01",
+      "decodedBytesIdentical": true,
+      "ciNativeSha256": "1d5b1a0bdeb88f9ec92032f90b68714932ee91e63424df63098b026fa3f10a01",
+      "localNativeSha256": "1d5b1a0bdeb88f9ec92032f90b68714932ee91e63424df63098b026fa3f10a01"
+    },
+    {
+      "path": "/ack/share/ack/include/ansi/assert.h",
+      "bytes": 615,
+      "sha256": "10b9316cde3765befc9e222545ea7ae1d6401310d62ce7bf7666709b04905afa",
+      "decodedBytesIdentical": true,
+      "ciNativeSha256": "10b9316cde3765befc9e222545ea7ae1d6401310d62ce7bf7666709b04905afa",
+      "localNativeSha256": "10b9316cde3765befc9e222545ea7ae1d6401310d62ce7bf7666709b04905afa"
+    },
+    {
+      "path": "/ack/share/ack/include/ansi/ctype.h",
+      "bytes": 1889,
+      "sha256": "41e2639c6ed560e4e0660f6c88c52d2c42951aeb4c80991ee3a3a0dc46595e59",
+      "decodedBytesIdentical": true,
+      "ciNativeSha256": "41e2639c6ed560e4e0660f6c88c52d2c42951aeb4c80991ee3a3a0dc46595e59",
+      "localNativeSha256": "41e2639c6ed560e4e0660f6c88c52d2c42951aeb4c80991ee3a3a0dc46595e59"
+    },
+    {
+      "path": "/ack/share/ack/include/ansi/err.h",
+      "bytes": 393,
+      "sha256": "4bc8d0cbbc9ccca3e5005545f1cea58ff04441c905887b02fda8b52f599136c5",
+      "decodedBytesIdentical": true,
+      "ciNativeSha256": "4bc8d0cbbc9ccca3e5005545f1cea58ff04441c905887b02fda8b52f599136c5",
+      "localNativeSha256": "4bc8d0cbbc9ccca3e5005545f1cea58ff04441c905887b02fda8b52f599136c5"
+    },
+    {
+      "path": "/ack/share/ack/include/ansi/errno.h",
+      "bytes": 1713,
+      "sha256": "644900a1fead6b9e99a350ff1f0b54a824ba0c0a52b139c92c59dba2361cb73d",
+      "decodedBytesIdentical": true,
+      "ciNativeSha256": "644900a1fead6b9e99a350ff1f0b54a824ba0c0a52b139c92c59dba2361cb73d",
+      "localNativeSha256": "644900a1fead6b9e99a350ff1f0b54a824ba0c0a52b139c92c59dba2361cb73d"
+    },
+    {
+      "path": "/ack/share/ack/include/ansi/fcntl.h",
+      "bytes": 115,
+      "sha256": "14997aef478116f83c552bca35ef94d9f1fdfd4b526cdf87bb149c64ff06d3a7",
+      "decodedBytesIdentical": true,
+      "ciNativeSha256": "14997aef478116f83c552bca35ef94d9f1fdfd4b526cdf87bb149c64ff06d3a7",
+      "localNativeSha256": "14997aef478116f83c552bca35ef94d9f1fdfd4b526cdf87bb149c64ff06d3a7"
+    },
+    {
+      "path": "/ack/share/ack/include/ansi/float.h",
+      "bytes": 1985,
+      "sha256": "ffbfe528dc9e09edf00a42a89e33d18f4331004d5399e2483cdf31c614a93a18",
+      "decodedBytesIdentical": true,
+      "ciNativeSha256": "ffbfe528dc9e09edf00a42a89e33d18f4331004d5399e2483cdf31c614a93a18",
+      "localNativeSha256": "ffbfe528dc9e09edf00a42a89e33d18f4331004d5399e2483cdf31c614a93a18"
+    },
+    {
+      "path": "/ack/share/ack/include/ansi/inttypes.h",
+      "bytes": 5631,
+      "sha256": "5cb374ac5ebe75208fd61b1508a890cc4897fa40f1a0569bb3f4c652edaa05f7",
+      "decodedBytesIdentical": true,
+      "ciNativeSha256": "5cb374ac5ebe75208fd61b1508a890cc4897fa40f1a0569bb3f4c652edaa05f7",
+      "localNativeSha256": "5cb374ac5ebe75208fd61b1508a890cc4897fa40f1a0569bb3f4c652edaa05f7"
+    },
+    {
+      "path": "/ack/share/ack/include/ansi/iso646.h",
+      "bytes": 288,
+      "sha256": "5e76920e2d0eef7dcdbedc2fdc0616470f193ebf2033847e121034b1954f0cca",
+      "decodedBytesIdentical": true,
+      "ciNativeSha256": "5e76920e2d0eef7dcdbedc2fdc0616470f193ebf2033847e121034b1954f0cca",
+      "localNativeSha256": "5e76920e2d0eef7dcdbedc2fdc0616470f193ebf2033847e121034b1954f0cca"
+    },
+    {
+      "path": "/ack/share/ack/include/ansi/limits.h",
+      "bytes": 998,
+      "sha256": "aeaf7dd8b18884cc5e6f95d8cd0b59f7019d0ddf1010aa02bc359573b4d5c9c2",
+      "decodedBytesIdentical": true,
+      "ciNativeSha256": "aeaf7dd8b18884cc5e6f95d8cd0b59f7019d0ddf1010aa02bc359573b4d5c9c2",
+      "localNativeSha256": "aeaf7dd8b18884cc5e6f95d8cd0b59f7019d0ddf1010aa02bc359573b4d5c9c2"
+    },
+    {
+      "path": "/ack/share/ack/include/ansi/locale.h",
+      "bytes": 1020,
+      "sha256": "00ccc304a334e765e5a2307f9519d39a232e863d5825ce0163063f8e4b8b50d0",
+      "decodedBytesIdentical": true,
+      "ciNativeSha256": "00ccc304a334e765e5a2307f9519d39a232e863d5825ce0163063f8e4b8b50d0",
+      "localNativeSha256": "00ccc304a334e765e5a2307f9519d39a232e863d5825ce0163063f8e4b8b50d0"
+    },
+    {
+      "path": "/ack/share/ack/include/ansi/math.h",
+      "bytes": 2441,
+      "sha256": "f0508dbd8cd877745adae4cbba2a2566aea6bc25e2e1a6191f4f4f99503a8b72",
+      "decodedBytesIdentical": true,
+      "ciNativeSha256": "f0508dbd8cd877745adae4cbba2a2566aea6bc25e2e1a6191f4f4f99503a8b72",
+      "localNativeSha256": "f0508dbd8cd877745adae4cbba2a2566aea6bc25e2e1a6191f4f4f99503a8b72"
+    },
+    {
+      "path": "/ack/share/ack/include/ansi/setjmp.h",
+      "bytes": 934,
+      "sha256": "548f3832ee54305fccaae7453d243de6c0951d68b05f58c0eadb7588fa2f5e58",
+      "decodedBytesIdentical": true,
+      "ciNativeSha256": "548f3832ee54305fccaae7453d243de6c0951d68b05f58c0eadb7588fa2f5e58",
+      "localNativeSha256": "548f3832ee54305fccaae7453d243de6c0951d68b05f58c0eadb7588fa2f5e58"
+    },
+    {
+      "path": "/ack/share/ack/include/ansi/signal.h",
+      "bytes": 274,
+      "sha256": "29691b2ad1e3c72fc74c3ef7b91826e72daca35102c39de22bc8e832a6f6dd55",
+      "decodedBytesIdentical": true,
+      "ciNativeSha256": "29691b2ad1e3c72fc74c3ef7b91826e72daca35102c39de22bc8e832a6f6dd55",
+      "localNativeSha256": "29691b2ad1e3c72fc74c3ef7b91826e72daca35102c39de22bc8e832a6f6dd55"
+    },
+    {
+      "path": "/ack/share/ack/include/ansi/stdarg.h",
+      "bytes": 519,
+      "sha256": "e7453fae50af36dcd922315b81bed8d7795ef786929e09630641bf7e127f9a7b",
+      "decodedBytesIdentical": true,
+      "ciNativeSha256": "e7453fae50af36dcd922315b81bed8d7795ef786929e09630641bf7e127f9a7b",
+      "localNativeSha256": "e7453fae50af36dcd922315b81bed8d7795ef786929e09630641bf7e127f9a7b"
+    },
+    {
+      "path": "/ack/share/ack/include/ansi/stdbool.h",
+      "bytes": 334,
+      "sha256": "4ca00790189ee8059ee76cb65f82dd346a8901e8c04ef945aa961b013b21136d",
+      "decodedBytesIdentical": true,
+      "ciNativeSha256": "4ca00790189ee8059ee76cb65f82dd346a8901e8c04ef945aa961b013b21136d",
+      "localNativeSha256": "4ca00790189ee8059ee76cb65f82dd346a8901e8c04ef945aa961b013b21136d"
+    },
+    {
+      "path": "/ack/share/ack/include/ansi/stddef.h",
+      "bytes": 501,
+      "sha256": "1d21925863a9c4e1f5af71b4bd9fd801b89e5307aeaf08db11fcb208e65e3171",
+      "decodedBytesIdentical": true,
+      "ciNativeSha256": "1d21925863a9c4e1f5af71b4bd9fd801b89e5307aeaf08db11fcb208e65e3171",
+      "localNativeSha256": "1d21925863a9c4e1f5af71b4bd9fd801b89e5307aeaf08db11fcb208e65e3171"
+    },
+    {
+      "path": "/ack/share/ack/include/ansi/stdint.h",
+      "bytes": 5308,
+      "sha256": "0a60324f1b73ea811958c8123686cf6a50d1b0a4ca35814df656a761f4469b54",
+      "decodedBytesIdentical": true,
+      "ciNativeSha256": "0a60324f1b73ea811958c8123686cf6a50d1b0a4ca35814df656a761f4469b54",
+      "localNativeSha256": "0a60324f1b73ea811958c8123686cf6a50d1b0a4ca35814df656a761f4469b54"
+    },
+    {
+      "path": "/ack/share/ack/include/ansi/stdio.h",
+      "bytes": 3033,
+      "sha256": "26c7e584aafedc8e20491a30b6f7ad50f9722ad8fefa1e3ef4b0ad6755baef22",
+      "decodedBytesIdentical": true,
+      "ciNativeSha256": "26c7e584aafedc8e20491a30b6f7ad50f9722ad8fefa1e3ef4b0ad6755baef22",
+      "localNativeSha256": "26c7e584aafedc8e20491a30b6f7ad50f9722ad8fefa1e3ef4b0ad6755baef22"
+    },
+    {
+      "path": "/ack/share/ack/include/ansi/stdlib.h",
+      "bytes": 2668,
+      "sha256": "cd1f91257c1d4c1406cfa804a1a259be7ce9f05f8a183aacf167472ee647543e",
+      "decodedBytesIdentical": true,
+      "ciNativeSha256": "cd1f91257c1d4c1406cfa804a1a259be7ce9f05f8a183aacf167472ee647543e",
+      "localNativeSha256": "cd1f91257c1d4c1406cfa804a1a259be7ce9f05f8a183aacf167472ee647543e"
+    },
+    {
+      "path": "/ack/share/ack/include/ansi/string.h",
+      "bytes": 1536,
+      "sha256": "a4dbe9b938c45b805b93d67f13146e86a69251a9d5b177bd924a623bda4c3a1e",
+      "decodedBytesIdentical": true,
+      "ciNativeSha256": "a4dbe9b938c45b805b93d67f13146e86a69251a9d5b177bd924a623bda4c3a1e",
+      "localNativeSha256": "a4dbe9b938c45b805b93d67f13146e86a69251a9d5b177bd924a623bda4c3a1e"
+    },
+    {
+      "path": "/ack/share/ack/include/ansi/sys/time.h",
+      "bytes": 129,
+      "sha256": "b02752225a50f463526e0e7fd1cb9ea190dab655c34297f64f3a02ade416e184",
+      "decodedBytesIdentical": true,
+      "ciNativeSha256": "b02752225a50f463526e0e7fd1cb9ea190dab655c34297f64f3a02ade416e184",
+      "localNativeSha256": "b02752225a50f463526e0e7fd1cb9ea190dab655c34297f64f3a02ade416e184"
+    },
+    {
+      "path": "/ack/share/ack/include/ansi/sys/times.h",
+      "bytes": 314,
+      "sha256": "9f3afd00595f2b4f0816e23c973a4afe85d0206e0d2ec1602b6e3594705e289a",
+      "decodedBytesIdentical": true,
+      "ciNativeSha256": "9f3afd00595f2b4f0816e23c973a4afe85d0206e0d2ec1602b6e3594705e289a",
+      "localNativeSha256": "9f3afd00595f2b4f0816e23c973a4afe85d0206e0d2ec1602b6e3594705e289a"
+    },
+    {
+      "path": "/ack/share/ack/include/ansi/time.h",
+      "bytes": 1482,
+      "sha256": "dd56e47dac38641055eccaccd18904abb0f87e82eb5d87d5dd5a32e94f37eb8d",
+      "decodedBytesIdentical": true,
+      "ciNativeSha256": "dd56e47dac38641055eccaccd18904abb0f87e82eb5d87d5dd5a32e94f37eb8d",
+      "localNativeSha256": "dd56e47dac38641055eccaccd18904abb0f87e82eb5d87d5dd5a32e94f37eb8d"
+    },
+    {
+      "path": "/ack/share/ack/include/ansi/unistd.h",
+      "bytes": 3531,
+      "sha256": "ea33f7ebe19a44f2c19a897984e2cadd1ccb82de3e29e3c5ff1ee08f0ada5493",
+      "decodedBytesIdentical": true,
+      "ciNativeSha256": "ea33f7ebe19a44f2c19a897984e2cadd1ccb82de3e29e3c5ff1ee08f0ada5493",
+      "localNativeSha256": "ea33f7ebe19a44f2c19a897984e2cadd1ccb82de3e29e3c5ff1ee08f0ada5493"
+    },
+    {
+      "path": "/ack/share/ack/include/modula2/ASCII.def",
+      "bytes": 514,
+      "sha256": "fa4365385a79013e0dcdd531990c3b38ddc9e0eaf50c8717f6265a5b3607d69d",
+      "decodedBytesIdentical": true,
+      "ciNativeSha256": "fa4365385a79013e0dcdd531990c3b38ddc9e0eaf50c8717f6265a5b3607d69d",
+      "localNativeSha256": "fa4365385a79013e0dcdd531990c3b38ddc9e0eaf50c8717f6265a5b3607d69d"
+    },
+    {
+      "path": "/ack/share/ack/include/modula2/Arguments.def",
+      "bytes": 1159,
+      "sha256": "59d0771f53366b96b063e4bcde0f1a0f88e4b3c8b9934f998592b9ca507057b4",
+      "decodedBytesIdentical": true,
+      "ciNativeSha256": "59d0771f53366b96b063e4bcde0f1a0f88e4b3c8b9934f998592b9ca507057b4",
+      "localNativeSha256": "59d0771f53366b96b063e4bcde0f1a0f88e4b3c8b9934f998592b9ca507057b4"
+    },
+    {
+      "path": "/ack/share/ack/include/modula2/ArraySort.def",
+      "bytes": 1088,
+      "sha256": "28213ced2e807e02cde9eed07c3d50bf524cf1994b6c502a92332f843b886fd2",
+      "decodedBytesIdentical": true,
+      "ciNativeSha256": "28213ced2e807e02cde9eed07c3d50bf524cf1994b6c502a92332f843b886fd2",
+      "localNativeSha256": "28213ced2e807e02cde9eed07c3d50bf524cf1994b6c502a92332f843b886fd2"
+    },
+    {
+      "path": "/ack/share/ack/include/modula2/CSP.def",
+      "bytes": 1474,
+      "sha256": "c1c77088d90913de6976e5c7f2e7dc092473e04ae7119d4d7b9eeca80f238188",
+      "decodedBytesIdentical": true,
+      "ciNativeSha256": "c1c77088d90913de6976e5c7f2e7dc092473e04ae7119d4d7b9eeca80f238188",
+      "localNativeSha256": "c1c77088d90913de6976e5c7f2e7dc092473e04ae7119d4d7b9eeca80f238188"
+    },
+    {
+      "path": "/ack/share/ack/include/modula2/Conversions.def",
+      "bytes": 826,
+      "sha256": "8a6af86b05c6649e7fd4950199bfc2f5e9b9c6bdb9c564ce01b57d4fcf1ab31c",
+      "decodedBytesIdentical": true,
+      "ciNativeSha256": "8a6af86b05c6649e7fd4950199bfc2f5e9b9c6bdb9c564ce01b57d4fcf1ab31c",
+      "localNativeSha256": "8a6af86b05c6649e7fd4950199bfc2f5e9b9c6bdb9c564ce01b57d4fcf1ab31c"
+    },
+    {
+      "path": "/ack/share/ack/include/modula2/EM.def",
+      "bytes": 1120,
+      "sha256": "afdec271a7be14840ef943c4266a3600fde3d4f22f8fb63fd2bfb0dcc36c880f",
+      "decodedBytesIdentical": true,
+      "ciNativeSha256": "afdec271a7be14840ef943c4266a3600fde3d4f22f8fb63fd2bfb0dcc36c880f",
+      "localNativeSha256": "afdec271a7be14840ef943c4266a3600fde3d4f22f8fb63fd2bfb0dcc36c880f"
+    },
+    {
+      "path": "/ack/share/ack/include/modula2/Epilogue.def",
+      "bytes": 793,
+      "sha256": "b407db3cc84d9beaed34bf28f7cc738d8767bedb7d67b2b2854d04a8a6dc0f9a",
+      "decodedBytesIdentical": true,
+      "ciNativeSha256": "b407db3cc84d9beaed34bf28f7cc738d8767bedb7d67b2b2854d04a8a6dc0f9a",
+      "localNativeSha256": "b407db3cc84d9beaed34bf28f7cc738d8767bedb7d67b2b2854d04a8a6dc0f9a"
+    },
+    {
+      "path": "/ack/share/ack/include/modula2/InOut.def",
+      "bytes": 3557,
+      "sha256": "47ee2dd58adf2198b08e60affc09d685da507a4d26c813b0038858730c23421a",
+      "decodedBytesIdentical": true,
+      "ciNativeSha256": "47ee2dd58adf2198b08e60affc09d685da507a4d26c813b0038858730c23421a",
+      "localNativeSha256": "47ee2dd58adf2198b08e60affc09d685da507a4d26c813b0038858730c23421a"
+    },
+    {
+      "path": "/ack/share/ack/include/modula2/MathLib0.def",
+      "bytes": 543,
+      "sha256": "435c484a2896639a103f180a21ce3116208cfe1f6493ca97a23ffde121b72d71",
+      "decodedBytesIdentical": true,
+      "ciNativeSha256": "435c484a2896639a103f180a21ce3116208cfe1f6493ca97a23ffde121b72d71",
+      "localNativeSha256": "435c484a2896639a103f180a21ce3116208cfe1f6493ca97a23ffde121b72d71"
+    },
+    {
+      "path": "/ack/share/ack/include/modula2/Mathlib.def",
+      "bytes": 2843,
+      "sha256": "4f6922d97bef40de6f02f487da248a6804b561596a7f9acf34060d6352a58e46",
+      "decodedBytesIdentical": true,
+      "ciNativeSha256": "4f6922d97bef40de6f02f487da248a6804b561596a7f9acf34060d6352a58e46",
+      "localNativeSha256": "4f6922d97bef40de6f02f487da248a6804b561596a7f9acf34060d6352a58e46"
+    },
+    {
+      "path": "/ack/share/ack/include/modula2/PascalIO.def",
+      "bytes": 6292,
+      "sha256": "00ecade7ea20ed6badadab76411193c69b4f18cb7578d76fbbdd2179445c4165",
+      "decodedBytesIdentical": true,
+      "ciNativeSha256": "00ecade7ea20ed6badadab76411193c69b4f18cb7578d76fbbdd2179445c4165",
+      "localNativeSha256": "00ecade7ea20ed6badadab76411193c69b4f18cb7578d76fbbdd2179445c4165"
+    },
+    {
+      "path": "/ack/share/ack/include/modula2/Processes.def",
+      "bytes": 888,
+      "sha256": "057696c6ae50ad886a2426676416c53b52c2e6ab4e6808234b08748beb730100",
+      "decodedBytesIdentical": true,
+      "ciNativeSha256": "057696c6ae50ad886a2426676416c53b52c2e6ab4e6808234b08748beb730100",
+      "localNativeSha256": "057696c6ae50ad886a2426676416c53b52c2e6ab4e6808234b08748beb730100"
+    },
+    {
+      "path": "/ack/share/ack/include/modula2/RealConversions.def",
+      "bytes": 1311,
+      "sha256": "21019de668de879dbf3436f647cbce99670f7916b0d68c601a7a64e7676e58bf",
+      "decodedBytesIdentical": true,
+      "ciNativeSha256": "21019de668de879dbf3436f647cbce99670f7916b0d68c601a7a64e7676e58bf",
+      "localNativeSha256": "21019de668de879dbf3436f647cbce99670f7916b0d68c601a7a64e7676e58bf"
+    },
+    {
+      "path": "/ack/share/ack/include/modula2/RealInOut.def",
+      "bytes": 1432,
+      "sha256": "391263d4de91552edd1a503d017a8a45be05e23813ee9490afce332cfe908901",
+      "decodedBytesIdentical": true,
+      "ciNativeSha256": "391263d4de91552edd1a503d017a8a45be05e23813ee9490afce332cfe908901",
+      "localNativeSha256": "391263d4de91552edd1a503d017a8a45be05e23813ee9490afce332cfe908901"
+    },
+    {
+      "path": "/ack/share/ack/include/modula2/Semaphores.def",
+      "bytes": 851,
+      "sha256": "af22a4f389ca534269d3edcf41574941d3fbf4a5d463e1995685411d672fcd2f",
+      "decodedBytesIdentical": true,
+      "ciNativeSha256": "af22a4f389ca534269d3edcf41574941d3fbf4a5d463e1995685411d672fcd2f",
+      "localNativeSha256": "af22a4f389ca534269d3edcf41574941d3fbf4a5d463e1995685411d672fcd2f"
+    },
+    {
+      "path": "/ack/share/ack/include/modula2/Storage.def",
+      "bytes": 1224,
+      "sha256": "c20fc621ef4b2ba56dde1f3949dae0e945e28fb6cf43e2a27312ad6b5611d708",
+      "decodedBytesIdentical": true,
+      "ciNativeSha256": "c20fc621ef4b2ba56dde1f3949dae0e945e28fb6cf43e2a27312ad6b5611d708",
+      "localNativeSha256": "c20fc621ef4b2ba56dde1f3949dae0e945e28fb6cf43e2a27312ad6b5611d708"
+    },
+    {
+      "path": "/ack/share/ack/include/modula2/Streams.def",
+      "bytes": 6646,
+      "sha256": "d7734b902877b56904a389ea09bc2e11df782ab298fb58305689a6277defc3b2",
+      "decodedBytesIdentical": true,
+      "ciNativeSha256": "d7734b902877b56904a389ea09bc2e11df782ab298fb58305689a6277defc3b2",
+      "localNativeSha256": "d7734b902877b56904a389ea09bc2e11df782ab298fb58305689a6277defc3b2"
+    },
+    {
+      "path": "/ack/share/ack/include/modula2/Strings.def",
+      "bytes": 1734,
+      "sha256": "bc85fa019745a3a90ab3e5681d6f686f4fa8a9ff7c792baaa6b95665f0885f5d",
+      "decodedBytesIdentical": true,
+      "ciNativeSha256": "bc85fa019745a3a90ab3e5681d6f686f4fa8a9ff7c792baaa6b95665f0885f5d",
+      "localNativeSha256": "bc85fa019745a3a90ab3e5681d6f686f4fa8a9ff7c792baaa6b95665f0885f5d"
+    },
+    {
+      "path": "/ack/share/ack/include/modula2/StripUnix.def",
+      "bytes": 1089,
+      "sha256": "7f4324e3455e41aa18ea25b08736151578d83bc2576cf5165bfc8b246288ce49",
+      "decodedBytesIdentical": true,
+      "ciNativeSha256": "7f4324e3455e41aa18ea25b08736151578d83bc2576cf5165bfc8b246288ce49",
+      "localNativeSha256": "7f4324e3455e41aa18ea25b08736151578d83bc2576cf5165bfc8b246288ce49"
+    },
+    {
+      "path": "/ack/share/ack/include/modula2/Termcap.def",
+      "bytes": 1461,
+      "sha256": "f4d1d258c040ce5a9649a84b2ce2cae02173b1cbb398a5aeb4d3949b9b78947c",
+      "decodedBytesIdentical": true,
+      "ciNativeSha256": "f4d1d258c040ce5a9649a84b2ce2cae02173b1cbb398a5aeb4d3949b9b78947c",
+      "localNativeSha256": "f4d1d258c040ce5a9649a84b2ce2cae02173b1cbb398a5aeb4d3949b9b78947c"
+    },
+    {
+      "path": "/ack/share/ack/include/modula2/Terminal.def",
+      "bytes": 775,
+      "sha256": "06ab12ae6422b7d3052d560229e3a635d606ceb455d7873c64c87386bab7a90d",
+      "decodedBytesIdentical": true,
+      "ciNativeSha256": "06ab12ae6422b7d3052d560229e3a635d606ceb455d7873c64c87386bab7a90d",
+      "localNativeSha256": "06ab12ae6422b7d3052d560229e3a635d606ceb455d7873c64c87386bab7a90d"
+    },
+    {
+      "path": "/ack/share/ack/include/modula2/Traps.def",
+      "bytes": 1135,
+      "sha256": "528d9c4dde496ab7bee7feb78d0f70a86325553d6737aded4793aee65519edaa",
+      "decodedBytesIdentical": true,
+      "ciNativeSha256": "528d9c4dde496ab7bee7feb78d0f70a86325553d6737aded4793aee65519edaa",
+      "localNativeSha256": "528d9c4dde496ab7bee7feb78d0f70a86325553d6737aded4793aee65519edaa"
+    },
+    {
+      "path": "/ack/share/ack/include/modula2/Unix.def",
+      "bytes": 4529,
+      "sha256": "7336bb9e17f32bbc29e610ea1905452979c06b09f6e43820b31d7f77257d083d",
+      "decodedBytesIdentical": true,
+      "ciNativeSha256": "7336bb9e17f32bbc29e610ea1905452979c06b09f6e43820b31d7f77257d083d",
+      "localNativeSha256": "7336bb9e17f32bbc29e610ea1905452979c06b09f6e43820b31d7f77257d083d"
+    },
+    {
+      "path": "/ack/share/ack/include/modula2/XXTermcap.def",
+      "bytes": 1141,
+      "sha256": "dcbb8d42b66105931f931bf8b217a3f27adef1561c39948b86f6d2bcbf8e2900",
+      "decodedBytesIdentical": true,
+      "ciNativeSha256": "dcbb8d42b66105931f931bf8b217a3f27adef1561c39948b86f6d2bcbf8e2900",
+      "localNativeSha256": "dcbb8d42b66105931f931bf8b217a3f27adef1561c39948b86f6d2bcbf8e2900"
+    },
+    {
+      "path": "/ack/share/ack/include/modula2/random.def",
+      "bytes": 540,
+      "sha256": "d2410c6823b703e4166e9b70df24e342dd0885e78c5c6732dff354220072ccea",
+      "decodedBytesIdentical": true,
+      "ciNativeSha256": "d2410c6823b703e4166e9b70df24e342dd0885e78c5c6732dff354220072ccea",
+      "localNativeSha256": "d2410c6823b703e4166e9b70df24e342dd0885e78c5c6732dff354220072ccea"
+    }
+  ],
+  "manifestDifferences": {
+    "differentTopLevelFields": [
+      "filesystemInventory",
+      "native",
+      "toolchain"
+    ],
+    "native": {
+      "ci": {
+        "ackSha256": "0575d4211cd04d430fbcd8bb757109ff09f8b06e909f3275d4dc5a8ea16b4d2e",
+        "emuSha256": "a84d46081dfcc932ab9bcb54f48c9d56984b79546ce02db9cc7b68b3a71401c6",
+        "toolchainFileCount": 118,
+        "toolchainSha256": "3f66a8d04e044590636780b55ef680c67503cf9cb10b8582df78baf1148c7a7e"
+      },
+      "local": {
+        "ackSha256": "c4e5ec542a186effea577e48a2bb02c741a7120f083a75aa595c6f77e80b8b58",
+        "emuSha256": "f9be24b7fb6296ddcdcc111481de01d3235c238791a1a7369a919d1ddcbe3c20",
+        "toolchainFileCount": 118,
+        "toolchainSha256": "9b75b4de2471277586331b578b7148314549992ece6c17cd922e9ba9cc3c5f73"
+      }
+    },
+    "toolchain": {
+      "ci": {
+        "compilerSourceRevision": "7a5d93b50f6a3a35e85a0d2fc9e667b8498e6aed",
+        "emcc": "emcc (Emscripten gcc/clang-like replacement + linker emulating GNU ld) 4.0.23 (7a5d93b50f6a3a35e85a0d2fc9e667b8498e6aed)",
+        "emscriptenVersion": "4.0.23",
+        "expectedReleaseArchiveId": "aaa43392544d695232b70eda706d751f18980c2a"
+      },
+      "local": {
+        "compilerSourceRevision": "7a5d93b50f6a3a35e85a0d2fc9e667b8498e6aed",
+        "emcc": "emcc (Emscripten gcc/clang-like replacement + linker emulating GNU ld) 4.0.23-git (7a5d93b50f6a3a35e85a0d2fc9e667b8498e6aed)",
+        "emscriptenVersion": "4.0.23",
+        "expectedReleaseArchiveId": "aaa43392544d695232b70eda706d751f18980c2a"
+      }
+    },
+    "filesystemInventoryChangedFields": [
+      {
+        "path": "/ack/share/ack/cpm/libbasic.a",
+        "changedFields": [
+          "nativeSha256"
+        ]
+      },
+      {
+        "path": "/ack/share/ack/cpm/libc.a",
+        "changedFields": [
+          "nativeSha256"
+        ]
+      },
+      {
+        "path": "/ack/share/ack/cpm/libem.a",
+        "changedFields": [
+          "nativeSha256"
+        ]
+      },
+      {
+        "path": "/ack/share/ack/cpm/libend.a",
+        "changedFields": [
+          "nativeSha256"
+        ]
+      },
+      {
+        "path": "/ack/share/ack/cpm/libmodula2.a",
+        "changedFields": [
+          "nativeSha256"
+        ]
+      },
+      {
+        "path": "/ack/share/ack/cpm/libpascal.a",
+        "changedFields": [
+          "nativeSha256"
+        ]
+      },
+      {
+        "path": "/ack/share/ack/cpm/libsys.a",
+        "changedFields": [
+          "nativeSha256"
+        ]
+      }
+    ]
+  },
+  "ciWebKitFailureBoundary": {
+    "receiptPath": "/tmp/ack-wasm-ci-987dd0ae/wasm/offline/webkit/qualification.json",
+    "receiptSha256": "07b182e2a3bbfa46da6f65ef1a37ec2401746c90e272d5033298deadd04c68ef",
+    "engine": {
+      "name": "webkit",
+      "version": "26.0",
+      "playwrightVersion": "1.58.0"
+    },
+    "status": "failed",
+    "error": "successful installation did not report ready",
+    "passedControls": [
+      {
+        "name": "reject-interrupted-body",
+        "status": "passed",
+        "asset": "stage-pc.wasm",
+        "offlineStatus": {
+          "state": "available",
+          "scope": "http://127.0.0.1:33181/apps/ack/compiler/"
+        },
+        "displayedError": "Offline asset integrity check failed: stage-pc.wasm Reconnect and retry."
+      },
+      {
+        "name": "reject-corrupt-body",
+        "status": "passed",
+        "asset": "stage-pc.wasm",
+        "offlineStatus": {
+          "state": "available",
+          "scope": "http://127.0.0.1:33181/apps/ack/compiler/"
+        },
+        "displayedError": "Offline asset integrity check failed: stage-pc.wasm Reconnect and retry."
+      }
+    ],
+    "observedBoundary": "The UI reached data-offline=ready after successful installation following interrupted-body and corrupt-body rejection controls. The immediately following getOfflineCompilerStatus result did not have state=ready. The actual returned result was not retained by that harness revision.",
+    "actualPostInstallStatusRetained": false,
+    "compilerWorkersStarted": 0,
+    "downloadCount": 0,
+    "listenerClosed": false,
+    "browserProcessRestarted": false,
+    "pageErrors": [],
+    "console": []
+  },
+  "conclusion": "All browser-executed runtime, compiler modules, Wasm, editor, and 68 decoded target filesystem assets are identical between the local pass package and CI failure package. Manifest identity differs solely in build provenance metadata. The unretained status result prevents attribution of the WebKit failure to worker identity, registration lookup, or cache validation."
+}

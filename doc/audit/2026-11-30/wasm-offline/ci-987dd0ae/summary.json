@@ -1,0 +1,20 @@
+{
+  "schemaVersion": 1,
+  "sourceRevision": "987dd0ae17e822c0c008e650fd22dc87b67a7a66",
+  "workflowRunId": 46466396137,
+  "workflowJobId": 142016142361,
+  "artifactId": 15401836913,
+  "artifactBytes": 3197746,
+  "artifactSha256": "796803f8c327d45151a02628b90ca0e7a382c501cbc61921d78a0cf2bf84ef5b",
+  "workflowConclusion": "failure",
+  "failure": "WebKit26.0/Playwright1.58.0 immediate offline status differed after UI ready; cold restart not reached",
+  "passed": [
+    "Pascal Wasm frontend controls",
+    "CP/M file controls",
+    "optimizer binary-output controls",
+    "native/Node/Chromium API",
+    "Chromium/Firefox/WebKit online embedding",
+    "Chromium/Firefox cold offline",
+    "Chromium/Firefox update lifecycle"
+  ]
+}
