@@ -433,6 +433,19 @@ DOS/CP-M matrix in BRICKWRIGHT-PLAN.
   `<task>_until`) that the SDCC route produces for the same pseudocode
   fixture; emu8051-stc and ucsim-stc load them; the debugger steps an ACK
   build.
+  Status 2026-11-30, the ACK half: `ack -Gline -NL` makes mach/i51/be put
+  a label where each source line's code begins (no code added; -NL, the
+  front end's line numbers, does change the image, like SDCC's --debug,
+  and keeps the file name in xdata). `scripts/i51-debuginfo.py` turns the
+  linked image into the `{asm, lineMap, format: "ack", v: 1}` listing (a
+  disassembly with the source interleaved) and an address map (lines,
+  code symbols, data symbols in `xram`). `scripts/test-i51-debuginfo.py`
+  (CI, stc12 and stc89) checks that -Gline adds no code, that the map
+  agrees with the image, and that every mapped line address is executed.
+  The disassembler agrees with emu8051-stc's on the length of all 256
+  opcodes. Open: the stc-compiler half (stc_symtab reading this map to
+  write the 004 symbols file with the scheduler's addresses) and a
+  debugger stepping an ACK build.
 - **M5.3 Keil C51 input**: the Keil translator gets an ACK output mode using
   the M3.4 convention instead of SDCC keywords. DoD: translator test suite
   passes in both modes; compile-success rate on a Keil benchmark reported
