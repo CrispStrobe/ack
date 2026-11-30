@@ -9,10 +9,27 @@ Completed work needs linked evidence; an unchecked step is a proposal, not a
 support claim.
 
 **Current priority (2026-11-30): WebAssembly hosting for in-app and browser
-use.** Lane E's first scoped route is C to CP/M, preserving the existing `ack`
-driver and requiring native/Wasm artifact and execution comparisons. The
-[Wasm architecture and pilot guide](doc/WASM.md) defines that route.
-[Qualification evidence](doc/WASM-2026-11-30.md) separates the original local
+use.** Lane E now hosts C, Pascal, Modula-2 and ACK BASIC through the existing
+`ack` driver, targeting CP/M at `-O0` and `-O1`. The
+[four-language continuation](doc/WASM-LANGUAGES-2026-11-30.md) records the
+candidate's exact source, package and delivery status. The hosted-compiler CI
+gate at intermediate `6e773e16` passes 27 cells in each of native ACK, Node and Chromium: 81
+expected-output executions, 54 hosted/native byte comparisons, and 62 API
+controls in each JavaScript host. These are fixed-fixture results, not
+language-wide conformance or equivalence guarantees for arbitrary programs.
+The separate application harness passes editor compilation, cancellation,
+diagnostics and downloads in Chromium, Firefox and WebKit; its narrower
+single-source `-O0` results are recorded per engine. That checkpoint's native
+Windows build failed. The follow-up adds the optimizer binary-output repair,
+stable build-input ordering and concurrent BASIC fixes, with a new syntax/EOF
+fixture: 14 fixtures, 29 cells per host, 87 executions and 58 hosted/native
+comparisons; API controls remain 62 per host. Candidate `bf7e6db1` requires
+fresh qualification before final promotion. Offline startup and
+mobile/browser-webview qualification remain open. The
+[Wasm architecture and API guide](doc/WASM.md) defines the supported interface.
+
+**Earlier C pilot evidence:** the [historical report](doc/WASM-2026-11-30.md)
+separates the original local
 candidate `939e81fc9`, intermediate `b77ff7ce` (Wasm pass, Windows failure),
 fully checked follow-up `603b3f41`, and integration `e5bc9361`. All seven
 required workflow runs and ten active jobs passed for `603b3f41`. PR #36
@@ -22,10 +39,11 @@ has a separate integrated-source qualification.
 Node 22.16.0 and Chromium 145.0.7632.6 produce 14 hosted artifacts identical
 to their native references. All 21 native and hosted programs pass the
 expected-output CP/M runner gate, and both JavaScript hosts pass 28 API controls.
-Continue with language/runtime expansion and application embedding/browser
-qualification before unrelated native distribution or numerical-compatibility
-work. Broader A4 repairs and B3 distribution work remain open; they do not block
-the selected pilot unless a concrete defect affects its own qualification.
+Finish the current source's required CI and promotion gate, then continue with
+the remaining application/browser and offline qualification before unrelated
+native distribution or numerical-compatibility work.
+Broader A4 repairs and B3 distribution work remain open; they do not block
+this route unless a concrete defect affects its own qualification.
 
 The [numerical and host-filesystem follow-up](doc/REPAIRS-2026-11-29.md)
 completes A4's decimal-conversion substep and A5's host-filesystem repairs,
@@ -95,7 +113,8 @@ attribution. Keep ACK useful independently of Brickwright, with the native
 describe and qualify that driver, rather than become a competing compiler driver.
 
 The current implementation priority is **hosting ACK in WebAssembly for
-in-app and browser use**, beginning with one language and one existing target.
+in-app and browser use**. The initial C/CP/M pilot has expanded to the four
+principal frontends on the same existing target.
 Correctness, honest qualification, approachable documentation, and controlled
 artifacts remain requirements for that route. Wider language coverage and
 additional hardware proceed through their own gates; passing a build is not
@@ -409,10 +428,10 @@ separate; regressions feed Lane A rather than inflate acceptance statistics.
 
 ## Lane E — WebAssembly-hosted compiler (current priority)
 
-The first pilot is Emscripten-hosted ANSI-era C to Intel 8080 CP/M `.COM` at
-default/`-O0` and `-O1`, using the existing ACK driver. Fresh stage instances
-share a request-local virtual filesystem; browser compilation runs in a
-dedicated worker. The [architecture and pilot guide](doc/WASM.md) records the
+The route is Emscripten-hosted ANSI-era C, Pascal, Modula-2 and ACK BASIC to
+Intel 8080 CP/M `.COM` at default/`-O0` and `-O1`, using the existing ACK driver.
+Fresh stage instances share a request-local virtual filesystem; compilation runs in a
+dedicated worker. The [architecture and API guide](doc/WASM.md) records the
 stage map, host assumptions, native comparison oracle, and limits. This lane
 reuses the relevant build/package and evidence work from B/C without requiring
 all unrelated distribution and capability-catalog work to finish first.
@@ -433,13 +452,19 @@ This completes E1's scoped design; execution qualification belongs to E2/E3.
 pin, and an architecture decision for in-process stage dispatch versus workers;
 no browser support claim based solely on compiling individual C sources.
 
-### E2. Produce equivalent artifacts outside the browser (C/CP/M pilot complete)
+### E2. Produce equivalent artifacts outside the browser (four-language CP/M fixtures qualified)
 
 - [x] Port the minimum stage chain and target runtime data into a deterministic
   virtual filesystem; provide cancellation and useful diagnostics.
 - [x] Compare pilot output/behavior with the native compiler on fixed fixtures.
+- [x] Extend that comparison to Pascal, Modula-2 and ACK BASIC with their own
+  target startup/runtime data. The [continuation](doc/WASM-LANGUAGES-2026-11-30.md)
+  preserves the 27-cell intermediate native/Node comparison and scoped CP/M
+  repairs. The 29-cell follow-up requires its own qualification; required
+  remote results and publication retain their own identities.
 
-**Qualification evidence:** the [report](doc/WASM-2026-11-30.md) separates the
+**Historical C qualification evidence:** the [report](doc/WASM-2026-11-30.md)
+separates the
 original clean local implementation `939e81fc945380d034af8df15cf14ca0ce4239bd`,
 intermediate `b77ff7ced4ed50523756b472a093e9db73615672`, fully checked follow-up
 `603b3f410639a3bb4ccc59b13aa9ffb84776f6a6`, and integrated distribution
@@ -472,15 +497,30 @@ are not established by that original result.
 runner; expected differences are explained; provenance records the hosted
 compiler and target runtime, and packaging is reproducible.
 
-### E3. Browser workers and multi-language expansion (C worker qualified)
+### E3. Browser workers and multi-language expansion (four-language Chromium API qualified)
 
 - [x] Run the C pilot off the UI thread; set memory/time limits and return
   downloadable artifact bytes; provide a headless browser regression path.
-- [ ] Add Pascal, Modula-2, and BASIC incrementally with their own runtime data.
-- [ ] Qualify application embedding, additional browsers/mobile webviews, and
-  disconnected/offline startup with explicit fixture and host evidence.
+- [x] Add Pascal, Modula-2, and BASIC with their own runtime data, frontend
+  diagnostics, cancellation/recovery and native artifact/execution oracles.
+- [x] Qualify scoped application embedding with actual Compile/Cancel/Download
+  interactions in Chromium, Firefox and WebKit, with independently recorded
+  engine results and native-checked download bytes.
+- [ ] Extend measured browser/application qualification to mobile devices and
+  embedded webviews, and qualify disconnected/offline startup.
 
-**Qualification evidence:** the original `939e81fc9` local Chromium
+**Four-language evidence:** intermediate `6e773e16` passes the complete
+27-cell/62-control API suite in Node and Chromium and the separate editor gate
+in Chromium, Firefox and WebKit. The editor gate selects one single-source
+fixture per language at `-O0`, then repeats downloads after cancellation, diagnostics and page
+reload. Its seven checked downloads per engine do not substitute for the full
+API suite in Firefox or WebKit. The
+[continuation report](doc/WASM-LANGUAGES-2026-11-30.md) preserves that checkpoint's
+Windows failure separately from its successful Wasm and editor gates. The
+29-cell follow-up's final CI and package identities remain pending. Desktop Playwright WebKit
+does not establish Safari, iOS or embedded-webview support.
+
+**Historical C evidence:** the original `939e81fc9` local Chromium
 156.0.8078.79 run produced seven native-identical artifacts, passed 28 host
 controls, and observed 21 dedicated workers, 302 UI timer ticks, and no external
 requests. Intermediate `b77ff7ce` separately passed Node 22.16.0 and Chromium
@@ -494,14 +534,15 @@ ticks, 467 local requests, no external requests, and no console entries.
 See the [qualification report](doc/WASM-2026-11-30.md) and the
 [integrated receipt](doc/audit/2026-11-30/wasm/remote-ci/wasm-qualification.json)
 for its exact source, hosts, package, and runner identities. Generated programs
-execute in the native CP/M runner for output checks. This scoped C result does
-not complete the four-language M3 milestone or qualify browser-side CP/M
+execute in the native CP/M runner for output checks. That historical C result
+does not qualify the later language expansion, browser-side CP/M
 execution, mobile webviews, or offline startup.
 
-**Next scope:** add one frontend with its required target libraries and
-native/Node/browser artifact and execution oracles; qualify the embedding
-surface and additional browser hosts in parallel. Keep this lane ahead of
-unrelated A4/B3 work unless a defect blocks the selected Wasm route.
+**Next scope:** complete the remaining browser/device and offline-startup
+gates, and expand application fixtures where concrete usage needs justify it.
+Keep this lane ahead of unrelated A4/B3 work unless a defect blocks the
+selected Wasm route. Browser execution of the emitted CP/M application remains
+a separate capability from hosting the compiler.
 
 **DoD:** each advertised language compiles locally in a browser worker, produces
 an independently executable artifact, and passes diagnostics/cancellation tests;
@@ -683,7 +724,7 @@ capabilities as supported.
 | M0: reviewed foundation — complete | A1–A3, B1 | Audit fixes and plan on remote main; applicable CI green at `f0a71544`; closing documentation checked; remaining limits recorded |
 | M1: usable native distribution | B2–B3, C1–C2 | Verified downloadable packages and catalog; install/relocation checks; controlled first release |
 | M2: trustworthy language routes | C3, D1–D2 | Fresh stage-separated qualification and reproducible corpus baselines |
-| M3: local browser compilation — C pilot qualified, broader milestone open | E1–E3 | Original local evidence at `939e81fc9`; intermediate `b77ff7ce` passed Wasm but failed Windows; the full seven-run/ten-job matrix is bound to `603b3f41`; integration `e5bc9361` has a separate Wasm distribution qualification. Four-language worker compilation, application embedding, additional browser/webview hosts, and offline gates remain open |
+| M3: local browser compilation — scoped fixture gates passed, final promotion pending, broader milestone open | E1–E3 | [Four-language continuation](doc/WASM-LANGUAGES-2026-11-30.md): intermediate `6e773e16` passes the 27-cell/62-control Node/Chromium API and narrower Chromium/Firefox/WebKit editor gates but fails Windows. The repaired and integrated follow-up has 29 cells per host and needs its own complete delivery gate. Mobile/webview and offline gates remain open; historical C evidence keeps its original revisions. |
 | M4: one new machine and shared API | G1–G2, H1 | Reproducible Uno/Pico cross-project feasibility and one independently qualified ACK route with cross-language console/timing ABI |
 | M5: additional shared board families (conditional) | G3, H2 | Concrete board selection, new ACK runtime/ABI evidence and scoped executable/physical checks; logical simulation is not firmware |
 | Research gates | F1–F2 | Explicit decision records and separately tested EM/Wasm capabilities |
