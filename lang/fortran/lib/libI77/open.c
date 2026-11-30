@@ -11,7 +11,7 @@
 #define O_WRONLY 1
 #endif
 
-extern char *malloc(), *mktemp();
+extern char *malloc();
 extern FILE *fdopen();
 extern integer f_clos();
 #ifdef NON_ANSI_RW_MODES
@@ -89,9 +89,12 @@ integer f_open(a) olist *a;
 	 case 's':
 	 case 'S':
 		b->uscrtch=1;
-		(void) strcpy(buf,"tmp.FXXXXXX");
-		(void) mktemp(buf);
-		(void) close(creat(buf, 0666));
+		n = f77_temp(buf);
+		if (n < 0) err(a->oerr, errno, "scratch file");
+		if (close(n) < 0) {
+			(void) unlink(buf);
+			err(a->oerr, errno, "scratch file close");
+		}
 		break;
 	case 'n':
 	case 'N':

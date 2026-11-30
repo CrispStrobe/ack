@@ -17,6 +17,7 @@ enum
 	O_NOCTTY = 0x0800
 #else
 	O_CREAT  = 00000100,
+	O_EXCL   = 00000200,
 	O_TRUNC  = 00001000,
 	O_APPEND = 00002000
 #endif

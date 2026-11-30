@@ -423,10 +423,9 @@ char **argv;
 	fileinit();
 	read_Pfiles(ftn_files);
 
-	for(k = 1; ftn_files[k]; k++)
-		if (dofork())
-			break;
-	filename0 = filename = ftn_files[current_ftn_file = k - 1];
+	if (ftn_files[1])
+		Fatal("one input per f2c invocation; use ack for multiple files");
+	filename0 = filename = ftn_files[current_ftn_file = 0];
 
 	set_tmp_names();
 	sigcatch();
@@ -435,7 +434,7 @@ char **argv;
 	pass1_file=opf(p1_file, binwrite);
 	initkey();
 	if (filename && *filename) {
-		if (debugflag != 1) {
+		{
 			coutput = c_name(filename,'c');
 			if (Castargs >= 2)
 				proto_fname = c_name(filename,'P');

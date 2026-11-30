@@ -42,7 +42,7 @@ name f77
 	mapflag -ansi F2_F={F2_F?} -A
 	mapflag -w* F2_F={F2_F?} -w*
 	args \
-		{F2_F?}
+		-A {F2_F?}
 	stdin
 	stdout
 	prep cond

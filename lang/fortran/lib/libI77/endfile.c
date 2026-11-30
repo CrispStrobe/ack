@@ -6,7 +6,7 @@
 #define O_RDONLY 0
 #endif
 
-extern char *mktemp(), *strcpy();
+extern char *strcpy();
 
 integer f_end(a) alist *a;
 {
@@ -34,8 +34,10 @@ copy(from, len, to)
 
 	if ((k = open(from, O_RDONLY)) < 0)
 		return 1;
-	if ((tmp = creat(to,0666)) < 0)
+	if ((tmp = creat(to,0666)) < 0) {
+		close(k);
 		return 1;
+	}
 	while((n = read(k, buf, len > BUFSIZ ? BUFSIZ : (int)len)) > 0) {
 		if (write(tmp, buf, n) != n)
 			{ rc = 1; break; }
@@ -52,7 +54,7 @@ t_runc(a) alist *a;
 	char nm[16];
 	long loc, len;
 	unit *b;
-	int rc = 0;
+	int rc = 0, fd;
 
 	b = &units[a->aunit];
 	if(b->url) return(0);	/*don't truncate direct files*/
@@ -69,8 +71,12 @@ t_runc(a) alist *a;
 			b->uwrt = 1;
 		return 0;
 		}
-	(void) strcpy(nm,"tmp.FXXXXXX");
-	(void) mktemp(nm);
+	fd = f77_temp(nm);
+	if (fd < 0) err(a->aerr,111,"endfile temporary file");
+	if (close(fd) < 0) {
+		unlink(nm);
+		err(a->aerr,111,"endfile temporary file close");
+	}
 	if (copy(b->ufnm, loc, nm)
 	 || copy(nm, loc, b->ufnm))
 		rc = 1;

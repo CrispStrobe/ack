@@ -983,12 +983,12 @@ expptr len, name, args;
 /* It should be in place from putcall(), so we won't touch it explicitly */
 
     } /* if ret_val */
-    done_once = ret_val ? true : false;
+    done_once = ret_val ? YES : NO;
 
 /* Now run through the named arguments */
 
     narg = -1;
-    for (cp = arglist; cp; cp = cp -> nextp, done_once = true) {
+    for (cp = arglist; cp; cp = cp -> nextp, done_once = YES) {
 
 	if (done_once)
 	    nice_printf (outfile, ", ");

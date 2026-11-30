@@ -35,6 +35,7 @@ export(
         "lang/cem/cemcom.ansi+all",
         "lang/cem/cpp.ansi+all",
         "lang/basic/src+all",
+        "lang/fortran/comp+all",
         "lang/m2/comp+all",
         "lang/pc/comp+all",
         "util/ack+all",

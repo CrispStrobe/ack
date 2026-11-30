@@ -75,7 +75,7 @@ int *ckalloc();
  */
 extern char *chr_fmt[], escapes[], *str_fmt[];
 
-#include "string.h"
+#include <string.h>
 
 #include "ctype.h"
 

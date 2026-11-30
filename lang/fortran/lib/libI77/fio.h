@@ -44,6 +44,7 @@ extern FILE *cf;	/*current file*/
 extern unit *curunit;	/*current unit*/
 extern unit units[];
 extern VOID sig_die();
+extern int f77_temp(char *);
 #define err(f,m,s) {if(f) errno= m; else fatal(m,s); return(m);}
 
 /*Table sizes*/
