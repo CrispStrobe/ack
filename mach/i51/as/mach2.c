@@ -29,3 +29,4 @@
 %token <y_word> BITJ
 %token <y_word> CJNE
 %token <y_word> DJNZ
+%token <y_word> DWBE
