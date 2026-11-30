@@ -428,6 +428,38 @@ The main route. Split into small, separately reviewable steps.
   procedure that calls out of the file, or is reached from an interrupt
   handler, can be re-entered; proving it cannot needs the whole
   program).
+- **M3.11 Register allocation** (doc/I51-REGALLOC.md): a second code
+  path in mach/i51/be, per procedure.
+  R1, 2026-11-30: the runtime's clobber table (`mach/i51/libem/CLOBBERS`,
+  checked against the sources by `scripts/i51-clobbers.py --check`), the
+  new path present but off (`I51_RA`), the differential fuzz test
+  `scripts/i51-fuzz.py` (40 programs: 37 agree, 3 have no reference
+  because em22 traps). Images unchanged except core/brk and
+  core/calloc: procedures with `rtt` are no longer frameless leaves (a
+  trap handler unwinds a frame). Also fixed: em_pc overran a buffer on
+  long file names in line directives (newdispose and pascalsets failed
+  to build in deep checkouts).
+  R2: the second path on by default: a compile-time model of the EM
+  stack keeps temporaries in registers and emits 16-bit arithmetic,
+  logic, compares, branches, loads and stores inline (details in
+  doc/I51-REGALLOC.md). Sweep: cycles 4.20x -> 2.79x SDCC's, size 3.09x
+  -> 2.72x; all 33 tests faster (-8% to -74%), 3 larger (structcopy
+  +14%, calloc +7%, bug-157 +3%), the empty program 2916 -> 2599 bytes.
+  R3: no change (leaves already keep variables in idata since the third
+  M3.9 round). R4: a callee-saved variable pool in idata 0x40..0x4F (the
+  hardware stack moves to 0x50), frameless "light" procedures with
+  register arguments, temporaries kept on the hardware stack across
+  calls, and one-word merge labels in R6:R7. Sweep: cycles 2.79x ->
+  1.34x SDCC's, size 2.72x -> 2.68x; intops -67%, table -24%; setjmp
+  +2.3% cycles, +2.8% size (it saves the whole pool); nothing else
+  slower or larger. Depth of recursion: each light procedure frame
+  takes 2 more hardware stack bytes per variable.
+  R5: a peephole pass over the second path's output; interrupt vector
+  stubs emitted by be with each C handler (`.vec_<name>`, default
+  `reti` from libem), so programs without handlers link no
+  .isave/.irestore; exit/read/write called directly instead of through
+  .mon. Sweep: size 2.68x -> 2.21x SDCC's, cycles 1.34x -> 1.30x;
+  every test smaller and none slower; the empty program 1954 bytes.
 - **M3.10 Floating point**: separate, after integer qualification. DoD: own
   fixtures; until then floats are documented as unsupported.
 

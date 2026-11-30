@@ -9,7 +9,7 @@
 ! console, and the few others the language runtimes make. The platform
 ! provides .putc (A), .getc (-> A) and .exit (A = status).
 
-.define .mon
+.define .mon, .mexit, .mwrite, .mread
 
 .mon:
 	lcall .pop16
@@ -71,6 +71,13 @@
 	mov r7,#0
 	ljmp .push16
 
+! exit(status), called directly by mach/i51/be for "loc 1; mon", as are
+! .mwrite (4) and .mread (3): a program links only the calls it makes.
+.mexit:
+	lcall .pop16
+	mov a,r6
+	ljmp .exit
+
 ! write(fd, buf, n): fd 1 and 2 go to .putc.
 .mwrite:
 	lcall .pop16		! fd (not checked further)
@@ -103,7 +110,9 @@
 	mov r6,.t2
 	mov r7,.t3
 	lcall .push16
-	sjmp .ok
+	mov r6,#0		! .ok, inline: it lives with .mon
+	mov r7,#0
+	ljmp .push16
 
 ! read(fd, buf, n): up to n bytes from .getc, ending after a newline.
 .mread:
@@ -144,4 +153,6 @@
 	mov r6,.t2
 	mov r7,.t3
 	lcall .push16
-	sjmp .ok
+	mov r6,#0		! .ok, inline: it lives with .mon
+	mov r7,#0
+	ljmp .push16
