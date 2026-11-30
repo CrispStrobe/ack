@@ -315,4 +315,140 @@
 #define CCF0_SFR CCON	/* p. 294 */
 #define CCF0_BIT 0
 
+/* Pin functions (one pin each), as bits of their port. */
+#define AD0_SFR P0	/* p. 31 */
+#define AD0_BIT 0
+#define AD1_SFR P0	/* p. 31 */
+#define AD1_BIT 1
+#define AD2_SFR P0	/* p. 31 */
+#define AD2_BIT 2
+#define AD3_SFR P0	/* p. 31 */
+#define AD3_BIT 3
+#define AD4_SFR P0	/* p. 31 */
+#define AD4_BIT 4
+#define AD7_SFR P0	/* p. 31 */
+#define AD7_BIT 7
+#define ADC0_SFR P1	/* p. 31 */
+#define ADC0_BIT 0
+#define ADC1_SFR P1	/* p. 31 */
+#define ADC1_BIT 1
+#define ADC2_SFR P1	/* p. 31 */
+#define ADC2_BIT 2
+#define ADC3_SFR P1	/* p. 31 */
+#define ADC3_BIT 3
+#define ADC4_SFR P1	/* p. 31 */
+#define ADC4_BIT 4
+#define ADC5_SFR P1	/* p. 31 */
+#define ADC5_BIT 5
+#define ADC6_SFR P1	/* p. 32 */
+#define ADC6_BIT 6
+#define ADC7_SFR P1	/* p. 32 */
+#define ADC7_BIT 7
+#define ALE_SFR P4	/* p. 34 */
+#define ALE_BIT 5
+#define CCP0_SFR P1	/* p. 31 */
+#define CCP0_BIT 1
+#define CCP0_2_SFR P3	/* p. 33 */
+#define CCP0_2_BIT 5
+#define CCP0_3_SFR P2	/* p. 32 */
+#define CCP0_3_BIT 5
+#define CCP1_SFR P1	/* p. 31 */
+#define CCP1_BIT 0
+#define CCP1_2_SFR P3	/* p. 34 */
+#define CCP1_2_BIT 6
+#define CCP1_3_SFR P2	/* p. 32 */
+#define CCP1_3_BIT 6
+#define CCP2_SFR P3	/* p. 34 */
+#define CCP2_BIT 7
+#define CCP2_2_SFR P3	/* p. 34 */
+#define CCP2_2_BIT 7
+#define CCP2_3_SFR P2	/* p. 33 */
+#define CCP2_3_BIT 7
+#define ECI_SFR P1	/* p. 31 */
+#define ECI_BIT 2
+#define ECI_2_SFR P3	/* p. 33 */
+#define ECI_2_BIT 4
+#define ECI_3_SFR P2	/* p. 32 */
+#define ECI_3_BIT 4
+#define INT0_SFR P3	/* p. 33 */
+#define INT0_BIT 2
+#define INT1_SFR P3	/* p. 33 */
+#define INT1_BIT 3
+#define INT2_SFR P3	/* p. 34 */
+#define INT2_BIT 6
+#define INT3_SFR P3	/* p. 34 */
+#define INT3_BIT 7
+#define INT4_SFR P3	/* p. 33 */
+#define INT4_BIT 0
+#define MCLKO_SFR P5	/* p. 35 */
+#define MCLKO_BIT 4
+#define MISO_SFR P1	/* p. 31 */
+#define MISO_BIT 4
+#define MISO_2_SFR P2	/* p. 32 */
+#define MISO_2_BIT 2
+#define MISO_3_SFR P4	/* p. 34 */
+#define MISO_3_BIT 1
+#define MOSI_SFR P1	/* p. 31 */
+#define MOSI_BIT 3
+#define MOSI_2_SFR P2	/* p. 32 */
+#define MOSI_2_BIT 3
+#define MOSI_3_SFR P4	/* p. 34 */
+#define MOSI_3_BIT 0
+#define RD_SFR P4	/* p. 34 */
+#define RD_BIT 4
+#define RST_SFR P5	/* p. 35 */
+#define RST_BIT 4
+#define RSTOUT_LOW_SFR P2	/* p. 32 */
+#define RSTOUT_LOW_BIT 0
+#define RxD_SFR P3	/* p. 33 */
+#define RxD_BIT 0
+#define RxD2_SFR P1	/* p. 31 */
+#define RxD2_BIT 0
+#define RxD2_2_SFR P4	/* p. 34 */
+#define RxD2_2_BIT 6
+#define RxD_2_SFR P3	/* p. 34 */
+#define RxD_2_BIT 6
+#define RxD_3_SFR P1	/* p. 32 */
+#define RxD_3_BIT 6
+#define SCLK_SFR P1	/* p. 31 */
+#define SCLK_BIT 5
+#define SCLK_2_SFR P2	/* p. 32 */
+#define SCLK_2_BIT 1
+#define SCLK_3_SFR P4	/* p. 34 */
+#define SCLK_3_BIT 3
+#define SS_SFR P1	/* p. 31 */
+#define SS_BIT 2
+#define SS_2_SFR P2	/* p. 32 */
+#define SS_2_BIT 4
+#define SS_3_SFR P5	/* p. 35 */
+#define SS_3_BIT 4
+#define T0_SFR P3	/* p. 33 */
+#define T0_BIT 4
+#define T0CLKO_SFR P3	/* p. 33 */
+#define T0CLKO_BIT 5
+#define T1_SFR P3	/* p. 33 */
+#define T1_BIT 5
+#define T1CLKO_SFR P3	/* p. 33 */
+#define T1CLKO_BIT 4
+#define T2_SFR P3	/* p. 33 */
+#define T2_BIT 1
+#define T2CLKO_SFR P3	/* p. 33 */
+#define T2CLKO_BIT 0
+#define TxD_SFR P3	/* p. 33 */
+#define TxD_BIT 1
+#define TxD2_SFR P1	/* p. 31 */
+#define TxD2_BIT 1
+#define TxD2_2_SFR P4	/* p. 34 */
+#define TxD2_2_BIT 7
+#define TxD_2_SFR P3	/* p. 34 */
+#define TxD_2_BIT 7
+#define TxD_3_SFR P1	/* p. 32 */
+#define TxD_3_BIT 7
+#define WR_SFR P4	/* p. 34 */
+#define WR_BIT 2
+#define XTAL1_SFR P1	/* p. 32 */
+#define XTAL1_BIT 7
+#define XTAL2_SFR P1	/* p. 32 */
+#define XTAL2_BIT 6
+
 #endif

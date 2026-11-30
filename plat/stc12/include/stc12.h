@@ -270,4 +270,56 @@
 #define CCF0_SFR CCON	/* p. 76 */
 #define CCF0_BIT 0
 
+/* Pin functions (one pin each), as bits of their port. */
+#define ADC0_SFR P1	/* p. 20 */
+#define ADC0_BIT 0
+#define ADC1_SFR P1	/* p. 20 */
+#define ADC1_BIT 1
+#define ADC2_SFR P1	/* p. 20 */
+#define ADC2_BIT 2
+#define ADC3_SFR P1	/* p. 20 */
+#define ADC3_BIT 3
+#define ADC4_SFR P1	/* p. 20 */
+#define ADC4_BIT 4
+#define ADC5_SFR P1	/* p. 20 */
+#define ADC5_BIT 5
+#define ADC6_SFR P1	/* p. 20 */
+#define ADC6_BIT 6
+#define ADC7_SFR P1	/* p. 20 */
+#define ADC7_BIT 7
+#define ALE_SFR P4	/* p. 20 */
+#define ALE_BIT 5
+#define CLKOUT0_SFR P3	/* p. 20 */
+#define CLKOUT0_BIT 4
+#define CLKOUT1_SFR P3	/* p. 20 */
+#define CLKOUT1_BIT 5
+#define CLKOUT2_SFR P1	/* p. 20 */
+#define CLKOUT2_BIT 0
+#define EX_LVD_SFR P4	/* p. 20 */
+#define EX_LVD_BIT 6
+#define INT0_SFR P3	/* p. 20 */
+#define INT0_BIT 2
+#define INT1_SFR P3	/* p. 20 */
+#define INT1_BIT 3
+#define RD_SFR P3	/* p. 20 */
+#define RD_BIT 7
+#define RST_SFR P4	/* p. 20 */
+#define RST_BIT 7
+#define RST2_SFR P4	/* p. 20 */
+#define RST2_BIT 6
+#define RXD_SFR P3	/* p. 20 */
+#define RXD_BIT 0
+#define RxD2_SFR P1	/* p. 20 */
+#define RxD2_BIT 2
+#define T0_SFR P3	/* p. 20 */
+#define T0_BIT 4
+#define T1_SFR P3	/* p. 20 */
+#define T1_BIT 5
+#define TXD_SFR P3	/* p. 20 */
+#define TXD_BIT 1
+#define TxD2_SFR P1	/* p. 20 */
+#define TxD2_BIT 3
+#define WR_SFR P3	/* p. 20 */
+#define WR_BIT 6
+
 #endif
