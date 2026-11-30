@@ -1,0 +1,26 @@
+{
+  "implementationRevision": "0d89f0878",
+  "backendSha256": "c2e5430422baf5d91b6f3ae4780803dfd410b89aba5144126dde1f29e58d7d1c",
+  "beforeBackendSha256": "1c2cb822c2cdf730ff60bd9f87f0fa56b1e9a94ac7f77fdfa17d2a27d24f8b87",
+  "buildCommand": [
+    "make",
+    "-f",
+    ".obj/mcg/Makefile",
+    "OBJ=.obj/mcg",
+    "DEFAULT_PLATFORM=linuxmips",
+    "PREFIX=/workspace/scratch/e68198d07786/ack-mcg-a68/.obj/build-staging",
+    "LUA=lua5.3",
+    "PYTHON=python3",
+    "NINJA=ninja -j2",
+    "AB_SANDBOX=no",
+    "plat/linuxmips/+mcg"
+  ],
+  "reusedStaging": "Copied all retained combined native stages from ack-pascal-division/.obj/linux-staging (origin65415d8b3); replaced only LinuxMIPS MCG with the freshly built candidate. Full stage map is in locals-final.json.gz.",
+  "sourceFileSha256": {
+    "mach/proto/mcg/parse_em.c": "fb40497501c4dcc2824f8a11b2fb1a64ba2667ad985f9cab256c99a753dc00ac",
+    "mach/proto/mcg/treebuilder.c": "a6f3eb021898d814f30b70238c62149d02cb7fa61bb52fac3081ef497af05506",
+    "mach/proto/mcg/data.c": "e061d582f8e97f073dfc55303bff3b1fab1da741e7b44b66907161da4ca7dc26"
+  },
+  "qualificationBoundary": "HOL and repeated BSS initialization execute on Linux MIPS. Actual Algol hello now compiles; complete runtime execution and WASM package remain independent.",
+  "ncgComparison": "The optional Linux386 comparison fails on valid required subword BSS patterns in its existing backend. No NCG change is part of this checkpoint."
+}

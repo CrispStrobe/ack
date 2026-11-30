@@ -1,5 +1,9 @@
 # MCG scalar-local and optional-storage repairs
 
+This document records the source-bound `1108af32b` checkpoint. The later
+[HOL and required-initialization repair](MCG-HOL-2026-11-30.md) extends its
+explicit required-nonzero exclusion and preserves these original receipts.
+
 Two MIPS code-generation defects exposed by the Algol 68 runtime are repaired:
 whole-object SSA promotion (`ccbf255e0`) and optional BSS fill patterns
 (`1108af32b`). The original `onend.e` and `run68g.e` modules now compile at both
