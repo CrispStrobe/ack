@@ -1,0 +1,90 @@
+{
+  "files": [
+    {
+      "bytes": 13001,
+      "path": "local/build-receipt.json.gz",
+      "sha256": "0b049b580cc1a56547213954cc360921a747099cb8c576792afb42c54b792443"
+    },
+    {
+      "bytes": 1367,
+      "path": "local/cpm-files.json.gz",
+      "sha256": "48415b690d3637541cd7d03d9b4abc9ff6d418dc861a7981b64360823317432d"
+    },
+    {
+      "bytes": 4190,
+      "path": "local/embedding-chromium.json.gz",
+      "sha256": "e93925163f117acd12ecddd5c24417a7403758a389f5c74b8a31c61fd0225918"
+    },
+    {
+      "bytes": 25607,
+      "path": "local/package-manifest.json",
+      "sha256": "755a84ac92774750a0faefe1f61dceddca06db63190aea0c2a934215e0e79551"
+    },
+    {
+      "bytes": 43289,
+      "path": "local/qualification.json.gz",
+      "sha256": "e43f29d0b1e2c86f1133a0a2e61b7b0611c7bfad6337d72ee3b603f0990b47b3"
+    },
+    {
+      "bytes": 441,
+      "path": "local/qualification.log.gz",
+      "sha256": "486e21d98d71ded3a6348b81ca33ce4f5eec2927db2fe079428e3760ad2a3919"
+    },
+    {
+      "bytes": 12996,
+      "path": "remote-ci/build-receipt.json.gz",
+      "sha256": "d2bbc8be12a0e7be9e069f64cd13d5fecf8b9401a9f23d288ed6b34ad3889eb3"
+    },
+    {
+      "bytes": 1366,
+      "path": "remote-ci/cpm-files.json.gz",
+      "sha256": "63420ecf68d4ad286c893c6f32f37b94d8d2d6c2d5898b3e75820cd853277144"
+    },
+    {
+      "bytes": 2080,
+      "path": "remote-ci/download-verification.json",
+      "sha256": "712d35a223a4f3dbdee61df47286142abf143491a1bf0c781be149afd257a78e"
+    },
+    {
+      "bytes": 4193,
+      "path": "remote-ci/embedding-chromium.json.gz",
+      "sha256": "09ade6a3cfe0de5c048b6129f4c7aefcdbbc99086c05fdef8675c3e37e346934"
+    },
+    {
+      "bytes": 4020,
+      "path": "remote-ci/embedding-firefox.json.gz",
+      "sha256": "3171a70e4255051f815017224b520634289d0dd8707ebcbaa2c5d87e315c066c"
+    },
+    {
+      "bytes": 4187,
+      "path": "remote-ci/embedding-webkit.json.gz",
+      "sha256": "b0674850e6f4e8d92cfd22dda58b0d7bd6ec5ca2ab746cfdc97fe26f3d75ba2e"
+    },
+    {
+      "bytes": 25603,
+      "path": "remote-ci/package-manifest.json",
+      "sha256": "dd4d12515ba685f5a738289c2017c3b16bff7b007f789ec2d31a0f6fe4976f40"
+    },
+    {
+      "bytes": 43098,
+      "path": "remote-ci/qualification.json.gz",
+      "sha256": "551924b14dc5609206cf3853d53ecf7119a0aac42c3097a43764b85e2ce99bbc"
+    },
+    {
+      "bytes": 155284,
+      "path": "windows-6e773e16-failure.log.gz",
+      "sha256": "7b2454bc9f06f81d47b20ba5e34eafbf8a52046a9a6ffde31b37c45b30aa365d"
+    }
+  ],
+  "preservation": "Existing local and remote-ci directories and Windows failure log moved without changing bytes.",
+  "schemaVersion": 1,
+  "scope": "Intermediate source checkpoint; Wasm and scoped desktop embedding passed, native Windows build failed. These are not final follow-up qualification receipts.",
+  "sourceRevision": "6e773e16b0cf911f7d51780c1ecf3e2b2f2ed335",
+  "status": {
+    "allRequiredGates": "not-passed",
+    "wasm": "passed",
+    "windowsNativeBuild": "failed"
+  },
+  "wasmArtifactId": 15391465622,
+  "wasmRunId": 46441901032
+}

@@ -1,0 +1,114 @@
+{
+  "status": "diagnosed-framework-behavior",
+  "scope": "Minimal service-worker/CacheStorage fixture; not ACK compiler qualification",
+  "playwrightVersion": "1.62.0",
+  "webkitVersion": "26.5",
+  "webkitExecutable": "/tmp/ack-offline-webkit-deps-ce4696/webkit-headless.sh",
+  "coldRestartWithOfflineEmulation": {
+    "status": "failed",
+    "observedError": "Page.goto: WebKit encountered an internal error",
+    "originListenerClosed": true
+  },
+  "coldRestartWithoutOfflineEmulation": {
+    "status": "passed",
+    "observedText": "offline content",
+    "cachedNames": [
+      "probe"
+    ],
+    "originListenerClosed": true
+  },
+  "persistenceProbe": {
+    "before": {
+      "cache": [
+        "probe"
+      ],
+      "registrationCount": 1,
+      "localStorageSentinel": "persisted"
+    },
+    "afterBrowserRestart": {
+      "cache": [
+        "probe"
+      ],
+      "registrationCount": 1,
+      "localStorageSentinel": "persisted"
+    },
+    "note": "Online inspection confirms storage and registration persisted; subsequent closing-last-page experiment exited the persistent browser and is not an offline result."
+  },
+  "decision": "Qualify actual unavailable origin using stopped listener, refused TCP connection, failed uncached navigation, external-request blocking and fresh browser; do not combine it with Playwright offline emulation.",
+  "harness": [
+    {
+      "path": "ack-offline-webkit-origin-probe-ce4696.py",
+      "sha256": "4d7ab3b59f46eea92b7c60481c2c92c05a52f5f3230526e6f727618f01072a3f"
+    },
+    {
+      "path": "ack-offline-webkit-probe-ce4696.py",
+      "sha256": "a58e7ca02d9c60fe135df7912f25fb150b8a9a7b1e3b3db9b986c47089059969"
+    },
+    {
+      "path": "ack-webkit-persistence-probe-ce4696.py",
+      "sha256": "5e8b1b7b5fd455bbc49645a11dbd7323511fa0d07f58884d88e115d533638373"
+    }
+  ],
+  "dependencyPackages": [
+    {
+      "file": "libcairo-script-interpreter2_1.18.4-1+b1_amd64.deb",
+      "sha256": "52b45eb6e49c53c0a35ef45555a9457b094482eafef27d27cd777b916a2f06de"
+    },
+    {
+      "file": "libcloudproviders0_0.3.6-2_amd64.deb",
+      "sha256": "a626bb23ed9ebc4bc3ce446b552048de63d76768bf0fb492754965c5ee28a7e4"
+    },
+    {
+      "file": "libcolord2_1.4.7-3_amd64.deb",
+      "sha256": "f11fd3b492781122edf0790f1e1fe24c51a41c67d4bb76cff84a9426c5654fa7"
+    },
+    {
+      "file": "libgles2_1.7.0-1+b2_amd64.deb",
+      "sha256": "e12c18aa77939d122ee1dea520ba0440b97dc19200b7396e03dff03a3ece74c1"
+    },
+    {
+      "file": "libgraphene-1.0-0_1.10.8-5_amd64.deb",
+      "sha256": "ddcf98f17f6c0a7c76974d7238be1468e59c186034c1b806638d32d9f446ea6e"
+    },
+    {
+      "file": "libgtk-4-1_4.18.6+ds-2_amd64.deb",
+      "sha256": "51ab1114a57702e703cce745c24caf5bd31ec1d2a900c72fd15fe47c6c030e68"
+    },
+    {
+      "file": "libharfbuzz-icu0_10.2.0-1+deb13u1_amd64.deb",
+      "sha256": "0b45d951629e98673c0da73b2bcd0886a467d833bb3b7499892a168f247165d2"
+    },
+    {
+      "file": "libharfbuzz-subset0_10.2.0-1+deb13u1_amd64.deb",
+      "sha256": "2d0de8588408af221927b372c3c8d439d638a0a8abb549660ed5813ab529e6bc"
+    },
+    {
+      "file": "libhidapi-hidraw0_0.14.0-1+b2_amd64.deb",
+      "sha256": "89c546cb55be403ce63fe668baff2515979100a30fa07e2b97de186b9c07f01e"
+    },
+    {
+      "file": "libhyphen0_2.8.8-7+b2_amd64.deb",
+      "sha256": "fa9dca7b8cf1381fd52800c44a385c5725a78a88bd705f7c39b1046a5293435e"
+    },
+    {
+      "file": "libmanette-0.2-0_0.2.12-1_amd64.deb",
+      "sha256": "98841a467692c46fd1870275113235691ebbfe71a3524f6b2a0fa7e9c33c6e56"
+    }
+  ],
+  "firefoxCiOfflineEmulation": {
+    "status": "failed",
+    "sourceRevision": "29e861f874c2f5764bea75b07588c0c6d31c784d",
+    "playwrightVersion": "1.58.0",
+    "runId": 46463743715,
+    "jobId": 142006856991,
+    "runUrl": "https://github.com/CrispStrobe/ack/actions/runs/46463743715",
+    "observedError": "Page.goto: NS_ERROR_OFFLINE",
+    "phase": "first page navigation after browser restart with offline=True",
+    "completedBeforeFailure": "All seven Chromium offline downloads matched native bytes; Firefox failed before first offline download; WebKit did not run in this stopped loop.",
+    "logExcerpt": {
+      "path": "firefox-ci-142006856991-excerpt.log",
+      "sha256": "56bfd8ae5e224d7ee9dc890beef2aa8002f92fa76873b7fbc526a4aa70f8c075"
+    },
+    "fixQualification": "Pending; neither the earlier Chromium pass nor local framework probes establish the changed full CI gate."
+  }
+}

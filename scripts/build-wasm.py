@@ -51,6 +51,14 @@ LINK_FLAGS = [
     "-sSTACK_SIZE=4194304", "-sEXPORTED_RUNTIME_METHODS=FS,PROXYFS,callMain,ENV",
     "-lproxyfs.js",
 ]
+RUNNER_LINK_FLAGS = [
+    "-O2", "-g0", "-sMODULARIZE=1", "-sEXPORT_ES6=1",
+    "-sWASM_ASYNC_COMPILATION=0", "-sENVIRONMENT=web,worker",
+    "-sEXIT_RUNTIME=1", "-sINVOKE_RUN=0", "-sALLOW_MEMORY_GROWTH=1",
+    "-sINITIAL_MEMORY=16777216", "-sMAXIMUM_MEMORY=67108864",
+    "-sSTACK_SIZE=1048576", "-sEXPORTED_RUNTIME_METHODS=FS,callMain",
+    "-sEXPORTED_FUNCTIONS=_main,_cpm_set_step_limit,_cpm_get_steps,_cpm_limit_hit,_cpm_request_stop",
+]
 
 
 def run(command, *, env=None, capture=False):
@@ -270,6 +278,25 @@ def canonical_archive(data):
     return bytes(result)
 
 
+def build_cpm_runner(emcc, output):
+    """Reuse the native runner's CPU/BDOS/files, replacing its debugger host.
+
+    The generated BDOS header comes from the same native build and assembler
+    used by the independently executed reference runner. No external ROM or
+    operating-system image is included.
+    """
+    emulator = Path("plat/cpm/emu")
+    sources = [str(emulator / name) for name in
+               ("main.c", "biosbdos.c", "fileio.c", "intel_8080_emulator.c")]
+    sources.append("wasm/cpm-host.c")
+    command = [emcc, "-I" + str(emulator),
+               "-I" + str(NATIVE / "plat/cpm/emu/+bdos_c"),
+               *sources, "-o", str(output / "cpmemu.mjs"), *RUNNER_LINK_FLAGS]
+    print("Linking bounded CP/M execution worker", flush=True)
+    run(command)
+    return command
+
+
 def package_filesystem(output):
     staging = NATIVE / "staging"
     paths = ["share/ack/descr/fe", "share/ack/descr/cpm"]
@@ -325,10 +352,22 @@ def main():
     native_command = native_build(source, args.jobs)
     native_versions = native_tool_versions(native_command)
     commands = rebuild_stages(dependency_closure(read_recipes()), emcc, output, args.jobs)
+    commands.append(build_cpm_runner(emcc, output))
     filesystem_inventory = package_filesystem(output)
-    for name in ("ack.mjs", "runtime.mjs", "worker.mjs"):
+    # Keep the editor and its explicit offline installer beside the compiler.
+    # A host can serve this flat directory at any nested URL without rewriting
+    # imports or broadening the service worker's scope beyond this package.
+    for name in ("ack.mjs", "runtime.mjs", "worker.mjs", "offline.mjs",
+                 "cpm.mjs", "cpm-worker.mjs", "cpm-runtime.mjs",
+                 "offline-worker.js", "index.html", "editor.mjs"):
         shutil.copyfile(source / "wasm" / name, output / name)
     shutil.copyfile(source / "Copyright", output / "ACK-Copyright.txt")
+    # Preserve the CPU core's separate public-domain attribution verbatim.
+    cpu_source = (source / "plat/cpm/emu/intel_8080_emulator.c").read_text()
+    notice = re.match(r"/\*.*?\*/", cpu_source, flags=re.DOTALL)
+    if not notice or "public domain" not in notice.group():
+        raise RuntimeError("8080 CPU attribution changed; review runner licensing")
+    (output / "8080-NOTICE.txt").write_text(notice.group() + "\n")
     shutil.copyfile(Path(emcc).parent / "LICENSE", output / "Emscripten-LICENSE.txt")
     shutil.copyfile(Path(emcc).parent / "system/lib/libc/musl/COPYRIGHT",
                     output / "musl-COPYRIGHT.txt")
@@ -351,6 +390,10 @@ def main():
     manifest = {
         "schemaVersion": 1,
         "driver": {"module": "ack-driver.mjs", "wasm": "ack-driver.wasm"},
+        "runner": {"module": "cpmemu.mjs", "wasm": "cpmemu.wasm",
+                   "cpu": "8080", "target": "cpm", "apiVersion": 1,
+                   "initialMemoryBytes": 16777216, "maximumMemoryBytes": 67108864,
+                   "stackBytes": 1048576, "maximumProgramBytes": 65020},
         "stages": {virtual: {"module": name + ".mjs", "wasm": name + ".wasm"}
                    for name, (virtual, _) in STAGES.items() if name != "ack-driver"},
         "filesystem": "filesystem.json", "filesystemFileCount": len(filesystem_inventory),
@@ -375,6 +418,7 @@ def main():
         "schemaVersion": 1, "source": provenance, "nativeCommand": native_command,
         "nativeBuildTools": native_versions,
         "wasmCommands": commands, "linkFlags": LINK_FLAGS,
+        "runnerLinkFlags": RUNNER_LINK_FLAGS,
         "manifestSha256": sha256(output / "manifest.json"),
         "archive": {"path": str(archive), "sha256": sha256(archive),
                     "bytes": archive.stat().st_size},

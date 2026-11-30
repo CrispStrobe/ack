@@ -65,7 +65,9 @@ jobs:
         run: |
           sudo apt-get update
           sudo apt-get install -y --no-install-recommends build-essential ninja-build bison flex lua5.3 libconfig-dev pkg-config
-          python3 -m pip install --target .obj/python-deps libconf==2.0.1 playwright==1.58.0
+          # Playwright 1.62 fixes WebKit disk-backed CacheStorage decoding:
+          # https://github.com/microsoft/playwright/pull/41701
+          python3 -m pip install --target .obj/python-deps libconf==2.0.1 playwright==1.62.0
           python3 -m playwright install --with-deps chromium firefox webkit
       - name: Install the pinned Emscripten SDK
         run: |
@@ -73,19 +75,30 @@ jobs:
           git -C .obj/emsdk checkout --detach 7e1b0f258bba6269d03a505fb448f9eb91aa31ab
           .obj/emsdk/emsdk install 4.0.23
           .obj/emsdk/emsdk activate 4.0.23
-      - name: Build the native oracle and hosted compiler
+      - name: Build the native oracle, hosted compiler and CP/M runner
         run: |
           source .obj/emsdk/emsdk_env.sh
           set -o pipefail
           python3 scripts/build-wasm.py 2>&1 | tee .obj/wasm-build.log
       - name: Extract the distributable compiler package
         run: python3 -m zipfile -e .obj/wasm/ack-wasm-cpm.zip .obj/wasm/extracted
+      - name: Check Pascal bounds and diagnostics in the actual Wasm frontend
+        run: node tests/wasm/pascal-host.mjs --package .obj/wasm/extracted --output .obj/wasm/pascal-host
       - name: Check CP/M console closure and failed file operations
         run: python3 scripts/test-cpm-files.py
       - name: Check native optimizer binary library output
         run: python3 scripts/test-em-opt-binary.py --staging .obj/wasm/native/staging --output .obj/wasm/em-opt-binary
       - name: Compare native, Node and browser artifacts and execute CP/M outputs
         run: python3 scripts/test-wasm.py --package .obj/wasm/extracted --browser
+      - name: Execute qualified CP/M programs and bounded runner controls in Node and three browsers
+        run: |
+          python3 scripts/test-wasm-cpm.py \
+            --package .obj/wasm/extracted --output .obj/wasm/cpm-runner/node
+          for browser in chromium firefox webkit; do
+            python3 scripts/test-wasm-cpm.py \
+              --package .obj/wasm/extracted --browser "$browser" --skip-node \
+              --output ".obj/wasm/cpm-runner/$browser"
+          done
       - name: Qualify application embedding and artifact downloads in three browser engines
         run: |
           for browser in chromium firefox webkit; do
@@ -94,6 +107,18 @@ jobs:
               --cases .obj/wasm/check/cases.json \
               --oracle-report .obj/wasm/check/qualification.json \
               --output ".obj/wasm/embedding/$browser"
+          done
+      - name: Qualify disconnected startup, compilation and CP/M execution in three browser engines
+        run: |
+          for browser in chromium firefox webkit; do
+            python3 scripts/test-wasm-offline.py \
+              --package .obj/wasm/extracted --browser "$browser" \
+              --cases .obj/wasm/check/cases.json \
+              --oracle-report .obj/wasm/check/qualification.json \
+              --output ".obj/wasm/offline/$browser"
+            python3 scripts/test-wasm-offline-lifecycle.py \
+              --package .obj/wasm/extracted --browser "$browser" \
+              --output ".obj/wasm/offline-lifecycle/$browser"
           done
       - name: Preserve the package and qualification receipts
         if: always()
@@ -105,7 +130,11 @@ jobs:
             .obj/wasm/build-receipt.json
             .obj/wasm/package/
             .obj/wasm/check/
+            .obj/wasm/cpm-runner/
             .obj/wasm/embedding/
+            .obj/wasm/offline/
+            .obj/wasm/offline-lifecycle/
+            .obj/wasm/pascal-host/
             .obj/wasm/cpm-files/
             .obj/wasm/em-opt-binary/
             .obj/wasm-build.log

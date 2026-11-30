@@ -1,0 +1,265 @@
+{
+  "schemaVersion": 1,
+  "observedAt": "2026-11-30T17:45:33.692872+00:00",
+  "scope": "Read-only source/closure reconciliation proof; only this excluded audit JSON was written. No source, index, branch, PR, settings or remote mutations.",
+  "baseMain": "9f79aabb873cb59cd3f0ee70514b2571cf191e98",
+  "oursBeforeReconciliation": "7f4c22338868f4764860371c7e9586994baf034f",
+  "incomingMain": "f04b0523616d851725a3a8f5c05d5a3f93d3e3da",
+  "rewrittenRound1": "ea058884cc5d3ba355ffc68475ed4c073c47f8bf",
+  "mergeBases": [
+    "9f79aabb873cb59cd3f0ee70514b2571cf191e98"
+  ],
+  "mainDeltaPathCount": 13,
+  "paths": [
+    {
+      "path": "doc/I51-PARITY.md",
+      "oursBlob": "3630980b931e691ce8fdb81547b66a9ac8d6ab13",
+      "rewrittenRound1Blob": "3630980b931e691ce8fdb81547b66a9ac8d6ab13",
+      "incomingMainBlob": "50ca993c5cfb4045b0295ee710215e299732fedd",
+      "oursEqualsRewrittenRound1": true,
+      "incomingChangesOurs": true
+    },
+    {
+      "path": "doc/I51-PLAN.md",
+      "oursBlob": "e1d85211ea44d6e3a9ddd0fff9b1711eb9287e0a",
+      "rewrittenRound1Blob": "e1d85211ea44d6e3a9ddd0fff9b1711eb9287e0a",
+      "incomingMainBlob": "33a657ea4ff93c946adff4afef5b9e0183ab7a45",
+      "oursEqualsRewrittenRound1": true,
+      "incomingChangesOurs": true
+    },
+    {
+      "path": "mach/i51/be/be.c",
+      "oursBlob": "2e89663b2cd42dacb218ec6d93c06fe7e9ff9de3",
+      "rewrittenRound1Blob": "2e89663b2cd42dacb218ec6d93c06fe7e9ff9de3",
+      "incomingMainBlob": "bff1989b0e1e093bf83dd691091d400bdfb613b5",
+      "oursEqualsRewrittenRound1": true,
+      "incomingChangesOurs": true
+    },
+    {
+      "path": "mach/i51/libem/arith2.s",
+      "oursBlob": "34605ba2ae8b09eeed74c692ddf0dc7681e70f99",
+      "rewrittenRound1Blob": "34605ba2ae8b09eeed74c692ddf0dc7681e70f99",
+      "incomingMainBlob": "39e4e93f44ffe29efbcdec842a52b013efe6e23b",
+      "oursEqualsRewrittenRound1": true,
+      "incomingChangesOurs": true
+    },
+    {
+      "path": "mach/i51/libem/build.py",
+      "oursBlob": "51db7b37ea61e3cffaa8bb73f4af2899af443725",
+      "rewrittenRound1Blob": "51db7b37ea61e3cffaa8bb73f4af2899af443725",
+      "incomingMainBlob": "51db7b37ea61e3cffaa8bb73f4af2899af443725",
+      "oursEqualsRewrittenRound1": true,
+      "incomingChangesOurs": false
+    },
+    {
+      "path": "mach/i51/libem/frame.s",
+      "oursBlob": "381756263be32951708655938367469760aa640e",
+      "rewrittenRound1Blob": "381756263be32951708655938367469760aa640e",
+      "incomingMainBlob": "6cb4961734015a1658c6026079dd07b702da579d",
+      "oursEqualsRewrittenRound1": true,
+      "incomingChangesOurs": true
+    },
+    {
+      "path": "mach/i51/libem/i51.h",
+      "oursBlob": "03d338a73022e59a09e83973b8d4c302643724c5",
+      "rewrittenRound1Blob": "03d338a73022e59a09e83973b8d4c302643724c5",
+      "incomingMainBlob": "b96bd7ace180c18a3c70295ede00fefe294bf7fa",
+      "oursEqualsRewrittenRound1": true,
+      "incomingChangesOurs": true
+    },
+    {
+      "path": "mach/i51/libem/split.py",
+      "oursBlob": "7806669ab7dd813f81228f66d0501c46431040a9",
+      "rewrittenRound1Blob": "7806669ab7dd813f81228f66d0501c46431040a9",
+      "incomingMainBlob": "7806669ab7dd813f81228f66d0501c46431040a9",
+      "oursEqualsRewrittenRound1": true,
+      "incomingChangesOurs": false
+    },
+    {
+      "path": "mach/i51/libem/stack.s",
+      "oursBlob": "25babb5dfe61125665bfc3764f08b325ec1824ee",
+      "rewrittenRound1Blob": "25babb5dfe61125665bfc3764f08b325ec1824ee",
+      "incomingMainBlob": "2738d14146af6f129734b6ccca6341c4f0b0748f",
+      "oursEqualsRewrittenRound1": true,
+      "incomingChangesOurs": true
+    },
+    {
+      "path": "mach/i51/libem/start.s",
+      "oursBlob": "c24713bdf89a766241aaef37bf0b14e636e5bf97",
+      "rewrittenRound1Blob": "c24713bdf89a766241aaef37bf0b14e636e5bf97",
+      "incomingMainBlob": "baa182481b66884a2d4fe84d61192e21e764e4b5",
+      "oursEqualsRewrittenRound1": true,
+      "incomingChangesOurs": true
+    },
+    {
+      "path": "mach/i51/libem/trap.s",
+      "oursBlob": "1e9d129e04773bf5e4d364d88cec551e557c61e3",
+      "rewrittenRound1Blob": "1e9d129e04773bf5e4d364d88cec551e557c61e3",
+      "incomingMainBlob": "6835a86f4899b689de6c71fa5c866eb835b6ca43",
+      "oursEqualsRewrittenRound1": true,
+      "incomingChangesOurs": true
+    },
+    {
+      "path": "scripts/i51-profile.py",
+      "oursBlob": "e6d93870934682cff487392c9734357000e75ea6",
+      "rewrittenRound1Blob": "e6d93870934682cff487392c9734357000e75ea6",
+      "incomingMainBlob": "e6d93870934682cff487392c9734357000e75ea6",
+      "oursEqualsRewrittenRound1": true,
+      "incomingChangesOurs": false
+    },
+    {
+      "path": "scripts/stc12-run/emu8051-run.c",
+      "oursBlob": "01bff30d69a4817b24be6dad66fe320083f841ce",
+      "rewrittenRound1Blob": "01bff30d69a4817b24be6dad66fe320083f841ce",
+      "incomingMainBlob": "01bff30d69a4817b24be6dad66fe320083f841ce",
+      "oursEqualsRewrittenRound1": true,
+      "incomingChangesOurs": false
+    }
+  ],
+  "allOursPathsEqualRewrittenRound1": true,
+  "incomingContentChangesVersusOurs": [
+    "doc/I51-PARITY.md",
+    "doc/I51-PLAN.md",
+    "mach/i51/be/be.c",
+    "mach/i51/libem/arith2.s",
+    "mach/i51/libem/frame.s",
+    "mach/i51/libem/i51.h",
+    "mach/i51/libem/stack.s",
+    "mach/i51/libem/start.s",
+    "mach/i51/libem/trap.s"
+  ],
+  "incomingContentChangeCount": 9,
+  "conflictPaths": [
+    "doc/I51-PARITY.md",
+    "doc/I51-PLAN.md",
+    "mach/i51/libem/arith2.s",
+    "mach/i51/libem/stack.s"
+  ],
+  "changedInBothButAutomaticallyMergeable": [
+    "mach/i51/libem/frame.s"
+  ],
+  "resolution": "Select incoming f04 versions of these i51 paths. Every prior candidate version exactly equals rewritten first round, so this preserves complete owner round2 without discarding independent runner/offline changes.",
+  "externalPullRequest51": {
+    "number": 51,
+    "head": "8e0a9316ec719dc417ab5556b713df425b8eba31",
+    "merged": true,
+    "mergedAt": "2026-11-30T17:39:21Z",
+    "mergeCommit": "f04b0523616d851725a3a8f5c05d5a3f93d3e3da",
+    "snapshotObservedAt": "2026-11-30T17:41:25.690400+00:00",
+    "qualificationChronology": "External merge observed; this review does not assert that its native CI was green before merge."
+  },
+  "otherPullRequestsAtSnapshot": {
+    "observedAt": "2026-11-30T17:41:25.690400+00:00",
+    "55": {
+      "state": "open",
+      "draft": true,
+      "head": "848203c31a8d4cdd258bfb349e4ff79831802bf1"
+    },
+    "56": {
+      "state": "open",
+      "draft": false,
+      "head": "76fe2bd6f0338b492c1655d12e90b9d282d0ff91"
+    }
+  },
+  "remoteRefs": {
+    "refs/heads/codex/wasm-cpm-runner-20261130": "65e35622439957404640783c263fb2f373854e4d",
+    "refs/heads/codex/wasm-offline-20261130": "848203c31a8d4cdd258bfb349e4ff79831802bf1",
+    "refs/heads/default": "92e02dc9ebf543ce99da16be6b301eb18b668cb1",
+    "refs/heads/feat/i51-m3-9": "8e0a9316ec719dc417ab5556b713df425b8eba31",
+    "refs/heads/main": "f04b0523616d851725a3a8f5c05d5a3f93d3e3da"
+  },
+  "localHeadDuringProof": "65e35622439957404640783c263fb2f373854e4d",
+  "postReconciliationPathsFromOurs": [
+    "doc/I51-PARITY.md",
+    "doc/I51-PLAN.md",
+    "mach/i51/be/be.c",
+    "mach/i51/libem/arith2.s",
+    "mach/i51/libem/frame.s",
+    "mach/i51/libem/i51.h",
+    "mach/i51/libem/stack.s",
+    "mach/i51/libem/start.s",
+    "mach/i51/libem/trap.s"
+  ],
+  "postReconciliationMainPathBlobsMatch": true,
+  "selectedWasmClosure": {
+    "qualifiedSource": "0317e3c34aca73dfb1186375cc0c42e99ff85c88",
+    "buildScript": {
+      "path": "scripts/build-wasm.py",
+      "blob": "1ae256f4b391c980ecd45db100fbd0d10de3d4ee",
+      "evidence": [
+        {
+          "lines": "32-45",
+          "finding": "Twelve selected host executable roots; target-specific assembler/codegen/optimizer roots are plat/cpm."
+        },
+        {
+          "lines": "126-148",
+          "finding": "Native Makefile substitutes PLATS=cpm and command sets DEFAULT_PLATFORM=cpm, building +compiler and plat/cpm/emu/+emu."
+        },
+        {
+          "lines": "177-195",
+          "finding": "Recursive object/archive closure starts only from STAGES roots."
+        },
+        {
+          "lines": "281-298",
+          "finding": "Runner links plat/cpm/emu/main.c, biosbdos.c, fileio.c, intel_8080_emulator.c and wasm/cpm-host.c."
+        },
+        {
+          "lines": "300-322",
+          "finding": "Packaged target files are CP/M descriptors/startups/libraries plus ANSI/Modula-2/CPM include trees."
+        },
+        {
+          "lines": "348-382",
+          "finding": "Whole-repository source metadata is recorded separately from selected compile/runtime closure."
+        }
+      ]
+    },
+    "cpmArchitectureEvidence": [
+      {
+        "path": "plat/cpm/build.py",
+        "lines": "12-15",
+        "finding": "as/ncg/top/platform libraries select arch=i80"
+      },
+      {
+        "path": "plat/cpm/descr",
+        "lines": "19",
+        "finding": "ARCH=i80"
+      }
+    ],
+    "stageRoots": {
+      "ack-driver": "util/ack/+ack/ack",
+      "stage-cpp": "lang/cem/cpp.ansi/+cpp.ansi/cpp.ansi",
+      "stage-cem": "lang/cem/cemcom.ansi/+cemcom/cemcom",
+      "stage-pc": "lang/pc/comp/+em_pc/em_pc",
+      "stage-m2": "lang/m2/comp/+em_m2/em_m2",
+      "stage-basic": "lang/basic/src/+em_bem/em_bem",
+      "stage-opt": "util/opt/+em_opt/em_opt",
+      "stage-ncg": "plat/cpm/+ncg/ncg",
+      "stage-top": "plat/cpm/+top/top",
+      "stage-as": "plat/cpm/+as/as",
+      "stage-led": "util/led/+led/led",
+      "stage-aslod": "util/amisc/+aslod/aslod"
+    },
+    "nativeCommand": [
+      "make",
+      "-f",
+      ".obj/wasm/native/Makefile",
+      "OBJ=.obj/wasm/native",
+      "DEFAULT_PLATFORM=cpm",
+      "PREFIX=/tmp/ack-wasm-runner-7d0ee28/.obj/wasm/native/staging",
+      "LUA=/workspace/scratch/bab08c7d4173/wasm-probes/tools/native/usr/bin/lua5.3",
+      "PYTHON=/opt/codex/runtimes/codex-primary-runtime/dependencies/python/bin/python3",
+      "NINJA=ninja -j4",
+      "AB_SANDBOX=no",
+      "+compiler",
+      "plat/cpm/emu/+emu"
+    ],
+    "buildReceiptSha256": "e144cd7a4d6497545bcf8677feb7bc5c2e5ad4a074855907b5b0b388c085ddce",
+    "wasmCommandCount": 363,
+    "changedPathReferencesInCommands": [],
+    "i51ReferencesInCommands": [],
+    "virtualFilesystemFileCount": 68,
+    "i51ReferencesInVirtualFilesystem": [],
+    "noChangedPathInSelectedWasmClosure": true,
+    "qualificationBoundary": "The retained 0317 ZIP and receipts remain valid only for their immutable 0317 source/package and measured Intel8080 scope. Incoming i51 changes do not modify selected Wasm compiler/runtime inputs; they do change whole-source metadata and native i51 behavior. This proof is not a rebuilt final-head package or native i51 qualification. Require actual final-head full CI, including newly sourced Wasm package/tests and native i51-containing C/C++ gates, before merging57."
+  }
+}

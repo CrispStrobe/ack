@@ -1,0 +1,397 @@
+{
+  "schemaVersion": 1,
+  "status": "expected-regression-observed",
+  "experiment": "The current extracted four-language package with ONLY runtime.mjs replaced by its historical absolute-/work driver invocation. This intentionally modified package does not match its copied manifest and is not a qualification of any historical release.",
+  "basePackageSource": {
+    "changedPaths": [],
+    "dirty": false,
+    "repository": "https://github.com/CrispStrobe/ack",
+    "revision": "6e773e16b0cf911f7d51780c1ecf3e2b2f2ed335",
+    "sourceFileCount": 7832,
+    "sourceTreeSha256": "c89a033fb2c5f92bfc2ecb8a6b00ecfa1f9439061f58eee432be85d0e0e3b9a3"
+  },
+  "basePackageManifest": {
+    "path": ".obj/wasm/extracted/manifest.json",
+    "bytes": 25607,
+    "sha256": "755a84ac92774750a0faefe1f61dceddca06db63190aea0c2a934215e0e79551"
+  },
+  "intentionalMutation": {
+    "path": "runtime.mjs",
+    "historicalSourceCommit": "33ac2845d2612e49fe148d2d6102eb6ca42db6f3",
+    "currentRuntime": {
+      "path": ".obj/wasm/extracted/runtime.mjs",
+      "bytes": 9545,
+      "sha256": "d5cc6c2b0d5879ab01e2c1d6690b572ad9f788cb3cfec4756876fe34724183c6"
+    },
+    "replacementRuntime": {
+      "path": ".obj/wasm/source-path-before/package/runtime.mjs",
+      "bytes": 9369,
+      "sha256": "4f5ba039e759f23c6d9814f91d173ee2ca3d7b1a0e7394f104444850904ad384"
+    },
+    "changedPackagePaths": [
+      "runtime.mjs"
+    ],
+    "manifestMatchesMutatedContents": false
+  },
+  "engine": {
+    "name": "node",
+    "version": "v22.16.0",
+    "platform": "linux",
+    "arch": "x64"
+  },
+  "fixture": {
+    "id": "source-path",
+    "language": "c",
+    "files": {
+      "nested/identity.h": "57673abcf3746c31155f7bc3e3d394fec2d963b146af09f2ce085ab0a1fe89cb",
+      "nested/main.c": "630ecfae7f103bc587f05a4683a5deaba54f7ee6c4550d543e6314b0f86ae270"
+    },
+    "entrypoints": [
+      "nested/main.c"
+    ],
+    "expectedOutput": "source=nested/main.c\nheader=nested/identity.h\n"
+  },
+  "currentQualification": {
+    "path": ".obj/wasm/check/qualification.json",
+    "bytes": 743537,
+    "sha256": "1a60ea283e8160dd0d30b8a1af3cd5462c3e82deac65c960ddaae64db484aacd"
+  },
+  "currentQualificationStatus": "passed",
+  "runner": {
+    "path": ".obj/wasm/native/plat/cpm/emu/+emu/emu",
+    "bytes": 112904,
+    "sha256": "62c44d2f9843249678e5b35e3d1f8769c688b0f853a9a8fa1434b58d10ec64ce"
+  },
+  "cells": [
+    {
+      "id": "source-path",
+      "optimize": 0,
+      "compile": {
+        "language": "c",
+        "filename": "program.com",
+        "exitCode": 0,
+        "diagnostics": "",
+        "stages": [
+          {
+            "program": "/ack/lib/ack/cpp.ansi",
+            "args": [
+              "cpp",
+              "-D__unix",
+              "-D__i80",
+              "-D__cpm",
+              "-D__ACK",
+              "-I/ack/share/ack/cpm/include",
+              "-I/ack/share/ack/include/ansi",
+              "-Di80",
+              "-DEM_WSIZE=2",
+              "-DEM_PSIZE=2",
+              "-DEM_SSIZE=2",
+              "-DEM_LSIZE=4",
+              "-DEM_FSIZE=4",
+              "-DEM_DSIZE=8",
+              "-D_EM_WSIZE=2",
+              "-D_EM_PSIZE=2",
+              "-D_EM_SSIZE=2",
+              "-D_EM_LSIZE=4",
+              "-D_EM_FSIZE=4",
+              "-D_EM_DSIZE=8",
+              "/work/nested/main.c"
+            ],
+            "exitCode": 0,
+            "durationMs": 12.330333999999993
+          },
+          {
+            "program": "/ack/lib/ack/em_cemcom.ansi",
+            "args": [
+              "cem",
+              "-Vw2.2i2.2p2.2f4.2s2.2l4.2d8.2x8.2",
+              "-L",
+              "/tmp/ack.ack-47185345.i",
+              "/tmp/ack.ack-273f71b1.k"
+            ],
+            "exitCode": 0,
+            "durationMs": 7.765154999999993
+          },
+          {
+            "program": "/ack/lib/ack/em_opt",
+            "args": [
+              "opt",
+              "-m8",
+              "/tmp/ack.ack-273f71b1.k"
+            ],
+            "exitCode": 0,
+            "durationMs": 6.400471000000039
+          },
+          {
+            "program": "/ack/lib/ack/cpm/ncg",
+            "args": [
+              "be",
+              "/tmp/ack.ack-6448d942.m"
+            ],
+            "exitCode": 0,
+            "durationMs": 6.023871999999983
+          },
+          {
+            "program": "/ack/lib/ack/cpm/top",
+            "args": [
+              "asopt"
+            ],
+            "exitCode": 0,
+            "durationMs": 3.3953650000000266
+          },
+          {
+            "program": "/ack/lib/ack/cpm/as",
+            "args": [
+              "as",
+              "-",
+              "-o",
+              "main.o",
+              "/tmp/ack.ack-fcd8189.so"
+            ],
+            "exitCode": 0,
+            "durationMs": 9.13626800000003
+          },
+          {
+            "program": "/ack/lib/ack/em_led",
+            "args": [
+              "led",
+              "-a0:1",
+              "-a1:1",
+              "-a2:1",
+              "-a3:1",
+              "-b0:0x0100",
+              "/ack/share/ack/cpm/boot.o",
+              "/ack/share/ack/cpm/c-ansi.o",
+              "-o",
+              "/tmp/ack.ack-5edd645d.out",
+              "main.o",
+              "/ack/share/ack/cpm/libc.a",
+              "/ack/share/ack/cpm/libem.a",
+              "/ack/share/ack/cpm/libsys.a",
+              "/ack/share/ack/cpm/libc.a",
+              "/ack/share/ack/cpm/libem.a",
+              "/ack/share/ack/cpm/libsys.a",
+              "/ack/share/ack/cpm/libend.a"
+            ],
+            "exitCode": 0,
+            "durationMs": 6.0673269999999775
+          },
+          {
+            "program": "/ack/bin/aslod",
+            "args": [
+              "cv",
+              "/tmp/ack.ack-5edd645d.out",
+              "/work/program.com"
+            ],
+            "exitCode": 0,
+            "durationMs": 4.722892000000002
+          }
+        ]
+      },
+      "artifact": {
+        "path": ".obj/wasm/source-path-before/source-path-O0.com",
+        "bytes": 9621,
+        "sha256": "f01477bc7372d1123f4bb66e020c6cdc64ff6da1998d2c85bb9d77e41a6f05a6"
+      },
+      "nativeArtifact": {
+        "path": ".obj/wasm/check/native/source-path-O0/program.com",
+        "bytes": 9609,
+        "sha256": "57527eabf512b886866594d60e1e19cd2e6c602f56e64bb3bd38c7fcd9274425"
+      },
+      "nativeByteIdentity": false,
+      "nativeBytes": 9609,
+      "mutatedPackageBytes": 9621,
+      "overlappingDifferingByteCount": 359,
+      "execution": {
+        "command": [
+          "/tmp/ack-wasm-42f033f4b655/.obj/wasm/native/plat/cpm/emu/+emu/emu",
+          "/tmp/ack-wasm-42f033f4b655/.obj/wasm/source-path-before/source-path-O0.com"
+        ],
+        "timeoutSeconds": 30,
+        "exitCode": 0,
+        "stdout": "source=/work/nested/main.c\r\nheader=/work/nested/identity.h\r\n",
+        "stderr": "",
+        "normalizedOutput": "source=/work/nested/main.c\nheader=/work/nested/identity.h\n",
+        "expectedOutput": "source=nested/main.c\nheader=nested/identity.h\n",
+        "outputMatchesExpected": false
+      },
+      "currentFixedArtifacts": {
+        "node": {
+          "path": ".obj/wasm/check/node/source-path-O0.com",
+          "bytes": 9609,
+          "sha256": "57527eabf512b886866594d60e1e19cd2e6c602f56e64bb3bd38c7fcd9274425"
+        },
+        "chromium": {
+          "path": ".obj/wasm/check/chromium/source-path-O0.com",
+          "bytes": 9609,
+          "sha256": "57527eabf512b886866594d60e1e19cd2e6c602f56e64bb3bd38c7fcd9274425"
+        }
+      }
+    },
+    {
+      "id": "source-path",
+      "optimize": 1,
+      "compile": {
+        "language": "c",
+        "filename": "program.com",
+        "exitCode": 0,
+        "diagnostics": "",
+        "stages": [
+          {
+            "program": "/ack/lib/ack/cpp.ansi",
+            "args": [
+              "cpp",
+              "-D__unix",
+              "-D__i80",
+              "-D__cpm",
+              "-D__ACK",
+              "-I/ack/share/ack/cpm/include",
+              "-I/ack/share/ack/include/ansi",
+              "-Di80",
+              "-DEM_WSIZE=2",
+              "-DEM_PSIZE=2",
+              "-DEM_SSIZE=2",
+              "-DEM_LSIZE=4",
+              "-DEM_FSIZE=4",
+              "-DEM_DSIZE=8",
+              "-D_EM_WSIZE=2",
+              "-D_EM_PSIZE=2",
+              "-D_EM_SSIZE=2",
+              "-D_EM_LSIZE=4",
+              "-D_EM_FSIZE=4",
+              "-D_EM_DSIZE=8",
+              "/work/nested/main.c"
+            ],
+            "exitCode": 0,
+            "durationMs": 9.277656999999977
+          },
+          {
+            "program": "/ack/lib/ack/em_cemcom.ansi",
+            "args": [
+              "cem",
+              "-Vw2.2i2.2p2.2f4.2s2.2l4.2d8.2x8.2",
+              "-L",
+              "/tmp/ack.ack-4a91656b.i",
+              "/tmp/ack.ack-21397c15.k"
+            ],
+            "exitCode": 0,
+            "durationMs": 6.412458000000015
+          },
+          {
+            "program": "/ack/lib/ack/em_opt",
+            "args": [
+              "opt",
+              "-m8",
+              "/tmp/ack.ack-21397c15.k"
+            ],
+            "exitCode": 0,
+            "durationMs": 5.904745000000048
+          },
+          {
+            "program": "/ack/lib/ack/cpm/ncg",
+            "args": [
+              "be",
+              "/tmp/ack.ack-3eaf3699.m"
+            ],
+            "exitCode": 0,
+            "durationMs": 5.372246000000018
+          },
+          {
+            "program": "/ack/lib/ack/cpm/top",
+            "args": [
+              "asopt"
+            ],
+            "exitCode": 0,
+            "durationMs": 3.2719710000000077
+          },
+          {
+            "program": "/ack/lib/ack/cpm/as",
+            "args": [
+              "as",
+              "-",
+              "-o",
+              "main.o",
+              "/tmp/ack.ack-3ed97afd.so"
+            ],
+            "exitCode": 0,
+            "durationMs": 8.997180999999955
+          },
+          {
+            "program": "/ack/lib/ack/em_led",
+            "args": [
+              "led",
+              "-a0:1",
+              "-a1:1",
+              "-a2:1",
+              "-a3:1",
+              "-b0:0x0100",
+              "/ack/share/ack/cpm/boot.o",
+              "/ack/share/ack/cpm/c-ansi.o",
+              "-o",
+              "/tmp/ack.ack-59e2ead3.out",
+              "main.o",
+              "/ack/share/ack/cpm/libc.a",
+              "/ack/share/ack/cpm/libem.a",
+              "/ack/share/ack/cpm/libsys.a",
+              "/ack/share/ack/cpm/libc.a",
+              "/ack/share/ack/cpm/libem.a",
+              "/ack/share/ack/cpm/libsys.a",
+              "/ack/share/ack/cpm/libend.a"
+            ],
+            "exitCode": 0,
+            "durationMs": 5.793319999999994
+          },
+          {
+            "program": "/ack/bin/aslod",
+            "args": [
+              "cv",
+              "/tmp/ack.ack-59e2ead3.out",
+              "/work/program.com"
+            ],
+            "exitCode": 0,
+            "durationMs": 5.944434000000001
+          }
+        ]
+      },
+      "artifact": {
+        "path": ".obj/wasm/source-path-before/source-path-O1.com",
+        "bytes": 9621,
+        "sha256": "f01477bc7372d1123f4bb66e020c6cdc64ff6da1998d2c85bb9d77e41a6f05a6"
+      },
+      "nativeArtifact": {
+        "path": ".obj/wasm/check/native/source-path-O1/program.com",
+        "bytes": 9609,
+        "sha256": "57527eabf512b886866594d60e1e19cd2e6c602f56e64bb3bd38c7fcd9274425"
+      },
+      "nativeByteIdentity": false,
+      "nativeBytes": 9609,
+      "mutatedPackageBytes": 9621,
+      "overlappingDifferingByteCount": 359,
+      "execution": {
+        "command": [
+          "/tmp/ack-wasm-42f033f4b655/.obj/wasm/native/plat/cpm/emu/+emu/emu",
+          "/tmp/ack-wasm-42f033f4b655/.obj/wasm/source-path-before/source-path-O1.com"
+        ],
+        "timeoutSeconds": 30,
+        "exitCode": 0,
+        "stdout": "source=/work/nested/main.c\r\nheader=/work/nested/identity.h\r\n",
+        "stderr": "",
+        "normalizedOutput": "source=/work/nested/main.c\nheader=/work/nested/identity.h\n",
+        "expectedOutput": "source=nested/main.c\nheader=nested/identity.h\n",
+        "outputMatchesExpected": false
+      },
+      "currentFixedArtifacts": {
+        "node": {
+          "path": ".obj/wasm/check/node/source-path-O1.com",
+          "bytes": 9609,
+          "sha256": "57527eabf512b886866594d60e1e19cd2e6c602f56e64bb3bd38c7fcd9274425"
+        },
+        "chromium": {
+          "path": ".obj/wasm/check/chromium/source-path-O1.com",
+          "bytes": 9609,
+          "sha256": "57527eabf512b886866594d60e1e19cd2e6c602f56e64bb3bd38c7fcd9274425"
+        }
+      }
+    }
+  ]
+}

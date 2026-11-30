@@ -1,0 +1,7 @@
+{
+  "schemaVersion": 1,
+  "archive": "proof.tar.gz",
+  "bytes": 75109,
+  "sha256": "f3406c0fadcbd75cb5f6c083c7f58cce417d0ef81efc824a6b32bd28ea50d08e",
+  "contents": "Exact diagnostic/probe/overlay evidence files indexed by diagnosis.json; unpack into one directory to resolve indexed relative paths. Development overlay is separate from source-bound release qualification."
+}

@@ -1,0 +1,138 @@
+{
+  "schemaVersion": 1,
+  "status": "failed",
+  "scope": "Packaged wasm32 Pascal frontend to EM only; no added public compiler target or executable/runtime qualification",
+  "engine": {
+    "name": "node",
+    "version": "v24.22.3",
+    "platform": "linux",
+    "arch": "x64"
+  },
+  "timeoutMs": 15000,
+  "cases": [
+    {
+      "id": "wide-variant-tag-32",
+      "source": "program p(output); type r = record case i: integer of 1: (a: integer) end; var x: ^r; begin new(x, 1) end.\n",
+      "sourceSha256": "9b8f4b85e13fe615ac87b5a6a2b21807a765b9af33976091b55a46a13c06055f",
+      "command": [
+        "em_pc",
+        "-Vw4.4i4.4l4.4p4.4f8.4S4.4",
+        "input.p",
+        "output.em"
+      ],
+      "expected": {
+        "exit": "nonzero",
+        "diagnostic": "range of variant tag too wide"
+      },
+      "status": "passed",
+      "execution": {
+        "timedOut": false,
+        "exitCode": 1,
+        "aborted": false,
+        "crash": null,
+        "stdout": "",
+        "stderr": "\"input.p\", line 1: range of variant tag too wide\n\"input.p\", line 1: case constant: out of bounds\n\"input.p\", line 1: (warning) \"output\" unused in \"p\"\n",
+        "elapsedMs": 8.808437000000012,
+        "workerStdout": "",
+        "workerStderr": ""
+      },
+      "artifact": {
+        "path": "wide-variant-tag-32.em",
+        "bytes": 91,
+        "sha256": "318bcfc56316b605c36c21f936c7ff65307fc402c863735cfac9228a76113f81"
+      }
+    },
+    {
+      "id": "small-variant-cpm16",
+      "source": "program p(output); type tag = (first, second); r = record case kind: tag of first: (a: integer); second: (b: integer) end; var x: ^r; begin new(x, first); x^.a := 7; writeln(x^.a); dispose(x, first) end.\n",
+      "sourceSha256": "5216014c0c6aaf1596fcd41fe91f55028e0319a417f73da3900c0a73cb94a169",
+      "command": [
+        "em_pc",
+        "-Vw2.2i2.2l4.2p2.2f8.2S2.2",
+        "-B1024",
+        "input.p",
+        "output.em"
+      ],
+      "expected": {
+        "exit": 0,
+        "nonemptyEM": true
+      },
+      "status": "passed",
+      "execution": {
+        "timedOut": false,
+        "exitCode": 0,
+        "aborted": false,
+        "crash": null,
+        "stdout": "",
+        "stderr": "",
+        "elapsedMs": 8.184411000000011,
+        "workerStdout": "",
+        "workerStderr": ""
+      },
+      "artifact": {
+        "path": "small-variant-cpm16.em",
+        "bytes": 240,
+        "sha256": "33a32f8dd01403eeb23e2cc48594900456af488bdb41c4c595f0a44e0d8d7911"
+      }
+    },
+    {
+      "id": "non-ascii-bom-cpm16",
+      "source": "﻿program p(output); begin end.\n",
+      "sourceSha256": "4b826349619ab5013e7beb3a849b075b49a6d753434c36d78687bfea8e7d7a06",
+      "command": [
+        "em_pc",
+        "-Vw2.2i2.2l4.2p2.2f8.2S2.2",
+        "-B1024",
+        "input.p",
+        "output.em"
+      ],
+      "expected": {
+        "exit": "nonzero",
+        "diagnostic": "garbage char"
+      },
+      "status": "failed",
+      "execution": {
+        "timedOut": false,
+        "exitCode": 0,
+        "aborted": false,
+        "crash": null,
+        "stdout": "",
+        "stderr": "\"input.p\", line 1: (warning) \"output\" unused in \"p\"\n",
+        "elapsedMs": 8.347590000000025,
+        "workerStdout": "",
+        "workerStderr": ""
+      },
+      "artifact": {
+        "path": "non-ascii-bom-cpm16.em",
+        "bytes": 143,
+        "sha256": "c3b27cdee87c4c23782db813c8bebeb7f030d2aad0f667e7963d2896d0a358e5"
+      }
+    }
+  ],
+  "manifestSha256": "8e741235c0b48412c9d6e14738997dc2937023456cb802fb9bd4c7b8f12a1cba",
+  "compilerSource": {
+    "changedPaths": [],
+    "dirty": false,
+    "repository": "https://github.com/CrispStrobe/ack",
+    "revision": "29e861f874c2f5764bea75b07588c0c6d31c784d",
+    "sourceFileCount": 7986,
+    "sourceTreeSha256": "61140ee9674aa48742a25e2d1086ed624731aa02aa284d9b260a3d83b9b6923d"
+  },
+  "assets": [
+    {
+      "path": "stage-pc.mjs",
+      "bytes": 65351,
+      "sha256": "649572fd9ea1420053024692ff85f8300f7e6eb0733678b46895c51424d5bff6"
+    },
+    {
+      "path": "stage-pc.wasm",
+      "bytes": 118954,
+      "sha256": "07b3621b36a064f2530ff055fe866a80f3c39054ca4371e6a14ae90d96185830"
+    }
+  ],
+  "harnessSha256": "34fef2ccf350ba4553d85b14ef21aaef45058354b9253417f1246ba2f60780e5",
+  "error": {
+    "name": "Error",
+    "message": "A packaged Pascal frontend control failed; inspect qualification.json"
+  }
+}

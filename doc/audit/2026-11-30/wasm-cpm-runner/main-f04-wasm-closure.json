@@ -1,0 +1,251 @@
+{
+  "schemaVersion": 1,
+  "status": "passed",
+  "scope": "Read-only merge preservation and existing CP/M Wasm dependency-closure review; not a new i51 runtime qualification or an integrated-revision package build.",
+  "refs": {
+    "startingOfflineSource": "987dd0ae17e822c0c008e650fd22dc87b67a7a66",
+    "reviewedOurs": "7f4c22338868f4764860371c7e9586994baf034f",
+    "incomingMain": "f04b0523616d851725a3a8f5c05d5a3f93d3e3da",
+    "mergeBase": "9f79aabb873cb59cd3f0ee70514b2571cf191e98",
+    "integrated": "65e35622439957404640783c263fb2f373854e4d"
+  },
+  "paths": [
+    {
+      "path": "doc/I51-PARITY.md",
+      "gitBlobs": {
+        "start": "3630980b931e691ce8fdb81547b66a9ac8d6ab13",
+        "ours": "3630980b931e691ce8fdb81547b66a9ac8d6ab13",
+        "incoming": "50ca993c5cfb4045b0295ee710215e299732fedd",
+        "integrated": "50ca993c5cfb4045b0295ee710215e299732fedd"
+      },
+      "oursUnchangedSinceStart": true,
+      "incomingAlreadyIdentical": false,
+      "incomingContentSha256": "a3c5b62f69532ccc525b32b7a7f29c13adede06b2b67973c454e8b2415c5d871"
+    },
+    {
+      "path": "doc/I51-PLAN.md",
+      "gitBlobs": {
+        "start": "e1d85211ea44d6e3a9ddd0fff9b1711eb9287e0a",
+        "ours": "e1d85211ea44d6e3a9ddd0fff9b1711eb9287e0a",
+        "incoming": "33a657ea4ff93c946adff4afef5b9e0183ab7a45",
+        "integrated": "33a657ea4ff93c946adff4afef5b9e0183ab7a45"
+      },
+      "oursUnchangedSinceStart": true,
+      "incomingAlreadyIdentical": false,
+      "incomingContentSha256": "20c345ccaab970f5be48d14305b0c5ec68357d8609c5c2f1ec6a8808bebded69"
+    },
+    {
+      "path": "mach/i51/be/be.c",
+      "gitBlobs": {
+        "start": "2e89663b2cd42dacb218ec6d93c06fe7e9ff9de3",
+        "ours": "2e89663b2cd42dacb218ec6d93c06fe7e9ff9de3",
+        "incoming": "bff1989b0e1e093bf83dd691091d400bdfb613b5",
+        "integrated": "bff1989b0e1e093bf83dd691091d400bdfb613b5"
+      },
+      "oursUnchangedSinceStart": true,
+      "incomingAlreadyIdentical": false,
+      "incomingContentSha256": "bf2c519185e0d3d1b2afe15b6c06ef8a6f4bab1ce8a18c352cd203ee7ad91a06"
+    },
+    {
+      "path": "mach/i51/libem/arith2.s",
+      "gitBlobs": {
+        "start": "34605ba2ae8b09eeed74c692ddf0dc7681e70f99",
+        "ours": "34605ba2ae8b09eeed74c692ddf0dc7681e70f99",
+        "incoming": "39e4e93f44ffe29efbcdec842a52b013efe6e23b",
+        "integrated": "39e4e93f44ffe29efbcdec842a52b013efe6e23b"
+      },
+      "oursUnchangedSinceStart": true,
+      "incomingAlreadyIdentical": false,
+      "incomingContentSha256": "2835ff60f544963dce01323eb687dce5404147e7303af3ca9eff93b9ccf1d13e"
+    },
+    {
+      "path": "mach/i51/libem/build.py",
+      "gitBlobs": {
+        "start": "51db7b37ea61e3cffaa8bb73f4af2899af443725",
+        "ours": "51db7b37ea61e3cffaa8bb73f4af2899af443725",
+        "incoming": "51db7b37ea61e3cffaa8bb73f4af2899af443725",
+        "integrated": "51db7b37ea61e3cffaa8bb73f4af2899af443725"
+      },
+      "oursUnchangedSinceStart": true,
+      "incomingAlreadyIdentical": true,
+      "incomingContentSha256": "87c1518a74678f1cf2d2ec83d2c7f333d773a51104a3426b56cd3fc1248e93d1"
+    },
+    {
+      "path": "mach/i51/libem/frame.s",
+      "gitBlobs": {
+        "start": "381756263be32951708655938367469760aa640e",
+        "ours": "381756263be32951708655938367469760aa640e",
+        "incoming": "6cb4961734015a1658c6026079dd07b702da579d",
+        "integrated": "6cb4961734015a1658c6026079dd07b702da579d"
+      },
+      "oursUnchangedSinceStart": true,
+      "incomingAlreadyIdentical": false,
+      "incomingContentSha256": "1a89217907ba375cdbd142b8de534ba69649a548832af45cddb2349678d55a48"
+    },
+    {
+      "path": "mach/i51/libem/i51.h",
+      "gitBlobs": {
+        "start": "03d338a73022e59a09e83973b8d4c302643724c5",
+        "ours": "03d338a73022e59a09e83973b8d4c302643724c5",
+        "incoming": "b96bd7ace180c18a3c70295ede00fefe294bf7fa",
+        "integrated": "b96bd7ace180c18a3c70295ede00fefe294bf7fa"
+      },
+      "oursUnchangedSinceStart": true,
+      "incomingAlreadyIdentical": false,
+      "incomingContentSha256": "ccc5cef62a83d1ab1d14962d8becc9ee9b93dd9df03f544a71f59792956c9fcc"
+    },
+    {
+      "path": "mach/i51/libem/split.py",
+      "gitBlobs": {
+        "start": "7806669ab7dd813f81228f66d0501c46431040a9",
+        "ours": "7806669ab7dd813f81228f66d0501c46431040a9",
+        "incoming": "7806669ab7dd813f81228f66d0501c46431040a9",
+        "integrated": "7806669ab7dd813f81228f66d0501c46431040a9"
+      },
+      "oursUnchangedSinceStart": true,
+      "incomingAlreadyIdentical": true,
+      "incomingContentSha256": "f60ba14d172dbaedf451081295c9108be59cf31127d52e3ea5440608960ae420"
+    },
+    {
+      "path": "mach/i51/libem/stack.s",
+      "gitBlobs": {
+        "start": "25babb5dfe61125665bfc3764f08b325ec1824ee",
+        "ours": "25babb5dfe61125665bfc3764f08b325ec1824ee",
+        "incoming": "2738d14146af6f129734b6ccca6341c4f0b0748f",
+        "integrated": "2738d14146af6f129734b6ccca6341c4f0b0748f"
+      },
+      "oursUnchangedSinceStart": true,
+      "incomingAlreadyIdentical": false,
+      "incomingContentSha256": "f55db3ab30defd2ccc8f4edbfa56b130f59fcd51d93bf1082300f2a930b63168"
+    },
+    {
+      "path": "mach/i51/libem/start.s",
+      "gitBlobs": {
+        "start": "c24713bdf89a766241aaef37bf0b14e636e5bf97",
+        "ours": "c24713bdf89a766241aaef37bf0b14e636e5bf97",
+        "incoming": "baa182481b66884a2d4fe84d61192e21e764e4b5",
+        "integrated": "baa182481b66884a2d4fe84d61192e21e764e4b5"
+      },
+      "oursUnchangedSinceStart": true,
+      "incomingAlreadyIdentical": false,
+      "incomingContentSha256": "b26358a9664feb745f6ee0f1edfe25d1e1fdcd8ce9de95d4d3177f54c8001a8d"
+    },
+    {
+      "path": "mach/i51/libem/trap.s",
+      "gitBlobs": {
+        "start": "1e9d129e04773bf5e4d364d88cec551e557c61e3",
+        "ours": "1e9d129e04773bf5e4d364d88cec551e557c61e3",
+        "incoming": "6835a86f4899b689de6c71fa5c866eb835b6ca43",
+        "integrated": "6835a86f4899b689de6c71fa5c866eb835b6ca43"
+      },
+      "oursUnchangedSinceStart": true,
+      "incomingAlreadyIdentical": false,
+      "incomingContentSha256": "6c16dd74a34aa4a60f07b20191767249252f329958311a9d2e94c135c8509e3d"
+    },
+    {
+      "path": "scripts/i51-profile.py",
+      "gitBlobs": {
+        "start": "e6d93870934682cff487392c9734357000e75ea6",
+        "ours": "e6d93870934682cff487392c9734357000e75ea6",
+        "incoming": "e6d93870934682cff487392c9734357000e75ea6",
+        "integrated": "e6d93870934682cff487392c9734357000e75ea6"
+      },
+      "oursUnchangedSinceStart": true,
+      "incomingAlreadyIdentical": true,
+      "incomingContentSha256": "7d8b4553f196d73029427a4e1460cd3a80ed01370c6074b98b8158a8e4a9c4d9"
+    },
+    {
+      "path": "scripts/stc12-run/emu8051-run.c",
+      "gitBlobs": {
+        "start": "01bff30d69a4817b24be6dad66fe320083f841ce",
+        "ours": "01bff30d69a4817b24be6dad66fe320083f841ce",
+        "incoming": "01bff30d69a4817b24be6dad66fe320083f841ce",
+        "integrated": "01bff30d69a4817b24be6dad66fe320083f841ce"
+      },
+      "oursUnchangedSinceStart": true,
+      "incomingAlreadyIdentical": true,
+      "incomingContentSha256": "013ca521c2535d8971982768dae9bde53cf3482086f25846f737cf7d6133be1c"
+    }
+  ],
+  "integrationChangedPaths": [
+    "doc/I51-PARITY.md",
+    "doc/I51-PLAN.md",
+    "mach/i51/be/be.c",
+    "mach/i51/libem/arith2.s",
+    "mach/i51/libem/frame.s",
+    "mach/i51/libem/i51.h",
+    "mach/i51/libem/stack.s",
+    "mach/i51/libem/start.s",
+    "mach/i51/libem/trap.s"
+  ],
+  "observations": {
+    "pathCount": 13,
+    "unchangedOursSinceStart": 13,
+    "alreadyIdenticalIncomingCount": 4,
+    "independentRunnerOrOfflineEditsLost": 0,
+    "incomingSelectedExactly": true
+  },
+  "qualifiedBuildReceipt": {
+    "path": ".obj/wasm/build-receipt.json",
+    "sha256": "e144cd7a4d6497545bcf8677feb7bc5c2e5ad4a074855907b5b0b388c085ddce",
+    "source": {
+      "changedPaths": [],
+      "dirty": false,
+      "repository": "https://github.com/CrispStrobe/ack",
+      "revision": "0317e3c34aca73dfb1186375cc0c42e99ff85c88",
+      "sourceFileCount": 8072,
+      "sourceTreeSha256": "276ebde40bd948174969814107b50a646de1776e5ae746dea77e508c75adf1b3"
+    }
+  },
+  "buildScript": {
+    "path": "scripts/build-wasm.py",
+    "gitBlob": "1ae256f4b391c980ecd45db100fbd0d10de3d4ee",
+    "sha256": "097343eb399152f15b0f26e90d418cfa4464a13631488a4fe86571f4a32da480",
+    "unchangedFromQualifiedSource": true
+  },
+  "nativeCommand": [
+    "make",
+    "-f",
+    ".obj/wasm/native/Makefile",
+    "OBJ=.obj/wasm/native",
+    "DEFAULT_PLATFORM=cpm",
+    "PREFIX=/tmp/ack-wasm-runner-7d0ee28/.obj/wasm/native/staging",
+    "LUA=/workspace/scratch/bab08c7d4173/wasm-probes/tools/native/usr/bin/lua5.3",
+    "PYTHON=/opt/codex/runtimes/codex-primary-runtime/dependencies/python/bin/python3",
+    "NINJA=ninja -j4",
+    "AB_SANDBOX=no",
+    "+compiler",
+    "plat/cpm/emu/+emu"
+  ],
+  "wasmCommands": {
+    "count": 363,
+    "canonicalJsonSha256": "b1c88b8ffc6e054aab88bc61161174f151563bc474f058835b0b54d2d69b1b3f",
+    "i51MentionCount": 0,
+    "commandsWithI51Mentions": []
+  },
+  "nativeGraph": {
+    "path": ".obj/wasm/native/build.ninja",
+    "sha256": "cfba558bf1c76045bf2c15be00b05065990cc467ac49e94d2911d1a82f7ddc45",
+    "buildOutputNodeCount": 6464,
+    "closures": [
+      {
+        "target": "+compiler",
+        "dependencyNodeCount": 4378,
+        "sortedDependencyNodesSha256": "15f4ac4d3234c524920b9c59189c45891ae680685d79512d71be3f7bd7e2057e",
+        "incomingPathsInClosure": [],
+        "i51InputsInClosure": []
+      },
+      {
+        "target": "plat/cpm/emu/+emu",
+        "dependencyNodeCount": 1747,
+        "sortedDependencyNodesSha256": "864f8d48333db2c3983d7795919c7bb8920892fb44b7424bebf55e2b817f0dda",
+        "incomingPathsInClosure": [],
+        "i51InputsInClosure": []
+      }
+    ],
+    "traversal": "Parse all build outputs and dependency words from build.ninja; traverse transitively from named targets, excluding only | and || separators."
+  },
+  "conclusion": "The 13 incoming i51 paths contain no independent edits from this continuation and are disjoint from the qualified CP/M compiler/emulator dependency closures. All incoming versions are preserved in the integration. Whole-tree provenance changes; these edits do not change the selected Wasm build inputs.",
+  "recordedHead": "65e35622439957404640783c263fb2f373854e4d",
+  "recordedGitStatus": ""
+}

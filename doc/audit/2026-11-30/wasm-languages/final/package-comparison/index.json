@@ -1,0 +1,93 @@
+{
+  "command": [
+    "python3",
+    "compare-final-packages.py",
+    "--local",
+    "PATH_TO_LOCAL_EXTRACTED_PACKAGE",
+    "--ci",
+    "PATH_TO_CI_EXTRACTED_PACKAGE",
+    "--revision",
+    "bf7e6db1a4ebab67bbb30ba2effad095098b6c16",
+    "--output",
+    "comparison.json",
+    "--local-receipt",
+    "PATH_TO_LOCAL_BUILD_RECEIPT",
+    "--ci-receipt",
+    "PATH_TO_CI_BUILD_RECEIPT",
+    "--local-zip",
+    "PATH_TO_LOCAL_COMPILER_ZIP",
+    "--ci-zip",
+    "PATH_TO_CI_COMPILER_ZIP"
+  ],
+  "expectedComparison": {
+    "decodedTargetPayloads": 68,
+    "manifestDifferences": "Only explicitly attributed host-build provenance fields may differ.",
+    "nonManifestDistributionFiles": 34,
+    "zipReproducibilityClaimed": false
+  },
+  "files": [
+    {
+      "bytes": 14354,
+      "path": "compare-final-packages.py",
+      "sha256": "c1bfa494e1baa4fc3224f70dab6bec7a5bf86c09617d2d6f8c07a7e3496a1ccd",
+      "sourceBytes": 14354,
+      "sourcePath": ".obj/wasm/compare-final-packages.py",
+      "sourceSha256": "c1bfa494e1baa4fc3224f70dab6bec7a5bf86c09617d2d6f8c07a7e3496a1ccd"
+    },
+    {
+      "bytes": 2162,
+      "path": "remaining-glob-audit.json.gz",
+      "sha256": "b895c32800141574ad5c038be4a860ef42668ccf0b9839eef66348709fe19485",
+      "sourceBytes": 5207,
+      "sourcePath": ".obj/wasm/remaining-glob-audit.json",
+      "sourceSha256": "c1def486485b87230e70834d95390f3edac33da6b60e7ea2f80a7cff70d045a3"
+    },
+    {
+      "bytes": 8870,
+      "path": "local-ci-comparison.json.gz",
+      "sha256": "6793c30110145b32e36efcad4ae47e8472c727c33bd1ffcdb30c4da6ff1a524a",
+      "sourceBytes": 49333,
+      "sourcePath": ".obj/wasm/remote-ci-final/local-ci-comparison.json",
+      "sourceSha256": "1902edc9fb44f82965997f8c19af57398014117bf0f9b59f6d8bf6f63e9ce137"
+    }
+  ],
+  "result": {
+    "allManifestDifferencesAttributed": true,
+    "ciZip": {
+      "buildReceiptIdentityMatches": true,
+      "bytes": 949600,
+      "crcStatus": "passed",
+      "entries": 35,
+      "path": ".obj/wasm/remote-ci-final/artifact/wasm/ack-wasm-cpm.zip",
+      "sha256": "b252348795967ccd769a4df69d52e987880327730443430b18192bc69ede0194"
+    },
+    "decodedTargetPayloadsIdentical": 68,
+    "localZip": {
+      "bytes": 949607,
+      "path": "/tmp/ack-wasm-42f033f4b655/.obj/wasm/ack-wasm-cpm.zip",
+      "sha256": "7c0b8c000e1f413828dcabb7cc47c8a49391432cd88e0613c6ac1533ae2c1db9"
+    },
+    "manifestBytesIdentical": false,
+    "manifestDifferenceCategories": {
+      "canonicalArchiveNativeHash": 7,
+      "emccBanner": 1,
+      "nativeBuildHash": 3
+    },
+    "manifestDifferenceCount": 11,
+    "nonManifestDistributionFilesIdentical": 34,
+    "source": {
+      "changedPaths": [],
+      "dirty": false,
+      "repository": "https://github.com/CrispStrobe/ack",
+      "revision": "bf7e6db1a4ebab67bbb30ba2effad095098b6c16",
+      "sourceFileCount": 7840,
+      "sourceTreeSha256": "42cadbf777506e402ff24f11fac0d65d242c30756a1436f4f48095bac83e1898"
+    },
+    "zipReproducibilityClaimed": false
+  },
+  "reviewConclusion": "No new concrete source-order risk for the shipped Wasm modules or canonical target payloads was found. This is a scoped review, not a claim that every native build artifact or ZIP is reproducible.",
+  "schemaVersion": 1,
+  "scope": "Comparison of independently built local and CI packages at the same clean bf7e6db1 source: exact non-manifest assets and decoded target payloads, with attributed host-build provenance differences in the manifest. ZIP reproducibility is not claimed.",
+  "sourceRevision": "bf7e6db1a4ebab67bbb30ba2effad095098b6c16",
+  "status": "passed"
+}
