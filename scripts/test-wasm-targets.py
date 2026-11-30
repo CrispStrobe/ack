@@ -405,9 +405,12 @@ def main():
     parser.add_argument('--targets', nargs='+', help='explicitly scoped subset; default checks every advertised target')
     parser.add_argument('--node', default='node')
     parser.add_argument('--browser', choices=('chromium', 'firefox', 'webkit'), help='also require this browser engine')
+    parser.add_argument('--skip-node', action='store_true', help='browser-only host comparison; requires --browser')
     parser.add_argument('--executable', type=Path, help='browser executable override for Playwright')
     parser.add_argument('--timeout', type=float, default=30, help='per-compile and per-execution seconds')
     args = parser.parse_args()
+    if args.skip_node and not args.browser:
+        parser.error('--skip-node requires a selected browser host')
     if not math.isfinite(args.timeout) or not 0 < args.timeout <= 300:
         parser.error('--timeout must be finite and between 0 and 300 seconds')
     for attribute in ('package', 'native_ack', 'emu', 'output', 'emvm', 'em_int', 'i51_emu', 'executable'):
@@ -423,6 +426,7 @@ def main():
     os.environ['TMPDIR'] = str(temporary)
     receipt = args.output / 'qualification.json'
     report = {'schemaVersion': 1, 'status': 'running', 'nativeCells': [], 'engines': {},
+        'requestedHosts': ([] if args.skip_node else ['node']) + ([args.browser] if args.browser else []),
         'limitations': ['Fixed fixtures, not language-wide conformance.',
             'An execution pass requires an available runner and an exact checked result; other cells establish compilation and byte identity only.',
             'Hosted artifacts execute in native runners, not in the browser.',
@@ -474,24 +478,26 @@ def main():
             unsupportedLanguages={target: capabilities['targetDetails'][target].get('unsupportedLanguages', {})
                                   for target in capabilities['targets']})
         native_oracles(args, cells, fixture_by_id, runners, report, checkpoint)
-        raw_file = args.output / 'node-raw.json'
-        raw_file.unlink(missing_ok=True)
-        process = BASE.command([args.node, str(FIXTURES / 'target-node.mjs'), str(args.package),
-            str(input_file), str(raw_file)], ROOT, max(120, args.timeout * len(cells) + 60))
-        BASE.write_json(args.output / 'node-process.json', process)
-        require(not process['timedOut'] and process['exitCode'] in (0, 1) and raw_file.is_file(),
-                'Node target matrix process did not complete: ' + json.dumps(process))
-        raw_node = json.loads(raw_file.read_text())
-        require(raw_node.get('status') in ('passed', 'failed'), 'Node matrix receipt is incomplete')
-        require(process['exitCode'] == (0 if raw_node['status'] == 'passed' else 1),
-                'Node exit status disagrees with its matrix receipt')
-        report['engines']['node'] = validate_engine('node', raw_node,
-            report['nativeCells'], fixture_by_id, runners, args)
-        checkpoint()
+        if not args.skip_node:
+            raw_file = args.output / 'node-raw.json'
+            raw_file.unlink(missing_ok=True)
+            process = BASE.command([args.node, str(FIXTURES / 'target-node.mjs'), str(args.package),
+                str(input_file), str(raw_file)], ROOT, max(120, args.timeout * len(cells) + 60))
+            BASE.write_json(args.output / 'node-process.json', process)
+            require(not process['timedOut'] and process['exitCode'] in (0, 1) and raw_file.is_file(),
+                    'Node target matrix process did not complete: ' + json.dumps(process))
+            raw_node = json.loads(raw_file.read_text())
+            require(raw_node.get('status') in ('passed', 'failed'), 'Node matrix receipt is incomplete')
+            require(process['exitCode'] == (0 if raw_node['status'] == 'passed' else 1),
+                    'Node exit status disagrees with its matrix receipt')
+            report['engines']['node'] = validate_engine('node', raw_node,
+                report['nativeCells'], fixture_by_id, runners, args)
+            checkpoint()
         if args.browser:
             report['engines'][args.browser] = validate_engine(args.browser,
                 asyncio.run(browser_suite(args, input_file, len(cells))),
                 report['nativeCells'], fixture_by_id, runners, args)
+        require(set(report['engines']) == set(report['requestedHosts']), 'required host comparison was omitted')
         report['summary'] = summarize(report)
         require(source_metadata(ROOT, excluded_paths=BASE.SOURCE_EXCLUDED) == source, 'source changed during qualification')
         require(BASE.package_inventory(args.package) == inventory, 'package changed during qualification')
