@@ -198,6 +198,11 @@ counted as a pass; a green aggregate cannot hide an omitted required check.
   streaming collection, explicit-width and `%n` accounting, assignment
   suppression, and exact unread-byte checks. Cover the long-long and
   no-long-long paths, incomplete prefixes, and byte-valued string input.
+- [ ] Remove the inherited 128-digit integer `printf` precision limit using
+  bounded digit storage and streamed padding, and avoid signed negation of
+  `LONG_MIN`. Preserve signs, prefixes, widths, counts, and output errors.
+  The [scoped follow-up](doc/INTEGER-PRINTF-2026-11-30.md) records work in
+  progress; native and target qualification are still pending.
 - [ ] Continue integer-library compatibility edge cases beyond the scoped
   scanner repair. Separately address the floating scanner's retained
   512-character limit and runtime decimal parsing; compiler token limits are
