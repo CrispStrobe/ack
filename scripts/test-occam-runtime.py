@@ -96,6 +96,21 @@ def main():
         ("xxtoy", "lang/occam/test/xxtoy.ocm", b"a" * 32 + b"X\n", b"fX\n"),
     ]
     for opt in (0, 1):
+        if args.target == "linux68k":
+            source = ROOT / "tests/occam/range-abi.e"
+            for negative in (False, True):
+                name = "range-abi-negative-" + str(int(negative))
+                binary = output / f"{name}-O{opt}.exe"
+                binary.unlink(missing_ok=True)
+                run([str(staging / "bin/ack"), "-m" + args.target, f"-O{opt}",
+                     "-.c",
+                     "-DWRONG_EXPECTATION=" + str(int(negative)), "-o", str(binary), str(source)],
+                    env=env, cwd=output)
+                actual = run([qemu, str(binary)], cwd=output, success=False)
+                if actual.returncode != (71 if negative else 0) or actual.stdout or actual.stderr:
+                    raise RuntimeError(f"{name}/O{opt}: range-check ABI mismatch: {actual!r}")
+                record(name, source, opt, binary, actual, kind="range-check-abi",
+                       negative_control=negative, expected_returncode=71 if negative else 0)
         for name, source_name, data, expected in cases:
             source = ROOT / source_name
             binary, compiled = compile_source(name, source, opt)
@@ -192,6 +207,9 @@ def main():
     if args.target == "linuxmips":
         sources += [ROOT / p for p in ("mach/proto/mcg/parse_em.c", "mach/proto/mcg/procedure.h",
             "mach/proto/mcg/pass_prologueepilogue.c", "mach/mips/mcg/table", "mach/mips/mcg/platform.c")]
+    if args.target == "linux68k":
+        sources += [ROOT / p for p in ("plat/linux68k/build.py", "mach/m68020/ncg/table",
+                                      "mach/m68020/libem/rck.s")]
     for directory in ("lang/occam/comp", "lang/occam/lib", "lang/occam/headers", "tests/occam"):
         sources += [p for p in (ROOT / directory).iterdir() if p.is_file()]
     stage_files = ["bin/ack", "bin/aelflod", "lib/ack/em_occam", "lib/ack/cpp.ansi",

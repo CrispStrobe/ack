@@ -1,12 +1,13 @@
-# Occam restoration: Linux i386, MIPS and PPC qualification
+# Occam restoration: four Linux targets qualified
 
 The historical Occam frontend now builds with ACK's normal strict host compiler
 flags. The restored driver route is `.ocm` → `lib/ack/em_occam`, with
-`share/ack/<target>/liboccam.a` for `linux386`, `linuxmips` and `linuxppc`, and headers in
+`share/ack/<target>/liboccam.a` for `linux386`, `linux68k`, `linuxmips` and `linuxppc`, and headers in
 `share/ack/include/occam`.
 
-The qualification executes Linux i386, MIPS and PPC binaries under `qemu-i386`,
-`qemu-mipsel` and `qemu-ppc` at `-O0` and `-O1`. Each target passes the same 42 controls:
+The qualification executes Linux i386, 68k, MIPS and PPC binaries under `qemu-i386`,
+`qemu-m68k`, `qemu-mipsel` and `qemu-ppc` at `-O0` and `-O1`. Each target passes
+the same 42 controls; Linux68k has four additional range-check ABI controls:
 
 | Controls | Evidence |
 | --- | --- |
@@ -103,6 +104,18 @@ pair. The 42 Occam controls, both optimization levels of the existing C
 `setjmp` platform fixture, the MIPS conversion/frexp gates, and all 18 LinuxMIPS
 Fortran runtime controls pass with that repair.
 
+Linux68k initially executed hello but stopped with `SIGILL` at the first dynamic
+array check in the channel fixture. The emitted `CMP2.L` opcode is valid 68020
+code. [QEMU 10.0's m68k translator](https://github.com/qemu/qemu/blob/v10.0.0/target/m68k/translate.c)
+implements the trapping `CHK2` variant and explicitly rejects the nontrapping
+`CMP2` extension. Linux68k now selects a software `RCK` helper using signed
+comparisons, preserving the EM ignore mask, returning trap handler, checked value
+and stack layout. Other platform configurations retain their existing lowering.
+`tests/occam/range-abi.e` verifies both signed 32-bit endpoints, inclusive bounds,
+six returning ERANGE traps, an ignored trap, and deliberately wrong expectations
+at both optimization levels. Linux68k passes these four controls, all 42 Occam
+controls, and all 18 of its Fortran runtime controls.
+
 Run the current controls after a native build that includes the targets:
 
 ```sh
@@ -112,6 +125,8 @@ python3 scripts/test-occam-runtime.py --target linuxppc \
   --staging .obj/wasm/native/staging --output .obj/occam-runtime-ppc
 python3 scripts/test-occam-runtime.py --target linuxmips \
   --staging .obj/wasm/native/staging --output .obj/occam-runtime-mips
+python3 scripts/test-occam-runtime.py --target linux68k \
+  --staging .obj/wasm/native/staging --output .obj/occam-runtime-68k
 ```
 
 The canonical WASM matrix fixtures are `tests/occam/hello.ocm`, with stdout
@@ -123,9 +138,9 @@ stdin and writes compact EM to stdout. For these 32-bit Linux targets its argume
 preprocessor with `-I/ack/share/ack/include/occam`.
 
 This qualification does not establish browser API execution,
-execution on physical i386/MIPS/PPC hardware, or runtime support on other platforms.
+execution on physical i386/68k/MIPS/PPC hardware, or runtime support on other platforms.
 Those targets need their own channel adapter and coroutine/EM ABI evidence.
 Historical `ALLOCATE`, `LOAD`, `PLACED`, and `PORT` syntax remains unimplemented
 in the supplied grammar. This is the supplied historical Occam dialect, not an
 implementation of later Occam 2 or occam-pi language extensions. Other target
-runtimes remain unqualified; the build exports `liboccam.a` for Linux i386, MIPS and PPC.
+runtimes remain unqualified; the build exports `liboccam.a` for the four Linux targets.
