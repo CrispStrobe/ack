@@ -61,6 +61,23 @@ def write_json(path, value):
     path.write_text(json.dumps(value, sort_keys=True, indent=2) + "\n")
 
 
+def emscripten_version(output):
+    # A fresh SDK can print sanity-check diagnostics before its version banner.
+    # run(capture=True) deliberately retains both stdout and stderr.
+    banners = [line for line in output.splitlines()
+               if line.startswith("emcc (Emscripten ")]
+    if len(banners) != 1:
+        raise ValueError("expected one Emscripten emcc version banner; found "
+                         + str(len(banners)))
+    version = banners[0]
+    if not re.search(r"\b" + re.escape(EMSCRIPTEN_VERSION) + r"(?:-git)?(?:\s|$)", version):
+        raise ValueError("expected Emscripten " + EMSCRIPTEN_VERSION + "; found " + version)
+    if EMSCRIPTEN_COMPILER_COMMIT not in version:
+        raise ValueError("expected the pinned emsdk compiler source revision "
+                         + EMSCRIPTEN_COMPILER_COMMIT)
+    return version
+
+
 def package_archive(output):
     archive = output.parent / "ack-wasm-cpm.zip"
     with zipfile.ZipFile(archive, "w", compression=zipfile.ZIP_DEFLATED,
@@ -290,11 +307,10 @@ def main():
     if not emcc:
         parser.error("install Emscripten " + EMSCRIPTEN_VERSION + " and activate its environment")
     emcc = str(Path(emcc).resolve())
-    version = run([emcc, "--version"], capture=True).stdout.splitlines()[0]
-    if not re.search(r"\b" + re.escape(EMSCRIPTEN_VERSION) + r"(?:-git)?(?:\s|$)", version):
-        parser.error("expected Emscripten " + EMSCRIPTEN_VERSION + "; found " + version)
-    if EMSCRIPTEN_COMPILER_COMMIT not in version:
-        parser.error("expected the pinned emsdk compiler source revision " + EMSCRIPTEN_COMPILER_COMMIT)
+    try:
+        version = emscripten_version(run([emcc, "--version"], capture=True).stdout)
+    except ValueError as error:
+        parser.error(str(error))
     output = args.output.resolve()
     if output.is_relative_to(source) and not output.is_relative_to(source / ".obj"):
         parser.error("an output inside the source checkout must be below .obj")
