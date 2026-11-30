@@ -1,0 +1,88 @@
+{
+  "schemaVersion": 1,
+  "status": "passed",
+  "runId": 46441901032,
+  "artifactId": 15391465622,
+  "source": {
+    "changedPaths": [],
+    "dirty": false,
+    "repository": "https://github.com/CrispStrobe/ack",
+    "revision": "6e773e16b0cf911f7d51780c1ecf3e2b2f2ed335",
+    "sourceFileCount": 7832,
+    "sourceTreeSha256": "c89a033fb2c5f92bfc2ecb8a6b00ecfa1f9439061f58eee432be85d0e0e3b9a3"
+  },
+  "outerArchive": {
+    "bytes": 2945961,
+    "sha256": "90e5772739acffb9f2696d6360ac611bc09bc8874aaa435585a2da327b56e35c"
+  },
+  "innerArchive": {
+    "bytes": 950055,
+    "sha256": "76eee09d7e1597e09078a564f10004d46b1c5d0cfc05a941859392d27f1857ce"
+  },
+  "packageFiles": 35,
+  "packageBytes": 3020890,
+  "virtualFiles": 68,
+  "checkedExecutionArtifacts": 81,
+  "hostedNativeByteComparisons": 54,
+  "apiControlsPerHost": 62,
+  "apiEngines": {
+    "node": {
+      "name": "node",
+      "version": "v22.16.0",
+      "platform": "linux",
+      "arch": "x64"
+    },
+    "chromium": {
+      "name": "chromium",
+      "version": "145.0.7632.6",
+      "playwrightVersion": "1.58.0"
+    }
+  },
+  "embedding": {
+    "chromium": {
+      "engine": {
+        "name": "chromium",
+        "version": "145.0.7632.6",
+        "playwrightVersion": "1.58.0"
+      },
+      "downloads": 7,
+      "controls": 4,
+      "workers": 9,
+      "requests": 233,
+      "forbiddenRequests": 0
+    },
+    "firefox": {
+      "engine": {
+        "name": "firefox",
+        "version": "146.0.1",
+        "playwrightVersion": "1.58.0"
+      },
+      "downloads": 7,
+      "controls": 4,
+      "workers": 9,
+      "requests": 128,
+      "forbiddenRequests": 0
+    },
+    "webkit": {
+      "engine": {
+        "name": "webkit",
+        "version": "26.0",
+        "playwrightVersion": "1.58.0"
+      },
+      "downloads": 7,
+      "controls": 4,
+      "workers": 9,
+      "requests": 233,
+      "forbiddenRequests": 0
+    }
+  },
+  "localPackageDifferingFiles": [
+    "manifest.json",
+    "stage-as.wasm",
+    "stage-cem.wasm",
+    "stage-cpp.wasm",
+    "stage-led.wasm",
+    "stage-m2.wasm",
+    "stage-pc.wasm"
+  ]
+}

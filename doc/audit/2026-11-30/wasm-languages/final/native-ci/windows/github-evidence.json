@@ -1,0 +1,31 @@
+{
+  "repository": "CrispStrobe/ack",
+  "checkedAt": "2026-11-30T15:42:03.206Z",
+  "runId": 46448272471,
+  "jobId": 141951710699,
+  "artifactId": 15394553208,
+  "candidate": "bf7e6db1a4ebab67bbb30ba2effad095098b6c16",
+  "expectedTree": "9b9fa305db06e2c45174af84fef7885d01496d32",
+  "checkoutCommit": {
+    "sha": "c3fbe7c04511267b20800be0bf25ef3f6ee41f52",
+    "tree": "9b9fa305db06e2c45174af84fef7885d01496d32",
+    "parents": [
+      "302d753be103ef28c6d8a8954ce26804bad6571c",
+      "bf7e6db1a4ebab67bbb30ba2effad095098b6c16"
+    ]
+  },
+  "jobCheck": {
+    "id": 141951710699,
+    "name": "build-windows",
+    "head": "bf7e6db1a4ebab67bbb30ba2effad095098b6c16",
+    "status": "completed",
+    "conclusion": "success",
+    "detailsUrl": "https://github.com/CrispStrobe/ack/actions/runs/46448272471/job/141951710699",
+    "completedAt": "2026-11-30T15:38:41Z"
+  },
+  "artifact": {
+    "url": "https://github.com/CrispStrobe/ack/actions/runs/46448272471/artifacts/15394553208",
+    "zipSha256": "7cae4e8cec0893e742e9a341b893c574eef8f990374173cc6df99be23e47afcf",
+    "zipBytes": 8962
+  }
+}

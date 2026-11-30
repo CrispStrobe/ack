@@ -1,0 +1,130 @@
+{
+  "fixedPosixNative": {
+    "cells": 4,
+    "negativeControls": 2,
+    "status": "passed"
+  },
+  "fixedSimulation": {
+    "cells": 4,
+    "negativeControls": 2,
+    "status": "passed"
+  },
+  "fixtureSha256": "c0b81ae1e35d77c639066787535253324bba6bea68547fec3eef01715252d205",
+  "interpretation": "Both baseline optimizer variants expand binary LF bytes through the simulated text stdout stream; moving stdout binary-mode setup before the -L branch preserves the payload. Simulation explains the observed Windows failure but is not an actual Windows pass.",
+  "kind": "diagnostic",
+  "negativeControlKinds": [
+    "lf-to-crlf",
+    "sub-as-eof"
+  ],
+  "payloadHex": "41434b000a0d1a0d0aff454e4400",
+  "preservedFiles": [
+    {
+      "bytes": 859,
+      "path": "simulator-build.json.gz",
+      "sha256": "36560c6ebc29aab10254d98f0ced22e489925ee349eb996c2d3a8dda6e4f08d5",
+      "sourceBytes": 11791,
+      "sourcePath": ".obj/wasm/em-opt-binary-probe/simulator-build.json",
+      "sourceSha256": "f0d0606c422a5c3cf99cea12b9e24de8d5fc8bd2fff7136f8ea45682906a21a7"
+    },
+    {
+      "bytes": 463,
+      "path": "simulator-before-after.json.gz",
+      "sha256": "912aa367359b610904f831a786fd2bca17efda8a619ddf9e583c0636ca461942",
+      "sourceBytes": 1295,
+      "sourcePath": ".obj/wasm/em-opt-binary-probe/simulator-before-after.json",
+      "sourceSha256": "388a3d2b86aecaffb02dd75c111f6f3a7f440aadec6a624c6c85a8ab8c833c9d"
+    },
+    {
+      "bytes": 1093,
+      "path": "baseline-em-opt.json.gz",
+      "sha256": "4cc235729bcb8fd84ef61556c623e51804ea839b20a3b93283c2b66a0408fab1",
+      "sourceBytes": 2876,
+      "sourcePath": ".obj/wasm/em-opt-binary-sim-baseline-em_opt/qualification.json",
+      "sourceSha256": "8f2d3d620b773ab729a1360758d42a72555a05e204a985288832b693c9704715"
+    },
+    {
+      "bytes": 1095,
+      "path": "baseline-em-opt2.json.gz",
+      "sha256": "47151256c147a55cfc55bb4f33a92835e5c8b236cc6cce53aaca190e941b777c",
+      "sourceBytes": 2881,
+      "sourcePath": ".obj/wasm/em-opt-binary-sim-baseline-em_opt2/qualification.json",
+      "sourceSha256": "21b7d626b0083ba3299d959e178dfaa79de716489160bc0bd91c2fa3fc56eb86"
+    },
+    {
+      "bytes": 1787,
+      "path": "fixed-simulation.json.gz",
+      "sha256": "1eb2ce6772647fc15cbfbfb96f1301caca622a772717f091b250561830c1ed9d",
+      "sourceBytes": 18433,
+      "sourcePath": ".obj/wasm/em-opt-binary-sim-fixed/qualification.json",
+      "sourceSha256": "783f0d4d665eae6b01be58d60b6bad9d261f69fcc99cc56e63e23316d760adce"
+    },
+    {
+      "bytes": 1778,
+      "path": "fixed-posix-native.json.gz",
+      "sha256": "3f9903317934eeded0f9f6a3cec95a06181a37dfeb20070ade75d95093b1444b",
+      "sourceBytes": 18019,
+      "sourcePath": ".obj/wasm/em-opt-binary-native/qualification.json",
+      "sourceSha256": "ba5a30089c4de1c61b55fb0c4750041721911c92adc79c01354ae3a4361ca7ae"
+    },
+    {
+      "bytes": 619,
+      "path": "windows-text-stdout-shim.c.gz",
+      "sha256": "f5ca2ef7a10b42e98c2d029b01f4fed552856c6d368784af716301e4041c28b0",
+      "sourceBytes": 1296,
+      "sourcePath": ".obj/wasm/em-opt-binary-probe/windows-text-stdout-shim.c",
+      "sourceSha256": "835aea1217b8c903183077d2f5a996396099fd89d04392f2c559bfa30528de4f"
+    }
+  ],
+  "results": [
+    {
+      "baselineMainSha256": "2c7a3ec0c6c811a0bc8c8a6539819811d47ce6e17e7d183766197efa22e4f3f8",
+      "beforeLibraryExactlyLfExpandedAfter": true,
+      "failure": "library output changed binary payload bytes",
+      "fixedMainSha256": "a0e32986964b483c8d353573f72dfaf25114a06e4947d3436fd065a53500ece8",
+      "libraryBytesAfter": 89,
+      "libraryBytesBefore": 91,
+      "negativeExitCode": 1,
+      "optimizer": "em_opt",
+      "ordinaryBytes": 70
+    },
+    {
+      "baselineMainSha256": "2c7a3ec0c6c811a0bc8c8a6539819811d47ce6e17e7d183766197efa22e4f3f8",
+      "beforeLibraryExactlyLfExpandedAfter": true,
+      "failure": "library output changed binary payload bytes",
+      "fixedMainSha256": "a0e32986964b483c8d353573f72dfaf25114a06e4947d3436fd065a53500ece8",
+      "libraryBytesAfter": 89,
+      "libraryBytesBefore": 91,
+      "negativeExitCode": 1,
+      "optimizer": "em_opt2",
+      "ordinaryBytes": 70
+    }
+  ],
+  "schemaVersion": 1,
+  "scope": "POSIX simulation of Windows CRT stdout LF expansion, plus ordinary POSIX native optimizer checks. Actual Windows qualification must come from a separately identified CI run.",
+  "sourceCheckout": {
+    "changedPaths": [
+      "M .github/workflows/ccpp.yml",
+      " M .github/workflows/wasm.yml",
+      " M lang/cem/cemcom.ansi/build.py",
+      " M lang/cem/cpp.ansi/build.py",
+      " M lang/m2/comp/build.py",
+      " M lang/pc/comp/build.py",
+      " M modules/src/em_mes/build.py",
+      " M modules/src/object/build.py",
+      " M modules/src/system/build.py",
+      " M util/led/build.py",
+      " M util/opt/main.c",
+      "?? scripts/test-em-opt-binary.py"
+    ],
+    "dirty": true,
+    "excludedPaths": [
+      ".obj",
+      ".ninja_log",
+      "compile_commands.json",
+      "bdos.img"
+    ],
+    "repository": "https://github.com/CrispStrobe/ack",
+    "revision": "6e773e16b0cf911f7d51780c1ecf3e2b2f2ed335",
+    "sha256": "9169b2f4ee90db9633adde82db4abef7a7ab7c7e97cbe3340588ad96a3f0e458"
+  }
+}

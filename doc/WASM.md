@@ -8,50 +8,43 @@ compiler diagnostics. Run those bytes separately in a CP/M environment.
 
 ## Four-language continuation
 
-The language expansion packages twelve host modules and each language's CP/M
-startup/runtime data. The API keeps existing C requests working and adds
-explicit or inferred language selection. Its regression suite requires native,
+The language expansion packages twelve executable modules (the driver plus
+eleven stages) and each language's CP/M startup/runtime data. There are 35
+distribution files including the manifest, with 68 target-installation files
+inside the virtual filesystem bundle. The API keeps existing C requests working
+and adds explicit or inferred language selection. Its regression suite requires native,
 Node and Chromium byte equality and exact CP/M output for every fixture.
-A separate application harness qualifies actual Compile/Cancel/Download UI
-interactions in Chromium, Firefox and WebKit. The
+A separate application harness exercises actual Compile/Cancel/Download UI
+interactions in Chromium, Firefox and WebKit with independently recorded engine
+results. The
 [continuation report](WASM-LANGUAGES-2026-11-30.md) records its exact
-qualification state, repairs and remaining boundaries.
-
-## Historical C pilot package
-
-The preceding C-only package was built from PR #36's integrated source
-[`e5bc9361`](https://github.com/CrispStrobe/ack/commit/e5bc93612715136cf468a62a9aa6f9636b0ef435).
-Node 22.16.0 and Chromium 145.0.7632.6 produce 14 hosted artifacts identical
-to their native references. All 21 native and hosted programs pass the
-expected-output CP/M runner gate, and both JavaScript hosts pass 28 API controls.
-
-The delivered inner `ack-wasm-cpm.zip` is **600,050 bytes**, with SHA-256
-`eeb7b5bf64e4654b854a2cfa43b20713d7702bf600b9fdb0c097c08c0d8712cc`.
-It contains 29 package files totaling 1,965,982 bytes and bundles
-38 files in the virtual target installation.
-The [qualification receipt](audit/2026-11-30/wasm/remote-ci/wasm-qualification.json)
-and [download verification](audit/2026-11-30/wasm/remote-ci/artifact-verification.json)
-bind that historical package to its tested source and files.
-
-The preceding `603b3f41` implementation passed all seven required workflow
-runs and ten active jobs. Those native results retain that source boundary;
-the integrated package has its own Wasm qualification. The
-[qualification report](WASM-2026-11-30.md) records the complete delivery gates,
-engine and runner identities, and earlier checkpoints.
+qualification state, repairs and remaining boundaries. Integrated main `92e02dc9`
+passes the complete 29-cell/62-control Node/Chromium API gate and the narrower
+Chromium/Firefox/WebKit editor gates. Its downloaded Wasm package is verified.
+It has its own source-bound qualification and verified download, separate from
+the earlier `bf7e6db1` implementation. See
+[closing PR #52](https://github.com/CrispStrobe/ack/pull/52) for current full
+native CI and delivery status.
 
 ## Download and embed the compiler package
 
-For the four-language package, use the successful run and artifact identified
-in the [continuation report](WASM-LANGUAGES-2026-11-30.md). Extract its inner
-`ack-wasm-cpm.zip`; the package layout and API below apply to both revisions.
-The earlier C-only package remains available from the qualified [Wasm workflow run](https://github.com/CrispStrobe/ack/actions/runs/46418533000)
-and download the artifact named
-`ack-wasm-c-cpm-e5bc93612715136cf468a62a9aa6f9636b0ef435` from its Artifacts
-section. GitHub Actions supplies an outer ZIP containing the compiler
-distribution and qualification records. Extract that outer ZIP first, then
-extract its inner `wasm/ack-wasm-cpm.zip` into an application asset directory.
-The outer GitHub artifact ZIP and inner compiler ZIP have different hashes;
-the inner compiler ZIP identity is given above.
+For the current four-language package, open the successful
+[Wasm workflow run](https://github.com/CrispStrobe/ack/actions/runs/46453096033)
+and download `ack-wasm-cpm-92e02dc9ebf543ce99da16be6b301eb18b668cb1` from its
+Artifacts section. Extract the outer Actions archive, then extract its inner
+`wasm/ack-wasm-cpm.zip` into an application asset directory. The
+[continuation report](WASM-LANGUAGES-2026-11-30.md) records the verified
+download/package identities and distinguishes this completed Wasm gate from
+the full native CI and closing delivery status tracked in
+[PR #52](https://github.com/CrispStrobe/ack/pull/52). This download
+is bound to integrated main `92e02dc9`; the report preserves the earlier
+implementation package separately. The inner compiler ZIP
+is **949,595 bytes**, SHA-256
+`ae183156ff90773f079b011a3fbeac4f954c709b269f31b71edb895f6b289540`.
+It contains 35 package files totaling 3,021,738 bytes and 68 virtual
+target-installation files. The package layout and existing C request shape remain
+compatible. The language-selection interface and `language` result field below
+apply to the four-language package; the historical package supports C only.
 
 Serve the extracted compiler files together from the application's static
 HTTP(S) origin, preserving filenames. Import that directory's `ack.mjs`; its
@@ -62,8 +55,11 @@ modules, Wasm modules, and virtual filesystem bundle. The
 The compiler runs in a dedicated module worker. The host application should
 serve JavaScript modules with a JavaScript content type and allow that worker
 and its neighboring assets under its resource policy. The qualified browser
-route uses HTTP-served local assets; opening files directly with `file:` URLs,
-disconnected startup, mobile webviews, and other browsers are separate gates.
+routes use HTTP-served local assets. The full API suite runs in Chromium;
+the narrower editor harness has separate Chromium, Firefox and WebKit gates.
+Opening files directly with `file:` URLs, disconnected startup, mobile devices
+and embedded webviews remain separate gates. Desktop Playwright WebKit does
+not establish Safari or iOS support.
 Downloading `program.com` does not execute it: use a separate CP/M environment
 for the resulting application.
 
@@ -170,8 +166,8 @@ an artifact; execution requires a separate CP/M environment.
 | Resource | Configured limit |
 | --- | --- |
 | Active jobs per compiler facade | 1 |
-| Source/header files per request | 128 |
-| Total source/header bytes | 1 MiB |
+| Source and auxiliary files per request | 128 |
+| Total source and auxiliary bytes | 1 MiB |
 | Source entrypoints per request | 32, in one language |
 | Dispatched compiler stages per request | 256 |
 | Captured stdout/stderr bytes | 64 KiB |
@@ -189,9 +185,9 @@ stop a request and release its complete state. Applications should account
 for package buffers and concurrent compiler facades in their own memory
 budget.
 
-## Pilot boundary
+## Route boundary
 
-| Dimension | Pilot contract |
+| Dimension | Package contract |
 | --- | --- |
 | Compiler host | Emscripten-generated WebAssembly modules, hosted by JavaScript |
 | Compiler interface | The existing `util/ack` driver, its argument processing, and its descriptors |
@@ -206,8 +202,8 @@ budget.
 The compiler's Wasm memory model and the target program's ABI are different.
 Making compiler host pointers 32 bits does not make CP/M pointers 32 bits.
 The existing `plat/cpm/descr` supplies the target sizes and link layout. The
-first qualification exercises integer/control-flow/string/console programs;
-CP/M floating-point support is not inferred from the compiler accepting a
+fixed-fixture qualification exercises integer/control-flow/string/console
+programs; CP/M floating-point support is not inferred from the compiler accepting a
 floating constant.
 
 This work does not implement EM interpretation, a Wasm application backend,
@@ -405,10 +401,14 @@ build alone does not establish reproducible binaries.
 
 ## Regression oracle and promotion gate
 
-Check the SDK version parser, then run the complete local gate after building:
+Check the SDK version parser, CP/M file-operation regressions and both EM
+optimizers' ordinary/library binary output, then run the native/Node/Chromium
+API gate after building:
 
 ```sh
 python3 tests/wasm/build.py
+python3 scripts/test-cpm-files.py
+python3 scripts/test-em-opt-binary.py --staging .obj/wasm/native/staging
 python3 scripts/test-wasm.py --browser
 ```
 
@@ -420,24 +420,49 @@ python3 scripts/test-wasm.py --package .obj/wasm/extracted \
     --output .obj/wasm/extracted-check --browser
 ```
 
-The browser gate uses Python Playwright and its installed Chromium. The
-workflow pins `playwright==1.58.0`; install its Chromium with
-`python3 -m playwright install chromium`. `--chromium /path/to/chromium`
-selects a local browser explicitly. Omitting `--browser` runs the Node and
-native checks and records the browser as **not run**.
+The API browser gate uses Python Playwright and its installed Chromium. The
+workflow pins `playwright==1.58.0`; install all required editor engines with
+`python3 -m playwright install chromium firefox webkit`.
+`--chromium /path/to/chromium` selects a local Chromium explicitly. Omitting
+`--browser` runs the Node and native checks and records the browser as
+**not run**.
+
+After a successful API qualification, run the narrower application gate for
+each browser engine against the same extracted package and reference receipt:
+
+```sh
+for browser in chromium firefox webkit; do
+    python3 scripts/test-wasm-embedding.py \
+        --package .obj/wasm/extracted --browser "$browser" \
+        --cases .obj/wasm/extracted-check/cases.json \
+        --oracle-report .obj/wasm/extracted-check/qualification.json \
+        --output ".obj/wasm/embedding/$browser"
+done
+```
+
+For a package tested in the default `.obj/wasm/check` directory, omit the
+`--cases` and `--oracle-report` overrides. The editor harness lives in
+`tests/wasm/embedding.html` and `embedding.mjs`; those test application files
+are separate from the distributable compiler ZIP.
 
 The default receipt directory is `.obj/wasm/check`, with
 `qualification.json`, native command/execution records, engine results,
 fixture/output hashes, and retained artifacts. Preflight checks require the
 package's source identity, complete package inventory, native compiler
 installation, and emulator hashes to match the tested inputs. They are checked
-again after execution. Stale packages or modified inputs cannot inherit a
-passing receipt from an earlier build.
+again after execution, together with the generated fixture JSON and every
+retained executable's size and hash. Stale packages or modified inputs cannot
+inherit a passing receipt from an earlier build.
 
 The primary comparison is the **same native ACK revision and target data**
 against the Wasm-hosted ACK driver. Fixed fixtures cover console output,
-integer arithmetic/control flow, strings, and multiple C translation units
-with a shared header, at default/`-O0` and `-O1` optimization. For each cell:
+integer arithmetic/control flow, strings, multiple C translation units and
+source/header filename identity, Pascal nested procedures and sets, Modula-2
+recursion and separate modules, and ACK BASIC integer loops, GOSUB and
+syntax/EOF handling. Fourteen fixtures run at `-O0` and `-O1`, with one
+changed-source C cell: 29 native, 29 Node and 29 Chromium cells. The earlier
+`6e773e16` matrix predates the BASIC syntax/EOF fixture and has 27 cells per
+host. For each cell:
 
 1. Compile and link with native ACK; retain command, status, diagnostics, and
    executable hash.
@@ -449,6 +474,16 @@ with a shared header, at default/`-O0` and `-O1` optimization. For each cell:
    returned executable bytes with the independently checked native output.
    Execute this browser-produced artifact in the native CP/M runner with the
    same deadline, expected exit status, and exact expected-output check.
+
+The current matrix requires 87 output-checked executions and 58 hosted/native
+byte comparisons; its fresh source-bound results are recorded separately from
+the intermediate checkpoint's 81 executions and 54 comparisons.
+Node and Chromium also run 62 API/lifecycle controls each. Each editor-engine
+gate instead selects one single-source fixture per language at `-O0` and
+checks seven downloaded artifacts, including recovery/reload repeats. Those
+downloads must match already output-checked native bytes; the editor harness
+does not execute them again. A passing Firefox or WebKit editor result does
+not imply that the complete 29-cell API suite ran in that engine.
 
 Byte identity is appropriate for these fixed fixtures. `__FILE__` expands
 the provided source path, while `__DATE__` and `__TIME__` depend on the
@@ -471,19 +506,54 @@ cache behavior remain separate, untested capabilities.
 Evidence must preserve the selected fixture and package hashes, compiler source
 identity, Node/browser/runner versions, timeouts, expected and actual output,
 and separate accepted/object/linked/executed/checked outcomes. A failed or
-omitted cell stays visible. The recorded pilot qualifications apply only to
-their C/CP/M cells and browser versions, not automatically to all four
-languages, every browser, or offline startup.
+omitted cell stays visible. The historical C pilot qualifications apply only
+to their C/CP/M cells and browser versions. The
+[four-language continuation](WASM-LANGUAGES-2026-11-30.md) records the newer
+fixture matrix and separate editor-engine results. Neither establishes
+language-wide conformance, support for every browser, or offline startup.
 
 ## Qualification history
 
-The [qualification report](WASM-2026-11-30.md) preserves the original local
-`939e81fc9` results, the intermediate `b77ff7ce` Wasm pass and Windows archive
+The [historical qualification report](WASM-2026-11-30.md) preserves the original
+local `939e81fc9` results, the intermediate `b77ff7ce` Wasm pass and Windows archive
 failure, the complete `603b3f41` workflow matrix, and the integrated
 `e5bc9361` Wasm package evidence separately. The original two-build
 repeatability check reused the same native generated sources and runtime
 staging; it does not establish fresh-native or cross-host reproducibility
 for the current package.
+
+## Historical C pilot package
+
+The preceding C-only package was built from PR #36's integrated source
+[`e5bc9361`](https://github.com/CrispStrobe/ack/commit/e5bc93612715136cf468a62a9aa6f9636b0ef435).
+Node 22.16.0 and Chromium 145.0.7632.6 produce 14 hosted artifacts identical
+to their native references. All 21 native and hosted programs pass the
+expected-output CP/M runner gate, and both JavaScript hosts pass 28 API controls.
+
+The delivered inner `ack-wasm-cpm.zip` is **600,050 bytes**, with SHA-256
+`eeb7b5bf64e4654b854a2cfa43b20713d7702bf600b9fdb0c097c08c0d8712cc`.
+It contains 29 package files totaling 1,965,982 bytes and bundles
+38 files in the virtual target installation.
+The [qualification receipt](audit/2026-11-30/wasm/remote-ci/wasm-qualification.json)
+and [download verification](audit/2026-11-30/wasm/remote-ci/artifact-verification.json)
+bind that historical package to its tested source and files.
+
+The preceding `603b3f41` implementation passed all seven required workflow
+runs and ten active jobs. Those native results retain that source boundary;
+the integrated package has its own Wasm qualification. The
+[qualification report](WASM-2026-11-30.md) records the complete delivery gates,
+engine and runner identities, and earlier checkpoints.
+
+For the historical C-only distribution, open the qualified
+[Wasm workflow run](https://github.com/CrispStrobe/ack/actions/runs/46418533000)
+and download
+`ack-wasm-c-cpm-e5bc93612715136cf468a62a9aa6f9636b0ef435` from its Artifacts
+section. GitHub Actions supplies an outer ZIP containing the compiler
+distribution and qualification records. Extract that outer ZIP first, then
+extract its inner `wasm/ack-wasm-cpm.zip` into an application asset directory.
+The outer GitHub artifact ZIP and inner compiler ZIP have different hashes.
+The historical inner ZIP identity is given above; the continuation report
+records the new distribution's independently verified identity.
 
 ## Licensing and upstream references
 

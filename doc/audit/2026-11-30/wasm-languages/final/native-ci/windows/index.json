@@ -1,0 +1,89 @@
+{
+  "artifactId": 15394553208,
+  "artifactZip": {
+    "bytes": 8962,
+    "sha256": "7cae4e8cec0893e742e9a341b893c574eef8f990374173cc6df99be23e47afcf"
+  },
+  "candidateAndCheckoutGitTreesIdentical": true,
+  "candidateRevision": "bf7e6db1a4ebab67bbb30ba2effad095098b6c16",
+  "cellCount": 4,
+  "checkoutRevision": "c3fbe7c04511267b20800be0bf25ef3f6ee41f52",
+  "compactOutputCount": 8,
+  "files": [
+    {
+      "bytes": 6861,
+      "path": "verification.json",
+      "sha256": "a2f3b907c14c4cfd940b4fe3df5e5b161e7dc6e61e800b995cbd730fcbad8745",
+      "sourceBytes": 6861,
+      "sourcePath": ".obj/wasm/windows-final/verification.json",
+      "sourceSha256": "a2f3b907c14c4cfd940b4fe3df5e5b161e7dc6e61e800b995cbd730fcbad8745"
+    },
+    {
+      "bytes": 1089,
+      "path": "github-evidence.json",
+      "sha256": "33ac30dd29ccdaa0a9a3ffbb36834ab0ca3eeca29562c70aad01487d479fcd63",
+      "sourceBytes": 1089,
+      "sourcePath": ".obj/wasm/windows-final/github-evidence.json",
+      "sourceSha256": "33ac30dd29ccdaa0a9a3ffbb36834ab0ca3eeca29562c70aad01487d479fcd63"
+    },
+    {
+      "bytes": 2391,
+      "path": "success-excerpt.log",
+      "sha256": "51d41427b9b4b8b9c08d955fb8aea0922324e21df479caad39efe66606eb8197",
+      "sourceBytes": 2391,
+      "sourcePath": ".obj/wasm/windows-final/success-excerpt.log",
+      "sourceSha256": "51d41427b9b4b8b9c08d955fb8aea0922324e21df479caad39efe66606eb8197"
+    },
+    {
+      "bytes": 1365,
+      "path": "current-main-merge-qualification.json",
+      "sha256": "159abd6bb17bf1901f911d9264f72026551be1f8c638def4de6d5d3b9a68957d",
+      "sourceBytes": 1365,
+      "sourcePath": ".obj/wasm/windows-final/current-main-merge-qualification.json",
+      "sourceSha256": "159abd6bb17bf1901f911d9264f72026551be1f8c638def4de6d5d3b9a68957d"
+    },
+    {
+      "bytes": 8962,
+      "path": "optimizer-artifact.zip",
+      "sha256": "7cae4e8cec0893e742e9a341b893c574eef8f990374173cc6df99be23e47afcf",
+      "sourceBytes": 8962,
+      "sourcePath": ".obj/wasm/windows-final/optimizer-artifact.zip",
+      "sourceSha256": "7cae4e8cec0893e742e9a341b893c574eef8f990374173cc6df99be23e47afcf"
+    },
+    {
+      "bytes": 1635,
+      "path": "qualification.json.gz",
+      "sha256": "3ff6d317c1513a8b88c1931ebbfb1de85fb6d43ef46e850b452c86eaed0da911",
+      "sourceBytes": 16111,
+      "sourcePath": ".obj/wasm/windows-final/artifact/qualification.json",
+      "sourceSha256": "af205ff9f5823a62cb6c2cc3adb2eabebef7878a5b7868ca4f19f083f0ea99ec"
+    }
+  ],
+  "gitTree": "9b9fa305db06e2c45174af84fef7885d01496d32",
+  "jobId": 141951710699,
+  "negativeControlCount": 2,
+  "provenanceBoundary": "The gate recorded one untracked build artifact, ack-setup.exe, and no tracked source changes. The raw receipt remains unchanged; this is not a claim that the Windows working checkout was clean.",
+  "rawReceiptSourceCheckout": {
+    "changedPaths": [
+      "?? ack-setup.exe"
+    ],
+    "dirty": true,
+    "excludedPaths": [
+      ".obj",
+      ".ninja_log",
+      "compile_commands.json",
+      "bdos.img"
+    ],
+    "repository": "https://github.com/CrispStrobe/ack",
+    "revision": "c3fbe7c04511267b20800be0bf25ef3f6ee41f52",
+    "sha256": "d6696657d3700d7e1e63d83adb2408090364143ce1a0e50da64f8739012b5513"
+  },
+  "roundtripCount": 8,
+  "runId": 46448272471,
+  "schemaVersion": 1,
+  "scope": "Actual Windows optimizer regression and successful build/job evidence. Full native CI and branch promotion remain separate gates. The original Actions ZIP retains all readable/compact/roundtrip/control outputs; the compressed receipt is an unchanged convenience copy.",
+  "sourceInventoryIndependentlyRecomputed": false,
+  "stagedExecutableHashesIndependentlyRecomputed": false,
+  "status": "passed-windows-job-scope",
+  "verificationBoundary": "Git commit and tree identities verified against GitHub. The artifact does not include the Windows source checkout or staged optimizer executables, so their inventories/tool hashes are recorded by the gate but cannot be independently recomputed from this artifact."
+}

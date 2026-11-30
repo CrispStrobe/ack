@@ -6,16 +6,17 @@ EM intermediate representation, optimizers, machine-code generators, linker
 tools, and target runtimes. This repository extends the
 [original Amsterdam Compiler Kit](https://github.com/davidgiven/ack).
 
-**Available today:** build definitions for 15 target platforms, native compiler
+**Available today:** build definitions for 21 target platforms, native compiler
 builds and selected target linking, output-checked execution on Linux/i386 and
 Linux/m68k, regression-tested compiler/runtime repairs, and downloadable
 CI-built packages. See the platform inventory and exact qualification levels
-below. The **C-to-CP/M WebAssembly compiler pilot** provides a JavaScript API
-and dedicated compiler workers. The current package comes from
-integration `e5bc9361`; start with the
+below. The **four-language CP/M WebAssembly compiler** provides a JavaScript
+API and dedicated compiler workers for C, Pascal, Modula-2 and ACK BASIC.
+Start with the
 [download and embedding guide](doc/WASM.md) or the
-[qualification report](doc/WASM-2026-11-30.md). WebAssembly application output
-and new MCU support remain roadmap work.
+[continuation report](doc/WASM-LANGUAGES-2026-11-30.md) for exact source,
+package and qualification status. WebAssembly application output remains
+roadmap work; target build definitions and hardware qualification are distinct.
 
 **Start here:** [development plan](PLAN.md) · [documentation index](doc/README.md)
 · [foundation audit](doc/AUDIT-2026-11-29.md) ·
@@ -23,22 +24,31 @@ and new MCU support remain roadmap work.
 [IEEE constants and signed zero](doc/IEEE-CONSTANTS-2026-11-30.md) ·
 [integer scanner repair](doc/SCANF-INTEGER-FIELDS-2026-11-30.md) ·
 [integer printf repair](doc/INTEGER-PRINTF-2026-11-30.md) ·
-[Wasm compiler pilot](doc/WASM.md) ·
-[Wasm qualification](doc/WASM-2026-11-30.md) ·
+[Wasm compiler](doc/WASM.md) ·
+[four-language Wasm qualification](doc/WASM-LANGUAGES-2026-11-30.md) ·
+[historical C pilot qualification](doc/WASM-2026-11-30.md) ·
 [package/release guide](doc/RELEASING.md)
 
 **Current development priority:** host the existing ACK compiler in
-WebAssembly for in-app and browser use. The C-to-CP/M [pilot](doc/WASM.md)
-preserves the `ack` driver; its current package is built from integration
-`e5bc9361`. Node 22.16.0 and Chromium 145.0.7632.6 produce 14 hosted artifacts
-identical to their native references. All 21 native and hosted programs pass
-the expected-output CP/M runner gate, and both JavaScript hosts pass 28 API
-controls. The preceding `603b3f41` implementation passed all seven required
-workflow runs and ten active jobs.
-The [qualification report](doc/WASM-2026-11-30.md) keeps those native results
-separate from the integrated package's source and Wasm qualification. The next
-priority is Wasm language/runtime expansion and application embedding/browser
-qualification.
+WebAssembly for in-app and browser use. The [four-language route](doc/WASM.md)
+preserves the `ack` driver and emits existing CP/M `.COM` programs at `-O0`
+and `-O1`. Integrated main `92e02dc9` passes the hosted-compiler CI gate with 29 fixed
+cells in each of native ACK, Node and Chromium: 87 exact-output executions, 58 hosted/native byte
+comparisons, and 62 API controls per JavaScript host. The separate editor
+embedding gate passes Compile/Cancel/Download interactions in Chromium,
+Firefox and WebKit using a smaller single-source `-O0` fixture set; each
+engine has its own result. The
+[continuation report](doc/WASM-LANGUAGES-2026-11-30.md) records required CI,
+engine versions, delivery status and verified package identities. All 34
+non-manifest distribution files and 68 decoded target files match the separately
+qualified `bf7e6db1` CI package; the manifests preserve different source/build
+provenance, and the ZIP hashes differ. The report preserves the external PR #43
+merge before full native completion and the newer PR #48 source boundary.
+See [closing PR #52](https://github.com/CrispStrobe/ack/pull/52) for current
+full native CI and delivery status.
+Offline startup and
+mobile/webview qualification remain open. Historical C-only evidence remains
+bound to its original revisions in the [earlier report](doc/WASM-2026-11-30.md).
 
 ## Available capabilities
 
@@ -48,11 +58,13 @@ qualification.
 - **Cross-target tools:** native `ack` driver, EM optimizers, assemblers,
   linkers, target libraries, and many inherited machine descriptions.
   The qualified routes below are a subset of the source tree's platform inventory.
-- **Wasm compiler pilot:** a JavaScript API and dedicated compiler worker for
-  C-to-CP/M artifacts, with diagnostics, cancellation, request limits, and a
-  self-contained downloadable ZIP. Node and Chromium fixtures have exact
-  native-byte and target-output comparisons; see [the pilot guide](doc/WASM.md)
-  and [revision-bound qualification](doc/WASM-2026-11-30.md).
+- **Wasm-hosted compiler:** a JavaScript API and dedicated compiler worker for
+  C, Pascal, Modula-2 and ACK BASIC to CP/M, with diagnostics, cancellation,
+  request limits, and a self-contained compiler ZIP. Fixed Node and Chromium
+  fixtures have exact native-byte and target-output comparisons; the separate
+  desktop editor tests exercise real artifact downloads. See the
+  [API guide](doc/WASM.md) and
+  [revision-bound qualification](doc/WASM-LANGUAGES-2026-11-30.md).
 
 - **Compiler and runtime improvements:** reviewed i386/m68k unsigned 64-bit
   conversions; C integer formatting, scanning, parsing, and constant handling;
@@ -74,7 +86,7 @@ qualification.
 
 ### Platform target inventory
 
-ACK has **15 configured target platforms**, not just the four in the
+ACK has **21 configured target platforms**, not just the four in the
 qualification table below. Each has a platform build definition under
 `plat/<name>/build.py`; the normal `Makefile` uses `PLATS = all` and the
 example build includes target-specific programs. Platform descriptions and
@@ -84,11 +96,13 @@ runtime function, or generated executable works on hardware.
 | `ack -m...` target | Intended output / machine |
 | --- | --- |
 | `cpm` | Intel 8080 CP/M `.COM` program |
-| `em22` | EM22 bytecode file; historical EM execution tooling is not a qualified current runtime |
+| `em22` | EM22 bytecode file; interpreter/runtime qualification is recorded separately |
+| `emvm` | EM22 bytecode with smaller language runtimes for the `util/emvm` interpreter route |
 | `linux386` | i386 Linux ELF executable |
 | `linux68k` | Motorola 68020 Linux ELF executable |
 | `linuxmips` | Little-endian MIPS32r2 Linux ELF executable |
 | `linuxppc` | PowerPC Linux ELF executable |
+| `mcs51` | Native 8051 Intel HEX `.ihx` image for the generic 8052 contract |
 | `minix68k` | Motorola 68000 Minix executable |
 | `msdos386` | i386 MS-DOS DPMI `.EXE` executable |
 | `msdos86` | Intel 8086 MS-DOS `.COM` program |
@@ -97,16 +111,28 @@ runtime function, or generated executable works on hardware.
 | `pc86` | Bootable 8086 PC floppy-disk image |
 | `pdpv7` | PDP-11 Version 7 Unix binary |
 | `rpi` | Raspberry Pi **VideoCore IV GPU** code, *not* ARM or RP2040 firmware |
+| `stc12` | Native 8051 Intel HEX `.ihx` image for the STC12C5A60S2 contract |
+| `stc15` | Native 8051 Intel HEX `.ihx` image for the STC15F2K60S2 contract |
+| `stc15w` | Native 8051 Intel HEX `.ihx` image for the STC15W408AS contract |
+| `stc89` | Native 8051 Intel HEX `.ihx` image for the STC89C52RC contract |
 | `z80bench` | Raw ROM image (up to 32 KiB) with 8080 code for the Z80 bench machine |
 
 The build's [example matrix](examples/build.py) includes C, Pascal, Modula-2
 and BASIC examples for most targets, but individual language support varies:
 `rpi` examples are C-only, and `em22` excludes Pascal because of a library
 conflict. The per-platform test selection also covers `cpm`, `linux68k`,
-`linuxppc`, `pc86` and `z80bench`; this is different from the four-route
-*extracted package* test described next.
+`linuxppc`, `em22`, `emvm`, `pc86` and `z80bench`; this is different from the
+four-route *extracted package* test described next.
 
-`PLATS = all` includes the 15 configured platforms on non-Windows hosts; the
+The added EM VM and STC routes have their own memory, runtime and execution
+boundaries in the [8051/Z80 plan](doc/I51-PLAN.md). Their presence in this
+source inventory is not evidence of physical-board execution.
+The `mcs51`, `stc89` and `stc15w` definitions were added by PR #48. This table
+records their source presence and intended output; the CP/M Wasm evidence
+does not qualify their runtime execution or hardware behavior. Consult the
+separate route evidence in the 8051/Z80 plan for those qualification levels.
+
+`PLATS = all` includes the 21 configured platforms on non-Windows hosts; the
 build intentionally omits `cpm` on Windows. Some other directories under
 `plat/` contain shared support or historical experiments rather than
 independent configured targets (for example `qemuppc` lacks a `build.py`).
@@ -378,17 +404,21 @@ The [roadmap](PLAN.md) distinguishes completed work from future plans:
   machine-readable capability catalog remain open); M2 language/runtime
   qualification (focused suites work; broader reproducible corpora and guest
   execution are still needed).
-- **Completed scoped Wasm work:** E1, the C/CP/M E2 pilot, and E3's C worker
-  substep, delivered from integration `e5bc9361`: a packaged JavaScript compiler
-  API with diagnostics, cancellation, request limits, and native-byte and
-  checked-output comparisons.
-  The [qualification report](doc/WASM-2026-11-30.md) records the delivery gates,
-  exact source and package identities, and remaining boundaries.
-- **Current implementation priority:** expand [Wasm language/runtime coverage
-  and application embedding](doc/WASM.md), while qualifying additional browser
-  environments. M3's full four-language milestone remains open.
-- **Planned or under research, not shipped:** EM execution or WebAssembly
-  application output; additional Wasm compiler languages/targets; new 6502/65C02,
+- **Implemented and fixture-qualified Wasm work:** E1's architecture and the four-language CP/M
+  compiler route, with a packaged worker API, diagnostics, cancellation,
+  request limits, and fixed-fixture native-byte and checked-output comparisons.
+  The [continuation report](doc/WASM-LANGUAGES-2026-11-30.md) separates the
+  complete Node/Chromium API suite from the narrower per-engine editor tests
+  and records the verified downloaded Wasm package and local/CI content
+  comparison. The report records PR #43's external merge while native gates
+  were pending and keeps newer PR #48 source qualification separate.
+  [Closing PR #52](https://github.com/CrispStrobe/ack/pull/52) tracks current
+  full native CI and delivery status.
+- **Next Wasm implementation work:** complete the remaining
+  [Wasm application/browser qualification](doc/WASM.md), including disconnected
+  startup and mobile or embedded webviews. The broader M3 milestone remains open.
+- **Planned or under research, not shipped:** browser EM execution or WebAssembly
+  application output; additional Wasm compiler targets; new 6502/65C02,
   bare-metal 68000, RP2040 or RV32 routes; and a shared cross-language
   hardware/graphics API. Historical source directories or experiments do not
   count as qualified product support.

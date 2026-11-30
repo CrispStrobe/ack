@@ -1,0 +1,19 @@
+2026-11-30T15:29:03.6685059Z [command]"C:\Program Files\Git\bin\git.exe" -c protocol.version=2 fetch --no-tags --prune --no-recurse-submodules --depth=1 origin +c3fbe7c04511267b20800be0bf25ef3f6ee41f52:refs/remotes/pull/43/merge
+2026-11-30T15:29:06.2218566Z  * [new ref]         c3fbe7c04511267b20800be0bf25ef3f6ee41f52 -> pull/43/merge
+2026-11-30T15:29:07.9040254Z c3fbe7c04511267b20800be0bf25ef3f6ee41f52
+2026-11-30T15:38:17.1034067Z PASS: em_opt.exe filename ordinary/-L binary bytes and decode round trips
+2026-11-30T15:38:17.1322780Z PASS: em_opt.exe stdin ordinary/-L binary bytes and decode round trips
+2026-11-30T15:38:17.1625486Z PASS: em_opt2.exe filename ordinary/-L binary bytes and decode round trips
+2026-11-30T15:38:17.2194377Z PASS: em_opt2.exe stdin ordinary/-L binary bytes and decode round trips
+2026-11-30T15:38:18.2182467Z Optimizer binary-output qualification: D:/a/ack/ack/.obj/em-opt-binary/qualification.json
+2026-11-30T15:38:30.7361972Z D:/a/ack/ack/.obj/release/ack-c3fbe7c04511267b20800be0bf25ef3f6ee41f52-windows-x86_64-setup.exe
+2026-11-30T15:38:30.7362841Z D:/a/ack/ack/.obj/release/ack-c3fbe7c04511267b20800be0bf25ef3f6ee41f52-windows-x86_64.manifest.json
+2026-11-30T15:38:30.7363925Z D:/a/ack/ack/.obj/release/ack-c3fbe7c04511267b20800be0bf25ef3f6ee41f52-windows-x86_64.sha256
+2026-11-30T15:38:30.7715153Z   name: ack-em-opt-binary-windows-c3fbe7c04511267b20800be0bf25ef3f6ee41f52
+2026-11-30T15:38:31.3014975Z Uploading artifact: ack-em-opt-binary-windows-c3fbe7c04511267b20800be0bf25ef3f6ee41f52.zip
+2026-11-30T15:38:32.3475959Z Artifact ack-em-opt-binary-windows-c3fbe7c04511267b20800be0bf25ef3f6ee41f52 successfully finalized. Artifact ID 15394553208
+2026-11-30T15:38:32.3477405Z Artifact ack-em-opt-binary-windows-c3fbe7c04511267b20800be0bf25ef3f6ee41f52 has been successfully uploaded! Final size is 8962 bytes. Artifact ID is 15394553208
+2026-11-30T15:38:32.3797621Z   name: ack-windows-c3fbe7c04511267b20800be0bf25ef3f6ee41f52
+2026-11-30T15:38:32.9457586Z Uploading artifact: ack-windows-c3fbe7c04511267b20800be0bf25ef3f6ee41f52.zip
+2026-11-30T15:38:34.8372277Z Artifact ack-windows-c3fbe7c04511267b20800be0bf25ef3f6ee41f52 successfully finalized. Artifact ID 15394687752
+2026-11-30T15:38:34.8373509Z Artifact ack-windows-c3fbe7c04511267b20800be0bf25ef3f6ee41f52 has been successfully uploaded! Final size is 2501674 bytes. Artifact ID is 15394687752
