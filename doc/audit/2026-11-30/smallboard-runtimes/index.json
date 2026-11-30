@@ -1,0 +1,67 @@
+{
+  "scope": "Measured native ACK compilation and CPU emulation; integer profile only on 256-byte boards; no physical-board or standalone WASM qualification claim",
+  "baselineSourceRevision": "8f47b283737d348289aa63c77f31c9632a9639c1",
+  "finalRuntimeSourceRevision": "9464f8fdeeb65472afb45941d8fd51c16b3a756d",
+  "emu8051Revision": "df59238dbd557083b1270a1f8d615099431b722a",
+  "originalBaselineRepeatedMatchingCells": 28,
+  "files": {
+    "original-baseline.json.gz": {
+      "sha256": "a63ed031377e7f7c69924424b40c23aebb22c78699491c2e5bda396b66d72edb",
+      "bytes": 1483,
+      "uncompressedSha256": "a2a5e967b315114f474383e63ab7108355cede6476fb1c00b90d82cd185381c4",
+      "uncompressedBytes": 15747,
+      "cases": 42
+    },
+    "baseline-capacity.json.gz": {
+      "sha256": "2ad37e1ae20e8086b0a1c61abed0a0b693fba14841da970bc12627d24c194574",
+      "bytes": 3431,
+      "uncompressedSha256": "35002fc565e7f93b0254be789264d5e87965a28ddf8fba1e9e804af75b4f5842",
+      "uncompressedBytes": 53156,
+      "cases": 40
+    },
+    "final-capacity.json.gz": {
+      "sha256": "5f73971b55d1f0cedb5dde8859f56d59901bdbb912c22082349cdb2722d3b02d",
+      "bytes": 3736,
+      "uncompressedSha256": "1184e0a0e5172c91954ffcfc3d10896e8cae84a7a06578c864047a4090c6e619",
+      "uncompressedBytes": 56258,
+      "cases": 40
+    },
+    "integer-execution.json.gz": {
+      "sha256": "ec3eb3ff594b39ac97cb728af1c879ceae33625ee791b0dabe66c142ea3bd6c0",
+      "bytes": 5305,
+      "uncompressedSha256": "4c7705099ec5b7fe0b31a92b0af80f47d03aa0143beec213a12d0d7109a1b232",
+      "uncompressedBytes": 87261,
+      "cases": 72,
+      "passed": true
+    },
+    "pascal-console.json.gz": {
+      "sha256": "0b48ff8ce2cfa8bab594d0817c58438e71f0183311d7cfdcdc254feb51f3b16a",
+      "bytes": 1144,
+      "uncompressedSha256": "c7f14ac804e9e86d7724f596af8bd3a835b2e6e4419221db57ef67c5bc84dd7e",
+      "uncompressedBytes": 9439,
+      "cases": 8,
+      "passed": true
+    },
+    "runtime-diagnostics.json.gz": {
+      "sha256": "e4db1b61b85d04e6b059af1c9811473dbaeb331822935b055667f372bf53a5a9",
+      "bytes": 1011,
+      "uncompressedSha256": "5097c6b4ffd0001f8ebc7d10e31d51757544a115336d488b87e307d8b6e989dc",
+      "uncompressedBytes": 9212,
+      "cases": 9,
+      "passed": true
+    },
+    "exit-callbacks.json.gz": {
+      "sha256": "56cb847fdfc135816f37b525b5dffdb049028ee857ae6c166af30e9f867acc92",
+      "bytes": 2599,
+      "uncompressedSha256": "51fd4557585bdd97eca9b97f4245d0ad502d364b83851f2dacd35d04c2e07a8c",
+      "uncompressedBytes": 47747,
+      "cases": 2,
+      "targetCases": 48,
+      "passed": true
+    },
+    "probe-capacity.py": {
+      "sha256": "4f81383bf42897ac867a63c21a98dce3030f82027771695cff2dd41c7aa0b8cb",
+      "bytes": 5959
+    }
+  }
+}
