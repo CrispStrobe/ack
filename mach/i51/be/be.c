@@ -20,6 +20,8 @@
  */
 
 #include <stdio.h>
+#include <stdarg.h>
+#include <stdint.h>
 #include <stdlib.h>
 #include <string.h>
 #include "em_pseu.h"
@@ -39,6 +41,20 @@ static char pending[4096]; /* data labels waiting for their section */
 
 static void section(int s);
 
+/* A procedure's assembly is buffered for the peephole pass. Keep the
+ * destination explicit: ISO C does not make stdout an assignable pointer,
+ * and open_memstream is not available on every compiler host. */
+struct output_buffer {
+	char* data;
+	size_t length, capacity;
+};
+static struct output_buffer* capture_output;
+static void emitf(const char* format, ...)
+#if defined(__GNUC__)
+	__attribute__((format(printf, 1, 2)))
+#endif
+;
+
 /* EM defines a data label before the con/rom/bss that decides whether it
  * lives in .data or .bss, so labels are held until then.
  *
@@ -57,7 +73,7 @@ static void place(int s)
 	section(s);
 	if (pending[0])
 	{
-		printf("%s", pending);
+		emitf("%s", pending);
 		pending[0] = 0;
 	}
 }
@@ -68,12 +84,52 @@ static void fatal(const char* msg, const char* arg)
 	exit(1);
 }
 
+static void emitf(const char* format, ...)
+{
+	va_list args, copy;
+	int length;
+	size_t required, capacity;
+	char* data;
+
+	va_start(args, format);
+	if (!capture_output)
+	{
+		length = vfprintf(stdout, format, args);
+		va_end(args);
+		if (length < 0)
+			fatal("cannot write assembly", NULL);
+		return;
+	}
+	va_copy(copy, args);
+	length = vsnprintf(NULL, 0, format, copy);
+	va_end(copy);
+	if (length < 0 || (size_t)length > SIZE_MAX - capture_output->length - 1)
+		fatal("assembly output is too large", NULL);
+	required = capture_output->length + (size_t)length + 1;
+	if (required > capture_output->capacity)
+	{
+		capacity = capture_output->capacity ? capture_output->capacity : 4096;
+		while (capacity < required)
+			capacity = capacity > SIZE_MAX / 2 ? required : capacity * 2;
+		data = realloc(capture_output->data, capacity);
+		if (!data)
+			fatal("out of memory", NULL);
+		capture_output->data = data;
+		capture_output->capacity = capacity;
+	}
+	if (vsnprintf(capture_output->data + capture_output->length,
+		capture_output->capacity - capture_output->length, format, args) != length)
+		fatal("cannot format assembly", NULL);
+	va_end(args);
+	capture_output->length += (size_t)length;
+}
+
 static void section(int s)
 {
 	static const char* names[] = { ".text", ".data", ".bss" };
 	if (s != sect)
 	{
-		printf(".sect %s\n", names[s]);
+		emitf(".sect %s\n", names[s]);
 		sect = s;
 	}
 }
@@ -86,7 +142,7 @@ static int frame(arith n)
 /* Operand -> "mov dptr,#..." text. */
 static void dptr_cst(arith v)
 {
-	printf("\tmov dptr,#%ld\n", (long)(v & 0xffff));
+	emitf("\tmov dptr,#%ld\n", (long)(v & 0xffff));
 }
 
 static void dptr_arg(struct e_instr* p)
@@ -97,16 +153,16 @@ static void dptr_arg(struct e_instr* p)
 			dptr_cst(p->em_cst);
 			break;
 		case nof_ptyp:
-			printf("\tmov dptr,#.D%ld+%ld\n", (long)p->em_dlb, (long)p->em_off);
+			emitf("\tmov dptr,#.D%ld+%ld\n", (long)p->em_dlb, (long)p->em_off);
 			break;
 		case sof_ptyp:
-			printf("\tmov dptr,#_%s+%ld\n", p->em_dnam, (long)p->em_off);
+			emitf("\tmov dptr,#_%s+%ld\n", p->em_dnam, (long)p->em_off);
 			break;
 		case pro_ptyp:
-			printf("\tmov dptr,#_%s\n", p->em_pnam);
+			emitf("\tmov dptr,#_%s\n", p->em_pnam);
 			break;
 		case ilb_ptyp:
-			printf("\tmov dptr,#.I%d_%ld\n", procno, (long)p->em_ilb);
+			emitf("\tmov dptr,#.I%d_%ld\n", procno, (long)p->em_ilb);
 			break;
 		default:
 			fatal("unexpected operand", em_mnem[p->em_opcode - sp_fmnem]);
@@ -115,7 +171,7 @@ static void dptr_arg(struct e_instr* p)
 
 static void call(const char* routine)
 {
-	printf("\tlcall %s\n", routine);
+	emitf("\tlcall %s\n", routine);
 }
 
 /* An instruction whose operand is a size: routine for the common sizes,
@@ -126,14 +182,14 @@ static void sized(struct e_instr* p, const char* base)
 	if (p->em_argtype == 0)
 	{
 		call(".popdptr");
-		printf("\tlcall .%sn\n", base);
+		emitf("\tlcall .%sn\n", base);
 	}
 	else if (p->em_cst == 2 || p->em_cst == 4)
-		printf("\tlcall .%s%ld\n", base, (long)p->em_cst);
+		emitf("\tlcall .%s%ld\n", base, (long)p->em_cst);
 	else
 	{
 		dptr_cst(p->em_cst);
-		printf("\tlcall .%sn\n", base);
+		emitf("\tlcall .%sn\n", base);
 	}
 }
 
@@ -154,31 +210,31 @@ static void intop(struct e_instr* p, const char* base)
 		call(".popdptr"); /* size from the stack: only 2 supported below */
 	if (s != 2 && s != 4)
 		fatal("unsupported integer size for ", base);
-	printf("\tlcall .%s%ld\n", base, (long)s);
+	emitf("\tlcall .%s%ld\n", base, (long)s);
 }
 
 static void put_ilb(struct e_instr* p)
 {
-	printf(".I%d_%ld", procno, (long)p->em_ilb);
+	emitf(".I%d_%ld", procno, (long)p->em_ilb);
 }
 
 /* Branch on A after .tst or .cmpw: A = 0, 1 or 0xFF (negative). */
 static void branch(const char* cond, struct e_instr* p)
 {
 	static int skip;
-	if (!strcmp(cond, "eq")) { printf("\tjz "); put_ilb(p); printf("\n"); }
-	else if (!strcmp(cond, "ne")) { printf("\tjnz "); put_ilb(p); printf("\n"); }
-	else if (!strcmp(cond, "lt")) { printf("\tjb 0xe7,"); put_ilb(p); printf("\n"); }
-	else if (!strcmp(cond, "ge")) { printf("\tjnb 0xe7,"); put_ilb(p); printf("\n"); }
+	if (!strcmp(cond, "eq")) { emitf("\tjz "); put_ilb(p); emitf("\n"); }
+	else if (!strcmp(cond, "ne")) { emitf("\tjnz "); put_ilb(p); emitf("\n"); }
+	else if (!strcmp(cond, "lt")) { emitf("\tjb 0xe7,"); put_ilb(p); emitf("\n"); }
+	else if (!strcmp(cond, "ge")) { emitf("\tjnb 0xe7,"); put_ilb(p); emitf("\n"); }
 	else if (!strcmp(cond, "le"))
 	{
-		printf("\tjz "); put_ilb(p); printf("\n");
-		printf("\tjb 0xe7,"); put_ilb(p); printf("\n");
+		emitf("\tjz "); put_ilb(p); emitf("\n");
+		emitf("\tjb 0xe7,"); put_ilb(p); emitf("\n");
 	}
 	else /* gt */
 	{
-		printf("\tjz .S%d\n\tjnb 0xe7,", ++skip); put_ilb(p);
-		printf("\n.S%d:\n", skip);
+		emitf("\tjz .S%d\n\tjnb 0xe7,", ++skip); put_ilb(p);
+		emitf("\n.S%d:\n", skip);
 	}
 }
 
@@ -217,8 +273,8 @@ static void flush_held(void)
 	{
 		section(0); /* a rom or con may have switched to data */
 		if (held2)
-			printf("\tlcall .push45\n"); /* the deeper item first */
-		printf("\tlcall .push16\n");
+			emitf("\tlcall .push45\n"); /* the deeper item first */
+		emitf("\tlcall .push16\n");
 		held = held2 = 0;
 	}
 }
@@ -229,7 +285,7 @@ static void spill2(void)
 	if (held2)
 	{
 		section(0);
-		printf("\tlcall .push45\n");
+		emitf("\tlcall .push45\n");
 		held2 = 0;
 	}
 }
@@ -240,7 +296,7 @@ static void push_down(void)
 	if (held)
 	{
 		spill2();
-		printf("\tmov 0x04,r6\n\tmov 0x05,r7\n");
+		emitf("\tmov 0x04,r6\n\tmov 0x05,r7\n");
 		held2 = 1;
 		held = 0;
 	}
@@ -296,16 +352,16 @@ static void load_held(struct e_instr* p)
 {
 	push_down();
 	if (p->em_opcode == op_loc)
-		printf("\tmov r6,#%d\n\tmov r7,#%d\n",
+		emitf("\tmov r6,#%d\n\tmov r7,#%d\n",
 		    (int)(p->em_cst & 0xff), (int)((p->em_cst >> 8) & 0xff));
 	else if (p->em_opcode == op_lae || p->em_opcode == op_lpi)
 	{
 		dptr_arg(p); /* an address: through DPTR */
-		printf("\tmov r6,0x82\n\tmov r7,0x83\n");
+		emitf("\tmov r6,0x82\n\tmov r7,0x83\n");
 	}
 	else
 	{
-		printf("\tsetb " HOUT "\n");
+		emitf("\tsetb " HOUT "\n");
 		mnem1(p);
 	}
 	held = 1;
@@ -363,15 +419,15 @@ static int held_op(struct e_instr* p)
 		case op_zeq: case op_zne: case op_zlt: case op_zle: case op_zgt: case op_zge:
 			spill2(); /* these take the top only */
 			if (held)
-				printf("\tsetb " HIN "\n");
+				emitf("\tsetb " HIN "\n");
 			held = 0;
 			mnem1(p);
 			return 1;
 		case op_beq: case op_bne: case op_blt: case op_ble: case op_bgt: case op_bge:
 			if (held)
-				printf("\tsetb " HIN "\n");
+				emitf("\tsetb " HIN "\n");
 			if (held2)
-				printf("\tsetb " HIN2 "\n");
+				emitf("\tsetb " HIN2 "\n");
 			held = held2 = 0;
 			mnem1(p);
 			return 1;
@@ -384,10 +440,10 @@ static int held_op(struct e_instr* p)
 			if (p->em_opcode == op_inc || p->em_opcode == op_dec || p->em_opcode == op_loi)
 				spill2(); /* one operand */
 			if (held)
-				printf("\tsetb " HIN "\n");
+				emitf("\tsetb " HIN "\n");
 			if (held2)
-				printf("\tsetb " HIN2 "\n"); /* two operands, both held */
-			printf("\tsetb " HOUT "\n");
+				emitf("\tsetb " HIN2 "\n"); /* two operands, both held */
+			emitf("\tsetb " HOUT "\n");
 			mnem1(p);
 			held = 1;
 			held2 = 0;
@@ -398,18 +454,18 @@ static int held_op(struct e_instr* p)
 			if (proc_args(p->em_pnam) == 2)
 				spill2();
 			if (!held)
-				printf("\tlcall .pop16\n");
+				emitf("\tlcall .pop16\n");
 			held = 0;
 			if (proc_args(p->em_pnam) == 4 && !held2)
-				printf("\tlcall .pop45\t\t! second argument\n");
+				emitf("\tlcall .pop45\t\t! second argument\n");
 			held2 = 0;
-			printf("\tlcall _%s\t! arguments in R6:R7 (R4:R5)\n", p->em_pnam);
+			emitf("\tlcall _%s\t! arguments in R6:R7 (R4:R5)\n", p->em_pnam);
 			skip_asp = 1;
 			return 1;
 		case op_ret:
 			if (!two || !held)
 				return 0;
-			printf("\tmov 0x%02x,r6\n\tmov 0x%02x,r7\n\tlcall .unwind\n\tret\n", FRA, FRA + 1);
+			emitf("\tmov 0x%02x,r6\n\tmov 0x%02x,r7\n\tlcall .unwind\n\tret\n", FRA, FRA + 1);
 			held = held2 = 0;
 			return 1;
 	}
@@ -423,8 +479,8 @@ static void flush_loc(void)
 	if (heldloc >= 0)
 	{
 		section(0);
-		printf("\tmov dptr,#%d\n", heldloc);
-		printf("\tlcall .pushd\n");
+		emitf("\tmov dptr,#%d\n", heldloc);
+		emitf("\tlcall .pushd\n");
 		heldloc = -1;
 	}
 }
@@ -453,13 +509,13 @@ static int leaf_local(struct e_instr* p)
 		if (p->em_cst == 2)
 		{
 			if (!held)
-				printf("\tlcall .pop16\n");
-			printf("\tmov 0x%02x,r6\n\tmov 0x%02x,r7\n", FRA, FRA + 1);
+				emitf("\tlcall .pop16\n");
+			emitf("\tmov 0x%02x,r6\n\tmov 0x%02x,r7\n", FRA, FRA + 1);
 		}
 		else
 			flush_held(); /* ret 0: drop nothing held */
 		held = held2 = 0;
-		printf("\tmov 0x08,0x%02x\n\tmov 0x09,0x%02x\n\tret\n", LEAFSP, LEAFSP + 1);
+		emitf("\tmov 0x08,0x%02x\n\tmov 0x09,0x%02x\n\tret\n", LEAFSP, LEAFSP + 1);
 		return 1;
 	}
 	if (!leaf || p->em_argtype != cst_ptyp)
@@ -470,25 +526,25 @@ static int leaf_local(struct e_instr* p)
 	{
 		case op_lol:
 			push_down();
-			printf("\tmov r6,0x%02x\n\tmov r7,0x%02x\n", a, a + 1);
+			emitf("\tmov r6,0x%02x\n\tmov r7,0x%02x\n", a, a + 1);
 			held = 1;
 			return 1;
 		case op_stl:
 			spill2();
 			if (!held)
-				printf("\tlcall .pop16\n");
-			printf("\tmov 0x%02x,r6\n\tmov 0x%02x,r7\n", a, a + 1);
+				emitf("\tlcall .pop16\n");
+			emitf("\tmov 0x%02x,r6\n\tmov 0x%02x,r7\n", a, a + 1);
 			held = 0;
 			return 1;
 		case op_inl:
 		case op_del:
-			printf("\tmov a,0x%02x\n\tadd a,#%d\n\tmov 0x%02x,a\n"
+			emitf("\tmov a,0x%02x\n\tadd a,#%d\n\tmov 0x%02x,a\n"
 			       "\tmov a,0x%02x\n\taddc a,#%d\n\tmov 0x%02x,a\n",
 			    a, p->em_opcode == op_inl ? 1 : 0xff, a,
 			    a + 1, p->em_opcode == op_inl ? 0 : 0xff, a + 1);
 			return 1;
 		case op_zrl:
-			printf("\tmov 0x%02x,#0\n\tmov 0x%02x,#0\n", a, a + 1);
+			emitf("\tmov 0x%02x,#0\n\tmov 0x%02x,#0\n", a, a + 1);
 			return 1;
 	}
 	return 0;
@@ -546,7 +602,7 @@ static void line_info(struct e_instr* p)
 	if (in_main_file)
 	{
 		section(0);
-		printf(".Ll%d_%ld:\n", ++n, cur_line);
+		emitf(".Ll%d_%ld:\n", ++n, cur_line);
 	}
 }
 
@@ -590,15 +646,15 @@ static void mnem(struct e_instr* p)
 			if (p->em_opcode == op_loi)
 			{
 				push_down();
-				printf("\tmov a,0x%02x\n\tmov r6,a\n\tmov r7,#0\n", sfr);
+				emitf("\tmov a,0x%02x\n\tmov r6,a\n\tmov r7,#0\n", sfr);
 				held = 1;
 			}
 			else
 			{
 				spill2();
 				if (!held)
-					printf("\tlcall .pop16\n");
-				printf("\tmov a,r6\n\tmov 0x%02x,a\n", sfr);
+					emitf("\tlcall .pop16\n");
+				emitf("\tmov a,r6\n\tmov 0x%02x,a\n", sfr);
 				held = 0;
 			}
 			heldloc = -1;
@@ -658,7 +714,7 @@ static void mnem1(struct e_instr* p)
 		case op_lxa: dptr_cst(n); call(".lxa"); break;
 		case op_lpb: call(".lpb"); break;
 		case op_dch: call(".dch"); break;
-		case op_lor: printf("\tlcall .lor%ld\n", (long)n); break;
+		case op_lor: emitf("\tlcall .lor%ld\n", (long)n); break;
 		case op_lfr: sized(p, "lfr"); break;
 
 		/* stores */
@@ -671,7 +727,7 @@ static void mnem1(struct e_instr* p)
 		case op_sdf: dptr_cst(n); call(".sdf"); break;
 		case op_sti: sized(p, "sti"); break;
 		case op_sts: count(p); call(".stin"); break;
-		case op_str: printf("\tlcall .str%ld\n", (long)n); break;
+		case op_str: emitf("\tlcall .str%ld\n", (long)n); break;
 
 		/* integer arithmetic */
 		case op_adi: case op_adu: intop(p, "adi"); break;
@@ -727,7 +783,7 @@ static void mnem1(struct e_instr* p)
 		case op_tgt: call(".tgt"); break;
 
 		/* branches */
-		case op_bra: printf("\tsjmp "); put_ilb(p); printf("\n"); break;
+		case op_bra: emitf("\tsjmp "); put_ilb(p); emitf("\n"); break;
 		case op_zeq: call(".tst"); branch("eq", p); break;
 		case op_zne: call(".tst"); branch("ne", p); break;
 		case op_zlt: call(".tst"); branch("lt", p); break;
@@ -740,13 +796,13 @@ static void mnem1(struct e_instr* p)
 		case op_ble: call(".cmpw"); branch("le", p); break;
 		case op_bgt: call(".cmpw"); branch("gt", p); break;
 		case op_bge: call(".cmpw"); branch("ge", p); break;
-		case op_csa: printf("\tljmp .csa\n"); break;
-		case op_csb: printf("\tljmp .csb\n"); break;
+		case op_csa: emitf("\tljmp .csa\n"); break;
+		case op_csb: emitf("\tljmp .csb\n"); break;
 
 		/* procedures */
-		case op_cal: printf("\tlcall _%s\n", p->em_pnam); break;
+		case op_cal: emitf("\tlcall _%s\n", p->em_pnam); break;
 		case op_cai: call(".cai"); break;
-		case op_ret: sized(p, "ret"); printf("\tret\n"); break;
+		case op_ret: sized(p, "ret"); emitf("\tret\n"); break;
 		case op_asp: dptr_cst(n); call(".asp"); break;
 		case op_ass: count(p); call(".asp"); break;
 		case op_dup: sized(p, "dup"); break;
@@ -764,8 +820,8 @@ static void mnem1(struct e_instr* p)
 		case op_sig: call(".sig"); break;
 		case op_sim: call(".sim"); break;
 		case op_lim: call(".lim"); break;
-		case op_rtt: printf("\tljmp .rtt\n"); break;
-		case op_gto: dptr_arg(p); printf("\tljmp .gto\n"); break;
+		case op_rtt: emitf("\tljmp .rtt\n"); break;
+		case op_gto: dptr_arg(p); emitf("\tljmp .gto\n"); break;
 		case op_mon: call(".mon"); break;
 		case op_lin: case op_lni: case op_fil: case op_nop: break;
 
@@ -780,43 +836,43 @@ static void data_item(struct e_instr* p)
 	switch (p->em_argtype)
 	{
 		case cst_ptyp:
-			printf("\t.data2 %ld\n", (long)(p->em_cst & 0xffff));
+			emitf("\t.data2 %ld\n", (long)(p->em_cst & 0xffff));
 			break;
 		case ico_ptyp:
 		case uco_ptyp:
 		{
 			long v = strtol(p->em_string, NULL, 0);
 			if (p->em_size == 1)
-				printf("\t.data1 %ld\n", v & 0xff);
+				emitf("\t.data1 %ld\n", v & 0xff);
 			else if (p->em_size == 2)
-				printf("\t.data2 %ld\n", v & 0xffff);
+				emitf("\t.data2 %ld\n", v & 0xffff);
 			else if (p->em_size == 4)
-				printf("\t.data2 %ld, %ld\n", v & 0xffff, (v >> 16) & 0xffff);
+				emitf("\t.data2 %ld, %ld\n", v & 0xffff, (v >> 16) & 0xffff);
 			else
 				fatal("unsupported integer size in data", NULL);
 			break;
 		}
 		case fco_ptyp:
-			printf("\t.space %ld\n", (long)p->em_size); /* no floating point */
+			emitf("\t.space %ld\n", (long)p->em_size); /* no floating point */
 			break;
 		case str_ptyp:
 		{
 			arith i;
 			for (i = 0; i < p->em_size; i++)
-				printf("\t.data1 %d\n", (unsigned char)p->em_string[i]);
+				emitf("\t.data1 %d\n", (unsigned char)p->em_string[i]);
 			break;
 		}
 		case nof_ptyp:
-			printf("\t.data2 .D%ld+%ld\n", (long)p->em_dlb, (long)p->em_off);
+			emitf("\t.data2 .D%ld+%ld\n", (long)p->em_dlb, (long)p->em_off);
 			break;
 		case sof_ptyp:
-			printf("\t.data2 _%s+%ld\n", p->em_dnam, (long)p->em_off);
+			emitf("\t.data2 _%s+%ld\n", p->em_dnam, (long)p->em_off);
 			break;
 		case pro_ptyp:
-			printf("\t.data2 _%s\n", p->em_pnam);
+			emitf("\t.data2 _%s\n", p->em_pnam);
 			break;
 		case ilb_ptyp:
-			printf("\t.data2 .I%d_%ld\n", procno, (long)p->em_ilb);
+			emitf("\t.data2 .I%d_%ld\n", procno, (long)p->em_ilb);
 			break;
 		default:
 			fatal("unexpected data item", NULL);
@@ -838,7 +894,7 @@ static void isr_stub(const char* name)
 	for (i = 0; isr_names[i]; i++)
 		if (!strcmp(name, isr_names[i]))
 		{
-			printf(".define .vec_%s\n.vec_%s:\n\tpush 0xd0\n\tpush 0xe0\n"
+			emitf(".define .vec_%s\n.vec_%s:\n\tpush 0xd0\n\tpush 0xe0\n"
 			       "\tpush 0x82\n\tpush 0x83\n\tlcall .isave\n\tlcall _%s\n"
 			       "\tljmp .irestore\n", name, name, name);
 			return;
@@ -851,7 +907,7 @@ static void pseudo(struct e_instr* p)
 	{
 		case ps_exp:
 		case ps_exa:
-			printf(".define _%s\n", p->em_argtype == pro_ptyp ? p->em_pnam : p->em_dnam);
+			emitf(".define _%s\n", p->em_argtype == pro_ptyp ? p->em_pnam : p->em_dnam);
 			break;
 		case ps_inp:
 		case ps_ina:
@@ -867,7 +923,7 @@ static void pseudo(struct e_instr* p)
 			if (p->em_argtype == cst_ptyp && p->em_cst == 0)
 			{
 				place(2);
-				printf("\t.space %ld\n", (long)EM_bsssize);
+				emitf("\t.space %ld\n", (long)EM_bsssize);
 			}
 			else
 			{
@@ -881,7 +937,7 @@ static void pseudo(struct e_instr* p)
 			procno++;
 			section(0);
 			isr_stub(p->em_pnam);
-			printf("_%s:\n", p->em_pnam);
+			emitf("_%s:\n", p->em_pnam);
 			hasnloc = p->em_nlocals != -1;
 			if (leaf)
 			{
@@ -889,33 +945,33 @@ static void pseudo(struct e_instr* p)
 				 * after the locals, and the SP is kept for ret. */
 				int i;
 				hasnloc = 1;
-				printf("\tmov 0x%02x,0x08\n\tmov 0x%02x,0x09\n", LEAFSP, LEAFSP + 1);
+				emitf("\tmov 0x%02x,0x08\n\tmov 0x%02x,0x09\n", LEAFSP, LEAFSP + 1);
 				if (leafa && !regarg)
-					printf("\tmov 0x82,0x08\n\tmov 0x83,0x09\n"); /* DPTR := EM SP */
+					emitf("\tmov 0x82,0x08\n\tmov 0x83,0x09\n"); /* DPTR := EM SP */
 				if (regarg)
 				{
 					/* the argument comes in R6:R7 (register arguments) */
-					printf("\tmov 0x%02x,r6\n\tmov 0x%02x,r7\n",
+					emitf("\tmov 0x%02x,r6\n\tmov 0x%02x,r7\n",
 					    LEAF + (int)leafn, LEAF + (int)leafn + 1);
 					if (leafa == 4)
-						printf("\tmov 0x%02x,r4\n\tmov 0x%02x,r5\n",
+						emitf("\tmov 0x%02x,r4\n\tmov 0x%02x,r5\n",
 						    LEAF + (int)leafn + 2, LEAF + (int)leafn + 3);
 					break;
 				}
 				for (i = 0; i < leafa; i++)
-					printf("\tmovx a,@dptr\n\tmov 0x%02x,a\n%s",
+					emitf("\tmovx a,@dptr\n\tmov 0x%02x,a\n%s",
 					    LEAF + (int)leafn + i, i + 1 < leafa ? "\tinc dptr\n" : "");
 				break;
 			}
 			else if (hasnloc)
 				dptr_cst(p->em_nlocals);
 			else
-				printf("\tmov dptr,#.N%d\n", procno);
+				emitf("\tmov dptr,#.N%d\n", procno);
 			call(".pro");
 			break;
 		case ps_end:
 			if (!hasnloc)
-				printf(".N%d = %ld\n", procno, (long)p->em_cst);
+				emitf(".N%d = %ld\n", procno, (long)p->em_cst);
 			break;
 		case ps_exc:
 		case ps_mes:
@@ -1187,7 +1243,7 @@ int main(int argc, char** argv)
 	}
 	if (!EM_open(argc > 1 ? argv[1] : (char*)0))
 		fatal("cannot read EM: ", EM_error);
-	printf(".sect .text\n.sect .rom\n.sect .data\n.sect .bss\n");
+	emitf(".sect .text\n.sect .rom\n.sect .data\n.sect .bss\n");
 	for (;;)
 	{
 		EM_getinstr(p);
@@ -1220,7 +1276,7 @@ static void dispatch(struct e_instr* p)
 				break;
 			case EM_DEFILB:
 				flush_loc();
-				printf(".I%d_%ld:\n", procno, (long)p->em_ilb);
+				emitf(".I%d_%ld:\n", procno, (long)p->em_ilb);
 				break;
 			case EM_DEFDLB:
 				/* Several labels may name the same data. */

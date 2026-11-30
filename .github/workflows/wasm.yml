@@ -17,6 +17,7 @@ on:
       - 'scripts/test-mips-frexp.py'
       - 'scripts/test-i386-inn.py'
       - 'scripts/test-i386-frame.py'
+      - 'scripts/test-i51-output.py'
       - 'scripts/test-occam-runtime.py'
       - 'scripts/test-smallboard-runtime.py'
       - 'scripts/test-pascal-writes.py'
@@ -55,6 +56,7 @@ on:
       - 'scripts/test-mips-frexp.py'
       - 'scripts/test-i386-inn.py'
       - 'scripts/test-i386-frame.py'
+      - 'scripts/test-i51-output.py'
       - 'scripts/test-occam-runtime.py'
       - 'scripts/test-smallboard-runtime.py'
       - 'scripts/test-pascal-writes.py'
@@ -226,6 +228,10 @@ jobs:
               --oracle-report ".obj/wasm/targets/$browser/qualification.json" \
               --output ".obj/wasm/target-editor/$browser"
           done
+      - name: Preserve i51 assembly across native and Wasm output buffering
+        run: >-
+          python3 scripts/test-i51-output.py --staging .obj/wasm/native/staging
+          --package .obj/wasm/extracted --output .obj/wasm/i51-output
       - name: Check Pascal bounds and diagnostics in the actual Wasm frontend
         run: node tests/wasm/pascal-host.mjs --package .obj/wasm/extracted --output .obj/wasm/pascal-host
       - name: Check CP/M console closure and failed file operations
@@ -324,6 +330,7 @@ jobs:
             .obj/wasm/mips-frexp/
             .obj/wasm/i386-inn/
             .obj/wasm/i386-frame/
+            .obj/wasm/i51-output/
             .obj/wasm/occam-runtime/
             .obj/wasm/occam-host/
             .obj/wasm-build.log

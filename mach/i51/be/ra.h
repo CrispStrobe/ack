@@ -155,11 +155,11 @@ static int alloc_pair(void)
 static void dptr_sym(struct ve* e)
 {
 	if (e->v > 0)
-		printf("\tmov dptr,#%s+%ld\n", e->s, e->v);
+		emitf("\tmov dptr,#%s+%ld\n", e->s, e->v);
 	else if (e->v < 0)
-		printf("\tmov dptr,#%s-%ld\n", e->s, -e->v);
+		emitf("\tmov dptr,#%s-%ld\n", e->s, -e->v);
 	else
-		printf("\tmov dptr,#%s\n", e->s);
+		emitf("\tmov dptr,#%s\n", e->s);
 }
 
 static void push_entry(struct ve* e)
@@ -171,28 +171,28 @@ static void push_entry(struct ve* e)
 			if (!pair_busy(P67))
 			{
 				if (e->k == VC)
-					printf("\tmov dptr,#%ld\n", e->v & 0xffff);
+					emitf("\tmov dptr,#%ld\n", e->v & 0xffff);
 				else
 					dptr_sym(e);
-				printf("\tlcall .pushd\n");
+				emitf("\tlcall .pushd\n");
 			}
 			else if (e->k == VC)
-				printf("\tmov a,#%d\n\tmov 0xf0,#%d\n\tlcall .pushab\n",
+				emitf("\tmov a,#%d\n\tmov 0xf0,#%d\n\tlcall .pushab\n",
 				    (int)(e->v & 0xff), (int)((e->v >> 8) & 0xff));
 			else
 			{
 				dptr_sym(e);
-				printf("\tmov a,0x82\n\tmov 0xf0,0x83\n\tlcall .pushab\n");
+				emitf("\tmov a,0x82\n\tmov 0xf0,0x83\n\tlcall .pushab\n");
 			}
 			break;
 		case VR:
 			if (e->r == P67)
-				printf("\tlcall .push16\n");
+				emitf("\tlcall .push16\n");
 			else
-				printf("\tmov a,%s\n\tmov 0xf0,%s\n\tlcall .pushab\n", rn(e->r, 0), rn(e->r, 1));
+				emitf("\tmov a,%s\n\tmov 0xf0,%s\n\tlcall .pushab\n", rn(e->r, 0), rn(e->r, 1));
 			break;
 		case VL:
-			printf("\tmov a,0x%02x\n\tmov 0xf0,0x%02x\n\tlcall .pushab\n", (int)e->v, (int)e->v + 1);
+			emitf("\tmov a,0x%02x\n\tmov 0xf0,0x%02x\n\tlcall .pushab\n", (int)e->v, (int)e->v + 1);
 			break;
 	}
 }
@@ -204,9 +204,9 @@ static void need(int n)
 	{
 		int r = pair_busy(P67) ? alloc_pair() : P67;
 		if (r == P67)
-			printf("\tlcall .pop16\n");
+			emitf("\tlcall .pop16\n");
 		else
-			printf("\tlcall .popab\n\tmov %s,a\n\tmov %s,0xf0\n", rn(r, 0), rn(r, 1));
+			emitf("\tlcall .popab\n\tmov %s,a\n\tmov %s,0xf0\n", rn(r, 0), rn(r, 1));
 		memmove(&vs[1], &vs[0], nv * sizeof(vs[0]));
 		nv++;
 		vs[0].k = VR;
@@ -247,19 +247,19 @@ static void load_into(struct ve* src, int r)
 	switch (src->k)
 	{
 		case VC:
-			printf("\tmov %s,#%d\n\tmov %s,#%d\n", rn(r, 0), (int)(src->v & 0xff),
+			emitf("\tmov %s,#%d\n\tmov %s,#%d\n", rn(r, 0), (int)(src->v & 0xff),
 			    rn(r, 1), (int)((src->v >> 8) & 0xff));
 			break;
 		case VS:
 			dptr_sym(src);
-			printf("\tmov %s,0x82\n\tmov %s,0x83\n", rn(r, 0), rn(r, 1));
+			emitf("\tmov %s,0x82\n\tmov %s,0x83\n", rn(r, 0), rn(r, 1));
 			break;
 		case VL:
-			printf("\tmov %s,0x%02x\n\tmov %s,0x%02x\n", rn(r, 0), (int)src->v, rn(r, 1), (int)src->v + 1);
+			emitf("\tmov %s,0x%02x\n\tmov %s,0x%02x\n", rn(r, 0), (int)src->v, rn(r, 1), (int)src->v + 1);
 			break;
 		case VR:
 			if (src->r != r)
-				printf("\tmov a,%s\n\tmov %s,a\n\tmov a,%s\n\tmov %s,a\n",
+				emitf("\tmov a,%s\n\tmov %s,a\n\tmov a,%s\n\tmov %s,a\n",
 				    rn(src->r, 0), rn(r, 0), rn(src->r, 1), rn(r, 1));
 			break;
 	}
@@ -337,8 +337,8 @@ static void ra_place(int i, int r)
 		{
 			/* swap the two pairs */
 			int q = vs[i].r;
-			printf("\tmov a,%s\n\txch a,%s\n\tmov %s,a\n", rn(r, 0), rn(q, 0), rn(r, 0));
-			printf("\tmov a,%s\n\txch a,%s\n\tmov %s,a\n", rn(r, 1), rn(q, 1), rn(r, 1));
+			emitf("\tmov a,%s\n\txch a,%s\n\tmov %s,a\n", rn(r, 0), rn(q, 0), rn(r, 0));
+			emitf("\tmov a,%s\n\txch a,%s\n\tmov %s,a\n", rn(r, 1), rn(q, 1), rn(r, 1));
 			vs[j].r = q;
 			vs[i].r = r;
 			return;
@@ -516,22 +516,22 @@ static void pool_prologue(struct proc* f, struct e_instr* p)
 	procno++;
 	section(0);
 	isr_stub(p->em_pnam);
-	printf("_%s:\n", p->em_pnam);
+	emitf("_%s:\n", p->em_pnam);
 	hasnloc = 1;
 	pool_base = -(nl + 2 * pool_save);
 	dptr_cst(nl + 2 * pool_save);
 	call(".pro");
 	if (pool_save)
 	{
-		printf("\tmov dptr,#%d\n\tlcall .lbadd\n", frame(pool_base) & 0xffff);
+		emitf("\tmov dptr,#%d\n\tlcall .lbadd\n", frame(pool_base) & 0xffff);
 		for (j = 0; j < pool_save; j++)
-			printf("\tmov a,0x%02x\n\tmovx @dptr,a\n\tinc dptr\n"
+			emitf("\tmov a,0x%02x\n\tmovx @dptr,a\n\tinc dptr\n"
 			       "\tmov a,0x%02x\n\tmovx @dptr,a\n%s",
 			    POOL + 2 * j, POOL + 2 * j + 1, j + 1 < pool_save ? "\tinc dptr\n" : "");
 	}
 	for (j = 0; j < pool_n; j++)
 		if (pool_off[j] >= 0) /* an argument: into its home */
-			printf("\tmov dptr,#%d\n\tlcall .lbadd\n\tmovx a,@dptr\n\tmov 0x%02x,a\n"
+			emitf("\tmov dptr,#%d\n\tlcall .lbadd\n\tmovx a,@dptr\n\tmov 0x%02x,a\n"
 			       "\tinc dptr\n\tmovx a,@dptr\n\tmov 0x%02x,a\n",
 			    frame(pool_off[j]) & 0xffff, POOL + 2 * j, POOL + 2 * j + 1);
 }
@@ -541,9 +541,9 @@ static void pool_restore(void)
 	int j;
 	if (!pool_save)
 		return;
-	printf("\tmov dptr,#%d\n\tlcall .lbadd\n", frame(pool_base) & 0xffff);
+	emitf("\tmov dptr,#%d\n\tlcall .lbadd\n", frame(pool_base) & 0xffff);
 	for (j = 0; j < pool_save; j++)
-		printf("\tmovx a,@dptr\n\tmov 0x%02x,a\n\tinc dptr\n"
+		emitf("\tmovx a,@dptr\n\tmov 0x%02x,a\n\tinc dptr\n"
 		       "\tmovx a,@dptr\n\tmov 0x%02x,a\n%s",
 		    POOL + 2 * j, POOL + 2 * j + 1, j + 1 < pool_save ? "\tinc dptr\n" : "");
 }
@@ -556,7 +556,7 @@ static int frame_offset(arith n)
 /* DPTR := LB + frame offset of EM local n. */
 static void dptr_local(arith n)
 {
-	printf("\tmov dptr,#%d\n\tlcall .lbadd\n", frame_offset(n) & 0xffff);
+	emitf("\tmov dptr,#%d\n\tlcall .lbadd\n", frame_offset(n) & 0xffff);
 }
 
 static void emit_sym_text(struct e_instr* p, char* buf, size_t sz, long* off)
@@ -589,10 +589,10 @@ static void set_dptr(int i)
 	struct ve* e = &vs[i];
 	switch (e->k)
 	{
-		case VC: printf("\tmov dptr,#%ld\n", e->v & 0xffff); break;
+		case VC: emitf("\tmov dptr,#%ld\n", e->v & 0xffff); break;
 		case VS: dptr_sym(e); break;
-		case VR: printf("\tmov 0x82,%s\n\tmov 0x83,%s\n", rn(e->r, 0), rn(e->r, 1)); break;
-		case VL: printf("\tmov 0x82,0x%02x\n\tmov 0x83,0x%02x\n", (int)e->v, (int)e->v + 1); break;
+		case VR: emitf("\tmov 0x82,%s\n\tmov 0x83,%s\n", rn(e->r, 0), rn(e->r, 1)); break;
+		case VL: emitf("\tmov 0x82,0x%02x\n\tmov 0x83,0x%02x\n", (int)e->v, (int)e->v + 1); break;
 	}
 }
 
@@ -602,7 +602,7 @@ static void window_check(int i)
 	if (vs[i].k == VC || vs[i].k == VS)
 		return;
 	ralab++;
-	printf("\tmov a,0x83\n\tcjne a,#0xff,.R%d\n\tlcall .dptrwin\n.R%d:\n", ralab, ralab);
+	emitf("\tmov a,0x83\n\tcjne a,#0xff,.R%d\n\tlcall .dptrwin\n.R%d:\n", ralab, ralab);
 }
 
 /* Binary operation on the top two items, result replacing them. */
@@ -668,7 +668,7 @@ static void ra_binop(int op)
 	else
 		src = *a;
 	if (op == B_SUB)
-		printf("\tclr c\n");
+		emitf("\tclr c\n");
 	for (i = 0; i < 2; i++)
 	{
 		const char* ins;
@@ -679,12 +679,12 @@ static void ra_binop(int op)
 			if (((op == B_OR || op == B_XOR) && c == 0) || (op == B_AND && c == 0xff))
 			{
 				if (fresh)
-					printf("\tmov %s,%s\n", rn(d, i), bsrc(&src, i));
+					emitf("\tmov %s,%s\n", rn(d, i), bsrc(&src, i));
 				continue;
 			}
 			if (op == B_AND && c == 0)
 			{
-				printf("\tmov %s,#0\n", rn(d, i));
+				emitf("\tmov %s,#0\n", rn(d, i));
 				continue;
 			}
 		}
@@ -696,7 +696,7 @@ static void ra_binop(int op)
 			case B_OR: ins = "orl"; break;
 			default: ins = "xrl"; break;
 		}
-		printf("\tmov a,%s\n\t%s a,%s\n\tmov %s,a\n", bsrc(&src, i), ins, bsrc(b, i), rn(d, i));
+		emitf("\tmov a,%s\n\t%s a,%s\n\tmov %s,a\n", bsrc(&src, i), ins, bsrc(b, i), rn(d, i));
 	}
 	pop_n(2);
 	push_vr(d);
@@ -714,15 +714,15 @@ static void ra_cmp_c(int sign, struct ve* a, struct ve* b)
 	/* C := a < b */
 	if (!sign)
 	{
-		printf("\tclr c\n\tmov a,%s\n\tsubb a,%s\n\tmov a,%s\n\tsubb a,%s\n",
+		emitf("\tclr c\n\tmov a,%s\n\tsubb a,%s\n\tmov a,%s\n\tsubb a,%s\n",
 		    bsrc(a, 0), bsrc(b, 0), bsrc(a, 1), bsrc(b, 1));
 		return;
 	}
 	if (b->k == VC)
-		printf("\tclr c\n\tmov a,%s\n\tsubb a,%s\n\tmov a,%s\n\txrl a,#0x80\n\tsubb a,#%d\n",
+		emitf("\tclr c\n\tmov a,%s\n\tsubb a,%s\n\tmov a,%s\n\txrl a,#0x80\n\tsubb a,#%d\n",
 		    bsrc(a, 0), bsrc(b, 0), bsrc(a, 1), (int)(((b->v >> 8) & 0xff) ^ 0x80));
 	else
-		printf("\tmov a,%s\n\txrl a,#0x80\n\tmov 0xf0,a\n"
+		emitf("\tmov a,%s\n\txrl a,#0x80\n\tmov 0xf0,a\n"
 		       "\tclr c\n\tmov a,%s\n\tsubb a,%s\n\tmov a,%s\n\txrl a,#0x80\n\tsubb a,0xf0\n",
 		    bsrc(b, 1), bsrc(a, 0), bsrc(b, 0), bsrc(a, 1));
 }
@@ -731,9 +731,9 @@ enum { C_EQ, C_NE, C_LT, C_LE, C_GT, C_GE };
 
 static void jump_to(const char* ins, struct e_instr* p)
 {
-	printf("\t%s ", ins);
+	emitf("\t%s ", ins);
 	put_ilb(p);
-	printf("\n");
+	emitf("\n");
 }
 
 /* Compare the top two items (a below b) and branch to p's label. */
@@ -764,30 +764,30 @@ static void ra_cmpbr(int cond, int sign, struct e_instr* p)
 		}
 		if (b->k == VC && b->v == 0)
 		{
-			printf("\tmov a,%s\n\torl a,%s\n", bsrc(a, 0), bsrc(a, 1));
+			emitf("\tmov a,%s\n\torl a,%s\n", bsrc(a, 0), bsrc(a, 1));
 			jump_to(cond == C_EQ ? "jz" : "jnz", p);
 		}
 		else if (cond == C_NE)
 		{
-			printf("\tmov a,%s\n\tcjne a,%s,", bsrc(a, 0), dsrc(b, 0));
+			emitf("\tmov a,%s\n\tcjne a,%s,", bsrc(a, 0), dsrc(b, 0));
 			put_ilb(p);
-			printf("\n\tmov a,%s\n\tcjne a,%s,", bsrc(a, 1), dsrc(b, 1));
+			emitf("\n\tmov a,%s\n\tcjne a,%s,", bsrc(a, 1), dsrc(b, 1));
 			put_ilb(p);
-			printf("\n");
+			emitf("\n");
 		}
 		else
 		{
 			ralab++;
-			printf("\tmov a,%s\n\tcjne a,%s,.R%d\n", bsrc(a, 0), dsrc(b, 0), ralab);
-			printf("\tmov a,%s\n\tcjne a,%s,.R%d\n", bsrc(a, 1), dsrc(b, 1), ralab);
+			emitf("\tmov a,%s\n\tcjne a,%s,.R%d\n", bsrc(a, 0), dsrc(b, 0), ralab);
+			emitf("\tmov a,%s\n\tcjne a,%s,.R%d\n", bsrc(a, 1), dsrc(b, 1), ralab);
 			jump_to("sjmp", p);
-			printf(".R%d:\n", ralab);
+			emitf(".R%d:\n", ralab);
 		}
 	}
 	else if (sign && b->k == VC && b->v == 0)
 	{
 		/* a < 0: the sign bit */
-		printf("\tmov a,%s\n", bsrc(a, 1));
+		emitf("\tmov a,%s\n", bsrc(a, 1));
 		jump_to(cond == C_LT ? "jb 0xe7," : "jnb 0xe7,", p);
 	}
 	else
@@ -827,25 +827,25 @@ static void ra_zbr(int cond, struct e_instr* p)
 	{
 		case C_EQ:
 		case C_NE:
-			printf("\tmov a,%s\n\torl a,%s\n", bsrc(t, 0), bsrc(t, 1));
+			emitf("\tmov a,%s\n\torl a,%s\n", bsrc(t, 0), bsrc(t, 1));
 			jump_to(cond == C_EQ ? "jz" : "jnz", p);
 			break;
 		case C_LT:
 		case C_GE:
-			printf("\tmov a,%s\n", bsrc(t, 1));
+			emitf("\tmov a,%s\n", bsrc(t, 1));
 			jump_to(cond == C_LT ? "jb 0xe7," : "jnb 0xe7,", p);
 			break;
 		case C_LE:
-			printf("\tmov a,%s\n", bsrc(t, 1));
+			emitf("\tmov a,%s\n", bsrc(t, 1));
 			jump_to("jb 0xe7,", p);
-			printf("\torl a,%s\n", bsrc(t, 0));
+			emitf("\torl a,%s\n", bsrc(t, 0));
 			jump_to("jz", p);
 			break;
 		case C_GT:
 			ralab++;
-			printf("\tmov a,%s\n\tjb 0xe7,.R%d\n\torl a,%s\n", bsrc(t, 1), ralab, bsrc(t, 0));
+			emitf("\tmov a,%s\n\tjb 0xe7,.R%d\n\torl a,%s\n", bsrc(t, 1), ralab, bsrc(t, 0));
 			jump_to("jnz", p);
-			printf(".R%d:\n", ralab);
+			emitf(".R%d:\n", ralab);
 			break;
 	}
 	pop_n(1);
@@ -871,11 +871,11 @@ static void ra_cmpset(int cond, int sign)
 	if (cond == C_EQ || cond == C_NE)
 	{
 		ralab++;
-		printf("\tmov a,%s\n\txrl a,%s\n\tjnz .R%d\n\tmov a,%s\n\txrl a,%s\n.R%d:\n"
+		emitf("\tmov a,%s\n\txrl a,%s\n\tjnz .R%d\n\tmov a,%s\n\txrl a,%s\n.R%d:\n"
 		       "\tadd a,#0xff\n",
 		    bsrc(a, 0), bsrc(b, 0), ralab, bsrc(a, 1), bsrc(b, 1), ralab);
 		if (cond == C_EQ)
-			printf("\tcpl c\n");
+			emitf("\tcpl c\n");
 	}
 	else
 	{
@@ -888,9 +888,9 @@ static void ra_cmpset(int cond, int sign)
 		}
 		ra_cmp_c(sign, a, b);
 		if (cond == C_GE)
-			printf("\tcpl c\n");
+			emitf("\tcpl c\n");
 	}
-	printf("\tclr a\n\trlc a\n\tmov %s,a\n\tmov %s,#0\n", rn(d, 0), rn(d, 1));
+	emitf("\tclr a\n\trlc a\n\tmov %s,a\n\tmov %s,#0\n", rn(d, 0), rn(d, 1));
 	pop_n(2);
 	push_vr(d);
 }
@@ -905,7 +905,7 @@ static void ra_helper2(const char* name)
 	simple(nv - 2);
 	ra_place(nv - 1, P67);
 	ra_place(nv - 2, P45);
-	printf("\tsetb " HIN "\n\tsetb " HIN2 "\n\tsetb " HOUT "\n\tlcall %s\n", name);
+	emitf("\tsetb " HIN "\n\tsetb " HIN2 "\n\tsetb " HOUT "\n\tlcall %s\n", name);
 	pop_n(2);
 	push_vr(P67);
 }
@@ -925,7 +925,7 @@ static void ra_mul(void)
 	simple(nv - 2);
 	ra_place(nv - 1, P23);
 	ra_place(nv - 2, P67);
-	printf("\tlcall .mul16\n");
+	emitf("\tlcall .mul16\n");
 	pop_n(2);
 	push_vr(P67);
 }
@@ -949,30 +949,30 @@ static int ra_shift_const(int op)
 	if (c >= 8)
 	{
 		if (op == op_sli)
-			printf("\tmov %s,0x%02x\n\tmov %s,#0\n", rn(d, 1), pairlo[d], rn(d, 0));
+			emitf("\tmov %s,0x%02x\n\tmov %s,#0\n", rn(d, 1), pairlo[d], rn(d, 0));
 		else if (op == op_sru)
-			printf("\tmov %s,0x%02x\n\tmov %s,#0\n", rn(d, 0), pairlo[d] + 1, rn(d, 1));
+			emitf("\tmov %s,0x%02x\n\tmov %s,#0\n", rn(d, 0), pairlo[d] + 1, rn(d, 1));
 		else
-			printf("\tmov a,%s\n\tmov %s,a\n\trlc a\n\tsubb a,0xe0\n\tmov %s,a\n",
+			emitf("\tmov a,%s\n\tmov %s,a\n\trlc a\n\tsubb a,0xe0\n\tmov %s,a\n",
 			    rn(d, 1), rn(d, 0), rn(d, 1));
 		for (k = 8; k < c; k++)
 		{
 			if (op == op_sli)
-				printf("\tmov a,%s\n\tadd a,0xe0\n\tmov %s,a\n", rn(d, 1), rn(d, 1));
+				emitf("\tmov a,%s\n\tadd a,0xe0\n\tmov %s,a\n", rn(d, 1), rn(d, 1));
 			else if (op == op_sru)
-				printf("\tclr c\n\tmov a,%s\n\trrc a\n\tmov %s,a\n", rn(d, 0), rn(d, 0));
+				emitf("\tclr c\n\tmov a,%s\n\trrc a\n\tmov %s,a\n", rn(d, 0), rn(d, 0));
 			else
-				printf("\tmov a,%s\n\tmov c,0xe7\n\trrc a\n\tmov %s,a\n", rn(d, 0), rn(d, 0));
+				emitf("\tmov a,%s\n\tmov c,0xe7\n\trrc a\n\tmov %s,a\n", rn(d, 0), rn(d, 0));
 		}
 		return 1;
 	}
 	for (k = 0; k < c; k++)
 	{
 		if (op == op_sli)
-			printf("\tmov a,%s\n\tadd a,0xe0\n\tmov %s,a\n\tmov a,%s\n\trlc a\n\tmov %s,a\n",
+			emitf("\tmov a,%s\n\tadd a,0xe0\n\tmov %s,a\n\tmov a,%s\n\trlc a\n\tmov %s,a\n",
 			    rn(d, 0), rn(d, 0), rn(d, 1), rn(d, 1));
 		else
-			printf("\tmov a,%s\n\t%s\n\trrc a\n\tmov %s,a\n\tmov a,%s\n\trrc a\n\tmov %s,a\n",
+			emitf("\tmov a,%s\n\t%s\n\trrc a\n\tmov %s,a\n\tmov a,%s\n\trrc a\n\tmov %s,a\n",
 			    rn(d, 1), op == op_sru ? "clr c" : "mov c,0xe7", rn(d, 1),
 			    rn(d, 0), rn(d, 0));
 	}
@@ -1011,7 +1011,7 @@ static int keep_below(int k, int result67)
 	}
 	for (i = 0; i < below; i++)
 		if (vs[i].k == VR)
-			printf("\tpush 0x%02x\n\tpush 0x%02x\n", pairlo[vs[i].r], pairlo[vs[i].r] + 1);
+			emitf("\tpush 0x%02x\n\tpush 0x%02x\n", pairlo[vs[i].r], pairlo[vs[i].r] + 1);
 	memcpy(kept, vs, below * sizeof(vs[0]));
 	nkept = below;
 	memmove(&vs[0], &vs[below], k * sizeof(vs[0]));
@@ -1039,7 +1039,7 @@ static void restore_below(int n, int result67)
 		}
 	for (i = n - 1; i >= 0; i--)
 		if (kept[i].k == VR)
-			printf("\tpop 0x%02x\n\tpop 0x%02x\n", pairlo[kept[i].r] + 1, pairlo[kept[i].r]);
+			emitf("\tpop 0x%02x\n\tpop 0x%02x\n", pairlo[kept[i].r] + 1, pairlo[kept[i].r]);
 	/* back under whatever the model holds now (nothing, or the result) */
 	memmove(&vs[n], &vs[0], nv * sizeof(vs[0]));
 	memcpy(vs, kept, n * sizeof(vs[0]));
@@ -1256,21 +1256,21 @@ static void ra_ret(arith n)
 			/* the value in R6:R7 and .fra (register-argument callers
 			 * take R6:R7, others lfr) */
 			ra_place(nv - 1, P67);
-			printf("\tmov 0x%02x,r6\n\tmov 0x%02x,r7\n", FRA, FRA + 1);
+			emitf("\tmov 0x%02x,r6\n\tmov 0x%02x,r7\n", FRA, FRA + 1);
 		}
 		else
-			printf("\tmov 0x%02x,%s\n\tmov 0x%02x,%s\n", FRA, bsrc(&vs[nv - 1], 0),
+			emitf("\tmov 0x%02x,%s\n\tmov 0x%02x,%s\n", FRA, bsrc(&vs[nv - 1], 0),
 			    FRA + 1, bsrc(&vs[nv - 1], 1));
 	}
 	nv = 0;
 	if (light)
 		light_epilogue();
 	else if (leaf)
-		printf("\tmov 0x08,0x%02x\n\tmov 0x09,0x%02x\n\tret\n", LEAFSP, LEAFSP + 1);
+		emitf("\tmov 0x08,0x%02x\n\tmov 0x09,0x%02x\n\tret\n", LEAFSP, LEAFSP + 1);
 	else
 	{
 		pool_restore();
-		printf("\tlcall .unwind\n\tret\n");
+		emitf("\tlcall .unwind\n\tret\n");
 	}
 	ra_dead = 1;
 }
@@ -1325,7 +1325,7 @@ static int ra_mnem(struct e_instr* p)
 			{
 				int r = alloc_pair();
 				dptr_local(n);
-				printf("\tmovx a,@dptr\n\tmov %s,a\n\tinc dptr\n\tmovx a,@dptr\n\tmov %s,a\n",
+				emitf("\tmovx a,@dptr\n\tmov %s,a\n\tinc dptr\n\tmovx a,@dptr\n\tmov %s,a\n",
 				    rn(r, 0), rn(r, 1));
 				push_vr(r);
 			}
@@ -1342,7 +1342,7 @@ static int ra_mnem(struct e_instr* p)
 				if (!(vs[nv - 1].k == VL && vs[nv - 1].v == a))
 				{
 					simple(nv - 1);
-					printf("\tmov 0x%02x,%s\n\tmov 0x%02x,%s\n", a, bsrc(&vs[nv - 1], 0),
+					emitf("\tmov 0x%02x,%s\n\tmov 0x%02x,%s\n", a, bsrc(&vs[nv - 1], 0),
 					    a + 1, bsrc(&vs[nv - 1], 1));
 				}
 			}
@@ -1350,7 +1350,7 @@ static int ra_mnem(struct e_instr* p)
 			{
 				simple(nv - 1);
 				dptr_local(n);
-				printf("\tmov a,%s\n\tmovx @dptr,a\n\tinc dptr\n\tmov a,%s\n\tmovx @dptr,a\n",
+				emitf("\tmov a,%s\n\tmovx @dptr,a\n\tinc dptr\n\tmov a,%s\n\tmovx @dptr,a\n",
 				    bsrc(&vs[nv - 1], 0), bsrc(&vs[nv - 1], 1));
 			}
 			pop_n(1);
@@ -1364,9 +1364,9 @@ static int ra_mnem(struct e_instr* p)
 				int a = var_home(n);
 				before_write_var(a);
 				if (op == op_zrl)
-					printf("\tmov 0x%02x,#0\n\tmov 0x%02x,#0\n", a, a + 1);
+					emitf("\tmov 0x%02x,#0\n\tmov 0x%02x,#0\n", a, a + 1);
 				else
-					printf("\tmov a,0x%02x\n\tadd a,#%d\n\tmov 0x%02x,a\n"
+					emitf("\tmov a,0x%02x\n\tadd a,#%d\n\tmov 0x%02x,a\n"
 					       "\tmov a,0x%02x\n\taddc a,#%d\n\tmov 0x%02x,a\n",
 					    a, op == op_inl ? 1 : 0xff, a, a + 1, op == op_inl ? 0 : 0xff, a + 1);
 				return 1;
@@ -1378,11 +1378,11 @@ static int ra_mnem(struct e_instr* p)
 			dptr_arg(p);
 		memop:
 			if (op == op_zrl || op == op_zre)
-				printf("\tclr a\n\tmovx @dptr,a\n\tinc dptr\n\tmovx @dptr,a\n");
+				emitf("\tclr a\n\tmovx @dptr,a\n\tinc dptr\n\tmovx @dptr,a\n");
 			else
 			{
 				int up = op == op_inl || op == op_ine;
-				printf("\tmovx a,@dptr\n\tadd a,#%d\n\tmovx @dptr,a\n\tinc dptr\n"
+				emitf("\tmovx a,@dptr\n\tadd a,#%d\n\tmovx @dptr,a\n\tinc dptr\n"
 				       "\tmovx a,@dptr\n\taddc a,#%d\n\tmovx @dptr,a\n",
 				    up ? 1 : 0xff, up ? 0 : 0xff);
 			}
@@ -1392,7 +1392,7 @@ static int ra_mnem(struct e_instr* p)
 		{
 			int r = alloc_pair();
 			dptr_arg(p);
-			printf("\tmovx a,@dptr\n\tmov %s,a\n\tinc dptr\n\tmovx a,@dptr\n\tmov %s,a\n",
+			emitf("\tmovx a,@dptr\n\tmov %s,a\n\tinc dptr\n\tmovx a,@dptr\n\tmov %s,a\n",
 			    rn(r, 0), rn(r, 1));
 			push_vr(r);
 			return 1;
@@ -1401,7 +1401,7 @@ static int ra_mnem(struct e_instr* p)
 			need(1);
 			simple(nv - 1);
 			dptr_arg(p);
-			printf("\tmov a,%s\n\tmovx @dptr,a\n\tinc dptr\n\tmov a,%s\n\tmovx @dptr,a\n",
+			emitf("\tmov a,%s\n\tmovx @dptr,a\n\tinc dptr\n\tmov a,%s\n\tmovx @dptr,a\n",
 			    bsrc(&vs[nv - 1], 0), bsrc(&vs[nv - 1], 1));
 			pop_n(1);
 			return 1;
@@ -1425,7 +1425,7 @@ static int ra_mnem(struct e_instr* p)
 			{
 				int r = alloc_pair();
 				dptr_local(n);
-				printf("\tmov %s,0x82\n\tmov %s,0x83\n", rn(r, 0), rn(r, 1));
+				emitf("\tmov %s,0x82\n\tmov %s,0x83\n", rn(r, 0), rn(r, 1));
 				push_vr(r);
 			}
 			return 1;
@@ -1472,10 +1472,10 @@ static int ra_mnem(struct e_instr* p)
 			{
 				int d = top_reg();
 				if (op == op_com)
-					printf("\tmov a,%s\n\tcpl a\n\tmov %s,a\n\tmov a,%s\n\tcpl a\n\tmov %s,a\n",
+					emitf("\tmov a,%s\n\tcpl a\n\tmov %s,a\n\tmov a,%s\n\tcpl a\n\tmov %s,a\n",
 					    rn(d, 0), rn(d, 0), rn(d, 1), rn(d, 1));
 				else
-					printf("\tclr c\n\tclr a\n\tsubb a,%s\n\tmov %s,a\n\tclr a\n\tsubb a,%s\n\tmov %s,a\n",
+					emitf("\tclr c\n\tclr a\n\tsubb a,%s\n\tmov %s,a\n\tclr a\n\tsubb a,%s\n\tmov %s,a\n",
 					    rn(d, 0), rn(d, 0), rn(d, 1), rn(d, 1));
 			}
 			return 1;
@@ -1539,9 +1539,9 @@ static int ra_mnem(struct e_instr* p)
 				}
 				d = top_reg();
 				if (op == op_cii)
-					printf("\tmov a,%s\n\trlc a\n\tsubb a,0xe0\n\tmov %s,a\n", rn(d, 0), rn(d, 1));
+					emitf("\tmov a,%s\n\trlc a\n\tsubb a,0xe0\n\tmov %s,a\n", rn(d, 0), rn(d, 1));
 				else
-					printf("\tmov %s,#0\n", rn(d, 1));
+					emitf("\tmov %s,#0\n", rn(d, 1));
 			}
 			return 1;
 		}
@@ -1652,13 +1652,13 @@ static int ra_mnem(struct e_instr* p)
 				if (op == op_loi)
 				{
 					int r = alloc_pair();
-					printf("\tmov %s,0x%02x\n\tmov %s,#0\n", rn(r, 0), sfr, rn(r, 1));
+					emitf("\tmov %s,0x%02x\n\tmov %s,#0\n", rn(r, 0), sfr, rn(r, 1));
 					push_vr(r);
 				}
 				else
 				{
 					simple(nv - 1);
-					printf("\tmov 0x%02x,%s\n", sfr, bsrc(&vs[nv - 1], 0));
+					emitf("\tmov 0x%02x,%s\n", sfr, bsrc(&vs[nv - 1], 0));
 					pop_n(1);
 				}
 				return 1;
@@ -1680,17 +1680,17 @@ static int ra_mnem(struct e_instr* p)
 			if (op == op_loi)
 			{
 				if (bytes == 1)
-					printf("\tmovx a,@dptr\n\tmov %s,a\n\tmov %s,#0\n", rn(r, 0), rn(r, 1));
+					emitf("\tmovx a,@dptr\n\tmov %s,a\n\tmov %s,#0\n", rn(r, 0), rn(r, 1));
 				else
-					printf("\tmovx a,@dptr\n\tmov %s,a\n\tinc dptr\n\tmovx a,@dptr\n\tmov %s,a\n",
+					emitf("\tmovx a,@dptr\n\tmov %s,a\n\tinc dptr\n\tmovx a,@dptr\n\tmov %s,a\n",
 					    rn(r, 0), rn(r, 1));
 				push_vr(r);
 			}
 			else
 			{
-				printf("\tmov a,%s\n\tmovx @dptr,a\n", bsrc(&vs[nv - 1], 0));
+				emitf("\tmov a,%s\n\tmovx @dptr,a\n", bsrc(&vs[nv - 1], 0));
 				if (bytes == 2)
-					printf("\tinc dptr\n\tmov a,%s\n\tmovx @dptr,a\n", bsrc(&vs[nv - 1], 1));
+					emitf("\tinc dptr\n\tmov a,%s\n\tmovx @dptr,a\n", bsrc(&vs[nv - 1], 1));
 				pop_n(1);
 			}
 			}
@@ -1726,7 +1726,7 @@ static int ra_mnem(struct e_instr* p)
 					ra_place(nv - 2, P45);
 				saved = keep_below(k, 1);
 				pop_n(k);
-				printf("\tlcall _%s\t! arguments in R6:R7 (R4:R5)\n", p->em_pnam);
+				emitf("\tlcall _%s\t! arguments in R6:R7 (R4:R5)\n", p->em_pnam);
 				restore_below(saved, 1);
 				ra_skip_asp = 1;
 				return 1;
@@ -1739,7 +1739,7 @@ static int ra_mnem(struct e_instr* p)
 				k = (int)(ra_next->em_cst / 2);
 			saved = keep_below(k, 0);
 			flush_n(nv); /* the arguments; the items kept are out of the model */
-			printf("\tlcall _%s\n", p->em_pnam);
+			emitf("\tlcall _%s\n", p->em_pnam);
 			restore_below(saved, 0);
 			ra_after_call = 1; /* the arguments are all in memory */
 			return 1;
@@ -1759,7 +1759,7 @@ static int ra_mnem(struct e_instr* p)
 				n -= 2;
 			}
 			if (n > 0)
-				printf("\tmov dptr,#%ld\n\tlcall .asp\n", (long)n);
+				emitf("\tmov dptr,#%ld\n\tlcall .asp\n", (long)n);
 			return 1;
 		case op_lfr:
 			if (!two)
@@ -1774,7 +1774,7 @@ static int ra_mnem(struct e_instr* p)
 			}
 			{
 				int r = alloc_pair();
-				printf("\tmov %s,0x%02x\n\tmov %s,0x%02x\n", rn(r, 0), FRA, rn(r, 1), FRA + 1);
+				emitf("\tmov %s,0x%02x\n\tmov %s,0x%02x\n", rn(r, 0), FRA, rn(r, 1), FRA + 1);
 				push_vr(r);
 			}
 			return 1;
@@ -1795,7 +1795,7 @@ static int ra_mnem(struct e_instr* p)
 					return 0;
 				pop_n(1);
 				ra_flush();
-				printf("\tlcall %s\n", r);
+				emitf("\tlcall %s\n", r);
 				return 1;
 			}
 			return 0;
@@ -1932,7 +1932,7 @@ static void light_prologue(struct proc* f, struct e_instr* p)
 	int j;
 	procno++;
 	section(0);
-	printf("_%s:\n", p->em_pnam);
+	emitf("_%s:\n", p->em_pnam);
 	hasnloc = 1;
 	/* the slots: every variable the body names */
 	pool_n = 0;
@@ -1952,20 +1952,20 @@ static void light_prologue(struct proc* f, struct e_instr* p)
 		}
 	}
 	for (j = 0; j < pool_n; j++)
-		printf("\tpush 0x%02x\n\tpush 0x%02x\n", POOL + 2 * j, POOL + 2 * j + 1);
+		emitf("\tpush 0x%02x\n\tpush 0x%02x\n", POOL + 2 * j, POOL + 2 * j + 1);
 	for (j = 0; j < pool_n; j++)
 		if (pool_off[j] == 0)
-			printf("\tmov 0x%02x,r6\n\tmov 0x%02x,r7\n", POOL + 2 * j, POOL + 2 * j + 1);
+			emitf("\tmov 0x%02x,r6\n\tmov 0x%02x,r7\n", POOL + 2 * j, POOL + 2 * j + 1);
 		else if (pool_off[j] == 2)
-			printf("\tmov 0x%02x,r4\n\tmov 0x%02x,r5\n", POOL + 2 * j, POOL + 2 * j + 1);
+			emitf("\tmov 0x%02x,r4\n\tmov 0x%02x,r5\n", POOL + 2 * j, POOL + 2 * j + 1);
 }
 
 static void light_epilogue(void)
 {
 	int j;
 	for (j = pool_n - 1; j >= 0; j--)
-		printf("\tpop 0x%02x\n\tpop 0x%02x\n", POOL + 2 * j + 1, POOL + 2 * j);
-	printf("\tret\n");
+		emitf("\tpop 0x%02x\n\tpop 0x%02x\n", POOL + 2 * j + 1, POOL + 2 * j);
+	emitf("\tret\n");
 }
 
 static int ra_ok(size_t k)
@@ -2098,7 +2098,7 @@ static void peephole(char* text)
 	} while (changed);
 	for (i = 0; i < n; i++)
 		if (ln[i][0])
-			printf("%s\n", ln[i]);
+			emitf("%s\n", ln[i]);
 	free(ln);
 }
 
@@ -2107,29 +2107,25 @@ static void ra_emit_body(size_t k);
 static void ra_emit(size_t k)
 {
 	static int peep_env = -1;
-	char* buf = NULL;
-	size_t len = 0;
-	FILE* mem;
-	FILE* save = stdout;
+	struct output_buffer buffer = { NULL, 0, 0 };
+	struct output_buffer* save = capture_output;
 
 	if (peep_env < 0)
 	{
 		const char* e = getenv("I51_PEEP");
 		peep_env = e ? atoi(e) : 1;
 	}
-	if (!peep_env || !(mem = open_memstream(&buf, &len)))
+	if (!peep_env)
 	{
 		ra_emit_body(k);
 		return;
 	}
-	fflush(stdout);
-	stdout = mem;
+	capture_output = &buffer;
 	ra_emit_body(k);
-	fflush(mem);
-	stdout = save;
-	fclose(mem);
-	peephole(buf);
-	free(buf);
+	capture_output = save;
+	if (buffer.data)
+		peephole(buffer.data);
+	free(buffer.data);
 }
 
 static void ra_emit_body(size_t k)
@@ -2191,14 +2187,14 @@ static void ra_emit_body(size_t k)
 						to_merge();
 					nv = 0;
 					section(0);
-					printf(".I%d_%ld:\n", procno, (long)p->em_ilb);
+					emitf(".I%d_%ld:\n", procno, (long)p->em_ilb);
 					push_vr(P67);
 					ra_dead = 0;
 					break;
 				}
 				ra_flush();
 				section(0);
-				printf(".I%d_%ld:\n", procno, (long)p->em_ilb);
+				emitf(".I%d_%ld:\n", procno, (long)p->em_ilb);
 				break;
 			case EM_PSEU:
 				if (p->em_opcode == ps_end)

@@ -1,0 +1,20 @@
+{
+  "scope": "Source/stage-bound component regression; full combined package qualification remains separate.",
+  "files": [
+    {
+      "file": "qualification.json.gz",
+      "sha256": "a516f94d9f1075cb85ae8f36f4453e6f25ab30f04b9c57aee76785fa78c838a8",
+      "compressedSha256": "5541a5e18b2b85dff51cc97e4ef21c6efc9b3cd919bbaa3d44a4bf6b9c18fa54"
+    },
+    {
+      "file": "build-commands.json.gz",
+      "sha256": "9595294a07ae1bd744f7f75dec2a3eaa8c9eed0d4b4bb96b0ac37401770cdb68",
+      "compressedSha256": "ea34522f2c064f4ea4cf512efbf097dea272f015c8b17317dfb4b0eb13ef768d"
+    },
+    {
+      "file": "original-build-failure.txt.gz",
+      "sha256": "1ff45e98c6405781f3256e3dac292cf3b200e8d88aa29e48b9a5fdb99d5d21ac",
+      "compressedSha256": "9a143ae579c43ac8cc9a06691673ce261656fa2a7b660bc59527e17312778759"
+    }
+  ]
+}
