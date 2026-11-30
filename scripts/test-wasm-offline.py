@@ -472,12 +472,12 @@ async def qualify(args, references, inventory, report):
                     report["network"]["serverRequestsAfterShutdown"] = len(server.requests) - request_count
                     require(not report["network"]["forbiddenRequests"], "browser requested non-package data or uploaded input")
                     require(not report["pageErrors"], "offline editor raised an unhandled JavaScript error")
-                    require(len(report["executions"]) == len(report["downloads"]) == 7,
-                            "offline gate must execute each of its seven compiled downloads")
+                    require(len(report["executions"]) == len(report["downloads"]) == len(LANGUAGES) + 3,
+                            "offline gate must execute every language example and the three recovery downloads")
                     workers = report["workers"]["urls"]
                     compiler_workers = [item for item in workers if item["url"] == PACKAGE + "worker.mjs"]
                     runner_workers = [item for item in workers if item["url"] == PACKAGE + "cpm-worker.mjs"]
-                    require(len(compiler_workers) >= 9 and len(runner_workers) >= 7
+                    require(len(compiler_workers) >= len(LANGUAGES) + 5 and len(runner_workers) >= len(LANGUAGES) + 3
                             and len(compiler_workers) + len(runner_workers) == len(workers)
                             and all(item["phase"] == phase for item in workers),
                             "offline jobs did not use isolated workers from the nested package path")

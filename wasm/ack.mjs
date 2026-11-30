@@ -85,7 +85,7 @@ function normalizeRequest(request) {
       entrypoints.some(path => !relativePath(path) || !sourceLanguage(path) ||
         !Object.hasOwn(files, path)) || new Set(entrypoints).size !== entrypoints.length) {
     throw failure('TypeError', 'INVALID_REQUEST',
-      'entrypoints must name 1–32 distinct supplied .c, .p, .pas, .mod, .bas, or .f source files');
+      'entrypoints must name 1–32 distinct supplied .c, .p, .pas, .mod, .bas, .f, or .ocm source files');
   }
   language ??= sourceLanguage(entrypoints[0]);
   if (entrypoints.some(path => sourceLanguage(path) !== language)) {
