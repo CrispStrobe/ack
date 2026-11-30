@@ -24,6 +24,7 @@ this software.
 extern char F2C_version[];
 
 #include "defs.h"
+#include "output.h"
 #include "parse.h"
 
 int complex_seen, dcomplex_seen;

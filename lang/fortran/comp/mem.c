@@ -22,6 +22,7 @@ this software.
 ****************************************************************/
 
 #include "defs.h"
+#include "output.h"
 #include "iob.h"
 
 #define MEMBSIZE	32000

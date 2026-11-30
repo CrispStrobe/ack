@@ -8,7 +8,14 @@
 */
 #include "niceprintf.h"
 
-extern int nice_printf ();
+#if defined(__GNUC__)
+#define F2C_PRINT_FORMAT(f, a) __attribute__((__format__(__printf__, f, a)))
+#else
+#define F2C_PRINT_FORMAT(f, a)
+#endif
+extern int nice_printf(FILE *, const char *, ...) F2C_PRINT_FORMAT(2, 3);
+extern int margin_printf(FILE *, const char *, ...) F2C_PRINT_FORMAT(2, 3);
+extern int ind_printf(int, FILE *, const char *, ...) F2C_PRINT_FORMAT(3, 4);
 
 
 /* Definitions for the opcode table.  The table is indexed by the macros
