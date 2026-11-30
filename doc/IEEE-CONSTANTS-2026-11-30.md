@@ -239,8 +239,9 @@ The PDP-format emission adapter rejects infinity and NaN. Its format cannot
 encode negative zero: setting the sign bit on a zero exponent would create a
 reserved operand, so it emits positive zero instead. Its historical finite
 format and rounding rules remain separate from the IEEE nearest-even path.
-Finite values below the adapter's supported normal range are diagnosed before
-packing; a value already reduced to internal zero uses the zero encoding.
+Finite values below the adapter's supported normal range become positive zero;
+this permits the Pascal runtime's deliberate `DBL_MIN / 4.0` probe for
+subnormal support. The same unique zero encoding is used for internal underflow.
 
 The unspecified host-format fallback still uses host `strtod` for finite
 input. It rejects malformed strings, nonfinite values, and finite values beyond

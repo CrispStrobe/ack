@@ -193,8 +193,11 @@ static int float_cst(const char *float_str, int sz, char *buf)
 #else /* PDPFLOAT */
 	if (!flt_isfinite(&e))
 		float_cst_fail("special value not supported by target floating point format");
+	/* PDP has no subnormals. Library code deliberately probes below the
+	 * smallest normal value; flush finite target underflow to its unique
+	 * zero rather than emit a reserved operand or reject the probe. */
 	if (!flt_iszero(&e) && e.flt_exp < -128)
-		float_cst_fail("floating point constant too small for target format");
+		flt_setzero(&e, 0);
 	/* This format has no negative zero; a sign bit on a zero exponent
 	 * would create a reserved operand. Retain its positive-zero encoding.
 	 */

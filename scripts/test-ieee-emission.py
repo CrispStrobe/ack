@@ -197,10 +197,11 @@ def main():
                 if result.returncode or result.stdout.split()[1:] != ["0", "80400000"]:
                     failures.append("PDP finite 1.0 changed")
                 for size in (4, 8):
-                    result = run(executable, size, "-1e-100")
-                    checked += 1
-                    if result.returncode == 0 or "too small for target format" not in result.stderr:
-                        failures.append("PDP emitted an unrepresentable underflow")
+                    for text in ("-1e-100", "7.346839692639296924804603357639035486e-40"):
+                        result = run(executable, size, text)
+                        checked += 1
+                        if result.returncode or result.stdout.split()[1:] != ["0", "00" * size]:
+                            failures.append("PDP finite target underflow did not become positive zero")
     if failures:
         for failure in failures[:16]:
             print("FAIL:", failure)
