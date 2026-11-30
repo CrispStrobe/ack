@@ -1526,7 +1526,9 @@ begin sz:=sizeof(fsp,partword);
   if sz_int = 2 then
     if lb >= MI2-sz-sz_word then begin error(+016); lb:=0 end;
   if not partword or (sz>=sz_word) then
-    while lb mod sz_word <> 0 do lb:=lb+1;
+    while lb mod sz_word <> 0 do lb:=lb+1
+  else if sz>0 then
+    while lb mod sz <> 0 do lb:=lb+1;
   posaddr:=lb;
   lb:=lb+sz
 end;
