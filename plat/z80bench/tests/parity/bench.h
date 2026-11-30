@@ -1,9 +1,23 @@
-/* One source for both compilers: ACK (z80bench libsys) and SDCC -mz80. */
-#ifdef __SDCC
+/* One source for three builds: ACK z80bench, ACK em22 (run by util/emvm),
+ * and SDCC -mz80. On em22 the port is the console: output is fd 1, and
+ * input is read from fd 0. */
+#if defined(__SDCC)
 __sfr __at 0x00 port0;
 static unsigned char shadow;
 #define OUT(v) (shadow = (unsigned char)(v), port0 = shadow)
 #define IN() (port0)
+#define LATCH() (shadow)
+#elif defined(__em22)
+#include <unistd.h>
+static unsigned char shadow;
+static unsigned char em_in(void)
+{
+	unsigned char c = 0;
+	read(0, &c, 1);
+	return c;
+}
+#define OUT(v) (shadow = (unsigned char)(v), write(1, &shadow, 1))
+#define IN() em_in()
 #define LATCH() (shadow)
 #else
 #include <z80bench.h>

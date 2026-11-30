@@ -10,7 +10,8 @@ For each fixture in plat/z80bench/tests/parity (C, Pascal, Modula-2, BASIC):
   3. require every port-0 trace to equal the checked-in .expected trace.
 
 Agreement of the two ACK runs checks the runner; agreement of the ACK and
-SDCC runs is the parity check. Without SDCC or the `z80` package the
+SDCC runs is the parity check. With --emvm, each fixture is also built for
+em22 and run on util/emvm (I51-PLAN M2), which must give the same trace. Without SDCC or the `z80` package the
 corresponding columns are reported as skipped, never as passed.
 """
 import argparse
@@ -23,6 +24,7 @@ import sys
 import tempfile
 from pathlib import Path
 
+COLUMNS = ("ack-8080", "ack-z80", "sdcc-z80", "em22-vm", "stc12-emu8051", "stc12-ucsim")
 ROM_SIZE = 0x8000
 INPUT_BYTE = 0x5A
 TICK_BUDGET = 400_000_000
@@ -60,6 +62,77 @@ def trace_8080(emu, image):
             if line.startswith("OUT 00 ")]
 
 
+def trace_emvm(emvm, image):
+    out = subprocess.run([str(emvm), str(image)], input=bytes([INPUT_BYTE]) * 64,
+                         capture_output=True, check=False)
+    if out.returncode != 0:
+        sys.stderr.write(out.stderr.decode(errors="replace"))
+        raise RuntimeError(f"emvm exited with {out.returncode}")
+    return list(out.stdout)
+
+
+STC12_MEMSIZE = 768  # EM bytes of the STC12's 1024 bytes of xdata
+
+
+def build_stc12_vm(root, image, tmp):
+    """Build util/emvm for the STC12 with SDCC around this em22 image.
+    Returns the directory holding vm.ihx."""
+    work = tmp / ("stc12-" + image.name)
+    work.mkdir()
+    emvm = root / "util" / "emvm"
+    run([sys.executable, str(emvm / "bin2c.py"), str(image), str(work / "image.h")])
+    run([sys.executable, str(emvm / "gen_optab.py"), str(root / "etc/ip_spec.t"),
+         str(root / "h/em_table"), str(work / "optab.h")])
+    flags = ["-mmcs51", "--model-large", "--std-c99", "-DEMCODE=__code",
+             "-DEMXDATA=__xdata", f"-DEM_MEMSIZE={STC12_MEMSIZE}", "-I.", f"-I{emvm}"]
+    for src in ("emvm.c", "stc12.c"):
+        run(["sdcc", *flags, "-c", str(emvm / src)], cwd=work)
+    run(["sdcc", *flags, "--xram-size", "1024", "--iram-size", "256",
+         "--code-size", "61440", "-o", "vm.ihx", "stc12.rel", "emvm.rel"], cwd=work)
+    (work / "in.bin").write_bytes(bytes([INPUT_BYTE]) * 64)
+    return work
+
+
+def stc12_result(out, simulator):
+    """Split the UART output of util/emvm/stc12.c into trace and status."""
+    if not out:
+        raise RuntimeError(f"{simulator}: no UART output")
+    body, status = list(out[:-1]), out[-1]
+    if status == 0xED:
+        return "no-mem"
+    if status != 0:
+        raise RuntimeError(f"{simulator}: run ended with status {status:#04x}")
+    return body
+
+
+def trace_emu8051(runner, work):
+    out = subprocess.run([str(runner), "vm.ihx"], cwd=work,
+                         input=(work / "in.bin").read_bytes(),
+                         capture_output=True, timeout=600, check=False)
+    if out.returncode != 0:
+        raise RuntimeError("emu8051-stc: " + out.stderr.decode(errors="replace"))
+    return stc12_result(out.stdout, "emu8051-stc")
+
+
+def trace_ucsim(ucsim, model, work):
+    """Run on ucsim, stopping at a breakpoint on emvm_halt (from the SDCC
+    map); ucsim writes its UART output file when it quits."""
+    halt = None
+    for line in (work / "vm.map").read_text().splitlines():
+        fields = line.split()
+        if len(fields) >= 3 and fields[2] == "_emvm_halt":
+            halt = int(fields[1], 16)
+    if halt is None:
+        raise RuntimeError("no _emvm_halt in vm.map")
+    (work / "out.bin").unlink(missing_ok=True)
+    subprocess.run([str(ucsim), "-t", model, "-X", "11.0592M",
+                    "-S", "in=in.bin,out=out.bin", "vm.ihx"], cwd=work,
+                   input=f"break {halt:#x}\nrun\nquit\n".encode(),
+                   capture_output=True, timeout=600, check=False)
+    out = (work / "out.bin").read_bytes() if (work / "out.bin").exists() else b""
+    return stc12_result(out, "ucsim-stc")
+
+
 def trace_z80(image):
     import z80
 
@@ -94,6 +167,17 @@ def main():
     parser.add_argument("--ack", type=Path, required=True, help="staged bin/ack")
     parser.add_argument("--emu", type=Path, required=True, help="z80bench 8080 runner")
     parser.add_argument("--sdcc", default=shutil.which("sdcc"), help="sdcc binary (optional)")
+    parser.add_argument("--emvm", type=Path,
+                        help="util/emvm host runner: also run em22 builds (optional)")
+    parser.add_argument("--emu8051-run", type=Path,
+                        help="scripts/stc12-run/emu8051-run built against "
+                             "CrispStrobe/emu8051-stc: run util/emvm built by SDCC for "
+                             "the STC12 (needs --emvm and sdcc)")
+    parser.add_argument("--ucsim", type=Path,
+                        help="ucsim_51 from CrispStrobe/ucsim-stc: the same STC12 "
+                             "build on its STC12 model")
+    parser.add_argument("--ucsim-model", default="STC12",
+                        help="ucsim -t model (default STC12)")
     parser.add_argument("--receipt", type=Path, help="write a JSON receipt here")
     parser.add_argument("--require-all", action="store_true",
                         help="fail instead of skipping when SDCC or the z80 package is missing")
@@ -101,6 +185,8 @@ def main():
     args = parser.parse_args()
     args.ack = args.ack.resolve()
     args.emu = args.emu.resolve()
+    if args.emvm:
+        args.emvm = args.emvm.resolve()
     # A staged (not installed) ack finds its libraries through ACKDIR.
     os.environ["ACKDIR"] = str(args.ack.parent.parent)
 
@@ -129,6 +215,19 @@ def main():
             traces = {"ack-8080": trace_8080(args.emu, ack_bin)}
             if have_z80:
                 traces["ack-z80"] = trace_z80(ack_bin.read_bytes())
+            if args.emvm:
+                em_img = tmp / f"{name}.em22.out"
+                run([str(args.ack), "-mem22", "-O", "-o", str(em_img), str(src)], cwd=tmp)
+                row["em22ImageSha256"] = sha256(em_img)
+                row["em22ImageBytes"] = em_img.stat().st_size
+                traces["em22-vm"] = trace_emvm(args.emvm, em_img)
+                if args.emu8051_run or args.ucsim:
+                    work = build_stc12_vm(root, em_img, tmp)
+                    if args.emu8051_run:
+                        traces["stc12-emu8051"] = trace_emu8051(args.emu8051_run.resolve(), work)
+                    if args.ucsim:
+                        traces["stc12-ucsim"] = trace_ucsim(args.ucsim.resolve(),
+                                                            args.ucsim_model, work)
             if src.suffix == ".c" and args.sdcc and have_z80:
                 ihx = tmp / f"{src.stem}.ihx"
                 run([args.sdcc, "-mz80", "--std-c99", "--code-loc", "0x0200",
@@ -142,9 +241,11 @@ def main():
                 expected_path.write_text(" ".join(f"{b:02x}" for b in traces["ack-8080"]) + "\n")
             expected = [int(x, 16) for x in expected_path.read_text().split()]
             row["traceBytes"] = len(expected)
-            for column in ("ack-8080", "ack-z80", "sdcc-z80"):
+            for column in COLUMNS:
                 if column not in traces:
                     row[column] = "skipped"
+                elif traces[column] == "no-mem":
+                    row[column] = "no-mem"
                 elif traces[column] == expected:
                     row[column] = "pass"
                 else:
@@ -154,7 +255,7 @@ def main():
                     print(f"{name} {column}: got {got}", file=sys.stderr)
             results.append(row)
             print(f"{name:12} " + "  ".join(f"{c}={row[c]}" for c in
-                                            ("ack-8080", "ack-z80", "sdcc-z80")))
+                                            COLUMNS))
 
     if args.receipt:
         sdcc_version = None

@@ -99,6 +99,7 @@ def plat_testsuite(
     method: Target,
     sets=["core", "bugs", "m2", "floats"],
     extratests: Targets = [],
+    skip=[],
 ):
     lib = ackclibrary(
         name="lib",
@@ -115,6 +116,8 @@ def plat_testsuite(
     testfiles = filenamesof(extratests)
     for set in sets:
         for t in allsets[set]:
+            if t in skip:
+                continue
             filename, lang, *flags = t.split(",")
             flags = flags[0:-1]
             fs = basename(filename)

@@ -28,29 +28,43 @@
 
  exp $sbrk
  pro $sbrk,0
- lor 2
- lor 2
+ lor 2            ; old heap pointer, returned on success
  lpi $ctch
  sig
  lae .1
- sti EM_PSIZE
+ sti EM_PSIZE     ; save the previous trap handler
  loc 0
  ste .2
+ lor 2
  lol 0
- ads EM_WSIZE	; this is the new heap pointer, but watch out for overflow!
+ ads EM_WSIZE     ; new heap pointer
  dup EM_PSIZE
  lor 2
- cmp		; compare with old heap pointer
- zlt *1
- str 2          ; The - possibly - occurring trap is caught
+ cmp              ; sign of (new - old)
+ lol 0
+ zlt *2
+ zlt *1           ; growing: new below old means it wrapped
+ bra *3
+2
+ zgt *1           ; shrinking: new above old means it wrapped
+3
+ str 2            ; a heap trap here is caught by $ctch
+ bra *4
+1
+ asp EM_PSIZE     ; drop the new heap pointer
+ loc 1
+ ste .2
+4
  lae .1
  loi EM_PSIZE
- sig
+ sig              ; restore the previous trap handler
  asp EM_PSIZE
  loe .2
- zgt *1
+ zgt *5
  ret EM_PSIZE
-1
+5
+ loc 12           ; ENOMEM
+ ste errno
  asp EM_PSIZE
  loc -1
  loc EM_WSIZE

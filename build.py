@@ -22,6 +22,7 @@ TEST_PLATS = [
     "cpm",
     "linux68k",
     "linuxppc",
+    "em22",
     "pc86",
     "z80bench",
 ]
