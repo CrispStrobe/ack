@@ -1,43 +1,85 @@
-# Amsterdam Compiler Kit — CrispStrobe fork
+# Amsterdam Compiler Kit (ACK) — CrispStrobe fork
 
-ACK is a multi-language cross-compiler toolchain. C, Pascal, Modula-2, and ACK
-BASIC share an intermediate representation (EM), optimizers, machine code
-generators, linker tools, and target runtimes.
+ACK is a **working, native multi-language cross-compiler toolchain** for retro
+and legacy machines. Its C, Pascal, Modula-2, and BASIC frontends share the
+EM intermediate representation, optimizers, machine-code generators, linker
+tools, and target runtimes. This repository actively maintains and extends the
+[original Amsterdam Compiler Kit](https://github.com/davidgiven/ack).
 
-This fork develops ACK as a practical cross-development environment for
-retrocomputers, with a longer-term route to browser-hosted compilation and
-additional embedded machines. Current work concentrates on compiler correctness,
-repeatable qualification, and usable native packages. Browser compilation,
-WebAssembly application output, and new MCU ports are roadmap items.
+**Available today:** native compiler builds, compilation and linking for
+selected Linux, DOS, and CP/M targets, output-checked execution on Linux/i386
+and Linux/m68k, regression-tested compiler/runtime repairs, and downloadable
+CI-built packages. Browser-hosted compilation, WebAssembly application output,
+and new MCU support are **not shipped features**.
 
 **Start here:** [development plan](PLAN.md) · [documentation index](doc/README.md)
 · [foundation audit](doc/AUDIT-2026-11-29.md) ·
 [numerical and host repairs](doc/REPAIRS-2026-11-29.md) ·
 [package/release guide](doc/RELEASING.md)
 
-## What is here
+## Available capabilities
 
-- The native `ack` compiler driver, four principal language frontends, shared
-  compiler machinery, and numerous historical platform descriptions.
-- Fork repairs to unsigned 64-bit numeric conversions, C constant handling,
-  `printf` integer formatting, UTF-8 source-byte handling, platform headers,
-  and BASIC integer FOR generation.
-- Reviewed integer-format headers, `strtoll`/`strtoull`, maximum-width helpers,
-  and `scanf` `hh`/`ll` support, with boundary and scanner sanitizer checks.
-- Exact integer arithmetic for compiler decimal-literal conversion, with target
-  rounding regressions, allocation diagnostics, and checked host-file failures.
-- A scoped four-function `err`/`warn` interface and Pascal invalid-set recovery,
-  with positive and negative regressions.
-- Bounded i386/m68k runtime regressions and DOS86/CP/M compilation helpers with
-  content-bound provenance. Compilation and guest execution remain separate
-  qualification stages.
-- Preserved upstream manuals, source history, license, and attribution.
+- **Four compiled languages:** ANSI-era C, Pascal, Modula-2, and the historical
+  ACK BASIC (BASIC-EM) dialect. They use the native `ack` command and the
+  shared EM/backend toolchain; see [language references](doc/README.md#language-references).
+- **Cross-target tools:** native `ack` driver, EM optimizers, assemblers,
+  linkers, target libraries, and many inherited machine descriptions.
+  The qualified routes below are a subset of the source tree's platform inventory.
+- **Compiler and runtime improvements:** reviewed i386/m68k unsigned 64-bit
+  conversions; C integer formatting, scanning, parsing, and constant handling;
+  exact-rational decimal literal conversion and binary32/binary64 target rounding;
+  BASIC integer `FOR` lowering; and Pascal invalid-set recovery.
+- **Additional library support:** scoped `err`/`errx`/`warn`/`warnx`,
+  `strtoll`/`strtoull`, selected `inttypes.h` facilities and `printf`/`scanf`
+  length modifiers, with explicit compatibility limits.
+- **Hardened native tooling:** checked temporary files, bounded filesystem
+  failures, subprocess argument handling on supported hosts, and regression
+  controls for failures that previously hung or corrupted outputs.
+- **Repeatable qualification:** bounded native and target tests, negative
+  compiler controls, artifact hashes, source/fixture identities, and retained
+  diagnostic evidence. Compilation, linking, execution, and checked output
+  are recorded separately.
 
-The source tree is broader than the set of actively qualified routes. A backend
-or platform directory does not by itself establish that applications run on a
-particular machine. See the [audit](doc/AUDIT-2026-11-29.md) for revision-specific
-results and limitations, and the [historical README](README) for the inherited
-platform inventory.
+### Verified compiler routes
+
+The extracted **Linux-hosted** compiler package was checked with the original
+build staging directory hidden. The same four-language smoke fixture set
+was linked at default optimization and `-O6`:
+
+| Target option | C / Pascal / Modula-2 / BASIC | Execution evidence |
+| --- | --- | --- |
+| `-mlinux386` | Linked at both settings | Executed under `qemu-i386`; expected output checked |
+| `-mlinux68k` | Linked at both settings | Executed under `qemu-m68k`; expected output checked |
+| `-mmsdos86` | Linked at both settings | **Link checks only** in this package gate |
+| `-mcpm` | Linked at both settings | **Link checks only** in this package gate |
+
+That is **32 successful links** (four languages × four targets × two settings),
+including **16 output-checked Linux executions**. This verifies the named
+smoke programs, not full language or platform conformance. Separate historical
+DOS/CP/M guest results apply only to their recorded compiler/emulator versions;
+they do not automatically qualify the current compiler. The wider DOS/CP/M
+CI matrix also checks 40 compilation cells across a candidate and a retained
+consumer pin, without executing those programs.
+
+These statements are tied to the [29 November 2026 qualification report](doc/REPAIRS-2026-11-29.md),
+[validation record](doc/audit/2026-11-29/followup-validation.json), and
+[package relocation receipt](doc/audit/2026-11-29/followup-relocation.json)
+for compiler candidate `8ef2b7bd`, integrated through
+[PR #17](https://github.com/CrispStrobe/ack/pull/17).
+The verified source identity and individual results are in those records.
+
+### Native hosts and packages
+
+Linux builds and the extracted Linux archive have passed the scoped checks
+above. CI has also built ACK on macOS and produced a Windows MSYS2/UCRT64
+NSIS installer, with verified package/source checksums. **The Windows installer
+has not been installation-tested, and macOS package relocation has not been
+qualified.** A passing host build is not a guarantee of working programs on
+every target. See [release and package qualification](doc/RELEASING.md).
+
+The inherited [historical README](README) lists additional targets and
+platforms. The presence of a backend, platform directory, or historical branch
+does not by itself establish a working application route.
 
 ## Build on Linux
 
@@ -118,40 +160,50 @@ optimization. ACK objects use ACK's own format and cannot be mixed directly
 with arbitrary host-compiler objects. Historical language suffixes and platform
 details are described in the original manuals.
 
-## Compatibility and limits
+## Language compatibility and known limits
 
-ACK's C environment starts from ANSI-era C; selected extensions do not make it a
-complete C99 or POSIX implementation. In particular:
+The frontends implement historical ACK language dialects, rather than promising
+compatibility with every modern compiler or interpreter:
+
+- **C:** The frontend starts from ANSI-era C, with selected later extensions.
+  It is not a complete C99, POSIX, or Unicode implementation. UTF-8 bytes are
+  accepted in source strings/comments, but the byte-sized `wchar_t` and wide
+  literals do not decode Unicode.
+- **BASIC:** ACK's BASIC-EM is a line-numbered, Microsoft-BASIC-derived compiler
+  dialect, **not** GW-BASIC or BBC BASIC compatibility. Consult the
+  [BASIC language manual](doc/basic.doc) and
+  [BASIC regression sources](lang/basic/test). The tested integer `FOR` path
+  avoids requiring floating-point support; integer overflow remains a limit.
+- **Pascal and Modula-2:** These are the historical ACK frontends. Pascal
+  invalid-set handling has additional regression coverage, but neither
+  frontend is being advertised as universally compatible with modern dialects.
+  See the [language reference index](doc/README.md#language-references).
+
+Current implementation boundaries include:
 
 - `NAN` and `INFINITY` are float-typed **runtime expressions**, with runtime
-  behavior exercised on linux386/linux68k. Static initializers requiring these
-  special values remain unsupported and diagnosed. Constant operations requiring
-  IEEE special values are deferred or diagnosed instead of being silently folded
-  through an invalid finite representation.
-- `powl` delegates to the double-precision `pow` implementation. It supplies the
-  interface at the precision of the current runtime, not additional precision.
-- UTF-8 bytes are accepted in source strings/comments; ACK's byte-sized
-  `wchar_t` and wide literals do not implement Unicode decoding.
-- Unsigned 64-bit conversions are specifically exercised on linux386/linux68k;
-  this is not a promise that every backend implements every `long long` operation.
-- Compiler decimal-literal conversion uses exact integer arithmetic, followed
-  by the C frontend's target rounding pass for binary32 and binary64. The emitted
-  values are exercised on linux386/linux68k at default optimization and `-O6`.
-  The shared 64-bit intermediate uses round-to-odd; its finite exponent range,
-  frontend token limits, and resource behavior are described in the
-  [numeric regression notes](tests/cuf64/README.md). This does not replace runtime
-  libc parsing or establish correctly rounded Modula-2 arithmetic.
-- `err.h` supplies `err`, `errx`, `warn`, and `warnx`. This subset omits the BSD
-  program-name prefix and `va_list` entry points; see its
-  [exact compatibility scope](tests/err/README.md).
-- The DOS/CP/M evidence qualifies named fixtures at named compiler/emulator
-  revisions. CP/M floating point in that route is unsupported, BASIC integer
-  overflow remains a limitation, and DOS floating execution needs a suitable
-  x87 implementation.
+  behavior tested on `linux386`/`linux68k`. Static initializers requiring IEEE
+  special values are currently diagnosed on the integrated branch. The
+  separate [IEEE constants and signed-zero work](https://github.com/CrispStrobe/ack/pull/18)
+  is under review and is **not part of the verified main-branch baseline**.
+- `powl` delegates to double-precision `pow` and does not add extended
+  precision. The tested unsigned 64-bit conversions do not establish full
+  `long long` support across every backend.
+- Compiler decimal literals use exact-rational input and round-to-odd
+  intermediate arithmetic followed by target rounding for binary32/binary64.
+  This does not establish correctly rounded runtime libc parsing or general
+  Modula-2 floating-point conformance. See
+  [numeric regression notes](tests/cuf64/README.md).
+- `err.h` currently supplies `err`, `errx`, `warn`, and `warnx` but omits the
+  BSD program-name prefix and `va_list` variants; see its
+  [compatibility scope](tests/err/README.md).
+- CP/M floating point in the established integration route remains
+  unsupported. DOS floating execution requires a suitable x87 implementation;
+  successful compilation is not guest execution.
 
-Language dialects and historical deviations matter. Consult the
-[language manual index](doc/README.md#language-references) before treating a
-source-rejection result as a compiler bug.
+When evaluating code acceptance, distinguish dialect mismatch, missing runtime
+features, compiler defects, and execution problems. The
+[qualification plan](PLAN.md) tracks wider language-corpus and runtime work.
 
 ## Run the focused regression checks
 
@@ -179,24 +231,39 @@ also links real programs with the staged compiler. The runtime and frontend comm
 compile and execute real target programs with time limits. Runtime diagnostic
 artifacts are retained by the associated workflow.
 
-## Packages, contributions, and direction
+## Packages, project status, and next steps
 
-CI produces compiler packages and source/checksum manifests. Versioned releases
-use explicit immutable tags; ordinary branch builds do not publish a release or
-move a shared `dev` tag. Follow the [release guide](doc/RELEASING.md) to retrieve,
-verify, and use a package.
+CI produces downloadable Linux compiler archives and Windows installer
+artifacts, with source-identity manifests and SHA-256 checksums. Versioned
+release publication is configured for explicit immutable tags on `main`;
+ordinary pushes do not publish a release or move a shared `dev` tag.
+**A first versioned release has not yet been published or qualified.**
+See [RELEASING.md](doc/RELEASING.md) to verify and use CI artifacts and to
+understand host installation limits.
 
-The [plan](PLAN.md) organizes work into scoped lanes with definitions of done:
-correctness, documentation/releases, capability catalogs, four-language corpus
-research, browser-hosted compiler stages, separate EM/Wasm execution research,
-new machines, and a portable cross-language application API.
+The [roadmap](PLAN.md) distinguishes completed work from future plans:
 
-For fixes, include a minimized reproducer, exact source/target/optimization
-settings, observed and expected behavior, and a regression oracle. Link corpus
-findings without copying third-party sources unless their license permits it.
-Record which stages were actually tested.
+- **Completed:** M0 reviewed foundation (A1–A3 and B1), release *infrastructure*
+  (B2), host filesystem repairs (A5), and the decimal-conversion substep of A4.
+- **Partly qualified:** M1 native distribution (Linux package relocation works;
+  other-host installation, reproducible compiler builds, first release and the
+  machine-readable capability catalog remain open); M2 language/runtime
+  qualification (focused suites work; broader reproducible corpora and guest
+  execution are still needed).
+- **Planned or under research, not shipped:** browser/WASI-hosted compiler
+  stages; EM execution or WebAssembly application output; new 6502/65C02,
+  bare-metal 68000, RP2040 or RV32 routes; and a shared cross-language
+  hardware/graphics API. Historical source directories or experiments do not
+  count as qualified product support.
+
+For contributions, include a minimized reproducer, exact
+language/target/optimization settings, expected and observed behavior, and a
+regression oracle. Link third-party corpus findings without copying sources
+unless their license permits it. Record source acceptance, linking, execution,
+and observed output separately.
 
 ACK originated at the Vrije Universiteit, Amsterdam and has been maintained by
 many contributors, including the [upstream project](https://github.com/davidgiven/ack).
-See [Copyright](Copyright) for the license and notices, and [README](README) for
+This fork retains upstream copyright and attribution; see
+[Copyright](Copyright) for the BSD-style license and [README](README) for
 the preserved historical introduction.
