@@ -6,8 +6,10 @@ it, and builds/runs the first actual A68 initialization executable. Optional
 flags continue through all five initialization passes and the nine-module
 Algol 68 frontend. No target Algol runtime is installed or advertised.
 
-Requires a native ACK staging tree, its generated em_data headers, qemu-i386
-(or a compatible Linux i386 executable runner), and the native em22 runner.
+Requires a native ACK staging tree and its generated em_data headers. Use
+--host em44 with a matching EM44 C/Pascal runtime and the full EM interpreter
+for a bootstrap with no target CPU emulator. The Linux i386 route remains
+available for an independent comparison; --emvm adds a runner-boundary control.
 All generated files remain below --workdir. No source or staging files change.
 """
 
@@ -36,7 +38,9 @@ def main():
     parser.add_argument("--em-headers", type=Path, required=True,
                         help="directory containing generated em_spec.h/em_mnem.h/em_pseu.h")
     parser.add_argument("--runner", type=Path, required=True)
-    parser.add_argument("--emvm", type=Path, required=True)
+    parser.add_argument("--emvm", type=Path, help="optional restricted EM22 runner boundary control")
+    parser.add_argument("--host", choices=("linux386", "em44"), default="linux386",
+                        help="execute bootstrap tools natively or in the full EM interpreter")
     parser.add_argument("--pascal-compiler", type=Path,
                         help="optional independent em_pc bootstrap compiler")
     parser.add_argument("--backend", type=Path,
@@ -48,11 +52,14 @@ def main():
                         help="also build the actual A68 compiler and emit a tiny Algol program")
     args = parser.parse_args()
     for name in ("ackdir", "em_headers", "runner", "emvm", "workdir"):
-        setattr(args, name, getattr(args, name).resolve())
+        value = getattr(args, name)
+        if value:
+            setattr(args, name, value.resolve())
     if args.pascal_compiler:
         args.pascal_compiler = args.pascal_compiler.resolve()
     if args.backend:
         args.backend = args.backend.resolve()
+    object_suffix = ".m" if args.host == "em44" else ".o"
     out = args.workdir
     out.mkdir(parents=True, exist_ok=True)
     inc = out / "include"
@@ -117,7 +124,7 @@ def main():
         # A non-comma terminator is required after each CPEM option list.
         control = "4\n8\n28\n1024\n32\n4\n4\n4\n4\n" + name + ".p\n" + options
         error_file.write_text(control)
-        result = run("cpem emit " + name, [args.runner, out / "cpem-linux386",
+        result = run("cpem emit " + name, [args.runner, out / ("cpem-" + args.host),
                      out / (name + ".k"), error_file], data,
                      must_succeed=not allow_failure)
         records[-1].update(control=control, diagnostics=error_file.read_text(),
@@ -143,10 +150,10 @@ def main():
         return path
 
     def link(label, name, inputs, object_only=False, allow_failure=False):
-        command = ack_prefix + ["-mlinux386", "-O1", "-.p",
+        command = ack_prefix + ["-m" + args.host, "-O1", "-.p",
                    "-I" + str(ROOT / "lang/pc/include"), "-I" + str(ROOT / "h")]
         if object_only:
-            command.append("-c.o")
+            command.append("-c" + object_suffix)
         return run(label, command + ["-o", out / name] + inputs,
                    must_succeed=not allow_failure)
 
@@ -155,7 +162,7 @@ def main():
         scope = "Pascal bootstrap and all five A68 initialization passes"
     if args.full_frontend:
         scope = "native A68 frontend source emission; target runtime remains unqualified"
-    summary = {"scope": scope,
+    summary = {"host": args.host, "scope": scope,
                "completeAlgol68Route": False}
     try:
         source("scripts/probe-a68-bootstrap.py")
@@ -171,14 +178,14 @@ def main():
         assert data.count(before) == 1
         (out / "cpem-bootstrap.p").write_bytes(data.replace(
             before, b"{$s- : keep existing assertion syntax during bootstrap}"))
-        for platform in ("linux386", "em22"):
+        for platform in ((args.host, "em22") if args.emvm else (args.host,)):
             prefix = ack_prefix if platform == "linux386" else [x for x in ack_prefix
                      if not str(x).startswith("-Rbe=")]
             run("build cpem " + platform, prefix + ["-m" + platform, "-O1", "-P",
                  "-DSTANDARD=1", "-DCHL", "-I" + str(inc), "-I" + str(ROOT / "h"),
                  "-o", out / ("cpem-" + platform), out / "cpem-bootstrap.p"])
         source("lang/a68s/util/tailor.p")
-        run("build tailor", ack_prefix + ["-mlinux386", "-O1", "-o", out / "tailor",
+        run("build tailor", ack_prefix + ["-m" + args.host, "-O1", "-o", out / "tailor",
              ROOT / "lang/a68s/util/tailor.p"])
         adapter = ROOT / "tests/a68-bootstrap/ini-adapter.c"
         heap = ROOT / "tests/a68-bootstrap/heap.c"
@@ -187,7 +194,7 @@ def main():
         source("tests/a68-bootstrap/heap-controls.c")
         for optimization in (0, 1):
             binary = out / ("heap-controls-O" + str(optimization))
-            run("build heap controls O" + str(optimization), ack_prefix + ["-mlinux386",
+            run("build heap controls O" + str(optimization), ack_prefix + ["-m" + args.host,
                 "-O" + str(optimization), "-DACK_A68_HEAP_SIZE=512",
                 "-I" + str(ROOT / "lang/pc/include"), "-I" + str(ROOT / "h"),
                 "-o", binary, ROOT / "tests/a68-bootstrap/heap-controls.c", heap, "-lpascal"])
@@ -203,7 +210,12 @@ def main():
         emit("tiny", hello)
         unadapted = link("unadapted entry negative control", "tiny-unadapted",
                          [out / "tiny.k"], allow_failure=True)
-        assert unadapted.returncode != 0 and b"__m_a_i_n" in unadapted.stderr
+        if args.host == "em44" and unadapted.returncode == 0:
+            result = run("unadapted EM startup negative control", [args.runner, out / "tiny-unadapted"],
+                         must_succeed=False)
+            assert result.returncode != 0
+        else:
+            assert unadapted.returncode != 0 and b"__m_a_i_n" in unadapted.stderr
         link("entry-only link", "tiny-entry-only", [adapt("tiny", False)])
         entry_only = run("entry-only runtime negative control",
                          [args.runner, out / "tiny-entry-only"], must_succeed=False)
@@ -212,9 +224,10 @@ def main():
         result = run("real startup adapter execution", [args.runner, out / "tiny-adapted"])
         assert result.stdout == b"A68 bootstrap Pascal\n" and result.stderr == b""
         summary["pascalBootstrapExactOutput"] = result.stdout.decode()
-        vm = run("current EM runner boundary", [args.emvm, out / "cpem-em22"],
-                 hello, must_succeed=False)
-        summary["existingEmRunnerExit"] = vm.returncode
+        if args.emvm:
+            vm = run("current EM runner boundary", [args.emvm, out / "cpem-em22"],
+                     hello, must_succeed=False)
+            summary["existingEmRunnerExit"] = vm.returncode
 
         sets = source("tests/a68-bootstrap/sets.p")
         for name, data, expected in (
@@ -237,11 +250,11 @@ def main():
         }
         for name, data in units.items():
             emit(name, data, "e1.\n")
-            link("native object " + name, name + ".o", [adapt(name, heap=True)], object_only=True)
+            link("native object " + name, name + object_suffix, [adapt(name, heap=True)], object_only=True)
         for name in ("pcalls.e", "getaddr.e"):
             source("lang/a68s/aem/" + name)
         link("actual A68 init1 link", "a68-init1", [ROOT / "lang/a68s/aem/pcalls.e",
-             out / "a68-init1.o", ROOT / "lang/a68s/aem/getaddr.e", out / "a68-lx1.o", adapter, heap])
+             out / ("a68-init1" + object_suffix), ROOT / "lang/a68s/aem/getaddr.e", out / ("a68-lx1" + object_suffix), adapter, heap])
         run("actual A68 init1 execution", [args.runner, out / "a68-init1", "/dev/null",
              "/dev/null", out / "init1.lst", "/dev/null", out / "init1.dump"])
         summary["init1Listing"] = (out / "init1.lst").read_text()
@@ -281,11 +294,11 @@ def main():
             for name, decl, flags in (("a68-lx2", decl2, "281 82 284 285 286"),
                                       ("a68-lx4", decl4, "281 282 84 285 286")):
                 emit(name, decl + tailor("a68sint.p", "") + tailor("a68s1lx.p", flags), "e1.\n")
-                link("native object " + name, name + ".o", [adapt(name, heap=True)], object_only=True)
+                link("native object " + name, name + object_suffix, [adapt(name, heap=True)], object_only=True)
             passes = (
-                (2, decl4, "84", "83", "a68sin.p", "181 83 84", "a68-lx4.o"),
-                (3, decl2, "82", "82", "a68spar.p", "82", "a68-lx2.o"),
-                (4, decl4, "84", "85", "a68ssp.p", "85", "a68-lx4.o"),
+                (2, decl4, "84", "83", "a68sin.p", "181 83 84", "a68-lx4" + object_suffix),
+                (3, decl2, "82", "82", "a68spar.p", "82", "a68-lx2" + object_suffix),
+                (4, decl4, "84", "85", "a68ssp.p", "85", "a68-lx4" + object_suffix),
                 (5, decl5, "", "86", "a68scod.p", "86", None),
             )
             for number, decl, interface, dump, implementation, flags, extra in passes:
@@ -294,7 +307,7 @@ def main():
                 data += tailor(implementation, flags)
                 emit(name, data, "e1.\n")
                 inputs = [ROOT / "lang/a68s/aem/pcalls.e", adapt(name, heap=True),
-                          ROOT / "lang/a68s/aem/getaddr.e", out / "a68-lx1.o", adapter, heap]
+                          ROOT / "lang/a68s/aem/getaddr.e", out / ("a68-lx1" + object_suffix), adapter, heap]
                 if extra:
                     inputs.append(out / extra)
                 link("actual A68 init link " + str(number), name, inputs)
@@ -339,12 +352,12 @@ def main():
             for name, decl, interface, implementation in modules:
                 front[name] = decl + tailor("a68s1int.p", interface)
                 front[name] += tailor(name + ".p", implementation)
-            objects = [out / "a68-lx2.o", out / "a68-lx4.o"]
+            objects = [out / ("a68-lx2" + object_suffix), out / ("a68-lx4" + object_suffix)]
             for name, data in front.items():
                 emit(name, data, "e1.\n")
-                link("frontend native object " + name, name + ".o",
+                link("frontend native object " + name, name + object_suffix,
                      [adapt(name, heap=True)], object_only=True)
-                objects.append(out / (name + ".o"))
+                objects.append(out / (name + object_suffix))
             link("actual A68 frontend link", "a68s44", [ROOT / "lang/a68s/aem/pcalls.e",
                  ROOT / "lang/a68s/aem/getaddr.e"] + objects + [adapter, heap])
             summary["algolFrontendBuilt"] = True
@@ -361,10 +374,10 @@ def main():
         summary.update(status="probe failed", error=str(error))
         raise
     finally:
-        tools = [ack, args.runner, args.emvm] + [args.ackdir / "lib/ack" / name
+        tools = [ack, args.runner] + ([args.emvm] if args.emvm else []) + [args.ackdir / "lib/ack" / name
                 for name in ("em_pc", "em_opt", "em_decode", "em_encode")]
         tools += [args.ackdir / "share/ack" / platform / name
-                  for platform in ("linux386", "em22")
+                  for platform in ((args.host, "em22") if args.emvm else (args.host,))
                   for name in ("libpascal.a", "libc.a", "libsys.a", "libend.a")]
         if args.pascal_compiler:
             tools.append(args.pascal_compiler)

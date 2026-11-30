@@ -1,4 +1,5 @@
- mes 2,2,2
+#
+ mes 2,EM_WSIZE,EM_PSIZE
  exa end
 end
- bss 2,0,1
+ bss EM_WSIZE,0,1

@@ -28,21 +28,30 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--ackdir", type=Path, required=True)
     parser.add_argument("--frontend", type=Path, required=True)
-    parser.add_argument("--backend", type=Path, required=True)
+    parser.add_argument("--backend", type=Path)
+    parser.add_argument("--platform", default="linux386",
+                        choices=("linux386", "linux68k", "linuxppc", "linuxmips"))
     parser.add_argument("--runner", type=Path, required=True)
+    parser.add_argument("--frontend-runner", type=Path,
+                        help="runner for the Linux i386 bootstrap tools; defaults to --runner")
     parser.add_argument("--workdir", type=Path, required=True)
     args = parser.parse_args()
-    for key in vars(args):
-        setattr(args, key, getattr(args, key).resolve())
+    for key in ("ackdir", "frontend", "backend", "runner", "frontend_runner", "workdir"):
+        value = getattr(args, key)
+        if value:
+            setattr(args, key, value.resolve())
+    frontend_runner = args.frontend_runner or args.runner
     out = args.workdir
     out.mkdir(parents=True, exist_ok=True)
     src = ROOT / "lang/a68s/liba68s"
     env = os.environ | {"ACKDIR": str(args.ackdir)}
     resource.setrlimit(resource.RLIMIT_CORE, (0, 0))
-    ack = [args.ackdir / "bin/ack", "-mlinux386", "-O1",
-           "-Rbe=" + str(args.backend), "-I" + str(ROOT / "lang/pc/include"),
+    ack = [args.ackdir / "bin/ack", "-m" + args.platform, "-O1",
+           "-I" + str(ROOT / "lang/pc/include"),
            "-I" + str(ROOT / "h"), "-I" + str(src)]
-    report = {"scope": "native historical Algol 68 runtime probe", "sources": {},
+    if args.backend:
+        ack.append("-Rbe=" + str(args.backend))
+    report = {"platform": args.platform, "scope": "native historical Algol 68 runtime probe", "sources": {},
               "tools": {}, "commands": [], "artifacts": {}, "passed": False}
 
     def source(path):
@@ -75,7 +84,7 @@ def main():
     def tailor(name, flags=""):
         data = source("lang/a68s/liba68s/" + name)
         error = out / (name + ".tailor.err")
-        result = run("tailor " + name, [args.runner, args.frontend / "tailor",
+        result = run("tailor " + name, [frontend_runner, args.frontend / "tailor",
                      src / name, error], (BASE + " " + flags + " 300\n").encode())
         if error.read_bytes():
             raise RuntimeError("tailor diagnostics for " + name + ": " + error.read_text())
@@ -94,13 +103,13 @@ def main():
     try:
         source("scripts/probe-a68-runtime.py")
         source("tests/a68-bootstrap/ini-adapter.c")
-        for path in (args.backend, args.runner, args.ackdir / "bin/ack",
+        for path in ([args.backend] if args.backend else []) + [args.runner, frontend_runner, args.ackdir / "bin/ack",
                      args.ackdir / "bin/aal", args.ackdir / "lib/ack/em_opt",
                      args.ackdir / "lib/ack/em_decode", args.ackdir / "lib/ack/cpp.ansi",
                      args.frontend / "cpem-linux386", args.frontend / "tailor",
-                     args.frontend / "a68s44", args.frontend / "init5.image"):
+                     args.frontend / "a68s44", args.frontend / "init5.image"]:
             report["tools"][str(path)] = sha(path)
-        for path in (args.ackdir / "share/ack/linux386").glob("*.a"):
+        for path in (args.ackdir / "share/ack" / args.platform).glob("*.a"):
             report["tools"][str(path)] = sha(path)
         for path in (src / "e.h", ROOT / "lang/pc/include/pc.h",
                      ROOT / "lang/pc/include/pc_file.h"):
@@ -121,12 +130,13 @@ def main():
             pascal.write_bytes(data)
             preprocessed = out / (stem + ".i")
             run("preprocess " + name, [args.ackdir / "lib/ack/cpp.ansi", "-P",
+                "-DACK_A68_BIG_ENDIAN=" + str(int(args.platform in ("linux68k", "linuxppc", "osxppc", "qemuppc"))),
                 "-I" + str(out), pascal], stdout_file=preprocessed)
             errors = out / (stem + ".err")
             control = "4\n8\n28\n1024\n32\n4\n4\n4\n4\n" + name + "\ne1.\n"
             errors.write_text(control)
             compact = out / (stem + ".k")
-            run("emit " + name, [args.runner, args.frontend / "cpem-linux386", compact, errors],
+            run("emit " + name, [frontend_runner, args.frontend / "cpem-linux386", compact, errors],
                 preprocessed.read_bytes())
             report["commands"][-1].update(control=control, diagnostics=errors.read_text())
             if errors.read_bytes():
@@ -168,7 +178,7 @@ def main():
             algol.write_bytes(data)
             compact = out / (name + ".k")
             listing = out / (name + ".lst")
-            run("emit actual Algol " + name, [args.runner, args.frontend / "a68s44", algol,
+            run("emit actual Algol " + name, [frontend_runner, args.frontend / "a68s44", algol,
                  compact, listing, args.frontend / "init5.image", "/dev/null"])
             report["commands"][-1].update(sourceSha256=sha(algol), listing=listing.read_text())
             em = out / (name + ".e")
