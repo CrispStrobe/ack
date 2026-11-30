@@ -36,6 +36,35 @@ Non-goals:
 | `plat/cpm` uses the `i80` `ncg` backend and runs on a Z80. | A Z80 bench platform is a new platform on an existing backend (M1). |
 | ACK is BSD-licensed. | A browser build can ship inside BSD/MIT applications; no separate GPL distribution as for SDCC. |
 
+## The SDCC surface to match
+
+What the STC / 8051 repositories do with or around SDCC today, surveyed
+2026-11-30, and what an ACK route must honour to be a drop-in. Repository
+names refer to the table in each repository's README ("Related
+repositories").
+
+| Area | Today (SDCC) | Where | ACK must |
+| --- | --- | --- | --- |
+| Part IDs and limits | `stc12c5a60s2`, `stc12c5a16s2`, `stc15f2k60s2`, `stc15w408as`, `stc89c52(rc)`, `mcs51`; per-part `--iram-size/--xram-size/--code-size` | stc-compiler (service), lab (Makefile), brickwright (browser table) | accept the same IDs and limits; fail an image that overflows. The three tables disagree today (e.g. `stc15w408as` xdata); reconcile before copying. |
+| Front ends | C; Keil C51 translated to SDCC dialect; block pseudocode emitting `__sfr __at`, `__sbit`, `__interrupt(N)`, `<stc12.h>`/`<8052.h>` names | stc-compiler | provide its own SFR / bit / interrupt convention (M3.4) and an emitter mode for it; Keil input via a second translator mode (M5.3) |
+| Runtime | stock SDCC crt0/gsinit, small model; interrupt vectors at `0x03 + 8·N` (PCA at `0x3B`); scheduler state (`bw_ms`, `<task>_state`, `<task>_until`) in internal RAM | SDCC; emu8051-stc spec 008; stc-compiler emitter | keep the vector table and the timer-tick / UART / PCA interrupt sources; expose the scheduler variables at known addresses |
+| Output | Intel HEX from address 0 (`packihx`), `.bin` (`makebin`), `.mem` size report | stc-compiler, lab | emit Intel HEX from 0; a size report in place of `.mem` |
+| Debug data | listing `{asm, lineMap, format, v:1}` from `.rst`; spec-004 symbols JSON from the linked `.cdb`; Z80 from `.map`/`.lst`/`.sym` | stc-compiler (`listing.py`, `stc_symtab.py`), brickwright (browser) | produce the same listing and spec-004 JSON from ACK's own listing and symbol map (M5.2). The emulators read only HEX + spec-004 JSON, never SDCC files. |
+| Response shape | `success`, `base64`, `errors[{line, message}]`, `log`, `toolchain` | stc-compiler REST | same shape, with ACK provenance (M6.1) |
+| Browser compile | SDCC 4.5.0 as WASM (four stages, `runtime.json`), byte-identical to native; driven by brickwright | sdcc-wasm, emu8051-stc (build workflow), brickwright | an ACK WASM build returning the same result shape (M5.4); being BSD it need not be distributed separately |
+| Assembler lane | `sdas8051` syntax; `.lst`/`.sym` parsed into debug stages | stc-compiler | optional: accept a documented sdas8051 subset (M5.1) |
+| Flashing | stcgal, stcbsl, WebSerial flashers | lab, stc-compiler, emu8051-stc | nothing beyond Intel HEX: flashers are toolchain-neutral |
+| Verification | HEX into emu8051-stc and ucsim-stc; differential traces; bench ledger | emu8051-stc, ucsim-stc, lab | the qualification ladder below, with both STC simulators |
+
+Versions: the hosted service builds with SDCC 4.0.0 (host glibc), the
+bench and the browser with 4.5.0. A comparison against "SDCC" must name
+the version it used; the parity receipts here record it.
+
+Can stay SDCC-only: the Keil C51 route as it stands, the sdas8051 lane and
+its parsers, the `.cdb`/`.rst`/`.mem` parsers, the sdcc-wasm distribution
+and its byte-identity acceptance, and the SDCC Z80 routes (M1 adds an ACK
+Z80 platform beside them, not in place of them).
+
 ## Qualification ladder (applies to every milestone)
 
 Same evidence rules as BRICKWRIGHT-PLAN: each level is separate evidence and a
@@ -44,9 +73,9 @@ lower level never implies a higher one.
 1. **Build** — the compiler/runtime builds in CI from a pinned commit.
 2. **Compile receipt** — fixture source hash, command, compiler identity,
    output hash.
-3. **Emulator run** — the HEX runs in an 8051 emulator (`emu8051-stc` or
-   ucsim) and its observable I/O trace (port writes, UART bytes) matches the
-   expected trace.
+3. **Emulator run** — the HEX runs on the STC models of `emu8051-stc` and
+   `ucsim-stc` and its observable I/O trace (port writes, UART bytes)
+   matches the expected trace on both.
 4. **Differential** — the same C fixture built with SDCC and with ACK produces
    the same I/O trace. This is the parity gate.
 5. **Hardware** — the HEX runs on the real part, flashed by the existing
