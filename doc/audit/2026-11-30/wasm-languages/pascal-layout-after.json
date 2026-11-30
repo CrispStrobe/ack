@@ -1,0 +1,169 @@
+{
+  "status": "passed-development-probe",
+  "nativeCells": 27,
+  "hostedCells": 27,
+  "nativeIdenticalArtifacts": 27,
+  "hostedApiControls": 62,
+  "pascalTargetFileRecordBytes": 1038,
+  "layoutEvidence": ".obj/wasm/pascal-layout-after/native/pascal-hello-O0/layout.e",
+  "nativeEmittedLayoutSha256": "14fbc974e8e010445d1cbc8c7aafc5a103cc1a963bde2d5c5b15ce69c04b685a",
+  "pascalCells": [
+    {
+      "id": "pascal-hello",
+      "optimize": 0,
+      "artifact": {
+        "path": "node/pascal-hello-O0.com",
+        "bytes": 5082,
+        "sha256": "cc9680b500c070fc4e1fe2c5810f75c9f221af6bda4d29c4f847633a8941c878"
+      },
+      "nativeByteIdentity": true,
+      "run": {
+        "command": [
+          "/tmp/ack-wasm-42f033f4b655/.obj/wasm/native/plat/cpm/emu/+emu/emu",
+          "/tmp/ack-wasm-42f033f4b655/.obj/wasm/pascal-layout-after/node/pascal-hello-O0.com"
+        ],
+        "timeoutSeconds": 30,
+        "exitCode": 0,
+        "timedOut": false,
+        "stdout": "ACK wasm Pascal/CPM\r\n",
+        "stderr": "",
+        "durationMs": 1.56,
+        "expectedOutput": "ACK wasm Pascal/CPM\n",
+        "expectedExitCode": 0,
+        "normalizedOutput": "ACK wasm Pascal/CPM\n",
+        "status": "passed"
+      }
+    },
+    {
+      "id": "pascal-hello",
+      "optimize": 1,
+      "artifact": {
+        "path": "node/pascal-hello-O1.com",
+        "bytes": 5082,
+        "sha256": "cc9680b500c070fc4e1fe2c5810f75c9f221af6bda4d29c4f847633a8941c878"
+      },
+      "nativeByteIdentity": true,
+      "run": {
+        "command": [
+          "/tmp/ack-wasm-42f033f4b655/.obj/wasm/native/plat/cpm/emu/+emu/emu",
+          "/tmp/ack-wasm-42f033f4b655/.obj/wasm/pascal-layout-after/node/pascal-hello-O1.com"
+        ],
+        "timeoutSeconds": 30,
+        "exitCode": 0,
+        "timedOut": false,
+        "stdout": "ACK wasm Pascal/CPM\r\n",
+        "stderr": "",
+        "durationMs": 1.506,
+        "expectedOutput": "ACK wasm Pascal/CPM\n",
+        "expectedExitCode": 0,
+        "normalizedOutput": "ACK wasm Pascal/CPM\n",
+        "status": "passed"
+      }
+    },
+    {
+      "id": "pascal-integers",
+      "optimize": 0,
+      "artifact": {
+        "path": "node/pascal-integers-O0.com",
+        "bytes": 5873,
+        "sha256": "f575051f050ff539b8780293f4cc60575c6d1cf95af041b6a5e739b255ee47ca"
+      },
+      "nativeByteIdentity": true,
+      "run": {
+        "command": [
+          "/tmp/ack-wasm-42f033f4b655/.obj/wasm/native/plat/cpm/emu/+emu/emu",
+          "/tmp/ack-wasm-42f033f4b655/.obj/wasm/pascal-layout-after/node/pascal-integers-O0.com"
+        ],
+        "timeoutSeconds": 30,
+        "exitCode": 0,
+        "timedOut": false,
+        "stdout": "Pascal sum=127 factorial=720\r\n",
+        "stderr": "",
+        "durationMs": 1.75,
+        "expectedOutput": "Pascal sum=127 factorial=720\n",
+        "expectedExitCode": 0,
+        "normalizedOutput": "Pascal sum=127 factorial=720\n",
+        "status": "passed"
+      }
+    },
+    {
+      "id": "pascal-integers",
+      "optimize": 1,
+      "artifact": {
+        "path": "node/pascal-integers-O1.com",
+        "bytes": 5873,
+        "sha256": "f575051f050ff539b8780293f4cc60575c6d1cf95af041b6a5e739b255ee47ca"
+      },
+      "nativeByteIdentity": true,
+      "run": {
+        "command": [
+          "/tmp/ack-wasm-42f033f4b655/.obj/wasm/native/plat/cpm/emu/+emu/emu",
+          "/tmp/ack-wasm-42f033f4b655/.obj/wasm/pascal-layout-after/node/pascal-integers-O1.com"
+        ],
+        "timeoutSeconds": 30,
+        "exitCode": 0,
+        "timedOut": false,
+        "stdout": "Pascal sum=127 factorial=720\r\n",
+        "stderr": "",
+        "durationMs": 1.741,
+        "expectedOutput": "Pascal sum=127 factorial=720\n",
+        "expectedExitCode": 0,
+        "normalizedOutput": "Pascal sum=127 factorial=720\n",
+        "status": "passed"
+      }
+    },
+    {
+      "id": "pascal-sets",
+      "optimize": 0,
+      "artifact": {
+        "path": "node/pascal-sets-O0.com",
+        "bytes": 5298,
+        "sha256": "3f3a22d986f20fe9a9e3ccabae47d99a5ca263d46950385304c4fe0ecab099ba"
+      },
+      "nativeByteIdentity": true,
+      "run": {
+        "command": [
+          "/tmp/ack-wasm-42f033f4b655/.obj/wasm/native/plat/cpm/emu/+emu/emu",
+          "/tmp/ack-wasm-42f033f4b655/.obj/wasm/pascal-layout-after/node/pascal-sets-O0.com"
+        ],
+        "timeoutSeconds": 30,
+        "exitCode": 0,
+        "timedOut": false,
+        "stdout": "Pascal sets and .pas ok\r\n",
+        "stderr": "",
+        "durationMs": 1.758,
+        "expectedOutput": "Pascal sets and .pas ok\n",
+        "expectedExitCode": 0,
+        "normalizedOutput": "Pascal sets and .pas ok\n",
+        "status": "passed"
+      }
+    },
+    {
+      "id": "pascal-sets",
+      "optimize": 1,
+      "artifact": {
+        "path": "node/pascal-sets-O1.com",
+        "bytes": 5298,
+        "sha256": "3f3a22d986f20fe9a9e3ccabae47d99a5ca263d46950385304c4fe0ecab099ba"
+      },
+      "nativeByteIdentity": true,
+      "run": {
+        "command": [
+          "/tmp/ack-wasm-42f033f4b655/.obj/wasm/native/plat/cpm/emu/+emu/emu",
+          "/tmp/ack-wasm-42f033f4b655/.obj/wasm/pascal-layout-after/node/pascal-sets-O1.com"
+        ],
+        "timeoutSeconds": 30,
+        "exitCode": 0,
+        "timedOut": false,
+        "stdout": "Pascal sets and .pas ok\r\n",
+        "stderr": "",
+        "durationMs": 1.624,
+        "expectedOutput": "Pascal sets and .pas ok\n",
+        "expectedExitCode": 0,
+        "normalizedOutput": "Pascal sets and .pas ok\n",
+        "status": "passed"
+      }
+    }
+  ],
+  "note": "Exploratory package rebuilt by refreshing the target filesystem and JS facade in the preliminary12-module bundle; final source-frozen build and qualification remain separate."
+}

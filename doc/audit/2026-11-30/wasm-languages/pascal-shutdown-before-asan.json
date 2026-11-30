@@ -1,0 +1,9 @@
+{
+  "command": [
+    "/tmp/ack-wasm-42f033f4b655/.obj/wasm/emu-audit/emu-asan",
+    "/tmp/ack-wasm-42f033f4b655/.obj/wasm/fixture-probe/pascal-hello-O0/program.com"
+  ],
+  "exitCode": 1,
+  "stdout": "ACK wasm Pascal/CPM\r\n",
+  "stderr": "plat/cpm/emu/fileio.c:208:8: runtime error: member access within null pointer of type 'struct file'\nAddressSanitizer:DEADLYSIGNAL\n=================================================================\n==23==ERROR: AddressSanitizer: SEGV on unknown address 0x00000000001c (pc 0x56295966b195 bp 0x7ffc364abaf0 sp 0x7ffc364aba60 T0)\n==23==The signal is caused by a READ memory access.\n==23==Hint: address points to the zero page.\n    #0 0x56295966b195 in reopen plat/cpm/emu/fileio.c:208\n    #1 0x56295966cda3 in file_getrecordcount plat/cpm/emu/fileio.c:317\n    #2 0x562959666ab7 in bdos_closefile plat/cpm/emu/biosbdos.c:316\n    #3 0x562959666ab7 in bdos_entry plat/cpm/emu/biosbdos.c:420\n    #4 0x562959666ab7 in biosbdos_entry plat/cpm/emu/biosbdos.c:450\n    #5 0x562959668074 in i8080_outport plat/cpm/emu/emulator.c:45\n    #6 0x56295966ed0c in i8080_exec plat/cpm/emu/intel_8080_emulator.c:457\n    #7 0x56295966a484 in emulator_run plat/cpm/emu/emulator.c:408\n    #8 0x56295966fe1d in main plat/cpm/emu/main.c:78\n    #9 0x7f269b317ca7  (/lib/x86_64-linux-gnu/libc.so.6+0x29ca7) (BuildId: 93f70d1a8ae34f8e63c223f1500327fbd717f871)\n    #10 0x7f269b317d64 in __libc_start_main (/lib/x86_64-linux-gnu/libc.so.6+0x29d64) (BuildId: 93f70d1a8ae34f8e63c223f1500327fbd717f871)\n    #11 0x562959665490 in _start (/tmp/ack-wasm-42f033f4b655/.obj/wasm/emu-audit/emu-asan+0x19490) (BuildId: 0a05be18502f16505bbb0ee4aa905eb4f614f977)\n\nAddressSanitizer can not provide additional info.\nSUMMARY: AddressSanitizer: SEGV plat/cpm/emu/fileio.c:208 in reopen\n==23==ABORTING\n"
+}

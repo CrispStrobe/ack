@@ -313,6 +313,11 @@ static void bdos_closefile(void)
 {
 	struct fcb* fcb = find_fcb();
 	struct file* f = file_open(&fcb->filename);
+	if (!f)
+	{
+		set_result(0xff);
+		return;
+	}
 	if (file_getrecordcount(f) < 128)
 		file_setrecordcount(f, fcb->recordcount);
 	int result = file_close(&fcb->filename);
@@ -359,6 +364,11 @@ static void bdos_readwritesequential(readwrite_cb* readwrite)
 	struct fcb* fcb = find_fcb();
 
 	struct file* f = file_open(&fcb->filename);
+	if (!f)
+	{
+		set_result(0xff);
+		return;
+	}
 	int here = get_current_record(fcb);
 	int i = readwrite(f, &ram[dma], here);
 	set_current_record(fcb, here+1, file_getrecordcount(f));
@@ -376,6 +386,11 @@ static void bdos_readwriterandom(readwrite_cb* readwrite)
 
 	uint16_t record = fcb->r[0] + (fcb->r[1]<<8);
 	struct file* f = file_open(&fcb->filename);
+	if (!f)
+	{
+		set_result(0xff);
+		return;
+	}
 	int i = readwrite(f, &ram[dma], record);
 	set_current_record(fcb, record, file_getrecordcount(f));
 	if (i == -1)
@@ -390,6 +405,11 @@ static void bdos_filelength(void)
 {
 	struct fcb* fcb = find_fcb();
 	struct file* f = file_open(&fcb->filename);
+	if (!f)
+	{
+		set_result(0xff);
+		return;
+	}
 
 	int length = file_getrecordcount(f);
 	fcb->r[0] = length;

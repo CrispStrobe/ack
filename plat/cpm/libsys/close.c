@@ -7,14 +7,23 @@
 
 int close(int fd)
 {
-    struct FCBE* fcbe = &__fd[fd];
+    struct FCBE* fcbe;
     int result = 0;
     uint8_t olduser;
 
     __init_file_descriptors();
-    if (fcbe->fcb.f[0])
+    if ((fd < 0) || (fd >= NUM_FILE_DESCRIPTORS)
+        || !__fd[fd].fcb.f[0])
     {
-        /* There's an actual filename here, so assume it's an open file. */
+        errno = EBADF;
+        return -1;
+    }
+
+    fcbe = &__fd[fd];
+    if (fcbe->fcb.dr != 0)
+    {
+        /* Drive zero is the console, including the initial stdin/stdout/stderr
+         * descriptors. Their reserved name byte does not name a disk file. */
 
         olduser = cpm_get_user();
         cpm_set_user(fcbe->user);
