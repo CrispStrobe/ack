@@ -2,9 +2,9 @@
 
 ## Current scope and delivery
 
-This continuation extends the all-target package from 78 to **106 advertised
+This continuation extends the all-target package from 78 to **109 advertised
 language/platform pairs**, with two fixtures at each of `-O0` and `-O1`:
-**424 required compilation and native/hosted byte-comparison cells per host**.
+**436 required compilation and native/hosted byte-comparison cells per host**.
 The candidate is tracked in [PR #68](https://github.com/CrispStrobe/ack/pull/68),
 on `work/wasm-language-gaps-20261130`. Implementation is saved incrementally;
 final combined package qualification and green-only integration remain in
@@ -13,7 +13,7 @@ progress. The component receipts below are not a substitute for that gate.
 | Target group | Languages in the candidate | Measured scope |
 | --- | --- | --- |
 | All 21 configured targets | C, Pascal, Modula-2, ACK BASIC, Fortran | Two maintained fixtures per advertised profile and both optimization levels; execution requires its own recorded runner |
-| `linux386` | The five languages above, plus Occam | Restored Occam compiler, original coroutine implementation, Linux channel/console adapter |
+| `linux386`, `linux68k`, `linuxmips`, `linuxppc` | The five languages above, plus Occam | Restored Occam compiler, original coroutine implementation, Linux channel/console adapter |
 | `stc89`, `stc15w` | All five languages, `integer` profile | Self-checking arithmetic, arrays and control flow, with no ordinary console output; real flash and RAM limits retained |
 | `mcs51`, `stc12`, `stc15`, `z80bench` | Ordinary profiles for the first four languages; Fortran `integer` profile | Full Fortran formatted I/O is outside this measured memory profile |
 | `rpi` | All five languages | VideoCore IV scalar GPU image; linked helper/model evidence is separate from physical GPU execution |
@@ -154,7 +154,7 @@ Runtime scope is explicit:
   [MIPS report](MIPS-FORTRAN-RUNTIME-2026-11-30.md) retains the original failures,
   independent numerical/encoding controls and deliberately false expectations.
 
-## Occam: a real Linux i386 route
+## Occam: real routes on four Linux targets
 
 The restored `.ocm` frontend emits compact EM and uses the original stack-copy
 coroutine runtime, with a Linux nonblocking console adapter replacing obsolete
@@ -174,8 +174,11 @@ The [Occam report](OCCAM-RESTORE-2026-11-30.md) and its clean component receipt
 record 42 controls: 18 normal executions, four expected bounds/deadlock
 failures, four pipe/descriptor cases, two terminal transitions and 14 rejected
 sources. The package matrix uses hello and a nested PAR/ALT/channel fixture,
-whose exact outputs are `ACK\n` and `100000\nABCD\n`. Other target coroutine
-and console runtimes remain unqualified and are explicitly excluded.
+whose exact outputs are `ACK\n` and `100000\nABCD\n`. All four Linux targets now execute this suite. PPC and MIPS use their actual
+terminal ABIs. MCG honors nonlocal register frames and consistent MIPS register
+aliases. Linux m68k uses a compare-based range-check helper with trap/mask/stack
+controls, avoiding QEMU's unsupported valid CMP2 instruction. Other target
+coroutine/console runtimes remain unqualified and explicitly excluded.
 
 ## Historical Algol 68
 
@@ -202,7 +205,7 @@ against the combined source before delivery:
 
 1. Native build and all hosted stages with the pinned Emscripten SDK; exact
    package inventory, notices, target data and source provenance.
-2. All 424 matrix cells in native ACK, Node, Chromium, Firefox and WebKit;
+2. All 436 matrix cells in native ACK, Node, Chromium, Firefox and WebKit;
    exact native/hosted artifact equality and separate expected-output execution
    for available CP/M, Linux, EM and STC integer runners.
 3. Real editor target/language selection and downloads, plus every selected

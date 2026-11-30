@@ -1,9 +1,9 @@
 # Amsterdam Compiler Kit (ACK) — CrispStrobe fork
 
 **Current continuation:** [WebAssembly language and runtime restoration](doc/WASM-RESTORATION-2026-11-30.md)
-extends the hosted compiler to a candidate **106 language/platform pairs**:
+extends the hosted compiler to a candidate **109 language/platform pairs**:
 C, Pascal, Modula-2, ACK BASIC and Fortran on all 21 configured targets,
-plus Occam on Linux i386. VideoCore helpers and small-board runtimes are
+plus Occam on all four Linux targets. VideoCore helpers and small-board runtimes are
 restored; constrained integer profiles, source-bound evidence and the combined
 qualification status are recorded there. Earlier CP/M results retain their
 own revision boundaries.
@@ -81,7 +81,7 @@ bound to its original revisions in the [earlier report](doc/WASM-2026-11-30.md).
 
 - **Compiled languages:** ANSI-era C, Pascal, Modula-2, historical
   ACK BASIC (BASIC-EM), restored fixed-form Fortran 77 through bundled f2c,
-  and the supplied Occam dialect on Linux i386. They use the native `ack` command and the
+  and the supplied Occam dialect on four Linux targets. They use the native `ack` command and the
   shared EM/backend toolchain; see [language references](doc/README.md#language-references).
 - **Cross-target tools:** native `ack` driver, EM optimizers, assemblers,
   linkers, target libraries, and many inherited machine descriptions.

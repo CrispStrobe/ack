@@ -19,7 +19,7 @@
       "maxArtifactBytes": 65536,
       "runner": "cpm",
       "unsupportedLanguages": {
-        "occam": "The restored coroutine and console runtime is currently qualified only on Linux i386."
+        "occam": "The restored coroutine and console runtime is currently qualified on the four Linux targets."
       },
       "note": "Fortran qualification covers integer, character and internal-I/O programs. Floating point and large external-input images are outside the measured CP/M profile."
     },
@@ -40,7 +40,7 @@
       "maxArtifactBytes": 16777216,
       "runner": null,
       "unsupportedLanguages": {
-        "occam": "The restored coroutine and console runtime is currently qualified only on Linux i386."
+        "occam": "The restored coroutine and console runtime is currently qualified on the four Linux targets."
       }
     },
     "emvm": {
@@ -60,7 +60,7 @@
       "maxArtifactBytes": 16777216,
       "runner": null,
       "unsupportedLanguages": {
-        "occam": "The restored coroutine and console runtime is currently qualified only on Linux i386."
+        "occam": "The restored coroutine and console runtime is currently qualified on the four Linux targets."
       }
     },
     "linux386": {
@@ -89,7 +89,8 @@
         "pascal",
         "modula2",
         "basic",
-        "fortran"
+        "fortran",
+        "occam"
       ],
       "extension": ".exe",
       "optimization": [
@@ -98,9 +99,7 @@
       ],
       "maxArtifactBytes": 16777216,
       "runner": null,
-      "unsupportedLanguages": {
-        "occam": "The restored coroutine and console runtime is currently qualified only on Linux i386."
-      }
+      "note": "Occam includes the restored parallel-process, channel and Linux console runtime."
     },
     "linuxmips": {
       "label": "Linux MIPS",
@@ -109,7 +108,8 @@
         "pascal",
         "modula2",
         "basic",
-        "fortran"
+        "fortran",
+        "occam"
       ],
       "extension": ".exe",
       "optimization": [
@@ -118,9 +118,7 @@
       ],
       "maxArtifactBytes": 16777216,
       "runner": null,
-      "unsupportedLanguages": {
-        "occam": "The restored coroutine and console runtime is currently qualified only on Linux i386."
-      }
+      "note": "Occam includes the restored parallel-process, channel and Linux console runtime."
     },
     "linuxppc": {
       "label": "Linux PowerPC",
@@ -129,7 +127,8 @@
         "pascal",
         "modula2",
         "basic",
-        "fortran"
+        "fortran",
+        "occam"
       ],
       "extension": ".exe",
       "optimization": [
@@ -138,9 +137,7 @@
       ],
       "maxArtifactBytes": 16777216,
       "runner": null,
-      "unsupportedLanguages": {
-        "occam": "The restored coroutine and console runtime is currently qualified only on Linux i386."
-      }
+      "note": "Occam includes the restored parallel-process, channel and Linux console runtime."
     },
     "mcs51": {
       "label": "Generic 8052 with external RAM",
@@ -159,7 +156,7 @@
       "maxArtifactBytes": 16777216,
       "runner": null,
       "unsupportedLanguages": {
-        "occam": "The restored coroutine and console runtime is currently qualified only on Linux i386."
+        "occam": "The restored coroutine and console runtime is currently qualified on the four Linux targets."
       },
       "languageProfiles": {
         "fortran": "integer"
@@ -183,7 +180,7 @@
       "maxArtifactBytes": 16777216,
       "runner": null,
       "unsupportedLanguages": {
-        "occam": "The restored coroutine and console runtime is currently qualified only on Linux i386."
+        "occam": "The restored coroutine and console runtime is currently qualified on the four Linux targets."
       }
     },
     "msdos386": {
@@ -203,7 +200,7 @@
       "maxArtifactBytes": 16777216,
       "runner": null,
       "unsupportedLanguages": {
-        "occam": "The restored coroutine and console runtime is currently qualified only on Linux i386."
+        "occam": "The restored coroutine and console runtime is currently qualified on the four Linux targets."
       }
     },
     "msdos86": {
@@ -223,7 +220,7 @@
       "maxArtifactBytes": 16777216,
       "runner": null,
       "unsupportedLanguages": {
-        "occam": "The restored coroutine and console runtime is currently qualified only on Linux i386."
+        "occam": "The restored coroutine and console runtime is currently qualified on the four Linux targets."
       }
     },
     "osx386": {
@@ -243,7 +240,7 @@
       "maxArtifactBytes": 16777216,
       "runner": null,
       "unsupportedLanguages": {
-        "occam": "The restored coroutine and console runtime is currently qualified only on Linux i386."
+        "occam": "The restored coroutine and console runtime is currently qualified on the four Linux targets."
       }
     },
     "osxppc": {
@@ -263,7 +260,7 @@
       "maxArtifactBytes": 16777216,
       "runner": null,
       "unsupportedLanguages": {
-        "occam": "The restored coroutine and console runtime is currently qualified only on Linux i386."
+        "occam": "The restored coroutine and console runtime is currently qualified on the four Linux targets."
       }
     },
     "pc86": {
@@ -283,7 +280,7 @@
       "maxArtifactBytes": 16777216,
       "runner": null,
       "unsupportedLanguages": {
-        "occam": "The restored coroutine and console runtime is currently qualified only on Linux i386."
+        "occam": "The restored coroutine and console runtime is currently qualified on the four Linux targets."
       }
     },
     "pdpv7": {
@@ -303,7 +300,7 @@
       "maxArtifactBytes": 16777216,
       "runner": null,
       "unsupportedLanguages": {
-        "occam": "The restored coroutine and console runtime is currently qualified only on Linux i386."
+        "occam": "The restored coroutine and console runtime is currently qualified on the four Linux targets."
       }
     },
     "rpi": {
@@ -324,7 +321,7 @@
       "runner": null,
       "note": "VideoCore IV GPU image. C, Pascal, Modula-2, BASIC and Fortran compile and link; the scalar helper model is separate from physical GPU execution.",
       "unsupportedLanguages": {
-        "occam": "The restored coroutine and console runtime is currently qualified only on Linux i386."
+        "occam": "The restored coroutine and console runtime is currently qualified on the four Linux targets."
       }
     },
     "stc12": {
@@ -344,7 +341,7 @@
       "maxArtifactBytes": 16777216,
       "runner": null,
       "unsupportedLanguages": {
-        "occam": "The restored coroutine and console runtime is currently qualified only on Linux i386."
+        "occam": "The restored coroutine and console runtime is currently qualified on the four Linux targets."
       },
       "languageProfiles": {
         "fortran": "integer"
@@ -368,7 +365,7 @@
       "maxArtifactBytes": 16777216,
       "runner": null,
       "unsupportedLanguages": {
-        "occam": "The restored coroutine and console runtime is currently qualified only on Linux i386."
+        "occam": "The restored coroutine and console runtime is currently qualified on the four Linux targets."
       },
       "languageProfiles": {
         "fortran": "integer"
@@ -405,7 +402,7 @@
       ],
       "note": "8,185-byte image limit. All five language examples use checked integer calculations without console output. Code and RAM limits still apply; general formatted I/O is outside this profile.",
       "unsupportedLanguages": {
-        "occam": "The restored coroutine and console runtime is currently qualified only on Linux i386."
+        "occam": "The restored coroutine and console runtime is currently qualified on the four Linux targets."
       }
     },
     "stc89": {
@@ -438,7 +435,7 @@
       ],
       "note": "8,192-byte image limit. All five language examples use checked integer calculations without console output. Code and RAM limits still apply; general formatted I/O is outside this profile.",
       "unsupportedLanguages": {
-        "occam": "The restored coroutine and console runtime is currently qualified only on Linux i386."
+        "occam": "The restored coroutine and console runtime is currently qualified on the four Linux targets."
       }
     },
     "z80bench": {
@@ -458,7 +455,7 @@
       "maxArtifactBytes": 16777216,
       "runner": null,
       "unsupportedLanguages": {
-        "occam": "The restored coroutine and console runtime is currently qualified only on Linux i386."
+        "occam": "The restored coroutine and console runtime is currently qualified on the four Linux targets."
       },
       "languageProfiles": {
         "fortran": "integer"

@@ -13,8 +13,8 @@ use across every feasible maintained language/platform pair.** The
 [language and runtime restoration](doc/WASM-RESTORATION-2026-11-30.md)
 continues the [all-target package](doc/WASM-TARGETS-2026-11-30.md), restores
 VideoCore Pascal/Modula-2 helpers, qualifies integer profiles on the two small
-STC parts, and adds Fortran and Linux/i386 Occam. The candidate catalog contains
-106 pairs at `-O0`/`-O1`; its 424-cell native/hosted matrix and combined CI are
+STC parts, and adds Fortran and Occam on four Linux targets. The candidate catalog contains
+109 pairs at `-O0`/`-O1`; its 436-cell native/hosted matrix and combined CI are
 being qualified in [PR #68](https://github.com/CrispStrobe/ack/pull/68).
 Historical receipts below retain their exact source boundaries.
 
@@ -507,7 +507,7 @@ no browser support claim based solely on compiling individual C sources.
 separates the
 original clean local implementation `939e81fc945380d034af8df15cf14ca0ce4239bd`,
 intermediate `b77ff7ced4ed50523756b472a093e9db73615672`, fully checked follow-up
-`603b3f410639a3bb4ccc59b13aa9ffb84776f6a6`, and integrated distribution
+`603b3f410939a3bb4ccc59b13aa9ffb84776f6a6`, and integrated distribution
 `e5bc93612715136cf468a62a9aa6f9636b0ef435`. The original
 [local receipt](doc/audit/2026-11-30/wasm/qualification.json) checks seven Node
 artifacts against native bytes and expected CP/M output. The intermediate
@@ -636,8 +636,8 @@ bounded and cancellable; required CI passes before integration.
   controls; complete applicable native CI before guarded integration.
 
 The [restoration report](doc/WASM-RESTORATION-2026-11-30.md) extends the
-original 78-pair matrix to 106 pairs: all five principal/restored Fortran
-languages on all 21 targets, and Occam on Linux i386. VideoCore helper repairs,
+original 78-pair matrix to 109 pairs: all five principal/restored Fortran
+languages on all 21 targets, and Occam on four Linux targets. VideoCore helper repairs,
 small-board integer profiles and the historical frontend/runtime restorations
 have separate source-bound native evidence. Complete hosted matrix and delivery
 gates remain explicit; implementation completion alone does not close them.
