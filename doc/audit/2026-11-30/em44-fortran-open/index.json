@@ -1,0 +1,22 @@
+{
+  "scope": "Preserved failed EM44 Fortran file controls before an exclusive-create monitor contract. Sixteen arithmetic/character/input controls pass; the two file controls reject STATUS=NEW with STOP1 before reaching any file monitor. Historical STOP exits0; this is correctly a failed output oracle.",
+  "rootCause": "lang/fortran/lib/libI77/temp.c excludes EM from F77_EXCLUSIVE_OPEN, returning EINVAL. Historical MON5 accepts only path and flags; an actual exclusive-create contract must be added before enabling the route.",
+  "harnessFollowup": "main.m is a compiler intermediate on EM; later harness versions distinguish it from files left by the target program.",
+  "records": [
+    {
+      "file": "em44-fortran-runtime-qualification.json.gz",
+      "uncompressedSha256": "3fac71789e9075cecd1d43c073002d6aa34c9d0ba789cb40309f0806e95c943f",
+      "compressedSha256": "cc1c0a612ed7461d8939a9be6efb9a1583e78d97c85b4886e1bf3aee74ba45b4"
+    },
+    {
+      "file": "em44-files-negative0-O0-int.mess.gz",
+      "uncompressedSha256": "e37c157e5b2750a457481b19680059b79937c2f265b37176a35a2a53d5f6de5d",
+      "compressedSha256": "1e1c92c81dc283df0d7fca50d426ac08906734c2aeeda7563583b170451deaa5"
+    },
+    {
+      "file": "em44-files-negative0-O1-int.mess.gz",
+      "uncompressedSha256": "e37c157e5b2750a457481b19680059b79937c2f265b37176a35a2a53d5f6de5d",
+      "compressedSha256": "1e1c92c81dc283df0d7fca50d426ac08906734c2aeeda7563583b170451deaa5"
+    }
+  ]
+}
