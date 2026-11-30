@@ -205,6 +205,9 @@ static int heldloc = -1; /* held loc operand, or -1 */
 #define HOUT "0x7b"
 #define FRA 0x0e /* .fra, the function return area (libem/i51.h) */
 static int held; /* R6:R7 holds the top of the EM stack */
+static int regarg;   /* the current procedure takes its argument in R6:R7 */
+static int skip_asp; /* drop the asp 2 after a register-argument call */
+static int result_held; /* and its 2-byte result is still in R6:R7 */
 
 static void flush_held(void)
 {
@@ -230,6 +233,8 @@ static int producer(struct e_instr* p)
 	return 0;
 }
 
+static int regarg_call(struct e_instr* p);
+
 /* An instruction held_op takes its top operand from R6:R7 for. */
 static int consumer(struct e_instr* p)
 {
@@ -246,6 +251,10 @@ static int consumer(struct e_instr* p)
 		case op_sli: case op_slu: case op_sri: case op_sru:
 		case op_ret:
 			return two;
+		case op_cal:
+			return regarg_call(p);
+		case op_inc: case op_dec:
+			return 1;
 	}
 	return 0;
 }
@@ -324,13 +333,23 @@ static int held_op(struct e_instr* p)
 		case op_adi: case op_adu: case op_sbi: case op_sbu: case op_mli: case op_mlu:
 		case op_ads: case op_sbs:
 		case op_sli: case op_slu: case op_sri: case op_sru:
-			if (!two)
+		case op_inc: case op_dec:
+			if (!two && p->em_opcode != op_inc && p->em_opcode != op_dec)
 				return 0;
 			if (held)
 				printf("\tsetb " HIN "\n");
 			printf("\tsetb " HOUT "\n");
 			mnem1(p);
 			held = 1;
+			return 1;
+		case op_cal:
+			if (!regarg_call(p))
+				return 0;
+			if (!held)
+				printf("\tlcall .pop16\n");
+			held = 0;
+			printf("\tlcall _%s\t! argument in R6:R7\n", p->em_pnam);
+			skip_asp = 1;
 			return 1;
 		case op_ret:
 			if (!two || !held)
@@ -425,7 +444,26 @@ static void mnem(struct e_instr* p)
 	{
 		case op_lin: case op_lni: case op_fil: case op_nop:
 			return; /* no code: keep any held-back load */
+		case op_asp:
+			if (skip_asp)
+			{
+				skip_asp = 0; /* the argument was never pushed */
+				result_held = 1;
+				return;
+			}
+			break;
+		case op_lfr:
+			if (result_held && p->em_argtype == cst_ptyp && p->em_cst == 2)
+			{
+				/* a register-argument leaf returns with R6:R7 = .fra */
+				result_held = 0;
+				held = 1;
+				return;
+			}
+			break;
 	}
+	skip_asp = 0;
+	result_held = 0;
 	resolve(p);
 	if (heldloc < 0 && leaf_local(p))
 		return;
@@ -714,8 +752,15 @@ static void pseudo(struct e_instr* p)
 				int i;
 				hasnloc = 1;
 				printf("\tmov 0x%02x,0x08\n\tmov 0x%02x,0x09\n", LEAFSP, LEAFSP + 1);
-				if (leafa)
+				if (leafa && !regarg)
 					printf("\tmov 0x82,0x08\n\tmov 0x83,0x09\n"); /* DPTR := EM SP */
+				if (regarg)
+				{
+					/* the argument comes in R6:R7 (register arguments) */
+					printf("\tmov 0x%02x,r6\n\tmov 0x%02x,r7\n",
+					    LEAF + (int)leafn, LEAF + (int)leafn + 1);
+					break;
+				}
 				for (i = 0; i < leafa; i++)
 					printf("\tmovx a,@dptr\n\tmov 0x%02x,a\n%s",
 					    LEAF + (int)leafn + i, i + 1 < leafa ? "\tinc dptr\n" : "");
@@ -743,6 +788,7 @@ static void dispatch(struct e_instr* p);
 
 /* A procedure is buffered from pro to end, to decide whether it is a leaf. */
 static struct e_instr* body;
+static arith* bodyhol; /* EM_holsize (EM_bsssize) as read with each one */
 static size_t nbody, maxbody;
 
 static char* dup_bytes(const char* s, size_t n)
@@ -763,9 +809,11 @@ static void keep(struct e_instr* p)
 	{
 		maxbody = maxbody ? 2 * maxbody : 256;
 		body = realloc(body, maxbody * sizeof(*body));
-		if (!body)
+		bodyhol = realloc(bodyhol, maxbody * sizeof(*bodyhol));
+		if (!body || !bodyhol)
 			fatal("out of memory", NULL);
 	}
+	bodyhol[nbody] = EM_holsize; /* a reader global: replayed later */
 	c = &body[nbody++];
 	*c = *p;
 	if (p->em_type == EM_DEFDNAM)
@@ -784,7 +832,7 @@ static void keep(struct e_instr* p)
 
 /* Whether the buffered procedure (body[0] is its pro) can keep its
  * locals at LEAF; sets leafn. */
-static int is_leaf(arith nlocals)
+static int is_leaf(size_t from, size_t to, arith nlocals)
 {
 	size_t i;
 
@@ -792,7 +840,7 @@ static int is_leaf(arith nlocals)
 
 	if (nlocals < 0)
 		return 0;
-	for (i = 1; i < nbody; i++)
+	for (i = from + 1; i < to; i++)
 	{
 		struct e_instr* p = &body[i];
 		if (p->em_type != EM_MNEM)
@@ -825,21 +873,135 @@ static int is_leaf(arith nlocals)
 	return 1;
 }
 
-static void flush_body(arith nlocals)
+/*
+ * Register arguments (I51-PLAN M3.9). The whole file is read first, so
+ * every call of a procedure that is not exported and whose address is
+ * never taken is in view. If such a procedure is a frameless leaf with
+ * one 2-byte argument, and every call of it is followed by "asp 2", the
+ * caller passes the argument in R6:R7 (often already there: the held
+ * top of stack) instead of pushing it, and drops the asp; the procedure
+ * stores R6:R7 into its idata argument slot.
+ */
+struct proc {
+	const char* name;
+	size_t from, to; /* body[from] is its pro, body[to - 1] its end */
+	arith nlocals;
+	int leaf, regarg;
+	arith leafn, leafa;
+};
+static struct proc* procs;
+static size_t nprocs;
+
+static struct proc* find_proc(const char* name)
 {
 	size_t i;
+	for (i = 0; i < nprocs; i++)
+		if (!strcmp(procs[i].name, name))
+			return &procs[i];
+	return NULL;
+}
 
-	leaf = is_leaf(nlocals);
+static int regarg_call(struct e_instr* p)
+{
+	struct proc* f;
+	return p->em_opcode == op_cal && (f = find_proc(p->em_pnam)) && f->regarg;
+}
+
+static void analyse(void)
+{
+	size_t i, j;
+	char** banned = NULL; /* exported, address taken, or called otherwise */
+	size_t nbanned = 0;
+
 	for (i = 0; i < nbody; i++)
+	{
+		struct e_instr* p = &body[i];
+		if (p->em_type == EM_PSEU && p->em_opcode == ps_pro)
+		{
+			for (j = i; j < nbody; j++)
+				if (body[j].em_type == EM_PSEU && body[j].em_opcode == ps_end)
+					break;
+			procs = realloc(procs, (nprocs + 1) * sizeof(*procs));
+			if (!procs || j == nbody)
+				fatal("bad procedure", p->em_pnam);
+			procs[nprocs].name = p->em_pnam;
+			procs[nprocs].from = i;
+			procs[nprocs].to = j + 1;
+			procs[nprocs].nlocals = p->em_nlocals != -1 ? p->em_nlocals : body[j].em_cst;
+			procs[nprocs].leaf = is_leaf(i, j + 1, procs[nprocs].nlocals);
+			procs[nprocs].leafn = leafn;
+			procs[nprocs].leafa = leafa;
+			procs[nprocs].regarg = 0;
+			nprocs++;
+		}
+		else if ((p->em_type == EM_MNEM || p->em_type == EM_PSEU)
+		    && p->em_argtype == pro_ptyp && p->em_pnam)
+		{
+			int ok = 0;
+			if (p->em_type == EM_MNEM && p->em_opcode == op_cal)
+			{
+				/* the next instruction with code must be asp 2 */
+				for (j = i + 1; j < nbody; j++)
+				{
+					struct e_instr* q = &body[j];
+					if (q->em_type != EM_MNEM)
+						break;
+					if (q->em_opcode == op_lin || q->em_opcode == op_lni
+					    || q->em_opcode == op_nop || q->em_opcode == op_fil)
+						continue;
+					ok = q->em_opcode == op_asp && q->em_argtype == cst_ptyp
+					    && q->em_cst == 2;
+					break;
+				}
+			}
+			else if (p->em_type == EM_PSEU && p->em_opcode == ps_inp)
+				ok = 1; /* a declaration */
+			if (!ok)
+			{
+				banned = realloc(banned, (nbanned + 1) * sizeof(*banned));
+				if (!banned)
+					fatal("out of memory", NULL);
+				banned[nbanned++] = p->em_pnam;
+			}
+		}
+	}
+	for (i = 0; i < nprocs; i++)
+	{
+		struct proc* f = &procs[i];
+		f->regarg = f->leaf && f->leafa == 2;
+		for (j = 0; f->regarg && j < nbanned; j++)
+			if (!strcmp(banned[j], f->name))
+				f->regarg = 0;
+	}
+	free(banned);
+}
+
+static void emit_all(void)
+{
+	size_t i, k = 0;
+
+	for (i = 0; i < nbody; i++)
+	{
+		if (k < nprocs && i == procs[k].from)
+		{
+			leaf = procs[k].leaf;
+			leafn = procs[k].leafn;
+			leafa = procs[k].leafa;
+			regarg = procs[k].regarg;
+		}
+		EM_holsize = bodyhol[i];
 		dispatch(&body[i]);
-	leaf = 0;
-	nbody = 0; /* the copied strings are kept: small, and freed at exit */
+		if (k < nprocs && i + 1 == procs[k].to)
+		{
+			leaf = regarg = 0;
+			k++;
+		}
+	}
 }
 
 int main(int argc, char** argv)
 {
 	struct e_instr instr, *p = &instr;
-	int inproc = 0;
 
 	if (!EM_open(argc > 1 ? argv[1] : (char*)0))
 		fatal("cannot read EM: ", EM_error);
@@ -851,21 +1013,10 @@ int main(int argc, char** argv)
 			break;
 		if (p->em_type == EM_FATAL)
 			fatal("", EM_error);
-		if (p->em_type == EM_PSEU && p->em_opcode == ps_pro)
-			inproc = 1;
-		if (inproc)
-		{
-			keep(p);
-			if (p->em_type == EM_PSEU && p->em_opcode == ps_end)
-			{
-				arith nlocals = body[0].em_nlocals != -1 ? body[0].em_nlocals : p->em_cst;
-				inproc = 0;
-				flush_body(nlocals);
-			}
-			continue;
-		}
-		dispatch(p);
+		keep(p);
 	}
+	analyse();
+	emit_all();
 	flush_loc();
 	EM_close();
 	return 0;
