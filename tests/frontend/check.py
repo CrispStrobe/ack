@@ -187,6 +187,25 @@ def main():
             ("non-ascii-char",
              "\ufeffprogram p(output); begin end.\n",
              "garbage char"),
+            ("heading-param-clash",
+             "program p(output); type a = char; b = boolean; "
+             "procedure x(c: a; a: b); begin end; begin end.\n",
+             "already used in this block"),
+            ("forw-type-redecl",
+             "program p(output); type q = ^integer; procedure integer; begin end; begin end.\n",
+             "already used in this block"),
+            ("conf-congruence",
+             "program p(output); type t1 = 1..5; t2 = 1..5; "
+             "function f(var a: array[l..u: t2] of char): integer; begin f := 0 end; "
+             "procedure q(function g(var a: array[l..u: t1] of char): integer); begin end; "
+             "begin q(f) end.\n",
+             "type incompatibility"),
+            ("conf-to-value-conf",
+             "program p(output); var x: array[boolean] of char; "
+             "procedure q(b: array[l..u: boolean] of char); begin end; "
+             "procedure r(var a: array[l..u: boolean] of char); begin q(a) end; "
+             "begin r(x) end.\n",
+             "type incompatibility"),
         ]
         for name, program, diagnostic in bad_pascal:
             bad_src = tmp / ("bad-pc-" + name + ".p")

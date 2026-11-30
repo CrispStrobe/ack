@@ -18,6 +18,8 @@ static char rcsid[] = "$Id$";
 #include "sym.h"
 #include "relocate.h"
 
+extern int flagword;
+
 #define UBYTE(x) ((x)&BYTEMASK)
 
 static uint16_t read2(char* addr, int type)
@@ -229,6 +231,8 @@ static uint32_t getvalu(char* addr, uint16_t type)
 			return get_vc4_valu(addr);
 		case RELOMIPS:
 			return get_mips_valu(addr);
+		case RELO8051A: /* the low 11 bits; relocate() adds the page */
+			return ((UBYTE(addr[0]) >> 5) & 7) << 8 | UBYTE(addr[1]);
 		default:
 			fatal("can't read relocation type %x", type & RELSZ);
 	}
@@ -475,6 +479,10 @@ static void putvalu(uint32_t valu, char* addr, uint16_t type)
 		case RELOMIPS:
 			put_mips_valu(addr, valu);
 			break;
+		case RELO8051A:
+			addr[0] = (addr[0] & 0x1f) | (((valu >> 8) & 7) << 5);
+			addr[1] = valu;
+			break;
 		default:
 			fatal("can't write relocation type %x", type & RELSZ);
 	}
@@ -571,6 +579,13 @@ void relocate(
 	 * Pick up previous value at location to be relocated.
 	 */
 	valu = getvalu(emit + (relo->or_addr - off), relo->or_type);
+	/*
+	 * An 8051 AJMP/ACALL holds 11 bits of its target. The assembler only
+	 * allows a target in the same section and the same 2 KB page (counted
+	 * from the section start), so the rest is the instruction's own page.
+	 */
+	if ((relo->or_type & RELSZ) == RELO8051A)
+		valu |= (relo->or_addr + 2) & ~0x7ffL;
 	debug(
 	    "read relocation from 0x%08lx type 0x%x value 0x%08lx symbol %u\n",
 	    (unsigned long)realaddress, relo->or_type, valu, relo->or_nami);
@@ -604,6 +619,13 @@ void relocate(
 	 */
 	if (relo->or_type & RELPC)
 		valu -= relorig[sectindex].org_size + outsect[sectindex].os_base;
+
+	/* The final target must still be in the instruction's page: this
+	 * fails if the section does not start on a 2 KB boundary. */
+	if ((relo->or_type & RELSZ) == RELO8051A && !(flagword & RFLAG)
+	    && ((valu ^ (realaddress + 2)) & 0xf800))
+		fatal("ajmp/acall at 0x%lx: target 0x%lx is outside its 2 KB page",
+		    (unsigned long)realaddress, (unsigned long)valu);
 
 	/*
 	 * Now put the value back.

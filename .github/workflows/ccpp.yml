@@ -112,6 +112,8 @@ jobs:
       run: |
         python3 scripts/i51-clobbers.py --check mach/i51/libem/CLOBBERS mach/i51/libem/i51.h mach/i51/libem/*.s
         python3 scripts/i51-fuzz.py --staging .obj/staging --emvm .obj/util/emvm/+emvm/emvm --emu8051-run .obj/emu8051-run --count 40 --seed 1
+    - name: sdas8051 sources through scripts/sdas2ack.py (M5.1)
+      run: python3 scripts/test-sdas2ack.py --staging .obj/staging
     - name: i51 debug artifacts (listing and address map)
       run: |
         python3 scripts/test-i51-debuginfo.py --staging .obj/staging --emu8051-run .obj/emu8051-run --plat stc12

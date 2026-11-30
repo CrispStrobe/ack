@@ -36,14 +36,21 @@ void emit_abs16(expr_t e)
 }
 
 /* AJMP/ACALL: an 11-bit address within the 2 KB page of the next
- * instruction. Only absolute targets for now; generated code uses
- * LJMP/LCALL (mach/i51/README, section 6). */
+ * instruction. The target is absolute, or a label in the same section:
+ * then the page is checked from the section start here, and em_led
+ * (relocation RELO8051A) checks it again at the final address. Generated
+ * code uses LJMP/LCALL (mach/i51/README, section 6). */
 void abs11(int opc, expr_t e)
 {
-	if ((e.typ & S_TYP) != S_ABS)
-		serror("ajmp/acall need an absolute target; use ljmp/lcall");
-	else if (((DOTVAL + 2) & 0xf800) != (e.val & 0xf800))
+	/* Labels are final only in the last pass (forward references). */
+	if (pass == PASS_3 && (e.typ & S_TYP) != S_ABS && (e.typ & S_TYP) != DOTTYP)
+		serror("ajmp/acall: the target must be absolute or in this section");
+	else if (pass == PASS_3 && ((DOTVAL + 2) & 0xf800) != (e.val & 0xf800))
 		serror("ajmp/acall target outside the 2 KB page");
+#ifdef RELOCATION
+	if ((e.typ & S_TYP) != S_ABS)
+		newrelo(e.typ, RELO8051A);
+#endif
 	emit1(opc | (int)((e.val >> 3) & 0xe0));
 	emit1((int)e.val);
 }
