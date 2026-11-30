@@ -82,6 +82,12 @@
       "sha256": "b264ac113415f24252789a5c3d64d5686a1ce11a4a332cf61480d88849d16796",
       "bytes": 1018,
       "uncompressedSha256": "67c2b1a67bffc24886165d9aed851ed656eb042f3dca6be2ae01aadc44c55ec7"
+    },
+    {
+      "path": "fortran.json.gz",
+      "sha256": "b3aae05553edfa4c6926cd2fbf200f0ee66d4e88bcd08cb90890a7c4f53f0978",
+      "bytes": 12321,
+      "uncompressedSha256": "87c8f5f17aaba670b6a4920a3249ad29daac50807b356f46bb1fb99b342c5b3b"
     }
   ],
   "runtimeControls": {
@@ -107,6 +113,23 @@
     "diagnostics": {
       "cases": 9,
       "passed": true
+    },
+    "fortran": {
+      "cells": 138,
+      "passed": 138,
+      "targets": [
+        "cpm",
+        "em22",
+        "emvm",
+        "linux386",
+        "linux68k",
+        "linuxmips",
+        "linuxppc",
+        "stc12",
+        "stc15",
+        "stc15w",
+        "stc89"
+      ]
     }
   }
 }

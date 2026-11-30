@@ -263,6 +263,25 @@ language conformance. Desktop browsers are not mobile/webview qualification.
 The evidence and delivery section will be updated after these gates finish;
 no pending or failed lane is counted as a pass.
 
+### First combined Algol/EM44 package checkpoint
+
+The clean `c096467b2` source builds the complete 120-pair package: 138 files
+and a 10,768,398-byte distribution archive. The
+[focused package receipt](audit/2026-11-30/integration-c096-focused/index.json)
+selects Linux i386/m68k/PowerPC and EM44: all 104 native and 104 Node cells
+compile, every hosted artifact is byte-identical, and all 208 target executions
+match their independent output oracles. The separate native/Wasm Algol frontend
+gate passes six controls.
+
+The same combined build passes 279 linked VideoCore instruction checks, eight
+ordinary language links, 56 regression links, 72 small-board integer controls,
+eight Pascal output controls, two host and 48 target callback controls, nine
+diagnostic configurations, and all 138 selected Fortran controls across eleven
+target routes. These receipts include the merged i51 allocator and upstream
+VideoCore changes. They predate the later full-EM monitor/Occam integration and
+Algol transput repair; this successful subset does not close the complete
+combined browser/package gate.
+
 ### Preserved combined baseline
 
 The [clean `86b67feb` baseline](audit/2026-11-30/restoration-baseline-86b67/index.json)
