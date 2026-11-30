@@ -74,6 +74,27 @@ if ! timeout 60s "$ACK" -mlinuxmips -ansi -c \
     failed=1
 fi
 
+# These EM controls force the two 8-byte zero-constant patterns added by
+# PR #24. Ordinary C 0.0 expressions do not reproduce the missing patterns.
+# Both are object-only controls; no MIPS execution is claimed.
+for fixture in zero-long zero-double; do
+    for optimization in unoptimized optimized; do
+        flags=()
+        if [ "$optimization" = optimized ]; then
+            flags=(-O6)
+        fi
+        directory="$output/linuxmips/$fixture/$optimization"
+        mkdir -p "$directory"
+        if ! (cd "$directory"
+              timeout 60s "$ACK" -mlinuxmips "${flags[@]}" -c \
+                -o "$directory/$fixture.o" "$source_root/tests/mips/$fixture.e") >"$directory/compile.log" 2>&1; then
+            cat "$directory/compile.log"
+            echo "FAIL: MIPS $fixture ($optimization)"
+            failed=1
+        fi
+    done
+done
+
 # Header expressions must also be valid under the real target type model.
 # These checks only produce objects, including on the two 16-bit routes.
 for platform in linux386 linux68k msdos86 cpm; do
