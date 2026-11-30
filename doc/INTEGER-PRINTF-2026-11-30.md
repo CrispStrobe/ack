@@ -14,7 +14,8 @@ production-source native probe shows that `%.129d` with value 7 emits and
 returns 128 characters, and `%.256llu` with value 42 also emits and returns
 128 characters. Integer precision is the minimum digit count, so the required
 results are 128 zeroes followed by `7`, and 254 zeroes followed by `42`,
-respectively. The signed-long path also negates a negative value before
+respectively; see [WG14 N1570, section 7.21.6.1](https://www.open-std.org/jtc1/sc22/wg14/www/docs/n1570.pdf).
+The signed-long path also negates a negative value before
 converting to unsigned, which cannot represent the positive magnitude of
 `LONG_MIN` in signed arithmetic.
 
@@ -42,6 +43,7 @@ gates remain required before integration.
 This work does not change floating formatting's retained precision limit,
 the floating scanner's 512-character collection limit, runtime decimal
 parsing, compiler token limits, or the supported format-specifier subset.
+In particular, this repair does not add the missing `hh` modifier.
 Requested precision and total output counts must remain representable by
 the existing `int` API. It does not establish complete C99 conformance,
 fresh DOS/CP/M guest execution, Windows installer execution, or a release.

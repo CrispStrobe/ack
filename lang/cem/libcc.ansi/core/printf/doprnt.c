@@ -7,6 +7,7 @@
 #include <stdio.h>
 #include <stdarg.h>
 #include <string.h>
+#include <limits.h>
 #include "doprnt.h"
 
 #if ACKCONF_WANT_STDIO
@@ -14,7 +15,8 @@
 /*
  * Numbers are rendered in buf: room for %f of the largest long double
  * (its digits, a sign, the point) with MAXPREC digits after the point.
- * A larger precision is cut to MAXPREC, for integers too.
+ * Floating precision is limited to MAXPREC. Integer precision zeroes are
+ * streamed separately, so their count does not increase this buffer.
  */
 #define MAXPREC 128
 #if ACKCONF_WANT_STDIO_FLOAT
@@ -74,9 +76,6 @@ o_print(va_list* ap, int flags, char* s, char c, int precision, int is_signed)
 	unsigned long unsigned_val;
 	char* old_s = s;
 	int base;
-
-	if (precision > MAXPREC)
-		precision = MAXPREC;
 
 #if _EM_LLSIZE == 8
 	if (flags & FL_LONGLONG)
@@ -199,13 +198,16 @@ o_print(va_list* ap, int flags, char* s, char c, int precision, int is_signed)
 		if (signed_val < 0)
 		{
 			*s++ = '-';
-			signed_val = -signed_val;
+			unsigned_val = -(unsigned long)signed_val;
 		}
-		else if (flags & FL_SIGN)
-			*s++ = '+';
-		else if (flags & FL_SPACE)
-			*s++ = ' ';
-		unsigned_val = signed_val;
+		else
+		{
+			if (flags & FL_SIGN)
+				*s++ = '+';
+			else if (flags & FL_SPACE)
+				*s++ = ' ';
+			unsigned_val = signed_val;
+		}
 	}
 	if (!unsigned_val)
 	{
@@ -266,6 +268,7 @@ int _vfprintf(const char* fmt, va_list ap)
 	char* s;
 	int j;
 	int i, c, width, precision, zfill, flags, between_fill;
+	int integer, prefix, precision_zeroes, field_length;
 	int nrchars = 0;
 	const char* oldfmt;
 	char *s1;
@@ -341,6 +344,8 @@ int _vfprintf(const char* fmt, va_list ap)
 			flags &= ~FL_ZEROFILL;
 
 		s = s1 = buf;
+		integer = 0;
+		precision_zeroes = 0;
 
 		switch (*fmt)
 		{
@@ -418,7 +423,8 @@ int _vfprintf(const char* fmt, va_list ap)
 					precision = 1;
 				else if (c != 'p')
 					flags &= ~FL_ZEROFILL;
-				s = o_print(&ap, flags, s, c, precision, 0);
+				integer = 1;
+				s = o_print(&ap, flags, s, c, precision != 0, 0);
 				break;
 			case 'd':
 			case 'i':
@@ -427,7 +433,8 @@ int _vfprintf(const char* fmt, va_list ap)
 					precision = 1;
 				else
 					flags &= ~FL_ZEROFILL;
-				s = o_print(&ap, flags, s, c, precision, 1);
+				integer = 1;
+				s = o_print(&ap, flags, s, c, precision != 0, 1);
 				break;
 			case 'c':
 				*s++ = va_arg(ap, int);
@@ -459,6 +466,23 @@ int _vfprintf(const char* fmt, va_list ap)
 		if (flags & FL_ZEROFILL)
 			zfill = '0';
 		j = s - s1;
+		prefix = 0;
+		if ((flags & FL_SIGNEDCONV) && j > 0
+		    && (*s1 == '+' || *s1 == '-' || *s1 == ' '))
+			prefix = 1;
+		else if ((c == 'x' || c == 'X' || c == 'p') && j >= 2
+		         && s1[0] == '0' && (s1[1] == 'x' || s1[1] == 'X'))
+			prefix = 2;
+
+		/* Precision counts digits, excluding a sign or hexadecimal prefix.
+		 * The alternate-octal zero is a digit and already contributes to j.
+		 * Render only the value above, then stream any additional zeroes.
+		 */
+		if (integer && precision > j - prefix)
+			precision_zeroes = precision - (j - prefix);
+		if (precision_zeroes > INT_MAX - j)
+			return -1;
+		field_length = j + precision_zeroes;
 
 		/* between_fill is true under the following conditions:
 		 * 1- the fill character is '0'
@@ -467,39 +491,35 @@ int _vfprintf(const char* fmt, va_list ap)
 		 * or
 		 * 2b- the number contains a sign or space
 		 */
-		between_fill = 0;
-		if ((flags & FL_ZEROFILL)
-		    && ((((c == 'x' || c == 'X') || c == 'p')
-		            && j >= 2 && s1[0] == '0' && (s1[1] == 'x' || s1[1] == 'X'))
-		           || ((flags & FL_SIGNEDCONV)
-		                  && (*s1 == '+' || *s1 == '-' || *s1 == ' '))))
-			between_fill++;
+		between_fill = (flags & FL_ZEROFILL) && prefix;
 
-		if ((i = width - j) > 0)
+		if ((i = width - field_length) > 0)
 			if (!(flags & FL_LJUST))
 			{ /* right justify */
 				nrchars += i;
 				if (between_fill)
 				{
-					if (flags & FL_SIGNEDCONV)
-					{
-						j--;
-						nrchars++;
+					j -= prefix;
+					nrchars += prefix;
+					while (prefix--)
 						PUTC(*s1++);
-					}
-					else
-					{
-						j -= 2;
-						nrchars += 2;
-						PUTC(*s1++);
-						PUTC(*s1++);
-					}
+					prefix = 0;
 				}
 				do
 				{
 					PUTC(zfill);
 				} while (--i);
 			}
+
+		if (precision_zeroes)
+		{
+			j -= prefix;
+			nrchars += prefix + precision_zeroes;
+			while (prefix--)
+				PUTC(*s1++);
+			while (precision_zeroes--)
+				PUTC('0');
+		}
 
 		nrchars += j;
 		while (--j >= 0)

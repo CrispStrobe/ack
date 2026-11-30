@@ -15,6 +15,7 @@ interfaces, but do not establish current runtime qualification.
 | [Numerical and host follow-up](REPAIRS-2026-11-29.md) | Completed decimal and host repairs, concurrent PR review, and six passing qualification workflows |
 | [IEEE constants and signed zero](IEEE-CONSTANTS-2026-11-30.md) | Explicit special values, static initializers, byte emission, scoped C runtime comparisons, and exact qualification |
 | [Integer scanner repair](SCANF-INTEGER-FIELDS-2026-11-30.md) | Streaming integer fields, width/count/unread-input regressions, native and target comparisons, and verified packages |
+| [Integer printf follow-up](INTEGER-PRINTF-2026-11-30.md) | Integer precision and signed-minimum repair, exact output/count controls, and qualification status |
 | [Follow-up validation data](audit/2026-11-29/followup-validation.json) | Exact source identities, workflows, coverage, verified package hashes, and remaining limits |
 | [Linux relocation receipt](audit/2026-11-29/followup-relocation.json) | All 32 link results, 16 Linux executions, runner/binary hashes, and staging restoration |
 | [Packages and releases](RELEASING.md) | Download/verification, immutable versions, host qualification |
