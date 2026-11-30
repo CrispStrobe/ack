@@ -103,7 +103,8 @@ def split(lines):
 
 
 def join_short(pieces):
-    """Merge the pieces between a short branch and its target."""
+    """Merge the pieces between a conditional short branch and its target;
+    an SJMP to another piece becomes an LJMP instead."""
     while True:
         where = {}
         for i, (_, body) in enumerate(pieces):
@@ -123,6 +124,13 @@ def join_short(pieces):
                 target = c.split(",")[-1].split()[-1]
                 j = where.get(target)
                 if j is not None and j != i:
+                    if c.split()[0].lower() == "sjmp":
+                        # An unconditional jump into another routine: one
+                        # byte more as LJMP, which works across objects,
+                        # instead of linking everything in between.
+                        k = body.index(l)
+                        body[k] = re.sub(r"\bsjmp\b", "ljmp", l, count=1, flags=re.I)
+                        continue
                     span = (min(i, j), max(i, j))
                     break
             if span:
