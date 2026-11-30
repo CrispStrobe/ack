@@ -1758,7 +1758,9 @@ static int ra_mnem(struct e_instr* p)
 				nv--;
 				n -= 2;
 			}
-			if (n > 0)
+			if (n == 2 || n == 4)
+				printf("\tlcall .asp%ld\n", (long)n);
+			else if (n > 0)
 				printf("\tmov dptr,#%ld\n\tlcall .asp\n", (long)n);
 			return 1;
 		case op_lfr:

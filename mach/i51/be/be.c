@@ -747,7 +747,15 @@ static void mnem1(struct e_instr* p)
 		case op_cal: printf("\tlcall _%s\n", p->em_pnam); break;
 		case op_cai: call(".cai"); break;
 		case op_ret: sized(p, "ret"); printf("\tret\n"); break;
-		case op_asp: dptr_cst(n); call(".asp"); break;
+		case op_asp:
+			if (n == 2 || n == 4)
+				printf("\tlcall .asp%ld\n", (long)n);
+			else
+			{
+				dptr_cst(n);
+				call(".asp");
+			}
+			break;
 		case op_ass: count(p); call(".asp"); break;
 		case op_dup: sized(p, "dup"); break;
 		case op_dus: count(p); call(".dupn"); break;

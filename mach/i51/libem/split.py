@@ -38,6 +38,16 @@ def split(lines):
         if m:
             exported |= {n.strip() for n in m.group(1).split(",") if n.strip()}
 
+    # A label reached by a long call or jump may start a piece too: such a
+    # branch works across objects, and an internal helper (.shift2, .neg67)
+    # otherwise rides along with whatever routine precedes it, linking it
+    # -- and everything it calls -- into programs that never use it.
+    defined_here = {LABEL.match(l).group(1) for l in lines if LABEL.match(l)}
+    for l in lines:
+        m = re.match(r"^\s*(?:[.\w]+:\s*)?(lcall|ljmp)\s+([.A-Za-z_][\w.]*)", code(l))
+        if m and m.group(2) in defined_here:
+            exported.add(m.group(2))
+
     first = next((i for i, l in enumerate(lines) if LABEL.match(l)), len(lines))
     preamble = [l for l in lines[:first] if not DEFINE.match(l)]
     preamble += [l for l in lines[first:] if EQUATE.match(l)]

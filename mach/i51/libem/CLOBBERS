@@ -16,6 +16,8 @@
 .and4        A B C DPTR R2 R3 .t0 .t1 .t2 .t3 .sp SP
 .andn        A B C DPTR R2 R3 .t0 .t1 .t2 .t3 .sp SP
 .asp         A C .sp SP
+.asp2        A C .sp SP
+.asp4        A C .sp SP
 .bin2        A DPTR R2 R3 R6 R7 .tf .sp SP
 .bin4        A DPTR R4 R5 R6 R7 .t4 .t5 .t6 .t7 .sp SP
 .blm         A B C DPTR R2 R3 R6 R7 .t0 .t1 .t2 .t3 .tf .sp SP
