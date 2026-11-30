@@ -16,6 +16,7 @@ corresponding columns are reported as skipped, never as passed.
 import argparse
 import hashlib
 import json
+import os
 import shutil
 import subprocess
 import sys
@@ -32,7 +33,11 @@ def sha256(path):
 
 
 def run(cmd, **kwargs):
-    return subprocess.run(cmd, check=True, capture_output=True, text=True, **kwargs)
+    result = subprocess.run(cmd, capture_output=True, text=True, **kwargs)
+    if result.returncode != 0:
+        sys.stderr.write(result.stdout + result.stderr)
+        raise subprocess.CalledProcessError(result.returncode, cmd)
+    return result
 
 
 def ihx_to_rom(ihx):
@@ -96,6 +101,8 @@ def main():
     args = parser.parse_args()
     args.ack = args.ack.resolve()
     args.emu = args.emu.resolve()
+    # A staged (not installed) ack finds its libraries through ACKDIR.
+    os.environ["ACKDIR"] = str(args.ack.parent.parent)
 
     try:
         import z80  # noqa: F401
