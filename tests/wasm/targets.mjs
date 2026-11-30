@@ -1,0 +1,150 @@
+/* Target declarations and early rejection use the real public API/worker. */
+import assert from 'node:assert/strict';
+import {mkdtemp, copyFile, readFile, writeFile, rm} from 'node:fs/promises';
+import {tmpdir} from 'node:os';
+import {join, sep} from 'node:path';
+import {pathToFileURL} from 'node:url';
+import vm from 'node:vm';
+import {compilerCapabilities} from '../../wasm/runtime.mjs';
+
+let controls = 0;
+function control(action) { action(); controls++; }
+const source = {files: {'main.c': 'int main(void) { return 0; }\n'}};
+const stage = '/ack/lib/ack/em_cemcom.ansi';
+const manifest = {
+    schemaVersion: 1,
+    driver: {module: 'missing-driver.mjs', wasm: 'missing-driver.wasm'},
+    stages: {[stage]: {module: 'missing-stage.mjs', wasm: 'missing-stage.wasm'}},
+    runner: {target: 'cpm'},
+    capabilities: {
+        languages: ['c', 'pascal', 'modula2', 'basic'], targets: ['cpm', 'linux386'],
+        optimization: [0, 1], defaultTarget: 'cpm',
+        targetDetails: {
+            cpm: {label: 'CP/M', languages: ['c', 'pascal', 'modula2', 'basic'],
+                extension: '.com', optimization: [0, 1], maxArtifactBytes: 65536,
+                stages: [stage], runner: 'cpm'},
+            linux386: {label: 'Linux i386', languages: ['c'], extension: '.elf',
+                optimization: [0], maxArtifactBytes: 16777216, stages: [stage], runner: null},
+        },
+    },
+};
+
+control(() => {
+    const caps = compilerCapabilities(manifest);
+    assert.deepEqual(caps.targets, ['cpm', 'linux386']);
+    assert.equal(caps.targetDetails.linux386.extension, '.elf');
+    assert.equal(caps.targetDetails.linux386.runner, null);
+    caps.targetDetails.cpm.languages.length = 0;
+    caps.targetDetails.cpm.stages.length = 0;
+    assert.equal(manifest.capabilities.targetDetails.cpm.languages.length, 4);
+    assert.equal(manifest.capabilities.targetDetails.cpm.stages.length, 1);
+});
+control(() => {
+    const legacy = structuredClone(manifest);
+    legacy.capabilities.targets = ['cpm'];
+    delete legacy.capabilities.targetDetails;
+    const caps = compilerCapabilities(legacy);
+    assert.equal(caps.targetDetails.cpm.extension, '.com');
+    assert.equal(caps.targetDetails.cpm.maxArtifactBytes, 65536);
+});
+for (const mutate of [
+    value => { delete value.capabilities.targetDetails; },
+    value => { delete value.capabilities.targetDetails.linux386; },
+    value => { value.capabilities.targetDetails.linux386.languages = ['fortran']; },
+    value => { value.capabilities.targetDetails.linux386.stages = ['/ack/not-bundled']; },
+    value => { value.capabilities.targetDetails.linux386.stages = [stage, stage]; },
+    value => { value.capabilities.targetDetails.linux386.maxArtifactBytes = 16777217; },
+    value => { value.capabilities.targetDetails.linux386.extension = '/../outside'; },
+    value => { value.capabilities.targetDetails.linux386.runner = 'cpm'; },
+    value => { value.capabilities.defaultTarget = 'missing'; },
+    value => { value.capabilities.targets.push('../escape'); },
+    value => { value.capabilities.targets.push('cpm'); },
+]) {
+    control(() => {
+        const changed = structuredClone(manifest);
+        mutate(changed);
+        assert.throws(() => compilerCapabilities(changed), error => error.code === 'INVALID_PACKAGE');
+    });
+}
+
+const packagePath = await mkdtemp(join(tmpdir(), 'ack-target-api-'));
+try {
+    for (const name of ['ack.mjs', 'runtime.mjs', 'worker.mjs']) {
+        await copyFile(new URL('../../wasm/' + name, import.meta.url), join(packagePath, name));
+    }
+    await writeFile(join(packagePath, 'manifest.json'), JSON.stringify(manifest));
+    const baseURL = pathToFileURL(packagePath + sep);
+    const {createCompiler, getCompilerCapabilities} = await import(new URL('ack.mjs', baseURL));
+    // No executable assets exist: discovery and rejected combinations must not
+    // instantiate or even try to import a compiler stage.
+    const caps = await getCompilerCapabilities({baseURL});
+    control(() => assert.deepEqual(caps.targets, ['cpm', 'linux386']));
+    const compiler = createCompiler({baseURL});
+    try {
+        for (const [request, code, target] of [
+            [{...source, target: 'missing'}, 'UNSUPPORTED_TARGET', 'missing'],
+            [{files: {'main.p': 'program main; begin end.\n'}, target: 'linux386'}, 'UNSUPPORTED_LANGUAGE', 'linux386'],
+            [{...source, target: 'linux386', optimize: 1}, 'UNSUPPORTED_OPTION', 'linux386'],
+            [{...source, target: 'linux386', output: 'program.com'}, 'INVALID_REQUEST', 'linux386'],
+            [{...source, output: 'program.elf'}, 'INVALID_REQUEST', 'cpm'],
+            [{...source, files: {...source.files, 'program.com/input.h': ''}}, 'INVALID_REQUEST', 'cpm'],
+            [{...source, target: 'linux386', files: {...source.files, 'program.elf/input.h': ''}}, 'INVALID_REQUEST', 'linux386'],
+        ]) {
+            await assert.rejects(compiler.compile(request), error => {
+                assert.equal(error.code, code);
+                assert.equal(error.target, target);
+                assert.equal(error.artifact, undefined);
+                assert.deepEqual(error.stages, []);
+                return true;
+            });
+            controls++;
+        }
+        for (const target of ['', '../cpm', '-mcpm', 'x/y', 0, {}]) {
+            await assert.rejects(compiler.compile({...source, target}), error => error.code === 'UNSUPPORTED_OPTION');
+            controls++;
+        }
+        const controller = new AbortController();
+        controller.abort();
+        await assert.rejects(compiler.compile({...source, target: 'linux386'}, {signal: controller.signal}),
+            error => error.code === 'ABORTED');
+        controls++;
+    } finally { compiler.dispose(); }
+} finally { await rm(packagePath, {recursive: true, force: true}); }
+
+// A multi-target package legitimately exceeds the former 128-file ceiling.
+// Keep the replacement cap and all required-asset/size validation enforceable.
+const workerSource = await readFile(new URL('../../wasm/offline-worker.js', import.meta.url), 'utf8');
+const context = vm.createContext({URL, TextDecoder,
+    self: {location: {href: 'https://example.test/ack/offline-worker.js?version=' + '0'.repeat(64)},
+        addEventListener() {}},
+});
+vm.runInContext(workerSource + '\nthis.testManifest = parseManifest;', context);
+const packageNames = ['index.html', 'editor.mjs', 'offline.mjs', 'offline-worker.js',
+    'ack.mjs', 'worker.mjs', 'runtime.mjs', 'filesystem.json',
+    'driver.mjs', 'driver.wasm', 'stage.mjs', 'stage.wasm'];
+function offlineManifest(count) {
+    const names = [...packageNames];
+    while (names.length < count) names.push('extra-' + names.length + '.wasm');
+    return {schemaVersion: 1, filesystem: 'filesystem.json',
+        driver: {module: 'driver.mjs', wasm: 'driver.wasm'},
+        stages: {[stage]: {module: 'stage.mjs', wasm: 'stage.wasm'}},
+        files: names.map(path => ({path, bytes: 1, sha256: '0'.repeat(64)}))};
+}
+function parseOffline(value) {
+    return context.testManifest(new TextEncoder().encode(JSON.stringify(value)));
+}
+control(() => assert.equal(parseOffline(offlineManifest(200)).manifest.files.length, 200));
+control(() => assert.equal(parseOffline(offlineManifest(512)).manifest.files.length, 512));
+control(() => assert.throws(() => parseOffline(offlineManifest(513)), /Unsupported offline compiler manifest/));
+control(() => {
+    const value = offlineManifest(200);
+    value.files.pop();
+    value.files[0].bytes = 128 * 1024 * 1024;
+    assert.throws(() => parseOffline(value), /exceeds 128 MiB/);
+});
+control(() => {
+    const value = offlineManifest(200);
+    value.files = value.files.filter(file => file.path !== 'stage.wasm');
+    assert.throws(() => parseOffline(value), /omits a required compiler asset/);
+});
+console.log('Wasm target API: ' + controls + ' controls passed');
