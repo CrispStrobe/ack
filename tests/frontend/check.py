@@ -101,6 +101,9 @@ def main():
         require_success(run([ack, "-mlinuxmips", "-c", "-o", tmp / "t2-mips.o",
                              ROOT / "lang/pc/test/t2.p"], env=env, cwd=tmp))
         count += 1
+        require_success(run([ack, "-mlinuxmips", "-c", "-o", tmp / "t5-mips.o",
+                             ROOT / "lang/pc/test/t5.p"], env=env, cwd=tmp))
+        count += 1
 
         # Special values are now legal floating static initializers, covered
         # by runtime.c above. They have no valid integral conversion; reject
