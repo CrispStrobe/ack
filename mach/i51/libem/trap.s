@@ -40,6 +40,8 @@
 	jnb 0xe0,2f		! ACC.0
 	ret
 2:
+	clr HIN			! not ignored: nothing is held from here on
+	clr HOUT
 	mov a,.trpl
 	orl a,.trph
 	jnz 4f

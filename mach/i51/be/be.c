@@ -191,12 +191,164 @@ static void branch(const char* cond, struct e_instr* p)
 #define SFR_WINDOW 0xff80
 static int heldloc = -1; /* held loc operand, or -1 */
 
+/*
+ * The held top of stack (I51-PLAN M3.9): a 2-byte value the EM code has
+ * pushed may stay in R6:R7 instead of the EM stack in xdata. Runtime
+ * routines learn of it through two bits: HIN (the top item is in R6:R7:
+ * their first .pop16 or .bin2 takes it from there) and HOUT (their final
+ * .push16 leaves the result in R6:R7). Only routines whose first stack
+ * access is that pop, or whose last is that push, get them; anything
+ * else sees the value pushed first. Labels, procedure boundaries and
+ * branches see nothing held.
+ */
+#define HIN "0x7a"
+#define HOUT "0x7b"
+#define FRA 0x0e /* .fra, the function return area (libem/i51.h) */
+static int held; /* R6:R7 holds the top of the EM stack */
+
+static void flush_held(void)
+{
+	if (held)
+	{
+		section(0); /* a rom or con may have switched to data */
+		printf("\tlcall .push16\n");
+		held = 0;
+	}
+}
+
 static void mnem1(struct e_instr* p);
+
+/* A load that may leave its value in R6:R7 (loc, lol, loe, lfr 2). */
+static int producer(struct e_instr* p)
+{
+	switch (p->em_opcode)
+	{
+		case op_loc: return p->em_argtype == cst_ptyp;
+		case op_lol: case op_loe: return 1;
+		case op_lfr: return p->em_argtype == cst_ptyp && p->em_cst == 2;
+	}
+	return 0;
+}
+
+/* An instruction held_op takes its top operand from R6:R7 for. */
+static int consumer(struct e_instr* p)
+{
+	int two = p->em_argtype == cst_ptyp && p->em_cst == 2;
+
+	switch (p->em_opcode)
+	{
+		case op_stl: case op_ste:
+		case op_zeq: case op_zne: case op_zlt: case op_zle: case op_zgt: case op_zge:
+		case op_beq: case op_bne: case op_blt: case op_ble: case op_bgt: case op_bge:
+			return 1;
+		case op_adi: case op_adu: case op_sbi: case op_sbu: case op_mli: case op_mlu:
+		case op_ads: case op_sbs:
+		case op_sli: case op_slu: case op_sri: case op_sru:
+		case op_ret:
+			return two;
+	}
+	return 0;
+}
+
+/* Emit a load into R6:R7 (held) instead of onto the stack. */
+static void load_held(struct e_instr* p)
+{
+	flush_held();
+	if (p->em_opcode == op_loc)
+		printf("\tmov r6,#%d\n\tmov r7,#%d\n",
+		    (int)(p->em_cst & 0xff), (int)((p->em_cst >> 8) & 0xff));
+	else
+	{
+		printf("\tsetb " HOUT "\n");
+		mnem1(p);
+	}
+	held = 1;
+}
+
+/*
+ * One instruction of lookahead: a load is kept back until the next
+ * instruction shows whether it consumes the value (then the load leaves
+ * it in R6:R7) or not (then it is emitted as before, onto the stack).
+ */
+static struct e_instr pend;
+static int pending_load;
+static char pend_name[256];
+
+static void hold_back(struct e_instr* p)
+{
+	pend = *p;
+	if (p->em_argtype == sof_ptyp || p->em_argtype == pro_ptyp)
+	{
+		snprintf(pend_name, sizeof(pend_name), "%s",
+		    p->em_argtype == sof_ptyp ? p->em_dnam : p->em_pnam);
+		if (p->em_argtype == sof_ptyp)
+			pend.em_dnam = pend_name;
+		else
+			pend.em_pnam = pend_name;
+	}
+	pending_load = 1;
+}
+
+/* Resolve a held-back load before p (or before a label: p = 0). */
+static void resolve(struct e_instr* p)
+{
+	if (!pending_load)
+		return;
+	pending_load = 0;
+	if (p && consumer(p))
+		load_held(&pend);
+	else
+	{
+		flush_held();
+		mnem1(&pend);
+	}
+}
+
+/* Instructions that work on the held value; 0 for any other. */
+static int held_op(struct e_instr* p)
+{
+	int two = p->em_argtype == cst_ptyp && p->em_cst == 2;
+
+	switch (p->em_opcode)
+	{
+		case op_lin: case op_lni: case op_fil: case op_nop:
+			return 1; /* no code */
+		case op_stl: case op_ste:
+		case op_zeq: case op_zne: case op_zlt: case op_zle: case op_zgt: case op_zge:
+		case op_beq: case op_bne: case op_blt: case op_ble: case op_bgt: case op_bge:
+			if (held)
+				printf("\tsetb " HIN "\n");
+			held = 0;
+			mnem1(p);
+			return 1;
+		case op_adi: case op_adu: case op_sbi: case op_sbu: case op_mli: case op_mlu:
+		case op_ads: case op_sbs:
+		case op_sli: case op_slu: case op_sri: case op_sru:
+			if (!two)
+				return 0;
+			if (held)
+				printf("\tsetb " HIN "\n");
+			printf("\tsetb " HOUT "\n");
+			mnem1(p);
+			held = 1;
+			return 1;
+		case op_ret:
+			if (!two || !held)
+				return 0;
+			printf("\tmov 0x%02x,r6\n\tmov 0x%02x,r7\n\tlcall .unwind\n\tret\n", FRA, FRA + 1);
+			held = 0;
+			return 1;
+	}
+	return 0;
+}
 
 static void flush_loc(void)
 {
+	resolve(0);
+	flush_held();
 	if (heldloc >= 0)
 	{
+		section(0);
 		printf("\tmov dptr,#%d\n", heldloc);
 		printf("\tlcall .pushd\n");
 		heldloc = -1;
@@ -205,6 +357,12 @@ static void flush_loc(void)
 
 static void mnem(struct e_instr* p)
 {
+	switch (p->em_opcode)
+	{
+		case op_lin: case op_lni: case op_fil: case op_nop:
+			return; /* no code: keep any held-back load */
+	}
+	resolve(p);
 	if (heldloc >= 0)
 	{
 		int sfr = heldloc & 0xff;
@@ -212,9 +370,18 @@ static void mnem(struct e_instr* p)
 		    && p->em_argtype == cst_ptyp && p->em_cst == 1)
 		{
 			if (p->em_opcode == op_loi)
-				printf("\tmov a,0x%02x\n\tmov r6,a\n\tmov r7,#0\n\tlcall .push16\n", sfr);
+			{
+				flush_held();
+				printf("\tmov a,0x%02x\n\tmov r6,a\n\tmov r7,#0\n", sfr);
+				held = 1;
+			}
 			else
-				printf("\tlcall .pop16\n\tmov a,r6\n\tmov 0x%02x,a\n", sfr);
+			{
+				if (!held)
+					printf("\tlcall .pop16\n");
+				printf("\tmov a,r6\n\tmov 0x%02x,a\n", sfr);
+				held = 0;
+			}
 			heldloc = -1;
 			return;
 		}
@@ -226,6 +393,14 @@ static void mnem(struct e_instr* p)
 		heldloc = (int)(p->em_cst & 0xffff);
 		return;
 	}
+	if (producer(p))
+	{
+		hold_back(p);
+		return;
+	}
+	if (held_op(p))
+		return;
+	flush_held();
 	mnem1(p);
 }
 
@@ -505,7 +680,8 @@ int main(int argc, char** argv)
 				mnem(p);
 				break;
 			case EM_PSEU:
-				flush_loc();
+				if (p->em_opcode != ps_mes) /* messages make no code */
+					flush_loc();
 				pseudo(p);
 				break;
 			case EM_DEFILB:
