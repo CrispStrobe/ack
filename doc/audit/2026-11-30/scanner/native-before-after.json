@@ -1,0 +1,469 @@
+{
+  "schema": "ack-scanner-before-after-v2",
+  "created_utc": "2026-11-30T06:50:56.126021+00:00",
+  "baseline_commit": "5ae409d220c5af8ed5e9cad5291fbf6a59e7e54b",
+  "baseline_tree": "5efa9dcbfb7112ca8c0b7be05ea0f2757a69054e",
+  "candidate_commit": "d8952999d1a78b816b1d2c5fe4118aa2fb59b38f",
+  "candidate_tree": "96692073366cfaeae76ae46f84a5a54728d0fde6",
+  "fixture_commit": "d8952999d1a78b816b1d2c5fe4118aa2fb59b38f",
+  "source_policy": "All production sources and fixtures are materialized with git show at the recorded immutable commits; no working-tree code is compiled.",
+  "scope": "Production integer scanf entry points and repository strto algorithms, host FILE/varargs ABI, ASan+UBSan; this is not target execution.",
+  "host": {
+    "system": "Linux",
+    "release": "6.18.57",
+    "machine": "x86_64",
+    "byteorder": "little",
+    "int_bytes": 4,
+    "long_bytes": 8,
+    "pointer_bytes": 8,
+    "long_long_bytes": 8,
+    "abi_compile": {
+      "argv": [
+        "cc",
+        "-std=c99",
+        "/workspace/scratch/fad37fcb2fd4/ack/.obj/scanner-native-evidence/host-abi.c",
+        "-o",
+        "/workspace/scratch/fad37fcb2fd4/ack/.obj/scanner-native-evidence/host-abi"
+      ],
+      "cwd": "/workspace/scratch/fad37fcb2fd4/ack/.obj/scanner-native-evidence",
+      "environment_overrides": {},
+      "timeout_seconds": 60,
+      "timed_out": false,
+      "exit_status": 0,
+      "elapsed_seconds": 0.023177,
+      "stdout": "",
+      "stderr": "",
+      "stdout_file": ".obj/scanner-native-evidence/abi-compile.stdout",
+      "stderr_file": ".obj/scanner-native-evidence/abi-compile.stderr",
+      "stdout_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "abi_run": {
+      "argv": [
+        "/workspace/scratch/fad37fcb2fd4/ack/.obj/scanner-native-evidence/host-abi"
+      ],
+      "cwd": "/workspace/scratch/fad37fcb2fd4/ack/.obj/scanner-native-evidence",
+      "environment_overrides": {},
+      "timeout_seconds": 60,
+      "timed_out": false,
+      "exit_status": 0,
+      "elapsed_seconds": 0.000763,
+      "stdout": "4 8 8 8\n",
+      "stderr": "",
+      "stdout_file": ".obj/scanner-native-evidence/abi-run.stdout",
+      "stderr_file": ".obj/scanner-native-evidence/abi-run.stderr",
+      "stdout_sha256": "37245c376752c5289848a037737fc87e0e95f1717c98e6a6a45ba425e5c0f27a",
+      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    }
+  },
+  "compiler": {
+    "argv": [
+      "cc"
+    ],
+    "resolved_path": "/usr/bin/x86_64-linux-gnu-gcc-14",
+    "binary_sha256": "a23ecab8ff08f09ad8c80602c2c5df7f49e09c25905cb8975902e101bf72635f",
+    "version": "cc (Debian 14.2.0-19) 14.2.0\nCopyright (C) 2024 Free Software Foundation, Inc.\nThis is free software; see the source for copying conditions.  There is NO\nwarranty; not even for MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.\n\n",
+    "target": "x86_64-linux-gnu"
+  },
+  "minimal_reproducer": {
+    "path": "doc/audit/2026-11-30/scanner/minimal.c",
+    "sha256": "7fec60255f86331d914135e09d2ccf0fedf6ea4474c1421efd727b80894f2bc3",
+    "bytes": 486
+  },
+  "capture_script_sha256": "39d38b4084e186f11a142730dbae8df8340268d16cca6a979382b623be6ecf7e",
+  "phases": {
+    "baseline": {
+      "production_commit": "5ae409d220c5af8ed5e9cad5291fbf6a59e7e54b",
+      "sources": {
+        "lang/cem/libcc.ansi/core/scanf/doscan.c": {
+          "commit": "5ae409d220c5af8ed5e9cad5291fbf6a59e7e54b",
+          "git_blob": "d7557681a5b771fc9546c4e2b8352e77d4533311",
+          "sha256": "434a47416146f61b4828a3fbf55f0c2805263d003c096db8106131637f06e66c",
+          "bytes": 11523,
+          "snapshot_path": ".obj/scanner-native-evidence/baseline/repo/lang/cem/libcc.ansi/core/scanf/doscan.c"
+        },
+        "lang/cem/libcc.ansi/core/scanf/sscanf.c": {
+          "commit": "5ae409d220c5af8ed5e9cad5291fbf6a59e7e54b",
+          "git_blob": "eb972eeb2bee64a424e095dd1e06102b06f2e45a",
+          "sha256": "fb3c8dc6ba0a82eadd059e93bfd8187fefe23b94e486be76ca11b9f87a788955",
+          "bytes": 682,
+          "snapshot_path": ".obj/scanner-native-evidence/baseline/repo/lang/cem/libcc.ansi/core/scanf/sscanf.c"
+        },
+        "lang/cem/libcc.ansi/core/scanf/vfscanf.c": {
+          "commit": "5ae409d220c5af8ed5e9cad5291fbf6a59e7e54b",
+          "git_blob": "c5a562049ba002410bc5605a2fd6a99f99578ccc",
+          "sha256": "33768bb0501923fa19d8df34e0fb899591a1365b204062586a439629fa8ba61e",
+          "bytes": 500,
+          "snapshot_path": ".obj/scanner-native-evidence/baseline/repo/lang/cem/libcc.ansi/core/scanf/vfscanf.c"
+        },
+        "lang/cem/libcc.ansi/core/scanf/fscanf.c": {
+          "commit": "5ae409d220c5af8ed5e9cad5291fbf6a59e7e54b",
+          "git_blob": "21fd6c8eeb45422151e06f86dce392cd1aab467d",
+          "sha256": "6aca5146f8868c65f082984a335bc2f0345b8e7187aeb0e107017437a412fa60",
+          "bytes": 311,
+          "snapshot_path": ".obj/scanner-native-evidence/baseline/repo/lang/cem/libcc.ansi/core/scanf/fscanf.c"
+        },
+        "lang/cem/libcc.ansi/core/scanf/doscan.h": {
+          "commit": "5ae409d220c5af8ed5e9cad5291fbf6a59e7e54b",
+          "git_blob": "fa88144f62e9ed8d239863a339c01c2845476ad1",
+          "sha256": "d330c769588e33545b45df85e0dce68f3bc246de3e290d16e7f349343593702a",
+          "bytes": 933,
+          "snapshot_path": ".obj/scanner-native-evidence/baseline/repo/lang/cem/libcc.ansi/core/scanf/doscan.h"
+        },
+        "lang/cem/libcc.ansi/core/stdlib/strtol.c": {
+          "commit": "5ae409d220c5af8ed5e9cad5291fbf6a59e7e54b",
+          "git_blob": "02b7e6c8f65b08e4dd0eee4a5737de19a26bddb4",
+          "sha256": "ee9c1c551307d523a66186437704d90c713db38ba8f8f5ffe8fcd38597ada704",
+          "bytes": 4149,
+          "snapshot_path": ".obj/scanner-native-evidence/baseline/repo/lang/cem/libcc.ansi/core/stdlib/strtol.c"
+        },
+        "tests/inttypes/scanf-fields.c": {
+          "commit": "d8952999d1a78b816b1d2c5fe4118aa2fb59b38f",
+          "git_blob": "1f55218160ecfdf225a85edaf9042b9075ecd1e7",
+          "sha256": "05521696a17c4fe1be5b1a84b94376fe171cad6d02f0b962f37781b62dfa46fe",
+          "bytes": 18754,
+          "snapshot_path": ".obj/scanner-native-evidence/baseline/repo/tests/inttypes/scanf-fields.c"
+        },
+        "tests/inttypes/native-scanf.c": {
+          "commit": "d8952999d1a78b816b1d2c5fe4118aa2fb59b38f",
+          "git_blob": "ddf9d679f637fac1edffb87910a7e52c211f0a65",
+          "sha256": "7269f9c683d967fb97133714f1247408f5bfe35e25969c0ae1bfca9aba2bc1ac",
+          "bytes": 519,
+          "snapshot_path": ".obj/scanner-native-evidence/baseline/repo/tests/inttypes/native-scanf.c"
+        }
+      },
+      "tests": {
+        "full": {
+          "compile": {
+            "argv": [
+              "cc",
+              "-std=c99",
+              "-g",
+              "-O1",
+              "-fsanitize=address,undefined",
+              "-fno-sanitize-recover=all",
+              "-DNATIVE_SCANF",
+              "-DACKCONF_WANT_STDIO=1",
+              "-DACKCONF_WANT_STDIO_FLOAT=0",
+              "-D_EM_WSIZE=4",
+              "-D_EM_LSIZE=8",
+              "-D_EM_PSIZE=8",
+              "-D_EM_LLSIZE=8",
+              "-Dstrtol=ack_test_strtol",
+              "-Dstrtoul=ack_test_strtoul",
+              "-Dstrtoll=ack_test_strtoll",
+              "-Dstrtoull=ack_test_strtoull",
+              "/workspace/scratch/fad37fcb2fd4/ack/.obj/scanner-native-evidence/baseline/repo/tests/inttypes/scanf-fields.c",
+              "/workspace/scratch/fad37fcb2fd4/ack/.obj/scanner-native-evidence/baseline/repo/tests/inttypes/native-scanf.c",
+              "/workspace/scratch/fad37fcb2fd4/ack/.obj/scanner-native-evidence/baseline/repo/lang/cem/libcc.ansi/core/scanf/doscan.c",
+              "/workspace/scratch/fad37fcb2fd4/ack/.obj/scanner-native-evidence/baseline/repo/lang/cem/libcc.ansi/core/stdlib/strtol.c",
+              "-o",
+              "/workspace/scratch/fad37fcb2fd4/ack/.obj/scanner-native-evidence/baseline/scanf-full"
+            ],
+            "cwd": "/workspace/scratch/fad37fcb2fd4/ack/.obj/scanner-native-evidence/baseline/run",
+            "environment_overrides": {},
+            "timeout_seconds": 60,
+            "timed_out": false,
+            "exit_status": 0,
+            "elapsed_seconds": 0.681075,
+            "stdout": "",
+            "stderr": "",
+            "stdout_file": ".obj/scanner-native-evidence/baseline/full-compile.stdout",
+            "stderr_file": ".obj/scanner-native-evidence/baseline/full-compile.stderr",
+            "stdout_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+            "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+          },
+          "source_sha256": "05521696a17c4fe1be5b1a84b94376fe171cad6d02f0b962f37781b62dfa46fe",
+          "binary_sha256": "118f6be17e9f8b74be39b1e64124525c01fe5e374c0a173c6d00f6948a894a1e",
+          "binary_bytes": 355576,
+          "run": {
+            "argv": [
+              "/workspace/scratch/fad37fcb2fd4/ack/.obj/scanner-native-evidence/baseline/scanf-full"
+            ],
+            "cwd": "/workspace/scratch/fad37fcb2fd4/ack/.obj/scanner-native-evidence/baseline/run",
+            "environment_overrides": {
+              "ASAN_OPTIONS": "detect_leaks=0"
+            },
+            "timeout_seconds": 60,
+            "timed_out": false,
+            "exit_status": 1,
+            "elapsed_seconds": 0.006528,
+            "stdout": "FAIL integer scanf fields: string case 31 line 128\nFAIL integer scanf fields: string case 31 line 130\nFAIL integer scanf fields: string case 31 line 131\nFAIL integer scanf fields: string case 36 line 128\nFAIL integer scanf fields: string case 36 line 130\nFAIL integer scanf fields: string case 36 line 131\nFAIL integer scanf fields: string case 37 line 128\nFAIL integer scanf fields: string case 37 line 130\nFAIL integer scanf fields: string case 37 line 131\nFAIL integer scanf fields: string case 39 line 128\nFAIL integer scanf fields: string case 39 line 130\nFAIL integer scanf fields: string case 39 line 131\nFAIL integer scanf fields: string case 41 line 128\nFAIL integer scanf fields: string case 41 line 130\nFAIL integer scanf fields: string case 41 line 131\nFAIL integer scanf fields: string case 42 line 128\nACK integer scanf fields: 611 failures in 1324 checks\n",
+            "stderr": "",
+            "stdout_file": ".obj/scanner-native-evidence/baseline/full-run.stdout",
+            "stderr_file": ".obj/scanner-native-evidence/baseline/full-run.stderr",
+            "stdout_sha256": "acc1d823a321c377e196a09f088e4087b2c7a5ab0006d3502c558123492eeb89",
+            "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+          }
+        },
+        "minimal": {
+          "compile": {
+            "argv": [
+              "cc",
+              "-std=c99",
+              "-g",
+              "-O1",
+              "-fsanitize=address,undefined",
+              "-fno-sanitize-recover=all",
+              "-DNATIVE_SCANF",
+              "-DACKCONF_WANT_STDIO=1",
+              "-DACKCONF_WANT_STDIO_FLOAT=0",
+              "-D_EM_WSIZE=4",
+              "-D_EM_LSIZE=8",
+              "-D_EM_PSIZE=8",
+              "-D_EM_LLSIZE=8",
+              "-Dstrtol=ack_test_strtol",
+              "-Dstrtoul=ack_test_strtoul",
+              "-Dstrtoll=ack_test_strtoll",
+              "-Dstrtoull=ack_test_strtoull",
+              "/workspace/scratch/fad37fcb2fd4/ack/.obj/scanner-native-evidence/baseline/minimal.c",
+              "/workspace/scratch/fad37fcb2fd4/ack/.obj/scanner-native-evidence/baseline/repo/tests/inttypes/native-scanf.c",
+              "/workspace/scratch/fad37fcb2fd4/ack/.obj/scanner-native-evidence/baseline/repo/lang/cem/libcc.ansi/core/scanf/doscan.c",
+              "/workspace/scratch/fad37fcb2fd4/ack/.obj/scanner-native-evidence/baseline/repo/lang/cem/libcc.ansi/core/stdlib/strtol.c",
+              "-o",
+              "/workspace/scratch/fad37fcb2fd4/ack/.obj/scanner-native-evidence/baseline/scanf-minimal"
+            ],
+            "cwd": "/workspace/scratch/fad37fcb2fd4/ack/.obj/scanner-native-evidence/baseline/run",
+            "environment_overrides": {},
+            "timeout_seconds": 60,
+            "timed_out": false,
+            "exit_status": 0,
+            "elapsed_seconds": 0.333598,
+            "stdout": "",
+            "stderr": "",
+            "stdout_file": ".obj/scanner-native-evidence/baseline/minimal-compile.stdout",
+            "stderr_file": ".obj/scanner-native-evidence/baseline/minimal-compile.stderr",
+            "stdout_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+            "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+          },
+          "source_sha256": "7fec60255f86331d914135e09d2ccf0fedf6ea4474c1421efd727b80894f2bc3",
+          "binary_sha256": "3d9b5ea6925a169f975af812afdf9ff88e2c9eb38c521973518f49ef6a754e95",
+          "binary_bytes": 137312,
+          "run": {
+            "argv": [
+              "/workspace/scratch/fad37fcb2fd4/ack/.obj/scanner-native-evidence/baseline/scanf-minimal"
+            ],
+            "cwd": "/workspace/scratch/fad37fcb2fd4/ack/.obj/scanner-native-evidence/baseline/run",
+            "environment_overrides": {
+              "ASAN_OPTIONS": "detect_leaks=0"
+            },
+            "timeout_seconds": 60,
+            "timed_out": false,
+            "exit_status": 1,
+            "elapsed_seconds": 0.004381,
+            "stdout": "result=2 value=0 count=512 next=0\n",
+            "stderr": "",
+            "stdout_file": ".obj/scanner-native-evidence/baseline/minimal-run.stdout",
+            "stderr_file": ".obj/scanner-native-evidence/baseline/minimal-run.stderr",
+            "stdout_sha256": "7a42d0b0ddab70799028d4af803461cca8b8d56a84cf12d0c71b6766c9bddc5f",
+            "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+          }
+        }
+      },
+      "run_directory_entries_after_tests": []
+    },
+    "candidate": {
+      "production_commit": "d8952999d1a78b816b1d2c5fe4118aa2fb59b38f",
+      "sources": {
+        "lang/cem/libcc.ansi/core/scanf/doscan.c": {
+          "commit": "d8952999d1a78b816b1d2c5fe4118aa2fb59b38f",
+          "git_blob": "ca033c188f719e76f6f67b6b0e9af07b5a5a00e9",
+          "sha256": "f32ecc0509aa77de88a6e30d58f29d2c76d2df23e4c9ebb866235479d1b11262",
+          "bytes": 12919,
+          "snapshot_path": ".obj/scanner-native-evidence/candidate/repo/lang/cem/libcc.ansi/core/scanf/doscan.c"
+        },
+        "lang/cem/libcc.ansi/core/scanf/sscanf.c": {
+          "commit": "d8952999d1a78b816b1d2c5fe4118aa2fb59b38f",
+          "git_blob": "6e600ce21d6a7fcc2622fb46bb695b4d96d6e236",
+          "sha256": "d561d42f286d37204bc3b288f0a036a306130740f1a9b50e6bcc95719ee6b3eb",
+          "bytes": 706,
+          "snapshot_path": ".obj/scanner-native-evidence/candidate/repo/lang/cem/libcc.ansi/core/scanf/sscanf.c"
+        },
+        "lang/cem/libcc.ansi/core/scanf/vfscanf.c": {
+          "commit": "d8952999d1a78b816b1d2c5fe4118aa2fb59b38f",
+          "git_blob": "c5a562049ba002410bc5605a2fd6a99f99578ccc",
+          "sha256": "33768bb0501923fa19d8df34e0fb899591a1365b204062586a439629fa8ba61e",
+          "bytes": 500,
+          "snapshot_path": ".obj/scanner-native-evidence/candidate/repo/lang/cem/libcc.ansi/core/scanf/vfscanf.c"
+        },
+        "lang/cem/libcc.ansi/core/scanf/fscanf.c": {
+          "commit": "d8952999d1a78b816b1d2c5fe4118aa2fb59b38f",
+          "git_blob": "21fd6c8eeb45422151e06f86dce392cd1aab467d",
+          "sha256": "6aca5146f8868c65f082984a335bc2f0345b8e7187aeb0e107017437a412fa60",
+          "bytes": 311,
+          "snapshot_path": ".obj/scanner-native-evidence/candidate/repo/lang/cem/libcc.ansi/core/scanf/fscanf.c"
+        },
+        "lang/cem/libcc.ansi/core/scanf/doscan.h": {
+          "commit": "d8952999d1a78b816b1d2c5fe4118aa2fb59b38f",
+          "git_blob": "fa88144f62e9ed8d239863a339c01c2845476ad1",
+          "sha256": "d330c769588e33545b45df85e0dce68f3bc246de3e290d16e7f349343593702a",
+          "bytes": 933,
+          "snapshot_path": ".obj/scanner-native-evidence/candidate/repo/lang/cem/libcc.ansi/core/scanf/doscan.h"
+        },
+        "lang/cem/libcc.ansi/core/stdlib/strtol.c": {
+          "commit": "d8952999d1a78b816b1d2c5fe4118aa2fb59b38f",
+          "git_blob": "02b7e6c8f65b08e4dd0eee4a5737de19a26bddb4",
+          "sha256": "ee9c1c551307d523a66186437704d90c713db38ba8f8f5ffe8fcd38597ada704",
+          "bytes": 4149,
+          "snapshot_path": ".obj/scanner-native-evidence/candidate/repo/lang/cem/libcc.ansi/core/stdlib/strtol.c"
+        },
+        "tests/inttypes/scanf-fields.c": {
+          "commit": "d8952999d1a78b816b1d2c5fe4118aa2fb59b38f",
+          "git_blob": "1f55218160ecfdf225a85edaf9042b9075ecd1e7",
+          "sha256": "05521696a17c4fe1be5b1a84b94376fe171cad6d02f0b962f37781b62dfa46fe",
+          "bytes": 18754,
+          "snapshot_path": ".obj/scanner-native-evidence/candidate/repo/tests/inttypes/scanf-fields.c"
+        },
+        "tests/inttypes/native-scanf.c": {
+          "commit": "d8952999d1a78b816b1d2c5fe4118aa2fb59b38f",
+          "git_blob": "ddf9d679f637fac1edffb87910a7e52c211f0a65",
+          "sha256": "7269f9c683d967fb97133714f1247408f5bfe35e25969c0ae1bfca9aba2bc1ac",
+          "bytes": 519,
+          "snapshot_path": ".obj/scanner-native-evidence/candidate/repo/tests/inttypes/native-scanf.c"
+        }
+      },
+      "tests": {
+        "full": {
+          "compile": {
+            "argv": [
+              "cc",
+              "-std=c99",
+              "-g",
+              "-O1",
+              "-fsanitize=address,undefined",
+              "-fno-sanitize-recover=all",
+              "-DNATIVE_SCANF",
+              "-DACKCONF_WANT_STDIO=1",
+              "-DACKCONF_WANT_STDIO_FLOAT=0",
+              "-D_EM_WSIZE=4",
+              "-D_EM_LSIZE=8",
+              "-D_EM_PSIZE=8",
+              "-D_EM_LLSIZE=8",
+              "-Dstrtol=ack_test_strtol",
+              "-Dstrtoul=ack_test_strtoul",
+              "-Dstrtoll=ack_test_strtoll",
+              "-Dstrtoull=ack_test_strtoull",
+              "/workspace/scratch/fad37fcb2fd4/ack/.obj/scanner-native-evidence/candidate/repo/tests/inttypes/scanf-fields.c",
+              "/workspace/scratch/fad37fcb2fd4/ack/.obj/scanner-native-evidence/candidate/repo/tests/inttypes/native-scanf.c",
+              "/workspace/scratch/fad37fcb2fd4/ack/.obj/scanner-native-evidence/candidate/repo/lang/cem/libcc.ansi/core/scanf/doscan.c",
+              "/workspace/scratch/fad37fcb2fd4/ack/.obj/scanner-native-evidence/candidate/repo/lang/cem/libcc.ansi/core/stdlib/strtol.c",
+              "-o",
+              "/workspace/scratch/fad37fcb2fd4/ack/.obj/scanner-native-evidence/candidate/scanf-full"
+            ],
+            "cwd": "/workspace/scratch/fad37fcb2fd4/ack/.obj/scanner-native-evidence/candidate/run",
+            "environment_overrides": {},
+            "timeout_seconds": 60,
+            "timed_out": false,
+            "exit_status": 0,
+            "elapsed_seconds": 0.836123,
+            "stdout": "",
+            "stderr": "",
+            "stdout_file": ".obj/scanner-native-evidence/candidate/full-compile.stdout",
+            "stderr_file": ".obj/scanner-native-evidence/candidate/full-compile.stderr",
+            "stdout_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+            "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+          },
+          "source_sha256": "05521696a17c4fe1be5b1a84b94376fe171cad6d02f0b962f37781b62dfa46fe",
+          "binary_sha256": "4ae433438f5322e76c419f42322ada7281e0125e0a953b2a21a869d2bcceba66",
+          "binary_bytes": 352256,
+          "run": {
+            "argv": [
+              "/workspace/scratch/fad37fcb2fd4/ack/.obj/scanner-native-evidence/candidate/scanf-full"
+            ],
+            "cwd": "/workspace/scratch/fad37fcb2fd4/ack/.obj/scanner-native-evidence/candidate/run",
+            "environment_overrides": {
+              "ASAN_OPTIONS": "detect_leaks=0"
+            },
+            "timeout_seconds": 60,
+            "timed_out": false,
+            "exit_status": 0,
+            "elapsed_seconds": 0.008823,
+            "stdout": "ACK integer scanf fields: 1324 checks passed\n",
+            "stderr": "",
+            "stdout_file": ".obj/scanner-native-evidence/candidate/full-run.stdout",
+            "stderr_file": ".obj/scanner-native-evidence/candidate/full-run.stderr",
+            "stdout_sha256": "ec08182bbf60f268c2be01cd3865e6cb38440a703e1a4bf32337653fe88c275f",
+            "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+          }
+        },
+        "minimal": {
+          "compile": {
+            "argv": [
+              "cc",
+              "-std=c99",
+              "-g",
+              "-O1",
+              "-fsanitize=address,undefined",
+              "-fno-sanitize-recover=all",
+              "-DNATIVE_SCANF",
+              "-DACKCONF_WANT_STDIO=1",
+              "-DACKCONF_WANT_STDIO_FLOAT=0",
+              "-D_EM_WSIZE=4",
+              "-D_EM_LSIZE=8",
+              "-D_EM_PSIZE=8",
+              "-D_EM_LLSIZE=8",
+              "-Dstrtol=ack_test_strtol",
+              "-Dstrtoul=ack_test_strtoul",
+              "-Dstrtoll=ack_test_strtoll",
+              "-Dstrtoull=ack_test_strtoull",
+              "/workspace/scratch/fad37fcb2fd4/ack/.obj/scanner-native-evidence/candidate/minimal.c",
+              "/workspace/scratch/fad37fcb2fd4/ack/.obj/scanner-native-evidence/candidate/repo/tests/inttypes/native-scanf.c",
+              "/workspace/scratch/fad37fcb2fd4/ack/.obj/scanner-native-evidence/candidate/repo/lang/cem/libcc.ansi/core/scanf/doscan.c",
+              "/workspace/scratch/fad37fcb2fd4/ack/.obj/scanner-native-evidence/candidate/repo/lang/cem/libcc.ansi/core/stdlib/strtol.c",
+              "-o",
+              "/workspace/scratch/fad37fcb2fd4/ack/.obj/scanner-native-evidence/candidate/scanf-minimal"
+            ],
+            "cwd": "/workspace/scratch/fad37fcb2fd4/ack/.obj/scanner-native-evidence/candidate/run",
+            "environment_overrides": {},
+            "timeout_seconds": 60,
+            "timed_out": false,
+            "exit_status": 0,
+            "elapsed_seconds": 0.309387,
+            "stdout": "",
+            "stderr": "",
+            "stdout_file": ".obj/scanner-native-evidence/candidate/minimal-compile.stdout",
+            "stderr_file": ".obj/scanner-native-evidence/candidate/minimal-compile.stderr",
+            "stdout_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+            "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+          },
+          "source_sha256": "7fec60255f86331d914135e09d2ccf0fedf6ea4474c1421efd727b80894f2bc3",
+          "binary_sha256": "8692dc40b8c88862c033a5c4ce14359ab936b08887de711c9629e6a33558d4b2",
+          "binary_bytes": 134024,
+          "run": {
+            "argv": [
+              "/workspace/scratch/fad37fcb2fd4/ack/.obj/scanner-native-evidence/candidate/scanf-minimal"
+            ],
+            "cwd": "/workspace/scratch/fad37fcb2fd4/ack/.obj/scanner-native-evidence/candidate/run",
+            "environment_overrides": {
+              "ASAN_OPTIONS": "detect_leaks=0"
+            },
+            "timeout_seconds": 60,
+            "timed_out": false,
+            "exit_status": 0,
+            "elapsed_seconds": 0.00328,
+            "stdout": "result=2 value=1 count=601 next=Z\n",
+            "stderr": "",
+            "stdout_file": ".obj/scanner-native-evidence/candidate/minimal-run.stdout",
+            "stderr_file": ".obj/scanner-native-evidence/candidate/minimal-run.stderr",
+            "stdout_sha256": "3c0e1b8aa2314047e795d44dc783b3feae6d069b12775a8e50956f06dccfc66a",
+            "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+          }
+        }
+      },
+      "run_directory_entries_after_tests": []
+    }
+  },
+  "oracle": {
+    "passed": true,
+    "expected_baseline_minimal": "result=2 value=0 count=512 next=0\n",
+    "expected_candidate_minimal": "result=2 value=1 count=601 next=Z\n",
+    "baseline_failures": 611,
+    "checks_per_full_execution": 1324
+  },
+  "preserved_stdout_files": {
+    "baseline/full": "baseline-full.stdout",
+    "baseline/minimal": "baseline-minimal.stdout",
+    "candidate/full": "candidate-full.stdout",
+    "candidate/minimal": "candidate-minimal.stdout"
+  }
+}

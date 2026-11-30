@@ -1,34 +1,13 @@
-/* Adapter to test ACK's actual scanner with the host varargs ABI and libc. */
+/* Exercise the production entry points with the host FILE and varargs ABI.
+ * Include host declarations before renaming, so the test does not replace
+ * libc symbols or duplicate the production input callbacks.
+ */
 #include <stdarg.h>
 #include <stdio.h>
-#include "../../lang/cem/libcc.ansi/core/scanf/doscan.h"
 
-static const unsigned char *input;
-static int position;
-
-static int get_input(void)
-{
-    if (!input[position])
-        return EOF;
-    return input[position++];
-}
-
-static void unget_input(int c)
-{
-    if (c != EOF)
-        --position;
-}
-
-int ack_test_scan(const char *text, const char *format, ...)
-{
-    va_list args;
-    int result;
-    input = (const unsigned char *)text;
-    position = 0;
-    _doscan_get = get_input;
-    _doscan_unget = unget_input;
-    va_start(args, format);
-    result = _doscan(format, args);
-    va_end(args);
-    return result;
-}
+#define sscanf ack_test_scan
+#define vfscanf ack_test_vfscan
+#define fscanf ack_test_fscan
+#include "../../lang/cem/libcc.ansi/core/scanf/sscanf.c"
+#include "../../lang/cem/libcc.ansi/core/scanf/vfscanf.c"
+#include "../../lang/cem/libcc.ansi/core/scanf/fscanf.c"

@@ -14,7 +14,7 @@ static const char* input_buffer;
 
 static int sscanf_getc(void)
 {
-	char c = *input_buffer;
+	unsigned char c = (unsigned char)*input_buffer;
 	if (c == 0)
 		return EOF;
 	input_buffer++;

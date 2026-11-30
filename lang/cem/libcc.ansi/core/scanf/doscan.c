@@ -7,6 +7,7 @@
 #include <stdlib.h>
 #include <ctype.h>
 #include <stdarg.h>
+#include <limits.h>
 #include "doscan.h"
 
 #if ACKCONF_WANT_STDIO
@@ -20,26 +21,60 @@
 #define set_pointer(flags) /* compilation might continue */
 #endif
 
-#define NUMLEN 512
 #define NR_CHARS 256
 
 static char Xtable[NR_CHARS];
-/* The collectors accept NUMLEN input characters, followed by a terminator. */
+
+/* Counts must also cover long fields on targets with a 16-bit int. */
+#if _EM_LLSIZE == 8
+typedef unsigned long long scan_count_t;
+#else
+typedef unsigned long scan_count_t;
+#endif
+
+/* After this many significant digits even a binary integer overflows the
+ * widest conversion type. Later digits still belong to the input field, but
+ * cannot change the conversion result. Allow a sign and a terminator too. */
+#define INT_DIGITS (sizeof(scan_count_t) * CHAR_BIT + 1)
+static char int_buf[INT_DIGITS + 2];
+
+#if ACKCONF_WANT_STDIO_FLOAT
+#define NUMLEN 512
+/* Floating collection retains its separate, historical field limit. */
 static char inp_buf[NUMLEN + 1];
+#endif
 
 int (*_doscan_get)(void);
 void (*_doscan_unget)(int c);
 
-/* Collect a number of characters which constitite an ordinal number.
- * When the type is 'i', the base can be 8, 10, or 16, depending on the
- * first 1 or 2 characters. This means that the base must be adjusted
- * according to the format of the number. At the end of the function, base
- * is then set to 0, so strtol() will get the right argument.
+/* Consume the current integer-field character. An exhausted explicit width
+ * acts like EOF without reading (or subsequently pushing back) another byte.
  */
-static char* o_collect(int c, char type, int width, int* basep)
+static int o_next(scan_count_t* width, int limited, scan_count_t* count)
 {
-	char* bufp = inp_buf;
+	++*count;
+	if (limited && --*width == 0)
+		return EOF;
+	return _doscan_get();
+}
+
+/* Consume the whole integer input item, storing only a bounded equivalent
+ * spelling. Leading zeroes are discarded after base selection. Keeping
+ * INT_DIGITS significant digits preserves both exact values and overflow;
+ * the existing strto* routines remain responsible for signed/range handling.
+ * The resolved base is explicit because removing zeroes would otherwise
+ * change an octal %i field into decimal. Return whether the item is complete.
+ */
+static int o_collect(int c, char type, scan_count_t width, int limited,
+    int* basep, scan_count_t* count)
+{
+	char* bufp = int_buf;
 	int base;
+	int digit_seen = 0;
+	int significant = 0;
+	int digit;
+
+	*count = 0;
 
 	switch (type)
 	{
@@ -64,52 +99,56 @@ static char* o_collect(int c, char type, int width, int* basep)
 	if (c == '-' || c == '+')
 	{
 		*bufp++ = c;
-		if (--width)
-			c = _doscan_get();
+		c = o_next(&width, limited, count);
 	}
 
-	if (width && c == '0' && base == 16)
+	if (c == '0' && base == 16)
 	{
-		*bufp++ = c;
-		if (--width)
-			c = _doscan_get();
+		digit_seen = 1;
+		c = o_next(&width, limited, count);
 		if (c != 'x' && c != 'X')
 		{
 			if (type == 'i')
 				base = 8;
 		}
-		else if (width)
+		else
 		{
-			*bufp++ = c;
-			if (--width)
-				c = _doscan_get();
+			/* A consumed hexadecimal prefix still needs a digit. */
+			digit_seen = 0;
+			c = o_next(&width, limited, count);
 		}
 	}
 	else if (type == 'i')
 		base = 10;
 
-	while (width)
+	while (c != EOF)
 	{
-		if (((base == 10) && isdigit(c))
-		    || ((base == 16) && isxdigit(c))
-		    || ((base == 8) && isdigit(c) && (c < '8'))
-		    || ((base == 2) && isdigit(c) && (c < '2')))
-		{
-			*bufp++ = c;
-			if (--width)
-				c = _doscan_get();
-		}
+		if (c >= '0' && c <= '9')
+			digit = c - '0';
+		else if (c >= 'a' && c <= 'f')
+			digit = c - 'a' + 10;
+		else if (c >= 'A' && c <= 'F')
+			digit = c - 'A' + 10;
 		else
 			break;
+		if (digit >= base)
+			break;
+		digit_seen = 1;
+		if ((digit || significant) && significant < INT_DIGITS)
+		{
+			*bufp++ = c;
+			significant++;
+		}
+		c = o_next(&width, limited, count);
 	}
 
-	if (width && c != EOF)
+	if (c != EOF)
 		_doscan_unget(c);
-	if (type == 'i')
-		base = 0;
+	if (!significant)
+		*bufp++ = '0';
 	*basep = base;
 	*bufp = '\0';
-	return bufp - 1;
+	return digit_seen;
 }
 
 #if ACKCONF_WANT_STDIO_FLOAT
@@ -203,13 +242,14 @@ static char* f_collect(int c, int width)
 int _doscan(const char* format, va_list ap)
 {
 	int done = 0; /* number of items done */
-	int nrchars = 0; /* number of characters read */
+	scan_count_t nrchars = 0; /* number of characters read */
+	scan_count_t count; /* characters in an integer input item */
 	int conv = 0; /* # of conversions */
 	int base; /* conversion base */
 	unsigned long val; /* an integer value */
 	char* str; /* temporary pointer */
 	char* tmp_string; /* ditto */
-	unsigned width; /* width of field */
+	scan_count_t width; /* width of field */
 	int flags; /* some flags */
 	int reverse; /* reverse the checking in [...] */
 	int kind;
@@ -268,6 +308,7 @@ int _doscan(const char* format, va_list ap)
 				break;
 		}
 		flags = 0;
+		width = 0;
 		if (*format == '*')
 		{
 			format++;
@@ -276,8 +317,16 @@ int _doscan(const char* format, va_list ap)
 		if (isdigit(*format))
 		{
 			flags |= FL_WIDTHSPEC;
-			for (width = 0; isdigit(*format);)
-				width = width * 10 + *format++ - '0';
+			for (; isdigit(*format); format++)
+			{
+				unsigned digit = *format - '0';
+				/* Saturate an unrepresentable format width instead of
+				 * wrapping it into a smaller, silently truncated field. */
+				if (width > ((scan_count_t)-1 - digit) / 10)
+					width = (scan_count_t)-1;
+				else
+					width = width * 10 + digit;
+			}
 		}
 
 		switch (*format)
@@ -364,23 +413,15 @@ int _doscan(const char* format, va_list ap)
 			case 'u': /* unsigned */
 			case 'x': /* hexadecimal */
 			case 'X': /* ditto */
-				if (!(flags & FL_WIDTHSPEC) || width > NUMLEN)
-					width = NUMLEN;
-				if (!width)
+				if ((flags & FL_WIDTHSPEC) && !width)
 					return done;
 
-				str = o_collect(ic, kind, width, &base);
-				if (str < inp_buf
-				    || (str == inp_buf
-				           && (*str == '-'
-				                  || *str == '+')))
+				if (!o_collect(ic, kind, width, flags & FL_WIDTHSPEC,
+				        &base, &count))
 					return done;
 
-				/*
-			 * Although the length of the number is str-inp_buf+1
-			 * we don't add the 1 since we counted it already
-			 */
-				nrchars += str - inp_buf;
+				/* The outer scanner already counted the first byte. */
+				nrchars += count - 1;
 
 				if (!(flags & FL_NOASSIGN))
 				{
@@ -389,12 +430,12 @@ int _doscan(const char* format, va_list ap)
 					{
 						if (kind == 'd' || kind == 'i')
 						{
-							long long ll = strtoll(inp_buf, &tmp_string, base);
+							long long ll = strtoll(int_buf, &tmp_string, base);
 							*va_arg(ap, long long*) = ll;
 						}
 						else
 						{
-							unsigned long long ll = strtoull(inp_buf, &tmp_string, base);
+							unsigned long long ll = strtoull(int_buf, &tmp_string, base);
 							*va_arg(ap, unsigned long long*) = ll;
 						}
 					}
@@ -402,9 +443,9 @@ int _doscan(const char* format, va_list ap)
 #endif
 					{
 						if (kind == 'd' || kind == 'i')
-							val = strtol(inp_buf, &tmp_string, base);
+							val = strtol(int_buf, &tmp_string, base);
 						else
-							val = strtoul(inp_buf, &tmp_string, base);
+							val = strtoul(int_buf, &tmp_string, base);
 						if (flags & FL_LONG)
 							*va_arg(ap, unsigned long*) = (unsigned long)val;
 						else if (flags & FL_CHAR)

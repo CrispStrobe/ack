@@ -53,7 +53,8 @@ jobs:
         python3 scripts/test-assembler-floats.py
         python3 scripts/test-m2-specials.py --platform linux386
         python3 scripts/test-m2-specials.py --platform linux68k
-        python3 tests/inttypes/check-native.py
+        python3 tests/inttypes/check-native.py --cflags=-m64 --require-long-bits=64
+        python3 tests/inttypes/check-native.py --cflags=-m32 --require-long-bits=32
         python3 tests/err/check.py --native
     - name: Check temporary-file failures and compiler callers
       run: |
@@ -97,6 +98,7 @@ jobs:
         python3 scripts/test-assembler-floats.py
         python3 scripts/test-m2-specials.py --platform linux386
         python3 scripts/test-m2-specials.py --platform linux68k
+        python3 tests/inttypes/check-native.py --require-long-bits=64
         python3 scripts/test-host-subprocess.py
         python3 scripts/test-host-tempfiles.py --ack .obj/staging/bin/ack
 
