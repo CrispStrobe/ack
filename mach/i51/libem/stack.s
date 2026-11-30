@@ -1,0 +1,113 @@
+#
+#include "i51.h"
+.sect .text
+.sect .rom
+.sect .data
+.sect .bss
+.sect .text
+! The EM stack (xdata) and memory access. DPTR is left just past the
+! bytes read or written.
+
+.define .pushd, .push16, .pop16, .popdptr, .push32, .pop32
+.define .ld16, .st16, .ld32, .st32, .lbadd
+
+! Push DPTR.
+.pushd:
+	mov r6,DPL
+	mov r7,DPH
+! Push R6:R7.
+.push16:
+	clr c
+	mov a,.spl
+	subb a,#2
+	mov .spl,a
+	mov DPL,a
+	mov a,.sph
+	subb a,#0
+	mov .sph,a
+	mov DPH,a
+	ljmp .st16
+
+! Pop into R6:R7.
+.pop16:
+	mov DPL,.spl
+	mov DPH,.sph
+	lcall .ld16
+	mov .spl,DPL
+	mov .sph,DPH
+	ret
+
+! Pop into DPTR.
+.popdptr:
+	lcall .pop16
+	mov DPL,r6
+	mov DPH,r7
+	ret
+
+! Push R4..R7 (R4 lowest).
+.push32:
+	clr c
+	mov a,.spl
+	subb a,#4
+	mov .spl,a
+	mov DPL,a
+	mov a,.sph
+	subb a,#0
+	mov .sph,a
+	mov DPH,a
+	ljmp .st32
+
+! Pop into R4..R7.
+.pop32:
+	mov DPL,.spl
+	mov DPH,.sph
+	lcall .ld32
+	mov .spl,DPL
+	mov .sph,DPH
+	ret
+
+.ld16:
+	movx a,@dptr
+	mov r6,a
+	inc dptr
+	movx a,@dptr
+	mov r7,a
+	inc dptr
+	ret
+
+.st16:
+	mov a,r6
+	movx @dptr,a
+	inc dptr
+	mov a,r7
+	movx @dptr,a
+	inc dptr
+	ret
+
+.ld32:
+	movx a,@dptr
+	mov r4,a
+	inc dptr
+	movx a,@dptr
+	mov r5,a
+	inc dptr
+	sjmp .ld16
+
+.st32:
+	mov a,r4
+	movx @dptr,a
+	inc dptr
+	mov a,r5
+	movx @dptr,a
+	inc dptr
+	sjmp .st16
+
+! DPTR += LB.
+.lbadd:
+	mov a,DPL
+	add a,.lbl
+	mov DPL,a
+	mov a,DPH
+	addc a,.lbh
+	mov DPH,a
+	ret

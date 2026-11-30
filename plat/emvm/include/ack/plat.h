@@ -23,4 +23,7 @@
 /* Modula-2 Streams buffers (three are static: input, output, error). */
 #define ACKCONF_M2_BUFSIZ 64
 
+/* Modula-2 InOut number buffer: WriteInt etc. use twice this in stack. */
+#define ACKCONF_M2_NUMBUF 32
+
 #endif
