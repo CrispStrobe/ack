@@ -1,7 +1,7 @@
 /* Run an 8051 Intel HEX image on emu8051-stc (CrispStrobe/emu8051-stc,
  * MIT) through its C API, headless.
  *
- *   emu8051-run [-p part] [-n cycles] [-w pins.log] image.ihx < uart-in > uart-out
+ *   emu8051-run [-c] [-p part] [-n cycles] [-w pins.log] image.ihx < uart-in > uart-out
  *
  * part is emu8051-stc's part number (0 = STC12C5A60S2, the default).
  * stdin is injected into UART1 RX; UART1 TX goes to stdout. The run stops
@@ -9,7 +9,8 @@
  * machine cycles (exit 2). With -w, every change the firmware makes to a
  * port pin is logged as "<cycles> P<port>.<bit> <latch> <mode>", where
  * cycles counts machine cycles since reset (to 64) and mode is 0 quasi,
- * 1 push-pull, 2 input, 3 open-drain); pins read back as high.
+ * 1 push-pull, 2 input, 3 open-drain); pins read back as high. With -c,
+ * a finished run prints "cycles <n>" (machine cycles, to 64) to stderr.
  *
  * Build with that repository's sources:
  *   cc -O2 -I. -I<emu8051-stc> emu8051-run.c <emu8051-stc>/{wasm_api,core,
@@ -72,13 +73,13 @@ static void on_tx(uint8_t byte, void* user_data)
 
 int main(int argc, char* argv[])
 {
-	int part = 0, c;
+	int part = 0, c, showcycles = 0;
 	long budget = 2000000000L;
 	static char hex[1 << 20];
 	size_t n;
 	FILE* f;
 
-	while ((c = getopt(argc, argv, "p:n:w:")) != -1)
+	while ((c = getopt(argc, argv, "cp:n:w:")) != -1)
 	{
 		if (c == 'w')
 		{
@@ -89,6 +90,8 @@ int main(int argc, char* argv[])
 				return 64;
 			}
 		}
+		else if (c == 'c')
+			showcycles = 1;
 		else if (c == 'p')
 			part = atoi(optarg);
 		else if (c == 'n')
@@ -98,7 +101,7 @@ int main(int argc, char* argv[])
 	}
 	if (optind != argc - 1)
 	{
-		fprintf(stderr, "usage: emu8051-run [-p part] [-n cycles] image.ihx\n");
+		fprintf(stderr, "usage: emu8051-run [-c] [-p part] [-n cycles] [-w pins.log] image.ihx\n");
 		return 64;
 	}
 	f = fopen(argv[optind], "rb");
@@ -131,6 +134,8 @@ int main(int argc, char* argv[])
 			fflush(stdout);
 			if (pinlog)
 				fclose(pinlog);
+			if (showcycles)
+				fprintf(stderr, "cycles %ld\n", (long)spent);
 			return 0;
 		}
 		emu_run(64);

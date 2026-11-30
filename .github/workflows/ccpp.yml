@@ -105,8 +105,11 @@ jobs:
         python3 scripts/i51-suite.py --staging .obj/staging --emu8051-run .obj/emu8051-run --plat stc89 --part 2 --cycles 2000000000 --no-mem bss,calloc,pascalsets,setjmp,structcopy,bug-157-i80-varargs,bug-164-faddrn,newdispose,bug-22-inn,ConvTest,NestProc,OpenArray,SemaTest,Set100,StringTest
         python3 scripts/i51-suite.py --staging .obj/staging --emu8051-run .obj/emu8051-run --plat stc15w --part 3 --no-mem bss,calloc,pascalsets,setjmp,structcopy,bug-157-i80-varargs,bug-164-faddrn,newdispose,bug-22-inn,ConvTest,NestProc,OpenArray,SemaTest,Set100,StringTest
         # A generic 8052 with 32 KB of external RAM, run on the 12T STC89 model.
-        # SemaTest (Modula-2 coroutines) fails on i51 with EMEMFLT: I51-PLAN M3.8.
-        python3 scripts/i51-suite.py --staging .obj/staging --emu8051-run .obj/emu8051-run --plat mcs51 --part 2 --cycles 2000000000 --skip SemaTest
+        python3 scripts/i51-suite.py --staging .obj/staging --emu8051-run .obj/emu8051-run --plat mcs51 --part 2 --cycles 2000000000
+    - name: i51 parity sweep against SDCC -mmcs51 (doc/I51-PARITY.md)
+      run: |
+        python3 scripts/i51-sweep.py --staging .obj/staging --emu8051-run .obj/emu8051-run --markdown .obj/I51-PARITY.md
+        cat .obj/I51-PARITY.md >> "$GITHUB_STEP_SUMMARY"
     - name: Check out bw-board (pinned)
       uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       with:
@@ -118,7 +121,9 @@ jobs:
         echo '{"type":"commonjs"}' > .obj/emu8051-stc/build/package.json
         for p in "stc12 stc12c5a60s2 1000" "stc15 stc15f2k60s2 1000" "stc89 stc89c52rc 80" "stc15w stc15w408as 1000" "mcs51 stc89c52rc 80"; do
           set -- $p
-          ACKDIR=$PWD/.obj/staging .obj/staging/bin/ack -m$1 -O -DDELAY=$3 -o .obj/blink-$1.ihx mach/i51/examples/blink.c
+          # compile inside .obj: ack leaves blink.o in the working directory,
+          # and the release packaging below needs a clean source tree
+          (cd .obj && ACKDIR=$PWD/staging staging/bin/ack -m$1 -O -DDELAY=$3 -o blink-$1.ihx ../mach/i51/examples/blink.c)
           node scripts/i51-circuit.mjs --bw-board .obj/bw-board --emu8051 .obj/emu8051-stc/build/emu8051.js --hex .obj/blink-$1.ihx --part $2 --ms 300
         done
     - name: Upload z80bench parity receipt
