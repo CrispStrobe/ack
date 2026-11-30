@@ -32,12 +32,17 @@ static const char* section_to_str(int section)
 	}
 }
 
-static void align_to_word(void)
+static void align_to(int alignment)
 {
-	fprintf(outputfile, "\t.align %d\n", (int)EM_wordsize);
+	fprintf(outputfile, "\t.align %d\n", alignment);
 }
 
-static void emit_header(int desired_section)
+static void align_to_word(void)
+{
+	align_to((int)EM_wordsize);
+}
+
+static void emit_header_aligned(int desired_section, int alignment)
 {
 	if (pending)
 	{
@@ -47,10 +52,15 @@ static void emit_header(int desired_section)
 			fatal("label '%s' can't change sections", pending->name);
 
 		fprintf(outputfile, "\n.sect %s\n", section_to_str(pending->section));
-		align_to_word();
+		align_to(alignment);
         fprintf(outputfile, "%s:\n", platform_label(pending->name));
         pending = NULL;
     }
+}
+
+static void emit_header(int desired_section)
+{
+	emit_header_aligned(desired_section, (int)EM_wordsize);
 }
 
 static void writehex(arith data, int size)
@@ -80,11 +90,12 @@ void data_float(const char* data, size_t size, bool is_ro)
     unsigned char buffer[8];
     int i;
 	bool had_pending = (pending != NULL);
+	int alignment = (int)size > (int)EM_wordsize ? (int)size : (int)EM_wordsize;
 
-	emit_header(is_ro ? SECTION_ROM : SECTION_DATA);
+	emit_header_aligned(is_ro ? SECTION_ROM : SECTION_DATA, alignment);
     assert((size == 4) || (size == 8));
 	if (!had_pending)
-		align_to_word();
+		align_to(alignment);
 
     /* Keep canonical inf/nan strings in the floating operand grammar;
      * unquoted alphabetic names remain ordinary assembler identifiers. */
@@ -160,10 +171,12 @@ void data_offset(const char* label, arith offset, bool is_ro)
 
 void data_bss(arith size, int init)
 {
+    int alignment = size >= 8 && 8 > (int)EM_wordsize ? 8 : (int)EM_wordsize;
+
     if (init != 0)
         fatal("non-zero-initialised bss not supported");
 
-    emit_header(SECTION_BSS);
+    emit_header_aligned(SECTION_BSS, alignment);
     fprintf(outputfile, "\t.space %ld\n", size);
 }
 

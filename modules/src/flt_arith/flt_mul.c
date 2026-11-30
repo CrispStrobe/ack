@@ -74,7 +74,7 @@ void flt_mul(flt_arith *e1, flt_arith *e2, flt_arith *res)
 		unsigned short k = 0;
 		uint32_t mpi = mp[i];
 		for(j=4;j--;) {
-			long tmp = (uint32_t)pres[j] + k;
+			uint32_t tmp = (uint32_t)pres[j] + k;
 			if (mc[j]) tmp += mpi * mc[j];
 			pres[j] = tmp & 0xFFFF;
 			k = (tmp >> 16) & 0xFFFF;

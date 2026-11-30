@@ -10,7 +10,11 @@
 	 */
 
 	lui at, ha16[.fd_80000000]
-	ldc1 f30, lo16[.fd_80000000] (at)
+	lw at, lo16[.fd_80000000] (at)
+	mtc1 at, f30
+	lui at, ha16[.fd_80000000+4]
+	lw at, lo16[.fd_80000000+4] (at)
+	mthc1 at, f30
 	c.le.d 0, f30, f0
 	bc1t toobig
 	nop

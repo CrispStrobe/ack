@@ -447,41 +447,42 @@ void tref(token_p tp, int amount) {
    restore it and check whether a certain register is present in the
    saved stack
 */
-static token_t	aside[MAXSAVE] ;
-static int	aside_length = -1 ;
+static token_t	aside[MAXFSTACK] ;
+static int	aside_top = 0 ;
 
-static void save_stack(token_p tp) {
-	int i ;
+static int save_stack(token_p tp) {
+	int i, len ;
 	token_p tmp = &fakestack[stackheight - 1];
 
-	/*aside_length = &fakestack[stackheight-1] -tp;
+	/*len = &fakestack[stackheight-1] -tp;
 	  This did not compile on Xenix V3.2: CODE GENERATION ERROR!
 	*/
-	aside_length = tmp - tp;
-	assert(aside_length<=MAXSAVE);
+	len = tmp - tp;
+	assert(len >= 0 && aside_top + len <= MAXFSTACK);
 #ifndef NDEBUG
-	if (aside_length!=0 && Debug>1)
-		fprintf(stderr,"Saving %d items from fakestack\n",aside_length);
+	if (len != 0 && Debug>1)
+		fprintf(stderr,"Saving %d items from fakestack\n",len);
 #endif
-	for (i=1;i<=aside_length;i++)
-		aside[i-1] = tp[i];
-	stackheight -= aside_length;
+	for (i=1;i<=len;i++)
+		aside[aside_top++] = tp[i];
+	stackheight -= len;
+	return len;
 }
 
 int in_stack(int reg) {
 	token_p tp ;
-	int i ;
+	int i, j ;
 	tkdef_p tdp ;
 
-	for ( i=0, tp=aside ; i<aside_length ; i++, tp++ )
+	for ( i=0, tp=aside ; i<aside_top ; i++, tp++ )
 		if (tp->t_token==-1) {
 			if(tp->t_att[0].ar==reg)
 				goto gotone ;
 		} else {
 			tdp = &tokens[tp->t_token];
-			for(i=0;i<TOKENSIZE;i++)
-				if (tdp->t_type[i]==EV_REG &&
-				    tp->t_att[i].ar==reg)
+			for(j=0;j<TOKENSIZE;j++)
+				if (tdp->t_type[j]==EV_REG &&
+				    tp->t_att[j].ar==reg)
 					goto gotone ;
 		}
 	return 0 ;
@@ -494,18 +495,18 @@ gotone:
 	return 1 ;
 }
 
-static void rest_stack(void) {
+static void rest_stack(int len) {
 	int i ;
 
-	assert(aside_length!= -1); 
+	assert(len >= 0 && aside_top >= len);
+	aside_top -= len;
 #ifndef NDEBUG
-	if (aside_length!=0 && Debug>1)
+	if (len != 0 && Debug>1)
 		fprintf(stderr,"Restoring %d items to fakestack(%d)\n",
-			aside_length,stackheight);
+			len,stackheight);
 #endif
-	for (i=0;i<aside_length;i++)
-		fakestack[stackheight++] = aside[i];
-	aside_length= -1 ;
+	for (i=0;i<len;i++)
+		fakestack[stackheight++] = aside[aside_top + i];
 }
 
 #ifdef MAXSPLIT
@@ -533,12 +534,12 @@ int split(token_p tp, int *ip, int ply, int toplevel) {
 	return(0);
 found:
 	assert(stackheight+cp->c2_nsplit-1<MAXFSTACK);
-	save_stack(tp);
+	diff = save_stack(tp);
 	tpl = tokpatlen;
 	tokpatlen = 1;
 	codegen(&coderules[cp->c2_codep],ply,toplevel,MAXINT,0);
 	tokpatlen = tpl;
-	rest_stack();
+	rest_stack(diff);
 	return(cp->c2_nsplit);
 }
 #endif /* MAXSPLIT */
@@ -546,13 +547,14 @@ found:
 unsigned docoerc(token_p tp, c3_p cp, int ply, int toplevel, int forced) {
 	unsigned cost;
 	int tpl;        /* saved tokpatlen */
+	int saved;
 
-	save_stack(tp) ;
+	saved = save_stack(tp) ;
 	tpl = tokpatlen;
 	tokpatlen = 1;
 	cost = codegen(&coderules[cp->c3_codep],ply,toplevel,MAXINT,forced);
 	tokpatlen = tpl;
-	rest_stack() ;
+	rest_stack(saved) ;
 	nallreg = 0;
 	return(cost);
 }

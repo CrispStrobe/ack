@@ -14,8 +14,8 @@
 	nop
 
 	lui at, ha16[.fs_100000000]
-	ldc1 f30, lo16[.fs_100000000] (at)
-	add.d f0, f0, f30
+	lwc1 f30, lo16[.fs_100000000] (at)
+	add.s f0, f0, f30
 nonnegative:
 	jr ra
 	nop

@@ -241,6 +241,23 @@ static struct hreg* find_through_reg(struct vreg* vreg)
     return NULL;
 }
 
+static struct hreg* find_unstacked_through_reg(struct vreg* vreg)
+{
+    int i;
+
+    for (i=0; i<hregs.count; i++)
+    {
+        struct hreg* hreg = hregs.item[i];
+        if (!hreg->is_stacked && constraints_match(hreg, vreg) &&
+            allocatable_through(hreg, vreg))
+        {
+            return hreg;
+        }
+    }
+
+    return NULL;
+}
+
 static void add_input_register(struct vreg* vreg, struct hreg* hreg)
 {
     int i;
@@ -261,16 +278,27 @@ static void add_input_register(struct vreg* vreg, struct hreg* hreg)
              * means we need an output register too... which we might not be
              * able to allocate. */
 
+            struct hreg* existing = pmap_findright(current_ins, vreg);
+            if (existing && !existing->is_stacked && constraints_match(existing, vreg))
+                return;
+
             if (array_contains(&current_hop->throughs, vreg))
             {
                 struct hreg* src = hreg;
-                hreg = find_through_reg(vreg);
-                assert(hreg);
+                hreg = find_unstacked_through_reg(vreg);
+                if (hreg)
+                {
+                    pmap_remove(current_ins, src, vreg);
+                    pmap_remove(current_outs, src, vreg);
+                    pmap_add(current_ins, hreg, vreg);
+                    pmap_add(current_outs, hreg, vreg);
+                    return;
+                }
+                /* No uncorrupted hardware through register is free; keep vreg
+                 * in its stack slot in current_outs and load it into a normal
+                 * input register for this instruction. */
                 pmap_remove(current_ins, src, vreg);
-                pmap_remove(current_outs, src, vreg);
-                pmap_add(current_ins, hreg, vreg);
-                pmap_add(current_outs, hreg, vreg);
-                return;
+                hreg = NULL;
             }
             else
             {
