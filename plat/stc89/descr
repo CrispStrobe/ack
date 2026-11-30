@@ -17,7 +17,7 @@ var xa=2
 var ARCH=i51
 var PLATFORM=stc89
 # Pascal file buffers match PC_BUFLEN in include/ack/plat.h.
-var PC_PLAT_F=-B64
+var PC_PLAT_F=-B8
 var PLATFORMDIR={EM}/share/ack/{PLATFORM}
 var CPP_F=-D__unix -D__stc89
 # Code at 0; EM data in the 256 bytes of on-chip xdata from 0x0002.

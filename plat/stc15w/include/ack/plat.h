@@ -11,8 +11,9 @@
 #define ACKCONF_WANT_STDIO_FLOAT 0
 
 /* Pascal file buffers. The descr passes the same value to the Pascal
- * compiler as -B, so record and runtime agree. */
-#define PC_BUFLEN 64
+ * compiler as -B, so record and runtime agree. Eight bytes leave room for
+ * actual Pascal console calls on the 256-byte parts. */
+#define PC_BUFLEN 8
 
 #define BUFSIZ 64
 

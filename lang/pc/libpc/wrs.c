@@ -55,18 +55,6 @@ void _wrs(int len, char* s, struct file* f)
 {
 	if (len < 0)
 		_trp(EWIDTH);
-	_wss(len, len, s, f);
-}
-
-void _wsb(int w, int b, struct file* f)
-{
-	if (b)
-		_wss(w, 4, "true", f);
-	else
-		_wss(w, 5, "false", f);
-}
-
-void _wrb(int b, struct file* f)
-{
-	_wsb(5, b, f);
+	/* Equal width and length need no truncation or duplicate width check. */
+	_wstrin(len, len, s, f);
 }

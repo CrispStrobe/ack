@@ -60,6 +60,7 @@ for plat in PLATS:
             "./uwrite.c",
             "./wdw.c",
             "./wf.c",
+            "./wrb.c",
             "./wrc.c",
             "./wrf.c",
             "./wri.c",

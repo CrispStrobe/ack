@@ -15,6 +15,10 @@ import subprocess
 
 ROOT = Path(__file__).resolve().parents[1]
 CASES = [
+    ('c', 'c-arithmetic.c', '== 91', '== 90', 1, b''),
+    ('c', 'c-arrays.c', '== 55', '== 54', 1, b''),
+    ('pascal', 'pascal-arithmetic.p', '= 91', '= 90', 68, b''),
+    ('pascal', 'pascal-arrays.p', '= 55', '= 54', 68, b''),
     ('modula2', 'modula2-arithmetic.mod', '#91', '#90', 123, b''),
     ('modula2', 'modula2-arrays.mod', '#55', '#54', 125, b''),
     ('basic', 'basic-arithmetic.bas', '<>385', '<>384', 3, b''),
@@ -81,7 +85,12 @@ def main():
                         command=[str(runner),'-p',str(part),'-n','100000000',str(image)]
                         result=subprocess.run(command,input=b'',capture_output=True,timeout=30)
                         if negative:
-                            diagnostic=(f'LINE 0:ERROR {trap}\n'.encode()+b'\xff') if language=='basic' else (f': error number {trap}\n'.encode()+bytes([trap+1]))
+                            if language == 'c':
+                                diagnostic = bytes([trap])
+                            elif language == 'basic':
+                                diagnostic = f'LINE 0:ERROR {trap}\n'.encode() + b'\xff'
+                            else:
+                                diagnostic = f': error number {trap}\n'.encode() + bytes([trap+1])
                             expected=prefix+diagnostic
                         else:
                             expected=prefix+b'\0' 
