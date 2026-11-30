@@ -1,0 +1,65 @@
+{
+  "schemaVersion": 1,
+  "repository": "CrispStrobe/ack",
+  "date": "2026-11-30",
+  "main": "30110b0266a91a2adfc8bb8148acf14ca53abad9",
+  "default": "30110b0266a91a2adfc8bb8148acf14ca53abad9",
+  "master": null,
+  "previousSession": "9d1c6e59f2e369ddc60d1566becc5bec78752673",
+  "recentMergedPullRequests": [
+    {
+      "number": 40,
+      "merge": "59aadccfa1cf4948e163c0474607e743c8e5cf6c",
+      "scope": "Small emvm language runtimes"
+    },
+    {
+      "number": 41,
+      "merge": "30110b0266a91a2adfc8bb8148acf14ca53abad9",
+      "scope": "Native i51 backend and STC12/STC15 platforms"
+    }
+  ],
+  "incorporatedPendingPullRequest": {
+    "number": 42,
+    "head": "044d0e9c59dd42da5b935fb9694b85d70d033531",
+    "scope": "SFR access, interrupts, part data",
+    "integration": "1e97b9cc9c8bdadae5545651d2b54890f951b667",
+    "qualification": "pending at initial integration; no main promotion claimed"
+  },
+  "branchInventory": {
+    "total": 84,
+    "historicalPreserved": 62,
+    "primary": 2,
+    "forkDevelopment": 20,
+    "forkDevelopmentContainedInMain": 18,
+    "obsoleteDocumentationBranch": {
+      "branch": "codex/repair-closeout-20261129",
+      "head": "63066c8ebaef235f76c68a2768ee3a24f8bebffa",
+      "disposition": "Reviewed; content incorporated or superseded. Do not reintroduce obsolete qualification wording."
+    }
+  },
+  "delivery": {
+    "branch": "codex/wasm-languages-20261130",
+    "required": "Qualify exact reviewed source, merge after applicable checks pass, fast-forward compatibility default without rewriting history",
+    "nativeAutoMergeEnabledAtStart": false
+  },
+  "scope": {
+    "languages": [
+      "c",
+      "pascal",
+      "modula2",
+      "basic"
+    ],
+    "target": "cpm",
+    "optimizations": [
+      0,
+      1
+    ],
+    "oracles": [
+      "Native artifact bytes",
+      "CP/M expected output",
+      "Node worker contract",
+      "Browser worker contract",
+      "Application embedding"
+    ]
+  }
+}

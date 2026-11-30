@@ -1,4 +1,4 @@
-/* Internal worker runtime. The ACK C driver owns stage selection and flags. */
+/* Internal worker runtime. The ACK driver owns stage selection and flags. */
 const MAX_DIAGNOSTIC_BYTES = 64 * 1024;
 const MAX_ARTIFACT_BYTES = 64 * 1024;
 const MAX_STAGES = 256;
@@ -98,6 +98,11 @@ export async function runCompilation(base, request, onProgress = () => {}) {
   const manifest = await readJSON(new URL('manifest.json', baseURL));
   if (manifest.schemaVersion !== 1 || !manifest.driver || !manifest.stages) {
     throw new Error('Unsupported compiler package manifest');
+  }
+  if (!Array.isArray(manifest.capabilities?.languages) ||
+      !manifest.capabilities.languages.includes(request.language)) {
+    throw Object.assign(new Error(`Compiler package does not support ${request.language}`),
+      { name: 'CompileError', code: 'UNSUPPORTED_LANGUAGE', language: request.language });
   }
   const [driverExecutable, stagePairs, filesystem] = await Promise.all([
     loadExecutable(manifest.driver, baseURL),
@@ -206,7 +211,8 @@ export async function runCompilation(base, request, onProgress = () => {}) {
   }
   const decode = bytes => new TextDecoder().decode(new Uint8Array(bytes));
   const result = {
-    filename: request.output, exitCode, stdout: decode(stdout), stderr: decode(stderr),
+    language: request.language, filename: request.output,
+    exitCode, stdout: decode(stdout), stderr: decode(stderr),
     stages, elapsedMs: performance.now() - started,
   };
   result.diagnostics = result.stdout + result.stderr +
