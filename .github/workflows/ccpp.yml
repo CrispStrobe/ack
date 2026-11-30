@@ -78,6 +78,17 @@ jobs:
         python3 scripts/test-pascal-writes.py --staging .obj/staging --emu8051-run .obj/emu8051-run --output .obj/pascal-writes
     - name: Check MCG conversion classes against independent IEEE values
       run: python3 scripts/test-mcg-conversions.py --staging .obj/staging --output .obj/mcg-conversions
+    - name: Check Pascal division boundaries in checked EM and four Linux targets
+      run: |
+        make +em-interpreter
+        python3 scripts/test-pascal-division.py --staging .obj/staging --em-interpreter .obj/staging/lib/ack/em_int --output .obj/pascal-division
+    - name: Preserve Pascal division boundary receipts
+      if: always()
+      uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+      with:
+        name: ack-pascal-division-${{ github.sha }}
+        path: .obj/pascal-division/
+        if-no-files-found: warn
     - name: Check MIPS decomposition, masks and instruction encodings
       run: python3 scripts/test-mips-frexp.py --staging .obj/staging --output .obj/mips-frexp
     - name: Execute restored Fortran and Occam language runtimes

@@ -102,7 +102,8 @@ def main():
     staging = args.staging.resolve() if args.staging else None
     env = os.environ | ({'ACKDIR': str(staging)} if staging else {})
     sources = [ROOT / 'tests/pascal-division/helpers.c',
-               ROOT / 'tests/pascal-division/checked.e', Path(__file__), args.runtime_source.resolve()]
+               ROOT / 'tests/pascal-division/checked.e', ROOT / 'tests/pascal-division/division.p',
+               Path(__file__), args.runtime_source.resolve()]
     report = {'sourceRevision': subprocess.check_output(['git', 'rev-parse', 'HEAD'], cwd=ROOT, text=True).strip(),
         'sourceDirty': bool(subprocess.check_output(['git', 'status', '--porcelain', '--untracked-files=no'], cwd=ROOT)),
         'sources': {str(p): sha(p) for p in sources},
@@ -135,7 +136,7 @@ def main():
                     if target.startswith('em'):
                         command.insert(3, '-+t')
                 compiled = run(command, directory, env)
-                row = {'target': target, 'optimization': optimization, 'negativeControl': negative,
+                row = {'target': target, 'fixture': 'helpers', 'optimization': optimization, 'negativeControl': negative,
                     'vectorsSha256': sha(directory / 'vectors.h'), 'compile': compiled, 'passed': False}
                 if compiled['exitCode'] == 0:
                     if target.startswith('em'):
@@ -157,6 +158,51 @@ def main():
                 print(directory.name, 'passed' if row['passed'] else 'FAILED', flush=True)
                 if not row['passed']:
                     print(json.dumps(row), flush=True)
+        if target != 'host':
+            for optimization in (0, 1):
+                for negative in (False, True):
+                    directory = output / f'{target}-pascal-O{optimization}-negative{int(negative)}'
+                    directory.mkdir(exist_ok=True)
+                    source = (ROOT / 'tests/pascal-division/division.p').read_text()
+                    if negative:
+                        if source.count('= -202') != 1:
+                            raise ValueError('negative-control replacement is not unique')
+                        source = source.replace('= -202', '= -201')
+                    (directory / 'main.p').write_text(source)
+                    (directory / 'runtime.c').write_bytes(args.runtime_source.read_bytes())
+                    image = directory / 'program.bin'
+                    command = [staging / 'bin/ack', '-m' + target, '-O' + str(optimization),
+                        '--d', *includes, 'main.p', 'runtime.c', '-o', image]
+                    if target.startswith('em'):
+                        command.insert(3, '-+t')
+                    compiled = run(command, directory, env)
+                    row = {'target': target, 'fixture': 'pascal', 'optimization': optimization,
+                        'negativeControl': negative, 'sourceSha256': sha(directory / 'main.p'),
+                        'compile': compiled, 'passed': False}
+                    if compiled['exitCode'] == 0:
+                        executed = run([runner, image], directory, env)
+                        expected = b'' if negative else b'Pascal division: passed\n'
+                        # MIPS has no FIL lowering and Pascal's startup keeps
+                        # argv[0] as its diagnostic filename on that backend.
+                        filename = str(image) if target == 'linuxmips' else 'main.p'
+                        diagnostic = (filename + ', 5: assertion failed\n').encode() if negative else b''
+                        row.update(artifactSha256=sha(image), run=executed,
+                            expectedStdoutHex=expected.hex(), expectedStderrHex=diagnostic.hex(),
+                            runnerSha256=sha(runner),
+                            passed=executed['exitCode'] == (69 if negative else 0)
+                            and executed['stdoutHex'] == expected.hex()
+                            and executed['stderrHex'] == diagnostic.hex())
+                        log = directory / 'int.mess'
+                        if log.exists():
+                            row['interpreterMessages'] = log.read_text()
+                        if target.startswith('em'):
+                            row['emHeaderFlags'] = int.from_bytes(image.read_bytes()[2:4], 'little')
+                            row['passed'] &= bool(row['emHeaderFlags'] & 1)
+                    report['cases'].append(row)
+                    save()
+                    print(directory.name, 'passed' if row['passed'] else 'FAILED', flush=True)
+                    if not row['passed']:
+                        print(json.dumps(row), flush=True)
     report['passed'] = all(row['passed'] for row in report['cases'])
     save()
     return 0 if report['passed'] else 1
