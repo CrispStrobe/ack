@@ -859,6 +859,7 @@ static int is_leaf(size_t from, size_t to, arith nlocals)
 		{
 			case op_cal: case op_cai: case op_lal: case op_lxl: case op_lxa:
 			case op_lpb: case op_dch: case op_lor: case op_str: case op_gto:
+			case op_rtt: /* a trap handler returns by unwinding its frame */
 			case op_lil: case op_sil: case op_ldl: case op_sdl:
 				return 0;
 			case op_ret:
