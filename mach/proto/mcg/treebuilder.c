@@ -3,7 +3,7 @@
 static struct basicblock* current_bb;
 
 static int stackptr;
-static struct ir* stack[64];
+static struct ir* stack[512];
 
 struct jumptable
 {
@@ -1767,6 +1767,16 @@ void tb_procedure(void)
         generate_tree(current_proc->blocks.item[i]);
 }
 
+static struct basicblock* parse_case_target(struct em* em)
+{
+	if (em->opcode == op_bra && em->paramtype == PARAM_BVALUE)
+		return em->u.bvalue.left;
+	if (em->opcode == op_loc && em->paramtype == PARAM_IVALUE && em->u.ivalue == 0)
+		return NULL;
+	fatal("invalid target in csa/csb descriptor");
+	return NULL;
+}
+
 static void parse_csa(struct basicblock* data_bb, struct jumptable* table)
 {
 	struct em* em;
@@ -1776,12 +1786,10 @@ static void parse_csa(struct basicblock* data_bb, struct jumptable* table)
 
 	assert(data_bb->ems.count >= 3);
 
-	/* Default target */
+	/* Default target (0 means trap ECASE) */
 
 	em = data_bb->ems.item[0];
-	assert(em->opcode == op_bra);
-	assert(em->paramtype == PARAM_BVALUE);
-	table->defaulttarget = em->u.bvalue.left;
+	table->defaulttarget = parse_case_target(em);
 
 	/* Lower bound */
 
@@ -1805,11 +1813,9 @@ static void parse_csa(struct basicblock* data_bb, struct jumptable* table)
 		struct basicblock* target;
 
 		em = data_bb->ems.item[3 + i];
-		assert(em->opcode == op_bra);
-		assert(em->paramtype == PARAM_BVALUE);
-		target = em->u.bvalue.left;
-
-		imap_put(&table->targets, lowerbound+i, target);
+		target = parse_case_target(em);
+		if (target)
+			imap_put(&table->targets, lowerbound+i, target);
 	}
 }
 
@@ -1821,12 +1827,10 @@ static void parse_csb(struct basicblock* data_bb, struct jumptable* table)
 
 	assert(data_bb->ems.count >= 2);
 
-	/* Default target */
+	/* Default target (0 means trap ECASE) */
 
 	em = data_bb->ems.item[0];
-	assert(em->opcode == op_bra);
-	assert(em->paramtype == PARAM_BVALUE);
-	table->defaulttarget = em->u.bvalue.left;
+	table->defaulttarget = parse_case_target(em);
 
 	/* Number of targets */
 
@@ -1849,11 +1853,9 @@ static void parse_csb(struct basicblock* data_bb, struct jumptable* table)
 		value = em->u.ivalue;
 
 		em = data_bb->ems.item[3 + i*2];
-		assert(em->opcode == op_bra);
-		assert(em->paramtype == PARAM_BVALUE);
-		target = em->u.bvalue.left;
-
-		imap_put(&table->targets, value, target);
+		target = parse_case_target(em);
+		if (target)
+			imap_put(&table->targets, value, target);
 	}
 }
 
@@ -1888,12 +1890,31 @@ static void emit_jumptable(struct ir* targetvalue, struct jumptable* jumptable)
 		current_bb = nextblock;
 	}
 
-	appendir(
-		new_ir1(
-			IR_JUMP, 0,
-			new_bbir(jumptable->defaulttarget)
-		)
-	);
+	if (jumptable->defaulttarget)
+	{
+		appendir(
+			new_ir1(
+				IR_JUMP, 0,
+				new_bbir(jumptable->defaulttarget)
+			)
+		);
+	}
+	else
+	{
+		helper_function(".trap_ecase");
+		if (!current_proc->exit)
+		{
+			current_proc->exit = bb_get(NULL);
+			array_append(&current_proc->blocks, current_proc->exit);
+			array_append(&current_proc->exit->irs, new_ir0(IR_RET, 0));
+		}
+		appendir(
+			new_ir1(
+				IR_JUMP, 0,
+				new_bbir(current_proc->exit)
+			)
+		);
+	}
 }
 
 /* vim: set sw=4 ts=4 expandtab : */

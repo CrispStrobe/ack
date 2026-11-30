@@ -110,11 +110,21 @@ void datatable(void)
 {
 	List *l;
 	int line=0;
+	const char *p = dattext ? dattext : "";
+	size_t rem = datlen + 1;
 
 	/* called at end to generate the DATA text and its seek table */
 	C_exa_dnam("_datatext");
 	C_df_dnam("_datatext");
-	C_rom_scon(dattext ? dattext : "", (arith)(datlen + 1));
+	/* Emit in bounded chunks so legacy code generators such as pdpv7/cg
+	 * do not overflow their string buffer on large DATA blocks. */
+	while (rem > 0)
+	{
+		size_t chunk = rem > 120 ? 120 : rem;
+		C_rom_scon((char *)p, (arith)chunk);
+		p += chunk;
+		rem -= chunk;
+	}
 	C_exa_dnam("_seektab");
 	C_df_dnam("_seektab");       /* VRAAGTEKEN */
 	l= datalist;
