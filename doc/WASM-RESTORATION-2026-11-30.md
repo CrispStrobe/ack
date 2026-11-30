@@ -150,7 +150,9 @@ Runtime scope is explicit:
   integer limits. Further execution tests identified and repaired the FEF stack
   layout, low/high word order, EXT/INS field encoding, wide AND masks and the
   single-precision instruction selection. The final component route passes all
-  18 Linux MIPS Fortran runtime cells; the combined package reruns them.
+  18 Linux MIPS Fortran runtime cells; the combined package reruns them. The
+  [MIPS report](MIPS-FORTRAN-RUNTIME-2026-11-30.md) retains the original failures,
+  independent numerical/encoding controls and deliberately false expectations.
 
 ## Occam: a real Linux i386 route
 

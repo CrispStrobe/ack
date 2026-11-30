@@ -318,7 +318,7 @@ async def qualify(args, references, inventory, report):
 
                 require(not forbidden, "page requested something other than local static assets: " + repr(forbidden))
                 require(not page_errors, "page raised an unhandled error: " + repr(page_errors))
-                require(len(workers) >= 9 and all(url == PACKAGE + "worker.mjs" for url in workers),
+                require(len(workers) >= len(LANGUAGES) + 5 and all(url == PACKAGE + "worker.mjs" for url in workers),
                         "editor jobs did not use isolated workers from the nested package path")
                 require(any(item["url"].endswith(".wasm") for item in requests), "no compiler Wasm assets were requested")
                 report["workers"]["count"] = len(workers)
