@@ -1,7 +1,7 @@
 {
   "schemaVersion": 1,
   "scope": "Retained remote Wasm qualification, native host gates, downloaded-artifact checks, source mappings, regression controls, and complete compressed job logs. Original local evidence remains in the parent audit directory.",
-  "phase": "documentation-checkpoint-before-closing-content-record",
+  "phase": "complete-closeout-evidence",
   "selfExcluded": true,
   "files": [
     {
@@ -58,6 +58,11 @@
       "path": "build-receipt.json",
       "bytes": 353993,
       "sha256": "36edd615d6c302fb6368e6874a40211743d787dd0d2caf1c0c0b00937e7266c4"
+    },
+    {
+      "path": "closing-content-identity.json",
+      "bytes": 2552,
+      "sha256": "f9bbb64f7751851066b2a8be2aba180baf44221e4068ea2b5550d6a7ea327eb6"
     },
     {
       "path": "failed-wasm-b967ff30.json",
@@ -160,6 +165,11 @@
       "path": "package-manifest.json",
       "bytes": 16406,
       "sha256": "54afb2fe8653ecddddf1e6880eee61eda820f1911121d2e7f4bdad5f700cc0f4"
+    },
+    {
+      "path": "publication-docs-checkpoint.json",
+      "bytes": 28368,
+      "sha256": "0c0071c1e9cd34df8887bf65ea6ccab72e2ee258a5b09296d2e7135cf9bc478e"
     },
     {
       "path": "publication-identity.json",
