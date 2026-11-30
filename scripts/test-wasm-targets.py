@@ -84,6 +84,17 @@ def fixtures():
             'source': {'path': path.relative_to(ROOT).as_posix(), 'sha256': sha256(path)},
             'scope': 'Restored Occam frontend and coroutine runtime on four Linux targets; channels fixture '
                      'checks arithmetic, nested PAR, replicated ALT and byte/word channel transfers.'})
+    for name, entrypoint, expected in (
+            ('hello', 'main.8', 'ACK Algol 68\n'),
+            ('runtime', 'main.a68', 'Algol 68 runtime: 18 checks, 0 failures\n')):
+        path = ROOT / 'tests/a68-bootstrap' / (name + '.8')
+        result.append({'id': 'algol68-' + name, 'language': 'algol68', 'profile': 'console',
+            'files': {entrypoint: path.read_text()}, 'entrypoints': [entrypoint],
+            'expectedOutput': 'STARTING ...\n' + expected
+                + '\n ... AND YET ANOTHER ALGOL68 PROGRAM RUNS TO COMPLETION\n',
+            'source': {'path': path.relative_to(ROOT).as_posix(), 'sha256': sha256(path)},
+            'scope': 'Real Algol 68S compiler image and runtime, including arrays, recursive procedures, '
+                     'strings, integer arithmetic and binary64 operations. Both native source suffixes are checked.'})
     return result
 
 
@@ -166,6 +177,10 @@ def runner_catalog(args, targets):
             if target in catalog:
                 catalog[target] = {'status': 'available', 'kind': 'ack-emvm', 'command': [str(args.emvm)],
                     'sha256': sha256(args.emvm), 'normalizeCRLF': False}
+    if args.em_int and 'em44' in catalog:
+        require(args.em_int.is_file() and os.access(args.em_int, os.X_OK), 'requested checked EM interpreter missing')
+        catalog['em44'] = {'status': 'available', 'kind': 'ack-em-interpreter', 'command': [str(args.em_int)],
+            'sha256': sha256(args.em_int), 'normalizeCRLF': False, 'diagnosticLog': 'int.mess'}
     if args.i51_emu:
         require(args.i51_emu.is_file() and os.access(args.i51_emu, os.X_OK), 'requested i51 runner missing')
         for target, part in (('stc12', 0), ('stc15', 1), ('stc89', 2), ('stc15w', 3)):
@@ -186,6 +201,9 @@ def execute_artifact(artifact, fixture, runner, args):
         return {'status': 'not-run', 'reason': 'This CPU gate qualifies the integer profile; console/runtime suites are separate.'}
     artifact.chmod(artifact.stat().st_mode | 0o100)
     command = [*runner['command'], str(artifact)]
+    diagnostic_log = artifact.parent / runner['diagnosticLog'] if runner.get('diagnosticLog') else None
+    if diagnostic_log:
+        diagnostic_log.unlink(missing_ok=True)
     try:
         result = BASE.command(command, artifact.parent, args.timeout)
     except OSError as error:
@@ -196,6 +214,15 @@ def execute_artifact(artifact, fixture, runner, args):
     result['normalizedOutput'] = actual
     result['status'] = 'passed' if (not result['timedOut'] and result['exitCode'] == 0
         and actual == expected and result['stderr'] == '') else 'failed'
+    if diagnostic_log:
+        if diagnostic_log.is_file():
+            result['interpreterLog'] = artifact_record(diagnostic_log, args)
+            text = diagnostic_log.read_text(errors='replace')
+            result['interpreterWarnings'] = [int(value) for value in re.findall(r'^\(Warning (\d+),', text, re.MULTILINE)]
+            result['interpreterTrapWarnings'] = text.count('(Warning): Trap occurred')
+        else:
+            result['status'] = 'failed'
+            result['error'] = 'checked EM interpreter did not retain its diagnostic log'
     return result
 
 
@@ -370,6 +397,7 @@ def main():
     parser.add_argument('--native-ack', type=Path, default=ROOT / '.obj/wasm/native/staging/bin/ack')
     parser.add_argument('--emu', type=Path, default=ROOT / '.obj/wasm/native/plat/cpm/emu/+emu/emu')
     parser.add_argument('--emvm', type=Path, help='also require execution of em22/emvm with this native EM runner')
+    parser.add_argument('--em-int', type=Path, help='also require em44 execution with the full checked EM interpreter')
     parser.add_argument('--i51-emu', type=Path, help='also require integer-profile execution on four STC parts')
     parser.add_argument('--output', type=Path, default=ROOT / '.obj/wasm/targets-check')
     parser.add_argument('--targets', nargs='+', help='explicitly scoped subset; default checks every advertised target')
@@ -380,7 +408,7 @@ def main():
     args = parser.parse_args()
     if not math.isfinite(args.timeout) or not 0 < args.timeout <= 300:
         parser.error('--timeout must be finite and between 0 and 300 seconds')
-    for attribute in ('package', 'native_ack', 'emu', 'output', 'emvm', 'i51_emu', 'executable'):
+    for attribute in ('package', 'native_ack', 'emu', 'output', 'emvm', 'em_int', 'i51_emu', 'executable'):
         if getattr(args, attribute) is not None:
             setattr(args, attribute, getattr(args, attribute).resolve())
     if not args.native_ack.is_file() or not os.access(args.native_ack, os.X_OK):
