@@ -81,7 +81,7 @@ async function populate(cleanupOnFailure) {
     const bytes = await response.arrayBuffer();
     require(bytes.byteLength <= 1024 * 1024 && await digest(bytes) === version,
       'Compiler package changed during offline installation; retry');
-    const {manifest, total} = parseManifest(bytes);
+    const {manifest} = parseManifest(bytes);
     existing = await caches.has(cacheName);
     const cache = await caches.open(cacheName);
     opened = true;
@@ -102,9 +102,10 @@ async function populate(cleanupOnFailure) {
     // The manifest is the completion record and is committed only after every
     // required file has passed its length/hash checks and its cache write.
     await cache.put(manifestURL, responseFor(bytes, response));
-    manifestPromise = Promise.resolve({manifest, total});
-    return {state: 'ready', manifestSha256: version, files: manifest.files.length + 1,
-      bytes: total, scope: baseURL.href};
+    // A resolved write is not enough: reopen the named cache and verify its
+    // completion record and all bytes before installation or repair succeeds.
+    // Keep this await inside the try so failed readback follows the same cleanup.
+    return await status();
   } catch (error) {
     // A browser may notice a changed worker script before the server's
     // manifest is updated. That failed install can share the active version's

@@ -155,7 +155,13 @@ native CI and delivery status.
 
 ## Download and embed the compiler package
 
-For the current four-language package, open the successful
+For the offline editor package, use the source-qualified artifact linked from
+[PR #55](https://github.com/CrispStrobe/ack/pull/55), or build the current branch
+with the instructions below. Its 39-file package includes the four offline
+editor/installer assets. The historical 35-file online package below retains
+its separate source identity.
+
+For that earlier four-language package, open the successful
 [Wasm workflow run](https://github.com/CrispStrobe/ack/actions/runs/46453096033)
 and download `ack-wasm-cpm-92e02dc9ebf543ce99da16be6b301eb18b668cb1` from its
 Artifacts section. Extract the outer Actions archive, then extract its inner

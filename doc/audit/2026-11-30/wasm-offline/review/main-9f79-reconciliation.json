@@ -1,0 +1,21 @@
+{
+  "ours": "1d4eb6babd9c23c26f0200a316b3a9c58e7c48a1",
+  "main": "9f79aabb873cb59cd3f0ee70514b2571cf191e98",
+  "mergeBases": [
+    "86402bb1b95f0b4eb6b3b8aea4871e99e031c1f7",
+    "940fd1167c8828f4fcb72664d81601b5be4871a9"
+  ],
+  "rawMergeTreeExitCode": 1,
+  "rawMergeTree": "621ad2823dc02d1c85f77bc2ba8ba3fbebe904e1",
+  "conflictPaths": [
+    ".github/workflows/ccpp.yml"
+  ],
+  "resolution": "Keep our existing ccpp.yml blink working-directory fix. Main adds the equivalent fix in a shorter form; all other merged content is already present.",
+  "oursTree": "2af22ddc76ad225834ad6b31731ee77d26545b6b",
+  "resolvedTree": "2af22ddc76ad225834ad6b31731ee77d26545b6b",
+  "ancestryOnlyAfterExplicitEquivalentConflictResolution": true,
+  "additionalPR49ContentSincePreviouslyIntegratedHead": [
+    ".github/workflows/ccpp.yml"
+  ],
+  "pr49CurrentHead": "5426880eb74a3906d7e69dae376c5ab7a1863138"
+}
