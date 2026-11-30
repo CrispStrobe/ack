@@ -1,0 +1,32 @@
+Bench examples for the i51 platforms
+====================================
+
+Two small programs to take a platform to evidence level 5 (doc/I51-PLAN.md):
+on real silicon, with the result written down. Both are checked in the
+emulator in CI (scripts/i51-examples.py) before anyone flashes them.
+
+  blink.c   toggles P1.0 about every 0.5 s (DELAY=16000 at 11.0592 MHz)
+  hello.c   prints "hello from ACK on the 8051", then "tick 0", "tick 1",
+            ... on UART1 at 9600 baud, 8N1
+
+Build (STC12C5A60S2; use -mstc15 for the STC15F2K60S2):
+
+  ack -mstc12 -O -o blink.ihx mach/i51/examples/blink.c
+  ack -mstc12 -O -o hello.ihx mach/i51/examples/hello.c
+
+Flash with stcgal over the same USB-serial adapter (the chip powers up in
+its bootloader; power-cycle when stcgal waits for it). The image is plain
+Intel HEX from address 0, which stcgal and stc-compiler's WebSerial
+flasher read unchanged (scripts/test-i51-hex-loaders.py):
+
+  stcgal -P stc12 -p /dev/ttyUSB0 blink.ihx
+
+Then:
+
+  blink   an LED (with a resistor) from P1.0 to VCC or GND changes state
+          about twice a second
+  hello   a terminal at 9600 8N1 on the adapter shows the greeting, then
+          one "tick" line about every 0.1 s, counting up
+
+Record the result (part, board, crystal, adapter, image hash, what was
+observed) in the lab's verification ledger, as for SDCC-built images.
