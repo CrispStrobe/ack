@@ -1,0 +1,68 @@
+{
+  "schemaVersion": 1,
+  "status": "passed",
+  "sourceRevision": "b77ff7ced4ed50523756b472a093e9db73615672",
+  "sourceGitTree": "8a82daf886326204571ad21969e05f7dbba52861",
+  "providerArchives": [
+    {
+      "artifactId": 15372227236,
+      "name": "z80bench-parity-b77ff7ced4ed50523756b472a093e9db73615672",
+      "bytes": 1072,
+      "sha256": "3f782c10228a47de5a9057576b2fd235dbd78b16c130af04b01f76cd8186875c",
+      "providerDigestMatches": true,
+      "crc": "passed",
+      "entries": 1,
+      "runId": 46405676562
+    },
+    {
+      "artifactId": 15372122489,
+      "name": "ack-package-check-b77ff7ced4ed50523756b472a093e9db73615672",
+      "bytes": 18423,
+      "sha256": "3242855565409b5e25fb5de06e4cfc6e238261994b2623247b67dbe041a750bc",
+      "providerDigestMatches": true,
+      "crc": "passed",
+      "entries": 51,
+      "runId": 46405676562
+    },
+    {
+      "artifactId": 15372067465,
+      "name": "ack-linux-b77ff7ced4ed50523756b472a093e9db73615672",
+      "bytes": 9815714,
+      "sha256": "8087c503c853548810645623cca89b603c740ec782105ed1310123fa95312357",
+      "providerDigestMatches": true,
+      "crc": "passed",
+      "entries": 3,
+      "runId": 46405676562
+    }
+  ],
+  "linuxPackage": {
+    "archive": {
+      "filename": "ack-b77ff7ced4ed50523756b472a093e9db73615672-linux-x86_64.tar.gz",
+      "bytes": 9847155,
+      "sha256": "73c2d3601e55c6ffdfc6d0c36f6be81705d18ea11ac780843de0521a23bc813e"
+    },
+    "manifestSha256": "61a81a24eafb4e90618626d5b0db346e70c8f1b00e5bef9d05c2553b94f70499",
+    "checksumFileVerified": true,
+    "installedFileInventory": {
+      "fileCount": 520,
+      "sha256": "8adcc89729a0cf9e9d9eac6a58ef209b37982e2f1f5e61bc4778a663cf11a263"
+    },
+    "installedFileInventoryMatchesQualification": true
+  },
+  "relocatedPackageQualification": {
+    "checks": 32,
+    "successfulLinks": 32,
+    "executedOutputChecked": 16,
+    "stagingHidden": true,
+    "stagingRestored": true,
+    "summarySha256": "1cc173d96e0b081ba48f1e20dd3e0904a7a3f9b58ee6b8328d0937d052d5878a"
+  },
+  "z80Parity": {
+    "fixtures": 5,
+    "ack8080Passes": 5,
+    "ackZ80Passes": 5,
+    "sdccZ80Passes": 2,
+    "summarySha256": "947552a26f9b43d43349db9fed4019c40a81ee5b5d2aa67f598f48826ac279f3"
+  },
+  "scope": "Downloaded provider/inner archive checksums and CRCs, full Linux installation inventory compared with CI relocation qualification, and receipt/fixture cross-checks. Native package programs and Z80 fixtures were not re-executed locally."
+}

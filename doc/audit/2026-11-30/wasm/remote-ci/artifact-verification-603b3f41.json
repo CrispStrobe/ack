@@ -1,0 +1,1786 @@
+{
+  "schemaVersion": 2,
+  "status": "passed",
+  "repositoryRoot": "/workspace/scratch/bab08c7d4173/ack",
+  "downloadedDirectory": "/workspace/scratch/bab08c7d4173/ack/.obj/wasm/remote-ci/wasm-ci-603b3f41",
+  "invocation": [
+    "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/bin/python3",
+    "/workspace/scratch/bab08c7d4173/ack/.obj/wasm/remote-ci/verify-downloaded-artifact-603b3f41.py",
+    "--root",
+    "/workspace/scratch/bab08c7d4173/ack",
+    "--copy-package",
+    "/workspace/scratch/bab08c7d4173/ack-wasm-cpm-603b3f41.zip"
+  ],
+  "scope": "Downloaded distribution/receipt verification and independent local execution of the 21 downloaded target artifacts; no hosted compiler rerun.",
+  "artifactProvider": {
+    "repository": "CrispStrobe/ack",
+    "runId": 46413249499,
+    "jobId": 141829323383,
+    "artifactId": 15375058943,
+    "apiDigestReportedByParent": "sha256:09a9ad6172648a65ccfe0b91eadf10ec6df02711588bcadbdfcca0a16c2b6a2f"
+  },
+  "verifier": {
+    "path": ".obj/wasm/remote-ci/verify-downloaded-artifact-603b3f41.py",
+    "bytes": 28281,
+    "sha256": "af87028d7d52dd08b5085884f333898b82eb6e86a4fb7759f4f2719f6de4f8b6"
+  },
+  "providerArchive": {
+    "archive": {
+      "path": ".obj/wasm/remote-ci/ack-wasm-ci-603b3f41.zip",
+      "bytes": 1397515,
+      "sha256": "09a9ad6172648a65ccfe0b91eadf10ec6df02711588bcadbdfcca0a16c2b6a2f"
+    },
+    "entryCount": 94,
+    "crc": "passed",
+    "safeUniqueNames": true,
+    "extractedByteIdentity": true,
+    "normalizedContainer": false,
+    "files": [
+      {
+        "path": "wasm/ack-wasm-cpm.zip",
+        "bytes": 600043,
+        "sha256": "5dbf0033ef84e021c83a102df089ca4f044cadca058da7cc7f49c85329072bdf"
+      },
+      {
+        "path": "wasm/package/ACK-Copyright.txt",
+        "bytes": 1649,
+        "sha256": "9cd72a06dabcb75ce3a80d255ba37c507d43fa781e84780467e5c0b7d57eab02"
+      },
+      {
+        "path": "wasm/build-receipt.json",
+        "bytes": 353993,
+        "sha256": "f8aa8dfa3aa0f41a2f29e3f4fec1c6993738e359646a7a50dc46301d61f229a1"
+      },
+      {
+        "path": "wasm/package/Emscripten-LICENSE.txt",
+        "bytes": 5093,
+        "sha256": "620a78084fc7ca97c0b5dea9abf891f3ffcadfdbf305276f099c9c4e12fc1d86"
+      },
+      {
+        "path": "wasm/package/ack-driver.mjs",
+        "bytes": 67207,
+        "sha256": "8f5d357600e185a1d4cdb414ae337ab067349799ee8dff9156a4f8f1d2ea24cb"
+      },
+      {
+        "path": "wasm/package/ack-driver.wasm",
+        "bytes": 44962,
+        "sha256": "1dfd662079139d00a40a77ae81236f50f98f7125a1f9b433c7c354336a3b2ea6"
+      },
+      {
+        "path": "wasm/package/ack.mjs",
+        "bytes": 8397,
+        "sha256": "b780566085dec6947a7a99dc7ec4093272953e6a784ad9706933bc00aa015b5d"
+      },
+      {
+        "path": "wasm/package/compiler-rt-LICENSE.txt",
+        "bytes": 16708,
+        "sha256": "1a8f1058753f1ba890de984e48f0242a3a5c29a6a8f2ed9fd813f36985387e8d"
+      },
+      {
+        "path": "wasm/package/filesystem.json",
+        "bytes": 731451,
+        "sha256": "c1be0508c9eb3ba1f616f196ff415a86dc40e4eea2f4a8498dc343861e2bcadf"
+      },
+      {
+        "path": "wasm/package/libcxxabi-LICENSE.txt",
+        "bytes": 16706,
+        "sha256": "e2b35be49f7284a45b7baca8fc7b3ab7440e7902392b2528a457816b5bb2a15c"
+      },
+      {
+        "path": "wasm/package/libunwind-LICENSE.txt",
+        "bytes": 16706,
+        "sha256": "b5efebcaca80879234098e52d1725e6d9eb8fb96a19fce625d39184b705f7b6d"
+      },
+      {
+        "path": "wasm/package/manifest.json",
+        "bytes": 16406,
+        "sha256": "184af9436d7f581516b7ae0c21608a847a9eb7ceeb467e5386d20047e9bf3617"
+      },
+      {
+        "path": "wasm/package/musl-COPYRIGHT.txt",
+        "bytes": 6204,
+        "sha256": "f9bc4423732350eb0b3f7ed7e91d530298476f8fec0c6c427a1c04ade22655af"
+      },
+      {
+        "path": "wasm/package/runtime.mjs",
+        "bytes": 9025,
+        "sha256": "95c92ec180b7efa4330abff8c98e1e41cc75f1ca9f20ae7279b1d421bc996c47"
+      },
+      {
+        "path": "wasm/package/stage-as.mjs",
+        "bytes": 66168,
+        "sha256": "0bcbf259be3dead0a951e7fce9a272a2914ce7e868eeaac3aa5fa54f787f77b3"
+      },
+      {
+        "path": "wasm/package/stage-as.wasm",
+        "bytes": 59950,
+        "sha256": "e619dc7ba546fb022319d5975692bc52b7b19aa3b9b37f04c3caa0fae9cc3569"
+      },
+      {
+        "path": "wasm/package/stage-aslod.mjs",
+        "bytes": 64585,
+        "sha256": "165af578028b954451815f532d7204b0ec4e2d3f44be7a1d81f124175672f6f9"
+      },
+      {
+        "path": "wasm/package/stage-aslod.wasm",
+        "bytes": 22182,
+        "sha256": "e98a75974c36333900b7e7a663bdeebcb3ae5d20f07045af9a47dd174717fcf5"
+      },
+      {
+        "path": "wasm/package/stage-cem.mjs",
+        "bytes": 65353,
+        "sha256": "b71e663acabbe2a576cef440c1f777cf976e63e59d6bec4f11879baa04e21bd0"
+      },
+      {
+        "path": "wasm/package/stage-cem.wasm",
+        "bytes": 137730,
+        "sha256": "be2565249dcd63759855623b83e96ba9a7c4c5ca3909e80c452ab28658983ba1"
+      },
+      {
+        "path": "wasm/package/stage-cpp.wasm",
+        "bytes": 59664,
+        "sha256": "0b31bfaa030071c2b7af3e955d0630513f2afaa6cb0f63914a63d3b102823f5c"
+      },
+      {
+        "path": "wasm/package/stage-cpp.mjs",
+        "bytes": 66575,
+        "sha256": "ca3dae0a02a6c81c3b89fc97c3fc7d8488580776454e136e41784f0d6e83bd6c"
+      },
+      {
+        "path": "wasm/package/stage-led.wasm",
+        "bytes": 48126,
+        "sha256": "e05d77dbd4997e18e6c47a26fbd427b2ec6e3b1b8112e439bfdab00ffb6ea539"
+      },
+      {
+        "path": "wasm/package/stage-led.mjs",
+        "bytes": 64812,
+        "sha256": "35422ab127c27b30af1ac4070e6606c5835127e08736928d8afbdb954b3a931c"
+      },
+      {
+        "path": "wasm/package/stage-ncg.mjs",
+        "bytes": 65146,
+        "sha256": "140c0d160b447208f11c7c568dd52986dde52498b0461d6123e53dec65b8712d"
+      },
+      {
+        "path": "wasm/package/stage-ncg.wasm",
+        "bytes": 88088,
+        "sha256": "dd1c14bf43131248acced89e8197d1fd139af3fbca14307f20ad609944bd741e"
+      },
+      {
+        "path": "wasm/package/stage-opt.mjs",
+        "bytes": 66793,
+        "sha256": "f263d9eba6a0e71afdf50e8a5ea5207ccdad5ce14fa5b6d09a57b6fce1f2c205"
+      },
+      {
+        "path": "wasm/package/stage-opt.wasm",
+        "bytes": 59826,
+        "sha256": "58944a9b16c96d44e6b84cf2883bd0124423ee608b0b063808b83a4f8a116ff6"
+      },
+      {
+        "path": "wasm/package/stage-top.mjs",
+        "bytes": 61053,
+        "sha256": "6b313767b250823ccf7f8dbf500bec038233e333c835af374a3e485f1ee1dcd2"
+      },
+      {
+        "path": "wasm/package/stage-top.wasm",
+        "bytes": 28241,
+        "sha256": "6ed102d07fbb4bdae431fd973042b98e771a2e6cef4d0297c6c1a986e095b69d"
+      },
+      {
+        "path": "wasm/package/worker.mjs",
+        "bytes": 1176,
+        "sha256": "10f8fa57876df1a3bfed2ea0ca906dcc8c12b4a48042e96e48e1c56715f78366"
+      },
+      {
+        "path": "wasm/check/browser-console.json",
+        "bytes": 3,
+        "sha256": "37517e5f3dc66819f61f5a7bb8ace1921282415f10551d2defa5c3eb0985b570"
+      },
+      {
+        "path": "wasm/check/cases.json",
+        "bytes": 1639,
+        "sha256": "70cff642e72345504558de71721f5ab3135740a4d40f5c7b5bc3bd3918464ee3"
+      },
+      {
+        "path": "wasm/check/chromium/changed-source-O0.com",
+        "bytes": 5590,
+        "sha256": "46b1572dac4c32e6926e472ba31c1a85d14eac40a04519200c08b040c7ab6485"
+      },
+      {
+        "path": "wasm/check/chromium/hello-O0.com",
+        "bytes": 5586,
+        "sha256": "8d479cd0b94cabd028226df49138d70d0c60b595d48064626a762623d508c7a4"
+      },
+      {
+        "path": "wasm/check/chromium/hello-O1.com",
+        "bytes": 5586,
+        "sha256": "8d479cd0b94cabd028226df49138d70d0c60b595d48064626a762623d508c7a4"
+      },
+      {
+        "path": "wasm/check/chromium/integers-O0.com",
+        "bytes": 10214,
+        "sha256": "8ff9be5732afc47cda9cc541da6999bcd2915db1d010af886c79f0cea81db764"
+      },
+      {
+        "path": "wasm/check/chromium/integers-O1.com",
+        "bytes": 10214,
+        "sha256": "8ff9be5732afc47cda9cc541da6999bcd2915db1d010af886c79f0cea81db764"
+      },
+      {
+        "path": "wasm/check/chromium/multiple-O0.com",
+        "bytes": 9615,
+        "sha256": "b5048c4edb4d3e5c7d68141f386caf475c19572e09bac6ca47d3b2cbedd02bfd"
+      },
+      {
+        "path": "wasm/check/chromium/multiple-O1.com",
+        "bytes": 9615,
+        "sha256": "b5048c4edb4d3e5c7d68141f386caf475c19572e09bac6ca47d3b2cbedd02bfd"
+      },
+      {
+        "path": "wasm/check/native/changed-source-O0/compile.json",
+        "bytes": 272,
+        "sha256": "c34ef6b3083d469d793c06c7b6aa07a3ae5107953088a4e49d202b9f764d773b"
+      },
+      {
+        "path": "wasm/check/native/changed-source-O0/execution.json",
+        "bytes": 456,
+        "sha256": "afc52bc07385add27ee9b2ea6ac4b5abf29a6a1d3f01ae6476e15b038f2379da"
+      },
+      {
+        "path": "wasm/check/native/changed-source-O0/main.c",
+        "bytes": 76,
+        "sha256": "dae42f9928a94ba35e88ce6d558a27b520bf413df87bc50904842fc808b752b9"
+      },
+      {
+        "path": "wasm/check/native/changed-source-O0/main.o",
+        "bytes": 333,
+        "sha256": "09628ae8f642eef16e6690d33d2a8504440de0900425afc0a52d2d8d39a57566"
+      },
+      {
+        "path": "wasm/check/native/hello-O0/compile.json",
+        "bytes": 271,
+        "sha256": "b9ad5bd7cf0519214af138e019e0f035bc41f8ba800b0dd37ab1a5702504513a"
+      },
+      {
+        "path": "wasm/check/native/changed-source-O0/program.com",
+        "bytes": 5590,
+        "sha256": "46b1572dac4c32e6926e472ba31c1a85d14eac40a04519200c08b040c7ab6485"
+      },
+      {
+        "path": "wasm/check/native/hello-O0/execution.json",
+        "bytes": 435,
+        "sha256": "63b05837d3ca9ad6a8b81766a97b00993c8f7e4157e92be3c91aa9373ff5d6f5"
+      },
+      {
+        "path": "wasm/check/native/hello-O0/main.c",
+        "bytes": 81,
+        "sha256": "bb11109424fef6bd970b3e0561be71ecdf1e2eae32b22b20c3b908ec0dc13efa"
+      },
+      {
+        "path": "wasm/check/native/hello-O0/main.o",
+        "bytes": 329,
+        "sha256": "e017689dc57cf9adf8f61f9089d07955179aeaa1a5a1bc30bbdd8ed8cb32ce79"
+      },
+      {
+        "path": "wasm/check/native/hello-O0/program.com",
+        "bytes": 5586,
+        "sha256": "8d479cd0b94cabd028226df49138d70d0c60b595d48064626a762623d508c7a4"
+      },
+      {
+        "path": "wasm/check/native/hello-O1/compile.json",
+        "bytes": 272,
+        "sha256": "67250e530c5a507d4d6c6eaa31e709348d6da7f0e6549d5e987eb487da2d90a6"
+      },
+      {
+        "path": "wasm/check/native/hello-O1/execution.json",
+        "bytes": 435,
+        "sha256": "e32845fb99830520d7e2de3eec4dc66bb29b5da25e58e14461c9dfb54df1a7c1"
+      },
+      {
+        "path": "wasm/check/native/hello-O1/main.c",
+        "bytes": 81,
+        "sha256": "bb11109424fef6bd970b3e0561be71ecdf1e2eae32b22b20c3b908ec0dc13efa"
+      },
+      {
+        "path": "wasm/check/native/hello-O1/main.o",
+        "bytes": 329,
+        "sha256": "e017689dc57cf9adf8f61f9089d07955179aeaa1a5a1bc30bbdd8ed8cb32ce79"
+      },
+      {
+        "path": "wasm/check/native/hello-O1/program.com",
+        "bytes": 5586,
+        "sha256": "8d479cd0b94cabd028226df49138d70d0c60b595d48064626a762623d508c7a4"
+      },
+      {
+        "path": "wasm/check/native/integers-O0/compile.json",
+        "bytes": 271,
+        "sha256": "3efc9d56ca06b7a45e730e30d434b2c10e7ea5d9d9934077f8978a8b4858f30f"
+      },
+      {
+        "path": "wasm/check/native/integers-O0/execution.json",
+        "bytes": 492,
+        "sha256": "b23b5e33a8ab4e7a04481627ff5273f4a0b1e65fd9200ad70906e5e0a8244b77"
+      },
+      {
+        "path": "wasm/check/native/integers-O0/main.c",
+        "bytes": 546,
+        "sha256": "bcdf148d70c87a44b1bab64137a2d3c93bbcdf89650aff0f4379c0f26a2986b8"
+      },
+      {
+        "path": "wasm/check/native/integers-O0/main.o",
+        "bytes": 1443,
+        "sha256": "3d543055b870828c883fcecb942c428139c534acb15136f75d582a58d2891d73"
+      },
+      {
+        "path": "wasm/check/native/integers-O0/program.com",
+        "bytes": 10214,
+        "sha256": "8ff9be5732afc47cda9cc541da6999bcd2915db1d010af886c79f0cea81db764"
+      },
+      {
+        "path": "wasm/check/native/integers-O1/compile.json",
+        "bytes": 272,
+        "sha256": "a43f4fbea84b8d9295f0f49a7536bfba505b2e712d3aa7909b40a341d9f87c5a"
+      },
+      {
+        "path": "wasm/check/native/integers-O1/execution.json",
+        "bytes": 492,
+        "sha256": "abdb3ef12d3383763ff04b03a8b2cd7d27d03dd438abf705f4e3b40cc25ab936"
+      },
+      {
+        "path": "wasm/check/native/integers-O1/main.c",
+        "bytes": 546,
+        "sha256": "bcdf148d70c87a44b1bab64137a2d3c93bbcdf89650aff0f4379c0f26a2986b8"
+      },
+      {
+        "path": "wasm/check/native/integers-O1/main.o",
+        "bytes": 1443,
+        "sha256": "3d543055b870828c883fcecb942c428139c534acb15136f75d582a58d2891d73"
+      },
+      {
+        "path": "wasm/check/native/integers-O1/program.com",
+        "bytes": 10214,
+        "sha256": "8ff9be5732afc47cda9cc541da6999bcd2915db1d010af886c79f0cea81db764"
+      },
+      {
+        "path": "wasm/check/native/multiple-O0/compile.json",
+        "bytes": 292,
+        "sha256": "6842241b3b53fcfddab3667444703fb94dd6aad31bdf3ac0c4629f5a4abeea63"
+      },
+      {
+        "path": "wasm/check/native/multiple-O0/execution.json",
+        "bytes": 450,
+        "sha256": "240c42084c679936b7575cfd72e40b8a19e84bd5da10b7fcda78ea6054522c72"
+      },
+      {
+        "path": "wasm/check/native/multiple-O0/include/value.h",
+        "bytes": 116,
+        "sha256": "5450353ca169f5ea90d0063de17e98aa08ea9dc0252e119cdffd2eecb2673ee9"
+      },
+      {
+        "path": "wasm/check/native/multiple-O0/lib/value.c",
+        "bytes": 95,
+        "sha256": "20aa0fc6648a3f9a0487eac36ea05efe0993e93b7210b727c096ee7eb74be21b"
+      },
+      {
+        "path": "wasm/check/native/multiple-O0/main.c",
+        "bytes": 163,
+        "sha256": "f508cd602cf9119f9db7d9cadf1a72f1a094553132b2d619a88d5713f05dfbee"
+      },
+      {
+        "path": "wasm/check/native/multiple-O0/main.o",
+        "bytes": 401,
+        "sha256": "bfbed82bc58e3fb89298ee6991b8c7779c89668e1285f81e54ac3eb53f2d30a2"
+      },
+      {
+        "path": "wasm/check/native/multiple-O0/program.com",
+        "bytes": 9615,
+        "sha256": "b5048c4edb4d3e5c7d68141f386caf475c19572e09bac6ca47d3b2cbedd02bfd"
+      },
+      {
+        "path": "wasm/check/native/multiple-O0/value.o",
+        "bytes": 277,
+        "sha256": "9376db8e067ac7f67991088a812852a499298ca457f663c7480b78fb67f7af7c"
+      },
+      {
+        "path": "wasm/check/native/multiple-O1/compile.json",
+        "bytes": 292,
+        "sha256": "b7ec98ac054c17483a9609a10ec932a822178da10d6224f7d701388fb3ebfb79"
+      },
+      {
+        "path": "wasm/check/native/multiple-O1/execution.json",
+        "bytes": 450,
+        "sha256": "22295ab388f731a572fa38f95ac34421208428e497bd76ff628636a82e1936c0"
+      },
+      {
+        "path": "wasm/check/native/multiple-O1/include/value.h",
+        "bytes": 116,
+        "sha256": "5450353ca169f5ea90d0063de17e98aa08ea9dc0252e119cdffd2eecb2673ee9"
+      },
+      {
+        "path": "wasm/check/native/multiple-O1/lib/value.c",
+        "bytes": 95,
+        "sha256": "20aa0fc6648a3f9a0487eac36ea05efe0993e93b7210b727c096ee7eb74be21b"
+      },
+      {
+        "path": "wasm/check/native/multiple-O1/main.c",
+        "bytes": 163,
+        "sha256": "f508cd602cf9119f9db7d9cadf1a72f1a094553132b2d619a88d5713f05dfbee"
+      },
+      {
+        "path": "wasm/check/native/multiple-O1/main.o",
+        "bytes": 401,
+        "sha256": "bfbed82bc58e3fb89298ee6991b8c7779c89668e1285f81e54ac3eb53f2d30a2"
+      },
+      {
+        "path": "wasm/check/native/multiple-O1/program.com",
+        "bytes": 9615,
+        "sha256": "b5048c4edb4d3e5c7d68141f386caf475c19572e09bac6ca47d3b2cbedd02bfd"
+      },
+      {
+        "path": "wasm/check/native/multiple-O1/value.o",
+        "bytes": 277,
+        "sha256": "9376db8e067ac7f67991088a812852a499298ca457f663c7480b78fb67f7af7c"
+      },
+      {
+        "path": "wasm/check/negative-artifact-control/hello-O0.com",
+        "bytes": 5586,
+        "sha256": "16e59450fb0f734294c1b681e4718eedc5a7fcc05b6a703d6c54e4536880f134"
+      },
+      {
+        "path": "wasm/check/negative-controls.json",
+        "bytes": 940,
+        "sha256": "eb3a9d47136babb3908bc1421ed1f10d5d0f1896120a8fbeb94bc7a4c0afe0ff"
+      },
+      {
+        "path": "wasm/check/node/changed-source-O0.com",
+        "bytes": 5590,
+        "sha256": "46b1572dac4c32e6926e472ba31c1a85d14eac40a04519200c08b040c7ab6485"
+      },
+      {
+        "path": "wasm/check/node/hello-O0.com",
+        "bytes": 5586,
+        "sha256": "8d479cd0b94cabd028226df49138d70d0c60b595d48064626a762623d508c7a4"
+      },
+      {
+        "path": "wasm/check/node/hello-O1.com",
+        "bytes": 5586,
+        "sha256": "8d479cd0b94cabd028226df49138d70d0c60b595d48064626a762623d508c7a4"
+      },
+      {
+        "path": "wasm/check/node/integers-O0.com",
+        "bytes": 10214,
+        "sha256": "8ff9be5732afc47cda9cc541da6999bcd2915db1d010af886c79f0cea81db764"
+      },
+      {
+        "path": "wasm/check/node/integers-O1.com",
+        "bytes": 10214,
+        "sha256": "8ff9be5732afc47cda9cc541da6999bcd2915db1d010af886c79f0cea81db764"
+      },
+      {
+        "path": "wasm/check/node/multiple-O0.com",
+        "bytes": 9615,
+        "sha256": "b5048c4edb4d3e5c7d68141f386caf475c19572e09bac6ca47d3b2cbedd02bfd"
+      },
+      {
+        "path": "wasm/check/node/multiple-O1.com",
+        "bytes": 9615,
+        "sha256": "b5048c4edb4d3e5c7d68141f386caf475c19572e09bac6ca47d3b2cbedd02bfd"
+      },
+      {
+        "path": "wasm/check/node-process.json",
+        "bytes": 384,
+        "sha256": "08b57610f0502fd92c355ca808c5e2a8ad90c168e107fed53739b8ead4f7fcf1"
+      },
+      {
+        "path": "wasm/check/node-raw.json",
+        "bytes": 140520,
+        "sha256": "ef185c989c299ce3633c45320d539b6440d5d87018e741bf25bc000d53421792"
+      },
+      {
+        "path": "wasm/check/qualification.json",
+        "bytes": 269445,
+        "sha256": "39af59fdafa2200e7e380a66c70d016b0eb9ed07daf6785cac236a827d3dc0f5"
+      },
+      {
+        "path": "wasm-build.log",
+        "bytes": 210551,
+        "sha256": "08ece4c71a8ec68b04929b94849200bb52669bda2ea33213eb8cedea361ba005"
+      }
+    ]
+  },
+  "innerArchive": {
+    "archive": {
+      "path": ".obj/wasm/remote-ci/wasm-ci-603b3f41/wasm/ack-wasm-cpm.zip",
+      "bytes": 600043,
+      "sha256": "5dbf0033ef84e021c83a102df089ca4f044cadca058da7cc7f49c85329072bdf"
+    },
+    "entryCount": 29,
+    "crc": "passed",
+    "safeUniqueNames": true,
+    "extractedByteIdentity": true,
+    "normalizedContainer": true,
+    "files": [
+      {
+        "path": "ACK-Copyright.txt",
+        "bytes": 1649,
+        "sha256": "9cd72a06dabcb75ce3a80d255ba37c507d43fa781e84780467e5c0b7d57eab02"
+      },
+      {
+        "path": "Emscripten-LICENSE.txt",
+        "bytes": 5093,
+        "sha256": "620a78084fc7ca97c0b5dea9abf891f3ffcadfdbf305276f099c9c4e12fc1d86"
+      },
+      {
+        "path": "ack-driver.mjs",
+        "bytes": 67207,
+        "sha256": "8f5d357600e185a1d4cdb414ae337ab067349799ee8dff9156a4f8f1d2ea24cb"
+      },
+      {
+        "path": "ack-driver.wasm",
+        "bytes": 44962,
+        "sha256": "1dfd662079139d00a40a77ae81236f50f98f7125a1f9b433c7c354336a3b2ea6"
+      },
+      {
+        "path": "ack.mjs",
+        "bytes": 8397,
+        "sha256": "b780566085dec6947a7a99dc7ec4093272953e6a784ad9706933bc00aa015b5d"
+      },
+      {
+        "path": "compiler-rt-LICENSE.txt",
+        "bytes": 16708,
+        "sha256": "1a8f1058753f1ba890de984e48f0242a3a5c29a6a8f2ed9fd813f36985387e8d"
+      },
+      {
+        "path": "filesystem.json",
+        "bytes": 731451,
+        "sha256": "c1be0508c9eb3ba1f616f196ff415a86dc40e4eea2f4a8498dc343861e2bcadf"
+      },
+      {
+        "path": "libcxxabi-LICENSE.txt",
+        "bytes": 16706,
+        "sha256": "e2b35be49f7284a45b7baca8fc7b3ab7440e7902392b2528a457816b5bb2a15c"
+      },
+      {
+        "path": "libunwind-LICENSE.txt",
+        "bytes": 16706,
+        "sha256": "b5efebcaca80879234098e52d1725e6d9eb8fb96a19fce625d39184b705f7b6d"
+      },
+      {
+        "path": "manifest.json",
+        "bytes": 16406,
+        "sha256": "184af9436d7f581516b7ae0c21608a847a9eb7ceeb467e5386d20047e9bf3617"
+      },
+      {
+        "path": "musl-COPYRIGHT.txt",
+        "bytes": 6204,
+        "sha256": "f9bc4423732350eb0b3f7ed7e91d530298476f8fec0c6c427a1c04ade22655af"
+      },
+      {
+        "path": "runtime.mjs",
+        "bytes": 9025,
+        "sha256": "95c92ec180b7efa4330abff8c98e1e41cc75f1ca9f20ae7279b1d421bc996c47"
+      },
+      {
+        "path": "stage-as.mjs",
+        "bytes": 66168,
+        "sha256": "0bcbf259be3dead0a951e7fce9a272a2914ce7e868eeaac3aa5fa54f787f77b3"
+      },
+      {
+        "path": "stage-as.wasm",
+        "bytes": 59950,
+        "sha256": "e619dc7ba546fb022319d5975692bc52b7b19aa3b9b37f04c3caa0fae9cc3569"
+      },
+      {
+        "path": "stage-aslod.mjs",
+        "bytes": 64585,
+        "sha256": "165af578028b954451815f532d7204b0ec4e2d3f44be7a1d81f124175672f6f9"
+      },
+      {
+        "path": "stage-aslod.wasm",
+        "bytes": 22182,
+        "sha256": "e98a75974c36333900b7e7a663bdeebcb3ae5d20f07045af9a47dd174717fcf5"
+      },
+      {
+        "path": "stage-cem.mjs",
+        "bytes": 65353,
+        "sha256": "b71e663acabbe2a576cef440c1f777cf976e63e59d6bec4f11879baa04e21bd0"
+      },
+      {
+        "path": "stage-cem.wasm",
+        "bytes": 137730,
+        "sha256": "be2565249dcd63759855623b83e96ba9a7c4c5ca3909e80c452ab28658983ba1"
+      },
+      {
+        "path": "stage-cpp.mjs",
+        "bytes": 66575,
+        "sha256": "ca3dae0a02a6c81c3b89fc97c3fc7d8488580776454e136e41784f0d6e83bd6c"
+      },
+      {
+        "path": "stage-cpp.wasm",
+        "bytes": 59664,
+        "sha256": "0b31bfaa030071c2b7af3e955d0630513f2afaa6cb0f63914a63d3b102823f5c"
+      },
+      {
+        "path": "stage-led.mjs",
+        "bytes": 64812,
+        "sha256": "35422ab127c27b30af1ac4070e6606c5835127e08736928d8afbdb954b3a931c"
+      },
+      {
+        "path": "stage-led.wasm",
+        "bytes": 48126,
+        "sha256": "e05d77dbd4997e18e6c47a26fbd427b2ec6e3b1b8112e439bfdab00ffb6ea539"
+      },
+      {
+        "path": "stage-ncg.mjs",
+        "bytes": 65146,
+        "sha256": "140c0d160b447208f11c7c568dd52986dde52498b0461d6123e53dec65b8712d"
+      },
+      {
+        "path": "stage-ncg.wasm",
+        "bytes": 88088,
+        "sha256": "dd1c14bf43131248acced89e8197d1fd139af3fbca14307f20ad609944bd741e"
+      },
+      {
+        "path": "stage-opt.mjs",
+        "bytes": 66793,
+        "sha256": "f263d9eba6a0e71afdf50e8a5ea5207ccdad5ce14fa5b6d09a57b6fce1f2c205"
+      },
+      {
+        "path": "stage-opt.wasm",
+        "bytes": 59826,
+        "sha256": "58944a9b16c96d44e6b84cf2883bd0124423ee608b0b063808b83a4f8a116ff6"
+      },
+      {
+        "path": "stage-top.mjs",
+        "bytes": 61053,
+        "sha256": "6b313767b250823ccf7f8dbf500bec038233e333c835af374a3e485f1ee1dcd2"
+      },
+      {
+        "path": "stage-top.wasm",
+        "bytes": 28241,
+        "sha256": "6ed102d07fbb4bdae431fd973042b98e771a2e6cef4d0297c6c1a986e095b69d"
+      },
+      {
+        "path": "worker.mjs",
+        "bytes": 1176,
+        "sha256": "10f8fa57876df1a3bfed2ea0ca906dcc8c12b4a48042e96e48e1c56715f78366"
+      }
+    ]
+  },
+  "inputs": [
+    {
+      "path": ".obj/wasm/remote-ci/wasm-ci-603b3f41/wasm/package/manifest.json",
+      "bytes": 16406,
+      "sha256": "184af9436d7f581516b7ae0c21608a847a9eb7ceeb467e5386d20047e9bf3617"
+    },
+    {
+      "path": ".obj/wasm/remote-ci/wasm-ci-603b3f41/wasm/build-receipt.json",
+      "bytes": 353993,
+      "sha256": "f8aa8dfa3aa0f41a2f29e3f4fec1c6993738e359646a7a50dc46301d61f229a1"
+    },
+    {
+      "path": ".obj/wasm/remote-ci/wasm-ci-603b3f41/wasm/check/qualification.json",
+      "bytes": 269445,
+      "sha256": "39af59fdafa2200e7e380a66c70d016b0eb9ed07daf6785cac236a827d3dc0f5"
+    },
+    {
+      "path": ".obj/wasm/remote-ci/wasm-ci-603b3f41/wasm/check/cases.json",
+      "bytes": 1639,
+      "sha256": "70cff642e72345504558de71721f5ab3135740a4d40f5c7b5bc3bd3918464ee3"
+    },
+    {
+      "path": ".obj/wasm/remote-ci/wasm-ci-603b3f41/wasm/check/negative-controls.json",
+      "bytes": 940,
+      "sha256": "eb3a9d47136babb3908bc1421ed1f10d5d0f1896120a8fbeb94bc7a4c0afe0ff"
+    },
+    {
+      "path": ".obj/wasm/remote-ci/wasm-ci-603b3f41/wasm/check/node-raw.json",
+      "bytes": 140520,
+      "sha256": "ef185c989c299ce3633c45320d539b6440d5d87018e741bf25bc000d53421792"
+    },
+    {
+      "path": ".obj/wasm/remote-ci/wasm-ci-603b3f41/wasm/check/node-process.json",
+      "bytes": 384,
+      "sha256": "08b57610f0502fd92c355ca808c5e2a8ad90c168e107fed53739b8ead4f7fcf1"
+    },
+    {
+      "path": ".obj/wasm/remote-ci/wasm-ci-603b3f41/wasm/check/browser-console.json",
+      "bytes": 3,
+      "sha256": "37517e5f3dc66819f61f5a7bb8ace1921282415f10551d2defa5c3eb0985b570"
+    },
+    {
+      "path": ".obj/wasm/remote-ci/wasm-ci-603b3f41/wasm-build.log",
+      "bytes": 210551,
+      "sha256": "08ece4c71a8ec68b04929b94849200bb52669bda2ea33213eb8cedea361ba005"
+    }
+  ],
+  "source": {
+    "repository": "https://github.com/CrispStrobe/ack",
+    "revision": "603b3f410639a3bb4ccc59b13aa9ffb84776f6a6",
+    "sourceTreeSha256": "029cc512001a4dcc03ea6c0e41e9183281c5734480907b3f70dd6afa273f82c1",
+    "dirty": false,
+    "changedPaths": [],
+    "sourceFileCount": 7649,
+    "gitTree": "0ea73a8352316cfca8dea615e210f4c29555a65a",
+    "sourceExcludedPaths": [
+      ".obj",
+      ".ninja_log",
+      "compile_commands.json",
+      "bdos.img"
+    ],
+    "currentLocalSourceMatches": true
+  },
+  "build": {
+    "compileCommands": 259,
+    "moduleLinks": 9,
+    "totalCommands": 278,
+    "toolchain": {
+      "compilerSourceRevision": "7a5d93b50f6a3a35e85a0d2fc9e667b8498e6aed",
+      "emcc": "emcc (Emscripten gcc/clang-like replacement + linker emulating GNU ld) 4.0.23 (7a5d93b50f6a3a35e85a0d2fc9e667b8498e6aed)",
+      "emscriptenVersion": "4.0.23",
+      "expectedReleaseArchiveId": "aaa43392544d695232b70eda706d751f18980c2a"
+    },
+    "nativeBuildTools": {
+      "bison": "bison (GNU Bison) 3.8.2",
+      "cc": "cc (Ubuntu 13.3.0-6ubuntu2~24.04.1) 13.3.0",
+      "flex": "flex 2.6.4",
+      "hostcc": "gcc (Ubuntu 13.3.0-6ubuntu2~24.04.1) 13.3.0",
+      "libconfig": "1.5",
+      "lua": "Lua 5.3.6  Copyright (C) 1994-2020 Lua.org, PUC-Rio",
+      "m4": "m4 (GNU M4) 1.4.19",
+      "make": "GNU Make 4.3",
+      "ninja": "1.13.2",
+      "pkg-config": "1.8.1",
+      "python": "Python 3.12.3"
+    },
+    "manifestHashMatches": true
+  },
+  "virtualFilesystem": {
+    "files": [
+      {
+        "bytes": 1515,
+        "nativeSha256": "d54cf40734234a0491f2c83d0d80c5b80d90b29dc525ed33de4cf22e7949d224",
+        "path": "/ack/share/ack/cpm/boot.o",
+        "sha256": "d54cf40734234a0491f2c83d0d80c5b80d90b29dc525ed33de4cf22e7949d224"
+      },
+      {
+        "bytes": 462,
+        "nativeSha256": "3011d0f2ba2fec8382b5c838dca01265ecb09e3e3605ee0744be3f0a4f86d458",
+        "path": "/ack/share/ack/cpm/c-ansi.o",
+        "sha256": "3011d0f2ba2fec8382b5c838dca01265ecb09e3e3605ee0744be3f0a4f86d458"
+      },
+      {
+        "bytes": 978,
+        "nativeSha256": "9ce27f9f261ef7fd0bd74842e16a878bbd35c6d6ce6d54231b22afff7509a68b",
+        "path": "/ack/share/ack/cpm/include/ack/file.h",
+        "sha256": "9ce27f9f261ef7fd0bd74842e16a878bbd35c6d6ce6d54231b22afff7509a68b"
+      },
+      {
+        "bytes": 510,
+        "nativeSha256": "03b3e369c7bdeb215cf3d09546189028cbbba302e79264e5e6de8a950b202179",
+        "path": "/ack/share/ack/cpm/include/ack/plat.h",
+        "sha256": "03b3e369c7bdeb215cf3d09546189028cbbba302e79264e5e6de8a950b202179"
+      },
+      {
+        "bytes": 5396,
+        "nativeSha256": "92df8beb4de5683ea588533e2751e2d538a80261d606f64d6660f80ce5c202e0",
+        "path": "/ack/share/ack/cpm/include/cpm.h",
+        "sha256": "92df8beb4de5683ea588533e2751e2d538a80261d606f64d6660f80ce5c202e0"
+      },
+      {
+        "bytes": 137,
+        "nativeSha256": "8343235eefb2c030d6dba9846155898f81b9948d1da1f653e20233d62dbf2aff",
+        "path": "/ack/share/ack/cpm/include/sys/types.h",
+        "sha256": "8343235eefb2c030d6dba9846155898f81b9948d1da1f653e20233d62dbf2aff"
+      },
+      {
+        "bytes": 243218,
+        "nativeSha256": "3a23ae71d37dadb95b4fc098acd87f8d676cb20c4d7a4f0cc235321cd00815f3",
+        "path": "/ack/share/ack/cpm/libc.a",
+        "sha256": "26212a0c46954a5a8b95b4866e164762101f2f3d10e6c481aa6c41a6b6d154a6"
+      },
+      {
+        "bytes": 205660,
+        "nativeSha256": "1dfe14d286fe233ce8c8f297ea8a53ed69c83de884fa5eaa5d1419b59189fe7e",
+        "path": "/ack/share/ack/cpm/libem.a",
+        "sha256": "a3c9bc9b0b92be3314089251e4b94aa69c4488ee366fbff6a4b6fa0d136ba5aa"
+      },
+      {
+        "bytes": 1168,
+        "nativeSha256": "c635579139d5c17ea1f08da08a18099bea409833be47068e5e8d8fb5b4cd0719",
+        "path": "/ack/share/ack/cpm/libend.a",
+        "sha256": "62aaf0edd325aa639d7d46e8a133395a809e723e2fd788f90fc04857115291eb"
+      },
+      {
+        "bytes": 39184,
+        "nativeSha256": "9c028b86782fadeeb698cf39a2da6bbd1b091231745612de10914a378a84d893",
+        "path": "/ack/share/ack/cpm/libsys.a",
+        "sha256": "df2d69276145d72620afda6f60b50698534956bf7345f380daf92cf6f62c65da"
+      },
+      {
+        "bytes": 1890,
+        "nativeSha256": "a26a17cd64f1c1d4b8ed657ae09d3a0c98f50a4a5981b8711567b11e5e90b4e6",
+        "path": "/ack/share/ack/descr/cpm",
+        "sha256": "a26a17cd64f1c1d4b8ed657ae09d3a0c98f50a4a5981b8711567b11e5e90b4e6"
+      },
+      {
+        "bytes": 5011,
+        "nativeSha256": "e02c9dd4031398edc29bf0653108a4aad32b50c14f94ff2d4375e4090fb2e6c7",
+        "path": "/ack/share/ack/descr/fe",
+        "sha256": "e02c9dd4031398edc29bf0653108a4aad32b50c14f94ff2d4375e4090fb2e6c7"
+      },
+      {
+        "bytes": 1883,
+        "nativeSha256": "29eb5ba8b275ae3d25b62c27d01b6dbf0bcd79cce144425d72b601997fb40612",
+        "path": "/ack/share/ack/include/ansi/ack/config.h",
+        "sha256": "29eb5ba8b275ae3d25b62c27d01b6dbf0bcd79cce144425d72b601997fb40612"
+      },
+      {
+        "bytes": 1530,
+        "nativeSha256": "1d5b1a0bdeb88f9ec92032f90b68714932ee91e63424df63098b026fa3f10a01",
+        "path": "/ack/share/ack/include/ansi/ack/emufile.h",
+        "sha256": "1d5b1a0bdeb88f9ec92032f90b68714932ee91e63424df63098b026fa3f10a01"
+      },
+      {
+        "bytes": 615,
+        "nativeSha256": "10b9316cde3765befc9e222545ea7ae1d6401310d62ce7bf7666709b04905afa",
+        "path": "/ack/share/ack/include/ansi/assert.h",
+        "sha256": "10b9316cde3765befc9e222545ea7ae1d6401310d62ce7bf7666709b04905afa"
+      },
+      {
+        "bytes": 1889,
+        "nativeSha256": "41e2639c6ed560e4e0660f6c88c52d2c42951aeb4c80991ee3a3a0dc46595e59",
+        "path": "/ack/share/ack/include/ansi/ctype.h",
+        "sha256": "41e2639c6ed560e4e0660f6c88c52d2c42951aeb4c80991ee3a3a0dc46595e59"
+      },
+      {
+        "bytes": 393,
+        "nativeSha256": "4bc8d0cbbc9ccca3e5005545f1cea58ff04441c905887b02fda8b52f599136c5",
+        "path": "/ack/share/ack/include/ansi/err.h",
+        "sha256": "4bc8d0cbbc9ccca3e5005545f1cea58ff04441c905887b02fda8b52f599136c5"
+      },
+      {
+        "bytes": 1713,
+        "nativeSha256": "644900a1fead6b9e99a350ff1f0b54a824ba0c0a52b139c92c59dba2361cb73d",
+        "path": "/ack/share/ack/include/ansi/errno.h",
+        "sha256": "644900a1fead6b9e99a350ff1f0b54a824ba0c0a52b139c92c59dba2361cb73d"
+      },
+      {
+        "bytes": 115,
+        "nativeSha256": "14997aef478116f83c552bca35ef94d9f1fdfd4b526cdf87bb149c64ff06d3a7",
+        "path": "/ack/share/ack/include/ansi/fcntl.h",
+        "sha256": "14997aef478116f83c552bca35ef94d9f1fdfd4b526cdf87bb149c64ff06d3a7"
+      },
+      {
+        "bytes": 1985,
+        "nativeSha256": "ffbfe528dc9e09edf00a42a89e33d18f4331004d5399e2483cdf31c614a93a18",
+        "path": "/ack/share/ack/include/ansi/float.h",
+        "sha256": "ffbfe528dc9e09edf00a42a89e33d18f4331004d5399e2483cdf31c614a93a18"
+      },
+      {
+        "bytes": 5631,
+        "nativeSha256": "5cb374ac5ebe75208fd61b1508a890cc4897fa40f1a0569bb3f4c652edaa05f7",
+        "path": "/ack/share/ack/include/ansi/inttypes.h",
+        "sha256": "5cb374ac5ebe75208fd61b1508a890cc4897fa40f1a0569bb3f4c652edaa05f7"
+      },
+      {
+        "bytes": 288,
+        "nativeSha256": "5e76920e2d0eef7dcdbedc2fdc0616470f193ebf2033847e121034b1954f0cca",
+        "path": "/ack/share/ack/include/ansi/iso646.h",
+        "sha256": "5e76920e2d0eef7dcdbedc2fdc0616470f193ebf2033847e121034b1954f0cca"
+      },
+      {
+        "bytes": 998,
+        "nativeSha256": "aeaf7dd8b18884cc5e6f95d8cd0b59f7019d0ddf1010aa02bc359573b4d5c9c2",
+        "path": "/ack/share/ack/include/ansi/limits.h",
+        "sha256": "aeaf7dd8b18884cc5e6f95d8cd0b59f7019d0ddf1010aa02bc359573b4d5c9c2"
+      },
+      {
+        "bytes": 1020,
+        "nativeSha256": "00ccc304a334e765e5a2307f9519d39a232e863d5825ce0163063f8e4b8b50d0",
+        "path": "/ack/share/ack/include/ansi/locale.h",
+        "sha256": "00ccc304a334e765e5a2307f9519d39a232e863d5825ce0163063f8e4b8b50d0"
+      },
+      {
+        "bytes": 2441,
+        "nativeSha256": "f0508dbd8cd877745adae4cbba2a2566aea6bc25e2e1a6191f4f4f99503a8b72",
+        "path": "/ack/share/ack/include/ansi/math.h",
+        "sha256": "f0508dbd8cd877745adae4cbba2a2566aea6bc25e2e1a6191f4f4f99503a8b72"
+      },
+      {
+        "bytes": 934,
+        "nativeSha256": "548f3832ee54305fccaae7453d243de6c0951d68b05f58c0eadb7588fa2f5e58",
+        "path": "/ack/share/ack/include/ansi/setjmp.h",
+        "sha256": "548f3832ee54305fccaae7453d243de6c0951d68b05f58c0eadb7588fa2f5e58"
+      },
+      {
+        "bytes": 274,
+        "nativeSha256": "29691b2ad1e3c72fc74c3ef7b91826e72daca35102c39de22bc8e832a6f6dd55",
+        "path": "/ack/share/ack/include/ansi/signal.h",
+        "sha256": "29691b2ad1e3c72fc74c3ef7b91826e72daca35102c39de22bc8e832a6f6dd55"
+      },
+      {
+        "bytes": 519,
+        "nativeSha256": "e7453fae50af36dcd922315b81bed8d7795ef786929e09630641bf7e127f9a7b",
+        "path": "/ack/share/ack/include/ansi/stdarg.h",
+        "sha256": "e7453fae50af36dcd922315b81bed8d7795ef786929e09630641bf7e127f9a7b"
+      },
+      {
+        "bytes": 334,
+        "nativeSha256": "4ca00790189ee8059ee76cb65f82dd346a8901e8c04ef945aa961b013b21136d",
+        "path": "/ack/share/ack/include/ansi/stdbool.h",
+        "sha256": "4ca00790189ee8059ee76cb65f82dd346a8901e8c04ef945aa961b013b21136d"
+      },
+      {
+        "bytes": 501,
+        "nativeSha256": "1d21925863a9c4e1f5af71b4bd9fd801b89e5307aeaf08db11fcb208e65e3171",
+        "path": "/ack/share/ack/include/ansi/stddef.h",
+        "sha256": "1d21925863a9c4e1f5af71b4bd9fd801b89e5307aeaf08db11fcb208e65e3171"
+      },
+      {
+        "bytes": 5308,
+        "nativeSha256": "0a60324f1b73ea811958c8123686cf6a50d1b0a4ca35814df656a761f4469b54",
+        "path": "/ack/share/ack/include/ansi/stdint.h",
+        "sha256": "0a60324f1b73ea811958c8123686cf6a50d1b0a4ca35814df656a761f4469b54"
+      },
+      {
+        "bytes": 3033,
+        "nativeSha256": "26c7e584aafedc8e20491a30b6f7ad50f9722ad8fefa1e3ef4b0ad6755baef22",
+        "path": "/ack/share/ack/include/ansi/stdio.h",
+        "sha256": "26c7e584aafedc8e20491a30b6f7ad50f9722ad8fefa1e3ef4b0ad6755baef22"
+      },
+      {
+        "bytes": 2668,
+        "nativeSha256": "cd1f91257c1d4c1406cfa804a1a259be7ce9f05f8a183aacf167472ee647543e",
+        "path": "/ack/share/ack/include/ansi/stdlib.h",
+        "sha256": "cd1f91257c1d4c1406cfa804a1a259be7ce9f05f8a183aacf167472ee647543e"
+      },
+      {
+        "bytes": 1536,
+        "nativeSha256": "a4dbe9b938c45b805b93d67f13146e86a69251a9d5b177bd924a623bda4c3a1e",
+        "path": "/ack/share/ack/include/ansi/string.h",
+        "sha256": "a4dbe9b938c45b805b93d67f13146e86a69251a9d5b177bd924a623bda4c3a1e"
+      },
+      {
+        "bytes": 129,
+        "nativeSha256": "b02752225a50f463526e0e7fd1cb9ea190dab655c34297f64f3a02ade416e184",
+        "path": "/ack/share/ack/include/ansi/sys/time.h",
+        "sha256": "b02752225a50f463526e0e7fd1cb9ea190dab655c34297f64f3a02ade416e184"
+      },
+      {
+        "bytes": 314,
+        "nativeSha256": "9f3afd00595f2b4f0816e23c973a4afe85d0206e0d2ec1602b6e3594705e289a",
+        "path": "/ack/share/ack/include/ansi/sys/times.h",
+        "sha256": "9f3afd00595f2b4f0816e23c973a4afe85d0206e0d2ec1602b6e3594705e289a"
+      },
+      {
+        "bytes": 1482,
+        "nativeSha256": "dd56e47dac38641055eccaccd18904abb0f87e82eb5d87d5dd5a32e94f37eb8d",
+        "path": "/ack/share/ack/include/ansi/time.h",
+        "sha256": "dd56e47dac38641055eccaccd18904abb0f87e82eb5d87d5dd5a32e94f37eb8d"
+      },
+      {
+        "bytes": 3531,
+        "nativeSha256": "ea33f7ebe19a44f2c19a897984e2cadd1ccb82de3e29e3c5ff1ee08f0ada5493",
+        "path": "/ack/share/ack/include/ansi/unistd.h",
+        "sha256": "ea33f7ebe19a44f2c19a897984e2cadd1ccb82de3e29e3c5ff1ee08f0ada5493"
+      }
+    ],
+    "fileCount": 38,
+    "decodedBytes": 546193,
+    "allContentHashesMatch": true,
+    "nativeHashesMatchCIInventory": true,
+    "nativeSourceBytesAvailable": false,
+    "limitation": "CI native installation and emulator binaries are not included in the provider artifact; their inventory/hash claims can be cross-checked internally but not rehashed from downloaded native binaries."
+  },
+  "targetArtifacts": [
+    {
+      "engine": "native",
+      "id": "hello",
+      "optimize": 0,
+      "path": "native/hello-O0/program.com",
+      "bytes": 5586,
+      "sha256": "8d479cd0b94cabd028226df49138d70d0c60b595d48064626a762623d508c7a4",
+      "recordedRuntimeVerified": true,
+      "nativeByteIdentity": true,
+      "expectedOutput": "ACK wasm C/CPM\n"
+    },
+    {
+      "engine": "native",
+      "id": "hello",
+      "optimize": 1,
+      "path": "native/hello-O1/program.com",
+      "bytes": 5586,
+      "sha256": "8d479cd0b94cabd028226df49138d70d0c60b595d48064626a762623d508c7a4",
+      "recordedRuntimeVerified": true,
+      "nativeByteIdentity": true,
+      "expectedOutput": "ACK wasm C/CPM\n"
+    },
+    {
+      "engine": "native",
+      "id": "integers",
+      "optimize": 0,
+      "path": "native/integers-O0/program.com",
+      "bytes": 10214,
+      "sha256": "8ff9be5732afc47cda9cc541da6999bcd2915db1d010af886c79f0cea81db764",
+      "recordedRuntimeVerified": true,
+      "nativeByteIdentity": true,
+      "expectedOutput": "CP/M sum=21 factorial=720 wrap=0\n"
+    },
+    {
+      "engine": "native",
+      "id": "integers",
+      "optimize": 1,
+      "path": "native/integers-O1/program.com",
+      "bytes": 10214,
+      "sha256": "8ff9be5732afc47cda9cc541da6999bcd2915db1d010af886c79f0cea81db764",
+      "recordedRuntimeVerified": true,
+      "nativeByteIdentity": true,
+      "expectedOutput": "CP/M sum=21 factorial=720 wrap=0\n"
+    },
+    {
+      "engine": "native",
+      "id": "multiple",
+      "optimize": 0,
+      "path": "native/multiple-O0/program.com",
+      "bytes": 9615,
+      "sha256": "b5048c4edb4d3e5c7d68141f386caf475c19572e09bac6ca47d3b2cbedd02bfd",
+      "recordedRuntimeVerified": true,
+      "nativeByteIdentity": true,
+      "expectedOutput": "multiple files: 22\n"
+    },
+    {
+      "engine": "native",
+      "id": "multiple",
+      "optimize": 1,
+      "path": "native/multiple-O1/program.com",
+      "bytes": 9615,
+      "sha256": "b5048c4edb4d3e5c7d68141f386caf475c19572e09bac6ca47d3b2cbedd02bfd",
+      "recordedRuntimeVerified": true,
+      "nativeByteIdentity": true,
+      "expectedOutput": "multiple files: 22\n"
+    },
+    {
+      "engine": "native",
+      "id": "changed-source",
+      "optimize": 0,
+      "path": "native/changed-source-O0/program.com",
+      "bytes": 5590,
+      "sha256": "46b1572dac4c32e6926e472ba31c1a85d14eac40a04519200c08b040c7ab6485",
+      "recordedRuntimeVerified": true,
+      "nativeByteIdentity": true,
+      "expectedOutput": "ACK fresh instance\n"
+    },
+    {
+      "engine": "node",
+      "id": "hello",
+      "optimize": 0,
+      "path": "node/hello-O0.com",
+      "bytes": 5586,
+      "sha256": "8d479cd0b94cabd028226df49138d70d0c60b595d48064626a762623d508c7a4",
+      "recordedRuntimeVerified": true,
+      "nativeByteIdentity": true,
+      "expectedOutput": "ACK wasm C/CPM\n"
+    },
+    {
+      "engine": "node",
+      "id": "hello",
+      "optimize": 1,
+      "path": "node/hello-O1.com",
+      "bytes": 5586,
+      "sha256": "8d479cd0b94cabd028226df49138d70d0c60b595d48064626a762623d508c7a4",
+      "recordedRuntimeVerified": true,
+      "nativeByteIdentity": true,
+      "expectedOutput": "ACK wasm C/CPM\n"
+    },
+    {
+      "engine": "node",
+      "id": "integers",
+      "optimize": 0,
+      "path": "node/integers-O0.com",
+      "bytes": 10214,
+      "sha256": "8ff9be5732afc47cda9cc541da6999bcd2915db1d010af886c79f0cea81db764",
+      "recordedRuntimeVerified": true,
+      "nativeByteIdentity": true,
+      "expectedOutput": "CP/M sum=21 factorial=720 wrap=0\n"
+    },
+    {
+      "engine": "node",
+      "id": "integers",
+      "optimize": 1,
+      "path": "node/integers-O1.com",
+      "bytes": 10214,
+      "sha256": "8ff9be5732afc47cda9cc541da6999bcd2915db1d010af886c79f0cea81db764",
+      "recordedRuntimeVerified": true,
+      "nativeByteIdentity": true,
+      "expectedOutput": "CP/M sum=21 factorial=720 wrap=0\n"
+    },
+    {
+      "engine": "node",
+      "id": "multiple",
+      "optimize": 0,
+      "path": "node/multiple-O0.com",
+      "bytes": 9615,
+      "sha256": "b5048c4edb4d3e5c7d68141f386caf475c19572e09bac6ca47d3b2cbedd02bfd",
+      "recordedRuntimeVerified": true,
+      "nativeByteIdentity": true,
+      "expectedOutput": "multiple files: 22\n"
+    },
+    {
+      "engine": "node",
+      "id": "multiple",
+      "optimize": 1,
+      "path": "node/multiple-O1.com",
+      "bytes": 9615,
+      "sha256": "b5048c4edb4d3e5c7d68141f386caf475c19572e09bac6ca47d3b2cbedd02bfd",
+      "recordedRuntimeVerified": true,
+      "nativeByteIdentity": true,
+      "expectedOutput": "multiple files: 22\n"
+    },
+    {
+      "engine": "node",
+      "id": "changed-source",
+      "optimize": 0,
+      "path": "node/changed-source-O0.com",
+      "bytes": 5590,
+      "sha256": "46b1572dac4c32e6926e472ba31c1a85d14eac40a04519200c08b040c7ab6485",
+      "recordedRuntimeVerified": true,
+      "nativeByteIdentity": true,
+      "expectedOutput": "ACK fresh instance\n"
+    },
+    {
+      "engine": "chromium",
+      "id": "hello",
+      "optimize": 0,
+      "path": "chromium/hello-O0.com",
+      "bytes": 5586,
+      "sha256": "8d479cd0b94cabd028226df49138d70d0c60b595d48064626a762623d508c7a4",
+      "recordedRuntimeVerified": true,
+      "nativeByteIdentity": true,
+      "expectedOutput": "ACK wasm C/CPM\n"
+    },
+    {
+      "engine": "chromium",
+      "id": "hello",
+      "optimize": 1,
+      "path": "chromium/hello-O1.com",
+      "bytes": 5586,
+      "sha256": "8d479cd0b94cabd028226df49138d70d0c60b595d48064626a762623d508c7a4",
+      "recordedRuntimeVerified": true,
+      "nativeByteIdentity": true,
+      "expectedOutput": "ACK wasm C/CPM\n"
+    },
+    {
+      "engine": "chromium",
+      "id": "integers",
+      "optimize": 0,
+      "path": "chromium/integers-O0.com",
+      "bytes": 10214,
+      "sha256": "8ff9be5732afc47cda9cc541da6999bcd2915db1d010af886c79f0cea81db764",
+      "recordedRuntimeVerified": true,
+      "nativeByteIdentity": true,
+      "expectedOutput": "CP/M sum=21 factorial=720 wrap=0\n"
+    },
+    {
+      "engine": "chromium",
+      "id": "integers",
+      "optimize": 1,
+      "path": "chromium/integers-O1.com",
+      "bytes": 10214,
+      "sha256": "8ff9be5732afc47cda9cc541da6999bcd2915db1d010af886c79f0cea81db764",
+      "recordedRuntimeVerified": true,
+      "nativeByteIdentity": true,
+      "expectedOutput": "CP/M sum=21 factorial=720 wrap=0\n"
+    },
+    {
+      "engine": "chromium",
+      "id": "multiple",
+      "optimize": 0,
+      "path": "chromium/multiple-O0.com",
+      "bytes": 9615,
+      "sha256": "b5048c4edb4d3e5c7d68141f386caf475c19572e09bac6ca47d3b2cbedd02bfd",
+      "recordedRuntimeVerified": true,
+      "nativeByteIdentity": true,
+      "expectedOutput": "multiple files: 22\n"
+    },
+    {
+      "engine": "chromium",
+      "id": "multiple",
+      "optimize": 1,
+      "path": "chromium/multiple-O1.com",
+      "bytes": 9615,
+      "sha256": "b5048c4edb4d3e5c7d68141f386caf475c19572e09bac6ca47d3b2cbedd02bfd",
+      "recordedRuntimeVerified": true,
+      "nativeByteIdentity": true,
+      "expectedOutput": "multiple files: 22\n"
+    },
+    {
+      "engine": "chromium",
+      "id": "changed-source",
+      "optimize": 0,
+      "path": "chromium/changed-source-O0.com",
+      "bytes": 5590,
+      "sha256": "46b1572dac4c32e6926e472ba31c1a85d14eac40a04519200c08b040c7ab6485",
+      "recordedRuntimeVerified": true,
+      "nativeByteIdentity": true,
+      "expectedOutput": "ACK fresh instance\n"
+    }
+  ],
+  "hostControls": {
+    "node": {
+      "count": 28,
+      "names": [
+        "recovery-after-changed-source",
+        "byte-input-ownership",
+        "busy-client",
+        "invalid-source",
+        "recovery-after-invalid-source",
+        "missing-include",
+        "recovery-after-missing-include",
+        "unresolved-link",
+        "recovery-after-unresolved-link",
+        "already-aborted",
+        "active-cancellation",
+        "recovery-after-cancellation",
+        "deadline",
+        "recovery-after-timeout",
+        "unsupported-optimization",
+        "unsupported-target",
+        "traversal-input",
+        "missing-entrypoint",
+        "duplicate-entrypoint-basenames",
+        "generated-object-collision",
+        "traversal-output",
+        "file-directory-collision",
+        "oversized-input",
+        "too-many-files",
+        "invalid-signal",
+        "recovery-after-invalid-requests",
+        "independent-client",
+        "disposed-client"
+      ],
+      "allRecordedOutcomesVerified": true,
+      "engine": {
+        "name": "node",
+        "version": "v22.16.0",
+        "platform": "linux",
+        "arch": "x64"
+      },
+      "limitation": "This independently checks the downloaded detailed records; it does not rerun the JavaScript host controls."
+    },
+    "chromium": {
+      "count": 28,
+      "names": [
+        "recovery-after-changed-source",
+        "byte-input-ownership",
+        "busy-client",
+        "invalid-source",
+        "recovery-after-invalid-source",
+        "missing-include",
+        "recovery-after-missing-include",
+        "unresolved-link",
+        "recovery-after-unresolved-link",
+        "already-aborted",
+        "active-cancellation",
+        "recovery-after-cancellation",
+        "deadline",
+        "recovery-after-timeout",
+        "unsupported-optimization",
+        "unsupported-target",
+        "traversal-input",
+        "missing-entrypoint",
+        "duplicate-entrypoint-basenames",
+        "generated-object-collision",
+        "traversal-output",
+        "file-directory-collision",
+        "oversized-input",
+        "too-many-files",
+        "invalid-signal",
+        "recovery-after-invalid-requests",
+        "independent-client",
+        "disposed-client"
+      ],
+      "allRecordedOutcomesVerified": true,
+      "engine": {
+        "name": "chromium",
+        "version": "145.0.7632.6",
+        "playwrightVersion": "1.58.0"
+      },
+      "limitation": "This independently checks the downloaded detailed records; it does not rerun the JavaScript host controls."
+    }
+  },
+  "negativeControls": {
+    "count": 2,
+    "allRecordedOutcomesVerified": true,
+    "modifiedArtifact": {
+      "path": ".obj/wasm/remote-ci/wasm-ci-603b3f41/wasm/check/negative-artifact-control/hello-O0.com",
+      "bytes": 5586,
+      "sha256": "16e59450fb0f734294c1b681e4718eedc5a7fcc05b6a703d6c54e4536880f134"
+    }
+  },
+  "browser": {
+    "engine": {
+      "name": "chromium",
+      "version": "145.0.7632.6",
+      "playwrightVersion": "1.58.0"
+    },
+    "workers": 21,
+    "mainThreadTimerTicks": 310,
+    "localRequests": 467,
+    "externalRequests": 0,
+    "consoleEntries": 0,
+    "offlineModeTested": false
+  },
+  "independentLocalExecution": {
+    "runner": {
+      "path": ".obj/wasm/native/plat/cpm/emu/+emu/emu",
+      "bytes": 112840,
+      "sha256": "847302fabd230d79c9cfdb9a227fcf3cab724014aef2a62a8f4134d6cbf33c45"
+    },
+    "runnerBuildSource": {
+      "changedPaths": [],
+      "dirty": false,
+      "repository": "https://github.com/CrispStrobe/ack",
+      "revision": "939e81fc945380d034af8df15cf14ca0ce4239bd",
+      "sourceFileCount": 7579,
+      "sourceTreeSha256": "d4a9296a62eb289c8b5e5b070640c7b2b36f3db5e523861f174dd7419390936c"
+    },
+    "ciRunner": {
+      "path": "/home/runner/work/ack/ack/.obj/wasm/native/plat/cpm/emu/+emu/emu",
+      "sha256": "ba78239b0ed66d6ce495437ce419210e19a1afeabf6874c77e245b4e33eeed1c"
+    },
+    "sameRunnerBytesAsCI": false,
+    "host": "Linux-6.18.57-x86_64-with-glibc2.41",
+    "executionCount": 21,
+    "results": [
+      {
+        "engine": "native",
+        "id": "hello",
+        "optimize": 0,
+        "artifactSha256": "8d479cd0b94cabd028226df49138d70d0c60b595d48064626a762623d508c7a4",
+        "command": [
+          "/workspace/scratch/bab08c7d4173/ack/.obj/wasm/native/plat/cpm/emu/+emu/emu",
+          "/workspace/scratch/bab08c7d4173/ack/.obj/wasm/remote-ci/wasm-ci-603b3f41/wasm/check/native/hello-O0/program.com"
+        ],
+        "timeoutSeconds": 5,
+        "exitCode": 0,
+        "stdout": "ACK wasm C/CPM\r\n",
+        "stderr": "",
+        "normalizedOutput": "ACK wasm C/CPM\n",
+        "expectedOutput": "ACK wasm C/CPM\n",
+        "durationMs": 1.181,
+        "status": "passed"
+      },
+      {
+        "engine": "native",
+        "id": "hello",
+        "optimize": 1,
+        "artifactSha256": "8d479cd0b94cabd028226df49138d70d0c60b595d48064626a762623d508c7a4",
+        "command": [
+          "/workspace/scratch/bab08c7d4173/ack/.obj/wasm/native/plat/cpm/emu/+emu/emu",
+          "/workspace/scratch/bab08c7d4173/ack/.obj/wasm/remote-ci/wasm-ci-603b3f41/wasm/check/native/hello-O1/program.com"
+        ],
+        "timeoutSeconds": 5,
+        "exitCode": 0,
+        "stdout": "ACK wasm C/CPM\r\n",
+        "stderr": "",
+        "normalizedOutput": "ACK wasm C/CPM\n",
+        "expectedOutput": "ACK wasm C/CPM\n",
+        "durationMs": 1.061,
+        "status": "passed"
+      },
+      {
+        "engine": "native",
+        "id": "integers",
+        "optimize": 0,
+        "artifactSha256": "8ff9be5732afc47cda9cc541da6999bcd2915db1d010af886c79f0cea81db764",
+        "command": [
+          "/workspace/scratch/bab08c7d4173/ack/.obj/wasm/native/plat/cpm/emu/+emu/emu",
+          "/workspace/scratch/bab08c7d4173/ack/.obj/wasm/remote-ci/wasm-ci-603b3f41/wasm/check/native/integers-O0/program.com"
+        ],
+        "timeoutSeconds": 5,
+        "exitCode": 0,
+        "stdout": "CP/M sum=21 factorial=720 wrap=0\r\n",
+        "stderr": "",
+        "normalizedOutput": "CP/M sum=21 factorial=720 wrap=0\n",
+        "expectedOutput": "CP/M sum=21 factorial=720 wrap=0\n",
+        "durationMs": 3.443,
+        "status": "passed"
+      },
+      {
+        "engine": "native",
+        "id": "integers",
+        "optimize": 1,
+        "artifactSha256": "8ff9be5732afc47cda9cc541da6999bcd2915db1d010af886c79f0cea81db764",
+        "command": [
+          "/workspace/scratch/bab08c7d4173/ack/.obj/wasm/native/plat/cpm/emu/+emu/emu",
+          "/workspace/scratch/bab08c7d4173/ack/.obj/wasm/remote-ci/wasm-ci-603b3f41/wasm/check/native/integers-O1/program.com"
+        ],
+        "timeoutSeconds": 5,
+        "exitCode": 0,
+        "stdout": "CP/M sum=21 factorial=720 wrap=0\r\n",
+        "stderr": "",
+        "normalizedOutput": "CP/M sum=21 factorial=720 wrap=0\n",
+        "expectedOutput": "CP/M sum=21 factorial=720 wrap=0\n",
+        "durationMs": 2.47,
+        "status": "passed"
+      },
+      {
+        "engine": "native",
+        "id": "multiple",
+        "optimize": 0,
+        "artifactSha256": "b5048c4edb4d3e5c7d68141f386caf475c19572e09bac6ca47d3b2cbedd02bfd",
+        "command": [
+          "/workspace/scratch/bab08c7d4173/ack/.obj/wasm/native/plat/cpm/emu/+emu/emu",
+          "/workspace/scratch/bab08c7d4173/ack/.obj/wasm/remote-ci/wasm-ci-603b3f41/wasm/check/native/multiple-O0/program.com"
+        ],
+        "timeoutSeconds": 5,
+        "exitCode": 0,
+        "stdout": "multiple files: 22\r\n",
+        "stderr": "",
+        "normalizedOutput": "multiple files: 22\n",
+        "expectedOutput": "multiple files: 22\n",
+        "durationMs": 1.846,
+        "status": "passed"
+      },
+      {
+        "engine": "native",
+        "id": "multiple",
+        "optimize": 1,
+        "artifactSha256": "b5048c4edb4d3e5c7d68141f386caf475c19572e09bac6ca47d3b2cbedd02bfd",
+        "command": [
+          "/workspace/scratch/bab08c7d4173/ack/.obj/wasm/native/plat/cpm/emu/+emu/emu",
+          "/workspace/scratch/bab08c7d4173/ack/.obj/wasm/remote-ci/wasm-ci-603b3f41/wasm/check/native/multiple-O1/program.com"
+        ],
+        "timeoutSeconds": 5,
+        "exitCode": 0,
+        "stdout": "multiple files: 22\r\n",
+        "stderr": "",
+        "normalizedOutput": "multiple files: 22\n",
+        "expectedOutput": "multiple files: 22\n",
+        "durationMs": 2.123,
+        "status": "passed"
+      },
+      {
+        "engine": "native",
+        "id": "changed-source",
+        "optimize": 0,
+        "artifactSha256": "46b1572dac4c32e6926e472ba31c1a85d14eac40a04519200c08b040c7ab6485",
+        "command": [
+          "/workspace/scratch/bab08c7d4173/ack/.obj/wasm/native/plat/cpm/emu/+emu/emu",
+          "/workspace/scratch/bab08c7d4173/ack/.obj/wasm/remote-ci/wasm-ci-603b3f41/wasm/check/native/changed-source-O0/program.com"
+        ],
+        "timeoutSeconds": 5,
+        "exitCode": 0,
+        "stdout": "ACK fresh instance\r\n",
+        "stderr": "",
+        "normalizedOutput": "ACK fresh instance\n",
+        "expectedOutput": "ACK fresh instance\n",
+        "durationMs": 1.09,
+        "status": "passed"
+      },
+      {
+        "engine": "node",
+        "id": "hello",
+        "optimize": 0,
+        "artifactSha256": "8d479cd0b94cabd028226df49138d70d0c60b595d48064626a762623d508c7a4",
+        "command": [
+          "/workspace/scratch/bab08c7d4173/ack/.obj/wasm/native/plat/cpm/emu/+emu/emu",
+          "/workspace/scratch/bab08c7d4173/ack/.obj/wasm/remote-ci/wasm-ci-603b3f41/wasm/check/node/hello-O0.com"
+        ],
+        "timeoutSeconds": 5,
+        "exitCode": 0,
+        "stdout": "ACK wasm C/CPM\r\n",
+        "stderr": "",
+        "normalizedOutput": "ACK wasm C/CPM\n",
+        "expectedOutput": "ACK wasm C/CPM\n",
+        "durationMs": 1.505,
+        "status": "passed"
+      },
+      {
+        "engine": "node",
+        "id": "hello",
+        "optimize": 1,
+        "artifactSha256": "8d479cd0b94cabd028226df49138d70d0c60b595d48064626a762623d508c7a4",
+        "command": [
+          "/workspace/scratch/bab08c7d4173/ack/.obj/wasm/native/plat/cpm/emu/+emu/emu",
+          "/workspace/scratch/bab08c7d4173/ack/.obj/wasm/remote-ci/wasm-ci-603b3f41/wasm/check/node/hello-O1.com"
+        ],
+        "timeoutSeconds": 5,
+        "exitCode": 0,
+        "stdout": "ACK wasm C/CPM\r\n",
+        "stderr": "",
+        "normalizedOutput": "ACK wasm C/CPM\n",
+        "expectedOutput": "ACK wasm C/CPM\n",
+        "durationMs": 1.01,
+        "status": "passed"
+      },
+      {
+        "engine": "node",
+        "id": "integers",
+        "optimize": 0,
+        "artifactSha256": "8ff9be5732afc47cda9cc541da6999bcd2915db1d010af886c79f0cea81db764",
+        "command": [
+          "/workspace/scratch/bab08c7d4173/ack/.obj/wasm/native/plat/cpm/emu/+emu/emu",
+          "/workspace/scratch/bab08c7d4173/ack/.obj/wasm/remote-ci/wasm-ci-603b3f41/wasm/check/node/integers-O0.com"
+        ],
+        "timeoutSeconds": 5,
+        "exitCode": 0,
+        "stdout": "CP/M sum=21 factorial=720 wrap=0\r\n",
+        "stderr": "",
+        "normalizedOutput": "CP/M sum=21 factorial=720 wrap=0\n",
+        "expectedOutput": "CP/M sum=21 factorial=720 wrap=0\n",
+        "durationMs": 3.273,
+        "status": "passed"
+      },
+      {
+        "engine": "node",
+        "id": "integers",
+        "optimize": 1,
+        "artifactSha256": "8ff9be5732afc47cda9cc541da6999bcd2915db1d010af886c79f0cea81db764",
+        "command": [
+          "/workspace/scratch/bab08c7d4173/ack/.obj/wasm/native/plat/cpm/emu/+emu/emu",
+          "/workspace/scratch/bab08c7d4173/ack/.obj/wasm/remote-ci/wasm-ci-603b3f41/wasm/check/node/integers-O1.com"
+        ],
+        "timeoutSeconds": 5,
+        "exitCode": 0,
+        "stdout": "CP/M sum=21 factorial=720 wrap=0\r\n",
+        "stderr": "",
+        "normalizedOutput": "CP/M sum=21 factorial=720 wrap=0\n",
+        "expectedOutput": "CP/M sum=21 factorial=720 wrap=0\n",
+        "durationMs": 2.663,
+        "status": "passed"
+      },
+      {
+        "engine": "node",
+        "id": "multiple",
+        "optimize": 0,
+        "artifactSha256": "b5048c4edb4d3e5c7d68141f386caf475c19572e09bac6ca47d3b2cbedd02bfd",
+        "command": [
+          "/workspace/scratch/bab08c7d4173/ack/.obj/wasm/native/plat/cpm/emu/+emu/emu",
+          "/workspace/scratch/bab08c7d4173/ack/.obj/wasm/remote-ci/wasm-ci-603b3f41/wasm/check/node/multiple-O0.com"
+        ],
+        "timeoutSeconds": 5,
+        "exitCode": 0,
+        "stdout": "multiple files: 22\r\n",
+        "stderr": "",
+        "normalizedOutput": "multiple files: 22\n",
+        "expectedOutput": "multiple files: 22\n",
+        "durationMs": 1.356,
+        "status": "passed"
+      },
+      {
+        "engine": "node",
+        "id": "multiple",
+        "optimize": 1,
+        "artifactSha256": "b5048c4edb4d3e5c7d68141f386caf475c19572e09bac6ca47d3b2cbedd02bfd",
+        "command": [
+          "/workspace/scratch/bab08c7d4173/ack/.obj/wasm/native/plat/cpm/emu/+emu/emu",
+          "/workspace/scratch/bab08c7d4173/ack/.obj/wasm/remote-ci/wasm-ci-603b3f41/wasm/check/node/multiple-O1.com"
+        ],
+        "timeoutSeconds": 5,
+        "exitCode": 0,
+        "stdout": "multiple files: 22\r\n",
+        "stderr": "",
+        "normalizedOutput": "multiple files: 22\n",
+        "expectedOutput": "multiple files: 22\n",
+        "durationMs": 1.421,
+        "status": "passed"
+      },
+      {
+        "engine": "node",
+        "id": "changed-source",
+        "optimize": 0,
+        "artifactSha256": "46b1572dac4c32e6926e472ba31c1a85d14eac40a04519200c08b040c7ab6485",
+        "command": [
+          "/workspace/scratch/bab08c7d4173/ack/.obj/wasm/native/plat/cpm/emu/+emu/emu",
+          "/workspace/scratch/bab08c7d4173/ack/.obj/wasm/remote-ci/wasm-ci-603b3f41/wasm/check/node/changed-source-O0.com"
+        ],
+        "timeoutSeconds": 5,
+        "exitCode": 0,
+        "stdout": "ACK fresh instance\r\n",
+        "stderr": "",
+        "normalizedOutput": "ACK fresh instance\n",
+        "expectedOutput": "ACK fresh instance\n",
+        "durationMs": 1.2,
+        "status": "passed"
+      },
+      {
+        "engine": "chromium",
+        "id": "hello",
+        "optimize": 0,
+        "artifactSha256": "8d479cd0b94cabd028226df49138d70d0c60b595d48064626a762623d508c7a4",
+        "command": [
+          "/workspace/scratch/bab08c7d4173/ack/.obj/wasm/native/plat/cpm/emu/+emu/emu",
+          "/workspace/scratch/bab08c7d4173/ack/.obj/wasm/remote-ci/wasm-ci-603b3f41/wasm/check/chromium/hello-O0.com"
+        ],
+        "timeoutSeconds": 5,
+        "exitCode": 0,
+        "stdout": "ACK wasm C/CPM\r\n",
+        "stderr": "",
+        "normalizedOutput": "ACK wasm C/CPM\n",
+        "expectedOutput": "ACK wasm C/CPM\n",
+        "durationMs": 1.169,
+        "status": "passed"
+      },
+      {
+        "engine": "chromium",
+        "id": "hello",
+        "optimize": 1,
+        "artifactSha256": "8d479cd0b94cabd028226df49138d70d0c60b595d48064626a762623d508c7a4",
+        "command": [
+          "/workspace/scratch/bab08c7d4173/ack/.obj/wasm/native/plat/cpm/emu/+emu/emu",
+          "/workspace/scratch/bab08c7d4173/ack/.obj/wasm/remote-ci/wasm-ci-603b3f41/wasm/check/chromium/hello-O1.com"
+        ],
+        "timeoutSeconds": 5,
+        "exitCode": 0,
+        "stdout": "ACK wasm C/CPM\r\n",
+        "stderr": "",
+        "normalizedOutput": "ACK wasm C/CPM\n",
+        "expectedOutput": "ACK wasm C/CPM\n",
+        "durationMs": 1.355,
+        "status": "passed"
+      },
+      {
+        "engine": "chromium",
+        "id": "integers",
+        "optimize": 0,
+        "artifactSha256": "8ff9be5732afc47cda9cc541da6999bcd2915db1d010af886c79f0cea81db764",
+        "command": [
+          "/workspace/scratch/bab08c7d4173/ack/.obj/wasm/native/plat/cpm/emu/+emu/emu",
+          "/workspace/scratch/bab08c7d4173/ack/.obj/wasm/remote-ci/wasm-ci-603b3f41/wasm/check/chromium/integers-O0.com"
+        ],
+        "timeoutSeconds": 5,
+        "exitCode": 0,
+        "stdout": "CP/M sum=21 factorial=720 wrap=0\r\n",
+        "stderr": "",
+        "normalizedOutput": "CP/M sum=21 factorial=720 wrap=0\n",
+        "expectedOutput": "CP/M sum=21 factorial=720 wrap=0\n",
+        "durationMs": 2.822,
+        "status": "passed"
+      },
+      {
+        "engine": "chromium",
+        "id": "integers",
+        "optimize": 1,
+        "artifactSha256": "8ff9be5732afc47cda9cc541da6999bcd2915db1d010af886c79f0cea81db764",
+        "command": [
+          "/workspace/scratch/bab08c7d4173/ack/.obj/wasm/native/plat/cpm/emu/+emu/emu",
+          "/workspace/scratch/bab08c7d4173/ack/.obj/wasm/remote-ci/wasm-ci-603b3f41/wasm/check/chromium/integers-O1.com"
+        ],
+        "timeoutSeconds": 5,
+        "exitCode": 0,
+        "stdout": "CP/M sum=21 factorial=720 wrap=0\r\n",
+        "stderr": "",
+        "normalizedOutput": "CP/M sum=21 factorial=720 wrap=0\n",
+        "expectedOutput": "CP/M sum=21 factorial=720 wrap=0\n",
+        "durationMs": 2.521,
+        "status": "passed"
+      },
+      {
+        "engine": "chromium",
+        "id": "multiple",
+        "optimize": 0,
+        "artifactSha256": "b5048c4edb4d3e5c7d68141f386caf475c19572e09bac6ca47d3b2cbedd02bfd",
+        "command": [
+          "/workspace/scratch/bab08c7d4173/ack/.obj/wasm/native/plat/cpm/emu/+emu/emu",
+          "/workspace/scratch/bab08c7d4173/ack/.obj/wasm/remote-ci/wasm-ci-603b3f41/wasm/check/chromium/multiple-O0.com"
+        ],
+        "timeoutSeconds": 5,
+        "exitCode": 0,
+        "stdout": "multiple files: 22\r\n",
+        "stderr": "",
+        "normalizedOutput": "multiple files: 22\n",
+        "expectedOutput": "multiple files: 22\n",
+        "durationMs": 1.577,
+        "status": "passed"
+      },
+      {
+        "engine": "chromium",
+        "id": "multiple",
+        "optimize": 1,
+        "artifactSha256": "b5048c4edb4d3e5c7d68141f386caf475c19572e09bac6ca47d3b2cbedd02bfd",
+        "command": [
+          "/workspace/scratch/bab08c7d4173/ack/.obj/wasm/native/plat/cpm/emu/+emu/emu",
+          "/workspace/scratch/bab08c7d4173/ack/.obj/wasm/remote-ci/wasm-ci-603b3f41/wasm/check/chromium/multiple-O1.com"
+        ],
+        "timeoutSeconds": 5,
+        "exitCode": 0,
+        "stdout": "multiple files: 22\r\n",
+        "stderr": "",
+        "normalizedOutput": "multiple files: 22\n",
+        "expectedOutput": "multiple files: 22\n",
+        "durationMs": 1.486,
+        "status": "passed"
+      },
+      {
+        "engine": "chromium",
+        "id": "changed-source",
+        "optimize": 0,
+        "artifactSha256": "46b1572dac4c32e6926e472ba31c1a85d14eac40a04519200c08b040c7ab6485",
+        "command": [
+          "/workspace/scratch/bab08c7d4173/ack/.obj/wasm/native/plat/cpm/emu/+emu/emu",
+          "/workspace/scratch/bab08c7d4173/ack/.obj/wasm/remote-ci/wasm-ci-603b3f41/wasm/check/chromium/changed-source-O0.com"
+        ],
+        "timeoutSeconds": 5,
+        "exitCode": 0,
+        "stdout": "ACK fresh instance\r\n",
+        "stderr": "",
+        "normalizedOutput": "ACK fresh instance\n",
+        "expectedOutput": "ACK fresh instance\n",
+        "durationMs": 1.14,
+        "status": "passed"
+      }
+    ],
+    "scope": "Runs the 21 downloaded program artifacts with the retained local emulator; no recompilation and no assertion that the local runner is the CI runner."
+  },
+  "deliveryCopy": {
+    "path": "/workspace/scratch/bab08c7d4173/ack-wasm-cpm-603b3f41.zip",
+    "bytes": 600043,
+    "sha256": "5dbf0033ef84e021c83a102df089ca4f044cadca058da7cc7f49c85329072bdf"
+  },
+  "summary": {
+    "sourceRevision": "603b3f410639a3bb4ccc59b13aa9ffb84776f6a6",
+    "sourceTreeSha256": "029cc512001a4dcc03ea6c0e41e9183281c5734480907b3f70dd6afa273f82c1",
+    "sourceFileCount": 7649,
+    "sourceDirty": false,
+    "innerZip": {
+      "path": ".obj/wasm/remote-ci/wasm-ci-603b3f41/wasm/ack-wasm-cpm.zip",
+      "bytes": 600043,
+      "sha256": "5dbf0033ef84e021c83a102df089ca4f044cadca058da7cc7f49c85329072bdf"
+    },
+    "packageFiles": 29,
+    "packageBytes": 1965982,
+    "manifestSha256": "184af9436d7f581516b7ae0c21608a847a9eb7ceeb467e5386d20047e9bf3617",
+    "packageInventorySha256": "e0228df36b52fa690d5a1ec9f95c904fc3751b50b12081bb62781aed9d95ac2b",
+    "virtualFiles": 38,
+    "nativeCells": 7,
+    "nodeCells": 7,
+    "chromiumCells": 7,
+    "artifactHashesVerified": 21,
+    "hostedArtifactsIdenticalToNative": 14,
+    "recordedTargetExecutionsVerified": 21,
+    "hostControlsVerified": 56,
+    "negativeOracleControlsVerified": 2,
+    "localTargetExecutionsPassed": 21,
+    "node": {
+      "name": "node",
+      "version": "v22.16.0",
+      "platform": "linux",
+      "arch": "x64"
+    },
+    "browser": {
+      "engine": {
+        "name": "chromium",
+        "version": "145.0.7632.6",
+        "playwrightVersion": "1.58.0"
+      },
+      "workers": 21,
+      "mainThreadTimerTicks": 310,
+      "localRequests": 467,
+      "externalRequests": 0,
+      "consoleEntries": 0,
+      "offlineModeTested": false
+    }
+  }
+}

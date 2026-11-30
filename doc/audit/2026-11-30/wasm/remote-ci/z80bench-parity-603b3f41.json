@@ -1,0 +1,63 @@
+{
+  "schemaVersion": 1,
+  "revision": "603b3f410639a3bb4ccc59b13aa9ffb84776f6a6",
+  "dirty": false,
+  "sdcc": "SDCC : mcs51/z80/z180/r2k/r2ka/r3ka/sm83/tlcs90/ez80_z80/z80n/r800/ds390/TININative/ds400/hc08/s08/stm8/pdk13/pdk14/pdk15/mos6502/mos65c02/f8 TD- 4.5.0 #15242 (Linux)",
+  "z80Core": "z80 (PyPI)",
+  "inputByte": 90,
+  "results": [
+    {
+      "fixture": "intops.c",
+      "sourceSha256": "9d3e8f8a9ff6ab92cf95d90727c9887209cec05cd7d102c55154ba9f8858c06c",
+      "ackImageSha256": "fc973ffc07f1cf5f987a2f7acaedce5d5fcc20b6b4ddf1ce61daf5af42dbee3b",
+      "ackImageBytes": 3191,
+      "sdccImageSha256": "7679768a5caea0e08ef722f602a7b78b8727f2c9bf3719df74888ddb645b4ace",
+      "traceBytes": 117,
+      "ack-8080": "pass",
+      "ack-z80": "pass",
+      "sdcc-z80": "pass"
+    },
+    {
+      "fixture": "ports.c",
+      "sourceSha256": "842e4256421c519db8e6c31b1b7dd137638e9df21f507111591b14da1a1c46dd",
+      "ackImageSha256": "ab717ec8c81971acae99b13944697b5317c13364e7a89847f409458374364aac",
+      "ackImageBytes": 538,
+      "sdccImageSha256": "20145954c59d6ea282376107aa84b95ad124b173797a4644b620860b8e8644af",
+      "traceBytes": 9,
+      "ack-8080": "pass",
+      "ack-z80": "pass",
+      "sdcc-z80": "pass"
+    },
+    {
+      "fixture": "sums.bas",
+      "sourceSha256": "1c5ac7f8f70c0a41422c8af165569f99b701b6bcd69021e7eed5371a219a496e",
+      "ackImageSha256": "9918fd12c60ce557f0db4aaa7f2d12d2490373f610765824059d9450bc59f779",
+      "ackImageBytes": 18387,
+      "traceBytes": 7,
+      "ack-8080": "pass",
+      "ack-z80": "pass",
+      "sdcc-z80": "skipped"
+    },
+    {
+      "fixture": "sums.mod",
+      "sourceSha256": "80e420f29b4a4e00ca71beaf77049536a6389a42bb10e26fdbaa4ae1b60ab829",
+      "ackImageSha256": "614dacbe86ada50dfa19aa7f518c1bd056930a8dd29ab0b23c4ea98b1efc8d71",
+      "ackImageBytes": 23202,
+      "traceBytes": 5,
+      "ack-8080": "pass",
+      "ack-z80": "pass",
+      "sdcc-z80": "skipped"
+    },
+    {
+      "fixture": "sums.p",
+      "sourceSha256": "c793f6c769f880d1d4210012e2d0678b1dfe28e4f2edca85d5f8617860cce00f",
+      "ackImageSha256": "f7c96526551ca219dbd46a4cd0317f8f18bd169f9bd9f9acc942e17e2125e6a1",
+      "ackImageBytes": 4893,
+      "traceBytes": 8,
+      "ack-8080": "pass",
+      "ack-z80": "pass",
+      "sdcc-z80": "skipped"
+    }
+  ],
+  "passed": true
+}

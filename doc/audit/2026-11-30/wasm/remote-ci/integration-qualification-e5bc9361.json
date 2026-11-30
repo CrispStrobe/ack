@@ -1,0 +1,498 @@
+{
+  "schema": 1,
+  "repository": "CrispStrobe/ack",
+  "source_commit": "e5bc93612715136cf468a62a9aa6f9636b0ef435",
+  "source_tree": "72f717fdcf27fcae54e542d210c14286c053cf6c",
+  "observed_at_utc": "2026-11-30 12:32:30 UTC",
+  "qualification_scope": "Fresh Wasm-hosted C-to-CP/M compiler qualification on integrated main",
+  "status": "success",
+  "primary_required_run": {
+    "id": 46418533000,
+    "name": "Wasm hosted compiler",
+    "event": "push",
+    "run_head_sha": "e5bc93612715136cf468a62a9aa6f9636b0ef435",
+    "run_attempt": 1,
+    "status": "completed",
+    "conclusion": "success",
+    "html_url": "https://github.com/CrispStrobe/ack/actions/runs/46418533000",
+    "created_at": "2026-11-30T12:25:42Z",
+    "updated_at": "2026-11-30T12:31:01Z",
+    "run_started_at": "2026-11-30T12:25:42Z",
+    "jobs": [
+      {
+        "id": 141847366144,
+        "name": "c-cpm-pilot",
+        "status": "completed",
+        "conclusion": "success",
+        "run_head_sha": "e5bc93612715136cf468a62a9aa6f9636b0ef435",
+        "started_at": "2026-11-30T12:28:41Z",
+        "completed_at": "2026-11-30T12:31:01Z",
+        "html_url": "https://github.com/CrispStrobe/ack/actions/runs/46418533000/job/141847366144",
+        "runner_id": 1000524894,
+        "runner_name": "GitHub Actions 1000524894",
+        "labels": [
+          "ubuntu-24.04"
+        ],
+        "steps": [
+          {
+            "name": "Set up job",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 1,
+            "started_at": "2026-11-30T12:28:41Z",
+            "completed_at": "2026-11-30T12:28:43Z"
+          },
+          {
+            "name": "Run actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 2,
+            "started_at": "2026-11-30T12:28:44Z",
+            "completed_at": "2026-11-30T12:28:49Z"
+          },
+          {
+            "name": "Run actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 3,
+            "started_at": "2026-11-30T12:28:49Z",
+            "completed_at": "2026-11-30T12:28:53Z"
+          },
+          {
+            "name": "Check pinned SDK version parsing",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 4,
+            "started_at": "2026-11-30T12:28:53Z",
+            "completed_at": "2026-11-30T12:28:53Z"
+          },
+          {
+            "name": "Install native and browser dependencies",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 5,
+            "started_at": "2026-11-30T12:28:53Z",
+            "completed_at": "2026-11-30T12:29:42Z"
+          },
+          {
+            "name": "Install the pinned Emscripten SDK",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 6,
+            "started_at": "2026-11-30T12:29:42Z",
+            "completed_at": "2026-11-30T12:30:05Z"
+          },
+          {
+            "name": "Build the native oracle and hosted compiler",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 7,
+            "started_at": "2026-11-30T12:30:05Z",
+            "completed_at": "2026-11-30T12:30:47Z"
+          },
+          {
+            "name": "Extract the distributable compiler package",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 8,
+            "started_at": "2026-11-30T12:30:47Z",
+            "completed_at": "2026-11-30T12:30:47Z"
+          },
+          {
+            "name": "Compare native, Node and browser artifacts and execute CP/M outputs",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 9,
+            "started_at": "2026-11-30T12:30:47Z",
+            "completed_at": "2026-11-30T12:30:57Z"
+          },
+          {
+            "name": "Preserve the package and qualification receipts",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 10,
+            "started_at": "2026-11-30T12:30:57Z",
+            "completed_at": "2026-11-30T12:30:58Z"
+          },
+          {
+            "name": "Post Run actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 19,
+            "started_at": "2026-11-30T12:30:58Z",
+            "completed_at": "2026-11-30T12:30:59Z"
+          },
+          {
+            "name": "Post Run actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 20,
+            "started_at": "2026-11-30T12:30:59Z",
+            "completed_at": "2026-11-30T12:30:59Z"
+          },
+          {
+            "name": "Complete job",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 21,
+            "started_at": "2026-11-30T12:30:59Z",
+            "completed_at": "2026-11-30T12:30:59Z"
+          }
+        ]
+      }
+    ]
+  },
+  "logs": [
+    {
+      "run_id": 46418533000,
+      "job_id": 141847366144,
+      "name": "c-cpm-pilot",
+      "conclusion": "success",
+      "run_head_sha": "e5bc93612715136cf468a62a9aa6f9636b0ef435",
+      "actual_checkouts": [
+        {
+          "repository": "CrispStrobe/ack",
+          "commit": "e5bc93612715136cf468a62a9aa6f9636b0ef435",
+          "log_line": 122,
+          "tree": "72f717fdcf27fcae54e542d210c14286c053cf6c",
+          "matches_integrated_tree": true
+        }
+      ],
+      "file": "integration-run-46418533000-job-141847366144-wasm-success.log.gz",
+      "bytes": 54745,
+      "sha256": "3799cfed0258c6bb299cb38adb10bf7fed96248d955e3f5acb6ac78000434e77",
+      "decoded_utf8_bytes": 363490,
+      "decoded_utf8_sha256": "4eb0ec4199a23d263e97cbb6e7bd4c4963175d8e95754f4d55a0d550e3336801"
+    }
+  ],
+  "verified_source_commit": {
+    "commit": "e5bc93612715136cf468a62a9aa6f9636b0ef435",
+    "tree": "72f717fdcf27fcae54e542d210c14286c053cf6c",
+    "parents": [
+      "8817e741f4edb565f61868a65d24c7a06d6f2aeb",
+      "603b3f410639a3bb4ccc59b13aa9ffb84776f6a6"
+    ],
+    "source": "GitHub Git Data commit readback"
+  },
+  "source_candidate_full_matrix": {
+    "metadata_file": "qualification-603b3f41.json",
+    "metadata_sha256": "c3e82fb3c9519db545ad7d07c1019e22e2ac3b84e88d8eb6fdfcd37103aece1d",
+    "source_commit": "603b3f410639a3bb4ccc59b13aa9ffb84776f6a6",
+    "source_tree": "0ea73a8352316cfca8dea615e210f4c29555a65a",
+    "required_runs_passed": 7,
+    "active_jobs_passed": 10,
+    "archiver_hosts": 3,
+    "archiver_controls_per_host": 15,
+    "scope_note": "The seven-run/ten-job full matrix and 45 archive controls apply to this source candidate, not automatically to the integrated main tree."
+  },
+  "whole_integrated_tree_full_matrix_claim": false,
+  "additional_main_workflows": {
+    "scope": "Status snapshots only; these are separate from the source candidate's full seven-run/ten-job matrix.",
+    "runs": [
+      {
+        "id": 46418532963,
+        "name": "C/C++ CI",
+        "event": "push",
+        "run_head_sha": "e5bc93612715136cf468a62a9aa6f9636b0ef435",
+        "run_attempt": 1,
+        "status": "in_progress",
+        "conclusion": null,
+        "html_url": "https://github.com/CrispStrobe/ack/actions/runs/46418532963",
+        "created_at": "2026-11-30T12:25:42Z",
+        "updated_at": "2026-11-30T12:31:51Z",
+        "run_started_at": "2026-11-30T12:25:42Z",
+        "jobs": [
+          {
+            "id": 141847513658,
+            "name": "build-linux",
+            "status": "in_progress",
+            "conclusion": null,
+            "run_head_sha": "e5bc93612715136cf468a62a9aa6f9636b0ef435",
+            "started_at": "2026-11-30T12:31:51Z",
+            "completed_at": null,
+            "html_url": "https://github.com/CrispStrobe/ack/actions/runs/46418532963/job/141847513658",
+            "runner_id": 1000524909,
+            "runner_name": "GitHub Actions 1000524909",
+            "labels": [
+              "ubuntu-latest"
+            ],
+            "steps": [
+              {
+                "name": "Set up job",
+                "status": "completed",
+                "conclusion": "success",
+                "number": 1,
+                "started_at": "2026-11-30T12:31:51Z",
+                "completed_at": "2026-11-30T12:31:52Z"
+              },
+              {
+                "name": "Run actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1",
+                "status": "completed",
+                "conclusion": "success",
+                "number": 2,
+                "started_at": "2026-11-30T12:31:52Z",
+                "completed_at": "2026-11-30T12:31:54Z"
+              },
+              {
+                "name": "apt",
+                "status": "completed",
+                "conclusion": "success",
+                "number": 3,
+                "started_at": "2026-11-30T12:31:54Z",
+                "completed_at": "2026-11-30T12:32:08Z"
+              },
+              {
+                "name": "Python build dependencies",
+                "status": "completed",
+                "conclusion": "success",
+                "number": 4,
+                "started_at": "2026-11-30T12:32:08Z",
+                "completed_at": "2026-11-30T12:32:13Z"
+              },
+              {
+                "name": "make",
+                "status": "in_progress",
+                "conclusion": null,
+                "number": 5,
+                "started_at": "2026-11-30T12:32:13Z",
+                "completed_at": null
+              },
+              {
+                "name": "Check large archive member lists",
+                "status": "pending",
+                "conclusion": null,
+                "number": 6,
+                "started_at": null,
+                "completed_at": null
+              },
+              {
+                "name": "z80bench parity (ACK and SDCC on a Z80 core)",
+                "status": "pending",
+                "conclusion": null,
+                "number": 7,
+                "started_at": null,
+                "completed_at": null
+              },
+              {
+                "name": "Upload z80bench parity receipt",
+                "status": "pending",
+                "conclusion": null,
+                "number": 8,
+                "started_at": null,
+                "completed_at": null
+              },
+              {
+                "name": "Description schema tests",
+                "status": "pending",
+                "conclusion": null,
+                "number": 9,
+                "started_at": null,
+                "completed_at": null
+              },
+              {
+                "name": "Description reader tests",
+                "status": "pending",
+                "conclusion": null,
+                "number": 10,
+                "started_at": null,
+                "completed_at": null
+              },
+              {
+                "name": "Check integer parsing algorithms",
+                "status": "pending",
+                "conclusion": null,
+                "number": 11,
+                "started_at": null,
+                "completed_at": null
+              },
+              {
+                "name": "Check numeric algorithms and formatted I/O bounds",
+                "status": "pending",
+                "conclusion": null,
+                "number": 12,
+                "started_at": null,
+                "completed_at": null
+              },
+              {
+                "name": "Check temporary-file failures and compiler callers",
+                "status": "pending",
+                "conclusion": null,
+                "number": 13,
+                "started_at": null,
+                "completed_at": null
+              },
+              {
+                "name": "Package the Linux compiler",
+                "status": "pending",
+                "conclusion": null,
+                "number": 14,
+                "started_at": null,
+                "completed_at": null
+              },
+              {
+                "name": "Qualify the extracted Linux package",
+                "status": "pending",
+                "conclusion": null,
+                "number": 15,
+                "started_at": null,
+                "completed_at": null
+              },
+              {
+                "name": "Upload package qualification diagnostics",
+                "status": "pending",
+                "conclusion": null,
+                "number": 16,
+                "started_at": null,
+                "completed_at": null
+              },
+              {
+                "name": "Upload Linux compiler and source manifest",
+                "status": "pending",
+                "conclusion": null,
+                "number": 17,
+                "started_at": null,
+                "completed_at": null
+              },
+              {
+                "name": "Post Run actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1",
+                "status": "pending",
+                "conclusion": null,
+                "number": 34,
+                "started_at": null,
+                "completed_at": null
+              }
+            ]
+          },
+          {
+            "id": 141847516550,
+            "name": "build-macos",
+            "status": "completed",
+            "conclusion": "skipped",
+            "run_head_sha": "e5bc93612715136cf468a62a9aa6f9636b0ef435",
+            "started_at": "2026-11-30T12:25:59Z",
+            "completed_at": "2026-11-30T12:25:58Z",
+            "html_url": "https://github.com/CrispStrobe/ack/actions/runs/46418532963/job/141847516550",
+            "runner_id": null,
+            "runner_name": null,
+            "labels": [
+              "macos-latest"
+            ],
+            "steps": []
+          },
+          {
+            "id": 141847516728,
+            "name": "build-windows",
+            "status": "completed",
+            "conclusion": "skipped",
+            "run_head_sha": "e5bc93612715136cf468a62a9aa6f9636b0ef435",
+            "started_at": "2026-11-30T12:25:59Z",
+            "completed_at": "2026-11-30T12:25:58Z",
+            "html_url": "https://github.com/CrispStrobe/ack/actions/runs/46418532963/job/141847516728",
+            "runner_id": null,
+            "runner_name": null,
+            "labels": [
+              "windows-latest"
+            ],
+            "steps": []
+          }
+        ]
+      },
+      {
+        "id": 46418532828,
+        "name": "Brickwright DOS and CP/M compile matrix",
+        "event": "push",
+        "run_head_sha": "e5bc93612715136cf468a62a9aa6f9636b0ef435",
+        "run_attempt": 1,
+        "status": "queued",
+        "conclusion": null,
+        "html_url": "https://github.com/CrispStrobe/ack/actions/runs/46418532828",
+        "created_at": "2026-11-30T12:25:42Z",
+        "updated_at": "2026-11-30T12:25:42Z",
+        "run_started_at": "2026-11-30T12:25:42Z",
+        "jobs": [
+          {
+            "id": 141847366598,
+            "name": "compile (consumer-pin)",
+            "status": "queued",
+            "conclusion": null,
+            "run_head_sha": "e5bc93612715136cf468a62a9aa6f9636b0ef435",
+            "started_at": "2026-11-30T12:25:43Z",
+            "completed_at": null,
+            "html_url": "https://github.com/CrispStrobe/ack/actions/runs/46418532828/job/141847366598",
+            "runner_id": 0,
+            "runner_name": "",
+            "labels": [
+              "ubuntu-latest"
+            ],
+            "steps": []
+          },
+          {
+            "id": 141847367041,
+            "name": "compile (fork-head)",
+            "status": "queued",
+            "conclusion": null,
+            "run_head_sha": "e5bc93612715136cf468a62a9aa6f9636b0ef435",
+            "started_at": "2026-11-30T12:25:43Z",
+            "completed_at": null,
+            "html_url": "https://github.com/CrispStrobe/ack/actions/runs/46418532828/job/141847367041",
+            "runner_id": 0,
+            "runner_name": "",
+            "labels": [
+              "ubuntu-latest"
+            ],
+            "steps": []
+          }
+        ]
+      },
+      {
+        "id": 46418532949,
+        "name": "cuf64 runtime",
+        "event": "push",
+        "run_head_sha": "e5bc93612715136cf468a62a9aa6f9636b0ef435",
+        "run_attempt": 1,
+        "status": "pending",
+        "conclusion": null,
+        "html_url": "https://github.com/CrispStrobe/ack/actions/runs/46418532949",
+        "created_at": "2026-11-30T12:25:42Z",
+        "updated_at": "2026-11-30T12:25:43Z",
+        "run_started_at": "2026-11-30T12:25:42Z",
+        "jobs": [
+          {
+            "id": 141847373453,
+            "name": "cuf64",
+            "status": "queued",
+            "conclusion": null,
+            "run_head_sha": "e5bc93612715136cf468a62a9aa6f9636b0ef435",
+            "started_at": "2026-11-30T12:25:43Z",
+            "completed_at": null,
+            "html_url": "https://github.com/CrispStrobe/ack/actions/runs/46418532949/job/141847373453",
+            "runner_id": 0,
+            "runner_name": "",
+            "labels": [
+              "ubuntu-latest"
+            ],
+            "steps": []
+          }
+        ]
+      },
+      {
+        "id": 46418533227,
+        "name": "Compiler packages and versioned releases",
+        "event": "push",
+        "run_head_sha": "e5bc93612715136cf468a62a9aa6f9636b0ef435",
+        "run_attempt": 1,
+        "status": "pending",
+        "conclusion": null,
+        "html_url": "https://github.com/CrispStrobe/ack/actions/runs/46418533227",
+        "created_at": "2026-11-30T12:25:42Z",
+        "updated_at": "2026-11-30T12:25:43Z",
+        "run_started_at": "2026-11-30T12:25:42Z",
+        "jobs": []
+      }
+    ]
+  },
+  "main_ref_at_observation": {
+    "commit": "e5bc93612715136cf468a62a9aa6f9636b0ef435",
+    "matches_qualified_source": true
+  }
+}

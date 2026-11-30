@@ -1,0 +1,103 @@
+{
+  "sourceRevision": "603b3f410639a3bb4ccc59b13aa9ffb84776f6a6",
+  "sourceGitTree": "0ea73a8352316cfca8dea615e210f4c29555a65a",
+  "windowsCheckoutRevision": "b717e5a046daa9ab3452b6d233296e6f13867776",
+  "artifacts": [
+    {
+      "role": "windows",
+      "file": "ack-windows-b717e5a046daa9ab3452b6d233296e6f13867776.zip",
+      "provider": {
+        "id": 15376074884,
+        "node_id": "MDg6QXJ0aWZhY3QxNTM3NjA3NDg4NA==",
+        "name": "ack-windows-b717e5a046daa9ab3452b6d233296e6f13867776",
+        "size_in_bytes": 2363501,
+        "url": "https://api.github.com/repos/CrispStrobe/ack/actions/artifacts/15376074884",
+        "archive_download_url": "https://api.github.com/repos/CrispStrobe/ack/actions/artifacts/15376074884/zip",
+        "expired": false,
+        "digest": "sha256:72618667018814c0fd54096417f0eb6f51b475a79f0f8b261998ad942dde4194",
+        "created_at": "2026-11-30T12:09:53Z",
+        "updated_at": "2026-11-30T12:09:53Z",
+        "expires_at": "2027-02-28T11:52:45Z",
+        "workflow_run": {
+          "id": 46413313108,
+          "repository_id": 1476300213,
+          "head_repository_id": 1476300213,
+          "head_branch": "fix/wasm-archive-lists-20261130",
+          "head_sha": "603b3f410639a3bb4ccc59b13aa9ffb84776f6a6"
+        }
+      }
+    },
+    {
+      "role": "linux",
+      "file": "ack-linux-603b3f410639a3bb4ccc59b13aa9ffb84776f6a6.zip",
+      "provider": {
+        "id": 15378122027,
+        "node_id": "MDg6QXJ0aWZhY3QxNTM3ODEyMjAyNw==",
+        "name": "ack-linux-603b3f410639a3bb4ccc59b13aa9ffb84776f6a6",
+        "size_in_bytes": 9822358,
+        "url": "https://api.github.com/repos/CrispStrobe/ack/actions/artifacts/15378122027",
+        "archive_download_url": "https://api.github.com/repos/CrispStrobe/ack/actions/artifacts/15378122027/zip",
+        "expired": false,
+        "digest": "sha256:64c959c723f6c44a2fb29cf308a81f423cf4f8d103f0e88b2ae5a6ef48416787",
+        "created_at": "2026-11-30T12:22:51Z",
+        "updated_at": "2026-11-30T12:22:51Z",
+        "expires_at": "2027-02-28T11:52:19Z",
+        "workflow_run": {
+          "id": 46413249438,
+          "repository_id": 1476300213,
+          "head_repository_id": 1476300213,
+          "head_branch": "fix/wasm-archive-lists-20261130",
+          "head_sha": "603b3f410639a3bb4ccc59b13aa9ffb84776f6a6"
+        }
+      }
+    },
+    {
+      "role": "package-check",
+      "file": "ack-package-check-603b3f410639a3bb4ccc59b13aa9ffb84776f6a6.zip",
+      "provider": {
+        "id": 15377587562,
+        "node_id": "MDg6QXJ0aWZhY3QxNTM3NzU4NzU2Mg==",
+        "name": "ack-package-check-603b3f410639a3bb4ccc59b13aa9ffb84776f6a6",
+        "size_in_bytes": 18363,
+        "url": "https://api.github.com/repos/CrispStrobe/ack/actions/artifacts/15377587562",
+        "archive_download_url": "https://api.github.com/repos/CrispStrobe/ack/actions/artifacts/15377587562/zip",
+        "expired": false,
+        "digest": "sha256:ce577b3116d11e981a96d6dd20de13273e796bcfb8d65f5e566d1ea1ca6e0351",
+        "created_at": "2026-11-30T12:22:50Z",
+        "updated_at": "2026-11-30T12:22:50Z",
+        "expires_at": "2027-02-28T11:52:19Z",
+        "workflow_run": {
+          "id": 46413249438,
+          "repository_id": 1476300213,
+          "head_repository_id": 1476300213,
+          "head_branch": "fix/wasm-archive-lists-20261130",
+          "head_sha": "603b3f410639a3bb4ccc59b13aa9ffb84776f6a6"
+        }
+      }
+    },
+    {
+      "role": "z80-parity",
+      "file": "z80bench-parity-603b3f410639a3bb4ccc59b13aa9ffb84776f6a6.zip",
+      "provider": {
+        "id": 15376458697,
+        "node_id": "MDg6QXJ0aWZhY3QxNTM3NjQ1ODY5Nw==",
+        "name": "z80bench-parity-603b3f410639a3bb4ccc59b13aa9ffb84776f6a6",
+        "size_in_bytes": 1072,
+        "url": "https://api.github.com/repos/CrispStrobe/ack/actions/artifacts/15376458697",
+        "archive_download_url": "https://api.github.com/repos/CrispStrobe/ack/actions/artifacts/15376458697/zip",
+        "expired": false,
+        "digest": "sha256:94c503b8f6c35471b48916741b21a74037e26c395d9d58e96b168bce6f80c8a9",
+        "created_at": "2026-11-30T12:22:11Z",
+        "updated_at": "2026-11-30T12:22:11Z",
+        "expires_at": "2027-02-28T11:52:19Z",
+        "workflow_run": {
+          "id": 46413249438,
+          "repository_id": 1476300213,
+          "head_repository_id": 1476300213,
+          "head_branch": "fix/wasm-archive-lists-20261130",
+          "head_sha": "603b3f410639a3bb4ccc59b13aa9ffb84776f6a6"
+        }
+      }
+    }
+  ]
+}

@@ -1,71 +1,57 @@
 # WebAssembly-hosted ACK compiler pilot
 
-The current WebAssembly priority is to run the **existing ACK compiler inside
-an application or browser**, producing an existing target executable. The first
-pilot is ANSI-era C to Intel 8080 CP/M `.COM`, using the normal ACK driver and
-target description. The application receives the executable bytes and compiler
-diagnostics. Execution of those bytes is a separate operation in a CP/M runner.
+Run the **existing ACK compiler inside an application or browser** through a
+JavaScript API and dedicated compiler worker. The supported pilot compiles
+ANSI-era C to Intel 8080 CP/M `.COM` at `-O0` and `-O1`, using the normal ACK
+driver and target description. The application receives executable bytes and
+compiler diagnostics. Run those bytes separately in a CP/M environment.
 
-This guide records the architecture and qualification boundary for Lane E of
-[the development plan](../PLAN.md). The **C/CP/M pilot is locally qualified**
-at `939e81fc945380d034af8df15cf14ca0ce4239bd`, using the extracted distribution
-ZIP in Node 22.16.0 and Chromium 156.0.8078.79. The
-[qualification report](WASM-2026-11-30.md) and
-[exact receipt](audit/2026-11-30/wasm/qualification.json) record the tested
-source, package, fixtures, runner, results, and remaining limits.
+## Qualified compiler package
 
-Remote CI and integration remain pending publication. The results below are
-local qualification of the named candidate,
-not a completed remote integration or a language-wide/browser-wide claim.
+The current package is built from PR #36's integrated source
+[`e5bc9361`](https://github.com/CrispStrobe/ack/commit/e5bc93612715136cf468a62a9aa6f9636b0ef435).
+Node 22.16.0 and Chromium 145.0.7632.6 produce 14 hosted artifacts identical
+to their native references. All 21 native and hosted programs pass the
+expected-output CP/M runner gate, and both JavaScript hosts pass 28 API controls.
 
-## Qualified local scope
+The delivered inner `ack-wasm-cpm.zip` is **600,050 bytes**, with SHA-256
+`eeb7b5bf64e4654b854a2cfa43b20713d7702bf600b9fdb0c097c08c0d8712cc`.
+It contains 29 package files totaling 1,965,982 bytes and bundles
+38 files in the virtual target installation.
+The [qualification receipt](audit/2026-11-30/wasm/remote-ci/wasm-qualification.json)
+and [download verification](audit/2026-11-30/wasm/remote-ci/artifact-verification.json)
+bind the current package to its tested source and files.
 
-| Gate | Observed result |
-| --- | --- |
-| Native reference | Seven C/CP/M cells: three fixtures at `-O0` and `-O1`, plus a changed-source control |
-| Wasm artifact equivalence | All seven Node and seven Chromium artifacts are byte-identical to their native references |
-| Target execution | All 21 native/Node/browser-produced artifacts execute in the native CP/M runner with checked expected output and exit status |
-| Host integration | 28 controls pass in each JavaScript host, including diagnostics, cancellation, deadlines, invalid requests, repeated compilation, and recovery |
-| Independent oracle failures | A deliberately wrong expected output and a modified artifact are rejected |
-| Browser execution | 21 dedicated workers observed; 302 main-thread timer ticks; no external requests |
-| Package repeatability | Two recompilations of 259 Wasm objects and nine module links preserve all 29 package files, the complete manifest, build receipt/log, and ZIP bytes |
+The preceding `603b3f41` implementation passed all seven required workflow
+runs and ten active jobs. Those native results retain that source boundary;
+the integrated package has its own Wasm qualification. The
+[qualification report](WASM-2026-11-30.md) records the complete delivery gates,
+engine and runner identities, and earlier checkpoints.
 
-The ZIP is 599,242 bytes with SHA-256
-`9ec19c8ad0165eea8b388c030ab089f72a7bc13114e5457a5393848b1bf429ff`.
-Repeatability uses the **same native staging and generated sources**; it does
-not qualify fresh native builds or different hosts. The local browser harness
-used Playwright 1.62.0; the configured CI pin is separate and has not yet run.
+## Download and embed the compiler package
 
-Pascal, Modula-2, BASIC, additional target platforms, other browsers/mobile
-webviews, disconnected startup, and browser execution of the resulting CP/M
-program remain outside this qualification. The next work stays in Lane E:
-extend language/runtime coverage one route at a time and qualify application
-embedding and additional browser environments.
+Open the qualified [Wasm workflow run](https://github.com/CrispStrobe/ack/actions/runs/46418533000)
+and download the artifact named
+`ack-wasm-c-cpm-e5bc93612715136cf468a62a9aa6f9636b0ef435` from its Artifacts
+section. GitHub Actions supplies an outer ZIP containing the compiler
+distribution and qualification records. Extract that outer ZIP first, then
+extract its inner `wasm/ack-wasm-cpm.zip` into an application asset directory.
+The outer GitHub artifact ZIP and inner compiler ZIP have different hashes;
+the inner compiler ZIP identity is given above.
 
-## Pilot boundary
+Serve the extracted compiler files together from the application's static
+HTTP(S) origin, preserving filenames. Import that directory's `ack.mjs`; its
+default `baseURL` resolves the neighboring worker, manifest, JavaScript stage
+modules, Wasm modules, and virtual filesystem bundle. The
+[embedding interface](#embedding-interface) below shows a complete request.
 
-| Dimension | Pilot contract |
-| --- | --- |
-| Compiler host | Emscripten-generated WebAssembly modules, hosted by JavaScript |
-| Compiler interface | The existing `util/ack` driver, its argument processing, and its descriptors |
-| Source language | ACK's existing ANSI-era C frontend |
-| Target | `-mcpm`: Intel 8080 code, 16-bit `int` and pointers, 32-bit `long`, CP/M `.COM` image |
-| Optimization | Default/`-O0` and `-O1`; global optimization is outside the pilot |
-| Target libraries | Native-built ACK CP/M startup objects, archives, and headers from the same source tree |
-| Application output | The existing CP/M image format, unchanged by hosting the compiler in Wasm |
-| Browser execution model | A dedicated worker owns the compilation request and all its stage instances |
-| Execution oracle | The repository's `plat/cpm/emu`, with a bounded run, exit check, and exact output check |
-
-The compiler's Wasm memory model and the target program's ABI are different.
-Making compiler host pointers 32 bits does not make CP/M pointers 32 bits.
-The existing `plat/cpm/descr` supplies the target sizes and link layout. The
-first qualification exercises integer/control-flow/string/console programs;
-CP/M floating-point support is not inferred from the compiler accepting a
-floating constant.
-
-This work does not implement EM interpretation, a Wasm application backend,
-new MCU targets, or browser execution of the resulting `.COM` program. Those
-are separate roadmap lanes with different runtime and ABI requirements.
+The compiler runs in a dedicated module worker. The host application should
+serve JavaScript modules with a JavaScript content type and allow that worker
+and its neighboring assets under its resource policy. The qualified browser
+route uses HTTP-served local assets; opening files directly with `file:` URLs,
+disconnected startup, mobile webviews, and other browsers are separate gates.
+Downloading `program.com` does not execute it: use a separate CP/M environment
+for the resulting application.
 
 ## Embedding interface
 
@@ -149,6 +135,31 @@ stop a request and release its complete state. Applications should account
 for package buffers and concurrent compiler facades in their own memory
 budget.
 
+## Pilot boundary
+
+| Dimension | Pilot contract |
+| --- | --- |
+| Compiler host | Emscripten-generated WebAssembly modules, hosted by JavaScript |
+| Compiler interface | The existing `util/ack` driver, its argument processing, and its descriptors |
+| Source language | ACK's existing ANSI-era C frontend |
+| Target | `-mcpm`: Intel 8080 code, 16-bit `int` and pointers, 32-bit `long`, CP/M `.COM` image |
+| Optimization | Default/`-O0` and `-O1`; global optimization is outside the pilot |
+| Target libraries | Native-built ACK CP/M startup objects, archives, and headers from the same source tree |
+| Application output | The existing CP/M image format, unchanged by hosting the compiler in Wasm |
+| Browser execution model | A dedicated worker owns the compilation request and all its stage instances |
+| Execution oracle | The repository's `plat/cpm/emu`, with a bounded run, exit check, and exact output check |
+
+The compiler's Wasm memory model and the target program's ABI are different.
+Making compiler host pointers 32 bits does not make CP/M pointers 32 bits.
+The existing `plat/cpm/descr` supplies the target sizes and link layout. The
+first qualification exercises integer/control-flow/string/console programs;
+CP/M floating-point support is not inferred from the compiler accepting a
+floating constant.
+
+This work does not implement EM interpretation, a Wasm application backend,
+new MCU targets, or browser execution of the resulting `.COM` program. Those
+are separate roadmap lanes with different runtime and ABI requirements.
+
 ## Why Emscripten and separate stage instances
 
 ACK already separates compilation into programs and exchanges their results
@@ -190,8 +201,8 @@ asynchronous suspension boundary to the compiler. Worker termination supplies
 cancellation even if a stage stops yielding to JavaScript. The UI thread owns
 the deadline and can terminate the worker.
 
-The JavaScript adapter **does not select stages, recreate the driver command
-line, or decide link order**. `ack` and its existing descriptions retain
+The JavaScript adapter **does not select stages, recreate per-stage command
+lines, or decide link order**. `ack` and its existing descriptions retain
 those responsibilities. The adapter only provides process-like isolation,
 registered executable lookup, virtual files, standard streams, and a
 POSIX-style wait status. Native builds continue using the native launcher.
@@ -334,9 +345,10 @@ build alone does not establish reproducible binaries.
 
 ## Regression oracle and promotion gate
 
-After building, run the complete local gate with:
+Check the SDK version parser, then run the complete local gate after building:
 
 ```sh
+python3 tests/wasm/build.py
 python3 scripts/test-wasm.py --browser
 ```
 
@@ -375,6 +387,8 @@ with a shared header, at default/`-O0` and `-O1` optimization. For each cell:
    require the expected exit status and exact expected output.
 4. Compile with the same package in a headless browser worker and compare the
    returned executable bytes with the independently checked native output.
+   Execute this browser-produced artifact in the native CP/M runner with the
+   same deadline, expected exit status, and exact expected-output check.
 
 Byte identity is appropriate for these fixed fixtures. `__FILE__` expands
 the provided source path, while `__DATE__` and `__TIME__` depend on the
@@ -394,12 +408,22 @@ cannot satisfy the browser gate. The browser harness serves static package
 assets locally and rejects external requests; disconnected startup and offline
 cache behavior remain separate, untested capabilities.
 
-Evidence must preserve the selected fixture and package hashes, compiler
-source identity, Node/browser/runner versions, timeouts, expected and actual
-output, and separate accepted/object/linked/executed/checked outcomes. A
-failed or omitted cell stays visible. The completed local pilot qualification
-applies only to the recorded C/CP/M cells and browser version, not automatically
-to all four languages, every browser, or offline startup.
+Evidence must preserve the selected fixture and package hashes, compiler source
+identity, Node/browser/runner versions, timeouts, expected and actual output,
+and separate accepted/object/linked/executed/checked outcomes. A failed or
+omitted cell stays visible. The recorded pilot qualifications apply only to
+their C/CP/M cells and browser versions, not automatically to all four
+languages, every browser, or offline startup.
+
+## Qualification history
+
+The [qualification report](WASM-2026-11-30.md) preserves the original local
+`939e81fc9` results, the intermediate `b77ff7ce` Wasm pass and Windows archive
+failure, the complete `603b3f41` workflow matrix, and the integrated
+`e5bc9361` Wasm package evidence separately. The original two-build
+repeatability check reused the same native generated sources and runtime
+staging; it does not establish fresh-native or cross-host reproducibility
+for the current package.
 
 ## Licensing and upstream references
 

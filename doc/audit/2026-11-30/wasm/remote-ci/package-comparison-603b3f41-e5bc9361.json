@@ -1,0 +1,421 @@
+{
+  "previousReceipt": {
+    "path": ".obj/wasm/remote-ci/artifact-verification-603b3f41.json",
+    "bytes": 65720,
+    "sha256": "f8ad47fb0ab5ae164137b3ffecf960f57749c407a0cc49d06e48fe74286fb772"
+  },
+  "previousSourceRevision": "603b3f410639a3bb4ccc59b13aa9ffb84776f6a6",
+  "currentSourceRevision": "e5bc93612715136cf468a62a9aa6f9636b0ef435",
+  "comparedNonmanifestFiles": 28,
+  "identicalNonmanifestFiles": 28,
+  "allNonmanifestBytesIdentical": true,
+  "files": [
+    {
+      "path": "ACK-Copyright.txt",
+      "before": {
+        "path": "ACK-Copyright.txt",
+        "bytes": 1649,
+        "sha256": "9cd72a06dabcb75ce3a80d255ba37c507d43fa781e84780467e5c0b7d57eab02"
+      },
+      "after": {
+        "path": "ACK-Copyright.txt",
+        "bytes": 1649,
+        "sha256": "9cd72a06dabcb75ce3a80d255ba37c507d43fa781e84780467e5c0b7d57eab02"
+      },
+      "byteIdentical": true
+    },
+    {
+      "path": "Emscripten-LICENSE.txt",
+      "before": {
+        "path": "Emscripten-LICENSE.txt",
+        "bytes": 5093,
+        "sha256": "620a78084fc7ca97c0b5dea9abf891f3ffcadfdbf305276f099c9c4e12fc1d86"
+      },
+      "after": {
+        "path": "Emscripten-LICENSE.txt",
+        "bytes": 5093,
+        "sha256": "620a78084fc7ca97c0b5dea9abf891f3ffcadfdbf305276f099c9c4e12fc1d86"
+      },
+      "byteIdentical": true
+    },
+    {
+      "path": "ack-driver.mjs",
+      "before": {
+        "path": "ack-driver.mjs",
+        "bytes": 67207,
+        "sha256": "8f5d357600e185a1d4cdb414ae337ab067349799ee8dff9156a4f8f1d2ea24cb"
+      },
+      "after": {
+        "path": "ack-driver.mjs",
+        "bytes": 67207,
+        "sha256": "8f5d357600e185a1d4cdb414ae337ab067349799ee8dff9156a4f8f1d2ea24cb"
+      },
+      "byteIdentical": true
+    },
+    {
+      "path": "ack-driver.wasm",
+      "before": {
+        "path": "ack-driver.wasm",
+        "bytes": 44962,
+        "sha256": "1dfd662079139d00a40a77ae81236f50f98f7125a1f9b433c7c354336a3b2ea6"
+      },
+      "after": {
+        "path": "ack-driver.wasm",
+        "bytes": 44962,
+        "sha256": "1dfd662079139d00a40a77ae81236f50f98f7125a1f9b433c7c354336a3b2ea6"
+      },
+      "byteIdentical": true
+    },
+    {
+      "path": "ack.mjs",
+      "before": {
+        "path": "ack.mjs",
+        "bytes": 8397,
+        "sha256": "b780566085dec6947a7a99dc7ec4093272953e6a784ad9706933bc00aa015b5d"
+      },
+      "after": {
+        "path": "ack.mjs",
+        "bytes": 8397,
+        "sha256": "b780566085dec6947a7a99dc7ec4093272953e6a784ad9706933bc00aa015b5d"
+      },
+      "byteIdentical": true
+    },
+    {
+      "path": "compiler-rt-LICENSE.txt",
+      "before": {
+        "path": "compiler-rt-LICENSE.txt",
+        "bytes": 16708,
+        "sha256": "1a8f1058753f1ba890de984e48f0242a3a5c29a6a8f2ed9fd813f36985387e8d"
+      },
+      "after": {
+        "path": "compiler-rt-LICENSE.txt",
+        "bytes": 16708,
+        "sha256": "1a8f1058753f1ba890de984e48f0242a3a5c29a6a8f2ed9fd813f36985387e8d"
+      },
+      "byteIdentical": true
+    },
+    {
+      "path": "filesystem.json",
+      "before": {
+        "path": "filesystem.json",
+        "bytes": 731451,
+        "sha256": "c1be0508c9eb3ba1f616f196ff415a86dc40e4eea2f4a8498dc343861e2bcadf"
+      },
+      "after": {
+        "path": "filesystem.json",
+        "bytes": 731451,
+        "sha256": "c1be0508c9eb3ba1f616f196ff415a86dc40e4eea2f4a8498dc343861e2bcadf"
+      },
+      "byteIdentical": true
+    },
+    {
+      "path": "libcxxabi-LICENSE.txt",
+      "before": {
+        "path": "libcxxabi-LICENSE.txt",
+        "bytes": 16706,
+        "sha256": "e2b35be49f7284a45b7baca8fc7b3ab7440e7902392b2528a457816b5bb2a15c"
+      },
+      "after": {
+        "path": "libcxxabi-LICENSE.txt",
+        "bytes": 16706,
+        "sha256": "e2b35be49f7284a45b7baca8fc7b3ab7440e7902392b2528a457816b5bb2a15c"
+      },
+      "byteIdentical": true
+    },
+    {
+      "path": "libunwind-LICENSE.txt",
+      "before": {
+        "path": "libunwind-LICENSE.txt",
+        "bytes": 16706,
+        "sha256": "b5efebcaca80879234098e52d1725e6d9eb8fb96a19fce625d39184b705f7b6d"
+      },
+      "after": {
+        "path": "libunwind-LICENSE.txt",
+        "bytes": 16706,
+        "sha256": "b5efebcaca80879234098e52d1725e6d9eb8fb96a19fce625d39184b705f7b6d"
+      },
+      "byteIdentical": true
+    },
+    {
+      "path": "musl-COPYRIGHT.txt",
+      "before": {
+        "path": "musl-COPYRIGHT.txt",
+        "bytes": 6204,
+        "sha256": "f9bc4423732350eb0b3f7ed7e91d530298476f8fec0c6c427a1c04ade22655af"
+      },
+      "after": {
+        "path": "musl-COPYRIGHT.txt",
+        "bytes": 6204,
+        "sha256": "f9bc4423732350eb0b3f7ed7e91d530298476f8fec0c6c427a1c04ade22655af"
+      },
+      "byteIdentical": true
+    },
+    {
+      "path": "runtime.mjs",
+      "before": {
+        "path": "runtime.mjs",
+        "bytes": 9025,
+        "sha256": "95c92ec180b7efa4330abff8c98e1e41cc75f1ca9f20ae7279b1d421bc996c47"
+      },
+      "after": {
+        "path": "runtime.mjs",
+        "bytes": 9025,
+        "sha256": "95c92ec180b7efa4330abff8c98e1e41cc75f1ca9f20ae7279b1d421bc996c47"
+      },
+      "byteIdentical": true
+    },
+    {
+      "path": "stage-as.mjs",
+      "before": {
+        "path": "stage-as.mjs",
+        "bytes": 66168,
+        "sha256": "0bcbf259be3dead0a951e7fce9a272a2914ce7e868eeaac3aa5fa54f787f77b3"
+      },
+      "after": {
+        "path": "stage-as.mjs",
+        "bytes": 66168,
+        "sha256": "0bcbf259be3dead0a951e7fce9a272a2914ce7e868eeaac3aa5fa54f787f77b3"
+      },
+      "byteIdentical": true
+    },
+    {
+      "path": "stage-as.wasm",
+      "before": {
+        "path": "stage-as.wasm",
+        "bytes": 59950,
+        "sha256": "e619dc7ba546fb022319d5975692bc52b7b19aa3b9b37f04c3caa0fae9cc3569"
+      },
+      "after": {
+        "path": "stage-as.wasm",
+        "bytes": 59950,
+        "sha256": "e619dc7ba546fb022319d5975692bc52b7b19aa3b9b37f04c3caa0fae9cc3569"
+      },
+      "byteIdentical": true
+    },
+    {
+      "path": "stage-aslod.mjs",
+      "before": {
+        "path": "stage-aslod.mjs",
+        "bytes": 64585,
+        "sha256": "165af578028b954451815f532d7204b0ec4e2d3f44be7a1d81f124175672f6f9"
+      },
+      "after": {
+        "path": "stage-aslod.mjs",
+        "bytes": 64585,
+        "sha256": "165af578028b954451815f532d7204b0ec4e2d3f44be7a1d81f124175672f6f9"
+      },
+      "byteIdentical": true
+    },
+    {
+      "path": "stage-aslod.wasm",
+      "before": {
+        "path": "stage-aslod.wasm",
+        "bytes": 22182,
+        "sha256": "e98a75974c36333900b7e7a663bdeebcb3ae5d20f07045af9a47dd174717fcf5"
+      },
+      "after": {
+        "path": "stage-aslod.wasm",
+        "bytes": 22182,
+        "sha256": "e98a75974c36333900b7e7a663bdeebcb3ae5d20f07045af9a47dd174717fcf5"
+      },
+      "byteIdentical": true
+    },
+    {
+      "path": "stage-cem.mjs",
+      "before": {
+        "path": "stage-cem.mjs",
+        "bytes": 65353,
+        "sha256": "b71e663acabbe2a576cef440c1f777cf976e63e59d6bec4f11879baa04e21bd0"
+      },
+      "after": {
+        "path": "stage-cem.mjs",
+        "bytes": 65353,
+        "sha256": "b71e663acabbe2a576cef440c1f777cf976e63e59d6bec4f11879baa04e21bd0"
+      },
+      "byteIdentical": true
+    },
+    {
+      "path": "stage-cem.wasm",
+      "before": {
+        "path": "stage-cem.wasm",
+        "bytes": 137730,
+        "sha256": "be2565249dcd63759855623b83e96ba9a7c4c5ca3909e80c452ab28658983ba1"
+      },
+      "after": {
+        "path": "stage-cem.wasm",
+        "bytes": 137730,
+        "sha256": "be2565249dcd63759855623b83e96ba9a7c4c5ca3909e80c452ab28658983ba1"
+      },
+      "byteIdentical": true
+    },
+    {
+      "path": "stage-cpp.mjs",
+      "before": {
+        "path": "stage-cpp.mjs",
+        "bytes": 66575,
+        "sha256": "ca3dae0a02a6c81c3b89fc97c3fc7d8488580776454e136e41784f0d6e83bd6c"
+      },
+      "after": {
+        "path": "stage-cpp.mjs",
+        "bytes": 66575,
+        "sha256": "ca3dae0a02a6c81c3b89fc97c3fc7d8488580776454e136e41784f0d6e83bd6c"
+      },
+      "byteIdentical": true
+    },
+    {
+      "path": "stage-cpp.wasm",
+      "before": {
+        "path": "stage-cpp.wasm",
+        "bytes": 59664,
+        "sha256": "0b31bfaa030071c2b7af3e955d0630513f2afaa6cb0f63914a63d3b102823f5c"
+      },
+      "after": {
+        "path": "stage-cpp.wasm",
+        "bytes": 59664,
+        "sha256": "0b31bfaa030071c2b7af3e955d0630513f2afaa6cb0f63914a63d3b102823f5c"
+      },
+      "byteIdentical": true
+    },
+    {
+      "path": "stage-led.mjs",
+      "before": {
+        "path": "stage-led.mjs",
+        "bytes": 64812,
+        "sha256": "35422ab127c27b30af1ac4070e6606c5835127e08736928d8afbdb954b3a931c"
+      },
+      "after": {
+        "path": "stage-led.mjs",
+        "bytes": 64812,
+        "sha256": "35422ab127c27b30af1ac4070e6606c5835127e08736928d8afbdb954b3a931c"
+      },
+      "byteIdentical": true
+    },
+    {
+      "path": "stage-led.wasm",
+      "before": {
+        "path": "stage-led.wasm",
+        "bytes": 48126,
+        "sha256": "e05d77dbd4997e18e6c47a26fbd427b2ec6e3b1b8112e439bfdab00ffb6ea539"
+      },
+      "after": {
+        "path": "stage-led.wasm",
+        "bytes": 48126,
+        "sha256": "e05d77dbd4997e18e6c47a26fbd427b2ec6e3b1b8112e439bfdab00ffb6ea539"
+      },
+      "byteIdentical": true
+    },
+    {
+      "path": "stage-ncg.mjs",
+      "before": {
+        "path": "stage-ncg.mjs",
+        "bytes": 65146,
+        "sha256": "140c0d160b447208f11c7c568dd52986dde52498b0461d6123e53dec65b8712d"
+      },
+      "after": {
+        "path": "stage-ncg.mjs",
+        "bytes": 65146,
+        "sha256": "140c0d160b447208f11c7c568dd52986dde52498b0461d6123e53dec65b8712d"
+      },
+      "byteIdentical": true
+    },
+    {
+      "path": "stage-ncg.wasm",
+      "before": {
+        "path": "stage-ncg.wasm",
+        "bytes": 88088,
+        "sha256": "dd1c14bf43131248acced89e8197d1fd139af3fbca14307f20ad609944bd741e"
+      },
+      "after": {
+        "path": "stage-ncg.wasm",
+        "bytes": 88088,
+        "sha256": "dd1c14bf43131248acced89e8197d1fd139af3fbca14307f20ad609944bd741e"
+      },
+      "byteIdentical": true
+    },
+    {
+      "path": "stage-opt.mjs",
+      "before": {
+        "path": "stage-opt.mjs",
+        "bytes": 66793,
+        "sha256": "f263d9eba6a0e71afdf50e8a5ea5207ccdad5ce14fa5b6d09a57b6fce1f2c205"
+      },
+      "after": {
+        "path": "stage-opt.mjs",
+        "bytes": 66793,
+        "sha256": "f263d9eba6a0e71afdf50e8a5ea5207ccdad5ce14fa5b6d09a57b6fce1f2c205"
+      },
+      "byteIdentical": true
+    },
+    {
+      "path": "stage-opt.wasm",
+      "before": {
+        "path": "stage-opt.wasm",
+        "bytes": 59826,
+        "sha256": "58944a9b16c96d44e6b84cf2883bd0124423ee608b0b063808b83a4f8a116ff6"
+      },
+      "after": {
+        "path": "stage-opt.wasm",
+        "bytes": 59826,
+        "sha256": "58944a9b16c96d44e6b84cf2883bd0124423ee608b0b063808b83a4f8a116ff6"
+      },
+      "byteIdentical": true
+    },
+    {
+      "path": "stage-top.mjs",
+      "before": {
+        "path": "stage-top.mjs",
+        "bytes": 61053,
+        "sha256": "6b313767b250823ccf7f8dbf500bec038233e333c835af374a3e485f1ee1dcd2"
+      },
+      "after": {
+        "path": "stage-top.mjs",
+        "bytes": 61053,
+        "sha256": "6b313767b250823ccf7f8dbf500bec038233e333c835af374a3e485f1ee1dcd2"
+      },
+      "byteIdentical": true
+    },
+    {
+      "path": "stage-top.wasm",
+      "before": {
+        "path": "stage-top.wasm",
+        "bytes": 28241,
+        "sha256": "6ed102d07fbb4bdae431fd973042b98e771a2e6cef4d0297c6c1a986e095b69d"
+      },
+      "after": {
+        "path": "stage-top.wasm",
+        "bytes": 28241,
+        "sha256": "6ed102d07fbb4bdae431fd973042b98e771a2e6cef4d0297c6c1a986e095b69d"
+      },
+      "byteIdentical": true
+    },
+    {
+      "path": "worker.mjs",
+      "before": {
+        "path": "worker.mjs",
+        "bytes": 1176,
+        "sha256": "10f8fa57876df1a3bfed2ea0ca906dcc8c12b4a48042e96e48e1c56715f78366"
+      },
+      "after": {
+        "path": "worker.mjs",
+        "bytes": 1176,
+        "sha256": "10f8fa57876df1a3bfed2ea0ca906dcc8c12b4a48042e96e48e1c56715f78366"
+      },
+      "byteIdentical": true
+    }
+  ],
+  "manifest": {
+    "path": "manifest.json",
+    "before": {
+      "path": "manifest.json",
+      "bytes": 16406,
+      "sha256": "184af9436d7f581516b7ae0c21608a847a9eb7ceeb467e5386d20047e9bf3617"
+    },
+    "after": {
+      "path": "manifest.json",
+      "bytes": 16406,
+      "sha256": "54afb2fe8653ecddddf1e6880eee61eda820f1911121d2e7f4bdad5f700cc0f4"
+    },
+    "byteIdentical": false
+  },
+  "scope": "Actual byte comparison of these two downloaded CI distributions. The manifest retains each distinct source/toolchain provenance. This does not imply cross-host reproducibility or extend the earlier native matrix to the integrated source."
+}
