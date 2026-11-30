@@ -8,7 +8,7 @@
 ! The EM stack (xdata) and memory access. DPTR is left just past the
 ! bytes read or written.
 
-.define .pushd, .push16, .pop16, .popdptr, .push32, .pop32
+.define .pushd, .push16, .pop16, .popdptr, .push32, .pop32, .pop45
 .define .ld16, .st16, .ld32, .st32, .lbadd
 
 ! Push DPTR.
@@ -53,6 +53,21 @@
 	mov .sph,DPH
 	ret
 9:
+	ret
+
+! Pop into R4:R5, R6:R7 untouched: the second register argument
+! (mach/i51/be, I51-PLAN M3.9).
+.pop45:
+	mov DPL,.spl
+	mov DPH,.sph
+	movx a,@dptr
+	mov r4,a
+	inc dptr
+	movx a,@dptr
+	mov r5,a
+	inc dptr
+	mov .spl,DPL
+	mov .sph,DPH
 	ret
 
 ! Pop into DPTR.
