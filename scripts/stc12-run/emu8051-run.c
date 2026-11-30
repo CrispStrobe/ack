@@ -1,12 +1,15 @@
 /* Run an 8051 Intel HEX image on emu8051-stc (CrispStrobe/emu8051-stc,
  * MIT) through its C API, headless.
  *
- *   emu8051-run [-p part] [-n cycles] image.ihx < uart-in > uart-out
+ *   emu8051-run [-p part] [-n cycles] [-w pins.log] image.ihx < uart-in > uart-out
  *
  * part is emu8051-stc's part number (0 = STC12C5A60S2, the default).
  * stdin is injected into UART1 RX; UART1 TX goes to stdout. The run stops
  * when the CPU reaches a jump to itself (SJMP $), or fails after `cycles`
- * machine cycles (exit 2).
+ * machine cycles (exit 2). With -w, every change the firmware makes to a
+ * port pin is logged as "<cycles> P<port>.<bit> <latch> <mode>", where
+ * cycles counts machine cycles since reset (to 64) and mode is 0 quasi,
+ * 1 push-pull, 2 input, 3 open-drain); pins read back as high.
  *
  * Build with that repository's sources:
  *   cc -O2 -I. -I<emu8051-stc> emu8051-run.c <emu8051-stc>/{wasm_api,core,
@@ -27,6 +30,39 @@ uint8_t emu_get_code(int addr);
 void emu_serial_write(uint8_t byte);
 typedef void (*tx_callback)(uint8_t byte, void* user_data);
 void emu_set_serial_callback(tx_callback cb);
+typedef void (*pin_cb)(int port, int bit, int mode, _Bool drive_high, void* ud);
+typedef int (*read_cb)(int port, int bit, void* ud);
+typedef double (*analog_cb)(int port, int bit, void* ud);
+typedef void (*advance_cb)(uint32_t lo, uint32_t hi, void* ud);
+void emu_set_board_callbacks(pin_cb, read_cb, analog_cb, advance_cb, void*);
+
+static FILE* pinlog;
+static uint64_t now_ns;
+static long spent;
+
+static void on_pin(int port, int bit, int mode, _Bool high, void* ud)
+{
+	(void)ud;
+	fprintf(pinlog, "%ld P%d.%d %d %d\n", spent, port, bit, high ? 1 : 0, mode);
+}
+
+static int on_read(int port, int bit, void* ud)
+{
+	(void)port; (void)bit; (void)ud;
+	return 1;
+}
+
+static double on_analog(int port, int bit, void* ud)
+{
+	(void)port; (void)bit; (void)ud;
+	return 0.0;
+}
+
+static void on_advance(uint32_t lo, uint32_t hi, void* ud)
+{
+	(void)ud;
+	now_ns = ((uint64_t)hi << 32) | lo;
+}
 
 static void on_tx(uint8_t byte, void* user_data)
 {
@@ -37,14 +73,23 @@ static void on_tx(uint8_t byte, void* user_data)
 int main(int argc, char* argv[])
 {
 	int part = 0, c;
-	long budget = 2000000000L, spent = 0;
+	long budget = 2000000000L;
 	static char hex[1 << 20];
 	size_t n;
 	FILE* f;
 
-	while ((c = getopt(argc, argv, "p:n:")) != -1)
+	while ((c = getopt(argc, argv, "p:n:w:")) != -1)
 	{
-		if (c == 'p')
+		if (c == 'w')
+		{
+			pinlog = fopen(optarg, "w");
+			if (!pinlog)
+			{
+				perror(optarg);
+				return 64;
+			}
+		}
+		else if (c == 'p')
 			part = atoi(optarg);
 		else if (c == 'n')
 			budget = atol(optarg);
@@ -73,6 +118,8 @@ int main(int argc, char* argv[])
 		return 64;
 	}
 	emu_set_serial_callback(on_tx);
+	if (pinlog)
+		emu_set_board_callbacks(on_pin, on_read, on_analog, on_advance, NULL);
 	while ((c = getchar()) != EOF)
 		emu_serial_write((uint8_t)c);
 
@@ -82,6 +129,8 @@ int main(int argc, char* argv[])
 		if (emu_get_code(pc) == 0x80 && emu_get_code(pc + 1) == 0xFE)
 		{
 			fflush(stdout);
+			if (pinlog)
+				fclose(pinlog);
 			return 0;
 		}
 		emu_run(64);

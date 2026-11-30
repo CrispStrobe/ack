@@ -289,7 +289,12 @@ The main route. Split into small, separately reviewable steps.
   DoD: blink at level 5; HEX loads in the existing flashing tools unchanged.
   Status 2026-11-30: `plat/stc12` exists (boot, UART1 console, `aslod -x`
   Intel HEX, data at xdata 0x0010, a no-mem check at reset); level 3 only.
-  No interrupt vectors yet (M3.4); not yet run on hardware.
+  Interrupt vectors since M3.4. Update 2026-11-30: `mach/i51/examples`
+  (`blink.c` on P1.0, `hello.c` on UART1) pass in emu8051-stc on both
+  parts (`scripts/i51-examples.py`, CI); the HEX loads unchanged in
+  stcgal's reader and in stc-compiler's WebSerial flasher
+  (`scripts/test-i51-hex-loaders.py`). Level 5 (the bench run) is the
+  remaining DoD item; `mach/i51/examples/README` has the procedure.
 - **M3.6 Remaining parts**: `stc15`, `stc89`, generic `mcs51`; memory sizes
   per part, a reduced profile for 256-byte xdata parts. DoD: one part table
   agreed with stc-compiler, the lab and brickwright (they differ today), and
