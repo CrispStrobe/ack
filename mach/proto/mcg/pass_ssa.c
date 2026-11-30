@@ -8,6 +8,75 @@ static ARRAYOF(struct basicblock) needsphis;
 static ARRAYOF(struct ir) definitions;
 static ARRAYOF(struct basicblock) rewritten;
 
+/* A register message describes the whole object.  SSA definitions must have
+ * that same width: an aggregate's first word is not a definition of the
+ * aggregate, even when both accesses start at the same frame offset. */
+static bool can_promote_tree(struct ir* ir)
+{
+    int access_size = 0;
+
+    switch (ir->opcode)
+    {
+        case IR_LOAD:
+        case IR_STORE:
+            access_size = ir->size;
+            break;
+
+        case IR_LOADB:
+        case IR_STOREB:
+            access_size = 1;
+            break;
+
+        case IR_LOADH:
+        case IR_STOREH:
+            access_size = 2;
+            break;
+    }
+
+    if (access_size && (ir->left->opcode == IR_LOCAL))
+    {
+        int offset = ir->left->u.ivalue;
+        if ((offset < current_local->offset + current_local->size) &&
+            (offset + access_size > current_local->offset))
+        {
+            if ((offset != current_local->offset) ||
+                (access_size != current_local->size))
+                return false;
+
+            /* A full-width direct load/store is safe.  Do not treat its
+             * address as escaping, but inspect the stored value too. */
+            return !ir->right || can_promote_tree(ir->right);
+        }
+    }
+
+    if ((ir->opcode == IR_LOCAL) &&
+        (ir->u.ivalue >= current_local->offset) &&
+        (ir->u.ivalue < current_local->offset + current_local->size))
+        return false;
+
+    return (!ir->left || can_promote_tree(ir->left)) &&
+        (!ir->right || can_promote_tree(ir->right));
+}
+
+static bool can_promote_local(void)
+{
+    int i, j;
+
+    /* MCG's scalar value classes cover one or two EM words only. */
+    if ((current_local->size != EM_wordsize) &&
+        (current_local->size != 2 * EM_wordsize))
+        return false;
+
+    for (i=0; i<cfg.preorder.count; i++)
+    {
+        struct basicblock* bb = cfg.preorder.item[i];
+        for (j=0; j<bb->irs.count; j++)
+            if (!can_promote_tree(bb->irs.item[j]))
+                return false;
+    }
+    return true;
+}
+
 static void calculate_dominance_frontier_graph(void)
 {
     /* This is the algorithm described here:
@@ -224,7 +293,7 @@ void pass_convert_locals_to_ssa(void)
     for (i=0; i<current_proc->locals.count; i++)
     {
         current_local = current_proc->locals.item[i].right;
-        if (current_local->is_register)
+        if (current_local->is_register && can_promote_local())
             ssa_convert();
     }
 }
