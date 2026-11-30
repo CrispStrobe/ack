@@ -127,6 +127,19 @@ for platform in linux386 linux68k; do
     fi
 done
 
+# Linux MIPS/PowerPC stat layouts are compile-only in this gate.
+for platform in linuxmips linuxppc; do
+    directory="$output/$platform/stat"
+    mkdir -p "$directory"
+    if ! timeout 60s "$ACK" -m"$platform" -ansi -c \
+            -o "$directory/stat.o" tests/stat/stat.c \
+            >"$directory/stat.compile.log" 2>&1; then
+        cat "$directory/stat.compile.log"
+        echo "FAIL: compile stat on $platform"
+        failed=1
+    fi
+done
+
 # A large MIPS frame must be addressable at runtime, not just compile.
 directory="$output/linuxmips/large-frame"
 mkdir -p "$directory"
