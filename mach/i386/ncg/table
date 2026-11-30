@@ -3222,7 +3222,7 @@ with regorconst
   gen mov {EXTERN,".ignmask"},%1
 
 pat str $1==0
-with rmorconst
+with rmorconst STACK
   gen mov ebp,%1
 
 pat str $1==1
