@@ -1,6 +1,7 @@
 from build import PLATS
 from build.ab import simplerule
 from build.ack import ackclibrary
+import subprocess
 
 # Interrupt handlers (mach/i51/README, section 7); the platform's vector
 # table calls those its part has.
@@ -20,27 +21,31 @@ isr_defaults = [
     for isr in ISRS
 ]
 
+# The runtime sources, each split into one object per routine
+# (./split.py, I51-PLAN M3.9) so that led links only what a program uses.
+SOURCES = [
+    "arith2", "arith4", "case", "code", "hwstack", "cmp", "conv", "copy",
+    "frame", "mon", "stack", "start", "sets", "trap",
+]
+
+
+def pieces(stem):
+    n = int(subprocess.check_output(
+        ["python3", "mach/i51/libem/split.py", "--count", f"mach/i51/libem/{stem}.s"]))
+    return simplerule(
+        name=f"split_{stem}",
+        ins=["./split.py", f"./{stem}.s"],
+        outs=[f"={stem}_{i}.s" for i in range(n)],
+        commands=[f"$(PYTHON) $[ins[0]] $[ins[1]] $[dir]/{stem}_ {n}"],
+    )
+
+
+split_sources = [pieces(stem) for stem in SOURCES]
+
 # The i51 runtime (mach/i51/README); one library per platform.
 for plat in PLATS:
     ackclibrary(
         name=f"lib_{plat}",
-        srcs=isr_defaults
-        + [
-            "./arith2.s",
-            "./arith4.s",
-            "./case.s",
-            "./code.s",
-            "./hwstack.s",
-            "./cmp.s",
-            "./conv.s",
-            "./copy.s",
-            "./frame.s",
-            "./mon.s",
-            "./stack.s",
-            "./start.s",
-            "./sets.s",
-            "./trap.s",
-            "./i51.h",
-        ],
+        srcs=isr_defaults + split_sources + ["./i51.h"],
         plat=plat,
     )
