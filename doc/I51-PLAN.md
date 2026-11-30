@@ -1,0 +1,196 @@
+# 8051 / STC family plan
+
+Status: plan only, 2026-11-30. Nothing below is implemented or qualified yet.
+Companion to [BRICKWRIGHT-PLAN.md](BRICKWRIGHT-PLAN.md), which records that this
+fork has no 8051 target. This plan describes how to add one, and how to reach
+parity with what the SDCC routes in
+[`stc-compiler`](https://github.com/CrispStrobe/stc-compiler) do today.
+
+## Goal and non-goals
+
+Goal: ACK's languages (ANSI C, Pascal, Modula-2, ACK BASIC) produce flashable
+Intel HEX for the STC 8051 parts already served by SDCC
+(`stc12c5a60s2`, `stc12c5a16s2`, `stc15f2k60s2`, `stc15w408as`, `stc89c52`,
+`stc89c52rc`, generic `mcs51`), and for the Z80 bench machine, with tooling
+comparable to the SDCC route: assembler lane, Keil C51 input, listings and
+debug symbols, and a browser build.
+
+Non-goals:
+
+- Replacing SDCC in any consumer before an ACK route has passed the
+  qualification ladder below. SDCC routes stay the reference and stay live.
+- Mixing ACK and SDCC object files. ACK has its own object format; the two
+  toolchains meet only at Intel HEX and at source level.
+- C99 parity. ACK's C is ANSI-era; differences are documented, not hidden.
+
+## Facts the design starts from
+
+| Fact | Consequence |
+| --- | --- |
+| EM assumes one flat data address space with stack-addressed locals. | Data, stack and heap live in **xdata** (like SDCC `--model-large --stack-auto --xstack`). The idata hardware stack holds return addresses only. |
+| The 8051 has separate code, data/idata, xdata and SFR spaces. | Pointers are 16-bit xdata pointers. Constants in flash need a separate, explicit read path (`MOVC`), not generic pointers. |
+| ACK C has no `__sfr`, `__sbit`, `__interrupt`, `__code`. | SFR access and interrupts need a convention the backend recognises (M3.4). |
+| Smallest on-chip xdata among targets: 256 B (`stc89c52`, `stc15w408as`). | Those parts get a reduced profile or are VM/native "tiny" only; 1 KB+ parts are the first target. |
+| An EM interpreter runs 10–50× (factor, not percent) slower than native code. Estimate, to be measured in M2. | The VM is a bring-up and teaching route; timing-critical peripherals need the native backend. |
+| `plat/em22` already emits EM load files; `util/int` is an EM interpreter in C. | M2 can reuse both rather than invent a bytecode. |
+| `plat/cpm` uses the `i80` `ncg` backend and runs on a Z80. | A Z80 bench platform is a new platform on an existing backend (M1). |
+| ACK is BSD-licensed. | A browser build can ship inside BSD/MIT applications; no separate GPL distribution as for SDCC. |
+
+## Qualification ladder (applies to every milestone)
+
+Same evidence rules as BRICKWRIGHT-PLAN: each level is separate evidence and a
+lower level never implies a higher one.
+
+1. **Build** — the compiler/runtime builds in CI from a pinned commit.
+2. **Compile receipt** — fixture source hash, command, compiler identity,
+   output hash.
+3. **Emulator run** — the HEX runs in an 8051 emulator (`emu8051-stc` or
+   ucsim) and its observable I/O trace (port writes, UART bytes) matches the
+   expected trace.
+4. **Differential** — the same C fixture built with SDCC and with ACK produces
+   the same I/O trace. This is the parity gate.
+5. **Hardware** — the HEX runs on the real part, flashed by the existing
+   tooling, with a recorded observation.
+
+Fixtures in this repository are our own, licence-clean, deterministic
+programs. A route is advertised to editors only after level 5.
+
+## Milestones
+
+Each milestone is one or more PRs with its own Definition of Done (DoD).
+M1 and M2 are independent of each other and of M3.
+
+### M0 — This plan
+
+- DoD: plan merged; cross-repo responsibilities agreed (table at the end).
+
+### M1 — `plat/z80bench`
+
+New platform on the `i80` backend for the Z80 bench machine: ROM
+`0x0000-0x7FFF`, RAM `0x8000-0xFFFF`, I/O via port 0 (OUT latch, IN buffer),
+matching stc-compiler's `z80` target contract.
+
+- M1.1 `descr`, `boot.s` (stack, BSS clear, call `_main`, halt loop),
+  `libsys` with `putchar`/`getchar` on the bench ports; binary output at the
+  bench ROM base.
+- DoD: CI builds it; C, Pascal and Modula-2 integer fixtures reach level 3
+  on the bench emulator with an expected port trace; one level-4 comparison
+  against SDCC `-mz80` for a C fixture; README states integer-only and
+  ACK BASIC status explicitly.
+
+### M2 — EM virtual machine on the 8051
+
+ACK compiles to `em22`; a VM written in C is built **with SDCC** once per part
+and executes the EM image from flash.
+
+- M2.1 Feasibility: measure `util/int` size and its assumptions (host I/O,
+  allocation, 32-bit types). Decide port vs. a minimal interpreter written
+  for the 8051. DoD: a short decision record with sizes.
+- M2.2 VM core: EM image in code memory, EM stack and heap in xdata,
+  integer instruction set, traps reported over UART. DoD: VM + one C and one
+  Pascal fixture at level 3 on `stc12c5a60s2`; code size and xdata use
+  recorded.
+- M2.3 Native procedures: a fixed table of EM procedures implemented in the
+  VM (pin read/write, ADC, UART, delay, timer tick), declared by a header per
+  language. DoD: blink and button fixtures at level 5.
+- M2.4 Packaging: tool that combines VM HEX + EM image into one HEX per part.
+  DoD: reproducible output hash across two CI runs.
+- M2.5 Speed: measured slowdown vs. SDCC native on three fixtures, published
+  as a number, replacing the estimate above.
+- Licensing note: the VM is compiled by SDCC, whose runtime library carries a
+  linking exception; the VM source itself stays BSD.
+
+### M3 — Native `i51` backend and STC platforms
+
+The main route. Split into small, separately reviewable steps.
+
+- **M3.1 ABI record** (`mach/i51/README`): word/pointer sizes (w=2, p=2),
+  register use, calling convention, frame layout in xdata, which registers
+  the runtime reserves, choice of `ncg` vs `mcg`. DoD: reviewed doc; no code.
+- **M3.2 Assembler** `mach/i51/as`: full 8051 instruction set, relocations for
+  `AJMP/ACALL` 11-bit, `LJMP/LCALL`, relative branches, bit addresses.
+  DoD: round-trip test — every opcode assembled and compared byte-for-byte
+  against a reference encoding table; disassembly of output matches source.
+- **M3.3 Code generator**, integer-only first: EM ops for 1/2/4-byte
+  integers, calls, frames, xdata loads/stores, `libem` helpers for
+  multiply/divide/shifts. DoD: EM test suite (`emtest`) integer subset passes
+  in the emulator; any skipped test listed with reason.
+- **M3.4 Hardware access convention**: SFR and bit access without language
+  extensions. Proposal: constant-address loads/stores in a reserved range
+  are lowered to direct SFR `MOV`/`SETB`/`CLR`; per-part headers define named
+  macros over that range. Interrupts: platform vector table dispatches to
+  fixed-name C functions with full register save. DoD: headers generated (not
+  hand-written) from the same datasheet facts the SDCC shims use; a fixture
+  per mechanism at level 3; an interrupt-driven timer fixture at level 5.
+- **M3.5 Platform** `plat/stc12`: `boot.s` (SP, xdata clear, data init from
+  code, `_main`), linker layout, Intel HEX output, `libsys` UART console.
+  DoD: blink at level 5; HEX loads in the existing flashing tools unchanged.
+- **M3.6 Remaining parts**: `stc15`, `stc89`, generic `mcs51`; memory sizes
+  per part, a reduced profile for 256-byte xdata parts. DoD: per part, a
+  fixture at level 3; at least one level-5 result per family.
+- **M3.7 Constants in flash**: a library read path (`code_read8/16`,
+  string helpers) for tables in code memory. DoD: lookup-table fixture at
+  level 4.
+- **M3.8 Parity sweep**: differential (level 4) over the shared C fixture set.
+  DoD: published pass/fail table with the failure reason for every non-pass;
+  code size and cycle counts vs. SDCC recorded.
+- **M3.9 Optimisation**: peephole table, register reuse; only driven by M3.8
+  numbers. DoD: measured improvement, no parity regression.
+- **M3.10 Floating point**: separate, after integer qualification. DoD: own
+  fixtures; until then floats are documented as unsupported.
+
+### M4 — Language matrix on `i51`
+
+Pascal, Modula-2 and ACK BASIC on `plat/stc12`, same cell discipline as the
+DOS/CP-M matrix in BRICKWRIGHT-PLAN.
+
+- DoD: per language, one integer fixture at level 3 and one at level 5;
+  runtime size per language recorded; failures retained.
+
+### M5 — Tooling parity with the SDCC route
+
+- **M5.1 Assembler syntax**: accept the sdas8051 subset used by existing
+  assembly users (directives, local labels, expressions), or provide a
+  converter. DoD: the documented subset assembles to the same bytes as
+  sdas8051 for a fixture set.
+- **M5.2 Listings and symbols**: `as` listing with addresses and bytes; `led`
+  symbol map. DoD: a parser in stc-compiler yields the same artifact shape as
+  its SDCC `.rst`/`.cdb` parsers for a fixture; disassembly view and debugger
+  work on an ACK build.
+- **M5.3 Keil C51 input**: the Keil translator gets an ACK output mode using
+  the M3.4 convention instead of SDCC keywords. DoD: translator test suite
+  passes in both modes; compile-success rate on a Keil benchmark reported
+  for both toolchains.
+- **M5.4 Browser build**: WebAssembly build of the driver chain (`ack`,
+  `cpp`, `cem`, `opt`, `ncg`, `as`, `led`) with an in-memory filesystem,
+  `i51` and `z80bench` only. DoD: browser compile of a fixture produces the
+  same HEX hash as the native build; module sizes recorded.
+
+### M6 — Service and editor integration
+
+Owned outside this repository; listed for sequencing.
+
+- M6.1 stc-compiler: optional `toolchain: "ack"` for 8051/Z80 targets with
+  allowlisted language field, provenance in the response, SDCC remaining
+  the default. DoD: API tests + real-compiler tests; `/health` reports the
+  ACK identity.
+- M6.2 Brickwright: route labels and readiness generated from capability
+  data; a route enabled only at level 5.
+
+## Cross-repository responsibilities
+
+| Repository | Owns |
+| --- | --- |
+| `ack` (this fork) | M1–M5.1, M5.4: backend, platforms, runtimes, VM, fixtures, receipts |
+| `stc-compiler` | M5.2 parsers, M5.3 translator mode, M6.1 service route, generated SFR facts shared with M3.4 |
+| `emu8051-stc` | Emulator I/O tracing used at levels 3–4 |
+| `stc12c5a60s2-lab` | Level-5 bench runs and their records |
+| `brickwright` | M6.2 |
+
+## Risks
+
+- xdata-only data model costs speed and code size versus SDCC's overlaid
+  data model; M3.8 will show by how much.
+- 256-byte xdata parts may only fit tiny programs on either route.
+- ACK BASIC and floating-point runtime gaps already seen on CP/M are expected
+  here too; they stay reported failures, not omissions.
