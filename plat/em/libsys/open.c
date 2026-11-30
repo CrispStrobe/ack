@@ -1,3 +1,4 @@
+#ifndef __emvm
 /* Modern EM open uses an explicit monitor extension; MON 5 remains V7. */
 #include <fcntl.h>
 #include <stdarg.h>
@@ -15,3 +16,4 @@ int open(const char *path, int flags, ...)
     }
     return _em_open(path, flags, mode);
 }
+#endif
