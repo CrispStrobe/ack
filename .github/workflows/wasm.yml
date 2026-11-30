@@ -88,6 +88,15 @@ jobs:
         run: python3 scripts/test-em-opt-binary.py --staging .obj/wasm/native/staging --output .obj/wasm/em-opt-binary
       - name: Compare native, Node and browser artifacts and execute CP/M outputs
         run: python3 scripts/test-wasm.py --package .obj/wasm/extracted --browser
+      - name: Execute qualified CP/M programs and bounded runner controls in Node and three browsers
+        run: |
+          python3 scripts/test-wasm-cpm.py \
+            --package .obj/wasm/extracted --output .obj/wasm/cpm-runner/node
+          for browser in chromium firefox webkit; do
+            python3 scripts/test-wasm-cpm.py \
+              --package .obj/wasm/extracted --browser "$browser" --skip-node \
+              --output ".obj/wasm/cpm-runner/$browser"
+          done
       - name: Qualify application embedding and artifact downloads in three browser engines
         run: |
           for browser in chromium firefox webkit; do
@@ -119,6 +128,7 @@ jobs:
             .obj/wasm/build-receipt.json
             .obj/wasm/package/
             .obj/wasm/check/
+            .obj/wasm/cpm-runner/
             .obj/wasm/embedding/
             .obj/wasm/offline/
             .obj/wasm/offline-lifecycle/
