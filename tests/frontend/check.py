@@ -40,6 +40,7 @@ def main():
             (ROOT / "lang/basic/test/test36.bas", [], "ACK integer FOR ok"),
             (ROOT / "lang/basic/test/test37.bas", [], "ACK floating FOR ok"),
             (ROOT / "lang/basic/test/test38.bas", [], "ACK BASIC FN ok"),
+            (ROOT / "lang/basic/test/test39.bas", [], "ACK BASIC bss/defint/inkey ok"),
             (ROOT / "tests/frontend/sets.p", [], "ACK Pascal sets ok"),
         ]
         for flags in ([], ["-O6"]):
@@ -48,11 +49,24 @@ def main():
                 # ACK retains a normal object before linking; keep it with
                 # this test's executable, not in the source checkout.
                 require_success(run(compiler + language + flags + ["-o", binary, source], env=env, cwd=tmp))
-                result = run(shlex.split(args.runner) + [binary], env=env)
+                result = run(shlex.split(args.runner) + [binary], env=env, stdin=subprocess.DEVNULL)
                 require_success(result)
                 if result.stdout.strip() != expected:
                     raise RuntimeError("unexpected output: " + repr(result.stdout) + result.stderr)
                 count += 1
+
+        # Verify INKEY$ reads a single character from stdin and creator.bas links.
+        inkey_src = tmp / "inkey-read.bas"
+        inkey_src.write_text('10 K$ = INKEY$\n20 IF K$ <> "Q" THEN STOP\n30 PRINT K$\n40 END\n')
+        inkey_bin = tmp / "inkey-read"
+        require_success(run(compiler + ["-o", inkey_bin, inkey_src], env=env, cwd=tmp))
+        result = run(shlex.split(args.runner) + [inkey_bin], env=env, input="Q")
+        require_success(result)
+        if result.stdout.strip() != "Q":
+            raise RuntimeError("unexpected inkey output: " + repr(result.stdout) + result.stderr)
+        count += 1
+        require_success(run(compiler + ["-o", tmp / "creator", ROOT / "lang/basic/test/creator.bas"], env=env, cwd=tmp))
+        count += 1
 
         # Special values are now legal floating static initializers, covered
         # by runtime.c above. They have no valid integral conversion; reject

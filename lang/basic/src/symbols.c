@@ -97,7 +97,8 @@ void dclarray(Symbol *s)
 {
 	int i; int size;
 
-	if ( s->symtype==DEFAULTTYPE) s->symtype= DOUBLETYPE;
+	if ( s->symtype==DEFAULTTYPE)
+		s->symtype= deftype[((unsigned char)(*s->symname)) & 0x7f];
 	if (debug) printf("generate space and descriptors for %d\n",s->symtype);
 	if (debug) printf("dim %d\n",s->dimensions);
 	s->symalias= genlabel();
@@ -136,20 +137,18 @@ static void get_space(int type,int size)
 			break;
 		case FLOATTYPE:
 		case DOUBLETYPE:
-			C_bss_fcon((arith)BEMFLTSIZE*size,
-			   	"0.0",
-			   	(arith)BEMFLTSIZE,
+			C_bss_cst((arith)BEMFLTSIZE*size,
+			   	(arith)0,
 			   	1);
 			break;
-		case STRINGTYPE: /* Note: this is ugly. Gertjan */
-			C_bss_icon((arith)BEMPTRSIZE*size,
-			   	"0",
-                            	(arith)BEMPTRSIZE,
-			    	1);
+		case STRINGTYPE:
+			C_bss_cst((arith)BEMPTRSIZE*size,
+			   	(arith)0,
+			   	1);
 			break;
 		default:
-			error("Space allocated for unknown type. Coredump.");
-			abort(); /* For debugging purposes */
+			error("Space allocated for unknown type");
+			break;
 		}
 }
 
@@ -174,14 +173,14 @@ int dclspace(int type)
 	switch( type)
 	{
 		case STRINGTYPE:
-			C_bss_icon((arith)BEMPTRSIZE,"0",(arith)BEMPTRSIZE,1);
+			C_bss_cst((arith)BEMPTRSIZE,(arith)0,1);
 			break;
 		case INTTYPE:
 			C_bss_cst((arith)BEMINTSIZE,(arith)0,1);
 			break;
 		case FLOATTYPE:
 		case DOUBLETYPE:
-			C_bss_fcon((arith)BEMFLTSIZE,"0.0",(arith)BEMFLTSIZE,1);
+			C_bss_cst((arith)BEMFLTSIZE,(arith)0,1);
 			break;
 	}
 	return(nr);
@@ -202,24 +201,30 @@ void optionbase(int ival)
 void setdefaulttype(int type)
 {
 	extern char *cptr;
-	char	first,last,i;
+	int	first,last,i;
 
 	/* handcrafted parser for letter ranges */
 	if (debug) printf("deftype:%s\n",cptr);
-	while ( isspace(*cptr)) cptr++;
-	if ( !isalpha(*cptr))
+	while ( isspace((unsigned char)*cptr)) cptr++;
+	if ( !isalpha((unsigned char)*cptr))
 		error("letter expected");
-	first= *cptr++;
+	first= tolower((unsigned char)*cptr++);
 	if (*cptr=='-')
 	{
 		/* letter range */
 		cptr++;
-		last= *cptr;
-		if ( !isalpha(last))
+		last= tolower((unsigned char)*cptr);
+		if ( !isalpha((unsigned char)*cptr))
 			error("letter expected");
-		else for(i=first;i<=last;i++) deftype[(unsigned char)i]= type;
+		else for(i=first;i<=last;i++) {
+			deftype[i]= type;
+			deftype[toupper(i)]= type;
+		}
 		cptr++;
-	} else deftype[(unsigned char)first]=type;
+	} else {
+		deftype[first]=type;
+		deftype[toupper(first)]=type;
+	}
 	if ( *cptr== ',') 
 	{
 		cptr++;

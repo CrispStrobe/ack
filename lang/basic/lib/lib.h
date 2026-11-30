@@ -12,6 +12,7 @@ typedef struct{
 extern String *_chr(int i);
 extern String *_concat(String *s1, String *s2);
 extern String *_hex(int i);
+extern String *_inkey(void);
 extern String *_left(int size, String *s);
 extern String *_mid(int i1, int i2, String *s);
 extern String *_mkd(double d);

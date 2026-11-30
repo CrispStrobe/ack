@@ -1,0 +1,18 @@
+10 REM Zero-initialized large BSS arrays, case-insensitive DEFINT, and INKEY$.
+20 DEFINT A-Z
+30 DIM A(11000)
+40 DIM F#(2000)
+50 IF A(0) <> 0 OR A(11000) <> 0 THEN GOTO 9000
+60 IF F#(0) <> 0 OR F#(2000) <> 0 THEN GOTO 9000
+70 A(11000) = 42
+80 F#(2000) = 3.5
+90 IF A(11000) <> 42 THEN GOTO 9000
+100 IF F#(2000) <> 3.5 THEN GOTO 9000
+110 X = 0.4
+120 IF X <> 0 THEN GOTO 9000
+130 K$ = INKEY$
+140 IF K$ <> "" THEN GOTO 9000
+150 PRINT "ACK BASIC bss/defint/inkey ok"
+160 END
+9000 PRINT "ACK BASIC bss/defint/inkey failed"
+9010 END
