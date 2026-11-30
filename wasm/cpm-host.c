@@ -13,6 +13,7 @@ uint8_t ram[0x10000];
 static uint32_t steps;
 static uint32_t step_limit;
 static int limit_hit;
+static int host_stop;
 
 EMSCRIPTEN_KEEPALIVE void cpm_set_step_limit(uint32_t limit)
 {
@@ -27,6 +28,11 @@ EMSCRIPTEN_KEEPALIVE uint32_t cpm_get_steps(void)
 EMSCRIPTEN_KEEPALIVE int cpm_limit_hit(void)
 {
 	return limit_hit;
+}
+
+EMSCRIPTEN_KEEPALIVE void cpm_request_stop(void)
+{
+	host_stop = 1;
 }
 
 /* A TTY poll in Emscripten does not know how many buffered input bytes the
@@ -52,12 +58,15 @@ void emulator_init(void)
 {
 	steps = 0;
 	limit_hit = 0;
+	host_stop = 0;
 }
 
 void emulator_run(void)
 {
 	for (;;)
 	{
+		if (host_stop)
+			exit(125);
 		if (steps == step_limit)
 		{
 			limit_hit = 1;

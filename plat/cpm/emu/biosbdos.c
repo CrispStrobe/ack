@@ -34,6 +34,20 @@ struct fcb
 	uint8_t r[3];
 };
 
+#ifdef __EMSCRIPTEN__
+/* A guest-supplied address must not escape emulated RAM into the host module's
+ * other data. Native compatibility is unchanged; the browser runner rejects
+ * malformed DMA/FCB/line buffers rather than relying on C out-of-bounds access.
+ */
+static void require_ram(uint32_t address, uint32_t length)
+{
+	if ((address > sizeof(ram)) || (length > sizeof(ram) - address))
+		fatal("CP/M buffer extends beyond 64 KiB RAM");
+}
+#else
+#define require_ram(address, length) ((void) 0)
+#endif
+
 static void bios_getchar(void);
 
 static uint16_t get_de(void)
@@ -210,12 +224,27 @@ static void bdos_consoleio(void)
 static void bdos_printstring(void)
 {
 	uint16_t de = get_de();
+#ifdef __EMSCRIPTEN__
+	unsigned remaining = sizeof(ram);
+#endif
 	for (;;)
 	{
+#ifdef __EMSCRIPTEN__
+		if (!remaining--)
+			fatal("CP/M string has no terminator in 64 KiB RAM");
+#endif
 		uint8_t c = ram[de++];
 		if (c == '$')
 			break;
+#ifdef __EMSCRIPTEN__
+		/* Emscripten converts a bounded output callback's exception to EIO.
+		 * Return to the CPU loop so its host-stop flag can terminate the run.
+		 */
+		if (write(1, &c, 1) != 1)
+			return;
+#else
 		(void) write(1, &c, 1);
+#endif
 	}
 }
 
@@ -230,7 +259,9 @@ void bdos_readline(void)
 	fflush(stdout);
 
 	uint16_t de = i8080_read_reg16(DE);
+	require_ram(de, 2);
 	uint8_t maxcount = ram[de+0];
+	require_ram((uint32_t) de + 2, maxcount);
 	int count = read(0, &ram[de+2], maxcount);
 	if ((count > 0) && (ram[de+2+count-1] == '\n'))
 		count--;
@@ -240,6 +271,7 @@ void bdos_readline(void)
 
 static struct fcb* fcb_at(uint16_t address)
 {
+	require_ram(address, sizeof(struct fcb));
 	struct fcb* fcb = (struct fcb*) &ram[address];
 
 	/* Autoselect the current drive. */
@@ -339,6 +371,7 @@ static void bdos_renamefile(void)
 
 static void bdos_findnext(void)
 {
+	require_ram(dma, sizeof(struct fcb));
 	struct fcb* fcb = (struct fcb*) &ram[dma];
 	memset(fcb, 0, sizeof(struct fcb));
 	int i = file_findnext(&fcb->filename);
@@ -367,6 +400,7 @@ typedef int readwrite_cb(struct file* f, uint8_t* ptr, uint16_t record);
 static void bdos_readwritesequential(readwrite_cb* readwrite)
 {
 	struct fcb* fcb = find_fcb();
+	require_ram(dma, 128);
 
 	struct file* f = file_open(&fcb->filename);
 	if (!f)
@@ -388,6 +422,7 @@ static void bdos_readwritesequential(readwrite_cb* readwrite)
 static void bdos_readwriterandom(readwrite_cb* readwrite)
 {
 	struct fcb* fcb = find_fcb();
+	require_ram(dma, 128);
 
 	uint16_t record = fcb->r[0] + (fcb->r[1]<<8);
 	struct file* f = file_open(&fcb->filename);

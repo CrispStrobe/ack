@@ -89,7 +89,12 @@ function guardFilesystem(FS) {
   };
   for (const name of ['open', 'unlink', 'rmdir']) {
     const original = FS[name].bind(FS);
-    FS[name] = (path, ...args) => { checkPath(path); return original(path, ...args); };
+    FS[name] = (path, ...args) => {
+      if (checkPath(path) === '/work/program.com' && name !== 'open') {
+        throw failure('FILE_PATH', 'The loaded program is read-only');
+      }
+      return original(path, ...args);
+    };
   }
   const originalMknod = FS.mknod.bind(FS);
   FS.mknod = (path, mode, dev) => {
@@ -108,12 +113,12 @@ function guardFilesystem(FS) {
     }
     return originalWrite(stream, buffer, offset, length, position, ...args);
   };
-  const originalTruncate = FS.truncate.bind(FS);
-  FS.truncate = (path, size) => { checkSize(path, size); return originalTruncate(path, size); };
-  const originalAllocate = FS.allocate.bind(FS);
-  FS.allocate = (stream, offset, length) => {
-    checkSize(FS.getPath(stream.node), Math.max(FS.stat(FS.getPath(stream.node)).size, offset + length));
-    return originalAllocate(stream, offset, length);
+  // In the pinned SDK both truncate() and ftruncate() reach doTruncate();
+  // wrapping only the pathname helper would miss libc ftruncate calls.
+  const originalTruncate = FS.doTruncate.bind(FS);
+  FS.doTruncate = (stream, node, size) => {
+    checkSize(node, size);
+    return originalTruncate(stream, node, size);
   };
   const originalRename = FS.rename.bind(FS);
   FS.rename = (from, to) => {
@@ -156,16 +161,21 @@ export async function runCpm(base, request, onProgress = () => {}) {
   let outputBytes = 0;
   let inputPosition = 0;
   let trapped = null;
+  let module;
   const capture = destination => byte => {
     if (byte === undefined || byte === null) return;
     if (outputBytes === request.maxOutputBytes) {
       trapped = failure('OUTPUT_LIMIT', `CP/M console output exceeded ${request.maxOutputBytes} bytes`);
+      // Emscripten's byte device deliberately converts callback exceptions to
+      // EIO. Also stop the CPU at its next instruction so a guest that ignores
+      // that write error cannot consume the full instruction/time budget.
+      module?._cpm_request_stop();
       throw trapped;
     }
     outputBytes++;
     destination.push(byte & 255);
   };
-  const module = await factory({
+  module = await factory({
     noInitialRun: true, wasmBinary,
     // The verified ES module is imported from a blob/data URL; asset paths are
     // still resolved against the original package, and supplied Wasm bytes make
@@ -188,7 +198,7 @@ export async function runCpm(base, request, onProgress = () => {}) {
   onProgress({event: 'start', stage: 'cpmemu'});
   try {
     try {
-      const status = module.callMain(['/work/program.com', ...request.args]);
+      const status = module.callMain(['--', '/work/program.com', ...request.args]);
       exitCode = Number.isInteger(status) ? status : 0;
     } catch (error) {
       if (error?.name === 'ExitStatus' && Number.isInteger(error.status)) exitCode = error.status;

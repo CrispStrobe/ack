@@ -4,7 +4,8 @@
 The HTTP origin serves no-store responses and is shut down before the second
 browser process starts. A fresh page must obtain both its shell and all four
 compiler frontends from the validated service-worker cache. Downloaded COM
-bytes are compared with the independently output-checked native/API oracles.
+bytes are compared with the independently output-checked native/API oracles,
+then executed through the packaged Run control while the origin stays down.
 """
 
 import argparse
@@ -162,7 +163,8 @@ async def qualify(args, references, inventory, report):
     report["network"]["origin"] = origin
     allowed_paths = {"/favicon.ico", "/uncached-offline-control"} | {
         PACKAGE + item["path"] for item in inventory["files"]}
-    required_assets = {"index.html", "editor.mjs", "offline.mjs", "offline-worker.js", CORRUPTED_ASSET}
+    required_assets = {"index.html", "editor.mjs", "offline.mjs", "offline-worker.js", CORRUPTED_ASSET,
+                       "cpm.mjs", "cpm-runtime.mjs", "cpm-worker.mjs", "cpmemu.mjs", "cpmemu.wasm"}
     require(required_assets <= {entry["path"] for entry in inventory["files"]},
             "package is missing the offline editor/runtime assets")
     phase = "online-install"
@@ -221,6 +223,11 @@ async def qualify(args, references, inventory, report):
         await page.locator("#filename").fill(entrypoint)
         await page.locator("#source").fill(fixture["files"][entrypoint])
         require(not await page.locator("#download").is_visible(), "editing exposed a stale download")
+        await expect(page.locator("#run")).to_be_disabled()
+        await expect(app).to_have_attribute("data-run-phase", "idle")
+        require(await page.locator("#stdout").text_content() == ""
+                and await page.locator("#stderr").text_content() == "",
+                "editing retained stale program output")
         await page.locator("#compile").click()
         await expect(app).to_have_attribute("data-phase", "succeeded")
         await expect(app).to_have_attribute("data-result-language", language)
@@ -244,7 +251,43 @@ async def qualify(args, references, inventory, report):
             "nativeArtifact": references[language]["nativeCell"]["artifact"],
             "nativeByteIdentity": True, "downloadFilename": download.suggested_filename,
             "diagnostics": await page.locator("#diagnostics").inner_text()})
-        print(args.browser + " offline " + label + ": downloaded native-identical bytes", flush=True)
+        # Run the same artifact through the real editor, with no HTTP origin or
+        # previously warmed runner instance. Keep downloads and executions as
+        # separate evidence: byte identity alone is not browser execution.
+        await expect(page.locator("#run")).to_be_enabled()
+        await page.locator("#stdin").fill("")
+        artifact_url = await page.locator("#download").get_attribute("href")
+        started = time.monotonic()
+        await page.locator("#run").click()
+        await expect(app).to_have_attribute("data-run-phase", "succeeded")
+        await expect(app).to_have_attribute("data-run-exit-code", "0")
+        await expect(app).to_have_attribute("data-phase", "succeeded")
+        output = await page.locator("#stdout").text_content()
+        error_output = await page.locator("#stderr").text_content()
+        steps = int(await app.get_attribute("data-run-steps"))
+        require(output.replace("\r\n", "\n") == fixture["expectedOutput"],
+                "offline program output differs from the native oracle: " + label)
+        require(error_output == "", "offline program emitted unexpected stderr: " + label)
+        require(steps > 0, "offline runner did not report executed instructions: " + label)
+        require(await app.get_attribute("data-run-error-code") is None,
+                "successful offline execution retained a runner error")
+        require(await page.locator("#source").input_value() == fixture["files"][entrypoint]
+                and await page.locator("#filename").input_value() == entrypoint,
+                "offline execution changed the editor source or filename")
+        require(await page.locator("#download").is_visible()
+                and await page.locator("#download").get_attribute("href") == artifact_url,
+                "offline execution invalidated the compiled download")
+        await expect(page.locator("#compile")).to_be_enabled()
+        await expect(page.locator("#run")).to_be_enabled()
+        await expect(page.locator("#cancel")).to_be_disabled()
+        report["executions"].append({"name": label, "status": "passed", "language": language,
+            "fixture": fixture["id"], "optimize": 0, "phase": phase, "cpu": "8080", "target": "cpm",
+            "artifactSha256": sha256(destination), "exitCode": 0, "stdout": output,
+            "stderr": error_output, "expectedOutput": fixture["expectedOutput"], "steps": steps,
+            "durationMs": round((time.monotonic() - started) * 1000, 3),
+            "sourceRetained": True, "downloadRetained": True})
+        print(args.browser + " offline " + label
+              + ": downloaded native-identical bytes and executed with expected output", flush=True)
 
     try:
         with tempfile.TemporaryDirectory(prefix="ack-offline-" + args.browser + "-") as profile:
@@ -420,18 +463,25 @@ async def qualify(args, references, inventory, report):
 
                     final_caches = await cache_inventory(page, origin)
                     check_cache_inventory(final_caches, inventory, sentinel)
-                    require(final_caches == installed, "compiling or reloading changed the cached compiler package")
+                    require(final_caches == installed, "compiling, executing or reloading changed the cached compiler package")
                     report["cache"]["afterCompilation"] = final_caches
                     report["controls"].append({"name": "source-and-results-not-cached", "status": "passed"})
                     require(len(server.requests) == request_count, "offline phase reached the stopped HTTP origin")
                     report["network"]["serverRequestsAfterShutdown"] = len(server.requests) - request_count
                     require(not report["network"]["forbiddenRequests"], "browser requested non-package data or uploaded input")
                     require(not report["pageErrors"], "offline editor raised an unhandled JavaScript error")
+                    require(len(report["executions"]) == len(report["downloads"]) == 7,
+                            "offline gate must execute each of its seven compiled downloads")
                     workers = report["workers"]["urls"]
-                    require(len(workers) >= 9 and all(item["url"] == PACKAGE + "worker.mjs"
-                                                    and item["phase"] == phase for item in workers),
+                    compiler_workers = [item for item in workers if item["url"] == PACKAGE + "worker.mjs"]
+                    runner_workers = [item for item in workers if item["url"] == PACKAGE + "cpm-worker.mjs"]
+                    require(len(compiler_workers) >= 9 and len(runner_workers) >= 7
+                            and len(compiler_workers) + len(runner_workers) == len(workers)
+                            and all(item["phase"] == phase for item in workers),
                             "offline jobs did not use isolated workers from the nested package path")
                     report["workers"]["count"] = len(workers)
+                    report["workers"]["compilerCount"] = len(compiler_workers)
+                    report["workers"]["runnerCount"] = len(runner_workers)
                 finally:
                     await context.close()
     finally:
@@ -466,7 +516,7 @@ def main():
     args.output.mkdir(parents=True, exist_ok=True)
     report = {"schemaVersion": 1, "status": "running", "target": "cpm", "format": "COM",
               "engine": {"name": args.browser}, "languages": list(LANGUAGES), "optimization": 0,
-              "pagePath": PAGE, "packagePath": PACKAGE, "downloads": [], "controls": [],
+              "pagePath": PAGE, "packagePath": PACKAGE, "downloads": [], "executions": [], "controls": [],
               "network": {"policy": "Only local GET requests; HTTP no-store; stopped origin and fresh browser",
                           "offlineEnforcement": "Closed HTTP listener, refused TCP probe, failed uncached navigation, blocked external requests",
                           "playwrightOfflineEmulation": False,
@@ -474,7 +524,7 @@ def main():
                           "offlineModeTested": False, "listenerClosed": False, "browserProcessRestarted": False},
               "workers": {"count": 0, "urls": []}, "console": [], "pageErrors": [],
               "limitations": ["Four single-source fixtures at -O0; the API gate separately covers multiple files and -O1",
-                              "Downloaded CP/M bytes match output-checked native executions; no browser CP/M runner",
+                              "Seven browser CP/M runs check UTF-8 console text with CRLF normalization; raw-byte API controls are separate",
                               "A desktop automation engine; mobile devices and embedded webviews untested",
                               "Storage eviction by the browser/OS and real device power loss are not simulated"]}
     report_path.unlink(missing_ok=True)

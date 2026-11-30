@@ -76,6 +76,14 @@ function missingFileProgram() {
         .pad(0x200).emit(...fcb('result.bin')).finish();
 }
 
+function oversizedFileProgram() {
+    const p = new Program();
+    p.bdos(22, 0x200).bdos(26, 0x300).bdos(34, 0x200).emit(0xc9);
+    const target = fcb('large.bin');
+    target[34] = 0x20; // random record 8192: its 128 bytes exceed a 1 MiB disk.
+    return p.pad(0x200).emit(...target).finish();
+}
+
 function argumentsProgram() {
     return new Program().word(0x21, 0x81).label('next').emit(0x7e, 0xb7)
         .emit(0xc8, 0x5f, 0xe5).bdos(2).emit(0xe1, 0x23)
@@ -176,6 +184,7 @@ export async function qualifyCpm(createCpmRunner, cases, baseURL) {
         }, new Uint8Array(), {}, 37);
         await runControl('warmboot-exit-isolated', {artifact: new Program().word(0xc3, 0).finish()}, new Uint8Array());
         await runControl('command-tail-uppercase', {artifact: argumentsProgram(), args: ['alpha', 'beta']}, encode('ALPHA BETA'));
+        await runControl('command-tail-dash-arguments', {artifact: argumentsProgram(), args: ['-h', '--flag']}, encode('-H --FLAG'));
         await runControl('memory-write', {artifact: Uint8Array.of(0x21, 0, 0x50, 0x36, 0xa5, 0xc9)}, new Uint8Array());
         await runControl('memory-isolated', {artifact: new Program().word(0x3a, 0x5000).printA().emit(0xc9).finish()}, Uint8Array.of(0));
 
@@ -207,6 +216,33 @@ export async function qualifyCpm(createCpmRunner, cases, baseURL) {
             check(unbase64(outputLimited.stdoutBase64).length <= 32, 'output exceeded requested bound');
         }
         await recovery('recovery-after-output-limit');
+        await rejected('generated-file-limit', () => runner.run({artifact: oversizedFileProgram()}), 'FILE_LIMIT');
+        await recovery('recovery-after-file-limit');
+
+        const unsupported = await runner.run({artifact: new Program().bdos(127).emit(0xc9).finish()});
+        check(unsupported.exitCode !== 0 && decode(unsupported.stderr).includes('unimplemented bdos entry 127'),
+            'unsupported BDOS operation was silently accepted');
+        report.controls.push({name: 'unsupported-bdos-explicit', status: 'passed', result: record(unsupported)});
+
+        const unterminated = await rejected('bdos-string-output-limit', () => runner.run({
+            artifact: new Program().bdos(9, 0x8000).emit(0xc9).finish(), maxOutputBytes: 32,
+        }), 'OUTPUT_LIMIT');
+        check(unbase64(unterminated.stdoutBase64).length === 32 && unterminated.steps < 1000,
+            'unterminated BDOS output did not stop at the requested byte limit');
+        // These malformed pointers must never reach host memory. They are not
+        // replayed in the older, unguarded native runner.
+        for (const [name, artifact] of [
+            ['bdos-fcb-crosses-ram', new Program().bdos(15, 0xffff).emit(0xc9).finish()],
+            ['bdos-line-header-crosses-ram', new Program().bdos(10, 0xffff).emit(0xc9).finish()],
+            ['bdos-line-data-crosses-ram', new Program().word(0x21, 0xfffc).emit(0x36, 16)
+                .bdos(10, 0xfffc).emit(0xc9).finish()],
+            ['bdos-search-dma-crosses-ram', new Program().bdos(26, 0xffff).bdos(18).emit(0xc9).finish()],
+        ]) {
+            const bounded = await runner.run({artifact});
+            check(bounded.exitCode === 1 && decode(bounded.stderr).includes('64 KiB RAM'),
+                name + ': invalid guest buffer was not diagnosed');
+            report.controls.push({name, status: 'passed', guestArtifactBase64: bytes64(artifact), result: record(bounded)});
+        }
 
         const preAborted = new AbortController(); preAborted.abort();
         await rejected('pre-aborted', () => runner.run({artifact: ret}, {signal: preAborted.signal}), 'ABORTED');

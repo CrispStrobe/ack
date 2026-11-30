@@ -57,7 +57,7 @@ RUNNER_LINK_FLAGS = [
     "-sEXIT_RUNTIME=1", "-sINVOKE_RUN=0", "-sALLOW_MEMORY_GROWTH=1",
     "-sINITIAL_MEMORY=16777216", "-sMAXIMUM_MEMORY=67108864",
     "-sSTACK_SIZE=1048576", "-sEXPORTED_RUNTIME_METHODS=FS,callMain",
-    "-sEXPORTED_FUNCTIONS=_main,_cpm_set_step_limit,_cpm_get_steps,_cpm_limit_hit",
+    "-sEXPORTED_FUNCTIONS=_main,_cpm_set_step_limit,_cpm_get_steps,_cpm_limit_hit,_cpm_request_stop",
 ]
 
 

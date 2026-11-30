@@ -258,7 +258,7 @@ def verify_engine(name, result, cases, output):
         retain_output(output / name / (key[0] + "-O" + str(key[1])), cell)
     require(seen == set(expected), name + " omitted required native cells")
     controls = result.get("controls", [])
-    require(len(controls) == 51 and len({item["name"] for item in controls}) == 51,
+    require(len(controls) == 60 and len({item["name"] for item in controls}) == 60,
             name + " omitted or duplicated API controls: " + str(len(controls)))
     require(all(item.get("status") == "passed" for item in controls), name + " contains a failed control")
     for control in controls:
@@ -306,7 +306,7 @@ def native_controls(args, result):
             require(re.fullmatch(r"[A-Za-z0-9_-]{1,8}(?:\.[A-Za-z0-9_-]{1,3})?", name), "unsafe control filename")
             (directory / name.lower()).write_bytes(unb64(encoded))
         started = time.monotonic()
-        process = subprocess.run([str(args.emu), str(artifact), *supplied["args"]], cwd=directory,
+        process = subprocess.run([str(args.emu), "--", str(artifact), *supplied["args"]], cwd=directory,
                                  input=unb64(supplied["stdinBase64"]), capture_output=True, timeout=10)
         files = {path.name: b64(path.read_bytes()) for path in directory.iterdir() if path != artifact}
         receipt = {"name": control["name"], "artifactSha256": sha256(artifact),
@@ -404,7 +404,7 @@ def main():
         require(all(sha256(ROOT / name) == digest for name, digest in report["harness"].items()), "harness changed")
         require(all(path.read_bytes() == data for path, data in artifacts), "native artifacts changed")
         report["summary"] = {"hosts": len(report["engines"]), "nativeCasesPerHost": len(cases),
-                             "controlsPerHost": 51, "nativeControlComparisons": len(report["nativeControlComparisons"])}
+                             "controlsPerHost": 60, "nativeControlComparisons": len(report["nativeControlComparisons"])}
         report["status"] = "passed"
     except Exception as error:
         report["status"] = "failed"

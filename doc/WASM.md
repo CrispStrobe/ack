@@ -4,7 +4,96 @@ Run the **existing ACK compiler inside an application or browser** through a
 JavaScript API and dedicated compiler worker. The package compiles ANSI-era
 C, Pascal, Modula-2 and ACK BASIC to Intel 8080 CP/M `.COM` at `-O0` and
 `-O1`, using the normal ACK driver and target description. The application receives executable bytes and
-compiler diagnostics. Run those bytes separately in a CP/M environment.
+compiler diagnostics. The [CP/M runner continuation](WASM-CPM-RUNNER-2026-11-30.md)
+adds a separate local execution worker and an explicit Run action to the new
+package. Its qualification is tracked in [PR #57](https://github.com/CrispStrobe/ack/pull/57);
+the older package linked below does not contain this runner.
+
+## Run a compiled CP/M application
+
+The new package's `cpm.mjs` exports `createCpmRunner()` independently of
+`createCompiler()`. The compiler still produces an Intel 8080 CP/M `.COM`;
+the runner executes those bytes through ACK's existing CPU and BIOS/BDOS
+implementation in its own worker. Run the packaged editor's **Compile** action,
+optionally enter console input, then choose **Run**. **Cancel** stops either
+compilation or execution. Running never discards the downloadable artifact.
+
+```js
+import { createCompiler } from "./ack-wasm/ack.mjs";
+import { createCpmRunner } from "./ack-wasm/cpm.mjs";
+
+const compiler = createCompiler();
+const runner = createCpmRunner({ timeoutMs: 30000 });
+try {
+  const compiled = await compiler.compile({
+    language: "pascal",
+    files: { "main.p": "program hello(output); begin writeln('Hello') end.\n" },
+  });
+  const result = await runner.run({ artifact: compiled.artifact });
+  console.log(result.exitCode, new TextDecoder().decode(result.stdout));
+} finally {
+  compiler.dispose();
+  runner.dispose();
+}
+```
+
+`run()` accepts `artifact` as a `Uint8Array`, optional buffered `stdin` as
+text or bytes, optional ASCII `args`, and optional `files` mapping flat CP/M
+8.3 names to byte arrays. It copies caller buffers without detaching them.
+Filenames use letters, digits, underscores and hyphens, are normalized to
+lowercase and must be distinct without regard to case. `program.com` is
+reserved. Only an ephemeral drive A is provided. Returned `files` contain the
+final contents of that drive, excluding the executable. No host directory or
+persistent browser disk is mounted.
+
+A result contains numeric `exitCode`, raw `Uint8Array` streams `stdout` and
+`stderr`, `files`, instruction `steps`, elapsed milliseconds, package manifest
+and runner hashes, and the package's source identity. A guest's nonzero exit
+remains a result. Host failures reject with a named code and preserve partial
+streams where available: `STEP_LIMIT`, `OUTPUT_LIMIT`, `FILE_LIMIT`,
+`FILE_PATH`, `PACKAGE_ERROR`, `RUNTIME_TRAP` or `HOST_ERROR`.
+Cancellation (`ABORTED`) and wall deadline (`TIMEOUT`) terminate the worker;
+they do not wait for synchronous Wasm to yield. Bytes retained only inside a
+terminated worker are not returned as a complete output transcript.
+
+The second argument accepts `{ signal, timeoutMs, onProgress }`, with
+`loading`, `start` and `end` progress events. One run may be active per facade
+(`BUSY` otherwise). Every new request starts a fresh worker, module, CPU, RAM,
+input position, descriptors and files. A disposed facade rejects with
+`DISPOSED`. Create another facade to use it again.
+
+| Runner resource | Limit |
+| --- | --- |
+| `.COM` bytes | 1–65,020; preserves the native runner's return sentinel |
+| CPU memory | 64 KiB of guest RAM; Intel 8080 CPU |
+| Wasm memory | 16 MiB initially, maximum 64 MiB; 1 MiB stack |
+| Buffered stdin | 1 MiB |
+| Ephemeral drive files | 128 files, 1 MiB total logical contents |
+| ASCII arguments | At most 32 strings; 125-byte command tail |
+| Instructions | Default 50 million; configurable `maxSteps` up to 500 million |
+| Combined stdout/stderr | Default 1 MiB; configurable `maxOutputBytes` up to 4 MiB |
+| Wall deadline | Default 30 seconds; configurable up to 300 seconds |
+
+File and output bounds are enforced during guest operations. The Wasm memory
+limit is separate from JavaScript buffers and browser/worker overhead. Buffered
+input exhaustion follows the native BIOS's zero-byte behavior; the API does
+not provide a live terminal. CP/M console input maps LF to CR, and language
+runtime output commonly contains CRLF. The API preserves actual output bytes;
+the editor displays them as UTF-8 text using `textContent`.
+
+The module and Wasm are checked against the manifest's size and SHA-256 before
+execution. This checks package consistency; it is not a signature or trust in
+an arbitrary hosting origin. The browser imports the verified JavaScript from
+a Blob URL, so an embedding application's script policy must allow that
+operation alongside its module workers. Node uses a data-URL module.
+All runner assets join the same offline package inventory. The offline gate
+must verify actual execution after the origin and first browser process close.
+
+This route reuses the public-domain 8080 core with its original attribution and
+ACK's own BDOS startup; it requires no proprietary CP/M ROM. It does not add a
+Z80 CPU, CP/M floating point, arbitrary peripheral support, or native Wasm
+application output. Desktop browser results are recorded per engine and do not
+qualify physical mobile devices or embedded webviews.
 
 ## Offline editor continuation
 
