@@ -8,12 +8,13 @@
 
 extern double __huge_val;
 #define	HUGE_VAL (__huge_val)
-/* Runtime extensions for IEEE targets. These have float type, but are
- * not C99 constant expressions and cannot initialize static objects.
- * Non-IEEE targets do not acquire NaN/infinity support from these macros.
+/* Float-typed constant extensions for IEEE binary32/binary64 targets.
+ * The reserved compiler constants support static initialization, folding,
+ * and conversions. Non-IEEE formats are diagnosed by the compiler.
+ * NAN is a canonical quiet NaN; signaling NaNs and payloads are not exposed.
  */
-#define	INFINITY ((float)__huge_val)
-#define	NAN ((float)(__huge_val - __huge_val))
+#define	INFINITY (__ACK_INFINITY__)
+#define	NAN (__ACK_NAN__)
 
 extern int	__IsNan(double d);	/* test for Not A Number */
 

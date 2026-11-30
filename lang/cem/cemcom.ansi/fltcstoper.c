@@ -26,22 +26,6 @@ extern int ResultKnown;
 
 int flt_dbl_bits; /* 0: IEEE */
 
-int fltcstoverflow(struct expr* expr)
-{
-	/* flt_arith has a wider exponent range than the target and has no
-	 * infinity or NaN representation. Values beyond the target's range
-	 * become infinities when emitted, and must not participate in further
-	 * finite arithmetic here (for example, infinity times zero).
-	 */
-	if (flt_dbl_bits)
-		return 0;
-	if (expr->ex_type->tp_size == 4)
-		return expr->FL_ARITH.flt_exp > 127;
-	if (expr->ex_type->tp_size == 8)
-		return expr->FL_ARITH.flt_exp > 1023;
-	return 0;
-}
-
 void fltcstround(struct expr* expr)
 {
 	/*	The constant expr is rounded to the precision of its type, as
@@ -50,7 +34,16 @@ void fltcstround(struct expr* expr)
 	    gave the mantissa bits of a non-IEEE 8-byte type (no subnormal
 	    numbers then). Other sizes are left alone.
 	*/
-	switch ((int)expr->ex_type->tp_size)
+	int size = (int)expr->ex_type->tp_size;
+	flt_arith* value = &expr->FL_ARITH;
+
+	if (!flt_isfinite(value))
+	{
+		if (flt_dbl_bits || (size != 4 && size != 8))
+			expr_error(expr, "IEEE special value is not supported by this floating-point format");
+		return;
+	}
+	switch (size)
 	{
 		case 4:
 			if (flt_dbl_bits)
@@ -65,6 +58,15 @@ void fltcstround(struct expr* expr)
 				flt_rnd(&expr->FL_ARITH, 53, -1022);
 			break;
 	}
+	/* Overflow belongs to the source type before a subsequent conversion.
+	 * For example, widening 1.0e39f must widen infinity, not recover the
+	 * finite decimal value in double precision. Rounding can also carry
+	 * the largest exponent into the infinity range.
+	 */
+	if (!flt_dbl_bits && !flt_iszero(value)
+	    && ((size == 4 && value->flt_exp > 127)
+	        || (size == 8 && value->flt_exp > 1023)))
+		flt_setinf(value, value->flt_sign);
 }
 
 void fltcstbin(struct expr** expp, int oper, struct expr* expr)
@@ -81,11 +83,6 @@ void fltcstbin(struct expr** expp, int oper, struct expr* expr)
 	o2 = expr->FL_ARITH;
 
 	assert(is_fp_cst(*expp) && is_fp_cst(expr));
-	if (fltcstoverflow(*expp) || fltcstoverflow(expr))
-	{
-		*expp = new_oper((*expp)->ex_type, *expp, oper, expr);
-		return;
-	}
 	switch (oper)
 	{
 		case '*':
@@ -108,6 +105,14 @@ void fltcstbin(struct expr** expp, int oper, struct expr* expr)
 		case NOTEQUAL:
 			compar++;
 			cmpval = flt_cmp(&o1, &o2);
+			if (cmpval == FLT_UNORDERED)
+			{
+				/* NaN compares unequal to every value, including itself.
+				 * All four ordered comparisons are false.
+				 */
+				cmpval = oper == NOTEQUAL;
+				break;
+			}
 			switch (oper)
 			{
 				case '<':
@@ -146,15 +151,16 @@ void fltcstbin(struct expr** expp, int oper, struct expr* expr)
 				expr_warning(expr, "floating point overflow on %s", symbol2str(oper));
 			break;
 		case FLT_DIV0:
-			/* flt_div returns a large finite sentinel, even for 0/0.
-			 * Preserve the operation for the target runtime instead of
-			 * silently folding a NaN to infinity (or subsequent arithmetic
-			 * to a finite value). Static initializers will be diagnosed as
-			 * nonconstant until the compiler can represent IEEE specials.
+			if (!ResultKnown)
+				expr_warning(expr, "division by 0.0");
+			break;
+		case FLT_INVALID:
+			/* The shared arithmetic returns a quiet NaN for invalid IEEE
+			 * operations such as 0/0 or infinity - infinity.
 			 */
-			expr_warning(expr, "division by 0.0");
-			*expp = new_oper((*expp)->ex_type, *expp, oper, expr);
-			return;
+			if (!ResultKnown)
+				expr_warning(expr, "invalid floating point operation on %s", symbol2str(oper));
+			break;
 		default: /* there can't be another status */
 			crash("(fltcstoper) bad status");
 	}
@@ -164,6 +170,14 @@ void fltcstbin(struct expr** expp, int oper, struct expr* expr)
 	}
 	else
 	{
+		if (flt_dbl_bits && !flt_isfinite(&o1))
+		{
+			/* Legacy floating formats do not inherit IEEE values. Keep
+			 * the operation for their runtime; static use is nonconstant.
+			 */
+			*expp = new_oper((*expp)->ex_type, *expp, oper, expr);
+			return;
+		}
 		(*expp)->FL_ARITH = o1;
 		fltcstround(*expp);
 	}

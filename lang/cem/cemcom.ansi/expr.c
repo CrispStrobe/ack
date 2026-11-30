@@ -9,6 +9,7 @@
 #include <stdbool.h>
 #include <assert.h>
 #include <stdlib.h>
+#include <string.h>
 #include "parameters.h"
 #include <alloc.h>
 #include <flt_arith.h>
@@ -138,6 +139,22 @@ void idf2expr(struct expr* expr)
 	 */
 	struct idf* idf = dot.tk_idf; /* != 0*/
 	struct def* def = idf->id_def;
+
+	/* Reserved, float-typed constants used by <math.h>. They are compiler
+	 * values, so static initializers do not require a runtime object or
+	 * a division expression. The format check also applies to sizeof.
+	 */
+	if (!strcmp(idf->id_text, "__ACK_INFINITY__") || !strcmp(idf->id_text, "__ACK_NAN__"))
+	{
+		expr->ex_type = float_type;
+		expr->ex_class = Float;
+		if (!strcmp(idf->id_text, "__ACK_INFINITY__"))
+			flt_setinf(&expr->FL_ARITH, 0);
+		else
+			flt_setnan(&expr->FL_ARITH, 0);
+		fltcstround(expr);
+		return;
+	}
 
 	if (def == 0)
 	{
@@ -479,15 +496,12 @@ int is_fp_cst(struct expr* expr)
 
 int is_zero_cst(struct expr* expr)
 {
-	flt_arith var;
-
 	switch (expr->ex_class)
 	{
 		case Value:
 			return expr->VL_VALUE == 0;
 		case Float:
-			flt_arith2flt((arith)0, &var, 0);
-			return flt_cmp(&var, &(expr->FL_ARITH)) == 0;
+			return flt_iszero(&expr->FL_ARITH);
 	}
 	UNREACHABLE_CODE;
 }

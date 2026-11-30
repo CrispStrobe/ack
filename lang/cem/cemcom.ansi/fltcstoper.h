@@ -12,8 +12,6 @@ struct expr;
 
 void fltcstbin(struct expr** expp, int oper, struct expr* expr);
 void fltcstround(struct expr* expr);
-/* Whether an IEEE constant exceeds the finite range of its target type. */
-int fltcstoverflow(struct expr* expr);
 
 /* Mantissa bits of an 8-byte floating type when the target's floating point
    is not IEEE (-Vm), else 0. */

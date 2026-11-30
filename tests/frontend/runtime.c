@@ -15,6 +15,23 @@ static int failures;
 /* Small values remain constant even when the destination is eight bytes. */
 static long long small_signed = (long long)-123.75;
 static unsigned long long small_unsigned = (unsigned long long)123.75;
+/* These previously failed as nonconstant static initializers. */
+static double static_nan = NAN;
+static double static_inf = INFINITY;
+static double static_invalid = 0.0 / 0.0;
+static double static_divzero = 1.0 / 0.0;
+static int nan_equal = NAN == NAN;
+static int nan_unequal = NAN != NAN;
+static int nan_less = NAN < 0.0;
+static int nan_greater = NAN > 0.0;
+static int nan_lesseq = NAN <= 0.0;
+static int nan_greatereq = NAN >= 0.0;
+static int nan_true = NAN ? 7 : 9;
+static int nan_not = !NAN;
+static int zero_false = -0.0 ? 7 : 9;
+/* Unevaluated and unselected conversions do not need an integral value. */
+static unsigned int int_size = sizeof((int)NAN);
+static int selected = 0 ? (int)INFINITY : 37;
 
 static void check(int ok, int line)
 {
@@ -54,6 +71,16 @@ int main(void)
     CHECK(sizeof(double) == 8 && sizeof(unsigned long) == 4);
     CHECK(small_signed == -123LL);
     CHECK(small_unsigned == 123ULL);
+    CHECK(classification(static_nan) == 2);
+    CHECK(classification(static_inf) == 1);
+    CHECK(classification(static_invalid) == 2);
+    CHECK(classification(static_divzero) == 1);
+    CHECK(nan_equal == 0 && nan_unequal == 1);
+    CHECK(nan_less == 0 && nan_greater == 0);
+    CHECK(nan_lesseq == 0 && nan_greatereq == 0);
+    CHECK(nan_true == 7 && nan_not == 0);
+    CHECK(zero_false == 9);
+    CHECK(int_size == sizeof(int) && selected == 37);
     d = 0.0 / 0.0; CHECK(classification(d) == 2);
     d = 1.0 / 0.0; CHECK(classification(d) == 1);
     d = -1.0 / 0.0; CHECK(classification(d) == -1);

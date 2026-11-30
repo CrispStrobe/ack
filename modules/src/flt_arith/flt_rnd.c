@@ -14,6 +14,9 @@ flt_rnd(flt_arith *e, int bits, int emin)
 	uint64_t keep, rest, half;
 	int drop;
 
+	flt_status = 0;
+	if (!flt_isfinite(e))
+		return;
 	if (m == 0)
 		return;
 	if (e->flt_exp < emin)
@@ -39,7 +42,6 @@ flt_rnd(flt_arith *e, int bits, int emin)
 	if (keep == 0) {
 		e->m1 = e->m2 = 0;
 		e->flt_exp = 0;
-		e->flt_sign = 0;
 		return;
 	}
 	/* keep units of 2^(flt_exp - 63 + drop): normalize again */

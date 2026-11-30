@@ -53,14 +53,29 @@ def main():
                     raise RuntimeError("unexpected output: " + repr(result.stdout) + result.stderr)
                 count += 1
 
-        # Until IEEE specials have a constant representation, reject these
-        # initializers instead of emitting silently incorrect values.
-        for expression in ("0.0 / 0.0", "1.0 / 0.0", "NAN", "INFINITY"):
+        # Special values are now legal floating static initializers, covered
+        # by runtime.c above. They have no valid integral conversion; reject
+        # those casts instead of folding an error return to an apparent zero.
+        for expression in ("(int)NAN", "(unsigned int)INFINITY",
+                           "(long long)-INFINITY", "(unsigned long long)(0.0 / 0.0)"):
             source = tmp / "static-special.c"
-            source.write_text("#include <math.h>\ndouble value = " + expression + ";\n")
+            source.write_text("#include <math.h>\nlong long value = " + expression + ";\n")
             result = run(compiler + ["-ansi", "-c", "-o", tmp / "static-special.o", source], env=env, cwd=tmp)
-            if result.returncode == 0 or "illegal initialization" not in result.stderr:
-                raise RuntimeError("missing static-special diagnostic: " + result.stdout + result.stderr)
+            if result.returncode == 0 or "cannot convert IEEE special value to integer" not in result.stderr:
+                raise RuntimeError("missing special-to-integer diagnostic: " + result.stdout + result.stderr)
+            count += 1
+
+        # These are frontend format controls, not execution claims for a
+        # legacy machine. Stop at EM so a backend cannot mask a missed check.
+        for expression, format_option in (("NAN", "-Vm56"), ("INFINITY", "-Vm56"),
+                                           ("(long double)NAN", "-Vx16.4")):
+            source = tmp / "unsupported-special.c"
+            source.write_text("#include <math.h>\nlong double value = " + expression + ";\n")
+            result = run(compiler + ["-ansi", format_option, "-c.k", "-o",
+                                     tmp / "unsupported-special.k", source], env=env, cwd=tmp)
+            if result.returncode == 0 or "IEEE special value is not supported" not in result.stderr:
+                raise RuntimeError("missing unsupported-format diagnostic: "
+                                   + result.stdout + result.stderr)
             count += 1
 
         # Invalid Pascal set element types must be diagnosed without crashing

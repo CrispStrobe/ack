@@ -17,23 +17,48 @@ void flt_div(flt_arith *e1,flt_arith *e2,flt_arith *res)
 	unsigned short *u_p = u;
 	int maxv = 4;
 	flt_arith cpe1 = *e1;
+	int sign = e1->flt_sign ^ e2->flt_sign;
+	int exponent;
 
 	flt_status = 0;
-	res->flt_sign = e1->flt_sign ^ e2->flt_sign;
-	if ((e2->m1 | e2->m2) == 0) {
+	if (flt_isnan(e1) || flt_isnan(e2)) {
+		*res = flt_isnan(e1) ? *e1 : *e2;
+		return;
+	}
+	if ((flt_iszero(e1) && flt_iszero(e2)) ||
+	    (flt_isinf(e1) && flt_isinf(e2))) {
+		flt_setnan(res, 0);
+		flt_status = FLT_INVALID;
+		return;
+	}
+	if (flt_isinf(e1)) {
+		flt_setinf(res, sign);
+		return;
+	}
+	if (flt_isinf(e2) || flt_iszero(e1)) {
+		flt_setzero(res, sign);
+		return;
+	}
+	if (flt_iszero(e2)) {
+		flt_setinf(res, sign);
 		flt_status = FLT_DIV0;
-		res->flt_exp = EXT_MAX;
-		res->m1 = 0x80000000;
-		res->m2 = 0L;
 		return;
 	}
-	if ((e1->m1 | e1->m2) == 0) {	/* 0 / anything == 0 */
-		res->flt_exp = 0;	/* make sure */
-		res->m1 = res->m2 = 0L;
-		res->flt_sign = 0;
+	exponent = (int)e1->flt_exp - e2->flt_exp;
+	/* Normalization can lower this exponent by one, never raise it. */
+	if (exponent > EXT_MAX || exponent <= EXT_MIN) {
+		if (exponent > EXT_MAX) {
+			flt_setinf(res, sign);
+			flt_status = FLT_OVFL;
+		}
+		else {
+			flt_setzero(res, sign);
+			flt_status = FLT_UNFL;
+		}
 		return;
 	}
-	res->flt_exp = e1->flt_exp - e2->flt_exp;
+	res->flt_sign = sign;
+	res->flt_exp = exponent;
 
 	u[4] = (e1->m2 & 1) << 15;
 	flt_b64_sft(&(cpe1.flt_mantissa),1);

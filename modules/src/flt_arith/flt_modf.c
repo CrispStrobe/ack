@@ -9,17 +9,25 @@
 
 void flt_modf(flt_arith *e, flt_arith *ipart, flt_arith *fpart)
 {
+	flt_arith value = *e;
+	flt_status = 0;
+	e = &value;
+	if (flt_isnan(e)) {
+		*ipart = *fpart = *e;
+		return;
+	}
+	if (flt_isinf(e) || flt_iszero(e)) {
+		*ipart = *e;
+		flt_setzero(fpart, e->flt_sign);
+		return;
+	}
 	if (e->flt_exp < 0) {
 		*fpart = *e;
-		ipart->flt_sign = 0;
-		ipart->flt_exp = 0;
-		ipart->m1 = ipart->m2 = 0;
+		flt_setzero(ipart, e->flt_sign);
 		return;
 	}
 	if (e->flt_exp >= 63) {
-		fpart->flt_sign = 0;
-		fpart->flt_exp = 0;
-		fpart->m1 = fpart->m2 = 0;
+		flt_setzero(fpart, e->flt_sign);
 		*ipart = *e;
 		return;
 	}
@@ -28,4 +36,5 @@ void flt_modf(flt_arith *e, flt_arith *ipart, flt_arith *fpart)
 	flt_b64_sft(&(ipart->flt_mantissa), 63 - e->flt_exp);
 	flt_b64_sft(&(ipart->flt_mantissa), e->flt_exp - 63);
 	flt_sub(e, ipart, fpart);
+	fpart->flt_sign = e->flt_sign;
 }

@@ -34,6 +34,7 @@
 #include "error.h"
 
 extern char options[];
+extern int InSizeof, ResultKnown;
 
 /* 3.1.2.5 */
 void arithbalance(struct expr** e1p, int oper, struct expr** e2p)
@@ -459,6 +460,18 @@ void float2int(struct expr** expp, struct type* tp)
 
 	if (is_fp_cst(ex))
 	{
+		if (!flt_isfinite(&ex->FL_ARITH))
+		{
+			/* A special value has no integral result. Do not turn the
+			 * library's error return into an apparently valid zero.
+			 * Unselected branches and sizeof do not evaluate this cast.
+			 */
+			if (!InSizeof && !ResultKnown)
+				expr_error(ex, "cannot convert IEEE special value to integer");
+			fp_used = 1;
+			*expp = arith2arith(tp, FLOAT2INT, ex);
+			return;
+		}
 		/* On a narrow host, flt_flt2arith saturates its input on overflow.
 		 * Keep the original target value for the runtime conversion below.
 		 */
@@ -477,7 +490,7 @@ void float2int(struct expr** expp, struct type* tp)
 		/*	Now, we defer the conversion until run time
 		    unless it fits in 4 bytes.
 		*/
-		if (flt_status != FLT_OVFL && flt_status != FLT_UNFL && fit4((writh)ar, tp->tp_unsigned))
+		if (flt_status == 0 && fit4((writh)ar, tp->tp_unsigned))
 		{
 			ex->ex_type = tp;
 			/* The following lines are copied from fill_int_expr */
@@ -500,16 +513,17 @@ void float2float(struct expr** expp, struct type* tp)
 	    if the expression is a constant: it is rounded to tp.
 	*/
 
-	if (is_fp_cst(*expp) && !fltcstoverflow(*expp))
+	if (is_fp_cst(*expp))
 	{
+		/* Preserve the source type's range and rounding before changing
+		 * its type, including a float overflow that already became inf.
+		 */
+		fltcstround(*expp);
 		(*expp)->ex_type = tp;
 		fltcstround(*expp);
 	}
 	else
 	{
-		/* An overflowing float becomes infinity before promotion to
-		 * double; changing its type here would turn it finite again.
-		 */
 		fp_used = 1;
 		*expp = arith2arith(tp, FLOAT2FLOAT, *expp);
 	}

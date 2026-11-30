@@ -29,23 +29,39 @@ static int sft_lost(struct flt_mantissa *m, int n)
 
 void flt_add(flt_arith *e1, flt_arith *e2,flt_arith *res)
 {
-	flt_arith ce1, ce2;
+	flt_arith ce1 = *e1, ce2 = *e2;
 	int diff;
 	int lost = 0;	/* bits of the smaller operand shifted out */
 
 	flt_status = 0;
-	if ((e2->m1 | e2->m2) == 0L) {
+	e1 = &ce1;
+	e2 = &ce2;
+	if (flt_isnan(e1) || flt_isnan(e2)) {
+		*res = flt_isnan(e1) ? *e1 : *e2;
+		return;
+	}
+	if (flt_isinf(e1) || flt_isinf(e2)) {
+		if (flt_isinf(e1) && flt_isinf(e2) && e1->flt_sign != e2->flt_sign) {
+			flt_setnan(res, 0);
+			flt_status = FLT_INVALID;
+		}
+		else *res = flt_isinf(e1) ? *e1 : *e2;
+		return;
+	}
+	if (flt_iszero(e1) && flt_iszero(e2)) {
+		/* Round to nearest: equal-sign zeros keep their sign; mixed
+		 * signs cancel to positive zero. */
+		flt_setzero(res, e1->flt_sign && e2->flt_sign);
+		return;
+	}
+	if (flt_iszero(e2)) {
 		*res = *e1;
 		return;
 	}
-	if ((e1->m1 | e1->m2) == 0L) {
+	if (flt_iszero(e1)) {
 		*res = *e2;
 		return;
 	}
-	ce2 = *e2;
-	ce1 = *e1;
-	e1 = &ce1;
-	e2 = &ce2;
 
 	/* adjust mantissas to equal power */
 	diff = e2->flt_exp - e1->flt_exp;
@@ -95,13 +111,17 @@ void flt_add(flt_arith *e1, flt_arith *e2,flt_arith *res)
 	   odd), so that flt_rnd() can round the result once more correctly. */
 	if (lost)
 		res->m2 |= 1;
+	/* Exact cancellation has positive sign in round-to-nearest mode. */
+	if ((res->m1 | res->m2) == 0) res->flt_sign = 0;
 	flt_nrm(res);
 	flt_chk(res);
 }
 
 void flt_sub(flt_arith *e1, flt_arith *e2, flt_arith *res)
 {
-	e2->flt_sign = ! e2->flt_sign;
-	flt_add(e1,e2,res);
-	e2->flt_sign = ! e2->flt_sign;
+	/* Do not mutate an operand: res may alias either input, and the two
+	 * operands may themselves be the same object. */
+	flt_arith negative = *e2;
+	negative.flt_sign = !negative.flt_sign;
+	flt_add(e1, &negative, res);
 }
