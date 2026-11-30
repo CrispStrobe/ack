@@ -1,0 +1,295 @@
+{
+  "schema_version": 1,
+  "candidate": {
+    "sha": "52116c3d849bc7ff399a35f9802d5a07e3196732",
+    "tree": "8d6c3e643dd4098f846b023f3674e21727bd727d"
+  },
+  "assessment": {
+    "complete": false,
+    "reason": "Linux native 32-bit arithmetic oracle produced 57 one-ulp mismatches. Exact rational comparisons establish the reference is wrong in all 10 printed cases; a strict reference rerun remains required.",
+    "production_target_tests": "Passed on both push and PR workflows.",
+    "follow_up": "Correct the reference evaluation mode, retain actual 32-bit process verification, and rerun all gates at the next candidate."
+  },
+  "jobs": [
+    {
+      "job_id": 141650750051,
+      "job_name": "build-macos",
+      "run_id": 46359350820,
+      "job_url": "https://github.com/CrispStrobe/ack/actions/runs/46359350820/job/141650750051",
+      "candidate_sha": "52116c3d849bc7ff399a35f9802d5a07e3196732",
+      "checkout_sha": "5557e1f10d42311182cfcab4ee65808a30eab622",
+      "conclusion": "success",
+      "successful_step_count": 7,
+      "receipt": "macos-52116c3.json"
+    },
+    {
+      "job_id": 141650750437,
+      "job_name": "build-windows",
+      "run_id": 46359350820,
+      "job_url": "https://github.com/CrispStrobe/ack/actions/runs/46359350820/job/141650750437",
+      "candidate_sha": "52116c3d849bc7ff399a35f9802d5a07e3196732",
+      "conclusion": "success",
+      "successful_step_count": 7,
+      "receipt": "windows-52116c3.json"
+    },
+    {
+      "job_id": 141650734435,
+      "job_name": "cuf64",
+      "run_id": 46359345759,
+      "job_url": "https://github.com/CrispStrobe/ack/actions/runs/46359345759/job/141650734435",
+      "candidate_sha": "52116c3d849bc7ff399a35f9802d5a07e3196732",
+      "checkout_sha": "52116c3d849bc7ff399a35f9802d5a07e3196732",
+      "conclusion": "success",
+      "successful_step_count": 11,
+      "receipt": "runtime-push-52116c3.json"
+    },
+    {
+      "job_id": 141650750053,
+      "job_name": "cuf64",
+      "run_id": 46359350919,
+      "job_url": "https://github.com/CrispStrobe/ack/actions/runs/46359350919/job/141650750053",
+      "candidate_sha": "52116c3d849bc7ff399a35f9802d5a07e3196732",
+      "checkout_sha": "5557e1f10d42311182cfcab4ee65808a30eab622",
+      "conclusion": "success",
+      "successful_step_count": 11,
+      "receipt": "runtime-pr-52116c3.json"
+    },
+    {
+      "job_id": 141650734279,
+      "job_name": "compile (consumer-pin)",
+      "run_id": 46359345773,
+      "job_url": "https://github.com/CrispStrobe/ack/actions/runs/46359345773/job/141650734279",
+      "candidate_sha": "52116c3d849bc7ff399a35f9802d5a07e3196732",
+      "compiler_source_sha": "7afa32a0a0f13e865fa2e8104e442689005cd627",
+      "conclusion": "success",
+      "successful_step_count": 9,
+      "receipt": "dos-cpm-52116c3.json"
+    },
+    {
+      "job_id": 141650734622,
+      "job_name": "compile (fork-head)",
+      "run_id": 46359345773,
+      "job_url": "https://github.com/CrispStrobe/ack/actions/runs/46359345773/job/141650734622",
+      "candidate_sha": "52116c3d849bc7ff399a35f9802d5a07e3196732",
+      "compiler_source_sha": "52116c3d849bc7ff399a35f9802d5a07e3196732",
+      "conclusion": "success",
+      "successful_step_count": 9,
+      "receipt": "dos-cpm-52116c3.json"
+    },
+    {
+      "job_id": 141650749643,
+      "job_name": "compile (consumer-pin)",
+      "run_id": 46359350823,
+      "job_url": "https://github.com/CrispStrobe/ack/actions/runs/46359350823/job/141650749643",
+      "candidate_sha": "52116c3d849bc7ff399a35f9802d5a07e3196732",
+      "compiler_source_sha": "7afa32a0a0f13e865fa2e8104e442689005cd627",
+      "conclusion": "success",
+      "successful_step_count": 9,
+      "receipt": "dos-cpm-52116c3.json"
+    },
+    {
+      "job_id": 141650750040,
+      "job_name": "compile (fork-head)",
+      "run_id": 46359350823,
+      "job_url": "https://github.com/CrispStrobe/ack/actions/runs/46359350823/job/141650750040",
+      "candidate_sha": "52116c3d849bc7ff399a35f9802d5a07e3196732",
+      "compiler_source_sha": "52116c3d849bc7ff399a35f9802d5a07e3196732",
+      "conclusion": "success",
+      "successful_step_count": 9,
+      "receipt": "dos-cpm-52116c3.json"
+    },
+    {
+      "job_id": 141650734393,
+      "run_id": 46359345769,
+      "job_url": "https://github.com/CrispStrobe/ack/actions/runs/46359345769/job/141650734393",
+      "candidate_sha": "52116c3d849bc7ff399a35f9802d5a07e3196732",
+      "checkout_sha": "52116c3d849bc7ff399a35f9802d5a07e3196732",
+      "conclusion": "failure",
+      "successful_step_count": 11,
+      "receipt": "linux-failed-52116c3.json"
+    }
+  ],
+  "counts": {
+    "runtime_each_workflow": {
+      "execution_matrix_entries": 28,
+      "ieee_specials_per_execution": 2250,
+      "ieee_specials_executions": 4,
+      "ieee_specials_total": 9000,
+      "err_warn_checks": 36,
+      "frontend_checks": 46,
+      "source_cleanliness": "passed"
+    },
+    "macos_native": {
+      "long_bits": 64,
+      "sanitizer": "UBSan",
+      "shared_arithmetic_per_execution": 1606612,
+      "shared_arithmetic_executions": 2,
+      "exact_decimal_cases": 4771,
+      "decimal_allocation_controls": 4,
+      "em_allocation_controls": 2,
+      "emission_checks": 429,
+      "em_float_width_cases": 12,
+      "em_binary_label_signed_integer_round_trips": true,
+      "em_malformed_controls": 7,
+      "assembler_checks": 94,
+      "m2_frontend_checks": 12,
+      "temporary_file_checks": 23
+    },
+    "windows_native": {
+      "long_bits": 32,
+      "model": "LLP64",
+      "sanitizer": null,
+      "shared_arithmetic_per_execution": 1606612,
+      "shared_arithmetic_executions": 1,
+      "exact_decimal_cases": 4771,
+      "decimal_allocation_controls": 4,
+      "em_allocation_controls": 2,
+      "emission_checks": 429,
+      "em_float_width_cases": 12,
+      "em_binary_label_signed_integer_round_trips": true,
+      "em_malformed_controls": 7,
+      "assembler_checks": 94,
+      "m2_frontend_checks": 12,
+      "temporary_file_checks": 21
+    },
+    "dos_cpm_each_workflow": {
+      "candidate_compilations": 20,
+      "retained_consumer_pin_compilations": 20,
+      "guest_execution": false
+    },
+    "linux": {
+      "full_build": "passed",
+      "native_64_bit_arithmetic": "passed",
+      "native_32_bit_arithmetic": "failed reference oracle",
+      "package_produced": false
+    }
+  },
+  "linux_32_bit_failure": {
+    "job_url": "https://github.com/CrispStrobe/ack/actions/runs/46359345769/job/141650734393",
+    "checks": 1606612,
+    "reported_failures": 57,
+    "printed_cases": [
+      {
+        "left": "-0x1.7479ac01dfc55p-1020",
+        "operator": "/",
+        "right": "-0x1.24670f0d69664p-1019",
+        "alias": 0,
+        "reference_expected": "0x1.461aa4ebb98e4p-1",
+        "ack_actual": "0x1.461aa4ebb98e5p-1",
+        "exact_rational_result": "ACK result is strictly closer"
+      },
+      {
+        "left": "-0x1.35a3c7b92128ap+0",
+        "operator": "*",
+        "right": "-0x1.821040b381474p-3",
+        "alias": 0,
+        "reference_expected": "0x1.d2f49ba3af62p-3",
+        "ack_actual": "0x1.d2f49ba3af61fp-3",
+        "exact_rational_result": "ACK result is strictly closer"
+      },
+      {
+        "left": "0x1.d904e4506bf7cp-1019",
+        "operator": "/",
+        "right": "0x1.52049f5b977bap-28",
+        "alias": 0,
+        "reference_expected": "0x1.663e6d519f86p-991",
+        "ack_actual": "0x1.663e6d519f85fp-991",
+        "exact_rational_result": "ACK result is strictly closer"
+      },
+      {
+        "left": "-0x1.a0365fcb81d8dp-204",
+        "operator": "/",
+        "right": "-0x1.bef241eb20e2ap+501",
+        "alias": 0,
+        "reference_expected": "0x1.dccaef58001d4p-706",
+        "ack_actual": "0x1.dccaef58001d5p-706",
+        "exact_rational_result": "ACK result is strictly closer"
+      },
+      {
+        "left": "-0x1.ea0a3030cb23bp-1022",
+        "operator": "/",
+        "right": "0x1.f37a0c963fb98p-1022",
+        "alias": 0,
+        "reference_expected": "-0x1.f653911d15dc2p-1",
+        "ack_actual": "-0x1.f653911d15dc1p-1",
+        "exact_rational_result": "ACK result is strictly closer"
+      },
+      {
+        "left": "0x1.c02b2e8fe7066p+159",
+        "operator": "*",
+        "right": "0x1.b7c4a38810ac3p+244",
+        "alias": 0,
+        "reference_expected": "0x1.80f126190f0fap+404",
+        "ack_actual": "0x1.80f126190f0fbp+404",
+        "exact_rational_result": "ACK result is strictly closer"
+      },
+      {
+        "left": "-0x1.49a254d07a709p-1020",
+        "operator": "/",
+        "right": "0x1.184874988c908p-1021",
+        "alias": 0,
+        "reference_expected": "-0x1.2d134edd626eep+1",
+        "ack_actual": "-0x1.2d134edd626edp+1",
+        "exact_rational_result": "ACK result is strictly closer"
+      },
+      {
+        "left": "0x1.7ec6e0da0308bp-3",
+        "operator": "/",
+        "right": "-0x1.fbfe5247754afp+1",
+        "alias": 0,
+        "reference_expected": "-0x1.81cbbc1e82eap-5",
+        "ack_actual": "-0x1.81cbbc1e82ea1p-5",
+        "exact_rational_result": "ACK result is strictly closer"
+      },
+      {
+        "left": "0x1.71ea33cd4c7ecp-4",
+        "operator": "*",
+        "right": "0x1.e6e95d1e26f86p+3",
+        "alias": 0,
+        "reference_expected": "0x1.5fc9e98745d34p+0",
+        "ack_actual": "0x1.5fc9e98745d35p+0",
+        "exact_rational_result": "ACK result is strictly closer"
+      },
+      {
+        "left": "0x1.34c88cec01a01p-1022",
+        "operator": "/",
+        "right": "-0x1.30498a03ff076p-31",
+        "alias": 0,
+        "reference_expected": "-0x1.03c85b90b4174p-991",
+        "ack_actual": "-0x1.03c85b90b4173p-991",
+        "exact_rational_result": "ACK result is strictly closer"
+      }
+    ],
+    "log_excerpt": "linux32-failure-52116c3.log"
+  },
+  "artifacts": [
+    {
+      "run_id": 46359350820,
+      "artifact_id": 15349394208,
+      "name": "ack-windows-5557e1f10d42311182cfcab4ee65808a30eab622",
+      "provider_zip_sha256": "2e8fcdccb90299596e896c8363cd33aaf5995bb876cb10fd5afc02eceab364d6",
+      "bytes": 2173683
+    },
+    {
+      "run_id": 46359350919,
+      "artifact_id": 15349244454,
+      "name": "ack-c-runtime-5557e1f10d42311182cfcab4ee65808a30eab622",
+      "provider_zip_sha256": "5a4cea0265127e190b68573c88e3c51730e2928dbd359c099a44b35ecb22ec11",
+      "bytes": 413322
+    },
+    {
+      "run_id": 46359345759,
+      "artifact_id": 15349967395,
+      "name": "ack-c-runtime-52116c3d849bc7ff399a35f9802d5a07e3196732",
+      "provider_zip_sha256": "062828d1c7f48d6a617f06a1e67e849054530efd38d2cc467fd07bcd0147e87b",
+      "bytes": 413322
+    }
+  ],
+  "artifact_validation_scope": "Provider metadata recorded here. Root independently handles download, archive and manifest verification.",
+  "limitations": [
+    "No DOS or CP/M guest execution is claimed.",
+    "No Windows installer execution is claimed.",
+    "No Linux package was produced by the failed Linux workflow.",
+    "All counts are scoped to this candidate; repeated push/PR executions are recorded separately rather than pooled."
+  ]
+}

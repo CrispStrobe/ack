@@ -141,7 +141,7 @@ IEC 60559 conformance are outside this regression's scope.
 
 ```sh
 python3 scripts/test-native-numerics.py --require-long-bits=64
-python3 scripts/test-native-numerics.py --cflags=-m32 --require-long-bits=32 --arithmetic-only
+python3 scripts/test-native-numerics.py --cflags="-m32 -msse2 -mfpmath=sse" --require-long-bits=32 --arithmetic-only
 python3 scripts/test-ieee-emission.py --require-long-bits=64
 python3 scripts/test-ieee-emission.py --cflags=-m32 --require-long-bits=32
 python3 scripts/test-em-float-transport.py --ack-dir .obj/staging
@@ -153,6 +153,15 @@ exceptional value. Deterministic exceptional cases accompany finite randomized
 arithmetic. Tests run actual host processes; `--require-long-bits` verifies the
 host `long` width. Use `--no-sanitize` only where UBSan is unavailable and record
 that limitation. `--arithmetic-only` avoids the separate x86-64 printf adapter.
+
+The host reference must evaluate `float` and `double` at their declared IEEE
+precision (`FLT_EVAL_METHOD == 0`). On GCC x86-32, use the explicit SSE2 flags
+above for this native test: its default x87 arithmetic can round first to a
+64-bit significand and then to binary64, giving a one-ULP double-rounding error
+even when the final variable is volatile. The process and `long` remain
+32-bit. These options configure the host test oracle, not ACK's target output.
+The test rejects excess-precision reference builds and includes exact-result
+controls for the observed multiplication and division cases.
 
 The emission test calls the shared `h/con_float` implementation and checks
 independent expected bytes in all eight configured byte/word/long orders.

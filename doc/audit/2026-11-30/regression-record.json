@@ -11,36 +11,76 @@
   "local_scope": "Native shared algorithms, actual frontend/EM tools, target assembly and links only. No local target execution; mixed manual installation is not a complete compiler qualification.",
   "files": [
     {
-      "path": "native-reproducer.c",
-      "sha256": "687f4ae357a415d24827df76427d48ee3cd06df543b5336b4a83bbbfbceb095c"
+      "path": "assembler-before.json",
+      "sha256": "ad4fddc1778c1649e2e99eeaa01c934453c84da2b7adff1d79706d1f4880811a"
     },
     {
-      "path": "native-before.log",
-      "sha256": "6375313c544905c4f1be5662907ce9af26f72e25f9e8805589da750b56af5423"
-    },
-    {
-      "path": "native-after.log",
-      "sha256": "bb66b842ff11427e3654f7afb178525976644deba7affe78671c6daa9d400091"
-    },
-    {
-      "path": "emission-before.log",
-      "sha256": "f566cdf047b3252257e78c917209443cbf4054aa842138a1f839ed8ba6919d44"
-    },
-    {
-      "path": "transport-before.log",
-      "sha256": "43af617b55a6c481923475c5db37225b600586c3bde53e2e3aa685bd9da5b142"
+      "path": "assembler-width-before.json",
+      "sha256": "a2c57ab9a009f0ddc99bc1a6cb13d9e1b7417126078933e9c954e4daf0c85f8c"
     },
     {
       "path": "baseline-target.json",
       "sha256": "b298f73063f1a4c7ae22aa3b15bc2340d02685c7f8ec60a8478a8a5ac8066372"
     },
     {
-      "path": "signed-zero-reproducer.c",
-      "sha256": "87cd774c108d5f0e21d9706f02e60198f4f99a326277ba47b9d43d69eaac014b"
+      "path": "emission-before.log",
+      "sha256": "f566cdf047b3252257e78c917209443cbf4054aa842138a1f839ed8ba6919d44"
+    },
+    {
+      "path": "intermediate-validation-52116c3.json",
+      "sha256": "cf9e9b73a2bd11b2ea63b64d928e4352e4092d70436f8058aff9da87f1e5c711"
+    },
+    {
+      "path": "linux32-failure-52116c3.log",
+      "sha256": "8665218e4da223ec1ca495460967d4ab81a8521b8e606c937e034223de1e5546"
+    },
+    {
+      "path": "local-assembly.json",
+      "sha256": "7333673deed1ec5d693cd4740dba61c83557e5f42cf5a784df42a067e9927869"
+    },
+    {
+      "path": "local-frontend.json",
+      "sha256": "9bff83e3d13af09252132d587dfd9d248dab9dfe28ca3a6717cee7de81f53735"
+    },
+    {
+      "path": "local-ieee-fixture.json",
+      "sha256": "a0c2fef02c1ec9e6199735433e84555554269e20f2aa7a64a6cb30a039ffe858"
+    },
+    {
+      "path": "local-link.json",
+      "sha256": "ed21a1cfef0f1b25468517c984d6261ea896138782dc00c55ae2ee5c9773d564"
     },
     {
       "path": "modula2-before.json",
       "sha256": "3bec9791f236c4f19969474e615756959ee0f1ab6951f0d91d850f3b2b641315"
+    },
+    {
+      "path": "native-after.log",
+      "sha256": "bb66b842ff11427e3654f7afb178525976644deba7affe78671c6daa9d400091"
+    },
+    {
+      "path": "native-before.log",
+      "sha256": "6375313c544905c4f1be5662907ce9af26f72e25f9e8805589da750b56af5423"
+    },
+    {
+      "path": "native-reproducer.c",
+      "sha256": "687f4ae357a415d24827df76427d48ee3cd06df543b5336b4a83bbbfbceb095c"
+    },
+    {
+      "path": "nominal-reference-after.log",
+      "sha256": "56030ccac4c02e0249919e126a4038e37990b8626b2611c51fd5da987bee7293"
+    },
+    {
+      "path": "prove-x87-reference.py",
+      "sha256": "7f9ab7ec350f7435e017470e09e61b7316b23314893d3573bd16a2ff108ca41f"
+    },
+    {
+      "path": "signed-zero-reproducer.c",
+      "sha256": "87cd774c108d5f0e21d9706f02e60198f4f99a326277ba47b9d43d69eaac014b"
+    },
+    {
+      "path": "transport-before.log",
+      "sha256": "43af617b55a6c481923475c5db37225b600586c3bde53e2e3aa685bd9da5b142"
     },
     {
       "path": "unordered-before.json",
@@ -51,28 +91,16 @@
       "sha256": "305787934d156527948c9cb3b378cb0a1ad34ee5b4d67d9d88cb5ef98d5a4f9d"
     },
     {
-      "path": "local-frontend.json",
-      "sha256": "9bff83e3d13af09252132d587dfd9d248dab9dfe28ca3a6717cee7de81f53735"
+      "path": "x87-reference-after.log",
+      "sha256": "6252236164428a66e2ad65425734d808eb67c49e9930c34c109ad94a3a9e0a8f"
     },
     {
-      "path": "local-assembly.json",
-      "sha256": "7333673deed1ec5d693cd4740dba61c83557e5f42cf5a784df42a067e9927869"
+      "path": "x87-reference-before.log",
+      "sha256": "acbef75adc4d313d54cf0be347924a352b035d17305cb6cc3fef2daa4fa43a91"
     },
     {
-      "path": "local-link.json",
-      "sha256": "ed21a1cfef0f1b25468517c984d6261ea896138782dc00c55ae2ee5c9773d564"
-    },
-    {
-      "path": "assembler-before.json",
-      "sha256": "ad4fddc1778c1649e2e99eeaa01c934453c84da2b7adff1d79706d1f4880811a"
-    },
-    {
-      "path": "assembler-width-before.json",
-      "sha256": "a2c57ab9a009f0ddc99bc1a6cb13d9e1b7417126078933e9c954e4daf0c85f8c"
-    },
-    {
-      "path": "local-ieee-fixture.json",
-      "sha256": "a0c2fef02c1ec9e6199735433e84555554269e20f2aa7a64a6cb30a039ffe858"
+      "path": "x87-reference-proof.json",
+      "sha256": "3ce39e34f747cceee86c42259e0e7b8200ff9167966e3200364ddebc9ae1f18d"
     }
   ]
 }

@@ -312,6 +312,31 @@ executions. Linux native qualification uses real 64-bit and 32-bit host
 processes; macOS and Windows configurations must record their actual `long`
 width and sanitizer availability.
 
+### Correcting the 32-bit host reference
+
+The first actual Linux `-m32` arithmetic gate at `52116c3` reported 57 one-ULP
+differences in 1,606,612 comparisons. Exact rational analysis of the printed
+cases showed that ACK's answers were the nearest binary64 values; the host
+reference had rounded through x87's 64-bit significand before the 53-bit
+binary64 store. A volatile destination forces the store but cannot undo that
+first rounding. The [failed job](https://github.com/CrispStrobe/ack/actions/runs/46359345769/job/141650734393)
+is retained as a qualification failure, not counted as a pass.
+The [intermediate validation record](audit/2026-11-30/intermediate-validation-52116c3.json)
+keeps all ten printed cases and distinguishes that failed gate from the host
+and target jobs that passed at the same candidate.
+The [exact proof and local before/after record](audit/2026-11-30/x87-reference-proof.json)
+can be regenerated with [integer and rational arithmetic](audit/2026-11-30/prove-x87-reference.py).
+
+The Linux 32-bit native arithmetic invocation now explicitly selects
+`-m32 -msse2 -mfpmath=sse`. It still runs a real 32-bit process and checks its
+`long` width. The oracle checks `FLT_EVAL_METHOD == 0` and fails with guidance
+if the host uses excess precision; two deterministic exact-result controls
+preserve the diagnosed multiplication and division cases. No tolerance was
+added and no arithmetic comparison was skipped. These flags affect only the
+native test, not the compiler's target code generation. GCC documents the
+[x87/SSE choice](https://gcc.gnu.org/onlinedocs/gcc/x86-Options.html)
+and its [excess-precision semantics](https://gcc.gnu.org/onlinedocs/gcc/Optimize-Options.html).
+
 See the [numeric regression notes](../tests/cuf64/README.md) for runnable
 commands. This phase does not replace runtime libc decimal parsing, remove
 frontend token limits, complete integer/scanner work, refresh DOS/CP/M guest

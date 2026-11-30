@@ -44,7 +44,7 @@ jobs:
     - name: Check numeric algorithms and scanner bounds
       run: |
         python3 scripts/test-native-numerics.py --cflags=-m64 --require-long-bits=64
-        python3 scripts/test-native-numerics.py --cflags=-m32 --require-long-bits=32 --arithmetic-only
+        python3 scripts/test-native-numerics.py --cflags="-m32 -msse2 -mfpmath=sse" --require-long-bits=32 --arithmetic-only
         python3 scripts/test-decimal-conversion.py --cflags=-m64 --require-long-bits=64
         python3 scripts/test-decimal-conversion.py --cflags=-m32 --require-long-bits=32
         python3 scripts/test-ieee-emission.py --cflags=-m64 --require-long-bits=64

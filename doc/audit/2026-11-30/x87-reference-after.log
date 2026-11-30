@@ -1,0 +1,11 @@
+IEEE reference requires nominal float/double evaluation; extended evaluation can double-round even with volatile stores. On x86 GCC, compile this test with -msse2 -mfpmath=sse.
+native long width: 64 bits
+native arithmetic reference: FLT_EVAL_METHOD=2
+Traceback (most recent call last):
+  File "/workspace/scratch/acfe07ad69a8/ack/scripts/test-native-numerics.py", line 118, in <module>
+    main()
+  File "/workspace/scratch/acfe07ad69a8/ack/scripts/test-native-numerics.py", line 84, in main
+    subprocess.run([str(exe), "200000", str(args.require_long_bits or 0)],
+  File "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/lib/python3.12/subprocess.py", line 571, in run
+    raise CalledProcessError(retcode, process.args,
+subprocess.CalledProcessError: Command '['/workspace/scratch/acfe07ad69a8/ack/.obj/numeric-native-9tt_qzfy/ieeetest', '200000', '0']' returned non-zero exit status 2.

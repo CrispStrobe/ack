@@ -72,7 +72,7 @@ jobs:
           python3 scripts/test-brickwright-basic-for.py
           python3 scripts/test-stdlib-conversions.py
           python3 scripts/test-native-numerics.py --cflags=-m64 --require-long-bits=64
-          python3 scripts/test-native-numerics.py --cflags=-m32 --require-long-bits=32 --arithmetic-only
+          python3 scripts/test-native-numerics.py --cflags="-m32 -msse2 -mfpmath=sse" --require-long-bits=32 --arithmetic-only
           python3 scripts/test-decimal-conversion.py --cflags=-m64 --require-long-bits=64
           python3 scripts/test-decimal-conversion.py --cflags=-m32 --require-long-bits=32
           python3 scripts/test-ieee-emission.py --cflags=-m64 --require-long-bits=64

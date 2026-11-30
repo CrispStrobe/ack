@@ -1,7 +1,8 @@
 /*
  * flt_add, flt_sub, flt_mul and flt_div followed by flt_rnd must give what
  * IEEE arithmetic gives: checked against the host's double and float on
- * random operands, subnormal results and exact ties included.
+ * random operands, subnormal results and exact ties included. The host
+ * reference must evaluate float/double at their nominal precision.
  *
  *	ieeetest [count]
  */
@@ -218,6 +219,39 @@ static int identical(const flt_arith *a, const flt_arith *b)
 	    a->flt_mantissa.flt_l_32 == b->flt_mantissa.flt_l_32;
 }
 
+static void check_reference(void)
+{
+	/* Exact rational evaluation proves these results. On x87, rounding
+	 * first to its 64-bit significand and then storing to binary64 gives
+	 * the adjacent even result instead. A volatile store alone therefore
+	 * does not make extended evaluation a valid binary64 reference.
+	 */
+	volatile double a = 0x1.c02b2e8fe7066p+159;
+	volatile double b = 0x1.b7c4a38810ac3p+244;
+	volatile double reference;
+	flt_arith left, right, result;
+
+	reference = a * b;
+	d2flt(a, &left);
+	d2flt(b, &right);
+	flt_mul(&left, &right, &result);
+	flt_rnd(&result, 53, -1022);
+	expect("exact multiplication reference without double rounding",
+	    reference == 0x1.80f126190f0fbp+404 &&
+	    flt2d(&result) == 0x1.80f126190f0fbp+404);
+
+	a = -0x1.49a254d07a709p-1020;
+	b = 0x1.184874988c908p-1021;
+	reference = a / b;
+	d2flt(a, &left);
+	d2flt(b, &right);
+	flt_div(&left, &right, &result);
+	flt_rnd(&result, 53, -1022);
+	expect("exact division reference without double rounding",
+	    reference == -0x1.2d134edd626edp+1 &&
+	    flt2d(&result) == -0x1.2d134edd626edp+1);
+}
+
 static void check_specials(void)
 {
 	static const double values[] = {
@@ -343,6 +377,15 @@ int main(int argc, char* argv[])
 		return 2;
 	}
 	printf("native long width: %u bits\n", (unsigned)(sizeof(long) * 8));
+	printf("native arithmetic reference: FLT_EVAL_METHOD=%d\n", FLT_EVAL_METHOD);
+	if (FLT_EVAL_METHOD != 0)
+	{
+		fprintf(stderr, "IEEE reference requires nominal float/double evaluation; "
+		    "extended evaluation can double-round even with volatile stores. "
+		    "On x86 GCC, compile this test with -msse2 -mfpmath=sse.\n");
+		return 2;
+	}
+	check_reference();
 	check_conversions();
 	check_specials();
 

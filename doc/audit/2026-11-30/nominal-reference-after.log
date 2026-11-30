@@ -1,0 +1,4 @@
+native long width: 64 bits
+native arithmetic reference: FLT_EVAL_METHOD=0
+flt_arith: 1606614 results as in IEEE arithmetic
+ACK native floating arithmetic: PASS (UBSan)

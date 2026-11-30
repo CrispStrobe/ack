@@ -17,6 +17,15 @@ and [full relocation receipt](doc/audit/2026-11-29/followup-relocation.json) bin
 those results to exact source and package identities. Other A4 steps and B3
 remain open.
 
+The [IEEE constants and signed-zero follow-up](doc/IEEE-CONSTANTS-2026-11-30.md)
+implements the next scoped A4 repair for binary32/binary64 constants, EM
+emission, and C runtime comparisons on linux386/linux68k. Qualification is
+in progress; completion still requires the exact passing
+[qualification record](doc/IEEE-CONSTANTS-2026-11-30.md#qualification) and
+verified integration. A4 remains open for integer/scanner work. This phase does
+not close package distribution, fresh DOS/CP/M guest execution, interpreter,
+browser, or hardware qualification.
+
 The [audit ledger](doc/AUDIT-2026-11-29.md) records verified defects, regression
 commands, qualification results, and remaining limitations. Its
 [branch inventory](doc/audit/2026-11-29/branch-inventory.json) preserves the
@@ -145,16 +154,29 @@ reported separately; applicable remote jobs pass at the integrated revision.
 **DoD:** a broken oracle demonstrably fails its job; no unsupported control is
 counted as a pass; a green aggregate cannot hide an omitted required check.
 
-### A4. Close numerical compatibility gaps (P0; decimal substep complete)
+### A4. Close numerical compatibility gaps (P0; IEEE qualification pending)
 
 - [x] Repair the decimal halfway case preserved in
   `tests/cuf64/decimal-rounding.c`, then move it into the required passing suite.
   Use an exact reference across long significands, halfway neighbors,
   subnormals, exponent extremes, and 32-/64-bit hosts.
-- [ ] Design explicit IEEE special-value handling through the constant folder,
-  conversions, and EM emission before offering static `NAN`/`INFINITY`
-  initializers. Include signed zero, target overflow, widening/narrowing,
-  comparisons, and subsequent arithmetic.
+- [x] Implement explicit quiet NaNs and signed infinities for IEEE binary32/
+  binary64 static `NAN`/`INFINITY` initializers. Preserve signed zero through
+  constant folding, underflow, conversions, and emission; handle target
+  overflow and source-type rounding before widening, comparisons, and
+  subsequent arithmetic.
+- [x] Preserve special values through compact/readable EM and the generic
+  assembler/MCG path, keeping labels distinct from numeric tokens. Apply
+  nearest-even IEEE byte emission and diagnose nonfinite integer casts and
+  unsupported special-value formats or widths.
+- [x] Add opt-in C runtime unordered-comparison helpers for linux386/linux68k,
+  with volatile binary32/binary64 predicates, conditions, short-circuiting,
+  and counted operand evaluation in the regression suite. Preserve the
+  historical EM `cmf` ABI for other languages and targets.
+- [ ] Complete the scoped IEEE qualification and integration gate: bind all
+  required passing host and target results to the reviewed source identity,
+  record limitations, and verify the integrated remote head. See the
+  [pending qualification record](doc/IEEE-CONSTANTS-2026-11-30.md#qualification).
 - [ ] Extend integer-library edge cases after the new parsing/scanning repairs;
   separately decide how to replace the inherited 512-character numeric scanner
   limit. Do not infer complete C99 support from `inttypes.h` availability.
@@ -166,7 +188,19 @@ IEEE NaN; compatibility documentation states the actual supported subset.
 
 **Decimal evidence:** [exact oracle on four host configurations and 46 target
 checks at both optimization settings](doc/REPAIRS-2026-11-29.md#qualified-candidate-and-results).
-The remaining IEEE special-value and integer/scanner steps are independent work.
+
+**IEEE implementation and scope:** [design, regressions, and preserved failures](doc/IEEE-CONSTANTS-2026-11-30.md).
+The runtime gate covers C on linux386/linux68k at default optimization and
+`-O6`; native arithmetic, byte-emission, transport, and assembler checks have
+their own recorded scope. Modula-2 changes are safety guards, not full IEEE
+runtime qualification. Non-IEEE formats, signaling NaNs, payload preservation,
+floating-environment controls, directed rounding, and extra long-double
+precision are not added by this substep.
+
+**Qualification pending:** the reviewed candidate must receive its final
+evidence record before the IEEE gate above is marked complete. The integer/scanner step
+remains open after that gate closes, including the inherited 512-character
+numeric scanner limit. Runtime libc decimal parsing is a separate scope.
 
 ### A5. Handle host filesystem failures predictably (P1)
 
