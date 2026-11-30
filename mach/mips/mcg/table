@@ -1078,19 +1078,19 @@ PATTERNS
 	/* Floats */
 
 	out:(float)reg = ADDF.F(left:(float)reg, right:(float)reg)
-		emit "add.d %out, %left, %right"
+		emit "add.s %out, %left, %right"
 		cost 4;
 
 	out:(float)reg = SUBF.F(left:(float)reg, right:(float)reg)
-		emit "sub.d %out, %left, %right"
+		emit "sub.s %out, %left, %right"
 		cost 4;
 
 	out:(float)reg = MULF.F(left:(float)reg, right:(float)reg)
-		emit "mul.d %out, %left, %right"
+		emit "mul.s %out, %left, %right"
 		cost 4;
 
 	out:(float)reg = DIVF.F(left:(float)reg, right:(float)reg)
-		emit "div.d %out, %left, %right"
+		emit "div.s %out, %left, %right"
 		cost 4;
 
 	out:(float)reg = NEGF.F(left:(float)reg)

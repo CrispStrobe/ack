@@ -11,3 +11,7 @@ int float_signed(float value) { return value; }
 int double_signed(double value) { return value; }
 unsigned int float_unsigned(float value) { return value; }
 unsigned int double_unsigned(double value) { return value; }
+float float_add(float left, float right) { return left + right; }
+float float_subtract(float left, float right) { return left - right; }
+float float_multiply(float left, float right) { return left * right; }
+float float_divide(float left, float right) { return left / right; }

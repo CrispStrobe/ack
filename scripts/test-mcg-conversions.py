@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Check MCG conversion classes and bitwise returns/stores with qemu-mipsel.
+"""Check MCG conversion classes, float arithmetic and returns with qemu-mipsel.
 
 Python's IEEE pack/unpack and integer conversion provide independent expected
 bits. The target fixture and conversion functions compile separately. Cases
@@ -53,6 +53,11 @@ def vectors():
             rows = [(w + [0] if size == 4 else w) + [int(v) & 0xffffffff]
                 for w, v in encoded if minimum <= int(v) < maximum]
             result[name + '_to_' + signedness] = ('reverse', rows)
+    pairs = [(1.5, 2.25), (-7.5, 2.5), (7.5, -2.5), (-1.5, -2.25),
+        (0.25, 0.125), (65536.0, 0.5), (2**-120, 0.5), (2**100, 2**-10)]
+    result['float_arithmetic'] = ('arithmetic', [words(a, 4) + words(b, 4)
+        + words(a+b, 4) + words(a-b, 4) + words(a*b, 4) + words(a/b, 4)
+        for a, b in pairs])
     return result
 
 def main():
@@ -69,6 +74,7 @@ def main():
         'vectorCounts': {name: len(rows) for name, (_, rows) in inputs.items()},
         'qemuVersion': subprocess.check_output([args.qemu, '--version'], text=True).splitlines()[0],
         'sources': {p: sha(ROOT / p) for p in ['mach/proto/mcg/treebuilder.c',
+            'mach/mips/mcg/table',
             'tests/mips/conversions.c', 'tests/mips/conversion-functions.c', 'scripts/test-mcg-conversions.py']},
         'compilerSha256': sha(staging / 'lib/ack/linuxmips/mcg'), 'cases': []}
     for optimization in (0, 1):

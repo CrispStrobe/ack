@@ -12,6 +12,10 @@ extern int float_signed(float);
 extern int double_signed(double);
 extern unsigned int float_unsigned(float);
 extern unsigned int double_unsigned(double);
+extern float float_add(float, float);
+extern float float_subtract(float, float);
+extern float float_multiply(float, float);
+extern float float_divide(float, float);
 
 union single { unsigned int bits; float value; };
 union real { unsigned int bits[2]; double value; };
@@ -19,6 +23,7 @@ struct promotion { unsigned int source, low, high; };
 struct narrowing { unsigned int low, high, result; };
 struct integer { unsigned int source, single, low, high; };
 struct reverse { unsigned int low, high, result; };
+struct arithmetic { unsigned int left, right, sum, difference, product, quotient; };
 #include "cases.h"
 
 #define COUNT(a) (sizeof(a) / sizeof(a[0]))
@@ -26,7 +31,7 @@ struct reverse { unsigned int low, high, result; };
 
 int main(void)
 {
-    union single f, fresult;
+    union single f, fresult, right;
     union real d, dresult;
     union { unsigned int bits; int value; } integer;
     unsigned int i;
@@ -86,6 +91,19 @@ int main(void)
         d.bits[0] = double_to_unsigned[i].low;
         d.bits[1] = double_to_unsigned[i].high;
         CHECK(double_unsigned(d.value) == double_to_unsigned[i].result, 12);
+    }
+    for (i = 0; i < COUNT(float_arithmetic); i++)
+    {
+        f.bits = float_arithmetic[i].left;
+        right.bits = float_arithmetic[i].right;
+        fresult.value = float_add(f.value, right.value);
+        CHECK(fresult.bits == float_arithmetic[i].sum, 13);
+        fresult.value = float_subtract(f.value, right.value);
+        CHECK(fresult.bits == float_arithmetic[i].difference, 14);
+        fresult.value = float_multiply(f.value, right.value);
+        CHECK(fresult.bits == float_arithmetic[i].product, 15);
+        fresult.value = float_divide(f.value, right.value);
+        CHECK(fresult.bits == float_arithmetic[i].quotient, 16);
     }
     write(1, "MIPS conversions: passed\n", sizeof("MIPS conversions: passed\n") - 1);
     return 0;
