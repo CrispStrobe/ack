@@ -77,7 +77,7 @@ def main():
                 status = out[-1] if out else None
                 if run.returncode != 0:
                     results[name] = "timeout"
-                elif status == 0xED and not text:
+                elif status == 0xED:  # at reset, or a stack/heap overflow later
                     results[name] = ("no-mem (expected)" if Path(path).name in nomem
                                      or name in nomem else "fail: no-mem")
                 elif "@@FAIL" in text:

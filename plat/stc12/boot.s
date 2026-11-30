@@ -155,7 +155,8 @@ start:
 	ret
 
 ! End of program: the status byte follows the output on the UART (0xEE
-! after an unhandled trap, preceded by the trap number; 0xED if the program's data does not fit),
+! after an unhandled trap, preceded by the trap number; 0xED, also
+! preceded by it, when the trap is a stack or heap overflow; 0xED if the program's data does not fit),
 ! then the CPU idles.
 .exit:
 	lcall .putc
@@ -166,6 +167,15 @@ start:
 .fatal:
 	mov a,r6		! the trap number, then the status
 	lcall .putc
+	mov a,r6
+	cjne a,#16,1f		! ESTACK or EHEAP: out of memory, as at reset
+	sjmp 2f
+1:
+	cjne a,#17,3f
+2:
+	mov a,#0xed
+	sjmp .exit
+3:
 	mov a,#0xee
 	sjmp .exit
 
