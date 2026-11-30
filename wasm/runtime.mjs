@@ -60,6 +60,12 @@ export function compilerCapabilities(manifest) {
         !Number.isSafeInteger(detail.maxArtifactBytes) || detail.maxArtifactBytes <= 0 ||
         detail.maxArtifactBytes > MAX_ARTIFACT_BYTES ||
         !(detail.runner === null || (detail.runner === 'cpm' && target === 'cpm' && manifest.runner?.target === 'cpm')) ||
+        (detail.note !== undefined && (typeof detail.note !== 'string' || detail.note.length > 1024)) ||
+        (detail.languageProfiles !== undefined && (!detail.languageProfiles ||
+          typeof detail.languageProfiles !== 'object' || Array.isArray(detail.languageProfiles) ||
+          Object.entries(detail.languageProfiles).some(([language, profile]) =>
+            !detail.languages.includes(language) ||
+            !(profile === 'console' || (language === 'c' && profile === 'integer'))))) ||
         !Array.isArray(detail.stages) || !detail.stages.length ||
         new Set(detail.stages).size !== detail.stages.length ||
         detail.stages.some(path => typeof path !== 'string' || !path.startsWith('/ack/') ||
@@ -70,6 +76,7 @@ export function compilerCapabilities(manifest) {
       label: detail.label, languages: [...detail.languages], extension: detail.extension,
       optimization: [...detail.optimization], maxArtifactBytes: detail.maxArtifactBytes,
       runner: detail.runner, stages: [...detail.stages],
+      note: detail.note ?? '', languageProfiles: {...(detail.languageProfiles ?? {})},
     };
   }
   const defaultTarget = caps.defaultTarget ?? (caps.targets.includes('cpm') ? 'cpm' : caps.targets[0]);

@@ -14,6 +14,7 @@ const targetHelp = document.querySelector('#target-help');
 const filename = document.querySelector('#filename');
 const source = document.querySelector('#source');
 const compile = document.querySelector('#compile');
+const example = document.querySelector('#example');
 const run = document.querySelector('#run');
 const cancel = document.querySelector('#cancel');
 const download = document.querySelector('#download');
@@ -34,6 +35,8 @@ const examples = {
     modula2: ['main.mod', 'MODULE hello;\nFROM InOut IMPORT WriteString, WriteLn;\nBEGIN\n  WriteString("ACK wasm Modula-2/CPM"); WriteLn\nEND hello.\n'],
     basic: ['main.bas', '10 PRINT "ACK wasm BASIC/CPM"\n20 END\n'],
 };
+const integerExample = ['main.c',
+    'int main(void) { volatile unsigned int x; x=21; x=x*2; return x==42 ? 0 : 1; }\n'];
 let active = null;
 let artifactURL = null;
 let artifact = null;
@@ -44,6 +47,10 @@ let offlineSupported = true;
 
 function targetDetail() {
     return capabilities?.targetDetails[target.value];
+}
+
+function supportedLanguage() {
+    return !!targetDetail()?.languages.includes(language.value);
 }
 
 function runnable() {
@@ -79,7 +86,8 @@ function clearArtifact() {
 
 function busy(value) {
     for (const input of [target, language, filename, source]) input.disabled = value || !capabilities;
-    compile.disabled = value || savingOffline || !capabilities;
+    compile.disabled = value || savingOffline || !supportedLanguage();
+    example.disabled = value || savingOffline || !supportedLanguage();
     run.disabled = value || savingOffline || !runnable();
     stdin.disabled = value || savingOffline || targetDetail()?.runner !== 'cpm';
     cancel.disabled = !value;
@@ -93,30 +101,38 @@ function edited() {
     delete app.dataset.errorCode;
     diagnostics.textContent = '';
     progress.textContent = '';
-    status.textContent = 'Ready to compile.';
+    status.textContent = !capabilities || supportedLanguage() ? 'Ready to compile.'
+        : `Choose a supported language for ${targetDetail().label}; your source has been kept.`;
 }
 
 function selectTarget() {
     const detail = targetDetail();
     if (!detail) return;
     for (const option of language.options) option.disabled = !detail.languages.includes(option.value);
-    if (!detail.languages.includes(language.value)) {
-        language.value = detail.languages[0];
-        [filename.value, source.value] = examples[language.value];
-    }
-    targetHelp.textContent = detail.runner === 'cpm'
+    // Choosing a target must not replace the user's source, even when that
+    // target lacks the currently selected language. Compile stays disabled
+    // until the user selects one of its supported languages.
+    const help = detail.runner === 'cpm'
         ? 'Download the compiled program or run it in the console below.'
         : 'Download the compiled program for this target. The in-page console runs CP/M programs.';
+    targetHelp.textContent = help + (detail.note ? ' ' + detail.note : '') +
+        (detail.languageProfiles.c === 'integer' ? ' The C example uses integer calculations without console output.' : '');
     app.dataset.target = target.value;
     edited();
     busy(false);
 }
 
 target.addEventListener('change', selectTarget);
-language.addEventListener('change', () => {
-    [filename.value, source.value] = examples[language.value];
+function loadExample() {
+    if (!supportedLanguage() || active || savingOffline) return;
+    const selected = language.value === 'c' && targetDetail().languageProfiles.c === 'integer'
+        ? integerExample : examples[language.value];
+    [filename.value, source.value] = selected;
     edited();
-});
+    busy(false);
+}
+language.addEventListener('change', loadExample);
+example.addEventListener('click', loadExample);
 filename.addEventListener('input', edited);
 source.addEventListener('input', edited);
 stdin.addEventListener('input', clearRun);
@@ -124,7 +140,7 @@ cancel.addEventListener('click', () => active?.abort());
 
 form.addEventListener('submit', async event => {
     event.preventDefault();
-    if (active || savingOffline || !capabilities) return;
+    if (active || savingOffline || !supportedLanguage()) return;
     clearArtifact();
     const selectedLanguage = language.value;
     const selectedTarget = target.value;

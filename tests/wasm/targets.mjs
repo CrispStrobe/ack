@@ -24,7 +24,8 @@ const manifest = {
                 extension: '.com', optimization: [0, 1], maxArtifactBytes: 65536,
                 stages: [stage], runner: 'cpm'},
             linux386: {label: 'Linux i386', languages: ['c'], extension: '.elf',
-                optimization: [0], maxArtifactBytes: 16777216, stages: [stage], runner: null},
+                optimization: [0], maxArtifactBytes: 16777216, stages: [stage], runner: null,
+                note: 'Integer fixture coverage.', languageProfiles: {c: 'integer'}},
         },
     },
 };
@@ -34,6 +35,10 @@ control(() => {
     assert.deepEqual(caps.targets, ['cpm', 'linux386']);
     assert.equal(caps.targetDetails.linux386.extension, '.elf');
     assert.equal(caps.targetDetails.linux386.runner, null);
+    assert.equal(caps.targetDetails.linux386.note, 'Integer fixture coverage.');
+    assert.equal(caps.targetDetails.linux386.languageProfiles.c, 'integer');
+    caps.targetDetails.linux386.languageProfiles.c = 'console';
+    assert.equal(manifest.capabilities.targetDetails.linux386.languageProfiles.c, 'integer');
     caps.targetDetails.cpm.languages.length = 0;
     caps.targetDetails.cpm.stages.length = 0;
     assert.equal(manifest.capabilities.targetDetails.cpm.languages.length, 4);
@@ -57,6 +62,9 @@ for (const mutate of [
     value => { value.capabilities.targetDetails.linux386.extension = '/../outside'; },
     value => { value.capabilities.targetDetails.linux386.runner = 'cpm'; },
     value => { value.capabilities.defaultTarget = 'missing'; },
+    value => { value.capabilities.targetDetails.linux386.note = {}; },
+    value => { value.capabilities.targetDetails.linux386.languageProfiles = {c: 'unbounded'}; },
+    value => { value.capabilities.targetDetails.linux386.languageProfiles = {pascal: 'console'}; },
     value => { value.capabilities.targets.push('../escape'); },
     value => { value.capabilities.targets.push('cpm'); },
 ]) {
