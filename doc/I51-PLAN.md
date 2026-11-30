@@ -235,14 +235,35 @@ The main route. Split into small, separately reviewable steps.
 - **M3.1 ABI record** (`mach/i51/README`): word/pointer sizes (w=2, p=2),
   register use, calling convention, frame layout in xdata, which registers
   the runtime reserves, choice of `ncg` vs `mcg`. DoD: reviewed doc; no code.
+  Written 2026-11-30 (`ncg`; EM stack and data in xdata; return addresses
+  on the hardware stack; SFRs through a reserved xdata window); awaiting
+  review.
 - **M3.2 Assembler** `mach/i51/as`: full 8051 instruction set, relocations for
   `AJMP/ACALL` 11-bit, `LJMP/LCALL`, relative branches, bit addresses.
   DoD: round-trip test — every opcode assembled and compared byte-for-byte
   against a reference encoding table; disassembly of output matches source.
+  Result 2026-11-30: `mach/i51/as`; `scripts/test-i51-as.py` (in CI)
+  assembles one instance of every form, all 255 opcodes, byte-identical
+  to sdas8051 (AJMP/ACALL against the Intel encoding, since sdas lists
+  them before linking), and checks long-branch expansion. Open: AJMP/ACALL
+  to relocatable targets need a new `led` relocation type; the
+  disassembly round trip awaits a disassembler (stc-compiler has one).
 - **M3.3 Code generator**, integer-only first: EM ops for 1/2/4-byte
   integers, calls, frames, xdata loads/stores, `libem` helpers for
   multiply/divide/shifts. DoD: EM test suite (`emtest`) integer subset passes
   in the emulator; any skipped test listed with reason.
+  Result 2026-11-30: a direct EM-to-8051 translator (`mach/i51/be`) and a
+  runtime in 8051 assembly (`mach/i51/libem`) instead of an ncg table
+  (`mach/i51/README`, section 5). On emu8051-stc, `scripts/i51-suite.py`
+  runs the core, bugs and m2 plat sets: all 53 that fit pass on the STC12
+  and all 54 on the STC15; `core/bss` (an 18 KB array), `m2/SemaTest`
+  (8 KB coroutine stacks) and, on the STC12, `m2/StringTest` report
+  no-mem, as expected. `core/cii`, which `em_ass` cannot assemble, passes
+  here. The C and Pascal fixtures match the native z80bench trace on the
+  STC12; Modula-2 and BASIC need the STC15. Modula-2's `InOut` formats
+  numbers into a 256-byte buffer and passes it by value to `WriteString`,
+  so printing one integer took about 560 bytes of stack;
+  `ACKCONF_M2_NUMBUF` (default 256, 32 on emvm/stc12/stc15) bounds it.
 - **M3.4 Hardware access convention**: SFR and bit access without language
   extensions. Proposal: constant-address loads/stores in a reserved range
   are lowered to direct SFR `MOV`/`SETB`/`CLR`; per-part headers define named
@@ -255,11 +276,16 @@ The main route. Split into small, separately reviewable steps.
 - **M3.5 Platform** `plat/stc12`: `boot.s` (SP, xdata clear, data init from
   code, `_main`), linker layout, Intel HEX output, `libsys` UART console.
   DoD: blink at level 5; HEX loads in the existing flashing tools unchanged.
+  Status 2026-11-30: `plat/stc12` exists (boot, UART1 console, `aslod -x`
+  Intel HEX, data at xdata 0x0010, a no-mem check at reset); level 3 only.
+  No interrupt vectors yet (M3.4); not yet run on hardware.
 - **M3.6 Remaining parts**: `stc15`, `stc89`, generic `mcs51`; memory sizes
   per part, a reduced profile for 256-byte xdata parts. DoD: one part table
   agreed with stc-compiler, the lab and brickwright (they differ today), and
   used by every ACK platform; per part, a fixture at level 3; at least one
   level-5 result per family.
+  Status 2026-11-30: `plat/stc15` (STC15F2K60S2, 1792 bytes of xdata) at
+  level 3; the shared part table is not done yet.
 - **M3.7 Constants in flash**: a library read path (`code_read8/16`,
   string helpers) for tables in code memory. DoD: lookup-table fixture at
   level 4.

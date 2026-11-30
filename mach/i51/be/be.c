@@ -1,0 +1,470 @@
+/*
+ * i51 back end: compact EM to 8051 assembly (I51-PLAN M3.3, first stage).
+ *
+ *   be < module.m > module.s
+ *
+ * Each EM instruction becomes a short inline sequence or a call into
+ * mach/i51/libem, with the semantics util/emvm implements; see
+ * mach/i51/README for the ABI. Conventions of the generated code:
+ *
+ *   DPTR     carries the instruction's 16-bit operand (constant, frame
+ *            offset, size, or address) into the runtime routine;
+ *   A        holds a comparison result after .tst / .cmpw (0, 1, 0xFF),
+ *            which conditional branches test inline;
+ *   frame    locals at LB-n, argument n at LB+4+n (LB points at a 4-byte
+ *            header: saved LB, saved hardware SP), so an EM offset n
+ *            becomes n < 0 ? n : n + 4.
+ *
+ * Names: EM `name` is `_name` in assembly, as on the other ACK back ends;
+ * numeric data labels are .D<n>, instruction labels .I<proc>_<n>.
+ */
+
+#include <stdio.h>
+#include <stdlib.h>
+#include <string.h>
+#include "em_pseu.h"
+#include "em_mnem.h"
+#include "em_spec.h"
+#include "em_flag.h"
+#include "em_ptyp.h"
+#include "em_comp.h"
+
+extern char em_mnem[][4];
+extern char em_flag[];
+
+static int procno;      /* current procedure, for unique labels */
+static int sect = -1;   /* current section: 0 text, 1 data, 2 bss */
+static int hasnloc;     /* the current pro gave its locals size */
+static char pending[4096]; /* data labels waiting for their section */
+
+static void section(int s);
+
+/* EM defines a data label before the con/rom/bss that decides whether it
+ * lives in .data or .bss, so labels are held until then. */
+static void place(int s)
+{
+	section(s);
+	if (pending[0])
+	{
+		printf("%s", pending);
+		pending[0] = 0;
+	}
+}
+
+static void fatal(const char* msg, const char* arg)
+{
+	fprintf(stderr, "i51 be: %s%s\n", msg, arg ? arg : "");
+	exit(1);
+}
+
+static void section(int s)
+{
+	static const char* names[] = { ".text", ".data", ".bss" };
+	if (s != sect)
+	{
+		printf(".sect %s\n", names[s]);
+		sect = s;
+	}
+}
+
+static int frame(arith n)
+{
+	return (int)(n < 0 ? n : n + 4);
+}
+
+/* Operand -> "mov dptr,#..." text. */
+static void dptr_cst(arith v)
+{
+	printf("\tmov dptr,#%ld\n", (long)(v & 0xffff));
+}
+
+static void dptr_arg(struct e_instr* p)
+{
+	switch (p->em_argtype)
+	{
+		case cst_ptyp:
+			dptr_cst(p->em_cst);
+			break;
+		case nof_ptyp:
+			printf("\tmov dptr,#.D%ld+%ld\n", (long)p->em_dlb, (long)p->em_off);
+			break;
+		case sof_ptyp:
+			printf("\tmov dptr,#_%s+%ld\n", p->em_dnam, (long)p->em_off);
+			break;
+		case pro_ptyp:
+			printf("\tmov dptr,#_%s\n", p->em_pnam);
+			break;
+		case ilb_ptyp:
+			printf("\tmov dptr,#.I%d_%ld\n", procno, (long)p->em_ilb);
+			break;
+		default:
+			fatal("unexpected operand", em_mnem[p->em_opcode - sp_fmnem]);
+	}
+}
+
+static void call(const char* routine)
+{
+	printf("\tlcall %s\n", routine);
+}
+
+/* An instruction whose operand is a size: routine for the common sizes,
+ * or the generic one with the size in DPTR. Implicit size (from the
+ * stack): the generic one after .popdptr. */
+static void sized(struct e_instr* p, const char* base)
+{
+	if (p->em_argtype == 0)
+	{
+		call(".popdptr");
+		printf("\tlcall .%sn\n", base);
+	}
+	else if (p->em_cst == 2 || p->em_cst == 4)
+		printf("\tlcall .%s%ld\n", base, (long)p->em_cst);
+	else
+	{
+		dptr_cst(p->em_cst);
+		printf("\tlcall .%sn\n", base);
+	}
+}
+
+/* los, sts, dus, bls, ass w: a w-byte count on the stack, into DPTR.
+ * Without an operand, w itself is on the stack first (only w = 2). */
+static void count(struct e_instr* p)
+{
+	if (p->em_argtype == 0)
+		call(".popdptr");
+	call(".popdptr");
+}
+
+/* Integer arithmetic: sizes 2 and 4 only. */
+static void intop(struct e_instr* p, const char* base)
+{
+	arith s = p->em_argtype == 0 ? 2 : p->em_cst;
+	if (p->em_argtype == 0)
+		call(".popdptr"); /* size from the stack: only 2 supported below */
+	if (s != 2 && s != 4)
+		fatal("unsupported integer size for ", base);
+	printf("\tlcall .%s%ld\n", base, (long)s);
+}
+
+static void put_ilb(struct e_instr* p)
+{
+	printf(".I%d_%ld", procno, (long)p->em_ilb);
+}
+
+/* Branch on A after .tst or .cmpw: A = 0, 1 or 0xFF (negative). */
+static void branch(const char* cond, struct e_instr* p)
+{
+	static int skip;
+	if (!strcmp(cond, "eq")) { printf("\tjz "); put_ilb(p); printf("\n"); }
+	else if (!strcmp(cond, "ne")) { printf("\tjnz "); put_ilb(p); printf("\n"); }
+	else if (!strcmp(cond, "lt")) { printf("\tjb 0xe7,"); put_ilb(p); printf("\n"); }
+	else if (!strcmp(cond, "ge")) { printf("\tjnb 0xe7,"); put_ilb(p); printf("\n"); }
+	else if (!strcmp(cond, "le"))
+	{
+		printf("\tjz "); put_ilb(p); printf("\n");
+		printf("\tjb 0xe7,"); put_ilb(p); printf("\n");
+	}
+	else /* gt */
+	{
+		printf("\tjz .S%d\n\tjnb 0xe7,", ++skip); put_ilb(p);
+		printf("\n.S%d:\n", skip);
+	}
+}
+
+static void mnem(struct e_instr* p)
+{
+	int op = p->em_opcode;
+	arith n = p->em_cst;
+
+	if ((em_flag[op - sp_fmnem] & EM_PAR) == PAR_B && p->em_argtype == cst_ptyp)
+	{
+		p->em_ilb = p->em_cst;
+		p->em_argtype = ilb_ptyp;
+	}
+
+	switch (op)
+	{
+		/* loads */
+		case op_loc: dptr_cst(n); call(".pushd"); break;
+		case op_ldc:
+			dptr_cst(n >> 16); call(".pushd");
+			dptr_cst(n); call(".pushd");
+			break;
+		case op_lol: dptr_cst(frame(n)); call(".lol"); break;
+		case op_ldl: dptr_cst(frame(n)); call(".ldl"); break;
+		case op_lal: dptr_cst(frame(n)); call(".lal"); break;
+		case op_lil: dptr_cst(frame(n)); call(".lil"); break;
+		case op_loe: dptr_arg(p); call(".loe"); break;
+		case op_lde: dptr_arg(p); call(".lde"); break;
+		case op_lae: dptr_arg(p); call(".pushd"); break;
+		case op_lpi: dptr_arg(p); call(".pushd"); break;
+		case op_lof: dptr_cst(n); call(".lof"); break;
+		case op_ldf: dptr_cst(n); call(".ldf"); break;
+		case op_loi: sized(p, "loi"); break;
+		case op_los: count(p); call(".loin"); break;
+		case op_lxl: dptr_cst(n); call(".lxl"); break;
+		case op_lxa: dptr_cst(n); call(".lxa"); break;
+		case op_lpb: call(".lpb"); break;
+		case op_dch: call(".dch"); break;
+		case op_lor: printf("\tlcall .lor%ld\n", (long)n); break;
+		case op_lfr: sized(p, "lfr"); break;
+
+		/* stores */
+		case op_stl: dptr_cst(frame(n)); call(".stl"); break;
+		case op_sdl: dptr_cst(frame(n)); call(".sdl"); break;
+		case op_sil: dptr_cst(frame(n)); call(".sil"); break;
+		case op_ste: dptr_arg(p); call(".ste"); break;
+		case op_sde: dptr_arg(p); call(".sde"); break;
+		case op_stf: dptr_cst(n); call(".stf"); break;
+		case op_sdf: dptr_cst(n); call(".sdf"); break;
+		case op_sti: sized(p, "sti"); break;
+		case op_sts: count(p); call(".stin"); break;
+		case op_str: printf("\tlcall .str%ld\n", (long)n); break;
+
+		/* integer arithmetic */
+		case op_adi: case op_adu: intop(p, "adi"); break;
+		case op_sbi: case op_sbu: intop(p, "sbi"); break;
+		case op_mli: case op_mlu: intop(p, "mli"); break;
+		case op_dvi: intop(p, "dvi"); break;
+		case op_dvu: intop(p, "dvu"); break;
+		case op_rmi: intop(p, "rmi"); break;
+		case op_rmu: intop(p, "rmu"); break;
+		case op_ngi: intop(p, "ngi"); break;
+		case op_sli: case op_slu: intop(p, "sli"); break;
+		case op_sri: intop(p, "sri"); break;
+		case op_sru: intop(p, "sru"); break;
+		case op_rol: intop(p, "rol"); break;
+		case op_ror: intop(p, "ror"); break;
+		case op_inc: call(".inc"); break;
+		case op_dec: call(".dec"); break;
+		case op_inl: dptr_cst(frame(n)); call(".inl"); break;
+		case op_del: dptr_cst(frame(n)); call(".del"); break;
+		case op_ine: dptr_arg(p); call(".ine"); break;
+		case op_dee: dptr_arg(p); call(".dee"); break;
+		case op_zrl: dptr_cst(frame(n)); call(".zrl"); break;
+		case op_zre: dptr_arg(p); call(".zre"); break;
+		case op_zer: sized(p, "zer"); break;
+		case op_adp: dptr_cst(n); call(".adp"); break;
+		case op_ads: intop(p, "adi"); break;
+		case op_sbs: intop(p, "sbi"); break;
+
+		/* logic, sets */
+		case op_and: sized(p, "and"); break;
+		case op_ior: sized(p, "ior"); break;
+		case op_xor: sized(p, "xor"); break;
+		case op_com: sized(p, "com"); break;
+		case op_inn: sized(p, "inn"); break;
+		case op_set: sized(p, "set"); break;
+
+		/* conversions: sizes on the stack */
+		case op_cii: call(".cii"); break;
+		case op_ciu: call(".cii"); break;
+		case op_cui: call(".cuu"); break;
+		case op_cuu: call(".cuu"); break;
+
+		/* comparisons */
+		case op_cmi: intop(p, "cmi"); break;
+		case op_cmu: intop(p, "cmu"); break;
+		case op_cmp: call(".cmu2"); break;
+		case op_cms: sized(p, "cms"); break;
+		case op_tlt: call(".tlt"); break;
+		case op_tle: call(".tle"); break;
+		case op_teq: call(".teq"); break;
+		case op_tne: call(".tne"); break;
+		case op_tge: call(".tge"); break;
+		case op_tgt: call(".tgt"); break;
+
+		/* branches */
+		case op_bra: printf("\tsjmp "); put_ilb(p); printf("\n"); break;
+		case op_zeq: call(".tst"); branch("eq", p); break;
+		case op_zne: call(".tst"); branch("ne", p); break;
+		case op_zlt: call(".tst"); branch("lt", p); break;
+		case op_zle: call(".tst"); branch("le", p); break;
+		case op_zgt: call(".tst"); branch("gt", p); break;
+		case op_zge: call(".tst"); branch("ge", p); break;
+		case op_beq: call(".cmpw"); branch("eq", p); break;
+		case op_bne: call(".cmpw"); branch("ne", p); break;
+		case op_blt: call(".cmpw"); branch("lt", p); break;
+		case op_ble: call(".cmpw"); branch("le", p); break;
+		case op_bgt: call(".cmpw"); branch("gt", p); break;
+		case op_bge: call(".cmpw"); branch("ge", p); break;
+		case op_csa: printf("\tljmp .csa\n"); break;
+		case op_csb: printf("\tljmp .csb\n"); break;
+
+		/* procedures */
+		case op_cal: printf("\tlcall _%s\n", p->em_pnam); break;
+		case op_cai: call(".cai"); break;
+		case op_ret: sized(p, "ret"); printf("\tret\n"); break;
+		case op_asp: dptr_cst(n); call(".asp"); break;
+		case op_ass: count(p); call(".asp"); break;
+		case op_dup: sized(p, "dup"); break;
+		case op_dus: count(p); call(".dupn"); break;
+		case op_exg: sized(p, "exg"); break;
+		case op_blm: dptr_cst(n); call(".blm"); break;
+		case op_bls: count(p); call(".blm"); break;
+
+		/* arrays, checks, traps, system */
+		case op_lar: call(".lar"); break;
+		case op_sar: call(".sar"); break;
+		case op_aar: call(".aar"); break;
+		case op_rck: call(".rck"); break;
+		case op_trp: call(".trp"); break;
+		case op_sig: call(".sig"); break;
+		case op_sim: call(".sim"); break;
+		case op_lim: call(".lim"); break;
+		case op_rtt: printf("\tljmp .rtt\n"); break;
+		case op_gto: dptr_arg(p); printf("\tljmp .gto\n"); break;
+		case op_mon: call(".mon"); break;
+		case op_lin: case op_lni: case op_fil: case op_nop: break;
+
+		default: /* floating point */
+			call(".unimp");
+			break;
+	}
+}
+
+static void data_item(struct e_instr* p)
+{
+	switch (p->em_argtype)
+	{
+		case cst_ptyp:
+			printf("\t.data2 %ld\n", (long)(p->em_cst & 0xffff));
+			break;
+		case ico_ptyp:
+		case uco_ptyp:
+		{
+			long v = strtol(p->em_string, NULL, 0);
+			if (p->em_size == 1)
+				printf("\t.data1 %ld\n", v & 0xff);
+			else if (p->em_size == 2)
+				printf("\t.data2 %ld\n", v & 0xffff);
+			else if (p->em_size == 4)
+				printf("\t.data2 %ld, %ld\n", v & 0xffff, (v >> 16) & 0xffff);
+			else
+				fatal("unsupported integer size in data", NULL);
+			break;
+		}
+		case fco_ptyp:
+			printf("\t.space %ld\n", (long)p->em_size); /* no floating point */
+			break;
+		case str_ptyp:
+		{
+			arith i;
+			for (i = 0; i < p->em_size; i++)
+				printf("\t.data1 %d\n", (unsigned char)p->em_string[i]);
+			break;
+		}
+		case nof_ptyp:
+			printf("\t.data2 .D%ld+%ld\n", (long)p->em_dlb, (long)p->em_off);
+			break;
+		case sof_ptyp:
+			printf("\t.data2 _%s+%ld\n", p->em_dnam, (long)p->em_off);
+			break;
+		case pro_ptyp:
+			printf("\t.data2 _%s\n", p->em_pnam);
+			break;
+		case ilb_ptyp:
+			printf("\t.data2 .I%d_%ld\n", procno, (long)p->em_ilb);
+			break;
+		default:
+			fatal("unexpected data item", NULL);
+	}
+}
+
+static void pseudo(struct e_instr* p)
+{
+	switch (p->em_opcode)
+	{
+		case ps_exp:
+		case ps_exa:
+			printf(".define _%s\n", p->em_argtype == pro_ptyp ? p->em_pnam : p->em_dnam);
+			break;
+		case ps_inp:
+		case ps_ina:
+			break;
+		case ps_con:
+		case ps_rom:
+			/* All EM data lives in xdata (README, section 2). */
+			place(1);
+			data_item(p);
+			break;
+		case ps_bss:
+		case ps_hol:
+			if (p->em_argtype == cst_ptyp && p->em_cst == 0)
+			{
+				place(2);
+				printf("\t.space %ld\n", (long)EM_bsssize);
+			}
+			else
+			{
+				arith i;
+				place(1);
+				for (i = 0; i < EM_bsssize; i += 2)
+					data_item(p);
+			}
+			break;
+		case ps_pro:
+			procno++;
+			section(0);
+			printf("_%s:\n", p->em_pnam);
+			hasnloc = p->em_nlocals != -1;
+			if (hasnloc)
+				dptr_cst(p->em_nlocals);
+			else
+				printf("\tmov dptr,#.N%d\n", procno);
+			call(".pro");
+			break;
+		case ps_end:
+			if (!hasnloc)
+				printf(".N%d = %ld\n", procno, (long)p->em_cst);
+			break;
+		case ps_exc:
+		case ps_mes:
+			break;
+		default:
+			fatal("unsupported pseudo instruction", NULL);
+	}
+}
+
+int main(int argc, char** argv)
+{
+	struct e_instr instr, *p = &instr;
+
+	if (!EM_open(argc > 1 ? argv[1] : (char*)0))
+		fatal("cannot read EM: ", EM_error);
+	printf(".sect .text\n.sect .rom\n.sect .data\n.sect .bss\n");
+	for (;;)
+	{
+		EM_getinstr(p);
+		if (p->em_type == EM_EOF)
+			break;
+		if (p->em_type == EM_FATAL)
+			fatal("", EM_error);
+		switch (p->em_type)
+		{
+			case EM_MNEM:
+				section(0);
+				mnem(p);
+				break;
+			case EM_PSEU:
+				pseudo(p);
+				break;
+			case EM_DEFILB:
+				printf(".I%d_%ld:\n", procno, (long)p->em_ilb);
+				break;
+			case EM_DEFDLB:
+				/* Several labels may name the same data. */
+				snprintf(pending + strlen(pending), sizeof(pending) - strlen(pending),
+				    ".D%ld:\n", (long)p->em_dlb);
+				break;
+			case EM_DEFDNAM:
+				snprintf(pending + strlen(pending), sizeof(pending) - strlen(pending),
+				    "_%s:\n", p->em_dnam);
+				break;
+			default: /* messages */
+				break;
+		}
+	}
+	EM_close();
+	return 0;
+}

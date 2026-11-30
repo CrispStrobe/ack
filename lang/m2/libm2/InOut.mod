@@ -1,3 +1,4 @@
+#
 (*
   (c) copyright 1988 by the Vrije Universiteit, Amsterdam, The Netherlands.
   See the copyright notice in the ACK home directory, in the file "Copyright".
@@ -19,7 +20,16 @@ IMPLEMENTATION MODULE InOut ;
 
   CONST	TAB = 11C;
 
-  TYPE	numbuf = ARRAY[0..255] OF CHAR;
+#ifdef __ACK
+#include <ack/plat.h>
+#endif
+#ifndef ACKCONF_M2_NUMBUF
+#define ACKCONF_M2_NUMBUF 256
+#endif
+  (* WriteInt and friends format into this buffer, then pass it by value
+     to WriteString, so it costs twice its size in stack: small platforms
+     set ACKCONF_M2_NUMBUF in <ack/plat.h>. *)
+  TYPE	numbuf = ARRAY[0 .. ACKCONF_M2_NUMBUF-1] OF CHAR;	(* spaces: "0..X" would be one cpp token *)
 
   VAR	unread: BOOLEAN;
 	unreadch: CHAR;

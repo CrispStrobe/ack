@@ -31,6 +31,13 @@ jobs:
       run: make
     - name: Check large archive member lists
       run: python3 tests/archiver/member-list.py --runner qemu-i386
+    - name: i51 assembler against sdas8051
+      run: >-
+        python3 scripts/test-i51-as.py
+        --as .obj/mach/i51/+as/as
+        --led .obj/staging/lib/ack/em_led
+        --aslod .obj/staging/bin/aslod
+        --sdas sdas8051
     - name: em_ass library selection
       run: python3 scripts/test-em-ass-archive.py --staging .obj/staging
     - name: Check out emu8051-stc (pinned)
@@ -57,6 +64,10 @@ jobs:
         --emu8051-run .obj/emu8051-run
         --require-all
         --receipt .obj/z80bench-parity.json
+    - name: Native 8051 test suite (mach/i51) on emu8051-stc
+      run: |
+        python3 scripts/i51-suite.py --staging .obj/staging --emu8051-run .obj/emu8051-run --plat stc12 --part 0 --no-mem bss,SemaTest,StringTest
+        python3 scripts/i51-suite.py --staging .obj/staging --emu8051-run .obj/emu8051-run --plat stc15 --part 1 --no-mem bss,SemaTest
     - name: Upload z80bench parity receipt
       if: always()
       uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2

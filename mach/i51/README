@@ -1,0 +1,153 @@
+The i51 (8051 / MCS-51) back end: ABI record
+==========================================
+
+Status: design record for I51-PLAN M3.1, 2026-11-30. Nothing here is
+implemented yet; each section names the milestone that implements it.
+Targets: STC12C5A60S2, STC15F2K60S2, STC89C52(RC), generic 8051/8052.
+
+1. Sizes
+--------
+
+  word 2, int 2, pointer 2, long 4; no float (traps, as on i80).
+  EM_WSIZE = EM_PSIZE = 2, the same as em22, so em22's libraries and
+  util/emvm's results are a direct reference for every language runtime.
+
+2. Address spaces
+-----------------
+
+  EM sees one flat 16-bit data space. On the 8051 that space is xdata,
+  reached through DPTR and MOVX. Everything EM addresses lives there:
+  initialised data, BSS, heap and the EM stack.
+
+  code   program text and read-only tables (MOVC). EM `rom` data stays
+         in xdata in this design (EM cannot tell it from `con`); moving it
+         to code memory is a later optimisation (I51-PLAN M3.9).
+  idata  the hardware stack (return addresses only, via LCALL/RET),
+         the register bank, and the runtime's direct-addressed state
+         (section 4).
+  SFR    not an EM address: reached only through the convention in
+         section 7.
+
+  Consequence: every EM load or store of local data is "DPTR := address;
+  MOVX". This is slower than SDCC's overlaid idata model; I51-PLAN M3.8
+  measures by how much.
+
+3. Registers
+------------
+
+  A, B        scratch; A is the accumulator for all arithmetic.
+  R0..R7      bank 0. The code generator uses the pairs R2:R3, R4:R5,
+              R6:R7 as 16-bit registers (low byte in the even register),
+              like BC/DE/HL on i80. R0, R1 are scratch pointers for @Ri.
+  DPTR        address register for MOVX/MOVC; not preserved across calls.
+  PSW         carry and flags; bank select stays 0 outside interrupts.
+
+  Caller-saved: everything. A procedure may clobber A, B, R0..R7, DPTR.
+  (ncg's i80 table works the same way.)
+
+4. The EM stack and frames
+--------------------------
+
+  Runtime state in direct internal RAM at fixed addresses
+  (mach/i51/libem/i51.h); register banks 1-3 are not used:
+
+    0x08 .sp  (2)  EM stack pointer, xdata address, grows down
+    0x0a .lb  (2)  local base of the current procedure
+    0x0c .hp  (2)  heap pointer (EM `lor 2` / `str 2`)
+    0x0e .fra (8)  function return area (EM `ret` / `lfr`)
+    0x16 .ign (2)  ignored-trap mask; 0x18 .trp (2) trap handler
+    0x20 .t   (16) runtime scratch
+    0x30 ...       hardware stack (return addresses)
+
+  A call (EM `cal`):
+    caller  pushes arguments on the EM stack, then LCALL.
+    callee  prologue: push a 4-byte header -- the caller's .lb and the
+            hardware SP -- on the EM stack; .lb := .sp; .sp -= locals.
+    return  values of 2 bytes in R6:R7 (R7 high), 4 bytes in R4:R7;
+            larger ones in .fra. Epilogue: .sp := .lb; pop .lb; RET.
+    caller  removes the arguments (EM `asp`).
+
+  The generated code passes each instruction's operand in DPTR and gets
+  values back in R6:R7 (R4..R7 for 4 bytes); see mach/i51/be/be.c.
+
+  So an EM frame is [arguments][saved LB, saved SP][locals] in xdata,
+  with LB pointing at the header: locals are at LB-n and argument n at
+  LB+4+n, util/emvm's layout. The saved hardware SP lets `gto` (and so
+  longjmp) unwind the return addresses as well as the EM stack. The return address is on
+  the hardware stack, so call depth is bounded by idata (about 80 levels
+  on a 256-byte part with the state above); recursion deeper than that
+  traps with ESTACK in the call helper (I51-PLAN M3.3).
+
+5. Code generator
+-----------------
+
+  First stage (I51-PLAN M3.3): mach/i51/be, a direct translator from
+  compact EM to 8051 assembly, plus the runtime mach/i51/libem written in
+  8051 assembly. Each EM instruction becomes a short inline sequence or a
+  call into libem; the semantics are util/emvm's, so the VM and its test
+  results are the reference. The EM stack lives in xdata, so this code is
+  compact but not fast.
+
+  ncg (table-driven, as for i80) was the original choice; it is deferred
+  to the optimisation step (M3.9), where keeping the top of the EM stack
+  in registers, peephole rules, or an ncg table are measured against this
+  translator. The ABI above does not depend on the choice.
+
+6. Assembler and linker
+-----------------------
+
+  mach/i51/as on mach/proto/as, accepting the full 8051 instruction set
+  with Intel mnemonics. Relocations:
+
+    16-bit absolute (LJMP, LCALL, MOV DPTR,#)   RELO2|RELBR (big-endian)
+    8-bit absolute (direct address, #imm)       RELO1
+    8-bit PC-relative (SJMP, Jcc, DJNZ, CJNE)   resolved within a section
+                                                by the assembler; across
+                                                sections an error
+    11-bit page (AJMP, ACALL)                   a new relocation type in
+                                                led (I51-PLAN M3.2)
+
+  Generated code uses LJMP/LCALL and short branches only; AJMP/ACALL are
+  for hand-written assembly. Output: led's ack.out, then Intel HEX from
+  address 0 (aslod -r for the ROM/RAM split, as on z80bench, plus a HEX
+  writer).
+
+7. SFR, bit and interrupt access (I51-PLAN M3.4)
+------------------------------------------------
+
+  ACK C has no address-space qualifiers. Convention:
+
+  - SFRs: the xdata addresses 0xFF80..0xFFFF are reserved. A load or
+    store whose address is a compile-time constant in that window is
+    emitted as MOV direct (SFR 0x80..0xFF) instead of MOVX; per-part
+    headers define names over it, e.g.
+        #define P1 (*(volatile unsigned char*)0xFF90)
+    Non-constant addresses in the window trap (EMEMFLT): SFRs are not
+    indirectly addressable on the 8051.
+  - Bits: bit-addressable SFRs are reached by read-modify-write of the
+    byte; SETB/CLR peephole patterns follow in M3.9.
+  - Interrupts: the platform's vector table at 0x0003 + 8*N (as SDCC
+    places it; PCA at 0x003B) jumps to fixed-name C functions
+    (`isr_timer0`, `isr_uart`, `isr_pca`, ...). The vector stub saves
+    PSW, A, B, DPTR, R0..R7 and the runtime state of section 4 that the
+    handler can change, switches nothing else, and calls the handler with
+    the ordinary convention. An absent handler links to a stub that
+    returns.
+  - Headers are generated from the same part data as stc-compiler's
+    shims, never written by hand.
+
+8. Platforms (I51-PLAN M3.5, M3.6)
+----------------------------------
+
+  plat/stc12 first (60 KB code, 1 KB on-chip xdata at 0x0000); then stc15,
+  stc89 and mcs51. Part limits come from one table shared with
+  stc-compiler, the lab and brickwright. The boot code sets SP, clears
+  BSS, copies initialised data from code memory, sets .sp to the top of
+  xdata and calls _m_a_i_n.
+
+9. Checks
+---------
+
+  Every milestone is measured against util/emvm (same EM, same sizes)
+  and against SDCC through scripts/z80bench-parity.py's STC columns, on
+  emu8051-stc and ucsim-stc.

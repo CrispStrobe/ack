@@ -49,7 +49,53 @@ FILE* input; /* Input stream */
 FILE* output; /* Output stream */
 
 #define readf(a, b, c) fread((a), (b), (int)(c), input)
-#define writef(a, b, c) fwrite((a), (b), (int)(c), output)
+bool hexout = false;      /* -x: Intel HEX instead of a binary image */
+unsigned char* hexbuf;    /* the image, collected for -x */
+size_t hexlen, hexcap;
+
+static void writef(const void* data, size_t size, size_t count)
+{
+	size_t n = size * count;
+	if (!hexout)
+	{
+		fwrite(data, size, count, output);
+		return;
+	}
+	if (hexlen + n > hexcap)
+	{
+		hexcap = (hexlen + n) * 2 + 4096;
+		hexbuf = realloc(hexbuf, hexcap);
+		if (!hexbuf)
+		{
+			fprintf(stderr, "aslod: out of memory\n");
+			exit(1);
+		}
+	}
+	memcpy(hexbuf + hexlen, data, n);
+	hexlen += n;
+}
+
+/* Write the collected image as Intel HEX, 16 bytes per record, from
+ * address 0. */
+static void writehex(void)
+{
+	size_t at = 0;
+	while (at < hexlen)
+	{
+		size_t n = hexlen - at > 16 ? 16 : hexlen - at;
+		unsigned sum = n + ((at >> 8) & 0xff) + (at & 0xff);
+		size_t i;
+		fprintf(output, ":%02X%04X00", (unsigned)n, (unsigned)(at & 0xffff));
+		for (i = 0; i < n; i++)
+		{
+			fprintf(output, "%02X", hexbuf[at + i]);
+			sum += hexbuf[at + i];
+		}
+		fprintf(output, "%02X\n", (unsigned)(-sum & 0xff));
+		at += n;
+	}
+	fprintf(output, ":00000001FF\n");
+}
 
 bool verbose = false;
 bool romimage = false;
@@ -228,7 +274,7 @@ int main(int argc, char* argv[])
 		switch (argv[1][1])
 		{
 			case 'h':
-				fprintf(stderr, "%s: Syntax: aslod [-h] [-v] [-r] [-l limit] [-p prefixfile] <inputfile> <outputfile>\n", program);
+				fprintf(stderr, "%s: Syntax: aslod [-h] [-v] [-r] [-x] [-l limit] [-p prefixfile] <inputfile> <outputfile>\n", program);
 				exit(0);
 
 			case 'v':
@@ -237,6 +283,10 @@ int main(int argc, char* argv[])
 
 			case 'r':
 				romimage = true;
+				break;
+
+			case 'x':
+				hexout = true;
 				break;
 
 			case 'l':
@@ -352,6 +402,12 @@ int main(int argc, char* argv[])
 	emits(&outsect[ROM], romimage ? NULL : &outsect[DATA]);
 	emits(&outsect[DATA], NULL);
 
+	if (hexout)
+	{
+		if (hexlen > 0x10000)
+			fatal("image is larger than 64 KB; Intel HEX here is 16-bit.");
+		writehex();
+	}
 	if (ferror(output))
 		fatal("output write error");
 	if (outputfile)

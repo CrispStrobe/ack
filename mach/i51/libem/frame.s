@@ -1,0 +1,387 @@
+#
+#include "i51.h"
+.sect .text
+.sect .rom
+.sect .data
+.sect .bss
+.sect .text
+! Frames, loads and stores, calls. A frame is [args][saved LB, saved
+! hardware SP][locals]; LB points at the saved LB.
+
+.define .pro, .retn, .ret2, .ret4, .lfrn, .lfr2, .lfr4, .asp
+.define .lol, .stl, .ldl, .sdl, .lal, .lil, .sil, .loe, .ste, .lde, .sde
+.define .lof, .stf, .ldf, .sdf, .adp, .inl, .del, .ine, .dee, .zrl, .zre
+.define .inc, .dec, .lor0, .lor1, .lor2, .str0, .str1, .str2
+.define .lxl, .lxa, .lpb, .dch, .cai, .calldptr, .gto
+
+! Procedure entry; DPTR = size of locals.
+.pro:
+	mov r2,DPL
+	mov r3,DPH
+	mov a,HSP
+	clr c
+	subb a,#2		! the body's SP: without .pro's return address
+	mov r6,a
+	mov r7,#0
+	lcall .push16		! saved hardware SP
+	mov r6,.lbl
+	mov r7,.lbh
+	lcall .push16		! saved LB
+	mov .lbl,.spl
+	mov .lbh,.sph
+	clr c
+	mov a,.spl
+	subb a,r2
+	mov .spl,a
+	mov a,.sph
+	subb a,r3
+	mov .sph,a
+	! Stack overflow: SP must stay above HP + 32.
+	mov a,.hpl
+	add a,#32
+	mov r2,a
+	mov a,.hph
+	addc a,#0
+	mov r3,a
+	clr c
+	mov a,.spl
+	subb a,r2
+	mov a,.sph
+	subb a,r3
+	jnc 1f
+	mov r6,#ESTACK
+	mov r7,#0
+	ljmp .trap
+1:
+	ret
+
+! Return DPTR bytes (at most 8) from the top of the stack in .fra,
+! then unwind the frame. The caller's code follows with RET.
+.ret2:
+	mov dptr,#2
+	sjmp .retn
+.ret4:
+	mov dptr,#4
+.retn:
+	mov r2,DPL
+	mov DPL,.spl
+	mov DPH,.sph
+	mov r0,#.fra
+1:
+	mov a,r2
+	jz 2f
+	movx a,@dptr
+	mov @r0,a
+	inc dptr
+	inc r0
+	dec r2
+	sjmp 1b
+2:
+	mov DPL,.lbl
+	mov DPH,.lbh
+	lcall .ld16		! saved LB
+	inc dptr
+	inc dptr		! past the saved SP
+	mov .spl,DPL
+	mov .sph,DPH
+	mov .lbl,r6
+	mov .lbh,r7
+	ret
+
+! Push DPTR bytes from .fra.
+.lfr2:
+	mov dptr,#2
+	sjmp .lfrn
+.lfr4:
+	mov dptr,#4
+.lfrn:
+	mov r2,DPL
+	clr c
+	mov a,.spl
+	subb a,r2
+	mov .spl,a
+	mov DPL,a
+	mov a,.sph
+	subb a,#0
+	mov .sph,a
+	mov DPH,a
+	mov r0,#.fra
+1:
+	mov a,r2
+	jz 2f
+	mov a,@r0
+	movx @dptr,a
+	inc dptr
+	inc r0
+	dec r2
+	sjmp 1b
+2:
+	ret
+
+! SP += DPTR.
+.asp:
+	mov a,.spl
+	add a,DPL
+	mov .spl,a
+	mov a,.sph
+	addc a,DPH
+	mov .sph,a
+	ret
+
+.lol:
+	lcall .lbadd
+.loe:
+	lcall .ld16
+	ljmp .push16
+
+.stl:
+	lcall .lbadd
+.ste:
+	mov r2,DPL
+	mov r3,DPH
+	lcall .pop16
+	mov DPL,r2
+	mov DPH,r3
+	ljmp .st16
+
+.ldl:
+	lcall .lbadd
+.lde:
+	lcall .ld32
+	ljmp .push32
+
+.sdl:
+	lcall .lbadd
+.sde:
+	mov r2,DPL
+	mov r3,DPH
+	lcall .pop32
+	mov DPL,r2
+	mov DPH,r3
+	ljmp .st32
+
+.lal:
+	lcall .lbadd
+	ljmp .pushd
+
+.lil:
+	lcall .lbadd
+	lcall .ld16
+	mov DPL,r6
+	mov DPH,r7
+	sjmp .loe
+
+.sil:
+	lcall .lbadd
+	lcall .ld16
+	mov DPL,r6
+	mov DPH,r7
+	sjmp .ste
+
+! Pop an address; DPTR := address + DPTR.
+.offset:
+	mov r2,DPL
+	mov r3,DPH
+	lcall .pop16
+	mov a,r6
+	add a,r2
+	mov DPL,a
+	mov a,r7
+	addc a,r3
+	mov DPH,a
+	ret
+
+.lof:
+	lcall .offset
+	sjmp .loe
+.ldf:
+	lcall .offset
+	sjmp .lde
+.stf:
+	lcall .offset
+	sjmp .ste
+.sdf:
+	lcall .offset
+	sjmp .sde
+
+.adp:
+	lcall .offset
+	ljmp .pushd
+
+.inl:
+	lcall .lbadd
+.ine:
+	mov r2,DPL
+	mov r3,DPH
+	lcall .ld16
+	mov a,r6
+	add a,#1
+	mov r6,a
+	mov a,r7
+	addc a,#0
+	mov r7,a
+	mov DPL,r2
+	mov DPH,r3
+	ljmp .st16
+
+.del:
+	lcall .lbadd
+.dee:
+	mov r2,DPL
+	mov r3,DPH
+	lcall .ld16
+	clr c
+	mov a,r6
+	subb a,#1
+	mov r6,a
+	mov a,r7
+	subb a,#0
+	mov r7,a
+	mov DPL,r2
+	mov DPH,r3
+	ljmp .st16
+
+.zrl:
+	lcall .lbadd
+.zre:
+	clr a
+	movx @dptr,a
+	inc dptr
+	movx @dptr,a
+	ret
+
+.inc:
+	lcall .pop16
+	mov a,r6
+	add a,#1
+	mov r6,a
+	mov a,r7
+	addc a,#0
+	mov r7,a
+	ljmp .push16
+
+.dec:
+	lcall .pop16
+	clr c
+	mov a,r6
+	subb a,#1
+	mov r6,a
+	mov a,r7
+	subb a,#0
+	mov r7,a
+	ljmp .push16
+
+.lor0:
+	mov r6,.lbl
+	mov r7,.lbh
+	ljmp .push16
+.lor1:
+	mov r6,.spl
+	mov r7,.sph
+	ljmp .push16
+.lor2:
+	mov r6,.hpl
+	mov r7,.hph
+	ljmp .push16
+
+.str0:
+	lcall .pop16
+	mov .lbl,r6
+	mov .lbh,r7
+	ret
+.str1:
+	lcall .pop16
+	mov .spl,r6
+	mov .sph,r7
+	ret
+! New heap pointer: below SP - 32, or trap EHEAP.
+.str2:
+	lcall .pop16
+	clr c
+	mov a,.spl
+	subb a,#32
+	mov r2,a
+	mov a,.sph
+	subb a,#0
+	mov r3,a
+	clr c
+	mov a,r6
+	subb a,r2
+	mov a,r7
+	subb a,r3
+	jc 1f
+	mov r6,#EHEAP
+	mov r7,#0
+	ljmp .trap
+1:
+	mov .hpl,r6
+	mov .hph,r7
+	ret
+
+! LB DPL static levels up; the static link is argument 0, at LB+4.
+.lexback:
+	mov r2,DPL
+	mov r6,.lbl
+	mov r7,.lbh
+1:
+	mov a,r2
+	jz 2f
+	mov a,r6
+	add a,#4
+	mov DPL,a
+	mov a,r7
+	addc a,#0
+	mov DPH,a
+	lcall .ld16
+	dec r2
+	sjmp 1b
+2:
+	ret
+
+.lxl:
+	lcall .lexback
+	ljmp .push16
+.lxa:
+	lcall .lexback
+	mov a,r6
+	add a,#4
+	mov r6,a
+	mov a,r7
+	addc a,#0
+	mov r7,a
+	ljmp .push16
+.lpb:
+	mov dptr,#4
+	ljmp .adp
+.dch:
+	lcall .popdptr
+	sjmp .loe
+
+! Call the procedure whose address is on the stack.
+.cai:
+	lcall .popdptr
+.calldptr:
+	clr a
+	jmp @a+dptr
+
+! Non-local goto; DPTR = descriptor (PC, SP, LB).
+.gto:
+	lcall .ld16
+	mov .t0,r6
+	mov .t1,r7
+	lcall .ld16
+	mov .spl,r6
+	mov .sph,r7
+	lcall .ld16
+	mov .lbl,r6
+	mov .lbh,r7
+	mov DPL,r6
+	mov DPH,r7
+	inc dptr
+	inc dptr
+	movx a,@dptr		! the target frame's hardware SP
+	mov HSP,a
+	mov DPL,.t0
+	mov DPH,.t1
+	clr a
+	jmp @a+dptr

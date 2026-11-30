@@ -3,7 +3,7 @@
 aslod \- ACK simple loader
 .SH SYNOPSIS
 .B aslod
-[\-h] [\-v] [\-r] [\-l limit] [\-p prefixfile] inputfile outputfile
+[\-h] [\-v] [\-r] [\-x] [\-l limit] [\-p prefixfile] inputfile outputfile
 .SH DESCRIPTION
 .I aslod
 converts an absolute ack.out file into a simple binary memory dump.
@@ -28,6 +28,11 @@ With
 aslod fails if the image (TEXT, ROM and DATA) would exceed
 .I limit
 bytes.
+.PP
+With
+.BR \-x ,
+the image is written as Intel HEX records from address 0 instead of as
+binary.
 .PP
 If a prefix file is specified, this is prepended to the output before writing.
 No changes to the output itself are made.

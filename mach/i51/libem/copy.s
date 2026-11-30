@@ -1,0 +1,244 @@
+#
+#include "i51.h"
+.sect .text
+.sect .rom
+.sect .data
+.sect .bss
+.sect .text
+! Block operations on xdata: loi/sti of any size, dup, exg, zer, blm.
+
+.define .xcopy, .loin, .loi2, .loi4, .stin, .sti2, .sti4
+.define .dupn, .dup2, .dup4, .exgn, .exg2, .exg4, .zern, .zer2, .zer4, .blm
+
+! Copy R2:R3 bytes from .t0:.t1 to .t2:.t3, lowest address first.
+.xcopy:
+	mov a,r2
+	orl a,r3
+	jz 3f
+	mov DPL,.t0
+	mov DPH,.t1
+	movx a,@dptr
+	mov BREG,a
+	inc dptr
+	mov .t0,DPL
+	mov .t1,DPH
+	mov DPL,.t2
+	mov DPH,.t3
+	mov a,BREG
+	movx @dptr,a
+	inc dptr
+	mov .t2,DPL
+	mov .t3,DPH
+	mov a,r2
+	jnz 1f
+	dec r3
+1:
+	dec r2
+	sjmp .xcopy
+3:
+	ret
+
+! SP -= R2:R3; .t2:.t3 := SP.
+.spsub:
+	clr c
+	mov a,.spl
+	subb a,r2
+	mov .spl,a
+	mov .t2,a
+	mov a,.sph
+	subb a,r3
+	mov .sph,a
+	mov .t3,a
+	ret
+
+.loi2:
+	mov dptr,#2
+	sjmp .loin
+.loi4:
+	mov dptr,#4
+! Pop an address, push the DPTR bytes there (1 byte: zero-extended word).
+.loin:
+	mov r2,DPL
+	mov r3,DPH
+	lcall .pop16
+	mov a,r3
+	jnz 1f
+	mov a,r2
+	cjne a,#1,1f
+	mov DPL,r6
+	mov DPH,r7
+	movx a,@dptr
+	mov r6,a
+	mov r7,#0
+	ljmp .push16
+1:
+	mov .t0,r6
+	mov .t1,r7
+	lcall .spsub
+	ljmp .xcopy
+
+.sti2:
+	mov dptr,#2
+	sjmp .stin
+.sti4:
+	mov dptr,#4
+! Pop an address, then store the DPTR bytes from the stack there.
+.stin:
+	mov r2,DPL
+	mov r3,DPH
+	lcall .pop16
+	mov .t2,r6
+	mov .t3,r7
+	mov a,r3
+	jnz 1f
+	mov a,r2
+	cjne a,#1,1f
+	lcall .pop16
+	mov DPL,.t2
+	mov DPH,.t3
+	mov a,r6
+	movx @dptr,a
+	ret
+1:
+	mov .t0,.spl
+	mov .t1,.sph
+	mov a,.spl
+	add a,r2
+	mov .spl,a
+	mov a,.sph
+	addc a,r3
+	mov .sph,a
+	ljmp .xcopy
+
+.dup2:
+	mov dptr,#2
+	sjmp .dupn
+.dup4:
+	mov dptr,#4
+.dupn:
+	mov r2,DPL
+	mov r3,DPH
+	mov .t0,.spl
+	mov .t1,.sph
+	lcall .spsub
+	ljmp .xcopy
+
+.exg2:
+	mov dptr,#2
+	sjmp .exgn
+.exg4:
+	mov dptr,#4
+! Exchange the top two groups of DPTR bytes (at most 255).
+.exgn:
+	mov r2,DPL
+	mov .t0,.spl
+	mov .t1,.sph
+	mov a,.spl
+	add a,r2
+	mov .t2,a
+	mov a,.sph
+	addc a,#0
+	mov .t3,a
+1:
+	mov a,r2
+	jz 2f
+	mov DPL,.t0
+	mov DPH,.t1
+	movx a,@dptr
+	mov r4,a
+	mov DPL,.t2
+	mov DPH,.t3
+	movx a,@dptr
+	mov r5,a
+	mov a,r4
+	movx @dptr,a
+	inc dptr
+	mov .t2,DPL
+	mov .t3,DPH
+	mov DPL,.t0
+	mov DPH,.t1
+	mov a,r5
+	movx @dptr,a
+	inc dptr
+	mov .t0,DPL
+	mov .t1,DPH
+	dec r2
+	sjmp 1b
+2:
+	ret
+
+.zer2:
+	mov dptr,#2
+	sjmp .zern
+.zer4:
+	mov dptr,#4
+! Push DPTR zero bytes.
+.zern:
+	mov r2,DPL
+	mov r3,DPH
+	lcall .spsub
+	mov DPL,.t2
+	mov DPH,.t3
+1:
+	mov a,r2
+	orl a,r3
+	jz 2f
+	clr a
+	movx @dptr,a
+	inc dptr
+	mov a,r2
+	jnz 3f
+	dec r3
+3:
+	dec r2
+	sjmp 1b
+2:
+	ret
+
+! Pop destination, pop source, move DPTR bytes; the areas may overlap.
+.blm:
+	mov r2,DPL
+	mov r3,DPH
+	lcall .pop16
+	mov .t2,r6
+	mov .t3,r7
+	lcall .pop16
+	mov .t0,r6
+	mov .t1,r7
+	clr c
+	mov a,.t0
+	subb a,.t2
+	mov a,.t1
+	subb a,.t3
+	jnc 1f			! source >= destination: forwards
+	! Backwards: copy byte n-1 first.
+2:
+	mov a,r2
+	orl a,r3
+	jz 4f
+	mov a,r2
+	jnz 3f
+	dec r3
+3:
+	dec r2
+	mov a,.t0
+	add a,r2
+	mov DPL,a
+	mov a,.t1
+	addc a,r3
+	mov DPH,a
+	movx a,@dptr
+	mov BREG,a
+	mov a,.t2
+	add a,r2
+	mov DPL,a
+	mov a,.t3
+	addc a,r3
+	mov DPH,a
+	mov a,BREG
+	movx @dptr,a
+	sjmp 2b
+4:
+	ret
+1:
+	ljmp .xcopy

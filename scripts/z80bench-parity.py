@@ -24,7 +24,8 @@ import sys
 import tempfile
 from pathlib import Path
 
-COLUMNS = ("ack-8080", "ack-z80", "sdcc-z80", "em22-vm", "stc12-emu8051", "stc15-emu8051", "stc12-ucsim")
+COLUMNS = ("ack-8080", "ack-z80", "sdcc-z80", "em22-vm", "stc12-emu8051", "stc15-emu8051",
+           "stc12-native", "stc15-native", "stc12-ucsim")
 ROM_SIZE = 0x8000
 INPUT_BYTE = 0x5A
 TICK_BUDGET = 400_000_000
@@ -238,6 +239,19 @@ def main():
                         work15 = build_stc12_vm(root, vm_img, tmp, "stc15")
                         traces["stc15-emu8051"] = trace_emu8051(args.emu8051_run.resolve(),
                                                                 work15, "stc15")
+                    if args.emu8051_run:
+                        # Native 8051 code from mach/i51 (I51-PLAN M3).
+                        for plat, part in (("stc12", "0"), ("stc15", "1")):
+                            hexf = tmp / f"{name}.{plat}.ihx"
+                            run([str(args.ack), f"-m{plat}", "-O", "-o", str(hexf), str(src)],
+                                cwd=tmp)
+                            out = subprocess.run([str(args.emu8051_run.resolve()), "-p", part,
+                                                  str(hexf)],
+                                                 input=bytes([INPUT_BYTE]) * 64,
+                                                 capture_output=True, timeout=600, check=False)
+                            if out.returncode != 0:
+                                raise RuntimeError(f"{plat} native: " + out.stderr.decode(errors="replace"))
+                            traces[f"{plat}-native"] = stc12_result(out.stdout, f"{plat} native")
                     if args.ucsim:
                         traces["stc12-ucsim"] = trace_ucsim(args.ucsim.resolve(),
                                                             args.ucsim_model, work)

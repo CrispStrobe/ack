@@ -1,5 +1,6 @@
 /* One source for three builds: ACK z80bench, ACK em22 (run by util/emvm),
- * and SDCC -mz80. On em22 the port is the console: output is fd 1, and
+ * the mach/i51 platforms, and SDCC -mz80. On em22 and i51 the port is the
+ * console: output is fd 1, and
  * input is read from fd 0. */
 #if defined(__SDCC)
 __sfr __at 0x00 port0;
@@ -7,7 +8,7 @@ static unsigned char shadow;
 #define OUT(v) (shadow = (unsigned char)(v), port0 = shadow)
 #define IN() (port0)
 #define LATCH() (shadow)
-#elif defined(__em22)
+#elif defined(__em22) || defined(__i51)
 #include <unistd.h>
 static unsigned char shadow;
 static unsigned char em_in(void)

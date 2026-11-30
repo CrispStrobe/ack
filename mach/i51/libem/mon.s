@@ -1,0 +1,147 @@
+#
+#include "i51.h"
+.sect .text
+.sect .rom
+.sect .data
+.sect .bss
+.sect .text
+! Monitor calls (EM mon), as in util/emvm: exit, read, write on the
+! console, and the few others the language runtimes make. The platform
+! provides .putc (A), .getc (-> A) and .exit (A = status).
+
+.define .mon
+
+.mon:
+	lcall .pop16
+	mov a,r6
+	cjne a,#1,1f
+	lcall .pop16		! exit(status)
+	mov a,r6
+	ljmp .exit
+1:
+	cjne a,#4,2f
+	ljmp .mwrite
+2:
+	cjne a,#3,3f
+	ljmp .mread
+3:
+	cjne a,#6,4f
+	lcall .pop16		! close(fd): fine
+	sjmp .ok
+4:
+	cjne a,#20,5f
+	mov r6,#1		! getpid()
+	mov r7,#0
+	lcall .push16
+	sjmp .ok
+5:
+	cjne a,#54,6f
+	lcall .pop16		! ioctl(fd, request, arg): ENOTTY
+	lcall .pop16
+	lcall .pop16
+	mov r6,#25
+	mov r7,#0
+	lcall .push16
+	ljmp .push16
+6:
+	cjne a,#48,7f
+	lcall .pop16		! sigtrp(trap, signal): no signals
+	lcall .pop16
+	mov r6,#0xfe
+	mov r7,#0xff
+	lcall .push16
+	sjmp .ok
+7:
+	cjne a,#35,8f
+	lcall .popdptr		! ftime(timeb *): time 0
+	mov r2,#10
+	clr a
+9:
+	movx @dptr,a
+	inc dptr
+	djnz r2,9b
+	sjmp .ok
+8:
+	mov r6,#EBADMON
+	mov r7,#0
+	ljmp .trap
+
+.ok:
+	mov r6,#0
+	mov r7,#0
+	ljmp .push16
+
+! write(fd, buf, n): fd 1 and 2 go to .putc.
+.mwrite:
+	lcall .pop16		! fd (not checked further)
+	lcall .pop16
+	mov .t0,r6		! buf
+	mov .t1,r7
+	lcall .pop16
+	mov .t2,r6		! n
+	mov .t3,r7
+	mov .t4,r6
+	mov .t5,r7
+1:
+	mov a,.t4
+	orl a,.t5
+	jz 2f
+	mov DPL,.t0
+	mov DPH,.t1
+	movx a,@dptr
+	inc dptr
+	mov .t0,DPL
+	mov .t1,DPH
+	lcall .putc
+	mov a,.t4
+	jnz 3f
+	dec .t5
+3:
+	dec .t4
+	sjmp 1b
+2:
+	mov r6,.t2
+	mov r7,.t3
+	lcall .push16
+	sjmp .ok
+
+! read(fd, buf, n): up to n bytes from .getc, ending after a newline.
+.mread:
+	lcall .pop16
+	lcall .pop16
+	mov .t0,r6
+	mov .t1,r7
+	lcall .pop16
+	mov .t4,r6		! remaining
+	mov .t5,r7
+	mov .t2,#0		! count
+	mov .t3,#0
+1:
+	mov a,.t4
+	orl a,.t5
+	jz 2f
+	lcall .getc
+	mov DPL,.t0
+	mov DPH,.t1
+	movx @dptr,a
+	inc dptr
+	mov .t0,DPL
+	mov .t1,DPH
+	mov r2,a
+	inc .t2
+	mov a,.t2
+	jnz 4f
+	inc .t3
+4:
+	mov a,.t4
+	jnz 3f
+	dec .t5
+3:
+	dec .t4
+	mov a,r2
+	cjne a,#10,1b
+2:
+	mov r6,.t2
+	mov r7,.t3
+	lcall .push16
+	sjmp .ok
