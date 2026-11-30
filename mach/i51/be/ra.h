@@ -1292,7 +1292,11 @@ static int ra_mnem(struct e_instr* p)
 	}
 
 	if (op == op_lin || op == op_lni || op == op_nop || op == op_fil)
+	{
+		if (debug_lines)
+			line_info(p); /* -Gline (M5.2): labels on this path too */
 		return 1; /* no code, and no effect on the call state below */
+	}
 	if (op != op_asp && op != op_lfr)
 		ra_skip_asp = ra_result67 = 0;
 	if (op != op_asp)

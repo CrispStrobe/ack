@@ -6,7 +6,9 @@ it may write, following its code through branches, jumps and calls into
 other routines. Conservative: a write on any path counts, and a POP
 counts as a write even where a PUSH saved the value first.
 
-    i51-clobbers.py [--check FILE] mach/i51/libem/*.s
+    i51-clobbers.py [--check FILE] mach/i51/libem/i51.h mach/i51/libem/*.s
+
+(i51.h first: its equates name the runtime state, .t0 .. .tf, .sp, ...)
 
 Without --check it prints the table; with it, it compares the table with
 FILE (mach/i51/libem/CLOBBERS) and fails if they differ, so the table
