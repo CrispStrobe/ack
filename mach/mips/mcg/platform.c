@@ -127,9 +127,11 @@ struct hop* platform_prologue(void)
     }
     else
     {
-        hop_add_insel(hop, "li at, %d", -(spoffset + 8));
+        int alloc = (spoffset + 8 + 15) & ~15;
+
+        hop_add_insel(hop, "li at, %d", -alloc);
         hop_add_insel(hop, "addu sp, sp, at");
-        hop_add_insel(hop, "li r2, %d", spoffset);
+        hop_add_insel(hop, "li r2, %d", alloc - 8);
         hop_add_insel(hop, "addu r2, sp, r2");
         hop_add_insel(hop, "sw fp, 0(r2)");
         hop_add_insel(hop, "sw ra, 4(r2)");
