@@ -52,7 +52,51 @@ limits. It does not add complete C99 scanning, locale extensions, a new
 integer overflow contract, or a release/version tag. Broader A4 integer work
 and the other open roadmap lanes remain separate.
 
+Explicit widths are accumulated in the widest supported unsigned integer
+counter (`unsigned long long` where available, otherwise `unsigned long`).
+An explicit width larger than that type can represent saturates at its maximum
+instead of wrapping to a small number. An omitted integer width is unrestricted
+by that counter. As with other scanning, a `%n` destination must be able to
+represent the consumed count.
+
+Incomplete hexadecimal input items, such as `0xZ`, consume the `0x` prefix
+and fail the conversion while leaving `Z` unread. A width of one instead
+completes the initial zero and leaves `x` unread. This follows the input-item
+and matching-failure rules in [WG14 N1570, section 7.21.6.2](https://www.open-std.org/jtc1/sc22/wg14/www/docs/n1570.pdf).
+The string wrapper also returns bytes as unsigned values, so an input byte
+`0xff` cannot be confused with EOF.
+
+## Implementation checkpoint
+
+The [collector](../lang/cem/libcc.ansi/core/scanf/doscan.c) uses a separate
+integer buffer bounded by the widest type's bit count plus sign/terminator
+space. It leaves the floating buffer unchanged. The
+[regression](../tests/inttypes/scanf-fields.c) includes string and real-file
+routes, exact-width controls, suppressed oversized integers, high input bytes,
+and a generated 70,000-zero field with `%ln`.
+
+The [native runner](../tests/inttypes/check-native.py) now compiles the actual
+production string/file wrappers and integer conversion routines, with renamed
+symbols for the host ABI. It checks both enabled/disabled long-long support
+and enabled/disabled floating scanning. A compiled size probe verifies the
+actual native ABI, including the separate Linux `-m32` invocation. Each
+configuration requires exact output: 1,324 field checks with long long or
+1,288 without it, plus the existing modifier fixture and header controls.
+
+The [target gate](../scripts/check-c-runtime.sh) adds this fixture to the
+linux386/linux68k execution matrix at both optimization settings and compiles
+it under the actual msdos86/cpm type models. The latter cells are compile-only.
+Linux 64-bit/32-bit and macOS native scanner gates run with ASan and UBSan;
+Windows still validates target libc through its full compiler build.
+
 ## Evidence
 
 Implementation checkpoints and qualification receipts will be linked here as
 they are completed. An unchecked or pending result is not a pass.
+
+Local LP64 native checks currently pass in all four long-long/floating feature
+configurations. A minimized baseline control returns `value=0`, `count=512`,
+and next character `0` for 600 zeroes followed by `1Z`; the required result is
+`value=1`, `count=601`, and `Z`. Full before/after receipts and remote results
+are being collected. The local full build could not initialize the nested
+Bubblewrap sandbox in this environment; no sandbox policy was disabled.

@@ -31,7 +31,7 @@ for platform in linux386 linux68k; do
         fi
         directory="$output/$platform/$optimization"
         mkdir -p "$directory"
-        for fixture in cuf64/cuf64 cuf64/decimal-rounding cuf64/ieee-specials printf/printf-ll inttypes/inttypes inttypes/conversions inttypes/scanf; do
+        for fixture in cuf64/cuf64 cuf64/decimal-rounding cuf64/ieee-specials printf/printf-ll inttypes/inttypes inttypes/conversions inttypes/scanf inttypes/scanf-fields; do
             name=${fixture##*/}
             binary="$directory/$name"
             echo "Checking $fixture on $platform ($optimization)"
@@ -44,8 +44,13 @@ for platform in linux386 linux68k; do
                 failed=1
                 continue
             fi
-            if timeout 30s "$emulator" "$binary" 2>&1 | tee "$binary.run.log"; then
+            if (cd "$directory" && timeout 30s "$emulator" "$binary") 2>&1 | tee "$binary.run.log"; then
                 echo "PASS: $fixture on $platform ($optimization)"
+                if [ "$fixture" = inttypes/scanf-fields ] && ! printf '%s\n' \
+                    'ACK integer scanf fields: 1324 checks passed' | cmp -s - "$binary.run.log"; then
+                    echo "FAIL: unexpected integer scanner output on $platform ($optimization)"
+                    failed=1
+                fi
             else
                 echo "FAIL: execution or timeout for $fixture on $platform ($optimization)"
                 failed=1
@@ -79,6 +84,19 @@ for platform in linux386 linux68k msdos86 cpm; do
             -o "$directory/limits.o" "$source_root/tests/inttypes/limits.c") >"$directory/limits.compile.log" 2>&1; then
         cat "$directory/limits.compile.log"
         echo "FAIL: integer limit headers on $platform"
+        failed=1
+    fi
+done
+
+# Compile the new scanner fixture under the actual 16-bit/no-long-long type
+# models too. These are object controls, not DOS/CP/M guest execution claims.
+for platform in msdos86 cpm; do
+    directory="$output/$platform/headers"
+    if ! (cd "$directory"
+          timeout 60s "$ACK" -m"$platform" -ansi -c \
+            -o "$directory/scanf-fields.o" "$source_root/tests/inttypes/scanf-fields.c") >"$directory/scanf-fields.compile.log" 2>&1; then
+        cat "$directory/scanf-fields.compile.log"
+        echo "FAIL: integer scanner fixture on $platform"
         failed=1
     fi
 done
