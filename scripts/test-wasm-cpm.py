@@ -185,7 +185,8 @@ async def browser_suite(args, case_file):
     thread = threading.Thread(target=server.serve_forever, daemon=True)
     thread.start()
     origin = "http://127.0.0.1:" + str(server.server_port)
-    observation = {"requests": [], "externalRequests": [], "console": [], "pageErrors": [], "workers": []}
+    observation = {"requests": [], "blobModuleImports": [], "externalRequests": [],
+                   "console": [], "pageErrors": [], "workers": []}
     try:
         async with async_playwright() as playwright:
             options = {"headless": True}
@@ -201,7 +202,13 @@ async def browser_suite(args, case_file):
 
                 async def only_local(route):
                     url = route.request.url
-                    if not url.startswith(origin + "/"):
+                    if url.startswith("blob:" + origin + "/"):
+                        # The runner imports its SHA-256-verified ES module
+                        # bytes through an origin-bound Blob URL. WebKit routes
+                        # that local import; it is not an external HTTP fetch.
+                        observation["blobModuleImports"].append(url)
+                        await route.continue_()
+                    elif not url.startswith(origin + "/"):
                         observation["externalRequests"].append(url)
                         await route.abort()
                     else:
