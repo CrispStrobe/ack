@@ -102,6 +102,31 @@ for fixture in zero-long zero-double; do
     done
 done
 
+# Linux stat must agree with the kernel's target-specific struct layout.
+for platform in linux386 linux68k; do
+    case "$platform" in
+        linux386) emulator=qemu-i386 ;;
+        linux68k) emulator=qemu-m68k ;;
+    esac
+    directory="$output/$platform/stat"
+    mkdir -p "$directory"
+    binary="$directory/stat"
+    if ! timeout 60s "$ACK" -m"$platform" -ansi \
+            -o "$binary" tests/stat/stat.c >"$binary.compile.log" 2>&1; then
+        cat "$binary.compile.log"
+        echo "FAIL: compile stat on $platform"
+        failed=1
+    elif ! timeout 30s "$emulator" "$binary" >"$binary.run.log" 2>&1; then
+        cat "$binary.run.log"
+        echo "FAIL: stat runtime on $platform"
+        failed=1
+    elif ! grep -qx 'stat ok' "$binary.run.log"; then
+        cat "$binary.run.log"
+        echo "FAIL: stat output on $platform"
+        failed=1
+    fi
+done
+
 # A large MIPS frame must be addressable at runtime, not just compile.
 directory="$output/linuxmips/large-frame"
 mkdir -p "$directory"
