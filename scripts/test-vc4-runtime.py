@@ -7,9 +7,11 @@ instruction outside its explicitly implemented subset. All helpers execute
 from an ACK-linked image at a nonzero load address, testing PIC pointer use.
 """
 import argparse
+import ast
 import hashlib
 import json
 from pathlib import Path
+import re
 import struct
 import subprocess
 
@@ -97,7 +99,9 @@ class Machine:
         operations = {
             0: lambda: b, 2: lambda: a + b, 3: lambda: a & ~b,
             4: lambda: a * b, 5: lambda: a ^ b, 6: lambda: a - b,
-            7: lambda: a & b, 8: lambda: ~b, 11: lambda: b - a,
+            7: lambda: a & b, 8: lambda: ~b,
+            9: lambda: (a >> (b & 31)) | (a << ((-b) & 31)),
+            11: lambda: b - a,
             13: lambda: a | b, 16: lambda: a | (1 << (b & 31)),
             18: lambda: a & ~(1 << (b & 31)),
             19: lambda: a + (b << 1), 21: lambda: a + (b << 2),
@@ -270,7 +274,8 @@ observed_handler: .data4 -1
 ''')
     execute([ack, '-mrpi', '-c', '-o', out / 'harness.o', harness])
     helpers = ['.trap', '.set', '.inn', '.and', '.ior', '.xor', '.com', '.cms',
-               '.aar4stack', '.lar4stack', '.sar4stack', '.los', '.sts', '.bls']
+               '.aar4stack', '.lar4stack', '.sar4stack', '.los', '.sts', '.bls',
+               '.dus', '.exg', '.zer', '.rck4']
     command = [staging / 'lib/ack/em_led', '-a0:2', '-a1:4', '-a2:4', '-a3:4']
     for name in helpers:
         command.extend(['-u', name])
@@ -326,6 +331,23 @@ observed_handler: .data4 -1
         check(m.r[25] == m.STACK + 4, 'COM stack effect')
         check(m.memory[m.r[25]:m.r[25] + size] == bytes(x ^ 255 for x in a), 'COM result')
         passed('com-' + str(size), m)
+
+        for helper in ('.dus', '.exg', '.zer'):
+            m = Machine(image, symbols)
+            m.stack([size])
+            m.memory[m.STACK + 4:m.STACK + 4 + size * 2] = a + b
+            m.run(helper)
+            if helper == '.dus':
+                check(m.r[25] == m.STACK + 4 - size, 'DUS stack effect')
+                expected = a + a
+            elif helper == '.exg':
+                check(m.r[25] == m.STACK + 4, 'EXG stack effect')
+                expected = b + a
+            else:
+                check(m.r[25] == m.STACK + 4 - size, 'ZER stack effect')
+                expected = bytes(size)
+            check(m.memory[m.r[25]:m.r[25] + len(expected)] == expected, helper + ' bytes')
+            passed(helper[1:] + '-' + str(size), m)
 
     for size in (1, 2, 4, 8, 12, 20):
         for index in (-3, 0, 4):
@@ -415,13 +437,32 @@ observed_handler: .data4 -1
             check(m.read(m.symbols['observed_trap']) == trap, 'bounds trap dispatch')
             passed(f'bounds-{helper}-{index}', m)
 
+    for lower, upper in ((-100, 100), (-100, -10), (-2147483648, 2147483647)):
+        for value in (lower - 1, lower, upper, upper + 1):
+            if not -2147483648 <= value <= 2147483647:
+                continue
+            for masked in (False, True):
+                m = Machine(image, symbols)
+                m.stack([0x2000, value])
+                m.write(m.BASE + 0x2000, lower)
+                m.write(m.BASE + 0x2004, upper)
+                m.write(m.symbols['.trppc'], symbols['test_handler'])
+                m.write(m.symbols['.ignmask'], 2 if masked else 0)
+                m.run('.rck4')
+                trapped = not masked and not lower <= value <= upper
+                check(m.read(m.symbols['observed_trap']) == (1 if trapped else MASK), 'RCK trap')
+                check(m.r[25] == m.STACK + 4 and m.read(m.r[25]) == value & MASK, 'RCK preserved operand')
+                passed(f'rck-{lower}-{upper}-{value}-{masked}', m)
+
     # Exercise the frontend-independent EM -> native path, including stack
     # effects that cannot be checked by calling a helper directly.
     abi_cases = [('sig', 0), ('lim', 1289), ('cai', 42), ('frame', 0),
                  ('load12', 33), ('array', 9), ('trap', 73), ('sp', 99),
                  ('dynlar', 9), ('dynsar', 123456), ('dynlar12', 33),
                  ('dynsar12', 333), ('set', 1), ('load12ind', 33),
-                 ('set8', 1), ('cms8', 0)]
+                 ('set8', 1), ('cms8', 0), ('dup8', 11), ('zer32', 0),
+                 ('lxl2', 0x3000), ('lxa2', 0x3008), ('rotate', 0x78123456),
+                 ('ldf8', 11), ('sdf8', 222)]
     for opt in (0, 1):
         obj, linked = out / f'abi-O{opt}.o', out / f'abi-O{opt}.out'
         execute([ack, '-mrpi', f'-O{opt}', '-c', '-o', obj, ROOT / 'tests/vc4/runtime-abi.e'])
@@ -440,10 +481,74 @@ observed_handler: .data4 -1
                 m.stack([0x3000])
                 for i, value in enumerate((11, 22, 33)):
                     m.write(m.BASE + 0x3000 + i * 4, value)
+            if name in ('lxl2', 'lxa2'):
+                m.stack([0x2000])
+                m.write(m.BASE + 0x2008, 0x3000)
             m.run('_probe_' + name)
             check(m.r[0] == expected, f'EM {name}: result {m.r[0]}, expected {expected}')
             check(m.r[25] == m.STACK and m.r[24] == 0x62000, 'EM frame/stack restoration: ' + name)
             passed(f'EM-{name}-O{opt}', m)
+
+    # Existing ACK fixtures supply independent assertions for larger language
+    # constructs. Interpose only fail/finished, retaining the actual emitted
+    # instructions and language startup. Hardware boot/UART is not executed.
+    harness_text = '''.sect .text; .sect .rom; .sect .data; .sect .bss
+.sect .text
+.define _fail, _finished
+_fail:
+    ld r0, (sp)
+    st r0, failed
+    b lr
+_finished:
+    mov r0, #1
+    st r0, finished
+    mov r0, #0
+    b __exit
+.sect .data
+.define failed, finished
+failed: .data4 0
+finished: .data4 0
+'''
+    for kind in ('core', 'language'):
+        path = out / (kind + '-harness.s')
+        text = harness_text
+        if kind == 'core':
+            text += '''.sect .text
+.define __exit
+__exit: b lr
+.sect .data
+.define .ignmask, .trppc
+.ignmask: .data4 0
+.trppc: .data4 0
+'''
+        path.write_text(text)
+        execute([ack, '-mrpi', '-c', '-o', out / (kind + '-harness.o'), path])
+    upstream = [f'tests/plat/core/{name},e,.e' for name in
+                ('aar', 'lar', 'sar', 'dup', 'exg', 'and', 'ior', 'xor',
+                 'andv', 'iorv', 'xorv', 'rck', 'rotate')]
+    upstream += ['tests/plat/core/pascalsets,p,.p', 'tests/plat/m2/NestProc,mod,.mod',
+                 'tests/plat/m2/Set100,mod,.mod', 'tests/plat/bugs/bug-22-inn,mod,.mod']
+    for source in upstream:
+        name, language, _ = Path(source).name.split(',')
+        for opt in (0, 1):
+            obj, linked = out / f'upstream-{name}-O{opt}.o', out / f'upstream-{name}-O{opt}.out'
+            if language == 'e':
+                execute([ack, '-mrpi', f'-O{opt}', '-c', '-o', obj, ROOT / source])
+                execute([staging / 'lib/ack/em_led', '-a0:2', '-a1:4', '-a2:4', '-a3:4',
+                         '-o', linked, obj, out / 'core-harness.o', staging / 'share/ack/rpi/libem.a'])
+            else:
+                execute([ack, '-mrpi', f'-O{opt}', '-c.out', '-I' + str(ROOT / 'tests/plat/lib'),
+                         '-o', linked, ROOT / source, out / 'language-harness.o'])
+            upstream_image, upstream_symbols = read_image(linked)
+            m = Machine(upstream_image, upstream_symbols)
+            m.r[24] = 0x62000
+            m.stack([0, 0, 0])
+            m.run('__m_a_i_n', limit=1000000)
+            check(m.exit_status == 0 and m.read(m.symbols['finished']) == 1,
+                  'upstream fixture did not finish: ' + source)
+            check(m.read(m.symbols['failed']) == 0,
+                  'upstream assertion failed: ' + source + ':' + str(m.read(m.symbols['failed'])))
+            passed(f'upstream-{name}-O{opt}', m)
 
     links = []
     for language, suffix in (('pascal', 'p'), ('modula2', 'mod')):
@@ -455,6 +560,24 @@ observed_handler: .data4 -1
                 links.append({'language': language, 'fixture': fixture, 'optimization': opt,
                               'bytes': target.stat().st_size,
                               'sha256': hashlib.sha256(target.read_bytes()).hexdigest()})
+    # Keep the existing complete core/bugs/M2 compile-link inventory as a
+    # separate result: it is broader than the focused execution subset above.
+    definition = (ROOT / 'tests/plat/build.py').read_text()
+    sets = ast.literal_eval(re.search(r'^allsets = (\{.*?^\})', definition, re.M | re.S).group(1))
+    testlib = out / 'plat-test.o'
+    execute([ack, '-mrpi', '-O', '-c', '-o', testlib, ROOT / 'tests/plat/lib/test.c'])
+    plat_links, plat_sources = [], []
+    for group in ('core', 'bugs', 'm2'):
+        for entry in sets[group]:
+            path, language, *flags = entry.split(',')
+            source = ROOT / entry if (ROOT / entry).exists() else ROOT / path
+            target = out / f'plat-{group}-{Path(path).name}.bin'
+            execute([ack, '-mrpi', '-O', *flags[:-1], '-I' + str(ROOT / 'tests/plat/lib'),
+                     '-.' + language, '-o', target, source, testlib])
+            plat_sources.append(source.relative_to(ROOT).as_posix())
+            plat_links.append({'fixture': group + '/' + Path(path).name, 'language': language,
+                               'flags': ['-O', *flags[:-1]], 'bytes': target.stat().st_size,
+                               'sha256': hashlib.sha256(target.read_bytes()).hexdigest()})
     baseline = []
     if args.baseline_staging:
         baseline_ack = args.baseline_staging.resolve() / 'bin/ack'
@@ -471,7 +594,9 @@ observed_handler: .data4 -1
                     baseline.append({'language': language, 'fixture': fixture, 'optimization': opt,
                                      'returncode': result.returncode, 'stderr': result.stderr,
                                      'stdout': result.stdout})
-    sources = ['mach/vc4/ncg/table', 'scripts/test-vc4-runtime.py', 'tests/vc4/runtime-abi.e']
+    sources = ['mach/vc4/ncg/table', 'scripts/test-vc4-runtime.py', 'tests/vc4/runtime-abi.e',
+               'tests/plat/build.py', 'tests/plat/lib/test.c', 'tests/plat/lib/test.h',
+               'tests/plat/lib/Test.def'] + upstream + plat_sources
     sources += [p.relative_to(ROOT).as_posix() for p in (ROOT / 'mach/vc4/libem').glob('*.s')]
     report = {'schemaVersion': 1, 'scope': 'linked VC4 scalar helper instruction model and native links; no hardware claim',
               'revision': execute(['git', 'rev-parse', 'HEAD']).stdout.strip(),
@@ -479,9 +604,11 @@ observed_handler: .data4 -1
               'compilerSha256': hashlib.sha256(ack.read_bytes()).hexdigest(),
               'runtimeSha256': hashlib.sha256((staging / 'share/ack/rpi/libem.a').read_bytes()).hexdigest(),
               'helperImageSha256': hashlib.sha256((out / 'helpers.out').read_bytes()).hexdigest(),
-              'checks': checks, 'links': links, 'baselineLinkFailures': baseline, 'passed': True}
+              'checks': checks, 'links': links, 'platLinks': plat_links,
+              'baselineLinkFailures': baseline, 'passed': True}
     (out / 'qualification.json').write_text(json.dumps(report, indent=2) + '\n')
-    print(json.dumps({'passed': True, 'instructionChecks': len(checks), 'nativeLinks': len(links)}))
+    print(json.dumps({'passed': True, 'instructionChecks': len(checks),
+                      'nativeLinks': len(links), 'platLinks': len(plat_links)}))
 
 
 if __name__ == '__main__':

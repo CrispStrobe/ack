@@ -193,3 +193,51 @@ _array
  tne
  ret 4
  end
+ exp $probe_dup8
+ exp $probe_zer32
+ exp $probe_lxl2
+ exp $probe_lxa2
+ exp $probe_rotate
+ pro $probe_dup8,0
+ lae _data
+ loi 8
+ dup 8
+ ret 4
+ end
+ pro $probe_zer32,0
+ zer 32
+ ret 4
+ end
+ pro $probe_lxl2,0
+ lxl 2
+ ret 4
+ end
+ pro $probe_lxa2,0
+ lxa 2
+ ret 4
+ end
+ pro $probe_rotate,0
+ loc 305419896
+ loc 8
+ rol 4
+ loc 16
+ ror 4
+ ret 4
+ end
+ exp $probe_ldf8
+ exp $probe_sdf8
+ pro $probe_ldf8,0
+ lae _data
+ ldf 0
+ ret 4
+ end
+ pro $probe_sdf8,0
+ loc 222
+ loc 111
+ lae _data
+ sdf 0
+ lae _data
+ adp 4
+ loi 4
+ ret 4
+ end

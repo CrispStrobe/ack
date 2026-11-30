@@ -155,6 +155,7 @@ INSTRUCTIONS
 	push          GPR0+GPR6+GPR16+GPRFP+GPRLR:ro.
 	push          GPR0+GPR6+GPR16+GPRFP:ro, GPRLR:ro.
 	rsb           GPR:rw, GPR+CONST:ro.
+	ror           GPR:rw, GPR+CONST:ro.
 	sub           GPR:wo, GPR:ro, CONST+GPR:ro.
 	sub           GPR:rw, GPR+CONST:ro.
 	st            GPR:ro, GPRINC:rw.
@@ -271,7 +272,7 @@ PATTERNS
 
 	pat dup $1==(2*QUAD)              /* Duplicate word pair on top of stack */
 		with ANY ANY
-			yields %1 %2 %1 %2
+			yields %2 %1 %2 %1
 
 	pat exg $1<=QUAD                  /* Exchange top two words on stack */
 		with ANY ANY
@@ -280,6 +281,25 @@ PATTERNS
 	pat exg $1==(2*QUAD)              /* Exchange top two word pairs on stack */
 		with ANY ANY ANY ANY
 			yields %2 %1 %4 %3
+
+	pat dup defined($1) && $1>(2*QUAD)
+		leaving
+			loc $1
+			cal ".dus"
+
+	pat dus
+		leaving
+			cal ".dus"
+
+	pat exg defined($1) && $1>(2*QUAD)
+		leaving
+			loc $1
+			cal ".exg"
+
+	pat zer
+		leaving
+			loc $1
+			cal ".zer"
 
 	pat stl lol $1==$2                 /* Store then load local */
 		leaving
@@ -479,7 +499,7 @@ PATTERNS
 				add %a, GP
 				ld %b, {GPROFFSET, %a, $1+4}
 				ld %a, {GPROFFSET, %a, $1+0}
-			yields %a %b
+			yields %b %a
 
 	pat stf                            /* Store word offsetted */
 		leaving
@@ -488,11 +508,11 @@ PATTERNS
 
 	pat sdf                            /* Store double offsetted */
 		with GPR GPR GPR
-			uses reusing %3, REG=%3
+			uses reusing %1, REG=%1
 			gen
 				add %a, GP
-				st %1, {GPROFFSET, %a, $1+0}
-				st %2, {GPROFFSET, %a, $1+4}
+				st %2, {GPROFFSET, %a, $1+0}
+				st %3, {GPROFFSET, %a, $1+4}
 
 
 			
@@ -952,6 +972,18 @@ PATTERNS
 				lsr %2, %1
 			yields %a
 
+	pat ror $1==QUAD
+		with GPR+CONST GPR
+			uses reusing %2, REG=%2
+			gen
+				ror %a, %1
+			yields %a
+
+	pat rol $1==QUAD
+		leaving
+			ngi QUAD
+			ror QUAD
+
 
 
 /* Special arithmetic */
@@ -1383,15 +1415,26 @@ PATTERNS
 	pat rtt                            /* Return from trap */
 		leaving
 			ret 0
+
+	pat rck $1==QUAD
+		with STACK
+			kills ALL
+			gen
+				bl {LABEL, ".rck4"}
 			
 	pat lxl $1==0                      /* Load FP */
 		leaving
 			lor 0
 		
-	pat lxl $1==1                      /* Load caller's FP */
+	pat lxl $1==1                      /* Lexical parent's LB: static link */
 		leaving
-			lxl 0
-			dch
+			lol EM_BSIZE
+
+	pat lxl $1>1
+		leaving
+			loc $1
+			cal ".lxl"
+			lfr QUAD
 			
 	pat dch                            /* FP -> caller FP */
 		with GPR
