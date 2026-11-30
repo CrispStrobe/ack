@@ -2,6 +2,7 @@ from build.ab import targetof, filenameof, filenamesof
 from build.toolchain import Toolchain
 from build.c import cfile, clibrary, cprogram
 from build.utils import collectattrs
+import os
 from os.path import *
 
 
@@ -14,6 +15,25 @@ class AckToolchain(Toolchain):
         "ACKDIR=$(INSDIR) $(INSDIR)/bin/ack -m$[plat] -.$[lang] -o $[outs[0]] $[ins] $(ACKLDFLAGS) $[ldflags]"
     ]
     AR = ["$(INSDIR)/bin/aal qc $[outs] $[ins]"]
+    if os.name == "nt":
+        # Keep each native invocation below the Windows process argument limit.
+        AR = ["""archive="$[outs[0]]"
+temporary="$archive.tmp"
+rm -f "$temporary"
+trap 'rm -f "$temporary"' 0
+set --
+for object in $[ins]; do
+    set -- "$@" "$object"
+    if [ "$#" -eq 64 ]; then
+        $(INSDIR)/bin/aal qc "$temporary" "$@"
+        set --
+    fi
+done
+if [ "$#" -ne 0 ]; then
+    $(INSDIR)/bin/aal qc "$temporary" "$@"
+fi
+mv -f "$temporary" "$archive"
+"""]
 
     def is_source_file(f):
         return (
