@@ -9,6 +9,14 @@ const unbase64 = text => Uint8Array.from(atob(text), value => value.charCodeAt(0
 const same = (a, b) => a.length === b.length && a.every((value, i) => value === b[i]);
 function check(condition, message) { if (!condition) throw new Error(message); }
 
+// Node Buffer.slice() aliases its input. A subclass with the same behavior
+// exercises that ownership risk in browser engines without importing Node.
+class AliasingBytes extends Uint8Array {
+    slice(start, end) { return this.subarray(start, end); }
+}
+const ownedBytes = value => typeof Buffer === 'function' ? Buffer.from(value) : new AliasingBytes(value);
+const ownedType = () => typeof Buffer === 'function' ? 'Node Buffer' : 'Uint8Array subclass with aliasing slice';
+
 class Program {
     constructor() { this.bytes = []; this.labels = new Map(); this.references = []; }
     emit(...bytes) { this.bytes.push(...bytes); return this; }
@@ -202,6 +210,28 @@ export async function qualifyCpm(createCpmRunner, cases, baseURL) {
         check(suppliedProgram.length === markerProgram.length && suppliedInput.length === 3 && suppliedFile.length === 128,
             'runner detached caller input buffers');
         report.controls.push({name: 'copied-input-ownership', status: 'passed', result: record(owned)});
+
+        const aliasedArtifact = ownedBytes(markerProgram);
+        const artifactRun = runner.run({artifact: aliasedArtifact});
+        aliasedArtifact.fill(0xc9);
+        const artifactResult = await artifactRun;
+        check(same(artifactResult.stdout, marker), 'aliased artifact bytes changed after run()');
+        report.controls.push({name: 'aliasing-artifact-ownership', inputType: ownedType(),
+            status: 'passed', result: record(artifactResult)});
+        const aliasedInput = ownedBytes([0xa5]);
+        const stdinRun = runner.run({artifact: echoProgram(1), stdin: aliasedInput});
+        aliasedInput.fill(0);
+        const stdinResult = await stdinRun;
+        check(same(stdinResult.stdout, Uint8Array.of(0xa5)), 'aliased stdin bytes changed after run()');
+        report.controls.push({name: 'aliasing-stdin-ownership', inputType: ownedType(),
+            status: 'passed', result: record(stdinResult)});
+        const aliasedFile = ownedBytes([0x12, 0x34]);
+        const fileRun = runner.run({artifact: ret, files: {'OWNED.BIN': aliasedFile}});
+        aliasedFile.fill(0);
+        const fileResult = await fileRun;
+        check(same(fileResult.files['owned.bin'], Uint8Array.of(0x12, 0x34)), 'aliased file bytes changed after run()');
+        report.controls.push({name: 'aliasing-file-ownership', inputType: ownedType(),
+            status: 'passed', result: record(fileResult)});
 
         const occupied = runner.run({artifact: markerProgram});
         await rejected('busy-client', () => runner.run({artifact: ret}), 'BUSY');

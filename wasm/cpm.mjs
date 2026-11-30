@@ -48,7 +48,10 @@ function normalize(request) {
   if (typeof input !== 'string' && !(input instanceof Uint8Array)) {
     throw failure('TypeError', 'INVALID_REQUEST', 'stdin must be text or a Uint8Array');
   }
-  const stdin = typeof input === 'string' ? new TextEncoder().encode(input) : input.slice();
+  // Reject oversized inputs before allocating a copy. UTF-8 may use more than
+  // one byte per code unit, so encoded text also needs the byte-length check.
+  if (input.length > CPM_LIMITS.stdinBytes) throw failure('RangeError', 'INPUT_LIMIT', 'stdin exceeds 1 MiB');
+  const stdin = typeof input === 'string' ? new TextEncoder().encode(input) : Uint8Array.from(input);
   if (stdin.length > CPM_LIMITS.stdinBytes) throw failure('RangeError', 'INPUT_LIMIT', 'stdin exceeds 1 MiB');
   const args = request.args ?? [];
   if (!Array.isArray(args) || args.length > 32 || args.some(value =>
@@ -72,10 +75,12 @@ function normalize(request) {
     if (!(contents instanceof Uint8Array)) throw failure('TypeError', 'INVALID_REQUEST', `Expected Uint8Array for ${name}`);
     fileBytes += contents.length;
     if (fileBytes > CPM_LIMITS.fileBytes) throw failure('RangeError', 'INPUT_LIMIT', 'CP/M files exceed 1 MiB');
-    files[normalized] = contents.slice();
+    files[normalized] = Uint8Array.from(contents);
   }
   return {
-    artifact: request.artifact.slice(), stdin, args: [...args], files,
+    // Buffer is a Uint8Array subclass whose slice() aliases its input. Always
+    // allocate owned storage, including for Node fs.readFile() results.
+    artifact: Uint8Array.from(request.artifact), stdin, args: [...args], files,
     maxSteps: integer(request.maxSteps ?? CPM_LIMITS.defaultSteps, CPM_LIMITS.maximumSteps, 'maxSteps'),
     maxOutputBytes: integer(request.maxOutputBytes ?? CPM_LIMITS.defaultOutputBytes,
       CPM_LIMITS.maximumOutputBytes, 'maxOutputBytes'),

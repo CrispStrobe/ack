@@ -258,7 +258,7 @@ def verify_engine(name, result, cases, output):
         retain_output(output / name / (key[0] + "-O" + str(key[1])), cell)
     require(seen == set(expected), name + " omitted required native cells")
     controls = result.get("controls", [])
-    require(len(controls) == 60 and len({item["name"] for item in controls}) == 60,
+    require(len(controls) == 63 and len({item["name"] for item in controls}) == 63,
             name + " omitted or duplicated API controls: " + str(len(controls)))
     require(all(item.get("status") == "passed" for item in controls), name + " contains a failed control")
     for control in controls:
@@ -404,7 +404,7 @@ def main():
         require(all(sha256(ROOT / name) == digest for name, digest in report["harness"].items()), "harness changed")
         require(all(path.read_bytes() == data for path, data in artifacts), "native artifacts changed")
         report["summary"] = {"hosts": len(report["engines"]), "nativeCasesPerHost": len(cases),
-                             "controlsPerHost": 60, "nativeControlComparisons": len(report["nativeControlComparisons"])}
+                             "controlsPerHost": 63, "nativeControlComparisons": len(report["nativeControlComparisons"])}
         report["status"] = "passed"
     except Exception as error:
         report["status"] = "failed"

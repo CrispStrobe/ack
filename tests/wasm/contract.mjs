@@ -111,6 +111,23 @@ export async function qualify(createCompiler, cases, baseURL) {
         check(sameBytes(byteResult.artifact, reference), 'byte input changed the generated artifact');
         report.controls.push({name: 'byte-input-ownership', status: 'passed', stages: byteResult.stages});
 
+        // Node Buffer.slice aliases caller storage. The API accepts Buffer as
+        // Uint8Array, and normalization must snapshot it before worker startup
+        // yields. Exercise equivalent aliasing subclasses in browser hosts.
+        class AliasingBytes extends Uint8Array {
+            slice(start, end) { return this.subarray(start, end); }
+        }
+        const aliased = typeof Buffer === 'function'
+            ? Buffer.from(beforeBytes) : new AliasingBytes(beforeBytes);
+        const snapshotted = compiler.compile({...request(cases[0]), files: {'main.c': aliased}});
+        aliased.fill(0);
+        const snapshotResult = await snapshotted;
+        check(sameBytes(snapshotResult.artifact, reference), 'caller mutation changed snapshotted source bytes');
+        check(aliased.length === beforeBytes.length, 'compiler detached caller source bytes');
+        report.controls.push({name: 'aliasing-byte-source-snapshot', status: 'passed',
+            inputType: typeof Buffer === 'function' ? 'Node Buffer' : 'Uint8Array subclass',
+            stages: snapshotResult.stages});
+
         const occupied = compiler.compile(request(cases[0]));
         report.controls.push({name: 'busy-client', status: 'passed',
             error: await expectRejection(() => compiler.compile(request(cases[0])), 'BUSY')});
