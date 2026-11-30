@@ -1,5 +1,5 @@
 from build.ab import export, simplerule
-from build.c import hostcprogram
+from build.c import hostclibrary, hostcprogram
 from glob import glob
 
 hostcprogram(name="mkswitch", srcs=["./switch/mkswitch.c"])
@@ -16,12 +16,17 @@ for name, source in (("warn.h", "doc/int/appA"), ("warn_msg", "doc/int/appA"),
     simplerule(name=name.replace(".", "_"), ins=["./gen_messages.py", source],
                outs=["=" + name], commands=[f"$(PYTHON) $[ins[0]] {name} $[ins[1]] $[outs[0]]"])
 
-hostcprogram(
-    name="int",
+hostclibrary(
+    name="interpreter",
     srcs=(sorted(glob("util/int/*.c")) + sorted(glob("util/int/*.h"))
           + [".+DoCases", ".+PrCases", ".+warn_h", ".+warn_msg", ".+trap_msg"]),
     deps=["modules/src/em_data", "h"],
-    ldflags=["-lm"],
 )
 
+hostcprogram(name="int", srcs=["./host/main.c"],
+             deps=[".+interpreter"], ldflags=["-lm"])
+hostcprogram(name="em_a68s44", srcs=["./host/a68s44.c"],
+             deps=[".+interpreter", "h"], ldflags=["-lm"])
+
 export(name="all", items={"$(PLATDEP)/em_int$(EXT)": ".+int"})
+export(name="a68s44", items={"$(PLATDEP)/em_a68s44$(EXT)": ".+em_a68s44"})
