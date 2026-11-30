@@ -1,0 +1,150 @@
+{
+  "schema": "ack-printf-minimal-before-after-v1",
+  "scope": "Native Linux LP64 production formatter with host va_list adaptation; ASan and UBSan; no target ABI claim",
+  "compiler": "cc (Debian 14.2.0-19) 14.2.0\nCopyright (C) 2024 Free Software Foundation, Inc.\nThis is free software; see the source for copying conditions.  There is NO\nwarranty; not even for MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.\n\n",
+  "fixture_sha256": "c1754ff7d2ce496f6e5663dd00ac92c7f54ea60181dd891268fd3606a57be26a",
+  "cases": [
+    {
+      "label": "before",
+      "mode": "precision",
+      "source_commit": "126d56ecb2cf87861b05ce50e881b27622e0fb9c",
+      "source_sha256": "8f7a850ea45f50faf71044c406c3c59f30429ce3b3db7ba4b3670a54cd466878",
+      "helper_sha256": "362f9da8d935111e60f978c8fbb5ef0de410db328c5f7b4f3d9994a9702b802c",
+      "compile_command": [
+        "cc",
+        "-std=c99",
+        "-g",
+        "-O1",
+        "-fno-builtin",
+        "-fsanitize=address,undefined",
+        "-fno-sanitize-recover=all",
+        "-I/workspace/scratch/1d16d24c0a1f/ack/.obj/printf-evidence/before",
+        "-I/workspace/scratch/1d16d24c0a1f/ack/lang/cem/libcc.ansi/core/printf",
+        "/workspace/scratch/1d16d24c0a1f/ack/doc/audit/2026-11-30/printf/minimal.c",
+        "-o",
+        "/workspace/scratch/1d16d24c0a1f/ack/.obj/printf-evidence/before/minimal"
+      ],
+      "compile_status": 0,
+      "command": [
+        "/workspace/scratch/1d16d24c0a1f/ack/.obj/printf-evidence/before/minimal"
+      ],
+      "environment": {
+        "ASAN_OPTIONS": "detect_leaks=0"
+      },
+      "exit_status": 1,
+      "stdout": "precision=129 return=128 bytes=128 expected=129\nprecision=256 return=128 bytes=128 expected=256\n",
+      "stderr": "",
+      "files_sha256": {
+        "minimal-before-precision.stdout": "f0abf3a9f62751367e1beb1e3d0f1c115a25fdd294df0742786e6d8af6d0d7d0",
+        "minimal-before-precision.stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      }
+    },
+    {
+      "label": "before",
+      "mode": "minimum",
+      "source_commit": "126d56ecb2cf87861b05ce50e881b27622e0fb9c",
+      "source_sha256": "8f7a850ea45f50faf71044c406c3c59f30429ce3b3db7ba4b3670a54cd466878",
+      "helper_sha256": "362f9da8d935111e60f978c8fbb5ef0de410db328c5f7b4f3d9994a9702b802c",
+      "compile_command": [
+        "cc",
+        "-std=c99",
+        "-g",
+        "-O1",
+        "-fno-builtin",
+        "-fsanitize=address,undefined",
+        "-fno-sanitize-recover=all",
+        "-I/workspace/scratch/1d16d24c0a1f/ack/.obj/printf-evidence/before",
+        "-I/workspace/scratch/1d16d24c0a1f/ack/lang/cem/libcc.ansi/core/printf",
+        "/workspace/scratch/1d16d24c0a1f/ack/doc/audit/2026-11-30/printf/minimal.c",
+        "-o",
+        "/workspace/scratch/1d16d24c0a1f/ack/.obj/printf-evidence/before/minimal"
+      ],
+      "compile_status": 0,
+      "command": [
+        "/workspace/scratch/1d16d24c0a1f/ack/.obj/printf-evidence/before/minimal",
+        "minimum"
+      ],
+      "environment": {
+        "ASAN_OPTIONS": "detect_leaks=0"
+      },
+      "exit_status": 1,
+      "stdout": "",
+      "stderr": "/workspace/scratch/1d16d24c0a1f/ack/.obj/printf-evidence/before/doprnt.c:202:15: runtime error: negation of -9223372036854775808 cannot be represented in type 'long int'; cast to an unsigned type to negate this value to itself\n",
+      "files_sha256": {
+        "minimal-before-minimum.stdout": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "minimal-before-minimum.stderr": "816a53f280c48fce4943554efb3b568fddcab28d56c34706a7c23a539636ff6f"
+      }
+    },
+    {
+      "label": "after",
+      "mode": "precision",
+      "source_commit": "29814fa08ac7a771e600641783983bad63d2067a",
+      "source_sha256": "123ed3252740a60bd827d03f8a740bdc726917f14ada9caedc8d0316dd2e5802",
+      "helper_sha256": "362f9da8d935111e60f978c8fbb5ef0de410db328c5f7b4f3d9994a9702b802c",
+      "compile_command": [
+        "cc",
+        "-std=c99",
+        "-g",
+        "-O1",
+        "-fno-builtin",
+        "-fsanitize=address,undefined",
+        "-fno-sanitize-recover=all",
+        "-I/workspace/scratch/1d16d24c0a1f/ack/.obj/printf-evidence/after",
+        "-I/workspace/scratch/1d16d24c0a1f/ack/lang/cem/libcc.ansi/core/printf",
+        "/workspace/scratch/1d16d24c0a1f/ack/doc/audit/2026-11-30/printf/minimal.c",
+        "-o",
+        "/workspace/scratch/1d16d24c0a1f/ack/.obj/printf-evidence/after/minimal"
+      ],
+      "compile_status": 0,
+      "command": [
+        "/workspace/scratch/1d16d24c0a1f/ack/.obj/printf-evidence/after/minimal"
+      ],
+      "environment": {
+        "ASAN_OPTIONS": "detect_leaks=0"
+      },
+      "exit_status": 0,
+      "stdout": "precision=129 return=129 bytes=129 expected=129\nprecision=256 return=256 bytes=256 expected=256\n",
+      "stderr": "",
+      "files_sha256": {
+        "minimal-after-precision.stdout": "fd8f0f276371acefb3bb52157464cf7597697ec4983b9bbab8e51e82e7e34144",
+        "minimal-after-precision.stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      }
+    },
+    {
+      "label": "after",
+      "mode": "minimum",
+      "source_commit": "29814fa08ac7a771e600641783983bad63d2067a",
+      "source_sha256": "123ed3252740a60bd827d03f8a740bdc726917f14ada9caedc8d0316dd2e5802",
+      "helper_sha256": "362f9da8d935111e60f978c8fbb5ef0de410db328c5f7b4f3d9994a9702b802c",
+      "compile_command": [
+        "cc",
+        "-std=c99",
+        "-g",
+        "-O1",
+        "-fno-builtin",
+        "-fsanitize=address,undefined",
+        "-fno-sanitize-recover=all",
+        "-I/workspace/scratch/1d16d24c0a1f/ack/.obj/printf-evidence/after",
+        "-I/workspace/scratch/1d16d24c0a1f/ack/lang/cem/libcc.ansi/core/printf",
+        "/workspace/scratch/1d16d24c0a1f/ack/doc/audit/2026-11-30/printf/minimal.c",
+        "-o",
+        "/workspace/scratch/1d16d24c0a1f/ack/.obj/printf-evidence/after/minimal"
+      ],
+      "compile_status": 0,
+      "command": [
+        "/workspace/scratch/1d16d24c0a1f/ack/.obj/printf-evidence/after/minimal",
+        "minimum"
+      ],
+      "environment": {
+        "ASAN_OPTIONS": "detect_leaks=0"
+      },
+      "exit_status": 0,
+      "stdout": "LONG_MIN return=20 output=-9223372036854775808\n",
+      "stderr": "",
+      "files_sha256": {
+        "minimal-after-minimum.stdout": "3ee066c53e8eac1f4c5f58bc1fa56b3474d9516e81bfc21daf0417c3252539e4",
+        "minimal-after-minimum.stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      }
+    }
+  ]
+}

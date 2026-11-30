@@ -1,0 +1,12 @@
+Traceback (most recent call last):
+  File "/workspace/scratch/1d16d24c0a1f/ack/tests/inttypes/check-printf-native.py", line 90, in <module>
+    main()
+  File "/workspace/scratch/1d16d24c0a1f/ack/tests/inttypes/check-printf-native.py", line 78, in main
+    result = run(command, cwd=directory, capture_output=True, text=True,
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/workspace/scratch/1d16d24c0a1f/ack/tests/inttypes/check-printf-native.py", line 24, in run
+    return subprocess.run(list(map(str, command)), check=True, timeout=60, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/lib/python3.12/subprocess.py", line 571, in run
+    raise CalledProcessError(retcode, process.args,
+subprocess.CalledProcessError: Command '['/workspace/scratch/1d16d24c0a1f/ack/.obj/printf-native-ffa2i2rx/printf-fields-ll8-float0', 'fields']' returned non-zero exit status 1.

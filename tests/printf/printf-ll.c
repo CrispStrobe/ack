@@ -60,5 +60,13 @@ int main(void)
     sprintf(buf, "%#o/%#.3lo/%#06x", 0U, 1UL, 0U);
     if (strcmp(buf, "0/001/000000") != 0) return 18;
 
+    /* Integer precision shares the outer field layout with floating output. */
+    sprintf(buf, "%+010.2f", 1.25);
+    if (strcmp(buf, "+000001.25") != 0) return 19;
+    sprintf(buf, "% 010.2f", 1.25);
+    if (strcmp(buf, " 000001.25") != 0) return 20;
+    sprintf(buf, "%-10.2f", -1.25);
+    if (strcmp(buf, "-1.25     ") != 0) return 21;
+
     return 0;
 }

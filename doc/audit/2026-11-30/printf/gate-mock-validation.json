@@ -1,0 +1,20 @@
+[
+  {
+    "mock_only": true,
+    "fault": null,
+    "gate_exit_status": 0,
+    "printf_execution_cells": 4,
+    "printf_compile_only_cells": 2,
+    "printf_pass_lines": 4,
+    "printf_output_failures": 0
+  },
+  {
+    "mock_only": true,
+    "fault": "wrong stdout with exit zero",
+    "gate_exit_status": 1,
+    "printf_execution_cells": 4,
+    "printf_compile_only_cells": 2,
+    "printf_pass_lines": 0,
+    "printf_output_failures": 4
+  }
+]

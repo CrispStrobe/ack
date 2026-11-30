@@ -1,0 +1,5 @@
++ cc /workspace/scratch/1d16d24c0a1f/ack/.obj/printf-native-f2l52pjl/sizes.c -o /workspace/scratch/1d16d24c0a1f/ack/.obj/printf-native-f2l52pjl/sizes
++ /workspace/scratch/1d16d24c0a1f/ack/.obj/printf-native-f2l52pjl/sizes
+Native integer formatter ABI: int=4, long=8, pointer=8 bytes
++ cc -std=c99 -g -O1 -fno-builtin -DNATIVE_PRINTF -DACKCONF_WANT_STDIO=1 -D_EM_LLSIZE=8 -DACKCONF_WANT_STDIO_FLOAT=0 '-DACK_FORMATTER_SOURCE="/workspace/scratch/1d16d24c0a1f/integer-audit/doprnt-126d56ecb.c"' -I/workspace/scratch/1d16d24c0a1f/ack/lang/cem/libcc.ansi/core/printf -fsanitize=address,undefined -fno-sanitize-recover=all -D_EM_WSIZE=4 -D_EM_LSIZE=8 -D_EM_PSIZE=8 /workspace/scratch/1d16d24c0a1f/ack/tests/inttypes/printf-fields.c /workspace/scratch/1d16d24c0a1f/ack/tests/inttypes/native-printf.c /workspace/scratch/1d16d24c0a1f/ack/lang/cem/libcc.ansi/core/printf/icompute.c -o /workspace/scratch/1d16d24c0a1f/ack/.obj/printf-native-f2l52pjl/printf-fields-ll8-float0
++ /workspace/scratch/1d16d24c0a1f/ack/.obj/printf-native-f2l52pjl/printf-fields-ll8-float0 minimum

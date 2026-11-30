@@ -1,0 +1,2 @@
+precision=129 return=128 bytes=128 expected=129
+precision=256 return=128 bytes=128 expected=256

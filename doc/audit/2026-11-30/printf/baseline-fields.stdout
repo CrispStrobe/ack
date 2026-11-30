@@ -1,0 +1,165 @@
++ cc /workspace/scratch/1d16d24c0a1f/ack/.obj/printf-native-ffa2i2rx/sizes.c -o /workspace/scratch/1d16d24c0a1f/ack/.obj/printf-native-ffa2i2rx/sizes
++ /workspace/scratch/1d16d24c0a1f/ack/.obj/printf-native-ffa2i2rx/sizes
+Native integer formatter ABI: int=4, long=8, pointer=8 bytes
++ cc -std=c99 -g -O1 -fno-builtin -DNATIVE_PRINTF -DACKCONF_WANT_STDIO=1 -D_EM_LLSIZE=8 -DACKCONF_WANT_STDIO_FLOAT=0 '-DACK_FORMATTER_SOURCE="/workspace/scratch/1d16d24c0a1f/integer-audit/doprnt-126d56ecb.c"' -I/workspace/scratch/1d16d24c0a1f/ack/lang/cem/libcc.ansi/core/printf -fsanitize=address,undefined -fno-sanitize-recover=all -D_EM_WSIZE=4 -D_EM_LSIZE=8 -D_EM_PSIZE=8 /workspace/scratch/1d16d24c0a1f/ack/tests/inttypes/printf-fields.c /workspace/scratch/1d16d24c0a1f/ack/tests/inttypes/native-printf.c /workspace/scratch/1d16d24c0a1f/ack/lang/cem/libcc.ansi/core/printf/icompute.c -o /workspace/scratch/1d16d24c0a1f/ack/.obj/printf-native-ffa2i2rx/printf-fields-ll8-float0
++ /workspace/scratch/1d16d24c0a1f/ack/.obj/printf-native-ffa2i2rx/printf-fields-ll8-float0 fields
+FAIL printf-fields %.129d: return count
+FAIL printf-fields %.129d: %n count / following argument
+FAIL printf-fields %.129d: output length
+FAIL printf-fields %.129d: exact output / destination guards
+FAIL printf-fields %*.*d: return count
+FAIL printf-fields %*.*d: %n count / following argument
+FAIL printf-fields %*.*d: output length
+FAIL printf-fields %*.*d: exact output / destination guards
+FAIL printf-fields %*.*d: return count
+FAIL printf-fields %*.*d: %n count / following argument
+FAIL printf-fields %*.*d: output length
+FAIL printf-fields %*.*d: exact output / destination guards
+FAIL printf-fields %*.*d: return count
+FAIL printf-fields %*.*d: %n count / following argument
+FAIL printf-fields %*.*d: output length
+FAIL printf-fields %*.*d: exact output / destination guards
+FAIL printf-fields %*.*d: return count
+FAIL printf-fields %*.*d: %n count / following argument
+FAIL printf-fields %*.*d: output length
+FAIL printf-fields %*.*d: exact output / destination guards
+FAIL printf-fields %*.*d: return count
+FAIL printf-fields %*.*d: %n count / following argument
+FAIL printf-fields %*.*d: output length
+FAIL printf-fields %*.*d: exact output / destination guards
+FAIL printf-fields %+*.*d: return count
+FAIL printf-fields %+*.*d: %n count / following argument
+FAIL printf-fields %+*.*d: output length
+FAIL printf-fields %+*.*d: exact output / destination guards
+FAIL printf-fields % *.*d: return count
+FAIL printf-fields % *.*d: %n count / following argument
+FAIL printf-fields % *.*d: output length
+FAIL printf-fields % *.*d: exact output / destination guards
+FAIL printf-fields %+ *.*d: return count
+FAIL printf-fields %+ *.*d: %n count / following argument
+FAIL printf-fields %+ *.*d: output length
+FAIL printf-fields %+ *.*d: exact output / destination guards
+FAIL printf-fields %*.*d: exact output / destination guards
+FAIL printf-fields %*.*d: exact output / destination guards
+FAIL printf-fields %0*.*d: exact output / destination guards
+FAIL printf-fields %-*.*d: exact output / destination guards
+FAIL printf-fields %0-*.*d: exact output / destination guards
+FAIL printf-fields %*.*d: exact output / destination guards
+FAIL printf-fields %*.*d: return count
+FAIL printf-fields %*.*d: %n count / following argument
+FAIL printf-fields %*.*d: output length
+FAIL printf-fields %*.*d: exact output / destination guards
+FAIL printf-fields %*.*i: return count
+FAIL printf-fields %*.*i: %n count / following argument
+FAIL printf-fields %*.*i: output length
+FAIL printf-fields %*.*i: exact output / destination guards
+FAIL printf-fields %*.*u: return count
+FAIL printf-fields %*.*u: %n count / following argument
+FAIL printf-fields %*.*u: output length
+FAIL printf-fields %*.*u: exact output / destination guards
+FAIL printf-fields %*.*o: return count
+FAIL printf-fields %*.*o: %n count / following argument
+FAIL printf-fields %*.*o: output length
+FAIL printf-fields %*.*o: exact output / destination guards
+FAIL printf-fields %#*.*o: return count
+FAIL printf-fields %#*.*o: %n count / following argument
+FAIL printf-fields %#*.*o: output length
+FAIL printf-fields %#*.*o: exact output / destination guards
+FAIL printf-fields %#*.*o: return count
+FAIL printf-fields %#*.*o: %n count / following argument
+FAIL printf-fields %#*.*o: output length
+FAIL printf-fields %#*.*o: exact output / destination guards
+FAIL printf-fields %#*.*o: exact output / destination guards
+FAIL printf-fields %#-*.*o: exact output / destination guards
+FAIL printf-fields %*.*x: return count
+FAIL printf-fields %*.*x: %n count / following argument
+FAIL printf-fields %*.*x: output length
+FAIL printf-fields %*.*x: exact output / destination guards
+FAIL printf-fields %#*.*x: return count
+FAIL printf-fields %#*.*x: %n count / following argument
+FAIL printf-fields %#*.*x: output length
+FAIL printf-fields %#*.*x: exact output / destination guards
+FAIL printf-fields %#*.*X: return count
+FAIL printf-fields %#*.*X: %n count / following argument
+FAIL printf-fields %#*.*X: output length
+FAIL printf-fields %#*.*X: exact output / destination guards
+FAIL printf-fields %#0*.*x: exact output / destination guards
+FAIL printf-fields %#-*.*x: exact output / destination guards
+FAIL printf-fields %#*.*x: return count
+FAIL printf-fields %#*.*x: %n count / following argument
+FAIL printf-fields %#*.*x: output length
+FAIL printf-fields %#*.*x: exact output / destination guards
+FAIL printf-fields %*.*b: return count
+FAIL printf-fields %*.*b: %n count / following argument
+FAIL printf-fields %*.*b: output length
+FAIL printf-fields %*.*b: exact output / destination guards
+FAIL printf-fields %*.*hd: return count
+FAIL printf-fields %*.*hd: %n count / following argument
+FAIL printf-fields %*.*hd: output length
+FAIL printf-fields %*.*hd: exact output / destination guards
+FAIL printf-fields %*.*hu: return count
+FAIL printf-fields %*.*hu: %n count / following argument
+FAIL printf-fields %*.*hu: output length
+FAIL printf-fields %*.*hu: exact output / destination guards
+FAIL printf-fields %*.*ld: return count
+FAIL printf-fields %*.*ld: %n count / following argument
+FAIL printf-fields %*.*ld: output length
+FAIL printf-fields %*.*ld: exact output / destination guards
+FAIL printf-fields %*.*lu: return count
+FAIL printf-fields %*.*lu: %n count / following argument
+FAIL printf-fields %*.*lu: output length
+FAIL printf-fields %*.*lu: exact output / destination guards
+FAIL printf-fields %#*.*lx: return count
+FAIL printf-fields %#*.*lx: %n count / following argument
+FAIL printf-fields %#*.*lx: output length
+FAIL printf-fields %#*.*lx: exact output / destination guards
+FAIL printf-fields %#*.*lo: return count
+FAIL printf-fields %#*.*lo: %n count / following argument
+FAIL printf-fields %#*.*lo: output length
+FAIL printf-fields %#*.*lo: exact output / destination guards
+FAIL printf-fields %*.*lb: return count
+FAIL printf-fields %*.*lb: %n count / following argument
+FAIL printf-fields %*.*lb: output length
+FAIL printf-fields %*.*lb: exact output / destination guards
+FAIL printf-fields %*.*lld: return count
+FAIL printf-fields %*.*lld: %n count / following argument
+FAIL printf-fields %*.*lld: output length
+FAIL printf-fields %*.*lld: exact output / destination guards
+FAIL printf-fields %+*.*lld: exact output / destination guards
+FAIL printf-fields %*.*llu: return count
+FAIL printf-fields %*.*llu: %n count / following argument
+FAIL printf-fields %*.*llu: output length
+FAIL printf-fields %*.*llu: exact output / destination guards
+FAIL printf-fields %#*.*llx: return count
+FAIL printf-fields %#*.*llx: %n count / following argument
+FAIL printf-fields %#*.*llx: output length
+FAIL printf-fields %#*.*llx: exact output / destination guards
+FAIL printf-fields %#*.*llX: return count
+FAIL printf-fields %#*.*llX: %n count / following argument
+FAIL printf-fields %#*.*llX: output length
+FAIL printf-fields %#*.*llX: exact output / destination guards
+FAIL printf-fields %#*.*llo: return count
+FAIL printf-fields %#*.*llo: %n count / following argument
+FAIL printf-fields %#*.*llo: output length
+FAIL printf-fields %#*.*llo: exact output / destination guards
+FAIL printf-fields %*.*llb: return count
+FAIL printf-fields %*.*llb: %n count / following argument
+FAIL printf-fields %*.*llb: output length
+FAIL printf-fields %*.*llb: exact output / destination guards
+FAIL printf-fields %*.*p: return count
+FAIL printf-fields %*.*p: %n count / following argument
+FAIL printf-fields %*.*p: output length
+FAIL printf-fields %*.*p: exact output / destination guards
+FAIL printf-fields %-*.*p: exact output / destination guards
+FAIL printf-fields %n lengths: return and int
+FAIL printf-fields %n lengths: short and long
+FAIL printf-fields %lln: streamed precision count
+FAIL printf-fields callback error: exact accepted output
+FAIL printf-fields callback error: exact accepted output
+FAIL printf-fields callback error: exact accepted output
+FAIL printf-fields callback error: exact accepted output
+FAIL printf-fields callback error: exact accepted output
+FAIL printf-fields callback error: exact accepted output
+FAIL printf-fields callback error: exact accepted output
+FAIL printf-fields callback error: exact accepted output
+ACK integer printf fields: 159 of 311 checks failed

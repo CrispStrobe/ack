@@ -19,7 +19,7 @@ The signed-long path also negates a negative value before
 converting to unsigned, which cannot represent the positive magnitude of
 `LONG_MIN` in signed arithmetic.
 
-The repair will keep the integer's actual digits in bounded storage and emit
+The repair keeps the integer's actual digits in bounded storage and emits
 precision padding directly through the output callback. The independent
 oracle is a constructed expected byte sequence, total return count, `%n`
 count, destination guards, and exact output-error behavior. Cover the
@@ -50,6 +50,43 @@ fresh DOS/CP/M guest execution, Windows installer execution, or a release.
 
 ## Evidence
 
-The before/after fixtures, immutable implementation checkpoints, remote
-qualification results, and remaining limitations will be recorded here as
-they are verified. No pending gate is counted as a pass.
+The [minimal before/after receipt](audit/2026-11-30/printf/minimal-before-after.json)
+replays the exact production formatter from baseline `126d56ecb` and
+implementation checkpoint `29814fa0`, using one native probe with ASan and
+UBSan. The baseline returns 128 for both requested precisions and terminates
+on UBSan's signed `LONG_MIN` negation diagnostic. The implementation returns
+129 and 256, respectively, and renders `LONG_MIN` correctly without a
+sanitizer diagnostic. The [probe](audit/2026-11-30/printf/minimal.c) and raw
+output/error records are retained with source hashes and commands.
+
+An [independent native review](audit/2026-11-30/printf/native-review/receipt.json)
+also passed 67,536 checks against host `snprintf` and exact output-callback
+failure controls under ASan/UBSan on Linux LP64. Its
+[reproducible probe](audit/2026-11-30/printf/native-review/differential.c)
+covers valid standard integer formats, precision through 4,096 digits,
+widths, signed/unsigned extrema, counts, and following arguments. This is
+native integer formatter evidence, not target ABI or floating-conversion
+qualification.
+
+The [permanent regression](../tests/inttypes/printf-fields.c) has 291 target
+checks with long-long support, and 242 without it. The native adapter adds
+48 output-callback failure checks per configuration. The
+[same-fixture native comparison](audit/2026-11-30/printf/printf-native-before-after.json)
+records 159 failures among 311 field checks against the original formatter,
+a separate `LONG_MIN` sanitizer failure, and all 1,258 checks passing across
+the four repaired LP64 feature configurations. The
+[native runner](../tests/inttypes/check-printf-native.py) accepts an immutable
+`--formatter-source` and separate `--suite fields` / `--suite minimum`
+arguments so these comparisons do not modify the production checkout.
+Float-enabled native configurations test integer dispatch only; an aborting
+float stub prevents substitution of host floating conversion. Actual target
+floating width/sign controls are in the existing
+[`printf-ll` fixture](../tests/printf/printf-ll.c).
+
+The target runner requires exact fixture output before printing PASS. An
+[isolated mock check](audit/2026-11-30/printf/gate-mock-validation.json)
+confirmed that a wrong output with zero process status fails all four
+affected cells and the overall gate. This validates the gate's control
+flow only, separately from real compiler and target execution.
+
+Remote qualification is pending. No pending gate is counted as a pass.

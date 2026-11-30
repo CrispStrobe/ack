@@ -1,0 +1,72 @@
+{
+  "records": [
+    {
+      "name": "baseline-fields",
+      "command": [
+        "python3",
+        "tests/inttypes/check-printf-native.py",
+        "--require-long-bits=64",
+        "--formatter-source",
+        "/workspace/scratch/1d16d24c0a1f/integer-audit/doprnt-126d56ecb.c",
+        "--suite",
+        "fields"
+      ],
+      "exit_status": 1,
+      "stdout_sha256": "77fe41d125126a16f2127e1b305196799b390063d71b598019483dd8afd12d2f",
+      "stderr_sha256": "99465c4faa5735c905f4478797d4c3291896bd34a4536d52b14da0bcc901dc23"
+    },
+    {
+      "name": "baseline-minimum",
+      "command": [
+        "python3",
+        "tests/inttypes/check-printf-native.py",
+        "--require-long-bits=64",
+        "--formatter-source",
+        "/workspace/scratch/1d16d24c0a1f/integer-audit/doprnt-126d56ecb.c",
+        "--suite",
+        "minimum"
+      ],
+      "exit_status": 1,
+      "stdout_sha256": "6950027000ef66ca76ef4931738e1a9e056c2f2744ffc1e1f902918fec7fc68f",
+      "stderr_sha256": "a7845f02d6b0e21fb0bf39c5060e59d441a0dc3fb85f0dffd4ac48bb17a705a0"
+    },
+    {
+      "name": "candidate-full",
+      "command": [
+        "python3",
+        "tests/inttypes/check-printf-native.py",
+        "--require-long-bits=64"
+      ],
+      "exit_status": 0,
+      "stdout_sha256": "73cec12add3a634d1ddf2e1d21c57ec08ca3abe7e68ea06c29cf4004c5554c59",
+      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    }
+  ],
+  "fixture_hashes": {
+    "lang/cem/libcc.ansi/core/printf/doprnt.c": "123ed3252740a60bd827d03f8a740bdc726917f14ada9caedc8d0316dd2e5802",
+    "lang/cem/libcc.ansi/core/printf/doprnt.h": "74b951f87c5367a424dd767126402f2b319eb855a2695f1a4550c00c44a7c6a9",
+    "lang/cem/libcc.ansi/core/printf/icompute.c": "362f9da8d935111e60f978c8fbb5ef0de410db328c5f7b4f3d9994a9702b802c",
+    "tests/inttypes/printf-fields.c": "63f46933bc058688389e2d8ba3d299fa4c48bb3f2b7de26c79687344aaa2ff7f",
+    "tests/inttypes/native-printf.c": "1a3708bff9f39b03dcea228c6f38164b2b28b4b0e330c8dd8dbd89775f2f3c8a",
+    "tests/inttypes/check-printf-native.py": "d9de40c20edb88f9ac3bc1fb7ff807c16fc807f7cd74a77cc8b215f20aac0448"
+  },
+  "baseline_formatter_sha256": "8f7a850ea45f50faf71044c406c3c59f30429ce3b3db7ba4b3670a54cd466878",
+  "compiler": "cc (Debian 14.2.0-19) 14.2.0",
+  "schema": "ack-printf-native-before-after-v1",
+  "scope": "Native Linux LP64 production integer formatter and helpers with host varargs adaptation; actual int=4, long=8, pointer=8 bytes; ASan/UBSan; float-enabled configurations test integer dispatch only",
+  "baseline_commit": "126d56ecb2cf87861b05ce50e881b27622e0fb9c",
+  "implementation_checkpoint": "29814fa08ac7a771e600641783983bad63d2067a",
+  "fixture_worktree_dirty": true,
+  "observed": {
+    "baseline_fields_failed": 159,
+    "baseline_fields_total": 311,
+    "baseline_minimum": "UBSan signed LONG_MIN negation; nonzero exit",
+    "candidate_checks": [
+      339,
+      339,
+      290,
+      290
+    ],
+    "candidate_total_checks": 1258
+  }
+}

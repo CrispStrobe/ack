@@ -41,7 +41,7 @@ jobs:
         .obj/staging/lib/ack/ego .obj/staging/share/ack/ego/*.descr
     - name: Check integer parsing algorithms
       run: python3 scripts/test-stdlib-conversions.py
-    - name: Check numeric algorithms and scanner bounds
+    - name: Check numeric algorithms and formatted I/O bounds
       run: |
         python3 scripts/test-native-numerics.py --cflags=-m64 --require-long-bits=64
         python3 scripts/test-native-numerics.py --cflags="-m32 -msse2 -mfpmath=sse" --require-long-bits=32 --arithmetic-only
@@ -55,6 +55,8 @@ jobs:
         python3 scripts/test-m2-specials.py --platform linux68k
         python3 tests/inttypes/check-native.py --cflags=-m64 --require-long-bits=64
         python3 tests/inttypes/check-native.py --cflags=-m32 --require-long-bits=32
+        python3 tests/inttypes/check-printf-native.py --cflags=-m64 --require-long-bits=64
+        python3 tests/inttypes/check-printf-native.py --cflags=-m32 --require-long-bits=32
         python3 tests/err/check.py --native
     - name: Check temporary-file failures and compiler callers
       run: |
@@ -99,6 +101,7 @@ jobs:
         python3 scripts/test-m2-specials.py --platform linux386
         python3 scripts/test-m2-specials.py --platform linux68k
         python3 tests/inttypes/check-native.py --require-long-bits=64
+        python3 tests/inttypes/check-printf-native.py --require-long-bits=64
         python3 scripts/test-host-subprocess.py
         python3 scripts/test-host-tempfiles.py --ack .obj/staging/bin/ack
 

@@ -1,0 +1,93 @@
+{
+  "schema": "ack-independent-printf-review-v1",
+  "scope": "Production integer formatter; native Linux LP64; host snprintf as differential oracle for valid standard formats; independent exact output callback failures. Does not qualify target ABI or floating conversion.",
+  "base_commit": "29814fa08ac7a771e600641783983bad63d2067a",
+  "tracked_worktree_dirty": true,
+  "sources_sha256": {
+    "lang/cem/libcc.ansi/core/printf/doprnt.c": "123ed3252740a60bd827d03f8a740bdc726917f14ada9caedc8d0316dd2e5802",
+    "lang/cem/libcc.ansi/core/printf/icompute.c": "362f9da8d935111e60f978c8fbb5ef0de410db328c5f7b4f3d9994a9702b802c",
+    "lang/cem/libcc.ansi/core/printf/doprnt.h": "74b951f87c5367a424dd767126402f2b319eb855a2695f1a4550c00c44a7c6a9"
+  },
+  "source_hashes_unchanged_during_execution": true,
+  "probe_sha256": "b9317b4d6ee0be1a2e1a670c664d08a2cc57b004fdbde325f9824ceceef4c0f4",
+  "compiler_version": "cc (Debian 14.2.0-19) 14.2.0\nCopyright (C) 2024 Free Software Foundation, Inc.\nThis is free software; see the source for copying conditions.  There is NO\nwarranty; not even for MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.\n\n",
+  "compiler_target": "x86_64-linux-gnu",
+  "compile_command": [
+    "cc",
+    "-std=c99",
+    "-g",
+    "-O1",
+    "-fno-builtin",
+    "-fsanitize=address,undefined",
+    "-fno-sanitize-recover=all",
+    "-I/workspace/scratch/1d16d24c0a1f/ack/lang/cem/libcc.ansi/core/printf",
+    "/workspace/scratch/1d16d24c0a1f/printf-review/differential.c",
+    "-o",
+    "/workspace/scratch/1d16d24c0a1f/printf-review/differential"
+  ],
+  "compile_returncode": 0,
+  "execute_command": [
+    "/workspace/scratch/1d16d24c0a1f/printf-review/differential"
+  ],
+  "execute_environment": {
+    "ASAN_OPTIONS": "detect_leaks=0"
+  },
+  "execute_returncode": 0,
+  "expected_stdout": "Independent formatter differential: 67536 checks, 0 failures\n",
+  "observed_stdout": "Independent formatter differential: 67536 checks, 0 failures\n",
+  "observed_stderr": "",
+  "checks": 67536,
+  "failures": 0,
+  "coverage": {
+    "conversions": [
+      "d",
+      "i",
+      "u",
+      "o",
+      "x",
+      "X"
+    ],
+    "length_modifiers": [
+      "",
+      "h",
+      "l",
+      "ll"
+    ],
+    "precisions": [
+      -1,
+      0,
+      1,
+      2,
+      5,
+      20,
+      127,
+      128,
+      129,
+      256,
+      512,
+      4096
+    ],
+    "widths": [
+      -300,
+      -130,
+      -5,
+      0,
+      5,
+      20,
+      128,
+      129,
+      300
+    ],
+    "ordinary_checks": 67392,
+    "callback_checks": 144,
+    "value_cases": "zero, one, signed minimum/maximum and unsigned maximum for each length",
+    "extra_checks": "exact return value, output bytes, %n and following argument; early callback failure stops immediately"
+  },
+  "artifacts_sha256": {
+    "compile.stdout": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "compile.stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "differential.stdout": "9dc6d96117be80ac61a33ac634dac60453f307445dacef5dac5959a221d01b6c",
+    "differential.stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "differential": "bf8fc43bf93d1116e4a260dc2d91df17bf5e9cbad8e1f8732eec35f4fac30377"
+  }
+}

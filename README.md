@@ -296,6 +296,7 @@ python3 scripts/test-host-subprocess.py
 python3 scripts/test-host-tempfiles.py --ack .obj/staging/bin/ack
 python3 scripts/test-stdlib-conversions.py
 python3 tests/inttypes/check-native.py
+python3 tests/inttypes/check-printf-native.py
 python3 tests/err/check.py --native
 bash scripts/check-c-runtime.sh
 python3 tests/frontend/check.py --ack .obj/staging/bin/ack --platform linux386 --runner qemu-i386
