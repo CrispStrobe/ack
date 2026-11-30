@@ -49,6 +49,18 @@ extern double ldexp(double _x, int _exp);
 extern double modf(double _x, double *_iptr);
 extern double fmod(double _x, double _y);
 
+/* C99 additions */
+extern double trunc(double _x);
+extern double round(double _x);
+extern double fmax(double _x, double _y);
+extern double fmin(double _x, double _y);
+extern double log2(double _x);
+extern double cbrt(double _x);
+extern int __IsInf(double _x);
+extern int __SignBit(double _x);
+#define isinf(x) __IsInf(x)
+#define signbit(x) __SignBit(x)
+
 /* Some constants (Hart & Cheney). */
 
 #define	M_PI		3.14159265358979323846264338327950288
