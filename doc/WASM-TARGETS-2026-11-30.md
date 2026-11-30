@@ -49,6 +49,14 @@ Concurrent i51 PRs #60 and #61 merged to main as `f6f2c895` and `5901b0d3`.
 Both are included in the combined candidate with their exact backend/runtime
 content and original histories. Final qualification covers the resulting source.
 
+PR #64 (`26f645669aea6ddf3ffa4ec3f2245f3bd9fb8dc0`) arrived during
+qualification with a two-deep i51 held-stack optimization. Its ten paths are
+disjoint from this continuation's edits and have been reviewed and included
+with their original history in the candidate. It changes the shared backend
+and matching runtime together. The final package therefore rebuilds both and
+remeasures small-board capacity; earlier source-bound package results do not
+qualify this combined code. Its separate pending checks are not assumed green.
+
 PR #57 was merged externally at **2026-11-30 18:32:53 UTC** as
 `bb92962bf7f088d4aeb8e8c35edb5b572d602462`.
 At the reconciliation snapshot its full native workflow still had a queued

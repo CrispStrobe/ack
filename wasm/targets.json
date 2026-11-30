@@ -317,7 +317,7 @@
       "limitations": [
         "C console-library programs can exceed the 8 KiB code limit; qualification uses integer/control-flow fixtures without console output.",
         "A linked image does not establish available stack/heap or physical-board operation.",
-        "Pascal uses the hello and compact console fixtures. The full formatted/nested integer fixture is 8,246 bytes and exceeds the 8,185-byte loader image limit. This resource profile does not guarantee that larger Pascal programs fit."
+        "Pascal qualification uses compact console/control-flow fixtures; larger nested-procedure and formatted-integer programs can exceed the 8,185-byte image limit."
       ],
       "note": "8,185-byte image limit. C examples avoid console libraries; Pascal is qualified with a compact console example. Larger programs, including formatted integer output, may not fit. Modula-2 and BASIC are unavailable."
     },

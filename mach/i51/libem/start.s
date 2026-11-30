@@ -192,6 +192,7 @@ TI = 0x99
 	push .tf
 	clr HIN			! the handler starts with nothing held
 	clr HOUT
+	clr HIN2
 	push LEAF		! leaf locals: the handler may use them
 	push LEAF+1
 	push LEAF+2
