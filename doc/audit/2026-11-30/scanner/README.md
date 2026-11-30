@@ -73,4 +73,7 @@ implementation and its limits. The original scanner qualification at
 
 The [integration merge](integration-merge-7b60771b.json) has the combined
 candidate's exact tree. The [closing content identity](closing-content-identity.json)
-preserves all 7,233 Git entries outside the declared documentation paths.
+preserves all 7,233 Git entries at documentation checkpoint `c7db2828` outside
+the declared documentation paths. The subsequent PR #26 merge is recorded as
+a [separate four-path delta](later-integration-7262fb55.json); it is outside
+these qualification runs.

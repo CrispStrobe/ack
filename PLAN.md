@@ -35,9 +35,12 @@ later combined integration, including concurrent BASIC/MIPS changes, README
 history, and direct MIPS zero-pattern controls, passed all six workflows and
 nine active jobs at `7b60771b`. The
 [final qualification record](doc/audit/2026-11-30/scanner/qualification-7b60771b.json)
-binds those results to the exact source tree. Closing documentation and
-evidence preserve all qualified implementation, test, script, and workflow
+binds those results to the exact source tree. Documentation checkpoint
+`c7db2828` preserves all qualified implementation, test, script, and workflow
 content; see the [content-identity record](doc/audit/2026-11-30/scanner/closing-content-identity.json).
+The subsequent PR #26 merge adds separate BASIC DATA/MCG work. Its four-path
+delta is [inventoried independently](doc/audit/2026-11-30/scanner/later-integration-7262fb55.json)
+and is outside those qualification runs.
 
 The [audit ledger](doc/AUDIT-2026-11-29.md) records verified defects, regression
 commands, qualification results, and remaining limitations. Its

@@ -250,9 +250,12 @@ assembled. Its merge
 [`1ec4f086`](https://github.com/CrispStrobe/ack/commit/1ec4f0862040c9ae3002bbf25689c2e82179eda6)
 has exactly the qualified `7b60771b` tree, as retained in the
 [merge identity record](audit/2026-11-30/scanner/integration-merge-7b60771b.json).
-The final documentation and evidence are a separate closing update on that
-merge. The open PR #26 for additional BASIC DATA/MCG work was inventoried as
-separate work; it is not part of this qualification.
+The completed documentation and evidence were saved in checkpoint `c7db2828`
+on that merge. PR #26 subsequently merged as
+[`7262fb55`](https://github.com/CrispStrobe/ack/commit/7262fb5543c604576f1bff91dec70bfbe3b5928f)
+while the closing PR was open. Its additional BASIC DATA/MCG work is retained
+as a [separate four-path source delta](audit/2026-11-30/scanner/later-integration-7262fb55.json),
+outside this scanner qualification.
 
 ### Combined integration qualification
 
@@ -307,11 +310,22 @@ checks all 201 archived files, all 32 executable/output pairs, the 11
 compile-only objects, frontend controls, and source cleanliness. This
 inspection did not reexecute archived binaries.
 
-The closing changes after `7b60771b` contain documentation and evidence only.
+The closing documentation checkpoint
+[`c7db2828`](https://github.com/CrispStrobe/ack/commit/c7db282801d4411bbfb9bf40c997023320dc028b)
+differs from `7b60771b` only in documentation and evidence.
 The [content-identity record](audit/2026-11-30/scanner/closing-content-identity.json)
-compares all 7,233 Git entries outside `README.md`, `PLAN.md`, and `doc/`,
-including modes, object types, paths, and object identities. Their content is
-unchanged from the qualified candidate. No consumer compiler pin, version tag,
-or public release is changed by this work. Floating scanner collection,
-runtime decimal parsing, compiler token limits, fresh DOS/CP/M guest execution,
-macOS relocation, and Windows installer execution remain separate open work.
+compares all 7,233 Git entries at that checkpoint outside `README.md`,
+`PLAN.md`, and `doc/`, including modes, object types, paths, and object
+identities. Their content is unchanged from the qualified candidate.
+
+The later PR #26 merge modifies three source/test paths and adds one fixture;
+all other 7,230 qualified entries remain identical. The C integer scanner and
+the linux386/linux68k C code-generation implementation are unchanged by that
+delta. The [later integration record](audit/2026-11-30/scanner/later-integration-7262fb55.json)
+preserves its exact before/after objects and scope. The six workflow runs above
+do not qualify PR #26's later BASIC/MCG changes or its expanded frontend suite.
+
+No consumer compiler pin, version tag, or public release is changed by this
+work. Floating scanner collection, runtime decimal parsing, compiler token
+limits, fresh DOS/CP/M guest execution, macOS relocation, and Windows installer
+execution remain separate open work.
