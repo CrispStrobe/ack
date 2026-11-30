@@ -3,8 +3,8 @@
 
 blink.c (built with BLINKS=6, DELAY=1000) must toggle P1.0 six times and
 exit; hello.c (LINES=3) must print its greeting and three counter lines.
-Also reports the cycles per blink toggle at the default DELAY, for the
-bench (STC12: 1T, 11.0592 MHz).
+Also reports the time per blink toggle at the part's default DELAY, for
+the bench (11.0592 MHz crystal).
 
     i51-examples.py --staging <ack prefix> --emu8051-run <runner> [--plat stc12 --part 0]
 """
@@ -51,9 +51,12 @@ def main():
         if code != 0 or out[-1:] != b"\x00" or len(toggles) != 6:
             failures.append(f"blink: {len(toggles)} toggles of P1.0, status {out[-1:].hex()}")
         else:
+            # The emulator counts oscillator clocks (11.0592 MHz); blink.c's
+            # default DELAY is 1300 on the 12T platforms (stc89, mcs51), 16000 elsewhere.
             per = toggles[1] - toggles[0]
-            print(f"blink: 6 toggles of P1.0, {per} cycles apart at DELAY=1000 "
-                  f"(~{per * 16 / 11059.2:.0f} ms at the default DELAY=16000, 1T 11.0592 MHz)")
+            default = 1300 if args.plat in ("stc89", "mcs51") else 16000
+            print(f"blink: 6 toggles of P1.0, {per} clocks apart at DELAY=1000 "
+                  f"(~{per * default / 1000 / 11059.2:.0f} ms at the default DELAY={default})")
 
         code, out = run(build("hello.c", "-DLINES=3"))
         want = b"hello from ACK on the 8051\ntick 0\ntick 1\ntick 2\n\x00"

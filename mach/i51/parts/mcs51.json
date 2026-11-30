@@ -1,0 +1,655 @@
+{
+ "part": "8052",
+ "source": "Intel MCS-51 Microcontroller Family User's Manual, Feb 1994 (order 272383-002; SHA-256 99a8d2b34144f47e...)",
+ "sfrs": [
+  {
+   "name": "ACC",
+   "address": 224,
+   "page": 39,
+   "devices": [
+    "8051",
+    "8052"
+   ]
+  },
+  {
+   "name": "B",
+   "address": 240,
+   "page": 39,
+   "devices": [
+    "8051",
+    "8052"
+   ]
+  },
+  {
+   "name": "PSW",
+   "address": 208,
+   "page": 39,
+   "devices": [
+    "8051",
+    "8052"
+   ]
+  },
+  {
+   "name": "SP",
+   "address": 129,
+   "page": 39,
+   "devices": [
+    "8051",
+    "8052"
+   ]
+  },
+  {
+   "name": "DPL",
+   "address": 130,
+   "page": 39,
+   "devices": [
+    "8051",
+    "8052"
+   ]
+  },
+  {
+   "name": "DPH",
+   "address": 131,
+   "page": 39,
+   "devices": [
+    "8051",
+    "8052"
+   ]
+  },
+  {
+   "name": "P0",
+   "address": 128,
+   "page": 39,
+   "devices": [
+    "8051",
+    "8052"
+   ]
+  },
+  {
+   "name": "P1",
+   "address": 144,
+   "page": 39,
+   "devices": [
+    "8051",
+    "8052"
+   ]
+  },
+  {
+   "name": "P2",
+   "address": 160,
+   "page": 39,
+   "devices": [
+    "8051",
+    "8052"
+   ]
+  },
+  {
+   "name": "P3",
+   "address": 176,
+   "page": 39,
+   "devices": [
+    "8051",
+    "8052"
+   ]
+  },
+  {
+   "name": "IP",
+   "address": 184,
+   "page": 39,
+   "devices": [
+    "8051",
+    "8052"
+   ]
+  },
+  {
+   "name": "IE",
+   "address": 168,
+   "page": 39,
+   "devices": [
+    "8051",
+    "8052"
+   ]
+  },
+  {
+   "name": "TMOD",
+   "address": 137,
+   "page": 39,
+   "devices": [
+    "8051",
+    "8052"
+   ]
+  },
+  {
+   "name": "TCON",
+   "address": 136,
+   "page": 39,
+   "devices": [
+    "8051",
+    "8052"
+   ]
+  },
+  {
+   "name": "T2CON",
+   "address": 200,
+   "page": 39,
+   "devices": [
+    "8052"
+   ]
+  },
+  {
+   "name": "TH0",
+   "address": 140,
+   "page": 39,
+   "devices": [
+    "8051",
+    "8052"
+   ]
+  },
+  {
+   "name": "TL0",
+   "address": 138,
+   "page": 39,
+   "devices": [
+    "8051",
+    "8052"
+   ]
+  },
+  {
+   "name": "TH1",
+   "address": 141,
+   "page": 39,
+   "devices": [
+    "8051",
+    "8052"
+   ]
+  },
+  {
+   "name": "TL1",
+   "address": 139,
+   "page": 39,
+   "devices": [
+    "8051",
+    "8052"
+   ]
+  },
+  {
+   "name": "TH2",
+   "address": 205,
+   "page": 39,
+   "devices": [
+    "8052"
+   ]
+  },
+  {
+   "name": "TL2",
+   "address": 204,
+   "page": 39,
+   "devices": [
+    "8052"
+   ]
+  },
+  {
+   "name": "RCAP2H",
+   "address": 203,
+   "page": 39,
+   "devices": [
+    "8052"
+   ]
+  },
+  {
+   "name": "RCAP2L",
+   "address": 202,
+   "page": 39,
+   "devices": [
+    "8052"
+   ]
+  },
+  {
+   "name": "SCON",
+   "address": 152,
+   "page": 39,
+   "devices": [
+    "8051",
+    "8052"
+   ]
+  },
+  {
+   "name": "SBUF",
+   "address": 153,
+   "page": 39,
+   "devices": [
+    "8051",
+    "8052"
+   ]
+  },
+  {
+   "name": "PCON",
+   "address": 135,
+   "page": 39,
+   "devices": [
+    "8051",
+    "8052"
+   ]
+  }
+ ],
+ "bits": [
+  {
+   "sfr": "PSW",
+   "bit": 7,
+   "name": "CY",
+   "page": 42
+  },
+  {
+   "sfr": "PSW",
+   "bit": 6,
+   "name": "AC",
+   "page": 42
+  },
+  {
+   "sfr": "PSW",
+   "bit": 5,
+   "name": "F0",
+   "page": 42
+  },
+  {
+   "sfr": "PSW",
+   "bit": 4,
+   "name": "RS1",
+   "page": 42
+  },
+  {
+   "sfr": "PSW",
+   "bit": 3,
+   "name": "RS0",
+   "page": 42
+  },
+  {
+   "sfr": "PSW",
+   "bit": 2,
+   "name": "OV",
+   "page": 42
+  },
+  {
+   "sfr": "PSW",
+   "bit": 0,
+   "name": "P",
+   "page": 42
+  },
+  {
+   "sfr": "TCON",
+   "bit": 7,
+   "name": "TF1",
+   "page": 45
+  },
+  {
+   "sfr": "TCON",
+   "bit": 6,
+   "name": "TR1",
+   "page": 45
+  },
+  {
+   "sfr": "TCON",
+   "bit": 5,
+   "name": "TF0",
+   "page": 45
+  },
+  {
+   "sfr": "TCON",
+   "bit": 4,
+   "name": "TR0",
+   "page": 45
+  },
+  {
+   "sfr": "TCON",
+   "bit": 3,
+   "name": "IE1",
+   "page": 45
+  },
+  {
+   "sfr": "TCON",
+   "bit": 2,
+   "name": "IT1",
+   "page": 45
+  },
+  {
+   "sfr": "TCON",
+   "bit": 1,
+   "name": "IE0",
+   "page": 45
+  },
+  {
+   "sfr": "TCON",
+   "bit": 0,
+   "name": "IT0",
+   "page": 45
+  },
+  {
+   "sfr": "SCON",
+   "bit": 7,
+   "name": "SM0",
+   "page": 50
+  },
+  {
+   "sfr": "SCON",
+   "bit": 6,
+   "name": "SM1",
+   "page": 50
+  },
+  {
+   "sfr": "SCON",
+   "bit": 5,
+   "name": "SM2",
+   "page": 50
+  },
+  {
+   "sfr": "SCON",
+   "bit": 4,
+   "name": "REN",
+   "page": 50
+  },
+  {
+   "sfr": "SCON",
+   "bit": 3,
+   "name": "TB8",
+   "page": 50
+  },
+  {
+   "sfr": "SCON",
+   "bit": 2,
+   "name": "RB8",
+   "page": 50
+  },
+  {
+   "sfr": "SCON",
+   "bit": 1,
+   "name": "TI",
+   "page": 50
+  },
+  {
+   "sfr": "SCON",
+   "bit": 0,
+   "name": "RI",
+   "page": 50
+  },
+  {
+   "sfr": "T2CON",
+   "bit": 7,
+   "name": "TF2",
+   "page": 48
+  },
+  {
+   "sfr": "T2CON",
+   "bit": 6,
+   "name": "EXF2",
+   "page": 48
+  },
+  {
+   "sfr": "T2CON",
+   "bit": 5,
+   "name": "RCLK",
+   "page": 48
+  },
+  {
+   "sfr": "T2CON",
+   "bit": 4,
+   "name": "TCLK",
+   "page": 48
+  },
+  {
+   "sfr": "T2CON",
+   "bit": 3,
+   "name": "EXEN2",
+   "page": 48
+  },
+  {
+   "sfr": "T2CON",
+   "bit": 2,
+   "name": "TR2",
+   "page": 48
+  },
+  {
+   "sfr": "T2CON",
+   "bit": 1,
+   "name": "C/T2",
+   "page": 48
+  },
+  {
+   "sfr": "T2CON",
+   "bit": 0,
+   "name": "CP/RL2",
+   "page": 48
+  },
+  {
+   "sfr": "IE",
+   "bit": 7,
+   "name": "EA",
+   "page": 43
+  },
+  {
+   "sfr": "IE",
+   "bit": 5,
+   "name": "ET2",
+   "page": 43
+  },
+  {
+   "sfr": "IE",
+   "bit": 4,
+   "name": "ES",
+   "page": 43
+  },
+  {
+   "sfr": "IE",
+   "bit": 3,
+   "name": "ET1",
+   "page": 43
+  },
+  {
+   "sfr": "IE",
+   "bit": 2,
+   "name": "EX1",
+   "page": 43
+  },
+  {
+   "sfr": "IE",
+   "bit": 1,
+   "name": "ET0",
+   "page": 43
+  },
+  {
+   "sfr": "IE",
+   "bit": 0,
+   "name": "EX0",
+   "page": 43
+  },
+  {
+   "sfr": "IP",
+   "bit": 5,
+   "name": "PT2",
+   "page": 44
+  },
+  {
+   "sfr": "IP",
+   "bit": 4,
+   "name": "PS",
+   "page": 44
+  },
+  {
+   "sfr": "IP",
+   "bit": 3,
+   "name": "PT1",
+   "page": 44
+  },
+  {
+   "sfr": "IP",
+   "bit": 2,
+   "name": "PX1",
+   "page": 44
+  },
+  {
+   "sfr": "IP",
+   "bit": 1,
+   "name": "PT0",
+   "page": 44
+  },
+  {
+   "sfr": "IP",
+   "bit": 0,
+   "name": "PX0",
+   "page": 44
+  }
+ ],
+ "vectors": [
+  {
+   "source": "External Interrupt 0 (IE0)",
+   "number": 0,
+   "address": 3,
+   "page": 43,
+   "devices": [
+    "8051",
+    "8052"
+   ]
+  },
+  {
+   "source": "Timer 0 (TF0)",
+   "number": 1,
+   "address": 11,
+   "page": 43,
+   "devices": [
+    "8051",
+    "8052"
+   ]
+  },
+  {
+   "source": "External Interrupt 1 (IE1)",
+   "number": 2,
+   "address": 19,
+   "page": 43,
+   "devices": [
+    "8051",
+    "8052"
+   ]
+  },
+  {
+   "source": "Timer 1 (TF1)",
+   "number": 3,
+   "address": 27,
+   "page": 43,
+   "devices": [
+    "8051",
+    "8052"
+   ]
+  },
+  {
+   "source": "Serial Port (RI/TI)",
+   "number": 4,
+   "address": 35,
+   "page": 43,
+   "devices": [
+    "8051",
+    "8052"
+   ]
+  },
+  {
+   "source": "Timer 2 (TF2/EXF2)",
+   "number": 5,
+   "address": 43,
+   "page": 43,
+   "devices": [
+    "8052"
+   ]
+  }
+ ],
+ "pins": [
+  {
+   "pin": "P1.0",
+   "functions": [
+    "T2"
+   ],
+   "page": 116
+  },
+  {
+   "pin": "P1.1",
+   "functions": [
+    "T2EX"
+   ],
+   "page": 116
+  },
+  {
+   "pin": "P3.0",
+   "functions": [
+    "RXD"
+   ],
+   "page": 116
+  },
+  {
+   "pin": "P3.1",
+   "functions": [
+    "TXD"
+   ],
+   "page": 116
+  },
+  {
+   "pin": "P3.2",
+   "functions": [
+    "INT0"
+   ],
+   "page": 116
+  },
+  {
+   "pin": "P3.3",
+   "functions": [
+    "INT1"
+   ],
+   "page": 116
+  },
+  {
+   "pin": "P3.4",
+   "functions": [
+    "T0"
+   ],
+   "page": 116
+  },
+  {
+   "pin": "P3.5",
+   "functions": [
+    "T1"
+   ],
+   "page": 116
+  },
+  {
+   "pin": "P3.6",
+   "functions": [
+    "WR"
+   ],
+   "page": 116
+  },
+  {
+   "pin": "P3.7",
+   "functions": [
+    "RD"
+   ],
+   "page": 116
+  }
+ ],
+ "memory": {
+  "8051": {
+   "ram": 128,
+   "rom": 4096
+  },
+  "8052": {
+   "ram": 256,
+   "rom": 8192
+  },
+  "external_code": 65536,
+  "external_data": 65536,
+  "pages": [
+   11,
+   14,
+   35,
+   112
+  ]
+ },
+ "notes": [
+  "Kept only what two independent extractions of the OCR text agree on."
+ ]
+}

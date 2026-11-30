@@ -300,12 +300,37 @@ The main route. Split into small, separately reviewable steps.
   agreed with stc-compiler, the lab and brickwright (they differ today), and
   used by every ACK platform; per part, a fixture at level 3; at least one
   level-5 result per family.
-  Status 2026-11-30: `plat/stc15` (STC15F2K60S2, 1792 bytes of xdata) at
-  level 3; the shared part table is not done yet.
+  Status 2026-11-30: `plat/stc15` (STC15F2K60S2, 1792 bytes of xdata) and
+  `plat/stc89` (STC89C52RC, 12T, 256 bytes of xdata, 8 KB) at level 3.
+  STC89 part data from two clean-room extractions of its datasheet; its
+  boot.s, like the others', is generated from the part data
+  (`scripts/gen-i51-boot.py`). On emu8051-stc the STC89 passes all 43
+  plat tests that fit (15 do not fit 8 KB / 256 bytes); blink and hello
+  pass on all three parts, and blink lights an LED through a 1 kOhm
+  resistor in bw-board's circuit model (about 3 mA, alternating). Part
+  table: `mach/i51/parts/README`; it agrees with stc-compiler, the lab and
+  brickwright except brickwright's STC15W408AS xdata (512 vs 256, now
+  fixed there). Then `plat/stc15w` (STC15W408AS, 8 KB, 256 bytes of xdata,
+  no Timer 1: the console UART runs from Timer 2) and `plat/mcs51` (a
+  generic 8052 with 32 KB of external RAM; part data from Intel's MCS-51
+  user's manual), both from two clean-room extractions each. On
+  emu8051-stc the STC15W408AS passes all 43 plat tests that fit, the
+  generic 8052 57 of 58 (SemaTest, Modula-2 coroutines, stops with
+  EMEMFLT: M3.8); blink, hello and the bw-board LED check pass on all five
+  platforms. Open: the level-5 bench runs.
 - **M3.7 Constants in flash**: a library read path (`code_read8/16`,
   string helpers) for tables in code memory. DoD: lookup-table fixture at
   level 4.
+  Status 2026-11-30: `<i51code.h>` (on every i51 platform):
+  `CODE_TABLE(type, name)` declares `name__code`, which mach/i51/be
+  places in code memory (no xdata, no copy at reset); `CODE_READ8/16` and
+  `code_memcpy` read it with MOVC. The parity fixture `table.c` reads a
+  byte and a word table this way and passes in every column (on the other
+  targets the macros are plain array reads); its tables take 0 bytes of
+  xdata on i51, 96 as plain `const` arrays.
 - **M3.8 Parity sweep**: differential (level 4) over the shared C fixture set.
+  Known: Modula-2 coroutines (SemaTest) stop with EMEMFLT on i51, seen
+  first on `plat/mcs51`, the only platform with room to run the test.
   DoD: published pass/fail table with the failure reason for every non-pass;
   code size and cycle counts vs. SDCC recorded.
 - **M3.9 Optimisation**: peephole table, register reuse; only driven by M3.8
