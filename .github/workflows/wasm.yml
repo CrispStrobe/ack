@@ -91,6 +91,15 @@ jobs:
               --package .obj/wasm/extracted --browser "$browser" \
               --output ".obj/wasm/targets/$browser"
           done
+      - name: Qualify target selection and real editor downloads in three browsers
+        run: |
+          for browser in chromium firefox webkit; do
+            python3 scripts/test-wasm-target-editor.py \
+              --package .obj/wasm/extracted --browser "$browser" \
+              --cases ".obj/wasm/targets/$browser/cases.json" \
+              --oracle-report ".obj/wasm/targets/$browser/qualification.json" \
+              --output ".obj/wasm/target-editor/$browser"
+          done
       - name: Check Pascal bounds and diagnostics in the actual Wasm frontend
         run: node tests/wasm/pascal-host.mjs --package .obj/wasm/extracted --output .obj/wasm/pascal-host
       - name: Check CP/M console closure and failed file operations
@@ -135,6 +144,7 @@ jobs:
           python3 - <<'PY'
           from pathlib import Path
           import json
+          import hashlib
           manifest = Path(".obj/wasm/package/manifest.json")
           if manifest.is_file():
               value = json.loads(manifest.read_text())
@@ -142,6 +152,12 @@ jobs:
                   "languageTargetPairs": sum(len(d["languages"]) for d in value["capabilities"]["targetDetails"].values()),
                   "packageFiles": len(value["files"]) + 1,
                   "packageBytes": sum(f["bytes"] for f in value["files"])}, sort_keys=True))
+          build = Path(".obj/wasm/build-receipt.json")
+          if build.is_file():
+              value = json.loads(build.read_text())
+              print(json.dumps({"buildReceiptSha256": hashlib.sha256(build.read_bytes()).hexdigest(),
+                  "source": value.get("source"), "manifestSha256": value.get("manifestSha256"),
+                  "archive": value.get("archive")}, sort_keys=True))
           for path in sorted(Path(".obj/wasm").glob("**/qualification.json")):
               value = json.loads(path.read_text())
               print(json.dumps({"receipt": str(path), "status": value.get("status"),
@@ -156,6 +172,7 @@ jobs:
             .obj/wasm/ack-wasm.zip
             .obj/wasm/ack-wasm-cpm.zip
             .obj/wasm/targets/
+            .obj/wasm/target-editor/
             .obj/wasm/build-receipt.json
             .obj/wasm/package/
             .obj/wasm/check/

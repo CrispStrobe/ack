@@ -22,8 +22,9 @@ adds a bounded application worker and explicit editor Run action. Clean source
 passes local compiler, four-host execution and three-engine cold-offline gates.
 Its 45-file package and raw evidence are retained: 116 application executions
 and 252 runner controls across Node/Chromium/Firefox/WebKit, plus 21 actual
-cold-offline editor executions. Required remote CI and conditional main/default
-delivery remain pending in [PR #57](https://github.com/CrispStrobe/ack/pull/57).
+cold-offline editor executions. PR #57 was merged externally as `bb92962b` before its full native gate passed.
+Current combined qualification and conditional main/default delivery are tracked
+in [PR #63](https://github.com/CrispStrobe/ack/pull/63).
 Mobile/webview qualification remains open. Subsequent main `f04b0523` (PR #51's
 second-round i51 changes) is reconciled in `65e35622`; its changed paths are
 disjoint from the measured Wasm build closure. The package remains bound to
@@ -547,8 +548,9 @@ compiler and target runtime, and packaging is reproducible.
   installation, including interrupted downloads, damaged-cache repair and
   update isolation. The [offline continuation](doc/WASM-OFFLINE-2026-11-30.md)
   records exact source/package boundaries, the Firefox lifecycle assertion
-  correction and the pinned-WebKit cache-persistence repair. Final combined
-  CI and delivery are tracked in [PR #55](https://github.com/CrispStrobe/ack/pull/55).
+  correction and the pinned-WebKit cache-persistence repair. Its implementation is integrated through PR #57; PR #55 is closed as
+  superseded. Current combined CI and delivery are tracked in
+  [PR #63](https://github.com/CrispStrobe/ack/pull/63).
 - [ ] Extend measured browser/application qualification to mobile devices and
   embedded webviews.
 
@@ -610,8 +612,8 @@ offline behavior and supported browsers are measured, not assumed.
 The [CP/M execution continuation](doc/WASM-CPM-RUNNER-2026-11-30.md) tracks
 the exact clean `0317e3c3` local qualification and preserved package, separately
 from compiler hosting and earlier offline PR #55 evidence. All three local
-steps above are complete; required remote full CI and integration remain
-pending in PR #57. It reuses ACK's CPU/BIOS/BDOS implementation and project-owned startup
+steps above are complete; PR #57 is now integrated, while its earlier queued full-native gate remains
+a separately recorded boundary. PR #63 requires fresh combined qualification. It reuses ACK's CPU/BIOS/BDOS implementation and project-owned startup
 image. It is not EM interpretation, a WebAssembly application backend, a Z80
 core or broader CP/M compatibility. The same current Wasm priority and
 source-bound qualification policy apply.

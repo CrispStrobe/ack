@@ -8,11 +8,10 @@ platform definitions. The existing native `ack` driver still selects compiler
 stages, libraries and executable formats. A target selection changes that
 driver's `-m` argument; it does not translate through another compiler.
 
-**Status: implementation and remote qualification in progress.** Native platform
+**Status: implementation saved; combined remote qualification in progress.** Native platform
 build and exploratory results below precede the final integrated package. They
 are not current-candidate browser or hardware qualification. The development
-branch is `work/wasm-all-targets-20261130`; its PR and final evidence will be
-recorded here after the combined candidate is available.
+branch is `work/wasm-all-targets-20261130`; [PR #63](https://github.com/CrispStrobe/ack/pull/63) tracks the combined candidate and its required checks.
 
 The intended supported matrix contains **78 language/platform pairs** and two
 optimization settings, `-O0` and `-O1`. Every advertised pair must pass the
@@ -45,8 +44,9 @@ must therefore not be replayed over subsequent i51 improvements.
 Checkpoint `3b2b50e904572050a2585e21ae5be940d003e95d` preserves both histories
 with the exact starting-main tree
 `dda890e5633e02f176e80663a2c82bf2dde85c7d`.
-Concurrent i51 PRs #60 and #61 remain separately owned work and will be
-rechecked before integration.
+Concurrent i51 PR #60 merged to main as `f6f2c895` and is included in the
+combined candidate. PR #61 remains separately owned work and will be rechecked
+before integration.
 
 PR #57 was merged externally at **2026-11-30 18:32:53 UTC** as
 `bb92962bf7f088d4aeb8e8c35edb5b572d602462`.
@@ -84,7 +84,7 @@ controls for unsupported requests.
 
 ## API and editor behavior
 
-The proposed public request adds `target`, defaulting to `cpm` for existing
+The public request adds `target`, defaulting to `cpm` for existing
 applications. The target's default artifact filename and suffix come from the
 package catalog. Language inference, copied source buffers, fresh workers,
 bounded diagnostics, cancellation and parent-side deadlines remain in place.
@@ -108,7 +108,9 @@ try {
 ```
 
 The packaged editor offers target and language selectors and downloads the
-resulting executable/image. Its Run action remains available for CP/M, which
+resulting executable/image. Changing target preserves edited source, including
+when that target does not support the selected language. An explicit Load
+example action supplies the small integer C starter for constrained boards. Its Run action remains available for CP/M, which
 has a bundled 8080 worker. Compiling a Linux, DOS, EM, GPU or MCU artifact does
 not imply that the browser contains a runner for that target.
 
@@ -134,7 +136,10 @@ jobs are not execution passes, and queued macOS jobs are not green.
 
 The local environment interruption happened after the API's 33 focused controls
 passed, before an integrated all-target Wasm package was built. Recovery uses
-separate remote source checkpoints, followed by combined GitHub CI. No local
+separate remote source checkpoints, all read back and verified, followed by
+combined GitHub CI. The recovered package's all-target native/Wasm build has
+passed its build step; its earlier API and the final combined qualification
+remain separate source boundaries. No local
 development result substitutes for those final remote gates.
 
 ## Remaining work after this expansion

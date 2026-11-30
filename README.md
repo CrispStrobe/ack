@@ -45,8 +45,9 @@ adds Compile/Run/Cancel to the packaged editor and a `createCpmRunner()` API.
 Clean source `0317e3c3` passes local execution in Node, Chromium, Firefox and
 WebKit, with 29 programs and 63 controls per host. Each browser also compiles
 and runs seven selected programs after a cold restart with the origin stopped.
-The qualified 45-file package is retained; required remote full CI and delivery
-remain pending in [PR #57](https://github.com/CrispStrobe/ack/pull/57).
+The qualified 45-file package is retained; PR #57 is integrated as `bb92962b`; that external merge preceded its full
+native completion. [PR #63](https://github.com/CrispStrobe/ack/pull/63) tracks
+fresh combined target-expansion qualification and delivery.
 
 The earlier [four-language compiler route](doc/WASM.md)
 preserves the `ack` driver and emits existing CP/M `.COM` programs at `-O0`
@@ -68,8 +69,9 @@ The [offline continuation](doc/WASM-OFFLINE-2026-11-30.md) adds a packaged
 editor, explicit verified caching, and a cold browser restart gate with the
 HTTP origin stopped. The report preserves local three-engine passes, exact
 package identities and the diagnosed Playwright WebKit storage repair.
-Its current integrated qualification and delivery are tracked in
-[PR #55](https://github.com/CrispStrobe/ack/pull/55). Mobile/webview
+The implementation is integrated through PR #57, and PR #55 is closed as
+superseded. Current combined qualification and delivery are tracked in
+[PR #63](https://github.com/CrispStrobe/ack/pull/63). Mobile/webview
 qualification remains open. Historical C-only evidence remains
 bound to its original revisions in the [earlier report](doc/WASM-2026-11-30.md).
 
