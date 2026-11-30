@@ -5,7 +5,7 @@ from glob import glob
 
 # Linux channel adapters use each target's kernel ABI.
 for plat in PLATS:
-    if plat not in ("linux386", "linuxppc"):
+    if plat not in ("linux386", "linuxmips", "linuxppc"):
         continue
     ackclibrary(
         name=f"lib_{plat}",

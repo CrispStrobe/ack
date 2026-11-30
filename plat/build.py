@@ -22,5 +22,5 @@ def build_plat_libs(self, name, arch, plat, is_em=False):
             f"lang/m2/libm2+all_{plat}",
             f"lang/pc/libpc+all_{plat}",
         ] + ([f"lang/occam/lib+all_{plat}"]
-             if plat in ("linux386", "linuxppc") else []),
+             if plat in ("linux386", "linuxmips", "linuxppc") else []),
     )

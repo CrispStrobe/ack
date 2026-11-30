@@ -404,6 +404,12 @@ static void parse_mes(void)
             }
             break;
         }
+
+        case 11: /* nonlocal goto; inherited nonvolatile registers are live */
+            if (!current_proc)
+                fatal("MES 11 outside a procedure");
+            current_proc->save_all_registers = true;
+            break;
     }
 
     while ((em.em_type == EM_STARTMES) || (em.em_type == EM_MESARG))

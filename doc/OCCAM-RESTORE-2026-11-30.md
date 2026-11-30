@@ -1,12 +1,12 @@
-# Occam restoration: Linux i386 and PPC qualification
+# Occam restoration: Linux i386, MIPS and PPC qualification
 
 The historical Occam frontend now builds with ACK's normal strict host compiler
 flags. The restored driver route is `.ocm` → `lib/ack/em_occam`, with
-`share/ack/<target>/liboccam.a` for `linux386` and `linuxppc`, and headers in
+`share/ack/<target>/liboccam.a` for `linux386`, `linuxmips` and `linuxppc`, and headers in
 `share/ack/include/occam`.
 
-The qualification executes Linux i386 and PPC binaries under `qemu-i386` and
-`qemu-ppc` at `-O0` and `-O1`. Each target passes the same 42 controls:
+The qualification executes Linux i386, MIPS and PPC binaries under `qemu-i386`,
+`qemu-mipsel` and `qemu-ppc` at `-O0` and `-O1`. Each target passes the same 42 controls:
 
 | Controls | Evidence |
 | --- | --- |
@@ -86,14 +86,32 @@ ioctl numbers, control-character indexes, and flag bits. These definitions are
 derived from the [Linux v6.12 PPC termbits header](https://github.com/torvalds/linux/blob/v6.12/arch/powerpc/include/uapi/asm/termbits.h),
 [ioctl encoding](https://github.com/torvalds/linux/blob/v6.12/arch/powerpc/include/uapi/asm/ioctl.h),
 and [terminal requests](https://github.com/torvalds/linux/blob/v6.12/arch/powerpc/include/uapi/asm/ioctls.h).
+MIPS has distinct nonblocking and terminal request values, a 23-character termios
+array, and a different `VMIN` index, from the corresponding
+[MIPS termbits](https://github.com/torvalds/linux/blob/v6.12/arch/mips/include/uapi/asm/termbits.h),
+[ioctls](https://github.com/torvalds/linux/blob/v6.12/arch/mips/include/uapi/asm/ioctls.h),
+and [fcntl](https://github.com/torvalds/linux/blob/v6.12/arch/mips/include/uapi/asm/fcntl.h) headers.
 
-Run the current controls after a native build that includes both targets:
+The MIPS portability probe first linked and executed hello, but the channel
+fixture crashed after its first coroutine resume. MCG had ignored EM `mes 11`,
+the dangerous-procedure/nonlocal-goto marker, while the NCG backend honors it.
+Consequently stack-copy routines did not save their callers' nonvolatile
+registers. MCG now preserves the complete register set in a fixed declaration
+order for every dangerous routine, so one such routine can restore another's
+saved frame. The MIPS scalar `r17` physical name also agrees with its `r17r18`
+pair. The 42 Occam controls, both optimization levels of the existing C
+`setjmp` platform fixture, the MIPS conversion/frexp gates, and all 18 LinuxMIPS
+Fortran runtime controls pass with that repair.
+
+Run the current controls after a native build that includes the targets:
 
 ```sh
 python3 scripts/test-occam-runtime.py \
   --staging .obj/wasm/native/staging --output .obj/occam-runtime
 python3 scripts/test-occam-runtime.py --target linuxppc \
   --staging .obj/wasm/native/staging --output .obj/occam-runtime-ppc
+python3 scripts/test-occam-runtime.py --target linuxmips \
+  --staging .obj/wasm/native/staging --output .obj/occam-runtime-mips
 ```
 
 The canonical WASM matrix fixtures are `tests/occam/hello.ocm`, with stdout
@@ -105,9 +123,9 @@ stdin and writes compact EM to stdout. For these 32-bit Linux targets its argume
 preprocessor with `-I/ack/share/ack/include/occam`.
 
 This qualification does not establish browser API execution,
-execution on physical i386/PPC hardware, or runtime support on other platforms.
+execution on physical i386/MIPS/PPC hardware, or runtime support on other platforms.
 Those targets need their own channel adapter and coroutine/EM ABI evidence.
 Historical `ALLOCATE`, `LOAD`, `PLACED`, and `PORT` syntax remains unimplemented
 in the supplied grammar. This is the supplied historical Occam dialect, not an
 implementation of later Occam 2 or occam-pi language extensions. Other target
-runtimes remain unqualified; the build exports `liboccam.a` for Linux i386 and PPC.
+runtimes remain unqualified; the build exports `liboccam.a` for Linux i386, MIPS and PPC.

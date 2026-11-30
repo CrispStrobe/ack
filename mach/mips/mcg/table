@@ -31,7 +31,7 @@ REGISTERS
 	r2                                            int volatile iret;
 	r3                                            int volatile;
 
-	r17 named("r16")                              int;
+	r17 named("r17")                              int;
 	r18 named("r18")                              int;
 	r19 named("r19")                              int;
 	r20 named("r20")                              int;

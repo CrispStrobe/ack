@@ -189,6 +189,9 @@ def main():
     sources = [ROOT / p for p in ("build.py", "plat/build.py", "lib/descr/fe",
                                   "scripts/test-occam-runtime.py")]
     sources += list((ROOT / "h").glob("ocm_*.h"))
+    if args.target == "linuxmips":
+        sources += [ROOT / p for p in ("mach/proto/mcg/parse_em.c", "mach/proto/mcg/procedure.h",
+            "mach/proto/mcg/pass_prologueepilogue.c", "mach/mips/mcg/table", "mach/mips/mcg/platform.c")]
     for directory in ("lang/occam/comp", "lang/occam/lib", "lang/occam/headers", "tests/occam"):
         sources += [p for p in (ROOT / directory).iterdir() if p.is_file()]
     stage_files = ["bin/ack", "bin/aelflod", "lib/ack/em_occam", "lib/ack/cpp.ansi",
