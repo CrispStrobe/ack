@@ -1,0 +1,52 @@
+#include <dec.ocm>
+
+proc check(value condition)=
+    if
+        not condition
+            exit(99)
+        true
+            skip
+:
+var a, b, sum, count:
+seq
+    a:=70000
+    b:=30000
+    check((a+b)=100000)
+    check((a-b)=40000)
+    check((a*b)=2100000000)
+    check((a/b)=2)
+    check((a\b)=10000)
+    a:=-70000
+    check((a/b)=(-2))
+    check((a\b)=(-10000))
+    check((#ffffffff+2)=1)
+    check((#7fffffff+1)=#80000000)
+    check((#80000000-1)=#7fffffff)
+    check((#40000000*4)=0)
+    check((#80000000/#ffffffff)=#80000000)
+    check((#80000000\#ffffffff)=0)
+    check((-#80000000)=#80000000)
+    check((#ffffffff >> 31)=(-1))
+    check((#ffffffff << 1)=(-2))
+    check((#7fffffff after #ffffffff)=false)
+    check((#80000000 after #7fffffff)=true)
+    sum:=0
+    seq i=[-10 for 21]
+        sum:=sum+i
+    check(sum=0)
+    sum:=0
+    count:=0
+    seq i=[#7ffffffe for 3]
+        seq
+            count:=count+1
+            sum:=sum >< i
+    check(count=3)
+    check(sum=#80000001)
+    decout(output, 65536, 0)
+    output ! '*n'
+    decout(output, -70000, 0)
+    output ! '*n'
+    decout(output, #7fffffff, 0)
+    output ! '*n'
+    decout(output, #80000000, 0)
+    output ! '*n'

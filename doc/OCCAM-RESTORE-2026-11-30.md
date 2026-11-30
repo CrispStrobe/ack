@@ -4,17 +4,38 @@ The historical Occam frontend now builds with ACK's normal strict host compiler
 flags. The restored driver route is `.ocm` → `lib/ack/em_occam`, with
 `share/ack/linux386/liboccam.a` and headers in `share/ack/include/occam`.
 
-The first qualification executes Linux/i386 binaries under `qemu-i386` at `-O0`
-and `-O1`. It covers a console program and the original `use_prnt.ocm` and
-`copy.ocm` sources: decimal arithmetic above 16 bits, procedures, parallel
-processes, interprocess channels, nested/replicated process groups, and binary
-file input including zero and `0xff` bytes. The two historical examples retain
-their original source and expected output.
+The qualification executes Linux/i386 binaries under `qemu-i386` at `-O0`
+and `-O1`. Its 42 controls comprise:
+
+| Controls | Evidence |
+| --- | --- |
+| 18 successful executions | Console, 32-bit arithmetic, nested parallel groups and replicated `ALT`, byte/word-array channels, strings, array copies, file round trips, and the original printing, ten-stage copy, 26-process character pipeline, and matrix multiplication examples |
+| 4 runtime failures | Array bounds and deadlock produce their expected diagnostic and abnormal termination |
+| 4 empty-pipe selections | An unreadable external input yields to another process; both blocking and nonblocking inherited descriptor flags are preserved |
+| 2 terminal executions | A real pseudo-terminal enters `RAW` cbreak mode and returns to canonical echo mode under `TEXT` |
+| 14 compile rejections | Malformed syntax, zero remainder divisor, invalid constant shift, overlong/combined strings, oversized local arrays, and unimplemented `PORT` syntax |
+
+The historical examples retain their original source. Expected output is
+independent of the emitted instructions. The matrix example computes a 2×2
+matrix/vector product plus an offset, and the pipeline transforms 32 `a` bytes
+into one `f` byte. Arithmetic controls include signed extrema, host-independent
+constant wrapping, division/remainder signs, and a replicator that crosses the
+signed boundary.
 
 The frontend repairs include modern prototypes, real variadic diagnostics,
 explicit local types, the broken `TRUE` keyword table entry, owned lexer string
 storage, deterministic target-width constant folding, and nonzero status on
 syntax recovery. No warning-suppression escape is added to its build rule.
+
+Additional regressions exposed by execution are repaired. Dynamic subscripts
+now emit explicit range checks and immutable array descriptors, so nested
+index expressions cannot overwrite one another's bounds. The previous
+out-of-bounds fixture continued to exit 77; it now reports the array error.
+Replicators count iterations independently of a possibly wrapping index; the
+three-iteration signed-boundary fixture previously failed with exit 99.
+`decout` keeps the magnitude negative while formatting, so `-2147483648` is
+printed correctly. Target frame sizes and combined strings are checked before
+host arithmetic can overflow or length fields can wrap.
 
 The runtime retains the original stack-copy coroutine implementation. The
 Linux/i386 adapter replaces obsolete `sgtty` and alarm-based reads with Linux
@@ -31,9 +52,18 @@ python3 scripts/test-occam-runtime.py \
   --staging .obj/wasm/native/staging --output .obj/occam-runtime
 ```
 
+The canonical WASM matrix fixtures are `tests/occam/hello.ocm`, with stdout
+`ACK\n`, and `tests/occam/channels.ocm`, with stdout `100000\nABCD\n`. The
+frontend stage is `stage-occam`, mapped to `/ack/lib/ack/em_occam`; its native
+build artifact is `lang/occam/comp/+em_occam/em_occam`. It reads source from
+stdin and writes compact EM to stdout. For Linux/i386 its arguments are
+`-Vw4p4l4 <source-name>`. Sources using `#include` need the normal ACK
+preprocessor with `-I/ack/share/ack/include/occam`.
+
 This qualification does not yet establish a browser/WASM frontend build,
 execution on physical i386 hardware, or runtime support on other platforms.
 Those targets need their own channel adapter and coroutine/EM ABI evidence.
 Historical `ALLOCATE`, `LOAD`, `PLACED`, and `PORT` syntax remains unimplemented
-in the supplied grammar. Additional arithmetic, channel-selection, terminal,
-and failure controls are being added in subsequent checkpoints.
+in the supplied grammar. This is the supplied historical Occam dialect, not an
+implementation of later Occam 2 or occam-pi language extensions. Other target
+runtimes remain unqualified; the build exports `liboccam.a` for Linux/i386 only.

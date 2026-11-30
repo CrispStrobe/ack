@@ -177,7 +177,7 @@ struct expr * new_table(int kind, struct table *tab)
 	pe->arr_siz=0;
 	while (tab!=nil) {
 		struct table *junk=tab;
-		
+
 		rom(kind==E_BTAB ? 1 : vz, tab->val);
 
 		tab=tab->next;
@@ -355,7 +355,7 @@ static void assignable(struct expr *l, struct expr *r)
 	}
 	used(r);
 	assigned(l);
-	
+
 }
 
 static void inputable(struct expr *e)

@@ -4,6 +4,8 @@
  * See the copyright notice in the ACK home directory, in the file "Copyright".
  */
 /*	ocm_chan.h - channel definitions */
+#ifndef ACK_OCCAM_CHAN_H
+#define ACK_OCCAM_CHAN_H
 #include <stdio.h>
 #include "ocm_parco.h"
 
@@ -44,9 +46,13 @@ typedef union channel {
 extern chan file[20];	/* Array of file channels */
 extern FILE *unix_file[20];	/* Pointers to buffered UNIX files */
 
-void c_init();
-
-void chan_in(), cbyte_in(), c_wa_in(), c_ba_in();
-void chan_out(), c_wa_out(), c_ba_out();
-
-int chan_any();
+void c_init(chan *c, unsigned z);
+void chan_in(long *v, chan *c);
+void cbyte_in(char *b, chan *c);
+void c_wa_in(long *a, unsigned z, chan *c);
+void c_ba_in(char *a, unsigned z, chan *c);
+void chan_out(long v, chan *c);
+void c_wa_out(long *a, unsigned z, chan *c);
+void c_ba_out(char *a, unsigned z, chan *c);
+int chan_any(chan *c);
+#endif

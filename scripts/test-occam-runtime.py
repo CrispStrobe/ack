@@ -2,13 +2,19 @@
 """Compile and execute the restored Occam route on Linux/i386."""
 
 import argparse
+import fcntl
 import hashlib
 import json
 import os
 from pathlib import Path
+import pty
+import resource
+import select
 import shutil
 import subprocess
 import sys
+import termios
+import time
 
 ROOT = Path(__file__).resolve().parents[1]
 
@@ -17,10 +23,10 @@ def sha256(path):
     return hashlib.sha256(path.read_bytes()).hexdigest()
 
 
-def run(command, *, env=None, data=None, timeout=30):
-    result = subprocess.run(command, cwd=ROOT, env=env, input=data,
-                            capture_output=True, timeout=timeout)
-    if result.returncode:
+def run(command, *, env=None, data=None, stdin=None, cwd=ROOT, success=True):
+    result = subprocess.run(command, cwd=cwd, env=env, input=data, stdin=stdin,
+                            capture_output=True, timeout=30)
+    if success and result.returncode:
         raise RuntimeError(f"{command!r} exited {result.returncode}:\n"
                            + result.stderr.decode(errors="replace"))
     return result
@@ -32,12 +38,40 @@ def main():
     parser.add_argument("--output", type=Path, default=ROOT / ".obj/occam-runtime")
     parser.add_argument("--qemu-i386", default="qemu-i386")
     args = parser.parse_args()
+    resource.setrlimit(resource.RLIMIT_CORE, (0, 0))
     staging, output = args.staging.resolve(), args.output.resolve()
     output.mkdir(parents=True, exist_ok=True)
     env = dict(os.environ, ACKDIR=str(staging))
     qemu = shutil.which(args.qemu_i386)
     if qemu is None:
         raise RuntimeError(f"missing emulator: {args.qemu_i386}")
+    results = []
+
+    def compile_source(name, source, opt, *, diagnostic=None):
+        binary = output / f"{name}-O{opt}.exe"
+        binary.unlink(missing_ok=True)
+        compiled = run([str(staging / "bin/ack"), "-mlinux386", f"-O{opt}",
+                        "-o", str(binary), str(source)], env=env,
+                       success=diagnostic is None)
+        if diagnostic is not None:
+            if not 0 < compiled.returncode < 128 or diagnostic not in compiled.stderr:
+                raise RuntimeError(f"{name}/O{opt}: wrong compiler failure {compiled!r}")
+            results.append({"case": name, "optimization": opt,
+                            "kind": "compile-rejection", "returncode": compiled.returncode,
+                            "diagnostic": diagnostic.decode(), "source_sha256": sha256(source)})
+            print(f"PASS reject {name} O{opt}")
+        return binary, compiled
+
+    def record(name, source, opt, binary, actual, *, kind="execution", **extra):
+        results.append({"case": name, "optimization": opt, "kind": kind,
+                        "source": str(source.relative_to(ROOT)),
+                        "source_sha256": sha256(source),
+                        "binary_bytes": binary.stat().st_size,
+                        "binary_sha256": sha256(binary),
+                        "returncode": actual.returncode, "stdout_hex": actual.stdout.hex(),
+                        **extra})
+        print(f"PASS {name} O{opt}")
+
     cases = [
         ("hello", "tests/occam/hello.ocm", b"", b"ACK\n"),
         ("use_prnt", "lang/occam/test/use_prnt.ocm", b"",
@@ -45,35 +79,130 @@ def main():
          b"10 times 10 makes 100\n"),
         ("copy", "lang/occam/test/copy.ocm", b"Occam channels\n\x00\xff",
          b"Occam channels\n\x00\xff"),
+        ("integers", "tests/occam/integers.ocm", b"",
+         b"65536\n-70000\n2147483647\n-2147483648\n"),
+        ("channels", "tests/occam/channels.ocm", b"", b"100000\nABCD\n"),
+        ("arrays", "tests/occam/arrays.ocm", b"",
+         b"separate strings\nadjacent strings\nabcd\nc\n"),
+        ("files", "tests/occam/files.ocm", b"", b"A\n"),
+        ("matmul", "lang/occam/test/matmul.ocm", b"2 1 2 3 4 5 6 7 8\n",
+         b"n?\nA?\nx?\nk?\ny[0]=   24\ny[1]=   47\n"),
+        ("xxtoy", "lang/occam/test/xxtoy.ocm", b"a" * 32 + b"X\n", b"fX\n"),
     ]
-    results = []
     for opt in (0, 1):
-        for name, source, data, expected in cases:
-            binary = output / f"{name}-O{opt}.exe"
-            compile_result = run([str(staging / "bin/ack"), "-mlinux386",
-                                  f"-O{opt}", "-o", str(binary), source], env=env)
-            actual = run([qemu, str(binary)], data=data)
+        for name, source_name, data, expected in cases:
+            source = ROOT / source_name
+            binary, compiled = compile_source(name, source, opt)
+            actual = run([qemu, str(binary)], data=data, cwd=output)
             if actual.stdout != expected or actual.stderr:
                 raise RuntimeError(f"{name}/O{opt}: output mismatch: {actual!r}")
-            results.append({"case": name, "optimization": opt, "source": source,
-                            "source_sha256": sha256(ROOT / source),
-                            "binary_bytes": binary.stat().st_size,
-                            "binary_sha256": sha256(binary),
-                            "stdout_hex": actual.stdout.hex(),
-                            "compile_stderr": compile_result.stderr.decode()})
-            print(f"PASS {name} O{opt}")
+            if name == "files":
+                file = output / "occam-roundtrip.bin"
+                if file.read_bytes() != b"\x00\xffA\n":
+                    raise RuntimeError("file roundtrip bytes differ")
+                file.unlink()
+            record(name, source, opt, binary, actual,
+                   input_sha256=hashlib.sha256(data).hexdigest(),
+                   compile_stderr=compiled.stderr.decode())
+
+        for name, diagnostic in [("bounds", b"array bound error"),
+                                 ("deadlock", b"DEADLOCK")]:
+            source = ROOT / f"tests/occam/{name}.ocm"
+            binary, _ = compile_source(name, source, opt)
+            actual = run([qemu, str(binary)], cwd=output, success=False)
+            if actual.returncode not in (-6, 134) or diagnostic not in actual.stderr:
+                raise RuntimeError(f"{name}/O{opt}: wrong runtime failure: {actual!r}")
+            record(name, source, opt, binary, actual, kind="runtime-rejection",
+                   diagnostic=diagnostic.decode())
+
+        # Keep the writer open and empty: the first ALT guard must report not
+        # ready, allowing the communicating Occam process to make progress.
+        source = ROOT / "tests/occam/alt-input.ocm"
+        binary, _ = compile_source("alt-input", source, opt)
+        for nonblocking in (False, True):
+            reader, writer = os.pipe()
+            try:
+                os.set_blocking(reader, not nonblocking)
+                original = fcntl.fcntl(reader, fcntl.F_GETFL)
+                actual = run([qemu, str(binary)], stdin=reader, cwd=output)
+                if actual.stdout != b"ready\n" or actual.stderr:
+                    raise RuntimeError(f"file ALT did not yield: {actual!r}")
+                if fcntl.fcntl(reader, fcntl.F_GETFL) != original:
+                    raise RuntimeError("file ALT changed inherited descriptor flags")
+                record(f"alt-input-nonblock-{nonblocking}", source, opt, binary,
+                       actual, descriptor_flags_preserved=True)
+            finally:
+                os.close(reader)
+                os.close(writer)
+
+        source = ROOT / "tests/occam/terminal.ocm"
+        binary, _ = compile_source("terminal", source, opt)
+        master, slave = pty.openpty()
+        process = subprocess.Popen([qemu, str(binary)], stdin=slave, stdout=slave,
+                                   stderr=subprocess.PIPE, cwd=output)
+        try:
+            deadline = time.monotonic() + 5
+            while termios.tcgetattr(slave)[3] & (termios.ICANON | termios.ECHO):
+                if process.poll() is not None or time.monotonic() > deadline:
+                    raise RuntimeError("Occam RAW did not enter cbreak mode")
+                time.sleep(0.01)
+            os.write(master, b"Q")
+            _, stderr = process.communicate(timeout=10)
+            attributes = termios.tcgetattr(slave)
+            if attributes[3] & (termios.ICANON | termios.ECHO) != (termios.ICANON | termios.ECHO):
+                raise RuntimeError("Occam TEXT did not restore canonical echo mode")
+            data = b""
+            while select.select([master], [], [], 0.1)[0]:
+                data += os.read(master, 4096)
+            if process.returncode or stderr or data != b"Q\r\n":
+                raise RuntimeError(f"terminal result differs: {process.returncode}, {data!r}, {stderr!r}")
+            actual = subprocess.CompletedProcess(process.args, process.returncode, data, stderr)
+            record("terminal", source, opt, binary, actual, raw_and_text_verified=True)
+        finally:
+            if process.poll() is None:
+                process.kill()
+                process.wait()
+            os.close(master)
+            os.close(slave)
+
+        negative_sources = [
+            ("syntax", "output ! (\n", b"syntax error"),
+            ("remainder-zero", "output ! (3\\0)\n", b"division by zero"),
+            ("shift-range", "output ! (1 << 32)\n", b"shift count"),
+            ("long-string", 'output ! "' + "x" * 256 + '"\n', b"exceeds 255"),
+            ("combined-string", 'output ! "' + "x" * 200 + '" "' + "y" * 100 + '"\n',
+             b"combined string literal"),
+            ("large-array", "var oversized[#7fffffff]:\nskip\n", b"local storage exceeds"),
+            ("unsupported-port", "PORT\n", b"syntax error"),
+        ]
+        for name, text, diagnostic in negative_sources:
+            source = output / f"reject-{name}.ocm"
+            source.write_text(text)
+            compile_source(name, source, opt, diagnostic=diagnostic)
+
+    sources = [ROOT / p for p in ("build.py", "plat/build.py", "lib/descr/fe",
+                                  "scripts/test-occam-runtime.py")]
+    sources += list((ROOT / "h").glob("ocm_*.h"))
+    for directory in ("lang/occam/comp", "lang/occam/lib", "lang/occam/headers", "tests/occam"):
+        sources += [p for p in (ROOT / directory).iterdir() if p.is_file()]
+    stage_files = ["bin/ack", "bin/aelflod", "lib/ack/em_occam", "lib/ack/cpp.ansi",
+                   "lib/ack/em_opt", "lib/ack/em_led", "lib/ack/linux386/ncg", "lib/ack/linux386/as",
+                   "share/ack/descr/fe", "share/ack/descr/linux386"]
+    stage_files += [f"share/ack/linux386/{name}" for name in
+                    ("liboccam.a", "libc.a", "libem.a", "libsys.a", "libend.a", "boot.o", "c-ansi.o")]
+    stage_files += [f"share/ack/include/occam/{name}.ocm" for name in ("dec", "printd", "prints")]
     receipt = {
-        "scope": "native ACK Occam compile/link and qemu-i386 execution",
+        "scope": "native ACK Occam compile/link and qemu-i386 execution; linux386 only",
         "revision": run(["git", "rev-parse", "HEAD"]).stdout.decode().strip(),
         "worktree_dirty": bool(run(["git", "status", "--porcelain"]).stdout),
-        "stages": {str(p): sha256(staging / p) for p in
-                   [Path("bin/ack"), Path("lib/ack/em_occam"),
-                    Path("share/ack/linux386/liboccam.a")]},
+        "source_sha256": {str(p.relative_to(ROOT)): sha256(p) for p in sorted(sources)},
+        "stage_sha256": {p: sha256(staging / p) for p in stage_files},
         "emulator": run([qemu, "--version"]).stdout.decode().splitlines()[0],
+        "emulator_sha256": sha256(Path(qemu)),
         "results": results,
     }
     (output / "qualification.json").write_text(json.dumps(receipt, indent=2) + "\n")
-    print(f"{len(results)} Occam execution controls passed")
+    print(f"{len(results)} Occam controls passed")
 
 
 if __name__ == "__main__":

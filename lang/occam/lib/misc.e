@@ -6,7 +6,7 @@ oldtrp
 
  exp $init
  pro $init, 0
- loc -321-1
+ loc -323-1           ; enable array/range, divide-by-zero and undefined traps
  sim
  lpi $catch1
  sig

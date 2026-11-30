@@ -1,0 +1,5 @@
+var a[3], index:
+seq
+    index:=3
+    a[index]:=42
+    exit(77)

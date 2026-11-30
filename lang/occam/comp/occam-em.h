@@ -50,6 +50,7 @@ void lfr(int size);
 void ste(char *lab, int offset);
 void lae(char *lab, int offset);
 void aar(void);
+void rck(void);
 void lal(int offset);
 void adp(int offset);
 void ldc0(void);

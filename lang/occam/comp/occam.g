@@ -31,7 +31,7 @@
     static void do_option(char *text);
     static int txt2int(char **text);
     void init_builtins(void);
-    
+
 
     extern int lineno, LLsymb;
     union type_info info, none;
@@ -621,6 +621,8 @@ vector_constant(struct expr** e;)
             }
     ]*
         {
+            if (Tlen > 255)
+                report("combined string literal exceeds 255 characters");
             apt = &pt;
             table_add(&apt, (long)Tlen);
             *e = new_table(E_BTAB, pt);
@@ -890,6 +892,13 @@ val_expr(struct expr** e;)
             argc--;
             argv++;
         }
+        if (argc > 2)
+            fatal("too many input names");
+        if (argc == 2)
+            set_file(argv[1]);
+        if ((wz != 2 && wz != 4) || (pz != 2 && pz != 4)
+            || pz < wz || vz != 4)
+            fatal("unsupported Occam word/pointer/long sizes");
 
         leader();
         occam();
@@ -951,6 +960,8 @@ val_expr(struct expr** e;)
 
         while (ch = **tp, ch >= '0' && ch <= '9')
         {
+            if (val > 8)
+                fatal("invalid target size");
             val = val * 10 + ch - '0';
             (*tp)++;
         }

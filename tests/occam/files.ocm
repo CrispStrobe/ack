@@ -1,0 +1,39 @@
+var fd, ch:
+seq
+    open(fd, "occam-roundtrip.bin", "w")
+    if
+        fd<0
+            exit(91)
+        true
+            skip
+    file[fd] ! 0; 255; 'A'; '*n'
+    close(fd)
+    open(fd, "occam-roundtrip.bin", "r")
+    if
+        fd<0
+            exit(92)
+        true
+            skip
+    file[fd] ? ch
+    if
+        ch<>0
+            exit(93)
+        true
+            skip
+    file[fd] ? ch
+    if
+        ch<>255
+            exit(94)
+        true
+            skip
+    file[fd] ? ch
+    output ! ch
+    file[fd] ? ch
+    output ! ch
+    file[fd] ? ch
+    if
+        ch<>EOF
+            exit(95)
+        true
+            skip
+    close(fd)

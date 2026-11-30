@@ -9,10 +9,18 @@
  *
  */
 
-void pc_begin(), resumenext(), parend(), resume(), coend();
-int pc_fork();
+#ifndef ACK_OCCAM_PARCO_H
+#define ACK_OCCAM_PARCO_H
+#include <stddef.h>
 
-#define nullid	((int *) 0 - (int *) 0)
+void pc_begin(void *s_brk, ptrdiff_t id);
+void resumenext(void);
+void parend(void);
+void resume(ptrdiff_t id);
+void coend(void);
+int pc_fork(ptrdiff_t id);
+
+#define nullid	((ptrdiff_t) 0)
 	/* I.e. a 0 of type "pointer difference" */
 
 #define parbegin(sbrk)		pc_begin(sbrk, nullid)
@@ -21,3 +29,4 @@ int pc_fork();
 #define cofork(id)		pc_fork(id)
 
 extern int deadlock;
+#endif

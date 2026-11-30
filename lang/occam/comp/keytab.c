@@ -43,7 +43,7 @@ int keyword(char *str)
 	int high= NKEYWORDS-1;
 	int low= 0;
 	int i, cmp;
-	
+
 	char *key;
 
 	if ((key=lowerupper(str))==0) return IDENTIFIER;
@@ -54,7 +54,7 @@ int keyword(char *str)
 		else if (cmp > 0) low= i+1;
 		else high= i-1;
 	} while (low <= high);
-	
+
 	return low<=high ? keytab[i].k_token : IDENTIFIER;
 }
 

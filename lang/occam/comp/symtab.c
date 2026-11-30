@@ -135,28 +135,34 @@ void sym_up(void)
 	sym_table=ps;
 }
 
+static int reserve(int64_t bytes)
+{
+	long maximum=(1UL << (8*wz-1))-1;
+	if (bytes < 0 || bytes > maximum+curr_offset)
+		fatal("local storage exceeds target word range");
+	curr_offset-=(int)bytes;
+	if (curr_offset<min_offset) min_offset=curr_offset;
+	return curr_offset;
+}
+
 void var_memory(union type_info *info, int type, int n)
 /* Reserves local memory for an object, and stores it in its info field. */
 {
 	info->vc.st.level=curr_level;
-	curr_offset-= (type&T_BYTE) ? (n+wz-1) & (~(wz-1)) : n*vz;
-	info->vc.offset=curr_offset;
-	if (curr_offset<min_offset) min_offset=curr_offset;
+	info->vc.offset=reserve((type&T_BYTE)
+	    ? ((int64_t)n+wz-1) & (~((int64_t)wz-1)) : (int64_t)n*vz);
 }
 
 void chan_memory(union type_info *info, int n)
 {
 	info->vc.st.level=curr_level;
-	info->vc.offset= curr_offset-=n*(vz+wz);
-	if (curr_offset<min_offset) min_offset=curr_offset;
+	info->vc.offset=reserve((int64_t)n*(vz+wz));
 }
 
 int memory(int z)
 /* Reserves z memory bytes */
 {
-	curr_offset-=z;
-	if (curr_offset<min_offset) min_offset=curr_offset;
-	return curr_offset;
+	return reserve(z);
 }
 
 void pars_add(struct par_list ***aapars, int type, struct symbol *var)

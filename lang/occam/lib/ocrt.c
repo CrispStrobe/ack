@@ -3,18 +3,22 @@
 #include <stdlib.h>
 #include "ocm_chan.h"
 
+typedef char channel_layout_check[
+    sizeof(chan) == sizeof(int) + sizeof(long) ? 1 : -1];
+
 int chandes[]= { 0, 0, sizeof(int)+sizeof(long) };
 int worddes[]= { 0, 0, sizeof(long) };
 int bytedes[]= { 0, 0, 1 };
 long any;
 
-void catch(sig, file, line) int sig; char *file; int line;
+void catch(int sig, char *file, int line)
 /* Catches traps in the occam program */
 {
 	char *mes;
 
 	switch (sig) {
 	case 0:
+	case 1:
 		mes="array bound error";
 		break;
 	case 6:
@@ -33,7 +37,7 @@ void catch(sig, file, line) int sig; char *file; int line;
 chan file[20];
 FILE *unix_file[20];
 
-void initfile()
+void initfile(void)
 {
 	int i;
 	chan *c=file;

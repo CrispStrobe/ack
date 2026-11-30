@@ -10,12 +10,17 @@
 #include "ocm_chan.h"
 #include "unixio.h"
 
+#ifndef __linux386
+#error This channel adapter requires the Linux/i386 syscall ABI.
+#endif
+
 enum { OCM_F_GETFL = 3, OCM_F_SETFL = 4, OCM_O_NONBLOCK = 04000 };
 
 struct ocm_kernel_termios {
     unsigned int iflag, oflag, cflag, lflag;
     unsigned char line, cc[19];
 };
+typedef char termios_layout_check[sizeof(struct ocm_kernel_termios) == 36 ? 1 : -1];
 
 extern int ioctl(int fd, unsigned long request, void *argp);
 

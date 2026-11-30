@@ -1,0 +1,43 @@
+#include <dec.ocm>
+
+def N=4:
+chan values[N], copied:
+var total, got, pending, data[4], result[4], text[byte 4], bytes[byte 4]:
+
+proc producer(value index, chan result)=
+    chan nested:
+    par
+        nested ! (index+1)*10000
+        var received:
+        seq
+            nested ? received
+            result ! received
+:
+
+seq
+    total:=0
+    pending:=N
+    par
+        par i=[0 for N]
+            producer(i, values[i])
+        while pending>0
+            alt i=[0 for N]
+                values[i] ? got
+                    seq
+                        total:=total+got
+                        pending:=pending-1
+    seq i=[0 for 4]
+        seq
+            data[i]:=65536+i
+            text[byte i]:='A'+i
+    par
+        copied ! data; text
+        copied ? result; bytes
+    seq i=[0 for 4]
+        if
+            (result[i]<>data[i]) or (bytes[byte i]<>text[byte i])
+                exit(98)
+            true
+                skip
+    decout(output, total, 0)
+    output ! '*n'; bytes; '*n'

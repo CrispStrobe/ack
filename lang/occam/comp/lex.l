@@ -29,7 +29,7 @@ int lineno = 1;
 
 %%
 '((\*[^\n])|([^'\n*]))*'	{
-	if ((token.t_lval=char_constant(yytext+1))== -1L) 
+	if ((token.t_lval=char_constant(yytext+1))== -1L)
 		report("%s not a character constant", yytext);
 
 	return CHAR_CONST;
@@ -41,7 +41,7 @@ int lineno = 1;
 	return CHAR_CONST;
 }
 \"((\*[^\n])|([^"\n*]))*\"	{
-	
+
 
 	token.t_sval=string(yytext);
 
@@ -58,14 +58,14 @@ int lineno = 1;
 	tab=0;
 }
 #[A-Fa-f0-9]+			{
-	
+
 
 	token.t_lval=hex_number(yytext+1);
 
 	return NUMBER;
 }
 [0-9]+				{
-	
+
 
 	token.t_lval=number(yytext);
 
@@ -76,7 +76,7 @@ int lineno = 1;
 
 	if ((key=keyword(yytext))==IDENTIFIER)
 		token.t_sval=strcpy(malloc(yyleng+1), yytext);
-	
+
 	return key;
 }
 \n[ \f\t]*/"--"			{/* Line with only a comment, don't set tab */
@@ -150,7 +150,7 @@ long number(char *s)
 	if (overflow) warning("integer constant overflow.");
 	return ocm_integer(num);
 }
-		
+
 long hex_number(char *s)
 {
 	uint32_t number=0;
@@ -164,7 +164,7 @@ long hex_number(char *s)
 int hextoint(int c)
 {
 	register int val;
-	
+
 	if (islower(c))
 		val=(c-'a')+10;
 	else
@@ -172,7 +172,7 @@ int hextoint(int c)
 		val=(c-'A')+10;
 	else
 		val=c-'0';
-	
+
 	return val;
 }
 
@@ -209,11 +209,11 @@ int character(char **S)
 		}
 	} else
 		cc=c;
-	
+
 	*S=s;
 	return cc;
 }
-	
+
 int char_constant(char *s)
 {
 	register int cc;
@@ -236,7 +236,7 @@ int indentation(char *s)
 		else
 			in++;
 	}
-	
+
 	return in;
 }
 
@@ -282,7 +282,7 @@ char * tokenname(int tk, int inst)
 		return c;
 	} else {
 		switch (tk) {
-			
+
 			char fake_id[1+sizeof(int)*3+1];
 			static int fake_cnt=0;
 		default:

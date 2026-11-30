@@ -314,6 +314,8 @@ void xxi(int op)
 
 void aar(void)
 {	C_aar((arith) wz); }
+void rck(void)
+{	C_rck((arith) wz); }
 void adp(int offset)
 {	C_adp((arith) offset); }
 void and(void)
@@ -451,7 +453,7 @@ void main_fil(void)
 
 int set_file(char *f)
 {
-	
+
 	static struct ftree *ftop=nil;
 	struct ftree *pf, **apf= &ftop;
 	int cmp;

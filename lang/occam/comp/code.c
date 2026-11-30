@@ -150,6 +150,7 @@ static void subscript(struct expr *e, enum addr_val av)
 	struct expr *left;
 	struct expr *index;
 	int lsiz, offset;
+	int array_descriptor=0;
 
 	code_addr(left=e->u.node.left);
 
@@ -157,6 +158,12 @@ static void subscript(struct expr *e, enum addr_val av)
 		index=index->u.node.left;
 
 	if (left->arr_siz==0) {
+		if (constant(index) && index->u.cst < 0) {
+			warning("constant index outside vector");
+			lin();
+			loc(0);
+			trp();
+		}
 		if ((left->type&T_TYPE)==T_CHAN)
 			des="maxcdes";
 		else
@@ -181,13 +188,13 @@ static void subscript(struct expr *e, enum addr_val av)
 				trp();
 			}
 		} else {
-			loc(lsiz);
-
-			if ((left->type&T_TYPE)==T_CHAN)
-				des="chandes";
-			else
-				des= e->type&T_BYTE ? "bytedes" : "worddes";
-			ste(des, wz);
+			/* A private immutable descriptor survives nested subscripts in
+			 * the index expression; shared writable bounds do not. */
+			dot_label(new_dot_label(&array_descriptor));
+			rom(wz, 0);
+			rom(wz, lsiz-1);
+			rom(wz, (left->type&T_TYPE)==T_CHAN ? wz+vz
+			        : e->type&T_BYTE ? 1 : vz);
 		}
 	}
 	if (constant(index)) {
@@ -213,7 +220,9 @@ static void subscript(struct expr *e, enum addr_val av)
 		code_val(index);
 		cvw();
 		lin();
-		lae(des, 0);
+		if (array_descriptor) laedot(array_descriptor); else lae(des, 0);
+		rck();
+		if (array_descriptor) laedot(array_descriptor); else lae(des, 0);
 		if (av==address) {
 			aar();
 		} else {
@@ -383,7 +392,7 @@ void code_output(struct expr *e)
 		code_val(e);
 		cal("chan_out");
 		asp(vz);
-	} 
+	}
 }
 
 void code_any(struct expr *e, int *NO)
@@ -513,16 +522,16 @@ void rep_init(struct symbol *v, struct expr *e1, struct expr *e2, struct replica
 	code_val(e1);
 	Stl(v->s_info.vc.offset);
 
-	if (!constant(e1) || !constant(e2)) {
-		if (constant(e2) && word_constant(e2->u.cst)) {
-			r_info->counter=memory(wz);
-			loc((int) e2->u.cst);
-			stl(r_info->counter);
-		} else {
-			r_info->counter=memory(vz);
-			code_val(e2);
-			Stl(r_info->counter);
-		}
+	/* Count iterations independently: comparing the index with start+count
+	 * fails when a valid 32-bit replicator crosses the signed boundary. */
+	if (constant(e2) && word_constant(e2->u.cst)) {
+		r_info->counter=memory(wz);
+		loc((int) e2->u.cst);
+		stl(r_info->counter);
+	} else {
+		r_info->counter=memory(vz);
+		code_val(e2);
+		Stl(r_info->counter);
 	}
 	if (!constant(e2) || e2->u.cst<=0L)
 		branch(&r_info->END);
@@ -535,33 +544,22 @@ void rep_test(struct symbol *v, struct expr *e1, struct expr *e2, struct replica
 
 	Inl(v->s_info.vc.offset);
 
-	if (constant(e1) && constant(e2)) {
-		Lol(v->s_info.vc.offset);
-		Loc(e1->u.cst+e2->u.cst);
-		if (vz>wz) {
-			cmi();
-			zlt(r_info->BEGIN);
-		} else
-			blt(r_info->BEGIN);
+	if (constant(e2) && word_constant(e2->u.cst)) {
+		del(r_info->counter);
 		Label(r_info->END);
+		lol(r_info->counter);
+		tst();
 	} else {
-		if (constant(e2) && word_constant(e2->u.cst)) {
-			del(r_info->counter);
-			Label(r_info->END);
-			lol(r_info->counter);
+		Del(r_info->counter);
+		Label(r_info->END);
+		Lol(r_info->counter);
+		if (vz>wz) {
+			ldc0();
+			cmi();
+		} else
 			tst();
-		} else {
-			Del(r_info->counter);
-			Label(r_info->END);
-			Lol(r_info->counter);
-			if (vz>wz) {
-				ldc0();
-				cmi();
-			} else
-				tst();
-		}
-		zgt(r_info->BEGIN);
 	}
+	zgt(r_info->BEGIN);
 }
 
 void chan_init(union type_info *info, int arr_siz)

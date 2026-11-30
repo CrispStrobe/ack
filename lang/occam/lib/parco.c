@@ -8,9 +8,7 @@ struct procgroup *group=nil, *highest_group;
 
 int deadlock=0;
 
-void pc_begin(s_brk, id)
-	void *s_brk;
-	identification id;
+void pc_begin(void *s_brk, identification id)
 /* Sets up a group of processes and puts the current process in it */
 {
 	struct procgroup *pg;
@@ -34,8 +32,9 @@ void pc_begin(s_brk, id)
 	group=pg;
 	init_between(group);
 }
-
-int pc_fork(id) identification id;
+
+
+int pc_fork(identification id)
 /* Makes a copy of the stack top of the calling function and creates an
  * entry for it in the current process group.  Pc_fork() returns 1 in the
  * current process, 0 in the copied process. The current process runs first.
@@ -64,8 +63,9 @@ int pc_fork(id) identification id;
 		return 0;
 	}
 }
-
-void init_between(group) register struct procgroup *group;
+
+
+void init_between(struct procgroup *group)
 /* Allocates memory to hold the stack space between s_brk and up->s_brk. */
 {
 	wordsize size;
@@ -77,9 +77,7 @@ void init_between(group) register struct procgroup *group;
 		group->between=alloc((unsigned) size);
 }
 
-void block_move();
-
-void save_between(group) register struct procgroup *group;
+void save_between(struct procgroup *group)
 /* Saves the stack space between  s_brk and up->s_brk. */
 {
 	wordsize size;
@@ -90,7 +88,7 @@ void save_between(group) register struct procgroup *group;
 	}
 }
 
-void load_betweens()
+void load_betweens(void)
 /* All stack pieces between s_brk and up->s_brk from the current group
  * upto the 'highest_group' are loaded onto the stack at the right
  * place (i.e. s_brk).
@@ -110,7 +108,7 @@ void load_betweens()
 	}
 }
 
-void delete_between(group) register struct procgroup *group;
+void delete_between(struct procgroup *group)
 /* Deallocates the stack space between s_brk and up->s_brk. */
 {
 	if (group->between!=nil)
@@ -119,7 +117,7 @@ void delete_between(group) register struct procgroup *group;
 
 
 
-void *alloc(size) unsigned size;
+void * alloc(unsigned size)
 {
 	void *mem;
 
