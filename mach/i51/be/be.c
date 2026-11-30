@@ -171,7 +171,54 @@ static void branch(const char* cond, struct e_instr* p)
 	}
 }
 
+/*
+ * SFR access (mach/i51/README, section 7): a byte load or store through
+ * a constant address in the window 0xFF80..0xFFFF -- the C compiler's
+ * "loc A; loi 1" and "loc A; sti 1" -- becomes MOV with SFR A & 0xFF.
+ * A loc in the window is held back one instruction to see what follows.
+ */
+#define SFR_WINDOW 0xff80
+static int heldloc = -1; /* held loc operand, or -1 */
+
+static void mnem1(struct e_instr* p);
+
+static void flush_loc(void)
+{
+	if (heldloc >= 0)
+	{
+		printf("\tmov dptr,#%d\n", heldloc);
+		printf("\tlcall .pushd\n");
+		heldloc = -1;
+	}
+}
+
 static void mnem(struct e_instr* p)
+{
+	if (heldloc >= 0)
+	{
+		int sfr = heldloc & 0xff;
+		if ((p->em_opcode == op_loi || p->em_opcode == op_sti)
+		    && p->em_argtype == cst_ptyp && p->em_cst == 1)
+		{
+			if (p->em_opcode == op_loi)
+				printf("\tmov a,0x%02x\n\tmov r6,a\n\tmov r7,#0\n\tlcall .push16\n", sfr);
+			else
+				printf("\tlcall .pop16\n\tmov a,r6\n\tmov 0x%02x,a\n", sfr);
+			heldloc = -1;
+			return;
+		}
+		flush_loc();
+	}
+	if (p->em_opcode == op_loc && p->em_argtype == cst_ptyp
+	    && (p->em_cst & 0xffff) >= SFR_WINDOW)
+	{
+		heldloc = (int)(p->em_cst & 0xffff);
+		return;
+	}
+	mnem1(p);
+}
+
+static void mnem1(struct e_instr* p)
 {
 	int op = p->em_opcode;
 	arith n = p->em_cst;
@@ -447,9 +494,11 @@ int main(int argc, char** argv)
 				mnem(p);
 				break;
 			case EM_PSEU:
+				flush_loc();
 				pseudo(p);
 				break;
 			case EM_DEFILB:
+				flush_loc();
 				printf(".I%d_%ld:\n", procno, (long)p->em_ilb);
 				break;
 			case EM_DEFDLB:
@@ -465,6 +514,7 @@ int main(int argc, char** argv)
 				break;
 		}
 	}
+	flush_loc();
 	EM_close();
 	return 0;
 }

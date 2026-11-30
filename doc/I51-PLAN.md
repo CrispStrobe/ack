@@ -269,10 +269,21 @@ The main route. Split into small, separately reviewable steps.
   are lowered to direct SFR `MOV`/`SETB`/`CLR`; per-part headers define named
   macros over that range. Interrupts: platform vector table dispatches to
   fixed-name C functions with full register save. DoD: headers generated (not
-  hand-written) from the same datasheet facts the SDCC shims use; vectors at
-  `0x03 + 8·N` as SDCC places them (PCA at `0x3B`), with Timer 0, UART and
-  PCA sources; a fixture per mechanism at level 3; an interrupt-driven timer
-  fixture at level 5.
+  hand-written) from part data taken clean-room from the parts' datasheets
+  (no compiler headers as a source); vectors at `0x03 + 8·N` per the
+  datasheets (PCA at `0x3B`), with Timer 0, UART and PCA sources; a fixture
+  per mechanism at level 3; an interrupt-driven timer fixture at level 5.
+  Result 2026-11-30 (level 3): `mach/i51/be` turns a byte load or store
+  through a constant address in 0xFF80..0xFFFF into MOV direct; other
+  accesses into the window trap EMEMFLT. Vector tables (10 vectors on the
+  STC12, 13 on the STC15) call `isr_*` C functions, which run on their own
+  EM stack with the machine and runtime state saved; undefined handlers
+  link to empty ones. `<stc12.h>`/`<stc15.h>` are generated from
+  `mach/i51/parts`, which two independent clean-room extractions took
+  from STC's datasheets, page-cited (`mach/i51/parts/README`).
+  `mach/i51/tests` (`sfr.c`, `irq.c`) pass on both parts in emu8051-stc;
+  `irq.c` fails if the context save drops scratch registers. Not yet on
+  hardware.
 - **M3.5 Platform** `plat/stc12`: `boot.s` (SP, xdata clear, data init from
   code, `_main`), linker layout, Intel HEX output, `libsys` UART console.
   DoD: blink at level 5; HEX loads in the existing flashing tools unchanged.

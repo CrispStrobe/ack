@@ -1,0 +1,24 @@
+Part data for the i51 platforms
+===============================
+
+stc12c5a60s2.json and stc15f2k60s2.json list each part's special function
+registers, the named bits of its bit-addressable registers, and its
+interrupt vectors, each with the page of the datasheet it comes from.
+scripts/gen-i51-sfr.py turns them into plat/<plat>/include/<plat>.h.
+
+Provenance (clean room)
+-----------------------
+
+The data comes only from STC's English datasheets, as named in each
+file's "source" field (file names, page counts, dates, SHA-256). Two
+separate extractions were made, each by an agent that was given only the
+text of those datasheets and was not allowed to consult any other source
+(no compiler or emulator headers or sources, no web, no prior knowledge).
+They agreed on every register name and address, every vector, and every
+named bit; they differed only in representation (one SCON bit-7 label
+"SM0/FE" kept whole or split) and in one register the datasheet marks
+"don't use" (TEST_WDT, left out), and in whether reserved STC15 vectors
+13-15 were listed. The datasheets' own inconsistencies are kept in each
+file's "notes".
+
+Do not edit the generated headers; correct the data here, citing a page.
