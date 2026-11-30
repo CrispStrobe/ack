@@ -78,6 +78,8 @@ jobs:
         python3 scripts/test-pascal-writes.py --staging .obj/staging --emu8051-run .obj/emu8051-run --output .obj/pascal-writes
     - name: Check MCG conversion classes against independent IEEE values
       run: python3 scripts/test-mcg-conversions.py --staging .obj/staging --output .obj/mcg-conversions
+    - name: Check MIPS decomposition, masks and instruction encodings
+      run: python3 scripts/test-mips-frexp.py --staging .obj/staging --output .obj/mips-frexp
     - name: Execute restored Fortran and Occam language runtimes
       run: |
         python3 scripts/test-fortran-runtime.py --staging .obj/staging --output .obj/fortran-runtime
@@ -92,6 +94,7 @@ jobs:
           .obj/pascal-writes/
           .obj/fortran-runtime/
           .obj/mcg-conversions/
+          .obj/mips-frexp/
           .obj/occam-runtime/
         if-no-files-found: warn
     - name: z80bench and emvm parity (ACK, SDCC, em22 on the host and on an STC12)

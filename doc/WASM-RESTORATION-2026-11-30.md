@@ -147,7 +147,10 @@ Runtime scope is explicit:
   was lowered as conversion to a signed integer. The fix preserves the EM
   destination class. Independent IEEE bit oracles cover promotion/narrowing,
   return and store paths, rounding boundaries, subnormals, signed zero and
-  integer limits. Additional library failures are retained until repaired.
+  integer limits. Further execution tests identified and repaired the FEF stack
+  layout, low/high word order, EXT/INS field encoding, wide AND masks and the
+  single-precision instruction selection. The final component route passes all
+  18 Linux MIPS Fortran runtime cells; the combined package reruns them.
 
 ## Occam: a real Linux i386 route
 
@@ -175,12 +178,19 @@ and console runtimes remain unqualified and are explicitly excluded.
 ## Historical Algol 68
 
 Algol 68 is being assessed as a separate bootstrap/runtime route. The historical
-Pascal tailoring utility can be built and executed to generate its declaration
-header. The compiler still depends on removed/generated EM/Pascal interfaces
-and nonstandard `MARK`/`RELEASE` heap-region primitives. Pascal PR #69 does not
-supply those primitives. The final feasibility note records the remaining ABI
-and runtime dependencies; source presence or a working tailoring utility is
-not an advertised compiler/runtime route.
+Pascal tailoring utility executes, and its specialized Pascal bootstrap
+compiler (`cpem`) builds using the existing STANDARD mode. Real entry-point
+and Pascal `_ini` ABI adapters let its emitted Pascal program execute. Initial
+Algol initialization modules also compile and the first produces a real dump.
+These are bootstrap results, not an Algol 68 source-program execution claim.
+
+The actual `a68s` frontend still needs its nine tailored Pascal modules, five
+initialization passes, paired runs and pointer-relocation images. Heap dump/
+restore assumes a compatible contiguous layout and must be qualified. The
+current C EM runner also lacks the argv and named-file operations needed to
+host that compiler; compiling the runner to Wasm alone would not complete the
+route. The bounded probe and feasibility report preserve exact progress and
+remaining dependencies. Algol 68 is not yet advertised.
 
 ## Combined qualification gate
 
