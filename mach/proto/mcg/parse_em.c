@@ -317,6 +317,15 @@ static void parse_pseu(void)
 
         case ps_bss:
         {
+            /* The third BSS argument says whether the pattern is required.
+             * Frontends also supply diagnostic patterns for uninitialised
+             * objects; those may use ordinary zero-filled storage. */
+            if (!EM_bssinit)
+            {
+                data_bss(EM_bsssize, 0);
+                break;
+            }
+
             switch (em.em_arg.ema_argtype)
             {
                 case cst_ptyp:
