@@ -597,10 +597,20 @@ __exit: b lr
     sources = ['mach/vc4/ncg/table', 'scripts/test-vc4-runtime.py', 'tests/vc4/runtime-abi.e',
                'tests/plat/build.py', 'tests/plat/lib/test.c', 'tests/plat/lib/test.h',
                'tests/plat/lib/Test.def'] + upstream + plat_sources
+    sources += [f'tests/wasm/{language}/{fixture}.{suffix}'
+                for language, suffix in (('pascal', 'p'), ('modula2', 'mod'))
+                for fixture in ('hello', 'integers')]
     sources += [p.relative_to(ROOT).as_posix() for p in (ROOT / 'mach/vc4/libem').glob('*.s')]
+    native_files = [staging / path for path in ('bin/ack', 'lib/ack/em_pc', 'lib/ack/em_m2',
+                    'lib/ack/em_opt', 'lib/ack/em_led', 'lib/ack/cpp.ansi',
+                    'lib/ack/rpi/ncg', 'lib/ack/rpi/as')]
+    native_files += sorted((staging / 'share/ack/rpi').glob('*.a'))
+    native_files += sorted((staging / 'share/ack/rpi').glob('*.o'))
     report = {'schemaVersion': 1, 'scope': 'linked VC4 scalar helper instruction model and native links; no hardware claim',
               'revision': execute(['git', 'rev-parse', 'HEAD']).stdout.strip(),
               'sourceHashes': {p: hashlib.sha256((ROOT / p).read_bytes()).hexdigest() for p in sorted(sources)},
+              'stagedHashes': {p.relative_to(staging).as_posix(): hashlib.sha256(p.read_bytes()).hexdigest()
+                               for p in native_files},
               'compilerSha256': hashlib.sha256(ack.read_bytes()).hexdigest(),
               'runtimeSha256': hashlib.sha256((staging / 'share/ack/rpi/libem.a').read_bytes()).hexdigest(),
               'helperImageSha256': hashlib.sha256((out / 'helpers.out').read_bytes()).hexdigest(),
