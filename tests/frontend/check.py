@@ -41,6 +41,7 @@ def main():
             (ROOT / "lang/basic/test/test37.bas", [], "ACK floating FOR ok"),
             (ROOT / "lang/basic/test/test38.bas", [], "ACK BASIC FN ok"),
             (ROOT / "lang/basic/test/test39.bas", [], "ACK BASIC bss/defint/inkey ok"),
+            (ROOT / "lang/basic/test/test40.bas", [], "ACK BASIC large DATA ok"),
             (ROOT / "tests/frontend/sets.p", [], "ACK Pascal sets ok"),
         ]
         for flags in ([], ["-O6"]):
@@ -66,6 +67,25 @@ def main():
             raise RuntimeError("unexpected inkey output: " + repr(result.stdout) + result.stderr)
         count += 1
         require_success(run(compiler + ["-o", tmp / "creator", ROOT / "lang/basic/test/creator.bas"], env=env, cwd=tmp))
+        count += 1
+
+        # Large BASIC DATA tables must stay within pdpv7/cg's string buffer limit,
+        # and Pascal CASE statements without an else branch (csa/csb zero targets)
+        # plus deep operand stacks (t2.p) must compile cleanly through linuxmips/mcg.
+        require_success(run([ack, "-mpdpv7", "-c", "-o", tmp / "test40-pdpv7.o",
+                             ROOT / "lang/basic/test/test40.bas"], env=env, cwd=tmp))
+        count += 1
+        mips_case = tmp / "mips-case.p"
+        mips_case.write_text(
+            "program p(output); var x: integer; begin x := 5; "
+            "case x of 1: writeln(1); 5: writeln(5); 10: writeln(10) end; "
+            "case x of 1: writeln(1); 5: writeln(5); 1000: writeln(1000) end end.\n"
+        )
+        require_success(run([ack, "-mlinuxmips", "-c", "-o", tmp / "mips-case.o", mips_case],
+                            env=env, cwd=tmp))
+        count += 1
+        require_success(run([ack, "-mlinuxmips", "-c", "-o", tmp / "t2-mips.o",
+                             ROOT / "lang/pc/test/t2.p"], env=env, cwd=tmp))
         count += 1
 
         # Special values are now legal floating static initializers, covered
