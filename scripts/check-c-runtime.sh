@@ -140,6 +140,34 @@ for platform in linuxmips linuxppc; do
     fi
 done
 
+# libgen basename/dirname.
+for platform in linux386 linux68k; do
+    case "$platform" in
+        linux386) emulator=qemu-i386 ;;
+        linux68k) emulator=qemu-m68k ;;
+    esac
+    directory="$output/$platform/libgen"
+    mkdir -p "$directory"
+    binary="$directory/libgen"
+    if ! timeout 60s "$ACK" -m"$platform" -ansi \
+            -o "$binary" tests/libgen/libgen.c >"$binary.compile.log" 2>&1; then
+        cat "$binary.compile.log"
+        echo "FAIL: compile libgen on $platform"
+        failed=1
+    else
+        rm -f libgen.o
+        if ! timeout 30s "$emulator" "$binary" >"$binary.run.log" 2>&1; then
+            cat "$binary.run.log"
+            echo "FAIL: libgen runtime on $platform"
+            failed=1
+        elif ! grep -qx 'libgen ok' "$binary.run.log"; then
+            cat "$binary.run.log"
+            echo "FAIL: libgen output on $platform"
+            failed=1
+        fi
+    fi
+done
+
 # C99 math additions.
 for platform in linux386 linux68k; do
     case "$platform" in
