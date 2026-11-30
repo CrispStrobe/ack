@@ -55,7 +55,7 @@ export(
 export(
     name="all",
     deps=(
-        [".+compiler", "examples+all"]
+        [".+compiler", "examples+all", "mach/i51+as"]
         + (
             []
             if IS_WINDOWS

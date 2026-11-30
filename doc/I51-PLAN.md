@@ -235,10 +235,19 @@ The main route. Split into small, separately reviewable steps.
 - **M3.1 ABI record** (`mach/i51/README`): word/pointer sizes (w=2, p=2),
   register use, calling convention, frame layout in xdata, which registers
   the runtime reserves, choice of `ncg` vs `mcg`. DoD: reviewed doc; no code.
+  Written 2026-11-30 (`ncg`; EM stack and data in xdata; return addresses
+  on the hardware stack; SFRs through a reserved xdata window); awaiting
+  review.
 - **M3.2 Assembler** `mach/i51/as`: full 8051 instruction set, relocations for
   `AJMP/ACALL` 11-bit, `LJMP/LCALL`, relative branches, bit addresses.
   DoD: round-trip test — every opcode assembled and compared byte-for-byte
   against a reference encoding table; disassembly of output matches source.
+  Result 2026-11-30: `mach/i51/as`; `scripts/test-i51-as.py` (in CI)
+  assembles one instance of every form, all 255 opcodes, byte-identical
+  to sdas8051 (AJMP/ACALL against the Intel encoding, since sdas lists
+  them before linking), and checks long-branch expansion. Open: AJMP/ACALL
+  to relocatable targets need a new `led` relocation type; the
+  disassembly round trip awaits a disassembler (stc-compiler has one).
 - **M3.3 Code generator**, integer-only first: EM ops for 1/2/4-byte
   integers, calls, frames, xdata loads/stores, `libem` helpers for
   multiply/divide/shifts. DoD: EM test suite (`emtest`) integer subset passes
