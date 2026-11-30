@@ -326,8 +326,8 @@ The [roadmap](PLAN.md) distinguishes completed work from future plans:
   IEEE/static-value/signed-zero and integer scanner substeps. The
   [IEEE qualification](doc/IEEE-CONSTANTS-2026-11-30.md#qualification) passed
   all six workflows at `ed1c6d4c`, and the
-  [integer scanner qualification](doc/SCANF-INTEGER-FIELDS-2026-11-30.md#qualification)
-  passed all six at `3c045fa4`. Broader integer and floating parsing work remains
+  [integer scanner qualification](doc/SCANF-INTEGER-FIELDS-2026-11-30.md#combined-integration-qualification)
+  passed all six at `7b60771b`. Broader integer and floating parsing work remains
   open in A4.
 - **Partly qualified:** M1 native distribution (Linux package relocation works;
   other-host installation, reproducible compiler builds, first release and the

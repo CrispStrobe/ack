@@ -56,3 +56,21 @@ stderr, status, timing, and log hashes. Binary hashes and timings can differ on
 another host or path; behavioral expectations and source identities remain
 explicit. Binaries and materialized source copies are intentionally excluded
 from this committed evidence directory.
+
+## Qualification checkpoints
+
+The [repair report](../../../SCANF-INTEGER-FIELDS-2026-11-30.md) explains the
+implementation and its limits. The original scanner qualification at
+`3c045fa4` and the later combined qualification at `7b60771b` remain separate:
+
+| Evidence | Original scanner candidate | Combined integration |
+| --- | --- | --- |
+| Six workflows and nine active jobs | [3c045fa4](qualification-3c045fa4.json) | [7b60771b](qualification-7b60771b.json) |
+| Downloaded compiler packages | [3c045fa4](packages-3c045fa4.json) | [7b60771b](packages-7b60771b.json) |
+| Linux relocation receipt | [3c045fa4](relocation-3c045fa4.json) | [7b60771b](relocation-7b60771b.json) |
+| Independent relocation verification | [3c045fa4](relocation-verification-3c045fa4.json) | [7b60771b](relocation-verification-7b60771b.json) |
+| Archived target binaries and outputs | [3c045fa4](runtime-3c045fa4.json) | [7b60771b](runtime-7b60771b.json) |
+
+The [integration merge](integration-merge-7b60771b.json) has the combined
+candidate's exact tree. The [closing content identity](closing-content-identity.json)
+preserves all 7,233 Git entries outside the declared documentation paths.

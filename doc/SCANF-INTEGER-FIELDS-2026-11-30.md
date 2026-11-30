@@ -1,7 +1,10 @@
 # Integer scanf fields — 30 November 2026
 
-Status: scoped scanner repair qualified at `3c045fa4` and merged as PR #22.
-Qualification of the later combined integration is in progress; see below.
+Status: scoped scanner repair complete and merged as PR #22. All six required
+workflows and nine active jobs also passed for the combined integration at
+`7b60771b`. [PR #25](https://github.com/CrispStrobe/ack/pull/25) integrated
+the combined source and its direct MIPS regressions. The completed
+qualification and closing evidence are recorded below.
 
 This is the next scoped A4 repair in [PLAN.md](../PLAN.md). It starts from
 `5ae409d220c5af8ed5e9cad5291fbf6a59e7e54b`, including PR #19's MIPS conversion
@@ -10,9 +13,9 @@ qualification remains recorded separately.
 
 ## Scope and regression oracle
 
-The ANSI C runtime's integer scanner currently buffers at most 512 input
-characters. Both an omitted field width and an explicit width above 512 are
-silently reduced to that limit. Long leading-zero fields can therefore return
+Before this repair, the ANSI C runtime's integer scanner buffered at most 512
+input characters. Both an omitted field width and an explicit width above 512
+were silently reduced to that limit. Long leading-zero fields could return
 a successful conversion with the wrong value, wrong `%n`, and unread numeric
 input. The affected conversions are `%d`, `%i`, `%u`, `%o`, `%x`, `%X`, `%p`,
 and ACK's existing `%b` extension, including assignment suppression and the
@@ -99,18 +102,18 @@ all 1,324. Both compile the actual production scanner, wrappers, and integer
 conversion routines with ASan and UBSan. The standalone minimized case
 separately records the original truncation and repaired result.
 
-The branch subsequently merged current main `efdc535a`, preserving the
+The branch subsequently merged the then-current main `efdc535a`, preserving the
 concurrent Pascal repair (PR #20) and BASIC repair (PR #21) with their original
-histories. The expanded frontend gate now requires 20 positive executions and
-50 rejections across the two execution targets. Final remote qualification
-must cover this integrated source. Pending results are not passes.
+histories. At this stage, the expanded frontend gate required 20 positive
+executions and 50 rejections across the two execution targets. All six remote
+qualification workflows passed for that integrated source at `3c045fa4`, as
+recorded below.
 
-Local LP64 native checks currently pass in all four long-long/floating feature
+Local LP64 native checks passed in all four long-long/floating feature
 configurations. A minimized baseline control returns `value=0`, `count=512`,
 and next character `0` for 600 zeroes followed by `1Z`; the required result is
-`value=1`, `count=601`, and `Z`. Remote results are being collected. The local
-full build could not initialize the nested Bubblewrap sandbox in this
-environment; no sandbox policy was disabled.
+`value=1`, `count=601`, and `Z`. The local full build could not initialize the
+nested Bubblewrap sandbox in this environment; no sandbox policy was disabled.
 
 ### Local target execution with a verified compiler package
 
@@ -185,7 +188,7 @@ observed test output, and scope. Skipped matrix jobs are not counted as passes.
 | Native scanner, macOS ARM64 | 5,224 field checks, plus modifier/header controls; ASan and UBSan |
 | Feature configurations within each native ABI | 1,324 checks with long long and 1,288 without it, each with floating scanning enabled and disabled |
 | Windows | Full compiler/installer build and inherited numerical/transport checks; no native LLP64 scanner execution |
-| Target numeric/library matrix, each runtime workflow | 32 output-producing executable fixtures; new scanner gives 1,324 checks in each of four target/optimization cells |
+| Target numeric/library matrix, each runtime workflow | 32 executable matrix entries with archived expected-output checks, including empty success output; new scanner gives 1,324 checks in each of four target/optimization cells |
 | Frontends, each runtime workflow | 20 positive executions and 50 required rejections across C, Pascal, and BASIC |
 | Target err/warn behavior | 36 exact status/output checks per runtime workflow |
 | Compile-only controls | Four integer-header routes, two scanner-fixture routes (DOS86/CP/M), and the MIPS conversion object |
@@ -242,9 +245,73 @@ did not reproduce those missing patterns, and C long long is unsupported on
 this MIPS configuration, so the controls use the actual EM `zrf 8` instruction.
 These four new checks produce objects only and do not qualify MIPS execution.
 
-Fresh qualification of that combined tree is pending.
-Its expanded frontend suite requires 26 positive executions, two link-only
-checks, and 50 required rejections across both targets. The `INKEY$` checks
-cover EOF and one supplied input byte with blocking stdio; they do not establish
-nonblocking keyboard polling. No consumer compiler pin, version tag, or public
-release is changed by this work.
+PR #25 was also merged concurrently while the final receipts were being
+assembled. Its merge
+[`1ec4f086`](https://github.com/CrispStrobe/ack/commit/1ec4f0862040c9ae3002bbf25689c2e82179eda6)
+has exactly the qualified `7b60771b` tree, as retained in the
+[merge identity record](audit/2026-11-30/scanner/integration-merge-7b60771b.json).
+The final documentation and evidence are a separate closing update on that
+merge. The open PR #26 for additional BASIC DATA/MCG work was inventoried as
+separate work; it is not part of this qualification.
+
+### Combined integration qualification
+
+All six required workflows and nine active jobs passed at
+[`7b60771b6f43e44cfa8d8748fa81fe3cf56941a7`](https://github.com/CrispStrobe/ack/commit/7b60771b6f43e44cfa8d8748fa81fe3cf56941a7),
+tree `f777cdee94112186c1f781c85fcb4526d3e3f652`. The PR jobs checked out
+`a4442548fbefa28602ff383c47a21c1a321857e3`, whose entire tree matches that
+candidate. The [final qualification record](audit/2026-11-30/scanner/qualification-7b60771b.json)
+preserves all nine log hashes, exact checkout identities, host records,
+observed results, and artifact metadata. It covers the combined source,
+including PRs #23/#24 and the two new MIPS regression fixtures.
+
+| Required workflow | Exact successful run |
+| --- | --- |
+| Linux compiler, native algorithms/scanner, and package relocation | [46374535830](https://github.com/CrispStrobe/ack/actions/runs/46374535830) |
+| macOS and Windows compiler qualification | [46374545096](https://github.com/CrispStrobe/ack/actions/runs/46374545096) |
+| i386/m68k runtime, branch push | [46374535757](https://github.com/CrispStrobe/ack/actions/runs/46374535757) |
+| i386/m68k runtime, PR | [46374545175](https://github.com/CrispStrobe/ack/actions/runs/46374545175) |
+| DOS/CP/M comparison, branch push | [46374535776](https://github.com/CrispStrobe/ack/actions/runs/46374535776) |
+| DOS/CP/M comparison, PR | [46374545106](https://github.com/CrispStrobe/ack/actions/runs/46374545106) |
+
+| Final gate | Observed result |
+| --- | --- |
+| Linux native scanner | 5,224 field checks per ABI; 10,448 across LP64 and actual 32-bit processes, with ASan and UBSan |
+| macOS ARM64 native scanner | 5,224 field checks with ASan and UBSan |
+| Windows | Full compiler/installer build and inherited numerical/transport checks; no native LLP64 scanner execution |
+| Numeric/library matrix, each runtime workflow | 32 executions at default optimization and `-O6` across linux386/linux68k; four scanner runs with 1,324 checks each |
+| Frontends, each runtime workflow | 26 positive executions, two additional link-only controls, and 50 required rejections |
+| Target err/warn behavior | 36 exact status/output checks per runtime workflow |
+| Compile-only controls, each runtime workflow | 11 objects: four integer-header routes, two DOS86/CP/M scanner routes, one MIPS conversion route, and four MIPS zero-pattern controls |
+| DOS/CP/M comparison, each workflow | 40 compilations across candidate and retained pin, plus 14 receipt tests per job |
+| Runtime source cleanliness | Both branch and PR jobs passed |
+
+The expanded BASIC `INKEY$` checks cover EOF and one supplied input byte with
+blocking stdio; they do not establish nonblocking keyboard polling. The new
+MIPS controls passed at both optimization settings, resolving the four
+recorded failures without claiming MIPS runtime execution.
+
+The [final package verification](audit/2026-11-30/scanner/packages-7b60771b.json)
+binds the downloaded Linux compiler and Windows installer to this exact source
+tree, with provider ZIP digests, payload checksums, manifests, and source
+records verified. The Linux installation contains 497 regular files. The
+Windows installer was not executed.
+
+The [final Linux relocation receipt](audit/2026-11-30/scanner/relocation-7b60771b.json)
+and [independent verification](audit/2026-11-30/scanner/relocation-verification-7b60771b.json)
+confirm 32 links and 16 exact-output executions with the original staging
+installation hidden. All 48 archived logs and the installation inventory
+match the downloaded package. The
+[final runtime artifact verification](audit/2026-11-30/scanner/runtime-7b60771b.json)
+checks all 201 archived files, all 32 executable/output pairs, the 11
+compile-only objects, frontend controls, and source cleanliness. This
+inspection did not reexecute archived binaries.
+
+The closing changes after `7b60771b` contain documentation and evidence only.
+The [content-identity record](audit/2026-11-30/scanner/closing-content-identity.json)
+compares all 7,233 Git entries outside `README.md`, `PLAN.md`, and `doc/`,
+including modes, object types, paths, and object identities. Their content is
+unchanged from the qualified candidate. No consumer compiler pin, version tag,
+or public release is changed by this work. Floating scanner collection,
+runtime decimal parsing, compiler token limits, fresh DOS/CP/M guest execution,
+macOS relocation, and Windows installer execution remain separate open work.
