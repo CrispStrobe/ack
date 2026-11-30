@@ -102,6 +102,34 @@ for fixture in zero-long zero-double; do
     done
 done
 
+# A large MIPS frame must be addressable at runtime, not just compile.
+directory="$output/linuxmips/large-frame"
+mkdir -p "$directory"
+binary="$directory/large-frame"
+if ! timeout 60s "$ACK" -mlinuxmips -ansi \
+        -o "$binary" tests/mips/large-frame.c \
+        >"$binary.compile.log" 2>&1; then
+    cat "$binary.compile.log"
+    echo "FAIL: MIPS large frame"
+    failed=1
+else
+    rm -f large-frame.o
+    # GitHub's qemu-mipsel raises SIGBUS even for trivial ACK MIPS binaries.
+    # The frame is still compiled here; set ACK_MIPS_RUNTIME=1 on a working
+    # qemu host (the release VPS) to execute it as well.
+    if command -v qemu-mipsel >/dev/null 2>&1 && [ "${ACK_MIPS_RUNTIME:-0}" = 1 ]; then
+        if ! timeout 30s qemu-mipsel "$binary" >"$binary.run.log" 2>&1; then
+            cat "$binary.run.log"
+            echo "FAIL: MIPS large frame execution"
+            failed=1
+        elif ! grep -qx 'AZ 1' "$binary.run.log"; then
+            cat "$binary.run.log"
+            echo "FAIL: MIPS large frame output"
+            failed=1
+        fi
+    fi
+fi
+
 # Header expressions must also be valid under the real target type model.
 # These checks only produce objects, including on the two 16-bit routes.
 for platform in linux386 linux68k msdos86 cpm; do

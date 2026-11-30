@@ -274,6 +274,93 @@ PATTERNS
 
     /* Loads */
 
+	out:(int)reg = LOAD.I(in:LOCAL.I)
+		emit "li r2, $in"
+		emit "addu r2, fp, r2"
+		emit "lw %out, 0(r2)"
+		cost 12;
+
+	out:(long)reg = LOAD.L(in:LOCAL.I)
+		emit "li r2, $in"
+		emit "addu r2, fp, r2"
+		emit "lw at, 0(r2)"
+		emit "lw %out.1, 4(r2)"
+		emit "mov %out.0, at"
+		cost 16;
+
+	out:(int)ushort0 = LOADH.I(in:LOCAL.I)
+		emit "li r2, $in"
+		emit "addu r2, fp, r2"
+		emit "lhu %out, 0(r2)"
+		cost 12;
+
+	out:(int)reg = EXTENDH.I(LOADH.I(in:LOCAL.I))
+		emit "li r2, $in"
+		emit "addu r2, fp, r2"
+		emit "lh %out, 0(r2)"
+		cost 12;
+
+	out:(int)ubyte0 = LOADB.I(in:LOCAL.I)
+		emit "li r2, $in"
+		emit "addu r2, fp, r2"
+		emit "lbu %out, 0(r2)"
+		cost 12;
+
+	out:(int)reg = EXTENDB.I(LOADB.I(in:LOCAL.I))
+		emit "li r2, $in"
+		emit "addu r2, fp, r2"
+		emit "lb %out, 0(r2)"
+		cost 12;
+
+	out:(float)reg = LOAD.F(in:LOCAL.I)
+		emit "li r2, $in"
+		emit "addu r2, fp, r2"
+		emit "lwc1 %out, 0(r2)"
+		cost 12;
+
+	out:(double)reg = LOAD.D(in:LOCAL.I)
+		emit "li r2, $in"
+		emit "addu r2, fp, r2"
+		emit "ldc1 %out, 0(r2)"
+		cost 12;
+
+	STORE.I(in:LOCAL.I, value:intregorzero)
+		emit "li r2, $in"
+		emit "addu r2, fp, r2"
+		emit "sw %value, 0(r2)"
+		cost 12;
+
+	STORE.L(in:LOCAL.I, value:(long)reg)
+		emit "li r2, $in"
+		emit "addu r2, fp, r2"
+		emit "sw %value.0, 0(r2)"
+		emit "sw %value.1, 4(r2)"
+		cost 16;
+
+	STOREH.I(in:LOCAL.I, value:shortregorzero)
+		emit "li r2, $in"
+		emit "addu r2, fp, r2"
+		emit "sh %value, 0(r2)"
+		cost 12;
+
+	STOREB.I(in:LOCAL.I, value:byteregorzero)
+		emit "li r2, $in"
+		emit "addu r2, fp, r2"
+		emit "sb %value, 0(r2)"
+		cost 12;
+
+	STORE.F(in:LOCAL.I, value:(float)reg)
+		emit "li r2, $in"
+		emit "addu r2, fp, r2"
+		emit "swc1 %value, 0(r2)"
+		cost 12;
+
+	STORE.D(in:LOCAL.I, value:(double)reg)
+		emit "li r2, $in"
+		emit "addu r2, fp, r2"
+		emit "sdc1 %value, 0(r2)"
+		cost 12;
+
 	out:(int)reg = LOAD.I(addr:address)
 		emit "lw %out, %addr"
 		cost 4;
@@ -416,7 +503,7 @@ PATTERNS
         cost 8;
 
     out:(long)reg = FROMUI.L(in:(int)reg)
-        emit "mr %out.0, %in"
+        emit "mov %out.0, %in"
         emit "li %out.1, 0"
         cost 8;
 
@@ -475,11 +562,9 @@ PATTERNS
 /* Locals and stack-relatives */
 
 	out:(int)reg = in:LOCAL.I
-		emit "addiu %out, fp, $in"
-		cost 4;
-
-	address = in:LOCAL.I
-		emit "$in(fp)";
+		emit "li %out, $in"
+		emit "addu %out, fp, %out"
+		cost 8;
 
 	address = ADD.I(GETSP.I, offset:CONST.I)
         when signed_constant(%offset, 16)
@@ -818,15 +903,30 @@ PATTERNS
         ALUC_reversed(name, instr, predicate)
 
     ALUR(ADD.I, "addu")
-    ALUCC(ADD.I, "addiu", signed_constant)
+
+	out:(int)reg = ADD.I(left:intregorzero, right:CONST.I)
+		emit "li at, $right"
+		emit "addu %out, %left, at"
+		cost 2;
+
+	out:(int)reg = ADD.I(left:CONST.I, right:intregorzero)
+		emit "li at, $left"
+		emit "addu %out, %right, at"
+		cost 2;
 
 	out:(int)reg = SUB.I(left:intregorzero, right:intregorzero)
 		emit "subu %out, %left, %right"
 		cost 4;
 
 	out:(int)reg = SUB.I(left:intregorzero, right:CONST.I)
-		emit "addiu %out, %left, -[$right]"
+        when signed_constant(%right, 16)
+		emit "addiu %out, %left, -$right"
 		cost 4;
+
+	out:(int)reg = SUB.I(left:intregorzero, right:CONST.I)
+		emit "li at, $right"
+		emit "subu %out, %left, at"
+		cost 2;
 
 	out:(int)reg = DIV.I(left:intregorzero, right:intregorzero)
 		emit "div %left, %right"
