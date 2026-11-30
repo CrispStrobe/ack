@@ -169,3 +169,16 @@ and the outputs must match. It is added to CI.
   every size down except setjmp. One bug found by the parity check on
   the way (a byte `sti` counted as 3 stack bytes in the depth
   simulation); the fuzz test now has the loop shape that showed it.
+- **R5 (2026-11-30): done.** A peephole pass over each procedure's text
+  from the second path (`mov a,#0` -> `clr a`, a reload of a register
+  just stored, a DPTR copied out and straight back, a jump to the next
+  line, `lcall .unwind; ret` -> `ljmp .unwind`; `I51_PEEP=0` turns it
+  off), and two cuts in what every program links: the interrupt vectors
+  jump to `.vec_<handler>`, which mach/i51/be emits with each handler it
+  compiles (save, call, restore) and libem's default member defines as
+  `reti`, so a program without handlers links no `.isave`/`.irestore`
+  (a handler in assembly must define its `.vec_` label); and `loc n;
+  mon` for exit, read and write calls the routine directly, so `.mon`
+  and the calls not made stay out. Sweep: size 2.68x -> 2.21x SDCC's,
+  cycles 1.34x -> 1.30x; every test smaller (-8% to -24%) and faster
+  or equal; the empty program 2575 -> 1954 bytes.

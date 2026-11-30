@@ -450,6 +450,12 @@ The main route. Split into small, separately reviewable steps.
   +2.3% cycles, +2.8% size (it saves the whole pool); nothing else
   slower or larger. Depth of recursion: each light procedure frame
   takes 2 more hardware stack bytes per variable.
+  R5: a peephole pass over the second path's output; interrupt vector
+  stubs emitted by be with each C handler (`.vec_<name>`, default
+  `reti` from libem), so programs without handlers link no
+  .isave/.irestore; exit/read/write called directly instead of through
+  .mon. Sweep: size 2.68x -> 2.21x SDCC's, cycles 1.34x -> 1.30x;
+  every test smaller and none slower; the empty program 1954 bytes.
 - **M3.10 Floating point**: separate, after integer qualification. DoD: own
   fixtures; until then floats are documented as unsupported.
 

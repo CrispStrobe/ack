@@ -515,6 +515,7 @@ static void pool_prologue(struct proc* f, struct e_instr* p)
 	arith nl = f->nlocals;
 	procno++;
 	section(0);
+	isr_stub(p->em_pnam);
 	printf("_%s:\n", p->em_pnam);
 	hasnloc = 1;
 	pool_base = -(nl + 2 * pool_save);
@@ -1778,6 +1779,22 @@ static int ra_mnem(struct e_instr* p)
 				return 0;
 			ra_ret(n);
 			return 1;
+
+		case op_mon:
+			/* a constant call number: its routine directly, so that a
+			 * program links only the calls it makes (exit, read, write) */
+			if (nv && vs[nv - 1].k == VC)
+			{
+				const char* r = vs[nv - 1].v == 1 ? ".mexit" : vs[nv - 1].v == 3 ? ".mread"
+				    : vs[nv - 1].v == 4 ? ".mwrite" : NULL;
+				if (!r)
+					return 0;
+				pop_n(1);
+				ra_flush();
+				printf("\tlcall %s\n", r);
+				return 1;
+			}
+			return 0;
 	}
 	return 0;
 }
@@ -1963,7 +1980,155 @@ static int ra_ok(size_t k)
 	return 1;
 }
 
+
+/*
+ * R5: a peephole pass over a procedure's 8051 text, line by line. Each
+ * rule only drops or shortens instructions whose effect is provably
+ * repeated or unused by the next line; labels end every window.
+ */
+static int is_label(const char* l)
+{
+	return l[0] != '\t' && l[0] != 0 && strchr(l, ':') != NULL;
+}
+
+static void peephole(char* text)
+{
+	char** ln = NULL;
+	size_t n = 0, cap = 0, i;
+	char* p = text;
+	int changed;
+
+	while (*p)
+	{
+		char* e = strchr(p, '\n');
+		if (n == cap)
+		{
+			cap = cap ? 2 * cap : 1024;
+			ln = realloc(ln, cap * sizeof(*ln));
+			if (!ln)
+				fatal("out of memory", NULL);
+		}
+		ln[n++] = p;
+		if (!e)
+			break;
+		*e = 0;
+		p = e + 1;
+	}
+	do
+	{
+		changed = 0;
+		for (i = 0; i < n; i++)
+		{
+			char a[64], b[64];
+			size_t j = i + 1;
+			if (!ln[i][0] && 0)
+				continue;
+			/* mov a,#0 -> clr a (one byte less, no flags either way) */
+			if (!strcmp(ln[i], "\tmov a,#0"))
+			{
+				strcpy(ln[i], "\tclr a");
+				changed = 1;
+			}
+			if (j >= n)
+				continue;
+			/* mov rN,a; mov a,rN: the second is a no-op */
+			if (ln[i][0] == '\t' && !strncmp(ln[i], "\tmov r", 7) && strlen(ln[i]) == 10
+			    && !strcmp(ln[i] + 8, ",a") && !strncmp(ln[j], "\tmov a,r", 9)
+			    && strlen(ln[j]) == 10 && ln[j][9] == ln[i][7])
+			{
+				ln[j][0] = 0;
+				changed = 1;
+				continue;
+			}
+			/* mov X,0x82; mov Y,0x83; mov 0x82,X; mov 0x83,Y: DPTR is unchanged */
+			if (j + 2 < n && sscanf(ln[i], "\tmov %63[^,],", a) == 1
+			    && sscanf(ln[j], "\tmov %63[^,],", b) == 1)
+			{
+				char c1[80], c2[80], d1[80], d2[80];
+				snprintf(d1, sizeof d1, "\tmov %s,0x82", a);
+				snprintf(d2, sizeof d2, "\tmov %s,0x83", b);
+				if (strcmp(ln[i], d1) || strcmp(ln[j], d2))
+					goto next;
+				snprintf(c1, sizeof c1, "\tmov 0x82,%s", a);
+				snprintf(c2, sizeof c2, "\tmov 0x83,%s", b);
+				if (!strcmp(ln[j + 1], c1) && !strcmp(ln[j + 2], c2))
+				{
+					ln[j + 1][0] = ln[j + 2][0] = 0;
+					changed = 1;
+					continue;
+				}
+			}
+		next:
+			/* sjmp L; L: */
+			if (sscanf(ln[i], "\tsjmp %63s", a) == 1)
+			{
+				size_t k = j;
+				while (k < n && !ln[k][0])
+					k++;
+				if (k < n && is_label(ln[k]) && !strncmp(ln[k], a, strlen(a))
+				    && ln[k][strlen(a)] == ':')
+				{
+					ln[i][0] = 0;
+					changed = 1;
+					continue;
+				}
+			}
+			/* lcall .unwind; ret: a tail jump (.unwind leaves the
+			 * hardware stack alone and ends in ret) */
+			if (!strcmp(ln[i], "\tlcall .unwind") && !strcmp(ln[j], "\tret"))
+			{
+				strcpy(ln[i], "\tljmp .unwind");
+				ln[j][0] = 0;
+				changed = 1;
+				continue;
+			}
+		}
+		/* close the gaps */
+		{
+			size_t w = 0;
+			for (i = 0; i < n; i++)
+				if (ln[i][0] || (i + 1 == n))
+					ln[w++] = ln[i];
+			n = w;
+		}
+	} while (changed);
+	for (i = 0; i < n; i++)
+		if (ln[i][0])
+			printf("%s\n", ln[i]);
+	free(ln);
+}
+
+static void ra_emit_body(size_t k);
+
 static void ra_emit(size_t k)
+{
+	static int peep_env = -1;
+	char* buf = NULL;
+	size_t len = 0;
+	FILE* mem;
+	FILE* save = stdout;
+
+	if (peep_env < 0)
+	{
+		const char* e = getenv("I51_PEEP");
+		peep_env = e ? atoi(e) : 1;
+	}
+	if (!peep_env || !(mem = open_memstream(&buf, &len)))
+	{
+		ra_emit_body(k);
+		return;
+	}
+	fflush(stdout);
+	stdout = mem;
+	ra_emit_body(k);
+	fflush(mem);
+	stdout = save;
+	fclose(mem);
+	peephole(buf);
+	free(buf);
+}
+
+static void ra_emit_body(size_t k)
 {
 	size_t i, j;
 	struct proc* f = &procs[k];

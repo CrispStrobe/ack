@@ -765,6 +765,28 @@ static void data_item(struct e_instr* p)
 	}
 }
 
+/* Interrupt handlers (mach/i51/README, section 7): a procedure with one
+ * of these names gets the vector stub (.vec_<name>) the platform's
+ * vector jumps to; libem's default one just returns. */
+static const char* isr_names[] = {
+	"isr_int0", "isr_timer0", "isr_int1", "isr_timer1", "isr_uart",
+	"isr_adc", "isr_lvd", "isr_pca", "isr_uart2", "isr_spi",
+	"isr_int2", "isr_int3", "isr_timer2", NULL
+};
+
+static void isr_stub(const char* name)
+{
+	int i;
+	for (i = 0; isr_names[i]; i++)
+		if (!strcmp(name, isr_names[i]))
+		{
+			printf(".define .vec_%s\n.vec_%s:\n\tpush 0xd0\n\tpush 0xe0\n"
+			       "\tpush 0x82\n\tpush 0x83\n\tlcall .isave\n\tlcall _%s\n"
+			       "\tljmp .irestore\n", name, name, name);
+			return;
+		}
+}
+
 static void pseudo(struct e_instr* p)
 {
 	switch (p->em_opcode)
@@ -800,6 +822,7 @@ static void pseudo(struct e_instr* p)
 		case ps_pro:
 			procno++;
 			section(0);
+			isr_stub(p->em_pnam);
 			printf("_%s:\n", p->em_pnam);
 			hasnloc = p->em_nlocals != -1;
 			if (leaf)

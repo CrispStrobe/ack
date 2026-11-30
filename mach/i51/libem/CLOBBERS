@@ -91,10 +91,13 @@
 .lpb         A C DPTR R2 R3 R6 R7 .tf .sp SP
 .lxa         A C DPTR R2 R6 R7 .tf .sp SP
 .lxl         A C DPTR R2 R6 R7 .tf .sp SP
+.mexit       A DPTR R6 R7 .tf .sp SP
 .mli2        A B C DPTR R2 R3 R4 R5 R6 R7 .tf .sp SP
 .mli4        A C DPTR R0 R4 R5 R6 R7 .t4 .t5 .t6 .t7 .t8 .t9 .ta .tb .sp SP
 .mon         A C DPTR R2 R4 R5 R6 R7 .t0 .t1 .t2 .t3 .t4 .t5 .tf .sp .trp SP ?jmp@a+dptr
+.mread       A C DPTR R2 R6 R7 .t0 .t1 .t2 .t3 .t4 .t5 .tf .sp SP
 .mul16       A B C R4 R5 R6 R7 SP
+.mwrite      A C DPTR R6 R7 .t0 .t1 .t2 .t3 .t4 .t5 .tf .sp SP
 .neg4567     A C R4 R5 R6 R7 SP
 .ngi2        A C DPTR R6 R7 .tf .sp SP
 .ngi4        A C DPTR R4 R5 R6 R7 .sp SP
