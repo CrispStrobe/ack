@@ -102,6 +102,33 @@ def main():
                                    + result.stdout + result.stderr)
             count += 1
 
+        # Other malformed Pascal constructs that previously dereferenced NULL
+        # or union-aliased pointers during error recovery in em_pc.
+        bad_pascal = [
+            ("redeclared-label",
+             "program p(output); label 1, 1; begin 1: writeln end.\n",
+             "label 1 redeclared"),
+            ("proc-in-binop",
+             "program p(output); var x: integer; procedure q; begin end; begin x := 3 * q end.\n",
+             "function call expected"),
+            ("proc-in-unop",
+             "program p(output); var x: integer; procedure q; begin end; begin x := -q end.\n",
+             "function call expected"),
+            ("const-for-var",
+             "program p(output); const c = 1; var n: integer; begin for c := 1 to 10 do n := c end.\n",
+             "can't access a value"),
+        ]
+        for name, program, diagnostic in bad_pascal:
+            bad_src = tmp / ("bad-pc-" + name + ".p")
+            bad_src.write_text(program)
+            result = run(compiler + ["-c", "-o", tmp / ("bad-pc-" + name + ".o"), bad_src], env=env, cwd=tmp)
+            crashed = (result.returncode < 0 or "died with signal" in result.stderr
+                       or "segmentation fault" in result.stderr.lower())
+            if result.returncode == 0 or crashed or diagnostic not in result.stderr:
+                raise RuntimeError("unexpected " + name + " result: "
+                                   + result.stdout + result.stderr)
+            count += 1
+
     print(str(count) + " C/Pascal/BASIC frontend checks passed on " + args.platform)
 
 
