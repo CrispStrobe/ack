@@ -1,0 +1,34 @@
+{
+  "files": [
+    {
+      "bytes": 867,
+      "path": "pr45-46-checks.json.gz",
+      "sha256": "5322b4e869a3f7882c51c289a21413fa0acdcbd5e16c3934bde1f329bd95c592",
+      "sourceBytes": 1673,
+      "sourcePath": ".obj/wasm/pr45-46-audit/checks.json",
+      "sourceSha256": "3f08d8fe07856fefc1eb671ebfe514d9c972c9b8721252ffd34a275d4b5bef12"
+    }
+  ],
+  "head45": "27a802f4620997106d4cccc163a680a02cb40e68",
+  "head46": "036f6068ca6d86fdef84280eeef248990b386890",
+  "laterMergeReceipt": {
+    "bytes": 1814,
+    "path": "later-merges.json",
+    "sha256": "53a8bc4aeac3af13094e6d0b79f4587a4c4be07527e82d2c2cbf4ffc98a461c4"
+  },
+  "laterStatus": "PR46 independently merged with zero file diff; PR47 independently merged with all four changed file contents already present in bf7e6db1. The original review recommendation is retained as historical evidence.",
+  "mergedPr45": {
+    "mergeCommit": "302d753be103ef28c6d8a8954ce26804bad6571c",
+    "mergedAt": "2026-11-30T15:12:46Z"
+  },
+  "recommendation": "Integrate canonical merged PR45 through current remote main; PR46 duplicates it and should not be merged separately.",
+  "remainingGates": [
+    "Full Linux CI must build the updated runner against pinned emu8051-stc, run both part examples and stcgal loader check.",
+    "Hardware level 5 remains unverified, as the incoming plan states."
+  ],
+  "sameTree": true,
+  "schemaVersion": 1,
+  "scope": "All 14 changed files; generator/header consistency and Python syntax checked from immutable tree; no native i51 build/run performed here.",
+  "status": "source-review-complete-runtime-and-hardware-outside-this-receipt",
+  "wasmImpact": "No CP/M compiler/runtime/package implementation files change; global source identity changes and full candidate must be regenerated."
+}

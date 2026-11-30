@@ -1,0 +1,40 @@
+{
+  "candidate": "bf7e6db1a4ebab67bbb30ba2effad095098b6c16",
+  "interpretation": "PR46 was independently merged with zero file changes against its first parent. PR47 is independently merged; every file it changed already has identical content in bf7e6db1. The bf7e Wasm receipts remain bound to bf7e, not to the later main commit.",
+  "pr46": {
+    "changedPathsAgainstFirstParent": [],
+    "firstParent": "302d753be103ef28c6d8a8954ce26804bad6571c",
+    "firstParentTree": "e64edddf51bc7e43cb7e2dc821de6b3af19d6edb",
+    "mergeCommit": "d1fcaea5614c7a688547c254a47dc80d4542ba08",
+    "mergeTree": "e64edddf51bc7e43cb7e2dc821de6b3af19d6edb"
+  },
+  "pr47": {
+    "candidateAndMergedBlobsIdentical": true,
+    "files": [
+      {
+        "candidateBlob": "43f853f9b2ccee5fc752320dd239209ce4d0a670",
+        "mergedBlob": "43f853f9b2ccee5fc752320dd239209ce4d0a670",
+        "path": "lang/basic/src/basic.g"
+      },
+      {
+        "candidateBlob": "4b5dacd611eab1a5fcfa6a8fb217f77aa03ea8c9",
+        "mergedBlob": "4b5dacd611eab1a5fcfa6a8fb217f77aa03ea8c9",
+        "path": "lang/basic/src/basic.lex"
+      },
+      {
+        "candidateBlob": "3f20c31eef9c1a0a8cd3d81a9a986abd75d628ce",
+        "mergedBlob": "3f20c31eef9c1a0a8cd3d81a9a986abd75d628ce",
+        "path": "lang/basic/test/test41.bas"
+      },
+      {
+        "candidateBlob": "93f3492af78518d66a934a4795d007083d6d6453",
+        "mergedBlob": "93f3492af78518d66a934a4795d007083d6d6453",
+        "path": "tests/frontend/check.py"
+      }
+    ],
+    "mergeCommit": "33eed1b799383d95b98cf375250b55f4110a0c13",
+    "originalCommit": "95a3f3b28459d6894a2cf30ae4b7aab4824dc535"
+  },
+  "schemaVersion": 1,
+  "scope": "Read-only immutable Git tree/blob comparison after the independent PR46 and PR47 merges; does not promote or modify the qualified candidate."
+}

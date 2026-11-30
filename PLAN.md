@@ -13,18 +13,18 @@ use.** Lane E now hosts C, Pascal, Modula-2 and ACK BASIC through the existing
 `ack` driver, targeting CP/M at `-O0` and `-O1`. The
 [four-language continuation](doc/WASM-LANGUAGES-2026-11-30.md) records the
 candidate's exact source, package and delivery status. The hosted-compiler CI
-gate at intermediate `6e773e16` passes 27 cells in each of native ACK, Node and Chromium: 81
-expected-output executions, 54 hosted/native byte comparisons, and 62 API
+gate at `bf7e6db1` passes 29 cells in each of native ACK, Node and Chromium: 87
+expected-output executions, 58 hosted/native byte comparisons, and 62 API
 controls in each JavaScript host. These are fixed-fixture results, not
 language-wide conformance or equivalence guarantees for arbitrary programs.
 The separate application harness passes editor compilation, cancellation,
 diagnostics and downloads in Chromium, Firefox and WebKit; its narrower
-single-source `-O0` results are recorded per engine. That checkpoint's native
-Windows build failed. The follow-up adds the optimizer binary-output repair,
-stable build-input ordering and concurrent BASIC fixes, with a new syntax/EOF
-fixture: 14 fixtures, 29 cells per host, 87 executions and 58 hosted/native
-comparisons; API controls remain 62 per host. Candidate `bf7e6db1` requires
-fresh qualification before final promotion. Offline startup and
+single-source `-O0` results are recorded per engine. The verified downloaded
+package passes the 18 CP/M file controls and binary-output regressions for both
+EM optimizers. All 34 non-manifest distribution files and 68 decoded target
+payloads match the independently built local package; manifest provenance and
+ZIP hashes differ. Full native CI and final main/default promotion remain
+pending. Offline startup and
 mobile/browser-webview qualification remain open. The
 [Wasm architecture and API guide](doc/WASM.md) defines the supported interface.
 
@@ -459,9 +459,9 @@ no browser support claim based solely on compiling individual C sources.
 - [x] Compare pilot output/behavior with the native compiler on fixed fixtures.
 - [x] Extend that comparison to Pascal, Modula-2 and ACK BASIC with their own
   target startup/runtime data. The [continuation](doc/WASM-LANGUAGES-2026-11-30.md)
-  preserves the 27-cell intermediate native/Node comparison and scoped CP/M
-  repairs. The 29-cell follow-up requires its own qualification; required
-  remote results and publication retain their own identities.
+  records the 29-cell native/Node comparison at `bf7e6db1`, scoped CP/M repairs
+  and verified Wasm distribution. Full native CI and final branch promotion
+  retain their own pending gates.
 
 **Historical C qualification evidence:** the [report](doc/WASM-2026-11-30.md)
 separates the
@@ -509,15 +509,16 @@ compiler and target runtime, and packaging is reproducible.
 - [ ] Extend measured browser/application qualification to mobile devices and
   embedded webviews, and qualify disconnected/offline startup.
 
-**Four-language evidence:** intermediate `6e773e16` passes the complete
-27-cell/62-control API suite in Node and Chromium and the separate editor gate
+**Four-language evidence:** `bf7e6db1` passes the complete
+29-cell/62-control API suite in Node and Chromium and the separate editor gate
 in Chromium, Firefox and WebKit. The editor gate selects one single-source
 fixture per language at `-O0`, then repeats downloads after cancellation, diagnostics and page
 reload. Its seven checked downloads per engine do not substitute for the full
 API suite in Firefox or WebKit. The
-[continuation report](doc/WASM-LANGUAGES-2026-11-30.md) preserves that checkpoint's
-Windows failure separately from its successful Wasm and editor gates. The
-29-cell follow-up's final CI and package identities remain pending. Desktop Playwright WebKit
+[continuation report](doc/WASM-LANGUAGES-2026-11-30.md) records the downloaded
+Wasm artifact and independent local/CI content comparison, preserves earlier
+failed checkpoints, and keeps full native CI and final promotion separate.
+Desktop Playwright WebKit
 does not establish Safari, iOS or embedded-webview support.
 
 **Historical C evidence:** the original `939e81fc9` local Chromium
@@ -724,7 +725,7 @@ capabilities as supported.
 | M0: reviewed foundation — complete | A1–A3, B1 | Audit fixes and plan on remote main; applicable CI green at `f0a71544`; closing documentation checked; remaining limits recorded |
 | M1: usable native distribution | B2–B3, C1–C2 | Verified downloadable packages and catalog; install/relocation checks; controlled first release |
 | M2: trustworthy language routes | C3, D1–D2 | Fresh stage-separated qualification and reproducible corpus baselines |
-| M3: local browser compilation — scoped fixture gates passed, final promotion pending, broader milestone open | E1–E3 | [Four-language continuation](doc/WASM-LANGUAGES-2026-11-30.md): intermediate `6e773e16` passes the 27-cell/62-control Node/Chromium API and narrower Chromium/Firefox/WebKit editor gates but fails Windows. The repaired and integrated follow-up has 29 cells per host and needs its own complete delivery gate. Mobile/webview and offline gates remain open; historical C evidence keeps its original revisions. |
+| M3: local browser compilation — four-language Wasm gate passed, final promotion pending, broader milestone open | E1–E3 | [Four-language continuation](doc/WASM-LANGUAGES-2026-11-30.md): `bf7e6db1` passes the 29-cell/62-control Node/Chromium API and narrower Chromium/Firefox/WebKit editor gates; the downloaded Wasm package is verified. Full native CI and final main/default promotion remain pending. Mobile/webview and offline gates remain open; historical evidence keeps its original revisions. |
 | M4: one new machine and shared API | G1–G2, H1 | Reproducible Uno/Pico cross-project feasibility and one independently qualified ACK route with cross-language console/timing ABI |
 | M5: additional shared board families (conditional) | G3, H2 | Concrete board selection, new ACK runtime/ABI evidence and scoped executable/physical checks; logical simulation is not firmware |
 | Research gates | F1–F2 | Explicit decision records and separately tested EM/Wasm capabilities |

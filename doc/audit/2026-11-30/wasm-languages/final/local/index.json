@@ -1,0 +1,157 @@
+{
+  "api": {
+    "checkedExecutions": 87,
+    "controlsPerEngine": 62,
+    "engines": {
+      "chromium": {
+        "name": "chromium",
+        "playwrightVersion": "1.62.0",
+        "version": "156.0.8078.79"
+      },
+      "node": {
+        "arch": "x64",
+        "name": "node",
+        "platform": "linux",
+        "version": "v22.16.0"
+      }
+    },
+    "hostedCellsPerEngine": 29,
+    "hostedNativeByteComparisons": 58,
+    "nativeCells": 29
+  },
+  "cpmFileControls": 18,
+  "embedding": {
+    "controls": 4,
+    "downloads": 7,
+    "engine": {
+      "name": "chromium",
+      "playwrightVersion": "1.62.0",
+      "version": "156.0.8078.79"
+    },
+    "networkPolicy": "GET requests for local static assets only; no source upload",
+    "workers": 9
+  },
+  "files": [
+    {
+      "bytes": 13010,
+      "path": "build-receipt.json.gz",
+      "sha256": "cc8b32da4614b2c5e84b0ac5e333cda0478929ed3a189899d54ce8a126a31f3d",
+      "sourceBytes": 484185,
+      "sourcePath": ".obj/wasm/build-receipt.json",
+      "sourceSha256": "435354b993983d5b1bafb454e8c31b3879556ae06dd27d740cd788d246a5bd11"
+    },
+    {
+      "bytes": 44420,
+      "path": "qualification.json.gz",
+      "sha256": "fc4aec5bbacf073ee1c1f37e9d15df4af48270f396ceeef2c62157fd27be73d6",
+      "sourceBytes": 768021,
+      "sourcePath": ".obj/wasm/check/qualification.json",
+      "sourceSha256": "3b9155cd57d85996ac1dc944292f4181011f19db83712f05882263f36599c2f7"
+    },
+    {
+      "bytes": 1367,
+      "path": "cpm-files.json.gz",
+      "sha256": "49a34b7533f90f9a051ba8dbfcfc6f4666d14c18b3ca585c0f3cfbb272bb4a40",
+      "sourceBytes": 23063,
+      "sourcePath": ".obj/wasm/cpm-files/qualification.json",
+      "sourceSha256": "a3a146242a341932644a92181facfbfd0f6957d5cc8d92d52a2a7595411bb35c"
+    },
+    {
+      "bytes": 1634,
+      "path": "em-opt-binary.json.gz",
+      "sha256": "b63f66383113660c9a94ca93a921d06718ce795c742f9292b69cc77d1d38af42",
+      "sourceBytes": 17262,
+      "sourcePath": ".obj/wasm/em-opt-binary/qualification.json",
+      "sourceSha256": "20bba5b27c6eebe63a76272a4435538c70c640708b4450ba7045dec99fd7e9dc"
+    },
+    {
+      "bytes": 4197,
+      "path": "embedding-chromium.json.gz",
+      "sha256": "f5e1dd2b8054a53f6cf26b08ff5198838071fd0e92a28761b4e3f6791fdabc45",
+      "sourceBytes": 42528,
+      "sourcePath": ".obj/wasm/embedding/chromium/qualification.json",
+      "sourceSha256": "e201171de1cab70b5fcf4464b88bc2700ac6dedb846a89e6c0949f7f4137c4b4"
+    },
+    {
+      "bytes": 25607,
+      "path": "package-manifest.json",
+      "sha256": "3003311d4641c7671deb4afeae6ece85b066697675d0023a26a9f0aae47fa8f4",
+      "sourceBytes": 25607,
+      "sourcePath": ".obj/wasm/extracted/manifest.json",
+      "sourceSha256": "3003311d4641c7671deb4afeae6ece85b066697675d0023a26a9f0aae47fa8f4"
+    },
+    {
+      "bytes": 605,
+      "path": "build.log.gz",
+      "sha256": "464224801721e392a9a27a27e084b22f6ab90948ee8bab75aa1b227f6d23f8a8",
+      "sourceBytes": 2390,
+      "sourcePath": ".obj/wasm/bf7e-build.log",
+      "sourceSha256": "fbc4464e9ab7dd0a6827e31f14c0c7b687d64044ae02087cdbc969ed9268b654"
+    },
+    {
+      "bytes": 463,
+      "path": "qualification.log.gz",
+      "sha256": "b56e7efc2da252c64c46d9c78e655549e5a374721f1df06feb24c02d91c2ec71",
+      "sourceBytes": 4536,
+      "sourcePath": ".obj/wasm/bf7e-qualification.log",
+      "sourceSha256": "64e2ec8957bb4025046a2274a088796113c017ea5aa8376526853ee5c00c1e7b"
+    },
+    {
+      "bytes": 170,
+      "path": "cpm-files.log.gz",
+      "sha256": "8a8f753153f2bf3597bf6d6d52d167e57f1aaba9165ddaf9c229df3fc4b7ee89",
+      "sourceBytes": 652,
+      "sourcePath": ".obj/wasm/bf7e-cpm-files.log",
+      "sourceSha256": "0912d4eaf1e932a68d1cbb6e49389a923a7bd22b45ce3548356343c9002faebe"
+    },
+    {
+      "bytes": 177,
+      "path": "em-opt-binary.log.gz",
+      "sha256": "aaf24df9f95b057e8e418e1afa6c9cd9b2fe9526f2eef7f3e74ff138c1e06ecf",
+      "sourceBytes": 385,
+      "sourcePath": ".obj/wasm/bf7e-em-opt-binary.log",
+      "sourceSha256": "f73da63802a7bfa0e9716dcf1dddc12edc5d8af074bdc1e373bc8d89fec243d5"
+    },
+    {
+      "bytes": 197,
+      "path": "embedding-chromium.log.gz",
+      "sha256": "7b909bb6f42c2815a5989702413fad28385227467940b56f4d213bd562405fe2",
+      "sourceBytes": 549,
+      "sourcePath": ".obj/wasm/bf7e-embedding.log",
+      "sourceSha256": "9298c0db847f02f6def316be8bfb25d2193e55553d8645d0c3f6a58f40199d40"
+    }
+  ],
+  "innerArchive": {
+    "bytes": 949607,
+    "path": ".obj/wasm/ack-wasm-cpm.zip",
+    "sha256": "7c0b8c000e1f413828dcabb7cc47c8a49391432cd88e0613c6ac1533ae2c1db9"
+  },
+  "optimizer": {
+    "cells": 4,
+    "hostScope": "POSIX native; actual Windows qualification remains a separate CI gate",
+    "negativeControls": 2
+  },
+  "package": {
+    "bytes": 3021742,
+    "fileCount": 35,
+    "inventorySha256": "487dbfac95f1d63c50bb34a68cc0ac2d19c09e42247bb139993e32f533ae9444",
+    "virtualFileCount": 68
+  },
+  "preservationRecheck": {
+    "apiExecutableFiles": 87,
+    "editorDownloadFiles": 7,
+    "packageFiles": 35,
+    "status": "sizes-and-sha256-matched-existing-receipts"
+  },
+  "schemaVersion": 1,
+  "scope": "Fresh local qualification of the integrated bf7e6db1 compiler candidate. Remote CI, downloaded distribution and branch promotion are recorded separately.",
+  "source": {
+    "changedPaths": [],
+    "dirty": false,
+    "repository": "https://github.com/CrispStrobe/ack",
+    "revision": "bf7e6db1a4ebab67bbb30ba2effad095098b6c16",
+    "sourceFileCount": 7840,
+    "sourceTreeSha256": "42cadbf777506e402ff24f11fac0d65d242c30756a1436f4f48095bac83e1898"
+  },
+  "status": "passed-local-scope"
+}

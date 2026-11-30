@@ -32,18 +32,18 @@ roadmap work; target build definitions and hardware qualification are distinct.
 **Current development priority:** host the existing ACK compiler in
 WebAssembly for in-app and browser use. The [four-language route](doc/WASM.md)
 preserves the `ack` driver and emits existing CP/M `.COM` programs at `-O0`
-and `-O1`. Intermediate `6e773e16` passes the hosted-compiler CI gate with 27 fixed
-cells in each of native ACK, Node and Chromium: 81 exact-output executions, 54 hosted/native byte
+and `-O1`. Candidate `bf7e6db1` passes the hosted-compiler CI gate with 29 fixed
+cells in each of native ACK, Node and Chromium: 87 exact-output executions, 58 hosted/native byte
 comparisons, and 62 API controls per JavaScript host. The separate editor
 embedding gate passes Compile/Cancel/Download interactions in Chromium,
 Firefox and WebKit using a smaller single-source `-O0` fixture set; each
 engine has its own result. The
 [continuation report](doc/WASM-LANGUAGES-2026-11-30.md) records required CI,
-engine versions, delivery status and package identities. Its native Windows
-build failed. Candidate `bf7e6db1` includes the binary-output repair, stable
-build-input ordering and concurrent BASIC fixes, extending the matrix to 29
-cells per host with a syntax/EOF fixture. Fresh qualification is required
-before final promotion. Offline startup and
+engine versions, delivery status and verified package identities. All 34
+non-manifest distribution files and 68 decoded target files match the independent
+local build; the manifests record different host provenance, and the ZIP hashes
+differ. Full native CI and final main/default promotion remain pending.
+Offline startup and
 mobile/webview qualification remain open. Historical C-only evidence remains
 bound to its original revisions in the [earlier report](doc/WASM-2026-11-30.md).
 
@@ -399,8 +399,8 @@ The [roadmap](PLAN.md) distinguishes completed work from future plans:
   request limits, and fixed-fixture native-byte and checked-output comparisons.
   The [continuation report](doc/WASM-LANGUAGES-2026-11-30.md) separates the
   complete Node/Chromium API suite from the narrower per-engine editor tests
-  and preserves the intermediate Windows failure. Final follow-up CI and
-  package promotion remain pending.
+  and records the verified downloaded Wasm package and local/CI content
+  comparison. Full native CI and final branch promotion remain pending.
 - **Current implementation priority:** finish the repaired source's required
   CI and promotion gate, then complete the remaining
   [Wasm application/browser qualification](doc/WASM.md), including disconnected

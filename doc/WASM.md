@@ -18,58 +18,27 @@ A separate application harness exercises actual Compile/Cancel/Download UI
 interactions in Chromium, Firefox and WebKit with independently recorded engine
 results. The
 [continuation report](WASM-LANGUAGES-2026-11-30.md) records its exact
-qualification state, repairs and remaining boundaries. Intermediate
-`6e773e16` passed the Wasm and three desktop editor gates but failed its native
-Windows build. Candidate `bf7e6db1` adds binary-output and build-order repairs
-and concurrent BASIC fixes; it requires fresh qualification before promotion.
-
-## Historical C pilot package
-
-The preceding C-only package was built from PR #36's integrated source
-[`e5bc9361`](https://github.com/CrispStrobe/ack/commit/e5bc93612715136cf468a62a9aa6f9636b0ef435).
-Node 22.16.0 and Chromium 145.0.7632.6 produce 14 hosted artifacts identical
-to their native references. All 21 native and hosted programs pass the
-expected-output CP/M runner gate, and both JavaScript hosts pass 28 API controls.
-
-The delivered inner `ack-wasm-cpm.zip` is **600,050 bytes**, with SHA-256
-`eeb7b5bf64e4654b854a2cfa43b20713d7702bf600b9fdb0c097c08c0d8712cc`.
-It contains 29 package files totaling 1,965,982 bytes and bundles
-38 files in the virtual target installation.
-The [qualification receipt](audit/2026-11-30/wasm/remote-ci/wasm-qualification.json)
-and [download verification](audit/2026-11-30/wasm/remote-ci/artifact-verification.json)
-bind that historical package to its tested source and files.
-
-The preceding `603b3f41` implementation passed all seven required workflow
-runs and ten active jobs. Those native results retain that source boundary;
-the integrated package has its own Wasm qualification. The
-[qualification report](WASM-2026-11-30.md) records the complete delivery gates,
-engine and runner identities, and earlier checkpoints.
+qualification state, repairs and remaining boundaries. Candidate `bf7e6db1`
+passes the complete 29-cell/62-control Node/Chromium API gate and the narrower
+Chromium/Firefox/WebKit editor gates. Its downloaded Wasm package is verified;
+full native CI and final main/default promotion remain separate pending gates.
 
 ## Download and embed the compiler package
 
-The retained **intermediate four-language test package** is available from the successful
-[Wasm workflow run](https://github.com/CrispStrobe/ack/actions/runs/46441901032)
-and download `ack-wasm-cpm-6e773e16b0cf911f7d51780c1ecf3e2b2f2ed335` from its
+For the current four-language package, open the successful
+[Wasm workflow run](https://github.com/CrispStrobe/ack/actions/runs/46448256014)
+and download `ack-wasm-cpm-bf7e6db1a4ebab67bbb30ba2effad095098b6c16` from its
 Artifacts section. Extract the outer Actions archive, then extract its inner
 `wasm/ack-wasm-cpm.zip` into an application asset directory. The
 [continuation report](WASM-LANGUAGES-2026-11-30.md) records the verified
-download/package identities. This source failed its native Windows build, so
-this download is not the final promoted follow-up package. The report's
-[final qualification record](WASM-LANGUAGES-2026-11-30.md#final-qualification-record)
-will identify that package after its required gates pass. The package layout and existing C request shape remain
+download/package identities and distinguishes this completed Wasm gate from
+the still-pending full native CI and branch promotion. The inner compiler ZIP
+is **949,600 bytes**, SHA-256
+`b252348795967ccd769a4df69d52e987880327730443430b18192bc69ede0194`.
+It contains 35 package files totaling 3,021,738 bytes and 68 virtual
+target-installation files. The package layout and existing C request shape remain
 compatible. The language-selection interface and `language` result field below
 apply to the four-language package; the historical package supports C only.
-
-For the historical C-only distribution, open the qualified
-[Wasm workflow run](https://github.com/CrispStrobe/ack/actions/runs/46418533000)
-and download
-`ack-wasm-c-cpm-e5bc93612715136cf468a62a9aa6f9636b0ef435` from its Artifacts
-section. GitHub Actions supplies an outer ZIP containing the compiler
-distribution and qualification records. Extract that outer ZIP first, then
-extract its inner `wasm/ack-wasm-cpm.zip` into an application asset directory.
-The outer GitHub artifact ZIP and inner compiler ZIP have different hashes.
-The historical inner ZIP identity is given above; the continuation report
-records the new distribution's independently verified identity.
 
 Serve the extracted compiler files together from the application's static
 HTTP(S) origin, preserving filenames. Import that directory's `ack.mjs`; its
@@ -546,6 +515,39 @@ failure, the complete `603b3f41` workflow matrix, and the integrated
 repeatability check reused the same native generated sources and runtime
 staging; it does not establish fresh-native or cross-host reproducibility
 for the current package.
+
+## Historical C pilot package
+
+The preceding C-only package was built from PR #36's integrated source
+[`e5bc9361`](https://github.com/CrispStrobe/ack/commit/e5bc93612715136cf468a62a9aa6f9636b0ef435).
+Node 22.16.0 and Chromium 145.0.7632.6 produce 14 hosted artifacts identical
+to their native references. All 21 native and hosted programs pass the
+expected-output CP/M runner gate, and both JavaScript hosts pass 28 API controls.
+
+The delivered inner `ack-wasm-cpm.zip` is **600,050 bytes**, with SHA-256
+`eeb7b5bf64e4654b854a2cfa43b20713d7702bf600b9fdb0c097c08c0d8712cc`.
+It contains 29 package files totaling 1,965,982 bytes and bundles
+38 files in the virtual target installation.
+The [qualification receipt](audit/2026-11-30/wasm/remote-ci/wasm-qualification.json)
+and [download verification](audit/2026-11-30/wasm/remote-ci/artifact-verification.json)
+bind that historical package to its tested source and files.
+
+The preceding `603b3f41` implementation passed all seven required workflow
+runs and ten active jobs. Those native results retain that source boundary;
+the integrated package has its own Wasm qualification. The
+[qualification report](WASM-2026-11-30.md) records the complete delivery gates,
+engine and runner identities, and earlier checkpoints.
+
+For the historical C-only distribution, open the qualified
+[Wasm workflow run](https://github.com/CrispStrobe/ack/actions/runs/46418533000)
+and download
+`ack-wasm-c-cpm-e5bc93612715136cf468a62a9aa6f9636b0ef435` from its Artifacts
+section. GitHub Actions supplies an outer ZIP containing the compiler
+distribution and qualification records. Extract that outer ZIP first, then
+extract its inner `wasm/ack-wasm-cpm.zip` into an application asset directory.
+The outer GitHub artifact ZIP and inner compiler ZIP have different hashes.
+The historical inner ZIP identity is given above; the continuation report
+records the new distribution's independently verified identity.
 
 ## Licensing and upstream references
 
