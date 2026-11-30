@@ -14,7 +14,7 @@ const download = document.querySelector('#download');
 const status = document.querySelector('#status');
 const progress = document.querySelector('#progress');
 const diagnostics = document.querySelector('#diagnostics');
-const names = {c: 'C', pascal: 'Pascal', modula2: 'Modula-2', basic: 'ACK BASIC'};
+const names = {c: 'C', pascal: 'Pascal', modula2: 'Modula-2', basic: 'ACK BASIC', fortran: 'Fortran 77'};
 const examples = {
     c: ['main.c', '#include <stdio.h>\nint main(void) { puts("ACK wasm C/CPM"); return 0; }\n'],
     pascal: ['main.p', "program hello(output);\nbegin writeln('ACK wasm Pascal/CPM') end.\n"],
