@@ -142,6 +142,13 @@ jobs:
         python3 scripts/i51-suite.py --staging .obj/staging --emu8051-run .obj/emu8051-run --plat stc15w --part 3 --no-mem bss,newdispose,pascalsets,setjmp,structcopy,bug-164-faddrn,ConvTest,NestProc,OpenArray,SemaTest,Set100,StringTest --skip calloc --output .obj/i51-suite-stc15w
         # A generic 8052 with 32 KB of external RAM, run on the 12T STC89 model.
         python3 scripts/i51-suite.py --staging .obj/staging --emu8051-run .obj/emu8051-run --plat mcs51 --part 2 --cycles 2000000000 --output .obj/i51-suite-mcs51
+    - name: Preserve i51 execution and capacity receipts
+      if: always()
+      uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+      with:
+        name: ack-i51-suites-${{ github.sha }}
+        path: .obj/i51-suite-*/
+        if-no-files-found: warn
     - name: C and Modula-2 exit callbacks on three 8051 boards
       run: >-
         python3 scripts/test-exit-callbacks.py --staging .obj/staging

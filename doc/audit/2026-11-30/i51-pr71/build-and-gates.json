@@ -1,0 +1,127 @@
+{
+  "sourceRevision": "f9ed21da889a6e3a850de7a903b6a607d25934b0",
+  "qualificationHarnessRevision": "404f02259",
+  "platforms": [
+    "stc12",
+    "stc15",
+    "stc89",
+    "stc15w",
+    "mcs51",
+    "em22",
+    "emvm"
+  ],
+  "reusedAckStages": false,
+  "command": [
+    "make",
+    "-f",
+    ".obj/boards/Makefile",
+    "OBJ=.obj/boards",
+    "DEFAULT_PLATFORM=stc12",
+    "PREFIX=/workspace/scratch/e68198d07786/ack-i51-next/.obj/boards/staging",
+    "LUA=lua5.3",
+    "PYTHON=python3",
+    "NINJA=ninja -j2",
+    "AB_SANDBOX=no",
+    "+compiler",
+    "util/emvm/+emvm"
+  ],
+  "makefileSha256": "18dbcc1a1aba8ca9ee2f9b9bd0d0bb6d3bc181c92eec78aa40af8e0ef3b5ee8a",
+  "emulatorSourceRevision": "df59238dbd557083b1270a1f8d615099431b722a",
+  "emulatorWrapperSha256": "013ca521c2535d8971982768dae9bde53cf3482086f25846f737cf7d6133be1c",
+  "runnerSha256": "7f86fc72299425aa77e1740adbd44856f4cdbdf4c1770ac6a9aaf445fc6ba970",
+  "sourceChangesAfterCompilerBuild": [
+    ".github/workflows/ccpp.yml",
+    "scripts/i51-suite.py"
+  ],
+  "extraGates": [
+    {
+      "gate": "callbacks",
+      "command": [
+        "python3",
+        "scripts/test-exit-callbacks.py",
+        "--staging",
+        ".obj/boards/staging",
+        "--emu8051-run",
+        ".obj/boards/emu8051-run",
+        "--output",
+        ".obj/boards/callbacks"
+      ],
+      "exitCode": 0
+    },
+    {
+      "gate": "diagnostics",
+      "command": [
+        "python3",
+        "scripts/test-runtime-diagnostics.py",
+        "--output",
+        ".obj/boards/diagnostics"
+      ],
+      "exitCode": 0
+    },
+    {
+      "gate": "pascal-writes",
+      "command": [
+        "python3",
+        "scripts/test-pascal-writes.py",
+        "--staging",
+        ".obj/boards/staging",
+        "--emu8051-run",
+        ".obj/boards/emu8051-run",
+        "--output",
+        ".obj/boards/pascal-writes"
+      ],
+      "exitCode": 0
+    },
+    {
+      "gate": "fortran",
+      "command": [
+        "python3",
+        "scripts/test-fortran-runtime.py",
+        "--staging",
+        ".obj/boards/staging",
+        "--target",
+        "stc12",
+        "--target",
+        "stc15",
+        "--target",
+        "stc89",
+        "--target",
+        "stc15w",
+        "--emu8051-run",
+        ".obj/boards/emu8051-run",
+        "--output",
+        ".obj/boards/fortran"
+      ],
+      "exitCode": 0
+    },
+    {
+      "gate": "fuzz",
+      "command": [
+        "python3",
+        "scripts/i51-fuzz.py",
+        "--staging",
+        ".obj/boards/staging",
+        "--emvm",
+        ".obj/boards/util/emvm/+emvm/emvm",
+        "--emu8051-run",
+        ".obj/boards/emu8051-run",
+        "--count",
+        "40",
+        "--seed",
+        "1",
+        "--keep",
+        ".obj/boards/fuzz"
+      ],
+      "exitCode": 0
+    }
+  ],
+  "clobberCheck": {
+    "exitCode": 0,
+    "stdout": ""
+  },
+  "fuzz": "  0 ok  \n  1 ok  \n  2 ok  \n  3 ok  \n  4 ok  \n  5 ok  \n  6 ok  \n  7 ok  \n  8 ok  \n  9 ok  \n 10 ok  \n 11 ok  \n 12 ok  \n 13 ok  \n 14 ok  \n 15 ok  \n 16 ok  \n 17 ok  skipped: emvm exit 2\n 18 ok  \n 19 ok  \n 20 ok  \n 21 ok  \n 22 ok  \n 23 ok  \n 24 ok  \n 25 ok  \n 26 ok  \n 27 ok  \n 28 ok  \n 29 ok  \n 30 ok  \n 31 ok  \n 32 ok  skipped: emvm exit 2\n 33 ok  \n 34 ok  \n 35 ok  \n 36 ok  \n 37 ok  \n 38 ok  \n 39 ok  \n38/38 agree, 2 without a reference\n",
+  "debug": {
+    "stc12": "8 source lines, 52 instructions mapped, code 0x0000..0x040E\n8 line addresses, all executed\nPASS: -Gline adds no code; listing and map agree with the image\n",
+    "stc89": "8 source lines, 52 instructions mapped, code 0x0000..0x03FA\n8 line addresses, all executed\nPASS: -Gline adds no code; listing and map agree with the image\n"
+  }
+}

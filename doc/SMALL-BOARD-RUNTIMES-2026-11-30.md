@@ -1,5 +1,10 @@
 # Small-board language runtime qualification — 2026-11-30
 
+The later [PR #71 integration qualification](I51-PR71-QUALIFICATION-2026-11-30.md)
+rebuilds the changed i51 backend and runtimes and records current image sizes,
+execution and CI capacity scopes. The measurements below remain tied to their
+earlier source revisions.
+
 STC89 and STC15W now execute self-checking integer programs in C, Pascal,
 Modula-2 and ACK BASIC. The qualification is deliberately scoped to the named
 integer fixtures. Every fixture has an independently checked failure variant;
