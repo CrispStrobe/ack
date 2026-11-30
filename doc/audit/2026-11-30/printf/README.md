@@ -57,3 +57,9 @@ staging hiding/restoration and individual command identities. Package and
 target executables remain downloadable workflow artifacts rather than Git
 payloads; their successful local byte inspections are recorded separately
 from the original CI executions.
+
+[closing-content-identity.json](closing-content-identity.json) verifies the
+immutable documentation checkpoint against the qualified candidate. Every
+entry outside `README.md`, `PLAN.md`, and `doc/` is identical, including file
+modes and Git object identities. The small later commit adding this receipt
+and its links remains within those same documentation paths.

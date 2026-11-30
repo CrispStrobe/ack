@@ -188,5 +188,13 @@ consumer compiler. Neither smoke artifact establishes guest execution.
 The scoped repair and required qualification are complete, with implementation
 integrated at `eb8c7e668` through PR #28. Documentation and evidence checkpoints
 preserve the tested implementation, fixture, script, and workflow content.
+The [content-identity record](audit/2026-11-30/printf/closing-content-identity.json)
+compares immutable closing checkpoint
+`1be5aad9c4d645c14c5462a363f699f48a628c23`, tree
+`4308374829295e690f870ffc7b0c8a8c771837d8`, with the tested candidate.
+All 7,237 tree entries outside `README.md`, `PLAN.md`, and `doc/` are identical;
+their serialized SHA-256 is
+`9a70f07b929e60435db0c9197bc097b54c9ba49a587a5840d0a0b0061388af70`.
+The subsequent documentation-only commit adds that receipt and these links.
 Broader A4 integer modifiers, floating formatting/collection/parsing, B3's
 other-host installation work, and new guest/device routes remain open.

@@ -49,8 +49,11 @@ merged. The [qualification record](doc/audit/2026-11-30/printf/qualification.jso
 binds native sanitizers, target execution, retained-compiler comparisons, and
 verified packages to that exact source tree. These fresh runtime gates also
 cover the PR #26 changes already present in the starting main; earlier
-qualifications retain their own revision boundaries. Closing changes record
-documentation and evidence only. Broader A4 compatibility and B3 remain open.
+qualifications retain their own revision boundaries. Closing checkpoint
+`1be5aad9c` changes documentation and evidence only; the
+[content-identity record](doc/audit/2026-11-30/printf/closing-content-identity.json)
+verifies all 7,237 remaining tree entries are unchanged. Broader A4
+compatibility and B3 remain open.
 
 The [audit ledger](doc/AUDIT-2026-11-29.md) records verified defects, regression
 commands, qualification results, and remaining limitations. Its
