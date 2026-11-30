@@ -75,7 +75,7 @@ jobs:
           git -C .obj/emsdk checkout --detach 7e1b0f258bba6269d03a505fb448f9eb91aa31ab
           .obj/emsdk/emsdk install 4.0.23
           .obj/emsdk/emsdk activate 4.0.23
-      - name: Build the native oracle and hosted compiler
+      - name: Build the native oracle, hosted compiler and CP/M runner
         run: |
           source .obj/emsdk/emsdk_env.sh
           set -o pipefail

@@ -61,9 +61,24 @@ regression fixes were completed. The final qualified source includes:
   bytes before reporting readiness, failure diagnostics, and Playwright 1.62.0.
   The resulting package was rebuilt and every local gate below was rerun.
 - The earlier rewritten PR #51 round-one work, already equivalent to integrated
-  code. Its newer held-stack round two at `8e0a9316` remains separate, as does
-  PR #56's C99 math work. Neither is silently incorporated or called qualified
-  by this Intel 8080 route.
+  code. At local qualification, its newer held-stack round two at `8e0a9316`
+  and PR #56's C99 math work were still separate. PR #56 remains outside this
+  continuation's selected scope.
+
+After the package and evidence were published, PR #51 merged externally into
+main as `f04b0523`. Merge `65e35622` incorporates that main head. All 13
+incoming i51 paths equal the owner's final versions; before this merge, our
+versions exactly matched the rewritten first round, so no independent
+compiler/runner edits were discarded. Nine of those paths change content.
+The [reconciliation proof](audit/2026-11-30/wasm-cpm-runner/main-f04-reconciliation.json)
+records the refs and per-file identities.
+
+The [build-closure check](audit/2026-11-30/wasm-cpm-runner/main-f04-wasm-closure.json)
+finds none of those paths in the 363 recorded Wasm build commands or the native
+compiler/CP/M-emulator dependency walks. The qualified `0317e3c3` package is
+preserved unchanged; this disjointness does not qualify the new i51 behavior
+or turn the earlier receipt into a full-source test of the merge. Final-head
+remote CI remains required for the combined source.
 
 The predecessor's [reconciliation records](audit/2026-11-30/wasm-offline/review/)
 and [offline report](WASM-OFFLINE-2026-11-30.md) retain their own evidence.
@@ -208,9 +223,11 @@ The workflow also runs the supporting Pascal/CP/M/optimizer checks and the
 separate embedding suite, and retains the package and raw receipts. Local
 qualification does not replace native Linux, macOS, Windows, cuf64 or
 Brickwright CI. PR #57 retains `ci:full` and targets `main` after reconciling
-PR #55. Its final workflow display-name update describes offline execution
-accurately and schedules an actual Wasm push gate for the closing commit;
-commands and conditions are unchanged from the qualified source.
+PR #55. Two workflow step display-name updates describe the runner build and
+offline execution accurately and schedule an actual Wasm push gate for the
+closing commit; commands and conditions are unchanged from the qualified
+source. The final-head checks also cover the subsequently incorporated main
+PR #51 changes; the earlier local receipts retain their original scope.
 
 Integration must wait for the applicable executed jobs to succeed, review the
 latest main/predecessor heads, and use an expected-head lease. The existing

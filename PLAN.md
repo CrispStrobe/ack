@@ -17,7 +17,10 @@ Its 45-file package and raw evidence are retained: 116 application executions
 and 252 runner controls across Node/Chromium/Firefox/WebKit, plus 21 actual
 cold-offline editor executions. Required remote CI and conditional main/default
 delivery remain pending in [PR #57](https://github.com/CrispStrobe/ack/pull/57).
-Mobile/webview qualification remains open.
+Mobile/webview qualification remains open. Subsequent main `f04b0523` (PR #51's
+second-round i51 changes) is reconciled in `65e35622`; its changed paths are
+disjoint from the measured Wasm build closure. The package remains bound to
+`0317e3c3`, while final CI must qualify the combined source.
 
 **Earlier compiler-only boundary:** Lane E hosts C, Pascal, Modula-2 and ACK BASIC through the existing
 `ack` driver, targeting CP/M at `-O0` and `-O1`. The
