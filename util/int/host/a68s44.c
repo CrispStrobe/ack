@@ -2,6 +2,7 @@
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
+#include <errno.h>
 #include "em_path.h"
 #include "../host.h"
 
@@ -11,8 +12,22 @@ int main(int argc, char* argv[])
 	const char* root = getenv("ACKDIR");
 	char* image;
 	char** arguments;
+	FILE* initialization;
 	int i;
 
+	if (argc != 6)
+	{
+		fprintf(stderr, "usage: %s source output listing initialization-image scratch\n", argv[0]);
+		return 1;
+	}
+	initialization = fopen(argv[4], "rb");
+	if (!initialization)
+	{
+		fprintf(stderr, "%s: cannot read Algol 68 initialization image '%s': %s\n",
+		    argv[0], argv[4], strerror(errno));
+		return 1;
+	}
+	fclose(initialization);
 	if (!root)
 		root = EM_DIR;
 	image = malloc(strlen(root) + sizeof(suffix));

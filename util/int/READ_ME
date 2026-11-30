@@ -32,7 +32,7 @@ initializers, array descriptors with positive/negative lower bounds, all three
 array instructions, independent wrong-result controls, and malformed images.
 
 The current host qualification covers little-endian native and wasm32 hosts
-with the tested EM models; the loader also retains its historical 2/4 model,
+with EM 2/2 and 4/4; the loader also retains its historical 2/4 model,
 which needs separate runtime qualification. Passing these controls does not
 claim every EM instruction, POSIX monitor call, terminal operation, or native
 target. In particular browser/Wasm process creation and host terminal services
@@ -43,6 +43,22 @@ Warnings are preserved in int.mess. The controls explicitly allow the old
 zero-line-count header warning and the optional terminal-query warning where
 applicable. Intentional union inspection of a float permits its shadow-type
 warning. Undefined values, stack damage and unexpected traps fail the gate.
+
+The separate `tests/wasm/a68-host.mjs` gate executes the real compiler through
+both `em_a68s44` entries and checks its byte-for-byte output and diagnostics:
+
+    node tests/wasm/a68-host.mjs --package WASM_STAGE_DIRECTORY \
+      --native-a68 STAGING/lib/ack/em_a68s44 --image em_a68s44.out \
+      --init em_a68s_init44 --fixtures tests/a68-bootstrap \
+      --output ALGOL_CONTROL_DIRECTORY
+
+This gate uses the paired image and initialization file produced by the real
+bootstrap. It covers hello, the arithmetic/array/closure/real source, syntax
+and type errors, and both missing compiler assets. The wrapper reports an
+unreadable initialization image by name; compiler errors retain the compiler's
+nonzero status and useful listing. Shadow warnings for the frontend's raw
+pointer relocation and real-lexeme variant-record hashing remain visible and
+are explicitly accounted for; undefined values and unexpected traps fail.
 
 Historical notes
 ================

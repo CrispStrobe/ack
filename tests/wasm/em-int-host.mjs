@@ -1,6 +1,6 @@
 /* Exercise the full checked EM interpreter on actual native and Wasm hosts. */
 import {createHash} from 'node:crypto';
-import {mkdir, readFile, writeFile} from 'node:fs/promises';
+import {mkdir, readFile, rm, writeFile} from 'node:fs/promises';
 import {dirname, resolve, sep} from 'node:path';
 import {spawnSync} from 'node:child_process';
 import {fileURLToPath, pathToFileURL} from 'node:url';
@@ -201,9 +201,13 @@ async function main() {
         cases.push({id: 'historical-args-environment', image: await compile('historical-args', 'util/int/test/args.c'),
             args: ['one', 'two'], stdout: '# of args: 3\n\n$0=program.out\n$1=one\n$2=two\n\nEM_INT_CONTROL=yes\n', warnings: [5, 11]});
         cases.push({id: 'historical-pascal-closures', image: await compile('historical-awa', 'util/int/test/awa.p'),
-            stdin: '2 4 6 -1\n', stdout: '#elems:          3\nelems:          2          4          6\n', warnings: [5]});
+            stdin: '2 4 6 -1\n', stdout: args['--platform'] === 'em44'
+                ? '#elems:          3\nelems:          2          4          6\n'
+                : '#elems:     3\nelems:     2     4     6\n', warnings: [5]});
         for (const fixture of cases) {
             const directory = resolve(output, 'run', fixture.id); await mkdir(directory, {recursive: true});
+            for (const name of ['int.mess', ...Object.keys(fixture.outputFiles ?? {})])
+                await rm(resolve(directory, name), {force: true});
             await writeFile(resolve(directory, 'program.out'), fixture.image);
             const command = ['program.out', ...(fixture.args ?? [])];
             const native = spawnSync(args['--native-int'], command, {argv0: 'em_int', cwd: directory, env: ENV,
