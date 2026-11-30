@@ -18,6 +18,7 @@ and new MCU support are **not shipped features**.
 [numerical and host repairs](doc/REPAIRS-2026-11-29.md) ·
 [IEEE constants and signed zero](doc/IEEE-CONSTANTS-2026-11-30.md) ·
 [integer scanner repair](doc/SCANF-INTEGER-FIELDS-2026-11-30.md) ·
+[integer printf repair](doc/INTEGER-PRINTF-2026-11-30.md) ·
 [package/release guide](doc/RELEASING.md)
 
 ## Available capabilities
@@ -124,6 +125,12 @@ and 16 output-checked Linux executions. The
 [validation record](doc/audit/2026-11-30/validation.json), and
 [relocation receipt](doc/audit/2026-11-30/relocation.json) bind this
 requalification to its exact compiler revision, source tree, and outputs.
+
+The same matrix also passed at the integer formatter candidate `eb8c7e668`.
+Its [qualification report](doc/INTEGER-PRINTF-2026-11-30.md#qualification),
+[validation record](doc/audit/2026-11-30/printf/qualification.json), and
+[relocation receipt](doc/audit/2026-11-30/printf/relocation.json) identify the
+verified Linux archive, Windows installer bytes, and exact execution scope.
 
 ### Native hosts and packages
 
@@ -239,6 +246,13 @@ compatibility with every modern compiler or interpreter:
 
 Current implementation boundaries include:
 
+- ANSI C integer `printf` precision streams past the former 128-digit cutoff
+  with bounded digit storage, preserving signs, prefixes, widths, `%n`, and
+  output errors. Signed minimum values use unsigned magnitude arithmetic.
+  The [repair and qualification](doc/INTEGER-PRINTF-2026-11-30.md) cover actual
+  Linux 32-/64-bit and macOS native sanitizer checks and linux386/linux68k
+  target execution at default optimization and `-O6`. Floating formatting
+  retains its separate precision limit, and this repair adds no new modifiers.
 - ANSI C integer `scanf` fields stream past the former 512-character cutoff,
   preserving explicit widths, `%n`, assignment suppression, and the next unread
   byte. The scanner uses fixed storage and the existing integer conversion
@@ -324,12 +338,15 @@ The [roadmap](PLAN.md) distinguishes completed work from future plans:
 
 - **Completed:** M0 reviewed foundation (A1–A3 and B1), release *infrastructure*
   (B2), host filesystem repairs (A5), and A4's decimal-conversion and scoped
-  IEEE/static-value/signed-zero and integer scanner substeps. The
+  IEEE/static-value/signed-zero and integer scanner/formatter substeps. The
   [IEEE qualification](doc/IEEE-CONSTANTS-2026-11-30.md#qualification) passed
   all six workflows at `ed1c6d4c`, and the
   [integer scanner qualification](doc/SCANF-INTEGER-FIELDS-2026-11-30.md#combined-integration-qualification)
-  passed all six at `7b60771b`. Broader integer and floating parsing work remains
-  open in A4.
+  passed all six at `7b60771b`. The
+  [integer formatter qualification](doc/INTEGER-PRINTF-2026-11-30.md#qualification)
+  passed all six workflows and nine active jobs at `eb8c7e668`, including
+  the BASIC DATA/MCG changes already present in its starting main. Broader
+  integer compatibility and floating formatting/parsing remain open in A4.
 - **Partly qualified:** M1 native distribution (Linux package relocation works;
   other-host installation, reproducible compiler builds, first release and the
   machine-readable capability catalog remain open); M2 language/runtime

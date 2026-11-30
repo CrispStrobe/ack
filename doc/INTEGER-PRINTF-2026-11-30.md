@@ -1,7 +1,8 @@
 # Integer printf fields — 30 November 2026
 
-Status: implementation and qualification in progress on
-`codex/integer-printf-20261130`, starting from
+Status: complete for the scoped integer repair. All six required workflows
+and nine active jobs passed at `eb8c7e668`; [PR #28](https://github.com/CrispStrobe/ack/pull/28)
+is merged. Work started on `codex/integer-printf-20261130` from
 `126d56ecb2cf87861b05ce50e881b27622e0fb9c` (tree
 `5024c7cb4018ac44eb1ae8e413ec74bf23d36adb`). This is a scoped continuation
 of A4 in [PLAN.md](../PLAN.md); the earlier scanner and IEEE qualifications
@@ -9,13 +10,13 @@ retain their own revision boundaries.
 
 ## Scope and regression oracle
 
-The ANSI C integer formatter silently clamps precision to 128 digits. A
-production-source native probe shows that `%.129d` with value 7 emits and
-returns 128 characters, and `%.256llu` with value 42 also emits and returns
+The baseline ANSI C integer formatter silently clamped precision to 128 digits.
+A production-source native probe showed that `%.129d` with value 7 emitted and
+returned 128 characters, and `%.256llu` with value 42 also emitted and returned
 128 characters. Integer precision is the minimum digit count, so the required
 results are 128 zeroes followed by `7`, and 254 zeroes followed by `42`,
 respectively; see [WG14 N1570, section 7.21.6.1](https://www.open-std.org/jtc1/sc22/wg14/www/docs/n1570.pdf).
-The signed-long path also negates a negative value before
+The baseline signed-long path also negated a negative value before
 converting to unsigned, which cannot represent the positive magnitude of
 `LONG_MIN` in signed arithmetic.
 
@@ -26,7 +27,7 @@ count, destination guards, and exact output-error behavior. Cover the
 127/128/129 boundary and longer fields, decimal/octal/hexadecimal and ACK's
 binary extension, supported length modifiers, signed extrema, explicit and
 dynamic precision, field width, signs, prefixes, zero and left padding, and
-zero values at zero precision. No allocation or recursion should grow with
+zero values at zero precision. No allocation or recursion grows with
 the requested precision.
 
 Required execution cells are C on `linux386` and `linux68k`, at default
@@ -89,4 +90,103 @@ confirmed that a wrong output with zero process status fails all four
 affected cells and the overall gate. This validates the gate's control
 flow only, separately from real compiler and target execution.
 
-Remote qualification is pending. No pending gate is counted as a pass.
+## Qualification
+
+The qualified implementation candidate is
+[`eb8c7e6686d8a16eb1bac75a5ed7ca06765d16cf`](https://github.com/CrispStrobe/ack/commit/eb8c7e6686d8a16eb1bac75a5ed7ca06765d16cf),
+tree `df664b900111b76a34002b490b119453b2875a22`. The PR jobs checked out
+`75d10f81cf90c8d8f3f6ddb169fb637bc008645e`, whose entire Git tree matches that
+candidate. All six required workflows and nine active jobs passed. Closing
+changes are confined to `README.md`, `PLAN.md`, and `doc/`; every implementation,
+test, script, and workflow entry is preserved exactly.
+
+| Required workflow | Run | Status |
+| --- | --- | --- |
+| Linux compiler, actual native ABIs, and package relocation | [46380521715](https://github.com/CrispStrobe/ack/actions/runs/46380521715) | Passed |
+| macOS and Windows compiler qualification | [46380591215](https://github.com/CrispStrobe/ack/actions/runs/46380591215) | Passed |
+| i386/m68k runtime, branch push | [46380521667](https://github.com/CrispStrobe/ack/actions/runs/46380521667) | Passed |
+| i386/m68k runtime, PR | [46380578792](https://github.com/CrispStrobe/ack/actions/runs/46380578792) | Passed |
+| DOS/CP/M comparison, branch push | [46380521621](https://github.com/CrispStrobe/ack/actions/runs/46380521621) | Passed |
+| DOS/CP/M comparison, PR | [46380578670](https://github.com/CrispStrobe/ack/actions/runs/46380578670) | Passed |
+
+The initial unlabelled PR compiler workflow was skipped by its configured
+conditions; it is not counted as a passing host run. Earlier development
+checkpoints were superseded by this candidate. The named successful runs and
+their actual checkout identities are retained in the
+[qualification record](audit/2026-11-30/printf/qualification.json),
+[host receipt](audit/2026-11-30/printf/host-qualification.json),
+[runtime receipt](audit/2026-11-30/printf/runtime-qualification.json), and
+[DOS/CP/M comparison receipt](audit/2026-11-30/printf/compile-qualification.json).
+All nine full successful job logs are preserved as compressed files with
+original and compressed hashes in the
+[log manifest](audit/2026-11-30/printf/job-logs/manifest.json).
+
+| Gate at this candidate | Observed result |
+| --- | --- |
+| Native formatter, Linux LP64 | 1,258 checks over four feature configurations; ASan/UBSan |
+| Native formatter, actual Linux 32-bit process | 1,258 checks over four feature configurations; ASan/UBSan |
+| Native formatter, macOS ARM64 LP64 | 1,258 checks over four feature configurations; ASan/UBSan |
+| Windows UCRT64 | Compiler/installer and existing numerical/host checks passed; no new native formatter or scanner execution |
+| Numeric/library matrix, each runtime workflow | 36 executions across linux386/linux68k and default/`-O6`, including four formatter runs with 291 checks each |
+| Shared floating output layout | Four `printf-ll` executions, each including the three new sign/space/zero/left-padding controls |
+| Existing scanner and IEEE controls, each runtime workflow | Four scanner runs with 1,324 checks each; four IEEE runs with 2,250 checks each |
+| Frontends, each runtime workflow | 30 executions, two link-only controls, 50 required rejections, and six compile-only controls; 44 reported checks per platform |
+| Err/warn and source state, each runtime workflow | 36 behavior checks; source checkout clean |
+| Compile-only controls in numeric runtime script | 13 objects: four header routes, four DOS/CP/M formatted-I/O fixtures, and five MIPS controls |
+| DOS/CP/M comparison, each workflow | 40 compilation/link cells across candidate and retained compiler, plus 28 receipt tests; no guest execution |
+
+Native formatter totals are **3,774 checks** over twelve actual ABI/feature
+configurations. The target controls use the complete target libc and driver;
+the native adapter has a separate host calling convention. Floating dispatch
+being enabled in the native matrix does not qualify floating conversion.
+
+These fresh runtime gates also cover the previously separate PR #26 BASIC
+DATA and MCG case-generation changes already present in the starting main.
+Their expanded frontend controls are part of this candidate's results; the
+earlier scanner qualifications keep their original narrower source boundary.
+
+The four DOS/CP/M comparison jobs total 80 compilation/link cells. Each job
+checks eight language smoke programs and twelve BASIC FOR controls. The
+retained compiler remains `7afa32a0a0f13e865fa2e8104e442689005cd627`, tree
+`e1b9b4a64d76981859adcfb3dfa55db6501652ce`; fixtures and helper scripts come
+from the current qualified candidate. The receipt separates those identities.
+
+### Downloaded packages and execution artifacts
+
+The [Linux package verification](audit/2026-11-30/printf/linux-package-verification.json)
+and [Windows package verification](audit/2026-11-30/printf/windows-package-verification.json)
+independently check downloaded provider ZIPs, CRCs, payload/manifest checksum
+lists, and source identities. The Linux archive has 497 installed regular
+files and matching embedded source/license notices. Its payload SHA-256 is
+`816fa2badd17cce22eb2b2187d9b4701e7c5dcf408376d0d7507236ad89d3f1a`.
+The Windows installer payload SHA-256 is
+`71293be0d696734652c18c3d6ee297efb42767b2fd478c78043925a47a3dbe09`.
+The installer was inspected as bytes, not installed or executed.
+
+The [full Linux relocation receipt](audit/2026-11-30/printf/relocation.json)
+and [independent archive verification](audit/2026-11-30/printf/relocation-verification.json)
+confirm 32 links and 16 exact-output executions while original staging was
+hidden, with staging restored afterward. All 48 bounded command logs, the
+downloaded package identity, installation inventory, and source fixture
+hashes match. Execution used QEMU 10.2.1; runner versions and binary hashes
+are in the receipt.
+
+The [runtime artifact verification](audit/2026-11-30/printf/runtime-artifact-verification.json)
+checks all 36 archived executable/output pairs, ELF target identities, exact
+outputs, and corresponding successful CI entries, including the four new
+formatter binaries. It also checks the two 16-bit formatter objects and empty
+source-status artifact. This local inspection does not execute the binaries
+again. A separate [downloaded DOS/CP/M smoke artifact](audit/2026-11-30/printf/compile-artifact-verification.json)
+records eight compiled programs with matching source and output hashes;
+their guest-execution status remains `not-run`.
+An independently [downloaded retained-pin smoke artifact](audit/2026-11-30/printf/consumer-pin-artifact-verification.json)
+also verifies all eight product sizes and hashes against the unchanged
+consumer compiler. Neither smoke artifact establishes guest execution.
+
+### Completion boundary
+
+The scoped repair and required qualification are complete, with implementation
+integrated at `eb8c7e668` through PR #28. Documentation and evidence checkpoints
+preserve the tested implementation, fixture, script, and workflow content.
+Broader A4 integer modifiers, floating formatting/collection/parsing, B3's
+other-host installation work, and new guest/device routes remain open.

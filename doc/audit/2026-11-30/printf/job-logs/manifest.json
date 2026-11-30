@@ -1,0 +1,184 @@
+{
+  "schema": "ack-printf-qualified-ci-job-logs-v1",
+  "repository": "CrispStrobe/ack",
+  "candidate_sha": "eb8c7e6686d8a16eb1bac75a5ed7ca06765d16cf",
+  "candidate_tree": "df664b900111b76a34002b490b119453b2875a22",
+  "compression": {
+    "container": "xz",
+    "algorithm": "LZMA2",
+    "preset": 9,
+    "check": "CRC64",
+    "deterministic": true
+  },
+  "content": "Full decoded GitHub job logs encoded as UTF-8; original BOM and newlines preserved byte-for-byte. This archive contains the nine successful jobs recorded by the source receipts.",
+  "jobs": [
+    {
+      "job_id": 141718256202,
+      "run_id": 46380521621,
+      "job_url": "https://github.com/CrispStrobe/ack/actions/runs/46380521621/job/141718256202",
+      "source_receipt": "../compile-qualification.json",
+      "compressed": {
+        "file": "job-141718256202.log.xz",
+        "bytes": 38712,
+        "sha256": "e3e1b61e710ec409e1a525bf6fb35a10960cb3c7c1495cd4e2b7e234d0f93c01"
+      },
+      "decompressed": {
+        "file": "job-141718256202.log",
+        "bytes": 381511,
+        "sha256": "4d02140ec2d466d91773f059e19f74b2bb40e7587260fe7ffb19ec79e09d0099"
+      },
+      "receipt_hash_verified": true,
+      "round_trip_verified": true
+    },
+    {
+      "job_id": 141718256680,
+      "run_id": 46380521621,
+      "job_url": "https://github.com/CrispStrobe/ack/actions/runs/46380521621/job/141718256680",
+      "source_receipt": "../compile-qualification.json",
+      "compressed": {
+        "file": "job-141718256680.log.xz",
+        "bytes": 41116,
+        "sha256": "26f9478a0970f18b1418fd4098d0dcb209be8aea772592f5e31cd91d9e418990"
+      },
+      "decompressed": {
+        "file": "job-141718256680.log",
+        "bytes": 399443,
+        "sha256": "35a1cbade6d5a867a0b90f639379725b3c663495ad4b3d91b9f381b785cd4ca1"
+      },
+      "receipt_hash_verified": true,
+      "round_trip_verified": true
+    },
+    {
+      "job_id": 141718260371,
+      "run_id": 46380521667,
+      "job_url": "https://github.com/CrispStrobe/ack/actions/runs/46380521667/job/141718260371",
+      "source_receipt": "../runtime-qualification.json",
+      "compressed": {
+        "file": "job-141718260371.log.xz",
+        "bytes": 105844,
+        "sha256": "e8a0b470131c0f8854387ca84445e567cec4b6c3bf130b459c379060db05b763"
+      },
+      "decompressed": {
+        "file": "job-141718260371.log",
+        "bytes": 1130350,
+        "sha256": "5c421fe4b36557f93baf9cccbb28c597e8c26b84929c4731d6a6b0dfeb48545d"
+      },
+      "receipt_hash_verified": true,
+      "round_trip_verified": true
+    },
+    {
+      "job_id": 141718373054,
+      "run_id": 46380521715,
+      "job_url": "https://github.com/CrispStrobe/ack/actions/runs/46380521715/job/141718373054",
+      "source_receipt": "../host-qualification.json",
+      "compressed": {
+        "file": "job-141718373054.log.xz",
+        "bytes": 108164,
+        "sha256": "bdb54789cba2657827a1fa7f8b138bb7d11f287f358ecb2677f7c5e8521cce1e"
+      },
+      "decompressed": {
+        "file": "job-141718373054.log",
+        "bytes": 1151407,
+        "sha256": "c32fc655f299bae6d6fea8ea1bcf143a165e5806e2c6eadd9a8877ea57ae9f42"
+      },
+      "receipt_hash_verified": true,
+      "round_trip_verified": true
+    },
+    {
+      "job_id": 141718442616,
+      "run_id": 46380578670,
+      "job_url": "https://github.com/CrispStrobe/ack/actions/runs/46380578670/job/141718442616",
+      "source_receipt": "../compile-qualification.json",
+      "compressed": {
+        "file": "job-141718442616.log.xz",
+        "bytes": 39152,
+        "sha256": "6d0a1a358966ab05190ecdeaee51330cd11e63868974471a71e16ee01b2f3b61"
+      },
+      "decompressed": {
+        "file": "job-141718442616.log",
+        "bytes": 382036,
+        "sha256": "f35e553af76dc0d0749c75b9e000f5cef8ebaad2de8cf3eb9be1485799f06f80"
+      },
+      "receipt_hash_verified": true,
+      "round_trip_verified": true
+    },
+    {
+      "job_id": 141718442982,
+      "run_id": 46380578670,
+      "job_url": "https://github.com/CrispStrobe/ack/actions/runs/46380578670/job/141718442982",
+      "source_receipt": "../compile-qualification.json",
+      "compressed": {
+        "file": "job-141718442982.log.xz",
+        "bytes": 41620,
+        "sha256": "26268ef9e33d83517ec6798c1784bf2e1f549dcc42b22d209ea9c2d12b77b263"
+      },
+      "decompressed": {
+        "file": "job-141718442982.log",
+        "bytes": 399977,
+        "sha256": "4485904ebd588a06f5106a9672413a2c5a68123913724d42ea9da1a64e16d694"
+      },
+      "receipt_hash_verified": true,
+      "round_trip_verified": true
+    },
+    {
+      "job_id": 141718444182,
+      "run_id": 46380578792,
+      "job_url": "https://github.com/CrispStrobe/ack/actions/runs/46380578792/job/141718444182",
+      "source_receipt": "../runtime-qualification.json",
+      "compressed": {
+        "file": "job-141718444182.log.xz",
+        "bytes": 106396,
+        "sha256": "5c7dcc51b1c353b9d9b486c29452e7b803726a3677f227ac796ec6bf831efd9c"
+      },
+      "decompressed": {
+        "file": "job-141718444182.log",
+        "bytes": 1130881,
+        "sha256": "bc4386a0ce683c77d5a28c15d0bae4dd6d8d55603b9b63dbe302f79d1f4dd4bc"
+      },
+      "receipt_hash_verified": true,
+      "round_trip_verified": true
+    },
+    {
+      "job_id": 141718483466,
+      "run_id": 46380591215,
+      "job_url": "https://github.com/CrispStrobe/ack/actions/runs/46380591215/job/141718483466",
+      "source_receipt": "../host-qualification.json",
+      "compressed": {
+        "file": "job-141718483466.log.xz",
+        "bytes": 103404,
+        "sha256": "160f94803c428b206b8094e998a2052fadc5112680c91b8f35ebc7a3511a4b40"
+      },
+      "decompressed": {
+        "file": "job-141718483466.log",
+        "bytes": 1201897,
+        "sha256": "9732f7a7c0de65bce673f86dcef1f4a09b5f71e3c7580054796e8728616f2aa5"
+      },
+      "receipt_hash_verified": true,
+      "round_trip_verified": true
+    },
+    {
+      "job_id": 141718483759,
+      "run_id": 46380591215,
+      "job_url": "https://github.com/CrispStrobe/ack/actions/runs/46380591215/job/141718483759",
+      "source_receipt": "../host-qualification.json",
+      "compressed": {
+        "file": "job-141718483759.log.xz",
+        "bytes": 82680,
+        "sha256": "738cdc64e6261e2c4713b81f86755a642a8a20739294391a04845ebfa7b574f9"
+      },
+      "decompressed": {
+        "file": "job-141718483759.log",
+        "bytes": 833336,
+        "sha256": "ee0f981229e48640b6832aa390ad2200e4962d1d46d48473cfcd8df4dadc13a1"
+      },
+      "receipt_hash_verified": true,
+      "round_trip_verified": true
+    }
+  ],
+  "totals": {
+    "jobs": 9,
+    "compressed_bytes": 667088,
+    "decompressed_bytes": 7010838,
+    "max_individual_compressed_bytes": 108164
+  }
+}

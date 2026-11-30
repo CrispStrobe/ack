@@ -1,0 +1,40 @@
+﻿2026-11-30T08:32:26.2604098Z Current runner version: '2.338.2'
+2026-11-30T08:32:26.2625068Z ##[group]Runner Image Provisioner
+2026-11-30T08:32:26.2625649Z Hosted Compute Agent
+2026-11-30T08:32:26.2626070Z Version: 20261111.635
+2026-11-30T08:32:26.2629706Z ##[group]Operating System
+2026-11-30T08:32:26.2630128Z Ubuntu
+2026-11-30T08:32:26.2630454Z 26.04.1
+2026-11-30T08:32:26.2631005Z LTS
+2026-11-30T08:32:26.2631795Z ##[group]Runner Image
+2026-11-30T08:32:26.2632223Z Image: ubuntu-26.04
+2026-11-30T08:32:26.2632575Z Version: 20261122.9.1
+2026-11-30T08:32:28.4689876Z [command]/usr/bin/git log -1 --format=%H
+2026-11-30T08:32:28.4721638Z 75d10f81cf90c8d8f3f6ddb169fb637bc008645e
+2026-11-30T08:32:37.8381316Z Ran 7 tests in 0.898s
+2026-11-30T08:32:39.5720576Z Ran 7 tests in 1.678s
+2026-11-30T08:32:39.5880521Z [36;1mgit worktree add --detach .obj/consumer-pin 7afa32a0a0f13e865fa2e8104e442689005cd627[0m
+2026-11-30T08:32:40.3123603Z Preparing worktree (detached HEAD 7afa32a)
+2026-11-30T08:32:40.5563797Z HEAD is now at 7afa32a Merge pull request #372 from johnsonjh/johnsonjh/20260716/mips2
+2026-11-30T08:34:39.9264005Z msdos86/c: compile passed
+2026-11-30T08:34:39.9264316Z msdos86/pascal: compile passed
+2026-11-30T08:34:39.9264543Z msdos86/basic: compile passed
+2026-11-30T08:34:39.9264764Z msdos86/modula2: compile passed
+2026-11-30T08:34:39.9264980Z cpm/c: compile passed
+2026-11-30T08:34:39.9265179Z cpm/pascal: compile passed
+2026-11-30T08:34:39.9265403Z cpm/basic: compile passed
+2026-11-30T08:34:39.9265607Z cpm/modula2: compile passed
+2026-11-30T08:34:40.1877796Z msdos86/integer-for/unoptimized: compile passed
+2026-11-30T08:34:40.1878173Z msdos86/integer-for/optimized: compile passed
+2026-11-30T08:34:40.1878500Z msdos86/integer-for-overflow/unoptimized: compile passed
+2026-11-30T08:34:40.1878852Z msdos86/integer-for-overflow/optimized: compile passed
+2026-11-30T08:34:40.1879180Z msdos86/floating-for/unoptimized: compile passed
+2026-11-30T08:34:40.1879490Z msdos86/floating-for/optimized: compile passed
+2026-11-30T08:34:40.1879820Z cpm/integer-for/unoptimized: compile passed
+2026-11-30T08:34:40.1880109Z cpm/integer-for/optimized: compile passed
+2026-11-30T08:34:40.1880412Z cpm/integer-for-overflow/unoptimized: compile passed
+2026-11-30T08:34:40.1880851Z cpm/integer-for-overflow/optimized: compile passed
+2026-11-30T08:34:40.1881151Z cpm/floating-for/unoptimized: compile passed
+2026-11-30T08:34:40.1881429Z cpm/floating-for/optimized: compile passed
+2026-11-30T08:34:40.9296504Z SHA256 digest of uploaded artifact is 30f0721d8f01e351bfa88213ecb9b738a4e4120b8fc6980defff9042889942ad
+2026-11-30T08:34:42.0665604Z SHA256 digest of uploaded artifact is 992c6b61f93d39df666e671efaf2c3c4e513ac5105b300619e25a4e4065d47b4

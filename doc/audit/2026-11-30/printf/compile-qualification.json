@@ -1,0 +1,665 @@
+{
+  "schema": "ack-dos-cpm-compile-qualification-v1",
+  "repository": "CrispStrobe/ack",
+  "candidate": {
+    "sha": "eb8c7e6686d8a16eb1bac75a5ed7ca06765d16cf",
+    "tree": "df664b900111b76a34002b490b119453b2875a22"
+  },
+  "synthetic_pr_checkout": {
+    "sha": "75d10f81cf90c8d8f3f6ddb169fb637bc008645e",
+    "tree": "df664b900111b76a34002b490b119453b2875a22",
+    "same_tree_as_candidate": true
+  },
+  "retained_consumer_pin": {
+    "sha": "7afa32a0a0f13e865fa2e8104e442689005cd627",
+    "tree": "e1b9b4a64d76981859adcfb3dfa55db6501652ce",
+    "changed": false
+  },
+  "runs": [
+    {
+      "id": 46380521621,
+      "event": "push",
+      "name": "Brickwright DOS and CP/M compile matrix",
+      "head_sha": "eb8c7e6686d8a16eb1bac75a5ed7ca06765d16cf",
+      "status": "completed",
+      "conclusion": "success",
+      "run_attempt": 1,
+      "html_url": "https://github.com/CrispStrobe/ack/actions/runs/46380521621",
+      "created_at": "2026-11-30T08:18:13Z",
+      "updated_at": "2026-11-30T08:39:10Z",
+      "jobs": [
+        {
+          "id": 141718256202,
+          "name": "compile (fork-head)",
+          "status": "completed",
+          "conclusion": "success",
+          "url": "https://github.com/CrispStrobe/ack/actions/runs/46380521621/job/141718256202",
+          "primary_checkout": {
+            "sha": "eb8c7e6686d8a16eb1bac75a5ed7ca06765d16cf",
+            "tree": "df664b900111b76a34002b490b119453b2875a22"
+          },
+          "compiler_source": {
+            "sha": "eb8c7e6686d8a16eb1bac75a5ed7ca06765d16cf",
+            "tree": "df664b900111b76a34002b490b119453b2875a22",
+            "revision_evidence": "checkout log"
+          },
+          "fixture_and_helper_source": {
+            "sha": "eb8c7e6686d8a16eb1bac75a5ed7ca06765d16cf",
+            "tree": "df664b900111b76a34002b490b119453b2875a22"
+          },
+          "receipt_tests": {
+            "suite_counts": [
+              7,
+              7
+            ],
+            "total": 14,
+            "status": "passed"
+          },
+          "compilations": {
+            "smoke": 8,
+            "basic_for": 12,
+            "total": 20,
+            "passed_cells": [
+              "msdos86/c",
+              "msdos86/pascal",
+              "msdos86/basic",
+              "msdos86/modula2",
+              "cpm/c",
+              "cpm/pascal",
+              "cpm/basic",
+              "cpm/modula2",
+              "msdos86/integer-for/unoptimized",
+              "msdos86/integer-for/optimized",
+              "msdos86/integer-for-overflow/unoptimized",
+              "msdos86/integer-for-overflow/optimized",
+              "msdos86/floating-for/unoptimized",
+              "msdos86/floating-for/optimized",
+              "cpm/integer-for/unoptimized",
+              "cpm/integer-for/optimized",
+              "cpm/integer-for-overflow/unoptimized",
+              "cpm/integer-for-overflow/optimized",
+              "cpm/floating-for/unoptimized",
+              "cpm/floating-for/optimized"
+            ],
+            "optimization": "Smoke -O; BASIC FOR default and -O",
+            "execution": "not-run"
+          },
+          "steps": [
+            {
+              "name": "Set up job",
+              "status": "completed",
+              "conclusion": "success",
+              "number": 1
+            },
+            {
+              "name": "Run actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1",
+              "status": "completed",
+              "conclusion": "success",
+              "number": 2
+            },
+            {
+              "name": "Install host build dependencies",
+              "status": "completed",
+              "conclusion": "success",
+              "number": 3
+            },
+            {
+              "name": "Check receipt integrity",
+              "status": "completed",
+              "conclusion": "success",
+              "number": 4
+            },
+            {
+              "name": "Build and compile the established consumer pin",
+              "status": "completed",
+              "conclusion": "skipped",
+              "number": 5
+            },
+            {
+              "name": "Build and compile the candidate fork head",
+              "status": "completed",
+              "conclusion": "success",
+              "number": 6
+            },
+            {
+              "name": "Upload compile receipts and binaries",
+              "status": "completed",
+              "conclusion": "success",
+              "number": 7
+            },
+            {
+              "name": "Upload BASIC FOR regression receipts and binaries",
+              "status": "completed",
+              "conclusion": "success",
+              "number": 8
+            },
+            {
+              "name": "Post Run actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1",
+              "status": "completed",
+              "conclusion": "success",
+              "number": 16
+            },
+            {
+              "name": "Complete job",
+              "status": "completed",
+              "conclusion": "success",
+              "number": 17
+            }
+          ],
+          "decoded_log": {
+            "file": "job-141718256202.log",
+            "bytes": 381511,
+            "sha256": "4d02140ec2d466d91773f059e19f74b2bb40e7587260fe7ffb19ec79e09d0099"
+          },
+          "summary_log": {
+            "file": "job-141718256202-summary.log",
+            "sha256": "007c18d08fbb2cfeac38060065c2c60f5581e802d49f80ec2018928822542bab"
+          }
+        },
+        {
+          "id": 141718256680,
+          "name": "compile (consumer-pin)",
+          "status": "completed",
+          "conclusion": "success",
+          "url": "https://github.com/CrispStrobe/ack/actions/runs/46380521621/job/141718256680",
+          "primary_checkout": {
+            "sha": "eb8c7e6686d8a16eb1bac75a5ed7ca06765d16cf",
+            "tree": "df664b900111b76a34002b490b119453b2875a22"
+          },
+          "compiler_source": {
+            "sha": "7afa32a0a0f13e865fa2e8104e442689005cd627",
+            "tree": "e1b9b4a64d76981859adcfb3dfa55db6501652ce",
+            "revision_evidence": "detached worktree command and observed HEAD"
+          },
+          "fixture_and_helper_source": {
+            "sha": "eb8c7e6686d8a16eb1bac75a5ed7ca06765d16cf",
+            "tree": "df664b900111b76a34002b490b119453b2875a22"
+          },
+          "receipt_tests": {
+            "suite_counts": [
+              7,
+              7
+            ],
+            "total": 14,
+            "status": "passed"
+          },
+          "compilations": {
+            "smoke": 8,
+            "basic_for": 12,
+            "total": 20,
+            "passed_cells": [
+              "msdos86/c",
+              "msdos86/pascal",
+              "msdos86/basic",
+              "msdos86/modula2",
+              "cpm/c",
+              "cpm/pascal",
+              "cpm/basic",
+              "cpm/modula2",
+              "msdos86/integer-for/unoptimized",
+              "msdos86/integer-for/optimized",
+              "msdos86/integer-for-overflow/unoptimized",
+              "msdos86/integer-for-overflow/optimized",
+              "msdos86/floating-for/unoptimized",
+              "msdos86/floating-for/optimized",
+              "cpm/integer-for/unoptimized",
+              "cpm/integer-for/optimized",
+              "cpm/integer-for-overflow/unoptimized",
+              "cpm/integer-for-overflow/optimized",
+              "cpm/floating-for/unoptimized",
+              "cpm/floating-for/optimized"
+            ],
+            "optimization": "Smoke -O; BASIC FOR default and -O",
+            "execution": "not-run"
+          },
+          "steps": [
+            {
+              "name": "Set up job",
+              "status": "completed",
+              "conclusion": "success",
+              "number": 1
+            },
+            {
+              "name": "Run actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1",
+              "status": "completed",
+              "conclusion": "success",
+              "number": 2
+            },
+            {
+              "name": "Install host build dependencies",
+              "status": "completed",
+              "conclusion": "success",
+              "number": 3
+            },
+            {
+              "name": "Check receipt integrity",
+              "status": "completed",
+              "conclusion": "success",
+              "number": 4
+            },
+            {
+              "name": "Build and compile the established consumer pin",
+              "status": "completed",
+              "conclusion": "success",
+              "number": 5
+            },
+            {
+              "name": "Build and compile the candidate fork head",
+              "status": "completed",
+              "conclusion": "skipped",
+              "number": 6
+            },
+            {
+              "name": "Upload compile receipts and binaries",
+              "status": "completed",
+              "conclusion": "success",
+              "number": 7
+            },
+            {
+              "name": "Upload BASIC FOR regression receipts and binaries",
+              "status": "completed",
+              "conclusion": "success",
+              "number": 8
+            },
+            {
+              "name": "Post Run actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1",
+              "status": "completed",
+              "conclusion": "success",
+              "number": 16
+            },
+            {
+              "name": "Complete job",
+              "status": "completed",
+              "conclusion": "success",
+              "number": 17
+            }
+          ],
+          "decoded_log": {
+            "file": "job-141718256680.log",
+            "bytes": 399443,
+            "sha256": "35a1cbade6d5a867a0b90f639379725b3c663495ad4b3d91b9f381b785cd4ca1"
+          },
+          "summary_log": {
+            "file": "job-141718256680-summary.log",
+            "sha256": "ef573ac2d9851f92b2be1e72712e639ccb1bf0814851462dca591e1e9690a8b6"
+          }
+        }
+      ],
+      "total_passed_compilations": 40,
+      "receipt_tests_per_job": 14,
+      "artifacts": [
+        {
+          "id": 15360190562,
+          "name": "ack-basic-for-consumer-pin-eb8c7e6686d8a16eb1bac75a5ed7ca06765d16cf",
+          "size_in_bytes": 147392,
+          "digest": "sha256:7518ce1340d1b82048f2eaf5d24e49021a5338b42eec6c9c4c5715c6c14d7d1e",
+          "expired": false,
+          "created_at": "2026-11-30T08:39:07Z",
+          "expires_at": "2027-02-28T08:18:14Z",
+          "verification": "provider upload metadata and digest recorded; bytes not independently downloaded in this receipt"
+        },
+        {
+          "id": 15359751908,
+          "name": "ack-compile-matrix-consumer-pin-eb8c7e6686d8a16eb1bac75a5ed7ca06765d16cf",
+          "size_in_bytes": 57222,
+          "digest": "sha256:3a0ac2d1f38af542620d04dcc9b1e59161afaa19174ad12fa28f915f746efc04",
+          "expired": false,
+          "created_at": "2026-11-30T08:39:05Z",
+          "expires_at": "2027-02-28T08:18:14Z",
+          "verification": "provider upload metadata and digest recorded; bytes not independently downloaded in this receipt"
+        },
+        {
+          "id": 15358766066,
+          "name": "ack-basic-for-fork-head-eb8c7e6686d8a16eb1bac75a5ed7ca06765d16cf",
+          "size_in_bytes": 157064,
+          "digest": "sha256:4700b40029bbf287691e3eb9b9b7650a9965c4e6e554e209c159847a2f5c818b",
+          "expired": false,
+          "created_at": "2026-11-30T08:20:35Z",
+          "expires_at": "2027-02-28T08:18:14Z",
+          "verification": "provider upload metadata and digest recorded; bytes not independently downloaded in this receipt"
+        },
+        {
+          "id": 15357803536,
+          "name": "ack-compile-matrix-fork-head-eb8c7e6686d8a16eb1bac75a5ed7ca06765d16cf",
+          "size_in_bytes": 59247,
+          "digest": "sha256:8bb048da2c8f996e1a02f63c6a05daad19bc975d5def1e648965346f6cdda7a7",
+          "expired": false,
+          "created_at": "2026-11-30T08:20:33Z",
+          "expires_at": "2027-02-28T08:18:14Z",
+          "verification": "provider upload metadata and digest recorded; bytes not independently downloaded in this receipt"
+        }
+      ]
+    },
+    {
+      "id": 46380578670,
+      "event": "pull_request",
+      "name": "Brickwright DOS and CP/M compile matrix",
+      "head_sha": "eb8c7e6686d8a16eb1bac75a5ed7ca06765d16cf",
+      "status": "completed",
+      "conclusion": "success",
+      "run_attempt": 1,
+      "html_url": "https://github.com/CrispStrobe/ack/actions/runs/46380578670",
+      "created_at": "2026-11-30T08:18:37Z",
+      "updated_at": "2026-11-30T08:34:44Z",
+      "jobs": [
+        {
+          "id": 141718442616,
+          "name": "compile (fork-head)",
+          "status": "completed",
+          "conclusion": "success",
+          "url": "https://github.com/CrispStrobe/ack/actions/runs/46380578670/job/141718442616",
+          "primary_checkout": {
+            "sha": "75d10f81cf90c8d8f3f6ddb169fb637bc008645e",
+            "tree": "df664b900111b76a34002b490b119453b2875a22"
+          },
+          "compiler_source": {
+            "sha": "75d10f81cf90c8d8f3f6ddb169fb637bc008645e",
+            "tree": "df664b900111b76a34002b490b119453b2875a22",
+            "revision_evidence": "checkout log"
+          },
+          "fixture_and_helper_source": {
+            "sha": "75d10f81cf90c8d8f3f6ddb169fb637bc008645e",
+            "tree": "df664b900111b76a34002b490b119453b2875a22"
+          },
+          "receipt_tests": {
+            "suite_counts": [
+              7,
+              7
+            ],
+            "total": 14,
+            "status": "passed"
+          },
+          "compilations": {
+            "smoke": 8,
+            "basic_for": 12,
+            "total": 20,
+            "passed_cells": [
+              "msdos86/c",
+              "msdos86/pascal",
+              "msdos86/basic",
+              "msdos86/modula2",
+              "cpm/c",
+              "cpm/pascal",
+              "cpm/basic",
+              "cpm/modula2",
+              "msdos86/integer-for/unoptimized",
+              "msdos86/integer-for/optimized",
+              "msdos86/integer-for-overflow/unoptimized",
+              "msdos86/integer-for-overflow/optimized",
+              "msdos86/floating-for/unoptimized",
+              "msdos86/floating-for/optimized",
+              "cpm/integer-for/unoptimized",
+              "cpm/integer-for/optimized",
+              "cpm/integer-for-overflow/unoptimized",
+              "cpm/integer-for-overflow/optimized",
+              "cpm/floating-for/unoptimized",
+              "cpm/floating-for/optimized"
+            ],
+            "optimization": "Smoke -O; BASIC FOR default and -O",
+            "execution": "not-run"
+          },
+          "steps": [
+            {
+              "name": "Set up job",
+              "status": "completed",
+              "conclusion": "success",
+              "number": 1
+            },
+            {
+              "name": "Run actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1",
+              "status": "completed",
+              "conclusion": "success",
+              "number": 2
+            },
+            {
+              "name": "Install host build dependencies",
+              "status": "completed",
+              "conclusion": "success",
+              "number": 3
+            },
+            {
+              "name": "Check receipt integrity",
+              "status": "completed",
+              "conclusion": "success",
+              "number": 4
+            },
+            {
+              "name": "Build and compile the established consumer pin",
+              "status": "completed",
+              "conclusion": "skipped",
+              "number": 5
+            },
+            {
+              "name": "Build and compile the candidate fork head",
+              "status": "completed",
+              "conclusion": "success",
+              "number": 6
+            },
+            {
+              "name": "Upload compile receipts and binaries",
+              "status": "completed",
+              "conclusion": "success",
+              "number": 7
+            },
+            {
+              "name": "Upload BASIC FOR regression receipts and binaries",
+              "status": "completed",
+              "conclusion": "success",
+              "number": 8
+            },
+            {
+              "name": "Post Run actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1",
+              "status": "completed",
+              "conclusion": "success",
+              "number": 16
+            },
+            {
+              "name": "Complete job",
+              "status": "completed",
+              "conclusion": "success",
+              "number": 17
+            }
+          ],
+          "decoded_log": {
+            "file": "job-141718442616.log",
+            "bytes": 382036,
+            "sha256": "f35e553af76dc0d0749c75b9e000f5cef8ebaad2de8cf3eb9be1485799f06f80"
+          },
+          "summary_log": {
+            "file": "job-141718442616-summary.log",
+            "sha256": "ab927d9b8688bffc23585cdc5eeb9a6683fea60b504e380cfc347ecf6754169e"
+          }
+        },
+        {
+          "id": 141718442982,
+          "name": "compile (consumer-pin)",
+          "status": "completed",
+          "conclusion": "success",
+          "url": "https://github.com/CrispStrobe/ack/actions/runs/46380578670/job/141718442982",
+          "primary_checkout": {
+            "sha": "75d10f81cf90c8d8f3f6ddb169fb637bc008645e",
+            "tree": "df664b900111b76a34002b490b119453b2875a22"
+          },
+          "compiler_source": {
+            "sha": "7afa32a0a0f13e865fa2e8104e442689005cd627",
+            "tree": "e1b9b4a64d76981859adcfb3dfa55db6501652ce",
+            "revision_evidence": "detached worktree command and observed HEAD"
+          },
+          "fixture_and_helper_source": {
+            "sha": "75d10f81cf90c8d8f3f6ddb169fb637bc008645e",
+            "tree": "df664b900111b76a34002b490b119453b2875a22"
+          },
+          "receipt_tests": {
+            "suite_counts": [
+              7,
+              7
+            ],
+            "total": 14,
+            "status": "passed"
+          },
+          "compilations": {
+            "smoke": 8,
+            "basic_for": 12,
+            "total": 20,
+            "passed_cells": [
+              "msdos86/c",
+              "msdos86/pascal",
+              "msdos86/basic",
+              "msdos86/modula2",
+              "cpm/c",
+              "cpm/pascal",
+              "cpm/basic",
+              "cpm/modula2",
+              "msdos86/integer-for/unoptimized",
+              "msdos86/integer-for/optimized",
+              "msdos86/integer-for-overflow/unoptimized",
+              "msdos86/integer-for-overflow/optimized",
+              "msdos86/floating-for/unoptimized",
+              "msdos86/floating-for/optimized",
+              "cpm/integer-for/unoptimized",
+              "cpm/integer-for/optimized",
+              "cpm/integer-for-overflow/unoptimized",
+              "cpm/integer-for-overflow/optimized",
+              "cpm/floating-for/unoptimized",
+              "cpm/floating-for/optimized"
+            ],
+            "optimization": "Smoke -O; BASIC FOR default and -O",
+            "execution": "not-run"
+          },
+          "steps": [
+            {
+              "name": "Set up job",
+              "status": "completed",
+              "conclusion": "success",
+              "number": 1
+            },
+            {
+              "name": "Run actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1",
+              "status": "completed",
+              "conclusion": "success",
+              "number": 2
+            },
+            {
+              "name": "Install host build dependencies",
+              "status": "completed",
+              "conclusion": "success",
+              "number": 3
+            },
+            {
+              "name": "Check receipt integrity",
+              "status": "completed",
+              "conclusion": "success",
+              "number": 4
+            },
+            {
+              "name": "Build and compile the established consumer pin",
+              "status": "completed",
+              "conclusion": "success",
+              "number": 5
+            },
+            {
+              "name": "Build and compile the candidate fork head",
+              "status": "completed",
+              "conclusion": "skipped",
+              "number": 6
+            },
+            {
+              "name": "Upload compile receipts and binaries",
+              "status": "completed",
+              "conclusion": "success",
+              "number": 7
+            },
+            {
+              "name": "Upload BASIC FOR regression receipts and binaries",
+              "status": "completed",
+              "conclusion": "success",
+              "number": 8
+            },
+            {
+              "name": "Post Run actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1",
+              "status": "completed",
+              "conclusion": "success",
+              "number": 16
+            },
+            {
+              "name": "Complete job",
+              "status": "completed",
+              "conclusion": "success",
+              "number": 17
+            }
+          ],
+          "decoded_log": {
+            "file": "job-141718442982.log",
+            "bytes": 399977,
+            "sha256": "4485904ebd588a06f5106a9672413a2c5a68123913724d42ea9da1a64e16d694"
+          },
+          "summary_log": {
+            "file": "job-141718442982-summary.log",
+            "sha256": "c011ba95c40c096808664a87e485a7eb8827ca4b3363a107fe8409f045c76c5a"
+          }
+        }
+      ],
+      "total_passed_compilations": 40,
+      "receipt_tests_per_job": 14,
+      "artifacts": [
+        {
+          "id": 15359820540,
+          "name": "ack-basic-for-fork-head-75d10f81cf90c8d8f3f6ddb169fb637bc008645e",
+          "size_in_bytes": 157070,
+          "digest": "sha256:fd4383efac00d3ac9d8f8920f7dbe4edd35dcef6e73ca716cc6b1b0254da3d61",
+          "expired": false,
+          "created_at": "2026-11-30T08:27:51Z",
+          "expires_at": "2027-02-28T08:18:37Z",
+          "verification": "provider upload metadata and digest recorded; bytes not independently downloaded in this receipt"
+        },
+        {
+          "id": 15358966163,
+          "name": "ack-compile-matrix-fork-head-75d10f81cf90c8d8f3f6ddb169fb637bc008645e",
+          "size_in_bytes": 59245,
+          "digest": "sha256:87e7bbccfc677427a6ae0d3cc307f341c7f3829e7c3c7963139a775afc936e8a",
+          "expired": false,
+          "created_at": "2026-11-30T08:27:50Z",
+          "expires_at": "2027-02-28T08:18:37Z",
+          "verification": "provider upload metadata and digest recorded; bytes not independently downloaded in this receipt"
+        },
+        {
+          "id": 15358864062,
+          "name": "ack-basic-for-consumer-pin-75d10f81cf90c8d8f3f6ddb169fb637bc008645e",
+          "size_in_bytes": 147395,
+          "digest": "sha256:992c6b61f93d39df666e671efaf2c3c4e513ac5105b300619e25a4e4065d47b4",
+          "expired": false,
+          "created_at": "2026-11-30T08:34:42Z",
+          "expires_at": "2027-02-28T08:18:37Z",
+          "verification": "provider upload metadata and digest recorded; bytes not independently downloaded in this receipt"
+        },
+        {
+          "id": 15358324960,
+          "name": "ack-compile-matrix-consumer-pin-75d10f81cf90c8d8f3f6ddb169fb637bc008645e",
+          "size_in_bytes": 57226,
+          "digest": "sha256:30f0721d8f01e351bfa88213ecb9b738a4e4120b8fc6980defff9042889942ad",
+          "expired": false,
+          "created_at": "2026-11-30T08:34:41Z",
+          "expires_at": "2027-02-28T08:18:37Z",
+          "verification": "independently downloaded ZIP; provider SHA256 matched, CRC checked, manifest and all eight product hashes/sizes checked",
+          "independent_receipt": "consumer-pin-smoke-pr-verification.json",
+          "independent_receipt_sha256": "3d77b8b1855a97e6e9b3f18fceef71f1ff0d1f43e5612f4c7dbd48c8de6e674f"
+        }
+      ]
+    }
+  ],
+  "totals": {
+    "successful_workflows": 2,
+    "successful_jobs": 4,
+    "compilations_per_workflow": 40,
+    "compilations_across_both_events": 80,
+    "receipt_checks_per_job": 14
+  },
+  "scope": [
+    "Four-language smoke programs compiled and linked for msdos86/cpm at -O.",
+    "Three BASIC FOR fixtures compiled and linked for both platforms at default and -O, including explicit known-limitation and unsupported controls.",
+    "No DOS/CPM guest programs were executed; compile success does not establish their expected runtime output.",
+    "CP/M floating FOR remains an unsupported control and integer FOR overflow remains a known limitation.",
+    "Fresh integer printf runtime qualification is recorded separately for linux386/linux68k; these DOS/CPM comparisons do not execute the new formatter fixture.",
+    "Artifact verification levels are per artifact; this receipt does not claim independent downloads of provider-only artifacts."
+  ]
+}

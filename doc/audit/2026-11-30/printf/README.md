@@ -27,3 +27,33 @@ All of these local records are Linux LP64 checks with host varargs adaptation.
 They are separate from actual ACK target builds and executions. See the
 [follow-up report](../../../INTEGER-PRINTF-2026-11-30.md) for qualification
 status and remaining limits.
+
+## Completed remote qualification
+
+[qualification.json](qualification.json) identifies the six successful
+workflows and nine active jobs for candidate
+`eb8c7e6686d8a16eb1bac75a5ed7ca06765d16cf`, tree
+`df664b900111b76a34002b490b119453b2875a22`. The synthetic PR checkout has
+the same entire source tree. Detailed observations and original job URLs
+are in [host-qualification.json](host-qualification.json),
+[runtime-qualification.json](runtime-qualification.json), and
+[compile-qualification.json](compile-qualification.json).
+
+All nine complete successful job logs are retained as individual `.log.xz`
+files under [job-logs/](job-logs/). The [manifest](job-logs/manifest.json)
+records compressed and original sizes and SHA-256 hashes, source receipts,
+job URLs, and successful decompression comparisons. Decompress with
+`xz -dc job-logs/job-<id>.log.xz` from this directory, or Python's standard
+`lzma` module. Original `job-*.log` paths in the detailed receipts name the
+downloaded working copies; these compressed copies preserve those exact
+bytes, including original newlines and BOMs. Four adjacent summary logs
+retain the compact DOS/CP/M result extracts.
+
+The six `*-verification.json` records listed in the qualification record
+bind downloaded artifacts to provider IDs, CRCs, source identities, file
+sizes, and hashes. The full [relocation.json](relocation.json) additionally
+preserves the Linux package's bounded 32-link/16-execution receipt, including
+staging hiding/restoration and individual command identities. Package and
+target executables remain downloadable workflow artifacts rather than Git
+payloads; their successful local byte inspections are recorded separately
+from the original CI executions.

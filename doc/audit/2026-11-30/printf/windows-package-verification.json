@@ -1,0 +1,48 @@
+{
+  "artifact": {
+    "id": 15358598610,
+    "name": "ack-windows-75d10f81cf90c8d8f3f6ddb169fb637bc008645e",
+    "size_in_bytes": 2180473,
+    "url": "https://api.github.com/repos/CrispStrobe/ack/actions/artifacts/15358598610",
+    "archive_download_url": "https://api.github.com/repos/CrispStrobe/ack/actions/artifacts/15358598610/zip",
+    "expired": false,
+    "created_at": "2026-11-30T08:32:24Z",
+    "expires_at": "2027-02-28T08:18:42Z",
+    "updated_at": "2026-11-30T08:32:24Z",
+    "digest": "sha256:2bdd40fe1b49597118e3d3459ead07bf230ddfc5a824969e6ed50f46ac825aa4",
+    "workflow_run": {
+      "id": 46380591215,
+      "repository_id": 1476300213,
+      "head_repository_id": 1476300213,
+      "head_branch": "codex/integer-printf-20261130",
+      "head_sha": "eb8c7e6686d8a16eb1bac75a5ed7ca06765d16cf"
+    }
+  },
+  "provider_zip_sha256": "2bdd40fe1b49597118e3d3459ead07bf230ddfc5a824969e6ed50f46ac825aa4",
+  "provider_digest_verified": true,
+  "zip_crc_verified": true,
+  "manifest": {
+    "schemaVersion": 1,
+    "repository": "https://github.com/CrispStrobe/ack",
+    "revision": "75d10f81cf90c8d8f3f6ddb169fb637bc008645e",
+    "sourceTree": "df664b900111b76a34002b490b119453b2875a22",
+    "sourceCommitTime": "2026-11-30T09:18:35+01:00",
+    "host": "windows-x86_64",
+    "version": "75d10f81cf90c8d8f3f6ddb169fb637bc008645e",
+    "sourceUrl": "https://github.com/CrispStrobe/ack/tree/75d10f81cf90c8d8f3f6ddb169fb637bc008645e",
+    "qualification": "See the workflows for this exact revision; installed targets are not all execution-qualified.",
+    "artifact": {
+      "filename": "ack-75d10f81cf90c8d8f3f6ddb169fb637bc008645e-windows-x86_64-setup.exe",
+      "bytes": 2250926,
+      "sha256": "71293be0d696734652c18c3d6ee297efb42767b2fd478c78043925a47a3dbe09"
+    }
+  },
+  "manifest_sha256": "611453b18b83ec7eb12ccf864f4517337f86e1feae10284c16683a8accb78441",
+  "checksum_file_sha256": "3fac49e1a0cedb549705c8db2b3fcf671747f2c539f38f39b2b1a4c90eb4f3bb",
+  "payload_and_manifest_checksums_verified": true,
+  "synthetic_pr_checkout": "75d10f81cf90c8d8f3f6ddb169fb637bc008645e",
+  "qualified_candidate": "eb8c7e6686d8a16eb1bac75a5ed7ca06765d16cf",
+  "exact_source_tree_match": true,
+  "installer_executed": false,
+  "inspection": "Downloaded installer package bytes inspected only; installer execution and native Windows formatter tests are not qualified."
+}

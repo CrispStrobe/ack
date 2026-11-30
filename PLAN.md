@@ -42,6 +42,16 @@ The subsequent PR #26 merge adds separate BASIC DATA/MCG work. Its four-path
 delta is [inventoried independently](doc/audit/2026-11-30/scanner/later-integration-7262fb55.json)
 and is outside those qualification runs.
 
+The [integer printf follow-up](doc/INTEGER-PRINTF-2026-11-30.md) removes the
+128-digit integer precision cutoff and signed `LONG_MIN` negation. All six
+required workflows and nine active jobs passed at `eb8c7e668`, and PR #28 is
+merged. The [qualification record](doc/audit/2026-11-30/printf/qualification.json)
+binds native sanitizers, target execution, retained-compiler comparisons, and
+verified packages to that exact source tree. These fresh runtime gates also
+cover the PR #26 changes already present in the starting main; earlier
+qualifications retain their own revision boundaries. Closing changes record
+documentation and evidence only. Broader A4 compatibility and B3 remain open.
+
 The [audit ledger](doc/AUDIT-2026-11-29.md) records verified defects, regression
 commands, qualification results, and remaining limitations. Its
 [branch inventory](doc/audit/2026-11-29/branch-inventory.json) preserves the
@@ -170,7 +180,7 @@ reported separately; applicable remote jobs pass at the integrated revision.
 **DoD:** a broken oracle demonstrably fails its job; no unsupported control is
 counted as a pass; a green aggregate cannot hide an omitted required check.
 
-### A4. Close numerical compatibility gaps (P0; scoped decimal, IEEE, and integer scanner repairs complete)
+### A4. Close numerical compatibility gaps (P0; scoped decimal, IEEE, and integer I/O repairs complete)
 
 - [x] Repair the decimal halfway case preserved in
   `tests/cuf64/decimal-rounding.c`, then move it into the required passing suite.
@@ -198,15 +208,16 @@ counted as a pass; a green aggregate cannot hide an omitted required check.
   streaming collection, explicit-width and `%n` accounting, assignment
   suppression, and exact unread-byte checks. Cover the long-long and
   no-long-long paths, incomplete prefixes, and byte-valued string input.
-- [ ] Remove the inherited 128-digit integer `printf` precision limit using
+- [x] Remove the inherited 128-digit integer `printf` precision limit using
   bounded digit storage and streamed padding, and avoid signed negation of
   `LONG_MIN`. Preserve signs, prefixes, widths, counts, and output errors.
-  The [scoped follow-up](doc/INTEGER-PRINTF-2026-11-30.md) records work in
-  progress; native and target qualification are still pending.
+  The [scoped follow-up](doc/INTEGER-PRINTF-2026-11-30.md) records failing
+  baseline controls, native sanitizers, and qualified target execution.
 - [ ] Continue integer-library compatibility edge cases beyond the scoped
-  scanner repair. Separately address the floating scanner's retained
-  512-character limit and runtime decimal parsing; compiler token limits are
-  a separate task. Do not infer complete C99 support from `inttypes.h`.
+  scanner and formatter repairs. Separately address floating `printf`'s
+  retained precision limit, the floating scanner's 512-character limit, and
+  runtime decimal parsing; compiler token limits are a separate task.
+  Do not infer complete C99 support from `inttypes.h`.
 
 **DoD:** original minimized failures pass on the supported targets at both
 optimization settings; exact-reference and malformed-input tests pass; behavior
@@ -228,12 +239,17 @@ precision are not added by this substep.
 host, target, optimization, and fixture identities in the
 [qualification report](doc/IEEE-CONSTANTS-2026-11-30.md#qualification) and
 [validation record](doc/audit/2026-11-30/validation.json).
-The decimal, scoped IEEE, and scoped integer scanner substeps are complete.
+The decimal, scoped IEEE, and scoped integer scanner/formatter substeps are complete.
 The [scanner evidence](doc/SCANF-INTEGER-FIELDS-2026-11-30.md) includes 611 failing
 baseline checks, 1,324 passing target checks per execution, native sanitizers
 on actual Linux 32-/64-bit and macOS hosts, and exact package identities.
-Broader integer compatibility, floating field collection, runtime libc decimal
-parsing, and compiler token limits remain separate open work.
+The [formatter evidence](doc/INTEGER-PRINTF-2026-11-30.md#qualification)
+includes 159 failing baseline field checks, a signed-minimum UBSan failure,
+3,774 passing native checks across twelve ABI/feature configurations, and
+291 checks in each i386/m68k/default/`-O6` target cell. All six workflows
+passed at `eb8c7e668`.
+Broader integer compatibility, floating formatting and collection, runtime libc
+decimal parsing, and compiler token limits remain separate open work.
 
 ### A5. Handle host filesystem failures predictably (P1)
 

@@ -1,0 +1,104 @@
+{
+  "schema": "ack-integer-printf-qualification-v1",
+  "candidate": "eb8c7e6686d8a16eb1bac75a5ed7ca06765d16cf",
+  "candidate_tree": "df664b900111b76a34002b490b119453b2875a22",
+  "tested_pr_checkout": "75d10f81cf90c8d8f3f6ddb169fb637bc008645e",
+  "tested_pr_tree_matches": true,
+  "required_workflows": 6,
+  "active_jobs": 9,
+  "all_required_passed": true,
+  "runs": [
+    {
+      "id": 46380521715,
+      "name": "C/C++ CI",
+      "event": "push",
+      "head_sha": "eb8c7e6686d8a16eb1bac75a5ed7ca06765d16cf",
+      "status": "completed",
+      "conclusion": "success",
+      "url": "https://github.com/CrispStrobe/ack/actions/runs/46380521715",
+      "run_attempt": 1,
+      "created_at": "2026-11-30T08:18:13Z",
+      "updated_at": "2026-11-30T08:30:35Z"
+    },
+    {
+      "id": 46380591215,
+      "name": "C/C++ CI",
+      "event": "pull_request",
+      "head_sha": "eb8c7e6686d8a16eb1bac75a5ed7ca06765d16cf",
+      "status": "completed",
+      "conclusion": "success",
+      "url": "https://github.com/CrispStrobe/ack/actions/runs/46380591215",
+      "run_attempt": 1,
+      "created_at": "2026-11-30T08:18:42Z",
+      "updated_at": "2026-11-30T08:32:33Z"
+    },
+    {
+      "id": 46380521667,
+      "name": "cuf64 runtime",
+      "event": "push",
+      "head_sha": "eb8c7e6686d8a16eb1bac75a5ed7ca06765d16cf",
+      "status": "completed",
+      "conclusion": "success",
+      "url": "https://github.com/CrispStrobe/ack/actions/runs/46380521667",
+      "run_attempt": 1,
+      "created_at": "2026-11-30T08:18:13Z",
+      "updated_at": "2026-11-30T08:25:08Z"
+    },
+    {
+      "id": 46380578792,
+      "name": "cuf64 runtime",
+      "event": "pull_request",
+      "head_sha": "eb8c7e6686d8a16eb1bac75a5ed7ca06765d16cf",
+      "status": "completed",
+      "conclusion": "success",
+      "url": "https://github.com/CrispStrobe/ack/actions/runs/46380578792",
+      "run_attempt": 1,
+      "created_at": "2026-11-30T08:18:37Z",
+      "updated_at": "2026-11-30T08:25:40Z"
+    },
+    {
+      "id": 46380521621,
+      "name": "Brickwright DOS and CP/M compile matrix",
+      "event": "push",
+      "head_sha": "eb8c7e6686d8a16eb1bac75a5ed7ca06765d16cf",
+      "status": "completed",
+      "conclusion": "success",
+      "url": "https://github.com/CrispStrobe/ack/actions/runs/46380521621",
+      "run_attempt": 1,
+      "created_at": "2026-11-30T08:18:13Z",
+      "updated_at": "2026-11-30T08:39:10Z"
+    },
+    {
+      "id": 46380578670,
+      "name": "Brickwright DOS and CP/M compile matrix",
+      "event": "pull_request",
+      "head_sha": "eb8c7e6686d8a16eb1bac75a5ed7ca06765d16cf",
+      "status": "completed",
+      "conclusion": "success",
+      "url": "https://github.com/CrispStrobe/ack/actions/runs/46380578670",
+      "run_attempt": 1,
+      "created_at": "2026-11-30T08:18:37Z",
+      "updated_at": "2026-11-30T08:34:44Z"
+    }
+  ],
+  "detailed_receipts": [
+    "host-qualification.json",
+    "runtime-qualification.json",
+    "compile-qualification.json"
+  ],
+  "downloaded_artifact_verification": [
+    "linux-package-verification.json",
+    "windows-package-verification.json",
+    "relocation-verification.json",
+    "runtime-artifact-verification.json",
+    "compile-artifact-verification.json",
+    "consumer-pin-artifact-verification.json"
+  ],
+  "limits": [
+    "Native formatter checks cover actual Linux LP64, Linux 32-bit and macOS ARM64; Windows native formatter checks were not run.",
+    "Native float-enabled configurations qualify integer dispatch only.",
+    "DOS/CPM fixtures and comparison programs were compiled/linked, not guest-executed.",
+    "The Windows installer was checksum-verified but not installed or executed.",
+    "Closing documentation preserves all implementation, test, script and workflow entries; source-content equivalence is recorded separately."
+  ]
+}

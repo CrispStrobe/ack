@@ -1,0 +1,207 @@
+{
+  "schema": "ack-compile-artifact-verification-v1",
+  "repository": "CrispStrobe/ack",
+  "run_id": 46380578670,
+  "job_id": 141718442982,
+  "artifact_id": 15358324960,
+  "artifact_name": "ack-compile-matrix-consumer-pin-75d10f81cf90c8d8f3f6ddb169fb637bc008645e",
+  "archive_file": "consumer-pin-smoke-pr.zip",
+  "archive_bytes": 57226,
+  "archive_sha256": "30f0721d8f01e351bfa88213ecb9b738a4e4120b8fc6980defff9042889942ad",
+  "provider_digest_matched": true,
+  "zip_crc_passed": true,
+  "manifest_sha256": "dd8dc9531b61c3533c6d920b15fd2309365d5ea812e307530a3e59516faa9721",
+  "compiler": {
+    "repository": "https://github.com/CrispStrobe/ack",
+    "revision": "7afa32a0a0f13e865fa2e8104e442689005cd627",
+    "dirty": false,
+    "ackPath": "/home/runner/work/ack/ack/.obj/consumer-pin/.obj/brickwright/staging/bin/ack",
+    "ackSha256": "f9d5e4d6885c0011ff4e9dae050d9bb3a98e921ae51691cebefb968139916a5b",
+    "provenance": "recorded",
+    "toolchainVerified": true,
+    "changedPaths": [],
+    "sourceTreeSha256": "b5b861ed29ed11667864b7124d28fbc7ea12984d643e102de178d7027873c827",
+    "sourceExcludedPaths": [
+      ".obj",
+      ".ninja_log",
+      "compile_commands.json"
+    ],
+    "toolchainSha256": "b3c6635d3eec240345a233682c26757682214c1759515d60b5ae4c872a075638",
+    "toolchainFileCount": 134
+  },
+  "inputs": {
+    "repository": "https://github.com/CrispStrobe/ack",
+    "revision": "75d10f81cf90c8d8f3f6ddb169fb637bc008645e",
+    "dirty": false,
+    "changedPaths": [],
+    "files": [
+      {
+        "path": "examples/brickwright/smoke.bas",
+        "mode": 420,
+        "type": "file",
+        "bytes": 134,
+        "sha256": "0bdfdfcfadea5f81154e07ed0fd655f963933dd5ebdf927a1f7b95f7b6ed9dda"
+      },
+      {
+        "path": "examples/brickwright/smoke.c",
+        "mode": 420,
+        "type": "file",
+        "bytes": 204,
+        "sha256": "dbe60dda66774e37a868acc14998224c69c23b2a90ac2d121e986cfcd64cb3a0"
+      },
+      {
+        "path": "examples/brickwright/smoke.mod",
+        "mode": 420,
+        "type": "file",
+        "bytes": 257,
+        "sha256": "4cbb7efbe64a9db000296993edc89fe4bdeddc93ba2862bb8faf572c7b382d5e"
+      },
+      {
+        "path": "examples/brickwright/smoke.p",
+        "mode": 420,
+        "type": "file",
+        "bytes": 191,
+        "sha256": "278ffdce7bc33df4cfb7cf1e09191d1a90121639515611fa91beb42fc33caaf2"
+      },
+      {
+        "path": "scripts/brickwright-smoke.py",
+        "mode": 493,
+        "type": "file",
+        "bytes": 6757,
+        "sha256": "abb1af1a242908f2823ce167414b402ee7a825d0df018eae3304e888682b147b"
+      },
+      {
+        "path": "scripts/brickwright_provenance.py",
+        "mode": 420,
+        "type": "file",
+        "bytes": 3417,
+        "sha256": "7cc1687e03ea5e292e83567c32611a3f53b950b8fd99019a83b6c9293baa3d3f"
+      }
+    ],
+    "sha256": "db43ecd68f3576f97af895227bc5c2824486878add1533a41e0f848f03a8a269",
+    "excludedPaths": []
+  },
+  "verified_cells": [
+    {
+      "platform": "msdos86",
+      "language": "c",
+      "artifact": {
+        "path": "msdos86/c.com",
+        "bytes": 3088,
+        "sha256": "56582d5d5333e0bd626fdf032ac0813be896de0ef927dc9955ac7807b617b0d1"
+      },
+      "source": {
+        "path": "examples/brickwright/smoke.c",
+        "sha256": "dbe60dda66774e37a868acc14998224c69c23b2a90ac2d121e986cfcd64cb3a0"
+      },
+      "compile_status": "passed",
+      "run_status": "not-run"
+    },
+    {
+      "platform": "msdos86",
+      "language": "pascal",
+      "artifact": {
+        "path": "msdos86/pascal.com",
+        "bytes": 3858,
+        "sha256": "3e695ac41792bc0d34f32312e537788a4161667dff6696ff85efb9ff8412c4b4"
+      },
+      "source": {
+        "path": "examples/brickwright/smoke.p",
+        "sha256": "278ffdce7bc33df4cfb7cf1e09191d1a90121639515611fa91beb42fc33caaf2"
+      },
+      "compile_status": "passed",
+      "run_status": "not-run"
+    },
+    {
+      "platform": "msdos86",
+      "language": "basic",
+      "artifact": {
+        "path": "msdos86/basic.com",
+        "bytes": 19992,
+        "sha256": "f29ef6a3cf2622f20ece92531dfb693037b8d482a54dae5b642a20ce343c4c3b"
+      },
+      "source": {
+        "path": "examples/brickwright/smoke.bas",
+        "sha256": "0bdfdfcfadea5f81154e07ed0fd655f963933dd5ebdf927a1f7b95f7b6ed9dda"
+      },
+      "compile_status": "passed",
+      "run_status": "not-run"
+    },
+    {
+      "platform": "msdos86",
+      "language": "modula2",
+      "artifact": {
+        "path": "msdos86/modula2.com",
+        "bytes": 18462,
+        "sha256": "5090a64043a139af08f9ef2b57e53ac7d3abb265c806f5cb92c04b311f7e13f3"
+      },
+      "source": {
+        "path": "examples/brickwright/smoke.mod",
+        "sha256": "4cbb7efbe64a9db000296993edc89fe4bdeddc93ba2862bb8faf572c7b382d5e"
+      },
+      "compile_status": "passed",
+      "run_status": "not-run"
+    },
+    {
+      "platform": "cpm",
+      "language": "c",
+      "artifact": {
+        "path": "cpm/c.com",
+        "bytes": 5659,
+        "sha256": "43bfbc1c9c15f6edf3ecd8e4b49338d96b8c1183d2b1bc56bc1c65cd648008fb"
+      },
+      "source": {
+        "path": "examples/brickwright/smoke.c",
+        "sha256": "dbe60dda66774e37a868acc14998224c69c23b2a90ac2d121e986cfcd64cb3a0"
+      },
+      "compile_status": "passed",
+      "run_status": "not-run"
+    },
+    {
+      "platform": "cpm",
+      "language": "pascal",
+      "artifact": {
+        "path": "cpm/pascal.com",
+        "bytes": 5202,
+        "sha256": "0c91df8b7d2c272118d82b0443adf2c8604ea5908b33740f98a10b7cd7e6a276"
+      },
+      "source": {
+        "path": "examples/brickwright/smoke.p",
+        "sha256": "278ffdce7bc33df4cfb7cf1e09191d1a90121639515611fa91beb42fc33caaf2"
+      },
+      "compile_status": "passed",
+      "run_status": "not-run"
+    },
+    {
+      "platform": "cpm",
+      "language": "basic",
+      "artifact": {
+        "path": "cpm/basic.com",
+        "bytes": 19119,
+        "sha256": "9ea9ddbbf05165a04ffab6fe17bc875934edc295f73017cc381a9236d564c426"
+      },
+      "source": {
+        "path": "examples/brickwright/smoke.bas",
+        "sha256": "0bdfdfcfadea5f81154e07ed0fd655f963933dd5ebdf927a1f7b95f7b6ed9dda"
+      },
+      "compile_status": "passed",
+      "run_status": "not-run"
+    },
+    {
+      "platform": "cpm",
+      "language": "modula2",
+      "artifact": {
+        "path": "cpm/modula2.com",
+        "bytes": 26239,
+        "sha256": "da211e4057d500476307f26b34e4e9956c77312fd55da5d4fe61a4fe1d6ee593"
+      },
+      "source": {
+        "path": "examples/brickwright/smoke.mod",
+        "sha256": "4cbb7efbe64a9db000296993edc89fe4bdeddc93ba2862bb8faf572c7b382d5e"
+      },
+      "compile_status": "passed",
+      "run_status": "not-run"
+    }
+  ],
+  "qualification_scope": "Eight compiled/linked COM products independently checked against manifest sizes and SHA256; all run.status not-run. No DOS/CPM execution, BASIC overflow correctness or CP/M floating support claim."
+}
