@@ -39,6 +39,7 @@ def main():
             (ROOT / "tests/frontend/runtime.c", ["-ansi"], "ACK frontend regressions ok"),
             (ROOT / "lang/basic/test/test36.bas", [], "ACK integer FOR ok"),
             (ROOT / "lang/basic/test/test37.bas", [], "ACK floating FOR ok"),
+            (ROOT / "lang/basic/test/test38.bas", [], "ACK BASIC FN ok"),
             (ROOT / "tests/frontend/sets.p", [], "ACK Pascal sets ok"),
         ]
         for flags in ([], ["-O6"]):
@@ -97,6 +98,70 @@ def main():
             result = run(compiler + ["-c", "-o", tmp / (name + ".o"), bad_set], env=env, cwd=tmp)
             crashed = (result.returncode < 0 or "died with signal" in result.stderr
                        or "segmentation fault" in result.stderr.lower())
+            if result.returncode == 0 or crashed or diagnostic not in result.stderr:
+                raise RuntimeError("unexpected " + name + " result: "
+                                   + result.stdout + result.stderr)
+            count += 1
+
+        # Other malformed Pascal constructs that previously dereferenced NULL
+        # or union-aliased pointers during error recovery in em_pc.
+        bad_pascal = [
+            ("redeclared-label",
+             "program p(output); label 1, 1; begin 1: writeln end.\n",
+             "label 1 redeclared"),
+            ("proc-in-binop",
+             "program p(output); var x: integer; procedure q; begin end; begin x := 3 * q end.\n",
+             "function call expected"),
+            ("proc-in-unop",
+             "program p(output); var x: integer; procedure q; begin end; begin x := -q end.\n",
+             "function call expected"),
+            ("const-for-var",
+             "program p(output); const c = 1; var n: integer; begin for c := 1 to 10 do n := c end.\n",
+             "can't access a value"),
+        ]
+        for name, program, diagnostic in bad_pascal:
+            bad_src = tmp / ("bad-pc-" + name + ".p")
+            bad_src.write_text(program)
+            result = run(compiler + ["-c", "-o", tmp / ("bad-pc-" + name + ".o"), bad_src], env=env, cwd=tmp)
+            crashed = (result.returncode < 0 or "died with signal" in result.stderr
+                       or "segmentation fault" in result.stderr.lower())
+            if result.returncode == 0 or crashed or diagnostic not in result.stderr:
+                raise RuntimeError("unexpected " + name + " result: "
+                                   + result.stdout + result.stderr)
+            count += 1
+
+        # Malformed BASIC constructs that previously crashed em_bem/em_opt or
+        # hung in basic.lex during error recovery.
+        nested_fors = "".join(
+            f"{10 * (i + 1)} FOR I{i} = 1 TO 2\n" for i in range(22)
+        ) + "300 END\n"
+        bad_basic = [
+            ("undeclared-fn",
+             "10 PRINT FNA(1)\n20 END\n",
+             "Function not declared"),
+            ("call-inserted-id",
+             "10 CALL 1002\n20 END\n",
+             "IDENTIFIER inserted"),
+            ("for-depth-overflow",
+             nested_fors,
+             "too many for statements"),
+            ("for-without-next",
+             "10 FOR I = 1 TO 5\n20 PRINT I\n30 END\n",
+             "FOR without NEXT"),
+            ("while-without-wend",
+             "10 WHILE 1\n20 PRINT 1\n30 END\n",
+             "WHILE without WEND"),
+            ("underscore-comment",
+             "REM https://example.com/Leap_year\n10 END\n",
+             "deleted"),
+        ]
+        for name, program, diagnostic in bad_basic:
+            bad_src = tmp / ("bad-bas-" + name + ".bas")
+            bad_src.write_text(program)
+            result = run(compiler + ["-c", "-o", tmp / ("bad-bas-" + name + ".o"), bad_src], env=env, cwd=tmp)
+            crashed = (result.returncode < 0 or "died with signal" in result.stderr
+                       or "segmentation fault" in result.stderr.lower()
+                       or "local label" in result.stderr)
             if result.returncode == 0 or crashed or diagnostic not in result.stderr:
                 raise RuntimeError("unexpected " + name + " result: "
                                    + result.stdout + result.stderr)

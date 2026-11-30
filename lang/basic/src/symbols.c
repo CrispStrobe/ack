@@ -27,8 +27,7 @@ void initdeftype(void)
 {
 	int i;
 
-	for(i='a';i<='z';i++) deftype[(unsigned char)i]= DOUBLETYPE;
-	for(i='A';i<='Z';i++) deftype[(unsigned char)i]= DOUBLETYPE;
+	for(i=0;i<128;i++) deftype[i]= DOUBLETYPE;
 }
 
 
@@ -84,7 +83,7 @@ void dcltype(Symbol *s)
 	type=s->symtype;
 	if (type==DEFAULTTYPE)
 		/* use the default rule */
-		type= deftype[(int)(*s->symname)];
+		type= deftype[((unsigned char)(*s->symname)) & 0x7f];
 	/* generate the emlabel too */
 	if ( s->symalias==0)
 		s->symalias= dclspace(type);
@@ -235,6 +234,10 @@ Symbol *fcn;
 
 void newscope(Symbol *s)
 {
+	if (!s) {
+		fcn = NIL;
+		return;
+	}
 	if (debug) printf("new scope for %s\n",s->symname);
 	alternate= firstsym;
 	firstsym = NIL;
@@ -256,7 +259,9 @@ void heading(void)
 {
 	char procname[50];
 
-	(void) sprintf(procname,"_%s",fcn->symname);
+	if (!fcn)
+		return;
+	(void) snprintf(procname, sizeof(procname), "_%s", fcn->symname);
         C_pro_narg(procname);
 	if ( fcn->symtype== DEFAULTTYPE)
 		fcn->symtype= DOUBLETYPE;
@@ -264,14 +269,16 @@ void heading(void)
 
 
 
-static int fcnsize(void)
+static int fcnsize(Symbol *f)
 {
 	/* generate portable function size */
 	int	i,sum;  /* sum is NEW */
 
+	if (!f)
+		return(0);
 	sum = 0;
-	for(i=0;i<fcn->dimensions;i++)
-		sum += typesize(fcn->dimlimit[i]);
+	for(i=0;i<f->dimensions;i++)
+		sum += typesize(f->dimlimit[i]);
 	return(sum);
 }
 
@@ -282,10 +289,12 @@ void endscope(int type)
 	Symbol *s;
 
 	if ( debug) printf("endscope");
-	conversion(type,fcn->symtype);
-        C_ret((arith) typestring(fcn->symtype));
-	/* generate portable EM code */
-	C_end( (arith)fcnsize() );
+	if (fcn) {
+		conversion(type,fcn->symtype);
+		C_ret((arith) typestring(fcn->symtype));
+		/* generate portable EM code */
+		C_end( (arith)fcnsize(fcn) );
+	}
 	s= firstsym;
 
 	while (s)
@@ -306,9 +315,15 @@ void dclparm(Symbol *s)
 {
 	int size=0;
 
+	if (!s || !fcn)
+		return;
 	if ( s->symtype== DEFAULTTYPE)
 		s->symtype= DOUBLETYPE;
 	s->isparam=1;
+	if (fcn->dimensions >= MAXDIMENSIONS) {
+		error("too many parameters");
+		return;
+	}
 	fcn->dimlimit[fcn->dimensions]= s->symtype;
 	fcn->dimensions++;
 	s->symalias= -fcn->dimensions;
@@ -326,13 +341,20 @@ int	fcnindex= -1;
 
 int fcncall(Symbol *s)
 {
-	if ( !s->isfunction)
+	if ( !s || !s->isfunction) {
 		error("Function not declared");
-	else{
-		fcn= s;
-		fcnindex++;
-		fcntable[fcnindex]=s;
+		if (fcnindex < MAXNESTING - 1) {
+			fcnindex++;
+			fcntable[fcnindex] = 0;
+		}
+		return s ? s->symtype : DOUBLETYPE;
 	}
+	if (fcnindex >= MAXNESTING - 1) {
+		error("too many nested function calls");
+		return s->symtype;
+	}
+	fcnindex++;
+	fcntable[fcnindex] = s;
 	return(s->symtype);
 }
 
@@ -341,21 +363,27 @@ int fcncall(Symbol *s)
 int fcnend(int parmcount)
 {
 	int type;
+	Symbol *cf;
 	static char concatbuf[50]; /* NEW */
 
+	if (fcnindex < 0)
+		return DOUBLETYPE;
+	cf = fcntable[fcnindex];
+	if (!cf) {
+		fcnindex--;
+		return DOUBLETYPE;
+	}
 	/* check number of arguments */
-	if ( parmcount <fcn->dimensions)
+	if ( parmcount <cf->dimensions)
 		error("not enough parameters");
-	if ( parmcount >fcn->dimensions)
+	if ( parmcount >cf->dimensions)
 		error("too many parameters");
-	(void) sprintf(concatbuf,"_%s",fcn->symname);
+	(void) snprintf(concatbuf, sizeof(concatbuf), "_%s", cf->symname);
 	C_cal(concatbuf);
-	C_asp((arith)fcnsize());
-        C_lfr((arith) typestring(fcn->symtype));
-	type= fcn->symtype;
+	C_asp((arith)fcnsize(cf));
+        C_lfr((arith) typestring(cf->symtype));
+	type= cf->symtype;
 	fcnindex--;
-	if ( fcnindex>=0)
-		fcn= fcntable[fcnindex];
 	return(type);
 }
 
@@ -363,9 +391,17 @@ int fcnend(int parmcount)
 
 void callparm(int ind,int type)
 {
-	if ( fcnindex<0) error("unexpected parameter");
-	if ( ind >= fcn->dimensions)
+	Symbol *cf;
+
+	if ( fcnindex < 0) {
+		error("unexpected parameter");
+		return;
+	}
+	cf = fcntable[fcnindex];
+	if (!cf)
+		return;
+	if ( ind >= cf->dimensions)
 		error("too many parameters");
 	else 
-		conversion(type,fcn->dimlimit[ind]);
+		conversion(type,cf->dimlimit[ind]);
 }

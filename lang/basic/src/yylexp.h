@@ -18,6 +18,10 @@ int t;
 	else {
 		t = toknum;
 		toknum = 0;
+		yylval = aside_yylval;
+		ival = aside_ival;
+		dval = aside_dval;
+		sval = aside_sval;
 		return(t);
 	}
 }
