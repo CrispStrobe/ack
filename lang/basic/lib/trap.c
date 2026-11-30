@@ -9,6 +9,9 @@
 #ifndef ACKCONF_WANT_RUNTIME_ERROR_TEXT
 #define ACKCONF_WANT_RUNTIME_ERROR_TEXT 1
 #endif
+#ifndef ACKCONF_BASIC_EM_TRAPS
+#define ACKCONF_BASIC_EM_TRAPS 0
+#endif
 
 #ifndef NSIG
 #define NSIG _NSIG
@@ -41,13 +44,51 @@ void _trpfatal(int i)
 	_trap();
 }
 
+#if ACKCONF_BASIC_EM_TRAPS
+/* On the bare-metal EM monitor, _ini_trp always installs the same handler
+ * for every C signal. Dispatch the monitor's fixed trap-to-signal mapping
+ * directly rather than reserve a generic 16-handler table. Unmapped traps
+ * still fall through _setsig to the previously installed EM handler.
+ * This is the same mapping as plat/em/libsys/signal.c, not a new trap ABI. */
+#include <em_abs.h>
+extern void _setsig(int (*handler)(int));
+
+static int monitor_trap(int trapno)
+{
+	int signo;
+	/* An EM case table would itself consume scarce xdata. These fixed tests
+	 * preserve the mapping without a table in program data. */
+	if (trapno == EFOVFL || trapno == EFUNFL || trapno == EFDIVZ || trapno == EFUND)
+		signo = SIGFPE;
+	else if (trapno == ESTACK || trapno == EHEAP || trapno == EMEMFLT)
+		signo = SIGSEGV;
+	else if (trapno == EBADPTR)
+		signo = SIGBUS;
+	else if (trapno == EBADMON)
+		signo = SIGSYS;
+	else
+		return 0;
+	_trpfatal(signo);
+	return 1;
+}
+#endif
+
 void _ini_trp(void)
 {
 	/* initialize trap routines */
+#if ACKCONF_BASIC_EM_TRAPS
+	static int initialized;
+	if (!initialized)
+	{
+		initialized = 1;
+		_setsig(monitor_trap);
+	}
+#else
 	int i;
 
 	for (i = 0; i < NSIG; i++)
 		signal(i, _trpfatal);
+#endif
 }
 
 void _settrap(int nr)

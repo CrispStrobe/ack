@@ -47,15 +47,17 @@ def main():
     (output/'pc.h').write_text('#include "pc_err.h"\n#define MAGIC 0252\n')
     (output/'libm2.h').write_text('/* OS and EM hooks supplied by host.c. */\n')
     rows = []
-    configurations = [(runtime,text,1) for runtime in (1,2,3) for text in (0,1)]
-    configurations += [(runtime,0,0) for runtime in (1,2)]
-    for runtime,text,context in configurations:
-            name = f'runtime-{runtime}-text-{text}-context-{context}' 
+    configurations = [(runtime,text,1,0) for runtime in (1,2,3) for text in (0,1)]
+    configurations += [(runtime,0,0,0) for runtime in (1,2)]
+    configurations += [(3,0,1,1)]
+    for runtime,text,context,monitor in configurations:
+            name = f'runtime-{runtime}-text-{text}-context-{context}-monitor-{monitor}' 
             command = [args.cc,'-std=c99','-O1','-g','-fno-builtin',
                 '-fsanitize=undefined','-fno-sanitize-recover=all',
                 '-I',str(output),f'-DRUNTIME={runtime}',
                 f'-DACKCONF_WANT_RUNTIME_ERROR_TEXT={text}',
                 f'-DACKCONF_WANT_RUNTIME_SOURCE_CONTEXT={context}',
+                f'-DACKCONF_BASIC_EM_TRAPS={monitor}',
                 '-D__em22=1','-o',str(output/name),str(output/'host.c')]
             compiled = subprocess.run(command,capture_output=True,text=True,timeout=60)
             row = {'name':name,'compileCommand':command,'compileExitCode':compiled.returncode,

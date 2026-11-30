@@ -28,6 +28,10 @@
  * Do not interpret ordinary xdata at addresses 0/4 as source metadata. */
 #define ACKCONF_WANT_RUNTIME_SOURCE_CONTEXT 0
 
+/* BASIC owns every monitor signal handler; use its equivalent direct EM
+ * dispatch without an otherwise redundant generic C signal table. */
+#define ACKCONF_BASIC_EM_TRAPS 1
+
 /* Modula-2 Streams buffers (three are static: input, output, error). */
 #define ACKCONF_M2_BUFSIZ 64
 

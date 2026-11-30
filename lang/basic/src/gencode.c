@@ -670,13 +670,9 @@ void wend(void)
 /* generate code for the final version */
 void prologcode(void)
 {
-	/* generate the EM prolog code */
+	/* Generate only the runtime storage that emitted code references.
+	 * The historical dummy2 and runtime tronoff slots were never read. */
 	C_df_dnam("fltnull");
-	C_con_cst((arith)0);
-	C_con_cst((arith)0);
-	C_con_cst((arith)0);
-	C_con_cst((arith)0);
-	C_df_dnam("dummy2");
 	C_con_cst((arith)0);
 	C_con_cst((arith)0);
 	C_con_cst((arith)0);
@@ -684,8 +680,6 @@ void prologcode(void)
 	/* NEW variable we make */
 	C_df_dnam("dummy3");
 	C_bss_dnam((arith)BEMPTRSIZE,"dummy3",(arith)0,0);
-	C_df_dnam("tronoff");
-	C_con_cst((arith)0);
 	C_df_dnam("dummy1");
 	C_con_cst((arith)0);
 	C_con_cst((arith)0);

@@ -172,6 +172,9 @@ int main(void)
     return failed != 0;
 }
 #elif RUNTIME == 3
+static int (*monitor_handler)(int);
+static int monitor_installs;
+void _setsig(int (*handler)(int)) { monitor_handler=handler; monitor_installs++; }
 static int capture_printf(const char* format, ...)
 {
     char text[1024];
@@ -215,6 +218,28 @@ int main(void)
     reset(); _erlsym=INT_MIN; run(INT_MIN,0);
     snprintf(expected,sizeof(expected),"LINE %d:ERROR %d\n",INT_MIN,INT_MIN);
     check("signed minima",expected,-1);
+#endif
+#if ACKCONF_BASIC_EM_TRAPS
+    {
+        static const int traps[]={4,5,7,9,16,17,21,22,25};
+        int signals[]={SIGFPE,SIGFPE,SIGFPE,SIGFPE,SIGSEGV,SIGSEGV,SIGSEGV,SIGBUS,SIGSYS};
+        size_t i;
+        _ini_trp(); _ini_trp();
+        if (monitor_installs!=1 || !monitor_handler) failed++;
+        for (i=0;i<sizeof(traps)/sizeof(traps[0]);i++)
+        {
+            reset(); _erlsym=0; _trpline=0;
+            if (!setjmp(stopped)) monitor_handler(traps[i]);
+            snprintf(expected,sizeof(expected),"LINE 0: FATAL ERROR: trap %d\n",signals[i]);
+            check("monitor trap mapping",expected,-1);
+        }
+        reset();
+        if (monitor_handler(0)!=0 || monitor_handler(128)!=0 || used) failed++;
+        _trpline=17;
+        i=setjmp(trpbuf);
+        if (!i) monitor_handler(4);
+        if (i!=17 || _trpline!=0 || _errsym!=SIGFPE || monitor_installs!=1 || used) failed++;
+    }
 #endif
     printf("BASIC diagnostics: %d checks, %d failures\n",checks,failed);
     return failed != 0;

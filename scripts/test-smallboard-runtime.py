@@ -15,8 +15,11 @@ import subprocess
 
 ROOT = Path(__file__).resolve().parents[1]
 CASES = [
-    ('modula2', 'modula2-arithmetic.mod', '#91', '#90', 123),
-    ('modula2', 'modula2-arrays.mod', '#55', '#54', 125),
+    ('modula2', 'modula2-arithmetic.mod', '#91', '#90', 123, b''),
+    ('modula2', 'modula2-arrays.mod', '#55', '#54', 125, b''),
+    ('basic', 'basic-arithmetic.bas', '<>385', '<>384', 3, b''),
+    ('basic', 'basic-branches.bas', '<>4 THEN', '<>5 THEN', 5, b''),
+    ('basic', 'basic-onerror.bas', 'ERR<>3', 'ERR<>4', 5, b'LINE 0:ERROR 3\n'),
 ]
 
 def sha(data):
@@ -52,7 +55,7 @@ def main():
         'runnerSha256':sha(runner.read_bytes()),'compilerSha256':sha((staging/'bin/ack').read_bytes()),
         'harnessSha256':sha(Path(__file__).read_bytes()),'cases':[]}
     for target,part,limit in [('stc89',2,8192),('stc15w',3,8185)]:
-        for language,filename,original,replacement,trap in CASES:
+        for language,filename,original,replacement,trap,prefix in CASES:
             source=(ROOT/'tests/smallboard-runtime'/filename).read_text()
             if source.count(original)!=1: raise ValueError('negative-control replacement is not unique')
             for negative in (False,True):
@@ -77,7 +80,11 @@ def main():
                         row.update(imageBytes=len(decoded),limitBytes=limit,artifactSha256=sha(image.read_bytes()))
                         command=[str(runner),'-p',str(part),'-n','100000000',str(image)]
                         result=subprocess.run(command,input=b'',capture_output=True,timeout=30)
-                        expected=(f': error number {trap}\n'.encode()+bytes([trap+1])) if negative else b'\0'
+                        if negative:
+                            diagnostic=(f'LINE 0:ERROR {trap}\n'.encode()+b'\xff') if language=='basic' else (f': error number {trap}\n'.encode()+bytes([trap+1]))
+                            expected=prefix+diagnostic
+                        else:
+                            expected=prefix+b'\0' 
                         row.update(runCommand=command,exitCode=result.returncode,stdoutHex=result.stdout.hex(),
                             expectedHex=expected.hex(),runStderr=result.stderr.decode(errors='replace'),
                             passed=result.returncode==0 and result.stdout==expected and len(decoded)<=limit)
