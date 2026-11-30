@@ -927,6 +927,10 @@ PATTERNS
 		emit "nop"
 		cost 30;
 
+	out:(float)reg = FROMSD.F(in:(double)reg)
+		emit "cvt.s.d %out, %in"
+		cost 4;
+
 	out:(int)reg = FROMSD.I(in:(double)reg)
         emit "trunc.w.d f30, %in"
         emit "mfc1 %out, f30"
@@ -978,6 +982,10 @@ PATTERNS
 	out:(float)reg = FROMSI.F(in:intregorzero)
 		emit "mtc1 %in, %out" /* mtc1 has reversed parameters */
 		emit "cvt.s.w %out, %out"
+		cost 4;
+
+	out:(double)reg = FROMSF.D(in:(float)reg)
+		emit "cvt.d.s %out, %in"
 		cost 4;
 
 	out:(int)reg = FROMSF.I(in:(float)reg)
