@@ -366,13 +366,31 @@ static void flush_loc(void)
 #define LEAFSIZE 16
 static int leaf;     /* the current procedure keeps its locals at LEAF */
 static arith leafn;  /* its locals size */
+static arith leafa;  /* its argument bytes, copied after the locals */
+#define LEAFSP (LEAF + (int)(leafn + leafa)) /* EM SP at entry, 2 bytes */
 
 static int leaf_local(struct e_instr* p)
 {
 	int a;
 
-	if (!leaf || p->em_argtype != cst_ptyp || p->em_cst >= 0)
+	if (leaf && p->em_opcode == op_ret)
+	{
+		/* No frame: restore the EM SP of the entry, return. */
+		if (p->em_cst == 2)
+		{
+			if (!held)
+				printf("\tlcall .pop16\n");
+			printf("\tmov 0x%02x,r6\n\tmov 0x%02x,r7\n", FRA, FRA + 1);
+		}
+		else
+			flush_held(); /* ret 0: drop nothing held */
+		held = 0;
+		printf("\tmov 0x08,0x%02x\n\tmov 0x09,0x%02x\n\tret\n", LEAFSP, LEAFSP + 1);
+		return 1;
+	}
+	if (!leaf || p->em_argtype != cst_ptyp)
 		return 0;
+	/* locals (n < 0) then arguments (n >= 0) */
 	a = LEAF + (int)(p->em_cst + leafn);
 	switch (p->em_opcode)
 	{
@@ -691,8 +709,17 @@ static void pseudo(struct e_instr* p)
 			hasnloc = p->em_nlocals != -1;
 			if (leaf)
 			{
+				/* No frame: the arguments (at the EM SP) are copied
+				 * after the locals, and the SP is kept for ret. */
+				int i;
 				hasnloc = 1;
-				dptr_cst(0); /* the locals are in idata */
+				printf("\tmov 0x%02x,0x08\n\tmov 0x%02x,0x09\n", LEAFSP, LEAFSP + 1);
+				if (leafa)
+					printf("\tmov 0x82,0x08\n\tmov 0x83,0x09\n"); /* DPTR := EM SP */
+				for (i = 0; i < leafa; i++)
+					printf("\tmovx a,@dptr\n\tmov 0x%02x,a\n%s",
+					    LEAF + (int)leafn + i, i + 1 < leafa ? "\tinc dptr\n" : "");
+				break;
 			}
 			else if (hasnloc)
 				dptr_cst(p->em_nlocals);
@@ -761,7 +788,9 @@ static int is_leaf(arith nlocals)
 {
 	size_t i;
 
-	if (nlocals <= 0 || nlocals > LEAFSIZE)
+	arith args = 0;
+
+	if (nlocals < 0)
 		return 0;
 	for (i = 1; i < nbody; i++)
 	{
@@ -774,14 +803,25 @@ static int is_leaf(arith nlocals)
 			case op_lpb: case op_dch: case op_lor: case op_str: case op_gto:
 			case op_lil: case op_sil: case op_ldl: case op_sdl:
 				return 0;
-			case op_lol: case op_stl:
-				/* a 2-byte local must lie wholly in the block */
-				if (p->em_argtype == cst_ptyp && p->em_cst < 0 && p->em_cst + 2 > 0)
+			case op_ret:
+				if (p->em_argtype != cst_ptyp || (p->em_cst != 0 && p->em_cst != 2))
 					return 0;
+				break;
+			case op_lol: case op_stl: case op_inl: case op_del: case op_zrl:
+				if (p->em_argtype != cst_ptyp)
+					return 0;
+				/* a 2-byte local must lie wholly in the block */
+				if (p->em_cst < 0 && p->em_cst + 2 > 0)
+					return 0;
+				if (p->em_cst >= 0 && p->em_cst + 2 > args)
+					args = p->em_cst + 2;
 				break;
 		}
 	}
+	if (nlocals + args + 2 > LEAFSIZE)
+		return 0;
 	leafn = nlocals;
+	leafa = args;
 	return 1;
 }
 

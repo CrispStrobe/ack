@@ -381,9 +381,19 @@ The main route. Split into small, separately reviewable steps.
   as blink's delay runs 3.2x faster (its default DELAY is recalibrated
   for 0.5 s); the sweep, whose tests are mostly not leaves, moves to
   cycles 4.31x and size 3.05x SDCC's (.isave now saves 16 more bytes).
-  Next: argument passing and the frame (.push16 for arguments, .pro and
-  .unwind are now the bulk of what is left in call-heavy code), and a
-  dedicated .loi2 that can take part in the held top of stack.
+  Fourth round, frameless leaves: a leaf copies its arguments from the
+  EM stack into the idata block after its locals and keeps the entry SP
+  there; it builds no frame (no .pro, no .unwind), its arguments are MOVs
+  like its locals, and ret restores the SP and returns. Limits: locals,
+  arguments and the saved SP within 16 bytes; ret of 0 or 2 bytes. Sweep:
+  cycles 4.27x, size 3.07x SDCC's.
+  Found: on the 256-byte parts core/calloc used to stop with a stack
+  overflow; with less stack it now reaches calloc(1, 1), which fails for
+  lack of heap, and malloc then hangs on the exhausted heap. Skipped on
+  those parts in CI; the hang is to be looked at.
+  Next: passing arguments in registers needs caller and callee to agree
+  (a calling-convention change across every language runtime), and a
+  dedicated .loi2 for the held top of stack.
 - **M3.10 Floating point**: separate, after integer qualification. DoD: own
   fixtures; until then floats are documented as unsupported.
 
