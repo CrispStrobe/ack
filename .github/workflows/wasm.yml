@@ -82,6 +82,8 @@ jobs:
         run: python3 -m zipfile -e .obj/wasm/ack-wasm-cpm.zip .obj/wasm/extracted
       - name: Check CP/M console closure and failed file operations
         run: python3 scripts/test-cpm-files.py
+      - name: Check native optimizer binary library output
+        run: python3 scripts/test-em-opt-binary.py --staging .obj/wasm/native/staging --output .obj/wasm/em-opt-binary
       - name: Compare native, Node and browser artifacts and execute CP/M outputs
         run: python3 scripts/test-wasm.py --package .obj/wasm/extracted --browser
       - name: Qualify application embedding and artifact downloads in three browser engines
@@ -105,5 +107,6 @@ jobs:
             .obj/wasm/check/
             .obj/wasm/embedding/
             .obj/wasm/cpm-files/
+            .obj/wasm/em-opt-binary/
             .obj/wasm-build.log
           if-no-files-found: error

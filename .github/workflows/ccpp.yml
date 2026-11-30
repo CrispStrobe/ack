@@ -31,6 +31,15 @@ jobs:
       run: make
     - name: Check large archive member lists
       run: python3 tests/archiver/member-list.py --runner qemu-i386
+    - name: Check optimizer binary library output
+      run: python3 scripts/test-em-opt-binary.py --staging .obj/staging
+    - name: Preserve optimizer binary-output regression
+      if: always()
+      uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+      with:
+        name: ack-em-opt-binary-linux-${{ github.sha }}
+        path: .obj/em-opt-binary/
+        if-no-files-found: warn
     - name: i51 assembler against sdas8051
       run: >-
         python3 scripts/test-i51-as.py
@@ -144,6 +153,7 @@ jobs:
       run: |
         gmake
         python3 tests/archiver/member-list.py
+        python3 scripts/test-em-opt-binary.py --staging .obj/staging
         python3 scripts/test-native-numerics.py --require-long-bits=64 --arithmetic-only
         python3 scripts/test-decimal-conversion.py --require-long-bits=64
         python3 scripts/test-ieee-emission.py --require-long-bits=64
@@ -155,6 +165,13 @@ jobs:
         python3 tests/inttypes/check-printf-native.py --require-long-bits=64
         python3 scripts/test-host-subprocess.py
         python3 scripts/test-host-tempfiles.py --ack .obj/staging/bin/ack
+    - name: Preserve optimizer binary-output regression
+      if: always()
+      uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+      with:
+        name: ack-em-opt-binary-macos-${{ github.sha }}
+        path: .obj/em-opt-binary/
+        if-no-files-found: warn
 
   build-windows:
     if: ${{ github.event_name == 'workflow_dispatch' || (github.event_name == 'pull_request' && (contains(github.event.pull_request.labels.*.name, 'ci:full') || contains(github.event.pull_request.labels.*.name, 'ci:compiler')) && (github.event.action != 'labeled' || github.event.label.name == 'ci:full' || github.event.label.name == 'ci:compiler')) }}
@@ -189,6 +206,7 @@ jobs:
         python3 -m pip install --target .obj/python-deps libconf==2.0.1
         make LDFLAGS="-s -static" ack-setup.exe AB_SANDBOX=no
         python3 tests/archiver/member-list.py
+        python3 scripts/test-em-opt-binary.py --staging .obj/staging
         python3 scripts/test-native-numerics.py --no-sanitize --require-long-bits=32 --arithmetic-only
         python3 scripts/test-decimal-conversion.py --no-sanitize --require-long-bits=32
         python3 scripts/test-ieee-emission.py --no-sanitize --require-long-bits=32
@@ -199,6 +217,13 @@ jobs:
         python3 scripts/test-host-subprocess.py --no-sanitize
         python3 scripts/test-host-tempfiles.py --no-sanitize --ack .obj/staging/bin/ack
         python3 scripts/package-release.py --installer ack-setup.exe --host windows-x86_64
+    - name: Preserve optimizer binary-output regression
+      if: always()
+      uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+      with:
+        name: ack-em-opt-binary-windows-${{ github.sha }}
+        path: .obj/em-opt-binary/
+        if-no-files-found: warn
     - name: upload setup
       uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
       with:

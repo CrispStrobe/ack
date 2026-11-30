@@ -63,8 +63,8 @@ tabgen(name="tabgen", src="./char.tab")
 cprogram(
     name="cpp.ansi",
     srcs=(
-        glob("lang/cem/cpp.ansi/*.c")
-        + glob("lang/cem/cpp.ansi/*.h")
+        sorted(glob("lang/cem/cpp.ansi/*.c"))
+        + sorted(glob("lang/cem/cpp.ansi/*.h"))
         + strtargets
         + [".+llgen", ".+next-c", ".+symbol2str-c", ".+tabgen"]
     ),

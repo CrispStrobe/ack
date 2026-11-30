@@ -59,7 +59,9 @@ for f in ["./casestat.xc", "./tmpvar.xc"]:
 simplerule(
     name="next-c",
     ins=(
-        ["./make.next"] + glob("lang/pc/comp/*.xh") + glob("lang/pc/comp/*.xc")
+        ["./make.next"]
+        + sorted(glob("lang/pc/comp/*.xh"))
+        + sorted(glob("lang/pc/comp/*.xc"))
     ),
     outs=["=next.c"],
     commands=["sh $[ins] > $[outs]"],
@@ -81,8 +83,8 @@ tabgen(name="tabgen", src="./char.tab")
 cprogram(
     name="em_pc",
     srcs=(
-        glob("lang/pc/comp/*.c")
-        + glob("lang/pc/comp/*.h")
+        sorted(glob("lang/pc/comp/*.c"))
+        + sorted(glob("lang/pc/comp/*.h"))
         + [
             ".+parameters",
             ".+llgen",

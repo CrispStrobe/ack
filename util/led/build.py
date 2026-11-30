@@ -4,7 +4,7 @@ from glob import glob
 
 cprogram(
     name="led",
-    srcs=glob("util/led/*.c") + glob("util/led/*.h"),
+    srcs=sorted(glob("util/led/*.c")) + sorted(glob("util/led/*.h")),
     deps=[
         "h",
         "modules/src/data",
