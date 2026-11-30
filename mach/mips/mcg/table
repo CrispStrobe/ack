@@ -891,6 +891,12 @@ PATTERNS
 		emit "li %out, $value"
 		cost 4;
 
+    out:(long)reg = value:CONST.L
+        when specific_constant(%value, 0)
+        emit "li %out.0, 0"
+        emit "li %out.1, 0"
+        cost 8;
+
 
 
 /* FPU operations */
@@ -1021,6 +1027,12 @@ PATTERNS
         when specific_constant(%value, 0)
         emit "mtc1 zero, %out" /* mtc1 has reversed parameters */
         cost 4;
+
+    out:(double)reg = value:CONST.D
+        when specific_constant(%value, 0)
+        emit "mtc1 zero, %out" /* mtc1 has reversed parameters */
+        emit "mthc1 zero, %out" /* mtc1 has reversed parameters */
+        cost 8;
 
 /* vim: set sw=4 ts=4 expandtab : */
 
