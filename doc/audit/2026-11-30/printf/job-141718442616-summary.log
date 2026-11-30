@@ -1,0 +1,37 @@
+﻿2026-11-30T08:26:01.4871406Z Current runner version: '2.338.2'
+2026-11-30T08:26:01.4901033Z ##[group]Runner Image Provisioner
+2026-11-30T08:26:01.4901998Z Hosted Compute Agent
+2026-11-30T08:26:01.4902784Z Version: 20261111.635
+2026-11-30T08:26:01.4909677Z ##[group]Operating System
+2026-11-30T08:26:01.4910557Z Ubuntu
+2026-11-30T08:26:01.4911193Z 26.04.1
+2026-11-30T08:26:01.4911855Z LTS
+2026-11-30T08:26:01.4913249Z ##[group]Runner Image
+2026-11-30T08:26:01.4914098Z Image: ubuntu-26.04
+2026-11-30T08:26:01.4914788Z Version: 20261122.9.1
+2026-11-30T08:26:03.6841019Z [command]/usr/bin/git log -1 --format=%H
+2026-11-30T08:26:03.6868189Z 75d10f81cf90c8d8f3f6ddb169fb637bc008645e
+2026-11-30T08:26:13.4303609Z Ran 7 tests in 1.006s
+2026-11-30T08:26:15.3439111Z Ran 7 tests in 1.858s
+2026-11-30T08:27:49.4647001Z msdos86/c: compile passed
+2026-11-30T08:27:49.4647389Z msdos86/pascal: compile passed
+2026-11-30T08:27:49.4647621Z msdos86/basic: compile passed
+2026-11-30T08:27:49.4647835Z msdos86/modula2: compile passed
+2026-11-30T08:27:49.4648057Z cpm/c: compile passed
+2026-11-30T08:27:49.4648248Z cpm/pascal: compile passed
+2026-11-30T08:27:49.4648639Z cpm/basic: compile passed
+2026-11-30T08:27:49.4648843Z cpm/modula2: compile passed
+2026-11-30T08:27:49.7225585Z msdos86/integer-for/unoptimized: compile passed
+2026-11-30T08:27:49.7226037Z msdos86/integer-for/optimized: compile passed
+2026-11-30T08:27:49.7226337Z msdos86/integer-for-overflow/unoptimized: compile passed
+2026-11-30T08:27:49.7226654Z msdos86/integer-for-overflow/optimized: compile passed
+2026-11-30T08:27:49.7226940Z msdos86/floating-for/unoptimized: compile passed
+2026-11-30T08:27:49.7227245Z msdos86/floating-for/optimized: compile passed
+2026-11-30T08:27:49.7227763Z cpm/integer-for/unoptimized: compile passed
+2026-11-30T08:27:49.7228022Z cpm/integer-for/optimized: compile passed
+2026-11-30T08:27:49.7228442Z cpm/integer-for-overflow/unoptimized: compile passed
+2026-11-30T08:27:49.7228747Z cpm/integer-for-overflow/optimized: compile passed
+2026-11-30T08:27:49.7229025Z cpm/floating-for/unoptimized: compile passed
+2026-11-30T08:27:49.7229284Z cpm/floating-for/optimized: compile passed
+2026-11-30T08:27:50.2771144Z SHA256 digest of uploaded artifact is 87e7bbccfc677427a6ae0d3cc307f341c7f3829e7c3c7963139a775afc936e8a
+2026-11-30T08:27:51.0954014Z SHA256 digest of uploaded artifact is fd4383efac00d3ac9d8f8920f7dbe4edd35dcef6e73ca716cc6b1b0254da3d61

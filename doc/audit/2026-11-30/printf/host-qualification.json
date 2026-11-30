@@ -1,0 +1,719 @@
+{
+  "schema": 1,
+  "recorded_at_utc": "2026-11-30T08:34:39.454023+00:00",
+  "candidate": "eb8c7e6686d8a16eb1bac75a5ed7ca06765d16cf",
+  "candidate_tree": "df664b900111b76a34002b490b119453b2875a22",
+  "pull_request": 28,
+  "verified_pr_merge_checkout": {
+    "sha": "75d10f81cf90c8d8f3f6ddb169fb637bc008645e",
+    "tree": "df664b900111b76a34002b490b119453b2875a22",
+    "parents": [
+      "126d56ecb2cf87861b05ce50e881b27622e0fb9c",
+      "eb8c7e6686d8a16eb1bac75a5ed7ca06765d16cf"
+    ]
+  },
+  "source_files": [
+    {
+      "path": "lang/cem/libcc.ansi/core/printf/doprnt.c",
+      "sha256": "123ed3252740a60bd827d03f8a740bdc726917f14ada9caedc8d0316dd2e5802",
+      "bytes": 9523
+    },
+    {
+      "path": "lang/cem/libcc.ansi/core/printf/icompute.c",
+      "sha256": "362f9da8d935111e60f978c8fbb5ef0de410db328c5f7b4f3d9994a9702b802c",
+      "bytes": 695
+    },
+    {
+      "path": "tests/inttypes/printf-fields.c",
+      "sha256": "63f46933bc058688389e2d8ba3d299fa4c48bb3f2b7de26c79687344aaa2ff7f",
+      "bytes": 9263
+    },
+    {
+      "path": "tests/inttypes/native-printf.c",
+      "sha256": "1a3708bff9f39b03dcea228c6f38164b2b28b4b0e330c8dd8dbd89775f2f3c8a",
+      "bytes": 2322
+    },
+    {
+      "path": "tests/inttypes/check-printf-native.py",
+      "sha256": "d9de40c20edb88f9ac3bc1fb7ff807c16fc807f7cd74a77cc8b215f20aac0448",
+      "bytes": 4461
+    },
+    {
+      "path": ".github/workflows/ccpp.yml",
+      "sha256": "5364cc44df27950bf490a80ec477842c9425bd388ffd8a07e3f07bf143fbf369",
+      "bytes": 7501
+    }
+  ],
+  "runs": [
+    {
+      "id": 46380521715,
+      "name": "C/C++ CI",
+      "event": "push",
+      "path": ".github/workflows/ccpp.yml",
+      "run_attempt": 1,
+      "head_sha": "eb8c7e6686d8a16eb1bac75a5ed7ca06765d16cf",
+      "head_branch": "codex/integer-printf-20261130",
+      "status": "completed",
+      "conclusion": "success",
+      "created_at": "2026-11-30T08:18:13Z",
+      "updated_at": "2026-11-30T08:30:35Z",
+      "html_url": "https://github.com/CrispStrobe/ack/actions/runs/46380521715"
+    },
+    {
+      "id": 46380591215,
+      "name": "C/C++ CI",
+      "event": "pull_request",
+      "path": ".github/workflows/ccpp.yml",
+      "run_attempt": 1,
+      "head_sha": "eb8c7e6686d8a16eb1bac75a5ed7ca06765d16cf",
+      "head_branch": "codex/integer-printf-20261130",
+      "status": "completed",
+      "conclusion": "success",
+      "created_at": "2026-11-30T08:18:42Z",
+      "updated_at": "2026-11-30T08:32:33Z",
+      "html_url": "https://github.com/CrispStrobe/ack/actions/runs/46380591215"
+    }
+  ],
+  "excluded_initial_pr_run": {
+    "id": 46380578746,
+    "status": "completed",
+    "conclusion": "skipped",
+    "reason": "Initial PR event preceded the ci:compiler label."
+  },
+  "active_jobs": [
+    {
+      "id": 141718373054,
+      "run_id": 46380521715,
+      "name": "build-linux",
+      "status": "completed",
+      "conclusion": "success",
+      "started_at": "2026-11-30T08:24:03Z",
+      "completed_at": "2026-11-30T08:30:35Z",
+      "runner_name": "GitHub Actions 1000523861",
+      "labels": [
+        "ubuntu-latest"
+      ],
+      "html_url": "https://github.com/CrispStrobe/ack/actions/runs/46380521715/job/141718373054",
+      "checkout_sha": "eb8c7e6686d8a16eb1bac75a5ed7ca06765d16cf",
+      "checkout_tree": "df664b900111b76a34002b490b119453b2875a22",
+      "checkout_tree_matches_candidate": true,
+      "runner_version": "Current runner version: '2.338.2'",
+      "operating_system": [
+        "Ubuntu",
+        "26.04.1",
+        "LTS"
+      ],
+      "runner_image": [
+        "Image: ubuntu-26.04",
+        "Version: 20261122.9.1",
+        "Included Software: https://github.com/actions/runner-images/blob/ubuntu26/20261122.9/images/ubuntu/Ubuntu2604-Readme.md",
+        "Image Release: https://github.com/actions/runner-images/releases/tag/ubuntu26%2F20261122.9"
+      ],
+      "log": {
+        "path": "job-141718373054.log",
+        "sha256": "c32fc655f299bae6d6fea8ea1bcf143a165e5806e2c6eadd9a8877ea57ae9f42",
+        "bytes": 1151407,
+        "encoding": "UTF-8 of decoded GitHub connector log text; any leading BOM preserved"
+      },
+      "formatter_native": {
+        "abis": [
+          {
+            "int_bytes": 4,
+            "long_bytes": 8,
+            "pointer_bytes": 8
+          },
+          {
+            "int_bytes": 4,
+            "long_bytes": 4,
+            "pointer_bytes": 4
+          }
+        ],
+        "configurations": [
+          {
+            "abi": {
+              "int_bytes": 4,
+              "long_bytes": 8,
+              "pointer_bytes": 8
+            },
+            "long_long_bytes": 8,
+            "stdio_float_enabled": false,
+            "compiler_abi_switch": "-m64",
+            "sanitizers": [
+              "address",
+              "undefined"
+            ],
+            "sanitizer_recovery_disabled": true,
+            "compile_log_line": 11127,
+            "checks_passed": 339,
+            "result_log_line": 11129
+          },
+          {
+            "abi": {
+              "int_bytes": 4,
+              "long_bytes": 8,
+              "pointer_bytes": 8
+            },
+            "long_long_bytes": 8,
+            "stdio_float_enabled": true,
+            "compiler_abi_switch": "-m64",
+            "sanitizers": [
+              "address",
+              "undefined"
+            ],
+            "sanitizer_recovery_disabled": true,
+            "compile_log_line": 11130,
+            "checks_passed": 339,
+            "result_log_line": 11132
+          },
+          {
+            "abi": {
+              "int_bytes": 4,
+              "long_bytes": 8,
+              "pointer_bytes": 8
+            },
+            "long_long_bytes": 0,
+            "stdio_float_enabled": false,
+            "compiler_abi_switch": "-m64",
+            "sanitizers": [
+              "address",
+              "undefined"
+            ],
+            "sanitizer_recovery_disabled": true,
+            "compile_log_line": 11133,
+            "checks_passed": 290,
+            "result_log_line": 11135
+          },
+          {
+            "abi": {
+              "int_bytes": 4,
+              "long_bytes": 8,
+              "pointer_bytes": 8
+            },
+            "long_long_bytes": 0,
+            "stdio_float_enabled": true,
+            "compiler_abi_switch": "-m64",
+            "sanitizers": [
+              "address",
+              "undefined"
+            ],
+            "sanitizer_recovery_disabled": true,
+            "compile_log_line": 11136,
+            "checks_passed": 290,
+            "result_log_line": 11138
+          },
+          {
+            "abi": {
+              "int_bytes": 4,
+              "long_bytes": 4,
+              "pointer_bytes": 4
+            },
+            "long_long_bytes": 8,
+            "stdio_float_enabled": false,
+            "compiler_abi_switch": "-m32",
+            "sanitizers": [
+              "address",
+              "undefined"
+            ],
+            "sanitizer_recovery_disabled": true,
+            "compile_log_line": 11143,
+            "checks_passed": 339,
+            "result_log_line": 11145
+          },
+          {
+            "abi": {
+              "int_bytes": 4,
+              "long_bytes": 4,
+              "pointer_bytes": 4
+            },
+            "long_long_bytes": 8,
+            "stdio_float_enabled": true,
+            "compiler_abi_switch": "-m32",
+            "sanitizers": [
+              "address",
+              "undefined"
+            ],
+            "sanitizer_recovery_disabled": true,
+            "compile_log_line": 11146,
+            "checks_passed": 339,
+            "result_log_line": 11148
+          },
+          {
+            "abi": {
+              "int_bytes": 4,
+              "long_bytes": 4,
+              "pointer_bytes": 4
+            },
+            "long_long_bytes": 0,
+            "stdio_float_enabled": false,
+            "compiler_abi_switch": "-m32",
+            "sanitizers": [
+              "address",
+              "undefined"
+            ],
+            "sanitizer_recovery_disabled": true,
+            "compile_log_line": 11149,
+            "checks_passed": 290,
+            "result_log_line": 11151
+          },
+          {
+            "abi": {
+              "int_bytes": 4,
+              "long_bytes": 4,
+              "pointer_bytes": 4
+            },
+            "long_long_bytes": 0,
+            "stdio_float_enabled": true,
+            "compiler_abi_switch": "-m32",
+            "sanitizers": [
+              "address",
+              "undefined"
+            ],
+            "sanitizer_recovery_disabled": true,
+            "compile_log_line": 11152,
+            "checks_passed": 290,
+            "result_log_line": 11154
+          }
+        ],
+        "successful_runner_invocations": 2,
+        "checks_passed": 2516
+      },
+      "scanner_check_counts": [
+        1324,
+        1324,
+        1288,
+        1288,
+        1324,
+        1324,
+        1288,
+        1288
+      ],
+      "observed_key_assertions": [
+        "24 schema checks passed",
+        "100 reader initialization checks passed",
+        "ACK integer conversion boundaries: PASS (native algorithms, UBSan)",
+        "ACK native floating arithmetic: PASS (UBSan)",
+        "ACK native printf integer algorithm: PASS (five checks, UBSan)",
+        "ACK native floating arithmetic: PASS (UBSan)",
+        "Decimal exact oracle: 4771 cases passed (64-bit long, UBSan)",
+        "Decimal allocation controls: 4 passed",
+        "EM decimal allocation controls: 2 passed",
+        "Decimal exact oracle: 4771 cases passed (32-bit long, UBSan)",
+        "Decimal allocation controls: 4 passed",
+        "EM decimal allocation controls: 2 passed",
+        "IEEE emission: 429 checks passed (8 byte orders, malformed input, unsupported formats) (UBSan)",
+        "IEEE emission: 429 checks passed (8 byte orders, malformed input, unsupported formats) (UBSan)",
+        "EM IEEE transport: 12 value/width cases, binary/label/signed/integer round trips, 7 malformed controls passed",
+        "Assembler IEEE transport: 94 checks passed (i386, m68k, MIPS objects; MCG transport; malformed operands)",
+        "Modula-2 special-value recovery: six frontend checks passed on linux386",
+        "Modula-2 special-value recovery: six frontend checks passed on linux68k",
+        "ACK integer header configurations and native scanf checks passed",
+        "ACK integer header configurations and native scanf checks passed",
+        "9 err/warn native checks passed (UBSan; errno injection)",
+        "ACK native subprocesses: PASS (24 argument cases, 7 executable paths, streams, exit status, missing program)",
+        "Windows launcher algorithm: PASS (24 CRT reference cases; four status controls; .exe selection)",
+        "ACK host temporary files: PASS (25 checks, UBSan)",
+        "ACK driver: PASS (default/-O6 link; missing/non-directory failures)",
+        "Relocation: 32 linked programs; 16 output-checked executions; original staging hidden."
+      ],
+      "steps": [
+        {
+          "name": "Set up job",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 1
+        },
+        {
+          "name": "Run actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 2
+        },
+        {
+          "name": "apt",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 3
+        },
+        {
+          "name": "Python build dependencies",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 4
+        },
+        {
+          "name": "make",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 5
+        },
+        {
+          "name": "Description schema tests",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 6
+        },
+        {
+          "name": "Description reader tests",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 7
+        },
+        {
+          "name": "Check integer parsing algorithms",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 8
+        },
+        {
+          "name": "Check numeric algorithms and formatted I/O bounds",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 9
+        },
+        {
+          "name": "Check temporary-file failures and compiler callers",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 10
+        },
+        {
+          "name": "Package the Linux compiler",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 11
+        },
+        {
+          "name": "Qualify the extracted Linux package",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 12
+        },
+        {
+          "name": "Upload package qualification diagnostics",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 13
+        },
+        {
+          "name": "Upload Linux compiler and source manifest",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 14
+        },
+        {
+          "name": "Post Run actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 28
+        },
+        {
+          "name": "Complete job",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 29
+        }
+      ]
+    },
+    {
+      "id": 141718483466,
+      "run_id": 46380591215,
+      "name": "build-macos",
+      "status": "completed",
+      "conclusion": "success",
+      "started_at": "2026-11-30T08:28:16Z",
+      "completed_at": "2026-11-30T08:31:41Z",
+      "runner_name": "GitHub Actions 1000523881",
+      "labels": [
+        "macos-latest"
+      ],
+      "html_url": "https://github.com/CrispStrobe/ack/actions/runs/46380591215/job/141718483466",
+      "checkout_sha": "75d10f81cf90c8d8f3f6ddb169fb637bc008645e",
+      "checkout_tree": "df664b900111b76a34002b490b119453b2875a22",
+      "checkout_tree_matches_candidate": true,
+      "runner_version": "Current runner version: '2.338.2'",
+      "operating_system": [
+        "macOS",
+        "26.7.2",
+        "25G332"
+      ],
+      "runner_image": [
+        "Image: macos-26-arm64",
+        "Version: 20261123.0526.1",
+        "Included Software: https://github.com/actions/runner-images/blob/macos-26-arm64/20261123.0526/images/macos/macos-26-arm64-Readme.md",
+        "Image Release: https://github.com/actions/runner-images/releases/tag/macos-26-arm64%2F20261123.0526"
+      ],
+      "log": {
+        "path": "job-141718483466.log",
+        "sha256": "9732f7a7c0de65bce673f86dcef1f4a09b5f71e3c7580054796e8728616f2aa5",
+        "bytes": 1201897,
+        "encoding": "UTF-8 of decoded GitHub connector log text; any leading BOM preserved"
+      },
+      "formatter_native": {
+        "abis": [
+          {
+            "int_bytes": 4,
+            "long_bytes": 8,
+            "pointer_bytes": 8
+          }
+        ],
+        "configurations": [
+          {
+            "abi": {
+              "int_bytes": 4,
+              "long_bytes": 8,
+              "pointer_bytes": 8
+            },
+            "long_long_bytes": 8,
+            "stdio_float_enabled": false,
+            "compiler_abi_switch": null,
+            "sanitizers": [
+              "address",
+              "undefined"
+            ],
+            "sanitizer_recovery_disabled": true,
+            "compile_log_line": 11620,
+            "checks_passed": 339,
+            "result_log_line": 11635
+          },
+          {
+            "abi": {
+              "int_bytes": 4,
+              "long_bytes": 8,
+              "pointer_bytes": 8
+            },
+            "long_long_bytes": 8,
+            "stdio_float_enabled": true,
+            "compiler_abi_switch": null,
+            "sanitizers": [
+              "address",
+              "undefined"
+            ],
+            "sanitizer_recovery_disabled": true,
+            "compile_log_line": 11636,
+            "checks_passed": 339,
+            "result_log_line": 11651
+          },
+          {
+            "abi": {
+              "int_bytes": 4,
+              "long_bytes": 8,
+              "pointer_bytes": 8
+            },
+            "long_long_bytes": 0,
+            "stdio_float_enabled": false,
+            "compiler_abi_switch": null,
+            "sanitizers": [
+              "address",
+              "undefined"
+            ],
+            "sanitizer_recovery_disabled": true,
+            "compile_log_line": 11652,
+            "checks_passed": 290,
+            "result_log_line": 11667
+          },
+          {
+            "abi": {
+              "int_bytes": 4,
+              "long_bytes": 8,
+              "pointer_bytes": 8
+            },
+            "long_long_bytes": 0,
+            "stdio_float_enabled": true,
+            "compiler_abi_switch": null,
+            "sanitizers": [
+              "address",
+              "undefined"
+            ],
+            "sanitizer_recovery_disabled": true,
+            "compile_log_line": 11668,
+            "checks_passed": 290,
+            "result_log_line": 11683
+          }
+        ],
+        "successful_runner_invocations": 1,
+        "checks_passed": 1258
+      },
+      "scanner_check_counts": [
+        1324,
+        1324,
+        1288,
+        1288
+      ],
+      "observed_key_assertions": [
+        "ACK native floating arithmetic: PASS (UBSan)",
+        "Decimal exact oracle: 4771 cases passed (64-bit long, UBSan)",
+        "Decimal allocation controls: 4 passed",
+        "EM decimal allocation controls: 2 passed",
+        "IEEE emission: 429 checks passed (8 byte orders, malformed input, unsupported formats) (UBSan)",
+        "EM IEEE transport: 12 value/width cases, binary/label/signed/integer round trips, 7 malformed controls passed",
+        "Assembler IEEE transport: 94 checks passed (i386, m68k, MIPS objects; MCG transport; malformed operands)",
+        "Modula-2 special-value recovery: six frontend checks passed on linux386",
+        "Modula-2 special-value recovery: six frontend checks passed on linux68k",
+        "ACK integer header configurations and native scanf checks passed",
+        "ACK native subprocesses: PASS (24 argument cases, 7 executable paths, streams, exit status, missing program)",
+        "Windows launcher algorithm: PASS (24 CRT reference cases; four status controls; .exe selection)",
+        "ACK host temporary files: PASS (23 checks, UBSan)",
+        "ACK driver: PASS (default/-O6 link; missing/non-directory failures)"
+      ],
+      "steps": [
+        {
+          "name": "Set up job",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 1
+        },
+        {
+          "name": "Run actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 2
+        },
+        {
+          "name": "brew",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 3
+        },
+        {
+          "name": "Python build dependencies",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 4
+        },
+        {
+          "name": "make",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 5
+        },
+        {
+          "name": "Post Run actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 10
+        },
+        {
+          "name": "Complete job",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 11
+        }
+      ]
+    },
+    {
+      "id": 141718483759,
+      "run_id": 46380591215,
+      "name": "build-windows",
+      "status": "completed",
+      "conclusion": "success",
+      "started_at": "2026-11-30T08:23:41Z",
+      "completed_at": "2026-11-30T08:32:32Z",
+      "runner_name": "GitHub Actions 1000523860",
+      "labels": [
+        "windows-latest"
+      ],
+      "html_url": "https://github.com/CrispStrobe/ack/actions/runs/46380591215/job/141718483759",
+      "checkout_sha": "75d10f81cf90c8d8f3f6ddb169fb637bc008645e",
+      "checkout_tree": "df664b900111b76a34002b490b119453b2875a22",
+      "checkout_tree_matches_candidate": true,
+      "runner_version": "Current runner version: '2.338.2'",
+      "operating_system": [
+        "Microsoft Windows Server 2025",
+        "10.0.26100",
+        "Datacenter"
+      ],
+      "runner_image": [
+        "Image: windows-2025-vs2026",
+        "Version: 20261123.321.1",
+        "Included Software: https://github.com/actions/runner-images/blob/win25-vs2026/20261123.321/images/windows/Windows2025-VS2026-Readme.md",
+        "Image Release: https://github.com/actions/runner-images/releases/tag/win25-vs2026%2F20261123.321"
+      ],
+      "log": {
+        "path": "job-141718483759.log",
+        "sha256": "ee0f981229e48640b6832aa390ad2200e4962d1d46d48473cfcd8df4dadc13a1",
+        "bytes": 833336,
+        "encoding": "UTF-8 of decoded GitHub connector log text; any leading BOM preserved"
+      },
+      "formatter_native": {
+        "abis": [],
+        "configurations": [],
+        "successful_runner_invocations": 0,
+        "checks_passed": 0
+      },
+      "scanner_check_counts": [],
+      "observed_key_assertions": [
+        "ACK native floating arithmetic: PASS (no sanitizer)",
+        "Decimal exact oracle: 4771 cases passed (32-bit long, no sanitizer)",
+        "Decimal allocation controls: 4 passed",
+        "EM decimal allocation controls: 2 passed",
+        "IEEE emission: 429 checks passed (8 byte orders, malformed input, unsupported formats) (no sanitizer)",
+        "EM IEEE transport: 12 value/width cases, binary/label/signed/integer round trips, 7 malformed controls passed",
+        "Assembler IEEE transport: 94 checks passed (i386, m68k, MIPS objects; MCG transport; malformed operands)",
+        "Modula-2 special-value recovery: six frontend checks passed on linux386",
+        "Modula-2 special-value recovery: six frontend checks passed on linux68k",
+        "ACK native subprocesses: PASS (24 argument cases, 4 executable paths, streams, exit status, missing program)",
+        "ACK host temporary files: PASS (21 checks, native)",
+        "ACK driver: PASS (default/-O6 link; missing/non-directory failures)"
+      ],
+      "steps": [
+        {
+          "name": "Set up job",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 1
+        },
+        {
+          "name": "Run msys2/setup-msys2@ec48f7c5447b3140e2b088413ae3a55687bccb6e",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 2
+        },
+        {
+          "name": "Run actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 3
+        },
+        {
+          "name": "build",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 4
+        },
+        {
+          "name": "upload setup",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 5
+        },
+        {
+          "name": "Post Run actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 10
+        },
+        {
+          "name": "Complete job",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 11
+        }
+      ],
+      "native_limitations": [
+        "The job does not invoke check-printf-native.py or check-native.py; no native Windows formatter/scanner pass is claimed.",
+        "Existing numerical probes verify a 32-bit native long on the UCRT64 host without sanitizers.",
+        "Installer creation and upload do not establish installer execution."
+      ]
+    }
+  ],
+  "successful_host_job_count": 3,
+  "formatter_native_check_total": 3774,
+  "scope_notes": [
+    "Host qualification only; target runtime, DOS/CP/M comparison, and independent downloaded-artifact verification are recorded separately.",
+    "Actual Linux LP64 and 32-bit processes, plus macOS ARM64, run all four long-long/floating-dispatch configurations under ASan and UBSan.",
+    "The pinned runner sets ASAN_OPTIONS=detect_leaks=0; leak checking is not claimed.",
+    "Float-enabled formatter configurations exercise integer dispatch only; the native adapter aborts if floating conversion is called.",
+    "Full retained job logs are hashed as UTF-8 bytes. Source checkout identities were read from the checkout commands and their trees matched the candidate.",
+    "No native Windows formatter/scanner execution, Windows installation, fresh DOS/CP/M guest execution, or release publication is established by these host jobs."
+  ]
+}

@@ -1,0 +1,228 @@
+{
+  "schema": "ack-printf-relocation-artifact-verification-v1",
+  "artifact": {
+    "id": 15359230723,
+    "name": "ack-package-check-eb8c7e6686d8a16eb1bac75a5ed7ca06765d16cf",
+    "size_in_bytes": 18400,
+    "url": "https://api.github.com/repos/CrispStrobe/ack/actions/artifacts/15359230723",
+    "archive_download_url": "https://api.github.com/repos/CrispStrobe/ack/actions/artifacts/15359230723/zip",
+    "expired": false,
+    "created_at": "2026-11-30T08:30:26Z",
+    "expires_at": "2027-02-28T08:18:14Z",
+    "updated_at": "2026-11-30T08:30:26Z",
+    "digest": "sha256:3eb672fd5a276e511b3e1f529b98e6e313536fc9435683393e901193adcef681",
+    "workflow_run": {
+      "id": 46380521715,
+      "repository_id": 1476300213,
+      "head_repository_id": 1476300213,
+      "head_branch": "codex/integer-printf-20261130",
+      "head_sha": "eb8c7e6686d8a16eb1bac75a5ed7ca06765d16cf"
+    }
+  },
+  "provider_zip_sha256": "3eb672fd5a276e511b3e1f529b98e6e313536fc9435683393e901193adcef681",
+  "provider_digest_verified": true,
+  "zip_crc_verified": true,
+  "summary_sha256": "c8b402fda06c068a2242fcc8a1c0795070e37846ec8de46a38396183a950540e",
+  "source_revision": "eb8c7e6686d8a16eb1bac75a5ed7ca06765d16cf",
+  "source_tree": "df664b900111b76a34002b490b119453b2875a22",
+  "links_verified": 32,
+  "executions_verified": 16,
+  "package_identity_verified": true,
+  "installation_identity_verified": true,
+  "fixture_hashes_verified": true,
+  "logs_verified": [
+    {
+      "name": "linux386-c-default-compile.json",
+      "sha256": "26737fe5e4087ae7c20c32773faeef9e36ee296a8f0f9ed1d54421dfa4759092"
+    },
+    {
+      "name": "linux386-c-default-execute.json",
+      "sha256": "328497d4a5bb139b3990674457570f08f77c1c285fea9cf344b2f1fc942b368f"
+    },
+    {
+      "name": "linux386-p-default-compile.json",
+      "sha256": "99c4592df205eea6517055158830dd75d53cdbcad1ff01451ae459d043319e83"
+    },
+    {
+      "name": "linux386-p-default-execute.json",
+      "sha256": "6554d55f0ffacf4a9c8a1f74fef72014d44b06c7bb51c5514f117e59c3d7c65c"
+    },
+    {
+      "name": "linux386-mod-default-compile.json",
+      "sha256": "5d0d2f9471ced07dbae838739d569b51d57060b5f283fe3747e07f7b6c723d75"
+    },
+    {
+      "name": "linux386-mod-default-execute.json",
+      "sha256": "1c70e612c8fe106a50bc4d5210cf804ab16d39e1621c335e4b3c8046e3816758"
+    },
+    {
+      "name": "linux386-bas-default-compile.json",
+      "sha256": "f2997e80ae90b686997ed99d56584acbc9fbcf13fe3724b90526b6240de5b2f3"
+    },
+    {
+      "name": "linux386-bas-default-execute.json",
+      "sha256": "63d940ec2b2fe40bfbd3e3cb719b9350d31effa1ec9f06d02f7e57ca669dbea5"
+    },
+    {
+      "name": "linux386-c-O6-compile.json",
+      "sha256": "ab3719ed2dbdb31aea1c7d3c6dbc5e35006beee076652463e7c8c21902babc97"
+    },
+    {
+      "name": "linux386-c-O6-execute.json",
+      "sha256": "2bef4d8ed0237b5f2aba38d261d209b44bca36cdaa1a7b445d55d3751adc22b6"
+    },
+    {
+      "name": "linux386-p-O6-compile.json",
+      "sha256": "a05fb3c4c5807a81d2c0fad805a95c855da09a13c30bea3c56957980ac5afc65"
+    },
+    {
+      "name": "linux386-p-O6-execute.json",
+      "sha256": "4f1b5966da07497270801bcf51cc11a5f13b2e27066918dfc8c004e884319754"
+    },
+    {
+      "name": "linux386-mod-O6-compile.json",
+      "sha256": "19b0a920652e9fc895f6c8253adee4bf0d097ed089b98fc542ec54ae7fc6cd71"
+    },
+    {
+      "name": "linux386-mod-O6-execute.json",
+      "sha256": "bee48a2792ca106b1574230ab23dcf16a71e9da772cae9c9a8216d4c9d4be22e"
+    },
+    {
+      "name": "linux386-bas-O6-compile.json",
+      "sha256": "a7070c42de4c6ed4de2fbe395153cfac807956b08f338aedf7d1391b002bca83"
+    },
+    {
+      "name": "linux386-bas-O6-execute.json",
+      "sha256": "1b3d59ea43a80751ac5246f27918bb3117019dee419ef33a7a1d1ca1e64f87c4"
+    },
+    {
+      "name": "linux68k-c-default-compile.json",
+      "sha256": "7deb73d6da8cd03de631bd24a5055676fd8018c66c1cc32784256dbccf854a09"
+    },
+    {
+      "name": "linux68k-c-default-execute.json",
+      "sha256": "4fcdf119eb61f602091adeeb23da8b174557a06d4b6a7e368f0344c429990f32"
+    },
+    {
+      "name": "linux68k-p-default-compile.json",
+      "sha256": "0b3bdf6933a61a4d891fbef9c3924f4124a10dc9b7b183df126d3e1a249460ca"
+    },
+    {
+      "name": "linux68k-p-default-execute.json",
+      "sha256": "a90a33c8c14472544ca72d2f70378c83d964c3b012c3cae7056bb805a6732eb9"
+    },
+    {
+      "name": "linux68k-mod-default-compile.json",
+      "sha256": "58e51a19b1704df0e71bfd2e26b524c1cfc3f6550fe3362baac96cffa2a7d2d0"
+    },
+    {
+      "name": "linux68k-mod-default-execute.json",
+      "sha256": "f69a64c75ad77a5d16a3012527c4d48a3ad0a9b74b3f176e9f0b74cc642aa0f1"
+    },
+    {
+      "name": "linux68k-bas-default-compile.json",
+      "sha256": "6f5ce09efa62b7897a6923d94f4a3f24db9c1640f314cdfc45899a68d414b88e"
+    },
+    {
+      "name": "linux68k-bas-default-execute.json",
+      "sha256": "00815b3435f4cf6c8c0264803212bb1258f46958781def3ad5ad098e8959ca2f"
+    },
+    {
+      "name": "linux68k-c-O6-compile.json",
+      "sha256": "13b87801b0ed9dae733975f77ec23178f5ddd1ecdfe139462bf5bcd7079f810c"
+    },
+    {
+      "name": "linux68k-c-O6-execute.json",
+      "sha256": "1bae035b222bb817a860fadc7d95eeba2bdb1358774b4c027f4a00b19c324de2"
+    },
+    {
+      "name": "linux68k-p-O6-compile.json",
+      "sha256": "fbbbc50a67667977de2180cf35d2660abad1bca20b32e25449c26d61210b9e1f"
+    },
+    {
+      "name": "linux68k-p-O6-execute.json",
+      "sha256": "61f9629108f21de94fe0589a97dbb93f18223805c4943592a848a5034cf9b4a2"
+    },
+    {
+      "name": "linux68k-mod-O6-compile.json",
+      "sha256": "7931c39582a9aeb64d254fa1d1037c416b4a18d129a2692899f0c7d34d87d1b1"
+    },
+    {
+      "name": "linux68k-mod-O6-execute.json",
+      "sha256": "752b202d465e8948c66b4db8795dccf3baee81589615c12089801acbfbf075f2"
+    },
+    {
+      "name": "linux68k-bas-O6-compile.json",
+      "sha256": "3ffac639c50ea2db3668cd73a654afeff655cb2d0a5bea229c1c2153a811578b"
+    },
+    {
+      "name": "linux68k-bas-O6-execute.json",
+      "sha256": "cbc1c7926ea7e05d205ffa62f2f34f3627f46aeb2dfacfa2d21ea304a6005a21"
+    },
+    {
+      "name": "msdos86-c-default-compile.json",
+      "sha256": "ca6d5ffcba8d1f497e2fe85366846cd1e21654b531d896379df256ca01621b46"
+    },
+    {
+      "name": "msdos86-p-default-compile.json",
+      "sha256": "0298f79a370407b59de7c4c94ea91be266db3428a8d6a3d826b05901aa1f19fa"
+    },
+    {
+      "name": "msdos86-mod-default-compile.json",
+      "sha256": "3c2395b33f7f35726471893ff43bfdd35e37849bdfce6c4494a5d04302e8a321"
+    },
+    {
+      "name": "msdos86-bas-default-compile.json",
+      "sha256": "427c8db5d0e0c640acc298ca12d6f1a84faf47537a8c18e7492564bc14c751dc"
+    },
+    {
+      "name": "msdos86-c-O6-compile.json",
+      "sha256": "bfd07bb2bed2e1d04bf614e618c5436338b2553f6ee116d1b9af433d984611ec"
+    },
+    {
+      "name": "msdos86-p-O6-compile.json",
+      "sha256": "53d428966d4d087f780300a5e867f34f6f9125241655454ccf64ff37ad12b91d"
+    },
+    {
+      "name": "msdos86-mod-O6-compile.json",
+      "sha256": "425ce45546383fae78bce14051c5dd6e3a737cba3e1a52f879070a6b2bd2808a"
+    },
+    {
+      "name": "msdos86-bas-O6-compile.json",
+      "sha256": "def92546d62959d2445b4373445429d86546845e9d154189e615ef4e3dc208ec"
+    },
+    {
+      "name": "cpm-c-default-compile.json",
+      "sha256": "5c5d2fa047230436359642c06f1fb4a85b17adf369d87863f6fadf77b25c2da4"
+    },
+    {
+      "name": "cpm-p-default-compile.json",
+      "sha256": "1dbda320aeb8ce425a8917f886b4ac06ee846a53f297e80592c6ad860fcfcc54"
+    },
+    {
+      "name": "cpm-mod-default-compile.json",
+      "sha256": "88d44539ad381d62d9f291e537b221e2afe8396af99170b2d58f87bfbd4e9b91"
+    },
+    {
+      "name": "cpm-bas-default-compile.json",
+      "sha256": "8b722de776c065cce6344f9ee9aefb863ff72ba40cb96faed8624b662343c8d8"
+    },
+    {
+      "name": "cpm-c-O6-compile.json",
+      "sha256": "bd2ef7b5462213d3b043768fa485dad83931020303f0493adeadb90377b1d028"
+    },
+    {
+      "name": "cpm-p-O6-compile.json",
+      "sha256": "42a9c16b306dd36c34fa004e764980c3c221bb8cd51b0541a4d13751a416ab2f"
+    },
+    {
+      "name": "cpm-mod-O6-compile.json",
+      "sha256": "8b8e09975d15fdd669a8b76f5c62bc50e85b83a5f93e721c9de6e5f779d77595"
+    },
+    {
+      "name": "cpm-bas-O6-compile.json",
+      "sha256": "099478b542e469793b4172f189220dd526ee7fc43f1521614579fb9346e276b8"
+    }
+  ],
+  "inspection": "Archived relocation receipt and 48 bounded command logs independently verified; execution took place in the Linux CI job."
+}
