@@ -5,7 +5,7 @@ Two small programs to take a platform to evidence level 5 (doc/I51-PLAN.md):
 on real silicon, with the result written down. Both are checked in the
 emulator in CI (scripts/i51-examples.py) before anyone flashes them.
 
-  blink.c   toggles P1.0 about every 0.5 s (DELAY=16000 at 11.0592 MHz)
+  blink.c   toggles P1.0 about every 0.5 s (DELAY=52000 at 11.0592 MHz; 3200 on 12T parts)
   hello.c   prints "hello from ACK on the 8051", then "tick 0", "tick 1",
             ... on UART1 at 9600 baud, 8N1
 

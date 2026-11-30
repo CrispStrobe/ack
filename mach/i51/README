@@ -30,7 +30,12 @@ Targets: STC12C5A60S2, STC15F2K60S2, STC89C52(RC), generic 8051/8052.
 
   Consequence: every EM load or store of local data is "DPTR := address;
   MOVX". This is slower than SDCC's overlaid idata model; I51-PLAN M3.8
-  measures by how much.
+  measures by how much. Exception (M3.9): a leaf procedure -- no calls,
+  no local's address taken, no other frame reached -- keeps up to 16
+  bytes of locals in idata 0x30..0x3F, which all leaves share (they never
+  nest) and .isave saves for interrupt handlers; such a local is one MOV.
+  An EM trap handler (sig) that is itself a leaf may overwrite the locals
+  of a leaf that trapped.
 
 3. Registers
 ------------
@@ -57,7 +62,8 @@ Targets: STC12C5A60S2, STC15F2K60S2, STC89C52(RC), generic 8051/8052.
     0x0e .fra (8)  function return area (EM `ret` / `lfr`)
     0x16 .ign (2)  ignored-trap mask; 0x18 .trp (2) trap handler
     0x20 .t   (16) runtime scratch
-    0x30 ...       hardware stack (return addresses)
+    0x30 .. 0x3F   locals of leaf procedures (section 2)
+    0x40 ...       hardware stack (return addresses)
 
   A call (EM `cal`):
     caller  pushes arguments on the EM stack, then LCALL.

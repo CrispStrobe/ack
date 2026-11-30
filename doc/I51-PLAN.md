@@ -373,10 +373,17 @@ The main route. Split into small, separately reviewable steps.
   of memory on main (a 512-byte BASIC buffer leaves the EM stack a few
   bytes short of the 32-byte gap above the heap); the parity check counts
   no-mem as a non-failure, so it went unnoticed.
-  Next: locals. They live in the frame in xdata, and every access is a
-  runtime call; SDCC keeps them in registers and internal RAM. Locals in
-  idata for leaf procedures, and inline code for the commonest loads and
-  stores where it is smaller, are where the remaining factor is.
+  Third round, locals in idata: the translator buffers each procedure;
+  a leaf (no calls, no local's address, no other frame, at most 16 bytes
+  of locals) keeps its locals in idata 0x30..0x3F, shared by all leaves
+  and saved by .isave, so a local load or store is one MOV and inl/del/
+  zrl are inline. .push16 decrements SP with one add. A leaf loop such
+  as blink's delay runs 3.2x faster (its default DELAY is recalibrated
+  for 0.5 s); the sweep, whose tests are mostly not leaves, moves to
+  cycles 4.31x and size 3.05x SDCC's (.isave now saves 16 more bytes).
+  Next: argument passing and the frame (.push16 for arguments, .pro and
+  .unwind are now the bulk of what is left in call-heavy code), and a
+  dedicated .loi2 that can take part in the held top of stack.
 - **M3.10 Floating point**: separate, after integer qualification. DoD: own
   fixtures; until then floats are documented as unsupported.
 

@@ -6,10 +6,10 @@
 .sect .bss
 .sect .text
 ! The 8051 stack for coroutines (Modula-2 TRANSFER, lang/m2/libm2/par_misc.e).
-! Return addresses live on the hardware stack in idata (0x30 up to SP),
+! Return addresses live on the hardware stack in idata (STACK0+1 up to SP),
 ! which every coroutine shares; topsave and topload copy the EM stack
 ! only, so they call these to save and restore the hardware stack too.
-! Layout in xdata: one count byte, then idata 0x30 .. 0x30+count-1.
+! Layout in xdata: one count byte, then idata STACK0+1 onwards.
 ! Called like EM procedures: argument at SP, result in .fra.
 
 .define _i51_hwsize, _i51_hwsave, _i51_hwload
