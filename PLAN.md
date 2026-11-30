@@ -569,6 +569,28 @@ a separate capability from hosting the compiler.
 an independently executable artifact, and passes diagnostics/cancellation tests;
 offline behavior and supported browsers are measured, not assumed.
 
+### E4. Execute the emitted CP/M programs in a worker (scoped continuation)
+
+- [ ] Host the existing 8080 CP/M runner in WebAssembly with fresh per-run
+  memory, console and files, bounded instructions/output and parent-side
+  timeout/cancellation.
+- [ ] Execute the native-qualified four-language artifacts in Node and
+  desktop browser workers, with independent binary I/O, file and failure
+  controls and source-bound receipts.
+- [ ] Add an explicit Run action to the packaged editor and verify it with
+  the existing compile/download and offline flows.
+
+The [CP/M execution continuation](doc/WASM-CPM-RUNNER-2026-11-30.md) tracks
+this separately from compiler hosting and the concurrently finishing offline
+PR #55. It reuses ACK's CPU/BIOS/BDOS implementation and project-owned startup
+image. It is not EM interpretation, a WebAssembly application backend, a Z80
+core or broader CP/M compatibility. The same current Wasm priority and
+source-bound qualification policy apply.
+
+**DoD:** existing four-language expected outputs pass through the worker;
+resource controls and fresh-state behavior are verified; editor execution is
+bounded and cancellable; required CI passes before integration.
+
 ## Lane F — EM execution and WebAssembly output research (P3)
 
 ### F1. Select a separately scoped experiment
