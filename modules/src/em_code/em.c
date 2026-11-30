@@ -286,6 +286,12 @@ void C_pt_wcon(int sp, char *v, arith sz)	/* sp_icon, sp_ucon or sp_fcon with in
 {
 	int ch = sp == sp_icon ? 'I' : sp == sp_ucon ? 'U' : 'F';
 
+	/* A leading sign distinguishes IEEE spellings from data labels in
+	 * readable EM. Compact EM already carries the floating argument type.
+	 */
+	if (sp == sp_fcon && (!strcmp(v, "inf") || !strcmp(v, "nan"))) {
+		C_putbyte('+');
+	}
 	wrs(v);
 	C_putbyte(ch);
 	C_pt_cst(sz);

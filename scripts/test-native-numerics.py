@@ -58,13 +58,19 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--source", type=Path,
                         default=Path(__file__).resolve().parents[1])
+    parser.add_argument("--cflags", default="")
+    parser.add_argument("--require-long-bits", type=int, choices=(32, 64))
+    parser.add_argument("--no-sanitize", action="store_true")
+    parser.add_argument("--arithmetic-only", action="store_true")
     args = parser.parse_args()
     root = args.source.resolve()
     build = root / ".obj"
     build.mkdir(exist_ok=True)
     cc = shlex.split(os.environ.get("CC", "cc"))
-    flags = ["-std=c99", "-g", "-O1", "-fsanitize=undefined",
-             "-fno-sanitize-recover=all"]
+    flags = ["-std=c99", "-g", "-O1"] + shlex.split(args.cflags)
+    if not args.no_sanitize:
+        flags += ["-fsanitize=undefined", "-fno-sanitize-recover=all"]
+    mode = "no sanitizer" if args.no_sanitize else "UBSan"
     with tempfile.TemporaryDirectory(prefix="numeric-native-", dir=build) as temp:
         temp = Path(temp)
         arithmetic = root / "modules/src/flt_arith"
@@ -75,8 +81,12 @@ def main():
                                 str(arithmetic / "ieeetest.c")]
         command += [str(p) for p in sources] + ["-lm", "-o", str(exe)]
         subprocess.run(command, check=True)
-        subprocess.run([str(exe), "200000"], check=True, timeout=60)
-        print("ACK native floating arithmetic: PASS (UBSan)", flush=True)
+        subprocess.run([str(exe), "200000", str(args.require_long_bits or 0)],
+                       check=True, timeout=60)
+        print(f"ACK native floating arithmetic: PASS ({mode})", flush=True)
+
+        if args.arithmetic_only:
+            return
 
         if platform.machine().lower() not in {"x86_64", "amd64"}:
             print("Native printf adapter not run: requires x86-64; use target runtime tests.")
@@ -101,7 +111,7 @@ def main():
         ]
         subprocess.run(command, check=True)
         subprocess.run([str(exe)], check=True, timeout=30)
-        print("ACK native printf integer algorithm: PASS (five checks, UBSan)")
+        print(f"ACK native printf integer algorithm: PASS (five checks, {mode})")
 
 
 if __name__ == "__main__":

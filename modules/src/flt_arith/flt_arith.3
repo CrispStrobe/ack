@@ -15,7 +15,7 @@ struct flt_mantissa {
 
 typedef struct {
 	short	flt_sign;	/* 0 for positive, 1 for negative */
-	short	flt_exp;	/* between -16384 and 16384 */
+	short	flt_exp;	/* finite exponent or FLT_SPECIAL_EXP */
 	struct flt_mantissa	flt_mantissa;	/* normalized, in [1,2). */
 } flt_arith;
 
@@ -25,6 +25,11 @@ extern int	flt_status;
 #define FLT_DIV0	004
 #define FLT_NOFLT	010
 #define FLT_BTSM	020
+#define FLT_NOMEM	040
+#define FLT_INVALID	0100
+
+#define FLT_SPECIAL_EXP (-32767 - 1)
+#define FLT_UNORDERED 2
 
 #define FLT_STRLEN	32
 .PP
@@ -44,6 +49,20 @@ extern int	flt_status;
 .PP
 .B int flt_cmp(flt_arith *e1, flt_arith *e2)
 .PP
+.B int flt_isfinite(const flt_arith *e)
+.PP
+.B int flt_isinf(const flt_arith *e)
+.PP
+.B int flt_isnan(const flt_arith *e)
+.PP
+.B int flt_iszero(const flt_arith *e)
+.PP
+.B void flt_setzero(flt_arith *e, int sign)
+.PP
+.B void flt_setinf(flt_arith *e, int sign)
+.PP
+.B void flt_setnan(flt_arith *e, int sign)
+.PP
 .B void flt_str2flt(char *s, flt_arith *e)
 .PP
 .B void flt_flt2str(flt_arith *e, char *buf, int bufsize)
@@ -62,6 +81,26 @@ precision. It is intended primarily for compilers that need to evaluate
 floating point expressions at compile-time. It could be argued that this
 should be done in the floating point arithmetic of the target machine,
 but EM does not define its floating point arithmetic.
+.PP
+Finite nonzero values have normalized mantissas and exponents strictly
+between -16384 and 16384. Zero has an empty mantissa and retains its sign.
+The exponent FLT_SPECIAL_EXP is reserved: an empty mantissa denotes an
+infinity, and a nonempty mantissa denotes a quiet NaN. The public constructors
+produce canonical values without changing the historical structure layout.
+NaN payloads, signaling NaNs, floating exception state and directed rounding
+modes are not represented. These routines do not establish that every EM
+target supports IEEE special values.
+.PP
+The classification and construction routines do not change flt_status.
+The constructor sign argument is zero for positive and nonzero for negative.
+Arithmetic propagates an input quiet NaN without setting FLT_INVALID;
+an invalid combination of non-NaN operands produces a positive quiet NaN
+and sets FLT_INVALID. Multiplication and division combine signs by XOR.
+Under round-to-nearest, exact cancellation gives positive zero, except that
+addition of two negative zeros retains negative zero. Unary minus changes
+the sign of zeros, infinities and NaNs as well as finite nonzero values.
+The result of a binary operation may alias either input, and both inputs
+may name the same value.
 .PP
 .B flt_add
 adds the numbers indicated by
@@ -121,6 +160,10 @@ bit: with operands rounded by
 .B flt_rnd
 to the same precision is the correctly rounded result, as the target
 computes it (53 and \-1022 for an IEEE double, 24 and \-126 for a float).
+Special values pass through unchanged and underflow to zero retains the
+input sign. This routine does not impose a target maximum exponent; the
+caller must convert a rounded result beyond that exponent to infinity
+before any widening or subsequent arithmetic.
 .PP
 .B flt_modf
 splits the number indicated by
@@ -143,6 +186,9 @@ is less than or equal to the absolute value of the number indicated by
 The absolute value of the number indicated by
 .I fpart
 is less than 1.
+Both parts have the input sign, including zero parts. An infinity gives
+an infinite integer part and a signed zero fraction; a NaN gives two NaNs.
+Either output may alias the input, but the two output objects must be distinct.
 .PP
 .B flt_cmp
 compares the numbers indicated by
@@ -161,6 +207,9 @@ and 1 if
 .I e1
 >
 .IR e2 .
+Signed zeros compare equal. If either input is a NaN, the result is
+FLT_UNORDERED and flt_status is zero. Callers must test FLT_UNORDERED before
+performing an ordering comparison on the returned integer.
 .PP
 .B flt_str2flt
 converts the string indicated by
@@ -182,8 +231,11 @@ A following
 to at most 62 bits therefore rounds correctly to the target precision,
 without a double-rounding error near a midpoint. The internal result itself
 is not rounded to nearest at 64 bits.
-The internal exponent limits and overflow/underflow behavior are unchanged;
-this conversion does not provide an IEEE infinity or NaN representation.
+At the internal exponent limits, overflow produces a signed infinity and
+FLT_OVFL; underflow produces a signed zero and FLT_UNFL.
+The exact lowercase tokens inf and nan are accepted for compiler/EM
+interchange with an optional sign and surrounding whitespace. Longer names,
+uppercase spellings and NaN payload syntax are rejected.
 Conversion workspace is proportional to the significant input length,
 and conversion work is quadratic in that length. Extremely large exponent
 fields outside the internal range are handled without constructing their
@@ -199,6 +251,8 @@ At most
 .I bufsize
 characters are stored.
 The maximum length needed is available in the constant FLT_STRLEN.
+Special values use inf or nan, with an optional minus sign. Negative zero
+uses -0.0. Insufficient buffer space gives FLT_BTSM without writing the buffer.
 .PP
 .B flt_arith2flt
 converts the number
@@ -214,11 +268,13 @@ is regarded as an unsigned.
 .B flt_flt2arith
 truncates the number indicated by
 .I e
-to the largest integer value smaller than or equal to the number indicated by
-.IR e .
+towards zero.
 It returns this value. If the
 .I uns
 flag is set, the result is to be regarded as unsigned.
+An infinity or NaN returns zero with FLT_INVALID and leaves the input
+unchanged. Existing finite overflow conversion saturates the input and
+sets FLT_OVFL; that saturation is not a representation of an IEEE value.
 .PP
 Before each operation, the
 .I flt_status
@@ -226,7 +282,8 @@ variable is reset to 0. After an operation, it can be checked for one
 of the following values:
 .IP FLT_OVFL
 .br
-an overflow occurred. The result is a large value with the correct sign.
+an overflow occurred. A floating result is infinity with the correct sign.
+Integer conversion instead retains its finite saturation behavior.
 This can occur with the routines
 .IR flt_add ,
 .IR flt_sub ,
@@ -237,7 +294,7 @@ and
 .IR flt_str2flt .
 .IP FLT_UNFL
 .br
-an underflow occurred. The result is 0.
+an underflow occurred. The floating result is zero with the correct sign.
 This can occur with the routines
 .IR flt_div ,
 .IR flt_mul ,
@@ -247,7 +304,8 @@ and
 .IR flt_str2flt .
 .IP FLT_DIV0
 .br
-divide by 0. The result is a large value with the sign of the dividend.
+nonzero finite value divided by zero. The result is infinity whose sign is
+the XOR of the operand signs. Zero divided by zero instead gives FLT_INVALID.
 This can only occur with the routine
 .IR flt_div .
 .IP FLT_NOFLT
@@ -259,7 +317,7 @@ This can only occur with the routine
 .IP FLT_BTSM
 .br
 indicates that the buffer is too small. The contents of the buffer is
-undefined. This can only occur with the routine
+unchanged. This can only occur with the routine
 .IR flt_flt2str .
 .IP FLT_NOMEM
 .br
@@ -267,6 +325,13 @@ indicates that the exact decimal conversion workspace could not be allocated
 or its size could not be represented on the host. The result is 0.
 This can only occur with the routine
 .IR flt_str2flt .
+.IP FLT_INVALID
+.br
+an invalid operation occurred: opposite infinities added, equal infinities
+subtracted, zero multiplied by infinity, zero divided by zero, or infinity
+divided by infinity. The result is a positive quiet NaN.
+A nonfinite input to flt_flt2arith also gives this status, returning zero
+and leaving its input unchanged.
 .PP
 The routine
 .I flt_b64_sft
