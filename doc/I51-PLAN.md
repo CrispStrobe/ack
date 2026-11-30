@@ -1,6 +1,6 @@
 # 8051 / STC family plan
 
-Status: 2026-11-30. M1 implemented; M2.1 decided (record under M2); M2.2 onward not started.
+Status: 2026-11-30. M1 implemented; M2.1 decided (record under M2); M2.2 host and STC12 builds working (see M2.2); M2.2b onward not started.
 Companion to [BRICKWRIGHT-PLAN.md](BRICKWRIGHT-PLAN.md), which records that this
 fork has no 8051 target. This plan describes how to add one, and how to reach
 parity with what the SDCC routes in
@@ -144,6 +144,16 @@ Consequences for the DoDs below:
   build runs a C fixture with the same output as its native `z80bench`
   build; SDCC build runs it at level 3 on `stc12c5a60s2`; code size and
   xdata use recorded.
+- Result (2026-11-30): `util/emvm`. The host build passes the upstream
+  core, bugs and m2 sets as the `em22` test runner (`core/cii` skipped:
+  `em_ass` rejects that source independently of this work) and gives the
+  native `z80bench` trace for C, Pascal, Modula-2 and ACK BASIC fixtures.
+  The SDCC build for the STC12 (17 KB flash, 959 of 1024 bytes xdata with
+  768 bytes of EM memory) gives the same trace for the C fixtures on
+  CrispStrobe/emu8051-stc (in CI, pinned) and on ucsim's 8052 model.
+  ucsim-stc's STC12 model does not transmit on UART1 with Timer 1 baud
+  (TI never sets), so that run is not yet usable. Pascal, Modula-2 and
+  BASIC report `no-mem` on the STC12: their data needs 2.2–4.7 KB (M2.2b).
 - M2.3 Native procedures: a fixed table of EM procedures implemented in the
   VM (pin read/write, ADC, UART, delay, timer tick), declared by a header per
   language. DoD: blink and button fixtures at level 5.
