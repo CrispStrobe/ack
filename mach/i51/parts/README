@@ -21,4 +21,11 @@ named bit; they differed only in representation (one SCON bit-7 label
 13-15 were listed. The datasheets' own inconsistencies are kept in each
 file's "notes".
 
+Pin functions ("pins", from each datasheet's pin description table) were
+extracted the same way by two further independent agents; they agreed on
+every (pin, function) pair: 42 for the STC12C5A60S2, 69 for the
+STC15F2K60S2. The generator makes a function that the datasheet gives for
+exactly one pin an alias of that pin's bit (e.g. RXD -> P3 bit 0); functions
+on several pins, and the datasheet's unexplained "INT" and "NA", are not.
+
 Do not edit the generated headers; correct the data here, citing a page.

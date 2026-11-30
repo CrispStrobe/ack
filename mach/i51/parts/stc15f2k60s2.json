@@ -1266,5 +1266,340 @@
   "S4CON bit6 'S4ST4' and S3CON bit6 'S3ST3' are not bit-addressable (non-multiple-of-8), not recorded in bits.",
   "Vector table p390; the S1(UART1) vector is printed '0023B' (typo) in p390 and '0023H' on p405; recorded 0x23. Vector 13 (006BH) source printed '-' on p390 but p391 lists 'void PWM_Routine(void) interrupt 13'. 14 and 15 'System Reserved'. Interrupt numbers = priority-within-level column, which p391 states equals the Keil interrupt number.",
   "SCON bit7 'SM0/FE' recorded verbatim."
+ ],
+ "pins": [
+  {
+   "pin": "P0.0",
+   "functions": [
+    "AD0"
+   ],
+   "page": 31
+  },
+  {
+   "pin": "P0.1",
+   "functions": [
+    "AD1"
+   ],
+   "page": 31
+  },
+  {
+   "pin": "P0.2",
+   "functions": [
+    "AD2"
+   ],
+   "page": 31
+  },
+  {
+   "pin": "P0.3",
+   "functions": [
+    "AD3"
+   ],
+   "page": 31
+  },
+  {
+   "pin": "P0.4",
+   "functions": [
+    "AD4"
+   ],
+   "page": 31
+  },
+  {
+   "pin": "P0.5",
+   "functions": [
+    "AD5"
+   ],
+   "page": 31
+  },
+  {
+   "pin": "P0.6",
+   "functions": [
+    "AD5"
+   ],
+   "page": 31
+  },
+  {
+   "pin": "P0.7",
+   "functions": [
+    "AD7"
+   ],
+   "page": 31
+  },
+  {
+   "pin": "P1.0",
+   "functions": [
+    "ADC0",
+    "CCP1",
+    "RxD2"
+   ],
+   "page": 31
+  },
+  {
+   "pin": "P1.1",
+   "functions": [
+    "ADC1",
+    "CCP0",
+    "TxD2"
+   ],
+   "page": 31
+  },
+  {
+   "pin": "P1.2",
+   "functions": [
+    "ADC2",
+    "SS",
+    "ECI"
+   ],
+   "page": 31
+  },
+  {
+   "pin": "P1.3",
+   "functions": [
+    "ADC3",
+    "MOSI"
+   ],
+   "page": 31
+  },
+  {
+   "pin": "P1.4",
+   "functions": [
+    "ADC4",
+    "MISO"
+   ],
+   "page": 31
+  },
+  {
+   "pin": "P1.5",
+   "functions": [
+    "ADC5",
+    "SCLK"
+   ],
+   "page": 31
+  },
+  {
+   "pin": "P1.6",
+   "functions": [
+    "ADC6",
+    "RxD_3",
+    "XTAL2"
+   ],
+   "page": 32
+  },
+  {
+   "pin": "P1.7",
+   "functions": [
+    "ADC7",
+    "TxD_3",
+    "XTAL1"
+   ],
+   "page": 32
+  },
+  {
+   "pin": "P2.0",
+   "functions": [
+    "RSTOUT_LOW"
+   ],
+   "page": 32
+  },
+  {
+   "pin": "P2.1",
+   "functions": [
+    "SCLK_2"
+   ],
+   "page": 32
+  },
+  {
+   "pin": "P2.2",
+   "functions": [
+    "MISO_2"
+   ],
+   "page": 32
+  },
+  {
+   "pin": "P2.3",
+   "functions": [
+    "MOSI_2"
+   ],
+   "page": 32
+  },
+  {
+   "pin": "P2.4",
+   "functions": [
+    "ECI_3",
+    "SS_2"
+   ],
+   "page": 32
+  },
+  {
+   "pin": "P2.5",
+   "functions": [
+    "CCP0_3"
+   ],
+   "page": 32
+  },
+  {
+   "pin": "P2.6",
+   "functions": [
+    "CCP1_3"
+   ],
+   "page": 32
+  },
+  {
+   "pin": "P2.7",
+   "functions": [
+    "CCP2_3"
+   ],
+   "page": 33
+  },
+  {
+   "pin": "P3.0",
+   "functions": [
+    "RxD",
+    "INT4",
+    "T2CLKO"
+   ],
+   "page": 33
+  },
+  {
+   "pin": "P3.1",
+   "functions": [
+    "TxD",
+    "T2"
+   ],
+   "page": 33
+  },
+  {
+   "pin": "P3.2",
+   "functions": [
+    "INT0"
+   ],
+   "page": 33
+  },
+  {
+   "pin": "P3.3",
+   "functions": [
+    "INT1"
+   ],
+   "page": 33
+  },
+  {
+   "pin": "P3.4",
+   "functions": [
+    "T0",
+    "T1CLKO",
+    "ECI_2"
+   ],
+   "page": 33
+  },
+  {
+   "pin": "P3.5",
+   "functions": [
+    "T1",
+    "T0CLKO",
+    "CCP0_2"
+   ],
+   "page": 33
+  },
+  {
+   "pin": "P3.6",
+   "functions": [
+    "INT2",
+    "RxD_2",
+    "CCP1_2"
+   ],
+   "page": 34
+  },
+  {
+   "pin": "P3.7",
+   "functions": [
+    "INT3",
+    "TxD_2",
+    "CCP2",
+    "CCP2_2"
+   ],
+   "page": 34
+  },
+  {
+   "pin": "P4.0",
+   "functions": [
+    "MOSI_3"
+   ],
+   "page": 34
+  },
+  {
+   "pin": "P4.1",
+   "functions": [
+    "MISO_3"
+   ],
+   "page": 34
+  },
+  {
+   "pin": "P4.2",
+   "functions": [
+    "WR"
+   ],
+   "page": 34
+  },
+  {
+   "pin": "P4.3",
+   "functions": [
+    "SCLK_3"
+   ],
+   "page": 34
+  },
+  {
+   "pin": "P4.4",
+   "functions": [
+    "RD"
+   ],
+   "page": 34
+  },
+  {
+   "pin": "P4.5",
+   "functions": [
+    "ALE"
+   ],
+   "page": 34
+  },
+  {
+   "pin": "P4.6",
+   "functions": [
+    "RxD2_2"
+   ],
+   "page": 34
+  },
+  {
+   "pin": "P4.7",
+   "functions": [
+    "TxD2_2"
+   ],
+   "page": 34
+  },
+  {
+   "pin": "P5.4",
+   "functions": [
+    "RST",
+    "MCLKO",
+    "SS_3"
+   ],
+   "page": 35
+  },
+  {
+   "pin": "P5.5",
+   "functions": [],
+   "page": 35
+  }
+ ],
+ "pin_notes": [
+  "Pin table pages 31-35 (section 1.1.10). Switch table page 21 (P_SW1/P_SW2 bit descriptions). 'default' is null everywhere: the datasheet never uses the word 'default' for these switch options.",
+  "P_SW1 reset value printed as '0100,0000' (page 21) which would decode to S1_S1=0,S1_S0=1 (UART1 on P3.6/P3.7) and CCP/SPI=00; P_SW2 reset 'xxxx,xxx0' -> S2_S=0 (UART2 on P1.0/P1.1). Not marked as default because the reset value may be a typo and the datasheet does not say 'default'. Same page also 'Recommed UART1 on [P3.6/RxD_2,P3.7/TxD_2] or [P1.6...,P1.7...]'.",
+  "Unsuffixed names (RxD/TxD, CCPn/ECI, SS/MOSI/MISO/SCLK, RxD2/TxD2) correspond to switch option 00/0; _2/_3 suffixes to the alternates.",
+  "Typo: P0.6 mnemonic printed 'P0.6/AD5' (expected AD6) - recorded as printed.",
+  "P4.0/MOSI_3 row's description says 'MISO_3'; P4.1/MISO_3 row's description says 'MOSI_3' (swapped). Mnemonic recorded; switch table on p21 agrees with mnemonic (P4.0/MOSI_3, P4.1/MISO_3).",
+  "P3.7 lists both CCP2 and CCP2_2; switch table confirms P3.7 is CCP2 in both option 00 and 01.",
+  "UART1 description for RxD_2/TxD_2/RxD_3/TxD_3 says 'UART1'; UART2 is RxD2/TxD2 (no underscore) - easy to confuse.",
+  "INT4/INT2/INT3 described with overbar-like '/INT4' text ('/T2CLKO' too) - overbars lost in pdftotext; names recorded without slash.",
+  "P5.4 RST: elsewhere (e.g. line ~1426) datasheet says P5.4/RST/MCLKO pin factory defaults to I/O port, settable as RST via ISP option.",
+  "P5.4 MCLKO output selected via CLK_DIV MCKO_S1/MCKO_S0 (page 21-22); not a P_SW switch.",
+  "P0.x ADx = address/data bus names; P0.x only on LQFP44/PLCC44/PDIP40 (P0.4-P0.7) etc. P5.5 has no alternate function."
  ]
 }
