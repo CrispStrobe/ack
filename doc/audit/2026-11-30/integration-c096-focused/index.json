@@ -52,6 +52,61 @@
       "sha256": "5f8554aaff3bda5e04aee94b5a7dfc53c104e33e4e22bba30d829292dad8c8cc",
       "bytes": 254956,
       "uncompressedSha256": "ae363d525a3fcdfcd10fd7609dbbf0f519d871cd811e0ef31d5da02dee7332ca"
+    },
+    {
+      "path": "vc4.json.gz",
+      "sha256": "f176c06dd1a21c202aaf6c0a55fffc155b93cf5da09c00ffa704c50f43dc0e37",
+      "bytes": 9646,
+      "uncompressedSha256": "c8f57996658945b543ec096db43e615ebe2655bb3207221ed599b085c637013b"
+    },
+    {
+      "path": "smallboard.json.gz",
+      "sha256": "c23844816d3e777707fa1d25add6dc2d1706a4cea8cbf9c8b7e03c190421f9f9",
+      "bytes": 5300,
+      "uncompressedSha256": "be78fc77f0fe5af4f70f96b55230a48741fdad4f41b68a4d452d3937f0fdb307"
+    },
+    {
+      "path": "pascal-writes.json.gz",
+      "sha256": "8e6d229416a4e6f9a3ebe54ca6e2a77208976631ed98d8a29338aa781e620f6f",
+      "bytes": 1157,
+      "uncompressedSha256": "c51fc81406850270e1f62a458866ca7e2d9b7528329f72bf458a5d5d02874465"
+    },
+    {
+      "path": "callbacks.json.gz",
+      "sha256": "664dfbf6bef94c4a6a77a5309f94d780719a315db0247bc393689b8750295b53",
+      "bytes": 2606,
+      "uncompressedSha256": "33484f46321beee197a8970035ab2f710e59ffce3f34f786fc5a96ce15420c29"
+    },
+    {
+      "path": "diagnostics.json.gz",
+      "sha256": "b264ac113415f24252789a5c3d64d5686a1ce11a4a332cf61480d88849d16796",
+      "bytes": 1018,
+      "uncompressedSha256": "67c2b1a67bffc24886165d9aed851ed656eb042f3dca6be2ae01aadc44c55ec7"
     }
-  ]
+  ],
+  "runtimeControls": {
+    "vc4": {
+      "checks": 279,
+      "links": 8,
+      "platLinks": 56,
+      "passed": true
+    },
+    "smallboard": {
+      "cases": 72,
+      "passed": true
+    },
+    "pascal-writes": {
+      "cases": 8,
+      "passed": true
+    },
+    "callbacks": {
+      "cases": 2,
+      "targets": 48,
+      "passed": true
+    },
+    "diagnostics": {
+      "cases": 9,
+      "passed": true
+    }
+  }
 }
