@@ -385,48 +385,152 @@ security/resource boundaries are documented before productizing it.
 
 ## Lane G — additional machines and embedded platforms (P2/P3)
 
-### G1. Survey existing backends before choosing ports
+### G1. Survey existing backends and cross-project target overlap before choosing ports
 
-- [ ] Inventory existing 6502-family and 68000 work, including historical branches;
-  identify maintained code, incomplete experiments, and usable runtime pieces.
-- [ ] Produce separate feasibility notes for 6502/65C02, bare-metal 68000,
-  RP2040, and RV32; distinguish RP2040's ARM core from the existing Raspberry Pi
-  GPU target. Defer AVR/8051 until memory/ABI feasibility is measured.
+Cross-project inventory (2026-11-30): [CrispBASIC](https://github.com/CrispStrobe/crispbasic)
+provides a BBC BASIC interpreter, an independent C99 compiler and two
+real compiled-MCU routes; [Cowgol](https://github.com/CrispStrobe/cowgol)
+provides native retro backends and a C backend with 23 named public build
+paths. These are **reference implementations and qualification evidence,
+not working ACK ports**. A shared CPU name does not imply a shared ABI,
+link format, BASIC dialect, floating-point implementation or runtime.
 
-**DoD:** each candidate has ISA/ABI, memory model, object/link route, startup,
-runtime/library footprint, emulator/hardware test route, and estimated work;
-select one pilot rather than committing to all boards at once.
+**First evaluate the two overlapping real firmware destinations:**
+
+| Candidate machine | CrispBASIC today | Cowgol today | ACK feasibility question |
+| --- | --- | --- | --- |
+| Arduino Uno / ATmega328P (AVR8) | Independent BASIC-to-C compilation with AVR GCC and avr-libc; ELF/HEX; binary64 toolchain required for qualified BASIC numerics | C-backend AVR GCC firmware; ELF/HEX; UART/GPIO/timing contract and simulator execution | No ACK AVR backend. Can an integer-first EM/backend/runtime and four language subsets fit the actual flash/SRAM/stack limits? Treat floating point and binary64 as separate gates. |
+| Raspberry Pi Pico / RP2040 (Cortex-M0+) | BASIC-to-C Pico SDK/ARM GCC; UF2, ELF and BIN; separate PicoBB interpreter route | C-backend ARM GCC; RP2040 **SRAM-loader** ELF/BIN with defined console/GPIO/timing and machine execution tests | No qualified ACK Cortex-M0+ route. Select and document an SRAM loader **or** flash/UF2 contract; do not treat these formats or startup environments as interchangeable. |
+
+Both projects also run in **Linux-hosted** environments and have **WebAssembly**
+routes, but with different mechanisms: CrispBASIC interprets BASIC with BBCSDL
+(including WASM); Cowgol compiles host applications through C and has WASM
+application/compiler tools. ACK already runs its *compiler host tools* on
+Linux x86-64 but does not thereby generate native x86-64 target binaries.
+Use this overlap to inform [Lane E](#lane-e--webassembly-hosted-compiler-p2-depends-on-bc)
+and [Lane F](#lane-f--em-execution-and-webassembly-output-research-p3);
+do not count it as a new MCU or as completed ACK Wasm support.
+
+**Other overlapping board/profile names have unequal implementation levels:**
+
+| Board or family | CrispBASIC scope | Cowgol scope | ACK disposition |
+| --- | --- | --- | --- |
+| Classic Arduino Nano, Arduino Mega | Logical-pin simulation profiles, **not** CrispBASIC compiled firmware for these boards | Real AVR firmware build paths | Consider after an Uno/AVR feasibility or pilot gate, using each board's pin/flash/RAM constraints |
+| BBC micro:bit, ESP8266, PyBadge | Host-driven logical-board simulation, **not** code executed on those MCUs | Named firmware routes with real SDK cross-builds; physical boards untested | Later board-level study, not automatic ACK MCU support |
+| Eater W65C02 | Host-driven VIA terminal simulation, **not** a CrispBASIC 6502 interpreter/compiler | Native 65C02 ROM build and machine-model execution | Keep the 6502/65C02 backend survey; do not call the logical simulation native execution |
+| STM32 | Logical **STM32F030** profile | **STM32F103** Blue Pill firmware | Different chips and board contracts; no common binary target established |
+| ESP32 | Logical **ESP32-4848S040** profile | ESP32 Dev Module and ESP32-C3/S3 firmware | Different boards/SoCs and pin maps; independently scope each |
+| 8051 / STC | Generic/other STC-family logical profiles, not 8051 firmware | STC89C52RC/8051 firmware with SDCC and simulator execution | Different concrete controllers; retain memory/ABI feasibility gate |
+
+- [ ] Inventory existing ACK 6502-family and 68000 backends, including
+  historical branches; identify maintained code, incomplete experiments,
+  existing runtime pieces and existing ACK platform overlaps.
+- [ ] Reproduce and pin the **Uno and Pico** reference build and execution
+  evidence from both projects, keeping actual firmware, emulated CPU runs,
+  host-only simulation and physical-board observations distinct.
+- [ ] Write separate ACK feasibility notes for **ATmega328P/Uno (AVR8)**,
+  **RP2040/Pico (ARM Cortex-M0+)**, 6502/65C02, bare-metal 68000 and RV32.
+  Compare an EM-to-native-code-generator/platform route with any *proposed*
+  EM-to-C bridge as alternatives, not as already implemented functionality.
+  Distinguish the existing ACK Raspberry Pi **VideoCore IV GPU** target from
+  RP2040's ARM CPU. Defer other 8051/AVR variants until memory and ABI costs
+  are measured; Uno feasibility is the explicitly scoped AVR exception.
+- [ ] For each candidate, record exact MCU/board, ISA, calling convention,
+  data/pointer/float widths, memory model, language runtime needs, linker
+  format, startup/loader, console/GPIO/timer ownership, licensing, toolchain
+  versions and emulator/physical-device test strategy. Reuse documentation and
+  public test *ideas* before proposing code reuse; check each component license.
+- [ ] Select **one** end-to-end pilot after a measured feasibility gate.
+  Both Uno and Pico are candidates; neither is a promise of implementation.
+
+**DoD:** a revision-pinned cross-project matrix distinguishes compiled
+firmware, host-driven simulation, emulator execution and physical hardware;
+both Uno and Pico have build/ABI/resource feasibility reports; other candidates
+have bounded evidence and explicit deferrals; exactly one pilot is selected
+without advertising any new ACK target before qualification.
 
 ### G2. Implement one end-to-end machine route
 
-- [ ] Deliver code generator changes (if needed), platform description, linker
-  layout, startup, console exit/traps, and integer runtime first.
-- [ ] Add language runtimes and hardware peripherals in measured increments.
+- [ ] Deliver code generator changes (if needed), platform description,
+  linker layout, startup/loader, console exit/traps and integer runtime first.
+  Build and inspect actual executable/firmware bytes, rather than only
+  accepting compiler source or intermediate EM.
+- [ ] Validate an integer/control-flow/console fixture on an emulator or
+  machine model, with source, compiler, emulator and artifact identities;
+  then add language runtimes for C, Pascal, Modula-2 and BASIC incrementally.
+  An ACK BASIC-EM program is not a BBC BASIC compatibility test.
+- [ ] If the pilot is **Uno**, prove its AVR8 stack/static/heap/flash budget and
+  reserve UART/timer resources explicitly. Evaluate floating-point and
+  binary64 separately; do not inherit CrispBASIC's AVR-GCC runtime ABI.
+  If the pilot is **Pico**, select SRAM versus flash/UF2 delivery, startup,
+  UART0/GPIO ownership and a repeatable emulator/debugger execution path.
+- [ ] Add language runtimes and hardware peripherals only after the
+  integer-first target has passed. Coordinate the optional console/GPIO/timing
+  contract with Lane H; do not copy host simulations as firmware evidence.
 
-**DoD:** reproducible firmware/image with checksum, emulator evidence and at
-least one real-board run for a hardware support claim; size/stack budgets and
-unsupported features recorded; shared backend regressions stay green.
+**DoD:** reproducible firmware/image with checksums, emulator/CPU-model
+execution of named fixtures and at least one actual board run before claiming
+**physical hardware** support; sizes, ABI, stack and runtime restrictions
+documented; shared backends stay regression-clean. Language support is
+qualified separately for each frontend/target pair.
+
+### G3. Evaluate additional shared board families (conditional P3; after G2)
+
+- [ ] If Uno is feasible, survey Nano/Mega (ATmega328P/ATmega2560) as separate
+  AVR memory/ABI/loader and UART/pin variants rather than one generic
+  Arduino support claim.
+- [ ] Compare Cowgol's micro:bit v2, ESP8266 and PyBadge SDK firmware routes
+  with CrispBASIC's **logical** profiles; select a concrete board/chip and
+  prove startup, language runtime, binary format and execution independently.
+- [ ] Keep STM32F030 vs STM32F103, ESP32-4848S040 vs ESP32 Dev/C3/S3,
+  and generic/STC15 vs STC89/8051 as **different** target contracts; do not
+  conflate shared family labels with supported machines.
+- [ ] Consult the Eater 65C02 and other Cowgol native backends for compiler
+  architecture/ABI feasibility, while recognizing CrispBASIC's Eater profile
+  as simulated VIA pins only.
+
+**DoD:** advance only named board variants with recorded feasibility and
+one pilot's reusable qualification approach; each newly announced target has
+a full build/link/runtime status and no source-only or logical-GPIO result is
+reported as native execution.
 
 ## Lane H — portable application and hardware contract (P2/P3)
 
 ### H1. Define the smallest cross-language ABI
 
 - [ ] Specify fixed-width types, pointer/string ownership, error codes, calling
-  convention, and capability discovery; prototype console and monotonic timing.
-- [ ] Provide C, Pascal, Modula-2, and BASIC bindings with equivalent examples.
+  convention, capability discovery and unsupported-operation behavior;
+  prototype console and monotonic timing.
+- [ ] Compare CrispBASIC's `PROCpinMode` / `PROCdigitalWrite` /
+  `PROCdigitalToggle` / `FNdigitalRead` / `PROCdelay` / `FNmillis`
+  interfaces with Cowgol's portable `bw_*` host ABI. Document differences
+  in logical pin IDs, pin-mode/latch/read semantics, output bytes and clock
+  ownership instead of assuming ABI or language compatibility.
+- [ ] Define ACK's **own** versioned ABI and C, Pascal, Modula-2 and BASIC
+  bindings with equivalent examples. Reuse common test traces or target
+  descriptions where licensing permits; do not require programs to use
+  BBC BASIC syntax or Cowgol source interfaces.
 
-**DoD:** the same observable program works through four bindings on one hosted
-and one retro route; ABI versioning and unavailable operations are explicit;
-bindings do not assume that every language shares C's runtime initialization.
+**DoD:** the same observable program works through four bindings on one
+hosted and one retro or newly qualified route; ABI versioning and unavailable
+operations are explicit; bindings do not assume that every language shares
+C's runtime initialization or an identical string representation.
 
 ### H2. Add hardware/graphics capabilities by demonstrated demand
 
-- [ ] Add GPIO and timing on the selected embedded pilot; canvas/turtle as
-  optional higher-level facilities after the base contract is stable.
+- [ ] For the selected board, add GPIO and timing only after console and
+  monotonic timing work. Account for Uno D0/D1 UART and Timer0, or Pico
+  GP0/GP1 UART and its selected loader/debugger resource reservations.
+- [ ] Use independent pin/clock trace expectations to compare ACK results
+  with comparable CrispBASIC and Cowgol behaviors; distinguish host
+  simulation from real firmware/emulated-CPU outcomes.
+- [ ] Add canvas/turtle and other higher-level facilities only after the
+  base contract is stable and after board-specific resource costs are known.
 
 **DoD:** capabilities are discoverable; unsupported calls fail predictably;
-latency/size costs measured; hardware tests and deterministic graphics oracles
-exist before publishing those capabilities as supported.
+latency/size costs measured; emulator and physical hardware evidence are
+separated; deterministic GPIO/graphics oracles exist before publishing those
+capabilities as supported.
 
 ## Milestones and promotion gates
 
@@ -436,8 +540,9 @@ exist before publishing those capabilities as supported.
 | M1: usable native distribution | B2–B3, C1–C2 | Verified downloadable packages and catalog; install/relocation checks; controlled first release |
 | M2: trustworthy language routes | C3, D1–D2 | Fresh stage-separated qualification and reproducible corpus baselines |
 | M3: local browser compilation | E1–E3 | Worker-based four-language compiler producing verified retro artifacts |
-| M4: one new machine and shared API | G1–G2, H1 | One qualified route and cross-language console/timing ABI |
-| Research gates | F1–F2, H2 | Explicit decision records and separately tested capabilities |
+| M4: one new machine and shared API | G1–G2, H1 | Reproducible Uno/Pico cross-project feasibility and one independently qualified ACK route with cross-language console/timing ABI |
+| M5: additional shared board families (conditional) | G3, H2 | Concrete board selection, new ACK runtime/ABI evidence and scoped executable/physical checks; logical simulation is not firmware |
+| Research gates | F1–F2 | Explicit decision records and separately tested EM/Wasm capabilities |
 
 Do not date-promise the research milestones before their feasibility steps.
 Reassess ordering when audit/corpus failures reveal a shared correctness blocker.
@@ -446,6 +551,8 @@ Reassess ordering when audit/corpus failures reveal a shared correctness blocker
 
 - [Historical upstream README](README) and [license](Copyright).
 - [Existing integration plan and evidence](doc/BRICKWRIGHT-PLAN.md).
+- [CrispBASIC compiled Uno/Pico firmware contracts](https://github.com/CrispStrobe/crispbasic/blob/69e78a98b6beaff13a46399d497bc1cae02ff0da/COMPILING-BOARDS.md) and [18 logical-board profiles](https://github.com/CrispStrobe/crispbasic/blob/69e78a98b6beaff13a46399d497bc1cae02ff0da/BOARD-TARGETS.md) (different execution modalities).
+- [Cowgol machine-readable build and target catalog](https://github.com/CrispStrobe/cowgol/blob/7c2d493b968cb84006df270712671080257f9a29/doc/brickwright-targets.json) and [qualification policy](https://github.com/CrispStrobe/cowgol/blob/7c2d493b968cb84006df270712671080257f9a29/doc/qualification.md).
 - [Preserved runtime repair evidence](https://github.com/CrispStrobe/brickwright-media-lab/tree/bdcaf0f729be9a041fedf1d04dbbe0f7e11d02d5/projects/ack/results/2026-11-29-runtime-repair).
 - [ANSI C corpus companion](https://github.com/CrispStrobe/ansi-c-corpus) (access may be restricted).
 - [Baseline Windows failure](https://github.com/CrispStrobe/ack/actions/runs/46304794124).
