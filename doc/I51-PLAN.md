@@ -167,6 +167,20 @@ Consequences for the DoDs below:
   language runtime and make the large items configurable for the VM
   platform. DoD: a Pascal fixture runs at level 3 within 1 KB of xdata,
   or the record states the smallest xdata size each runtime needs.
+  Measured 2026-11-30 (EM `bss`/`con`/`rom` per linked module):
+
+  | Program | Data | Largest contributors |
+  | --- | --- | --- |
+  | Pascal, `writeln` | ~2.3 KB | `output` file record 1,064 B (a fixed 1 KB buffer, `PC_BUFLEN` in `lang/pc/include/pc_file.h`, compiled into every program); runtime error messages 1,166 B (`libpascal` `catch`) |
+  | C, `printf` | ~2.2 KB | floating-point conversion tables 1,374 B (`ext_comp`), linked although em22 has no floating point; `doprnt` 612 B |
+
+  Candidate changes, cheapest first: a platform for the VM (derived from
+  em22) that sets `ACKCONF_WANT_STDIO_FLOAT 0` as the i80 platforms do;
+  numeric instead of text Pascal runtime errors there; a per-target Pascal
+  file buffer size (compiler and runtime agree on it today through one
+  header, so this needs a compiler option); and placing EM `rom` data in
+  code memory, which the e.out format does not currently distinguish from
+  initialised data.
 - M2.2 VM core: EM image in code memory, EM stack and heap in xdata,
   integer instruction set, traps reported over UART. One portable C source,
   built for the host (test runner) and with SDCC for the part. DoD: host
