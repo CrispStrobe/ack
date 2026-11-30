@@ -4,14 +4,14 @@
   "status": "failed",
   "scope": "Historical combined-source baseline; subsequent code fixes and the expanded catalog require a fresh package gate.",
   "findings": [
-    "Native matrix:424 compilations and192 configured CPU executions pass.",
-    "Node,Firefox andWebKit:424 compilations,422 native byte matches and192 configured CPU executions pass;both Occam channel comparisons fail because installation paths differ.",
-    "Chromium full matrix:123 compilations pass,then301 worker startup failures;the worker invariant fails and this is not a passing matrix.",
-    "An unchanged diagnostic Chromium rerun passes160 compilations;it checks worker creation only and is not the final byte/execution matrix.",
-    "CP/M API:33 cases in native,Node andChromium;70 API controls in each hosted engine.",
-    "CP/M runner:33 programs and63 controls on each ofNode,Chromium,Firefox,WebKit;browser reports also repeat theNode gate.",
-    "Embedding,cold-offline andoffline lifecycle reports pass in all three browser engines.",
-    "Combined Fortran runtime:136/138 pass;CP/M character O0/O1 fail startup with No room. Subsequent demand-allocation repairs have separate source-bound receipts."
+    "Native matrix: 424 compilations and 192 configured CPU executions pass.",
+    "Node, Firefox and WebKit: 424 compilations, 422 native byte matches and 192 configured CPU executions pass; both Occam channel comparisons fail because installation paths differ.",
+    "Chromium full matrix: 123 compilations pass, then 301 worker startup failures; the worker invariant fails and this is not a passing matrix.",
+    "An unchanged diagnostic Chromium rerun passes 160 compilations; it checks worker creation only and is not the final byte/execution matrix.",
+    "CP/M API: 33 cases in native, Node and Chromium; 70 API controls in each hosted engine.",
+    "CP/M runner: 33 programs and 63 controls on each of Node, Chromium, Firefox and WebKit; browser reports also repeat the Node gate.",
+    "Embedding, cold-offline and offline lifecycle reports pass in all three browser engines.",
+    "Combined Fortran runtime: 136/138 pass; CP/M character O0/O1 fail startup with No room. Subsequent demand-allocation repairs have separate source-bound receipts."
   ],
   "files": [
     {
