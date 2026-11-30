@@ -15,9 +15,10 @@ continues the [all-target package](doc/WASM-TARGETS-2026-11-30.md), restores
 VideoCore Pascal/Modula-2 helpers, qualifies integer profiles on the two small
 STC parts, adds Fortran on every maintained target and Occam on four Linux targets.
 The full checked EM interpreter and real Algol 68 frontend now execute on native
-and Wasm hosts; their normal build and target-runtime integration are in progress.
+and Wasm hosts. Algol's normal source build and six target links are integrated,
+with actual installed-program execution on Linux i386, m68k and PowerPC.
 The candidate catalog contains
-109 pairs at `-O0`/`-O1`; its 436-cell native/hosted matrix and combined CI are
+120 pairs across 22 platforms at `-O0`/`-O1`; its 480-cell native/hosted matrix and combined CI are
 being qualified in [PR #68](https://github.com/CrispStrobe/ack/pull/68).
 Historical receipts below retain their exact source boundaries.
 
@@ -639,8 +640,10 @@ bounded and cancellable; required CI passes before integration.
   controls; complete applicable native CI before guarded integration.
 
 The [restoration report](doc/WASM-RESTORATION-2026-11-30.md) extends the
-original 78-pair matrix to 109 pairs: all five principal/restored Fortran
-languages on all 21 targets, and Occam on four Linux targets. VideoCore helper repairs,
+original 78-pair matrix to 120 pairs: C, Pascal, Modula-2, BASIC and Fortran
+on all 22 targets, Occam on four Linux targets, and Algol 68S on six 4/4 targets.
+The new EM44 destination uses the full checked interpreter for separate runtime gates.
+VideoCore helper repairs,
 small-board integer profiles and the historical frontend/runtime restorations
 have separate source-bound native evidence. Complete hosted matrix and delivery
 gates remain explicit; implementation completion alone does not close them.

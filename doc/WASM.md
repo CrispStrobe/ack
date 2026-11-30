@@ -4,8 +4,9 @@
 
 Run the existing ACK compiler inside an application or browser through a
 JavaScript API and dedicated compiler worker. The current candidate packages
-**109 language/platform pairs**: C, Pascal, Modula-2, ACK BASIC and Fortran on
-all 21 configured platforms, plus Occam on all four Linux targets. The
+**120 language/platform pairs**: C, Pascal, Modula-2, ACK BASIC and Fortran on
+all 22 configured platforms, Occam on all four Linux targets, and Algol 68S
+on Linux i386/m68k/PowerPC, Darwin i386/PowerPC and DOS/386. The
 [restoration report](WASM-RESTORATION-2026-11-30.md) records exact qualification
 status and the [catalog](../wasm/targets.json) records per-language profiles.
 The earlier [target expansion](WASM-TARGETS-2026-11-30.md) and CP/M receipts
@@ -33,6 +34,12 @@ languages. Fortran also uses an integer profile on the other 8051 targets and
 Z80 benchmark machine. The editor's Example action selects the same measured
 fixture. These profiles preserve real code/RAM limits; they do not promise
 arbitrary formatted I/O or floating-point programs fit.
+
+Algol uses the real compiler image produced by the maintained EM44 bootstrap.
+The package includes that image and its matching initialization data. Requests
+use `language: 'algol68'` with `.8` or `.a68` source files. Linux i386/m68k/PowerPC
+have installed-program execution controls; Darwin and DOS routes retain
+compile/link and byte-comparison scope until an OS runner is qualified.
 
 The editor can download every advertised target artifact. Its separate local
 Run worker executes CP/M programs. Other targets require their own emulator or
@@ -287,6 +294,7 @@ arguments or external executable names.
 | `basic` | `.bas` | ACK BASIC source, using its existing dialect |
 | `fortran` | `.f` | Fixed-form Fortran 77; supplied INCLUDE files and separate `.f` subprograms |
 | `occam` | `.ocm` | Historical supplied Occam dialect; bundled preprocessor include procedures |
+| `algol68` | `.8`, `.a68` | Historical Manchester Algol 68S; the compiler and initialization images are packaged runtime assets |
 
 `language` is optional. With explicit `entrypoints`, the API infers the
 language from their extensions. With neither option, recognized source files

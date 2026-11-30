@@ -1,9 +1,10 @@
 # Amsterdam Compiler Kit (ACK) — CrispStrobe fork
 
 **Current continuation:** [WebAssembly language and runtime restoration](doc/WASM-RESTORATION-2026-11-30.md)
-extends the hosted compiler to a candidate **109 language/platform pairs**:
-C, Pascal, Modula-2, ACK BASIC and Fortran on all 21 configured targets,
-plus Occam on all four Linux targets. VideoCore helpers and small-board runtimes are
+extends the hosted compiler to a candidate **120 language/platform pairs**:
+C, Pascal, Modula-2, ACK BASIC and Fortran on all 22 configured targets,
+Occam on all four Linux targets, and Algol 68S on six 4/4 targets.
+VideoCore helpers and small-board runtimes are
 restored; constrained integer profiles, source-bound evidence and the combined
 qualification status are recorded there. Earlier CP/M results retain their
 own revision boundaries.
@@ -14,7 +15,7 @@ EM intermediate representation, optimizers, machine-code generators, linker
 tools, and target runtimes. This repository extends the
 [original Amsterdam Compiler Kit](https://github.com/davidgiven/ack).
 
-**Available today:** build definitions for 21 target platforms, native compiler
+**Available today:** build definitions for 22 target platforms, native compiler
 builds and selected target linking, output-checked execution on Linux/i386 and
 Linux/m68k, regression-tested compiler/runtime repairs, and downloadable
 CI-built packages. See the platform inventory and exact qualification levels
@@ -81,7 +82,8 @@ bound to its original revisions in the [earlier report](doc/WASM-2026-11-30.md).
 
 - **Compiled languages:** ANSI-era C, Pascal, Modula-2, historical
   ACK BASIC (BASIC-EM), restored fixed-form Fortran 77 through bundled f2c,
-  and the supplied Occam dialect on four Linux targets. They use the native `ack` command and the
+  the supplied Occam dialect on four Linux targets, and Algol 68S on selected
+  4-byte-word/4-byte-pointer platforms. They use the native `ack` command and the
   shared EM/backend toolchain; see [language references](doc/README.md#language-references).
 - **Cross-target tools:** native `ack` driver, EM optimizers, assemblers,
   linkers, target libraries, and many inherited machine descriptions.
@@ -120,7 +122,7 @@ bound to its original revisions in the [earlier report](doc/WASM-2026-11-30.md).
 
 ### Platform target inventory
 
-ACK has **21 configured target platforms**, not just the four in the
+ACK has **22 configured target platforms**, not just the four in the
 qualification table below. Each has a platform build definition under
 `plat/<name>/build.py`; the normal `Makefile` uses `PLATS = all` and the
 example build includes target-specific programs. Platform descriptions and
@@ -131,6 +133,7 @@ runtime function, or generated executable works on hardware.
 | --- | --- |
 | `cpm` | Intel 8080 CP/M `.COM` program |
 | `em22` | EM22 bytecode file; interpreter/runtime qualification is recorded separately |
+| `em44` | EM 4-byte-word/4-byte-pointer load image for the restored full interpreter |
 | `emvm` | EM22 bytecode with smaller language runtimes for the `util/emvm` interpreter route |
 | `linux386` | i386 Linux ELF executable |
 | `linux68k` | Motorola 68020 Linux ELF executable |
@@ -166,8 +169,10 @@ records their source presence and intended output; the CP/M Wasm evidence
 does not qualify their runtime execution or hardware behavior. Consult the
 separate route evidence in the 8051/Z80 plan for those qualification levels.
 
-`PLATS = all` includes the 21 configured platforms on non-Windows hosts; the
-build intentionally omits `cpm` on Windows. Some other directories under
+`PLATS = all` includes the 22 configured platforms on non-Windows hosts; the
+build intentionally omits `cpm`, `em44` and the native Algol bootstrap on Windows.
+The full interpreter currently requires a POSIX host; the WebAssembly-hosted
+compiler has its own qualified environment. Some other directories under
 `plat/` contain shared support or historical experiments rather than
 independent configured targets (for example `qemuppc` lacks a `build.py`).
 

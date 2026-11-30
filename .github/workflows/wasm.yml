@@ -14,6 +14,12 @@ on:
       - 'scripts/test-fortran-runtime.py'
       - 'scripts/test-fortran-storage.py'
       - 'scripts/test-mcg-conversions.py'
+      - 'scripts/test-mcg-locals.py'
+      - 'scripts/test-mcg-bss.py'
+      - 'scripts/test-mcg-hol.py'
+      - 'scripts/test-pascal-division.py'
+      - 'scripts/test-a68-runtime.py'
+      - 'scripts/test-em-ass-empty.py'
       - 'scripts/test-mips-frexp.py'
       - 'scripts/test-i386-inn.py'
       - 'scripts/test-i386-frame.py'
@@ -27,6 +33,9 @@ on:
       - 'tests/fortran/**'
       - 'tests/mips/**'
       - 'tests/occam/**'
+      - 'tests/int/**'
+      - 'tests/a68-bootstrap/**'
+      - 'tests/em-ass-empty/**'
       - 'tests/smallboard-runtime/**'
       - 'tests/runtime-diagnostics/**'
       - '.github/workflows/wasm.yml'
@@ -53,6 +62,12 @@ on:
       - 'scripts/test-fortran-runtime.py'
       - 'scripts/test-fortran-storage.py'
       - 'scripts/test-mcg-conversions.py'
+      - 'scripts/test-mcg-locals.py'
+      - 'scripts/test-mcg-bss.py'
+      - 'scripts/test-mcg-hol.py'
+      - 'scripts/test-pascal-division.py'
+      - 'scripts/test-a68-runtime.py'
+      - 'scripts/test-em-ass-empty.py'
       - 'scripts/test-mips-frexp.py'
       - 'scripts/test-i386-inn.py'
       - 'scripts/test-i386-frame.py'
@@ -66,6 +81,9 @@ on:
       - 'tests/fortran/**'
       - 'tests/mips/**'
       - 'tests/occam/**'
+      - 'tests/int/**'
+      - 'tests/a68-bootstrap/**'
+      - 'tests/em-ass-empty/**'
       - 'tests/smallboard-runtime/**'
       - 'tests/runtime-diagnostics/**'
       - '.github/workflows/wasm.yml'
@@ -153,6 +171,17 @@ jobs:
         run: >-
           python3 scripts/test-mcg-conversions.py --staging .obj/wasm/native/staging
           --output .obj/wasm/mcg-conversions
+      - name: Check MCG aggregate memory and scoped HOL initialization
+        run: |
+          python3 scripts/test-mcg-locals.py --staging .obj/wasm/native/staging --output .obj/wasm/mcg-locals
+          python3 scripts/test-mcg-bss.py --staging .obj/wasm/native/staging --output .obj/wasm/mcg-bss
+          python3 scripts/test-mcg-hol.py --staging .obj/wasm/native/staging --output .obj/wasm/mcg-hol
+      - name: Check Pascal division through all checked target models
+        run: >-
+          python3 scripts/test-pascal-division.py --staging .obj/wasm/native/staging
+          --target linux386 --target linux68k --target linuxmips --target linuxppc
+          --target em22 --target em44 --em-interpreter .obj/wasm/native/staging/lib/ack/em_int
+          --output .obj/wasm/pascal-division
       - name: Check MIPS decomposition, masks and instruction encodings
         run: >-
           python3 scripts/test-mips-frexp.py --staging .obj/wasm/native/staging
@@ -195,6 +224,33 @@ jobs:
         run: >-
           node tests/wasm/occam-host.mjs --package .obj/wasm/extracted
           --native-occam .obj/wasm/native/staging/lib/ack/em_occam --output .obj/wasm/occam-host
+      - name: Compare full checked EM execution on native and Wasm hosts
+        run: |
+          for model in em22 em44; do
+            node tests/wasm/em-int-host.mjs --package .obj/wasm/extracted \
+              --native-int .obj/wasm/native/staging/lib/ack/em_int \
+              --ackdir .obj/wasm/native/staging --platform "$model" \
+              --output ".obj/wasm/em-int-host/$model"
+          done
+      - name: Compare the real Algol compiler image and source failures on native and Wasm hosts
+        run: >-
+          node tests/wasm/a68-host.mjs --package .obj/wasm/extracted
+          --native-a68 .obj/wasm/native/staging/lib/ack/em_a68s44
+          --image .obj/wasm/native/staging/lib/ack/em_a68s44.out
+          --init .obj/wasm/native/staging/lib/ack/em_a68s_init44
+          --fixtures tests/a68-bootstrap --output .obj/wasm/a68-host
+      - name: Execute installed Algol programs and retain explicit link-only routes
+        run: >-
+          python3 scripts/test-a68-runtime.py --staging .obj/wasm/native/staging
+          --target linux386 --target linux68k --target linuxppc
+          --link-target osx386 --link-target osxppc --link-target msdos386
+          --output .obj/wasm/a68-runtime
+      - name: Preserve empty EM initializers and malformed-label rejection
+        run: >-
+          python3 scripts/test-em-ass-empty.py
+          --em22-staging .obj/wasm/native/staging --em44-staging .obj/wasm/native/staging
+          --assembler .obj/wasm/native/staging/lib/ack/em_ass
+          --runner .obj/wasm/native/staging/lib/ack/em_int --workdir .obj/wasm/em-ass-empty
       - name: Check EM console seek refusal and monitor stack effects
         run: >-
           python3 scripts/test-emvm-console.py --staging .obj/wasm/native/staging
@@ -216,6 +272,7 @@ jobs:
             python3 scripts/test-wasm-targets.py \
               --package .obj/wasm/extracted --browser "$browser" \
               --emvm .obj/wasm/native/util/emvm/+emvm/emvm \
+              --em-int .obj/wasm/native/staging/lib/ack/em_int \
               --i51-emu .obj/emu8051-run \
               --output ".obj/wasm/targets/$browser"
           done
@@ -327,6 +384,14 @@ jobs:
             .obj/wasm/fortran-runtime/
             .obj/wasm/fortran-storage/
             .obj/wasm/mcg-conversions/
+            .obj/wasm/mcg-locals/
+            .obj/wasm/mcg-bss/
+            .obj/wasm/mcg-hol/
+            .obj/wasm/pascal-division/
+            .obj/wasm/em-int-host/
+            .obj/wasm/a68-host/
+            .obj/wasm/a68-runtime/
+            .obj/wasm/em-ass-empty/
             .obj/wasm/mips-frexp/
             .obj/wasm/i386-inn/
             .obj/wasm/i386-frame/

@@ -19,7 +19,8 @@
       "maxArtifactBytes": 65536,
       "runner": "cpm",
       "unsupportedLanguages": {
-        "occam": "The restored coroutine and console runtime is currently qualified on the four Linux targets."
+        "occam": "The restored coroutine and console runtime is currently qualified on the four Linux targets.",
+        "algol68": "The restored Algol compiler/runtime uses 4-byte words and pointers. A 2/2 target profile has not been restored or capacity-qualified."
       },
       "note": "Fortran qualification covers integer, character and internal-I/O programs. Floating point and large external-input images are outside the measured CP/M profile."
     },
@@ -40,8 +41,31 @@
       "maxArtifactBytes": 16777216,
       "runner": null,
       "unsupportedLanguages": {
-        "occam": "The restored coroutine and console runtime is currently qualified on the four Linux targets."
+        "occam": "The restored coroutine and console runtime is currently qualified on the four Linux targets.",
+        "algol68": "The restored Algol compiler/runtime uses 4-byte words and pointers. A 2/2 target profile has not been restored or capacity-qualified."
       }
+    },
+    "em44": {
+      "label": "EM 4-byte abstract machine",
+      "languages": [
+        "c",
+        "pascal",
+        "modula2",
+        "basic",
+        "fortran"
+      ],
+      "extension": ".out",
+      "optimization": [
+        0,
+        1
+      ],
+      "maxArtifactBytes": 16777216,
+      "runner": null,
+      "unsupportedLanguages": {
+        "occam": "EM monitor and coroutine adapters are under separate execution qualification.",
+        "algol68": "The compiler image works on EM44; the Algol target runtime still needs a stack-compatible initial frame."
+      },
+      "note": "Compile to a full EM 4/4 load image. Native interpreter qualification is separate from the editor CP/M Run action."
     },
     "emvm": {
       "label": "EM virtual machine",
@@ -60,7 +84,8 @@
       "maxArtifactBytes": 16777216,
       "runner": null,
       "unsupportedLanguages": {
-        "occam": "The restored coroutine and console runtime is currently qualified on the four Linux targets."
+        "occam": "The restored coroutine and console runtime is currently qualified on the four Linux targets.",
+        "algol68": "The restored Algol compiler/runtime uses 4-byte words and pointers. A 2/2 target profile has not been restored or capacity-qualified."
       }
     },
     "linux386": {
@@ -71,7 +96,8 @@
         "modula2",
         "basic",
         "fortran",
-        "occam"
+        "occam",
+        "algol68"
       ],
       "extension": ".exe",
       "optimization": [
@@ -90,7 +116,8 @@
         "modula2",
         "basic",
         "fortran",
-        "occam"
+        "occam",
+        "algol68"
       ],
       "extension": ".exe",
       "optimization": [
@@ -118,7 +145,10 @@
       ],
       "maxArtifactBytes": 16777216,
       "runner": null,
-      "note": "Occam includes the restored parallel-process, channel and Linux console runtime."
+      "note": "Occam includes the restored parallel-process, channel and Linux console runtime.",
+      "unsupportedLanguages": {
+        "algol68": "The MIPS runtime is being restored with independently checked aggregate, BSS and HOL backend handling."
+      }
     },
     "linuxppc": {
       "label": "Linux PowerPC",
@@ -128,7 +158,8 @@
         "modula2",
         "basic",
         "fortran",
-        "occam"
+        "occam",
+        "algol68"
       ],
       "extension": ".exe",
       "optimization": [
@@ -156,7 +187,8 @@
       "maxArtifactBytes": 16777216,
       "runner": null,
       "unsupportedLanguages": {
-        "occam": "The restored coroutine and console runtime is currently qualified on the four Linux targets."
+        "occam": "The restored coroutine and console runtime is currently qualified on the four Linux targets.",
+        "algol68": "The restored Algol compiler/runtime uses 4-byte words and pointers. A 2/2 target profile has not been restored or capacity-qualified."
       },
       "languageProfiles": {
         "fortran": "integer"
@@ -180,7 +212,8 @@
       "maxArtifactBytes": 16777216,
       "runner": null,
       "unsupportedLanguages": {
-        "occam": "The restored coroutine and console runtime is currently qualified on the four Linux targets."
+        "occam": "The restored coroutine and console runtime is currently qualified on the four Linux targets.",
+        "algol68": "The 2-byte-word/4-byte-pointer Algol compiler and initialization images need a separate model-specific bootstrap."
       }
     },
     "msdos386": {
@@ -190,7 +223,8 @@
         "pascal",
         "modula2",
         "basic",
-        "fortran"
+        "fortran",
+        "algol68"
       ],
       "extension": ".exe",
       "optimization": [
@@ -201,7 +235,8 @@
       "runner": null,
       "unsupportedLanguages": {
         "occam": "The restored coroutine and console runtime is currently qualified on the four Linux targets."
-      }
+      },
+      "note": "Algol 68 has compile/link and native/hosted byte-comparison scope; target-OS execution is not qualified."
     },
     "msdos86": {
       "label": "DOS 8086",
@@ -220,7 +255,8 @@
       "maxArtifactBytes": 16777216,
       "runner": null,
       "unsupportedLanguages": {
-        "occam": "The restored coroutine and console runtime is currently qualified on the four Linux targets."
+        "occam": "The restored coroutine and console runtime is currently qualified on the four Linux targets.",
+        "algol68": "The restored Algol compiler/runtime uses 4-byte words and pointers. A 2/2 target profile has not been restored or capacity-qualified."
       }
     },
     "osx386": {
@@ -230,7 +266,8 @@
         "pascal",
         "modula2",
         "basic",
-        "fortran"
+        "fortran",
+        "algol68"
       ],
       "extension": ".exe",
       "optimization": [
@@ -241,7 +278,8 @@
       "runner": null,
       "unsupportedLanguages": {
         "occam": "The restored coroutine and console runtime is currently qualified on the four Linux targets."
-      }
+      },
+      "note": "Algol 68 has compile/link and native/hosted byte-comparison scope; target-OS execution is not qualified."
     },
     "osxppc": {
       "label": "Mac OS X PowerPC",
@@ -250,7 +288,8 @@
         "pascal",
         "modula2",
         "basic",
-        "fortran"
+        "fortran",
+        "algol68"
       ],
       "extension": ".exe",
       "optimization": [
@@ -261,7 +300,8 @@
       "runner": null,
       "unsupportedLanguages": {
         "occam": "The restored coroutine and console runtime is currently qualified on the four Linux targets."
-      }
+      },
+      "note": "Algol 68 has compile/link and native/hosted byte-comparison scope; target-OS execution is not qualified."
     },
     "pc86": {
       "label": "IBM PC 8086 boot image",
@@ -280,7 +320,8 @@
       "maxArtifactBytes": 16777216,
       "runner": null,
       "unsupportedLanguages": {
-        "occam": "The restored coroutine and console runtime is currently qualified on the four Linux targets."
+        "occam": "The restored coroutine and console runtime is currently qualified on the four Linux targets.",
+        "algol68": "The restored Algol compiler/runtime uses 4-byte words and pointers. A 2/2 target profile has not been restored or capacity-qualified."
       }
     },
     "pdpv7": {
@@ -300,7 +341,8 @@
       "maxArtifactBytes": 16777216,
       "runner": null,
       "unsupportedLanguages": {
-        "occam": "The restored coroutine and console runtime is currently qualified on the four Linux targets."
+        "occam": "The restored coroutine and console runtime is currently qualified on the four Linux targets.",
+        "algol68": "The restored Algol compiler/runtime uses 4-byte words and pointers. A 2/2 target profile has not been restored or capacity-qualified."
       }
     },
     "rpi": {
@@ -321,7 +363,8 @@
       "runner": null,
       "note": "VideoCore IV GPU image. C, Pascal, Modula-2, BASIC and Fortran compile and link; the scalar helper model is separate from physical GPU execution.",
       "unsupportedLanguages": {
-        "occam": "The restored coroutine and console runtime is currently qualified on the four Linux targets."
+        "occam": "The restored coroutine and console runtime is currently qualified on the four Linux targets.",
+        "algol68": "This platform uses 4-byte C doubles; the restored Algol runtime requires an 8-byte REAL ABI."
       }
     },
     "stc12": {
@@ -341,7 +384,8 @@
       "maxArtifactBytes": 16777216,
       "runner": null,
       "unsupportedLanguages": {
-        "occam": "The restored coroutine and console runtime is currently qualified on the four Linux targets."
+        "occam": "The restored coroutine and console runtime is currently qualified on the four Linux targets.",
+        "algol68": "The restored Algol compiler/runtime uses 4-byte words and pointers. A 2/2 target profile has not been restored or capacity-qualified."
       },
       "languageProfiles": {
         "fortran": "integer"
@@ -365,7 +409,8 @@
       "maxArtifactBytes": 16777216,
       "runner": null,
       "unsupportedLanguages": {
-        "occam": "The restored coroutine and console runtime is currently qualified on the four Linux targets."
+        "occam": "The restored coroutine and console runtime is currently qualified on the four Linux targets.",
+        "algol68": "The restored Algol compiler/runtime uses 4-byte words and pointers. A 2/2 target profile has not been restored or capacity-qualified."
       },
       "languageProfiles": {
         "fortran": "integer"
@@ -402,7 +447,8 @@
       ],
       "note": "8,185-byte image limit. All five language examples use checked integer calculations without console output. Code and RAM limits still apply; general formatted I/O is outside this profile.",
       "unsupportedLanguages": {
-        "occam": "The restored coroutine and console runtime is currently qualified on the four Linux targets."
+        "occam": "The restored coroutine and console runtime is currently qualified on the four Linux targets.",
+        "algol68": "The restored Algol compiler/runtime uses 4-byte words and pointers. A 2/2 target profile has not been restored or capacity-qualified."
       }
     },
     "stc89": {
@@ -435,7 +481,8 @@
       ],
       "note": "8,192-byte image limit. All five language examples use checked integer calculations without console output. Code and RAM limits still apply; general formatted I/O is outside this profile.",
       "unsupportedLanguages": {
-        "occam": "The restored coroutine and console runtime is currently qualified on the four Linux targets."
+        "occam": "The restored coroutine and console runtime is currently qualified on the four Linux targets.",
+        "algol68": "The restored Algol compiler/runtime uses 4-byte words and pointers. A 2/2 target profile has not been restored or capacity-qualified."
       }
     },
     "z80bench": {
@@ -455,7 +502,8 @@
       "maxArtifactBytes": 16777216,
       "runner": null,
       "unsupportedLanguages": {
-        "occam": "The restored coroutine and console runtime is currently qualified on the four Linux targets."
+        "occam": "The restored coroutine and console runtime is currently qualified on the four Linux targets.",
+        "algol68": "The restored Algol compiler/runtime uses 4-byte words and pointers. A 2/2 target profile has not been restored or capacity-qualified."
       },
       "languageProfiles": {
         "fortran": "integer"

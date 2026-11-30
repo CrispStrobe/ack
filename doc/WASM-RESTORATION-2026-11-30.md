@@ -2,9 +2,9 @@
 
 ## Current scope and delivery
 
-This continuation extends the all-target package from 78 to **109 advertised
+This continuation extends the all-target package from 78 to **120 advertised
 language/platform pairs**, with two fixtures at each of `-O0` and `-O1`:
-**436 required compilation and native/hosted byte-comparison cells per host**.
+**480 required compilation and native/hosted byte-comparison cells per host**.
 The candidate is tracked in [PR #68](https://github.com/CrispStrobe/ack/pull/68),
 on `work/wasm-language-gaps-20261130`. Implementation is saved incrementally;
 final combined package qualification and green-only integration remain in
@@ -12,8 +12,11 @@ progress. The component receipts below are not a substitute for that gate.
 
 | Target group | Languages in the candidate | Measured scope |
 | --- | --- | --- |
-| All 21 configured targets | C, Pascal, Modula-2, ACK BASIC, Fortran | Two maintained fixtures per advertised profile and both optimization levels; execution requires its own recorded runner |
+| All 22 configured targets | C, Pascal, Modula-2, ACK BASIC, Fortran | Two maintained fixtures per advertised profile and both optimization levels; execution requires its own recorded runner |
 | `linux386`, `linux68k`, `linuxmips`, `linuxppc` | The five languages above, plus Occam | Restored Occam compiler, original coroutine implementation, Linux channel/console adapter |
+| `linux386`, `linux68k`, `linuxppc` | Also Algol 68S | Real source bootstrap and installed-driver execution of both source suffixes, positive programs and wrong-oracle controls |
+| `osx386`, `osxppc`, `msdos386` | Also Algol 68S | Real final-artifact links; no target-OS execution claim |
+| `em44` | C, Pascal, Modula-2, ACK BASIC, Fortran | Full 4/4 load images and separate native checked-interpreter execution; Algol target startup and Occam monitor routes remain under repair |
 | `stc89`, `stc15w` | All five languages, `integer` profile | Self-checking arithmetic, arrays and control flow, with no ordinary console output; real flash and RAM limits retained |
 | `mcs51`, `stc12`, `stc15`, `z80bench` | Ordinary profiles for the first four languages; Fortran `integer` profile | Full Fortran formatted I/O is outside this measured memory profile |
 | `rpi` | All five languages | VideoCore IV scalar GPU image; linked helper/model evidence is separate from physical GPU execution |
@@ -130,7 +133,7 @@ compile path. Successful native and Wasm frontend output is compared as exact
 C bytes; rejected syntax and missing includes must fail normally within a
 bounded worker.
 
-The target libraries build for all 21 maintained platforms. Lazy Fortran I/O
+The target libraries build for all 22 maintained platforms. Lazy Fortran I/O
 initialization keeps the full unit tables available when needed without making
 every integer-only program pay their RAM cost. Target-specific unsupported file
 operations return real failures. Integer power handles negative exponents; EM
@@ -223,9 +226,12 @@ This work also fixes [packed Pascal field alignment](A68-PACKED-FIELD-REGRESSION
 [signed Pascal division](PASCAL-DIVISION-2026-11-30.md), and
 [MCG aggregate/BSS handling](MCG-MEMORY-2026-11-30.md), with independent controls
 and preserved original failures. The public `algol68` key and `.8`/`.a68`
-suffixes are prepared. Normal build integration, advertised target selection
-and full package comparison are the remaining promotion gates; Algol 68 is
-not yet advertised in the current 109-pair catalog.
+suffixes are integrated. The [normal build](A68-NORMAL-BUILD-2026-11-30.md)
+passes 30 installed-driver controls on Linux i386/m68k/PowerPC: 18 actual
+executions and 12 source-error rejections. Six 4/4 targets are now in the
+candidate catalog; full native/Wasm package comparison remains required.
+The EM44 target runtime, MIPS runtime and distinct MINIX 2/4 profile are being
+restored separately and remain explicit exclusions until their gates pass.
 
 ## Combined qualification gate
 
@@ -234,13 +240,14 @@ against the combined source before delivery:
 
 1. Native build and all hosted stages with the pinned Emscripten SDK; exact
    package inventory, notices, target data and source provenance.
-2. All 436 matrix cells in native ACK, Node, Chromium, Firefox and WebKit;
+2. All 480 matrix cells in native ACK, Node, Chromium, Firefox and WebKit;
    exact native/hosted artifact equality and separate expected-output execution
    for available CP/M, Linux, EM and STC integer runners.
 3. Real editor target/language selection and downloads, plus every selected
    integer starter; unsupported selections retain user source.
-4. VideoCore, compact diagnostics, callbacks, Pascal buffers, Fortran, MIPS
-   conversions, Occam and EM console regression controls.
+4. VideoCore, compact diagnostics, callbacks, Pascal buffers/division, Fortran,
+   MIPS conversions/memory/HOL, Occam, Algol, full interpreter and EM console
+   regression controls.
 5. Existing CP/M compiler/API and application-worker suites, three-engine
    embedding, cold-offline and lifecycle tests, and applicable native CI lanes.
 

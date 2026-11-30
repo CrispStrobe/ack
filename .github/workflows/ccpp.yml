@@ -105,6 +105,18 @@ jobs:
         done
         python3 scripts/test-i386-inn.py --staging .obj/staging --output .obj/i386-inn
         python3 scripts/test-i386-frame.py --staging .obj/staging --output .obj/i386-frame
+    - name: Execute installed Algol programs and retain explicit link-only routes
+      run: >-
+        python3 scripts/test-a68-runtime.py --staging .obj/staging
+        --target linux386 --target linux68k --target linuxppc
+        --link-target osx386 --link-target osxppc --link-target msdos386
+        --output .obj/a68-runtime
+    - name: Preserve empty EM initializers and malformed-label rejection
+      run: >-
+        python3 scripts/test-em-ass-empty.py
+        --em22-staging .obj/staging --em44-staging .obj/staging
+        --assembler .obj/staging/lib/ack/em_ass --runner .obj/staging/lib/ack/em_int
+        --workdir .obj/em-ass-empty
     - name: Preserve restored runtime qualification
       if: always()
       uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
@@ -123,6 +135,8 @@ jobs:
           .obj/i386-inn/
           .obj/i386-frame/
           .obj/occam-runtime/
+          .obj/a68-runtime/
+          .obj/em-ass-empty/
         if-no-files-found: warn
     - name: z80bench and emvm parity (ACK, SDCC, em22 on the host and on an STC12)
       run: >-
