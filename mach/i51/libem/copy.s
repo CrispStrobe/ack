@@ -67,8 +67,16 @@ EMEMFLT = 21
 	ret
 
 .loi2:
-	mov dptr,#2
-	sjmp .loin
+	lcall .pop16		! the address (HIN: from R6:R7)
+	lcall .sfrwin		! the SFR window traps, as for .loin
+	mov DPL,r6
+	mov DPH,r7
+	movx a,@dptr
+	mov r6,a
+	inc dptr
+	movx a,@dptr
+	mov r7,a
+	ljmp .push16		! HOUT: the word stays in R6:R7
 .loi4:
 	mov dptr,#4
 ! Pop an address, push the DPTR bytes there (1 byte: zero-extended word).

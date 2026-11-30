@@ -206,7 +206,7 @@ static int heldloc = -1; /* held loc operand, or -1 */
 #define FRA 0x0e /* .fra, the function return area (libem/i51.h) */
 static int held; /* R6:R7 holds the top of the EM stack */
 static int regarg;   /* the current procedure takes its argument in R6:R7 */
-static int skip_asp; /* drop the asp 2 after a register-argument call */
+static int skip_asp; /* drop the asp after a register-argument call */
 static int result_held; /* and its 2-byte result is still in R6:R7 */
 
 static void flush_held(void)
@@ -234,6 +234,9 @@ static int producer(struct e_instr* p)
 }
 
 static int regarg_call(struct e_instr* p);
+struct proc;
+static struct proc* find_proc(const char* name);
+static arith proc_args(const char* name);
 
 /* An instruction held_op takes its top operand from R6:R7 for. */
 static int consumer(struct e_instr* p)
@@ -255,6 +258,8 @@ static int consumer(struct e_instr* p)
 			return regarg_call(p);
 		case op_inc: case op_dec:
 			return 1;
+		case op_loi:
+			return two;
 	}
 	return 0;
 }
@@ -333,7 +338,7 @@ static int held_op(struct e_instr* p)
 		case op_adi: case op_adu: case op_sbi: case op_sbu: case op_mli: case op_mlu:
 		case op_ads: case op_sbs:
 		case op_sli: case op_slu: case op_sri: case op_sru:
-		case op_inc: case op_dec:
+		case op_inc: case op_dec: case op_loi:
 			if (!two && p->em_opcode != op_inc && p->em_opcode != op_dec)
 				return 0;
 			if (held)
@@ -348,7 +353,9 @@ static int held_op(struct e_instr* p)
 			if (!held)
 				printf("\tlcall .pop16\n");
 			held = 0;
-			printf("\tlcall _%s\t! argument in R6:R7\n", p->em_pnam);
+			if (proc_args(p->em_pnam) == 4)
+				printf("\tlcall .pop45\t\t! second argument\n");
+			printf("\tlcall _%s\t! arguments in R6:R7 (R4:R5)\n", p->em_pnam);
 			skip_asp = 1;
 			return 1;
 		case op_ret:
@@ -759,6 +766,9 @@ static void pseudo(struct e_instr* p)
 					/* the argument comes in R6:R7 (register arguments) */
 					printf("\tmov 0x%02x,r6\n\tmov 0x%02x,r7\n",
 					    LEAF + (int)leafn, LEAF + (int)leafn + 1);
+					if (leafa == 4)
+						printf("\tmov 0x%02x,r4\n\tmov 0x%02x,r5\n",
+						    LEAF + (int)leafn + 2, LEAF + (int)leafn + 3);
 					break;
 				}
 				for (i = 0; i < leafa; i++)
@@ -877,10 +887,11 @@ static int is_leaf(size_t from, size_t to, arith nlocals)
  * Register arguments (I51-PLAN M3.9). The whole file is read first, so
  * every call of a procedure that is not exported and whose address is
  * never taken is in view. If such a procedure is a frameless leaf with
- * one 2-byte argument, and every call of it is followed by "asp 2", the
- * caller passes the argument in R6:R7 (often already there: the held
- * top of stack) instead of pushing it, and drops the asp; the procedure
- * stores R6:R7 into its idata argument slot.
+ * 2 or 4 bytes of arguments, and every call of it is followed by an asp
+ * of exactly that size, the caller passes the first argument in R6:R7
+ * (often already there: the held top of stack) and the second in R4:R5
+ * instead of leaving them on the stack, and drops the asp; the procedure
+ * stores them into its idata argument slots and returns in R6:R7.
  */
 struct proc {
 	const char* name;
@@ -901,6 +912,11 @@ static struct proc* find_proc(const char* name)
 	return NULL;
 }
 
+static arith proc_args(const char* name)
+{
+	return find_proc(name)->leafa;
+}
+
 static int regarg_call(struct e_instr* p)
 {
 	struct proc* f;
@@ -912,6 +928,8 @@ static void analyse(void)
 	size_t i, j;
 	char** banned = NULL; /* exported, address taken, or called otherwise */
 	size_t nbanned = 0;
+	struct { const char* name; arith asp; }* calls = NULL;
+	size_t ncalls = 0;
 
 	for (i = 0; i < nbody; i++)
 	{
@@ -940,7 +958,8 @@ static void analyse(void)
 			int ok = 0;
 			if (p->em_type == EM_MNEM && p->em_opcode == op_cal)
 			{
-				/* the next instruction with code must be asp 2 */
+				arith asp = -1;
+				/* the next instruction with code must be an asp */
 				for (j = i + 1; j < nbody; j++)
 				{
 					struct e_instr* q = &body[j];
@@ -949,10 +968,17 @@ static void analyse(void)
 					if (q->em_opcode == op_lin || q->em_opcode == op_lni
 					    || q->em_opcode == op_nop || q->em_opcode == op_fil)
 						continue;
-					ok = q->em_opcode == op_asp && q->em_argtype == cst_ptyp
-					    && q->em_cst == 2;
+					if (q->em_opcode == op_asp && q->em_argtype == cst_ptyp)
+						asp = q->em_cst;
 					break;
 				}
+				ok = asp > 0;
+				calls = realloc(calls, (ncalls + 1) * sizeof(*calls));
+				if (!calls)
+					fatal("out of memory", NULL);
+				calls[ncalls].name = p->em_pnam;
+				calls[ncalls].asp = asp;
+				ncalls++;
 			}
 			else if (p->em_type == EM_PSEU && p->em_opcode == ps_inp)
 				ok = 1; /* a declaration */
@@ -968,12 +994,17 @@ static void analyse(void)
 	for (i = 0; i < nprocs; i++)
 	{
 		struct proc* f = &procs[i];
-		f->regarg = f->leaf && f->leafa == 2;
+		f->regarg = f->leaf && (f->leafa == 2 || f->leafa == 4);
 		for (j = 0; f->regarg && j < nbanned; j++)
 			if (!strcmp(banned[j], f->name))
 				f->regarg = 0;
+		/* every call must drop exactly the arguments the leaf takes */
+		for (j = 0; f->regarg && j < ncalls; j++)
+			if (!strcmp(calls[j].name, f->name) && calls[j].asp != f->leafa)
+				f->regarg = 0;
 	}
 	free(banned);
+	free(calls);
 }
 
 static void emit_all(void)
