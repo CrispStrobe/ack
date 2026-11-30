@@ -1,0 +1,1141 @@
+{
+  "schemaVersion": 1,
+  "revision": "ed1c6d4c3bacdb2eb03aa1ae14c8889cb8d30bf1",
+  "sourceTree": "bef5cd9bb07fdd66b9cee1d765f549aa951ff7ea",
+  "archiveSha256": "c65f5e991c12a9ac1741cb4e40f7c310892fb6f9fe2d260ffcba574c4056ae04",
+  "manifestSha256": "482b0df105e937a6b51cc874b8b70bc5de81ae5a4d99980638cb8d32fd2ba156",
+  "host": "Linux-7.0.0-1020-azure-x86_64-with-glibc2.43",
+  "workspace": "/tmp/ack-relocation-63s8hktj",
+  "stagingHidden": true,
+  "stagingRestored": true,
+  "checks": [
+    {
+      "platform": "linux386",
+      "languageSuffix": "c",
+      "optimization": [],
+      "stage": "executed-output-checked",
+      "compileReturncode": 0,
+      "success": true,
+      "binarySha256": "1d145660df7712ad50b625a8c92bfa66a7014dcbcc3c7174b6ca8014d06bd4de",
+      "binaryPath": "/tmp/ack-relocation-63s8hktj/work/linux386-c-default",
+      "executionReturncode": 0,
+      "expectedStdout": "ACK smoke ok\n",
+      "actualStdout": "ACK smoke ok\n",
+      "actualStderr": "",
+      "compileRecord": {
+        "command": [
+          "/tmp/ack-relocation-63s8hktj/ack/bin/ack",
+          "-mlinux386",
+          "-ansi",
+          "-o",
+          "/tmp/ack-relocation-63s8hktj/work/linux386-c-default",
+          "/tmp/ack-relocation-63s8hktj/work/smoke.c"
+        ],
+        "returncode": 0,
+        "stdout": "",
+        "stderr": "",
+        "timeoutSeconds": 60,
+        "timedOut": false
+      },
+      "executionRecord": {
+        "command": [
+          "/usr/bin/qemu-i386",
+          "/tmp/ack-relocation-63s8hktj/work/linux386-c-default"
+        ],
+        "returncode": 0,
+        "stdout": "ACK smoke ok\n",
+        "stderr": "",
+        "timeoutSeconds": 30,
+        "timedOut": false
+      }
+    },
+    {
+      "platform": "linux386",
+      "languageSuffix": "p",
+      "optimization": [],
+      "stage": "executed-output-checked",
+      "compileReturncode": 0,
+      "success": true,
+      "binarySha256": "565f9a4634c5c0aa4b370190962a0dd84afbba8cda4770f58217a70bf60b5dcf",
+      "binaryPath": "/tmp/ack-relocation-63s8hktj/work/linux386-p-default",
+      "executionReturncode": 0,
+      "expectedStdout": "ACK smoke ok\n",
+      "actualStdout": "ACK smoke ok\n",
+      "actualStderr": "",
+      "compileRecord": {
+        "command": [
+          "/tmp/ack-relocation-63s8hktj/ack/bin/ack",
+          "-mlinux386",
+          "-o",
+          "/tmp/ack-relocation-63s8hktj/work/linux386-p-default",
+          "/tmp/ack-relocation-63s8hktj/work/smoke.p"
+        ],
+        "returncode": 0,
+        "stdout": "",
+        "stderr": "",
+        "timeoutSeconds": 60,
+        "timedOut": false
+      },
+      "executionRecord": {
+        "command": [
+          "/usr/bin/qemu-i386",
+          "/tmp/ack-relocation-63s8hktj/work/linux386-p-default"
+        ],
+        "returncode": 0,
+        "stdout": "ACK smoke ok\n",
+        "stderr": "",
+        "timeoutSeconds": 30,
+        "timedOut": false
+      }
+    },
+    {
+      "platform": "linux386",
+      "languageSuffix": "mod",
+      "optimization": [],
+      "stage": "executed-output-checked",
+      "compileReturncode": 0,
+      "success": true,
+      "binarySha256": "21361695f0dffb0c72e578d222c93f81836ef7f4bc91f91fa0a202e9b745c5ea",
+      "binaryPath": "/tmp/ack-relocation-63s8hktj/work/linux386-mod-default",
+      "executionReturncode": 0,
+      "expectedStdout": "ACK smoke ok\n",
+      "actualStdout": "ACK smoke ok\n",
+      "actualStderr": "",
+      "compileRecord": {
+        "command": [
+          "/tmp/ack-relocation-63s8hktj/ack/bin/ack",
+          "-mlinux386",
+          "-o",
+          "/tmp/ack-relocation-63s8hktj/work/linux386-mod-default",
+          "/tmp/ack-relocation-63s8hktj/work/smoke.mod"
+        ],
+        "returncode": 0,
+        "stdout": "",
+        "stderr": "",
+        "timeoutSeconds": 60,
+        "timedOut": false
+      },
+      "executionRecord": {
+        "command": [
+          "/usr/bin/qemu-i386",
+          "/tmp/ack-relocation-63s8hktj/work/linux386-mod-default"
+        ],
+        "returncode": 0,
+        "stdout": "ACK smoke ok\n",
+        "stderr": "",
+        "timeoutSeconds": 30,
+        "timedOut": false
+      }
+    },
+    {
+      "platform": "linux386",
+      "languageSuffix": "bas",
+      "optimization": [],
+      "stage": "executed-output-checked",
+      "compileReturncode": 0,
+      "success": true,
+      "binarySha256": "056836a212dc0701dbf6c61c629e169dcedb146fb6187d394fb5f448361d10d8",
+      "binaryPath": "/tmp/ack-relocation-63s8hktj/work/linux386-bas-default",
+      "executionReturncode": 0,
+      "expectedStdout": "ACK smoke ok\n",
+      "actualStdout": "ACK smoke ok\n",
+      "actualStderr": "",
+      "compileRecord": {
+        "command": [
+          "/tmp/ack-relocation-63s8hktj/ack/bin/ack",
+          "-mlinux386",
+          "-o",
+          "/tmp/ack-relocation-63s8hktj/work/linux386-bas-default",
+          "/tmp/ack-relocation-63s8hktj/work/smoke.bas"
+        ],
+        "returncode": 0,
+        "stdout": "",
+        "stderr": "",
+        "timeoutSeconds": 60,
+        "timedOut": false
+      },
+      "executionRecord": {
+        "command": [
+          "/usr/bin/qemu-i386",
+          "/tmp/ack-relocation-63s8hktj/work/linux386-bas-default"
+        ],
+        "returncode": 0,
+        "stdout": "ACK smoke ok\n",
+        "stderr": "",
+        "timeoutSeconds": 30,
+        "timedOut": false
+      }
+    },
+    {
+      "platform": "linux386",
+      "languageSuffix": "c",
+      "optimization": [
+        "-O6"
+      ],
+      "stage": "executed-output-checked",
+      "compileReturncode": 0,
+      "success": true,
+      "binarySha256": "3fca8fc6ad0a0cc9319712c24cc4e7c9e532173a4fce8739a0c3bad20ca8f764",
+      "binaryPath": "/tmp/ack-relocation-63s8hktj/work/linux386-c-O6",
+      "executionReturncode": 0,
+      "expectedStdout": "ACK smoke ok\n",
+      "actualStdout": "ACK smoke ok\n",
+      "actualStderr": "",
+      "compileRecord": {
+        "command": [
+          "/tmp/ack-relocation-63s8hktj/ack/bin/ack",
+          "-mlinux386",
+          "-ansi",
+          "-O6",
+          "-o",
+          "/tmp/ack-relocation-63s8hktj/work/linux386-c-O6",
+          "/tmp/ack-relocation-63s8hktj/work/smoke.c"
+        ],
+        "returncode": 0,
+        "stdout": "",
+        "stderr": "",
+        "timeoutSeconds": 60,
+        "timedOut": false
+      },
+      "executionRecord": {
+        "command": [
+          "/usr/bin/qemu-i386",
+          "/tmp/ack-relocation-63s8hktj/work/linux386-c-O6"
+        ],
+        "returncode": 0,
+        "stdout": "ACK smoke ok\n",
+        "stderr": "",
+        "timeoutSeconds": 30,
+        "timedOut": false
+      }
+    },
+    {
+      "platform": "linux386",
+      "languageSuffix": "p",
+      "optimization": [
+        "-O6"
+      ],
+      "stage": "executed-output-checked",
+      "compileReturncode": 0,
+      "success": true,
+      "binarySha256": "24cba076fbc9822df56e1b89253166c56649bf2b8d893f35cddf1b6146f257b2",
+      "binaryPath": "/tmp/ack-relocation-63s8hktj/work/linux386-p-O6",
+      "executionReturncode": 0,
+      "expectedStdout": "ACK smoke ok\n",
+      "actualStdout": "ACK smoke ok\n",
+      "actualStderr": "",
+      "compileRecord": {
+        "command": [
+          "/tmp/ack-relocation-63s8hktj/ack/bin/ack",
+          "-mlinux386",
+          "-O6",
+          "-o",
+          "/tmp/ack-relocation-63s8hktj/work/linux386-p-O6",
+          "/tmp/ack-relocation-63s8hktj/work/smoke.p"
+        ],
+        "returncode": 0,
+        "stdout": "",
+        "stderr": "",
+        "timeoutSeconds": 60,
+        "timedOut": false
+      },
+      "executionRecord": {
+        "command": [
+          "/usr/bin/qemu-i386",
+          "/tmp/ack-relocation-63s8hktj/work/linux386-p-O6"
+        ],
+        "returncode": 0,
+        "stdout": "ACK smoke ok\n",
+        "stderr": "",
+        "timeoutSeconds": 30,
+        "timedOut": false
+      }
+    },
+    {
+      "platform": "linux386",
+      "languageSuffix": "mod",
+      "optimization": [
+        "-O6"
+      ],
+      "stage": "executed-output-checked",
+      "compileReturncode": 0,
+      "success": true,
+      "binarySha256": "9477d81cf1afafa8d3ffe5733fae076c5342bbb0f4077d3ec9adaabcec2d2936",
+      "binaryPath": "/tmp/ack-relocation-63s8hktj/work/linux386-mod-O6",
+      "executionReturncode": 0,
+      "expectedStdout": "ACK smoke ok\n",
+      "actualStdout": "ACK smoke ok\n",
+      "actualStderr": "",
+      "compileRecord": {
+        "command": [
+          "/tmp/ack-relocation-63s8hktj/ack/bin/ack",
+          "-mlinux386",
+          "-O6",
+          "-o",
+          "/tmp/ack-relocation-63s8hktj/work/linux386-mod-O6",
+          "/tmp/ack-relocation-63s8hktj/work/smoke.mod"
+        ],
+        "returncode": 0,
+        "stdout": "",
+        "stderr": "",
+        "timeoutSeconds": 60,
+        "timedOut": false
+      },
+      "executionRecord": {
+        "command": [
+          "/usr/bin/qemu-i386",
+          "/tmp/ack-relocation-63s8hktj/work/linux386-mod-O6"
+        ],
+        "returncode": 0,
+        "stdout": "ACK smoke ok\n",
+        "stderr": "",
+        "timeoutSeconds": 30,
+        "timedOut": false
+      }
+    },
+    {
+      "platform": "linux386",
+      "languageSuffix": "bas",
+      "optimization": [
+        "-O6"
+      ],
+      "stage": "executed-output-checked",
+      "compileReturncode": 0,
+      "success": true,
+      "binarySha256": "2e856dedccea7f8bd47e039c1b268d3e5a68bebd346166ba38dbf4ab0c35583a",
+      "binaryPath": "/tmp/ack-relocation-63s8hktj/work/linux386-bas-O6",
+      "executionReturncode": 0,
+      "expectedStdout": "ACK smoke ok\n",
+      "actualStdout": "ACK smoke ok\n",
+      "actualStderr": "",
+      "compileRecord": {
+        "command": [
+          "/tmp/ack-relocation-63s8hktj/ack/bin/ack",
+          "-mlinux386",
+          "-O6",
+          "-o",
+          "/tmp/ack-relocation-63s8hktj/work/linux386-bas-O6",
+          "/tmp/ack-relocation-63s8hktj/work/smoke.bas"
+        ],
+        "returncode": 0,
+        "stdout": "",
+        "stderr": "",
+        "timeoutSeconds": 60,
+        "timedOut": false
+      },
+      "executionRecord": {
+        "command": [
+          "/usr/bin/qemu-i386",
+          "/tmp/ack-relocation-63s8hktj/work/linux386-bas-O6"
+        ],
+        "returncode": 0,
+        "stdout": "ACK smoke ok\n",
+        "stderr": "",
+        "timeoutSeconds": 30,
+        "timedOut": false
+      }
+    },
+    {
+      "platform": "linux68k",
+      "languageSuffix": "c",
+      "optimization": [],
+      "stage": "executed-output-checked",
+      "compileReturncode": 0,
+      "success": true,
+      "binarySha256": "e80c63ca210cbda59bc173eafe295b700e893d6c648ff4139c6db12ad676be6d",
+      "binaryPath": "/tmp/ack-relocation-63s8hktj/work/linux68k-c-default",
+      "executionReturncode": 0,
+      "expectedStdout": "ACK smoke ok\n",
+      "actualStdout": "ACK smoke ok\n",
+      "actualStderr": "",
+      "compileRecord": {
+        "command": [
+          "/tmp/ack-relocation-63s8hktj/ack/bin/ack",
+          "-mlinux68k",
+          "-ansi",
+          "-o",
+          "/tmp/ack-relocation-63s8hktj/work/linux68k-c-default",
+          "/tmp/ack-relocation-63s8hktj/work/smoke.c"
+        ],
+        "returncode": 0,
+        "stdout": "",
+        "stderr": "",
+        "timeoutSeconds": 60,
+        "timedOut": false
+      },
+      "executionRecord": {
+        "command": [
+          "/usr/bin/qemu-m68k",
+          "/tmp/ack-relocation-63s8hktj/work/linux68k-c-default"
+        ],
+        "returncode": 0,
+        "stdout": "ACK smoke ok\n",
+        "stderr": "",
+        "timeoutSeconds": 30,
+        "timedOut": false
+      }
+    },
+    {
+      "platform": "linux68k",
+      "languageSuffix": "p",
+      "optimization": [],
+      "stage": "executed-output-checked",
+      "compileReturncode": 0,
+      "success": true,
+      "binarySha256": "b6c139df8c5da9300c35c44221271b657afbb024aba3171e5087265be1e19ec7",
+      "binaryPath": "/tmp/ack-relocation-63s8hktj/work/linux68k-p-default",
+      "executionReturncode": 0,
+      "expectedStdout": "ACK smoke ok\n",
+      "actualStdout": "ACK smoke ok\n",
+      "actualStderr": "",
+      "compileRecord": {
+        "command": [
+          "/tmp/ack-relocation-63s8hktj/ack/bin/ack",
+          "-mlinux68k",
+          "-o",
+          "/tmp/ack-relocation-63s8hktj/work/linux68k-p-default",
+          "/tmp/ack-relocation-63s8hktj/work/smoke.p"
+        ],
+        "returncode": 0,
+        "stdout": "",
+        "stderr": "",
+        "timeoutSeconds": 60,
+        "timedOut": false
+      },
+      "executionRecord": {
+        "command": [
+          "/usr/bin/qemu-m68k",
+          "/tmp/ack-relocation-63s8hktj/work/linux68k-p-default"
+        ],
+        "returncode": 0,
+        "stdout": "ACK smoke ok\n",
+        "stderr": "",
+        "timeoutSeconds": 30,
+        "timedOut": false
+      }
+    },
+    {
+      "platform": "linux68k",
+      "languageSuffix": "mod",
+      "optimization": [],
+      "stage": "executed-output-checked",
+      "compileReturncode": 0,
+      "success": true,
+      "binarySha256": "2d0969bebbfe3e55ad7a0509f495b2a6a05ed8c431b52805878732ec278f01b3",
+      "binaryPath": "/tmp/ack-relocation-63s8hktj/work/linux68k-mod-default",
+      "executionReturncode": 0,
+      "expectedStdout": "ACK smoke ok\n",
+      "actualStdout": "ACK smoke ok\n",
+      "actualStderr": "",
+      "compileRecord": {
+        "command": [
+          "/tmp/ack-relocation-63s8hktj/ack/bin/ack",
+          "-mlinux68k",
+          "-o",
+          "/tmp/ack-relocation-63s8hktj/work/linux68k-mod-default",
+          "/tmp/ack-relocation-63s8hktj/work/smoke.mod"
+        ],
+        "returncode": 0,
+        "stdout": "",
+        "stderr": "",
+        "timeoutSeconds": 60,
+        "timedOut": false
+      },
+      "executionRecord": {
+        "command": [
+          "/usr/bin/qemu-m68k",
+          "/tmp/ack-relocation-63s8hktj/work/linux68k-mod-default"
+        ],
+        "returncode": 0,
+        "stdout": "ACK smoke ok\n",
+        "stderr": "",
+        "timeoutSeconds": 30,
+        "timedOut": false
+      }
+    },
+    {
+      "platform": "linux68k",
+      "languageSuffix": "bas",
+      "optimization": [],
+      "stage": "executed-output-checked",
+      "compileReturncode": 0,
+      "success": true,
+      "binarySha256": "6be426085aa17d2100a8fe260a87b85d1c70cf0611b8d84c6e6bab76f8eedd98",
+      "binaryPath": "/tmp/ack-relocation-63s8hktj/work/linux68k-bas-default",
+      "executionReturncode": 0,
+      "expectedStdout": "ACK smoke ok\n",
+      "actualStdout": "ACK smoke ok\n",
+      "actualStderr": "",
+      "compileRecord": {
+        "command": [
+          "/tmp/ack-relocation-63s8hktj/ack/bin/ack",
+          "-mlinux68k",
+          "-o",
+          "/tmp/ack-relocation-63s8hktj/work/linux68k-bas-default",
+          "/tmp/ack-relocation-63s8hktj/work/smoke.bas"
+        ],
+        "returncode": 0,
+        "stdout": "",
+        "stderr": "",
+        "timeoutSeconds": 60,
+        "timedOut": false
+      },
+      "executionRecord": {
+        "command": [
+          "/usr/bin/qemu-m68k",
+          "/tmp/ack-relocation-63s8hktj/work/linux68k-bas-default"
+        ],
+        "returncode": 0,
+        "stdout": "ACK smoke ok\n",
+        "stderr": "",
+        "timeoutSeconds": 30,
+        "timedOut": false
+      }
+    },
+    {
+      "platform": "linux68k",
+      "languageSuffix": "c",
+      "optimization": [
+        "-O6"
+      ],
+      "stage": "executed-output-checked",
+      "compileReturncode": 0,
+      "success": true,
+      "binarySha256": "2b8c52e7cfe11c7b83fdcd345c5073fbe6485364433481e5a8d890969ce490ec",
+      "binaryPath": "/tmp/ack-relocation-63s8hktj/work/linux68k-c-O6",
+      "executionReturncode": 0,
+      "expectedStdout": "ACK smoke ok\n",
+      "actualStdout": "ACK smoke ok\n",
+      "actualStderr": "",
+      "compileRecord": {
+        "command": [
+          "/tmp/ack-relocation-63s8hktj/ack/bin/ack",
+          "-mlinux68k",
+          "-ansi",
+          "-O6",
+          "-o",
+          "/tmp/ack-relocation-63s8hktj/work/linux68k-c-O6",
+          "/tmp/ack-relocation-63s8hktj/work/smoke.c"
+        ],
+        "returncode": 0,
+        "stdout": "",
+        "stderr": "",
+        "timeoutSeconds": 60,
+        "timedOut": false
+      },
+      "executionRecord": {
+        "command": [
+          "/usr/bin/qemu-m68k",
+          "/tmp/ack-relocation-63s8hktj/work/linux68k-c-O6"
+        ],
+        "returncode": 0,
+        "stdout": "ACK smoke ok\n",
+        "stderr": "",
+        "timeoutSeconds": 30,
+        "timedOut": false
+      }
+    },
+    {
+      "platform": "linux68k",
+      "languageSuffix": "p",
+      "optimization": [
+        "-O6"
+      ],
+      "stage": "executed-output-checked",
+      "compileReturncode": 0,
+      "success": true,
+      "binarySha256": "87e4371d2c162c323579c091af8e63c148258ab71ad9fa91f94b90f9463ce041",
+      "binaryPath": "/tmp/ack-relocation-63s8hktj/work/linux68k-p-O6",
+      "executionReturncode": 0,
+      "expectedStdout": "ACK smoke ok\n",
+      "actualStdout": "ACK smoke ok\n",
+      "actualStderr": "",
+      "compileRecord": {
+        "command": [
+          "/tmp/ack-relocation-63s8hktj/ack/bin/ack",
+          "-mlinux68k",
+          "-O6",
+          "-o",
+          "/tmp/ack-relocation-63s8hktj/work/linux68k-p-O6",
+          "/tmp/ack-relocation-63s8hktj/work/smoke.p"
+        ],
+        "returncode": 0,
+        "stdout": "",
+        "stderr": "",
+        "timeoutSeconds": 60,
+        "timedOut": false
+      },
+      "executionRecord": {
+        "command": [
+          "/usr/bin/qemu-m68k",
+          "/tmp/ack-relocation-63s8hktj/work/linux68k-p-O6"
+        ],
+        "returncode": 0,
+        "stdout": "ACK smoke ok\n",
+        "stderr": "",
+        "timeoutSeconds": 30,
+        "timedOut": false
+      }
+    },
+    {
+      "platform": "linux68k",
+      "languageSuffix": "mod",
+      "optimization": [
+        "-O6"
+      ],
+      "stage": "executed-output-checked",
+      "compileReturncode": 0,
+      "success": true,
+      "binarySha256": "cf1c91b086d996ce8eac70bdcd78852d99f8ac8c17bbb002aecca7fbea369c7d",
+      "binaryPath": "/tmp/ack-relocation-63s8hktj/work/linux68k-mod-O6",
+      "executionReturncode": 0,
+      "expectedStdout": "ACK smoke ok\n",
+      "actualStdout": "ACK smoke ok\n",
+      "actualStderr": "",
+      "compileRecord": {
+        "command": [
+          "/tmp/ack-relocation-63s8hktj/ack/bin/ack",
+          "-mlinux68k",
+          "-O6",
+          "-o",
+          "/tmp/ack-relocation-63s8hktj/work/linux68k-mod-O6",
+          "/tmp/ack-relocation-63s8hktj/work/smoke.mod"
+        ],
+        "returncode": 0,
+        "stdout": "",
+        "stderr": "",
+        "timeoutSeconds": 60,
+        "timedOut": false
+      },
+      "executionRecord": {
+        "command": [
+          "/usr/bin/qemu-m68k",
+          "/tmp/ack-relocation-63s8hktj/work/linux68k-mod-O6"
+        ],
+        "returncode": 0,
+        "stdout": "ACK smoke ok\n",
+        "stderr": "",
+        "timeoutSeconds": 30,
+        "timedOut": false
+      }
+    },
+    {
+      "platform": "linux68k",
+      "languageSuffix": "bas",
+      "optimization": [
+        "-O6"
+      ],
+      "stage": "executed-output-checked",
+      "compileReturncode": 0,
+      "success": true,
+      "binarySha256": "702ef085d9ce59e045452c4d1357ea7ee8f77324b966c993e7f7ce8d68857775",
+      "binaryPath": "/tmp/ack-relocation-63s8hktj/work/linux68k-bas-O6",
+      "executionReturncode": 0,
+      "expectedStdout": "ACK smoke ok\n",
+      "actualStdout": "ACK smoke ok\n",
+      "actualStderr": "",
+      "compileRecord": {
+        "command": [
+          "/tmp/ack-relocation-63s8hktj/ack/bin/ack",
+          "-mlinux68k",
+          "-O6",
+          "-o",
+          "/tmp/ack-relocation-63s8hktj/work/linux68k-bas-O6",
+          "/tmp/ack-relocation-63s8hktj/work/smoke.bas"
+        ],
+        "returncode": 0,
+        "stdout": "",
+        "stderr": "",
+        "timeoutSeconds": 60,
+        "timedOut": false
+      },
+      "executionRecord": {
+        "command": [
+          "/usr/bin/qemu-m68k",
+          "/tmp/ack-relocation-63s8hktj/work/linux68k-bas-O6"
+        ],
+        "returncode": 0,
+        "stdout": "ACK smoke ok\n",
+        "stderr": "",
+        "timeoutSeconds": 30,
+        "timedOut": false
+      }
+    },
+    {
+      "platform": "msdos86",
+      "languageSuffix": "c",
+      "optimization": [],
+      "stage": "linked",
+      "compileReturncode": 0,
+      "success": true,
+      "binarySha256": "30d642bf5b33fb81d39a0697c4e3ba13c89d74ad54fb204d5b58878c67ab1ac9",
+      "binaryPath": "/tmp/ack-relocation-63s8hktj/work/msdos86-c-default",
+      "compileRecord": {
+        "command": [
+          "/tmp/ack-relocation-63s8hktj/ack/bin/ack",
+          "-mmsdos86",
+          "-ansi",
+          "-o",
+          "/tmp/ack-relocation-63s8hktj/work/msdos86-c-default",
+          "/tmp/ack-relocation-63s8hktj/work/smoke.c"
+        ],
+        "returncode": 0,
+        "stdout": "",
+        "stderr": "",
+        "timeoutSeconds": 60,
+        "timedOut": false
+      }
+    },
+    {
+      "platform": "msdos86",
+      "languageSuffix": "p",
+      "optimization": [],
+      "stage": "linked",
+      "compileReturncode": 0,
+      "success": true,
+      "binarySha256": "be5ec346a810d335a8bf6dee23ee4a8066616650ef7e5225c453ebf68eef13f8",
+      "binaryPath": "/tmp/ack-relocation-63s8hktj/work/msdos86-p-default",
+      "compileRecord": {
+        "command": [
+          "/tmp/ack-relocation-63s8hktj/ack/bin/ack",
+          "-mmsdos86",
+          "-o",
+          "/tmp/ack-relocation-63s8hktj/work/msdos86-p-default",
+          "/tmp/ack-relocation-63s8hktj/work/smoke.p"
+        ],
+        "returncode": 0,
+        "stdout": "",
+        "stderr": "",
+        "timeoutSeconds": 60,
+        "timedOut": false
+      }
+    },
+    {
+      "platform": "msdos86",
+      "languageSuffix": "mod",
+      "optimization": [],
+      "stage": "linked",
+      "compileReturncode": 0,
+      "success": true,
+      "binarySha256": "dbbe2d88ea65b31ea6e48376cb10af419b079e0289c82df7d0d10f9d2b669936",
+      "binaryPath": "/tmp/ack-relocation-63s8hktj/work/msdos86-mod-default",
+      "compileRecord": {
+        "command": [
+          "/tmp/ack-relocation-63s8hktj/ack/bin/ack",
+          "-mmsdos86",
+          "-o",
+          "/tmp/ack-relocation-63s8hktj/work/msdos86-mod-default",
+          "/tmp/ack-relocation-63s8hktj/work/smoke.mod"
+        ],
+        "returncode": 0,
+        "stdout": "",
+        "stderr": "",
+        "timeoutSeconds": 60,
+        "timedOut": false
+      }
+    },
+    {
+      "platform": "msdos86",
+      "languageSuffix": "bas",
+      "optimization": [],
+      "stage": "linked",
+      "compileReturncode": 0,
+      "success": true,
+      "binarySha256": "59a0172d178c66e32d94724c955d06acf20bebeb1e898af27c8b947d15051277",
+      "binaryPath": "/tmp/ack-relocation-63s8hktj/work/msdos86-bas-default",
+      "compileRecord": {
+        "command": [
+          "/tmp/ack-relocation-63s8hktj/ack/bin/ack",
+          "-mmsdos86",
+          "-o",
+          "/tmp/ack-relocation-63s8hktj/work/msdos86-bas-default",
+          "/tmp/ack-relocation-63s8hktj/work/smoke.bas"
+        ],
+        "returncode": 0,
+        "stdout": "",
+        "stderr": "",
+        "timeoutSeconds": 60,
+        "timedOut": false
+      }
+    },
+    {
+      "platform": "msdos86",
+      "languageSuffix": "c",
+      "optimization": [
+        "-O6"
+      ],
+      "stage": "linked",
+      "compileReturncode": 0,
+      "success": true,
+      "binarySha256": "826851d4b0ccc6f0f5f39db83c45686a280e64907a0330c6622a2798b9b2378a",
+      "binaryPath": "/tmp/ack-relocation-63s8hktj/work/msdos86-c-O6",
+      "compileRecord": {
+        "command": [
+          "/tmp/ack-relocation-63s8hktj/ack/bin/ack",
+          "-mmsdos86",
+          "-ansi",
+          "-O6",
+          "-o",
+          "/tmp/ack-relocation-63s8hktj/work/msdos86-c-O6",
+          "/tmp/ack-relocation-63s8hktj/work/smoke.c"
+        ],
+        "returncode": 0,
+        "stdout": "",
+        "stderr": "",
+        "timeoutSeconds": 60,
+        "timedOut": false
+      }
+    },
+    {
+      "platform": "msdos86",
+      "languageSuffix": "p",
+      "optimization": [
+        "-O6"
+      ],
+      "stage": "linked",
+      "compileReturncode": 0,
+      "success": true,
+      "binarySha256": "2c161e023fad3f7a540f22b1d5f3333f7da4e4d99258908a59e7d4a129ba9bc6",
+      "binaryPath": "/tmp/ack-relocation-63s8hktj/work/msdos86-p-O6",
+      "compileRecord": {
+        "command": [
+          "/tmp/ack-relocation-63s8hktj/ack/bin/ack",
+          "-mmsdos86",
+          "-O6",
+          "-o",
+          "/tmp/ack-relocation-63s8hktj/work/msdos86-p-O6",
+          "/tmp/ack-relocation-63s8hktj/work/smoke.p"
+        ],
+        "returncode": 0,
+        "stdout": "",
+        "stderr": "",
+        "timeoutSeconds": 60,
+        "timedOut": false
+      }
+    },
+    {
+      "platform": "msdos86",
+      "languageSuffix": "mod",
+      "optimization": [
+        "-O6"
+      ],
+      "stage": "linked",
+      "compileReturncode": 0,
+      "success": true,
+      "binarySha256": "e500fafff7a6e8c9a14665cec7c27860109e434d6408f80d1ef3f8f67fa90ae3",
+      "binaryPath": "/tmp/ack-relocation-63s8hktj/work/msdos86-mod-O6",
+      "compileRecord": {
+        "command": [
+          "/tmp/ack-relocation-63s8hktj/ack/bin/ack",
+          "-mmsdos86",
+          "-O6",
+          "-o",
+          "/tmp/ack-relocation-63s8hktj/work/msdos86-mod-O6",
+          "/tmp/ack-relocation-63s8hktj/work/smoke.mod"
+        ],
+        "returncode": 0,
+        "stdout": "",
+        "stderr": "",
+        "timeoutSeconds": 60,
+        "timedOut": false
+      }
+    },
+    {
+      "platform": "msdos86",
+      "languageSuffix": "bas",
+      "optimization": [
+        "-O6"
+      ],
+      "stage": "linked",
+      "compileReturncode": 0,
+      "success": true,
+      "binarySha256": "7479db016ce5e38b38a12fb13d3b73c061d01098cc1fbaf08cfe81d38c3d0f9d",
+      "binaryPath": "/tmp/ack-relocation-63s8hktj/work/msdos86-bas-O6",
+      "compileRecord": {
+        "command": [
+          "/tmp/ack-relocation-63s8hktj/ack/bin/ack",
+          "-mmsdos86",
+          "-O6",
+          "-o",
+          "/tmp/ack-relocation-63s8hktj/work/msdos86-bas-O6",
+          "/tmp/ack-relocation-63s8hktj/work/smoke.bas"
+        ],
+        "returncode": 0,
+        "stdout": "",
+        "stderr": "",
+        "timeoutSeconds": 60,
+        "timedOut": false
+      }
+    },
+    {
+      "platform": "cpm",
+      "languageSuffix": "c",
+      "optimization": [],
+      "stage": "linked",
+      "compileReturncode": 0,
+      "success": true,
+      "binarySha256": "18632af1a6413413a3316cf3e42228a4ecf689e50542c68f407f6168782d34a5",
+      "binaryPath": "/tmp/ack-relocation-63s8hktj/work/cpm-c-default",
+      "compileRecord": {
+        "command": [
+          "/tmp/ack-relocation-63s8hktj/ack/bin/ack",
+          "-mcpm",
+          "-ansi",
+          "-o",
+          "/tmp/ack-relocation-63s8hktj/work/cpm-c-default",
+          "/tmp/ack-relocation-63s8hktj/work/smoke.c"
+        ],
+        "returncode": 0,
+        "stdout": "",
+        "stderr": "",
+        "timeoutSeconds": 60,
+        "timedOut": false
+      }
+    },
+    {
+      "platform": "cpm",
+      "languageSuffix": "p",
+      "optimization": [],
+      "stage": "linked",
+      "compileReturncode": 0,
+      "success": true,
+      "binarySha256": "eb2c883c90c3428ecaf9d44efa320d018fca0280e1f1358ef98d714fcf4a6bde",
+      "binaryPath": "/tmp/ack-relocation-63s8hktj/work/cpm-p-default",
+      "compileRecord": {
+        "command": [
+          "/tmp/ack-relocation-63s8hktj/ack/bin/ack",
+          "-mcpm",
+          "-o",
+          "/tmp/ack-relocation-63s8hktj/work/cpm-p-default",
+          "/tmp/ack-relocation-63s8hktj/work/smoke.p"
+        ],
+        "returncode": 0,
+        "stdout": "",
+        "stderr": "",
+        "timeoutSeconds": 60,
+        "timedOut": false
+      }
+    },
+    {
+      "platform": "cpm",
+      "languageSuffix": "mod",
+      "optimization": [],
+      "stage": "linked",
+      "compileReturncode": 0,
+      "success": true,
+      "binarySha256": "125a08949664917ed4f07549a401f97418e337676b26644b3cc2416281c4854c",
+      "binaryPath": "/tmp/ack-relocation-63s8hktj/work/cpm-mod-default",
+      "compileRecord": {
+        "command": [
+          "/tmp/ack-relocation-63s8hktj/ack/bin/ack",
+          "-mcpm",
+          "-o",
+          "/tmp/ack-relocation-63s8hktj/work/cpm-mod-default",
+          "/tmp/ack-relocation-63s8hktj/work/smoke.mod"
+        ],
+        "returncode": 0,
+        "stdout": "",
+        "stderr": "",
+        "timeoutSeconds": 60,
+        "timedOut": false
+      }
+    },
+    {
+      "platform": "cpm",
+      "languageSuffix": "bas",
+      "optimization": [],
+      "stage": "linked",
+      "compileReturncode": 0,
+      "success": true,
+      "binarySha256": "4f1c0d3c2780cced7b4faf605f384cf1be41907ba15ddb03dca0f215c3375752",
+      "binaryPath": "/tmp/ack-relocation-63s8hktj/work/cpm-bas-default",
+      "compileRecord": {
+        "command": [
+          "/tmp/ack-relocation-63s8hktj/ack/bin/ack",
+          "-mcpm",
+          "-o",
+          "/tmp/ack-relocation-63s8hktj/work/cpm-bas-default",
+          "/tmp/ack-relocation-63s8hktj/work/smoke.bas"
+        ],
+        "returncode": 0,
+        "stdout": "",
+        "stderr": "",
+        "timeoutSeconds": 60,
+        "timedOut": false
+      }
+    },
+    {
+      "platform": "cpm",
+      "languageSuffix": "c",
+      "optimization": [
+        "-O6"
+      ],
+      "stage": "linked",
+      "compileReturncode": 0,
+      "success": true,
+      "binarySha256": "83da8a0764a15c81fb9728a8e78de860b74581d73db38e6990930673530c0c41",
+      "binaryPath": "/tmp/ack-relocation-63s8hktj/work/cpm-c-O6",
+      "compileRecord": {
+        "command": [
+          "/tmp/ack-relocation-63s8hktj/ack/bin/ack",
+          "-mcpm",
+          "-ansi",
+          "-O6",
+          "-o",
+          "/tmp/ack-relocation-63s8hktj/work/cpm-c-O6",
+          "/tmp/ack-relocation-63s8hktj/work/smoke.c"
+        ],
+        "returncode": 0,
+        "stdout": "",
+        "stderr": "",
+        "timeoutSeconds": 60,
+        "timedOut": false
+      }
+    },
+    {
+      "platform": "cpm",
+      "languageSuffix": "p",
+      "optimization": [
+        "-O6"
+      ],
+      "stage": "linked",
+      "compileReturncode": 0,
+      "success": true,
+      "binarySha256": "00513567903e962d3a1284d754a7c949099d0d8ca993532eb7c1873389501801",
+      "binaryPath": "/tmp/ack-relocation-63s8hktj/work/cpm-p-O6",
+      "compileRecord": {
+        "command": [
+          "/tmp/ack-relocation-63s8hktj/ack/bin/ack",
+          "-mcpm",
+          "-O6",
+          "-o",
+          "/tmp/ack-relocation-63s8hktj/work/cpm-p-O6",
+          "/tmp/ack-relocation-63s8hktj/work/smoke.p"
+        ],
+        "returncode": 0,
+        "stdout": "",
+        "stderr": "",
+        "timeoutSeconds": 60,
+        "timedOut": false
+      }
+    },
+    {
+      "platform": "cpm",
+      "languageSuffix": "mod",
+      "optimization": [
+        "-O6"
+      ],
+      "stage": "linked",
+      "compileReturncode": 0,
+      "success": true,
+      "binarySha256": "462acfdf1f62cd11b263640afb1290ea4e01a8d5f8e5dafaeda4612f2428a403",
+      "binaryPath": "/tmp/ack-relocation-63s8hktj/work/cpm-mod-O6",
+      "compileRecord": {
+        "command": [
+          "/tmp/ack-relocation-63s8hktj/ack/bin/ack",
+          "-mcpm",
+          "-O6",
+          "-o",
+          "/tmp/ack-relocation-63s8hktj/work/cpm-mod-O6",
+          "/tmp/ack-relocation-63s8hktj/work/smoke.mod"
+        ],
+        "returncode": 0,
+        "stdout": "",
+        "stderr": "",
+        "timeoutSeconds": 60,
+        "timedOut": false
+      }
+    },
+    {
+      "platform": "cpm",
+      "languageSuffix": "bas",
+      "optimization": [
+        "-O6"
+      ],
+      "stage": "linked",
+      "compileReturncode": 0,
+      "success": true,
+      "binarySha256": "425550369b1a18d16cd10ef86f2616be3b87e3631072ef7c9ab5fa2e24d50f6d",
+      "binaryPath": "/tmp/ack-relocation-63s8hktj/work/cpm-bas-O6",
+      "compileRecord": {
+        "command": [
+          "/tmp/ack-relocation-63s8hktj/ack/bin/ack",
+          "-mcpm",
+          "-O6",
+          "-o",
+          "/tmp/ack-relocation-63s8hktj/work/cpm-bas-O6",
+          "/tmp/ack-relocation-63s8hktj/work/smoke.bas"
+        ],
+        "returncode": 0,
+        "stdout": "",
+        "stderr": "",
+        "timeoutSeconds": 60,
+        "timedOut": false
+      }
+    }
+  ],
+  "success": true,
+  "compilerInstallation": {
+    "fileCount": 497,
+    "sha256": "4c691c0d0ad5047d0b3c512c14d4c7388cdad81f7b996fa7a91f291e28b84e5d"
+  },
+  "environment": {
+    "ACKDIR": "/tmp/ack-relocation-63s8hktj/ack",
+    "TMPDIR": "/tmp/ack-relocation-63s8hktj/temporary"
+  },
+  "runners": {
+    "linux386": {
+      "version": "qemu-i386 version 10.2.1 (Debian 1:10.2.1+ds-1ubuntu3.3)",
+      "executable": "/usr/bin/qemu-i386",
+      "sha256": "9fbe4659862462e6132ef595cbf16a38e763632dfd9da8ddfc66a60bb6e86c88"
+    },
+    "linux68k": {
+      "version": "qemu-m68k version 10.2.1 (Debian 1:10.2.1+ds-1ubuntu3.3)",
+      "executable": "/usr/bin/qemu-m68k",
+      "sha256": "88aefe9b456a3883483f460ced4feff5dae1563f1476782831bd501c078b1c54"
+    }
+  },
+  "sources": {
+    "c": {
+      "path": "/tmp/ack-relocation-63s8hktj/work/smoke.c",
+      "sha256": "dbe60dda66774e37a868acc14998224c69c23b2a90ac2d121e986cfcd64cb3a0"
+    },
+    "p": {
+      "path": "/tmp/ack-relocation-63s8hktj/work/smoke.p",
+      "sha256": "278ffdce7bc33df4cfb7cf1e09191d1a90121639515611fa91beb42fc33caaf2"
+    },
+    "mod": {
+      "path": "/tmp/ack-relocation-63s8hktj/work/smoke.mod",
+      "sha256": "4cbb7efbe64a9db000296993edc89fe4bdeddc93ba2862bb8faf572c7b382d5e"
+    },
+    "bas": {
+      "path": "/tmp/ack-relocation-63s8hktj/work/smoke.bas",
+      "sha256": "0bdfdfcfadea5f81154e07ed0fd655f963933dd5ebdf927a1f7b95f7b6ed9dda"
+    }
+  },
+  "artifactVerification": {
+    "metadata": {
+      "id": 15350292481,
+      "name": "ack-package-check-ed1c6d4c3bacdb2eb03aa1ae14c8889cb8d30bf1",
+      "size_in_bytes": 18412,
+      "url": "https://api.github.com/repos/CrispStrobe/ack/actions/artifacts/15350292481",
+      "archive_download_url": "https://api.github.com/repos/CrispStrobe/ack/actions/artifacts/15350292481/zip",
+      "expired": false,
+      "created_at": "2026-11-30T05:44:49Z",
+      "expires_at": "2027-02-28T05:38:22Z",
+      "updated_at": "2026-11-30T05:44:49Z",
+      "digest": "sha256:51604a2179b2386b17a6938a6b45e841f2a3af0bc22775f4206a248cea63668f",
+      "workflow_run": {
+        "id": 46360926850,
+        "repository_id": 1476300213,
+        "head_repository_id": 1476300213,
+        "head_branch": "codex/ieee-constants-20261130",
+        "head_sha": "ed1c6d4c3bacdb2eb03aa1ae14c8889cb8d30bf1"
+      }
+    },
+    "providerDigestVerified": true,
+    "zipCRCVerified": true,
+    "originalSummarySha256": "de7e99c1b75dbde6a260660ed045e19e664c6c148a645c66a3ef0309075b2a26",
+    "scope": "CI summary enriched with the exact bounded compile/execute records from the same verified artifact. Package and source identities were independently cross-checked."
+  }
+}

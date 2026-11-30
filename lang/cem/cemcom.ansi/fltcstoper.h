@@ -12,11 +12,13 @@ struct expr;
 
 void fltcstbin(struct expr** expp, int oper, struct expr* expr);
 void fltcstround(struct expr* expr);
-/* Whether an IEEE constant exceeds the finite range of its target type. */
-int fltcstoverflow(struct expr* expr);
 
 /* Mantissa bits of an 8-byte floating type when the target's floating point
    is not IEEE (-Vm), else 0. */
 extern int flt_dbl_bits;
+
+/* Target runtime supplies __ack_cmf4u/__ack_cmf8u, whose result includes
+   unordered (2), in addition to less (-1), equal (0), and greater (1). */
+extern int flt_unordered_compare;
 
 #endif /* FLTCSTOPER_H_ */

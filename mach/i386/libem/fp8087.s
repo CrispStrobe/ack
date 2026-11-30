@@ -2,6 +2,8 @@
 .define .ngf4, .ngf8, .fif4, .fif8, .fef4, .fef8
 .define .cif4, .cif8, .cuf4, .cuf8, .cuf64, .cuf64f, .cfu64, .cfi, .cfu, .cff4, .cff8
 .define .cmf4, .cmf8
+.define .cmf4u, .cmf8u
+.define ___ack_cmf4u, ___ack_cmf8u
 .sect .text; .sect .rom; .sect .data; .sect .bss
 
 !	$Id$
@@ -497,4 +499,55 @@ big2p64:
 	inc	cx
 1:
 	mov	ax,cx
+	ret
+
+! C's IEEE comparison lowering uses separate entry points so the historic
+! EM cmf negative/zero/positive contract remains unchanged for other users.
+! Return exactly -1, 0, 1, or 2 (unordered); leave both operands for the caller.
+.cmf4u:
+___ack_cmf4u:
+	mov	bx,sp
+	xor	cx,cx
+	flds	8(bx)
+	flds	4(bx)
+	fcompp
+	fstsw	ax
+	wait
+	sahf
+	jp	3f
+	je	1f
+	jb	2f
+	dec	cx
+	jmp	1f
+2:
+	inc	cx
+1:
+	mov	ax,cx
+	ret
+3:
+	mov	ax,2
+	ret
+
+.cmf8u:
+___ack_cmf8u:
+	mov	bx,sp
+	xor	cx,cx
+	fldd	12(bx)
+	fldd	4(bx)
+	fcompp
+	fstsw	ax
+	wait
+	sahf
+	jp	3f
+	je	1f
+	jb	2f
+	dec	cx
+	jmp	1f
+2:
+	inc	cx
+1:
+	mov	ax,cx
+	ret
+3:
+	mov	ax,2
 	ret

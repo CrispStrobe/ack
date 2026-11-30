@@ -1,0 +1,20 @@
+native long width: 64 bits
+double -0x1.7479ac01dfc55p-1020 / -0x1.24670f0d69664p-1019 (alias 0): want 0x1.461aa4ebb98e4p-1/0, got 0x1.461aa4ebb98e5p-1/0
+double -0x1.35a3c7b92128ap+0 * -0x1.821040b381474p-3 (alias 0): want 0x1.d2f49ba3af62p-3/0, got 0x1.d2f49ba3af61fp-3/0
+double 0x1.d904e4506bf7cp-1019 / 0x1.52049f5b977bap-28 (alias 0): want 0x1.663e6d519f86p-991/0, got 0x1.663e6d519f85fp-991/0
+double -0x1.a0365fcb81d8dp-204 / -0x1.bef241eb20e2ap+501 (alias 0): want 0x1.dccaef58001d4p-706/0, got 0x1.dccaef58001d5p-706/0
+double -0x1.ea0a3030cb23bp-1022 / 0x1.f37a0c963fb98p-1022 (alias 0): want -0x1.f653911d15dc2p-1/0, got -0x1.f653911d15dc1p-1/0
+double 0x1.c02b2e8fe7066p+159 * 0x1.b7c4a38810ac3p+244 (alias 0): want 0x1.80f126190f0fap+404/0, got 0x1.80f126190f0fbp+404/0
+double -0x1.49a254d07a709p-1020 / 0x1.184874988c908p-1021 (alias 0): want -0x1.2d134edd626eep+1/0, got -0x1.2d134edd626edp+1/0
+double 0x1.7ec6e0da0308bp-3 / -0x1.fbfe5247754afp+1 (alias 0): want -0x1.81cbbc1e82eap-5/0, got -0x1.81cbbc1e82ea1p-5/0
+double 0x1.71ea33cd4c7ecp-4 * 0x1.e6e95d1e26f86p+3 (alias 0): want 0x1.5fc9e98745d34p+0/0, got 0x1.5fc9e98745d35p+0/0
+double 0x1.34c88cec01a01p-1022 / -0x1.30498a03ff076p-31 (alias 0): want -0x1.03c85b90b4174p-991/0, got -0x1.03c85b90b4173p-991/0
+@@FAIL flt_arith: 57 of 1606612 results not as in IEEE arithmetic
+Traceback (most recent call last):
+  File "/workspace/scratch/acfe07ad69a8/ack/scripts/test-native-numerics.py", line 118, in <module>
+    main()
+  File "/workspace/scratch/acfe07ad69a8/ack/scripts/test-native-numerics.py", line 84, in main
+    subprocess.run([str(exe), "200000", str(args.require_long_bits or 0)],
+  File "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/lib/python3.12/subprocess.py", line 571, in run
+    raise CalledProcessError(retcode, process.args,
+subprocess.CalledProcessError: Command '['/workspace/scratch/acfe07ad69a8/ack/.obj/numeric-native-ozd04laq/ieeetest', '200000', '0']' returned non-zero exit status 1.

@@ -9,20 +9,55 @@
 
 int	flt_status = 0;
 
+int flt_isfinite(const flt_arith *e)
+{
+	return e->flt_exp != FLT_SPECIAL_EXP;
+}
+
+int flt_isinf(const flt_arith *e)
+{
+	return !flt_isfinite(e) && (e->m1 | e->m2) == 0;
+}
+
+int flt_isnan(const flt_arith *e)
+{
+	return !flt_isfinite(e) && (e->m1 | e->m2) != 0;
+}
+
+int flt_iszero(const flt_arith *e)
+{
+	return flt_isfinite(e) && (e->m1 | e->m2) == 0;
+}
+
+void flt_setzero(flt_arith *e, int sign)
+{
+	e->flt_sign = !!sign;
+	e->flt_exp = 0;
+	e->m1 = e->m2 = 0;
+}
+
+void flt_setinf(flt_arith *e, int sign)
+{
+	flt_setzero(e, sign);
+	e->flt_exp = FLT_SPECIAL_EXP;
+}
+
+void flt_setnan(flt_arith *e, int sign)
+{
+	flt_setinf(e, sign);
+	e->m1 = 0x40000000;
+}
+
 void
 flt_chk(flt_arith* e)
 {
+	if (!flt_isfinite(e)) return;
 	if (e->flt_exp >= EXT_MAX) {
 		flt_status = FLT_OVFL;
-		e->flt_exp = EXT_MAX;
-		e->m1 = 0x80000000;
-		e->m2 = 0;
+		flt_setinf(e, e->flt_sign);
 	}
-	if (e->flt_exp <= EXT_MIN) {
+	else if (e->flt_exp <= EXT_MIN) {
 		flt_status = FLT_UNFL;
-		e->flt_exp = 0;
-		e->m1 = 0;
-		e->flt_sign = 0;
-		e->m2 = 0;
+		flt_setzero(e, e->flt_sign);
 	}
 }

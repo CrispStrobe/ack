@@ -1,0 +1,241 @@
+{
+  "schema": "ack-exact-x87-reference-proof-v1",
+  "date_utc": "2026-11-30",
+  "ci_revision_prefix": "52116c3",
+  "ci_run": "https://github.com/CrispStrobe/ack/actions/runs/46359345769/job/141650734393",
+  "conclusion": "The ten printed CI mismatches are incorrect x87 double-rounded host references; ACK's actual outputs are the exact correctly rounded binary64 results. The complete 57-failure count is reproduced locally with x87 arithmetic.",
+  "scope": "All ten printed failures are proven exactly. The other 47 were not printed by the harness and are covered by reproduction and the strict nominal-precision rerun, not individual exact proofs in this record.",
+  "method": "Integer hexadecimal decoding and fractions.Fraction arithmetic only. Round to nearest with ties to even at 53 bits; independently round to 64 bits then 53. No host floating arithmetic or conversions are used.",
+  "reason_volatile_is_insufficient": "A volatile binary64 store guarantees the second rounding, but does not undo the preceding x87 arithmetic rounding to a 64-bit significand. Each printed case first rounds onto an exact binary64 midpoint and then rounds to the wrong adjacent even binary64 value.",
+  "production_arithmetic_changed_for_this_fix": false,
+  "printed_cases_proven": 10,
+  "ci_evidence": {
+    "path": "linux32-failure-52116c3.log",
+    "sha256": "8665218e4da223ec1ca495460967d4ab81a8521b8e606c937e034223de1e5546",
+    "native_long_bits": 32,
+    "failures": 57,
+    "checks": 1606612
+  },
+  "local_reproduction": {
+    "path": "x87-reference-before.log",
+    "sha256": "acbef75adc4d313d54cf0be347924a352b035d17305cb6cc3fef2daa4fa43a91",
+    "command": "python3 scripts/test-native-numerics.py --cflags=-mfpmath=387 --arithmetic-only",
+    "native_long_bits": 64,
+    "failures": 57,
+    "checks": 1606612,
+    "harness_exit_status": 1
+  },
+  "nominal_precision_validation": {
+    "path": "nominal-reference-after.log",
+    "sha256": "56030ccac4c02e0249919e126a4038e37990b8626b2611c51fd5da987bee7293",
+    "command": "python3 scripts/test-native-numerics.py --arithmetic-only",
+    "native_long_bits": 64,
+    "flt_eval_method": 0,
+    "failures": 0,
+    "checks": 1606614,
+    "sanitizer": "UBSan",
+    "harness_exit_status": 0
+  },
+  "unsupported_reference_validation": {
+    "path": "x87-reference-after.log",
+    "sha256": "6252236164428a66e2ad65425734d808eb67c49e9930c34c109ad94a3a9e0a8f",
+    "command": "python3 scripts/test-native-numerics.py --cflags=-mfpmath=387 --arithmetic-only",
+    "native_long_bits": 64,
+    "flt_eval_method": 2,
+    "checks_run": 0,
+    "harness_exit_status": 2
+  },
+  "local_actual_32bit_validation": "Not performed in this record; root's Linux CI runs an actual -m32 binary with -msse2 -mfpmath=sse and required sizeof(long)==4.",
+  "cases": [
+    {
+      "left": "-0x1.7479ac01dfc55p-1020",
+      "operator": "/",
+      "right": "-0x1.24670f0d69664p-1019",
+      "old_host_reference": "0x1.461aa4ebb98e4p-1",
+      "ack_actual": "0x1.461aa4ebb98e5p-1",
+      "exact_nearest_binary64": "0x1.461aa4ebb98e5p-1",
+      "exact_round64_then_round53": "0x1.461aa4ebb98e4p-1",
+      "round64_is_midpoint_of_reported_adjacent_values": true,
+      "exact_value_is_binary64_midpoint": false,
+      "ack_absolute_error_in_ulp": {
+        "numerator": "642940683876829",
+        "denominator": "1286000117917081"
+      },
+      "old_host_absolute_error_in_ulp": {
+        "numerator": "643059434040252",
+        "denominator": "1286000117917081"
+      }
+    },
+    {
+      "left": "-0x1.35a3c7b92128ap+0",
+      "operator": "*",
+      "right": "-0x1.821040b381474p-3",
+      "old_host_reference": "0x1.d2f49ba3af62p-3",
+      "ack_actual": "0x1.d2f49ba3af61fp-3",
+      "exact_nearest_binary64": "0x1.d2f49ba3af61fp-3",
+      "exact_round64_then_round53": "0x1.d2f49ba3af62p-3",
+      "round64_is_midpoint_of_reported_adjacent_values": true,
+      "exact_value_is_binary64_midpoint": false,
+      "ack_absolute_error_in_ulp": {
+        "numerator": "281470354220497",
+        "denominator": "562949953421312"
+      },
+      "old_host_absolute_error_in_ulp": {
+        "numerator": "281479599200815",
+        "denominator": "562949953421312"
+      }
+    },
+    {
+      "left": "0x1.d904e4506bf7cp-1019",
+      "operator": "/",
+      "right": "0x1.52049f5b977bap-28",
+      "old_host_reference": "0x1.663e6d519f86p-991",
+      "ack_actual": "0x1.663e6d519f85fp-991",
+      "exact_nearest_binary64": "0x1.663e6d519f85fp-991",
+      "exact_round64_then_round53": "0x1.663e6d519f86p-991",
+      "round64_is_midpoint_of_reported_adjacent_values": true,
+      "exact_value_is_binary64_midpoint": false,
+      "ack_absolute_error_in_ulp": {
+        "numerator": "1486358669635837",
+        "denominator": "2973238269098973"
+      },
+      "old_host_absolute_error_in_ulp": {
+        "numerator": "1486879599463136",
+        "denominator": "2973238269098973"
+      }
+    },
+    {
+      "left": "-0x1.a0365fcb81d8dp-204",
+      "operator": "/",
+      "right": "-0x1.bef241eb20e2ap+501",
+      "old_host_reference": "0x1.dccaef58001d4p-706",
+      "ack_actual": "0x1.dccaef58001d5p-706",
+      "exact_nearest_binary64": "0x1.dccaef58001d5p-706",
+      "exact_round64_then_round53": "0x1.dccaef58001d4p-706",
+      "round64_is_midpoint_of_reported_adjacent_values": true,
+      "exact_value_is_binary64_midpoint": false,
+      "ack_absolute_error_in_ulp": {
+        "numerator": "1964993735686521",
+        "denominator": "3931381392017173"
+      },
+      "old_host_absolute_error_in_ulp": {
+        "numerator": "1966387656330652",
+        "denominator": "3931381392017173"
+      }
+    },
+    {
+      "left": "-0x1.ea0a3030cb23bp-1022",
+      "operator": "/",
+      "right": "0x1.f37a0c963fb98p-1022",
+      "old_host_reference": "-0x1.f653911d15dc2p-1",
+      "ack_actual": "-0x1.f653911d15dc1p-1",
+      "exact_nearest_binary64": "-0x1.f653911d15dc1p-1",
+      "exact_round64_then_round53": "-0x1.f653911d15dc2p-1",
+      "round64_is_midpoint_of_reported_adjacent_values": true,
+      "exact_value_is_binary64_midpoint": false,
+      "ack_absolute_error_in_ulp": {
+        "numerator": "14841337149961",
+        "denominator": "29685432402359"
+      },
+      "old_host_absolute_error_in_ulp": {
+        "numerator": "14844095252398",
+        "denominator": "29685432402359"
+      }
+    },
+    {
+      "left": "0x1.c02b2e8fe7066p+159",
+      "operator": "*",
+      "right": "0x1.b7c4a38810ac3p+244",
+      "old_host_reference": "0x1.80f126190f0fap+404",
+      "ack_actual": "0x1.80f126190f0fbp+404",
+      "exact_nearest_binary64": "0x1.80f126190f0fbp+404",
+      "exact_round64_then_round53": "0x1.80f126190f0fap+404",
+      "round64_is_midpoint_of_reported_adjacent_values": true,
+      "exact_value_is_binary64_midpoint": false,
+      "ack_absolute_error_in_ulp": {
+        "numerator": "2250884200477479",
+        "denominator": "4503599627370496"
+      },
+      "old_host_absolute_error_in_ulp": {
+        "numerator": "2252715426893017",
+        "denominator": "4503599627370496"
+      }
+    },
+    {
+      "left": "-0x1.49a254d07a709p-1020",
+      "operator": "/",
+      "right": "0x1.184874988c908p-1021",
+      "old_host_reference": "-0x1.2d134edd626eep+1",
+      "ack_actual": "-0x1.2d134edd626edp+1",
+      "exact_nearest_binary64": "-0x1.2d134edd626edp+1",
+      "exact_round64_then_round53": "-0x1.2d134edd626eep+1",
+      "round64_is_midpoint_of_reported_adjacent_values": true,
+      "exact_value_is_binary64_midpoint": false,
+      "ack_absolute_error_in_ulp": {
+        "numerator": "102701645143249",
+        "denominator": "205449633051403"
+      },
+      "old_host_absolute_error_in_ulp": {
+        "numerator": "102747987908154",
+        "denominator": "205449633051403"
+      }
+    },
+    {
+      "left": "0x1.7ec6e0da0308bp-3",
+      "operator": "/",
+      "right": "-0x1.fbfe5247754afp+1",
+      "old_host_reference": "-0x1.81cbbc1e82eap-5",
+      "ack_actual": "-0x1.81cbbc1e82ea1p-5",
+      "exact_nearest_binary64": "-0x1.81cbbc1e82ea1p-5",
+      "exact_round64_then_round53": "-0x1.81cbbc1e82eap-5",
+      "round64_is_midpoint_of_reported_adjacent_values": true,
+      "exact_value_is_binary64_midpoint": false,
+      "ack_absolute_error_in_ulp": {
+        "numerator": "4466744745505807",
+        "denominator": "8936715158246575"
+      },
+      "old_host_absolute_error_in_ulp": {
+        "numerator": "4469970412740768",
+        "denominator": "8936715158246575"
+      }
+    },
+    {
+      "left": "0x1.71ea33cd4c7ecp-4",
+      "operator": "*",
+      "right": "0x1.e6e95d1e26f86p+3",
+      "old_host_reference": "0x1.5fc9e98745d34p+0",
+      "ack_actual": "0x1.5fc9e98745d35p+0",
+      "exact_nearest_binary64": "0x1.5fc9e98745d35p+0",
+      "exact_round64_then_round53": "0x1.5fc9e98745d34p+0",
+      "round64_is_midpoint_of_reported_adjacent_values": true,
+      "exact_value_is_binary64_midpoint": false,
+      "ack_absolute_error_in_ulp": {
+        "numerator": "562916523966671",
+        "denominator": "1125899906842624"
+      },
+      "old_host_absolute_error_in_ulp": {
+        "numerator": "562983382875953",
+        "denominator": "1125899906842624"
+      }
+    },
+    {
+      "left": "0x1.34c88cec01a01p-1022",
+      "operator": "/",
+      "right": "-0x1.30498a03ff076p-31",
+      "old_host_reference": "-0x1.03c85b90b4174p-991",
+      "ack_actual": "-0x1.03c85b90b4173p-991",
+      "exact_nearest_binary64": "-0x1.03c85b90b4173p-991",
+      "exact_round64_then_round53": "-0x1.03c85b90b4174p-991",
+      "round64_is_midpoint_of_reported_adjacent_values": true,
+      "exact_value_is_binary64_midpoint": false,
+      "ack_absolute_error_in_ulp": {
+        "numerator": "1338065219191423",
+        "denominator": "2676539063793723"
+      },
+      "old_host_absolute_error_in_ulp": {
+        "numerator": "1338473844602300",
+        "denominator": "2676539063793723"
+      }
+    }
+  ]
+}

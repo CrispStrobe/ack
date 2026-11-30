@@ -1,0 +1,18 @@
+[
+  {
+    "platform": "linux386",
+    "returncode": 0,
+    "stdout": "",
+    "stderr": "",
+    "bytes": 4110,
+    "sha256": "812b6b1ae19e9f1b876799da4ef6869a13e69c8e3036a83842e768149ef6b6a9"
+  },
+  {
+    "platform": "linux68k",
+    "returncode": 0,
+    "stdout": "",
+    "stderr": "",
+    "bytes": 4852,
+    "sha256": "6a06a842370aef9f4875eb5b28f0653af948231da50c99f59f6d742229d87503"
+  }
+]

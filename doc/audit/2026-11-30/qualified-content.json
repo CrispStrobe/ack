@@ -1,0 +1,13 @@
+{
+  "schema": 1,
+  "qualifiedRevision": "ed1c6d4c3bacdb2eb03aa1ae14c8889cb8d30bf1",
+  "qualifiedTree": "bef5cd9bb07fdd66b9cee1d765f549aa951ff7ea",
+  "excludedPaths": [
+    "README.md",
+    "PLAN.md",
+    "doc/"
+  ],
+  "entryCount": 7227,
+  "sha256": "d2d57730e28664474593651a7f7cb204ae7db3a2b4a848c23451a99d3d356ede",
+  "method": "SHA-256 of the unmodified NUL-terminated git ls-tree -r -z --full-tree entries, retaining Git order and excluding only the listed documentation paths. Compare with the tree containing this record to verify compiler, library, test, script and workflow content identity."
+}

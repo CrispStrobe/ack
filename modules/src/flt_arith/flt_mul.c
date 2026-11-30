@@ -16,14 +16,47 @@ void flt_mul(flt_arith *e1, flt_arith *e2, flt_arith *res)
 	unsigned short	result[8];	/* result */
 
 	unsigned short *pres;
+	int sign = e1->flt_sign ^ e2->flt_sign;
+	int exponent;
 
 	flt_status = 0;
+	if (flt_isnan(e1) || flt_isnan(e2)) {
+		*res = flt_isnan(e1) ? *e1 : *e2;
+		return;
+	}
+	if (flt_isinf(e1) || flt_isinf(e2)) {
+		if (flt_iszero(e1) || flt_iszero(e2)) {
+			flt_setnan(res, 0);
+			flt_status = FLT_INVALID;
+		}
+		else flt_setinf(res, sign);
+		return;
+	}
+	if (flt_iszero(e1) || flt_iszero(e2)) {
+		flt_setzero(res, sign);
+		return;
+	}
+
+	/* Normalize the product by at most one bit. Bound the exponent as an
+	 * int before storing it in the historical short representation. */
+	exponent = (int)e1->flt_exp + e2->flt_exp + 1;
+	if (exponent > EXT_MAX || exponent <= EXT_MIN) {
+		if (exponent > EXT_MAX) {
+			flt_setinf(res, sign);
+			flt_status = FLT_OVFL;
+		}
+		else {
+			flt_setzero(res, sign);
+			flt_status = FLT_UNFL;
+		}
+		return;
+	}
 
 	/* first save the sign (XOR)			*/
-	res->flt_sign = e1->flt_sign ^ e2->flt_sign;
+	res->flt_sign = sign;
 
 	/* compute new exponent */
-	res->flt_exp = e1->flt_exp + e2->flt_exp + 1;
+	res->flt_exp = exponent;
 
 	/* 128 bit multiply of mantissas	*/
 

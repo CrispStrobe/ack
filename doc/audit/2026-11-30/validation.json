@@ -1,0 +1,468 @@
+{
+  "schema_version": 1,
+  "observed_at_utc": "2026-11-30 05:48:43 UTC",
+  "candidate": {
+    "sha": "ed1c6d4c3bacdb2eb03aa1ae14c8889cb8d30bf1",
+    "tree": "bef5cd9bb07fdd66b9cee1d765f549aa951ff7ea"
+  },
+  "synthetic_pr_checkout": {
+    "sha": "d2a2c6834ef5af789569038ea159a812b8983f47",
+    "tree": "bef5cd9bb07fdd66b9cee1d765f549aa951ff7ea",
+    "same_tree_as_candidate": true
+  },
+  "assessment": {
+    "complete": true,
+    "required_workflows": 6,
+    "successful_required_workflows": 6,
+    "failed_required_workflows": 0,
+    "required_jobs": 9,
+    "successful_required_jobs": 9,
+    "source_cleanliness": "Both push and PR runtime jobs passed their source-cleanliness step."
+  },
+  "workflows": [
+    {
+      "run_id": 46360942379,
+      "name": "C/C++ CI",
+      "event": "pull_request",
+      "head_sha": "ed1c6d4c3bacdb2eb03aa1ae14c8889cb8d30bf1",
+      "status": "completed",
+      "conclusion": "success",
+      "url": "https://github.com/CrispStrobe/ack/actions/runs/46360942379"
+    },
+    {
+      "run_id": 46360931761,
+      "name": "Brickwright DOS and CP/M compile matrix",
+      "event": "pull_request",
+      "head_sha": "ed1c6d4c3bacdb2eb03aa1ae14c8889cb8d30bf1",
+      "status": "completed",
+      "conclusion": "success",
+      "url": "https://github.com/CrispStrobe/ack/actions/runs/46360931761"
+    },
+    {
+      "run_id": 46360931786,
+      "name": "cuf64 runtime",
+      "event": "pull_request",
+      "head_sha": "ed1c6d4c3bacdb2eb03aa1ae14c8889cb8d30bf1",
+      "status": "completed",
+      "conclusion": "success",
+      "url": "https://github.com/CrispStrobe/ack/actions/runs/46360931786"
+    },
+    {
+      "run_id": 46360926853,
+      "name": "Brickwright DOS and CP/M compile matrix",
+      "event": "push",
+      "head_sha": "ed1c6d4c3bacdb2eb03aa1ae14c8889cb8d30bf1",
+      "status": "completed",
+      "conclusion": "success",
+      "url": "https://github.com/CrispStrobe/ack/actions/runs/46360926853"
+    },
+    {
+      "run_id": 46360926837,
+      "name": "cuf64 runtime",
+      "event": "push",
+      "head_sha": "ed1c6d4c3bacdb2eb03aa1ae14c8889cb8d30bf1",
+      "status": "completed",
+      "conclusion": "success",
+      "url": "https://github.com/CrispStrobe/ack/actions/runs/46360926837"
+    },
+    {
+      "run_id": 46360926850,
+      "name": "C/C++ CI",
+      "event": "push",
+      "head_sha": "ed1c6d4c3bacdb2eb03aa1ae14c8889cb8d30bf1",
+      "status": "completed",
+      "conclusion": "success",
+      "url": "https://github.com/CrispStrobe/ack/actions/runs/46360926850"
+    }
+  ],
+  "superseded_workflows": [
+    {
+      "run_id": 46360931715,
+      "name": "C/C++ CI",
+      "event": "pull_request",
+      "head_sha": "ed1c6d4c3bacdb2eb03aa1ae14c8889cb8d30bf1",
+      "conclusion": "cancelled",
+      "url": "https://github.com/CrispStrobe/ack/actions/runs/46360931715",
+      "reason": "Synchronize-triggered host run superseded by the ready-for-review host run at the same head."
+    }
+  ],
+  "jobs": [
+    {
+      "job_id": 141655674315,
+      "job_name": "build-linux",
+      "run_id": 46360926850,
+      "job_url": "https://github.com/CrispStrobe/ack/actions/runs/46360926850/job/141655674315",
+      "candidate_sha": "ed1c6d4c3bacdb2eb03aa1ae14c8889cb8d30bf1",
+      "checkout_sha": "ed1c6d4c3bacdb2eb03aa1ae14c8889cb8d30bf1",
+      "conclusion": "success",
+      "successful_step_count": 16,
+      "host": {
+        "runner_version": "2.338.2",
+        "operating_system": [
+          "Ubuntu",
+          "26.04.1",
+          "LTS"
+        ],
+        "runner_image": [
+          "Image: ubuntu-26.04",
+          "Version: 20261122.9.1",
+          "Included Software: https://github.com/actions/runner-images/blob/ubuntu26/20261122.9/images/ubuntu/Ubuntu2604-Readme.md",
+          "Image Release: https://github.com/actions/runner-images/releases/tag/ubuntu26%2F20261122.9"
+        ],
+        "qemu_user_package_version": "1:10.2.1+ds-1ubuntu3.3",
+        "qemu_user_install_log": "2026-11-30T05:38:39.5815087Z Setting up qemu-user (1:10.2.1+ds-1ubuntu3.3) ..."
+      },
+      "receipt": "linux-ed1c6d4.json"
+    },
+    {
+      "job_id": 141655739637,
+      "job_name": "build-macos",
+      "run_id": 46360942379,
+      "job_url": "https://github.com/CrispStrobe/ack/actions/runs/46360942379/job/141655739637",
+      "candidate_sha": "ed1c6d4c3bacdb2eb03aa1ae14c8889cb8d30bf1",
+      "checkout_sha": "d2a2c6834ef5af789569038ea159a812b8983f47",
+      "conclusion": "success",
+      "successful_step_count": 7,
+      "host": {
+        "runner_version": "2.338.2",
+        "operating_system": [
+          "macOS",
+          "26.7.2",
+          "25G332"
+        ],
+        "runner_image": [
+          "Image: macos-26-arm64",
+          "Version: 20261123.0526.1",
+          "Included Software: https://github.com/actions/runner-images/blob/macos-26-arm64/20261123.0526/images/macos/macos-26-arm64-Readme.md",
+          "Image Release: https://github.com/actions/runner-images/releases/tag/macos-26-arm64%2F20261123.0526"
+        ],
+        "qemu_user_package_version": null,
+        "qemu_user_install_log": null
+      },
+      "receipt": "macos-ed1c6d4.json"
+    },
+    {
+      "job_id": 141655690321,
+      "job_name": "cuf64",
+      "run_id": 46360931786,
+      "job_url": "https://github.com/CrispStrobe/ack/actions/runs/46360931786/job/141655690321",
+      "candidate_sha": "ed1c6d4c3bacdb2eb03aa1ae14c8889cb8d30bf1",
+      "checkout_sha": "d2a2c6834ef5af789569038ea159a812b8983f47",
+      "conclusion": "success",
+      "successful_step_count": 11,
+      "host": {
+        "runner_version": "2.338.2",
+        "operating_system": [
+          "Ubuntu",
+          "26.04.1",
+          "LTS"
+        ],
+        "runner_image": [
+          "Image: ubuntu-26.04",
+          "Version: 20261122.9.1",
+          "Included Software: https://github.com/actions/runner-images/blob/ubuntu26/20261122.9/images/ubuntu/Ubuntu2604-Readme.md",
+          "Image Release: https://github.com/actions/runner-images/releases/tag/ubuntu26%2F20261122.9"
+        ],
+        "qemu_user_package_version": "1:10.2.1+ds-1ubuntu3.3",
+        "qemu_user_install_log": "2026-11-30T05:38:37.1716925Z Setting up qemu-user (1:10.2.1+ds-1ubuntu3.3) ..."
+      },
+      "summary": {
+        "runtime_matrix_passes": 28,
+        "ieee_specials_executions": 4,
+        "ieee_specials_checks_per_execution": 2250,
+        "err_warn_target_checks": 36,
+        "frontend_checks": 46,
+        "source_cleanliness_step": "success"
+      },
+      "receipt": "runtime-pr-ed1c6d4.json"
+    },
+    {
+      "job_id": 141655674278,
+      "job_name": "cuf64",
+      "run_id": 46360926837,
+      "job_url": "https://github.com/CrispStrobe/ack/actions/runs/46360926837/job/141655674278",
+      "candidate_sha": "ed1c6d4c3bacdb2eb03aa1ae14c8889cb8d30bf1",
+      "checkout_sha": "ed1c6d4c3bacdb2eb03aa1ae14c8889cb8d30bf1",
+      "conclusion": "success",
+      "successful_step_count": 11,
+      "host": {
+        "runner_version": "2.338.2",
+        "operating_system": [
+          "Ubuntu",
+          "26.04.1",
+          "LTS"
+        ],
+        "runner_image": [
+          "Image: ubuntu-26.04",
+          "Version: 20261122.9.1",
+          "Included Software: https://github.com/actions/runner-images/blob/ubuntu26/20261122.9/images/ubuntu/Ubuntu2604-Readme.md",
+          "Image Release: https://github.com/actions/runner-images/releases/tag/ubuntu26%2F20261122.9"
+        ],
+        "qemu_user_package_version": "1:10.2.1+ds-1ubuntu3.3",
+        "qemu_user_install_log": "2026-11-30T05:38:37.2570147Z Setting up qemu-user (1:10.2.1+ds-1ubuntu3.3) ..."
+      },
+      "summary": {
+        "runtime_matrix_passes": 28,
+        "ieee_specials_executions": 4,
+        "ieee_specials_checks_per_execution": 2250,
+        "err_warn_target_checks": 36,
+        "frontend_checks": 46,
+        "source_cleanliness_step": "success"
+      },
+      "receipt": "runtime-push-ed1c6d4.json"
+    },
+    {
+      "job_id": 141655739938,
+      "job_name": "build-windows",
+      "run_id": 46360942379,
+      "job_url": "https://github.com/CrispStrobe/ack/actions/runs/46360942379/job/141655739938",
+      "candidate_sha": "ed1c6d4c3bacdb2eb03aa1ae14c8889cb8d30bf1",
+      "checkout_sha": "d2a2c6834ef5af789569038ea159a812b8983f47",
+      "conclusion": "success",
+      "successful_step_count": 7,
+      "host": {
+        "runner_version": "2.338.2",
+        "operating_system": [
+          "Microsoft Windows Server 2025",
+          "10.0.26100",
+          "Datacenter"
+        ],
+        "runner_image": [
+          "Image: windows-2025-vs2026",
+          "Version: 20261123.321.1",
+          "Included Software: https://github.com/actions/runner-images/blob/win25-vs2026/20261123.321/images/windows/Windows2025-VS2026-Readme.md",
+          "Image Release: https://github.com/actions/runner-images/releases/tag/win25-vs2026%2F20261123.321"
+        ]
+      },
+      "receipt": "windows-ed1c6d4.json"
+    },
+    {
+      "job_id": 141655689816,
+      "job_name": "compile (consumer-pin)",
+      "run_id": 46360931761,
+      "job_url": "https://github.com/CrispStrobe/ack/actions/runs/46360931761/job/141655689816",
+      "candidate_sha": "ed1c6d4c3bacdb2eb03aa1ae14c8889cb8d30bf1",
+      "checkout_sha": "d2a2c6834ef5af789569038ea159a812b8983f47",
+      "conclusion": "success",
+      "successful_step_count": 9,
+      "compiler_source_sha": "7afa32a0a0f13e865fa2e8104e442689005cd627",
+      "receipt": "dos-cpm-ed1c6d4.json"
+    },
+    {
+      "job_id": 141655690166,
+      "job_name": "compile (fork-head)",
+      "run_id": 46360931761,
+      "job_url": "https://github.com/CrispStrobe/ack/actions/runs/46360931761/job/141655690166",
+      "candidate_sha": "ed1c6d4c3bacdb2eb03aa1ae14c8889cb8d30bf1",
+      "checkout_sha": "d2a2c6834ef5af789569038ea159a812b8983f47",
+      "conclusion": "success",
+      "successful_step_count": 9,
+      "compiler_source_sha": "d2a2c6834ef5af789569038ea159a812b8983f47",
+      "receipt": "dos-cpm-ed1c6d4.json"
+    },
+    {
+      "job_id": 141655674067,
+      "job_name": "compile (fork-head)",
+      "run_id": 46360926853,
+      "job_url": "https://github.com/CrispStrobe/ack/actions/runs/46360926853/job/141655674067",
+      "candidate_sha": "ed1c6d4c3bacdb2eb03aa1ae14c8889cb8d30bf1",
+      "checkout_sha": "ed1c6d4c3bacdb2eb03aa1ae14c8889cb8d30bf1",
+      "conclusion": "success",
+      "successful_step_count": 9,
+      "compiler_source_sha": "ed1c6d4c3bacdb2eb03aa1ae14c8889cb8d30bf1",
+      "receipt": "dos-cpm-ed1c6d4.json"
+    },
+    {
+      "job_id": 141655674364,
+      "job_name": "compile (consumer-pin)",
+      "run_id": 46360926853,
+      "job_url": "https://github.com/CrispStrobe/ack/actions/runs/46360926853/job/141655674364",
+      "candidate_sha": "ed1c6d4c3bacdb2eb03aa1ae14c8889cb8d30bf1",
+      "checkout_sha": "ed1c6d4c3bacdb2eb03aa1ae14c8889cb8d30bf1",
+      "conclusion": "success",
+      "successful_step_count": 9,
+      "compiler_source_sha": "7afa32a0a0f13e865fa2e8104e442689005cd627",
+      "receipt": "dos-cpm-ed1c6d4.json"
+    }
+  ],
+  "counts": {
+    "native_host_configurations": [
+      {
+        "host": "Linux",
+        "process": "-m64",
+        "long_bits": 64,
+        "sanitizer": "UBSan",
+        "arithmetic_reference_flt_eval_method": 0,
+        "shared_arithmetic_checks": 1606614,
+        "exact_decimal_cases": 4771,
+        "decimal_allocation_controls": 4,
+        "em_decimal_allocation_controls": 2,
+        "ieee_emission_checks": 429
+      },
+      {
+        "host": "Linux",
+        "process": "-m32",
+        "long_bits": 32,
+        "sanitizer": "UBSan",
+        "arithmetic_reference_flags": "-msse2 -mfpmath=sse",
+        "arithmetic_reference_flt_eval_method": 0,
+        "shared_arithmetic_checks": 1606614,
+        "exact_decimal_cases": 4771,
+        "decimal_allocation_controls": 4,
+        "em_decimal_allocation_controls": 2,
+        "ieee_emission_checks": 429
+      },
+      {
+        "host": "macOS ARM64",
+        "process": "native",
+        "long_bits": 64,
+        "sanitizer": "UBSan",
+        "arithmetic_reference_flt_eval_method": 0,
+        "shared_arithmetic_checks": 1606614,
+        "exact_decimal_cases": 4771,
+        "decimal_allocation_controls": 4,
+        "em_decimal_allocation_controls": 2,
+        "ieee_emission_checks": 429
+      },
+      {
+        "host": "Windows x86-64",
+        "process": "native",
+        "long_bits": 32,
+        "type_model": "LLP64",
+        "sanitizer": null,
+        "arithmetic_reference_flt_eval_method": 0,
+        "shared_arithmetic_checks": 1606614,
+        "exact_decimal_cases": 4771,
+        "decimal_allocation_controls": 4,
+        "em_decimal_allocation_controls": 2,
+        "ieee_emission_checks": 429
+      }
+    ],
+    "shared_arithmetic_count_scope": "Each explicit native configuration ran 1606614 checks. Build-internal test executions appear separately in job logs and are not added to these per-configuration counts.",
+    "transport_each_host": {
+      "hosts": [
+        "Linux",
+        "macOS",
+        "Windows"
+      ],
+      "em_float_value_width_cases": 12,
+      "em_binary_label_signed_integer_round_trips": true,
+      "em_malformed_controls": 7,
+      "assembler_object_checks": 94,
+      "assembler_targets": [
+        "i386",
+        "m68k",
+        "MIPS"
+      ],
+      "mips_mcg_optimizer_assembler_pipeline": true,
+      "m2_frontend_recovery_checks": 12
+    },
+    "runtime_each_workflow": {
+      "targets": [
+        "linux386",
+        "linux68k"
+      ],
+      "optimization_settings": [
+        "default",
+        "-O6"
+      ],
+      "execution_matrix_entries": 28,
+      "ieee_specials_per_execution": 2250,
+      "ieee_specials_executions": 4,
+      "ieee_specials_checks_total": 9000,
+      "err_warn_checks": 36,
+      "frontend_checks": 46,
+      "integer_header_object_routes": 4,
+      "source_cleanliness": "passed"
+    },
+    "dos_cpm_each_workflow": {
+      "candidate_compilations": 20,
+      "retained_consumer_pin_compilations": 20,
+      "receipt_controls_per_job": 14,
+      "retained_consumer_pin": "7afa32a0a0f13e865fa2e8104e442689005cd627",
+      "guest_execution": false
+    },
+    "linux_package_relocation": {
+      "linked_programs": 32,
+      "executed_output_checked_programs": 16,
+      "original_staging_hidden_during_qualification": true
+    },
+    "host_temporary_file_checks": {
+      "Linux": 25,
+      "macOS": 23,
+      "Windows": 21
+    },
+    "linux_additional_checks": {
+      "description_schema": 24,
+      "description_reader_initialization": 100,
+      "native_printf_integer": 5,
+      "native_err_warn": 9
+    }
+  },
+  "artifacts": [
+    {
+      "run_id": 46360926850,
+      "artifact_id": 15351195382,
+      "name": "ack-linux-ed1c6d4c3bacdb2eb03aa1ae14c8889cb8d30bf1",
+      "size": 9308555,
+      "digest": "sha256:0f09f3dfcb02185dc35a3812c357c7cbb251c71936692ea30ebb9ca9784f9bbc",
+      "expired": false,
+      "url": "https://api.github.com/repos/CrispStrobe/ack/actions/artifacts/15351195382/zip",
+      "created": "2026-11-30T05:44:51Z"
+    },
+    {
+      "run_id": 46360926850,
+      "artifact_id": 15350292481,
+      "name": "ack-package-check-ed1c6d4c3bacdb2eb03aa1ae14c8889cb8d30bf1",
+      "size": 18412,
+      "digest": "sha256:51604a2179b2386b17a6938a6b45e841f2a3af0bc22775f4206a248cea63668f",
+      "expired": false,
+      "url": "https://api.github.com/repos/CrispStrobe/ack/actions/artifacts/15350292481/zip",
+      "created": "2026-11-30T05:44:49Z"
+    },
+    {
+      "run_id": 46360931786,
+      "artifact_id": 15350566376,
+      "name": "ack-c-runtime-d2a2c6834ef5af789569038ea159a812b8983f47",
+      "size": 413323,
+      "digest": "sha256:4590337226d33a5049b61b46f897041644b62b0d27e6c48308683da8075483ea",
+      "expired": false,
+      "url": "https://api.github.com/repos/CrispStrobe/ack/actions/artifacts/15350566376/zip",
+      "created": "2026-11-30T05:44:11Z"
+    },
+    {
+      "run_id": 46360926837,
+      "artifact_id": 15349969733,
+      "name": "ack-c-runtime-ed1c6d4c3bacdb2eb03aa1ae14c8889cb8d30bf1",
+      "size": 413324,
+      "digest": "sha256:b781882f9a99a94c9bec40d7c01256abaad868f29b9022131aa21918ad0f0892",
+      "expired": false,
+      "url": "https://api.github.com/repos/CrispStrobe/ack/actions/artifacts/15349969733/zip",
+      "created": "2026-11-30T05:44:31Z"
+    },
+    {
+      "run_id": 46360942379,
+      "artifact_id": 15350891417,
+      "name": "ack-windows-d2a2c6834ef5af789569038ea159a812b8983f47",
+      "size": 2174122,
+      "digest": "sha256:255cb3097e22065210030d88f723ea627ba6808b1473e80bf6ac9e08b4dd2c31",
+      "expired": false,
+      "url": "https://api.github.com/repos/CrispStrobe/ack/actions/artifacts/15350891417/zip",
+      "created": "2026-11-30T05:47:22Z"
+    }
+  ],
+  "artifact_validation_scope": "Actions provider metadata is recorded here. Root independently verifies downloaded package archives, manifests, relocation receipts and archived runtime outputs in companion evidence.",
+  "previous_diagnostic": {
+    "candidate_sha": "52116c3d849bc7ff399a35f9802d5a07e3196732",
+    "receipt": "validation-52116c3.json",
+    "failure": "57 x87 reference double-rounding mismatches in the native 32-bit arithmetic oracle.",
+    "resolution": "Strict SSE2 reference arithmetic for the actual Linux 32-bit process; FLT_EVAL_METHOD guard; two exact midpoint controls. All final native configurations pass."
+  },
+  "limitations": [
+    "No DOS or CP/M guest execution is claimed.",
+    "No Windows installer execution is claimed.",
+    "macOS relocation and wider distribution qualification remain outside this record.",
+    "Native host checks and target executions are identified separately.",
+    "Repeated push and PR executions are recorded separately rather than pooling their counts."
+  ]
+}

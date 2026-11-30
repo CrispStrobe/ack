@@ -277,6 +277,7 @@ static int getnumber(int c, struct e_arg *ap)
 	char *p = str;
 	int n;
 	int expsign;
+	int signed_number = c == '+' || c == '-';
 
 	ap->ema_argtype = cst_ptyp;
 	expsign = 0;
@@ -291,6 +292,26 @@ static int getnumber(int c, struct e_arg *ap)
 	while (isspace(c))
 		c = getbyte();
 		
+	/* Keep bare inf/nan (and infF8/nanF4) available as data labels.
+	 * The readable writer puts an explicit sign before IEEE constants.
+	 */
+	if (signed_number && (c == 'i' || c == 'n')) {
+		const char *special = c == 'i' ? "inf" : "nan";
+		int i;
+
+		for (i = 0; i < 3; i++) {
+			if (c != special[i]) {
+				ungetbyte(c);
+				syntax("invalid floating constant");
+				return sp_fcon;
+			}
+			*p++ = c;
+			c = getbyte();
+		}
+		n = sp_fcon;
+		goto suffix;
+	}
+
 	if (! isdigit(c)) {
 		ungetbyte(c);
 		syntax("digit expected");
@@ -321,6 +342,7 @@ static int getnumber(int c, struct e_arg *ap)
 		if (! isdigit(c)) break;
 	}
 
+suffix:
 	ungetbyte(c);
 	*p = '\0';
 	c = nospace();

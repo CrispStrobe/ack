@@ -9,10 +9,22 @@
 
 int flt_cmp(flt_arith *e1, flt_arith *e2)
 {
-	flt_arith x;
+	int magnitude;
 
-	flt_sub(e1, e2, &x);
-	if (x.m1 == 0 && x.m2 == 0) return 0;
-	if (x.flt_sign) return -1;
-	return 1;
+	flt_status = 0;
+	if (flt_isnan(e1) || flt_isnan(e2)) return FLT_UNORDERED;
+	if (flt_iszero(e1) && flt_iszero(e2)) return 0;
+	if (e1->flt_sign != e2->flt_sign) return e1->flt_sign ? -1 : 1;
+	if (flt_isinf(e1) || flt_isinf(e2))
+		magnitude = flt_isinf(e1) ? !flt_isinf(e2) : -1;
+	else if (flt_iszero(e1) || flt_iszero(e2))
+		magnitude = flt_iszero(e1) ? -1 : 1;
+	else if (e1->flt_exp != e2->flt_exp)
+		magnitude = e1->flt_exp > e2->flt_exp ? 1 : -1;
+	else if (e1->m1 != e2->m1)
+		magnitude = e1->m1 > e2->m1 ? 1 : -1;
+	else if (e1->m2 != e2->m2)
+		magnitude = e1->m2 > e2->m2 ? 1 : -1;
+	else magnitude = 0;
+	return e1->flt_sign ? -magnitude : magnitude;
 }

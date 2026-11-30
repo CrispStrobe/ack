@@ -318,6 +318,17 @@ void flt_str2flt(const char *s, flt_arith *e)
 	e->m1 = e->m2 = 0;
 	while (isspace((unsigned char)*s)) s++;
 	if (*s == '+' || *s == '-') e->flt_sign = *s++ == '-';
+	/* These tokens are the compiler/EM interchange for explicit IEEE
+	 * values, not general libc strtod spellings or NaN payload syntax. */
+	if (strncmp(s, "inf", 3) == 0 || strncmp(s, "nan", 3) == 0) {
+		int nan = *s == 'n';
+		s += 3;
+		while (isspace((unsigned char)*s)) s++;
+		if (*s) goto invalid;
+		if (nan) flt_setnan(e, e->flt_sign);
+		else flt_setinf(e, e->flt_sign);
+		return;
+	}
 	while ((*s >= '0' && *s <= '9') || (*s == '.' && !dot)) {
 		if (*s == '.') dot = 1;
 		else {
@@ -600,6 +611,13 @@ void flt_flt2str(flt_arith *e, char *buf, int bufsize)
 
 	e1 = *e;
 	flt_status = 0;
+	if (!flt_isfinite(e)) {
+		if (e->flt_sign) *s++ = '-';
+		s1 = flt_isnan(e) ? "nan" : "inf";
+		while (*s1) *s++ = *s1++;
+		*s++ = '\0';
+		goto copy;
+	}
 	s1 = flt_ecvt(&e1,&dp,&sign);
         if (sign)
                 *s++ = '-';
@@ -631,6 +649,7 @@ void flt_flt2str(flt_arith *e, char *buf, int bufsize)
 		while (*s1) *s++ = *s1++;
 	}
 	*s++ = '\0';
+copy:
 	if (s - Xbuf > bufsize) {
 		flt_status = FLT_BTSM;
 		return;

@@ -86,7 +86,9 @@ void data_float(const char* data, size_t size, bool is_ro)
 	if (!had_pending)
 		align_to_word();
 
-    fprintf(outputfile, "\t.dataf%ld %s\n", size, data);
+    /* Keep canonical inf/nan strings in the floating operand grammar;
+     * unquoted alphabetic names remain ordinary assembler identifiers. */
+    fprintf(outputfile, "\t.dataf%u \"%s\"\n", (unsigned)size, data);
 }
 
 static bool istext(char c)

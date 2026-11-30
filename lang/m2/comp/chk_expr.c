@@ -97,6 +97,18 @@ void MkCoercion(struct node **pnd, struct type *tp)
 				crash("MkCoercion");
 				UNREACHABLE_CODE;
 			}
+			if (flt_status & FLT_INVALID) {
+				node_error(nd, "cannot convert non-finite real constant to integer");
+				/* Keep a well-formed error node for subsequent checking.
+				 * This recovery zero is never usable compiler output.
+				 */
+				if (nd->nd_RSTR) free(nd->nd_RSTR);
+				free_real(nd->nd_REAL);
+				nd->nd_INT = 0;
+				nd->nd_symb = INTEGER;
+				nd->nd_type = error_type;
+				return;
+			}
 			if (flt_status == FLT_OVFL) {
 				wmess = "conversion";
 			}

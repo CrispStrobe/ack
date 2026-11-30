@@ -1,0 +1,18 @@
+[
+  {
+    "platform": "linux386",
+    "source": "mach/i386/libem/fp8087.s",
+    "returncode": 0,
+    "stdout": "",
+    "stderr": "",
+    "bytes": 2038
+  },
+  {
+    "platform": "linux68k",
+    "source": "mach/m68020/libem/fp68881.s",
+    "returncode": 0,
+    "stdout": "",
+    "stderr": "",
+    "bytes": 2370
+  }
+]

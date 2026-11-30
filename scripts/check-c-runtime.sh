@@ -31,7 +31,7 @@ for platform in linux386 linux68k; do
         fi
         directory="$output/$platform/$optimization"
         mkdir -p "$directory"
-        for fixture in cuf64/cuf64 cuf64/decimal-rounding printf/printf-ll inttypes/inttypes inttypes/conversions inttypes/scanf; do
+        for fixture in cuf64/cuf64 cuf64/decimal-rounding cuf64/ieee-specials printf/printf-ll inttypes/inttypes inttypes/conversions inttypes/scanf; do
             name=${fixture##*/}
             binary="$directory/$name"
             echo "Checking $fixture on $platform ($optimization)"

@@ -20,7 +20,8 @@ static int get16(void)
 	l_byte = getbyte();
 	h_byte = getbyte();
 	if (h_byte >= 128) h_byte -= 256;
-	return l_byte | (h_byte << 8);
+	/* Multiplication sign-extends without left-shifting a negative value. */
+	return l_byte + h_byte * 256;
 }
 
 static arith get32(void)
@@ -33,7 +34,7 @@ static arith get32(void)
 	l |= ((arith) getbyte() << 16);
 	h_byte = getbyte();
 	if (h_byte >= 128) h_byte -= 256;
-	return l | ((arith) h_byte << 24);
+	return l + (arith) h_byte * 16777216L;
 }
 
 /* getarg : read an argument of any type, and check it against "typset"

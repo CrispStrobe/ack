@@ -43,9 +43,16 @@ jobs:
       run: python3 scripts/test-stdlib-conversions.py
     - name: Check numeric algorithms and scanner bounds
       run: |
-        python3 scripts/test-native-numerics.py
+        python3 scripts/test-native-numerics.py --cflags=-m64 --require-long-bits=64
+        python3 scripts/test-native-numerics.py --cflags="-m32 -msse2 -mfpmath=sse" --require-long-bits=32 --arithmetic-only
         python3 scripts/test-decimal-conversion.py --cflags=-m64 --require-long-bits=64
         python3 scripts/test-decimal-conversion.py --cflags=-m32 --require-long-bits=32
+        python3 scripts/test-ieee-emission.py --cflags=-m64 --require-long-bits=64
+        python3 scripts/test-ieee-emission.py --cflags=-m32 --require-long-bits=32
+        python3 scripts/test-em-float-transport.py
+        python3 scripts/test-assembler-floats.py
+        python3 scripts/test-m2-specials.py --platform linux386
+        python3 scripts/test-m2-specials.py --platform linux68k
         python3 tests/inttypes/check-native.py
         python3 tests/err/check.py --native
     - name: Check temporary-file failures and compiler callers
@@ -83,7 +90,13 @@ jobs:
     - name: make
       run: |
         gmake
+        python3 scripts/test-native-numerics.py --require-long-bits=64 --arithmetic-only
         python3 scripts/test-decimal-conversion.py --require-long-bits=64
+        python3 scripts/test-ieee-emission.py --require-long-bits=64
+        python3 scripts/test-em-float-transport.py
+        python3 scripts/test-assembler-floats.py
+        python3 scripts/test-m2-specials.py --platform linux386
+        python3 scripts/test-m2-specials.py --platform linux68k
         python3 scripts/test-host-subprocess.py
         python3 scripts/test-host-tempfiles.py --ack .obj/staging/bin/ack
 
@@ -119,7 +132,13 @@ jobs:
       run: |
         python3 -m pip install --target .obj/python-deps libconf==2.0.1
         make LDFLAGS="-s -static" ack-setup.exe AB_SANDBOX=no
+        python3 scripts/test-native-numerics.py --no-sanitize --require-long-bits=32 --arithmetic-only
         python3 scripts/test-decimal-conversion.py --no-sanitize --require-long-bits=32
+        python3 scripts/test-ieee-emission.py --no-sanitize --require-long-bits=32
+        python3 scripts/test-em-float-transport.py
+        python3 scripts/test-assembler-floats.py
+        python3 scripts/test-m2-specials.py --platform linux386
+        python3 scripts/test-m2-specials.py --platform linux68k
         python3 scripts/test-host-subprocess.py --no-sanitize
         python3 scripts/test-host-tempfiles.py --no-sanitize --ack .obj/staging/bin/ack
         python3 scripts/package-release.py --installer ack-setup.exe --host windows-x86_64

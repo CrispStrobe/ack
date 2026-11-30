@@ -2,6 +2,8 @@
 .define .ngf4, .ngf8, .fif4, .fif8, .fef4, .fef8
 .define .cif4, .cif8, .cuf4, .cuf8, .cuf64, .cuf64f, .cfu64, .cfi, .cfu, .cff4, .cff8
 .define .cmf4, .cmf8
+.define .cmf4u, .cmf8u
+.define ___ack_cmf4u, ___ack_cmf8u
 .sect .text
 .sect .rom
 .sect .data
@@ -469,4 +471,46 @@
 1:
 	sub.l	#1,d0
 2:
+	jmp	(a0)
+
+! Separate C IEEE helpers preserve the historic EM cmf entry points.
+! Return exactly -1, 0, 1, or 2 (unordered); the caller removes the operands.
+.cmf4u:
+___ack_cmf4u:
+	move.l	(sp)+,a0
+	clr.l	d0
+	fmove.s	(sp),fp0
+	fmove.s	(4,sp),fp1
+	fcmp	fp0,fp1
+	fbun	3f
+	fbeq	2f
+	fblt	1f
+	add.l	#1,d0
+	jmp	(a0)
+1:
+	sub.l	#1,d0
+2:
+	jmp	(a0)
+3:
+	move.l	#2,d0
+	jmp	(a0)
+
+.cmf8u:
+___ack_cmf8u:
+	move.l	(sp)+,a0
+	clr.l	d0
+	fmove.d	(sp),fp0
+	fmove.d	(8,sp),fp1
+	fcmp	fp0,fp1
+	fbun	3f
+	fbeq	2f
+	fblt	1f
+	add.l	#1,d0
+	jmp	(a0)
+1:
+	sub.l	#1,d0
+2:
+	jmp	(a0)
+3:
+	move.l	#2,d0
 	jmp	(a0)

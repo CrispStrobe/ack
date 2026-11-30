@@ -268,7 +268,10 @@ void cstfbin(struct node **expp)
 	case '#':
 		compar++;
 		cmpval = flt_cmp(o1, o2);
-		switch(exp->nd_symb) {
+		if (cmpval == FLT_UNORDERED) {
+			cmpval = exp->nd_symb == '#';
+		}
+		else switch(exp->nd_symb) {
 		case '<':		cmpval = (cmpval < 0); break;
 		case '>':		cmpval = (cmpval > 0); break;
 		case LESSEQUAL:		cmpval = (cmpval <= 0); break;
@@ -291,6 +294,10 @@ void cstfbin(struct node **expp)
 		break;
 	case FLT_DIV0:
 		node_error(exp, "division by 0.0");
+		break;
+	case FLT_INVALID:
+		node_error(exp, "invalid floating point operation on %s",
+				symbol2str(exp->nd_symb));
 		break;
 	}
 

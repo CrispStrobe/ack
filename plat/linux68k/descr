@@ -26,7 +26,7 @@ var ALIGN=-a0:4 -a1:4 -a2:4 -a3:4 -b0:0x08000054
 var C_LIB={PLATFORMDIR}/libc-ansi.a
 # bitfields reversed for compatibility with (g)cc.
 # long long enabled.
-var CC_ALIGN=-Vrq{q}.{qa}
+var CC_ALIGN=-Vrq{q}.{qa}n1
 var OLD_C_LIB={C_LIB}
 var MACHOPT_F=-ml10
 var EGO_PLAT_FLAGS=-M{EM}/share/ack/ego/{ARCH}.descr

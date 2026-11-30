@@ -1,0 +1,26 @@
+[
+  {
+    "case": "finite",
+    "returncode": 0,
+    "stderr": "",
+    "object_exists": true
+  },
+  {
+    "case": "infinity",
+    "returncode": 1,
+    "stderr": "\"infinity.s\", line 2: syntax error",
+    "object_exists": false
+  },
+  {
+    "case": "nan",
+    "returncode": 1,
+    "stderr": "\"nan.s\", line 2: syntax error",
+    "object_exists": false
+  },
+  {
+    "case": "quoted",
+    "returncode": 1,
+    "stderr": "\"quoted.s\", line 2: syntax error",
+    "object_exists": false
+  }
+]

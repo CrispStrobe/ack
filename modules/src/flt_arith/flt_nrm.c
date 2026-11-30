@@ -11,9 +11,9 @@
 void
 flt_nrm(flt_arith* e)
 {
+	if (!flt_isfinite(e)) return;
 	if ((e->m1 | e->m2) == 0L) {
 		e->flt_exp = 0;
-		e->flt_sign = 0;
 		return;
 	}
 

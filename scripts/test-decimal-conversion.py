@@ -153,22 +153,26 @@ def floor_log2(numerator, denominator):
 
 
 def reference(text, bits, emin):
+    special = re.fullmatch(r"\s*([+-]?)(inf|nan)\s*", text, re.ASCII)
+    if special:
+        return (0, int(special[1] == "-"), -32768,
+                1 << 62 if special[2] == "nan" else 0)
     parsed = parse_exact(text)
     if parsed is None:
         return (8, None, None, None)
     negative, value = parsed
     if value == "overflow":
-        return (1, negative, 16384, 1 << 63)
+        return (1, negative, -32768, 0)
     if value == "underflow":
-        return (2, 0, 0, 0)
+        return (2, negative, 0, 0)
     if not value:
         return (0, negative, 0, 0)
     n, d = value.numerator, value.denominator
     exponent = floor_log2(n, d)
     if exponent >= 16384:
-        return (1, negative, 16384, 1 << 63)
+        return (1, negative, -32768, 0)
     if exponent <= -16384:
-        return (2, 0, 0, 0)
+        return (2, negative, 0, 0)
     if bits == 64:
         unit = exponent - 63
     else:
@@ -183,9 +187,11 @@ def reference(text, bits, emin):
     elif 2 * r > d or (2 * r == d and q & 1):
         q += 1
     if not q:
-        return (0, 0, 0, 0)  # inherited flt_rnd zero-sign convention
+        return (0, negative, 0, 0)
     size = q.bit_length()
     exponent = unit + size - 1
+    if exponent >= 16384:
+        return (0, negative, -32768, 0)
     return (0, negative, exponent, q << (64 - size))
 
 
@@ -217,7 +223,9 @@ def cases():
               "1e4931", "1e4932", "1e4933", "1e-4931", "1e-4932", "1e-4933",
               "1e2147483647", "1e2147483648", "1e-2147483648", "1e-2147483649",
               "1e9999999999999999999999999999999", "-1e9999999999999999999999999999999",
-              "1e-9999999999999999999999999999999"]
+              "1e-9999999999999999999999999999999",
+              "-1e-9999999999999999999999999999999",
+              "inf", "+inf", "-inf", "nan", "+nan", "-nan", "  -nan  "]
     for bits, emin in [(24, -126), (53, -1022), (62, -16383), (64, -16383)]:
         for text in common:
             add(text, bits, emin)
@@ -240,9 +248,11 @@ def cases():
             for delta in (-quantum / 2**100, Fraction(0), quantum / 2**100):
                 text = decimal_of_dyadic(midpoint + delta)
                 add(text, bits, emin)
+                add("-" + text, bits, emin)
 
     for exponent in (-16385, -16384, -16383, 16382, 16383, 16384):
         add(decimal_of_dyadic(pow2(exponent)), 64, -16383)
+        add("-" + decimal_of_dyadic(pow2(exponent)), 64, -16383)
     for exponent in (-16383, 16383):
         value = ((1 << 64) - 1) * pow2(exponent - 63)
         add(decimal_of_dyadic(value), 64, -16383)
@@ -260,7 +270,8 @@ def cases():
         for bits, emin in ((24, -126), (53, -1022), (64, -16383)):
             add(text, bits, emin)
     for text in ("", " ", "+", "-", ".", "+.", "e1", "1e", "1e+", "1e-",
-                 "1..0", "1.2.3", "1e1e2", "1x", "1.0f", "nan", "inf", "0x1p0",
+                 "1..0", "1.2.3", "1e1e2", "1x", "1.0f", "NaN", "INF", "0x1p0",
+                 "infinity", "nan(payload)", "-nanx", "+in", "nan 1",
                  "--1", "1 2", "1e999999999999999999x", "\xff", "1\xff"):
         add(text)
     return result

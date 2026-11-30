@@ -16,6 +16,7 @@ and new MCU support are **not shipped features**.
 **Start here:** [development plan](PLAN.md) · [documentation index](doc/README.md)
 · [foundation audit](doc/AUDIT-2026-11-29.md) ·
 [numerical and host repairs](doc/REPAIRS-2026-11-29.md) ·
+[IEEE constants and signed zero](doc/IEEE-CONSTANTS-2026-11-30.md) ·
 [package/release guide](doc/RELEASING.md)
 
 ## Available capabilities
@@ -30,6 +31,9 @@ and new MCU support are **not shipped features**.
   conversions; C integer formatting, scanning, parsing, and constant handling;
   exact-rational decimal literal conversion and binary32/binary64 target rounding;
   BASIC integer `FOR` lowering; and Pascal invalid-set recovery.
+- **IEEE constants:** explicit signed infinities, quiet NaNs, signed zero, and
+  static `NAN`/`INFINITY` initializers for binary32/binary64. The Linux
+  i386/m68k C routes also distinguish unordered runtime comparisons.
 - **Additional library support:** scoped `err`/`errx`/`warn`/`warnx`,
   `strtoll`/`strtoull`, selected `inttypes.h` facilities and `printf`/`scanf`
   length modifiers, with explicit compatibility limits.
@@ -112,6 +116,13 @@ These statements are tied to the [29 November 2026 qualification report](doc/REP
 for compiler candidate `8ef2b7bd`, integrated through
 [PR #17](https://github.com/CrispStrobe/ack/pull/17).
 The verified source identity and individual results are in those records.
+
+The same package matrix passed again at `ed1c6d4c`, with 32 successful links
+and 16 output-checked Linux executions. The
+[IEEE follow-up qualification](doc/IEEE-CONSTANTS-2026-11-30.md#qualification),
+[validation record](doc/audit/2026-11-30/validation.json), and
+[relocation receipt](doc/audit/2026-11-30/relocation.json) bind this
+requalification to its exact compiler revision, source tree, and outputs.
 
 ### Native hosts and packages
 
@@ -227,19 +238,27 @@ compatibility with every modern compiler or interpreter:
 
 Current implementation boundaries include:
 
-- `NAN` and `INFINITY` are float-typed **runtime expressions**, with runtime
-  behavior tested on `linux386`/`linux68k`. Static initializers requiring IEEE
-  special values are currently diagnosed on the integrated branch. The
-  separate [IEEE constants and signed-zero work](https://github.com/CrispStrobe/ack/pull/18)
-  is under review and is **not part of the verified main-branch baseline**.
+- `NAN` and `INFINITY` are float-typed compiler constants and can initialize
+  static objects with IEEE binary32/binary64 formats. The folder represents
+  quiet NaNs and signed infinities explicitly, preserves signed zero, and
+  rounds an overflowing source type before widening it. Nonfinite constant
+  casts to integers and unsupported special-value formats are diagnosed.
+  C runtime NaN comparisons use dedicated helpers selected only by the
+  `linux386`/`linux68k` platform descriptions; the historical EM comparison ABI
+  remains in place for other languages and platforms. See the
+  [implementation and exact qualification scope](doc/IEEE-CONSTANTS-2026-11-30.md).
+  This does not add floating-environment control, signaling NaNs, NaN payloads,
+  directed rounding, or full C99/IEC 60559 conformance.
 - `powl` delegates to double-precision `pow` and does not add extended
   precision. The tested unsigned 64-bit conversions do not establish full
   `long long` support across every backend.
 - Compiler decimal literals use exact-rational input and round-to-odd
   intermediate arithmetic followed by target rounding for binary32/binary64.
-  This does not establish correctly rounded runtime libc parsing or general
-  Modula-2 floating-point conformance. See
-  [numeric regression notes](tests/cuf64/README.md).
+  IEEE EM emission rounds to nearest, with ties to even, before packing bytes.
+  The intermediate range, frontend token limits, and tested scope appear in the
+  [numeric regression notes](tests/cuf64/README.md). This does not establish
+  correctly rounded runtime libc parsing or general Modula-2 floating-point
+  conformance.
 - `err.h` currently supplies `err`, `errx`, `warn`, and `warnx` but omits the
   BSD program-name prefix and `va_list` variants; see its
   [compatibility scope](tests/err/README.md).
@@ -260,6 +279,11 @@ python3 scripts/test-brickwright-smoke.py
 python3 scripts/test-brickwright-basic-for.py
 python3 scripts/test-native-numerics.py
 python3 scripts/test-decimal-conversion.py
+python3 scripts/test-ieee-emission.py
+python3 scripts/test-em-float-transport.py
+python3 scripts/test-assembler-floats.py
+python3 scripts/test-m2-specials.py --platform linux386
+python3 scripts/test-m2-specials.py --platform linux68k
 python3 scripts/test-host-subprocess.py
 python3 scripts/test-host-tempfiles.py --ack .obj/staging/bin/ack
 python3 scripts/test-stdlib-conversions.py
@@ -290,7 +314,10 @@ understand host installation limits.
 The [roadmap](PLAN.md) distinguishes completed work from future plans:
 
 - **Completed:** M0 reviewed foundation (A1–A3 and B1), release *infrastructure*
-  (B2), host filesystem repairs (A5), and the decimal-conversion substep of A4.
+  (B2), host filesystem repairs (A5), and A4's decimal-conversion and scoped
+  IEEE/static-value/signed-zero substeps. The
+  [IEEE qualification](doc/IEEE-CONSTANTS-2026-11-30.md#qualification) passed
+  all six workflows at `ed1c6d4c`; A4 remains open for integer/scanner work.
 - **Partly qualified:** M1 native distribution (Linux package relocation works;
   other-host installation, reproducible compiler builds, first release and the
   machine-readable capability catalog remain open); M2 language/runtime

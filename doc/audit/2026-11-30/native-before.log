@@ -1,0 +1,10 @@
+plus-zero plus minus-zero is plus-zero: PASS
+minus-zero minus plus-zero is minus-zero: PASS
+minus-zero divided by one retains sign: FAIL
+negative underflow retains sign: FAIL
+target underflow retains sign: FAIL
+division by zero returns explicit infinity: FAIL
+zero divided by zero returns explicit NaN: FAIL
+infinity interchange accepted: FAIL
+NaN interchange accepted: FAIL
+baseline failures: 7 of 9

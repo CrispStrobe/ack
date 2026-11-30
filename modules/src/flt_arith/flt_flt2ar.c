@@ -17,6 +17,11 @@ arith flt_flt2arith(flt_arith *e, int uns)
 
 	if (uns) uns = 1;
 	flt_status = 0;
+	if (!flt_isfinite(e)) {
+		flt_status = FLT_INVALID;
+		return 0;
+	}
+	if (flt_iszero(e)) return 0;
 	if (e->flt_exp < 0) {
 		/* Truncation towards zero, including the defined unsigned
 		 * conversion of values in (-1, 0). */

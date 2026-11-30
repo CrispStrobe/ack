@@ -199,6 +199,12 @@ next_option: /* to allow combined one-char options */
 					case 'm': /* mantissa bits of a non-IEEE double */
 						flt_dbl_bits = sz;
 						break;
+					case 'n': /* IEEE unordered C comparison runtime */
+						if (sz != 0 && sz != 1)
+							error("-Vn expects 0 or 1");
+						else
+							flt_unordered_compare = sz;
+						break;
 					case 'r': /* adjust bitfields right	*/
 #ifndef NOBITFIELD
 						options['r'] = 1;

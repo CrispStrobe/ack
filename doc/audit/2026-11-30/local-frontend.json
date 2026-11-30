@@ -1,0 +1,228 @@
+{
+  "method": "edited C frontend and shared libraries manually built from 143 C sources under UBSan; reused baseline ACK driver and target backend; replaced header math.h; no target execution",
+  "frontendSha256": "b0122c8588c47acee502a80ede94f0da0a8e79a4e1863d041a1fa48b73fa9eee",
+  "checks": [
+    {
+      "platform": "linux386",
+      "source": "tests/frontend/runtime.c",
+      "stage": "EM generated and decoded under UBSan; no target execution",
+      "command": [
+        "/workspace/scratch/acfe07ad69a8/ack/.obj/c-frontend-native/installed/bin/ack",
+        "-mlinux386",
+        "-ansi",
+        "-Vn1",
+        "-c.k",
+        "-o",
+        "/workspace/scratch/acfe07ad69a8/ack/.obj/c-frontend-native/linux386-runtime.k",
+        "/workspace/scratch/acfe07ad69a8/ack/tests/frontend/runtime.c"
+      ],
+      "exit": 0,
+      "stderr": "\"/workspace/scratch/acfe07ad69a8/ack/tests/frontend/runtime.c\", line 12: (warning) floating point constant exceeds target range\n\"/workspace/scratch/acfe07ad69a8/ack/tests/frontend/runtime.c\", line 21: (warning) invalid floating point operation on /\n\"/workspace/scratch/acfe07ad69a8/ack/tests/frontend/runtime.c\", line 22: (warning) division by 0.0\n\"/workspace/scratch/acfe07ad69a8/ack/tests/frontend/runtime.c\", line 87: (warning) invalid floating point operation on /\n\"/workspace/scratch/acfe07ad69a8/ack/tests/frontend/runtime.c\", line 88: (warning) division by 0.0\n\"/workspace/scratch/acfe07ad69a8/ack/tests/frontend/runtime.c\", line 89: (warning) division by 0.0\n\"/workspace/scratch/acfe07ad69a8/ack/tests/frontend/runtime.c\", line 90: (warning) division by 0.0\n\"/workspace/scratch/acfe07ad69a8/ack/tests/frontend/runtime.c\", line 90: (warning) division by 0.0\n\"/workspace/scratch/acfe07ad69a8/ack/tests/frontend/runtime.c\", line 90: (warning) invalid floating point operation on -\n\"/workspace/scratch/acfe07ad69a8/ack/tests/frontend/runtime.c\", line 91: (warning) division by 0.0\n\"/workspace/scratch/acfe07ad69a8/ack/tests/frontend/runtime.c\", line 91: (warning) invalid floating point operation on *\n\"/workspace/scratch/acfe07ad69a8/ack/tests/frontend/runtime.c\", line 92: (warning) floating point constant exceeds target range\n\"/workspace/scratch/acfe07ad69a8/ack/tests/frontend/runtime.c\", line 92: (warning) invalid floating point operation on *\n\"/workspace/scratch/acfe07ad69a8/ack/tests/frontend/runtime.c\", line 93: (warning) floating point constant exceeds target range\n\"/workspace/scratch/acfe07ad69a8/ack/tests/frontend/runtime.c\", line 94: (warning) floating point constant exceeds target range\n\"/workspace/scratch/acfe07ad69a8/ack/tests/frontend/runtime.c\", line 94: (warning) floating point constant exceeds target range\n\"/workspace/scratch/acfe07ad69a8/ack/tests/frontend/runtime.c\", line 95: (warning) floating point constant exceeds target range\n\"/workspace/scratch/acfe07ad69a8/ack/tests/frontend/runtime.c\", line 95: (warning) floating point constant exceeds target range\n\"/workspace/scratch/acfe07ad69a8/ack/tests/frontend/runtime.c\", line 96: (warning) floating point constant exceeds target range\n\"/workspace/scratch/acfe07ad69a8/ack/tests/frontend/runtime.c\", line 97: (warning) floating point constant exceeds target range\n\"/workspace/scratch/acfe07ad69a8/ack/tests/frontend/runtime.c\", line 97: (warning) invalid floating point operation on *\n\"/workspace/scratch/acfe07ad69a8/ack/tests/frontend/runtime.c\", line 98: (warning) floating point constant exceeds target range\n\"/workspace/scratch/acfe07ad69a8/ack/tests/frontend/runtime.c\", line 98: (warning) invalid floating point operation on *\n\"/workspace/scratch/acfe07ad69a8/ack/tests/frontend/runtime.c\", line 99: (warning) invalid floating point operation on /\n",
+      "sourceSha256": "9c59b5b57a1a6adbfa78280d000d42334a1c5a342cab0ce71915f3b808be64d4",
+      "emSha256": "d00be97471498b3f9cc1b77b380056a78c5f289139d503c2661b429b53fb1dfc"
+    },
+    {
+      "platform": "linux386",
+      "expression": "(int)NAN",
+      "stage": "expected integer-cast rejection",
+      "exit": 1,
+      "stderr": "\"/workspace/scratch/acfe07ad69a8/ack/.obj/c-frontend-native/linux386-invalid-0.c\", line 2: cannot convert IEEE special value to integer\n"
+    },
+    {
+      "platform": "linux386",
+      "expression": "(unsigned int)INFINITY",
+      "stage": "expected integer-cast rejection",
+      "exit": 1,
+      "stderr": "\"/workspace/scratch/acfe07ad69a8/ack/.obj/c-frontend-native/linux386-invalid-1.c\", line 2: cannot convert IEEE special value to integer\n"
+    },
+    {
+      "platform": "linux386",
+      "expression": "(long long)-INFINITY",
+      "stage": "expected integer-cast rejection",
+      "exit": 1,
+      "stderr": "\"/workspace/scratch/acfe07ad69a8/ack/.obj/c-frontend-native/linux386-invalid-2.c\", line 2: cannot convert IEEE special value to integer\n"
+    },
+    {
+      "platform": "linux386",
+      "expression": "(unsigned long long)(0.0 / 0.0)",
+      "stage": "expected integer-cast rejection",
+      "exit": 1,
+      "stderr": "\"/workspace/scratch/acfe07ad69a8/ack/.obj/c-frontend-native/linux386-invalid-3.c\", line 2: (warning) invalid floating point operation on /\n\"/workspace/scratch/acfe07ad69a8/ack/.obj/c-frontend-native/linux386-invalid-3.c\", line 2: cannot convert IEEE special value to integer\n"
+    },
+    {
+      "platform": "linux386",
+      "expression": "NAN",
+      "option": "-Vm56",
+      "stage": "expected format rejection",
+      "exit": 1,
+      "stderr": "\"/workspace/scratch/acfe07ad69a8/ack/.obj/c-frontend-native/linux386-unsupported-0.c\", line 2: IEEE special value is not supported by this floating-point format\n"
+    },
+    {
+      "platform": "linux386",
+      "expression": "INFINITY",
+      "option": "-Vm56",
+      "stage": "expected format rejection",
+      "exit": 1,
+      "stderr": "\"/workspace/scratch/acfe07ad69a8/ack/.obj/c-frontend-native/linux386-unsupported-1.c\", line 2: IEEE special value is not supported by this floating-point format\n"
+    },
+    {
+      "platform": "linux386",
+      "expression": "(long double)NAN",
+      "option": "-Vx16.4",
+      "stage": "expected format rejection",
+      "exit": 1,
+      "stderr": "\"/workspace/scratch/acfe07ad69a8/ack/.obj/c-frontend-native/linux386-unsupported-2.c\", line 2: IEEE special value is not supported by this floating-point format\n"
+    },
+    {
+      "platform": "linux386",
+      "stage": "assembly byte directives inspected using edited frontend and baseline backend; no target execution",
+      "sourceSha256": "87cd774c108d5f0e21d9706f02e60198f4f99a326277ba47b9d43d69eaac014b",
+      "observedBits": [
+        "8000000000000000",
+        "8000000000000000",
+        "8000000000000000",
+        "8000000000000000",
+        "8000000000000000",
+        "8000000000000000",
+        "8000000000000000",
+        "8000000000000000"
+      ],
+      "expectedBits": [
+        "8000000000000000",
+        "8000000000000000",
+        "8000000000000000",
+        "8000000000000000",
+        "8000000000000000",
+        "8000000000000000",
+        "8000000000000000",
+        "8000000000000000"
+      ],
+      "assemblySha256": "cd4d95937c7cae2b5c05f8bb6c1271741021e67b929ca89fb2e4421c0b59aa6c"
+    },
+    {
+      "platform": "linux68k",
+      "source": "tests/frontend/runtime.c",
+      "stage": "EM generated and decoded under UBSan; no target execution",
+      "command": [
+        "/workspace/scratch/acfe07ad69a8/ack/.obj/c-frontend-native/installed/bin/ack",
+        "-mlinux68k",
+        "-ansi",
+        "-Vn1",
+        "-c.k",
+        "-o",
+        "/workspace/scratch/acfe07ad69a8/ack/.obj/c-frontend-native/linux68k-runtime.k",
+        "/workspace/scratch/acfe07ad69a8/ack/tests/frontend/runtime.c"
+      ],
+      "exit": 0,
+      "stderr": "\"/workspace/scratch/acfe07ad69a8/ack/tests/frontend/runtime.c\", line 12: (warning) floating point constant exceeds target range\n\"/workspace/scratch/acfe07ad69a8/ack/tests/frontend/runtime.c\", line 21: (warning) invalid floating point operation on /\n\"/workspace/scratch/acfe07ad69a8/ack/tests/frontend/runtime.c\", line 22: (warning) division by 0.0\n\"/workspace/scratch/acfe07ad69a8/ack/tests/frontend/runtime.c\", line 87: (warning) invalid floating point operation on /\n\"/workspace/scratch/acfe07ad69a8/ack/tests/frontend/runtime.c\", line 88: (warning) division by 0.0\n\"/workspace/scratch/acfe07ad69a8/ack/tests/frontend/runtime.c\", line 89: (warning) division by 0.0\n\"/workspace/scratch/acfe07ad69a8/ack/tests/frontend/runtime.c\", line 90: (warning) division by 0.0\n\"/workspace/scratch/acfe07ad69a8/ack/tests/frontend/runtime.c\", line 90: (warning) division by 0.0\n\"/workspace/scratch/acfe07ad69a8/ack/tests/frontend/runtime.c\", line 90: (warning) invalid floating point operation on -\n\"/workspace/scratch/acfe07ad69a8/ack/tests/frontend/runtime.c\", line 91: (warning) division by 0.0\n\"/workspace/scratch/acfe07ad69a8/ack/tests/frontend/runtime.c\", line 91: (warning) invalid floating point operation on *\n\"/workspace/scratch/acfe07ad69a8/ack/tests/frontend/runtime.c\", line 92: (warning) floating point constant exceeds target range\n\"/workspace/scratch/acfe07ad69a8/ack/tests/frontend/runtime.c\", line 92: (warning) invalid floating point operation on *\n\"/workspace/scratch/acfe07ad69a8/ack/tests/frontend/runtime.c\", line 93: (warning) floating point constant exceeds target range\n\"/workspace/scratch/acfe07ad69a8/ack/tests/frontend/runtime.c\", line 94: (warning) floating point constant exceeds target range\n\"/workspace/scratch/acfe07ad69a8/ack/tests/frontend/runtime.c\", line 94: (warning) floating point constant exceeds target range\n\"/workspace/scratch/acfe07ad69a8/ack/tests/frontend/runtime.c\", line 95: (warning) floating point constant exceeds target range\n\"/workspace/scratch/acfe07ad69a8/ack/tests/frontend/runtime.c\", line 95: (warning) floating point constant exceeds target range\n\"/workspace/scratch/acfe07ad69a8/ack/tests/frontend/runtime.c\", line 96: (warning) floating point constant exceeds target range\n\"/workspace/scratch/acfe07ad69a8/ack/tests/frontend/runtime.c\", line 97: (warning) floating point constant exceeds target range\n\"/workspace/scratch/acfe07ad69a8/ack/tests/frontend/runtime.c\", line 97: (warning) invalid floating point operation on *\n\"/workspace/scratch/acfe07ad69a8/ack/tests/frontend/runtime.c\", line 98: (warning) floating point constant exceeds target range\n\"/workspace/scratch/acfe07ad69a8/ack/tests/frontend/runtime.c\", line 98: (warning) invalid floating point operation on *\n\"/workspace/scratch/acfe07ad69a8/ack/tests/frontend/runtime.c\", line 99: (warning) invalid floating point operation on /\n",
+      "sourceSha256": "9c59b5b57a1a6adbfa78280d000d42334a1c5a342cab0ce71915f3b808be64d4",
+      "emSha256": "05ddb2a47f14050be3065f9df8a6b7d4329bedd71bb13a33c9d17694ea95178a"
+    },
+    {
+      "platform": "linux68k",
+      "expression": "(int)NAN",
+      "stage": "expected integer-cast rejection",
+      "exit": 1,
+      "stderr": "\"/workspace/scratch/acfe07ad69a8/ack/.obj/c-frontend-native/linux68k-invalid-0.c\", line 2: cannot convert IEEE special value to integer\n"
+    },
+    {
+      "platform": "linux68k",
+      "expression": "(unsigned int)INFINITY",
+      "stage": "expected integer-cast rejection",
+      "exit": 1,
+      "stderr": "\"/workspace/scratch/acfe07ad69a8/ack/.obj/c-frontend-native/linux68k-invalid-1.c\", line 2: cannot convert IEEE special value to integer\n"
+    },
+    {
+      "platform": "linux68k",
+      "expression": "(long long)-INFINITY",
+      "stage": "expected integer-cast rejection",
+      "exit": 1,
+      "stderr": "\"/workspace/scratch/acfe07ad69a8/ack/.obj/c-frontend-native/linux68k-invalid-2.c\", line 2: cannot convert IEEE special value to integer\n"
+    },
+    {
+      "platform": "linux68k",
+      "expression": "(unsigned long long)(0.0 / 0.0)",
+      "stage": "expected integer-cast rejection",
+      "exit": 1,
+      "stderr": "\"/workspace/scratch/acfe07ad69a8/ack/.obj/c-frontend-native/linux68k-invalid-3.c\", line 2: (warning) invalid floating point operation on /\n\"/workspace/scratch/acfe07ad69a8/ack/.obj/c-frontend-native/linux68k-invalid-3.c\", line 2: cannot convert IEEE special value to integer\n"
+    },
+    {
+      "platform": "linux68k",
+      "expression": "NAN",
+      "option": "-Vm56",
+      "stage": "expected format rejection",
+      "exit": 1,
+      "stderr": "\"/workspace/scratch/acfe07ad69a8/ack/.obj/c-frontend-native/linux68k-unsupported-0.c\", line 2: IEEE special value is not supported by this floating-point format\n"
+    },
+    {
+      "platform": "linux68k",
+      "expression": "INFINITY",
+      "option": "-Vm56",
+      "stage": "expected format rejection",
+      "exit": 1,
+      "stderr": "\"/workspace/scratch/acfe07ad69a8/ack/.obj/c-frontend-native/linux68k-unsupported-1.c\", line 2: IEEE special value is not supported by this floating-point format\n"
+    },
+    {
+      "platform": "linux68k",
+      "expression": "(long double)NAN",
+      "option": "-Vx16.4",
+      "stage": "expected format rejection",
+      "exit": 1,
+      "stderr": "\"/workspace/scratch/acfe07ad69a8/ack/.obj/c-frontend-native/linux68k-unsupported-2.c\", line 2: IEEE special value is not supported by this floating-point format\n"
+    },
+    {
+      "platform": "linux68k",
+      "stage": "assembly byte directives inspected using edited frontend and baseline backend; no target execution",
+      "sourceSha256": "87cd774c108d5f0e21d9706f02e60198f4f99a326277ba47b9d43d69eaac014b",
+      "observedBits": [
+        "8000000000000000",
+        "8000000000000000",
+        "8000000000000000",
+        "8000000000000000",
+        "8000000000000000",
+        "8000000000000000",
+        "8000000000000000",
+        "8000000000000000"
+      ],
+      "expectedBits": [
+        "8000000000000000",
+        "8000000000000000",
+        "8000000000000000",
+        "8000000000000000",
+        "8000000000000000",
+        "8000000000000000",
+        "8000000000000000",
+        "8000000000000000"
+      ],
+      "assemblySha256": "b3018a8d663ae415897c1193126fdbea8ecc80227850737ba71607e024cc9a8f"
+    },
+    {
+      "platform": "linux386",
+      "option": "-Vn0",
+      "stage": "EM and assembly comparison lowering; no target execution",
+      "emSha256": "35af9fbe414081d99bab354819e97d2d09ce26759ba2a229d12e6f87fdc816ff",
+      "assemblySha256": "b2c42a82c2874e3cfcc2fffa9be9fbd6913fe95407a070e6a4952f3d68e4be65"
+    },
+    {
+      "platform": "linux386",
+      "option": "-Vn1",
+      "stage": "EM and assembly comparison lowering; no target execution",
+      "emSha256": "55923a5a06358125b96068a43ee1f9166974809030b8b6649ff412d89e0c4e60",
+      "assemblySha256": "be7b6cffb5505b2adcf9c48357691b2a2a791ed5dac696facf9e578460fc9174"
+    },
+    {
+      "platform": "linux68k",
+      "option": "-Vn0",
+      "stage": "EM and assembly comparison lowering; no target execution",
+      "emSha256": "e89eb7ffb4798586be95a69e3d54b27d3ff86f3adcaba553e9932eca8232f7bc",
+      "assemblySha256": "f9db71462c58fe8b4454c4f3ae1b2fc2de06303220795c668cbe3e87d611ad29"
+    },
+    {
+      "platform": "linux68k",
+      "option": "-Vn1",
+      "stage": "EM and assembly comparison lowering; no target execution",
+      "emSha256": "84d387d381221adcb4b3af079087126822e3f3417d6f66ae636ae9576b946728",
+      "assemblySha256": "a16b9f0876411022432c26ef9266afc63e7ba30f6f3c8977ec5acc517c9ac73d"
+    }
+  ]
+}
