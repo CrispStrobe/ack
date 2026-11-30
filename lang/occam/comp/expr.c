@@ -28,6 +28,12 @@ struct expr * new_node(int op, struct expr *left, struct expr *right, int byte)
  * Constant folding is done if possible.
  */
 {
+	if (op=='~' && right==nil && (left->type&T_MIN_LITERAL)) {
+		left->type &= ~T_MIN_LITERAL;
+		return left; /* The stored bit pattern already represents -2147483648. */
+	}
+	check_literal(left);
+	check_literal(right);
 	if (op!=FOR && constant(left) && (right==nil || constant(right))) {
 		long lc, rc;
 
@@ -143,6 +149,20 @@ struct expr * new_var(struct symbol *var)
 	pe->u.var=var;
 
 	return pe;
+}
+
+void check_literal(struct expr *e)
+{
+	if (e != nil && (e->type&T_MIN_LITERAL)) {
+		report("decimal integer literal out of 32-bit range");
+		e->type &= ~T_MIN_LITERAL;
+	}
+}
+
+int constant(struct expr *e)
+{
+	check_literal(e);
+	return e->kind==E_CONST;
 }
 
 struct expr * new_const(long cst)
@@ -318,6 +338,7 @@ static void assigned(struct expr *e)
 
 void used(struct expr *e)
 {
+	check_literal(e);
 	if (e->kind==E_VAR || (e->kind==E_NODE && e->u.node.op=='['
 		&& (e=e->u.node.left)->kind==E_VAR)
 	) {

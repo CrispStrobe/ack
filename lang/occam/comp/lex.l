@@ -61,6 +61,7 @@ int lineno = 1;
 
 
 	token.t_lval=hex_number(yytext+1);
+	token.t_min_magnitude=0;
 
 	return NUMBER;
 }
@@ -143,20 +144,26 @@ long number(char *s)
 	int overflow=0;
 	while (*s) {
 		unsigned int digit=*s++-'0';
-		if (num > INT32_MAX/10 || (num == INT32_MAX/10 && digit > 7))
+		if (num > UINT32_C(2147483648)/10
+		    || (num == UINT32_C(2147483648)/10 && digit > 8))
 			overflow=1;
 		num=num*10+digit;
 	}
-	if (overflow) warning("integer constant overflow.");
+	token.t_min_magnitude=!overflow && num==UINT32_C(2147483648);
+	if (overflow) report("decimal integer literal out of 32-bit range");
 	return ocm_integer(num);
 }
 
 long hex_number(char *s)
 {
 	uint32_t number=0;
+	int overflow=0;
 
-	while (*s)
+	while (*s) {
+		if (number > UINT32_MAX/16) overflow=1;
 		number=(number<<4)+hextoint(*s++);
+	}
+	if (overflow) report("hexadecimal integer literal out of 32-bit range");
 
 	return ocm_integer(number);
 }
@@ -298,6 +305,7 @@ char * tokenname(int tk, int inst)
 		case NUMBER:
 		case CHAR_CONST:
 			token.t_lval=0L;
+			token.t_min_magnitude=0;
 			return "NUMBER";
 		case STRING:
 			if (inst) {

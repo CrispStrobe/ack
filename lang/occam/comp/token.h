@@ -8,6 +8,7 @@
 extern struct token {
 	long	t_lval;
 	char	*t_sval;
+	int	t_min_magnitude;	/* Decimal 2147483648 is valid only under unary -. */
 } token;
 
 extern int ind;

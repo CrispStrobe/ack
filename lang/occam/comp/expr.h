@@ -70,9 +70,10 @@ void check_io(int out, struct expr *arg);
 void check_wait(struct expr *e);
 void destroy(struct expr *e);
 void used(struct expr *e);
+void check_literal(struct expr *e);
+int constant(struct expr *e);
 
 #define valueless(e)		(((e)->type&T_TYPE)==T_VOID)
 #define valued(e)		(((e)->type&T_TYPE)==T_VALUE)
 #define input_process(e)	((e)->kind==E_IO && !(e)->u.io.out)
-#define constant(e)		((e)->kind==E_CONST)
 #define arr_constant(e)		((e)->kind==E_TABLE || (e)->kind==E_BTAB)

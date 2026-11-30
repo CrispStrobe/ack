@@ -21,6 +21,7 @@ void code_val(struct expr *e)
 {
 	struct expr *left, *right;
 
+	check_literal(e);
 	if (err) return;
 
 	switch(e->kind) {

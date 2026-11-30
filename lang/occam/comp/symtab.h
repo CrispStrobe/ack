@@ -29,6 +29,7 @@
 #define T_REP		0x0400	/* Replicator index */
 #define T_BUILTIN	0x0800	/* Builtin name */
 #define T_RECURS	0x1000	/* This proc is now compiled */
+#define T_MIN_LITERAL 0x2000 /* Pending magnitude of signed 32-bit minimum. */
 /* Note that some types and flags are only used for symbols, and others only
  * for expressions.
  */

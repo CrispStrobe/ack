@@ -836,7 +836,10 @@ operator
 element(struct expr** e;)
     : %default
     NUMBER
-        { *e = new_const(token.t_lval); }
+        {
+            *e = new_const(token.t_lval);
+            if (token.t_min_magnitude) (*e)->type |= T_MIN_LITERAL;
+        }
     | statement(e)
     | TRUE
         { *e = new_const(-1L); }
