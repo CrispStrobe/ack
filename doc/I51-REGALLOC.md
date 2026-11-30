@@ -122,3 +122,20 @@ and the outputs must match. It is added to CI.
   expression trees: it gives the same code for the cases that
   matter (temporaries in registers, operands folded into
   instructions) with much less machinery.
+- **R2 (2026-11-30): done.** The second path is on for every procedure
+  (`I51_RA=0` turns it off). Temporaries live in R2..R7 and R0:R1; 16-bit
+  add, subtract, logic, negate, complement, shifts by 1-3 and 8-11,
+  compare-and-branch, compare-and-set, loads and stores of locals,
+  globals and through pointers (with the SFR-window trap for pointers),
+  byte/word conversions and `lof`/`stf` are inline; multiply calls
+  `.mul16` with operands in registers, divide and other shifts the
+  first path's routines with HIN/HIN2/HOUT. Anything else (32-bit
+  operations, sets, blocks, `lxl`...) pushes the model and is emitted
+  by the first path, so there is no per-procedure fallback to take:
+  coverage is per instruction. The runtime libraries are compiled the
+  same way. Sweep (26 tests both compilers pass): cycles 4.20x -> 2.79x
+  SDCC's, size 3.09x -> 2.72x; every test is faster (-8% to -74%;
+  intops -30%, table -63%, intcmp -74%); sizes fall for 29 tests and
+  rise for 3 (structcopy +14%, calloc +7%, bug-157 +3%), inline code
+  being longer than a call where little is folded. All plat suites,
+  parity columns, examples and 37/37 fuzz programs pass.

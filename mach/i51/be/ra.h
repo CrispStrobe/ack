@@ -383,7 +383,9 @@ static int dest_for(int i)
  * slots it uses into extra frame words and every return restores them.
  * A procedure with a non-local goto target (mes 11: setjmp, Pascal goto)
  * may be returned to after callees were abandoned without restoring, so
- * it saves and restores the whole pool and keeps no variable there.
+ * it saves and restores the whole pool and keeps no variable there; so
+ * does a caller of topsave/topload (coroutines), which can return into
+ * another chain of procedures.
  */
 #define POOL 0x40
 #define POOLN 8
@@ -437,6 +439,11 @@ static void pool_plan(struct proc* f)
 		}
 		if (p->em_type != EM_MNEM)
 			continue;
+		/* coroutine switches (Modula-2's SYSTEM) resume another chain of
+		 * procedures: like a non-local goto */
+		if (p->em_opcode == op_cal && (!strcmp(p->em_pnam, "topsave")
+		    || !strcmp(p->em_pnam, "topload")))
+			gto = 1;
 		switch (p->em_opcode)
 		{
 			case op_lxl: case op_lxa: case op_lor: case op_str: case op_gto:
@@ -1490,7 +1497,7 @@ static int ra_ok(size_t k)
 	if (env < 0)
 	{
 		const char* e = getenv("I51_RA");
-		env = e ? atoi(e) : 0;
+		env = e ? atoi(e) : 1;
 		pool_on = env >= 2;
 	}
 	if (!env)

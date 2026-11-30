@@ -435,6 +435,12 @@ The main route. Split into small, separately reviewable steps.
   trap handler unwinds a frame). Also fixed: em_pc overran a buffer on
   long file names in line directives (newdispose and pascalsets failed
   to build in deep checkouts).
+  R2: the second path on by default: a compile-time model of the EM
+  stack keeps temporaries in registers and emits 16-bit arithmetic,
+  logic, compares, branches, loads and stores inline (details in
+  doc/I51-REGALLOC.md). Sweep: cycles 4.20x -> 2.79x SDCC's, size 3.09x
+  -> 2.72x; all 33 tests faster (-8% to -74%), 3 larger (structcopy
+  +14%, calloc +7%, bug-157 +3%), the empty program 2916 -> 2599 bytes.
 - **M3.10 Floating point**: separate, after integer qualification. DoD: own
   fixtures; until then floats are documented as unsupported.
 
