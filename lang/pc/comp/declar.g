@@ -785,7 +785,9 @@ VariantPart(
                  * on 64-bit hosts when a 32-bit integer tag type is used; ISO 6.4.3.3
                  * requires every value of the tag-type to be listed explicitly.
                  */
-                if (ub < lb || ub - lb >= 65536)
+                /* The span can exceed LONG_MAX on a 32-bit host (including
+                 * Wasm). Unsigned subtraction is defined after ordering the bounds. */
+                if (ub < lb || (unsigned long)ub - (unsigned long)lb >= 65536UL)
                 {
                     error("range of variant tag too wide");
                     tp = error_type;
