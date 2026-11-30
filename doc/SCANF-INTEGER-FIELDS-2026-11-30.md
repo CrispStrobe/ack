@@ -231,7 +231,18 @@ that later merge.
 
 The closing integration preserves the separate README commits `7afecdcb` and
 `bf96ae8a` from `default` through a normal merge. It updates the plan and records
-the scanner evidence. Fresh qualification of that combined tree is pending.
+the scanner evidence. It also adds two direct EM controls for the MIPS zero
+patterns merged in PR #24: [integer-register zero](../tests/mips/zero-long.e)
+and [floating-register zero](../tests/mips/zero-double.e). The verified
+`3c045fa4` compiler fails both at default optimization and `-O6` with missing
+`CONST.L(0)`/`CONST.D(0)` patterns; the
+[four failing-before receipts](audit/2026-11-30/scanner/mips-zero-before.json)
+record the exact compiler and fixture identities. Ordinary C zero expressions
+did not reproduce those missing patterns, and C long long is unsupported on
+this MIPS configuration, so the controls use the actual EM `zrf 8` instruction.
+These four new checks produce objects only and do not qualify MIPS execution.
+
+Fresh qualification of that combined tree is pending.
 Its expanded frontend suite requires 26 positive executions, two link-only
 checks, and 50 required rejections across both targets. The `INKEY$` checks
 cover EOF and one supplied input byte with blocking stdio; they do not establish
