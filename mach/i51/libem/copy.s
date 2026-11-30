@@ -38,6 +38,21 @@
 3:
 	ret
 
+! Byte address R6:R7 in the SFR window (0xFF80..0xFFFF)? SFRs are not
+! indirectly addressable: only constant addresses reach them (be), so
+! trap EMEMFLT here instead of touching xdata. Keeps R2..R7.
+EMEMFLT = 21
+.sfrwin:
+	mov a,r7
+	cjne a,#0xff,1f
+	mov a,r6
+	jnb ACC7,1f
+	mov r6,#EMEMFLT
+	mov r7,#0
+	ljmp .trap
+1:
+	ret
+
 ! SP -= R2:R3; .t2:.t3 := SP.
 .spsub:
 	clr c
@@ -65,6 +80,7 @@
 	jnz 1f
 	mov a,r2
 	cjne a,#1,1f
+	lcall .sfrwin
 	mov DPL,r6
 	mov DPH,r7
 	movx a,@dptr
@@ -93,6 +109,11 @@
 	jnz 1f
 	mov a,r2
 	cjne a,#1,1f
+	mov a,.t2
+	mov r6,a
+	mov a,.t3
+	mov r7,a
+	lcall .sfrwin
 	lcall .pop16
 	mov DPL,.t2
 	mov DPH,.t3

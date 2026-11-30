@@ -126,15 +126,16 @@ Targets: STC12C5A60S2, STC15F2K60S2, STC89C52(RC), generic 8051/8052.
     indirectly addressable on the 8051.
   - Bits: bit-addressable SFRs are reached by read-modify-write of the
     byte; SETB/CLR peephole patterns follow in M3.9.
-  - Interrupts: the platform's vector table at 0x0003 + 8*N (as SDCC
-    places it; PCA at 0x003B) jumps to fixed-name C functions
+  - Interrupts: the platform's vector table at 0x0003 + 8*N (the parts'
+    datasheets; PCA at 0x003B) jumps to fixed-name C functions
     (`isr_timer0`, `isr_uart`, `isr_pca`, ...). The vector stub saves
     PSW, A, B, DPTR, R0..R7 and the runtime state of section 4 that the
     handler can change, switches nothing else, and calls the handler with
     the ordinary convention. An absent handler links to a stub that
     returns.
-  - Headers are generated from the same part data as stc-compiler's
-    shims, never written by hand.
+  - Headers are generated from mach/i51/parts (registers, bits and
+    vectors taken from STC's datasheets, page by page), never written by
+    hand.
 
 8. Platforms (I51-PLAN M3.5, M3.6)
 ----------------------------------

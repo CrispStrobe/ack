@@ -64,6 +64,10 @@ jobs:
         --emu8051-run .obj/emu8051-run
         --require-all
         --receipt .obj/z80bench-parity.json
+    - name: i51 SFR headers match mach/i51/parts
+      run: |
+        python3 scripts/gen-i51-sfr.py mach/i51/parts/stc12c5a60s2.json _STC12_H | diff - plat/stc12/include/stc12.h
+        python3 scripts/gen-i51-sfr.py mach/i51/parts/stc15f2k60s2.json _STC15_H | diff - plat/stc15/include/stc15.h
     - name: Native 8051 test suite (mach/i51) on emu8051-stc
       run: |
         python3 scripts/i51-suite.py --staging .obj/staging --emu8051-run .obj/emu8051-run --plat stc12 --part 0 --no-mem bss,SemaTest,StringTest
