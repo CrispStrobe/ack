@@ -139,8 +139,11 @@ Targets: STC12C5A60S2, STC15F2K60S2, STC89C52(RC), generic 8051/8052.
     (`isr_timer0`, `isr_uart`, `isr_pca`, ...). The vector stub saves
     PSW, A, B, DPTR, R0..R7 and the runtime state of section 4 that the
     handler can change, switches nothing else, and calls the handler with
-    the ordinary convention. An absent handler links to a stub that
-    returns.
+    the ordinary convention. The vector jumps to .vec_<name>, which
+    mach/i51/be emits in front of each handler it compiles; libem's
+    default .vec_<name> is a RETI, so a program without handlers links
+    no save/restore code. A handler written in assembly must define its
+    own .vec_<name> stub (I51-REGALLOC R5).
   - Headers are generated from mach/i51/parts (registers, bits and
     vectors taken from STC's datasheets, page by page), never written by
     hand.
