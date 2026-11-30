@@ -600,7 +600,7 @@ void loc_init(struct expr* expr, struct idf* id)
 			else
 			{
 				C_lae_dlb((label)df->df_address, (arith)0);
-				load_block(tp->tp_size, word_align);
+				load_block(tp->tp_size, tp->tp_align);
 				if (unknownsize)
 				{
 					/* tmpoffset += tp->tp_size; */
@@ -609,7 +609,7 @@ void loc_init(struct expr* expr, struct idf* id)
 					tmpoffset = NewLocal(tp->tp_size, tp->tp_align, regtype(tp), df->df_sc);
 				}
 				C_lal(tmpoffset);
-				store_block(tp->tp_size, tmpoffset % word_align ? 1 : word_align);
+				store_block(tp->tp_size, tmpoffset % tp->tp_align ? 1 : tp->tp_align);
 				df->df_address = tmpoffset;
 				tmpoffset = 0;
 			}
