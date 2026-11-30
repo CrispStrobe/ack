@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Qualify four ACK languages in Wasm with native byte and CP/M output oracles."""
+"""Qualify five ACK languages in Wasm with native byte and CP/M output oracles."""
 
 import argparse
 import asyncio
@@ -25,7 +25,7 @@ from brickwright_provenance import BUILD_PRODUCTS, inventory_hash, sha256, sourc
 ROOT = Path(__file__).resolve().parents[1]
 FIXTURES = ROOT / "tests" / "wasm"
 SOURCE_EXCLUDED = BUILD_PRODUCTS + ("bdos.img",)
-LANGUAGES = ["c", "pascal", "modula2", "basic"]
+LANGUAGES = ["c", "pascal", "modula2", "basic", "fortran"]
 
 
 def write_json(path, data):
@@ -69,6 +69,16 @@ def cases():
                                if path.is_file()},
                      "entrypoints": ["Values.mod", "main.mod"],
                      "expectedOutput": "Modula-2 modules=23\n"})
+    for name, expected in [('hello', 'ACK wasm Fortran\n'),
+                           ('integers', 'Fortran sum=  91 product= 720\n')]:
+        files = {'main.f': (FIXTURES / 'fortran' / (name + '.f')).read_text()}
+        entrypoints = ['main.f']
+        if name == 'integers':
+            for auxiliary in ('square.f', 'values.inc'):
+                files[auxiliary] = (FIXTURES / 'fortran' / auxiliary).read_text()
+            entrypoints.append('square.f')
+        fixtures.append({'id': 'fortran-' + name, 'language': 'fortran', 'files': files,
+                         'entrypoints': entrypoints, 'expectedOutput': expected})
     return fixtures
 
 
@@ -431,8 +441,8 @@ def main():
                               "Target programs execute in the native CP/M emulator, not in the browser"]}
     try:
         validate_provenance(manifest, initial_source, initial_package, native_identity)
-        if manifest.get("capabilities", {}).get("languages") != LANGUAGES:
-            raise RuntimeError("package must advertise exactly the four qualified language routes")
+        if manifest.get("capabilities", {}).get("targetDetails", {}).get("cpm", {}).get("languages") != LANGUAGES:
+            raise RuntimeError("CP/M must advertise exactly the five qualified language routes")
         oracle = native_oracles(args, inputs, report)
         report["oracleControls"] = negative_oracles(oracle, args)
         node_file = args.output / "node-raw.json"

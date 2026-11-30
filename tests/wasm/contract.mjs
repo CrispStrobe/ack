@@ -27,9 +27,11 @@ function resultRecord(result, language) {
     check(result.stages.every(stage => stage.exitCode === 0),
         'successful compilation contains a failed stage');
     check(result.language === language, 'compile returned the wrong source language');
-    const frontend = {c: 'em_cemcom.ansi', pascal: 'em_pc', modula2: 'em_m2', basic: 'em_bem'}[language];
+    const frontend = {c: 'em_cemcom.ansi', pascal: 'em_pc', modula2: 'em_m2', basic: 'em_bem', fortran: 'f2c'}[language];
     check(result.stages.some(stage => stage.program === '/ack/lib/ack/' + frontend),
         `successful ${language} compilation omitted its frontend`);
+    if (language === 'fortran') check(result.stages.some(stage => stage.program === '/ack/lib/ack/em_cemcom.ansi'),
+        'Fortran compilation omitted the ACK C backend');
     return {
         language: result.language,
         artifactBase64: bytes64(result.artifact),
@@ -170,11 +172,12 @@ export async function qualify(createCompiler, cases, baseURL) {
             });
             if (language === 'c') continue;
 
-            const frontend = {pascal: 'em_pc', modula2: 'em_m2', basic: 'em_bem'}[language];
+            const frontend = {pascal: 'em_pc', modula2: 'em_m2', basic: 'em_bem', fortran: 'f2c'}[language];
             const invalidSources = {
                 pascal: 'program broken(output); begin writeln( end.\n',
                 modula2: 'MODULE broken; BEGIN this is invalid END broken.\n',
                 basic: '10 THIS IS NOT BASIC\n20 END\n',
+                fortran: '      PROGRAM BAD\n      X = @\n      END\n',
             };
             const invalid = await expectRejection(() => compiler.compile({
                 ...request(fixture), files: {[fixture.entrypoints[0]]: invalidSources[language]},

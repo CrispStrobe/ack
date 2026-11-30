@@ -164,6 +164,10 @@ jobs:
         run: >-
           node tests/wasm/fortran-host.mjs --package .obj/wasm/extracted
           --native-f2c .obj/wasm/native/staging/lib/ack/f2c --output .obj/wasm/fortran-host
+      - name: Compare native and Wasm Occam frontend bytes and diagnostics
+        run: >-
+          node tests/wasm/occam-host.mjs --package .obj/wasm/extracted
+          --native-occam .obj/wasm/native/staging/lib/ack/em_occam --output .obj/wasm/occam-host
       - name: Check EM console seek refusal and monitor stack effects
         run: >-
           python3 scripts/test-emvm-console.py --staging .obj/wasm/native/staging
@@ -292,5 +296,6 @@ jobs:
             .obj/wasm/fortran-runtime/
             .obj/wasm/mcg-conversions/
             .obj/wasm/occam-runtime/
+            .obj/wasm/occam-host/
             .obj/wasm-build.log
           if-no-files-found: error

@@ -2,7 +2,7 @@
 """Qualify the packaged ACK editor after a disconnected browser restart.
 
 The HTTP origin serves no-store responses and is shut down before the second
-browser process starts. A fresh page must obtain both its shell and all four
+browser process starts. A fresh page must obtain both its shell and all five CP/M
 compiler frontends from the validated service-worker cache. Downloaded COM
 bytes are compared with the independently output-checked native/API oracles,
 then executed through the packaged Run control while the origin stays down.

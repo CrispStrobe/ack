@@ -42,9 +42,10 @@ def require(condition, message):
 
 def fixtures():
     chosen = {'hello', 'integers', 'pascal-hello', 'pascal-integers',
-              'modula2-hello', 'modula2-integers', 'basic-hello', 'basic-integers'}
+              'modula2-hello', 'modula2-integers', 'basic-hello', 'basic-integers',
+              'fortran-hello', 'fortran-integers'}
     result = [fixture for fixture in BASE.cases() if fixture['id'] in chosen]
-    require(len(result) == 8, 'review the two maintained console fixtures per language')
+    require(len(result) == 10, 'review the two maintained console fixtures per language')
     for fixture in result:
         fixture['profile'] = 'console'
         if fixture['id'] == 'integers':
@@ -59,22 +60,6 @@ def fixtures():
             fixture['derivation'] = {'path': 'tests/wasm/integers.c',
                 'sourceSha256': hashlib.sha256(original.encode()).hexdigest(),
                 'replacement': {'before': before, 'after': after}}
-    for name, expected in (
-            ('hello', 'ACK wasm Fortran\n'),
-            ('integers', 'Fortran sum=  91 product= 720\n')):
-        path = FIXTURES / 'fortran' / (name + '.f')
-        files = {'main.f': path.read_text()}
-        entrypoints = ['main.f']
-        if name == 'integers':
-            for auxiliary in ('square.f', 'values.inc'):
-                files[auxiliary] = (path.parent / auxiliary).read_text()
-            entrypoints.append('square.f')
-        result.append({'id': 'fortran-' + name, 'language': 'fortran',
-            'profile': 'console', 'files': files,
-            'entrypoints': entrypoints, 'expectedOutput': expected,
-            'source': {'path': path.relative_to(ROOT).as_posix(), 'sha256': sha256(path)},
-            'scope': 'Fixed-form Fortran 77 through the bundled f2c frontend and ACK C backend; '
-                     'the integer fixture also checks INCLUDE, separate compilation, arrays and reference arguments.'})
     for language, extension, names in (
             ('c', 'c', ('arithmetic', 'arrays')),
             ('pascal', 'p', ('arithmetic', 'arrays')),
