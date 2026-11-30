@@ -37,6 +37,8 @@ def main():
     p.add_argument("--sets", default="core,bugs,m2")
     p.add_argument("--skip", default="", help="comma-separated test names")
     p.add_argument("--cycles", default="200000000")
+    p.add_argument("--extra", default="mach/i51/tests",
+                   help="directory of further C tests for the platform (set 'i51')")
     p.add_argument("--no-mem", default="",
                    help="tests expected to report 0xED (data does not fit the part); "
                         "any other 0xED is a failure")
@@ -54,8 +56,12 @@ def main():
         tmp = Path(tmp)
         subprocess.run([str(ack), f"-m{args.plat}", "-O", "-c", "-o", "test.o",
                         str(lib / "test.c")], cwd=tmp, env=env, check=True)
-        for set_name in args.sets.split(","):
-            for entry in test_sets(root)[set_name]:
+        sets = dict(test_sets(root))
+        extra = root / args.extra
+        if extra.is_dir():
+            sets["i51"] = [str(f.relative_to(root)) + ",c,.c" for f in sorted(extra.glob("*.c"))]
+        for set_name in args.sets.split(",") + (["i51"] if "i51" in sets else []):
+            for entry in sets[set_name]:
                 path, lang, *flags = entry.split(",")
                 flags = flags[:-1]
                 name = f"{set_name}/{Path(path).name}"
@@ -63,8 +69,9 @@ def main():
                     results[name] = "skipped"
                     continue
                 image = tmp / (Path(path).name + ".ihx")
+                src = root / entry if (root / entry).exists() else root / path
                 cc = subprocess.run([str(ack), f"-m{args.plat}", "-O", *flags, f"-I{lib}",
-                                     f"-.{lang}", "-o", str(image), str(root / entry),
+                                     f"-.{lang}", "-o", str(image), str(src),
                                      str(tmp / "test.o")],
                                     cwd=tmp, env=env, capture_output=True, text=True)
                 if cc.returncode != 0:
