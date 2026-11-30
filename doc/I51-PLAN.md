@@ -456,6 +456,18 @@ DOS/CP-M matrix in BRICKWRIGHT-PLAN.
   page at the final address), a big-endian `.dw` in the i51 assembler,
   and `scripts/i51-aout2ihx.py` (sections at their own bases, for .org
   areas). Limit: AJMP/ACALL only within one .org area; at most three.
+  Then the dialect most 8051 teaching code is written in, Intel ASM51 /
+  Keil A51: `scripts/asm51toack.py` (ORG/END, 0FFH numbers, DB strings,
+  EQU/SET/DATA/BIT, SBIT, $ controls, HIGH/LOW and the word operators,
+  predefined 8052 SFR, bit and pin names from the clean-room part data).
+  ORG areas go in one section, padded until each area starts at its ORG;
+  relative branches are emitted in their short form, as ASM51 does, so
+  the assembler cannot widen them. Against ASEM-51 V1.3 (a local
+  reference, not part of the repository), 66 of the 69 MIT programs it
+  assembles cleanly come out byte-identical; the other three have
+  overlapping ORG areas (2) or use an AT89C52-only register (1).
+  `scripts/test-asm51toack.py` (CI) checks the 66 against ASEM-51's
+  images kept beside them.
 - **M5.2 Listings and symbols**: `as` listing with addresses and bytes; `led`
   symbol map. DoD: ACK builds yield the listing `{asm, lineMap, format, v:1}`
   and the spec-004 symbols JSON (including `bw_ms`, `<task>_state`,

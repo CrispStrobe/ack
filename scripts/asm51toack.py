@@ -1,0 +1,406 @@
+#!/usr/bin/env python3
+"""Assemble Intel ASM51 / Keil A51 style 8051 assembly with ACK (I51-PLAN M5.1).
+
+    asm51toack.py --staging <ack prefix> in.a51 -o out.ihx [--plat stc12] [--keep DIR]
+
+The dialect most 8051 teaching code is written in: ORG/END, 0FFH numbers,
+predefined SFR names. The source is converted to the i51 assembler of ACK,
+assembled with it and linked with em_led; the output is Intel HEX.
+
+Accepted (anything else stops with the line number):
+
+  comments      ; ...
+  labels        NAME:   (symbols are case-insensitive, as in ASM51)
+  numbers       0FFH  1010B  17Q / 17O  25D  25  'c'  ($ = location counter)
+  operators     + - * / MOD SHL SHR AND OR XOR NOT HIGH LOW ( )
+  bits          NAME.n / 20H.n for bit-addressable bytes; SBIT NAME = P1^0
+  directives    ORG  END  DB ('...' or "..." strings)  DW (big-endian)  DS
+                NAME EQU|SET|DATA|IDATA|XDATA|BIT|CODE value
+                USING n (no effect)
+  controls      $INCLUDE(...) of an MCU/SFR file, $MOD51/$MOD52/$NOMOD51,
+                and listing controls: the 8052 SFR and bit names are always
+                predefined (from mach/i51/parts/mcs51.json), except where
+                the source defines a name itself
+  branches      SJMP, Jcc, JB/JNB/JBC, DJNZ, CJNE always in their short
+                form, as ASM51 assembles them (never widened to LJMP)
+  JMP/CALL      generic: LJMP/LCALL to a label defined later, as ASEM-51
+                does; to an earlier label (where ASEM-51 picks the
+                shortest form) they are refused for now
+
+Each ORG starts a new area; areas are laid out in address order. All areas
+are one section, padded with zeros
+up to the next ORG; the padding is found by assembling, measuring where
+each area landed and repeating until every area starts at its ORG.
+"""
+import argparse
+import json
+import os
+import re
+import subprocess
+import sys
+import tempfile
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parents[1]
+BRANCHES = {"sjmp", "jz", "jnz", "jc", "jnc", "jb", "jnb", "jbc", "cjne", "djnz",
+            "ajmp", "acall"}
+REGS = {"a", "c", "ab", "dptr", "pc"} | {f"r{i}" for i in range(8)}
+OPS = {"MOD": "%", "SHL": "<<", "SHR": ">>", "AND": "&", "OR": "|", "XOR": "^", "NOT": "~"}
+NUM = re.compile(r"(?<![\w.])([0-9][0-9A-Fa-f]*[Hh]|[01]+[Bb]|[0-7]+[QqOo]|[0-9]+[Dd]?)(?![\w])")
+SYMDEF = re.compile(r"^([A-Za-z_?][\w?]*)\s+(EQU|SET|DATA|IDATA|XDATA|BIT|CODE)\s+(.+)$", re.I)
+
+
+class Error(Exception):
+    pass
+
+
+def number(tok):
+    t = tok.upper()
+    if t.endswith("H"):
+        return int(t[:-1], 16)
+    if t.endswith("B"):
+        return int(t[:-1], 2)
+    if t[-1] in "QO":
+        return int(t[:-1], 8)
+    if t.endswith("D"):
+        return int(t[:-1])
+    return int(t)
+
+
+def predefined():
+    """The 8052 SFR and bit names, from the clean-room part data."""
+    data = json.loads((ROOT / "mach/i51/parts/mcs51.json").read_text())
+    sfr = {s["name"]: s["address"] for s in data["sfrs"]}
+    names = dict(sfr)
+    for b in data["bits"]:
+        if re.fullmatch(r"[A-Z_]\w*", b["name"]):
+            names.setdefault(b["name"], sfr[b["sfr"]] + b["bit"])
+    # pin functions as bit names: P3.7 RD, P1.0 T2 (the 8052's), ...
+    for p in data.get("pins", []):
+        port, bit = p["pin"][1:].split(".")
+        for f in p["functions"]:
+            if re.fullmatch(r"[A-Z_]\w*", f):
+                names.setdefault(f, sfr[f"P{port}"] + int(bit))
+    return names
+
+
+def relative(op, ops):
+    """A relative branch as fixed bytes: ASM51 never widens one (out of
+    range is an error there), while the i51 assembler would turn it into
+    an LJMP sequence. The displacement is a difference of two labels of
+    one section, so it is known exactly."""
+    def rel(n):
+        # The displacement is the instruction's last byte, and "." in a
+        # data list is the address of the item itself: the next
+        # instruction starts at . + 1, whatever the length n.
+        # "$" (ASM51's location counter, written ".") means the start of
+        # the instruction: n - 1 bytes before the displacement byte.
+        target = re.sub(r"(?<![\w.])\.(?![\w.])", f"[. - {n - 1}]", ops[-1])
+        return f"[{target}] - [. + 1]"
+    if op == "sjmp" and len(ops) == 1:
+        return f"\t.data1 0x80, {rel(2)}"
+    code = {"jc": 0x40, "jnc": 0x50, "jz": 0x60, "jnz": 0x70}.get(op)
+    if code and len(ops) == 1:
+        return f"\t.data1 {code}, {rel(2)}"
+    code = {"jbc": 0x10, "jb": 0x20, "jnb": 0x30}.get(op)
+    if code and len(ops) == 2:
+        return f"\t.data1 {code}, {ops[0]}, {rel(3)}"
+    if op == "djnz" and len(ops) == 2:
+        m = re.fullmatch(r"r([0-7])", ops[0])
+        if m:
+            return f"\t.data1 {0xD8 + int(m.group(1))}, {rel(2)}"
+        return f"\t.data1 0xD5, {ops[0]}, {rel(3)}"
+    if op == "cjne" and len(ops) == 3:
+        a, b = ops[0].replace(" ", ""), ops[1].strip()
+        if a == "a" and b.startswith("#"):
+            return f"\t.data1 0xB4, {b[1:]}, {rel(3)}"
+        if a == "a":
+            return f"\t.data1 0xB5, {b}, {rel(3)}"
+        m = re.fullmatch(r"@r([01])", a)
+        if m and b.startswith("#"):
+            return f"\t.data1 {0xB6 + int(m.group(1))}, {b[1:]}, {rel(3)}"
+        m = re.fullmatch(r"r([0-7])", a)
+        if m and b.startswith("#"):
+            return f"\t.data1 {0xB8 + int(m.group(1))}, {b[1:]}, {rel(3)}"
+    return None
+
+
+def strip_comment(line):
+    out, q = [], None
+    for c in line:
+        if c in "'\"" and (q is None or q == c):
+            q = None if q else c
+        if c == ";" and q is None:
+            break
+        out.append(c)
+    return "".join(out)
+
+
+def split_args(s):
+    items, cur, q = [], "", None
+    for c in s:
+        if c in "'\"" and (q is None or q == c):
+            q = None if q else c
+        if c == "," and q is None:
+            items.append(cur.strip())
+            cur = ""
+        else:
+            cur += c
+    if cur.strip():
+        items.append(cur.strip())
+    return items
+
+
+class Converter:
+    def __init__(self):
+        self.areas = []           # [(org, [lines])]
+        self.defined = set()      # symbols the source defines (upper case)
+        self.used = set()
+        self.values = {}          # constant symbol values, for NAME.n
+        self.pre = predefined()
+        self.ended = False
+
+    def area(self):
+        if not self.areas:
+            self.areas.append((0, []))
+        return self.areas[-1][1]
+
+    def expr(self, text):
+        """ASM51 expression -> ACK expression."""
+        out, i = [], 0
+        text = text.strip()
+        # 'c' characters (in an expression: one character)
+        text = re.sub(r"'(.)'", lambda m: str(ord(m.group(1))), text)
+        text = NUM.sub(lambda m: str(number(m.group(1))), text)
+
+        def bit(m):
+            base, b = m.group(1), int(m.group(2))
+            if re.fullmatch(r"\d+", base):
+                v = int(base)
+            else:
+                name = base.upper()
+                v = self.values.get(name, self.pre.get(name))
+                if v is None:
+                    raise Error(f"{base}.{b}: {base} has no known value")
+                if name not in self.defined:
+                    self.used.add(name)
+            if 0x20 <= v <= 0x2F:
+                return str((v - 0x20) * 8 + b)
+            if v >= 0x80 and v % 8 == 0:
+                return str(v + b)
+            raise Error(f"{base}.{b} is not bit-addressable")
+        text = re.sub(r"\b([A-Za-z_?][\w?]*|\d+)\.([0-7])\b", bit, text)
+
+        def word(m):
+            w = m.group(0)
+            u = w.upper()
+            if w.lower() in REGS:
+                return w.lower()
+            if u in OPS:
+                return f" {OPS[u]} "
+            if u in ("HIGH", "LOW"):
+                return u  # handled below
+            if u not in self.defined:
+                self.used.add(u)
+            return u
+        text = re.sub(r"\b[A-Za-z_?][\w?]*\b", word, text)
+        text = re.sub(r"\bHIGH\s*(\[[^\]]*\]|\([^)]*\)|[\w.]+)", r"[[\1] >> 8] & 255", text)
+        text = re.sub(r"\bLOW\s*(\[[^\]]*\]|\([^)]*\)|[\w.]+)", r"[\1] & 255", text)
+        text = re.sub(r"(?<![\w.])\$(?![\w])", ".", text)
+        return text.replace("(", "[").replace(")", "]")
+
+    def define(self, name, value):
+        name = name.upper()
+        self.defined.add(name)
+        self.used.discard(name)
+        try:
+            self.values[name] = number(value) if NUM.fullmatch(value.strip()) else \
+                int(self.expr(value), 0)
+        except (ValueError, Error):
+            pass
+        self.area().append(f"{name} = {self.expr(value)}")
+
+    def line(self, raw):
+        if self.ended:
+            return
+        s = strip_comment(raw).rstrip()
+        t = s.strip()
+        if not t:
+            return
+        if t.startswith("$"):
+            ctl = t[1:].split()[0].split("(")[0].upper()
+            if ctl in ("INCLUDE", "MOD51", "MOD52", "NOMOD51", "NOMOD", "NOLIST", "LIST",
+                       "NOPAGING", "PAGING", "TITLE", "PAGELENGTH", "PAGEWIDTH", "NOSYMBOLS",
+                       "SYMBOLS", "EJECT", "DEBUG", "NODEBUG", "NOPRINT", "PRINT", "XREF",
+                       "NOXREF", "NOTABS", "NOMACRO", "GEN", "NOGEN", "GENONLY", "SAVE",
+                       "RESTORE", "DATE", "NOCOND", "COND"):
+                return
+            raise Error(f"unsupported control {t.split()[0]}")
+        m = re.match(r"^(?:SBIT|sbit)\s+([A-Za-z_?][\w?]*)\s*=\s*(.+?)\^\s*([0-7])$", t)
+        if m:
+            name, base, b = m.group(1), m.group(2).strip(), m.group(3)
+            self.define(name, f"{base}.{b}")
+            return
+        m = SYMDEF.match(t)
+        if m:
+            self.define(m.group(1), m.group(3))
+            return
+        m = re.match(r"^([A-Za-z_?][\w?]*):\s*(.*)$", t)
+        if m:
+            name = m.group(1).upper()
+            self.defined.add(name)
+            self.used.discard(name)
+            self.area().append(f"{name}:")
+            t = m.group(2).strip()
+            if not t:
+                return
+        m = re.match(r"^([A-Za-z_?][\w?]*)(.*)$", t)  # DB'x' has no blank
+        word, args = (m.group(1), m.group(2).strip()) if m else (t, "")
+        w = word.upper()
+        if w == "ORG":
+            org = self.const(args)
+            if self.areas and not self.areas[-1][1] and len(self.areas) == 1:
+                self.areas[-1] = (org, [])
+            else:
+                self.areas.append((org, []))
+        elif w == "END":
+            self.ended = True
+        elif w == "USING":
+            pass
+        elif w == "DB":
+            out = []
+            for it in split_args(args):
+                if len(it) >= 2 and it[0] == it[-1] and it[0] in "'\"" and \
+                        (len(it) != 3 or it[0] == '"'):
+                    q = it[0]
+                    out += [str(ord(c)) for c in it[1:-1].replace(q + q, q)]
+                else:
+                    out.append(self.expr(it))
+            self.area().append("\t.data1 " + ", ".join(out))
+        elif w == "DW":
+            for it in split_args(args):
+                self.area().append(f"\t.dw {self.expr(it)}")
+        elif w == "DS":
+            self.area().append(f"\t.space {self.expr(args)}")
+        elif w in ("JMP", "CALL") and not args.upper().startswith("@"):
+            target = args.strip().upper()
+            if target in self.defined:
+                raise Error(f"generic {w} to the earlier label {target}: "
+                            f"use SJMP/AJMP/LJMP (ACALL/LCALL)")
+            self.area().append(f"\t{'ljmp' if w == 'JMP' else 'lcall'} {self.expr(args)}")
+        elif w.startswith(".") or w in ("CSEG", "DSEG", "XSEG", "ISEG", "BSEG", "RSEG",
+                                         "SEGMENT", "MACRO", "ENDM", "IF", "IFDEF", "ELSE",
+                                         "ENDIF", "PUBLIC", "EXTRN", "NAME", "#DEFINE"):
+            raise Error(f"unsupported directive {word}")
+        else:
+            parts = [self.expr(a) for a in split_args(args)] if args else []
+            # A numeric target of a relative branch (or AJMP/ACALL) is an
+            # address in this program: made relative to its start, so that
+            # the assembler measures the distance instead of widening the
+            # branch to an absolute LJMP.
+            if parts and word.lower() in BRANCHES and re.fullmatch(r"\d+", parts[-1]):
+                parts[-1] = f"[.Lorg0 + {int(parts[-1])}]"
+            fixed = relative(word.lower(), parts)
+            if fixed:
+                self.area().append(fixed)
+                return
+            ops = ", ".join(parts)
+            self.area().append(f"\t{word.lower()} {ops}".rstrip())
+
+    def const(self, text):
+        e = self.expr(text)
+        try:
+            return int(eval(e.replace("[", "(").replace("]", ")"), {"__builtins__": {}}, {}))
+        except Exception:
+            raise Error(f"ORG needs a constant: {text}")
+
+    def source(self, pads):
+        out = [".sect .text", ".sect .rom", ".sect .data", ".sect .bss", ".sect .text"]
+        for name in sorted(self.used - self.defined):
+            if name in self.pre:
+                out.insert(0, f"{name} = {self.pre[name]}")
+        for i, (org, lines) in enumerate(self.areas):
+            if i:
+                out.append(f"\t.space {pads[i]}")
+            out.append(f".Larea{i}:")
+            if i == 0:
+                # address 0 of the program, as a label of this section
+                out.append(f".Lorg0 = .Larea0 - {org}")
+            out += lines
+        return "\n".join(out) + "\n"
+
+
+def convert(text):
+    c = Converter()
+    for n, raw in enumerate(text.splitlines(), 1):
+        try:
+            c.line(raw)
+        except Error as e:
+            raise Error(f"line {n}: {e}")
+    if not c.areas:
+        c.areas.append((0, []))
+    return c
+
+
+def run(cmd, cwd):
+    r = subprocess.run([str(x) for x in cmd], cwd=cwd, capture_output=True, text=True)
+    if r.returncode != 0:
+        raise Error((r.stdout + r.stderr).strip()[-300:])
+    return r.stdout
+
+
+def build(conv, staging, plat, work):
+    """Assemble and link, padding the areas to their ORGs -> a.out path."""
+    as_, led, anm = staging / f"lib/ack/{plat}/as", staging / "lib/ack/em_led", staging / "bin/anm"
+    # Areas are independent: lay them out in address order.
+    conv.areas.sort(key=lambda a: a[0])
+    orgs = [o for o, _ in conv.areas]
+    pads = [0] * len(orgs)
+    for _ in range(12):
+        (work / "a.s").write_text(conv.source(pads))
+        run([as_, "-o", "a.o", "a.s"], work)
+        run([led, f"-b0:0x{orgs[0]:x}", "-o", "a.out", "a.o"], work)
+        where = {}
+        for line in run([anm, "a.out"], work).splitlines():
+            f = line.split()
+            m = re.fullmatch(r"\.Larea(\d+)", f[3]) if len(f) >= 4 else None
+            if m:
+                where[int(m.group(1))] = int(f[0], 16)
+        # Correct the gaps in order: changing one moves every later area.
+        new = list(pads)
+        shift = 0
+        for i in range(1, len(orgs)):
+            delta = orgs[i] - (where[i] + shift)
+            new[i] = pads[i] + delta
+            shift += delta
+            if new[i] < 0:
+                raise Error(f"the code before ORG 0x{orgs[i]:04X} runs past it")
+        if new == pads:
+            return work / "a.out"
+        pads = new
+    raise Error("the ORG padding did not settle")
+
+
+def main():
+    p = argparse.ArgumentParser(description=__doc__,
+                                formatter_class=argparse.RawDescriptionHelpFormatter)
+    p.add_argument("source", type=Path)
+    p.add_argument("-o", "--output", type=Path, required=True)
+    p.add_argument("--staging", type=Path, required=True)
+    p.add_argument("--plat", default="stc12")
+    p.add_argument("--keep", type=Path, help="keep the converted source and objects here")
+    args = p.parse_args()
+    try:
+        conv = convert(args.source.read_text(errors="replace"))
+        with tempfile.TemporaryDirectory() as tmp:
+            work = (args.keep or Path(tmp)).resolve()
+            work.mkdir(parents=True, exist_ok=True)
+            aout = build(conv, args.staging.resolve(), args.plat, work)
+            run([sys.executable, "-I", ROOT / "scripts/i51-aout2ihx.py", aout,
+                 args.output.resolve()], work)
+    except Error as e:
+        sys.exit(f"asm51toack: {args.source.name}: {e}")
+
+
+if __name__ == "__main__":
+    main()
