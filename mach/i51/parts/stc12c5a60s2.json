@@ -984,5 +984,303 @@
   "Interrupt 'number' = 'Priority within level' column of table p138 (0 highest..9 lowest); the 12C datasheet does not state Keil interrupt numbers explicitly in this table. Vector addresses also confirmed p155.",
   "SCON bit7 named 'SM0/FE' in the datasheet; recorded verbatim. ACC and B have no bit names in the table; none recorded.",
   "IE bit6 ELVD per p74 (reset shown 0x00 0000B)."
+ ],
+ "pins": [
+  {
+   "pin": "P0.0",
+   "functions": [],
+   "page": 20
+  },
+  {
+   "pin": "P0.1",
+   "functions": [],
+   "page": 20
+  },
+  {
+   "pin": "P0.2",
+   "functions": [],
+   "page": 20
+  },
+  {
+   "pin": "P0.3",
+   "functions": [],
+   "page": 20
+  },
+  {
+   "pin": "P0.4",
+   "functions": [],
+   "page": 20
+  },
+  {
+   "pin": "P0.5",
+   "functions": [],
+   "page": 20
+  },
+  {
+   "pin": "P0.6",
+   "functions": [],
+   "page": 20
+  },
+  {
+   "pin": "P0.7",
+   "functions": [],
+   "page": 20
+  },
+  {
+   "pin": "P1.0",
+   "functions": [
+    "ADC0",
+    "CLKOUT2"
+   ],
+   "page": 20
+  },
+  {
+   "pin": "P1.1",
+   "functions": [
+    "ADC1"
+   ],
+   "page": 20
+  },
+  {
+   "pin": "P1.2",
+   "functions": [
+    "ADC2",
+    "ECI",
+    "RxD2"
+   ],
+   "page": 20
+  },
+  {
+   "pin": "P1.3",
+   "functions": [
+    "ADC3",
+    "CCP0",
+    "TxD2"
+   ],
+   "page": 20
+  },
+  {
+   "pin": "P1.4",
+   "functions": [
+    "ADC4",
+    "CCP1",
+    "SS"
+   ],
+   "page": 20
+  },
+  {
+   "pin": "P1.5",
+   "functions": [
+    "ADC5",
+    "MOSI"
+   ],
+   "page": 20
+  },
+  {
+   "pin": "P1.6",
+   "functions": [
+    "ADC6",
+    "MISO"
+   ],
+   "page": 20
+  },
+  {
+   "pin": "P1.7",
+   "functions": [
+    "ADC7",
+    "SCLK"
+   ],
+   "page": 20
+  },
+  {
+   "pin": "P2.0",
+   "functions": [],
+   "page": 20
+  },
+  {
+   "pin": "P2.1",
+   "functions": [],
+   "page": 20
+  },
+  {
+   "pin": "P2.2",
+   "functions": [],
+   "page": 20
+  },
+  {
+   "pin": "P2.3",
+   "functions": [],
+   "page": 20
+  },
+  {
+   "pin": "P2.4",
+   "functions": [],
+   "page": 20
+  },
+  {
+   "pin": "P2.5",
+   "functions": [],
+   "page": 20
+  },
+  {
+   "pin": "P2.6",
+   "functions": [],
+   "page": 20
+  },
+  {
+   "pin": "P2.7",
+   "functions": [],
+   "page": 20
+  },
+  {
+   "pin": "P3.0",
+   "functions": [
+    "RXD"
+   ],
+   "page": 20
+  },
+  {
+   "pin": "P3.1",
+   "functions": [
+    "TXD"
+   ],
+   "page": 20
+  },
+  {
+   "pin": "P3.2",
+   "functions": [
+    "INT0"
+   ],
+   "page": 20
+  },
+  {
+   "pin": "P3.3",
+   "functions": [
+    "INT1"
+   ],
+   "page": 20
+  },
+  {
+   "pin": "P3.4",
+   "functions": [
+    "T0",
+    "INT",
+    "CLKOUT0"
+   ],
+   "page": 20
+  },
+  {
+   "pin": "P3.5",
+   "functions": [
+    "T1",
+    "INT",
+    "CLKOUT1"
+   ],
+   "page": 20
+  },
+  {
+   "pin": "P3.6",
+   "functions": [
+    "WR"
+   ],
+   "page": 20
+  },
+  {
+   "pin": "P3.7",
+   "functions": [
+    "RD"
+   ],
+   "page": 20
+  },
+  {
+   "pin": "P4.0",
+   "functions": [
+    "SS"
+   ],
+   "page": 20
+  },
+  {
+   "pin": "P4.1",
+   "functions": [
+    "ECI",
+    "MOSI"
+   ],
+   "page": 20
+  },
+  {
+   "pin": "P4.2",
+   "functions": [
+    "CCP0",
+    "MISO"
+   ],
+   "page": 20
+  },
+  {
+   "pin": "P4.3",
+   "functions": [
+    "CCP1",
+    "SCLK"
+   ],
+   "page": 20
+  },
+  {
+   "pin": "P4.4",
+   "functions": [
+    "NA"
+   ],
+   "page": 20
+  },
+  {
+   "pin": "P4.5",
+   "functions": [
+    "ALE"
+   ],
+   "page": 20
+  },
+  {
+   "pin": "P4.6",
+   "functions": [
+    "EX_LVD",
+    "RST2"
+   ],
+   "page": 20
+  },
+  {
+   "pin": "P4.7",
+   "functions": [
+    "RST"
+   ],
+   "page": 20
+  },
+  {
+   "pin": "P5.0",
+   "functions": [],
+   "page": 20
+  },
+  {
+   "pin": "P5.1",
+   "functions": [],
+   "page": 20
+  },
+  {
+   "pin": "P5.2",
+   "functions": [],
+   "page": 20
+  },
+  {
+   "pin": "P5.3",
+   "functions": [],
+   "page": 20
+  }
+ ],
+ "pin_notes": [
+  "Page 20, section 1.7 Pin Descriptions. P0.0~P0.7 and P2.0~P2.7 are given as ranges with no per-pin mnemonic; table text says P0 is multiplexed low-order address/data bus and P2 emits high-order address byte (no named alternate functions like AD0/A8 given) -> functions left empty.",
+  "P3.0/RXD and P3.1/TXD spelled all-caps in this table (not RxD/TxD).",
+  "P3.4/T0/INT/CLKOUT0 and P3.5/T1/INT/CLKOUT1: 'INT' appears without number or overbar; text extraction may have lost an overbar/suffix; meaning not stated in table.",
+  "P4.4/NA: 'NA' recorded literally (probably 'not available' but not stated).",
+  "P4.7/RST and a separate 'RST' row share the same pin numbers; P4.6 lists EX_LVD and RST2. Description column says 'RESET' and 'EX_LVD: External Low Voltage Reset Detector'.",
+  "P5.0-P5.3 listed (LQFP48 only) with no alternate functions.",
+  "SS appears on both P1.4 and P4.0; ECI/CCP0/CCP1/MOSI/MISO/SCLK appear on both P1.x and P4.x; the pin table does not say which is default or how selection works (not investigated beyond the pin table).",
+  "Port-row/pin-number alignment in pdftotext is ragged (e.g. P2 numbers split across lines); only mnemonics were used."
  ]
 }
