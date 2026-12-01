@@ -20,6 +20,8 @@
 
 #ifdef __STDC__
 #include <float.h>
+#include <math.h>
+#include <string.h>
 #define MAXDOUBLE DBL_MAX
 #else /* not __STDC__ */
 #if defined(vax) || defined(pdp) || defined(__vax) || defined(__pdp)
@@ -32,7 +34,7 @@
 
 static double adf(double, double), sbf(double, double), mlf(double, double), dvf(double, double);
 static double ttttp(double, int);
-static double floor(double), fabs(double);
+static double round_down(double), absolute_value(double);
 static void fef(double, size), fif(double, double, size);
 
 #endif /* NOFLOAT */
@@ -190,7 +192,7 @@ static double sbf(double f1, double f2)
 /** Returns "f1" * "f2" */
 static double mlf(double f1, double f2)
 {
-	double ff1 = fabs(f1), ff2 = fabs(f2);
+	double ff1 = absolute_value(f1), ff2 = absolute_value(f2);
 
 	if (f1 == 0.0 || f2 == 0.0)
 		return (0.0);
@@ -225,7 +227,7 @@ static double mlf(double f1, double f2)
 /** Returns "f1" / "f2" */
 static double dvf(double f1, double f2)
 {
-	double ff1 = fabs(f1), ff2 = fabs(f2);
+	double ff1 = absolute_value(f1), ff2 = absolute_value(f2);
 
 	if (f2 == 0.0)
 	{
@@ -270,9 +272,9 @@ static double dvf(double f1, double f2)
 static void fif(double f1, double f2, size n)
 {
 	double f = mlf(f1, f2);
-	double fl = floor(fabs(f));
+	double fl = round_down(absolute_value(f));
 
-	fpush(fabs(f) - fl, n); /* push fraction */
+	fpush(absolute_value(f) - fl, n); /* push fraction */
 	fpush((f < 0.0) ? -fl : fl, n); /* push integer-part */
 }
 
@@ -287,7 +289,7 @@ static void fef(double f, size n)
 		return;
 	}
 
-	for (f = fabs(f), exponent = 0; f >= 1.0; exponent++)
+	for (f = absolute_value(f), exponent = 0; f >= 1.0; exponent++)
 		f /= 2.0;
 
 	for (; f < 0.5; exponent--)
@@ -299,12 +301,12 @@ static void fef(double f, size n)
 
 /* floating point service routines, to avoid having to use -lm */
 
-static double fabs(double f)
+static double absolute_value(double f)
 {
 	return (f < 0.0 ? -f : f);
 }
 
-static double floor(double f)
+static double round_down(double f)
 {
 	double res, d;
 	int sign = 1;
@@ -382,6 +384,12 @@ double str2double(char* str)
 		sign = 1;
 		b = *str++;
 	}
+
+	/* The EM assembler writes the canonical IEEE spellings in .e.out. */
+	if (b == 'i' && strcmp(str, "nf") == 0)
+		return sign < 0 ? -INFINITY : INFINITY;
+	if (b == 'n' && strcmp(str, "an") == 0)
+		return sign < 0 ? -NAN : NAN;
 
 	if ('0' <= b && b <= '9')
 	{
