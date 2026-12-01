@@ -13,7 +13,8 @@ build and exploratory results below precede the final integrated package. They
 are not current-candidate browser or hardware qualification. The development
 branch is `work/wasm-all-targets-20261130`; [PR #63](https://github.com/CrispStrobe/ack/pull/63) tracks the combined candidate and its required checks.
 
-The intended supported matrix contains **78 language/platform pairs** and two
+The intended supported matrix contains **75 language/platform pairs** (78 before
+Modula-2/BASIC on stc12 and BASIC on stc15 were found not to fit; see below) and two
 optimization settings, `-O0` and `-O1`. Every advertised pair must pass the
 native/hosted artifact comparison before this expansion is considered qualified.
 

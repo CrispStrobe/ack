@@ -71,8 +71,11 @@ class TargetCatalog(unittest.TestCase):
         targets, maintained = build.load_targets(self.catalog, ["all"])
         self.assertEqual(len(targets), 21)
         self.assertEqual(set(targets), maintained)
-        self.assertEqual(sum(len(value["languages"]) for value in targets.values()), 78)
+        self.assertEqual(sum(len(value["languages"]) for value in targets.values()), 75)
         self.assertEqual(targets["rpi"]["languages"], ["c", "basic"])
+        # runtime data that does not fit the parts' xdata (wasm/targets.json)
+        self.assertEqual(targets["stc12"]["languages"], ["c", "pascal"])
+        self.assertEqual(targets["stc15"]["languages"], ["c", "pascal", "modula2"])
         for target in ("stc89", "stc15w"):
             self.assertEqual(targets[target]["languages"], ["c", "pascal"])
             self.assertEqual(targets[target]["languageProfiles"]["c"], "integer")
