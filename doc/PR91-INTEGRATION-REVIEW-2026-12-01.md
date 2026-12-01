@@ -74,7 +74,7 @@ The regression is `tests/i51/interrupt-stack.c`, exercised by
 [artifact bundle](audit/2026-12-01/pr91-isr/artifacts.zip) retains generated
 source/assembly/images, exact UART bytes and boot sources alongside the
 compressed baseline, incoming and repaired reports. Its SHA-256 is
-`b51c3d31440add692ae396575184d8f2d68115a33fb7c3ccad943358cdf554d9`.
+`f2536f95c9f45fae52d179a658efcb9722121aea0ca030694a25c1f56a7ef630`.
 
 ```sh
 python3 scripts/test-i51-interrupt-stack.py \
