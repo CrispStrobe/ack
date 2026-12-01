@@ -168,10 +168,12 @@ jobs:
       - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4.4.0
         with:
           node-version: '22.16.0'
-      - name: Check pinned SDK version parsing
+      - name: Check SDK parsing and JavaScript API contracts
         run: |
           python3 tests/wasm/build.py
           node tests/wasm/targets.mjs
+          node tests/wasm/requests.mjs
+          node tests/wasm/offline-contract.mjs
       - name: Install native and browser dependencies
         run: |
           sudo apt-get update
