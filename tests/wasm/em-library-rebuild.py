@@ -94,7 +94,8 @@ class ScopeControls(unittest.TestCase):
         self.root = Path(self.temporary.name).resolve()
         self.native = PurePosixPath(".obj/native")
         subprocess.run(["git", "init", "-q", str(self.root)], check=True)
-        self.lines, self.payloads, self.objects, self.sources = [], {}, {}, {}
+        self.write("build/ab.ninja", "rule rule\n    command = $command\n")
+        self.lines, self.payloads, self.objects, self.sources = ["include build/ab.ninja", ""], {}, {}, {}
         for platform in gate.PLATFORMS:
             staged = f".obj/native/staging/share/ack/{platform}/libc.a"
             raw = f".obj/native/lib/{platform}/library.a"
@@ -138,6 +139,37 @@ class ScopeControls(unittest.TestCase):
         self.assertEqual(len(plan["archives"]), 4)
         self.assertFalse(set(plan["outputs"]) & set(self.sources.values()))
         self.assertTrue(set(self.sources.values()) <= set(plan["protectedInputs"]))
+
+    def test_projected_graph_keeps_exact_edges_and_commands_with_protected_leaves(self):
+        # A retained generated source depends on an EM archive in the complete
+        # graph. Rebuilding that archive must not regenerate this protected input.
+        generator = ".obj/native/recipes/generate-source.sh"
+        self.write(generator, "echo regeneration-is-outside-scope\n")
+        with self.graph.open("a") as graph:
+            graph.write("build src/em24.c :rule .obj/native/staging/share/ack/em22/libc.a\n"
+                        + f" command= sh {generator}\n")
+        plan = self.plan()
+        destination = self.root / ".obj/rebuild.ninja"
+        report = gate.write_selected_graph(self.root, plan, destination)
+        original = gate.read_graph(self.graph, set(plan["outputs"]).__contains__)
+        projected = gate.read_graph(destination, lambda name: True)
+        self.assertEqual(original, projected)
+        self.assertEqual(report["nodes"], 12)
+        self.assertNotIn("src/em24.c", projected)
+        self.assertNotIn(generator, destination.read_text())
+        self.assertIn("src/em24.c", plan["protectedInputs"])
+        self.assertIn("src/em24.c", projected[self.objects["em24"]]["dependencies"])
+
+    def test_projection_refuses_changed_recipe_or_missing_output(self):
+        plan = self.plan()
+        data = self.graph.read_text()
+        self.graph.write_text(data.replace("command= sh .obj/native/recipes/em22-member.sh",
+                                           "command= sh .obj/native/recipes/em24-member.sh"))
+        with self.assertRaisesRegex(RuntimeError, "projected recipe differs"):
+            gate.write_selected_graph(self.root, plan, self.root / ".obj/changed.ninja")
+        self.graph.write_text(data.replace("build " + self.objects["em22"], "build missing-member.o"))
+        with self.assertRaisesRegex(RuntimeError, "omits an output"):
+            gate.write_selected_graph(self.root, plan, self.root / ".obj/missing.ninja")
 
     def test_missing_package_archive_is_not_silently_omitted(self):
         del self.payloads["/ack/share/ack/em24/libc.a"]

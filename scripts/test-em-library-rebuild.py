@@ -210,7 +210,7 @@ def make_plan(root, native, payloads):
             "packaged EM archives and native graph exports do not agree")
     outputs = set(members) | {a[key] for a in archives for key in ("raw", "staged")}
     require(len(recipes) == len(outputs), "selected outputs do not have distinct generated recipes")
-    inputs = {graph_name, *recipes}
+    inputs = {graph_name, "build/ab.ninja", *recipes}
     for name in outputs:
         inputs.update(nodes[name]["dependencies"])
     inputs -= outputs
@@ -223,6 +223,57 @@ def make_plan(root, native, payloads):
     return {"graph": graph_name, "nativeBuild": native.as_posix(), "platforms": list(PLATFORMS),
             "archives": archives, "members": members, "recipes": recipes,
             "protectedInputs": protected, "outputs": sorted(outputs)}
+
+
+def write_selected_graph(root, plan, destination):
+    """Keep selected generated nodes verbatim; verified retained inputs are leaves.
+
+    Rebuilding EM libraries in the complete graph would also rerun the Algol
+    bootstrap and regenerate its readable EM sources. Those are deliberately
+    retained inputs in this comparison. The projected graph keeps every direct
+    dependency and original command for the selected nodes, but contains no
+    rule capable of regenerating a protected input. Its smaller size also avoids
+    loading the complete native graph into Ninja a second and third time.
+    """
+    expected = {name: row["recipe"] for name, row in plan["members"].items()}
+    for row in plan["archives"]:
+        expected[row["raw"]] = row["recipe"]
+        expected[row["staged"]] = row["exportRecipe"]
+    expected_names = set(expected)
+    require(expected_names == set(plan["outputs"]), "projected graph output inventory differs")
+    seen, commands, header = set(), set(), []
+    current, started = None, False
+    with regular_file(root, plan["graph"]).open() as source, destination.open("x") as output:
+        for line in source:
+            if line.startswith("build "):
+                started = True
+                names = line[6:].partition(" :")[0].split()
+                selected = set(names) & expected_names
+                current = None
+                if selected:
+                    require(len(names) == len(selected) == 1, "projected output shares a Ninja rule")
+                    current = names[0]
+                    require(current not in seen, "duplicate projected output")
+                    seen.add(current)
+                    output.write(line)
+            elif not started:
+                header.append(line)
+                output.write(line)
+            elif current:
+                if line.startswith(" command="):
+                    require(current not in commands and shlex.split(line.removeprefix(" command=").strip())
+                            == ["sh", expected[current]], "projected recipe differs from the original plan")
+                    commands.add(current)
+                else:
+                    require(not line.strip() or line.startswith(" description="),
+                            "unsupported selected Ninja rule property")
+                output.write(line)
+    require("".join(header).strip() == "include build/ab.ninja",
+            "native graph header changed; review its projected execution rules")
+    require(seen == commands == set(expected), "projected graph omits an output or command")
+    return {"path": destination.relative_to(root).as_posix(), "nodes": len(seen),
+            **file_info(destination),
+            "scope": "Original selected dependency edges and shell recipes; protected inputs are external leaves"}
 
 
 def check_archive(data, names, member_data):
@@ -421,6 +472,9 @@ def execute(args, root, native, package, output, report):
     require(probe["exitCode"] == 0 and not probe["timedOut"]
             and (output / "preflight.log").read_text().strip() == "ninja: no work to do.",
             "native archive baseline is not up to date; complete its original build first")
+    report["rebuildGraph"] = write_selected_graph(root, plan, output / "rebuild.ninja")
+    graph_info = {key: report["rebuildGraph"][key] for key in ("bytes", "sha256")}
+    command = [ninja, "-f", report["rebuildGraph"]["path"], "-j", str(args.jobs)]
 
     member_bytes = {name: regular_file(root, name).read_bytes() for name in plan["members"]}
     before_bytes, normalized = dict(member_bytes), {}
@@ -464,6 +518,7 @@ def execute(args, root, native, package, output, report):
     check_files(root, report["before"])
     check_files(package, package_files)
     retained_staging(native_before, provenance.staged_inventory(staging), set())
+    check_files(root, {report["rebuildGraph"]["path"]: graph_info})
 
     # Validate the entire deletion set again before removing a single output.
     for name in plan["outputs"]:
@@ -499,6 +554,7 @@ def execute(args, root, native, package, output, report):
     source_guard(root, provenance, manifest)
     check_files(root, plan["protectedInputs"])
     check_files(package, package_files)
+    check_files(root, {report["rebuildGraph"]["path"]: graph_info})
     require(file_info(emulator)["sha256"] == manifest["native"]["emuSha256"],
             "retained native CP/M reference changed")
     native_after = provenance.staged_inventory(staging)
