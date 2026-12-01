@@ -544,6 +544,37 @@ The main route. Split into small, separately reviewable steps.
      refuses at link time an image whose data and BSS reach the EM stack,
      and em_pc -b records only the source's base name on i51, so a long
      path no longer changes a Pascal program's data.
+  6. The C runtime (lang/cem/libcc.ansi; no code generator change). C
+     starts in assembly (head_i51.s): main gets .start's arguments,
+     and exit() needs no frame. exit() reaches the atexit functions
+     and stdio's cleanup through hooks that only atexit() and a
+     buffering stream set (on every platform), so a program links
+     neither unless it uses them; ACKCONF_ATEXIT_MAX (default 32) is
+     4 here. stdio is the console's: ACKCONF_WANT_STDIO_BUFFERING 0
+     makes every stream unbuffered (no malloc, nothing at exit; putc
+     is a call of __flushbuf, one write() per character; setvbuf can
+     only select _IONBF), and stdin, stdout and stderr are separate
+     objects. printf without float and long long conversions uses an
+     integer-only formatter (doprnt.c: one procedure, if-chains
+     instead of switches, whose case tables are xdata here, digits
+     without recursion; its output is compared with the full one's on
+     the host), with a 34-byte instead of a 136-byte buffer; printf
+     calls it without vfprintf. Code/xdata bytes on stc89, ACK -O
+     against SDCC 4.2 --model-large (before: after round 5):
+       empty             860/70  -> 361/6    (SDCC 106/0)
+       puts              9167/172 (too large) -> 1271/31  (SDCC 252/3)
+       printf("%d")      14988/472 (too large) -> 5263/71 (SDCC 2893/57)
+     (stc12: 20 bytes more each, its vector table.) Sweep: every test
+     that links the C runtime 2-14% smaller and faster, none else
+     changed; size 1.47x -> 1.44x SDCC's, cycles 1.82x -> 1.81x.
+     core/setjmp, bug-157 and bug-164 now run on stc89 and stc15w, and
+     mach/i51/tests/stdio.c (printf, puts, setvbuf, atexit) on all
+     five. SDCC's sizes are not reached: what remains is the code
+     generator's density (the formatter alone is about 3 KB), the
+     runtime every procedure with a frame links (.pro, .unwind, .trap
+     and the push/pop helpers, about 350 bytes), the 62-byte vector
+     table and .start (147). On the 256-byte parts printf needs about
+     100 bytes of EM stack (frames save the variable pool).
   Every test is smaller after each round; cycles are equal or lower
   for all but core/setjmp (+1.3% in round 4: it saves the whole pool,
   now in a loop) and core/bss (a no-mem stop at reset, +256 clocks for

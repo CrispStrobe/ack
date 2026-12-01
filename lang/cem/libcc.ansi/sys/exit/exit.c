@@ -9,14 +9,17 @@
 #include <unistd.h>
 #include "atexits.h"
 
-/* The callback table lives with atexit(), so exit-only programs do not reserve
- * NEXITS pointers. Registration installs the dispatcher on the first call. */
-void (*__exit_callbacks)(void) = 0;
+void (*__exit_atexit)(void);
+void (*__exit_stdio)(void);
 
 void exit(int status)
 {
-	if (__exit_callbacks)
-		(*__exit_callbacks)();
+	/* First the atexit functions, then flush the streams (C11 7.22.4.4),
+	 * so that output from an atexit function is not lost. */
+	if (__exit_atexit)
+		(*__exit_atexit)();
+	if (__exit_stdio)
+		(*__exit_stdio)();
 
 	_exit(status);
 }

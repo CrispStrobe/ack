@@ -30,7 +30,9 @@ struct FILE {
 #define	BUFSIZ      1024
 #endif
 
+#if !defined FOPEN_MAX
 #define	FOPEN_MAX	20
+#endif
 extern FILE	*__iotab[FOPEN_MAX];
 
 #define	stdin       (&__stdin)
@@ -46,11 +48,18 @@ extern FILE	__stdin, __stdout, __stderr;
 extern int __fillbuf(FILE *_stream);
 extern int __flushbuf(int _c, FILE *_stream);
 
+#if ACKCONF_WANT_STDIO_BUFFERING
 #define	getc(p)		(--(p)->_count >= 0 ? (int) (*(p)->_ptr++) : \
 				__fillbuf(p))
 #define	putc(c, p)	(--(p)->_count >= 0 ? \
 			 (int) (*(p)->_ptr++ = (c)) : \
 			 __flushbuf((c),(p)))
+#else
+/* Unbuffered streams: a call is smaller than the test above, and output
+ * always goes to __flushbuf. */
+#define	getc(p)		fgetc(p)
+#define	putc(c, p)	__flushbuf((c),(p))
+#endif
 
 #define	feof(p)		(((p)->_flags & _IOEOF) != 0)
 #define	ferror(p)	(((p)->_flags & _IOERR) != 0)

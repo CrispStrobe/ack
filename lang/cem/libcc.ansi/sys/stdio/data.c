@@ -7,6 +7,8 @@
 
 #if ACKCONF_WANT_STDIO && ACKCONF_WANT_EMULATED_FILE
 
+#if ACKCONF_WANT_STDIO_BUFFERING
+
 struct FILE __stdin = {
 	0, 0, _IOREAD, 0,
 	(unsigned char*)NULL, (unsigned char*)NULL,
@@ -22,6 +24,11 @@ struct FILE __stderr = {
 	(unsigned char*)NULL, (unsigned char*)NULL,
 };
 
+#endif
+
+/* Without buffering each standard stream is in a file of its own
+ * (stdin.c, stdout.c, stderr.c), so that a program links only those it
+ * uses; this table, which names them all, only with fopen and friends. */
 FILE* __iotab[FOPEN_MAX] = {
 	&__stdin,
 	&__stdout,

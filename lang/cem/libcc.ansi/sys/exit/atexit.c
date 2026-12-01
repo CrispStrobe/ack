@@ -3,22 +3,22 @@
 #include <stdlib.h>
 #include "atexits.h"
 
-void (*__functab[NEXITS])(void);
-int __funccnt = 0;
+static void (*functab[NEXITS])(void);
+static int funccnt;
 
-static void call_registered(void)
+static void callall(void)
 {
-	/* "Called in reversed order of their registration". A callback can
-	 * register another callback; inspect the current count each time. */
-	while (__funccnt)
-		(*__functab[--__funccnt])();
+	/* "Called in reversed order of their registration"; one registered
+	 * while they run is called too. */
+	while (funccnt)
+		(*functab[--funccnt])();
 }
 
 int atexit(void (*func)(void))
 {
-	if (__funccnt >= NEXITS)
+	if (funccnt >= NEXITS)
 		return 1;
-	__functab[__funccnt++] = func;
-	__exit_callbacks = call_registered;
+	__exit_atexit = callall;
+	functab[funccnt++] = func;
 	return 0;
 }

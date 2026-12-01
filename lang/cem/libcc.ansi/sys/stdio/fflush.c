@@ -6,8 +6,11 @@
 #include <stdlib.h>
 #include <stdio.h>
 #include <unistd.h>
+#include "../exit/atexits.h"
 
 #if ACKCONF_WANT_STDIO && ACKCONF_WANT_EMULATED_FILE
+
+#if ACKCONF_WANT_STDIO_BUFFERING
 
 int fflush(FILE* stream)
 {
@@ -79,14 +82,28 @@ static void cleanup(void)
 			(void)fflush(__iotab[i]);
 }
 
+/* exit() flushes the streams once a stream buffers output. */
 void __register_stdio_cleanup(void)
 {
-	static char registered = 0;
-	if (!registered)
-	{
-		registered = 1;
-		atexit(cleanup);
-	}
+	__exit_stdio = cleanup;
 }
+
+#else
+
+/* No stream buffers output (ACKCONF_WANT_STDIO_BUFFERING): there is
+ * nothing to write. On an input stream, drop a character given back
+ * with ungetc, as fflush on an input stream does above. */
+int fflush(FILE* stream)
+{
+	if (stream && io_testflag(stream, _IOREADING))
+	{
+		stream->_count = 0;
+		if (io_testflag(stream, _IOWRITE))
+			stream->_flags &= ~(_IOREADING | _IOWRITING);
+	}
+	return 0;
+}
+
+#endif
 
 #endif

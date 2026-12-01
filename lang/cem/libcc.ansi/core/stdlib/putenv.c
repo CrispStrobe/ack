@@ -66,13 +66,18 @@ int putenv(char* name)
 			{
 				i++;
 			} while (*v++);
+		else
+			i = 1; /* no environment yet (environ is NULL): only the NULL */
 		if (!(v = malloc(rounded(i) * sizeof(char**))))
 			return 1;
 		size = i;
 		p = environ;
 		environ = v;
-		while (*v++ = *p++)
-			; /* copy the environment */
+		if (p)
+			while (*v++ = *p++)
+				; /* copy the environment */
+		else
+			*v = NULL;
 		v = environ;
 	}
 	else if (!(size % ENTRY_INC))

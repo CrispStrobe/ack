@@ -9,6 +9,28 @@
 
 #if ACKCONF_WANT_STDIO && ACKCONF_WANT_EMULATED_FILE
 
+#if !ACKCONF_WANT_STDIO_BUFFERING
+
+/* Every character written goes here (putc in <ack/emufile.h>) and
+ * straight to write(). */
+int __flushbuf(int c, FILE* stream)
+{
+	unsigned char ch = c;
+	int flags = stream->_flags;
+
+	/* not for writing, closed, or reading and not at its end */
+	if (!(flags & _IOWRITE) || fileno(stream) < 0
+	    || (flags & (_IOREADING | _IOEOF)) == _IOREADING)
+		return EOF;
+	stream->_flags = (flags & ~_IOREADING) | _IOWRITING;
+	if (write(fileno(stream), (char*)&ch, 1) == 1)
+		return ch;
+	stream->_flags |= _IOERR;
+	return EOF;
+}
+
+#else
+
 static int
 do_write(int d, char* buf, int nbytes)
 {
@@ -149,5 +171,7 @@ int __flushbuf(int c, FILE* stream)
 	}
 	return (unsigned char)c;
 }
+
+#endif
 
 #endif
