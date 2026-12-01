@@ -265,9 +265,7 @@
       "label": "STC12 8051",
       "languages": [
         "c",
-        "pascal",
-        "modula2",
-        "basic"
+        "pascal"
       ],
       "extension": ".ihx",
       "optimization": [
@@ -275,15 +273,18 @@
         1
       ],
       "maxArtifactBytes": 16777216,
-      "runner": null
+      "runner": null,
+      "unsupportedLanguages": {
+        "modula2": "Modula-2's runtime data exceeds the STC12's 1 KiB of xdata; programs stop at reset.",
+        "basic": "ACK BASIC's runtime data exceeds the STC12's 1 KiB of xdata; programs stop at reset."
+      }
     },
     "stc15": {
       "label": "STC15 8051",
       "languages": [
         "c",
         "pascal",
-        "modula2",
-        "basic"
+        "modula2"
       ],
       "extension": ".ihx",
       "optimization": [
@@ -291,7 +292,10 @@
         1
       ],
       "maxArtifactBytes": 16777216,
-      "runner": null
+      "runner": null,
+      "unsupportedLanguages": {
+        "basic": "ACK BASIC's runtime needs about 3 KiB of data; the STC15F2K60S2 has 1,792 bytes of xdata, so ordinary programs stop at reset."
+      }
     },
     "stc15w": {
       "label": "STC15W408AS 8051",

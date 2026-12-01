@@ -19,7 +19,9 @@ native/hosted artifact comparison before this expansion is considered qualified.
 
 | Platforms | Languages planned for the package | Qualification boundary |
 | --- | --- | --- |
-| `cpm`, `em22`, `emvm`, `linux386`, `linux68k`, `linuxmips`, `linuxppc`, `mcs51`, `minix68k`, `msdos386`, `msdos86`, `osx386`, `osxppc`, `pc86`, `pdpv7`, `stc12`, `stc15`, `z80bench` | C, Pascal, Modula-2, ACK BASIC | Fixed-fixture native/Wasm linking and artifact identity; execution recorded separately |
+| `cpm`, `em22`, `emvm`, `linux386`, `linux68k`, `linuxmips`, `linuxppc`, `mcs51`, `minix68k`, `msdos386`, `msdos86`, `osx386`, `osxppc`, `pc86`, `pdpv7`, `z80bench` | C, Pascal, Modula-2, ACK BASIC | Fixed-fixture native/Wasm linking and artifact identity; execution recorded separately |
+| `stc12` | C, Pascal | Modula-2 and BASIC runtime data exceed 1 KiB of xdata (programs stop at reset) |
+| `stc15` | C, Pascal, Modula-2 | BASIC's runtime needs about 3 KiB of data; 1,792 bytes of xdata |
 | `stc89` | C, Pascal | Integer-only C and compact Pascal console fixtures within the 8,192-byte image limit |
 | `stc15w` | C, Pascal | Integer-only C and compact Pascal console fixtures within the 8,185-byte image limit |
 | `rpi` | C, ACK BASIC | VideoCore IV GPU output; not ARM or RP2040 firmware |
