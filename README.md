@@ -228,12 +228,11 @@ black-box comparisons and their source boundaries.
   or raw Z80 images, and retain the stc-compiler response format. The shared
   gate requires 114 positive native-byte comparisons and 46 API controls per
   host; see [WASM-I51.md](doc/WASM-I51.md) for the measured revision and limits.
-- **External integration**: the stc-compiler debug-symbol/service integration
-  retains its M5.2 status in the [8051/STC plan](doc/I51-PLAN.md); M5.3 Keil
-  input is implemented above. It is separate from compiler hosting and image
-  download.
-- **Still open**: the spec-004 space mapping in that debug-symbol integration,
-  and broader browser/mobile coverage.
+- **External integration**: stc-compiler emits the spec-004 `space` field and
+  emu8051-stc PR #5 now selects iram/sfr/xram for the scheduler addresses.
+  The remaining spec-004 prose and any ucsim-stc parity are external work.
+  M5.3 Keil input is implemented above.
+- **Still open**: broader browser/mobile coverage.
 
 ### Clean-room policy
 
@@ -354,8 +353,8 @@ feasible maintained language/platform pair, preserving the existing compiler,
 CP/M, editor and offline contracts. Reconcile concurrent PRs, qualify the exact
 combined source and package, and integrate only after applicable gates pass.
 After that, broaden runtime and link qualification beyond the fixed fixtures,
-continue reducing genuine corpus failures, and coordinate the remaining 8051
-debug-symbol space mapping with the external stc-compiler/emulator work.
+continue reducing genuine corpus failures, and track the remaining spec-004
+prose/ucsim-stc parity with the external debug-symbol work.
 
 ## Contributing
 

@@ -638,12 +638,12 @@ DOS/CP-M matrix in BRICKWRIGHT-PLAN.
   `xram`. The PR reports 31 end-to-end checks and nine matching scheduler
   yields on emu8051-stc and ucsim, including state and time comparisons
   with SDCC; these external branch results have not been rerun here.
-  Consumer work remains: `load-symbols.mjs`, task/`bw_ms` scheduler
-  helpers, IRAM reads and state-conditioned breakpoints still assume
-  internal RAM instead of honoring the symbol's `space`. Code breakpoints
-  and explicit xram reads work according to the PR. M5.2 remains pending
-  until those consumers can step the ACK build using the correct address
-  space; service deployment has not been verified here.
+  Consumer update, 2026-12-01: emu8051-stc PR #5 adds `space` selection
+  to `load-symbols.mjs` for `bw_ms` and task state/until, so the ACK
+  `xram` placement is no longer read as internal RAM. stc_symtab emits
+  the space with each scheduler address; code breakpoints and explicit
+  xram reads work. The remaining spec-004 prose update and any
+  ucsim-stc parity are external documentation/integration work.
 - **M5.3 Keil C51 input**: the Keil translator gets an ACK output mode using
   the M3.4 convention instead of SDCC keywords. DoD: translator test suite
   passes in both modes; compile-success rate on a Keil benchmark reported
