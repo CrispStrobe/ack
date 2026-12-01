@@ -2,9 +2,9 @@
 
 ## Current scope and delivery
 
-This continuation extends the all-target package from 78 to **122 advertised
+This continuation extends the all-target package from 78 to **127 advertised
 language/platform pairs**, with two fixtures at each of `-O0` and `-O1`:
-**488 required compilation and native/hosted byte-comparison cells per host**.
+**508 required compilation and native/hosted byte-comparison cells per host**.
 The candidate is tracked in [PR #68](https://github.com/CrispStrobe/ack/pull/68),
 on `work/wasm-language-gaps-20261130`. Implementation is saved incrementally;
 final combined package qualification and green-only integration remain in
@@ -14,9 +14,10 @@ progress. The component receipts below are not a substitute for that gate.
 | --- | --- | --- |
 | All 22 configured targets | C, Pascal, Modula-2, ACK BASIC, Fortran | Two maintained fixtures per advertised profile and both optimization levels; execution requires its own recorded runner |
 | `linux386`, `linux68k`, `linuxmips`, `linuxppc` | The five languages above, plus Occam | Restored Occam compiler, original coroutine implementation, Linux channel/console adapter |
-| `linux386`, `linux68k`, `linuxppc` | Also Algol 68S | Real source bootstrap and installed-driver execution of both source suffixes, positive programs and wrong-oracle controls |
+| `linux386`, `linux68k`, `linuxmips`, `linuxppc`, `em44` | Also Algol 68S | Real source bootstrap and installed-driver execution of both source suffixes, positive programs and wrong-oracle controls |
 | `osx386`, `osxppc`, `msdos386` | Also Algol 68S | Real final-artifact links; no target-OS execution claim |
-| `em22`, `em44` | C, Pascal, Modula-2, ACK BASIC, Fortran, Occam | Full checked-interpreter load images; Occam native/Wasm execution includes files, channels and terminal controls. Algol target startup remains under repair. |
+| `osx386`, `osxppc`, `minix68k` | Also Occam | Actual syscall adapters and 84 complete links; target OS execution remains unqualified |
+| `em22`, `em44` | C, Pascal, Modula-2, ACK BASIC, Fortran, Occam | Full checked-interpreter load images; Occam native/Wasm execution includes files, channels and terminal controls. The EM44 Algol runtime now uses real stack frames and is separately execution-qualified. |
 | `stc89`, `stc15w` | All five languages, `integer` profile | Self-checking arithmetic, arrays and control flow, with no ordinary console output; real flash and RAM limits retained |
 | `mcs51`, `stc12`, `stc15`, `z80bench` | Ordinary profiles for the first four languages; Fortran `integer` profile | Full Fortran formatted I/O is outside this measured memory profile |
 | `rpi` | All five languages | VideoCore IV scalar GPU image; linked helper/model evidence is separate from physical GPU execution |
@@ -218,8 +219,7 @@ recursive-procedure, string and binary64 checks and a deliberately wrong oracle.
 Linux i386, m68k, MIPS and PowerPC now pass the shared transput component
 controls, including READ/GET, PRINT/WRITE/PUT and changed input values. The
 [real-call repair](A68-TRANSPUT-2026-11-30.md) preserves the original failure
-and qualifies 40 source-bound execution cells. MIPS is being added to the normal
-installed build before catalog promotion.
+and qualifies 40 source-bound execution cells. MIPS now participates in the normal installed build and catalog.
 
 The [interpreter host receipts](audit/2026-11-30/em-interpreter/README.md)
 pass 145 paired native/Wasm controls: 68 for EM 2/2, 71 for EM 4/4 and six for
@@ -235,10 +235,12 @@ This work also fixes [packed Pascal field alignment](A68-PACKED-FIELD-REGRESSION
 and preserved original failures. The public `algol68` key and `.8`/`.a68`
 suffixes are integrated. The [normal build](A68-NORMAL-BUILD-2026-11-30.md)
 passes 30 installed-driver controls on Linux i386/m68k/PowerPC: 18 actual
-executions and 12 source-error rejections. Six 4/4 targets are now in the
-candidate catalog; full native/Wasm package comparison remains required.
-The EM44 target runtime, MIPS runtime and distinct MINIX 2/4 profile are being
-restored separately and remain explicit exclusions until their gates pass.
+executions and 12 source-error rejections. The later [real-frame repair](A68-REAL-FRAMES-2026-12-01.md) qualifies all four
+Linux CPUs and full EM44, including nested captured variables and a returned
+pure procedure. The current installed-driver gate passes 80 controls: 60 actual
+executions and 20 syntax/type rejections. Eight 4/4 targets are in the candidate
+catalog; full native/Wasm package comparison remains required. The distinct
+MINIX 2/4 profile is still under restoration.
 
 ## Combined qualification gate
 
@@ -247,7 +249,7 @@ against the combined source before delivery:
 
 1. Native build and all hosted stages with the pinned Emscripten SDK; exact
    package inventory, notices, target data and source provenance.
-2. All 488 matrix cells in native ACK, Node, Chromium, Firefox and WebKit;
+2. All 508 matrix cells in native ACK, Node, Chromium, Firefox and WebKit;
    exact native/hosted artifact equality and separate expected-output execution
    for available CP/M, Linux, EM and STC integer runners.
 3. Real editor target/language selection and downloads, plus every selected

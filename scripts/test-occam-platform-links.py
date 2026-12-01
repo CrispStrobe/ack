@@ -36,16 +36,20 @@ def main():
     parser.add_argument("--staging", type=Path, required=True)
     parser.add_argument("--target", choices=ADAPTERS, action="append")
     parser.add_argument("--output", type=Path, required=True)
+    parser.add_argument("--installed-only", action="store_true", help="qualify the existing installed archives without rebuilding or replacing them")
     args = parser.parse_args()
     source_staging, output = args.staging.resolve(), args.output.resolve()
     output.mkdir(parents=True, exist_ok=True)
-    staging = output / "staging"
-    if staging.exists():
-        parser.error("output staging already exists; use a fresh output directory")
+    staging = source_staging if args.installed_only else output / "staging"
+    if output == source_staging or output.is_relative_to(source_staging):
+        parser.error("output must be outside the installed compiler")
     original_inventory = inventory(source_staging)
-    shutil.copytree(source_staging, staging)
-    if inventory(staging) != original_inventory:
-        raise RuntimeError("staging copy differs from its input inventory")
+    if not args.installed_only:
+        if staging.exists():
+            parser.error("output staging already exists; use a fresh output directory")
+        shutil.copytree(source_staging, staging)
+        if inventory(staging) != original_inventory:
+            raise RuntimeError("staging copy differs from its input inventory")
     targets = args.target or list(ADAPTERS)
     sources = sorted((ROOT / "lang/occam/lib").glob("*.c"))
     sources = [p for p in sources if p.name not in ("linux.c", "em.c", "darwin.c")]
@@ -60,6 +64,7 @@ def main():
     inputs += [ROOT / f"plat/{t}/libsys/fcntl.s" for t in targets if t.startswith("osx")]
     report = {"schemaVersion": 1, "status": "running",
               "scope": "Compile/link qualification only; no Darwin or Minix OS execution",
+              "installedOnly": args.installed_only,
               "sourceRevision": subprocess.check_output(
                   ["git", "rev-parse", "HEAD"], cwd=ROOT, text=True).strip(),
               "sourceSha256": {str(p.relative_to(ROOT)): sha(p) for p in inputs},
@@ -67,8 +72,9 @@ def main():
               "builds": [], "archives": [], "cells": []}
     env = dict(os.environ, ACKDIR=str(staging))
     ack, aal = staging / "bin/ack", staging / "bin/aal"
-    shutil.copyfile(ROOT / "plat/osx/include/ack/fcntl.h",
-                    staging / "share/ack/osx/include/ack/fcntl.h")
+    if not args.installed_only:
+        shutil.copyfile(ROOT / "plat/osx/include/ack/fcntl.h",
+                        staging / "share/ack/osx/include/ack/fcntl.h")
 
     def command(argv, cwd):
         record = {"command": [str(a) for a in argv]}
@@ -86,43 +92,45 @@ def main():
     try:
         for target in targets:
             directory = output / target
-            directory.mkdir()
-            target_sources = sources + [ROOT / "lang/occam/lib" / ADAPTERS[target]]
+            directory.mkdir(exist_ok=True)
+            if not args.installed_only:
+                target_sources = sources + [ROOT / "lang/occam/lib" / ADAPTERS[target]]
 
-            def compile_source(source):
-                obj = directory / (source.name + ".o")
-                compiled = command([ack, "-m" + target, "-O0", "-c", "-I" + str(ROOT / "h"),
-                    "-I" + str(ROOT / "lang/occam/lib"), "-o", obj, source], directory)
-                return obj, {"target": target, "source": str(source.relative_to(ROOT)),
-                             "compile": compiled, "passed": compiled["exitCode"] == 0}
+                def compile_source(source):
+                    obj = directory / (source.name + ".o")
+                    compiled = command([ack, "-m" + target, "-O0", "-c", "-I" + str(ROOT / "h"),
+                        "-I" + str(ROOT / "lang/occam/lib"), "-o", obj, source], directory)
+                    return obj, {"target": target, "source": str(source.relative_to(ROOT)),
+                                 "compile": compiled, "passed": compiled["exitCode"] == 0}
 
-            with concurrent.futures.ThreadPoolExecutor(max_workers=2) as pool:
-                compiled = list(pool.map(compile_source, target_sources))
-            report["builds"].extend(row for _, row in compiled)
-            if not all(row["passed"] for _, row in compiled):
-                failed = True
-                continue
-            archive = staging / "share/ack" / target / "liboccam.a"
-            archive.unlink(missing_ok=True)
-            archived = command([aal, "qc", archive, *[obj for obj, _ in compiled]], directory)
-            report["archives"].append(archived)
-            if archived["exitCode"]:
-                raise RuntimeError("cannot archive Occam runtime: " + str(archived))
-            if target.startswith("osx"):
-                source = ROOT / f"plat/{target}/libsys/fcntl.s"
-                obj, row = compile_source(source)
-                report["builds"].append(row)
-                if not row["passed"]:
+                with concurrent.futures.ThreadPoolExecutor(max_workers=2) as pool:
+                    compiled = list(pool.map(compile_source, target_sources))
+                report["builds"].extend(row for _, row in compiled)
+                if not all(row["passed"] for _, row in compiled):
                     failed = True
                     continue
-                added = command([aal, "r", staging / "share/ack" / target / "libsys.a", obj], directory)
-                report["archives"].append(added)
-                if added["exitCode"]:
-                    raise RuntimeError("cannot add real fcntl syscall wrapper: " + str(added))
+                archive = staging / "share/ack" / target / "liboccam.a"
+                archive.unlink(missing_ok=True)
+                archived = command([aal, "qc", archive, *[obj for obj, _ in compiled]], directory)
+                report["archives"].append(archived)
+                if archived["exitCode"]:
+                    raise RuntimeError("cannot archive Occam runtime: " + str(archived))
+                if target.startswith("osx"):
+                    source = ROOT / f"plat/{target}/libsys/fcntl.s"
+                    obj, row = compile_source(source)
+                    report["builds"].append(row)
+                    if not row["passed"]:
+                        failed = True
+                        continue
+                    added = command([aal, "r", staging / "share/ack" / target / "libsys.a", obj], directory)
+                    report["archives"].append(added)
+                    if added["exitCode"]:
+                        raise RuntimeError("cannot add real fcntl syscall wrapper: " + str(added))
             for fixture in FIXTURES:
                 source = ROOT / fixture
                 for opt in (0, 1):
                     image = directory / (source.stem + "-O" + str(opt) + ".bin")
+                    image.unlink(missing_ok=True)
                     compiled = command([ack, "-m" + target, "-O" + str(opt),
                                         "-o", image, source], directory)
                     row = {"target": target, "fixture": fixture, "optimization": opt,
@@ -138,6 +146,12 @@ def main():
         failed = True
         raise
     finally:
+        if inventory(source_staging) != original_inventory:
+            report["error"] = "input staging changed during qualification"
+            failed = True
+        if report["sourceSha256"] != {str(p.relative_to(ROOT)): sha(p) for p in inputs}:
+            report["error"] = "source inputs changed during qualification"
+            failed = True
         report["status"] = "failed" if failed else "passed"
         report["outputStagingSha256"] = inventory(staging)
         (output / "qualification.json").write_text(json.dumps(report, indent=2) + "\n")

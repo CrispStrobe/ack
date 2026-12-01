@@ -25,6 +25,9 @@ on:
       - 'scripts/test-i386-frame.py'
       - 'scripts/test-i51-output.py'
       - 'scripts/test-occam-runtime.py'
+      - 'scripts/test-occam-platform-links.py'
+      - 'scripts/test-em-io-widths.py'
+      - 'scripts/test-pascal-pointer-widths.py'
       - 'scripts/test-smallboard-runtime.py'
       - 'scripts/test-pascal-writes.py'
       - 'scripts/brickwright_provenance.py'
@@ -36,6 +39,7 @@ on:
       - 'tests/int/**'
       - 'tests/a68-bootstrap/**'
       - 'tests/em-ass-empty/**'
+      - 'tests/pascal-pointers/**'
       - 'tests/smallboard-runtime/**'
       - 'tests/runtime-diagnostics/**'
       - '.github/workflows/wasm.yml'
@@ -73,6 +77,9 @@ on:
       - 'scripts/test-i386-frame.py'
       - 'scripts/test-i51-output.py'
       - 'scripts/test-occam-runtime.py'
+      - 'scripts/test-occam-platform-links.py'
+      - 'scripts/test-em-io-widths.py'
+      - 'scripts/test-pascal-pointer-widths.py'
       - 'scripts/test-smallboard-runtime.py'
       - 'scripts/test-pascal-writes.py'
       - 'scripts/brickwright_provenance.py'
@@ -84,6 +91,7 @@ on:
       - 'tests/int/**'
       - 'tests/a68-bootstrap/**'
       - 'tests/em-ass-empty/**'
+      - 'tests/pascal-pointers/**'
       - 'tests/smallboard-runtime/**'
       - 'tests/runtime-diagnostics/**'
       - '.github/workflows/wasm.yml'
@@ -209,6 +217,14 @@ jobs:
         run: >-
           python3 scripts/test-i386-inn.py --staging .obj/wasm/native/staging
           --output .obj/wasm/i386-inn
+      - name: Check installed Darwin and Minix Occam links
+        run: >-
+          python3 scripts/test-occam-platform-links.py --staging .obj/wasm/native/staging
+          --installed-only --output .obj/wasm/occam-platform-links
+      - name: Check full EM C I/O and Pascal pointer widths
+        run: |
+          python3 scripts/test-em-io-widths.py --staging .obj/wasm/native/staging --runner .obj/wasm/native/staging/lib/ack/em_int --target em22 --target em44 --output .obj/wasm/em-io-widths
+          python3 scripts/test-pascal-pointer-widths.py --staging .obj/wasm/native/staging --runner .obj/wasm/native/staging/lib/ack/em_int --target em22 --target em44 --output .obj/wasm/pascal-pointer-widths
       - name: Preserve cached local-frame values across i386 STR 0
         run: >-
           python3 scripts/test-i386-frame.py --staging .obj/wasm/native/staging
@@ -251,7 +267,7 @@ jobs:
       - name: Execute installed Algol programs and retain explicit link-only routes
         run: >-
           python3 scripts/test-a68-runtime.py --staging .obj/wasm/native/staging
-          --target linux386 --target linux68k --target linuxppc
+          --target linux386 --target linux68k --target linuxmips --target linuxppc --target em44
           --link-target osx386 --link-target osxppc --link-target msdos386
           --output .obj/wasm/a68-runtime
       - name: Preserve empty EM initializers and malformed-label rejection
@@ -401,6 +417,9 @@ jobs:
             .obj/wasm/pascal-division/
             .obj/wasm/em-int-host/
             .obj/wasm/occam-runtime-host/
+            .obj/wasm/occam-platform-links/
+            .obj/wasm/em-io-widths/
+            .obj/wasm/pascal-pointer-widths/
             .obj/wasm/a68-host/
             .obj/wasm/a68-runtime/
             .obj/wasm/em-ass-empty/

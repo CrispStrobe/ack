@@ -109,9 +109,17 @@ jobs:
     - name: Execute installed Algol programs and retain explicit link-only routes
       run: >-
         python3 scripts/test-a68-runtime.py --staging .obj/staging
-        --target linux386 --target linux68k --target linuxppc
+        --target linux386 --target linux68k --target linuxmips --target linuxppc --target em44
         --link-target osx386 --link-target osxppc --link-target msdos386
         --output .obj/a68-runtime
+    - name: Check installed Darwin and Minix Occam links
+      run: >-
+        python3 scripts/test-occam-platform-links.py --staging .obj/staging
+        --installed-only --output .obj/occam-platform-links
+    - name: Check full EM C I/O and Pascal pointer widths
+      run: |
+        python3 scripts/test-em-io-widths.py --staging .obj/staging --runner .obj/staging/lib/ack/em_int --target em22 --target em44 --output .obj/em-io-widths
+        python3 scripts/test-pascal-pointer-widths.py --staging .obj/staging --runner .obj/staging/lib/ack/em_int --target em22 --target em44 --output .obj/pascal-pointer-widths
     - name: Preserve empty EM initializers and malformed-label rejection
       run: >-
         python3 scripts/test-em-ass-empty.py
@@ -138,6 +146,9 @@ jobs:
           .obj/i386-frame/
           .obj/occam-runtime/
           .obj/a68-runtime/
+          .obj/occam-platform-links/
+          .obj/em-io-widths/
+          .obj/pascal-pointer-widths/
           .obj/em-ass-empty/
         if-no-files-found: warn
     - name: z80bench and emvm parity (ACK, SDCC, em22 on the host and on an STC12)

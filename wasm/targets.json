@@ -54,7 +54,8 @@
         "modula2",
         "basic",
         "fortran",
-        "occam"
+        "occam",
+        "algol68"
       ],
       "extension": ".out",
       "optimization": [
@@ -63,9 +64,6 @@
       ],
       "maxArtifactBytes": 16777216,
       "runner": null,
-      "unsupportedLanguages": {
-        "algol68": "The compiler image works on EM44; the Algol target runtime still needs a stack-compatible initial frame."
-      },
       "note": "Compile to a full checked EM load image. Occam channels, files and terminal behavior use the full interpreter; the compact EMVM and editor CP/M Run action are separate routes."
     },
     "emvm": {
@@ -137,7 +135,8 @@
         "modula2",
         "basic",
         "fortran",
-        "occam"
+        "occam",
+        "algol68"
       ],
       "extension": ".exe",
       "optimization": [
@@ -146,10 +145,7 @@
       ],
       "maxArtifactBytes": 16777216,
       "runner": null,
-      "note": "Occam includes the restored parallel-process, channel and Linux console runtime.",
-      "unsupportedLanguages": {
-        "algol68": "The MIPS runtime is being restored with independently checked aggregate, BSS and HOL backend handling."
-      }
+      "note": "Occam includes the restored parallel-process, channel and Linux console runtime."
     },
     "linuxppc": {
       "label": "Linux PowerPC",
@@ -203,7 +199,8 @@
         "pascal",
         "modula2",
         "basic",
-        "fortran"
+        "fortran",
+        "occam"
       ],
       "extension": ".out",
       "optimization": [
@@ -213,9 +210,9 @@
       "maxArtifactBytes": 16777216,
       "runner": null,
       "unsupportedLanguages": {
-        "occam": "The coroutine and OS/monitor adapter is qualified on the four Linux targets and full EM22/EM44 interpreters; this platform adapter has not been restored and checked.",
         "algol68": "The 2-byte-word/4-byte-pointer Algol compiler and initialization images need a separate model-specific bootstrap."
-      }
+      },
+      "note": "Restored historical-language routes have complete target links; target OS execution is not qualified by the current emulator gates."
     },
     "msdos386": {
       "label": "DOS i386",
@@ -268,6 +265,7 @@
         "modula2",
         "basic",
         "fortran",
+        "occam",
         "algol68"
       ],
       "extension": ".exe",
@@ -277,10 +275,7 @@
       ],
       "maxArtifactBytes": 16777216,
       "runner": null,
-      "unsupportedLanguages": {
-        "occam": "The coroutine and OS/monitor adapter is qualified on the four Linux targets and full EM22/EM44 interpreters; this platform adapter has not been restored and checked."
-      },
-      "note": "Algol 68 has compile/link and native/hosted byte-comparison scope; target-OS execution is not qualified."
+      "note": "Restored historical-language routes have complete target links; target OS execution is not qualified by the current emulator gates."
     },
     "osxppc": {
       "label": "Mac OS X PowerPC",
@@ -290,6 +285,7 @@
         "modula2",
         "basic",
         "fortran",
+        "occam",
         "algol68"
       ],
       "extension": ".exe",
@@ -299,10 +295,7 @@
       ],
       "maxArtifactBytes": 16777216,
       "runner": null,
-      "unsupportedLanguages": {
-        "occam": "The coroutine and OS/monitor adapter is qualified on the four Linux targets and full EM22/EM44 interpreters; this platform adapter has not been restored and checked."
-      },
-      "note": "Algol 68 has compile/link and native/hosted byte-comparison scope; target-OS execution is not qualified."
+      "note": "Restored historical-language routes have complete target links; target OS execution is not qualified by the current emulator gates."
     },
     "pc86": {
       "label": "IBM PC 8086 boot image",

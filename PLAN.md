@@ -13,12 +13,12 @@ use across every feasible maintained language/platform pair.** The
 [language and runtime restoration](doc/WASM-RESTORATION-2026-11-30.md)
 continues the [all-target package](doc/WASM-TARGETS-2026-11-30.md), restores
 VideoCore Pascal/Modula-2 helpers, qualifies integer profiles on the two small
-STC parts, adds Fortran on every maintained target and Occam on four Linux targets and full EM22/EM44.
+STC parts, adds Fortran on every maintained target and Occam on four Linux targets, full EM22/EM44, Darwin and MINIX68k.
 The full checked EM interpreter and real Algol 68 frontend now execute on native
-and Wasm hosts. Algol's normal source build and six target links are integrated,
-with actual installed-program execution on Linux i386, m68k and PowerPC.
+and Wasm hosts. Algol's normal source build and eight target routes are integrated,
+with actual installed-program execution on all four Linux CPUs and full EM44.
 The candidate catalog contains
-122 pairs across 22 platforms at `-O0`/`-O1`; its 488-cell native/hosted matrix and combined CI are
+127 pairs across 22 platforms at `-O0`/`-O1`; its 508-cell native/hosted matrix and combined CI are
 being qualified in [PR #68](https://github.com/CrispStrobe/ack/pull/68).
 Historical receipts below retain their exact source boundaries.
 
@@ -640,8 +640,8 @@ bounded and cancellable; required CI passes before integration.
   controls; complete applicable native CI before guarded integration.
 
 The [restoration report](doc/WASM-RESTORATION-2026-11-30.md) extends the
-original 78-pair matrix to 122 pairs: C, Pascal, Modula-2, BASIC and Fortran
-on all 22 targets, Occam on four Linux targets and full EM22/EM44, and Algol 68S on six 4/4 targets.
+original 78-pair matrix to 127 pairs: C, Pascal, Modula-2, BASIC and Fortran
+on all 22 targets, Occam on four Linux targets, full EM22/EM44, Darwin and MINIX68k, and Algol 68S on eight 4/4 targets.
 The new EM44 destination uses the full checked interpreter for separate runtime gates.
 VideoCore helper repairs,
 small-board integer profiles and the historical frontend/runtime restorations

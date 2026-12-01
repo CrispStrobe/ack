@@ -4,9 +4,10 @@
 
 Run the existing ACK compiler inside an application or browser through a
 JavaScript API and dedicated compiler worker. The current candidate packages
-**122 language/platform pairs**: C, Pascal, Modula-2, ACK BASIC and Fortran on
-all 22 configured platforms, Occam on all four Linux targets and full EM22/EM44, and Algol 68S
-on Linux i386/m68k/PowerPC, Darwin i386/PowerPC and DOS/386. The
+**127 language/platform pairs**: C, Pascal, Modula-2, ACK BASIC and Fortran on
+all 22 configured platforms; Occam on four Linux targets, full EM22/EM44,
+Darwin i386/PowerPC and MINIX68k; and Algol 68S on four Linux targets, full EM44,
+Darwin i386/PowerPC and DOS/386. The
 [restoration report](WASM-RESTORATION-2026-11-30.md) records exact qualification
 status and the [catalog](../wasm/targets.json) records per-language profiles.
 The earlier [target expansion](WASM-TARGETS-2026-11-30.md) and CP/M receipts
@@ -37,7 +38,7 @@ arbitrary formatted I/O or floating-point programs fit.
 
 Algol uses the real compiler image produced by the maintained EM44 bootstrap.
 The package includes that image and its matching initialization data. Requests
-use `language: 'algol68'` with `.8` or `.a68` source files. Linux i386/m68k/PowerPC
+use `language: 'algol68'` with `.8` or `.a68` source files. All four Linux targets and full EM44
 have installed-program execution controls; Darwin and DOS routes retain
 compile/link and byte-comparison scope until an OS runner is qualified.
 
