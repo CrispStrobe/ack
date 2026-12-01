@@ -236,8 +236,13 @@ The main route. Split into small, separately reviewable steps.
   register use, calling convention, frame layout in xdata, which registers
   the runtime reserves, choice of `ncg` vs `mcg`. DoD: reviewed doc; no code.
   Written 2026-11-30 (`ncg`; EM stack and data in xdata; return addresses
-  on the hardware stack; SFRs through a reserved xdata window); awaiting
-  review.
+  on the hardware stack; SFRs through a reserved xdata window). **Done**
+  2026-12-01: reviewed against the implementation and brought up to date
+  -- the direct translator and register-allocating path instead of
+  `ncg`, return values in `.fra`, the file-local register conventions,
+  held stack items, the per-platform stack limits (`.stacktop`,
+  `.isrtop`, `.minstack`, `.stkgap`), RELO8051A, the SETB/CLRB/GETB bit
+  convention, the startup check and exit status.
 - **M3.2 Assembler** `mach/i51/as`: full 8051 instruction set, relocations for
   `AJMP/ACALL` 11-bit, `LJMP/LCALL`, relative branches, bit addresses.
   DoD: round-trip test — every opcode assembled and compared byte-for-byte
