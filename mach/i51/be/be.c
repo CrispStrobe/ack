@@ -823,6 +823,28 @@ static void data_item(struct e_instr* p)
 	}
 }
 
+/* Interrupt handlers (mach/i51/README, section 7): a procedure with one
+ * of these names gets the vector stub (.vec_<name>) the platform's
+ * vector jumps to; libem's default one just returns. */
+static const char* isr_names[] = {
+	"isr_int0", "isr_timer0", "isr_int1", "isr_timer1", "isr_uart",
+	"isr_adc", "isr_lvd", "isr_pca", "isr_uart2", "isr_spi",
+	"isr_int2", "isr_int3", "isr_timer2", NULL
+};
+
+static void isr_stub(const char* name)
+{
+	int i;
+	for (i = 0; isr_names[i]; i++)
+		if (!strcmp(name, isr_names[i]))
+		{
+			printf(".define .vec_%s\n.vec_%s:\n\tpush 0xd0\n\tpush 0xe0\n"
+			       "\tpush 0x82\n\tpush 0x83\n\tlcall .isave\n\tlcall _%s\n"
+			       "\tljmp .irestore\n", name, name, name);
+			return;
+		}
+}
+
 static void pseudo(struct e_instr* p)
 {
 	switch (p->em_opcode)
@@ -858,6 +880,7 @@ static void pseudo(struct e_instr* p)
 		case ps_pro:
 			procno++;
 			section(0);
+			isr_stub(p->em_pnam);
 			printf("_%s:\n", p->em_pnam);
 			hasnloc = p->em_nlocals != -1;
 			if (leaf)
@@ -1008,6 +1031,7 @@ struct proc {
 	arith nlocals;
 	int leaf, regarg;
 	arith leafn, leafa;
+	int light; /* no frame, register arguments (ra.h) */
 };
 static struct proc* procs;
 static size_t nprocs;
@@ -1059,6 +1083,7 @@ static void analyse(void)
 			procs[nprocs].leafn = leafn;
 			procs[nprocs].leafa = leafa;
 			procs[nprocs].regarg = 0;
+			procs[nprocs].light = 0;
 			nprocs++;
 		}
 		else if ((p->em_type == EM_MNEM || p->em_type == EM_PSEU)
@@ -1116,10 +1141,13 @@ static void analyse(void)
 	free(calls);
 }
 
+#include "ra.h" /* the second code path */
+
 static void emit_all(void)
 {
 	size_t i, k = 0;
 
+	ra_analyse();
 	for (i = 0; i < nbody; i++)
 	{
 		if (k < nprocs && i == procs[k].from)
@@ -1128,6 +1156,14 @@ static void emit_all(void)
 			leafn = procs[k].leafn;
 			leafa = procs[k].leafa;
 			regarg = procs[k].regarg;
+			if (ra_ok(k))
+			{
+				ra_emit(k);
+				i = procs[k].to - 1;
+				leaf = regarg = 0;
+				k++;
+				continue;
+			}
 		}
 		EM_holsize = bodyhol[i];
 		dispatch(&body[i]);

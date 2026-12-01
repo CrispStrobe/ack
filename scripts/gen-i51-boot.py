@@ -70,7 +70,6 @@ def main():
         if v["number"] != n or v["address"] != 3 + 8 * n:
             raise SystemExit(f"unexpected vector {v}")
     # A vector the part lacks (v["present"] false) returns at once.
-    live = [v for v in vectors if v.get("present", True)]
 
     L = ["#",
          f"! Startup for the {part} ({mem}). See mach/i51/README.",
@@ -101,17 +100,16 @@ def main():
             L.append(f"\treti\t\t\t! {n}: none on this part ({v['source']})")
             L.append("\t.space 2")
         else:
-            L.append(f"\tljmp .isr{n}\t\t! {n}: {handler(v['source'])} ({v['source']})")
+            L.append(f"\tljmp .vec_{handler(v['source'])}\t! {n}: {v['source']}")
         if n < len(vectors) - 1:
             L.append("\t.space 5")
     L += ["",
-          "! Stubs: save what the handler's code can change, call the C function",
-          "! (mach/i51/libem supplies an empty one for any not defined), restore."]
-    for n, v in enumerate(vectors):
-        if v not in live:
-            continue
-        L += [f".isr{n}:", "\tpush PSW", "\tpush ACC", "\tpush DPL", "\tpush DPH",
-              "\tlcall .isave", f"\tlcall _{handler(v['source'])}", "\tljmp .irestore"]
+          "! A vector jumps to .vec_<handler>. mach/i51/be emits it, a stub that",
+          "! saves the machine (.isave), calls the C function and restores",
+          "! (.irestore), with each handler it compiles; mach/i51/libem supplies",
+          "! .vec_<handler>: reti for any not defined, so a program without",
+          "! handlers links none of that. A handler written in assembly must",
+          "! define its .vec_ label itself."]
     L += ["", "! The console: UART1 at 9600 baud from 11.0592 MHz.", ".uart:"]
     L += UART.get(plat, UART_T1) + ["\tsetb TI", "\tret"]
     L += ["",

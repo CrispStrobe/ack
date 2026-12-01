@@ -1,0 +1,2228 @@
+/*
+ * i51 back end, second code path (doc/I51-REGALLOC.md): a procedure is
+ * translated as a unit with a compile-time model of the EM evaluation
+ * stack, so that expression temporaries live in registers and the 8051
+ * code for 16-bit moves, arithmetic, logic, compares and branches, loads
+ * and stores is emitted inline. Included by be.c (a header only so that
+ * the build compiles it as part of be.c).
+ *
+ * The model (the "virtual stack") holds the top items of the EM stack;
+ * everything below it is on the real EM stack in xdata. An item is
+ *
+ *   VC  a constant;
+ *   VS  an address constant (a data label + offset);
+ *   VR  a value in a register pair: R2:R3, R4:R5, R0:R1 or R6:R7;
+ *   VL  a variable that is read lazily: a 2-byte local in idata.
+ *
+ * An operation takes its operands from the model and leaves its result
+ * there; when the model is short, items are popped from the real stack.
+ * At labels, branches and calls the model is flushed (pushed onto the
+ * real stack), so control flow merges with everything in memory, as in
+ * the first path. An instruction this path does not translate flushes
+ * the model and is emitted by the first path (mnem1), which keeps the
+ * whole of EM working; see ra_mnem.
+ *
+ * Variables (I51-REGALLOC R3): a local or argument of a procedure that
+ * calls nothing lives at a fixed idata address (LEAF block, as in the
+ * first path, or the variable pool); others live in the EM frame.
+ *
+ * Registers: the runtime routines this path calls, and what they change,
+ * are listed in mach/i51/libem/CLOBBERS. Before a call into the runtime
+ * the model is flushed except for the operands, which are placed where
+ * the routine wants them, so no live value is lost.
+ */
+
+#define VC 0
+#define VS 1
+#define VR 2
+#define VL 3
+
+#define NPAIR 4
+static const int pairlo[NPAIR] = { 2, 4, 0, 6 }; /* R2:R3 R4:R5 R0:R1 R6:R7 */
+#define P23 0
+#define P45 1
+#define P01 2
+#define P67 3
+
+struct ve {
+	int k;
+	long v;      /* VC: value; VS: offset; VL: idata address */
+	int r;       /* VR: pair */
+	char s[120]; /* VS: the label */
+};
+
+#define MAXV 64
+static struct ve vs[MAXV];
+static int nv;
+static int ralab;        /* local labels .R<n> */
+static int ra_skip_asp;  /* drop the asp after a register-argument call */
+static int ra_result67;  /* and the lfr 2 after it finds R6:R7 */
+static int ra_dead;      /* after an unconditional transfer */
+static int ra_after_call; /* the asp after a call drops memory only */
+static int light;        /* the procedure being emitted is light (R4) */
+static void light_epilogue(void);
+
+static char* rn(int pair, int byte)
+{
+	static char buf[4][8];
+	static int i;
+	i = (i + 1) & 3;
+	sprintf(buf[i], "r%d", pairlo[pair] + byte);
+	return buf[i];
+}
+
+/* Source operand of byte i, as A's operand (mov a,X; add a,X ...). */
+static char* bsrc(struct ve* e, int i)
+{
+	static char buf[4][140];
+	static int j;
+	j = (j + 1) & 3;
+	switch (e->k)
+	{
+		case VC: sprintf(buf[j], "#%d", (int)((e->v >> (8 * i)) & 0xff)); break;
+		case VR: sprintf(buf[j], "r%d", pairlo[e->r] + i); break;
+		case VL: sprintf(buf[j], "0x%02x", (int)e->v + i); break;
+		default: fatal("ra: bad operand", NULL);
+	}
+	return buf[j];
+}
+
+/* The same as a direct address where a register is meant (cjne a,dir). */
+static char* dsrc(struct ve* e, int i)
+{
+	static char buf[2][16];
+	static int j;
+	if (e->k != VR)
+		return bsrc(e, i);
+	j = (j + 1) & 1;
+	sprintf(buf[j], "0x%02x", pairlo[e->r] + i);
+	return buf[j];
+}
+
+static int pair_busy(int r)
+{
+	int i;
+	for (i = 0; i < nv; i++)
+		if (vs[i].k == VR && vs[i].r == r)
+			return 1;
+	return 0;
+}
+
+static void push_entry(struct ve* e);
+
+/* Push the model's items 0 .. n-1 onto the real stack. */
+static void flush_n(int n)
+{
+	int i;
+	if (n <= 0)
+		return;
+	for (i = 0; i < n; i++)
+	{
+		push_entry(&vs[i]);
+		vs[i].k = -1; /* gone, so its pair counts as free */
+	}
+	memmove(&vs[0], &vs[n], (nv - n) * sizeof(vs[0]));
+	nv -= n;
+}
+
+/* Everything except the top k items. */
+static void flush_below(int k)
+{
+	flush_n(nv - k);
+}
+
+static void ra_flush(void)
+{
+	flush_n(nv);
+}
+
+static int alloc_pair(void)
+{
+	int r, i;
+	for (;;)
+	{
+		for (r = 0; r < NPAIR; r++)
+			if (!pair_busy(r))
+				return r;
+		/* all taken: spill the lowest register item (and those below) */
+		for (i = 0; i < nv; i++)
+			if (vs[i].k == VR)
+				break;
+		flush_n(i + 1);
+	}
+}
+
+static void dptr_sym(struct ve* e)
+{
+	if (e->v > 0)
+		printf("\tmov dptr,#%s+%ld\n", e->s, e->v);
+	else if (e->v < 0)
+		printf("\tmov dptr,#%s-%ld\n", e->s, -e->v);
+	else
+		printf("\tmov dptr,#%s\n", e->s);
+}
+
+static void push_entry(struct ve* e)
+{
+	switch (e->k)
+	{
+		case VC:
+		case VS:
+			if (!pair_busy(P67))
+			{
+				if (e->k == VC)
+					printf("\tmov dptr,#%ld\n", e->v & 0xffff);
+				else
+					dptr_sym(e);
+				printf("\tlcall .pushd\n");
+			}
+			else if (e->k == VC)
+				printf("\tmov a,#%d\n\tmov 0xf0,#%d\n\tlcall .pushab\n",
+				    (int)(e->v & 0xff), (int)((e->v >> 8) & 0xff));
+			else
+			{
+				dptr_sym(e);
+				printf("\tmov a,0x82\n\tmov 0xf0,0x83\n\tlcall .pushab\n");
+			}
+			break;
+		case VR:
+			if (e->r == P67)
+				printf("\tlcall .push16\n");
+			else
+				printf("\tmov a,%s\n\tmov 0xf0,%s\n\tlcall .pushab\n", rn(e->r, 0), rn(e->r, 1));
+			break;
+		case VL:
+			printf("\tmov a,0x%02x\n\tmov 0xf0,0x%02x\n\tlcall .pushab\n", (int)e->v, (int)e->v + 1);
+			break;
+	}
+}
+
+/* Make sure the model holds at least n items, popping from memory. */
+static void need(int n)
+{
+	while (nv < n)
+	{
+		int r = pair_busy(P67) ? alloc_pair() : P67;
+		if (r == P67)
+			printf("\tlcall .pop16\n");
+		else
+			printf("\tlcall .popab\n\tmov %s,a\n\tmov %s,0xf0\n", rn(r, 0), rn(r, 1));
+		memmove(&vs[1], &vs[0], nv * sizeof(vs[0]));
+		nv++;
+		vs[0].k = VR;
+		vs[0].r = r;
+	}
+}
+
+static void push_vc(long v)
+{
+	if (nv == MAXV)
+		flush_n(1);
+	vs[nv].k = VC;
+	vs[nv].v = v & 0xffff;
+	nv++;
+}
+
+static void push_vr(int r)
+{
+	if (nv == MAXV)
+		flush_n(1);
+	vs[nv].k = VR;
+	vs[nv].r = r;
+	nv++;
+}
+
+static void push_vl(int addr)
+{
+	if (nv == MAXV)
+		flush_n(1);
+	vs[nv].k = VL;
+	vs[nv].v = addr;
+	nv++;
+}
+
+/* The same, emitting the load (kept apart for clarity). */
+static void load_into(struct ve* src, int r)
+{
+	switch (src->k)
+	{
+		case VC:
+			printf("\tmov %s,#%d\n\tmov %s,#%d\n", rn(r, 0), (int)(src->v & 0xff),
+			    rn(r, 1), (int)((src->v >> 8) & 0xff));
+			break;
+		case VS:
+			dptr_sym(src);
+			printf("\tmov %s,0x82\n\tmov %s,0x83\n", rn(r, 0), rn(r, 1));
+			break;
+		case VL:
+			printf("\tmov %s,0x%02x\n\tmov %s,0x%02x\n", rn(r, 0), (int)src->v, rn(r, 1), (int)src->v + 1);
+			break;
+		case VR:
+			if (src->r != r)
+				printf("\tmov a,%s\n\tmov %s,a\n\tmov a,%s\n\tmov %s,a\n",
+				    rn(src->r, 0), rn(r, 0), rn(src->r, 1), rn(r, 1));
+			break;
+	}
+}
+
+/* Item i into a register pair; returns its index (a spill moves it), or
+ * -1 if there was no pair and the item went to memory with those below. */
+static int materialize(int i)
+{
+	int r, low;
+	if (vs[i].k == VR)
+		return i;
+	for (r = 0; r < NPAIR; r++)
+		if (!pair_busy(r))
+			break;
+	if (r == NPAIR)
+	{
+		for (low = 0; low < nv; low++)
+			if (vs[low].k == VR)
+				break;
+		if (low > i)
+		{
+			flush_n(i + 1);
+			return -1;
+		}
+		flush_n(low + 1);
+		i -= low + 1;
+		r = alloc_pair();
+	}
+	load_into(&vs[i], r);
+	vs[i].k = VR;
+	vs[i].r = r;
+	return i;
+}
+
+static int must_reg(int i)
+{
+	i = materialize(i);
+	if (i < 0)
+		fatal("ra: operand spilled", NULL);
+	return i;
+}
+
+/* A VS operand cannot be used byte-wise: into a register. */
+static void simple(int i)
+{
+	if (vs[i].k == VS)
+		must_reg(i);
+}
+
+/* Lazy reads of the idata variable at addr must be done before it changes. */
+static void before_write_var(int addr)
+{
+	int i;
+	for (i = 0; i < nv; i++)
+		if (vs[i].k == VL && vs[i].v > addr - 2 && vs[i].v < addr + 2)
+		{
+			if (materialize(i) < 0)
+				i = -1; /* went to memory: look again from the bottom */
+		}
+}
+
+/* Move item i into pair r (freeing r first if another item has it). */
+static void ra_place(int i, int r)
+{
+	int j;
+	if (vs[i].k == VR && vs[i].r == r)
+		return;
+	for (j = 0; j < nv; j++)
+		if (j != i && vs[j].k == VR && vs[j].r == r)
+			break;
+	if (j < nv)
+	{
+		if (vs[i].k == VR)
+		{
+			/* swap the two pairs */
+			int q = vs[i].r;
+			printf("\tmov a,%s\n\txch a,%s\n\tmov %s,a\n", rn(r, 0), rn(q, 0), rn(r, 0));
+			printf("\tmov a,%s\n\txch a,%s\n\tmov %s,a\n", rn(r, 1), rn(q, 1), rn(r, 1));
+			vs[j].r = q;
+			vs[i].r = r;
+			return;
+		}
+		else
+		{
+			int q;
+			for (q = 0; q < NPAIR; q++)
+				if (q != r && !pair_busy(q))
+					break;
+			if (q == NPAIR)
+				fatal("ra: no pair to move to", NULL);
+			load_into(&vs[j], q);
+			vs[j].r = q;
+		}
+	}
+	load_into(&vs[i], r);
+	vs[i].k = VR;
+	vs[i].r = r;
+}
+
+static void pop_n(int n)
+{
+	nv -= n;
+}
+
+/* A destination pair for a result computed from item i (reused when it
+ * is a register), not clobbering item keep (-1 for none). */
+static int dest_for(int i)
+{
+	if (vs[i].k == VR)
+		return vs[i].r;
+	return -1;
+}
+
+/* ------------------------------------------------------------------ */
+
+#define LEAFADDR(n) (LEAF + (int)((n) + leafn))
+
+/*
+ * The variable pool (I51-REGALLOC R4): a procedure with a frame keeps up
+ * to POOLN 2-byte locals and arguments (the front end's register
+ * candidates, mes 3, whose every access is a 2-byte lol/stl/inl/del/zrl
+ * at their offset) in idata POOL.., callee-saved: the prologue saves the
+ * slots it uses into extra frame words and every return restores them.
+ * A procedure with a non-local goto target (mes 11: setjmp, Pascal goto)
+ * may be returned to after callees were abandoned without restoring, so
+ * it saves and restores the whole pool and keeps no variable there; so
+ * does a caller of topsave/topload (coroutines), which can return into
+ * another chain of procedures.
+ */
+#define POOL 0x40
+#define POOLN 8
+static int pool_n;              /* variables in the pool */
+static arith pool_off[POOLN];   /* their EM offsets, slot j at POOL+2j */
+static int pool_save;           /* slots saved by the prologue */
+static arith pool_base;         /* EM offset of the save area */
+
+static int var_home(arith n)
+{
+	int j;
+	if (leaf)
+		return LEAFADDR(n);
+	for (j = 0; j < pool_n; j++)
+		if (pool_off[j] == n)
+			return POOL + 2 * j;
+	return -1;
+}
+
+/* Choose the pool variables of procs[k] (not a leaf). */
+static void pool_plan(struct proc* f)
+{
+	size_t i;
+	int gto = 0, banned = 0, nc = 0, j, m;
+	struct { arith off; long count; } cand[64];
+
+	pool_n = pool_save = 0;
+	for (i = f->from; i < f->to; i++)
+	{
+		struct e_instr* p = &body[i];
+		if (p->em_type == EM_STARTMES && p->em_cst == 11)
+			gto = 1;
+		if (p->em_type == EM_STARTMES && p->em_cst == 3)
+		{
+			arith a[5];
+			int na = 0;
+			while (i + 1 < f->to && body[i + 1].em_type == EM_MESARG)
+			{
+				i++;
+				if (na < 5)
+					a[na] = body[i].em_argtype == cst_ptyp ? body[i].em_cst : -99999;
+				na++;
+			}
+			if (na >= 2 && a[1] == 2 && a[0] != -99999 && nc < 64)
+			{
+				cand[nc].off = a[0];
+				cand[nc].count = na >= 4 ? (long)a[3] : 1; /* mes 3,off,size,type,count */
+				nc++;
+			}
+			continue;
+		}
+		if (p->em_type != EM_MNEM)
+			continue;
+		/* coroutine switches (Modula-2's SYSTEM) resume another chain of
+		 * procedures: like a non-local goto */
+		if (p->em_opcode == op_cal && (!strcmp(p->em_pnam, "topsave")
+		    || !strcmp(p->em_pnam, "topload")))
+			gto = 1;
+		switch (p->em_opcode)
+		{
+			case op_lxl: case op_lxa: case op_lor: case op_str: case op_gto:
+			case op_lpb: case op_dch: case op_rtt:
+				banned = 1;
+				break;
+		}
+	}
+	if (gto)
+	{
+		pool_save = POOLN;
+		return;
+	}
+	if (banned)
+		return;
+	/* every frame access must be a 2-byte one at the candidate's offset */
+	for (i = f->from; i < f->to; i++)
+	{
+		struct e_instr* p = &body[i];
+		arith o, sz;
+		if (p->em_type != EM_MNEM || p->em_argtype != cst_ptyp)
+			continue;
+		switch (p->em_opcode)
+		{
+			case op_lol: case op_stl: case op_inl: case op_del: case op_zrl:
+				sz = 0; break; /* exact 2-byte access */
+			case op_lal: sz = 2; break;
+			case op_lil: case op_sil: sz = 2; break;
+			case op_ldl: case op_sdl: sz = 4; break;
+			default: continue;
+		}
+		o = p->em_cst;
+		for (j = 0; j < nc; j++)
+		{
+			if (sz == 0)
+			{
+				if (o != cand[j].off && o > cand[j].off - 2 && o < cand[j].off + 2)
+					cand[j].off = -99999; /* overlapping, not the same */
+			}
+			else if (o > cand[j].off - sz && o < cand[j].off + 2)
+				cand[j].off = -99999;
+			else if (p->em_opcode == op_lal)
+				; /* another object's address */
+		}
+	}
+	/* the most used first; a slot costs a save and a restore per call
+	 * (and a load for an argument), so rarely used variables stay */
+	for (m = 0; m < POOLN; m++)
+	{
+		int best = -1;
+		for (j = 0; j < nc; j++)
+			if (cand[j].off != -99999 && cand[j].count >= (cand[j].off >= 0 ? 5 : 3)
+			    && (best < 0 || cand[j].count > cand[best].count))
+				best = j;
+		if (best < 0)
+			break;
+		pool_off[pool_n++] = cand[best].off;
+		cand[best].off = -99999;
+	}
+	pool_save = pool_n;
+}
+
+static void pool_prologue(struct proc* f, struct e_instr* p)
+{
+	int j;
+	arith nl = f->nlocals;
+	procno++;
+	section(0);
+	isr_stub(p->em_pnam);
+	printf("_%s:\n", p->em_pnam);
+	hasnloc = 1;
+	pool_base = -(nl + 2 * pool_save);
+	dptr_cst(nl + 2 * pool_save);
+	call(".pro");
+	if (pool_save)
+	{
+		printf("\tmov dptr,#%d\n\tlcall .lbadd\n", frame(pool_base) & 0xffff);
+		for (j = 0; j < pool_save; j++)
+			printf("\tmov a,0x%02x\n\tmovx @dptr,a\n\tinc dptr\n"
+			       "\tmov a,0x%02x\n\tmovx @dptr,a\n%s",
+			    POOL + 2 * j, POOL + 2 * j + 1, j + 1 < pool_save ? "\tinc dptr\n" : "");
+	}
+	for (j = 0; j < pool_n; j++)
+		if (pool_off[j] >= 0) /* an argument: into its home */
+			printf("\tmov dptr,#%d\n\tlcall .lbadd\n\tmovx a,@dptr\n\tmov 0x%02x,a\n"
+			       "\tinc dptr\n\tmovx a,@dptr\n\tmov 0x%02x,a\n",
+			    frame(pool_off[j]) & 0xffff, POOL + 2 * j, POOL + 2 * j + 1);
+}
+
+static void pool_restore(void)
+{
+	int j;
+	if (!pool_save)
+		return;
+	printf("\tmov dptr,#%d\n\tlcall .lbadd\n", frame(pool_base) & 0xffff);
+	for (j = 0; j < pool_save; j++)
+		printf("\tmovx a,@dptr\n\tmov 0x%02x,a\n\tinc dptr\n"
+		       "\tmovx a,@dptr\n\tmov 0x%02x,a\n%s",
+		    POOL + 2 * j, POOL + 2 * j + 1, j + 1 < pool_save ? "\tinc dptr\n" : "");
+}
+
+static int frame_offset(arith n)
+{
+	return frame(n);
+}
+
+/* DPTR := LB + frame offset of EM local n. */
+static void dptr_local(arith n)
+{
+	printf("\tmov dptr,#%d\n\tlcall .lbadd\n", frame_offset(n) & 0xffff);
+}
+
+static void emit_sym_text(struct e_instr* p, char* buf, size_t sz, long* off)
+{
+	*off = 0;
+	switch (p->em_argtype)
+	{
+		case nof_ptyp:
+			snprintf(buf, sz, ".D%ld", (long)p->em_dlb);
+			*off = (long)p->em_off;
+			break;
+		case sof_ptyp:
+			snprintf(buf, sz, "_%s", p->em_dnam);
+			*off = (long)p->em_off;
+			break;
+		case pro_ptyp:
+			snprintf(buf, sz, "_%s", p->em_pnam);
+			break;
+		case ilb_ptyp:
+			snprintf(buf, sz, ".I%d_%ld", procno, (long)p->em_ilb);
+			break;
+		default:
+			fatal("ra: unexpected operand", NULL);
+	}
+}
+
+/* Point DPTR at the address in item i (consumed by the caller). */
+static void set_dptr(int i)
+{
+	struct ve* e = &vs[i];
+	switch (e->k)
+	{
+		case VC: printf("\tmov dptr,#%ld\n", e->v & 0xffff); break;
+		case VS: dptr_sym(e); break;
+		case VR: printf("\tmov 0x82,%s\n\tmov 0x83,%s\n", rn(e->r, 0), rn(e->r, 1)); break;
+		case VL: printf("\tmov 0x82,0x%02x\n\tmov 0x83,0x%02x\n", (int)e->v, (int)e->v + 1); break;
+	}
+}
+
+/* A pointer (not a constant) in the SFR window traps (README, section 7). */
+static void window_check(int i)
+{
+	if (vs[i].k == VC || vs[i].k == VS)
+		return;
+	ralab++;
+	printf("\tmov a,0x83\n\tcjne a,#0xff,.R%d\n\tlcall .dptrwin\n.R%d:\n", ralab, ralab);
+}
+
+/* Binary operation on the top two items, result replacing them. */
+enum { B_ADD, B_SUB, B_AND, B_OR, B_XOR };
+
+static void ra_binop(int op)
+{
+	struct ve *a, *b, src;
+	int d, i, fresh;
+
+	need(2);
+	a = &vs[nv - 2];
+	b = &vs[nv - 1];
+	if (a->k == VC && b->k == VC)
+	{
+		long x = a->v, y = b->v, z = 0;
+		switch (op)
+		{
+			case B_ADD: z = x + y; break;
+			case B_SUB: z = x - y; break;
+			case B_AND: z = x & y; break;
+			case B_OR: z = x | y; break;
+			case B_XOR: z = x ^ y; break;
+		}
+		pop_n(2);
+		push_vc(z);
+		return;
+	}
+	if (op == B_ADD && a->k == VS && b->k == VC)
+	{
+		a->v += b->v;
+		if (a->v & 0x8000)
+			a->v -= 0x10000; /* keep small negative offsets readable */
+		pop_n(1);
+		return;
+	}
+	if (op == B_ADD && b->k == VC && b->v == 0)
+	{
+		pop_n(1);
+		return;
+	}
+	/* commutative: the register operand on the left */
+	if (op != B_SUB && b->k == VR && a->k != VR)
+	{
+		struct ve t = *a;
+		*a = *b;
+		*b = t;
+	}
+	simple(nv - 1);
+	simple(nv - 2);
+	a = &vs[nv - 2];
+	b = &vs[nv - 1];
+	d = dest_for(nv - 2);
+	fresh = d < 0;
+	if (fresh)
+	{
+		/* a fresh pair for the result, computed from a where it is */
+		src = *a;
+		d = alloc_pair(); /* a spill only takes items below a */
+		a = &vs[nv - 2];
+		b = &vs[nv - 1];
+	}
+	else
+		src = *a;
+	if (op == B_SUB)
+		printf("\tclr c\n");
+	for (i = 0; i < 2; i++)
+	{
+		const char* ins;
+		/* constant byte shortcuts */
+		if (b->k == VC)
+		{
+			int c = (int)((b->v >> (8 * i)) & 0xff);
+			if (((op == B_OR || op == B_XOR) && c == 0) || (op == B_AND && c == 0xff))
+			{
+				if (fresh)
+					printf("\tmov %s,%s\n", rn(d, i), bsrc(&src, i));
+				continue;
+			}
+			if (op == B_AND && c == 0)
+			{
+				printf("\tmov %s,#0\n", rn(d, i));
+				continue;
+			}
+		}
+		switch (op)
+		{
+			case B_ADD: ins = i ? "addc" : "add"; break;
+			case B_SUB: ins = "subb"; break;
+			case B_AND: ins = "anl"; break;
+			case B_OR: ins = "orl"; break;
+			default: ins = "xrl"; break;
+		}
+		printf("\tmov a,%s\n\t%s a,%s\n\tmov %s,a\n", bsrc(&src, i), ins, bsrc(b, i), rn(d, i));
+	}
+	pop_n(2);
+	push_vr(d);
+}
+
+/* Unary in place: the top item into a register of its own. */
+static int top_reg(void)
+{
+	need(1);
+	return vs[must_reg(nv - 1)].r;
+}
+
+static void ra_cmp_c(int sign, struct ve* a, struct ve* b)
+{
+	/* C := a < b */
+	if (!sign)
+	{
+		printf("\tclr c\n\tmov a,%s\n\tsubb a,%s\n\tmov a,%s\n\tsubb a,%s\n",
+		    bsrc(a, 0), bsrc(b, 0), bsrc(a, 1), bsrc(b, 1));
+		return;
+	}
+	if (b->k == VC)
+		printf("\tclr c\n\tmov a,%s\n\tsubb a,%s\n\tmov a,%s\n\txrl a,#0x80\n\tsubb a,#%d\n",
+		    bsrc(a, 0), bsrc(b, 0), bsrc(a, 1), (int)(((b->v >> 8) & 0xff) ^ 0x80));
+	else
+		printf("\tmov a,%s\n\txrl a,#0x80\n\tmov 0xf0,a\n"
+		       "\tclr c\n\tmov a,%s\n\tsubb a,%s\n\tmov a,%s\n\txrl a,#0x80\n\tsubb a,0xf0\n",
+		    bsrc(b, 1), bsrc(a, 0), bsrc(b, 0), bsrc(a, 1));
+}
+
+enum { C_EQ, C_NE, C_LT, C_LE, C_GT, C_GE };
+
+static void jump_to(const char* ins, struct e_instr* p)
+{
+	printf("\t%s ", ins);
+	put_ilb(p);
+	printf("\n");
+}
+
+/* Compare the top two items (a below b) and branch to p's label. */
+static void ra_cmpbr(int cond, int sign, struct e_instr* p)
+{
+	struct ve *a, *b;
+
+	need(2);
+	flush_below(2);
+	simple(nv - 1);
+	simple(nv - 2);
+	a = &vs[nv - 2];
+	b = &vs[nv - 1];
+	if (cond == C_GT || cond == C_LE)
+	{
+		struct ve* t = a;
+		a = b;
+		b = t;
+		cond = cond == C_GT ? C_LT : C_GE;
+	}
+	if (cond == C_EQ || cond == C_NE)
+	{
+		if (a->k == VC)
+		{
+			struct ve* t = a;
+			a = b;
+			b = t;
+		}
+		if (b->k == VC && b->v == 0)
+		{
+			printf("\tmov a,%s\n\torl a,%s\n", bsrc(a, 0), bsrc(a, 1));
+			jump_to(cond == C_EQ ? "jz" : "jnz", p);
+		}
+		else if (cond == C_NE)
+		{
+			printf("\tmov a,%s\n\tcjne a,%s,", bsrc(a, 0), dsrc(b, 0));
+			put_ilb(p);
+			printf("\n\tmov a,%s\n\tcjne a,%s,", bsrc(a, 1), dsrc(b, 1));
+			put_ilb(p);
+			printf("\n");
+		}
+		else
+		{
+			ralab++;
+			printf("\tmov a,%s\n\tcjne a,%s,.R%d\n", bsrc(a, 0), dsrc(b, 0), ralab);
+			printf("\tmov a,%s\n\tcjne a,%s,.R%d\n", bsrc(a, 1), dsrc(b, 1), ralab);
+			jump_to("sjmp", p);
+			printf(".R%d:\n", ralab);
+		}
+	}
+	else if (sign && b->k == VC && b->v == 0)
+	{
+		/* a < 0: the sign bit */
+		printf("\tmov a,%s\n", bsrc(a, 1));
+		jump_to(cond == C_LT ? "jb 0xe7," : "jnb 0xe7,", p);
+	}
+	else
+	{
+		ra_cmp_c(sign, a, b);
+		jump_to(cond == C_LT ? "jc" : "jnc", p);
+	}
+	pop_n(2);
+}
+
+/* Branch on the top item against zero. */
+static void ra_zbr(int cond, struct e_instr* p)
+{
+	struct ve* t;
+	need(1);
+	flush_below(1);
+	simple(nv - 1);
+	t = &vs[nv - 1];
+	if (t->k == VC)
+	{
+		int v = (int)(short)(t->v & 0xffff), go = 0;
+		switch (cond)
+		{
+			case C_EQ: go = v == 0; break;
+			case C_NE: go = v != 0; break;
+			case C_LT: go = v < 0; break;
+			case C_LE: go = v <= 0; break;
+			case C_GT: go = v > 0; break;
+			case C_GE: go = v >= 0; break;
+		}
+		pop_n(1);
+		if (go)
+			jump_to("sjmp", p);
+		return;
+	}
+	switch (cond)
+	{
+		case C_EQ:
+		case C_NE:
+			printf("\tmov a,%s\n\torl a,%s\n", bsrc(t, 0), bsrc(t, 1));
+			jump_to(cond == C_EQ ? "jz" : "jnz", p);
+			break;
+		case C_LT:
+		case C_GE:
+			printf("\tmov a,%s\n", bsrc(t, 1));
+			jump_to(cond == C_LT ? "jb 0xe7," : "jnb 0xe7,", p);
+			break;
+		case C_LE:
+			printf("\tmov a,%s\n", bsrc(t, 1));
+			jump_to("jb 0xe7,", p);
+			printf("\torl a,%s\n", bsrc(t, 0));
+			jump_to("jz", p);
+			break;
+		case C_GT:
+			ralab++;
+			printf("\tmov a,%s\n\tjb 0xe7,.R%d\n\torl a,%s\n", bsrc(t, 1), ralab, bsrc(t, 0));
+			jump_to("jnz", p);
+			printf(".R%d:\n", ralab);
+			break;
+	}
+	pop_n(1);
+}
+
+/* Set: the top two items compared, 1 or 0 in their place. */
+static void ra_cmpset(int cond, int sign)
+{
+	struct ve *a, *b;
+	int d;
+
+	need(2);
+	simple(nv - 1);
+	simple(nv - 2);
+	if (vs[nv - 2].k == VR)
+		d = vs[nv - 2].r;
+	else if (vs[nv - 1].k == VR)
+		d = vs[nv - 1].r;
+	else
+		d = alloc_pair(); /* a spill only takes items below the operands */
+	a = &vs[nv - 2];
+	b = &vs[nv - 1];
+	if (cond == C_EQ || cond == C_NE)
+	{
+		ralab++;
+		printf("\tmov a,%s\n\txrl a,%s\n\tjnz .R%d\n\tmov a,%s\n\txrl a,%s\n.R%d:\n"
+		       "\tadd a,#0xff\n",
+		    bsrc(a, 0), bsrc(b, 0), ralab, bsrc(a, 1), bsrc(b, 1), ralab);
+		if (cond == C_EQ)
+			printf("\tcpl c\n");
+	}
+	else
+	{
+		if (cond == C_GT || cond == C_LE)
+		{
+			struct ve* t = a;
+			a = b;
+			b = t;
+			cond = cond == C_GT ? C_LT : C_GE;
+		}
+		ra_cmp_c(sign, a, b);
+		if (cond == C_GE)
+			printf("\tcpl c\n");
+	}
+	printf("\tclr a\n\trlc a\n\tmov %s,a\n\tmov %s,#0\n", rn(d, 0), rn(d, 1));
+	pop_n(2);
+	push_vr(d);
+}
+
+/* A runtime routine taking a in R4:R5 and b in R6:R7, leaving the result
+ * in R6:R7 (the HIN/HIN2/HOUT convention of the first path). */
+static void ra_helper2(const char* name)
+{
+	need(2);
+	flush_below(2);
+	simple(nv - 1);
+	simple(nv - 2);
+	ra_place(nv - 1, P67);
+	ra_place(nv - 2, P45);
+	printf("\tsetb " HIN "\n\tsetb " HIN2 "\n\tsetb " HOUT "\n\tlcall %s\n", name);
+	pop_n(2);
+	push_vr(P67);
+}
+
+static void ra_mul(void)
+{
+	need(2);
+	if (vs[nv - 1].k == VC && vs[nv - 2].k == VC)
+	{
+		long z = vs[nv - 2].v * vs[nv - 1].v;
+		pop_n(2);
+		push_vc(z);
+		return;
+	}
+	flush_below(2);
+	simple(nv - 1);
+	simple(nv - 2);
+	ra_place(nv - 1, P23);
+	ra_place(nv - 2, P67);
+	printf("\tlcall .mul16\n");
+	pop_n(2);
+	push_vr(P67);
+}
+
+/* Shift of the item below by the constant on top; 0 if not done here. */
+static int ra_shift_const(int op)
+{
+	long c;
+	int d, k;
+
+	need(2);
+	if (vs[nv - 1].k != VC)
+		return 0;
+	c = vs[nv - 1].v;
+	if (c < 0 || c > 15 || (c > 3 && c < 8) || c > 11)
+		return 0;
+	pop_n(1);
+	if (c == 0)
+		return 1;
+	d = top_reg();
+	if (c >= 8)
+	{
+		if (op == op_sli)
+			printf("\tmov %s,0x%02x\n\tmov %s,#0\n", rn(d, 1), pairlo[d], rn(d, 0));
+		else if (op == op_sru)
+			printf("\tmov %s,0x%02x\n\tmov %s,#0\n", rn(d, 0), pairlo[d] + 1, rn(d, 1));
+		else
+			printf("\tmov a,%s\n\tmov %s,a\n\trlc a\n\tsubb a,0xe0\n\tmov %s,a\n",
+			    rn(d, 1), rn(d, 0), rn(d, 1));
+		for (k = 8; k < c; k++)
+		{
+			if (op == op_sli)
+				printf("\tmov a,%s\n\tadd a,0xe0\n\tmov %s,a\n", rn(d, 1), rn(d, 1));
+			else if (op == op_sru)
+				printf("\tclr c\n\tmov a,%s\n\trrc a\n\tmov %s,a\n", rn(d, 0), rn(d, 0));
+			else
+				printf("\tmov a,%s\n\tmov c,0xe7\n\trrc a\n\tmov %s,a\n", rn(d, 0), rn(d, 0));
+		}
+		return 1;
+	}
+	for (k = 0; k < c; k++)
+	{
+		if (op == op_sli)
+			printf("\tmov a,%s\n\tadd a,0xe0\n\tmov %s,a\n\tmov a,%s\n\trlc a\n\tmov %s,a\n",
+			    rn(d, 0), rn(d, 0), rn(d, 1), rn(d, 1));
+		else
+			printf("\tmov a,%s\n\t%s\n\trrc a\n\tmov %s,a\n\tmov a,%s\n\trrc a\n\tmov %s,a\n",
+			    rn(d, 1), op == op_sru ? "clr c" : "mov c,0xe7", rn(d, 1),
+			    rn(d, 0), rn(d, 0));
+	}
+	return 1;
+}
+
+/* ------------------------------------------------------------------ */
+
+/*
+ * Items below a call's arguments survive the call outside the EM stack:
+ * a register item on the hardware stack, a constant or a pool variable
+ * as it is (callees preserve the pool). keep_below takes them out of the
+ * model (into kept[]); restore_below puts them back after the call, the
+ * register items popped into pairs other than R6:R7 when the result
+ * comes there. Too many register items: the old way, all pushed.
+ */
+static struct ve kept[MAXV];
+static int nkept;
+
+static int keep_below(int k, int result67)
+{
+	int below = nv - k, i, regs = 0;
+	if (below <= 0)
+		return 0;
+	for (i = 0; i < below; i++)
+	{
+		if (vs[i].k == VR)
+			regs++;
+		else if (vs[i].k == VL && leaf)
+			regs = 99; /* leaf block: not preserved (no calls in leaves anyway) */
+	}
+	if (regs > 3)
+	{
+		flush_n(below); /* the items below onto the EM stack, in order */
+		return 0;
+	}
+	for (i = 0; i < below; i++)
+		if (vs[i].k == VR)
+			printf("\tpush 0x%02x\n\tpush 0x%02x\n", pairlo[vs[i].r], pairlo[vs[i].r] + 1);
+	memcpy(kept, vs, below * sizeof(vs[0]));
+	nkept = below;
+	memmove(&vs[0], &vs[below], k * sizeof(vs[0]));
+	nv = k;
+	return below;
+}
+
+static void restore_below(int n, int result67)
+{
+	int i, j, used = 0;
+	if (!n)
+		return;
+	/* pairs: the original ones, except R6:R7 under a result */
+	for (i = 0; i < n; i++)
+		if (kept[i].k == VR && !(result67 && kept[i].r == P67))
+			used |= 1 << kept[i].r;
+	for (i = 0; i < n; i++)
+		if (kept[i].k == VR && result67 && kept[i].r == P67)
+		{
+			for (j = 0; j < NPAIR; j++)
+				if (j != P67 && !(used & (1 << j)))
+					break;
+			kept[i].r = j;
+			used |= 1 << j;
+		}
+	for (i = n - 1; i >= 0; i--)
+		if (kept[i].k == VR)
+			printf("\tpop 0x%02x\n\tpop 0x%02x\n", pairlo[kept[i].r] + 1, pairlo[kept[i].r]);
+	/* back under whatever the model holds now (nothing, or the result) */
+	memmove(&vs[n], &vs[0], nv * sizeof(vs[0]));
+	memcpy(vs, kept, n * sizeof(vs[0]));
+	nv += n;
+}
+
+
+/*
+ * Merge labels: a label where the EM stack holds exactly one word, and
+ * which only bra and falling through reach (the value of c ? a : b, or
+ * of && and || as a value), takes that word in R6:R7 instead of memory.
+ * The stack depth at each label comes from simulating the procedure;
+ * an instruction whose stack effect is not known here leaves the
+ * procedure without merge labels.
+ */
+#define MAXMERGE 256
+static long merge_lab[MAXMERGE];
+static int nmerge;
+
+static int is_merge(long ilb)
+{
+	int i;
+	for (i = 0; i < nmerge; i++)
+		if (merge_lab[i] == ilb)
+			return 1;
+	return 0;
+}
+
+/* Stack effect in bytes of p; 0x7fff if unknown. lc1, lc2: the operands
+ * of the last two loc (for the conversions). */
+static int stack_effect(struct e_instr* p, long lc1, long lc2)
+{
+	int n = p->em_argtype == cst_ptyp ? (int)p->em_cst : -1;
+	switch (p->em_opcode)
+	{
+		case op_lin: case op_lni: case op_nop: case op_fil: case op_cal: case op_bra:
+		case op_adp: case op_inc: case op_dec: case op_inl: case op_del: case op_ine:
+		case op_dee: case op_zrl: case op_zre: case op_lof:
+		case op_teq: case op_tne: case op_tlt: case op_tle: case op_tgt: case op_tge:
+		case op_ret: case op_rtt: case op_gto: case op_sig:
+			return 0; /* (ret and the like end the block anyway) */
+		case op_csa: case op_csb:
+			return -4;
+		case op_lim:
+			return 2;
+		case op_trp: case op_sim: case op_rck:
+			return -2;
+		case op_loc: case op_lol: case op_loe: case op_lae: case op_lal: case op_lpi:
+		case op_lxl: case op_lxa: case op_lor: case op_lil:
+			return 2;
+		case op_ldc: case op_ldl: case op_lde:
+			return 4;
+		case op_ldf: return 2;
+		case op_lfr: case op_zer: case op_dup:
+			return n < 0 || (n & 1) ? 0x7fff : n;
+		case op_loi: /* a byte takes a word; other odd sizes: not here */
+			return n < 0 || (n > 1 && (n & 1)) ? 0x7fff : (n == 1 ? 2 : n) - 2;
+		case op_stl: case op_ste: case op_sil:
+		case op_zeq: case op_zne: case op_zlt: case op_zle: case op_zgt: case op_zge:
+		case op_cai: case op_sli: case op_slu: case op_sri: case op_sru: case op_rol: case op_ror:
+			return -2;
+		case op_sdl: case op_sde: case op_stf:
+		case op_beq: case op_bne: case op_blt: case op_ble: case op_bgt: case op_bge:
+			return -4;
+		case op_sdf: return -6;
+		case op_sti: return n < 0 || (n > 1 && (n & 1)) ? 0x7fff : -2 - (n == 1 ? 2 : n);
+		case op_asp: return n < 0 ? 0x7fff : -n;
+		case op_adi: case op_adu: case op_sbi: case op_sbu: case op_mli: case op_mlu:
+		case op_dvi: case op_dvu: case op_rmi: case op_rmu: case op_and: case op_ior:
+		case op_xor: case op_ads:
+			return n < 0 ? 0x7fff : -n;
+		case op_sbs: return n < 0 ? 0x7fff : n - 4;
+		case op_ngi: case op_com: case op_exg:
+			return n < 0 ? 0x7fff : 0;
+		case op_cmi: case op_cmu: return n < 0 ? 0x7fff : 2 - 2 * n;
+		case op_cmp: return -2;
+		case op_cii: case op_ciu: case op_cui: case op_cuu:
+			return -4 - (int)lc1 + (int)lc2; /* loc from; loc to */
+	}
+	return 0x7fff;
+}
+
+static void merge_plan(struct proc* f)
+{
+	size_t i;
+	int pass, depth, changed;
+	long lc1 = 0, lc2 = 0;
+	struct { long ilb; int depth; int bad; } lab[MAXMERGE];
+	int nl = 0, k;
+
+	nmerge = 0;
+	/* the labels; any use other than bra makes one unsuitable */
+	for (i = f->from; i < f->to; i++)
+	{
+		struct e_instr* p = &body[i];
+		if (p->em_type == EM_DEFILB && nl < MAXMERGE)
+		{
+			lab[nl].ilb = p->em_ilb;
+			lab[nl].depth = -1;
+			lab[nl].bad = 0;
+			nl++;
+		}
+	}
+	if (nl == MAXMERGE)
+		return;
+	for (i = f->from; i < f->to; i++)
+	{
+		struct e_instr* p = &body[i];
+		long ref = -1;
+		if ((p->em_type == EM_MNEM || p->em_type == EM_PSEU) && p->em_argtype == ilb_ptyp)
+			ref = p->em_ilb;
+		if (p->em_type == EM_MNEM && p->em_argtype == cst_ptyp
+		    && (em_flag[p->em_opcode - sp_fmnem] & EM_PAR) == PAR_B)
+			ref = p->em_cst;
+		if (ref < 0)
+			continue;
+		if (p->em_type == EM_MNEM && p->em_opcode == op_bra)
+			continue;
+		for (k = 0; k < nl; k++)
+			if (lab[k].ilb == ref)
+				lab[k].bad = 1;
+	}
+	/* depths: forward simulation, again until nothing changes */
+	for (pass = 0; pass < 4; pass++)
+	{
+		changed = 0;
+		depth = 0;
+		for (i = f->from; i < f->to; i++)
+		{
+			struct e_instr* p = &body[i];
+			int e;
+			long ref = -1;
+			if (p->em_type == EM_DEFILB)
+			{
+				for (k = 0; k < nl; k++)
+					if (lab[k].ilb == p->em_ilb)
+						break;
+				if (depth >= 0 && lab[k].depth < 0)
+				{
+					lab[k].depth = depth;
+					changed = 1;
+				}
+				else if (depth >= 0 && lab[k].depth != depth)
+					return; /* inconsistent: give up */
+				depth = lab[k].depth;
+				continue;
+			}
+			if (p->em_type != EM_MNEM)
+				continue;
+			if (depth < 0)
+				continue; /* unreachable so far */
+			e = stack_effect(p, lc1, lc2);
+			if (e == 0x7fff)
+			{
+				if (getenv("I51_RA_DEBUG"))
+					fprintf(stderr, "%s: unknown effect of %s\n", f->name, em_mnem[p->em_opcode - sp_fmnem]);
+				return;
+			}
+			if (p->em_opcode == op_loc && p->em_argtype == cst_ptyp)
+			{
+				lc1 = lc2;
+				lc2 = p->em_cst;
+			}
+			depth += e;
+			if (depth < 0)
+				return; /* the simulation is wrong somewhere: no merges */
+			if (p->em_argtype == ilb_ptyp)
+				ref = p->em_ilb;
+			else if (p->em_argtype == cst_ptyp
+			    && (em_flag[p->em_opcode - sp_fmnem] & EM_PAR) == PAR_B)
+				ref = p->em_cst;
+			if (ref >= 0)
+				for (k = 0; k < nl; k++)
+					if (lab[k].ilb == ref && lab[k].depth < 0)
+					{
+						lab[k].depth = depth;
+						changed = 1;
+					}
+			switch (p->em_opcode)
+			{
+				case op_bra: case op_ret: case op_rtt: case op_csa: case op_csb: case op_gto:
+					depth = -1; /* no fall-through */
+			}
+		}
+		if (!changed)
+			break;
+	}
+	if (getenv("I51_RA_DEBUG"))
+		for (k = 0; k < nl; k++)
+			fprintf(stderr, "%s: label %ld depth %d bad %d\n", f->name, lab[k].ilb, lab[k].depth, lab[k].bad);
+	for (k = 0; k < nl; k++)
+		if (!lab[k].bad && lab[k].depth == 2 && nmerge < MAXMERGE)
+			merge_lab[nmerge++] = lab[k].ilb;
+}
+
+/* Into a merge label: the one word in R6:R7, nothing else in the model. */
+static void to_merge(void)
+{
+	need(1);
+	flush_below(1);
+	simple(nv - 1);
+	ra_place(nv - 1, P67);
+	nv = 0;
+}
+
+static void ra_ret(arith n)
+{
+	if (n == 2)
+	{
+		need(1);
+		simple(nv - 1);
+		if (leaf || light)
+		{
+			/* the value in R6:R7 and .fra (register-argument callers
+			 * take R6:R7, others lfr) */
+			ra_place(nv - 1, P67);
+			printf("\tmov 0x%02x,r6\n\tmov 0x%02x,r7\n", FRA, FRA + 1);
+		}
+		else
+			printf("\tmov 0x%02x,%s\n\tmov 0x%02x,%s\n", FRA, bsrc(&vs[nv - 1], 0),
+			    FRA + 1, bsrc(&vs[nv - 1], 1));
+	}
+	nv = 0;
+	if (light)
+		light_epilogue();
+	else if (leaf)
+		printf("\tmov 0x08,0x%02x\n\tmov 0x09,0x%02x\n\tret\n", LEAFSP, LEAFSP + 1);
+	else
+	{
+		pool_restore();
+		printf("\tlcall .unwind\n\tret\n");
+	}
+	ra_dead = 1;
+}
+
+static struct e_instr* ra_next; /* the next instruction with code, or 0 */
+static int ra_used_next;        /* ra_mnem consumed it */
+
+/* Translate p; 0 if this path does not (then the first path does). */
+static int ra_mnem(struct e_instr* p)
+{
+	int op = p->em_opcode;
+	int two = p->em_argtype == cst_ptyp && p->em_cst == 2;
+	arith n = p->em_cst;
+
+	if ((em_flag[op - sp_fmnem] & EM_PAR) == PAR_B && p->em_argtype == cst_ptyp)
+	{
+		p->em_ilb = p->em_cst;
+		p->em_argtype = ilb_ptyp;
+	}
+
+	if (op == op_lin || op == op_lni || op == op_nop || op == op_fil)
+	{
+		if (debug_lines)
+			line_info(p); /* -Gline (M5.2): labels on this path too */
+		return 1; /* no code, and no effect on the call state below */
+	}
+	if (op != op_asp && op != op_lfr)
+		ra_skip_asp = ra_result67 = 0;
+	if (op != op_asp)
+		ra_after_call = 0;
+
+	switch (op)
+	{
+		case op_lin: case op_lni: case op_fil: case op_nop:
+			return 1;
+
+		case op_loc:
+			push_vc(n);
+			return 1;
+		case op_zer:
+			if (!two)
+				return 0;
+			push_vc(0);
+			return 1;
+
+		case op_lol:
+			if (p->em_argtype != cst_ptyp)
+				return 0;
+			if (var_home(n) >= 0)
+				push_vl(var_home(n));
+			else
+			{
+				int r = alloc_pair();
+				dptr_local(n);
+				printf("\tmovx a,@dptr\n\tmov %s,a\n\tinc dptr\n\tmovx a,@dptr\n\tmov %s,a\n",
+				    rn(r, 0), rn(r, 1));
+				push_vr(r);
+			}
+			return 1;
+
+		case op_stl:
+			if (p->em_argtype != cst_ptyp)
+				return 0;
+			need(1);
+			if (var_home(n) >= 0)
+			{
+				int a = var_home(n);
+				before_write_var(a);
+				if (!(vs[nv - 1].k == VL && vs[nv - 1].v == a))
+				{
+					simple(nv - 1);
+					printf("\tmov 0x%02x,%s\n\tmov 0x%02x,%s\n", a, bsrc(&vs[nv - 1], 0),
+					    a + 1, bsrc(&vs[nv - 1], 1));
+				}
+			}
+			else
+			{
+				simple(nv - 1);
+				dptr_local(n);
+				printf("\tmov a,%s\n\tmovx @dptr,a\n\tinc dptr\n\tmov a,%s\n\tmovx @dptr,a\n",
+				    bsrc(&vs[nv - 1], 0), bsrc(&vs[nv - 1], 1));
+			}
+			pop_n(1);
+			return 1;
+
+		case op_inl: case op_del: case op_zrl:
+			if (p->em_argtype != cst_ptyp)
+				return 0;
+			if (var_home(n) >= 0)
+			{
+				int a = var_home(n);
+				before_write_var(a);
+				if (op == op_zrl)
+					printf("\tmov 0x%02x,#0\n\tmov 0x%02x,#0\n", a, a + 1);
+				else
+					printf("\tmov a,0x%02x\n\tadd a,#%d\n\tmov 0x%02x,a\n"
+					       "\tmov a,0x%02x\n\taddc a,#%d\n\tmov 0x%02x,a\n",
+					    a, op == op_inl ? 1 : 0xff, a, a + 1, op == op_inl ? 0 : 0xff, a + 1);
+				return 1;
+			}
+			dptr_local(n);
+			goto memop;
+
+		case op_ine: case op_dee: case op_zre:
+			dptr_arg(p);
+		memop:
+			if (op == op_zrl || op == op_zre)
+				printf("\tclr a\n\tmovx @dptr,a\n\tinc dptr\n\tmovx @dptr,a\n");
+			else
+			{
+				int up = op == op_inl || op == op_ine;
+				printf("\tmovx a,@dptr\n\tadd a,#%d\n\tmovx @dptr,a\n\tinc dptr\n"
+				       "\tmovx a,@dptr\n\taddc a,#%d\n\tmovx @dptr,a\n",
+				    up ? 1 : 0xff, up ? 0 : 0xff);
+			}
+			return 1;
+
+		case op_loe:
+		{
+			int r = alloc_pair();
+			dptr_arg(p);
+			printf("\tmovx a,@dptr\n\tmov %s,a\n\tinc dptr\n\tmovx a,@dptr\n\tmov %s,a\n",
+			    rn(r, 0), rn(r, 1));
+			push_vr(r);
+			return 1;
+		}
+		case op_ste:
+			need(1);
+			simple(nv - 1);
+			dptr_arg(p);
+			printf("\tmov a,%s\n\tmovx @dptr,a\n\tinc dptr\n\tmov a,%s\n\tmovx @dptr,a\n",
+			    bsrc(&vs[nv - 1], 0), bsrc(&vs[nv - 1], 1));
+			pop_n(1);
+			return 1;
+
+		case op_lae: case op_lpi:
+			if (p->em_argtype == cst_ptyp)
+			{
+				push_vc(n);
+				return 1;
+			}
+			if (nv == MAXV)
+				flush_n(1);
+			emit_sym_text(p, vs[nv].s, sizeof(vs[nv].s), &vs[nv].v);
+			vs[nv].k = VS;
+			nv++;
+			return 1;
+
+		case op_lal:
+			if (leaf || p->em_argtype != cst_ptyp)
+				return 0;
+			{
+				int r = alloc_pair();
+				dptr_local(n);
+				printf("\tmov %s,0x82\n\tmov %s,0x83\n", rn(r, 0), rn(r, 1));
+				push_vr(r);
+			}
+			return 1;
+
+		case op_adp:
+			push_vc(n);
+			ra_binop(B_ADD);
+			return 1;
+		case op_adi: case op_adu: case op_ads:
+			if (!two)
+				return 0;
+			ra_binop(B_ADD);
+			return 1;
+		case op_sbi: case op_sbu: case op_sbs:
+			if (!two)
+				return 0;
+			ra_binop(B_SUB);
+			return 1;
+		case op_and:
+			if (!two)
+				return 0;
+			ra_binop(B_AND);
+			return 1;
+		case op_ior:
+			if (!two)
+				return 0;
+			ra_binop(B_OR);
+			return 1;
+		case op_xor:
+			if (!two)
+				return 0;
+			ra_binop(B_XOR);
+			return 1;
+		case op_com:
+		case op_ngi:
+			if (!two)
+				return 0;
+			need(1);
+			if (vs[nv - 1].k == VC)
+			{
+				vs[nv - 1].v = (op == op_com ? ~vs[nv - 1].v : -vs[nv - 1].v) & 0xffff;
+				return 1;
+			}
+			{
+				int d = top_reg();
+				if (op == op_com)
+					printf("\tmov a,%s\n\tcpl a\n\tmov %s,a\n\tmov a,%s\n\tcpl a\n\tmov %s,a\n",
+					    rn(d, 0), rn(d, 0), rn(d, 1), rn(d, 1));
+				else
+					printf("\tclr c\n\tclr a\n\tsubb a,%s\n\tmov %s,a\n\tclr a\n\tsubb a,%s\n\tmov %s,a\n",
+					    rn(d, 0), rn(d, 0), rn(d, 1), rn(d, 1));
+			}
+			return 1;
+		case op_inc:
+		case op_dec:
+			push_vc(op == op_inc ? 1 : -1);
+			ra_binop(B_ADD);
+			return 1;
+		case op_mli: case op_mlu:
+			if (!two)
+				return 0;
+			ra_mul();
+			return 1;
+		case op_dvi: case op_dvu: case op_rmi: case op_rmu:
+			if (!two)
+				return 0;
+			ra_helper2(op == op_dvi ? ".dvi2" : op == op_dvu ? ".dvu2"
+			    : op == op_rmi ? ".rmi2" : ".rmu2");
+			return 1;
+		case op_sli: case op_slu: case op_sri: case op_sru:
+			if (!two)
+				return 0;
+			if (op == op_slu)
+				op = op_sli;
+			if (ra_shift_const(op))
+				return 1;
+			ra_helper2(op == op_sli ? ".sli2" : op == op_sri ? ".sri2" : ".sru2");
+			return 1;
+
+		case op_cii: case op_ciu: case op_cui: case op_cuu:
+		{
+			long from, to;
+			if (nv < 2 || vs[nv - 1].k != VC || vs[nv - 2].k != VC)
+				return 0;
+			to = vs[nv - 1].v;
+			from = vs[nv - 2].v;
+			if (from == to && (from == 2 || from == 1))
+			{
+				if (from == 2)
+				{
+					pop_n(2);
+					return 1;
+				}
+				return 0;
+			}
+			if (from == 2 && (to == 1))
+				return 0;
+			if (from != 1 || to != 2)
+				return 0;
+			pop_n(2);
+			{
+				int d;
+				need(1);
+				if (vs[nv - 1].k == VC)
+				{
+					long v = vs[nv - 1].v & 0xff;
+					if (op == op_cii && (v & 0x80))
+						v |= 0xff00;
+					vs[nv - 1].v = v;
+					return 1;
+				}
+				d = top_reg();
+				if (op == op_cii)
+					printf("\tmov a,%s\n\trlc a\n\tsubb a,0xe0\n\tmov %s,a\n", rn(d, 0), rn(d, 1));
+				else
+					printf("\tmov %s,#0\n", rn(d, 1));
+			}
+			return 1;
+		}
+
+		case op_cmi: case op_cmu: case op_cmp:
+		{
+			int sign = op == op_cmi;
+			if (op != op_cmp && !two)
+				return 0;
+			if (!ra_next || ra_next->em_argtype == 0 && 0)
+				return 0;
+			switch (ra_next ? ra_next->em_opcode : -1)
+			{
+				case op_zeq: case op_zne: case op_zlt: case op_zle: case op_zgt: case op_zge:
+				{
+					static const int map[] = { C_EQ, C_NE, C_LT, C_LE, C_GT, C_GE };
+					int c = ra_next->em_opcode == op_zeq ? 0 : ra_next->em_opcode == op_zne ? 1
+					    : ra_next->em_opcode == op_zlt ? 2 : ra_next->em_opcode == op_zle ? 3
+					    : ra_next->em_opcode == op_zgt ? 4 : 5;
+					if ((em_flag[ra_next->em_opcode - sp_fmnem] & EM_PAR) == PAR_B
+					    && ra_next->em_argtype == cst_ptyp)
+					{
+						ra_next->em_ilb = ra_next->em_cst;
+						ra_next->em_argtype = ilb_ptyp;
+					}
+					ra_cmpbr(map[c], sign, ra_next);
+					ra_used_next = 1;
+					return 1;
+				}
+				case op_teq: case op_tne: case op_tlt: case op_tle: case op_tgt: case op_tge:
+				{
+					int o = ra_next->em_opcode;
+					int c = o == op_teq ? C_EQ : o == op_tne ? C_NE : o == op_tlt ? C_LT
+					    : o == op_tle ? C_LE : o == op_tgt ? C_GT : C_GE;
+					ra_cmpset(c, sign);
+					ra_used_next = 1;
+					return 1;
+				}
+			}
+			return 0;
+		}
+
+		case op_beq: ra_cmpbr(C_EQ, 1, p); return 1;
+		case op_bne: ra_cmpbr(C_NE, 1, p); return 1;
+		case op_blt: ra_cmpbr(C_LT, 1, p); return 1;
+		case op_ble: ra_cmpbr(C_LE, 1, p); return 1;
+		case op_bgt: ra_cmpbr(C_GT, 1, p); return 1;
+		case op_bge: ra_cmpbr(C_GE, 1, p); return 1;
+		case op_zeq: ra_zbr(C_EQ, p); return 1;
+		case op_zne: ra_zbr(C_NE, p); return 1;
+		case op_zlt: ra_zbr(C_LT, p); return 1;
+		case op_zle: ra_zbr(C_LE, p); return 1;
+		case op_zgt: ra_zbr(C_GT, p); return 1;
+		case op_zge: ra_zbr(C_GE, p); return 1;
+
+		case op_bra:
+			if (is_merge(p->em_ilb))
+				to_merge();
+			else
+				ra_flush();
+			jump_to("sjmp", p);
+			ra_dead = 1;
+			return 1;
+
+		case op_dup:
+			if (!two)
+				return 0;
+			need(1);
+			if (vs[nv - 1].k == VR)
+			{
+				int r;
+				flush_below(1); /* so that a pair is free */
+				r = alloc_pair();
+				load_into(&vs[nv - 1], r);
+				push_vr(r);
+			}
+			else
+			{
+				vs[nv] = vs[nv - 1];
+				nv++;
+			}
+			return 1;
+		case op_exg:
+			if (!two)
+				return 0;
+			need(2);
+			{
+				struct ve t = vs[nv - 1];
+				vs[nv - 1] = vs[nv - 2];
+				vs[nv - 2] = t;
+			}
+			return 1;
+
+		case op_loi:
+		case op_sti:
+		{
+			int bytes;
+			if (p->em_argtype != cst_ptyp || (n != 1 && n != 2))
+				return 0;
+			bytes = (int)n;
+			need(op == op_sti ? 2 : 1);
+			if (vs[nv - 1].k == VC && (vs[nv - 1].v & 0xffff) >= SFR_WINDOW)
+			{
+				int sfr = (int)(vs[nv - 1].v & 0xff);
+				if (bytes != 1)
+					return 0; /* the first path decides */
+				pop_n(1);
+				if (op == op_loi)
+				{
+					int r = alloc_pair();
+					printf("\tmov %s,0x%02x\n\tmov %s,#0\n", rn(r, 0), sfr, rn(r, 1));
+					push_vr(r);
+				}
+				else
+				{
+					simple(nv - 1);
+					printf("\tmov 0x%02x,%s\n", sfr, bsrc(&vs[nv - 1], 0));
+					pop_n(1);
+				}
+				return 1;
+			}
+			{
+				int r = -1;
+				if (op == op_sti)
+					simple(nv - 2); /* the value, before DPTR is set */
+				else
+				{
+					/* the result's pair before DPTR is set: a spill
+					 * would change DPTR */
+					r = vs[nv - 1].k == VR ? vs[nv - 1].r : alloc_pair();
+				}
+			set_dptr(nv - 1);
+			if (op == op_sti ? bytes == 1 : 1)
+				window_check(nv - 1);
+			pop_n(1);
+			if (op == op_loi)
+			{
+				if (bytes == 1)
+					printf("\tmovx a,@dptr\n\tmov %s,a\n\tmov %s,#0\n", rn(r, 0), rn(r, 1));
+				else
+					printf("\tmovx a,@dptr\n\tmov %s,a\n\tinc dptr\n\tmovx a,@dptr\n\tmov %s,a\n",
+					    rn(r, 0), rn(r, 1));
+				push_vr(r);
+			}
+			else
+			{
+				printf("\tmov a,%s\n\tmovx @dptr,a\n", bsrc(&vs[nv - 1], 0));
+				if (bytes == 2)
+					printf("\tinc dptr\n\tmov a,%s\n\tmovx @dptr,a\n", bsrc(&vs[nv - 1], 1));
+				pop_n(1);
+			}
+			}
+			return 1;
+		}
+		case op_lof:
+		case op_stf:
+		{
+			struct e_instr q = *p;
+			if (p->em_argtype != cst_ptyp)
+				return 0;
+			push_vc(n);
+			ra_binop(B_ADD);
+			q.em_opcode = op == op_lof ? op_loi : op_sti;
+			q.em_argtype = cst_ptyp;
+			q.em_cst = 2;
+			return ra_mnem(&q) || (fatal("ra: lof", NULL), 0);
+		}
+
+		case op_cal:
+		{
+			struct proc* f = find_proc(p->em_pnam);
+			int k, saved;
+			if (f && f->regarg)
+			{
+				k = (int)(f->leafa / 2);
+				need(k);
+				simple(nv - 1);
+				if (k == 2)
+					simple(nv - 2);
+				ra_place(nv - 1, P67);
+				if (k == 2)
+					ra_place(nv - 2, P45);
+				saved = keep_below(k, 1);
+				pop_n(k);
+				printf("\tlcall _%s\t! arguments in R6:R7 (R4:R5)\n", p->em_pnam);
+				restore_below(saved, 1);
+				ra_skip_asp = 1;
+				return 1;
+			}
+			/* the arguments: as many items as the asp after the call drops */
+			k = nv;
+			if (ra_next && ra_next->em_opcode == op_asp && ra_next->em_argtype == cst_ptyp
+			    && ra_next->em_cst >= 0 && !(ra_next->em_cst & 1)
+			    && ra_next->em_cst / 2 < nv)
+				k = (int)(ra_next->em_cst / 2);
+			saved = keep_below(k, 0);
+			flush_n(nv); /* the arguments; the items kept are out of the model */
+			printf("\tlcall _%s\n", p->em_pnam);
+			restore_below(saved, 0);
+			ra_after_call = 1; /* the arguments are all in memory */
+			return 1;
+		}
+		case op_asp:
+			if (ra_skip_asp)
+			{
+				ra_skip_asp = 0;
+				ra_result67 = 1;
+				return 1;
+			}
+			if (p->em_argtype != cst_ptyp || n < 0 || (n & 1))
+				return 0;
+			while (n > 0 && nv > 0 && !ra_after_call)
+			{
+				nv--;
+				n -= 2;
+			}
+			if (n > 0)
+				printf("\tmov dptr,#%ld\n\tlcall .asp\n", (long)n);
+			return 1;
+		case op_lfr:
+			if (!two)
+				return 0;
+			if (ra_result67)
+			{
+				ra_result67 = 0;
+				if (pair_busy(P67))
+					fatal("ra: R6:R7 busy at lfr", NULL);
+				push_vr(P67);
+				return 1;
+			}
+			{
+				int r = alloc_pair();
+				printf("\tmov %s,0x%02x\n\tmov %s,0x%02x\n", rn(r, 0), FRA, rn(r, 1), FRA + 1);
+				push_vr(r);
+			}
+			return 1;
+		case op_ret:
+			if (p->em_argtype != cst_ptyp || (n != 0 && n != 2))
+				return 0;
+			ra_ret(n);
+			return 1;
+
+		case op_mon:
+			/* a constant call number: its routine directly, so that a
+			 * program links only the calls it makes (exit, read, write) */
+			if (nv && vs[nv - 1].k == VC)
+			{
+				const char* r = vs[nv - 1].v == 1 ? ".mexit" : vs[nv - 1].v == 3 ? ".mread"
+				    : vs[nv - 1].v == 4 ? ".mwrite" : NULL;
+				if (!r)
+					return 0;
+				pop_n(1);
+				ra_flush();
+				printf("\tlcall %s\n", r);
+				return 1;
+			}
+			return 0;
+	}
+	return 0;
+}
+
+/* Whether the procedure procs[k] can take this path. */
+static int pool_on = 1; /* I51_RA=1: no pool (R2 only); 2 or more: pool */
+
+/*
+ * Light procedures (I51-REGALLOC R4): a procedure that is not a leaf but
+ * is reached only by direct calls in this file, each followed by an asp
+ * of its 2 or 4 argument bytes, and whose locals and arguments are all
+ * plain 2-byte variables (at most LIGHTN of them), gets no EM frame: its
+ * arguments come in R6:R7 (R4:R5), its variables live in pool slots it
+ * saves on the hardware stack, and it returns in R6:R7 (and .fra). The
+ * callers are the register-argument callers of the first path.
+ */
+#define LIGHTN 4
+
+static int light_ok(struct proc* f, arith* args)
+{
+	size_t i, j;
+	arith asp = -1;
+	arith offs[16];
+	int no = 0, k;
+
+	if (f->leaf || f->nlocals < 0)
+		return 0;
+	/* every reference: a call followed by the same asp of 2 or 4 */
+	for (i = 0; i < nbody; i++)
+	{
+		struct e_instr* p = &body[i];
+		if (!((p->em_type == EM_MNEM || p->em_type == EM_PSEU) && p->em_argtype == pro_ptyp
+		    && p->em_pnam && !strcmp(p->em_pnam, f->name)))
+			continue;
+		if (p->em_type == EM_PSEU && (p->em_opcode == ps_inp || p->em_opcode == ps_pro))
+			continue;
+		if (p->em_type == EM_PSEU && p->em_opcode == ps_exp)
+			return 0;
+		if (p->em_type != EM_MNEM || p->em_opcode != op_cal)
+			return 0;
+		for (j = i + 1; j < nbody; j++)
+		{
+			struct e_instr* q = &body[j];
+			if (q->em_type != EM_MNEM)
+				return 0;
+			if (q->em_opcode == op_lin || q->em_opcode == op_lni || q->em_opcode == op_nop
+			    || q->em_opcode == op_fil)
+				continue;
+			if (q->em_opcode != op_asp || q->em_argtype != cst_ptyp
+			    || (asp >= 0 && q->em_cst != asp))
+				return 0;
+			asp = q->em_cst;
+			break;
+		}
+	}
+	/* exported names: a ps_exp anywhere */
+	for (i = 0; i < nbody; i++)
+		if (body[i].em_type == EM_PSEU && body[i].em_opcode == ps_exp
+		    && body[i].em_argtype == pro_ptyp && !strcmp(body[i].em_pnam, f->name))
+			return 0;
+	if (asp != 2 && asp != 4)
+		return 0;
+	for (i = f->from; i < f->to; i++)
+	{
+		struct e_instr* p = &body[i];
+		if (p->em_type == EM_STARTMES && p->em_cst == 11)
+			return 0;
+		if (p->em_type != EM_MNEM)
+			continue;
+		switch (p->em_opcode)
+		{
+			case op_lal: case op_lil: case op_sil: case op_ldl: case op_sdl:
+			case op_lxl: case op_lxa: case op_lor: case op_str: case op_gto:
+			case op_lpb: case op_dch: case op_rtt:
+				return 0;
+			case op_cal:
+				if (!strcmp(p->em_pnam, "topsave") || !strcmp(p->em_pnam, "topload"))
+					return 0;
+				break;
+			case op_ret:
+				if (p->em_argtype != cst_ptyp || (p->em_cst != 0 && p->em_cst != 2))
+					return 0;
+				break;
+			case op_lol: case op_stl: case op_inl: case op_del: case op_zrl:
+				if (p->em_argtype != cst_ptyp)
+					return 0;
+				if (p->em_cst >= 0 ? p->em_cst + 2 > asp : p->em_cst < -f->nlocals)
+					return 0;
+				for (k = 0; k < no; k++)
+					if (offs[k] == p->em_cst)
+						break;
+					else if (offs[k] > p->em_cst - 2 && offs[k] < p->em_cst + 2)
+						return 0;
+				if (k == no)
+				{
+					if (no == LIGHTN)
+						return 0;
+					offs[no++] = p->em_cst;
+				}
+				break;
+		}
+	}
+	*args = asp;
+	return 1;
+}
+
+/* Decide the light procedures, before any is emitted (their callers
+ * must know). */
+static void ra_analyse(void)
+{
+	size_t k;
+	const char* e = getenv("I51_RA");
+	if ((e ? atoi(e) : 2) < 2)
+		return;
+	for (k = 0; k < nprocs; k++)
+	{
+		arith a;
+		if (light_ok(&procs[k], &a))
+		{
+			procs[k].light = 1;
+			procs[k].regarg = 1;
+			procs[k].leafa = a;
+		}
+	}
+}
+
+
+static void light_prologue(struct proc* f, struct e_instr* p)
+{
+	size_t i;
+	int j;
+	procno++;
+	section(0);
+	printf("_%s:\n", p->em_pnam);
+	hasnloc = 1;
+	/* the slots: every variable the body names */
+	pool_n = 0;
+	for (i = f->from; i < f->to; i++)
+	{
+		struct e_instr* q = &body[i];
+		if (q->em_type != EM_MNEM)
+			continue;
+		switch (q->em_opcode)
+		{
+			case op_lol: case op_stl: case op_inl: case op_del: case op_zrl:
+				for (j = 0; j < pool_n; j++)
+					if (pool_off[j] == q->em_cst)
+						break;
+				if (j == pool_n)
+					pool_off[pool_n++] = q->em_cst;
+		}
+	}
+	for (j = 0; j < pool_n; j++)
+		printf("\tpush 0x%02x\n\tpush 0x%02x\n", POOL + 2 * j, POOL + 2 * j + 1);
+	for (j = 0; j < pool_n; j++)
+		if (pool_off[j] == 0)
+			printf("\tmov 0x%02x,r6\n\tmov 0x%02x,r7\n", POOL + 2 * j, POOL + 2 * j + 1);
+		else if (pool_off[j] == 2)
+			printf("\tmov 0x%02x,r4\n\tmov 0x%02x,r5\n", POOL + 2 * j, POOL + 2 * j + 1);
+}
+
+static void light_epilogue(void)
+{
+	int j;
+	for (j = pool_n - 1; j >= 0; j--)
+		printf("\tpop 0x%02x\n\tpop 0x%02x\n", POOL + 2 * j + 1, POOL + 2 * j);
+	printf("\tret\n");
+}
+
+static int ra_ok(size_t k)
+{
+	static int env = -1;
+	if (env < 0)
+	{
+		const char* e = getenv("I51_RA");
+		env = e ? atoi(e) : 2;
+		pool_on = env >= 2;
+	}
+	if (!env)
+		return 0;
+	if (procs[k].nlocals < 0)
+		return 0;
+	return 1;
+}
+
+
+/*
+ * R5: a peephole pass over a procedure's 8051 text, line by line. Each
+ * rule only drops or shortens instructions whose effect is provably
+ * repeated or unused by the next line; labels end every window.
+ */
+static int is_label(const char* l)
+{
+	return l[0] != '\t' && l[0] != 0 && strchr(l, ':') != NULL;
+}
+
+static void peephole(char* text)
+{
+	char** ln = NULL;
+	size_t n = 0, cap = 0, i;
+	char* p = text;
+	int changed;
+
+	while (*p)
+	{
+		char* e = strchr(p, '\n');
+		if (n == cap)
+		{
+			cap = cap ? 2 * cap : 1024;
+			ln = realloc(ln, cap * sizeof(*ln));
+			if (!ln)
+				fatal("out of memory", NULL);
+		}
+		ln[n++] = p;
+		if (!e)
+			break;
+		*e = 0;
+		p = e + 1;
+	}
+	do
+	{
+		changed = 0;
+		for (i = 0; i < n; i++)
+		{
+			char a[64], b[64];
+			size_t j = i + 1;
+			if (!ln[i][0] && 0)
+				continue;
+			/* mov a,#0 -> clr a (one byte less, no flags either way) */
+			if (!strcmp(ln[i], "\tmov a,#0"))
+			{
+				strcpy(ln[i], "\tclr a");
+				changed = 1;
+			}
+			if (j >= n)
+				continue;
+			/* mov rN,a; mov a,rN: the second is a no-op */
+			if (ln[i][0] == '\t' && !strncmp(ln[i], "\tmov r", 7) && strlen(ln[i]) == 10
+			    && !strcmp(ln[i] + 8, ",a") && !strncmp(ln[j], "\tmov a,r", 9)
+			    && strlen(ln[j]) == 10 && ln[j][9] == ln[i][7])
+			{
+				ln[j][0] = 0;
+				changed = 1;
+				continue;
+			}
+			/* mov X,0x82; mov Y,0x83; mov 0x82,X; mov 0x83,Y: DPTR is unchanged */
+			if (j + 2 < n && sscanf(ln[i], "\tmov %63[^,],", a) == 1
+			    && sscanf(ln[j], "\tmov %63[^,],", b) == 1)
+			{
+				char c1[80], c2[80], d1[80], d2[80];
+				snprintf(d1, sizeof d1, "\tmov %s,0x82", a);
+				snprintf(d2, sizeof d2, "\tmov %s,0x83", b);
+				if (strcmp(ln[i], d1) || strcmp(ln[j], d2))
+					goto next;
+				snprintf(c1, sizeof c1, "\tmov 0x82,%s", a);
+				snprintf(c2, sizeof c2, "\tmov 0x83,%s", b);
+				if (!strcmp(ln[j + 1], c1) && !strcmp(ln[j + 2], c2))
+				{
+					ln[j + 1][0] = ln[j + 2][0] = 0;
+					changed = 1;
+					continue;
+				}
+			}
+		next:
+			/* sjmp L; L: */
+			if (sscanf(ln[i], "\tsjmp %63s", a) == 1)
+			{
+				size_t k = j;
+				while (k < n && !ln[k][0])
+					k++;
+				if (k < n && is_label(ln[k]) && !strncmp(ln[k], a, strlen(a))
+				    && ln[k][strlen(a)] == ':')
+				{
+					ln[i][0] = 0;
+					changed = 1;
+					continue;
+				}
+			}
+			/* lcall .unwind; ret: a tail jump (.unwind leaves the
+			 * hardware stack alone and ends in ret) */
+			if (!strcmp(ln[i], "\tlcall .unwind") && !strcmp(ln[j], "\tret"))
+			{
+				strcpy(ln[i], "\tljmp .unwind");
+				ln[j][0] = 0;
+				changed = 1;
+				continue;
+			}
+		}
+		/* close the gaps */
+		{
+			size_t w = 0;
+			for (i = 0; i < n; i++)
+				if (ln[i][0] || (i + 1 == n))
+					ln[w++] = ln[i];
+			n = w;
+		}
+	} while (changed);
+	for (i = 0; i < n; i++)
+		if (ln[i][0])
+			printf("%s\n", ln[i]);
+	free(ln);
+}
+
+static void ra_emit_body(size_t k);
+
+static void ra_emit(size_t k)
+{
+	static int peep_env = -1;
+	char* buf = NULL;
+	size_t len = 0;
+	FILE* mem;
+	FILE* save = stdout;
+
+	if (peep_env < 0)
+	{
+		const char* e = getenv("I51_PEEP");
+		peep_env = e ? atoi(e) : 1;
+	}
+	if (!peep_env || !(mem = open_memstream(&buf, &len)))
+	{
+		ra_emit_body(k);
+		return;
+	}
+	fflush(stdout);
+	stdout = mem;
+	ra_emit_body(k);
+	fflush(mem);
+	stdout = save;
+	fclose(mem);
+	peephole(buf);
+	free(buf);
+}
+
+static void ra_emit_body(size_t k)
+{
+	size_t i, j;
+	struct proc* f = &procs[k];
+
+	nv = 0;
+	ra_skip_asp = ra_result67 = 0;
+	pool_n = pool_save = 0;
+	light = f->light;
+	merge_plan(f);
+	if (!leaf && !light && pool_on && f->nlocals >= 0)
+		pool_plan(f);
+	for (i = f->from; i < f->to; i++)
+	{
+		struct e_instr* p = &body[i];
+		EM_holsize = bodyhol[i];
+		switch (p->em_type)
+		{
+			case EM_MNEM:
+				section(0);
+				ra_next = NULL;
+				for (j = i + 1; j < f->to; j++)
+				{
+					struct e_instr* q = &body[j];
+					if (q->em_type == EM_MNEM && (q->em_opcode == op_lin
+					    || q->em_opcode == op_lni || q->em_opcode == op_nop))
+						continue;
+					if (q->em_type == EM_MNEM)
+						ra_next = q;
+					break;
+				}
+				ra_used_next = 0;
+				if (ra_dead && p->em_opcode != op_lin && p->em_opcode != op_lni)
+					ra_dead = 0;
+				if (!ra_mnem(p))
+				{
+					ra_flush();
+					if (!leaf && (p->em_opcode == op_ret || p->em_opcode == op_rtt))
+						pool_restore();
+					mnem1(p);
+					if (p->em_opcode == op_csa || p->em_opcode == op_csb
+					    || p->em_opcode == op_rtt || p->em_opcode == op_gto
+					    || p->em_opcode == op_ret)
+						nv = 0;
+				}
+				if (ra_used_next)
+				{
+					/* skip to the instruction consumed */
+					while (&body[i] != ra_next)
+						i++;
+				}
+				break;
+			case EM_DEFILB:
+				if (is_merge(p->em_ilb))
+				{
+					if (!ra_dead)
+						to_merge();
+					nv = 0;
+					section(0);
+					printf(".I%d_%ld:\n", procno, (long)p->em_ilb);
+					push_vr(P67);
+					ra_dead = 0;
+					break;
+				}
+				ra_flush();
+				section(0);
+				printf(".I%d_%ld:\n", procno, (long)p->em_ilb);
+				break;
+			case EM_PSEU:
+				if (p->em_opcode == ps_end)
+					ra_flush();
+				if (p->em_opcode == ps_pro && light)
+				{
+					flush_loc();
+					light_prologue(f, p);
+					break;
+				}
+				if (p->em_opcode == ps_pro && !leaf && pool_on && f->nlocals >= 0)
+				{
+					flush_loc();
+					pool_prologue(f, p);
+					break;
+				}
+				dispatch(p);
+				break;
+			default:
+				dispatch(p);
+				break;
+		}
+	}
+	nv = 0;
+	pool_n = pool_save = 0;
+	light = 0;
+}
