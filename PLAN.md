@@ -19,17 +19,18 @@ has an explicit profile on every maintained target, including DOS, PC BIOS,
 Z80, constrained V7 files and all five 8051 destinations. Component
 receipts are preserved separately from the clean combined-package gate.
 [PR #68](https://github.com/CrispStrobe/ack/pull/68) continues PR #63 and reconciles
-current main through `d84217b4`, including merged PRs #77–#80, #82 and #83.
+current main through `27463d2e`, including merged PRs #77–#85.
 The macro converter retains independent exact-byte and rejection controls;
 its original failures and subsequent PR #84 reconciliation remain recorded.
 PR #83's clearer documentation structure is adapted to the current catalog.
-[Recent PR review](doc/PR81-PR83-REVIEW-2026-12-01.md) keeps PR #81's duplicate
-pipeline separate. [PR #82 integration](doc/PR82-INTEGRATION-REVIEW-2026-12-01.md)
+After PR #81 merged upstream during review, its public single-source API and
+build command are reconciled as [compatibility adapters](doc/WASM-I51.md) to
+the canonical compiler, with bounded defines and strict positive comparisons. [PR #82 integration](doc/PR82-INTEGRATION-REVIEW-2026-12-01.md)
 preserves the 8051 runtime repairs, corrects subnormal comparisons and qualifies
 the changed binary32 ABI separately. [Measured RAM profiles](doc/I51-MATRIX-CAPACITY-2026-12-01.md)
 replace unexecutable STC12 M2/BASIC and STC15 BASIC console examples with real,
-checked integer programs, and every i51 matrix fixture now requires execution. Source is
-saved incrementally to the remote PR branch. Combined CI, package/browser gates
+checked integer programs, and every i51 matrix fixture now requires execution.
+Source is saved incrementally to the remote PR branch. Combined CI, package/browser gates
 and guarded main/default delivery remain open; historical evidence below
 retains its original revision boundaries.
 

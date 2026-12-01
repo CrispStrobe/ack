@@ -290,8 +290,13 @@ compiler.dispose();
 order. Headers and Modula-2 definition modules can be present in `files`
 without being entrypoints. `output` chooses the returned
 artifact filename; `optimize` is `0` or `1`. `target` selects an advertised
-platform and defaults to CP/M. The public API does not accept arbitrary driver
-arguments or external executable names.
+platform and defaults to CP/M. A bounded `defines` record adds real individual
+`-DNAME[=VALUE]` arguments without inserting source lines: at most 64 ASCII
+identifier names (64 characters each), printable scalar values (256 bytes each)
+and 16 KiB total arguments. See the [complete defines contract](WASM-I51.md#bounded-preprocessor-defines).
+The public API does not accept arbitrary driver arguments or external
+executable names. The [i51 compatibility facade](WASM-I51.md) preserves the
+older single-source response format on top of this same compiler.
 
 ### Language selection
 

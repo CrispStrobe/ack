@@ -2,12 +2,16 @@
 """Regression controls for SDK, target inventory and package boundaries."""
 
 import importlib.util
+import contextlib
+import io
 import json
 import os
 import tempfile
 from pathlib import Path
 import sys
 import unittest
+from unittest import mock
+import zipfile
 
 
 scripts = Path(__file__).resolve().parents[2] / "scripts"
@@ -154,6 +158,110 @@ class TargetCatalog(unittest.TestCase):
                 (output / name).write_bytes(b"old")
             build.clear_generated_package(output)
             self.assertEqual(list(output.iterdir()), [])
+
+
+class CompatibilityPackage(unittest.TestCase):
+    def setUp(self):
+        self.temporary = tempfile.TemporaryDirectory()
+        self.addCleanup(self.temporary.cleanup)
+        self.root = Path(self.temporary.name)
+        self.source = self.root / "source"
+        self.output = self.root / "package"
+        self.output.mkdir()
+        for name, relative in build.WEB_ASSETS.items():
+            path = self.source / relative
+            path.parent.mkdir(parents=True, exist_ok=True)
+            path.write_text("source asset: " + name + "\n")
+        self.adapter = self.source / "wasm/i51/ack-i51.mjs"
+        self.adapter.write_text("import { createCompiler } from '../ack.mjs';\n")
+
+    def test_adapter_is_flattened_without_overwriting_canonical_worker_or_editor(self):
+        assets = build.read_web_assets(self.source)
+        self.assertEqual(assets["ack-i51.mjs"], b"import { createCompiler } from './ack.mjs';\n")
+        self.assertEqual(assets["worker.mjs"], b"source asset: worker.mjs\n")
+        self.assertEqual(assets["i51-worker.mjs"], b"source asset: i51-worker.mjs\n")
+        self.assertEqual(assets["index.html"], b"source asset: index.html\n")
+        self.assertEqual(assets["i51.html"], b"source asset: i51.html\n")
+        self.assertEqual(assets["i51-blink.c"], b"source asset: i51-blink.c\n")
+        self.assertEqual(self.adapter.read_text(), "import { createCompiler } from '../ack.mjs';\n")
+
+    def test_adapter_import_change_requires_review(self):
+        for source in ("export const oldPipeline = true;\n",
+                       "import a from '../ack.mjs';\nimport b from '../ack.mjs';\n"):
+            self.adapter.write_text(source)
+            with self.subTest(source=source), self.assertRaisesRegex(ValueError, "one canonical"):
+                build.read_web_assets(self.source)
+
+    def test_one_complete_inventory_and_archive_cover_compatibility_assets(self):
+        assets = build.read_web_assets(self.source)
+        for name, data in assets.items():
+            (self.output / name).write_bytes(data)
+        inventory = build.package_file_inventory(self.output)
+        self.assertEqual({row["path"] for row in inventory}, set(assets))
+        for row in inventory:
+            self.assertEqual(row["bytes"], len(assets[row["path"]]))
+            self.assertEqual(row["sha256"], build.hashlib.sha256(assets[row["path"]]).hexdigest())
+        manifest = {"schemaVersion": 1, "files": inventory}
+        build.write_json(self.output / "manifest.json", manifest)
+        self.assertEqual(build.package_file_inventory(self.output), inventory)
+        archive = build.package_archive(self.output)
+        with zipfile.ZipFile(archive) as zipped:
+            self.assertEqual(set(zipped.namelist()), set(assets) | {"manifest.json"})
+            self.assertEqual(json.loads(zipped.read("manifest.json")), manifest)
+            self.assertEqual(zipped.read("i51-blink.c"), assets["i51-blink.c"])
+
+    def test_cleanup_recognises_new_assets(self):
+        for name in build.read_web_assets(self.source):
+            (self.output / name).write_bytes(b"old")
+        build.clear_generated_package(self.output)
+        self.assertEqual(list(self.output.iterdir()), [])
+
+    def test_completed_legacy_package_migrates_without_old_filesystems(self):
+        build.write_json(self.output / "manifest.json", {"schemaVersion": 1, "kind": "ack-wasm-i51"})
+        for name in ("ack-i51.mjs", "worker.mjs", "index.html", "blink.c",
+                     "fs-common.json", "fs-stc12.json", "fs-z80bench.json", "stage-i51-be.wasm"):
+            (self.output / name).write_bytes(b"legacy")
+        build.clear_generated_package(self.output)
+        self.assertEqual(list(self.output.iterdir()), [])
+
+    def test_legacy_named_user_files_without_identity_are_preserved(self):
+        for name in ("blink.c", "fs-common.json", "ack-driver.wasm"):
+            (self.output / name).write_bytes(b"preserve")
+        with self.assertRaisesRegex(ValueError, "unrelated file"):
+            build.clear_generated_package(self.output)
+        self.assertEqual(len(list(self.output.iterdir())), 3)
+
+
+class CompatibilityCommand(unittest.TestCase):
+    def setUp(self):
+        specification = importlib.util.spec_from_file_location("legacy_i51_build", scripts / "build-wasm-i51.py")
+        self.compatibility = importlib.util.module_from_spec(specification)
+        specification.loader.exec_module(self.compatibility)
+
+    def test_default_command_uses_canonical_builder_with_legacy_output(self):
+        with mock.patch.object(self.compatibility.bw, "main", return_value=0) as canonical:
+            self.assertEqual(self.compatibility.main([]), 0)
+            canonical.assert_called_once_with(["--output", ".obj/wasm-i51/package"])
+
+    def test_canonical_selection_and_explicit_output_pass_through(self):
+        arguments = ["--jobs", "2", "--targets", "stc12", "z80bench",
+                     "--output", ".obj/selected/package", "--emcc", "pinned-emcc"]
+        with mock.patch.object(self.compatibility.bw, "main", return_value=0) as canonical:
+            self.compatibility.main(arguments)
+            canonical.assert_called_once_with(["--output", ".obj/wasm-i51/package", *arguments])
+
+    def test_skip_native_is_rejected_before_builder_or_output_mutation(self):
+        with tempfile.TemporaryDirectory() as temporary:
+            marker = Path(temporary) / "manifest.json"
+            marker.write_text("preserve existing package")
+            with mock.patch.object(self.compatibility.bw, "main") as canonical:
+                with contextlib.redirect_stderr(io.StringIO()) as diagnostics:
+                    with self.assertRaises(SystemExit) as error:
+                        self.compatibility.main(["--output", temporary, "--skip-native"])
+                self.assertEqual(error.exception.code, 2)
+                self.assertIn("native provenance", diagnostics.getvalue())
+                canonical.assert_not_called()
+                self.assertEqual(marker.read_text(), "preserve existing package")
 
 
 if __name__ == "__main__":

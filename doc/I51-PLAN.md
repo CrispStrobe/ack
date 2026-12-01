@@ -584,10 +584,18 @@ DOS/CP-M matrix in BRICKWRIGHT-PLAN.
   the M3.4 convention instead of SDCC keywords. DoD: translator test suite
   passes in both modes; compile-success rate on a Keil benchmark reported
   for both toolchains.
-- **M5.4 Browser build**: WebAssembly build of the driver chain (`ack`,
-  `cpp`, `cem`, `opt`, `ncg`, `as`, `led`) with an in-memory filesystem,
-  `i51` and `z80bench` only. DoD: browser compile of a fixture produces the
-  same HEX hash as the native build; module sizes recorded.
+- **M5.4 Browser compatibility route**: the i51/Z80 interface introduced by
+  PR #81 is backed by the canonical multi-target Wasm compiler. Its legacy
+  single-source request/result shape, build command and browser demo remain;
+  the compiler driver, stage execution, manifest and offline inventory are
+  shared with the 148-pair candidate. Bounded defines preserve actual driver
+  arguments and source line numbers. [WASM-I51.md](WASM-I51.md) describes the
+  compatibility API and migration. The old PR's 43 successful / 11 shared
+  rejection survey remains historical; the replacement gate requires 96
+  positive byte comparisons per host, separately named error/lifecycle
+  controls and actual demo/worker wiring. DoD: final Node and three-engine
+  gates pass against the same immutable package, with source, artifact and
+  runtime identities recorded in the completion report.
 
 ### M6 — Service and editor integration
 

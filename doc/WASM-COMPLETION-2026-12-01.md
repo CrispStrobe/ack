@@ -27,9 +27,10 @@ image. Only CP/M has the editor's separate application execution worker.
 ## Reconcile before extending
 
 The working branch incorporates the earlier all-target PR #63 rather than
-reimplementing it. Main through `d84217b4753e88e2dfc268a1821f000106195cc9`
+reimplementing it. Main through `27463d2e3b856c031d5bd85d0e408a98d2e1b3e1`
 is reconciled, including the 8051 assembler/size/relocation work, VideoCore
-PR #77, macro/documentation PRs #79/#80 and floating/README PRs #82/#83. The earlier
+PR #77, macro/documentation PRs #79/#80, floating/README PRs #82/#83 and
+subsequently merged i51-hosting PR #81, macro PR #84 and status PR #85. The earlier
 reconciliation through `f4f4dde7` changed ancestry only; the newer main adds
 macro conversion and a README structure that is reconciled with current facts.
 
@@ -40,14 +41,23 @@ Those quoted-parameter, literal-bracket and unterminated-block failures are
 repaired. The exact merged converter passes 67 reference images but only 7 of
 27 independent controls; the repaired converter passes all 67 plus all 27,
 including 17 exact-byte positive and ten diagnostic/no-artifact negative cases.
-The existing native CI gate runs and retains this expanded qualification.
+PR #84 subsequently contributed a missing-ENDIF rejection and two positive
+reference fixtures. The final gate retains all earlier hashes and passes 68
+ASEM references, one independently specified reference and 28 independent
+controls. The existing native CI gate runs and retains this expanded
+qualification.
 
 The [PR #81/#83 review](PR81-PR83-REVIEW-2026-12-01.md) records exact heads,
 overlap, a builder-interface failure, four redundant Pascal-buffer comparisons
 and an independently demonstrated false-success condition in the proposed
-shared-rejection gate. The canonical API, builder and strict positive matrix
-remain authoritative. Useful adapter, defines and sharded-runtime ideas stay
-separate from missing language/platform coverage. PR #83's overview and corpus
+shared-rejection gate. PR #81 then merged upstream during this review. Its public API and old build
+command are now retained through [thin compatibility adapters](WASM-I51.md),
+with bounded typed defines in the canonical request/driver path. One manifest,
+stage loader, worker contract and offline inventory remain authoritative.
+The compatibility gate requires 96 positive native/hosted comparisons per host,
+independent errors/lifecycle/defines controls and actual demo/legacy-worker
+wiring. Shared unexpected failures cannot satisfy that gate. Per-target runtime
+sharding remains a download-size follow-up, not a second compiler pipeline. PR #83's overview and corpus
 links are incorporated with the current seven language families, 23 targets and
 148-pair candidate boundaries; unverified historical counts are not restated
 as current compiler results.

@@ -18,6 +18,8 @@ var x=8
 var xa=2
 var ARCH=i80
 var PLATFORM=z80bench
+# Match the runtime file buffer explicitly; record layout uses target widths.
+var PC_PLAT_F=-B1024
 var PLATFORMDIR={EM}/share/ack/{PLATFORM}
 var CPP_F=-D__unix -D__z80bench
 var ALIGN=-a0:1 -a1:1 -a2:1 -a3:1 -b0:0x0000 -b2:0x8000

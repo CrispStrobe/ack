@@ -29,6 +29,16 @@ EMSCRIPTEN_RELEASE = "aaa43392544d695232b70eda706d751f18980c2a"
 EMSCRIPTEN_COMPILER_COMMIT = "7a5d93b50f6a3a35e85a0d2fc9e667b8498e6aed"
 NATIVE = Path(".obj/wasm/native")
 OBJECTS = Path(".obj/wasm/objects")
+WEB_ASSETS = {name: "wasm/" + name for name in (
+    "ack.mjs", "runtime.mjs", "worker.mjs", "offline.mjs",
+    "cpm.mjs", "cpm-worker.mjs", "cpm-runtime.mjs",
+    "offline-worker.js", "index.html", "editor.mjs")}
+WEB_ASSETS.update({
+    "ack-i51.mjs": "wasm/i51/ack-i51.mjs",
+    "i51-worker.mjs": "wasm/i51/worker.mjs",
+    "i51.html": "wasm/i51/index.html",
+    "i51-blink.c": "mach/i51/examples/blink.c",
+})
 COMMON_STAGES = {
     "ack-driver": ("/ack/bin/ack", "util/ack/+ack/ack"),
     "stage-cpp": ("/ack/lib/ack/cpp.ansi", "lang/cem/cpp.ansi/+cpp.ansi/cpp.ansi"),
@@ -111,6 +121,18 @@ def clear_generated_package(output):
              "ACK-Copyright.txt", "8080-NOTICE.txt", "Emscripten-LICENSE.txt",
              "musl-COPYRIGHT.txt", "compiler-rt-LICENSE.txt", "libunwind-LICENSE.txt",
              "libcxxabi-LICENSE.txt", "Fortran-NOTICE.txt"}
+    fixed.update(WEB_ASSETS)
+    # Migrate a completed legacy i51 package without retaining a second
+    # filesystem/manifest contract. Without its identifying manifest, keep
+    # refusing unrelated files instead of guessing that user files are ours.
+    try:
+        legacy = json.loads((output / "manifest.json").read_text())
+    except (OSError, ValueError):
+        legacy = {}
+    if isinstance(legacy, dict) and legacy.get("schemaVersion") == 1 and legacy.get("kind") == "ack-wasm-i51":
+        fixed.update({"blink.c", "fs-common.json", *[
+            "fs-" + target + ".json" for target in
+            ("mcs51", "stc12", "stc15", "stc89", "stc15w", "z80bench")]})
     files = list(output.iterdir())
     for path in files:
         if (not path.is_file() or path.is_symlink()
@@ -119,6 +141,23 @@ def clear_generated_package(output):
             raise ValueError("package output contains an unrelated file: " + str(path))
     for path in files:
         path.unlink()
+
+
+def read_web_assets(source):
+    assets = {name: (source / relative).read_bytes() for name, relative in WEB_ASSETS.items()}
+    adapter = assets["ack-i51.mjs"].decode("utf-8")
+    original = "from '../ack.mjs'"
+    if adapter.count(original) != 1:
+        raise ValueError("i51 compatibility adapter must contain one canonical ../ack.mjs import")
+    assets["ack-i51.mjs"] = adapter.replace(original, "from './ack.mjs'").encode("utf-8")
+    return assets
+
+
+def package_file_inventory(output):
+    # The canonical manifest supplies the complete offline cache inventory,
+    # including the compatibility adapter, distinct worker/demo and C source.
+    return [{"path": path.name, "bytes": path.stat().st_size, "sha256": sha256(path)}
+            for path in sorted(output.iterdir()) if path.is_file() and path.name != "manifest.json"]
 
 
 def native_tool_versions(native_command):
@@ -509,18 +548,19 @@ def package_filesystem(output, targets, all_targets):
     return inventory
 
 
-def main():
+def main(argv=None):
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--jobs", type=int, default=min(4, os.cpu_count() or 1))
     parser.add_argument("--emcc", default="emcc")
     parser.add_argument("--targets", nargs="+", default=["all"],
                         help="all (default), or one or more maintained platform identifiers")
     parser.add_argument("--output", type=Path, default=Path(".obj/wasm/package"))
-    args = parser.parse_args()
+    args = parser.parse_args(argv)
     source = Path(__file__).resolve().parents[1]
     os.chdir(source)
     try:
         targets, all_targets = load_targets(source / "wasm/targets.json", args.targets)
+        read_web_assets(source)  # Reject a broken adapter before touching build outputs.
     except ValueError as error:
         parser.error(str(error))
     if args.jobs < 1 or args.jobs > 64:
@@ -548,6 +588,7 @@ def main():
     # A failed build must never leave a previous success manifest in place.
     (output / "manifest.json").unlink(missing_ok=True)
     before = source_metadata(source, excluded_paths=BUILD_PRODUCTS + ("bdos.img",))
+    web_assets = read_web_assets(source)  # Bind copied bytes to the recorded source snapshot.
     native_command = native_build(source, args.jobs, targets)
     native_versions = native_tool_versions(native_command)
     stages, stage_modules, target_details = compiler_stages(targets)
@@ -557,10 +598,8 @@ def main():
     # Keep the editor and its explicit offline installer beside the compiler.
     # A host can serve this flat directory at any nested URL without rewriting
     # imports or broadening the service worker's scope beyond this package.
-    for name in ("ack.mjs", "runtime.mjs", "worker.mjs", "offline.mjs",
-                 "cpm.mjs", "cpm-worker.mjs", "cpm-runtime.mjs",
-                 "offline-worker.js", "index.html", "editor.mjs"):
-        shutil.copyfile(source / "wasm" / name, output / name)
+    for name, data in web_assets.items():
+        (output / name).write_bytes(data)
     shutil.copyfile(source / "Copyright", output / "ACK-Copyright.txt")
     # f2c and its F77/I77 runtime carry their own permissive AT&T/Bellcore
     # notice. Retain the exact notice alongside every exported runtime archive.
@@ -618,8 +657,7 @@ def main():
                          "targets": list(targets), "optimization": [0, 1],
                          "defaultTarget": "cpm" if "cpm" in targets else next(iter(targets)),
                          "targetDetails": target_details},
-        "files": [{"path": p.name, "bytes": p.stat().st_size, "sha256": sha256(p)}
-                  for p in sorted(output.iterdir()) if p.is_file() and p.name != "manifest.json"],
+        "files": package_file_inventory(output),
     }
     write_json(output / "manifest.json", manifest)
     archive = package_archive(output)

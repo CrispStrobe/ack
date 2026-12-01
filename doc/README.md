@@ -14,6 +14,7 @@ interfaces, but do not establish current runtime qualification.
 | [Wasm completion](WASM-COMPLETION-2026-12-01.md) | Current 148-pair, 23-target candidate, restored language/runtime routes, source-bound evidence and combined gates |
 | [Earlier target expansion](WASM-TARGETS-2026-11-30.md) | Historical target inventory and initial matrix; retains its original source boundary |
 | [Wasm compiler](WASM.md) | Multi-language/target package: existing ACK driver, worker API, source selection, resource budgets and build commands |
+| [8051/Z80 compatibility API](WASM-I51.md) | Existing single-source response format backed by the canonical compiler, bounded defines and shared qualification |
 | [CP/M worker execution](WASM-CPM-RUNNER-2026-11-30.md) | Bounded local execution of emitted 8080 programs, raw console/files API, editor Run action and source-bound qualification |
 | [Offline compiler continuation](WASM-OFFLINE-2026-11-30.md) | Verified package caching, cold browser startup, update lifecycle, concurrent-branch review and live qualification status |
 | [Wasm language expansion](WASM-LANGUAGES-2026-11-30.md) | Pascal, Modula-2 and BASIC qualification, CP/M and source-identity repairs, and browser embedding |

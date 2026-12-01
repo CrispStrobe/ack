@@ -401,6 +401,15 @@ jobs:
               --oracle-report ".obj/wasm/targets/$browser/qualification.json" \
               --output ".obj/wasm/target-editor/$browser"
           done
+      - name: Qualify the i51 compatibility API and actual demo through the canonical package
+        run: |
+          for browser in chromium firefox webkit; do
+            node_args=()
+            if [ "$browser" != chromium ]; then node_args+=(--skip-node); fi
+            python3 scripts/test-wasm-i51.py "${node_args[@]}" \
+              --package .obj/wasm/extracted --staging .obj/wasm/native/staging \
+              --browser "$browser" --output ".obj/wasm/i51-compat/$browser"
+          done
       - name: Preserve i51 assembly across native and Wasm output buffering
         run: >-
           python3 scripts/test-i51-output.py --staging .obj/wasm/native/staging
@@ -533,6 +542,7 @@ jobs:
             .obj/wasm/i386-frame/
             .obj/wasm/i51-output/
             .obj/wasm/i51-float/
+            .obj/wasm/i51-compat/
             .obj/wasm/occam-runtime/
             .obj/wasm/occam-host/
             .obj/wasm-build.log
