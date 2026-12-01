@@ -1,0 +1,168 @@
+{
+  "documentationHead": {
+    "sourceUrl": "https://api.github.com/repos/CrispStrobe/ack/actions/runs?head_sha=0eeb578394a316568ac47bc220f9539fe01fa67c",
+    "runs": [
+      {
+        "id": 46725533727,
+        "name": "C/C++ CI",
+        "head_sha": "0eeb578394a316568ac47bc220f9539fe01fa67c",
+        "event": "pull_request",
+        "status": "pending",
+        "conclusion": null,
+        "run_attempt": 1,
+        "html_url": "https://github.com/CrispStrobe/ack/actions/runs/46725533727"
+      },
+      {
+        "id": 46725106302,
+        "name": "Wasm hosted compiler",
+        "head_sha": "0eeb578394a316568ac47bc220f9539fe01fa67c",
+        "event": "pull_request",
+        "status": "completed",
+        "conclusion": "skipped",
+        "run_attempt": 1,
+        "html_url": "https://github.com/CrispStrobe/ack/actions/runs/46725106302"
+      },
+      {
+        "id": 46725106243,
+        "name": "cuf64 runtime",
+        "head_sha": "0eeb578394a316568ac47bc220f9539fe01fa67c",
+        "event": "pull_request",
+        "status": "pending",
+        "conclusion": null,
+        "run_attempt": 1,
+        "html_url": "https://github.com/CrispStrobe/ack/actions/runs/46725106243"
+      },
+      {
+        "id": 46725106205,
+        "name": "Brickwright DOS and CP/M compile matrix",
+        "head_sha": "0eeb578394a316568ac47bc220f9539fe01fa67c",
+        "event": "pull_request",
+        "status": "queued",
+        "conclusion": null,
+        "run_attempt": 1,
+        "html_url": "https://github.com/CrispStrobe/ack/actions/runs/46725106205"
+      },
+      {
+        "id": 46725106168,
+        "name": "C/C++ CI",
+        "head_sha": "0eeb578394a316568ac47bc220f9539fe01fa67c",
+        "event": "pull_request",
+        "status": "completed",
+        "conclusion": "cancelled",
+        "run_attempt": 1,
+        "html_url": "https://github.com/CrispStrobe/ack/actions/runs/46725106168"
+      },
+      {
+        "id": 46725083907,
+        "name": "C/C++ CI",
+        "head_sha": "0eeb578394a316568ac47bc220f9539fe01fa67c",
+        "event": "push",
+        "status": "queued",
+        "conclusion": null,
+        "run_attempt": 1,
+        "html_url": "https://github.com/CrispStrobe/ack/actions/runs/46725083907"
+      },
+      {
+        "id": 46725083938,
+        "name": "cuf64 runtime",
+        "head_sha": "0eeb578394a316568ac47bc220f9539fe01fa67c",
+        "event": "push",
+        "status": "queued",
+        "conclusion": null,
+        "run_attempt": 1,
+        "html_url": "https://github.com/CrispStrobe/ack/actions/runs/46725083938"
+      }
+    ]
+  },
+  "implementationWasm": {
+    "sourceUrl": "https://api.github.com/repos/CrispStrobe/ack/actions/runs?head_sha=140a162e226b9deb968a0846d9f609d5a2609536",
+    "runs": [
+      {
+        "id": 46721249462,
+        "name": "Wasm hosted compiler",
+        "head_sha": "140a162e226b9deb968a0846d9f609d5a2609536",
+        "event": "pull_request",
+        "status": "completed",
+        "conclusion": "skipped",
+        "run_attempt": 1,
+        "html_url": "https://github.com/CrispStrobe/ack/actions/runs/46721249462"
+      },
+      {
+        "id": 46721233919,
+        "name": "Wasm hosted compiler",
+        "head_sha": "140a162e226b9deb968a0846d9f609d5a2609536",
+        "event": "push",
+        "status": "queued",
+        "conclusion": null,
+        "run_attempt": 1,
+        "html_url": "https://github.com/CrispStrobe/ack/actions/runs/46721233919"
+      }
+    ]
+  },
+  "main": {
+    "sourceUrl": "https://api.github.com/repos/CrispStrobe/ack/git/ref/heads/main",
+    "sha": "4906e26b8f66a32dc626ec46fcfddf108f51d82e"
+  },
+  "default": {
+    "sourceUrl": "https://api.github.com/repos/CrispStrobe/ack/git/ref/heads/default",
+    "sha": "92e02dc9ebf543ce99da16be6b301eb18b668cb1"
+  },
+  "schemaVersion": 1,
+  "repository": "CrispStrobe/ack",
+  "readOnlyRemoteAudit": true,
+  "pr105": {
+    "number": 105,
+    "head_sha": "0eeb578394a316568ac47bc220f9539fe01fa67c",
+    "base_sha": "b2eb1a570956384c777ccbd5b9dd8b24904e5096",
+    "head": "work/em-library-reproducibility-20261201",
+    "base": "work/mips-wasm-repeatable-20261201",
+    "state": "open",
+    "merged": false,
+    "mergeable": true,
+    "draft": false,
+    "updated_at": "2026-12-01T19:22:13Z"
+  },
+  "labels": [
+    {
+      "name": "ci:full",
+      "color": "4266A8",
+      "description": "Run an optional CI qualification tier"
+    }
+  ],
+  "pr93Wasm": [
+    {
+      "id": 142858244321,
+      "name": "multi-language-cpm",
+      "status": "completed",
+      "conclusion": "success",
+      "successfulSteps": 65,
+      "active": [],
+      "failed": []
+    }
+  ],
+  "pr93Native": [
+    {
+      "id": 142858284497,
+      "name": "build-macos",
+      "status": "queued",
+      "conclusion": null
+    },
+    {
+      "id": 142858284940,
+      "name": "build-windows",
+      "status": "completed",
+      "conclusion": "success",
+      "successfulSteps": 10,
+      "active": [],
+      "failed": []
+    },
+    {
+      "id": 142858287476,
+      "name": "build-linux",
+      "status": "completed",
+      "conclusion": "skipped"
+    }
+  ],
+  "observedAtUtc": "2026-12-01 19:23:32 UTC",
+  "qualificationBoundary": "Final docs head is 0eeb5783. Implementation-source 140a162e WASM remains queued. Historical old0f and new PR93 WASM successes do not close PR105's regeneration gate."
+}
