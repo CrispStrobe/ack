@@ -1,0 +1,72 @@
+{
+  "scope": "Diagnostic-only assertion timeout override to the existing CLI/context budget. Original harness, fixture and immutable compiler package remain unchanged.",
+  "assertionTimeoutOverrideMs": 30000,
+  "sourceHead": "0a96a620e672061d4626ae38399950951fcfcb1d",
+  "inputSha256": {
+    "scripts/test-wasm-embedding.py": "8a24870ce239dbb824f9c70772471ddea72d144c085623da8bee6c635632c638",
+    "tests/wasm/embedding.html": "fb84aa879f845374f326d550d444d76b76a5db63acbe3e7f7410935e54c0ffc2",
+    "tests/wasm/embedding.mjs": "876103766b1b42aed61ea2bebf7a9d6289a470a8503ce4d48a87b4986b524c32",
+    ".obj/wasm/extracted/manifest.json": "d30979cb45a9b59d199f24458efe472f614cb1b88b8002a224536eaeb89105ca"
+  },
+  "command": [
+    "/workspace/scratch/cd2c9258c073/ack/scripts/test-wasm-embedding.py",
+    "--package",
+    "/workspace/scratch/cd2c9258c073/ack/.obj/wasm/extracted",
+    "--browser",
+    "webkit",
+    "--cases",
+    "/workspace/scratch/cd2c9258c073/ack/.obj/wasm/final/check/cases.json",
+    "--oracle-report",
+    "/workspace/scratch/cd2c9258c073/ack/.obj/wasm/final/check/qualification.json",
+    "--output",
+    "/workspace/scratch/cd2c9258c073/ack/.obj/wasm/final/diagnostics/embedding-webkit-expect30"
+  ],
+  "error": {
+    "name": "TimeoutError",
+    "message": "Locator.select_option: Timeout 30000ms exceeded.\nCall log:\n  - waiting for locator(\"#language\")\n    - locator resolved to <select id=\"language\">\u2026</select>\n  - attempting select option action\n    2 \u00d7 waiting for element to be visible and enabled\n      - did not find some options\n    - retrying select option action\n    - waiting 20ms\n    2 \u00d7 waiting for element to be visible and enabled\n      - did not find some options\n    - retrying select option action\n      - waiting 100ms\n    59 \u00d7 waiting for element to be visible and enabled\n       - did not find some options\n     - retrying select option action\n       - waiting 500ms\n"
+  },
+  "exitCode": 1,
+  "observations": [
+    {
+      "url": "http://127.0.0.1:34901/demos/ack/editor/index.html",
+      "page": {
+        "phase": "succeeded",
+        "selectedLanguage": "fortran",
+        "languageOptions": [
+          {
+            "value": "c",
+            "text": "C"
+          },
+          {
+            "value": "pascal",
+            "text": "Pascal"
+          },
+          {
+            "value": "modula2",
+            "text": "Modula-2"
+          },
+          {
+            "value": "basic",
+            "text": "ACK BASIC"
+          },
+          {
+            "value": "fortran",
+            "text": "Fortran 77"
+          }
+        ],
+        "status": "Compiled Fortran 77: 40296 bytes.",
+        "progress": "end: /ack/bin/aslod",
+        "diagnostics": "   MAIN hello:\n\"/ack/share/ack/include/ansi/f2c.h\", line 169: (warning) old-fashioned function declaration\n\"/ack/share/ack/include/ansi/f2c.h\", line 170: (warning) old-fashioned function declaration\n\"/ack/share/ack/include/ansi/f2c.h\", line 171: (warning) old-fashioned function declaration\n\"/ack/share/ack/include/ansi/f2c.h\", line 172: (warning) old-fashioned function declaration\n\"/ack/share/ack/include/ansi/f2c.h\", line 173: (warning) old-fashioned function declaration\n\"/ack/share/ack/include/ansi/f2c.h\", line 173: (warning) old-fashioned function declaration\n\"/ack/share/ack/include/ansi/f2c.h\", line 174: (warning) old-fashioned function declaration\n\"/ack/share/ack/include/ansi/f2c.h\", line 175: (warning) old-fashioned function declaration\n\"/ack/share/ack/include/ansi/f2c.h\", line 176: (warning) old-fashioned function declaration\n\"/ack/share/ack/include/ansi/f2c.h\", line 177: (warning) old-fashioned function declaration\n\"/ack/share/ack/include/ansi/f2c.h\", line 178: (warning) old-fashioned function declaration\n\"/ack/share/ack/include/ansi/f2c.h\", line 179: (warning) old-fashioned function declaration\n\"/tmp/ack.ack-6ed21d6d.c\", line 27: (warning) 'hello_' old-fashioned function definition\n",
+        "resultBytes": "40296"
+      },
+      "screenshot": "observed-page-0.png"
+    }
+  ],
+  "finalInputSha256": {
+    "scripts/test-wasm-embedding.py": "8a24870ce239dbb824f9c70772471ddea72d144c085623da8bee6c635632c638",
+    "tests/wasm/embedding.html": "fb84aa879f845374f326d550d444d76b76a5db63acbe3e7f7410935e54c0ffc2",
+    "tests/wasm/embedding.mjs": "876103766b1b42aed61ea2bebf7a9d6289a470a8503ce4d48a87b4986b524c32",
+    ".obj/wasm/extracted/manifest.json": "d30979cb45a9b59d199f24458efe472f614cb1b88b8002a224536eaeb89105ca"
+  },
+  "inputsUnchanged": true
+}

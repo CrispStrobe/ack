@@ -410,8 +410,11 @@ def main():
                 and sha256(case_file) == report["runnerCasesSha256"], "qualification inputs changed")
         require(all(sha256(ROOT / name) == digest for name, digest in report["harness"].items()), "harness changed")
         require(all(path.read_bytes() == data for path, data in artifacts), "native artifacts changed")
+        controls_per_host = {len(engine["controls"]) for engine in report["engines"].values()}
+        require(len(controls_per_host) == 1, "hosts disagree on validated API control count")
         report["summary"] = {"hosts": len(report["engines"]), "nativeCasesPerHost": len(cases),
-                             "controlsPerHost": 63, "nativeControlComparisons": len(report["nativeControlComparisons"])}
+                             "controlsPerHost": next(iter(controls_per_host)),
+                             "nativeControlComparisons": len(report["nativeControlComparisons"])}
         report["status"] = "passed"
     except Exception as error:
         report["status"] = "failed"

@@ -27,10 +27,11 @@ image. Only CP/M has the editor's separate application execution worker.
 ## Reconcile before extending
 
 The working branch incorporates the earlier all-target PR #63 rather than
-reimplementing it. Main through `ab3ae95e541a84e4b5baf10270fd01663e75989d`
+reimplementing it. Main through `173ae31b81929fd42b9bb3051ab92b97dbe1346e`
 is reconciled, including the 8051 assembler/size/relocation work, VideoCore
 PR #77, macro/documentation PRs #79/#80, floating/README PRs #82/#83 and
-subsequently merged i51-hosting PR #81, macro PR #84, status PR #85 and floating-point overview PR #86. The earlier
+subsequently merged i51-hosting PR #81, macro PR #84, status PR #85 and
+overview PRs #86/#87. The earlier
 reconciliation through `f4f4dde7` changed ancestry only; the newer main adds
 macro conversion and a README structure that is reconciled with current facts.
 
@@ -65,6 +66,12 @@ sharding remains a download-size follow-up, not a second compiler pipeline. PR #
 links are incorporated with the current seven language families, 23 targets and
 148-pair candidate boundaries; unverified historical counts are not restated
 as current compiler results.
+
+PR #87's i51/Z80 browser overview and guide link are retained in the current
+README. Its earlier separate-package sizes, four-language scope and mixed
+success/rejection counts are not substituted for this branch's unified
+pipeline and strict positive comparisons. The [reconciliation record](audit/2026-12-01/reconciliation-pr87.json)
+lists the two documentation-only paths and the retained main ancestry.
 
 The [PR #82 integration review](PR82-INTEGRATION-REVIEW-2026-12-01.md) qualifies
 the changed 8051 floating ABI in a private combined installation before its
@@ -238,6 +245,37 @@ ZIP identity, manifest and compressed complete receipts. It clearly distinguishe
 the clean compiler source from that narrow range-harness adjustment. The final
 profile expansion and browser/CI delivery gates below still need their own
 immutable package and receipts.
+
+## Embedding fixture qualification repair
+
+Clean compiler source `0a96a620e672061d4626ae38399950951fcfcb1d` built a
+146-file package with manifest SHA-256
+`d30979cb45a9b59d199f24458efe472f614cb1b88b8002a224536eaeb89105ca`.
+The native, Node, Firefox and WebKit 592-cell matrices passed; Chromium's
+matrix was still running when the following narrow repair was checkpointed.
+Each completed matrix has 408 checked target executions and 184 explicit
+not-run cells. The installed-runtime suite passed all 38 workflow steps.
+
+The separate embedding consumer page still offered only five languages,
+although its maintained harness correctly required all six CP/M languages.
+Firefox therefore failed selecting Occam after five native-identical
+downloads. WebKit first hit Playwright's independent five-second assertion
+default while Fortran was compiling. A diagnostic against unchanged inputs,
+using the already configured 30-second UI budget, completed Fortran with
+native-identical bytes and then reproduced the missing Occam choice.
+
+The repair adds the existing checked Occam example, option and display name.
+Only the successful and deliberate-error compiler completion assertions use
+the existing `--timeout` budget; cancellation still has its explicit
+five-second bound. No compiler stage, runtime, packaged editor or output
+oracle changes. A separate report correction derives the public CP/M
+worker's control count from validated rows: the old summary said 63 although
+each completed host recorded all 64 passing controls.
+
+[Original failures and diagnostic evidence](audit/2026-12-01/embedding-repair/README.md)
+retain their exact hashes and failure status. Repaired embedding and final
+combined CI remain open at this checkpoint; earlier passing receipts are not
+relabeled as results from a later revision.
 
 ## Combined qualification and delivery gates
 

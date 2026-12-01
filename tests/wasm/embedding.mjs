@@ -14,13 +14,14 @@ const download = document.querySelector('#download');
 const status = document.querySelector('#status');
 const progress = document.querySelector('#progress');
 const diagnostics = document.querySelector('#diagnostics');
-const names = {c: 'C', pascal: 'Pascal', modula2: 'Modula-2', basic: 'ACK BASIC', fortran: 'Fortran 77'};
+const names = {c: 'C', pascal: 'Pascal', modula2: 'Modula-2', basic: 'ACK BASIC', fortran: 'Fortran 77', occam: 'Occam'};
 const examples = {
     c: ['main.c', '#include <stdio.h>\nint main(void) { puts("ACK wasm C/CPM"); return 0; }\n'],
     pascal: ['main.p', "program hello(output);\nbegin writeln('ACK wasm Pascal/CPM') end.\n"],
     modula2: ['main.mod', 'MODULE hello;\nFROM InOut IMPORT WriteString, WriteLn;\nBEGIN\n  WriteString("ACK wasm Modula-2/CPM"); WriteLn\nEND hello.\n'],
     basic: ['main.bas', '10 PRINT "ACK wasm BASIC/CPM"\n20 END\n'],
     fortran: ['main.f', "      PROGRAM HELLO\n      WRITE (*, '(A)') 'ACK wasm Fortran'\n      END\n"],
+    occam: ['main.ocm', "output ! 'A'; 'C'; 'K'; '*n'\n"],
 };
 let active = null;
 let artifactURL = null;

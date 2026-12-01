@@ -19,7 +19,7 @@ has an explicit profile on every maintained target, including DOS, PC BIOS,
 Z80, constrained V7 files and all five 8051 destinations. Component
 receipts are preserved separately from the clean combined-package gate.
 [PR #68](https://github.com/CrispStrobe/ack/pull/68) continues PR #63 and reconciles
-current main through `ab3ae95e`, including merged PRs #77–#86.
+current main through `173ae31b`, including merged PRs #77–#87.
 The macro converter retains independent exact-byte and rejection controls;
 its original failures and subsequent PR #84 reconciliation remain recorded.
 PR #83's clearer documentation structure is adapted to the current catalog.
@@ -33,6 +33,12 @@ checked integer programs, and every i51 matrix fixture now requires execution.
 Source is saved incrementally to the remote PR branch. Combined CI, package/browser gates
 and guarded main/default delivery remain open; historical evidence below
 retains its original revision boundaries.
+The final embedding pass exposed a missing Occam choice in the separate
+consumer fixture and an unintended five-second compile assertion budget.
+The [preserved failures](doc/audit/2026-12-01/embedding-repair/README.md) explain
+the narrow fixture/wait repair; the immutable compiler package and its passing
+matrix receipts retain their original source identity while that repair is
+qualified separately.
 
 **Integrated predecessor, qualification still separately recorded:** The [CP/M execution continuation](doc/WASM-CPM-RUNNER-2026-11-30.md)
 adds a bounded application worker and explicit editor Run action. Clean source

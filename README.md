@@ -211,6 +211,15 @@ black-box comparisons and their source boundaries.
   capacity limits. The [integration review](doc/PR82-INTEGRATION-REVIEW-2026-12-01.md)
   repairs subnormal comparisons and checks native/Wasm assembly placement;
   it does not claim complete IEEE conformance.
+- **Browser compatibility API**: the merged i51/Z80 single-source interface
+  and demo use the canonical package through thin adapters. They cover
+  `stc12`, `stc15`, `stc15w`, `stc89`, `mcs51` and `z80bench`, return Intel HEX
+  or raw Z80 images, and retain the stc-compiler response format. The shared
+  gate requires 114 positive native-byte comparisons and 46 API controls per
+  host; see [WASM-I51.md](doc/WASM-I51.md) for the measured revision and limits.
+- **External integration**: stc-compiler debug-symbol and service integration
+  retains its own M5.2/M5.3 status in the [8051/STC plan](doc/I51-PLAN.md).
+  It is separate from compiler hosting and image download.
 
 ### Clean-room policy
 
@@ -235,6 +244,12 @@ Its canonical JavaScript API selects a target and language, accepts multiple
 source files and returns target artifacts and diagnostics. Compiler workers
 have bounded requests, deadlines and cancellation. The editor supports target
 selection, actual artifact downloads and verified offline installation.
+
+The i51/Z80 compatibility entry points (`ack-i51.mjs`, `i51-worker.mjs` and
+`i51.html`) share that package, manifest and compiler stages. The old
+`scripts/build-wasm-i51.py` command delegates to the canonical builder. Its
+single-source contract and typed defines are described in
+[WASM-I51.md](doc/WASM-I51.md); canonical requests also support multiple files.
 
 The candidate contains 148 language/platform pairs. Two independent fixtures
 at `-O0` and `-O1` require **592 native/hosted byte comparisons per JavaScript

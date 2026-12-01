@@ -1,0 +1,13 @@
+{
+  "scope": "Syntax and exact patch-shape checks only; actual browser diagnostics/qualification are separate.",
+  "sourceHead": "0a96a620e672061d4626ae38399950951fcfcb1d",
+  "status": "passed",
+  "files": {
+    "tests/wasm/embedding.html": "2cc6d3cc2bc627a42424f05aa984f7bb1abc5bda317ac6c7b9a939d31b215272",
+    "tests/wasm/embedding.mjs": "48c971428f01a234be0d9fc705107c8ba2e39e32fb4c910c3d98cc7a139348ee",
+    "scripts/test-wasm-embedding.py": "d6a1920ab76b9682d6a53564978968a0fa0c1c7e6f633dbbc48f1577d25cd05b"
+  },
+  "occamExampleMatches": "tests/occam/hello.ocm",
+  "cancelBoundMs": 5000,
+  "compileAssertionTimeout": "args.timeout * 1000"
+}

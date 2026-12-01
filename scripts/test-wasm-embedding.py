@@ -245,7 +245,8 @@ async def qualify(args, references, inventory, report):
                 async def compile_download(language, label):
                     fixture = await fill(language)
                     await page.locator("#compile").click()
-                    await expect(app).to_have_attribute("data-phase", "succeeded")
+                    # Compilation uses --timeout; cancellation below retains its five-second bound.
+                    await expect(app).to_have_attribute("data-phase", "succeeded", timeout=args.timeout * 1000)
                     await expect(app).to_have_attribute("data-result-language", language)
                     await expect(page.locator("#compile")).to_be_enabled()
                     await expect(page.locator("#cancel")).to_be_disabled()
@@ -299,7 +300,7 @@ async def qualify(args, references, inventory, report):
                 diagnostic_source = '#error EMBEDDING_DIAGNOSTIC_<img src=ack-injected onerror=globalThis.__ackInjected=1>\n'
                 await fill("c", diagnostic_source)
                 await page.locator("#compile").click()
-                await expect(app).to_have_attribute("data-phase", "failed")
+                await expect(app).to_have_attribute("data-phase", "failed", timeout=args.timeout * 1000)
                 await expect(app).to_have_attribute("data-error-code", "COMPILE_FAILED")
                 text = await page.locator("#diagnostics").inner_text()
                 require("EMBEDDING_DIAGNOSTIC_<img" in text, "compiler diagnostic marker was not rendered literally")
