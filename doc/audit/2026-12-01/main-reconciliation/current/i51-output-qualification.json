@@ -1,0 +1,1152 @@
+{
+  "schemaVersion": 1,
+  "status": "passed",
+  "scope": "Actual assembly-byte identity across five language inputs, binary32 constants and operation placement, both optimization levels, three backend modes, large procedure growth and malformed EM.",
+  "tools": {
+    "/tmp/ack-reconcile-86a331505cf3-build/wasm/native/staging/lib/ack/stc12/be": "3c5e003ae0a7cacc4a5c8a9690dba4d89c9c3218da27f9471a0a01f66206cb50",
+    "/tmp/ack-reconcile-86a331505cf3-build/wasm/package/stage-lib-ack-mcs51-be.mjs": "5076100ceb1eb41d71742e4e6fd41e287fea5c27550e748cc3ef50ce173d6d5a",
+    "/tmp/ack-reconcile-86a331505cf3-build/wasm/package/stage-lib-ack-mcs51-be.wasm": "300bf50fab41ffb1e9c8920ef67e58848fa252be7d44565769920c2ead3c1392",
+    "/tmp/ack-reconcile-86a331505cf3-build/wasm/native/staging/bin/ack": "624c6aac207de4eb3b0e9c1ceb3753f80fdf1347e461f717abcdc3c13594612f",
+    "/workspace/scratch/86a331505cf3/ack/tests/wasm/i51-stage.mjs": "b8be32dab32f20ae0b1c767033a3544d9f60bf6715642dca07e626126a90158a",
+    "/workspace/scratch/86a331505cf3/ack/scripts/test-i51-output.py": "44848233c7fffeaca4a3a041dde589c469719b8bc9fc69c4e486fbf4deecbbcc"
+  },
+  "cases": [
+    {
+      "id": "c-arithmetic-O0",
+      "source": "tests/smallboard-runtime/c-arithmetic.c",
+      "optimization": 0,
+      "mode": "default",
+      "inputSha256": "a3ce29d2a87e91eefa0a97d2a3bbdf501b5c75657986b3d591f6c2a591d18e76",
+      "passed": true,
+      "assemblyBytes": 1644,
+      "assemblySha256": "63b033996d0078ce0b709ac77f8d5a01ff77ca3ff82bc264e6663f9970ee0f42",
+      "wasm": {
+        "exitCode": 0,
+        "aborted": false,
+        "crash": null
+      }
+    },
+    {
+      "id": "c-arithmetic-O0",
+      "source": "tests/smallboard-runtime/c-arithmetic.c",
+      "optimization": 0,
+      "mode": "no-peephole",
+      "inputSha256": "a3ce29d2a87e91eefa0a97d2a3bbdf501b5c75657986b3d591f6c2a591d18e76",
+      "passed": true,
+      "assemblyBytes": 1665,
+      "assemblySha256": "17f98c38f0d5b36cc568a4cf1f0bb8f744f1a492d470550a5bdcb3599c3935b4",
+      "wasm": {
+        "exitCode": 0,
+        "aborted": false,
+        "crash": null
+      }
+    },
+    {
+      "id": "c-arithmetic-O0",
+      "source": "tests/smallboard-runtime/c-arithmetic.c",
+      "optimization": 0,
+      "mode": "legacy",
+      "inputSha256": "a3ce29d2a87e91eefa0a97d2a3bbdf501b5c75657986b3d591f6c2a591d18e76",
+      "passed": true,
+      "assemblyBytes": 1465,
+      "assemblySha256": "44f056a4c8449a8ebdf376787fc556f72a5c9c1887f5b321838707b1d2dc9d0e",
+      "wasm": {
+        "exitCode": 0,
+        "aborted": false,
+        "crash": null
+      }
+    },
+    {
+      "id": "c-arithmetic-O1",
+      "source": "tests/smallboard-runtime/c-arithmetic.c",
+      "optimization": 1,
+      "mode": "default",
+      "inputSha256": "0595b324d4512fd510a304599a2ff16537bc6a4770c1ae117ab4b3158753e5d7",
+      "passed": true,
+      "assemblyBytes": 1644,
+      "assemblySha256": "63b033996d0078ce0b709ac77f8d5a01ff77ca3ff82bc264e6663f9970ee0f42",
+      "wasm": {
+        "exitCode": 0,
+        "aborted": false,
+        "crash": null
+      }
+    },
+    {
+      "id": "c-arithmetic-O1",
+      "source": "tests/smallboard-runtime/c-arithmetic.c",
+      "optimization": 1,
+      "mode": "no-peephole",
+      "inputSha256": "0595b324d4512fd510a304599a2ff16537bc6a4770c1ae117ab4b3158753e5d7",
+      "passed": true,
+      "assemblyBytes": 1665,
+      "assemblySha256": "17f98c38f0d5b36cc568a4cf1f0bb8f744f1a492d470550a5bdcb3599c3935b4",
+      "wasm": {
+        "exitCode": 0,
+        "aborted": false,
+        "crash": null
+      }
+    },
+    {
+      "id": "c-arithmetic-O1",
+      "source": "tests/smallboard-runtime/c-arithmetic.c",
+      "optimization": 1,
+      "mode": "legacy",
+      "inputSha256": "0595b324d4512fd510a304599a2ff16537bc6a4770c1ae117ab4b3158753e5d7",
+      "passed": true,
+      "assemblyBytes": 1465,
+      "assemblySha256": "44f056a4c8449a8ebdf376787fc556f72a5c9c1887f5b321838707b1d2dc9d0e",
+      "wasm": {
+        "exitCode": 0,
+        "aborted": false,
+        "crash": null
+      }
+    },
+    {
+      "id": "c-arrays-O0",
+      "source": "tests/smallboard-runtime/c-arrays.c",
+      "optimization": 0,
+      "mode": "default",
+      "inputSha256": "7f4282eab73fe2bf8855166ca98fe5214f9dede23c00a3e896abffc12f28386b",
+      "passed": true,
+      "assemblyBytes": 1607,
+      "assemblySha256": "02be78f0d3531ffbd236e4296e5b2abc413964aa9e4058e0c8d8dbe7ea812ea2",
+      "wasm": {
+        "exitCode": 0,
+        "aborted": false,
+        "crash": null
+      }
+    },
+    {
+      "id": "c-arrays-O0",
+      "source": "tests/smallboard-runtime/c-arrays.c",
+      "optimization": 0,
+      "mode": "no-peephole",
+      "inputSha256": "7f4282eab73fe2bf8855166ca98fe5214f9dede23c00a3e896abffc12f28386b",
+      "passed": true,
+      "assemblyBytes": 1697,
+      "assemblySha256": "bb474754ed8dbcc7bcdae542a839499e22b04a5dd31bc365c6368a2fe96c2728",
+      "wasm": {
+        "exitCode": 0,
+        "aborted": false,
+        "crash": null
+      }
+    },
+    {
+      "id": "c-arrays-O0",
+      "source": "tests/smallboard-runtime/c-arrays.c",
+      "optimization": 0,
+      "mode": "legacy",
+      "inputSha256": "7f4282eab73fe2bf8855166ca98fe5214f9dede23c00a3e896abffc12f28386b",
+      "passed": true,
+      "assemblyBytes": 1488,
+      "assemblySha256": "0af149b3345fd4d8639e202527206bdded272c928005a3d436d38234eddbcc30",
+      "wasm": {
+        "exitCode": 0,
+        "aborted": false,
+        "crash": null
+      }
+    },
+    {
+      "id": "c-arrays-O1",
+      "source": "tests/smallboard-runtime/c-arrays.c",
+      "optimization": 1,
+      "mode": "default",
+      "inputSha256": "0e1ef8ec338b847f80a13ddf34f158e859e29e17dfb8d5a3a3c941cfaf05c39b",
+      "passed": true,
+      "assemblyBytes": 1607,
+      "assemblySha256": "02be78f0d3531ffbd236e4296e5b2abc413964aa9e4058e0c8d8dbe7ea812ea2",
+      "wasm": {
+        "exitCode": 0,
+        "aborted": false,
+        "crash": null
+      }
+    },
+    {
+      "id": "c-arrays-O1",
+      "source": "tests/smallboard-runtime/c-arrays.c",
+      "optimization": 1,
+      "mode": "no-peephole",
+      "inputSha256": "0e1ef8ec338b847f80a13ddf34f158e859e29e17dfb8d5a3a3c941cfaf05c39b",
+      "passed": true,
+      "assemblyBytes": 1697,
+      "assemblySha256": "bb474754ed8dbcc7bcdae542a839499e22b04a5dd31bc365c6368a2fe96c2728",
+      "wasm": {
+        "exitCode": 0,
+        "aborted": false,
+        "crash": null
+      }
+    },
+    {
+      "id": "c-arrays-O1",
+      "source": "tests/smallboard-runtime/c-arrays.c",
+      "optimization": 1,
+      "mode": "legacy",
+      "inputSha256": "0e1ef8ec338b847f80a13ddf34f158e859e29e17dfb8d5a3a3c941cfaf05c39b",
+      "passed": true,
+      "assemblyBytes": 1488,
+      "assemblySha256": "0af149b3345fd4d8639e202527206bdded272c928005a3d436d38234eddbcc30",
+      "wasm": {
+        "exitCode": 0,
+        "aborted": false,
+        "crash": null
+      }
+    },
+    {
+      "id": "pascal-arithmetic-O0",
+      "source": "tests/smallboard-runtime/pascal-arithmetic.p",
+      "optimization": 0,
+      "mode": "default",
+      "inputSha256": "107a04e236e23cde5002e32df7338276a1a83eb832f499f3fa04874921c74d4f",
+      "passed": true,
+      "assemblyBytes": 3757,
+      "assemblySha256": "ccf878f9ea4c7444b75f8b30f5624cd2e842948a11868f9a10111aa5e8e5e71f",
+      "wasm": {
+        "exitCode": 0,
+        "aborted": false,
+        "crash": null
+      }
+    },
+    {
+      "id": "pascal-arithmetic-O0",
+      "source": "tests/smallboard-runtime/pascal-arithmetic.p",
+      "optimization": 0,
+      "mode": "no-peephole",
+      "inputSha256": "107a04e236e23cde5002e32df7338276a1a83eb832f499f3fa04874921c74d4f",
+      "passed": true,
+      "assemblyBytes": 3795,
+      "assemblySha256": "af65b77c3ef4637d285e1ed01091276c7eb0acfe9204b043c675f62e0bb0cef7",
+      "wasm": {
+        "exitCode": 0,
+        "aborted": false,
+        "crash": null
+      }
+    },
+    {
+      "id": "pascal-arithmetic-O0",
+      "source": "tests/smallboard-runtime/pascal-arithmetic.p",
+      "optimization": 0,
+      "mode": "legacy",
+      "inputSha256": "107a04e236e23cde5002e32df7338276a1a83eb832f499f3fa04874921c74d4f",
+      "passed": true,
+      "assemblyBytes": 2366,
+      "assemblySha256": "106498a370edc8efd61b8ef481ba176e10692dfea8ef1cc124d2e64c9b5fbd07",
+      "wasm": {
+        "exitCode": 0,
+        "aborted": false,
+        "crash": null
+      }
+    },
+    {
+      "id": "pascal-arithmetic-O1",
+      "source": "tests/smallboard-runtime/pascal-arithmetic.p",
+      "optimization": 1,
+      "mode": "default",
+      "inputSha256": "107a04e236e23cde5002e32df7338276a1a83eb832f499f3fa04874921c74d4f",
+      "passed": true,
+      "assemblyBytes": 3757,
+      "assemblySha256": "ccf878f9ea4c7444b75f8b30f5624cd2e842948a11868f9a10111aa5e8e5e71f",
+      "wasm": {
+        "exitCode": 0,
+        "aborted": false,
+        "crash": null
+      }
+    },
+    {
+      "id": "pascal-arithmetic-O1",
+      "source": "tests/smallboard-runtime/pascal-arithmetic.p",
+      "optimization": 1,
+      "mode": "no-peephole",
+      "inputSha256": "107a04e236e23cde5002e32df7338276a1a83eb832f499f3fa04874921c74d4f",
+      "passed": true,
+      "assemblyBytes": 3795,
+      "assemblySha256": "af65b77c3ef4637d285e1ed01091276c7eb0acfe9204b043c675f62e0bb0cef7",
+      "wasm": {
+        "exitCode": 0,
+        "aborted": false,
+        "crash": null
+      }
+    },
+    {
+      "id": "pascal-arithmetic-O1",
+      "source": "tests/smallboard-runtime/pascal-arithmetic.p",
+      "optimization": 1,
+      "mode": "legacy",
+      "inputSha256": "107a04e236e23cde5002e32df7338276a1a83eb832f499f3fa04874921c74d4f",
+      "passed": true,
+      "assemblyBytes": 2366,
+      "assemblySha256": "106498a370edc8efd61b8ef481ba176e10692dfea8ef1cc124d2e64c9b5fbd07",
+      "wasm": {
+        "exitCode": 0,
+        "aborted": false,
+        "crash": null
+      }
+    },
+    {
+      "id": "pascal-arrays-O0",
+      "source": "tests/smallboard-runtime/pascal-arrays.p",
+      "optimization": 0,
+      "mode": "default",
+      "inputSha256": "1ba069820726cc2b6a70aba911453a91a9d7efc284da9fe8bd7d8e1e0b9a4412",
+      "passed": true,
+      "assemblyBytes": 2757,
+      "assemblySha256": "d0bea7c0fce2010072be301c397a53410c2ac45861467bbd6b1870f22ef1dc28",
+      "wasm": {
+        "exitCode": 0,
+        "aborted": false,
+        "crash": null
+      }
+    },
+    {
+      "id": "pascal-arrays-O0",
+      "source": "tests/smallboard-runtime/pascal-arrays.p",
+      "optimization": 0,
+      "mode": "no-peephole",
+      "inputSha256": "1ba069820726cc2b6a70aba911453a91a9d7efc284da9fe8bd7d8e1e0b9a4412",
+      "passed": true,
+      "assemblyBytes": 2760,
+      "assemblySha256": "dfe1601e6ffb1141184853ded54d772503f665ffe742aa54e7ad869e3daa67d9",
+      "wasm": {
+        "exitCode": 0,
+        "aborted": false,
+        "crash": null
+      }
+    },
+    {
+      "id": "pascal-arrays-O0",
+      "source": "tests/smallboard-runtime/pascal-arrays.p",
+      "optimization": 0,
+      "mode": "legacy",
+      "inputSha256": "1ba069820726cc2b6a70aba911453a91a9d7efc284da9fe8bd7d8e1e0b9a4412",
+      "passed": true,
+      "assemblyBytes": 1686,
+      "assemblySha256": "0a621ef872af272d699dc4b6a34ea6e232175f7c75e05d78ba8792342bc968da",
+      "wasm": {
+        "exitCode": 0,
+        "aborted": false,
+        "crash": null
+      }
+    },
+    {
+      "id": "pascal-arrays-O1",
+      "source": "tests/smallboard-runtime/pascal-arrays.p",
+      "optimization": 1,
+      "mode": "default",
+      "inputSha256": "1ba069820726cc2b6a70aba911453a91a9d7efc284da9fe8bd7d8e1e0b9a4412",
+      "passed": true,
+      "assemblyBytes": 2757,
+      "assemblySha256": "d0bea7c0fce2010072be301c397a53410c2ac45861467bbd6b1870f22ef1dc28",
+      "wasm": {
+        "exitCode": 0,
+        "aborted": false,
+        "crash": null
+      }
+    },
+    {
+      "id": "pascal-arrays-O1",
+      "source": "tests/smallboard-runtime/pascal-arrays.p",
+      "optimization": 1,
+      "mode": "no-peephole",
+      "inputSha256": "1ba069820726cc2b6a70aba911453a91a9d7efc284da9fe8bd7d8e1e0b9a4412",
+      "passed": true,
+      "assemblyBytes": 2760,
+      "assemblySha256": "dfe1601e6ffb1141184853ded54d772503f665ffe742aa54e7ad869e3daa67d9",
+      "wasm": {
+        "exitCode": 0,
+        "aborted": false,
+        "crash": null
+      }
+    },
+    {
+      "id": "pascal-arrays-O1",
+      "source": "tests/smallboard-runtime/pascal-arrays.p",
+      "optimization": 1,
+      "mode": "legacy",
+      "inputSha256": "1ba069820726cc2b6a70aba911453a91a9d7efc284da9fe8bd7d8e1e0b9a4412",
+      "passed": true,
+      "assemblyBytes": 1686,
+      "assemblySha256": "0a621ef872af272d699dc4b6a34ea6e232175f7c75e05d78ba8792342bc968da",
+      "wasm": {
+        "exitCode": 0,
+        "aborted": false,
+        "crash": null
+      }
+    },
+    {
+      "id": "modula2-arithmetic-O0",
+      "source": "tests/smallboard-runtime/modula2-arithmetic.mod",
+      "optimization": 0,
+      "mode": "default",
+      "inputSha256": "29d2f45495225a4d7c62a3447ef6bf0c672bf33768af7add751b6a3ad3405189",
+      "passed": true,
+      "assemblyBytes": 3093,
+      "assemblySha256": "57f0f5b217af5f2d726006848fd73b075d85c8cbfeea27149d7e18f3d1fcc8c6",
+      "wasm": {
+        "exitCode": 0,
+        "aborted": false,
+        "crash": null
+      }
+    },
+    {
+      "id": "modula2-arithmetic-O0",
+      "source": "tests/smallboard-runtime/modula2-arithmetic.mod",
+      "optimization": 0,
+      "mode": "no-peephole",
+      "inputSha256": "29d2f45495225a4d7c62a3447ef6bf0c672bf33768af7add751b6a3ad3405189",
+      "passed": true,
+      "assemblyBytes": 3181,
+      "assemblySha256": "ca4b6cf80bbd955ade3dbd713fa1a2eeb2df4475fab9b6fa8d5256cff1d9ed83",
+      "wasm": {
+        "exitCode": 0,
+        "aborted": false,
+        "crash": null
+      }
+    },
+    {
+      "id": "modula2-arithmetic-O0",
+      "source": "tests/smallboard-runtime/modula2-arithmetic.mod",
+      "optimization": 0,
+      "mode": "legacy",
+      "inputSha256": "29d2f45495225a4d7c62a3447ef6bf0c672bf33768af7add751b6a3ad3405189",
+      "passed": true,
+      "assemblyBytes": 2601,
+      "assemblySha256": "b2465fb35b3b8a5915baf7e8581682b18dad722220a4432c66cfab2acb4f3b4a",
+      "wasm": {
+        "exitCode": 0,
+        "aborted": false,
+        "crash": null
+      }
+    },
+    {
+      "id": "modula2-arithmetic-O1",
+      "source": "tests/smallboard-runtime/modula2-arithmetic.mod",
+      "optimization": 1,
+      "mode": "default",
+      "inputSha256": "29d2f45495225a4d7c62a3447ef6bf0c672bf33768af7add751b6a3ad3405189",
+      "passed": true,
+      "assemblyBytes": 3093,
+      "assemblySha256": "57f0f5b217af5f2d726006848fd73b075d85c8cbfeea27149d7e18f3d1fcc8c6",
+      "wasm": {
+        "exitCode": 0,
+        "aborted": false,
+        "crash": null
+      }
+    },
+    {
+      "id": "modula2-arithmetic-O1",
+      "source": "tests/smallboard-runtime/modula2-arithmetic.mod",
+      "optimization": 1,
+      "mode": "no-peephole",
+      "inputSha256": "29d2f45495225a4d7c62a3447ef6bf0c672bf33768af7add751b6a3ad3405189",
+      "passed": true,
+      "assemblyBytes": 3181,
+      "assemblySha256": "ca4b6cf80bbd955ade3dbd713fa1a2eeb2df4475fab9b6fa8d5256cff1d9ed83",
+      "wasm": {
+        "exitCode": 0,
+        "aborted": false,
+        "crash": null
+      }
+    },
+    {
+      "id": "modula2-arithmetic-O1",
+      "source": "tests/smallboard-runtime/modula2-arithmetic.mod",
+      "optimization": 1,
+      "mode": "legacy",
+      "inputSha256": "29d2f45495225a4d7c62a3447ef6bf0c672bf33768af7add751b6a3ad3405189",
+      "passed": true,
+      "assemblyBytes": 2601,
+      "assemblySha256": "b2465fb35b3b8a5915baf7e8581682b18dad722220a4432c66cfab2acb4f3b4a",
+      "wasm": {
+        "exitCode": 0,
+        "aborted": false,
+        "crash": null
+      }
+    },
+    {
+      "id": "modula2-arrays-O0",
+      "source": "tests/smallboard-runtime/modula2-arrays.mod",
+      "optimization": 0,
+      "mode": "default",
+      "inputSha256": "859105abf38fcc116b3c158137c03ad00b39450601bbc27082959944edc30237",
+      "passed": true,
+      "assemblyBytes": 4215,
+      "assemblySha256": "157363d7ba0c18d965b1504f74b7f9f87a3bf467d0070b9afadf8404a5d647e9",
+      "wasm": {
+        "exitCode": 0,
+        "aborted": false,
+        "crash": null
+      }
+    },
+    {
+      "id": "modula2-arrays-O0",
+      "source": "tests/smallboard-runtime/modula2-arrays.mod",
+      "optimization": 0,
+      "mode": "no-peephole",
+      "inputSha256": "859105abf38fcc116b3c158137c03ad00b39450601bbc27082959944edc30237",
+      "passed": true,
+      "assemblyBytes": 4367,
+      "assemblySha256": "4e6c76b817716e13b4c128b1e1ebfdd25477a2e30f27702970cd90f6101aa05a",
+      "wasm": {
+        "exitCode": 0,
+        "aborted": false,
+        "crash": null
+      }
+    },
+    {
+      "id": "modula2-arrays-O0",
+      "source": "tests/smallboard-runtime/modula2-arrays.mod",
+      "optimization": 0,
+      "mode": "legacy",
+      "inputSha256": "859105abf38fcc116b3c158137c03ad00b39450601bbc27082959944edc30237",
+      "passed": true,
+      "assemblyBytes": 3814,
+      "assemblySha256": "d8e9f2b760d8571b8e60721db7b60e00b23ca5b5354fd4077ef88e6d0ba64595",
+      "wasm": {
+        "exitCode": 0,
+        "aborted": false,
+        "crash": null
+      }
+    },
+    {
+      "id": "modula2-arrays-O1",
+      "source": "tests/smallboard-runtime/modula2-arrays.mod",
+      "optimization": 1,
+      "mode": "default",
+      "inputSha256": "859105abf38fcc116b3c158137c03ad00b39450601bbc27082959944edc30237",
+      "passed": true,
+      "assemblyBytes": 4215,
+      "assemblySha256": "157363d7ba0c18d965b1504f74b7f9f87a3bf467d0070b9afadf8404a5d647e9",
+      "wasm": {
+        "exitCode": 0,
+        "aborted": false,
+        "crash": null
+      }
+    },
+    {
+      "id": "modula2-arrays-O1",
+      "source": "tests/smallboard-runtime/modula2-arrays.mod",
+      "optimization": 1,
+      "mode": "no-peephole",
+      "inputSha256": "859105abf38fcc116b3c158137c03ad00b39450601bbc27082959944edc30237",
+      "passed": true,
+      "assemblyBytes": 4367,
+      "assemblySha256": "4e6c76b817716e13b4c128b1e1ebfdd25477a2e30f27702970cd90f6101aa05a",
+      "wasm": {
+        "exitCode": 0,
+        "aborted": false,
+        "crash": null
+      }
+    },
+    {
+      "id": "modula2-arrays-O1",
+      "source": "tests/smallboard-runtime/modula2-arrays.mod",
+      "optimization": 1,
+      "mode": "legacy",
+      "inputSha256": "859105abf38fcc116b3c158137c03ad00b39450601bbc27082959944edc30237",
+      "passed": true,
+      "assemblyBytes": 3814,
+      "assemblySha256": "d8e9f2b760d8571b8e60721db7b60e00b23ca5b5354fd4077ef88e6d0ba64595",
+      "wasm": {
+        "exitCode": 0,
+        "aborted": false,
+        "crash": null
+      }
+    },
+    {
+      "id": "basic-arithmetic-O0",
+      "source": "tests/smallboard-runtime/basic-arithmetic.bas",
+      "optimization": 0,
+      "mode": "default",
+      "inputSha256": "3d9c3a858d5d4f996676cedf225ee9fb182867a3fc1b629ea8f9775f8a658c06",
+      "passed": true,
+      "assemblyBytes": 4338,
+      "assemblySha256": "1a21c33594a968f0f3315c475dfe98b3d44d70d611c8568f3b6cf3e931cc2bad",
+      "wasm": {
+        "exitCode": 0,
+        "aborted": false,
+        "crash": null
+      }
+    },
+    {
+      "id": "basic-arithmetic-O0",
+      "source": "tests/smallboard-runtime/basic-arithmetic.bas",
+      "optimization": 0,
+      "mode": "no-peephole",
+      "inputSha256": "3d9c3a858d5d4f996676cedf225ee9fb182867a3fc1b629ea8f9775f8a658c06",
+      "passed": true,
+      "assemblyBytes": 4387,
+      "assemblySha256": "6906a6defe9d92d3f760b96ef4920883bb024b8415c329c389068ca658b96670",
+      "wasm": {
+        "exitCode": 0,
+        "aborted": false,
+        "crash": null
+      }
+    },
+    {
+      "id": "basic-arithmetic-O0",
+      "source": "tests/smallboard-runtime/basic-arithmetic.bas",
+      "optimization": 0,
+      "mode": "legacy",
+      "inputSha256": "3d9c3a858d5d4f996676cedf225ee9fb182867a3fc1b629ea8f9775f8a658c06",
+      "passed": true,
+      "assemblyBytes": 2869,
+      "assemblySha256": "1de7e2db050bc57c6f937211a0e6cbce78efd13a7da663d54d0ce78203afa6a2",
+      "wasm": {
+        "exitCode": 0,
+        "aborted": false,
+        "crash": null
+      }
+    },
+    {
+      "id": "basic-arithmetic-O1",
+      "source": "tests/smallboard-runtime/basic-arithmetic.bas",
+      "optimization": 1,
+      "mode": "default",
+      "inputSha256": "3d9c3a858d5d4f996676cedf225ee9fb182867a3fc1b629ea8f9775f8a658c06",
+      "passed": true,
+      "assemblyBytes": 4338,
+      "assemblySha256": "1a21c33594a968f0f3315c475dfe98b3d44d70d611c8568f3b6cf3e931cc2bad",
+      "wasm": {
+        "exitCode": 0,
+        "aborted": false,
+        "crash": null
+      }
+    },
+    {
+      "id": "basic-arithmetic-O1",
+      "source": "tests/smallboard-runtime/basic-arithmetic.bas",
+      "optimization": 1,
+      "mode": "no-peephole",
+      "inputSha256": "3d9c3a858d5d4f996676cedf225ee9fb182867a3fc1b629ea8f9775f8a658c06",
+      "passed": true,
+      "assemblyBytes": 4387,
+      "assemblySha256": "6906a6defe9d92d3f760b96ef4920883bb024b8415c329c389068ca658b96670",
+      "wasm": {
+        "exitCode": 0,
+        "aborted": false,
+        "crash": null
+      }
+    },
+    {
+      "id": "basic-arithmetic-O1",
+      "source": "tests/smallboard-runtime/basic-arithmetic.bas",
+      "optimization": 1,
+      "mode": "legacy",
+      "inputSha256": "3d9c3a858d5d4f996676cedf225ee9fb182867a3fc1b629ea8f9775f8a658c06",
+      "passed": true,
+      "assemblyBytes": 2869,
+      "assemblySha256": "1de7e2db050bc57c6f937211a0e6cbce78efd13a7da663d54d0ce78203afa6a2",
+      "wasm": {
+        "exitCode": 0,
+        "aborted": false,
+        "crash": null
+      }
+    },
+    {
+      "id": "basic-branches-O0",
+      "source": "tests/smallboard-runtime/basic-branches.bas",
+      "optimization": 0,
+      "mode": "default",
+      "inputSha256": "3112d34bdadcb2ccdb5f90e09aad8879f74ca12888d100bc2ca43390994209ba",
+      "passed": true,
+      "assemblyBytes": 2809,
+      "assemblySha256": "475cac30bdb1c1a3e49912877f3af888f19cfc9b7a2c1a35a09bfabbc5097d15",
+      "wasm": {
+        "exitCode": 0,
+        "aborted": false,
+        "crash": null
+      }
+    },
+    {
+      "id": "basic-branches-O0",
+      "source": "tests/smallboard-runtime/basic-branches.bas",
+      "optimization": 0,
+      "mode": "no-peephole",
+      "inputSha256": "3112d34bdadcb2ccdb5f90e09aad8879f74ca12888d100bc2ca43390994209ba",
+      "passed": true,
+      "assemblyBytes": 2846,
+      "assemblySha256": "cbbc9853ba89450b18ac5122ed4f5d779f6785178ab81c987debf6fab668e0cb",
+      "wasm": {
+        "exitCode": 0,
+        "aborted": false,
+        "crash": null
+      }
+    },
+    {
+      "id": "basic-branches-O0",
+      "source": "tests/smallboard-runtime/basic-branches.bas",
+      "optimization": 0,
+      "mode": "legacy",
+      "inputSha256": "3112d34bdadcb2ccdb5f90e09aad8879f74ca12888d100bc2ca43390994209ba",
+      "passed": true,
+      "assemblyBytes": 2307,
+      "assemblySha256": "bb5dc794bd55ec9bfd64d92457c454301f65c7d627f1e94e5f97130f44feeb13",
+      "wasm": {
+        "exitCode": 0,
+        "aborted": false,
+        "crash": null
+      }
+    },
+    {
+      "id": "basic-branches-O1",
+      "source": "tests/smallboard-runtime/basic-branches.bas",
+      "optimization": 1,
+      "mode": "default",
+      "inputSha256": "3112d34bdadcb2ccdb5f90e09aad8879f74ca12888d100bc2ca43390994209ba",
+      "passed": true,
+      "assemblyBytes": 2809,
+      "assemblySha256": "475cac30bdb1c1a3e49912877f3af888f19cfc9b7a2c1a35a09bfabbc5097d15",
+      "wasm": {
+        "exitCode": 0,
+        "aborted": false,
+        "crash": null
+      }
+    },
+    {
+      "id": "basic-branches-O1",
+      "source": "tests/smallboard-runtime/basic-branches.bas",
+      "optimization": 1,
+      "mode": "no-peephole",
+      "inputSha256": "3112d34bdadcb2ccdb5f90e09aad8879f74ca12888d100bc2ca43390994209ba",
+      "passed": true,
+      "assemblyBytes": 2846,
+      "assemblySha256": "cbbc9853ba89450b18ac5122ed4f5d779f6785178ab81c987debf6fab668e0cb",
+      "wasm": {
+        "exitCode": 0,
+        "aborted": false,
+        "crash": null
+      }
+    },
+    {
+      "id": "basic-branches-O1",
+      "source": "tests/smallboard-runtime/basic-branches.bas",
+      "optimization": 1,
+      "mode": "legacy",
+      "inputSha256": "3112d34bdadcb2ccdb5f90e09aad8879f74ca12888d100bc2ca43390994209ba",
+      "passed": true,
+      "assemblyBytes": 2307,
+      "assemblySha256": "bb5dc794bd55ec9bfd64d92457c454301f65c7d627f1e94e5f97130f44feeb13",
+      "wasm": {
+        "exitCode": 0,
+        "aborted": false,
+        "crash": null
+      }
+    },
+    {
+      "id": "integer-core-O0",
+      "source": "tests/fortran/integer-core.f",
+      "optimization": 0,
+      "mode": "default",
+      "inputSha256": "492c69640d45906f75c6e8340de0b10142c81a234b37756c940795fa30222a1f",
+      "passed": true,
+      "assemblyBytes": 4204,
+      "assemblySha256": "f5485d86394806255fc17641bb5c89d52d1f7af8c15728d3ccc0f49278474c3a",
+      "wasm": {
+        "exitCode": 0,
+        "aborted": false,
+        "crash": null
+      }
+    },
+    {
+      "id": "integer-core-O0",
+      "source": "tests/fortran/integer-core.f",
+      "optimization": 0,
+      "mode": "no-peephole",
+      "inputSha256": "492c69640d45906f75c6e8340de0b10142c81a234b37756c940795fa30222a1f",
+      "passed": true,
+      "assemblyBytes": 4204,
+      "assemblySha256": "f5485d86394806255fc17641bb5c89d52d1f7af8c15728d3ccc0f49278474c3a",
+      "wasm": {
+        "exitCode": 0,
+        "aborted": false,
+        "crash": null
+      }
+    },
+    {
+      "id": "integer-core-O0",
+      "source": "tests/fortran/integer-core.f",
+      "optimization": 0,
+      "mode": "legacy",
+      "inputSha256": "492c69640d45906f75c6e8340de0b10142c81a234b37756c940795fa30222a1f",
+      "passed": true,
+      "assemblyBytes": 4030,
+      "assemblySha256": "7c8104022412b7c98e1af57afe888c5611473557fad2991c0c8bf49cc8981e05",
+      "wasm": {
+        "exitCode": 0,
+        "aborted": false,
+        "crash": null
+      }
+    },
+    {
+      "id": "integer-core-O1",
+      "source": "tests/fortran/integer-core.f",
+      "optimization": 1,
+      "mode": "default",
+      "inputSha256": "cd3e512cb143fbbf47cb196de5e1011e8543055406118dce9ae05b37ce872990",
+      "passed": true,
+      "assemblyBytes": 4204,
+      "assemblySha256": "f5485d86394806255fc17641bb5c89d52d1f7af8c15728d3ccc0f49278474c3a",
+      "wasm": {
+        "exitCode": 0,
+        "aborted": false,
+        "crash": null
+      }
+    },
+    {
+      "id": "integer-core-O1",
+      "source": "tests/fortran/integer-core.f",
+      "optimization": 1,
+      "mode": "no-peephole",
+      "inputSha256": "cd3e512cb143fbbf47cb196de5e1011e8543055406118dce9ae05b37ce872990",
+      "passed": true,
+      "assemblyBytes": 4204,
+      "assemblySha256": "f5485d86394806255fc17641bb5c89d52d1f7af8c15728d3ccc0f49278474c3a",
+      "wasm": {
+        "exitCode": 0,
+        "aborted": false,
+        "crash": null
+      }
+    },
+    {
+      "id": "integer-core-O1",
+      "source": "tests/fortran/integer-core.f",
+      "optimization": 1,
+      "mode": "legacy",
+      "inputSha256": "cd3e512cb143fbbf47cb196de5e1011e8543055406118dce9ae05b37ce872990",
+      "passed": true,
+      "assemblyBytes": 4030,
+      "assemblySha256": "7c8104022412b7c98e1af57afe888c5611473557fad2991c0c8bf49cc8981e05",
+      "wasm": {
+        "exitCode": 0,
+        "aborted": false,
+        "crash": null
+      }
+    },
+    {
+      "id": "integer-arrays-O0",
+      "source": "tests/fortran/integer-arrays.f",
+      "optimization": 0,
+      "mode": "default",
+      "inputSha256": "81155341dd1d4800fda08c1dc971d3450a8c0fdf03cf74577395ec43c15725ae",
+      "passed": true,
+      "assemblyBytes": 3243,
+      "assemblySha256": "772c49ffaca1eca074eca85ae42d3c04d624f7e5b932d0d01753fbd38dee7cae",
+      "wasm": {
+        "exitCode": 0,
+        "aborted": false,
+        "crash": null
+      }
+    },
+    {
+      "id": "integer-arrays-O0",
+      "source": "tests/fortran/integer-arrays.f",
+      "optimization": 0,
+      "mode": "no-peephole",
+      "inputSha256": "81155341dd1d4800fda08c1dc971d3450a8c0fdf03cf74577395ec43c15725ae",
+      "passed": true,
+      "assemblyBytes": 3243,
+      "assemblySha256": "772c49ffaca1eca074eca85ae42d3c04d624f7e5b932d0d01753fbd38dee7cae",
+      "wasm": {
+        "exitCode": 0,
+        "aborted": false,
+        "crash": null
+      }
+    },
+    {
+      "id": "integer-arrays-O0",
+      "source": "tests/fortran/integer-arrays.f",
+      "optimization": 0,
+      "mode": "legacy",
+      "inputSha256": "81155341dd1d4800fda08c1dc971d3450a8c0fdf03cf74577395ec43c15725ae",
+      "passed": true,
+      "assemblyBytes": 3022,
+      "assemblySha256": "79caef0094b3049b6020994ab151379a582b3bd14407ddb2e1da5ee3df53ddfb",
+      "wasm": {
+        "exitCode": 0,
+        "aborted": false,
+        "crash": null
+      }
+    },
+    {
+      "id": "integer-arrays-O1",
+      "source": "tests/fortran/integer-arrays.f",
+      "optimization": 1,
+      "mode": "default",
+      "inputSha256": "bd77c8b62396328267fae0330ab0a64272c354708f895c24375625ba82bfbf69",
+      "passed": true,
+      "assemblyBytes": 3243,
+      "assemblySha256": "772c49ffaca1eca074eca85ae42d3c04d624f7e5b932d0d01753fbd38dee7cae",
+      "wasm": {
+        "exitCode": 0,
+        "aborted": false,
+        "crash": null
+      }
+    },
+    {
+      "id": "integer-arrays-O1",
+      "source": "tests/fortran/integer-arrays.f",
+      "optimization": 1,
+      "mode": "no-peephole",
+      "inputSha256": "bd77c8b62396328267fae0330ab0a64272c354708f895c24375625ba82bfbf69",
+      "passed": true,
+      "assemblyBytes": 3243,
+      "assemblySha256": "772c49ffaca1eca074eca85ae42d3c04d624f7e5b932d0d01753fbd38dee7cae",
+      "wasm": {
+        "exitCode": 0,
+        "aborted": false,
+        "crash": null
+      }
+    },
+    {
+      "id": "integer-arrays-O1",
+      "source": "tests/fortran/integer-arrays.f",
+      "optimization": 1,
+      "mode": "legacy",
+      "inputSha256": "bd77c8b62396328267fae0330ab0a64272c354708f895c24375625ba82bfbf69",
+      "passed": true,
+      "assemblyBytes": 3022,
+      "assemblySha256": "79caef0094b3049b6020994ab151379a582b3bd14407ddb2e1da5ee3df53ddfb",
+      "wasm": {
+        "exitCode": 0,
+        "aborted": false,
+        "crash": null
+      }
+    },
+    {
+      "id": "i51-float-output-O0",
+      "source": "tests/wasm/i51-float-output.c",
+      "optimization": 0,
+      "mode": "default",
+      "inputSha256": "30c4261830c1576c6e125891de55f0b7893578a4218dc2870cc5b864525ed0c3",
+      "passed": true,
+      "assemblyBytes": 656,
+      "assemblySha256": "1bf62019fa70385735d298a42dbe3f56343743d9939611e1ed4ecd8c8f353952",
+      "wasm": {
+        "exitCode": 0,
+        "aborted": false,
+        "crash": null
+      },
+      "floatConstantsCorrect": true,
+      "floatOperationsInProcedure": true
+    },
+    {
+      "id": "i51-float-output-O0",
+      "source": "tests/wasm/i51-float-output.c",
+      "optimization": 0,
+      "mode": "no-peephole",
+      "inputSha256": "30c4261830c1576c6e125891de55f0b7893578a4218dc2870cc5b864525ed0c3",
+      "passed": true,
+      "assemblyBytes": 662,
+      "assemblySha256": "165c1ca54825c806fee3612bb4560be7e3adaff0c3a04f16fbb7bd315c369cc9",
+      "wasm": {
+        "exitCode": 0,
+        "aborted": false,
+        "crash": null
+      },
+      "floatConstantsCorrect": true,
+      "floatOperationsInProcedure": true
+    },
+    {
+      "id": "i51-float-output-O0",
+      "source": "tests/wasm/i51-float-output.c",
+      "optimization": 0,
+      "mode": "legacy",
+      "inputSha256": "30c4261830c1576c6e125891de55f0b7893578a4218dc2870cc5b864525ed0c3",
+      "passed": true,
+      "assemblyBytes": 654,
+      "assemblySha256": "7b3c4c9c11fd9f3dbb54365a9ce21d06e84e2cb4b83b89c7edb77f86ea40f540",
+      "wasm": {
+        "exitCode": 0,
+        "aborted": false,
+        "crash": null
+      },
+      "floatConstantsCorrect": true,
+      "floatOperationsInProcedure": true
+    },
+    {
+      "id": "i51-float-output-O1",
+      "source": "tests/wasm/i51-float-output.c",
+      "optimization": 1,
+      "mode": "default",
+      "inputSha256": "e7a1d912f2b0321ef716f2cdf28adcbe2ce20d5c3bd8768ce67114b20c5354da",
+      "passed": true,
+      "assemblyBytes": 656,
+      "assemblySha256": "1bf62019fa70385735d298a42dbe3f56343743d9939611e1ed4ecd8c8f353952",
+      "wasm": {
+        "exitCode": 0,
+        "aborted": false,
+        "crash": null
+      },
+      "floatConstantsCorrect": true,
+      "floatOperationsInProcedure": true
+    },
+    {
+      "id": "i51-float-output-O1",
+      "source": "tests/wasm/i51-float-output.c",
+      "optimization": 1,
+      "mode": "no-peephole",
+      "inputSha256": "e7a1d912f2b0321ef716f2cdf28adcbe2ce20d5c3bd8768ce67114b20c5354da",
+      "passed": true,
+      "assemblyBytes": 662,
+      "assemblySha256": "165c1ca54825c806fee3612bb4560be7e3adaff0c3a04f16fbb7bd315c369cc9",
+      "wasm": {
+        "exitCode": 0,
+        "aborted": false,
+        "crash": null
+      },
+      "floatConstantsCorrect": true,
+      "floatOperationsInProcedure": true
+    },
+    {
+      "id": "i51-float-output-O1",
+      "source": "tests/wasm/i51-float-output.c",
+      "optimization": 1,
+      "mode": "legacy",
+      "inputSha256": "e7a1d912f2b0321ef716f2cdf28adcbe2ce20d5c3bd8768ce67114b20c5354da",
+      "passed": true,
+      "assemblyBytes": 654,
+      "assemblySha256": "7b3c4c9c11fd9f3dbb54365a9ce21d06e84e2cb4b83b89c7edb77f86ea40f540",
+      "wasm": {
+        "exitCode": 0,
+        "aborted": false,
+        "crash": null
+      },
+      "floatConstantsCorrect": true,
+      "floatOperationsInProcedure": true
+    },
+    {
+      "id": "large-procedure-O0",
+      "source": "generated:512 calls with distinct constants",
+      "optimization": 0,
+      "mode": "default",
+      "inputSha256": "76b84a9cf2a661d0996ae6788e3c40bad6cbf4d1cb8cb685812d3274be40f4c1",
+      "passed": true,
+      "assemblyBytes": 93791,
+      "assemblySha256": "534d2c52b4ffecde220a02271cc053e570fadabf2be304d662ab7c1cce7d8ca0",
+      "wasm": {
+        "exitCode": 0,
+        "aborted": false,
+        "crash": null
+      }
+    },
+    {
+      "id": "large-procedure-O0",
+      "source": "generated:512 calls with distinct constants",
+      "optimization": 0,
+      "mode": "no-peephole",
+      "inputSha256": "76b84a9cf2a661d0996ae6788e3c40bad6cbf4d1cb8cb685812d3274be40f4c1",
+      "passed": true,
+      "assemblyBytes": 96875,
+      "assemblySha256": "33934140349f9524cbadb928badcb1242f613bccdccee622dffbb8363b49e810",
+      "wasm": {
+        "exitCode": 0,
+        "aborted": false,
+        "crash": null
+      }
+    },
+    {
+      "id": "large-procedure-O0",
+      "source": "generated:512 calls with distinct constants",
+      "optimization": 0,
+      "mode": "legacy",
+      "inputSha256": "76b84a9cf2a661d0996ae6788e3c40bad6cbf4d1cb8cb685812d3274be40f4c1",
+      "passed": true,
+      "assemblyBytes": 94699,
+      "assemblySha256": "ea2bf3f70641d537b585eae9cb0efdfeb55eef425f6a6a577d07beea59bbf770",
+      "wasm": {
+        "exitCode": 0,
+        "aborted": false,
+        "crash": null
+      }
+    },
+    {
+      "id": "large-procedure-O1",
+      "source": "generated:512 calls with distinct constants",
+      "optimization": 1,
+      "mode": "default",
+      "inputSha256": "2fe7cbfd72047cff3bdf9d4ff2955bec790aa9a41740108bb5aa2b0b4b04df83",
+      "passed": true,
+      "assemblyBytes": 93791,
+      "assemblySha256": "534d2c52b4ffecde220a02271cc053e570fadabf2be304d662ab7c1cce7d8ca0",
+      "wasm": {
+        "exitCode": 0,
+        "aborted": false,
+        "crash": null
+      }
+    },
+    {
+      "id": "large-procedure-O1",
+      "source": "generated:512 calls with distinct constants",
+      "optimization": 1,
+      "mode": "no-peephole",
+      "inputSha256": "2fe7cbfd72047cff3bdf9d4ff2955bec790aa9a41740108bb5aa2b0b4b04df83",
+      "passed": true,
+      "assemblyBytes": 96875,
+      "assemblySha256": "33934140349f9524cbadb928badcb1242f613bccdccee622dffbb8363b49e810",
+      "wasm": {
+        "exitCode": 0,
+        "aborted": false,
+        "crash": null
+      }
+    },
+    {
+      "id": "large-procedure-O1",
+      "source": "generated:512 calls with distinct constants",
+      "optimization": 1,
+      "mode": "legacy",
+      "inputSha256": "2fe7cbfd72047cff3bdf9d4ff2955bec790aa9a41740108bb5aa2b0b4b04df83",
+      "passed": true,
+      "assemblyBytes": 94699,
+      "assemblySha256": "ea2bf3f70641d537b585eae9cb0efdfeb55eef425f6a6a577d07beea59bbf770",
+      "wasm": {
+        "exitCode": 0,
+        "aborted": false,
+        "crash": null
+      }
+    },
+    {
+      "id": "malformed-em",
+      "source": "generated:invalid magic",
+      "optimization": null,
+      "mode": "default",
+      "inputSha256": "bdf3ee2d63042b56d86f4f6ef7d6dfacae8cc1dacee17fa0b25b130193f11e39",
+      "passed": true,
+      "assemblyBytes": 0,
+      "assemblySha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "wasm": {
+        "exitCode": 1,
+        "aborted": false,
+        "crash": null
+      }
+    },
+    {
+      "id": "malformed-em",
+      "source": "generated:invalid magic",
+      "optimization": null,
+      "mode": "no-peephole",
+      "inputSha256": "bdf3ee2d63042b56d86f4f6ef7d6dfacae8cc1dacee17fa0b25b130193f11e39",
+      "passed": true,
+      "assemblyBytes": 0,
+      "assemblySha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "wasm": {
+        "exitCode": 1,
+        "aborted": false,
+        "crash": null
+      }
+    },
+    {
+      "id": "malformed-em",
+      "source": "generated:invalid magic",
+      "optimization": null,
+      "mode": "legacy",
+      "inputSha256": "bdf3ee2d63042b56d86f4f6ef7d6dfacae8cc1dacee17fa0b25b130193f11e39",
+      "passed": true,
+      "assemblyBytes": 0,
+      "assemblySha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "wasm": {
+        "exitCode": 1,
+        "aborted": false,
+        "crash": null
+      }
+    }
+  ]
+}

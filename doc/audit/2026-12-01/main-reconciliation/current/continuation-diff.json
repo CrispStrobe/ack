@@ -1,0 +1,304 @@
+{
+  "schemaVersion": 1,
+  "scope": "Exact leaf-object identity between final WASM candidate and its MIPS continuation; evidence reuse retains the recorded source boundaries.",
+  "heads": {
+    "wasm": "cef738d19d1633d6d1c8f57536bf3c528af22afe",
+    "combined": "c8d8746cdd82163e4365132f6030e19a713abe2d",
+    "originalMips": "93dd9530bf2c31d4fefffa59b5003595f5b5cda5"
+  },
+  "trees": {
+    "wasm": "51e01f2c77d2c4f81474738c9aeea2114847504c",
+    "combined": "fa56f2b03dc1842f940e053052edb53ed9323dc2",
+    "originalMips": "90164b6fbf4594ebda5151bea7cec5cb213c8761"
+  },
+  "unchangedLeaves": 9067,
+  "changedLeaves": 17,
+  "changedLeavesMatchingOriginalMips": 14,
+  "mergedSharedFiles": [
+    ".github/workflows/ccpp.yml",
+    ".github/workflows/wasm.yml",
+    "PLAN.md"
+  ],
+  "note": "The 14 dedicated implementation/evidence paths retain original MIPS continuation bytes. The two workflows and PLAN combine the MIPS continuation with the later main reconciliation and its gates.",
+  "changes": [
+    {
+      "path": ".github/workflows/ccpp.yml",
+      "wasm": {
+        "mode": "100644",
+        "type": "blob",
+        "sha": "2a2419f69e9a64be812e2a5b4adaeee24c70e019"
+      },
+      "combined": {
+        "mode": "100644",
+        "type": "blob",
+        "sha": "855bb4a8a4216171e2d7b2f312383fdd732edca5"
+      },
+      "originalMips": {
+        "mode": "100644",
+        "type": "blob",
+        "sha": "751db774dbd75eac82a9d3c26da97a38814819bc"
+      },
+      "combinedEqualsOriginalMips": false
+    },
+    {
+      "path": ".github/workflows/wasm.yml",
+      "wasm": {
+        "mode": "100644",
+        "type": "blob",
+        "sha": "f51c108e8693cffc901bb61f873f8df8f814cfcb"
+      },
+      "combined": {
+        "mode": "100644",
+        "type": "blob",
+        "sha": "4ab88880e65500344804edcd872485a2a5e9f3c8"
+      },
+      "originalMips": {
+        "mode": "100644",
+        "type": "blob",
+        "sha": "be3c7fc6710e22aa651398a5a8cc892358714a92"
+      },
+      "combinedEqualsOriginalMips": false
+    },
+    {
+      "path": "PLAN.md",
+      "wasm": {
+        "mode": "100644",
+        "type": "blob",
+        "sha": "6be9d74617966b4decb5673541f235faff3d1ee3"
+      },
+      "combined": {
+        "mode": "100644",
+        "type": "blob",
+        "sha": "5a6d5e218e16c85ad998dd45677f4515459d9fe6"
+      },
+      "originalMips": {
+        "mode": "100644",
+        "type": "blob",
+        "sha": "84ac5cd5b9ce5cf6f6889dc84e7ee0bcf91931da"
+      },
+      "combinedEqualsOriginalMips": false
+    },
+    {
+      "path": "doc/WASM-MIPS-REPRODUCIBILITY-2026-12-01.md",
+      "wasm": null,
+      "combined": {
+        "mode": "100644",
+        "type": "blob",
+        "sha": "59e784b930c8446a70dc3268417b9b8b464f4e22"
+      },
+      "originalMips": {
+        "mode": "100644",
+        "type": "blob",
+        "sha": "59e784b930c8446a70dc3268417b9b8b464f4e22"
+      },
+      "combinedEqualsOriginalMips": true
+    },
+    {
+      "path": "doc/audit/2026-12-01/mips-reproducibility/ack-wasm-linuxmips.zip",
+      "wasm": null,
+      "combined": {
+        "mode": "100644",
+        "type": "blob",
+        "sha": "4d11c7945e666c5beb106eda6d875a8ce7571509"
+      },
+      "originalMips": {
+        "mode": "100644",
+        "type": "blob",
+        "sha": "4d11c7945e666c5beb106eda6d875a8ce7571509"
+      },
+      "combinedEqualsOriginalMips": true
+    },
+    {
+      "path": "doc/audit/2026-12-01/mips-reproducibility/build-receipt.json",
+      "wasm": null,
+      "combined": {
+        "mode": "100644",
+        "type": "blob",
+        "sha": "1ec141255f6ab69ed24e57643f05f82aa14e3886"
+      },
+      "originalMips": {
+        "mode": "100644",
+        "type": "blob",
+        "sha": "1ec141255f6ab69ed24e57643f05f82aa14e3886"
+      },
+      "combinedEqualsOriginalMips": true
+    },
+    {
+      "path": "doc/audit/2026-12-01/mips-reproducibility/closing-content-identity.json",
+      "wasm": null,
+      "combined": {
+        "mode": "100644",
+        "type": "blob",
+        "sha": "169f10c41b37fe7fe7b66cfe9c8f93e544a95dcc"
+      },
+      "originalMips": {
+        "mode": "100644",
+        "type": "blob",
+        "sha": "169f10c41b37fe7fe7b66cfe9c8f93e544a95dcc"
+      },
+      "combinedEqualsOriginalMips": true
+    },
+    {
+      "path": "doc/audit/2026-12-01/mips-reproducibility/evidence-index.json",
+      "wasm": null,
+      "combined": {
+        "mode": "100644",
+        "type": "blob",
+        "sha": "43748aa7d1068f605f01111693ebea14d35a9cbd"
+      },
+      "originalMips": {
+        "mode": "100644",
+        "type": "blob",
+        "sha": "43748aa7d1068f605f01111693ebea14d35a9cbd"
+      },
+      "combinedEqualsOriginalMips": true
+    },
+    {
+      "path": "doc/audit/2026-12-01/mips-reproducibility/manifest.json",
+      "wasm": null,
+      "combined": {
+        "mode": "100644",
+        "type": "blob",
+        "sha": "f846a0cb6c2569f721829401db2fd09ae89b3546"
+      },
+      "originalMips": {
+        "mode": "100644",
+        "type": "blob",
+        "sha": "f846a0cb6c2569f721829401db2fd09ae89b3546"
+      },
+      "combinedEqualsOriginalMips": true
+    },
+    {
+      "path": "doc/audit/2026-12-01/mips-reproducibility/qualification-evidence.tar.xz",
+      "wasm": null,
+      "combined": {
+        "mode": "100644",
+        "type": "blob",
+        "sha": "88255a575c3c4db8d9b2156de8be6519aafbdd3a"
+      },
+      "originalMips": {
+        "mode": "100644",
+        "type": "blob",
+        "sha": "88255a575c3c4db8d9b2156de8be6519aafbdd3a"
+      },
+      "combinedEqualsOriginalMips": true
+    },
+    {
+      "path": "doc/audit/2026-12-01/mips-reproducibility/summary.json",
+      "wasm": null,
+      "combined": {
+        "mode": "100644",
+        "type": "blob",
+        "sha": "0bfcc26206900369ff4a690260d7a02a278680f6"
+      },
+      "originalMips": {
+        "mode": "100644",
+        "type": "blob",
+        "sha": "0bfcc26206900369ff4a690260d7a02a278680f6"
+      },
+      "combinedEqualsOriginalMips": true
+    },
+    {
+      "path": "doc/audit/2026-12-01/mips-reproducibility/windows-harness-failure.json",
+      "wasm": null,
+      "combined": {
+        "mode": "100644",
+        "type": "blob",
+        "sha": "8116be310c480f1da2db53d0d2d27f6513d4952f"
+      },
+      "originalMips": {
+        "mode": "100644",
+        "type": "blob",
+        "sha": "8116be310c480f1da2db53d0d2d27f6513d4952f"
+      },
+      "combinedEqualsOriginalMips": true
+    },
+    {
+      "path": "doc/audit/2026-12-01/mips-reproducibility/windows-harness-portability.json",
+      "wasm": null,
+      "combined": {
+        "mode": "100644",
+        "type": "blob",
+        "sha": "6383e02a6613586173c61663515599f0f302671f"
+      },
+      "originalMips": {
+        "mode": "100644",
+        "type": "blob",
+        "sha": "6383e02a6613586173c61663515599f0f302671f"
+      },
+      "combinedEqualsOriginalMips": true
+    },
+    {
+      "path": "mach/mips/as/mktables.lua",
+      "wasm": {
+        "mode": "100755",
+        "type": "blob",
+        "sha": "0c548cc8fca93bd184eb4ea621986870f6b4713a"
+      },
+      "combined": {
+        "mode": "100755",
+        "type": "blob",
+        "sha": "8905c1c5609c475878b1188a8d9845c42b7e8e27"
+      },
+      "originalMips": {
+        "mode": "100755",
+        "type": "blob",
+        "sha": "8905c1c5609c475878b1188a8d9845c42b7e8e27"
+      },
+      "combinedEqualsOriginalMips": true
+    },
+    {
+      "path": "scripts/build-wasm.py",
+      "wasm": {
+        "mode": "100755",
+        "type": "blob",
+        "sha": "f89d0072bacaf750aa00739a4ec508959303dd4e"
+      },
+      "combined": {
+        "mode": "100755",
+        "type": "blob",
+        "sha": "3f071b65bae71644c6e57cf8ca7148a6a6b8ff34"
+      },
+      "originalMips": {
+        "mode": "100755",
+        "type": "blob",
+        "sha": "3f071b65bae71644c6e57cf8ca7148a6a6b8ff34"
+      },
+      "combinedEqualsOriginalMips": true
+    },
+    {
+      "path": "scripts/test-mips-table-reproducibility.py",
+      "wasm": null,
+      "combined": {
+        "mode": "100644",
+        "type": "blob",
+        "sha": "7f64fc2f4ec403aef7b0beec76dc18919db6535b"
+      },
+      "originalMips": {
+        "mode": "100644",
+        "type": "blob",
+        "sha": "7f64fc2f4ec403aef7b0beec76dc18919db6535b"
+      },
+      "combinedEqualsOriginalMips": true
+    },
+    {
+      "path": "tests/wasm/build.py",
+      "wasm": {
+        "mode": "100755",
+        "type": "blob",
+        "sha": "10cde424acc615c4f119fdf18be7c698dd83cd93"
+      },
+      "combined": {
+        "mode": "100755",
+        "type": "blob",
+        "sha": "07fde7bd1e1d73c08c04183f02d56f29867ac264"
+      },
+      "originalMips": {
+        "mode": "100755",
+        "type": "blob",
+        "sha": "07fde7bd1e1d73c08c04183f02d56f29867ac264"
+      },
+      "combinedEqualsOriginalMips": true
+    }
+  ]
+}

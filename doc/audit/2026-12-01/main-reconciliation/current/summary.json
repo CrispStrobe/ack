@@ -52,6 +52,43 @@
     "native-reconciliation-evidence.tar.xz": {
       "bytes": 833920,
       "sha256": "4b50985923d9fe006540eedcb1bba7e0922e9e68af8ee0652f0e074e08b91ad5"
+    },
+    "combined-support-evidence.tar.xz": {
+      "bytes": 156684,
+      "sha256": "9c71319700bf8b29db62a1bb834dc6409c91d3292204713ae2b1200f647d7ee4"
+    },
+    "continuation-diff.json": {
+      "bytes": 8763,
+      "sha256": "2e50d9824b4ae61467065380be0d1cc556d3a53129771489a44e87b7c55e760a"
+    },
+    "i51-output-qualification.json": {
+      "bytes": 37788,
+      "sha256": "44303d225d49f78dbaefd05421b1903e5f388216725770542d90f5af66cb59e6"
+    },
+    "independent-artifact-audit.md": {
+      "bytes": 5636,
+      "sha256": "84f09be6a0af35e8d681a5805fd89d956baae5e483d7cdb603108465db72a6a4"
+    },
+    "latest-ci-snapshot.json": {
+      "bytes": 46671,
+      "sha256": "12125f76f21893e4eaea835b8a9b43ed053926b839c4a06ad472e8d72caef485"
+    },
+    "mips-repeatability-qualification.json": {
+      "bytes": 19434,
+      "sha256": "0f737a0c0e3f6842ea15c81461f9dc24af8bbd64c29581e554f635610ffd0980"
     }
-  }
+  },
+  "combinedAssemblyControls": {
+    "passed": 75,
+    "positiveNativeWasmComparisons": 72,
+    "malformedInputRejections": 3,
+    "source": "c8d8746cdd82163e4365132f6030e19a713abe2d"
+  },
+  "mipsGeneratorControls": {
+    "passed": 12,
+    "source": "c8d8746cdd82163e4365132f6030e19a713abe2d",
+    "scope": "MIPS token/lookup/grammar generated files; not whole-package reproducibility"
+  },
+  "independentAudit": "independent-artifact-audit.md",
+  "continuationSourceComparison": "continuation-diff.json"
 }
