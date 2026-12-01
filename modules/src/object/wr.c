@@ -31,6 +31,9 @@ static long		currpos;
 int			__sectionnr;
 #define sectionnr	__sectionnr
 static int		offcnt;
+/* Sections SECTCNT-1 and up share one part; the section it is
+ * positioned in. */
+static int		sharedsect;
 
 void
 __wr_flush(struct fil *ptr)
@@ -159,6 +162,7 @@ int wr_open(const char *filename)
 			return 0;
 #endif /* not OUTSEEK */
 	offcnt = 0;
+	sharedsect = SECTCNT - 1;
 	return 1;
 }
 
@@ -257,9 +261,15 @@ void
 wr_outsect(int sectno)
 	/* s = section number */
 {
-	struct fil *ptr = &__parts[PARTEMIT + getsect(sectionnr)];
+	struct fil *ptr = &__parts[PARTEMIT + SECTCNT - 1];
 
-	if (sectno != sectionnr && sectno >= (SECTCNT-1) && sectionnr >= (SECTCNT-1)) {
+	/* Switching to a section of the shared part: the part must be moved
+	 * there unless it is already in it -- also when the section before
+	 * has a part of its own (0 or 1). Comparing with sectionnr alone
+	 * missed that case: the bytes of a section with no data before it,
+	 * say section 5 after section 0, went to where the shared part last
+	 * stood, at the end of another section's data. */
+	if (sectno >= (SECTCNT-1) && sectno != sharedsect) {
 #ifdef OUTSEEK
 		if (currpos != ptr->currpos)
 		{
@@ -272,7 +282,7 @@ wr_outsect(int sectno)
 #ifdef OUTSEEK
 		currpos = ptr->currpos;
 #endif
-		offset[sectionnr] = ptr->currpos;
+		offset[sharedsect] = ptr->currpos;
 		if (offset[sectno] != ptr->currpos) {
 			fseek(ptr->fd, offset[sectno], SEEK_SET);
 			ptr->currpos = offset[sectno];
@@ -283,6 +293,7 @@ wr_outsect(int sectno)
 		ptr->cnt = WBUFSIZ - ((int)offset[sectno] & (WBUFSIZ-1));
 		ptr->pbegin = ptr->pbuf + (WBUFSIZ - ptr->cnt);
 		ptr->pnow = ptr->pbegin;
+		sharedsect = sectno;
 	}
 	sectionnr = sectno;
 }

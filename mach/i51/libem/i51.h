@@ -34,8 +34,10 @@ HIN = 0x7a	! bit 0x2f.2: the top 2-byte stack item is in R6:R7 (M3.9)
 HOUT = 0x7b	! bit 0x2f.3: leave the result in R6:R7, do not push it
 HIN2 = 0x7c	! bit 0x2f.4: the item below the top is in R4:R5 (with HIN)
 LEAF = 0x30	! 0x30..0x3f: locals of leaf procedures (mach/i51/be, M3.9)
-STACK0 = 0x4f	! hardware SP at reset: the stack starts at 0x50
 POOL = 0x40	! 0x40..0x4f: callee-saved variables (mach/i51/be, I51-REGALLOC R4)
+IDATA0 = 0x50	! variables in idata (.idata, then .ibss), then the hardware
+		! stack: SP at reset is endibss-1 (libend/em_end.s, start.s)
+HWMAX = 0xdf	! .pro traps ESTACK when a body's hardware SP is above this
 
 HSP = 0x81	! SFRs
 DPL = 0x82

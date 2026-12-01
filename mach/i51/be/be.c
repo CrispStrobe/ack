@@ -25,6 +25,7 @@
 #include <stdlib.h>
 #include <string.h>
 #include <ctype.h>
+#include <stdarg.h>
 #include "em_pseu.h"
 #include "em_mnem.h"
 #include "em_spec.h"
@@ -96,19 +97,125 @@ static const char* dlb_bias(long d)
 	return is_rom_dlb(d) ? "+32768" : "";
 }
 
+/* Variables in internal RAM: see idata_scan. */
+#define IDATA_AUTO 24
+#define IDBYTE ((arith)1 << 40) /* in em_off: a 1-byte loe / ste */
+static int no_auto_idata;       /* -x */
+static unsigned char* iddlb;    /* per numeric label: 1 it lives in idata */
+static long niddlb;
+static char** idnames;          /* the named labels that live in idata */
+static size_t nidnames;
+static int inidata;             /* the current data object lives in idata */
+static arith inidata_space;     /* its .ibss size, -1: as declared */
+static arith* idspace;          /* the .ibss size of lone bss objects ... */
+static size_t* idspace_lab;     /* ... by the body index of their first label */
+static size_t nidspace;
+static size_t pending_lab = (size_t)-1; /* body index of the first pending label */
+static int pending_idata;       /* the pending labels live in idata */
+
+/* An object whose .ibss size is what the file accesses: not exported. */
+#define ID_SHRINK(b) ((b)->isbss && (b)->nbss == 1 && !((b)->bad & 2))
+
+struct idobj {
+	size_t lab, endlab;   /* body[lab .. endlab-1]: its labels */
+	size_t end;           /* body[endlab .. end-1]: its data, up to the next label */
+	arith size, extent;   /* declared size; bytes accessed */
+	int refs, bad, isdata, isbss, nbss, explicit_;
+};
+
+static int idata_suffix(const char* s)
+{
+	size_t n = strlen(s);
+	return n > 7 && !strcmp(s + n - 7, "__idata");
+}
+
+static int idata_name(const char* s)
+{
+	size_t i;
+	for (i = 0; i < nidnames; i++)
+		if (!strcmp(idnames[i], s))
+			return 1;
+	return 0;
+}
+
+/* Whether the data label of p lives in idata. */
+static int is_idata(struct e_instr* p)
+{
+	if (p->em_argtype == nof_ptyp)
+		return p->em_dlb >= 0 && p->em_dlb < niddlb && iddlb[p->em_dlb];
+	if (p->em_argtype == sof_ptyp)
+		return idata_suffix(p->em_dnam) || idata_name(p->em_dnam);
+	return 0;
+}
+
+/* The direct address of byte i of p's operand. */
+static const char* idata_addr(struct e_instr* p, int i)
+{
+	static char buf[4][160];
+	static int j;
+	long off = (long)(p->em_off & 0xffff) + i;
+	j = (j + 1) & 3;
+	if (p->em_argtype == nof_ptyp)
+		snprintf(buf[j], sizeof(buf[j]), ".D%ld+%ld", (long)p->em_dlb, off);
+	else
+		snprintf(buf[j], sizeof(buf[j]), "_%s+%ld", p->em_dnam, off);
+	return buf[j];
+}
+
+static int idata_byte(struct e_instr* p)
+{
+	return (p->em_off & IDBYTE) != 0;
+}
+
+static int skiplab; /* local labels .S<n> */
+
+/* ine, dee, zre of an idata word: inline. */
+static void idata_rmw(struct e_instr* p)
+{
+	const char *lo = idata_addr(p, 0), *hi = idata_addr(p, 1);
+	switch (p->em_opcode)
+	{
+		case op_ine:
+			skiplab++;
+			emitf("\tinc %s\n\tmov a,%s\n\tjnz .S%d\n\tinc %s\n.S%d:\n", lo, lo, skiplab,
+			    hi, skiplab);
+			break;
+		case op_dee:
+			skiplab++;
+			emitf("\tmov a,%s\n\tjnz .S%d\n\tdec %s\n.S%d:\n\tdec %s\n", lo, skiplab, hi,
+			    skiplab, lo);
+			break;
+		default: /* zre */
+			emitf("\tmov %s,#0\n\tmov %s,#0\n", lo, hi);
+	}
+}
+
 static void place(int s)
 {
 	if (pending[0])
 	{
 		incode = strstr(pending, "__code:\n") != NULL;
 		inrom = !pending_named && is_rom_dlb(pending_dlb);
+		inidata = pending_idata;
+		inidata_space = -1;
+		if (inidata)
+		{
+			size_t k;
+			for (k = 0; k < nidspace; k++)
+				if (idspace_lab[k] == pending_lab)
+					inidata_space = idspace[k];
+		}
 		pending_dlb = -1;
 		pending_named = 0;
+		pending_idata = 0;
+		pending_lab = (size_t)-1;
 	}
 	if (incode)
 		s = 0;
 	else if (inrom && s == 1)
 		s = 3;
+	else if (inidata && (s == 1 || s == 2))
+		s += 3; /* .idata, .ibss */
 	section(s);
 	if (pending[0])
 	{
@@ -165,7 +272,7 @@ static void emitf(const char* format, ...)
 
 static void section(int s)
 {
-	static const char* names[] = { ".text", ".data", ".bss", ".rom" };
+	static const char* names[] = { ".text", ".data", ".bss", ".rom", ".idata", ".ibss" };
 	if (s != sect)
 	{
 		emitf(".sect %s\n", names[s]);
@@ -284,7 +391,6 @@ static void put_ilb(struct e_instr* p)
 /* Branch on A after .tst or .cmpw: A = 0, 1 or 0xFF (negative). */
 static void branch(const char* cond, struct e_instr* p)
 {
-	static int skip;
 	if (!strcmp(cond, "eq")) { emitf("\tjz "); put_ilb(p); emitf("\n"); }
 	else if (!strcmp(cond, "ne")) { emitf("\tjnz "); put_ilb(p); emitf("\n"); }
 	else if (!strcmp(cond, "lt")) { emitf("\tjb 0xe7,"); put_ilb(p); emitf("\n"); }
@@ -296,8 +402,8 @@ static void branch(const char* cond, struct e_instr* p)
 	}
 	else /* gt */
 	{
-		emitf("\tjz .S%d\n\tjnb 0xe7,", ++skip); put_ilb(p);
-		emitf("\n.S%d:\n", skip);
+		emitf("\tjz .S%d\n\tjnb 0xe7,", ++skiplab); put_ilb(p);
+		emitf("\n.S%d:\n", skiplab);
 	}
 }
 
@@ -414,7 +520,10 @@ static int consumer(struct e_instr* p)
 static void load_held(struct e_instr* p)
 {
 	push_down();
-	if (p->em_opcode == op_loc)
+	if (p->em_opcode == op_loe && is_idata(p))
+		emitf("\tmov r6,%s\n\tmov r7,%s\n", idata_addr(p, 0),
+		    idata_byte(p) ? "#0" : idata_addr(p, 1));
+	else if (p->em_opcode == op_loc)
 		emitf("\tmov r6,#%d\n\tmov r7,#%d\n",
 		    (int)(p->em_cst & 0xff), (int)((p->em_cst >> 8) & 0xff));
 	else if (p->em_opcode == op_lae || p->em_opcode == op_lpi)
@@ -474,6 +583,17 @@ static int held_op(struct e_instr* p)
 {
 	int two = p->em_argtype == cst_ptyp && p->em_cst == 2;
 
+	if (p->em_opcode == op_ste && is_idata(p))
+	{
+		spill2();
+		if (!held)
+			emitf("\tlcall .pop16\n");
+		emitf("\tmov %s,r6\n", idata_addr(p, 0));
+		if (!idata_byte(p))
+			emitf("\tmov %s,r7\n", idata_addr(p, 1));
+		held = 0;
+		return 1;
+	}
 	switch (p->em_opcode)
 	{
 		case op_lin: case op_lni: case op_fil: case op_nop:
@@ -757,6 +877,28 @@ static void mnem1(struct e_instr* p)
 		p->em_argtype = ilb_ptyp;
 	}
 
+	if (is_idata(p))
+		switch (op)
+		{
+			/* variables in idata (idata_scan): MOV direct */
+			case op_loe:
+				emitf("\tmov r6,%s\n\tmov r7,%s\n\tlcall .push16\n", idata_addr(p, 0),
+				    idata_byte(p) ? "#0" : idata_addr(p, 1));
+				return;
+			case op_ste:
+				emitf("\tlcall .pop16\n\tmov %s,r6\n", idata_addr(p, 0));
+				if (!idata_byte(p))
+					emitf("\tmov %s,r7\n", idata_addr(p, 1));
+				return;
+			case op_lde:
+			case op_sde: /* 4 bytes at @R0 to or from the EM stack */
+				emitf("\tmov r0,#%s\n\tlcall %s\n", idata_addr(p, 0),
+				    op == op_lde ? ".ldi4" : ".sdi4");
+				return;
+			case op_ine: case op_dee: case op_zre:
+				idata_rmw(p);
+				return;
+		}
 	switch (op)
 	{
 		/* loads */
@@ -1041,7 +1183,8 @@ static void pseudo(struct e_instr* p)
 			if (p->em_argtype == cst_ptyp && p->em_cst == 0)
 			{
 				place(2);
-				emitf("\t.space %ld\n", (long)EM_bsssize);
+				emitf("\t.space %ld\n", (long)(inidata && inidata_space >= 0
+				    ? inidata_space : EM_bsssize));
 			}
 			else
 			{
@@ -1302,6 +1445,311 @@ static void rom_scan(void)
 	}
 }
 
+/*
+ * Variables in internal RAM (mach/i51/README, sections 2 and 4). A data
+ * object -- a group of labels and the data up to the next label, as in
+ * rom_scan -- moves from xdata to idata when nothing can tell: no
+ * pointer to it exists. That holds when every reference in the file is
+ *   loe ste ine dee zre (2 bytes), lde sde (4 bytes), or
+ *   lae immediately followed by loi or sti of 1, 2 or 4 bytes,
+ * within the object, no data item holds its address, and no other file
+ * can name it: its labels are numeric or names this file defines and
+ * does not export (C file statics, static locals). Such objects are
+ * placed automatically, the most referenced per byte first, up to
+ * IDATA_AUTO bytes per file (none with -x, or in the libraries, -l).
+ *
+ * A name ending in "__idata" (<i51code.h>'s IDATA) is placed in idata
+ * in every file that names it, exported or not, with no budget; taking
+ * its address is an error.
+ *
+ * Placement: initialised objects go to section .idata, others to .ibss
+ * (a lone bss shrinks to the bytes actually accessed: a char is one
+ * byte). The platform links .idata at IDATA0 (0x50) and .ibss after it;
+ * the startup code copies .idata's initial values from code memory,
+ * clears .ibss, and starts the hardware stack above both (libem/start.s).
+ * References become MOV direct: the pair "lae X; loi n" is rewritten to
+ * loe X (lde X for 4 bytes; for 1 byte a loe marked IDBYTE), and
+ * "lae X; sti n" to ste X (sde, or a marked ste), so both code paths
+ * see only loe ste ine dee zre lde sde with an idata label.
+ */
+/* The data label an instruction names, as an object index; -1 if none. */
+static long id_find(struct idobj* o, size_t no, struct e_instr* p)
+{
+	size_t k, i;
+	for (k = 0; k < no; k++)
+		for (i = o[k].lab; i < o[k].endlab; i++)
+			if (p->em_argtype == nof_ptyp ? body[i].em_type == EM_DEFDLB
+			        && body[i].em_dlb == p->em_dlb
+			    : body[i].em_type == EM_DEFDNAM && !strcmp(body[i].em_dnam, p->em_dnam))
+				return (long)k;
+	return -1;
+}
+
+static arith item_size(struct e_instr* q)
+{
+	switch (q->em_argtype)
+	{
+		case ico_ptyp: case uco_ptyp: case fco_ptyp: case str_ptyp:
+			return q->em_size;
+		default:
+			return 2;
+	}
+}
+
+static void idata_scan(void)
+{
+	struct idobj* o = NULL;
+	size_t no = 0, i, j, k;
+	arith used = 0;
+	int auto_ok = !no_auto_idata && !no_window_checks;
+	long* lut = NULL; /* numeric label -> object, for speed */
+	long nlut = 0;
+
+	/* the objects */
+	for (i = 0; i < nbody; i = k)
+	{
+		struct idobj* b;
+		if (body[i].em_type != EM_DEFDLB && body[i].em_type != EM_DEFDNAM)
+		{
+			k = i + 1;
+			continue;
+		}
+		for (j = i; j < nbody && (body[j].em_type == EM_DEFDLB || body[j].em_type == EM_DEFDNAM); j++)
+			;
+		for (k = j; k < nbody && body[k].em_type != EM_DEFDLB && body[k].em_type != EM_DEFDNAM; k++)
+			;
+		o = realloc(o, (no + 1) * sizeof(*o));
+		if (!o)
+			fatal("out of memory", NULL);
+		b = &o[no++];
+		memset(b, 0, sizeof(*b));
+		b->lab = i;
+		b->endlab = j;
+		b->end = k;
+		for (; j < k; j++)
+		{
+			struct e_instr* q = &body[j];
+			if (q->em_type != EM_PSEU)
+				continue;
+			switch (q->em_opcode)
+			{
+				case ps_rom:
+					b->bad = 1; /* constants: not variables */
+					break;
+				case ps_con:
+					b->isdata = 1;
+					b->size += item_size(q);
+					break;
+				case ps_bss: case ps_hol:
+					if (q->em_argtype == cst_ptyp && q->em_cst == 0)
+					{
+						b->isbss = 1;
+						b->nbss++;
+						b->size += bodyhol[j];
+					}
+					else
+					{
+						b->isdata = 1;
+						b->size += (bodyhol[j] + 1) & ~(arith)1;
+					}
+					break;
+			}
+		}
+		if (b->isdata && b->isbss)
+			b->bad = 1; /* one object, one section */
+		if (b->size == 0)
+			b->bad = 1;
+		for (j = b->lab; j < b->endlab; j++)
+		{
+			if (body[j].em_type == EM_DEFDLB)
+			{
+				if (body[j].em_dlb >= nlut)
+				{
+					long n = nlut ? nlut : 256;
+					while (n <= body[j].em_dlb)
+						n *= 2;
+					lut = realloc(lut, n * sizeof(*lut));
+					if (!lut)
+						fatal("out of memory", NULL);
+					while (nlut < n)
+						lut[nlut++] = -1;
+				}
+				lut[body[j].em_dlb] = (long)(no - 1);
+				continue;
+			}
+			if (idata_suffix(body[j].em_dnam))
+				b->explicit_ = 1;
+			else if (strstr(body[j].em_dnam, "__code") != NULL)
+				b->bad = 1; /* code memory (<i51code.h>) */
+		}
+	}
+
+	/* the references */
+	for (i = 0; i < nbody; i++)
+	{
+		struct e_instr* p = &body[i];
+		long k2;
+		arith n = 0, off;
+		if (p->em_argtype != nof_ptyp && p->em_argtype != sof_ptyp)
+			continue;
+		if (p->em_type != EM_MNEM && p->em_type != EM_PSEU)
+			continue;
+		if (p->em_argtype == nof_ptyp)
+			k2 = p->em_dlb >= 0 && p->em_dlb < nlut ? lut[p->em_dlb] : -1;
+		else
+			k2 = id_find(o, no, p);
+		if (k2 < 0)
+		{
+			/* not defined here: only an explicit name matters */
+			if (p->em_argtype == sof_ptyp && idata_suffix(p->em_dnam))
+				k2 = -2;
+			else
+				continue;
+		}
+		off = p->em_off;
+		if (p->em_type == EM_PSEU)
+		{
+			if (p->em_opcode == ps_ina)
+				continue;
+			if (p->em_opcode == ps_exa)
+			{
+				if (k2 >= 0)
+					o[k2].bad |= 2; /* exported: other files may point at it */
+				continue;
+			}
+			n = -1; /* an address in data */
+		}
+		else
+			switch (p->em_opcode)
+			{
+				case op_fil:
+					continue;
+				case op_loe: case op_ste: case op_ine: case op_dee: case op_zre:
+					n = 2;
+					break;
+				case op_lde: case op_sde:
+					n = 4;
+					break;
+				case op_lae:
+					if (i + 1 < nbody && body[i + 1].em_type == EM_MNEM
+					    && (body[i + 1].em_opcode == op_loi || body[i + 1].em_opcode == op_sti)
+					    && body[i + 1].em_argtype == cst_ptyp
+					    && (body[i + 1].em_cst == 1 || body[i + 1].em_cst == 2
+					        || body[i + 1].em_cst == 4))
+						n = body[i + 1].em_cst;
+					else
+						n = -1;
+					break;
+				default:
+					n = -1;
+			}
+		if (k2 == -2)
+		{
+			if (n < 0 || off < 0)
+				fatal("an idata variable has no address: ", p->em_dnam);
+			continue;
+		}
+		if (n < 0 || off < 0 || off + n > o[k2].size)
+			o[k2].bad |= 4;
+		else
+		{
+			o[k2].refs++;
+			if (off + n > o[k2].extent)
+				o[k2].extent = off + n;
+		}
+	}
+
+	/* the choice */
+	for (k = 0; k < no; k++)
+		if (o[k].explicit_)
+		{
+			if (o[k].bad & 4)
+				fatal("an idata variable has no address: ", body[o[k].lab].em_dnam);
+			if (o[k].bad & 1)
+				fatal("an idata variable must be initialised data or bss: ",
+				    body[o[k].lab].em_dnam);
+		}
+	for (;;)
+	{
+		long best = -1;
+		for (k = 0; k < no; k++)
+		{
+			struct idobj* b = &o[k];
+			if (b->refs < 0 || b->bad || b->explicit_ || !auto_ok || !b->refs)
+				continue;
+			if (used + b->size > IDATA_AUTO)
+				continue;
+			/* refs per byte, the larger first */
+			if (best < 0 || b->refs * o[best].size > o[best].refs * b->size)
+				best = (long)k;
+		}
+		if (best < 0)
+			break;
+		o[best].explicit_ = 2;
+		used += ID_SHRINK(&o[best]) ? o[best].extent : o[best].size;
+		o[best].refs = -1;
+	}
+
+	/* mark the labels, rewrite the references */
+	for (k = 0; k < no; k++)
+	{
+		if (!o[k].explicit_)
+			continue;
+		for (j = o[k].lab; j < o[k].endlab; j++)
+			if (body[j].em_type == EM_DEFDLB)
+			{
+				long d = body[j].em_dlb;
+				if (d >= niddlb)
+				{
+					long n = niddlb ? niddlb : 256;
+					while (n <= d)
+						n *= 2;
+					iddlb = realloc(iddlb, n);
+					if (!iddlb)
+						fatal("out of memory", NULL);
+					memset(iddlb + niddlb, 0, n - niddlb);
+					niddlb = n;
+				}
+				iddlb[d] = 1;
+			}
+			else
+			{
+				idnames = realloc(idnames, (nidnames + 1) * sizeof(*idnames));
+				if (!idnames)
+					fatal("out of memory", NULL);
+				idnames[nidnames++] = body[j].em_dnam;
+			}
+	}
+	for (i = 0; i + 1 < nbody; i++)
+	{
+		struct e_instr *p = &body[i], *q = &body[i + 1];
+		if (p->em_type != EM_MNEM || p->em_opcode != op_lae || !is_idata(p))
+			continue;
+		/* idata_scan checked: loi or sti of 1, 2 or 4 bytes follows */
+		if (q->em_opcode == op_loi)
+			p->em_opcode = q->em_cst == 4 ? op_lde : op_loe;
+		else
+			p->em_opcode = q->em_cst == 4 ? op_sde : op_ste;
+		if (q->em_cst == 1)
+			p->em_off |= IDBYTE;
+		q->em_opcode = op_nop;
+		q->em_argtype = 0;
+	}
+	/* the .ibss size of each lone bss object: what is accessed */
+	idspace = calloc(no + 1, sizeof(*idspace));
+	idspace_lab = calloc(no + 1, sizeof(*idspace_lab));
+	if (!idspace || !idspace_lab)
+		fatal("out of memory", NULL);
+	for (k = 0; k < no; k++)
+		if (o[k].explicit_ && ID_SHRINK(&o[k]))
+		{
+			idspace_lab[nidspace] = o[k].lab;
+			idspace[nidspace++] = o[k].extent > 0 ? o[k].extent : o[k].size;
+		}
+	free(o);
+	free(lut);
+}
+
 static void analyse(void)
 {
 	size_t i, j;
@@ -1427,12 +1875,14 @@ int main(int argc, char** argv)
 	struct e_instr instr, *p = &instr;
 
 	while (argc > 1 && (!strcmp(argv[1], "-g") || !strcmp(argv[1], "-l")
-	    || !strcmp(argv[1], "-c")))
+	    || !strcmp(argv[1], "-c") || !strcmp(argv[1], "-x")))
 	{
 		if (argv[1][1] == 'g')
 			debug_lines = 1; /* line labels (M5.2) */
 		else if (argv[1][1] == 'c')
 			codewin = 1; /* rom data in code memory (M3.7) */
+		else if (argv[1][1] == 'x')
+			no_auto_idata = 1; /* variables stay in xdata (idata_scan) */
 		else
 			no_window_checks = 1;
 		argc--;
@@ -1440,7 +1890,10 @@ int main(int argc, char** argv)
 	}
 	if (!EM_open(argc > 1 ? argv[1] : (char*)0))
 		fatal("cannot read EM: ", EM_error);
-	emitf(".sect .text\n.sect .rom\n.sect .data\n.sect .bss\n");
+	/* the sections in the order of libend/em_end.s: .end (empty here)
+	 * keeps .idata and .ibss at the numbers the platform links */
+	emitf(".sect .text\n.sect .rom\n.sect .data\n.sect .bss\n.sect .end\n"
+	       ".sect .idata\n.sect .ibss\n");
 	for (;;)
 	{
 		EM_getinstr(p);
@@ -1452,6 +1905,7 @@ int main(int argc, char** argv)
 	}
 	if (codewin)
 		rom_scan();
+	idata_scan();
 	analyse();
 	emit_all();
 	flush_loc();
@@ -1480,11 +1934,20 @@ static void dispatch(struct e_instr* p)
 			case EM_DEFDLB:
 				/* Several labels may name the same data. */
 				if (!pending[0])
+				{
 					pending_dlb = p->em_dlb;
+					pending_lab = (size_t)(p - body);
+					pending_idata = p->em_dlb < niddlb && iddlb[p->em_dlb];
+				}
 				snprintf(pending + strlen(pending), sizeof(pending) - strlen(pending),
 				    ".D%ld:\n", (long)p->em_dlb);
 				break;
 			case EM_DEFDNAM:
+				if (!pending[0])
+				{
+					pending_lab = (size_t)(p - body);
+					pending_idata = idata_suffix(p->em_dnam) || idata_name(p->em_dnam);
+				}
 				pending_named = 1;
 				snprintf(pending + strlen(pending), sizeof(pending) - strlen(pending),
 				    "_%s:\n", p->em_dnam);

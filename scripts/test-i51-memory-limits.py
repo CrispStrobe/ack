@@ -73,8 +73,8 @@ def linked_image(path):
     raw = path.read_bytes()
     header = struct.unpack_from('<6H2I', raw)
     magic, stamp, flags, count, relocations, _, _, _ = header
-    if magic != 0x0202 or stamp != 0 or flags & 4 or relocations or count not in (4, 5):
-        raise ValueError('expected a fully linked ACK object with four/five sections')
+    if magic != 0x0202 or stamp != 0 or flags & 4 or relocations or count not in (4, 5, 7):
+        raise ValueError('expected a fully linked ACK object with four/five/seven sections')
     sections = []
     for index in range(count):
         values = struct.unpack_from('<5I', raw, 20 + 20 * index)
@@ -89,11 +89,19 @@ def linked_image(path):
         raise ValueError('expected adjacent DATA and uninitialized BSS')
     if text['base'] != 0 or rom['base'] < text['size']:
         raise ValueError('expected i51 code starting at zero, followed by ROM')
-    if count == 5 and (sections[4]['base'] != bss['base'] + bss['size'] or
+    if count >= 5 and (sections[4]['base'] != bss['base'] + bss['size'] or
                        sections[4]['size'] != 0):
         raise ValueError('end section does not agree with the BSS boundary')
+    # seven: variables in idata (mach/i51/README section 2), initialised
+    # (their values follow DATA's in the image), then cleared
+    parts = [(text, rom['base']), (rom, rom['size']), (data, data['size'])]
+    if count == 7:
+        idata, ibss = sections[5:7]
+        if ibss['fileLength'] or ibss['base'] != idata['base'] + idata['size']:
+            raise ValueError('expected adjacent IDATA and uninitialized IBSS')
+        parts.append((idata, idata['size']))
     image = bytearray()
-    for section, size in ((text, rom['base']), (rom, rom['size']), (data, data['size'])):
+    for section, size in parts:
         offset, length = section['fileOffset'], section['fileLength']
         image.extend(raw[offset:offset + length])
         image.extend(bytes(size - length))

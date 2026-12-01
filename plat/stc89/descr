@@ -26,7 +26,9 @@ var PLATFORMDIR={EM}/share/ack/{PLATFORM}
 # mach/i51/README, sections 2 and 9; I51-PLAN M3.7).
 var CPP_F=-D__unix -D__stc89 -D__I51_CODEWIN
 # Code at 0; EM data in the 256 bytes of on-chip xdata from 0x0002.
-var ALIGN=-a0:1 -a1:1 -a2:1 -a3:1 -b0:0x0000 -b2:0x0002
+# Variables in idata (mach/i51/be: .idata, .ibss) from IDATA0 = 0x50,
+# the hardware stack above them (mach/i51/README, section 4).
+var ALIGN=-a0:1 -a1:1 -a2:1 -a3:1 -b0:0x0000 -b2:0x0002 -b5:0x50
 
 # Override the setting in fe so that files compiled for linux386 can see
 # the platform-specific headers.
@@ -90,7 +92,8 @@ name cv
 	from .out
 	to .img
 	program {EM}/bin/aslod
-	# -m: data and BSS below .stacktop - .minstack (boot.s)
-	args -r -x -l 8192 -m 0xb0 < >
+	# -m: data and BSS below .stacktop - .minstack (boot.s);
+	# -i: idata variables below 0x90, so the hardware stack keeps its room
+	args -r -x -l 8192 -m 0xb0 -i 0x90 < >
 	outfile stc89.ihx
 end
