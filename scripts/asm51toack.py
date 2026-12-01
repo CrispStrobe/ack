@@ -25,6 +25,8 @@ Accepted (anything else stops with the line number):
                 XDATA from 0), '?' in names. A module with EXTRN is
                 assembled to an object (exit status 3): it becomes an image
                 only linked with the code defining those names.
+  macros        NAME MACRO params / LOCAL / EXITM / ENDM, REPT n, IRP p,<list>,
+                IRPC p,chars; & joins a parameter to text
   conditionals  IF/IFDEF/IFNDEF/ELSEIF/ELSE/ENDIF (and #if ... #endif) on constants
                 (<> = < > <= >= and EQ NE LT LE GT GE)
   controls      $INCLUDE(...) of an MCU/SFR file, $MOD51/$MOD52/$NOMOD51,
@@ -201,6 +203,11 @@ class Converter:
         self.externs = set()
         self.publics = []
         self.cond = []            # [(active, taken)] for IF/ELSE/ENDIF
+        self.counters = {}        # DSEG/ISEG/BSEG/XSEG -> location counter
+        self.macros = {}          # NAME -> (params, body lines)
+        self.rec = None           # a definition being recorded: [kind, head, lines, depth]
+        self.nlocal = 0           # LOCAL names are made unique as ??0001 ...
+        self.depth = 0            # expansion nesting
 
     def area(self):
         if not self.areas:
@@ -269,11 +276,95 @@ class Converter:
             pass
         self.area().append(f"{sym(name)} = {self.expr(value)}")
 
+    # macros: NAME MACRO p,..., LOCAL, EXITM, ENDM; REPT n; IRP p,<a,b>; IRPC p,chars
+    def macro_start(self, t):
+        m = re.match(r"^([A-Za-z_?][\w?]*)\s+MACRO\b\s*(.*)$", t, re.I)
+        if m:
+            params = [a.strip().upper() for a in split_args(m.group(2))] if m.group(2) else []
+            self.rec = ["MACRO", (m.group(1).upper(), params), [], 0]
+            return True
+        m = re.match(r"^(REPT|IRPC|IRP)\b\s*(.*)$", t, re.I)
+        if m:
+            self.rec = [m.group(1).upper(), m.group(2), [], 0]
+            return True
+        return False
+
+    def record(self, s, t):
+        kind, head, body, depth = self.rec
+        u = t.upper()
+        if re.match(r"^(?:[A-Za-z_?][\w?]*\s+MACRO|REPT|IRPC|IRP)\b", u):
+            self.rec[3] += 1
+        elif re.match(r"^ENDM\b", u):
+            if depth:
+                self.rec[3] -= 1
+            else:
+                self.rec = None
+                if kind == "MACRO":
+                    self.macros[head[0]] = (head[1], body)
+                elif kind == "REPT":
+                    for _ in range(self.value(head)):
+                        self.expand([], body, [])
+                else:
+                    a = split_args(head)
+                    if len(a) < 2:
+                        raise Error(f"{kind} needs a parameter and a list")
+                    items = a[1:]
+                    if kind == "IRP":
+                        lst = ",".join(items).strip()
+                        if lst.startswith("<") and lst.endswith(">"):
+                            lst = lst[1:-1]
+                        items = split_args(lst) if lst.strip() else []
+                    else:
+                        items = list(",".join(items).strip().strip("<>"))
+                    for it in items:
+                        self.expand([a[0].strip().upper()], body, [it])
+                return
+        body.append(s)
+
+    def value(self, text):
+        try:
+            return self.const(text)
+        except Error:
+            raise Error(f"REPT count {text.strip()!r} must be a constant")
+
+    def expand(self, params, body, args):
+        if self.depth > 50:
+            raise Error("macro expansion nests too deep")
+        sub = {}
+        for i, p in enumerate(params):
+            a = args[i].strip() if i < len(args) else ""
+            if a.startswith("<") and a.endswith(">"):
+                a = a[1:-1]
+            sub[p] = a
+        lines = body
+        if lines and re.match(r"^\s*LOCAL\b", lines[0], re.I):
+            for name in split_args(re.sub(r"^\s*LOCAL\b", "", lines[0], flags=re.I)):
+                self.nlocal += 1
+                sub[name.strip().upper()] = f"??M{self.nlocal:04d}"
+            lines = lines[1:]
+        word = re.compile(r"[A-Za-z_?][\w?]*")
+        conds = len(self.cond)
+        self.depth += 1
+        try:
+            for raw in lines:
+                text = word.sub(lambda m: sub.get(m.group(0).upper(), m.group(0)), raw)
+                text = text.replace("&", "") if sub else text
+                if re.fullmatch(r"\s*EXITM\s*", text, re.I) and self.rec is None and \
+                        all(a for a, _ in self.cond):
+                    break
+                self.line(text)
+        finally:
+            self.depth -= 1
+            del self.cond[conds:]
+
     def line(self, raw):
         if self.ended:
             return
         s = strip_comment(raw).rstrip()
         t = s.strip()
+        if self.rec is not None:
+            self.record(s, t)
+            return
         if not t:
             return
         head = t.split()[0].upper()
@@ -306,13 +397,15 @@ class Converter:
             return
         if not all(a for a, _ in self.cond):
             return
+        if self.macro_start(t):
+            return
         if t.startswith("$"):
             ctl = t[1:].split()[0].split("(")[0].upper()
             if ctl in ("INCLUDE", "MOD51", "MOD52", "NOMOD51", "NOMOD", "NOLIST", "LIST",
                        "NOPAGING", "PAGING", "TITLE", "PAGELENGTH", "PAGEWIDTH", "NOSYMBOLS",
                        "SYMBOLS", "EJECT", "DEBUG", "NODEBUG", "NOPRINT", "PRINT", "XREF",
                        "NOXREF", "NOTABS", "NOMACRO", "GEN", "NOGEN", "GENONLY", "SAVE",
-                       "RESTORE", "DATE", "NOCOND", "COND"):
+                       "RESTORE", "DATE", "NOCOND", "COND", "CONDONLY", "NOBUILTIN"):
                 return
             raise Error(f"unsupported control {t.split()[0]}")
         m = re.match(r"^(?:SBIT|sbit)\s+([A-Za-z_?][\w?]*)\s*=\s*(.+?)\^\s*([0-7])$", t)
@@ -353,7 +446,14 @@ class Converter:
         m = re.match(r"^([A-Za-z_?][\w?]*)(.*)$", t)  # DB'x' has no blank
         word, args = (m.group(1), m.group(2).strip()) if m else (t, "")
         w = word.upper()
-        if w == "ORG":
+        if w in self.macros:
+            self.expand(*self.macros[w], split_args(args) if args else [])
+            return
+        if w == "ORG" and self.dmode and self.dmode[0] == "abs":
+            self.dmode = ("abs", self.dmode[1], self.const(args))
+        elif w == "ORG" and self.dmode:
+            raise Error("ORG in a relocatable data segment")
+        elif w == "ORG":
             self.line_org(self.const(args))
         elif w == "END":
             self.ended = True
@@ -384,6 +484,11 @@ class Converter:
             self.area().append(f"\t.space {self.expr(args)}")
         elif w in ("JMP", "CALL") and not args.upper().startswith("@"):
             target = args.strip().upper()
+            if target == "$":   # here: already known, so backward
+                target = f"??H{len(self.generic):04d}"
+                self.area().append(f"{sym(target)}:")
+                self.defined.add(target)
+                args = target
             if target in self.defined:
                 # Backward: ASEM-51 takes the shortest form that reaches the
                 # target; build() decides once the addresses are known.
@@ -440,14 +545,14 @@ class Converter:
         if w in ("CSEG", "DSEG", "ISEG", "BSEG", "XSEG"):
             m = re.match(r"^AT\s+(.+)$", args, re.I)
             at = self.const(m.group(1)) if m else None
+            if self.dmode and self.dmode[0] == "abs":   # each space keeps its counter
+                self.counters[self.dmode[1]] = self.dmode[2]
             if w == "CSEG":
                 self.dmode = None
                 if at is not None:
                     self.line_org(at)
             else:
-                if at is None:
-                    raise Error(f"{w} without AT")
-                self.dmode = ("abs", w, at)
+                self.dmode = ("abs", w, self.counters.get(w, 0) if at is None else at)
             return True
         return False
 
@@ -591,7 +696,7 @@ def build(conv, staging, plat, work):
         # LJMP (LCALL). Each depends only on code before it, so this settles.
         new_forms = list(forms)
         for k, (kind, label, _) in enumerate(conv.generic):
-            site, t = sym.get(f".Lg{k}"), sym.get(label)
+            site, t = sym.get(f".Lg{k}"), sym.get(label.replace("?", "_Q"))  # as sym() names it
             if site is None or t is None:
                 continue  # a target that is not a plain label: LJMP/LCALL
             nxt = site + 2
