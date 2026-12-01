@@ -48,7 +48,10 @@ for plat in sorted(set(PLATS) & A68_PLATS):
               + ["./liba68s/" + name for name in groups["CFILES"]]
               + ["./liba68s/" + name for name in groups["EFILES"] if name != "globale.e"],
         deps=["lang/pc/include", "h", f"lang/cem/libcc.ansi+lib_{plat}"],
-        cflags=["-P", "-Ilang/a68s/liba68s"])
+        # C source markers keep the final EM source record independent of the
+        # preprocessor's temporary input path. EM input accepts these markers;
+        # the separate Pascal preprocessing in runtime.py still uses -P.
+        cflags=["-Ilang/a68s/liba68s"])
     export(name="all_" + plat,
            items={"$(PLATIND)/" + plat + "/liba68s.a": ".+lib_" + plat},
            deps=[".+all"])
