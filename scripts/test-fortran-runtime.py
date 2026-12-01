@@ -2,7 +2,7 @@
 """Run exact-output Fortran runtime regressions and an independent STOP control.
 
 Use integer and character checks on CP/M, console input on EM and Linux,
-and numerical/file checks on Linux. The i51 profiles exercise integer
+and numerical/file checks on Linux and the full EM interpreters. The i51 profiles exercise integer
 arithmetic, arrays, INTEGER*2 conversion and power
 without the full formatted-I/O runtime. Every selected target needs a runner;
 this harness never equates a successful link with successful execution.
@@ -14,6 +14,8 @@ import os
 from pathlib import Path
 import shutil
 import subprocess
+
+from brickwright_provenance import BUILD_PRODUCTS, source_metadata, staged_inventory
 
 ROOT = Path(__file__).resolve().parents[1]
 FIXTURES = ROOT / "tests/fortran"
@@ -107,7 +109,11 @@ def main():
             parser.error("missing execution runner for " + target)
         runners[target] = runner
 
-    inputs = {str(Path(__file__).resolve()): sha(Path(__file__))}
+    source_identity = source_metadata(ROOT, excluded_paths=BUILD_PRODUCTS)
+    staging_identity = staged_inventory(staging)
+    inputs = {str(staging / entry["path"]): entry["sha256"]
+              for entry in staging_identity["files"] if entry["type"] == "file"}
+    inputs[str(Path(__file__).resolve())] = sha(Path(__file__))
     inputs.update({str(p): sha(p) for p in FIXTURES.glob("*.f")})
     for p in [staging / "bin/ack", staging / "lib/ack/f2c",
               staging / "share/ack/descr/fe"]:
@@ -123,6 +129,7 @@ def main():
               "scope": "Exact target execution of the selected fixtures; no hardware claim",
               "sourceRevision": subprocess.check_output(
                   ["git", "rev-parse", "HEAD"], cwd=ROOT, text=True).strip(),
+              "source": source_identity, "staging": staging_identity,
               "inputSha256": inputs, "cells": []}
     failed = False
     try:
@@ -201,6 +208,10 @@ def main():
                         (out / "qualification.json").write_text(json.dumps(report, indent=2) + "\n")
         if inputs != {name: sha(Path(name)) for name in inputs}:
             raise RuntimeError("qualification inputs changed during execution")
+        if staged_inventory(staging) != staging_identity:
+            raise RuntimeError("staging inventory changed during execution")
+        if source_metadata(ROOT, excluded_paths=BUILD_PRODUCTS) != source_identity:
+            raise RuntimeError("source inventory changed during execution")
         report["status"] = "failed" if failed else "passed"
     except Exception as error:
         report.update(status="failed", error=str(error))
