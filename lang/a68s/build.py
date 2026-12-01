@@ -1,9 +1,20 @@
 from build import PLATS, A68_PLATS, A68_MODELS, A68_MODEL_PLATS
 from build.ab import export, simplerule, filenamesof
 from build.ack import ackclibrary
+from build.c import cfile
 from glob import glob
 from os.path import dirname, splitext
 from lang.a68s.runtime import pascal_sources, source_groups
+
+
+def runtime_file(**kwargs):
+    # Readable EM is whitespace-sensitive: CPP source markers can remove the
+    # leading space of an instruction after an include. C keeps those markers
+    # so its final source record names the logical file, not a temporary .i.
+    if filenamesof(kwargs["srcs"])[0].endswith(".e"):
+        kwargs["cflags"] = [*kwargs["cflags"], "-P"]
+    return cfile(**kwargs)
+
 
 frontends = {}
 exports = {"$(PLATIND)/doc/a68s/README.md": "./README.md"}
@@ -48,7 +59,7 @@ for plat in sorted(set(PLATS) & A68_PLATS):
               + ["./liba68s/" + name for name in groups["CFILES"]]
               + ["./liba68s/" + name for name in groups["EFILES"] if name != "globale.e"],
         deps=["lang/pc/include", "h", f"lang/cem/libcc.ansi+lib_{plat}"],
-        cflags=["-P", "-Ilang/a68s/liba68s"])
+        cflags=["-Ilang/a68s/liba68s"], cfilerule=runtime_file)
     export(name="all_" + plat,
            items={"$(PLATIND)/" + plat + "/liba68s.a": ".+lib_" + plat},
            deps=[".+all"])

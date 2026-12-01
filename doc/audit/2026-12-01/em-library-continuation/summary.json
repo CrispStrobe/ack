@@ -1,0 +1,199 @@
+{
+  "schemaVersion": 2,
+  "status": "incomplete",
+  "scope": "Recorded local observations, remotely preserved package audit, newly recovered control receipts, and current CI metadata; no final qualification claim.",
+  "packageSource": {
+    "changedPaths": [],
+    "dirty": false,
+    "repository": "https://github.com/CrispStrobe/ack",
+    "revision": "d4f465db718261a88ce3c0f80dbd0d1f24fa674f",
+    "sourceFileCount": 9117,
+    "sourceTreeSha256": "b393d951d41ccd020037c2e8d4cc5c4a0f1dbb5707a82f0b722610d31d32b7c6"
+  },
+  "packageGitTree": "eb3ef8465844e62fa41c7cd16fe5275441990c5b",
+  "package": {
+    "zipBytes": 11539370,
+    "zipSha256": "7f0379fc2392c35b5d51f7ea77561d90f5569fa908267f841810ad26f5c45ed3",
+    "manifestSha256": "b17d3b235631b18430b747646506f70258cbbeb0560e9e0a6caaa0cdd482ba34",
+    "files": 146,
+    "filesystemPayloads": 550,
+    "targets": 23,
+    "pairs": 148,
+    "nativeStagingFiles": 646,
+    "nativeStagingInventorySha256": "d913dc163ba2bf9d35246c6f14ac494a233dc9994fc45ff76c3be7c51b9d6762",
+    "remotePackageCommit": "6a9b22d60740c9228f498523e1f1ef96ebbfb7b1"
+  },
+  "observedBeforeRestart": {
+    "rawReceiptAvailability": "unavailable_after_workspace_restart_before_archive_upload",
+    "nativeC": {
+      "passedCells": 90,
+      "preservationComparisons": 37
+    },
+    "hostedC": {
+      "nativeByteComparisons": 90,
+      "passed": 90
+    },
+    "algolCArchiveMetadata": {
+      "passedMembers": 42
+    },
+    "archivePadding": {
+      "passedControls": 18
+    },
+    "archiveMemberList": {
+      "members": 811,
+      "passedControls": 15,
+      "checkedI386Executions": 2
+    },
+    "emPipeline": {
+      "passedCells": 6,
+      "memberComparisons": 12,
+      "normalizedArchiveComparisons": 6,
+      "executableComparisons": 6,
+      "checkedExecutions": 12
+    },
+    "cpmNodePublicApi": {
+      "nativeByteComparisons": 37,
+      "nodeExecutions": 37,
+      "nativeExecutions": 37,
+      "passedControls": 82
+    },
+    "cpmExecutionWorkers": {
+      "hosts": [
+        "Node v24.22.3",
+        "Firefox 153.0 / Playwright 1.62.0"
+      ],
+      "programsPerHost": 37,
+      "controlsPerHost": 64,
+      "nativeControlComparisons": 21,
+      "scope": "Execution of retained 8080 CP/M artifacts; separate from browser compiler hosting"
+    },
+    "contracts": {
+      "builder": 31,
+      "targetsApi": 50,
+      "requests": 22,
+      "offlineHandler": 20
+    },
+    "brickwrightSmoke": {
+      "languages": [
+        "C",
+        "Pascal",
+        "Modula-2",
+        "BASIC"
+      ],
+      "status": "passed"
+    },
+    "nativeMatrix": {
+      "compilations": 592,
+      "passedCompilations": 592,
+      "passedExecutions": 408,
+      "explicitlyNotExecuted": 184,
+      "countedOnce": true
+    },
+    "hostedMatrixAttempts": [
+      {
+        "name": "matrix",
+        "status": "failed",
+        "nodeExitCode": -9,
+        "consolePassRows": 409,
+        "savedPartialCells": 408
+      },
+      {
+        "name": "matrix-serial",
+        "status": "failed",
+        "nodeExitCode": -9,
+        "consolePassRows": 99,
+        "savedPartialCells": 96
+      },
+      {
+        "name": "matrix-bounded-heap",
+        "status": "failed",
+        "nodeExitCode": -9,
+        "consolePassRows": 39,
+        "savedPartialCells": 32
+      }
+    ],
+    "browserFailures": [
+      "Initial embedding check timed out",
+      "Later Firefox EM-matrix, embedding, offline and lifecycle attempts failed or crashed"
+    ],
+    "nativeBaselineAfterInterruptions": {
+      "status": "observed_passed",
+      "files": 646,
+      "generatedOutputs": 2512,
+      "nativeInventorySha256": "d913dc163ba2bf9d35246c6f14ac494a233dc9994fc45ff76c3be7c51b9d6762",
+      "allOriginalOutputProtectedInputAndPackageHashesMatched": true
+    }
+  },
+  "regeneration": {
+    "actualRegenerationPassed": false,
+    "sourceRevision": "d4f465db718261a88ce3c0f80dbd0d1f24fa674f",
+    "harnessCommit": "140a162e226b9deb968a0846d9f609d5a2609536",
+    "intendedScope": {
+      "members": 2444,
+      "archives": 34,
+      "generatedOutputs": 2512,
+      "memberKinds": {
+        "C": 1846,
+        "readableEM": 526,
+        "Modula2": 72
+      }
+    },
+    "attempts": [
+      {
+        "phase": "post-invalidation full-graph preview",
+        "exitCode": -9,
+        "seconds": 2.227078,
+        "logBytes": 0,
+        "recipesExecuted": 0,
+        "baselineRecoveredAndVerified": true
+      },
+      {
+        "phase": "projected-gate original full-graph preflight",
+        "exitCode": -9,
+        "seconds": 0.515503,
+        "logBytes": 0,
+        "outputsInvalidated": 0
+      },
+      {
+        "phase": "early-preflight final harness",
+        "exitCode": -9,
+        "seconds": 0.652458,
+        "parentResidentKiB": 22420,
+        "logBytes": 0,
+        "outputsInvalidated": 0
+      }
+    ],
+    "cause": "Process termination observed; OOM or compiler cause not established",
+    "remainingRequirement": "Successful actual regeneration in required CI, with exact source/package binding and retained outputs"
+  },
+  "recoveredControls": {
+    "status": "passed",
+    "groups": 19,
+    "exitCode": 0,
+    "harnessCommit": "140a162e226b9deb968a0846d9f609d5a2609536",
+    "receipt": "recovered-controls/receipt.json",
+    "log": "recovered-controls/controls.log"
+  },
+  "unavailableLocalEvidence": "unavailable-local-evidence.json",
+  "historicalCi": {
+    "source": "0f7610e49b99d337051fdabe9029e332befb6b5f",
+    "wasmRun": 46701608129,
+    "successfulSteps": 66,
+    "artifactId": 15522634443,
+    "artifactBytes": 181280408,
+    "artifactDigest": "7ab6d999e4b8c7302861a4693f1fc0d925a0325c303614d952b2161462951571",
+    "boundary": "Workflow/artifact API metadata checked; artifact contents not independently downloaded/audited here; does not qualify current source"
+  },
+  "currentCi": "current-ci-snapshot.json",
+  "packageToHarnessSourceComparison": "package-to-harness-comparison.json",
+  "delivery": {
+    "status": "not_ready",
+    "order": [
+      "Qualify and integrate PR #93",
+      "Retarget PR #105 to main and require applicable fresh gates",
+      "Audit integrated main source/artifacts and green checks",
+      "Fast-forward default with a fresh lease and ancestry proof"
+    ],
+    "leave8051AssemblerAndPascalImplementationToOtherSession": true
+  }
+}

@@ -169,7 +169,9 @@ void end_code(void)
 		/* floating point used	*/
 		C_ms_flt();
 	}
-	C_ms_src((int)(LineNumber - 2), source);
+	/* LineNumber follows preprocessor line markers, so pair it with the
+	 * corresponding logical filename rather than the temporary input path. */
+	C_ms_src((int)(LineNumber - 2), FileName);
 	C_close();
 }
 #endif /* LINT */

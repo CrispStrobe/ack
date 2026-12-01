@@ -783,6 +783,9 @@ void add(char* name, FILE* ar, FILE* dst, char* mess)
 			error(false, "%s seems to shrink\n", name);
 			break;
 		}
+		/* The alignment byte must not reuse data from a preceding read. */
+		if (x > read_chars)
+			io_buffer[read_chars] = '\0';
 		mwrite(dst, io_buffer, x);
 	}
 
@@ -864,7 +867,11 @@ void copy_member(MEMBER* member, FILE* from, FILE* to, bool extracting)
 	{
 		fseek(from, 1L, SEEK_CUR);
 		if ((to != NULL) && (extracting == false))
-			fseek(to, 1L, SEEK_CUR);
+		{
+			/* Seeking past EOF does not write a final member's padding. */
+			char padding = '\0';
+			mwrite(to, &padding, 1);
+		}
 	}
 }
 

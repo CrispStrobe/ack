@@ -490,8 +490,9 @@ def canonical_archive(data):
         # none of these fields; preserving member offsets keeps its index valid.
         result[offset + 14:offset + 22] = b"\0" * 6 + (0o644).to_bytes(2, "little")
         offset += 26 + size
-        # ACK aal omits padding after the final member. Intermediate odd-sized
-        # members are padded so the next header starts on an even boundary.
+        # Current aal writes zero padding after every odd-sized member. Accept
+        # retained archives without a final pad too; preserve all payload and
+        # padding bytes instead of hiding nondeterminism during packaging.
         if offset < len(result):
             offset += size & 1
     if offset != len(result):

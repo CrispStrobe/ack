@@ -529,6 +529,29 @@ separate; regressions feed Lane A rather than inflate acceptance statistics.
 
 ## Lane E — WebAssembly-hosted compiler (current priority)
 
+**EM library reproducibility continuation (2026-12-01):**
+[PR #105](https://github.com/CrispStrobe/ack/pull/105) is reconciled with current
+#93 (which already includes #100) and main through `4906e26b`. It pairs the final
+C source line count with its logical filename, writes explicit zero archive
+padding, and preserves Algol C line markers while retaining `-P` for readable EM.
+The [scoped report](doc/WASM-EM-LIBRARIES-2026-12-01.md) records the defects,
+regression oracles and exact source boundaries. The physical `N_SO` debug
+filename is retained; debug-build and cross-host reproducibility are not inferred.
+
+A fresh 146-file, 550-payload, 23-target/148-pair package from clean `d4f465db`
+and its independent audit are saved remotely. Focused native/Node and CP/M
+worker passes were observed, along with 592 native compilations and 408 checked
+executions; the broad hosted/browser attempts remain incomplete. The workspace
+restart interrupted the complete raw-receipt upload, so the reconstructed summary
+explicitly distinguishes those observations from remotely available evidence.
+The new complete-member/archive rebuild gate and CI wiring are saved through
+`140a162e`; its 19 controls were recovered and rerun successfully after the
+restart. **Actual regeneration of all 2,444 members and 34 normalized archives
+has not passed locally**: the attempts were killed before executing rebuild
+recipes. That required CI result, fresh full hosted/browser qualification,
+artifact audits and guarded #93 → #105 → main/default integration remain open.
+The separate 8051 assembler/Pascal implementation lane remains with its owner.
+
 **Request and offline continuation (2026-12-01):** the
 [scoped follow-up](doc/WASM-REQUESTS-OFFLINE-2026-12-01.md) builds on current main
 `919090f4` and PR #93 at `35bbd33c`. It rejects source names that the native
