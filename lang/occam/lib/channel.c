@@ -80,7 +80,7 @@ void chan_out(long v, chan *c)
     case C_T_FILE: {
         FILE *fp = channel_file(c);
         if ((v & ~0xffL) == 0)
-            putc((int)v, fp);
+            ocm_putc(fp, (int)v);
         else if (v == C_F_TEXT || v == C_F_RAW)
             ocm_file_mode(fp, v);
         break;
