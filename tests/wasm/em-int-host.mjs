@@ -116,10 +116,10 @@ async function main() {
         const key = process.argv[i], value = process.argv[i + 1];
         check(['--package', '--native-int', '--ackdir', '--platform', '--output'].includes(key)
             && value && !Object.hasOwn(args, key), 'expected --package DIR --native-int FILE '
-            + '--ackdir DIR --platform em22|em44 --output DIR');
+            + '--ackdir DIR --platform em22|em24|em44 --output DIR');
         args[key] = key === '--platform' ? value : resolve(value);
     }
-    check(Object.keys(args).length === 5 && ['em22', 'em44'].includes(args['--platform']),
+    check(Object.keys(args).length === 5 && ['em22', 'em24', 'em44'].includes(args['--platform']),
         'all arguments and a qualified EM model are required');
     const output = args['--output'], packagePath = args['--package'], ackdir = args['--ackdir'];
     check(output !== packagePath && !output.startsWith(packagePath + sep), 'output must be outside the package');

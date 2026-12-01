@@ -69,20 +69,31 @@ class TargetCatalog(unittest.TestCase):
 
     def test_all_maintained_targets_are_accounted_for(self):
         targets, maintained = build.load_targets(self.catalog, ["all"])
-        self.assertEqual(len(targets), 22)
+        self.assertEqual(len(targets), 23)
         self.assertEqual(set(targets), maintained)
-        self.assertEqual(sum(len(value["languages"]) for value in targets.values()), 127)
+        self.assertEqual(sum(len(value["languages"]) for value in targets.values()), 136)
         self.assertEqual(targets["rpi"]["languages"], ["c", "pascal", "modula2", "basic", "fortran"])
         for target in ("stc89", "stc15w"):
             self.assertEqual(targets[target]["languages"], ["c", "pascal", "modula2", "basic", "fortran"])
             self.assertEqual(targets[target]["languageProfiles"]["c"], "integer")
+
+    def test_model_specific_algol_payloads(self):
+        targets, _ = build.load_targets(self.catalog, ["all"])
+        self.assertEqual(build.algol_models(targets), ["24", "44"])
+        for target, expected in (("minix68k", ["24"]), ("em24", ["24"]),
+                                 ("linux386", ["44"]), ("cpm", [])):
+            with self.subTest(target=target):
+                self.assertEqual(build.algol_models({target: targets[target]}), expected)
+        invalid = dict(targets["cpm"], languages=["algol68"])
+        with self.assertRaisesRegex(ValueError, "not restored"):
+            build.algol_models({"cpm": invalid})
 
     def test_single_target_package(self):
         targets, maintained = build.load_targets(self.catalog, ["cpm"])
         self.assertEqual(list(targets), ["cpm"])
         self.assertEqual(targets["cpm"]["extension"], ".com")
         self.assertEqual(targets["cpm"]["runner"], "cpm")
-        self.assertEqual(len(maintained), 22)
+        self.assertEqual(len(maintained), 23)
 
     def test_invalid_selection_fails_closed(self):
         for selected in ([], ["missing"], ["../cpm"], ["all", "cpm"], ["cpm", "cpm"]):

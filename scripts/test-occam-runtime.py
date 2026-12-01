@@ -19,7 +19,7 @@ import time
 ROOT = Path(__file__).resolve().parents[1]
 TARGETS = {"linux386": ("i386", "ncg"), "linux68k": ("m68k", "ncg"),
            "linuxmips": ("mipsel", "mcg"), "linuxppc": ("ppc", "ncg"),
-           "em22": (None, None), "em44": (None, None), "emvm": (None, None)}
+           "em22": (None, None), "em24": (None, None), "em44": (None, None), "emvm": (None, None)}
 
 
 def sha256(path):
@@ -52,7 +52,7 @@ def main():
     env = dict(os.environ, ACKDIR=str(staging))
     architecture, backend = TARGETS[args.target]
     is_em = architecture is None
-    full_em = args.target in ("em22", "em44")
+    full_em = args.target in ("em22", "em24", "em44")
     if args.target == "emvm":
         if not args.emvm_host:
             parser.error("emvm Occam requires --emvm-host, not the UART-only runner")

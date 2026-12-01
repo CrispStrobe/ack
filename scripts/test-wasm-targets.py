@@ -177,12 +177,18 @@ def runner_catalog(args, targets):
             if target in catalog:
                 catalog[target] = {'status': 'available', 'kind': 'ack-emvm', 'command': [str(args.emvm)],
                     'sha256': sha256(args.emvm), 'normalizeCRLF': False}
-    if args.em_int and any(target in catalog for target in ('em22', 'em44')):
+    if args.em_int and any(target in catalog for target in ('em22', 'em24', 'em44')):
         require(args.em_int.is_file() and os.access(args.em_int, os.X_OK), 'requested checked EM interpreter missing')
-        for target in ('em22', 'em44'):
+        for target in ('em22', 'em24', 'em44'):
             if target in catalog:
                 catalog[target] = {'status': 'available', 'kind': 'ack-em-interpreter', 'command': [str(args.em_int)],
                     'sha256': sha256(args.em_int), 'normalizeCRLF': False, 'diagnosticLog': 'int.mess'}
+    if args.emvm_host and 'emvm' in catalog:
+        require(args.emvm_host.is_file() and os.access(args.emvm_host, os.X_OK),
+                'requested EM host with real I/O missing')
+        catalog['emvm'] = {'status': 'available', 'kind': 'ack-emvm-host',
+            'command': [str(args.emvm_host)], 'sha256': sha256(args.emvm_host),
+            'normalizeCRLF': False}
     if args.i51_emu:
         require(args.i51_emu.is_file() and os.access(args.i51_emu, os.X_OK), 'requested i51 runner missing')
         for target, part in (('stc12', 0), ('stc15', 1), ('stc89', 2), ('stc15w', 3)):
@@ -399,7 +405,8 @@ def main():
     parser.add_argument('--native-ack', type=Path, default=ROOT / '.obj/wasm/native/staging/bin/ack')
     parser.add_argument('--emu', type=Path, default=ROOT / '.obj/wasm/native/plat/cpm/emu/+emu/emu')
     parser.add_argument('--emvm', type=Path, help='also require execution of em22/emvm with this native EM runner')
-    parser.add_argument('--em-int', type=Path, help='require em22/em44 execution with the full checked EM interpreter')
+    parser.add_argument('--em-int', type=Path, help='require em22/em24/em44 execution with the full checked EM interpreter')
+    parser.add_argument('--emvm-host', type=Path, help='execute emvm including Occam with the compact host and real I/O')
     parser.add_argument('--i51-emu', type=Path, help='also require integer-profile execution on four STC parts')
     parser.add_argument('--output', type=Path, default=ROOT / '.obj/wasm/targets-check')
     parser.add_argument('--targets', nargs='+', help='explicitly scoped subset; default checks every advertised target')
@@ -413,7 +420,7 @@ def main():
         parser.error('--skip-node requires a selected browser host')
     if not math.isfinite(args.timeout) or not 0 < args.timeout <= 300:
         parser.error('--timeout must be finite and between 0 and 300 seconds')
-    for attribute in ('package', 'native_ack', 'emu', 'output', 'emvm', 'em_int', 'i51_emu', 'executable'):
+    for attribute in ('package', 'native_ack', 'emu', 'output', 'emvm', 'em_int', 'emvm_host', 'i51_emu', 'executable'):
         if getattr(args, attribute) is not None:
             setattr(args, attribute, getattr(args, attribute).resolve())
     if not args.native_ack.is_file() or not os.access(args.native_ack, os.X_OK):

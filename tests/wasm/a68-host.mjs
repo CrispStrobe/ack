@@ -13,7 +13,7 @@ const CLI = ['input.8', 'output.k', 'listing.lst', 'init.image', '/dev/null'];
 const OUTPUTS = ['output.k', 'listing.lst', 'int.mess'];
 
 async function stage() {
-    const {fixture, moduleURL, wasm, compilerImage, initialization} = workerData;
+    const {fixture, moduleURL, wasm, compilerImage, initialization, model} = workerData;
     const stdout = [], stderr = [];
     let captured = 0, exitCode = null, aborted = false, crash = null, module;
     const capture = destination => byte => {
@@ -26,7 +26,7 @@ async function stage() {
     };
     try {
         const {default: factory} = await import(moduleURL);
-        module = await factory({noInitialRun: true, thisProgram: 'em_a68s44', wasmBinary: wasm,
+        module = await factory({noInitialRun: true, thisProgram: 'em_a68s' + model, wasmBinary: wasm,
             stdin: () => null, stdout: capture(stdout), stderr: capture(stderr),
             print: text(stdout), printErr: text(stderr), onAbort() { aborted = true; },
             preRun: [instance => {
@@ -34,7 +34,7 @@ async function stage() {
                     instance.ENV[key] = undefined;
                 instance.ENV.ACKDIR = '/ack';
                 instance.FS.mkdirTree('/ack/lib/ack');
-                if (!fixture.missingImage) instance.FS.writeFile('/ack/lib/ack/em_a68s44.out', compilerImage);
+                if (!fixture.missingImage) instance.FS.writeFile('/ack/lib/ack/em_a68s' + model + '.out', compilerImage);
                 instance.FS.mkdir('/work'); instance.FS.chdir('/work');
                 instance.FS.writeFile('input.8', fixture.source);
                 if (!fixture.missingInit) instance.FS.writeFile('init.image', initialization);
@@ -87,26 +87,30 @@ async function main() {
     const args = {};
     for (let i = 2; i < process.argv.length; i += 2) {
         const key = process.argv[i], value = process.argv[i + 1];
-        check(['--package', '--native-a68', '--image', '--init', '--fixtures', '--output'].includes(key)
+        check(['--package', '--native-a68', '--image', '--init', '--fixtures', '--output', '--model'].includes(key)
             && value && !Object.hasOwn(args, key), 'expected --package DIR --native-a68 FILE '
             + '--image FILE --init FILE --fixtures DIR --output DIR');
-        args[key] = resolve(value);
+        args[key] = key === '--model' ? value : resolve(value);
     }
-    check(Object.keys(args).length === 6, 'all six arguments are required');
+    const model = args['--model'] ?? '44';
+    check(['24', '44'].includes(model), '--model must be 24 or 44');
+    check(['--package', '--native-a68', '--image', '--init', '--fixtures', '--output'].every(key => args[key]),
+        'all six path arguments are required');
+    const program = 'em_a68s' + model;
     const output = args['--output'], packagePath = args['--package'];
     check(output !== packagePath && !output.startsWith(packagePath + sep), 'output must be outside the package');
     await mkdir(output, {recursive: true});
-    const report = {schemaVersion: 1, status: 'failed', scope: 'Real Algol 68 EM44 compiler, direct native/Wasm '
+    const report = {schemaVersion: 1, status: 'failed', model, scope: 'Real Algol 68 EM' + model + ' compiler, direct native/Wasm '
         + 'interpreter entries, exact compact-EM/listing parity, and normal error rejection. Target runtime '
         + 'qualification is separate. All interpreter checking remains enabled.',
-        node: process.version, command: ['em_a68s44', ...CLI], timeoutMs: TIMEOUT,
+        node: process.version, command: [program, ...CLI], timeoutMs: TIMEOUT,
         outputLimitBytes: LIMIT, inputs: {}, cases: []};
     const snapshot = async path => {
         const bytes = await readFile(path); report.inputs[path] = hash(bytes); return bytes;
     };
     try {
-        const modulePath = resolve(packagePath, 'stage-a68s44.mjs');
-        await snapshot(modulePath); const wasm = await snapshot(resolve(packagePath, 'stage-a68s44.wasm'));
+        const modulePath = resolve(packagePath, 'stage-a68s' + model + '.mjs');
+        await snapshot(modulePath); const wasm = await snapshot(resolve(packagePath, 'stage-a68s' + model + '.wasm'));
         await snapshot(args['--native-a68']); await snapshot(fileURLToPath(import.meta.url));
         const compilerImage = await snapshot(args['--image']), initialization = await snapshot(args['--init']);
         const fixtures = {};
@@ -127,14 +131,14 @@ async function main() {
         for (const fixture of cases) {
             const directory = resolve(output, fixture.id), nativeRoot = resolve(directory, 'native-root');
             await mkdir(resolve(nativeRoot, 'lib/ack'), {recursive: true});
-            for (const name of [...OUTPUTS, 'init.image', 'native-root/lib/ack/em_a68s44.out'])
+            for (const name of [...OUTPUTS, 'init.image', 'native-root/lib/ack/' + program + '.out'])
                 await rm(resolve(directory, name), {force: true});
-            if (!fixture.missingImage) await writeFile(resolve(nativeRoot, 'lib/ack/em_a68s44.out'), compilerImage);
+            if (!fixture.missingImage) await writeFile(resolve(nativeRoot, 'lib/ack/' + program + '.out'), compilerImage);
             await writeFile(resolve(directory, 'input.8'), fixture.source);
             if (!fixture.missingInit) await writeFile(resolve(directory, 'init.image'), initialization);
-            const native = spawnSync(args['--native-a68'], CLI, {argv0: 'em_a68s44', cwd: directory,
+            const native = spawnSync(args['--native-a68'], CLI, {argv0: program, cwd: directory,
                 env: {ACKDIR: nativeRoot}, timeout: TIMEOUT, killSignal: 'SIGKILL', maxBuffer: LIMIT});
-            const hosted = await boundedStage({fixture, wasm, compilerImage, initialization,
+            const hosted = await boundedStage({fixture, wasm, compilerImage, initialization, model,
                 moduleURL: pathToFileURL(modulePath).href});
             const nout = native.stdout ?? Buffer.alloc(0), wout = Buffer.from(hosted.stdout ?? []);
             const nerr = native.stderr?.toString() ?? '', werr = Buffer.from(hosted.stderr ?? []).toString();

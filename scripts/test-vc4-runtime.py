@@ -275,7 +275,7 @@ observed_handler: .data4 -1
     execute([ack, '-mrpi', '-c', '-o', out / 'harness.o', harness])
     helpers = ['.trap', '.set', '.inn', '.and', '.ior', '.xor', '.com', '.cms',
                '.aar4stack', '.lar4stack', '.sar4stack', '.los', '.sts', '.bls',
-               '.dus', '.exg', '.zer', '.rck4']
+               '.dus', '.dup', '.exg', '.zer', '.rck4']
     command = [staging / 'lib/ack/em_led', '-a0:2', '-a1:4', '-a2:4', '-a3:4']
     for name in helpers:
         command.extend(['-u', name])
@@ -332,12 +332,12 @@ observed_handler: .data4 -1
         check(m.memory[m.r[25]:m.r[25] + size] == bytes(x ^ 255 for x in a), 'COM result')
         passed('com-' + str(size), m)
 
-        for helper in ('.dus', '.exg', '.zer'):
+        for helper in ('.dus', '.dup', '.exg', '.zer'):
             m = Machine(image, symbols)
             m.stack([size])
             m.memory[m.STACK + 4:m.STACK + 4 + size * 2] = a + b
             m.run(helper)
-            if helper == '.dus':
+            if helper in ('.dus', '.dup'):
                 check(m.r[25] == m.STACK + 4 - size, 'DUS stack effect')
                 expected = a + a
             elif helper == '.exg':
@@ -348,6 +348,20 @@ observed_handler: .data4 -1
                 expected = bytes(size)
             check(m.memory[m.r[25]:m.r[25] + len(expected)] == expected, helper + ' bytes')
             passed(helper[1:] + '-' + str(size), m)
+
+    # PR #77's entry point must share the restored helper's empty-block
+    # behavior as well as handling Pascal's larger sets without stack damage.
+    for size in (0, 64, 256):
+        for helper in ('.dus', '.dup'):
+            m = Machine(image, symbols)
+            data = bytes((i * 13 + 19) & 255 for i in range(size))
+            m.stack([size])
+            m.memory[m.STACK + 4:m.STACK + 4 + size] = data
+            m.run(helper)
+            check(m.r[25] == m.STACK + 4 - size, helper + ' empty/large stack effect')
+            check(m.memory[m.r[25]:m.r[25] + size * 2] == data * 2,
+                  helper + ' empty/large copied bytes')
+            passed(helper[1:] + '-boundary-' + str(size), m)
 
     for size in (1, 2, 4, 8, 12, 20):
         for index in (-3, 0, 4):

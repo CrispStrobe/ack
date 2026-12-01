@@ -206,6 +206,31 @@ def descriptor_programs(path, target):
     return programs
 
 
+def algol_models(targets):
+    """Use the driver's word/pointer model to select its real Algol image."""
+    models = set()
+    for target, contract in targets.items():
+        if "algol68" not in contract["languages"]:
+            continue
+        descriptor = (Path("plat") / target / "descr").read_text()
+        widths = {}
+        for key in ("w", "p"):
+            match = re.search(r"^var " + key + r"=([24]|\{w\})$", descriptor, re.MULTILINE)
+            if not match:
+                raise ValueError("unresolved Algol data model for " + target)
+            value = match.group(1)
+            if value == "{w}":
+                value = widths.get("w")
+            if value not in ("2", "4"):
+                raise ValueError("unresolved Algol data model for " + target)
+            widths[key] = value
+        model = widths["w"] + widths["p"]
+        if model not in ("24", "44"):
+            raise ValueError("Algol compiler image is not restored for " + target)
+        models.add(model)
+    return sorted(models)
+
+
 def compiler_stages(targets):
     """Resolve staged executable exports back to their native link recipes."""
     exports = {}
@@ -220,10 +245,14 @@ def compiler_stages(targets):
         stages["stage-f2c"] = ("/ack/lib/ack/f2c", "lang/fortran/comp/+f2c/f2c")
     if any("occam" in target["languages"] for target in targets.values()):
         stages["stage-occam"] = ("/ack/lib/ack/em_occam", "lang/occam/comp/+em_occam/em_occam")
-    if any("algol68" in target["languages"] for target in targets.values()):
-        stages["stage-a68s44"] = ("/ack/lib/ack/em_a68s44", "util/int/+em_a68s44/em_a68s44")
-    if any(name in targets for name in ("em22", "em44", "emvm")) or "stage-a68s44" in stages:
+    models = algol_models(targets)
+    for model in models:
+        name = "em_a68s" + model
+        stages["stage-a68s" + model] = ("/ack/lib/ack/" + name, "util/int/+" + name + "/" + name)
+    if any(name in targets for name in ("em22", "em24", "em44", "emvm")) or models:
         stages["stage-em-int"] = ("/ack/lib/ack/em_int", "util/int/+int/int")
+    if "occam" in targets.get("emvm", {}).get("languages", []):
+        stages["stage-emvm-host"] = ("/ack/lib/ack/emvm_host", "util/emvm/+emvm_host/emvm_host")
     by_native = {str(NATIVE / relative): name for name, (_, relative) in stages.items()}
     modules = {virtual: {"module": name + ".mjs", "wasm": name + ".wasm"}
                for name, (virtual, _) in stages.items() if name != "ack-driver"}
@@ -285,8 +314,10 @@ def native_build(source, jobs, targets):
     algol_targets = [name for name, details in targets.items() if "algol68" in details["languages"]]
     if algol_targets:
         command.extend(["lang/a68s/+all", *["lang/a68s/+all_" + name for name in algol_targets]])
-    if algol_targets or any(name in targets for name in ("em22", "em44", "emvm")):
+    if algol_targets or any(name in targets for name in ("em22", "em24", "em44", "emvm")):
         command.append("+em-interpreter")
+    if "occam" in targets.get("emvm", {}).get("languages", []):
+        command.append("util/emvm/+emvm_host")
     run(command, env=env)
     return command
 
@@ -454,10 +485,10 @@ def package_filesystem(output, targets, all_targets):
         if relative.parts[0] == "descr" and relative.name not in {"fe", *targets}:
             continue
         paths.append(path.relative_to(staging).as_posix())
-    if any("algol68" in details["languages"] for details in targets.values()):
+    for model in algol_models(targets):
         # These are portable EM compiler data, not host executables. The real
         # image wrapper resolves them beside its installed virtual entry point.
-        paths.extend(["lib/ack/em_a68s44.out", "lib/ack/em_a68s_init44"])
+        paths.extend(["lib/ack/em_a68s" + model + ".out", "lib/ack/em_a68s_init" + model])
     files = []
     inventory = []
     for relative in sorted(set(paths)):

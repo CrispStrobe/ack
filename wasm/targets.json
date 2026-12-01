@@ -46,6 +46,26 @@
       },
       "note": "Compile to a full checked EM load image. Occam channels, files and terminal behavior use the full interpreter; the compact EMVM and editor CP/M Run action are separate routes."
     },
+    "em24": {
+      "label": "EM 2-byte words / 4-byte pointers",
+      "languages": [
+        "c",
+        "pascal",
+        "modula2",
+        "basic",
+        "fortran",
+        "occam",
+        "algol68"
+      ],
+      "extension": ".out",
+      "optimization": [
+        0,
+        1
+      ],
+      "maxArtifactBytes": 16777216,
+      "runner": null,
+      "note": "Full checked EM interpreter with a distinct 2/4 ABI and model-specific Algol frontend and runtime. Browser compiler hosting and target execution are qualified separately."
+    },
     "em44": {
       "label": "EM 4-byte abstract machine",
       "languages": [
@@ -73,7 +93,8 @@
         "pascal",
         "modula2",
         "basic",
-        "fortran"
+        "fortran",
+        "occam"
       ],
       "extension": ".out",
       "optimization": [
@@ -83,9 +104,9 @@
       "maxArtifactBytes": 16777216,
       "runner": null,
       "unsupportedLanguages": {
-        "occam": "The coroutine and OS/monitor adapter is qualified on the four Linux targets and full EM22/EM44 interpreters; this platform adapter has not been restored and checked.",
         "algol68": "The restored Algol compiler/runtime uses 4-byte words and pointers. A 2/2 target profile has not been restored or capacity-qualified."
-      }
+      },
+      "note": "Occam execution requires the compact host with real file and channel I/O; the UART-only runner retains its separate limited ABI."
     },
     "linux386": {
       "label": "Linux i386",
@@ -200,7 +221,8 @@
         "modula2",
         "basic",
         "fortran",
-        "occam"
+        "occam",
+        "algol68"
       ],
       "extension": ".out",
       "optimization": [
@@ -209,9 +231,6 @@
       ],
       "maxArtifactBytes": 16777216,
       "runner": null,
-      "unsupportedLanguages": {
-        "algol68": "The 2-byte-word/4-byte-pointer Algol compiler and initialization images need a separate model-specific bootstrap."
-      },
       "note": "Restored historical-language routes have complete target links; target OS execution is not qualified by the current emulator gates."
     },
     "msdos386": {
