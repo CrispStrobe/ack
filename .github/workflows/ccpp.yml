@@ -114,6 +114,8 @@ jobs:
         python3 scripts/i51-fuzz.py --staging .obj/staging --emvm .obj/util/emvm/+emvm/emvm --emu8051-run .obj/emu8051-run --count 40 --seed 1
     - name: sdas8051 sources through scripts/sdas2ack.py (M5.1)
       run: python3 scripts/test-sdas2ack.py --staging .obj/staging
+    - name: Intel ASM51 sources through scripts/asm51toack.py (M5.1)
+      run: python3 scripts/test-asm51toack.py --staging .obj/staging
     - name: i51 debug artifacts (listing and address map)
       run: |
         python3 scripts/test-i51-debuginfo.py --staging .obj/staging --emu8051-run .obj/emu8051-run --plat stc12
