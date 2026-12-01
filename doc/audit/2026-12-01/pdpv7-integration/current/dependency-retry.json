@@ -1,0 +1,22 @@
+{
+  "schemaVersion": 1,
+  "repository": "CrispStrobe/ack",
+  "sourceHead": "ef523b0758b45c60fcab7e25e8a2ca4b29018c21",
+  "workflowRunId": 46667098258,
+  "requestedAt": "2026-12-01T14:55:46Z",
+  "action": "rerun_failed_workflow_run_jobs",
+  "reason": "Dependency setup failed with Ubuntu APT HTTP 503/transport errors before ACK build. Same-source PR numeric job passed dependency setup. One bounded retry; no source/workflow change.",
+  "toolResponse": {
+    "content": [
+      {
+        "type": "text",
+        "text": "Action completed."
+      }
+    ],
+    "structuredContent": {
+      "success": true
+    },
+    "isError": false
+  },
+  "qualification": "A successful retry request is not a successful CI result; inspect attempt 2 and current main/#93 gates."
+}

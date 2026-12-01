@@ -1,0 +1,49 @@
+{
+  "schemaVersion": 1,
+  "headSha": "ef523b0758b45c60fcab7e25e8a2ca4b29018c21",
+  "runId": 46667098258,
+  "runAttempt": 1,
+  "jobId": 142712125121,
+  "jobName": "cuf64",
+  "url": "https://github.com/CrispStrobe/ack/actions/runs/46667098258/job/142712125121",
+  "failedStep": "dependencies",
+  "exitCode": 100,
+  "logFile": "final-cuf64-dependency-failure.log",
+  "logSha256": "91698fdecd0fc8b0c83c0f36bc4789028c9819863667a3c2c621c740b5d34ee1",
+  "diagnosticLines": [
+    "2026-12-01T14:47:49.1353430Z   Connection failed [IP: 54.191.70.203 80]",
+    "2026-12-01T14:47:49.1353760Z   503  Service Unavailable [IP: 54.191.55.41 80]",
+    "2026-12-01T14:47:49.1354181Z   Could not wait for server fd - select (11: Resource temporarily unavailable) [IP: 185.125.190.81 443]",
+    "2026-12-01T14:47:49.1354672Z   Could not wait for server fd - select (11: Resource temporarily unavailable) [IP: 185.125.190.82 443]",
+    "2026-12-01T14:48:19.1503850Z   503  Service Unavailable [IP: 54.218.137.160 80]",
+    "2026-12-01T14:48:19.1504375Z   Connection failed [IP: 34.212.136.213 80]",
+    "2026-12-01T14:48:19.1504793Z   Could not wait for server fd - select (11: Resource temporarily unavailable) [IP: 185.125.190.81 443]",
+    "2026-12-01T14:48:19.1505399Z   Could not wait for server fd - select (11: Resource temporarily unavailable) [IP: 185.125.190.82 443]",
+    "2026-12-01T14:48:49.1699822Z   Connection failed [IP: 54.190.18.91 80]",
+    "2026-12-01T14:48:49.1700326Z   Connection failed [IP: 54.218.137.160 80]",
+    "2026-12-01T14:48:49.1700959Z   Could not wait for server fd - select (11: Resource temporarily unavailable) [IP: 185.125.190.81 443]",
+    "2026-12-01T14:48:49.1701891Z   Could not wait for server fd - select (11: Resource temporarily unavailable) [IP: 185.125.190.82 443]",
+    "2026-12-01T14:48:49.1735859Z E: Failed to fetch https://security.ubuntu.com/ubuntu/pool/universe/libc/libconfig/libconfig-doc_1.7.3-2.1_all.deb  Could not wait for server fd - select (11: Resource temporarily unavailable) [IP: 185.125.190.82 443]",
+    "2026-12-01T14:48:49.1737038Z E: Failed to fetch https://security.ubuntu.com/ubuntu/pool/universe/l/lua5.3/lua5.3_5.3.6-3_amd64v3.deb  Could not wait for server fd - select (11: Resource temporarily unavailable) [IP: 185.125.190.82 443]",
+    "2026-12-01T14:48:49.1738239Z E: Failed to fetch https://security.ubuntu.com/ubuntu/pool/universe/q/qemu/qemu-user-binfmt_10.2.1%2bds-1ubuntu3.3_amd64v3.deb  Could not wait for server fd - select (11: Resource temporarily unavailable) [IP: 185.125.190.82 443]",
+    "2026-12-01T14:48:49.1764534Z ##[error]Process completed with exit code 100."
+  ],
+  "failedPackages": [
+    "libconfig-doc_1.7.3-2.1_all.deb",
+    "lua5.3_5.3.6-3_amd64v3.deb",
+    "qemu-user-binfmt_10.2.1+ds-1ubuntu3.3_amd64v3.deb"
+  ],
+  "interpretation": "APT package retrieval/runner transport failure before compilation. HTTP503, connection failures and EAGAIN from select support a transient infrastructure explanation; no source/workflow defect is established.",
+  "sameHeadPositiveControl": {
+    "runId": 46667113442,
+    "jobId": 142711985885,
+    "dependencyStep": "success",
+    "buildAckStep": "in_progress"
+  },
+  "currentHeadStatus": {
+    "pr93_cuf64_push": "queued",
+    "pr93_cuf64_pull_request": "queued",
+    "main_cuf64_push": "queued"
+  },
+  "recommendedScope": "Retain failed attempt; one root-owned bounded failed-job retry rather than source/workflow repair. Retry outcome is not observed by this snapshot."
+}

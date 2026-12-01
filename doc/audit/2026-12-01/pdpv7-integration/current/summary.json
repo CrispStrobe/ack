@@ -1,0 +1,244 @@
+{
+  "artifactComparison": {
+    "additionalEmArchiveChanges": 30,
+    "allI51PayloadsByteIdentical": true,
+    "baselineSource": "338200d429b1778e0215836b32de5890b38a3362",
+    "boundedContentAuditComplete": true,
+    "changedEmMemberPayloads": 1846,
+    "compilerStageRunnerModulesIdentical": 132,
+    "compilerStageRunnerModulesTotal": 132,
+    "emLinkerObservabilityScope": "em22/em24/em44 em_ass discards ms_src. EMVM final linker route was not independently audited.",
+    "emMemberPayloadDifference": "Only final parsed MES ms_src generated temporary filename nonce and encoded length; line counts and preceding instruction/data bytes unchanged. Ignored archive alignment bytes independently reproduced.",
+    "embeddedPayloadsIdentical": 511,
+    "embeddedPayloadsTotal": 542,
+    "intendedPdpv7PayloadChanges": 1,
+    "nativeArchiveHeaderOnlyChanges": 187,
+    "nativeFilesIdentical": 420,
+    "nativeFilesTotal": 638,
+    "packageFilesIdentical": 144,
+    "packageFilesTotal": 146,
+    "strictPayloadIdentity": false,
+    "wholePackageByteReproducibilityClaimed": false
+  },
+  "ci": {
+    "boundedRetryRequestedAt": "2026-12-01T14:55:46Z",
+    "failedDependencyAttemptRetained": true,
+    "lastJobObservationAt": "2026-12-01T14:53:52.316Z",
+    "lastRefObservationAt": "2026-12-01T14:52:17.980275+00:00",
+    "remaining": "Current applicable jobs, browser qualification, post-merge audit/CI, then guarded default fast-forward.",
+    "retryResult": "Request accepted; completion not claimed.",
+    "status": "incomplete",
+    "summary": {
+      "main": {
+        "absentJobCaveat": "Release build-windows is unconditional after needs: source but is not yet returned by the jobs API; source is queued. Six actual jobs are instantiated; seven are applicable including this dependency-waiting job. Release build-linux and publish do not apply to this branch push.",
+        "applicableActualJobsIncludingNotYetInstantiated": 7,
+        "counts": {
+          "in_progress": 1,
+          "queued": 5,
+          "skipped": 2
+        },
+        "headSha": "919090f403c49f2df89ef40c3eafe16fbccf7ced",
+        "instantiatedActualJobs": 6,
+        "missingJobReads": [],
+        "returnedRunCount": 5,
+        "returnedRunEnumerationComplete": true,
+        "runCount": 5
+      },
+      "pr68": {
+        "counts": {
+          "failure": 1,
+          "in_progress": 2,
+          "queued": 6,
+          "skipped": 4,
+          "success": 1
+        },
+        "headSha": "ef523b0758b45c60fcab7e25e8a2ca4b29018c21",
+        "instantiatedActualJobs": 10,
+        "missingJobReads": [],
+        "priorAbsentRunCaveatResolved": "The exact-head pull_request cuf64 run46667113442 is now returned. The earlier snapshot absence is superseded.",
+        "returnedRunCount": 8,
+        "returnedRunEnumerationComplete": true,
+        "runCount": 8
+      },
+      "pr93": {
+        "counts": {
+          "in_progress": 2,
+          "queued": 8,
+          "skipped": 4
+        },
+        "headSha": "35bbd33c26fc5123370a0db77d47266d4d37d9b1",
+        "instantiatedActualJobs": 10,
+        "missingJobReads": [],
+        "returnedRunCount": 8,
+        "returnedRunEnumerationComplete": true,
+        "runCount": 8
+      }
+    }
+  },
+  "currentSourceChecks": {
+    "fullBuild": "passed",
+    "pdpv7Matrix": {
+      "native": {
+        "cells": 24,
+        "compiled": 24,
+        "executionsFailed": 0,
+        "executionsNotRun": 24,
+        "executionsPassed": 0,
+        "nativeByteMatches": 0
+      },
+      "node": {
+        "cells": 24,
+        "compiled": 24,
+        "executionsFailed": 0,
+        "executionsNotRun": 24,
+        "executionsPassed": 0,
+        "nativeByteMatches": 24
+      }
+    },
+    "signalFixture": {
+      "artifactsNotExecuted": 4,
+      "byteComparisonsPassed": 2,
+      "nativeCompilationsPassed": 2,
+      "nodeCompilationsPassed": 2,
+      "targetExecutions": 0
+    },
+    "targetExecutionLimitation": "No qualified V7 guest runner available; no V7 executions claimed."
+  },
+  "defaultRef": "92e02dc9ebf543ce99da16be6b301eb18b668cb1",
+  "files": {
+    "ack-wasm.zip": {
+      "bytes": 11468483,
+      "sha256": "95a8bf0c2d46c4c1ed98ad16505d561a9063a141f5fb184b14025a68f3151fe5"
+    },
+    "build-evidence.tar.xz": {
+      "bytes": 116084,
+      "sha256": "186377f9c210d46fbb32d6b4410ad775d4791138e3cd81b8957893b28c42adc2"
+    },
+    "build-receipt.json": {
+      "bytes": 1028459,
+      "sha256": "1fc5922e2b970059e39b7c362b3d749b8d89aa5d54f2afdac19c116fc6db0cc1"
+    },
+    "dependency-retry.json": {
+      "bytes": 764,
+      "sha256": "07815fb2b7fc8d15f778c13fd419e07d512d45610024a1f1290ff631b1e1720b"
+    },
+    "final-ci-snapshot.json": {
+      "bytes": 519459,
+      "sha256": "74ea0ccc38da07e98e8e29bf9055021d743006d889afa58b500c116b3ec69e56"
+    },
+    "final-ci-snapshot.md": {
+      "bytes": 2829,
+      "sha256": "57e6b7aacc791d0a4750fd4f39cf22039980afdde6f26c4c3921150f5ffd0556"
+    },
+    "final-cuf64-dependency-diagnostic.json": {
+      "bytes": 3500,
+      "sha256": "4e9eb75ccff653a6bd78ca7b97e4614bde7176a89c38b66a39e4b0de81ec9529"
+    },
+    "independent-artifact-audit.json": {
+      "bytes": 2642945,
+      "sha256": "e794b9a687de29434962a4773518d867b3d0a86a320f04c666f4c4f85e45f9c4"
+    },
+    "independent-artifact-audit.md": {
+      "bytes": 9837,
+      "sha256": "9af0be33c9036d27e440788857c97d384c2ab7c421ba57afb4aad704ea435af8"
+    },
+    "latest-ci-snapshot.json": {
+      "bytes": 386451,
+      "sha256": "2687202f4bf21ddf9a59bb25dba2adfd8eaff8378daa42a66abc7b9de6eda044"
+    },
+    "manifest.json": {
+      "bytes": 205897,
+      "sha256": "1cc5230d58f25cdc5c83f6db5396b5b7fa94f0210be8dce6044f88286e93fefb"
+    },
+    "matrix-invocation.json": {
+      "bytes": 1053,
+      "sha256": "01dc567468777fb76facee60712e7510c386afe8a395210b10109ff488a8d0ea"
+    },
+    "merge-tree-identity.json": {
+      "bytes": 472,
+      "sha256": "1ead71a307e15c2c925d7de77f5f53173ed5da194cda0c287f7fd4640e9b48a4"
+    },
+    "pdpv7-qualification.json": {
+      "bytes": 571820,
+      "sha256": "99ddca610b8be3d95e8b77f0fe42961c16a8b878815ab57d8ffef078b61b6f00"
+    },
+    "qualification-evidence.tar.xz": {
+      "bytes": 634860,
+      "sha256": "0979b62c1964ec4b9c0ab424a5dc5345ee6e7761c2c3d136bf62858ffaafec21"
+    },
+    "signal-fixture-invocation.json": {
+      "bytes": 2073,
+      "sha256": "fe69ff092a24020996c99a2dbb8cb6087cebf147051098693e21fbe5261741e4"
+    },
+    "signal-fixture-receipt.json": {
+      "bytes": 24245,
+      "sha256": "004af70919bf449857cb81ac177ce763271227b7de98c09529aa470c68916003"
+    },
+    "source-delta.json": {
+      "bytes": 722,
+      "sha256": "da23eb5128cbddcaee263db67f8091397f9c6f2aae6777051fa30247546e334e"
+    },
+    "strict-content-identity-failure.json": {
+      "bytes": 8062,
+      "sha256": "c54b280daad4e6832d8e534b11170ca4ea6efdeeb4788deded19ee9de16834a4"
+    }
+  },
+  "gitTree": "602c0ecb8c5d000026444091c8d60f24ba2db0bf",
+  "implementationPR68": "ef523b0758b45c60fcab7e25e8a2ca4b29018c21",
+  "implementationPR93": "35bbd33c26fc5123370a0db77d47266d4d37d9b1",
+  "integratedMain": "919090f403c49f2df89ef40c3eafe16fbccf7ced",
+  "languageTargetPairs": 148,
+  "packageFiles": 146,
+  "pr68": {
+    "head": "ef523b0758b45c60fcab7e25e8a2ca4b29018c21",
+    "mergeCommit": "919090f403c49f2df89ef40c3eafe16fbccf7ced",
+    "mergedAt": "2026-12-01T14:30:41Z",
+    "state": "merged externally"
+  },
+  "pr93": {
+    "base": "main",
+    "baseSha": "919090f403c49f2df89ef40c3eafe16fbccf7ced",
+    "head": "35bbd33c26fc5123370a0db77d47266d4d37d9b1",
+    "prospectiveTreeMatchesPackage": true,
+    "state": "open"
+  },
+  "priorCodeMemoryEvidence": "b592b200750247cea7ed9616fe73c5acf7e6efd4",
+  "priorCodeMemorySource": "338200d429b1778e0215836b32de5890b38a3362",
+  "priorFullMatrixEvidence": "29ab41a0e7ae955f8e9714c8786f0c968d10f5a9",
+  "priorFullMatrixSource": "c8d8746cdd82163e4365132f6030e19a713abe2d",
+  "priorQualificationBoundaries": [
+    {
+      "assemblyControls": 87,
+      "evidence": "b592b200750247cea7ed9616fe73c5acf7e6efd4",
+      "existingSkips": 2,
+      "explicitCapacityExclusions": 21,
+      "matrixExecutionsPerHost": 120,
+      "mipsGenerationControls": 12,
+      "nativeNodeMatrixComparisons": 120,
+      "nativeSuitePositiveExecutions": 317,
+      "note": "Receipts retain original source identity; current component identity proof supports bounded reuse, not a new execution claim.",
+      "source": "338200d429b1778e0215836b32de5890b38a3362"
+    },
+    {
+      "evidence": "29ab41a0e7ae955f8e9714c8786f0c968d10f5a9",
+      "matrixExecutionsPerHost": 408,
+      "matrixNotRunPerHost": 184,
+      "nativeNodeMatrixComparisons": 592,
+      "note": "Earlier full 23-target qualification, before concurrent #96/#97 integration.",
+      "source": "c8d8746cdd82163e4365132f6030e19a713abe2d"
+    }
+  ],
+  "qualificationStatus": "Full current package build and targeted PDPV7 compiler/byte-parity checks passed. Strict raw-payload identity failed; exhaustive bounded-difference audit completed. V7 execution not run. Current applicable CI remains incomplete; failed former-head dependency setup was retried once.",
+  "recordedAt": "2026-12-01T14:59:29.019017+00:00",
+  "repository": "CrispStrobe/ack",
+  "schemaVersion": 1,
+  "source": {
+    "changedPaths": [],
+    "dirty": false,
+    "repository": "https://github.com/CrispStrobe/ack",
+    "revision": "35bbd33c26fc5123370a0db77d47266d4d37d9b1",
+    "sourceFileCount": 9090,
+    "sourceTreeSha256": "d70b481da37ce81291d1a7a0811e146bcb994e02d43f8cb6818fe24014d3cfce"
+  },
+  "targets": 23
+}
