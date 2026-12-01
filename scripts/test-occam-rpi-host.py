@@ -49,8 +49,11 @@ def main():
         "plat/rpi/libsys/time.c")]
     inputs += [file_header, Path(__file__).resolve()]
     compiler = shlex.split(os.environ.get("CC", "cc"))
+    # This protocol harness must call the linked target read/write routines.
+    # Host FORTIFY can redirect read to glibc's __read_chk and bypass them.
+    # The independent clock check below keeps normal host hardening.
     options = ["-std=c99", "-O2", "-Wall", "-Wextra", "-fsanitize=undefined",
-               "-fno-sanitize-recover=all", "-Dabort=ocm_test_abort"]
+               "-fno-sanitize-recover=all", "-U_FORTIFY_SOURCE", "-Dabort=ocm_test_abort"]
     for path in (ROOT / "tests/occam/rpi-host", include.parent,
                  ROOT / "plat/rpi/include", ROOT / "plat/rpi/libsys",
                  ROOT / "lang/occam/lib", ROOT / "h"):

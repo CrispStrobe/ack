@@ -1,0 +1,52 @@
+{
+  "scope": "RPI UART host harness fortification failure and controlled repair; target sources unchanged by this fix",
+  "ci": {
+    "runId": 46566119684,
+    "jobId": 142365495901,
+    "step": 22,
+    "stepName": "Check VideoCore Occam UART byte traces and false expectations",
+    "sourceRevision": "8f173afecb434760ba02de6788d02132a54f20b4",
+    "artifactId": 15448733993,
+    "artifactSha256": "b86084e373c84fb51b0652f986a83f03a78f368711429c3a0f89014a174a5587",
+    "artifactSha256Verified": true,
+    "jobLogToolResult": "Transport closed on two attempts; used preserved artifact receipts and executable"
+  },
+  "repair": {
+    "sourceRevision": "2ec4355f340f9d0eb924a9a12166c257dc9e7303",
+    "script": "scripts/test-occam-rpi-host.py",
+    "scriptSha256": "c3abf7a2dd6fccf088b7acef54c3bb9f18506ae8ac3f177bc08585b4404ada91",
+    "option": "-U_FORTIFY_SOURCE",
+    "scope": "UART compile options only; independent clock compilation retains host hardening"
+  },
+  "receipts": [
+    {
+      "file": "fortify-ci-failure.json.gz",
+      "uncompressedSha256": "20f2feb7bc152e2ddf44074f13f0cd169d6ea54669d7182cee30069a5f35f30a",
+      "compressedSha256": "87484cd266e7acb270b5bfc566d7e1594570e7eddb5a9cd4cfe6bc3b87a9800a"
+    },
+    {
+      "file": "fortify-before.json.gz",
+      "uncompressedSha256": "a3d8bb381ac4a1e283615cf6c04d15f39325a249215b3001fd5749a16a47e3c6",
+      "compressedSha256": "b3bb40f75ace03cb6233ec9670254979d712c3cc04896b4b49c4fd43522a98de"
+    },
+    {
+      "file": "fortify-override-control.json.gz",
+      "uncompressedSha256": "2f902ad12c200e3876df690b5c739d9cc15e5bf96a4ce38e3e0ea93514caab9f",
+      "compressedSha256": "6d6a6ed7c1810a968cce70ae697afbda4d6fb4a491e7901210a9874569a0ef84"
+    },
+    {
+      "file": "fortify-after.json.gz",
+      "uncompressedSha256": "11388f33b3e9e26438a30f71ceb747aa58bfc88716dfa64ad1745798b5c922a7",
+      "compressedSha256": "16127d12b2572b8d8332e6cfc3205676025dfdc795c1b98f31363d4e644b1252"
+    },
+    {
+      "file": "fortify-comparison.json.gz",
+      "uncompressedSha256": "175d54eb23813b39306f83a98a81bb074d34d3f016e34fe27114829544d1d2e4",
+      "compressedSha256": "f52652d34e7480c80be98e7b874834813b40d7e9f4e8ff0138efa21180532fb0"
+    },
+    {
+      "file": "fortify-ci-compile.log",
+      "sha256": "689757de138a225183e8eb1e8da1361d4b320392388f1660b10f1b217daebc36"
+    }
+  ]
+}

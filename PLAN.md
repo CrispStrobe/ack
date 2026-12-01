@@ -19,8 +19,12 @@ has an explicit profile on every maintained target, including DOS, PC BIOS,
 Z80, constrained V7 files and all five 8051 destinations. Component
 receipts are preserved separately from the clean combined-package gate.
 [PR #68](https://github.com/CrispStrobe/ack/pull/68) continues PR #63 and reconciles
-current main through `f4f4dde7`, including merged PRs #77 and #78. New PR #79 is
-kept separate after a focused review found concrete macro failures. Source is
+current main through `719d5bde`, including merged PRs #77–#80. The merged
+macro converter has focused correctness repairs in progress; the original
+failure receipts remain preserved. PR #83's clearer documentation structure is
+adapted to the current catalog. [PR #81 review](doc/PR81-PR83-REVIEW-2026-12-01.md)
+keeps its duplicate pipeline separate, while PR #82's changed 8051 floating ABI
+is tested in a private combined build before any incorporation. Source is
 saved incrementally to the remote PR branch. Combined CI, package/browser gates
 and guarded main/default delivery remain open; historical evidence below
 retains its original revision boundaries.
@@ -158,8 +162,8 @@ attribution. Keep ACK useful independently of Brickwright, with the native
 describe and qualify that driver, rather than become a competing compiler driver.
 
 The current implementation priority is **hosting ACK in WebAssembly for
-in-app and browser use**. The initial C/CP/M pilot has expanded to the four
-principal frontends on the same existing target.
+in-app and browser use**. The initial C/CP/M pilot has expanded to a candidate covering seven language
+families and every feasible maintained language/platform pair.
 Correctness, honest qualification, approachable documentation, and controlled
 artifacts remain requirements for that route. Wider language coverage and
 additional hardware proceed through their own gates; passing a build is not

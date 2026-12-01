@@ -27,18 +27,32 @@ image. Only CP/M has the editor's separate application execution worker.
 ## Reconcile before extending
 
 The working branch incorporates the earlier all-target PR #63 rather than
-reimplementing it. Current main through
-`f4f4dde756fe77436a978ef966ffcd16d0bfa23b` is reconciled, including the merged
-8051 assembler/size/relocation work and VideoCore PR #77. That final main
-reconciliation changes ancestry only: its tree equals the already saved
-`2d70136bcc1f1aa59c71502bd0fdb9c7cea206c4` integration tree.
+reimplementing it. Main through `719d5bdeb07d5cbae905175df97e417e548f340a`
+is reconciled, including the 8051 assembler/size/relocation work, VideoCore
+PR #77 and the subsequently merged macro/documentation PRs #79/#80. The earlier
+reconciliation through `f4f4dde7` changed ancestry only; the newer main adds
+macro conversion and a README structure that is reconciled with current facts.
 
-PR #77's `.dup` entry point is retained as an alias to the stronger byte-copy
-implementation, including zero-length and large copies. No second competing
-set of code-generator patterns is installed. The newer macro-converter PR #79
-remains separate after [focused review](PR79-REVIEW-2026-12-01.md) found quoted
-parameter, literal-bracket and unterminated-macro failures despite its passing
-committed fixtures. Its unqualified changes are not silently incorporated.
+PR #77's `.dup` entry point remains an alias to the stronger byte-copy
+implementation, including zero-length and large copies. The [PR #79 review](PR79-REVIEW-2026-12-01.md)
+preserved three concrete macro defects before that PR was merged externally.
+Those quoted-parameter, literal-bracket and unterminated-block failures are
+being repaired with independent controls; its passing committed fixtures alone
+are not accepted as sufficient evidence.
+
+The [PR #81/#83 review](PR81-PR83-REVIEW-2026-12-01.md) records exact heads,
+overlap, a builder-interface failure, four redundant Pascal-buffer comparisons
+and an independently demonstrated false-success condition in the proposed
+shared-rejection gate. The canonical API, builder and strict positive matrix
+remain authoritative. Useful adapter, defines and sharded-runtime ideas stay
+separate from missing language/platform coverage. PR #83's overview and corpus
+links are incorporated with the current seven language families, 23 targets and
+148-pair candidate boundaries; unverified historical counts are not restated
+as current compiler results.
+
+PR #82's binary32 support changes the 8051 floating ABI. Its isolated combined
+review preserves the current output-buffering and retained-argument repairs;
+incorporation is contingent on focused ABI, floating and runtime checks.
 
 Incremental commits are saved to the existing remote PR branch with a checked
 expected head and no force rewrite. Historical component evidence retains its

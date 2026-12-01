@@ -11,8 +11,9 @@ interfaces, but do not establish current runtime qualification.
 | --- | --- |
 | [Project README](../README.md) | Build, native CLI, language/platform limits, test commands |
 | [Development plan](../PLAN.md) | Prioritized lanes, scoped steps, dependencies, definitions of done |
-| [Wasm target expansion](WASM-TARGETS-2026-11-30.md) | All 21 maintained target platforms, feasible language pairs, capability catalog, native/Wasm matrix and explicit exclusions |
-| [Wasm compiler](WASM.md) | Four-language CP/M package: existing ACK driver, worker API, source selection, resource budgets and build commands |
+| [Wasm completion](WASM-COMPLETION-2026-12-01.md) | Current 148-pair, 23-target candidate, restored language/runtime routes, source-bound evidence and combined gates |
+| [Earlier target expansion](WASM-TARGETS-2026-11-30.md) | Historical target inventory and initial matrix; retains its original source boundary |
+| [Wasm compiler](WASM.md) | Multi-language/target package: existing ACK driver, worker API, source selection, resource budgets and build commands |
 | [CP/M worker execution](WASM-CPM-RUNNER-2026-11-30.md) | Bounded local execution of emitted 8080 programs, raw console/files API, editor Run action and source-bound qualification |
 | [Offline compiler continuation](WASM-OFFLINE-2026-11-30.md) | Verified package caching, cold browser startup, update lifecycle, concurrent-branch review and live qualification status |
 | [Wasm language expansion](WASM-LANGUAGES-2026-11-30.md) | Pascal, Modula-2 and BASIC qualification, CP/M and source-identity repairs, and browser embedding |
@@ -43,8 +44,7 @@ headers, libraries, and output-format rules under `plat/`.
 - [Code generator](cg.doc), [new code generator](ncg.doc),
   [peephole optimizer](peep.doc), and [optimizer documentation](ego).
 - [Assembler and runtime manual pages](../man).
-- [Historical EM interpreter notes](int/README): background for future
-  investigation, not a maintained browser runtime.
+- [Historical EM interpreter notes](int/README) and [current restoration](WASM-COMPLETION-2026-12-01.md): full EM22/24/44 and compact host execution are separate from compiler hosting and CP/M browser execution.
 
 ## Language references
 
@@ -54,6 +54,9 @@ headers, libraries, and output-format rules under `plat/`.
 | Pascal | [Reference](pcref.doc), [detailed manuals](pascal), [deviations](pascal/deviations.doc) | Dialect, runtime, and target integer sizes matter |
 | Modula-2 | [Reference](m2ref.doc) | Module/library availability is part of each target profile |
 | ACK BASIC | [BASIC manual](basic.doc), [regression sources](../lang/basic/test) | Integer loops and floating loops require separate tests |
+| Fortran 77 | [Current restoration](WASM-COMPLETION-2026-12-01.md) | f2c route; constrained targets use measured integer profiles |
+| Occam 1 | [Runtime profiles](WASM-COMPLETION-2026-12-01.md) | Platform channels, files and clocks have explicit contracts |
+| Algol 68S | [Historical source notes](../lang/a68s/README), [restored models](WASM-COMPLETION-2026-12-01.md) | 2/4 and 4/4 models; no supplied 2/2 implementation |
 
 ## Targets and execution
 
@@ -66,16 +69,16 @@ headers, libraries, and output-format rules under `plat/`.
 
 A target entry can be inherited source, buildable, compile-qualified, or
 execution-qualified for particular fixtures. Consult the audit and exact
-workflow receipts before selecting a route for production use. The planned
-capability catalog will make these distinctions machine-readable.
+workflow receipts before selecting a route for production use. The [capability catalog](../wasm/targets.json) records the current compiler profiles and explicit exclusions; execution evidence remains separately linked.
 
 ## Research and change discipline
 
-The companion [ANSI C corpus](https://github.com/CrispStrobe/ansi-c-corpus) supplies
-research inputs; access may be restricted. The plan extends the method to the
-other languages while keeping acceptance, linking, execution, and observable
-correctness separate. Minimized, licensed reproductions belong in ACK's
-regression suites; bulk research collections can remain in companion projects.
+The companion [ANSI C corpus](https://github.com/CrispStrobe/ansi-c-corpus) and
+[Pascal/BASIC corpus](https://github.com/CrispStrobe/pascal-basic-corpus) supply
+revision-bound research inputs; access may be restricted. Their reports keep
+object acceptance, linking, execution and observable correctness separate.
+Minimized, licensed reproductions belong in ACK's regression suites; bulk
+research collections can remain in companion projects.
 
 Keep historical evidence immutable. Update current documentation when a fix
 changes a capability, and attach the compiler/runtime revisions and commands
