@@ -563,9 +563,22 @@ DOS/CP-M matrix in BRICKWRIGHT-PLAN.
   (CI, stc12 and stc89) checks that -Gline adds no code, that the map
   agrees with the image, and that every mapped line address is executed.
   The disassembler agrees with emu8051-stc's on the length of all 256
-  opcodes. Open: the stc-compiler half (stc_symtab reading this map to
-  write the 004 symbols file with the scheduler's addresses) and a
-  debugger stepping an ACK build.
+  opcodes.
+  Status 2026-12-01, the stc-compiler half (stc-compiler PR #28):
+  `toolchain: "ack"` answers `disassemble` and `symbols` with the SDCC
+  route's fields, and BrickWright pseudocode builds on it (the generated
+  C's SDCC keywords respelled as Keil and run through keil2ack).
+  stc_symtab reads the map and writes the 004 file with `bw_ms`,
+  `<task>_state`, `<task>_until` and the yield addresses, in space `xram`.
+  On the test-symtab fixture, emu8051-stc and ucsim-stc halt on every
+  yield address with the task's state variable equal to that yield's
+  state. emu8051-stc also steps from a yield to the next line of the
+  listing, and the (state, bw_ms) values seen at each yield equal the
+  SDCC build's. Open: spec 004 does not list its `space` values, and
+  emu8051-stc's scheduler helpers (load-symbols.mjs, the yield
+  breakpoint's state check, Level 1 reads) assume IRAM. That is a spec
+  update for ucsim-stc and emu8051-stc. Code breakpoints and xram reads
+  already work.
 - **M5.3 Keil C51 input**: the Keil translator gets an ACK output mode using
   the M3.4 convention instead of SDCC keywords. DoD: translator test suite
   passes in both modes; compile-success rate on a Keil benchmark reported
