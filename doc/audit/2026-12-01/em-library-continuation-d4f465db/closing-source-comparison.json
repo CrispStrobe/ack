@@ -1,0 +1,120 @@
+{
+  "schemaVersion": 1,
+  "packageSource": "d4f465db718261a88ce3c0f80dbd0d1f24fa674f",
+  "gateSource": "140a162e226b9deb968a0846d9f609d5a2609536",
+  "closingSource": "0eeb578394a316568ac47bc220f9539fe01fa67c",
+  "closingTree": "f5bd141d4c3a66f577a05296b0ce715bfcfb4990",
+  "packageToGate": {
+    "repository_full_name": "CrispStrobe/ack",
+    "base": "d4f465db718261a88ce3c0f80dbd0d1f24fa674f",
+    "head": "140a162e226b9deb968a0846d9f609d5a2609536",
+    "status": "ahead",
+    "ahead_by": 4,
+    "behind_by": 0,
+    "total_commits": 4,
+    "too_large": null,
+    "base_commit": {
+      "sha": "d4f465db718261a88ce3c0f80dbd0d1f24fa674f",
+      "url": "https://api.github.com/repos/CrispStrobe/ack/commits/d4f465db718261a88ce3c0f80dbd0d1f24fa674f",
+      "html_url": "https://github.com/CrispStrobe/ack/commit/d4f465db718261a88ce3c0f80dbd0d1f24fa674f"
+    },
+    "merge_base_commit": {
+      "sha": "d4f465db718261a88ce3c0f80dbd0d1f24fa674f",
+      "url": "https://api.github.com/repos/CrispStrobe/ack/commits/d4f465db718261a88ce3c0f80dbd0d1f24fa674f",
+      "html_url": "https://github.com/CrispStrobe/ack/commit/d4f465db718261a88ce3c0f80dbd0d1f24fa674f"
+    },
+    "files": [
+      {
+        "filename": ".github/workflows/wasm.yml",
+        "status": "modified",
+        "additions": 10,
+        "deletions": 0,
+        "changes": 10,
+        "previous_filename": null
+      },
+      {
+        "filename": "scripts/test-em-library-rebuild.py",
+        "status": "added",
+        "additions": 717,
+        "deletions": 0,
+        "changes": 717,
+        "previous_filename": null
+      },
+      {
+        "filename": "tests/wasm/em-library-rebuild.py",
+        "status": "added",
+        "additions": 260,
+        "deletions": 0,
+        "changes": 260,
+        "previous_filename": null
+      }
+    ]
+  },
+  "gateToClosing": {
+    "repository_full_name": "CrispStrobe/ack",
+    "base": "140a162e226b9deb968a0846d9f609d5a2609536",
+    "head": "0eeb578394a316568ac47bc220f9539fe01fa67c",
+    "status": "ahead",
+    "ahead_by": 1,
+    "behind_by": 0,
+    "total_commits": 1,
+    "too_large": null,
+    "base_commit": {
+      "sha": "140a162e226b9deb968a0846d9f609d5a2609536",
+      "url": "https://api.github.com/repos/CrispStrobe/ack/commits/140a162e226b9deb968a0846d9f609d5a2609536",
+      "html_url": "https://github.com/CrispStrobe/ack/commit/140a162e226b9deb968a0846d9f609d5a2609536"
+    },
+    "merge_base_commit": {
+      "sha": "140a162e226b9deb968a0846d9f609d5a2609536",
+      "url": "https://api.github.com/repos/CrispStrobe/ack/commits/140a162e226b9deb968a0846d9f609d5a2609536",
+      "html_url": "https://github.com/CrispStrobe/ack/commit/140a162e226b9deb968a0846d9f609d5a2609536"
+    },
+    "files": [
+      {
+        "filename": "PLAN.md",
+        "status": "modified",
+        "additions": 21,
+        "deletions": 10,
+        "changes": 31,
+        "previous_filename": null
+      },
+      {
+        "filename": "doc/WASM-EM-LIBRARIES-2026-12-01.md",
+        "status": "modified",
+        "additions": 208,
+        "deletions": 24,
+        "changes": 232,
+        "previous_filename": null
+      },
+      {
+        "filename": "doc/audit/2026-12-01/em-library-continuation/summary.json",
+        "status": "added",
+        "additions": 199,
+        "deletions": 0,
+        "changes": 199,
+        "previous_filename": null
+      }
+    ]
+  },
+  "boundary": "The final commit changes only PLAN.md, the scoped report and its compact summary. Compiler/runtime/package identities remain those of the tested package. New gate/CI inputs belong to140a162e and still require successful actual regeneration and applicable CI. This comparison does not relabel or replace older receipts.",
+  "verifiedClosingFileBlobs": [
+    {
+      "path": "PLAN.md",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "22e2c4f07e0956c5ed0f9cda22a75de13e40e271"
+    },
+    {
+      "path": "doc/WASM-EM-LIBRARIES-2026-12-01.md",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "eb9b7500c854345a8da4a26da8e7e7ed7771161b"
+    },
+    {
+      "path": "doc/audit/2026-12-01/em-library-continuation/summary.json",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "d89d153b3a7de4e3b436d795f9090db44318d00f"
+    }
+  ]
+}
