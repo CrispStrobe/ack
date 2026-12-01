@@ -1,0 +1,41 @@
+{
+  "schemaVersion": 1,
+  "repository": "CrispStrobe/ack",
+  "source": {
+    "changedPaths": [],
+    "dirty": false,
+    "repository": "https://github.com/CrispStrobe/ack",
+    "revision": "338200d429b1778e0215836b32de5890b38a3362",
+    "sourceFileCount": 9089,
+    "sourceTreeSha256": "c6af216728080ce8df4aec2812aa728625cb7a484f678e6e1268309397702f41"
+  },
+  "gitTree": "8476d08cf3eb6eaea2f23766566b653094312d72",
+  "implementationPR68": "e52c5fe652ecda29d32e3fe29605de5f56a63deb",
+  "implementationPR93": "338200d429b1778e0215836b32de5890b38a3362",
+  "integratedMain": "f3c8709f608602c0c4301aea494694899daef657",
+  "packageFiles": 146,
+  "targets": 23,
+  "languageTargetPairs": 148,
+  "qualificationStatus": "Fresh full build succeeded; affected runtime/assembly/matrix checks are being finalized. Required remote full/browser/host/consumer CI still applies.",
+  "mipsGeneratorControlsPassed": 12,
+  "previousFullMatrixSource": "c8d8746cdd82163e4365132f6030e19a713abe2d",
+  "previousFullMatrixEvidenceCommit": "29ab41a0e7ae955f8e9714c8786f0c968d10f5a9",
+  "files": {
+    "ack-wasm.zip": {
+      "bytes": 11468065,
+      "sha256": "7257df1720ba02e4705d1e9d5339006d6f7465f5968086b38f7d0bdc1305aaf9"
+    },
+    "build-and-mips-evidence.tar.xz": {
+      "bytes": 128676,
+      "sha256": "ca7ece721a7d20b58e44aabaff944557387f1fc41f8193f12d31f2230c4c5df5"
+    },
+    "build-receipt.json": {
+      "bytes": 1028459,
+      "sha256": "89513270d910f40c97fa32cce26c818a89a0bc91877afbe3ad291be826aa5d73"
+    },
+    "manifest.json": {
+      "bytes": 205897,
+      "sha256": "06925052e9499351fbcde8fdc47ca91a314409c4c0e54c3423c2bb2bb826547c"
+    }
+  }
+}
