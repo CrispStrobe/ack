@@ -105,13 +105,11 @@ const
 
 {string constants}
   imax = 10;
-#ifdef CHL
-  max2bytes   = '0000032768';
-  max4bytes   = '2147483648';
-#else
+  {These bounds describe positive tokens, before a unary sign is applied.
+   One past the signed maximum must use the wider long-literal path when
+   available; accumulating it in INTEGER overflows the compiler itself.}
   max2bytes   = '0000032767';
   max4bytes   = '2147483647';
-#endif
 
 #if EM_WSIZE == 4
   {this can only be compiled with a compiler that has integer size 4}
