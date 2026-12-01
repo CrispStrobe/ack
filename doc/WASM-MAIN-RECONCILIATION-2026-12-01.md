@@ -63,6 +63,18 @@ Both native Linux and WASM workflows run the regression and retain its output
 on failure. Existing CPU execution, interrupt-frame, Pascal output and complete
 native/WASM byte-comparison gates remain independently required.
 
+Fresh native suites also exposed a classification change in an existing capacity
+exclusion: `core/newdispose` on STC89/STC15W now reaches Pascal's `NEW` allocator
+and reports `EHEAP` instead of stopping at reset. It remains an explicitly
+excluded allocation-success fixture. The harness recognizes only its exact
+compact Pascal diagnostic `: error number 17\n` followed by status byte `0x12`,
+with empty runner stderr and a successful runner process. The fixture must
+already be declared under `--no-mem`; bare status bytes, unrelated languages,
+other errors, additional output and undeclared failures remain failures.
+`tests/i51/check-suite-classification.py` preserves those rejection controls.
+The incoming promotions of `pascalsets` and `structcopy` passed on all five
+targets with the retained 32-byte interrupt reservation.
+
 ## Regression controls and qualification scope
 
 The [controlled prototype summary](audit/2026-12-01/main-reconciliation/prototype-summary.json)
