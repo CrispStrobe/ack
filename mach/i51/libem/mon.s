@@ -96,7 +96,11 @@
 	jz 2f
 	mov DPL,.t0
 	mov DPH,.t1
+#ifdef __I51_CODEWIN
+	lcall .rdb
+#else
 	movx a,@dptr
+#endif
 	inc dptr
 	mov .t0,DPL
 	mov .t1,DPH
@@ -189,7 +193,11 @@ _write:
 	jz 3f
 	mov DPL,r2
 	mov DPH,r3
+#ifdef __I51_CODEWIN
+	lcall .rdb		! the buffer may be in the code window
+#else
 	movx a,@dptr
+#endif
 	inc dptr
 	mov r2,DPL
 	mov r3,DPH

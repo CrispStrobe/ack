@@ -40,13 +40,18 @@
 
 ! Byte address R6:R7 in the SFR window (0xFF80..0xFFFF)? SFRs are not
 ! indirectly addressable: only constant addresses reach them (be), so
-! trap EMEMFLT here instead of touching xdata. Keeps R2..R7.
+! trap EMEMFLT here instead of touching xdata. Keeps R2..R7. With the
+! code window (cwin.s) this checks stores only, and traps from 0x8000.
 EMEMFLT = 21
 .sfrwin:
 	mov a,r7
+#ifdef __I51_CODEWIN
+	jnb ACC7,1f
+#else
 	cjne a,#0xff,1f
 	mov a,r6
 	jnb ACC7,1f
+#endif
 	mov r6,#EMEMFLT
 	mov r7,#0
 	ljmp .trap
@@ -68,9 +73,15 @@ EMEMFLT = 21
 
 .loi2:
 	lcall .pop16		! the address (HIN: from R6:R7)
+#ifdef __I51_CODEWIN
+	mov DPL,r6
+	mov DPH,r7
+	lcall .cwchk		! the code window: read a copy (cwin.s)
+#else
 	lcall .sfrwin		! the SFR window traps, as for .loin
 	mov DPL,r6
 	mov DPH,r7
+#endif
 	movx a,@dptr
 	mov r6,a
 	inc dptr
@@ -88,9 +99,15 @@ EMEMFLT = 21
 	jnz 1f
 	mov a,r2
 	cjne a,#1,1f
+#ifdef __I51_CODEWIN
+	mov DPL,r6
+	mov DPH,r7
+	lcall .cwchk
+#else
 	lcall .sfrwin
 	mov DPL,r6
 	mov DPH,r7
+#endif
 	movx a,@dptr
 	mov r6,a
 	mov r7,#0
@@ -99,7 +116,11 @@ EMEMFLT = 21
 	mov .t0,r6
 	mov .t1,r7
 	lcall .spsub
+#ifdef __I51_CODEWIN
+	ljmp .xcopyp		! the source may be in the code window
+#else
 	ljmp .xcopy
+#endif
 
 .sti2:
 	mov dptr,#2
@@ -270,4 +291,8 @@ EMEMFLT = 21
 4:
 	ret
 1:
+#ifdef __I51_CODEWIN
+	ljmp .xcopyp		! the source may be in the code window
+#else
 	ljmp .xcopy
+#endif

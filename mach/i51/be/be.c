@@ -50,12 +50,50 @@ static void section(int s);
  * copied to xdata, and must be read with code_read8/16 (MOVC). */
 static int incode; /* the current data object lives in code memory */
 
+/*
+ * The code window (-c, I51-PLAN M3.7; mach/i51/README, sections 2 and 9):
+ * EM addresses 0x8000..0xFF7F name code memory, address 0x8000 + c the
+ * code byte at c. A data object that is wholly `rom` and has only
+ * numeric labels (string literals, floating constants, case tables,
+ * descriptors) goes into .rom, which the platform keeps in flash after
+ * the code; references to it add 0x8000. Loads through a pointer that
+ * may lie in the window go through the runtime (.cwin, .cwchk), loads
+ * from a known window address are MOVC. Objects named by a store or gto
+ * stay in xdata, and so does everything with a named label, which other
+ * files may reference without the offset.
+ */
+#define CODEWIN 0x8000L
+static int codewin;            /* -c: the window is on */
+static unsigned char* romdlb;  /* per numeric label: 1 it lives in .rom */
+static long nromdlb;
+static long pending_dlb = -1;  /* the first pending label, -1 if named */
+static int pending_named;      /* a pending label is a name */
+static int inrom;              /* the current data object lives in .rom */
+
+static int is_rom_dlb(long d)
+{
+	return codewin && d >= 0 && d < nromdlb && romdlb[d] == 1;
+}
+
+/* The text after ".D<n>" that makes a reference a window address. */
+static const char* dlb_bias(long d)
+{
+	return is_rom_dlb(d) ? "+32768" : "";
+}
+
 static void place(int s)
 {
 	if (pending[0])
+	{
 		incode = strstr(pending, "__code:\n") != NULL;
+		inrom = !pending_named && is_rom_dlb(pending_dlb);
+		pending_dlb = -1;
+		pending_named = 0;
+	}
 	if (incode)
 		s = 0;
+	else if (inrom && s == 1)
+		s = 3;
 	section(s);
 	if (pending[0])
 	{
@@ -72,7 +110,7 @@ static void fatal(const char* msg, const char* arg)
 
 static void section(int s)
 {
-	static const char* names[] = { ".text", ".data", ".bss" };
+	static const char* names[] = { ".text", ".data", ".bss", ".rom" };
 	if (s != sect)
 	{
 		printf(".sect %s\n", names[s]);
@@ -99,7 +137,8 @@ static void dptr_arg(struct e_instr* p)
 			dptr_cst(p->em_cst);
 			break;
 		case nof_ptyp:
-			printf("\tmov dptr,#.D%ld+%ld\n", (long)p->em_dlb, (long)p->em_off);
+			printf("\tmov dptr,#.D%ld%s+%ld\n", (long)p->em_dlb, dlb_bias(p->em_dlb),
+			    (long)p->em_off);
 			break;
 		case sof_ptyp:
 			printf("\tmov dptr,#_%s+%ld\n", p->em_dnam, (long)p->em_off);
@@ -675,8 +714,17 @@ static void mnem1(struct e_instr* p)
 		case op_ldl: dptr_cst(frame(n)); call(".ldl"); break;
 		case op_lal: dptr_cst(frame(n)); call(".lal"); break;
 		case op_lil: dptr_cst(frame(n)); call(".lil"); break;
-		case op_loe: dptr_arg(p); call(".loe"); break;
-		case op_lde: dptr_arg(p); call(".lde"); break;
+		case op_loe:
+			dptr_arg(p);
+			if (p->em_argtype == nof_ptyp && is_rom_dlb(p->em_dlb))
+				printf("\tlcall .ldp16\n\tlcall .push16\n"); /* code window */
+			else
+				call(".loe");
+			break;
+		case op_lde:
+			dptr_arg(p);
+			call(p->em_argtype == nof_ptyp && is_rom_dlb(p->em_dlb) ? ".cwld32" : ".lde");
+			break;
 		case op_lae: dptr_arg(p); call(".pushd"); break;
 		case op_lpi: dptr_arg(p); call(".pushd"); break;
 		case op_lof: dptr_cst(n); call(".lof"); break;
@@ -877,7 +925,8 @@ static void data_item(struct e_instr* p)
 			break;
 		}
 		case nof_ptyp:
-			printf("\t.data2 .D%ld+%ld\n", (long)p->em_dlb, (long)p->em_off);
+			printf("\t.data2 .D%ld%s+%ld\n", (long)p->em_dlb, dlb_bias(p->em_dlb),
+			    (long)p->em_off);
 			break;
 		case sof_ptyp:
 			printf("\t.data2 _%s+%ld\n", p->em_dnam, (long)p->em_off);
@@ -1127,6 +1176,77 @@ static int regarg_call(struct e_instr* p)
 	return p->em_opcode == op_cal && (f = find_proc(p->em_pnam)) && f->regarg;
 }
 
+/* romdlb[d]: 0 not (yet) known, 1 in .rom, 2 must stay in xdata. */
+static void rom_set(long d, int v)
+{
+	if (d < 0)
+		return;
+	if (d >= nromdlb)
+	{
+		long n = nromdlb ? nromdlb : 256;
+		while (n <= d)
+			n *= 2;
+		romdlb = realloc(romdlb, n);
+		if (!romdlb)
+			fatal("out of memory", NULL);
+		memset(romdlb + nromdlb, 0, n - nromdlb);
+		nromdlb = n;
+	}
+	if (romdlb[d] != 2)
+		romdlb[d] = v;
+}
+
+/*
+ * Which data objects go into .rom (the code window, -c). An object is a
+ * group of labels and the data pseudos after it up to the next label,
+ * as place() sees it. It moves if its labels are all numeric, its data
+ * is all `rom`, and no instruction other than lae (an address), loe and
+ * lde (loads: MOVC) or fil (no code) names one of its labels.
+ */
+static void rom_scan(void)
+{
+	size_t i, j, k;
+
+	for (i = 0; i < nbody; i++)
+	{
+		struct e_instr* p = &body[i];
+		if (p->em_type == EM_MNEM && p->em_argtype == nof_ptyp
+		    && p->em_opcode != op_lae && p->em_opcode != op_fil
+		    && p->em_opcode != op_loe && p->em_opcode != op_lde)
+			rom_set(p->em_dlb, 2);
+	}
+	for (i = 0; i < nbody; i = k)
+	{
+		int named = 0, all_rom = 1, items = 0, banned = 0;
+		if (body[i].em_type != EM_DEFDLB && body[i].em_type != EM_DEFDNAM)
+		{
+			k = i + 1;
+			continue;
+		}
+		for (j = i; j < nbody && (body[j].em_type == EM_DEFDLB || body[j].em_type == EM_DEFDNAM); j++)
+		{
+			if (body[j].em_type == EM_DEFDNAM)
+				named = 1;
+			else if (body[j].em_dlb < nromdlb && romdlb[body[j].em_dlb] == 2)
+				banned = 1;
+		}
+		for (k = j; k < nbody && body[k].em_type != EM_DEFDLB && body[k].em_type != EM_DEFDNAM; k++)
+		{
+			struct e_instr* q = &body[k];
+			if (q->em_type != EM_PSEU)
+				continue;
+			switch (q->em_opcode)
+			{
+				case ps_rom: items++; break;
+				case ps_con: case ps_bss: case ps_hol: all_rom = 0; break;
+			}
+		}
+		for (; i < j; i++)
+			if (body[i].em_type == EM_DEFDLB)
+				rom_set(body[i].em_dlb, !named && !banned && all_rom && items ? 1 : 2);
+	}
+}
+
 static void analyse(void)
 {
 	size_t i, j;
@@ -1251,10 +1371,13 @@ int main(int argc, char** argv)
 {
 	struct e_instr instr, *p = &instr;
 
-	while (argc > 1 && (!strcmp(argv[1], "-g") || !strcmp(argv[1], "-l")))
+	while (argc > 1 && (!strcmp(argv[1], "-g") || !strcmp(argv[1], "-l")
+	    || !strcmp(argv[1], "-c")))
 	{
 		if (argv[1][1] == 'g')
 			debug_lines = 1; /* line labels (M5.2) */
+		else if (argv[1][1] == 'c')
+			codewin = 1; /* rom data in code memory (M3.7) */
 		else
 			no_window_checks = 1;
 		argc--;
@@ -1272,6 +1395,8 @@ int main(int argc, char** argv)
 			fatal("", EM_error);
 		keep(p);
 	}
+	if (codewin)
+		rom_scan();
 	analyse();
 	emit_all();
 	flush_loc();
@@ -1299,10 +1424,13 @@ static void dispatch(struct e_instr* p)
 				break;
 			case EM_DEFDLB:
 				/* Several labels may name the same data. */
+				if (!pending[0])
+					pending_dlb = p->em_dlb;
 				snprintf(pending + strlen(pending), sizeof(pending) - strlen(pending),
 				    ".D%ld:\n", (long)p->em_dlb);
 				break;
 			case EM_DEFDNAM:
+				pending_named = 1;
 				snprintf(pending + strlen(pending), sizeof(pending) - strlen(pending),
 				    "_%s:\n", p->em_dnam);
 				break;

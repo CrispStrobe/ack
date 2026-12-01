@@ -198,9 +198,13 @@
 
 ! DPTR (DPH = 0xFF) in the SFR window? SFRs are not indirectly
 ! addressable (mach/i51/README, section 7): trap EMEMFLT. DPTR is kept.
+! With the code window (be -c, cwin.s) be calls this for any DPTR from
+! 0x8000 on, before a store, and nothing there is writable: trap.
 .dptrwin:
+#ifndef __I51_CODEWIN
 	mov a,DPL
 	jnb ACC7,1f
+#endif
 	push DPL
 	push DPH
 	mov r6,#21		! EMEMFLT
