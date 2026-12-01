@@ -573,6 +573,49 @@ The main route. Split into small, separately reviewable steps.
   1.13M / 0.47M cycles. Open: the cycle gap (operands go through the EM
   stack in xdata; a register path for 4-byte values would help integer
   longs too), NaN comparisons are not unordered (cmf gives 1).
+- **M3.12 Variables in internal RAM**: done (2026-12-01; mach/i51/README,
+  sections 2 and 4). mach/i51/be reads the whole file, so it sees every
+  reference to a data object; one whose references are all loe ste ine
+  dee zre lde sde, or lae directly followed by loi/sti of 1, 2 or 4
+  bytes, at constant offsets inside it, with no address of it in data
+  and no exa (C: file statics and static locals whose address is never
+  taken) moves to idata -- the most referenced per byte first, up to 24
+  bytes per file; none in the libraries (be -l) or with be -x (ack
+  -Rbe-x). A name ending in `__idata` (`IDATA(name)` in <i51code.h>)
+  moves in every file that names it, exported or not; taking its
+  address stops the compiler. References become MOV direct (a word
+  load 4 bytes instead of MOV DPTR + .loe, ine an inline inc with
+  carry); a peephole folds "x += K", "c++", "c |= M" on such a
+  variable into inc/dec/orl/anl/xrl/add on the address itself;
+  4-byte variables go through .ldi4/.sdi4. Layout: sections .idata
+  (initialised) and .ibss after libend's .end, linked at IDATA0 = 0x50
+  (descr -b5:0x50); a lone bss shrinks to the bytes accessed (a char
+  is one byte). start.s clears idata up to endibss, copies .idata's
+  values from code memory (aslod writes them after DATA's; 16 bytes of
+  startup code) and starts the hardware stack at endibss; hwstack.s
+  (coroutines) uses endibss. aslod -i 0x90 refuses programs whose idata
+  variables pass 0x8F, and .pro now traps ESTACK when a body's hardware
+  SP would pass HWMAX = 0xDF (6 bytes, 3 cycles per framed call) -- there
+  was no hardware-stack check before. i51-debuginfo.py reports these
+  variables in space "iram" (the M5.2 scheduler's bw_ms and task states
+  are file statics, so they land there; test-i51-debuginfo.py checks
+  it). Found on the way: libobject's wr_outsect wrote the bytes of a
+  section above 2 to the wrong place when the section before it had a
+  part of its own (0 or 1) -- no back end had data in two shared
+  sections before; fixed for all.
+  Measured (fixtures: mach/i51/tests/idata.c, and irq.c's handler now
+  counts in a file static too): idata.c on stc12 3113 -> 2965 bytes
+  (-4.8%), 15616 -> 14912 cycles, xdata 142 -> 117 bytes; floatbench
+  (one static uint32_t) -0.4% cycles, +20 bytes; on stc89, over the 36
+  sweep tests that pass there, xdata 1943 -> 1916 bytes and code -168
+  bytes against be -x. The sweep moves little (same 32 tests: size
+  1.46x -> 1.48x SDCC's, cycles 1.82x -> 1.81x): its fixtures use
+  exported globals, which other files could reach, so they stay in
+  xdata, and every program pays the copy loop and the .pro check
+  (+25 bytes; the empty test 1079 -> 1104). Not done: moving exported globals automatically (only
+  the linker sees all users; a link-time check of 16-bit relocations
+  against .idata symbols would make it safe), and a bit-addressable
+  area for flags.
 
 ### M4 — Language matrix on `i51`
 
@@ -638,12 +681,12 @@ DOS/CP-M matrix in BRICKWRIGHT-PLAN.
   `xram`. The PR reports 31 end-to-end checks and nine matching scheduler
   yields on emu8051-stc and ucsim, including state and time comparisons
   with SDCC; these external branch results have not been rerun here.
-  Consumer work remains: `load-symbols.mjs`, task/`bw_ms` scheduler
-  helpers, IRAM reads and state-conditioned breakpoints still assume
-  internal RAM instead of honoring the symbol's `space`. Code breakpoints
-  and explicit xram reads work according to the PR. M5.2 remains pending
-  until those consumers can step the ACK build using the correct address
-  space; service deployment has not been verified here.
+  Consumer update, 2026-12-01: emu8051-stc PR #5 adds `space` selection
+  to `load-symbols.mjs` for `bw_ms` and task state/until, so the ACK
+  `xram` placement is no longer read as internal RAM. stc_symtab emits
+  the space with each scheduler address; code breakpoints and explicit
+  xram reads work. The remaining spec-004 prose update and any
+  ucsim-stc parity are external documentation/integration work.
 - **M5.3 Keil C51 input**: the Keil translator gets an ACK output mode using
   the M3.4 convention instead of SDCC keywords. DoD: translator test suite
   passes in both modes; compile-success rate on a Keil benchmark reported

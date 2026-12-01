@@ -7,17 +7,14 @@ and target runtimes. This fork extends the
 [original Amsterdam Compiler Kit](https://github.com/davidgiven/ack) with
 language/runtime repairs, an 8051/STC route and a WebAssembly-hosted compiler.
 
-**Current continuation:** the [Wasm completion report](doc/WASM-COMPLETION-2026-12-01.md)
-records the complete qualification of **148 language/platform pairs across all
-23 maintained targets** at source `4d9cb494`. Node, Chromium, Firefox and WebKit
-each pass 592 native-byte comparisons; all seven supplied language families
-have explicit target/runtime profiles. The subsequent PR #91 integration and
-interrupt-reserve repair are rebuilt at `4cfe2bbb`: native and Node each pass
-592 compilations and 408 checked target executions, and Node matches all 592
-native artifacts. The [recovery closeout](doc/WASM-RECOVERY-2026-12-01.md)
-records those receipts, the documentation-only reconciliation with newer main,
-and the final remote/browser gate still required before delivery. The earlier
-verified package keeps its original source identity.
+**Current state:** the [Wasm completion work](doc/WASM-COMPLETION-2026-12-01.md)
+for **148 language/platform pairs across all 23 maintained targets** is merged
+as PR #68 at `919090f40`. The completion report retains the qualified
+`4d9cb494` package; later #91/#94/#96 i51 work is reconciled in the tree. Node,
+Chromium, Firefox and WebKit each pass 592 native-byte comparisons, and all
+seven supplied language families have explicit target/runtime profiles. Exact
+post-merge package and browser gates remain revision-bound to their recorded
+source identities.
 
 **At a glance**
 
@@ -32,7 +29,9 @@ verified package keeps its original source identity.
   programs. Other target outputs are downloadable artifacts; compiler hosting
   does not imply browser execution of each target machine.
 - **Review corpora** — companion ANSI C and Pascal/BASIC collections retain
-  provenance, licensing tiers and revision-bound research reports.
+  provenance, licensing tiers and revision-bound research reports. The latest
+  23-target matrices record 19,187/21,965 C and 28,206/28,244 Pascal/BASIC
+  object builds.
 
 **Start here:** [development plan](PLAN.md) · [Wasm compiler](doc/WASM.md) ·
 [completion evidence](doc/WASM-COMPLETION-2026-12-01.md) ·
@@ -228,12 +227,11 @@ black-box comparisons and their source boundaries.
   or raw Z80 images, and retain the stc-compiler response format. The shared
   gate requires 114 positive native-byte comparisons and 46 API controls per
   host; see [WASM-I51.md](doc/WASM-I51.md) for the measured revision and limits.
-- **External integration**: the stc-compiler debug-symbol/service integration
-  retains its M5.2 status in the [8051/STC plan](doc/I51-PLAN.md); M5.3 Keil
-  input is implemented above. It is separate from compiler hosting and image
-  download.
-- **Still open**: the spec-004 space mapping in that debug-symbol integration,
-  and broader browser/mobile coverage.
+- **External integration**: stc-compiler emits the spec-004 `space` field and
+  emu8051-stc PR #5 now selects iram/sfr/xram for the scheduler addresses.
+  The remaining spec-004 prose and any ucsim-stc parity are external work.
+  M5.3 Keil input is implemented above.
+- **Still open**: broader browser/mobile coverage.
 
 ### Clean-room policy
 
@@ -354,8 +352,8 @@ feasible maintained language/platform pair, preserving the existing compiler,
 CP/M, editor and offline contracts. Reconcile concurrent PRs, qualify the exact
 combined source and package, and integrate only after applicable gates pass.
 After that, broaden runtime and link qualification beyond the fixed fixtures,
-continue reducing genuine corpus failures, and coordinate the remaining 8051
-debug-symbol space mapping with the external stc-compiler/emulator work.
+continue reducing genuine corpus failures, and track the remaining spec-004
+prose/ucsim-stc parity with the external debug-symbol work.
 
 ## Contributing
 
