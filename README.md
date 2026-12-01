@@ -1,71 +1,83 @@
 # Amsterdam Compiler Kit (ACK) — CrispStrobe fork
 
-ACK is a **working, native multi-language cross-compiler toolchain** for retro
-and legacy machines. Its C, Pascal, Modula-2, and BASIC frontends share the
-EM intermediate representation, optimizers, machine-code generators, linker
-tools, and target runtimes. This repository extends the
-[original Amsterdam Compiler Kit](https://github.com/davidgiven/ack).
+ACK is a native multi-language cross-compiler toolchain: C, Pascal,
+Modula-2 and BASIC front ends share the EM intermediate code, optimizers,
+code generators, assembler/linker tools and target runtimes. This fork
+extends the [original Amsterdam Compiler Kit](https://github.com/davidgiven/ack)
+with new targets, repairs and a WebAssembly build.
 
-**Available today:** build definitions for 21 target platforms, native compiler
-builds and selected target linking, output-checked execution on Linux/i386 and
-Linux/m68k, regression-tested compiler/runtime repairs, and downloadable
-CI-built packages. See the platform inventory and exact qualification levels
-below. The **four-language CP/M WebAssembly compiler** provides a JavaScript
-API and dedicated compiler workers for C, Pascal, Modula-2 and ACK BASIC.
-The current package also runs the emitted CP/M programs in bounded local
-workers and supports an explicit offline editor installation. Start with the
-[download and embedding guide](doc/WASM.md), the
-[CP/M runner qualification](doc/WASM-CPM-RUNNER-2026-11-30.md), or the
-[continuation report](doc/WASM-LANGUAGES-2026-11-30.md) for exact source,
-package and qualification status. WebAssembly application output remains
-roadmap work; target build definitions and hardware qualification are distinct.
-
-**Start here:** [development plan](PLAN.md) · [documentation index](doc/README.md)
-· [foundation audit](doc/AUDIT-2026-11-29.md) ·
-[numerical and host repairs](doc/REPAIRS-2026-11-29.md) ·
-[IEEE constants and signed zero](doc/IEEE-CONSTANTS-2026-11-30.md) ·
-[integer scanner repair](doc/SCANF-INTEGER-FIELDS-2026-11-30.md) ·
-[integer printf repair](doc/INTEGER-PRINTF-2026-11-30.md) ·
-[Wasm compiler](doc/WASM.md) ·
-[four-language Wasm qualification](doc/WASM-LANGUAGES-2026-11-30.md) ·
-[offline compiler continuation](doc/WASM-OFFLINE-2026-11-30.md) ·
-[CP/M execution in Wasm](doc/WASM-CPM-RUNNER-2026-11-30.md) ·
-[historical C pilot qualification](doc/WASM-2026-11-30.md) ·
+**Start here:** [development plan](PLAN.md) · [8051/STC plan](doc/I51-PLAN.md)
+· [documentation index](doc/README.md) · [Wasm compiler](doc/WASM.md) ·
 [package/release guide](doc/RELEASING.md)
 
-**Current development priority:** host the existing ACK compiler in
-WebAssembly for in-app and browser use. The [CP/M runner continuation](doc/WASM-CPM-RUNNER-2026-11-30.md)
-adds Compile/Run/Cancel to the packaged editor and a `createCpmRunner()` API.
-Clean source `0317e3c3` passes local execution in Node, Chromium, Firefox and
-WebKit, with 29 programs and 63 controls per host. Each browser also compiles
-and runs seven selected programs after a cold restart with the origin stopped.
-The qualified 45-file package is retained; required remote full CI and delivery
-remain pending in [PR #57](https://github.com/CrispStrobe/ack/pull/57).
+## What this fork adds
 
-The earlier [four-language compiler route](doc/WASM.md)
-preserves the `ack` driver and emits existing CP/M `.COM` programs at `-O0`
-and `-O1`. Integrated main `92e02dc9` passes the hosted-compiler CI gate with 29 fixed
-cells in each of native ACK, Node and Chromium: 87 exact-output executions, 58 hosted/native byte
-comparisons, and 62 API controls per JavaScript host. The separate editor
-embedding gate passes Compile/Cancel/Download interactions in Chromium,
-Firefox and WebKit using a smaller single-source `-O0` fixture set; each
-engine has its own result. The
-[continuation report](doc/WASM-LANGUAGES-2026-11-30.md) records required CI,
-engine versions, delivery status and verified package identities. All 34
-non-manifest distribution files and 68 decoded target files match the separately
-qualified `bf7e6db1` CI package; the manifests preserve different source/build
-provenance, and the ZIP hashes differ. The report preserves the external PR #43
-merge before full native completion and the newer PR #48 source boundary.
-See [closing PR #52](https://github.com/CrispStrobe/ack/pull/52) for current
-full native CI and delivery status.
-The [offline continuation](doc/WASM-OFFLINE-2026-11-30.md) adds a packaged
-editor, explicit verified caching, and a cold browser restart gate with the
-HTTP origin stopped. The report preserves local three-engine passes, exact
-package identities and the diagnosed Playwright WebKit storage repair.
-Its current integrated qualification and delivery are tracked in
-[PR #55](https://github.com/CrispStrobe/ack/pull/55). Mobile/webview
-qualification remains open. Historical C-only evidence remains
-bound to its original revisions in the [earlier report](doc/WASM-2026-11-30.md).
+- **8051 / STC microcontrollers** — a native `i51` backend with the
+  platforms `stc12`, `stc15`, `stc15w`, `stc89` and `mcs51`
+  ([below](#8051--stc-microcontrollers)).
+- **WebAssembly compiler** — the four-language CP/M compiler runs in Node
+  and browsers with a worker API, cancellation, an offline editor package
+  and a CP/M program runner. Details and qualification:
+  [WASM.md](doc/WASM.md), [four-language report](doc/WASM-LANGUAGES-2026-11-30.md),
+  [offline package](doc/WASM-OFFLINE-2026-11-30.md),
+  [CP/M runner](doc/WASM-CPM-RUNNER-2026-11-30.md).
+- **Runtime and numeric repairs** — [foundation audit](doc/AUDIT-2026-11-29.md),
+  [numerical and host repairs](doc/REPAIRS-2026-11-29.md),
+  [IEEE constants and signed zero](doc/IEEE-CONSTANTS-2026-11-30.md),
+  [integer scanf](doc/SCANF-INTEGER-FIELDS-2026-11-30.md),
+  [integer printf](doc/INTEGER-PRINTF-2026-11-30.md).
+- **Packages** — CI-built Linux archives and Windows installers with
+  source-identity manifests ([RELEASING.md](doc/RELEASING.md)). No versioned
+  release has been published yet.
+
+## 8051 / STC microcontrollers
+
+`ack -mstc12 blink.c -o blink.ihx` compiles C, Pascal, Modula-2 or BASIC
+to an Intel HEX image for an STC 8051 part. The goal is to cover what the
+SDCC route does for these chips, measured against SDCC 4.2.0 as a black box.
+
+| platform | part | core |
+| --- | --- | --- |
+| `stc12` | STC12C5A60S2 | 1T |
+| `stc15` | STC15F2K60S2 | 1T |
+| `stc15w` | STC15W408AS | 1T |
+| `stc89` | STC89C52RC | 12T |
+| `mcs51` | generic 8052 with 32 KB external RAM | 12T |
+
+- **Backend** (`mach/i51`): native code with a held top of stack, a
+  register allocator, register arguments, leaf locals in internal RAM and
+  frameless leaf procedures. On the benchmark sweep the code is 1.51x
+  SDCC's size and runs in 1.09x its cycles.
+- **Part headers and data** (`mach/i51/parts`): SFRs, bits, vectors and
+  memory sizes per part, extracted from the manufacturers' datasheets.
+- **Interrupts and SFR access** from C through the part headers.
+- **Assembly**: ACK's own `i51` assembler and linker, plus converters for
+  existing sources — `scripts/asm51toack.py` for Intel ASM51 / Keil A51 /
+  ASEM-51 syntax (macros, conditionals, relocatable modules) and
+  `scripts/sdas2ack.py` for sdas8051 syntax. Their fixtures assemble to
+  the same bytes as ASEM-51 and sdas8051.
+- **Tooling**: Intel HEX output, line labels for source-level debugging
+  (`-Gline`), a register-clobber check, a differential fuzzer against
+  SDCC, and test suites run on an 8051 emulator.
+- **Not yet**: floating point on the 8051 (in progress) and a browser
+  build of the 8051 route. Status per milestone is in the
+  [plan](doc/I51-PLAN.md).
+
+### Clean-room policy
+
+Everything in the 8051/STC route is written from public specifications,
+not from other toolchains' code:
+
+- No source code, headers, libraries or startup files of SDCC, Keil C51/A51
+  or any other 8051 compiler or assembler are copied, adapted or used as
+  input. Accepting a tool's *syntax* (for example Keil A51 assembly) is
+  implemented from the language's documented form only.
+- SDCC, ASEM-51 and sdas8051 are used only as black boxes: their output
+  bytes, sizes and cycle counts serve as references in tests.
+- Part data comes from the manufacturers' datasheets, each value with its
+  page reference.
+- Test fixtures are our own or third-party code under permissive licenses
+  (MIT), with their license files kept next to them.
 
 ## Available capabilities
 
