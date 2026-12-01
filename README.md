@@ -202,6 +202,10 @@ black-box comparisons and their source boundaries.
   modules); `scripts/sdas2ack.py` handles sdas8051 syntax. Reference-byte
   fixture gates and the [macro review](doc/PR79-REVIEW-2026-12-01.md) describe
   their measured scope and concrete edge cases.
+- **Keil C51 input** (M5.3): stc-compiler's `keil2ack` maps Keil `sbit`,
+  `sfr`, `bit`, memory-space keywords, `_at_`, `interrupt N` and
+  `<intrins.h>` onto ACK's part convention. On a 597-project Keil benchmark,
+  500 compile with the ACK route and 540 with the SDCC route.
 - **Tooling**: Intel HEX output, line labels for source-level debugging
   (`-Gline`), a register-clobber check, a differential fuzzer against SDCC and
   test suites run on an 8051 emulator.
@@ -217,9 +221,12 @@ black-box comparisons and their source boundaries.
   or raw Z80 images, and retain the stc-compiler response format. The shared
   gate requires 114 positive native-byte comparisons and 46 API controls per
   host; see [WASM-I51.md](doc/WASM-I51.md) for the measured revision and limits.
-- **External integration**: stc-compiler debug-symbol and service integration
-  retains its own M5.2/M5.3 status in the [8051/STC plan](doc/I51-PLAN.md).
-  It is separate from compiler hosting and image download.
+- **External integration**: the stc-compiler debug-symbol/service integration
+  retains its M5.2 status in the [8051/STC plan](doc/I51-PLAN.md); M5.3 Keil
+  input is implemented above. It is separate from compiler hosting and image
+  download.
+- **Still open**: the spec-004 space mapping in that debug-symbol integration,
+  and broader browser/mobile coverage.
 
 ### Clean-room policy
 
@@ -295,13 +302,24 @@ remain separate roadmap work.
 ## Known limits
 
 - **Language dialects:** C is ANSI-era with selected extensions; it is not a
-  complete C99/C11/POSIX or Unicode implementation. Pascal, Modula-2, BASIC,
+  complete C99/C11/POSIX or Unicode implementation. Pascal now passes the ISO
+  7185 Level 0/1 suites but remains a historical ACK dialect. Modula-2, BASIC,
   Fortran, Occam and Algol preserve historical dialect and runtime constraints.
   ACK BASIC does not promise GW-BASIC or BBC BASIC compatibility.
+- **C runtime:** `wchar_t` remains byte-sized; wide literals do not decode
+  Unicode. C11 atomics/alignment and arbitrary 16-bit-target capacity are out
+  of scope for incremental work. Nonfinite constant casts to integers are
+  diagnosed rather than silently converted.
 - **Numeric scope:** `powl` uses double precision; floating formatted I/O keeps
   separate precision limits. CP/M floating execution is outside the measured
   profile. Full IEEE behavior and every language's floating operations need
   their own gates, especially on 16-bit and small MCU destinations.
+- **Pascal targets:** the PDP-11 route rejects some special floating-point
+  values, several 16-bit targets hit capacity limits, and the VideoCore IV
+  link/runtime library is incomplete even though its object builds are complete.
+- **8051/STC:** floating point is binary32 only; denormals are flushed and
+  `%e`/`%f`/`%g` require `-fp` plus enough xdata. The browser compiler is
+  compile-only and single-source.
 - **Platform services:** clock, files, console readiness, EOF and terminal
   modes vary by target. Read the capability profile before depending on them.
   Real failure is reported when the required service is unavailable.
@@ -319,8 +337,9 @@ The current priority in [PLAN.md](PLAN.md) is completing Wasm hosting for every
 feasible maintained language/platform pair, preserving the existing compiler,
 CP/M, editor and offline contracts. Reconcile concurrent PRs, qualify the exact
 combined source and package, and integrate only after applicable gates pass.
-Further numerical compatibility, native distribution and new hardware work
-retain their own scope and evidence requirements.
+After that, broaden runtime and link qualification beyond the fixed fixtures,
+continue reducing genuine corpus failures, and coordinate the remaining 8051
+debug-symbol space mapping with the external stc-compiler/emulator work.
 
 ## Contributing
 

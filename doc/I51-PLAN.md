@@ -1,6 +1,6 @@
 # 8051 / STC family plan
 
-Status: 2026-11-30. M1 implemented; M2.1 decided (record under M2); M2.2 host and STC12 builds working (see M2.2); M2.2b onward not started.
+Status: 2026-12-01. The native backend, platforms, runtimes, assembler lane, Keil input and browser build are implemented. Remaining work is tracked under M5.2 and the external M6 integration.
 Companion to [BRICKWRIGHT-PLAN.md](BRICKWRIGHT-PLAN.md), which records that this
 fork has no 8051 target. This plan describes how to add one, and how to reach
 parity with what the SDCC routes in
@@ -245,9 +245,11 @@ The main route. Split into small, separately reviewable steps.
   Result 2026-11-30: `mach/i51/as`; `scripts/test-i51-as.py` (in CI)
   assembles one instance of every form, all 255 opcodes, byte-identical
   to sdas8051 (AJMP/ACALL against the Intel encoding, since sdas lists
-  them before linking), and checks long-branch expansion. Open: AJMP/ACALL
-  to relocatable targets need a new `led` relocation type; the
-  disassembly round trip awaits a disassembler (stc-compiler has one).
+  them before linking), and checks long-branch expansion. Since M5.1,
+  AJMP/ACALL to relocatable targets link through `led`'s RELO8051A; since
+  M5.2, the test also disassembles its output with
+  `scripts/i51-debuginfo.py` and assembles that again, byte-identical.
+  **Done**.
 - **M3.3 Code generator**, integer-only first: EM ops for 1/2/4-byte
   integers, calls, frames, xdata loads/stores, `libem` helpers for
   multiply/divide/shifts. DoD: EM test suite (`emtest`) integer subset passes
@@ -584,6 +586,11 @@ DOS/CP-M matrix in BRICKWRIGHT-PLAN.
   the M3.4 convention instead of SDCC keywords. DoD: translator test suite
   passes in both modes; compile-success rate on a Keil benchmark reported
   for both toolchains.
+  **Done** (stc-compiler `keil2ack.py`, `language: "keil"` on the ACK
+  route): Keil `sbit`/`sfr`/`bit`, memory-space keywords, `_at_`,
+  `interrupt N` (per-platform vector names) and `<intrins.h>` map onto the
+  M3.4 convention. On a benchmark of 597 Keil projects, 540 (90%) compile
+  with the SDCC route and 500 (83%) with the ACK route.
 - **M5.4 Browser compatibility route**: the i51/Z80 interface introduced by
   PR #81 is backed by the canonical multi-target Wasm compiler. Its legacy
   single-source request/result shape, build command and browser demo remain;
