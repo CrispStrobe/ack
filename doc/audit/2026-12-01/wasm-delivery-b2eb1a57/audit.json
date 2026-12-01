@@ -1,0 +1,4880 @@
+{
+  "schemaVersion": 1,
+  "status": "passed",
+  "auditedAt": "2026-12-01T20:05:56.690399+00:00",
+  "runId": 46707677483,
+  "artifactId": 15530045686,
+  "expectedRevision": "b2eb1a570956384c777ccbd5b9dd8b24904e5096",
+  "checks": [
+    "All archive, manifest, payload, source, native-inventory and receipt-linkage checks passed."
+  ],
+  "limitations": [
+    "Verifies downloaded bytes and retained CI evidence; does not rerun compiler or browser execution.",
+    "This qualification is specific to PR #93 source b2eb1a57, not PR #105 or later combined source.",
+    "macOS/native and final integration gate status are tracked separately."
+  ],
+  "artifact": {
+    "bytes": 180468128,
+    "sha256": "a60c3b291e79de758aa8e7754d829947af4babb9632a7326ea76737bc3dec8b2"
+  },
+  "outerArchive": {
+    "entries": 32006,
+    "expandedBytes": 506357977,
+    "duplicateNames": 0,
+    "crcPassed": true
+  },
+  "fullPackage": {
+    "archive": {
+      "bytes": 11555833,
+      "sha256": "a8421e78ece8f2e75d28da0a6845f49ad15ec6c6e0298aeadda70e1ab0d7ef56"
+    },
+    "manifestSha256": "a5f1efc3f29d4bfca79615ee86c51917820ccfb0049514c0b5b126bb2e822881",
+    "source": {
+      "changedPaths": [],
+      "dirty": false,
+      "repository": "https://github.com/CrispStrobe/ack",
+      "revision": "b2eb1a570956384c777ccbd5b9dd8b24904e5096",
+      "sourceFileCount": 9111,
+      "sourceTreeSha256": "96ab07ff67161e14d2a080ff9e55a3225638471dd3dac681619034d56d65e731"
+    },
+    "files": 146,
+    "filesystemPayloads": 550,
+    "targets": 23,
+    "languageTargetPairs": 148,
+    "packageInventorySha256": "b07e5503395a435080d3332a8280afc97f032058f875e84c6bbfb7d81ab4fe11",
+    "native": {
+      "ackSha256": "0575d4211cd04d430fbcd8bb757109ff09f8b06e909f3275d4dc5a8ea16b4d2e",
+      "emuSha256": "8ff95e2649421206eb245f1df79b42ea9887ca18347658eb1e4437be79cb7a97",
+      "toolchainFileCount": 646,
+      "toolchainSha256": "f4e6ccf72c81dcda15edbbde160b055a1f3e44e447eb17d6126f63a42a24a0fe"
+    },
+    "status": "passed"
+  },
+  "mipsOnlyPackage": {
+    "archive": {
+      "bytes": 1705472,
+      "sha256": "6e4e58d67961f538b8522e24332644a4e4f9c11d7d758dd0a89e32b87f51feaa"
+    },
+    "manifestSha256": "3f882c67d267bf258f1395923492b1313039d5b1e7a787083c62612a53f11c12",
+    "source": {
+      "changedPaths": [],
+      "dirty": false,
+      "repository": "https://github.com/CrispStrobe/ack",
+      "revision": "b2eb1a570956384c777ccbd5b9dd8b24904e5096",
+      "sourceFileCount": 9111,
+      "sourceTreeSha256": "96ab07ff67161e14d2a080ff9e55a3225638471dd3dac681619034d56d65e731"
+    },
+    "files": 58,
+    "filesystemPayloads": 102,
+    "targets": 1,
+    "languageTargetPairs": 7,
+    "packageInventorySha256": "c99061b9bb82e28be2a570e3d2d9fb35bc3977e9dbcf4cd4b5f60387f4b27b53",
+    "native": {
+      "ackSha256": "fc092139e15008952318fa7fe05f33cf84111acc9bcaeead53dbf45d883b1cdc",
+      "emuSha256": "e4bcb3440c3d5efd26e2abaf71eca0f85a73812e383cf2566611a9495ee469e5",
+      "toolchainFileCount": 187,
+      "toolchainSha256": "58b83c562bea2ca534f3a7f03b62db9f1ac04e65f2ecdc55198cf2926c1efa64"
+    },
+    "status": "passed"
+  },
+  "sourceIdentity": {
+    "changedPaths": [],
+    "dirty": false,
+    "repository": "https://github.com/CrispStrobe/ack",
+    "revision": "b2eb1a570956384c777ccbd5b9dd8b24904e5096",
+    "sourceFileCount": 9111,
+    "sourceTreeSha256": "96ab07ff67161e14d2a080ff9e55a3225638471dd3dac681619034d56d65e731"
+  },
+  "qualificationReceipts": [
+    {
+      "path": "wasm/targets/chromium/qualification.json",
+      "sha256": "72a0357b8ce5a5d960372c9f23ce09cde75431013d9ccc619dd908aefcf57d4e",
+      "status": "passed",
+      "packageBytesVerified": true,
+      "manifestVerified": true,
+      "sourceVerified": true,
+      "nativeStagingInventoryBound": true,
+      "summary": {
+        "native": {
+          "cells": 592,
+          "compiled": 592,
+          "nativeByteMatches": 0,
+          "executionsPassed": 408,
+          "executionsFailed": 0,
+          "executionsNotRun": 184
+        },
+        "node": {
+          "cells": 592,
+          "compiled": 592,
+          "nativeByteMatches": 592,
+          "executionsPassed": 408,
+          "executionsFailed": 0,
+          "executionsNotRun": 184
+        },
+        "chromium": {
+          "cells": 592,
+          "compiled": 592,
+          "nativeByteMatches": 592,
+          "executionsPassed": 408,
+          "executionsFailed": 0,
+          "executionsNotRun": 184
+        }
+      }
+    },
+    {
+      "path": "wasm/targets/firefox/qualification.json",
+      "sha256": "a4b92fe53c1b06b4e4fa12cb54eba96f9f0a4a4a4b7606909386d650e3bd92c5",
+      "status": "passed",
+      "packageBytesVerified": true,
+      "manifestVerified": true,
+      "sourceVerified": true,
+      "nativeStagingInventoryBound": true,
+      "summary": {
+        "native": {
+          "cells": 592,
+          "compiled": 592,
+          "nativeByteMatches": 0,
+          "executionsPassed": 408,
+          "executionsFailed": 0,
+          "executionsNotRun": 184
+        },
+        "firefox": {
+          "cells": 592,
+          "compiled": 592,
+          "nativeByteMatches": 592,
+          "executionsPassed": 408,
+          "executionsFailed": 0,
+          "executionsNotRun": 184
+        }
+      }
+    },
+    {
+      "path": "wasm/targets/webkit/qualification.json",
+      "sha256": "3b9dda8315cc2051e51f26ef6d448d52c142af23a32efe11413db7b371f8926b",
+      "status": "passed",
+      "packageBytesVerified": true,
+      "manifestVerified": true,
+      "sourceVerified": true,
+      "nativeStagingInventoryBound": true,
+      "summary": {
+        "native": {
+          "cells": 592,
+          "compiled": 592,
+          "nativeByteMatches": 0,
+          "executionsPassed": 408,
+          "executionsFailed": 0,
+          "executionsNotRun": 184
+        },
+        "webkit": {
+          "cells": 592,
+          "compiled": 592,
+          "nativeByteMatches": 592,
+          "executionsPassed": 408,
+          "executionsFailed": 0,
+          "executionsNotRun": 184
+        }
+      }
+    },
+    {
+      "path": "wasm/target-editor/chromium/qualification.json",
+      "sha256": "b2c199e02ffb0af92ce5f6cb7ce7d40c581fca1194c848fb90fe9ca5c9287e27",
+      "status": "passed",
+      "packageBytesVerified": true,
+      "sourceVerified": true,
+      "engine": {
+        "name": "chromium",
+        "playwrightVersion": "1.62.0",
+        "version": "151.0.7922.34"
+      },
+      "controls": 14,
+      "downloads": 63
+    },
+    {
+      "path": "wasm/target-editor/firefox/qualification.json",
+      "sha256": "eb4e42bb9a95cfb49c3b560fc920b7eb84a96850e71d133d91f2a3c31f74c6e2",
+      "status": "passed",
+      "packageBytesVerified": true,
+      "sourceVerified": true,
+      "engine": {
+        "name": "firefox",
+        "playwrightVersion": "1.62.0",
+        "version": "153.0"
+      },
+      "controls": 14,
+      "downloads": 63
+    },
+    {
+      "path": "wasm/target-editor/webkit/qualification.json",
+      "sha256": "0411a44f9e26e9707bb10848f19ee2eb1905901be012f2d2097cbf09d12bc0de",
+      "status": "passed",
+      "packageBytesVerified": true,
+      "sourceVerified": true,
+      "engine": {
+        "name": "webkit",
+        "playwrightVersion": "1.62.0",
+        "version": "26.5"
+      },
+      "controls": 14,
+      "downloads": 63
+    },
+    {
+      "path": "wasm/check/qualification.json",
+      "sha256": "6ba502e0163581e81abe91f94e7ce4685378f9d01faadbb26d77027f628c9453",
+      "status": "passed",
+      "packageBytesVerified": true,
+      "manifestVerified": true,
+      "sourceVerified": true,
+      "nativeStagingInventoryBound": true
+    },
+    {
+      "path": "wasm/cpm-runner/chromium/qualification.json",
+      "sha256": "b03a478ca0d978e2d726191a8797ded76bf77793eeff79d3a77a0a221182a3e7",
+      "status": "passed",
+      "packageBytesVerified": true,
+      "sourceVerified": true,
+      "summary": {
+        "hosts": 1,
+        "nativeCasesPerHost": 37,
+        "controlsPerHost": 64,
+        "nativeControlComparisons": 21
+      }
+    },
+    {
+      "path": "wasm/cpm-runner/firefox/qualification.json",
+      "sha256": "15fc563f13c509c4ce4297828d8f9d01d8273e86378dfc57c1bca04da16aad67",
+      "status": "passed",
+      "packageBytesVerified": true,
+      "sourceVerified": true,
+      "summary": {
+        "hosts": 1,
+        "nativeCasesPerHost": 37,
+        "controlsPerHost": 64,
+        "nativeControlComparisons": 21
+      }
+    },
+    {
+      "path": "wasm/cpm-runner/node/qualification.json",
+      "sha256": "c3f9ae2ae756bcc24df2893f336f3bc4e536019a41f55d4c49f06c1e6d8e868e",
+      "status": "passed",
+      "packageBytesVerified": true,
+      "sourceVerified": true,
+      "summary": {
+        "hosts": 1,
+        "nativeCasesPerHost": 37,
+        "controlsPerHost": 64,
+        "nativeControlComparisons": 21
+      }
+    },
+    {
+      "path": "wasm/cpm-runner/webkit/qualification.json",
+      "sha256": "ff2ffd91d723f68351e91e9d508e9168708f77adbcbabe0a207fe572310661ee",
+      "status": "passed",
+      "packageBytesVerified": true,
+      "sourceVerified": true,
+      "summary": {
+        "hosts": 1,
+        "nativeCasesPerHost": 37,
+        "controlsPerHost": 64,
+        "nativeControlComparisons": 21
+      }
+    },
+    {
+      "path": "wasm/embedding/chromium/qualification.json",
+      "sha256": "72e950065081b5192d78f490002f3133e357a7cf46d372ecc12d0dd94e0738db",
+      "status": "passed",
+      "packageBytesVerified": true,
+      "sourceVerified": true,
+      "engine": {
+        "name": "chromium",
+        "version": "151.0.7922.34",
+        "playwrightVersion": "1.62.0"
+      },
+      "controls": 4,
+      "downloads": 9
+    },
+    {
+      "path": "wasm/embedding/firefox/qualification.json",
+      "sha256": "65b088e298d873611460fefe84c17557264f2017bae8ca7edfdd506c9e8a0ed8",
+      "status": "passed",
+      "packageBytesVerified": true,
+      "sourceVerified": true,
+      "engine": {
+        "name": "firefox",
+        "version": "153.0",
+        "playwrightVersion": "1.62.0"
+      },
+      "controls": 4,
+      "downloads": 9
+    },
+    {
+      "path": "wasm/embedding/webkit/qualification.json",
+      "sha256": "48879d2fbca56415431180b300230ac93b512327b00aa4c11b66cd7f83231cf2",
+      "status": "passed",
+      "packageBytesVerified": true,
+      "sourceVerified": true,
+      "engine": {
+        "name": "webkit",
+        "version": "26.5",
+        "playwrightVersion": "1.62.0"
+      },
+      "controls": 4,
+      "downloads": 9
+    },
+    {
+      "path": "wasm/offline/chromium/qualification.json",
+      "sha256": "61f87a71a0fdd2bfafff87268e8369b5557917de78eb71afa61e9816a9a855a4",
+      "status": "passed",
+      "packageBytesVerified": true,
+      "sourceVerified": true,
+      "engine": {
+        "name": "chromium",
+        "version": "151.0.7922.34",
+        "playwrightVersion": "1.62.0"
+      },
+      "controls": 9,
+      "downloads": 9,
+      "executions": 9
+    },
+    {
+      "path": "wasm/offline/firefox/qualification.json",
+      "sha256": "299e6a15555ee16961ebf1bec140c196a91121f7b98c087fdfc33ef8e7724073",
+      "status": "passed",
+      "packageBytesVerified": true,
+      "sourceVerified": true,
+      "engine": {
+        "name": "firefox",
+        "version": "153.0",
+        "playwrightVersion": "1.62.0"
+      },
+      "controls": 9,
+      "downloads": 9,
+      "executions": 9
+    },
+    {
+      "path": "wasm/offline/webkit/qualification.json",
+      "sha256": "49a03a973587d550a07d7e79eb65eef3d6b4ee104b2990c5185b44add9038487",
+      "status": "passed",
+      "packageBytesVerified": true,
+      "sourceVerified": true,
+      "engine": {
+        "name": "webkit",
+        "version": "26.5",
+        "playwrightVersion": "1.62.0"
+      },
+      "controls": 9,
+      "downloads": 9,
+      "executions": 9
+    },
+    {
+      "path": "wasm/offline-lifecycle/chromium/qualification.json",
+      "sha256": "e694507f8741b0b60f42c0a8538d5f279a65e337b5044100e3b6114b09bb0b18",
+      "status": "passed",
+      "packageBytesVerified": true,
+      "sourceVerified": true,
+      "engine": {
+        "name": "chromium",
+        "version": "151.0.7922.34",
+        "playwrightVersion": "1.62.0"
+      },
+      "controls": 3,
+      "downloads": 2
+    },
+    {
+      "path": "wasm/offline-lifecycle/firefox/qualification.json",
+      "sha256": "3d9a365380a6d208b339c0b3f6ca7787ff6d1b9dc2180454e4ce3e096bf8b229",
+      "status": "passed",
+      "packageBytesVerified": true,
+      "sourceVerified": true,
+      "engine": {
+        "name": "firefox",
+        "version": "153.0",
+        "playwrightVersion": "1.62.0"
+      },
+      "controls": 3,
+      "downloads": 2
+    },
+    {
+      "path": "wasm/offline-lifecycle/webkit/qualification.json",
+      "sha256": "d90196585ec5bd812ce25fe258ec1d9a60e1e90571540bfa8cf03374baafeac1",
+      "status": "passed",
+      "packageBytesVerified": true,
+      "sourceVerified": true,
+      "engine": {
+        "name": "webkit",
+        "version": "26.5",
+        "playwrightVersion": "1.62.0"
+      },
+      "controls": 3,
+      "downloads": 2
+    },
+    {
+      "path": "wasm/pascal-host/qualification.json",
+      "sha256": "7e7a07f71c6c6f1622b60466ce2a7a63e73d53cba19f0a113d3df71c7216cf23",
+      "status": "passed",
+      "sourceVerified": true,
+      "engine": {
+        "name": "node",
+        "version": "v22.16.0",
+        "platform": "linux",
+        "arch": "x64"
+      }
+    },
+    {
+      "path": "wasm/pascal-file-layout/qualification.json",
+      "sha256": "3fb9e4afdc6b9055227beebe69a49b576ac3e606d80218631ab16917d9ea7df6",
+      "status": "passed",
+      "summary": {
+        "layoutCases": 6,
+        "layoutCasesPassed": 6,
+        "invalidFlags": 5,
+        "invalidFlagsRejected": 5
+      }
+    },
+    {
+      "path": "wasm/minix-converter/qualification.json",
+      "sha256": "46d2c7032e8c252654683901992dec31883ac164956b32d4b31ac97a18089432",
+      "status": "passed",
+      "sourceVerified": true,
+      "engine": {
+        "name": "node",
+        "version": "v22.16.0",
+        "platform": "linux",
+        "arch": "x64"
+      }
+    },
+    {
+      "path": "wasm/cpm-files/qualification.json",
+      "sha256": "f37db6070d5327676448c97e5eccc9b9f187b53f6d51eb4301dcf00c130b2d7f",
+      "status": "passed"
+    },
+    {
+      "path": "wasm/em-opt-binary/qualification.json",
+      "sha256": "02dbad415275b9325f4231f0775598e1f751051c2d76dcca8a53b033e8319b8b",
+      "status": "passed"
+    },
+    {
+      "path": "wasm/runtime-diagnostics/qualification.json",
+      "sha256": "77fce5cc0911353c054890c501a1c17a3fd080ff5cf307eaef5f7a576540d360",
+      "status": null,
+      "passed": true
+    },
+    {
+      "path": "wasm/exit-callbacks/qualification.json",
+      "sha256": "2f0eaa6b652f0e81a58c86d8119cb71d428559c1eadff298ef7ef7f6a0d6c9d5",
+      "status": null,
+      "passed": true
+    },
+    {
+      "path": "wasm/vc4-runtime/qualification.json",
+      "sha256": "0b524f0a3aaf43abd3d115c82554386a1dbe0051589d170cc1c112bae2e7a4ae",
+      "status": null,
+      "passed": true,
+      "sourceVerified": true
+    },
+    {
+      "path": "wasm/i80-ranges/qualification.json",
+      "sha256": "01f981574124f38f3d589c713e00460ddadc71e8343ff0ebb1231fa3ed3dc4cd",
+      "status": "passed",
+      "sourceVerified": true
+    },
+    {
+      "path": "wasm/i80-host/qualification.json",
+      "sha256": "89a029abe5bf5f38ebab01c8c572e9eba0993a0c062756d0ce93e5ffcb64e0d9",
+      "status": "passed",
+      "sourceVerified": true,
+      "engine": {
+        "node": "v22.16.0",
+        "platform": "linux",
+        "arch": "x64"
+      }
+    },
+    {
+      "path": "wasm/m2-io-widths/qualification.json",
+      "sha256": "9936c7b8c6aa3c226210adb28993057f66889e026307146cab679e1402a0d96a",
+      "status": "passed",
+      "sourceVerified": true
+    },
+    {
+      "path": "wasm/fortran-host/qualification.json",
+      "sha256": "ec3b2a387a72616409e32277163931b380df50d9398c680960265a8af58aeef3",
+      "status": "passed"
+    },
+    {
+      "path": "wasm/emvm-console/qualification.json",
+      "sha256": "94bd588c32fb7bd7c3a96521cc7ef8c1e94eafaabb2cb111ef1958ee88074942",
+      "status": "passed"
+    },
+    {
+      "path": "wasm/emvm-host/qualification.json",
+      "sha256": "ed6599e27450a679662c656cdcb275e3891507f79951e00c411ee53826960a89",
+      "status": "passed",
+      "sourceVerified": true
+    },
+    {
+      "path": "wasm/smallboard-runtime/qualification.json",
+      "sha256": "a4a2add4081fd654b0edd9b6985c2d5d11b12e2fa713fe354a11c7795641bc27",
+      "status": null,
+      "passed": true,
+      "sourceVerified": true
+    },
+    {
+      "path": "wasm/pascal-writes/qualification.json",
+      "sha256": "8117ad9d66a47bdfd201c08772e2b25f4fd8327369566feebef885e57f301695",
+      "status": null,
+      "passed": true,
+      "sourceVerified": true
+    },
+    {
+      "path": "wasm/fortran-runtime/qualification.json",
+      "sha256": "3c75f4fd255aa5a22da05226014adbb3b57eb7a764b40bbbd20345ba622548b4",
+      "status": "passed",
+      "sourceVerified": true
+    },
+    {
+      "path": "wasm/fortran-storage/qualification.json",
+      "sha256": "0acc009df4ede64c11360bcd8581e986f0c35d9dd14b0ecc8cd6cf51a9a4afd2",
+      "status": null,
+      "passed": true,
+      "sourceVerified": true
+    },
+    {
+      "path": "wasm/mcg-conversions/qualification.json",
+      "sha256": "6a37d44f9c4696f981f9090915fb4c13ddbc056c9bdda087f05d0ab3f3dda34e",
+      "status": null,
+      "passed": true,
+      "sourceVerified": true
+    },
+    {
+      "path": "wasm/mcg-locals/qualification.json",
+      "sha256": "296d8c319fdca36d502d425ff4458c963d6bc22b69046fa4f68cf41de062f24c",
+      "status": null,
+      "passed": true,
+      "sourceVerified": true
+    },
+    {
+      "path": "wasm/mcg-bss/qualification.json",
+      "sha256": "682d2d19d63c7e059a9694da56479e925c28d3c27b5cc4d4cca970f42e3c6484",
+      "status": null,
+      "passed": true,
+      "sourceVerified": true
+    },
+    {
+      "path": "wasm/mcg-hol/qualification.json",
+      "sha256": "45a26470b3e0c8f8a16bd597d59fda7408e57c93e5f92bac4e476c54e9e6a341",
+      "status": null,
+      "passed": true,
+      "sourceVerified": true
+    },
+    {
+      "path": "wasm/pascal-division/qualification.json",
+      "sha256": "0f565082148cd2bbed5fe11c78503d307a8bf7000a744e3b12728e45d3dd54cb",
+      "status": null,
+      "passed": true,
+      "sourceVerified": true
+    },
+    {
+      "path": "wasm/em-int-host/em22/qualification.json",
+      "sha256": "3c3256a8099201bd484d9525343bc3290cb5f21a34df3911e50549725ef2c771",
+      "status": "passed"
+    },
+    {
+      "path": "wasm/em-int-host/em24/qualification.json",
+      "sha256": "cbf9324f4503948f8aa240c1417be7c05441a271b802e4fb1882df2001144635",
+      "status": "passed"
+    },
+    {
+      "path": "wasm/em-int-host/em44/qualification.json",
+      "sha256": "b7917abfbfdcd545dcd7a18b53148c41f70629badbeccf06ee0d0fab15cb8f15",
+      "status": "passed"
+    },
+    {
+      "path": "wasm/occam-runtime-host/em22/qualification.json",
+      "sha256": "b6b38e157635b5326e2b8f5f622955599dd80e8c90681a6edd90e00adebe1695",
+      "status": "passed"
+    },
+    {
+      "path": "wasm/occam-runtime-host/em24/qualification.json",
+      "sha256": "3bb80e4ef94f5c24d19c95ee400e0f5cf82745436b06369d16f000ad34adaf69",
+      "status": "passed"
+    },
+    {
+      "path": "wasm/occam-runtime-host/em44/qualification.json",
+      "sha256": "bc0543ca86352806ff45493271356382044166c006752772e030383810bc4176",
+      "status": "passed"
+    },
+    {
+      "path": "wasm/occam-runtime-host/emvm/qualification.json",
+      "sha256": "cd8748ae4256823349184073c00148cda49f73df5b776a769e0f007b0aa7a58f",
+      "status": "passed"
+    },
+    {
+      "path": "wasm/occam-platform-links/qualification.json",
+      "sha256": "56e426bcf0becbe67a1e677d858a374eec117ff9c1b8af1495a167750dbf70f9",
+      "status": "passed",
+      "sourceVerified": true
+    },
+    {
+      "path": "wasm/occam-cpm/qualification.json",
+      "sha256": "7b22b0911a2b18d773db6a0401a15997eb8188c961fa4345458c54da65a8b6fd",
+      "status": "passed",
+      "sourceVerified": true
+    },
+    {
+      "path": "wasm/occam-rpi-host/qualification.json",
+      "sha256": "176f14bfc4ab69c4f75d3dcd3f189132f7ee68599305789e68e249e9a5b5e9a7",
+      "status": "passed",
+      "sourceVerified": true
+    },
+    {
+      "path": "wasm/occam-i51/qualification.json",
+      "sha256": "d3648c08406af05db0011f012f4fca4a648fedab1d766afcb23d588218bb59ae",
+      "status": "passed",
+      "sourceVerified": true
+    },
+    {
+      "path": "wasm/i51-interrupt-stack/qualification.json",
+      "sha256": "9b7007c9ae8156aedf1dae7d926a60252731577d03016478d8b1991d1cb75232",
+      "status": null,
+      "passed": true,
+      "sourceVerified": true
+    },
+    {
+      "path": "wasm/i51-memory-limits/qualification.json",
+      "sha256": "557f5ccb6e6218bc648a062d2c2de6e6f24979c68715154453d987aff47e64c3",
+      "status": null,
+      "passed": true,
+      "sourceVerified": true
+    },
+    {
+      "path": "wasm/occam-bare-platforms/qualification.json",
+      "sha256": "9616f8332079ec8e5ba4d940d921839d2584a06f9a63be8a005c5a7e9deb9a72",
+      "status": "passed",
+      "sourceVerified": true
+    },
+    {
+      "path": "wasm/occam-pdpv7/links/qualification.json",
+      "sha256": "18449c215cc708b3a1dd2ec5d17afd3de0f5127094915e22a44e041cc0a0408b",
+      "status": "passed",
+      "sourceVerified": true
+    },
+    {
+      "path": "wasm/occam-pdpv7/qualification.json",
+      "sha256": "8e685ef2d4f32b1e3b746b4d818e3337d0f733342b584270a3236bb52d996b44",
+      "status": "passed",
+      "sourceVerified": true
+    },
+    {
+      "path": "wasm/occam-dos/qualification.json",
+      "sha256": "aa564ac2ff1aa7630289af27c92c8a02522c8e501386f6557e86fb9631d665af",
+      "status": "passed",
+      "sourceVerified": true
+    },
+    {
+      "path": "wasm/em-io-widths/qualification.json",
+      "sha256": "7fcb6eae0b393a0fe65b634e15f79bf3eb0d0ff31cae4c6c56392fb7c4307f6d",
+      "status": null,
+      "passed": true,
+      "sourceVerified": true
+    },
+    {
+      "path": "wasm/pascal-pointer-widths/qualification.json",
+      "sha256": "7f346350da025d61230864b9ad11fe3b6a391485f484aa3da959dd2e8aba2936",
+      "status": null,
+      "passed": true,
+      "sourceVerified": true
+    },
+    {
+      "path": "wasm/a68-host/24/qualification.json",
+      "sha256": "13e29083fe3576948030f582ddb16efef788abd7804db406ad0ab98a7b9be7df",
+      "status": "passed"
+    },
+    {
+      "path": "wasm/a68-host/44/qualification.json",
+      "sha256": "455f7e7349bbfc6b9b4cd2c65c63254730d2ca05c6a8ec72f2d4a43d3e2caf65",
+      "status": "passed"
+    },
+    {
+      "path": "wasm/a68-runtime/qualification.json",
+      "sha256": "bf76ac01c3b7613cf7dff135acb816b52902e7f095c2a64051f34c975e126432",
+      "status": "passed",
+      "summary": {
+        "cells": 200,
+        "passed": 200,
+        "executionsPassed": 96,
+        "executionsNotRun": 64
+      }
+    },
+    {
+      "path": "wasm/em-ass-empty/qualification.json",
+      "sha256": "9ec05f525e19cf35c7017c4c4fb92ab323b294a235f66841351b4b4555d36ffc",
+      "status": null,
+      "passed": true
+    },
+    {
+      "path": "wasm/mips-frexp/qualification.json",
+      "sha256": "56da87cf6555d71e5c8cc359b2f107a2c98e8f5d187e33d1fdc45807f9e5ca89",
+      "status": null,
+      "passed": true,
+      "sourceVerified": true
+    },
+    {
+      "path": "wasm/mips-table-reproducibility/qualification.json",
+      "sha256": "20e246240c4676373e34136dcc3eccc40c875a5de5fbcfe43b368e6c2a54f337",
+      "status": null,
+      "passed": true,
+      "sourceVerified": true,
+      "summary": {
+        "controls": 12,
+        "passed": 12,
+        "failed": 0
+      }
+    },
+    {
+      "path": "wasm/i386-inn/qualification.json",
+      "sha256": "1cd9dc082d1a7f523f2df0a6bd425a2fbead371e0c1f27ce3b2c0215c58028c8",
+      "status": null,
+      "passed": true,
+      "sourceVerified": true
+    },
+    {
+      "path": "wasm/i386-frame/qualification.json",
+      "sha256": "abb5016dca9247d925b29696abd7446d029881f408469e132a58aa3b570aa2c4",
+      "status": null,
+      "passed": true
+    },
+    {
+      "path": "wasm/i51-output/qualification.json",
+      "sha256": "4b2af240a0c75e465125a006c6d71089ce209a8cac5ebddf69a1e3119c3f72f5",
+      "status": "passed",
+      "summary": {
+        "cases": 87,
+        "passed": 87,
+        "codeWindowCases": 12
+      }
+    },
+    {
+      "path": "wasm/i51-float/mcs51-O0/qualification.json",
+      "sha256": "8c0d262475f84b31e69c884516db14befbcb7b9ad00448fc4bd441d74a2d517d",
+      "status": "passed",
+      "sourceVerified": true
+    },
+    {
+      "path": "wasm/i51-float/mcs51-O1/qualification.json",
+      "sha256": "332641c1372e6f39c16d054631f35efddedae0513362f6db647e08d4c47bf71d",
+      "status": "passed",
+      "sourceVerified": true
+    },
+    {
+      "path": "wasm/i51-float/stc12-O0/qualification.json",
+      "sha256": "fdfb3c087405a417b601c5caa35640df92fecbd8d4a76b70f11ab2a06c259934",
+      "status": "passed",
+      "sourceVerified": true
+    },
+    {
+      "path": "wasm/i51-float/stc12-O1/qualification.json",
+      "sha256": "6350bca6e3a71dd1d280baa0963ee503fe4b4445bb368f6bf7e050a557626d8f",
+      "status": "passed",
+      "sourceVerified": true
+    },
+    {
+      "path": "wasm/i51-compat/chromium/qualification.json",
+      "sha256": "b23e09e4996cb4607be33294b010e783a67743fea1657e1e02e52a249ace4c49",
+      "status": "passed",
+      "packageBytesVerified": true,
+      "manifestVerified": true,
+      "sourceVerified": true,
+      "nativeStagingInventoryBound": true
+    },
+    {
+      "path": "wasm/i51-compat/firefox/qualification.json",
+      "sha256": "82ef748442fcc30898cca243e0edc125531824429e3f2938884f2a8cc99b201e",
+      "status": "passed",
+      "packageBytesVerified": true,
+      "manifestVerified": true,
+      "sourceVerified": true,
+      "nativeStagingInventoryBound": true
+    },
+    {
+      "path": "wasm/i51-compat/webkit/qualification.json",
+      "sha256": "009390b4247ad75d85f9e91f4488c56ccb1963a9972427387315c2df59ef5738",
+      "status": "passed",
+      "packageBytesVerified": true,
+      "manifestVerified": true,
+      "sourceVerified": true,
+      "nativeStagingInventoryBound": true
+    },
+    {
+      "path": "wasm/occam-runtime/em22/qualification.json",
+      "sha256": "7c2d5f6852e1d4fd089d5b8fb01d6b6e7bbe451815d0b540c7cc6ad823323eb0",
+      "status": null,
+      "sourceVerified": true,
+      "unaggregatedResultRows": 44
+    },
+    {
+      "path": "wasm/occam-runtime/em24/qualification.json",
+      "sha256": "ac696403eb64297e060f6055871dfa3ca25d0c4b015d78a9ddc84f60eae98ae5",
+      "status": null,
+      "sourceVerified": true,
+      "unaggregatedResultRows": 44
+    },
+    {
+      "path": "wasm/occam-runtime/em44/qualification.json",
+      "sha256": "332d23c59c214a81a1c31b624c56d7e1c1beae2ab974aa9363835fb42ed98394",
+      "status": null,
+      "sourceVerified": true,
+      "unaggregatedResultRows": 44
+    },
+    {
+      "path": "wasm/occam-runtime/emvm/qualification.json",
+      "sha256": "51aa5fe5fe439f55b03010d7450b4110dc0aa8ee1e729d4e53ebcda87f34da54",
+      "status": null,
+      "sourceVerified": true,
+      "unaggregatedResultRows": 46
+    },
+    {
+      "path": "wasm/occam-runtime/linux386/qualification.json",
+      "sha256": "18300bb62f987fc6923ce6f14ea71501e15daa9f1901499b649e7e3b69f71de4",
+      "status": null,
+      "sourceVerified": true,
+      "unaggregatedResultRows": 44
+    },
+    {
+      "path": "wasm/occam-runtime/linux68k/qualification.json",
+      "sha256": "404881c1c9753a191e2f4e7a87db26f04cdb9b7892cda7a32199f991d4a7dadd",
+      "status": null,
+      "sourceVerified": true,
+      "unaggregatedResultRows": 48
+    },
+    {
+      "path": "wasm/occam-runtime/linuxmips/qualification.json",
+      "sha256": "076fae7f1c69b166bbc8a09b6694bb6f1c9984770d98150427cafc7a91a671c4",
+      "status": null,
+      "sourceVerified": true,
+      "unaggregatedResultRows": 44
+    },
+    {
+      "path": "wasm/occam-runtime/linuxppc/qualification.json",
+      "sha256": "6a60972df7c1078fd89c8ff7e6b321c5582412b59ce45556d6f504b6511292ca",
+      "status": null,
+      "sourceVerified": true,
+      "unaggregatedResultRows": 48
+    },
+    {
+      "path": "wasm/occam-host/qualification.json",
+      "sha256": "123721a32960d192471861283f582f66397a5e2638be77f7e393675679d1b484",
+      "status": "passed",
+      "sourceVerified": true
+    },
+    {
+      "path": "wasm-mips-only/.obj/wasm/targets-node/qualification.json",
+      "sha256": "6912599456f91967154f9a9bb1bee9e1269c58b44492aec28355bce7bb9e9c26",
+      "status": "passed",
+      "packageBytesVerified": true,
+      "manifestVerified": true,
+      "sourceVerified": true,
+      "nativeStagingInventoryBound": true,
+      "summary": {
+        "native": {
+          "cells": 28,
+          "compiled": 28,
+          "nativeByteMatches": 0,
+          "executionsPassed": 28,
+          "executionsFailed": 0,
+          "executionsNotRun": 0
+        },
+        "node": {
+          "cells": 28,
+          "compiled": 28,
+          "nativeByteMatches": 28,
+          "executionsPassed": 28,
+          "executionsFailed": 0,
+          "executionsNotRun": 0
+        }
+      }
+    }
+  ],
+  "matrixArtifactAudit": [
+    {
+      "path": "wasm/targets/chromium/qualification.json",
+      "groups": {
+        "native": {
+          "cells": 592,
+          "retainedArtifactHashesVerified": 592,
+          "executionPassReceiptsVerified": 408,
+          "explicitlyUnexecuted": 184,
+          "nativeByteComparisons": 0
+        },
+        "node": {
+          "cells": 592,
+          "retainedArtifactHashesVerified": 592,
+          "executionPassReceiptsVerified": 408,
+          "explicitlyUnexecuted": 184,
+          "nativeByteComparisons": 592
+        },
+        "chromium": {
+          "cells": 592,
+          "retainedArtifactHashesVerified": 592,
+          "executionPassReceiptsVerified": 408,
+          "explicitlyUnexecuted": 184,
+          "nativeByteComparisons": 592
+        }
+      },
+      "retainedInventoryVerified": true
+    },
+    {
+      "path": "wasm/targets/firefox/qualification.json",
+      "groups": {
+        "native": {
+          "cells": 592,
+          "retainedArtifactHashesVerified": 592,
+          "executionPassReceiptsVerified": 408,
+          "explicitlyUnexecuted": 184,
+          "nativeByteComparisons": 0
+        },
+        "firefox": {
+          "cells": 592,
+          "retainedArtifactHashesVerified": 592,
+          "executionPassReceiptsVerified": 408,
+          "explicitlyUnexecuted": 184,
+          "nativeByteComparisons": 592
+        }
+      },
+      "retainedInventoryVerified": true
+    },
+    {
+      "path": "wasm/targets/webkit/qualification.json",
+      "groups": {
+        "native": {
+          "cells": 592,
+          "retainedArtifactHashesVerified": 592,
+          "executionPassReceiptsVerified": 408,
+          "explicitlyUnexecuted": 184,
+          "nativeByteComparisons": 0
+        },
+        "webkit": {
+          "cells": 592,
+          "retainedArtifactHashesVerified": 592,
+          "executionPassReceiptsVerified": 408,
+          "explicitlyUnexecuted": 184,
+          "nativeByteComparisons": 592
+        }
+      },
+      "retainedInventoryVerified": true
+    },
+    {
+      "path": "wasm-mips-only/.obj/wasm/targets-node/qualification.json",
+      "groups": {
+        "native": {
+          "cells": 28,
+          "retainedArtifactHashesVerified": 28,
+          "executionPassReceiptsVerified": 28,
+          "explicitlyUnexecuted": 0,
+          "nativeByteComparisons": 0
+        },
+        "node": {
+          "cells": 28,
+          "retainedArtifactHashesVerified": 28,
+          "executionPassReceiptsVerified": 28,
+          "explicitlyUnexecuted": 0,
+          "nativeByteComparisons": 28
+        }
+      },
+      "retainedInventoryVerified": true
+    }
+  ],
+  "nativeInventoryChecks": [],
+  "occamRowAudit": {
+    "status": "passed-retained-fields",
+    "harnessSha256": "62c5aa79bad6d221579208aea3623ad222d3300916c23c6797850ee69fa45109",
+    "rows": 362,
+    "targets": [
+      {
+        "target": "em22",
+        "status": "passed-retained-fields",
+        "rows": 44,
+        "kinds": {
+          "execution": 26,
+          "runtime-rejection": 4,
+          "compile-rejection": 14
+        },
+        "checks": [
+          {
+            "target": "em22",
+            "case": "hello",
+            "optimization": 0,
+            "kind": "execution",
+            "status": "passed-retained-fields",
+            "returncode": 0,
+            "expectedOutputHex": "41434b0a",
+            "actualOutputHex": "41434b0a",
+            "interpreterLogVerified": true
+          },
+          {
+            "target": "em22",
+            "case": "byte-width",
+            "optimization": 0,
+            "kind": "execution",
+            "status": "passed-retained-fields",
+            "returncode": 0,
+            "expectedOutputHex": "425954450a",
+            "actualOutputHex": "425954450a",
+            "interpreterLogVerified": true
+          },
+          {
+            "target": "em22",
+            "case": "use_prnt",
+            "optimization": 0,
+            "kind": "execution",
+            "status": "passed-retained-fields",
+            "returncode": 0,
+            "expectedOutputHex": "7068696c6f736f7068657220323034382065617473206963650a7068696c2e20202020202020202020202020202020363535333620616c736f0a31302074696d6573203130206d616b6573203130300a",
+            "actualOutputHex": "7068696c6f736f7068657220323034382065617473206963650a7068696c2e20202020202020202020202020202020363535333620616c736f0a31302074696d6573203130206d616b6573203130300a",
+            "interpreterLogVerified": true
+          },
+          {
+            "target": "em22",
+            "case": "copy",
+            "optimization": 0,
+            "kind": "execution",
+            "status": "passed-retained-fields",
+            "returncode": 0,
+            "expectedOutputHex": "4f6363616d206368616e6e656c730a00ff",
+            "actualOutputHex": "4f6363616d206368616e6e656c730a00ff",
+            "interpreterLogVerified": true
+          },
+          {
+            "target": "em22",
+            "case": "integers",
+            "optimization": 0,
+            "kind": "execution",
+            "status": "passed-retained-fields",
+            "returncode": 0,
+            "expectedOutputHex": "36353533360a2d37303030300a323134373438333634370a2d323134373438333634380a",
+            "actualOutputHex": "36353533360a2d37303030300a323134373438333634370a2d323134373438333634380a",
+            "interpreterLogVerified": true
+          },
+          {
+            "target": "em22",
+            "case": "channels",
+            "optimization": 0,
+            "kind": "execution",
+            "status": "passed-retained-fields",
+            "returncode": 0,
+            "expectedOutputHex": "3130303030300a414243440a",
+            "actualOutputHex": "3130303030300a414243440a",
+            "interpreterLogVerified": true
+          },
+          {
+            "target": "em22",
+            "case": "arrays",
+            "optimization": 0,
+            "kind": "execution",
+            "status": "passed-retained-fields",
+            "returncode": 0,
+            "expectedOutputHex": "736570617261746520737472696e67730a61646a6163656e7420737472696e67730a616263640a630a",
+            "actualOutputHex": "736570617261746520737472696e67730a61646a6163656e7420737472696e67730a616263640a630a",
+            "interpreterLogVerified": true
+          },
+          {
+            "target": "em22",
+            "case": "files",
+            "optimization": 0,
+            "kind": "execution",
+            "status": "passed-retained-fields",
+            "returncode": 0,
+            "expectedOutputHex": "410a",
+            "actualOutputHex": "410a",
+            "interpreterLogVerified": true
+          },
+          {
+            "target": "em22",
+            "case": "matmul",
+            "optimization": 0,
+            "kind": "execution",
+            "status": "passed-retained-fields",
+            "returncode": 0,
+            "expectedOutputHex": "6e3f0a413f0a783f0a6b3f0a795b305d3d20202032340a795b315d3d20202034370a",
+            "actualOutputHex": "6e3f0a413f0a783f0a6b3f0a795b305d3d20202032340a795b315d3d20202034370a",
+            "interpreterLogVerified": true
+          },
+          {
+            "target": "em22",
+            "case": "xxtoy",
+            "optimization": 0,
+            "kind": "execution",
+            "status": "passed-retained-fields",
+            "returncode": 0,
+            "expectedOutputHex": "66580a",
+            "actualOutputHex": "66580a",
+            "interpreterLogVerified": true
+          },
+          {
+            "target": "em22",
+            "case": "bounds",
+            "optimization": 0,
+            "kind": "runtime-rejection",
+            "status": "passed-retained-fields",
+            "returncode": 134,
+            "diagnosticLabel": "array bound error",
+            "actualStderrRetained": false,
+            "interpreterLogVerified": true
+          },
+          {
+            "target": "em22",
+            "case": "deadlock",
+            "optimization": 0,
+            "kind": "runtime-rejection",
+            "status": "passed-retained-fields",
+            "returncode": 134,
+            "diagnosticLabel": "DEADLOCK",
+            "actualStderrRetained": false,
+            "interpreterLogVerified": true
+          },
+          {
+            "target": "em22",
+            "case": "alt-input-nonblock-False",
+            "optimization": 0,
+            "kind": "execution",
+            "status": "passed-retained-fields",
+            "returncode": 0,
+            "expectedOutputHex": "72656164790a",
+            "actualOutputHex": "72656164790a",
+            "interpreterLogVerified": true
+          },
+          {
+            "target": "em22",
+            "case": "alt-input-nonblock-True",
+            "optimization": 0,
+            "kind": "execution",
+            "status": "passed-retained-fields",
+            "returncode": 0,
+            "expectedOutputHex": "72656164790a",
+            "actualOutputHex": "72656164790a",
+            "interpreterLogVerified": true
+          },
+          {
+            "target": "em22",
+            "case": "terminal",
+            "optimization": 0,
+            "kind": "execution",
+            "status": "passed-retained-fields",
+            "returncode": 0,
+            "expectedOutputHex": "510d0a",
+            "actualOutputHex": "510d0a",
+            "interpreterLogVerified": true
+          },
+          {
+            "target": "em22",
+            "case": "syntax",
+            "optimization": 0,
+            "kind": "compile-rejection",
+            "status": "passed-retained-fields",
+            "returncode": 1,
+            "diagnosticLabel": "syntax error",
+            "actualStderrRetained": false
+          },
+          {
+            "target": "em22",
+            "case": "remainder-zero",
+            "optimization": 0,
+            "kind": "compile-rejection",
+            "status": "passed-retained-fields",
+            "returncode": 1,
+            "diagnosticLabel": "division by zero",
+            "actualStderrRetained": false
+          },
+          {
+            "target": "em22",
+            "case": "shift-range",
+            "optimization": 0,
+            "kind": "compile-rejection",
+            "status": "passed-retained-fields",
+            "returncode": 1,
+            "diagnosticLabel": "shift count",
+            "actualStderrRetained": false
+          },
+          {
+            "target": "em22",
+            "case": "long-string",
+            "optimization": 0,
+            "kind": "compile-rejection",
+            "status": "passed-retained-fields",
+            "returncode": 1,
+            "diagnosticLabel": "exceeds 255",
+            "actualStderrRetained": false
+          },
+          {
+            "target": "em22",
+            "case": "combined-string",
+            "optimization": 0,
+            "kind": "compile-rejection",
+            "status": "passed-retained-fields",
+            "returncode": 1,
+            "diagnosticLabel": "combined string literal",
+            "actualStderrRetained": false
+          },
+          {
+            "target": "em22",
+            "case": "large-array",
+            "optimization": 0,
+            "kind": "compile-rejection",
+            "status": "passed-retained-fields",
+            "returncode": 1,
+            "diagnosticLabel": "local storage exceeds",
+            "actualStderrRetained": false
+          },
+          {
+            "target": "em22",
+            "case": "unsupported-port",
+            "optimization": 0,
+            "kind": "compile-rejection",
+            "status": "passed-retained-fields",
+            "returncode": 1,
+            "diagnosticLabel": "syntax error",
+            "actualStderrRetained": false
+          },
+          {
+            "target": "em22",
+            "case": "hello",
+            "optimization": 1,
+            "kind": "execution",
+            "status": "passed-retained-fields",
+            "returncode": 0,
+            "expectedOutputHex": "41434b0a",
+            "actualOutputHex": "41434b0a",
+            "interpreterLogVerified": true
+          },
+          {
+            "target": "em22",
+            "case": "byte-width",
+            "optimization": 1,
+            "kind": "execution",
+            "status": "passed-retained-fields",
+            "returncode": 0,
+            "expectedOutputHex": "425954450a",
+            "actualOutputHex": "425954450a",
+            "interpreterLogVerified": true
+          },
+          {
+            "target": "em22",
+            "case": "use_prnt",
+            "optimization": 1,
+            "kind": "execution",
+            "status": "passed-retained-fields",
+            "returncode": 0,
+            "expectedOutputHex": "7068696c6f736f7068657220323034382065617473206963650a7068696c2e20202020202020202020202020202020363535333620616c736f0a31302074696d6573203130206d616b6573203130300a",
+            "actualOutputHex": "7068696c6f736f7068657220323034382065617473206963650a7068696c2e20202020202020202020202020202020363535333620616c736f0a31302074696d6573203130206d616b6573203130300a",
+            "interpreterLogVerified": true
+          },
+          {
+            "target": "em22",
+            "case": "copy",
+            "optimization": 1,
+            "kind": "execution",
+            "status": "passed-retained-fields",
+            "returncode": 0,
+            "expectedOutputHex": "4f6363616d206368616e6e656c730a00ff",
+            "actualOutputHex": "4f6363616d206368616e6e656c730a00ff",
+            "interpreterLogVerified": true
+          },
+          {
+            "target": "em22",
+            "case": "integers",
+            "optimization": 1,
+            "kind": "execution",
+            "status": "passed-retained-fields",
+            "returncode": 0,
+            "expectedOutputHex": "36353533360a2d37303030300a323134373438333634370a2d323134373438333634380a",
+            "actualOutputHex": "36353533360a2d37303030300a323134373438333634370a2d323134373438333634380a",
+            "interpreterLogVerified": true
+          },
+          {
+            "target": "em22",
+            "case": "channels",
+            "optimization": 1,
+            "kind": "execution",
+            "status": "passed-retained-fields",
+            "returncode": 0,
+            "expectedOutputHex": "3130303030300a414243440a",
+            "actualOutputHex": "3130303030300a414243440a",
+            "interpreterLogVerified": true
+          },
+          {
+            "target": "em22",
+            "case": "arrays",
+            "optimization": 1,
+            "kind": "execution",
+            "status": "passed-retained-fields",
+            "returncode": 0,
+            "expectedOutputHex": "736570617261746520737472696e67730a61646a6163656e7420737472696e67730a616263640a630a",
+            "actualOutputHex": "736570617261746520737472696e67730a61646a6163656e7420737472696e67730a616263640a630a",
+            "interpreterLogVerified": true
+          },
+          {
+            "target": "em22",
+            "case": "files",
+            "optimization": 1,
+            "kind": "execution",
+            "status": "passed-retained-fields",
+            "returncode": 0,
+            "expectedOutputHex": "410a",
+            "actualOutputHex": "410a",
+            "interpreterLogVerified": true
+          },
+          {
+            "target": "em22",
+            "case": "matmul",
+            "optimization": 1,
+            "kind": "execution",
+            "status": "passed-retained-fields",
+            "returncode": 0,
+            "expectedOutputHex": "6e3f0a413f0a783f0a6b3f0a795b305d3d20202032340a795b315d3d20202034370a",
+            "actualOutputHex": "6e3f0a413f0a783f0a6b3f0a795b305d3d20202032340a795b315d3d20202034370a",
+            "interpreterLogVerified": true
+          },
+          {
+            "target": "em22",
+            "case": "xxtoy",
+            "optimization": 1,
+            "kind": "execution",
+            "status": "passed-retained-fields",
+            "returncode": 0,
+            "expectedOutputHex": "66580a",
+            "actualOutputHex": "66580a",
+            "interpreterLogVerified": true
+          },
+          {
+            "target": "em22",
+            "case": "bounds",
+            "optimization": 1,
+            "kind": "runtime-rejection",
+            "status": "passed-retained-fields",
+            "returncode": 134,
+            "diagnosticLabel": "array bound error",
+            "actualStderrRetained": false,
+            "interpreterLogVerified": true
+          },
+          {
+            "target": "em22",
+            "case": "deadlock",
+            "optimization": 1,
+            "kind": "runtime-rejection",
+            "status": "passed-retained-fields",
+            "returncode": 134,
+            "diagnosticLabel": "DEADLOCK",
+            "actualStderrRetained": false,
+            "interpreterLogVerified": true
+          },
+          {
+            "target": "em22",
+            "case": "alt-input-nonblock-False",
+            "optimization": 1,
+            "kind": "execution",
+            "status": "passed-retained-fields",
+            "returncode": 0,
+            "expectedOutputHex": "72656164790a",
+            "actualOutputHex": "72656164790a",
+            "interpreterLogVerified": true
+          },
+          {
+            "target": "em22",
+            "case": "alt-input-nonblock-True",
+            "optimization": 1,
+            "kind": "execution",
+            "status": "passed-retained-fields",
+            "returncode": 0,
+            "expectedOutputHex": "72656164790a",
+            "actualOutputHex": "72656164790a",
+            "interpreterLogVerified": true
+          },
+          {
+            "target": "em22",
+            "case": "terminal",
+            "optimization": 1,
+            "kind": "execution",
+            "status": "passed-retained-fields",
+            "returncode": 0,
+            "expectedOutputHex": "510d0a",
+            "actualOutputHex": "510d0a",
+            "interpreterLogVerified": true
+          },
+          {
+            "target": "em22",
+            "case": "syntax",
+            "optimization": 1,
+            "kind": "compile-rejection",
+            "status": "passed-retained-fields",
+            "returncode": 1,
+            "diagnosticLabel": "syntax error",
+            "actualStderrRetained": false
+          },
+          {
+            "target": "em22",
+            "case": "remainder-zero",
+            "optimization": 1,
+            "kind": "compile-rejection",
+            "status": "passed-retained-fields",
+            "returncode": 1,
+            "diagnosticLabel": "division by zero",
+            "actualStderrRetained": false
+          },
+          {
+            "target": "em22",
+            "case": "shift-range",
+            "optimization": 1,
+            "kind": "compile-rejection",
+            "status": "passed-retained-fields",
+            "returncode": 1,
+            "diagnosticLabel": "shift count",
+            "actualStderrRetained": false
+          },
+          {
+            "target": "em22",
+            "case": "long-string",
+            "optimization": 1,
+            "kind": "compile-rejection",
+            "status": "passed-retained-fields",
+            "returncode": 1,
+            "diagnosticLabel": "exceeds 255",
+            "actualStderrRetained": false
+          },
+          {
+            "target": "em22",
+            "case": "combined-string",
+            "optimization": 1,
+            "kind": "compile-rejection",
+            "status": "passed-retained-fields",
+            "returncode": 1,
+            "diagnosticLabel": "combined string literal",
+            "actualStderrRetained": false
+          },
+          {
+            "target": "em22",
+            "case": "large-array",
+            "optimization": 1,
+            "kind": "compile-rejection",
+            "status": "passed-retained-fields",
+            "returncode": 1,
+            "diagnosticLabel": "local storage exceeds",
+            "actualStderrRetained": false
+          },
+          {
+            "target": "em22",
+            "case": "unsupported-port",
+            "optimization": 1,
+            "kind": "compile-rejection",
+            "status": "passed-retained-fields",
+            "returncode": 1,
+            "diagnosticLabel": "syntax error",
+            "actualStderrRetained": false
+          }
+        ],
+        "sourceFilesVerified": 75,
+        "nativeInventoryEntriesBound": 18
+      },
+      {
+        "target": "em24",
+        "status": "passed-retained-fields",
+        "rows": 44,
+        "kinds": {
+          "execution": 26,
+          "runtime-rejection": 4,
+          "compile-rejection": 14
+        },
+        "checks": [
+          {
+            "target": "em24",
+            "case": "hello",
+            "optimization": 0,
+            "kind": "execution",
+            "status": "passed-retained-fields",
+            "returncode": 0,
+            "expectedOutputHex": "41434b0a",
+            "actualOutputHex": "41434b0a",
+            "interpreterLogVerified": true
+          },
+          {
+            "target": "em24",
+            "case": "byte-width",
+            "optimization": 0,
+            "kind": "execution",
+            "status": "passed-retained-fields",
+            "returncode": 0,
+            "expectedOutputHex": "425954450a",
+            "actualOutputHex": "425954450a",
+            "interpreterLogVerified": true
+          },
+          {
+            "target": "em24",
+            "case": "use_prnt",
+            "optimization": 0,
+            "kind": "execution",
+            "status": "passed-retained-fields",
+            "returncode": 0,
+            "expectedOutputHex": "7068696c6f736f7068657220323034382065617473206963650a7068696c2e20202020202020202020202020202020363535333620616c736f0a31302074696d6573203130206d616b6573203130300a",
+            "actualOutputHex": "7068696c6f736f7068657220323034382065617473206963650a7068696c2e20202020202020202020202020202020363535333620616c736f0a31302074696d6573203130206d616b6573203130300a",
+            "interpreterLogVerified": true
+          },
+          {
+            "target": "em24",
+            "case": "copy",
+            "optimization": 0,
+            "kind": "execution",
+            "status": "passed-retained-fields",
+            "returncode": 0,
+            "expectedOutputHex": "4f6363616d206368616e6e656c730a00ff",
+            "actualOutputHex": "4f6363616d206368616e6e656c730a00ff",
+            "interpreterLogVerified": true
+          },
+          {
+            "target": "em24",
+            "case": "integers",
+            "optimization": 0,
+            "kind": "execution",
+            "status": "passed-retained-fields",
+            "returncode": 0,
+            "expectedOutputHex": "36353533360a2d37303030300a323134373438333634370a2d323134373438333634380a",
+            "actualOutputHex": "36353533360a2d37303030300a323134373438333634370a2d323134373438333634380a",
+            "interpreterLogVerified": true
+          },
+          {
+            "target": "em24",
+            "case": "channels",
+            "optimization": 0,
+            "kind": "execution",
+            "status": "passed-retained-fields",
+            "returncode": 0,
+            "expectedOutputHex": "3130303030300a414243440a",
+            "actualOutputHex": "3130303030300a414243440a",
+            "interpreterLogVerified": true
+          },
+          {
+            "target": "em24",
+            "case": "arrays",
+            "optimization": 0,
+            "kind": "execution",
+            "status": "passed-retained-fields",
+            "returncode": 0,
+            "expectedOutputHex": "736570617261746520737472696e67730a61646a6163656e7420737472696e67730a616263640a630a",
+            "actualOutputHex": "736570617261746520737472696e67730a61646a6163656e7420737472696e67730a616263640a630a",
+            "interpreterLogVerified": true
+          },
+          {
+            "target": "em24",
+            "case": "files",
+            "optimization": 0,
+            "kind": "execution",
+            "status": "passed-retained-fields",
+            "returncode": 0,
+            "expectedOutputHex": "410a",
+            "actualOutputHex": "410a",
+            "interpreterLogVerified": true
+          },
+          {
+            "target": "em24",
+            "case": "matmul",
+            "optimization": 0,
+            "kind": "execution",
+            "status": "passed-retained-fields",
+            "returncode": 0,
+            "expectedOutputHex": "6e3f0a413f0a783f0a6b3f0a795b305d3d20202032340a795b315d3d20202034370a",
+            "actualOutputHex": "6e3f0a413f0a783f0a6b3f0a795b305d3d20202032340a795b315d3d20202034370a",
+            "interpreterLogVerified": true
+          },
+          {
+            "target": "em24",
+            "case": "xxtoy",
+            "optimization": 0,
+            "kind": "execution",
+            "status": "passed-retained-fields",
+            "returncode": 0,
+            "expectedOutputHex": "66580a",
+            "actualOutputHex": "66580a",
+            "interpreterLogVerified": true
+          },
+          {
+            "target": "em24",
+            "case": "bounds",
+            "optimization": 0,
+            "kind": "runtime-rejection",
+            "status": "passed-retained-fields",
+            "returncode": 134,
+            "diagnosticLabel": "array bound error",
+            "actualStderrRetained": false,
+            "interpreterLogVerified": true
+          },
+          {
+            "target": "em24",
+            "case": "deadlock",
+            "optimization": 0,
+            "kind": "runtime-rejection",
+            "status": "passed-retained-fields",
+            "returncode": 134,
+            "diagnosticLabel": "DEADLOCK",
+            "actualStderrRetained": false,
+            "interpreterLogVerified": true
+          },
+          {
+            "target": "em24",
+            "case": "alt-input-nonblock-False",
+            "optimization": 0,
+            "kind": "execution",
+            "status": "passed-retained-fields",
+            "returncode": 0,
+            "expectedOutputHex": "72656164790a",
+            "actualOutputHex": "72656164790a",
+            "interpreterLogVerified": true
+          },
+          {
+            "target": "em24",
+            "case": "alt-input-nonblock-True",
+            "optimization": 0,
+            "kind": "execution",
+            "status": "passed-retained-fields",
+            "returncode": 0,
+            "expectedOutputHex": "72656164790a",
+            "actualOutputHex": "72656164790a",
+            "interpreterLogVerified": true
+          },
+          {
+            "target": "em24",
+            "case": "terminal",
+            "optimization": 0,
+            "kind": "execution",
+            "status": "passed-retained-fields",
+            "returncode": 0,
+            "expectedOutputHex": "510d0a",
+            "actualOutputHex": "510d0a",
+            "interpreterLogVerified": true
+          },
+          {
+            "target": "em24",
+            "case": "syntax",
+            "optimization": 0,
+            "kind": "compile-rejection",
+            "status": "passed-retained-fields",
+            "returncode": 1,
+            "diagnosticLabel": "syntax error",
+            "actualStderrRetained": false
+          },
+          {
+            "target": "em24",
+            "case": "remainder-zero",
+            "optimization": 0,
+            "kind": "compile-rejection",
+            "status": "passed-retained-fields",
+            "returncode": 1,
+            "diagnosticLabel": "division by zero",
+            "actualStderrRetained": false
+          },
+          {
+            "target": "em24",
+            "case": "shift-range",
+            "optimization": 0,
+            "kind": "compile-rejection",
+            "status": "passed-retained-fields",
+            "returncode": 1,
+            "diagnosticLabel": "shift count",
+            "actualStderrRetained": false
+          },
+          {
+            "target": "em24",
+            "case": "long-string",
+            "optimization": 0,
+            "kind": "compile-rejection",
+            "status": "passed-retained-fields",
+            "returncode": 1,
+            "diagnosticLabel": "exceeds 255",
+            "actualStderrRetained": false
+          },
+          {
+            "target": "em24",
+            "case": "combined-string",
+            "optimization": 0,
+            "kind": "compile-rejection",
+            "status": "passed-retained-fields",
+            "returncode": 1,
+            "diagnosticLabel": "combined string literal",
+            "actualStderrRetained": false
+          },
+          {
+            "target": "em24",
+            "case": "large-array",
+            "optimization": 0,
+            "kind": "compile-rejection",
+            "status": "passed-retained-fields",
+            "returncode": 1,
+            "diagnosticLabel": "local storage exceeds",
+            "actualStderrRetained": false
+          },
+          {
+            "target": "em24",
+            "case": "unsupported-port",
+            "optimization": 0,
+            "kind": "compile-rejection",
+            "status": "passed-retained-fields",
+            "returncode": 1,
+            "diagnosticLabel": "syntax error",
+            "actualStderrRetained": false
+          },
+          {
+            "target": "em24",
+            "case": "hello",
+            "optimization": 1,
+            "kind": "execution",
+            "status": "passed-retained-fields",
+            "returncode": 0,
+            "expectedOutputHex": "41434b0a",
+            "actualOutputHex": "41434b0a",
+            "interpreterLogVerified": true
+          },
+          {
+            "target": "em24",
+            "case": "byte-width",
+            "optimization": 1,
+            "kind": "execution",
+            "status": "passed-retained-fields",
+            "returncode": 0,
+            "expectedOutputHex": "425954450a",
+            "actualOutputHex": "425954450a",
+            "interpreterLogVerified": true
+          },
+          {
+            "target": "em24",
+            "case": "use_prnt",
+            "optimization": 1,
+            "kind": "execution",
+            "status": "passed-retained-fields",
+            "returncode": 0,
+            "expectedOutputHex": "7068696c6f736f7068657220323034382065617473206963650a7068696c2e20202020202020202020202020202020363535333620616c736f0a31302074696d6573203130206d616b6573203130300a",
+            "actualOutputHex": "7068696c6f736f7068657220323034382065617473206963650a7068696c2e20202020202020202020202020202020363535333620616c736f0a31302074696d6573203130206d616b6573203130300a",
+            "interpreterLogVerified": true
+          },
+          {
+            "target": "em24",
+            "case": "copy",
+            "optimization": 1,
+            "kind": "execution",
+            "status": "passed-retained-fields",
+            "returncode": 0,
+            "expectedOutputHex": "4f6363616d206368616e6e656c730a00ff",
+            "actualOutputHex": "4f6363616d206368616e6e656c730a00ff",
+            "interpreterLogVerified": true
+          },
+          {
+            "target": "em24",
+            "case": "integers",
+            "optimization": 1,
+            "kind": "execution",
+            "status": "passed-retained-fields",
+            "returncode": 0,
+            "expectedOutputHex": "36353533360a2d37303030300a323134373438333634370a2d323134373438333634380a",
+            "actualOutputHex": "36353533360a2d37303030300a323134373438333634370a2d323134373438333634380a",
+            "interpreterLogVerified": true
+          },
+          {
+            "target": "em24",
+            "case": "channels",
+            "optimization": 1,
+            "kind": "execution",
+            "status": "passed-retained-fields",
+            "returncode": 0,
+            "expectedOutputHex": "3130303030300a414243440a",
+            "actualOutputHex": "3130303030300a414243440a",
+            "interpreterLogVerified": true
+          },
+          {
+            "target": "em24",
+            "case": "arrays",
+            "optimization": 1,
+            "kind": "execution",
+            "status": "passed-retained-fields",
+            "returncode": 0,
+            "expectedOutputHex": "736570617261746520737472696e67730a61646a6163656e7420737472696e67730a616263640a630a",
+            "actualOutputHex": "736570617261746520737472696e67730a61646a6163656e7420737472696e67730a616263640a630a",
+            "interpreterLogVerified": true
+          },
+          {
+            "target": "em24",
+            "case": "files",
+            "optimization": 1,
+            "kind": "execution",
+            "status": "passed-retained-fields",
+            "returncode": 0,
+            "expectedOutputHex": "410a",
+            "actualOutputHex": "410a",
+            "interpreterLogVerified": true
+          },
+          {
+            "target": "em24",
+            "case": "matmul",
+            "optimization": 1,
+            "kind": "execution",
+            "status": "passed-retained-fields",
+            "returncode": 0,
+            "expectedOutputHex": "6e3f0a413f0a783f0a6b3f0a795b305d3d20202032340a795b315d3d20202034370a",
+            "actualOutputHex": "6e3f0a413f0a783f0a6b3f0a795b305d3d20202032340a795b315d3d20202034370a",
+            "interpreterLogVerified": true
+          },
+          {
+            "target": "em24",
+            "case": "xxtoy",
+            "optimization": 1,
+            "kind": "execution",
+            "status": "passed-retained-fields",
+            "returncode": 0,
+            "expectedOutputHex": "66580a",
+            "actualOutputHex": "66580a",
+            "interpreterLogVerified": true
+          },
+          {
+            "target": "em24",
+            "case": "bounds",
+            "optimization": 1,
+            "kind": "runtime-rejection",
+            "status": "passed-retained-fields",
+            "returncode": 134,
+            "diagnosticLabel": "array bound error",
+            "actualStderrRetained": false,
+            "interpreterLogVerified": true
+          },
+          {
+            "target": "em24",
+            "case": "deadlock",
+            "optimization": 1,
+            "kind": "runtime-rejection",
+            "status": "passed-retained-fields",
+            "returncode": 134,
+            "diagnosticLabel": "DEADLOCK",
+            "actualStderrRetained": false,
+            "interpreterLogVerified": true
+          },
+          {
+            "target": "em24",
+            "case": "alt-input-nonblock-False",
+            "optimization": 1,
+            "kind": "execution",
+            "status": "passed-retained-fields",
+            "returncode": 0,
+            "expectedOutputHex": "72656164790a",
+            "actualOutputHex": "72656164790a",
+            "interpreterLogVerified": true
+          },
+          {
+            "target": "em24",
+            "case": "alt-input-nonblock-True",
+            "optimization": 1,
+            "kind": "execution",
+            "status": "passed-retained-fields",
+            "returncode": 0,
+            "expectedOutputHex": "72656164790a",
+            "actualOutputHex": "72656164790a",
+            "interpreterLogVerified": true
+          },
+          {
+            "target": "em24",
+            "case": "terminal",
+            "optimization": 1,
+            "kind": "execution",
+            "status": "passed-retained-fields",
+            "returncode": 0,
+            "expectedOutputHex": "510d0a",
+            "actualOutputHex": "510d0a",
+            "interpreterLogVerified": true
+          },
+          {
+            "target": "em24",
+            "case": "syntax",
+            "optimization": 1,
+            "kind": "compile-rejection",
+            "status": "passed-retained-fields",
+            "returncode": 1,
+            "diagnosticLabel": "syntax error",
+            "actualStderrRetained": false
+          },
+          {
+            "target": "em24",
+            "case": "remainder-zero",
+            "optimization": 1,
+            "kind": "compile-rejection",
+            "status": "passed-retained-fields",
+            "returncode": 1,
+            "diagnosticLabel": "division by zero",
+            "actualStderrRetained": false
+          },
+          {
+            "target": "em24",
+            "case": "shift-range",
+            "optimization": 1,
+            "kind": "compile-rejection",
+            "status": "passed-retained-fields",
+            "returncode": 1,
+            "diagnosticLabel": "shift count",
+            "actualStderrRetained": false
+          },
+          {
+            "target": "em24",
+            "case": "long-string",
+            "optimization": 1,
+            "kind": "compile-rejection",
+            "status": "passed-retained-fields",
+            "returncode": 1,
+            "diagnosticLabel": "exceeds 255",
+            "actualStderrRetained": false
+          },
+          {
+            "target": "em24",
+            "case": "combined-string",
+            "optimization": 1,
+            "kind": "compile-rejection",
+            "status": "passed-retained-fields",
+            "returncode": 1,
+            "diagnosticLabel": "combined string literal",
+            "actualStderrRetained": false
+          },
+          {
+            "target": "em24",
+            "case": "large-array",
+            "optimization": 1,
+            "kind": "compile-rejection",
+            "status": "passed-retained-fields",
+            "returncode": 1,
+            "diagnosticLabel": "local storage exceeds",
+            "actualStderrRetained": false
+          },
+          {
+            "target": "em24",
+            "case": "unsupported-port",
+            "optimization": 1,
+            "kind": "compile-rejection",
+            "status": "passed-retained-fields",
+            "returncode": 1,
+            "diagnosticLabel": "syntax error",
+            "actualStderrRetained": false
+          }
+        ],
+        "sourceFilesVerified": 75,
+        "nativeInventoryEntriesBound": 18
+      },
+      {
+        "target": "em44",
+        "status": "passed-retained-fields",
+        "rows": 44,
+        "kinds": {
+          "execution": 26,
+          "runtime-rejection": 4,
+          "compile-rejection": 14
+        },
+        "checks": [
+          {
+            "target": "em44",
+            "case": "hello",
+            "optimization": 0,
+            "kind": "execution",
+            "status": "passed-retained-fields",
+            "returncode": 0,
+            "expectedOutputHex": "41434b0a",
+            "actualOutputHex": "41434b0a",
+            "interpreterLogVerified": true
+          },
+          {
+            "target": "em44",
+            "case": "byte-width",
+            "optimization": 0,
+            "kind": "execution",
+            "status": "passed-retained-fields",
+            "returncode": 0,
+            "expectedOutputHex": "425954450a",
+            "actualOutputHex": "425954450a",
+            "interpreterLogVerified": true
+          },
+          {
+            "target": "em44",
+            "case": "use_prnt",
+            "optimization": 0,
+            "kind": "execution",
+            "status": "passed-retained-fields",
+            "returncode": 0,
+            "expectedOutputHex": "7068696c6f736f7068657220323034382065617473206963650a7068696c2e20202020202020202020202020202020363535333620616c736f0a31302074696d6573203130206d616b6573203130300a",
+            "actualOutputHex": "7068696c6f736f7068657220323034382065617473206963650a7068696c2e20202020202020202020202020202020363535333620616c736f0a31302074696d6573203130206d616b6573203130300a",
+            "interpreterLogVerified": true
+          },
+          {
+            "target": "em44",
+            "case": "copy",
+            "optimization": 0,
+            "kind": "execution",
+            "status": "passed-retained-fields",
+            "returncode": 0,
+            "expectedOutputHex": "4f6363616d206368616e6e656c730a00ff",
+            "actualOutputHex": "4f6363616d206368616e6e656c730a00ff",
+            "interpreterLogVerified": true
+          },
+          {
+            "target": "em44",
+            "case": "integers",
+            "optimization": 0,
+            "kind": "execution",
+            "status": "passed-retained-fields",
+            "returncode": 0,
+            "expectedOutputHex": "36353533360a2d37303030300a323134373438333634370a2d323134373438333634380a",
+            "actualOutputHex": "36353533360a2d37303030300a323134373438333634370a2d323134373438333634380a",
+            "interpreterLogVerified": true
+          },
+          {
+            "target": "em44",
+            "case": "channels",
+            "optimization": 0,
+            "kind": "execution",
+            "status": "passed-retained-fields",
+            "returncode": 0,
+            "expectedOutputHex": "3130303030300a414243440a",
+            "actualOutputHex": "3130303030300a414243440a",
+            "interpreterLogVerified": true
+          },
+          {
+            "target": "em44",
+            "case": "arrays",
+            "optimization": 0,
+            "kind": "execution",
+            "status": "passed-retained-fields",
+            "returncode": 0,
+            "expectedOutputHex": "736570617261746520737472696e67730a61646a6163656e7420737472696e67730a616263640a630a",
+            "actualOutputHex": "736570617261746520737472696e67730a61646a6163656e7420737472696e67730a616263640a630a",
+            "interpreterLogVerified": true
+          },
+          {
+            "target": "em44",
+            "case": "files",
+            "optimization": 0,
+            "kind": "execution",
+            "status": "passed-retained-fields",
+            "returncode": 0,
+            "expectedOutputHex": "410a",
+            "actualOutputHex": "410a",
+            "interpreterLogVerified": true
+          },
+          {
+            "target": "em44",
+            "case": "matmul",
+            "optimization": 0,
+            "kind": "execution",
+            "status": "passed-retained-fields",
+            "returncode": 0,
+            "expectedOutputHex": "6e3f0a413f0a783f0a6b3f0a795b305d3d20202032340a795b315d3d20202034370a",
+            "actualOutputHex": "6e3f0a413f0a783f0a6b3f0a795b305d3d20202032340a795b315d3d20202034370a",
+            "interpreterLogVerified": true
+          },
+          {
+            "target": "em44",
+            "case": "xxtoy",
+            "optimization": 0,
+            "kind": "execution",
+            "status": "passed-retained-fields",
+            "returncode": 0,
+            "expectedOutputHex": "66580a",
+            "actualOutputHex": "66580a",
+            "interpreterLogVerified": true
+          },
+          {
+            "target": "em44",
+            "case": "bounds",
+            "optimization": 0,
+            "kind": "runtime-rejection",
+            "status": "passed-retained-fields",
+            "returncode": -6,
+            "diagnosticLabel": "array bound error",
+            "actualStderrRetained": false,
+            "interpreterLogVerified": true
+          },
+          {
+            "target": "em44",
+            "case": "deadlock",
+            "optimization": 0,
+            "kind": "runtime-rejection",
+            "status": "passed-retained-fields",
+            "returncode": -6,
+            "diagnosticLabel": "DEADLOCK",
+            "actualStderrRetained": false,
+            "interpreterLogVerified": true
+          },
+          {
+            "target": "em44",
+            "case": "alt-input-nonblock-False",
+            "optimization": 0,
+            "kind": "execution",
+            "status": "passed-retained-fields",
+            "returncode": 0,
+            "expectedOutputHex": "72656164790a",
+            "actualOutputHex": "72656164790a",
+            "interpreterLogVerified": true
+          },
+          {
+            "target": "em44",
+            "case": "alt-input-nonblock-True",
+            "optimization": 0,
+            "kind": "execution",
+            "status": "passed-retained-fields",
+            "returncode": 0,
+            "expectedOutputHex": "72656164790a",
+            "actualOutputHex": "72656164790a",
+            "interpreterLogVerified": true
+          },
+          {
+            "target": "em44",
+            "case": "terminal",
+            "optimization": 0,
+            "kind": "execution",
+            "status": "passed-retained-fields",
+            "returncode": 0,
+            "expectedOutputHex": "510d0a",
+            "actualOutputHex": "510d0a",
+            "interpreterLogVerified": true
+          },
+          {
+            "target": "em44",
+            "case": "syntax",
+            "optimization": 0,
+            "kind": "compile-rejection",
+            "status": "passed-retained-fields",
+            "returncode": 1,
+            "diagnosticLabel": "syntax error",
+            "actualStderrRetained": false
+          },
+          {
+            "target": "em44",
+            "case": "remainder-zero",
+            "optimization": 0,
+            "kind": "compile-rejection",
+            "status": "passed-retained-fields",
+            "returncode": 1,
+            "diagnosticLabel": "division by zero",
+            "actualStderrRetained": false
+          },
+          {
+            "target": "em44",
+            "case": "shift-range",
+            "optimization": 0,
+            "kind": "compile-rejection",
+            "status": "passed-retained-fields",
+            "returncode": 1,
+            "diagnosticLabel": "shift count",
+            "actualStderrRetained": false
+          },
+          {
+            "target": "em44",
+            "case": "long-string",
+            "optimization": 0,
+            "kind": "compile-rejection",
+            "status": "passed-retained-fields",
+            "returncode": 1,
+            "diagnosticLabel": "exceeds 255",
+            "actualStderrRetained": false
+          },
+          {
+            "target": "em44",
+            "case": "combined-string",
+            "optimization": 0,
+            "kind": "compile-rejection",
+            "status": "passed-retained-fields",
+            "returncode": 1,
+            "diagnosticLabel": "combined string literal",
+            "actualStderrRetained": false
+          },
+          {
+            "target": "em44",
+            "case": "large-array",
+            "optimization": 0,
+            "kind": "compile-rejection",
+            "status": "passed-retained-fields",
+            "returncode": 1,
+            "diagnosticLabel": "local storage exceeds",
+            "actualStderrRetained": false
+          },
+          {
+            "target": "em44",
+            "case": "unsupported-port",
+            "optimization": 0,
+            "kind": "compile-rejection",
+            "status": "passed-retained-fields",
+            "returncode": 1,
+            "diagnosticLabel": "syntax error",
+            "actualStderrRetained": false
+          },
+          {
+            "target": "em44",
+            "case": "hello",
+            "optimization": 1,
+            "kind": "execution",
+            "status": "passed-retained-fields",
+            "returncode": 0,
+            "expectedOutputHex": "41434b0a",
+            "actualOutputHex": "41434b0a",
+            "interpreterLogVerified": true
+          },
+          {
+            "target": "em44",
+            "case": "byte-width",
+            "optimization": 1,
+            "kind": "execution",
+            "status": "passed-retained-fields",
+            "returncode": 0,
+            "expectedOutputHex": "425954450a",
+            "actualOutputHex": "425954450a",
+            "interpreterLogVerified": true
+          },
+          {
+            "target": "em44",
+            "case": "use_prnt",
+            "optimization": 1,
+            "kind": "execution",
+            "status": "passed-retained-fields",
+            "returncode": 0,
+            "expectedOutputHex": "7068696c6f736f7068657220323034382065617473206963650a7068696c2e20202020202020202020202020202020363535333620616c736f0a31302074696d6573203130206d616b6573203130300a",
+            "actualOutputHex": "7068696c6f736f7068657220323034382065617473206963650a7068696c2e20202020202020202020202020202020363535333620616c736f0a31302074696d6573203130206d616b6573203130300a",
+            "interpreterLogVerified": true
+          },
+          {
+            "target": "em44",
+            "case": "copy",
+            "optimization": 1,
+            "kind": "execution",
+            "status": "passed-retained-fields",
+            "returncode": 0,
+            "expectedOutputHex": "4f6363616d206368616e6e656c730a00ff",
+            "actualOutputHex": "4f6363616d206368616e6e656c730a00ff",
+            "interpreterLogVerified": true
+          },
+          {
+            "target": "em44",
+            "case": "integers",
+            "optimization": 1,
+            "kind": "execution",
+            "status": "passed-retained-fields",
+            "returncode": 0,
+            "expectedOutputHex": "36353533360a2d37303030300a323134373438333634370a2d323134373438333634380a",
+            "actualOutputHex": "36353533360a2d37303030300a323134373438333634370a2d323134373438333634380a",
+            "interpreterLogVerified": true
+          },
+          {
+            "target": "em44",
+            "case": "channels",
+            "optimization": 1,
+            "kind": "execution",
+            "status": "passed-retained-fields",
+            "returncode": 0,
+            "expectedOutputHex": "3130303030300a414243440a",
+            "actualOutputHex": "3130303030300a414243440a",
+            "interpreterLogVerified": true
+          },
+          {
+            "target": "em44",
+            "case": "arrays",
+            "optimization": 1,
+            "kind": "execution",
+            "status": "passed-retained-fields",
+            "returncode": 0,
+            "expectedOutputHex": "736570617261746520737472696e67730a61646a6163656e7420737472696e67730a616263640a630a",
+            "actualOutputHex": "736570617261746520737472696e67730a61646a6163656e7420737472696e67730a616263640a630a",
+            "interpreterLogVerified": true
+          },
+          {
+            "target": "em44",
+            "case": "files",
+            "optimization": 1,
+            "kind": "execution",
+            "status": "passed-retained-fields",
+            "returncode": 0,
+            "expectedOutputHex": "410a",
+            "actualOutputHex": "410a",
+            "interpreterLogVerified": true
+          },
+          {
+            "target": "em44",
+            "case": "matmul",
+            "optimization": 1,
+            "kind": "execution",
+            "status": "passed-retained-fields",
+            "returncode": 0,
+            "expectedOutputHex": "6e3f0a413f0a783f0a6b3f0a795b305d3d20202032340a795b315d3d20202034370a",
+            "actualOutputHex": "6e3f0a413f0a783f0a6b3f0a795b305d3d20202032340a795b315d3d20202034370a",
+            "interpreterLogVerified": true
+          },
+          {
+            "target": "em44",
+            "case": "xxtoy",
+            "optimization": 1,
+            "kind": "execution",
+            "status": "passed-retained-fields",
+            "returncode": 0,
+            "expectedOutputHex": "66580a",
+            "actualOutputHex": "66580a",
+            "interpreterLogVerified": true
+          },
+          {
+            "target": "em44",
+            "case": "bounds",
+            "optimization": 1,
+            "kind": "runtime-rejection",
+            "status": "passed-retained-fields",
+            "returncode": -6,
+            "diagnosticLabel": "array bound error",
+            "actualStderrRetained": false,
+            "interpreterLogVerified": true
+          },
+          {
+            "target": "em44",
+            "case": "deadlock",
+            "optimization": 1,
+            "kind": "runtime-rejection",
+            "status": "passed-retained-fields",
+            "returncode": -6,
+            "diagnosticLabel": "DEADLOCK",
+            "actualStderrRetained": false,
+            "interpreterLogVerified": true
+          },
+          {
+            "target": "em44",
+            "case": "alt-input-nonblock-False",
+            "optimization": 1,
+            "kind": "execution",
+            "status": "passed-retained-fields",
+            "returncode": 0,
+            "expectedOutputHex": "72656164790a",
+            "actualOutputHex": "72656164790a",
+            "interpreterLogVerified": true
+          },
+          {
+            "target": "em44",
+            "case": "alt-input-nonblock-True",
+            "optimization": 1,
+            "kind": "execution",
+            "status": "passed-retained-fields",
+            "returncode": 0,
+            "expectedOutputHex": "72656164790a",
+            "actualOutputHex": "72656164790a",
+            "interpreterLogVerified": true
+          },
+          {
+            "target": "em44",
+            "case": "terminal",
+            "optimization": 1,
+            "kind": "execution",
+            "status": "passed-retained-fields",
+            "returncode": 0,
+            "expectedOutputHex": "510d0a",
+            "actualOutputHex": "510d0a",
+            "interpreterLogVerified": true
+          },
+          {
+            "target": "em44",
+            "case": "syntax",
+            "optimization": 1,
+            "kind": "compile-rejection",
+            "status": "passed-retained-fields",
+            "returncode": 1,
+            "diagnosticLabel": "syntax error",
+            "actualStderrRetained": false
+          },
+          {
+            "target": "em44",
+            "case": "remainder-zero",
+            "optimization": 1,
+            "kind": "compile-rejection",
+            "status": "passed-retained-fields",
+            "returncode": 1,
+            "diagnosticLabel": "division by zero",
+            "actualStderrRetained": false
+          },
+          {
+            "target": "em44",
+            "case": "shift-range",
+            "optimization": 1,
+            "kind": "compile-rejection",
+            "status": "passed-retained-fields",
+            "returncode": 1,
+            "diagnosticLabel": "shift count",
+            "actualStderrRetained": false
+          },
+          {
+            "target": "em44",
+            "case": "long-string",
+            "optimization": 1,
+            "kind": "compile-rejection",
+            "status": "passed-retained-fields",
+            "returncode": 1,
+            "diagnosticLabel": "exceeds 255",
+            "actualStderrRetained": false
+          },
+          {
+            "target": "em44",
+            "case": "combined-string",
+            "optimization": 1,
+            "kind": "compile-rejection",
+            "status": "passed-retained-fields",
+            "returncode": 1,
+            "diagnosticLabel": "combined string literal",
+            "actualStderrRetained": false
+          },
+          {
+            "target": "em44",
+            "case": "large-array",
+            "optimization": 1,
+            "kind": "compile-rejection",
+            "status": "passed-retained-fields",
+            "returncode": 1,
+            "diagnosticLabel": "local storage exceeds",
+            "actualStderrRetained": false
+          },
+          {
+            "target": "em44",
+            "case": "unsupported-port",
+            "optimization": 1,
+            "kind": "compile-rejection",
+            "status": "passed-retained-fields",
+            "returncode": 1,
+            "diagnosticLabel": "syntax error",
+            "actualStderrRetained": false
+          }
+        ],
+        "sourceFilesVerified": 75,
+        "nativeInventoryEntriesBound": 18
+      },
+      {
+        "target": "emvm",
+        "status": "passed-retained-fields",
+        "rows": 46,
+        "kinds": {
+          "execution": 28,
+          "runtime-rejection": 4,
+          "compile-rejection": 14
+        },
+        "checks": [
+          {
+            "target": "emvm",
+            "case": "hello",
+            "optimization": 0,
+            "kind": "execution",
+            "status": "passed-retained-fields",
+            "returncode": 0,
+            "expectedOutputHex": "41434b0a",
+            "actualOutputHex": "41434b0a"
+          },
+          {
+            "target": "emvm",
+            "case": "byte-width",
+            "optimization": 0,
+            "kind": "execution",
+            "status": "passed-retained-fields",
+            "returncode": 0,
+            "expectedOutputHex": "425954450a",
+            "actualOutputHex": "425954450a"
+          },
+          {
+            "target": "emvm",
+            "case": "use_prnt",
+            "optimization": 0,
+            "kind": "execution",
+            "status": "passed-retained-fields",
+            "returncode": 0,
+            "expectedOutputHex": "7068696c6f736f7068657220323034382065617473206963650a7068696c2e20202020202020202020202020202020363535333620616c736f0a31302074696d6573203130206d616b6573203130300a",
+            "actualOutputHex": "7068696c6f736f7068657220323034382065617473206963650a7068696c2e20202020202020202020202020202020363535333620616c736f0a31302074696d6573203130206d616b6573203130300a"
+          },
+          {
+            "target": "emvm",
+            "case": "copy",
+            "optimization": 0,
+            "kind": "execution",
+            "status": "passed-retained-fields",
+            "returncode": 0,
+            "expectedOutputHex": "4f6363616d206368616e6e656c730a00ff",
+            "actualOutputHex": "4f6363616d206368616e6e656c730a00ff"
+          },
+          {
+            "target": "emvm",
+            "case": "integers",
+            "optimization": 0,
+            "kind": "execution",
+            "status": "passed-retained-fields",
+            "returncode": 0,
+            "expectedOutputHex": "36353533360a2d37303030300a323134373438333634370a2d323134373438333634380a",
+            "actualOutputHex": "36353533360a2d37303030300a323134373438333634370a2d323134373438333634380a"
+          },
+          {
+            "target": "emvm",
+            "case": "channels",
+            "optimization": 0,
+            "kind": "execution",
+            "status": "passed-retained-fields",
+            "returncode": 0,
+            "expectedOutputHex": "3130303030300a414243440a",
+            "actualOutputHex": "3130303030300a414243440a"
+          },
+          {
+            "target": "emvm",
+            "case": "arrays",
+            "optimization": 0,
+            "kind": "execution",
+            "status": "passed-retained-fields",
+            "returncode": 0,
+            "expectedOutputHex": "736570617261746520737472696e67730a61646a6163656e7420737472696e67730a616263640a630a",
+            "actualOutputHex": "736570617261746520737472696e67730a61646a6163656e7420737472696e67730a616263640a630a"
+          },
+          {
+            "target": "emvm",
+            "case": "files",
+            "optimization": 0,
+            "kind": "execution",
+            "status": "passed-retained-fields",
+            "returncode": 0,
+            "expectedOutputHex": "410a",
+            "actualOutputHex": "410a"
+          },
+          {
+            "target": "emvm",
+            "case": "matmul",
+            "optimization": 0,
+            "kind": "execution",
+            "status": "passed-retained-fields",
+            "returncode": 0,
+            "expectedOutputHex": "6e3f0a413f0a783f0a6b3f0a795b305d3d20202032340a795b315d3d20202034370a",
+            "actualOutputHex": "6e3f0a413f0a783f0a6b3f0a795b305d3d20202032340a795b315d3d20202034370a"
+          },
+          {
+            "target": "emvm",
+            "case": "xxtoy",
+            "optimization": 0,
+            "kind": "execution",
+            "status": "passed-retained-fields",
+            "returncode": 0,
+            "expectedOutputHex": "66580a",
+            "actualOutputHex": "66580a"
+          },
+          {
+            "target": "emvm",
+            "case": "clock",
+            "optimization": 0,
+            "kind": "execution",
+            "status": "passed-retained-fields",
+            "returncode": 0,
+            "expectedOutputHex": "434c4f434b0a",
+            "actualOutputHex": "434c4f434b0a"
+          },
+          {
+            "target": "emvm",
+            "case": "bounds",
+            "optimization": 0,
+            "kind": "runtime-rejection",
+            "status": "passed-retained-fields",
+            "returncode": -6,
+            "diagnosticLabel": "array bound error",
+            "actualStderrRetained": false
+          },
+          {
+            "target": "emvm",
+            "case": "deadlock",
+            "optimization": 0,
+            "kind": "runtime-rejection",
+            "status": "passed-retained-fields",
+            "returncode": -6,
+            "diagnosticLabel": "DEADLOCK",
+            "actualStderrRetained": false
+          },
+          {
+            "target": "emvm",
+            "case": "alt-input-nonblock-False",
+            "optimization": 0,
+            "kind": "execution",
+            "status": "passed-retained-fields",
+            "returncode": 0,
+            "expectedOutputHex": "72656164790a",
+            "actualOutputHex": "72656164790a"
+          },
+          {
+            "target": "emvm",
+            "case": "alt-input-nonblock-True",
+            "optimization": 0,
+            "kind": "execution",
+            "status": "passed-retained-fields",
+            "returncode": 0,
+            "expectedOutputHex": "72656164790a",
+            "actualOutputHex": "72656164790a"
+          },
+          {
+            "target": "emvm",
+            "case": "terminal",
+            "optimization": 0,
+            "kind": "execution",
+            "status": "passed-retained-fields",
+            "returncode": 0,
+            "expectedOutputHex": "510d0a",
+            "actualOutputHex": "510d0a"
+          },
+          {
+            "target": "emvm",
+            "case": "syntax",
+            "optimization": 0,
+            "kind": "compile-rejection",
+            "status": "passed-retained-fields",
+            "returncode": 1,
+            "diagnosticLabel": "syntax error",
+            "actualStderrRetained": false
+          },
+          {
+            "target": "emvm",
+            "case": "remainder-zero",
+            "optimization": 0,
+            "kind": "compile-rejection",
+            "status": "passed-retained-fields",
+            "returncode": 1,
+            "diagnosticLabel": "division by zero",
+            "actualStderrRetained": false
+          },
+          {
+            "target": "emvm",
+            "case": "shift-range",
+            "optimization": 0,
+            "kind": "compile-rejection",
+            "status": "passed-retained-fields",
+            "returncode": 1,
+            "diagnosticLabel": "shift count",
+            "actualStderrRetained": false
+          },
+          {
+            "target": "emvm",
+            "case": "long-string",
+            "optimization": 0,
+            "kind": "compile-rejection",
+            "status": "passed-retained-fields",
+            "returncode": 1,
+            "diagnosticLabel": "exceeds 255",
+            "actualStderrRetained": false
+          },
+          {
+            "target": "emvm",
+            "case": "combined-string",
+            "optimization": 0,
+            "kind": "compile-rejection",
+            "status": "passed-retained-fields",
+            "returncode": 1,
+            "diagnosticLabel": "combined string literal",
+            "actualStderrRetained": false
+          },
+          {
+            "target": "emvm",
+            "case": "large-array",
+            "optimization": 0,
+            "kind": "compile-rejection",
+            "status": "passed-retained-fields",
+            "returncode": 1,
+            "diagnosticLabel": "local storage exceeds",
+            "actualStderrRetained": false
+          },
+          {
+            "target": "emvm",
+            "case": "unsupported-port",
+            "optimization": 0,
+            "kind": "compile-rejection",
+            "status": "passed-retained-fields",
+            "returncode": 1,
+            "diagnosticLabel": "syntax error",
+            "actualStderrRetained": false
+          },
+          {
+            "target": "emvm",
+            "case": "hello",
+            "optimization": 1,
+            "kind": "execution",
+            "status": "passed-retained-fields",
+            "returncode": 0,
+            "expectedOutputHex": "41434b0a",
+            "actualOutputHex": "41434b0a"
+          },
+          {
+            "target": "emvm",
+            "case": "byte-width",
+            "optimization": 1,
+            "kind": "execution",
+            "status": "passed-retained-fields",
+            "returncode": 0,
+            "expectedOutputHex": "425954450a",
+            "actualOutputHex": "425954450a"
+          },
+          {
+            "target": "emvm",
+            "case": "use_prnt",
+            "optimization": 1,
+            "kind": "execution",
+            "status": "passed-retained-fields",
+            "returncode": 0,
+            "expectedOutputHex": "7068696c6f736f7068657220323034382065617473206963650a7068696c2e20202020202020202020202020202020363535333620616c736f0a31302074696d6573203130206d616b6573203130300a",
+            "actualOutputHex": "7068696c6f736f7068657220323034382065617473206963650a7068696c2e20202020202020202020202020202020363535333620616c736f0a31302074696d6573203130206d616b6573203130300a"
+          },
+          {
+            "target": "emvm",
+            "case": "copy",
+            "optimization": 1,
+            "kind": "execution",
+            "status": "passed-retained-fields",
+            "returncode": 0,
+            "expectedOutputHex": "4f6363616d206368616e6e656c730a00ff",
+            "actualOutputHex": "4f6363616d206368616e6e656c730a00ff"
+          },
+          {
+            "target": "emvm",
+            "case": "integers",
+            "optimization": 1,
+            "kind": "execution",
+            "status": "passed-retained-fields",
+            "returncode": 0,
+            "expectedOutputHex": "36353533360a2d37303030300a323134373438333634370a2d323134373438333634380a",
+            "actualOutputHex": "36353533360a2d37303030300a323134373438333634370a2d323134373438333634380a"
+          },
+          {
+            "target": "emvm",
+            "case": "channels",
+            "optimization": 1,
+            "kind": "execution",
+            "status": "passed-retained-fields",
+            "returncode": 0,
+            "expectedOutputHex": "3130303030300a414243440a",
+            "actualOutputHex": "3130303030300a414243440a"
+          },
+          {
+            "target": "emvm",
+            "case": "arrays",
+            "optimization": 1,
+            "kind": "execution",
+            "status": "passed-retained-fields",
+            "returncode": 0,
+            "expectedOutputHex": "736570617261746520737472696e67730a61646a6163656e7420737472696e67730a616263640a630a",
+            "actualOutputHex": "736570617261746520737472696e67730a61646a6163656e7420737472696e67730a616263640a630a"
+          },
+          {
+            "target": "emvm",
+            "case": "files",
+            "optimization": 1,
+            "kind": "execution",
+            "status": "passed-retained-fields",
+            "returncode": 0,
+            "expectedOutputHex": "410a",
+            "actualOutputHex": "410a"
+          },
+          {
+            "target": "emvm",
+            "case": "matmul",
+            "optimization": 1,
+            "kind": "execution",
+            "status": "passed-retained-fields",
+            "returncode": 0,
+            "expectedOutputHex": "6e3f0a413f0a783f0a6b3f0a795b305d3d20202032340a795b315d3d20202034370a",
+            "actualOutputHex": "6e3f0a413f0a783f0a6b3f0a795b305d3d20202032340a795b315d3d20202034370a"
+          },
+          {
+            "target": "emvm",
+            "case": "xxtoy",
+            "optimization": 1,
+            "kind": "execution",
+            "status": "passed-retained-fields",
+            "returncode": 0,
+            "expectedOutputHex": "66580a",
+            "actualOutputHex": "66580a"
+          },
+          {
+            "target": "emvm",
+            "case": "clock",
+            "optimization": 1,
+            "kind": "execution",
+            "status": "passed-retained-fields",
+            "returncode": 0,
+            "expectedOutputHex": "434c4f434b0a",
+            "actualOutputHex": "434c4f434b0a"
+          },
+          {
+            "target": "emvm",
+            "case": "bounds",
+            "optimization": 1,
+            "kind": "runtime-rejection",
+            "status": "passed-retained-fields",
+            "returncode": -6,
+            "diagnosticLabel": "array bound error",
+            "actualStderrRetained": false
+          },
+          {
+            "target": "emvm",
+            "case": "deadlock",
+            "optimization": 1,
+            "kind": "runtime-rejection",
+            "status": "passed-retained-fields",
+            "returncode": -6,
+            "diagnosticLabel": "DEADLOCK",
+            "actualStderrRetained": false
+          },
+          {
+            "target": "emvm",
+            "case": "alt-input-nonblock-False",
+            "optimization": 1,
+            "kind": "execution",
+            "status": "passed-retained-fields",
+            "returncode": 0,
+            "expectedOutputHex": "72656164790a",
+            "actualOutputHex": "72656164790a"
+          },
+          {
+            "target": "emvm",
+            "case": "alt-input-nonblock-True",
+            "optimization": 1,
+            "kind": "execution",
+            "status": "passed-retained-fields",
+            "returncode": 0,
+            "expectedOutputHex": "72656164790a",
+            "actualOutputHex": "72656164790a"
+          },
+          {
+            "target": "emvm",
+            "case": "terminal",
+            "optimization": 1,
+            "kind": "execution",
+            "status": "passed-retained-fields",
+            "returncode": 0,
+            "expectedOutputHex": "510d0a",
+            "actualOutputHex": "510d0a"
+          },
+          {
+            "target": "emvm",
+            "case": "syntax",
+            "optimization": 1,
+            "kind": "compile-rejection",
+            "status": "passed-retained-fields",
+            "returncode": 1,
+            "diagnosticLabel": "syntax error",
+            "actualStderrRetained": false
+          },
+          {
+            "target": "emvm",
+            "case": "remainder-zero",
+            "optimization": 1,
+            "kind": "compile-rejection",
+            "status": "passed-retained-fields",
+            "returncode": 1,
+            "diagnosticLabel": "division by zero",
+            "actualStderrRetained": false
+          },
+          {
+            "target": "emvm",
+            "case": "shift-range",
+            "optimization": 1,
+            "kind": "compile-rejection",
+            "status": "passed-retained-fields",
+            "returncode": 1,
+            "diagnosticLabel": "shift count",
+            "actualStderrRetained": false
+          },
+          {
+            "target": "emvm",
+            "case": "long-string",
+            "optimization": 1,
+            "kind": "compile-rejection",
+            "status": "passed-retained-fields",
+            "returncode": 1,
+            "diagnosticLabel": "exceeds 255",
+            "actualStderrRetained": false
+          },
+          {
+            "target": "emvm",
+            "case": "combined-string",
+            "optimization": 1,
+            "kind": "compile-rejection",
+            "status": "passed-retained-fields",
+            "returncode": 1,
+            "diagnosticLabel": "combined string literal",
+            "actualStderrRetained": false
+          },
+          {
+            "target": "emvm",
+            "case": "large-array",
+            "optimization": 1,
+            "kind": "compile-rejection",
+            "status": "passed-retained-fields",
+            "returncode": 1,
+            "diagnosticLabel": "local storage exceeds",
+            "actualStderrRetained": false
+          },
+          {
+            "target": "emvm",
+            "case": "unsupported-port",
+            "optimization": 1,
+            "kind": "compile-rejection",
+            "status": "passed-retained-fields",
+            "returncode": 1,
+            "diagnosticLabel": "syntax error",
+            "actualStderrRetained": false
+          }
+        ],
+        "sourceFilesVerified": 82,
+        "nativeInventoryEntriesBound": 17
+      },
+      {
+        "target": "linux386",
+        "status": "passed-retained-fields",
+        "rows": 44,
+        "kinds": {
+          "execution": 26,
+          "runtime-rejection": 4,
+          "compile-rejection": 14
+        },
+        "checks": [
+          {
+            "target": "linux386",
+            "case": "hello",
+            "optimization": 0,
+            "kind": "execution",
+            "status": "passed-retained-fields",
+            "returncode": 0,
+            "expectedOutputHex": "41434b0a",
+            "actualOutputHex": "41434b0a"
+          },
+          {
+            "target": "linux386",
+            "case": "byte-width",
+            "optimization": 0,
+            "kind": "execution",
+            "status": "passed-retained-fields",
+            "returncode": 0,
+            "expectedOutputHex": "425954450a",
+            "actualOutputHex": "425954450a"
+          },
+          {
+            "target": "linux386",
+            "case": "use_prnt",
+            "optimization": 0,
+            "kind": "execution",
+            "status": "passed-retained-fields",
+            "returncode": 0,
+            "expectedOutputHex": "7068696c6f736f7068657220323034382065617473206963650a7068696c2e20202020202020202020202020202020363535333620616c736f0a31302074696d6573203130206d616b6573203130300a",
+            "actualOutputHex": "7068696c6f736f7068657220323034382065617473206963650a7068696c2e20202020202020202020202020202020363535333620616c736f0a31302074696d6573203130206d616b6573203130300a"
+          },
+          {
+            "target": "linux386",
+            "case": "copy",
+            "optimization": 0,
+            "kind": "execution",
+            "status": "passed-retained-fields",
+            "returncode": 0,
+            "expectedOutputHex": "4f6363616d206368616e6e656c730a00ff",
+            "actualOutputHex": "4f6363616d206368616e6e656c730a00ff"
+          },
+          {
+            "target": "linux386",
+            "case": "integers",
+            "optimization": 0,
+            "kind": "execution",
+            "status": "passed-retained-fields",
+            "returncode": 0,
+            "expectedOutputHex": "36353533360a2d37303030300a323134373438333634370a2d323134373438333634380a",
+            "actualOutputHex": "36353533360a2d37303030300a323134373438333634370a2d323134373438333634380a"
+          },
+          {
+            "target": "linux386",
+            "case": "channels",
+            "optimization": 0,
+            "kind": "execution",
+            "status": "passed-retained-fields",
+            "returncode": 0,
+            "expectedOutputHex": "3130303030300a414243440a",
+            "actualOutputHex": "3130303030300a414243440a"
+          },
+          {
+            "target": "linux386",
+            "case": "arrays",
+            "optimization": 0,
+            "kind": "execution",
+            "status": "passed-retained-fields",
+            "returncode": 0,
+            "expectedOutputHex": "736570617261746520737472696e67730a61646a6163656e7420737472696e67730a616263640a630a",
+            "actualOutputHex": "736570617261746520737472696e67730a61646a6163656e7420737472696e67730a616263640a630a"
+          },
+          {
+            "target": "linux386",
+            "case": "files",
+            "optimization": 0,
+            "kind": "execution",
+            "status": "passed-retained-fields",
+            "returncode": 0,
+            "expectedOutputHex": "410a",
+            "actualOutputHex": "410a"
+          },
+          {
+            "target": "linux386",
+            "case": "matmul",
+            "optimization": 0,
+            "kind": "execution",
+            "status": "passed-retained-fields",
+            "returncode": 0,
+            "expectedOutputHex": "6e3f0a413f0a783f0a6b3f0a795b305d3d20202032340a795b315d3d20202034370a",
+            "actualOutputHex": "6e3f0a413f0a783f0a6b3f0a795b305d3d20202032340a795b315d3d20202034370a"
+          },
+          {
+            "target": "linux386",
+            "case": "xxtoy",
+            "optimization": 0,
+            "kind": "execution",
+            "status": "passed-retained-fields",
+            "returncode": 0,
+            "expectedOutputHex": "66580a",
+            "actualOutputHex": "66580a"
+          },
+          {
+            "target": "linux386",
+            "case": "bounds",
+            "optimization": 0,
+            "kind": "runtime-rejection",
+            "status": "passed-retained-fields",
+            "returncode": -6,
+            "diagnosticLabel": "array bound error",
+            "actualStderrRetained": false
+          },
+          {
+            "target": "linux386",
+            "case": "deadlock",
+            "optimization": 0,
+            "kind": "runtime-rejection",
+            "status": "passed-retained-fields",
+            "returncode": -6,
+            "diagnosticLabel": "DEADLOCK",
+            "actualStderrRetained": false
+          },
+          {
+            "target": "linux386",
+            "case": "alt-input-nonblock-False",
+            "optimization": 0,
+            "kind": "execution",
+            "status": "passed-retained-fields",
+            "returncode": 0,
+            "expectedOutputHex": "72656164790a",
+            "actualOutputHex": "72656164790a"
+          },
+          {
+            "target": "linux386",
+            "case": "alt-input-nonblock-True",
+            "optimization": 0,
+            "kind": "execution",
+            "status": "passed-retained-fields",
+            "returncode": 0,
+            "expectedOutputHex": "72656164790a",
+            "actualOutputHex": "72656164790a"
+          },
+          {
+            "target": "linux386",
+            "case": "terminal",
+            "optimization": 0,
+            "kind": "execution",
+            "status": "passed-retained-fields",
+            "returncode": 0,
+            "expectedOutputHex": "510d0a",
+            "actualOutputHex": "510d0a"
+          },
+          {
+            "target": "linux386",
+            "case": "syntax",
+            "optimization": 0,
+            "kind": "compile-rejection",
+            "status": "passed-retained-fields",
+            "returncode": 1,
+            "diagnosticLabel": "syntax error",
+            "actualStderrRetained": false
+          },
+          {
+            "target": "linux386",
+            "case": "remainder-zero",
+            "optimization": 0,
+            "kind": "compile-rejection",
+            "status": "passed-retained-fields",
+            "returncode": 1,
+            "diagnosticLabel": "division by zero",
+            "actualStderrRetained": false
+          },
+          {
+            "target": "linux386",
+            "case": "shift-range",
+            "optimization": 0,
+            "kind": "compile-rejection",
+            "status": "passed-retained-fields",
+            "returncode": 1,
+            "diagnosticLabel": "shift count",
+            "actualStderrRetained": false
+          },
+          {
+            "target": "linux386",
+            "case": "long-string",
+            "optimization": 0,
+            "kind": "compile-rejection",
+            "status": "passed-retained-fields",
+            "returncode": 1,
+            "diagnosticLabel": "exceeds 255",
+            "actualStderrRetained": false
+          },
+          {
+            "target": "linux386",
+            "case": "combined-string",
+            "optimization": 0,
+            "kind": "compile-rejection",
+            "status": "passed-retained-fields",
+            "returncode": 1,
+            "diagnosticLabel": "combined string literal",
+            "actualStderrRetained": false
+          },
+          {
+            "target": "linux386",
+            "case": "large-array",
+            "optimization": 0,
+            "kind": "compile-rejection",
+            "status": "passed-retained-fields",
+            "returncode": 1,
+            "diagnosticLabel": "local storage exceeds",
+            "actualStderrRetained": false
+          },
+          {
+            "target": "linux386",
+            "case": "unsupported-port",
+            "optimization": 0,
+            "kind": "compile-rejection",
+            "status": "passed-retained-fields",
+            "returncode": 1,
+            "diagnosticLabel": "syntax error",
+            "actualStderrRetained": false
+          },
+          {
+            "target": "linux386",
+            "case": "hello",
+            "optimization": 1,
+            "kind": "execution",
+            "status": "passed-retained-fields",
+            "returncode": 0,
+            "expectedOutputHex": "41434b0a",
+            "actualOutputHex": "41434b0a"
+          },
+          {
+            "target": "linux386",
+            "case": "byte-width",
+            "optimization": 1,
+            "kind": "execution",
+            "status": "passed-retained-fields",
+            "returncode": 0,
+            "expectedOutputHex": "425954450a",
+            "actualOutputHex": "425954450a"
+          },
+          {
+            "target": "linux386",
+            "case": "use_prnt",
+            "optimization": 1,
+            "kind": "execution",
+            "status": "passed-retained-fields",
+            "returncode": 0,
+            "expectedOutputHex": "7068696c6f736f7068657220323034382065617473206963650a7068696c2e20202020202020202020202020202020363535333620616c736f0a31302074696d6573203130206d616b6573203130300a",
+            "actualOutputHex": "7068696c6f736f7068657220323034382065617473206963650a7068696c2e20202020202020202020202020202020363535333620616c736f0a31302074696d6573203130206d616b6573203130300a"
+          },
+          {
+            "target": "linux386",
+            "case": "copy",
+            "optimization": 1,
+            "kind": "execution",
+            "status": "passed-retained-fields",
+            "returncode": 0,
+            "expectedOutputHex": "4f6363616d206368616e6e656c730a00ff",
+            "actualOutputHex": "4f6363616d206368616e6e656c730a00ff"
+          },
+          {
+            "target": "linux386",
+            "case": "integers",
+            "optimization": 1,
+            "kind": "execution",
+            "status": "passed-retained-fields",
+            "returncode": 0,
+            "expectedOutputHex": "36353533360a2d37303030300a323134373438333634370a2d323134373438333634380a",
+            "actualOutputHex": "36353533360a2d37303030300a323134373438333634370a2d323134373438333634380a"
+          },
+          {
+            "target": "linux386",
+            "case": "channels",
+            "optimization": 1,
+            "kind": "execution",
+            "status": "passed-retained-fields",
+            "returncode": 0,
+            "expectedOutputHex": "3130303030300a414243440a",
+            "actualOutputHex": "3130303030300a414243440a"
+          },
+          {
+            "target": "linux386",
+            "case": "arrays",
+            "optimization": 1,
+            "kind": "execution",
+            "status": "passed-retained-fields",
+            "returncode": 0,
+            "expectedOutputHex": "736570617261746520737472696e67730a61646a6163656e7420737472696e67730a616263640a630a",
+            "actualOutputHex": "736570617261746520737472696e67730a61646a6163656e7420737472696e67730a616263640a630a"
+          },
+          {
+            "target": "linux386",
+            "case": "files",
+            "optimization": 1,
+            "kind": "execution",
+            "status": "passed-retained-fields",
+            "returncode": 0,
+            "expectedOutputHex": "410a",
+            "actualOutputHex": "410a"
+          },
+          {
+            "target": "linux386",
+            "case": "matmul",
+            "optimization": 1,
+            "kind": "execution",
+            "status": "passed-retained-fields",
+            "returncode": 0,
+            "expectedOutputHex": "6e3f0a413f0a783f0a6b3f0a795b305d3d20202032340a795b315d3d20202034370a",
+            "actualOutputHex": "6e3f0a413f0a783f0a6b3f0a795b305d3d20202032340a795b315d3d20202034370a"
+          },
+          {
+            "target": "linux386",
+            "case": "xxtoy",
+            "optimization": 1,
+            "kind": "execution",
+            "status": "passed-retained-fields",
+            "returncode": 0,
+            "expectedOutputHex": "66580a",
+            "actualOutputHex": "66580a"
+          },
+          {
+            "target": "linux386",
+            "case": "bounds",
+            "optimization": 1,
+            "kind": "runtime-rejection",
+            "status": "passed-retained-fields",
+            "returncode": -6,
+            "diagnosticLabel": "array bound error",
+            "actualStderrRetained": false
+          },
+          {
+            "target": "linux386",
+            "case": "deadlock",
+            "optimization": 1,
+            "kind": "runtime-rejection",
+            "status": "passed-retained-fields",
+            "returncode": -6,
+            "diagnosticLabel": "DEADLOCK",
+            "actualStderrRetained": false
+          },
+          {
+            "target": "linux386",
+            "case": "alt-input-nonblock-False",
+            "optimization": 1,
+            "kind": "execution",
+            "status": "passed-retained-fields",
+            "returncode": 0,
+            "expectedOutputHex": "72656164790a",
+            "actualOutputHex": "72656164790a"
+          },
+          {
+            "target": "linux386",
+            "case": "alt-input-nonblock-True",
+            "optimization": 1,
+            "kind": "execution",
+            "status": "passed-retained-fields",
+            "returncode": 0,
+            "expectedOutputHex": "72656164790a",
+            "actualOutputHex": "72656164790a"
+          },
+          {
+            "target": "linux386",
+            "case": "terminal",
+            "optimization": 1,
+            "kind": "execution",
+            "status": "passed-retained-fields",
+            "returncode": 0,
+            "expectedOutputHex": "510d0a",
+            "actualOutputHex": "510d0a"
+          },
+          {
+            "target": "linux386",
+            "case": "syntax",
+            "optimization": 1,
+            "kind": "compile-rejection",
+            "status": "passed-retained-fields",
+            "returncode": 1,
+            "diagnosticLabel": "syntax error",
+            "actualStderrRetained": false
+          },
+          {
+            "target": "linux386",
+            "case": "remainder-zero",
+            "optimization": 1,
+            "kind": "compile-rejection",
+            "status": "passed-retained-fields",
+            "returncode": 1,
+            "diagnosticLabel": "division by zero",
+            "actualStderrRetained": false
+          },
+          {
+            "target": "linux386",
+            "case": "shift-range",
+            "optimization": 1,
+            "kind": "compile-rejection",
+            "status": "passed-retained-fields",
+            "returncode": 1,
+            "diagnosticLabel": "shift count",
+            "actualStderrRetained": false
+          },
+          {
+            "target": "linux386",
+            "case": "long-string",
+            "optimization": 1,
+            "kind": "compile-rejection",
+            "status": "passed-retained-fields",
+            "returncode": 1,
+            "diagnosticLabel": "exceeds 255",
+            "actualStderrRetained": false
+          },
+          {
+            "target": "linux386",
+            "case": "combined-string",
+            "optimization": 1,
+            "kind": "compile-rejection",
+            "status": "passed-retained-fields",
+            "returncode": 1,
+            "diagnosticLabel": "combined string literal",
+            "actualStderrRetained": false
+          },
+          {
+            "target": "linux386",
+            "case": "large-array",
+            "optimization": 1,
+            "kind": "compile-rejection",
+            "status": "passed-retained-fields",
+            "returncode": 1,
+            "diagnosticLabel": "local storage exceeds",
+            "actualStderrRetained": false
+          },
+          {
+            "target": "linux386",
+            "case": "unsupported-port",
+            "optimization": 1,
+            "kind": "compile-rejection",
+            "status": "passed-retained-fields",
+            "returncode": 1,
+            "diagnosticLabel": "syntax error",
+            "actualStderrRetained": false
+          }
+        ],
+        "sourceFilesVerified": 64,
+        "nativeInventoryEntriesBound": 20
+      },
+      {
+        "target": "linux68k",
+        "status": "passed-retained-fields",
+        "rows": 48,
+        "kinds": {
+          "range-check-abi": 4,
+          "execution": 26,
+          "runtime-rejection": 4,
+          "compile-rejection": 14
+        },
+        "checks": [
+          {
+            "target": "linux68k",
+            "case": "range-abi-negative-0",
+            "optimization": 0,
+            "kind": "range-check-abi",
+            "status": "passed-retained-fields",
+            "returncode": 0,
+            "expectedReturncode": 0
+          },
+          {
+            "target": "linux68k",
+            "case": "range-abi-negative-1",
+            "optimization": 0,
+            "kind": "range-check-abi",
+            "status": "passed-retained-fields",
+            "returncode": 71,
+            "expectedReturncode": 71
+          },
+          {
+            "target": "linux68k",
+            "case": "hello",
+            "optimization": 0,
+            "kind": "execution",
+            "status": "passed-retained-fields",
+            "returncode": 0,
+            "expectedOutputHex": "41434b0a",
+            "actualOutputHex": "41434b0a"
+          },
+          {
+            "target": "linux68k",
+            "case": "byte-width",
+            "optimization": 0,
+            "kind": "execution",
+            "status": "passed-retained-fields",
+            "returncode": 0,
+            "expectedOutputHex": "425954450a",
+            "actualOutputHex": "425954450a"
+          },
+          {
+            "target": "linux68k",
+            "case": "use_prnt",
+            "optimization": 0,
+            "kind": "execution",
+            "status": "passed-retained-fields",
+            "returncode": 0,
+            "expectedOutputHex": "7068696c6f736f7068657220323034382065617473206963650a7068696c2e20202020202020202020202020202020363535333620616c736f0a31302074696d6573203130206d616b6573203130300a",
+            "actualOutputHex": "7068696c6f736f7068657220323034382065617473206963650a7068696c2e20202020202020202020202020202020363535333620616c736f0a31302074696d6573203130206d616b6573203130300a"
+          },
+          {
+            "target": "linux68k",
+            "case": "copy",
+            "optimization": 0,
+            "kind": "execution",
+            "status": "passed-retained-fields",
+            "returncode": 0,
+            "expectedOutputHex": "4f6363616d206368616e6e656c730a00ff",
+            "actualOutputHex": "4f6363616d206368616e6e656c730a00ff"
+          },
+          {
+            "target": "linux68k",
+            "case": "integers",
+            "optimization": 0,
+            "kind": "execution",
+            "status": "passed-retained-fields",
+            "returncode": 0,
+            "expectedOutputHex": "36353533360a2d37303030300a323134373438333634370a2d323134373438333634380a",
+            "actualOutputHex": "36353533360a2d37303030300a323134373438333634370a2d323134373438333634380a"
+          },
+          {
+            "target": "linux68k",
+            "case": "channels",
+            "optimization": 0,
+            "kind": "execution",
+            "status": "passed-retained-fields",
+            "returncode": 0,
+            "expectedOutputHex": "3130303030300a414243440a",
+            "actualOutputHex": "3130303030300a414243440a"
+          },
+          {
+            "target": "linux68k",
+            "case": "arrays",
+            "optimization": 0,
+            "kind": "execution",
+            "status": "passed-retained-fields",
+            "returncode": 0,
+            "expectedOutputHex": "736570617261746520737472696e67730a61646a6163656e7420737472696e67730a616263640a630a",
+            "actualOutputHex": "736570617261746520737472696e67730a61646a6163656e7420737472696e67730a616263640a630a"
+          },
+          {
+            "target": "linux68k",
+            "case": "files",
+            "optimization": 0,
+            "kind": "execution",
+            "status": "passed-retained-fields",
+            "returncode": 0,
+            "expectedOutputHex": "410a",
+            "actualOutputHex": "410a"
+          },
+          {
+            "target": "linux68k",
+            "case": "matmul",
+            "optimization": 0,
+            "kind": "execution",
+            "status": "passed-retained-fields",
+            "returncode": 0,
+            "expectedOutputHex": "6e3f0a413f0a783f0a6b3f0a795b305d3d20202032340a795b315d3d20202034370a",
+            "actualOutputHex": "6e3f0a413f0a783f0a6b3f0a795b305d3d20202032340a795b315d3d20202034370a"
+          },
+          {
+            "target": "linux68k",
+            "case": "xxtoy",
+            "optimization": 0,
+            "kind": "execution",
+            "status": "passed-retained-fields",
+            "returncode": 0,
+            "expectedOutputHex": "66580a",
+            "actualOutputHex": "66580a"
+          },
+          {
+            "target": "linux68k",
+            "case": "bounds",
+            "optimization": 0,
+            "kind": "runtime-rejection",
+            "status": "passed-retained-fields",
+            "returncode": -6,
+            "diagnosticLabel": "array bound error",
+            "actualStderrRetained": false
+          },
+          {
+            "target": "linux68k",
+            "case": "deadlock",
+            "optimization": 0,
+            "kind": "runtime-rejection",
+            "status": "passed-retained-fields",
+            "returncode": -6,
+            "diagnosticLabel": "DEADLOCK",
+            "actualStderrRetained": false
+          },
+          {
+            "target": "linux68k",
+            "case": "alt-input-nonblock-False",
+            "optimization": 0,
+            "kind": "execution",
+            "status": "passed-retained-fields",
+            "returncode": 0,
+            "expectedOutputHex": "72656164790a",
+            "actualOutputHex": "72656164790a"
+          },
+          {
+            "target": "linux68k",
+            "case": "alt-input-nonblock-True",
+            "optimization": 0,
+            "kind": "execution",
+            "status": "passed-retained-fields",
+            "returncode": 0,
+            "expectedOutputHex": "72656164790a",
+            "actualOutputHex": "72656164790a"
+          },
+          {
+            "target": "linux68k",
+            "case": "terminal",
+            "optimization": 0,
+            "kind": "execution",
+            "status": "passed-retained-fields",
+            "returncode": 0,
+            "expectedOutputHex": "510d0a",
+            "actualOutputHex": "510d0a"
+          },
+          {
+            "target": "linux68k",
+            "case": "syntax",
+            "optimization": 0,
+            "kind": "compile-rejection",
+            "status": "passed-retained-fields",
+            "returncode": 1,
+            "diagnosticLabel": "syntax error",
+            "actualStderrRetained": false
+          },
+          {
+            "target": "linux68k",
+            "case": "remainder-zero",
+            "optimization": 0,
+            "kind": "compile-rejection",
+            "status": "passed-retained-fields",
+            "returncode": 1,
+            "diagnosticLabel": "division by zero",
+            "actualStderrRetained": false
+          },
+          {
+            "target": "linux68k",
+            "case": "shift-range",
+            "optimization": 0,
+            "kind": "compile-rejection",
+            "status": "passed-retained-fields",
+            "returncode": 1,
+            "diagnosticLabel": "shift count",
+            "actualStderrRetained": false
+          },
+          {
+            "target": "linux68k",
+            "case": "long-string",
+            "optimization": 0,
+            "kind": "compile-rejection",
+            "status": "passed-retained-fields",
+            "returncode": 1,
+            "diagnosticLabel": "exceeds 255",
+            "actualStderrRetained": false
+          },
+          {
+            "target": "linux68k",
+            "case": "combined-string",
+            "optimization": 0,
+            "kind": "compile-rejection",
+            "status": "passed-retained-fields",
+            "returncode": 1,
+            "diagnosticLabel": "combined string literal",
+            "actualStderrRetained": false
+          },
+          {
+            "target": "linux68k",
+            "case": "large-array",
+            "optimization": 0,
+            "kind": "compile-rejection",
+            "status": "passed-retained-fields",
+            "returncode": 1,
+            "diagnosticLabel": "local storage exceeds",
+            "actualStderrRetained": false
+          },
+          {
+            "target": "linux68k",
+            "case": "unsupported-port",
+            "optimization": 0,
+            "kind": "compile-rejection",
+            "status": "passed-retained-fields",
+            "returncode": 1,
+            "diagnosticLabel": "syntax error",
+            "actualStderrRetained": false
+          },
+          {
+            "target": "linux68k",
+            "case": "range-abi-negative-0",
+            "optimization": 1,
+            "kind": "range-check-abi",
+            "status": "passed-retained-fields",
+            "returncode": 0,
+            "expectedReturncode": 0
+          },
+          {
+            "target": "linux68k",
+            "case": "range-abi-negative-1",
+            "optimization": 1,
+            "kind": "range-check-abi",
+            "status": "passed-retained-fields",
+            "returncode": 71,
+            "expectedReturncode": 71
+          },
+          {
+            "target": "linux68k",
+            "case": "hello",
+            "optimization": 1,
+            "kind": "execution",
+            "status": "passed-retained-fields",
+            "returncode": 0,
+            "expectedOutputHex": "41434b0a",
+            "actualOutputHex": "41434b0a"
+          },
+          {
+            "target": "linux68k",
+            "case": "byte-width",
+            "optimization": 1,
+            "kind": "execution",
+            "status": "passed-retained-fields",
+            "returncode": 0,
+            "expectedOutputHex": "425954450a",
+            "actualOutputHex": "425954450a"
+          },
+          {
+            "target": "linux68k",
+            "case": "use_prnt",
+            "optimization": 1,
+            "kind": "execution",
+            "status": "passed-retained-fields",
+            "returncode": 0,
+            "expectedOutputHex": "7068696c6f736f7068657220323034382065617473206963650a7068696c2e20202020202020202020202020202020363535333620616c736f0a31302074696d6573203130206d616b6573203130300a",
+            "actualOutputHex": "7068696c6f736f7068657220323034382065617473206963650a7068696c2e20202020202020202020202020202020363535333620616c736f0a31302074696d6573203130206d616b6573203130300a"
+          },
+          {
+            "target": "linux68k",
+            "case": "copy",
+            "optimization": 1,
+            "kind": "execution",
+            "status": "passed-retained-fields",
+            "returncode": 0,
+            "expectedOutputHex": "4f6363616d206368616e6e656c730a00ff",
+            "actualOutputHex": "4f6363616d206368616e6e656c730a00ff"
+          },
+          {
+            "target": "linux68k",
+            "case": "integers",
+            "optimization": 1,
+            "kind": "execution",
+            "status": "passed-retained-fields",
+            "returncode": 0,
+            "expectedOutputHex": "36353533360a2d37303030300a323134373438333634370a2d323134373438333634380a",
+            "actualOutputHex": "36353533360a2d37303030300a323134373438333634370a2d323134373438333634380a"
+          },
+          {
+            "target": "linux68k",
+            "case": "channels",
+            "optimization": 1,
+            "kind": "execution",
+            "status": "passed-retained-fields",
+            "returncode": 0,
+            "expectedOutputHex": "3130303030300a414243440a",
+            "actualOutputHex": "3130303030300a414243440a"
+          },
+          {
+            "target": "linux68k",
+            "case": "arrays",
+            "optimization": 1,
+            "kind": "execution",
+            "status": "passed-retained-fields",
+            "returncode": 0,
+            "expectedOutputHex": "736570617261746520737472696e67730a61646a6163656e7420737472696e67730a616263640a630a",
+            "actualOutputHex": "736570617261746520737472696e67730a61646a6163656e7420737472696e67730a616263640a630a"
+          },
+          {
+            "target": "linux68k",
+            "case": "files",
+            "optimization": 1,
+            "kind": "execution",
+            "status": "passed-retained-fields",
+            "returncode": 0,
+            "expectedOutputHex": "410a",
+            "actualOutputHex": "410a"
+          },
+          {
+            "target": "linux68k",
+            "case": "matmul",
+            "optimization": 1,
+            "kind": "execution",
+            "status": "passed-retained-fields",
+            "returncode": 0,
+            "expectedOutputHex": "6e3f0a413f0a783f0a6b3f0a795b305d3d20202032340a795b315d3d20202034370a",
+            "actualOutputHex": "6e3f0a413f0a783f0a6b3f0a795b305d3d20202032340a795b315d3d20202034370a"
+          },
+          {
+            "target": "linux68k",
+            "case": "xxtoy",
+            "optimization": 1,
+            "kind": "execution",
+            "status": "passed-retained-fields",
+            "returncode": 0,
+            "expectedOutputHex": "66580a",
+            "actualOutputHex": "66580a"
+          },
+          {
+            "target": "linux68k",
+            "case": "bounds",
+            "optimization": 1,
+            "kind": "runtime-rejection",
+            "status": "passed-retained-fields",
+            "returncode": -6,
+            "diagnosticLabel": "array bound error",
+            "actualStderrRetained": false
+          },
+          {
+            "target": "linux68k",
+            "case": "deadlock",
+            "optimization": 1,
+            "kind": "runtime-rejection",
+            "status": "passed-retained-fields",
+            "returncode": -6,
+            "diagnosticLabel": "DEADLOCK",
+            "actualStderrRetained": false
+          },
+          {
+            "target": "linux68k",
+            "case": "alt-input-nonblock-False",
+            "optimization": 1,
+            "kind": "execution",
+            "status": "passed-retained-fields",
+            "returncode": 0,
+            "expectedOutputHex": "72656164790a",
+            "actualOutputHex": "72656164790a"
+          },
+          {
+            "target": "linux68k",
+            "case": "alt-input-nonblock-True",
+            "optimization": 1,
+            "kind": "execution",
+            "status": "passed-retained-fields",
+            "returncode": 0,
+            "expectedOutputHex": "72656164790a",
+            "actualOutputHex": "72656164790a"
+          },
+          {
+            "target": "linux68k",
+            "case": "terminal",
+            "optimization": 1,
+            "kind": "execution",
+            "status": "passed-retained-fields",
+            "returncode": 0,
+            "expectedOutputHex": "510d0a",
+            "actualOutputHex": "510d0a"
+          },
+          {
+            "target": "linux68k",
+            "case": "syntax",
+            "optimization": 1,
+            "kind": "compile-rejection",
+            "status": "passed-retained-fields",
+            "returncode": 1,
+            "diagnosticLabel": "syntax error",
+            "actualStderrRetained": false
+          },
+          {
+            "target": "linux68k",
+            "case": "remainder-zero",
+            "optimization": 1,
+            "kind": "compile-rejection",
+            "status": "passed-retained-fields",
+            "returncode": 1,
+            "diagnosticLabel": "division by zero",
+            "actualStderrRetained": false
+          },
+          {
+            "target": "linux68k",
+            "case": "shift-range",
+            "optimization": 1,
+            "kind": "compile-rejection",
+            "status": "passed-retained-fields",
+            "returncode": 1,
+            "diagnosticLabel": "shift count",
+            "actualStderrRetained": false
+          },
+          {
+            "target": "linux68k",
+            "case": "long-string",
+            "optimization": 1,
+            "kind": "compile-rejection",
+            "status": "passed-retained-fields",
+            "returncode": 1,
+            "diagnosticLabel": "exceeds 255",
+            "actualStderrRetained": false
+          },
+          {
+            "target": "linux68k",
+            "case": "combined-string",
+            "optimization": 1,
+            "kind": "compile-rejection",
+            "status": "passed-retained-fields",
+            "returncode": 1,
+            "diagnosticLabel": "combined string literal",
+            "actualStderrRetained": false
+          },
+          {
+            "target": "linux68k",
+            "case": "large-array",
+            "optimization": 1,
+            "kind": "compile-rejection",
+            "status": "passed-retained-fields",
+            "returncode": 1,
+            "diagnosticLabel": "local storage exceeds",
+            "actualStderrRetained": false
+          },
+          {
+            "target": "linux68k",
+            "case": "unsupported-port",
+            "optimization": 1,
+            "kind": "compile-rejection",
+            "status": "passed-retained-fields",
+            "returncode": 1,
+            "diagnosticLabel": "syntax error",
+            "actualStderrRetained": false
+          }
+        ],
+        "sourceFilesVerified": 67,
+        "nativeInventoryEntriesBound": 20
+      },
+      {
+        "target": "linuxmips",
+        "status": "passed-retained-fields",
+        "rows": 44,
+        "kinds": {
+          "execution": 26,
+          "runtime-rejection": 4,
+          "compile-rejection": 14
+        },
+        "checks": [
+          {
+            "target": "linuxmips",
+            "case": "hello",
+            "optimization": 0,
+            "kind": "execution",
+            "status": "passed-retained-fields",
+            "returncode": 0,
+            "expectedOutputHex": "41434b0a",
+            "actualOutputHex": "41434b0a"
+          },
+          {
+            "target": "linuxmips",
+            "case": "byte-width",
+            "optimization": 0,
+            "kind": "execution",
+            "status": "passed-retained-fields",
+            "returncode": 0,
+            "expectedOutputHex": "425954450a",
+            "actualOutputHex": "425954450a"
+          },
+          {
+            "target": "linuxmips",
+            "case": "use_prnt",
+            "optimization": 0,
+            "kind": "execution",
+            "status": "passed-retained-fields",
+            "returncode": 0,
+            "expectedOutputHex": "7068696c6f736f7068657220323034382065617473206963650a7068696c2e20202020202020202020202020202020363535333620616c736f0a31302074696d6573203130206d616b6573203130300a",
+            "actualOutputHex": "7068696c6f736f7068657220323034382065617473206963650a7068696c2e20202020202020202020202020202020363535333620616c736f0a31302074696d6573203130206d616b6573203130300a"
+          },
+          {
+            "target": "linuxmips",
+            "case": "copy",
+            "optimization": 0,
+            "kind": "execution",
+            "status": "passed-retained-fields",
+            "returncode": 0,
+            "expectedOutputHex": "4f6363616d206368616e6e656c730a00ff",
+            "actualOutputHex": "4f6363616d206368616e6e656c730a00ff"
+          },
+          {
+            "target": "linuxmips",
+            "case": "integers",
+            "optimization": 0,
+            "kind": "execution",
+            "status": "passed-retained-fields",
+            "returncode": 0,
+            "expectedOutputHex": "36353533360a2d37303030300a323134373438333634370a2d323134373438333634380a",
+            "actualOutputHex": "36353533360a2d37303030300a323134373438333634370a2d323134373438333634380a"
+          },
+          {
+            "target": "linuxmips",
+            "case": "channels",
+            "optimization": 0,
+            "kind": "execution",
+            "status": "passed-retained-fields",
+            "returncode": 0,
+            "expectedOutputHex": "3130303030300a414243440a",
+            "actualOutputHex": "3130303030300a414243440a"
+          },
+          {
+            "target": "linuxmips",
+            "case": "arrays",
+            "optimization": 0,
+            "kind": "execution",
+            "status": "passed-retained-fields",
+            "returncode": 0,
+            "expectedOutputHex": "736570617261746520737472696e67730a61646a6163656e7420737472696e67730a616263640a630a",
+            "actualOutputHex": "736570617261746520737472696e67730a61646a6163656e7420737472696e67730a616263640a630a"
+          },
+          {
+            "target": "linuxmips",
+            "case": "files",
+            "optimization": 0,
+            "kind": "execution",
+            "status": "passed-retained-fields",
+            "returncode": 0,
+            "expectedOutputHex": "410a",
+            "actualOutputHex": "410a"
+          },
+          {
+            "target": "linuxmips",
+            "case": "matmul",
+            "optimization": 0,
+            "kind": "execution",
+            "status": "passed-retained-fields",
+            "returncode": 0,
+            "expectedOutputHex": "6e3f0a413f0a783f0a6b3f0a795b305d3d20202032340a795b315d3d20202034370a",
+            "actualOutputHex": "6e3f0a413f0a783f0a6b3f0a795b305d3d20202032340a795b315d3d20202034370a"
+          },
+          {
+            "target": "linuxmips",
+            "case": "xxtoy",
+            "optimization": 0,
+            "kind": "execution",
+            "status": "passed-retained-fields",
+            "returncode": 0,
+            "expectedOutputHex": "66580a",
+            "actualOutputHex": "66580a"
+          },
+          {
+            "target": "linuxmips",
+            "case": "bounds",
+            "optimization": 0,
+            "kind": "runtime-rejection",
+            "status": "passed-retained-fields",
+            "returncode": -6,
+            "diagnosticLabel": "array bound error",
+            "actualStderrRetained": false
+          },
+          {
+            "target": "linuxmips",
+            "case": "deadlock",
+            "optimization": 0,
+            "kind": "runtime-rejection",
+            "status": "passed-retained-fields",
+            "returncode": -6,
+            "diagnosticLabel": "DEADLOCK",
+            "actualStderrRetained": false
+          },
+          {
+            "target": "linuxmips",
+            "case": "alt-input-nonblock-False",
+            "optimization": 0,
+            "kind": "execution",
+            "status": "passed-retained-fields",
+            "returncode": 0,
+            "expectedOutputHex": "72656164790a",
+            "actualOutputHex": "72656164790a"
+          },
+          {
+            "target": "linuxmips",
+            "case": "alt-input-nonblock-True",
+            "optimization": 0,
+            "kind": "execution",
+            "status": "passed-retained-fields",
+            "returncode": 0,
+            "expectedOutputHex": "72656164790a",
+            "actualOutputHex": "72656164790a"
+          },
+          {
+            "target": "linuxmips",
+            "case": "terminal",
+            "optimization": 0,
+            "kind": "execution",
+            "status": "passed-retained-fields",
+            "returncode": 0,
+            "expectedOutputHex": "510d0a",
+            "actualOutputHex": "510d0a"
+          },
+          {
+            "target": "linuxmips",
+            "case": "syntax",
+            "optimization": 0,
+            "kind": "compile-rejection",
+            "status": "passed-retained-fields",
+            "returncode": 1,
+            "diagnosticLabel": "syntax error",
+            "actualStderrRetained": false
+          },
+          {
+            "target": "linuxmips",
+            "case": "remainder-zero",
+            "optimization": 0,
+            "kind": "compile-rejection",
+            "status": "passed-retained-fields",
+            "returncode": 1,
+            "diagnosticLabel": "division by zero",
+            "actualStderrRetained": false
+          },
+          {
+            "target": "linuxmips",
+            "case": "shift-range",
+            "optimization": 0,
+            "kind": "compile-rejection",
+            "status": "passed-retained-fields",
+            "returncode": 1,
+            "diagnosticLabel": "shift count",
+            "actualStderrRetained": false
+          },
+          {
+            "target": "linuxmips",
+            "case": "long-string",
+            "optimization": 0,
+            "kind": "compile-rejection",
+            "status": "passed-retained-fields",
+            "returncode": 1,
+            "diagnosticLabel": "exceeds 255",
+            "actualStderrRetained": false
+          },
+          {
+            "target": "linuxmips",
+            "case": "combined-string",
+            "optimization": 0,
+            "kind": "compile-rejection",
+            "status": "passed-retained-fields",
+            "returncode": 1,
+            "diagnosticLabel": "combined string literal",
+            "actualStderrRetained": false
+          },
+          {
+            "target": "linuxmips",
+            "case": "large-array",
+            "optimization": 0,
+            "kind": "compile-rejection",
+            "status": "passed-retained-fields",
+            "returncode": 1,
+            "diagnosticLabel": "local storage exceeds",
+            "actualStderrRetained": false
+          },
+          {
+            "target": "linuxmips",
+            "case": "unsupported-port",
+            "optimization": 0,
+            "kind": "compile-rejection",
+            "status": "passed-retained-fields",
+            "returncode": 1,
+            "diagnosticLabel": "syntax error",
+            "actualStderrRetained": false
+          },
+          {
+            "target": "linuxmips",
+            "case": "hello",
+            "optimization": 1,
+            "kind": "execution",
+            "status": "passed-retained-fields",
+            "returncode": 0,
+            "expectedOutputHex": "41434b0a",
+            "actualOutputHex": "41434b0a"
+          },
+          {
+            "target": "linuxmips",
+            "case": "byte-width",
+            "optimization": 1,
+            "kind": "execution",
+            "status": "passed-retained-fields",
+            "returncode": 0,
+            "expectedOutputHex": "425954450a",
+            "actualOutputHex": "425954450a"
+          },
+          {
+            "target": "linuxmips",
+            "case": "use_prnt",
+            "optimization": 1,
+            "kind": "execution",
+            "status": "passed-retained-fields",
+            "returncode": 0,
+            "expectedOutputHex": "7068696c6f736f7068657220323034382065617473206963650a7068696c2e20202020202020202020202020202020363535333620616c736f0a31302074696d6573203130206d616b6573203130300a",
+            "actualOutputHex": "7068696c6f736f7068657220323034382065617473206963650a7068696c2e20202020202020202020202020202020363535333620616c736f0a31302074696d6573203130206d616b6573203130300a"
+          },
+          {
+            "target": "linuxmips",
+            "case": "copy",
+            "optimization": 1,
+            "kind": "execution",
+            "status": "passed-retained-fields",
+            "returncode": 0,
+            "expectedOutputHex": "4f6363616d206368616e6e656c730a00ff",
+            "actualOutputHex": "4f6363616d206368616e6e656c730a00ff"
+          },
+          {
+            "target": "linuxmips",
+            "case": "integers",
+            "optimization": 1,
+            "kind": "execution",
+            "status": "passed-retained-fields",
+            "returncode": 0,
+            "expectedOutputHex": "36353533360a2d37303030300a323134373438333634370a2d323134373438333634380a",
+            "actualOutputHex": "36353533360a2d37303030300a323134373438333634370a2d323134373438333634380a"
+          },
+          {
+            "target": "linuxmips",
+            "case": "channels",
+            "optimization": 1,
+            "kind": "execution",
+            "status": "passed-retained-fields",
+            "returncode": 0,
+            "expectedOutputHex": "3130303030300a414243440a",
+            "actualOutputHex": "3130303030300a414243440a"
+          },
+          {
+            "target": "linuxmips",
+            "case": "arrays",
+            "optimization": 1,
+            "kind": "execution",
+            "status": "passed-retained-fields",
+            "returncode": 0,
+            "expectedOutputHex": "736570617261746520737472696e67730a61646a6163656e7420737472696e67730a616263640a630a",
+            "actualOutputHex": "736570617261746520737472696e67730a61646a6163656e7420737472696e67730a616263640a630a"
+          },
+          {
+            "target": "linuxmips",
+            "case": "files",
+            "optimization": 1,
+            "kind": "execution",
+            "status": "passed-retained-fields",
+            "returncode": 0,
+            "expectedOutputHex": "410a",
+            "actualOutputHex": "410a"
+          },
+          {
+            "target": "linuxmips",
+            "case": "matmul",
+            "optimization": 1,
+            "kind": "execution",
+            "status": "passed-retained-fields",
+            "returncode": 0,
+            "expectedOutputHex": "6e3f0a413f0a783f0a6b3f0a795b305d3d20202032340a795b315d3d20202034370a",
+            "actualOutputHex": "6e3f0a413f0a783f0a6b3f0a795b305d3d20202032340a795b315d3d20202034370a"
+          },
+          {
+            "target": "linuxmips",
+            "case": "xxtoy",
+            "optimization": 1,
+            "kind": "execution",
+            "status": "passed-retained-fields",
+            "returncode": 0,
+            "expectedOutputHex": "66580a",
+            "actualOutputHex": "66580a"
+          },
+          {
+            "target": "linuxmips",
+            "case": "bounds",
+            "optimization": 1,
+            "kind": "runtime-rejection",
+            "status": "passed-retained-fields",
+            "returncode": -6,
+            "diagnosticLabel": "array bound error",
+            "actualStderrRetained": false
+          },
+          {
+            "target": "linuxmips",
+            "case": "deadlock",
+            "optimization": 1,
+            "kind": "runtime-rejection",
+            "status": "passed-retained-fields",
+            "returncode": -6,
+            "diagnosticLabel": "DEADLOCK",
+            "actualStderrRetained": false
+          },
+          {
+            "target": "linuxmips",
+            "case": "alt-input-nonblock-False",
+            "optimization": 1,
+            "kind": "execution",
+            "status": "passed-retained-fields",
+            "returncode": 0,
+            "expectedOutputHex": "72656164790a",
+            "actualOutputHex": "72656164790a"
+          },
+          {
+            "target": "linuxmips",
+            "case": "alt-input-nonblock-True",
+            "optimization": 1,
+            "kind": "execution",
+            "status": "passed-retained-fields",
+            "returncode": 0,
+            "expectedOutputHex": "72656164790a",
+            "actualOutputHex": "72656164790a"
+          },
+          {
+            "target": "linuxmips",
+            "case": "terminal",
+            "optimization": 1,
+            "kind": "execution",
+            "status": "passed-retained-fields",
+            "returncode": 0,
+            "expectedOutputHex": "510d0a",
+            "actualOutputHex": "510d0a"
+          },
+          {
+            "target": "linuxmips",
+            "case": "syntax",
+            "optimization": 1,
+            "kind": "compile-rejection",
+            "status": "passed-retained-fields",
+            "returncode": 1,
+            "diagnosticLabel": "syntax error",
+            "actualStderrRetained": false
+          },
+          {
+            "target": "linuxmips",
+            "case": "remainder-zero",
+            "optimization": 1,
+            "kind": "compile-rejection",
+            "status": "passed-retained-fields",
+            "returncode": 1,
+            "diagnosticLabel": "division by zero",
+            "actualStderrRetained": false
+          },
+          {
+            "target": "linuxmips",
+            "case": "shift-range",
+            "optimization": 1,
+            "kind": "compile-rejection",
+            "status": "passed-retained-fields",
+            "returncode": 1,
+            "diagnosticLabel": "shift count",
+            "actualStderrRetained": false
+          },
+          {
+            "target": "linuxmips",
+            "case": "long-string",
+            "optimization": 1,
+            "kind": "compile-rejection",
+            "status": "passed-retained-fields",
+            "returncode": 1,
+            "diagnosticLabel": "exceeds 255",
+            "actualStderrRetained": false
+          },
+          {
+            "target": "linuxmips",
+            "case": "combined-string",
+            "optimization": 1,
+            "kind": "compile-rejection",
+            "status": "passed-retained-fields",
+            "returncode": 1,
+            "diagnosticLabel": "combined string literal",
+            "actualStderrRetained": false
+          },
+          {
+            "target": "linuxmips",
+            "case": "large-array",
+            "optimization": 1,
+            "kind": "compile-rejection",
+            "status": "passed-retained-fields",
+            "returncode": 1,
+            "diagnosticLabel": "local storage exceeds",
+            "actualStderrRetained": false
+          },
+          {
+            "target": "linuxmips",
+            "case": "unsupported-port",
+            "optimization": 1,
+            "kind": "compile-rejection",
+            "status": "passed-retained-fields",
+            "returncode": 1,
+            "diagnosticLabel": "syntax error",
+            "actualStderrRetained": false
+          }
+        ],
+        "sourceFilesVerified": 69,
+        "nativeInventoryEntriesBound": 21
+      },
+      {
+        "target": "linuxppc",
+        "status": "passed-retained-fields",
+        "rows": 48,
+        "kinds": {
+          "narrow-store": 4,
+          "execution": 26,
+          "runtime-rejection": 4,
+          "compile-rejection": 14
+        },
+        "checks": [
+          {
+            "target": "linuxppc",
+            "case": "narrow-store-negative-0",
+            "optimization": 0,
+            "kind": "narrow-store",
+            "status": "passed-retained-fields",
+            "returncode": 0,
+            "expectedReturncode": 0
+          },
+          {
+            "target": "linuxppc",
+            "case": "narrow-store-negative-1",
+            "optimization": 0,
+            "kind": "narrow-store",
+            "status": "passed-retained-fields",
+            "returncode": 71,
+            "expectedReturncode": 71
+          },
+          {
+            "target": "linuxppc",
+            "case": "hello",
+            "optimization": 0,
+            "kind": "execution",
+            "status": "passed-retained-fields",
+            "returncode": 0,
+            "expectedOutputHex": "41434b0a",
+            "actualOutputHex": "41434b0a"
+          },
+          {
+            "target": "linuxppc",
+            "case": "byte-width",
+            "optimization": 0,
+            "kind": "execution",
+            "status": "passed-retained-fields",
+            "returncode": 0,
+            "expectedOutputHex": "425954450a",
+            "actualOutputHex": "425954450a"
+          },
+          {
+            "target": "linuxppc",
+            "case": "use_prnt",
+            "optimization": 0,
+            "kind": "execution",
+            "status": "passed-retained-fields",
+            "returncode": 0,
+            "expectedOutputHex": "7068696c6f736f7068657220323034382065617473206963650a7068696c2e20202020202020202020202020202020363535333620616c736f0a31302074696d6573203130206d616b6573203130300a",
+            "actualOutputHex": "7068696c6f736f7068657220323034382065617473206963650a7068696c2e20202020202020202020202020202020363535333620616c736f0a31302074696d6573203130206d616b6573203130300a"
+          },
+          {
+            "target": "linuxppc",
+            "case": "copy",
+            "optimization": 0,
+            "kind": "execution",
+            "status": "passed-retained-fields",
+            "returncode": 0,
+            "expectedOutputHex": "4f6363616d206368616e6e656c730a00ff",
+            "actualOutputHex": "4f6363616d206368616e6e656c730a00ff"
+          },
+          {
+            "target": "linuxppc",
+            "case": "integers",
+            "optimization": 0,
+            "kind": "execution",
+            "status": "passed-retained-fields",
+            "returncode": 0,
+            "expectedOutputHex": "36353533360a2d37303030300a323134373438333634370a2d323134373438333634380a",
+            "actualOutputHex": "36353533360a2d37303030300a323134373438333634370a2d323134373438333634380a"
+          },
+          {
+            "target": "linuxppc",
+            "case": "channels",
+            "optimization": 0,
+            "kind": "execution",
+            "status": "passed-retained-fields",
+            "returncode": 0,
+            "expectedOutputHex": "3130303030300a414243440a",
+            "actualOutputHex": "3130303030300a414243440a"
+          },
+          {
+            "target": "linuxppc",
+            "case": "arrays",
+            "optimization": 0,
+            "kind": "execution",
+            "status": "passed-retained-fields",
+            "returncode": 0,
+            "expectedOutputHex": "736570617261746520737472696e67730a61646a6163656e7420737472696e67730a616263640a630a",
+            "actualOutputHex": "736570617261746520737472696e67730a61646a6163656e7420737472696e67730a616263640a630a"
+          },
+          {
+            "target": "linuxppc",
+            "case": "files",
+            "optimization": 0,
+            "kind": "execution",
+            "status": "passed-retained-fields",
+            "returncode": 0,
+            "expectedOutputHex": "410a",
+            "actualOutputHex": "410a"
+          },
+          {
+            "target": "linuxppc",
+            "case": "matmul",
+            "optimization": 0,
+            "kind": "execution",
+            "status": "passed-retained-fields",
+            "returncode": 0,
+            "expectedOutputHex": "6e3f0a413f0a783f0a6b3f0a795b305d3d20202032340a795b315d3d20202034370a",
+            "actualOutputHex": "6e3f0a413f0a783f0a6b3f0a795b305d3d20202032340a795b315d3d20202034370a"
+          },
+          {
+            "target": "linuxppc",
+            "case": "xxtoy",
+            "optimization": 0,
+            "kind": "execution",
+            "status": "passed-retained-fields",
+            "returncode": 0,
+            "expectedOutputHex": "66580a",
+            "actualOutputHex": "66580a"
+          },
+          {
+            "target": "linuxppc",
+            "case": "bounds",
+            "optimization": 0,
+            "kind": "runtime-rejection",
+            "status": "passed-retained-fields",
+            "returncode": -6,
+            "diagnosticLabel": "array bound error",
+            "actualStderrRetained": false
+          },
+          {
+            "target": "linuxppc",
+            "case": "deadlock",
+            "optimization": 0,
+            "kind": "runtime-rejection",
+            "status": "passed-retained-fields",
+            "returncode": -6,
+            "diagnosticLabel": "DEADLOCK",
+            "actualStderrRetained": false
+          },
+          {
+            "target": "linuxppc",
+            "case": "alt-input-nonblock-False",
+            "optimization": 0,
+            "kind": "execution",
+            "status": "passed-retained-fields",
+            "returncode": 0,
+            "expectedOutputHex": "72656164790a",
+            "actualOutputHex": "72656164790a"
+          },
+          {
+            "target": "linuxppc",
+            "case": "alt-input-nonblock-True",
+            "optimization": 0,
+            "kind": "execution",
+            "status": "passed-retained-fields",
+            "returncode": 0,
+            "expectedOutputHex": "72656164790a",
+            "actualOutputHex": "72656164790a"
+          },
+          {
+            "target": "linuxppc",
+            "case": "terminal",
+            "optimization": 0,
+            "kind": "execution",
+            "status": "passed-retained-fields",
+            "returncode": 0,
+            "expectedOutputHex": "510d0a",
+            "actualOutputHex": "510d0a"
+          },
+          {
+            "target": "linuxppc",
+            "case": "syntax",
+            "optimization": 0,
+            "kind": "compile-rejection",
+            "status": "passed-retained-fields",
+            "returncode": 1,
+            "diagnosticLabel": "syntax error",
+            "actualStderrRetained": false
+          },
+          {
+            "target": "linuxppc",
+            "case": "remainder-zero",
+            "optimization": 0,
+            "kind": "compile-rejection",
+            "status": "passed-retained-fields",
+            "returncode": 1,
+            "diagnosticLabel": "division by zero",
+            "actualStderrRetained": false
+          },
+          {
+            "target": "linuxppc",
+            "case": "shift-range",
+            "optimization": 0,
+            "kind": "compile-rejection",
+            "status": "passed-retained-fields",
+            "returncode": 1,
+            "diagnosticLabel": "shift count",
+            "actualStderrRetained": false
+          },
+          {
+            "target": "linuxppc",
+            "case": "long-string",
+            "optimization": 0,
+            "kind": "compile-rejection",
+            "status": "passed-retained-fields",
+            "returncode": 1,
+            "diagnosticLabel": "exceeds 255",
+            "actualStderrRetained": false
+          },
+          {
+            "target": "linuxppc",
+            "case": "combined-string",
+            "optimization": 0,
+            "kind": "compile-rejection",
+            "status": "passed-retained-fields",
+            "returncode": 1,
+            "diagnosticLabel": "combined string literal",
+            "actualStderrRetained": false
+          },
+          {
+            "target": "linuxppc",
+            "case": "large-array",
+            "optimization": 0,
+            "kind": "compile-rejection",
+            "status": "passed-retained-fields",
+            "returncode": 1,
+            "diagnosticLabel": "local storage exceeds",
+            "actualStderrRetained": false
+          },
+          {
+            "target": "linuxppc",
+            "case": "unsupported-port",
+            "optimization": 0,
+            "kind": "compile-rejection",
+            "status": "passed-retained-fields",
+            "returncode": 1,
+            "diagnosticLabel": "syntax error",
+            "actualStderrRetained": false
+          },
+          {
+            "target": "linuxppc",
+            "case": "narrow-store-negative-0",
+            "optimization": 1,
+            "kind": "narrow-store",
+            "status": "passed-retained-fields",
+            "returncode": 0,
+            "expectedReturncode": 0
+          },
+          {
+            "target": "linuxppc",
+            "case": "narrow-store-negative-1",
+            "optimization": 1,
+            "kind": "narrow-store",
+            "status": "passed-retained-fields",
+            "returncode": 71,
+            "expectedReturncode": 71
+          },
+          {
+            "target": "linuxppc",
+            "case": "hello",
+            "optimization": 1,
+            "kind": "execution",
+            "status": "passed-retained-fields",
+            "returncode": 0,
+            "expectedOutputHex": "41434b0a",
+            "actualOutputHex": "41434b0a"
+          },
+          {
+            "target": "linuxppc",
+            "case": "byte-width",
+            "optimization": 1,
+            "kind": "execution",
+            "status": "passed-retained-fields",
+            "returncode": 0,
+            "expectedOutputHex": "425954450a",
+            "actualOutputHex": "425954450a"
+          },
+          {
+            "target": "linuxppc",
+            "case": "use_prnt",
+            "optimization": 1,
+            "kind": "execution",
+            "status": "passed-retained-fields",
+            "returncode": 0,
+            "expectedOutputHex": "7068696c6f736f7068657220323034382065617473206963650a7068696c2e20202020202020202020202020202020363535333620616c736f0a31302074696d6573203130206d616b6573203130300a",
+            "actualOutputHex": "7068696c6f736f7068657220323034382065617473206963650a7068696c2e20202020202020202020202020202020363535333620616c736f0a31302074696d6573203130206d616b6573203130300a"
+          },
+          {
+            "target": "linuxppc",
+            "case": "copy",
+            "optimization": 1,
+            "kind": "execution",
+            "status": "passed-retained-fields",
+            "returncode": 0,
+            "expectedOutputHex": "4f6363616d206368616e6e656c730a00ff",
+            "actualOutputHex": "4f6363616d206368616e6e656c730a00ff"
+          },
+          {
+            "target": "linuxppc",
+            "case": "integers",
+            "optimization": 1,
+            "kind": "execution",
+            "status": "passed-retained-fields",
+            "returncode": 0,
+            "expectedOutputHex": "36353533360a2d37303030300a323134373438333634370a2d323134373438333634380a",
+            "actualOutputHex": "36353533360a2d37303030300a323134373438333634370a2d323134373438333634380a"
+          },
+          {
+            "target": "linuxppc",
+            "case": "channels",
+            "optimization": 1,
+            "kind": "execution",
+            "status": "passed-retained-fields",
+            "returncode": 0,
+            "expectedOutputHex": "3130303030300a414243440a",
+            "actualOutputHex": "3130303030300a414243440a"
+          },
+          {
+            "target": "linuxppc",
+            "case": "arrays",
+            "optimization": 1,
+            "kind": "execution",
+            "status": "passed-retained-fields",
+            "returncode": 0,
+            "expectedOutputHex": "736570617261746520737472696e67730a61646a6163656e7420737472696e67730a616263640a630a",
+            "actualOutputHex": "736570617261746520737472696e67730a61646a6163656e7420737472696e67730a616263640a630a"
+          },
+          {
+            "target": "linuxppc",
+            "case": "files",
+            "optimization": 1,
+            "kind": "execution",
+            "status": "passed-retained-fields",
+            "returncode": 0,
+            "expectedOutputHex": "410a",
+            "actualOutputHex": "410a"
+          },
+          {
+            "target": "linuxppc",
+            "case": "matmul",
+            "optimization": 1,
+            "kind": "execution",
+            "status": "passed-retained-fields",
+            "returncode": 0,
+            "expectedOutputHex": "6e3f0a413f0a783f0a6b3f0a795b305d3d20202032340a795b315d3d20202034370a",
+            "actualOutputHex": "6e3f0a413f0a783f0a6b3f0a795b305d3d20202032340a795b315d3d20202034370a"
+          },
+          {
+            "target": "linuxppc",
+            "case": "xxtoy",
+            "optimization": 1,
+            "kind": "execution",
+            "status": "passed-retained-fields",
+            "returncode": 0,
+            "expectedOutputHex": "66580a",
+            "actualOutputHex": "66580a"
+          },
+          {
+            "target": "linuxppc",
+            "case": "bounds",
+            "optimization": 1,
+            "kind": "runtime-rejection",
+            "status": "passed-retained-fields",
+            "returncode": -6,
+            "diagnosticLabel": "array bound error",
+            "actualStderrRetained": false
+          },
+          {
+            "target": "linuxppc",
+            "case": "deadlock",
+            "optimization": 1,
+            "kind": "runtime-rejection",
+            "status": "passed-retained-fields",
+            "returncode": -6,
+            "diagnosticLabel": "DEADLOCK",
+            "actualStderrRetained": false
+          },
+          {
+            "target": "linuxppc",
+            "case": "alt-input-nonblock-False",
+            "optimization": 1,
+            "kind": "execution",
+            "status": "passed-retained-fields",
+            "returncode": 0,
+            "expectedOutputHex": "72656164790a",
+            "actualOutputHex": "72656164790a"
+          },
+          {
+            "target": "linuxppc",
+            "case": "alt-input-nonblock-True",
+            "optimization": 1,
+            "kind": "execution",
+            "status": "passed-retained-fields",
+            "returncode": 0,
+            "expectedOutputHex": "72656164790a",
+            "actualOutputHex": "72656164790a"
+          },
+          {
+            "target": "linuxppc",
+            "case": "terminal",
+            "optimization": 1,
+            "kind": "execution",
+            "status": "passed-retained-fields",
+            "returncode": 0,
+            "expectedOutputHex": "510d0a",
+            "actualOutputHex": "510d0a"
+          },
+          {
+            "target": "linuxppc",
+            "case": "syntax",
+            "optimization": 1,
+            "kind": "compile-rejection",
+            "status": "passed-retained-fields",
+            "returncode": 1,
+            "diagnosticLabel": "syntax error",
+            "actualStderrRetained": false
+          },
+          {
+            "target": "linuxppc",
+            "case": "remainder-zero",
+            "optimization": 1,
+            "kind": "compile-rejection",
+            "status": "passed-retained-fields",
+            "returncode": 1,
+            "diagnosticLabel": "division by zero",
+            "actualStderrRetained": false
+          },
+          {
+            "target": "linuxppc",
+            "case": "shift-range",
+            "optimization": 1,
+            "kind": "compile-rejection",
+            "status": "passed-retained-fields",
+            "returncode": 1,
+            "diagnosticLabel": "shift count",
+            "actualStderrRetained": false
+          },
+          {
+            "target": "linuxppc",
+            "case": "long-string",
+            "optimization": 1,
+            "kind": "compile-rejection",
+            "status": "passed-retained-fields",
+            "returncode": 1,
+            "diagnosticLabel": "exceeds 255",
+            "actualStderrRetained": false
+          },
+          {
+            "target": "linuxppc",
+            "case": "combined-string",
+            "optimization": 1,
+            "kind": "compile-rejection",
+            "status": "passed-retained-fields",
+            "returncode": 1,
+            "diagnosticLabel": "combined string literal",
+            "actualStderrRetained": false
+          },
+          {
+            "target": "linuxppc",
+            "case": "large-array",
+            "optimization": 1,
+            "kind": "compile-rejection",
+            "status": "passed-retained-fields",
+            "returncode": 1,
+            "diagnosticLabel": "local storage exceeds",
+            "actualStderrRetained": false
+          },
+          {
+            "target": "linuxppc",
+            "case": "unsupported-port",
+            "optimization": 1,
+            "kind": "compile-rejection",
+            "status": "passed-retained-fields",
+            "returncode": 1,
+            "diagnosticLabel": "syntax error",
+            "actualStderrRetained": false
+          }
+        ],
+        "sourceFilesVerified": 64,
+        "nativeInventoryEntriesBound": 21
+      }
+    ],
+    "limits": [
+      "Actual stderr is absent from these Occam receipts: negative diagnostic labels and exit conditions are checked, but diagnostic-byte matching cannot be independently replayed.",
+      "Terminal modes and descriptor preservation are retained as checked boolean observations, not the underlying termios/descriptor snapshots.",
+      "The file-roundtrip harness deletes its output after checking it, so that file content cannot be rehashed from this artifact."
+    ]
+  },
+  "publicContractArtifactAudit": {
+    "status": "passed",
+    "retainedArtifactCount": 111,
+    "groups": {
+      "native": {
+        "artifacts": 37,
+        "nativeByteMatches": 0,
+        "executionReceiptsVerified": 37
+      },
+      "node": {
+        "artifacts": 37,
+        "nativeByteMatches": 37,
+        "executionReceiptsVerified": 37
+      },
+      "chromium": {
+        "artifacts": 37,
+        "nativeByteMatches": 37,
+        "executionReceiptsVerified": 37
+      }
+    }
+  },
+  "targetEditorArtifactAudit": {
+    "status": "passed",
+    "downloadedArtifacts": 189,
+    "engines": [
+      {
+        "engine": "chromium",
+        "status": "passed",
+        "downloadedArtifacts": 63,
+        "nativeByteComparisons": 63,
+        "nativeQualificationSha256": "72a0357b8ce5a5d960372c9f23ce09cde75431013d9ccc619dd908aefcf57d4e"
+      },
+      {
+        "engine": "firefox",
+        "status": "passed",
+        "downloadedArtifacts": 63,
+        "nativeByteComparisons": 63,
+        "nativeQualificationSha256": "a4b92fe53c1b06b4e4fa12cb54eba96f9f0a4a4a4b7606909386d650e3bd92c5"
+      },
+      {
+        "engine": "webkit",
+        "status": "passed",
+        "downloadedArtifacts": 63,
+        "nativeByteComparisons": 63,
+        "nativeQualificationSha256": "3b9dda8315cc2051e51f26ef6d448d52c142af23a32efe11413db7b371f8926b"
+      }
+    ]
+  },
+  "additionalArtifactInventory": {
+    "path": "additional-artifact-inventory.json.gz",
+    "records": 640,
+    "bytes": 155927,
+    "sha256": "727adaa415b633f7ee716fd4cf782ab55a0b3b208f92d380bd51a8d3be64e65b"
+  },
+  "exhaustiveMatrixArtifacts": {
+    "file": "retained-matrix-artifact-inventory.json.gz",
+    "entries": 4200,
+    "bytes": 1074057,
+    "sha256": "01f39f2ebf6f77ea83245ac40024fa012376e253fcba9338093689779c21aac2"
+  },
+  "independentGitSourceInventory": {
+    "revision": "b2eb1a570956384c777ccbd5b9dd8b24904e5096",
+    "fileCount": 9111,
+    "sha256": "96ab07ff67161e14d2a080ff9e55a3225638471dd3dac681619034d56d65e731",
+    "matches": true
+  }
+}

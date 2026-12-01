@@ -1,0 +1,42 @@
+[
+  {
+    "path": "README.md",
+    "bytes": 5594,
+    "sha256": "485fac05ff781f7946ccfcdfbf97ab3f5bc16f6c1a9fb5da2bc951b91168b51c"
+  },
+  {
+    "path": "audit.py",
+    "bytes": 24760,
+    "sha256": "2b0621bc5b6c331d2524091f0a077d40427354fa95af333d2821ff54db2d79c2"
+  },
+  {
+    "path": "audit.json",
+    "bytes": 170792,
+    "sha256": "eb52ccd81fb939c31c69418b4ea126b49f98e080312b969aa22fe29dd3440f63"
+  },
+  {
+    "path": "retained-matrix-artifact-inventory.json.gz",
+    "bytes": 125025,
+    "sha256": "27cb674ac91f4254a13d7aded7490da9022d7ef78c8a216d5243a017ac0dce81"
+  },
+  {
+    "path": "additional-artifact-inventory.json.gz",
+    "bytes": 15136,
+    "sha256": "985e8388ea0e72c5cb774a65194b257c6fb4c0f5acd56a6076d4c82c5298f2d3"
+  },
+  {
+    "path": "source-inventory.json.gz",
+    "bytes": 445665,
+    "sha256": "1b995fc469f2bd66e6cee13555c171353bec5632a81e699c21a8a9d5186a858b"
+  },
+  {
+    "path": "verification-receipts.tar.xz",
+    "bytes": 1033324,
+    "sha256": "a564abfb57fde07171652395dbdd1afc4d20d520b05eaacae7328ca2b0ee2586"
+  },
+  {
+    "path": "receipt-bundle-index.json",
+    "bytes": 15287,
+    "sha256": "eff2b6583fbaebe7d3a322324defb490cb6c2a11520952ef8c6b7a5707bd7369"
+  }
+]

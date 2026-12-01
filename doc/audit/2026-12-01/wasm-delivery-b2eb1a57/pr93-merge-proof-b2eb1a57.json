@@ -1,0 +1,196 @@
+{
+  "schema_version": 1,
+  "repository": "CrispStrobe/ack",
+  "pull_request": 93,
+  "read_only_observation": true,
+  "retrieved_at_utc": "2026-12-01T20:01:48.646Z",
+  "method": "Git Data API ref and commit reads; content-addressed tree SHA comparison and ordered parent verification.",
+  "refs": [
+    {
+      "api_url": "https://api.github.com/repos/CrispStrobe/ack/git/ref/heads/main",
+      "response": {
+        "ref": "refs/heads/main",
+        "node_id": "REF_kwDOV_6Nta9yZWZzL2hlYWRzL21haW4",
+        "url": "https://api.github.com/repos/CrispStrobe/ack/git/refs/heads/main",
+        "object": {
+          "sha": "4906e26b8f66a32dc626ec46fcfddf108f51d82e",
+          "type": "commit",
+          "url": "https://api.github.com/repos/CrispStrobe/ack/git/commits/4906e26b8f66a32dc626ec46fcfddf108f51d82e"
+        }
+      }
+    },
+    {
+      "api_url": "https://api.github.com/repos/CrispStrobe/ack/git/ref/heads/work/mips-wasm-repeatable-20261201",
+      "response": {
+        "ref": "refs/heads/work/mips-wasm-repeatable-20261201",
+        "node_id": "REF_kwDOV_6NtdoALXJlZnMvaGVhZHMvd29yay9taXBzLXdhc20tcmVwZWF0YWJsZS0yMDI2MTIwMQ",
+        "url": "https://api.github.com/repos/CrispStrobe/ack/git/refs/heads/work/mips-wasm-repeatable-20261201",
+        "object": {
+          "sha": "b2eb1a570956384c777ccbd5b9dd8b24904e5096",
+          "type": "commit",
+          "url": "https://api.github.com/repos/CrispStrobe/ack/git/commits/b2eb1a570956384c777ccbd5b9dd8b24904e5096"
+        }
+      }
+    },
+    {
+      "api_url": "https://api.github.com/repos/CrispStrobe/ack/git/ref/pull/93/merge",
+      "response": {
+        "ref": "refs/pull/93/merge",
+        "node_id": "REF_kwDOV_6NtbJyZWZzL3B1bGwvOTMvbWVyZ2U",
+        "url": "https://api.github.com/repos/CrispStrobe/ack/git/refs/pull/93/merge",
+        "object": {
+          "sha": "8244520e4ce0a6350a67a2c75aca9e9f12bce480",
+          "type": "commit",
+          "url": "https://api.github.com/repos/CrispStrobe/ack/git/commits/8244520e4ce0a6350a67a2c75aca9e9f12bce480"
+        }
+      }
+    }
+  ],
+  "commits": [
+    {
+      "retrieved_at_utc": "2026-12-01T20:01:15.494Z",
+      "api_url": "https://api.github.com/repos/CrispStrobe/ack/git/commits/4906e26b8f66a32dc626ec46fcfddf108f51d82e",
+      "data": {
+        "sha": "4906e26b8f66a32dc626ec46fcfddf108f51d82e",
+        "node_id": "C_kwDOV_6NtdoAKDQ5MDZlMjZiOGY2NmEzMmRjNjI2ZWM0NmZjZmRkZjEwOGY1MWQ4MmU",
+        "url": "https://api.github.com/repos/CrispStrobe/ack/git/commits/4906e26b8f66a32dc626ec46fcfddf108f51d82e",
+        "html_url": "https://github.com/CrispStrobe/ack/commit/4906e26b8f66a32dc626ec46fcfddf108f51d82e",
+        "author": {
+          "name": "CrispStrobe",
+          "email": "154636388+CrispStrobe@users.noreply.github.com",
+          "date": "2026-12-01T17:44:47Z"
+        },
+        "committer": {
+          "name": "GitHub",
+          "email": "noreply@github.com",
+          "date": "2026-12-01T17:44:47Z"
+        },
+        "tree": {
+          "sha": "bb178bf890b220378e22d043b53353b5231386c4",
+          "url": "https://api.github.com/repos/CrispStrobe/ack/git/trees/bb178bf890b220378e22d043b53353b5231386c4"
+        },
+        "message": "Merge pull request #98 from CrispStrobe/codex/em22-ieee-initializers-20261201\n\nEM: retain compiled IEEE initializer regression on the canonical loader",
+        "parents": [
+          {
+            "sha": "fb1f6e32d37ab74d555db8e41599d76e4ac2444d",
+            "url": "https://api.github.com/repos/CrispStrobe/ack/git/commits/fb1f6e32d37ab74d555db8e41599d76e4ac2444d",
+            "html_url": "https://github.com/CrispStrobe/ack/commit/fb1f6e32d37ab74d555db8e41599d76e4ac2444d"
+          },
+          {
+            "sha": "5563eae525206e3e25404215471c79510dc81db0",
+            "url": "https://api.github.com/repos/CrispStrobe/ack/git/commits/5563eae525206e3e25404215471c79510dc81db0",
+            "html_url": "https://github.com/CrispStrobe/ack/commit/5563eae525206e3e25404215471c79510dc81db0"
+          }
+        ],
+        "verification": {
+          "verified": true,
+          "reason": "valid",
+          "signature": "-----BEGIN PGP SIGNATURE-----\n\nwsFcBAABCAAQBQJrDwePCRC1aQ7uu5UhlAAAdzEQAGMQZsCnJ3ojL5kDVtHXiP2a\nB3/KxUNfXTwCFZ/kCDN7nlqRP5U21mrDJjSviZnRqCj42lxz7jGnpDNHpGgOMD4Q\nzFV2JfpCzDOQp9OAd3j4lhnBeidPCROqaComA0QrKUXX3TruaESNu9skMkNRtsAm\nmmfygSepmdporPaQLqgCc5QCstFzUhggh87oCFovYY95s7VFH25fAgGy1Uol5Pyi\nKctC19EYE87WRGrcJQ6YRz1TnmS1m30V0IohYmIX8x17WZHQnMxIfzYMO3YhoDqa\n51H60qDGCCIM8OCQNJ2eFAglCWz2cWzAQnnS3b0OvqYJ0dOBZgPkg9VIoXj9nEeA\n2UwvCOI5JFyojAED0ZmQk+9zsoIidWT7PuTkFvxpIOgYR/lF/U6TACNaZBDyMe/W\n/YQRsAfOzGYZ4maYpeYjHpNh/eAEQEm9XgygX7qdgs3ezz+W3MWf1XQvfMDReTJQ\nNMMfGWhWXCpPMKdSD/UkZIHv3w5GkINkaoFns0pG7u3Gzkv6z8jSSTDW8WJVoa+y\ntmPKZ7ZfQTD7sVZMa71WsHy0oPHzkCd7Zv9vIbLpTsYJwpIcT3/eqwYM76pJ5722\nWYNB2KpnY3QgE+FgkG0EF6UlgHiKtldDJPYYrmZ3VgVR9iwJbscWV+CReHJyDis+\n4tOnEW0tpdDWt4ldr5yk\n=35K4\n-----END PGP SIGNATURE-----\n",
+          "payload": "tree bb178bf890b220378e22d043b53353b5231386c4\nparent fb1f6e32d37ab74d555db8e41599d76e4ac2444d\nparent 5563eae525206e3e25404215471c79510dc81db0\nauthor CrispStrobe <154636388+CrispStrobe@users.noreply.github.com> 1796147087 +0100\ncommitter GitHub <noreply@github.com> 1796147087 +0100\n\nMerge pull request #98 from CrispStrobe/codex/em22-ieee-initializers-20261201\n\nEM: retain compiled IEEE initializer regression on the canonical loader",
+          "verified_at": "2026-12-01T17:44:47Z"
+        }
+      }
+    },
+    {
+      "retrieved_at_utc": "2026-12-01T20:01:15.582Z",
+      "api_url": "https://api.github.com/repos/CrispStrobe/ack/git/commits/b2eb1a570956384c777ccbd5b9dd8b24904e5096",
+      "data": {
+        "sha": "b2eb1a570956384c777ccbd5b9dd8b24904e5096",
+        "node_id": "C_kwDOV_6NtdoAKGIyZWIxYTU3MDk1NjM4NGM3NzdjY2JkNWI5ZGQ4YjI0OTA0ZTUwOTY",
+        "url": "https://api.github.com/repos/CrispStrobe/ack/git/commits/b2eb1a570956384c777ccbd5b9dd8b24904e5096",
+        "html_url": "https://github.com/CrispStrobe/ack/commit/b2eb1a570956384c777ccbd5b9dd8b24904e5096",
+        "author": {
+          "name": "CrispStrobe",
+          "email": "154636388+CrispStrobe@users.noreply.github.com",
+          "date": "2026-12-01T17:49:40Z"
+        },
+        "committer": {
+          "name": "CrispStrobe",
+          "email": "154636388+CrispStrobe@users.noreply.github.com",
+          "date": "2026-12-01T17:49:40Z"
+        },
+        "tree": {
+          "sha": "9f23c0b8309107cd5d0843b6b0f00393b384fc02",
+          "url": "https://api.github.com/repos/CrispStrobe/ack/git/trees/9f23c0b8309107cd5d0843b6b0f00393b384fc02"
+        },
+        "message": "Reconcile combined MIPS and host qualification with current main\n\nPreserve externally merged #100 and main through #98, #99 and #106. Verified the full prospective merge tree as the exact union of 31 incoming and 28 candidate paths (no overlaps, 9111 leaf entries). Require new combined-source native, browser, MIPS-only, and package qualification; preserve all historical receipt identities.",
+        "parents": [
+          {
+            "sha": "a894249c83130b69097945292e20ddbcf39843f3",
+            "url": "https://api.github.com/repos/CrispStrobe/ack/git/commits/a894249c83130b69097945292e20ddbcf39843f3",
+            "html_url": "https://github.com/CrispStrobe/ack/commit/a894249c83130b69097945292e20ddbcf39843f3"
+          },
+          {
+            "sha": "4906e26b8f66a32dc626ec46fcfddf108f51d82e",
+            "url": "https://api.github.com/repos/CrispStrobe/ack/git/commits/4906e26b8f66a32dc626ec46fcfddf108f51d82e",
+            "html_url": "https://github.com/CrispStrobe/ack/commit/4906e26b8f66a32dc626ec46fcfddf108f51d82e"
+          }
+        ],
+        "verification": {
+          "verified": false,
+          "reason": "unsigned",
+          "signature": null,
+          "payload": null,
+          "verified_at": null
+        }
+      }
+    },
+    {
+      "retrieved_at_utc": "2026-12-01T20:01:15.602Z",
+      "api_url": "https://api.github.com/repos/CrispStrobe/ack/git/commits/8244520e4ce0a6350a67a2c75aca9e9f12bce480",
+      "data": {
+        "sha": "8244520e4ce0a6350a67a2c75aca9e9f12bce480",
+        "node_id": "C_kwDOV_6NtdoAKDgyNDQ1MjBlNGNlMGE2MzUwYTY3YTJjNzVhY2E5ZTlmMTJiY2U0ODA",
+        "url": "https://api.github.com/repos/CrispStrobe/ack/git/commits/8244520e4ce0a6350a67a2c75aca9e9f12bce480",
+        "html_url": "https://github.com/CrispStrobe/ack/commit/8244520e4ce0a6350a67a2c75aca9e9f12bce480",
+        "author": {
+          "name": "CrispStrobe",
+          "email": "154636388+CrispStrobe@users.noreply.github.com",
+          "date": "2026-12-01T17:49:48Z"
+        },
+        "committer": {
+          "name": "GitHub",
+          "email": "noreply@github.com",
+          "date": "2026-12-01T17:49:48Z"
+        },
+        "tree": {
+          "sha": "9f23c0b8309107cd5d0843b6b0f00393b384fc02",
+          "url": "https://api.github.com/repos/CrispStrobe/ack/git/trees/9f23c0b8309107cd5d0843b6b0f00393b384fc02"
+        },
+        "message": "Merge b2eb1a570956384c777ccbd5b9dd8b24904e5096 into 4906e26b8f66a32dc626ec46fcfddf108f51d82e",
+        "parents": [
+          {
+            "sha": "4906e26b8f66a32dc626ec46fcfddf108f51d82e",
+            "url": "https://api.github.com/repos/CrispStrobe/ack/git/commits/4906e26b8f66a32dc626ec46fcfddf108f51d82e",
+            "html_url": "https://github.com/CrispStrobe/ack/commit/4906e26b8f66a32dc626ec46fcfddf108f51d82e"
+          },
+          {
+            "sha": "b2eb1a570956384c777ccbd5b9dd8b24904e5096",
+            "url": "https://api.github.com/repos/CrispStrobe/ack/git/commits/b2eb1a570956384c777ccbd5b9dd8b24904e5096",
+            "html_url": "https://github.com/CrispStrobe/ack/commit/b2eb1a570956384c777ccbd5b9dd8b24904e5096"
+          }
+        ],
+        "verification": {
+          "verified": true,
+          "reason": "valid",
+          "signature": "-----BEGIN PGP SIGNATURE-----\n\nwsFcBAABCAAQBQJrDwi8CRC1aQ7uu5UhlAAAbOYQAGu8Ty764A5K7xUr6LVqLI/k\nHBVemYw7uLiRJDyEWCMwI+gQV38RtJ5eAg+Vlqrlh2WEx8jP8ykbvUjyNL+cp416\nd48zmXprTEIATqzrWscGYwC/aVNFKqb2cQeB9Qcn7TOxjtrizsOdtHnWoKuNg/b2\nYF4sUmmCNxhglPJ1w91Wk0ggHXihgMEFQseu5BO/Z8C88ee0AKcHJObax8zPt/wm\ncajLPbcJT2JYhDSAoW5O6DB4P/251JMqH4YOaXr2hNW0pwT3RB7FdpOSp7yo2dKH\nci+Kx2TIFdfHQYw96uTMVSlXd9oeICORoxXUEBTuaEx012kC5o1gxWova/BwUgRJ\n8NF636k4S6YCKB7ePzSTmbitm6M6eedKmHc+0kE5vRvCR3YcoKNRwjXwi0WhO2ZA\nq6kCNp8/XJcOtXknpJKT4Jm5EXFb2Mcx5Ox8/ZehD4up1r+faNIH6YkWMpOuIBBH\n1TI9sa+kEYVo6svzl1iF6joWKBopii5kU5KPXo6zlvgncVAwNcf3YXiZJHAUHdpn\nWZUftkATPtEXpzi8+ZUVawe+AfjEoH+tqrogfp+hoUeerQ+t3KmG2zX2fBiN06WJ\nKOe+lWnysDOlZ9Tt/zG8/iErk0TVOHZ/F6lrsp0kIIBJj44bX/Ka66pV855ynHLq\n/OtNqulzSyH0UrbAnpNr\n=74yB\n-----END PGP SIGNATURE-----\n",
+          "payload": "tree 9f23c0b8309107cd5d0843b6b0f00393b384fc02\nparent 4906e26b8f66a32dc626ec46fcfddf108f51d82e\nparent b2eb1a570956384c777ccbd5b9dd8b24904e5096\nauthor CrispStrobe <154636388+CrispStrobe@users.noreply.github.com> 1796147388 +0000\ncommitter GitHub <noreply@github.com> 1796147388 +0000\n\nMerge b2eb1a570956384c777ccbd5b9dd8b24904e5096 into 4906e26b8f66a32dc626ec46fcfddf108f51d82e\n",
+          "verified_at": "2026-12-01T17:49:48Z"
+        }
+      }
+    }
+  ],
+  "checks": {
+    "main_ref_matches_commit": true,
+    "head_ref_matches_commit": true,
+    "merge_ref_matches_commit": true,
+    "prospective_merge_tree_equals_head": true,
+    "ordered_parents_match_current_main_and_head": true,
+    "head_second_parent_is_current_main": true
+  },
+  "main_sha": "4906e26b8f66a32dc626ec46fcfddf108f51d82e",
+  "head_sha": "b2eb1a570956384c777ccbd5b9dd8b24904e5096",
+  "prospective_merge_sha": "8244520e4ce0a6350a67a2c75aca9e9f12bce480",
+  "head_and_merge_tree": "9f23c0b8309107cd5d0843b6b0f00393b384fc02",
+  "qualification_boundary": "Verified prospective merge content and parents at retrieval time only. Does not perform a merge, bypass macOS qualification, certify an artifact, or guarantee refs will remain unchanged."
+}

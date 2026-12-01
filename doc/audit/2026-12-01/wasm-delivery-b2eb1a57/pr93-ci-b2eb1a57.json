@@ -1,0 +1,2140 @@
+{
+  "schema_version": 1,
+  "repository": "CrispStrobe/ack",
+  "pull_request": 93,
+  "read_only_observation": true,
+  "retrieved_at_utc": "2026-12-01T20:01:48.644Z",
+  "retrieval_started_at_utc": "2026-12-01T20:01:14.946Z",
+  "workflow_list_api_url": "https://api.github.com/repos/CrispStrobe/ack/actions/runs?head_sha=b2eb1a570956384c777ccbd5b9dd8b24904e5096&per_page=100",
+  "source_sha": "b2eb1a570956384c777ccbd5b9dd8b24904e5096",
+  "source_tree_sha": "9f23c0b8309107cd5d0843b6b0f00393b384fc02",
+  "counts": {
+    "workflows": 8,
+    "total_jobs": 14,
+    "actual_gates": 10,
+    "passed": 9,
+    "queued": 1,
+    "failed": 0,
+    "excluded_duplicate_jobs": 4,
+    "actual_steps": 208,
+    "successful_steps": 204
+  },
+  "qualification_boundary": "This is a live GitHub CI metadata snapshot, not an artifact-byte audit. Skipped duplicate-event jobs are excluded from actual-gate success counts. macOS remains queued. No merge or ref update is authorized by this snapshot alone.",
+  "runs": [
+    {
+      "id": 46707687394,
+      "name": "C/C++ CI",
+      "event": "pull_request",
+      "head_sha": "b2eb1a570956384c777ccbd5b9dd8b24904e5096",
+      "head_branch": "work/mips-wasm-repeatable-20261201",
+      "path": ".github/workflows/ccpp.yml",
+      "workflow_id": 434357052,
+      "check_suite_id": 126325863643,
+      "status": "queued",
+      "conclusion": null,
+      "run_attempt": 1,
+      "created_at": "2026-12-01T17:49:50Z",
+      "updated_at": "2026-12-01T18:42:56Z",
+      "run_started_at": "2026-12-01T17:49:50Z",
+      "html_url": "https://github.com/CrispStrobe/ack/actions/runs/46707687394",
+      "url": "https://api.github.com/repos/CrispStrobe/ack/actions/runs/46707687394",
+      "jobs_api_url": "https://api.github.com/repos/CrispStrobe/ack/actions/runs/46707687394/jobs?per_page=100&filter=latest",
+      "jobs_retrieved_at_utc": "2026-12-01T20:01:16.187Z",
+      "jobs": [
+        {
+          "id": 142858284497,
+          "run_id": 46707687394,
+          "run_attempt": 1,
+          "head_sha": "b2eb1a570956384c777ccbd5b9dd8b24904e5096",
+          "name": "build-macos",
+          "status": "queued",
+          "conclusion": null,
+          "started_at": "2026-12-01T17:49:52Z",
+          "completed_at": null,
+          "html_url": "https://github.com/CrispStrobe/ack/actions/runs/46707687394/job/142858284497",
+          "runner_id": 0,
+          "runner_name": "",
+          "labels": [
+            "macos-latest"
+          ],
+          "classification": "actual_gate",
+          "steps": []
+        },
+        {
+          "id": 142858284940,
+          "run_id": 46707687394,
+          "run_attempt": 1,
+          "head_sha": "b2eb1a570956384c777ccbd5b9dd8b24904e5096",
+          "name": "build-windows",
+          "status": "completed",
+          "conclusion": "success",
+          "started_at": "2026-12-01T18:42:55Z",
+          "completed_at": "2026-12-01T19:01:58Z",
+          "html_url": "https://github.com/CrispStrobe/ack/actions/runs/46707687394/job/142858284940",
+          "runner_id": 1000533912,
+          "runner_name": "GitHub Actions 1000533912",
+          "labels": [
+            "windows-latest"
+          ],
+          "classification": "actual_gate",
+          "steps": [
+            {
+              "name": "Set up job",
+              "status": "completed",
+              "conclusion": "success",
+              "number": 1,
+              "started_at": "2026-12-01T18:42:56Z",
+              "completed_at": "2026-12-01T18:42:57Z"
+            },
+            {
+              "name": "Run msys2/setup-msys2@ec48f7c5447b3140e2b088413ae3a55687bccb6e",
+              "status": "completed",
+              "conclusion": "success",
+              "number": 2,
+              "started_at": "2026-12-01T18:42:57Z",
+              "completed_at": "2026-12-01T18:44:16Z"
+            },
+            {
+              "name": "Run actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1",
+              "status": "completed",
+              "conclusion": "success",
+              "number": 3,
+              "started_at": "2026-12-01T18:44:16Z",
+              "completed_at": "2026-12-01T18:44:25Z"
+            },
+            {
+              "name": "Check reproducible MIPS assembler tables",
+              "status": "completed",
+              "conclusion": "success",
+              "number": 4,
+              "started_at": "2026-12-01T18:44:25Z",
+              "completed_at": "2026-12-01T18:44:27Z"
+            },
+            {
+              "name": "Preserve MIPS table reproducibility controls",
+              "status": "completed",
+              "conclusion": "success",
+              "number": 5,
+              "started_at": "2026-12-01T18:44:27Z",
+              "completed_at": "2026-12-01T18:44:29Z"
+            },
+            {
+              "name": "build",
+              "status": "completed",
+              "conclusion": "success",
+              "number": 6,
+              "started_at": "2026-12-01T18:44:29Z",
+              "completed_at": "2026-12-01T19:01:48Z"
+            },
+            {
+              "name": "Preserve optimizer binary-output regression",
+              "status": "completed",
+              "conclusion": "success",
+              "number": 7,
+              "started_at": "2026-12-01T19:01:48Z",
+              "completed_at": "2026-12-01T19:01:49Z"
+            },
+            {
+              "name": "upload setup",
+              "status": "completed",
+              "conclusion": "success",
+              "number": 8,
+              "started_at": "2026-12-01T19:01:49Z",
+              "completed_at": "2026-12-01T19:01:51Z"
+            },
+            {
+              "name": "Post Run actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1",
+              "status": "completed",
+              "conclusion": "success",
+              "number": 16,
+              "started_at": "2026-12-01T19:01:51Z",
+              "completed_at": "2026-12-01T19:01:53Z"
+            },
+            {
+              "name": "Complete job",
+              "status": "completed",
+              "conclusion": "success",
+              "number": 17,
+              "started_at": "2026-12-01T19:01:53Z",
+              "completed_at": "2026-12-01T19:01:53Z"
+            }
+          ]
+        },
+        {
+          "id": 142858287476,
+          "run_id": 46707687394,
+          "run_attempt": 1,
+          "head_sha": "b2eb1a570956384c777ccbd5b9dd8b24904e5096",
+          "name": "build-linux",
+          "status": "completed",
+          "conclusion": "skipped",
+          "started_at": "2026-12-01T17:49:52Z",
+          "completed_at": "2026-12-01T17:49:51Z",
+          "html_url": "https://github.com/CrispStrobe/ack/actions/runs/46707687394/job/142858287476",
+          "runner_id": null,
+          "runner_name": null,
+          "labels": [
+            "ubuntu-24.04"
+          ],
+          "classification": "excluded_duplicate_event_job",
+          "steps": []
+        }
+      ]
+    },
+    {
+      "id": 46707686644,
+      "name": "cuf64 runtime",
+      "event": "pull_request",
+      "head_sha": "b2eb1a570956384c777ccbd5b9dd8b24904e5096",
+      "head_branch": "work/mips-wasm-repeatable-20261201",
+      "path": ".github/workflows/cuf64-runtime.yml",
+      "workflow_id": 434653984,
+      "check_suite_id": 126325861525,
+      "status": "completed",
+      "conclusion": "success",
+      "run_attempt": 1,
+      "created_at": "2026-12-01T17:49:49Z",
+      "updated_at": "2026-12-01T18:47:27Z",
+      "run_started_at": "2026-12-01T17:49:49Z",
+      "html_url": "https://github.com/CrispStrobe/ack/actions/runs/46707686644",
+      "url": "https://api.github.com/repos/CrispStrobe/ack/actions/runs/46707686644",
+      "jobs_api_url": "https://api.github.com/repos/CrispStrobe/ack/actions/runs/46707686644/jobs?per_page=100&filter=latest",
+      "jobs_retrieved_at_utc": "2026-12-01T20:01:15.532Z",
+      "jobs": [
+        {
+          "id": 142858278607,
+          "run_id": 46707686644,
+          "run_attempt": 1,
+          "head_sha": "b2eb1a570956384c777ccbd5b9dd8b24904e5096",
+          "name": "cuf64",
+          "status": "completed",
+          "conclusion": "success",
+          "started_at": "2026-12-01T18:38:02Z",
+          "completed_at": "2026-12-01T18:47:26Z",
+          "html_url": "https://github.com/CrispStrobe/ack/actions/runs/46707686644/job/142858278607",
+          "runner_id": 1000533883,
+          "runner_name": "GitHub Actions 1000533883",
+          "labels": [
+            "ubuntu-latest"
+          ],
+          "classification": "actual_gate",
+          "steps": [
+            {
+              "name": "Set up job",
+              "status": "completed",
+              "conclusion": "success",
+              "number": 1,
+              "started_at": "2026-12-01T18:38:03Z",
+              "completed_at": "2026-12-01T18:38:03Z"
+            },
+            {
+              "name": "Run actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1",
+              "status": "completed",
+              "conclusion": "success",
+              "number": 2,
+              "started_at": "2026-12-01T18:38:03Z",
+              "completed_at": "2026-12-01T18:38:06Z"
+            },
+            {
+              "name": "dependencies",
+              "status": "completed",
+              "conclusion": "success",
+              "number": 3,
+              "started_at": "2026-12-01T18:38:06Z",
+              "completed_at": "2026-12-01T18:39:20Z"
+            },
+            {
+              "name": "build ACK",
+              "status": "completed",
+              "conclusion": "success",
+              "number": 4,
+              "started_at": "2026-12-01T18:39:20Z",
+              "completed_at": "2026-12-01T18:47:17Z"
+            },
+            {
+              "name": "Run bounded numeric and integer-library regressions",
+              "status": "completed",
+              "conclusion": "success",
+              "number": 5,
+              "started_at": "2026-12-01T18:47:17Z",
+              "completed_at": "2026-12-01T18:47:20Z"
+            },
+            {
+              "name": "Check C, Pascal and BASIC on i386",
+              "status": "completed",
+              "conclusion": "success",
+              "number": 6,
+              "started_at": "2026-12-01T18:47:20Z",
+              "completed_at": "2026-12-01T18:47:20Z"
+            },
+            {
+              "name": "Check C, Pascal and BASIC on m68k",
+              "status": "completed",
+              "conclusion": "success",
+              "number": 7,
+              "started_at": "2026-12-01T18:47:20Z",
+              "completed_at": "2026-12-01T18:47:21Z"
+            },
+            {
+              "name": "Compile Pascal sets and ISO 7185 for vc4",
+              "status": "completed",
+              "conclusion": "success",
+              "number": 8,
+              "started_at": "2026-12-01T18:47:21Z",
+              "completed_at": "2026-12-01T18:47:21Z"
+            },
+            {
+              "name": "Verify qualification left the source checkout clean",
+              "status": "completed",
+              "conclusion": "success",
+              "number": 9,
+              "started_at": "2026-12-01T18:47:21Z",
+              "completed_at": "2026-12-01T18:47:21Z"
+            },
+            {
+              "name": "Upload runtime diagnostics",
+              "status": "completed",
+              "conclusion": "success",
+              "number": 10,
+              "started_at": "2026-12-01T18:47:21Z",
+              "completed_at": "2026-12-01T18:47:23Z"
+            },
+            {
+              "name": "Post Run actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1",
+              "status": "completed",
+              "conclusion": "success",
+              "number": 20,
+              "started_at": "2026-12-01T18:47:23Z",
+              "completed_at": "2026-12-01T18:47:23Z"
+            },
+            {
+              "name": "Complete job",
+              "status": "completed",
+              "conclusion": "success",
+              "number": 21,
+              "started_at": "2026-12-01T18:47:23Z",
+              "completed_at": "2026-12-01T18:47:23Z"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": 46707686615,
+      "name": "Brickwright DOS and CP/M compile matrix",
+      "event": "pull_request",
+      "head_sha": "b2eb1a570956384c777ccbd5b9dd8b24904e5096",
+      "head_branch": "work/mips-wasm-repeatable-20261201",
+      "path": ".github/workflows/brickwright-smoke.yml",
+      "workflow_id": 434357050,
+      "check_suite_id": 126325861460,
+      "status": "completed",
+      "conclusion": "success",
+      "run_attempt": 1,
+      "created_at": "2026-12-01T17:49:49Z",
+      "updated_at": "2026-12-01T18:56:34Z",
+      "run_started_at": "2026-12-01T17:49:49Z",
+      "html_url": "https://github.com/CrispStrobe/ack/actions/runs/46707686615",
+      "url": "https://api.github.com/repos/CrispStrobe/ack/actions/runs/46707686615",
+      "jobs_api_url": "https://api.github.com/repos/CrispStrobe/ack/actions/runs/46707686615/jobs?per_page=100&filter=latest",
+      "jobs_retrieved_at_utc": "2026-12-01T20:01:15.716Z",
+      "jobs": [
+        {
+          "id": 142858266047,
+          "run_id": 46707686615,
+          "run_attempt": 1,
+          "head_sha": "b2eb1a570956384c777ccbd5b9dd8b24904e5096",
+          "name": "compile (fork-head)",
+          "status": "completed",
+          "conclusion": "success",
+          "started_at": "2026-12-01T18:43:34Z",
+          "completed_at": "2026-12-01T18:45:29Z",
+          "html_url": "https://github.com/CrispStrobe/ack/actions/runs/46707686615/job/142858266047",
+          "runner_id": 1000533915,
+          "runner_name": "GitHub Actions 1000533915",
+          "labels": [
+            "ubuntu-latest"
+          ],
+          "classification": "actual_gate",
+          "steps": [
+            {
+              "name": "Set up job",
+              "status": "completed",
+              "conclusion": "success",
+              "number": 1,
+              "started_at": "2026-12-01T18:43:35Z",
+              "completed_at": "2026-12-01T18:43:37Z"
+            },
+            {
+              "name": "Run actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1",
+              "status": "completed",
+              "conclusion": "success",
+              "number": 2,
+              "started_at": "2026-12-01T18:43:37Z",
+              "completed_at": "2026-12-01T18:43:43Z"
+            },
+            {
+              "name": "Install host build dependencies",
+              "status": "completed",
+              "conclusion": "success",
+              "number": 3,
+              "started_at": "2026-12-01T18:43:43Z",
+              "completed_at": "2026-12-01T18:44:12Z"
+            },
+            {
+              "name": "Check receipt integrity",
+              "status": "completed",
+              "conclusion": "success",
+              "number": 4,
+              "started_at": "2026-12-01T18:44:12Z",
+              "completed_at": "2026-12-01T18:44:15Z"
+            },
+            {
+              "name": "Build and compile the established consumer pin",
+              "status": "completed",
+              "conclusion": "skipped",
+              "number": 5,
+              "started_at": "2026-12-01T18:44:15Z",
+              "completed_at": "2026-12-01T18:44:15Z"
+            },
+            {
+              "name": "Build and compile the candidate fork head",
+              "status": "completed",
+              "conclusion": "success",
+              "number": 6,
+              "started_at": "2026-12-01T18:44:15Z",
+              "completed_at": "2026-12-01T18:45:21Z"
+            },
+            {
+              "name": "Upload compile receipts and binaries",
+              "status": "completed",
+              "conclusion": "success",
+              "number": 7,
+              "started_at": "2026-12-01T18:45:21Z",
+              "completed_at": "2026-12-01T18:45:22Z"
+            },
+            {
+              "name": "Upload BASIC FOR regression receipts and binaries",
+              "status": "completed",
+              "conclusion": "success",
+              "number": 8,
+              "started_at": "2026-12-01T18:45:22Z",
+              "completed_at": "2026-12-01T18:45:23Z"
+            },
+            {
+              "name": "Post Run actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1",
+              "status": "completed",
+              "conclusion": "success",
+              "number": 16,
+              "started_at": "2026-12-01T18:45:23Z",
+              "completed_at": "2026-12-01T18:45:23Z"
+            },
+            {
+              "name": "Complete job",
+              "status": "completed",
+              "conclusion": "success",
+              "number": 17,
+              "started_at": "2026-12-01T18:45:23Z",
+              "completed_at": "2026-12-01T18:45:23Z"
+            }
+          ]
+        },
+        {
+          "id": 142858266533,
+          "run_id": 46707686615,
+          "run_attempt": 1,
+          "head_sha": "b2eb1a570956384c777ccbd5b9dd8b24904e5096",
+          "name": "compile (consumer-pin)",
+          "status": "completed",
+          "conclusion": "success",
+          "started_at": "2026-12-01T18:53:51Z",
+          "completed_at": "2026-12-01T18:56:34Z",
+          "html_url": "https://github.com/CrispStrobe/ack/actions/runs/46707686615/job/142858266533",
+          "runner_id": 1000533991,
+          "runner_name": "GitHub Actions 1000533991",
+          "labels": [
+            "ubuntu-latest"
+          ],
+          "classification": "actual_gate",
+          "steps": [
+            {
+              "name": "Set up job",
+              "status": "completed",
+              "conclusion": "success",
+              "number": 1,
+              "started_at": "2026-12-01T18:53:52Z",
+              "completed_at": "2026-12-01T18:53:52Z"
+            },
+            {
+              "name": "Run actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1",
+              "status": "completed",
+              "conclusion": "success",
+              "number": 2,
+              "started_at": "2026-12-01T18:53:52Z",
+              "completed_at": "2026-12-01T18:53:56Z"
+            },
+            {
+              "name": "Install host build dependencies",
+              "status": "completed",
+              "conclusion": "success",
+              "number": 3,
+              "started_at": "2026-12-01T18:53:56Z",
+              "completed_at": "2026-12-01T18:54:04Z"
+            },
+            {
+              "name": "Check receipt integrity",
+              "status": "completed",
+              "conclusion": "success",
+              "number": 4,
+              "started_at": "2026-12-01T18:54:04Z",
+              "completed_at": "2026-12-01T18:54:06Z"
+            },
+            {
+              "name": "Build and compile the established consumer pin",
+              "status": "completed",
+              "conclusion": "success",
+              "number": 5,
+              "started_at": "2026-12-01T18:54:06Z",
+              "completed_at": "2026-12-01T18:56:22Z"
+            },
+            {
+              "name": "Build and compile the candidate fork head",
+              "status": "completed",
+              "conclusion": "skipped",
+              "number": 6,
+              "started_at": "2026-12-01T18:56:22Z",
+              "completed_at": "2026-12-01T18:56:22Z"
+            },
+            {
+              "name": "Upload compile receipts and binaries",
+              "status": "completed",
+              "conclusion": "success",
+              "number": 7,
+              "started_at": "2026-12-01T18:56:22Z",
+              "completed_at": "2026-12-01T18:56:24Z"
+            },
+            {
+              "name": "Upload BASIC FOR regression receipts and binaries",
+              "status": "completed",
+              "conclusion": "success",
+              "number": 8,
+              "started_at": "2026-12-01T18:56:24Z",
+              "completed_at": "2026-12-01T18:56:25Z"
+            },
+            {
+              "name": "Post Run actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1",
+              "status": "completed",
+              "conclusion": "success",
+              "number": 16,
+              "started_at": "2026-12-01T18:56:25Z",
+              "completed_at": "2026-12-01T18:56:26Z"
+            },
+            {
+              "name": "Complete job",
+              "status": "completed",
+              "conclusion": "success",
+              "number": 17,
+              "started_at": "2026-12-01T18:56:26Z",
+              "completed_at": "2026-12-01T18:56:26Z"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": 46707686721,
+      "name": "Wasm hosted compiler",
+      "event": "pull_request",
+      "head_sha": "b2eb1a570956384c777ccbd5b9dd8b24904e5096",
+      "head_branch": "work/mips-wasm-repeatable-20261201",
+      "path": ".github/workflows/wasm.yml",
+      "workflow_id": 435551110,
+      "check_suite_id": 126325861719,
+      "status": "completed",
+      "conclusion": "skipped",
+      "run_attempt": 1,
+      "created_at": "2026-12-01T17:49:49Z",
+      "updated_at": "2026-12-01T17:49:50Z",
+      "run_started_at": "2026-12-01T17:49:49Z",
+      "html_url": "https://github.com/CrispStrobe/ack/actions/runs/46707686721",
+      "url": "https://api.github.com/repos/CrispStrobe/ack/actions/runs/46707686721",
+      "jobs_api_url": "https://api.github.com/repos/CrispStrobe/ack/actions/runs/46707686721/jobs?per_page=100&filter=latest",
+      "jobs_retrieved_at_utc": "2026-12-01T20:01:15.566Z",
+      "jobs": [
+        {
+          "id": 142858334022,
+          "run_id": 46707686721,
+          "run_attempt": 1,
+          "head_sha": "b2eb1a570956384c777ccbd5b9dd8b24904e5096",
+          "name": "multi-language-cpm",
+          "status": "completed",
+          "conclusion": "skipped",
+          "started_at": "2026-12-01T17:49:56Z",
+          "completed_at": "2026-12-01T17:49:50Z",
+          "html_url": "https://github.com/CrispStrobe/ack/actions/runs/46707686721/job/142858334022",
+          "runner_id": null,
+          "runner_name": null,
+          "labels": [
+            "ubuntu-24.04"
+          ],
+          "classification": "excluded_duplicate_event_job",
+          "steps": []
+        }
+      ]
+    },
+    {
+      "id": 46707677506,
+      "name": "Brickwright DOS and CP/M compile matrix",
+      "event": "push",
+      "head_sha": "b2eb1a570956384c777ccbd5b9dd8b24904e5096",
+      "head_branch": "work/mips-wasm-repeatable-20261201",
+      "path": ".github/workflows/brickwright-smoke.yml",
+      "workflow_id": 434357050,
+      "check_suite_id": 126325836383,
+      "status": "completed",
+      "conclusion": "success",
+      "run_attempt": 1,
+      "created_at": "2026-12-01T17:49:46Z",
+      "updated_at": "2026-12-01T19:02:59Z",
+      "run_started_at": "2026-12-01T17:49:46Z",
+      "html_url": "https://github.com/CrispStrobe/ack/actions/runs/46707677506",
+      "url": "https://api.github.com/repos/CrispStrobe/ack/actions/runs/46707677506",
+      "jobs_api_url": "https://api.github.com/repos/CrispStrobe/ack/actions/runs/46707677506/jobs?per_page=100&filter=latest",
+      "jobs_retrieved_at_utc": "2026-12-01T20:01:15.549Z",
+      "jobs": [
+        {
+          "id": 142858234560,
+          "run_id": 46707677506,
+          "run_attempt": 1,
+          "head_sha": "b2eb1a570956384c777ccbd5b9dd8b24904e5096",
+          "name": "compile (fork-head)",
+          "status": "completed",
+          "conclusion": "success",
+          "started_at": "2026-12-01T18:59:58Z",
+          "completed_at": "2026-12-01T19:02:39Z",
+          "html_url": "https://github.com/CrispStrobe/ack/actions/runs/46707677506/job/142858234560",
+          "runner_id": 1000534011,
+          "runner_name": "GitHub Actions 1000534011",
+          "labels": [
+            "ubuntu-latest"
+          ],
+          "classification": "actual_gate",
+          "steps": [
+            {
+              "name": "Set up job",
+              "status": "completed",
+              "conclusion": "success",
+              "number": 1,
+              "started_at": "2026-12-01T18:59:59Z",
+              "completed_at": "2026-12-01T19:00:01Z"
+            },
+            {
+              "name": "Run actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1",
+              "status": "completed",
+              "conclusion": "success",
+              "number": 2,
+              "started_at": "2026-12-01T19:00:01Z",
+              "completed_at": "2026-12-01T19:00:05Z"
+            },
+            {
+              "name": "Install host build dependencies",
+              "status": "completed",
+              "conclusion": "success",
+              "number": 3,
+              "started_at": "2026-12-01T19:00:05Z",
+              "completed_at": "2026-12-01T19:01:28Z"
+            },
+            {
+              "name": "Check receipt integrity",
+              "status": "completed",
+              "conclusion": "success",
+              "number": 4,
+              "started_at": "2026-12-01T19:01:28Z",
+              "completed_at": "2026-12-01T19:01:30Z"
+            },
+            {
+              "name": "Build and compile the established consumer pin",
+              "status": "completed",
+              "conclusion": "skipped",
+              "number": 5,
+              "started_at": "2026-12-01T19:01:30Z",
+              "completed_at": "2026-12-01T19:01:30Z"
+            },
+            {
+              "name": "Build and compile the candidate fork head",
+              "status": "completed",
+              "conclusion": "success",
+              "number": 6,
+              "started_at": "2026-12-01T19:01:30Z",
+              "completed_at": "2026-12-01T19:02:31Z"
+            },
+            {
+              "name": "Upload compile receipts and binaries",
+              "status": "completed",
+              "conclusion": "success",
+              "number": 7,
+              "started_at": "2026-12-01T19:02:31Z",
+              "completed_at": "2026-12-01T19:02:33Z"
+            },
+            {
+              "name": "Upload BASIC FOR regression receipts and binaries",
+              "status": "completed",
+              "conclusion": "success",
+              "number": 8,
+              "started_at": "2026-12-01T19:02:33Z",
+              "completed_at": "2026-12-01T19:02:35Z"
+            },
+            {
+              "name": "Post Run actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1",
+              "status": "completed",
+              "conclusion": "success",
+              "number": 16,
+              "started_at": "2026-12-01T19:02:35Z",
+              "completed_at": "2026-12-01T19:02:35Z"
+            },
+            {
+              "name": "Complete job",
+              "status": "completed",
+              "conclusion": "success",
+              "number": 17,
+              "started_at": "2026-12-01T19:02:35Z",
+              "completed_at": "2026-12-01T19:02:35Z"
+            }
+          ]
+        },
+        {
+          "id": 142858235013,
+          "run_id": 46707677506,
+          "run_attempt": 1,
+          "head_sha": "b2eb1a570956384c777ccbd5b9dd8b24904e5096",
+          "name": "compile (consumer-pin)",
+          "status": "completed",
+          "conclusion": "success",
+          "started_at": "2026-12-01T19:00:06Z",
+          "completed_at": "2026-12-01T19:02:58Z",
+          "html_url": "https://github.com/CrispStrobe/ack/actions/runs/46707677506/job/142858235013",
+          "runner_id": 1000534013,
+          "runner_name": "GitHub Actions 1000534013",
+          "labels": [
+            "ubuntu-latest"
+          ],
+          "classification": "actual_gate",
+          "steps": [
+            {
+              "name": "Set up job",
+              "status": "completed",
+              "conclusion": "success",
+              "number": 1,
+              "started_at": "2026-12-01T19:00:07Z",
+              "completed_at": "2026-12-01T19:00:07Z"
+            },
+            {
+              "name": "Run actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1",
+              "status": "completed",
+              "conclusion": "success",
+              "number": 2,
+              "started_at": "2026-12-01T19:00:07Z",
+              "completed_at": "2026-12-01T19:00:11Z"
+            },
+            {
+              "name": "Install host build dependencies",
+              "status": "completed",
+              "conclusion": "success",
+              "number": 3,
+              "started_at": "2026-12-01T19:00:11Z",
+              "completed_at": "2026-12-01T19:00:20Z"
+            },
+            {
+              "name": "Check receipt integrity",
+              "status": "completed",
+              "conclusion": "success",
+              "number": 4,
+              "started_at": "2026-12-01T19:00:20Z",
+              "completed_at": "2026-12-01T19:00:24Z"
+            },
+            {
+              "name": "Build and compile the established consumer pin",
+              "status": "completed",
+              "conclusion": "success",
+              "number": 5,
+              "started_at": "2026-12-01T19:00:24Z",
+              "completed_at": "2026-12-01T19:02:54Z"
+            },
+            {
+              "name": "Build and compile the candidate fork head",
+              "status": "completed",
+              "conclusion": "skipped",
+              "number": 6,
+              "started_at": "2026-12-01T19:02:54Z",
+              "completed_at": "2026-12-01T19:02:54Z"
+            },
+            {
+              "name": "Upload compile receipts and binaries",
+              "status": "completed",
+              "conclusion": "success",
+              "number": 7,
+              "started_at": "2026-12-01T19:02:54Z",
+              "completed_at": "2026-12-01T19:02:55Z"
+            },
+            {
+              "name": "Upload BASIC FOR regression receipts and binaries",
+              "status": "completed",
+              "conclusion": "success",
+              "number": 8,
+              "started_at": "2026-12-01T19:02:55Z",
+              "completed_at": "2026-12-01T19:02:56Z"
+            },
+            {
+              "name": "Post Run actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1",
+              "status": "completed",
+              "conclusion": "success",
+              "number": 16,
+              "started_at": "2026-12-01T19:02:56Z",
+              "completed_at": "2026-12-01T19:02:56Z"
+            },
+            {
+              "name": "Complete job",
+              "status": "completed",
+              "conclusion": "success",
+              "number": 17,
+              "started_at": "2026-12-01T19:02:56Z",
+              "completed_at": "2026-12-01T19:02:56Z"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": 46707677530,
+      "name": "C/C++ CI",
+      "event": "push",
+      "head_sha": "b2eb1a570956384c777ccbd5b9dd8b24904e5096",
+      "head_branch": "work/mips-wasm-repeatable-20261201",
+      "path": ".github/workflows/ccpp.yml",
+      "workflow_id": 434357052,
+      "check_suite_id": 126325836483,
+      "status": "completed",
+      "conclusion": "success",
+      "run_attempt": 1,
+      "created_at": "2026-12-01T17:49:46Z",
+      "updated_at": "2026-12-01T18:50:23Z",
+      "run_started_at": "2026-12-01T17:49:46Z",
+      "html_url": "https://github.com/CrispStrobe/ack/actions/runs/46707677530",
+      "url": "https://api.github.com/repos/CrispStrobe/ack/actions/runs/46707677530",
+      "jobs_api_url": "https://api.github.com/repos/CrispStrobe/ack/actions/runs/46707677530/jobs?per_page=100&filter=latest",
+      "jobs_retrieved_at_utc": "2026-12-01T20:01:16.238Z",
+      "jobs": [
+        {
+          "id": 142858244556,
+          "run_id": 46707677530,
+          "run_attempt": 1,
+          "head_sha": "b2eb1a570956384c777ccbd5b9dd8b24904e5096",
+          "name": "build-linux",
+          "status": "completed",
+          "conclusion": "success",
+          "started_at": "2026-12-01T18:39:09Z",
+          "completed_at": "2026-12-01T18:50:23Z",
+          "html_url": "https://github.com/CrispStrobe/ack/actions/runs/46707677530/job/142858244556",
+          "runner_id": 1000533890,
+          "runner_name": "GitHub Actions 1000533890",
+          "labels": [
+            "ubuntu-24.04"
+          ],
+          "classification": "actual_gate",
+          "steps": [
+            {
+              "name": "Set up job",
+              "status": "completed",
+              "conclusion": "success",
+              "number": 1,
+              "started_at": "2026-12-01T18:39:09Z",
+              "completed_at": "2026-12-01T18:39:10Z"
+            },
+            {
+              "name": "Run actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1",
+              "status": "completed",
+              "conclusion": "success",
+              "number": 2,
+              "started_at": "2026-12-01T18:39:10Z",
+              "completed_at": "2026-12-01T18:39:14Z"
+            },
+            {
+              "name": "apt",
+              "status": "completed",
+              "conclusion": "success",
+              "number": 3,
+              "started_at": "2026-12-01T18:39:14Z",
+              "completed_at": "2026-12-01T18:42:27Z"
+            },
+            {
+              "name": "Python build dependencies",
+              "status": "completed",
+              "conclusion": "success",
+              "number": 4,
+              "started_at": "2026-12-01T18:42:27Z",
+              "completed_at": "2026-12-01T18:42:30Z"
+            },
+            {
+              "name": "Check reproducible MIPS assembler tables",
+              "status": "completed",
+              "conclusion": "success",
+              "number": 5,
+              "started_at": "2026-12-01T18:42:30Z",
+              "completed_at": "2026-12-01T18:42:30Z"
+            },
+            {
+              "name": "Preserve MIPS table reproducibility controls",
+              "status": "completed",
+              "conclusion": "success",
+              "number": 6,
+              "started_at": "2026-12-01T18:42:30Z",
+              "completed_at": "2026-12-01T18:42:31Z"
+            },
+            {
+              "name": "make",
+              "status": "completed",
+              "conclusion": "success",
+              "number": 7,
+              "started_at": "2026-12-01T18:42:31Z",
+              "completed_at": "2026-12-01T18:45:07Z"
+            },
+            {
+              "name": "Check 8080 range checks and resumable traps",
+              "status": "completed",
+              "conclusion": "success",
+              "number": 8,
+              "started_at": "2026-12-01T18:45:07Z",
+              "completed_at": "2026-12-01T18:45:08Z"
+            },
+            {
+              "name": "Preserve 8080 range and trap regression",
+              "status": "completed",
+              "conclusion": "success",
+              "number": 9,
+              "started_at": "2026-12-01T18:45:08Z",
+              "completed_at": "2026-12-01T18:45:09Z"
+            },
+            {
+              "name": "Check MIPS aggregate initializer layout",
+              "status": "completed",
+              "conclusion": "success",
+              "number": 10,
+              "started_at": "2026-12-01T18:45:09Z",
+              "completed_at": "2026-12-01T18:45:09Z"
+            },
+            {
+              "name": "Preserve MIPS aggregate layout regression",
+              "status": "completed",
+              "conclusion": "success",
+              "number": 11,
+              "started_at": "2026-12-01T18:45:09Z",
+              "completed_at": "2026-12-01T18:45:11Z"
+            },
+            {
+              "name": "Check large archive member lists",
+              "status": "completed",
+              "conclusion": "success",
+              "number": 12,
+              "started_at": "2026-12-01T18:45:11Z",
+              "completed_at": "2026-12-01T18:45:11Z"
+            },
+            {
+              "name": "Check optimizer binary library output",
+              "status": "completed",
+              "conclusion": "success",
+              "number": 13,
+              "started_at": "2026-12-01T18:45:11Z",
+              "completed_at": "2026-12-01T18:45:12Z"
+            },
+            {
+              "name": "Preserve optimizer binary-output regression",
+              "status": "completed",
+              "conclusion": "success",
+              "number": 14,
+              "started_at": "2026-12-01T18:45:12Z",
+              "completed_at": "2026-12-01T18:45:13Z"
+            },
+            {
+              "name": "i51 assembler against sdas8051",
+              "status": "completed",
+              "conclusion": "success",
+              "number": 15,
+              "started_at": "2026-12-01T18:45:13Z",
+              "completed_at": "2026-12-01T18:45:13Z"
+            },
+            {
+              "name": "em_ass library selection",
+              "status": "completed",
+              "conclusion": "success",
+              "number": 16,
+              "started_at": "2026-12-01T18:45:13Z",
+              "completed_at": "2026-12-01T18:45:13Z"
+            },
+            {
+              "name": "Check out emu8051-stc (pinned)",
+              "status": "completed",
+              "conclusion": "success",
+              "number": 17,
+              "started_at": "2026-12-01T18:45:13Z",
+              "completed_at": "2026-12-01T18:45:14Z"
+            },
+            {
+              "name": "Build the emu8051-stc runner",
+              "status": "completed",
+              "conclusion": "success",
+              "number": 18,
+              "started_at": "2026-12-01T18:45:14Z",
+              "completed_at": "2026-12-01T18:45:16Z"
+            },
+            {
+              "name": "Execute all five compact Occam profiles and retained i51 arguments",
+              "status": "completed",
+              "conclusion": "success",
+              "number": 19,
+              "started_at": "2026-12-01T18:45:16Z",
+              "completed_at": "2026-12-01T18:45:26Z"
+            },
+            {
+              "name": "Check interrupted main-stack preservation on all five i51 platforms",
+              "status": "completed",
+              "conclusion": "success",
+              "number": 20,
+              "started_at": "2026-12-01T18:45:26Z",
+              "completed_at": "2026-12-01T18:45:27Z"
+            },
+            {
+              "name": "Execute compact small-board language runtimes",
+              "status": "completed",
+              "conclusion": "success",
+              "number": 21,
+              "started_at": "2026-12-01T18:45:27Z",
+              "completed_at": "2026-12-01T18:45:28Z"
+            },
+            {
+              "name": "Check MCG conversion classes against independent IEEE values",
+              "status": "completed",
+              "conclusion": "success",
+              "number": 22,
+              "started_at": "2026-12-01T18:45:28Z",
+              "completed_at": "2026-12-01T18:45:28Z"
+            },
+            {
+              "name": "Check MCG scalar locals and BSS/HOL memory semantics",
+              "status": "completed",
+              "conclusion": "success",
+              "number": 23,
+              "started_at": "2026-12-01T18:45:28Z",
+              "completed_at": "2026-12-01T18:45:30Z"
+            },
+            {
+              "name": "Check Pascal division boundaries in checked EM and four Linux targets",
+              "status": "completed",
+              "conclusion": "success",
+              "number": 24,
+              "started_at": "2026-12-01T18:45:30Z",
+              "completed_at": "2026-12-01T18:46:04Z"
+            },
+            {
+              "name": "Preserve Pascal division boundary receipts",
+              "status": "completed",
+              "conclusion": "success",
+              "number": 25,
+              "started_at": "2026-12-01T18:46:04Z",
+              "completed_at": "2026-12-01T18:46:06Z"
+            },
+            {
+              "name": "Check MIPS decomposition, masks and instruction encodings",
+              "status": "completed",
+              "conclusion": "success",
+              "number": 26,
+              "started_at": "2026-12-01T18:46:06Z",
+              "completed_at": "2026-12-01T18:46:06Z"
+            },
+            {
+              "name": "Execute restored Fortran and Occam language runtimes",
+              "status": "completed",
+              "conclusion": "success",
+              "number": 27,
+              "started_at": "2026-12-01T18:46:06Z",
+              "completed_at": "2026-12-01T18:46:26Z"
+            },
+            {
+              "name": "Check compact Occam host and original EMVM compatibility",
+              "status": "completed",
+              "conclusion": "success",
+              "number": 28,
+              "started_at": "2026-12-01T18:46:26Z",
+              "completed_at": "2026-12-01T18:46:59Z"
+            },
+            {
+              "name": "Execute installed Algol programs and retain explicit link-only routes",
+              "status": "completed",
+              "conclusion": "success",
+              "number": 29,
+              "started_at": "2026-12-01T18:46:59Z",
+              "completed_at": "2026-12-01T18:47:23Z"
+            },
+            {
+              "name": "Execute CP/M Occam and check VideoCore UART protocols",
+              "status": "completed",
+              "conclusion": "success",
+              "number": 30,
+              "started_at": "2026-12-01T18:47:23Z",
+              "completed_at": "2026-12-01T18:47:27Z"
+            },
+            {
+              "name": "Execute PC and Z80 Occam and check the constrained V7 contract",
+              "status": "completed",
+              "conclusion": "success",
+              "number": 31,
+              "started_at": "2026-12-01T18:47:27Z",
+              "completed_at": "2026-12-01T18:48:01Z"
+            },
+            {
+              "name": "Execute both DOS Occam runtimes with verified DOSBox-X and CWSDPMI",
+              "status": "completed",
+              "conclusion": "success",
+              "number": 32,
+              "started_at": "2026-12-01T18:48:01Z",
+              "completed_at": "2026-12-01T18:48:22Z"
+            },
+            {
+              "name": "Check installed Darwin, Minix, DOS, V7 and VideoCore Occam links",
+              "status": "completed",
+              "conclusion": "success",
+              "number": 33,
+              "started_at": "2026-12-01T18:48:22Z",
+              "completed_at": "2026-12-01T18:48:25Z"
+            },
+            {
+              "name": "Check full EM C I/O and Pascal pointer widths",
+              "status": "completed",
+              "conclusion": "success",
+              "number": 34,
+              "started_at": "2026-12-01T18:48:25Z",
+              "completed_at": "2026-12-01T18:48:26Z"
+            },
+            {
+              "name": "Check direct and buffered Modula-2 I/O on all EM data models",
+              "status": "completed",
+              "conclusion": "success",
+              "number": 35,
+              "started_at": "2026-12-01T18:48:26Z",
+              "completed_at": "2026-12-01T18:48:27Z"
+            },
+            {
+              "name": "Preserve empty EM initializers and malformed-label rejection",
+              "status": "completed",
+              "conclusion": "success",
+              "number": 36,
+              "started_at": "2026-12-01T18:48:27Z",
+              "completed_at": "2026-12-01T18:48:27Z"
+            },
+            {
+              "name": "Preserve restored runtime qualification",
+              "status": "completed",
+              "conclusion": "success",
+              "number": 37,
+              "started_at": "2026-12-01T18:48:27Z",
+              "completed_at": "2026-12-01T18:48:31Z"
+            },
+            {
+              "name": "z80bench and emvm parity (ACK, SDCC, em22 on the host and on an STC12)",
+              "status": "completed",
+              "conclusion": "success",
+              "number": 38,
+              "started_at": "2026-12-01T18:48:31Z",
+              "completed_at": "2026-12-01T18:49:06Z"
+            },
+            {
+              "name": "i51 SFR headers and boot.s match mach/i51/parts",
+              "status": "completed",
+              "conclusion": "success",
+              "number": 39,
+              "started_at": "2026-12-01T18:49:06Z",
+              "completed_at": "2026-12-01T18:49:06Z"
+            },
+            {
+              "name": "i51 bench examples on emu8051-stc; HEX in stcgal's reader",
+              "status": "completed",
+              "conclusion": "success",
+              "number": 40,
+              "started_at": "2026-12-01T18:49:06Z",
+              "completed_at": "2026-12-01T18:49:07Z"
+            },
+            {
+              "name": "Check strict Pascal heap-exhaustion classification",
+              "status": "completed",
+              "conclusion": "success",
+              "number": 41,
+              "started_at": "2026-12-01T18:49:07Z",
+              "completed_at": "2026-12-01T18:49:07Z"
+            },
+            {
+              "name": "Link-time RAM boundaries match the linked startup layout",
+              "status": "completed",
+              "conclusion": "success",
+              "number": 42,
+              "started_at": "2026-12-01T18:49:07Z",
+              "completed_at": "2026-12-01T18:49:08Z"
+            },
+            {
+              "name": "Native 8051 test suite (mach/i51) on emu8051-stc",
+              "status": "completed",
+              "conclusion": "success",
+              "number": 43,
+              "started_at": "2026-12-01T18:49:08Z",
+              "completed_at": "2026-12-01T18:49:21Z"
+            },
+            {
+              "name": "Preserve i51 execution and capacity receipts",
+              "status": "completed",
+              "conclusion": "success",
+              "number": 44,
+              "started_at": "2026-12-01T18:49:21Z",
+              "completed_at": "2026-12-01T18:49:21Z"
+            },
+            {
+              "name": "C and Modula-2 exit callbacks on three 8051 boards",
+              "status": "completed",
+              "conclusion": "success",
+              "number": 45,
+              "started_at": "2026-12-01T18:49:21Z",
+              "completed_at": "2026-12-01T18:49:21Z"
+            },
+            {
+              "name": "sdas8051 sources through scripts/sdas2ack.py (M5.1)",
+              "status": "completed",
+              "conclusion": "success",
+              "number": 46,
+              "started_at": "2026-12-01T18:49:21Z",
+              "completed_at": "2026-12-01T18:49:22Z"
+            },
+            {
+              "name": "i51 floating point against binary32",
+              "status": "completed",
+              "conclusion": "success",
+              "number": 47,
+              "started_at": "2026-12-01T18:49:22Z",
+              "completed_at": "2026-12-01T18:49:23Z"
+            },
+            {
+              "name": "Preserve i51 binary32 operands, images and execution receipts",
+              "status": "completed",
+              "conclusion": "success",
+              "number": 48,
+              "started_at": "2026-12-01T18:49:23Z",
+              "completed_at": "2026-12-01T18:49:25Z"
+            },
+            {
+              "name": "i51 register allocator checks (clobber table, differential fuzz)",
+              "status": "completed",
+              "conclusion": "success",
+              "number": 49,
+              "started_at": "2026-12-01T18:49:25Z",
+              "completed_at": "2026-12-01T18:49:26Z"
+            },
+            {
+              "name": "Intel ASM51 sources through scripts/asm51toack.py (M5.1)",
+              "status": "completed",
+              "conclusion": "success",
+              "number": 50,
+              "started_at": "2026-12-01T18:49:26Z",
+              "completed_at": "2026-12-01T18:49:30Z"
+            },
+            {
+              "name": "Preserve ASM51 reference and independent macro controls",
+              "status": "completed",
+              "conclusion": "success",
+              "number": 51,
+              "started_at": "2026-12-01T18:49:30Z",
+              "completed_at": "2026-12-01T18:49:32Z"
+            },
+            {
+              "name": "i51 debug artifacts (listing and address map)",
+              "status": "completed",
+              "conclusion": "success",
+              "number": 52,
+              "started_at": "2026-12-01T18:49:32Z",
+              "completed_at": "2026-12-01T18:49:32Z"
+            },
+            {
+              "name": "i51 parity sweep against SDCC -mmcs51 (doc/I51-PARITY.md)",
+              "status": "completed",
+              "conclusion": "success",
+              "number": 53,
+              "started_at": "2026-12-01T18:49:32Z",
+              "completed_at": "2026-12-01T18:49:35Z"
+            },
+            {
+              "name": "Check out bw-board (pinned)",
+              "status": "completed",
+              "conclusion": "success",
+              "number": 54,
+              "started_at": "2026-12-01T18:49:35Z",
+              "completed_at": "2026-12-01T18:49:38Z"
+            },
+            {
+              "name": "Blink in bw-board's circuit model (LED on P1.0)",
+              "status": "completed",
+              "conclusion": "success",
+              "number": 55,
+              "started_at": "2026-12-01T18:49:38Z",
+              "completed_at": "2026-12-01T18:49:41Z"
+            },
+            {
+              "name": "Upload z80bench parity receipt",
+              "status": "completed",
+              "conclusion": "success",
+              "number": 56,
+              "started_at": "2026-12-01T18:49:41Z",
+              "completed_at": "2026-12-01T18:49:42Z"
+            },
+            {
+              "name": "Description schema tests",
+              "status": "completed",
+              "conclusion": "success",
+              "number": 57,
+              "started_at": "2026-12-01T18:49:42Z",
+              "completed_at": "2026-12-01T18:49:43Z"
+            },
+            {
+              "name": "Description reader tests",
+              "status": "completed",
+              "conclusion": "success",
+              "number": 58,
+              "started_at": "2026-12-01T18:49:43Z",
+              "completed_at": "2026-12-01T18:49:43Z"
+            },
+            {
+              "name": "Check integer parsing algorithms",
+              "status": "completed",
+              "conclusion": "success",
+              "number": 59,
+              "started_at": "2026-12-01T18:49:43Z",
+              "completed_at": "2026-12-01T18:49:43Z"
+            },
+            {
+              "name": "Check numeric algorithms and formatted I/O bounds",
+              "status": "completed",
+              "conclusion": "success",
+              "number": 60,
+              "started_at": "2026-12-01T18:49:43Z",
+              "completed_at": "2026-12-01T18:50:05Z"
+            },
+            {
+              "name": "Check temporary-file failures and compiler callers",
+              "status": "completed",
+              "conclusion": "success",
+              "number": 61,
+              "started_at": "2026-12-01T18:50:05Z",
+              "completed_at": "2026-12-01T18:50:06Z"
+            },
+            {
+              "name": "Package the Linux compiler",
+              "status": "completed",
+              "conclusion": "success",
+              "number": 62,
+              "started_at": "2026-12-01T18:50:06Z",
+              "completed_at": "2026-12-01T18:50:13Z"
+            },
+            {
+              "name": "Qualify the extracted Linux package",
+              "status": "completed",
+              "conclusion": "success",
+              "number": 63,
+              "started_at": "2026-12-01T18:50:13Z",
+              "completed_at": "2026-12-01T18:50:15Z"
+            },
+            {
+              "name": "Upload package qualification diagnostics",
+              "status": "completed",
+              "conclusion": "success",
+              "number": 64,
+              "started_at": "2026-12-01T18:50:15Z",
+              "completed_at": "2026-12-01T18:50:16Z"
+            },
+            {
+              "name": "Upload Linux compiler and source manifest",
+              "status": "completed",
+              "conclusion": "success",
+              "number": 65,
+              "started_at": "2026-12-01T18:50:16Z",
+              "completed_at": "2026-12-01T18:50:18Z"
+            },
+            {
+              "name": "Post Check out bw-board (pinned)",
+              "status": "completed",
+              "conclusion": "success",
+              "number": 128,
+              "started_at": "2026-12-01T18:50:18Z",
+              "completed_at": "2026-12-01T18:50:18Z"
+            },
+            {
+              "name": "Post Check out emu8051-stc (pinned)",
+              "status": "completed",
+              "conclusion": "success",
+              "number": 129,
+              "started_at": "2026-12-01T18:50:18Z",
+              "completed_at": "2026-12-01T18:50:18Z"
+            },
+            {
+              "name": "Post Run actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1",
+              "status": "completed",
+              "conclusion": "success",
+              "number": 130,
+              "started_at": "2026-12-01T18:50:18Z",
+              "completed_at": "2026-12-01T18:50:18Z"
+            },
+            {
+              "name": "Complete job",
+              "status": "completed",
+              "conclusion": "success",
+              "number": 131,
+              "started_at": "2026-12-01T18:50:18Z",
+              "completed_at": "2026-12-01T18:50:18Z"
+            }
+          ]
+        },
+        {
+          "id": 142858246728,
+          "run_id": 46707677530,
+          "run_attempt": 1,
+          "head_sha": "b2eb1a570956384c777ccbd5b9dd8b24904e5096",
+          "name": "build-windows",
+          "status": "completed",
+          "conclusion": "skipped",
+          "started_at": "2026-12-01T17:49:48Z",
+          "completed_at": "2026-12-01T17:49:48Z",
+          "html_url": "https://github.com/CrispStrobe/ack/actions/runs/46707677530/job/142858246728",
+          "runner_id": null,
+          "runner_name": null,
+          "labels": [
+            "windows-latest"
+          ],
+          "classification": "excluded_duplicate_event_job",
+          "steps": []
+        },
+        {
+          "id": 142858247388,
+          "run_id": 46707677530,
+          "run_attempt": 1,
+          "head_sha": "b2eb1a570956384c777ccbd5b9dd8b24904e5096",
+          "name": "build-macos",
+          "status": "completed",
+          "conclusion": "skipped",
+          "started_at": "2026-12-01T17:49:48Z",
+          "completed_at": "2026-12-01T17:49:48Z",
+          "html_url": "https://github.com/CrispStrobe/ack/actions/runs/46707677530/job/142858247388",
+          "runner_id": null,
+          "runner_name": null,
+          "labels": [
+            "macos-latest"
+          ],
+          "classification": "excluded_duplicate_event_job",
+          "steps": []
+        }
+      ]
+    },
+    {
+      "id": 46707677483,
+      "name": "Wasm hosted compiler",
+      "event": "push",
+      "head_sha": "b2eb1a570956384c777ccbd5b9dd8b24904e5096",
+      "head_branch": "work/mips-wasm-repeatable-20261201",
+      "path": ".github/workflows/wasm.yml",
+      "workflow_id": 435551110,
+      "check_suite_id": 126325836286,
+      "status": "completed",
+      "conclusion": "success",
+      "run_attempt": 1,
+      "created_at": "2026-12-01T17:49:46Z",
+      "updated_at": "2026-12-01T19:19:19Z",
+      "run_started_at": "2026-12-01T17:49:46Z",
+      "html_url": "https://github.com/CrispStrobe/ack/actions/runs/46707677483",
+      "url": "https://api.github.com/repos/CrispStrobe/ack/actions/runs/46707677483",
+      "jobs_api_url": "https://api.github.com/repos/CrispStrobe/ack/actions/runs/46707677483/jobs?per_page=100&filter=latest",
+      "jobs_retrieved_at_utc": "2026-12-01T20:01:15.545Z",
+      "jobs": [
+        {
+          "id": 142858244321,
+          "run_id": 46707677483,
+          "run_attempt": 1,
+          "head_sha": "b2eb1a570956384c777ccbd5b9dd8b24904e5096",
+          "name": "multi-language-cpm",
+          "status": "completed",
+          "conclusion": "success",
+          "started_at": "2026-12-01T18:40:51Z",
+          "completed_at": "2026-12-01T19:19:18Z",
+          "html_url": "https://github.com/CrispStrobe/ack/actions/runs/46707677483/job/142858244321",
+          "runner_id": 1000533899,
+          "runner_name": "GitHub Actions 1000533899",
+          "labels": [
+            "ubuntu-24.04"
+          ],
+          "classification": "actual_gate",
+          "steps": [
+            {
+              "name": "Set up job",
+              "status": "completed",
+              "conclusion": "success",
+              "number": 1,
+              "started_at": "2026-12-01T18:40:52Z",
+              "completed_at": "2026-12-01T18:40:54Z"
+            },
+            {
+              "name": "Run actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1",
+              "status": "completed",
+              "conclusion": "success",
+              "number": 2,
+              "started_at": "2026-12-01T18:40:54Z",
+              "completed_at": "2026-12-01T18:41:01Z"
+            },
+            {
+              "name": "Run actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020",
+              "status": "completed",
+              "conclusion": "success",
+              "number": 3,
+              "started_at": "2026-12-01T18:41:01Z",
+              "completed_at": "2026-12-01T18:41:05Z"
+            },
+            {
+              "name": "Check SDK parsing and JavaScript API contracts",
+              "status": "completed",
+              "conclusion": "success",
+              "number": 4,
+              "started_at": "2026-12-01T18:41:05Z",
+              "completed_at": "2026-12-01T18:41:06Z"
+            },
+            {
+              "name": "Install native and browser dependencies",
+              "status": "completed",
+              "conclusion": "success",
+              "number": 5,
+              "started_at": "2026-12-01T18:41:06Z",
+              "completed_at": "2026-12-01T18:42:22Z"
+            },
+            {
+              "name": "Check reproducible MIPS assembler tables",
+              "status": "completed",
+              "conclusion": "success",
+              "number": 6,
+              "started_at": "2026-12-01T18:42:22Z",
+              "completed_at": "2026-12-01T18:42:23Z"
+            },
+            {
+              "name": "Install the pinned Emscripten SDK",
+              "status": "completed",
+              "conclusion": "success",
+              "number": 7,
+              "started_at": "2026-12-01T18:42:23Z",
+              "completed_at": "2026-12-01T18:42:47Z"
+            },
+            {
+              "name": "Build the native oracle, hosted compiler and CP/M runner",
+              "status": "completed",
+              "conclusion": "success",
+              "number": 8,
+              "started_at": "2026-12-01T18:42:47Z",
+              "completed_at": "2026-12-01T18:46:54Z"
+            },
+            {
+              "name": "Extract the distributable compiler package",
+              "status": "completed",
+              "conclusion": "success",
+              "number": 9,
+              "started_at": "2026-12-01T18:46:54Z",
+              "completed_at": "2026-12-01T18:46:54Z"
+            },
+            {
+              "name": "Check out the pinned STC CPU emulator",
+              "status": "completed",
+              "conclusion": "success",
+              "number": 10,
+              "started_at": "2026-12-01T18:46:54Z",
+              "completed_at": "2026-12-01T18:46:55Z"
+            },
+            {
+              "name": "Build the bounded STC CPU runner",
+              "status": "completed",
+              "conclusion": "success",
+              "number": 11,
+              "started_at": "2026-12-01T18:46:55Z",
+              "completed_at": "2026-12-01T18:46:57Z"
+            },
+            {
+              "name": "Check i51 binary32 arithmetic and subnormal comparisons",
+              "status": "completed",
+              "conclusion": "success",
+              "number": 12,
+              "started_at": "2026-12-01T18:46:57Z",
+              "completed_at": "2026-12-01T18:47:02Z"
+            },
+            {
+              "name": "Check actual 8080 range checks and resumable traps",
+              "status": "completed",
+              "conclusion": "success",
+              "number": 13,
+              "started_at": "2026-12-01T18:47:02Z",
+              "completed_at": "2026-12-01T18:47:02Z"
+            },
+            {
+              "name": "Check compact diagnostics and unchanged exit callback semantics",
+              "status": "completed",
+              "conclusion": "success",
+              "number": 14,
+              "started_at": "2026-12-01T18:47:02Z",
+              "completed_at": "2026-12-01T18:47:04Z"
+            },
+            {
+              "name": "Execute all five compact Occam profiles and retained i51 arguments",
+              "status": "completed",
+              "conclusion": "success",
+              "number": 15,
+              "started_at": "2026-12-01T18:47:04Z",
+              "completed_at": "2026-12-01T18:47:13Z"
+            },
+            {
+              "name": "Check link-time RAM boundaries against actual startup layout",
+              "status": "completed",
+              "conclusion": "success",
+              "number": 16,
+              "started_at": "2026-12-01T18:47:13Z",
+              "completed_at": "2026-12-01T18:47:15Z"
+            },
+            {
+              "name": "Check interrupted main-stack preservation on all five i51 platforms",
+              "status": "completed",
+              "conclusion": "success",
+              "number": 17,
+              "started_at": "2026-12-01T18:47:15Z",
+              "completed_at": "2026-12-01T18:47:15Z"
+            },
+            {
+              "name": "Execute constrained language profiles and Pascal buffer controls",
+              "status": "completed",
+              "conclusion": "success",
+              "number": 18,
+              "started_at": "2026-12-01T18:47:15Z",
+              "completed_at": "2026-12-01T18:47:16Z"
+            },
+            {
+              "name": "Check floating conversion classes against independent IEEE values",
+              "status": "completed",
+              "conclusion": "success",
+              "number": 19,
+              "started_at": "2026-12-01T18:47:16Z",
+              "completed_at": "2026-12-01T18:47:17Z"
+            },
+            {
+              "name": "Check MCG aggregate memory and scoped HOL initialization",
+              "status": "completed",
+              "conclusion": "success",
+              "number": 20,
+              "started_at": "2026-12-01T18:47:17Z",
+              "completed_at": "2026-12-01T18:47:18Z"
+            },
+            {
+              "name": "Check Pascal division through all checked target models",
+              "status": "completed",
+              "conclusion": "success",
+              "number": 21,
+              "started_at": "2026-12-01T18:47:18Z",
+              "completed_at": "2026-12-01T18:47:20Z"
+            },
+            {
+              "name": "Check MIPS decomposition, masks and instruction encodings",
+              "status": "completed",
+              "conclusion": "success",
+              "number": 22,
+              "started_at": "2026-12-01T18:47:20Z",
+              "completed_at": "2026-12-01T18:47:20Z"
+            },
+            {
+              "name": "Execute restored Fortran runtimes on Linux, CP/M, EM and four STC parts",
+              "status": "completed",
+              "conclusion": "success",
+              "number": 23,
+              "started_at": "2026-12-01T18:47:20Z",
+              "completed_at": "2026-12-01T18:47:29Z"
+            },
+            {
+              "name": "Check Fortran format growth, all unit IDs and allocation failures",
+              "status": "completed",
+              "conclusion": "success",
+              "number": 24,
+              "started_at": "2026-12-01T18:47:29Z",
+              "completed_at": "2026-12-01T18:47:30Z"
+            },
+            {
+              "name": "Execute restored Occam controls on four Linux targets and all full EM models",
+              "status": "completed",
+              "conclusion": "success",
+              "number": 25,
+              "started_at": "2026-12-01T18:47:30Z",
+              "completed_at": "2026-12-01T18:47:40Z"
+            },
+            {
+              "name": "Execute real CP/M Occam channels, files and readiness controls",
+              "status": "completed",
+              "conclusion": "success",
+              "number": 26,
+              "started_at": "2026-12-01T18:47:40Z",
+              "completed_at": "2026-12-01T18:47:45Z"
+            },
+            {
+              "name": "Check VideoCore Occam UART byte traces and false expectations",
+              "status": "completed",
+              "conclusion": "success",
+              "number": 27,
+              "started_at": "2026-12-01T18:47:45Z",
+              "completed_at": "2026-12-01T18:47:46Z"
+            },
+            {
+              "name": "Check i386 set membership before variable shifts",
+              "status": "completed",
+              "conclusion": "success",
+              "number": 28,
+              "started_at": "2026-12-01T18:47:46Z",
+              "completed_at": "2026-12-01T18:47:46Z"
+            },
+            {
+              "name": "Execute PC and Z80 Occam and check the constrained V7 contract",
+              "status": "completed",
+              "conclusion": "success",
+              "number": 29,
+              "started_at": "2026-12-01T18:47:46Z",
+              "completed_at": "2026-12-01T18:47:50Z"
+            },
+            {
+              "name": "Execute both DOS Occam runtimes with verified DOSBox-X and CWSDPMI",
+              "status": "completed",
+              "conclusion": "success",
+              "number": 30,
+              "started_at": "2026-12-01T18:47:50Z",
+              "completed_at": "2026-12-01T18:48:10Z"
+            },
+            {
+              "name": "Check installed Darwin, Minix, DOS, V7 and VideoCore Occam links",
+              "status": "completed",
+              "conclusion": "success",
+              "number": 31,
+              "started_at": "2026-12-01T18:48:10Z",
+              "completed_at": "2026-12-01T18:48:12Z"
+            },
+            {
+              "name": "Check full EM C I/O and Pascal pointer widths",
+              "status": "completed",
+              "conclusion": "success",
+              "number": 32,
+              "started_at": "2026-12-01T18:48:12Z",
+              "completed_at": "2026-12-01T18:48:13Z"
+            },
+            {
+              "name": "Check direct and buffered Modula-2 I/O on every EM data model",
+              "status": "completed",
+              "conclusion": "success",
+              "number": 33,
+              "started_at": "2026-12-01T18:48:13Z",
+              "completed_at": "2026-12-01T18:48:14Z"
+            },
+            {
+              "name": "Preserve cached local-frame values across i386 STR 0",
+              "status": "completed",
+              "conclusion": "success",
+              "number": 34,
+              "started_at": "2026-12-01T18:48:14Z",
+              "completed_at": "2026-12-01T18:48:15Z"
+            },
+            {
+              "name": "Execute VideoCore IV helper bytes and check language links",
+              "status": "completed",
+              "conclusion": "success",
+              "number": 35,
+              "started_at": "2026-12-01T18:48:15Z",
+              "completed_at": "2026-12-01T18:48:18Z"
+            },
+            {
+              "name": "Compare native and Wasm Fortran frontend output and diagnostics",
+              "status": "completed",
+              "conclusion": "success",
+              "number": 36,
+              "started_at": "2026-12-01T18:48:18Z",
+              "completed_at": "2026-12-01T18:48:19Z"
+            },
+            {
+              "name": "Compare native and Wasm Occam frontend bytes and diagnostics",
+              "status": "completed",
+              "conclusion": "success",
+              "number": 37,
+              "started_at": "2026-12-01T18:48:19Z",
+              "completed_at": "2026-12-01T18:48:19Z"
+            },
+            {
+              "name": "Compare full checked EM execution on native and Wasm hosts",
+              "status": "completed",
+              "conclusion": "success",
+              "number": 38,
+              "started_at": "2026-12-01T18:48:19Z",
+              "completed_at": "2026-12-01T18:48:31Z"
+            },
+            {
+              "name": "Compare full Occam runtime execution on native and Wasm EM hosts",
+              "status": "completed",
+              "conclusion": "success",
+              "number": 39,
+              "started_at": "2026-12-01T18:48:31Z",
+              "completed_at": "2026-12-01T18:48:36Z"
+            },
+            {
+              "name": "Execute the compact EM host and preserve the original UART profile",
+              "status": "completed",
+              "conclusion": "success",
+              "number": 40,
+              "started_at": "2026-12-01T18:48:36Z",
+              "completed_at": "2026-12-01T18:48:44Z"
+            },
+            {
+              "name": "Compare both real Algol compiler models and source failures on native and Wasm hosts",
+              "status": "completed",
+              "conclusion": "success",
+              "number": 41,
+              "started_at": "2026-12-01T18:48:44Z",
+              "completed_at": "2026-12-01T18:48:47Z"
+            },
+            {
+              "name": "Execute installed Algol programs and retain explicit link-only routes",
+              "status": "completed",
+              "conclusion": "success",
+              "number": 42,
+              "started_at": "2026-12-01T18:48:47Z",
+              "completed_at": "2026-12-01T18:49:15Z"
+            },
+            {
+              "name": "Preserve empty EM initializers and malformed-label rejection",
+              "status": "completed",
+              "conclusion": "success",
+              "number": 43,
+              "started_at": "2026-12-01T18:49:15Z",
+              "completed_at": "2026-12-01T18:49:15Z"
+            },
+            {
+              "name": "Check EM console seek refusal and monitor stack effects",
+              "status": "completed",
+              "conclusion": "success",
+              "number": 44,
+              "started_at": "2026-12-01T18:49:15Z",
+              "completed_at": "2026-12-01T18:49:15Z"
+            },
+            {
+              "name": "Check Pascal file records against target data models",
+              "status": "completed",
+              "conclusion": "success",
+              "number": 45,
+              "started_at": "2026-12-01T18:49:15Z",
+              "completed_at": "2026-12-01T18:49:15Z"
+            },
+            {
+              "name": "Check MINIX header and relocation bytes in native and Wasm",
+              "status": "completed",
+              "conclusion": "success",
+              "number": 46,
+              "started_at": "2026-12-01T18:49:15Z",
+              "completed_at": "2026-12-01T18:49:16Z"
+            },
+            {
+              "name": "Compare every advertised language and target in Node and three browsers",
+              "status": "completed",
+              "conclusion": "success",
+              "number": 47,
+              "started_at": "2026-12-01T18:49:16Z",
+              "completed_at": "2026-12-01T19:08:00Z"
+            },
+            {
+              "name": "Qualify target selection and real editor downloads in three browsers",
+              "status": "completed",
+              "conclusion": "success",
+              "number": 48,
+              "started_at": "2026-12-01T19:08:00Z",
+              "completed_at": "2026-12-01T19:10:41Z"
+            },
+            {
+              "name": "Qualify the i51 compatibility API and actual demo through the canonical package",
+              "status": "completed",
+              "conclusion": "success",
+              "number": 49,
+              "started_at": "2026-12-01T19:10:41Z",
+              "completed_at": "2026-12-01T19:14:05Z"
+            },
+            {
+              "name": "Preserve i51 assembly across native and Wasm output buffering",
+              "status": "completed",
+              "conclusion": "success",
+              "number": 50,
+              "started_at": "2026-12-01T19:14:05Z",
+              "completed_at": "2026-12-01T19:14:09Z"
+            },
+            {
+              "name": "Check Pascal range failures through the public compiler and CP/M worker APIs",
+              "status": "completed",
+              "conclusion": "success",
+              "number": 51,
+              "started_at": "2026-12-01T19:14:09Z",
+              "completed_at": "2026-12-01T19:14:14Z"
+            },
+            {
+              "name": "Check Pascal bounds and diagnostics in the actual Wasm frontend",
+              "status": "completed",
+              "conclusion": "success",
+              "number": 52,
+              "started_at": "2026-12-01T19:14:14Z",
+              "completed_at": "2026-12-01T19:14:14Z"
+            },
+            {
+              "name": "Check CP/M console closure and failed file operations",
+              "status": "completed",
+              "conclusion": "success",
+              "number": 53,
+              "started_at": "2026-12-01T19:14:14Z",
+              "completed_at": "2026-12-01T19:14:14Z"
+            },
+            {
+              "name": "Check native optimizer binary library output",
+              "status": "completed",
+              "conclusion": "success",
+              "number": 54,
+              "started_at": "2026-12-01T19:14:14Z",
+              "completed_at": "2026-12-01T19:14:15Z"
+            },
+            {
+              "name": "Compare native, Node and browser artifacts and execute CP/M outputs",
+              "status": "completed",
+              "conclusion": "success",
+              "number": 55,
+              "started_at": "2026-12-01T19:14:15Z",
+              "completed_at": "2026-12-01T19:15:04Z"
+            },
+            {
+              "name": "Execute qualified CP/M programs and bounded runner controls in Node and three browsers",
+              "status": "completed",
+              "conclusion": "success",
+              "number": 56,
+              "started_at": "2026-12-01T19:15:04Z",
+              "completed_at": "2026-12-01T19:15:21Z"
+            },
+            {
+              "name": "Qualify application embedding and artifact downloads in three browser engines",
+              "status": "completed",
+              "conclusion": "success",
+              "number": 57,
+              "started_at": "2026-12-01T19:15:21Z",
+              "completed_at": "2026-12-01T19:15:50Z"
+            },
+            {
+              "name": "Qualify disconnected startup, compilation and CP/M execution in three browser engines",
+              "status": "completed",
+              "conclusion": "success",
+              "number": 58,
+              "started_at": "2026-12-01T19:15:50Z",
+              "completed_at": "2026-12-01T19:17:18Z"
+            },
+            {
+              "name": "Qualify a fresh single-target MIPS package",
+              "status": "completed",
+              "conclusion": "success",
+              "number": 59,
+              "started_at": "2026-12-01T19:17:18Z",
+              "completed_at": "2026-12-01T19:18:47Z"
+            },
+            {
+              "name": "Summarize source-bound Wasm qualification",
+              "status": "completed",
+              "conclusion": "success",
+              "number": 60,
+              "started_at": "2026-12-01T19:18:47Z",
+              "completed_at": "2026-12-01T19:18:49Z"
+            },
+            {
+              "name": "Preserve the package and qualification receipts",
+              "status": "completed",
+              "conclusion": "success",
+              "number": 61,
+              "started_at": "2026-12-01T19:18:49Z",
+              "completed_at": "2026-12-01T19:19:16Z"
+            },
+            {
+              "name": "Post Check out the pinned STC CPU emulator",
+              "status": "completed",
+              "conclusion": "success",
+              "number": 120,
+              "started_at": "2026-12-01T19:19:16Z",
+              "completed_at": "2026-12-01T19:19:16Z"
+            },
+            {
+              "name": "Post Run actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020",
+              "status": "completed",
+              "conclusion": "success",
+              "number": 121,
+              "started_at": "2026-12-01T19:19:16Z",
+              "completed_at": "2026-12-01T19:19:16Z"
+            },
+            {
+              "name": "Post Run actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1",
+              "status": "completed",
+              "conclusion": "success",
+              "number": 122,
+              "started_at": "2026-12-01T19:19:16Z",
+              "completed_at": "2026-12-01T19:19:16Z"
+            },
+            {
+              "name": "Complete job",
+              "status": "completed",
+              "conclusion": "success",
+              "number": 123,
+              "started_at": "2026-12-01T19:19:16Z",
+              "completed_at": "2026-12-01T19:19:16Z"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": 46707677425,
+      "name": "cuf64 runtime",
+      "event": "push",
+      "head_sha": "b2eb1a570956384c777ccbd5b9dd8b24904e5096",
+      "head_branch": "work/mips-wasm-repeatable-20261201",
+      "path": ".github/workflows/cuf64-runtime.yml",
+      "workflow_id": 434653984,
+      "check_suite_id": 126325836130,
+      "status": "completed",
+      "conclusion": "success",
+      "run_attempt": 1,
+      "created_at": "2026-12-01T17:49:46Z",
+      "updated_at": "2026-12-01T19:20:10Z",
+      "run_started_at": "2026-12-01T17:49:46Z",
+      "html_url": "https://github.com/CrispStrobe/ack/actions/runs/46707677425",
+      "url": "https://api.github.com/repos/CrispStrobe/ack/actions/runs/46707677425",
+      "jobs_api_url": "https://api.github.com/repos/CrispStrobe/ack/actions/runs/46707677425/jobs?per_page=100&filter=latest",
+      "jobs_retrieved_at_utc": "2026-12-01T20:01:15.515Z",
+      "jobs": [
+        {
+          "id": 142858241961,
+          "run_id": 46707677425,
+          "run_attempt": 1,
+          "head_sha": "b2eb1a570956384c777ccbd5b9dd8b24904e5096",
+          "name": "cuf64",
+          "status": "completed",
+          "conclusion": "success",
+          "started_at": "2026-12-01T19:03:00Z",
+          "completed_at": "2026-12-01T19:20:10Z",
+          "html_url": "https://github.com/CrispStrobe/ack/actions/runs/46707677425/job/142858241961",
+          "runner_id": 1000534029,
+          "runner_name": "GitHub Actions 1000534029",
+          "labels": [
+            "ubuntu-latest"
+          ],
+          "classification": "actual_gate",
+          "steps": [
+            {
+              "name": "Set up job",
+              "status": "completed",
+              "conclusion": "success",
+              "number": 1,
+              "started_at": "2026-12-01T19:03:01Z",
+              "completed_at": "2026-12-01T19:03:02Z"
+            },
+            {
+              "name": "Run actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1",
+              "status": "completed",
+              "conclusion": "success",
+              "number": 2,
+              "started_at": "2026-12-01T19:03:02Z",
+              "completed_at": "2026-12-01T19:03:06Z"
+            },
+            {
+              "name": "dependencies",
+              "status": "completed",
+              "conclusion": "success",
+              "number": 3,
+              "started_at": "2026-12-01T19:03:06Z",
+              "completed_at": "2026-12-01T19:03:26Z"
+            },
+            {
+              "name": "build ACK",
+              "status": "completed",
+              "conclusion": "success",
+              "number": 4,
+              "started_at": "2026-12-01T19:03:26Z",
+              "completed_at": "2026-12-01T19:19:55Z"
+            },
+            {
+              "name": "Run bounded numeric and integer-library regressions",
+              "status": "completed",
+              "conclusion": "success",
+              "number": 5,
+              "started_at": "2026-12-01T19:19:55Z",
+              "completed_at": "2026-12-01T19:20:01Z"
+            },
+            {
+              "name": "Check C, Pascal and BASIC on i386",
+              "status": "completed",
+              "conclusion": "success",
+              "number": 6,
+              "started_at": "2026-12-01T19:20:01Z",
+              "completed_at": "2026-12-01T19:20:02Z"
+            },
+            {
+              "name": "Check C, Pascal and BASIC on m68k",
+              "status": "completed",
+              "conclusion": "success",
+              "number": 7,
+              "started_at": "2026-12-01T19:20:02Z",
+              "completed_at": "2026-12-01T19:20:04Z"
+            },
+            {
+              "name": "Compile Pascal sets and ISO 7185 for vc4",
+              "status": "completed",
+              "conclusion": "success",
+              "number": 8,
+              "started_at": "2026-12-01T19:20:04Z",
+              "completed_at": "2026-12-01T19:20:04Z"
+            },
+            {
+              "name": "Verify qualification left the source checkout clean",
+              "status": "completed",
+              "conclusion": "success",
+              "number": 9,
+              "started_at": "2026-12-01T19:20:04Z",
+              "completed_at": "2026-12-01T19:20:04Z"
+            },
+            {
+              "name": "Upload runtime diagnostics",
+              "status": "completed",
+              "conclusion": "success",
+              "number": 10,
+              "started_at": "2026-12-01T19:20:04Z",
+              "completed_at": "2026-12-01T19:20:07Z"
+            },
+            {
+              "name": "Post Run actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1",
+              "status": "completed",
+              "conclusion": "success",
+              "number": 20,
+              "started_at": "2026-12-01T19:20:07Z",
+              "completed_at": "2026-12-01T19:20:07Z"
+            },
+            {
+              "name": "Complete job",
+              "status": "completed",
+              "conclusion": "success",
+              "number": 21,
+              "started_at": "2026-12-01T19:20:07Z",
+              "completed_at": "2026-12-01T19:20:07Z"
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}
