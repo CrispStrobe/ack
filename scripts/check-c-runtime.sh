@@ -263,6 +263,19 @@ if ! timeout 60s "$ACK" -mlinuxppc -ansi -c \
     failed=1
 fi
 
+# Linux POSIX headers: termios and dirent must compile on all Linux targets.
+for platform in linux386 linux68k linuxmips linuxppc; do
+    directory="$output/$platform/posix-headers"
+    mkdir -p "$directory"
+    if ! timeout 60s "$ACK" -m"$platform" -ansi -c \
+            -o "$directory/linux-headers.o" tests/posix/linux-headers.c \
+            >"$directory/linux-headers.compile.log" 2>&1; then
+        cat "$directory/linux-headers.compile.log"
+        echo "FAIL: Linux POSIX headers on $platform"
+        failed=1
+    fi
+done
+
 # Header expressions must also be valid under the real target type model.
 # These checks only produce objects, including on the two 16-bit routes.
 for platform in linux386 linux68k msdos86 cpm; do
