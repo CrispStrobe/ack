@@ -86,7 +86,7 @@ def run(command, directory, env):
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--staging', type=Path)
-    parser.add_argument('--target', action='append', choices=[*RUNNERS, 'em22', 'em44'])
+    parser.add_argument('--target', action='append', choices=[*RUNNERS, 'em22', 'em24', 'em44'])
     parser.add_argument('--em-interpreter', type=Path)
     parser.add_argument('--runtime-source', type=Path, default=ROOT / 'lang/pc/libpc/mdi.c',
                         help='override only for preserved before/after controls')

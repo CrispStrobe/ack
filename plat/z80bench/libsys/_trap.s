@@ -33,7 +33,11 @@
 
 .sect .text
 .trp:
-	mov a,l
+	! Match the A-register ABI used by TRP and the generated error wrappers.
+	! The handler's word-sized argument stays above our return address.
+	mvi h,0
+	mov l,a
+	push h
 	cpi 16
 	jnc 3f			! jump if trap cannot be ignored
 	xchg			! de = trap number

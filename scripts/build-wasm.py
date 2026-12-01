@@ -311,6 +311,8 @@ def native_build(source, jobs, targets):
                "LUA=" + lua, "PYTHON=" + sys.executable,
                "NINJA=ninja -j" + str(jobs), "AB_SANDBOX=no",
                "+compiler", "plat/cpm/emu/+emu", "util/emvm/+emvm"]
+    if "z80bench" in targets:
+        command.append("plat/z80bench/emu/+emu")
     algol_targets = [name for name, details in targets.items() if "algol68" in details["languages"]]
     if algol_targets:
         command.extend(["lang/a68s/+all", *["lang/a68s/+all_" + name for name in algol_targets]])

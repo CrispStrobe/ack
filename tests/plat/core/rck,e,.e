@@ -17,11 +17,6 @@ caught
     exp $_m_a_i_n
     pro $_m_a_i_n,0
 
-/* These architecture ignore _rck_. */
-#if defined i80
-    cal $finished
-#endif
-
     lim           ; load ignore mask
     loc 2
     and EM_WSIZE  ; check bit 1 << ERANGE

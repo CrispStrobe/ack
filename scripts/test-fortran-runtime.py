@@ -96,7 +96,7 @@ def main():
             runner = [executable] if executable else []
         elif target == "emvm":
             runner = [str(args.emvm.resolve())] if args.emvm else []
-        elif target in ("em22", "em44"):
+        elif target in ("em22", "em24", "em44"):
             runner = [str(args.em_int.resolve())] if args.em_int else []
         elif target == "cpm":
             runner = [str(args.cpm_emu.resolve())] if args.cpm_emu else []
@@ -139,7 +139,7 @@ def main():
                 cases += ["character"]
             if target != "cpm" and target not in I51:
                 cases += ["input"]
-            if target in LINUX or target in ("em22", "em44"):
+            if target in LINUX or target in ("em22", "em24", "em44"):
                 cases += ["list-input", "arithmetic", "files"]
             for name in cases:
                 for negative in ([False, True] if name in ("integer-core", "integer-arrays") else [False]):
@@ -170,7 +170,7 @@ def main():
                                 row["imageBytes"] = image_size(artifact)
                             data, expected = CASES[name]
                             diagnostic = b"STOP 1 statement executed\n" if negative else b""
-                            separate_stderr = target in LINUX or target in ("em22", "em44")
+                            separate_stderr = target in LINUX or target in ("em22", "em24", "em44")
                             expected_error = diagnostic if separate_stderr else b""
                             if not separate_stderr:
                                 expected += diagnostic
@@ -187,7 +187,7 @@ def main():
                                        expectedStderrHex=expected_error.hex(),
                                        passed=run["exitCode"] == 0 and stdout == expected
                                        and bytes.fromhex(run["stderrHex"]) == expected_error)
-                            if target in ("em22", "em44"):
+                            if target in ("em22", "em24", "em44"):
                                 if interpreter_log.is_file():
                                     row["interpreterLog"] = {"path": interpreter_log.relative_to(out).as_posix(),
                                                              "sha256": sha(interpreter_log)}
@@ -197,7 +197,7 @@ def main():
                             if name == "files":
                                 leftovers = sorted(p.name for p in directory.iterdir()
                                     if p.name not in ("main.f", "main.o", artifact.name)
-                                    and not (target in ("em22", "em44") and p.name in ("main.m", "int.mess")))
+                                    and not (target in ("em22", "em24", "em44") and p.name in ("main.m", "int.mess")))
                                 row["remainingFiles"] = leftovers
                                 row["passed"] &= not leftovers
                         failed |= not row["passed"]

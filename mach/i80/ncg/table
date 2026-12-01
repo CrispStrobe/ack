@@ -2443,8 +2443,14 @@ kills ALL
 gen Call {label,".nop"}
 #endif
 
-pat rck
-with hl_or_de STACK
+pat rck $1==2
+kills ALL
+gen Call {label,".rck"}
+
+pat rck !defined($1)
+with hlreg
+kills ALL
+gen Call {label,".rckv"}
 
 pat rtt						leaving ret 0
 

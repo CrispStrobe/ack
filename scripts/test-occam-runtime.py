@@ -133,6 +133,20 @@ def main():
     if args.target == "emvm":
         cases.append(("clock", "tests/occam/clock.ocm", b"", b"CLOCK\n"))
     for opt in (0, 1):
+        if args.target == "linuxppc":
+            source = ROOT / "tests/ppc/narrow-store.e"
+            for negative in (False, True):
+                name = "narrow-store-negative-" + str(int(negative))
+                binary = output / f"{name}-O{opt}.exe"
+                binary.unlink(missing_ok=True)
+                run([str(staging / "bin/ack"), "-m" + args.target, f"-O{opt}",
+                     "-.c", "-DWRONG_EXPECTATION=" + str(int(negative)),
+                     "-o", str(binary), str(source)], env=env, cwd=output)
+                actual = run([qemu, str(binary)], cwd=output, success=False)
+                if actual.returncode != (71 if negative else 0) or actual.stdout or actual.stderr:
+                    raise RuntimeError(f"{name}/O{opt}: narrow-store mismatch: {actual!r}")
+                record(name, source, opt, binary, actual, kind="narrow-store",
+                       negative_control=negative, expected_returncode=71 if negative else 0)
         if args.target == "linux68k":
             source = ROOT / "tests/occam/range-abi.e"
             for negative in (False, True):
