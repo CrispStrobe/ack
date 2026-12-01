@@ -48,7 +48,7 @@ def main():
            "#define SFR_AT(a) (*(volatile unsigned char*)(0xFF00 + (a)))",
            "#define SETB(name) (name##_SFR |= (unsigned char)(1 << name##_BIT))",
            "#define CLRB(name) (name##_SFR &= (unsigned char)~(1 << name##_BIT))",
-           "#define GETB(name) ((name##_SFR >> name##_BIT) & 1)",
+           "#define GETB(name) ((name##_SFR & (1 << name##_BIT)) != 0)",
            ""]
     for name, (addr, page) in sorted(sfrs.items(), key=lambda kv: (kv[1][0], kv[0])):
         if not 0x80 <= addr <= 0xFF:

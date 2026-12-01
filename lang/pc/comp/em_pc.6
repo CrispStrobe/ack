@@ -27,6 +27,10 @@ The Pascal runtime for that target must be built with the same
 \fBPC_BUFLEN\fP (see \fIpc_file.h\fP); a platform does both through its
 descr file and \fI<ack/plat.h>\fP.
 Without this flag a file record has the host's \fIsizeof(struct file)\fP.
+.IP \fB\-b\fR
+record only the base name of the source file (the part after the last
+\fB/\fR) in the program, for runtime messages, instead of the name as given.
+On small targets that string's length counts against data memory.
 .IP \fB\-M\fP\fIn\fP
 set maximum identifier length to \fIn\fP.
 The minimum value for \fIn\fR is 9, because the keyword

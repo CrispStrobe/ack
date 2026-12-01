@@ -577,7 +577,7 @@ ACC0 = 0xe0
 	mov .t9,r5
 	mov .ta,r6
 	mov .tb,#0
-	mov r0,#32		! 32 quotient bits into R3..R6
+	mov r0,#26		! 26 quotient bits: 24, round, normalisation
 6:
 	clr c
 	mov a,.t8
@@ -624,7 +624,23 @@ ACC0 = 0xe0
 	rlc a
 	mov .tb,a
 	djnz r0,6b
-	mov a,.t8
+	mov r0,#6		! align as 32 bits for .fpk; the low 6 are 0
+1:
+	clr c
+	mov a,r3
+	rlc a
+	mov r3,a
+	mov a,r4
+	rlc a
+	mov r4,a
+	mov a,r5
+	rlc a
+	mov r5,a
+	mov a,r6
+	rlc a
+	mov r6,a
+	djnz r0,1b
+	mov a,.t8		! sticky: the remainder covers every lower bit
 	orl a,.t9
 	orl a,.ta
 	orl a,.tb

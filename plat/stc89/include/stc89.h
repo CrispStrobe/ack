@@ -12,7 +12,7 @@
 #define SFR_AT(a) (*(volatile unsigned char*)(0xFF00 + (a)))
 #define SETB(name) (name##_SFR |= (unsigned char)(1 << name##_BIT))
 #define CLRB(name) (name##_SFR &= (unsigned char)~(1 << name##_BIT))
-#define GETB(name) ((name##_SFR >> name##_BIT) & 1)
+#define GETB(name) ((name##_SFR & (1 << name##_BIT)) != 0)
 
 #define P0 SFR_AT(0x80)	/* p. 32 */
 #define SP SFR_AT(0x81)	/* p. 32 */

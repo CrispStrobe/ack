@@ -54,6 +54,7 @@ void DoOption(char *text)
 					-w: no warnings
 					-R: no range checks
 					-A: range checks for array references
+					-b: record only the source's base name
 				   and many more if DEBUG
 				*/
 
