@@ -52,12 +52,18 @@ const chrome = spawn(chromium, ['--headless=new', '--no-sandbox', '--disable-gpu
   { stdio: 'ignore' });
 let failures = 0;
 try {
-  let targets;
-  for (let i = 0; i < 50 && !targets; i++) {
+  // A cold CI runner can take well over 10 s to bring Chrome's debugger
+  // up, and the page target appears after the endpoint answers.
+  let page;
+  for (let i = 0; i < 300 && !page; i++) {
     await new Promise(r => setTimeout(r, 200));
-    try { targets = await (await fetch(`http://127.0.0.1:${debugPort}/json`)).json(); } catch {}
+    try {
+      const targets = await (await fetch(`http://127.0.0.1:${debugPort}/json`)).json();
+      page = Array.isArray(targets) ? targets.find(t => t.type === 'page') : undefined;
+    } catch {}
   }
-  const ws = new WebSocket(targets.find(t => t.type === 'page').webSocketDebuggerUrl);
+  if (!page) throw new Error(`no page target from ${chromium} on port ${debugPort} after 60 s`);
+  const ws = new WebSocket(page.webSocketDebuggerUrl);
   await new Promise((r, j) => { ws.onopen = r; ws.onerror = j; });
   let id = 0;
   const waiting = new Map();
