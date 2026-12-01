@@ -1549,6 +1549,11 @@ static int ra_mnem(struct e_instr* p)
 			goto memop;
 
 		case op_ine: case op_dee: case op_zre:
+			if (is_idata(p))
+			{
+				idata_rmw(p);
+				return 1;
+			}
 			dptr_arg(p);
 		memop:
 			if (op == op_zrl || op == op_zre)
@@ -1565,6 +1570,16 @@ static int ra_mnem(struct e_instr* p)
 		case op_loe:
 		{
 			int r = alloc_pair();
+			if (is_idata(p))
+			{
+				/* a variable in idata (idata_scan) */
+				emitf("\tmov %s,%s\n\tmov %s,%s\n", rn(r, 0), idata_addr(p, 0), rn(r, 1),
+				    idata_byte(p) ? "#0" : idata_addr(p, 1));
+				push_vr(r);
+				if (idata_byte(p))
+					vs[nv - 1].hi = 0x100;
+				return 1;
+			}
 			if (p->em_argtype == nof_ptyp && is_rom_dlb(p->em_dlb))
 			{
 				/* in the code window: MOVC at the code address */
@@ -1583,6 +1598,17 @@ static int ra_mnem(struct e_instr* p)
 		case op_ste:
 			need(1);
 			simple(nv - 1);
+			if (is_idata(p))
+			{
+				/* a register pair dies here: fold_idata_rmw may fold
+				 * a read-modify-write into the variable */
+				const char* m = vs[nv - 1].k == VR ? SFRMARK : "";
+				emitf("\tmov %s,%s%s\n", idata_addr(p, 0), bsrc(&vs[nv - 1], 0), m);
+				if (!idata_byte(p))
+					emitf("\tmov %s,%s%s\n", idata_addr(p, 1), bsrc(&vs[nv - 1], 1), m);
+				pop_n(1);
+				return 1;
+			}
 			dptr_arg(p);
 			emitf("\tmov a,%s\n\tmovx @dptr,a\n\tinc dptr\n\tmov a,%s\n\tmovx @dptr,a\n",
 			    bsrc(&vs[nv - 1], 0), bsrc(&vs[nv - 1], 1));
@@ -1796,6 +1822,17 @@ static int ra_mnem(struct e_instr* p)
 			if (!two)
 				return 0;
 			need(1);
+			if (ra_next && ra_next->em_opcode == op_ste && is_idata(ra_next))
+			{
+				/* dup 2; ste X (the value of an assignment): store the
+				 * top, keep it */
+				simple(nv - 1);
+				emitf("\tmov %s,%s\n", idata_addr(ra_next, 0), bsrc(&vs[nv - 1], 0));
+				if (!idata_byte(ra_next))
+					emitf("\tmov %s,%s\n", idata_addr(ra_next, 1), bsrc(&vs[nv - 1], 1));
+				ra_used_next = 1;
+				return 1;
+			}
 			if (vs[nv - 1].k == VR)
 			{
 				int r;
@@ -2389,6 +2426,202 @@ static int fold_sfr_rmw(char** ln, size_t i)
 }
 
 /*
+ * Read-modify-write of a variable in idata (idata_scan) with a constant,
+ * as the code generator emits it for "x += K", "c++", "c |= M" when the
+ * value's register pair dies at the store (SFRMARK):
+ *	mov rX,S; mov rY,S+1 (or #0); mov a,rX; OP a,#K0; mov rX,a;
+ *	mov a,rY; OP2 a,#K1; mov rY,a; mov S,rX !s; [mov S+1,rY !s]
+ * becomes the operation on S itself: inc/dec for 1 and -1, orl/anl/xrl
+ * direct for logic on a byte, else through A. A and C are left changed,
+ * as before; rX and rY are dead.
+ */
+static char* idf_text(const char* fmt, ...)
+{
+	char* t = malloc(256); /* a few per program; not freed */
+	va_list ap;
+	if (!t)
+		fatal("out of memory", NULL);
+	va_start(ap, fmt);
+	vsnprintf(t, 256, fmt, ap);
+	va_end(ap);
+	return t;
+}
+
+/* The previous non-blank line before k, or (size_t)-1. */
+static size_t idf_prev(char** ln, size_t k)
+{
+	while (k-- > 0)
+		if (ln[k][0])
+			return k;
+	return (size_t)-1;
+}
+
+static int idf_sym(const char* s)
+{
+	return s[0] == '_' || (s[0] == '.' && s[1] == 'D');
+}
+
+static int fold_idata_rmw(char** ln, size_t i, size_t n)
+{
+	char s1[96], s0[96], op1[8], op0[8], z[16], want[112];
+	int x, y, word = 0, k0, k1 = 0, sub;
+	size_t k, at[12], nat = 0, j;
+	char* t;
+
+	if (sscanf(ln[i], "\tmov %95[^,],r%d", s1, &y) != 2 || !idf_sym(s1)
+	    || !strstr(ln[i], SFRMARK))
+		return 0;
+	if (y % 2)
+	{
+		/* the high byte of a word: the low byte's store before */
+		k = idf_prev(ln, i);
+		snprintf(want, sizeof want, "\tmov %%95[^,],r%d", y - 1);
+		if (k == (size_t)-1 || sscanf(ln[k], want, s0) != 1 || !strstr(ln[k], SFRMARK))
+			return 0;
+		{
+			char* p0 = strrchr(s0, '+');
+			char* p1 = strrchr(s1, '+');
+			if (!p0 || !p1 || p0 - s0 != p1 - s1 || strncmp(s0, s1, p0 - s0)
+			    || atol(p1 + 1) != atol(p0 + 1) + 1)
+				return 0;
+		}
+		word = 1;
+		x = y - 1;
+		at[nat++] = k;
+	}
+	else
+	{
+		/* a byte: not the low half of a word store */
+		x = y;
+		y = x + 1;
+		strcpy(s0, s1);
+		for (j = i + 1; j < n && !ln[j][0]; j++)
+			;
+		snprintf(want, sizeof want, "\tmov %%95[^,],r%d", y);
+		if (j < n && sscanf(ln[j], want, s1) == 1 && strstr(ln[j], SFRMARK))
+			return 0;
+	}
+	at[nat++] = i;
+	/* backwards from the first store */
+	k = at[0];
+	snprintf(z, sizeof z, "\tmov r%d,#0", y);
+#define IDF_NEXT() \
+	do { \
+		k = idf_prev(ln, k); \
+		while (!word && k != (size_t)-1 && !strcmp(ln[k], z)) \
+		{ \
+			at[nat++] = k; \
+			k = idf_prev(ln, k); \
+		} \
+		if (k == (size_t)-1 || nat >= 11) \
+			return 0; \
+	} while (0)
+#define IDF_IS(fmt, r) (snprintf(want, sizeof want, fmt, r), !strcmp(ln[k], want))
+	IDF_NEXT();
+	if (IDF_IS("\tmov r%d,a", x))
+	{
+		/* a byte, logic: OP a,#K; mov a,rX; mov rX,S */
+		if (word)
+			return 0;
+		at[nat++] = k;
+		IDF_NEXT();
+		if (sscanf(ln[k], "\t%7s a,#%i", op0, &k0) != 2
+		    || (strcmp(op0, "orl") && strcmp(op0, "anl") && strcmp(op0, "xrl")))
+			return 0;
+		at[nat++] = k;
+		IDF_NEXT();
+		if (!IDF_IS("\tmov a,r%d", x))
+			return 0;
+		at[nat++] = k;
+		IDF_NEXT();
+		snprintf(want, sizeof want, "\tmov r%d,%s", x, s0);
+		if (strcmp(ln[k], want))
+			return 0;
+		t = idf_text("\t%s %s,#%d", op0, s0, k0 & 0xff);
+	}
+	else
+	{
+		/* mov rY,a; OP2 a,#K1; mov a,rY; mov rX,a; OP a,#K0; mov a,rX;
+		 * [clr c]; [mov rY,S+1]; mov rX,S */
+		if (!IDF_IS("\tmov r%d,a", y))
+			return 0;
+		at[nat++] = k;
+		IDF_NEXT();
+		if (sscanf(ln[k], "\t%7s a,#%i", op1, &k1) != 2)
+			return 0;
+		at[nat++] = k;
+		IDF_NEXT();
+		if (!IDF_IS("\tmov a,r%d", y))
+			return 0;
+		at[nat++] = k;
+		IDF_NEXT();
+		if (!IDF_IS("\tmov r%d,a", x))
+			return 0;
+		at[nat++] = k;
+		IDF_NEXT();
+		if (sscanf(ln[k], "\t%7s a,#%i", op0, &k0) != 2)
+			return 0;
+		at[nat++] = k;
+		IDF_NEXT();
+		if (!IDF_IS("\tmov a,r%d", x))
+			return 0;
+		at[nat++] = k;
+		sub = !strcmp(op0, "subb") && !strcmp(op1, "subb");
+		if (!sub && (strcmp(op0, "add") || strcmp(op1, "addc")))
+			return 0;
+		IDF_NEXT();
+		if (sub)
+		{
+			if (strcmp(ln[k], "\tclr c"))
+				return 0;
+			at[nat++] = k;
+			IDF_NEXT();
+		}
+		if (word)
+		{
+			snprintf(want, sizeof want, "\tmov r%d,%s", y, s1);
+			if (strcmp(ln[k], want))
+				return 0;
+			at[nat++] = k;
+			IDF_NEXT();
+		}
+		snprintf(want, sizeof want, "\tmov r%d,%s", x, s0);
+		if (strcmp(ln[k], want))
+			return 0;
+		k0 &= 0xff;
+		k1 &= 0xff;
+		if (!word && !sub && k0 == 1)
+			t = idf_text("\tinc %s", s0);
+		else if (!word && !sub && k0 == 0xff)
+			t = idf_text("\tdec %s", s0);
+		else if (!word)
+			t = idf_text("%s\tmov a,%s\n\t%s a,#%d\n\tmov %s,a", sub ? "\tclr c\n" : "",
+			    s0, op0, k0, s0);
+		else if (!sub && k0 == 1 && k1 == 0)
+		{
+			skiplab++;
+			t = idf_text("\tinc %s\n\tmov a,%s\n\tjnz .S%d\n\tinc %s\n.S%d:", s0, s0,
+			    skiplab, s1, skiplab);
+		}
+		else if (!sub && k0 == 0xff && k1 == 0xff)
+		{
+			skiplab++;
+			t = idf_text("\tmov a,%s\n\tjnz .S%d\n\tdec %s\n.S%d:\n\tdec %s", s0, skiplab,
+			    s1, skiplab, s0);
+		}
+		else
+			t = idf_text("%s\tmov a,%s\n\t%s a,#%d\n\tmov %s,a\n\tmov a,%s\n\t%s a,#%d\n"
+			    "\tmov %s,a", sub ? "\tclr c\n" : "", s0, op0, k0, s0, s1, op1, k1, s1);
+	}
+#undef IDF_NEXT
+#undef IDF_IS
+	for (j = 0; j < nat; j++)
+		ln[at[j]][0] = 0;
+	ln[k] = t;
+	return 1;
+}
+
+/*
  * A test of SFR bits against zero, as the code generator emits it for
  * "if (GETB(TI))" (the pair is the tested value, which the branch
  * consumes):
@@ -2507,7 +2740,7 @@ static void peephole(char* text)
 			size_t j = i + 1;
 			if (!ln[i][0] && 0)
 				continue;
-			if (fold_sfr_test(ln, i) || fold_sfr_rmw(ln, i))
+			if (fold_sfr_test(ln, i) || fold_sfr_rmw(ln, i) || fold_idata_rmw(ln, i, n))
 			{
 				changed = 1;
 				continue;

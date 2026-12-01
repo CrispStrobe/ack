@@ -222,8 +222,11 @@ def main():
             indent=1) + "\n")
     if args.map:
         code_syms = {n: a for a, s, n in syms if s == "0" and re.fullmatch(r"_\w+", n)}
-        data_syms = {n: {"space": "xram", "addr": a} for a, s, n in syms
-                     if s in ("2", "3") and re.fullmatch(r"_\w+", n)}
+        # sections 2 and 3: EM data in xdata; 5 and 6: variables mach/i51/be
+        # placed in internal RAM (.idata, .ibss: mach/i51/README, section 2)
+        space = {"2": "xram", "3": "xram", "5": "iram", "6": "iram"}
+        data_syms = {n: {"space": space[s], "addr": a} for a, s, n in syms
+                     if s in space and re.fullmatch(r"_\w+", n)}
         args.map.write_text(json.dumps({
             "format": "ack-i51", "v": VERSION, "source": src_name,
             "lines": [{"addr": a, "file": src_name, "line": l} for a, l in sorted(lines.items())],

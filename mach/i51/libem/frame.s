@@ -13,7 +13,7 @@
 .define .lof, .stf, .ldf, .sdf, .adp, .inl, .del, .ine, .dee, .zrl, .zre
 .define .inc, .dec, .lor0, .lor1, .lor2, .str0, .str1, .str2
 .define .lxl, .lxa, .lpb, .dch, .cai, .calldptr, .gto, .unwind
-.define .prop, .poolld, .unwp
+.define .prop, .poolld, .unwp, .ldi4, .sdi4
 
 ! Procedure entry; DPTR = size of locals.
 .pro:
@@ -62,7 +62,13 @@
 	subb a,r2
 	mov a,.sph
 	subb a,r3
+	jc 2f
+	! And the hardware stack must not run into the top of idata: the
+	! body's SP (HSP - 2) at most HWMAX (libem/i51.h).
+	mov a,HSP
+	add a,#0xff-HWMAX-2
 	jnc 1f
+2:
 	mov r6,#ESTACK
 	mov r7,#0
 	ljmp .trap
@@ -147,7 +153,25 @@
 	djnz r1,1b
 	ret
 
-! Push DPTR bytes from .fra.
+! lde and sde of a variable in idata (mach/i51/be): R0 = its address.
+.ldi4:
+	mov dptr,#4
+	ljmp .ldin
+.sdi4:
+	mov DPL,.spl
+	mov DPH,.sph
+	mov r2,#4
+1:
+	movx a,@dptr
+	mov @r0,a
+	inc dptr
+	inc r0
+	djnz r2,1b
+	mov .spl,DPL
+	mov .sph,DPH
+	ret
+
+! Push DPTR bytes from .fra (.ldin: from idata at R0).
 .lfr2:
 	mov r6,.fra		! the common case, without the loop
 	mov r7,.fra+1
@@ -155,6 +179,8 @@
 .lfr4:
 	mov dptr,#4
 .lfrn:
+	mov r0,#.fra
+.ldin:
 	mov r2,DPL
 	clr c
 	mov a,.spl
@@ -165,7 +191,6 @@
 	subb a,#0
 	mov .sph,a
 	mov DPH,a
-	mov r0,#.fra
 	mov a,r2
 	jz 2f
 1:

@@ -24,10 +24,10 @@ RI = 0x98
 TI = 0x99
 
 .start:
-	mov HSP,#STACK0
-	mov r0,#STACK0		! clear 0x01..0x4F: runtime state, leaf
-	clr a			! block, pool; .ign, .trp, HIN.. = 0
-1:
+	mov HSP,#endibss-1	! the hardware stack starts above the variables
+	mov r0,#endibss-1	! clear 0x01 up to there: runtime state, leaf
+	clr a			! block, pool, idata variables (.ibss);
+1:				! .ign, .trp, HIN.. = 0
 	mov @r0,a
 	djnz r0,1b
 	lcall .uart
@@ -96,6 +96,20 @@ TI = 0x99
 	inc dptr
 	sjmp 4b
 6:
+	! Initialised idata variables (.idata, mach/i51/be): their values
+	! follow the data's in code memory, where R2:R3 now points.
+	mov DPL,r2
+	mov DPH,r3
+	mov r0,#IDATA0
+	sjmp 8f
+7:
+	clr a
+	movc a,@a+dptr
+	mov @r0,a
+	inc dptr
+	inc r0
+8:
+	cjne r0,#endidata,7b
 	! _m_a_i_n(argc = 0, argv, envp), with argv and envp empty.
 	mov dptr,#.nullv
 	lcall .pushd

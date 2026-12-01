@@ -1,4 +1,5 @@
-/* Constants in code memory on the i51 platforms (I51-PLAN M3.7).
+/* Constants in code memory, variables in internal RAM on the i51
+ * platforms (I51-PLAN M3.7, M3.12).
  *
  * ACK C has no code-space qualifier, so a table meant to stay in flash
  * is declared with CODE_TABLE and read with CODE_READ8 / CODE_READ16:
@@ -17,6 +18,18 @@
 #define CODE_ADDR(name, i) ((const void*)&(name##__code)[i])
 #define CODE_READ8(name, i) code_read8(CODE_ADDR(name, i))
 #define CODE_READ16(name, i) code_read16(CODE_ADDR(name, i))
+
+/* Variables in internal RAM (mach/i51/README, section 2). mach/i51/be
+ * keeps file statics whose address is never taken in idata by itself,
+ * up to 24 bytes per file. IDATA(name) names a variable that lives there
+ * in every file, exported or not:
+ *
+ *	int IDATA(ticks);		(extern int IDATA(ticks); elsewhere)
+ *	IDATA(ticks)++;
+ *
+ * Its address cannot be taken (the compiler stops with an error): idata
+ * is not part of EM's address space. */
+#define IDATA(name) name##__idata
 
 /* Read a byte / a little-endian word at a code address. */
 unsigned char code_read8(const void* code_address);

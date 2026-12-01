@@ -101,6 +101,7 @@ bool verbose = false;
 bool romimage = false;
 uint32_t romlimit = 0;
 uint32_t ramlimit = 0;
+uint32_t idatalimit = 0;
 
 /* Segment numbers understood by aslod. */
 
@@ -111,6 +112,17 @@ enum
 	DATA,
 	BSS,
 	NUM_SEGMENTS
+};
+
+/* i51 (mach/i51/README): after the end segment, the variables in the
+ * 8051's internal RAM -- initialised (IDATA), then cleared (IBSS). The
+ * initial values of IDATA follow DATA's in the image. */
+enum
+{
+	END = NUM_SEGMENTS,
+	IDATA,
+	IBSS,
+	NUM_I51_SEGMENTS
 };
 
 /* Produce an error message and exit. */
@@ -275,7 +287,7 @@ int main(int argc, char* argv[])
 		switch (argv[1][1])
 		{
 			case 'h':
-				fprintf(stderr, "%s: Syntax: aslod [-h] [-v] [-r] [-x] [-l limit] [-m ramlimit] [-p prefixfile] <inputfile> <outputfile>\n", program);
+				fprintf(stderr, "%s: Syntax: aslod [-h] [-v] [-r] [-x] [-l limit] [-m ramlimit] [-i idatalimit] [-p prefixfile] <inputfile> <outputfile>\n", program);
 				exit(0);
 
 			case 'v':
@@ -304,6 +316,14 @@ int main(int argc, char* argv[])
 				if (argc < 2)
 					goto syntaxerror;
 				ramlimit = strtoul(argv[1], NULL, 0);
+				break;
+
+			case 'i':
+				argv++;
+				argc--;
+				if (argc < 2)
+					goto syntaxerror;
+				idatalimit = strtoul(argv[1], NULL, 0);
 				break;
 
 			case 'p':
@@ -353,7 +373,8 @@ int main(int argc, char* argv[])
 		fatal("this isn't an ack object file.");
 	if (outhead.oh_nrelo > 0)
 		fprintf(stderr, "Warning: relocation information present.");
-	if (!((outhead.oh_nsect == NUM_SEGMENTS) || (outhead.oh_nsect == (NUM_SEGMENTS + 1))))
+	if (!((outhead.oh_nsect == NUM_SEGMENTS) || (outhead.oh_nsect == (NUM_SEGMENTS + 1))
+		|| (outhead.oh_nsect == NUM_I51_SEGMENTS)))
 		fatal("the input file must have %d sections, not %ld.", NUM_SEGMENTS, outhead.oh_nsect);
 
 	/* Read in the section headers. */
@@ -383,10 +404,20 @@ int main(int argc, char* argv[])
 	if (!romimage && !follows(&outsect[DATA], &outsect[ROM]))
 		fatal("the data segment must follow the rom segment.");
 
+	if (outhead.oh_nsect == NUM_I51_SEGMENTS)
+	{
+		if (outsect[IBSS].os_flen != 0)
+			fatal("the ibss space contains initialized data.");
+		if (!follows(&outsect[IBSS], &outsect[IDATA]))
+			fatal("the ibss segment must follow the idata segment.");
+	}
+
 	if (romlimit)
 	{
 		uint32_t image = outsect[ROM].os_base + outsect[ROM].os_size
 			+ outsect[DATA].os_size - outsect[TEXT].os_base;
+		if (outhead.oh_nsect == NUM_I51_SEGMENTS)
+			image += outsect[IDATA].os_size;
 		if (image > romlimit)
 			fatal("image is %" PRIu32 " bytes; the limit is %" PRIu32 ".",
 				image, romlimit);
@@ -402,10 +433,20 @@ int main(int argc, char* argv[])
 				" (RAM below the stack).", end, ramlimit);
 	}
 
+	/* The variables in internal RAM must leave the hardware stack its
+	 * room (on i51: they end at or below idatalimit). */
+	if (idatalimit && outhead.oh_nsect == NUM_I51_SEGMENTS)
+	{
+		uint32_t end = outsect[IBSS].os_base + outsect[IBSS].os_size;
+		if (end > idatalimit)
+			fatal("idata variables end at 0x%" PRIx32 "; the limit is 0x%" PRIx32
+				" (RAM below the hardware stack).", end, idatalimit);
+	}
+
 	/* Check for an optional end segment (which is otherwise
 	 * ignored). */
 
-	if (outhead.oh_nsect == (NUM_SEGMENTS + 1))
+	if (outhead.oh_nsect >= (NUM_SEGMENTS + 1))
 	{
 		if (!follows(&outsect[NUM_SEGMENTS], &outsect[BSS]))
 			fatal("end segment must follow bss");
@@ -420,6 +461,8 @@ int main(int argc, char* argv[])
 	emits(&outsect[TEXT], &outsect[ROM]);
 	emits(&outsect[ROM], romimage ? NULL : &outsect[DATA]);
 	emits(&outsect[DATA], NULL);
+	if (outhead.oh_nsect == NUM_I51_SEGMENTS)
+		emits(&outsect[IDATA], NULL); /* BSS and END hold no bytes */
 
 	if (hexout)
 	{
