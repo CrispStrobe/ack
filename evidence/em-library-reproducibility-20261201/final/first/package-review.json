@@ -1,0 +1,690 @@
+{
+  "schemaVersion": 1,
+  "status": "passed",
+  "createdUtc": "2026-12-01T17:27:00.845725+00:00",
+  "scope": "Current corrected-source package integrity and exact file/payload comparison with the first f67 package; prior full Firefox proof retains its original identity.",
+  "checks": {
+    "sourceInventoryMatchesCleanCheckout": true,
+    "allManifestAssetsAndZipBytesValid": true,
+    "allPayloadHashesNativeOriginsAndArchiveNormalizationValid": true,
+    "completeNativeInventoryMatches": true,
+    "allStageAndTargetReferencesResolve": true,
+    "completeFirstPackageAndPayloadComparison": true
+  },
+  "changedFiles": [
+    {
+      "path": "filesystem.json",
+      "before": {
+        "bytes": 27006373,
+        "sha256": "65404f538cf6e89a1fac346491c93ed70dba496e7f1d321b02aadf8f4cfcac4e"
+      },
+      "after": {
+        "bytes": 27004717,
+        "sha256": "be835ce6d06b0c928f39e05447ff7107e690e69c97463af4046ff9530ab16b0d"
+      }
+    },
+    {
+      "path": "manifest.json",
+      "before": {
+        "bytes": 205897,
+        "sha256": "bab6a055ca2ca5b30ef61c85021e5750b0a66fa376beeb1096e51e97251ea8fb"
+      },
+      "after": {
+        "bytes": 205897,
+        "sha256": "9748fcb169fb9072d68420d27bd61f453cc66cc335a7f592915e671b5d7b9d5a"
+      }
+    }
+  ],
+  "changedPayloads": [
+    {
+      "path": "/ack/share/ack/em24/liba68s.a",
+      "before": {
+        "bytes": 96550,
+        "sha256": "297f6b81dc8c22299aa145721c2c48dc53651643938c9e2259a1936f66d1b537"
+      },
+      "after": {
+        "bytes": 95926,
+        "sha256": "4454543632bd1c86e258c43b81391579df40fc5ed4e560d8deb10886d4dbd4a9"
+      },
+      "members": 120,
+      "unchangedMembers": 99,
+      "changedMembers": [
+        {
+          "member": "ini.o",
+          "beforeSource": {
+            "file": "/tmp/ack-81210586afdf/.obj/wasm/tmp/ack.ack-9a0c87f.i",
+            "lines": 556
+          },
+          "afterSource": {
+            "file": "lang/a68s/liba68s/ini.c",
+            "lines": 17
+          },
+          "allPriorCompactBytesEqual": true
+        },
+        {
+          "member": "aclose.o",
+          "beforeSource": {
+            "file": "/tmp/ack-81210586afdf/.obj/wasm/tmp/ack.ack-5a3f1d0d.i",
+            "lines": 52
+          },
+          "afterSource": {
+            "file": "lang/a68s/liba68s/aclose.c",
+            "lines": 15
+          },
+          "allPriorCompactBytesEqual": true
+        },
+        {
+          "member": "aopen.o",
+          "beforeSource": {
+            "file": "/tmp/ack-81210586afdf/.obj/wasm/tmp/ack.ack-66f00b82.i",
+            "lines": 117
+          },
+          "afterSource": {
+            "file": "lang/a68s/liba68s/aopen.c",
+            "lines": 46
+          },
+          "allPriorCompactBytesEqual": true
+        },
+        {
+          "member": "powi.o",
+          "beforeSource": {
+            "file": "/tmp/ack-81210586afdf/.obj/wasm/tmp/ack.ack-45f0c30e.i",
+            "lines": 20
+          },
+          "afterSource": {
+            "file": "lang/a68s/liba68s/powi.c",
+            "lines": 20
+          },
+          "allPriorCompactBytesEqual": true
+        },
+        {
+          "member": "powr.o",
+          "beforeSource": {
+            "file": "/tmp/ack-81210586afdf/.obj/wasm/tmp/ack.ack-5501e8fe.i",
+            "lines": 23
+          },
+          "afterSource": {
+            "file": "lang/a68s/liba68s/powr.c",
+            "lines": 23
+          },
+          "allPriorCompactBytesEqual": true
+        },
+        {
+          "member": "mod.o",
+          "beforeSource": {
+            "file": "/tmp/ack-81210586afdf/.obj/wasm/tmp/ack.ack-3564eb71.i",
+            "lines": 8
+          },
+          "afterSource": {
+            "file": "lang/a68s/liba68s/mod.c",
+            "lines": 8
+          },
+          "allPriorCompactBytesEqual": true
+        },
+        {
+          "member": "entier.o",
+          "beforeSource": {
+            "file": "/tmp/ack-81210586afdf/.obj/wasm/tmp/ack.ack-550d554.i",
+            "lines": 13
+          },
+          "afterSource": {
+            "file": "lang/a68s/liba68s/entier.c",
+            "lines": 13
+          },
+          "allPriorCompactBytesEqual": true
+        },
+        {
+          "member": "signi.o",
+          "beforeSource": {
+            "file": "/tmp/ack-81210586afdf/.obj/wasm/tmp/ack.ack-50cc1ce1.i",
+            "lines": 4
+          },
+          "afterSource": {
+            "file": "lang/a68s/liba68s/signi.c",
+            "lines": 4
+          },
+          "allPriorCompactBytesEqual": true
+        },
+        {
+          "member": "signr.o",
+          "beforeSource": {
+            "file": "/tmp/ack-81210586afdf/.obj/wasm/tmp/ack.ack-57a9e90.i",
+            "lines": 4
+          },
+          "afterSource": {
+            "file": "lang/a68s/liba68s/signr.c",
+            "lines": 4
+          },
+          "allPriorCompactBytesEqual": true
+        },
+        {
+          "member": "timesten.o",
+          "beforeSource": {
+            "file": "/tmp/ack-81210586afdf/.obj/wasm/tmp/ack.ack-64341cc0.i",
+            "lines": 23
+          },
+          "afterSource": {
+            "file": "lang/a68s/liba68s/timesten.c",
+            "lines": 23
+          },
+          "allPriorCompactBytesEqual": true
+        },
+        {
+          "member": "shl.o",
+          "beforeSource": {
+            "file": "/tmp/ack-81210586afdf/.obj/wasm/tmp/ack.ack-997bc07.i",
+            "lines": 4
+          },
+          "afterSource": {
+            "file": "lang/a68s/liba68s/shl.c",
+            "lines": 4
+          },
+          "allPriorCompactBytesEqual": true
+        },
+        {
+          "member": "shr.o",
+          "beforeSource": {
+            "file": "/tmp/ack-81210586afdf/.obj/wasm/tmp/ack.ack-312c1800.i",
+            "lines": 4
+          },
+          "afterSource": {
+            "file": "lang/a68s/liba68s/shr.c",
+            "lines": 4
+          },
+          "allPriorCompactBytesEqual": true
+        },
+        {
+          "member": "time.o",
+          "beforeSource": {
+            "file": "/tmp/ack-81210586afdf/.obj/wasm/tmp/ack.ack-21939540.i",
+            "lines": 10
+          },
+          "afterSource": {
+            "file": "lang/a68s/liba68s/time.c",
+            "lines": 10
+          },
+          "allPriorCompactBytesEqual": true
+        },
+        {
+          "member": "sin.o",
+          "beforeSource": {
+            "file": "/tmp/ack-81210586afdf/.obj/wasm/tmp/ack.ack-646e6121.i",
+            "lines": 4
+          },
+          "afterSource": {
+            "file": "lang/a68s/liba68s/sin.c",
+            "lines": 4
+          },
+          "allPriorCompactBytesEqual": true
+        },
+        {
+          "member": "cos.o",
+          "beforeSource": {
+            "file": "/tmp/ack-81210586afdf/.obj/wasm/tmp/ack.ack-8e2a975.i",
+            "lines": 4
+          },
+          "afterSource": {
+            "file": "lang/a68s/liba68s/cos.c",
+            "lines": 4
+          },
+          "allPriorCompactBytesEqual": true
+        },
+        {
+          "member": "arctan.o",
+          "beforeSource": {
+            "file": "/tmp/ack-81210586afdf/.obj/wasm/tmp/ack.ack-25f38cf.i",
+            "lines": 4
+          },
+          "afterSource": {
+            "file": "lang/a68s/liba68s/arctan.c",
+            "lines": 4
+          },
+          "allPriorCompactBytesEqual": true
+        },
+        {
+          "member": "sqrt.o",
+          "beforeSource": {
+            "file": "/tmp/ack-81210586afdf/.obj/wasm/tmp/ack.ack-280b6745.i",
+            "lines": 7
+          },
+          "afterSource": {
+            "file": "lang/a68s/liba68s/sqrt.c",
+            "lines": 7
+          },
+          "allPriorCompactBytesEqual": true
+        },
+        {
+          "member": "exp.o",
+          "beforeSource": {
+            "file": "/tmp/ack-81210586afdf/.obj/wasm/tmp/ack.ack-4769f889.i",
+            "lines": 4
+          },
+          "afterSource": {
+            "file": "lang/a68s/liba68s/exp.c",
+            "lines": 4
+          },
+          "allPriorCompactBytesEqual": true
+        },
+        {
+          "member": "ln.o",
+          "beforeSource": {
+            "file": "/tmp/ack-81210586afdf/.obj/wasm/tmp/ack.ack-77c18c65.i",
+            "lines": 5
+          },
+          "afterSource": {
+            "file": "lang/a68s/liba68s/ln.c",
+            "lines": 5
+          },
+          "allPriorCompactBytesEqual": true
+        },
+        {
+          "member": "maxr.o",
+          "beforeSource": {
+            "file": "/tmp/ack-81210586afdf/.obj/wasm/tmp/ack.ack-11725028.i",
+            "lines": 55
+          },
+          "afterSource": {
+            "file": "lang/a68s/liba68s/maxr.c",
+            "lines": 8
+          },
+          "allPriorCompactBytesEqual": true
+        },
+        {
+          "member": "cleanup.o",
+          "beforeSource": {
+            "file": "/tmp/ack-81210586afdf/.obj/wasm/tmp/ack.ack-18bf7ed9.i",
+            "lines": 274
+          },
+          "afterSource": {
+            "file": "lang/a68s/liba68s/cleanup.c",
+            "lines": 30
+          },
+          "allPriorCompactBytesEqual": true
+        }
+      ]
+    },
+    {
+      "path": "/ack/share/ack/em44/liba68s.a",
+      "before": {
+        "bytes": 97108,
+        "sha256": "4c7acaab2c621e0f6f37f2178d0b66a83be24d07ffcd05a94dea02eed162249b"
+      },
+      "after": {
+        "bytes": 96490,
+        "sha256": "00b3f1c9c808a29c1119492d31b90c4b55424de72908138b7ffd3a691943db5b"
+      },
+      "members": 120,
+      "unchangedMembers": 99,
+      "changedMembers": [
+        {
+          "member": "ini.o",
+          "beforeSource": {
+            "file": "/tmp/ack-81210586afdf/.obj/wasm/tmp/ack.ack-792b3ffd.i",
+            "lines": 556
+          },
+          "afterSource": {
+            "file": "lang/a68s/liba68s/ini.c",
+            "lines": 17
+          },
+          "allPriorCompactBytesEqual": true
+        },
+        {
+          "member": "aclose.o",
+          "beforeSource": {
+            "file": "/tmp/ack-81210586afdf/.obj/wasm/tmp/ack.ack-6528fc4c.i",
+            "lines": 52
+          },
+          "afterSource": {
+            "file": "lang/a68s/liba68s/aclose.c",
+            "lines": 15
+          },
+          "allPriorCompactBytesEqual": true
+        },
+        {
+          "member": "aopen.o",
+          "beforeSource": {
+            "file": "/tmp/ack-81210586afdf/.obj/wasm/tmp/ack.ack-7671c291.i",
+            "lines": 117
+          },
+          "afterSource": {
+            "file": "lang/a68s/liba68s/aopen.c",
+            "lines": 46
+          },
+          "allPriorCompactBytesEqual": true
+        },
+        {
+          "member": "powi.o",
+          "beforeSource": {
+            "file": "/tmp/ack-81210586afdf/.obj/wasm/tmp/ack.ack-5f63dcfd.i",
+            "lines": 20
+          },
+          "afterSource": {
+            "file": "lang/a68s/liba68s/powi.c",
+            "lines": 20
+          },
+          "allPriorCompactBytesEqual": true
+        },
+        {
+          "member": "powr.o",
+          "beforeSource": {
+            "file": "/tmp/ack-81210586afdf/.obj/wasm/tmp/ack.ack-1acc51a3.i",
+            "lines": 23
+          },
+          "afterSource": {
+            "file": "lang/a68s/liba68s/powr.c",
+            "lines": 23
+          },
+          "allPriorCompactBytesEqual": true
+        },
+        {
+          "member": "mod.o",
+          "beforeSource": {
+            "file": "/tmp/ack-81210586afdf/.obj/wasm/tmp/ack.ack-6f859355.i",
+            "lines": 8
+          },
+          "afterSource": {
+            "file": "lang/a68s/liba68s/mod.c",
+            "lines": 8
+          },
+          "allPriorCompactBytesEqual": true
+        },
+        {
+          "member": "entier.o",
+          "beforeSource": {
+            "file": "/tmp/ack-81210586afdf/.obj/wasm/tmp/ack.ack-178ddbe0.i",
+            "lines": 13
+          },
+          "afterSource": {
+            "file": "lang/a68s/liba68s/entier.c",
+            "lines": 13
+          },
+          "allPriorCompactBytesEqual": true
+        },
+        {
+          "member": "signi.o",
+          "beforeSource": {
+            "file": "/tmp/ack-81210586afdf/.obj/wasm/tmp/ack.ack-59caa92d.i",
+            "lines": 4
+          },
+          "afterSource": {
+            "file": "lang/a68s/liba68s/signi.c",
+            "lines": 4
+          },
+          "allPriorCompactBytesEqual": true
+        },
+        {
+          "member": "signr.o",
+          "beforeSource": {
+            "file": "/tmp/ack-81210586afdf/.obj/wasm/tmp/ack.ack-13a33f67.i",
+            "lines": 4
+          },
+          "afterSource": {
+            "file": "lang/a68s/liba68s/signr.c",
+            "lines": 4
+          },
+          "allPriorCompactBytesEqual": true
+        },
+        {
+          "member": "timesten.o",
+          "beforeSource": {
+            "file": "/tmp/ack-81210586afdf/.obj/wasm/tmp/ack.ack-74ae6f6c.i",
+            "lines": 23
+          },
+          "afterSource": {
+            "file": "lang/a68s/liba68s/timesten.c",
+            "lines": 23
+          },
+          "allPriorCompactBytesEqual": true
+        },
+        {
+          "member": "shl.o",
+          "beforeSource": {
+            "file": "/tmp/ack-81210586afdf/.obj/wasm/tmp/ack.ack-25f6a78d.i",
+            "lines": 4
+          },
+          "afterSource": {
+            "file": "lang/a68s/liba68s/shl.c",
+            "lines": 4
+          },
+          "allPriorCompactBytesEqual": true
+        },
+        {
+          "member": "shr.o",
+          "beforeSource": {
+            "file": "/tmp/ack-81210586afdf/.obj/wasm/tmp/ack.ack-63efdf4.i",
+            "lines": 4
+          },
+          "afterSource": {
+            "file": "lang/a68s/liba68s/shr.c",
+            "lines": 4
+          },
+          "allPriorCompactBytesEqual": true
+        },
+        {
+          "member": "time.o",
+          "beforeSource": {
+            "file": "/tmp/ack-81210586afdf/.obj/wasm/tmp/ack.ack-6b26d5ed.i",
+            "lines": 10
+          },
+          "afterSource": {
+            "file": "lang/a68s/liba68s/time.c",
+            "lines": 10
+          },
+          "allPriorCompactBytesEqual": true
+        },
+        {
+          "member": "sin.o",
+          "beforeSource": {
+            "file": "/tmp/ack-81210586afdf/.obj/wasm/tmp/ack.ack-41a40347.i",
+            "lines": 4
+          },
+          "afterSource": {
+            "file": "lang/a68s/liba68s/sin.c",
+            "lines": 4
+          },
+          "allPriorCompactBytesEqual": true
+        },
+        {
+          "member": "cos.o",
+          "beforeSource": {
+            "file": "/tmp/ack-81210586afdf/.obj/wasm/tmp/ack.ack-4ab0855a.i",
+            "lines": 4
+          },
+          "afterSource": {
+            "file": "lang/a68s/liba68s/cos.c",
+            "lines": 4
+          },
+          "allPriorCompactBytesEqual": true
+        },
+        {
+          "member": "arctan.o",
+          "beforeSource": {
+            "file": "/tmp/ack-81210586afdf/.obj/wasm/tmp/ack.ack-76e044f2.i",
+            "lines": 4
+          },
+          "afterSource": {
+            "file": "lang/a68s/liba68s/arctan.c",
+            "lines": 4
+          },
+          "allPriorCompactBytesEqual": true
+        },
+        {
+          "member": "sqrt.o",
+          "beforeSource": {
+            "file": "/tmp/ack-81210586afdf/.obj/wasm/tmp/ack.ack-62229e4e.i",
+            "lines": 7
+          },
+          "afterSource": {
+            "file": "lang/a68s/liba68s/sqrt.c",
+            "lines": 7
+          },
+          "allPriorCompactBytesEqual": true
+        },
+        {
+          "member": "exp.o",
+          "beforeSource": {
+            "file": "/tmp/ack-81210586afdf/.obj/wasm/tmp/ack.ack-4d5e7fd2.i",
+            "lines": 4
+          },
+          "afterSource": {
+            "file": "lang/a68s/liba68s/exp.c",
+            "lines": 4
+          },
+          "allPriorCompactBytesEqual": true
+        },
+        {
+          "member": "ln.o",
+          "beforeSource": {
+            "file": "/tmp/ack-81210586afdf/.obj/wasm/tmp/ack.ack-10888129.i",
+            "lines": 5
+          },
+          "afterSource": {
+            "file": "lang/a68s/liba68s/ln.c",
+            "lines": 5
+          },
+          "allPriorCompactBytesEqual": true
+        },
+        {
+          "member": "maxr.o",
+          "beforeSource": {
+            "file": "/tmp/ack-81210586afdf/.obj/wasm/tmp/ack.ack-350b2af6.i",
+            "lines": 55
+          },
+          "afterSource": {
+            "file": "lang/a68s/liba68s/maxr.c",
+            "lines": 8
+          },
+          "allPriorCompactBytesEqual": true
+        },
+        {
+          "member": "cleanup.o",
+          "beforeSource": {
+            "file": "/tmp/ack-81210586afdf/.obj/wasm/tmp/ack.ack-273a0d96.i",
+            "lines": 274
+          },
+          "afterSource": {
+            "file": "lang/a68s/liba68s/cleanup.c",
+            "lines": 30
+          },
+          "allPriorCompactBytesEqual": true
+        }
+      ]
+    }
+  ],
+  "errors": [],
+  "source": {
+    "current": {
+      "changedPaths": [],
+      "dirty": false,
+      "repository": "https://github.com/CrispStrobe/ack",
+      "revision": "0f7610e49b99d337051fdabe9029e332befb6b5f",
+      "sourceFileCount": 9105,
+      "sourceTreeSha256": "4ce57365a92608f8edbed6be7b4a7f4a1e3d9d9a4d068c6156d786f777823356"
+    },
+    "firstQualified": {
+      "changedPaths": [],
+      "dirty": false,
+      "repository": "https://github.com/CrispStrobe/ack",
+      "revision": "f67c4b5bb81ffc12b2740fce2c3aae5c34a52131",
+      "sourceFileCount": 9104,
+      "sourceTreeSha256": "2c62889f029c7778c833b6ea93e4bd75421418cf4a82412ba9eb289f628909cf"
+    },
+    "changedTrackedPaths": [
+      ".github/workflows/ccpp.yml",
+      ".github/workflows/wasm.yml",
+      "lang/a68s/build.py",
+      "scripts/test-a68-library-metadata.py"
+    ]
+  },
+  "package": {
+    "path": "/tmp/ack-81210586afdf/.obj/wasm/package",
+    "files": 146,
+    "nonManifestAssets": 145,
+    "totalBytes": 36350382,
+    "inventorySha256": "d8faba0aeaaa80ad084f78d3cab31a4b5bad8fc0f448372cc25fa2214c2f7594",
+    "manifest": {
+      "path": ".obj/wasm/package/manifest.json",
+      "bytes": 205897,
+      "sha256": "9748fcb169fb9072d68420d27bd61f453cc66cc335a7f592915e671b5d7b9d5a"
+    },
+    "archive": {
+      "path": ".obj/wasm/ack-wasm.zip",
+      "bytes": 11450794,
+      "sha256": "01a5a6e6a8ff45f50bac8a63b97821bd8a01cd744370b63c7a3282d3ff9290e9"
+    },
+    "compatibilityArchive": {
+      "path": ".obj/wasm/ack-wasm-cpm.zip",
+      "bytes": 11450794,
+      "sha256": "01a5a6e6a8ff45f50bac8a63b97821bd8a01cd744370b63c7a3282d3ff9290e9"
+    },
+    "buildReceipt": {
+      "path": ".obj/wasm/build-receipt.json",
+      "bytes": 1027763,
+      "sha256": "980799e8ff421c15d9723c419a910fe5d63e60cf07bb67c8656ca75457fde7b9"
+    }
+  },
+  "filesystem": {
+    "payloads": 542,
+    "archives": 218,
+    "zeroArchivePaddingBytes": 8241
+  },
+  "native": {
+    "files": 638,
+    "inventorySha256": "ab0d0b56981d5c02f84f0cd5b790392b474a5ad64a9036a4544c75cd852a48b1",
+    "changedFromFirstQualified": {
+      "files": 218,
+      "archives": 218,
+      "otherPaths": [],
+      "modeChangedPaths": []
+    }
+  },
+  "advertised": {
+    "targets": 23,
+    "languageTargetPairs": 148,
+    "languageFamilies": 7,
+    "capabilitiesEqualToFirstQualified": true
+  },
+  "firstQualifiedArchive": {
+    "path": ".obj/qualification/em-library-repro-audit/baseline/ack-wasm.zip",
+    "bytes": 11451359,
+    "sha256": "f1b10eb415b98b1561c26fa70f95ac005fcb5e4d9346b978d191fd364c0a16fb"
+  },
+  "comparison": {
+    "filesCompared": 146,
+    "filesEqual": 144,
+    "nonManifestAssetsEqual": 144,
+    "payloadsCompared": 542,
+    "payloadsEqual": 540,
+    "changedArchiveMembers": 42,
+    "allChangedMembersDifferOnlyInFinalSourceRecord": true,
+    "sameFileAndPayloadPathSets": true
+  },
+  "priorFullFirefox": {
+    "receipt": {
+      "path": ".obj/wasm/targets/firefox/qualification.json",
+      "bytes": 5345829,
+      "sha256": "77d53fb3ba4ecd99655594cf3b6d0304c5b3727ad9503f56b74ae62503728a81"
+    },
+    "packageInventorySha256": "57efc605522955720b8837e04e86bb2842ce071a6c0235c6c1125131848e267b",
+    "sourceRevision": "f67c4b5bb81ffc12b2740fce2c3aae5c34a52131",
+    "summary": {
+      "native": {
+        "cells": 592,
+        "compiled": 592,
+        "nativeByteMatches": 0,
+        "executionsPassed": 408,
+        "executionsFailed": 0,
+        "executionsNotRun": 184
+      },
+      "firefox": {
+        "cells": 592,
+        "compiled": 592,
+        "nativeByteMatches": 592,
+        "executionsPassed": 408,
+        "executionsFailed": 0,
+        "executionsNotRun": 184
+      }
+    },
+    "reuseBoundary": "The original full result remains evidence for f67. Every package asset except filesystem.json/manifest.json and every embedded payload except the two named Algol archives is byte-identical; current affected-target Firefox qualification is separate."
+  }
+}

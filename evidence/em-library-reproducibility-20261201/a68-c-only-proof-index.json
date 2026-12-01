@@ -1,0 +1,19 @@
+{
+  "schemaVersion": 1,
+  "scope": "C-only line-marker proof and preserved readable-EM flag controls; graph recipe equality for all ten Algol targets. Original probe checkout/tool/source identities remain in raw receipts.",
+  "archive": "a68-c-only-proof.tar.gz",
+  "bytes": 2823463,
+  "sha256": "d68e12acb819ff5790e4cb68f421d3f175efed0a113986e2008e766372a66d25",
+  "gitBlobSha1": "d3e5c78080db49591842d130d906928ff952dc51",
+  "files": [
+    "a68-c-line-markers-probe-complete",
+    "a68-c-line-markers-probe",
+    "a68-c-line-markers-probe.py",
+    "a68-c-line-markers-independent-review.json",
+    "a68-graph-review-scope.tar.gz",
+    "a68-graph-review-scope.json",
+    "a68-graph-review-summary.json",
+    "a68-graph-generation.json",
+    "a68-readable-em-flag-review"
+  ]
+}
