@@ -1,0 +1,180 @@
+{
+  "schemaVersion": 1,
+  "scope": "Independent audit of retained CI bytes; not new compiler/browser executions or an exhaustive replay of every component receipt",
+  "date": "2026-12-01",
+  "candidates": [
+    {
+      "pr": 105,
+      "source": "140a162e226b9deb968a0846d9f609d5a2609536",
+      "tree": "95304ee15f6736488b5ff04484b79d05d6c3d97b",
+      "closing": "0eeb578394a316568ac47bc220f9539fe01fa67c",
+      "documentationOnlyPaths": [
+        "PLAN.md",
+        "doc/WASM-EM-LIBRARIES-2026-12-01.md",
+        "doc/audit/2026-12-01/em-library-continuation/summary.json"
+      ],
+      "run": 46721233919,
+      "job": 142906947587,
+      "artifact": 15536584857,
+      "outer": {
+        "bytes": 194732400,
+        "sha256": "d6af804a219fa71503f43c395c148c9f4f0c896d8e3585c9b9ae57ac53cd1b24"
+      },
+      "sourceFileCount": 9119,
+      "sourceInventorySha256FromManifest": "8c6bc311001a50b82d9b89b3d006a61b572f7739578498ab82c719b7dc139827",
+      "fullZip": {
+        "bytes": 11538809,
+        "sha256": "87bbdb26b9003bc48adfb9d50cdde62e283c988601687efad0e2338bad44378a"
+      },
+      "fullManifest": {
+        "bytes": 208020,
+        "sha256": "c1f37b2bbc59b6a31e9391b1e0b15c98a1fc168dd701a33786f3baa9ece430bc"
+      },
+      "mipsZip": {
+        "bytes": 1705315,
+        "sha256": "ff776ea7bf315c3c35792f13ba0f335e88c101111f58b4850902610083576013"
+      },
+      "mipsManifest": {
+        "bytes": 40079,
+        "sha256": "fd80759ffc421d3afe0eb39f5b932707324c71d568c3b6bb7da0ec5446307a13"
+      },
+      "nativeBefore": "95068bebb9199f6e6fb1d8aa67a149cc6a7930475e577dec6f11f5101b4ea02b",
+      "rebuildSummary": {
+        "bytes": 1997135,
+        "sha256": "25fbbe9b443f99fb5b30ba177e83aa74a9518a096e9214bd283d57bed0546d2b"
+      },
+      "baseline": {
+        "bytes": 1098070,
+        "sha256": "d09872303116b58abaf77338f998988c07b10db7cc8f6a434032dd59a9e1e230"
+      },
+      "after": {
+        "bytes": 1512516,
+        "sha256": "801bb768e195db77b9319668310e3d95fb2991d11debbcae224620afe3174a01"
+      },
+      "rebuiltArchives": {
+        "bytes": 505243,
+        "sha256": "03fd2fecd9bc1452e7282c2334c6a4db3046091c023c5757631f94f576cbb2f9"
+      }
+    },
+    {
+      "pr": 108,
+      "source": "14c826afcedd9c3f2e03a4991dfac2f122bb9c67",
+      "tree": "63f4e7c756849a2f6cfda85da6bd8789d1850f36",
+      "closing": "4ce7f5d745857ed4b4caa5915828128233987e50",
+      "documentationOnlyPaths": [
+        "PLAN.md",
+        "doc/README.md",
+        "doc/WASM-REBUILD-PROCESS-CLEANUP-2026-12-01.md",
+        "doc/audit/2026-12-01/em-rebuild-process-cleanup/clean-source-controls.json",
+        "doc/audit/2026-12-01/em-rebuild-process-cleanup/closing-content-identity.json",
+        "doc/audit/2026-12-01/em-rebuild-process-cleanup/controls.tar.xz",
+        "doc/audit/2026-12-01/em-rebuild-process-cleanup/summary.json"
+      ],
+      "run": 46733556053,
+      "job": 142951180270,
+      "artifact": 15540825741,
+      "outer": {
+        "bytes": 194727120,
+        "sha256": "7efd50300ddadc110a6579000611814cd1205b49ed4d792af4a8c5fa9d988f3e"
+      },
+      "sourceFileCount": 9120,
+      "sourceInventorySha256FromManifest": "1bb79ccef81e6edb117e6ac749e288967ef709f8519079d9bd7e65d4b3f590e2",
+      "fullZip": {
+        "bytes": 11538807,
+        "sha256": "a60d822ddda63151e807b1d80270c00f88c2cd71e26398538b24e46666b0aa2c"
+      },
+      "fullManifest": {
+        "bytes": 208020,
+        "sha256": "d2e99f032e00cd18ab982d86b51da3a3828d6db6a6471a6515f6a4212dd09b63"
+      },
+      "mipsZip": {
+        "bytes": 1705306,
+        "sha256": "f2e88f7aa47cde19002404762feb0ca2f926bdb8adbe84c70bf9a0945de14185"
+      },
+      "mipsManifest": {
+        "bytes": 40079,
+        "sha256": "b4dad08e482fa7e97d489328515c2e7c44c4f38b13c44e39c79a58d7c5a84087"
+      },
+      "nativeBefore": "588999bfa83aafde89da78a43331a4edb9ecb876e2645870414497e2f2fa9612",
+      "rebuildSummary": {
+        "bytes": 1997135,
+        "sha256": "d775c32a64808654adc6f77dd453907c9f504eee49b6e2c5b9ce7097cff8a038"
+      },
+      "baseline": {
+        "bytes": 1096738,
+        "sha256": "4b4775881878480d872281c5945f5652ceeeda8a1eb1be6f58e1814d7a2267f3"
+      },
+      "after": {
+        "bytes": 1512635,
+        "sha256": "533d000adab8e5385fbf25fccb9478a80bb4e93a787653682d0a964104fc6a87"
+      },
+      "rebuiltArchives": {
+        "bytes": 505331,
+        "sha256": "fc6be7bf56b3cea14c00c2a8114ac259c9479e1955930963ea1edf7b11f11241"
+      }
+    }
+  ],
+  "verifiedPerArtifact": {
+    "workflowActualSteps": 67,
+    "outerRegularFiles": 33105,
+    "fullPackageFiles": 146,
+    "fullPayloads": 550,
+    "targets": 23,
+    "pairs": 148,
+    "mipsFiles": 58,
+    "mipsPayloads": 102,
+    "matrixArtifactReferences": 4200,
+    "actualHostedNativePairs": 2396,
+    "fullMatrixCellsPerHost": 592,
+    "fullMatrixPassedExecutionPerHost": 408,
+    "fullMatrixNotRunPerHost": 184,
+    "mipsComparisons": 28,
+    "mipsExecutionsPerHost": 28,
+    "publicArtifactCount": 111,
+    "publicByteComparisons": 74,
+    "editorDownloads": 189,
+    "qualificationJsonsTopLevelScanned": 91,
+    "qualificationExplicitPassed": 63,
+    "qualificationOtherStatusSchema": 28,
+    "baselineTarRegularFiles": 2478,
+    "regeneratedOutputTarRegularFiles": 2512,
+    "regeneratedMemberPairs": 2444,
+    "normalizedRawAndStagedArchivePairs": 34,
+    "orderedArchiveMemberPayloadsVerified": 2444,
+    "protectedInputInventoryRecords": 3446,
+    "scheduledAndExecutedRecipeCount": 2512,
+    "nativeInventoryFiles": 646,
+    "changedRawNativeArchives": 34
+  },
+  "limits": [
+    "Source commit, clean receipt linkage and Git leaf counts verified; source inventory SHA256 read from manifest, not independently recomputed in this audit.",
+    "Native before/after inventory records checked for changes limited to 34 raw archives; protected-input records are not a full independently retained protected tree.",
+    "91 qualification JSON reports scanned at top-level only, not a row-by-row re-audit of every runtime/helper/Occam receipt.",
+    "Archive comparison strips only six timestamp/uid/gid bytes and sets two mode bytes to 0644; member names, size, order, contents and zero odd padding compared directly; raw archive bytes differ intentionally.",
+    "184 unexecuted cells per full host remain not-run; no physical boards, mobile/webview, fresh bootstrap, debug-build, whole-distribution or cross-host reproducibility claim.",
+    "Original local lost raw bundle remains unavailable; these are distinct CI artifacts."
+  ],
+  "integration": {
+    "pr105MergedExternallyAt": "2026-12-01T21:53:13Z",
+    "main": "4f6925d70e1187ccf41854b47d5e1eeec1be00af",
+    "mainTree": "0d5779d4992a1862f917b3bbd4fd993c9075f4ba",
+    "mainParents": [
+      "be890667e8a26401c8e838bb1adbe7ba370598f7",
+      "0eeb578394a316568ac47bc220f9539fe01fa67c"
+    ],
+    "pr105MacosCancelledJob": 142957283210,
+    "pr108MacosCancelledJob": 142954109113,
+    "pr108RecoveredBaseBranch": "work/em-library-reproducibility-20261201",
+    "pr108ReconciledHead": "8ae423cd8371c491ec2c30a438981b75627638c7",
+    "pr108ReconciledTree": "85575a2e7007e6f088d93a0b6088f4af0f31c65c",
+    "incomingMainPaths": 36,
+    "pr108Paths": 9,
+    "overlap": 0,
+    "verifiedLeafEntries": 9132,
+    "prospectiveMerge": "79ccac4a33e9cb6af72667d0df1b06e34f285632",
+    "default": "92e02dc9ebf543ce99da16be6b301eb18b668cb1",
+    "mainWasmRun": 46753803617,
+    "combinedWasmRun": 46758550996,
+    "remaining": "fresh combined CI, actual regeneration, current macOS, artifact audit, guarded PR108 merge, final main gates and default alignment"
+  }
+}
