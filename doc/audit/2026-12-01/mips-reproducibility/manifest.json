@@ -1,0 +1,1060 @@
+{
+  "capabilities": {
+    "defaultTarget": "linuxmips",
+    "languages": [
+      "c",
+      "pascal",
+      "modula2",
+      "basic",
+      "fortran",
+      "occam",
+      "algol68"
+    ],
+    "optimization": [
+      0,
+      1
+    ],
+    "targetDetails": {
+      "linuxmips": {
+        "extension": ".exe",
+        "label": "Linux MIPS",
+        "languages": [
+          "c",
+          "pascal",
+          "modula2",
+          "basic",
+          "fortran",
+          "occam",
+          "algol68"
+        ],
+        "maxArtifactBytes": 16777216,
+        "note": "Occam includes the restored parallel-process, channel and Linux console runtime.",
+        "optimization": [
+          0,
+          1
+        ],
+        "runner": null,
+        "stages": [
+          "/ack/bin/aelflod",
+          "/ack/lib/ack/cpp.ansi",
+          "/ack/lib/ack/em_a68s44",
+          "/ack/lib/ack/em_bem",
+          "/ack/lib/ack/em_cemcom.ansi",
+          "/ack/lib/ack/em_int",
+          "/ack/lib/ack/em_led",
+          "/ack/lib/ack/em_m2",
+          "/ack/lib/ack/em_occam",
+          "/ack/lib/ack/em_opt",
+          "/ack/lib/ack/em_pc",
+          "/ack/lib/ack/f2c",
+          "/ack/lib/ack/linuxmips/as",
+          "/ack/lib/ack/linuxmips/mcg",
+          "/ack/lib/ack/linuxmips/top"
+        ]
+      }
+    },
+    "targets": [
+      "linuxmips"
+    ]
+  },
+  "driver": {
+    "module": "ack-driver.mjs",
+    "wasm": "ack-driver.wasm"
+  },
+  "files": [
+    {
+      "bytes": 188,
+      "path": "8080-NOTICE.txt",
+      "sha256": "305cc8e84ab7c75474baace9c23cb3c55fdeca87ac31251c6cde6ffc52e08392"
+    },
+    {
+      "bytes": 1649,
+      "path": "ACK-Copyright.txt",
+      "sha256": "9cd72a06dabcb75ce3a80d255ba37c507d43fa781e84780467e5c0b7d57eab02"
+    },
+    {
+      "bytes": 5093,
+      "path": "Emscripten-LICENSE.txt",
+      "sha256": "620a78084fc7ca97c0b5dea9abf891f3ffcadfdbf305276f099c9c4e12fc1d86"
+    },
+    {
+      "bytes": 1183,
+      "path": "Fortran-NOTICE.txt",
+      "sha256": "3b0c3ff400cb2100037d4d5ac79aca6e859737aaac3848eb48a68689d2b9e83a"
+    },
+    {
+      "bytes": 67207,
+      "path": "ack-driver.mjs",
+      "sha256": "8f5d357600e185a1d4cdb414ae337ab067349799ee8dff9156a4f8f1d2ea24cb"
+    },
+    {
+      "bytes": 44962,
+      "path": "ack-driver.wasm",
+      "sha256": "1dfd662079139d00a40a77ae81236f50f98f7125a1f9b433c7c354336a3b2ea6"
+    },
+    {
+      "bytes": 10786,
+      "path": "ack-i51.mjs",
+      "sha256": "ed8f7be2e68b7fecf3b1de049a3d6d940c9321979a5098ab6802e0edbf9e4eb9"
+    },
+    {
+      "bytes": 15163,
+      "path": "ack.mjs",
+      "sha256": "82b79a9003ae240133a9e15c16dbb803e134e1d0eeb87c8149265e9f13a4ac62"
+    },
+    {
+      "bytes": 16708,
+      "path": "compiler-rt-LICENSE.txt",
+      "sha256": "1a8f1058753f1ba890de984e48f0242a3a5c29a6a8f2ed9fd813f36985387e8d"
+    },
+    {
+      "bytes": 9880,
+      "path": "cpm-runtime.mjs",
+      "sha256": "d3e689faf1bc77835224c282781ceabfc76539ece8e8611ab62dc025c2371bd0"
+    },
+    {
+      "bytes": 1208,
+      "path": "cpm-worker.mjs",
+      "sha256": "aa136679d637584a5a62c961d120d4d1ebdf50dae029a969c827f933aa5cde2f"
+    },
+    {
+      "bytes": 8589,
+      "path": "cpm.mjs",
+      "sha256": "c44922d92976ef954828c0277dfd782e0179359478697783a6e9cd0b87268e91"
+    },
+    {
+      "bytes": 61121,
+      "path": "cpmemu.mjs",
+      "sha256": "2c63e644e242bcca4edc946cddafc666a6388f8d3545fe83a9c73a35c3be2b64"
+    },
+    {
+      "bytes": 39091,
+      "path": "cpmemu.wasm",
+      "sha256": "237807db19e2b22d8ea4d48db6d5c2817ccee4624d6d0e0511d398676fb85be7"
+    },
+    {
+      "bytes": 17060,
+      "path": "editor.mjs",
+      "sha256": "fc4950815847339a6ad4595bcecf33f81d595e090553851584ce31cb58cff313"
+    },
+    {
+      "bytes": 2249875,
+      "path": "filesystem.json",
+      "sha256": "8249ef2d6c8181f8dee7d7d42043f2daf951e3a862d84c7ed6083bd3e5890189"
+    },
+    {
+      "bytes": 1008,
+      "path": "i51-blink.c",
+      "sha256": "fdba5b30612ac09a1c461d5ccf42fc34be2ccd2f58af64e3b24755f6d87a65d8"
+    },
+    {
+      "bytes": 4178,
+      "path": "i51-worker.mjs",
+      "sha256": "5dc9e8c8a62bebbb4c7483584b6afcfcfd13bb3a973f68be5668d9e957d38814"
+    },
+    {
+      "bytes": 4833,
+      "path": "i51.html",
+      "sha256": "68e2fdc584331b1e463d13bbde0a45ab8edfa9e0243d008d6361b3e24a1b217e"
+    },
+    {
+      "bytes": 3796,
+      "path": "index.html",
+      "sha256": "63b5a4b763241c5062e5676517426f9f36da8ec6546c612447edce7e8e4b1aa5"
+    },
+    {
+      "bytes": 16706,
+      "path": "libcxxabi-LICENSE.txt",
+      "sha256": "e2b35be49f7284a45b7baca8fc7b3ab7440e7902392b2528a457816b5bb2a15c"
+    },
+    {
+      "bytes": 16706,
+      "path": "libunwind-LICENSE.txt",
+      "sha256": "b5efebcaca80879234098e52d1725e6d9eb8fb96a19fce625d39184b705f7b6d"
+    },
+    {
+      "bytes": 6204,
+      "path": "musl-COPYRIGHT.txt",
+      "sha256": "f9bc4423732350eb0b3f7ed7e91d530298476f8fec0c6c427a1c04ade22655af"
+    },
+    {
+      "bytes": 10049,
+      "path": "offline-worker.js",
+      "sha256": "b1202e53af6e0d0434921b02ac82f95138df9369c3f5d712a375e3a2b27ee3a0"
+    },
+    {
+      "bytes": 8839,
+      "path": "offline.mjs",
+      "sha256": "fff92ddf1e35a81d959cbf4cf1bb5173540fee3e84c9e40ef9765fc5c34b0ce9"
+    },
+    {
+      "bytes": 16949,
+      "path": "runtime.mjs",
+      "sha256": "a926b6972032dfd4cb6e84faaf254cd4268a7c7d3348fca5d0aede1dd0167ed7"
+    },
+    {
+      "bytes": 76578,
+      "path": "stage-a68s44.mjs",
+      "sha256": "c1f4e0bbc9fe0662346b876517e3472c896f666afe5cb0a6bc3cf8c442c8b4d9"
+    },
+    {
+      "bytes": 180395,
+      "path": "stage-a68s44.wasm",
+      "sha256": "f2c9fda39ea5c6816e58eeca12301b63b823fa671074ed5df3e36c20db5f3033"
+    },
+    {
+      "bytes": 64043,
+      "path": "stage-basic.mjs",
+      "sha256": "ed29e13a4631b3090faf3ef2b2c12df8fec00b17e840a33ec34684b6733d7fa2"
+    },
+    {
+      "bytes": 90696,
+      "path": "stage-basic.wasm",
+      "sha256": "aec9fe1b1836f60f24da343b07f49cc5a6608a3c024d66fa453392742a7f12e0"
+    },
+    {
+      "bytes": 64597,
+      "path": "stage-bin-aelflod.mjs",
+      "sha256": "d5f9cbbd03414438dc9214b62cc62fadfd97f05c7801f925cd98e2f8782ae469"
+    },
+    {
+      "bytes": 26633,
+      "path": "stage-bin-aelflod.wasm",
+      "sha256": "4a70479fd95070a495690a20742e7425de35c3f7fa36f5a1ddbd4fa4d517990b"
+    },
+    {
+      "bytes": 65353,
+      "path": "stage-cem.mjs",
+      "sha256": "b71e663acabbe2a576cef440c1f777cf976e63e59d6bec4f11879baa04e21bd0"
+    },
+    {
+      "bytes": 137704,
+      "path": "stage-cem.wasm",
+      "sha256": "a97ebd062b6f135884b0c12c7e008b2e88b7358c8ddd324c49a779287b6b9ed1"
+    },
+    {
+      "bytes": 66575,
+      "path": "stage-cpp.mjs",
+      "sha256": "ca3dae0a02a6c81c3b89fc97c3fc7d8488580776454e136e41784f0d6e83bd6c"
+    },
+    {
+      "bytes": 59741,
+      "path": "stage-cpp.wasm",
+      "sha256": "8cf1ba1e500cfed9105b135358680410a3ad926e3d281040e89535d17d433495"
+    },
+    {
+      "bytes": 76578,
+      "path": "stage-em-int.mjs",
+      "sha256": "978b6919aa09b7c238362f615106d57899293163f894a8e056ad90dfc702f9a7"
+    },
+    {
+      "bytes": 177497,
+      "path": "stage-em-int.wasm",
+      "sha256": "cc5fe4f588cc0cd650ff03b8a3608daa0548951fbbf34ac11df9ed9e304d9cfd"
+    },
+    {
+      "bytes": 65929,
+      "path": "stage-f2c.mjs",
+      "sha256": "d9d17a3162c855b85ba76071003a7a582199ab209dffaf8d52cdbbb427a47977"
+    },
+    {
+      "bytes": 237107,
+      "path": "stage-f2c.wasm",
+      "sha256": "77d55af4a00fe782424f3a8e22e7cd2a18a233f70483a4272bb9b663c381c71a"
+    },
+    {
+      "bytes": 64812,
+      "path": "stage-led.mjs",
+      "sha256": "35422ab127c27b30af1ac4070e6606c5835127e08736928d8afbdb954b3a931c"
+    },
+    {
+      "bytes": 48182,
+      "path": "stage-led.wasm",
+      "sha256": "0f5a6f72d01b64fcffab476c9588edb77c20f15bb3ce2254a6818a528eb72941"
+    },
+    {
+      "bytes": 66204,
+      "path": "stage-lib-ack-linuxmips-as.mjs",
+      "sha256": "672bee4b8697a25bf3f40d50f047cfbdf1bedf98553a6e4a6f386ee4565a4ac6"
+    },
+    {
+      "bytes": 89408,
+      "path": "stage-lib-ack-linuxmips-as.wasm",
+      "sha256": "4a82a2e65c5ed5f5d0edb93c3d282c9761a702f3bbd921027549d4d6b6546734"
+    },
+    {
+      "bytes": 64366,
+      "path": "stage-lib-ack-linuxmips-mcg.mjs",
+      "sha256": "286665db8af3633c775062d210a2fba7c656c427315ebe39a706f5bfee6ff141"
+    },
+    {
+      "bytes": 154313,
+      "path": "stage-lib-ack-linuxmips-mcg.wasm",
+      "sha256": "930c577e9055f477ea9e20d7ed9b068babcc82e00a3546676f0bf66e8d236b8d"
+    },
+    {
+      "bytes": 61089,
+      "path": "stage-lib-ack-linuxmips-top.mjs",
+      "sha256": "9eb93f4a6a5f9bc6d153ec139d1f70c807024b46a80d23b5d71e1586b7577a19"
+    },
+    {
+      "bytes": 23636,
+      "path": "stage-lib-ack-linuxmips-top.wasm",
+      "sha256": "f1457a63c7f1fb7eb7caca47ab62d0e70d94f19807e10fa456c86cbfdcccad96"
+    },
+    {
+      "bytes": 65110,
+      "path": "stage-m2.mjs",
+      "sha256": "8819874f90551e85d249abb86890772186bff1561948b42c8f729348d82d740e"
+    },
+    {
+      "bytes": 135874,
+      "path": "stage-m2.wasm",
+      "sha256": "7d27d87df7599a207d960432291c2e590b993dee4e337b51c4372ac25b4b1660"
+    },
+    {
+      "bytes": 64491,
+      "path": "stage-occam.mjs",
+      "sha256": "29721acfa03bffa57fd62dfbd31d9fdfd5b58d382ac4390f324d6c63f5f5963d"
+    },
+    {
+      "bytes": 62001,
+      "path": "stage-occam.wasm",
+      "sha256": "0480b852f8bf5d54bd5148e3309dc89b41547e7546a66c64574fb31c82369cd6"
+    },
+    {
+      "bytes": 66793,
+      "path": "stage-opt.mjs",
+      "sha256": "f263d9eba6a0e71afdf50e8a5ea5207ccdad5ce14fa5b6d09a57b6fce1f2c205"
+    },
+    {
+      "bytes": 59830,
+      "path": "stage-opt.wasm",
+      "sha256": "7b8a39865733a15623db7e40605ff1a8b48e3ad3b1f2204cdb4ecfc5aa8f2cee"
+    },
+    {
+      "bytes": 65351,
+      "path": "stage-pc.mjs",
+      "sha256": "649572fd9ea1420053024692ff85f8300f7e6eb0733678b46895c51424d5bff6"
+    },
+    {
+      "bytes": 119943,
+      "path": "stage-pc.wasm",
+      "sha256": "a7eef6d0f614f2a2e50a88223d281bc7410c1ba8dd99f54394211baedaf4c42c"
+    },
+    {
+      "bytes": 1290,
+      "path": "worker.mjs",
+      "sha256": "675774ab9ce0ab2130eb6170bf6fbf225920904599675d585a8e398f295267ff"
+    }
+  ],
+  "filesystem": "filesystem.json",
+  "filesystemFileCount": 100,
+  "filesystemInventory": [
+    {
+      "bytes": 50606,
+      "nativeSha256": "5b4c30974e9c76e18614935617ba9c9609f923d9eba1261c3ce9baa55ce3db84",
+      "path": "/ack/lib/ack/em_a68s44.out",
+      "sha256": "5b4c30974e9c76e18614935617ba9c9609f923d9eba1261c3ce9baa55ce3db84"
+    },
+    {
+      "bytes": 78760,
+      "nativeSha256": "1075ef402ff21c653e2ac01dfe30f8b0896fc3bac2e1d0e8ab8fefb8b4bb1bb9",
+      "path": "/ack/lib/ack/em_a68s_init44",
+      "sha256": "1075ef402ff21c653e2ac01dfe30f8b0896fc3bac2e1d0e8ab8fefb8b4bb1bb9"
+    },
+    {
+      "bytes": 5087,
+      "nativeSha256": "057bd5adacd1ef1685e1f7187be5dedc4857e45377b6f6d08fad0a8cf19c17e8",
+      "path": "/ack/share/ack/descr/fe",
+      "sha256": "057bd5adacd1ef1685e1f7187be5dedc4857e45377b6f6d08fad0a8cf19c17e8"
+    },
+    {
+      "bytes": 2098,
+      "nativeSha256": "cb1a46c02d94c19ee239fc4fcd2aaa0a04966c168d30a861950210e99c0d1377",
+      "path": "/ack/share/ack/descr/linuxmips",
+      "sha256": "cb1a46c02d94c19ee239fc4fcd2aaa0a04966c168d30a861950210e99c0d1377"
+    },
+    {
+      "bytes": 4134,
+      "nativeSha256": "3c2bb0fae5a709ee4dd2e81c15986553862900df2d9024c713d67670e4ab5083",
+      "path": "/ack/share/ack/doc/a68s/README.md",
+      "sha256": "3c2bb0fae5a709ee4dd2e81c15986553862900df2d9024c713d67670e4ab5083"
+    },
+    {
+      "bytes": 6106,
+      "nativeSha256": "3095fcb16b6144655805b6d29f7e0ff0b8200f51918cf6404fc8a9ffb8e35b8a",
+      "path": "/ack/share/ack/doc/fortran/README.md",
+      "sha256": "3095fcb16b6144655805b6d29f7e0ff0b8200f51918cf6404fc8a9ffb8e35b8a"
+    },
+    {
+      "bytes": 1183,
+      "nativeSha256": "3b0c3ff400cb2100037d4d5ac79aca6e859737aaac3848eb48a68689d2b9e83a",
+      "path": "/ack/share/ack/doc/fortran/f2c-Notice",
+      "sha256": "3b0c3ff400cb2100037d4d5ac79aca6e859737aaac3848eb48a68689d2b9e83a"
+    },
+    {
+      "bytes": 1183,
+      "nativeSha256": "3b0c3ff400cb2100037d4d5ac79aca6e859737aaac3848eb48a68689d2b9e83a",
+      "path": "/ack/share/ack/doc/fortran/libF77-Notice",
+      "sha256": "3b0c3ff400cb2100037d4d5ac79aca6e859737aaac3848eb48a68689d2b9e83a"
+    },
+    {
+      "bytes": 1183,
+      "nativeSha256": "3b0c3ff400cb2100037d4d5ac79aca6e859737aaac3848eb48a68689d2b9e83a",
+      "path": "/ack/share/ack/doc/fortran/libI77-Notice",
+      "sha256": "3b0c3ff400cb2100037d4d5ac79aca6e859737aaac3848eb48a68689d2b9e83a"
+    },
+    {
+      "bytes": 2660,
+      "nativeSha256": "5e341ff2fbd9a3b9e42555a758861d959a54cb17dfcbf563d1bc972b8a68de06",
+      "path": "/ack/share/ack/ego/em22.descr",
+      "sha256": "5e341ff2fbd9a3b9e42555a758861d959a54cb17dfcbf563d1bc972b8a68de06"
+    },
+    {
+      "bytes": 2660,
+      "nativeSha256": "97d43f55dc31df3c91c471865089eb5d31382d1077d8d40ab09dfacf8a04c29c",
+      "path": "/ack/share/ack/ego/em24.descr",
+      "sha256": "97d43f55dc31df3c91c471865089eb5d31382d1077d8d40ab09dfacf8a04c29c"
+    },
+    {
+      "bytes": 2660,
+      "nativeSha256": "44f42aa43ba2db28fb711ca3a869081f1c2b16e6b59ae4fc540356f171d9d65b",
+      "path": "/ack/share/ack/ego/em44.descr",
+      "sha256": "44f42aa43ba2db28fb711ca3a869081f1c2b16e6b59ae4fc540356f171d9d65b"
+    },
+    {
+      "bytes": 3444,
+      "nativeSha256": "5c967acc1e530cdd1f7bb3e93f94a77be944dd331846e53f229ffd7a65c700c6",
+      "path": "/ack/share/ack/ego/i386.descr",
+      "sha256": "5c967acc1e530cdd1f7bb3e93f94a77be944dd331846e53f229ffd7a65c700c6"
+    },
+    {
+      "bytes": 3505,
+      "nativeSha256": "7b37a3656250fd58bd2eadfd464403a19427a75427f784f3c5ef566ce0e4210b",
+      "path": "/ack/share/ack/ego/i86.descr",
+      "sha256": "7b37a3656250fd58bd2eadfd464403a19427a75427f784f3c5ef566ce0e4210b"
+    },
+    {
+      "bytes": 4045,
+      "nativeSha256": "d3e903d3feeef3201a56f01d618fea21ca32a3f6970c7da945ffc8a1feab6d38",
+      "path": "/ack/share/ack/ego/m68020.descr",
+      "sha256": "d3e903d3feeef3201a56f01d618fea21ca32a3f6970c7da945ffc8a1feab6d38"
+    },
+    {
+      "bytes": 5642,
+      "nativeSha256": "6746fdd86e5ee34f4facd7d4c511ad0f1353b699db8a07aa75379c0195b63ca7",
+      "path": "/ack/share/ack/ego/powerpc.descr",
+      "sha256": "6746fdd86e5ee34f4facd7d4c511ad0f1353b699db8a07aa75379c0195b63ca7"
+    },
+    {
+      "bytes": 355,
+      "nativeSha256": "c1f6a019d2bac22df57cd2836b92990ed994207b0d78cde0d77ecda7fd15288f",
+      "path": "/ack/share/ack/em/include/ack/fcntl.h",
+      "sha256": "c1f6a019d2bac22df57cd2836b92990ed994207b0d78cde0d77ecda7fd15288f"
+    },
+    {
+      "bytes": 160,
+      "nativeSha256": "40bbc80054d8bbb3cd7abc565a8c278f33e8c4f7fca03776edd2550ff810f253",
+      "path": "/ack/share/ack/em/include/ack/plat.h",
+      "sha256": "40bbc80054d8bbb3cd7abc565a8c278f33e8c4f7fca03776edd2550ff810f253"
+    },
+    {
+      "bytes": 1326,
+      "nativeSha256": "53e5fb4166dc3d46b6482dcdf768bfb756181ea243664217b80d9d116f0d4f5a",
+      "path": "/ack/share/ack/em/include/ack/signal.h",
+      "sha256": "53e5fb4166dc3d46b6482dcdf768bfb756181ea243664217b80d9d116f0d4f5a"
+    },
+    {
+      "bytes": 695,
+      "nativeSha256": "212a36b8dad993de76440b37f60f492618f37c2e5a4722b5c61d3221ad0a0ab2",
+      "path": "/ack/share/ack/em/include/em_mon.h",
+      "sha256": "212a36b8dad993de76440b37f60f492618f37c2e5a4722b5c61d3221ad0a0ab2"
+    },
+    {
+      "bytes": 3387,
+      "nativeSha256": "4cd5d8a3d993bc506cf62687fb79eb1363edcfb9ba5a3a9b32c676cd2ffca18b",
+      "path": "/ack/share/ack/em/include/sgtty.h",
+      "sha256": "4cd5d8a3d993bc506cf62687fb79eb1363edcfb9ba5a3a9b32c676cd2ffca18b"
+    },
+    {
+      "bytes": 316,
+      "nativeSha256": "79cd468006d179a361414e91855e87e10b3b004b09eff09d58ffc39ce02dd757",
+      "path": "/ack/share/ack/em/include/sys/timeb.h",
+      "sha256": "79cd468006d179a361414e91855e87e10b3b004b09eff09d58ffc39ce02dd757"
+    },
+    {
+      "bytes": 426,
+      "nativeSha256": "143e91cf5c4a65d56d4c5ac6256db4ec8a1b6f1dd977e426b525b3cf85a1f030",
+      "path": "/ack/share/ack/em/include/sys/types.h",
+      "sha256": "143e91cf5c4a65d56d4c5ac6256db4ec8a1b6f1dd977e426b525b3cf85a1f030"
+    },
+    {
+      "bytes": 1883,
+      "nativeSha256": "29eb5ba8b275ae3d25b62c27d01b6dbf0bcd79cce144425d72b601997fb40612",
+      "path": "/ack/share/ack/include/ansi/ack/config.h",
+      "sha256": "29eb5ba8b275ae3d25b62c27d01b6dbf0bcd79cce144425d72b601997fb40612"
+    },
+    {
+      "bytes": 1530,
+      "nativeSha256": "1d5b1a0bdeb88f9ec92032f90b68714932ee91e63424df63098b026fa3f10a01",
+      "path": "/ack/share/ack/include/ansi/ack/emufile.h",
+      "sha256": "1d5b1a0bdeb88f9ec92032f90b68714932ee91e63424df63098b026fa3f10a01"
+    },
+    {
+      "bytes": 615,
+      "nativeSha256": "10b9316cde3765befc9e222545ea7ae1d6401310d62ce7bf7666709b04905afa",
+      "path": "/ack/share/ack/include/ansi/assert.h",
+      "sha256": "10b9316cde3765befc9e222545ea7ae1d6401310d62ce7bf7666709b04905afa"
+    },
+    {
+      "bytes": 1889,
+      "nativeSha256": "41e2639c6ed560e4e0660f6c88c52d2c42951aeb4c80991ee3a3a0dc46595e59",
+      "path": "/ack/share/ack/include/ansi/ctype.h",
+      "sha256": "41e2639c6ed560e4e0660f6c88c52d2c42951aeb4c80991ee3a3a0dc46595e59"
+    },
+    {
+      "bytes": 393,
+      "nativeSha256": "4bc8d0cbbc9ccca3e5005545f1cea58ff04441c905887b02fda8b52f599136c5",
+      "path": "/ack/share/ack/include/ansi/err.h",
+      "sha256": "4bc8d0cbbc9ccca3e5005545f1cea58ff04441c905887b02fda8b52f599136c5"
+    },
+    {
+      "bytes": 1713,
+      "nativeSha256": "644900a1fead6b9e99a350ff1f0b54a824ba0c0a52b139c92c59dba2361cb73d",
+      "path": "/ack/share/ack/include/ansi/errno.h",
+      "sha256": "644900a1fead6b9e99a350ff1f0b54a824ba0c0a52b139c92c59dba2361cb73d"
+    },
+    {
+      "bytes": 4138,
+      "nativeSha256": "dfce3e96d758e72297058b62dc81411543fcfc696fabdd5471cb4b727af599ec",
+      "path": "/ack/share/ack/include/ansi/f2c.h",
+      "sha256": "dfce3e96d758e72297058b62dc81411543fcfc696fabdd5471cb4b727af599ec"
+    },
+    {
+      "bytes": 115,
+      "nativeSha256": "14997aef478116f83c552bca35ef94d9f1fdfd4b526cdf87bb149c64ff06d3a7",
+      "path": "/ack/share/ack/include/ansi/fcntl.h",
+      "sha256": "14997aef478116f83c552bca35ef94d9f1fdfd4b526cdf87bb149c64ff06d3a7"
+    },
+    {
+      "bytes": 2686,
+      "nativeSha256": "bc50137650f3b4edc44c032c1a9065a0ea10138b9aa237aa9e36545a20c5649b",
+      "path": "/ack/share/ack/include/ansi/float.h",
+      "sha256": "bc50137650f3b4edc44c032c1a9065a0ea10138b9aa237aa9e36545a20c5649b"
+    },
+    {
+      "bytes": 5631,
+      "nativeSha256": "5cb374ac5ebe75208fd61b1508a890cc4897fa40f1a0569bb3f4c652edaa05f7",
+      "path": "/ack/share/ack/include/ansi/inttypes.h",
+      "sha256": "5cb374ac5ebe75208fd61b1508a890cc4897fa40f1a0569bb3f4c652edaa05f7"
+    },
+    {
+      "bytes": 288,
+      "nativeSha256": "5e76920e2d0eef7dcdbedc2fdc0616470f193ebf2033847e121034b1954f0cca",
+      "path": "/ack/share/ack/include/ansi/iso646.h",
+      "sha256": "5e76920e2d0eef7dcdbedc2fdc0616470f193ebf2033847e121034b1954f0cca"
+    },
+    {
+      "bytes": 116,
+      "nativeSha256": "4d19d1bfd294047633ecf2678513cec8effffdf91752c237817bac3b559cf6ff",
+      "path": "/ack/share/ack/include/ansi/libgen.h",
+      "sha256": "4d19d1bfd294047633ecf2678513cec8effffdf91752c237817bac3b559cf6ff"
+    },
+    {
+      "bytes": 998,
+      "nativeSha256": "aeaf7dd8b18884cc5e6f95d8cd0b59f7019d0ddf1010aa02bc359573b4d5c9c2",
+      "path": "/ack/share/ack/include/ansi/limits.h",
+      "sha256": "aeaf7dd8b18884cc5e6f95d8cd0b59f7019d0ddf1010aa02bc359573b4d5c9c2"
+    },
+    {
+      "bytes": 1020,
+      "nativeSha256": "00ccc304a334e765e5a2307f9519d39a232e863d5825ce0163063f8e4b8b50d0",
+      "path": "/ack/share/ack/include/ansi/locale.h",
+      "sha256": "00ccc304a334e765e5a2307f9519d39a232e863d5825ce0163063f8e4b8b50d0"
+    },
+    {
+      "bytes": 2796,
+      "nativeSha256": "37603439346d26825f9444c9a7455820c842901b96fa34d3f9daea005d063ff2",
+      "path": "/ack/share/ack/include/ansi/math.h",
+      "sha256": "37603439346d26825f9444c9a7455820c842901b96fa34d3f9daea005d063ff2"
+    },
+    {
+      "bytes": 934,
+      "nativeSha256": "548f3832ee54305fccaae7453d243de6c0951d68b05f58c0eadb7588fa2f5e58",
+      "path": "/ack/share/ack/include/ansi/setjmp.h",
+      "sha256": "548f3832ee54305fccaae7453d243de6c0951d68b05f58c0eadb7588fa2f5e58"
+    },
+    {
+      "bytes": 274,
+      "nativeSha256": "29691b2ad1e3c72fc74c3ef7b91826e72daca35102c39de22bc8e832a6f6dd55",
+      "path": "/ack/share/ack/include/ansi/signal.h",
+      "sha256": "29691b2ad1e3c72fc74c3ef7b91826e72daca35102c39de22bc8e832a6f6dd55"
+    },
+    {
+      "bytes": 519,
+      "nativeSha256": "e7453fae50af36dcd922315b81bed8d7795ef786929e09630641bf7e127f9a7b",
+      "path": "/ack/share/ack/include/ansi/stdarg.h",
+      "sha256": "e7453fae50af36dcd922315b81bed8d7795ef786929e09630641bf7e127f9a7b"
+    },
+    {
+      "bytes": 334,
+      "nativeSha256": "4ca00790189ee8059ee76cb65f82dd346a8901e8c04ef945aa961b013b21136d",
+      "path": "/ack/share/ack/include/ansi/stdbool.h",
+      "sha256": "4ca00790189ee8059ee76cb65f82dd346a8901e8c04ef945aa961b013b21136d"
+    },
+    {
+      "bytes": 501,
+      "nativeSha256": "1d21925863a9c4e1f5af71b4bd9fd801b89e5307aeaf08db11fcb208e65e3171",
+      "path": "/ack/share/ack/include/ansi/stddef.h",
+      "sha256": "1d21925863a9c4e1f5af71b4bd9fd801b89e5307aeaf08db11fcb208e65e3171"
+    },
+    {
+      "bytes": 5308,
+      "nativeSha256": "0a60324f1b73ea811958c8123686cf6a50d1b0a4ca35814df656a761f4469b54",
+      "path": "/ack/share/ack/include/ansi/stdint.h",
+      "sha256": "0a60324f1b73ea811958c8123686cf6a50d1b0a4ca35814df656a761f4469b54"
+    },
+    {
+      "bytes": 3033,
+      "nativeSha256": "26c7e584aafedc8e20491a30b6f7ad50f9722ad8fefa1e3ef4b0ad6755baef22",
+      "path": "/ack/share/ack/include/ansi/stdio.h",
+      "sha256": "26c7e584aafedc8e20491a30b6f7ad50f9722ad8fefa1e3ef4b0ad6755baef22"
+    },
+    {
+      "bytes": 2668,
+      "nativeSha256": "cd1f91257c1d4c1406cfa804a1a259be7ce9f05f8a183aacf167472ee647543e",
+      "path": "/ack/share/ack/include/ansi/stdlib.h",
+      "sha256": "cd1f91257c1d4c1406cfa804a1a259be7ce9f05f8a183aacf167472ee647543e"
+    },
+    {
+      "bytes": 1536,
+      "nativeSha256": "a4dbe9b938c45b805b93d67f13146e86a69251a9d5b177bd924a623bda4c3a1e",
+      "path": "/ack/share/ack/include/ansi/string.h",
+      "sha256": "a4dbe9b938c45b805b93d67f13146e86a69251a9d5b177bd924a623bda4c3a1e"
+    },
+    {
+      "bytes": 129,
+      "nativeSha256": "b02752225a50f463526e0e7fd1cb9ea190dab655c34297f64f3a02ade416e184",
+      "path": "/ack/share/ack/include/ansi/sys/time.h",
+      "sha256": "b02752225a50f463526e0e7fd1cb9ea190dab655c34297f64f3a02ade416e184"
+    },
+    {
+      "bytes": 314,
+      "nativeSha256": "9f3afd00595f2b4f0816e23c973a4afe85d0206e0d2ec1602b6e3594705e289a",
+      "path": "/ack/share/ack/include/ansi/sys/times.h",
+      "sha256": "9f3afd00595f2b4f0816e23c973a4afe85d0206e0d2ec1602b6e3594705e289a"
+    },
+    {
+      "bytes": 1482,
+      "nativeSha256": "dd56e47dac38641055eccaccd18904abb0f87e82eb5d87d5dd5a32e94f37eb8d",
+      "path": "/ack/share/ack/include/ansi/time.h",
+      "sha256": "dd56e47dac38641055eccaccd18904abb0f87e82eb5d87d5dd5a32e94f37eb8d"
+    },
+    {
+      "bytes": 3531,
+      "nativeSha256": "ea33f7ebe19a44f2c19a897984e2cadd1ccb82de3e29e3c5ff1ee08f0ada5493",
+      "path": "/ack/share/ack/include/ansi/unistd.h",
+      "sha256": "ea33f7ebe19a44f2c19a897984e2cadd1ccb82de3e29e3c5ff1ee08f0ada5493"
+    },
+    {
+      "bytes": 514,
+      "nativeSha256": "fa4365385a79013e0dcdd531990c3b38ddc9e0eaf50c8717f6265a5b3607d69d",
+      "path": "/ack/share/ack/include/modula2/ASCII.def",
+      "sha256": "fa4365385a79013e0dcdd531990c3b38ddc9e0eaf50c8717f6265a5b3607d69d"
+    },
+    {
+      "bytes": 1159,
+      "nativeSha256": "59d0771f53366b96b063e4bcde0f1a0f88e4b3c8b9934f998592b9ca507057b4",
+      "path": "/ack/share/ack/include/modula2/Arguments.def",
+      "sha256": "59d0771f53366b96b063e4bcde0f1a0f88e4b3c8b9934f998592b9ca507057b4"
+    },
+    {
+      "bytes": 1088,
+      "nativeSha256": "28213ced2e807e02cde9eed07c3d50bf524cf1994b6c502a92332f843b886fd2",
+      "path": "/ack/share/ack/include/modula2/ArraySort.def",
+      "sha256": "28213ced2e807e02cde9eed07c3d50bf524cf1994b6c502a92332f843b886fd2"
+    },
+    {
+      "bytes": 1474,
+      "nativeSha256": "c1c77088d90913de6976e5c7f2e7dc092473e04ae7119d4d7b9eeca80f238188",
+      "path": "/ack/share/ack/include/modula2/CSP.def",
+      "sha256": "c1c77088d90913de6976e5c7f2e7dc092473e04ae7119d4d7b9eeca80f238188"
+    },
+    {
+      "bytes": 826,
+      "nativeSha256": "8a6af86b05c6649e7fd4950199bfc2f5e9b9c6bdb9c564ce01b57d4fcf1ab31c",
+      "path": "/ack/share/ack/include/modula2/Conversions.def",
+      "sha256": "8a6af86b05c6649e7fd4950199bfc2f5e9b9c6bdb9c564ce01b57d4fcf1ab31c"
+    },
+    {
+      "bytes": 1120,
+      "nativeSha256": "afdec271a7be14840ef943c4266a3600fde3d4f22f8fb63fd2bfb0dcc36c880f",
+      "path": "/ack/share/ack/include/modula2/EM.def",
+      "sha256": "afdec271a7be14840ef943c4266a3600fde3d4f22f8fb63fd2bfb0dcc36c880f"
+    },
+    {
+      "bytes": 793,
+      "nativeSha256": "b407db3cc84d9beaed34bf28f7cc738d8767bedb7d67b2b2854d04a8a6dc0f9a",
+      "path": "/ack/share/ack/include/modula2/Epilogue.def",
+      "sha256": "b407db3cc84d9beaed34bf28f7cc738d8767bedb7d67b2b2854d04a8a6dc0f9a"
+    },
+    {
+      "bytes": 3557,
+      "nativeSha256": "47ee2dd58adf2198b08e60affc09d685da507a4d26c813b0038858730c23421a",
+      "path": "/ack/share/ack/include/modula2/InOut.def",
+      "sha256": "47ee2dd58adf2198b08e60affc09d685da507a4d26c813b0038858730c23421a"
+    },
+    {
+      "bytes": 543,
+      "nativeSha256": "435c484a2896639a103f180a21ce3116208cfe1f6493ca97a23ffde121b72d71",
+      "path": "/ack/share/ack/include/modula2/MathLib0.def",
+      "sha256": "435c484a2896639a103f180a21ce3116208cfe1f6493ca97a23ffde121b72d71"
+    },
+    {
+      "bytes": 2843,
+      "nativeSha256": "4f6922d97bef40de6f02f487da248a6804b561596a7f9acf34060d6352a58e46",
+      "path": "/ack/share/ack/include/modula2/Mathlib.def",
+      "sha256": "4f6922d97bef40de6f02f487da248a6804b561596a7f9acf34060d6352a58e46"
+    },
+    {
+      "bytes": 6292,
+      "nativeSha256": "00ecade7ea20ed6badadab76411193c69b4f18cb7578d76fbbdd2179445c4165",
+      "path": "/ack/share/ack/include/modula2/PascalIO.def",
+      "sha256": "00ecade7ea20ed6badadab76411193c69b4f18cb7578d76fbbdd2179445c4165"
+    },
+    {
+      "bytes": 888,
+      "nativeSha256": "057696c6ae50ad886a2426676416c53b52c2e6ab4e6808234b08748beb730100",
+      "path": "/ack/share/ack/include/modula2/Processes.def",
+      "sha256": "057696c6ae50ad886a2426676416c53b52c2e6ab4e6808234b08748beb730100"
+    },
+    {
+      "bytes": 1311,
+      "nativeSha256": "21019de668de879dbf3436f647cbce99670f7916b0d68c601a7a64e7676e58bf",
+      "path": "/ack/share/ack/include/modula2/RealConversions.def",
+      "sha256": "21019de668de879dbf3436f647cbce99670f7916b0d68c601a7a64e7676e58bf"
+    },
+    {
+      "bytes": 1432,
+      "nativeSha256": "391263d4de91552edd1a503d017a8a45be05e23813ee9490afce332cfe908901",
+      "path": "/ack/share/ack/include/modula2/RealInOut.def",
+      "sha256": "391263d4de91552edd1a503d017a8a45be05e23813ee9490afce332cfe908901"
+    },
+    {
+      "bytes": 851,
+      "nativeSha256": "af22a4f389ca534269d3edcf41574941d3fbf4a5d463e1995685411d672fcd2f",
+      "path": "/ack/share/ack/include/modula2/Semaphores.def",
+      "sha256": "af22a4f389ca534269d3edcf41574941d3fbf4a5d463e1995685411d672fcd2f"
+    },
+    {
+      "bytes": 1224,
+      "nativeSha256": "c20fc621ef4b2ba56dde1f3949dae0e945e28fb6cf43e2a27312ad6b5611d708",
+      "path": "/ack/share/ack/include/modula2/Storage.def",
+      "sha256": "c20fc621ef4b2ba56dde1f3949dae0e945e28fb6cf43e2a27312ad6b5611d708"
+    },
+    {
+      "bytes": 6646,
+      "nativeSha256": "d7734b902877b56904a389ea09bc2e11df782ab298fb58305689a6277defc3b2",
+      "path": "/ack/share/ack/include/modula2/Streams.def",
+      "sha256": "d7734b902877b56904a389ea09bc2e11df782ab298fb58305689a6277defc3b2"
+    },
+    {
+      "bytes": 1734,
+      "nativeSha256": "bc85fa019745a3a90ab3e5681d6f686f4fa8a9ff7c792baaa6b95665f0885f5d",
+      "path": "/ack/share/ack/include/modula2/Strings.def",
+      "sha256": "bc85fa019745a3a90ab3e5681d6f686f4fa8a9ff7c792baaa6b95665f0885f5d"
+    },
+    {
+      "bytes": 1096,
+      "nativeSha256": "d924a2a2a095e817d5fbacf7b5a79d903aeab78e161e803e3255d18d288a8fa3",
+      "path": "/ack/share/ack/include/modula2/StripUnix.def",
+      "sha256": "d924a2a2a095e817d5fbacf7b5a79d903aeab78e161e803e3255d18d288a8fa3"
+    },
+    {
+      "bytes": 1461,
+      "nativeSha256": "f4d1d258c040ce5a9649a84b2ce2cae02173b1cbb398a5aeb4d3949b9b78947c",
+      "path": "/ack/share/ack/include/modula2/Termcap.def",
+      "sha256": "f4d1d258c040ce5a9649a84b2ce2cae02173b1cbb398a5aeb4d3949b9b78947c"
+    },
+    {
+      "bytes": 775,
+      "nativeSha256": "06ab12ae6422b7d3052d560229e3a635d606ceb455d7873c64c87386bab7a90d",
+      "path": "/ack/share/ack/include/modula2/Terminal.def",
+      "sha256": "06ab12ae6422b7d3052d560229e3a635d606ceb455d7873c64c87386bab7a90d"
+    },
+    {
+      "bytes": 1135,
+      "nativeSha256": "528d9c4dde496ab7bee7feb78d0f70a86325553d6737aded4793aee65519edaa",
+      "path": "/ack/share/ack/include/modula2/Traps.def",
+      "sha256": "528d9c4dde496ab7bee7feb78d0f70a86325553d6737aded4793aee65519edaa"
+    },
+    {
+      "bytes": 4536,
+      "nativeSha256": "fb90e3dbf785619445e0f356499ea2cd42f8d8f2ce1351b8cbc44ca17124390b",
+      "path": "/ack/share/ack/include/modula2/Unix.def",
+      "sha256": "fb90e3dbf785619445e0f356499ea2cd42f8d8f2ce1351b8cbc44ca17124390b"
+    },
+    {
+      "bytes": 1141,
+      "nativeSha256": "dcbb8d42b66105931f931bf8b217a3f27adef1561c39948b86f6d2bcbf8e2900",
+      "path": "/ack/share/ack/include/modula2/XXTermcap.def",
+      "sha256": "dcbb8d42b66105931f931bf8b217a3f27adef1561c39948b86f6d2bcbf8e2900"
+    },
+    {
+      "bytes": 540,
+      "nativeSha256": "d2410c6823b703e4166e9b70df24e342dd0885e78c5c6732dff354220072ccea",
+      "path": "/ack/share/ack/include/modula2/random.def",
+      "sha256": "d2410c6823b703e4166e9b70df24e342dd0885e78c5c6732dff354220072ccea"
+    },
+    {
+      "bytes": 1085,
+      "nativeSha256": "434cd25dcbeef6e0b35e7cdf0881739b74a5f044924c749a3277cf4c08f952f0",
+      "path": "/ack/share/ack/include/occam/dec.ocm",
+      "sha256": "434cd25dcbeef6e0b35e7cdf0881739b74a5f044924c749a3277cf4c08f952f0"
+    },
+    {
+      "bytes": 644,
+      "nativeSha256": "b1749601d01d9aceab277a9e88ee658522b6c235f2d64c92596fad00eca96747",
+      "path": "/ack/share/ack/include/occam/printd.ocm",
+      "sha256": "b1749601d01d9aceab277a9e88ee658522b6c235f2d64c92596fad00eca96747"
+    },
+    {
+      "bytes": 769,
+      "nativeSha256": "7b616ea430dd977017fed5b8048be369981003760e4f88f216b7fc3bae83ce87",
+      "path": "/ack/share/ack/include/occam/prints.ocm",
+      "sha256": "7b616ea430dd977017fed5b8048be369981003760e4f88f216b7fc3bae83ce87"
+    },
+    {
+      "bytes": 382,
+      "nativeSha256": "6501bd9b65af1014afff1cd2dab130e0ceaf5732aa34869db370ee3acb010611",
+      "path": "/ack/share/ack/linuxmips/boot.o",
+      "sha256": "6501bd9b65af1014afff1cd2dab130e0ceaf5732aa34869db370ee3acb010611"
+    },
+    {
+      "bytes": 472,
+      "nativeSha256": "54fb442cf3e68851f076fcec658d712f8a159b63905eb291dff9dc7d1f6376d1",
+      "path": "/ack/share/ack/linuxmips/c-ansi.o",
+      "sha256": "54fb442cf3e68851f076fcec658d712f8a159b63905eb291dff9dc7d1f6376d1"
+    },
+    {
+      "bytes": 223,
+      "nativeSha256": "737ed8c534e0a8c83227f37d1fbaa32b0b8a623fc9ea4b62bf68c3a2d5c9d3db",
+      "path": "/ack/share/ack/linuxmips/include/ack/fcntl.h",
+      "sha256": "737ed8c534e0a8c83227f37d1fbaa32b0b8a623fc9ea4b62bf68c3a2d5c9d3db"
+    },
+    {
+      "bytes": 165,
+      "nativeSha256": "d25e7b3103b2f346ea7892e1367a56053451111661b3069cbcb0028391c16d68",
+      "path": "/ack/share/ack/linuxmips/include/ack/plat.h",
+      "sha256": "d25e7b3103b2f346ea7892e1367a56053451111661b3069cbcb0028391c16d68"
+    },
+    {
+      "bytes": 3236,
+      "nativeSha256": "210533e9754c9b06232abbc223241215ef6a8c3ae2fda00ba2c802c89de9df0f",
+      "path": "/ack/share/ack/linuxmips/include/ack/signal.h",
+      "sha256": "210533e9754c9b06232abbc223241215ef6a8c3ae2fda00ba2c802c89de9df0f"
+    },
+    {
+      "bytes": 1884,
+      "nativeSha256": "3fd129bb897438552ef955773e250cfae72cc7f38019bd23e4b424bc60300532",
+      "path": "/ack/share/ack/linuxmips/include/sys/ioctl.h",
+      "sha256": "3fd129bb897438552ef955773e250cfae72cc7f38019bd23e4b424bc60300532"
+    },
+    {
+      "bytes": 1340,
+      "nativeSha256": "dcf601456cf5e360f02d436fe13b1b8abd30e1034b9deaae9df79b63e8868354",
+      "path": "/ack/share/ack/linuxmips/include/sys/stat.h",
+      "sha256": "dcf601456cf5e360f02d436fe13b1b8abd30e1034b9deaae9df79b63e8868354"
+    },
+    {
+      "bytes": 137,
+      "nativeSha256": "43d6da85aa1aa0786ff3ca041b777b878d85e7a458d6e4978be772b111858770",
+      "path": "/ack/share/ack/linuxmips/include/sys/types.h",
+      "sha256": "43d6da85aa1aa0786ff3ca041b777b878d85e7a458d6e4978be772b111858770"
+    },
+    {
+      "bytes": 763,
+      "nativeSha256": "3100ed0a0c9921db09a5e6ad1a94dac8e537b604cdd71251488358d9e2961bd7",
+      "path": "/ack/share/ack/linuxmips/include/sys/wait.h",
+      "sha256": "3100ed0a0c9921db09a5e6ad1a94dac8e537b604cdd71251488358d9e2961bd7"
+    },
+    {
+      "bytes": 373392,
+      "nativeSha256": "fb4e8cb6c3a979541c39c2d7a1e5c66dc7feb8c911f6b16e34d5adf2690c7ec2",
+      "path": "/ack/share/ack/linuxmips/liba68s.a",
+      "sha256": "41b5ff64662d2746e2ed72ea9ff59a47fea5a3c9623641a7414820e9270e0a12"
+    },
+    {
+      "bytes": 57014,
+      "nativeSha256": "4c9b11533a4a5d307f334290468eecfff2176ea6b2f460646a2ec466f1771714",
+      "path": "/ack/share/ack/linuxmips/libbasic.a",
+      "sha256": "a6c0c59017113a35cef4d38193a9bd19725f7d8a87fdff0cb678b2e1b5a6aa5c"
+    },
+    {
+      "bytes": 302248,
+      "nativeSha256": "1f870f3d99c97e6b3bef4675d637b8879cac1e73879dfc0cfb0e31e1f005693a",
+      "path": "/ack/share/ack/linuxmips/libc.a",
+      "sha256": "2a824e84c6389fb3f4d1a3ed701107f5e0e1879874bd8ce874b5e8857deb8be1"
+    },
+    {
+      "bytes": 9480,
+      "nativeSha256": "29e7a11e12862df4ea7a136e43ae75a282b068cdafa60ea70e40ff8ab30f0a81",
+      "path": "/ack/share/ack/linuxmips/libem.a",
+      "sha256": "eccf0440df6ab159691c4f7bb2ff19a4fd0a91929102c1b6e7e7f47aea114267"
+    },
+    {
+      "bytes": 1168,
+      "nativeSha256": "8bffb1220b28fa9bf5bdc4617edac1397ab2edacf8b99b6495d4da56651a8ab1",
+      "path": "/ack/share/ack/linuxmips/libend.a",
+      "sha256": "cc8c55071025059eecb585bce6bab38a32c61c1461697bdc8a767e0bc0da2a18"
+    },
+    {
+      "bytes": 329684,
+      "nativeSha256": "253b2e9ca1d3d8b6a05c95229f15b0d9f703adefe0524bfc30f631695074713e",
+      "path": "/ack/share/ack/linuxmips/libfortran.a",
+      "sha256": "a5de3401e85d932d561326f7f9d8765e5e8477c5ba9bcbe5c5515044b4f8d7df"
+    },
+    {
+      "bytes": 206258,
+      "nativeSha256": "da3437b1249b125f5782c3193da6981100b5cdd89da3f85942db2a6ede4232fe",
+      "path": "/ack/share/ack/linuxmips/libmodula2.a",
+      "sha256": "ad1959448972874768a000b25321a2ad5ec8d8c7db443226085ffdbb9ecc04a6"
+    },
+    {
+      "bytes": 27530,
+      "nativeSha256": "4d989dd1e2537f2e5083534040ebc96fdb2ca29680bfaf0621ba839522a482bc",
+      "path": "/ack/share/ack/linuxmips/liboccam.a",
+      "sha256": "0fe0878e1b50186bb3ef9f7f5767697c601677e54a31bb171fd204907ee6369a"
+    },
+    {
+      "bytes": 78294,
+      "nativeSha256": "4dab69bab51d94a49f702077c0a8b62eb1f21bcd578158eef9d7d13e60a6eb22",
+      "path": "/ack/share/ack/linuxmips/libpascal.a",
+      "sha256": "e1293faa068477507cdb80b75ee08a02da7f6a34f4bf8e38b49e5d8c58a810a3"
+    },
+    {
+      "bytes": 10556,
+      "nativeSha256": "8df7c42155fc1dfe33ee721902dab5d833efec48c19d28c7e2e6938994148cb3",
+      "path": "/ack/share/ack/linuxmips/libsys.a",
+      "sha256": "f0acfa600d415707673c22ce23e732ca89fc19335c81e94392d41c60744d0bd0"
+    },
+    {
+      "bytes": 1012,
+      "nativeSha256": "079938037fdae502af65508622af5cd3c40001394c434e09a07bf1f4f7f8d18d",
+      "path": "/ack/share/ack/linuxmips/modula2.o",
+      "sha256": "079938037fdae502af65508622af5cd3c40001394c434e09a07bf1f4f7f8d18d"
+    },
+    {
+      "bytes": 170,
+      "nativeSha256": "4fcaa13b3cd232e0a629175db6994313669478389c22155b7973c0d8faafa12b",
+      "path": "/ack/share/ack/linuxmips/pascal.o",
+      "sha256": "4fcaa13b3cd232e0a629175db6994313669478389c22155b7973c0d8faafa12b"
+    }
+  ],
+  "limits": {
+    "initialMemoryBytes": 16777216,
+    "maximumMemoryBytes": 134217728,
+    "stackBytes": 4194304
+  },
+  "native": {
+    "ackSha256": "9d62f9f8fa38eb407eada7949836dd9ebf434d496898f4db392ffae2b07ffd21",
+    "emuSha256": "7306ca651504f2fbefc0ddbd46eab0b4ca283873b4010037f21063311bf2ad9b",
+    "toolchainFileCount": 185,
+    "toolchainSha256": "5cc75d5ad6e093b3c9134d3f81042fa6851f7307b23b0b961bb9e2c05498a744"
+  },
+  "runner": {
+    "apiVersion": 1,
+    "cpu": "8080",
+    "initialMemoryBytes": 16777216,
+    "maximumMemoryBytes": 67108864,
+    "maximumProgramBytes": 65020,
+    "module": "cpmemu.mjs",
+    "stackBytes": 1048576,
+    "target": "cpm",
+    "wasm": "cpmemu.wasm"
+  },
+  "schemaVersion": 1,
+  "source": {
+    "changedPaths": [],
+    "dirty": false,
+    "repository": "https://github.com/CrispStrobe/ack",
+    "revision": "8df614309fe278f6f96042edb91d2a08bdb34b38",
+    "sourceFileCount": 9070,
+    "sourceTreeSha256": "4cfe7e7893cb7032f3edf1a986748a0dba354e3668e08e5e38ef61a761895bfc"
+  },
+  "sourceExcludedPaths": [
+    ".obj",
+    ".ninja_log",
+    "compile_commands.json",
+    "bdos.img"
+  ],
+  "stages": {
+    "/ack/bin/aelflod": {
+      "module": "stage-bin-aelflod.mjs",
+      "wasm": "stage-bin-aelflod.wasm"
+    },
+    "/ack/lib/ack/cpp.ansi": {
+      "module": "stage-cpp.mjs",
+      "wasm": "stage-cpp.wasm"
+    },
+    "/ack/lib/ack/em_a68s44": {
+      "module": "stage-a68s44.mjs",
+      "wasm": "stage-a68s44.wasm"
+    },
+    "/ack/lib/ack/em_bem": {
+      "module": "stage-basic.mjs",
+      "wasm": "stage-basic.wasm"
+    },
+    "/ack/lib/ack/em_cemcom.ansi": {
+      "module": "stage-cem.mjs",
+      "wasm": "stage-cem.wasm"
+    },
+    "/ack/lib/ack/em_int": {
+      "module": "stage-em-int.mjs",
+      "wasm": "stage-em-int.wasm"
+    },
+    "/ack/lib/ack/em_led": {
+      "module": "stage-led.mjs",
+      "wasm": "stage-led.wasm"
+    },
+    "/ack/lib/ack/em_m2": {
+      "module": "stage-m2.mjs",
+      "wasm": "stage-m2.wasm"
+    },
+    "/ack/lib/ack/em_occam": {
+      "module": "stage-occam.mjs",
+      "wasm": "stage-occam.wasm"
+    },
+    "/ack/lib/ack/em_opt": {
+      "module": "stage-opt.mjs",
+      "wasm": "stage-opt.wasm"
+    },
+    "/ack/lib/ack/em_pc": {
+      "module": "stage-pc.mjs",
+      "wasm": "stage-pc.wasm"
+    },
+    "/ack/lib/ack/f2c": {
+      "module": "stage-f2c.mjs",
+      "wasm": "stage-f2c.wasm"
+    },
+    "/ack/lib/ack/linuxmips/as": {
+      "module": "stage-lib-ack-linuxmips-as.mjs",
+      "wasm": "stage-lib-ack-linuxmips-as.wasm"
+    },
+    "/ack/lib/ack/linuxmips/mcg": {
+      "module": "stage-lib-ack-linuxmips-mcg.mjs",
+      "wasm": "stage-lib-ack-linuxmips-mcg.wasm"
+    },
+    "/ack/lib/ack/linuxmips/top": {
+      "module": "stage-lib-ack-linuxmips-top.mjs",
+      "wasm": "stage-lib-ack-linuxmips-top.wasm"
+    }
+  },
+  "toolchain": {
+    "compilerSourceRevision": "7a5d93b50f6a3a35e85a0d2fc9e667b8498e6aed",
+    "emcc": "emcc (Emscripten gcc/clang-like replacement + linker emulating GNU ld) 4.0.23 (7a5d93b50f6a3a35e85a0d2fc9e667b8498e6aed)",
+    "emscriptenVersion": "4.0.23",
+    "expectedReleaseArchiveId": "aaa43392544d695232b70eda706d751f18980c2a"
+  }
+}

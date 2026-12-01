@@ -56,9 +56,16 @@ retain their original revision boundaries and failure status.
 [scoped follow-up](doc/WASM-MIPS-REPRODUCIBILITY-2026-12-01.md) repairs the
 unordered assembler keyword generation recorded during recovery. Its regression
 exercises independent legal Lua traversal orders and exact instruction-rule
-expectations. Fresh native/Wasm assembler builds and Linux MIPS output checks
-have their own qualification boundary; the earlier 148-pair receipts retain
-their original identities.
+expectations. Clean source `8df61430` passes all 12 table controls, 31 builder
+tests, all 23 selected-target build-graph checks, and all 28 Linux MIPS
+native/Node artifact comparisons and checked executions per host. A separate
+28-cell retained-compiler comparison preserves executable bytes and output;
+12 freshly regenerated table/parser/native/Wasm files are byte-identical.
+The [source-bound evidence](doc/audit/2026-12-01/mips-reproducibility/summary.json)
+and runnable MIPS-only package retain that exact revision. PR #93 adds a fresh
+single-target CI gate; its final required remote qualification and delivery
+remain open alongside PR #68. The earlier 148-pair receipts retain their own
+identities and scope.
 
 **Integrated predecessor, qualification still separately recorded:** The [CP/M execution continuation](doc/WASM-CPM-RUNNER-2026-11-30.md)
 adds a bounded application worker and explicit editor Run action. Clean source
@@ -684,8 +691,11 @@ bounded and cancellable; required CI passes before integration.
   retains its original source identity.
 - [ ] Rebuild and requalify after PR #91's compiler/runtime changes, then finish
   guarded integration and main/default alignment.
-- [ ] Qualify deterministic MIPS assembler tables and freshly regenerated
-  native/Wasm stages, with unchanged Linux MIPS artifacts and checked output.
+- [x] Qualify deterministic MIPS assembler tables and freshly regenerated
+  native/Wasm stages locally, with unchanged Linux MIPS artifacts and checked
+  output at `8df61430`; retain the original failures and exact-source evidence.
+- [ ] Complete PR #93's final remote gate, including its clean single-target
+  package build, reconcile PR #68/main, and integrate with verified refs.
 
 The [completion report](doc/WASM-COMPLETION-2026-12-01.md) records the current
 148-pair scope, including all 23 maintained targets and both Algol 2/4 and

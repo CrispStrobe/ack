@@ -1,0 +1,27 @@
+{
+  "schemaVersion": 1,
+  "qualifiedSource": "8df614309fe278f6f96042edb91d2a08bdb34b38",
+  "qualifiedGitTree": "37f43de22d9c06373ba0bab7dd460f58b6c0e311",
+  "unchangedEntries": 7951,
+  "unchangedInventorySha256": "434293b1237bf427db55491798976a79740e37ef3cbf0e5cea55832ce05fad9f",
+  "inventoryEncoding": "UTF-8 JSON with sorted object keys and compact separators, list ordered by path; objects path/mode/blob.",
+  "excludedPaths": [
+    "PLAN.md",
+    ".github/workflows/wasm.yml",
+    "doc/**"
+  ],
+  "changedPathsBeforeThisRecord": [
+    ".github/workflows/wasm.yml",
+    "PLAN.md",
+    "doc/WASM-MIPS-REPRODUCIBILITY-2026-12-01.md",
+    "doc/audit/2026-12-01/mips-reproducibility/ack-wasm-linuxmips.zip",
+    "doc/audit/2026-12-01/mips-reproducibility/build-receipt.json",
+    "doc/audit/2026-12-01/mips-reproducibility/evidence-index.json",
+    "doc/audit/2026-12-01/mips-reproducibility/manifest.json",
+    "doc/audit/2026-12-01/mips-reproducibility/qualification-evidence.tar.xz",
+    "doc/audit/2026-12-01/mips-reproducibility/summary.json"
+  ],
+  "compilerRuntimeBuilderFixtureHarnessUnchanged": true,
+  "workflowChange": "Adds an independent fresh MIPS-only native/Wasm package build and 28-cell Node comparison, with artifact preservation and summary output.",
+  "scope": "Content identity for local qualification at8df61430; the added workflow gate still requires its own final remote CI. Original source/package identities are not relabeled."
+}

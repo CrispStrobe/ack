@@ -65,10 +65,74 @@ python3 scripts/test-mips-frexp.py --staging .obj/wasm/native/staging
 
 ## Qualification status
 
-Initial development controls reproduce the baseline failure and pass with the
-repair. Fresh generated-parser/native/Wasm stage repeatability, native/hosted
-artifact comparisons, runtime results and remote CI are still being qualified.
-The closing evidence must name the exact tested source and package.
+The complete local qualification passes at clean source
+`8df614309fe278f6f96042edb91d2a08bdb34b38`, Git tree
+`37f43de22d9c06373ba0bab7dd460f58b6c0e311`, with source-inventory SHA-256
+`4cfe7e7893cb7032f3edf1a986748a0dba354e3668e08e5e38ef61a761895bfc`.
+The [summary](audit/2026-12-01/mips-reproducibility/summary.json),
+[index](audit/2026-12-01/mips-reproducibility/evidence-index.json) and
+[raw evidence](audit/2026-12-01/mips-reproducibility/qualification-evidence.tar.xz)
+preserve the following distinct results.
+
+| Gate | Recorded result |
+| --- | --- |
+| Original generator under the new controls | 11 of 12 controls fail; exit 1 |
+| Repaired generator | 12/12 pass; all 221 keyword associations preserved; `rules.y` unchanged |
+| Builder unit suite | 31/31 pass; the original builder fails five selected-target omission controls |
+| Fresh individual native build graphs | 23/23 contain every requested Make goal; this is graph validation, not 23 complete package builds |
+| Linux MIPS native compiler | 28/28 artifacts built and output-checked under QEMU MIPS |
+| Linux MIPS Node-hosted compiler | 28/28 artifacts match native bytes; all 28 execute with checked output |
+| Retained pre-repair compiler at `4cfe2bbb` | 28/28 executable byte matches against both new hosts; all 28 baseline executions pass |
+| Fresh table/parser/native/Wasm regeneration | 12/12 files byte-identical; 58/58 canonical commands match after disclosed output-path normalization |
+| Focused MIPS runtime | Two aggregate-layout executions, two positive arithmetic executions, two expected-failure controls and an independent instruction-encoding check pass |
+
+The matrix covers C, Pascal, Modula-2, ACK BASIC, Fortran, Occam and Algol 68S,
+with two fixtures per language at both `-O0` and `-O1`. There are no unexecuted
+cells in this scoped Linux MIPS matrix. Hosted binaries run under the native
+QEMU target runner; these results do not claim local browser execution.
+
+The repeatability check deletes only the three known generated MIPS table
+outputs, rebuilds their dependent Bison parser and native assembler through the
+existing Ninja graph, then recompiles 52 Wasm C objects, five archives and the
+assembler link through the canonical builder. It checks all shared compiler
+inputs, source state and original package remain unchanged. The regenerated
+89,408-byte Wasm assembler has SHA-256
+`4a82a2e65c5ed5f5d0edb93c3d282c9761a702f3bbd921027549d4d6b6546734`.
+The native assembler is 250,160 bytes, SHA-256
+`9ed54e005e127f1a06379ef9fa81f4ca3482220a2c52ff68d431a91347f110e3`.
+
+## Retained package and evidence
+
+The [standalone MIPS package](audit/2026-12-01/mips-reproducibility/ack-wasm-linuxmips.zip)
+contains 58 files and all seven language profiles. Its 1,701,886 bytes have
+SHA-256 `ca38ee412942acc0e5158d8138c73e366fc6cd6bfcf2ff5064723fd1cd873f8c`.
+The [manifest](audit/2026-12-01/mips-reproducibility/manifest.json) and
+[build receipt](audit/2026-12-01/mips-reproducibility/build-receipt.json)
+bind it to `8df61430`. It is a MIPS-only distribution, separate from the broader
+23-target package in PR #68.
+
+The normalized evidence archive is 2,536,628 bytes, SHA-256
+`1fc8864c7ba84abc4537d3bb816feac1f5b6becd1a5f2e7fa5b026d14d4593fc`.
+All 632 regular-file members were verified against the index and original
+bytes; an independent second archive was identical. It retains the failing
+controls, graph checks, commands, generated files, native and hosted artifacts,
+runtime observations and reproduction scripts. Environment-variable dumps and
+intermediate object caches are excluded. Historical failing controls preserve
+their original revision and dirty-state metadata.
+
+## Remote delivery boundary
+
+[PR #93](https://github.com/CrispStrobe/ack/pull/93) is the scoped continuation
+on PR #68. Its final checkpoint adds a CI step that builds a MIPS-only package
+in a new detached worktree and runs the same 28-cell native/Node matrix. This
+guards the real clean-build failure that the all-target graph had concealed;
+the two builds have separate staging directories and source-bound receipts.
+
+Required remote CI, final artifact readback and guarded integration remain
+pending. Later documentation and workflow checkpoints do not relabel the
+local `8df61430` package or earlier PR #68 receipts. Current CI progress and
+the verified final delivery result belong in the PR metadata, with exact
+source and package identities.
 
 This is a scoped assembler reproducibility repair. It does not by itself prove
 fresh-build reproducibility of the complete ACK distribution, cross-version

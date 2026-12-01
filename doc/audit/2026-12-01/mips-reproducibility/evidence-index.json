@@ -1,0 +1,3805 @@
+{
+  "archive": {
+    "bytes": 2536628,
+    "members": 632,
+    "normalization": "Sorted member names; regular files mode0644; mtime/uid/gid zero; empty owner names; XZ preset6 CRC64.",
+    "path": "qualification-evidence.tar.xz",
+    "sha256": "1fc8864c7ba84abc4537d3bb816feac1f5b6becd1a5f2e7fa5b026d14d4593fc",
+    "verifiedIdenticalSecondArchive": true,
+    "verifiedSourceFiles": 631
+  },
+  "assemblyScriptSha256": "89d1ee123a897ec89808a0560c17adda11b3f3d815108fffc045ec580218b845",
+  "files": [
+    {
+      "bytes": 1028645,
+      "path": "baseline-comparison/baseline-build-receipt.json",
+      "sha256": "4174d172ec7470f7f28075895af9c45cba2e4f36486e1148a006de046f9e3a3a",
+      "source": "/workspace/scratch/566c02b37a6c/reconciliation/mips-before-after/baseline-build-receipt.json"
+    },
+    {
+      "bytes": 205897,
+      "path": "baseline-comparison/baseline-manifest.json",
+      "sha256": "6b13cd15dcfede48a8c015a56ad5e291e68155ec0b35901882c13b246fe7e032",
+      "source": "/workspace/scratch/566c02b37a6c/reconciliation/mips-before-after/baseline-manifest.json"
+    },
+    {
+      "bytes": 129820,
+      "path": "baseline-comparison/baseline-staging-inventory.json",
+      "sha256": "21b1c7249153ba9ce7a709b214b392958e5a26b8cdda4783dc26ce1b1d5982aa",
+      "source": "/workspace/scratch/566c02b37a6c/reconciliation/mips-before-after/baseline-staging-inventory.json"
+    },
+    {
+      "bytes": 3101,
+      "path": "baseline-comparison/baseline/algol68-hello-O0/comparison.json",
+      "sha256": "28105c2254a38d8be721a7a69014372c7b66fabbfb740eddee8afec37c1c2b99",
+      "source": "/workspace/scratch/566c02b37a6c/reconciliation/mips-before-after/baseline/algol68-hello-O0/comparison.json"
+    },
+    {
+      "bytes": 4823,
+      "path": "baseline-comparison/baseline/algol68-hello-O0/int.mess",
+      "sha256": "b5b54f40eb1670817666e1eade5000f6cb9ba74c00853cc0cf1e79c6921d4156",
+      "source": "/workspace/scratch/566c02b37a6c/reconciliation/mips-before-after/baseline/algol68-hello-O0/int.mess"
+    },
+    {
+      "bytes": 59,
+      "path": "baseline-comparison/baseline/algol68-hello-O0/main.8",
+      "sha256": "64853559583784bafd6fd2ea58d8bd5f35d8c13956657299f5a51baf68d90dc4",
+      "source": "/workspace/scratch/566c02b37a6c/reconciliation/mips-before-after/baseline/algol68-hello-O0/main.8"
+    },
+    {
+      "bytes": 133,
+      "path": "baseline-comparison/baseline/algol68-hello-O0/main.8.lst",
+      "sha256": "ae744f088108f500440511f601d5a83d27b1f686860a8eaf49455146dfa6ed0f",
+      "source": "/workspace/scratch/566c02b37a6c/reconciliation/mips-before-after/baseline/algol68-hello-O0/main.8.lst"
+    },
+    {
+      "bytes": 177707,
+      "path": "baseline-comparison/baseline/algol68-hello-O0/program.exe",
+      "sha256": "d62b884dcb9c86b9e55b54bfa175f909e8802bfc825bef9ae20c4b0394823059",
+      "source": "/workspace/scratch/566c02b37a6c/reconciliation/mips-before-after/baseline/algol68-hello-O0/program.exe"
+    },
+    {
+      "bytes": 3100,
+      "path": "baseline-comparison/baseline/algol68-hello-O1/comparison.json",
+      "sha256": "c326acbbc1dfb8df147a00ff90b5fcc88ccb986f839525c1e6e849471e1e6a39",
+      "source": "/workspace/scratch/566c02b37a6c/reconciliation/mips-before-after/baseline/algol68-hello-O1/comparison.json"
+    },
+    {
+      "bytes": 4823,
+      "path": "baseline-comparison/baseline/algol68-hello-O1/int.mess",
+      "sha256": "b5b54f40eb1670817666e1eade5000f6cb9ba74c00853cc0cf1e79c6921d4156",
+      "source": "/workspace/scratch/566c02b37a6c/reconciliation/mips-before-after/baseline/algol68-hello-O1/int.mess"
+    },
+    {
+      "bytes": 59,
+      "path": "baseline-comparison/baseline/algol68-hello-O1/main.8",
+      "sha256": "64853559583784bafd6fd2ea58d8bd5f35d8c13956657299f5a51baf68d90dc4",
+      "source": "/workspace/scratch/566c02b37a6c/reconciliation/mips-before-after/baseline/algol68-hello-O1/main.8"
+    },
+    {
+      "bytes": 133,
+      "path": "baseline-comparison/baseline/algol68-hello-O1/main.8.lst",
+      "sha256": "ae744f088108f500440511f601d5a83d27b1f686860a8eaf49455146dfa6ed0f",
+      "source": "/workspace/scratch/566c02b37a6c/reconciliation/mips-before-after/baseline/algol68-hello-O1/main.8.lst"
+    },
+    {
+      "bytes": 177707,
+      "path": "baseline-comparison/baseline/algol68-hello-O1/program.exe",
+      "sha256": "d62b884dcb9c86b9e55b54bfa175f909e8802bfc825bef9ae20c4b0394823059",
+      "source": "/workspace/scratch/566c02b37a6c/reconciliation/mips-before-after/baseline/algol68-hello-O1/program.exe"
+    },
+    {
+      "bytes": 3332,
+      "path": "baseline-comparison/baseline/algol68-runtime-O0/comparison.json",
+      "sha256": "490b4439b43fd058bc5a0e97a6e494d8cab8a0f94e1fa9ac636cf791dcbfa2cd",
+      "source": "/workspace/scratch/566c02b37a6c/reconciliation/mips-before-after/baseline/algol68-runtime-O0/comparison.json"
+    },
+    {
+      "bytes": 7061,
+      "path": "baseline-comparison/baseline/algol68-runtime-O0/int.mess",
+      "sha256": "5d093518adb86dd18ba0edb7f3819e4a9a9c869067ebf6a0f55e3ded75187831",
+      "source": "/workspace/scratch/566c02b37a6c/reconciliation/mips-before-after/baseline/algol68-runtime-O0/int.mess"
+    },
+    {
+      "bytes": 1292,
+      "path": "baseline-comparison/baseline/algol68-runtime-O0/main.a68",
+      "sha256": "f69be1fef98269c50baafc9a4a84bb8278700a67e9b82d5c33230b47bd915526",
+      "source": "/workspace/scratch/566c02b37a6c/reconciliation/mips-before-after/baseline/algol68-runtime-O0/main.a68"
+    },
+    {
+      "bytes": 1776,
+      "path": "baseline-comparison/baseline/algol68-runtime-O0/main.a68.lst",
+      "sha256": "ab731fd1014748f1985cd13bed6d3a71c7f751f3768f6c1123a4b602338284e7",
+      "source": "/workspace/scratch/566c02b37a6c/reconciliation/mips-before-after/baseline/algol68-runtime-O0/main.a68.lst"
+    },
+    {
+      "bytes": 218793,
+      "path": "baseline-comparison/baseline/algol68-runtime-O0/program.exe",
+      "sha256": "c24d5b6b07089b55798055f0cd614aa0eea320a3c5833d02a5a144f05bd2684c",
+      "source": "/workspace/scratch/566c02b37a6c/reconciliation/mips-before-after/baseline/algol68-runtime-O0/program.exe"
+    },
+    {
+      "bytes": 3334,
+      "path": "baseline-comparison/baseline/algol68-runtime-O1/comparison.json",
+      "sha256": "519df395d90e37ddfd612db3f985e43a560b5017cbe00fdd0a9777f3cdc5214f",
+      "source": "/workspace/scratch/566c02b37a6c/reconciliation/mips-before-after/baseline/algol68-runtime-O1/comparison.json"
+    },
+    {
+      "bytes": 7061,
+      "path": "baseline-comparison/baseline/algol68-runtime-O1/int.mess",
+      "sha256": "5d093518adb86dd18ba0edb7f3819e4a9a9c869067ebf6a0f55e3ded75187831",
+      "source": "/workspace/scratch/566c02b37a6c/reconciliation/mips-before-after/baseline/algol68-runtime-O1/int.mess"
+    },
+    {
+      "bytes": 1292,
+      "path": "baseline-comparison/baseline/algol68-runtime-O1/main.a68",
+      "sha256": "f69be1fef98269c50baafc9a4a84bb8278700a67e9b82d5c33230b47bd915526",
+      "source": "/workspace/scratch/566c02b37a6c/reconciliation/mips-before-after/baseline/algol68-runtime-O1/main.a68"
+    },
+    {
+      "bytes": 1776,
+      "path": "baseline-comparison/baseline/algol68-runtime-O1/main.a68.lst",
+      "sha256": "ab731fd1014748f1985cd13bed6d3a71c7f751f3768f6c1123a4b602338284e7",
+      "source": "/workspace/scratch/566c02b37a6c/reconciliation/mips-before-after/baseline/algol68-runtime-O1/main.a68.lst"
+    },
+    {
+      "bytes": 218793,
+      "path": "baseline-comparison/baseline/algol68-runtime-O1/program.exe",
+      "sha256": "c24d5b6b07089b55798055f0cd614aa0eea320a3c5833d02a5a144f05bd2684c",
+      "source": "/workspace/scratch/566c02b37a6c/reconciliation/mips-before-after/baseline/algol68-runtime-O1/program.exe"
+    },
+    {
+      "bytes": 2563,
+      "path": "baseline-comparison/baseline/basic-hello-O0/comparison.json",
+      "sha256": "da92ec469b0dcf1f99380c85be87b5d905a8caa592dd2bd5c823b64b817f9834",
+      "source": "/workspace/scratch/566c02b37a6c/reconciliation/mips-before-after/baseline/basic-hello-O0/comparison.json"
+    },
+    {
+      "bytes": 37,
+      "path": "baseline-comparison/baseline/basic-hello-O0/main.bas",
+      "sha256": "9e07cab5d2c70273630dd3d86aede8833faa5f915b34fe6a69ca08f31b3b58cc",
+      "source": "/workspace/scratch/566c02b37a6c/reconciliation/mips-before-after/baseline/basic-hello-O0/main.bas"
+    },
+    {
+      "bytes": 99667,
+      "path": "baseline-comparison/baseline/basic-hello-O0/program.exe",
+      "sha256": "bedb2ec58e61113f5c5aa4d928deef1bd3a1fd2fb0da694534b1dfffd65ecdcd",
+      "source": "/workspace/scratch/566c02b37a6c/reconciliation/mips-before-after/baseline/basic-hello-O0/program.exe"
+    },
+    {
+      "bytes": 2561,
+      "path": "baseline-comparison/baseline/basic-hello-O1/comparison.json",
+      "sha256": "96c6d87777f6fcef1da559264cb121b2d72330a17e98edb5dd5c44220e724825",
+      "source": "/workspace/scratch/566c02b37a6c/reconciliation/mips-before-after/baseline/basic-hello-O1/comparison.json"
+    },
+    {
+      "bytes": 37,
+      "path": "baseline-comparison/baseline/basic-hello-O1/main.bas",
+      "sha256": "9e07cab5d2c70273630dd3d86aede8833faa5f915b34fe6a69ca08f31b3b58cc",
+      "source": "/workspace/scratch/566c02b37a6c/reconciliation/mips-before-after/baseline/basic-hello-O1/main.bas"
+    },
+    {
+      "bytes": 99667,
+      "path": "baseline-comparison/baseline/basic-hello-O1/program.exe",
+      "sha256": "bedb2ec58e61113f5c5aa4d928deef1bd3a1fd2fb0da694534b1dfffd65ecdcd",
+      "source": "/workspace/scratch/566c02b37a6c/reconciliation/mips-before-after/baseline/basic-hello-O1/program.exe"
+    },
+    {
+      "bytes": 2670,
+      "path": "baseline-comparison/baseline/basic-integers-O0/comparison.json",
+      "sha256": "125eff857d48b3ff4aece2e0d8dcb1a4e93dd979bfff69269d3922c76c4d3969",
+      "source": "/workspace/scratch/566c02b37a6c/reconciliation/mips-before-after/baseline/basic-integers-O0/comparison.json"
+    },
+    {
+      "bytes": 348,
+      "path": "baseline-comparison/baseline/basic-integers-O0/main.bas",
+      "sha256": "a4d5495068a34aef33ba1c1e91b12615aee816c51cb3ae7d79b36c64fee16d98",
+      "source": "/workspace/scratch/566c02b37a6c/reconciliation/mips-before-after/baseline/basic-integers-O0/main.bas"
+    },
+    {
+      "bytes": 102475,
+      "path": "baseline-comparison/baseline/basic-integers-O0/program.exe",
+      "sha256": "eb60182d3bf59967cc09256886bc5d118b946185ba962dfc2d613951dbc025b0",
+      "source": "/workspace/scratch/566c02b37a6c/reconciliation/mips-before-after/baseline/basic-integers-O0/program.exe"
+    },
+    {
+      "bytes": 2671,
+      "path": "baseline-comparison/baseline/basic-integers-O1/comparison.json",
+      "sha256": "fb669d3520374bdce33aa564dae512d1b5fb6b2512a107b4fcfd636a91548144",
+      "source": "/workspace/scratch/566c02b37a6c/reconciliation/mips-before-after/baseline/basic-integers-O1/comparison.json"
+    },
+    {
+      "bytes": 348,
+      "path": "baseline-comparison/baseline/basic-integers-O1/main.bas",
+      "sha256": "a4d5495068a34aef33ba1c1e91b12615aee816c51cb3ae7d79b36c64fee16d98",
+      "source": "/workspace/scratch/566c02b37a6c/reconciliation/mips-before-after/baseline/basic-integers-O1/main.bas"
+    },
+    {
+      "bytes": 102475,
+      "path": "baseline-comparison/baseline/basic-integers-O1/program.exe",
+      "sha256": "eb60182d3bf59967cc09256886bc5d118b946185ba962dfc2d613951dbc025b0",
+      "source": "/workspace/scratch/566c02b37a6c/reconciliation/mips-before-after/baseline/basic-integers-O1/program.exe"
+    },
+    {
+      "bytes": 6500,
+      "path": "baseline-comparison/baseline/fortran-hello-O0/comparison.json",
+      "sha256": "941f9d07434f1b3296ffd9fbe71b9ff8015064f0121ecd5f1f498b95d6a21b78",
+      "source": "/workspace/scratch/566c02b37a6c/reconciliation/mips-before-after/baseline/fortran-hello-O0/comparison.json"
+    },
+    {
+      "bytes": 72,
+      "path": "baseline-comparison/baseline/fortran-hello-O0/main.f",
+      "sha256": "c08fecf5dfd0d8b62464426db23690b1d34ec79ce1eda397d9add3de15d0a5e9",
+      "source": "/workspace/scratch/566c02b37a6c/reconciliation/mips-before-after/baseline/fortran-hello-O0/main.f"
+    },
+    {
+      "bytes": 178147,
+      "path": "baseline-comparison/baseline/fortran-hello-O0/program.exe",
+      "sha256": "ab48908a74a84e0cb353e6313e537d5acc9a08efdcc3ae2ecf5a4dae2ae5ab46",
+      "source": "/workspace/scratch/566c02b37a6c/reconciliation/mips-before-after/baseline/fortran-hello-O0/program.exe"
+    },
+    {
+      "bytes": 6501,
+      "path": "baseline-comparison/baseline/fortran-hello-O1/comparison.json",
+      "sha256": "887a3b6de023117677faa4af181cc54f9a838c4a24f42bb55a4ba34222d03758",
+      "source": "/workspace/scratch/566c02b37a6c/reconciliation/mips-before-after/baseline/fortran-hello-O1/comparison.json"
+    },
+    {
+      "bytes": 72,
+      "path": "baseline-comparison/baseline/fortran-hello-O1/main.f",
+      "sha256": "c08fecf5dfd0d8b62464426db23690b1d34ec79ce1eda397d9add3de15d0a5e9",
+      "source": "/workspace/scratch/566c02b37a6c/reconciliation/mips-before-after/baseline/fortran-hello-O1/main.f"
+    },
+    {
+      "bytes": 178147,
+      "path": "baseline-comparison/baseline/fortran-hello-O1/program.exe",
+      "sha256": "ab48908a74a84e0cb353e6313e537d5acc9a08efdcc3ae2ecf5a4dae2ae5ab46",
+      "source": "/workspace/scratch/566c02b37a6c/reconciliation/mips-before-after/baseline/fortran-hello-O1/program.exe"
+    },
+    {
+      "bytes": 10402,
+      "path": "baseline-comparison/baseline/fortran-integers-O0/comparison.json",
+      "sha256": "fb49738f153f9936550878d3d8dd7ba294561ecae323aedcbe72d1137830db35",
+      "source": "/workspace/scratch/566c02b37a6c/reconciliation/mips-before-after/baseline/fortran-integers-O0/comparison.json"
+    },
+    {
+      "bytes": 281,
+      "path": "baseline-comparison/baseline/fortran-integers-O0/main.f",
+      "sha256": "d5a293dbd64781bd7f15e60006819c8ab5fe0953ff31a40856e063d28fbc50ed",
+      "source": "/workspace/scratch/566c02b37a6c/reconciliation/mips-before-after/baseline/fortran-integers-O0/main.f"
+    },
+    {
+      "bytes": 179489,
+      "path": "baseline-comparison/baseline/fortran-integers-O0/program.exe",
+      "sha256": "51dbb8ea2ba546617bbbf18f7e79666eb2a3b03005171af490f2d2ea270f1146",
+      "source": "/workspace/scratch/566c02b37a6c/reconciliation/mips-before-after/baseline/fortran-integers-O0/program.exe"
+    },
+    {
+      "bytes": 89,
+      "path": "baseline-comparison/baseline/fortran-integers-O0/square.f",
+      "sha256": "9ac99d5e914c67572955550fef7abba34984c190902b157970ec80ac13927a13",
+      "source": "/workspace/scratch/566c02b37a6c/reconciliation/mips-before-after/baseline/fortran-integers-O0/square.f"
+    },
+    {
+      "bytes": 27,
+      "path": "baseline-comparison/baseline/fortran-integers-O0/values.inc",
+      "sha256": "88875bdb670692f8e4e3f4a6a0552d6327c97c511eaee2c9dd8ae69608321c73",
+      "source": "/workspace/scratch/566c02b37a6c/reconciliation/mips-before-after/baseline/fortran-integers-O0/values.inc"
+    },
+    {
+      "bytes": 10402,
+      "path": "baseline-comparison/baseline/fortran-integers-O1/comparison.json",
+      "sha256": "103bc3116524d84f419b43909af460223b380a166ac66e29a566d371e9c132c0",
+      "source": "/workspace/scratch/566c02b37a6c/reconciliation/mips-before-after/baseline/fortran-integers-O1/comparison.json"
+    },
+    {
+      "bytes": 281,
+      "path": "baseline-comparison/baseline/fortran-integers-O1/main.f",
+      "sha256": "d5a293dbd64781bd7f15e60006819c8ab5fe0953ff31a40856e063d28fbc50ed",
+      "source": "/workspace/scratch/566c02b37a6c/reconciliation/mips-before-after/baseline/fortran-integers-O1/main.f"
+    },
+    {
+      "bytes": 179489,
+      "path": "baseline-comparison/baseline/fortran-integers-O1/program.exe",
+      "sha256": "51dbb8ea2ba546617bbbf18f7e79666eb2a3b03005171af490f2d2ea270f1146",
+      "source": "/workspace/scratch/566c02b37a6c/reconciliation/mips-before-after/baseline/fortran-integers-O1/program.exe"
+    },
+    {
+      "bytes": 89,
+      "path": "baseline-comparison/baseline/fortran-integers-O1/square.f",
+      "sha256": "9ac99d5e914c67572955550fef7abba34984c190902b157970ec80ac13927a13",
+      "source": "/workspace/scratch/566c02b37a6c/reconciliation/mips-before-after/baseline/fortran-integers-O1/square.f"
+    },
+    {
+      "bytes": 27,
+      "path": "baseline-comparison/baseline/fortran-integers-O1/values.inc",
+      "sha256": "88875bdb670692f8e4e3f4a6a0552d6327c97c511eaee2c9dd8ae69608321c73",
+      "source": "/workspace/scratch/566c02b37a6c/reconciliation/mips-before-after/baseline/fortran-integers-O1/values.inc"
+    },
+    {
+      "bytes": 2488,
+      "path": "baseline-comparison/baseline/hello-O0/comparison.json",
+      "sha256": "6d2a5b6c44559ed6da00b34f8b46f25d63bf7eed83bf5050dddfd62d47e3974d",
+      "source": "/workspace/scratch/566c02b37a6c/reconciliation/mips-before-after/baseline/hello-O0/comparison.json"
+    },
+    {
+      "bytes": 81,
+      "path": "baseline-comparison/baseline/hello-O0/main.c",
+      "sha256": "bb11109424fef6bd970b3e0561be71ecdf1e2eae32b22b20c3b908ec0dc13efa",
+      "source": "/workspace/scratch/566c02b37a6c/reconciliation/mips-before-after/baseline/hello-O0/main.c"
+    },
+    {
+      "bytes": 13860,
+      "path": "baseline-comparison/baseline/hello-O0/program.exe",
+      "sha256": "2d964f96fff60201eb3421070306f2a892aa5de004690cd32b18d415a69bac12",
+      "source": "/workspace/scratch/566c02b37a6c/reconciliation/mips-before-after/baseline/hello-O0/program.exe"
+    },
+    {
+      "bytes": 2485,
+      "path": "baseline-comparison/baseline/hello-O1/comparison.json",
+      "sha256": "dac2539e295f566de0f7abecd60c40c7cb64dfe52ee83f628ab6fe20659fa9ad",
+      "source": "/workspace/scratch/566c02b37a6c/reconciliation/mips-before-after/baseline/hello-O1/comparison.json"
+    },
+    {
+      "bytes": 81,
+      "path": "baseline-comparison/baseline/hello-O1/main.c",
+      "sha256": "bb11109424fef6bd970b3e0561be71ecdf1e2eae32b22b20c3b908ec0dc13efa",
+      "source": "/workspace/scratch/566c02b37a6c/reconciliation/mips-before-after/baseline/hello-O1/main.c"
+    },
+    {
+      "bytes": 13860,
+      "path": "baseline-comparison/baseline/hello-O1/program.exe",
+      "sha256": "2d964f96fff60201eb3421070306f2a892aa5de004690cd32b18d415a69bac12",
+      "source": "/workspace/scratch/566c02b37a6c/reconciliation/mips-before-after/baseline/hello-O1/program.exe"
+    },
+    {
+      "bytes": 2649,
+      "path": "baseline-comparison/baseline/integers-O0/comparison.json",
+      "sha256": "f5c2112fc282ce5b37902bccb12a4408acd0e027e9b1563f53a1dc3095781974",
+      "source": "/workspace/scratch/566c02b37a6c/reconciliation/mips-before-after/baseline/integers-O0/comparison.json"
+    },
+    {
+      "bytes": 578,
+      "path": "baseline-comparison/baseline/integers-O0/main.c",
+      "sha256": "f86acea18ad279e37a2bf51b83f850f026784dfcfc2b7b1fa9cb836ab15afe00",
+      "source": "/workspace/scratch/566c02b37a6c/reconciliation/mips-before-after/baseline/integers-O0/main.c"
+    },
+    {
+      "bytes": 67281,
+      "path": "baseline-comparison/baseline/integers-O0/program.exe",
+      "sha256": "615f74853c455888671148517a63401e1a25bdef28272829c9974bc02763b207",
+      "source": "/workspace/scratch/566c02b37a6c/reconciliation/mips-before-after/baseline/integers-O0/program.exe"
+    },
+    {
+      "bytes": 2649,
+      "path": "baseline-comparison/baseline/integers-O1/comparison.json",
+      "sha256": "32f162cebe78ec19c231a739f56f35b75d22c841ec94bd5c64a9d4b05d33f685",
+      "source": "/workspace/scratch/566c02b37a6c/reconciliation/mips-before-after/baseline/integers-O1/comparison.json"
+    },
+    {
+      "bytes": 578,
+      "path": "baseline-comparison/baseline/integers-O1/main.c",
+      "sha256": "f86acea18ad279e37a2bf51b83f850f026784dfcfc2b7b1fa9cb836ab15afe00",
+      "source": "/workspace/scratch/566c02b37a6c/reconciliation/mips-before-after/baseline/integers-O1/main.c"
+    },
+    {
+      "bytes": 67281,
+      "path": "baseline-comparison/baseline/integers-O1/program.exe",
+      "sha256": "615f74853c455888671148517a63401e1a25bdef28272829c9974bc02763b207",
+      "source": "/workspace/scratch/566c02b37a6c/reconciliation/mips-before-after/baseline/integers-O1/program.exe"
+    },
+    {
+      "bytes": 2600,
+      "path": "baseline-comparison/baseline/modula2-hello-O0/comparison.json",
+      "sha256": "60941828a342a1a881fcec1d05bad7571f7fc617de7b94438723f57bfc787fa4",
+      "source": "/workspace/scratch/566c02b37a6c/reconciliation/mips-before-after/baseline/modula2-hello-O0/comparison.json"
+    },
+    {
+      "bytes": 119,
+      "path": "baseline-comparison/baseline/modula2-hello-O0/main.mod",
+      "sha256": "b77deb4d6dd3afea10ffb23834a909a64207c5632ac9d25b8f4eab6c301e2691",
+      "source": "/workspace/scratch/566c02b37a6c/reconciliation/mips-before-after/baseline/modula2-hello-O0/main.mod"
+    },
+    {
+      "bytes": 63820,
+      "path": "baseline-comparison/baseline/modula2-hello-O0/program.exe",
+      "sha256": "64996e4d173f7bf527117a59ef887af5e818f60bbd7e4991eaaba18fa9cc160d",
+      "source": "/workspace/scratch/566c02b37a6c/reconciliation/mips-before-after/baseline/modula2-hello-O0/program.exe"
+    },
+    {
+      "bytes": 2601,
+      "path": "baseline-comparison/baseline/modula2-hello-O1/comparison.json",
+      "sha256": "205522637d82a5ce1049422b9a6203ccf681372837bd0985e8f9e9b5c42afb92",
+      "source": "/workspace/scratch/566c02b37a6c/reconciliation/mips-before-after/baseline/modula2-hello-O1/comparison.json"
+    },
+    {
+      "bytes": 119,
+      "path": "baseline-comparison/baseline/modula2-hello-O1/main.mod",
+      "sha256": "b77deb4d6dd3afea10ffb23834a909a64207c5632ac9d25b8f4eab6c301e2691",
+      "source": "/workspace/scratch/566c02b37a6c/reconciliation/mips-before-after/baseline/modula2-hello-O1/main.mod"
+    },
+    {
+      "bytes": 63820,
+      "path": "baseline-comparison/baseline/modula2-hello-O1/program.exe",
+      "sha256": "64996e4d173f7bf527117a59ef887af5e818f60bbd7e4991eaaba18fa9cc160d",
+      "source": "/workspace/scratch/566c02b37a6c/reconciliation/mips-before-after/baseline/modula2-hello-O1/program.exe"
+    },
+    {
+      "bytes": 2818,
+      "path": "baseline-comparison/baseline/modula2-integers-O0/comparison.json",
+      "sha256": "552dba8a5bd75afe00f8065f6ce89e1b6d7cc930cdf15f6507ac33242479f998",
+      "source": "/workspace/scratch/566c02b37a6c/reconciliation/mips-before-after/baseline/modula2-integers-O0/comparison.json"
+    },
+    {
+      "bytes": 612,
+      "path": "baseline-comparison/baseline/modula2-integers-O0/main.mod",
+      "sha256": "12e074cb6001fdf88838f17bbd29c9559b734ef75605229073d7afacf99a5211",
+      "source": "/workspace/scratch/566c02b37a6c/reconciliation/mips-before-after/baseline/modula2-integers-O0/main.mod"
+    },
+    {
+      "bytes": 64993,
+      "path": "baseline-comparison/baseline/modula2-integers-O0/program.exe",
+      "sha256": "26c438f78afd1c297632eb0eadc3c48e3305af9c410297b4208736e839f4859b",
+      "source": "/workspace/scratch/566c02b37a6c/reconciliation/mips-before-after/baseline/modula2-integers-O0/program.exe"
+    },
+    {
+      "bytes": 2817,
+      "path": "baseline-comparison/baseline/modula2-integers-O1/comparison.json",
+      "sha256": "3d5cf13dfbf47172d30547c17e0154db9d20cb2612410104fd409db39c3df8ee",
+      "source": "/workspace/scratch/566c02b37a6c/reconciliation/mips-before-after/baseline/modula2-integers-O1/comparison.json"
+    },
+    {
+      "bytes": 612,
+      "path": "baseline-comparison/baseline/modula2-integers-O1/main.mod",
+      "sha256": "12e074cb6001fdf88838f17bbd29c9559b734ef75605229073d7afacf99a5211",
+      "source": "/workspace/scratch/566c02b37a6c/reconciliation/mips-before-after/baseline/modula2-integers-O1/main.mod"
+    },
+    {
+      "bytes": 64993,
+      "path": "baseline-comparison/baseline/modula2-integers-O1/program.exe",
+      "sha256": "26c438f78afd1c297632eb0eadc3c48e3305af9c410297b4208736e839f4859b",
+      "source": "/workspace/scratch/566c02b37a6c/reconciliation/mips-before-after/baseline/modula2-integers-O1/program.exe"
+    },
+    {
+      "bytes": 2532,
+      "path": "baseline-comparison/baseline/occam-channels-O0/comparison.json",
+      "sha256": "3cbeaa137384fe2da912e9f4f7d70bbcb5bed10432589459ecb11c3bd451aa8d",
+      "source": "/workspace/scratch/566c02b37a6c/reconciliation/mips-before-after/baseline/occam-channels-O0/comparison.json"
+    },
+    {
+      "bytes": 995,
+      "path": "baseline-comparison/baseline/occam-channels-O0/main.ocm",
+      "sha256": "7ee8746c0650380d1e05b06776224e95ef0d614968b7f569778f902c9918117a",
+      "source": "/workspace/scratch/566c02b37a6c/reconciliation/mips-before-after/baseline/occam-channels-O0/main.ocm"
+    },
+    {
+      "bytes": 101979,
+      "path": "baseline-comparison/baseline/occam-channels-O0/program.exe",
+      "sha256": "f55bcf31fc0c556f7eef12d2a42d7b0daa0b8e5d876f41f842f0991ad0cb6e01",
+      "source": "/workspace/scratch/566c02b37a6c/reconciliation/mips-before-after/baseline/occam-channels-O0/program.exe"
+    },
+    {
+      "bytes": 2533,
+      "path": "baseline-comparison/baseline/occam-channels-O1/comparison.json",
+      "sha256": "48ce6e32bb48eabf61c7a46a783c4762641acdc2701264f7d9a52495f95fe590",
+      "source": "/workspace/scratch/566c02b37a6c/reconciliation/mips-before-after/baseline/occam-channels-O1/comparison.json"
+    },
+    {
+      "bytes": 995,
+      "path": "baseline-comparison/baseline/occam-channels-O1/main.ocm",
+      "sha256": "7ee8746c0650380d1e05b06776224e95ef0d614968b7f569778f902c9918117a",
+      "source": "/workspace/scratch/566c02b37a6c/reconciliation/mips-before-after/baseline/occam-channels-O1/main.ocm"
+    },
+    {
+      "bytes": 101979,
+      "path": "baseline-comparison/baseline/occam-channels-O1/program.exe",
+      "sha256": "f55bcf31fc0c556f7eef12d2a42d7b0daa0b8e5d876f41f842f0991ad0cb6e01",
+      "source": "/workspace/scratch/566c02b37a6c/reconciliation/mips-before-after/baseline/occam-channels-O1/program.exe"
+    },
+    {
+      "bytes": 2442,
+      "path": "baseline-comparison/baseline/occam-hello-O0/comparison.json",
+      "sha256": "228ac17168317403c35d2c5d7ac3523b332dd88f9b1f858fd18ba7fcbd12c28a",
+      "source": "/workspace/scratch/566c02b37a6c/reconciliation/mips-before-after/baseline/occam-hello-O0/comparison.json"
+    },
+    {
+      "bytes": 29,
+      "path": "baseline-comparison/baseline/occam-hello-O0/main.ocm",
+      "sha256": "df971afbad5dbe74116512ca201406a038dca3a1d2d27ee41b71eddac0a07be7",
+      "source": "/workspace/scratch/566c02b37a6c/reconciliation/mips-before-after/baseline/occam-hello-O0/main.ocm"
+    },
+    {
+      "bytes": 87138,
+      "path": "baseline-comparison/baseline/occam-hello-O0/program.exe",
+      "sha256": "af701182a63a639d3e8d18a30f47722b2ea0db0d850108f8b841d28ccc5b461f",
+      "source": "/workspace/scratch/566c02b37a6c/reconciliation/mips-before-after/baseline/occam-hello-O0/program.exe"
+    },
+    {
+      "bytes": 2442,
+      "path": "baseline-comparison/baseline/occam-hello-O1/comparison.json",
+      "sha256": "39dd378838741760891526da6ab549f806af8426956a331e3ff9ae9ed2872652",
+      "source": "/workspace/scratch/566c02b37a6c/reconciliation/mips-before-after/baseline/occam-hello-O1/comparison.json"
+    },
+    {
+      "bytes": 29,
+      "path": "baseline-comparison/baseline/occam-hello-O1/main.ocm",
+      "sha256": "df971afbad5dbe74116512ca201406a038dca3a1d2d27ee41b71eddac0a07be7",
+      "source": "/workspace/scratch/566c02b37a6c/reconciliation/mips-before-after/baseline/occam-hello-O1/main.ocm"
+    },
+    {
+      "bytes": 87138,
+      "path": "baseline-comparison/baseline/occam-hello-O1/program.exe",
+      "sha256": "af701182a63a639d3e8d18a30f47722b2ea0db0d850108f8b841d28ccc5b461f",
+      "source": "/workspace/scratch/566c02b37a6c/reconciliation/mips-before-after/baseline/occam-hello-O1/program.exe"
+    },
+    {
+      "bytes": 2574,
+      "path": "baseline-comparison/baseline/pascal-hello-O0/comparison.json",
+      "sha256": "4a2069760967f302c71c9e93a45d395b251e264250717c2277a65ec54828638f",
+      "source": "/workspace/scratch/566c02b37a6c/reconciliation/mips-before-after/baseline/pascal-hello-O0/comparison.json"
+    },
+    {
+      "bytes": 67,
+      "path": "baseline-comparison/baseline/pascal-hello-O0/main.p",
+      "sha256": "2f17aac4ec9b6accc50b45d8ef624fca34f715327da62647180df5c188c87b8e",
+      "source": "/workspace/scratch/566c02b37a6c/reconciliation/mips-before-after/baseline/pascal-hello-O0/main.p"
+    },
+    {
+      "bytes": 12241,
+      "path": "baseline-comparison/baseline/pascal-hello-O0/program.exe",
+      "sha256": "01c2f69914bd241a637ba484c50ef52c3025a0b199a0b3640cb2cf8eaa46ccd8",
+      "source": "/workspace/scratch/566c02b37a6c/reconciliation/mips-before-after/baseline/pascal-hello-O0/program.exe"
+    },
+    {
+      "bytes": 2574,
+      "path": "baseline-comparison/baseline/pascal-hello-O1/comparison.json",
+      "sha256": "51cc36376c3adb165d03e30c969f869e71a75097095ceb4e64ce9e9be3138252",
+      "source": "/workspace/scratch/566c02b37a6c/reconciliation/mips-before-after/baseline/pascal-hello-O1/comparison.json"
+    },
+    {
+      "bytes": 67,
+      "path": "baseline-comparison/baseline/pascal-hello-O1/main.p",
+      "sha256": "2f17aac4ec9b6accc50b45d8ef624fca34f715327da62647180df5c188c87b8e",
+      "source": "/workspace/scratch/566c02b37a6c/reconciliation/mips-before-after/baseline/pascal-hello-O1/main.p"
+    },
+    {
+      "bytes": 12241,
+      "path": "baseline-comparison/baseline/pascal-hello-O1/program.exe",
+      "sha256": "01c2f69914bd241a637ba484c50ef52c3025a0b199a0b3640cb2cf8eaa46ccd8",
+      "source": "/workspace/scratch/566c02b37a6c/reconciliation/mips-before-after/baseline/pascal-hello-O1/program.exe"
+    },
+    {
+      "bytes": 2664,
+      "path": "baseline-comparison/baseline/pascal-integers-O0/comparison.json",
+      "sha256": "466d0d8f9b316ca5ca630cd9a07071e331baaa92a22ae0cc3c91baaca7aff4bb",
+      "source": "/workspace/scratch/566c02b37a6c/reconciliation/mips-before-after/baseline/pascal-integers-O0/comparison.json"
+    },
+    {
+      "bytes": 515,
+      "path": "baseline-comparison/baseline/pascal-integers-O0/main.p",
+      "sha256": "6ed983f2532734f9c45cb652e91cbbd02d80abf7ade5a15c9508c527a2c70f96",
+      "source": "/workspace/scratch/566c02b37a6c/reconciliation/mips-before-after/baseline/pascal-integers-O0/main.p"
+    },
+    {
+      "bytes": 15020,
+      "path": "baseline-comparison/baseline/pascal-integers-O0/program.exe",
+      "sha256": "470e28c9892135782ea239ac1359fdf2339c395f7d76782c78b5b43d68e58ec0",
+      "source": "/workspace/scratch/566c02b37a6c/reconciliation/mips-before-after/baseline/pascal-integers-O0/program.exe"
+    },
+    {
+      "bytes": 2662,
+      "path": "baseline-comparison/baseline/pascal-integers-O1/comparison.json",
+      "sha256": "b7e91ba4c4dc9cc1be49487e3d6b4960f0b9bf76838c7c3543e67e264c2356d9",
+      "source": "/workspace/scratch/566c02b37a6c/reconciliation/mips-before-after/baseline/pascal-integers-O1/comparison.json"
+    },
+    {
+      "bytes": 515,
+      "path": "baseline-comparison/baseline/pascal-integers-O1/main.p",
+      "sha256": "6ed983f2532734f9c45cb652e91cbbd02d80abf7ade5a15c9508c527a2c70f96",
+      "source": "/workspace/scratch/566c02b37a6c/reconciliation/mips-before-after/baseline/pascal-integers-O1/main.p"
+    },
+    {
+      "bytes": 15020,
+      "path": "baseline-comparison/baseline/pascal-integers-O1/program.exe",
+      "sha256": "470e28c9892135782ea239ac1359fdf2339c395f7d76782c78b5b43d68e58ec0",
+      "source": "/workspace/scratch/566c02b37a6c/reconciliation/mips-before-after/baseline/pascal-integers-O1/program.exe"
+    },
+    {
+      "bytes": 28863,
+      "path": "baseline-comparison/cases.json",
+      "sha256": "71454f37d917242b167316771bf4ca33ad14e4b6a052ec438c87ed1509c9f8b1",
+      "source": "/workspace/scratch/566c02b37a6c/reconciliation/mips-before-after/cases.json"
+    },
+    {
+      "bytes": 602038,
+      "path": "baseline-comparison/current-build-receipt.json",
+      "sha256": "53bcd3a172f95df84dbb020cad4edc3e5eb4f4e5128afca15af7afb30937d460",
+      "source": "/workspace/scratch/566c02b37a6c/reconciliation/mips-before-after/current-build-receipt.json"
+    },
+    {
+      "bytes": 39547,
+      "path": "baseline-comparison/current-manifest.json",
+      "sha256": "19491c87614ab2a7fecd7ba43b8d71edcd0bff08d75c32cfb7620b360ed991c5",
+      "source": "/workspace/scratch/566c02b37a6c/reconciliation/mips-before-after/current-manifest.json"
+    },
+    {
+      "bytes": 37547,
+      "path": "baseline-comparison/current-staging-inventory.json",
+      "sha256": "1d19e7a3aba815b6f35f96a5b2d12c203a0b398f0bf77e8244c1cc5b2cdd7fea",
+      "source": "/workspace/scratch/566c02b37a6c/reconciliation/mips-before-after/current-staging-inventory.json"
+    },
+    {
+      "bytes": 130391,
+      "path": "baseline-comparison/qualification.json",
+      "sha256": "5510555b0ef7c0d290005c3ccba187b43c8b13de314f60b5905db377e69c8c85",
+      "source": "/workspace/scratch/566c02b37a6c/reconciliation/mips-before-after/qualification.json"
+    },
+    {
+      "bytes": 130,
+      "path": "builder-unit-tests/after.log",
+      "sha256": "e09dcca60268267f4da6a684d8625b072df8e3a9a2a8346ac784391f3cac34bd",
+      "source": "/workspace/scratch/566c02b37a6c/native-selection-after.log"
+    },
+    {
+      "bytes": 5369,
+      "path": "builder-unit-tests/before.log",
+      "sha256": "6311ad6d9b2166a20897932506fddc5e3ddb5393fadae326406ea9ece1d3facd",
+      "source": "/workspace/scratch/566c02b37a6c/native-selection-before.log"
+    },
+    {
+      "bytes": 927453,
+      "path": "canonical-build/build.log",
+      "sha256": "2663cdb566fb52eeb9c63b697f788f2a7247284464b5e986173b526889d8779c",
+      "source": "/workspace/scratch/566c02b37a6c/ack/.obj/mips-wasm-build.log"
+    },
+    {
+      "bytes": 4322,
+      "path": "generator/baseline/generator.lua",
+      "sha256": "f756cba86f534450ee0f9f1b15138c94ddf455bba36520346ede8c31adf63fcc",
+      "source": "/workspace/scratch/566c02b37a6c/mips-repro-baseline/generator.lua"
+    },
+    {
+      "bytes": 7787,
+      "path": "generator/baseline/mips32/ascending/definitions.y",
+      "sha256": "c65259514099169e768a59c4699d4d33382dc9ae145b287e1982a3678d4983f1",
+      "source": "/workspace/scratch/566c02b37a6c/mips-repro-baseline/mips32/ascending/definitions.y"
+    },
+    {
+      "bytes": 24268,
+      "path": "generator/baseline/mips32/ascending/rules.y",
+      "sha256": "91d1612ca66ac698da802ba3c6ef57df04cbc4c585555fa776fe219474d99aa2",
+      "source": "/workspace/scratch/566c02b37a6c/mips-repro-baseline/mips32/ascending/rules.y"
+    },
+    {
+      "bytes": 2180,
+      "path": "generator/baseline/mips32/ascending/stderr.log",
+      "sha256": "581187a1dcd03b379ed51d706e8fec93213de137f7b6f858731a738724dfc8fe",
+      "source": "/workspace/scratch/566c02b37a6c/mips-repro-baseline/mips32/ascending/stderr.log"
+    },
+    {
+      "bytes": 0,
+      "path": "generator/baseline/mips32/ascending/stdout.log",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "source": "/workspace/scratch/566c02b37a6c/mips-repro-baseline/mips32/ascending/stdout.log"
+    },
+    {
+      "bytes": 5135,
+      "path": "generator/baseline/mips32/ascending/tokens.y",
+      "sha256": "1bd643b6109f94c2716f3e129a98191599f731d47d8946c33db49544ff9ee924",
+      "source": "/workspace/scratch/566c02b37a6c/mips-repro-baseline/mips32/ascending/tokens.y"
+    },
+    {
+      "bytes": 7787,
+      "path": "generator/baseline/mips32/descending/definitions.y",
+      "sha256": "fe4b1d78a406d5b87309f758d60fa0f4d43802b9fd0f1306faff4d392b3cdfba",
+      "source": "/workspace/scratch/566c02b37a6c/mips-repro-baseline/mips32/descending/definitions.y"
+    },
+    {
+      "bytes": 24268,
+      "path": "generator/baseline/mips32/descending/rules.y",
+      "sha256": "91d1612ca66ac698da802ba3c6ef57df04cbc4c585555fa776fe219474d99aa2",
+      "source": "/workspace/scratch/566c02b37a6c/mips-repro-baseline/mips32/descending/rules.y"
+    },
+    {
+      "bytes": 2180,
+      "path": "generator/baseline/mips32/descending/stderr.log",
+      "sha256": "5e8260f3719487c9cb12a8baf81a381706dd9a670534233020e78174df3cf8f4",
+      "source": "/workspace/scratch/566c02b37a6c/mips-repro-baseline/mips32/descending/stderr.log"
+    },
+    {
+      "bytes": 0,
+      "path": "generator/baseline/mips32/descending/stdout.log",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "source": "/workspace/scratch/566c02b37a6c/mips-repro-baseline/mips32/descending/stdout.log"
+    },
+    {
+      "bytes": 5135,
+      "path": "generator/baseline/mips32/descending/tokens.y",
+      "sha256": "3b3b27af82d7a9dd50be6ad928b71ac0f8f67a184920962cbde9bdc269495f20",
+      "source": "/workspace/scratch/566c02b37a6c/mips-repro-baseline/mips32/descending/tokens.y"
+    },
+    {
+      "bytes": 15566,
+      "path": "generator/baseline/mips32/instructions.dat",
+      "sha256": "01cd6b2df0babe6533cd281fa7310f08250f60358b08433b5f7a97d3faa2e81e",
+      "source": "/workspace/scratch/566c02b37a6c/mips-repro-baseline/mips32/instructions.dat"
+    },
+    {
+      "bytes": 7787,
+      "path": "generator/baseline/mips32/native-1/definitions.y",
+      "sha256": "b0bbe6e076288d73886c2faafdea8c6f1670a36645fa5190a9ba5253d4b72f4e",
+      "source": "/workspace/scratch/566c02b37a6c/mips-repro-baseline/mips32/native-1/definitions.y"
+    },
+    {
+      "bytes": 24268,
+      "path": "generator/baseline/mips32/native-1/rules.y",
+      "sha256": "91d1612ca66ac698da802ba3c6ef57df04cbc4c585555fa776fe219474d99aa2",
+      "source": "/workspace/scratch/566c02b37a6c/mips-repro-baseline/mips32/native-1/rules.y"
+    },
+    {
+      "bytes": 0,
+      "path": "generator/baseline/mips32/native-1/stderr.log",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "source": "/workspace/scratch/566c02b37a6c/mips-repro-baseline/mips32/native-1/stderr.log"
+    },
+    {
+      "bytes": 0,
+      "path": "generator/baseline/mips32/native-1/stdout.log",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "source": "/workspace/scratch/566c02b37a6c/mips-repro-baseline/mips32/native-1/stdout.log"
+    },
+    {
+      "bytes": 5135,
+      "path": "generator/baseline/mips32/native-1/tokens.y",
+      "sha256": "e864931a2ebc0e3db413bb1866afd81afede938b2c4835d1b7004e4e9dd3cd0b",
+      "source": "/workspace/scratch/566c02b37a6c/mips-repro-baseline/mips32/native-1/tokens.y"
+    },
+    {
+      "bytes": 7787,
+      "path": "generator/baseline/mips32/native-2/definitions.y",
+      "sha256": "2d47c6aca8e060503c3ac002bda86f9c2f60d72a5e82e71b469c7400c4a93474",
+      "source": "/workspace/scratch/566c02b37a6c/mips-repro-baseline/mips32/native-2/definitions.y"
+    },
+    {
+      "bytes": 24268,
+      "path": "generator/baseline/mips32/native-2/rules.y",
+      "sha256": "91d1612ca66ac698da802ba3c6ef57df04cbc4c585555fa776fe219474d99aa2",
+      "source": "/workspace/scratch/566c02b37a6c/mips-repro-baseline/mips32/native-2/rules.y"
+    },
+    {
+      "bytes": 0,
+      "path": "generator/baseline/mips32/native-2/stderr.log",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "source": "/workspace/scratch/566c02b37a6c/mips-repro-baseline/mips32/native-2/stderr.log"
+    },
+    {
+      "bytes": 0,
+      "path": "generator/baseline/mips32/native-2/stdout.log",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "source": "/workspace/scratch/566c02b37a6c/mips-repro-baseline/mips32/native-2/stdout.log"
+    },
+    {
+      "bytes": 5135,
+      "path": "generator/baseline/mips32/native-2/tokens.y",
+      "sha256": "a8f3052ec5542bde3fd282ce1b0abcdfce6714befbd1fa714e21187785b3e180",
+      "source": "/workspace/scratch/566c02b37a6c/mips-repro-baseline/mips32/native-2/tokens.y"
+    },
+    {
+      "bytes": 7787,
+      "path": "generator/baseline/mips32/native-3/definitions.y",
+      "sha256": "f5a0b84413334e4f160217a8911aaa45c1cf8c7dda136296dbe099d6a44edf50",
+      "source": "/workspace/scratch/566c02b37a6c/mips-repro-baseline/mips32/native-3/definitions.y"
+    },
+    {
+      "bytes": 24268,
+      "path": "generator/baseline/mips32/native-3/rules.y",
+      "sha256": "91d1612ca66ac698da802ba3c6ef57df04cbc4c585555fa776fe219474d99aa2",
+      "source": "/workspace/scratch/566c02b37a6c/mips-repro-baseline/mips32/native-3/rules.y"
+    },
+    {
+      "bytes": 0,
+      "path": "generator/baseline/mips32/native-3/stderr.log",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "source": "/workspace/scratch/566c02b37a6c/mips-repro-baseline/mips32/native-3/stderr.log"
+    },
+    {
+      "bytes": 0,
+      "path": "generator/baseline/mips32/native-3/stdout.log",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "source": "/workspace/scratch/566c02b37a6c/mips-repro-baseline/mips32/native-3/stdout.log"
+    },
+    {
+      "bytes": 5135,
+      "path": "generator/baseline/mips32/native-3/tokens.y",
+      "sha256": "46025e245be2c18ff9e72d91c98858c32f3c035ef7725fb61e5d54583a73d29f",
+      "source": "/workspace/scratch/566c02b37a6c/mips-repro-baseline/mips32/native-3/tokens.y"
+    },
+    {
+      "bytes": 7787,
+      "path": "generator/baseline/mips32/rotated/definitions.y",
+      "sha256": "236134884704adf08519ceb8c704b1a1d534f915ee8374330f01463b60a286cd",
+      "source": "/workspace/scratch/566c02b37a6c/mips-repro-baseline/mips32/rotated/definitions.y"
+    },
+    {
+      "bytes": 24268,
+      "path": "generator/baseline/mips32/rotated/rules.y",
+      "sha256": "91d1612ca66ac698da802ba3c6ef57df04cbc4c585555fa776fe219474d99aa2",
+      "source": "/workspace/scratch/566c02b37a6c/mips-repro-baseline/mips32/rotated/rules.y"
+    },
+    {
+      "bytes": 2180,
+      "path": "generator/baseline/mips32/rotated/stderr.log",
+      "sha256": "4b292b7c46b32f5337d5516cd49c5dbfece240e0919107584192492e44ec3cf1",
+      "source": "/workspace/scratch/566c02b37a6c/mips-repro-baseline/mips32/rotated/stderr.log"
+    },
+    {
+      "bytes": 0,
+      "path": "generator/baseline/mips32/rotated/stdout.log",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "source": "/workspace/scratch/566c02b37a6c/mips-repro-baseline/mips32/rotated/stdout.log"
+    },
+    {
+      "bytes": 5135,
+      "path": "generator/baseline/mips32/rotated/tokens.y",
+      "sha256": "ad22d30a5f80ab85bfcdf53bfe9d751f36419c8a3d14aa95bc148e18afec0586",
+      "source": "/workspace/scratch/566c02b37a6c/mips-repro-baseline/mips32/rotated/tokens.y"
+    },
+    {
+      "bytes": 1165,
+      "path": "generator/baseline/ordered-pairs.lua",
+      "sha256": "466c934f49859aeb2aa75a7cca634735eafded285bc58f781d12d57a14ba4905",
+      "source": "/workspace/scratch/566c02b37a6c/mips-repro-baseline/ordered-pairs.lua"
+    },
+    {
+      "bytes": 20810,
+      "path": "generator/baseline/qualification.json",
+      "sha256": "2afa7a4b38300639cfbc5f03ef2f7786a8bba0743881b6568c80ebd61a7cc099",
+      "source": "/workspace/scratch/566c02b37a6c/mips-repro-baseline/qualification.json"
+    },
+    {
+      "bytes": 175,
+      "path": "generator/baseline/small/ascending/definitions.y",
+      "sha256": "1e957e35ff56a4150e3c5f87feb5419f3f2772418f6800bd66b594d18ef1953c",
+      "source": "/workspace/scratch/566c02b37a6c/mips-repro-baseline/small/ascending/definitions.y"
+    },
+    {
+      "bytes": 332,
+      "path": "generator/baseline/small/ascending/rules.y",
+      "sha256": "327ba482f3a71dca682be88101e6d4ca07199f0a90082e0f0e276d2d74e11e57",
+      "source": "/workspace/scratch/566c02b37a6c/mips-repro-baseline/small/ascending/rules.y"
+    },
+    {
+      "bytes": 64,
+      "path": "generator/baseline/small/ascending/stderr.log",
+      "sha256": "bb06bcb973f49461d60726f81d3d22224e05848368671b6d29ea37d3fb8f7c4f",
+      "source": "/workspace/scratch/566c02b37a6c/mips-repro-baseline/small/ascending/stderr.log"
+    },
+    {
+      "bytes": 0,
+      "path": "generator/baseline/small/ascending/stdout.log",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "source": "/workspace/scratch/566c02b37a6c/mips-repro-baseline/small/ascending/stdout.log"
+    },
+    {
+      "bytes": 115,
+      "path": "generator/baseline/small/ascending/tokens.y",
+      "sha256": "96ac5f180f4620bb94b6a0387d2d1419bcf82e046c3697bbb45d2859d710db10",
+      "source": "/workspace/scratch/566c02b37a6c/mips-repro-baseline/small/ascending/tokens.y"
+    },
+    {
+      "bytes": 175,
+      "path": "generator/baseline/small/descending/definitions.y",
+      "sha256": "ddff5c3280046a3cb2fc66866128b0663dea160b0bb6a69656b39ccac2643f05",
+      "source": "/workspace/scratch/566c02b37a6c/mips-repro-baseline/small/descending/definitions.y"
+    },
+    {
+      "bytes": 332,
+      "path": "generator/baseline/small/descending/rules.y",
+      "sha256": "327ba482f3a71dca682be88101e6d4ca07199f0a90082e0f0e276d2d74e11e57",
+      "source": "/workspace/scratch/566c02b37a6c/mips-repro-baseline/small/descending/rules.y"
+    },
+    {
+      "bytes": 64,
+      "path": "generator/baseline/small/descending/stderr.log",
+      "sha256": "c5409b2aedb519a503bc8f2c8c93c112b5dc1a0e3294a90f9e28eed1f2ec7a34",
+      "source": "/workspace/scratch/566c02b37a6c/mips-repro-baseline/small/descending/stderr.log"
+    },
+    {
+      "bytes": 0,
+      "path": "generator/baseline/small/descending/stdout.log",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "source": "/workspace/scratch/566c02b37a6c/mips-repro-baseline/small/descending/stdout.log"
+    },
+    {
+      "bytes": 115,
+      "path": "generator/baseline/small/descending/tokens.y",
+      "sha256": "12fbfad9bd7af55b22ca8c6cb2b4507f30fd0fa5ebbcb8e62075f8fc2b748acb",
+      "source": "/workspace/scratch/566c02b37a6c/mips-repro-baseline/small/descending/tokens.y"
+    },
+    {
+      "bytes": 244,
+      "path": "generator/baseline/small/instructions.dat",
+      "sha256": "50a7fa750638285dfab0326c5a73d3aa8895f85158a96550556c9ca6da188fcc",
+      "source": "/workspace/scratch/566c02b37a6c/mips-repro-baseline/small/instructions.dat"
+    },
+    {
+      "bytes": 175,
+      "path": "generator/baseline/small/native-1/definitions.y",
+      "sha256": "4dbb669193da7d793d5f9e061392203fb80c77b0e3d0ae8871ada21026dc88bd",
+      "source": "/workspace/scratch/566c02b37a6c/mips-repro-baseline/small/native-1/definitions.y"
+    },
+    {
+      "bytes": 332,
+      "path": "generator/baseline/small/native-1/rules.y",
+      "sha256": "327ba482f3a71dca682be88101e6d4ca07199f0a90082e0f0e276d2d74e11e57",
+      "source": "/workspace/scratch/566c02b37a6c/mips-repro-baseline/small/native-1/rules.y"
+    },
+    {
+      "bytes": 0,
+      "path": "generator/baseline/small/native-1/stderr.log",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "source": "/workspace/scratch/566c02b37a6c/mips-repro-baseline/small/native-1/stderr.log"
+    },
+    {
+      "bytes": 0,
+      "path": "generator/baseline/small/native-1/stdout.log",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "source": "/workspace/scratch/566c02b37a6c/mips-repro-baseline/small/native-1/stdout.log"
+    },
+    {
+      "bytes": 115,
+      "path": "generator/baseline/small/native-1/tokens.y",
+      "sha256": "225aa3235e55d889ad6b2774bbcfaedc257444e1db194676ac0d188eafb7f5bd",
+      "source": "/workspace/scratch/566c02b37a6c/mips-repro-baseline/small/native-1/tokens.y"
+    },
+    {
+      "bytes": 175,
+      "path": "generator/baseline/small/native-2/definitions.y",
+      "sha256": "4b588d26a350a7c7376c41d3f8a4412a1a8eaef545b63142bacc8f57240f7d08",
+      "source": "/workspace/scratch/566c02b37a6c/mips-repro-baseline/small/native-2/definitions.y"
+    },
+    {
+      "bytes": 332,
+      "path": "generator/baseline/small/native-2/rules.y",
+      "sha256": "327ba482f3a71dca682be88101e6d4ca07199f0a90082e0f0e276d2d74e11e57",
+      "source": "/workspace/scratch/566c02b37a6c/mips-repro-baseline/small/native-2/rules.y"
+    },
+    {
+      "bytes": 0,
+      "path": "generator/baseline/small/native-2/stderr.log",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "source": "/workspace/scratch/566c02b37a6c/mips-repro-baseline/small/native-2/stderr.log"
+    },
+    {
+      "bytes": 0,
+      "path": "generator/baseline/small/native-2/stdout.log",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "source": "/workspace/scratch/566c02b37a6c/mips-repro-baseline/small/native-2/stdout.log"
+    },
+    {
+      "bytes": 115,
+      "path": "generator/baseline/small/native-2/tokens.y",
+      "sha256": "0c0c05f7ad829a70f923af0a582b9de21658175904a441e1ca3022abdff426ac",
+      "source": "/workspace/scratch/566c02b37a6c/mips-repro-baseline/small/native-2/tokens.y"
+    },
+    {
+      "bytes": 175,
+      "path": "generator/baseline/small/native-3/definitions.y",
+      "sha256": "c8a1b0c97b2ba4bcd58dd058abc4e788acb2e269ce65b89365c7d9cc42951e2d",
+      "source": "/workspace/scratch/566c02b37a6c/mips-repro-baseline/small/native-3/definitions.y"
+    },
+    {
+      "bytes": 332,
+      "path": "generator/baseline/small/native-3/rules.y",
+      "sha256": "327ba482f3a71dca682be88101e6d4ca07199f0a90082e0f0e276d2d74e11e57",
+      "source": "/workspace/scratch/566c02b37a6c/mips-repro-baseline/small/native-3/rules.y"
+    },
+    {
+      "bytes": 0,
+      "path": "generator/baseline/small/native-3/stderr.log",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "source": "/workspace/scratch/566c02b37a6c/mips-repro-baseline/small/native-3/stderr.log"
+    },
+    {
+      "bytes": 0,
+      "path": "generator/baseline/small/native-3/stdout.log",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "source": "/workspace/scratch/566c02b37a6c/mips-repro-baseline/small/native-3/stdout.log"
+    },
+    {
+      "bytes": 115,
+      "path": "generator/baseline/small/native-3/tokens.y",
+      "sha256": "080efd9328149632155ec50f25fd71ce6a46b7b4390a75736a9ba0763c85975d",
+      "source": "/workspace/scratch/566c02b37a6c/mips-repro-baseline/small/native-3/tokens.y"
+    },
+    {
+      "bytes": 175,
+      "path": "generator/baseline/small/rotated/definitions.y",
+      "sha256": "a80a01a219e2afa80b76817a0d7c8216038c57779d5869de03204e688f7cd706",
+      "source": "/workspace/scratch/566c02b37a6c/mips-repro-baseline/small/rotated/definitions.y"
+    },
+    {
+      "bytes": 332,
+      "path": "generator/baseline/small/rotated/rules.y",
+      "sha256": "327ba482f3a71dca682be88101e6d4ca07199f0a90082e0f0e276d2d74e11e57",
+      "source": "/workspace/scratch/566c02b37a6c/mips-repro-baseline/small/rotated/rules.y"
+    },
+    {
+      "bytes": 64,
+      "path": "generator/baseline/small/rotated/stderr.log",
+      "sha256": "4340841b3d35602b63551be846cac0d89169e484b0b74c722feae166ac0d6d2b",
+      "source": "/workspace/scratch/566c02b37a6c/mips-repro-baseline/small/rotated/stderr.log"
+    },
+    {
+      "bytes": 0,
+      "path": "generator/baseline/small/rotated/stdout.log",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "source": "/workspace/scratch/566c02b37a6c/mips-repro-baseline/small/rotated/stdout.log"
+    },
+    {
+      "bytes": 115,
+      "path": "generator/baseline/small/rotated/tokens.y",
+      "sha256": "55d5a81c26971e4a62203369e5cbd2a420b746bd3ed4f89c738eca1f855634cf",
+      "source": "/workspace/scratch/566c02b37a6c/mips-repro-baseline/small/rotated/tokens.y"
+    },
+    {
+      "bytes": 4729,
+      "path": "generator/fixed/generator.lua",
+      "sha256": "4b0de162cc876195f49eb66896289fb72d5491a1ae6116ccf6317b0acab7d2a8",
+      "source": "/workspace/scratch/566c02b37a6c/ack/.obj/mips-table-reproducibility/generator.lua"
+    },
+    {
+      "bytes": 7787,
+      "path": "generator/fixed/mips32/ascending/definitions.y",
+      "sha256": "c65259514099169e768a59c4699d4d33382dc9ae145b287e1982a3678d4983f1",
+      "source": "/workspace/scratch/566c02b37a6c/ack/.obj/mips-table-reproducibility/mips32/ascending/definitions.y"
+    },
+    {
+      "bytes": 24268,
+      "path": "generator/fixed/mips32/ascending/rules.y",
+      "sha256": "91d1612ca66ac698da802ba3c6ef57df04cbc4c585555fa776fe219474d99aa2",
+      "source": "/workspace/scratch/566c02b37a6c/ack/.obj/mips-table-reproducibility/mips32/ascending/rules.y"
+    },
+    {
+      "bytes": 1090,
+      "path": "generator/fixed/mips32/ascending/stderr.log",
+      "sha256": "84feadc869fc8eeaae2a3d0cda4a5ddc64d1c6cc38bc45423e0850a582461609",
+      "source": "/workspace/scratch/566c02b37a6c/ack/.obj/mips-table-reproducibility/mips32/ascending/stderr.log"
+    },
+    {
+      "bytes": 0,
+      "path": "generator/fixed/mips32/ascending/stdout.log",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "source": "/workspace/scratch/566c02b37a6c/ack/.obj/mips-table-reproducibility/mips32/ascending/stdout.log"
+    },
+    {
+      "bytes": 5135,
+      "path": "generator/fixed/mips32/ascending/tokens.y",
+      "sha256": "1bd643b6109f94c2716f3e129a98191599f731d47d8946c33db49544ff9ee924",
+      "source": "/workspace/scratch/566c02b37a6c/ack/.obj/mips-table-reproducibility/mips32/ascending/tokens.y"
+    },
+    {
+      "bytes": 7787,
+      "path": "generator/fixed/mips32/descending/definitions.y",
+      "sha256": "c65259514099169e768a59c4699d4d33382dc9ae145b287e1982a3678d4983f1",
+      "source": "/workspace/scratch/566c02b37a6c/ack/.obj/mips-table-reproducibility/mips32/descending/definitions.y"
+    },
+    {
+      "bytes": 24268,
+      "path": "generator/fixed/mips32/descending/rules.y",
+      "sha256": "91d1612ca66ac698da802ba3c6ef57df04cbc4c585555fa776fe219474d99aa2",
+      "source": "/workspace/scratch/566c02b37a6c/ack/.obj/mips-table-reproducibility/mips32/descending/rules.y"
+    },
+    {
+      "bytes": 1090,
+      "path": "generator/fixed/mips32/descending/stderr.log",
+      "sha256": "daccd494f25ca148d78177b862718842987a313be3cf7cac9aee38e035a116d4",
+      "source": "/workspace/scratch/566c02b37a6c/ack/.obj/mips-table-reproducibility/mips32/descending/stderr.log"
+    },
+    {
+      "bytes": 0,
+      "path": "generator/fixed/mips32/descending/stdout.log",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "source": "/workspace/scratch/566c02b37a6c/ack/.obj/mips-table-reproducibility/mips32/descending/stdout.log"
+    },
+    {
+      "bytes": 5135,
+      "path": "generator/fixed/mips32/descending/tokens.y",
+      "sha256": "1bd643b6109f94c2716f3e129a98191599f731d47d8946c33db49544ff9ee924",
+      "source": "/workspace/scratch/566c02b37a6c/ack/.obj/mips-table-reproducibility/mips32/descending/tokens.y"
+    },
+    {
+      "bytes": 15566,
+      "path": "generator/fixed/mips32/instructions.dat",
+      "sha256": "01cd6b2df0babe6533cd281fa7310f08250f60358b08433b5f7a97d3faa2e81e",
+      "source": "/workspace/scratch/566c02b37a6c/ack/.obj/mips-table-reproducibility/mips32/instructions.dat"
+    },
+    {
+      "bytes": 7787,
+      "path": "generator/fixed/mips32/native-1/definitions.y",
+      "sha256": "c65259514099169e768a59c4699d4d33382dc9ae145b287e1982a3678d4983f1",
+      "source": "/workspace/scratch/566c02b37a6c/ack/.obj/mips-table-reproducibility/mips32/native-1/definitions.y"
+    },
+    {
+      "bytes": 24268,
+      "path": "generator/fixed/mips32/native-1/rules.y",
+      "sha256": "91d1612ca66ac698da802ba3c6ef57df04cbc4c585555fa776fe219474d99aa2",
+      "source": "/workspace/scratch/566c02b37a6c/ack/.obj/mips-table-reproducibility/mips32/native-1/rules.y"
+    },
+    {
+      "bytes": 0,
+      "path": "generator/fixed/mips32/native-1/stderr.log",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "source": "/workspace/scratch/566c02b37a6c/ack/.obj/mips-table-reproducibility/mips32/native-1/stderr.log"
+    },
+    {
+      "bytes": 0,
+      "path": "generator/fixed/mips32/native-1/stdout.log",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "source": "/workspace/scratch/566c02b37a6c/ack/.obj/mips-table-reproducibility/mips32/native-1/stdout.log"
+    },
+    {
+      "bytes": 5135,
+      "path": "generator/fixed/mips32/native-1/tokens.y",
+      "sha256": "1bd643b6109f94c2716f3e129a98191599f731d47d8946c33db49544ff9ee924",
+      "source": "/workspace/scratch/566c02b37a6c/ack/.obj/mips-table-reproducibility/mips32/native-1/tokens.y"
+    },
+    {
+      "bytes": 7787,
+      "path": "generator/fixed/mips32/native-2/definitions.y",
+      "sha256": "c65259514099169e768a59c4699d4d33382dc9ae145b287e1982a3678d4983f1",
+      "source": "/workspace/scratch/566c02b37a6c/ack/.obj/mips-table-reproducibility/mips32/native-2/definitions.y"
+    },
+    {
+      "bytes": 24268,
+      "path": "generator/fixed/mips32/native-2/rules.y",
+      "sha256": "91d1612ca66ac698da802ba3c6ef57df04cbc4c585555fa776fe219474d99aa2",
+      "source": "/workspace/scratch/566c02b37a6c/ack/.obj/mips-table-reproducibility/mips32/native-2/rules.y"
+    },
+    {
+      "bytes": 0,
+      "path": "generator/fixed/mips32/native-2/stderr.log",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "source": "/workspace/scratch/566c02b37a6c/ack/.obj/mips-table-reproducibility/mips32/native-2/stderr.log"
+    },
+    {
+      "bytes": 0,
+      "path": "generator/fixed/mips32/native-2/stdout.log",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "source": "/workspace/scratch/566c02b37a6c/ack/.obj/mips-table-reproducibility/mips32/native-2/stdout.log"
+    },
+    {
+      "bytes": 5135,
+      "path": "generator/fixed/mips32/native-2/tokens.y",
+      "sha256": "1bd643b6109f94c2716f3e129a98191599f731d47d8946c33db49544ff9ee924",
+      "source": "/workspace/scratch/566c02b37a6c/ack/.obj/mips-table-reproducibility/mips32/native-2/tokens.y"
+    },
+    {
+      "bytes": 7787,
+      "path": "generator/fixed/mips32/native-3/definitions.y",
+      "sha256": "c65259514099169e768a59c4699d4d33382dc9ae145b287e1982a3678d4983f1",
+      "source": "/workspace/scratch/566c02b37a6c/ack/.obj/mips-table-reproducibility/mips32/native-3/definitions.y"
+    },
+    {
+      "bytes": 24268,
+      "path": "generator/fixed/mips32/native-3/rules.y",
+      "sha256": "91d1612ca66ac698da802ba3c6ef57df04cbc4c585555fa776fe219474d99aa2",
+      "source": "/workspace/scratch/566c02b37a6c/ack/.obj/mips-table-reproducibility/mips32/native-3/rules.y"
+    },
+    {
+      "bytes": 0,
+      "path": "generator/fixed/mips32/native-3/stderr.log",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "source": "/workspace/scratch/566c02b37a6c/ack/.obj/mips-table-reproducibility/mips32/native-3/stderr.log"
+    },
+    {
+      "bytes": 0,
+      "path": "generator/fixed/mips32/native-3/stdout.log",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "source": "/workspace/scratch/566c02b37a6c/ack/.obj/mips-table-reproducibility/mips32/native-3/stdout.log"
+    },
+    {
+      "bytes": 5135,
+      "path": "generator/fixed/mips32/native-3/tokens.y",
+      "sha256": "1bd643b6109f94c2716f3e129a98191599f731d47d8946c33db49544ff9ee924",
+      "source": "/workspace/scratch/566c02b37a6c/ack/.obj/mips-table-reproducibility/mips32/native-3/tokens.y"
+    },
+    {
+      "bytes": 7787,
+      "path": "generator/fixed/mips32/rotated/definitions.y",
+      "sha256": "c65259514099169e768a59c4699d4d33382dc9ae145b287e1982a3678d4983f1",
+      "source": "/workspace/scratch/566c02b37a6c/ack/.obj/mips-table-reproducibility/mips32/rotated/definitions.y"
+    },
+    {
+      "bytes": 24268,
+      "path": "generator/fixed/mips32/rotated/rules.y",
+      "sha256": "91d1612ca66ac698da802ba3c6ef57df04cbc4c585555fa776fe219474d99aa2",
+      "source": "/workspace/scratch/566c02b37a6c/ack/.obj/mips-table-reproducibility/mips32/rotated/rules.y"
+    },
+    {
+      "bytes": 1090,
+      "path": "generator/fixed/mips32/rotated/stderr.log",
+      "sha256": "f229ef3b9d95b30eb68800e75bf971391937ed56cac2e76bac4d38723a1e3ee6",
+      "source": "/workspace/scratch/566c02b37a6c/ack/.obj/mips-table-reproducibility/mips32/rotated/stderr.log"
+    },
+    {
+      "bytes": 0,
+      "path": "generator/fixed/mips32/rotated/stdout.log",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "source": "/workspace/scratch/566c02b37a6c/ack/.obj/mips-table-reproducibility/mips32/rotated/stdout.log"
+    },
+    {
+      "bytes": 5135,
+      "path": "generator/fixed/mips32/rotated/tokens.y",
+      "sha256": "1bd643b6109f94c2716f3e129a98191599f731d47d8946c33db49544ff9ee924",
+      "source": "/workspace/scratch/566c02b37a6c/ack/.obj/mips-table-reproducibility/mips32/rotated/tokens.y"
+    },
+    {
+      "bytes": 1165,
+      "path": "generator/fixed/ordered-pairs.lua",
+      "sha256": "466c934f49859aeb2aa75a7cca634735eafded285bc58f781d12d57a14ba4905",
+      "source": "/workspace/scratch/566c02b37a6c/ack/.obj/mips-table-reproducibility/ordered-pairs.lua"
+    },
+    {
+      "bytes": 19861,
+      "path": "generator/fixed/qualification.json",
+      "sha256": "162d7e00c74a11f089f615df5593ed36a052549b00b8be6237fbd8abbae5d3f9",
+      "source": "/workspace/scratch/566c02b37a6c/ack/.obj/mips-table-reproducibility/qualification.json"
+    },
+    {
+      "bytes": 175,
+      "path": "generator/fixed/small/ascending/definitions.y",
+      "sha256": "1e957e35ff56a4150e3c5f87feb5419f3f2772418f6800bd66b594d18ef1953c",
+      "source": "/workspace/scratch/566c02b37a6c/ack/.obj/mips-table-reproducibility/small/ascending/definitions.y"
+    },
+    {
+      "bytes": 332,
+      "path": "generator/fixed/small/ascending/rules.y",
+      "sha256": "327ba482f3a71dca682be88101e6d4ca07199f0a90082e0f0e276d2d74e11e57",
+      "source": "/workspace/scratch/566c02b37a6c/ack/.obj/mips-table-reproducibility/small/ascending/rules.y"
+    },
+    {
+      "bytes": 32,
+      "path": "generator/fixed/small/ascending/stderr.log",
+      "sha256": "9f67e71f380081aa57681f0ffb5e0f65b96692069717f334833e98e6abcdb66a",
+      "source": "/workspace/scratch/566c02b37a6c/ack/.obj/mips-table-reproducibility/small/ascending/stderr.log"
+    },
+    {
+      "bytes": 0,
+      "path": "generator/fixed/small/ascending/stdout.log",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "source": "/workspace/scratch/566c02b37a6c/ack/.obj/mips-table-reproducibility/small/ascending/stdout.log"
+    },
+    {
+      "bytes": 115,
+      "path": "generator/fixed/small/ascending/tokens.y",
+      "sha256": "96ac5f180f4620bb94b6a0387d2d1419bcf82e046c3697bbb45d2859d710db10",
+      "source": "/workspace/scratch/566c02b37a6c/ack/.obj/mips-table-reproducibility/small/ascending/tokens.y"
+    },
+    {
+      "bytes": 175,
+      "path": "generator/fixed/small/descending/definitions.y",
+      "sha256": "1e957e35ff56a4150e3c5f87feb5419f3f2772418f6800bd66b594d18ef1953c",
+      "source": "/workspace/scratch/566c02b37a6c/ack/.obj/mips-table-reproducibility/small/descending/definitions.y"
+    },
+    {
+      "bytes": 332,
+      "path": "generator/fixed/small/descending/rules.y",
+      "sha256": "327ba482f3a71dca682be88101e6d4ca07199f0a90082e0f0e276d2d74e11e57",
+      "source": "/workspace/scratch/566c02b37a6c/ack/.obj/mips-table-reproducibility/small/descending/rules.y"
+    },
+    {
+      "bytes": 32,
+      "path": "generator/fixed/small/descending/stderr.log",
+      "sha256": "a6bfb1ee7f7d9e362e5eaf1d4239d3d971bf2038b167d953626828b4503f3681",
+      "source": "/workspace/scratch/566c02b37a6c/ack/.obj/mips-table-reproducibility/small/descending/stderr.log"
+    },
+    {
+      "bytes": 0,
+      "path": "generator/fixed/small/descending/stdout.log",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "source": "/workspace/scratch/566c02b37a6c/ack/.obj/mips-table-reproducibility/small/descending/stdout.log"
+    },
+    {
+      "bytes": 115,
+      "path": "generator/fixed/small/descending/tokens.y",
+      "sha256": "96ac5f180f4620bb94b6a0387d2d1419bcf82e046c3697bbb45d2859d710db10",
+      "source": "/workspace/scratch/566c02b37a6c/ack/.obj/mips-table-reproducibility/small/descending/tokens.y"
+    },
+    {
+      "bytes": 244,
+      "path": "generator/fixed/small/instructions.dat",
+      "sha256": "50a7fa750638285dfab0326c5a73d3aa8895f85158a96550556c9ca6da188fcc",
+      "source": "/workspace/scratch/566c02b37a6c/ack/.obj/mips-table-reproducibility/small/instructions.dat"
+    },
+    {
+      "bytes": 175,
+      "path": "generator/fixed/small/native-1/definitions.y",
+      "sha256": "1e957e35ff56a4150e3c5f87feb5419f3f2772418f6800bd66b594d18ef1953c",
+      "source": "/workspace/scratch/566c02b37a6c/ack/.obj/mips-table-reproducibility/small/native-1/definitions.y"
+    },
+    {
+      "bytes": 332,
+      "path": "generator/fixed/small/native-1/rules.y",
+      "sha256": "327ba482f3a71dca682be88101e6d4ca07199f0a90082e0f0e276d2d74e11e57",
+      "source": "/workspace/scratch/566c02b37a6c/ack/.obj/mips-table-reproducibility/small/native-1/rules.y"
+    },
+    {
+      "bytes": 0,
+      "path": "generator/fixed/small/native-1/stderr.log",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "source": "/workspace/scratch/566c02b37a6c/ack/.obj/mips-table-reproducibility/small/native-1/stderr.log"
+    },
+    {
+      "bytes": 0,
+      "path": "generator/fixed/small/native-1/stdout.log",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "source": "/workspace/scratch/566c02b37a6c/ack/.obj/mips-table-reproducibility/small/native-1/stdout.log"
+    },
+    {
+      "bytes": 115,
+      "path": "generator/fixed/small/native-1/tokens.y",
+      "sha256": "96ac5f180f4620bb94b6a0387d2d1419bcf82e046c3697bbb45d2859d710db10",
+      "source": "/workspace/scratch/566c02b37a6c/ack/.obj/mips-table-reproducibility/small/native-1/tokens.y"
+    },
+    {
+      "bytes": 175,
+      "path": "generator/fixed/small/native-2/definitions.y",
+      "sha256": "1e957e35ff56a4150e3c5f87feb5419f3f2772418f6800bd66b594d18ef1953c",
+      "source": "/workspace/scratch/566c02b37a6c/ack/.obj/mips-table-reproducibility/small/native-2/definitions.y"
+    },
+    {
+      "bytes": 332,
+      "path": "generator/fixed/small/native-2/rules.y",
+      "sha256": "327ba482f3a71dca682be88101e6d4ca07199f0a90082e0f0e276d2d74e11e57",
+      "source": "/workspace/scratch/566c02b37a6c/ack/.obj/mips-table-reproducibility/small/native-2/rules.y"
+    },
+    {
+      "bytes": 0,
+      "path": "generator/fixed/small/native-2/stderr.log",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "source": "/workspace/scratch/566c02b37a6c/ack/.obj/mips-table-reproducibility/small/native-2/stderr.log"
+    },
+    {
+      "bytes": 0,
+      "path": "generator/fixed/small/native-2/stdout.log",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "source": "/workspace/scratch/566c02b37a6c/ack/.obj/mips-table-reproducibility/small/native-2/stdout.log"
+    },
+    {
+      "bytes": 115,
+      "path": "generator/fixed/small/native-2/tokens.y",
+      "sha256": "96ac5f180f4620bb94b6a0387d2d1419bcf82e046c3697bbb45d2859d710db10",
+      "source": "/workspace/scratch/566c02b37a6c/ack/.obj/mips-table-reproducibility/small/native-2/tokens.y"
+    },
+    {
+      "bytes": 175,
+      "path": "generator/fixed/small/native-3/definitions.y",
+      "sha256": "1e957e35ff56a4150e3c5f87feb5419f3f2772418f6800bd66b594d18ef1953c",
+      "source": "/workspace/scratch/566c02b37a6c/ack/.obj/mips-table-reproducibility/small/native-3/definitions.y"
+    },
+    {
+      "bytes": 332,
+      "path": "generator/fixed/small/native-3/rules.y",
+      "sha256": "327ba482f3a71dca682be88101e6d4ca07199f0a90082e0f0e276d2d74e11e57",
+      "source": "/workspace/scratch/566c02b37a6c/ack/.obj/mips-table-reproducibility/small/native-3/rules.y"
+    },
+    {
+      "bytes": 0,
+      "path": "generator/fixed/small/native-3/stderr.log",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "source": "/workspace/scratch/566c02b37a6c/ack/.obj/mips-table-reproducibility/small/native-3/stderr.log"
+    },
+    {
+      "bytes": 0,
+      "path": "generator/fixed/small/native-3/stdout.log",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "source": "/workspace/scratch/566c02b37a6c/ack/.obj/mips-table-reproducibility/small/native-3/stdout.log"
+    },
+    {
+      "bytes": 115,
+      "path": "generator/fixed/small/native-3/tokens.y",
+      "sha256": "96ac5f180f4620bb94b6a0387d2d1419bcf82e046c3697bbb45d2859d710db10",
+      "source": "/workspace/scratch/566c02b37a6c/ack/.obj/mips-table-reproducibility/small/native-3/tokens.y"
+    },
+    {
+      "bytes": 175,
+      "path": "generator/fixed/small/rotated/definitions.y",
+      "sha256": "1e957e35ff56a4150e3c5f87feb5419f3f2772418f6800bd66b594d18ef1953c",
+      "source": "/workspace/scratch/566c02b37a6c/ack/.obj/mips-table-reproducibility/small/rotated/definitions.y"
+    },
+    {
+      "bytes": 332,
+      "path": "generator/fixed/small/rotated/rules.y",
+      "sha256": "327ba482f3a71dca682be88101e6d4ca07199f0a90082e0f0e276d2d74e11e57",
+      "source": "/workspace/scratch/566c02b37a6c/ack/.obj/mips-table-reproducibility/small/rotated/rules.y"
+    },
+    {
+      "bytes": 32,
+      "path": "generator/fixed/small/rotated/stderr.log",
+      "sha256": "eebb6c81ef88da82d5adcf4699dbceae9420b55cd57f5ce788328b272d8b11ac",
+      "source": "/workspace/scratch/566c02b37a6c/ack/.obj/mips-table-reproducibility/small/rotated/stderr.log"
+    },
+    {
+      "bytes": 0,
+      "path": "generator/fixed/small/rotated/stdout.log",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "source": "/workspace/scratch/566c02b37a6c/ack/.obj/mips-table-reproducibility/small/rotated/stdout.log"
+    },
+    {
+      "bytes": 115,
+      "path": "generator/fixed/small/rotated/tokens.y",
+      "sha256": "96ac5f180f4620bb94b6a0387d2d1419bcf82e046c3697bbb45d2859d710db10",
+      "source": "/workspace/scratch/566c02b37a6c/ack/.obj/mips-table-reproducibility/small/rotated/tokens.y"
+    },
+    {
+      "bytes": 28863,
+      "path": "native-node-matrix/cases.json",
+      "sha256": "71454f37d917242b167316771bf4ca33ad14e4b6a052ec438c87ed1509c9f8b1",
+      "source": "/workspace/scratch/566c02b37a6c/ack/.obj/mips-targets-node/cases.json"
+    },
+    {
+      "bytes": 312,
+      "path": "native-node-matrix/native/linuxmips/algol68-hello-O0/compile.json",
+      "sha256": "a9332f47de1d1bf4473cdba83501fc3d88df417f38e635f82da17293a310c870",
+      "source": "/workspace/scratch/566c02b37a6c/ack/.obj/mips-targets-node/native/linuxmips/algol68-hello-O0/compile.json"
+    },
+    {
+      "bytes": 744,
+      "path": "native-node-matrix/native/linuxmips/algol68-hello-O0/execution.json",
+      "sha256": "975dce2b0f0ecc60dc15b15edabe3376878f5733a505394c1f4594a9f9b52541",
+      "source": "/workspace/scratch/566c02b37a6c/ack/.obj/mips-targets-node/native/linuxmips/algol68-hello-O0/execution.json"
+    },
+    {
+      "bytes": 4823,
+      "path": "native-node-matrix/native/linuxmips/algol68-hello-O0/int.mess",
+      "sha256": "b5b54f40eb1670817666e1eade5000f6cb9ba74c00853cc0cf1e79c6921d4156",
+      "source": "/workspace/scratch/566c02b37a6c/ack/.obj/mips-targets-node/native/linuxmips/algol68-hello-O0/int.mess"
+    },
+    {
+      "bytes": 59,
+      "path": "native-node-matrix/native/linuxmips/algol68-hello-O0/main.8",
+      "sha256": "64853559583784bafd6fd2ea58d8bd5f35d8c13956657299f5a51baf68d90dc4",
+      "source": "/workspace/scratch/566c02b37a6c/ack/.obj/mips-targets-node/native/linuxmips/algol68-hello-O0/main.8"
+    },
+    {
+      "bytes": 133,
+      "path": "native-node-matrix/native/linuxmips/algol68-hello-O0/main.8.lst",
+      "sha256": "ae744f088108f500440511f601d5a83d27b1f686860a8eaf49455146dfa6ed0f",
+      "source": "/workspace/scratch/566c02b37a6c/ack/.obj/mips-targets-node/native/linuxmips/algol68-hello-O0/main.8.lst"
+    },
+    {
+      "bytes": 177707,
+      "path": "native-node-matrix/native/linuxmips/algol68-hello-O0/program.exe",
+      "sha256": "d62b884dcb9c86b9e55b54bfa175f909e8802bfc825bef9ae20c4b0394823059",
+      "source": "/workspace/scratch/566c02b37a6c/ack/.obj/mips-targets-node/native/linuxmips/algol68-hello-O0/program.exe"
+    },
+    {
+      "bytes": 311,
+      "path": "native-node-matrix/native/linuxmips/algol68-hello-O1/compile.json",
+      "sha256": "84e97815e082c8aa4981e2ec7c70e149b041b93bb9d00016946a8f6368357317",
+      "source": "/workspace/scratch/566c02b37a6c/ack/.obj/mips-targets-node/native/linuxmips/algol68-hello-O1/compile.json"
+    },
+    {
+      "bytes": 744,
+      "path": "native-node-matrix/native/linuxmips/algol68-hello-O1/execution.json",
+      "sha256": "95be25cc055e322b7a8f702215572170bba6f02fecbbbc1174b8ef418d9117a1",
+      "source": "/workspace/scratch/566c02b37a6c/ack/.obj/mips-targets-node/native/linuxmips/algol68-hello-O1/execution.json"
+    },
+    {
+      "bytes": 4823,
+      "path": "native-node-matrix/native/linuxmips/algol68-hello-O1/int.mess",
+      "sha256": "b5b54f40eb1670817666e1eade5000f6cb9ba74c00853cc0cf1e79c6921d4156",
+      "source": "/workspace/scratch/566c02b37a6c/ack/.obj/mips-targets-node/native/linuxmips/algol68-hello-O1/int.mess"
+    },
+    {
+      "bytes": 59,
+      "path": "native-node-matrix/native/linuxmips/algol68-hello-O1/main.8",
+      "sha256": "64853559583784bafd6fd2ea58d8bd5f35d8c13956657299f5a51baf68d90dc4",
+      "source": "/workspace/scratch/566c02b37a6c/ack/.obj/mips-targets-node/native/linuxmips/algol68-hello-O1/main.8"
+    },
+    {
+      "bytes": 133,
+      "path": "native-node-matrix/native/linuxmips/algol68-hello-O1/main.8.lst",
+      "sha256": "ae744f088108f500440511f601d5a83d27b1f686860a8eaf49455146dfa6ed0f",
+      "source": "/workspace/scratch/566c02b37a6c/ack/.obj/mips-targets-node/native/linuxmips/algol68-hello-O1/main.8.lst"
+    },
+    {
+      "bytes": 177707,
+      "path": "native-node-matrix/native/linuxmips/algol68-hello-O1/program.exe",
+      "sha256": "d62b884dcb9c86b9e55b54bfa175f909e8802bfc825bef9ae20c4b0394823059",
+      "source": "/workspace/scratch/566c02b37a6c/ack/.obj/mips-targets-node/native/linuxmips/algol68-hello-O1/program.exe"
+    },
+    {
+      "bytes": 314,
+      "path": "native-node-matrix/native/linuxmips/algol68-runtime-O0/compile.json",
+      "sha256": "1e0eb18885eacb28fbe18824edaad6e8393de0466c06f0040566f071e95adfa2",
+      "source": "/workspace/scratch/566c02b37a6c/ack/.obj/mips-targets-node/native/linuxmips/algol68-runtime-O0/compile.json"
+    },
+    {
+      "bytes": 827,
+      "path": "native-node-matrix/native/linuxmips/algol68-runtime-O0/execution.json",
+      "sha256": "8b459bbe9cbc672be3303d21bd982d87b30f96a1fcffc2576e976722c0cca723",
+      "source": "/workspace/scratch/566c02b37a6c/ack/.obj/mips-targets-node/native/linuxmips/algol68-runtime-O0/execution.json"
+    },
+    {
+      "bytes": 7061,
+      "path": "native-node-matrix/native/linuxmips/algol68-runtime-O0/int.mess",
+      "sha256": "5d093518adb86dd18ba0edb7f3819e4a9a9c869067ebf6a0f55e3ded75187831",
+      "source": "/workspace/scratch/566c02b37a6c/ack/.obj/mips-targets-node/native/linuxmips/algol68-runtime-O0/int.mess"
+    },
+    {
+      "bytes": 1292,
+      "path": "native-node-matrix/native/linuxmips/algol68-runtime-O0/main.a68",
+      "sha256": "f69be1fef98269c50baafc9a4a84bb8278700a67e9b82d5c33230b47bd915526",
+      "source": "/workspace/scratch/566c02b37a6c/ack/.obj/mips-targets-node/native/linuxmips/algol68-runtime-O0/main.a68"
+    },
+    {
+      "bytes": 1776,
+      "path": "native-node-matrix/native/linuxmips/algol68-runtime-O0/main.a68.lst",
+      "sha256": "ab731fd1014748f1985cd13bed6d3a71c7f751f3768f6c1123a4b602338284e7",
+      "source": "/workspace/scratch/566c02b37a6c/ack/.obj/mips-targets-node/native/linuxmips/algol68-runtime-O0/main.a68.lst"
+    },
+    {
+      "bytes": 218793,
+      "path": "native-node-matrix/native/linuxmips/algol68-runtime-O0/program.exe",
+      "sha256": "c24d5b6b07089b55798055f0cd614aa0eea320a3c5833d02a5a144f05bd2684c",
+      "source": "/workspace/scratch/566c02b37a6c/ack/.obj/mips-targets-node/native/linuxmips/algol68-runtime-O0/program.exe"
+    },
+    {
+      "bytes": 313,
+      "path": "native-node-matrix/native/linuxmips/algol68-runtime-O1/compile.json",
+      "sha256": "7e118fe30bf6a1f7257a72b8e0519d0012b242c4755ddd525f00d6e2f7c4dbdd",
+      "source": "/workspace/scratch/566c02b37a6c/ack/.obj/mips-targets-node/native/linuxmips/algol68-runtime-O1/compile.json"
+    },
+    {
+      "bytes": 828,
+      "path": "native-node-matrix/native/linuxmips/algol68-runtime-O1/execution.json",
+      "sha256": "f40184dc768cd37052c7a28a8f512401277e973b866b704ee32c651c3fc2ac97",
+      "source": "/workspace/scratch/566c02b37a6c/ack/.obj/mips-targets-node/native/linuxmips/algol68-runtime-O1/execution.json"
+    },
+    {
+      "bytes": 7061,
+      "path": "native-node-matrix/native/linuxmips/algol68-runtime-O1/int.mess",
+      "sha256": "5d093518adb86dd18ba0edb7f3819e4a9a9c869067ebf6a0f55e3ded75187831",
+      "source": "/workspace/scratch/566c02b37a6c/ack/.obj/mips-targets-node/native/linuxmips/algol68-runtime-O1/int.mess"
+    },
+    {
+      "bytes": 1292,
+      "path": "native-node-matrix/native/linuxmips/algol68-runtime-O1/main.a68",
+      "sha256": "f69be1fef98269c50baafc9a4a84bb8278700a67e9b82d5c33230b47bd915526",
+      "source": "/workspace/scratch/566c02b37a6c/ack/.obj/mips-targets-node/native/linuxmips/algol68-runtime-O1/main.a68"
+    },
+    {
+      "bytes": 1776,
+      "path": "native-node-matrix/native/linuxmips/algol68-runtime-O1/main.a68.lst",
+      "sha256": "ab731fd1014748f1985cd13bed6d3a71c7f751f3768f6c1123a4b602338284e7",
+      "source": "/workspace/scratch/566c02b37a6c/ack/.obj/mips-targets-node/native/linuxmips/algol68-runtime-O1/main.a68.lst"
+    },
+    {
+      "bytes": 218793,
+      "path": "native-node-matrix/native/linuxmips/algol68-runtime-O1/program.exe",
+      "sha256": "c24d5b6b07089b55798055f0cd614aa0eea320a3c5833d02a5a144f05bd2684c",
+      "source": "/workspace/scratch/566c02b37a6c/ack/.obj/mips-targets-node/native/linuxmips/algol68-runtime-O1/program.exe"
+    },
+    {
+      "bytes": 313,
+      "path": "native-node-matrix/native/linuxmips/basic-hello-O0/compile.json",
+      "sha256": "388249fa34e7e68986da7ae90358f546b83903ce493bfc09e03e2849bd43d563",
+      "source": "/workspace/scratch/566c02b37a6c/ack/.obj/mips-targets-node/native/linuxmips/basic-hello-O0/compile.json"
+    },
+    {
+      "bytes": 541,
+      "path": "native-node-matrix/native/linuxmips/basic-hello-O0/execution.json",
+      "sha256": "0a0cf0a18797bcf3b14c5a597a0d8651b7632dacd23b9a733742260b7bbdd4c0",
+      "source": "/workspace/scratch/566c02b37a6c/ack/.obj/mips-targets-node/native/linuxmips/basic-hello-O0/execution.json"
+    },
+    {
+      "bytes": 37,
+      "path": "native-node-matrix/native/linuxmips/basic-hello-O0/main.bas",
+      "sha256": "9e07cab5d2c70273630dd3d86aede8833faa5f915b34fe6a69ca08f31b3b58cc",
+      "source": "/workspace/scratch/566c02b37a6c/ack/.obj/mips-targets-node/native/linuxmips/basic-hello-O0/main.bas"
+    },
+    {
+      "bytes": 99667,
+      "path": "native-node-matrix/native/linuxmips/basic-hello-O0/program.exe",
+      "sha256": "bedb2ec58e61113f5c5aa4d928deef1bd3a1fd2fb0da694534b1dfffd65ecdcd",
+      "source": "/workspace/scratch/566c02b37a6c/ack/.obj/mips-targets-node/native/linuxmips/basic-hello-O0/program.exe"
+    },
+    {
+      "bytes": 313,
+      "path": "native-node-matrix/native/linuxmips/basic-hello-O1/compile.json",
+      "sha256": "0c38a6430c4c6d591624c2c3bc8d3535a245953bd678acdc09dad85079b7d164",
+      "source": "/workspace/scratch/566c02b37a6c/ack/.obj/mips-targets-node/native/linuxmips/basic-hello-O1/compile.json"
+    },
+    {
+      "bytes": 540,
+      "path": "native-node-matrix/native/linuxmips/basic-hello-O1/execution.json",
+      "sha256": "3baa6c316536212c753ef90951b2f0b479095f3db58996e90b6da998dfc60f9d",
+      "source": "/workspace/scratch/566c02b37a6c/ack/.obj/mips-targets-node/native/linuxmips/basic-hello-O1/execution.json"
+    },
+    {
+      "bytes": 37,
+      "path": "native-node-matrix/native/linuxmips/basic-hello-O1/main.bas",
+      "sha256": "9e07cab5d2c70273630dd3d86aede8833faa5f915b34fe6a69ca08f31b3b58cc",
+      "source": "/workspace/scratch/566c02b37a6c/ack/.obj/mips-targets-node/native/linuxmips/basic-hello-O1/main.bas"
+    },
+    {
+      "bytes": 99667,
+      "path": "native-node-matrix/native/linuxmips/basic-hello-O1/program.exe",
+      "sha256": "bedb2ec58e61113f5c5aa4d928deef1bd3a1fd2fb0da694534b1dfffd65ecdcd",
+      "source": "/workspace/scratch/566c02b37a6c/ack/.obj/mips-targets-node/native/linuxmips/basic-hello-O1/program.exe"
+    },
+    {
+      "bytes": 313,
+      "path": "native-node-matrix/native/linuxmips/basic-integers-O0/compile.json",
+      "sha256": "dde018a75f9163c454ed44e311e24201ec1628291104853c0c0436d2561e54f2",
+      "source": "/workspace/scratch/566c02b37a6c/ack/.obj/mips-targets-node/native/linuxmips/basic-integers-O0/compile.json"
+    },
+    {
+      "bytes": 577,
+      "path": "native-node-matrix/native/linuxmips/basic-integers-O0/execution.json",
+      "sha256": "2d3449101064768fbb4131104f4230b6fdec3e6ca1e1d2c2401a43e52da278b8",
+      "source": "/workspace/scratch/566c02b37a6c/ack/.obj/mips-targets-node/native/linuxmips/basic-integers-O0/execution.json"
+    },
+    {
+      "bytes": 348,
+      "path": "native-node-matrix/native/linuxmips/basic-integers-O0/main.bas",
+      "sha256": "a4d5495068a34aef33ba1c1e91b12615aee816c51cb3ae7d79b36c64fee16d98",
+      "source": "/workspace/scratch/566c02b37a6c/ack/.obj/mips-targets-node/native/linuxmips/basic-integers-O0/main.bas"
+    },
+    {
+      "bytes": 102475,
+      "path": "native-node-matrix/native/linuxmips/basic-integers-O0/program.exe",
+      "sha256": "eb60182d3bf59967cc09256886bc5d118b946185ba962dfc2d613951dbc025b0",
+      "source": "/workspace/scratch/566c02b37a6c/ack/.obj/mips-targets-node/native/linuxmips/basic-integers-O0/program.exe"
+    },
+    {
+      "bytes": 313,
+      "path": "native-node-matrix/native/linuxmips/basic-integers-O1/compile.json",
+      "sha256": "c0e713a24f6edc355edbaa3584a8320f62b5bc1f6c90b7cd8b37c9214f3e6dc8",
+      "source": "/workspace/scratch/566c02b37a6c/ack/.obj/mips-targets-node/native/linuxmips/basic-integers-O1/compile.json"
+    },
+    {
+      "bytes": 577,
+      "path": "native-node-matrix/native/linuxmips/basic-integers-O1/execution.json",
+      "sha256": "3a5b9d1f5999ed92fea6635bb332d054d3728a1679cbf63aaaac4d33fd23e738",
+      "source": "/workspace/scratch/566c02b37a6c/ack/.obj/mips-targets-node/native/linuxmips/basic-integers-O1/execution.json"
+    },
+    {
+      "bytes": 348,
+      "path": "native-node-matrix/native/linuxmips/basic-integers-O1/main.bas",
+      "sha256": "a4d5495068a34aef33ba1c1e91b12615aee816c51cb3ae7d79b36c64fee16d98",
+      "source": "/workspace/scratch/566c02b37a6c/ack/.obj/mips-targets-node/native/linuxmips/basic-integers-O1/main.bas"
+    },
+    {
+      "bytes": 102475,
+      "path": "native-node-matrix/native/linuxmips/basic-integers-O1/program.exe",
+      "sha256": "eb60182d3bf59967cc09256886bc5d118b946185ba962dfc2d613951dbc025b0",
+      "source": "/workspace/scratch/566c02b37a6c/ack/.obj/mips-targets-node/native/linuxmips/basic-integers-O1/program.exe"
+    },
+    {
+      "bytes": 2289,
+      "path": "native-node-matrix/native/linuxmips/fortran-hello-O0/compile.json",
+      "sha256": "501646e468ac16cca6567480b1937a7f78ed17f52702d4b4e08750dc1616e711",
+      "source": "/workspace/scratch/566c02b37a6c/ack/.obj/mips-targets-node/native/linuxmips/fortran-hello-O0/compile.json"
+    },
+    {
+      "bytes": 537,
+      "path": "native-node-matrix/native/linuxmips/fortran-hello-O0/execution.json",
+      "sha256": "1f033a1cc5096217cc27311d26c05ca4eef3c6ba50c4cb39dd0394a20e623636",
+      "source": "/workspace/scratch/566c02b37a6c/ack/.obj/mips-targets-node/native/linuxmips/fortran-hello-O0/execution.json"
+    },
+    {
+      "bytes": 72,
+      "path": "native-node-matrix/native/linuxmips/fortran-hello-O0/main.f",
+      "sha256": "c08fecf5dfd0d8b62464426db23690b1d34ec79ce1eda397d9add3de15d0a5e9",
+      "source": "/workspace/scratch/566c02b37a6c/ack/.obj/mips-targets-node/native/linuxmips/fortran-hello-O0/main.f"
+    },
+    {
+      "bytes": 178147,
+      "path": "native-node-matrix/native/linuxmips/fortran-hello-O0/program.exe",
+      "sha256": "ab48908a74a84e0cb353e6313e537d5acc9a08efdcc3ae2ecf5a4dae2ae5ab46",
+      "source": "/workspace/scratch/566c02b37a6c/ack/.obj/mips-targets-node/native/linuxmips/fortran-hello-O0/program.exe"
+    },
+    {
+      "bytes": 2289,
+      "path": "native-node-matrix/native/linuxmips/fortran-hello-O1/compile.json",
+      "sha256": "cf2c7d0897850169add28415af6368da240ae0d531f957c1f39085f3de764949",
+      "source": "/workspace/scratch/566c02b37a6c/ack/.obj/mips-targets-node/native/linuxmips/fortran-hello-O1/compile.json"
+    },
+    {
+      "bytes": 537,
+      "path": "native-node-matrix/native/linuxmips/fortran-hello-O1/execution.json",
+      "sha256": "df1fc521fdafe9275369cb92319d56fada23f30f2894005eb86b07d2427cd440",
+      "source": "/workspace/scratch/566c02b37a6c/ack/.obj/mips-targets-node/native/linuxmips/fortran-hello-O1/execution.json"
+    },
+    {
+      "bytes": 72,
+      "path": "native-node-matrix/native/linuxmips/fortran-hello-O1/main.f",
+      "sha256": "c08fecf5dfd0d8b62464426db23690b1d34ec79ce1eda397d9add3de15d0a5e9",
+      "source": "/workspace/scratch/566c02b37a6c/ack/.obj/mips-targets-node/native/linuxmips/fortran-hello-O1/main.f"
+    },
+    {
+      "bytes": 178147,
+      "path": "native-node-matrix/native/linuxmips/fortran-hello-O1/program.exe",
+      "sha256": "ab48908a74a84e0cb353e6313e537d5acc9a08efdcc3ae2ecf5a4dae2ae5ab46",
+      "source": "/workspace/scratch/566c02b37a6c/ack/.obj/mips-targets-node/native/linuxmips/fortran-hello-O1/program.exe"
+    },
+    {
+      "bytes": 4135,
+      "path": "native-node-matrix/native/linuxmips/fortran-integers-O0/compile.json",
+      "sha256": "5620e38b2deac630083dcd747fcd47ca9295b672eb733949793d5cba31273ae3",
+      "source": "/workspace/scratch/566c02b37a6c/ack/.obj/mips-targets-node/native/linuxmips/fortran-integers-O0/compile.json"
+    },
+    {
+      "bytes": 579,
+      "path": "native-node-matrix/native/linuxmips/fortran-integers-O0/execution.json",
+      "sha256": "17f37dc146d52106c1cd15a492b956e2305575bf05c680f40e3b4cf39eedf537",
+      "source": "/workspace/scratch/566c02b37a6c/ack/.obj/mips-targets-node/native/linuxmips/fortran-integers-O0/execution.json"
+    },
+    {
+      "bytes": 281,
+      "path": "native-node-matrix/native/linuxmips/fortran-integers-O0/main.f",
+      "sha256": "d5a293dbd64781bd7f15e60006819c8ab5fe0953ff31a40856e063d28fbc50ed",
+      "source": "/workspace/scratch/566c02b37a6c/ack/.obj/mips-targets-node/native/linuxmips/fortran-integers-O0/main.f"
+    },
+    {
+      "bytes": 179489,
+      "path": "native-node-matrix/native/linuxmips/fortran-integers-O0/program.exe",
+      "sha256": "51dbb8ea2ba546617bbbf18f7e79666eb2a3b03005171af490f2d2ea270f1146",
+      "source": "/workspace/scratch/566c02b37a6c/ack/.obj/mips-targets-node/native/linuxmips/fortran-integers-O0/program.exe"
+    },
+    {
+      "bytes": 89,
+      "path": "native-node-matrix/native/linuxmips/fortran-integers-O0/square.f",
+      "sha256": "9ac99d5e914c67572955550fef7abba34984c190902b157970ec80ac13927a13",
+      "source": "/workspace/scratch/566c02b37a6c/ack/.obj/mips-targets-node/native/linuxmips/fortran-integers-O0/square.f"
+    },
+    {
+      "bytes": 27,
+      "path": "native-node-matrix/native/linuxmips/fortran-integers-O0/values.inc",
+      "sha256": "88875bdb670692f8e4e3f4a6a0552d6327c97c511eaee2c9dd8ae69608321c73",
+      "source": "/workspace/scratch/566c02b37a6c/ack/.obj/mips-targets-node/native/linuxmips/fortran-integers-O0/values.inc"
+    },
+    {
+      "bytes": 4135,
+      "path": "native-node-matrix/native/linuxmips/fortran-integers-O1/compile.json",
+      "sha256": "c8df575504b855272dd82ca39153d133a3784012ff45ac118a3ff82db7c3f9fa",
+      "source": "/workspace/scratch/566c02b37a6c/ack/.obj/mips-targets-node/native/linuxmips/fortran-integers-O1/compile.json"
+    },
+    {
+      "bytes": 579,
+      "path": "native-node-matrix/native/linuxmips/fortran-integers-O1/execution.json",
+      "sha256": "178c8872bd6b9fe73eea9d2066ded0a0fe79877fe90490e2c07b0fd60f89f878",
+      "source": "/workspace/scratch/566c02b37a6c/ack/.obj/mips-targets-node/native/linuxmips/fortran-integers-O1/execution.json"
+    },
+    {
+      "bytes": 281,
+      "path": "native-node-matrix/native/linuxmips/fortran-integers-O1/main.f",
+      "sha256": "d5a293dbd64781bd7f15e60006819c8ab5fe0953ff31a40856e063d28fbc50ed",
+      "source": "/workspace/scratch/566c02b37a6c/ack/.obj/mips-targets-node/native/linuxmips/fortran-integers-O1/main.f"
+    },
+    {
+      "bytes": 179489,
+      "path": "native-node-matrix/native/linuxmips/fortran-integers-O1/program.exe",
+      "sha256": "51dbb8ea2ba546617bbbf18f7e79666eb2a3b03005171af490f2d2ea270f1146",
+      "source": "/workspace/scratch/566c02b37a6c/ack/.obj/mips-targets-node/native/linuxmips/fortran-integers-O1/program.exe"
+    },
+    {
+      "bytes": 89,
+      "path": "native-node-matrix/native/linuxmips/fortran-integers-O1/square.f",
+      "sha256": "9ac99d5e914c67572955550fef7abba34984c190902b157970ec80ac13927a13",
+      "source": "/workspace/scratch/566c02b37a6c/ack/.obj/mips-targets-node/native/linuxmips/fortran-integers-O1/square.f"
+    },
+    {
+      "bytes": 27,
+      "path": "native-node-matrix/native/linuxmips/fortran-integers-O1/values.inc",
+      "sha256": "88875bdb670692f8e4e3f4a6a0552d6327c97c511eaee2c9dd8ae69608321c73",
+      "source": "/workspace/scratch/566c02b37a6c/ack/.obj/mips-targets-node/native/linuxmips/fortran-integers-O1/values.inc"
+    },
+    {
+      "bytes": 311,
+      "path": "native-node-matrix/native/linuxmips/hello-O0/compile.json",
+      "sha256": "5e7c52f5d0809de92a3f715792afd8e7c6707cdac9bc1b2df5748833dd1fd2fb",
+      "source": "/workspace/scratch/566c02b37a6c/ack/.obj/mips-targets-node/native/linuxmips/hello-O0/compile.json"
+    },
+    {
+      "bytes": 523,
+      "path": "native-node-matrix/native/linuxmips/hello-O0/execution.json",
+      "sha256": "a52b3b76a1f4fff35f52f43d80737bb73c36f82d8b89ab66de7d5deff342e1b0",
+      "source": "/workspace/scratch/566c02b37a6c/ack/.obj/mips-targets-node/native/linuxmips/hello-O0/execution.json"
+    },
+    {
+      "bytes": 81,
+      "path": "native-node-matrix/native/linuxmips/hello-O0/main.c",
+      "sha256": "bb11109424fef6bd970b3e0561be71ecdf1e2eae32b22b20c3b908ec0dc13efa",
+      "source": "/workspace/scratch/566c02b37a6c/ack/.obj/mips-targets-node/native/linuxmips/hello-O0/main.c"
+    },
+    {
+      "bytes": 13860,
+      "path": "native-node-matrix/native/linuxmips/hello-O0/program.exe",
+      "sha256": "2d964f96fff60201eb3421070306f2a892aa5de004690cd32b18d415a69bac12",
+      "source": "/workspace/scratch/566c02b37a6c/ack/.obj/mips-targets-node/native/linuxmips/hello-O0/program.exe"
+    },
+    {
+      "bytes": 311,
+      "path": "native-node-matrix/native/linuxmips/hello-O1/compile.json",
+      "sha256": "fcbf9e1f2c42a14447fedfbd69ec2b99f5f5f0234031c89f818ec6830337a835",
+      "source": "/workspace/scratch/566c02b37a6c/ack/.obj/mips-targets-node/native/linuxmips/hello-O1/compile.json"
+    },
+    {
+      "bytes": 523,
+      "path": "native-node-matrix/native/linuxmips/hello-O1/execution.json",
+      "sha256": "7af93c9933781ada472d0044a45cabae8247b51e8653170566b100e37efacb2f",
+      "source": "/workspace/scratch/566c02b37a6c/ack/.obj/mips-targets-node/native/linuxmips/hello-O1/execution.json"
+    },
+    {
+      "bytes": 81,
+      "path": "native-node-matrix/native/linuxmips/hello-O1/main.c",
+      "sha256": "bb11109424fef6bd970b3e0561be71ecdf1e2eae32b22b20c3b908ec0dc13efa",
+      "source": "/workspace/scratch/566c02b37a6c/ack/.obj/mips-targets-node/native/linuxmips/hello-O1/main.c"
+    },
+    {
+      "bytes": 13860,
+      "path": "native-node-matrix/native/linuxmips/hello-O1/program.exe",
+      "sha256": "2d964f96fff60201eb3421070306f2a892aa5de004690cd32b18d415a69bac12",
+      "source": "/workspace/scratch/566c02b37a6c/ack/.obj/mips-targets-node/native/linuxmips/hello-O1/program.exe"
+    },
+    {
+      "bytes": 311,
+      "path": "native-node-matrix/native/linuxmips/integers-O0/compile.json",
+      "sha256": "f1863feac7bf4bc35eba0c1681a97363ddbe5ef3744fa35e601ff3e0cb2c4498",
+      "source": "/workspace/scratch/566c02b37a6c/ack/.obj/mips-targets-node/native/linuxmips/integers-O0/compile.json"
+    },
+    {
+      "bytes": 580,
+      "path": "native-node-matrix/native/linuxmips/integers-O0/execution.json",
+      "sha256": "d51c4198ec65578d3be3abefd96b74593375de140414ad9f2d30ebcab766f031",
+      "source": "/workspace/scratch/566c02b37a6c/ack/.obj/mips-targets-node/native/linuxmips/integers-O0/execution.json"
+    },
+    {
+      "bytes": 578,
+      "path": "native-node-matrix/native/linuxmips/integers-O0/main.c",
+      "sha256": "f86acea18ad279e37a2bf51b83f850f026784dfcfc2b7b1fa9cb836ab15afe00",
+      "source": "/workspace/scratch/566c02b37a6c/ack/.obj/mips-targets-node/native/linuxmips/integers-O0/main.c"
+    },
+    {
+      "bytes": 67281,
+      "path": "native-node-matrix/native/linuxmips/integers-O0/program.exe",
+      "sha256": "615f74853c455888671148517a63401e1a25bdef28272829c9974bc02763b207",
+      "source": "/workspace/scratch/566c02b37a6c/ack/.obj/mips-targets-node/native/linuxmips/integers-O0/program.exe"
+    },
+    {
+      "bytes": 311,
+      "path": "native-node-matrix/native/linuxmips/integers-O1/compile.json",
+      "sha256": "7e7e8f922df406863de6294a7fe44377333ac8d0db01bee7bb2cd887a95274ff",
+      "source": "/workspace/scratch/566c02b37a6c/ack/.obj/mips-targets-node/native/linuxmips/integers-O1/compile.json"
+    },
+    {
+      "bytes": 580,
+      "path": "native-node-matrix/native/linuxmips/integers-O1/execution.json",
+      "sha256": "ec5b08147bf7179d728fa837906a56d4edd132b7e9e4f02cb96d18e4a2156f00",
+      "source": "/workspace/scratch/566c02b37a6c/ack/.obj/mips-targets-node/native/linuxmips/integers-O1/execution.json"
+    },
+    {
+      "bytes": 578,
+      "path": "native-node-matrix/native/linuxmips/integers-O1/main.c",
+      "sha256": "f86acea18ad279e37a2bf51b83f850f026784dfcfc2b7b1fa9cb836ab15afe00",
+      "source": "/workspace/scratch/566c02b37a6c/ack/.obj/mips-targets-node/native/linuxmips/integers-O1/main.c"
+    },
+    {
+      "bytes": 67281,
+      "path": "native-node-matrix/native/linuxmips/integers-O1/program.exe",
+      "sha256": "615f74853c455888671148517a63401e1a25bdef28272829c9974bc02763b207",
+      "source": "/workspace/scratch/566c02b37a6c/ack/.obj/mips-targets-node/native/linuxmips/integers-O1/program.exe"
+    },
+    {
+      "bytes": 313,
+      "path": "native-node-matrix/native/linuxmips/modula2-hello-O0/compile.json",
+      "sha256": "dde027bee1f01f88ebc1d9706895e2550be3ca8963e835ad5057547001afff86",
+      "source": "/workspace/scratch/566c02b37a6c/ack/.obj/mips-targets-node/native/linuxmips/modula2-hello-O0/compile.json"
+    },
+    {
+      "bytes": 552,
+      "path": "native-node-matrix/native/linuxmips/modula2-hello-O0/execution.json",
+      "sha256": "c6df654f9372fa3e921ed339ef2562bf29649f96152e199cc8ad847aa033fef3",
+      "source": "/workspace/scratch/566c02b37a6c/ack/.obj/mips-targets-node/native/linuxmips/modula2-hello-O0/execution.json"
+    },
+    {
+      "bytes": 119,
+      "path": "native-node-matrix/native/linuxmips/modula2-hello-O0/main.mod",
+      "sha256": "b77deb4d6dd3afea10ffb23834a909a64207c5632ac9d25b8f4eab6c301e2691",
+      "source": "/workspace/scratch/566c02b37a6c/ack/.obj/mips-targets-node/native/linuxmips/modula2-hello-O0/main.mod"
+    },
+    {
+      "bytes": 63820,
+      "path": "native-node-matrix/native/linuxmips/modula2-hello-O0/program.exe",
+      "sha256": "64996e4d173f7bf527117a59ef887af5e818f60bbd7e4991eaaba18fa9cc160d",
+      "source": "/workspace/scratch/566c02b37a6c/ack/.obj/mips-targets-node/native/linuxmips/modula2-hello-O0/program.exe"
+    },
+    {
+      "bytes": 313,
+      "path": "native-node-matrix/native/linuxmips/modula2-hello-O1/compile.json",
+      "sha256": "f7019503e4e58a4b787c2c30261540f4298feaa5e38ab42ea88cf75b4831ff77",
+      "source": "/workspace/scratch/566c02b37a6c/ack/.obj/mips-targets-node/native/linuxmips/modula2-hello-O1/compile.json"
+    },
+    {
+      "bytes": 551,
+      "path": "native-node-matrix/native/linuxmips/modula2-hello-O1/execution.json",
+      "sha256": "1588e9b4ae49aba2e5f7043c0b96643f4888b88242a2b66956bf165c6a883156",
+      "source": "/workspace/scratch/566c02b37a6c/ack/.obj/mips-targets-node/native/linuxmips/modula2-hello-O1/execution.json"
+    },
+    {
+      "bytes": 119,
+      "path": "native-node-matrix/native/linuxmips/modula2-hello-O1/main.mod",
+      "sha256": "b77deb4d6dd3afea10ffb23834a909a64207c5632ac9d25b8f4eab6c301e2691",
+      "source": "/workspace/scratch/566c02b37a6c/ack/.obj/mips-targets-node/native/linuxmips/modula2-hello-O1/main.mod"
+    },
+    {
+      "bytes": 63820,
+      "path": "native-node-matrix/native/linuxmips/modula2-hello-O1/program.exe",
+      "sha256": "64996e4d173f7bf527117a59ef887af5e818f60bbd7e4991eaaba18fa9cc160d",
+      "source": "/workspace/scratch/566c02b37a6c/ack/.obj/mips-targets-node/native/linuxmips/modula2-hello-O1/program.exe"
+    },
+    {
+      "bytes": 382,
+      "path": "native-node-matrix/native/linuxmips/modula2-integers-O0/compile.json",
+      "sha256": "e855f20de77932c2f0a7065e80a7a2168080a32eb1ecd2caaf0e365d57c87e6c",
+      "source": "/workspace/scratch/566c02b37a6c/ack/.obj/mips-targets-node/native/linuxmips/modula2-integers-O0/compile.json"
+    },
+    {
+      "bytes": 582,
+      "path": "native-node-matrix/native/linuxmips/modula2-integers-O0/execution.json",
+      "sha256": "56f4bd376ce0788cd8b50016f44c06d9bd5c1d115def0bfe699d574fd28b2843",
+      "source": "/workspace/scratch/566c02b37a6c/ack/.obj/mips-targets-node/native/linuxmips/modula2-integers-O0/execution.json"
+    },
+    {
+      "bytes": 612,
+      "path": "native-node-matrix/native/linuxmips/modula2-integers-O0/main.mod",
+      "sha256": "12e074cb6001fdf88838f17bbd29c9559b734ef75605229073d7afacf99a5211",
+      "source": "/workspace/scratch/566c02b37a6c/ack/.obj/mips-targets-node/native/linuxmips/modula2-integers-O0/main.mod"
+    },
+    {
+      "bytes": 64993,
+      "path": "native-node-matrix/native/linuxmips/modula2-integers-O0/program.exe",
+      "sha256": "26c438f78afd1c297632eb0eadc3c48e3305af9c410297b4208736e839f4859b",
+      "source": "/workspace/scratch/566c02b37a6c/ack/.obj/mips-targets-node/native/linuxmips/modula2-integers-O0/program.exe"
+    },
+    {
+      "bytes": 382,
+      "path": "native-node-matrix/native/linuxmips/modula2-integers-O1/compile.json",
+      "sha256": "9f9a6c258b7912115290d80f7d23503d5f660ef1eb5188c53464ca2a8d7ac7c0",
+      "source": "/workspace/scratch/566c02b37a6c/ack/.obj/mips-targets-node/native/linuxmips/modula2-integers-O1/compile.json"
+    },
+    {
+      "bytes": 582,
+      "path": "native-node-matrix/native/linuxmips/modula2-integers-O1/execution.json",
+      "sha256": "7c7f08893827e47c576e8e78b9c71bdf0acfb7e4d49a6df602d838d57d7f1304",
+      "source": "/workspace/scratch/566c02b37a6c/ack/.obj/mips-targets-node/native/linuxmips/modula2-integers-O1/execution.json"
+    },
+    {
+      "bytes": 612,
+      "path": "native-node-matrix/native/linuxmips/modula2-integers-O1/main.mod",
+      "sha256": "12e074cb6001fdf88838f17bbd29c9559b734ef75605229073d7afacf99a5211",
+      "source": "/workspace/scratch/566c02b37a6c/ack/.obj/mips-targets-node/native/linuxmips/modula2-integers-O1/main.mod"
+    },
+    {
+      "bytes": 64993,
+      "path": "native-node-matrix/native/linuxmips/modula2-integers-O1/program.exe",
+      "sha256": "26c438f78afd1c297632eb0eadc3c48e3305af9c410297b4208736e839f4859b",
+      "source": "/workspace/scratch/566c02b37a6c/ack/.obj/mips-targets-node/native/linuxmips/modula2-integers-O1/program.exe"
+    },
+    {
+      "bytes": 313,
+      "path": "native-node-matrix/native/linuxmips/occam-channels-O0/compile.json",
+      "sha256": "eb14a07ba8dac5e5d4ce282a454f94dfea1773fb237bfb2c5cffbd21689f1c47",
+      "source": "/workspace/scratch/566c02b37a6c/ack/.obj/mips-targets-node/native/linuxmips/occam-channels-O0/compile.json"
+    },
+    {
+      "bytes": 526,
+      "path": "native-node-matrix/native/linuxmips/occam-channels-O0/execution.json",
+      "sha256": "c092c504d3fa0127863c052e56cf055394ec6a2971e2237cf66dda63de849b4d",
+      "source": "/workspace/scratch/566c02b37a6c/ack/.obj/mips-targets-node/native/linuxmips/occam-channels-O0/execution.json"
+    },
+    {
+      "bytes": 995,
+      "path": "native-node-matrix/native/linuxmips/occam-channels-O0/main.ocm",
+      "sha256": "7ee8746c0650380d1e05b06776224e95ef0d614968b7f569778f902c9918117a",
+      "source": "/workspace/scratch/566c02b37a6c/ack/.obj/mips-targets-node/native/linuxmips/occam-channels-O0/main.ocm"
+    },
+    {
+      "bytes": 101979,
+      "path": "native-node-matrix/native/linuxmips/occam-channels-O0/program.exe",
+      "sha256": "f55bcf31fc0c556f7eef12d2a42d7b0daa0b8e5d876f41f842f0991ad0cb6e01",
+      "source": "/workspace/scratch/566c02b37a6c/ack/.obj/mips-targets-node/native/linuxmips/occam-channels-O0/program.exe"
+    },
+    {
+      "bytes": 313,
+      "path": "native-node-matrix/native/linuxmips/occam-channels-O1/compile.json",
+      "sha256": "f86a7a16d4f19934682b8876df6cd6532caa64b25705f61d56c24ec2a13e93ca",
+      "source": "/workspace/scratch/566c02b37a6c/ack/.obj/mips-targets-node/native/linuxmips/occam-channels-O1/compile.json"
+    },
+    {
+      "bytes": 526,
+      "path": "native-node-matrix/native/linuxmips/occam-channels-O1/execution.json",
+      "sha256": "16b0f1d27acb159e3da3f769898e14875c093111ab37603ce4d3bdf995b7a176",
+      "source": "/workspace/scratch/566c02b37a6c/ack/.obj/mips-targets-node/native/linuxmips/occam-channels-O1/execution.json"
+    },
+    {
+      "bytes": 995,
+      "path": "native-node-matrix/native/linuxmips/occam-channels-O1/main.ocm",
+      "sha256": "7ee8746c0650380d1e05b06776224e95ef0d614968b7f569778f902c9918117a",
+      "source": "/workspace/scratch/566c02b37a6c/ack/.obj/mips-targets-node/native/linuxmips/occam-channels-O1/main.ocm"
+    },
+    {
+      "bytes": 101979,
+      "path": "native-node-matrix/native/linuxmips/occam-channels-O1/program.exe",
+      "sha256": "f55bcf31fc0c556f7eef12d2a42d7b0daa0b8e5d876f41f842f0991ad0cb6e01",
+      "source": "/workspace/scratch/566c02b37a6c/ack/.obj/mips-targets-node/native/linuxmips/occam-channels-O1/program.exe"
+    },
+    {
+      "bytes": 313,
+      "path": "native-node-matrix/native/linuxmips/occam-hello-O0/compile.json",
+      "sha256": "5f1ddad3c37cbb218cad9df2cee41409a2d397262b57794a2608ea574d4627cb",
+      "source": "/workspace/scratch/566c02b37a6c/ack/.obj/mips-targets-node/native/linuxmips/occam-hello-O0/compile.json"
+    },
+    {
+      "bytes": 496,
+      "path": "native-node-matrix/native/linuxmips/occam-hello-O0/execution.json",
+      "sha256": "85ea5d1d03b71853c68d43eac87eee11f24ea3abeccdec443796e4d9ed0f70c9",
+      "source": "/workspace/scratch/566c02b37a6c/ack/.obj/mips-targets-node/native/linuxmips/occam-hello-O0/execution.json"
+    },
+    {
+      "bytes": 29,
+      "path": "native-node-matrix/native/linuxmips/occam-hello-O0/main.ocm",
+      "sha256": "df971afbad5dbe74116512ca201406a038dca3a1d2d27ee41b71eddac0a07be7",
+      "source": "/workspace/scratch/566c02b37a6c/ack/.obj/mips-targets-node/native/linuxmips/occam-hello-O0/main.ocm"
+    },
+    {
+      "bytes": 87138,
+      "path": "native-node-matrix/native/linuxmips/occam-hello-O0/program.exe",
+      "sha256": "af701182a63a639d3e8d18a30f47722b2ea0db0d850108f8b841d28ccc5b461f",
+      "source": "/workspace/scratch/566c02b37a6c/ack/.obj/mips-targets-node/native/linuxmips/occam-hello-O0/program.exe"
+    },
+    {
+      "bytes": 313,
+      "path": "native-node-matrix/native/linuxmips/occam-hello-O1/compile.json",
+      "sha256": "c769e423df4e5d49213ca97415d8bc901d111f3e6241fa632651ec942fb6316c",
+      "source": "/workspace/scratch/566c02b37a6c/ack/.obj/mips-targets-node/native/linuxmips/occam-hello-O1/compile.json"
+    },
+    {
+      "bytes": 496,
+      "path": "native-node-matrix/native/linuxmips/occam-hello-O1/execution.json",
+      "sha256": "697455ad6573c2adefd45af6137184c1fbc351c19f523e164d7ea36e8d2e5a2b",
+      "source": "/workspace/scratch/566c02b37a6c/ack/.obj/mips-targets-node/native/linuxmips/occam-hello-O1/execution.json"
+    },
+    {
+      "bytes": 29,
+      "path": "native-node-matrix/native/linuxmips/occam-hello-O1/main.ocm",
+      "sha256": "df971afbad5dbe74116512ca201406a038dca3a1d2d27ee41b71eddac0a07be7",
+      "source": "/workspace/scratch/566c02b37a6c/ack/.obj/mips-targets-node/native/linuxmips/occam-hello-O1/main.ocm"
+    },
+    {
+      "bytes": 87138,
+      "path": "native-node-matrix/native/linuxmips/occam-hello-O1/program.exe",
+      "sha256": "af701182a63a639d3e8d18a30f47722b2ea0db0d850108f8b841d28ccc5b461f",
+      "source": "/workspace/scratch/566c02b37a6c/ack/.obj/mips-targets-node/native/linuxmips/occam-hello-O1/program.exe"
+    },
+    {
+      "bytes": 311,
+      "path": "native-node-matrix/native/linuxmips/pascal-hello-O0/compile.json",
+      "sha256": "7ffc20b23c4afc22a96163fe07e29c215cb409b9df900cfc2a3a2dc4a767aba3",
+      "source": "/workspace/scratch/566c02b37a6c/ack/.obj/mips-targets-node/native/linuxmips/pascal-hello-O0/compile.json"
+    },
+    {
+      "bytes": 545,
+      "path": "native-node-matrix/native/linuxmips/pascal-hello-O0/execution.json",
+      "sha256": "b1250e93f9d8ca6c60607b967a326bed8af1c2948c13b1a5fdc67ed4d88cef78",
+      "source": "/workspace/scratch/566c02b37a6c/ack/.obj/mips-targets-node/native/linuxmips/pascal-hello-O0/execution.json"
+    },
+    {
+      "bytes": 67,
+      "path": "native-node-matrix/native/linuxmips/pascal-hello-O0/main.p",
+      "sha256": "2f17aac4ec9b6accc50b45d8ef624fca34f715327da62647180df5c188c87b8e",
+      "source": "/workspace/scratch/566c02b37a6c/ack/.obj/mips-targets-node/native/linuxmips/pascal-hello-O0/main.p"
+    },
+    {
+      "bytes": 12241,
+      "path": "native-node-matrix/native/linuxmips/pascal-hello-O0/program.exe",
+      "sha256": "01c2f69914bd241a637ba484c50ef52c3025a0b199a0b3640cb2cf8eaa46ccd8",
+      "source": "/workspace/scratch/566c02b37a6c/ack/.obj/mips-targets-node/native/linuxmips/pascal-hello-O0/program.exe"
+    },
+    {
+      "bytes": 311,
+      "path": "native-node-matrix/native/linuxmips/pascal-hello-O1/compile.json",
+      "sha256": "73e5d4b8011325713e8fd4c764bb1e7d413772eb06a2db8f13d87713ccb0c7e1",
+      "source": "/workspace/scratch/566c02b37a6c/ack/.obj/mips-targets-node/native/linuxmips/pascal-hello-O1/compile.json"
+    },
+    {
+      "bytes": 545,
+      "path": "native-node-matrix/native/linuxmips/pascal-hello-O1/execution.json",
+      "sha256": "efe4f28830749bb44eeace113a9b086b0db184ff1ae27b60b3a1a9b75f8fdadf",
+      "source": "/workspace/scratch/566c02b37a6c/ack/.obj/mips-targets-node/native/linuxmips/pascal-hello-O1/execution.json"
+    },
+    {
+      "bytes": 67,
+      "path": "native-node-matrix/native/linuxmips/pascal-hello-O1/main.p",
+      "sha256": "2f17aac4ec9b6accc50b45d8ef624fca34f715327da62647180df5c188c87b8e",
+      "source": "/workspace/scratch/566c02b37a6c/ack/.obj/mips-targets-node/native/linuxmips/pascal-hello-O1/main.p"
+    },
+    {
+      "bytes": 12241,
+      "path": "native-node-matrix/native/linuxmips/pascal-hello-O1/program.exe",
+      "sha256": "01c2f69914bd241a637ba484c50ef52c3025a0b199a0b3640cb2cf8eaa46ccd8",
+      "source": "/workspace/scratch/566c02b37a6c/ack/.obj/mips-targets-node/native/linuxmips/pascal-hello-O1/program.exe"
+    },
+    {
+      "bytes": 310,
+      "path": "native-node-matrix/native/linuxmips/pascal-integers-O0/compile.json",
+      "sha256": "3ffdef8550b24b0a39e6e46d5e67e991582838a74375c113d07276b3c06eea99",
+      "source": "/workspace/scratch/566c02b37a6c/ack/.obj/mips-targets-node/native/linuxmips/pascal-integers-O0/compile.json"
+    },
+    {
+      "bytes": 575,
+      "path": "native-node-matrix/native/linuxmips/pascal-integers-O0/execution.json",
+      "sha256": "98e6a4ee729bd4b6c741458c43204d8f9ead009ea6a0905d07f118c004684fb9",
+      "source": "/workspace/scratch/566c02b37a6c/ack/.obj/mips-targets-node/native/linuxmips/pascal-integers-O0/execution.json"
+    },
+    {
+      "bytes": 515,
+      "path": "native-node-matrix/native/linuxmips/pascal-integers-O0/main.p",
+      "sha256": "6ed983f2532734f9c45cb652e91cbbd02d80abf7ade5a15c9508c527a2c70f96",
+      "source": "/workspace/scratch/566c02b37a6c/ack/.obj/mips-targets-node/native/linuxmips/pascal-integers-O0/main.p"
+    },
+    {
+      "bytes": 15020,
+      "path": "native-node-matrix/native/linuxmips/pascal-integers-O0/program.exe",
+      "sha256": "470e28c9892135782ea239ac1359fdf2339c395f7d76782c78b5b43d68e58ec0",
+      "source": "/workspace/scratch/566c02b37a6c/ack/.obj/mips-targets-node/native/linuxmips/pascal-integers-O0/program.exe"
+    },
+    {
+      "bytes": 311,
+      "path": "native-node-matrix/native/linuxmips/pascal-integers-O1/compile.json",
+      "sha256": "1c7d7319c6314fef4cbdb3186b2ed5fe71dff681a7984efe16dff8575d9e0c43",
+      "source": "/workspace/scratch/566c02b37a6c/ack/.obj/mips-targets-node/native/linuxmips/pascal-integers-O1/compile.json"
+    },
+    {
+      "bytes": 574,
+      "path": "native-node-matrix/native/linuxmips/pascal-integers-O1/execution.json",
+      "sha256": "5bbb0ed596d3896f3d4ab9cc73e5dcef0db6226ccff9d9a128ed10ff9c6f072d",
+      "source": "/workspace/scratch/566c02b37a6c/ack/.obj/mips-targets-node/native/linuxmips/pascal-integers-O1/execution.json"
+    },
+    {
+      "bytes": 515,
+      "path": "native-node-matrix/native/linuxmips/pascal-integers-O1/main.p",
+      "sha256": "6ed983f2532734f9c45cb652e91cbbd02d80abf7ade5a15c9508c527a2c70f96",
+      "source": "/workspace/scratch/566c02b37a6c/ack/.obj/mips-targets-node/native/linuxmips/pascal-integers-O1/main.p"
+    },
+    {
+      "bytes": 15020,
+      "path": "native-node-matrix/native/linuxmips/pascal-integers-O1/program.exe",
+      "sha256": "470e28c9892135782ea239ac1359fdf2339c395f7d76782c78b5b43d68e58ec0",
+      "source": "/workspace/scratch/566c02b37a6c/ack/.obj/mips-targets-node/native/linuxmips/pascal-integers-O1/program.exe"
+    },
+    {
+      "bytes": 1620,
+      "path": "native-node-matrix/node-process.json",
+      "sha256": "433d19bca84b23f9dcc3334ae9adc0003f52807374b264a0b7016436b8a3f507",
+      "source": "/workspace/scratch/566c02b37a6c/ack/.obj/mips-targets-node/node-process.json"
+    },
+    {
+      "bytes": 3784319,
+      "path": "native-node-matrix/node-raw.json",
+      "sha256": "9a64fc63270fc19ad8b2a84c5985a4e9351645ac55355e0535113218cb547879",
+      "source": "/workspace/scratch/566c02b37a6c/ack/.obj/mips-targets-node/node-raw.json"
+    },
+    {
+      "bytes": 2610,
+      "path": "native-node-matrix/node/linuxmips/algol68-hello-O0/compile.json",
+      "sha256": "e1c629a4e4e4f590ef0a942441b8258c04007a4fba30834a738835ee329626b2",
+      "source": "/workspace/scratch/566c02b37a6c/ack/.obj/mips-targets-node/node/linuxmips/algol68-hello-O0/compile.json"
+    },
+    {
+      "bytes": 743,
+      "path": "native-node-matrix/node/linuxmips/algol68-hello-O0/execution.json",
+      "sha256": "6837fabf1b23915df699a7ec6cbfffc36bd5dc9cb9106c8f2267a44b5632e30a",
+      "source": "/workspace/scratch/566c02b37a6c/ack/.obj/mips-targets-node/node/linuxmips/algol68-hello-O0/execution.json"
+    },
+    {
+      "bytes": 177707,
+      "path": "native-node-matrix/node/linuxmips/algol68-hello-O0/program.exe",
+      "sha256": "d62b884dcb9c86b9e55b54bfa175f909e8802bfc825bef9ae20c4b0394823059",
+      "source": "/workspace/scratch/566c02b37a6c/ack/.obj/mips-targets-node/node/linuxmips/algol68-hello-O0/program.exe"
+    },
+    {
+      "bytes": 2608,
+      "path": "native-node-matrix/node/linuxmips/algol68-hello-O1/compile.json",
+      "sha256": "92d5703e3f7c4ab6039c053de5e3a0d93c29e848666975a6101b7ab941fef9e4",
+      "source": "/workspace/scratch/566c02b37a6c/ack/.obj/mips-targets-node/node/linuxmips/algol68-hello-O1/compile.json"
+    },
+    {
+      "bytes": 743,
+      "path": "native-node-matrix/node/linuxmips/algol68-hello-O1/execution.json",
+      "sha256": "cbbb56165b8e56e78279582d92cce06b29678c0f54346d273cc0e5f496ee4bf1",
+      "source": "/workspace/scratch/566c02b37a6c/ack/.obj/mips-targets-node/node/linuxmips/algol68-hello-O1/execution.json"
+    },
+    {
+      "bytes": 177707,
+      "path": "native-node-matrix/node/linuxmips/algol68-hello-O1/program.exe",
+      "sha256": "d62b884dcb9c86b9e55b54bfa175f909e8802bfc825bef9ae20c4b0394823059",
+      "source": "/workspace/scratch/566c02b37a6c/ack/.obj/mips-targets-node/node/linuxmips/algol68-hello-O1/program.exe"
+    },
+    {
+      "bytes": 2622,
+      "path": "native-node-matrix/node/linuxmips/algol68-runtime-O0/compile.json",
+      "sha256": "ef946328b08e802cde281216a0b41fd7b6d9f1d14bb620579f5211288a7447b7",
+      "source": "/workspace/scratch/566c02b37a6c/ack/.obj/mips-targets-node/node/linuxmips/algol68-runtime-O0/compile.json"
+    },
+    {
+      "bytes": 825,
+      "path": "native-node-matrix/node/linuxmips/algol68-runtime-O0/execution.json",
+      "sha256": "acade5cc4204ae732fb4a7af97fb791d7bb975c399828f5825bd2bc85f930186",
+      "source": "/workspace/scratch/566c02b37a6c/ack/.obj/mips-targets-node/node/linuxmips/algol68-runtime-O0/execution.json"
+    },
+    {
+      "bytes": 218793,
+      "path": "native-node-matrix/node/linuxmips/algol68-runtime-O0/program.exe",
+      "sha256": "c24d5b6b07089b55798055f0cd614aa0eea320a3c5833d02a5a144f05bd2684c",
+      "source": "/workspace/scratch/566c02b37a6c/ack/.obj/mips-targets-node/node/linuxmips/algol68-runtime-O0/program.exe"
+    },
+    {
+      "bytes": 2618,
+      "path": "native-node-matrix/node/linuxmips/algol68-runtime-O1/compile.json",
+      "sha256": "e92c9a625d86651f9f2f2a7b2bb13383e6a191c533d387234209e72ced586bfc",
+      "source": "/workspace/scratch/566c02b37a6c/ack/.obj/mips-targets-node/node/linuxmips/algol68-runtime-O1/compile.json"
+    },
+    {
+      "bytes": 826,
+      "path": "native-node-matrix/node/linuxmips/algol68-runtime-O1/execution.json",
+      "sha256": "6a2ab4561a598055fa3de9bea49e80528fa240316a95ffbda0b19630682d61c8",
+      "source": "/workspace/scratch/566c02b37a6c/ack/.obj/mips-targets-node/node/linuxmips/algol68-runtime-O1/execution.json"
+    },
+    {
+      "bytes": 218793,
+      "path": "native-node-matrix/node/linuxmips/algol68-runtime-O1/program.exe",
+      "sha256": "c24d5b6b07089b55798055f0cd614aa0eea320a3c5833d02a5a144f05bd2684c",
+      "source": "/workspace/scratch/566c02b37a6c/ack/.obj/mips-targets-node/node/linuxmips/algol68-runtime-O1/program.exe"
+    },
+    {
+      "bytes": 2510,
+      "path": "native-node-matrix/node/linuxmips/basic-hello-O0/compile.json",
+      "sha256": "34e3c305ee35ed61fca4708e507655a65db7e176889174303b68c57be50b1f70",
+      "source": "/workspace/scratch/566c02b37a6c/ack/.obj/mips-targets-node/node/linuxmips/basic-hello-O0/compile.json"
+    },
+    {
+      "bytes": 539,
+      "path": "native-node-matrix/node/linuxmips/basic-hello-O0/execution.json",
+      "sha256": "2f215fee8b5ce72f749653137c71dd24f4b8ceb19c1f34be8fbb3d00a499fb53",
+      "source": "/workspace/scratch/566c02b37a6c/ack/.obj/mips-targets-node/node/linuxmips/basic-hello-O0/execution.json"
+    },
+    {
+      "bytes": 99667,
+      "path": "native-node-matrix/node/linuxmips/basic-hello-O0/program.exe",
+      "sha256": "bedb2ec58e61113f5c5aa4d928deef1bd3a1fd2fb0da694534b1dfffd65ecdcd",
+      "source": "/workspace/scratch/566c02b37a6c/ack/.obj/mips-targets-node/node/linuxmips/basic-hello-O0/program.exe"
+    },
+    {
+      "bytes": 2512,
+      "path": "native-node-matrix/node/linuxmips/basic-hello-O1/compile.json",
+      "sha256": "42e3955f5632196d1246d858166d6536aec1c242a78ceba866ffe277be9bccb3",
+      "source": "/workspace/scratch/566c02b37a6c/ack/.obj/mips-targets-node/node/linuxmips/basic-hello-O1/compile.json"
+    },
+    {
+      "bytes": 539,
+      "path": "native-node-matrix/node/linuxmips/basic-hello-O1/execution.json",
+      "sha256": "48fc026b4846fc29089e6a03c373c9bf050acf5063e538ed916dc16ed796cd7b",
+      "source": "/workspace/scratch/566c02b37a6c/ack/.obj/mips-targets-node/node/linuxmips/basic-hello-O1/execution.json"
+    },
+    {
+      "bytes": 99667,
+      "path": "native-node-matrix/node/linuxmips/basic-hello-O1/program.exe",
+      "sha256": "bedb2ec58e61113f5c5aa4d928deef1bd3a1fd2fb0da694534b1dfffd65ecdcd",
+      "source": "/workspace/scratch/566c02b37a6c/ack/.obj/mips-targets-node/node/linuxmips/basic-hello-O1/program.exe"
+    },
+    {
+      "bytes": 2523,
+      "path": "native-node-matrix/node/linuxmips/basic-integers-O0/compile.json",
+      "sha256": "04ef6f98b731737b2979ef2a4cf3a842b4506224b82d2009317e7ad8db179876",
+      "source": "/workspace/scratch/566c02b37a6c/ack/.obj/mips-targets-node/node/linuxmips/basic-integers-O0/compile.json"
+    },
+    {
+      "bytes": 575,
+      "path": "native-node-matrix/node/linuxmips/basic-integers-O0/execution.json",
+      "sha256": "caec35c601cf189cd16169331fa7716eecfdafb46ef8a5e38070cfef91992d28",
+      "source": "/workspace/scratch/566c02b37a6c/ack/.obj/mips-targets-node/node/linuxmips/basic-integers-O0/execution.json"
+    },
+    {
+      "bytes": 102475,
+      "path": "native-node-matrix/node/linuxmips/basic-integers-O0/program.exe",
+      "sha256": "eb60182d3bf59967cc09256886bc5d118b946185ba962dfc2d613951dbc025b0",
+      "source": "/workspace/scratch/566c02b37a6c/ack/.obj/mips-targets-node/node/linuxmips/basic-integers-O0/program.exe"
+    },
+    {
+      "bytes": 2523,
+      "path": "native-node-matrix/node/linuxmips/basic-integers-O1/compile.json",
+      "sha256": "78f64a9881d35b6a160aa898f3d8d8bf0c59d394c78f17ddf6ef1e1d7e7d48ef",
+      "source": "/workspace/scratch/566c02b37a6c/ack/.obj/mips-targets-node/node/linuxmips/basic-integers-O1/compile.json"
+    },
+    {
+      "bytes": 575,
+      "path": "native-node-matrix/node/linuxmips/basic-integers-O1/execution.json",
+      "sha256": "6c22ec628b37a1379685b1fafcd7cd4849b5ba0324da9eb8ebec62d849af9a64",
+      "source": "/workspace/scratch/566c02b37a6c/ack/.obj/mips-targets-node/node/linuxmips/basic-integers-O1/execution.json"
+    },
+    {
+      "bytes": 102475,
+      "path": "native-node-matrix/node/linuxmips/basic-integers-O1/program.exe",
+      "sha256": "eb60182d3bf59967cc09256886bc5d118b946185ba962dfc2d613951dbc025b0",
+      "source": "/workspace/scratch/566c02b37a6c/ack/.obj/mips-targets-node/node/linuxmips/basic-integers-O1/program.exe"
+    },
+    {
+      "bytes": 4698,
+      "path": "native-node-matrix/node/linuxmips/fortran-hello-O0/compile.json",
+      "sha256": "5441c61b9d45ed3d54565543763c9283318f9ab416bf385c6b7721f6ba2d9b57",
+      "source": "/workspace/scratch/566c02b37a6c/ack/.obj/mips-targets-node/node/linuxmips/fortran-hello-O0/compile.json"
+    },
+    {
+      "bytes": 535,
+      "path": "native-node-matrix/node/linuxmips/fortran-hello-O0/execution.json",
+      "sha256": "21cce8ea091624bea5110cfba3753bdb0e03dee66b86fae96c6000187d612a85",
+      "source": "/workspace/scratch/566c02b37a6c/ack/.obj/mips-targets-node/node/linuxmips/fortran-hello-O0/execution.json"
+    },
+    {
+      "bytes": 178147,
+      "path": "native-node-matrix/node/linuxmips/fortran-hello-O0/program.exe",
+      "sha256": "ab48908a74a84e0cb353e6313e537d5acc9a08efdcc3ae2ecf5a4dae2ae5ab46",
+      "source": "/workspace/scratch/566c02b37a6c/ack/.obj/mips-targets-node/node/linuxmips/fortran-hello-O0/program.exe"
+    },
+    {
+      "bytes": 4696,
+      "path": "native-node-matrix/node/linuxmips/fortran-hello-O1/compile.json",
+      "sha256": "1bfda4388397616393aea3c2f0ec434f99ce2b92a58e0e1e631e6d21d2605d47",
+      "source": "/workspace/scratch/566c02b37a6c/ack/.obj/mips-targets-node/node/linuxmips/fortran-hello-O1/compile.json"
+    },
+    {
+      "bytes": 535,
+      "path": "native-node-matrix/node/linuxmips/fortran-hello-O1/execution.json",
+      "sha256": "103a9d41dc031c32b047e4cd2d67aff4f797cd81520862a80f85c633c3cf36be",
+      "source": "/workspace/scratch/566c02b37a6c/ack/.obj/mips-targets-node/node/linuxmips/fortran-hello-O1/execution.json"
+    },
+    {
+      "bytes": 178147,
+      "path": "native-node-matrix/node/linuxmips/fortran-hello-O1/program.exe",
+      "sha256": "ab48908a74a84e0cb353e6313e537d5acc9a08efdcc3ae2ecf5a4dae2ae5ab46",
+      "source": "/workspace/scratch/566c02b37a6c/ack/.obj/mips-targets-node/node/linuxmips/fortran-hello-O1/program.exe"
+    },
+    {
+      "bytes": 7871,
+      "path": "native-node-matrix/node/linuxmips/fortran-integers-O0/compile.json",
+      "sha256": "6abb62e7063e3bd9988d7b78a7c73e17636715dc651f609fac65ae20280e2c09",
+      "source": "/workspace/scratch/566c02b37a6c/ack/.obj/mips-targets-node/node/linuxmips/fortran-integers-O0/compile.json"
+    },
+    {
+      "bytes": 577,
+      "path": "native-node-matrix/node/linuxmips/fortran-integers-O0/execution.json",
+      "sha256": "b5fbd4d9ab4390411a19042f70caa058daf059c3637be70f0a5efb9e6fa01c99",
+      "source": "/workspace/scratch/566c02b37a6c/ack/.obj/mips-targets-node/node/linuxmips/fortran-integers-O0/execution.json"
+    },
+    {
+      "bytes": 179489,
+      "path": "native-node-matrix/node/linuxmips/fortran-integers-O0/program.exe",
+      "sha256": "51dbb8ea2ba546617bbbf18f7e79666eb2a3b03005171af490f2d2ea270f1146",
+      "source": "/workspace/scratch/566c02b37a6c/ack/.obj/mips-targets-node/node/linuxmips/fortran-integers-O0/program.exe"
+    },
+    {
+      "bytes": 7863,
+      "path": "native-node-matrix/node/linuxmips/fortran-integers-O1/compile.json",
+      "sha256": "076777b2357ad9b2117fd891a826040b8688584f19558d485a04cf10b27d9ebb",
+      "source": "/workspace/scratch/566c02b37a6c/ack/.obj/mips-targets-node/node/linuxmips/fortran-integers-O1/compile.json"
+    },
+    {
+      "bytes": 577,
+      "path": "native-node-matrix/node/linuxmips/fortran-integers-O1/execution.json",
+      "sha256": "dfba412b232ab24383617675616da373a3b34cfa50c467dba6b406364468f979",
+      "source": "/workspace/scratch/566c02b37a6c/ack/.obj/mips-targets-node/node/linuxmips/fortran-integers-O1/execution.json"
+    },
+    {
+      "bytes": 179489,
+      "path": "native-node-matrix/node/linuxmips/fortran-integers-O1/program.exe",
+      "sha256": "51dbb8ea2ba546617bbbf18f7e79666eb2a3b03005171af490f2d2ea270f1146",
+      "source": "/workspace/scratch/566c02b37a6c/ack/.obj/mips-targets-node/node/linuxmips/fortran-integers-O1/program.exe"
+    },
+    {
+      "bytes": 3207,
+      "path": "native-node-matrix/node/linuxmips/hello-O0/compile.json",
+      "sha256": "d4b0f18fec45d43980e2dfd9e5591a9cd9885adbfc8b079c5887d19a0004aa99",
+      "source": "/workspace/scratch/566c02b37a6c/ack/.obj/mips-targets-node/node/linuxmips/hello-O0/compile.json"
+    },
+    {
+      "bytes": 521,
+      "path": "native-node-matrix/node/linuxmips/hello-O0/execution.json",
+      "sha256": "a8854ac5d97c7b9124a559d9a9f1b490e128941f347cbd7460992b573428596d",
+      "source": "/workspace/scratch/566c02b37a6c/ack/.obj/mips-targets-node/node/linuxmips/hello-O0/execution.json"
+    },
+    {
+      "bytes": 13860,
+      "path": "native-node-matrix/node/linuxmips/hello-O0/program.exe",
+      "sha256": "2d964f96fff60201eb3421070306f2a892aa5de004690cd32b18d415a69bac12",
+      "source": "/workspace/scratch/566c02b37a6c/ack/.obj/mips-targets-node/node/linuxmips/hello-O0/program.exe"
+    },
+    {
+      "bytes": 3201,
+      "path": "native-node-matrix/node/linuxmips/hello-O1/compile.json",
+      "sha256": "1bce669eaad4683d31fe7540dbb072b5f1d587dc172eae3f814ee1eb32ebca52",
+      "source": "/workspace/scratch/566c02b37a6c/ack/.obj/mips-targets-node/node/linuxmips/hello-O1/compile.json"
+    },
+    {
+      "bytes": 521,
+      "path": "native-node-matrix/node/linuxmips/hello-O1/execution.json",
+      "sha256": "a9acee5076c55e2e7f74495ef218e7db0dde96d1211b86eec5f2c505e01205b2",
+      "source": "/workspace/scratch/566c02b37a6c/ack/.obj/mips-targets-node/node/linuxmips/hello-O1/execution.json"
+    },
+    {
+      "bytes": 13860,
+      "path": "native-node-matrix/node/linuxmips/hello-O1/program.exe",
+      "sha256": "2d964f96fff60201eb3421070306f2a892aa5de004690cd32b18d415a69bac12",
+      "source": "/workspace/scratch/566c02b37a6c/ack/.obj/mips-targets-node/node/linuxmips/hello-O1/program.exe"
+    },
+    {
+      "bytes": 3213,
+      "path": "native-node-matrix/node/linuxmips/integers-O0/compile.json",
+      "sha256": "54df3181c17149ba2a36e493eb22444e67ab72a65e1a2f7283613a7262673cd5",
+      "source": "/workspace/scratch/566c02b37a6c/ack/.obj/mips-targets-node/node/linuxmips/integers-O0/compile.json"
+    },
+    {
+      "bytes": 578,
+      "path": "native-node-matrix/node/linuxmips/integers-O0/execution.json",
+      "sha256": "92b69728de0518b7f9ae11f4bd70146d523c9fb92aed80a7eba83f281808e9cd",
+      "source": "/workspace/scratch/566c02b37a6c/ack/.obj/mips-targets-node/node/linuxmips/integers-O0/execution.json"
+    },
+    {
+      "bytes": 67281,
+      "path": "native-node-matrix/node/linuxmips/integers-O0/program.exe",
+      "sha256": "615f74853c455888671148517a63401e1a25bdef28272829c9974bc02763b207",
+      "source": "/workspace/scratch/566c02b37a6c/ack/.obj/mips-targets-node/node/linuxmips/integers-O0/program.exe"
+    },
+    {
+      "bytes": 3216,
+      "path": "native-node-matrix/node/linuxmips/integers-O1/compile.json",
+      "sha256": "324ca20da91f46cba54caea6dea626e6613e837d1379a689939b5b23ff1bcce4",
+      "source": "/workspace/scratch/566c02b37a6c/ack/.obj/mips-targets-node/node/linuxmips/integers-O1/compile.json"
+    },
+    {
+      "bytes": 577,
+      "path": "native-node-matrix/node/linuxmips/integers-O1/execution.json",
+      "sha256": "136b93345ab4c32aaede7d1e74d49b11275e2e3744b1fcacf8874fd1507f29fd",
+      "source": "/workspace/scratch/566c02b37a6c/ack/.obj/mips-targets-node/node/linuxmips/integers-O1/execution.json"
+    },
+    {
+      "bytes": 67281,
+      "path": "native-node-matrix/node/linuxmips/integers-O1/program.exe",
+      "sha256": "615f74853c455888671148517a63401e1a25bdef28272829c9974bc02763b207",
+      "source": "/workspace/scratch/566c02b37a6c/ack/.obj/mips-targets-node/node/linuxmips/integers-O1/program.exe"
+    },
+    {
+      "bytes": 2558,
+      "path": "native-node-matrix/node/linuxmips/modula2-hello-O0/compile.json",
+      "sha256": "a74664fdc631a53696885ca79bf7b4012435eb38746fd173fc8af330d71dbbf9",
+      "source": "/workspace/scratch/566c02b37a6c/ack/.obj/mips-targets-node/node/linuxmips/modula2-hello-O0/compile.json"
+    },
+    {
+      "bytes": 550,
+      "path": "native-node-matrix/node/linuxmips/modula2-hello-O0/execution.json",
+      "sha256": "1d7a8662eebfefbe0e556cb3e3942f37ff239672e61fd440e1e26a80e0f11aa0",
+      "source": "/workspace/scratch/566c02b37a6c/ack/.obj/mips-targets-node/node/linuxmips/modula2-hello-O0/execution.json"
+    },
+    {
+      "bytes": 63820,
+      "path": "native-node-matrix/node/linuxmips/modula2-hello-O0/program.exe",
+      "sha256": "64996e4d173f7bf527117a59ef887af5e818f60bbd7e4991eaaba18fa9cc160d",
+      "source": "/workspace/scratch/566c02b37a6c/ack/.obj/mips-targets-node/node/linuxmips/modula2-hello-O0/program.exe"
+    },
+    {
+      "bytes": 2558,
+      "path": "native-node-matrix/node/linuxmips/modula2-hello-O1/compile.json",
+      "sha256": "0adbb3de42e77a064db59e69e43b7e64621a6e29709e8e07abf5f7b3b254ddb9",
+      "source": "/workspace/scratch/566c02b37a6c/ack/.obj/mips-targets-node/node/linuxmips/modula2-hello-O1/compile.json"
+    },
+    {
+      "bytes": 550,
+      "path": "native-node-matrix/node/linuxmips/modula2-hello-O1/execution.json",
+      "sha256": "3f016df8bdab38a8dbcbcd43ffcbcc67ca2279847c8f7b1c0cae693f8c508512",
+      "source": "/workspace/scratch/566c02b37a6c/ack/.obj/mips-targets-node/node/linuxmips/modula2-hello-O1/execution.json"
+    },
+    {
+      "bytes": 63820,
+      "path": "native-node-matrix/node/linuxmips/modula2-hello-O1/program.exe",
+      "sha256": "64996e4d173f7bf527117a59ef887af5e818f60bbd7e4991eaaba18fa9cc160d",
+      "source": "/workspace/scratch/566c02b37a6c/ack/.obj/mips-targets-node/node/linuxmips/modula2-hello-O1/program.exe"
+    },
+    {
+      "bytes": 2635,
+      "path": "native-node-matrix/node/linuxmips/modula2-integers-O0/compile.json",
+      "sha256": "09e6c7993214217602c8182aded66d4f722581d32a1493897ccb9ea6c6a120c5",
+      "source": "/workspace/scratch/566c02b37a6c/ack/.obj/mips-targets-node/node/linuxmips/modula2-integers-O0/compile.json"
+    },
+    {
+      "bytes": 579,
+      "path": "native-node-matrix/node/linuxmips/modula2-integers-O0/execution.json",
+      "sha256": "c3eecf8d6ae2a603355d62d30c5f3b69f7130605f23744e73c28396aeca6e0fa",
+      "source": "/workspace/scratch/566c02b37a6c/ack/.obj/mips-targets-node/node/linuxmips/modula2-integers-O0/execution.json"
+    },
+    {
+      "bytes": 64993,
+      "path": "native-node-matrix/node/linuxmips/modula2-integers-O0/program.exe",
+      "sha256": "26c438f78afd1c297632eb0eadc3c48e3305af9c410297b4208736e839f4859b",
+      "source": "/workspace/scratch/566c02b37a6c/ack/.obj/mips-targets-node/node/linuxmips/modula2-integers-O0/program.exe"
+    },
+    {
+      "bytes": 2636,
+      "path": "native-node-matrix/node/linuxmips/modula2-integers-O1/compile.json",
+      "sha256": "43761dc9ecd6f24cf644308c3a2032bab5b5f22858a026f42398e78110cbfd62",
+      "source": "/workspace/scratch/566c02b37a6c/ack/.obj/mips-targets-node/node/linuxmips/modula2-integers-O1/compile.json"
+    },
+    {
+      "bytes": 580,
+      "path": "native-node-matrix/node/linuxmips/modula2-integers-O1/execution.json",
+      "sha256": "46aa051984a4b92236490c651010383b2e660b4e8f172f3814062354446aad08",
+      "source": "/workspace/scratch/566c02b37a6c/ack/.obj/mips-targets-node/node/linuxmips/modula2-integers-O1/execution.json"
+    },
+    {
+      "bytes": 64993,
+      "path": "native-node-matrix/node/linuxmips/modula2-integers-O1/program.exe",
+      "sha256": "26c438f78afd1c297632eb0eadc3c48e3305af9c410297b4208736e839f4859b",
+      "source": "/workspace/scratch/566c02b37a6c/ack/.obj/mips-targets-node/node/linuxmips/modula2-integers-O1/program.exe"
+    },
+    {
+      "bytes": 3245,
+      "path": "native-node-matrix/node/linuxmips/occam-channels-O0/compile.json",
+      "sha256": "ac86ac0f70579ada22ebf5bca316dfa65bf8eea56de74fe2f3aea46752950a42",
+      "source": "/workspace/scratch/566c02b37a6c/ack/.obj/mips-targets-node/node/linuxmips/occam-channels-O0/compile.json"
+    },
+    {
+      "bytes": 525,
+      "path": "native-node-matrix/node/linuxmips/occam-channels-O0/execution.json",
+      "sha256": "0f5877daa27687e7265ea4a69fd24f22e9970d298ebb98ae6ca4e992c215294b",
+      "source": "/workspace/scratch/566c02b37a6c/ack/.obj/mips-targets-node/node/linuxmips/occam-channels-O0/execution.json"
+    },
+    {
+      "bytes": 101979,
+      "path": "native-node-matrix/node/linuxmips/occam-channels-O0/program.exe",
+      "sha256": "f55bcf31fc0c556f7eef12d2a42d7b0daa0b8e5d876f41f842f0991ad0cb6e01",
+      "source": "/workspace/scratch/566c02b37a6c/ack/.obj/mips-targets-node/node/linuxmips/occam-channels-O0/program.exe"
+    },
+    {
+      "bytes": 3242,
+      "path": "native-node-matrix/node/linuxmips/occam-channels-O1/compile.json",
+      "sha256": "78bd00bd810a94ba8de2a26e10fbe0b7cca15a0fa117e7deaa65ded416deeba9",
+      "source": "/workspace/scratch/566c02b37a6c/ack/.obj/mips-targets-node/node/linuxmips/occam-channels-O1/compile.json"
+    },
+    {
+      "bytes": 525,
+      "path": "native-node-matrix/node/linuxmips/occam-channels-O1/execution.json",
+      "sha256": "efc8d56364b00554209f66b014962fe6d95279d4838b425d8fe6648b18789430",
+      "source": "/workspace/scratch/566c02b37a6c/ack/.obj/mips-targets-node/node/linuxmips/occam-channels-O1/execution.json"
+    },
+    {
+      "bytes": 101979,
+      "path": "native-node-matrix/node/linuxmips/occam-channels-O1/program.exe",
+      "sha256": "f55bcf31fc0c556f7eef12d2a42d7b0daa0b8e5d876f41f842f0991ad0cb6e01",
+      "source": "/workspace/scratch/566c02b37a6c/ack/.obj/mips-targets-node/node/linuxmips/occam-channels-O1/program.exe"
+    },
+    {
+      "bytes": 2478,
+      "path": "native-node-matrix/node/linuxmips/occam-hello-O0/compile.json",
+      "sha256": "026abc1c575cd8a3f89b1f6505cd17e2facfc634d10d4b9a7ecfe81f859e6963",
+      "source": "/workspace/scratch/566c02b37a6c/ack/.obj/mips-targets-node/node/linuxmips/occam-hello-O0/compile.json"
+    },
+    {
+      "bytes": 494,
+      "path": "native-node-matrix/node/linuxmips/occam-hello-O0/execution.json",
+      "sha256": "390e2ad475ebbd7b355c5777eeb176ac3235a124fc3a2b59a8b485d7042a366e",
+      "source": "/workspace/scratch/566c02b37a6c/ack/.obj/mips-targets-node/node/linuxmips/occam-hello-O0/execution.json"
+    },
+    {
+      "bytes": 87138,
+      "path": "native-node-matrix/node/linuxmips/occam-hello-O0/program.exe",
+      "sha256": "af701182a63a639d3e8d18a30f47722b2ea0db0d850108f8b841d28ccc5b461f",
+      "source": "/workspace/scratch/566c02b37a6c/ack/.obj/mips-targets-node/node/linuxmips/occam-hello-O0/program.exe"
+    },
+    {
+      "bytes": 2476,
+      "path": "native-node-matrix/node/linuxmips/occam-hello-O1/compile.json",
+      "sha256": "9287967664630e857567c3a32009cb9111dcd2d8903fe79e1f90f7ed194ba1a0",
+      "source": "/workspace/scratch/566c02b37a6c/ack/.obj/mips-targets-node/node/linuxmips/occam-hello-O1/compile.json"
+    },
+    {
+      "bytes": 495,
+      "path": "native-node-matrix/node/linuxmips/occam-hello-O1/execution.json",
+      "sha256": "fb4895124009c50eb04160cd736424033607d35641a4a0f806447b683fc8ba6c",
+      "source": "/workspace/scratch/566c02b37a6c/ack/.obj/mips-targets-node/node/linuxmips/occam-hello-O1/execution.json"
+    },
+    {
+      "bytes": 87138,
+      "path": "native-node-matrix/node/linuxmips/occam-hello-O1/program.exe",
+      "sha256": "af701182a63a639d3e8d18a30f47722b2ea0db0d850108f8b841d28ccc5b461f",
+      "source": "/workspace/scratch/566c02b37a6c/ack/.obj/mips-targets-node/node/linuxmips/occam-hello-O1/program.exe"
+    },
+    {
+      "bytes": 2529,
+      "path": "native-node-matrix/node/linuxmips/pascal-hello-O0/compile.json",
+      "sha256": "5dbf3507bc702f377bc60d9098a5fe77cd1c6b195cfa7c680108e4c4787112df",
+      "source": "/workspace/scratch/566c02b37a6c/ack/.obj/mips-targets-node/node/linuxmips/pascal-hello-O0/compile.json"
+    },
+    {
+      "bytes": 543,
+      "path": "native-node-matrix/node/linuxmips/pascal-hello-O0/execution.json",
+      "sha256": "3d03a08a12c7a2b67dd8bacfaa10f574512ec32f4b38acb207869cf3da17443f",
+      "source": "/workspace/scratch/566c02b37a6c/ack/.obj/mips-targets-node/node/linuxmips/pascal-hello-O0/execution.json"
+    },
+    {
+      "bytes": 12241,
+      "path": "native-node-matrix/node/linuxmips/pascal-hello-O0/program.exe",
+      "sha256": "01c2f69914bd241a637ba484c50ef52c3025a0b199a0b3640cb2cf8eaa46ccd8",
+      "source": "/workspace/scratch/566c02b37a6c/ack/.obj/mips-targets-node/node/linuxmips/pascal-hello-O0/program.exe"
+    },
+    {
+      "bytes": 2521,
+      "path": "native-node-matrix/node/linuxmips/pascal-hello-O1/compile.json",
+      "sha256": "ab9f1b505c79cb9f5aa927ddbe9a53c51e58c2fcb50d7bc357ea435b743cdef6",
+      "source": "/workspace/scratch/566c02b37a6c/ack/.obj/mips-targets-node/node/linuxmips/pascal-hello-O1/compile.json"
+    },
+    {
+      "bytes": 543,
+      "path": "native-node-matrix/node/linuxmips/pascal-hello-O1/execution.json",
+      "sha256": "e6c6b56b77f045a04ca6ed7d55f561cca31ca137f8bff0c707544ae61f974e8d",
+      "source": "/workspace/scratch/566c02b37a6c/ack/.obj/mips-targets-node/node/linuxmips/pascal-hello-O1/execution.json"
+    },
+    {
+      "bytes": 12241,
+      "path": "native-node-matrix/node/linuxmips/pascal-hello-O1/program.exe",
+      "sha256": "01c2f69914bd241a637ba484c50ef52c3025a0b199a0b3640cb2cf8eaa46ccd8",
+      "source": "/workspace/scratch/566c02b37a6c/ack/.obj/mips-targets-node/node/linuxmips/pascal-hello-O1/program.exe"
+    },
+    {
+      "bytes": 2521,
+      "path": "native-node-matrix/node/linuxmips/pascal-integers-O0/compile.json",
+      "sha256": "1cda30c2a8b4101f3694261e28a79e1f36eb5f6d56fb89ad7cafaa0ce4722de9",
+      "source": "/workspace/scratch/566c02b37a6c/ack/.obj/mips-targets-node/node/linuxmips/pascal-integers-O0/compile.json"
+    },
+    {
+      "bytes": 573,
+      "path": "native-node-matrix/node/linuxmips/pascal-integers-O0/execution.json",
+      "sha256": "fcebc18672b1cf17924161a7f008ea4b956fb74adeafb401a09bdf6c814695b2",
+      "source": "/workspace/scratch/566c02b37a6c/ack/.obj/mips-targets-node/node/linuxmips/pascal-integers-O0/execution.json"
+    },
+    {
+      "bytes": 15020,
+      "path": "native-node-matrix/node/linuxmips/pascal-integers-O0/program.exe",
+      "sha256": "470e28c9892135782ea239ac1359fdf2339c395f7d76782c78b5b43d68e58ec0",
+      "source": "/workspace/scratch/566c02b37a6c/ack/.obj/mips-targets-node/node/linuxmips/pascal-integers-O0/program.exe"
+    },
+    {
+      "bytes": 2534,
+      "path": "native-node-matrix/node/linuxmips/pascal-integers-O1/compile.json",
+      "sha256": "b814b70646498b51ef862bcb2480f678ff8d3b4a56c557c079c1c93d9a9fe35e",
+      "source": "/workspace/scratch/566c02b37a6c/ack/.obj/mips-targets-node/node/linuxmips/pascal-integers-O1/compile.json"
+    },
+    {
+      "bytes": 573,
+      "path": "native-node-matrix/node/linuxmips/pascal-integers-O1/execution.json",
+      "sha256": "5a4c8e602cee410a1bd4faf50c90100d1571097cc5e77a4f7b2211028426b60a",
+      "source": "/workspace/scratch/566c02b37a6c/ack/.obj/mips-targets-node/node/linuxmips/pascal-integers-O1/execution.json"
+    },
+    {
+      "bytes": 15020,
+      "path": "native-node-matrix/node/linuxmips/pascal-integers-O1/program.exe",
+      "sha256": "470e28c9892135782ea239ac1359fdf2339c395f7d76782c78b5b43d68e58ec0",
+      "source": "/workspace/scratch/566c02b37a6c/ack/.obj/mips-targets-node/node/linuxmips/pascal-integers-O1/program.exe"
+    },
+    {
+      "bytes": 306859,
+      "path": "native-node-matrix/qualification.json",
+      "sha256": "7b735d7aa71dd2288b6656ab220cbdce55b59ffa457937e905dacefe7be153f9",
+      "source": "/workspace/scratch/566c02b37a6c/ack/.obj/mips-targets-node/qualification.json"
+    },
+    {
+      "bytes": 4090,
+      "path": "native-node-matrix/run.log",
+      "sha256": "9f88f337f87710db0e59450c1a8dcda239b336869b075c2aa71f1dcf18600e10",
+      "source": "/workspace/scratch/566c02b37a6c/ack/.obj/mips-targets-node.log"
+    },
+    {
+      "bytes": 15956,
+      "path": "native-runtime/data-layout/data-layout-O0",
+      "sha256": "8852a06a1c2ebf45ced43dc3834eee105debf35c9e782a3dda46ba7ef4245a56",
+      "source": "/workspace/scratch/566c02b37a6c/ack/.obj/mips-data-layout-qualified/data-layout-O0"
+    },
+    {
+      "bytes": 15956,
+      "path": "native-runtime/data-layout/data-layout-O1",
+      "sha256": "8852a06a1c2ebf45ced43dc3834eee105debf35c9e782a3dda46ba7ef4245a56",
+      "source": "/workspace/scratch/566c02b37a6c/ack/.obj/mips-data-layout-qualified/data-layout-O1"
+    },
+    {
+      "bytes": 2760,
+      "path": "native-runtime/data-layout/data-layout.o",
+      "sha256": "4dce3f5822886ccbaefdf175f3a4f893553cebaccde6f73ec5619c5942d7f76f",
+      "source": "/workspace/scratch/566c02b37a6c/ack/.obj/mips-data-layout-qualified/data-layout.o"
+    },
+    {
+      "bytes": 2798,
+      "path": "native-runtime/data-layout/receipt.json",
+      "sha256": "cd83a6ee8ed92de4d6ce3152f96868b669b50b73842a251531834b933802df9b",
+      "source": "/workspace/scratch/566c02b37a6c/ack/.obj/mips-data-layout-qualified/receipt.json"
+    },
+    {
+      "bytes": 2496,
+      "path": "native-runtime/frexp/O0-negative0/main.c",
+      "sha256": "61366cc7c0bdd320634eb81bf9c528cd499d0d1a9e61a70344bc6c28be4f377e",
+      "source": "/workspace/scratch/566c02b37a6c/ack/.obj/mips-frexp-qualified/O0-negative0/main.c"
+    },
+    {
+      "bytes": 3294,
+      "path": "native-runtime/frexp/O0-negative0/main.o",
+      "sha256": "e2c9c861022c7ac9c170c5fa75427308d1564c8b935cdf1c563bbfe39cd63f6a",
+      "source": "/workspace/scratch/566c02b37a6c/ack/.obj/mips-frexp-qualified/O0-negative0/main.o"
+    },
+    {
+      "bytes": 31165,
+      "path": "native-runtime/frexp/O0-negative0/program.exe",
+      "sha256": "456838ca37128ef6757cf7f8efcdae36f4de2b902ac113c87aa3e7e571c63237",
+      "source": "/workspace/scratch/566c02b37a6c/ack/.obj/mips-frexp-qualified/O0-negative0/program.exe"
+    },
+    {
+      "bytes": 2496,
+      "path": "native-runtime/frexp/O0-negative1/main.c",
+      "sha256": "61366cc7c0bdd320634eb81bf9c528cd499d0d1a9e61a70344bc6c28be4f377e",
+      "source": "/workspace/scratch/566c02b37a6c/ack/.obj/mips-frexp-qualified/O0-negative1/main.c"
+    },
+    {
+      "bytes": 3298,
+      "path": "native-runtime/frexp/O0-negative1/main.o",
+      "sha256": "8a8895d141f25c38282d4911158d6a5e6c287ef88ace2c6bd189489697c7a92a",
+      "source": "/workspace/scratch/566c02b37a6c/ack/.obj/mips-frexp-qualified/O0-negative1/main.o"
+    },
+    {
+      "bytes": 31173,
+      "path": "native-runtime/frexp/O0-negative1/program.exe",
+      "sha256": "d354cdb99659ad7bc91585857506ffbca7cad3d75da65e81a3327a14d49e5ed1",
+      "source": "/workspace/scratch/566c02b37a6c/ack/.obj/mips-frexp-qualified/O0-negative1/program.exe"
+    },
+    {
+      "bytes": 2496,
+      "path": "native-runtime/frexp/O1-negative0/main.c",
+      "sha256": "61366cc7c0bdd320634eb81bf9c528cd499d0d1a9e61a70344bc6c28be4f377e",
+      "source": "/workspace/scratch/566c02b37a6c/ack/.obj/mips-frexp-qualified/O1-negative0/main.c"
+    },
+    {
+      "bytes": 3294,
+      "path": "native-runtime/frexp/O1-negative0/main.o",
+      "sha256": "e2c9c861022c7ac9c170c5fa75427308d1564c8b935cdf1c563bbfe39cd63f6a",
+      "source": "/workspace/scratch/566c02b37a6c/ack/.obj/mips-frexp-qualified/O1-negative0/main.o"
+    },
+    {
+      "bytes": 31165,
+      "path": "native-runtime/frexp/O1-negative0/program.exe",
+      "sha256": "456838ca37128ef6757cf7f8efcdae36f4de2b902ac113c87aa3e7e571c63237",
+      "source": "/workspace/scratch/566c02b37a6c/ack/.obj/mips-frexp-qualified/O1-negative0/program.exe"
+    },
+    {
+      "bytes": 2496,
+      "path": "native-runtime/frexp/O1-negative1/main.c",
+      "sha256": "61366cc7c0bdd320634eb81bf9c528cd499d0d1a9e61a70344bc6c28be4f377e",
+      "source": "/workspace/scratch/566c02b37a6c/ack/.obj/mips-frexp-qualified/O1-negative1/main.c"
+    },
+    {
+      "bytes": 3298,
+      "path": "native-runtime/frexp/O1-negative1/main.o",
+      "sha256": "8a8895d141f25c38282d4911158d6a5e6c287ef88ace2c6bd189489697c7a92a",
+      "source": "/workspace/scratch/566c02b37a6c/ack/.obj/mips-frexp-qualified/O1-negative1/main.o"
+    },
+    {
+      "bytes": 31173,
+      "path": "native-runtime/frexp/O1-negative1/program.exe",
+      "sha256": "d354cdb99659ad7bc91585857506ffbca7cad3d75da65e81a3327a14d49e5ed1",
+      "source": "/workspace/scratch/566c02b37a6c/ack/.obj/mips-frexp-qualified/O1-negative1/program.exe"
+    },
+    {
+      "bytes": 66,
+      "path": "native-runtime/frexp/bitfields.o",
+      "sha256": "9d1bee8618d53d60f5342f8759bc743f3fc3b0f028d4dea2cf6a4e879f0a9e48",
+      "source": "/workspace/scratch/566c02b37a6c/ack/.obj/mips-frexp-qualified/bitfields.o"
+    },
+    {
+      "bytes": 44,
+      "path": "native-runtime/frexp/bitfields.s",
+      "sha256": "a0872d6ba82498c299da9fdfb5b74ba8a948e69dba443a160afa94179604a9ef",
+      "source": "/workspace/scratch/566c02b37a6c/ack/.obj/mips-frexp-qualified/bitfields.s"
+    },
+    {
+      "bytes": 3913,
+      "path": "native-runtime/frexp/qualification.json",
+      "sha256": "6e067e050c832831ab47ca59ddee5d620029562fa661715fade45db07f2524fe",
+      "source": "/workspace/scratch/566c02b37a6c/ack/.obj/mips-frexp-qualified/qualification.json"
+    },
+    {
+      "bytes": 4128,
+      "path": "reproduce/check-selected-native-goals.py",
+      "sha256": "245f3cdf75b1b39794f17ee00d47b505286eb2e932397da0c05c4c2597dd6185",
+      "source": "/workspace/scratch/566c02b37a6c/reconciliation/check-selected-native-goals.py"
+    },
+    {
+      "bytes": 16128,
+      "path": "reproduce/compare-mips-baseline.py",
+      "sha256": "5af3a9cad8d682b293ca23ff5c03c615d5a0ed7aee8a4ce0e09d1535b921ca7b",
+      "source": "/workspace/scratch/566c02b37a6c/reconciliation/compare-mips-baseline.py"
+    },
+    {
+      "bytes": 15867,
+      "path": "reproduce/qualify-mips-stage-repeatability.py",
+      "sha256": "3b4e7e1986656a494103d7a17306c1efcf90b4d025884ce1e6ec3de2f671ad2b",
+      "source": "/workspace/scratch/566c02b37a6c/reconciliation/qualify-mips-stage-repeatability.py"
+    },
+    {
+      "bytes": 4202,
+      "path": "reproduce/repository/scripts/test-mips-frexp.py",
+      "sha256": "b0fe2dd7f9c6a190978bb704432fe76f81e1340b003bb03174cc37331fbbb6d0",
+      "source": "/workspace/scratch/566c02b37a6c/ack/scripts/test-mips-frexp.py"
+    },
+    {
+      "bytes": 10626,
+      "path": "reproduce/repository/scripts/test-mips-table-reproducibility.py",
+      "sha256": "a26a4af69b81571c3233ce9519250fd6867a896b8a2665ba6cb0dd199dcee820",
+      "source": "/workspace/scratch/566c02b37a6c/ack/scripts/test-mips-table-reproducibility.py"
+    },
+    {
+      "bytes": 3737,
+      "path": "reproduce/repository/tests/mips/check-data-layout.py",
+      "sha256": "8fc68b40c63a7ba75f5397c0c76563122ea4429bb401057a13bfd0b212168a2b",
+      "source": "/workspace/scratch/566c02b37a6c/ack/tests/mips/check-data-layout.py"
+    },
+    {
+      "bytes": 1005,
+      "path": "reproduce/repository/tests/mips/data-layout.c",
+      "sha256": "7584e6926a95814455832927de8c080542e960c11e41f9c7c19fa4194dd9275c",
+      "source": "/workspace/scratch/566c02b37a6c/ack/tests/mips/data-layout.c"
+    },
+    {
+      "bytes": 2496,
+      "path": "reproduce/repository/tests/mips/frexp-runtime.c",
+      "sha256": "61366cc7c0bdd320634eb81bf9c528cd499d0d1a9e61a70344bc6c28be4f377e",
+      "source": "/workspace/scratch/566c02b37a6c/ack/tests/mips/frexp-runtime.c"
+    },
+    {
+      "bytes": 16092,
+      "path": "reproduce/repository/tests/wasm/build.py",
+      "sha256": "108a7f4e8eb452804e101b50508cad5caed2c5b7e534b1e633573ee0eeed929a",
+      "source": "/workspace/scratch/566c02b37a6c/ack/tests/wasm/build.py"
+    },
+    {
+      "bytes": 1566273,
+      "path": "selected-target-baseline/build.log",
+      "sha256": "9a8fe64e3de8804754219630502740e71da039552369b00cf2a3f138b1f28579",
+      "source": "/workspace/scratch/566c02b37a6c/mips-subset-baseline/build.log"
+    },
+    {
+      "bytes": 446,
+      "path": "selected-target-baseline/failure.json",
+      "sha256": "9adf07349896a4061f59ec5e51204a81df400ea4554a6f9bd7e08acbf3febf6c",
+      "source": "/workspace/scratch/566c02b37a6c/mips-subset-baseline/failure.json"
+    },
+    {
+      "bytes": 20,
+      "path": "selected-target-goals/cpm/generation.log",
+      "sha256": "1b34f42f628170f8e44b0ea9a0709e941f99fd1f82c654b259e82804ac771223",
+      "source": "/workspace/scratch/566c02b37a6c/reconciliation/selected-native-goals-all/cpm/generation.log"
+    },
+    {
+      "bytes": 695948,
+      "path": "selected-target-goals/cpm/graph/build.targets",
+      "sha256": "b8b031eb50de11bec1a9e44e3aa1800639ce97d31536e00d5c6b4cb90320ef0d",
+      "source": "/workspace/scratch/566c02b37a6c/reconciliation/selected-native-goals-all/cpm/graph/build.targets"
+    },
+    {
+      "bytes": 25,
+      "path": "selected-target-goals/em22/generation.log",
+      "sha256": "532499b17c766639f6c87c85fcac8cfa10a1acd4e2df491e36287a4c3cfdb2d0",
+      "source": "/workspace/scratch/566c02b37a6c/reconciliation/selected-native-goals-all/em22/generation.log"
+    },
+    {
+      "bytes": 1063373,
+      "path": "selected-target-goals/em22/graph/build.targets",
+      "sha256": "abebc18b3357299301f5b65d697db2304215a8d5dcd27b80be77c7afc9b2b451",
+      "source": "/workspace/scratch/566c02b37a6c/reconciliation/selected-native-goals-all/em22/graph/build.targets"
+    },
+    {
+      "bytes": 25,
+      "path": "selected-target-goals/em24/generation.log",
+      "sha256": "be266ffa6a1745bb8d6aa0910a4f65030c2a2dc15c13cfd43d11332fbfd4c5cb",
+      "source": "/workspace/scratch/566c02b37a6c/reconciliation/selected-native-goals-all/em24/generation.log"
+    },
+    {
+      "bytes": 1073545,
+      "path": "selected-target-goals/em24/graph/build.targets",
+      "sha256": "e062838bbea7b7e20ac0662cbaa63b94bb3cf5b5af9bc8b31bfcb5b36a94fb44",
+      "source": "/workspace/scratch/566c02b37a6c/reconciliation/selected-native-goals-all/em24/graph/build.targets"
+    },
+    {
+      "bytes": 25,
+      "path": "selected-target-goals/em44/generation.log",
+      "sha256": "df9d057b0f5eaf7be3dc0163d6194f3b425c12c71cca6a0bafbea8960b032c56",
+      "source": "/workspace/scratch/566c02b37a6c/reconciliation/selected-native-goals-all/em44/generation.log"
+    },
+    {
+      "bytes": 1072825,
+      "path": "selected-target-goals/em44/graph/build.targets",
+      "sha256": "c327d92e62944c75ff510a2708eee76f12ee8cab590aaf4a589695e53ea65908",
+      "source": "/workspace/scratch/566c02b37a6c/reconciliation/selected-native-goals-all/em44/graph/build.targets"
+    },
+    {
+      "bytes": 25,
+      "path": "selected-target-goals/emvm/generation.log",
+      "sha256": "c3b177c874b9a5edd3b1216839cf13b0f64a33740b0d7d811860ea8256639c89",
+      "source": "/workspace/scratch/566c02b37a6c/reconciliation/selected-native-goals-all/emvm/generation.log"
+    },
+    {
+      "bytes": 1058608,
+      "path": "selected-target-goals/emvm/graph/build.targets",
+      "sha256": "7ee5503705383c3303965bae3e0a2b1ad88b70a1cdd09eb480c9867b5bb1ff04",
+      "source": "/workspace/scratch/566c02b37a6c/reconciliation/selected-native-goals-all/emvm/graph/build.targets"
+    },
+    {
+      "bytes": 34,
+      "path": "selected-target-goals/linux386/generation.log",
+      "sha256": "dd435bee8e6ce696f8441214c563947b8f8bcc5c30fef4a33b0a6d2e8a954630",
+      "source": "/workspace/scratch/566c02b37a6c/reconciliation/selected-native-goals-all/linux386/generation.log"
+    },
+    {
+      "bytes": 1500667,
+      "path": "selected-target-goals/linux386/graph/build.targets",
+      "sha256": "9e443fc14ff07d4dd8c7cfa379a056a55b343adc30cad45dbf315dd0f6092d0b",
+      "source": "/workspace/scratch/566c02b37a6c/reconciliation/selected-native-goals-all/linux386/graph/build.targets"
+    },
+    {
+      "bytes": 34,
+      "path": "selected-target-goals/linux68k/generation.log",
+      "sha256": "576d196858b45715e90ad01878cf6711a630006c0906d8e87d0f820b4d909cad",
+      "source": "/workspace/scratch/566c02b37a6c/reconciliation/selected-native-goals-all/linux68k/generation.log"
+    },
+    {
+      "bytes": 1527181,
+      "path": "selected-target-goals/linux68k/graph/build.targets",
+      "sha256": "40535d0a80806e17ddbd85f1415168409ae5a6e8804e393b26bc5d1880386aa7",
+      "source": "/workspace/scratch/566c02b37a6c/reconciliation/selected-native-goals-all/linux68k/graph/build.targets"
+    },
+    {
+      "bytes": 35,
+      "path": "selected-target-goals/linuxmips/generation.log",
+      "sha256": "33ed452acb1ea0bc29c7f5a956b321ce8aaab6a95db6a439c227d988650319b6",
+      "source": "/workspace/scratch/566c02b37a6c/reconciliation/selected-native-goals-all/linuxmips/generation.log"
+    },
+    {
+      "bytes": 1503392,
+      "path": "selected-target-goals/linuxmips/graph/build.targets",
+      "sha256": "1c99814e511d5e078ef2820622ebd5566a8914f01c34635a1e42c822a3fb93cd",
+      "source": "/workspace/scratch/566c02b37a6c/reconciliation/selected-native-goals-all/linuxmips/graph/build.targets"
+    },
+    {
+      "bytes": 34,
+      "path": "selected-target-goals/linuxppc/generation.log",
+      "sha256": "59dbcc77dacaa445fa87e2033d7a8f4f1f7e048cb7dcf8d252146ccbd74f4e25",
+      "source": "/workspace/scratch/566c02b37a6c/reconciliation/selected-native-goals-all/linuxppc/generation.log"
+    },
+    {
+      "bytes": 1527674,
+      "path": "selected-target-goals/linuxppc/graph/build.targets",
+      "sha256": "959e249edfe9522e9dbee7c448f2498181e3d7e45a270b3e2cdb06dd513c4b66",
+      "source": "/workspace/scratch/566c02b37a6c/reconciliation/selected-native-goals-all/linuxppc/graph/build.targets"
+    },
+    {
+      "bytes": 26,
+      "path": "selected-target-goals/mcs51/generation.log",
+      "sha256": "3d3425b0a1fa5f3417c2a233f3ddee3369b909a74734327b4938e8e8848fe802",
+      "source": "/workspace/scratch/566c02b37a6c/reconciliation/selected-native-goals-all/mcs51/generation.log"
+    },
+    {
+      "bytes": 1146842,
+      "path": "selected-target-goals/mcs51/graph/build.targets",
+      "sha256": "2276eec4a7bc0afdf64446ae1a9526f0d2ef9c7d180b17d2ccc36aedd65d947f",
+      "source": "/workspace/scratch/566c02b37a6c/reconciliation/selected-native-goals-all/mcs51/graph/build.targets"
+    },
+    {
+      "bytes": 34,
+      "path": "selected-target-goals/minix68k/generation.log",
+      "sha256": "90e38623ad4c7dfefd514fee137f4ca0bdb327d92b85fb299bcbc8d63968e93c",
+      "source": "/workspace/scratch/566c02b37a6c/reconciliation/selected-native-goals-all/minix68k/generation.log"
+    },
+    {
+      "bytes": 1521142,
+      "path": "selected-target-goals/minix68k/graph/build.targets",
+      "sha256": "b5fa548ed8662e0f389852d78d3f228ccafce5e2d63330723c52804c1399abc2",
+      "source": "/workspace/scratch/566c02b37a6c/reconciliation/selected-native-goals-all/minix68k/graph/build.targets"
+    },
+    {
+      "bytes": 34,
+      "path": "selected-target-goals/msdos386/generation.log",
+      "sha256": "08fc7d2c279647d8ff852be3e09006c1ed0ab202b1add255cd28080eaf9446a3",
+      "source": "/workspace/scratch/566c02b37a6c/reconciliation/selected-native-goals-all/msdos386/generation.log"
+    },
+    {
+      "bytes": 1502305,
+      "path": "selected-target-goals/msdos386/graph/build.targets",
+      "sha256": "ad6a1cb0265d8212605705485cefc8a1d3297304be3281cc1f477dee5409cc05",
+      "source": "/workspace/scratch/566c02b37a6c/reconciliation/selected-native-goals-all/msdos386/graph/build.targets"
+    },
+    {
+      "bytes": 28,
+      "path": "selected-target-goals/msdos86/generation.log",
+      "sha256": "c16139a95b610f8d3faeeab83aa7e7e2ad09a6b348c99e250072252d722695d2",
+      "source": "/workspace/scratch/566c02b37a6c/reconciliation/selected-native-goals-all/msdos86/generation.log"
+    },
+    {
+      "bytes": 1076578,
+      "path": "selected-target-goals/msdos86/graph/build.targets",
+      "sha256": "fd81aa7565bf147006bf83f1125510d4d895c502837340f79f5740dd94edf3fc",
+      "source": "/workspace/scratch/566c02b37a6c/reconciliation/selected-native-goals-all/msdos86/graph/build.targets"
+    },
+    {
+      "bytes": 32,
+      "path": "selected-target-goals/osx386/generation.log",
+      "sha256": "2dbd9ea969bccf4a167c89d17774f273008777914a11edc25add4de44208c41e",
+      "source": "/workspace/scratch/566c02b37a6c/reconciliation/selected-native-goals-all/osx386/generation.log"
+    },
+    {
+      "bytes": 1479031,
+      "path": "selected-target-goals/osx386/graph/build.targets",
+      "sha256": "7cb195132da9195f320cc12c58e4e31e414e90d73ca8148a7e7c89ad375775a1",
+      "source": "/workspace/scratch/566c02b37a6c/reconciliation/selected-native-goals-all/osx386/graph/build.targets"
+    },
+    {
+      "bytes": 32,
+      "path": "selected-target-goals/osxppc/generation.log",
+      "sha256": "184dee0358c021486fd88b4368fdcb3d6e2e7c3ab61601c47c8a4c88c91824b9",
+      "source": "/workspace/scratch/566c02b37a6c/reconciliation/selected-native-goals-all/osxppc/generation.log"
+    },
+    {
+      "bytes": 1467981,
+      "path": "selected-target-goals/osxppc/graph/build.targets",
+      "sha256": "7f0a1e1511c545cf2e79d6c055ef3071255747dc95b62771b8d29ba151b20e51",
+      "source": "/workspace/scratch/566c02b37a6c/reconciliation/selected-native-goals-all/osxppc/graph/build.targets"
+    },
+    {
+      "bytes": 25,
+      "path": "selected-target-goals/pc86/generation.log",
+      "sha256": "519c2ec4691f52e46b03a60b45beab84e67fb440e1da96a07aa699e5fc1fde3f",
+      "source": "/workspace/scratch/566c02b37a6c/reconciliation/selected-native-goals-all/pc86/generation.log"
+    },
+    {
+      "bytes": 1082196,
+      "path": "selected-target-goals/pc86/graph/build.targets",
+      "sha256": "5fee2d7d76948acc825a4bca5449fc24c9eb74dacf9b73aaaaf42ee4b8747576",
+      "source": "/workspace/scratch/566c02b37a6c/reconciliation/selected-native-goals-all/pc86/graph/build.targets"
+    },
+    {
+      "bytes": 26,
+      "path": "selected-target-goals/pdpv7/generation.log",
+      "sha256": "2b546230e82b872a703c21580bb7daa6078fe8fe19b56e0decae81aa54853dcf",
+      "source": "/workspace/scratch/566c02b37a6c/reconciliation/selected-native-goals-all/pdpv7/generation.log"
+    },
+    {
+      "bytes": 1075108,
+      "path": "selected-target-goals/pdpv7/graph/build.targets",
+      "sha256": "38fd1fbef9ddcdce27ca2dfccbb20e7c64f8e19da95b21eee80bdceb04740419",
+      "source": "/workspace/scratch/566c02b37a6c/reconciliation/selected-native-goals-all/pdpv7/graph/build.targets"
+    },
+    {
+      "bytes": 52617,
+      "path": "selected-target-goals/qualification.json",
+      "sha256": "2dcf141cb96ef9dc527a730b18800042df156e5c481c58ae23de5916e3162ebd",
+      "source": "/workspace/scratch/566c02b37a6c/reconciliation/selected-native-goals-all/qualification.json"
+    },
+    {
+      "bytes": 24,
+      "path": "selected-target-goals/rpi/generation.log",
+      "sha256": "2a3e3f37d6a1de0091df640400f5a5fc4f7f0f2d3296dcf383996312eb875855",
+      "source": "/workspace/scratch/566c02b37a6c/reconciliation/selected-native-goals-all/rpi/generation.log"
+    },
+    {
+      "bytes": 1020305,
+      "path": "selected-target-goals/rpi/graph/build.targets",
+      "sha256": "85162947cb19a149285e89ef1ff19a4c457a0155ce4cd4660ba5197fefae8a4e",
+      "source": "/workspace/scratch/566c02b37a6c/reconciliation/selected-native-goals-all/rpi/graph/build.targets"
+    },
+    {
+      "bytes": 26,
+      "path": "selected-target-goals/stc12/generation.log",
+      "sha256": "7b97db02bc6f56ddf9478be4a66b73922bd05ca11ccc6c8f7d607459326ad0b6",
+      "source": "/workspace/scratch/566c02b37a6c/reconciliation/selected-native-goals-all/stc12/generation.log"
+    },
+    {
+      "bytes": 1146842,
+      "path": "selected-target-goals/stc12/graph/build.targets",
+      "sha256": "e462127a9e3a727c35950bdf0168a9a96caf898ece404657db4da1bebc7d1084",
+      "source": "/workspace/scratch/566c02b37a6c/reconciliation/selected-native-goals-all/stc12/graph/build.targets"
+    },
+    {
+      "bytes": 26,
+      "path": "selected-target-goals/stc15/generation.log",
+      "sha256": "5ad06b81858b4bf423d2a0559fc606eb1ccf3468422985eb7517f635c35e9333",
+      "source": "/workspace/scratch/566c02b37a6c/reconciliation/selected-native-goals-all/stc15/generation.log"
+    },
+    {
+      "bytes": 1146842,
+      "path": "selected-target-goals/stc15/graph/build.targets",
+      "sha256": "9ffaca5137daceaa63fa90d696556d5ff85375a2f484892bc80f72a745c6e721",
+      "source": "/workspace/scratch/566c02b37a6c/reconciliation/selected-native-goals-all/stc15/graph/build.targets"
+    },
+    {
+      "bytes": 27,
+      "path": "selected-target-goals/stc15w/generation.log",
+      "sha256": "78f5701ad8ecfd4298ba6f6dad4dfbbba5760cc58f7f2e710f94bfe11f653b5b",
+      "source": "/workspace/scratch/566c02b37a6c/reconciliation/selected-native-goals-all/stc15w/generation.log"
+    },
+    {
+      "bytes": 1155915,
+      "path": "selected-target-goals/stc15w/graph/build.targets",
+      "sha256": "d8f0e3d6f524bf3360ef51ce658c8d0d9c7bd15e759d043ae32a965903f88df6",
+      "source": "/workspace/scratch/566c02b37a6c/reconciliation/selected-native-goals-all/stc15w/graph/build.targets"
+    },
+    {
+      "bytes": 26,
+      "path": "selected-target-goals/stc89/generation.log",
+      "sha256": "5d97b125f13279f341d1d9f5fe6621e0b4dd478fd297d253bb98bff8a52aed59",
+      "source": "/workspace/scratch/566c02b37a6c/reconciliation/selected-native-goals-all/stc89/generation.log"
+    },
+    {
+      "bytes": 1146842,
+      "path": "selected-target-goals/stc89/graph/build.targets",
+      "sha256": "792b2facfc82aecd0893f417f6865765618d6010407a4f14ac94f81add104887",
+      "source": "/workspace/scratch/566c02b37a6c/reconciliation/selected-native-goals-all/stc89/graph/build.targets"
+    },
+    {
+      "bytes": 29,
+      "path": "selected-target-goals/z80bench/generation.log",
+      "sha256": "1b82b43e662c016ba489735b7232daab394626f311e83094fefe1ee177fc4899",
+      "source": "/workspace/scratch/566c02b37a6c/reconciliation/selected-native-goals-all/z80bench/generation.log"
+    },
+    {
+      "bytes": 1098391,
+      "path": "selected-target-goals/z80bench/graph/build.targets",
+      "sha256": "1d7abfbd8e16dea4dd8dc94faa2becbea128725e84af95c52f59beafab99094c",
+      "source": "/workspace/scratch/566c02b37a6c/reconciliation/selected-native-goals-all/z80bench/graph/build.targets"
+    },
+    {
+      "bytes": 3457,
+      "path": "stage-repeatability/after.json",
+      "sha256": "5e40fd6568c778d000a3fd09078d68f250f6304fb7aa732fb85895c4489d1230",
+      "source": "/workspace/scratch/566c02b37a6c/ack/.obj/mips-repeat/after.json"
+    },
+    {
+      "bytes": 243921,
+      "path": "stage-repeatability/after/bison/bison.c",
+      "sha256": "69d76079e12bb1ba7ac042344f11958f9ad835188fc1dadfb8654ae7c6142637",
+      "source": "/workspace/scratch/566c02b37a6c/ack/.obj/mips-repeat/after/bison/bison.c"
+    },
+    {
+      "bytes": 16124,
+      "path": "stage-repeatability/after/bison/bison.h",
+      "sha256": "126ecb8093cf3e0842be890bf6b5483c4845c6faaa241e38e92132ec1e07d8bf",
+      "source": "/workspace/scratch/566c02b37a6c/ack/.obj/mips-repeat/after/bison/bison.h"
+    },
+    {
+      "bytes": 43792,
+      "path": "stage-repeatability/after/bison/input",
+      "sha256": "73aa866337c2bd5de1492105cbaabb1ee08966e252d5748d566f6c9edf552477",
+      "source": "/workspace/scratch/566c02b37a6c/ack/.obj/mips-repeat/after/bison/input"
+    },
+    {
+      "bytes": 7787,
+      "path": "stage-repeatability/after/header-tables/definitions.y",
+      "sha256": "c65259514099169e768a59c4699d4d33382dc9ae145b287e1982a3678d4983f1",
+      "source": "/workspace/scratch/566c02b37a6c/ack/.obj/mips-repeat/after/header-tables/definitions.y"
+    },
+    {
+      "bytes": 24268,
+      "path": "stage-repeatability/after/header-tables/rules.y",
+      "sha256": "91d1612ca66ac698da802ba3c6ef57df04cbc4c585555fa776fe219474d99aa2",
+      "source": "/workspace/scratch/566c02b37a6c/ack/.obj/mips-repeat/after/header-tables/rules.y"
+    },
+    {
+      "bytes": 5135,
+      "path": "stage-repeatability/after/header-tables/tokens.y",
+      "sha256": "1bd643b6109f94c2716f3e129a98191599f731d47d8946c33db49544ff9ee924",
+      "source": "/workspace/scratch/566c02b37a6c/ack/.obj/mips-repeat/after/header-tables/tokens.y"
+    },
+    {
+      "bytes": 250160,
+      "path": "stage-repeatability/after/native/assembler",
+      "sha256": "9ed54e005e127f1a06379ef9fa81f4ca3482220a2c52ff68d431a91347f110e3",
+      "source": "/workspace/scratch/566c02b37a6c/ack/.obj/mips-repeat/after/native/assembler"
+    },
+    {
+      "bytes": 66204,
+      "path": "stage-repeatability/after/package/stage-lib-ack-linuxmips-as.mjs",
+      "sha256": "672bee4b8697a25bf3f40d50f047cfbdf1bedf98553a6e4a6f386ee4565a4ac6",
+      "source": "/workspace/scratch/566c02b37a6c/ack/.obj/mips-repeat/after/package/stage-lib-ack-linuxmips-as.mjs"
+    },
+    {
+      "bytes": 89408,
+      "path": "stage-repeatability/after/package/stage-lib-ack-linuxmips-as.wasm",
+      "sha256": "4a82a2e65c5ed5f5d0edb93c3d282c9761a702f3bbd921027549d4d6b6546734",
+      "source": "/workspace/scratch/566c02b37a6c/ack/.obj/mips-repeat/after/package/stage-lib-ack-linuxmips-as.wasm"
+    },
+    {
+      "bytes": 7787,
+      "path": "stage-repeatability/after/tables/definitions.y",
+      "sha256": "c65259514099169e768a59c4699d4d33382dc9ae145b287e1982a3678d4983f1",
+      "source": "/workspace/scratch/566c02b37a6c/ack/.obj/mips-repeat/after/tables/definitions.y"
+    },
+    {
+      "bytes": 24268,
+      "path": "stage-repeatability/after/tables/rules.y",
+      "sha256": "91d1612ca66ac698da802ba3c6ef57df04cbc4c585555fa776fe219474d99aa2",
+      "source": "/workspace/scratch/566c02b37a6c/ack/.obj/mips-repeat/after/tables/rules.y"
+    },
+    {
+      "bytes": 5135,
+      "path": "stage-repeatability/after/tables/tokens.y",
+      "sha256": "1bd643b6109f94c2716f3e129a98191599f731d47d8946c33db49544ff9ee924",
+      "source": "/workspace/scratch/566c02b37a6c/ack/.obj/mips-repeat/after/tables/tokens.y"
+    },
+    {
+      "bytes": 3455,
+      "path": "stage-repeatability/before.json",
+      "sha256": "0b0ba598973ffa38be5a3efcbcc2315b851368e284765a1d009fcfe0ff1a2e1d",
+      "source": "/workspace/scratch/566c02b37a6c/ack/.obj/mips-repeat/before.json"
+    },
+    {
+      "bytes": 243921,
+      "path": "stage-repeatability/before/bison/bison.c",
+      "sha256": "69d76079e12bb1ba7ac042344f11958f9ad835188fc1dadfb8654ae7c6142637",
+      "source": "/workspace/scratch/566c02b37a6c/ack/.obj/mips-repeat/before/bison/bison.c"
+    },
+    {
+      "bytes": 16124,
+      "path": "stage-repeatability/before/bison/bison.h",
+      "sha256": "126ecb8093cf3e0842be890bf6b5483c4845c6faaa241e38e92132ec1e07d8bf",
+      "source": "/workspace/scratch/566c02b37a6c/ack/.obj/mips-repeat/before/bison/bison.h"
+    },
+    {
+      "bytes": 43792,
+      "path": "stage-repeatability/before/bison/input",
+      "sha256": "73aa866337c2bd5de1492105cbaabb1ee08966e252d5748d566f6c9edf552477",
+      "source": "/workspace/scratch/566c02b37a6c/ack/.obj/mips-repeat/before/bison/input"
+    },
+    {
+      "bytes": 7787,
+      "path": "stage-repeatability/before/header-tables/definitions.y",
+      "sha256": "c65259514099169e768a59c4699d4d33382dc9ae145b287e1982a3678d4983f1",
+      "source": "/workspace/scratch/566c02b37a6c/ack/.obj/mips-repeat/before/header-tables/definitions.y"
+    },
+    {
+      "bytes": 24268,
+      "path": "stage-repeatability/before/header-tables/rules.y",
+      "sha256": "91d1612ca66ac698da802ba3c6ef57df04cbc4c585555fa776fe219474d99aa2",
+      "source": "/workspace/scratch/566c02b37a6c/ack/.obj/mips-repeat/before/header-tables/rules.y"
+    },
+    {
+      "bytes": 5135,
+      "path": "stage-repeatability/before/header-tables/tokens.y",
+      "sha256": "1bd643b6109f94c2716f3e129a98191599f731d47d8946c33db49544ff9ee924",
+      "source": "/workspace/scratch/566c02b37a6c/ack/.obj/mips-repeat/before/header-tables/tokens.y"
+    },
+    {
+      "bytes": 250160,
+      "path": "stage-repeatability/before/native/assembler",
+      "sha256": "9ed54e005e127f1a06379ef9fa81f4ca3482220a2c52ff68d431a91347f110e3",
+      "source": "/workspace/scratch/566c02b37a6c/ack/.obj/mips-repeat/before/native/assembler"
+    },
+    {
+      "bytes": 66204,
+      "path": "stage-repeatability/before/package/stage-lib-ack-linuxmips-as.mjs",
+      "sha256": "672bee4b8697a25bf3f40d50f047cfbdf1bedf98553a6e4a6f386ee4565a4ac6",
+      "source": "/workspace/scratch/566c02b37a6c/ack/.obj/mips-repeat/before/package/stage-lib-ack-linuxmips-as.mjs"
+    },
+    {
+      "bytes": 89408,
+      "path": "stage-repeatability/before/package/stage-lib-ack-linuxmips-as.wasm",
+      "sha256": "4a82a2e65c5ed5f5d0edb93c3d282c9761a702f3bbd921027549d4d6b6546734",
+      "source": "/workspace/scratch/566c02b37a6c/ack/.obj/mips-repeat/before/package/stage-lib-ack-linuxmips-as.wasm"
+    },
+    {
+      "bytes": 7787,
+      "path": "stage-repeatability/before/tables/definitions.y",
+      "sha256": "c65259514099169e768a59c4699d4d33382dc9ae145b287e1982a3678d4983f1",
+      "source": "/workspace/scratch/566c02b37a6c/ack/.obj/mips-repeat/before/tables/definitions.y"
+    },
+    {
+      "bytes": 24268,
+      "path": "stage-repeatability/before/tables/rules.y",
+      "sha256": "91d1612ca66ac698da802ba3c6ef57df04cbc4c585555fa776fe219474d99aa2",
+      "source": "/workspace/scratch/566c02b37a6c/ack/.obj/mips-repeat/before/tables/rules.y"
+    },
+    {
+      "bytes": 5135,
+      "path": "stage-repeatability/before/tables/tokens.y",
+      "sha256": "1bd643b6109f94c2716f3e129a98191599f731d47d8946c33db49544ff9ee924",
+      "source": "/workspace/scratch/566c02b37a6c/ack/.obj/mips-repeat/before/tables/tokens.y"
+    },
+    {
+      "bytes": 41,
+      "path": "stage-repeatability/commands/command-001.log",
+      "sha256": "77f8f60476db990d3bc07cc9cb67608c71c71696bd8bbdabb85fc86af965fff4",
+      "source": "/workspace/scratch/566c02b37a6c/ack/.obj/mips-repeat/commands/command-001.log"
+    },
+    {
+      "bytes": 331,
+      "path": "stage-repeatability/commands/command-002.log",
+      "sha256": "fd825913c93ee3c8c81edd509d5f964cec4818d52ee0b86580d3688c71c00568",
+      "source": "/workspace/scratch/566c02b37a6c/ack/.obj/mips-repeat/commands/command-002.log"
+    },
+    {
+      "bytes": 15,
+      "path": "stage-repeatability/commands/command-003.log",
+      "sha256": "4c3569f5da09975434dd9fd9a91fadbc4367a91d8f3c3fab59e9241ab9ee4bd8",
+      "source": "/workspace/scratch/566c02b37a6c/ack/.obj/mips-repeat/commands/command-003.log"
+    },
+    {
+      "bytes": 231,
+      "path": "stage-repeatability/commands/command-004.log",
+      "sha256": "78fc11ae2c3ff7c235eb18ed90989d18f6cc864fb27027f839368cd0888deebc",
+      "source": "/workspace/scratch/566c02b37a6c/ack/.obj/mips-repeat/commands/command-004.log"
+    },
+    {
+      "bytes": 232,
+      "path": "stage-repeatability/commands/command-005.log",
+      "sha256": "4dc9a4e32fd9e06d42fb307688c59d6d889f0ff90ce034cbefed21b0d451fd81",
+      "source": "/workspace/scratch/566c02b37a6c/ack/.obj/mips-repeat/commands/command-005.log"
+    },
+    {
+      "bytes": 300,
+      "path": "stage-repeatability/commands/command-006.log",
+      "sha256": "cb84250d994234272d0a465014ce2931be76e9e0cb114b9bffa078c3c211e8eb",
+      "source": "/workspace/scratch/566c02b37a6c/ack/.obj/mips-repeat/commands/command-006.log"
+    },
+    {
+      "bytes": 7,
+      "path": "stage-repeatability/commands/command-007.log",
+      "sha256": "d723798f2436b46872ee9a012632d6f5602ab9297be05780a79ba29733f8a532",
+      "source": "/workspace/scratch/566c02b37a6c/ack/.obj/mips-repeat/commands/command-007.log"
+    },
+    {
+      "bytes": 11,
+      "path": "stage-repeatability/commands/command-008.log",
+      "sha256": "0b71b9cbea2df209ca42958e8f8c149ee5c090a644b6a2a32b67725506aa353f",
+      "source": "/workspace/scratch/566c02b37a6c/ack/.obj/mips-repeat/commands/command-008.log"
+    },
+    {
+      "bytes": 274,
+      "path": "stage-repeatability/commands/command-009.log",
+      "sha256": "ac96909f94698014343ee30ee3edf982f6c5ec121cbd4cf99806270d32874f76",
+      "source": "/workspace/scratch/566c02b37a6c/ack/.obj/mips-repeat/commands/command-009.log"
+    },
+    {
+      "bytes": 297,
+      "path": "stage-repeatability/commands/command-010.log",
+      "sha256": "79b70dd49aa12717a6cc69f66803564b41bf88cf1dec6863a9f2ccfeb012520c",
+      "source": "/workspace/scratch/566c02b37a6c/ack/.obj/mips-repeat/commands/command-010.log"
+    },
+    {
+      "bytes": 52,
+      "path": "stage-repeatability/commands/command-011.log",
+      "sha256": "3ecfdc0e057724b505c417c6825631fa898c38a8586fc775327ad9182db24e2d",
+      "source": "/workspace/scratch/566c02b37a6c/ack/.obj/mips-repeat/commands/command-011.log"
+    },
+    {
+      "bytes": 6,
+      "path": "stage-repeatability/commands/command-012.log",
+      "sha256": "25cec9739d3218e48acc5d8c3d4333e1d624121c5b7ab3bcddc71d0fa0134b83",
+      "source": "/workspace/scratch/566c02b37a6c/ack/.obj/mips-repeat/commands/command-012.log"
+    },
+    {
+      "bytes": 6,
+      "path": "stage-repeatability/commands/command-013.log",
+      "sha256": "b60eb1aee608b0e18ce0ee958536003246bf2618862ab401797f7e001a1b5604",
+      "source": "/workspace/scratch/566c02b37a6c/ack/.obj/mips-repeat/commands/command-013.log"
+    },
+    {
+      "bytes": 817,
+      "path": "stage-repeatability/commands/command-014.log",
+      "sha256": "e84817f47e10746c576c9631c38a0b7b5fb359b140a8ba50310bcb4d7f2aa4fc",
+      "source": "/workspace/scratch/566c02b37a6c/ack/.obj/mips-repeat/commands/command-014.log"
+    },
+    {
+      "bytes": 0,
+      "path": "stage-repeatability/commands/command-015.log",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "source": "/workspace/scratch/566c02b37a6c/ack/.obj/mips-repeat/commands/command-015.log"
+    },
+    {
+      "bytes": 0,
+      "path": "stage-repeatability/commands/command-016.log",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "source": "/workspace/scratch/566c02b37a6c/ack/.obj/mips-repeat/commands/command-016.log"
+    },
+    {
+      "bytes": 0,
+      "path": "stage-repeatability/commands/command-017.log",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "source": "/workspace/scratch/566c02b37a6c/ack/.obj/mips-repeat/commands/command-017.log"
+    },
+    {
+      "bytes": 0,
+      "path": "stage-repeatability/commands/command-018.log",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "source": "/workspace/scratch/566c02b37a6c/ack/.obj/mips-repeat/commands/command-018.log"
+    },
+    {
+      "bytes": 0,
+      "path": "stage-repeatability/commands/command-019.log",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "source": "/workspace/scratch/566c02b37a6c/ack/.obj/mips-repeat/commands/command-019.log"
+    },
+    {
+      "bytes": 0,
+      "path": "stage-repeatability/commands/command-020.log",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "source": "/workspace/scratch/566c02b37a6c/ack/.obj/mips-repeat/commands/command-020.log"
+    },
+    {
+      "bytes": 0,
+      "path": "stage-repeatability/commands/command-021.log",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "source": "/workspace/scratch/566c02b37a6c/ack/.obj/mips-repeat/commands/command-021.log"
+    },
+    {
+      "bytes": 0,
+      "path": "stage-repeatability/commands/command-022.log",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "source": "/workspace/scratch/566c02b37a6c/ack/.obj/mips-repeat/commands/command-022.log"
+    },
+    {
+      "bytes": 0,
+      "path": "stage-repeatability/commands/command-023.log",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "source": "/workspace/scratch/566c02b37a6c/ack/.obj/mips-repeat/commands/command-023.log"
+    },
+    {
+      "bytes": 0,
+      "path": "stage-repeatability/commands/command-024.log",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "source": "/workspace/scratch/566c02b37a6c/ack/.obj/mips-repeat/commands/command-024.log"
+    },
+    {
+      "bytes": 0,
+      "path": "stage-repeatability/commands/command-025.log",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "source": "/workspace/scratch/566c02b37a6c/ack/.obj/mips-repeat/commands/command-025.log"
+    },
+    {
+      "bytes": 0,
+      "path": "stage-repeatability/commands/command-026.log",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "source": "/workspace/scratch/566c02b37a6c/ack/.obj/mips-repeat/commands/command-026.log"
+    },
+    {
+      "bytes": 0,
+      "path": "stage-repeatability/commands/command-027.log",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "source": "/workspace/scratch/566c02b37a6c/ack/.obj/mips-repeat/commands/command-027.log"
+    },
+    {
+      "bytes": 0,
+      "path": "stage-repeatability/commands/command-028.log",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "source": "/workspace/scratch/566c02b37a6c/ack/.obj/mips-repeat/commands/command-028.log"
+    },
+    {
+      "bytes": 0,
+      "path": "stage-repeatability/commands/command-029.log",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "source": "/workspace/scratch/566c02b37a6c/ack/.obj/mips-repeat/commands/command-029.log"
+    },
+    {
+      "bytes": 0,
+      "path": "stage-repeatability/commands/command-030.log",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "source": "/workspace/scratch/566c02b37a6c/ack/.obj/mips-repeat/commands/command-030.log"
+    },
+    {
+      "bytes": 0,
+      "path": "stage-repeatability/commands/command-031.log",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "source": "/workspace/scratch/566c02b37a6c/ack/.obj/mips-repeat/commands/command-031.log"
+    },
+    {
+      "bytes": 0,
+      "path": "stage-repeatability/commands/command-032.log",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "source": "/workspace/scratch/566c02b37a6c/ack/.obj/mips-repeat/commands/command-032.log"
+    },
+    {
+      "bytes": 0,
+      "path": "stage-repeatability/commands/command-033.log",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "source": "/workspace/scratch/566c02b37a6c/ack/.obj/mips-repeat/commands/command-033.log"
+    },
+    {
+      "bytes": 0,
+      "path": "stage-repeatability/commands/command-034.log",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "source": "/workspace/scratch/566c02b37a6c/ack/.obj/mips-repeat/commands/command-034.log"
+    },
+    {
+      "bytes": 0,
+      "path": "stage-repeatability/commands/command-035.log",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "source": "/workspace/scratch/566c02b37a6c/ack/.obj/mips-repeat/commands/command-035.log"
+    },
+    {
+      "bytes": 0,
+      "path": "stage-repeatability/commands/command-036.log",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "source": "/workspace/scratch/566c02b37a6c/ack/.obj/mips-repeat/commands/command-036.log"
+    },
+    {
+      "bytes": 0,
+      "path": "stage-repeatability/commands/command-037.log",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "source": "/workspace/scratch/566c02b37a6c/ack/.obj/mips-repeat/commands/command-037.log"
+    },
+    {
+      "bytes": 0,
+      "path": "stage-repeatability/commands/command-038.log",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "source": "/workspace/scratch/566c02b37a6c/ack/.obj/mips-repeat/commands/command-038.log"
+    },
+    {
+      "bytes": 0,
+      "path": "stage-repeatability/commands/command-039.log",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "source": "/workspace/scratch/566c02b37a6c/ack/.obj/mips-repeat/commands/command-039.log"
+    },
+    {
+      "bytes": 0,
+      "path": "stage-repeatability/commands/command-040.log",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "source": "/workspace/scratch/566c02b37a6c/ack/.obj/mips-repeat/commands/command-040.log"
+    },
+    {
+      "bytes": 0,
+      "path": "stage-repeatability/commands/command-041.log",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "source": "/workspace/scratch/566c02b37a6c/ack/.obj/mips-repeat/commands/command-041.log"
+    },
+    {
+      "bytes": 0,
+      "path": "stage-repeatability/commands/command-042.log",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "source": "/workspace/scratch/566c02b37a6c/ack/.obj/mips-repeat/commands/command-042.log"
+    },
+    {
+      "bytes": 0,
+      "path": "stage-repeatability/commands/command-043.log",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "source": "/workspace/scratch/566c02b37a6c/ack/.obj/mips-repeat/commands/command-043.log"
+    },
+    {
+      "bytes": 0,
+      "path": "stage-repeatability/commands/command-044.log",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "source": "/workspace/scratch/566c02b37a6c/ack/.obj/mips-repeat/commands/command-044.log"
+    },
+    {
+      "bytes": 0,
+      "path": "stage-repeatability/commands/command-045.log",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "source": "/workspace/scratch/566c02b37a6c/ack/.obj/mips-repeat/commands/command-045.log"
+    },
+    {
+      "bytes": 0,
+      "path": "stage-repeatability/commands/command-046.log",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "source": "/workspace/scratch/566c02b37a6c/ack/.obj/mips-repeat/commands/command-046.log"
+    },
+    {
+      "bytes": 0,
+      "path": "stage-repeatability/commands/command-047.log",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "source": "/workspace/scratch/566c02b37a6c/ack/.obj/mips-repeat/commands/command-047.log"
+    },
+    {
+      "bytes": 0,
+      "path": "stage-repeatability/commands/command-048.log",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "source": "/workspace/scratch/566c02b37a6c/ack/.obj/mips-repeat/commands/command-048.log"
+    },
+    {
+      "bytes": 0,
+      "path": "stage-repeatability/commands/command-049.log",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "source": "/workspace/scratch/566c02b37a6c/ack/.obj/mips-repeat/commands/command-049.log"
+    },
+    {
+      "bytes": 0,
+      "path": "stage-repeatability/commands/command-050.log",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "source": "/workspace/scratch/566c02b37a6c/ack/.obj/mips-repeat/commands/command-050.log"
+    },
+    {
+      "bytes": 0,
+      "path": "stage-repeatability/commands/command-051.log",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "source": "/workspace/scratch/566c02b37a6c/ack/.obj/mips-repeat/commands/command-051.log"
+    },
+    {
+      "bytes": 0,
+      "path": "stage-repeatability/commands/command-052.log",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "source": "/workspace/scratch/566c02b37a6c/ack/.obj/mips-repeat/commands/command-052.log"
+    },
+    {
+      "bytes": 0,
+      "path": "stage-repeatability/commands/command-053.log",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "source": "/workspace/scratch/566c02b37a6c/ack/.obj/mips-repeat/commands/command-053.log"
+    },
+    {
+      "bytes": 0,
+      "path": "stage-repeatability/commands/command-054.log",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "source": "/workspace/scratch/566c02b37a6c/ack/.obj/mips-repeat/commands/command-054.log"
+    },
+    {
+      "bytes": 0,
+      "path": "stage-repeatability/commands/command-055.log",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "source": "/workspace/scratch/566c02b37a6c/ack/.obj/mips-repeat/commands/command-055.log"
+    },
+    {
+      "bytes": 0,
+      "path": "stage-repeatability/commands/command-056.log",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "source": "/workspace/scratch/566c02b37a6c/ack/.obj/mips-repeat/commands/command-056.log"
+    },
+    {
+      "bytes": 0,
+      "path": "stage-repeatability/commands/command-057.log",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "source": "/workspace/scratch/566c02b37a6c/ack/.obj/mips-repeat/commands/command-057.log"
+    },
+    {
+      "bytes": 0,
+      "path": "stage-repeatability/commands/command-058.log",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "source": "/workspace/scratch/566c02b37a6c/ack/.obj/mips-repeat/commands/command-058.log"
+    },
+    {
+      "bytes": 0,
+      "path": "stage-repeatability/commands/command-059.log",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "source": "/workspace/scratch/566c02b37a6c/ack/.obj/mips-repeat/commands/command-059.log"
+    },
+    {
+      "bytes": 0,
+      "path": "stage-repeatability/commands/command-060.log",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "source": "/workspace/scratch/566c02b37a6c/ack/.obj/mips-repeat/commands/command-060.log"
+    },
+    {
+      "bytes": 0,
+      "path": "stage-repeatability/commands/command-061.log",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "source": "/workspace/scratch/566c02b37a6c/ack/.obj/mips-repeat/commands/command-061.log"
+    },
+    {
+      "bytes": 0,
+      "path": "stage-repeatability/commands/command-062.log",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "source": "/workspace/scratch/566c02b37a6c/ack/.obj/mips-repeat/commands/command-062.log"
+    },
+    {
+      "bytes": 0,
+      "path": "stage-repeatability/commands/command-063.log",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "source": "/workspace/scratch/566c02b37a6c/ack/.obj/mips-repeat/commands/command-063.log"
+    },
+    {
+      "bytes": 0,
+      "path": "stage-repeatability/commands/command-064.log",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "source": "/workspace/scratch/566c02b37a6c/ack/.obj/mips-repeat/commands/command-064.log"
+    },
+    {
+      "bytes": 0,
+      "path": "stage-repeatability/commands/command-065.log",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "source": "/workspace/scratch/566c02b37a6c/ack/.obj/mips-repeat/commands/command-065.log"
+    },
+    {
+      "bytes": 0,
+      "path": "stage-repeatability/commands/command-066.log",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "source": "/workspace/scratch/566c02b37a6c/ack/.obj/mips-repeat/commands/command-066.log"
+    },
+    {
+      "bytes": 0,
+      "path": "stage-repeatability/commands/command-067.log",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "source": "/workspace/scratch/566c02b37a6c/ack/.obj/mips-repeat/commands/command-067.log"
+    },
+    {
+      "bytes": 0,
+      "path": "stage-repeatability/commands/command-068.log",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "source": "/workspace/scratch/566c02b37a6c/ack/.obj/mips-repeat/commands/command-068.log"
+    },
+    {
+      "bytes": 0,
+      "path": "stage-repeatability/commands/command-069.log",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "source": "/workspace/scratch/566c02b37a6c/ack/.obj/mips-repeat/commands/command-069.log"
+    },
+    {
+      "bytes": 0,
+      "path": "stage-repeatability/commands/command-070.log",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "source": "/workspace/scratch/566c02b37a6c/ack/.obj/mips-repeat/commands/command-070.log"
+    },
+    {
+      "bytes": 0,
+      "path": "stage-repeatability/commands/command-071.log",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "source": "/workspace/scratch/566c02b37a6c/ack/.obj/mips-repeat/commands/command-071.log"
+    },
+    {
+      "bytes": 0,
+      "path": "stage-repeatability/commands/command-072.log",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "source": "/workspace/scratch/566c02b37a6c/ack/.obj/mips-repeat/commands/command-072.log"
+    },
+    {
+      "bytes": 41,
+      "path": "stage-repeatability/commands/command-073.log",
+      "sha256": "77f8f60476db990d3bc07cc9cb67608c71c71696bd8bbdabb85fc86af965fff4",
+      "source": "/workspace/scratch/566c02b37a6c/ack/.obj/mips-repeat/commands/command-073.log"
+    },
+    {
+      "bytes": 20615,
+      "path": "stage-repeatability/compiler-inputs-after.json",
+      "sha256": "5a16a2a6569dd1d9442004dd6e9de0be93e7fa04c09919c58c0cb3c3d660709c",
+      "source": "/workspace/scratch/566c02b37a6c/ack/.obj/mips-repeat/compiler-inputs-after.json"
+    },
+    {
+      "bytes": 20615,
+      "path": "stage-repeatability/compiler-inputs-before.json",
+      "sha256": "5a16a2a6569dd1d9442004dd6e9de0be93e7fa04c09919c58c0cb3c3d660709c",
+      "source": "/workspace/scratch/566c02b37a6c/ack/.obj/mips-repeat/compiler-inputs-before.json"
+    },
+    {
+      "bytes": 182046,
+      "path": "stage-repeatability/qualification.json",
+      "sha256": "b80fd633e35fb6e0f3934de960b81aa18db8ce705e72e646f3cd1de60ce8508f",
+      "source": "/workspace/scratch/566c02b37a6c/ack/.obj/mips-repeat/qualification.json"
+    },
+    {
+      "bytes": 1854636,
+      "path": "stage-repeatability/source-inputs-0.json",
+      "sha256": "8edc2b0057f70954339218f78ed830952bcee59273b1b6695f8f7907345c87d4",
+      "source": "/workspace/scratch/566c02b37a6c/ack/.obj/mips-repeat/source-inputs-0.json"
+    },
+    {
+      "bytes": 1854636,
+      "path": "stage-repeatability/source-inputs-1.json",
+      "sha256": "8edc2b0057f70954339218f78ed830952bcee59273b1b6695f8f7907345c87d4",
+      "source": "/workspace/scratch/566c02b37a6c/ack/.obj/mips-repeat/source-inputs-1.json"
+    }
+  ],
+  "omittedBaselineAndMatrixFiles": "Intermediate .o/.a files are omitted; final executables, fixture sources and receipts are retained.",
+  "schemaVersion": 1,
+  "selection": "Explicit qualification paths only; no environment/variables dumps, symlinks, build graphs or intermediate stage objects/archives.",
+  "sourceRevision": "8df614309fe278f6f96042edb91d2a08bdb34b38",
+  "sourceTree": "37f43de22d9c06373ba0bab7dd460f58b6c0e311"
+}

@@ -469,6 +469,20 @@ jobs:
               --package .obj/wasm/extracted --browser "$browser" \
               --output ".obj/wasm/offline-lifecycle/$browser"
           done
+      - name: Qualify a fresh single-target MIPS package
+        run: |
+          source .obj/emsdk/emsdk_env.sh
+          # A new source/build directory is essential: the all-target graph
+          # can hide an invalid dependency on an unselected native runner.
+          git worktree add --detach .obj/wasm-mips-only HEAD
+          (
+            cd .obj/wasm-mips-only
+            mkdir -p .obj
+            set -o pipefail
+            python3 scripts/build-wasm.py --targets linuxmips 2>&1 | tee .obj/wasm-build.log
+            python3 scripts/test-wasm-targets.py --targets linuxmips \
+              --output .obj/wasm/targets-node
+          )
       - name: Summarize source-bound Wasm qualification
         if: always()
         run: |
@@ -489,10 +503,11 @@ jobs:
               print(json.dumps({"buildReceiptSha256": hashlib.sha256(build.read_bytes()).hexdigest(),
                   "source": value.get("source"), "manifestSha256": value.get("manifestSha256"),
                   "archive": value.get("archive")}, sort_keys=True))
-          for path in sorted(Path(".obj/wasm").glob("**/qualification.json")):
-              value = json.loads(path.read_text())
-              print(json.dumps({"receipt": str(path), "status": value.get("status"),
-                  "summary": value.get("summary"), "error": value.get("error")}, sort_keys=True))
+          for root in (Path(".obj/wasm"), Path(".obj/wasm-mips-only/.obj/wasm")):
+              for path in sorted(root.glob("**/qualification.json")):
+                  value = json.loads(path.read_text())
+                  print(json.dumps({"receipt": str(path), "status": value.get("status"),
+                      "summary": value.get("summary"), "error": value.get("error")}, sort_keys=True))
           PY
       - name: Preserve the package and qualification receipts
         if: always()
@@ -560,4 +575,9 @@ jobs:
             .obj/wasm/occam-runtime/
             .obj/wasm/occam-host/
             .obj/wasm-build.log
+            .obj/wasm-mips-only/.obj/wasm/ack-wasm.zip
+            .obj/wasm-mips-only/.obj/wasm/build-receipt.json
+            .obj/wasm-mips-only/.obj/wasm/package/
+            .obj/wasm-mips-only/.obj/wasm/targets-node/
+            .obj/wasm-mips-only/.obj/wasm-build.log
           if-no-files-found: error
