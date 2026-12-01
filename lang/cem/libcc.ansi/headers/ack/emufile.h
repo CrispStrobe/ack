@@ -48,7 +48,8 @@ extern FILE	__stdin, __stdout, __stderr;
 extern int __fillbuf(FILE *_stream);
 extern int __flushbuf(int _c, FILE *_stream);
 
-#if ACKCONF_WANT_STDIO_BUFFERING
+/* Buffered unless the platform says otherwise (ack/config.h). */
+#if !defined ACKCONF_WANT_STDIO_BUFFERING || ACKCONF_WANT_STDIO_BUFFERING
 #define	getc(p)		(--(p)->_count >= 0 ? (int) (*(p)->_ptr++) : \
 				__fillbuf(p))
 #define	putc(c, p)	(--(p)->_count >= 0 ? \
