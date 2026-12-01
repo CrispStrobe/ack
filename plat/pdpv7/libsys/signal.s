@@ -64,7 +64,7 @@ _signal:
 	mov	r1,0f+4
 1:
 	sys	indir; .data2 0f
-	bcs	3f
+	bcs	4f
 	bit	$1,r0
 	beq	1f
 	mov	r0,(sp)
@@ -79,6 +79,11 @@ _signal:
 	mov	$-1,r0
 	mov	(sp)+,r5
 	rts	pc
+4:
+	mov	4(r5),r1
+	asl	r1
+	mov	(sp)+,dvect(r1)
+	br	3b
 
 .sect .data
 0:
