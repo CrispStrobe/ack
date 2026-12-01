@@ -52,6 +52,14 @@ main/default delivery remain open. The
 [original embedding failures](doc/audit/2026-12-01/embedding-repair/README.md)
 retain their original revision boundaries and failure status.
 
+**MIPS reproducibility continuation (2026-12-01):** the
+[scoped follow-up](doc/WASM-MIPS-REPRODUCIBILITY-2026-12-01.md) repairs the
+unordered assembler keyword generation recorded during recovery. Its regression
+exercises independent legal Lua traversal orders and exact instruction-rule
+expectations. Fresh native/Wasm assembler builds and Linux MIPS output checks
+have their own qualification boundary; the earlier 148-pair receipts retain
+their original identities.
+
 **Integrated predecessor, qualification still separately recorded:** The [CP/M execution continuation](doc/WASM-CPM-RUNNER-2026-11-30.md)
 adds a bounded application worker and explicit editor Run action. Clean source
 `0317e3c3`, reconciled with main `9f79aabb` and offline PR #55 through `848203c3`,
@@ -676,6 +684,8 @@ bounded and cancellable; required CI passes before integration.
   retains its original source identity.
 - [ ] Rebuild and requalify after PR #91's compiler/runtime changes, then finish
   guarded integration and main/default alignment.
+- [ ] Qualify deterministic MIPS assembler tables and freshly regenerated
+  native/Wasm stages, with unchanged Linux MIPS artifacts and checked output.
 
 The [completion report](doc/WASM-COMPLETION-2026-12-01.md) records the current
 148-pair scope, including all 23 maintained targets and both Algol 2/4 and

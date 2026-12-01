@@ -24,6 +24,7 @@ on:
       - 'scripts/test-a68-runtime.py'
       - 'scripts/test-em-ass-empty.py'
       - 'scripts/test-mips-frexp.py'
+      - 'scripts/test-mips-table-reproducibility.py'
       - 'scripts/test-i386-inn.py'
       - 'scripts/test-i386-frame.py'
       - 'scripts/test-i51-output.py'
@@ -94,6 +95,7 @@ on:
       - 'scripts/test-a68-runtime.py'
       - 'scripts/test-em-ass-empty.py'
       - 'scripts/test-mips-frexp.py'
+      - 'scripts/test-mips-table-reproducibility.py'
       - 'scripts/test-i386-inn.py'
       - 'scripts/test-i386-frame.py'
       - 'scripts/test-i51-output.py'
@@ -176,6 +178,10 @@ jobs:
           # https://github.com/microsoft/playwright/pull/41701
           python3 -m pip install --target .obj/python-deps libconf==2.0.1 playwright==1.62.0
           python3 -m playwright install --with-deps chromium firefox webkit
+      - name: Check reproducible MIPS assembler tables
+        run: >-
+          python3 scripts/test-mips-table-reproducibility.py
+          --output .obj/wasm/mips-table-reproducibility
       - name: Install the pinned Emscripten SDK
         run: |
           git clone https://github.com/emscripten-core/emsdk.git .obj/emsdk
@@ -545,6 +551,7 @@ jobs:
             .obj/wasm/a68-runtime/
             .obj/wasm/em-ass-empty/
             .obj/wasm/mips-frexp/
+            .obj/wasm/mips-table-reproducibility/
             .obj/wasm/i386-inn/
             .obj/wasm/i386-frame/
             .obj/wasm/i51-output/
