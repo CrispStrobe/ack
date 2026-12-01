@@ -146,7 +146,7 @@ and the outputs must match. It is added to CI.
   would only collide with the temporaries and the runtime's use of them.
 - **R4 (2026-11-30): done.** Four parts:
   - *Variable pool:* a procedure with a frame keeps up to 8 of the front
-    end's register candidates (`mes 3`; arguments used at least 5 times,
+    end's register candidates (`mes 3`; arguments used at least 5 times (3 since size round 4),
     locals 3) in idata 0x40..0x4F, callee-saved in extra frame words; the
     hardware stack now starts at 0x50. Procedures with a non-local goto
     target (`mes 11`: setjmp, Pascal) or calling topsave/topload
@@ -182,3 +182,12 @@ and the outputs must match. It is added to CI.
   and the calls not made stay out. Sweep: size 2.68x -> 2.21x SDCC's,
   cycles 1.34x -> 1.30x; every test smaller (-8% to -24%) and faster
   or equal; the empty program 2575 -> 1954 bytes.
+- **Size rounds (2026-12-01).** See I51-PLAN M3.11. In this path:
+  inline shifts by 4..7 and 12..15; bare procedures (no locals and no
+  frame access: no `.pro`, `ret` is RET); frame addresses (`lal`) as a
+  model item (VF) folded with constants; an upper bound on address
+  items, so that a pointer known to stay below 0xFF80 needs no SFR
+  window check; pool save and restore through `.prop`/`.poolld`/`.unwp`;
+  and a peephole rule that stores A straight into a direct address at a
+  register's last use. Sweep: size 2.21x -> 1.51x SDCC's, cycles 1.30x
+  -> 1.09x.
