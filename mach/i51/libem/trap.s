@@ -16,33 +16,26 @@
 	mov a,r7
 	jnz 2f
 	mov a,r6
-	clr c
-	subb a,#16
-	jnc 2f			! traps 16 and up cannot be ignored
+	add a,#0xf0
+	jc 2f			! traps 16 and up cannot be ignored
 	mov a,r6		! ignored if bit r6 of .ign is set
-	mov r2,a
 	mov r4,.ignl
-	mov r5,.ignh
+	jnb 0xe3,1f		! ACC.3: the high byte
+	mov r4,.ignh
 1:
-	mov a,r2
-	jz 3f
-	clr c
-	mov a,r5
-	rrc a
+	anl a,#7
 	mov r5,a
+	inc r5
 	mov a,r4
-	rrc a
-	mov r4,a
-	dec r2
-	sjmp 1b
+	sjmp 4f
 3:
-	mov a,r4
+	rr a
+4:
+	djnz r5,3b
 	jnb 0xe0,2f		! ACC.0
 	ret
 2:
-	clr HIN			! not ignored: nothing is held from here on
-	clr HOUT
-	clr HIN2
+	anl .tf,#0xe3		! not ignored: clear HIN, HOUT, HIN2
 	mov a,.trpl
 	orl a,.trph
 	jnz 4f

@@ -18,6 +18,11 @@ var x=8
 var xa=2
 var ARCH=i80
 var PLATFORM=z80bench
+# Pascal file records: lay out struct file for the target (2-byte int and
+# pointer) with the runtime's default PC_BUFLEN of 1024 (pc_file.h). Without
+# -B em_pc used the host's sizeof(struct file), so the image depended on the
+# machine that compiled it (LP64 vs the 32-bit Wasm build, I51-PLAN M5.4).
+var PC_PLAT_F=-B1024
 var PLATFORMDIR={EM}/share/ack/{PLATFORM}
 var CPP_F=-D__unix -D__z80bench
 var ALIGN=-a0:1 -a1:1 -a2:1 -a3:1 -b0:0x0000 -b2:0x8000

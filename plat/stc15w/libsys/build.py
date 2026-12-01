@@ -8,7 +8,9 @@ ackclibrary(
     plat="stc15w",
     srcs=(
         glob("plat/em/libsys/*.c")
-        + glob("plat/em/libsys/*.e")
+        # write, read and _exit: mach/i51/libem (mon.s), in assembly
+        + [f for f in glob("plat/em/libsys/*.e")
+           if f.split("/")[-1] not in ("write.e", "read.e", "_exit.e")]
         + glob("plat/em/libsys/*.h")
     ),
     deps=["lang/cem/libcc.ansi/headers", "plat/stc15w/include", "h"],

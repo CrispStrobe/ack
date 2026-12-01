@@ -14,18 +14,21 @@ import sys
 from pathlib import Path
 
 # plat: part data, the part, top of on-chip xdata, interrupt EM stack,
-#       minimal main EM stack checked at reset, vectors used.
+#       minimal main EM stack checked at reset, vectors used, and the gap
+#       the EM stack keeps above the heap (checked at each procedure entry
+#       and by brk). The 256-byte parts halve the interrupt stack and the
+#       gap, so that a Pascal writeln fits.
 PLATS = {
     "stc12": ("stc12c5a60s2", "STC12C5A60S2", "60 KB code, 1 KB of on-chip xdata",
-              0x0400, 96, 128, 10),
+              0x0400, 96, 128, 10, 32),
     "stc15": ("stc15f2k60s2", "STC15F2K60S2", "60 KB code, 1792 bytes of on-chip xdata",
-              0x0700, 96, 128, 13),
+              0x0700, 96, 128, 13, 32),
     "stc89": ("stc89c52rc", "STC89C52RC", "8 KB code, 256 bytes of on-chip xdata, 12T",
-              0x0100, 32, 48, 8),
+              0x0100, 16, 48, 8, 16),
     "stc15w": ("stc15w408as", "STC15W408AS", "8 KB code, 256 bytes of on-chip xdata, no Timer 1",
-               0x0100, 32, 48, 13),
+               0x0100, 16, 48, 13, 16),
     "mcs51": ("mcs51", "generic 8052", "external RAM at 0x0000-0x7FFF, 12T",
-              0x8000, 96, 128, 6),
+              0x8000, 96, 128, 6, 32),
 }
 
 # The console UART (UART1), 9600 baud from 11.0592 MHz. Timer 1 in mode 2
@@ -62,7 +65,7 @@ def handler(source):
 
 def main():
     plat = sys.argv[1]
-    data_name, part, mem, top, isrstack, minstack, nvec = PLATS[plat]
+    data_name, part, mem, top, isrstack, minstack, nvec, stkgap = PLATS[plat]
     root = Path(__file__).resolve().parents[1]
     data = json.load(open(root / "mach/i51/parts" / f"{data_name}.json"))
     vectors = sorted(data["vectors"], key=lambda v: v["number"])[:nvec]
@@ -70,7 +73,6 @@ def main():
         if v["number"] != n or v["address"] != 3 + 8 * n:
             raise SystemExit(f"unexpected vector {v}")
     # A vector the part lacks (v["present"] false) returns at once.
-    live = [v for v in vectors if v.get("present", True)]
 
     L = ["#",
          f"! Startup for the {part} ({mem}). See mach/i51/README.",
@@ -85,10 +87,11 @@ def main():
          "PSW = 0xd0", "ACC = 0xe0", "DPL = 0x82", "DPH = 0x83",
          "SCON = 0x98", "TMOD = 0x89", "TH1 = 0x8d", "TR1 = 0x8e", "TI = 0x99",
          "AUXR = 0x8e", "T2H = 0xd6", "T2L = 0xd7", "",
-         ".define .stacktop, .isrtop, .minstack, .nullv, .uart",
+         ".define .stacktop, .isrtop, .minstack, .stkgap, .nullv, .uart",
          f".isrtop = 0x{top:04x}",
          f".stacktop = .isrtop - {isrstack}",
          f".minstack = {minstack}\t\t! checked at reset",
+         f".stkgap = {stkgap}\t\t! EM stack kept above the heap",
          "",
          ".sect .text", ".sect .rom", ".sect .data", ".sect .bss", "",
          ".sect .text",
@@ -101,17 +104,16 @@ def main():
             L.append(f"\treti\t\t\t! {n}: none on this part ({v['source']})")
             L.append("\t.space 2")
         else:
-            L.append(f"\tljmp .isr{n}\t\t! {n}: {handler(v['source'])} ({v['source']})")
+            L.append(f"\tljmp .vec_{handler(v['source'])}\t! {n}: {v['source']}")
         if n < len(vectors) - 1:
             L.append("\t.space 5")
     L += ["",
-          "! Stubs: save what the handler's code can change, call the C function",
-          "! (mach/i51/libem supplies an empty one for any not defined), restore."]
-    for n, v in enumerate(vectors):
-        if v not in live:
-            continue
-        L += [f".isr{n}:", "\tpush PSW", "\tpush ACC", "\tpush DPL", "\tpush DPH",
-              "\tlcall .isave", f"\tlcall _{handler(v['source'])}", "\tljmp .irestore"]
+          "! A vector jumps to .vec_<handler>. mach/i51/be emits it, a stub that",
+          "! saves the machine (.isave), calls the C function and restores",
+          "! (.irestore), with each handler it compiles; mach/i51/libem supplies",
+          "! .vec_<handler>: reti for any not defined, so a program without",
+          "! handlers links none of that. A handler written in assembly must",
+          "! define its .vec_ label itself."]
     L += ["", "! The console: UART1 at 9600 baud from 11.0592 MHz.", ".uart:"]
     L += UART.get(plat, UART_T1) + ["\tsetb TI", "\tret"]
     L += ["",

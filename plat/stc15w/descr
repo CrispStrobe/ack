@@ -10,14 +10,14 @@ var l=4
 var la=2
 var f=4
 var fa=2
-var d=8
+var d=4
 var da=2
-var x=8
+var x=4
 var xa=2
 var ARCH=i51
 var PLATFORM=stc15w
 # Pascal file buffers match PC_BUFLEN in include/ack/plat.h.
-var PC_PLAT_F=-B64
+var PC_PLAT_F=-B1
 var PLATFORMDIR={EM}/share/ack/{PLATFORM}
 var CPP_F=-D__unix -D__stc15w
 # Code at 0; EM data in the 256 bytes of on-chip xdata from 0x0002.
@@ -67,8 +67,8 @@ name led
 		(.bas:{TAIL}={PLATFORMDIR}/libbasic.a) \
 		(.mod:{TAIL}={PLATFORMDIR}/libmodula2.a) \
 		(.ocm:{TAIL}={PLATFORMDIR}/liboccam.a) \
-		(.ocm.bas.mod.b.c.p:{TAIL}={PLATFORMDIR}/libc.a) \
 		{FLOATS?} \
+		(.ocm.bas.mod.b.c.p:{TAIL}={PLATFORMDIR}/libc.a) \
 		(.e:{TAIL}={PLATFORMDIR}/libem.a \
 		           {PLATFORMDIR}/libsys.a \
 				   {PLATFORMDIR}/libc.a \

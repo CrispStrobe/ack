@@ -201,3 +201,45 @@ jobs:
             .obj/wasm/em-opt-binary/
             .obj/wasm-build.log
           if-no-files-found: error
+  # I51-PLAN M5.4: the i51 platforms and z80bench as a browser build. A
+  # separate job, so it runs beside the CP/M qualification, not after it.
+  i51-z80bench:
+    if: ${{ github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name != github.repository }}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4.4.0
+        with:
+          node-version: '22.16.0'
+      - name: Install native dependencies
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends build-essential ninja-build bison flex lua5.3 libconfig-dev pkg-config
+          python3 -m pip install --target .obj/python-deps libconf==2.0.1
+      - name: Install the pinned Emscripten SDK
+        run: |
+          git clone https://github.com/emscripten-core/emsdk.git .obj/emsdk
+          git -C .obj/emsdk checkout --detach 7e1b0f258bba6269d03a505fb448f9eb91aa31ab
+          .obj/emsdk/emsdk install 4.0.23
+          .obj/emsdk/emsdk activate 4.0.23
+      - name: Build the native compiler and the i51/z80bench Wasm package
+        run: |
+          source .obj/emsdk/emsdk_env.sh
+          set -o pipefail
+          python3 scripts/build-wasm-i51.py 2>&1 | tee .obj/wasm-i51-build.log
+      - name: Wasm images identical to native (Node, 4 languages x 6 platforms)
+        run: node tests/wasm/i51-hash.mjs --json .obj/wasm-i51/hash.json
+      - name: Wasm images identical to native (Chrome, demo page worker)
+        run: node tests/wasm/i51-browser.mjs --chromium google-chrome
+      - name: Preserve the package and receipts
+        if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: ack-wasm-i51-${{ github.sha }}
+          path: |
+            .obj/wasm-i51/package/
+            .obj/wasm-i51/hash.json
+            .obj/wasm-i51/build-receipt.json
+            .obj/wasm-i51-build.log
+          if-no-files-found: error

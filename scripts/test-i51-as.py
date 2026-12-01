@@ -4,11 +4,15 @@
 Generates one instance of every 8051 instruction form -- all 255 defined
 opcodes -- assembles the list with both assemblers, and compares the bytes
 instruction by instruction. Also checks that the result covers every
-opcode, and that out-of-range branches expand as mach/i51/README says.
+opcode, that out-of-range branches expand as mach/i51/README says, and
+that the output survives a round trip through the disassembler of
+scripts/i51-debuginfo.py: disassembled and assembled again, it gives the
+same bytes.
 
     test-i51-as.py --as <i51 as> --led <em_led> --aslod <aslod> [--sdas sdas8051]
 """
 import argparse
+import importlib.util
 import os
 import re
 import shutil
@@ -90,6 +94,25 @@ def sdas_listing(args, lines, tmp):
     return per_line
 
 
+def round_trip(args, image, tmp):
+    """Disassemble image with i51-debuginfo.py and assemble the text again.
+    Every instruction start gets the label L<n>, the names ack_bytes gives
+    the source lines, so relative branches come back as the short forms."""
+    spec = importlib.util.spec_from_file_location(
+        "i51_debuginfo", Path(__file__).with_name("i51-debuginfo.py"))
+    dis = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(dis)
+    starts, pc = [], 0
+    while pc < len(image):
+        starts.append(pc)
+        pc += dis.OPS[image[pc]][1]
+    names = {a: f"L{n}" for n, a in enumerate(starts)}
+    names[len(image)] = f"L{len(starts)}"
+    text = [re.sub(r"\bl(\d+)\b", r"L\1", dis.disasm(image, a, names)[1].lower())
+            for a in starts]
+    return ack_bytes(args, text, tmp)
+
+
 def run(cmd, cwd):
     r = subprocess.run([str(c) for c in cmd], cwd=cwd, capture_output=True, text=True)
     if r.returncode != 0:
@@ -144,6 +167,12 @@ def main():
             if pos != len(ack):
                 failures.append(f"length differs: i51 {len(ack)} bytes, sdas8051 {pos}")
 
+        again = round_trip(args, ack, tmp)
+        if again != ack:
+            at = next((i for i, (x, y) in enumerate(zip(ack, again)) if x != y),
+                      min(len(ack), len(again)))
+            failures.append(f"disassembly round trip differs at byte {at}")
+
         # Long branches: a target 300 bytes away must expand.
         far = ["jz F", "sjmp F", f"djnz r3,F", f"jb {BIT},F"] + ["nop"] * 300
         b = ack_bytes(args, far + ["F: nop"], tmp)
@@ -163,7 +192,8 @@ def main():
         print("FAIL:", f)
     if failures:
         return 1
-    print(f"PASS: {len(lines)} instruction forms, 255 opcodes, far branches expand"
+    print(f"PASS: {len(lines)} instruction forms, 255 opcodes, far branches expand, "
+          "disassembly round trip"
           + ("; byte-identical to sdas8051 (AJMP/ACALL to the Intel encoding)"
              if args.sdas else " (sdas8051 not run)"))
     return 0

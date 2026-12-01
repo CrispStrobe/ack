@@ -273,6 +273,15 @@ PATTERNS
 		with ANY ANY
 			yields %1 %2 %1 %2
 
+	pat dup $1>QUAD                   /* Duplicate a larger block */
+		leaving
+			loc $1
+			cal ".dup"
+
+	pat dus                            /* Duplicate variable-size block */
+		leaving
+			cal ".dup"
+
 	pat exg $1<=QUAD                  /* Exchange top two words on stack */
 		with ANY ANY
 			yields %1 %2
@@ -852,6 +861,16 @@ PATTERNS
                 mvn %a, %1
             yields %a
 
+	pat com !nicesize($1)             /* Complement set */
+		with STACK
+			gen
+				bl {LABEL, ".com"}
+
+	pat com !defined($1)               /* Complement set */
+		with STACK
+			gen
+				bl {LABEL, ".com"}
+
 	pat dvi $1==QUAD                  /* Divide word (second / top) */
 		with GPR GPR
 			uses reusing %2, REG
@@ -1226,6 +1245,24 @@ PATTERNS
 		leaving
 			cmi QUAD
 
+	pat cms defined($1)
+		leaving
+			loc $1
+			cal ".cms"
+
+	pat cms !defined($1)
+		leaving
+			cal ".cms"
+
+	pat zer defined($1)                /* Create empty set */
+		leaving
+			loc $1
+			cal ".zer"
+
+	pat zer !defined($1)
+		leaving
+			cal ".zer"
+
 
 
 			
@@ -1372,6 +1409,10 @@ PATTERNS
 		leaving
 			ste ".trppc"
 			
+	pat rck $1==4                      /* Range check */
+		leaving
+			cal ".rck"
+
 	pat rtt                            /* Return from trap */
 		leaving
 			ret 0
@@ -1383,6 +1424,11 @@ PATTERNS
 	pat lxl $1==1                      /* Load caller's FP */
 		leaving
 			lxl 0
+			dch
+
+	pat lxl $1>1                       /* Walk static chain */
+		leaving
+			lxl $1-1
 			dch
 			
 	pat dch                            /* FP -> caller FP */

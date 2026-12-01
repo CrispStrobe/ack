@@ -6,7 +6,7 @@
 !
 ! EM data is linked into xdata (see descr); its initial contents follow
 ! the code (aslod -r). The main EM stack grows down from .stacktop; the
-! top 32 bytes, up to .isrtop, are the interrupt handlers' EM stack.
+! top 16 bytes, up to .isrtop, are the interrupt handlers' EM stack.
 
 PSW = 0xd0
 ACC = 0xe0
@@ -21,10 +21,11 @@ AUXR = 0x8e
 T2H = 0xd6
 T2L = 0xd7
 
-.define .stacktop, .isrtop, .minstack, .nullv, .uart
+.define .stacktop, .isrtop, .minstack, .stkgap, .nullv, .uart
 .isrtop = 0x0100
-.stacktop = .isrtop - 32
+.stacktop = .isrtop - 16
 .minstack = 48		! checked at reset
+.stkgap = 16		! EM stack kept above the heap
 
 .sect .text
 .sect .rom
@@ -35,88 +36,28 @@ T2L = 0xd7
 begtext:
 	ljmp .start
 ! Vectors at 0x0003 + 8 * N, from the datasheet (p. 78).
-	ljmp .isr0		! 0: isr_int0 (INT0 (External interrupt 0))
+	ljmp .vec_isr_int0	! 0: INT0 (External interrupt 0)
 	.space 5
-	ljmp .isr1		! 1: isr_timer0 (Timer 0)
+	ljmp .vec_isr_timer0	! 1: Timer 0
 	.space 5
-	ljmp .isr2		! 2: isr_int1 (INT1 (External interrupt 1))
+	ljmp .vec_isr_int1	! 2: INT1 (External interrupt 1)
 	.space 5
-	ljmp .isr3		! 3: isr_timer1 (Timer 1)
+	ljmp .vec_isr_timer1	! 3: Timer 1
 	.space 5
-	ljmp .isr4		! 4: isr_uart (UART (Serial Interface))
+	ljmp .vec_isr_uart	! 4: UART (Serial Interface)
 	.space 5
-	ljmp .isr5		! 5: isr_timer2 (Timer 2)
+	ljmp .vec_isr_timer2	! 5: Timer 2
 	.space 5
-	ljmp .isr6		! 6: isr_int2 (INT2)
+	ljmp .vec_isr_int2	! 6: INT2
 	.space 5
-	ljmp .isr7		! 7: isr_int3 (INT3)
+	ljmp .vec_isr_int3	! 7: INT3
 
-! Stubs: save what the handler's code can change, call the C function
-! (mach/i51/libem supplies an empty one for any not defined), restore.
-.isr0:
-	push PSW
-	push ACC
-	push DPL
-	push DPH
-	lcall .isave
-	lcall _isr_int0
-	ljmp .irestore
-.isr1:
-	push PSW
-	push ACC
-	push DPL
-	push DPH
-	lcall .isave
-	lcall _isr_timer0
-	ljmp .irestore
-.isr2:
-	push PSW
-	push ACC
-	push DPL
-	push DPH
-	lcall .isave
-	lcall _isr_int1
-	ljmp .irestore
-.isr3:
-	push PSW
-	push ACC
-	push DPL
-	push DPH
-	lcall .isave
-	lcall _isr_timer1
-	ljmp .irestore
-.isr4:
-	push PSW
-	push ACC
-	push DPL
-	push DPH
-	lcall .isave
-	lcall _isr_uart
-	ljmp .irestore
-.isr5:
-	push PSW
-	push ACC
-	push DPL
-	push DPH
-	lcall .isave
-	lcall _isr_timer2
-	ljmp .irestore
-.isr6:
-	push PSW
-	push ACC
-	push DPL
-	push DPH
-	lcall .isave
-	lcall _isr_int2
-	ljmp .irestore
-.isr7:
-	push PSW
-	push ACC
-	push DPL
-	push DPH
-	lcall .isave
-	lcall _isr_int3
-	ljmp .irestore
+! A vector jumps to .vec_<handler>. mach/i51/be emits it, a stub that
+! saves the machine (.isave), calls the C function and restores
+! (.irestore), with each handler it compiles; mach/i51/libem supplies
+! .vec_<handler>: reti for any not defined, so a program without
+! handlers links none of that. A handler written in assembly must
+! define its .vec_ label itself.
 
 ! The console: UART1 at 9600 baud from 11.0592 MHz.
 .uart:

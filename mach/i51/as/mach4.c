@@ -153,6 +153,8 @@ operation
 	/* jumps and calls */
 	|	AJMPCALL expr
 			{ abs11($1, $2); }
+	|	DWBE expr
+			{ emit_abs16($2); }
 	|	LJMPCALL expr
 			{ emit1($1); emit_abs16($2); }
 	|	JMP expr

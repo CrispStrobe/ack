@@ -43,6 +43,15 @@ jobs:
           set -o pipefail
           mkdir -p .obj/c-runtime
           python3 tests/frontend/check.py --ack .obj/staging/bin/ack --platform linux68k --runner qemu-m68k | tee .obj/c-runtime/frontend-linux68k.log
+      - name: Compile Pascal sets and ISO 7185 for vc4
+        if: ${{ !cancelled() && steps.build.outcome == 'success' }}
+        run: |
+          mkdir -p .obj/c-runtime
+          ACKDIR="$PWD/.obj/staging" .obj/staging/bin/ack -mrpi -c -o .obj/c-runtime/sets-rpi.o tests/frontend/sets.p
+          ACKDIR="$PWD/.obj/staging" .obj/staging/bin/ack -mrpi -c -o .obj/c-runtime/iso7185-rpi.o tests/frontend/iso7185.p
+          ACKDIR="$PWD/.obj/staging" .obj/staging/bin/ack -mrpi -c -o .obj/c-runtime/dup-rpi.o 'tests/plat/core/dup,e,.e'
+          ACKDIR="$PWD/.obj/staging" .obj/staging/bin/ack -mrpi -c -o .obj/c-runtime/rck-rpi.o 'tests/plat/core/rck,e,.e'
+          ACKDIR="$PWD/.obj/staging" .obj/staging/bin/ack -mrpi -c -o .obj/c-runtime/cms-rpi.o 'tests/plat/core/cms,e,.e'
       - name: Verify qualification left the source checkout clean
         if: ${{ !cancelled() && steps.build.outcome == 'success' }}
         run: |

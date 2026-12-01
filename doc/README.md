@@ -13,9 +13,11 @@ interfaces, but do not establish current runtime qualification.
 | [Development plan](../PLAN.md) | Prioritized lanes, scoped steps, dependencies, definitions of done |
 | [Wasm target expansion](WASM-TARGETS-2026-11-30.md) | All 21 maintained target platforms, feasible language pairs, capability catalog, native/Wasm matrix and explicit exclusions |
 | [Wasm compiler](WASM.md) | Four-language CP/M package: existing ACK driver, worker API, source selection, resource budgets and build commands |
+| [i51/Z80 browser compiler](WASM-I51.md) | WebAssembly ACK driver for the 8051/STC and z80bench routes, API, package sizes, fixtures and limits |
 | [CP/M worker execution](WASM-CPM-RUNNER-2026-11-30.md) | Bounded local execution of emitted 8080 programs, raw console/files API, editor Run action and source-bound qualification |
 | [Offline compiler continuation](WASM-OFFLINE-2026-11-30.md) | Verified package caching, cold browser startup, update lifecycle, concurrent-branch review and live qualification status |
 | [Wasm language expansion](WASM-LANGUAGES-2026-11-30.md) | Pascal, Modula-2 and BASIC qualification, CP/M and source-identity repairs, and browser embedding |
+| [i51/z80bench Wasm compiler](WASM-I51.md) | I51-PLAN M5.4: the driver chain for the five 8051 platforms and z80bench in the browser, API, hash identity with native, module sizes |
 | [Wasm qualification](WASM-2026-11-30.md) | Revision-bound packages and worker/CP/M checks, the full native matrix, integrated Wasm qualification, and SDK/archive regressions |
 | [2026-11-29 audit](AUDIT-2026-11-29.md) | Fork delta, verified defects, repairs, evidence, outstanding gaps |
 | [Numerical and host follow-up](REPAIRS-2026-11-29.md) | Completed decimal and host repairs, concurrent PR review, and six passing qualification workflows |
@@ -71,11 +73,12 @@ capability catalog will make these distinctions machine-readable.
 
 ## Research and change discipline
 
-The companion [ANSI C corpus](https://github.com/CrispStrobe/ansi-c-corpus) supplies
-research inputs; access may be restricted. The plan extends the method to the
-other languages while keeping acceptance, linking, execution, and observable
-correctness separate. Minimized, licensed reproductions belong in ACK's
-regression suites; bulk research collections can remain in companion projects.
+The companion [ANSI C corpus](https://github.com/CrispStrobe/ansi-c-corpus) and
+[Pascal/BASIC corpus](https://github.com/CrispStrobe/pascal-basic-corpus) supply
+revision-bound research inputs; access may be restricted. Their reports keep
+object acceptance, linking, execution, and observable correctness separate.
+Minimized, licensed reproductions belong in ACK's regression suites; bulk
+research collections can remain in companion projects.
 
 Keep historical evidence immutable. Update current documentation when a fix
 changes a capability, and attach the compiler/runtime revisions and commands

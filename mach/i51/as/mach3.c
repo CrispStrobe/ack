@@ -52,6 +52,8 @@
 
 {0,	AJMPCALL,	0x01,	"ajmp"},
 {0,	AJMPCALL,	0x11,	"acall"},
+/* .dw: a big-endian word, as sdas8051's (.data2 is little-endian) */
+{0,	DWBE,	0,	".dw"},
 {0,	LJMPCALL,	0x02,	"ljmp"},
 {0,	LJMPCALL,	0x12,	"lcall"},
 {0,	JMP,	0,	"jmp"},

@@ -8,11 +8,12 @@
 ! Frames, loads and stores, calls. A frame is [args][saved LB, saved
 ! hardware SP][locals]; LB points at the saved LB.
 
-.define .pro, .retn, .ret2, .ret4, .lfrn, .lfr2, .lfr4, .asp
+.define .pro, .retn, .ret2, .ret4, .lfrn, .lfr2, .lfr4, .asp, .asp2, .asp4, .asp6, .aspa
 .define .lol, .stl, .ldl, .sdl, .lal, .lil, .sil, .loe, .ste, .lde, .sde
 .define .lof, .stf, .ldf, .sdf, .adp, .inl, .del, .ine, .dee, .zrl, .zre
 .define .inc, .dec, .lor0, .lor1, .lor2, .str0, .str1, .str2
 .define .lxl, .lxa, .lpb, .dch, .cai, .calldptr, .gto, .unwind
+.define .prop, .poolld, .unwp
 
 ! Procedure entry; DPTR = size of locals.
 .pro:
@@ -49,9 +50,9 @@
 	mov a,.sph
 	subb a,r3
 	mov .sph,a
-	! Stack overflow: SP must stay above HP + 32.
+	! Stack overflow: SP must stay above HP + .stkgap (boot.s).
 	mov a,.hpl
-	add a,#32
+	add a,#.stkgap
 	mov r2,a
 	mov a,.hph
 	addc a,#0
@@ -111,6 +112,41 @@
 	mov .lbh,r7
 	ret
 
+! The variable pool of mach/i51/be (doc/I51-REGALLOC.md, R4): .prop is
+! .pro (DPTR = frame size) that also saves R1 bytes of idata from POOL
+! at the bottom of the new frame (the new SP); .poolld restores them
+! from LB + DPTR, and .unwp does that and unwinds the frame.
+.prop:
+	pop .t1			! off the hardware stack while .pro records
+	pop .t0			! the body's SP for gto
+	lcall .pro
+	push .t0
+	push .t1
+	mov DPL,.spl
+	mov DPH,.sph
+	mov r0,#POOL
+1:
+	mov a,@r0
+	movx @dptr,a
+	inc dptr
+	inc r0
+	djnz r1,1b
+	ret
+
+.unwp:
+	lcall .poolld
+	ljmp .unwind
+.poolld:
+	lcall .lbadd
+	mov r0,#POOL
+1:
+	movx a,@dptr
+	mov @r0,a
+	inc dptr
+	inc r0
+	djnz r1,1b
+	ret
+
 ! Push DPTR bytes from .fra.
 .lfr2:
 	mov r6,.fra		! the common case, without the loop
@@ -142,6 +178,24 @@
 	ret
 
 ! SP += DPTR.
+! SP += 2, 4 or 6: one LCALL instead of MOV DPTR + LCALL after most
+! calls; SP += A (.aspa) for other sizes below 256.
+.asp6:
+	mov a,#6
+	sjmp .aspa
+.asp2:
+	mov a,#2
+	sjmp .aspa
+.asp4:
+	mov a,#4
+.aspa:
+	add a,.spl
+	mov .spl,a
+	jnc 1f
+	inc .sph
+1:
+	ret
+
 .asp:
 	mov a,.spl
 	add a,DPL
@@ -338,12 +392,12 @@
 	mov .spl,r6
 	mov .sph,r7
 	ret
-! New heap pointer: below SP - 32, or trap EHEAP.
+! New heap pointer: below SP - .stkgap, or trap EHEAP.
 .str2:
 	lcall .pop16
 	clr c
 	mov a,.spl
-	subb a,#32
+	subb a,#.stkgap
 	mov r2,a
 	mov a,.sph
 	subb a,#0

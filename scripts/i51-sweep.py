@@ -2,7 +2,7 @@
 """Parity sweep of native 8051 code: ACK (mach/i51) against SDCC -mmcs51
 (I51-PLAN M3.8).
 
-Every C test of the plat suite (tests/plat core and bugs), the parity
+Every C test of the plat suite (tests/plat core, bugs and floats), the parity
 fixtures (plat/z80bench/tests/parity) and the i51 tests (mach/i51/tests)
 is built twice -- ACK -m<plat> and SDCC -mmcs51 --model-large, with the
 same memory limits -- and both images run on emu8051-stc. A plat test
@@ -13,8 +13,8 @@ machine cycles to the end of the run are recorded; every non-pass carries
 its reason.
 
 SDCC builds use scripts/i51-sweep/ for the test library (UART console,
-status byte) instead of tests/plat/lib. The i51 tests use ACK's SFR
-window, which SDCC does not have; they are ACK only.
+status byte) instead of tests/plat/lib. The i51 tests that use ACK's SFR
+window (part.h), which SDCC does not have, are ACK only.
 
     i51-sweep.py --staging <ack prefix> --emu8051-run <runner>
                  [--plat stc12] [--json out.json] [--markdown out.md]
@@ -99,7 +99,7 @@ def tests(root):
     """(name, kind, source path, ACK flags); the flags end with the
     language the suite links for (-.c or -.e, from the file name)."""
     out = []
-    for d in ("core", "bugs"):
+    for d in ("core", "bugs", "floats"):
         for f in sorted((root / "tests/plat" / d).iterdir()):
             parts = f.name.split(",")
             if len(parts) < 3 or parts[-1] != ".c":
@@ -108,7 +108,10 @@ def tests(root):
     for f in sorted((root / "plat/z80bench/tests/parity").glob("*.c")):
         out.append((f"parity/{f.stem}", "parity", f, ["-.c"]))
     for f in sorted((root / "mach/i51/tests").glob("*.c")):
-        out.append((f"i51/{f.stem}", "i51", f, ["-.c"]))
+        text = f.read_text(errors="replace")
+        m = re.search(r"i51-suite flags:([^\n*]*)", text)
+        out.append((f"i51/{f.stem}", "i51" if "part.h" in text else "i51c", f,
+                    (m.group(1).split() if m else []) + ["-.c"]))
     return out
 
 

@@ -21,7 +21,9 @@
 
 #include <stdio.h>
 #include <stdlib.h>
+#include <stdint.h>
 #include <string.h>
+#include <ctype.h>
 #include "em_pseu.h"
 #include "em_mnem.h"
 #include "em_spec.h"
@@ -118,6 +120,21 @@ static void call(const char* routine)
 	printf("\tlcall %s\n", routine);
 }
 
+/* SP += n (asp): one LCALL for 2, 4 and 6, the commonest argument sizes;
+ * A for other sizes below 256. */
+static void asp(arith n)
+{
+	if (n == 2 || n == 4 || n == 6)
+		printf("\tlcall .asp%ld\n", (long)n);
+	else if (n > 0 && n < 256)
+		printf("\tmov a,#%ld\n\tlcall .aspa\n", (long)n);
+	else
+	{
+		dptr_cst(n);
+		call(".asp");
+	}
+}
+
 /* An instruction whose operand is a size: routine for the common sizes,
  * or the generic one with the size in DPTR. Implicit size (from the
  * stack): the generic one after .popdptr. */
@@ -155,6 +172,14 @@ static void intop(struct e_instr* p, const char* base)
 	if (s != 2 && s != 4)
 		fatal("unsupported integer size for ", base);
 	printf("\tlcall .%s%ld\n", base, (long)s);
+}
+
+/* Floating point: only 4-byte floats (the descr makes double 4 bytes). */
+static void fltop(struct e_instr* p, const char* base)
+{
+	if (p->em_argtype != cst_ptyp || p->em_cst != 4)
+		fatal("only 4-byte floating point is supported: ", base);
+	printf("\tlcall .%s4\n", base);
 }
 
 static void put_ilb(struct e_instr* p)
@@ -747,7 +772,7 @@ static void mnem1(struct e_instr* p)
 		case op_cal: printf("\tlcall _%s\n", p->em_pnam); break;
 		case op_cai: call(".cai"); break;
 		case op_ret: sized(p, "ret"); printf("\tret\n"); break;
-		case op_asp: dptr_cst(n); call(".asp"); break;
+		case op_asp: asp(n); break;
 		case op_ass: count(p); call(".asp"); break;
 		case op_dup: sized(p, "dup"); break;
 		case op_dus: count(p); call(".dupn"); break;
@@ -769,10 +794,51 @@ static void mnem1(struct e_instr* p)
 		case op_mon: call(".mon"); break;
 		case op_lin: case op_lni: case op_fil: case op_nop: break;
 
-		default: /* floating point */
+		/* floating point (I51-PLAN M3.10): 4 bytes, IEEE binary32 */
+		case op_adf: fltop(p, "adf"); break;
+		case op_sbf: fltop(p, "sbf"); break;
+		case op_mlf: fltop(p, "mlf"); break;
+		case op_dvf: fltop(p, "dvf"); break;
+		case op_ngf: fltop(p, "ngf"); break;
+		case op_cmf: fltop(p, "cmf"); break;
+		case op_fif: fltop(p, "fif"); break;
+		case op_fef: fltop(p, "fef"); break;
+		case op_zrf: fltop(p, "zer"); break;
+		case op_cif: call(".cif"); break;
+		case op_cuf: call(".cuf"); break;
+		case op_cfi: call(".cfi"); break;
+		case op_cfu: call(".cfi"); break; /* the same routine */
+		case op_cff: asp(4); break; /* 4 to 4 bytes: drop the two sizes */
+
+		default:
 			call(".unimp");
 			break;
 	}
+}
+
+/* A floating constant: IEEE binary32 (4 bytes) or binary64 (8),
+ * little-endian, rounded to nearest by the host's strtof/strtod. */
+static void fcon(struct e_instr* p)
+{
+	if (p->em_size == 4)
+	{
+		float f = strtof(p->em_string, NULL);
+		uint32_t u;
+		memcpy(&u, &f, 4);
+		printf("\t.data2 %lu, %lu\n", (unsigned long)(u & 0xffff),
+		    (unsigned long)(u >> 16));
+	}
+	else if (p->em_size == 8)
+	{
+		double d = strtod(p->em_string, NULL);
+		uint64_t u;
+		int i;
+		memcpy(&u, &d, 8);
+		for (i = 0; i < 4; i++)
+			printf("\t.data2 %lu\n", (unsigned long)((u >> (16 * i)) & 0xffff));
+	}
+	else
+		fatal("unsupported floating constant size", NULL);
 }
 
 static void data_item(struct e_instr* p)
@@ -797,7 +863,7 @@ static void data_item(struct e_instr* p)
 			break;
 		}
 		case fco_ptyp:
-			printf("\t.space %ld\n", (long)p->em_size); /* no floating point */
+			fcon(p);
 			break;
 		case str_ptyp:
 		{
@@ -821,6 +887,28 @@ static void data_item(struct e_instr* p)
 		default:
 			fatal("unexpected data item", NULL);
 	}
+}
+
+/* Interrupt handlers (mach/i51/README, section 7): a procedure with one
+ * of these names gets the vector stub (.vec_<name>) the platform's
+ * vector jumps to; libem's default one just returns. */
+static const char* isr_names[] = {
+	"isr_int0", "isr_timer0", "isr_int1", "isr_timer1", "isr_uart",
+	"isr_adc", "isr_lvd", "isr_pca", "isr_uart2", "isr_spi",
+	"isr_int2", "isr_int3", "isr_timer2", NULL
+};
+
+static void isr_stub(const char* name)
+{
+	int i;
+	for (i = 0; isr_names[i]; i++)
+		if (!strcmp(name, isr_names[i]))
+		{
+			printf(".define .vec_%s\n.vec_%s:\n\tpush 0xd0\n\tpush 0xe0\n"
+			       "\tpush 0x82\n\tpush 0x83\n\tlcall .isave\n\tlcall _%s\n"
+			       "\tljmp .irestore\n", name, name, name);
+			return;
+		}
 }
 
 static void pseudo(struct e_instr* p)
@@ -858,6 +946,7 @@ static void pseudo(struct e_instr* p)
 		case ps_pro:
 			procno++;
 			section(0);
+			isr_stub(p->em_pnam);
 			printf("_%s:\n", p->em_pnam);
 			hasnloc = p->em_nlocals != -1;
 			if (leaf)
@@ -1008,6 +1097,8 @@ struct proc {
 	arith nlocals;
 	int leaf, regarg;
 	arith leafn, leafa;
+	int light; /* no frame, register arguments (ra.h) */
+	int bare;  /* no frame: no locals and nothing reaches LB (ra.h) */
 };
 static struct proc* procs;
 static size_t nprocs;
@@ -1059,6 +1150,8 @@ static void analyse(void)
 			procs[nprocs].leafn = leafn;
 			procs[nprocs].leafa = leafa;
 			procs[nprocs].regarg = 0;
+			procs[nprocs].light = 0;
+			procs[nprocs].bare = 0;
 			nprocs++;
 		}
 		else if ((p->em_type == EM_MNEM || p->em_type == EM_PSEU)
@@ -1116,10 +1209,13 @@ static void analyse(void)
 	free(calls);
 }
 
+#include "ra.h" /* the second code path */
+
 static void emit_all(void)
 {
 	size_t i, k = 0;
 
+	ra_analyse();
 	for (i = 0; i < nbody; i++)
 	{
 		if (k < nprocs && i == procs[k].from)
@@ -1128,6 +1224,14 @@ static void emit_all(void)
 			leafn = procs[k].leafn;
 			leafa = procs[k].leafa;
 			regarg = procs[k].regarg;
+			if (ra_ok(k))
+			{
+				ra_emit(k);
+				i = procs[k].to - 1;
+				leaf = regarg = 0;
+				k++;
+				continue;
+			}
 		}
 		EM_holsize = bodyhol[i];
 		dispatch(&body[i]);

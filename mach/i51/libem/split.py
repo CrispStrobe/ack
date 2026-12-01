@@ -38,6 +38,16 @@ def split(lines):
         if m:
             exported |= {n.strip() for n in m.group(1).split(",") if n.strip()}
 
+    # A label reached by a long call or jump may start a piece too: such a
+    # branch works across objects, and an internal helper (.shift2, .neg67)
+    # otherwise rides along with whatever routine precedes it, linking it
+    # -- and everything it calls -- into programs that never use it.
+    defined_here = {LABEL.match(l).group(1) for l in lines if LABEL.match(l)}
+    for l in lines:
+        m = re.match(r"^\s*(?:[.\w]+:\s*)?(lcall|ljmp)\s+([.A-Za-z_][\w.]*)", code(l))
+        if m and m.group(2) in defined_here:
+            exported.add(m.group(2))
+
     first = next((i for i, l in enumerate(lines) if LABEL.match(l)), len(lines))
     preamble = [l for l in lines[:first] if not DEFINE.match(l)]
     preamble += [l for l in lines[first:] if EQUATE.match(l)]
@@ -93,7 +103,27 @@ def split(lines):
 
 
 def join_short(pieces):
-    """Merge the pieces between a short branch and its target."""
+    """Merge the pieces between a short branch and its target. An SJMP to
+    a piece that is not next to its own becomes an LJMP instead: one byte
+    more, but it works across objects, so what lies in between is not
+    linked along. (Into the next or previous piece, merging costs less.)"""
+    where = {}
+    for i, (_, body) in enumerate(pieces):
+        for l in body:
+            m = LABEL.match(l)
+            if m:
+                where[m.group(1)] = i
+    for i, (_, body) in enumerate(pieces):
+        for k, l in enumerate(body):
+            c = code(l)
+            m = LABEL.match(c)
+            if m:
+                c = code(c[m.end():])
+            if not c or c.split()[0].lower() != "sjmp":
+                continue
+            j = where.get(c.split()[-1])
+            if j is not None and abs(i - j) > 1:
+                body[k] = re.sub(r"\bsjmp\b", "ljmp", l, count=1, flags=re.I)
     while True:
         where = {}
         for i, (_, body) in enumerate(pieces):

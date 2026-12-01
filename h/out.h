@@ -71,6 +71,10 @@ struct outname {
 #define RELOMIPS     7          /* MIPS */
 #define RELO2HI      8          /* high 2 bytes of word */
 #define RELO2HISAD   9          /* high 2 bytes of word, sign adjusted */
+#define RELO8051A   10          /* 8051 AJMP/ACALL: address bits 10..8 in
+                                   opcode bits 7..5, bits 7..0 in the next
+                                   byte; same 2 KB page as the next
+                                   instruction (led checks) */
 
 #define RELPC	0x2000			/* pc relative */
 #define RELBR	0x4000			/* High order byte lowest address. */

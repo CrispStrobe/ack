@@ -1178,6 +1178,14 @@ static int ChkStandard(struct node *expp, struct node *left)
 		expp->nd_type = NULLTYPE;
 		break;
 
+	case R_READ:
+	case R_READLN:
+	case R_WRITE:
+	case R_WRITELN:
+		/* Reached only when used illegally in expression context (e.g. x := write(1)). */
+		expp->nd_type = NULLTYPE;
+		return 1;
+
 	case R_PACK:
 	case R_UNPACK:
 	{
@@ -1209,7 +1217,7 @@ static int ChkStandard(struct node *expp, struct node *left)
 				return 0;
 			tp2 = left->nd_type; /* (i) */
 		}
-		if (IsConformantArray(tp1) || IsPacked(tp1))
+		if (IsPacked(tp1))
 		{
 			Xerror(name, "unpacked array expected");
 			return 0;
@@ -1219,7 +1227,7 @@ static int ChkStandard(struct node *expp, struct node *left)
 			Xerror(name, "ordinal constant expected");
 			return 0;
 		}
-		if (IsConformantArray(tp3) || !IsPacked(tp3))
+		if (!IsPacked(tp3))
 		{
 			Xerror(name, "packed array expected");
 			return 0;
