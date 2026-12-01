@@ -245,9 +245,11 @@ The main route. Split into small, separately reviewable steps.
   Result 2026-11-30: `mach/i51/as`; `scripts/test-i51-as.py` (in CI)
   assembles one instance of every form, all 255 opcodes, byte-identical
   to sdas8051 (AJMP/ACALL against the Intel encoding, since sdas lists
-  them before linking), and checks long-branch expansion. Open: AJMP/ACALL
-  to relocatable targets need a new `led` relocation type; the
-  disassembly round trip awaits a disassembler (stc-compiler has one).
+  them before linking), and checks long-branch expansion. Since M5.1,
+  AJMP/ACALL to relocatable targets link through `led`'s RELO8051A; since
+  M5.2, the test also disassembles its output with
+  `scripts/i51-debuginfo.py` and assembles that again, byte-identical.
+  **Done**.
 - **M3.3 Code generator**, integer-only first: EM ops for 1/2/4-byte
   integers, calls, frames, xdata loads/stores, `libem` helpers for
   multiply/divide/shifts. DoD: EM test suite (`emtest`) integer subset passes
