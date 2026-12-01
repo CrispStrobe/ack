@@ -772,7 +772,7 @@ static void mnem1(struct e_instr* p)
 		case op_loe:
 			dptr_arg(p);
 			if (p->em_argtype == nof_ptyp && is_rom_dlb(p->em_dlb))
-				printf("\tlcall .ldp16\n\tlcall .push16\n"); /* code window */
+				emitf("\tlcall .ldp16\n\tlcall .push16\n"); /* code window */
 			else
 				call(".loe");
 			break;
@@ -980,7 +980,7 @@ static void data_item(struct e_instr* p)
 			break;
 		}
 		case nof_ptyp:
-			printf("\t.data2 .D%ld%s+%ld\n", (long)p->em_dlb, dlb_bias(p->em_dlb),
+			emitf("\t.data2 .D%ld%s+%ld\n", (long)p->em_dlb, dlb_bias(p->em_dlb),
 			    (long)p->em_off);
 			break;
 		case sof_ptyp:

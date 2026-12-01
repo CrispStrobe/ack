@@ -52,7 +52,18 @@ main/default delivery remain open. The
 [original embedding failures](doc/audit/2026-12-01/embedding-repair/README.md)
 retain their original revision boundaries and failure status.
 
-**Current-main reconciliation (2026-12-01):** [the continuation record](doc/WASM-MAIN-RECONCILIATION-2026-12-01.md) preserves main through PR #94 in `5927b059`, retaining the complete language/target profiles and the earlier regression repairs. The new small-board RAM bounds are reconciled with the preserved 32-byte interrupt reservation. A real-driver/converter gate checks 45 below/at/above DATA+BSS cases and all five linked startup contracts; a deliberate `0xc0` regression produces six independently detected false acceptances. The raw prototype evidence is retained separately from fresh combined-source CI and package qualification. PR #93 remains the subsequent deterministic MIPS continuation; PRs #95/#96 remain with the separate 8051 session.
+**Current-main reconciliation (2026-12-01):** [the continuation record](doc/WASM-MAIN-RECONCILIATION-2026-12-01.md) preserves main through PR #94 in `5927b059`, retaining the complete language/target profiles and the earlier regression repairs. The new small-board RAM bounds are reconciled with the preserved 32-byte interrupt reservation. A real-driver/converter gate checks 45 below/at/above DATA+BSS cases and all five linked startup contracts; a deliberate `0xc0` regression produces six independently detected false acceptances. The raw prototype evidence is retained separately from fresh combined-source CI and package qualification. PR #93 remains the subsequent deterministic MIPS continuation; At that checkpoint, PRs #95/#96 remained with the separate 8051 session.
+
+**Code-memory integration (2026-12-01):** while the fresh combined package at
+`c8d8746c` completed all 592 native/Node comparisons and 408 checked executions
+per host (184 explicitly unexecuted cells each), PR #96 merged independently
+into main at `f3c8709f`. The other session integrated it into the canonical
+WASM branch at `52d10674`; that merge history is adopted. The
+[code-memory reconciliation](doc/WASM-CODE-MEMORY-RECONCILIATION-2026-12-01.md)
+repairs new assembly writes that bypassed the portable output buffer and adds
+independent placement checks for the code window. Earlier receipts retain
+their source identities; fresh qualification of this changed runtime and its
+preserved 32-byte interrupt reservation remains required.
 
 **Integrated predecessor, qualification still separately recorded:** The [CP/M execution continuation](doc/WASM-CPM-RUNNER-2026-11-30.md)
 adds a bounded application worker and explicit editor Run action. Clean source

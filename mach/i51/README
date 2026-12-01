@@ -35,9 +35,9 @@ Targets: STC12C5A60S2, STC15F2K60S2, STC89C52(RC), STC15W408AS, generic
          at c (section 9). Elsewhere `rom` data stays in xdata.
          <i51code.h> moves tables to code memory explicitly on every
          platform (section 9).
-  idata  the hardware stack (return addresses only, via LCALL/RET),
-         the register bank, and the runtime's direct-addressed state
-         (section 4).
+  idata  the hardware stack (return addresses, saved registers/context
+         and temporary spills), the register bank, and the runtime's
+         direct-addressed state (section 4).
   SFR    not an EM address: reached only through the convention in
          section 7.
 

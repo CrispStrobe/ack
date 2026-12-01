@@ -167,11 +167,11 @@ static void dptr_sym_as(struct ve* e, int code)
 {
 	const char* bias = e->rom && !code ? "+32768" : "";
 	if (e->v > 0)
-		printf("\tmov dptr,#%s%s+%ld\n", e->s, bias, e->v);
+		emitf("\tmov dptr,#%s%s+%ld\n", e->s, bias, e->v);
 	else if (e->v < 0)
-		printf("\tmov dptr,#%s%s-%ld\n", e->s, bias, -e->v);
+		emitf("\tmov dptr,#%s%s-%ld\n", e->s, bias, -e->v);
 	else
-		printf("\tmov dptr,#%s%s\n", e->s, bias);
+		emitf("\tmov dptr,#%s%s\n", e->s, bias);
 }
 
 static void dptr_sym(struct ve* e)
@@ -681,13 +681,13 @@ static void window_check(int i, int load)
 		if (no_window_checks)
 		{
 			if (load)
-				printf("\tlcall .cwchk\n");
+				emitf("\tlcall .cwchk\n");
 			else if (vs[i].k == VS)
-				printf("\tlcall .dptrwin\n"); /* a store into .rom */
+				emitf("\tlcall .dptrwin\n"); /* a store into .rom */
 			return;
 		}
 		ralab++;
-		printf("\tmov a,0x83\n\tjnb 0xe7,.R%d\n\tlcall %s\n.R%d:\n", ralab,
+		emitf("\tmov a,0x83\n\tjnb 0xe7,.R%d\n\tlcall %s\n.R%d:\n", ralab,
 		    load ? ".cwin" : ".dptrwin", ralab);
 		return;
 	}
@@ -1568,7 +1568,7 @@ static int ra_mnem(struct e_instr* p)
 			if (p->em_argtype == nof_ptyp && is_rom_dlb(p->em_dlb))
 			{
 				/* in the code window: MOVC at the code address */
-				printf("\tmov dptr,#.D%ld+%ld\n\tclr a\n\tmovc a,@a+dptr\n\tmov %s,a\n"
+				emitf("\tmov dptr,#.D%ld+%ld\n\tclr a\n\tmovc a,@a+dptr\n\tmov %s,a\n"
 				       "\tmov a,#1\n\tmovc a,@a+dptr\n\tmov %s,a\n",
 				    (long)p->em_dlb, (long)p->em_off, rn(r, 0), rn(r, 1));
 				push_vr(r);
@@ -1868,13 +1868,13 @@ static int ra_mnem(struct e_instr* p)
 				if (vs[nv - 1].k == VS)
 					dptr_sym_as(&vs[nv - 1], 1);
 				else
-					printf("\tmov dptr,#%ld\n", vs[nv - 1].v & 0x7fff);
+					emitf("\tmov dptr,#%ld\n", vs[nv - 1].v & 0x7fff);
 				pop_n(1);
-				printf("\tclr a\n\tmovc a,@a+dptr\n\tmov %s,a\n", rn(r, 0));
+				emitf("\tclr a\n\tmovc a,@a+dptr\n\tmov %s,a\n", rn(r, 0));
 				if (bytes == 1)
-					printf("\tmov %s,#0\n", rn(r, 1));
+					emitf("\tmov %s,#0\n", rn(r, 1));
 				else
-					printf("\tmov a,#1\n\tmovc a,@a+dptr\n\tmov %s,a\n", rn(r, 1));
+					emitf("\tmov a,#1\n\tmovc a,@a+dptr\n\tmov %s,a\n", rn(r, 1));
 				push_vr(r);
 				if (bytes == 1)
 					vs[nv - 1].hi = 0x100;

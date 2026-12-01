@@ -328,21 +328,25 @@ The main route. Split into small, separately reviewable steps.
   generic 8052 57 of 58 (SemaTest, Modula-2 coroutines, stops with
   EMEMFLT: M3.8); blink, hello and the bw-board LED check pass on all five
   platforms. Open: the level-5 bench runs.
-  Pascal on the 256-byte parts (2026-12-01): a writeln needed 72 bytes
-  of EM stack above a 32-byte heap gap, while stc89/stc15w have 53. Now
-  `ACKCONF_PC_FLATWRITE` (all i51 platforms) lets `_wrs` and `_wsi` copy
-  their characters themselves instead of going through `_wss`/`_wstrin`
-  (57 bytes for a string writeln); the gap kept above the heap is a
-  per-platform `.stkgap` in boot.s, 16 on the small parts, as is their
-  interrupt EM stack (32 elsewhere); their Pascal buffer is 1 byte
-  (`PC_BUFLEN`, `-B1`). `mach/i51/examples/hello.p` runs on all five
-  platforms (CI). Measured on stc89: hello.p has 36 bytes of stack to
-  spare, the compact integer fixture 6. String constants and the
-  source file name Pascal records live in the same 256 bytes, so longer
-  programs still run out there.
-  Since M3.7's code window (2026-12-01) string constants and the other
-  `rom` data are in flash on these two parts: hello.p uses 46 bytes of
-  xdata instead of 131.
+  Pascal on the 256-byte parts (2026-12-01):
+  [PR #91](https://github.com/CrispStrobe/ack/pull/91) adds
+  `ACKCONF_PC_FLATWRITE` on all i51 platforms, allowing `_wrs` and `_wsi`
+  to copy characters without the `_wss`/`_wstrin` call chain. It reports
+  reducing a string writeln's EM-stack need from 72 to 57 bytes. The
+  per-platform `.stkgap` is 16 on stc89/stc15w and 32 elsewhere; the two
+  small parts use a one-byte Pascal buffer (`PC_BUFLEN`, `-B1`).
+  The earlier reported spare stacks of 36/6 bytes used a 16-byte
+  interrupt reserve. The [integration review](PR91-INTEGRATION-REVIEW-2026-12-01.md)
+  reproduces caller-argument corruption with that reduced reserve; this
+  branch retains 32 bytes and a link-time DATA+BSS limit of `0xb0`.
+  The pre-code-window combined suites pass with that layout, with their
+  explicit capacity exclusions retained in the source-bound receipts.
+  Since PR #96, M3.7's code window places eligible string constants and
+  other `rom` data in flash on these two parts. Its original branch reports
+  hello.p using 46 rather than 131 bytes of xdata. Those measurements and
+  capacity promotions require fresh qualification with this branch's
+  preserved interrupt reservation and portable output path; see
+  [the reconciliation record](WASM-CODE-MEMORY-RECONCILIATION-2026-12-01.md).
 - **M3.7 Constants in flash**: a library read path (`code_read8/16`,
   string helpers) for tables in code memory. DoD: lookup-table fixture at
   level 4.
