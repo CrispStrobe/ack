@@ -499,6 +499,16 @@ The main route. Split into small, separately reviewable steps.
      where the code generator marks a register's last use. 1.65x ->
      1.51x, cycles 1.29x -> 1.09x (intops -20%, table -30%: writes
      were most of their overhead); empty 1079 bytes (SDCC: 733).
+  5. (2026-12-01) SFR operations as single instructions: "P1 |= 1",
+     "P1 &= ~m", "P1 ^= m" and SETB/CLRB become orl/anl/xrl direct or
+     setb/clr/cpl (a port then reads its latch, not the pins), and a
+     GETB test jb/jnb; the runtime libraries are compiled without the
+     SFR window checks (be -l under ack -LIB): puts on stc12 9967 ->
+     9177 bytes, printf("%d") 16168 -> 15006; float division computes
+     26 quotient bits instead of 32 (floatbench -2.5% cycles). aslod -m
+     refuses at link time an image whose data and BSS reach the EM stack,
+     and em_pc -b records only the source's base name on i51, so a long
+     path no longer changes a Pascal program's data.
   Every test is smaller after each round; cycles are equal or lower
   for all but core/setjmp (+1.3% in round 4: it saves the whole pool,
   now in a loop) and core/bss (a no-mem stop at reset, +256 clocks for

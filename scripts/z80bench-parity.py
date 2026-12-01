@@ -243,8 +243,17 @@ def main():
                         # Native 8051 code from mach/i51 (I51-PLAN M3).
                         for plat, part in (("stc12", "0"), ("stc15", "1")):
                             hexf = tmp / f"{name}.{plat}.ihx"
-                            run([str(args.ack), f"-m{plat}", "-O", "-o", str(hexf), str(src)],
-                                cwd=tmp)
+                            built = subprocess.run([str(args.ack), f"-m{plat}", "-O", "-o",
+                                                    str(hexf), str(src)], cwd=tmp,
+                                                   capture_output=True, text=True)
+                            if built.returncode != 0 and "RAM below the stack" in built.stderr:
+                                # aslod -m: the data does not fit; the reset
+                                # check would stop it with 0xED
+                                traces[f"{plat}-native"] = "no-mem"
+                                continue
+                            if built.returncode != 0:
+                                sys.stderr.write(built.stdout + built.stderr)
+                                raise subprocess.CalledProcessError(built.returncode, built.args)
                             out = subprocess.run([str(args.emu8051_run.resolve()), "-p", part,
                                                   str(hexf)],
                                                  input=bytes([INPUT_BYTE]) * 64,

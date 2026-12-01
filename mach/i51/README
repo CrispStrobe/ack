@@ -174,9 +174,13 @@ Targets: STC12C5A60S2, STC15F2K60S2, STC89C52(RC), STC15W408AS, generic
     Non-constant addresses in the window trap (EMEMFLT): SFRs are not
     indirectly addressable on the 8051.
   - Bits: each bit is a NAME_SFR / NAME_BIT pair in the header, used
-    with SETB(name), CLRB(name) and GETB(name): a read-modify-write of
-    the SFR byte through the window. The SFR macro SFR_AT(a) is the
-    xdata address 0xFF00 + a.
+    with SETB(name), CLRB(name) and GETB(name). The SFR macro SFR_AT(a)
+    is the xdata address 0xFF00 + a. The peephole pass turns a
+    read-modify-write of an SFR with a constant into orl/anl/xrl direct,
+    or setb/clr/cpl for one bit of a bit-addressable SFR, and a test of
+    one bit into jb/jnb, so ports are updated through their latch.
+  - The runtime libraries are compiled with ack -LIB, which passes -l to
+    be: no window checks on pointer accesses there.
   - Interrupts: the platform's vector table at 0x0003 + 8*N (the parts'
     datasheets; PCA at 0x003B) jumps to fixed-name C functions
     (`isr_timer0`, `isr_uart`, `isr_pca`, ...). The vector stub saves

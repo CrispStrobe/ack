@@ -17,7 +17,7 @@ var xa=2
 var ARCH=i51
 var PLATFORM=stc15
 # Pascal file buffers match PC_BUFLEN in include/ack/plat.h.
-var PC_PLAT_F=-B64
+var PC_PLAT_F=-B64 -b
 var PLATFORMDIR={EM}/share/ack/{PLATFORM}
 var CPP_F=-D__unix -D__stc15
 # Code at 0; EM data in xdata from 0x0010 (address 0 stays unused).
@@ -34,7 +34,9 @@ name be
 	program {EM}/lib/ack/{PLATFORM}/be
 	# -Gline: line labels for scripts/i51-debuginfo.py (I51-PLAN M5.2)
 	mapflag -Gline BE_G=-g
-	args {BE_G?} <
+	# -LIB (the runtime libraries): no SFR window checks (be.c)
+	mapflag -LIB BE_L=-l
+	args {BE_G?} {BE_L?} <
 	stdout
 	need .e
 end
@@ -81,6 +83,7 @@ name cv
 	from .out
 	to .img
 	program {EM}/bin/aslod
-	args -r -x -l 61440 < >
+	# -m: data and BSS below .stacktop - .minstack (boot.s)
+	args -r -x -l 61440 -m 0x620 < >
 	outfile stc15.ihx
 end

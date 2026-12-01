@@ -56,12 +56,16 @@ def ackcfile(name, plat=None, **kwargs):
 # under -LIB (and em_opt runs only under -O). Without it, every member of
 # every library is linked into every program.
 EM_PLATS = {"em22", "emvm"}
+I51_PLATS = {"stc12", "stc15", "stc89", "stc15w", "mcs51"}
 
 
 def ackclibrary(name, plat=None, **kwargs):
     assert plat
     if plat in EM_PLATS:
         kwargs["cflags"] = list(kwargs.get("cflags", [])) + ["-O", "-LIB"]
+    elif plat in I51_PLATS:
+        # the i51 back end leaves out the SFR window checks in -LIB code
+        kwargs["cflags"] = list(kwargs.get("cflags", [])) + ["-LIB"]
     kwargs["deps"] = kwargs.get("deps", []) + [
         f"plat/{plat}+tools",
         f"plat/{plat}/include",
