@@ -1,0 +1,77 @@
+{
+  "archive": "evidence.zip",
+  "bytes": 22203,
+  "sha256": "d2d6a98353d6cc214860bfdf64846ee8c0530eae856167621b7ac7fd6f1e9f15",
+  "files": [
+    {
+      "path": "README.md",
+      "bytes": 5875,
+      "sha256": "e9dd9ade2ca1677e467f386563567fe5c2470c303c7b686f6e9608fe2c4b8aea"
+    },
+    {
+      "path": "summary.json",
+      "bytes": 6884,
+      "sha256": "41795cf410f8555220925936f1d6b8783d59ed23f17cceb2619c4af5a44eece9"
+    },
+    {
+      "path": "sections.json",
+      "bytes": 4157,
+      "sha256": "7902ed283480434cd222c261bbdc9ddd90a8e525303c222df3d283cecf33b420"
+    },
+    {
+      "path": "parser-correspondence.json",
+      "bytes": 3987,
+      "sha256": "d6882f7c701e6bbc5e2a7eda214997f4bb59a5825a9cbdd1620354cbc73becf0"
+    },
+    {
+      "path": "code-delta.json",
+      "bytes": 23679,
+      "sha256": "01d4b08878f22f7bb1756691d4f93428c1a2ea921d97f0b1559af2a353af105f"
+    },
+    {
+      "path": "token-renumbering.json",
+      "bytes": 16036,
+      "sha256": "13b54f40d5e153762645fa8b4edae612f011760102b278a4cf8100ee1e1ea572"
+    },
+    {
+      "path": "repeated-lua-generation.json",
+      "bytes": 3554,
+      "sha256": "b9f2eeb17aea53a37b9f228bb7a5a5c4ca274f8cf8777c2eb0eef9b1a75f8698"
+    },
+    {
+      "path": "repeated-local-generation.json",
+      "bytes": 2043,
+      "sha256": "5e36cfe2cf81035ddb9d83a8717732a6c220d163cfc41b9f3925d0bd0f18a10d"
+    },
+    {
+      "path": "normalized-mips-commands.json",
+      "bytes": 8192,
+      "sha256": "0035ae4afe914facfe0ed7b05da7be36c765bfdbeb132f3833bb59ae1650d6b3"
+    },
+    {
+      "path": "old-definitions.y",
+      "bytes": 7787,
+      "sha256": "e773c47b5985744f18e1d1d199d79b0c3e84bde1b1416723c5b4975e33ac6dfe"
+    },
+    {
+      "path": "new-definitions.y",
+      "bytes": 7787,
+      "sha256": "b6ab34744c8fda4a8b26dd24019ad01fa40e40f5bf2e8bc100f852cef6c19c62"
+    },
+    {
+      "path": "old-tokens.y",
+      "bytes": 5135,
+      "sha256": "15588d6011a8ab470433072141301e55d44e298fa1bfec6a2b577f93351dc99a"
+    },
+    {
+      "path": "new-tokens.y",
+      "bytes": 5135,
+      "sha256": "99df4681e8d40be30f04dfe75dfb7e95b0c5c6a79ab36abe01969bc36f1be0b6"
+    },
+    {
+      "path": "table-locations.json",
+      "bytes": 2633,
+      "sha256": "0fb144991a079e7097752c2e2d4ef0cdc68fc7c272406ede46ad76dc7997d6eb"
+    }
+  ]
+}

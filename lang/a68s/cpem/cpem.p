@@ -105,13 +105,11 @@ const
 
 {string constants}
   imax = 10;
-#ifdef CHL
-  max2bytes   = '0000032768';
-  max4bytes   = '2147483648';
-#else
+  {These bounds describe positive tokens, before a unary sign is applied.
+   One past the signed maximum must use the wider long-literal path when
+   available; accumulating it in INTEGER overflows the compiler itself.}
   max2bytes   = '0000032767';
   max4bytes   = '2147483647';
-#endif
 
 #if EM_WSIZE == 4
   {this can only be compiled with a compiler that has integer size 4}
@@ -1526,7 +1524,9 @@ begin sz:=sizeof(fsp,partword);
   if sz_int = 2 then
     if lb >= MI2-sz-sz_word then begin error(+016); lb:=0 end;
   if not partword or (sz>=sz_word) then
-    while lb mod sz_word <> 0 do lb:=lb+1;
+    while lb mod sz_word <> 0 do lb:=lb+1
+  else if sz>0 then
+    while lb mod sz <> 0 do lb:=lb+1;
   posaddr:=lb;
   lb:=lb+sz
 end;
@@ -2819,8 +2819,9 @@ var i,j:integer;
 
 function setcode(s:byteset):byte;
 	{level 3: <<  buildset}
-var b,i,w:byte;
+var b,i,w:integer;
 begin i:=0; w:=0; b:=1;
+  {The final doubling produces 256, although the emitted byte is <=255.}
   for i:=0 to MB1 do
     begin if i in s then w:=w+b; b:=b+b end;
   setcode := w;

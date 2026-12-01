@@ -1,0 +1,18 @@
+/home/runner/work/ack/ack/plat/rpi/libsys/write.c: In function ‘write’:
+/home/runner/work/ack/ack/plat/rpi/libsys/write.c:26:19: warning: initialization discards ‘const’ qualifier from pointer target type [-Wdiscarded-qualifiers]
+   26 |         char* p = buffer;
+      |                   ^~~~~~
+/home/runner/work/ack/ack/plat/rpi/libsys/write.c:39:18: warning: comparison of integer expressions of different signedness: ‘int’ and ‘size_t’ {aka ‘long unsigned int’} [-Wsign-compare]
+   39 |         while (i < count)
+      |                  ^
+/home/runner/work/ack/ack/plat/rpi/libsys/tcgetattr.c: In function ‘tcgetattr’:
+/home/runner/work/ack/ack/plat/rpi/libsys/tcgetattr.c:14:19: warning: unused parameter ‘fd’ [-Wunused-parameter]
+   14 | int tcgetattr(int fd, struct termios* t)
+      |               ~~~~^~
+/home/runner/work/ack/ack/plat/rpi/libsys/tcsetattr.c: In function ‘tcsetattr’:
+/home/runner/work/ack/ack/plat/rpi/libsys/tcsetattr.c:14:19: warning: unused parameter ‘fd’ [-Wunused-parameter]
+   14 | int tcsetattr(int fd, int actions, struct termios* t)
+      |               ~~~~^~
+/home/runner/work/ack/ack/plat/rpi/libsys/tcsetattr.c:14:27: warning: unused parameter ‘actions’ [-Wunused-parameter]
+   14 | int tcsetattr(int fd, int actions, struct termios* t)
+      |                       ~~~~^~~~~~~

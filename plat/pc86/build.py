@@ -28,5 +28,5 @@ export(
         "$(PLATIND)/pc86/libsys.a": "./libsys",
     }
     | exportheaders("./include", prefix="$(PLATIND)/pc86/include"),
-    deps=[".+tools", ".+plat_libs", "util/ack+all"],
+    deps=[".+tools", ".+plat_libs", "util/ack+all", "lang/occam/lib+all_pc86"],
 )

@@ -1,0 +1,135 @@
+{
+  "scope": "Native LinuxMIPS compiler and runtime checks in qemu-mipsel; independent from WASM package qualification",
+  "combinedBaseRevision": "239c727fce2aa4ca0b6a5693de8dc11326da9647",
+  "finalSourceRevision": "1e69cfea73a2309db3edc3a9efcecbfdf15e2e60",
+  "files": {
+    "fortran-initial-failures.json.gz": {
+      "sha256": "16409ded38dd62df0c936a5ee6f9286d153cfa608e8cabf726204278fc89d2ea",
+      "bytes": 2688,
+      "uncompressedSha256": "29feb987e10db750465b45281d505c6b4f84fbd5a5d1c618a5d32f7dd7ab3ba4",
+      "uncompressedBytes": 26939,
+      "cases": 18,
+      "passedCases": 14,
+      "status": "failed"
+    },
+    "fortran-after-bitfields.json.gz": {
+      "sha256": "e3b314b07f598e06b0a6e420d83313b6041e061ae2ea66fc92a9e9871671d4f8",
+      "bytes": 2699,
+      "uncompressedSha256": "ee60b3942d65f50814754d2bf2b1014da11648920383c9216eb0ea5e9d4ba301",
+      "uncompressedBytes": 26963,
+      "cases": 18,
+      "passedCases": 16,
+      "status": "failed"
+    },
+    "fortran-after-masks.json.gz": {
+      "sha256": "e470d3c75bb749991a17bd7821347424122f1149670a273893ef1a704026263d",
+      "bytes": 2693,
+      "uncompressedSha256": "c18038dc9c5e9d02e51c7b5a35645c683932f6b33dad67c5ee5cf816cf5f313b",
+      "uncompressedBytes": 26905,
+      "cases": 18,
+      "passedCases": 16,
+      "status": "failed"
+    },
+    "mcg-before-single-fix.json.gz": {
+      "sha256": "5f724a0fa8a0389200ce85ed2ef829274a048857f669d50dde4c5a16f23a2172",
+      "bytes": 1134,
+      "uncompressedSha256": "40e4b618283b01d3a070201725f2dba6102d12ac62a6406bdd8bddfcf8f8914a",
+      "uncompressedBytes": 4009,
+      "cases": 4,
+      "passedCases": 2,
+      "status": "failed"
+    },
+    "fortran-final.json.gz": {
+      "sha256": "d39be4e88daefbcbbd908c7c6674f8393fb46a984343eea0b0167043332d404b",
+      "bytes": 2681,
+      "uncompressedSha256": "d8f49e31fb2b77dfea5336cfd5321d80a2858cf86c9b660b65821572b76b66d4",
+      "uncompressedBytes": 26921,
+      "cases": 18,
+      "passedCases": 18,
+      "status": "passed"
+    },
+    "fortran-floating-controls.json.gz": {
+      "sha256": "d3230bfdbb7edc87467c1ca335518c8cbc3079393e6f363c73b89fad211c9163",
+      "bytes": 1079,
+      "uncompressedSha256": "ddcca5348b7eb5fc6874572b861eb63c16f8adee031e367fdabfa339790c04aa",
+      "uncompressedBytes": 7287,
+      "cases": 6,
+      "passedCases": 6,
+      "status": "passed"
+    },
+    "mcg-final.json.gz": {
+      "sha256": "3ac16d0b7d6cc9a1445a31acbb664885d5f0bcabe27fc6c5abe11ba55feb4fa7",
+      "bytes": 1135,
+      "uncompressedSha256": "7571047ac419163202c365fa3a0ac1601a937b2ba5078f561109426dffb161b4",
+      "uncompressedBytes": 4104,
+      "cases": 4,
+      "passedCases": 4,
+      "status": "passed"
+    },
+    "frexp-final.json.gz": {
+      "sha256": "8b5b21663df9d3317b1af998df5af9f4b407fe8fdb9e3f1c6a390b16bf49211e",
+      "bytes": 1232,
+      "uncompressedSha256": "e96b5e730fd7831536097b080691805f9661e0a8afefb848414d0b494890f347",
+      "uncompressedBytes": 3949,
+      "cases": 4,
+      "passedCases": 4,
+      "status": "passed"
+    },
+    "promotion-before.s.gz": {
+      "sha256": "b9552ff22564919903595aad52fdf361d113b51ba34a9d6b9a01383b7304d6ca",
+      "bytes": 650,
+      "uncompressedSha256": "db87710eb70496fdfd9edfbb8b82dd1977df483a071f356ec9e345ea1688da07",
+      "uncompressedBytes": 5358
+    },
+    "promotion-after.s.gz": {
+      "sha256": "921ee26a682864095ae3da1c79218dace49906d3f679ebf8ce20b91dda7c3493",
+      "bytes": 643,
+      "uncompressedSha256": "928a6281ab45f6d3e7bdddde4f1d61b87df67fa9f8ae9d0f5536f3a24fd884b2",
+      "uncompressedBytes": 5500
+    },
+    "promotion-em.m.gz": {
+      "sha256": "1746a7808d8d0b07073eeeca33e9b1fd848228b5b652d8a194002b92de1b4503",
+      "bytes": 299,
+      "uncompressedSha256": "ec346d82e4ddadb9290cacbf2afe9aff0c0707a887fddfb48e211eee7ef2742f",
+      "uncompressedBytes": 741
+    },
+    "initial-numerics.c.gz": {
+      "sha256": "e061cc025d0f02cba6388e008fd0272128475114ed9d4c32d875d7d165f485eb",
+      "bytes": 204,
+      "uncompressedSha256": "d391a1deb00f22e933eb2d62068108cdb5253595a85cef02ca466794efadb462",
+      "uncompressedBytes": 333
+    },
+    "initial-numerics.log.gz": {
+      "sha256": "a79428d922d0b221297350926462d0f87bf3e37017825b1af315dea66a746834",
+      "bytes": 60,
+      "uncompressedSha256": "36bcf68556efb9aa918b29dfb221e337c2e76039dc5b5c4243c0ecf7d82e87a2",
+      "uncompressedBytes": 83
+    }
+  },
+  "sources": {
+    "mach/proto/mcg/treebuilder.c": "5add4a310b9441847a465833c81541c43e60fa10f7e1a96bcae6552122b775c2",
+    "mach/mips/mcg/table": "6fe09ac3c09fdde3397949f57a9480af8057a0fb191b881bb7696fcf85fd4356",
+    "mach/mips/as/instructions.dat": "01cd6b2df0babe6533cd281fa7310f08250f60358b08433b5f7a97d3faa2e81e",
+    "mach/mips/libem/fef8.s": "8e6c729780204ad78945ae5cebfe371d6d80e63ba56036d31ffa69aef2017fb9",
+    "scripts/test-mcg-conversions.py": "7661ca5c6f3b1aac6ab556279cbad888aadfc9343d96c1f708e2ddbb3e577d39",
+    "scripts/test-mips-frexp.py": "b0fe2dd7f9c6a190978bb704432fe76f81e1340b003bb03174cc37331fbbb6d0",
+    "scripts/test-fortran-runtime.py": "e69f723416c66e7ba17b395fae61b3de567a2382afdc1319dcdc729edc5f3c4a"
+  },
+  "staging": {
+    "bin/ack": "5219dbf2882b78230a256a6e9c12743665de4ae7f0afb9f399a568d8a40e7b27",
+    "lib/ack/linuxmips/mcg": "4a6a0daa2bf3b6709d6bd7f597a8deb0bf152e0995d42096aeac2d22215d7abc",
+    "lib/ack/linuxmips/as": "5530c86a5213cf1d282b310b248453b1f903be0d9fd44ed17f3a443cabd4b03d",
+    "lib/ack/f2c": "2cab01a4314f709a6b5ea489ffa51108ef145b08d0a2732f2d69862c460fda13",
+    "lib/ack/em_cemcom.ansi": "d5d76347a0aa588e4cb7467dc624979135b3af6fdc5016d4d7d4d66281720872",
+    "share/ack/descr/fe": "6f36b24dcd06ef21bd9e5b43bedaf42913bcdad78b1b2415e5b82f1768d98f39",
+    "share/ack/descr/linuxmips": "fff357f195bcf7c8f417ae847565f701be3706397e19d1a9fa95d6ed1a2f30f2",
+    "share/ack/linuxmips/libbasic.a": "30c64d4fd9988edd959bee797a8b86bf04fdce20bf19cae2e54747409b3a9848",
+    "share/ack/linuxmips/libc.a": "2d05d802f4963cbbc3c7994db32badb58be14a47f6edb1b4b14f39cda063a7bf",
+    "share/ack/linuxmips/libem.a": "1f0174cd71f1b016ba53368c9ce8e0333999136680be1b41ab6bfeb2bc2cd6db",
+    "share/ack/linuxmips/libend.a": "48d80e1634bb387b30268a1e237038810a26f082a83b2cf5281e200df5df7375",
+    "share/ack/linuxmips/libfortran.a": "3fdebb2d282ec0b69f8fd6a8dd271e4956b29c8e54eb56cbb8ea68248e480896",
+    "share/ack/linuxmips/libmodula2.a": "8a6c1884acafc20e53e6891ad0ae34340dbf51a35f9a4282ff46ab16a5e71ac4",
+    "share/ack/linuxmips/libpascal.a": "1374d1fb78246b13296461dbad0c3fa34cb891b1c9eb7cb490f98b758584e8d0",
+    "share/ack/linuxmips/libsys.a": "66dacdd32fb9f589a7910dc2ae6086acb8507ea5556e985809704dfc2f5fe84b"
+  }
+}

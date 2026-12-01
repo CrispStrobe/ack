@@ -345,7 +345,7 @@ static struct ir* tristate_compare0(int size, int opcode)
     return compare(left, right, size, opcode);
 }
 
-static void simple_convert(int opcode)
+static void simple_convert(int opcode, char desttype)
 {
     struct ir* destsize = pop(EM_wordsize);
     struct ir* srcsize = pop(EM_wordsize);
@@ -355,9 +355,14 @@ static void simple_convert(int opcode)
     assert(destsize->opcode == IR_CONST);
 
     value = pop(srcsize->u.ivalue);
-    push(
-        convert(value, srcsize->u.ivalue, destsize->u.ivalue, opcode)
-    );
+    value = convert(value, srcsize->u.ivalue, destsize->u.ivalue, opcode);
+    /* A store or return does not describe the value's numeric type. Preserve
+     * the EM conversion's destination class here; otherwise type inference
+     * can turn CFF into a numeric floating-to-integer conversion instead of
+     * inserting the bit copy required by the untyped EM return convention. */
+    value->type = (destsize->u.ivalue <= EM_wordsize) ? desttype :
+        ((desttype == 'I') ? 'L' : 'D');
+    push(value);
 }
 
 static void simple_branch2(int opcode, int size,
@@ -472,15 +477,15 @@ static void insn_simple(int opcode)
             break;
         }
 
-        case op_cii: simple_convert(IR_FROMSI); break;
-        case op_ciu: simple_convert(IR_FROMSI); break;
-        case op_cui: simple_convert(IR_FROMUI); break;
-        case op_cuu: simple_convert(IR_FROMUI); break;
-        case op_cfu: simple_convert(IR_FROMUF); break;
-        case op_cfi: simple_convert(IR_FROMSF); break;
-        case op_cif: simple_convert(IR_FROMSI); break;
-        case op_cuf: simple_convert(IR_FROMUI); break;
-        case op_cff: simple_convert(IR_FROMSF); break;
+        case op_cii: simple_convert(IR_FROMSI, 'I'); break;
+        case op_ciu: simple_convert(IR_FROMSI, 'I'); break;
+        case op_cui: simple_convert(IR_FROMUI, 'I'); break;
+        case op_cuu: simple_convert(IR_FROMUI, 'I'); break;
+        case op_cfu: simple_convert(IR_FROMUF, 'I'); break;
+        case op_cfi: simple_convert(IR_FROMSF, 'I'); break;
+        case op_cif: simple_convert(IR_FROMSI, 'F'); break;
+        case op_cuf: simple_convert(IR_FROMUI, 'F'); break;
+        case op_cff: simple_convert(IR_FROMSF, 'F'); break;
 
         case op_cmp:
             push(
@@ -958,45 +963,6 @@ static void insn_ivalue(int opcode, arith value)
             break;
         }
 
-        case op_loe:
-            push(
-                load(
-                    EM_wordsize,
-                    new_labelir(".hol0"), value
-                )
-            );
-            break;
-
-        case op_lae:
-            push(
-                new_ir2(
-                    IR_ADD, EM_pointersize,
-                    new_labelir(".hol0"),
-                    new_wordir(value)
-                )
-            );
-            break;
-
-        case op_ste:
-            appendir(
-                store(
-                    EM_wordsize,
-                    new_labelir(".hol0"), value,
-                    pop(EM_wordsize)
-                )
-            );
-            break;
-
-        case op_zre:
-            appendir(
-                store(
-                    EM_wordsize,
-                    new_labelir(".hol0"), value,
-                    new_wordir(0)
-                )
-            );
-            break;
-
         case op_loc:
             push(
                 new_wordir(value)
@@ -1418,7 +1384,8 @@ static void insn_ivalue(int opcode, arith value)
              * the stack pointer. */
 
             push(f);
-            push(new_wordir(0));
+            /* The helper allocates its exponent result itself. A placeholder
+             * here would be read as part of the input floating value. */
 
             materialise_stack();
             appendir(

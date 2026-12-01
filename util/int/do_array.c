@@ -59,13 +59,15 @@ arr(int type, /* operation TYPE */
 	ptr desc = dppop(); /* array DESCriptor */
 	size obj_size; /* OBJect SIZE */
 	long index = spop(elm_size);
-	long diff = /* between index and lower bound */
-	    index - mem_lds(desc, elm_size);
+	/* The descriptor stores an unsigned range, not an absolute upper bound.
+	 * Widen before subtracting so 32-bit signed endpoints cannot overflow on
+	 * a 32-bit host, including wasm32. */
+	int64_t diff = (int64_t)index - mem_lds(desc, elm_size);
 	ptr arr_addr = dppop(); /* ARRay ADDRess */
 
 	if (must_test && !(IgnMask & BIT(EARRAY)))
 	{
-		if (diff < 0 || index > mem_lds(desc + elm_size, elm_size))
+		if (diff < 0 || (uint64_t)diff > mem_ldu(desc + elm_size, elm_size))
 		{
 			trap(EARRAY);
 		}

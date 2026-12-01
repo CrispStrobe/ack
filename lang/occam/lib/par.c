@@ -2,9 +2,10 @@
 /*	par.c - Routines to simulate parallelism */
 #include "ocm_proc.h"
 
-static void search_next(), DEADLOCK();
+static void search_next(void);
+static void DEADLOCK(void);
 
-void resumenext()
+void resumenext(void)
 /* Stops the current process, by saving its stack,  and determines a new one
  * to restart. In case the root of the process tree is passed more then once,
  * without a process  having done something useful, we'll have a deadlock.
@@ -28,7 +29,7 @@ void resumenext()
 		if (++deadlock>1) DEADLOCK();
 }
 
-static void search_next()
+static void search_next(void)
 /* Tries to resume the active process, if this is not possible, the process
  * tree will be searched for another process. If the process tree is fully
  * traversed, search will restart at the root of the tree.
@@ -55,8 +56,9 @@ static void search_next()
 	}
 	top_load((*group->active)->stack);
 }
-
-void parend()
+
+
+void parend(void)
 /* Deletes the current process from its process group and searches for a new
  * process to run. The entire group is removed if this is the last process in
  * the group, execution then continues with the process that set up this group
@@ -86,8 +88,12 @@ void parend()
 	}
 }
 
-static void DEADLOCK()
+static void DEADLOCK(void)
 {
 	write(2, "DEADLOCK\n", 9);
+#ifdef __i51
+	_exit(73);
+#else
 	abort();
+#endif
 }

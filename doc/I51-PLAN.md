@@ -1,10 +1,10 @@
 # 8051 / STC family plan
 
 Status: 2026-12-01. The native backend, platforms, runtimes, assembler lane, Keil input and browser build are implemented. Remaining work is tracked under M5.2 and the external M6 integration.
-Companion to [BRICKWRIGHT-PLAN.md](BRICKWRIGHT-PLAN.md), which records that this
-fork has no 8051 target. This plan describes how to add one, and how to reach
-parity with what the SDCC routes in
-[`stc-compiler`](https://github.com/CrispStrobe/stc-compiler) do today.
+Companion to [BRICKWRIGHT-PLAN.md](BRICKWRIGHT-PLAN.md), whose earlier baseline
+predates this fork's 8051 target. This plan records the implemented native
+route, its qualification boundaries, and the remaining integration with the
+SDCC routes in [`stc-compiler`](https://github.com/CrispStrobe/stc-compiler).
 
 ## Goal and non-goals
 
@@ -242,7 +242,10 @@ The main route. Split into small, separately reviewable steps.
   `ncg`, return values in `.fra`, the file-local register conventions,
   held stack items, the per-platform stack limits (`.stacktop`,
   `.isrtop`, `.minstack`, `.stkgap`), RELO8051A, the SETB/CLRB/GETB bit
-  convention, the startup check and exit status.
+  convention, the startup check and exit status. The reviewed limits
+  retain the repaired 32-byte interrupt stack on the two small parts;
+  their heap gap remains 16 bytes (see the
+  [PR91 integration review](PR91-INTEGRATION-REVIEW-2026-12-01.md)).
 - **M3.2 Assembler** `mach/i51/as`: full 8051 instruction set, relocations for
   `AJMP/ACALL` 11-bit, `LJMP/LCALL`, relative branches, bit addresses.
   DoD: round-trip test — every opcode assembled and compared byte-for-byte
@@ -325,21 +328,25 @@ The main route. Split into small, separately reviewable steps.
   generic 8052 57 of 58 (SemaTest, Modula-2 coroutines, stops with
   EMEMFLT: M3.8); blink, hello and the bw-board LED check pass on all five
   platforms. Open: the level-5 bench runs.
-  Pascal on the 256-byte parts (2026-12-01): a writeln needed 72 bytes
-  of EM stack above a 32-byte heap gap, while stc89/stc15w have 53. Now
-  `ACKCONF_PC_FLATWRITE` (all i51 platforms) lets `_wrs` and `_wsi` copy
-  their characters themselves instead of going through `_wss`/`_wstrin`
-  (57 bytes for a string writeln); the gap kept above the heap is a
-  per-platform `.stkgap` in boot.s, 16 on the small parts, as is their
-  interrupt EM stack (32 elsewhere); their Pascal buffer is 1 byte
-  (`PC_BUFLEN`, `-B1`). `mach/i51/examples/hello.p` runs on all five
-  platforms (CI). Measured on stc89: hello.p has 36 bytes of stack to
-  spare, the compact integer fixture 6. String constants and the
-  source file name Pascal records live in the same 256 bytes, so longer
-  programs still run out there.
-  Since M3.7's code window (2026-12-01) string constants and the other
-  `rom` data are in flash on these two parts: hello.p uses 46 bytes of
-  xdata instead of 131.
+  Pascal on the 256-byte parts (2026-12-01):
+  [PR #91](https://github.com/CrispStrobe/ack/pull/91) adds
+  `ACKCONF_PC_FLATWRITE` on all i51 platforms, allowing `_wrs` and `_wsi`
+  to copy characters without the `_wss`/`_wstrin` call chain. It reports
+  reducing a string writeln's EM-stack need from 72 to 57 bytes. The
+  per-platform `.stkgap` is 16 on stc89/stc15w and 32 elsewhere; the two
+  small parts use a one-byte Pascal buffer (`PC_BUFLEN`, `-B1`).
+  The earlier reported spare stacks of 36/6 bytes used a 16-byte
+  interrupt reserve. The [integration review](PR91-INTEGRATION-REVIEW-2026-12-01.md)
+  reproduces caller-argument corruption with that reduced reserve; this
+  branch retains 32 bytes and a link-time DATA+BSS limit of `0xb0`.
+  The pre-code-window combined suites pass with that layout, with their
+  explicit capacity exclusions retained in the source-bound receipts.
+  Since PR #96, M3.7's code window places eligible string constants and
+  other `rom` data in flash on these two parts. Its original branch reports
+  hello.p using 46 rather than 131 bytes of xdata. Those measurements and
+  capacity promotions require fresh qualification with this branch's
+  preserved interrupt reservation and portable output path; see
+  [the reconciliation record](WASM-CODE-MEMORY-RECONCILIATION-2026-12-01.md).
 - **M3.7 Constants in flash**: a library read path (`code_read8/16`,
   string helpers) for tables in code memory. DoD: lookup-table fixture at
   level 4.
@@ -621,21 +628,22 @@ DOS/CP-M matrix in BRICKWRIGHT-PLAN.
   agrees with the image, and that every mapped line address is executed.
   The disassembler agrees with emu8051-stc's on the length of all 256
   opcodes.
-  Status 2026-12-01, the stc-compiler half (stc-compiler PR #28):
-  `toolchain: "ack"` answers `disassemble` and `symbols` with the SDCC
-  route's fields, and BrickWright pseudocode builds on it (the generated
-  C's SDCC keywords respelled as Keil and run through keil2ack).
-  stc_symtab reads the map and writes the 004 file with `bw_ms`,
-  `<task>_state`, `<task>_until` and the yield addresses, in space `xram`.
-  On the test-symtab fixture, emu8051-stc and ucsim-stc halt on every
-  yield address with the task's state variable equal to that yield's
-  state. emu8051-stc also steps from a yield to the next line of the
-  listing, and the (state, bw_ms) values seen at each yield equal the
-  SDCC build's. Open: spec 004 does not list its `space` values, and
-  emu8051-stc's scheduler helpers (load-symbols.mjs, the yield
-  breakpoint's state check, Level 1 reads) assume IRAM. That is a spec
-  update for ucsim-stc and emu8051-stc. Code breakpoints and xram reads
-  already work.
+  External service progress and pending consumers, 2026-12-01:
+  [stc-compiler PR #28](https://github.com/CrispStrobe/stc-compiler/pull/28)
+  at head `578f1a5daecd6c945b2b3b478e878d69b4cefc81` was merged as
+  `b440565aea841e81a8fa4a37a03cef9ddc438631` on 2026-12-01. It
+  adds ACK listings and spec-004 symbols to the service's disassembly and
+  symbol responses, translates the pseudocode emitter's SDCC keywords via
+  Keil syntax and `keil2ack`, and records task globals and `bw_ms` in
+  `xram`. The PR reports 31 end-to-end checks and nine matching scheduler
+  yields on emu8051-stc and ucsim, including state and time comparisons
+  with SDCC; these external branch results have not been rerun here.
+  Consumer work remains: `load-symbols.mjs`, task/`bw_ms` scheduler
+  helpers, IRAM reads and state-conditioned breakpoints still assume
+  internal RAM instead of honoring the symbol's `space`. Code breakpoints
+  and explicit xram reads work according to the PR. M5.2 remains pending
+  until those consumers can step the ACK build using the correct address
+  space; service deployment has not been verified here.
 - **M5.3 Keil C51 input**: the Keil translator gets an ACK output mode using
   the M3.4 convention instead of SDCC keywords. DoD: translator test suite
   passes in both modes; compile-success rate on a Keil benchmark reported
@@ -643,23 +651,23 @@ DOS/CP-M matrix in BRICKWRIGHT-PLAN.
   **Done** (stc-compiler `keil2ack.py`, `language: "keil"` on the ACK
   route): Keil `sbit`/`sfr`/`bit`, memory-space keywords, `_at_`,
   `interrupt N` (per-platform vector names) and `<intrins.h>` map onto the
-  M3.4 convention. On a benchmark of 597 Keil projects, 540 (90%) compile
-  with the SDCC route and 500 (83%) with the ACK route.
-- **M5.4 Browser build**: WebAssembly build of the driver chain (`ack`,
-  `cpp`, `cem`, `opt`, `ncg`, `as`, `led`) with an in-memory filesystem,
-  `i51` and `z80bench` only. DoD: browser compile of a fixture produces the
-  same HEX hash as the native build; module sizes recorded.
-  **Done** ([WASM-I51.md](WASM-I51.md)): the CP/M Wasm design extended to
-  stc12, stc15, stc15w, stc89, mcs51 and z80bench, with C, Pascal, Modula-2
-  and BASIC (the real driver runs as a module and starts each stage through
-  `sys_system()`; one module per stage, runtime files as per-platform
-  bundles). `compile({language, source, platform, defines})` returns the
-  stc-compiler result shape. 43 of 54 fixture compilations in Node and 6 of
-  6 in headless Chromium give images identical to native; the other 11 are
-  rejected by both (too large for the part). About 3.0 MB gzip for the
-  whole package, about 1.0 MB for one platform's first compile. z80bench
-  Pascal needed `-B1024`, its image had depended on the host's
-  `sizeof(struct file)`.
+  M3.4 convention. The external benchmark reported in
+  [PR #88](https://github.com/CrispStrobe/ack/pull/88) records 540 (90%) SDCC
+  and 500 (83%) ACK compile successes among 597 Keil projects. These are
+  historical service-integration results, not a rerun against the combined
+  Wasm compiler or a claim that those projects execute.
+- **M5.4 Browser compatibility route**: the i51/Z80 interface introduced by
+  PR #81 is backed by the canonical multi-target Wasm compiler. Its legacy
+  single-source request/result shape, build command and browser demo remain;
+  the compiler driver, stage execution, manifest and offline inventory are
+  shared with the 148-pair candidate. Bounded defines preserve actual driver
+  arguments and source line numbers. [WASM-I51.md](WASM-I51.md) describes the
+  compatibility API and migration. The old PR's 43 successful / 11 shared
+  rejection survey remains historical; the replacement gate requires 96
+  positive byte comparisons per host, separately named error/lifecycle
+  controls and actual demo/worker wiring. DoD: final Node and three-engine
+  gates pass against the same immutable package, with source, artifact and
+  runtime identities recorded in the completion report.
 
 ### M6 — Service and editor integration
 

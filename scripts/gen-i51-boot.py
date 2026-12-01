@@ -16,17 +16,17 @@ from pathlib import Path
 # plat: part data, the part, top of on-chip xdata, interrupt EM stack,
 #       minimal main EM stack checked at reset, vectors used, and the gap
 #       the EM stack keeps above the heap (checked at each procedure entry
-#       and by brk). The 256-byte parts halve the interrupt stack and the
-#       gap, so that a Pascal writeln fits.
+#       and by brk). The 256-byte parts use a smaller heap gap, but retain
+#       32 bytes for interrupt frames independently of main-stack capacity.
 PLATS = {
     "stc12": ("stc12c5a60s2", "STC12C5A60S2", "60 KB code, 1 KB of on-chip xdata",
               0x0400, 96, 128, 10, 32),
     "stc15": ("stc15f2k60s2", "STC15F2K60S2", "60 KB code, 1792 bytes of on-chip xdata",
               0x0700, 96, 128, 13, 32),
     "stc89": ("stc89c52rc", "STC89C52RC", "8 KB code, 256 bytes of on-chip xdata, 12T",
-              0x0100, 16, 48, 8, 16),
+              0x0100, 32, 48, 8, 16),
     "stc15w": ("stc15w408as", "STC15W408AS", "8 KB code, 256 bytes of on-chip xdata, no Timer 1",
-               0x0100, 16, 48, 13, 16),
+               0x0100, 32, 48, 13, 16),
     "mcs51": ("mcs51", "generic 8052", "external RAM at 0x0000-0x7FFF, 12T",
               0x8000, 96, 128, 6, 32),
 }

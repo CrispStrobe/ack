@@ -25,94 +25,53 @@ this software.
 
 char binread[] = "rb", textread[] = "r";
 char binwrite[] = "wb", textwrite[] = "w";
-char *c_functions	= "c_functions";
-char *coutput		= "c_output";
-char *initfname		= "raw_data";
-char *initbname		= "raw_data.b";
-char *blkdfname		= "block_data";
-char *p1_file		= "p1_file";
-char *p1_bakfile	= "p1_file.BAK";
-char *sortfname		= "init_file";
+char *c_functions;
+char *coutput;
+char *initfname;
+char *initbname;
+char *blkdfname;
+char *p1_file;
+char *p1_bakfile;
+char *sortfname;
 
 char link_msg[]		= "-lF77 -lI77 -lm -lc";
 
-#ifndef TMPDIR
-#ifdef MSDOS
-#define TMPDIR ""
-#else
-#define TMPDIR "/tmp"
-#endif
-#endif
+/* ACK's driver invokes one translation per process/instance. Temporary
+ * files use the common bounded, exclusive-create implementation, including
+ * its TMPDIR handling and Windows binary mode. */
+#include <system.h>
+#include <errno.h>
+char *tmpdir;
 
-char *tmpdir = TMPDIR;
-
- void
-Un_link_all(cdelete)
+void Un_link_all(int cdelete)
 {
-	if (!debugflag) {
-		unlink(c_functions);
-		unlink(initfname);
-		unlink(p1_file);
-		unlink(sortfname);
-		unlink(blkdfname);
-		if (cdelete && coutput)
-			unlink(coutput);
-		}
-	}
+    char **names[] = { &c_functions, &initfname, &initbname, &blkdfname,
+        &p1_file, &p1_bakfile, &sortfname };
+    unsigned i;
+    if (!debugflag) {
+        for (i = 0; i < sizeof(names) / sizeof(names[0]); i++)
+            if (*names[i]) unlink(*names[i]);
+        if (cdelete && coutput) unlink(coutput);
+    }
+}
 
- void
-set_tmp_names()
+void set_tmp_names(void)
 {
-	int k;
-	if (debugflag == 1)
-		return;
-	k = strlen(tmpdir) + 16;
-	c_functions = (char *)ckalloc(7*k);
-	initfname = c_functions + k;
-	initbname = initfname + k;
-	blkdfname = initbname + k;
-	p1_file = blkdfname + k;
-	p1_bakfile = p1_file + k;
-	sortfname = p1_bakfile + k;
-	{
-#ifdef MSDOS
-	char buf[64], *s, *t;
-	if (!*tmpdir || *tmpdir == '.' && !tmpdir[1])
-		t = "";
-	else {
-		/* substitute \ for / to avoid confusion with a
-		 * switch indicator in the system("sort ...")
-		 * call in formatdata.c
-		 */
-		for(s = tmpdir, t = buf; *s; s++, t++)
-			if ((*t = *s) == '/')
-				*t = '\\';
-		if (t[-1] != '\\')
-			*t++ = '\\';
-		*t = 0;
-		t = buf;
-		}
-	sprintf(c_functions, "%sf2c_func", t);
-	sprintf(initfname, "%sf2c_rd", t);
-	sprintf(blkdfname, "%sf2c_blkd", t);
-	sprintf(p1_file, "%sf2c_p1f", t);
-	sprintf(p1_bakfile, "%sf2c_p1fb", t);
-	sprintf(sortfname, "%sf2c_sort", t);
-#else
-	int pid = getpid();
-	sprintf(c_functions, "%s/f2c%d_func", tmpdir, pid);
-	sprintf(initfname, "%s/f2c%d_rd", tmpdir, pid);
-	sprintf(blkdfname, "%s/f2c%d_blkd", tmpdir, pid);
-	sprintf(p1_file, "%s/f2c%d_p1f", tmpdir, pid);
-	sprintf(p1_bakfile, "%s/f2c%d_p1fb", tmpdir, pid);
-	sprintf(sortfname, "%s/f2c%d_sort", tmpdir, pid);
-#endif
-	sprintf(initbname, "%s.b", initfname);
-	}
-	if (debugflag)
-		fprintf(diagfile, "%s %s %s %s %s %s\n", c_functions,
-			initfname, blkdfname, p1_file, p1_bakfile, sortfname);
-	}
+    char **names[] = { &c_functions, &initfname, &initbname, &blkdfname,
+        &p1_file, &p1_bakfile, &sortfname };
+    const char *suffixes[] = { "func", "rd", "rdb", "blkd", "p1f", "p1fb", "sort" };
+    unsigned i;
+    if (tmpdir) {
+        /* putenv retains this allocation until process exit. */
+        char *setting = aprintf("TMPDIR=%s", tmpdir);
+        if (!setting || putenv(setting)) Fatal("cannot set temporary directory");
+    }
+    for (i = 0; i < sizeof(names) / sizeof(names[0]); i++) {
+        *names[i] = sys_maketempfile("f2c", suffixes[i]);
+        if (!*names[i]) Fatal("cannot create temporary file");
+        if (debugflag) fprintf(diagfile, "%s\n", *names[i]);
+    }
+}
 
  char *
 c_name(s,ft)char *s;
@@ -136,7 +95,7 @@ c_name(s,ft)char *s;
 	}
 
  static void
-killed()
+killed(int sig)
 {
 	signal(SIGINT, SIG_IGN);
 #ifdef SIGQUIT
@@ -158,7 +117,7 @@ sig1catch(sig) int sig;
 	}
 
  static void
-flovflo()
+flovflo(int sig)
 {
 	Fatal("floating exception during constant evaluation; cannot recover");
 	/* vax returns a reserved operand that generates
@@ -182,26 +141,6 @@ sigcatch()
 	signal(SIGFPE, flovflo);  /* catch overflows */
 	}
 
-
-dofork()
-{
-#ifdef MSDOS
-	Fatal("Only one Fortran input file allowed under MS-DOS");
-#else
-	int pid, status, w;
-	extern int retcode;
-
-	if (!(pid = fork()))
-		return 1;
-	if (pid == -1)
-		Fatal("bad fork");
-	while((w = wait(&status)) != pid)
-		if (w == -1)
-			Fatal("bad wait code");
-	retcode |= status >> 8;
-#endif
-	return 0;
-	}
 
 /* Initialization of tables that change with the character set... */
 

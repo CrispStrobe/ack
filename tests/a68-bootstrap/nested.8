@@ -1,0 +1,16 @@
+.PR POINT .PR
+.BEGIN
+  .PROC OUTER = (.INT A).INT:
+    .BEGIN
+      .PROC MIDDLE = (.INT B).INT:
+        .BEGIN
+          .PROC PURE = (.INT C).INT: C*C;
+          .PROC CAPTURE = (.INT C).INT: A+B+C;
+          PURE(B)+CAPTURE(3)
+        .END;
+      MIDDLE(6)
+    .END;
+  .PROC MAKE = (.INT UNUSED).PROC(.INT).INT: (.INT N).INT: N*N;
+  .LOC .PROC(.INT).INT SAVED := MAKE(99);
+  PRINT(("nested:", WHOLE(OUTER(10),0), ":", WHOLE(SAVED(7),0), NEWLINE))
+.END

@@ -1,0 +1,11 @@
+-- The test supplies Q. Deliberately expecting R must reach the rejection.
+var ch:
+seq
+    input ? ch
+    if
+        ch<>'R'
+            seq
+                output ! 'R'; 'E'; 'J'; 'E'; 'C'; 'T'; '*n'
+                exit(91)
+        true
+            output ! 'W'; 'R'; 'O'; 'N'; 'G'; '*n'

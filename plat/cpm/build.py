@@ -33,5 +33,5 @@ export(
         "$(PLATIND)/cpm/libsys.a": "./libsys",
     }
     | exportheaders("./include", prefix="$(PLATIND)/cpm/include"),
-    deps=[".+tools", ".+plat_libs", "util/ack+all"],
+    deps=[".+tools", ".+plat_libs", "util/ack+all", "lang/occam/lib+all_cpm"],
 )

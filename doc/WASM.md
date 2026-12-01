@@ -1,14 +1,60 @@
 # WebAssembly-hosted ACK compiler
 
-Run the **existing ACK compiler inside an application or browser** through a
-JavaScript API and dedicated compiler worker. The package compiles ANSI-era
-C, Pascal, Modula-2 and ACK BASIC to Intel 8080 CP/M `.COM` at `-O0` and
-`-O1`, using the normal ACK driver and target description. The application receives executable bytes and
-compiler diagnostics. The [CP/M runner continuation](WASM-CPM-RUNNER-2026-11-30.md)
-adds a separate local execution worker and an explicit Run action to the new
-package. Local qualification passed at `0317e3c3`; required remote CI and
-integration are tracked in [PR #57](https://github.com/CrispStrobe/ack/pull/57).
-The current downloadable package is linked below with its exact source identity.
+## Multi-target and historical-language continuation
+
+Run the existing ACK compiler inside an application or browser through a
+JavaScript API and dedicated compiler worker. The current candidate packages
+**148 language/platform pairs** on all 23 maintained platforms. C, Pascal,
+Modula-2, ACK BASIC and Fortran cover every target with documented profiles;
+Occam has 23 runtime routes with explicit profiles; Algol 68S has ten routes using distinct 2/4
+and 4/4 compiler models. The [completion report](WASM-COMPLETION-2026-12-01.md)
+records current qualification and remaining work, and the [catalog](../wasm/targets.json)
+records the exact per-target capabilities. Earlier restoration and CP/M
+receipts retain their original source/package identities.
+
+The API's `target` selects the native driver's platform description and output
+format. Existing requests keep the CP/M default. Both `-O0` and `-O1` are
+supported. The package's capability query supplies target IDs, languages,
+output extensions and resource profiles:
+
+```js
+import { createCompiler, getCompilerCapabilities } from './ack.mjs';
+const capabilities = await getCompilerCapabilities();
+const compiler = createCompiler();
+const result = await compiler.compile({
+  target: 'linux386', language: 'occam',
+  files: { 'main.ocm': "output ! 'A'; 'C'; 'K'; '*n'\n" },
+  optimize: 1,
+});
+compiler.dispose();
+```
+
+The small STC89/STC15W parts use self-checking integer programs in all six
+available languages. Occam uses the same checked integer/array profile on all
+five 8051 destinations, with three console channels and explicit unavailable
+file/clock services. Fortran also uses an integer profile on the other 8051 targets and
+Z80 benchmark machine. The editor's Example action selects the same measured
+fixture. These profiles preserve real code/RAM limits; they do not promise
+arbitrary formatted I/O or floating-point programs fit. STC12 additionally uses
+integer examples for Modula-2 and BASIC: the larger console fixtures exceed its
+available xdata, while the integer fixtures and deliberate wrong expectations
+execute correctly. STC15 BASIC uses the same integer profile for its larger
+arithmetic fixture's RAM limit. C/Pascal on STC12 and C/Pascal/Modula-2 on STC15
+retain the measured console profile. Every advertised 8051 matrix fixture is
+executed in the CPU runner; the gate no longer skips these console profiles.
+
+Algol uses the real compiler images produced by the maintained EM24 and EM44
+bootstraps. The normal driver selects the image and matching initialization data
+for each target ABI. Requests
+use `language: 'algol68'` with `.8` or `.a68` source files. All four Linux targets and full EM24/EM44
+have installed-program execution controls; Darwin, DOS and MINIX routes retain
+compile/link and byte-comparison scope until an OS runner is qualified.
+
+The editor can download every advertised target artifact. Its separate local
+Run worker executes CP/M programs. Other targets require their own emulator or
+hardware. Native CPU/model execution evidence is recorded separately from
+native/hosted artifact equality; desktop browser gates do not establish
+physical hardware, mobile or embedded-webview behavior.
 
 ## Run a compiled CP/M application
 
@@ -243,9 +289,14 @@ compiler.dispose();
 `entrypoints` names the source files to compile and link, in the supplied
 order. Headers and Modula-2 definition modules can be present in `files`
 without being entrypoints. `output` chooses the returned
-artifact filename; `optimize` is `0` or `1`. The target is fixed to CP/M for
-this pilot, and the public API does not accept arbitrary driver arguments or
-external executable names.
+artifact filename; `optimize` is `0` or `1`. `target` selects an advertised
+platform and defaults to CP/M. A bounded `defines` record adds real individual
+`-DNAME[=VALUE]` arguments without inserting source lines: at most 64 ASCII
+identifier names (64 characters each), printable scalar values (256 bytes each)
+and 16 KiB total arguments. See the [complete defines contract](WASM-I51.md#bounded-preprocessor-defines).
+The public API does not accept arbitrary driver arguments or external
+executable names. The [i51 compatibility facade](WASM-I51.md) preserves the
+older single-source response format on top of this same compiler.
 
 ### Language selection
 
@@ -255,6 +306,9 @@ external executable names.
 | `pascal` | `.p`, `.pas` | Supplied include files when used by the frontend |
 | `modula2` | `.mod` | `.def` definition modules |
 | `basic` | `.bas` | ACK BASIC source, using its existing dialect |
+| `fortran` | `.f` | Fixed-form Fortran 77; supplied INCLUDE files and separate `.f` subprograms |
+| `occam` | `.ocm` | Historical supplied Occam dialect; bundled preprocessor include procedures |
+| `algol68` | `.8`, `.a68` | Historical Manchester Algol 68S; the compiler and initialization images are packaged runtime assets |
 
 `language` is optional. With explicit `entrypoints`, the API infers the
 language from their extensions. With neither option, recognized source files
@@ -311,7 +365,7 @@ inherit a failed stage's state.
 For a browser download, put the returned bytes in a `Blob` and use its object
 URL as an anchor's `href`, with `download` set to `result.filename`. Revoke
 the object URL when the application no longer needs it. Execute those bytes
-through `createCpmRunner()` or another CP/M environment.
+through `createCpmRunner()` for CP/M, or the selected target’s execution environment.
 
 ### Resource envelope
 
@@ -323,7 +377,7 @@ through `createCpmRunner()` or another CP/M environment.
 | Source entrypoints per request | 32, in one language |
 | Dispatched compiler stages per request | 256 |
 | Captured stdout/stderr bytes | 64 KiB |
-| Returned CP/M artifact | Nonempty, at most 64 KiB |
+| Returned artifact | Nonempty; bounded by the selected target’s `maxArtifactBytes` (64 KiB for CP/M, at most 16 MiB) |
 | Default job deadline | 30 seconds; configurable up to 300 seconds |
 | Initial linear memory per Wasm instance | 16 MiB |
 | Maximum linear memory per Wasm instance | 128 MiB |
@@ -343,13 +397,13 @@ budget.
 | --- | --- |
 | Compiler host | Emscripten-generated WebAssembly modules, hosted by JavaScript |
 | Compiler interface | The existing `util/ack` driver, its argument processing, and its descriptors |
-| Source languages | ACK's existing ANSI-era C, Pascal, Modula-2 and BASIC-EM frontends |
-| Target | `-mcpm`: Intel 8080 code, 16-bit `int` and pointers, 32-bit `long`, CP/M `.COM` image |
-| Optimization | Default/`-O0` and `-O1`; global optimization is outside the pilot |
-| Target libraries | Native-built ACK CP/M startup objects, archives, and headers from the same source tree |
-| Application output | The existing CP/M image format, unchanged by hosting the compiler in Wasm |
+| Source languages | C, Pascal, Modula-2, BASIC-EM, Fortran 77, Occam 1 and Algol 68S within advertised target profiles |
+| Targets | All 23 maintained platforms in `targets.json`; CP/M remains the default |
+| Optimization | Default/`-O0` and `-O1`; higher optimization levels require separate qualification |
+| Target libraries | Native-built, ABI-specific startup objects, archives, headers and historical language images from the same source tree |
+| Application output | The selected platform's existing executable, firmware or EM image format |
 | Browser execution model | A dedicated worker owns the compilation request and all its stage instances |
-| Execution oracle | The repository's `plat/cpm/emu`, with a bounded run, exit check, and exact output check |
+| Execution oracle | Independent expected values/output through recorded CPU, OS or interpreter runners; unavailable execution is explicitly marked as link/byte-comparison only |
 
 The compiler's Wasm memory model and the target program's ABI are different.
 Making compiler host pointers 32 bits does not make CP/M pointers 32 bits.
@@ -359,8 +413,9 @@ programs; CP/M floating-point support is not inferred from the compiler acceptin
 floating constant.
 
 Compiler hosting and CP/M application execution use separate APIs and workers.
-EM interpretation, a Wasm application backend and new MCU targets remain
-separate roadmap lanes with different runtime and ABI requirements.
+The full and compact EM interpreters have separate host gates. A Wasm
+application-output backend and new MCU targets remain separate roadmap lanes
+with different runtime and ABI requirements.
 
 ## Why Emscripten and separate stage instances
 
@@ -611,10 +666,10 @@ against the Wasm-hosted ACK driver. Fixed fixtures cover console output,
 integer arithmetic/control flow, strings, multiple C translation units and
 source/header filename identity, Pascal nested procedures and sets, Modula-2
 recursion and separate modules, and ACK BASIC integer loops, GOSUB and
-syntax/EOF handling. Fourteen fixtures run at `-O0` and `-O1`, with one
-changed-source C cell: 29 native, 29 Node and 29 Chromium cells. The earlier
-`6e773e16` matrix predates the BASIC syntax/EOF fixture and has 27 cells per
-host. For each cell:
+syntax/EOF handling. The expanded six-language CP/M suite adds Fortran and
+Occam: eighteen fixtures run at `-O0` and `-O1`, with one changed-source C cell,
+requiring 37 native, 37 Node and 37 Chromium cells. Earlier 29-cell and 27-cell
+receipts retain their original four-language scope. For each CP/M cell:
 
 1. Compile and link with native ACK; retain command, status, diagnostics, and
    executable hash.
@@ -627,21 +682,23 @@ host. For each cell:
    Execute this browser-produced artifact in the native CP/M runner with the
    same deadline, expected exit status, and exact expected-output check.
 
-The current matrix requires 87 output-checked executions and 58 hosted/native
-byte comparisons; its fresh source-bound results are recorded separately from
-the intermediate checkpoint's 81 executions and 54 comparisons.
-Node and Chromium now run 63 API/lifecycle controls each, including the
-byte-source ownership regression; the earlier four-language report preserves
-its original 62-control boundary. Each compiler-only editor-engine
-gate instead selects one single-source fixture per language at `-O0` and
-checks seven downloaded artifacts, including recovery/reload repeats. Those
-downloads must match already output-checked native bytes; the editor harness
-does not execute them again. A passing Firefox or WebKit editor result does
-not imply that the complete 29-cell compiler API suite ran in that engine.
-The separate [CP/M runner continuation](WASM-CPM-RUNNER-2026-11-30.md) executes
-all 29 already-qualified artifacts in Node and all three browser engines,
-with 63 runner controls per host. The cold-offline editor gate additionally
-runs each of its seven downloaded programs per engine.
+The six-language CP/M suite requires 111 output-checked executions and 74
+hosted/native byte comparisons, plus 77 API/lifecycle controls in each of Node
+and Chromium. The separate public CP/M runner gate executes all 37 artifacts
+and 64 independent controls in Node and all three desktop engines. Editor
+embedding and cold-offline checks use single-source examples from all six
+languages, with recovery/reload repeats and exact downloaded-byte comparisons.
+The offline gate also executes those programs with the HTTP origin stopped.
+Each engine records its own results; one engine's pass does not qualify another.
+
+The wider target suite selects two independent fixtures at both optimization
+levels for each of the 148 advertised pairs, requiring 592 native/hosted
+comparisons per JavaScript host. It runs in Node, Chromium, Firefox and WebKit.
+Target execution is required where a recorded runner supports the profile;
+other cells retain compile/link and byte-comparison scope. The target editor
+has its own actual-download gate. These are required gates for the candidate;
+completed results and exact package identities are recorded in the
+[completion report](WASM-COMPLETION-2026-12-01.md).
 
 Byte identity is appropriate for these fixed fixtures. `__FILE__` expands
 the provided source path, while `__DATE__` and `__TIME__` depend on the

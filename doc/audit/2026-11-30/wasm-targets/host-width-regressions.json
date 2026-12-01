@@ -1,0 +1,3799 @@
+{
+  "schemaVersion": 1,
+  "scope": "Before-fix matrix and independent development proofs for target ABI and MINIX format repairs; not the final clean package qualification",
+  "beforeSourceRevision": "3d0a9a11c7046fc6faf088076ca6d5e7fb3b608d",
+  "patchedFileSha256": {
+    "lang/pc/comp/type.c": "d73f19b493fd2f108bac8ae44cdf6750bd48f8e8005302c61b55fdca22cfb36c",
+    "lang/pc/comp/options.c": "3f0529ea4edd8dd35c8cbd5ce494abb366b82cc49b5cb4bcda665f2cb19f5ce1",
+    "lang/pc/comp/em_pc.6": "4c3d39c62491abf486f915951a81efe3f8a99857a3529adb0addcf1a0bf812fb",
+    "plat/minix68k/cv/cv.c": "b5f366f8c45080b33281d366dc934b483e9bad61bca77054c5cefd9c9dd01d05",
+    "scripts/test-pascal-file-layout.py": "d5112b88ab4f353b9e650ffe95e9351cafbed35b0e43e289d0f2535a2688ffbe",
+    "tests/wasm/minix-converter.mjs": "2bba92b953c5a03f9ceea23e17f70b16b774e24c0a000a491a2403161c56682f"
+  },
+  "beforeMatrix": {
+    "path": "ack/.obj/wasm/before-3d0a9a/target-mismatch-probes/before-fix-summary.json",
+    "sha256": "0e01efaf5c662063e7577461c7558f8ea780ff173366db65bac7d0670457768e",
+    "receipt": {
+      "schemaVersion": 1,
+      "scope": "Before-fix evidence; source-bound qualification failed honestly, not a successful release receipt",
+      "sourceRevision": "3d0a9a11c7046fc6faf088076ca6d5e7fb3b608d",
+      "reports": {
+        "chromium": {
+          "status": "failed",
+          "path": ".obj/wasm/targets/chromium/qualification.json",
+          "sha256": "0bb2b6f8e02bb05478fa27fed66c8a978b446195a952025aa82d1bc4b88f4061",
+          "summary": {
+            "native": {
+              "cells": 312,
+              "compiled": 310,
+              "nativeByteMatches": 0,
+              "executionsPassed": 80,
+              "executionsFailed": 0,
+              "executionsNotRun": 232
+            },
+            "node": {
+              "cells": 312,
+              "compiled": 310,
+              "nativeByteMatches": 246,
+              "executionsPassed": 80,
+              "executionsFailed": 0,
+              "executionsNotRun": 232
+            },
+            "chromium": {
+              "cells": 312,
+              "compiled": 310,
+              "nativeByteMatches": 246,
+              "executionsPassed": 80,
+              "executionsFailed": 0,
+              "executionsNotRun": 232
+            }
+          },
+          "error": "failed compilation, byte comparison or execution cells: native, node, chromium",
+          "hostedFailures": {
+            "node": {
+              "byteMismatches": [
+                {
+                  "target": "em22",
+                  "language": "pascal",
+                  "cells": 4
+                },
+                {
+                  "target": "linux386",
+                  "language": "pascal",
+                  "cells": 4
+                },
+                {
+                  "target": "linux68k",
+                  "language": "pascal",
+                  "cells": 4
+                },
+                {
+                  "target": "linuxmips",
+                  "language": "pascal",
+                  "cells": 4
+                },
+                {
+                  "target": "linuxppc",
+                  "language": "pascal",
+                  "cells": 4
+                },
+                {
+                  "target": "minix68k",
+                  "language": "basic",
+                  "cells": 4
+                },
+                {
+                  "target": "minix68k",
+                  "language": "c",
+                  "cells": 4
+                },
+                {
+                  "target": "minix68k",
+                  "language": "modula2",
+                  "cells": 4
+                },
+                {
+                  "target": "minix68k",
+                  "language": "pascal",
+                  "cells": 4
+                },
+                {
+                  "target": "msdos386",
+                  "language": "pascal",
+                  "cells": 4
+                },
+                {
+                  "target": "msdos86",
+                  "language": "pascal",
+                  "cells": 4
+                },
+                {
+                  "target": "osx386",
+                  "language": "pascal",
+                  "cells": 4
+                },
+                {
+                  "target": "osxppc",
+                  "language": "pascal",
+                  "cells": 4
+                },
+                {
+                  "target": "pc86",
+                  "language": "pascal",
+                  "cells": 4
+                },
+                {
+                  "target": "pdpv7",
+                  "language": "pascal",
+                  "cells": 4
+                },
+                {
+                  "target": "z80bench",
+                  "language": "pascal",
+                  "cells": 4
+                }
+              ],
+              "compileFailures": [
+                {
+                  "target": "stc15w",
+                  "language": "pascal",
+                  "id": "pascal-integers",
+                  "optimize": 0,
+                  "message": "cv: image is 8246 bytes; the limit is 8185.\n"
+                },
+                {
+                  "target": "stc15w",
+                  "language": "pascal",
+                  "id": "pascal-integers",
+                  "optimize": 1,
+                  "message": "cv: image is 8246 bytes; the limit is 8185.\n"
+                }
+              ],
+              "executionFailures": 0
+            },
+            "chromium": {
+              "byteMismatches": [
+                {
+                  "target": "em22",
+                  "language": "pascal",
+                  "cells": 4
+                },
+                {
+                  "target": "linux386",
+                  "language": "pascal",
+                  "cells": 4
+                },
+                {
+                  "target": "linux68k",
+                  "language": "pascal",
+                  "cells": 4
+                },
+                {
+                  "target": "linuxmips",
+                  "language": "pascal",
+                  "cells": 4
+                },
+                {
+                  "target": "linuxppc",
+                  "language": "pascal",
+                  "cells": 4
+                },
+                {
+                  "target": "minix68k",
+                  "language": "basic",
+                  "cells": 4
+                },
+                {
+                  "target": "minix68k",
+                  "language": "c",
+                  "cells": 4
+                },
+                {
+                  "target": "minix68k",
+                  "language": "modula2",
+                  "cells": 4
+                },
+                {
+                  "target": "minix68k",
+                  "language": "pascal",
+                  "cells": 4
+                },
+                {
+                  "target": "msdos386",
+                  "language": "pascal",
+                  "cells": 4
+                },
+                {
+                  "target": "msdos86",
+                  "language": "pascal",
+                  "cells": 4
+                },
+                {
+                  "target": "osx386",
+                  "language": "pascal",
+                  "cells": 4
+                },
+                {
+                  "target": "osxppc",
+                  "language": "pascal",
+                  "cells": 4
+                },
+                {
+                  "target": "pc86",
+                  "language": "pascal",
+                  "cells": 4
+                },
+                {
+                  "target": "pdpv7",
+                  "language": "pascal",
+                  "cells": 4
+                },
+                {
+                  "target": "z80bench",
+                  "language": "pascal",
+                  "cells": 4
+                }
+              ],
+              "compileFailures": [
+                {
+                  "target": "stc15w",
+                  "language": "pascal",
+                  "id": "pascal-integers",
+                  "optimize": 0,
+                  "message": "cv: image is 8246 bytes; the limit is 8185.\n"
+                },
+                {
+                  "target": "stc15w",
+                  "language": "pascal",
+                  "id": "pascal-integers",
+                  "optimize": 1,
+                  "message": "cv: image is 8246 bytes; the limit is 8185.\n"
+                }
+              ],
+              "executionFailures": 0
+            }
+          }
+        },
+        "firefox": {
+          "status": "failed",
+          "path": ".obj/wasm/targets/firefox/qualification.json",
+          "sha256": "1308c371ccaeb93f881a71bfb6ffd160506821aee95d330b9eab1715401546b3",
+          "summary": {
+            "native": {
+              "cells": 312,
+              "compiled": 310,
+              "nativeByteMatches": 0,
+              "executionsPassed": 80,
+              "executionsFailed": 0,
+              "executionsNotRun": 232
+            },
+            "node": {
+              "cells": 312,
+              "compiled": 310,
+              "nativeByteMatches": 246,
+              "executionsPassed": 80,
+              "executionsFailed": 0,
+              "executionsNotRun": 232
+            },
+            "firefox": {
+              "cells": 312,
+              "compiled": 310,
+              "nativeByteMatches": 246,
+              "executionsPassed": 80,
+              "executionsFailed": 0,
+              "executionsNotRun": 232
+            }
+          },
+          "error": "failed compilation, byte comparison or execution cells: native, node, firefox",
+          "hostedFailures": {
+            "node": {
+              "byteMismatches": [
+                {
+                  "target": "em22",
+                  "language": "pascal",
+                  "cells": 4
+                },
+                {
+                  "target": "linux386",
+                  "language": "pascal",
+                  "cells": 4
+                },
+                {
+                  "target": "linux68k",
+                  "language": "pascal",
+                  "cells": 4
+                },
+                {
+                  "target": "linuxmips",
+                  "language": "pascal",
+                  "cells": 4
+                },
+                {
+                  "target": "linuxppc",
+                  "language": "pascal",
+                  "cells": 4
+                },
+                {
+                  "target": "minix68k",
+                  "language": "basic",
+                  "cells": 4
+                },
+                {
+                  "target": "minix68k",
+                  "language": "c",
+                  "cells": 4
+                },
+                {
+                  "target": "minix68k",
+                  "language": "modula2",
+                  "cells": 4
+                },
+                {
+                  "target": "minix68k",
+                  "language": "pascal",
+                  "cells": 4
+                },
+                {
+                  "target": "msdos386",
+                  "language": "pascal",
+                  "cells": 4
+                },
+                {
+                  "target": "msdos86",
+                  "language": "pascal",
+                  "cells": 4
+                },
+                {
+                  "target": "osx386",
+                  "language": "pascal",
+                  "cells": 4
+                },
+                {
+                  "target": "osxppc",
+                  "language": "pascal",
+                  "cells": 4
+                },
+                {
+                  "target": "pc86",
+                  "language": "pascal",
+                  "cells": 4
+                },
+                {
+                  "target": "pdpv7",
+                  "language": "pascal",
+                  "cells": 4
+                },
+                {
+                  "target": "z80bench",
+                  "language": "pascal",
+                  "cells": 4
+                }
+              ],
+              "compileFailures": [
+                {
+                  "target": "stc15w",
+                  "language": "pascal",
+                  "id": "pascal-integers",
+                  "optimize": 0,
+                  "message": "cv: image is 8246 bytes; the limit is 8185.\n"
+                },
+                {
+                  "target": "stc15w",
+                  "language": "pascal",
+                  "id": "pascal-integers",
+                  "optimize": 1,
+                  "message": "cv: image is 8246 bytes; the limit is 8185.\n"
+                }
+              ],
+              "executionFailures": 0
+            },
+            "firefox": {
+              "byteMismatches": [
+                {
+                  "target": "em22",
+                  "language": "pascal",
+                  "cells": 4
+                },
+                {
+                  "target": "linux386",
+                  "language": "pascal",
+                  "cells": 4
+                },
+                {
+                  "target": "linux68k",
+                  "language": "pascal",
+                  "cells": 4
+                },
+                {
+                  "target": "linuxmips",
+                  "language": "pascal",
+                  "cells": 4
+                },
+                {
+                  "target": "linuxppc",
+                  "language": "pascal",
+                  "cells": 4
+                },
+                {
+                  "target": "minix68k",
+                  "language": "basic",
+                  "cells": 4
+                },
+                {
+                  "target": "minix68k",
+                  "language": "c",
+                  "cells": 4
+                },
+                {
+                  "target": "minix68k",
+                  "language": "modula2",
+                  "cells": 4
+                },
+                {
+                  "target": "minix68k",
+                  "language": "pascal",
+                  "cells": 4
+                },
+                {
+                  "target": "msdos386",
+                  "language": "pascal",
+                  "cells": 4
+                },
+                {
+                  "target": "msdos86",
+                  "language": "pascal",
+                  "cells": 4
+                },
+                {
+                  "target": "osx386",
+                  "language": "pascal",
+                  "cells": 4
+                },
+                {
+                  "target": "osxppc",
+                  "language": "pascal",
+                  "cells": 4
+                },
+                {
+                  "target": "pc86",
+                  "language": "pascal",
+                  "cells": 4
+                },
+                {
+                  "target": "pdpv7",
+                  "language": "pascal",
+                  "cells": 4
+                },
+                {
+                  "target": "z80bench",
+                  "language": "pascal",
+                  "cells": 4
+                }
+              ],
+              "compileFailures": [
+                {
+                  "target": "stc15w",
+                  "language": "pascal",
+                  "id": "pascal-integers",
+                  "optimize": 0,
+                  "message": "cv: image is 8246 bytes; the limit is 8185.\n"
+                },
+                {
+                  "target": "stc15w",
+                  "language": "pascal",
+                  "id": "pascal-integers",
+                  "optimize": 1,
+                  "message": "cv: image is 8246 bytes; the limit is 8185.\n"
+                }
+              ],
+              "executionFailures": 0
+            }
+          }
+        },
+        "webkit": {
+          "status": "failed",
+          "path": ".obj/wasm/targets/webkit/qualification.json",
+          "sha256": "a10bc2ac983321a578ecc04789ce90fbf40c7f5204d644c6db85aac0532ee078",
+          "summary": {
+            "native": {
+              "cells": 312,
+              "compiled": 310,
+              "nativeByteMatches": 0,
+              "executionsPassed": 80,
+              "executionsFailed": 0,
+              "executionsNotRun": 232
+            },
+            "node": {
+              "cells": 312,
+              "compiled": 310,
+              "nativeByteMatches": 246,
+              "executionsPassed": 80,
+              "executionsFailed": 0,
+              "executionsNotRun": 232
+            },
+            "webkit": {
+              "cells": 312,
+              "compiled": 310,
+              "nativeByteMatches": 246,
+              "executionsPassed": 80,
+              "executionsFailed": 0,
+              "executionsNotRun": 232
+            }
+          },
+          "error": "failed compilation, byte comparison or execution cells: native, node, webkit",
+          "hostedFailures": {
+            "node": {
+              "byteMismatches": [
+                {
+                  "target": "em22",
+                  "language": "pascal",
+                  "cells": 4
+                },
+                {
+                  "target": "linux386",
+                  "language": "pascal",
+                  "cells": 4
+                },
+                {
+                  "target": "linux68k",
+                  "language": "pascal",
+                  "cells": 4
+                },
+                {
+                  "target": "linuxmips",
+                  "language": "pascal",
+                  "cells": 4
+                },
+                {
+                  "target": "linuxppc",
+                  "language": "pascal",
+                  "cells": 4
+                },
+                {
+                  "target": "minix68k",
+                  "language": "basic",
+                  "cells": 4
+                },
+                {
+                  "target": "minix68k",
+                  "language": "c",
+                  "cells": 4
+                },
+                {
+                  "target": "minix68k",
+                  "language": "modula2",
+                  "cells": 4
+                },
+                {
+                  "target": "minix68k",
+                  "language": "pascal",
+                  "cells": 4
+                },
+                {
+                  "target": "msdos386",
+                  "language": "pascal",
+                  "cells": 4
+                },
+                {
+                  "target": "msdos86",
+                  "language": "pascal",
+                  "cells": 4
+                },
+                {
+                  "target": "osx386",
+                  "language": "pascal",
+                  "cells": 4
+                },
+                {
+                  "target": "osxppc",
+                  "language": "pascal",
+                  "cells": 4
+                },
+                {
+                  "target": "pc86",
+                  "language": "pascal",
+                  "cells": 4
+                },
+                {
+                  "target": "pdpv7",
+                  "language": "pascal",
+                  "cells": 4
+                },
+                {
+                  "target": "z80bench",
+                  "language": "pascal",
+                  "cells": 4
+                }
+              ],
+              "compileFailures": [
+                {
+                  "target": "stc15w",
+                  "language": "pascal",
+                  "id": "pascal-integers",
+                  "optimize": 0,
+                  "message": "cv: image is 8246 bytes; the limit is 8185.\n"
+                },
+                {
+                  "target": "stc15w",
+                  "language": "pascal",
+                  "id": "pascal-integers",
+                  "optimize": 1,
+                  "message": "cv: image is 8246 bytes; the limit is 8185.\n"
+                }
+              ],
+              "executionFailures": 0
+            },
+            "webkit": {
+              "byteMismatches": [
+                {
+                  "target": "em22",
+                  "language": "pascal",
+                  "cells": 4
+                },
+                {
+                  "target": "linux386",
+                  "language": "pascal",
+                  "cells": 4
+                },
+                {
+                  "target": "linux68k",
+                  "language": "pascal",
+                  "cells": 4
+                },
+                {
+                  "target": "linuxmips",
+                  "language": "pascal",
+                  "cells": 4
+                },
+                {
+                  "target": "linuxppc",
+                  "language": "pascal",
+                  "cells": 4
+                },
+                {
+                  "target": "minix68k",
+                  "language": "basic",
+                  "cells": 4
+                },
+                {
+                  "target": "minix68k",
+                  "language": "c",
+                  "cells": 4
+                },
+                {
+                  "target": "minix68k",
+                  "language": "modula2",
+                  "cells": 4
+                },
+                {
+                  "target": "minix68k",
+                  "language": "pascal",
+                  "cells": 4
+                },
+                {
+                  "target": "msdos386",
+                  "language": "pascal",
+                  "cells": 4
+                },
+                {
+                  "target": "msdos86",
+                  "language": "pascal",
+                  "cells": 4
+                },
+                {
+                  "target": "osx386",
+                  "language": "pascal",
+                  "cells": 4
+                },
+                {
+                  "target": "osxppc",
+                  "language": "pascal",
+                  "cells": 4
+                },
+                {
+                  "target": "pc86",
+                  "language": "pascal",
+                  "cells": 4
+                },
+                {
+                  "target": "pdpv7",
+                  "language": "pascal",
+                  "cells": 4
+                },
+                {
+                  "target": "z80bench",
+                  "language": "pascal",
+                  "cells": 4
+                }
+              ],
+              "compileFailures": [
+                {
+                  "target": "stc15w",
+                  "language": "pascal",
+                  "id": "pascal-integers",
+                  "optimize": 0,
+                  "message": "cv: image is 8246 bytes; the limit is 8185.\n"
+                },
+                {
+                  "target": "stc15w",
+                  "language": "pascal",
+                  "id": "pascal-integers",
+                  "optimize": 1,
+                  "message": "cv: image is 8246 bytes; the limit is 8185.\n"
+                }
+              ],
+              "executionFailures": 0
+            }
+          }
+        }
+      },
+      "crossHostCompilerArtifactsEqual": true,
+      "nativeArtifactsStableAcrossRuns": true
+    }
+  },
+  "pascalBeforeAfter": {
+    "path": "ack-compact-profile/.obj/wasm/pascal-layout-probe/qualification.json",
+    "sha256": "4766a667917a3c5107c48a121a539eb2301d4c20a1a6de6c7190c0205ca80c63",
+    "receipt": {
+      "status": "passed-development-probe",
+      "scope": "Patched native frontend linked with unchanged original build objects; final source-bound full rebuild still required",
+      "oldSourceRevision": "3d0a9a11c7046fc6faf088076ca6d5e7fb3b608d",
+      "baseRevision": "ea6bf1b767683d4fad1a30ddd061d357fc0b1ef0",
+      "checks": [
+        {
+          "fixture": "text",
+          "model": "22",
+          "oldDefaultDiffersFrom1024": true,
+          "newDefaultMatches1024": true,
+          "explicit1024Unchanged": true,
+          "explicit64Unchanged": true,
+          "newDefaultSha256": "622b6c0d004213dd769a0433859bf527bb05286b2467b9619379bae6eba26a63"
+        },
+        {
+          "fixture": "text",
+          "model": "24",
+          "oldDefaultDiffersFrom1024": true,
+          "newDefaultMatches1024": true,
+          "explicit1024Unchanged": true,
+          "explicit64Unchanged": true,
+          "newDefaultSha256": "eccdf734efdc2b34ef8a1db02edb1f068270720c583bd2685b3841df6c5d2ea9"
+        },
+        {
+          "fixture": "text",
+          "model": "44",
+          "oldDefaultDiffersFrom1024": true,
+          "newDefaultMatches1024": true,
+          "explicit1024Unchanged": true,
+          "explicit64Unchanged": true,
+          "newDefaultSha256": "b6d0118364fbf82d1c443ffa5eba718aff58788218daaa7279814074ce7a00de"
+        },
+        {
+          "fixture": "typed",
+          "model": "22",
+          "oldDefaultDiffersFrom1024": true,
+          "newDefaultMatches1024": true,
+          "explicit1024Unchanged": true,
+          "explicit64Unchanged": true,
+          "newDefaultSha256": "6d202f192685632224343aa26d6c565ea8c2cdf2f9479f160af4e7847c372895"
+        },
+        {
+          "fixture": "typed",
+          "model": "24",
+          "oldDefaultDiffersFrom1024": true,
+          "newDefaultMatches1024": true,
+          "explicit1024Unchanged": true,
+          "explicit64Unchanged": true,
+          "newDefaultSha256": "ee77686bd77075fab63c5a5a2ca6cb1b6ad4a283d01fc2cbf7b33f4d614ec4cc"
+        },
+        {
+          "fixture": "typed",
+          "model": "44",
+          "oldDefaultDiffersFrom1024": true,
+          "newDefaultMatches1024": true,
+          "explicit1024Unchanged": true,
+          "explicit64Unchanged": true,
+          "newDefaultSha256": "fa52049b21e67b6f156dfa23da05e4a143d77184958ce9a3efeb5af673e68f8e"
+        }
+      ],
+      "invalidFlags": [
+        {
+          "flag": "-B0",
+          "exitCode": 1,
+          "diagnosticFound": true
+        },
+        {
+          "flag": "-B-1",
+          "exitCode": 1,
+          "diagnosticFound": true
+        },
+        {
+          "flag": "-B",
+          "exitCode": 1,
+          "diagnosticFound": true
+        },
+        {
+          "flag": "-Bjunk",
+          "exitCode": 1,
+          "diagnosticFound": true
+        },
+        {
+          "flag": "-B64x",
+          "exitCode": 1,
+          "diagnosticFound": true
+        }
+      ],
+      "commands": [
+        {
+          "command": [
+            "/workspace/scratch/372870ef0d26/ack/.obj/wasm/native/lang/pc/comp/+em_pc/em_pc",
+            "-Vw2.2i2.2l4.2p2.2f8.2S2.2",
+            "/workspace/scratch/372870ef0d26/ack-compact-profile/.obj/wasm/pascal-layout-probe/text.p",
+            "/workspace/scratch/372870ef0d26/ack-compact-profile/.obj/wasm/pascal-layout-probe/old-22-text-default.k"
+          ],
+          "exitCode": 0
+        },
+        {
+          "command": [
+            "/workspace/scratch/372870ef0d26/ack/.obj/wasm/native/lang/pc/comp/+em_pc/em_pc",
+            "-Vw2.2i2.2l4.2p2.2f8.2S2.2",
+            "-B1024",
+            "/workspace/scratch/372870ef0d26/ack-compact-profile/.obj/wasm/pascal-layout-probe/text.p",
+            "/workspace/scratch/372870ef0d26/ack-compact-profile/.obj/wasm/pascal-layout-probe/old-22-text-B1024.k"
+          ],
+          "exitCode": 0
+        },
+        {
+          "command": [
+            "/workspace/scratch/372870ef0d26/ack-compact-profile/.obj/wasm/pascal-layout-probe/em_pc",
+            "-Vw2.2i2.2l4.2p2.2f8.2S2.2",
+            "/workspace/scratch/372870ef0d26/ack-compact-profile/.obj/wasm/pascal-layout-probe/text.p",
+            "/workspace/scratch/372870ef0d26/ack-compact-profile/.obj/wasm/pascal-layout-probe/new-22-text-default.k"
+          ],
+          "exitCode": 0
+        },
+        {
+          "command": [
+            "/workspace/scratch/372870ef0d26/ack-compact-profile/.obj/wasm/pascal-layout-probe/em_pc",
+            "-Vw2.2i2.2l4.2p2.2f8.2S2.2",
+            "-B1024",
+            "/workspace/scratch/372870ef0d26/ack-compact-profile/.obj/wasm/pascal-layout-probe/text.p",
+            "/workspace/scratch/372870ef0d26/ack-compact-profile/.obj/wasm/pascal-layout-probe/new-22-text-B1024.k"
+          ],
+          "exitCode": 0
+        },
+        {
+          "command": [
+            "/workspace/scratch/372870ef0d26/ack/.obj/wasm/native/lang/pc/comp/+em_pc/em_pc",
+            "-Vw2.2i2.2l4.2p2.2f8.2S2.2",
+            "-B64",
+            "/workspace/scratch/372870ef0d26/ack-compact-profile/.obj/wasm/pascal-layout-probe/text.p",
+            "/workspace/scratch/372870ef0d26/ack-compact-profile/.obj/wasm/pascal-layout-probe/old-22-text-B64.k"
+          ],
+          "exitCode": 0
+        },
+        {
+          "command": [
+            "/workspace/scratch/372870ef0d26/ack-compact-profile/.obj/wasm/pascal-layout-probe/em_pc",
+            "-Vw2.2i2.2l4.2p2.2f8.2S2.2",
+            "-B64",
+            "/workspace/scratch/372870ef0d26/ack-compact-profile/.obj/wasm/pascal-layout-probe/text.p",
+            "/workspace/scratch/372870ef0d26/ack-compact-profile/.obj/wasm/pascal-layout-probe/new-22-text-B64.k"
+          ],
+          "exitCode": 0
+        },
+        {
+          "command": [
+            "/workspace/scratch/372870ef0d26/ack/.obj/wasm/native/lang/pc/comp/+em_pc/em_pc",
+            "-Vw2.2i2.2l4.2p4.2f8.2S2.2",
+            "/workspace/scratch/372870ef0d26/ack-compact-profile/.obj/wasm/pascal-layout-probe/text.p",
+            "/workspace/scratch/372870ef0d26/ack-compact-profile/.obj/wasm/pascal-layout-probe/old-24-text-default.k"
+          ],
+          "exitCode": 0
+        },
+        {
+          "command": [
+            "/workspace/scratch/372870ef0d26/ack/.obj/wasm/native/lang/pc/comp/+em_pc/em_pc",
+            "-Vw2.2i2.2l4.2p4.2f8.2S2.2",
+            "-B1024",
+            "/workspace/scratch/372870ef0d26/ack-compact-profile/.obj/wasm/pascal-layout-probe/text.p",
+            "/workspace/scratch/372870ef0d26/ack-compact-profile/.obj/wasm/pascal-layout-probe/old-24-text-B1024.k"
+          ],
+          "exitCode": 0
+        },
+        {
+          "command": [
+            "/workspace/scratch/372870ef0d26/ack-compact-profile/.obj/wasm/pascal-layout-probe/em_pc",
+            "-Vw2.2i2.2l4.2p4.2f8.2S2.2",
+            "/workspace/scratch/372870ef0d26/ack-compact-profile/.obj/wasm/pascal-layout-probe/text.p",
+            "/workspace/scratch/372870ef0d26/ack-compact-profile/.obj/wasm/pascal-layout-probe/new-24-text-default.k"
+          ],
+          "exitCode": 0
+        },
+        {
+          "command": [
+            "/workspace/scratch/372870ef0d26/ack-compact-profile/.obj/wasm/pascal-layout-probe/em_pc",
+            "-Vw2.2i2.2l4.2p4.2f8.2S2.2",
+            "-B1024",
+            "/workspace/scratch/372870ef0d26/ack-compact-profile/.obj/wasm/pascal-layout-probe/text.p",
+            "/workspace/scratch/372870ef0d26/ack-compact-profile/.obj/wasm/pascal-layout-probe/new-24-text-B1024.k"
+          ],
+          "exitCode": 0
+        },
+        {
+          "command": [
+            "/workspace/scratch/372870ef0d26/ack/.obj/wasm/native/lang/pc/comp/+em_pc/em_pc",
+            "-Vw2.2i2.2l4.2p4.2f8.2S2.2",
+            "-B64",
+            "/workspace/scratch/372870ef0d26/ack-compact-profile/.obj/wasm/pascal-layout-probe/text.p",
+            "/workspace/scratch/372870ef0d26/ack-compact-profile/.obj/wasm/pascal-layout-probe/old-24-text-B64.k"
+          ],
+          "exitCode": 0
+        },
+        {
+          "command": [
+            "/workspace/scratch/372870ef0d26/ack-compact-profile/.obj/wasm/pascal-layout-probe/em_pc",
+            "-Vw2.2i2.2l4.2p4.2f8.2S2.2",
+            "-B64",
+            "/workspace/scratch/372870ef0d26/ack-compact-profile/.obj/wasm/pascal-layout-probe/text.p",
+            "/workspace/scratch/372870ef0d26/ack-compact-profile/.obj/wasm/pascal-layout-probe/new-24-text-B64.k"
+          ],
+          "exitCode": 0
+        },
+        {
+          "command": [
+            "/workspace/scratch/372870ef0d26/ack/.obj/wasm/native/lang/pc/comp/+em_pc/em_pc",
+            "-Vw4.4i4.4l4.4p4.4f8.4S4.4",
+            "/workspace/scratch/372870ef0d26/ack-compact-profile/.obj/wasm/pascal-layout-probe/text.p",
+            "/workspace/scratch/372870ef0d26/ack-compact-profile/.obj/wasm/pascal-layout-probe/old-44-text-default.k"
+          ],
+          "exitCode": 0
+        },
+        {
+          "command": [
+            "/workspace/scratch/372870ef0d26/ack/.obj/wasm/native/lang/pc/comp/+em_pc/em_pc",
+            "-Vw4.4i4.4l4.4p4.4f8.4S4.4",
+            "-B1024",
+            "/workspace/scratch/372870ef0d26/ack-compact-profile/.obj/wasm/pascal-layout-probe/text.p",
+            "/workspace/scratch/372870ef0d26/ack-compact-profile/.obj/wasm/pascal-layout-probe/old-44-text-B1024.k"
+          ],
+          "exitCode": 0
+        },
+        {
+          "command": [
+            "/workspace/scratch/372870ef0d26/ack-compact-profile/.obj/wasm/pascal-layout-probe/em_pc",
+            "-Vw4.4i4.4l4.4p4.4f8.4S4.4",
+            "/workspace/scratch/372870ef0d26/ack-compact-profile/.obj/wasm/pascal-layout-probe/text.p",
+            "/workspace/scratch/372870ef0d26/ack-compact-profile/.obj/wasm/pascal-layout-probe/new-44-text-default.k"
+          ],
+          "exitCode": 0
+        },
+        {
+          "command": [
+            "/workspace/scratch/372870ef0d26/ack-compact-profile/.obj/wasm/pascal-layout-probe/em_pc",
+            "-Vw4.4i4.4l4.4p4.4f8.4S4.4",
+            "-B1024",
+            "/workspace/scratch/372870ef0d26/ack-compact-profile/.obj/wasm/pascal-layout-probe/text.p",
+            "/workspace/scratch/372870ef0d26/ack-compact-profile/.obj/wasm/pascal-layout-probe/new-44-text-B1024.k"
+          ],
+          "exitCode": 0
+        },
+        {
+          "command": [
+            "/workspace/scratch/372870ef0d26/ack/.obj/wasm/native/lang/pc/comp/+em_pc/em_pc",
+            "-Vw4.4i4.4l4.4p4.4f8.4S4.4",
+            "-B64",
+            "/workspace/scratch/372870ef0d26/ack-compact-profile/.obj/wasm/pascal-layout-probe/text.p",
+            "/workspace/scratch/372870ef0d26/ack-compact-profile/.obj/wasm/pascal-layout-probe/old-44-text-B64.k"
+          ],
+          "exitCode": 0
+        },
+        {
+          "command": [
+            "/workspace/scratch/372870ef0d26/ack-compact-profile/.obj/wasm/pascal-layout-probe/em_pc",
+            "-Vw4.4i4.4l4.4p4.4f8.4S4.4",
+            "-B64",
+            "/workspace/scratch/372870ef0d26/ack-compact-profile/.obj/wasm/pascal-layout-probe/text.p",
+            "/workspace/scratch/372870ef0d26/ack-compact-profile/.obj/wasm/pascal-layout-probe/new-44-text-B64.k"
+          ],
+          "exitCode": 0
+        },
+        {
+          "command": [
+            "/workspace/scratch/372870ef0d26/ack/.obj/wasm/native/lang/pc/comp/+em_pc/em_pc",
+            "-Vw2.2i2.2l4.2p2.2f8.2S2.2",
+            "/workspace/scratch/372870ef0d26/ack-compact-profile/.obj/wasm/pascal-layout-probe/typed.p",
+            "/workspace/scratch/372870ef0d26/ack-compact-profile/.obj/wasm/pascal-layout-probe/old-22-typed-default.k"
+          ],
+          "exitCode": 0
+        },
+        {
+          "command": [
+            "/workspace/scratch/372870ef0d26/ack/.obj/wasm/native/lang/pc/comp/+em_pc/em_pc",
+            "-Vw2.2i2.2l4.2p2.2f8.2S2.2",
+            "-B1024",
+            "/workspace/scratch/372870ef0d26/ack-compact-profile/.obj/wasm/pascal-layout-probe/typed.p",
+            "/workspace/scratch/372870ef0d26/ack-compact-profile/.obj/wasm/pascal-layout-probe/old-22-typed-B1024.k"
+          ],
+          "exitCode": 0
+        },
+        {
+          "command": [
+            "/workspace/scratch/372870ef0d26/ack-compact-profile/.obj/wasm/pascal-layout-probe/em_pc",
+            "-Vw2.2i2.2l4.2p2.2f8.2S2.2",
+            "/workspace/scratch/372870ef0d26/ack-compact-profile/.obj/wasm/pascal-layout-probe/typed.p",
+            "/workspace/scratch/372870ef0d26/ack-compact-profile/.obj/wasm/pascal-layout-probe/new-22-typed-default.k"
+          ],
+          "exitCode": 0
+        },
+        {
+          "command": [
+            "/workspace/scratch/372870ef0d26/ack-compact-profile/.obj/wasm/pascal-layout-probe/em_pc",
+            "-Vw2.2i2.2l4.2p2.2f8.2S2.2",
+            "-B1024",
+            "/workspace/scratch/372870ef0d26/ack-compact-profile/.obj/wasm/pascal-layout-probe/typed.p",
+            "/workspace/scratch/372870ef0d26/ack-compact-profile/.obj/wasm/pascal-layout-probe/new-22-typed-B1024.k"
+          ],
+          "exitCode": 0
+        },
+        {
+          "command": [
+            "/workspace/scratch/372870ef0d26/ack/.obj/wasm/native/lang/pc/comp/+em_pc/em_pc",
+            "-Vw2.2i2.2l4.2p2.2f8.2S2.2",
+            "-B64",
+            "/workspace/scratch/372870ef0d26/ack-compact-profile/.obj/wasm/pascal-layout-probe/typed.p",
+            "/workspace/scratch/372870ef0d26/ack-compact-profile/.obj/wasm/pascal-layout-probe/old-22-typed-B64.k"
+          ],
+          "exitCode": 0
+        },
+        {
+          "command": [
+            "/workspace/scratch/372870ef0d26/ack-compact-profile/.obj/wasm/pascal-layout-probe/em_pc",
+            "-Vw2.2i2.2l4.2p2.2f8.2S2.2",
+            "-B64",
+            "/workspace/scratch/372870ef0d26/ack-compact-profile/.obj/wasm/pascal-layout-probe/typed.p",
+            "/workspace/scratch/372870ef0d26/ack-compact-profile/.obj/wasm/pascal-layout-probe/new-22-typed-B64.k"
+          ],
+          "exitCode": 0
+        },
+        {
+          "command": [
+            "/workspace/scratch/372870ef0d26/ack/.obj/wasm/native/lang/pc/comp/+em_pc/em_pc",
+            "-Vw2.2i2.2l4.2p4.2f8.2S2.2",
+            "/workspace/scratch/372870ef0d26/ack-compact-profile/.obj/wasm/pascal-layout-probe/typed.p",
+            "/workspace/scratch/372870ef0d26/ack-compact-profile/.obj/wasm/pascal-layout-probe/old-24-typed-default.k"
+          ],
+          "exitCode": 0
+        },
+        {
+          "command": [
+            "/workspace/scratch/372870ef0d26/ack/.obj/wasm/native/lang/pc/comp/+em_pc/em_pc",
+            "-Vw2.2i2.2l4.2p4.2f8.2S2.2",
+            "-B1024",
+            "/workspace/scratch/372870ef0d26/ack-compact-profile/.obj/wasm/pascal-layout-probe/typed.p",
+            "/workspace/scratch/372870ef0d26/ack-compact-profile/.obj/wasm/pascal-layout-probe/old-24-typed-B1024.k"
+          ],
+          "exitCode": 0
+        },
+        {
+          "command": [
+            "/workspace/scratch/372870ef0d26/ack-compact-profile/.obj/wasm/pascal-layout-probe/em_pc",
+            "-Vw2.2i2.2l4.2p4.2f8.2S2.2",
+            "/workspace/scratch/372870ef0d26/ack-compact-profile/.obj/wasm/pascal-layout-probe/typed.p",
+            "/workspace/scratch/372870ef0d26/ack-compact-profile/.obj/wasm/pascal-layout-probe/new-24-typed-default.k"
+          ],
+          "exitCode": 0
+        },
+        {
+          "command": [
+            "/workspace/scratch/372870ef0d26/ack-compact-profile/.obj/wasm/pascal-layout-probe/em_pc",
+            "-Vw2.2i2.2l4.2p4.2f8.2S2.2",
+            "-B1024",
+            "/workspace/scratch/372870ef0d26/ack-compact-profile/.obj/wasm/pascal-layout-probe/typed.p",
+            "/workspace/scratch/372870ef0d26/ack-compact-profile/.obj/wasm/pascal-layout-probe/new-24-typed-B1024.k"
+          ],
+          "exitCode": 0
+        },
+        {
+          "command": [
+            "/workspace/scratch/372870ef0d26/ack/.obj/wasm/native/lang/pc/comp/+em_pc/em_pc",
+            "-Vw2.2i2.2l4.2p4.2f8.2S2.2",
+            "-B64",
+            "/workspace/scratch/372870ef0d26/ack-compact-profile/.obj/wasm/pascal-layout-probe/typed.p",
+            "/workspace/scratch/372870ef0d26/ack-compact-profile/.obj/wasm/pascal-layout-probe/old-24-typed-B64.k"
+          ],
+          "exitCode": 0
+        },
+        {
+          "command": [
+            "/workspace/scratch/372870ef0d26/ack-compact-profile/.obj/wasm/pascal-layout-probe/em_pc",
+            "-Vw2.2i2.2l4.2p4.2f8.2S2.2",
+            "-B64",
+            "/workspace/scratch/372870ef0d26/ack-compact-profile/.obj/wasm/pascal-layout-probe/typed.p",
+            "/workspace/scratch/372870ef0d26/ack-compact-profile/.obj/wasm/pascal-layout-probe/new-24-typed-B64.k"
+          ],
+          "exitCode": 0
+        },
+        {
+          "command": [
+            "/workspace/scratch/372870ef0d26/ack/.obj/wasm/native/lang/pc/comp/+em_pc/em_pc",
+            "-Vw4.4i4.4l4.4p4.4f8.4S4.4",
+            "/workspace/scratch/372870ef0d26/ack-compact-profile/.obj/wasm/pascal-layout-probe/typed.p",
+            "/workspace/scratch/372870ef0d26/ack-compact-profile/.obj/wasm/pascal-layout-probe/old-44-typed-default.k"
+          ],
+          "exitCode": 0
+        },
+        {
+          "command": [
+            "/workspace/scratch/372870ef0d26/ack/.obj/wasm/native/lang/pc/comp/+em_pc/em_pc",
+            "-Vw4.4i4.4l4.4p4.4f8.4S4.4",
+            "-B1024",
+            "/workspace/scratch/372870ef0d26/ack-compact-profile/.obj/wasm/pascal-layout-probe/typed.p",
+            "/workspace/scratch/372870ef0d26/ack-compact-profile/.obj/wasm/pascal-layout-probe/old-44-typed-B1024.k"
+          ],
+          "exitCode": 0
+        },
+        {
+          "command": [
+            "/workspace/scratch/372870ef0d26/ack-compact-profile/.obj/wasm/pascal-layout-probe/em_pc",
+            "-Vw4.4i4.4l4.4p4.4f8.4S4.4",
+            "/workspace/scratch/372870ef0d26/ack-compact-profile/.obj/wasm/pascal-layout-probe/typed.p",
+            "/workspace/scratch/372870ef0d26/ack-compact-profile/.obj/wasm/pascal-layout-probe/new-44-typed-default.k"
+          ],
+          "exitCode": 0
+        },
+        {
+          "command": [
+            "/workspace/scratch/372870ef0d26/ack-compact-profile/.obj/wasm/pascal-layout-probe/em_pc",
+            "-Vw4.4i4.4l4.4p4.4f8.4S4.4",
+            "-B1024",
+            "/workspace/scratch/372870ef0d26/ack-compact-profile/.obj/wasm/pascal-layout-probe/typed.p",
+            "/workspace/scratch/372870ef0d26/ack-compact-profile/.obj/wasm/pascal-layout-probe/new-44-typed-B1024.k"
+          ],
+          "exitCode": 0
+        },
+        {
+          "command": [
+            "/workspace/scratch/372870ef0d26/ack/.obj/wasm/native/lang/pc/comp/+em_pc/em_pc",
+            "-Vw4.4i4.4l4.4p4.4f8.4S4.4",
+            "-B64",
+            "/workspace/scratch/372870ef0d26/ack-compact-profile/.obj/wasm/pascal-layout-probe/typed.p",
+            "/workspace/scratch/372870ef0d26/ack-compact-profile/.obj/wasm/pascal-layout-probe/old-44-typed-B64.k"
+          ],
+          "exitCode": 0
+        },
+        {
+          "command": [
+            "/workspace/scratch/372870ef0d26/ack-compact-profile/.obj/wasm/pascal-layout-probe/em_pc",
+            "-Vw4.4i4.4l4.4p4.4f8.4S4.4",
+            "-B64",
+            "/workspace/scratch/372870ef0d26/ack-compact-profile/.obj/wasm/pascal-layout-probe/typed.p",
+            "/workspace/scratch/372870ef0d26/ack-compact-profile/.obj/wasm/pascal-layout-probe/new-44-typed-B64.k"
+          ],
+          "exitCode": 0
+        }
+      ]
+    }
+  },
+  "independentRuntimeAbi": {
+    "path": "tools/pascal-file-abi-review/review.json",
+    "sha256": "3aea86dddbca60eb5fa53005393646b3d415ac5cddefd8c408f5c67eca44cf56",
+    "receipt": {
+      "status": "passed",
+      "checks": [
+        {
+          "target": "cpm",
+          "wordBytes": 2,
+          "pointerBytes": 2,
+          "bufferBytes": 1024,
+          "expectedBufferOffset": 14,
+          "expectedFileBytes": 1038,
+          "exitCode": 0,
+          "diagnostics": ""
+        },
+        {
+          "target": "em22",
+          "wordBytes": 2,
+          "pointerBytes": 2,
+          "bufferBytes": 1024,
+          "expectedBufferOffset": 14,
+          "expectedFileBytes": 1038,
+          "exitCode": 0,
+          "diagnostics": ""
+        },
+        {
+          "target": "emvm",
+          "wordBytes": 2,
+          "pointerBytes": 2,
+          "bufferBytes": 64,
+          "expectedBufferOffset": 14,
+          "expectedFileBytes": 78,
+          "exitCode": 0,
+          "diagnostics": ""
+        },
+        {
+          "target": "linux386",
+          "wordBytes": 4,
+          "pointerBytes": 4,
+          "bufferBytes": 1024,
+          "expectedBufferOffset": 28,
+          "expectedFileBytes": 1052,
+          "exitCode": 0,
+          "diagnostics": ""
+        },
+        {
+          "target": "linux68k",
+          "wordBytes": 4,
+          "pointerBytes": 4,
+          "bufferBytes": 1024,
+          "expectedBufferOffset": 28,
+          "expectedFileBytes": 1052,
+          "exitCode": 0,
+          "diagnostics": ""
+        },
+        {
+          "target": "linuxmips",
+          "wordBytes": 4,
+          "pointerBytes": 4,
+          "bufferBytes": 1024,
+          "expectedBufferOffset": 28,
+          "expectedFileBytes": 1052,
+          "exitCode": 0,
+          "diagnostics": ""
+        },
+        {
+          "target": "linuxppc",
+          "wordBytes": 4,
+          "pointerBytes": 4,
+          "bufferBytes": 1024,
+          "expectedBufferOffset": 28,
+          "expectedFileBytes": 1052,
+          "exitCode": 0,
+          "diagnostics": ""
+        },
+        {
+          "target": "mcs51",
+          "wordBytes": 2,
+          "pointerBytes": 2,
+          "bufferBytes": 64,
+          "expectedBufferOffset": 14,
+          "expectedFileBytes": 78,
+          "exitCode": 0,
+          "diagnostics": ""
+        },
+        {
+          "target": "minix68k",
+          "wordBytes": 2,
+          "pointerBytes": 4,
+          "bufferBytes": 1024,
+          "expectedBufferOffset": 18,
+          "expectedFileBytes": 1042,
+          "exitCode": 0,
+          "diagnostics": ""
+        },
+        {
+          "target": "msdos386",
+          "wordBytes": 4,
+          "pointerBytes": 4,
+          "bufferBytes": 1024,
+          "expectedBufferOffset": 28,
+          "expectedFileBytes": 1052,
+          "exitCode": 0,
+          "diagnostics": ""
+        },
+        {
+          "target": "msdos86",
+          "wordBytes": 2,
+          "pointerBytes": 2,
+          "bufferBytes": 1024,
+          "expectedBufferOffset": 14,
+          "expectedFileBytes": 1038,
+          "exitCode": 0,
+          "diagnostics": ""
+        },
+        {
+          "target": "osx386",
+          "wordBytes": 4,
+          "pointerBytes": 4,
+          "bufferBytes": 1024,
+          "expectedBufferOffset": 28,
+          "expectedFileBytes": 1052,
+          "exitCode": 0,
+          "diagnostics": ""
+        },
+        {
+          "target": "osxppc",
+          "wordBytes": 4,
+          "pointerBytes": 4,
+          "bufferBytes": 1024,
+          "expectedBufferOffset": 28,
+          "expectedFileBytes": 1052,
+          "exitCode": 0,
+          "diagnostics": ""
+        },
+        {
+          "target": "pc86",
+          "wordBytes": 2,
+          "pointerBytes": 2,
+          "bufferBytes": 1024,
+          "expectedBufferOffset": 14,
+          "expectedFileBytes": 1038,
+          "exitCode": 0,
+          "diagnostics": ""
+        },
+        {
+          "target": "pdpv7",
+          "wordBytes": 2,
+          "pointerBytes": 2,
+          "bufferBytes": 1024,
+          "expectedBufferOffset": 14,
+          "expectedFileBytes": 1038,
+          "exitCode": 0,
+          "diagnostics": ""
+        },
+        {
+          "target": "rpi",
+          "wordBytes": 4,
+          "pointerBytes": 4,
+          "bufferBytes": 1024,
+          "expectedBufferOffset": 28,
+          "expectedFileBytes": 1052,
+          "exitCode": 0,
+          "diagnostics": ""
+        },
+        {
+          "target": "stc12",
+          "wordBytes": 2,
+          "pointerBytes": 2,
+          "bufferBytes": 64,
+          "expectedBufferOffset": 14,
+          "expectedFileBytes": 78,
+          "exitCode": 0,
+          "diagnostics": ""
+        },
+        {
+          "target": "stc15",
+          "wordBytes": 2,
+          "pointerBytes": 2,
+          "bufferBytes": 64,
+          "expectedBufferOffset": 14,
+          "expectedFileBytes": 78,
+          "exitCode": 0,
+          "diagnostics": ""
+        },
+        {
+          "target": "stc15w",
+          "wordBytes": 2,
+          "pointerBytes": 2,
+          "bufferBytes": 64,
+          "expectedBufferOffset": 14,
+          "expectedFileBytes": 78,
+          "exitCode": 0,
+          "diagnostics": ""
+        },
+        {
+          "target": "stc89",
+          "wordBytes": 2,
+          "pointerBytes": 2,
+          "bufferBytes": 64,
+          "expectedBufferOffset": 14,
+          "expectedFileBytes": 78,
+          "exitCode": 0,
+          "diagnostics": ""
+        },
+        {
+          "target": "z80bench",
+          "wordBytes": 2,
+          "pointerBytes": 2,
+          "bufferBytes": 1024,
+          "expectedBufferOffset": 14,
+          "expectedFileBytes": 1038,
+          "exitCode": 0,
+          "diagnostics": ""
+        }
+      ]
+    }
+  },
+  "pascalMaintainedRegression": {
+    "original": {
+      "path": "ack-compact-profile/.obj/wasm/pascal-file-layout-original/qualification.json",
+      "sha256": "09cdf7f0d845051c50037022e7875346abb1bff40b83100c9055db08cd7443c5",
+      "receipt": {
+        "schemaVersion": 1,
+        "status": "failed",
+        "cases": [
+          {
+            "model": "22",
+            "fixture": "text",
+            "source": {
+              "path": "22-text/input.p",
+              "bytes": 63,
+              "sha256": "07d75b8ed42ed945dbd3cfda1f63c36b25ce08305889c7a3398b26fd420ac9b6"
+            },
+            "commands": {
+              "default": {
+                "command": [
+                  "/workspace/scratch/372870ef0d26/ack/.obj/wasm/native/lang/pc/comp/+em_pc/em_pc",
+                  "-Vw2.2i2.2l4.2p2.2f8.2S2.2",
+                  "/workspace/scratch/372870ef0d26/ack-compact-profile/.obj/wasm/pascal-file-layout-original/22-text/input.p",
+                  "/workspace/scratch/372870ef0d26/ack-compact-profile/.obj/wasm/pascal-file-layout-original/22-text/default.k"
+                ],
+                "exitCode": 0,
+                "timedOut": false,
+                "durationMs": 1.364,
+                "stdout": "22-text/default.stdout.log",
+                "stderr": "22-text/default.stderr.log",
+                "artifact": {
+                  "path": "22-text/default.k",
+                  "bytes": 402,
+                  "sha256": "787992026939672dee69f750b4f65bee7033c062be0d91c2692f5b561ec08069"
+                }
+              },
+              "explicit1024": {
+                "command": [
+                  "/workspace/scratch/372870ef0d26/ack/.obj/wasm/native/lang/pc/comp/+em_pc/em_pc",
+                  "-Vw2.2i2.2l4.2p2.2f8.2S2.2",
+                  "-B1024",
+                  "/workspace/scratch/372870ef0d26/ack-compact-profile/.obj/wasm/pascal-file-layout-original/22-text/input.p",
+                  "/workspace/scratch/372870ef0d26/ack-compact-profile/.obj/wasm/pascal-file-layout-original/22-text/explicit1024.k"
+                ],
+                "exitCode": 0,
+                "timedOut": false,
+                "durationMs": 1.151,
+                "stdout": "22-text/explicit1024.stdout.log",
+                "stderr": "22-text/explicit1024.stderr.log",
+                "artifact": {
+                  "path": "22-text/explicit1024.k",
+                  "bytes": 402,
+                  "sha256": "700616cdc9f745154d377603c49168283d69e67c0ec618d2d6e7e98d71285d43"
+                }
+              },
+              "explicit64": {
+                "command": [
+                  "/workspace/scratch/372870ef0d26/ack/.obj/wasm/native/lang/pc/comp/+em_pc/em_pc",
+                  "-Vw2.2i2.2l4.2p2.2f8.2S2.2",
+                  "-B64",
+                  "/workspace/scratch/372870ef0d26/ack-compact-profile/.obj/wasm/pascal-file-layout-original/22-text/input.p",
+                  "/workspace/scratch/372870ef0d26/ack-compact-profile/.obj/wasm/pascal-file-layout-original/22-text/explicit64.k"
+                ],
+                "exitCode": 0,
+                "timedOut": false,
+                "durationMs": 1.307,
+                "stdout": "22-text/explicit64.stdout.log",
+                "stderr": "22-text/explicit64.stderr.log",
+                "artifact": {
+                  "path": "22-text/explicit64.k",
+                  "bytes": 400,
+                  "sha256": "40a033c7e5a3f6a9007bc16c61c434e54882e9d92472077894e4a66cab8e0d2a"
+                }
+              }
+            },
+            "status": "failed",
+            "compilationPassed": true,
+            "defaultMatchesExplicit1024": false,
+            "explicit64ChangesLayout": true
+          },
+          {
+            "model": "22",
+            "fixture": "typed",
+            "source": {
+              "path": "22-typed/input.p",
+              "bytes": 137,
+              "sha256": "2c12f452d4e48f4e2f81e05c186de9dd62837825b985a7a65ea8aaf3a86a67b6"
+            },
+            "commands": {
+              "default": {
+                "command": [
+                  "/workspace/scratch/372870ef0d26/ack/.obj/wasm/native/lang/pc/comp/+em_pc/em_pc",
+                  "-Vw2.2i2.2l4.2p2.2f8.2S2.2",
+                  "/workspace/scratch/372870ef0d26/ack-compact-profile/.obj/wasm/pascal-file-layout-original/22-typed/input.p",
+                  "/workspace/scratch/372870ef0d26/ack-compact-profile/.obj/wasm/pascal-file-layout-original/22-typed/default.k"
+                ],
+                "exitCode": 0,
+                "timedOut": false,
+                "durationMs": 1.05,
+                "stdout": "22-typed/default.stdout.log",
+                "stderr": "22-typed/default.stderr.log",
+                "artifact": {
+                  "path": "22-typed/default.k",
+                  "bytes": 441,
+                  "sha256": "32dcbe8f5cf0dcc9de7080b58e0df57a0df2486de7eff04d784c6266feae6efd"
+                }
+              },
+              "explicit1024": {
+                "command": [
+                  "/workspace/scratch/372870ef0d26/ack/.obj/wasm/native/lang/pc/comp/+em_pc/em_pc",
+                  "-Vw2.2i2.2l4.2p2.2f8.2S2.2",
+                  "-B1024",
+                  "/workspace/scratch/372870ef0d26/ack-compact-profile/.obj/wasm/pascal-file-layout-original/22-typed/input.p",
+                  "/workspace/scratch/372870ef0d26/ack-compact-profile/.obj/wasm/pascal-file-layout-original/22-typed/explicit1024.k"
+                ],
+                "exitCode": 0,
+                "timedOut": false,
+                "durationMs": 1.61,
+                "stdout": "22-typed/explicit1024.stdout.log",
+                "stderr": "22-typed/explicit1024.stderr.log",
+                "artifact": {
+                  "path": "22-typed/explicit1024.k",
+                  "bytes": 441,
+                  "sha256": "2641d49ca5687b9698f3944618339ee22d9062bf18824682d1507da196ec5f1e"
+                }
+              },
+              "explicit64": {
+                "command": [
+                  "/workspace/scratch/372870ef0d26/ack/.obj/wasm/native/lang/pc/comp/+em_pc/em_pc",
+                  "-Vw2.2i2.2l4.2p2.2f8.2S2.2",
+                  "-B64",
+                  "/workspace/scratch/372870ef0d26/ack-compact-profile/.obj/wasm/pascal-file-layout-original/22-typed/input.p",
+                  "/workspace/scratch/372870ef0d26/ack-compact-profile/.obj/wasm/pascal-file-layout-original/22-typed/explicit64.k"
+                ],
+                "exitCode": 0,
+                "timedOut": false,
+                "durationMs": 1.108,
+                "stdout": "22-typed/explicit64.stdout.log",
+                "stderr": "22-typed/explicit64.stderr.log",
+                "artifact": {
+                  "path": "22-typed/explicit64.k",
+                  "bytes": 437,
+                  "sha256": "bac3046f2d35f94c8f7666a2f5d0ad3b59c48924495668affd567b41ad783765"
+                }
+              }
+            },
+            "status": "failed",
+            "compilationPassed": true,
+            "defaultMatchesExplicit1024": false,
+            "explicit64ChangesLayout": true
+          },
+          {
+            "model": "24",
+            "fixture": "text",
+            "source": {
+              "path": "24-text/input.p",
+              "bytes": 63,
+              "sha256": "07d75b8ed42ed945dbd3cfda1f63c36b25ce08305889c7a3398b26fd420ac9b6"
+            },
+            "commands": {
+              "default": {
+                "command": [
+                  "/workspace/scratch/372870ef0d26/ack/.obj/wasm/native/lang/pc/comp/+em_pc/em_pc",
+                  "-Vw2.2i2.2l4.2p4.2f8.2S2.2",
+                  "/workspace/scratch/372870ef0d26/ack-compact-profile/.obj/wasm/pascal-file-layout-original/24-text/input.p",
+                  "/workspace/scratch/372870ef0d26/ack-compact-profile/.obj/wasm/pascal-file-layout-original/24-text/default.k"
+                ],
+                "exitCode": 0,
+                "timedOut": false,
+                "durationMs": 0.836,
+                "stdout": "24-text/default.stdout.log",
+                "stderr": "24-text/default.stderr.log",
+                "artifact": {
+                  "path": "24-text/default.k",
+                  "bytes": 402,
+                  "sha256": "f8123e662e069c2fc5b89902f0bcfbf659eac67dc4a1b5aaacadbe0ac7deff64"
+                }
+              },
+              "explicit1024": {
+                "command": [
+                  "/workspace/scratch/372870ef0d26/ack/.obj/wasm/native/lang/pc/comp/+em_pc/em_pc",
+                  "-Vw2.2i2.2l4.2p4.2f8.2S2.2",
+                  "-B1024",
+                  "/workspace/scratch/372870ef0d26/ack-compact-profile/.obj/wasm/pascal-file-layout-original/24-text/input.p",
+                  "/workspace/scratch/372870ef0d26/ack-compact-profile/.obj/wasm/pascal-file-layout-original/24-text/explicit1024.k"
+                ],
+                "exitCode": 0,
+                "timedOut": false,
+                "durationMs": 1.518,
+                "stdout": "24-text/explicit1024.stdout.log",
+                "stderr": "24-text/explicit1024.stderr.log",
+                "artifact": {
+                  "path": "24-text/explicit1024.k",
+                  "bytes": 402,
+                  "sha256": "8564ea286d7b49f752b34685fc9663f509e40c9d076b2615c16c30c6395503b9"
+                }
+              },
+              "explicit64": {
+                "command": [
+                  "/workspace/scratch/372870ef0d26/ack/.obj/wasm/native/lang/pc/comp/+em_pc/em_pc",
+                  "-Vw2.2i2.2l4.2p4.2f8.2S2.2",
+                  "-B64",
+                  "/workspace/scratch/372870ef0d26/ack-compact-profile/.obj/wasm/pascal-file-layout-original/24-text/input.p",
+                  "/workspace/scratch/372870ef0d26/ack-compact-profile/.obj/wasm/pascal-file-layout-original/24-text/explicit64.k"
+                ],
+                "exitCode": 0,
+                "timedOut": false,
+                "durationMs": 1.507,
+                "stdout": "24-text/explicit64.stdout.log",
+                "stderr": "24-text/explicit64.stderr.log",
+                "artifact": {
+                  "path": "24-text/explicit64.k",
+                  "bytes": 400,
+                  "sha256": "d9a7ed216f434cd527e84cff28955a5208b77f4a388ecd84655da85671a968b6"
+                }
+              }
+            },
+            "status": "failed",
+            "compilationPassed": true,
+            "defaultMatchesExplicit1024": false,
+            "explicit64ChangesLayout": true
+          },
+          {
+            "model": "24",
+            "fixture": "typed",
+            "source": {
+              "path": "24-typed/input.p",
+              "bytes": 137,
+              "sha256": "2c12f452d4e48f4e2f81e05c186de9dd62837825b985a7a65ea8aaf3a86a67b6"
+            },
+            "commands": {
+              "default": {
+                "command": [
+                  "/workspace/scratch/372870ef0d26/ack/.obj/wasm/native/lang/pc/comp/+em_pc/em_pc",
+                  "-Vw2.2i2.2l4.2p4.2f8.2S2.2",
+                  "/workspace/scratch/372870ef0d26/ack-compact-profile/.obj/wasm/pascal-file-layout-original/24-typed/input.p",
+                  "/workspace/scratch/372870ef0d26/ack-compact-profile/.obj/wasm/pascal-file-layout-original/24-typed/default.k"
+                ],
+                "exitCode": 0,
+                "timedOut": false,
+                "durationMs": 1.11,
+                "stdout": "24-typed/default.stdout.log",
+                "stderr": "24-typed/default.stderr.log",
+                "artifact": {
+                  "path": "24-typed/default.k",
+                  "bytes": 441,
+                  "sha256": "566ce73ed629d9b4d376dac88a535079046b1bea87880223b9646c9af24edff5"
+                }
+              },
+              "explicit1024": {
+                "command": [
+                  "/workspace/scratch/372870ef0d26/ack/.obj/wasm/native/lang/pc/comp/+em_pc/em_pc",
+                  "-Vw2.2i2.2l4.2p4.2f8.2S2.2",
+                  "-B1024",
+                  "/workspace/scratch/372870ef0d26/ack-compact-profile/.obj/wasm/pascal-file-layout-original/24-typed/input.p",
+                  "/workspace/scratch/372870ef0d26/ack-compact-profile/.obj/wasm/pascal-file-layout-original/24-typed/explicit1024.k"
+                ],
+                "exitCode": 0,
+                "timedOut": false,
+                "durationMs": 1.088,
+                "stdout": "24-typed/explicit1024.stdout.log",
+                "stderr": "24-typed/explicit1024.stderr.log",
+                "artifact": {
+                  "path": "24-typed/explicit1024.k",
+                  "bytes": 441,
+                  "sha256": "0d19cb4be8362d7824192401134463e423c039f97e59cd512823dab6e12aef85"
+                }
+              },
+              "explicit64": {
+                "command": [
+                  "/workspace/scratch/372870ef0d26/ack/.obj/wasm/native/lang/pc/comp/+em_pc/em_pc",
+                  "-Vw2.2i2.2l4.2p4.2f8.2S2.2",
+                  "-B64",
+                  "/workspace/scratch/372870ef0d26/ack-compact-profile/.obj/wasm/pascal-file-layout-original/24-typed/input.p",
+                  "/workspace/scratch/372870ef0d26/ack-compact-profile/.obj/wasm/pascal-file-layout-original/24-typed/explicit64.k"
+                ],
+                "exitCode": 0,
+                "timedOut": false,
+                "durationMs": 0.962,
+                "stdout": "24-typed/explicit64.stdout.log",
+                "stderr": "24-typed/explicit64.stderr.log",
+                "artifact": {
+                  "path": "24-typed/explicit64.k",
+                  "bytes": 437,
+                  "sha256": "d32a1d00f378adb2e0c2e921a0dfae7b75bbad8136d7153489a479841b930651"
+                }
+              }
+            },
+            "status": "failed",
+            "compilationPassed": true,
+            "defaultMatchesExplicit1024": false,
+            "explicit64ChangesLayout": true
+          },
+          {
+            "model": "44",
+            "fixture": "text",
+            "source": {
+              "path": "44-text/input.p",
+              "bytes": 63,
+              "sha256": "07d75b8ed42ed945dbd3cfda1f63c36b25ce08305889c7a3398b26fd420ac9b6"
+            },
+            "commands": {
+              "default": {
+                "command": [
+                  "/workspace/scratch/372870ef0d26/ack/.obj/wasm/native/lang/pc/comp/+em_pc/em_pc",
+                  "-Vw4.4i4.4l4.4p4.4f8.4S4.4",
+                  "/workspace/scratch/372870ef0d26/ack-compact-profile/.obj/wasm/pascal-file-layout-original/44-text/input.p",
+                  "/workspace/scratch/372870ef0d26/ack-compact-profile/.obj/wasm/pascal-file-layout-original/44-text/default.k"
+                ],
+                "exitCode": 0,
+                "timedOut": false,
+                "durationMs": 1.032,
+                "stdout": "44-text/default.stdout.log",
+                "stderr": "44-text/default.stderr.log",
+                "artifact": {
+                  "path": "44-text/default.k",
+                  "bytes": 402,
+                  "sha256": "2b47310efd2acce1b6114ad020358c32978bfddb01b330f33e2f60c35751ba06"
+                }
+              },
+              "explicit1024": {
+                "command": [
+                  "/workspace/scratch/372870ef0d26/ack/.obj/wasm/native/lang/pc/comp/+em_pc/em_pc",
+                  "-Vw4.4i4.4l4.4p4.4f8.4S4.4",
+                  "-B1024",
+                  "/workspace/scratch/372870ef0d26/ack-compact-profile/.obj/wasm/pascal-file-layout-original/44-text/input.p",
+                  "/workspace/scratch/372870ef0d26/ack-compact-profile/.obj/wasm/pascal-file-layout-original/44-text/explicit1024.k"
+                ],
+                "exitCode": 0,
+                "timedOut": false,
+                "durationMs": 0.894,
+                "stdout": "44-text/explicit1024.stdout.log",
+                "stderr": "44-text/explicit1024.stderr.log",
+                "artifact": {
+                  "path": "44-text/explicit1024.k",
+                  "bytes": 402,
+                  "sha256": "5eaa7f74982701b6f8876bb810533505a47c5ab3f4d760e466837819085acb28"
+                }
+              },
+              "explicit64": {
+                "command": [
+                  "/workspace/scratch/372870ef0d26/ack/.obj/wasm/native/lang/pc/comp/+em_pc/em_pc",
+                  "-Vw4.4i4.4l4.4p4.4f8.4S4.4",
+                  "-B64",
+                  "/workspace/scratch/372870ef0d26/ack-compact-profile/.obj/wasm/pascal-file-layout-original/44-text/input.p",
+                  "/workspace/scratch/372870ef0d26/ack-compact-profile/.obj/wasm/pascal-file-layout-original/44-text/explicit64.k"
+                ],
+                "exitCode": 0,
+                "timedOut": false,
+                "durationMs": 0.923,
+                "stdout": "44-text/explicit64.stdout.log",
+                "stderr": "44-text/explicit64.stderr.log",
+                "artifact": {
+                  "path": "44-text/explicit64.k",
+                  "bytes": 400,
+                  "sha256": "3ef15e642abf421baddcc01950132309b52a097294b13556f47c1803f1c95b69"
+                }
+              }
+            },
+            "status": "failed",
+            "compilationPassed": true,
+            "defaultMatchesExplicit1024": false,
+            "explicit64ChangesLayout": true
+          },
+          {
+            "model": "44",
+            "fixture": "typed",
+            "source": {
+              "path": "44-typed/input.p",
+              "bytes": 137,
+              "sha256": "2c12f452d4e48f4e2f81e05c186de9dd62837825b985a7a65ea8aaf3a86a67b6"
+            },
+            "commands": {
+              "default": {
+                "command": [
+                  "/workspace/scratch/372870ef0d26/ack/.obj/wasm/native/lang/pc/comp/+em_pc/em_pc",
+                  "-Vw4.4i4.4l4.4p4.4f8.4S4.4",
+                  "/workspace/scratch/372870ef0d26/ack-compact-profile/.obj/wasm/pascal-file-layout-original/44-typed/input.p",
+                  "/workspace/scratch/372870ef0d26/ack-compact-profile/.obj/wasm/pascal-file-layout-original/44-typed/default.k"
+                ],
+                "exitCode": 0,
+                "timedOut": false,
+                "durationMs": 0.862,
+                "stdout": "44-typed/default.stdout.log",
+                "stderr": "44-typed/default.stderr.log",
+                "artifact": {
+                  "path": "44-typed/default.k",
+                  "bytes": 441,
+                  "sha256": "ac13d5ec35212ec4b0cea65fea79aa60bac5f5ab8b10dee5bbdd4bea8566174a"
+                }
+              },
+              "explicit1024": {
+                "command": [
+                  "/workspace/scratch/372870ef0d26/ack/.obj/wasm/native/lang/pc/comp/+em_pc/em_pc",
+                  "-Vw4.4i4.4l4.4p4.4f8.4S4.4",
+                  "-B1024",
+                  "/workspace/scratch/372870ef0d26/ack-compact-profile/.obj/wasm/pascal-file-layout-original/44-typed/input.p",
+                  "/workspace/scratch/372870ef0d26/ack-compact-profile/.obj/wasm/pascal-file-layout-original/44-typed/explicit1024.k"
+                ],
+                "exitCode": 0,
+                "timedOut": false,
+                "durationMs": 1.01,
+                "stdout": "44-typed/explicit1024.stdout.log",
+                "stderr": "44-typed/explicit1024.stderr.log",
+                "artifact": {
+                  "path": "44-typed/explicit1024.k",
+                  "bytes": 441,
+                  "sha256": "547781989b6e762f56094a525433bf027d707164b26b7fe1b757fc7da53f2e88"
+                }
+              },
+              "explicit64": {
+                "command": [
+                  "/workspace/scratch/372870ef0d26/ack/.obj/wasm/native/lang/pc/comp/+em_pc/em_pc",
+                  "-Vw4.4i4.4l4.4p4.4f8.4S4.4",
+                  "-B64",
+                  "/workspace/scratch/372870ef0d26/ack-compact-profile/.obj/wasm/pascal-file-layout-original/44-typed/input.p",
+                  "/workspace/scratch/372870ef0d26/ack-compact-profile/.obj/wasm/pascal-file-layout-original/44-typed/explicit64.k"
+                ],
+                "exitCode": 0,
+                "timedOut": false,
+                "durationMs": 0.991,
+                "stdout": "44-typed/explicit64.stdout.log",
+                "stderr": "44-typed/explicit64.stderr.log",
+                "artifact": {
+                  "path": "44-typed/explicit64.k",
+                  "bytes": 437,
+                  "sha256": "b3eb8906febcb12a6c634f10ec32bc22f356e79407ca2660f194f72f6bfe45e5"
+                }
+              }
+            },
+            "status": "failed",
+            "compilationPassed": true,
+            "defaultMatchesExplicit1024": false,
+            "explicit64ChangesLayout": true
+          }
+        ],
+        "invalidFlags": [
+          {
+            "flag": "-B0",
+            "status": "passed",
+            "command": {
+              "command": [
+                "/workspace/scratch/372870ef0d26/ack/.obj/wasm/native/lang/pc/comp/+em_pc/em_pc",
+                "-Vw4.4i4.4l4.4p4.4f8.4S4.4",
+                "-B0",
+                "/workspace/scratch/372870ef0d26/ack-compact-profile/.obj/wasm/pascal-file-layout-original/invalid-flags/input.p",
+                "/workspace/scratch/372870ef0d26/ack-compact-profile/.obj/wasm/pascal-file-layout-original/invalid-flags/invalid-0.k"
+              ],
+              "exitCode": 1,
+              "timedOut": false,
+              "durationMs": 1.09,
+              "stdout": "invalid-flags/invalid-0.stdout.log",
+              "stderr": "invalid-flags/invalid-0.stderr.log",
+              "artifact": {
+                "path": "invalid-flags/invalid-0.k",
+                "bytes": 281,
+                "sha256": "210bf1f984076e5b3c791d25d229ce16b71a549bdbdfd7228b7e4eef0dc627da"
+              }
+            }
+          },
+          {
+            "flag": "-B-1",
+            "status": "passed",
+            "command": {
+              "command": [
+                "/workspace/scratch/372870ef0d26/ack/.obj/wasm/native/lang/pc/comp/+em_pc/em_pc",
+                "-Vw4.4i4.4l4.4p4.4f8.4S4.4",
+                "-B-1",
+                "/workspace/scratch/372870ef0d26/ack-compact-profile/.obj/wasm/pascal-file-layout-original/invalid-flags/input.p",
+                "/workspace/scratch/372870ef0d26/ack-compact-profile/.obj/wasm/pascal-file-layout-original/invalid-flags/invalid-1.k"
+              ],
+              "exitCode": 1,
+              "timedOut": false,
+              "durationMs": 0.989,
+              "stdout": "invalid-flags/invalid-1.stdout.log",
+              "stderr": "invalid-flags/invalid-1.stderr.log",
+              "artifact": {
+                "path": "invalid-flags/invalid-1.k",
+                "bytes": 281,
+                "sha256": "210bf1f984076e5b3c791d25d229ce16b71a549bdbdfd7228b7e4eef0dc627da"
+              }
+            }
+          },
+          {
+            "flag": "-B",
+            "status": "passed",
+            "command": {
+              "command": [
+                "/workspace/scratch/372870ef0d26/ack/.obj/wasm/native/lang/pc/comp/+em_pc/em_pc",
+                "-Vw4.4i4.4l4.4p4.4f8.4S4.4",
+                "-B",
+                "/workspace/scratch/372870ef0d26/ack-compact-profile/.obj/wasm/pascal-file-layout-original/invalid-flags/input.p",
+                "/workspace/scratch/372870ef0d26/ack-compact-profile/.obj/wasm/pascal-file-layout-original/invalid-flags/invalid-2.k"
+              ],
+              "exitCode": 1,
+              "timedOut": false,
+              "durationMs": 0.89,
+              "stdout": "invalid-flags/invalid-2.stdout.log",
+              "stderr": "invalid-flags/invalid-2.stderr.log",
+              "artifact": {
+                "path": "invalid-flags/invalid-2.k",
+                "bytes": 281,
+                "sha256": "210bf1f984076e5b3c791d25d229ce16b71a549bdbdfd7228b7e4eef0dc627da"
+              }
+            }
+          },
+          {
+            "flag": "-Bjunk",
+            "status": "passed",
+            "command": {
+              "command": [
+                "/workspace/scratch/372870ef0d26/ack/.obj/wasm/native/lang/pc/comp/+em_pc/em_pc",
+                "-Vw4.4i4.4l4.4p4.4f8.4S4.4",
+                "-Bjunk",
+                "/workspace/scratch/372870ef0d26/ack-compact-profile/.obj/wasm/pascal-file-layout-original/invalid-flags/input.p",
+                "/workspace/scratch/372870ef0d26/ack-compact-profile/.obj/wasm/pascal-file-layout-original/invalid-flags/invalid-3.k"
+              ],
+              "exitCode": 1,
+              "timedOut": false,
+              "durationMs": 1.021,
+              "stdout": "invalid-flags/invalid-3.stdout.log",
+              "stderr": "invalid-flags/invalid-3.stderr.log",
+              "artifact": {
+                "path": "invalid-flags/invalid-3.k",
+                "bytes": 281,
+                "sha256": "210bf1f984076e5b3c791d25d229ce16b71a549bdbdfd7228b7e4eef0dc627da"
+              }
+            }
+          },
+          {
+            "flag": "-B64x",
+            "status": "passed",
+            "command": {
+              "command": [
+                "/workspace/scratch/372870ef0d26/ack/.obj/wasm/native/lang/pc/comp/+em_pc/em_pc",
+                "-Vw4.4i4.4l4.4p4.4f8.4S4.4",
+                "-B64x",
+                "/workspace/scratch/372870ef0d26/ack-compact-profile/.obj/wasm/pascal-file-layout-original/invalid-flags/input.p",
+                "/workspace/scratch/372870ef0d26/ack-compact-profile/.obj/wasm/pascal-file-layout-original/invalid-flags/invalid-4.k"
+              ],
+              "exitCode": 1,
+              "timedOut": false,
+              "durationMs": 0.928,
+              "stdout": "invalid-flags/invalid-4.stdout.log",
+              "stderr": "invalid-flags/invalid-4.stderr.log",
+              "artifact": {
+                "path": "invalid-flags/invalid-4.k",
+                "bytes": 281,
+                "sha256": "210bf1f984076e5b3c791d25d229ce16b71a549bdbdfd7228b7e4eef0dc627da"
+              }
+            }
+          }
+        ],
+        "frontend": {
+          "path": "/workspace/scratch/372870ef0d26/ack/.obj/wasm/native/lang/pc/comp/+em_pc/em_pc",
+          "bytes": 443640,
+          "sha256": "575b4fefdd3ab1c9e69ce6e6e1ed2122a24f8756e85d251e3c7ad9a68597a7f3"
+        },
+        "harness": {
+          "path": "/workspace/scratch/372870ef0d26/ack-compact-profile/scripts/test-pascal-file-layout.py",
+          "bytes": 8202,
+          "sha256": "d5112b88ab4f353b9e650ffe95e9351cafbed35b0e43e289d0f2535a2688ffbe"
+        },
+        "models": {
+          "22": "-Vw2.2i2.2l4.2p2.2f8.2S2.2",
+          "24": "-Vw2.2i2.2l4.2p4.2f8.2S2.2",
+          "44": "-Vw4.4i4.4l4.4p4.4f8.4S4.4"
+        },
+        "timeoutSeconds": 30,
+        "frontendUnchanged": true,
+        "summary": {
+          "layoutCases": 6,
+          "layoutCasesPassed": 0,
+          "invalidFlags": 5,
+          "invalidFlagsRejected": 5
+        },
+        "error": "target layout, explicit buffer, invalid flag, or frontend identity check failed"
+      }
+    },
+    "patched": {
+      "path": "ack-compact-profile/.obj/wasm/pascal-file-layout-patched/qualification.json",
+      "sha256": "b3163783f4b3b5acc0b2f21e01cfb33c63df588addb04cb110cb3ac31fa28d09",
+      "receipt": {
+        "schemaVersion": 1,
+        "status": "passed",
+        "cases": [
+          {
+            "model": "22",
+            "fixture": "text",
+            "source": {
+              "path": "22-text/input.p",
+              "bytes": 63,
+              "sha256": "07d75b8ed42ed945dbd3cfda1f63c36b25ce08305889c7a3398b26fd420ac9b6"
+            },
+            "commands": {
+              "default": {
+                "command": [
+                  "/workspace/scratch/372870ef0d26/ack-compact-profile/.obj/wasm/pascal-layout-probe/em_pc",
+                  "-Vw2.2i2.2l4.2p2.2f8.2S2.2",
+                  "/workspace/scratch/372870ef0d26/ack-compact-profile/.obj/wasm/pascal-file-layout-patched/22-text/input.p",
+                  "/workspace/scratch/372870ef0d26/ack-compact-profile/.obj/wasm/pascal-file-layout-patched/22-text/default.k"
+                ],
+                "exitCode": 0,
+                "timedOut": false,
+                "durationMs": 1.16,
+                "stdout": "22-text/default.stdout.log",
+                "stderr": "22-text/default.stderr.log",
+                "artifact": {
+                  "path": "22-text/default.k",
+                  "bytes": 400,
+                  "sha256": "8a63b9aef8d98ce963d73b4a4d167d99399e932d69e23fba4cf1035e22d39cf2"
+                }
+              },
+              "explicit1024": {
+                "command": [
+                  "/workspace/scratch/372870ef0d26/ack-compact-profile/.obj/wasm/pascal-layout-probe/em_pc",
+                  "-Vw2.2i2.2l4.2p2.2f8.2S2.2",
+                  "-B1024",
+                  "/workspace/scratch/372870ef0d26/ack-compact-profile/.obj/wasm/pascal-file-layout-patched/22-text/input.p",
+                  "/workspace/scratch/372870ef0d26/ack-compact-profile/.obj/wasm/pascal-file-layout-patched/22-text/explicit1024.k"
+                ],
+                "exitCode": 0,
+                "timedOut": false,
+                "durationMs": 0.949,
+                "stdout": "22-text/explicit1024.stdout.log",
+                "stderr": "22-text/explicit1024.stderr.log",
+                "artifact": {
+                  "path": "22-text/explicit1024.k",
+                  "bytes": 400,
+                  "sha256": "8a63b9aef8d98ce963d73b4a4d167d99399e932d69e23fba4cf1035e22d39cf2"
+                }
+              },
+              "explicit64": {
+                "command": [
+                  "/workspace/scratch/372870ef0d26/ack-compact-profile/.obj/wasm/pascal-layout-probe/em_pc",
+                  "-Vw2.2i2.2l4.2p2.2f8.2S2.2",
+                  "-B64",
+                  "/workspace/scratch/372870ef0d26/ack-compact-profile/.obj/wasm/pascal-file-layout-patched/22-text/input.p",
+                  "/workspace/scratch/372870ef0d26/ack-compact-profile/.obj/wasm/pascal-file-layout-patched/22-text/explicit64.k"
+                ],
+                "exitCode": 0,
+                "timedOut": false,
+                "durationMs": 0.83,
+                "stdout": "22-text/explicit64.stdout.log",
+                "stderr": "22-text/explicit64.stderr.log",
+                "artifact": {
+                  "path": "22-text/explicit64.k",
+                  "bytes": 398,
+                  "sha256": "3302e9d780ea5be0034283c98a60310d272d6485dc0028dad9b9cb3c4fe063a4"
+                }
+              }
+            },
+            "status": "passed",
+            "compilationPassed": true,
+            "defaultMatchesExplicit1024": true,
+            "explicit64ChangesLayout": true
+          },
+          {
+            "model": "22",
+            "fixture": "typed",
+            "source": {
+              "path": "22-typed/input.p",
+              "bytes": 137,
+              "sha256": "2c12f452d4e48f4e2f81e05c186de9dd62837825b985a7a65ea8aaf3a86a67b6"
+            },
+            "commands": {
+              "default": {
+                "command": [
+                  "/workspace/scratch/372870ef0d26/ack-compact-profile/.obj/wasm/pascal-layout-probe/em_pc",
+                  "-Vw2.2i2.2l4.2p2.2f8.2S2.2",
+                  "/workspace/scratch/372870ef0d26/ack-compact-profile/.obj/wasm/pascal-file-layout-patched/22-typed/input.p",
+                  "/workspace/scratch/372870ef0d26/ack-compact-profile/.obj/wasm/pascal-file-layout-patched/22-typed/default.k"
+                ],
+                "exitCode": 0,
+                "timedOut": false,
+                "durationMs": 1.395,
+                "stdout": "22-typed/default.stdout.log",
+                "stderr": "22-typed/default.stderr.log",
+                "artifact": {
+                  "path": "22-typed/default.k",
+                  "bytes": 439,
+                  "sha256": "857582421d25e9f975d9ca6129a7b7beb11e29a946b4336a499da3041826dd55"
+                }
+              },
+              "explicit1024": {
+                "command": [
+                  "/workspace/scratch/372870ef0d26/ack-compact-profile/.obj/wasm/pascal-layout-probe/em_pc",
+                  "-Vw2.2i2.2l4.2p2.2f8.2S2.2",
+                  "-B1024",
+                  "/workspace/scratch/372870ef0d26/ack-compact-profile/.obj/wasm/pascal-file-layout-patched/22-typed/input.p",
+                  "/workspace/scratch/372870ef0d26/ack-compact-profile/.obj/wasm/pascal-file-layout-patched/22-typed/explicit1024.k"
+                ],
+                "exitCode": 0,
+                "timedOut": false,
+                "durationMs": 1.044,
+                "stdout": "22-typed/explicit1024.stdout.log",
+                "stderr": "22-typed/explicit1024.stderr.log",
+                "artifact": {
+                  "path": "22-typed/explicit1024.k",
+                  "bytes": 439,
+                  "sha256": "857582421d25e9f975d9ca6129a7b7beb11e29a946b4336a499da3041826dd55"
+                }
+              },
+              "explicit64": {
+                "command": [
+                  "/workspace/scratch/372870ef0d26/ack-compact-profile/.obj/wasm/pascal-layout-probe/em_pc",
+                  "-Vw2.2i2.2l4.2p2.2f8.2S2.2",
+                  "-B64",
+                  "/workspace/scratch/372870ef0d26/ack-compact-profile/.obj/wasm/pascal-file-layout-patched/22-typed/input.p",
+                  "/workspace/scratch/372870ef0d26/ack-compact-profile/.obj/wasm/pascal-file-layout-patched/22-typed/explicit64.k"
+                ],
+                "exitCode": 0,
+                "timedOut": false,
+                "durationMs": 0.984,
+                "stdout": "22-typed/explicit64.stdout.log",
+                "stderr": "22-typed/explicit64.stderr.log",
+                "artifact": {
+                  "path": "22-typed/explicit64.k",
+                  "bytes": 435,
+                  "sha256": "765cb794d07f21a87b3d3796a554dad9ae06bfca669b88a25843f7bd4e125996"
+                }
+              }
+            },
+            "status": "passed",
+            "compilationPassed": true,
+            "defaultMatchesExplicit1024": true,
+            "explicit64ChangesLayout": true
+          },
+          {
+            "model": "24",
+            "fixture": "text",
+            "source": {
+              "path": "24-text/input.p",
+              "bytes": 63,
+              "sha256": "07d75b8ed42ed945dbd3cfda1f63c36b25ce08305889c7a3398b26fd420ac9b6"
+            },
+            "commands": {
+              "default": {
+                "command": [
+                  "/workspace/scratch/372870ef0d26/ack-compact-profile/.obj/wasm/pascal-layout-probe/em_pc",
+                  "-Vw2.2i2.2l4.2p4.2f8.2S2.2",
+                  "/workspace/scratch/372870ef0d26/ack-compact-profile/.obj/wasm/pascal-file-layout-patched/24-text/input.p",
+                  "/workspace/scratch/372870ef0d26/ack-compact-profile/.obj/wasm/pascal-file-layout-patched/24-text/default.k"
+                ],
+                "exitCode": 0,
+                "timedOut": false,
+                "durationMs": 0.912,
+                "stdout": "24-text/default.stdout.log",
+                "stderr": "24-text/default.stderr.log",
+                "artifact": {
+                  "path": "24-text/default.k",
+                  "bytes": 400,
+                  "sha256": "4196294856aa73536506027daafe75017dce16fdfa5a8f07c5982f79bdecdaf1"
+                }
+              },
+              "explicit1024": {
+                "command": [
+                  "/workspace/scratch/372870ef0d26/ack-compact-profile/.obj/wasm/pascal-layout-probe/em_pc",
+                  "-Vw2.2i2.2l4.2p4.2f8.2S2.2",
+                  "-B1024",
+                  "/workspace/scratch/372870ef0d26/ack-compact-profile/.obj/wasm/pascal-file-layout-patched/24-text/input.p",
+                  "/workspace/scratch/372870ef0d26/ack-compact-profile/.obj/wasm/pascal-file-layout-patched/24-text/explicit1024.k"
+                ],
+                "exitCode": 0,
+                "timedOut": false,
+                "durationMs": 0.873,
+                "stdout": "24-text/explicit1024.stdout.log",
+                "stderr": "24-text/explicit1024.stderr.log",
+                "artifact": {
+                  "path": "24-text/explicit1024.k",
+                  "bytes": 400,
+                  "sha256": "4196294856aa73536506027daafe75017dce16fdfa5a8f07c5982f79bdecdaf1"
+                }
+              },
+              "explicit64": {
+                "command": [
+                  "/workspace/scratch/372870ef0d26/ack-compact-profile/.obj/wasm/pascal-layout-probe/em_pc",
+                  "-Vw2.2i2.2l4.2p4.2f8.2S2.2",
+                  "-B64",
+                  "/workspace/scratch/372870ef0d26/ack-compact-profile/.obj/wasm/pascal-file-layout-patched/24-text/input.p",
+                  "/workspace/scratch/372870ef0d26/ack-compact-profile/.obj/wasm/pascal-file-layout-patched/24-text/explicit64.k"
+                ],
+                "exitCode": 0,
+                "timedOut": false,
+                "durationMs": 0.982,
+                "stdout": "24-text/explicit64.stdout.log",
+                "stderr": "24-text/explicit64.stderr.log",
+                "artifact": {
+                  "path": "24-text/explicit64.k",
+                  "bytes": 398,
+                  "sha256": "5ae7cb5d2a6344a877bb5a1bf7fee48facdfa26d579f078b5e721d3ef1b84271"
+                }
+              }
+            },
+            "status": "passed",
+            "compilationPassed": true,
+            "defaultMatchesExplicit1024": true,
+            "explicit64ChangesLayout": true
+          },
+          {
+            "model": "24",
+            "fixture": "typed",
+            "source": {
+              "path": "24-typed/input.p",
+              "bytes": 137,
+              "sha256": "2c12f452d4e48f4e2f81e05c186de9dd62837825b985a7a65ea8aaf3a86a67b6"
+            },
+            "commands": {
+              "default": {
+                "command": [
+                  "/workspace/scratch/372870ef0d26/ack-compact-profile/.obj/wasm/pascal-layout-probe/em_pc",
+                  "-Vw2.2i2.2l4.2p4.2f8.2S2.2",
+                  "/workspace/scratch/372870ef0d26/ack-compact-profile/.obj/wasm/pascal-file-layout-patched/24-typed/input.p",
+                  "/workspace/scratch/372870ef0d26/ack-compact-profile/.obj/wasm/pascal-file-layout-patched/24-typed/default.k"
+                ],
+                "exitCode": 0,
+                "timedOut": false,
+                "durationMs": 1.137,
+                "stdout": "24-typed/default.stdout.log",
+                "stderr": "24-typed/default.stderr.log",
+                "artifact": {
+                  "path": "24-typed/default.k",
+                  "bytes": 439,
+                  "sha256": "05c43e688a4409719a1490cbc52369a7620473ac658e11964ffc8130c798a8e2"
+                }
+              },
+              "explicit1024": {
+                "command": [
+                  "/workspace/scratch/372870ef0d26/ack-compact-profile/.obj/wasm/pascal-layout-probe/em_pc",
+                  "-Vw2.2i2.2l4.2p4.2f8.2S2.2",
+                  "-B1024",
+                  "/workspace/scratch/372870ef0d26/ack-compact-profile/.obj/wasm/pascal-file-layout-patched/24-typed/input.p",
+                  "/workspace/scratch/372870ef0d26/ack-compact-profile/.obj/wasm/pascal-file-layout-patched/24-typed/explicit1024.k"
+                ],
+                "exitCode": 0,
+                "timedOut": false,
+                "durationMs": 1.06,
+                "stdout": "24-typed/explicit1024.stdout.log",
+                "stderr": "24-typed/explicit1024.stderr.log",
+                "artifact": {
+                  "path": "24-typed/explicit1024.k",
+                  "bytes": 439,
+                  "sha256": "05c43e688a4409719a1490cbc52369a7620473ac658e11964ffc8130c798a8e2"
+                }
+              },
+              "explicit64": {
+                "command": [
+                  "/workspace/scratch/372870ef0d26/ack-compact-profile/.obj/wasm/pascal-layout-probe/em_pc",
+                  "-Vw2.2i2.2l4.2p4.2f8.2S2.2",
+                  "-B64",
+                  "/workspace/scratch/372870ef0d26/ack-compact-profile/.obj/wasm/pascal-file-layout-patched/24-typed/input.p",
+                  "/workspace/scratch/372870ef0d26/ack-compact-profile/.obj/wasm/pascal-file-layout-patched/24-typed/explicit64.k"
+                ],
+                "exitCode": 0,
+                "timedOut": false,
+                "durationMs": 0.909,
+                "stdout": "24-typed/explicit64.stdout.log",
+                "stderr": "24-typed/explicit64.stderr.log",
+                "artifact": {
+                  "path": "24-typed/explicit64.k",
+                  "bytes": 435,
+                  "sha256": "7305613008c50ada15581e29ffeb4b8209b2a2c54fab8559ba33c42a79e4c083"
+                }
+              }
+            },
+            "status": "passed",
+            "compilationPassed": true,
+            "defaultMatchesExplicit1024": true,
+            "explicit64ChangesLayout": true
+          },
+          {
+            "model": "44",
+            "fixture": "text",
+            "source": {
+              "path": "44-text/input.p",
+              "bytes": 63,
+              "sha256": "07d75b8ed42ed945dbd3cfda1f63c36b25ce08305889c7a3398b26fd420ac9b6"
+            },
+            "commands": {
+              "default": {
+                "command": [
+                  "/workspace/scratch/372870ef0d26/ack-compact-profile/.obj/wasm/pascal-layout-probe/em_pc",
+                  "-Vw4.4i4.4l4.4p4.4f8.4S4.4",
+                  "/workspace/scratch/372870ef0d26/ack-compact-profile/.obj/wasm/pascal-file-layout-patched/44-text/input.p",
+                  "/workspace/scratch/372870ef0d26/ack-compact-profile/.obj/wasm/pascal-file-layout-patched/44-text/default.k"
+                ],
+                "exitCode": 0,
+                "timedOut": false,
+                "durationMs": 0.897,
+                "stdout": "44-text/default.stdout.log",
+                "stderr": "44-text/default.stderr.log",
+                "artifact": {
+                  "path": "44-text/default.k",
+                  "bytes": 400,
+                  "sha256": "3980ef3e562193987c2d05a8db92875405fedb08a29b7f360db1ab009d52ffe4"
+                }
+              },
+              "explicit1024": {
+                "command": [
+                  "/workspace/scratch/372870ef0d26/ack-compact-profile/.obj/wasm/pascal-layout-probe/em_pc",
+                  "-Vw4.4i4.4l4.4p4.4f8.4S4.4",
+                  "-B1024",
+                  "/workspace/scratch/372870ef0d26/ack-compact-profile/.obj/wasm/pascal-file-layout-patched/44-text/input.p",
+                  "/workspace/scratch/372870ef0d26/ack-compact-profile/.obj/wasm/pascal-file-layout-patched/44-text/explicit1024.k"
+                ],
+                "exitCode": 0,
+                "timedOut": false,
+                "durationMs": 0.947,
+                "stdout": "44-text/explicit1024.stdout.log",
+                "stderr": "44-text/explicit1024.stderr.log",
+                "artifact": {
+                  "path": "44-text/explicit1024.k",
+                  "bytes": 400,
+                  "sha256": "3980ef3e562193987c2d05a8db92875405fedb08a29b7f360db1ab009d52ffe4"
+                }
+              },
+              "explicit64": {
+                "command": [
+                  "/workspace/scratch/372870ef0d26/ack-compact-profile/.obj/wasm/pascal-layout-probe/em_pc",
+                  "-Vw4.4i4.4l4.4p4.4f8.4S4.4",
+                  "-B64",
+                  "/workspace/scratch/372870ef0d26/ack-compact-profile/.obj/wasm/pascal-file-layout-patched/44-text/input.p",
+                  "/workspace/scratch/372870ef0d26/ack-compact-profile/.obj/wasm/pascal-file-layout-patched/44-text/explicit64.k"
+                ],
+                "exitCode": 0,
+                "timedOut": false,
+                "durationMs": 1.224,
+                "stdout": "44-text/explicit64.stdout.log",
+                "stderr": "44-text/explicit64.stderr.log",
+                "artifact": {
+                  "path": "44-text/explicit64.k",
+                  "bytes": 398,
+                  "sha256": "e273680467aaa21fee2625b1b2a43818e3123a59e75b8cee70015c1468c505a1"
+                }
+              }
+            },
+            "status": "passed",
+            "compilationPassed": true,
+            "defaultMatchesExplicit1024": true,
+            "explicit64ChangesLayout": true
+          },
+          {
+            "model": "44",
+            "fixture": "typed",
+            "source": {
+              "path": "44-typed/input.p",
+              "bytes": 137,
+              "sha256": "2c12f452d4e48f4e2f81e05c186de9dd62837825b985a7a65ea8aaf3a86a67b6"
+            },
+            "commands": {
+              "default": {
+                "command": [
+                  "/workspace/scratch/372870ef0d26/ack-compact-profile/.obj/wasm/pascal-layout-probe/em_pc",
+                  "-Vw4.4i4.4l4.4p4.4f8.4S4.4",
+                  "/workspace/scratch/372870ef0d26/ack-compact-profile/.obj/wasm/pascal-file-layout-patched/44-typed/input.p",
+                  "/workspace/scratch/372870ef0d26/ack-compact-profile/.obj/wasm/pascal-file-layout-patched/44-typed/default.k"
+                ],
+                "exitCode": 0,
+                "timedOut": false,
+                "durationMs": 0.82,
+                "stdout": "44-typed/default.stdout.log",
+                "stderr": "44-typed/default.stderr.log",
+                "artifact": {
+                  "path": "44-typed/default.k",
+                  "bytes": 439,
+                  "sha256": "cbdcb793b52d6a0090dc4291959490e1ac0f9264be3a8d55f57f10f3e4cfa054"
+                }
+              },
+              "explicit1024": {
+                "command": [
+                  "/workspace/scratch/372870ef0d26/ack-compact-profile/.obj/wasm/pascal-layout-probe/em_pc",
+                  "-Vw4.4i4.4l4.4p4.4f8.4S4.4",
+                  "-B1024",
+                  "/workspace/scratch/372870ef0d26/ack-compact-profile/.obj/wasm/pascal-file-layout-patched/44-typed/input.p",
+                  "/workspace/scratch/372870ef0d26/ack-compact-profile/.obj/wasm/pascal-file-layout-patched/44-typed/explicit1024.k"
+                ],
+                "exitCode": 0,
+                "timedOut": false,
+                "durationMs": 0.835,
+                "stdout": "44-typed/explicit1024.stdout.log",
+                "stderr": "44-typed/explicit1024.stderr.log",
+                "artifact": {
+                  "path": "44-typed/explicit1024.k",
+                  "bytes": 439,
+                  "sha256": "cbdcb793b52d6a0090dc4291959490e1ac0f9264be3a8d55f57f10f3e4cfa054"
+                }
+              },
+              "explicit64": {
+                "command": [
+                  "/workspace/scratch/372870ef0d26/ack-compact-profile/.obj/wasm/pascal-layout-probe/em_pc",
+                  "-Vw4.4i4.4l4.4p4.4f8.4S4.4",
+                  "-B64",
+                  "/workspace/scratch/372870ef0d26/ack-compact-profile/.obj/wasm/pascal-file-layout-patched/44-typed/input.p",
+                  "/workspace/scratch/372870ef0d26/ack-compact-profile/.obj/wasm/pascal-file-layout-patched/44-typed/explicit64.k"
+                ],
+                "exitCode": 0,
+                "timedOut": false,
+                "durationMs": 0.863,
+                "stdout": "44-typed/explicit64.stdout.log",
+                "stderr": "44-typed/explicit64.stderr.log",
+                "artifact": {
+                  "path": "44-typed/explicit64.k",
+                  "bytes": 435,
+                  "sha256": "00e2e6b7f7c688fcfdad711bb61f145f546c913bf43692b1cbb3fa027872187a"
+                }
+              }
+            },
+            "status": "passed",
+            "compilationPassed": true,
+            "defaultMatchesExplicit1024": true,
+            "explicit64ChangesLayout": true
+          }
+        ],
+        "invalidFlags": [
+          {
+            "flag": "-B0",
+            "status": "passed",
+            "command": {
+              "command": [
+                "/workspace/scratch/372870ef0d26/ack-compact-profile/.obj/wasm/pascal-layout-probe/em_pc",
+                "-Vw4.4i4.4l4.4p4.4f8.4S4.4",
+                "-B0",
+                "/workspace/scratch/372870ef0d26/ack-compact-profile/.obj/wasm/pascal-file-layout-patched/invalid-flags/input.p",
+                "/workspace/scratch/372870ef0d26/ack-compact-profile/.obj/wasm/pascal-file-layout-patched/invalid-flags/invalid-0.k"
+              ],
+              "exitCode": 1,
+              "timedOut": false,
+              "durationMs": 1.104,
+              "stdout": "invalid-flags/invalid-0.stdout.log",
+              "stderr": "invalid-flags/invalid-0.stderr.log",
+              "artifact": {
+                "path": "invalid-flags/invalid-0.k",
+                "bytes": 279,
+                "sha256": "0113a53f9ea990acfef6c4e2241e22cbb9797d42f298573dd6c01a49d2bbaba5"
+              }
+            }
+          },
+          {
+            "flag": "-B-1",
+            "status": "passed",
+            "command": {
+              "command": [
+                "/workspace/scratch/372870ef0d26/ack-compact-profile/.obj/wasm/pascal-layout-probe/em_pc",
+                "-Vw4.4i4.4l4.4p4.4f8.4S4.4",
+                "-B-1",
+                "/workspace/scratch/372870ef0d26/ack-compact-profile/.obj/wasm/pascal-file-layout-patched/invalid-flags/input.p",
+                "/workspace/scratch/372870ef0d26/ack-compact-profile/.obj/wasm/pascal-file-layout-patched/invalid-flags/invalid-1.k"
+              ],
+              "exitCode": 1,
+              "timedOut": false,
+              "durationMs": 0.858,
+              "stdout": "invalid-flags/invalid-1.stdout.log",
+              "stderr": "invalid-flags/invalid-1.stderr.log",
+              "artifact": {
+                "path": "invalid-flags/invalid-1.k",
+                "bytes": 279,
+                "sha256": "0113a53f9ea990acfef6c4e2241e22cbb9797d42f298573dd6c01a49d2bbaba5"
+              }
+            }
+          },
+          {
+            "flag": "-B",
+            "status": "passed",
+            "command": {
+              "command": [
+                "/workspace/scratch/372870ef0d26/ack-compact-profile/.obj/wasm/pascal-layout-probe/em_pc",
+                "-Vw4.4i4.4l4.4p4.4f8.4S4.4",
+                "-B",
+                "/workspace/scratch/372870ef0d26/ack-compact-profile/.obj/wasm/pascal-file-layout-patched/invalid-flags/input.p",
+                "/workspace/scratch/372870ef0d26/ack-compact-profile/.obj/wasm/pascal-file-layout-patched/invalid-flags/invalid-2.k"
+              ],
+              "exitCode": 1,
+              "timedOut": false,
+              "durationMs": 0.992,
+              "stdout": "invalid-flags/invalid-2.stdout.log",
+              "stderr": "invalid-flags/invalid-2.stderr.log",
+              "artifact": {
+                "path": "invalid-flags/invalid-2.k",
+                "bytes": 279,
+                "sha256": "0113a53f9ea990acfef6c4e2241e22cbb9797d42f298573dd6c01a49d2bbaba5"
+              }
+            }
+          },
+          {
+            "flag": "-Bjunk",
+            "status": "passed",
+            "command": {
+              "command": [
+                "/workspace/scratch/372870ef0d26/ack-compact-profile/.obj/wasm/pascal-layout-probe/em_pc",
+                "-Vw4.4i4.4l4.4p4.4f8.4S4.4",
+                "-Bjunk",
+                "/workspace/scratch/372870ef0d26/ack-compact-profile/.obj/wasm/pascal-file-layout-patched/invalid-flags/input.p",
+                "/workspace/scratch/372870ef0d26/ack-compact-profile/.obj/wasm/pascal-file-layout-patched/invalid-flags/invalid-3.k"
+              ],
+              "exitCode": 1,
+              "timedOut": false,
+              "durationMs": 1.078,
+              "stdout": "invalid-flags/invalid-3.stdout.log",
+              "stderr": "invalid-flags/invalid-3.stderr.log",
+              "artifact": {
+                "path": "invalid-flags/invalid-3.k",
+                "bytes": 279,
+                "sha256": "0113a53f9ea990acfef6c4e2241e22cbb9797d42f298573dd6c01a49d2bbaba5"
+              }
+            }
+          },
+          {
+            "flag": "-B64x",
+            "status": "passed",
+            "command": {
+              "command": [
+                "/workspace/scratch/372870ef0d26/ack-compact-profile/.obj/wasm/pascal-layout-probe/em_pc",
+                "-Vw4.4i4.4l4.4p4.4f8.4S4.4",
+                "-B64x",
+                "/workspace/scratch/372870ef0d26/ack-compact-profile/.obj/wasm/pascal-file-layout-patched/invalid-flags/input.p",
+                "/workspace/scratch/372870ef0d26/ack-compact-profile/.obj/wasm/pascal-file-layout-patched/invalid-flags/invalid-4.k"
+              ],
+              "exitCode": 1,
+              "timedOut": false,
+              "durationMs": 1.142,
+              "stdout": "invalid-flags/invalid-4.stdout.log",
+              "stderr": "invalid-flags/invalid-4.stderr.log",
+              "artifact": {
+                "path": "invalid-flags/invalid-4.k",
+                "bytes": 279,
+                "sha256": "0113a53f9ea990acfef6c4e2241e22cbb9797d42f298573dd6c01a49d2bbaba5"
+              }
+            }
+          }
+        ],
+        "frontend": {
+          "path": "/workspace/scratch/372870ef0d26/ack-compact-profile/.obj/wasm/pascal-layout-probe/em_pc",
+          "bytes": 443896,
+          "sha256": "8104e50246dcf99d583550929c8c5995cb1f6d9e48bec0d0aa4221365e1fd4e2"
+        },
+        "harness": {
+          "path": "/workspace/scratch/372870ef0d26/ack-compact-profile/scripts/test-pascal-file-layout.py",
+          "bytes": 8202,
+          "sha256": "d5112b88ab4f353b9e650ffe95e9351cafbed35b0e43e289d0f2535a2688ffbe"
+        },
+        "models": {
+          "22": "-Vw2.2i2.2l4.2p2.2f8.2S2.2",
+          "24": "-Vw2.2i2.2l4.2p4.2f8.2S2.2",
+          "44": "-Vw4.4i4.4l4.4p4.4f8.4S4.4"
+        },
+        "timeoutSeconds": 30,
+        "frontendUnchanged": true,
+        "summary": {
+          "layoutCases": 6,
+          "layoutCasesPassed": 6,
+          "invalidFlags": 5,
+          "invalidFlagsRejected": 5
+        }
+      }
+    }
+  },
+  "minix": {
+    "before": {
+      "path": "tools/minix-format-probe/before/qualification.json",
+      "sha256": "fe65f81c1d55c6a4786c4eba46a3fa0548357d6b7137daddca59ed7db0c9f001",
+      "receipt": {
+        "schemaVersion": 1,
+        "status": "failed",
+        "scope": "MINIX68k converter file format and relocation encoding",
+        "engine": {
+          "name": "node",
+          "version": "v22.16.0",
+          "platform": "linux",
+          "arch": "x64"
+        },
+        "cases": [
+          {
+            "id": "empty",
+            "inputSha256": "bbaf8c165c21e977e6f70d4e7946ad1bac655177fa5cde0acf5750ba2ee38b58",
+            "expectedSha256": "d4788fd024a637be4395b8e1dc5c925388b36c7e2f9404e9be6d8ce47e7e9678",
+            "expectedBytes": 60,
+            "expectedDiagnostic": null,
+            "native": {
+              "exitCode": 0,
+              "signal": null,
+              "diagnostics": "",
+              "crash": null,
+              "status": "failed",
+              "bytes": 92,
+              "sha256": "00750a42f99d57a76bc8e4d613207fd5b0c9e3590e9fb5cc9cb880336ac20e28"
+            },
+            "wasm": {
+              "exitCode": 0,
+              "aborted": false,
+              "crash": null,
+              "diagnostics": "",
+              "status": "passed",
+              "bytes": 60,
+              "sha256": "d4788fd024a637be4395b8e1dc5c925388b36c7e2f9404e9be6d8ce47e7e9678"
+            },
+            "status": "failed"
+          },
+          {
+            "id": "single",
+            "inputSha256": "4709042b5f7ba30e9c521b186eb65dd990392cf39b0e950264cb97eda38c73db",
+            "expectedSha256": "4574677f15315f79fb5c9a19fd83903606bd4059ae1a3ab36d9fccb638a71ddd",
+            "expectedBytes": 61,
+            "expectedDiagnostic": null,
+            "native": {
+              "exitCode": 0,
+              "signal": null,
+              "diagnostics": "",
+              "crash": null,
+              "status": "failed",
+              "bytes": 93,
+              "sha256": "f849ea89d3128c3956c2a1689cbc4d1ee793df81cedd2ccacf4f9a3856b2c02b"
+            },
+            "wasm": {
+              "exitCode": 0,
+              "aborted": false,
+              "crash": null,
+              "diagnostics": "",
+              "status": "passed",
+              "bytes": 61,
+              "sha256": "4574677f15315f79fb5c9a19fd83903606bd4059ae1a3ab36d9fccb638a71ddd"
+            },
+            "status": "failed"
+          },
+          {
+            "id": "sorted-sections",
+            "inputSha256": "ffc9f6dc4f55366956c46adb1a2384c6b03dcb061cbd31869232d36ef8e0c601",
+            "expectedSha256": "64f76332a845c97613911898b43a24677283e66132cdfc99547c5423b961206e",
+            "expectedBytes": 63,
+            "expectedDiagnostic": null,
+            "native": {
+              "exitCode": 0,
+              "signal": null,
+              "diagnostics": "",
+              "crash": null,
+              "status": "failed",
+              "bytes": 95,
+              "sha256": "8682330845af0713d4cbc859c7ad486debd41df5fc03c1d8f3d07c31ddce9fdf"
+            },
+            "wasm": {
+              "exitCode": 0,
+              "aborted": false,
+              "crash": null,
+              "diagnostics": "",
+              "status": "passed",
+              "bytes": 63,
+              "sha256": "64f76332a845c97613911898b43a24677283e66132cdfc99547c5423b961206e"
+            },
+            "status": "failed"
+          },
+          {
+            "id": "filtered",
+            "inputSha256": "b41935298869581cb3c81bb7ba5538be9c4122b8ce504fc0db804d6813eed87a",
+            "expectedSha256": "d4788fd024a637be4395b8e1dc5c925388b36c7e2f9404e9be6d8ce47e7e9678",
+            "expectedBytes": 60,
+            "expectedDiagnostic": null,
+            "native": {
+              "exitCode": 0,
+              "signal": null,
+              "diagnostics": "",
+              "crash": null,
+              "status": "failed",
+              "bytes": 92,
+              "sha256": "00750a42f99d57a76bc8e4d613207fd5b0c9e3590e9fb5cc9cb880336ac20e28"
+            },
+            "wasm": {
+              "exitCode": 0,
+              "aborted": false,
+              "crash": null,
+              "diagnostics": "",
+              "status": "passed",
+              "bytes": 60,
+              "sha256": "d4788fd024a637be4395b8e1dc5c925388b36c7e2f9404e9be6d8ce47e7e9678"
+            },
+            "status": "failed"
+          },
+          {
+            "id": "large-gap",
+            "inputSha256": "0109f7e5765d3a801c9cf2e8d23757233fe502caa4d6077af450d090a29b5a7a",
+            "expectedSha256": "321e991af9a9976b241796430ab7a15ea88a58aaef7bcc3671ceead7d268d207",
+            "expectedBytes": 65833,
+            "expectedDiagnostic": null,
+            "native": {
+              "exitCode": 0,
+              "signal": null,
+              "diagnostics": "",
+              "crash": null,
+              "status": "failed",
+              "bytes": 65865,
+              "sha256": "19aa7d3b3cbe2fbdfbda5453a18caad8df447a9e499b0e6b0368734b55fe2bf9"
+            },
+            "wasm": {
+              "exitCode": 0,
+              "aborted": false,
+              "crash": null,
+              "diagnostics": "",
+              "status": "passed",
+              "bytes": 65833,
+              "sha256": "321e991af9a9976b241796430ab7a15ea88a58aaef7bcc3671ceead7d268d207"
+            },
+            "status": "failed"
+          },
+          {
+            "id": "zero-offset",
+            "inputSha256": "a9cc3b7a4976639f521f4950aecc80a7c346090bf479c6360baed7168f349914",
+            "expectedSha256": null,
+            "expectedBytes": null,
+            "expectedDiagnostic": "unrepresentable MINIX relocation offset",
+            "native": {
+              "exitCode": 0,
+              "signal": null,
+              "diagnostics": "",
+              "crash": null,
+              "status": "failed",
+              "bytes": 93,
+              "sha256": "802bb5217eb88088d34d7908d9ef766c037fafbda6f2185f3e26ae7ad24d53ef"
+            },
+            "wasm": {
+              "exitCode": 0,
+              "aborted": false,
+              "crash": null,
+              "diagnostics": "",
+              "status": "failed",
+              "bytes": 61,
+              "sha256": "4c1c65d89b057c9a6804afa23f9e1b7632100a983c923900b7e7eb7d2b62694d"
+            },
+            "status": "failed"
+          },
+          {
+            "id": "odd-offset",
+            "inputSha256": "a8b6b543890751b25905287246d8579965d9d8b4d4a101feb039953c7dc06975",
+            "expectedSha256": null,
+            "expectedBytes": null,
+            "expectedDiagnostic": "unrepresentable MINIX relocation offset",
+            "native": {
+              "exitCode": 0,
+              "signal": null,
+              "diagnostics": "",
+              "crash": null,
+              "status": "failed",
+              "bytes": 93,
+              "sha256": "d216cd091cfa06adf55fc9307ccb7d157755f246780da26cfdc82f3a74fb6480"
+            },
+            "wasm": {
+              "exitCode": 0,
+              "aborted": false,
+              "crash": null,
+              "diagnostics": "",
+              "status": "failed",
+              "bytes": 61,
+              "sha256": "1483a48ff1d841d975116c844aac0538ba3587eaf40e8f83664fb8910eaef54b"
+            },
+            "status": "failed"
+          },
+          {
+            "id": "duplicate-offset",
+            "inputSha256": "d2ac03ae12f8b13b10c84943929963fc609a3f3964390d0499aa8fb2622caa90",
+            "expectedSha256": null,
+            "expectedBytes": null,
+            "expectedDiagnostic": "unrepresentable MINIX relocation offset",
+            "native": {
+              "exitCode": 0,
+              "signal": null,
+              "diagnostics": "",
+              "crash": null,
+              "status": "failed",
+              "bytes": 94,
+              "sha256": "b2fbc5f92867223ae2cae9cfa3cb7af39a2a1823df97c165f4f55a6418c732f1"
+            },
+            "wasm": {
+              "exitCode": 0,
+              "aborted": false,
+              "crash": null,
+              "diagnostics": "",
+              "status": "failed",
+              "bytes": 62,
+              "sha256": "54421deb6d4cc286ab624ea834461655f3ea74d8db822377be79416e9c1ecd71"
+            },
+            "status": "failed"
+          },
+          {
+            "id": "non-long",
+            "inputSha256": "4cc967233872ab32b912e7ecd38f1fc27b3cf3e5af006a208c49b3ec47931c21",
+            "expectedSha256": null,
+            "expectedBytes": null,
+            "expectedDiagnostic": "MINIX relocation must address a 32-bit word",
+            "native": {
+              "exitCode": 0,
+              "signal": null,
+              "diagnostics": "",
+              "crash": null,
+              "status": "failed",
+              "bytes": 93,
+              "sha256": "f849ea89d3128c3956c2a1689cbc4d1ee793df81cedd2ccacf4f9a3856b2c02b"
+            },
+            "wasm": {
+              "exitCode": 0,
+              "aborted": false,
+              "crash": null,
+              "diagnostics": "",
+              "status": "failed",
+              "bytes": 61,
+              "sha256": "4574677f15315f79fb5c9a19fd83903606bd4059ae1a3ab36d9fccb638a71ddd"
+            },
+            "status": "failed"
+          }
+        ],
+        "manifestSha256": "be510cc7d174026dbf588636f08f70695460bdcb6f018ba92a75d3d3ba19e6c3",
+        "compilerSource": {
+          "changedPaths": [],
+          "dirty": false,
+          "repository": "https://github.com/CrispStrobe/ack",
+          "revision": "3d0a9a11c7046fc6faf088076ca6d5e7fb3b608d",
+          "sourceFileCount": 8095,
+          "sourceTreeSha256": "351326b3b6fc7d8ea26900e0397354bc40d541238fb9f2a9b69dfa967d5c50f2"
+        },
+        "assets": [
+          {
+            "path": "stage-lib-ack-minix68k-cv.mjs",
+            "bytes": 64549,
+            "sha256": "93255e52e7d704330ea7d6c0f1f7fba9700b9a1a9b8b60dcbe3d84576f0171e9"
+          },
+          {
+            "path": "stage-lib-ack-minix68k-cv.wasm",
+            "bytes": 27281,
+            "sha256": "5921202a45e5dfb8cacdf960071885ce1b8e4450aef2344ab1e325f039b78679"
+          }
+        ],
+        "nativeConverterSha256": "6abea0e45a33037a4542b876cb77f760100b8a0d9d9045a6e6df00826195db89",
+        "harnessSha256": "e46bdb21020d0e493f10fad0d45ecdb1d5206731c7f3d1c2837aa87f39b894c9"
+      }
+    },
+    "before-asan-controls": {
+      "path": "tools/minix-format-probe/before-asan-controls/qualification.json",
+      "sha256": "4429f2f1fee79e5118c727c95b4d79afb7bcb668870a52bbba910c365ee2e4d1",
+      "receipt": {
+        "schemaVersion": 1,
+        "status": "failed",
+        "scope": "MINIX68k converter file format and relocation encoding",
+        "engine": {
+          "name": "node",
+          "version": "v22.16.0",
+          "platform": "linux",
+          "arch": "x64"
+        },
+        "cases": [
+          {
+            "id": "empty",
+            "inputSha256": "bbaf8c165c21e977e6f70d4e7946ad1bac655177fa5cde0acf5750ba2ee38b58",
+            "expectedSha256": "d4788fd024a637be4395b8e1dc5c925388b36c7e2f9404e9be6d8ce47e7e9678",
+            "expectedBytes": 60,
+            "expectedDiagnostic": null,
+            "native": {
+              "exitCode": 0,
+              "signal": null,
+              "diagnostics": "",
+              "crash": null,
+              "status": "failed",
+              "bytes": 92,
+              "sha256": "00750a42f99d57a76bc8e4d613207fd5b0c9e3590e9fb5cc9cb880336ac20e28"
+            },
+            "wasm": {
+              "exitCode": 0,
+              "aborted": false,
+              "crash": null,
+              "diagnostics": "",
+              "status": "passed",
+              "bytes": 60,
+              "sha256": "d4788fd024a637be4395b8e1dc5c925388b36c7e2f9404e9be6d8ce47e7e9678"
+            },
+            "status": "failed"
+          },
+          {
+            "id": "single",
+            "inputSha256": "4709042b5f7ba30e9c521b186eb65dd990392cf39b0e950264cb97eda38c73db",
+            "expectedSha256": "4574677f15315f79fb5c9a19fd83903606bd4059ae1a3ab36d9fccb638a71ddd",
+            "expectedBytes": 61,
+            "expectedDiagnostic": null,
+            "native": {
+              "exitCode": 1,
+              "signal": null,
+              "diagnostics": "=================================================================\n==46==ERROR: AddressSanitizer: heap-buffer-overflow on address 0x502000000030 at pc 0x55b74d896224 bp 0x7ffc7ccffdd0 sp 0x7ffc7ccffdc8\nWRITE of size 8 at 0x502000000030 thread T0\n    #0 0x55b74d896223 in emit_relo /workspace/scratch/372870ef0d26/tools/minix-format-probe/before.c:298\n    #1 0x55b74d896223 in main /workspace/scratch/372870ef0d26/tools/minix-format-probe/before.c:174\n    #2 0x7f19a26c2ca7  (/lib/x86_64-linux-gnu/libc.so.6+0x29ca7) (BuildId: 93f70d1a8ae34f8e63c223f1500327fbd717f871)\n    #3 0x7f19a26c2d64 in __libc_start_main (/lib/x86_64-linux-gnu/libc.so.6+0x29d64) (BuildId: 93f70d1a8ae34f8e63c223f1500327fbd717f871)\n    #4 0x55b74d8952a0 in _start (/workspace/scratch/372870ef0d26/tools/minix-format-probe/before-asan+0x22a0) (BuildId: 0185d1f65229554070faea8a22aea22e9c79c318)\n\n0x502000000034 is located 0 bytes after 4-byte region [0x502000000030,0x502000000034)\nallocated by thread T0 here:\n    #0 0x7f19a2981c57 in malloc ../../../../src/libsanitizer/asan/asan_malloc_linux.cpp:69\n    #1 0x55b74d895fcd in emit_relo /workspace/scratch/372870ef0d26/tools/minix-format-probe/before.c:252\n    #2 0x55b74d895fcd in main /workspace/scratch/372870ef0d26/tools/minix-format-probe/before.c:174\n    #3 0x7f19a26c2ca7  (/lib/x86_64-linux-gnu/libc.so.6+0x29ca7) (BuildId: 93f70d1a8ae34f8e63c223f1500327fbd717f871)\n\nSUMMARY: AddressSanitizer: heap-buffer-overflow /workspace/scratch/372870ef0d26/tools/minix-format-probe/before.c:298 in emit_relo\nShadow bytes around the buggy address:\n  0x501ffffffd80: 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00\n  0x501ffffffe00: 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00\n  0x501ffffffe80: 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00\n  0x501fffffff00: 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00\n  0x501fffffff80: 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00\n=>0x502000000000: fa fa 00 04 fa fa[04]fa fa fa fa fa fa fa fa fa\n  0x502000000080: fa fa fa fa fa fa fa fa fa fa fa fa fa fa fa fa\n  0x502000000100: fa fa fa fa fa fa fa fa fa fa fa fa fa fa fa fa\n  0x502000000180: fa fa fa fa fa fa fa fa fa fa fa fa fa fa fa fa\n  0x502000000200: fa fa fa fa fa fa fa fa fa fa fa fa fa fa fa fa\n  0x502000000280: fa fa fa fa fa fa fa fa fa fa fa fa fa fa fa fa\nShadow byte legend (one shadow byte represents 8 application bytes):\n  Addressable:           00\n  Partially addressable: 01 02 03 04 05 06 07 \n  Heap left redzone:       fa\n  Freed heap region:       fd\n  Stack left redzone:      f1\n  Stack mid redzone:       f2\n  Stack right redzone:     f3\n  Stack after return:      f5\n  Stack use after scope:   f8\n  Global redzone:          f9\n  Global init order:       f6\n  Poisoned by user:        f7\n  Container overflow:      fc\n  Array cookie:            ac\n  Intra object redzone:    bb\n  ASan internal:           fe\n  Left alloca redzone:     ca\n  Right alloca redzone:    cb\n==46==ABORTING\n",
+              "crash": null,
+              "status": "failed",
+              "bytes": 88,
+              "sha256": "056ed461d64b48e18a0c6dd9dbf56fe9b42d1407aa618500274892474fefc52d"
+            },
+            "wasm": {
+              "exitCode": 0,
+              "aborted": false,
+              "crash": null,
+              "diagnostics": "",
+              "status": "passed",
+              "bytes": 61,
+              "sha256": "4574677f15315f79fb5c9a19fd83903606bd4059ae1a3ab36d9fccb638a71ddd"
+            },
+            "status": "failed"
+          },
+          {
+            "id": "sorted-sections",
+            "inputSha256": "ffc9f6dc4f55366956c46adb1a2384c6b03dcb061cbd31869232d36ef8e0c601",
+            "expectedSha256": "64f76332a845c97613911898b43a24677283e66132cdfc99547c5423b961206e",
+            "expectedBytes": 63,
+            "expectedDiagnostic": null,
+            "native": {
+              "exitCode": 0,
+              "signal": null,
+              "diagnostics": "",
+              "crash": null,
+              "status": "failed",
+              "bytes": 95,
+              "sha256": "8682330845af0713d4cbc859c7ad486debd41df5fc03c1d8f3d07c31ddce9fdf"
+            },
+            "wasm": {
+              "exitCode": 0,
+              "aborted": false,
+              "crash": null,
+              "diagnostics": "",
+              "status": "passed",
+              "bytes": 63,
+              "sha256": "64f76332a845c97613911898b43a24677283e66132cdfc99547c5423b961206e"
+            },
+            "status": "failed"
+          },
+          {
+            "id": "filtered",
+            "inputSha256": "b41935298869581cb3c81bb7ba5538be9c4122b8ce504fc0db804d6813eed87a",
+            "expectedSha256": "d4788fd024a637be4395b8e1dc5c925388b36c7e2f9404e9be6d8ce47e7e9678",
+            "expectedBytes": 60,
+            "expectedDiagnostic": null,
+            "native": {
+              "exitCode": 0,
+              "signal": null,
+              "diagnostics": "",
+              "crash": null,
+              "status": "failed",
+              "bytes": 92,
+              "sha256": "00750a42f99d57a76bc8e4d613207fd5b0c9e3590e9fb5cc9cb880336ac20e28"
+            },
+            "wasm": {
+              "exitCode": 0,
+              "aborted": false,
+              "crash": null,
+              "diagnostics": "",
+              "status": "passed",
+              "bytes": 60,
+              "sha256": "d4788fd024a637be4395b8e1dc5c925388b36c7e2f9404e9be6d8ce47e7e9678"
+            },
+            "status": "failed"
+          },
+          {
+            "id": "large-gap",
+            "inputSha256": "0109f7e5765d3a801c9cf2e8d23757233fe502caa4d6077af450d090a29b5a7a",
+            "expectedSha256": "321e991af9a9976b241796430ab7a15ea88a58aaef7bcc3671ceead7d268d207",
+            "expectedBytes": 65833,
+            "expectedDiagnostic": null,
+            "native": {
+              "exitCode": 1,
+              "signal": null,
+              "diagnostics": "=================================================================\n==52==ERROR: AddressSanitizer: heap-buffer-overflow on address 0x502000000018 at pc 0x55bdd8de5289 bp 0x7fff85e6d1c0 sp 0x7fff85e6d1b8\nWRITE of size 1 at 0x502000000018 thread T0\n    #0 0x55bdd8de5288 in emit_relo /workspace/scratch/372870ef0d26/tools/minix-format-probe/before.c:305\n    #1 0x55bdd8de5288 in main /workspace/scratch/372870ef0d26/tools/minix-format-probe/before.c:174\n    #2 0x7f3d8549bca7  (/lib/x86_64-linux-gnu/libc.so.6+0x29ca7) (BuildId: 93f70d1a8ae34f8e63c223f1500327fbd717f871)\n    #3 0x7f3d8549bd64 in __libc_start_main (/lib/x86_64-linux-gnu/libc.so.6+0x29d64) (BuildId: 93f70d1a8ae34f8e63c223f1500327fbd717f871)\n    #4 0x55bdd8de42a0 in _start (/workspace/scratch/372870ef0d26/tools/minix-format-probe/before-asan+0x22a0) (BuildId: 0185d1f65229554070faea8a22aea22e9c79c318)\n\n0x502000000018 is located 0 bytes after 8-byte region [0x502000000010,0x502000000018)\nallocated by thread T0 here:\n    #0 0x7f3d8575ac57 in malloc ../../../../src/libsanitizer/asan/asan_malloc_linux.cpp:69\n    #1 0x55bdd8de4fcd in emit_relo /workspace/scratch/372870ef0d26/tools/minix-format-probe/before.c:252\n    #2 0x55bdd8de4fcd in main /workspace/scratch/372870ef0d26/tools/minix-format-probe/before.c:174\n    #3 0x7f3d8549bca7  (/lib/x86_64-linux-gnu/libc.so.6+0x29ca7) (BuildId: 93f70d1a8ae34f8e63c223f1500327fbd717f871)\n\nSUMMARY: AddressSanitizer: heap-buffer-overflow /workspace/scratch/372870ef0d26/tools/minix-format-probe/before.c:305 in emit_relo\nShadow bytes around the buggy address:\n  0x501ffffffd80: 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00\n  0x501ffffffe00: 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00\n  0x501ffffffe80: 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00\n  0x501fffffff00: 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00\n  0x501fffffff80: 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00\n=>0x502000000000: fa fa 00[fa]fa fa fa fa fa fa fa fa fa fa fa fa\n  0x502000000080: fa fa fa fa fa fa fa fa fa fa fa fa fa fa fa fa\n  0x502000000100: fa fa fa fa fa fa fa fa fa fa fa fa fa fa fa fa\n  0x502000000180: fa fa fa fa fa fa fa fa fa fa fa fa fa fa fa fa\n  0x502000000200: fa fa fa fa fa fa fa fa fa fa fa fa fa fa fa fa\n  0x502000000280: fa fa fa fa fa fa fa fa fa fa fa fa fa fa fa fa\nShadow byte legend (one shadow byte represents 8 application bytes):\n  Addressable:           00\n  Partially addressable: 01 02 03 04 05 06 07 \n  Heap left redzone:       fa\n  Freed heap region:       fd\n  Stack left redzone:      f1\n  Stack mid redzone:       f2\n  Stack right redzone:     f3\n  Stack after return:      f5\n  Stack use after scope:   f8\n  Global redzone:          f9\n  Global init order:       f6\n  Poisoned by user:        f7\n  Container overflow:      fc\n  Array cookie:            ac\n  Intra object redzone:    bb\n  ASan internal:           fe\n  Left alloca redzone:     ca\n  Right alloca redzone:    cb\n==52==ABORTING\n",
+              "crash": null,
+              "status": "failed",
+              "bytes": 65602,
+              "sha256": "ab80e6dc5a863d1f2025920bdbfd8f7aa02f9057f0f53310ce2401c3f8ef18e3"
+            },
+            "wasm": {
+              "exitCode": 0,
+              "aborted": false,
+              "crash": null,
+              "diagnostics": "",
+              "status": "passed",
+              "bytes": 65833,
+              "sha256": "321e991af9a9976b241796430ab7a15ea88a58aaef7bcc3671ceead7d268d207"
+            },
+            "status": "failed"
+          },
+          {
+            "id": "zero-offset",
+            "inputSha256": "a9cc3b7a4976639f521f4950aecc80a7c346090bf479c6360baed7168f349914",
+            "expectedSha256": null,
+            "expectedBytes": null,
+            "expectedDiagnostic": "unrepresentable MINIX relocation offset",
+            "native": {
+              "exitCode": 1,
+              "signal": null,
+              "diagnostics": "=================================================================\n==54==ERROR: AddressSanitizer: heap-buffer-overflow on address 0x502000000030 at pc 0x55a2dd4a0224 bp 0x7ffd7d10e970 sp 0x7ffd7d10e968\nWRITE of size 8 at 0x502000000030 thread T0\n    #0 0x55a2dd4a0223 in emit_relo /workspace/scratch/372870ef0d26/tools/minix-format-probe/before.c:298\n    #1 0x55a2dd4a0223 in main /workspace/scratch/372870ef0d26/tools/minix-format-probe/before.c:174\n    #2 0x7fa7a7decca7  (/lib/x86_64-linux-gnu/libc.so.6+0x29ca7) (BuildId: 93f70d1a8ae34f8e63c223f1500327fbd717f871)\n    #3 0x7fa7a7decd64 in __libc_start_main (/lib/x86_64-linux-gnu/libc.so.6+0x29d64) (BuildId: 93f70d1a8ae34f8e63c223f1500327fbd717f871)\n    #4 0x55a2dd49f2a0 in _start (/workspace/scratch/372870ef0d26/tools/minix-format-probe/before-asan+0x22a0) (BuildId: 0185d1f65229554070faea8a22aea22e9c79c318)\n\n0x502000000034 is located 0 bytes after 4-byte region [0x502000000030,0x502000000034)\nallocated by thread T0 here:\n    #0 0x7fa7a80abc57 in malloc ../../../../src/libsanitizer/asan/asan_malloc_linux.cpp:69\n    #1 0x55a2dd49ffcd in emit_relo /workspace/scratch/372870ef0d26/tools/minix-format-probe/before.c:252\n    #2 0x55a2dd49ffcd in main /workspace/scratch/372870ef0d26/tools/minix-format-probe/before.c:174\n    #3 0x7fa7a7decca7  (/lib/x86_64-linux-gnu/libc.so.6+0x29ca7) (BuildId: 93f70d1a8ae34f8e63c223f1500327fbd717f871)\n\nSUMMARY: AddressSanitizer: heap-buffer-overflow /workspace/scratch/372870ef0d26/tools/minix-format-probe/before.c:298 in emit_relo\nShadow bytes around the buggy address:\n  0x501ffffffd80: 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00\n  0x501ffffffe00: 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00\n  0x501ffffffe80: 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00\n  0x501fffffff00: 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00\n  0x501fffffff80: 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00\n=>0x502000000000: fa fa 00 04 fa fa[04]fa fa fa fa fa fa fa fa fa\n  0x502000000080: fa fa fa fa fa fa fa fa fa fa fa fa fa fa fa fa\n  0x502000000100: fa fa fa fa fa fa fa fa fa fa fa fa fa fa fa fa\n  0x502000000180: fa fa fa fa fa fa fa fa fa fa fa fa fa fa fa fa\n  0x502000000200: fa fa fa fa fa fa fa fa fa fa fa fa fa fa fa fa\n  0x502000000280: fa fa fa fa fa fa fa fa fa fa fa fa fa fa fa fa\nShadow byte legend (one shadow byte represents 8 application bytes):\n  Addressable:           00\n  Partially addressable: 01 02 03 04 05 06 07 \n  Heap left redzone:       fa\n  Freed heap region:       fd\n  Stack left redzone:      f1\n  Stack mid redzone:       f2\n  Stack right redzone:     f3\n  Stack after return:      f5\n  Stack use after scope:   f8\n  Global redzone:          f9\n  Global init order:       f6\n  Poisoned by user:        f7\n  Container overflow:      fc\n  Array cookie:            ac\n  Intra object redzone:    bb\n  ASan internal:           fe\n  Left alloca redzone:     ca\n  Right alloca redzone:    cb\n==54==ABORTING\n",
+              "crash": null,
+              "status": "failed",
+              "bytes": 88,
+              "sha256": "056ed461d64b48e18a0c6dd9dbf56fe9b42d1407aa618500274892474fefc52d"
+            },
+            "wasm": {
+              "exitCode": null,
+              "aborted": true,
+              "crash": {
+                "name": "RuntimeError",
+                "message": "Aborted(). Build with -sASSERTIONS for more info."
+              },
+              "diagnostics": "fatal: unrepresentable MINIX relocation offset\n\nAborted()\n",
+              "status": "passed",
+              "bytes": null,
+              "sha256": null
+            },
+            "status": "failed"
+          },
+          {
+            "id": "odd-offset",
+            "inputSha256": "a8b6b543890751b25905287246d8579965d9d8b4d4a101feb039953c7dc06975",
+            "expectedSha256": null,
+            "expectedBytes": null,
+            "expectedDiagnostic": "unrepresentable MINIX relocation offset",
+            "native": {
+              "exitCode": 1,
+              "signal": null,
+              "diagnostics": "=================================================================\n==56==ERROR: AddressSanitizer: heap-buffer-overflow on address 0x502000000030 at pc 0x558dcbf1c224 bp 0x7ffd81719f30 sp 0x7ffd81719f28\nWRITE of size 8 at 0x502000000030 thread T0\n    #0 0x558dcbf1c223 in emit_relo /workspace/scratch/372870ef0d26/tools/minix-format-probe/before.c:298\n    #1 0x558dcbf1c223 in main /workspace/scratch/372870ef0d26/tools/minix-format-probe/before.c:174\n    #2 0x7f243be7cca7  (/lib/x86_64-linux-gnu/libc.so.6+0x29ca7) (BuildId: 93f70d1a8ae34f8e63c223f1500327fbd717f871)\n    #3 0x7f243be7cd64 in __libc_start_main (/lib/x86_64-linux-gnu/libc.so.6+0x29d64) (BuildId: 93f70d1a8ae34f8e63c223f1500327fbd717f871)\n    #4 0x558dcbf1b2a0 in _start (/workspace/scratch/372870ef0d26/tools/minix-format-probe/before-asan+0x22a0) (BuildId: 0185d1f65229554070faea8a22aea22e9c79c318)\n\n0x502000000034 is located 0 bytes after 4-byte region [0x502000000030,0x502000000034)\nallocated by thread T0 here:\n    #0 0x7f243c13bc57 in malloc ../../../../src/libsanitizer/asan/asan_malloc_linux.cpp:69\n    #1 0x558dcbf1bfcd in emit_relo /workspace/scratch/372870ef0d26/tools/minix-format-probe/before.c:252\n    #2 0x558dcbf1bfcd in main /workspace/scratch/372870ef0d26/tools/minix-format-probe/before.c:174\n    #3 0x7f243be7cca7  (/lib/x86_64-linux-gnu/libc.so.6+0x29ca7) (BuildId: 93f70d1a8ae34f8e63c223f1500327fbd717f871)\n\nSUMMARY: AddressSanitizer: heap-buffer-overflow /workspace/scratch/372870ef0d26/tools/minix-format-probe/before.c:298 in emit_relo\nShadow bytes around the buggy address:\n  0x501ffffffd80: 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00\n  0x501ffffffe00: 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00\n  0x501ffffffe80: 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00\n  0x501fffffff00: 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00\n  0x501fffffff80: 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00\n=>0x502000000000: fa fa 00 04 fa fa[04]fa fa fa fa fa fa fa fa fa\n  0x502000000080: fa fa fa fa fa fa fa fa fa fa fa fa fa fa fa fa\n  0x502000000100: fa fa fa fa fa fa fa fa fa fa fa fa fa fa fa fa\n  0x502000000180: fa fa fa fa fa fa fa fa fa fa fa fa fa fa fa fa\n  0x502000000200: fa fa fa fa fa fa fa fa fa fa fa fa fa fa fa fa\n  0x502000000280: fa fa fa fa fa fa fa fa fa fa fa fa fa fa fa fa\nShadow byte legend (one shadow byte represents 8 application bytes):\n  Addressable:           00\n  Partially addressable: 01 02 03 04 05 06 07 \n  Heap left redzone:       fa\n  Freed heap region:       fd\n  Stack left redzone:      f1\n  Stack mid redzone:       f2\n  Stack right redzone:     f3\n  Stack after return:      f5\n  Stack use after scope:   f8\n  Global redzone:          f9\n  Global init order:       f6\n  Poisoned by user:        f7\n  Container overflow:      fc\n  Array cookie:            ac\n  Intra object redzone:    bb\n  ASan internal:           fe\n  Left alloca redzone:     ca\n  Right alloca redzone:    cb\n==56==ABORTING\n",
+              "crash": null,
+              "status": "failed",
+              "bytes": 88,
+              "sha256": "056ed461d64b48e18a0c6dd9dbf56fe9b42d1407aa618500274892474fefc52d"
+            },
+            "wasm": {
+              "exitCode": null,
+              "aborted": true,
+              "crash": {
+                "name": "RuntimeError",
+                "message": "Aborted(). Build with -sASSERTIONS for more info."
+              },
+              "diagnostics": "fatal: unrepresentable MINIX relocation offset\n\nAborted()\n",
+              "status": "passed",
+              "bytes": null,
+              "sha256": null
+            },
+            "status": "failed"
+          },
+          {
+            "id": "duplicate-offset",
+            "inputSha256": "d2ac03ae12f8b13b10c84943929963fc609a3f3964390d0499aa8fb2622caa90",
+            "expectedSha256": null,
+            "expectedBytes": null,
+            "expectedDiagnostic": "unrepresentable MINIX relocation offset",
+            "native": {
+              "exitCode": 0,
+              "signal": null,
+              "diagnostics": "",
+              "crash": null,
+              "status": "failed",
+              "bytes": 94,
+              "sha256": "b2fbc5f92867223ae2cae9cfa3cb7af39a2a1823df97c165f4f55a6418c732f1"
+            },
+            "wasm": {
+              "exitCode": null,
+              "aborted": true,
+              "crash": {
+                "name": "RuntimeError",
+                "message": "Aborted(). Build with -sASSERTIONS for more info."
+              },
+              "diagnostics": "fatal: unrepresentable MINIX relocation offset\n\nAborted()\n",
+              "status": "passed",
+              "bytes": null,
+              "sha256": null
+            },
+            "status": "failed"
+          },
+          {
+            "id": "non-long",
+            "inputSha256": "4cc967233872ab32b912e7ecd38f1fc27b3cf3e5af006a208c49b3ec47931c21",
+            "expectedSha256": null,
+            "expectedBytes": null,
+            "expectedDiagnostic": "MINIX relocation must address a 32-bit word",
+            "native": {
+              "exitCode": 1,
+              "signal": null,
+              "diagnostics": "=================================================================\n==60==ERROR: AddressSanitizer: heap-buffer-overflow on address 0x502000000030 at pc 0x55f0266ad224 bp 0x7ffc59ffb430 sp 0x7ffc59ffb428\nWRITE of size 8 at 0x502000000030 thread T0\n    #0 0x55f0266ad223 in emit_relo /workspace/scratch/372870ef0d26/tools/minix-format-probe/before.c:298\n    #1 0x55f0266ad223 in main /workspace/scratch/372870ef0d26/tools/minix-format-probe/before.c:174\n    #2 0x7f79495b0ca7  (/lib/x86_64-linux-gnu/libc.so.6+0x29ca7) (BuildId: 93f70d1a8ae34f8e63c223f1500327fbd717f871)\n    #3 0x7f79495b0d64 in __libc_start_main (/lib/x86_64-linux-gnu/libc.so.6+0x29d64) (BuildId: 93f70d1a8ae34f8e63c223f1500327fbd717f871)\n    #4 0x55f0266ac2a0 in _start (/workspace/scratch/372870ef0d26/tools/minix-format-probe/before-asan+0x22a0) (BuildId: 0185d1f65229554070faea8a22aea22e9c79c318)\n\n0x502000000034 is located 0 bytes after 4-byte region [0x502000000030,0x502000000034)\nallocated by thread T0 here:\n    #0 0x7f794986fc57 in malloc ../../../../src/libsanitizer/asan/asan_malloc_linux.cpp:69\n    #1 0x55f0266acfcd in emit_relo /workspace/scratch/372870ef0d26/tools/minix-format-probe/before.c:252\n    #2 0x55f0266acfcd in main /workspace/scratch/372870ef0d26/tools/minix-format-probe/before.c:174\n    #3 0x7f79495b0ca7  (/lib/x86_64-linux-gnu/libc.so.6+0x29ca7) (BuildId: 93f70d1a8ae34f8e63c223f1500327fbd717f871)\n\nSUMMARY: AddressSanitizer: heap-buffer-overflow /workspace/scratch/372870ef0d26/tools/minix-format-probe/before.c:298 in emit_relo\nShadow bytes around the buggy address:\n  0x501ffffffd80: 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00\n  0x501ffffffe00: 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00\n  0x501ffffffe80: 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00\n  0x501fffffff00: 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00\n  0x501fffffff80: 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00\n=>0x502000000000: fa fa 00 04 fa fa[04]fa fa fa fa fa fa fa fa fa\n  0x502000000080: fa fa fa fa fa fa fa fa fa fa fa fa fa fa fa fa\n  0x502000000100: fa fa fa fa fa fa fa fa fa fa fa fa fa fa fa fa\n  0x502000000180: fa fa fa fa fa fa fa fa fa fa fa fa fa fa fa fa\n  0x502000000200: fa fa fa fa fa fa fa fa fa fa fa fa fa fa fa fa\n  0x502000000280: fa fa fa fa fa fa fa fa fa fa fa fa fa fa fa fa\nShadow byte legend (one shadow byte represents 8 application bytes):\n  Addressable:           00\n  Partially addressable: 01 02 03 04 05 06 07 \n  Heap left redzone:       fa\n  Freed heap region:       fd\n  Stack left redzone:      f1\n  Stack mid redzone:       f2\n  Stack right redzone:     f3\n  Stack after return:      f5\n  Stack use after scope:   f8\n  Global redzone:          f9\n  Global init order:       f6\n  Poisoned by user:        f7\n  Container overflow:      fc\n  Array cookie:            ac\n  Intra object redzone:    bb\n  ASan internal:           fe\n  Left alloca redzone:     ca\n  Right alloca redzone:    cb\n==60==ABORTING\n",
+              "crash": null,
+              "status": "failed",
+              "bytes": 88,
+              "sha256": "056ed461d64b48e18a0c6dd9dbf56fe9b42d1407aa618500274892474fefc52d"
+            },
+            "wasm": {
+              "exitCode": null,
+              "aborted": true,
+              "crash": {
+                "name": "RuntimeError",
+                "message": "Aborted(). Build with -sASSERTIONS for more info."
+              },
+              "diagnostics": "fatal: MINIX relocation must address a 32-bit word\n\nAborted()\n",
+              "status": "passed",
+              "bytes": null,
+              "sha256": null
+            },
+            "status": "failed"
+          }
+        ],
+        "manifestSha256": "0d9a1c21ffcfac26b5a1d9e9f51a53d6eff544b03a90ade0bf4b70470f2943b0",
+        "compilerSource": {
+          "repository": "https://github.com/CrispStrobe/ack",
+          "revision": "3d0a9a11c7046fc6faf088076ca6d5e7fb3b608d",
+          "dirty": true,
+          "changedPaths": [
+            "plat/minix68k/cv/cv.c"
+          ],
+          "probeOnly": true,
+          "note": "MINIX-only local repair probe using existing 3d0a9a host-independent libraries; not a distributable compiler package",
+          "patchSourceSha256": "b5f366f8c45080b33281d366dc934b483e9bad61bca77054c5cefd9c9dd01d05"
+        },
+        "assets": [
+          {
+            "path": "stage-lib-ack-minix68k-cv.mjs",
+            "bytes": 64549,
+            "sha256": "93255e52e7d704330ea7d6c0f1f7fba9700b9a1a9b8b60dcbe3d84576f0171e9"
+          },
+          {
+            "path": "stage-lib-ack-minix68k-cv.wasm",
+            "bytes": 27685,
+            "sha256": "ee1ef53e05fad81d7f08e8fae8a3424abc1863548aaf672c1488ad237fd72587"
+          }
+        ],
+        "nativeConverterSha256": "ec9e52fb6929dea3fb1b8043141b4b779456e018e765f29d928a0bea1eda77ee",
+        "harnessSha256": "e46bdb21020d0e493f10fad0d45ecdb1d5206731c7f3d1c2837aa87f39b894c9"
+      }
+    },
+    "after-asan-controls": {
+      "path": "tools/minix-format-probe/after-asan-controls/qualification.json",
+      "sha256": "1e20975ea2b57a6992ff1c3d542333a6fb3251412d1301b68ce9141aae254bdb",
+      "receipt": {
+        "schemaVersion": 1,
+        "status": "passed",
+        "scope": "MINIX68k converter file format and relocation encoding",
+        "engine": {
+          "name": "node",
+          "version": "v22.16.0",
+          "platform": "linux",
+          "arch": "x64"
+        },
+        "cases": [
+          {
+            "id": "empty",
+            "inputSha256": "bbaf8c165c21e977e6f70d4e7946ad1bac655177fa5cde0acf5750ba2ee38b58",
+            "expectedSha256": "d4788fd024a637be4395b8e1dc5c925388b36c7e2f9404e9be6d8ce47e7e9678",
+            "expectedBytes": 60,
+            "expectedDiagnostic": null,
+            "native": {
+              "exitCode": 0,
+              "signal": null,
+              "diagnostics": "",
+              "crash": null,
+              "status": "passed",
+              "bytes": 60,
+              "sha256": "d4788fd024a637be4395b8e1dc5c925388b36c7e2f9404e9be6d8ce47e7e9678"
+            },
+            "wasm": {
+              "exitCode": 0,
+              "aborted": false,
+              "crash": null,
+              "diagnostics": "",
+              "status": "passed",
+              "bytes": 60,
+              "sha256": "d4788fd024a637be4395b8e1dc5c925388b36c7e2f9404e9be6d8ce47e7e9678"
+            },
+            "status": "passed"
+          },
+          {
+            "id": "single",
+            "inputSha256": "4709042b5f7ba30e9c521b186eb65dd990392cf39b0e950264cb97eda38c73db",
+            "expectedSha256": "4574677f15315f79fb5c9a19fd83903606bd4059ae1a3ab36d9fccb638a71ddd",
+            "expectedBytes": 61,
+            "expectedDiagnostic": null,
+            "native": {
+              "exitCode": 0,
+              "signal": null,
+              "diagnostics": "",
+              "crash": null,
+              "status": "passed",
+              "bytes": 61,
+              "sha256": "4574677f15315f79fb5c9a19fd83903606bd4059ae1a3ab36d9fccb638a71ddd"
+            },
+            "wasm": {
+              "exitCode": 0,
+              "aborted": false,
+              "crash": null,
+              "diagnostics": "",
+              "status": "passed",
+              "bytes": 61,
+              "sha256": "4574677f15315f79fb5c9a19fd83903606bd4059ae1a3ab36d9fccb638a71ddd"
+            },
+            "status": "passed"
+          },
+          {
+            "id": "sorted-sections",
+            "inputSha256": "ffc9f6dc4f55366956c46adb1a2384c6b03dcb061cbd31869232d36ef8e0c601",
+            "expectedSha256": "64f76332a845c97613911898b43a24677283e66132cdfc99547c5423b961206e",
+            "expectedBytes": 63,
+            "expectedDiagnostic": null,
+            "native": {
+              "exitCode": 0,
+              "signal": null,
+              "diagnostics": "",
+              "crash": null,
+              "status": "passed",
+              "bytes": 63,
+              "sha256": "64f76332a845c97613911898b43a24677283e66132cdfc99547c5423b961206e"
+            },
+            "wasm": {
+              "exitCode": 0,
+              "aborted": false,
+              "crash": null,
+              "diagnostics": "",
+              "status": "passed",
+              "bytes": 63,
+              "sha256": "64f76332a845c97613911898b43a24677283e66132cdfc99547c5423b961206e"
+            },
+            "status": "passed"
+          },
+          {
+            "id": "filtered",
+            "inputSha256": "b41935298869581cb3c81bb7ba5538be9c4122b8ce504fc0db804d6813eed87a",
+            "expectedSha256": "d4788fd024a637be4395b8e1dc5c925388b36c7e2f9404e9be6d8ce47e7e9678",
+            "expectedBytes": 60,
+            "expectedDiagnostic": null,
+            "native": {
+              "exitCode": 0,
+              "signal": null,
+              "diagnostics": "",
+              "crash": null,
+              "status": "passed",
+              "bytes": 60,
+              "sha256": "d4788fd024a637be4395b8e1dc5c925388b36c7e2f9404e9be6d8ce47e7e9678"
+            },
+            "wasm": {
+              "exitCode": 0,
+              "aborted": false,
+              "crash": null,
+              "diagnostics": "",
+              "status": "passed",
+              "bytes": 60,
+              "sha256": "d4788fd024a637be4395b8e1dc5c925388b36c7e2f9404e9be6d8ce47e7e9678"
+            },
+            "status": "passed"
+          },
+          {
+            "id": "large-gap",
+            "inputSha256": "0109f7e5765d3a801c9cf2e8d23757233fe502caa4d6077af450d090a29b5a7a",
+            "expectedSha256": "321e991af9a9976b241796430ab7a15ea88a58aaef7bcc3671ceead7d268d207",
+            "expectedBytes": 65833,
+            "expectedDiagnostic": null,
+            "native": {
+              "exitCode": 0,
+              "signal": null,
+              "diagnostics": "",
+              "crash": null,
+              "status": "passed",
+              "bytes": 65833,
+              "sha256": "321e991af9a9976b241796430ab7a15ea88a58aaef7bcc3671ceead7d268d207"
+            },
+            "wasm": {
+              "exitCode": 0,
+              "aborted": false,
+              "crash": null,
+              "diagnostics": "",
+              "status": "passed",
+              "bytes": 65833,
+              "sha256": "321e991af9a9976b241796430ab7a15ea88a58aaef7bcc3671ceead7d268d207"
+            },
+            "status": "passed"
+          },
+          {
+            "id": "zero-offset",
+            "inputSha256": "a9cc3b7a4976639f521f4950aecc80a7c346090bf479c6360baed7168f349914",
+            "expectedSha256": null,
+            "expectedBytes": null,
+            "expectedDiagnostic": "unrepresentable MINIX relocation offset",
+            "native": {
+              "exitCode": null,
+              "signal": "SIGABRT",
+              "diagnostics": "fatal: unrepresentable MINIX relocation offset\n\n",
+              "crash": null,
+              "status": "passed",
+              "bytes": 56,
+              "sha256": "5e1808732812b435df220f1aef66135c1688054c7ea5b1072eb0118ebd4739a0"
+            },
+            "wasm": {
+              "exitCode": null,
+              "aborted": true,
+              "crash": {
+                "name": "RuntimeError",
+                "message": "Aborted(). Build with -sASSERTIONS for more info."
+              },
+              "diagnostics": "fatal: unrepresentable MINIX relocation offset\n\nAborted()\n",
+              "status": "passed",
+              "bytes": null,
+              "sha256": null
+            },
+            "status": "passed"
+          },
+          {
+            "id": "odd-offset",
+            "inputSha256": "a8b6b543890751b25905287246d8579965d9d8b4d4a101feb039953c7dc06975",
+            "expectedSha256": null,
+            "expectedBytes": null,
+            "expectedDiagnostic": "unrepresentable MINIX relocation offset",
+            "native": {
+              "exitCode": null,
+              "signal": "SIGABRT",
+              "diagnostics": "fatal: unrepresentable MINIX relocation offset\n\n",
+              "crash": null,
+              "status": "passed",
+              "bytes": 56,
+              "sha256": "5e1808732812b435df220f1aef66135c1688054c7ea5b1072eb0118ebd4739a0"
+            },
+            "wasm": {
+              "exitCode": null,
+              "aborted": true,
+              "crash": {
+                "name": "RuntimeError",
+                "message": "Aborted(). Build with -sASSERTIONS for more info."
+              },
+              "diagnostics": "fatal: unrepresentable MINIX relocation offset\n\nAborted()\n",
+              "status": "passed",
+              "bytes": null,
+              "sha256": null
+            },
+            "status": "passed"
+          },
+          {
+            "id": "duplicate-offset",
+            "inputSha256": "d2ac03ae12f8b13b10c84943929963fc609a3f3964390d0499aa8fb2622caa90",
+            "expectedSha256": null,
+            "expectedBytes": null,
+            "expectedDiagnostic": "unrepresentable MINIX relocation offset",
+            "native": {
+              "exitCode": null,
+              "signal": "SIGABRT",
+              "diagnostics": "fatal: unrepresentable MINIX relocation offset\n\n",
+              "crash": null,
+              "status": "passed",
+              "bytes": 60,
+              "sha256": "21c291ec166c19cfdecbbe6c20fe5b3dd59f77b01926f0ed2ec6c72cad922206"
+            },
+            "wasm": {
+              "exitCode": null,
+              "aborted": true,
+              "crash": {
+                "name": "RuntimeError",
+                "message": "Aborted(). Build with -sASSERTIONS for more info."
+              },
+              "diagnostics": "fatal: unrepresentable MINIX relocation offset\n\nAborted()\n",
+              "status": "passed",
+              "bytes": null,
+              "sha256": null
+            },
+            "status": "passed"
+          },
+          {
+            "id": "non-long",
+            "inputSha256": "4cc967233872ab32b912e7ecd38f1fc27b3cf3e5af006a208c49b3ec47931c21",
+            "expectedSha256": null,
+            "expectedBytes": null,
+            "expectedDiagnostic": "MINIX relocation must address a 32-bit word",
+            "native": {
+              "exitCode": null,
+              "signal": "SIGABRT",
+              "diagnostics": "fatal: MINIX relocation must address a 32-bit word\n\n",
+              "crash": null,
+              "status": "passed",
+              "bytes": 56,
+              "sha256": "5e1808732812b435df220f1aef66135c1688054c7ea5b1072eb0118ebd4739a0"
+            },
+            "wasm": {
+              "exitCode": null,
+              "aborted": true,
+              "crash": {
+                "name": "RuntimeError",
+                "message": "Aborted(). Build with -sASSERTIONS for more info."
+              },
+              "diagnostics": "fatal: MINIX relocation must address a 32-bit word\n\nAborted()\n",
+              "status": "passed",
+              "bytes": null,
+              "sha256": null
+            },
+            "status": "passed"
+          }
+        ],
+        "manifestSha256": "0d9a1c21ffcfac26b5a1d9e9f51a53d6eff544b03a90ade0bf4b70470f2943b0",
+        "compilerSource": {
+          "repository": "https://github.com/CrispStrobe/ack",
+          "revision": "3d0a9a11c7046fc6faf088076ca6d5e7fb3b608d",
+          "dirty": true,
+          "changedPaths": [
+            "plat/minix68k/cv/cv.c"
+          ],
+          "probeOnly": true,
+          "note": "MINIX-only local repair probe using existing 3d0a9a host-independent libraries; not a distributable compiler package",
+          "patchSourceSha256": "b5f366f8c45080b33281d366dc934b483e9bad61bca77054c5cefd9c9dd01d05"
+        },
+        "assets": [
+          {
+            "path": "stage-lib-ack-minix68k-cv.mjs",
+            "bytes": 64549,
+            "sha256": "93255e52e7d704330ea7d6c0f1f7fba9700b9a1a9b8b60dcbe3d84576f0171e9"
+          },
+          {
+            "path": "stage-lib-ack-minix68k-cv.wasm",
+            "bytes": 27685,
+            "sha256": "ee1ef53e05fad81d7f08e8fae8a3424abc1863548aaf672c1488ad237fd72587"
+          }
+        ],
+        "nativeConverterSha256": "1ec1f08108163eac1542c85ac4954eb93606b34746f45ab30331e005be40c72d",
+        "harnessSha256": "e46bdb21020d0e493f10fad0d45ecdb1d5206731c7f3d1c2837aa87f39b894c9"
+      }
+    },
+    "after-final-controls": {
+      "path": "tools/minix-format-probe/after-final-controls/qualification.json",
+      "sha256": "cdf18c13e23e7ab606da81965a13cb898cdddf0fc43fd5d848ee7564a5aab634",
+      "receipt": {
+        "schemaVersion": 1,
+        "status": "passed",
+        "scope": "MINIX68k converter file format and relocation encoding",
+        "engine": {
+          "name": "node",
+          "version": "v22.16.0",
+          "platform": "linux",
+          "arch": "x64"
+        },
+        "cases": [
+          {
+            "id": "empty",
+            "inputSha256": "bbaf8c165c21e977e6f70d4e7946ad1bac655177fa5cde0acf5750ba2ee38b58",
+            "expectedSha256": "d4788fd024a637be4395b8e1dc5c925388b36c7e2f9404e9be6d8ce47e7e9678",
+            "expectedBytes": 60,
+            "expectedDiagnostic": null,
+            "native": {
+              "exitCode": 0,
+              "signal": null,
+              "diagnostics": "",
+              "crash": null,
+              "status": "passed",
+              "bytes": 60,
+              "sha256": "d4788fd024a637be4395b8e1dc5c925388b36c7e2f9404e9be6d8ce47e7e9678"
+            },
+            "wasm": {
+              "exitCode": 0,
+              "aborted": false,
+              "crash": null,
+              "diagnostics": "",
+              "status": "passed",
+              "bytes": 60,
+              "sha256": "d4788fd024a637be4395b8e1dc5c925388b36c7e2f9404e9be6d8ce47e7e9678"
+            },
+            "status": "passed"
+          },
+          {
+            "id": "single",
+            "inputSha256": "4709042b5f7ba30e9c521b186eb65dd990392cf39b0e950264cb97eda38c73db",
+            "expectedSha256": "4574677f15315f79fb5c9a19fd83903606bd4059ae1a3ab36d9fccb638a71ddd",
+            "expectedBytes": 61,
+            "expectedDiagnostic": null,
+            "native": {
+              "exitCode": 0,
+              "signal": null,
+              "diagnostics": "",
+              "crash": null,
+              "status": "passed",
+              "bytes": 61,
+              "sha256": "4574677f15315f79fb5c9a19fd83903606bd4059ae1a3ab36d9fccb638a71ddd"
+            },
+            "wasm": {
+              "exitCode": 0,
+              "aborted": false,
+              "crash": null,
+              "diagnostics": "",
+              "status": "passed",
+              "bytes": 61,
+              "sha256": "4574677f15315f79fb5c9a19fd83903606bd4059ae1a3ab36d9fccb638a71ddd"
+            },
+            "status": "passed"
+          },
+          {
+            "id": "sorted-sections",
+            "inputSha256": "ffc9f6dc4f55366956c46adb1a2384c6b03dcb061cbd31869232d36ef8e0c601",
+            "expectedSha256": "64f76332a845c97613911898b43a24677283e66132cdfc99547c5423b961206e",
+            "expectedBytes": 63,
+            "expectedDiagnostic": null,
+            "native": {
+              "exitCode": 0,
+              "signal": null,
+              "diagnostics": "",
+              "crash": null,
+              "status": "passed",
+              "bytes": 63,
+              "sha256": "64f76332a845c97613911898b43a24677283e66132cdfc99547c5423b961206e"
+            },
+            "wasm": {
+              "exitCode": 0,
+              "aborted": false,
+              "crash": null,
+              "diagnostics": "",
+              "status": "passed",
+              "bytes": 63,
+              "sha256": "64f76332a845c97613911898b43a24677283e66132cdfc99547c5423b961206e"
+            },
+            "status": "passed"
+          },
+          {
+            "id": "filtered",
+            "inputSha256": "b41935298869581cb3c81bb7ba5538be9c4122b8ce504fc0db804d6813eed87a",
+            "expectedSha256": "d4788fd024a637be4395b8e1dc5c925388b36c7e2f9404e9be6d8ce47e7e9678",
+            "expectedBytes": 60,
+            "expectedDiagnostic": null,
+            "native": {
+              "exitCode": 0,
+              "signal": null,
+              "diagnostics": "",
+              "crash": null,
+              "status": "passed",
+              "bytes": 60,
+              "sha256": "d4788fd024a637be4395b8e1dc5c925388b36c7e2f9404e9be6d8ce47e7e9678"
+            },
+            "wasm": {
+              "exitCode": 0,
+              "aborted": false,
+              "crash": null,
+              "diagnostics": "",
+              "status": "passed",
+              "bytes": 60,
+              "sha256": "d4788fd024a637be4395b8e1dc5c925388b36c7e2f9404e9be6d8ce47e7e9678"
+            },
+            "status": "passed"
+          },
+          {
+            "id": "large-gap",
+            "inputSha256": "0109f7e5765d3a801c9cf2e8d23757233fe502caa4d6077af450d090a29b5a7a",
+            "expectedSha256": "321e991af9a9976b241796430ab7a15ea88a58aaef7bcc3671ceead7d268d207",
+            "expectedBytes": 65833,
+            "expectedDiagnostic": null,
+            "native": {
+              "exitCode": 0,
+              "signal": null,
+              "diagnostics": "",
+              "crash": null,
+              "status": "passed",
+              "bytes": 65833,
+              "sha256": "321e991af9a9976b241796430ab7a15ea88a58aaef7bcc3671ceead7d268d207"
+            },
+            "wasm": {
+              "exitCode": 0,
+              "aborted": false,
+              "crash": null,
+              "diagnostics": "",
+              "status": "passed",
+              "bytes": 65833,
+              "sha256": "321e991af9a9976b241796430ab7a15ea88a58aaef7bcc3671ceead7d268d207"
+            },
+            "status": "passed"
+          },
+          {
+            "id": "zero-offset",
+            "inputSha256": "a9cc3b7a4976639f521f4950aecc80a7c346090bf479c6360baed7168f349914",
+            "expectedSha256": null,
+            "expectedBytes": null,
+            "expectedDiagnostic": "unrepresentable MINIX relocation offset",
+            "native": {
+              "exitCode": null,
+              "signal": "SIGABRT",
+              "diagnostics": "fatal: unrepresentable MINIX relocation offset\n\n",
+              "crash": null,
+              "status": "passed",
+              "bytes": 56,
+              "sha256": "5e1808732812b435df220f1aef66135c1688054c7ea5b1072eb0118ebd4739a0"
+            },
+            "wasm": {
+              "exitCode": null,
+              "aborted": true,
+              "crash": {
+                "name": "RuntimeError",
+                "message": "Aborted(). Build with -sASSERTIONS for more info."
+              },
+              "diagnostics": "fatal: unrepresentable MINIX relocation offset\n\nAborted()\n",
+              "status": "passed",
+              "bytes": null,
+              "sha256": null
+            },
+            "status": "passed"
+          },
+          {
+            "id": "odd-offset",
+            "inputSha256": "a8b6b543890751b25905287246d8579965d9d8b4d4a101feb039953c7dc06975",
+            "expectedSha256": null,
+            "expectedBytes": null,
+            "expectedDiagnostic": "unrepresentable MINIX relocation offset",
+            "native": {
+              "exitCode": null,
+              "signal": "SIGABRT",
+              "diagnostics": "fatal: unrepresentable MINIX relocation offset\n\n",
+              "crash": null,
+              "status": "passed",
+              "bytes": 56,
+              "sha256": "5e1808732812b435df220f1aef66135c1688054c7ea5b1072eb0118ebd4739a0"
+            },
+            "wasm": {
+              "exitCode": null,
+              "aborted": true,
+              "crash": {
+                "name": "RuntimeError",
+                "message": "Aborted(). Build with -sASSERTIONS for more info."
+              },
+              "diagnostics": "fatal: unrepresentable MINIX relocation offset\n\nAborted()\n",
+              "status": "passed",
+              "bytes": null,
+              "sha256": null
+            },
+            "status": "passed"
+          },
+          {
+            "id": "duplicate-offset",
+            "inputSha256": "d2ac03ae12f8b13b10c84943929963fc609a3f3964390d0499aa8fb2622caa90",
+            "expectedSha256": null,
+            "expectedBytes": null,
+            "expectedDiagnostic": "unrepresentable MINIX relocation offset",
+            "native": {
+              "exitCode": null,
+              "signal": "SIGABRT",
+              "diagnostics": "fatal: unrepresentable MINIX relocation offset\n\n",
+              "crash": null,
+              "status": "passed",
+              "bytes": 60,
+              "sha256": "21c291ec166c19cfdecbbe6c20fe5b3dd59f77b01926f0ed2ec6c72cad922206"
+            },
+            "wasm": {
+              "exitCode": null,
+              "aborted": true,
+              "crash": {
+                "name": "RuntimeError",
+                "message": "Aborted(). Build with -sASSERTIONS for more info."
+              },
+              "diagnostics": "fatal: unrepresentable MINIX relocation offset\n\nAborted()\n",
+              "status": "passed",
+              "bytes": null,
+              "sha256": null
+            },
+            "status": "passed"
+          },
+          {
+            "id": "non-long",
+            "inputSha256": "4cc967233872ab32b912e7ecd38f1fc27b3cf3e5af006a208c49b3ec47931c21",
+            "expectedSha256": null,
+            "expectedBytes": null,
+            "expectedDiagnostic": "MINIX relocation must address a 32-bit word",
+            "native": {
+              "exitCode": null,
+              "signal": "SIGABRT",
+              "diagnostics": "fatal: MINIX relocation must address a 32-bit word\n\n",
+              "crash": null,
+              "status": "passed",
+              "bytes": 56,
+              "sha256": "5e1808732812b435df220f1aef66135c1688054c7ea5b1072eb0118ebd4739a0"
+            },
+            "wasm": {
+              "exitCode": null,
+              "aborted": true,
+              "crash": {
+                "name": "RuntimeError",
+                "message": "Aborted(). Build with -sASSERTIONS for more info."
+              },
+              "diagnostics": "fatal: MINIX relocation must address a 32-bit word\n\nAborted()\n",
+              "status": "passed",
+              "bytes": null,
+              "sha256": null
+            },
+            "status": "passed"
+          }
+        ],
+        "manifestSha256": "0d9a1c21ffcfac26b5a1d9e9f51a53d6eff544b03a90ade0bf4b70470f2943b0",
+        "compilerSource": {
+          "repository": "https://github.com/CrispStrobe/ack",
+          "revision": "3d0a9a11c7046fc6faf088076ca6d5e7fb3b608d",
+          "dirty": true,
+          "changedPaths": [
+            "plat/minix68k/cv/cv.c"
+          ],
+          "probeOnly": true,
+          "note": "MINIX-only local repair probe using existing 3d0a9a host-independent libraries; not a distributable compiler package",
+          "patchSourceSha256": "b5f366f8c45080b33281d366dc934b483e9bad61bca77054c5cefd9c9dd01d05"
+        },
+        "assets": [
+          {
+            "path": "stage-lib-ack-minix68k-cv.mjs",
+            "bytes": 64549,
+            "sha256": "93255e52e7d704330ea7d6c0f1f7fba9700b9a1a9b8b60dcbe3d84576f0171e9"
+          },
+          {
+            "path": "stage-lib-ack-minix68k-cv.wasm",
+            "bytes": 27685,
+            "sha256": "ee1ef53e05fad81d7f08e8fae8a3424abc1863548aaf672c1488ad237fd72587"
+          }
+        ],
+        "nativeConverterSha256": "0df8a14219cda5f70c93d572971e78b531bd37c812ea3ae25ba8f1d790cd0ff9",
+        "harnessSha256": "2bba92b953c5a03f9ceea23e17f70b16b774e24c0a000a491a2403161c56682f"
+      }
+    }
+  },
+  "minixBuild": {
+    "path": "tools/minix-format-probe/build-receipt.json",
+    "sha256": "a090d41a7b598c9b0b3e2b77f1864bb5e456f78641dcac35e695c28171c6b2e8",
+    "receipt": {
+      "commands": [
+        [
+          "cc",
+          "-g",
+          "-O1",
+          "-fno-omit-frame-pointer",
+          "-DNORETURN=_Noreturn",
+          "-DUNREACHABLE_CODE=__builtin_unreachable()",
+          "-I/workspace/scratch/372870ef0d26/ack/.obj/wasm/native/h/+h_hdr",
+          "-I/workspace/scratch/372870ef0d26/ack/.obj/wasm/native/modules/src/data/+data_hdr",
+          "-I/workspace/scratch/372870ef0d26/ack/.obj/wasm/native/modules/src/object/+object_hdr",
+          "-o",
+          "/workspace/scratch/372870ef0d26/tools/minix-format-probe/after",
+          "/workspace/scratch/372870ef0d26/tools/minix-format-probe/after.c",
+          "-Wl,--start-group",
+          "/workspace/scratch/372870ef0d26/ack/.obj/wasm/native/modules/src/data/+data_lib/data.a",
+          "/workspace/scratch/372870ef0d26/ack/.obj/wasm/native/modules/src/object/+object_lib/object.a",
+          "-Wl,--end-group"
+        ],
+        [
+          "cc",
+          "-g",
+          "-O1",
+          "-fno-omit-frame-pointer",
+          "-fsanitize=address",
+          "-DNORETURN=_Noreturn",
+          "-DUNREACHABLE_CODE=__builtin_unreachable()",
+          "-I/workspace/scratch/372870ef0d26/ack/.obj/wasm/native/h/+h_hdr",
+          "-I/workspace/scratch/372870ef0d26/ack/.obj/wasm/native/modules/src/data/+data_hdr",
+          "-I/workspace/scratch/372870ef0d26/ack/.obj/wasm/native/modules/src/object/+object_hdr",
+          "-o",
+          "/workspace/scratch/372870ef0d26/tools/minix-format-probe/after-asan",
+          "/workspace/scratch/372870ef0d26/tools/minix-format-probe/after.c",
+          "-Wl,--start-group",
+          "/workspace/scratch/372870ef0d26/ack/.obj/wasm/native/modules/src/data/+data_lib/data.a",
+          "/workspace/scratch/372870ef0d26/ack/.obj/wasm/native/modules/src/object/+object_lib/object.a",
+          "-Wl,--end-group"
+        ],
+        [
+          "cc",
+          "-g",
+          "-O1",
+          "-fno-omit-frame-pointer",
+          "-fsanitize=address",
+          "-DNORETURN=_Noreturn",
+          "-DUNREACHABLE_CODE=__builtin_unreachable()",
+          "-I/workspace/scratch/372870ef0d26/ack/.obj/wasm/native/h/+h_hdr",
+          "-I/workspace/scratch/372870ef0d26/ack/.obj/wasm/native/modules/src/data/+data_hdr",
+          "-I/workspace/scratch/372870ef0d26/ack/.obj/wasm/native/modules/src/object/+object_hdr",
+          "-o",
+          "/workspace/scratch/372870ef0d26/tools/minix-format-probe/before-asan",
+          "/workspace/scratch/372870ef0d26/tools/minix-format-probe/before.c",
+          "-Wl,--start-group",
+          "/workspace/scratch/372870ef0d26/ack/.obj/wasm/native/modules/src/data/+data_lib/data.a",
+          "/workspace/scratch/372870ef0d26/ack/.obj/wasm/native/modules/src/object/+object_lib/object.a",
+          "-Wl,--end-group"
+        ],
+        [
+          "emcc",
+          "-g0",
+          "-O2",
+          "-DNORETURN=_Noreturn",
+          "-DUNREACHABLE_CODE=__builtin_unreachable()",
+          "-I/workspace/scratch/372870ef0d26/ack/.obj/wasm/native/h/+h_hdr",
+          "-I/workspace/scratch/372870ef0d26/ack/.obj/wasm/native/modules/src/data/+data_hdr",
+          "-I/workspace/scratch/372870ef0d26/ack/.obj/wasm/native/modules/src/object/+object_hdr",
+          "-o",
+          "/workspace/scratch/372870ef0d26/tools/minix-format-probe/package/stage-lib-ack-minix68k-cv.mjs",
+          "/workspace/scratch/372870ef0d26/tools/minix-format-probe/after.c",
+          "-Wl,--start-group",
+          "/workspace/scratch/372870ef0d26/ack/.obj/wasm/objects/modules/src/data/+data_lib/data.a",
+          "/workspace/scratch/372870ef0d26/ack/.obj/wasm/objects/modules/src/object/+object_lib/object.a",
+          "-Wl,--end-group",
+          "-O2",
+          "-g0",
+          "-sMODULARIZE=1",
+          "-sEXPORT_ES6=1",
+          "-sWASM_ASYNC_COMPILATION=0",
+          "-sENVIRONMENT=web,worker",
+          "-sEXIT_RUNTIME=1",
+          "-sINVOKE_RUN=0",
+          "-sALLOW_MEMORY_GROWTH=1",
+          "-sINITIAL_MEMORY=16777216",
+          "-sMAXIMUM_MEMORY=134217728",
+          "-sSTACK_SIZE=4194304",
+          "-sEXPORTED_RUNTIME_METHODS=FS,PROXYFS,callMain,ENV",
+          "-lproxyfs.js"
+        ]
+      ],
+      "inputs": {
+        "/workspace/scratch/372870ef0d26/tools/minix-format-probe/before.c": "658541e07580a5a8abd42f355f13a84f83e7141a3ca32016f7a2b6710bbd4d0e",
+        "/workspace/scratch/372870ef0d26/tools/minix-format-probe/after.c": "b5f366f8c45080b33281d366dc934b483e9bad61bca77054c5cefd9c9dd01d05",
+        "/workspace/scratch/372870ef0d26/ack/.obj/wasm/native/modules/src/data/+data_lib/data.a": "83be6853ad0e4c39e76f992f55c994995f35b2462ccef82ebf78ac42e7e6a488",
+        "/workspace/scratch/372870ef0d26/ack/.obj/wasm/native/modules/src/object/+object_lib/object.a": "bc7ef82633e422d926c344c06f0d7ea4cd0dd468972b61df495c8140bae08a78",
+        "/workspace/scratch/372870ef0d26/ack/.obj/wasm/objects/modules/src/data/+data_lib/data.a": "46d90a8ff1b5d02442356792f9008bf945e33ca5c4a79ed433555a74ae150bca",
+        "/workspace/scratch/372870ef0d26/ack/.obj/wasm/objects/modules/src/object/+object_lib/object.a": "bf81d8e844a3f6f7de0dfe4688dc3d963382e87bee6bc19d9b93eb0abfea14ed"
+      },
+      "note": "MINIX-only local repair probe using existing 3d0a9a host-independent libraries; not a distributable compiler package"
+    }
+  },
+  "boundary": "The original full matrix is failed. Patched compiler/converter probes use individually rebuilt tools, including an explicitly marked dirty Wasm probe package. The final clean source-bound rebuild, full matrix and all required remote CI remain mandatory. Earlier ASan receipts retain their original harness identities; the final MINIX harness additionally isolates native fatal-side effects in each output directory."
+}

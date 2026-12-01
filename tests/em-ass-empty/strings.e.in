@@ -1,0 +1,19 @@
+ mes 2,@WORD@,@WORD@
+ exa con_bytes
+con_bytes
+ con 'A','','B',0U1
+ exa con_alias
+con_alias
+ con ''
+ exa con_value
+con_value
+ con '',1234,''
+ exa rom_bytes
+rom_bytes
+ rom 'C','','D',0U1
+ exa rom_alias
+rom_alias
+ rom ''
+ exa rom_value
+rom_value
+ rom '',3456,''

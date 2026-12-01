@@ -16,7 +16,7 @@ ssize_t write(int fd, const void* buffer, size_t count)
 	const char* p = buffer;
 	size_t i;
 
-	if ((fd < 0) || (fd > 2))
+	if (!_sys_validfd(fd))
 	{
 		errno = EBADF;
 		return -1;

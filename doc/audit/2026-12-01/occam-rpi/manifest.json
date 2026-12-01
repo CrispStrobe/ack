@@ -1,0 +1,24 @@
+{
+  "host": {
+    "file": "host.json.gz",
+    "sha256": "c26fbcd5bb94ce3146d82f1b6f33a7f7153e966180fbb0fede476003f5a1bc06",
+    "uncompressedSha256": "8efa260abb366cf57c0c02e045a00d960b2228187dfdd45233e5874e99eb9292",
+    "status": "passed",
+    "cases": 5,
+    "passed": 5,
+    "scope": "Host UART byte traces and unavailable-clock rejection; no VideoCore CPU or hardware execution"
+  },
+  "links": {
+    "file": "links.json.gz",
+    "sha256": "2d287dd8a0bcc73d67c33be4971c190c2fd1d03775e5b608551464d25cf1d3ff",
+    "uncompressedSha256": "28ebfd294f069edbc686f4d47ece09956d2a9115e056ce96355cc697c77a6753",
+    "status": "passed",
+    "cases": 28,
+    "passed": 28,
+    "scope": "Compile/link qualification only; no target OS or physical hardware execution"
+  },
+  "linksLog": {
+    "file": "links.log",
+    "sha256": "a9152cb243c0476849f78116eee1d28c4728fc220aef872a9eba50e5fdee3087"
+  }
+}

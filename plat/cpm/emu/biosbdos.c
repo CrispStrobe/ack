@@ -216,6 +216,9 @@ static void bdos_consoleio(void)
 		bios_const();
 		if (get_a() == 0xff)
 			bios_getchar();
+		/* BDOS returns byte results in both A and L. The ACK call_bdos
+		 * wrapper returns HL, just as for functions 1 and 11. */
+		set_result(get_a());
 	}
 	else
 		bdos_putchar();

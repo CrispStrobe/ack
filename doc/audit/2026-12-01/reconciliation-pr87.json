@@ -1,0 +1,17 @@
+{
+  "schemaVersion": 1,
+  "previousMain": "ab3ae95e541a84e4b5baf10270fd01663e75989d",
+  "main": "173ae31b81929fd42b9bb3051ab92b97dbe1346e",
+  "pr": 87,
+  "prHead": "15c361aad0725e71d812618eb77b227909c7ac49",
+  "changedPaths": [
+    "README.md",
+    "doc/README.md"
+  ],
+  "resolution": {
+    "README.md": "Retain the new browser-compiler and external service/debug integration overview with the current canonical pipeline, six-language i51/Z80 profiles and strict positive qualification. Preserve historical PR81 measurements in their revision-bound report rather than restating them as final results.",
+    "doc/README.md": "The existing 8051/Z80 compatibility API entry already links the same guide and describes the canonical adapter."
+  },
+  "compilerRuntimePayloadChanges": false,
+  "ancestry": "The next Git checkpoint retains this exact main commit as an additional parent; no unrelated code was discarded."
+}

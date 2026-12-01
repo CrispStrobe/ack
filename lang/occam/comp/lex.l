@@ -1,9 +1,11 @@
+%option noyywrap
 %{
 /* $Id$ */
 /*
  * (c) copyright 1987 by the Vrije Universiteit, Amsterdam, The Netherlands.
  * See the copyright notice in the ACK home directory, in the file "Copyright".
  */
+#include "frontend.h"
 # include <ctype.h>
 # include "token.h"
 # include "Lpars.h"
@@ -15,7 +17,7 @@
 # define TABSTOP(ind)	(((ind)+TAB)&(~(TAB-1)))
 # endif
 
-char *malloc(), *strcpy();
+
 
 struct token token;
 int ind=0;		/* Indentation level of current line */
@@ -27,7 +29,7 @@ int lineno = 1;
 
 %%
 '((\*[^\n])|([^'\n*]))*'	{
-	if ((token.t_lval=char_constant(yytext+1))== -1L) 
+	if ((token.t_lval=char_constant(yytext+1))== -1L)
 		report("%s not a character constant", yytext);
 
 	return CHAR_CONST;
@@ -39,7 +41,7 @@ int lineno = 1;
 	return CHAR_CONST;
 }
 \"((\*[^\n])|([^"\n*]))*\"	{
-	char *string();
+
 
 	token.t_sval=string(yytext);
 
@@ -47,7 +49,7 @@ int lineno = 1;
 }
 \"[^"\n]*\"?			{
 	report("missing \".");
-	token.t_sval="";
+	token.t_sval=calloc(1, 1);
 
 	return STRING;
 }
@@ -56,25 +58,26 @@ int lineno = 1;
 	tab=0;
 }
 #[A-Fa-f0-9]+			{
-	long hex_number();
+
 
 	token.t_lval=hex_number(yytext+1);
+	token.t_min_magnitude=0;
 
 	return NUMBER;
 }
 [0-9]+				{
-	long number();
+
 
 	token.t_lval=number(yytext);
 
 	return NUMBER;
 }
 [A-Za-z][A-Za-z0-9.]*		{
-	register key;
+	register int key;
 
 	if ((key=keyword(yytext))==IDENTIFIER)
 		token.t_sval=strcpy(malloc(yyleng+1), yytext);
-	
+
 	return key;
 }
 \n[ \f\t]*/"--"			{/* Line with only a comment, don't set tab */
@@ -111,63 +114,64 @@ int lineno = 1;
 		"bad character seen (", yytext[0]&0377);
 }
 %%
-char *string(s) char *s;
+char * string(char *s)
 {
-	register c;
-	register char *p= s;
-	char *str= s;
-	
-	str++; p++;
+	register int c;
+	char *result = malloc(strlen(s) + 1);
+	char *p = result + 1;
+	char *str = s + 1;
+	if (result == NULL) fatal("out of memory");
 	while (*str != '"') {
 		if ((c=character(&str)) != -1)
 			*p++= c;
-		else
-			return "";
+		else {
+			result[0] = 0;
+			return result;
+		}
 	}
-
+	if (p - result - 1 > 255) {
+		report("string literal exceeds 255 characters");
+		p = result + 1;
+	}
 	*p=0;
-	*s=p-(s+1);
-	return s;
+	*result=p-(result+1);
+	return result;
 }
 
-long number(s) register char *s;
+long number(char *s)
 {
-	static char max_str[]="2147483647";
-	int  maxlen=sizeof max_str-1;
-	long atol();
-	long num;
-
-	while (*s=='0') { /* skip leading nulls */
-		*s++;
-		yyleng--;
+	uint32_t num=0;
+	int overflow=0;
+	while (*s) {
+		unsigned int digit=*s++-'0';
+		if (num > UINT32_C(2147483648)/10
+		    || (num == UINT32_C(2147483648)/10 && digit > 8))
+			overflow=1;
+		num=num*10+digit;
 	}
-
-	if (*s==0)
-		num=0L;
-	else {
-		if ((yyleng>maxlen) || (yyleng==maxlen && strcmp(s, max_str)>0))
-			warning("integer constant overflow.");
-
-		num=atol(s);
-	}
-
-	return num;
+	token.t_min_magnitude=!overflow && num==UINT32_C(2147483648);
+	if (overflow) report("decimal integer literal out of 32-bit range");
+	return ocm_integer(num);
 }
-		
-long hex_number(s) register char *s;
-{
-	long number=0L;
 
-	while (*s)
+long hex_number(char *s)
+{
+	uint32_t number=0;
+	int overflow=0;
+
+	while (*s) {
+		if (number > UINT32_MAX/16) overflow=1;
 		number=(number<<4)+hextoint(*s++);
+	}
+	if (overflow) report("hexadecimal integer literal out of 32-bit range");
 
-	return number;
+	return ocm_integer(number);
 }
 
-int hextoint(c) register c;
+int hextoint(int c)
 {
-	register val;
-	
+	register int val;
+
 	if (islower(c))
 		val=(c-'a')+10;
 	else
@@ -175,14 +179,14 @@ int hextoint(c) register c;
 		val=(c-'A')+10;
 	else
 		val=c-'0';
-	
+
 	return val;
 }
 
-int character(S) register char **S;
+int character(char **S)
 {
 	register char *s= *S;
-	register c, cc;
+	register int c, cc;
 
 	if ((c= *s++)=='*') {
 		switch (c= *s++) {
@@ -212,23 +216,23 @@ int character(S) register char **S;
 		}
 	} else
 		cc=c;
-	
+
 	*S=s;
 	return cc;
 }
-	
-int char_constant(s) char *s;
+
+int char_constant(char *s)
 {
-	register cc;
+	register int cc;
 
 	cc=character(&s);
 
 	return (*s=='\'' && cc!= -1) ? cc : -1;
 }
 
-int indentation(s) register char *s;
+int indentation(char *s)
 {
-	register in=0, c;
+	register int in=0, c;
 
 	while (c= *s++) {
 		if (c=='\t')
@@ -239,11 +243,11 @@ int indentation(s) register char *s;
 		else
 			in++;
 	}
-	
+
 	return in;
 }
 
-int tabulated(oind, ind) register oind, ind;
+int tabulated(int oind, int ind)
 {
 	if (tab>0 && ind>oind+tab)
 		warning("process' indentation too large (changed to %d tab%s)",
@@ -254,15 +258,15 @@ int tabulated(oind, ind) register oind, ind;
 int rep_tk=0;
 struct token rep_token;
 
-void repeat_token(tk)
+void repeat_token(int tk)
 {
 	rep_tk=tk;
 	rep_token=token;
 }
 
-scanner()
+int scanner(void)
 {
-	register tk;
+	register int tk;
 
 	if (rep_tk>0) {
 		tk=rep_tk;;
@@ -273,7 +277,7 @@ scanner()
 		return yylex();
 }
 
-char *tokenname(tk, inst) register tk, inst;
+char * tokenname(int tk, int inst)
 {
 	if (tk<0400) {
 		static char c[7];
@@ -285,9 +289,9 @@ char *tokenname(tk, inst) register tk, inst;
 		return c;
 	} else {
 		switch (tk) {
-			char *keyname();
+
 			char fake_id[1+sizeof(int)*3+1];
-			static fake_cnt=0;
+			static int fake_cnt=0;
 		default:
 			return keyname(tk);
 		case IDENTIFIER:
@@ -301,6 +305,7 @@ char *tokenname(tk, inst) register tk, inst;
 		case NUMBER:
 		case CHAR_CONST:
 			token.t_lval=0L;
+			token.t_min_magnitude=0;
 			return "NUMBER";
 		case STRING:
 			if (inst) {
@@ -319,7 +324,7 @@ char *tokenname(tk, inst) register tk, inst;
 				":=", "<=", ">=", "<>", "<<", ">>", "/\\",
 				"\\/", "><", "\\"
 			};
-			register i;
+			register int i;
 			static char qopc[5];
 
 			for (i=0; op[i]!=tk; i++) ;
@@ -330,7 +335,7 @@ char *tokenname(tk, inst) register tk, inst;
 	}
 }
 
-set_line_file(l) register char *l;
+void set_line_file(char *l)
 {
 	register char *file;
 

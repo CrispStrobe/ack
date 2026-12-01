@@ -1,0 +1,22 @@
+{
+  "baselineSourceRevision": "86b67febf8b8ddd8009277a3351525ef8e2a252b",
+  "fixedSourceRevision": "986fd698de557dbfe56a28bd7c5f61f2f76656ba",
+  "stageScope": "Baseline staging copied from root frozen 86b67feb; fixed run replaces only lib/ack/linux386/ncg with the stage built from 986fd698d. All other staged tools and libraries are unchanged.",
+  "baselineTableSha256": "48f3c6f6481639015469e1e2e39e9ac084679e0514e3c092fedbaf6ff43721ab",
+  "fixedTableSha256": "dcc6ddda378dd56319e4bdeefe371585526d5b4293474e12a8a38d7b8ed77f13",
+  "note": "The baseline receipt was generated after editing the table; its sources field describes the test-generator checkout, while baselineSourceRevision and baselineTableSha256 here identify the actual baseline NCG inputs. The stage binary hashes distinguish both compilers.",
+  "receipts": [
+    {
+      "name": "baseline",
+      "file": "baseline.json.gz",
+      "sha256": "a2987410a07bddb4c91eec58c0cebb28b4d5a06ac3b2eeca1bdf93a54ea37afd",
+      "uncompressedSha256": "07185320a5e1980da8870691052a929f192d731ca08848a3067d6c400d938aa5"
+    },
+    {
+      "name": "fixed",
+      "file": "fixed.json.gz",
+      "sha256": "3bd61825f90d1f7334136f03b6dcc49fe09a6ee1538b564f547a5ec40958a903",
+      "uncompressedSha256": "c41a0e7a95753e150cb3269228319c861102a4e3aad564c89891207bb505de38"
+    }
+  ]
+}

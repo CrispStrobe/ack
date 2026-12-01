@@ -29,6 +29,20 @@ void pass_add_prologue_epilogue(void)
         }
     }
 
+    if (current_proc->save_all_registers)
+    {
+        const struct burm_register_data* brd = burm_register_data;
+
+        /* Stack-copy coroutines restore one dangerous routine's frame through
+         * another one's epilogue. Every such frame needs the same register
+         * layout, including registers only used by its caller. Rebuild the
+         * list in declaration order instead of retaining use-dependent order.
+         * Platforms select the nonvolatile entries they must preserve. */
+        current_proc->usedregs.count = 0;
+        while (brd->id)
+            array_append(&current_proc->usedregs, new_hreg(brd++));
+    }
+
 	platform_calculate_offsets();
 
 	array_insert(&current_proc->entry->hops, platform_prologue(), 0);

@@ -1,0 +1,10 @@
+.PR POINT .PR
+.BEGIN
+  .LOC .INT A := 0, B := 0;
+  .LOC .REAL X := 0.0;
+  READ((A, X));
+  GET(STAND IN, B);
+  PRINT(("read:", WHOLE(A, 0), ":", FIXED(X, 0, 2), NEWLINE));
+  WRITE(("write:", WHOLE(B, 0), NEWLINE));
+  PUT(STAND OUT, ("put:", WHOLE(A + B, 0), NEWLINE))
+.END

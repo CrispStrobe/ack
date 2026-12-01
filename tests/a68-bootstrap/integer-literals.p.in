@@ -1,0 +1,34 @@
+{$d+}
+program literals(output);
+const bottom = -32768;
+var high, low, small, checks: integer;
+    wide: long;
+begin
+  checks := 0;
+  high := @WORD_MAX@;
+  low := -high - 1;
+  if high div 10 = @MAX_TENS@ then checks := checks + 1;
+  if high mod 10 = @MAX_UNITS@ then checks := checks + 1;
+  if low + high = -1 then checks := checks + 1;
+  if low div 2 = @MIN_HALF@ then checks := checks + 1;
+  if low mod 3 = 1 then checks := checks + 1;
+  wide := 32768;
+  if wide div 256 = 128 then checks := checks + 1;
+  if wide - 32767 = 1 then checks := checks + 1;
+  wide := 65536;
+  if wide div 256 = 256 then checks := checks + 1;
+  if wide mod 255 = 1 then checks := checks + 1;
+  wide := 2147483647;
+  if wide div 65536 = 32767 then checks := checks + 1;
+  if wide mod 65536 = 65535 then checks := checks + 1;
+  wide := -2147483647 - 1;
+  if wide div 65536 = -32768 then checks := checks + 1;
+  if wide mod 65535 = 32767 then checks := checks + 1;
+  if wide + 2147483647 = -1 then checks := checks + 1;
+  small := -32768;
+  if small + 32767 = -1 then checks := checks + 1;
+  small := bottom;
+  if small + 32767 = -1 then checks := checks + 1;
+  if checks = @CHECKS@ then writeln('CPEM integer literals passed')
+  else writeln('CPEM integer literals rejected expectation')
+end.

@@ -11,20 +11,27 @@
  */
 /*	OCCAM		*/
 {
-    #include <stdlib.h>
+    #include "frontend.h"
+#include <stdlib.h>
     #include "token.h"
+    #include "Lpars.h"
     #include "symtab.h"
     #include "expr.h"
     #include "code.h"
     #include "sizes.h"
+    #include "occam-em.h"
     #include <system.h>
     #include <em.h>
 
     #define MAXERRORS 10 /* Maximum number of insert/delete errors */
 
-    static void nonconst(), nonpositive(), rep_cleanup(), check_assoc();
-    void init_builtins();
-    char* strcpy();
+    static void nonconst(char *siz), nonpositive(char *siz);
+    static void rep_cleanup(struct expr *e1, struct expr *e2);
+    static void check_assoc(int prev_op, int op);
+    static void do_option(char *text);
+    static int txt2int(char **text);
+    void init_builtins(void);
+
 
     extern int lineno, LLsymb;
     union type_info info, none;
@@ -83,10 +90,10 @@ primitive
     | SKIP
     ;
 
-guard(*F;)
+guard(int *F;)
     {
         struct expr *e1, *e2;
-        register full_guard = 0;
+        register int full_guard = 0;
         int T = 0;
         static char EXPECT_INP[] = "input process expected as guard";
     }
@@ -139,12 +146,12 @@ guard(*F;)
     | SKIP
     ;
 
-guarded_process(*END;)
+guarded_process(int *END;)
     {
         struct symbol* v;
         struct expr *e1, *e2;
         struct replicator to_test;
-        register line, oind;
+        register int line, oind;
         int F = 0;
     }
     : guard(&F)
@@ -174,12 +181,12 @@ guarded_process(*END;)
     ]
     ;
 
-conditional(*END;)
+conditional(int *END;)
     {
         struct symbol* v;
         struct expr *e1, *e2;
         struct replicator to_test;
-        register line, oind;
+        register int line, oind;
         int T = 0, F = 0;
     }
     : val_expr(&e1)
@@ -241,7 +248,7 @@ construct
         struct symbol* v;
         struct expr *e1, *e2;
         struct replicator to_test;
-        register line, oind;
+        register int line, oind;
         int BEGIN = 0, END = 0, NONZERO;
     }
     : SEQ
@@ -368,10 +375,10 @@ construct
         }
     ;
 
-subscript(*byte; register struct expr** e;)
+subscript(int *byte; register struct expr** e;)
     {
         struct expr* e1;
-        register slice = 0, err = 0;
+        register int slice = 0, err = 0;
     }
     : '['
         { *byte = 0; }
@@ -409,7 +416,7 @@ subscript(*byte; register struct expr** e;)
 
 chan
     {
-        register type, arr_siz = 1;
+        register int type, arr_siz = 1;
         register char* name;
         struct expr* e;
     }
@@ -443,7 +450,7 @@ chan
 
 var
     {
-        register type, byte = 0, arr_siz = 1;
+        register int type, byte = 0, arr_siz = 1;
         register char* name;
         struct expr* e;
     }
@@ -495,10 +502,10 @@ const_def
         }
     ;
 
-form_parm(struct par_list*** aapars; register* g_type;)
+form_parm(struct par_list*** aapars; register int* g_type;)
     {
         register char* name;
-        register type = *g_type;
+        register int type = *g_type;
     }
     : [
         VAR
@@ -559,7 +566,7 @@ proc_declaration
         struct par_list* pars = nil;
         register struct symbol* proc;
         int OVER = 0;
-        register old_min_offset;
+        register int old_min_offset;
     }
     : PROC IDENTIFIER
         {
@@ -587,31 +594,35 @@ proc_declaration
 vector_constant(struct expr** e;)
     {
         struct table *pt = nil, **apt = &pt;
-        register Tlen = 0;
+        register int Tlen = 0;
     }
     : table(e)
     | STRING
         {
             register char* ps = token.t_sval;
-            register len;
+            register int len;
 
             Tlen += len = (*ps++ & 0377);
             while (--len >= 0)
                 table_add(&apt, (long)*ps++);
+            free(token.t_sval);
         }
     [
         %while (1)
         STRING
             {
                 register char* ps = token.t_sval;
-                register len;
+                register int len;
 
                 Tlen += len = (*ps++ & 0377);
                 while (--len >= 0)
                     table_add(&apt, (long)*ps++);
+                free(token.t_sval);
             }
     ]*
         {
+            if (Tlen > 255)
+                report("combined string literal exceeds 255 characters");
             apt = &pt;
             table_add(&apt, (long)Tlen);
             *e = new_table(E_BTAB, pt);
@@ -623,7 +634,7 @@ item(struct expr** e;)
         struct expr* e1;
         register struct symbol* var;
         struct par_list* pars = nil;
-        register line, oind;
+        register int line, oind;
         int byte, err = 0, subs_call = 0;
         struct expr_list *elp = nil, **aelp = &elp;
     }
@@ -685,7 +696,7 @@ item(struct expr** e;)
             {
                 if (pars != nil)
                     report("no actual parameters");
-                *e = new_call(*e, (char*)nil);
+                *e = new_call(*e, nil);
             }
         }
     | vector_constant(e)
@@ -699,7 +710,7 @@ statement(struct expr** e;)
     {
         struct expr* e1;
         struct expr_list *elp = nil, **aelp = &elp;
-        register out;
+        register int out;
     }
     : item(e)
     [
@@ -742,7 +753,7 @@ table(struct expr** e;)
     {
         struct table *pt = nil, **apt = &pt;
         struct expr* e1;
-        register type;
+        register int type;
     }
     : TABLE '['
         { type = E_TABLE; }
@@ -807,7 +818,7 @@ shift_op
     | RS
     ;
 
-monadic_op(*op;)
+monadic_op(int *op;)
     : '-'
         { *op = '~'; }
     | NOT
@@ -825,7 +836,10 @@ operator
 element(struct expr** e;)
     : %default
     NUMBER
-        { *e = new_const(token.t_lval); }
+        {
+            *e = new_const(token.t_lval);
+            if (token.t_min_magnitude) (*e)->type |= T_MIN_LITERAL;
+        }
     | statement(e)
     | TRUE
         { *e = new_const(-1L); }
@@ -860,7 +874,7 @@ expression(struct expr** e;)
     ]*
     | monadic_op(&op)
     element(&e1)
-        { *e = new_node(op, e1, (char*)nil, 0); }
+        { *e = new_node(op, e1, nil, 0); }
     ;
 
 val_expr(struct expr** e;)
@@ -873,8 +887,7 @@ val_expr(struct expr** e;)
 {
     int err = 0;
 
-    main(argc, argv) register argc;
-    register char** argv;
+    int main(int argc, char **argv)
     {
         while (argc > 1 && argv[1][0] == '-')
         {
@@ -882,6 +895,13 @@ val_expr(struct expr** e;)
             argc--;
             argv++;
         }
+        if (argc > 2)
+            fatal("too many input names");
+        if (argc == 2)
+            set_file(argv[1]);
+        if ((wz != 2 && wz != 4) || (pz != 2 && pz != 4)
+            || pz < wz || vz != 4)
+            fatal("unsupported Occam word/pointer/long sizes");
 
         leader();
         occam();
@@ -890,7 +910,7 @@ val_expr(struct expr** e;)
         exit(err);
     }
 
-    do_option(text) char* text;
+    static void do_option(char *text)
     {
         extern int Lflag;
 
@@ -902,6 +922,15 @@ val_expr(struct expr** e;)
 
             case 'L': /* no fil/lin */
                 Lflag++;
+                break;
+            case 'F': /* number of runtime file channels in this target profile */
+                file_count=txt2int(&text);
+                if (*text || file_count < 3 || file_count > 20)
+                    fatal("-F needs a file channel count from 3 to 20");
+                break;
+            case 'R': /* installation prefix for emitted file names only */
+                if (!*text) fatal("-R needs an installation directory");
+                file_prefix=text;
                 break;
             case 'V': /* set object sizes and alignment requirements	*/
             {
@@ -934,7 +963,7 @@ val_expr(struct expr** e;)
         }
     }
 
-    int txt2int(tp) char** tp;
+    static int txt2int(char **tp)
     {
         /*	the integer pointed to by *tp is read, while increasing
          *tp; the resulting value is yielded.
@@ -943,15 +972,18 @@ val_expr(struct expr** e;)
 
         while (ch = **tp, ch >= '0' && ch <= '9')
         {
+            if (val > 8)
+                fatal("invalid target size");
             val = val * 10 + ch - '0';
             (*tp)++;
         }
         return val;
     }
 
-    LLmessage(tk) register tk;
+    void LLmessage(int tk)
     {
-        static errors = 0;
+        static int errors = 0;
+        err = 1;
 
         if (tk > 0)
         {
@@ -973,24 +1005,24 @@ val_expr(struct expr** e;)
         }
     }
 
-    static void nonconst(siz) char* siz;
+    static void nonconst(char *siz)
     {
         report("%s should be a constant", siz);
     }
 
-    static void nonpositive(siz) char* siz;
+    static void nonpositive(char *siz)
     {
         report("%s must be positive", siz);
     }
 
-    static void rep_cleanup(e1, e2) struct expr *e1, *e2;
+    static void rep_cleanup(struct expr *e1, struct expr *e2)
     {
         destroy(e1);
         destroy(e2);
         sym_up();
     }
 
-    static void check_assoc(prev_op, op) register prev_op, op;
+    static void check_assoc(int prev_op, int op)
     {
         switch (op)
         {

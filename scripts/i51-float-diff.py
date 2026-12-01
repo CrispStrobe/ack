@@ -12,9 +12,13 @@ become zero; any NaN matches any NaN.
 
     i51-float-diff.py --staging <ack prefix> --emu8051-run <runner>
                       [--plat stc12 --part 0] [--count 300] [--seed 1]
+                      [--optimize 0|1] [--output <fresh directory>]
                       [--sdcc sdcc]     also run SDCC's build of the program
 """
 import argparse
+from contextlib import nullcontext
+import hashlib
+import json
 import os
 import shutil
 import struct
@@ -23,6 +27,8 @@ import sys
 import tempfile
 from fractions import Fraction
 from pathlib import Path
+
+from brickwright_provenance import staged_inventory
 
 SPECIAL = [0x00000000, 0x80000000, 0x7F800000, 0xFF800000, 0x3F800000, 0xBF800000,
            0x7F7FFFFF, 0xFF7FFFFF, 0x00800000, 0x80800000, 0x7FC00000, 0x4B800000,
@@ -55,6 +61,9 @@ static uint32_t gen(void)
 		case 1:
 		case 2:
 			e = 1 + (k >> 20) %% 254;
+			break;
+		case 3:
+			e = 0; /* random positive and negative subnormal operands */
 			break;
 		default:
 			e = 120 + ((k >> 20) & 15);
@@ -120,7 +129,8 @@ class Gen:
         sel = (k >> 8) & 7
         if sel == 0:
             return SPECIAL[(k >> 16) & 15]
-        e = 1 + (k >> 20) % 254 if sel in (1, 2) else 120 + ((k >> 20) & 15)
+        e = (0 if sel == 3 else 1 + (k >> 20) % 254
+             if sel in (1, 2) else 120 + ((k >> 20) & 15))
         return (r & 0x807FFFFF) | (e << 23)
 
 
@@ -296,12 +306,6 @@ def check(out, count, seed, who):
     return n, bad
 
 
-def run(runner, part, image, cycles):
-    r = subprocess.run([str(runner), "-p", part, "-n", str(cycles), str(image)],
-                       stdin=subprocess.DEVNULL, capture_output=True, timeout=1800)
-    return r.stdout
-
-
 def main():
     root = Path(__file__).resolve().parents[1]
     p = argparse.ArgumentParser(description=__doc__,
@@ -313,48 +317,137 @@ def main():
     p.add_argument("--count", type=int, default=300)
     p.add_argument("--seed", type=int, default=1)
     p.add_argument("--cycles", type=int, default=2_000_000_000)
+    p.add_argument("--optimize", type=int, choices=(0, 1), default=1)
+    p.add_argument("--output", type=Path,
+                   help="retain generated source, images, UART bytes, diagnostics and source-bound qualification.json")
     p.add_argument("--sdcc", help="also build with SDCC -mmcs51 and check that")
     args = p.parse_args()
+    if not 1 <= args.count <= 65535:
+        p.error("--count must be from 1 to 65535 (the target loop uses a 16-bit unsigned counter)")
+    if args.cycles < 1:
+        p.error("--cycles must be positive")
     staging = args.staging.resolve()
     runner = args.emu8051_run.resolve()
+    if args.output:
+        args.output = args.output.resolve()
+        if args.output.exists():
+            p.error("use a fresh --output directory")
+        if args.output.is_relative_to(staging):
+            p.error("--output must be outside the compiler installation")
+        args.output.mkdir(parents=True)
     env = dict(os.environ, ACKDIR=str(staging))
     lib = root / "tests/plat/lib"
-    seed = args.seed or 1
+    seed = (args.seed & MASK) or 1
     src = PROGRAM % {"special": ", ".join(f"0x{u:08X}UL" for u in SPECIAL),
                      "seed": seed, "count": args.count}
-    failed = False
-    with tempfile.TemporaryDirectory() as tmp:
+    sha = lambda path: hashlib.sha256(path.read_bytes()).hexdigest()
+    inputs = [Path(__file__).resolve(), lib / "test.c", lib / "test.h",
+              root / "mach/i51/be/be.c", root / "mach/i51/be/ra.h",
+              root / "mach/i51/libem/float.s", root / "lang/cem/libcc.ansi/headers/float.h",
+              root / "plat" / args.plat / "descr", root / "plat" / args.plat / "include/ack/plat.h"]
+    if args.sdcc:
+        inputs += [root / "scripts/i51-sweep" / name for name in ("shim.c", "test.h", "unistd.h")]
+    inventory = staged_inventory(staging)
+    identities = {str(path.relative_to(root)): sha(path) for path in inputs}
+    report = {"schemaVersion": 1, "status": "running",
+              "scope": "Native ACK binary32 arithmetic and documented deviations against an exact Fraction oracle; no hosted compiler or general float conformance claim",
+              "sourceRevision": subprocess.check_output(
+                  ["git", "rev-parse", "HEAD"], cwd=root, text=True).strip(),
+              "sourceSha256": identities, "staging": inventory,
+              "runnerSha256": sha(runner), "target": args.plat, "part": args.part,
+              "optimization": args.optimize, "operandPairs": args.count,
+              "seed": seed, "cycleBudget": args.cycles, "commands": []}
+    failed = True
+    temporary = nullcontext(args.output) if args.output else tempfile.TemporaryDirectory()
+    with temporary as tmp:
         tmp = Path(tmp)
         (tmp / "fdiff.c").write_text(src)
-        subprocess.run([str(staging / "bin/ack"), f"-m{args.plat}", "-O", "-o", "fdiff.ihx",
-                        "fdiff.c", str(lib / "test.c"), f"-I{lib}"],
-                       cwd=tmp, env=env, check=True)
-        out = run(runner, args.part, tmp / "fdiff.ihx", args.cycles)
-        if b"@@FINISHED" not in out:
-            print("ACK: did not finish")
-            failed = True
-        n, bad = check(out, args.count, seed, "ACK")
-        for b in bad[:30]:
-            print(b)
-        print(f"ACK: {n - len(bad)}/{n} results as IEEE-754 binary32 "
-              f"({args.count} operand pairs, seed {seed})")
-        failed |= bool(bad)
-        if args.sdcc:
-            shim = root / "scripts/i51-sweep"
-            flags = ["-mmcs51", "--model-large", "--std-c99", f"-I{shim}"]
-            for cmd in ([args.sdcc, *flags, "-c", "fdiff.c", "-o", "t.rel"],
+        report["generatedSourceSha256"] = sha(tmp / "fdiff.c")
+
+        def save():
+            (tmp / "qualification.json").write_text(json.dumps(report, indent=2) + "\n")
+
+        def execute(label, command, timeout, command_env=None):
+            row = {"label": label, "command": [str(arg) for arg in command]}
+            report["commands"].append(row)
+            save()
+            try:
+                result = subprocess.run(command, cwd=tmp, env=command_env,
+                                        stdin=subprocess.DEVNULL, capture_output=True, timeout=timeout)
+                stdout, stderr = result.stdout, result.stderr
+                row.update(exitCode=result.returncode, timedOut=False)
+            except subprocess.TimeoutExpired as error:
+                stdout, stderr = error.stdout or b"", error.stderr or b""
+                row.update(exitCode=None, timedOut=True)
+                raise
+            finally:
+                if "stdout" in locals():
+                    for stream, data in (("stdout", stdout), ("stderr", stderr)):
+                        name = label + "." + stream + ".bin"
+                        (tmp / name).write_bytes(data)
+                        row[stream] = {"file": name, "bytes": len(data),
+                                       "sha256": hashlib.sha256(data).hexdigest()}
+                save()
+            return result
+
+        save()
+        try:
+            compiled = execute("ack.compile", [str(staging / "bin/ack"), f"-m{args.plat}",
+                f"-O{args.optimize}", "-o", "fdiff.ihx", "fdiff.c", str(lib / "test.c"), f"-I{lib}"],
+                60, env)
+            if compiled.returncode:
+                raise RuntimeError("ACK compilation failed; see retained compiler diagnostics")
+            report["artifact"] = {"file": "fdiff.ihx", "sha256": sha(tmp / "fdiff.ihx")}
+            execution = execute("ack.run", [str(runner), "-p", args.part, "-n", str(args.cycles),
+                                             str(tmp / "fdiff.ihx")], 1800)
+            out = execution.stdout
+            valid = (execution.returncode == 0 and not execution.stderr
+                     and len(out) == args.count * RECORD + len(b"@@FINISHED\n\0")
+                     and out.endswith(b"@@FINISHED\n\0"))
+            if not valid:
+                print("ACK: invalid execution status, diagnostics or final marker/status byte")
+            n, bad = check(out, args.count, seed, "ACK")
+            report["comparison"] = {"resultsCounted": n, "mismatches": bad,
+                                    "validTermination": valid}
+            for b in bad[:30]:
+                print(b)
+            print(f"ACK: {max(0, n - len(bad))}/{n} results as IEEE-754 binary32 "
+                  f"({args.count} operand pairs, seed {seed})")
+            failed = not valid or bool(bad)
+            if args.sdcc:
+                shim = root / "scripts/i51-sweep"
+                flags = ["-mmcs51", "--model-large", "--std-c99", f"-I{shim}"]
+                for index, cmd in enumerate((
+                        [args.sdcc, *flags, "-c", "fdiff.c", "-o", "t.rel"],
                         [args.sdcc, *flags, "-DENTRY=sweep_main", "-c", str(shim / "shim.c"),
                          "-o", "shim.rel"],
                         [args.sdcc, *flags, "--xram-size", "1024", "--code-size", "61440",
-                         "-o", "t.ihx", "shim.rel", "t.rel"]):
-                if "fdiff.c" in cmd:
-                    cmd.insert(1, "-Dmain=sweep_main")
-                subprocess.run(cmd, cwd=tmp, check=True, capture_output=True)
-            out = run(runner, args.part, tmp / "t.ihx", args.cycles)
-            n, bad = check(out, args.count, seed, "SDCC")
-            for b in bad[:10]:
-                print(b)
-            print(f"SDCC (reference only): {n - len(bad)}/{n} results as IEEE-754 binary32")
+                         "-o", "t.ihx", "shim.rel", "t.rel"])):
+                    if "fdiff.c" in cmd:
+                        cmd.insert(1, "-Dmain=sweep_main")
+                    if execute("sdcc.compile" + str(index), cmd, 60).returncode:
+                        raise RuntimeError("requested SDCC reference compilation failed")
+                execution = execute("sdcc.run", [str(runner), "-p", args.part, "-n", str(args.cycles),
+                                                  str(tmp / "t.ihx")], 1800)
+                n, bad = check(execution.stdout, args.count, seed, "SDCC")
+                report["sdccReference"] = {"resultsCounted": n, "mismatches": bad,
+                                           "affectsACKQualification": False}
+                for b in bad[:10]:
+                    print(b)
+                print(f"SDCC (reference only): {n - len(bad)}/{n} results as IEEE-754 binary32")
+            report["status"] = "failed" if failed else "passed"
+        except BaseException as error:
+            report["status"] = "failed"
+            report["error"] = repr(error)
+            raise
+        finally:
+            report["sourceUnchanged"] = all(sha(root / path) == digest for path, digest in identities.items())
+            report["stagingUnchanged"] = staged_inventory(staging) == inventory
+            report["runnerUnchanged"] = sha(runner) == report["runnerSha256"]
+            if not all(report[name] for name in ("sourceUnchanged", "stagingUnchanged", "runnerUnchanged")):
+                report["status"] = "failed"
+                failed = True
+            save()
     return 1 if failed else 0
 
 

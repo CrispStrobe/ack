@@ -1,0 +1,72 @@
+{
+  "schemaVersion": 1,
+  "source": {
+    "changedPaths": [],
+    "dirty": false,
+    "repository": "https://github.com/CrispStrobe/ack",
+    "revision": "0a96a620e672061d4626ae38399950951fcfcb1d",
+    "sourceFileCount": 9001,
+    "sourceTreeSha256": "f3e1c2ac987140951309b2e93512c70c9ce3c7ede74faf76b8f0f363c9e1032f"
+  },
+  "manifestSha256": "d30979cb45a9b59d199f24458efe472f614cb1b88b8002a224536eaeb89105ca",
+  "scope": "Preserved failures and a diagnostic against unchanged inputs. These records do not claim the repaired embedding gate has passed.",
+  "records": [
+    {
+      "path": "firefox-original-failure.json.gz",
+      "sourcePath": ".obj/wasm/final/embedding/firefox/qualification.json",
+      "bytes": 9528,
+      "sha256": "f36125b6f8cca8c93e219637b57132e433a77d8b19e28c4cd6e14cbec86cb076",
+      "decodedBytes": 45828,
+      "decodedSha256": "feda50bf99f205355ce3360c502fa69c188997bf9bb5184a735ffd864d81c303",
+      "status": "failed"
+    },
+    {
+      "path": "webkit-original-failure.json.gz",
+      "sourcePath": ".obj/wasm/final/embedding/webkit/qualification.json",
+      "bytes": 9827,
+      "sha256": "35cd2ca742ac5d2aec3cd95d01e1bd13a21830167e54c309d2fd5064b953ac71",
+      "decodedBytes": 56308,
+      "decodedSha256": "3c6f9ee75ab2b24e5b04aa3069b9d628f7dc088f3bddc04e023cf03cf3f1ddc2",
+      "status": "failed"
+    },
+    {
+      "path": "webkit-diagnostic-qualification.json.gz",
+      "sourcePath": ".obj/wasm/final/diagnostics/embedding-webkit-expect30/qualification.json",
+      "bytes": 9747,
+      "sha256": "5be574fe5e16cf5e94c8a55e511d47b153c754172cfa3405316fe3fc758b5ae5",
+      "decodedBytes": 57882,
+      "decodedSha256": "61bbdebd05daaab8ec802a63915a5e56df5263fe030f45b81927c53f2c796bb2",
+      "status": "failed"
+    },
+    {
+      "path": "webkit-diagnostic-receipt.json",
+      "sourcePath": "/workspace/scratch/cd2c9258c073/ack/.obj/wasm/final/diagnostics/embedding-webkit-expect30/diagnostic-receipt.json",
+      "bytes": 4555,
+      "sha256": "b122fd3a80d56e729063844b5997026f006b37b9543621f606f0ce084f2e3729"
+    },
+    {
+      "path": "webkit-observed-page.png",
+      "sourcePath": "/workspace/scratch/cd2c9258c073/ack/.obj/wasm/final/diagnostics/embedding-webkit-expect30/observed-page-0.png",
+      "bytes": 146492,
+      "sha256": "ee536a9b3936eb435e672b244887132320a6860fa4d936cc9aecf32b427b699b"
+    },
+    {
+      "path": "repair-scope.json",
+      "sourcePath": "/workspace/scratch/cd2c9258c073/ack-embedding-repair/.obj/embedding-repair/syntax-and-scope.json",
+      "bytes": 647,
+      "sha256": "b3adc3b5d1512c20d6571ccff6fde26d0f13ece37b1a648ed020d7639a5e9c8c"
+    },
+    {
+      "path": "cpm-control-summary-repair.json",
+      "sourcePath": "/workspace/scratch/cd2c9258c073/ack/.obj/wasm/final/diagnostics/cpm-control-summary/qualification.json",
+      "bytes": 1271,
+      "sha256": "8be73d403d68a8660a46ec77a84867b9b068d38cba80f7e6538239cf01184aed"
+    },
+    {
+      "path": "webkit-diagnostic.py",
+      "sourcePath": "/workspace/scratch/cd2c9258c073/ack/.obj/embedding-webkit-diagnostic.py",
+      "bytes": 3469,
+      "sha256": "a74bae214a4c87cf1011886515f827978ae196d5541c9a68be69a6514bbeff6f"
+    }
+  ]
+}

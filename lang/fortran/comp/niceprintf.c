@@ -24,6 +24,7 @@ this software.
 #include "defs.h"
 #include "names.h"
 #include "output.h"
+#include <stdarg.h>
 
 #define TOO_LONG_INDENT (2 * tab_size)
 #define MAX_INDENT 44
@@ -68,23 +69,37 @@ write_indent(fp, use_indent, extra_indent, start, end)
 } /* write_indent */
 
 
-/*VARARGS2*/
-int margin_printf (fp, a, b, c, d, e, f, g)
-FILE *fp;
-char *a;
-long b, c, d, e, f, g;
+static int ind_vprintf(int, FILE *, const char *, va_list);
+
+int margin_printf(FILE *fp, const char *format, ...)
 {
-    ind_printf (0, fp, a, b, c, d, e, f, g);
+    int result;
+    va_list arguments;
+    va_start(arguments, format);
+    result = ind_vprintf(0, fp, format, arguments);
+    va_end(arguments);
+    return result;
 } /* margin_printf */
 
-/*VARARGS2*/
-int nice_printf (fp, a, b, c, d, e, f, g)
-FILE *fp;
-char *a;
-long b, c, d, e, f, g;
+int nice_printf(FILE *fp, const char *format, ...)
 {
-    ind_printf (1, fp, a, b, c, d, e, f, g);
+    int result;
+    va_list arguments;
+    va_start(arguments, format);
+    result = ind_vprintf(1, fp, format, arguments);
+    va_end(arguments);
+    return result;
 } /* nice_printf */
+
+int ind_printf(int use_indent, FILE *fp, const char *format, ...)
+{
+    int result;
+    va_list arguments;
+    va_start(arguments, format);
+    result = ind_vprintf(use_indent, fp, format, arguments);
+    va_end(arguments);
+    return result;
+}
 
 
 #define  max_line_len c_output_line_length
@@ -157,22 +172,23 @@ fwd_strcpy(t, s)
 #define isident(x) (Tr[x] & 1)
 #define isntident(x) (!Tr[x])
 
-int ind_printf (use_indent, fp, a, b, c, d, e, f, g)
-int use_indent;
-FILE *fp;
-char *a;
-long b, c, d, e, f, g;
+static int ind_vprintf(int use_indent, FILE *fp, const char *format, va_list arguments)
 {
     extern int max_line_len;
     extern FILEP c_file;
     extern char tr_tab[];	/* in output.c */
     char *Tr = tr_tab;
     int ch, inc, ind;
+    int count;
+    size_t available;
     static int extra_indent, last_indent, set_cursor = 1;
 
     cursor_pos += indent - last_indent;
     last_indent = indent;
-    sprintf (next_slot, a, b, c, d, e, f, g);
+    available = MAX_OUTPUT_SIZE - (next_slot - output_buf);
+    count = vsnprintf(next_slot, available, format, arguments);
+    if (count < 0 || (size_t)count >= available)
+        Fatal("generated C output exceeds the formatter buffer");
 
     if (fp != c_file) {
 	fprintf (fp,"%s", next_slot);

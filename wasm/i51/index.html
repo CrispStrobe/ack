@@ -27,36 +27,70 @@
   </select></label>
   <label>Defines <input id="defines" value="DELAY=100" size="16"></label>
   <button id="compile" disabled>Loading…</button>
+  <button id="cancel" disabled>Cancel</button>
 </div>
 <textarea id="source" spellcheck="false"></textarea>
 <p id="status"></p>
 <pre id="output"></pre>
 <script type="module">
-const worker = new Worker(new URL('./worker.mjs', import.meta.url), { type: 'module' });
+import {createCompiler} from './ack-i51.mjs';
 const $ = id => document.getElementById(id);
-let next = 0;
-const pending = new Map();
-worker.onmessage = e => { pending.get(e.data.id)?.(e.data.result); pending.delete(e.data.id); };
-const compile = request => new Promise(resolve => { const id = next++; pending.set(id, resolve); worker.postMessage({ id, request }); });
-// For scripted checks (tests/wasm/i51-browser.mjs).
-window.ackCompile = compile;
-const run = async () => {
+let compiler, active;
+function definesFromText(text) {
+  return Object.fromEntries(text.split(',').map(part => part.trim()).filter(Boolean).map(part => {
+    const at = part.indexOf('=');
+    return at < 0 ? [part, true] : [part.slice(0, at).trim(), part.slice(at + 1).trim()];
+  }));
+}
+async function run() {
   $('compile').disabled = true;
+  $('cancel').disabled = false;
+  $('status').className = '';
   $('status').textContent = 'Compiling…';
-  const defines = Object.fromEntries($('defines').value.split(/[\s,]+/).filter(Boolean).map(d => { const [k, v = '1'] = d.split('='); return [k, v]; }));
-  const t0 = performance.now();
-  const r = await compile({ source: $('source').value, language: $('language').value, platform: $('platform').value, defines });
-  const ms = Math.round(performance.now() - t0);
-  $('status').className = r.success ? 'ok' : 'bad';
-  $('status').textContent = r.success ? `${r.filename}: ${r.bytes} bytes in ${ms} ms` : `Failed (${ms} ms)`;
-  $('output').textContent = r.success ? (r.hex || `(binary image, base64)\n${r.base64}`) + (r.log ? '\n' + r.log : '')
-    : r.errors.map(e => `line ${e.line}: ${e.message}`).join('\n') + '\n\n' + r.log;
+  active = new AbortController();
+  const started = performance.now();
+  try {
+    const result = await compiler.compile({source: $('source').value,
+      language: $('language').value, platform: $('platform').value,
+      defines: definesFromText($('defines').value)}, {signal: active.signal});
+    const ms = Math.round(performance.now() - started);
+    $('status').className = result.success ? 'ok' : 'bad';
+    $('status').textContent = result.success ? `${result.filename}: ${result.bytes} bytes in ${ms} ms` : `Failed (${ms} ms)`;
+    $('output').textContent = result.success
+      ? (result.hex || `(binary image, base64)\n${result.base64}`) + (result.log ? '\n' + result.log : '')
+      : result.errors.map(error => `line ${error.line}: ${error.message}`).join('\n') + '\n\n' + result.log;
+  } catch (error) {
+    $('status').className = 'bad';
+    $('status').textContent = error.message || String(error);
+    $('output').textContent = error.code || '';
+  } finally {
+    active = null;
+    $('compile').disabled = false;
+    $('cancel').disabled = true;
+  }
+}
+$('compile').onclick = run;
+$('cancel').onclick = () => active?.abort();
+window.addEventListener('pagehide', () => compiler?.dispose());
+try {
+  const response = await fetch(new URL('./i51-blink.c', import.meta.url));
+  if (!response.ok) throw new Error('Cannot load the blink example');
+  $('source').value = await response.text();
+  compiler = await createCompiler();
+  if (!compiler.platforms.length) throw new Error('This package has no i51 or z80bench targets');
+  $('platform').replaceChildren(...compiler.platforms.map(platform => new Option(platform, platform)));
+  const names = {c: 'C', pascal: 'Pascal', modula2: 'Modula-2', basic: 'BASIC', fortran: 'Fortran', occam: 'Occam'};
+  $('language').replaceChildren(...compiler.languages.map(language => new Option(names[language], language)));
+  // Public scripted entry point delegates directly, preserving source snapshots.
+  window.ackCompile = (request, options) => compiler.compile(request, options);
   $('compile').disabled = false;
   $('compile').textContent = 'Compile';
-};
-$('compile').onclick = run;
-$('source').value = await (await fetch(new URL('./blink.c', import.meta.url))).text();
-run();
+  $('status').textContent = 'Ready. Paste source for the selected language, then compile.';
+} catch (error) {
+  compiler?.dispose();
+  $('status').className = 'bad';
+  $('status').textContent = error.message || String(error);
+}
 </script>
 </body>
 </html>

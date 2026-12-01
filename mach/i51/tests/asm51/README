@@ -22,12 +22,13 @@ that ASEM-51 assembles, two have ORG areas that overlap (ASEM-51 lets the
 later bytes win; asm51toack refuses) and one uses T2MOD, an AT89C52
 register outside the 8052 set.
 
-Our own fixtures:
+The root-level macros.a51 and macroargs.a51 are focused macro fixtures,
+also accompanied by ASEM-51 V1.3 reference images. macroargs.a51 checks
+literal quoted parameter names, explicit '&' substitution, literal-bracket
+arguments with commas, and parameter concatenation.
 
-  macros.a51     MACRO/LOCAL/REPT, generic JMP/CALL to $ and to '?' labels;
-  macroargs.a51  macro parameters in and out of quotes, <...> arguments,
-                 '&' -- both with ASEM-51's image beside them.
-  handmade/      Keil A51's IRP and IRPC, which ASEM-51 does not have: the
-                 image is written by hand from the directives' definition.
-  errors/        sources that must be refused (a macro, REPT or IF left
-                 open at END), as ASEM-51 refuses them.
+handmade/irp.a51 exercises REPT, IRP and IRPC. Its image is independently
+specified from the directives' definitions (01 01 02 03 04 05); ASEM-51
+does not provide IRP/IRPC. The harness records this separate provenance.
+Malformed-source controls live in tests/asm51-macros and require a named
+diagnostic and no output artifact.

@@ -1,0 +1,92 @@
+{
+  "schemaVersion": 1,
+  "observedAt": "2026-12-01T04:04:50.675Z",
+  "pullRequests": [
+    {
+      "url": "https://github.com/CrispStrobe/ack/pull/81",
+      "number": 81,
+      "title": "i51/z80bench WebAssembly compiler (I51-PLAN M5.4)",
+      "state": "open",
+      "merged": false,
+      "head_sha": "cbec885f9d7d7038999646f7bf86603c3ac385ab",
+      "base_sha": "ddfaea864f572c5af268567e9ef14629ca55e007",
+      "merge_commit_sha": "cb185010dbbfafd9c74bb58bba8478b7b6f43570",
+      "updated_at": "2026-12-01T03:44:56Z",
+      "merged_at": null
+    },
+    {
+      "url": "https://github.com/CrispStrobe/ack/pull/84",
+      "number": 84,
+      "title": "asm51toack: fix macro defects found in the PR #79 review",
+      "state": "open",
+      "merged": false,
+      "head_sha": "0e853b969b7aa5405b0bd55ee502a54d1676169b",
+      "base_sha": "ddfaea864f572c5af268567e9ef14629ca55e007",
+      "merge_commit_sha": "1f113cf5f753c77fc4771ee8d032c4cd15747d1c",
+      "updated_at": "2026-12-01T03:46:56Z",
+      "merged_at": null
+    },
+    {
+      "url": "https://github.com/CrispStrobe/ack/pull/85",
+      "number": 85,
+      "title": "I51-PLAN: M5.2 status, the stc-compiler half",
+      "state": "open",
+      "merged": false,
+      "head_sha": "88331bab8706a39a93ea58b4451160895ed0c37c",
+      "base_sha": "ddfaea864f572c5af268567e9ef14629ca55e007",
+      "merge_commit_sha": "56948962220f346b2c7ed295a989f6543947a3e9",
+      "updated_at": "2026-12-01T03:52:09Z",
+      "merged_at": null
+    },
+    {
+      "url": "https://github.com/CrispStrobe/ack/pull/86",
+      "number": 86,
+      "title": "README: record the merged 8051 floating-point route",
+      "state": "open",
+      "merged": false,
+      "head_sha": "9c7eec1115ab942288b2ce1d1584901291b32cbc",
+      "base_sha": "d84217b4753e88e2dfc268a1821f000106195cc9",
+      "merge_commit_sha": "a016055635a56fb566e13c90f582a6e6bc62813c",
+      "updated_at": "2026-12-01T03:55:46Z",
+      "merged_at": null
+    }
+  ],
+  "externalPullRequest": {
+    "url": "https://github.com/CrispStrobe/stc-compiler/pull/28",
+    "number": 28,
+    "state": "closed",
+    "merged": true,
+    "mergeable": false,
+    "draft": false,
+    "body": "The stc-compiler half of CrispStrobe/ack's I51-PLAN **M5.2** (listings and symbols).\n\n## What changes\n- **`ack_build.py`**: `disassemble` and `symbols` work on `toolchain: \"ack\"`. The image is built with `ack -Gline -NL -c.out` (file name kept as `main.c`, since `-NL` stores it in xdata). The platform's own `cv` step then makes the HEX from the same `.out`. The bundle's `scripts/i51-debuginfo.py` writes the listing and the address map. The response carries `disassembly`, `listing` (`{asm, lineMap, format: \"ack\", v: 1}`), `symbols` and `symbols_error`, the same fields as the SDCC route. A symbols failure such as a single-WHEN program is reported, not fatal.\n- **Pseudocode on the ACK route** (`language: \"pseudocode\"`). The DEVICE line picks the part, as on the SDCC route. The generated SDCC-dialect C is translated rather than emitted a second way: its closed set of SDCC keywords (`__interrupt(n)`, `__code`, `__sbit/__sfr __at`) is respelled as Keil and run through the tested `keil2ack`. Any other SDCC keyword is refused. Register supplements that the ACK part header already names are left to the header. Builds for stc12, stc15, stc15w and stc89 were checked.\n  - Why translate instead of adding an emitter mode: the emitter has about 40 bit and register access sites across 5,700 lines. A second dialect there would put the default SDCC route at risk. `keil2ack` already handles bits, vectors and part headers, and it has its own tests. The SDCC route's C stays byte-identical. The symbol table scans the C that was actually compiled, so the lines shifted by translation don't matter.\n- **`stc_symtab.py`**: `build_symbol_table_ack()` and `--ack-map` read the debug map. A `case N:` line has no code of its own, so its address is that of the next labelled line inside the same function. ACK keeps C globals in external RAM, so `bw_ms`, `<task>_state` and `<task>_until` are in space **`xram`**. The `.cdb` path is unchanged.\n- **`scripts/build-ack-bundle.sh`** ships `scripts/i51-debuginfo.py` and lists it under `tools` in the manifest. `/health`'s `ack.debug` says whether the bundle can produce debug data.\n\n## Tests\n- `test_ack_symtab.py`: 4 tests on a synthetic map, no toolchain needed. Added to CI.\n- `test_ack_build.py`: 9 new tests, 20 in total. The compile tests skip without `STC_ACK_BUNDLE`.\n- `scripts/test-ack-debug.py`: 31 checks end to end.\n  - **emu8051-stc** (WASM): a code breakpoint on each of the 9 yields halts there, with the task's state variable, read from xram, equal to that yield's state. `bw_ms` advances between hits. An instruction step from a yield reaches the next source line of the `lineMap`.\n  - **ucsim-stc**: halts on each of the 9 yields, with the state read through `dx`.\n  - **SDCC comparison**: the SDCC build has the same tasks, yield states and labels. At every yield, both builds show the same `(task_state, bw_ms)` values.\n- Unchanged and passing: `scripts/test-symtab.py` (39 checks), `test_keil2ack.py`, `test_listing.py`, `test_stages.py`.\n\n## Gaps (in the emulators, not here)\nThe 004 table's `space` is now `xram` on this route. emu8051-stc's scheduler helpers ignore `space` and always read IRAM: `load-symbols.mjs`, `emu_dbg_set_task` and `emu_dbg_set_bw_ms_addr`, the `read_iram16` call in `debug.c`, and the state-conditioned yield breakpoints. Code breakpoints and `emu_dbg_read_mem(3, …)` work, and that is what the test uses. Spec 004 should list the allowed `space` values and require consumers to honour them. That proposal belongs in ucsim-stc and emu8051-stc.\n\n🤖 Generated with [Claude Code](https://claude.com/claude-code)\n",
+    "title": "ACK route: listings, symbols and pseudocode (I51-PLAN M5.2)",
+    "base": "main",
+    "base_sha": "a9f82cabc34b0b99095bd3a151450f7e162bd143",
+    "head": "feat/ack-debug",
+    "head_sha": "578f1a5daecd6c945b2b3b478e878d69b4cefc81",
+    "head_repo_id": 1326859282,
+    "head_repo_full_name": "CrispStrobe/stc-compiler",
+    "merge_commit_sha": "b440565aea841e81a8fa4a37a03cef9ddc438631",
+    "user": {
+      "login": "CrispStrobe",
+      "name": "CrispStrobe",
+      "email": null,
+      "avatar_url": "https://avatars.githubusercontent.com/u/154636388?v=4",
+      "id": 154636388
+    },
+    "requested_reviewers": null,
+    "requested_team_reviewers": null,
+    "diff": null,
+    "comments": null,
+    "created_at": "2026-12-01T03:51:46Z",
+    "updated_at": "2026-12-01T04:03:07Z",
+    "closed_at": "2026-12-01T04:03:05Z",
+    "merged_at": "2026-12-01T04:03:05Z",
+    "commits": 1,
+    "changed_files": 10,
+    "additions": 738,
+    "deletions": 23,
+    "display_url": "https://github.com/CrispStrobe/stc-compiler/pull/28",
+    "display_title": "ACK route: listings, symbols and pseudocode (I51-PLAN M5.2)"
+  }
+}

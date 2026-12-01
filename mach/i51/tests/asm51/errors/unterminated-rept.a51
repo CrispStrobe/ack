@@ -1,4 +1,0 @@
- ORG 0
- REPT 3
- NOP
- END

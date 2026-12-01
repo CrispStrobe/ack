@@ -1,5 +1,7 @@
 #include "stdio.h"
 #include "signal.h"
+#include "string.h"
+extern void f77_message(char *, long);
 
 #ifndef SIGIOT
 #define SIGIOT SIGABRT
@@ -10,12 +12,11 @@ sig_die(s, kill)
 char *s;
 int kill;
 {
-	/* print error message, then clear buffers */
-	extern void exit(), f_exit();
-	fprintf(stderr, "%s\n", s);
-	fflush(stderr);
-	f_exit();
-	fflush(stderr);
+	/* Finish existing Fortran output before writing the fixed diagnostic. */
+	extern void exit(), f77_cleanup();
+	f77_cleanup();
+	f77_message(s, (long)strlen(s));
+	f77_message("\n", 1L);
 
 	if(kill)
 		{

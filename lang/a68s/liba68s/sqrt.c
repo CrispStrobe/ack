@@ -1,4 +1,7 @@
-extern	double _sqrt();
-double SQRT(statlink, x)
-  int *statlink; double x;
-  {return(_sqt(x));}
+extern double _sqt(double);
+
+double SQRT(int *staticlink, double x)
+{
+    (void)staticlink;
+    return _sqt(x);
+}

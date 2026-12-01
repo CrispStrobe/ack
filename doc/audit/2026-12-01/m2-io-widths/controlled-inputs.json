@@ -1,0 +1,38 @@
+{
+  "baseline": "/workspace/scratch/cd2c9258c073/ack/.obj/m2-before-staging",
+  "replacement": "/workspace/scratch/cd2c9258c073/ack/.obj/m2-build/staging",
+  "controlledStaging": "/workspace/scratch/cd2c9258c073/ack/.obj/m2-controlled-staging",
+  "onlyChangedFiles": [
+    {
+      "path": "lib/ack/em_m2",
+      "beforeSha256": "658f1bf1f41069a6c81cb69881cb591d54aab13a30e7f2041782c1fb33531632",
+      "afterSha256": "178fbf529292b55805bf32feef93b664405880a12d7ba0bd2dbe0178d2853b06"
+    },
+    {
+      "path": "share/ack/include/modula2/Unix.def",
+      "beforeSha256": "7336bb9e17f32bbc29e610ea1905452979c06b09f6e43820b31d7f77257d083d",
+      "afterSha256": "fb90e3dbf785619445e0f356499ea2cd42f8d8f2ce1351b8cbc44ca17124390b"
+    },
+    {
+      "path": "share/ack/include/modula2/StripUnix.def",
+      "beforeSha256": "7f4324e3455e41aa18ea25b08736151578d83bc2576cf5165bfc8b246288ce49",
+      "afterSha256": "d924a2a2a095e817d5fbacf7b5a79d903aeab78e161e803e3255d18d288a8fa3"
+    },
+    {
+      "path": "share/ack/em22/libmodula2.a",
+      "beforeSha256": "186c50f8fda7e1b203b2b0715757a05155bb5325cd8e9cbe92cb264ca0d91efa",
+      "afterSha256": "87d067e07e7c0587490701ddfdd47811d7a6b73aa7c3f33611327dda3d8f90fc"
+    },
+    {
+      "path": "share/ack/em24/libmodula2.a",
+      "beforeSha256": "d70d19ae48269b4e2fea154ed111ec2ecab5faa9226c1e7a19156ac67276d27c",
+      "afterSha256": "3daeb351c03b09644396317a1a971a078a76b368ca99b52d359ebefe5465efeb"
+    },
+    {
+      "path": "share/ack/em44/libmodula2.a",
+      "beforeSha256": "b5f9c142da5c777d936283b62c09bcd0f271c5a5397685e0d19abab8712e8390",
+      "afterSha256": "47fbbdb007765ab9302b164bef6b7b37789150f716ed12cc54c16a370caefc89"
+    }
+  ],
+  "unchangedFiles": 146
+}

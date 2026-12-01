@@ -1,0 +1,60 @@
+{
+  "scope": "Clean intermediate 138-pair package; not final 148-pair combined qualification",
+  "compilerRevision": "8f173afecb434760ba02de6788d02132a54f20b4",
+  "receipts": {
+    "build-manifest": {
+      "path": "build-manifest.json.gz",
+      "sha256": "ae5fdfdd32358d0f8ffea4a8d9f135ff232bb83030797581a667b54bf50b7575",
+      "uncompressedSha256": "1dfbde4e2540378ce3d5c0f8d96b21efede96fc6d1fca87107491d667d2d07f2",
+      "bytes": 42216
+    },
+    "matrix-node": {
+      "path": "matrix-node.json.gz",
+      "sha256": "1e6d779cb08ee29c00e68ec467b7681af88054dc96123f6d05ff1cb108598b43",
+      "uncompressedSha256": "2c1ffaec31fd4d8b565afd1c71a0d095dd5116f3aff03de558ec8f2a1d0b98cf",
+      "bytes": 251739
+    },
+    "cpm-compiler": {
+      "path": "cpm-compiler.json.gz",
+      "sha256": "6e43c613a0af4569e129300cea2dffb9bd3b92c797c9595a0ccab114135f59d9",
+      "uncompressedSha256": "674839a92eeea2f4ce48b52c749b6743c8abd7e0370192c765df9274bc38440a",
+      "bytes": 101697
+    },
+    "cpm-runner": {
+      "path": "cpm-runner.json.gz",
+      "sha256": "0375602b229cd26f03ef8ecc9ea91dc230ec6194bfb8eb736cf49834003255b1",
+      "uncompressedSha256": "f902e761cbae004ad62fc72e713ebc61cf4d07d7b3a2dc4c416430d7a3738d86",
+      "bytes": 16138
+    },
+    "i80-public": {
+      "path": "i80-public.json.gz",
+      "sha256": "523839578a066849981e2f874df7b2fd23a514386fba8a57334865bd62db5b72",
+      "uncompressedSha256": "b9ef4f1428c2e9e80a2ac6ccf627a6c42e06f8f4cfa1803839ceb7d98a6fe7fc",
+      "bytes": 34905
+    }
+  },
+  "package": {
+    "bytes": 11425760,
+    "sha256": "c9459fb2c9388a3c2fbcb6ae0691261b6689d7b4325146938a26b5bd6ae84861",
+    "distributionFiles": 142
+  },
+  "matrix": {
+    "nativeCompilations": 552,
+    "nodeCompilations": 552,
+    "nativeNodeByteMatches": 552,
+    "nativeExecutions": 288,
+    "nodeArtifactExecutions": 288,
+    "unavailableExecutionPerHost": 264
+  },
+  "cpm": {
+    "nativeCompilerCells": 37,
+    "nodeCompilerCells": 37,
+    "compilerApiControls": 77,
+    "publicWorkerApplications": 37,
+    "publicWorkerControls": 64
+  },
+  "publicRangeChecks": {
+    "cells": 14,
+    "harnessNote": "Minimum 16-bit boundary is computed through a runtime parameter to avoid unrelated historical Pascal constant-expression warnings; exact frontend diagnostics and execution oracle remain enforced."
+  }
+}

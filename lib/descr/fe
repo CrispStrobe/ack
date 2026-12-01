@@ -40,9 +40,10 @@ name f77
 	to .c
 	program {EM}/lib/ack/f2c
 	mapflag -ansi F2_F={F2_F?} -A
+	mapflag -I* F2_F={F2_F?} -J*
 	mapflag -w* F2_F={F2_F?} -w*
 	args \
-		{F2_F?}
+		-A {F2_F?}
 	stdin
 	stdout
 	prep cond
@@ -135,7 +136,7 @@ name ocm
 	program {EM}/lib/ack/em_occam
 	mapflag -L OCM_F={OCM_F?} -L
 	mapflag -V* OCM_F={OCM_F?} -V*
-	args -Vw{w}p{p}l{l} {OCM_F?}
+	args -Vw{w}p{p}l{l} -R{EM} {OCM_PLAT_F?} {OCM_F?} {SOURCE}
 	stdin
 	stdout
 	rts .ocm

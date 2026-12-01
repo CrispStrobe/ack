@@ -4,7 +4,7 @@ int ENTIER(statlink, a)
   {
     int n ;
     n = ( int ) a ;
-    return( n < 0 && ( double ) n != a ? n - 1 : n ) ;
+    return( a < 0.0 && ( double ) n != a ? n - 1 : n ) ;
   }
 int ROUN(statlink,a)
   int *statlink ;

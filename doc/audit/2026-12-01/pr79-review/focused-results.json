@@ -1,0 +1,61 @@
+{
+  "commit": "a6120ab7a829f1886dbf8dbcf600a397d5bffeb2",
+  "script_sha256": "5af3fe601b1bcafd3d4839280e7a0af77def66d00d147eacb48ec7fd61747365",
+  "cases": [
+    {
+      "case": "quoted_parameter",
+      "expected_returncode": 0,
+      "actual_returncode": 0,
+      "expected_hex": "56414c554541",
+      "actual_hex": "363541",
+      "stdout": "",
+      "stderr": "",
+      "match": false,
+      "source_sha256": "c47980bbf9ac361d586c9ee8fc8d341d0b2f51a4d21fb655610dee0a5267b97c"
+    },
+    {
+      "case": "literal_argument",
+      "expected_returncode": 0,
+      "actual_returncode": 1,
+      "expected_hex": "0102",
+      "actual_hex": "",
+      "stdout": "",
+      "stderr": "asm51toack: literal_argument.a51: \"a.s\", line 8: expr syntax err\n",
+      "match": false,
+      "source_sha256": "4fc5d278da37417933b69f45c3ab4f0103b22c0c79c10ada131322e7b08b1ada"
+    },
+    {
+      "case": "unterminated_macro",
+      "expected_returncode": 1,
+      "actual_returncode": 0,
+      "expected_hex": null,
+      "actual_hex": "01",
+      "stdout": "",
+      "stderr": "",
+      "match": false,
+      "source_sha256": "5ca74619bd909ed1f27425331bdbd18783b7267be889d3191624dc149ff63502"
+    },
+    {
+      "case": "loop_blocks",
+      "expected_returncode": 0,
+      "actual_returncode": 0,
+      "expected_hex": "010102030405",
+      "actual_hex": "010102030405",
+      "stdout": "",
+      "stderr": "",
+      "match": true,
+      "source_sha256": "0f890734952ce6e24f399d0d1d1fe7c809d7527453754cab2e8579a98e363e1b"
+    },
+    {
+      "case": "data_counters",
+      "expected_returncode": 0,
+      "actual_returncode": 0,
+      "expected_hex": "204021",
+      "actual_hex": "204021",
+      "stdout": "",
+      "stderr": "",
+      "match": true,
+      "source_sha256": "e3cdcc845d614fd57aad0fa78504162eb78209f6c9232f042559a4a2156a618a"
+    }
+  ]
+}

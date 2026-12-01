@@ -4,6 +4,8 @@
  * See the copyright notice in the ACK home directory, in the file "Copyright".
  */
 /*	ocm_chan.h - channel definitions */
+#ifndef ACK_OCCAM_CHAN_H
+#define ACK_OCCAM_CHAN_H
 #include <stdio.h>
 #include "ocm_parco.h"
 
@@ -11,6 +13,11 @@ typedef union channel {
 	struct {		/* Interprocess channel */
 		char _type;	/* Channel type, see note */
 		char synch;	/* State in channel synchronization */
+#if EM_WSIZE > 2
+		/* The Occam frontend reserves one word before the value.  Some
+		 * word-4 C targets (DOS386) align longs to only two bytes. */
+		char _pad[EM_WSIZE - 2];
+#endif
 		long val;	/* Transmitted value */
 	} c;
 	struct {		/* File channel */
@@ -41,12 +48,22 @@ typedef union channel {
 #define C_F_INUSE	0x01	/* File channel is connected to a UNIX file */
 #define C_F_READAHEAD	0x02	/* File channel has a preread character */
 
-extern chan file[20];	/* Array of file channels */
-extern FILE *unix_file[20];	/* Pointers to buffered UNIX files */
+/* Bare-metal i51 has three UART console channels and no filesystem. */
+#ifdef __i51
+#define OCM_FILE_COUNT 3
+#else
+#define OCM_FILE_COUNT 20
+#endif
+extern chan file[OCM_FILE_COUNT];	/* Array of file channels */
+extern FILE *unix_file[OCM_FILE_COUNT];	/* Buffered UNIX files, where available */
 
-void c_init();
-
-void chan_in(), cbyte_in(), c_wa_in(), c_ba_in();
-void chan_out(), c_wa_out(), c_ba_out();
-
-int chan_any();
+void c_init(chan *c, unsigned z);
+void chan_in(long *v, chan *c);
+void cbyte_in(char *b, chan *c);
+void c_wa_in(long *a, unsigned z, chan *c);
+void c_ba_in(char *a, unsigned z, chan *c);
+void chan_out(long v, chan *c);
+void c_wa_out(long *a, unsigned z, chan *c);
+void c_ba_out(char *a, unsigned z, chan *c);
+int chan_any(chan *c);
+#endif

@@ -1,0 +1,107 @@
+{
+  "schemaVersion": 1,
+  "scope": "Reviewed PR64 candidate integration; pending combined qualification, no main merge",
+  "base": "5901b0d3b527d71d352fa9ca7f5a0f1c2391a7e4",
+  "candidateParent": "b16c939c18e77562b10287fa57792ff0e32c3481",
+  "incomingParent": "26f645669aea6ddf3ffa4ec3f2245f3bd9fb8dc0",
+  "incomingImplementation": "f678325e9bcd088ad5b991c15e7a1297b250de47",
+  "candidateChangedPaths": [
+    ".github/workflows/wasm.yml",
+    "PLAN.md",
+    "README.md",
+    "doc/README.md",
+    "doc/WASM-TARGETS-2026-11-30.md",
+    "doc/WASM.md",
+    "doc/audit/2026-11-30/wasm-targets/host-width-regressions.json",
+    "doc/audit/2026-11-30/wasm-targets/reconciliation.json",
+    "doc/audit/2026-11-30/wasm-targets/stc15w-pascal-capacity.json",
+    "lang/pc/comp/em_pc.6",
+    "lang/pc/comp/options.c",
+    "lang/pc/comp/type.c",
+    "plat/minix68k/cv/cv.c",
+    "scripts/build-wasm.py",
+    "scripts/test-pascal-file-layout.py",
+    "scripts/test-wasm-target-editor.py",
+    "scripts/test-wasm-targets.py",
+    "tests/wasm/build.py",
+    "tests/wasm/contract.mjs",
+    "tests/wasm/minix-converter.mjs",
+    "tests/wasm/pascal/compact-integers.p",
+    "tests/wasm/target-contract.mjs",
+    "tests/wasm/target-node.mjs",
+    "tests/wasm/targets.mjs",
+    "wasm/ack.mjs",
+    "wasm/editor.mjs",
+    "wasm/index.html",
+    "wasm/offline-worker.js",
+    "wasm/runtime.mjs",
+    "wasm/targets.json",
+    "wasm/worker.mjs"
+  ],
+  "overlap": [],
+  "incomingEntries": [
+    {
+      "path": "doc/I51-PARITY.md",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "450c8bb33be4c87f71ba97e4af72cea03ab5cc7e"
+    },
+    {
+      "path": "doc/I51-PLAN.md",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "9f1187bc2bbedb6b5f2ee1ae919bcf086538ec0f"
+    },
+    {
+      "path": "mach/i51/be/be.c",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "2990ae1ae9e62d67102ef945f7a23fe9a72fd504"
+    },
+    {
+      "path": "mach/i51/examples/README",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "9fbbfc4e13df0dc06645fe95e26e53e6f291fa81"
+    },
+    {
+      "path": "mach/i51/examples/blink.c",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "2eccffa924002fee4b0357230422d0d04105cb42"
+    },
+    {
+      "path": "mach/i51/libem/arith2.s",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "eed8e59b75e41bd6505af5bb7e30c11b3f96635d"
+    },
+    {
+      "path": "mach/i51/libem/i51.h",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "f29a9261b16fd76cd9febea112ef66cdc98872bf"
+    },
+    {
+      "path": "mach/i51/libem/stack.s",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "79fc59922d39099853004c5e332c6ac6481d9d04"
+    },
+    {
+      "path": "mach/i51/libem/start.s",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "06b29d786bd36a4f4015a585dfc808f21745c327"
+    },
+    {
+      "path": "mach/i51/libem/trap.s",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "43efe7559cc4da9104a95554b13d63cdf6a0ebd7"
+    }
+  ],
+  "review": "Backend and matching libem HIN2 contract reviewed together. No new package stage/dependency. Rebuild both; preserve original source history.",
+  "capacityRisk": "Original STC89 Pascal integer image has only 41 bytes spare; remeasure all small-board fixtures on combined source. Do not equate compile acceptance with hardware execution.",
+  "qualification": "All exact combined-head native, WASM and consumer CI remains required. Pending/skipped separate PR64 runs are not used as success evidence."
+}

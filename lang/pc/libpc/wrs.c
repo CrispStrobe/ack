@@ -65,19 +65,7 @@ void _wrs(int len, char* s, struct file* f)
 		_outcpt(f);
 	}
 #else
-	_wss(len, len, s, f);
+	/* Equal width and length need no truncation or duplicate width check. */
+	_wstrin(len, len, s, f);
 #endif
-}
-
-void _wsb(int w, int b, struct file* f)
-{
-	if (b)
-		_wss(w, 4, "true", f);
-	else
-		_wss(w, 5, "false", f);
-}
-
-void _wrb(int b, struct file* f)
-{
-	_wsb(5, b, f);
 }

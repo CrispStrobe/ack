@@ -1,0 +1,15 @@
+{
+  "status": "passed",
+  "scope": "Installed source routes with external component staging; complete source, staging and runner inventories are retained.",
+  "sourceRevision": "8dd647a8d323030cd7bd0163bca892b258fa7bdd",
+  "sourceDirty": false,
+  "stagingSha256": "59a071dfb90d9fd074f6bf284b9616f5c833e1ee67f825302632deb259b61857",
+  "summary": {
+    "cells": 80,
+    "passed": 80,
+    "executionsPassed": 60,
+    "executionsNotRun": 0
+  },
+  "receipt": "qualification.json.gz",
+  "sha256": "40e9a5cad37d650fea19fba2f9692e9c4d60d92874a8446bcf91b2e217bef5b1"
+}

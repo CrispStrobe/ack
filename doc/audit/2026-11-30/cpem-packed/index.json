@@ -1,0 +1,36 @@
+{
+  "scope": "CPEM packed fields under strict EM alignment",
+  "sourceBase": "d9740afc98aaf402be254e53a902b370f5ac8c1d",
+  "qualificationFile": "qualification.json.gz",
+  "qualificationSha256": "6fb5b104d1c9fbb2ed6654db952882300cbe82ef75ca0574ccb70198d4274136",
+  "passed": true,
+  "sources": {
+    "lang/a68s/cpem/cpem.p": "9b14435870e9744b5a4050e097b20fffe98257889ebcb635f062c4700b1bec79",
+    "tests/a68-bootstrap/packed.p": "1131656caa6f8d9d1d2c8288513bca395bc42ed79947178b79771faf739d2030",
+    "tests/a68-bootstrap/ini-adapter.c": "e3c42a9fb0067dc2b189d6c37dcb3982830331095de5e90f66fb729853a46cfc",
+    "scripts/test-cpem-packed.py": "24186541ee96facdf8821dc2905aa0ec6428f3546ec23bfd866224d224e10dfd"
+  },
+  "cases": [
+    {
+      "variant": "aligned",
+      "exit": 0,
+      "artifactSha256": "e9ca02f3004112696881fcd8ac0fc0803e41c9e85ad8dd4d7a171744d594d90d",
+      "stdout": "CPEM packed fields OK\n",
+      "passed": true
+    },
+    {
+      "variant": "negative",
+      "exit": 0,
+      "artifactSha256": "986a1e711049b5d0ed2014f6c5603191a2f014ca2d4cee88fc4d2ccd0b60249c",
+      "stdout": "FAIL packed sum\nCPEM packed fields OK\n",
+      "passed": true
+    },
+    {
+      "variant": "baseline",
+      "exit": 23,
+      "artifactSha256": "888c4e73c9f6bfee34ed6916e0026882333991248656a39f3eb5c3491b6ce8f3",
+      "stdout": "",
+      "passed": true
+    }
+  ]
+}

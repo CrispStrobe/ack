@@ -1,0 +1,1857 @@
+{
+  "schemaVersion": 1,
+  "scope": "linked VC4 scalar helper instruction model and native links; no hardware claim",
+  "revision": "a9e401bb9b23c7d7da318c652644f71ddebbc8ea",
+  "sourceHashes": {
+    "mach/vc4/libem/array.s": "605b452b0f104d3dce90971da1838c74580e4ba2563780edaafe5ae93b2b3a71",
+    "mach/vc4/libem/block.s": "e15f59dd8a2307aa29fa74f07ec984e89899a1426eb848bf60f8e01039864e62",
+    "mach/vc4/libem/csa.s": "3bb386b5636c068ac1be0f3dcbfd1fa465d9a1da5c5acd63b48cc5d652b16f50",
+    "mach/vc4/libem/csb.s": "2702545223a86af55d7999b8c505fc85c17ef8f055af7301f0e9231940828e8f",
+    "mach/vc4/libem/sets.s": "a404491d087cdb7a4fbcc2f426b8661129478b43ff83e8b1d9a1a842f60b7c2b",
+    "mach/vc4/libem/stack.s": "e5aee57299338ae5a71c8780938ef9727f215c2abf48ad6c6f1229819f6fd5e6",
+    "mach/vc4/libem/trap.s": "3e78ac92125adc7334a8bbb2615fe95ee133814a6622b2b6f123e2e544016896",
+    "mach/vc4/ncg/table": "adeac7c37802b2ce47b97a46444f6ce3e890254dd62db3ebe39c4943ef0d28b5",
+    "scripts/test-vc4-runtime.py": "335adadd40d1c3753011326e6e5019944b5738c41151f0871ea834c7cabc14f5",
+    "tests/plat/bugs/bug-157-i80-varargs,c,.c": "be65591a1bb625fa54f4cd63033506f21a3b82cef23c36f798f5cc6135dce282",
+    "tests/plat/bugs/bug-164-faddrn,c,.c": "3469f32e641c1d134557c68da8b3399dd9a9ab49749847fba8ba7131cd6516cc",
+    "tests/plat/bugs/bug-203-ego-sr,c,-O3,.c": "9bc3b4f8da84c9819ea8d940939d053095b443bc48635149c8a6c57f60627885",
+    "tests/plat/bugs/bug-22-inn,mod,.mod": "89b01e56007aaf3e7f55b8af5aebb5374b80e300d9e6dadcb48a69df43b74d8e",
+    "tests/plat/bugs/bug-310-cpp-no-trailing-newline,c,.c": "8f610447781fe4a97dbe518ac4d1677adaf289fafcc8ab9c7c1e36b23b16f217",
+    "tests/plat/bugs/bug-62-notvar_var,e,.c": "5af76cd40f7feafb1c4f71b98ec79decfa901502097bc6291cad8b91ab833027",
+    "tests/plat/build.py": "372f73e9410d8789d608ab0648feb804d139655773e0608367e81e38927ba88d",
+    "tests/plat/core/_dummy,e,.c": "ea6f6c8c3d00ce86f011b092837b3e9d61a0831084336e64982907fd40d5eb2c",
+    "tests/plat/core/aar,e,.e": "0f60f1826438d5558c0b98ba5709a934f5a7d491a663d4a88778a296119abd17",
+    "tests/plat/core/and,e,.e": "551b076a72670828ea2828dcf3d0dd4ef915d87d235ac2143f20de1009b058bf",
+    "tests/plat/core/andbool,e,.c": "7820179a2fee03fe06de2b560c62debb9fa9b2d6966550ca4e05eaec647cae11",
+    "tests/plat/core/andv,e,.e": "0c34ca123c0001ae50854a85fb22c50a1dcffadc6a64355bb84e42b0809c4aa6",
+    "tests/plat/core/brk,c,.c": "1183b80a207c1918969f35d714744d738338ba23726422575f67fa350be92fa0",
+    "tests/plat/core/bss,e,.c": "fe6746b454e34a9e8279aa98e19c9e8f0da64cd356c2c8d23817ea2bb4222098",
+    "tests/plat/core/bytediv,e,.c": "3cf2ff303cdd2ca816e1054563da947b4384d6993c34fe1716f0fc3d6fc18d87",
+    "tests/plat/core/calloc,c,.c": "40083b228da00fdeefdeead1f9d716a074b7023afc62d2c94f2ea53cbe8ed126",
+    "tests/plat/core/cii,e,.e": "18ad6ae1e3dada292bc23f83ef8814544d5dc365958c3dd6cc95473277346c2d",
+    "tests/plat/core/cmi,e,.e": "0fb6a2026cb01fd90a6a9d454ad48e9da680eed6b0f1a63a4c51a8de07a296d0",
+    "tests/plat/core/cms,e,.e": "291249123fd247bd2865f6bbd1aaabe295f3381a9a8970a97485c5819c1fdd11",
+    "tests/plat/core/cmu,e,.e": "2e326fed210ae0714474e49c0cf24a545e183e55c949418f28c68a383f52f2ad",
+    "tests/plat/core/csa,e,.c": "d94b296ce713dcfb49ff1266e4c529dc9af4aa0891e9e517afb2d354eb65423d",
+    "tests/plat/core/csb,e,.c": "9e2624cc79f08202c4156709c88fa413d2d40e4383289f95f152365d49d98410",
+    "tests/plat/core/dup,e,.e": "a14d74340292ed8b750909a778495fafe65e7e9cc7c91754c1de24399113f18c",
+    "tests/plat/core/exg,e,.e": "4a462b3520b03b60dac4bc6432925db7d1271d93a604ed65167e448decd6e5a8",
+    "tests/plat/core/foldcii,e,-O3,.c": "b0a75b25c89f3fb397a9698d22be0ed539ec9f2a97e0c373cf90bcfa12b48d13",
+    "tests/plat/core/foldoverflow,e,-O3,.c": "8e9b683138aeb71e479ecc33272f615eae88c180045688371eb9b62c8abbf0aa",
+    "tests/plat/core/inn,e,.e": "7aecf26f68b611c4ee1c1f2ad5a8695830db9f14ae04acc42ef42653067629ee",
+    "tests/plat/core/intadd,e,.c": "db7cfa588757df6c0904b8517a49ecd70e70e50980c83279ebab1ec7357ce0e9",
+    "tests/plat/core/intcmp,e,.c": "a9aaa07c0abad98a68afe6980730937ce851d1c1eeb6e9689543437ca8b12f12",
+    "tests/plat/core/intdiv,e,.c": "d3487abf30bcc38e6a5b8853dbf83326a8c35627df25a337efa2b4f943a83d76",
+    "tests/plat/core/intrem,e,.c": "1b1dfc35a5ba3d70ef50824158e993593da1aa58291419b48bfa650037c73e55",
+    "tests/plat/core/intshift,e,.c": "51657954a3b7a7a87f29fbabc6a094ca62262eb8f4614a22a280eb76a3c02be8",
+    "tests/plat/core/intsub,e,.c": "32d39d3d145efa5764cb7440aa85ca9ff7829fde810a60294fe0cb2dc0bc5d21",
+    "tests/plat/core/ior,e,.e": "500141ab76040417a845a5fe8947c0387b27a5529fd0ea09d14ef89f10ce45e6",
+    "tests/plat/core/iorv,e,.e": "08939e6124c2b05e832d7827036f4044ac438fcf5b6bf48d5ead25e6f6505a8c",
+    "tests/plat/core/lar,e,.e": "e5b608d399a0a287d9fd0c792bee9278fbf78888522864a16573d1ad5412f9b7",
+    "tests/plat/core/mulminus1,e,.c": "5d89a9da18d3a2b856d237872d2220cb00cf740e730f7e2826c175d10869c3a9",
+    "tests/plat/core/negunsigned,e,.c": "6adb049be8c1ca4e7ca6c07ddab0573940785bfefcdc5520bc6dbe5ef00ed287",
+    "tests/plat/core/newdispose,p,.p": "29920f2469b1f73a926cd15f5f28b8068aa45d303ecdc6ee4c61bb8c2b724895",
+    "tests/plat/core/pascalsets,p,.p": "2042e5c27182d9e63e4cdecd627abd59f024100313c6c8894806edf1d562a12a",
+    "tests/plat/core/rck,e,.e": "66dd41cb051be68d392ece728c9500e5abc19dfa387bfed0fd2a9609738711fc",
+    "tests/plat/core/rotate,e,.e": "8d0c85c3dfc913881d60b7c85f8a1cedaa8c9747368b45fe7a46559d598ae229",
+    "tests/plat/core/sar,e,.e": "1677f3a176eaf92beff20dbe4816193b47af71bf487511f64bc3e8fb394cb4af",
+    "tests/plat/core/set,e,.e": "e7f2d3ae28c67797b13b7196ed58a6391b64955a71a6e348f20a26e0245dcbab",
+    "tests/plat/core/setjmp,c,.c": "d62a3f21c533e1ae6f49c5b285749f7bc6f9c3b0f6ffb207f47ed0c74df2687d",
+    "tests/plat/core/structcopy,e,.c": "6d7c8e04829fd93230b4c57298970b2339c0b5e60731bafe1b3c2a0e98bd0761",
+    "tests/plat/core/utf8,e,.c": "bb5a1e445599b32e513526887c874b5cb7f6920954c5b46bd07a5de58e743db8",
+    "tests/plat/core/volatile,e,.c": "1a1851532d0e854eaf65ee6c1a10f16f2bba435bfeea3ef293c83053fbd06c86",
+    "tests/plat/core/wide,e,.c": "2b10503de61749ac4dd639cfb917e0401cc3e969cb336b23f933d9557e12be8e",
+    "tests/plat/core/xor,e,.e": "f31e5a00e2e1642dcedfbdf5ba82f068c007e4ab0e026f663bfe4385e753c8b0",
+    "tests/plat/core/xorv,e,.e": "9d86cf96fcb6640631c25094bb54f383145d4a16df705e49123d5fda87641eb5",
+    "tests/plat/lib/Test.def": "588f2dc89e9951c29203952f09ca0ad83d69b1f3c2136c2c6c743b3e6d9544aa",
+    "tests/plat/lib/test.c": "db40fe9fcf49151bd3a38a0895c8a3ebdb7b46254d07982a9210c7d14415f062",
+    "tests/plat/lib/test.h": "0f52404b3229d46a19944e0cc5ede76ccfab3bcb98b1a56b8ddf13e6cb17534e",
+    "tests/plat/m2/ConvTest,mod,.mod": "7d002ca5d5e5b8389812545df4909449c93356444d6403ee0ef31eb100677ab4",
+    "tests/plat/m2/NestProc,mod,.mod": "7712fcb036a45d21fbd6321f47b6e6daaac20d40034ea40c39957c6271923501",
+    "tests/plat/m2/OpenArray,mod,.mod": "ad8d1bea247c6fb6ff287e0f77bd2650df160a6df1057c6f9e1c8bac608f77a8",
+    "tests/plat/m2/SemaTest,mod,.mod": "6c3126bc6048ad71671e604a31fd6bd8023641ff1a9659fe89a43afffe985895",
+    "tests/plat/m2/Set100,mod,.mod": "0ca90aac62fd9f3b6bb039f0cc157fe41729b26296b88d93c797cd6387ffe805",
+    "tests/plat/m2/StringTest,mod,.mod": "ea91f0ab50c534ad3c463d5b7985bf56826f8ae2fef1965213f292a3178c5f1f",
+    "tests/vc4/runtime-abi.e": "2878143868a8dcd3840955250b8e98585d9456e1528853a7ce7fdf42ad382bc8",
+    "tests/wasm/modula2/hello.mod": "b77deb4d6dd3afea10ffb23834a909a64207c5632ac9d25b8f4eab6c301e2691",
+    "tests/wasm/modula2/integers.mod": "12e074cb6001fdf88838f17bbd29c9559b734ef75605229073d7afacf99a5211",
+    "tests/wasm/pascal/hello.p": "2f17aac4ec9b6accc50b45d8ef624fca34f715327da62647180df5c188c87b8e",
+    "tests/wasm/pascal/integers.p": "6ed983f2532734f9c45cb652e91cbbd02d80abf7ade5a15c9508c527a2c70f96"
+  },
+  "stagedHashes": {
+    "bin/ack": "c59bab401aabf11ad0ddd357cd6499c36b65fe3710630f90e9754cf962ef12fc",
+    "lib/ack/em_pc": "dfcca2b7a63a42fee780100f630b381532d09ca242b60d46af8fc9cce8587711",
+    "lib/ack/em_m2": "33fa1336e55a821cc10308a2a6fdff8a134d42d8ab3fd8c7c53e4924ce732628",
+    "lib/ack/em_opt": "3226dad1bd06805445d5e1a2f77e6af5b0364919adb14bcb1cbe593c916d665e",
+    "lib/ack/em_led": "467e25fec8c1e90b9cb4a9ccc69172a33105b54331b324c5bac321afb137a407",
+    "lib/ack/cpp.ansi": "32842a0526ab8910ae16268258d1ea7324c75bf5fe56f439de61c2d35d5202e4",
+    "lib/ack/rpi/ncg": "eda98d06db3ea87baea82aae825242f161bfb7a30455054c89fa2e0a055e0791",
+    "lib/ack/rpi/as": "613611e1bcf02abedec8131eabfa3d60b8822b5dbbfec45be7f852f17e3c1c4d",
+    "share/ack/rpi/libbasic.a": "c2a6a04dddf7f34d7bcf7f26e45dfd3a918933e9c50c42094d8b74bf4f99aa27",
+    "share/ack/rpi/libc.a": "5984e9e528a854924c7430710f04ea3a6521c4945d441025dc0bf843af52a4f0",
+    "share/ack/rpi/libem.a": "d309949a815a21a84edcd3cef40450944731c44f5ccdb8427274edb9f11518c4",
+    "share/ack/rpi/libend.a": "0aebc7993ec4487f9e654daedff84fc9b5809ed5d00de23b5548863f2c706aaa",
+    "share/ack/rpi/libmodula2.a": "ad6300e0862cbf6c89c1344c0633c3cae0b353f2db0ddc3b00b045482812a01a",
+    "share/ack/rpi/libpascal.a": "3a6c6e6b21d0f738daca9b64527ec351062128060c0824ee2ecd5aa7d1f9fa1e",
+    "share/ack/rpi/libsys.a": "eeb7b1fcd12dcf9db31b1796460bccd81bd0e06742207540dc47977cf5b34319",
+    "share/ack/rpi/boot.o": "236b13524c1ae6cd45bb5b142a61228749079619165ffc82a9caf98855f11dbc",
+    "share/ack/rpi/c-ansi.o": "5d4021f4b0e2355d517de6fb71021ea0b29c659b3471d72297c7017d870c83bb",
+    "share/ack/rpi/modula2.o": "3924a06eb2c931af4e437374a975bd3a17cb344499976115772eecf56bba30bb",
+    "share/ack/rpi/pascal.o": "4fcaa13b3cd232e0a629175db6994313669478389c22155b7973c0d8faafa12b"
+  },
+  "compilerSha256": "c59bab401aabf11ad0ddd357cd6499c36b65fe3710630f90e9754cf962ef12fc",
+  "runtimeSha256": "d309949a815a21a84edcd3cef40450944731c44f5ccdb8427274edb9f11518c4",
+  "helperImageSha256": "e4cad9b2651d72095a8c92f4c9964125e8e938ec36145d97e0f5cd1b249e3b48",
+  "checks": [
+    {
+      "name": "set-4-0",
+      "instructions": 36
+    },
+    {
+      "name": "set-4-7",
+      "instructions": 36
+    },
+    {
+      "name": "set-4-8",
+      "instructions": 36
+    },
+    {
+      "name": "set-4-31",
+      "instructions": 36
+    },
+    {
+      "name": "inn-4-0",
+      "instructions": 16
+    },
+    {
+      "name": "inn-4-3",
+      "instructions": 16
+    },
+    {
+      "name": "inn-4-7",
+      "instructions": 16
+    },
+    {
+      "name": "inn-4-8",
+      "instructions": 16
+    },
+    {
+      "name": "inn-4-31",
+      "instructions": 16
+    },
+    {
+      "name": "inn-4-32",
+      "instructions": 11
+    },
+    {
+      "name": "inn-4--1",
+      "instructions": 11
+    },
+    {
+      "name": "and-4",
+      "instructions": 53
+    },
+    {
+      "name": "ior-4",
+      "instructions": 53
+    },
+    {
+      "name": "xor-4",
+      "instructions": 56
+    },
+    {
+      "name": "cms-4-True",
+      "instructions": 47
+    },
+    {
+      "name": "cms-4-False",
+      "instructions": 47
+    },
+    {
+      "name": "com-4",
+      "instructions": 33
+    },
+    {
+      "name": "dus-4",
+      "instructions": 35
+    },
+    {
+      "name": "exg-4",
+      "instructions": 42
+    },
+    {
+      "name": "zer-4",
+      "instructions": 27
+    },
+    {
+      "name": "set-8-0",
+      "instructions": 56
+    },
+    {
+      "name": "set-8-7",
+      "instructions": 56
+    },
+    {
+      "name": "set-8-8",
+      "instructions": 56
+    },
+    {
+      "name": "set-8-63",
+      "instructions": 56
+    },
+    {
+      "name": "inn-8-0",
+      "instructions": 16
+    },
+    {
+      "name": "inn-8-3",
+      "instructions": 16
+    },
+    {
+      "name": "inn-8-7",
+      "instructions": 16
+    },
+    {
+      "name": "inn-8-8",
+      "instructions": 16
+    },
+    {
+      "name": "inn-8-63",
+      "instructions": 16
+    },
+    {
+      "name": "inn-8-64",
+      "instructions": 11
+    },
+    {
+      "name": "inn-8--1",
+      "instructions": 11
+    },
+    {
+      "name": "and-8",
+      "instructions": 97
+    },
+    {
+      "name": "ior-8",
+      "instructions": 97
+    },
+    {
+      "name": "xor-8",
+      "instructions": 104
+    },
+    {
+      "name": "cms-8-True",
+      "instructions": 83
+    },
+    {
+      "name": "cms-8-False",
+      "instructions": 83
+    },
+    {
+      "name": "com-8",
+      "instructions": 61
+    },
+    {
+      "name": "dus-8",
+      "instructions": 63
+    },
+    {
+      "name": "exg-8",
+      "instructions": 78
+    },
+    {
+      "name": "zer-8",
+      "instructions": 47
+    },
+    {
+      "name": "set-12-0",
+      "instructions": 76
+    },
+    {
+      "name": "set-12-7",
+      "instructions": 76
+    },
+    {
+      "name": "set-12-8",
+      "instructions": 76
+    },
+    {
+      "name": "set-12-95",
+      "instructions": 76
+    },
+    {
+      "name": "inn-12-0",
+      "instructions": 16
+    },
+    {
+      "name": "inn-12-3",
+      "instructions": 16
+    },
+    {
+      "name": "inn-12-7",
+      "instructions": 16
+    },
+    {
+      "name": "inn-12-8",
+      "instructions": 16
+    },
+    {
+      "name": "inn-12-95",
+      "instructions": 16
+    },
+    {
+      "name": "inn-12-96",
+      "instructions": 11
+    },
+    {
+      "name": "inn-12--1",
+      "instructions": 11
+    },
+    {
+      "name": "and-12",
+      "instructions": 141
+    },
+    {
+      "name": "ior-12",
+      "instructions": 141
+    },
+    {
+      "name": "xor-12",
+      "instructions": 152
+    },
+    {
+      "name": "cms-12-True",
+      "instructions": 119
+    },
+    {
+      "name": "cms-12-False",
+      "instructions": 119
+    },
+    {
+      "name": "com-12",
+      "instructions": 89
+    },
+    {
+      "name": "dus-12",
+      "instructions": 91
+    },
+    {
+      "name": "exg-12",
+      "instructions": 114
+    },
+    {
+      "name": "zer-12",
+      "instructions": 67
+    },
+    {
+      "name": "set-32-0",
+      "instructions": 176
+    },
+    {
+      "name": "set-32-7",
+      "instructions": 176
+    },
+    {
+      "name": "set-32-8",
+      "instructions": 176
+    },
+    {
+      "name": "set-32-255",
+      "instructions": 176
+    },
+    {
+      "name": "inn-32-0",
+      "instructions": 16
+    },
+    {
+      "name": "inn-32-3",
+      "instructions": 16
+    },
+    {
+      "name": "inn-32-7",
+      "instructions": 16
+    },
+    {
+      "name": "inn-32-8",
+      "instructions": 16
+    },
+    {
+      "name": "inn-32-255",
+      "instructions": 16
+    },
+    {
+      "name": "inn-32-256",
+      "instructions": 11
+    },
+    {
+      "name": "inn-32--1",
+      "instructions": 11
+    },
+    {
+      "name": "and-32",
+      "instructions": 361
+    },
+    {
+      "name": "ior-32",
+      "instructions": 361
+    },
+    {
+      "name": "xor-32",
+      "instructions": 392
+    },
+    {
+      "name": "cms-32-True",
+      "instructions": 299
+    },
+    {
+      "name": "cms-32-False",
+      "instructions": 299
+    },
+    {
+      "name": "com-32",
+      "instructions": 229
+    },
+    {
+      "name": "dus-32",
+      "instructions": 231
+    },
+    {
+      "name": "exg-32",
+      "instructions": 294
+    },
+    {
+      "name": "zer-32",
+      "instructions": 167
+    },
+    {
+      "name": "aar4stack-1--3",
+      "instructions": 14
+    },
+    {
+      "name": "lar4stack-1--3",
+      "instructions": 61
+    },
+    {
+      "name": "sar4stack-1--3",
+      "instructions": 40
+    },
+    {
+      "name": "aar4stack-1-0",
+      "instructions": 14
+    },
+    {
+      "name": "lar4stack-1-0",
+      "instructions": 61
+    },
+    {
+      "name": "sar4stack-1-0",
+      "instructions": 40
+    },
+    {
+      "name": "aar4stack-1-4",
+      "instructions": 14
+    },
+    {
+      "name": "lar4stack-1-4",
+      "instructions": 61
+    },
+    {
+      "name": "sar4stack-1-4",
+      "instructions": 40
+    },
+    {
+      "name": "los-1",
+      "instructions": 40
+    },
+    {
+      "name": "sts-1",
+      "instructions": 19
+    },
+    {
+      "name": "aar4stack-2--3",
+      "instructions": 14
+    },
+    {
+      "name": "lar4stack-2--3",
+      "instructions": 68
+    },
+    {
+      "name": "sar4stack-2--3",
+      "instructions": 47
+    },
+    {
+      "name": "aar4stack-2-0",
+      "instructions": 14
+    },
+    {
+      "name": "lar4stack-2-0",
+      "instructions": 68
+    },
+    {
+      "name": "sar4stack-2-0",
+      "instructions": 47
+    },
+    {
+      "name": "aar4stack-2-4",
+      "instructions": 14
+    },
+    {
+      "name": "lar4stack-2-4",
+      "instructions": 68
+    },
+    {
+      "name": "sar4stack-2-4",
+      "instructions": 47
+    },
+    {
+      "name": "los-2",
+      "instructions": 47
+    },
+    {
+      "name": "sts-2",
+      "instructions": 26
+    },
+    {
+      "name": "aar4stack-4--3",
+      "instructions": 14
+    },
+    {
+      "name": "lar4stack-4--3",
+      "instructions": 82
+    },
+    {
+      "name": "sar4stack-4--3",
+      "instructions": 61
+    },
+    {
+      "name": "aar4stack-4-0",
+      "instructions": 14
+    },
+    {
+      "name": "lar4stack-4-0",
+      "instructions": 82
+    },
+    {
+      "name": "sar4stack-4-0",
+      "instructions": 61
+    },
+    {
+      "name": "aar4stack-4-4",
+      "instructions": 14
+    },
+    {
+      "name": "lar4stack-4-4",
+      "instructions": 82
+    },
+    {
+      "name": "sar4stack-4-4",
+      "instructions": 61
+    },
+    {
+      "name": "los-4",
+      "instructions": 61
+    },
+    {
+      "name": "sts-4",
+      "instructions": 40
+    },
+    {
+      "name": "aar4stack-8--3",
+      "instructions": 14
+    },
+    {
+      "name": "lar4stack-8--3",
+      "instructions": 130
+    },
+    {
+      "name": "sar4stack-8--3",
+      "instructions": 89
+    },
+    {
+      "name": "aar4stack-8-0",
+      "instructions": 14
+    },
+    {
+      "name": "lar4stack-8-0",
+      "instructions": 130
+    },
+    {
+      "name": "sar4stack-8-0",
+      "instructions": 89
+    },
+    {
+      "name": "aar4stack-8-4",
+      "instructions": 14
+    },
+    {
+      "name": "lar4stack-8-4",
+      "instructions": 130
+    },
+    {
+      "name": "sar4stack-8-4",
+      "instructions": 89
+    },
+    {
+      "name": "los-8",
+      "instructions": 109
+    },
+    {
+      "name": "sts-8",
+      "instructions": 68
+    },
+    {
+      "name": "aar4stack-12--3",
+      "instructions": 14
+    },
+    {
+      "name": "lar4stack-12--3",
+      "instructions": 178
+    },
+    {
+      "name": "sar4stack-12--3",
+      "instructions": 117
+    },
+    {
+      "name": "aar4stack-12-0",
+      "instructions": 14
+    },
+    {
+      "name": "lar4stack-12-0",
+      "instructions": 178
+    },
+    {
+      "name": "sar4stack-12-0",
+      "instructions": 117
+    },
+    {
+      "name": "aar4stack-12-4",
+      "instructions": 14
+    },
+    {
+      "name": "lar4stack-12-4",
+      "instructions": 178
+    },
+    {
+      "name": "sar4stack-12-4",
+      "instructions": 117
+    },
+    {
+      "name": "los-12",
+      "instructions": 157
+    },
+    {
+      "name": "sts-12",
+      "instructions": 96
+    },
+    {
+      "name": "aar4stack-20--3",
+      "instructions": 14
+    },
+    {
+      "name": "lar4stack-20--3",
+      "instructions": 274
+    },
+    {
+      "name": "sar4stack-20--3",
+      "instructions": 173
+    },
+    {
+      "name": "aar4stack-20-0",
+      "instructions": 14
+    },
+    {
+      "name": "lar4stack-20-0",
+      "instructions": 274
+    },
+    {
+      "name": "sar4stack-20-0",
+      "instructions": 173
+    },
+    {
+      "name": "aar4stack-20-4",
+      "instructions": 14
+    },
+    {
+      "name": "lar4stack-20-4",
+      "instructions": 274
+    },
+    {
+      "name": "sar4stack-20-4",
+      "instructions": 173
+    },
+    {
+      "name": "los-20",
+      "instructions": 253
+    },
+    {
+      "name": "sts-20",
+      "instructions": 152
+    },
+    {
+      "name": "bls-4000-5000-19",
+      "instructions": 144
+    },
+    {
+      "name": "bls-4000-4003-19",
+      "instructions": 144
+    },
+    {
+      "name": "bls-4003-4000-19",
+      "instructions": 142
+    },
+    {
+      "name": "bls-4000-4000-19",
+      "instructions": 142
+    },
+    {
+      "name": "bls-4000-5000-0",
+      "instructions": 11
+    },
+    {
+      "name": "trap-0-False-False",
+      "instructions": 10
+    },
+    {
+      "name": "trap-0-False-True",
+      "instructions": 12
+    },
+    {
+      "name": "trap-0-True-False",
+      "instructions": 28
+    },
+    {
+      "name": "trap-0-True-True",
+      "instructions": 12
+    },
+    {
+      "name": "trap-2-False-False",
+      "instructions": 10
+    },
+    {
+      "name": "trap-2-False-True",
+      "instructions": 12
+    },
+    {
+      "name": "trap-2-True-False",
+      "instructions": 28
+    },
+    {
+      "name": "trap-2-True-True",
+      "instructions": 12
+    },
+    {
+      "name": "trap-15-False-False",
+      "instructions": 10
+    },
+    {
+      "name": "trap-15-False-True",
+      "instructions": 12
+    },
+    {
+      "name": "trap-15-True-False",
+      "instructions": 28
+    },
+    {
+      "name": "trap-15-True-True",
+      "instructions": 12
+    },
+    {
+      "name": "trap-16-False-False",
+      "instructions": 6
+    },
+    {
+      "name": "trap-16-False-True",
+      "instructions": 6
+    },
+    {
+      "name": "trap-16-True-False",
+      "instructions": 24
+    },
+    {
+      "name": "trap-16-True-True",
+      "instructions": 24
+    },
+    {
+      "name": "trap-73-False-False",
+      "instructions": 6
+    },
+    {
+      "name": "trap-73-False-True",
+      "instructions": 6
+    },
+    {
+      "name": "trap-73-True-False",
+      "instructions": 24
+    },
+    {
+      "name": "trap-73-True-True",
+      "instructions": 24
+    },
+    {
+      "name": "trap-252-False-False",
+      "instructions": 6
+    },
+    {
+      "name": "trap-252-False-True",
+      "instructions": 6
+    },
+    {
+      "name": "trap-252-True-False",
+      "instructions": 24
+    },
+    {
+      "name": "trap-252-True-True",
+      "instructions": 24
+    },
+    {
+      "name": "bounds-.set--1",
+      "instructions": 63
+    },
+    {
+      "name": "bounds-.set-32",
+      "instructions": 63
+    },
+    {
+      "name": "bounds-.aar4stack--1",
+      "instructions": 49
+    },
+    {
+      "name": "bounds-.aar4stack-32",
+      "instructions": 51
+    },
+    {
+      "name": "rck--100-100--101-False",
+      "instructions": 39
+    },
+    {
+      "name": "rck--100-100--101-True",
+      "instructions": 23
+    },
+    {
+      "name": "rck--100-100--100-False",
+      "instructions": 9
+    },
+    {
+      "name": "rck--100-100--100-True",
+      "instructions": 9
+    },
+    {
+      "name": "rck--100-100-100-False",
+      "instructions": 9
+    },
+    {
+      "name": "rck--100-100-100-True",
+      "instructions": 9
+    },
+    {
+      "name": "rck--100-100-101-False",
+      "instructions": 41
+    },
+    {
+      "name": "rck--100-100-101-True",
+      "instructions": 25
+    },
+    {
+      "name": "rck--100--10--101-False",
+      "instructions": 39
+    },
+    {
+      "name": "rck--100--10--101-True",
+      "instructions": 23
+    },
+    {
+      "name": "rck--100--10--100-False",
+      "instructions": 9
+    },
+    {
+      "name": "rck--100--10--100-True",
+      "instructions": 9
+    },
+    {
+      "name": "rck--100--10--10-False",
+      "instructions": 9
+    },
+    {
+      "name": "rck--100--10--10-True",
+      "instructions": 9
+    },
+    {
+      "name": "rck--100--10--9-False",
+      "instructions": 41
+    },
+    {
+      "name": "rck--100--10--9-True",
+      "instructions": 25
+    },
+    {
+      "name": "rck--2147483648-2147483647--2147483648-False",
+      "instructions": 9
+    },
+    {
+      "name": "rck--2147483648-2147483647--2147483648-True",
+      "instructions": 9
+    },
+    {
+      "name": "rck--2147483648-2147483647-2147483647-False",
+      "instructions": 9
+    },
+    {
+      "name": "rck--2147483648-2147483647-2147483647-True",
+      "instructions": 9
+    },
+    {
+      "name": "EM-sig-O0",
+      "instructions": 26
+    },
+    {
+      "name": "EM-lim-O0",
+      "instructions": 8
+    },
+    {
+      "name": "EM-cai-O0",
+      "instructions": 13
+    },
+    {
+      "name": "EM-frame-O0",
+      "instructions": 22
+    },
+    {
+      "name": "EM-load12-O0",
+      "instructions": 12
+    },
+    {
+      "name": "EM-array-O0",
+      "instructions": 29
+    },
+    {
+      "name": "EM-trap-O0",
+      "instructions": 34
+    },
+    {
+      "name": "EM-sp-O0",
+      "instructions": 7
+    },
+    {
+      "name": "EM-dynlar-O0",
+      "instructions": 96
+    },
+    {
+      "name": "EM-dynsar-O0",
+      "instructions": 168
+    },
+    {
+      "name": "EM-dynlar12-O0",
+      "instructions": 193
+    },
+    {
+      "name": "EM-dynsar12-O0",
+      "instructions": 136
+    },
+    {
+      "name": "EM-set-O0",
+      "instructions": 68
+    },
+    {
+      "name": "EM-load12ind-O0",
+      "instructions": 13
+    },
+    {
+      "name": "EM-set8-O0",
+      "instructions": 249
+    },
+    {
+      "name": "EM-cms8-O0",
+      "instructions": 168
+    },
+    {
+      "name": "EM-dup8-O0",
+      "instructions": 7
+    },
+    {
+      "name": "EM-zer32-O0",
+      "instructions": 181
+    },
+    {
+      "name": "EM-lxl2-O0",
+      "instructions": 23
+    },
+    {
+      "name": "EM-lxa2-O0",
+      "instructions": 24
+    },
+    {
+      "name": "EM-rotate-O0",
+      "instructions": 5
+    },
+    {
+      "name": "EM-ldf8-O0",
+      "instructions": 7
+    },
+    {
+      "name": "EM-sdf8-O0",
+      "instructions": 10
+    },
+    {
+      "name": "EM-sig-O1",
+      "instructions": 26
+    },
+    {
+      "name": "EM-lim-O1",
+      "instructions": 8
+    },
+    {
+      "name": "EM-cai-O1",
+      "instructions": 13
+    },
+    {
+      "name": "EM-frame-O1",
+      "instructions": 22
+    },
+    {
+      "name": "EM-load12-O1",
+      "instructions": 12
+    },
+    {
+      "name": "EM-array-O1",
+      "instructions": 29
+    },
+    {
+      "name": "EM-trap-O1",
+      "instructions": 34
+    },
+    {
+      "name": "EM-sp-O1",
+      "instructions": 7
+    },
+    {
+      "name": "EM-dynlar-O1",
+      "instructions": 96
+    },
+    {
+      "name": "EM-dynsar-O1",
+      "instructions": 168
+    },
+    {
+      "name": "EM-dynlar12-O1",
+      "instructions": 193
+    },
+    {
+      "name": "EM-dynsar12-O1",
+      "instructions": 136
+    },
+    {
+      "name": "EM-set-O1",
+      "instructions": 68
+    },
+    {
+      "name": "EM-load12ind-O1",
+      "instructions": 13
+    },
+    {
+      "name": "EM-set8-O1",
+      "instructions": 249
+    },
+    {
+      "name": "EM-cms8-O1",
+      "instructions": 168
+    },
+    {
+      "name": "EM-dup8-O1",
+      "instructions": 7
+    },
+    {
+      "name": "EM-zer32-O1",
+      "instructions": 181
+    },
+    {
+      "name": "EM-lxl2-O1",
+      "instructions": 23
+    },
+    {
+      "name": "EM-lxa2-O1",
+      "instructions": 24
+    },
+    {
+      "name": "EM-rotate-O1",
+      "instructions": 5
+    },
+    {
+      "name": "EM-ldf8-O1",
+      "instructions": 7
+    },
+    {
+      "name": "EM-sdf8-O1",
+      "instructions": 10
+    },
+    {
+      "name": "upstream-aar-O0",
+      "instructions": 88
+    },
+    {
+      "name": "upstream-aar-O1",
+      "instructions": 88
+    },
+    {
+      "name": "upstream-lar-O0",
+      "instructions": 292
+    },
+    {
+      "name": "upstream-lar-O1",
+      "instructions": 292
+    },
+    {
+      "name": "upstream-sar-O0",
+      "instructions": 691
+    },
+    {
+      "name": "upstream-sar-O1",
+      "instructions": 691
+    },
+    {
+      "name": "upstream-dup-O0",
+      "instructions": 1286
+    },
+    {
+      "name": "upstream-dup-O1",
+      "instructions": 1286
+    },
+    {
+      "name": "upstream-exg-O0",
+      "instructions": 1828
+    },
+    {
+      "name": "upstream-exg-O1",
+      "instructions": 1828
+    },
+    {
+      "name": "upstream-and-O0",
+      "instructions": 41
+    },
+    {
+      "name": "upstream-and-O1",
+      "instructions": 41
+    },
+    {
+      "name": "upstream-ior-O0",
+      "instructions": 40
+    },
+    {
+      "name": "upstream-ior-O1",
+      "instructions": 40
+    },
+    {
+      "name": "upstream-xor-O0",
+      "instructions": 40
+    },
+    {
+      "name": "upstream-xor-O1",
+      "instructions": 40
+    },
+    {
+      "name": "upstream-andv-O0",
+      "instructions": 239
+    },
+    {
+      "name": "upstream-andv-O1",
+      "instructions": 239
+    },
+    {
+      "name": "upstream-iorv-O0",
+      "instructions": 239
+    },
+    {
+      "name": "upstream-iorv-O1",
+      "instructions": 239
+    },
+    {
+      "name": "upstream-xorv-O0",
+      "instructions": 253
+    },
+    {
+      "name": "upstream-xorv-O1",
+      "instructions": 253
+    },
+    {
+      "name": "upstream-rck-O0",
+      "instructions": 377
+    },
+    {
+      "name": "upstream-rck-O1",
+      "instructions": 377
+    },
+    {
+      "name": "upstream-rotate-O0",
+      "instructions": 191
+    },
+    {
+      "name": "upstream-rotate-O1",
+      "instructions": 191
+    },
+    {
+      "name": "upstream-pascalsets-O0",
+      "instructions": 451259
+    },
+    {
+      "name": "upstream-pascalsets-O1",
+      "instructions": 451259
+    },
+    {
+      "name": "upstream-NestProc-O0",
+      "instructions": 2708
+    },
+    {
+      "name": "upstream-NestProc-O1",
+      "instructions": 2708
+    },
+    {
+      "name": "upstream-Set100-O0",
+      "instructions": 17631
+    },
+    {
+      "name": "upstream-Set100-O1",
+      "instructions": 17631
+    },
+    {
+      "name": "upstream-bug-22-inn-O0",
+      "instructions": 550
+    },
+    {
+      "name": "upstream-bug-22-inn-O1",
+      "instructions": 550
+    }
+  ],
+  "links": [
+    {
+      "language": "pascal",
+      "fixture": "hello",
+      "optimization": 0,
+      "bytes": 5660,
+      "sha256": "31a8969cfa5ef8913159bcde281c8c192a56122c8c8333cb26b0f12533fba222"
+    },
+    {
+      "language": "pascal",
+      "fixture": "hello",
+      "optimization": 1,
+      "bytes": 5660,
+      "sha256": "31a8969cfa5ef8913159bcde281c8c192a56122c8c8333cb26b0f12533fba222"
+    },
+    {
+      "language": "pascal",
+      "fixture": "integers",
+      "optimization": 0,
+      "bytes": 6644,
+      "sha256": "985c223ec0dcc74a92725b02ca3b9e2acb149037f7ccb78334b3ae2d63a464a6"
+    },
+    {
+      "language": "pascal",
+      "fixture": "integers",
+      "optimization": 1,
+      "bytes": 6644,
+      "sha256": "985c223ec0dcc74a92725b02ca3b9e2acb149037f7ccb78334b3ae2d63a464a6"
+    },
+    {
+      "language": "modula2",
+      "fixture": "hello",
+      "optimization": 0,
+      "bytes": 32540,
+      "sha256": "38f198144bf2e99e89358d83b90c6db1019e3ca2c7447940e89bdcb3dc7e1ce1"
+    },
+    {
+      "language": "modula2",
+      "fixture": "hello",
+      "optimization": 1,
+      "bytes": 32540,
+      "sha256": "38f198144bf2e99e89358d83b90c6db1019e3ca2c7447940e89bdcb3dc7e1ce1"
+    },
+    {
+      "language": "modula2",
+      "fixture": "integers",
+      "optimization": 0,
+      "bytes": 33100,
+      "sha256": "1bf84c9961b3658a9ef3a8cc121016c89a24b9354dc9839377d10c9604239cd7"
+    },
+    {
+      "language": "modula2",
+      "fixture": "integers",
+      "optimization": 1,
+      "bytes": 33100,
+      "sha256": "1bf84c9961b3658a9ef3a8cc121016c89a24b9354dc9839377d10c9604239cd7"
+    }
+  ],
+  "platLinks": [
+    {
+      "fixture": "core/aar",
+      "language": "e",
+      "flags": [
+        "-O"
+      ],
+      "bytes": 1972,
+      "sha256": "6af23747c063f66de534e836e4ab0c06eacf84fe19057e436179126c43d24cfb"
+    },
+    {
+      "fixture": "core/and",
+      "language": "e",
+      "flags": [
+        "-O"
+      ],
+      "bytes": 1744,
+      "sha256": "452a988a7eae5c99a94f9ea1147578ed857ca8fcd0d8de940d5f4a0a5ef5ade7"
+    },
+    {
+      "fixture": "core/andbool",
+      "language": "e",
+      "flags": [
+        "-O"
+      ],
+      "bytes": 2304,
+      "sha256": "2c3153914bdde2070026e131277cba3128fd275213b194a491e7a9c89cc5ee03"
+    },
+    {
+      "fixture": "core/andv",
+      "language": "e",
+      "flags": [
+        "-O"
+      ],
+      "bytes": 1936,
+      "sha256": "fdaee70765491fc5fd44138b19aed9865365b16ff8649908b396426adc4bf40d"
+    },
+    {
+      "fixture": "core/brk",
+      "language": "c",
+      "flags": [
+        "-O"
+      ],
+      "bytes": 2192,
+      "sha256": "da1359620df6ea66c6e37d28d5120e5367f4060347a95d03839f95fefff80a85"
+    },
+    {
+      "fixture": "core/bss",
+      "language": "e",
+      "flags": [
+        "-O"
+      ],
+      "bytes": 1612,
+      "sha256": "62b1363a155b920617837485edd189ed2876931ccd57029015e6d0addde163d5"
+    },
+    {
+      "fixture": "core/bytediv",
+      "language": "e",
+      "flags": [
+        "-O"
+      ],
+      "bytes": 1708,
+      "sha256": "90a54241d66b04f120eda5ed2863c637c3503c0bdfe312cc4e596bba0b1a6b70"
+    },
+    {
+      "fixture": "core/calloc",
+      "language": "c",
+      "flags": [
+        "-O"
+      ],
+      "bytes": 3036,
+      "sha256": "04729d3c5dce3cdab1efb5ea481e442ddf20c8e4cc2685fbaf1584bd877e0ba1"
+    },
+    {
+      "fixture": "core/cii",
+      "language": "e",
+      "flags": [
+        "-O"
+      ],
+      "bytes": 1540,
+      "sha256": "f5940c69cbbfb74113d347ba22483da8aed41f51236f7fb2cb5f117be49db8a0"
+    },
+    {
+      "fixture": "core/cmi",
+      "language": "e",
+      "flags": [
+        "-O"
+      ],
+      "bytes": 1700,
+      "sha256": "f379ecea9c5112fa1103bb95ff155a8acedf11a33b28a76a2bb59b3a0049e832"
+    },
+    {
+      "fixture": "core/cms",
+      "language": "e",
+      "flags": [
+        "-O"
+      ],
+      "bytes": 2016,
+      "sha256": "6a927637a71e17052c2b81e2ac19e44642c8ab2825dd281f7ae56c3d870c4e82"
+    },
+    {
+      "fixture": "core/cmu",
+      "language": "e",
+      "flags": [
+        "-O"
+      ],
+      "bytes": 1720,
+      "sha256": "d5932ca2492c11bd1c0b2344ca246bd66189e383553d03149c1c129954398a6f"
+    },
+    {
+      "fixture": "core/csa",
+      "language": "e",
+      "flags": [
+        "-O"
+      ],
+      "bytes": 1764,
+      "sha256": "81f0835fe60a4ed22ff26227dc3421f4101a84f393badc4eb0f9b61275ac0b81"
+    },
+    {
+      "fixture": "core/csb",
+      "language": "e",
+      "flags": [
+        "-O"
+      ],
+      "bytes": 1820,
+      "sha256": "ae43c634497bd8bc4f1fa7dd28a6671b5db38c666d847071adfcec195d8d4d9d"
+    },
+    {
+      "fixture": "core/_dummy",
+      "language": "e",
+      "flags": [
+        "-O"
+      ],
+      "bytes": 1476,
+      "sha256": "b7643c8cd179b2773167dee56e73fed824228809c92feb1e0057fd03ce365081"
+    },
+    {
+      "fixture": "core/dup",
+      "language": "e",
+      "flags": [
+        "-O"
+      ],
+      "bytes": 2156,
+      "sha256": "92e26ada0e3c594523c03ac77b2fccbde63f954659e05a14ca71f9c31990b59c"
+    },
+    {
+      "fixture": "core/exg",
+      "language": "e",
+      "flags": [
+        "-O"
+      ],
+      "bytes": 2076,
+      "sha256": "63b64c83baf578d011ed31a72e578f4a3a9937909b260931c3d9d7246df970cb"
+    },
+    {
+      "fixture": "core/foldcii",
+      "language": "e",
+      "flags": [
+        "-O",
+        "-O3"
+      ],
+      "bytes": 2228,
+      "sha256": "4922f0c1a3bb83f2bdc7c6c743eb2b2ed5a289dc02bb871ea781b7212b7b4db6"
+    },
+    {
+      "fixture": "core/foldoverflow",
+      "language": "e",
+      "flags": [
+        "-O",
+        "-O3"
+      ],
+      "bytes": 1984,
+      "sha256": "eba57d34381eae82a2924b8af0d65fb185d3e94bb55f6c06220c8b3674db9349"
+    },
+    {
+      "fixture": "core/inn",
+      "language": "e",
+      "flags": [
+        "-O"
+      ],
+      "bytes": 2032,
+      "sha256": "b2e214f3cc48883736a6c24697f2f4809870848c3b16d175e83cf3f1534655a2"
+    },
+    {
+      "fixture": "core/intadd",
+      "language": "e",
+      "flags": [
+        "-O"
+      ],
+      "bytes": 1820,
+      "sha256": "e95732298ac468cb5da89597d76dc0bf6eef9f7b1d94483e5ddcd61f6be408cc"
+    },
+    {
+      "fixture": "core/intcmp",
+      "language": "e",
+      "flags": [
+        "-O"
+      ],
+      "bytes": 2580,
+      "sha256": "a129a6e6d665f14060834d41cdc1cbd7a5fcc4c651d779496b2c0ecc7bdd39f0"
+    },
+    {
+      "fixture": "core/intdiv",
+      "language": "e",
+      "flags": [
+        "-O"
+      ],
+      "bytes": 1876,
+      "sha256": "df1e009343373b2a35371e13ba2a6d8b9a5fc0ffbe402d4726ce1e62e3419a7b"
+    },
+    {
+      "fixture": "core/intrem",
+      "language": "e",
+      "flags": [
+        "-O"
+      ],
+      "bytes": 1924,
+      "sha256": "169165aa2ad3541490b0219a52e97d9ab58786b444a66828364d2b0b7e5334d4"
+    },
+    {
+      "fixture": "core/intshift",
+      "language": "e",
+      "flags": [
+        "-O"
+      ],
+      "bytes": 2400,
+      "sha256": "c38790d41b908f8fb240a5be40c7f86985f37a47817d583ab9d65ee9e7358931"
+    },
+    {
+      "fixture": "core/intsub",
+      "language": "e",
+      "flags": [
+        "-O"
+      ],
+      "bytes": 1856,
+      "sha256": "be4222ab256bdb38e6a2ee619719c65683eae4bbc3c2b4b6a7cdd41af26226f2"
+    },
+    {
+      "fixture": "core/ior",
+      "language": "e",
+      "flags": [
+        "-O"
+      ],
+      "bytes": 1744,
+      "sha256": "79cbf360e18d3e9cd79c6e7b8b8c746369dae10ac1d1f2dbc65188b370112014"
+    },
+    {
+      "fixture": "core/iorv",
+      "language": "e",
+      "flags": [
+        "-O"
+      ],
+      "bytes": 1936,
+      "sha256": "94ca0042fc89f480bcc84f6c62dd8069abafbf60547129756f26962dd055bece"
+    },
+    {
+      "fixture": "core/lar",
+      "language": "e",
+      "flags": [
+        "-O"
+      ],
+      "bytes": 1992,
+      "sha256": "65136e417284dd4b78ae2c9dcb131a7e83a9552c128fabe0fe278a10448f2ac4"
+    },
+    {
+      "fixture": "core/mulminus1",
+      "language": "e",
+      "flags": [
+        "-O"
+      ],
+      "bytes": 1584,
+      "sha256": "c806c4f0d6f5dcd168ec548a04a2f265ea4b93847b330023179f56b0914a4f13"
+    },
+    {
+      "fixture": "core/negunsigned",
+      "language": "e",
+      "flags": [
+        "-O"
+      ],
+      "bytes": 1476,
+      "sha256": "b7643c8cd179b2773167dee56e73fed824228809c92feb1e0057fd03ce365081"
+    },
+    {
+      "fixture": "core/newdispose",
+      "language": "p",
+      "flags": [
+        "-O"
+      ],
+      "bytes": 6300,
+      "sha256": "8ab8a39ee4a97a1bbfccf1881e17210cde462190ece5fe345936e9bd10e43cdb"
+    },
+    {
+      "fixture": "core/pascalsets",
+      "language": "p",
+      "flags": [
+        "-O"
+      ],
+      "bytes": 6392,
+      "sha256": "1b2d71d1e9f2a01a79899879f595ea3d14b4e04e7b8d1c89f151d117e89269d0"
+    },
+    {
+      "fixture": "core/rck",
+      "language": "e",
+      "flags": [
+        "-O"
+      ],
+      "bytes": 2292,
+      "sha256": "fb390859941f755d381059f493247b135123621f57ccce4b1fa1614db41e9136"
+    },
+    {
+      "fixture": "core/rotate",
+      "language": "e",
+      "flags": [
+        "-O"
+      ],
+      "bytes": 1756,
+      "sha256": "601d8f7be2427af009185bcac09d622d0a7c4a33369e09667d8ed42bf00837ce"
+    },
+    {
+      "fixture": "core/sar",
+      "language": "e",
+      "flags": [
+        "-O"
+      ],
+      "bytes": 2492,
+      "sha256": "4812068202723e0ef5fb49293df45e3ca1855b2d56778bdc30f5182cd197702e"
+    },
+    {
+      "fixture": "core/set",
+      "language": "e",
+      "flags": [
+        "-O"
+      ],
+      "bytes": 1908,
+      "sha256": "8f31f64c582ea2b87f3c881485b3c259075252995f467b0e3a1bf517eaee8707"
+    },
+    {
+      "fixture": "core/setjmp",
+      "language": "c",
+      "flags": [
+        "-O"
+      ],
+      "bytes": 2540,
+      "sha256": "daead9c3c382624babd8ea817204b67ac3c7836ad70b3cf0d8e53f9bd59cb955"
+    },
+    {
+      "fixture": "core/structcopy",
+      "language": "e",
+      "flags": [
+        "-O"
+      ],
+      "bytes": 3732,
+      "sha256": "0852b25ba383742aea9240cf754182fd2600728c10ed4a5e302a6542812b0b54"
+    },
+    {
+      "fixture": "core/volatile",
+      "language": "e",
+      "flags": [
+        "-O"
+      ],
+      "bytes": 2032,
+      "sha256": "969643a555aae2aa2b9f953f7cf76566466323b572f7fd491a58737bb3f1ce7f"
+    },
+    {
+      "fixture": "core/utf8",
+      "language": "e",
+      "flags": [
+        "-O"
+      ],
+      "bytes": 1848,
+      "sha256": "12c45a98b1fc61c0ac29541b33131b42b7b4046613909b98f1e98c956a6fec5a"
+    },
+    {
+      "fixture": "core/wide",
+      "language": "e",
+      "flags": [
+        "-O"
+      ],
+      "bytes": 1780,
+      "sha256": "907dd7e5036118dd45a4a00829c6eeb09bbef96538ead3b4b13fd58fa08d7384"
+    },
+    {
+      "fixture": "core/xor",
+      "language": "e",
+      "flags": [
+        "-O"
+      ],
+      "bytes": 1740,
+      "sha256": "c331cc05e6d100904b6e9a295bc8436be3f5448d133294ccd1805ffbebec3a66"
+    },
+    {
+      "fixture": "core/xorv",
+      "language": "e",
+      "flags": [
+        "-O"
+      ],
+      "bytes": 1952,
+      "sha256": "b28e7efbd5b180091bcecf7441b29c5c1767e386f41f2a4e26dedfa24a26a127"
+    },
+    {
+      "fixture": "bugs/bug-157-i80-varargs",
+      "language": "c",
+      "flags": [
+        "-O"
+      ],
+      "bytes": 2636,
+      "sha256": "ad88a9d024ff081c03bd1685cf1f7491fa1f4c95b14f7d825efd25c73ea6696b"
+    },
+    {
+      "fixture": "bugs/bug-164-faddrn",
+      "language": "c",
+      "flags": [
+        "-O"
+      ],
+      "bytes": 1652,
+      "sha256": "414cfa82877cf28c4b6ed601b1054dceff0ea78944fb09458833d318cbaaca43"
+    },
+    {
+      "fixture": "bugs/bug-203-ego-sr",
+      "language": "c",
+      "flags": [
+        "-O",
+        "-O3"
+      ],
+      "bytes": 1860,
+      "sha256": "21953f8faa24434d32e364b8b4d9bc3bc62cfc89895f145fcc1008b0fb250737"
+    },
+    {
+      "fixture": "bugs/bug-22-inn",
+      "language": "mod",
+      "flags": [
+        "-O"
+      ],
+      "bytes": 8992,
+      "sha256": "d10497e1a710cb9ce4394c294e902945f8714f780bcbde83a379245a7e134d0c"
+    },
+    {
+      "fixture": "bugs/bug-62-notvar_var",
+      "language": "e",
+      "flags": [
+        "-O"
+      ],
+      "bytes": 1848,
+      "sha256": "8a2ddcf2a5feb58ebbb58661130aef39b4bd28fd7b478a54347524f620eb9a5b"
+    },
+    {
+      "fixture": "bugs/bug-310-cpp-no-trailing-newline",
+      "language": "c",
+      "flags": [
+        "-O"
+      ],
+      "bytes": 1616,
+      "sha256": "da9914aaa90150f502490cd42f8186169a2f5c7edf9e162ecde8be18bbf0d2af"
+    },
+    {
+      "fixture": "m2/ConvTest",
+      "language": "mod",
+      "flags": [
+        "-O"
+      ],
+      "bytes": 16116,
+      "sha256": "734218561c17dd8a97ea506698e1ec7e80c2c6fd2d0c8b481d98a692c1d4d866"
+    },
+    {
+      "fixture": "m2/NestProc",
+      "language": "mod",
+      "flags": [
+        "-O"
+      ],
+      "bytes": 11524,
+      "sha256": "0f013f00e8417024137ba6d411cddf4bc5401720864d4240f4e24d736408b217"
+    },
+    {
+      "fixture": "m2/OpenArray",
+      "language": "mod",
+      "flags": [
+        "-O"
+      ],
+      "bytes": 10856,
+      "sha256": "02ca51525ed76c0e108c5f205d293070320febe28e205177bc0fcfeec703afbd"
+    },
+    {
+      "fixture": "m2/SemaTest",
+      "language": "mod",
+      "flags": [
+        "-O"
+      ],
+      "bytes": 22752,
+      "sha256": "a58d15a1dbfc762c0b8924746d0b31ecee06cc4a25242d59d69f55fa6bfcbe94"
+    },
+    {
+      "fixture": "m2/Set100",
+      "language": "mod",
+      "flags": [
+        "-O"
+      ],
+      "bytes": 10300,
+      "sha256": "db157ce2bc73bac86ae27fa442a634e30065568b64da7cadc43056d02c240c79"
+    },
+    {
+      "fixture": "m2/StringTest",
+      "language": "mod",
+      "flags": [
+        "-O"
+      ],
+      "bytes": 15880,
+      "sha256": "b17f7510f856811d3f57a043a91fe9426714a156bdab26c655d5358521fb2c75"
+    }
+  ],
+  "baselineLinkFailures": [
+    {
+      "language": "pascal",
+      "fixture": "hello",
+      "optimization": 0,
+      "returncode": 1,
+      "stderr": "Undefined:\n\t.trap\n",
+      "stdout": ""
+    },
+    {
+      "language": "pascal",
+      "fixture": "hello",
+      "optimization": 1,
+      "returncode": 1,
+      "stderr": "Undefined:\n\t.trap\n",
+      "stdout": ""
+    },
+    {
+      "language": "pascal",
+      "fixture": "integers",
+      "optimization": 0,
+      "returncode": 1,
+      "stderr": "Undefined:\n\t.trap\n",
+      "stdout": ""
+    },
+    {
+      "language": "pascal",
+      "fixture": "integers",
+      "optimization": 1,
+      "returncode": 1,
+      "stderr": "Undefined:\n\t.trap\n",
+      "stdout": ""
+    },
+    {
+      "language": "modula2",
+      "fixture": "hello",
+      "optimization": 0,
+      "returncode": 1,
+      "stderr": "Undefined:\n\t.set\n\t.and\n\t.aar4stack\n\t.sar4stack\n\t.lar4stack\n\t.trap\n",
+      "stdout": ""
+    },
+    {
+      "language": "modula2",
+      "fixture": "hello",
+      "optimization": 1,
+      "returncode": 1,
+      "stderr": "Undefined:\n\t.set\n\t.and\n\t.aar4stack\n\t.sar4stack\n\t.lar4stack\n\t.trap\n",
+      "stdout": ""
+    },
+    {
+      "language": "modula2",
+      "fixture": "integers",
+      "optimization": 0,
+      "returncode": 1,
+      "stderr": "\"/workspace/scratch/e68198d07786/ack-vc4/tests/wasm/modula2/integers.mod\", line 22: (warning) variable \"i\" never used/assigned\nUndefined:\n\t.trap\n\t.set\n\t.and\n\t.aar4stack\n\t.sar4stack\n\t.lar4stack\n",
+      "stdout": ""
+    },
+    {
+      "language": "modula2",
+      "fixture": "integers",
+      "optimization": 1,
+      "returncode": 1,
+      "stderr": "\"/workspace/scratch/e68198d07786/ack-vc4/tests/wasm/modula2/integers.mod\", line 22: (warning) variable \"i\" never used/assigned\nUndefined:\n\t.trap\n\t.set\n\t.and\n\t.aar4stack\n\t.sar4stack\n\t.lar4stack\n",
+      "stdout": ""
+    }
+  ],
+  "passed": true
+}

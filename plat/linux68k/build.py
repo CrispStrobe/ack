@@ -10,7 +10,9 @@ build_as(name="as", arch="m68020")
 build_ncg(
     name="ncg",
     arch="m68020",
-    cflags=["-DWORD_SIZE=4", "-DTBL68020=1", "-DTBL68881=1"],
+    # CMP2 is valid 68020 code, but QEMU's m68k translator only implements
+    # its trapping CHK2 variant. The software check preserves EM trap handling.
+    cflags=["-DWORD_SIZE=4", "-DTBL68020=1", "-DTBL68881=1", "-DTBL_SOFT_RCK=1"],
 )
 build_plat_libs(name="plat_libs", arch="m68020", plat="linux68k")
 

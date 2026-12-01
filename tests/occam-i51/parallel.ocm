@@ -1,0 +1,20 @@
+chan c:
+var got:
+proc send(chan result)=
+    chan inside:
+    par
+        inside ! 65536
+        var temporary:
+        seq
+            inside ? temporary
+            result ! temporary
+:
+seq
+    par
+        send(c)
+        c ? got
+    if
+        got=65536
+            output ! 'O'; 'K'; '*n'
+        true
+            exit(97)

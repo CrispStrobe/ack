@@ -2,9 +2,10 @@
 /*	co.c - Routines to handle coroutines */
 #include "ocm_proc.h"
 
-static void search(), RESUMERR();
+static void search(identification id);
+static void RESUMERR(void);
 
-void resume(id) identification id;
+void resume(identification id)
 /* Stops the current process, by saving its stack, and searches for the
  * process with identification 'id' in the group the running process
  * belongs to. If 'id' cannot be found then repeat these actions with
@@ -28,7 +29,7 @@ void resume(id) identification id;
 		RESUMERR();
 }
 
-static void search(id) identification id;
+static void search(identification id)
 /* Searches for the process with identification 'id'.
  * If the process is found it is activated and its process tree is
  * traversed to find the running process.
@@ -59,8 +60,9 @@ static void search(id) identification id;
 	}
 	top_load(proc->stack);
 }
-
-static void delete_group(group) struct procgroup *group;
+
+
+static void delete_group(struct procgroup *group)
 /* Removes the whole group and sub-groups recursively from the running
  * process.
  */
@@ -82,7 +84,7 @@ static void delete_group(group) struct procgroup *group;
 	free( (void *) group);
 }
 
-void coend()
+void coend(void)
 {
 	struct process *proc, *next;
 	struct procgroup *junk;
@@ -109,8 +111,12 @@ void coend()
 		(*group->active)->down=nil;
 }
 
-static void RESUMERR()
+static void RESUMERR(void)
 {
 	write(2, "RESUMERR\n", 9);
+#ifdef __i51
+	_exit(74);
+#else
 	abort();
+#endif
 }

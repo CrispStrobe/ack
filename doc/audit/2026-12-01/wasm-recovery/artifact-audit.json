@@ -1,0 +1,824 @@
+{
+  "schemaVersion": 1,
+  "status": "passed",
+  "artifact": {
+    "id": 15460302407,
+    "runId": 46582543629,
+    "bytes": 173602981,
+    "sha256": "4365a5713d0e56364a81a501965670d8affa0b8cd9c4bb5af8b9dfa211d2f6c4",
+    "crcCheckedEntries": 30588
+  },
+  "source": {
+    "changedPaths": [],
+    "dirty": false,
+    "repository": "https://github.com/CrispStrobe/ack",
+    "revision": "4d9cb494d1d25df07d953166878eba021f4c4895",
+    "sourceFileCount": 9012,
+    "sourceTreeSha256": "ce7a7092f2887bcdc8d86ed5b390180f18ae139467bd0e37721229aaa6fdab45"
+  },
+  "package": {
+    "bytes": 11604178,
+    "sha256": "2f6f069320ac2fb6ef06b9d4f584e2e02dd7fdbb8a1318c743df1b021c7cbeb7",
+    "manifestSha256": "8347350c9cb3b92aae9f729364276a6f160ca87b3cfb1132ab570ea0736700c5",
+    "files": 146,
+    "manifestPayloadBytes": 36669521,
+    "filesystemFiles": 542,
+    "targets": 23,
+    "languageTargetPairs": 148
+  },
+  "reports": [
+    {
+      "path": "wasm/targets/chromium/qualification.json",
+      "bytes": 9156991,
+      "sha256": "7c7c44ca9e93cdedc15937fc5f7753124cb84513226fa6f82c3daf5b74132dd2",
+      "status": "passed",
+      "summary": {
+        "native": {
+          "cells": 592,
+          "compiled": 592,
+          "nativeByteMatches": 0,
+          "executionsPassed": 408,
+          "executionsFailed": 0,
+          "executionsNotRun": 184
+        },
+        "node": {
+          "cells": 592,
+          "compiled": 592,
+          "nativeByteMatches": 592,
+          "executionsPassed": 408,
+          "executionsFailed": 0,
+          "executionsNotRun": 184
+        },
+        "chromium": {
+          "cells": 592,
+          "compiled": 592,
+          "nativeByteMatches": 592,
+          "executionsPassed": 408,
+          "executionsFailed": 0,
+          "executionsNotRun": 184
+        }
+      }
+    },
+    {
+      "path": "wasm/targets/firefox/qualification.json",
+      "bytes": 5341226,
+      "sha256": "c9ec20656e5de1bffcfbf358c0000f6b1b0abf5ba0ff233c018a1c3135f69eff",
+      "status": "passed",
+      "summary": {
+        "native": {
+          "cells": 592,
+          "compiled": 592,
+          "nativeByteMatches": 0,
+          "executionsPassed": 408,
+          "executionsFailed": 0,
+          "executionsNotRun": 184
+        },
+        "firefox": {
+          "cells": 592,
+          "compiled": 592,
+          "nativeByteMatches": 592,
+          "executionsPassed": 408,
+          "executionsFailed": 0,
+          "executionsNotRun": 184
+        }
+      }
+    },
+    {
+      "path": "wasm/targets/webkit/qualification.json",
+      "bytes": 6399674,
+      "sha256": "1fa5ec4a7baeb9068a259984430f647bdef9ad809a0e5aa939d62427a661f91e",
+      "status": "passed",
+      "summary": {
+        "native": {
+          "cells": 592,
+          "compiled": 592,
+          "nativeByteMatches": 0,
+          "executionsPassed": 408,
+          "executionsFailed": 0,
+          "executionsNotRun": 184
+        },
+        "webkit": {
+          "cells": 592,
+          "compiled": 592,
+          "nativeByteMatches": 592,
+          "executionsPassed": 408,
+          "executionsFailed": 0,
+          "executionsNotRun": 184
+        }
+      }
+    },
+    {
+      "path": "wasm/target-editor/chromium/qualification.json",
+      "bytes": 182833,
+      "sha256": "a79da05f3fe38d822cb8632409198789d02fb98ce99ca817f563a08a8d4750b8",
+      "status": "passed",
+      "summary": null
+    },
+    {
+      "path": "wasm/target-editor/firefox/qualification.json",
+      "bytes": 142848,
+      "sha256": "8a43aa2e89613d37b2421416c62f188d891a96778869a5c79d9a487d419bb3d7",
+      "status": "passed",
+      "summary": null
+    },
+    {
+      "path": "wasm/target-editor/webkit/qualification.json",
+      "bytes": 182818,
+      "sha256": "4b33edde982e7db77fec8fb1725eb253fbc58a84a2e84cf830b4b47d85c4bc66",
+      "status": "passed",
+      "summary": null
+    },
+    {
+      "path": "wasm/check/qualification.json",
+      "bytes": 1464080,
+      "sha256": "223e110d9c95eef200e55efbc3912f2258fa478987d9942de082425a7596fcb6",
+      "status": "passed",
+      "summary": null
+    },
+    {
+      "path": "wasm/cpm-runner/chromium/qualification.json",
+      "bytes": 168274,
+      "sha256": "a513bcba1adcbc8fd0409fcc63616e66ac222c421a94203b219c244f3964a8a6",
+      "status": "passed",
+      "summary": {
+        "hosts": 1,
+        "nativeCasesPerHost": 37,
+        "controlsPerHost": 64,
+        "nativeControlComparisons": 21
+      }
+    },
+    {
+      "path": "wasm/cpm-runner/firefox/qualification.json",
+      "bytes": 153683,
+      "sha256": "54c60dcc13bf1f4e76214c05e08a52c8d79a4c64df60737267b0b04d13f5d21d",
+      "status": "passed",
+      "summary": {
+        "hosts": 1,
+        "nativeCasesPerHost": 37,
+        "controlsPerHost": 64,
+        "nativeControlComparisons": 21
+      }
+    },
+    {
+      "path": "wasm/cpm-runner/node/qualification.json",
+      "bytes": 116252,
+      "sha256": "b57fa36211258a34ceae1293427eef5f417279a6485a5346199eb1546cceb831",
+      "status": "passed",
+      "summary": {
+        "hosts": 1,
+        "nativeCasesPerHost": 37,
+        "controlsPerHost": 64,
+        "nativeControlComparisons": 21
+      }
+    },
+    {
+      "path": "wasm/cpm-runner/webkit/qualification.json",
+      "bytes": 173490,
+      "sha256": "11cca6bdacb2059fe7f55534f37d513eeda284c3ead78c4b6ff8e815c9cc9491",
+      "status": "passed",
+      "summary": {
+        "hosts": 1,
+        "nativeCasesPerHost": 37,
+        "controlsPerHost": 64,
+        "nativeControlComparisons": 21
+      }
+    },
+    {
+      "path": "wasm/embedding/chromium/qualification.json",
+      "bytes": 86719,
+      "sha256": "e77bfe1de2beeb928c152fe07ef792fb772ff4d8f36163a65748df90a29900fb",
+      "status": "passed",
+      "summary": null
+    },
+    {
+      "path": "wasm/embedding/firefox/qualification.json",
+      "bytes": 62476,
+      "sha256": "498130c749626c667c24e1ae5f2a6900a6676dd02b4decec8a90848b8587caee",
+      "status": "passed",
+      "summary": null
+    },
+    {
+      "path": "wasm/embedding/webkit/qualification.json",
+      "bytes": 86708,
+      "sha256": "946b9aa9d9322fa34918dc775723473166563f50db4a73026e0e370b80084f96",
+      "status": "passed",
+      "summary": null
+    },
+    {
+      "path": "wasm/offline/chromium/qualification.json",
+      "bytes": 339059,
+      "sha256": "7d9611f76ca32a144eaa3b9f1e7257c7c53081d9e3f97a4c2eeba71503e20f26",
+      "status": "passed",
+      "summary": null
+    },
+    {
+      "path": "wasm/offline/firefox/qualification.json",
+      "bytes": 229895,
+      "sha256": "8661e52aea94e0847284c9eeda644ed3cc1d9f0422ff170aea1cec59af6fb0e7",
+      "status": "passed",
+      "summary": null
+    },
+    {
+      "path": "wasm/offline/webkit/qualification.json",
+      "bytes": 269083,
+      "sha256": "f31d30cb1d9a787f1d9ff425ad8fd00598fcb95955370a91244ea12f300f9c0f",
+      "status": "passed",
+      "summary": null
+    },
+    {
+      "path": "wasm/offline-lifecycle/chromium/qualification.json",
+      "bytes": 279616,
+      "sha256": "ca10f6f7e38a30c262b9f253d5a1aba8d4a51443c4b75dc2e91fdbc139abdbd7",
+      "status": "passed",
+      "summary": null
+    },
+    {
+      "path": "wasm/offline-lifecycle/firefox/qualification.json",
+      "bytes": 280419,
+      "sha256": "206141d9066b4a39060f89f085374215242fd7f8d2a63eed0a2ca3d5dd9be5bb",
+      "status": "passed",
+      "summary": null
+    },
+    {
+      "path": "wasm/offline-lifecycle/webkit/qualification.json",
+      "bytes": 279742,
+      "sha256": "cb80deb85ddad60541124c54ae574d1c849b6781f7b3bdeb6dc90368132143d3",
+      "status": "passed",
+      "summary": null
+    },
+    {
+      "path": "wasm/pascal-host/qualification.json",
+      "bytes": 4325,
+      "sha256": "4894198cb1526450ca6a0546efbedd61a3a633904299275737ef77f8ec92a729",
+      "status": "passed",
+      "summary": null
+    },
+    {
+      "path": "wasm/pascal-file-layout/qualification.json",
+      "bytes": 21126,
+      "sha256": "c346bc59af6ccd55569e1ce6029818560eb256c94ffbbe5bd7ee84f5699df279",
+      "status": "passed",
+      "summary": {
+        "layoutCases": 6,
+        "layoutCasesPassed": 6,
+        "invalidFlags": 5,
+        "invalidFlagsRejected": 5
+      }
+    },
+    {
+      "path": "wasm/minix-converter/qualification.json",
+      "bytes": 9193,
+      "sha256": "8c59bcdbb90713918dd59679ef5c581b658c3e69f11502089eb23785413d6a72",
+      "status": "passed",
+      "summary": null
+    },
+    {
+      "path": "wasm/cpm-files/qualification.json",
+      "bytes": 22944,
+      "sha256": "b714a92658ca92a84ce944fad7d980fe3fb1c5c17de2f91fa6801a2a64ed128f",
+      "status": "passed",
+      "summary": null
+    },
+    {
+      "path": "wasm/em-opt-binary/qualification.json",
+      "bytes": 17181,
+      "sha256": "7303e4058587c3fc02ed1054f1a208eb845af0ad743c9d2bb4b91fcae14e5dd1",
+      "status": "passed",
+      "summary": null
+    },
+    {
+      "path": "wasm/runtime-diagnostics/qualification.json",
+      "bytes": 8753,
+      "sha256": "77fce5cc0911353c054890c501a1c17a3fd080ff5cf307eaef5f7a576540d360",
+      "status": "passed",
+      "summary": null
+    },
+    {
+      "path": "wasm/exit-callbacks/qualification.json",
+      "bytes": 44717,
+      "sha256": "e7912516ccdf8d193635378b6b7a542c818bd7be90af3800a3caafb100cf8802",
+      "status": "passed",
+      "summary": null
+    },
+    {
+      "path": "wasm/vc4-runtime/qualification.json",
+      "bytes": 43740,
+      "sha256": "6fdaedc954c9e12613299f27dc0b64718904681ae8258191eb7ff090b90e28cc",
+      "status": "passed",
+      "summary": null
+    },
+    {
+      "path": "wasm/i80-ranges/qualification.json",
+      "bytes": 59189,
+      "sha256": "453fccfde6a5eed7608d7dc52d1ed4efb6725d0982cb9e4cf73a4cae65580dab",
+      "status": "passed",
+      "summary": null
+    },
+    {
+      "path": "wasm/i80-host/qualification.json",
+      "bytes": 173308,
+      "sha256": "c56d5c7da66c959c22ab90dea65bb1c24335d5396a4e1de5d5ad42cb059a5458",
+      "status": "passed",
+      "summary": null
+    },
+    {
+      "path": "wasm/m2-io-widths/qualification.json",
+      "bytes": 156715,
+      "sha256": "d1e8543cdd54be54cdac9130fc36549fa09d7768ec7896fb4ba830dfb83c97c5",
+      "status": "passed",
+      "summary": null
+    },
+    {
+      "path": "wasm/fortran-host/qualification.json",
+      "bytes": 5116,
+      "sha256": "ec3b2a387a72616409e32277163931b380df50d9398c680960265a8af58aeef3",
+      "status": "passed",
+      "summary": null
+    },
+    {
+      "path": "wasm/emvm-console/qualification.json",
+      "bytes": 2473,
+      "sha256": "0d6ae9115a0290fcf602803b233acde4ae09e0b5eeaeba42807c75e5e820137b",
+      "status": "passed",
+      "summary": null
+    },
+    {
+      "path": "wasm/emvm-host/qualification.json",
+      "bytes": 105841,
+      "sha256": "b12c432619302af2fbf2ec8cf9eb20538ed1c200e37b1fd2fc983731e53f035c",
+      "status": "passed",
+      "summary": null
+    },
+    {
+      "path": "wasm/smallboard-runtime/qualification.json",
+      "bytes": 120093,
+      "sha256": "99049cab0cbd6627d834007cd2960128df3504eee7aefa050a3d2396969aed4e",
+      "status": "passed",
+      "summary": null
+    },
+    {
+      "path": "wasm/pascal-writes/qualification.json",
+      "bytes": 8951,
+      "sha256": "b4128aee1306ac25ecbcaeb386705f1124fe4492245a1137872beca197d14958",
+      "status": "passed",
+      "summary": null
+    },
+    {
+      "path": "wasm/fortran-runtime/qualification.json",
+      "bytes": 2437214,
+      "sha256": "c2f8ca0de6eee824845885853fa16159c9a39d26904bf32de00b63c88c3b7bc6",
+      "status": "passed",
+      "summary": null
+    },
+    {
+      "path": "wasm/fortran-storage/qualification.json",
+      "bytes": 43925,
+      "sha256": "295aef005f6abe31c1d9f93d6045239b774db60725f32714552621c8bb261d68",
+      "status": "passed",
+      "summary": null
+    },
+    {
+      "path": "wasm/mcg-conversions/qualification.json",
+      "bytes": 4026,
+      "sha256": "44879cc896b1af2ae561f125f3c7254d20bc358c67c345edce9b49f559787159",
+      "status": "passed",
+      "summary": null
+    },
+    {
+      "path": "wasm/mcg-locals/qualification.json",
+      "bytes": 101842,
+      "sha256": "adb850005278edb576278a3647c97bc600871323a245ef6db10d575d79ce9f3d",
+      "status": "passed",
+      "summary": null
+    },
+    {
+      "path": "wasm/mcg-bss/qualification.json",
+      "bytes": 7186,
+      "sha256": "733ad49e7be17c0ecc030c16caf67d988b651c3834468e81dcce27ea4d51e9aa",
+      "status": "passed",
+      "summary": null
+    },
+    {
+      "path": "wasm/mcg-hol/qualification.json",
+      "bytes": 12881,
+      "sha256": "8f91ead9bd5ccc213a3cc3d5522c7c3b62a02c314ac1041135f654d001b1993c",
+      "status": "passed",
+      "summary": null
+    },
+    {
+      "path": "wasm/pascal-division/qualification.json",
+      "bytes": 157546,
+      "sha256": "34080196868a0eaaee345c01ffb88db710228499e091d692de852c9c6ee3e758",
+      "status": "passed",
+      "summary": null
+    },
+    {
+      "path": "wasm/em-int-host/em22/qualification.json",
+      "bytes": 129008,
+      "sha256": "c01331bbf82ccb668ce19e396b045f6d69afc53d527e1ae033f01d01a012c929",
+      "status": "passed",
+      "summary": null
+    },
+    {
+      "path": "wasm/em-int-host/em24/qualification.json",
+      "bytes": 129008,
+      "sha256": "96013fd939b46229625d7c4240e0256cc10c467afe7d573d70a16bc7abc9a553",
+      "status": "passed",
+      "summary": null
+    },
+    {
+      "path": "wasm/em-int-host/em44/qualification.json",
+      "bytes": 134993,
+      "sha256": "477a2e235ef621cbb2b9f83da2c04de31bd4332fd21111751ec10d0829f159d1",
+      "status": "passed",
+      "summary": null
+    },
+    {
+      "path": "wasm/occam-runtime-host/em22/qualification.json",
+      "bytes": 57001,
+      "sha256": "1ba520759c94ff7356468095e71769b5c3a5a6cdbe33253ce225db65c2fc3cd1",
+      "status": "passed",
+      "summary": null
+    },
+    {
+      "path": "wasm/occam-runtime-host/em24/qualification.json",
+      "bytes": 57529,
+      "sha256": "c505902302653980e1b0da5a00879c6e76f90b4ffcc96125851c19e0c89007ba",
+      "status": "passed",
+      "summary": null
+    },
+    {
+      "path": "wasm/occam-runtime-host/em44/qualification.json",
+      "bytes": 57625,
+      "sha256": "07268f6131ea9945d0a7c7013872ebc9075674545f7da1e62628583f4cbd82f1",
+      "status": "passed",
+      "summary": null
+    },
+    {
+      "path": "wasm/occam-runtime-host/emvm/qualification.json",
+      "bytes": 60703,
+      "sha256": "1f0dc631111eeb346c09228b9150ee2c8eb27ceb1104ab8d64097339903af404",
+      "status": "passed",
+      "summary": null
+    },
+    {
+      "path": "wasm/occam-platform-links/qualification.json",
+      "bytes": 285415,
+      "sha256": "2e861fa653d6b9a6e3a538e810954fc0084c6a4e82e075eb3d34e246054e8023",
+      "status": "passed",
+      "summary": null
+    },
+    {
+      "path": "wasm/occam-cpm/qualification.json",
+      "bytes": 191307,
+      "sha256": "28c94bc9a3ab7f8ecfc929c9a23bc2bef18be0a67c20673211e6695cd55333bf",
+      "status": "passed",
+      "summary": null
+    },
+    {
+      "path": "wasm/occam-rpi-host/qualification.json",
+      "bytes": 6174,
+      "sha256": "24b956a3f8603794bac64d96879de8cf0ee2de0034a0fef27d3cc3f623749b95",
+      "status": "passed",
+      "summary": null
+    },
+    {
+      "path": "wasm/occam-i51/qualification.json",
+      "bytes": 606147,
+      "sha256": "8f08596265d64c61827d2471419e6ce3319a25d391644828976d25e3e24cf6bf",
+      "status": "passed",
+      "summary": null
+    },
+    {
+      "path": "wasm/occam-bare-platforms/qualification.json",
+      "bytes": 241226,
+      "sha256": "e6c5fffb3eda61674f7ec73e1f0ff801b7f9faeaae85c71c27f7904105dbdeb5",
+      "status": "passed",
+      "summary": null
+    },
+    {
+      "path": "wasm/occam-pdpv7/links/qualification.json",
+      "bytes": 156432,
+      "sha256": "9a4f3f0c1953f55f5995903cae624b157177471d3feb291c087f327ef2c07e8a",
+      "status": "passed",
+      "summary": null
+    },
+    {
+      "path": "wasm/occam-pdpv7/qualification.json",
+      "bytes": 5637,
+      "sha256": "db20dd9a1b74ea7f0e5d8e1813ae76a75ea9870a4b895e078d30aaee5f3d4817",
+      "status": "passed",
+      "summary": null
+    },
+    {
+      "path": "wasm/occam-dos/qualification.json",
+      "bytes": 548332,
+      "sha256": "f83acbdfcfcd98a6267a7086d3a8ec433cd4ae73650e4396fdf16fba202ca292",
+      "status": "passed",
+      "summary": null
+    },
+    {
+      "path": "wasm/em-io-widths/qualification.json",
+      "bytes": 16723,
+      "sha256": "ffca929a60053eafb812ecbdef911a210036b05068c73c9a5157b56c2aace7fb",
+      "status": "passed",
+      "summary": null
+    },
+    {
+      "path": "wasm/pascal-pointer-widths/qualification.json",
+      "bytes": 32288,
+      "sha256": "260130c2f0598a39237ddf7a6d47dcc72eac75173f202e5b07fb04c63325ef58",
+      "status": "passed",
+      "summary": null
+    },
+    {
+      "path": "wasm/a68-host/24/qualification.json",
+      "bytes": 17549,
+      "sha256": "8ca5722d1fe37db6fbde4abde926c626f299f3b273b8cba3a88ca64abba8b162",
+      "status": "passed",
+      "summary": null
+    },
+    {
+      "path": "wasm/a68-host/44/qualification.json",
+      "bytes": 17309,
+      "sha256": "124d02b2dd62d5742d6e90e542b1ad1234cd6cc7467eb260b36472290ccc947a",
+      "status": "passed",
+      "summary": null
+    },
+    {
+      "path": "wasm/a68-runtime/qualification.json",
+      "bytes": 2596770,
+      "sha256": "c322ddf6a05a3cf51afe21f1c53f7c95efaf12180853e7bcc355d9e37c4e8f74",
+      "status": "passed",
+      "summary": {
+        "cells": 200,
+        "passed": 200,
+        "executionsPassed": 96,
+        "executionsNotRun": 64
+      }
+    },
+    {
+      "path": "wasm/em-ass-empty/qualification.json",
+      "bytes": 12577,
+      "sha256": "9ec05f525e19cf35c7017c4c4fb92ab323b294a235f66841351b4b4555d36ffc",
+      "status": "passed",
+      "summary": null
+    },
+    {
+      "path": "wasm/mips-frexp/qualification.json",
+      "bytes": 3871,
+      "sha256": "619fdd07e434364fbeebcc060fbc44b55b237c06f8dcbf259a1dd9fb93c82168",
+      "status": "passed",
+      "summary": null
+    },
+    {
+      "path": "wasm/i386-inn/qualification.json",
+      "bytes": 9440,
+      "sha256": "611d60a1046387ac4039c1ccb2175f7802243aae74124110a7c10af0d5f2d73c",
+      "status": "passed",
+      "summary": null
+    },
+    {
+      "path": "wasm/i386-frame/qualification.json",
+      "bytes": 4659,
+      "sha256": "1a4474f379b4876dbd9d0109407ac2d169d4f69bd47349a1a90d3f63f669b2a9",
+      "status": "passed",
+      "summary": null
+    },
+    {
+      "path": "wasm/i51-output/qualification.json",
+      "bytes": 37744,
+      "sha256": "4e84dbb4b843652b6894245b8e421e10455bcb46af8899ceaf736d583d87392b",
+      "status": "passed",
+      "summary": null
+    },
+    {
+      "path": "wasm/i51-float/mcs51-O0/qualification.json",
+      "bytes": 141971,
+      "sha256": "c8e90e76f9320147107ae4f6c40a19df090e60acc5cf25bcbb008a91cbd2054b",
+      "status": "passed",
+      "summary": null
+    },
+    {
+      "path": "wasm/i51-float/mcs51-O1/qualification.json",
+      "bytes": 141971,
+      "sha256": "f95c4ae743bd5a0e21b80d56b71b2a04534522baa461edd9dba45a896be1b7d6",
+      "status": "passed",
+      "summary": null
+    },
+    {
+      "path": "wasm/i51-float/stc12-O0/qualification.json",
+      "bytes": 141971,
+      "sha256": "afb6f8f5d804e2e6ab9df9fce28931e7ea55bd19b20050d4daa6b52a5898af21",
+      "status": "passed",
+      "summary": null
+    },
+    {
+      "path": "wasm/i51-float/stc12-O1/qualification.json",
+      "bytes": 141971,
+      "sha256": "fe3f10b017b88ebaf9bce1fc72d67f90b1733344859dd6bb6c383daf6ba1355b",
+      "status": "passed",
+      "summary": null
+    },
+    {
+      "path": "wasm/i51-compat/chromium/qualification.json",
+      "bytes": 1996013,
+      "sha256": "bc246e488cf926f896d4c4509d446487b9a34ffc52d43cf99cad8eeb1380bdfb",
+      "status": "passed",
+      "summary": null
+    },
+    {
+      "path": "wasm/i51-compat/firefox/qualification.json",
+      "bytes": 1261321,
+      "sha256": "ac1b58f5478318a6a50308015d2c04716058392683a3cafa6485deae8ae72159",
+      "status": "passed",
+      "summary": null
+    },
+    {
+      "path": "wasm/i51-compat/webkit/qualification.json",
+      "bytes": 1505219,
+      "sha256": "44243ea49891b31178f5783e9144cc7538bfe821ca8db1d69ad5f881b08e9a05",
+      "status": "passed",
+      "summary": null
+    },
+    {
+      "path": "wasm/occam-runtime/em22/qualification.json",
+      "bytes": 46006,
+      "sha256": "3ede52585796051bfa4b44907a27a4ff20aac07980a7d92d2b4bdb7c5683c7e5",
+      "status": "passed",
+      "summary": null
+    },
+    {
+      "path": "wasm/occam-runtime/em24/qualification.json",
+      "bytes": 46366,
+      "sha256": "d518d242c9c8f47a0e0c8b87a1977f50745bf9e91a8f0605af6b63f4a8b2c645",
+      "status": "passed",
+      "summary": null
+    },
+    {
+      "path": "wasm/occam-runtime/em44/qualification.json",
+      "bytes": 46458,
+      "sha256": "9d7e332a1a1b74ab4cb9285b83c9a12d1f1ee61e8e382b9c1c295afc4601335a",
+      "status": "passed",
+      "summary": null
+    },
+    {
+      "path": "wasm/occam-runtime/emvm/qualification.json",
+      "bytes": 30278,
+      "sha256": "b3d60c281e3b71607a90f2c13328abe748caa54e2bac8d774f814a4455983082",
+      "status": "passed",
+      "summary": null
+    },
+    {
+      "path": "wasm/occam-runtime/linux386/qualification.json",
+      "bytes": 27834,
+      "sha256": "0cf169f6192ec1c539c98c091b90869a30c5262da7aeb8403ea6e6017c74cbde",
+      "status": "passed",
+      "summary": null
+    },
+    {
+      "path": "wasm/occam-runtime/linux68k/qualification.json",
+      "bytes": 30022,
+      "sha256": "9f3c00eccd3955b90e465a11cb2c4df53b25001864c624e5b0a01757cad100a0",
+      "status": "passed",
+      "summary": null
+    },
+    {
+      "path": "wasm/occam-runtime/linuxmips/qualification.json",
+      "bytes": 28463,
+      "sha256": "f106155b1dde71f51225317d409b6efcc2c655c114cd09184fcd5c7983af7762",
+      "status": "passed",
+      "summary": null
+    },
+    {
+      "path": "wasm/occam-runtime/linuxppc/qualification.json",
+      "bytes": 29826,
+      "sha256": "623248a3da65e467373f5d460151fbfb178b24d99ee9d5cf7cd62167312b6773",
+      "status": "passed",
+      "summary": null
+    },
+    {
+      "path": "wasm/occam-host/qualification.json",
+      "bytes": 32191,
+      "sha256": "fa654713cde272ea12b80945772cf3aabb98fe8823094b2a514df9403c2c5dd3",
+      "status": "passed",
+      "summary": null
+    }
+  ],
+  "reportCount": 84,
+  "sourceBoundReports": 29,
+  "completeMatrixArtifactsVerified": 4144,
+  "matrices": [
+    {
+      "report": "wasm/targets/chromium/qualification.json",
+      "host": "native",
+      "cells": 592,
+      "compiled": 592,
+      "nativeByteMatches": null,
+      "executionsPassed": 408,
+      "executionsNotRun": 184
+    },
+    {
+      "report": "wasm/targets/chromium/qualification.json",
+      "host": "node",
+      "cells": 592,
+      "compiled": 592,
+      "nativeByteMatches": 592,
+      "executionsPassed": 408,
+      "executionsNotRun": 184
+    },
+    {
+      "report": "wasm/targets/chromium/qualification.json",
+      "host": "chromium",
+      "cells": 592,
+      "compiled": 592,
+      "nativeByteMatches": 592,
+      "executionsPassed": 408,
+      "executionsNotRun": 184
+    },
+    {
+      "report": "wasm/targets/firefox/qualification.json",
+      "host": "native",
+      "cells": 592,
+      "compiled": 592,
+      "nativeByteMatches": null,
+      "executionsPassed": 408,
+      "executionsNotRun": 184
+    },
+    {
+      "report": "wasm/targets/firefox/qualification.json",
+      "host": "firefox",
+      "cells": 592,
+      "compiled": 592,
+      "nativeByteMatches": 592,
+      "executionsPassed": 408,
+      "executionsNotRun": 184
+    },
+    {
+      "report": "wasm/targets/webkit/qualification.json",
+      "host": "native",
+      "cells": 592,
+      "compiled": 592,
+      "nativeByteMatches": null,
+      "executionsPassed": 408,
+      "executionsNotRun": 184
+    },
+    {
+      "report": "wasm/targets/webkit/qualification.json",
+      "host": "webkit",
+      "cells": 592,
+      "compiled": 592,
+      "nativeByteMatches": 592,
+      "executionsPassed": 408,
+      "executionsNotRun": 184
+    }
+  ],
+  "reportsWithoutAggregateStatus": [
+    {
+      "path": "wasm/occam-runtime/em22/qualification.json",
+      "rows": 44,
+      "note": "No aggregate status field; complete control count and outcome classes checked; CI harness writes receipt only after exact output/diagnostic assertions pass."
+    },
+    {
+      "path": "wasm/occam-runtime/em24/qualification.json",
+      "rows": 44,
+      "note": "No aggregate status field; complete control count and outcome classes checked; CI harness writes receipt only after exact output/diagnostic assertions pass."
+    },
+    {
+      "path": "wasm/occam-runtime/em44/qualification.json",
+      "rows": 44,
+      "note": "No aggregate status field; complete control count and outcome classes checked; CI harness writes receipt only after exact output/diagnostic assertions pass."
+    },
+    {
+      "path": "wasm/occam-runtime/emvm/qualification.json",
+      "rows": 46,
+      "note": "No aggregate status field; complete control count and outcome classes checked; CI harness writes receipt only after exact output/diagnostic assertions pass."
+    },
+    {
+      "path": "wasm/occam-runtime/linux386/qualification.json",
+      "rows": 44,
+      "note": "No aggregate status field; complete control count and outcome classes checked; CI harness writes receipt only after exact output/diagnostic assertions pass."
+    },
+    {
+      "path": "wasm/occam-runtime/linux68k/qualification.json",
+      "rows": 48,
+      "note": "No aggregate status field; complete control count and outcome classes checked; CI harness writes receipt only after exact output/diagnostic assertions pass."
+    },
+    {
+      "path": "wasm/occam-runtime/linuxmips/qualification.json",
+      "rows": 44,
+      "note": "No aggregate status field; complete control count and outcome classes checked; CI harness writes receipt only after exact output/diagnostic assertions pass."
+    },
+    {
+      "path": "wasm/occam-runtime/linuxppc/qualification.json",
+      "rows": 48,
+      "note": "No aggregate status field; complete control count and outcome classes checked; CI harness writes receipt only after exact output/diagnostic assertions pass."
+    }
+  ],
+  "toolchain": {
+    "compilerSourceRevision": "7a5d93b50f6a3a35e85a0d2fc9e667b8498e6aed",
+    "emcc": "emcc (Emscripten gcc/clang-like replacement + linker emulating GNU ld) 4.0.23 (7a5d93b50f6a3a35e85a0d2fc9e667b8498e6aed)",
+    "emscriptenVersion": "4.0.23",
+    "expectedReleaseArchiveId": "aaa43392544d695232b70eda706d751f18980c2a"
+  }
+}

@@ -1,5 +1,68 @@
 # $Id$
 
+Current build and qualification
+===============================
+
+The maintained optional host target is `make +em-interpreter`. It installs
+`lib/ack/em_int` under the configured staging directory. Its command line is
+unchanged: `em_int program.out [program arguments]`. The input is a linked EM
+load image produced by em_ass, not a compact-EM .k file. Full checking, the
+shadow-memory diagnostics, floating point, files, and argv remain enabled.
+
+`make util/int/+a68s44` builds a separate `em_a68s44` entry that loads the real
+Algol 68 compiler image from `$ACKDIR/lib/ack/em_a68s44.out` (or the configured
+installation directory when ACKDIR is unset). The image and its matching
+initialization file are produced by the Algol bootstrap, not by util/int.
+The generic interpreter and this compiler entry share the same implementation.
+
+The actual native/Wasm host gate is `tests/wasm/em-int-host.mjs`:
+
+    node tests/wasm/em-int-host.mjs --package WASM_STAGE_DIRECTORY \
+      --native-int STAGING/lib/ack/em_int --ackdir STAGING \
+      --platform em44 --output CONTROL_DIRECTORY
+
+The Wasm directory must contain the actual stage-em-int.mjs and .wasm built
+from the native command database, using the same build-wasm.py flags as other
+compiler stages. Each test runs in a fresh bounded worker; no process or shell
+emulation replaces EM execution. The gate compares stdout, exit status, output
+files and the complete diagnostic log, and rejects unexpected warning classes.
+Its controls include the historical args.c and awa.p programs, binary file
+I/O and seeking, signed longs, decimal rounding, binary64 normal/subnormal/IEEE
+initializers, array descriptors with positive/negative lower bounds, all three
+array instructions, independent wrong-result controls, and malformed images.
+
+The current host qualification covers little-endian native and wasm32 hosts
+with EM 2/2 and 4/4; the loader also retains its historical 2/4 model,
+which needs separate runtime qualification. Passing these controls does not
+claim every EM instruction, POSIX monitor call, terminal operation, or native
+target. In particular browser/Wasm process creation and host terminal services
+are subject to the host C library's real limitations. Ordinary file, argument,
+and floating-point operations are not replaced with stubs.
+
+Warnings are preserved in int.mess. The controls explicitly allow the old
+zero-line-count header warning and the optional terminal-query warning where
+applicable. Intentional union inspection of a float permits its shadow-type
+warning. Undefined values, stack damage and unexpected traps fail the gate.
+
+The separate `tests/wasm/a68-host.mjs` gate executes the real compiler through
+both `em_a68s44` entries and checks its byte-for-byte output and diagnostics:
+
+    node tests/wasm/a68-host.mjs --package WASM_STAGE_DIRECTORY \
+      --native-a68 STAGING/lib/ack/em_a68s44 --image em_a68s44.out \
+      --init em_a68s_init44 --fixtures tests/a68-bootstrap \
+      --output ALGOL_CONTROL_DIRECTORY
+
+This gate uses the paired image and initialization file produced by the real
+bootstrap. It covers hello, the arithmetic/array/closure/real source, syntax
+and type errors, and both missing compiler assets. The wrapper reports an
+unreadable initialization image by name; compiler errors retain the compiler's
+nonzero status and useful listing. Shadow warnings for the frontend's raw
+pointer relocation and real-lexeme variant-record hashing remain visible and
+are explicitly accounted for; undefined values and unexpected traps fail.
+
+Historical notes
+================
+
 This directory contains the sources of the EM interpreter. A parallel
 directory contains the manual page and the documentation.  Two types of
 interpreters can be generated.

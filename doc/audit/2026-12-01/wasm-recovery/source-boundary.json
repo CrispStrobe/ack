@@ -1,0 +1,57 @@
+{
+  "qualifiedRevision": "4d9cb494d1d25df07d953166878eba021f4c4895",
+  "qualifiedGitTree": "57b9af742b96804b7f7d2e419e4857d8c934dc52",
+  "qualifiedSourceSha256Computed": "ce7a7092f2887bcdc8d86ed5b390180f18ae139467bd0e37721229aaa6fdab45",
+  "qualifiedSourceSha256Manifest": "ce7a7092f2887bcdc8d86ed5b390180f18ae139467bd0e37721229aaa6fdab45",
+  "sourceDigestMatches": true,
+  "candidateRevision": "1c7f7ddd91d689c8c4b1db688acff38918cfae23",
+  "candidateTree": "7a9710b71bab578959202e3a52b172a10db221e1",
+  "candidateSourceSha256": "c61f7ca07a71771a8458ecf3e0f63b4d258154cc5af0cb4c0bfa05bda8c24532",
+  "candidateGitFileCount": 9012,
+  "unchangedGitEntries": 9009,
+  "changes": [
+    {
+      "path": "README.md",
+      "before": {
+        "gitMode": "100644",
+        "type": "blob",
+        "oid": "a52eef104e1083fd0450b22a4868524603e40e4a"
+      },
+      "after": {
+        "gitMode": "100644",
+        "type": "blob",
+        "oid": "46bf580f744ef2c7fbf76feee4a6926ef734ca60"
+      }
+    },
+    {
+      "path": "doc/I51-PLAN.md",
+      "before": {
+        "gitMode": "100644",
+        "type": "blob",
+        "oid": "1e1aa84f7de5d7d7e204ccf33a5a229211ed4a4e"
+      },
+      "after": {
+        "gitMode": "100644",
+        "type": "blob",
+        "oid": "266902976aa6adb8912bcc8e2763c3f05af8cd57"
+      }
+    },
+    {
+      "path": "scripts/test-i51-as.py",
+      "before": {
+        "gitMode": "100644",
+        "type": "blob",
+        "oid": "dffb20cc7b1fcd0e610748eb5f0ba647c439b22b"
+      },
+      "after": {
+        "gitMode": "100644",
+        "type": "blob",
+        "oid": "9d7d1d7a9cffe7df7401d4464171106d469e8e1b"
+      }
+    }
+  ],
+  "baseAtReview": "7eddcc520b54edbe960d702097893d6ce7f9783f",
+  "prospectiveMergeTree": "7a9710b71bab578959202e3a52b172a10db221e1",
+  "compilerRuntimePackageInputsUnchanged": true,
+  "scopeReason": "Only README.md, doc/I51-PLAN.md, scripts/test-i51-as.py changed. The builder does not include them in compiler native closure, installed runtime data, web assets or notices. Full manifest source provenance changes and stays bound to original qualified revision."
+}

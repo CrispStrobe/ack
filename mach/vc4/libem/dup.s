@@ -11,19 +11,9 @@
 ! The size is a word multiple.
 
 .define .dup
+.extern .dus
 .sect .text
 .dup:
-	ld r0, 0(sp)		! r0 = size
-	add sp, #4		! drop size; sp points at the block
-	mov r1, sp		! r1 = source
-	sub sp, r0		! allocate the duplicate
-	mov r2, sp		! r2 = destination
-	mov r3, r0		! r3 = bytes remaining
-1:
-	ld r4, (r1)
-	st r4, (r2)
-	add r1, #4
-	add r2, #4
-	sub r3, #4
-	b.ne 1b
-	b lr
+	! Both public spellings share the already checked byte-copy helper.
+	! Its zero-length guard also prevents wrapping the loop counter.
+	b .dus

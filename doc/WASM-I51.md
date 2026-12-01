@@ -1,164 +1,182 @@
-# i51 and z80bench in the browser (I51-PLAN M5.4)
+# 8051/Z80 compatibility API on the shared Wasm compiler
 
-A WebAssembly build of the ACK driver chain for `stc12`, `stc15`, `stc15w`,
-`stc89`, `mcs51` and `z80bench`, compiling C, Pascal, Modula-2 and BASIC in
-Node or a browser with an in-memory filesystem. Every image it produces is
-byte-identical to the native ACK build it was made from.
+The `ack-i51.mjs` interface introduced by [PR #81](https://github.com/CrispStrobe/ack/pull/81)
+is retained as an adapter to the canonical compiler in [WASM.md](WASM.md).
+Its original six destinations are `stc12`, `stc15`, `stc15w`, `stc89`, `mcs51`
+and `z80bench`; its source/result shape remains convenient for existing
+stc-compiler consumers. The adapter also exposes Fortran and Occam on those
+destinations. The canonical API covers all 148 advertised pairs across 23
+maintained targets.
 
-## Architecture
+The adapter, legacy build command and browser demo share the canonical driver,
+stage loader, manifest, resource limits, cancellation and offline inventory.
+There is no second compiler implementation or independently maintained stage
+list. The [completion report](WASM-COMPLETION-2026-12-01.md) records the exact
+combined qualification boundary; the original PR's measurements do not qualify
+later source changes or arbitrary input programs.
 
-The design is the one the CP/M package already uses ([WASM.md](WASM.md));
-`scripts/build-wasm-i51.py` imports `scripts/build-wasm.py` and reuses its
-recipe reader, compiler and archive normalisation.
-
-- **One Emscripten module per host program**, rebuilt from the native
-  build's own ninja recipes (no hand-written source lists), plus the driver.
-- **The real driver runs.** `ack` is itself a module. Under Emscripten its
-  `sys_system()` (`modules/src/system/syssystem.c`) hands the program path
-  and argv to the JavaScript host, which starts a fresh instance of the
-  matching stage module with `/ack`, `/work` and `/tmp` proxied (PROXYFS)
-  onto the driver's MEMFS. Stage selection, flags, temporary files and
-  library order therefore come from the platform `descr` files exactly as
-  natively; the host contains no copy of the pipeline.
-- The stages the i51 route runs (from `ack -v`): `cpp.ansi`,
-  `em_cemcom.ansi` / `em_pc` / `em_m2` / `em_bem`, `em_opt`, the i51 `be`,
-  the platform `as`, `em_led`, `aslod -x`. z80bench runs the i80 `ncg` and
-  `top` instead of `be` and gets a raw `.bin` from `aslod`.
-- One `be` module serves all five i51 platforms (the native build installs
-  one binary under each `lib/ack/<plat>/be`); each platform has its own `as`.
-- Runtime files (`descr`, `boot.o`, `lib*.a`, headers) come from the native
-  staging tree as JSON bundles fetched per platform: `fs-common.json` and
-  `fs-<plat>.json`. Archives get zeroed dates/uids (contents and member
-  offsets unchanged) so the package is reproducible.
-
-The alternative, linking all tools into one module with a dispatching
-`main`, was not taken: the tools share global symbol names, the per-stage
-instance gives each process the fresh static state it expects, and the
-driver path is already qualified for CP/M.
-
-### Port notes
-
-- `mach/i51/be/ra.h` diverts output by assigning to `stdout`, which musl
-  declares `FILE *const`. The code generator is left unchanged; the build
-  force-includes a shim into `be.c` only (see `BE_STDOUT_SHIM` in the build
-  script) that makes `stdout` an assignable `FILE*` and routes `printf`
-  through it.
-- Modules are linked `-sENVIRONMENT=web,worker` like the CP/M package: the
-  `node` variant awaits an import during start-up, which would make
-  instantiation asynchronous, and the driver calls stages synchronously.
-  The web glue runs in Node too because the host supplies the Wasm bytes
-  and all I/O callbacks.
-- **z80bench Pascal was host-dependent.** Without `-B`, `em_pc` sizes a
-  Pascal `file` as the *host's* `sizeof(struct file)`: 1064 bytes from an
-  LP64 compiler, 1052 from the 32-bit Wasm one, while the z80bench runtime
-  uses 2-byte ints and pointers. `plat/z80bench/descr` now passes
-  `PC_PLAT_F=-B1024` (the runtime's default `PC_BUFLEN`), as the i51
-  platforms (`-B64`) and CP/M (`-B1024`) already did. This changes native
-  z80bench Pascal images (smaller `output` record); `scripts/z80bench-parity.py`
-  still passes.
-
-## API
+## Use the compatibility interface
 
 ```js
 import { createCompiler } from './ack-i51.mjs';
-const ack = await createCompiler();          // package next to the module
-const r = await ack.compile({
-  language: 'c',                             // c | pascal | modula2 | basic
-  source,                                    // text
-  platform: 'stc12',                         // stc12 stc15 stc15w stc89 mcs51 z80bench
-  defines: { DELAY: '100' },                 // -DNAME=VALUE
-  // optional: filename ('main.c'), optimize (true -> -O)
-});
-// { success, hex, base64, filename, bytes, errors: [{line, message, file}],
-//   log, toolchain: 'ack', platform, language, exitCode, stages, elapsedMs }
+
+const compiler = await createCompiler();
+try {
+  const result = await compiler.compile({
+    language: 'c',
+    platform: 'stc12',
+    source: 'int main(void) { return DELAY == 100 ? 0 : 1; }\n',
+    defines: { DELAY: '100' },
+    filename: 'main.c',
+    optimize: true,
+  });
+  console.log(result.success, result.filename, result.hex, result.errors);
+} finally {
+  compiler.dispose();
+}
 ```
 
-The fields follow the stc-compiler ACK route (`success`, `base64`,
-`filename`, `bytes`, `errors[{line, message}]`, `log`), plus `hex` (the Intel
-HEX text; empty for z80bench, whose image is a raw binary in `base64`).
-Diagnostics of the form `"file", line N: message` become `errors`; anything
-else that fails lands as a single `line: 0` entry, and the full text is in
-`log`. `preload(platform)` fetches one platform's modules and runtime
-bundle ahead of time.
+The legacy request accepts one `source` string or byte array, `language`
+(`c`, `pascal`, `modula2`, `basic`, `fortran` or `occam`), `platform`, optional
+plain source `filename`, `defines` and boolean or numeric `optimize`. `true`
+or `1` selects O1; `false` or `0` selects O0. The canonical
+[multi-file API](WASM.md#language-selection) remains
+available alongside it as `ack.mjs`.
 
-Compilation is synchronous Wasm work; in a page run it in a Worker
-(`worker.mjs`, used by the demo `index.html`). Serve the package directory
-over HTTP and open `index.html`: it loads `blink.c`, compiles it in the
-worker and shows the HEX.
+Successful responses preserve these fields:
 
-## Building and testing
+| Field | Meaning |
+| --- | --- |
+| `success` | Whether the complete driver invocation produced an artifact |
+| `hex` | Intel HEX text for i51; empty for the raw z80bench image |
+| `base64` | Complete artifact bytes encoded as base64 |
+| `filename`, `bytes` | Returned artifact name and exact byte count |
+| `errors` | Located diagnostics as `{line, message, file}` entries |
+| `log` | Complete captured diagnostics within the canonical output limit |
+| `toolchain`, `platform`, `language` | ACK and the requested route |
+| `exitCode`, `stages`, `elapsedMs` | Compiler status, executed stages and duration |
+
+Source and request errors produce `success: false`, an empty artifact, and a
+structured error code/name. Diagnostics without a recognized source location
+use line zero. Lifecycle failures (`ABORTED`, `TIMEOUT`, `BUSY`, `DISPOSED`) and
+exceptions thrown by an `onProgress` callback reject the promise. This preserves
+cancellation and caller error handling through the canonical facade. Pass its
+usual `{signal, timeoutMs, onProgress}` controls as the second compile argument.
+
+`preload(platform)` uses the canonical resource loader. It does not create an
+alternative compiler state or stage dispatcher. Public manifest reads return
+independent copies; changing a returned object cannot alter validation or the
+compiler's internal metadata. The manifest describes the canonical package,
+including its source, file hashes and capability catalog.
+
+The exported `compile(request, {baseURL, signal, timeoutMs, onProgress})`
+helper performs one compilation and disposes its client. It snapshots source
+bytes, request fields and defines before initialization yields. Its abort
+signal covers the initial manifest download, and its timeout covers the whole
+operation. Invalid define objects and accessors retain their structured failure
+semantics even if the caller changes the original object during initialization.
+`createCompiler({signal})` also accepts an initialization signal; later compile
+calls use their own signals as described above.
+
+## Bounded preprocessor defines
+
+Both APIs accept a `defines` record. Each entry becomes one real `-D` driver
+argument; the implementation never inserts lines into the user's source.
+Native diagnostic line numbers and filenames therefore remain meaningful.
+
+| Constraint | Limit / behavior |
+| --- | --- |
+| Container | Plain object or null-prototype record; accessors are rejected |
+| Entries | At most 64 own keys |
+| Names | ASCII C identifiers, at most 64 characters |
+| Values | Printable ASCII strings up to 256 bytes, finite numbers, booleans, null or undefined |
+| Bare definition | `true`, null and undefined produce `-DNAME` |
+| Other values | Produce `-DNAME=VALUE` using the scalar's string representation; false becomes `false` |
+| Combined arguments | At most 16 KiB |
+
+Invalid shape, keys, types, accessors or control characters report
+`INVALID_REQUEST`; bounds report `INPUT_LIMIT`. The canonical API rejects
+these requests. The compatibility adapter returns its structured failure form.
+Defines are preprocessor input, with the selected frontend's native semantics;
+they are not a general driver-option or shell-command interface.
+
+## Build and serve
 
 ```sh
 source <emsdk>/emsdk_env.sh
-python3 scripts/build-wasm-i51.py              # native build + Wasm package
-node tests/wasm/i51-hash.mjs                   # Node: Wasm vs native sha256
-node tests/wasm/i51-browser.mjs --chromium chromium   # headless browser
+python3 scripts/build-wasm.py
+# Or retain the old command and its output-directory default:
+python3 scripts/build-wasm-i51.py
 ```
 
-The package is written to `.obj/wasm-i51/package`, the native reference to
-`.obj/wasm-i51/native/staging`. The `i51-z80bench` job in
-`.github/workflows/wasm.yml` runs all three with the pinned Emscripten
-4.0.23, beside (not after) the CP/M job.
+The old command delegates to the canonical builder. Its default output is
+`.obj/wasm-i51/package`; the native reference and object cache are shared at
+`.obj/wasm/native`. It accepts canonical target selection and build options.
+`--skip-native` is rejected before outputs are changed: a reused installation
+must not bypass the canonical source and installed-input checks. Incremental
+native object caching remains available.
 
-## Results (1 December 2026)
+The package contains the ordinary `index.html` editor, `ack.mjs`, canonical
+`worker.mjs`, `ack-i51.mjs`, `i51-worker.mjs`, the compatibility demo `i51.html`
+and `i51-blink.c`. Serve that directory over HTTP. The demo calls the adapter
+directly and exposes `window.ackCompile(request, options)`. The separately
+packaged `i51-worker.mjs` retains the earlier `{id, request}` / `{id, result}`
+message exchange. The canonical compiler always runs in a dedicated worker,
+including when an application calls the adapter directly from a page.
 
-Fixtures: `mach/i51/examples/blink.c` (with `-DDELAY=100`) and `hello.c`,
-and the existing `tests/wasm` C, Pascal, Modula-2 and BASIC programs, each
-for all six platforms with `-O`: 54 compilations.
+One canonical manifest inventories and hashes these assets. They participate
+in the existing verified offline installation and update lifecycle; a separate
+legacy filesystem-bundle format is no longer generated. The wrapper recognizes
+a completed older package during safe cleanup; an unidentified partial output
+directory is refused instead of deleting unrelated files.
 
-| | Emscripten 6.0.6 | Emscripten 4.0.23 (CI pin) |
-| --- | ---: | ---: |
-| Wasm image identical to native | 43 | 43 |
-| Rejected by both (too large for the part / no SFR header) | 11 | 11 |
-| Mismatch | 0 | 0 |
+## Qualification
 
-The 11 rejections: on stc15w and stc89 the C `integers.c`, Modula-2 and
-BASIC programs exceed the parts' memory (as in the native i51 suites), and
-`blink.c` has no z80bench header. The browser check (headless Chromium 156,
-through the demo page's worker) compiled six fixtures covering all four
-languages and five platforms; all six images are identical to native.
+The strict compatibility gate uses the same canonical package and native
+installation as the full target matrix:
 
-Time for the 54 compilations, on a 4-core VPS: native 2.5 s (about 47 ms
-each), Wasm in Node 7.4 s (about 140 ms each, modules already compiled,
-runtime files copied into a fresh MEMFS per compilation). The first browser
-compile of `blink.c`, including fetching and compiling the modules, took
-0.8 s.
+```sh
+python3 scripts/test-wasm-i51.py \
+  --package .obj/wasm/extracted --staging .obj/wasm/native/staging \
+  --browser chromium --output .obj/wasm/i51-compat/chromium
+```
 
-### Module sizes (Emscripten 6.0.6, `-O2`)
+Firefox and WebKit use `--browser firefox` / `--browser webkit` and
+`--skip-node` after the Node gate has run. The old JavaScript test entrypoints
+are thin entries to the shared contract and browser harness.
 
-| File | Bytes | gzip -9 |
-| --- | ---: | ---: |
-| `ack-driver.wasm` | 45,653 | 21,057 |
-| `stage-cpp.wasm` | 59,953 | 24,839 |
-| `stage-cem.wasm` (C) | 137,823 | 55,444 |
-| `stage-pc.wasm` (Pascal) | 120,218 | 46,312 |
-| `stage-m2.wasm` (Modula-2) | 136,117 | 54,985 |
-| `stage-basic.wasm` | 90,607 | 36,031 |
-| `stage-opt.wasm` | 59,925 | 28,292 |
-| `stage-i51-be.wasm` | 104,323 | 42,678 |
-| `stage-<i51 plat>-as.wasm` (each of 5) | 65,916 | 29,778 |
-| `stage-led.wasm` | 48,312 | 21,837 |
-| `stage-aslod.wasm` | 26,396 | 12,635 |
-| `stage-z80bench-ncg.wasm` | 88,369 | 38,855 |
-| `stage-z80bench-top.wasm` | 28,366 | 11,539 |
-| `stage-z80bench-as.wasm` | 60,201 | 27,667 |
-| JS glue per module (`*.mjs`) | about 65,000 | about 18,500 |
-| `fs-common.json` (descr/fe, headers) | 126,744 | 38,534 |
-| `fs-<i51 plat>.json` (each) | about 1,335,000 | about 360,000 |
-| `fs-z80bench.json` | 1,156,827 | 283,489 |
-| Whole package (21 modules, 7 bundles) | 10,490,972 | 3,038,829 |
+Six targets, four languages, two profile-correct fixtures and O0/O1 require
+96 positive native/hosted byte comparisons per host. Ten header/blink and eight
+real-define cases bring the required positive total to 114. Every selected
+positive must compile; two unexpected failures never count as equality.
+The 46 API controls cover malformed/oversized requests, structured source
+errors, cancellation, disposal, recovery, snapshots and an intentionally
+incorrect native expectation. Held HTTP responses verify that cancellation
+and deadlines close the initial manifest request before release. Source,
+package, native staging and retained artifacts are checked before and after
+the gate.
 
-A C compile for one i51 platform loads the driver and seven stages plus two
-bundles. `preload()` currently fetches every front end, so the first
-compile for a platform downloads about 1.0 MB gzip; the runtime bundles are
-base64 JSON and would shrink by a quarter as binary archives.
+The broader matrix still requires 592 comparisons per host for all advertised
+pairs, and executes every advertised i51 fixture in its CPU model. Memory
+profiles matter: STC12 M2/BASIC and STC15 BASIC use checked integer examples;
+small STC89/STC15W parts use integer examples in all six languages. The
+[capacity report](I51-MATRIX-CAPACITY-2026-12-01.md) preserves the actual
+startup failures and independently passing replacement profiles.
 
-## Limitations
+The original PR #81 reported 43 matching images and 11 shared rejections in
+its 54-cell survey, plus a six-cell browser check. Those figures remain tied to
+its original source and packages. [Independent review](PR81-PR83-REVIEW-2026-12-01.md)
+demonstrated that its gate could succeed with one identical image and 53
+unexpected shared failures. The canonical compatibility gate therefore uses
+required positive cells and separately named negative controls.
 
-- No `-c`, listings (`-Gline`), multiple translation units or user include
-  files through the API; one source file per compile.
-- No execution: the browser build compiles, it does not run the image
-  (Brickwright and emu8051-stc do that).
-- Diagnostics without a `"file", line N:` location get `line: 0`.
-- The package is not published or cached offline the way the CP/M package
-  is (`offline.mjs`); it is built in CI and kept as a workflow artifact.
+## Boundaries
+
+The adapter compiles native target artifacts. The editor's separate application
+worker runs CP/M programs; i51 and Z80 execution requires their own machine
+model or hardware. CPU-model results do not qualify physical boards. The
+adapter intentionally keeps its original single-source shape; multi-file
+programs and the wider language/target surface use the canonical API. Integer
+profiles and the documented binary32/optional native floating-I/O restrictions
+remain target-specific, as described in the capability catalog and completion
+report.

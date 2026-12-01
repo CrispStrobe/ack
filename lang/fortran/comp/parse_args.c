@@ -60,7 +60,8 @@ this software.
 #include <stddef.h>
 #endif
 #include "parse.h"
-#include <math.h>	     /* For atof */
+#include <stdlib.h>
+#include <string.h>
 #include <ctype.h>
 
 #define MAX_INPUT_SIZE 1000
@@ -73,7 +74,9 @@ this software.
 #define arg_result_ptr(x) ((x).result_ptr)
 #define arg_table_size(x) ((x).table_size)
 
-typedef bool boolean;
+typedef int boolean;
+#define true 1
+#define false 0
 
 
 char *lower_string (/* char [], char * */);

@@ -34,7 +34,7 @@ struct syl
 #define AW 31
 #define O 32
 #define NONL 33
-extern struct syl syl[];
+extern struct syl *syl;
 extern int pc,parenlvl,revloc;
 extern int (*doed)(),(*doned)();
 extern int (*dorevert)(),(*donewrec)(),(*doend)();

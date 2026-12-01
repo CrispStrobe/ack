@@ -1,0 +1,21 @@
+{
+  "schemaVersion": 1,
+  "repository": "https://github.com/CrispStrobe/ack",
+  "main": "53d71eeb67932fcbe3b0c3cb05d85fce126f8e71",
+  "mainTree": "dda890e5633e02f176e80663a2c82bf2dde85c7d",
+  "offlineHead": "24be9949d40c6f69933942a185207412c9ec1bf2",
+  "offlineParents": [
+    "848203c31a8d4cdd258bfb349e4ff79831802bf1",
+    "148dbc97dca9a3a38cd1ced39bd3f27fdd0deeb6"
+  ],
+  "bothParentsAlreadyOnMain": true,
+  "offlineEntriesDifferingFromBothParents": 0,
+  "reconciliationCommit": "3b2b50e904572050a2585e21ae5be940d003e95d",
+  "reconciliationPreservesMainTree": true,
+  "runnerPr": 57,
+  "runnerMerge": "bb92962bf7f088d4aeb8e8c35edb5b572d602462",
+  "runnerMergedAt": "2026-11-30T18:32:53Z",
+  "runnerFullNativeGateAtAudit": "macOS queued, Windows successful; merged externally before all gates passed",
+  "compatibilityBranch": "default",
+  "masterExists": false
+}

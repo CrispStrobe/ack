@@ -1,7 +1,7 @@
 /* Run an 8051 Intel HEX image on emu8051-stc (CrispStrobe/emu8051-stc,
  * MIT) through its C API, headless.
  *
- *   emu8051-run [-c] [-P prof] [-p part] [-n cycles] [-w pins.log] image.ihx < uart-in > uart-out
+ *   emu8051-run [-c] [-P prof] [-p part] [-n cycles] [-R rx-cycle] [-w pins.log] image.ihx < uart-in > uart-out
  *
  * part is emu8051-stc's part number (0 = STC12C5A60S2, the default).
  * stdin is injected into UART1 RX; UART1 TX goes to stdout. The run stops
@@ -14,6 +14,8 @@
  * With -P, the run goes one machine cycle at a time and writes the machine
  * cycles spent at each code address ("<pc hex> <cycles>") to prof, for
  * scripts/i51-profile.py.
+ * With -R, hold stdin bytes until the given machine-cycle count. This lets
+ * firmware initialise the UART before input arrives; startup clears RI.
  *
  * Build with that repository's sources:
  *   cc -O2 -I. -I<emu8051-stc> emu8051-run.c <emu8051-stc>/{wasm_api,core,
@@ -81,11 +83,14 @@ int main(int argc, char* argv[])
 	FILE* prof = NULL;
 	static unsigned long hist[65536];
 	long budget = 2000000000L;
+	long receive_after = -1;
+	static uint8_t rx[65536];
+	size_t rx_length = 0;
 	static char hex[1 << 20];
 	size_t n;
 	FILE* f;
 
-	while ((c = getopt(argc, argv, "cP:p:n:w:")) != -1)
+	while ((c = getopt(argc, argv, "cP:p:n:R:w:")) != -1)
 	{
 		if (c == 'w')
 		{
@@ -111,12 +116,18 @@ int main(int argc, char* argv[])
 			part = atoi(optarg);
 		else if (c == 'n')
 			budget = atol(optarg);
+		else if (c == 'R')
+		{
+			receive_after = atol(optarg);
+			if (receive_after < 0)
+				return 64;
+		}
 		else
 			return 64;
 	}
 	if (optind != argc - 1)
 	{
-		fprintf(stderr, "usage: emu8051-run [-c] [-P prof] [-p part] [-n cycles] [-w pins.log] image.ihx\n");
+		fprintf(stderr, "usage: emu8051-run [-c] [-P prof] [-p part] [-n cycles] [-R rx-cycle] [-w pins.log] image.ihx\n");
 		return 64;
 	}
 	f = fopen(argv[optind], "rb");
@@ -139,10 +150,28 @@ int main(int argc, char* argv[])
 	if (pinlog)
 		emu_set_board_callbacks(on_pin, on_read, on_analog, on_advance, NULL);
 	while ((c = getchar()) != EOF)
-		emu_serial_write((uint8_t)c);
+		if (receive_after < 0)
+			emu_serial_write((uint8_t)c);
+		else
+		{
+			if (rx_length == sizeof(rx))
+			{
+				fprintf(stderr, "emu8051-run: delayed UART input exceeds 65536 bytes\n");
+				return 64;
+			}
+			rx[rx_length++] = (uint8_t)c;
+		}
 
 	while (spent < budget)
 	{
+		if (rx_length && spent >= receive_after)
+		{
+			for (size_t i = 0; i < rx_length; i++)
+				emu_serial_write(rx[i]);
+			if (showcycles)
+				fprintf(stderr, "rx %zu bytes at cycles %ld\n", rx_length, spent);
+			rx_length = 0;
+		}
 		uint16_t pc = emu_get_pc();
 		if (emu_get_code(pc) == 0x80 && emu_get_code(pc + 1) == 0xFE)
 		{

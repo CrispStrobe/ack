@@ -18,6 +18,8 @@ var ARCH=i51
 var PLATFORM=stc89
 # Pascal file buffers match PC_BUFLEN in include/ack/plat.h.
 var PC_PLAT_F=-B1 -b
+# UART-only Occam profile: three channels; no runtime source metadata.
+var OCM_PLAT_F=-L -F3
 var PLATFORMDIR={EM}/share/ack/{PLATFORM}
 # __I51_CODEWIN: `rom` data (string literals and other constants) lives in
 # code memory, at EM addresses 0x8000 + its code address (be -c;
@@ -63,7 +65,7 @@ name led
 	args {ALIGN} {SEPID?} \
 		({RTS}:.b=-u _i_main) \
 	    (.e:{HEAD}={PLATFORMDIR}/boot.o) \
-		({RTS}:.ocm.bas.b={PLATFORMDIR}/c-ansi.o) \
+		({RTS}:.ocm.bas.b.f={PLATFORMDIR}/c-ansi.o) \
 		({RTS}:.c={PLATFORMDIR}/c-ansi.o) \
 		({RTS}:.mod={PLATFORMDIR}/modula2.o) \
 		({RTS}:.p={PLATFORMDIR}/pascal.o) \
@@ -71,10 +73,11 @@ name led
 		(.p:{TAIL}={PLATFORMDIR}/libpascal.a) \
 		(.b:{TAIL}={PLATFORMDIR}/libb.a) \
 		(.bas:{TAIL}={PLATFORMDIR}/libbasic.a) \
+		(.f:{TAIL}={PLATFORMDIR}/libfortran.a) \
 		(.mod:{TAIL}={PLATFORMDIR}/libmodula2.a) \
 		(.ocm:{TAIL}={PLATFORMDIR}/liboccam.a) \
 		{FLOATS?} \
-		(.ocm.bas.mod.b.c.p:{TAIL}={PLATFORMDIR}/libc.a) \
+		(.ocm.bas.mod.b.c.p.f:{TAIL}={PLATFORMDIR}/libc.a) \
 		(.e:{TAIL}={PLATFORMDIR}/libem.a \
 		           {PLATFORMDIR}/libsys.a \
 				   {PLATFORMDIR}/libc.a \
@@ -88,6 +91,6 @@ name cv
 	to .img
 	program {EM}/bin/aslod
 	# -m: data and BSS below .stacktop - .minstack (boot.s)
-	args -r -x -l 8192 -m 0xc0 < >
+	args -r -x -l 8192 -m 0xb0 < >
 	outfile stc89.ihx
 end

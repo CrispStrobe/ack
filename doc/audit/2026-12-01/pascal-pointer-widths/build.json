@@ -1,0 +1,31 @@
+{
+  "compilerFiles": {
+    "/workspace/scratch/e68198d07786/ack-a68-em24/.obj/pc-native/em_pc-retained": {
+      "sha256": "165408a537442c9aedbcd7488081208bccc655f31e0af04aa1e1dc7a411b268d",
+      "bytes": 447360
+    },
+    "/workspace/scratch/e68198d07786/ack-a68-em24/.obj/pc-native/em_pc-before": {
+      "sha256": "1f3e236f99a6ccd3de523506825ea6da7187c4be9a91b3054ff9b4daf0c5fe49",
+      "bytes": 443688
+    },
+    "/workspace/scratch/e68198d07786/ack-a68-em24/.obj/pc-native/lang/pc/comp/+em_pc/em_pc": {
+      "sha256": "0b5e5063baf21eb9eb28bc619277342fa9c112db134eb7575f6b6191dd4c740d",
+      "bytes": 443696
+    }
+  },
+  "buildCommand": [
+    "make",
+    "-f",
+    ".obj/pc-native/Makefile",
+    "OBJ=.obj/pc-native",
+    "DEFAULT_PLATFORM=minix68k",
+    "PREFIX=/workspace/scratch/e68198d07786/ack-a68-em24/.obj/pc-native/staging",
+    "LUA=lua5.3",
+    "PYTHON=python3",
+    "NINJA=ninja -j2",
+    "AB_SANDBOX=no",
+    "lang/pc/comp/+em_pc"
+  ],
+  "retainedBeforeToolOrigin": "Copied from the modern A68 staging; execution receipt binds exact bytes.",
+  "freshCompilerSource": "7acbc182ef3e277841928c707b3395dab31b92da"
+}

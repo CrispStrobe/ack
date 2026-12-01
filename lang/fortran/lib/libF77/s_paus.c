@@ -25,7 +25,7 @@ if( isatty(fileno(stdin)) )
 	if( getchar()!='g' || getchar()!='o' || getchar()!='\n' )
 		{
 		fprintf(stderr, "STOP\n");
-		f_exit();
+		f77_cleanup();
 		exit(0);
 		}
 	}

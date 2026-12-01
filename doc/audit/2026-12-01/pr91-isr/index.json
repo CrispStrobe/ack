@@ -1,0 +1,203 @@
+{
+  "scope": "Controlled native component qualification. Retained 1c7f7ddd installation versus replacing only STC89/STC15W boot.o from merged PR91 or repaired sources. This is not a full combined-source package result.",
+  "retainedSource": "1c7f7ddd91d689c8c4b1db688acff38918cfae23",
+  "incomingSource": "27f8d568196c9b5caaf520f7d843dfbf6c7d3ae9",
+  "repairRevision": "ea9a4d3094b9927f120ad9a964d288a158990bbb",
+  "reports": {
+    "baseline": {
+      "path": "baseline.json.gz",
+      "sha256": "18007e5235a585dab8f31f9cbdea5115e8d297618e396d3efa94e191f0744912",
+      "uncompressedSha256": "af4602702e77ccad5e5688bcfeaa79c3816d5c565da1d91e9e482aa08b239103",
+      "passed": true,
+      "cases": 40,
+      "passingCases": 40,
+      "failureRows": []
+    },
+    "incoming-boot": {
+      "path": "incoming-boot.json.gz",
+      "sha256": "3b94165cf4d4a239242e33b870600656e965c5e4d157a64d6f9b50785284c244",
+      "uncompressedSha256": "4dd5d21c7a1073d08323c2f005db576f686339c82a55e6ad7525ffee3929e660",
+      "passed": false,
+      "cases": 40,
+      "passingCases": 36,
+      "failureRows": [
+        {
+          "name": "stc89-O0-interrupt",
+          "stdoutHex": "4b"
+        },
+        {
+          "name": "stc89-O1-interrupt",
+          "stdoutHex": "4b"
+        },
+        {
+          "name": "stc15w-O0-interrupt",
+          "stdoutHex": "4b"
+        },
+        {
+          "name": "stc15w-O1-interrupt",
+          "stdoutHex": "4b"
+        }
+      ]
+    },
+    "repaired-boot": {
+      "path": "repaired-boot.json.gz",
+      "sha256": "0c0c31f70e6e4182fd86a514275e9a4b1f7be8c834a6340f017ff77e096888a7",
+      "uncompressedSha256": "961422ff692980c49e4e61f8cd5c845466a2a3a21b44ecc061ebd88eb56c0c22",
+      "passed": true,
+      "cases": 40,
+      "passingCases": 40,
+      "failureRows": []
+    },
+    "merged-runtime": {
+      "path": "merged-runtime.json.gz",
+      "sha256": "eaa0be8b2f8ab2080e3e883d16be70a1e8064ab5433458484f6b6957855c5703",
+      "uncompressedSha256": "8789ca8e4be776a5071109ec6710b682573fc4aa40c12b5623e2c28b4f7cce0e",
+      "passed": true,
+      "cases": 40,
+      "passingCases": 40,
+      "failureRows": []
+    },
+    "merged-pascal-writes": {
+      "path": "merged-pascal-writes.json.gz",
+      "sha256": "4de80b7506a02ea37254b68482d76535107a1015267a399cd3d75dd8188f3805",
+      "uncompressedSha256": "943775370942a399625040af8cee3d63bef4e4cac7d2ed95eba5d6ce521921b1",
+      "passed": true,
+      "cases": 8,
+      "passingCases": 8,
+      "failureRows": []
+    }
+  },
+  "installationDeltaFromRetained": {
+    "incoming-boot": [
+      {
+        "path": "share/ack/stc15w/boot.o",
+        "baseline": "414d75594cd7aab78efefa15d38db535c6d2e3481008805c3d1339f7c19fd7b0",
+        "candidate": "1baf8d8b74e0a109eb0d61868544d428d2a385819dd23fbab862c825e9724f7d"
+      },
+      {
+        "path": "share/ack/stc89/boot.o",
+        "baseline": "a60130f9fff159aaf6a7bd006d80bfea1a57a3729b5c44caa9c964b1a04da8f3",
+        "candidate": "76bfc0bca26f872fd78402f36afba2de5faf4ea54c2a916857cf3c1ff83bc784"
+      }
+    ],
+    "repaired-boot": [
+      {
+        "path": "share/ack/stc15w/boot.o",
+        "baseline": "414d75594cd7aab78efefa15d38db535c6d2e3481008805c3d1339f7c19fd7b0",
+        "candidate": "9673f27d7860e8f48928fef24c113e4e936da746e9c536b72cf2ae2df36f9f9b"
+      },
+      {
+        "path": "share/ack/stc89/boot.o",
+        "baseline": "a60130f9fff159aaf6a7bd006d80bfea1a57a3729b5c44caa9c964b1a04da8f3",
+        "candidate": "16502dfe63e250d63fc97a0580a2e2e26efc49a7073b18d666ff93fd48b47469"
+      }
+    ]
+  },
+  "fixture": "tests/i51/interrupt-stack.c",
+  "harness": "scripts/test-i51-interrupt-stack.py",
+  "reproduction": "python3 scripts/test-i51-interrupt-stack.py --staging <install> --emu8051-run <pinned runner> --output <result>",
+  "interpretation": "All40 retained controls pass. Incoming boot-only replacement corrupts main envp in four interrupt positives, exit75 (4b); other36 controls pass. Restoring32 ISR bytes with gap16 symbol retained returns all40 controls to pass. Native generated ISR local area28 bytes plus frame header4 uses the former32-byte reserve. Arbitrary ISR-frame capacity remains unqualified.",
+  "rawArtifactBundle": {
+    "path": "artifacts.zip",
+    "sha256": "f2536f95c9f45fae52d179a658efcb9722121aea0ca030694a25c1f56a7ef630",
+    "bytes": 802876
+  },
+  "mergedRuntimeOverlay": {
+    "scope": "Component rebuild with unchanged retained native compiler stages. Five target boot objects, frame library members and all Pascal C runtime members were rebuilt from repair commit; descriptors and platform headers were updated. Other libraries remain retained1c7. Not a fullsource package qualification.",
+    "sourceRevision": "ea9a4d3094b9927f120ad9a964d288a158990bbb",
+    "sourceSha256": {
+      "lang/pc/include/pc.h": "3b88221a5205ff51eb9f15ffc015ced715f4a48a4a81e3b13631cd3c9f0aa416",
+      "lang/pc/include/pc_err.h": "4710a73f8e896e8ff224d69ab0e19b0088b8c7fa756f41495032640f09944270",
+      "lang/pc/include/pc_file.h": "13e8aa2f40e82213668e57646b510c489f677d33248c546a32e32af70b407f46",
+      "lang/pc/include/pc_math.h": "344c4a8d96b6c6b33b4828a1cd9cb4ee4b9acf29d88e46c7bef536c81519cbc2",
+      "lang/pc/libpc/abi.c": "983a6eeae3e949b7d000fc116b704818c2fe6bbd8fa83c1ea88431be713ac3d5",
+      "lang/pc/libpc/abl.c": "34131d58255b930c133059ca8fcd6fe277f1070f78e411e3f7f08eda4ec1cd0f",
+      "lang/pc/libpc/abr.c": "150d45604627589fafb68e38263a3201837818c8cb65d09dbed2d65cf0dc6cc0",
+      "lang/pc/libpc/arg.c": "942030a97d97c751a1ae71b701addd097f8195446bd814ba7af956046032d421",
+      "lang/pc/libpc/ass.c": "3156d4ccd1f6a94e5cb15c9d5ed91f600084f5604da9d91584dd75070af6b267",
+      "lang/pc/libpc/asz.c": "e1c8de9be185a669ac1a943b54c7fd728eba5169870b3198205d79847cc00bb3",
+      "lang/pc/libpc/atn.c": "2538f8466f8ce5abc89b251c8c7839d0c9cbd0a23e5deb31a580024f3a92e54d",
+      "lang/pc/libpc/bcp.c": "94e0295e23e40ecdd39388906858509fc162610f53eb86adee69c19e265d5d90",
+      "lang/pc/libpc/buff.c": "c031ccca96b15512a71ab8edcbf13d8bfde8612b16f5ffa472818788d0ae49ef",
+      "lang/pc/libpc/catch.c": "b41e5505d5509d04d9fbf646d6066a04918979469c8935ecff926e8be574cd7e",
+      "lang/pc/libpc/cls.c": "0200837fe11e967f74abae1f5fbcd9589333908e3198ab0182afb3da03ae9083",
+      "lang/pc/libpc/cvt.c": "ca93975d1e3d4961436a88a39fccdcf191819e9d3d31151c0d2428ea4a597af2",
+      "lang/pc/libpc/diag.c": "c955457f22c65dc6d7e32190446ed3614db59ecf2dfd8517266a9960925c74c9",
+      "lang/pc/libpc/efl.c": "6a0d8138b83ad60c6ee1de0d0ae1512877a05e7d0ae7d688e9e29fea9ab1e612",
+      "lang/pc/libpc/eln.c": "180a931be903244d603c4fc40e48021d8889f3add6ce4e1bfcec1ade5cbd62f9",
+      "lang/pc/libpc/exp.c": "485a0814b07669c3a5e54168806738020f6a81d238df024612c4f9cfd03f4401",
+      "lang/pc/libpc/get.c": "275d1469511442ebd8f3a97f1e5571939f63d686bee04b6efa49ff787dfb68bf",
+      "lang/pc/libpc/hlt.c": "0121525bf6df0e76b35e53172f6c27d55e6a44663f551a7026d7094d68d89c39",
+      "lang/pc/libpc/incpt.c": "d09ef7f64eafca8b70532da219afe58476a3f0b5f8078f4182382cd23355487d",
+      "lang/pc/libpc/ini.c": "e28bba6c411de5825d0615cfba18e76515cdc620d95b0de844787f2483e86790",
+      "lang/pc/libpc/log.c": "efdc3b7db60acdb9a6b3b246fec973be27cfa03ac613bffea7ae0c376070a4bc",
+      "lang/pc/libpc/mdi.c": "db9afad5efe7a408d28fcb0e6c86b89ded204f655250877e6c837112e56a3576",
+      "lang/pc/libpc/mdl.c": "418c5a11a38026fb35fb78e40d8da942118d4ff0c3db3cc6948e63db31ea45cb",
+      "lang/pc/libpc/new.c": "7a556e3461f8548f3d3d09f1f89923e36f16caf394207d70edb723fd16b89091",
+      "lang/pc/libpc/nfa.c": "ffd95d98e487ff3b299c51cf274189fb1108be6bf8c225652983fe64c655c1fd",
+      "lang/pc/libpc/nobuff.c": "78b95280c883f437e64d89a0ca1c581fe0876a71a7029ea2299abcf974214b21",
+      "lang/pc/libpc/notext.c": "611c90ab7d78ad4f2c20b5bca9c50a878bef514197674afcf504266ed2312cfd",
+      "lang/pc/libpc/opn.c": "9693139d941eadc44419b050394c656e9e0d6e0539e44a9838cf40d8287b33b2",
+      "lang/pc/libpc/outcpt.c": "398682459bf18e2d45bbdff9a5ec401f1278aac3a3674f08d52d81b41b56a1b4",
+      "lang/pc/libpc/pac.c": "e2dc16814c82795ac981a728f3672093fee64ecf1d3ada5bf4cc506ebe3aab60",
+      "lang/pc/libpc/pclose.c": "c1380a87edfd74394a3190b639fda4c01fef422788e30b4b68253a3a137367aa",
+      "lang/pc/libpc/pcreat.c": "e20e21b007d276d602e1881c18026d0ef5cecb1bca87f0807137342f5103768d",
+      "lang/pc/libpc/pentry.c": "ec3584c315f79437745669d6bb2a34381bba8897e89c544f768fa180eaf16903",
+      "lang/pc/libpc/perrno.c": "12227fb756fbbac3901b191315a20191eb38bbe9ed945c7a0ab5bb51819e0a24",
+      "lang/pc/libpc/pexit.c": "ec9f26e897d84bfb0671356815602503894205cb74884a59a5848a124a44665c",
+      "lang/pc/libpc/popen.c": "48a09af559bf3cd7becb52efe4b6de01fe542cc80f96c65e8ef38d810f4ea19d",
+      "lang/pc/libpc/put.c": "1139f3a2a289f2715862abb5843b4e895b72c82d9b6facfba7c7c8b565550a9e",
+      "lang/pc/libpc/rcka.c": "dffe410bab5f00d465257ac36bb913113a2b42233a5fbeda011ea94625d44184",
+      "lang/pc/libpc/rdc.c": "98fbed44f54bb7922381532778e2fab255c0a70c96eb6cccd9a1829176b22afd",
+      "lang/pc/libpc/rdi.c": "edcc72c5b786adcbfa7597d5be499365b01ec2ce168f8b30011e3452b3d33e49",
+      "lang/pc/libpc/rdl.c": "4338b7fc7d4686f4c17e5df13c34052a3cf7ecd63df48a8f6d003fb91c9c9a0a",
+      "lang/pc/libpc/rdr.c": "e5d129e85a5efa09ac108cfba751b4b466da1abd260e5f4f4c9a366e049c49fe",
+      "lang/pc/libpc/rf.c": "5ecf632d06e8e4e836fea56e2cdb8852a1e7d22f18b50450419cf976feebd4cf",
+      "lang/pc/libpc/rln.c": "1a0f1466ad56195dfd72d8649b171855c7dd84b89a2deb44e16cb98d9a3ac9b2",
+      "lang/pc/libpc/rnd.c": "c25844a9beda53556522d95cea12219dc000b19633436e1c2fc4c04afe32aa76",
+      "lang/pc/libpc/sin.c": "7c2799bcbc924816a247fa00e0138b86fa7fb5cf8623f9c237b1edb91f21ba86",
+      "lang/pc/libpc/sqt.c": "0efd4324142bbaef73ff04450de1bf706b7f8a57c8db86f0f4ac50b35a38ceca",
+      "lang/pc/libpc/string.c": "7c943aa82b2bca3a26db3e658e8f95d3087f47b3f6feef80dbafbcc3ae1685d7",
+      "lang/pc/libpc/unp.c": "3893ec90ad539b775f4789c1c39be15debe7a9701c4cd7768502a063fd1cd41c",
+      "lang/pc/libpc/uread.c": "c7dbb35a8a77b6e522029bdee7ec64565812672ff143b2fe99e8e8898c744b4a",
+      "lang/pc/libpc/uwrite.c": "a4a34ff621d5fec50805b1d3a290ba2d854cb053985b0872815899a14d14de58",
+      "lang/pc/libpc/wdw.c": "1770895d92a2c2e1bffb2d52fd909106865f8f7c2119b4df81935513d625e7a1",
+      "lang/pc/libpc/wf.c": "4f10a1d67f879a7dd38f44be1569c2b2ed9b76c6557f523faa0d5f8847e7c9d2",
+      "lang/pc/libpc/wrb.c": "21f75dd8ccc103c97f06b771b5ebd03a7a0ac3510d7ccb0fbc3a8677213bbb30",
+      "lang/pc/libpc/wrc.c": "c52351d9ce9a5c147a31c52e51a71ee125d8614ab4905f2d745e800f2968d6cb",
+      "lang/pc/libpc/wrf.c": "0a3e4020ce3c2fb921fa7b2ec56001cd6858de5e946c370ffd9d441fa1d8fca6",
+      "lang/pc/libpc/wri.c": "d0f084a631eb611b39ad25d373a8efbd894eedebf06c8a348f265583f9293e24",
+      "lang/pc/libpc/wrl.c": "0e63128a4bf7a7f1078773625de6f52f295523e4eded7e380d2df4ac19f2e0e7",
+      "lang/pc/libpc/wrr.c": "fc92318bc388fb8d125842f439dadedb360deb4b1178bd4be937cf3d3fe4e27d",
+      "lang/pc/libpc/wrs.c": "3e8ece2be8f09ff1161ac132dfe2536ead520e3fedbe15337b145b95c8e998db",
+      "lang/pc/libpc/wrz.c": "d234a8bd9f947231939e8d1a1d80e6a1c2c7a31c7deed740d48d02f94e4a5a5c",
+      "mach/i51/libem/frame.s": "4e3e7eb1c2edddb8e7c75939dbc8d424b6531f563d7f6c388465899863b509e5",
+      "mach/i51/libem/i51.h": "66ff17fa7be5895cae4111c5b07748f7f46a2c376cf209e7b41f929ac4fd8241",
+      "mach/i51/libem/split.py": "f3170fb69555069867245f659cbb249046c13ee7652db702dd25765eebba89d7",
+      "plat/mcs51/boot.s": "f16c3376f9ccd442d17be4ef161763658f523609b382fb24b5cbf7d642bda22f",
+      "plat/mcs51/descr": "d3e05e6db24a3614a473b280e64826256dbb70f06db29f8f32775d574707d7fc",
+      "plat/mcs51/include/ack/plat.h": "4d343c533104ddc9ecce150eeed3f14703e46e4d9f0e2bbcbdc970bf5fc31f03",
+      "plat/stc12/boot.s": "52a95a7b0bd046217d381a54ebca9f91b953311c57aa19d6e551708702e90b6a",
+      "plat/stc12/descr": "9277267b6b9926ed688332749d0d2f84e9b5efbee5373871bd5199b64732e391",
+      "plat/stc12/include/ack/plat.h": "f8e6fa9fa78b8dba6e58e79a4344a901a22f6a041fe9d024d55b5ac4f94b0c0a",
+      "plat/stc15/boot.s": "a706cf2432efd2f6e35a98f2869255285c78a26b0e73605c1f99aef1f09b5c08",
+      "plat/stc15/descr": "519eb49885efa4eb7a6aeaed42232228bfcc504df5026cb85017ff09162c2715",
+      "plat/stc15/include/ack/plat.h": "55282cd8da753d17ededd28e188c183c992c571f5426e05ee314798db34b1e9a",
+      "plat/stc15w/boot.s": "d230ee01b0237d6e8a4995072493788a75ce7ead9fdf040a32cec6e3d9affcc4",
+      "plat/stc15w/descr": "ef1e071ed63a384b3f390f13dd7b379040e637150fff266811eb27c4da5d25df",
+      "plat/stc15w/include/ack/plat.h": "6b5f144964eb794c0062511070067750b11b46b3aafa055f7cab9737663771f3",
+      "plat/stc89/boot.s": "dad93f9f87e809f45efb6bacff97216ef4efa756d2d547d52fdb14e0ecfbbe98",
+      "plat/stc89/descr": "1e46ab56d04bb699e34c4106fb5b1e9731cb4d4d0d3a983f74666dcc2e0332d8",
+      "plat/stc89/include/ack/plat.h": "8157846941ac602da0b8131bf2ebee45d04fd24c94b301050737a469979d30e7"
+    },
+    "buildLog": "overlay-build.json.gz",
+    "rebuildRecipe": "rebuild-overlay.py",
+    "exampleLogs": [
+      "examples-stc12.log",
+      "examples-stc15.log",
+      "examples-stc89.log",
+      "examples-stc15w.log",
+      "examples-mcs51.log"
+    ]
+  }
+}

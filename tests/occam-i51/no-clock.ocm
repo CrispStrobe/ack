@@ -1,0 +1,4 @@
+var tick:
+seq
+    tick:=now
+    exit(tick)

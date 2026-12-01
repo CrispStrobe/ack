@@ -1,0 +1,12 @@
+.PR POINT .PR
+.BEGIN
+  .BOOL OK := .ABS(SQRT(16.0) - 4.0) < 0.000001;
+  OK := OK .AND .ABS(EXP(0.0) - 1.0) < 0.000001;
+  OK := OK .AND .ABS(LN(1.0)) < 0.000001;
+  OK := OK .AND .ABS(SIN(0.0)) < 0.000001;
+  OK := OK .AND .ABS(COS(0.0) - 1.0) < 0.000001;
+  OK := OK .AND .ABS(ARCSIN(0.0)) < 0.000001;
+  OK := OK .AND .ABS(ARCTAN(0.0)) < 0.000001;
+  .IF OK .THEN PRINT(("external names passed", NEWLINE))
+  .ELSE PRINT(("external names rejected expectation", NEWLINE)) .FI
+.END

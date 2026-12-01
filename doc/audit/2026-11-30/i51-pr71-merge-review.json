@@ -1,0 +1,57 @@
+{
+  "reviewedIntegration": "1508dee402e9b618dc78aee6dad06e1356d90ffd",
+  "observedPr71Head": "f0de76324900af54924396ae03befad79fb5fe21",
+  "measuredPr71Head": "b29962e7682d28c853f39c5aa5419740bfdd02d5",
+  "measuredBoardIntegration": "f9ed21da889a6e3a850de7a903b6a607d25934b0",
+  "newHeadParents": [
+    "b29962e7682d28c853f39c5aa5419740bfdd02d5",
+    "ae31d3d0eee7c7aaa531d33ca96f28348900f788"
+  ],
+  "firstParentDelta": [
+    "f0de76324900af54924396ae03befad79fb5fe21 Merge main into feat/i51-regalloc (M5.1: sdas8051 through ACK)"
+  ],
+  "bothParentsAlreadyInReviewedIntegration": true,
+  "bothParentsAlreadyInMeasuredBoardIntegration": true,
+  "allocatorRuntimeBoardDelta": [],
+  "fullChangedPaths": [
+    ".github/workflows/ccpp.yml",
+    "doc/I51-PLAN.md",
+    "h/out.h",
+    "lang/pc/comp/chk_expr.c",
+    "lang/pc/comp/code.c",
+    "lang/pc/comp/cstoper.c",
+    "lang/pc/comp/declar.g",
+    "lang/pc/comp/def.c",
+    "lang/pc/comp/main.c",
+    "lang/pc/comp/required.h",
+    "lang/pc/comp/statement.g",
+    "lang/pc/comp/tokenname.c",
+    "lang/pc/comp/type.c",
+    "lang/pc/comp/typequiv.c",
+    "mach/i51/as/mach2.c",
+    "mach/i51/as/mach3.c",
+    "mach/i51/as/mach4.c",
+    "mach/i51/as/mach5.c",
+    "mach/i51/tests/sdas/features.asm",
+    "mach/i51/tests/sdas/lab-add16.asm",
+    "mach/i51/tests/sdas/lab-and-port.asm",
+    "mach/i51/tests/sdas/lab-copy-array.asm",
+    "mach/i51/tests/sdas/lab-decimal-digits.asm",
+    "mach/i51/tests/sdas/lab-rotate16.asm",
+    "mach/i51/tests/sdas/lab-sort-array.asm",
+    "scripts/i51-aout2ihx.py",
+    "scripts/sdas2ack.py",
+    "scripts/test-sdas2ack.py",
+    "tests/frontend/check.py",
+    "tests/frontend/iso7185.p",
+    "util/led/relocate.c"
+  ],
+  "mergeTreeExit": 1,
+  "mergeTreeOutput": "bee74c53cf39f1026cf3039100efb5bc81288747\n100644 20bedf35e325931b4b028f50efcfee80941afcb8 1\t.github/workflows/ccpp.yml\n100644 3a2b81d6b4a4d96ca42238c89b6cfec3d6f3066c 2\t.github/workflows/ccpp.yml\n100644 f80749f82dc0b4396f047277f673a1e74a7e8e36 3\t.github/workflows/ccpp.yml\n\nAuto-merging .github/workflows/ccpp.yml\nCONFLICT (content): Merge conflict in .github/workflows/ccpp.yml\n",
+  "tentativeMergeDiffFromReviewed": [
+    ".github/workflows/ccpp.yml"
+  ],
+  "resolution": "Keep the current integration ccpp.yml: it already includes SDAS once, exact measured no-mem/skip scopes, receipt artifacts and exit callback gate. That removes the only tree difference.",
+  "treeAfterResolution": "796363fac5aa3de07c4a196c97a3e61ecc0a1f13",
+  "assessment": "No new register allocator, emitted assembly, board runtime or firmware limit changes. No duplicate code or capacity-only rerun is necessary for this PR71 ancestry merge. Final combined source still requires its planned runtime/package qualification."
+}

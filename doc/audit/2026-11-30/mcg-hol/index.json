@@ -1,0 +1,45 @@
+{
+  "implementationRevision": "0d89f0878",
+  "files": {
+    "a68-hello-before-after.json.gz": {
+      "bytes": 805,
+      "sha256": "9c4a601affcb5cc357d104930d9f320ba6e8de73dbebdcdd1845dbf321e3c0d4"
+    },
+    "a68-hello.e.gz": {
+      "bytes": 295,
+      "sha256": "31e9122225248523276d8eaa8cf4b770900fdc1d749b43986b0133ff246360df"
+    },
+    "bss-before.json.gz": {
+      "bytes": 1391,
+      "sha256": "4738f352889a8fac373b799fbe7a0d9185ddc5f191536789c97596f0015eaf7e"
+    },
+    "bss-final.json.gz": {
+      "bytes": 1259,
+      "sha256": "ff0f4f8b7e86924e0472f56054802419525ee196d47f3bfc60ad3107d32a64de"
+    },
+    "build-and-gates.json": {
+      "bytes": 1453,
+      "sha256": "d17851a56ef8fef58d3d66bf5e3176189dd666e2717184da72aceda688d53d2b"
+    },
+    "fortran-final.json.gz": {
+      "bytes": 2830,
+      "sha256": "605b3beae3b2917bbce9c1f5b0bb543fdba2e6edf43e5df2ae8a21a9c91ff7b2"
+    },
+    "hol-before.json.gz": {
+      "bytes": 1392,
+      "sha256": "c8062d39d47ebe99d8d6642d8a7f0e55b69a7aed8b1b9c7fa49772ccddd444e7"
+    },
+    "hol-final.json.gz": {
+      "bytes": 1665,
+      "sha256": "ccfd2fa57d8f0772dbaa06e9b896dcda31f9982cde65ad796c973f4f57658c40"
+    },
+    "locals-final.json.gz": {
+      "bytes": 24445,
+      "sha256": "e1bfaf15de0d053778acb1496049a36595d053e7245ff81c5e044bf45e451cea"
+    },
+    "ncg-comparison-failure.json.gz": {
+      "bytes": 1192,
+      "sha256": "6a8a64d949f2ffd84ee22f5c1e159150127fe04aff56858709e8b4524455a7c1"
+    }
+  }
+}

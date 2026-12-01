@@ -1,0 +1,14 @@
+{
+  "schemaVersion": 1,
+  "status": "passed",
+  "scope": "Native full checked EM22 and EM44 Fortran runtime with real exclusive file creation; separate compact EMVM scope is unchanged. Installed staging is the isolated Occam EM staging and every installed file is bound and rechecked.",
+  "sourceRevision": "86ec4632341014ced672508bb52c7bbc487ec785",
+  "sourceInventorySha256": "f8c9ccf6250c91ac0afef2a887d20cd9ff3476460c33aebd88e9470bfbac9657",
+  "stagingInventorySha256": "1fff529fa63404cfa885da3803c752ff9935457f289b6a18432602d6b7c830db",
+  "stagingFiles": 143,
+  "cells": 36,
+  "passed": 36,
+  "receipt": "qualification.json.gz",
+  "sha256": "1f3727966d00a219ff332908bfcfe2831daa380e6cea92d6be8b4b8db8d2ce0c",
+  "uncompressedSha256": "728c4c477f261ad3265525f29c1694c9419e95d7519e161ec37df92c33baa71b"
+}

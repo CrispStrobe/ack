@@ -18,10 +18,7 @@ var x=8
 var xa=2
 var ARCH=i80
 var PLATFORM=z80bench
-# Pascal file records: lay out struct file for the target (2-byte int and
-# pointer) with the runtime's default PC_BUFLEN of 1024 (pc_file.h). Without
-# -B em_pc used the host's sizeof(struct file), so the image depended on the
-# machine that compiled it (LP64 vs the 32-bit Wasm build, I51-PLAN M5.4).
+# Match the runtime file buffer explicitly; record layout uses target widths.
 var PC_PLAT_F=-B1024
 var PLATFORMDIR={EM}/share/ack/{PLATFORM}
 var CPP_F=-D__unix -D__z80bench
@@ -69,7 +66,7 @@ name led
 	args {ALIGN} {SEPID?} \
 		({RTS}:.b=-u _i_main) \
 	    (.e:{HEAD}={PLATFORMDIR}/boot.o) \
-		({RTS}:.ocm.bas.b={PLATFORMDIR}/c-ansi.o) \
+		({RTS}:.ocm.bas.b.f={PLATFORMDIR}/c-ansi.o) \
 		({RTS}:.c={PLATFORMDIR}/c-ansi.o) \
 		({RTS}:.mod={PLATFORMDIR}/modula2.o) \
 		({RTS}:.p={PLATFORMDIR}/pascal.o) \
@@ -77,9 +74,10 @@ name led
 		(.p:{TAIL}={PLATFORMDIR}/libpascal.a) \
 		(.b:{TAIL}={PLATFORMDIR}/libb.a) \
 		(.bas:{TAIL}={PLATFORMDIR}/libbasic.a) \
+		(.f:{TAIL}={PLATFORMDIR}/libfortran.a) \
 		(.mod:{TAIL}={PLATFORMDIR}/libmodula2.a) \
 		(.ocm:{TAIL}={PLATFORMDIR}/liboccam.a) \
-		(.ocm.bas.mod.b.c.p:{TAIL}={PLATFORMDIR}/libc.a) \
+		(.ocm.bas.mod.b.c.p.f:{TAIL}={PLATFORMDIR}/libc.a) \
 		{FLOATS?} \
 		(.e:{TAIL}={PLATFORMDIR}/libem.a \
 		           {PLATFORMDIR}/libsys.a \

@@ -1,0 +1,96 @@
+{
+  "sourceRevision": "1108af32b9bc40e8cc563ead8ad80d88542e071e",
+  "sourceDirty": false,
+  "buildBase": "4aebc7e3b",
+  "ssaFix": "ccbf255e0",
+  "optionalBssFix": "1108af32b",
+  "backendSha256": "1c2cb822c2cdf730ff60bd9f87f0fa56b1e9a94ac7f77fdfa17d2a27d24f8b87",
+  "beforeBackendSha256": "8687c77a9f6f1edaad49174ad403fc1dc5c3a2df3c92c9dad69519f155a31580",
+  "buildCommand": [
+    "make",
+    "-f",
+    ".obj/mcg/Makefile",
+    "OBJ=.obj/mcg",
+    "DEFAULT_PLATFORM=linuxmips",
+    "PREFIX=/workspace/scratch/e68198d07786/ack-mcg-a68/.obj/build-staging",
+    "LUA=lua5.3",
+    "PYTHON=python3",
+    "NINJA=ninja -j2",
+    "AB_SANDBOX=no",
+    "plat/linuxmips/+mcg"
+  ],
+  "selectedPlatforms": [
+    "linuxmips"
+  ],
+  "buildLogSha256": {
+    ".obj/mcg/build.log": "bf1fa17c7b81073ba3ce33f0352c60231ea2e2e6deffdf180f1035d7c21b030a",
+    ".obj/mcg/rebuild.log": "3a82739a3084009301829ab76b9b34c5db2e6070565ee6ee3ddfde917aec1056",
+    ".obj/mcg/bss-rebuild.log": "c11bf30b20b470a030460acec4a051e76679f918651fa34b71dc3be6472303b1"
+  },
+  "reusedStaging": "Copied all retained combined native stages from ack-pascal-division/.obj/linux-staging (origin65415d8b3); replaced only LinuxMIPS MCG with the freshly built candidate. Full stage map is in locals-final.json.gz.",
+  "beforeSourceCheck": "git diff65415d8b3..4aebc7e3b -- mach/proto/mcg mach/mips/mcg is empty.",
+  "nativeGateCommands": [
+    [
+      "python3",
+      "scripts/test-mcg-locals.py",
+      "--staging",
+      ".obj/staging",
+      "--output",
+      ".obj/final-locals-bss"
+    ],
+    [
+      "python3",
+      "scripts/test-mcg-bss.py",
+      "--staging",
+      ".obj/staging",
+      "--output",
+      ".obj/final-bss"
+    ],
+    [
+      "python3",
+      "scripts/test-mcg-conversions.py",
+      "--staging",
+      ".obj/staging",
+      "--output",
+      ".obj/final-conversions"
+    ],
+    [
+      "python3",
+      "scripts/test-mips-frexp.py",
+      "--staging",
+      ".obj/staging",
+      "--output",
+      ".obj/final-frexp"
+    ],
+    [
+      "python3",
+      "scripts/test-fortran-runtime.py",
+      "--staging",
+      ".obj/staging",
+      "--target",
+      "linuxmips",
+      "--output",
+      ".obj/final-fortran"
+    ],
+    [
+      "python3",
+      "scripts/test-occam-runtime.py",
+      "--staging",
+      ".obj/staging",
+      "--target",
+      "linuxmips",
+      "--output",
+      ".obj/final-occam"
+    ]
+  ],
+  "allFinalGateExitCodes": [
+    0,
+    0,
+    0,
+    0,
+    0,
+    0
+  ],
+  "qualificationBoundary": "Original A68 modules compile after the repairs. Complete language runtime execution and any catalog addition remain separately gated.",
+  "remainingBssBoundary": "Required nonzero word initializers remain explicitly unsupported; this repair only follows the optional-pattern contract."
+}

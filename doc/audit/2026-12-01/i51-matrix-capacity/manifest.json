@@ -1,0 +1,47 @@
+{
+  "scope": "Measured i51 generic matrix capacity and checked integer profile selection; native CPU preflights, not final hosted package qualification",
+  "receipts": [
+    {
+      "file": "mcs51-generic.json.gz",
+      "uncompressedSha256": "cbc724e6d9145bf095e0f12feb2cdaceb75ca43496e4b68214cf4bc694747793",
+      "compressedSha256": "1b3022d91cead797cbb1ba49d8b067b1126d74a103fb203c4ec26b40b2a01ff8",
+      "uncompressedBytes": 186699
+    },
+    {
+      "file": "stc-console-before.json.gz",
+      "uncompressedSha256": "f26282621bba2283a747d3d28a78782618cd1424b7b4fd707c187d3226df8a5a",
+      "compressedSha256": "0f034585353756f00c5587e6c2574ffd01bcd4aa6221127e701a89e4adbbb172",
+      "uncompressedBytes": 192134
+    },
+    {
+      "file": "console-capacity.json.gz",
+      "uncompressedSha256": "d7084dcacca6063eaf1f34b6ab1de6e805ba68a78933fc03aafa6a5ea713b121",
+      "compressedSha256": "ae504e2eba1e8b1b20a92782c8fd0063b4949cd8d0ff6c06d194cad35f825414",
+      "uncompressedBytes": 10547
+    },
+    {
+      "file": "stc15-basic-integer-after.json.gz",
+      "uncompressedSha256": "dbba3c6d953053154d1b9c949a78358cea5d8a0b5d292c71dceb9c41ac0d0309",
+      "compressedSha256": "1dea5724afeae8997551a125494bdfb35be5019e64537248232b132ae3a6f097",
+      "uncompressedBytes": 158568
+    },
+    {
+      "file": "stc12-integer-after-pr82.json.gz",
+      "uncompressedSha256": "09bdde4f5e26da7aaa4b467e93a33ee2b4fb22f081ff48e79adb515291c136b0",
+      "compressedSha256": "dc817e138dd7843b8e5be8283c2dd611efe28e69f7552c9dfd6ec74642afea54",
+      "uncompressedBytes": 33895
+    },
+    {
+      "file": "stc12-integer-after-inputs.json.gz",
+      "uncompressedSha256": "9ba3fd5b4b2b32b54e3bafe77ce5ddff387e546a3c239280a304b55f0509dc75",
+      "compressedSha256": "c695e2e114f02234fca0e78c5b8f5fe9c0483e78378d0ecdb9d88bdc986d8b3b",
+      "uncompressedBytes": 16766
+    },
+    {
+      "file": "linked-before-after.json.gz",
+      "uncompressedSha256": "1898ffbee70939fe30e7093fa167e8416ac7f13b33d20fe23dbd68ffd46a63be",
+      "compressedSha256": "f78e3d96982ef55ab37ca656db7c3b480b49f33d9acaaea6969274cb5cca0c52",
+      "uncompressedBytes": 1776439
+    }
+  ]
+}

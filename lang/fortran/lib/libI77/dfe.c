@@ -57,9 +57,10 @@ c_dfe(a) cilist *a;
 	formatted=external=1;
 	elist=a;
 	cursor=scale=recpos=0;
-	if(a->ciunit>MXUNIT || a->ciunit<0)
+	if(a->ciunit>=MXUNIT || a->ciunit<0)
 		err(a->cierr,101,"startchk");
-	curunit = &units[a->ciunit];
+	curunit = f77_get_unit(a->ciunit);
+	if (!curunit) err(a->cierr,113,"unit storage");
 	if(curunit->ufd==NULL && fk_open(DIR,FMT,a->ciunit))
 		err(a->cierr,104,"dfe");
 	cf=curunit->ufd;

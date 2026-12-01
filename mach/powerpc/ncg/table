@@ -1045,12 +1045,14 @@ PATTERNS
 	pat lal sti smalls($1) && $2==1    /* Store byte to local */
 		with REG
 			kills IND_V, FRAME_V %level==0 && fover($1, 1)
-			gen move %1, {FRAME_B, 0, fp, $1, 1}
+			/* A narrow store is not an identity move: the source register
+			 * can retain high bits which a later byte load must discard. */
+			gen stb %1, {FRAME_B, 0, fp, $1, 1}
 
 	pat lal sti smalls($1) && $2==2    /* Store half-word to local */
 		with REG
 			kills IND_V, FRAME_V %level==0 && fover($1, 2)
-			gen move %1, {FRAME_H, 0, fp, $1, 2}
+			gen sth %1, {FRAME_H, 0, fp, $1, 2}
 
 	pat stl inreg($1)==reg_any         /* Store word to local */
 		with exact INT_W
@@ -1170,12 +1172,12 @@ PATTERNS
 		with REG
 			kills IND_V, FRAME_V %level==$1 && fover($2, 1)
 			uses REG={LXFRAME, $1}
-			gen move %1, {FRAME_B, $1, %a, $2, 1}
+			gen stb %1, {FRAME_B, $1, %a, $2, 1}
 	pat lxl adp sti nicelx($1) && smalls($2) && $3==2
 		with REG
 			kills IND_V, FRAME_V %level==$1 && fover($2, 2)
 			uses REG={LXFRAME, $1}
-			gen move %1, {FRAME_H, $1, %a, $2, 2}
+			gen sth %1, {FRAME_H, $1, %a, $2, 2}
 	pat lxl stf nicelx($1) && smalls($2)
 		with REG+FSREG
 			kills IND_V, FRAME_V %level==$1 && fover($2, 4)
@@ -1344,30 +1346,30 @@ PATTERNS
 	pat sti $1==1                      /* Store byte indirect */
 		with REG REG
 			kills MEMORY
-			gen move %2, {IND_RC_B, %1, 0}
+			gen stb %2, {IND_RC_B, %1, 0}
 		with SUM_RC REG
 			kills MEMORY
-			gen move %2, {IND_RC_B, %1.reg, %1.off}
+			gen stb %2, {IND_RC_B, %1.reg, %1.off}
 		with SUM_RL REG
 			kills MEMORY
-			gen move %2, {IND_RL_B, %1.reg, %1.adr}
+			gen stb %2, {IND_RL_B, %1.reg, %1.adr}
 		with SUM_RR REG
 			kills MEMORY
-			gen move %2, {IND_RR_B, %1.reg1, %1.reg2}
+			gen stbx %2, %1.reg1, %1.reg2
 
 	pat sti $1==2                      /* Store half-word indirect */
 		with REG REG
 			kills MEMORY
-			gen move %2, {IND_RC_H, %1, 0}
+			gen sth %2, {IND_RC_H, %1, 0}
 		with SUM_RC REG
 			kills MEMORY
-			gen move %2, {IND_RC_H, %1.reg, %1.off}
+			gen sth %2, {IND_RC_H, %1.reg, %1.off}
 		with SUM_RL REG
 			kills MEMORY
-			gen move %2, {IND_RL_H, %1.reg, %1.adr}
+			gen sth %2, {IND_RL_H, %1.reg, %1.adr}
 		with SUM_RR REG
 			kills MEMORY
-			gen move %2, {IND_RR_H, %1.reg1, %1.reg2}
+			gen sthx %2, %1.reg1, %1.reg2
 
 	pat sti $1==4                      /* Store word indirect */
 		with REG REG+FSREG

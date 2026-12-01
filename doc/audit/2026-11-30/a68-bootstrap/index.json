@@ -1,0 +1,31 @@
+{
+  "schema": 1,
+  "scope": "Bounded CPEM Pascal bootstrap and first A68 initialization executable; no complete Algol 68 route",
+  "receipt": "qualification.json.gz",
+  "compressedSha256": "06331442e2109fc07f9bf2d487fcb8c5889c746b54c925800e8dccb0d2985d3f",
+  "uncompressedSha256": "37e450c6682e0a364b2c1be43caf3ba9d213d32012f9439879647542a0654a87",
+  "probeScriptSha256": "f7e1c4afdbc5f731d58d46accb06b0126b3a883cc83ecf348eab3532371b5fb3",
+  "sourceFilesSha256": {
+    "scripts/probe-a68-bootstrap.py": "f7e1c4afdbc5f731d58d46accb06b0126b3a883cc83ecf348eab3532371b5fb3",
+    "h/em_mes.h": "3611128fb54715cf109f48de324bda26ec0ac256fa4648e92e041d5825a5a358",
+    "h/em_reg.h": "a52a459ed64ab98118615817c7a442d60876dadf8795d1f26a205f9eb0ab6617",
+    "lang/pc/include/pc.h": "3b88221a5205ff51eb9f15ffc015ced715f4a48a4a81e3b13631cd3c9f0aa416",
+    "lang/pc/include/pc_err.h": "4710a73f8e896e8ff224d69ab0e19b0088b8c7fa756f41495032640f09944270",
+    "lang/pc/include/pc_file.h": "13e8aa2f40e82213668e57646b510c489f677d33248c546a32e32af70b407f46",
+    "lang/pc/include/pc_math.h": "344c4a8d96b6c6b33b4828a1cd9cb4ee4b9acf29d88e46c7bef536c81519cbc2",
+    "tests/a68-bootstrap/pc_size.h": "69dcdc8230f79f33977f9dab0f1184e39a6be1947d0e8b1a1938bbafc2110076",
+    "lang/a68s/cpem/cpem.p": "62857f9949739e6e9ff94e9a62a0b8543dc438cbee47aa5e1e67fea8dd8274a3",
+    "lang/a68s/util/tailor.p": "5c03ff4161454b0c94d76dfe235bf31f99467f07b178aa8ddf9366a86190a53d",
+    "tests/a68-bootstrap/ini-adapter.c": "e3c42a9fb0067dc2b189d6c37dcb3982830331095de5e90f66fb729853a46cfc",
+    "tests/a68-bootstrap/hello.p": "67eebd50b8328755e7e2bcc7ea0c0123347d6f9237207d103eb56d7873882fdb",
+    "lang/a68s/aem/a68sdec.p": "e61bffd008c957013bb1a5964efb764afacdc4080724f5a67f5de7a183621b28",
+    "lang/a68s/aem/a68s1lx.p": "e924f5d1c171f0969b72f4cb9a1a1a0fc566907347513dd85fa8ee4a3e752821",
+    "lang/a68s/aem/dec_main.p": "dee3d397e86a4a2b085354e6aef072a7b66f30c04ca16f8d4c4e9e33ed293ee6",
+    "lang/a68s/aem/a68sint.p": "e54751a642e51423c882c9aba0591fe6df643ef2a0bb005c7f132418f35d1016",
+    "lang/a68s/aem/a68sdum.p": "f731a1270be89b022aa26dfae2bd425de5dafa027bc0f4cbb07e9a79cc6bd688",
+    "lang/a68s/aem/a68sin.p": "b684b383b518e0f2645fa31106a7867f8bbbc26264547e6a3405ffe41a2501bc",
+    "lang/a68s/aem/pcalls.e": "f51cfe531ac926146ad8390e9b01f52793235b0d0851e7813a9e3b1fddfcf768",
+    "lang/a68s/aem/getaddr.e": "a3e65d3c49402f7f13be4096bc1c482e1541dc589223d39ab663107a7b9c89c4",
+    "lang/a68s/aem/cmpdum.p": "d1585778bafe6945c0de3393cb225e044638f1e6cdb3122e6a4a5ab536291bf5"
+  }
+}

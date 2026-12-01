@@ -101,6 +101,7 @@ extern void _wrnl(void);
 extern void _wrstr(String *s);
 extern void _zone(void);
 extern void asrt(int b);
+extern void _basic_report(int number, int fatal);
 extern void error(int index);
 extern void readskip(void);
 extern void sfree(char *c);

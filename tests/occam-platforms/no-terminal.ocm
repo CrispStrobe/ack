@@ -1,0 +1,3 @@
+seq
+    output ! RAW
+    output ! 'W'; 'R'; 'O'; 'N'; 'G'; '*n'

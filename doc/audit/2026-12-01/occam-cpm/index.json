@@ -1,0 +1,43 @@
+{
+  "schemaVersion": 1,
+  "scope": "Installed native compiler and CPU emulator component controls. Before/after runs include a runtime rebuild and test extension, not a one-file controlled experiment or clean complete-package qualification. No physical CP/M hardware or advancing clock claim.",
+  "receipts": {
+    "before-bdos-fix": {
+      "path": "before-bdos-fix.json.gz",
+      "uncompressedSha256": "1d613f4644e86f577f86fd5f812eeac74658a14e3b8e0bb19e32e00123cc7abd",
+      "compressedSha256": "70019d06aeee5403183344da392e6e09c5fa38b5d7841c271b3b111cdd155841",
+      "status": "failed",
+      "passed": 28,
+      "total": 36
+    },
+    "after-bdos-fix": {
+      "path": "after-bdos-fix.json.gz",
+      "uncompressedSha256": "a3f7e96cb13cd0789262bb4fa02c03d7ce18976b283a683a93d8e73e46ad84ba",
+      "compressedSha256": "a54363c61695ed46524e87f62b2dc40d4da664726b33b8b8393137f07582b3b5",
+      "status": "passed",
+      "passed": 38,
+      "total": 38
+    }
+  },
+  "stagingChanges": [
+    {
+      "path": "share/ack/cpm/liboccam.a",
+      "before": {
+        "path": "share/ack/cpm/liboccam.a",
+        "mode": 420,
+        "type": "file",
+        "bytes": 19112,
+        "sha256": "7c777d555c0ed88740b9d2e073b2cfb2dd33a211a0ce67d19c016121559d2c62"
+      },
+      "after": {
+        "path": "share/ack/cpm/liboccam.a",
+        "mode": 420,
+        "type": "file",
+        "bytes": 19112,
+        "sha256": "7a8fdf88d6e3b3f6009339fab2894b63826b787ad3ee5dbccf72a9b043462305"
+      }
+    }
+  ],
+  "emulatorBeforeSha256": "50f5d7439c24e3fb7aa5628100f463d4f617c1fd38dee81d6a3e581cdad6bb68",
+  "emulatorAfterSha256": "1e383bad0640225c62e897ae9cb424ff0ed41d4710518bc562fc89a3f2d5a9aa"
+}

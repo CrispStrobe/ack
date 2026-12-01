@@ -8,7 +8,24 @@ _plats = os.getenv("PLATS")
 if _plats == "all":
     PLATS = {dirname(p) for p in glob("*/build.py", root_dir="plat")}
 else:
-    PLATS = _plats.split(" ")
+    PLATS = set(_plats.split(" "))
+
+# The historical Algol frontends are real EM programs. Their bootstrap
+# uses the native EM interpreter, so any selected Algol target also needs this
+# host-independent C/Pascal runtime; no target CPU emulator is a build tool.
+A68_MODEL_PLATS = {
+    "44": {"em44", "linux386", "linux68k", "linuxppc", "linuxmips", "osx386", "osxppc",
+           "msdos386", "qemuppc"},
+    "24": {"em24", "minix68k"},
+} if not IS_WINDOWS else {}
+A68_PLATS = set().union(*A68_MODEL_PLATS.values())
+A68_MODELS = {model for model, plats in A68_MODEL_PLATS.items() if set(PLATS) & plats}
+if IS_WINDOWS:
+    for plat in ("em24", "em44"):
+        if plat in PLATS:
+            print(plat + " and native Algol bootstrap require the POSIX EM host; skipping on Windows.")
+            PLATS.discard(plat)
+PLATS = set(PLATS) | {"em" + model for model in A68_MODELS}
 
 if IS_WINDOWS and ("cpm" in PLATS):
     print(
@@ -35,7 +52,9 @@ export(
         "lang/cem/cemcom.ansi+all",
         "lang/cem/cpp.ansi+all",
         "lang/basic/src+all",
+        "lang/fortran/comp+all",
         "lang/m2/comp+all",
+        "lang/occam/comp+all",
         "lang/pc/comp+all",
         "util/ack+all",
         "util/amisc+all",
@@ -51,6 +70,9 @@ export(
     name="compiler",
     deps=([".+common"] + [f"plat/{p}+all" for p in PLATS]),
 )
+
+# The full checked EM interpreter is an optional POSIX host tool.
+export(name="em-interpreter", deps=["util/int+all"])
 
 export(
     name="all",

@@ -6,7 +6,7 @@
 !
 ! EM data is linked into xdata (see descr); its initial contents follow
 ! the code (aslod -r). The main EM stack grows down from .stacktop; the
-! top 16 bytes, up to .isrtop, are the interrupt handlers' EM stack.
+! top 32 bytes, up to .isrtop, are the interrupt handlers' EM stack.
 
 PSW = 0xd0
 ACC = 0xe0
@@ -23,7 +23,7 @@ T2L = 0xd7
 
 .define .stacktop, .isrtop, .minstack, .stkgap, .nullv, .uart
 .isrtop = 0x0100
-.stacktop = .isrtop - 16
+.stacktop = .isrtop - 32
 .minstack = 48		! checked at reset
 .stkgap = 16		! EM stack kept above the heap
 

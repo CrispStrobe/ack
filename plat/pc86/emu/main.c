@@ -8,11 +8,13 @@
 #include <sys/stat.h>
 #include <fcntl.h>
 #include <unistd.h>
+#include <poll.h>
 #include "x86emu.h"
 
 static uint8_t ram[1025*1024];
 static int floppy_fd;
 static X86EMU_intrFuncs intr_funcs[256];
+static int keyboard_byte = -1;
 
 void printk(const char* format, ...)
 {
@@ -45,6 +47,63 @@ static void int10_cb(int num)
 		default:
 			printk("unknown int10 service 0x%02x\n", M.x86.R_AH);
 			exit(1);
+	}
+}
+
+/* A host byte is a BIOS keyboard character. Status retains the character
+ * until AH=0 consumes it; a closed empty pipe is not a fabricated NUL key. */
+static void keyboard_fill(int blocking)
+{
+	unsigned char byte;
+	ssize_t count;
+	struct pollfd input = { 0, POLLIN, 0 };
+	int ready;
+	if (keyboard_byte >= 0) return;
+	for (;;) {
+		do { ready = poll(&input, 1, blocking ? -1 : 0); } while (ready < 0 && errno == EINTR);
+		if (ready < 0) {
+			printk("pc86emu: keyboard poll failed: %s\n", strerror(errno));
+			exit(1);
+		}
+		if (!ready || !(input.revents & POLLIN)) {
+			if (!blocking) return;
+			printk("pc86emu: keyboard input exhausted\n");
+			exit(1);
+		}
+		do { count = read(0, &byte, 1); } while (count < 0 && errno == EINTR);
+		if (count == 1) {
+			keyboard_byte = byte == '\n' ? '\r' : byte;
+			return;
+		}
+		if (count < 0 && (errno == EAGAIN || errno == EWOULDBLOCK)) {
+			if (blocking) continue;
+			return;
+		}
+		if (!blocking && count == 0) return;
+		printk("pc86emu: keyboard input exhausted\n");
+		exit(1);
+	}
+}
+
+static void int16_cb(int num)
+{
+	switch (M.x86.R_AH) {
+	case 0:
+		keyboard_fill(1);
+		M.x86.R_AX = keyboard_byte;
+		keyboard_byte = -1;
+		break;
+	case 1:
+		keyboard_fill(0);
+		if (keyboard_byte < 0) SET_FLAG(F_ZF);
+		else {
+			CLEAR_FLAG(F_ZF);
+			M.x86.R_AX = keyboard_byte;
+		}
+		break;
+	default:
+		printk("unknown int16 service 0x%02x\n", M.x86.R_AH);
+		exit(1);
 	}
 }
 
@@ -132,6 +191,7 @@ int main(int argc, const char* argv[])
 	intr_funcs[0x10] = int10_cb;
 	intr_funcs[0x13] = int13_cb;
 	intr_funcs[0x14] = ignored_interrupt_cb; /* serial port stuff */
+	intr_funcs[0x16] = int16_cb;
 
 	//M.x86.debug = DEBUG_TRACE_F|DEBUG_STEP_F|DEBUG_DECODE_F;
 	M.x86.debug = 0;

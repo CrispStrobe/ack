@@ -1,0 +1,49 @@
+{
+  "qualifiedSource": "e0af3594426cfb05b90151001aed0a1f3f9e21a4",
+  "scope": "full EM24 and EM44 interpreter execution with exact output",
+  "receipts": {
+    "em24-before.json.gz": {
+      "sha256": "b5928dda4c41561baf7dcfb84ff73635ffd7f8abc92d4c2375583b78897e61e8",
+      "sourceFilesMatchQualifiedCommit": false,
+      "mismatches": [
+        "scripts/probe-a68-runtime.py"
+      ],
+      "runtimeObjects": 119,
+      "passedCells": 2,
+      "totalCells": 2
+    },
+    "bootstrap24.json.gz": {
+      "sha256": "7bf05f26251d33a654a607cb7e4fa2220402875c44e15831134c3dfc2804832f",
+      "sourceFilesMatchQualifiedCommit": true,
+      "mismatches": [],
+      "runtimeObjects": null,
+      "passedCells": 0,
+      "totalCells": 0
+    },
+    "runtime24.json.gz": {
+      "sha256": "b666a12bfb3c38193707a904f4bef5ad2083cfa0f3f34dace65b8ddd39eb9ac5",
+      "sourceFilesMatchQualifiedCommit": true,
+      "mismatches": [],
+      "runtimeObjects": 119,
+      "passedCells": 16,
+      "totalCells": 16
+    },
+    "bootstrap44.json.gz": {
+      "sha256": "0d289a417fdb5d76b5a112889c35e5b4dd6f8c56ef5cd3915740103e6c86dafc",
+      "sourceFilesMatchQualifiedCommit": true,
+      "mismatches": [],
+      "runtimeObjects": null,
+      "passedCells": 0,
+      "totalCells": 0
+    },
+    "runtime44.json.gz": {
+      "sha256": "bcd8a80c8b8b33a9a8dae3470e072fc6f155be248be6d3c4d8e909f73bdc91ae",
+      "sourceFilesMatchQualifiedCommit": true,
+      "mismatches": [],
+      "runtimeObjects": 119,
+      "passedCells": 16,
+      "totalCells": 16
+    }
+  },
+  "normalMinixRouteQualified": false
+}

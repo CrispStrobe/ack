@@ -1,0 +1,47 @@
+{
+  "runtimeSourceRevision": "6739cc6d8",
+  "harnessAndCiRevision": "a5f1817d64b61814ad3e898401a53c807f1fe62b",
+  "combinedStaging": {
+    "origin": "ack/.obj/wasm/native/staging",
+    "declaredBuildSource": "65415d8b3",
+    "retainedCopy": ".obj/linux-staging",
+    "copy": "All 569 files copied; symbolic links dereferenced. No source or archive mutation in original staging.",
+    "qualification": "Current mdi.c compiled separately in each invocation; stage/archive hashes are recorded in combined-native.json.gz."
+  },
+  "em44Staging": {
+    "origin": "ack-a68-probe/.obj/a68-em44-aligned/staging",
+    "scope": "Private experimental 4-byte word/pointer bootstrap platform with aligned modern ABI; not a new maintained catalog platform.",
+    "qualification": "Full content hashes recorded in em44-supplement.json.gz; tested runtime source compiled explicitly."
+  },
+  "interpreter": {
+    "origin": "ack-int/.obj/int-native/staging/lib/ack/em_int",
+    "sha256": "77bd7ca757916a0c26f639429570459d93ba5e692e1001f973bfab42dc7a0ffd",
+    "controls": "Assembler -+t sets FB_TEST; helper fixture sets ignored-trap mask to zero during all helper calls. Pascal startup retains conversion checks. No -I10 or ignored conversion errors."
+  },
+  "beforeRuntime": {
+    "gitSource": "a1ccaf349:lang/pc/libpc/mdi.c",
+    "sha256": "cceca0455b76355325910ba9f77f7e808d0df8508474fc7c297cae641fe540fe",
+    "observed": "Host UBSan rejects INT_MIN negation; checked EM44 helpers fail conversion; actual Pascal fails conversion at first -404 DIV 2."
+  },
+  "initialDiagnosticExpectation": {
+    "meaning": "All four Linux positive cases and helper cases passed. The first runner expected source filename main.p on every backend; MIPS uses argv[0]. Final runner checks the exact MIPS image pathname and assertion line instead."
+  },
+  "counts": {
+    "hostUniqueCells": 4,
+    "targetCells": 48,
+    "combinedReceiptCells": 44,
+    "em44ReceiptCells": 12,
+    "duplicateHostCellsAcrossReceipts": 4,
+    "vectorsPerIntegerWidth": 320,
+    "helpersPerPositiveCell": [
+      "320 DIV int",
+      "320 DIV long",
+      "positive-divisor MOD pairs for each width"
+    ],
+    "optimizationLevels": [
+      "O0",
+      "O1"
+    ],
+    "negativeControls": "wrong quotient expectation and wrong Pascal assertion at a known line"
+  }
+}

@@ -310,7 +310,7 @@ struct Labelblock *lp;
 	int n;
 	char *s0, *lexline();
 	char *s, *se, *t;
-	k;
+	int k;
 
 	s0 = s = lexline(&n);
 	se = t = s + n;

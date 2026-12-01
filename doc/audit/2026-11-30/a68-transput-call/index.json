@@ -1,0 +1,40 @@
+{
+  "scope": "Real Algol 68 transput procedure calls, four Linux target CPU execution, O0/O1, exact positive and altered-input/incorrect-expectation oracles.",
+  "cellsPassed": 40,
+  "cellsTotal": 40,
+  "receipts": [
+    {
+      "target": "linux386",
+      "receipt": "linux386.json.gz",
+      "uncompressedSha256": "ee7f9ecae6bbf5c6d0a26a78d8462ad2774abdf7758c19797203c562021de67f",
+      "passed": 10,
+      "runtimeObjects": 119
+    },
+    {
+      "target": "linux68k",
+      "receipt": "linux68k.json.gz",
+      "uncompressedSha256": "acea506497fb5ebcd4aaa5f5f554e97273c8fe09cc54e5727ecea50688d3c479",
+      "passed": 10,
+      "runtimeObjects": 119
+    },
+    {
+      "target": "linuxppc",
+      "receipt": "linuxppc.json.gz",
+      "uncompressedSha256": "6ae82909702bc155701ae94a9e42a3ff6908f1c80bebebb29f7a95b5c4b82dbd",
+      "passed": 10,
+      "runtimeObjects": 119
+    },
+    {
+      "target": "linuxmips",
+      "receipt": "linuxmips.json.gz",
+      "uncompressedSha256": "5978f03104d2e45c39949768161f643aa110abcc88aa93ea8738c40c45069d73",
+      "passed": 10,
+      "runtimeObjects": 119
+    }
+  ],
+  "boundaries": [
+    "Pre-repair MIPS GTO case error retained in a68-runtime-mips-section.json.gz.",
+    "The first i386 attempt used the obsolete frozen NCG without the prior STR0 barrier repair and failed at startup; its failure remains a68-runtime-386-transput.json.gz. The current normal stage contains the required fixed NCG and passes all10controls.",
+    "This source checkpoint does not yet change the main frame layout for checked EM44."
+  ]
+}

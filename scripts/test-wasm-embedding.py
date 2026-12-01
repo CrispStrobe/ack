@@ -22,7 +22,7 @@ FIXTURES = ROOT / "tests" / "wasm"
 PAGE = "/demos/ack/editor/index.html"
 SCRIPT = "/demos/ack/editor/embedding.mjs"
 PACKAGE = "/demos/ack/assets/compiler/"
-LANGUAGES = ("c", "pascal", "modula2", "basic")
+LANGUAGES = ("c", "pascal", "modula2", "basic", "fortran", "occam")
 SOURCE_EXCLUDED = BUILD_PRODUCTS + ("bdos.img",)
 
 
@@ -78,7 +78,7 @@ def read_oracles(args, inventory):
         if language in LANGUAGES and language not in selected and len(fixture["files"]) == 1:
             if len(fixture["entrypoints"]) == 1 and fixture["entrypoints"][0] in fixture["files"]:
                 selected[language] = fixture
-    require(set(selected) == set(LANGUAGES), "one single-source fixture is required for each of the four languages")
+    require(set(selected) == set(LANGUAGES), "one single-source fixture is required for each CP/M language")
     references = {}
     for language in LANGUAGES:
         fixture = selected[language]
@@ -245,7 +245,8 @@ async def qualify(args, references, inventory, report):
                 async def compile_download(language, label):
                     fixture = await fill(language)
                     await page.locator("#compile").click()
-                    await expect(app).to_have_attribute("data-phase", "succeeded")
+                    # Compilation uses --timeout; cancellation below retains its five-second bound.
+                    await expect(app).to_have_attribute("data-phase", "succeeded", timeout=args.timeout * 1000)
                     await expect(app).to_have_attribute("data-result-language", language)
                     await expect(page.locator("#compile")).to_be_enabled()
                     await expect(page.locator("#cancel")).to_be_disabled()
@@ -299,7 +300,7 @@ async def qualify(args, references, inventory, report):
                 diagnostic_source = '#error EMBEDDING_DIAGNOSTIC_<img src=ack-injected onerror=globalThis.__ackInjected=1>\n'
                 await fill("c", diagnostic_source)
                 await page.locator("#compile").click()
-                await expect(app).to_have_attribute("data-phase", "failed")
+                await expect(app).to_have_attribute("data-phase", "failed", timeout=args.timeout * 1000)
                 await expect(app).to_have_attribute("data-error-code", "COMPILE_FAILED")
                 text = await page.locator("#diagnostics").inner_text()
                 require("EMBEDDING_DIAGNOSTIC_<img" in text, "compiler diagnostic marker was not rendered literally")
@@ -318,7 +319,7 @@ async def qualify(args, references, inventory, report):
 
                 require(not forbidden, "page requested something other than local static assets: " + repr(forbidden))
                 require(not page_errors, "page raised an unhandled error: " + repr(page_errors))
-                require(len(workers) >= 9 and all(url == PACKAGE + "worker.mjs" for url in workers),
+                require(len(workers) >= len(LANGUAGES) + 5 and all(url == PACKAGE + "worker.mjs" for url in workers),
                         "editor jobs did not use isolated workers from the nested package path")
                 require(any(item["url"].endswith(".wasm") for item in requests), "no compiler Wasm assets were requested")
                 report["workers"]["count"] = len(workers)

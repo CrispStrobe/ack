@@ -10,6 +10,8 @@
 #include "mem.h"
 #include "warn.h"
 #include "whatever.h"
+#include "hostio.h"
+#include "em_mon.h"
 
 #ifdef WANT_SGTTY
 #include <sgtty.h>
@@ -63,6 +65,11 @@ int do_ioctl(int fd, int req, ptr addr)
 	struct ltchars ltc_buf;
 #endif /* V7IOCTL */
 #endif /* BSD_X */
+
+#if defined(V7IOCTL) && !defined(WANT_SGTTY)
+	if (req == EM_TIOCGETP || req == EM_TIOCSETP || req == EM_TIOCSETN)
+		return em_termios(fd, req, addr);
+#endif
 
 #ifdef V7IOCTL
 	switch (req)

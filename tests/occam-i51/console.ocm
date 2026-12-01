@@ -1,0 +1,34 @@
+-- UART byte channels: RAW preserves bytes; TEXT translates newlines.
+var first,second,rawcr,textlf:
+seq
+    output ! RAW
+    input ? first
+    if
+        first<>0
+            exit(91)
+        true
+            skip
+    input ? second
+    if
+        second<>255
+            exit(92)
+        true
+            skip
+    input ? rawcr
+    if
+        rawcr<>'*c'
+            exit(93)
+        true
+            skip
+    output ! TEXT
+    input ? textlf
+    if
+        textlf<>'*n'
+            exit(94)
+        true
+            skip
+    -- Complete RX before TX: the emulator shares SBUF storage.
+    output ! RAW
+    output ! first; second; rawcr; '*n'
+    output ! TEXT
+    output ! 'T'; textlf
