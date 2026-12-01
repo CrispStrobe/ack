@@ -1,0 +1,119 @@
+{
+  "schemaVersion": 1,
+  "observedAt": "2026-12-01T20:17:44Z",
+  "repository": "CrispStrobe/ack",
+  "main": "4dde1323156679f2d2d2ba9dfeb707829db55ffb",
+  "default": "92e02dc9ebf543ce99da16be6b301eb18b668cb1",
+  "pr93": {
+    "state": "merged",
+    "mergedAt": "2026-12-01T20:12:10Z",
+    "mergeCommit": "4dde1323156679f2d2d2ba9dfeb707829db55ffb",
+    "candidate": "b2eb1a570956384c777ccbd5b9dd8b24904e5096",
+    "gitTree": "9f23c0b8309107cd5d0843b6b0f00393b384fc02",
+    "mergeTreeExactlyMatchesAuditedCandidate": true,
+    "preMergeAllGreen": false,
+    "macOS": {
+      "runId": 46707687394,
+      "jobId": 142858284497,
+      "conclusion": "cancelled",
+      "completedAt": "2026-12-01T20:11:28Z",
+      "runnerId": 0,
+      "steps": 0
+    },
+    "wasmArtifactAuditCommit": "9def4268b459302cf5ef1d15d0c6abcae617a6c8"
+  },
+  "pr105": {
+    "state": "open",
+    "head": "0eeb578394a316568ac47bc220f9539fe01fa67c",
+    "base": "main",
+    "gitTree": "f5bd141d4c3a66f577a05296b0ce715bfcfb4990",
+    "sourceChangedByRetarget": false,
+    "prospectiveMergeTreeMatchesHead": true,
+    "qualificationRun": 46721233919,
+    "qualificationSource": "140a162e226b9deb968a0846d9f609d5a2609536",
+    "qualificationStatus": "in_progress",
+    "passedStepsAtSnapshot": 47,
+    "activeStep": "Compare every advertised language and target in Node and three browsers",
+    "actualLibraryRegenerationPassed": false
+  },
+  "pr108": {
+    "state": "open",
+    "head": "4ce7f5d745857ed4b4caa5915828128233987e50",
+    "implementation": "14c826afcedd9c3f2e03a4991dfac2f122bb9c67",
+    "base": "work/em-library-reproducibility-20261201",
+    "gitTree": "bd217ab4ff6e98efe0c0b161ee2f5fc819322b54",
+    "prospectiveMergeTreeOnCurrentMainMatchesHead": true,
+    "localControls": {
+      "groups": 23,
+      "passed": 23,
+      "originalFailures": 2,
+      "cleanImplementationSource": true
+    },
+    "sourceWasmRun": 46733556053,
+    "sourceWasmStatus": "queued",
+    "closingNativeAndNumericalRuns": [
+      46734368126,
+      46734368212,
+      46734367930,
+      46734356805,
+      46734356874
+    ],
+    "closingGatesStatus": "queued"
+  },
+  "ancestry": {
+    "pr93PreservedInMain": true,
+    "pr93PreservedInPr105": true,
+    "pr105PreservedInPr108": true,
+    "defaultAncestorOfMain": true
+  },
+  "postMergeMainRuns": [
+    {
+      "id": 46735018781,
+      "name": "Wasm hosted compiler",
+      "status": "queued",
+      "conclusion": null
+    },
+    {
+      "id": 46735018859,
+      "name": "cuf64 runtime",
+      "status": "queued",
+      "conclusion": null
+    },
+    {
+      "id": 46735018928,
+      "name": "Brickwright DOS and CP/M compile matrix",
+      "status": "queued",
+      "conclusion": null
+    },
+    {
+      "id": 46735018987,
+      "name": "Compiler packages and versioned releases",
+      "status": "queued",
+      "conclusion": null
+    },
+    {
+      "id": 46735019288,
+      "name": "C/C++ CI",
+      "status": "queued",
+      "conclusion": null
+    }
+  ],
+  "delivery": {
+    "remainingOrder": [
+      105,
+      108
+    ],
+    "retargetToMainAfterDependencyIntegration": true,
+    "defaultAdvanceRequiresApplicableFinalIntegratedGatesAndArtifactAudits": true,
+    "separateOwnerPrs": [
+      95,
+      107
+    ]
+  },
+  "limitations": [
+    "GitHub records the external PR93 merge before macOS qualification; no all-green-before-merge claim.",
+    "The b2eb1a57 audit retains its exact source identity; main, PR105 and PR108 require their own applicable qualification.",
+    "Actual 2444-member/34-archive regeneration was not complete at this snapshot.",
+    "This is a time-bound observation; reread live refs and jobs before mutations."
+  ]
+}
