@@ -328,10 +328,28 @@ def wasm_path(native):
     return str(OBJECTS / Path(native).relative_to(NATIVE))
 
 
+# mach/i51/be/ra.h diverts its output by assigning to `stdout` (glibc allows
+# that; musl declares `FILE *const stdout`). Rather than touching the code
+# generator, the Wasm build of be.c alone gets this forced include: `stdout`
+# becomes an assignable FILE* that starts as the real stdout, and printf goes
+# through it, which is what the assignment achieves under glibc.
+BE_STDOUT_SHIM = """#include <stdio.h>
+static FILE* ack_wasm_be_stdout;
+__attribute__((constructor)) static void ack_wasm_be_stdout_init(void)
+{
+	ack_wasm_be_stdout = stdout;
+}
+#define stdout ack_wasm_be_stdout
+#define printf(...) fprintf(stdout, __VA_ARGS__)
+"""
+
+
 def rebuild_stages(recipes, stages, emcc, output, jobs):
     include = Path(".obj/wasm/include")
     include.mkdir(parents=True, exist_ok=True)
     (include / "em_path.h").write_text('#define EM_DIR "/ack"\n#define ACK_PATH "share/ack/descr"\n')
+    shim = include / "be-stdout-shim.h"
+    shim.write_text(BE_STDOUT_SHIM)
     commands = []
     for native, (kind, original) in recipes.items():
         if kind != "cc" or "-c" not in original:
@@ -341,6 +359,8 @@ def rebuild_stages(recipes, stages, emcc, output, jobs):
         argv = [emcc, "-I" + str(include)] + original[1:]
         argv[argv.index("-o") + 1] = str(destination)
         argv += ["-O2", "-g0"]
+        if "/mach/i51/+be/" in native:
+            argv += ["-include", str(shim.resolve())]
         commands.append(argv)
     print("Compiling", len(commands), "WebAssembly objects", flush=True)
     # Keep failure logs attached to the failing command while independent C

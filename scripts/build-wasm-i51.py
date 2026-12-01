@@ -67,20 +67,6 @@ for _p in PLATFORMS:
     STAGES["stage-%s-as" % _p] = ("plat/%s/+as/as" % _p, ["/ack/lib/ack/%s/as" % _p])
 
 
-# mach/i51/be/ra.h diverts its output by assigning to `stdout` (glibc allows
-# that; musl declares `FILE *const stdout`). Rather than touching the code
-# generator, the Wasm build of be.c alone gets this forced include: `stdout`
-# becomes an assignable FILE* that starts as the real stdout, and printf goes
-# through it, which is what the assignment achieves under glibc.
-BE_STDOUT_SHIM = """#include <stdio.h>
-static FILE* ack_wasm_be_stdout;
-__attribute__((constructor)) static void ack_wasm_be_stdout_init(void)
-{
-	ack_wasm_be_stdout = stdout;
-}
-#define stdout ack_wasm_be_stdout
-#define printf(...) fprintf(stdout, __VA_ARGS__)
-"""
 
 
 def native_build(source, jobs):
@@ -181,14 +167,10 @@ def main():
     # node variant awaits an import at startup, which would make module
     # initialization asynchronous; the web glue runs in Node as well because
     # ack-i51.mjs supplies the Wasm bytes and all I/O callbacks.
-    bw.STAGES = {name: (paths[0], native) for name, (native, paths) in STAGES.items()}
-    recipes = bw.dependency_closure(bw.read_recipes())
-    shim = source / ".obj/wasm-i51/be-stdout-shim.h"
-    shim.write_text(BE_STDOUT_SHIM)
-    for output_path, (kind, argv) in recipes.items():
-        if kind == "cc" and "-c" in argv and "/mach/i51/+be/" in output_path:
-            argv += ["-include", str(shim)]
-    commands = bw.rebuild_stages(recipes, emcc, output, args.jobs)
+    # mach/i51/be gets build-wasm.py's stdout shim in rebuild_stages.
+    stages = {name: (paths[0], native) for name, (native, paths) in STAGES.items()}
+    recipes = bw.dependency_closure(bw.read_recipes(), stages)
+    commands = bw.rebuild_stages(recipes, stages, emcc, output, args.jobs)
     filesystems = package_filesystems(output)
     for name in ("ack-i51.mjs", "worker.mjs", "index.html"):
         shutil.copyfile(source / "wasm/i51" / name, output / name)
