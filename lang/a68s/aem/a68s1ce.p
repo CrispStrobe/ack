@@ -419,9 +419,11 @@
 33550          OCVEXT: BEGIN
 33560                  REC.INT := OPERAND;
 33562                  STRLEN:=REC.LEX^.LXCOUNT*SZWORD;
-33563                  HI := 1;
-33564                  WHILE (HI<=RTNLENGTH) AND (REC.LEX^.S10[HI]<>' ') DO HI := HI+1;
-33566                  HI := HI-1;
+33563                  IF STRLEN>RTNLENGTH THEN STRLEN:=RTNLENGTH;
+33564                  HI := 1;
+33565                  WHILE HI<=STRLEN DO
+33566                    IF REC.LEX^.S10[HI]=' ' THEN STRLEN:=HI-1 ELSE HI:=HI+1;
+33567                  HI := STRLEN;
 33570       (*+24()    WRITEBYTE(CPACTPNAM);
 33575                  WRITECON(CPACTCONS,SZWORD,HI);
 33591                  FOR I := 1 TO HI DO

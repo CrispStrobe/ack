@@ -27,8 +27,8 @@ def main():
     out.mkdir(parents=True, exist_ok=True)
     env = os.environ | {'ACKDIR': str(stage)}
     ack = stage / 'bin/ack'
-    sources = ['lang/a68s/cpem/cpem.p', 'tests/a68-bootstrap/pc_size.h',
-        'tests/a68-bootstrap/ini-adapter.c', 'tests/a68-bootstrap/integer-literals.p.in',
+    sources = ['lang/a68s/cpem/cpem.p', 'lang/a68s/cpem/pc_size.h',
+        'lang/a68s/liba68s/ini.c', 'tests/a68-bootstrap/integer-literals.p.in',
         'scripts/test-cpem-literals.py']
     report = {
         'sourceRevision': subprocess.check_output(['git', 'rev-parse', 'HEAD'], cwd=ROOT, text=True).strip(),
@@ -57,7 +57,7 @@ def main():
             source = args.em_headers.resolve() / name
             shutil.copy2(source, inc / name)
             report['sourcesSha256'][str(source)] = sha(source)
-        shutil.copy2(ROOT / 'tests/a68-bootstrap/pc_size.h', inc / 'pc_size.h')
+        shutil.copy2(ROOT / 'lang/a68s/cpem/pc_size.h', inc / 'pc_size.h')
         original = (ROOT / 'lang/a68s/cpem/cpem.p').read_bytes()
         old = b'{$s+ : test conformancy to standard}'
         assert original.count(old) == 1
@@ -107,7 +107,7 @@ def main():
                         binary = directory / 'program.out'
                         run('link ' + directory.name, [ack, '-m' + target, '-O' + str(opt), '-.p',
                             '-I' + str(ROOT / 'lang/pc/include'), '-I' + str(ROOT / 'h'), '-o', binary,
-                            adapted, ROOT / 'tests/a68-bootstrap/ini-adapter.c'], directory)
+                            adapted, ROOT / 'lang/a68s/liba68s/ini.c'], directory)
                         result = run('execute ' + directory.name, [runner, binary], directory)
                         expected = b'CPEM integer literals passed\n' if name == 'positive' else b'CPEM integer literals rejected expectation\n'
                         row.update(artifactSha256=sha(binary), stdoutHex=result.stdout.hex(), stderrHex=result.stderr.hex(),

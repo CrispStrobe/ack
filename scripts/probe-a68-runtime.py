@@ -31,11 +31,12 @@ def main():
     parser.add_argument("--backend", type=Path)
     parser.add_argument("--platform", default="linux386",
                         choices=("linux386", "linux68k", "linuxppc", "linuxmips",
-                                 "osx386", "osxppc", "msdos386", "qemuppc", "rpi", "em44"))
+                                 "osx386", "osxppc", "msdos386", "qemuppc", "rpi", "em44",
+                                 "minix68k", "em24"))
     parser.add_argument("--runner", type=Path)
     parser.add_argument("--link-only", action="store_true",
                         help="record final artifacts without claiming execution")
-    parser.add_argument("--frontend-host", choices=("linux386", "em44"), default="linux386")
+    parser.add_argument("--frontend-host", choices=("linux386", "em44", "em24"), default="linux386")
     parser.add_argument("--frontend-runner", type=Path,
                         help="runner for the Linux i386 bootstrap tools; defaults to --runner")
     parser.add_argument("--workdir", type=Path, required=True)
@@ -57,8 +58,12 @@ def main():
            "-I" + str(ROOT / "h"), "-I" + str(src)]
     if args.backend:
         ack.append("-Rbe=" + str(args.backend))
-    object_suffix = ".m" if args.platform == "em44" else ".o"
-    compile_flags = ["-LIB"] if args.platform == "em44" else []
+    model24 = args.platform in ("minix68k", "em24")
+    base = BASE.rsplit("112 13 119", 1)[0] + "12 113 19" if model24 else BASE
+    sizes = [4, 8, 18, 1024, 32, 2, 2, 2, 4] if model24 else [4, 8, 28, 1024, 32, 4, 4, 4, 4]
+    frontend_name = "a68s24" if model24 else "a68s44"
+    object_suffix = ".m" if args.platform in ("em24", "em44") else ".o"
+    compile_flags = ["-LIB"] if args.platform in ("em24", "em44") else []
     report = {"platform": args.platform, "scope": "native historical Algol 68 runtime probe",
               "executionRequested": not args.link_only, "sources": {},
               "tools": {}, "commands": [], "artifacts": {}, "passed": False}
@@ -94,14 +99,14 @@ def main():
         data = source("lang/a68s/liba68s/" + name)
         error = out / (name + ".tailor.err")
         result = run("tailor " + name, [frontend_runner, args.frontend / "tailor",
-                     src / name, error], (BASE + " " + flags + " 300\n").encode())
+                     src / name, error], (base + " " + flags + " 300\n").encode())
         if error.read_bytes():
             raise RuntimeError("tailor diagnostics for " + name + ": " + error.read_text())
         return result.stdout
 
     def optimize_decode(name, compact):
         optimized = out / (name + ".m")
-        run("optimize " + name, [args.ackdir / "lib/ack/em_opt", "-m10", compact],
+        run("optimize " + name, [args.ackdir / "lib/ack/em_opt", "-ml10" if model24 else "-m10", compact],
             stdout_file=optimized)
         decoded = out / (name + "-original.e")
         run("decode " + name, [args.ackdir / "lib/ack/em_decode", optimized],
@@ -117,7 +122,7 @@ def main():
                      args.ackdir / "bin/aal", args.ackdir / "lib/ack/em_opt",
                      args.ackdir / "lib/ack/em_decode", args.ackdir / "lib/ack/cpp.ansi",
                      args.frontend / ("cpem-" + args.frontend_host), args.frontend / "tailor",
-                     args.frontend / "a68s44", args.frontend / "init5.image"]:
+                     args.frontend / frontend_name, args.frontend / "init5.image"]:
             report["tools"][str(path)] = sha(path)
         for path in (args.ackdir / "share/ack" / args.platform).glob("*.a"):
             report["tools"][str(path)] = sha(path)
@@ -140,10 +145,10 @@ def main():
             pascal.write_bytes(data)
             preprocessed = out / (stem + ".i")
             run("preprocess " + name, [args.ackdir / "lib/ack/cpp.ansi", "-P",
-                "-DACK_A68_BIG_ENDIAN=" + str(int(args.platform in ("linux68k", "linuxppc", "osxppc", "qemuppc"))),
+                "-DACK_A68_BIG_ENDIAN=" + str(int(args.platform in ("linux68k", "linuxppc", "osxppc", "qemuppc", "minix68k"))),
                 "-I" + str(out), pascal], stdout_file=preprocessed)
             errors = out / (stem + ".err")
-            control = "4\n8\n28\n1024\n32\n4\n4\n4\n4\n" + name + "\ne1.\n"
+            control = "".join(str(size) + "\n" for size in sizes) + name + "\ne1.\n"
             errors.write_text(control)
             compact = out / (stem + ".k")
             run("emit " + name, [frontend_runner, args.frontend / ("cpem-" + args.frontend_host), compact, errors],
@@ -184,6 +189,10 @@ def main():
                       b"Failed check 1\nAlgol 68 runtime: 18 checks, 1 failures\n", b"")]
         nested = source("tests/a68-bootstrap/nested.8")
         fixtures.append(("nested", nested, b"nested:55:49\n", b""))
+        external = source("tests/a68-bootstrap/external-names.8")
+        fixtures += [("external-names", external, b"external names passed\n", b""),
+                     ("external-names-negative", external.replace(b"SQRT(16.0) - 4.0", b"SQRT(16.0) - 5.0"),
+                      b"external names rejected expectation\n", b"")]
         transput = source("tests/a68-bootstrap/transput.8")
         fixtures += [("transput", transput, b"read:42:3.25\nwrite:-17\nput:25\n", b"42 3.25 -17\n"),
                      ("transput-altered-input", transput,
@@ -194,7 +203,7 @@ def main():
             algol.write_bytes(data)
             compact = out / (name + ".k")
             listing = out / (name + ".lst")
-            run("emit actual Algol " + name, [frontend_runner, args.frontend / "a68s44", algol,
+            run("emit actual Algol " + name, [frontend_runner, args.frontend / frontend_name, algol,
                  compact, listing, args.frontend / "init5.image", "/dev/null"])
             report["commands"][-1].update(sourceSha256=sha(algol), listing=listing.read_text())
             em = out / (name + ".e")

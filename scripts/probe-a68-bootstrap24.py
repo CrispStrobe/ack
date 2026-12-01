@@ -216,7 +216,7 @@ def main():
             source("lang/pc/include/" + header)
         for header in ("em_spec.h", "em_mnem.h", "em_pseu.h"):
             shutil.copyfile(args.em_headers / header, inc / header)
-        (inc / "pc_size.h").write_bytes(source("tests/a68-bootstrap/pc_size.h"))
+        (inc / "pc_size.h").write_bytes(source("lang/a68s/cpem/pc_size.h"))
         data = source("lang/a68s/cpem/cpem.p")
         before = b"{$s+ : test conformancy to standard}"
         assert data.count(before) == 1
@@ -231,9 +231,9 @@ def main():
         source("lang/a68s/util/tailor.p")
         run("build tailor", ack_prefix + ["-m" + args.host, "-O1", "-o", out / "tailor",
              ROOT / "lang/a68s/util/tailor.p"])
-        adapter = ROOT / "tests/a68-bootstrap/ini-adapter.c"
+        adapter = ROOT / "lang/a68s/liba68s/ini.c"
         heap = ROOT / "tests/a68-bootstrap24/heap.c"
-        source("tests/a68-bootstrap/ini-adapter.c")
+        source("lang/a68s/liba68s/ini.c")
         source("tests/a68-bootstrap24/heap.c")
         source("tests/a68-bootstrap24/heap-controls.c")
         for optimization in (0, 1):
