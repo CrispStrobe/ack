@@ -529,6 +529,19 @@ separate; regressions feed Lane A rather than inflate acceptance statistics.
 
 ## Lane E — WebAssembly-hosted compiler (current priority)
 
+**Rebuild process cleanup continuation (2026-12-01):**
+[PR #108](https://github.com/CrispStrobe/ack/pull/108) fixes an independently
+reproduced failure-evidence race in the EM-library regeneration harness. A
+timed-out or signal-terminated command leader could leave descendants changing
+outputs after the helper returned. Final process-group cleanup now precedes
+log hashing and failure snapshots. The [scoped report](doc/WASM-REBUILD-PROCESS-CLEANUP-2026-12-01.md)
+preserves two failing original controls and all 23 passing groups at clean
+`14c826af`. This is a harness repair, not evidence that the earlier Ninja
+SIGKILLs had the same cause. Actual complete-library regeneration and required
+hosted CI remain separate gates. The branch is stacked on #105 to preserve its
+running qualification; deliver #93, then #105, then this follow-up, retargeting
+each to main and qualifying the actual combined source before integration.
+
 **EM library reproducibility continuation (2026-12-01):**
 [PR #105](https://github.com/CrispStrobe/ack/pull/105) is reconciled with current
 #93 (which already includes #100) and main through `4906e26b`. It pairs the final
