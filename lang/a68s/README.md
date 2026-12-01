@@ -52,3 +52,20 @@ the exact source, tool, artifact and output hashes for each qualification.
 Original source copyright and license notices are preserved in each source
 file. The historical implementation's background and portability notes
 remain in `lang/a68s/README`.
+
+## Word-2/pointer-4 model
+
+The normal build also restores the historical 2/4 model for EM24 and Minix68k.
+It rebuilds CPEM, all five initialization images, the complete frontend and
+runtime using the measured 18-byte Pascal file header and the original
+`12 113 19` selectors. It installs `em_a68s24`, `em_a68s24.out` and
+`em_a68s_init24`; the ordinary `ack -mem24` and `ack -mminix68k` `.8`/`.a68`
+routes select them through their word and pointer sizes. The EM24 bootstrap
+uses the native full EM interpreter and requires no target CPU emulator.
+
+The genuine EM24 execution qualification covers arithmetic, recursion, arrays,
+strings, real numbers, nested lexical captures, external mathematics names
+and transput with changed-input/expectation controls. Minix68k is separately
+qualified for native compilation and linking; a Minix guest execution claim
+requires its own runner. See `doc/A68-EM24-RUNTIME-2026-12-01.md` for the
+source-bound private runtime evidence and its limitations.

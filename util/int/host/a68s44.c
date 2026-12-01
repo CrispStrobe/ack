@@ -1,4 +1,4 @@
-/* Run the real EM 4/4 Algol 68 compiler image with its ordinary file argv. */
+/* Run a real EM Algol 68 compiler image with its ordinary file argv. */
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
@@ -6,9 +6,15 @@
 #include "em_path.h"
 #include "host.h"
 
+#ifndef ACK_A68_MODEL
+#define ACK_A68_MODEL 44
+#endif
+#define MODEL_STRING_INNER(value) #value
+#define MODEL_STRING(value) MODEL_STRING_INNER(value)
+
 int main(int argc, char* argv[])
 {
-	static const char suffix[] = "/lib/ack/em_a68s44.out";
+	static const char suffix[] = "/lib/ack/em_a68s" MODEL_STRING(ACK_A68_MODEL) ".out";
 	const char* root = getenv("ACKDIR");
 	char* image;
 	char** arguments;

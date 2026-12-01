@@ -7,9 +7,10 @@ flags continue through all five initialization passes and the nine-module
 Algol 68 frontend. No target Algol runtime is installed or advertised.
 
 Requires a native ACK staging tree and its generated em_data headers. Use
---host em44 with a matching EM44 C/Pascal runtime and the full EM interpreter
-for a bootstrap with no target CPU emulator. The Linux i386 route remains
-available for an independent comparison; --emvm adds a runner-boundary control.
+--model 24 --host em24 or --model 44 --host em44 with matching C/Pascal libraries
+and the full EM interpreter for a bootstrap with no target CPU emulator. The
+Linux i386 route remains available for an independent 4/4 comparison; --emvm
+adds a runner-boundary control.
 All generated files remain below --workdir. No source or staging files change.
 """
 
@@ -21,6 +22,7 @@ from pathlib import Path
 import shutil
 import struct
 import subprocess
+import sys
 
 try:
     import resource
@@ -29,11 +31,51 @@ except ImportError:  # Python on Windows has no POSIX resource module.
 
 
 ROOT = Path(__file__).resolve().parents[2]
+sys.path.insert(0, str(ROOT))
+from lang.a68s.models import MODELS
 BASE = "101 2 103 104 105 111 122 123 24 125 32 133 41 42 150 151 152 153 154 155 161 112 13 119"
 
 
 def sha(path):
     return hashlib.sha256(Path(path).read_bytes()).hexdigest()
+
+
+
+def validate_image(first_path, second_path, image_path, profile):
+    """Reconstruct both real initialization dumps from a model's image."""
+    def values(path):
+        raw = path.read_bytes()
+        if len(raw) % 4:
+            raise RuntimeError("partial ADDRINT in " + str(path))
+        return struct.unpack("<" + "i" * (len(raw) // 4), raw)
+    first, second, image = values(first_path), values(second_path), values(image_path)
+    word, displacement = profile["word_bytes"], profile["heap_displacement"]
+    if first[:2] != second[:2] or image[:2] != first[:2] or second[2] - first[2] != displacement:
+        raise RuntimeError("inconsistent initialization image headers or heap displacement")
+    if len(first) != 3 + sum(first[:2]) // word or len(second) != len(first) or len(image[2:]) % 2:
+        raise RuntimeError("incomplete initialization image data")
+    rebuilt, pointers = [[], []], 0
+    for left, right in zip(image[2::2], image[3::2]):
+        mask, value = (left, right) if word == 2 else (right, left)
+        if mask == 0:
+            rebuilt[0].append(value)
+            rebuilt[1].append(value)
+        elif mask == displacement:
+            pointers += 1
+            for i, original in enumerate((first, second)):
+                pointer = (value + original[2]) & 0xffffffff
+                if word == 2:
+                    for part in (pointer & 65535, pointer >> 16):
+                        rebuilt[i].append(part - 65536 if part >= 32768 else part)
+                else:
+                    rebuilt[i].append(pointer - 4294967296 if pointer >= 2147483648 else pointer)
+        else:
+            raise RuntimeError("unexpected relocation mask " + str(mask))
+    if not pointers or tuple(rebuilt[0]) != first[3:] or tuple(rebuilt[1]) != second[3:]:
+        raise RuntimeError("initialization image does not reconstruct both actual dumps")
+    return {"globalBytes": first[0], "heapBytes": first[1], "imageBytes": image_path.stat().st_size,
+        "firstHeapAddress": first[2], "secondHeapAddress": second[2], "pointerCount": pointers,
+        "reconstructedWordCount": len(rebuilt[0])}
 
 
 def main():
@@ -43,7 +85,8 @@ def main():
                         help="directory containing generated em_spec.h/em_mnem.h/em_pseu.h")
     parser.add_argument("--runner", type=Path, required=True)
     parser.add_argument("--emvm", type=Path, help="optional restricted EM22 runner boundary control")
-    parser.add_argument("--host", choices=("linux386", "em44"), default="linux386",
+    parser.add_argument("--model", choices=tuple(MODELS), default="44")
+    parser.add_argument("--host", choices=("linux386", "em44", "em24"),
                         help="execute bootstrap tools natively or in the full EM interpreter")
     parser.add_argument("--pascal-compiler", type=Path,
                         help="optional independent em_pc bootstrap compiler")
@@ -57,6 +100,12 @@ def main():
     parser.add_argument("--build-only", action="store_true",
                         help="build all compiler images without probe-only controls")
     args = parser.parse_args()
+    args.host = args.host or ("em24" if args.model == "24" else "linux386")
+    if args.model == "24" and args.host != "em24":
+        parser.error("model24 currently uses its genuine EM24 bootstrap host")
+    profile = MODELS[args.model]
+    base = BASE.rsplit("112 13 119", 1)[0] + profile["selectors"]
+    frontend_name = "a68s" + args.model
     args.full_frontend |= args.build_only
     for name in ("ackdir", "em_headers", "runner", "emvm", "workdir"):
         value = getattr(args, name)
@@ -66,7 +115,7 @@ def main():
         args.pascal_compiler = args.pascal_compiler.resolve()
     if args.backend:
         args.backend = args.backend.resolve()
-    object_suffix = ".m" if args.host == "em44" else ".o"
+    object_suffix = ".m" if args.host in ("em24", "em44") else ".o"
     out = args.workdir
     out.mkdir(parents=True, exist_ok=True)
     inc = out / "include"
@@ -118,7 +167,7 @@ def main():
         error_file = out / (name + ".tailor.err")
         result = run("tailor " + name, [args.runner, out / "tailor",
                      ROOT / "lang/a68s/aem" / name, error_file],
-                     (BASE + " " + flags + " 300\n").encode(),
+                     (base + " " + flags + " 300\n").encode(),
                      out / ("tailored-" + name))
         if error_file.read_bytes():
             raise RuntimeError("tailor diagnostics: " + error_file.read_text())
@@ -130,7 +179,7 @@ def main():
         # Address, real, file header, file buffer, maximum set, integer set,
         # word, integer and long sizes; then source name and option lines.
         # A non-comma terminator is required after each CPEM option list.
-        control = "4\n8\n28\n1024\n32\n4\n4\n4\n4\n" + name + ".p\n" + options
+        control = "".join(str(size) + "\n" for size in profile["sizes"]) + name + ".p\n" + options
         error_file.write_text(control)
         result = run("cpem emit " + name, [args.runner, out / ("cpem-" + args.host),
                      out / (name + ".k"), error_file], data,
@@ -144,7 +193,7 @@ def main():
     def adapt(name, startup=True, heap=False):
         # Resolve static EXC operations before textual decoding. Decoding and
         # re-encoding an unoptimized multi-argument CON changes line counts.
-        run("optimize " + name, [args.ackdir / "lib/ack/em_opt", "-m10",
+        run("optimize " + name, [args.ackdir / "lib/ack/em_opt", profile["optimizer"],
              out / (name + ".k")], stdout_file=out / (name + ".m"))
         result = run("decode " + name, [args.ackdir / "lib/ack/em_decode",
                      out / (name + ".m")], stdout_file=out / (name + "-opt.e"))
@@ -170,10 +219,11 @@ def main():
         scope = "Pascal bootstrap and all five A68 initialization passes"
     if args.full_frontend:
         scope = "native A68 frontend source emission; target runtime remains unqualified"
-    summary = {"host": args.host, "scope": scope,
+    summary = {"host": args.host, "model": args.model, "cpemSizes": profile["sizes"], "scope": scope,
                "completeAlgol68Route": False}
     try:
         source("lang/a68s/bootstrap.py")
+        source("lang/a68s/models.py")
         for header in ("em_mes.h", "em_reg.h"):
             source("h/" + header)
         for header in ("pc.h", "pc_err.h", "pc_file.h", "pc_math.h"):
@@ -196,19 +246,19 @@ def main():
         run("build tailor", ack_prefix + ["-m" + args.host, "-O1", "-o", out / "tailor",
              ROOT / "lang/a68s/util/tailor.p"])
         adapter = ROOT / "lang/a68s/liba68s/ini.c"
-        heap = ROOT / "lang/a68s/aem/heap.c"
+        heap = ROOT / profile["heap"]
         source("lang/a68s/liba68s/ini.c")
-        source("lang/a68s/aem/heap.c")
+        source(profile["heap"])
         if not args.build_only:
-            source("tests/a68-bootstrap/heap-controls.c")
+            source(profile["heap_controls"])
             for optimization in (0, 1):
                 binary = out / ("heap-controls-O" + str(optimization))
                 run("build heap controls O" + str(optimization), ack_prefix + ["-m" + args.host,
                     "-O" + str(optimization), "-DACK_A68_HEAP_SIZE=512",
                     "-I" + str(ROOT / "lang/pc/include"), "-I" + str(ROOT / "h"),
-                    "-o", binary, ROOT / "tests/a68-bootstrap/heap-controls.c", heap, "-lpascal"])
+                    "-o", binary, ROOT / profile["heap_controls"], heap, "-lpascal"])
                 result = run("execute heap controls O" + str(optimization), [args.runner, binary])
-                assert result.stdout == b"A68 heap OK\n" and not result.stderr
+                assert result.stdout == profile["heap_output"] and not result.stderr
                 for case in ("double-free", "interior", "outside", "size", "exhaustion"):
                     result = run("heap negative O%d %s" % (optimization, case),
                         [args.runner, binary, case], must_succeed=False)
@@ -219,7 +269,7 @@ def main():
             emit("tiny", hello)
             unadapted = link("unadapted entry negative control", "tiny-unadapted",
                              [out / "tiny.k"], allow_failure=True)
-            if args.host == "em44" and unadapted.returncode == 0:
+            if args.host in ("em24", "em44") and unadapted.returncode == 0:
                 result = run("unadapted EM startup negative control", [args.runner, out / "tiny-unadapted"],
                              must_succeed=False)
                 assert result.returncode != 0
@@ -280,19 +330,8 @@ def main():
             run("actual cmpdum execution", [args.runner, out / "cmpdum", out / "init1.dump",
                  out / "init1-second.dump", out / "init1.image"])
             summary["comparedInit1ImageBytes"] = (out / "init1.image").stat().st_size
-            first = (out / "init1.dump").read_bytes()
-            second = (out / "init1-second.dump").read_bytes()
-            image_data = (out / "init1.image").read_bytes()
-            first_header, second_header = struct.unpack("<iii", first[:12]), struct.unpack("<iii", second[:12])
-            image_words = struct.unpack("<" + "i" * (len(image_data) // 4), image_data)
-            masks = image_words[3::2]
-            summary["init1Relocation"] = {
-                "firstHeader": first_header, "secondHeader": second_header,
-                "pointerCount": masks.count(8), "otherMaskCount": sum(m not in (0, 8) for m in masks),
-            }
-            assert first_header[:2] == second_header[:2]
-            assert second_header[2] - first_header[2] == 8
-            assert masks.count(8) and all(m in (0, 8) for m in masks)
+            summary["init1Relocation"] = validate_image(out / "init1.dump",
+                out / "init1-second.dump", out / "init1.image", profile)
 
         if args.full_init or args.full_frontend:
             if not summary["cmpdumCompiled"]:
@@ -333,17 +372,9 @@ def main():
                 run("compare A68 init " + str(number), [args.runner, out / "cmpdum",
                     out / (name + "-first.dump"), out / (name + "-second.dump"),
                     out / ("init%d.image" % number)])
-                first_header = struct.unpack("<iii", (out / (name + "-first.dump")).read_bytes()[:12])
-                second_header = struct.unpack("<iii", (out / (name + "-second.dump")).read_bytes()[:12])
-                image_data = (out / ("init%d.image" % number)).read_bytes()
-                masks = struct.unpack("<" + "i" * (len(image_data) // 4), image_data)[3::2]
-                assert first_header[:2] == second_header[:2]
-                assert second_header[2] - first_header[2] == 8
-                assert masks.count(8) and all(m in (0, 8) for m in masks)
-                summary.setdefault("laterInitRelocations", []).append({
-                    "pass": number, "globalBytes": first_header[0], "heapBytes": first_header[1],
-                    "imageBytes": len(image_data), "pointerCount": masks.count(8),
-                })
+                relocation = validate_image(out / (name + "-first.dump"),
+                    out / (name + "-second.dump"), out / ("init%d.image" % number), profile)
+                summary.setdefault("laterInitRelocations", []).append({"pass": number} | relocation)
                 summary["lastComparedInitPass"] = number
         if args.full_frontend:
             decl6 = tailor("a68sdec.p", "70 171 172 73 174 175 76 77 78")
@@ -367,13 +398,13 @@ def main():
                 link("frontend native object " + name, name + object_suffix,
                      [adapt(name, heap=True)], object_only=True)
                 objects.append(out / (name + object_suffix))
-            link("actual A68 frontend link", "a68s44", [ROOT / "lang/a68s/aem/pcalls.e",
+            link("actual A68 frontend link", frontend_name, [ROOT / "lang/a68s/aem/pcalls.e",
                  ROOT / "lang/a68s/aem/getaddr.e"] + objects + [adapter, heap])
             summary["algolFrontendBuilt"] = True
             if not args.build_only:
                 data = b'.PR POINT .PR\n.BEGIN PRINT(("ACK Algol 68", NEWLINE)) .END\n'
                 (out / "hello.8").write_bytes(data)
-                result = run("actual Algol source emission", [args.runner, out / "a68s44",
+                result = run("actual Algol source emission", [args.runner, out / frontend_name,
                      out / "hello.8", out / "hello.k", out / "hello.lst",
                      out / "init5.image", "/dev/null"], must_succeed=False)
                 summary["algolEmissionExit"] = result.returncode

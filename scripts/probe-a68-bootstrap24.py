@@ -232,9 +232,9 @@ def main():
         run("build tailor", ack_prefix + ["-m" + args.host, "-O1", "-o", out / "tailor",
              ROOT / "lang/a68s/util/tailor.p"])
         adapter = ROOT / "lang/a68s/liba68s/ini.c"
-        heap = ROOT / "tests/a68-bootstrap24/heap.c"
+        heap = ROOT / "lang/a68s/aem/heap24.c"
         source("lang/a68s/liba68s/ini.c")
-        source("tests/a68-bootstrap24/heap.c")
+        source("lang/a68s/aem/heap24.c")
         source("tests/a68-bootstrap24/heap-controls.c")
         for optimization in (0, 1):
             binary = out / ("heap-controls-O" + str(optimization))

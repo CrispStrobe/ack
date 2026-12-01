@@ -28,6 +28,10 @@ hostcprogram(name="int", srcs=["./host/main.c"],
              deps=[".+interpreter"], ldflags=["-lm"])
 hostcprogram(name="em_a68s44", srcs=["./host/a68s44.c"],
              deps=[".+interpreter", "h"], ldflags=["-lm"])
+hostcprogram(name="em_a68s24", srcs=["./host/a68s44.c"],
+             cflags=["-DACK_A68_MODEL=24"],
+             deps=[".+interpreter", "h"], ldflags=["-lm"])
 
 export(name="all", items={"$(PLATDEP)/em_int$(EXT)": ".+int"})
 export(name="a68s44", items={"$(PLATDEP)/em_a68s44$(EXT)": ".+em_a68s44"})
+export(name="a68s24", items={"$(PLATDEP)/em_a68s24$(EXT)": ".+em_a68s24"})

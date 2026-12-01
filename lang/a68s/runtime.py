@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
-"""Generate the real 4/4 Algol runtime's Pascal objects as portable EM.
+"""Generate a real Algol runtime model's Pascal objects as portable EM.
 
-The host tools are genuine EM44 CPEM and tailor images run by the native EM
-interpreter. Two object layouts cover little- and big-endian target bitmaps.
+The host tools are genuine EM24/EM44 CPEM and tailor images run by the native EM
+interpreter. Each model has little- and big-endian target bitmap layouts.
 Ordinary ACK library rules then compile these sources for each platform.
 """
 
@@ -11,8 +11,11 @@ import os
 from pathlib import Path
 import re
 import subprocess
+import sys
 
 ROOT = Path(__file__).resolve().parents[2]
+sys.path.insert(0, str(ROOT))
+from lang.a68s.models import MODELS
 SOURCE = ROOT / "lang/a68s/liba68s"
 BASE = "101 2 103 104 105 111 21 122 123 124 125 32 41 150 151 152 153 154 155 161 112 13 119"
 
@@ -30,12 +33,15 @@ def pascal_sources():
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--model", choices=tuple(MODELS), default="44")
     parser.add_argument("--ackdir", type=Path, required=True)
     parser.add_argument("--frontend", type=Path, required=True)
     parser.add_argument("--runner", type=Path, required=True)
     parser.add_argument("--endian", choices=("little", "big"), required=True)
     parser.add_argument("--workdir", type=Path, required=True)
     args = parser.parse_args()
+    profile = MODELS[args.model]
+    base = BASE.rsplit("112 13 119", 1)[0] + profile["selectors"]
     for key in ("ackdir", "frontend", "runner", "workdir"):
         setattr(args, key, getattr(args, key).resolve())
     out = args.workdir
@@ -54,7 +60,7 @@ def main():
     def tailor(name, flags=""):
         errors = out / (name + ".tailor.err")
         data = run([args.runner, args.frontend / "tailor", SOURCE / name, errors],
-                   (BASE + " " + flags + " 300\n").encode())
+                   (base + " " + flags + " 300\n").encode())
         if errors.read_bytes():
             raise RuntimeError(name + ": " + errors.read_text())
         return data
@@ -70,13 +76,13 @@ def main():
                         "-DACK_A68_BIG_ENDIAN=" + str(int(args.endian == "big")),
                         "-I" + str(out), pascal])
         errors = out / (stem + ".err")
-        errors.write_text("4\n8\n28\n1024\n32\n4\n4\n4\n4\n" + name + "\ne1.\n")
+        errors.write_text("".join(str(size) + "\n" for size in profile["sizes"]) + name + "\ne1.\n")
         compact = out / (stem + ".k")
-        run([args.runner, args.frontend / "cpem-em44", compact, errors], expanded)
+        run([args.runner, args.frontend / ("cpem-em" + args.model), compact, errors], expanded)
         if errors.read_bytes():
             raise RuntimeError(name + ": " + errors.read_text())
         optimized = out / (stem + ".m")
-        optimized.write_bytes(run([args.ackdir / "lib/ack/em_opt", "-m10", compact]))
+        optimized.write_bytes(run([args.ackdir / "lib/ack/em_opt", profile["optimizer"], compact]))
         decoded = run([args.ackdir / "lib/ack/em_decode", optimized])
         decoded = decoded.replace(b"$m_a_i_n", b"$_m_a_i_n").replace(b"$_ini", b"$_c68ini")
         if name == "run68g.p":

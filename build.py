@@ -10,16 +10,22 @@ if _plats == "all":
 else:
     PLATS = set(_plats.split(" "))
 
-# The historical Algol frontend is itself a real EM44 program. Its bootstrap
+# The historical Algol frontends are real EM programs. Their bootstrap
 # uses the native EM interpreter, so any selected Algol target also needs this
 # host-independent C/Pascal runtime; no target CPU emulator is a build tool.
-A68_PLATS = ({"em44", "linux386", "linux68k", "linuxppc", "linuxmips", "osx386", "osxppc",
-              "msdos386", "qemuppc"} if not IS_WINDOWS else set())
-if IS_WINDOWS and "em44" in PLATS:
-    print("EM44 and native Algol bootstrap require the POSIX EM host; skipping on Windows.")
-    PLATS.discard("em44")
-if set(PLATS) & A68_PLATS:
-    PLATS = set(PLATS) | {"em44"}
+A68_MODEL_PLATS = {
+    "44": {"em44", "linux386", "linux68k", "linuxppc", "linuxmips", "osx386", "osxppc",
+           "msdos386", "qemuppc"},
+    "24": {"em24", "minix68k"},
+} if not IS_WINDOWS else {}
+A68_PLATS = set().union(*A68_MODEL_PLATS.values())
+A68_MODELS = {model for model, plats in A68_MODEL_PLATS.items() if set(PLATS) & plats}
+if IS_WINDOWS:
+    for plat in ("em24", "em44"):
+        if plat in PLATS:
+            print(plat + " and native Algol bootstrap require the POSIX EM host; skipping on Windows.")
+            PLATS.discard(plat)
+PLATS = set(PLATS) | {"em" + model for model in A68_MODELS}
 
 if IS_WINDOWS and ("cpm" in PLATS):
     print(
