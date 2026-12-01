@@ -5,10 +5,29 @@ import {tmpdir} from 'node:os';
 import {join, sep} from 'node:path';
 import {pathToFileURL} from 'node:url';
 import vm from 'node:vm';
-import {compilerCapabilities} from '../../wasm/runtime.mjs';
+import {compilerCapabilities, decodeBase64} from '../../wasm/runtime.mjs';
 
 let controls = 0;
 function control(action) { action(); controls++; }
+const nativeBase64 = Object.getOwnPropertyDescriptor(Uint8Array, 'fromBase64');
+function checkFilesystemBytes() {
+    const expected = Uint8Array.from({length: 256}, (_value, index) => index);
+    const encoded = Buffer.from(expected).toString('base64');
+    assert.deepEqual(decodeBase64(encoded), expected);
+    assert.deepEqual(decodeBase64(encoded.slice(0, -2) + ' \n'), expected);
+    assert.deepEqual(decodeBase64(''), new Uint8Array(0));
+    assert.throws(() => decodeBase64('invalid%base64'));
+}
+control(checkFilesystemBytes);
+control(() => {
+    Object.defineProperty(Uint8Array, 'fromBase64', {value: undefined, configurable: true});
+    try {
+        checkFilesystemBytes();
+    } finally {
+        if (nativeBase64) Object.defineProperty(Uint8Array, 'fromBase64', nativeBase64);
+        else delete Uint8Array.fromBase64;
+    }
+});
 const source = {files: {'main.c': 'int main(void) { return 0; }\n'}};
 const stage = '/ack/lib/ack/em_cemcom.ansi';
 const manifest = {
