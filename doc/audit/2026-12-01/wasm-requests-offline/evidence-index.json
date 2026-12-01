@@ -1,0 +1,1322 @@
+[
+  {
+    "path": "base-package-manifest.json",
+    "bytes": 205897,
+    "sha256": "1cc5230d58f25cdc5c83f6db5396b5b7fa94f0210be8dce6044f88286e93fefb"
+  },
+  {
+    "path": "offline/offline-contract-after.json",
+    "bytes": 52,
+    "sha256": "77462877d1fc5fe6a13c9ac611fefcc01103c3158262ccc936983dcb677f4e41"
+  },
+  {
+    "path": "offline/offline-contract-before.json",
+    "bytes": 1498,
+    "sha256": "401a2358b28fd5bbd61d58a14170c61c590edfb17ddf3bca71194bc410b5c7bf"
+  },
+  {
+    "path": "offline/offline-original-worker.js",
+    "bytes": 10049,
+    "sha256": "b1202e53af6e0d0434921b02ac82f95138df9369c3f5d712a375e3a2b27ee3a0"
+  },
+  {
+    "path": "offline/real-package-before.json",
+    "bytes": 932,
+    "sha256": "a7de2d8cb9d0119f25931ad3ea114f9109713caf0dc83d71541ab1de44be970f"
+  },
+  {
+    "path": "preflight.json",
+    "bytes": 931,
+    "sha256": "4f78a6498eb43ad97180d73d04af9b8001f2273ec72a362c3f6d4c7996284f47"
+  },
+  {
+    "path": "request/baseline-compiler.json",
+    "bytes": 3955,
+    "sha256": "2d0d24f16d2e61f3c5b3f55ceb0dc9a1ea77d3fcecec27dadfe0f89535b1a531"
+  },
+  {
+    "path": "request/baseline.json",
+    "bytes": 3763,
+    "sha256": "5ae6f2d487d4b2cf4224504c42269593202074a738b929d717c8ba2ba743ec44"
+  },
+  {
+    "path": "request/cases.json",
+    "bytes": 9780,
+    "sha256": "12d45c2b4216dc2eaa469a53c679efe0b4f59f677d8ce7b54ae5b1a103ac6e0c"
+  },
+  {
+    "path": "request/fixed-compiler.json",
+    "bytes": 1323,
+    "sha256": "9f0e66efc8ca10a567f80740015e6ae156417a62fbf2d4fdf8ffa9a10cbe158e"
+  },
+  {
+    "path": "request/fixed.json",
+    "bytes": 2043,
+    "sha256": "fd0672b626cfc1e66f3777a3fcfba0b85d1532611635fa8c38cac9d3fe4d83d0"
+  },
+  {
+    "path": "request/native-comparison.log",
+    "bytes": 3650,
+    "sha256": "952a8933c3b4f3e11e0a0a94d43257213550483807ceed3dc0434af3f0336e83"
+  },
+  {
+    "path": "request/native-comparison.py",
+    "bytes": 5499,
+    "sha256": "3452d998af1a75307d549d24f87a1d7cbb4ba0402d54eb0c08167d4826343e4b"
+  },
+  {
+    "path": "request/native-comparison/native/basic-hello-O0/compile.json",
+    "bytes": 282,
+    "sha256": "c2a7f7e0a757935a0d0475ed995ee6f5c461c21028230aa1767c7f56b87d5031"
+  },
+  {
+    "path": "request/native-comparison/native/basic-hello-O0/execution.json",
+    "bytes": 494,
+    "sha256": "9c35b30083b70e9f74f1b272d826f54538c4191e1371612447820f1aff77aef0"
+  },
+  {
+    "path": "request/native-comparison/native/basic-hello-O0/main.bas",
+    "bytes": 37,
+    "sha256": "9e07cab5d2c70273630dd3d86aede8833faa5f915b34fe6a69ca08f31b3b58cc"
+  },
+  {
+    "path": "request/native-comparison/native/basic-hello-O0/main.o",
+    "bytes": 1033,
+    "sha256": "ecdf05faaf2c68e79a2c38fd22473963c40c58d8710642118bf9f8a8734412f9"
+  },
+  {
+    "path": "request/native-comparison/native/basic-hello-O0/program.com",
+    "bytes": 21192,
+    "sha256": "f14eb527248b53a70eb57497382f114e7e845d2d914bc1dfebdd54393775f2f5"
+  },
+  {
+    "path": "request/native-comparison/native/basic-hello-O1/compile.json",
+    "bytes": 282,
+    "sha256": "3f321312b352fde16aac84820ccf6a6bb1ab0bcd7a3052d5ac4697f95e43a8ce"
+  },
+  {
+    "path": "request/native-comparison/native/basic-hello-O1/execution.json",
+    "bytes": 494,
+    "sha256": "fee6787452956d78f01ec636b3619e41f5f5991c6e817273c8bc953623b11b62"
+  },
+  {
+    "path": "request/native-comparison/native/basic-hello-O1/main.bas",
+    "bytes": 37,
+    "sha256": "9e07cab5d2c70273630dd3d86aede8833faa5f915b34fe6a69ca08f31b3b58cc"
+  },
+  {
+    "path": "request/native-comparison/native/basic-hello-O1/main.o",
+    "bytes": 1033,
+    "sha256": "ecdf05faaf2c68e79a2c38fd22473963c40c58d8710642118bf9f8a8734412f9"
+  },
+  {
+    "path": "request/native-comparison/native/basic-hello-O1/program.com",
+    "bytes": 21192,
+    "sha256": "f14eb527248b53a70eb57497382f114e7e845d2d914bc1dfebdd54393775f2f5"
+  },
+  {
+    "path": "request/native-comparison/native/basic-integers-O0/compile.json",
+    "bytes": 282,
+    "sha256": "772d7380c218db8d121c9c0b53ae2370cc80f56a4dd3c155b75f47e65edc2375"
+  },
+  {
+    "path": "request/native-comparison/native/basic-integers-O0/execution.json",
+    "bytes": 530,
+    "sha256": "4c05c33f7feeb129d028a5c3984ff1ae36f1270e2605965121d82e94942f7d20"
+  },
+  {
+    "path": "request/native-comparison/native/basic-integers-O0/main.bas",
+    "bytes": 348,
+    "sha256": "a4d5495068a34aef33ba1c1e91b12615aee816c51cb3ae7d79b36c64fee16d98"
+  },
+  {
+    "path": "request/native-comparison/native/basic-integers-O0/main.o",
+    "bytes": 2736,
+    "sha256": "bbbecd076d22d526d6f698bd856265738dd37bc90fc6ed1dd725a1f38492fb56"
+  },
+  {
+    "path": "request/native-comparison/native/basic-integers-O0/program.com",
+    "bytes": 21850,
+    "sha256": "36ae0ac7365fe8f76e6a9ad127d77e3001bcdf24f151408b3bafa0bd7792677f"
+  },
+  {
+    "path": "request/native-comparison/native/basic-integers-O1/compile.json",
+    "bytes": 282,
+    "sha256": "416aaa305333c053688f2f6125c052d26f2a18c4048f041eb626d2149f10d789"
+  },
+  {
+    "path": "request/native-comparison/native/basic-integers-O1/execution.json",
+    "bytes": 530,
+    "sha256": "b329ccfdb077461908c37c147b6ece3ee282a17834deec812451c9523d1aae59"
+  },
+  {
+    "path": "request/native-comparison/native/basic-integers-O1/main.bas",
+    "bytes": 348,
+    "sha256": "a4d5495068a34aef33ba1c1e91b12615aee816c51cb3ae7d79b36c64fee16d98"
+  },
+  {
+    "path": "request/native-comparison/native/basic-integers-O1/main.o",
+    "bytes": 2736,
+    "sha256": "bbbecd076d22d526d6f698bd856265738dd37bc90fc6ed1dd725a1f38492fb56"
+  },
+  {
+    "path": "request/native-comparison/native/basic-integers-O1/program.com",
+    "bytes": 21850,
+    "sha256": "36ae0ac7365fe8f76e6a9ad127d77e3001bcdf24f151408b3bafa0bd7792677f"
+  },
+  {
+    "path": "request/native-comparison/native/basic-strings-O0/compile.json",
+    "bytes": 282,
+    "sha256": "78533bade3de2b53cec09239c2db42d7bb7b5359ddf91b9c51ca4057f0d8f4bf"
+  },
+  {
+    "path": "request/native-comparison/native/basic-strings-O0/execution.json",
+    "bytes": 517,
+    "sha256": "b018886b16d67c7f7ae33a4b5117d11e3dfe2a35dccd8cea9c647fdd5275672d"
+  },
+  {
+    "path": "request/native-comparison/native/basic-strings-O0/main.bas",
+    "bytes": 168,
+    "sha256": "146a9a9e4f9b2b411c3dac8d17849fbf89ad76a7f0b542b798fa00c4dfbfa42d"
+  },
+  {
+    "path": "request/native-comparison/native/basic-strings-O0/main.o",
+    "bytes": 1907,
+    "sha256": "b4608aaa4835f9fa0780250b7385f63168298c7f2877486aa82e017e50ef9a5c"
+  },
+  {
+    "path": "request/native-comparison/native/basic-strings-O0/program.com",
+    "bytes": 21524,
+    "sha256": "f7d8069ba4d469df1ba9d0f272d444b5a81c85a8d69b295d1af67f06db1ef701"
+  },
+  {
+    "path": "request/native-comparison/native/basic-strings-O1/compile.json",
+    "bytes": 282,
+    "sha256": "fc3c6bd3715176386bedea4be4c1e3e80a2d7aa7f5dba70076c31cee8731f9ab"
+  },
+  {
+    "path": "request/native-comparison/native/basic-strings-O1/execution.json",
+    "bytes": 517,
+    "sha256": "18d602d98751c46299a207e48d30ce3e6fbc006e5be01deb6fe43db5bfb2890c"
+  },
+  {
+    "path": "request/native-comparison/native/basic-strings-O1/main.bas",
+    "bytes": 168,
+    "sha256": "146a9a9e4f9b2b411c3dac8d17849fbf89ad76a7f0b542b798fa00c4dfbfa42d"
+  },
+  {
+    "path": "request/native-comparison/native/basic-strings-O1/main.o",
+    "bytes": 1907,
+    "sha256": "b4608aaa4835f9fa0780250b7385f63168298c7f2877486aa82e017e50ef9a5c"
+  },
+  {
+    "path": "request/native-comparison/native/basic-strings-O1/program.com",
+    "bytes": 21524,
+    "sha256": "f7d8069ba4d469df1ba9d0f272d444b5a81c85a8d69b295d1af67f06db1ef701"
+  },
+  {
+    "path": "request/native-comparison/native/basic-syntax-O0/compile.json",
+    "bytes": 457,
+    "sha256": "08ccfe894e1d298fd6c6f2ecabf8a6d48a26219308c704ac682cbddb7fc7f959"
+  },
+  {
+    "path": "request/native-comparison/native/basic-syntax-O0/execution.json",
+    "bytes": 522,
+    "sha256": "be0ab38102a22aaed1bdd82312e02ee5bb0c4ad72e21896e0c0eb305c2698bd6"
+  },
+  {
+    "path": "request/native-comparison/native/basic-syntax-O0/main.bas",
+    "bytes": 380,
+    "sha256": "26617bb0d55dcc40ba1d4e66f1ed696dce87908472f78f6b4eb6c4531791edd2"
+  },
+  {
+    "path": "request/native-comparison/native/basic-syntax-O0/main.o",
+    "bytes": 1811,
+    "sha256": "f790c55b38b29b3daef6d815ec9cc886f79954d8a41fd2e43d18f85a74b3ac23"
+  },
+  {
+    "path": "request/native-comparison/native/basic-syntax-O0/program.com",
+    "bytes": 21574,
+    "sha256": "da406fcae831941fbf5916b0b999fef49523f22b6e4baaa17816da7b3d245fbb"
+  },
+  {
+    "path": "request/native-comparison/native/basic-syntax-O1/compile.json",
+    "bytes": 457,
+    "sha256": "6a04084578fdb351ca17d60092342b05badf38a0f1acf6f59a64439d34ab747f"
+  },
+  {
+    "path": "request/native-comparison/native/basic-syntax-O1/execution.json",
+    "bytes": 522,
+    "sha256": "5bc254f52d6a7fec57174aac47131f986102865efc31a4f12f3cd03edb93418b"
+  },
+  {
+    "path": "request/native-comparison/native/basic-syntax-O1/main.bas",
+    "bytes": 380,
+    "sha256": "26617bb0d55dcc40ba1d4e66f1ed696dce87908472f78f6b4eb6c4531791edd2"
+  },
+  {
+    "path": "request/native-comparison/native/basic-syntax-O1/main.o",
+    "bytes": 1811,
+    "sha256": "f790c55b38b29b3daef6d815ec9cc886f79954d8a41fd2e43d18f85a74b3ac23"
+  },
+  {
+    "path": "request/native-comparison/native/basic-syntax-O1/program.com",
+    "bytes": 21574,
+    "sha256": "da406fcae831941fbf5916b0b999fef49523f22b6e4baaa17816da7b3d245fbb"
+  },
+  {
+    "path": "request/native-comparison/native/changed-source-O0/compile.json",
+    "bytes": 280,
+    "sha256": "cff05252e5e2fe7a410c54e75b204a390a37f6e47b83a761dc7babb1ddcaa113"
+  },
+  {
+    "path": "request/native-comparison/native/changed-source-O0/execution.json",
+    "bytes": 497,
+    "sha256": "bbe4e9c4c29c9770db973f86bdf2dee225e1761281079452d3e86c2a7a0c98d4"
+  },
+  {
+    "path": "request/native-comparison/native/changed-source-O0/main.c",
+    "bytes": 76,
+    "sha256": "dae42f9928a94ba35e88ce6d558a27b520bf413df87bc50904842fc808b752b9"
+  },
+  {
+    "path": "request/native-comparison/native/changed-source-O0/main.o",
+    "bytes": 333,
+    "sha256": "09628ae8f642eef16e6690d33d2a8504440de0900425afc0a52d2d8d39a57566"
+  },
+  {
+    "path": "request/native-comparison/native/changed-source-O0/program.com",
+    "bytes": 5621,
+    "sha256": "52c3cd4bd0a10eb47fa8c20c8a52599496dbc5fa651f8fb20c56e6df9b626e92"
+  },
+  {
+    "path": "request/native-comparison/native/fortran-hello-O0/compile.json",
+    "bytes": 2239,
+    "sha256": "6f14e0e5dc4a45e536fd375e0e990bf19705244473ecb981e73f4310a991801e"
+  },
+  {
+    "path": "request/native-comparison/native/fortran-hello-O0/execution.json",
+    "bytes": 490,
+    "sha256": "9318e997160f211a92e9c5f8af89478b74b73ae920d8220251f2c541afd4360e"
+  },
+  {
+    "path": "request/native-comparison/native/fortran-hello-O0/main.f",
+    "bytes": 72,
+    "sha256": "c08fecf5dfd0d8b62464426db23690b1d34ec79ce1eda397d9add3de15d0a5e9"
+  },
+  {
+    "path": "request/native-comparison/native/fortran-hello-O0/main.o",
+    "bytes": 581,
+    "sha256": "cbc1bce63ba0096a16e4c8c74832d2c841805991a9e5f985e0ed7586c0a20ebf"
+  },
+  {
+    "path": "request/native-comparison/native/fortran-hello-O0/program.com",
+    "bytes": 40296,
+    "sha256": "20f7e0ff55429720dd5a3ee58a4369b2f87758f91474331a0c88c4b8ba5849b9"
+  },
+  {
+    "path": "request/native-comparison/native/fortran-hello-O1/compile.json",
+    "bytes": 2237,
+    "sha256": "6733ea78797ca032f558f4b5c34175ade5ff7955dfd12d4540738f03d8acbd92"
+  },
+  {
+    "path": "request/native-comparison/native/fortran-hello-O1/execution.json",
+    "bytes": 490,
+    "sha256": "951f70add4013380fe03e97214382dfaafbb496a4e3b666d78b1eb4e282cec99"
+  },
+  {
+    "path": "request/native-comparison/native/fortran-hello-O1/main.f",
+    "bytes": 72,
+    "sha256": "c08fecf5dfd0d8b62464426db23690b1d34ec79ce1eda397d9add3de15d0a5e9"
+  },
+  {
+    "path": "request/native-comparison/native/fortran-hello-O1/main.o",
+    "bytes": 581,
+    "sha256": "cbc1bce63ba0096a16e4c8c74832d2c841805991a9e5f985e0ed7586c0a20ebf"
+  },
+  {
+    "path": "request/native-comparison/native/fortran-hello-O1/program.com",
+    "bytes": 40296,
+    "sha256": "20f7e0ff55429720dd5a3ee58a4369b2f87758f91474331a0c88c4b8ba5849b9"
+  },
+  {
+    "path": "request/native-comparison/native/fortran-integers-O0/compile.json",
+    "bytes": 4216,
+    "sha256": "196e3c9bfdee6d5bcffd169cc80fd1074aa0e29dc0cc0b27229f5fb89be9b278"
+  },
+  {
+    "path": "request/native-comparison/native/fortran-integers-O0/execution.json",
+    "bytes": 532,
+    "sha256": "05116adbe5999d3a23d3c641553adc8213e6428746b1e0f1b9d6539c487a7cd1"
+  },
+  {
+    "path": "request/native-comparison/native/fortran-integers-O0/main.f",
+    "bytes": 281,
+    "sha256": "d5a293dbd64781bd7f15e60006819c8ab5fe0953ff31a40856e063d28fbc50ed"
+  },
+  {
+    "path": "request/native-comparison/native/fortran-integers-O0/main.o",
+    "bytes": 1836,
+    "sha256": "0f8b11d24d65cd9167e7c49084623e5a87f78bd5e157386cb780e1174e0a5ec9"
+  },
+  {
+    "path": "request/native-comparison/native/fortran-integers-O0/program.com",
+    "bytes": 40906,
+    "sha256": "04769b52a6d292b3b89582435185f1bfd565a164e7fb2b0d9250f16b1df33eb6"
+  },
+  {
+    "path": "request/native-comparison/native/fortran-integers-O0/square.f",
+    "bytes": 89,
+    "sha256": "9ac99d5e914c67572955550fef7abba34984c190902b157970ec80ac13927a13"
+  },
+  {
+    "path": "request/native-comparison/native/fortran-integers-O0/square.o",
+    "bytes": 424,
+    "sha256": "6f711cf3ce4231e2d557bdf2868b5772c0d568716087e230828dd3976fb628fc"
+  },
+  {
+    "path": "request/native-comparison/native/fortran-integers-O0/values.inc",
+    "bytes": 27,
+    "sha256": "88875bdb670692f8e4e3f4a6a0552d6327c97c511eaee2c9dd8ae69608321c73"
+  },
+  {
+    "path": "request/native-comparison/native/fortran-integers-O1/compile.json",
+    "bytes": 4218,
+    "sha256": "f58abcba2c7330de41aadd434cdbf1031e1b1e1ee144b9c5b33a84de94201554"
+  },
+  {
+    "path": "request/native-comparison/native/fortran-integers-O1/execution.json",
+    "bytes": 532,
+    "sha256": "ba6d9183569f302dee724333654287ce4073fa86fd1314b835fd9d5fa84e8db4"
+  },
+  {
+    "path": "request/native-comparison/native/fortran-integers-O1/main.f",
+    "bytes": 281,
+    "sha256": "d5a293dbd64781bd7f15e60006819c8ab5fe0953ff31a40856e063d28fbc50ed"
+  },
+  {
+    "path": "request/native-comparison/native/fortran-integers-O1/main.o",
+    "bytes": 1836,
+    "sha256": "0f8b11d24d65cd9167e7c49084623e5a87f78bd5e157386cb780e1174e0a5ec9"
+  },
+  {
+    "path": "request/native-comparison/native/fortran-integers-O1/program.com",
+    "bytes": 40906,
+    "sha256": "04769b52a6d292b3b89582435185f1bfd565a164e7fb2b0d9250f16b1df33eb6"
+  },
+  {
+    "path": "request/native-comparison/native/fortran-integers-O1/square.f",
+    "bytes": 89,
+    "sha256": "9ac99d5e914c67572955550fef7abba34984c190902b157970ec80ac13927a13"
+  },
+  {
+    "path": "request/native-comparison/native/fortran-integers-O1/square.o",
+    "bytes": 424,
+    "sha256": "6f711cf3ce4231e2d557bdf2868b5772c0d568716087e230828dd3976fb628fc"
+  },
+  {
+    "path": "request/native-comparison/native/fortran-integers-O1/values.inc",
+    "bytes": 27,
+    "sha256": "88875bdb670692f8e4e3f4a6a0552d6327c97c511eaee2c9dd8ae69608321c73"
+  },
+  {
+    "path": "request/native-comparison/native/hello-O0/compile.json",
+    "bytes": 280,
+    "sha256": "d60c1a997540af3f38cbab0369ab73463cd3baf8f315476695b1e7020830a5dc"
+  },
+  {
+    "path": "request/native-comparison/native/hello-O0/execution.json",
+    "bytes": 476,
+    "sha256": "1d266a82e1d683b759e50e17bead7455e23ad7a68dee9fcfd00c1c9e35619578"
+  },
+  {
+    "path": "request/native-comparison/native/hello-O0/main.c",
+    "bytes": 81,
+    "sha256": "bb11109424fef6bd970b3e0561be71ecdf1e2eae32b22b20c3b908ec0dc13efa"
+  },
+  {
+    "path": "request/native-comparison/native/hello-O0/main.o",
+    "bytes": 329,
+    "sha256": "e017689dc57cf9adf8f61f9089d07955179aeaa1a5a1bc30bbdd8ed8cb32ce79"
+  },
+  {
+    "path": "request/native-comparison/native/hello-O0/program.com",
+    "bytes": 5617,
+    "sha256": "6f156a1570e33a6ae715a2561b5060543e970584ff6f02798a8816b0aa658a4d"
+  },
+  {
+    "path": "request/native-comparison/native/hello-O1/compile.json",
+    "bytes": 280,
+    "sha256": "43ac64529a0011faa029abdf52d12b5145fa52a756da8d295c3aec6d087b0505"
+  },
+  {
+    "path": "request/native-comparison/native/hello-O1/execution.json",
+    "bytes": 476,
+    "sha256": "1bb80693de8cd759888dc02260802e24381aa099222d06de0fae020625a9f5b7"
+  },
+  {
+    "path": "request/native-comparison/native/hello-O1/main.c",
+    "bytes": 81,
+    "sha256": "bb11109424fef6bd970b3e0561be71ecdf1e2eae32b22b20c3b908ec0dc13efa"
+  },
+  {
+    "path": "request/native-comparison/native/hello-O1/main.o",
+    "bytes": 329,
+    "sha256": "e017689dc57cf9adf8f61f9089d07955179aeaa1a5a1bc30bbdd8ed8cb32ce79"
+  },
+  {
+    "path": "request/native-comparison/native/hello-O1/program.com",
+    "bytes": 5617,
+    "sha256": "6f156a1570e33a6ae715a2561b5060543e970584ff6f02798a8816b0aa658a4d"
+  },
+  {
+    "path": "request/native-comparison/native/integers-O0/compile.json",
+    "bytes": 280,
+    "sha256": "fd37364f2221f4a5356e9e4879cbfe9d5e000e85dc0fd32f53f9dce156861946"
+  },
+  {
+    "path": "request/native-comparison/native/integers-O0/execution.json",
+    "bytes": 533,
+    "sha256": "a861c454f4443d695f1be0fdff5ee53ca05f624ec367c53316d1982c54a53dcc"
+  },
+  {
+    "path": "request/native-comparison/native/integers-O0/main.c",
+    "bytes": 546,
+    "sha256": "bcdf148d70c87a44b1bab64137a2d3c93bbcdf89650aff0f4379c0f26a2986b8"
+  },
+  {
+    "path": "request/native-comparison/native/integers-O0/main.o",
+    "bytes": 1443,
+    "sha256": "3d543055b870828c883fcecb942c428139c534acb15136f75d582a58d2891d73"
+  },
+  {
+    "path": "request/native-comparison/native/integers-O0/program.com",
+    "bytes": 10263,
+    "sha256": "d8df95dc8e65df63f629e960a54c32e630b8dd3f73bcb7cee6230ee2a192e019"
+  },
+  {
+    "path": "request/native-comparison/native/integers-O1/compile.json",
+    "bytes": 280,
+    "sha256": "4073706ce5ac061afc44bcc4a1fea4dd8cb4b9b56874a1ed7213c6637246018c"
+  },
+  {
+    "path": "request/native-comparison/native/integers-O1/execution.json",
+    "bytes": 533,
+    "sha256": "f7aee1cc1a49d56459a3171d41dea904610779bad2ea683b82da5d72a899bdea"
+  },
+  {
+    "path": "request/native-comparison/native/integers-O1/main.c",
+    "bytes": 546,
+    "sha256": "bcdf148d70c87a44b1bab64137a2d3c93bbcdf89650aff0f4379c0f26a2986b8"
+  },
+  {
+    "path": "request/native-comparison/native/integers-O1/main.o",
+    "bytes": 1443,
+    "sha256": "3d543055b870828c883fcecb942c428139c534acb15136f75d582a58d2891d73"
+  },
+  {
+    "path": "request/native-comparison/native/integers-O1/program.com",
+    "bytes": 10263,
+    "sha256": "d8df95dc8e65df63f629e960a54c32e630b8dd3f73bcb7cee6230ee2a192e019"
+  },
+  {
+    "path": "request/native-comparison/native/modula2-hello-O0/compile.json",
+    "bytes": 282,
+    "sha256": "1ce21c32749faa90713fb8982d0964fd7db6bcee3c813575365459713a51905e"
+  },
+  {
+    "path": "request/native-comparison/native/modula2-hello-O0/execution.json",
+    "bytes": 505,
+    "sha256": "9ac81a33b0f6e521fb05db3e326b255fb716b47d3f1d61f22cc19a5831c732e2"
+  },
+  {
+    "path": "request/native-comparison/native/modula2-hello-O0/main.mod",
+    "bytes": 119,
+    "sha256": "b77deb4d6dd3afea10ffb23834a909a64207c5632ac9d25b8f4eab6c301e2691"
+  },
+  {
+    "path": "request/native-comparison/native/modula2-hello-O0/main.o",
+    "bytes": 626,
+    "sha256": "4531e68b99b567c4eb57f44b3692f39604a098299a9fed1ed0e2b349b947d12e"
+  },
+  {
+    "path": "request/native-comparison/native/modula2-hello-O0/program.com",
+    "bytes": 26192,
+    "sha256": "dad4d82570196c546f0717e6f67cbb564c28777e0fb08d84fbfe37bf25e44660"
+  },
+  {
+    "path": "request/native-comparison/native/modula2-hello-O1/compile.json",
+    "bytes": 281,
+    "sha256": "6385cc2a9769ca6b5d7e30c00886f146dcda0a1aded94a7779e3eda0219c086f"
+  },
+  {
+    "path": "request/native-comparison/native/modula2-hello-O1/execution.json",
+    "bytes": 505,
+    "sha256": "79fca37d12eec84bc32e75e0f0665212ebf7485ec892d05ea9725e23d7663dc3"
+  },
+  {
+    "path": "request/native-comparison/native/modula2-hello-O1/main.mod",
+    "bytes": 119,
+    "sha256": "b77deb4d6dd3afea10ffb23834a909a64207c5632ac9d25b8f4eab6c301e2691"
+  },
+  {
+    "path": "request/native-comparison/native/modula2-hello-O1/main.o",
+    "bytes": 626,
+    "sha256": "4531e68b99b567c4eb57f44b3692f39604a098299a9fed1ed0e2b349b947d12e"
+  },
+  {
+    "path": "request/native-comparison/native/modula2-hello-O1/program.com",
+    "bytes": 26192,
+    "sha256": "dad4d82570196c546f0717e6f67cbb564c28777e0fb08d84fbfe37bf25e44660"
+  },
+  {
+    "path": "request/native-comparison/native/modula2-integers-O0/compile.json",
+    "bytes": 350,
+    "sha256": "7053cefc9e923bd805087df9b796e548e33c0433d60aa7117eb02d65c2220ce9"
+  },
+  {
+    "path": "request/native-comparison/native/modula2-integers-O0/execution.json",
+    "bytes": 535,
+    "sha256": "0c7b954b4be44a772d97cf75c7f9a9cc259e422118104dd5065dfd3ffd31a4d8"
+  },
+  {
+    "path": "request/native-comparison/native/modula2-integers-O0/main.mod",
+    "bytes": 612,
+    "sha256": "12e074cb6001fdf88838f17bbd29c9559b734ef75605229073d7afacf99a5211"
+  },
+  {
+    "path": "request/native-comparison/native/modula2-integers-O0/main.o",
+    "bytes": 1915,
+    "sha256": "a665154ea8aa2d148a76ad6281f15e02b04843544d872ec665e060132844b34d"
+  },
+  {
+    "path": "request/native-comparison/native/modula2-integers-O0/program.com",
+    "bytes": 26576,
+    "sha256": "fc5cb8198fab77092928e62b2099d1b6602aa8fc2efdc64615da869592f17f1d"
+  },
+  {
+    "path": "request/native-comparison/native/modula2-integers-O1/compile.json",
+    "bytes": 351,
+    "sha256": "792dbff477d79c6cee90dde2d44349d841db63ed6dfaaa0ed798c4bb1ee1d2b6"
+  },
+  {
+    "path": "request/native-comparison/native/modula2-integers-O1/execution.json",
+    "bytes": 533,
+    "sha256": "07ac5c9e069fac8a5e1173080701b74bea8b268ca0497cf850516fb5167908cf"
+  },
+  {
+    "path": "request/native-comparison/native/modula2-integers-O1/main.mod",
+    "bytes": 612,
+    "sha256": "12e074cb6001fdf88838f17bbd29c9559b734ef75605229073d7afacf99a5211"
+  },
+  {
+    "path": "request/native-comparison/native/modula2-integers-O1/main.o",
+    "bytes": 1915,
+    "sha256": "a665154ea8aa2d148a76ad6281f15e02b04843544d872ec665e060132844b34d"
+  },
+  {
+    "path": "request/native-comparison/native/modula2-integers-O1/program.com",
+    "bytes": 26576,
+    "sha256": "fc5cb8198fab77092928e62b2099d1b6602aa8fc2efdc64615da869592f17f1d"
+  },
+  {
+    "path": "request/native-comparison/native/modula2-multiple-O0/Values.def",
+    "bytes": 87,
+    "sha256": "c2abde9af63911e6a57b75baf4b305582b711ecc1d4201d533d0baf87b186a8a"
+  },
+  {
+    "path": "request/native-comparison/native/modula2-multiple-O0/Values.mod",
+    "bytes": 138,
+    "sha256": "155688520a50a089b8870b54289504befbf6ca4e2947bd7b97bc5b5c92bcc84e"
+  },
+  {
+    "path": "request/native-comparison/native/modula2-multiple-O0/Values.o",
+    "bytes": 506,
+    "sha256": "920f61b41ab9eebbe01182d37d5390f323c9d53f90572f8068ce97b0b83b5f66"
+  },
+  {
+    "path": "request/native-comparison/native/modula2-multiple-O0/compile.json",
+    "bytes": 301,
+    "sha256": "d54dc4b837f2872302e3154535ee035d2a5b3519cd4b19fe8769280865c71d87"
+  },
+  {
+    "path": "request/native-comparison/native/modula2-multiple-O0/execution.json",
+    "bytes": 502,
+    "sha256": "8f228dd8df5be672c86d7c5eb11b472c81573f845202c7c21e1d81d17a299861"
+  },
+  {
+    "path": "request/native-comparison/native/modula2-multiple-O0/main.mod",
+    "bytes": 189,
+    "sha256": "eb4e9ba3bfa468c861eb75a0d7a90b47b1dd293637c2c05ce25032595edbac0c"
+  },
+  {
+    "path": "request/native-comparison/native/modula2-multiple-O0/main.o",
+    "bytes": 844,
+    "sha256": "bf5ae4ac5968d05c96937b3454739af176f81e15ada1c9433bb1784d3a0ebe65"
+  },
+  {
+    "path": "request/native-comparison/native/modula2-multiple-O0/program.com",
+    "bytes": 26302,
+    "sha256": "95c3cb675c9004b05de03aa9c690166bf25edbdfea1fd21b27ceb37db29a2713"
+  },
+  {
+    "path": "request/native-comparison/native/modula2-multiple-O1/Values.def",
+    "bytes": 87,
+    "sha256": "c2abde9af63911e6a57b75baf4b305582b711ecc1d4201d533d0baf87b186a8a"
+  },
+  {
+    "path": "request/native-comparison/native/modula2-multiple-O1/Values.mod",
+    "bytes": 138,
+    "sha256": "155688520a50a089b8870b54289504befbf6ca4e2947bd7b97bc5b5c92bcc84e"
+  },
+  {
+    "path": "request/native-comparison/native/modula2-multiple-O1/Values.o",
+    "bytes": 506,
+    "sha256": "920f61b41ab9eebbe01182d37d5390f323c9d53f90572f8068ce97b0b83b5f66"
+  },
+  {
+    "path": "request/native-comparison/native/modula2-multiple-O1/compile.json",
+    "bytes": 300,
+    "sha256": "6af3285a7b4f509d16b43ecc8311645f36eda97698ad54d56c4a8bcc2d486daa"
+  },
+  {
+    "path": "request/native-comparison/native/modula2-multiple-O1/execution.json",
+    "bytes": 502,
+    "sha256": "af2c41a68d0425e4a328faadb4526829c906ebca6fac4b1e56de5df42fb0ffd5"
+  },
+  {
+    "path": "request/native-comparison/native/modula2-multiple-O1/main.mod",
+    "bytes": 189,
+    "sha256": "eb4e9ba3bfa468c861eb75a0d7a90b47b1dd293637c2c05ce25032595edbac0c"
+  },
+  {
+    "path": "request/native-comparison/native/modula2-multiple-O1/main.o",
+    "bytes": 844,
+    "sha256": "bf5ae4ac5968d05c96937b3454739af176f81e15ada1c9433bb1784d3a0ebe65"
+  },
+  {
+    "path": "request/native-comparison/native/modula2-multiple-O1/program.com",
+    "bytes": 26302,
+    "sha256": "95c3cb675c9004b05de03aa9c690166bf25edbdfea1fd21b27ceb37db29a2713"
+  },
+  {
+    "path": "request/native-comparison/native/multiple-O0/compile.json",
+    "bytes": 299,
+    "sha256": "1be1d289be4e5d4f136d693040cfc783dc8a6de835cd66bb084b98755185df06"
+  },
+  {
+    "path": "request/native-comparison/native/multiple-O0/execution.json",
+    "bytes": 491,
+    "sha256": "e308881014fac02e081d76362af928c9c6bea8e51f6df6db2dde964433f0d77e"
+  },
+  {
+    "path": "request/native-comparison/native/multiple-O0/include/value.h",
+    "bytes": 116,
+    "sha256": "5450353ca169f5ea90d0063de17e98aa08ea9dc0252e119cdffd2eecb2673ee9"
+  },
+  {
+    "path": "request/native-comparison/native/multiple-O0/lib/value.c",
+    "bytes": 95,
+    "sha256": "20aa0fc6648a3f9a0487eac36ea05efe0993e93b7210b727c096ee7eb74be21b"
+  },
+  {
+    "path": "request/native-comparison/native/multiple-O0/main.c",
+    "bytes": 163,
+    "sha256": "f508cd602cf9119f9db7d9cadf1a72f1a094553132b2d619a88d5713f05dfbee"
+  },
+  {
+    "path": "request/native-comparison/native/multiple-O0/main.o",
+    "bytes": 401,
+    "sha256": "bfbed82bc58e3fb89298ee6991b8c7779c89668e1285f81e54ac3eb53f2d30a2"
+  },
+  {
+    "path": "request/native-comparison/native/multiple-O0/program.com",
+    "bytes": 9664,
+    "sha256": "2001264e1058f37a41793e9fa12eeb9b5c8c00d7ab15a2fa867e1fd39eb545fd"
+  },
+  {
+    "path": "request/native-comparison/native/multiple-O0/value.o",
+    "bytes": 277,
+    "sha256": "9376db8e067ac7f67991088a812852a499298ca457f663c7480b78fb67f7af7c"
+  },
+  {
+    "path": "request/native-comparison/native/multiple-O1/compile.json",
+    "bytes": 299,
+    "sha256": "0efc7b9074e4a9c4ccf989bd482342e0a7fb9d2598167230b9179672056d21d3"
+  },
+  {
+    "path": "request/native-comparison/native/multiple-O1/execution.json",
+    "bytes": 491,
+    "sha256": "bfcdabb92de68f22bbb7c5cd48760de7c3eb84197ea9ec5d478f5f1621e5f829"
+  },
+  {
+    "path": "request/native-comparison/native/multiple-O1/include/value.h",
+    "bytes": 116,
+    "sha256": "5450353ca169f5ea90d0063de17e98aa08ea9dc0252e119cdffd2eecb2673ee9"
+  },
+  {
+    "path": "request/native-comparison/native/multiple-O1/lib/value.c",
+    "bytes": 95,
+    "sha256": "20aa0fc6648a3f9a0487eac36ea05efe0993e93b7210b727c096ee7eb74be21b"
+  },
+  {
+    "path": "request/native-comparison/native/multiple-O1/main.c",
+    "bytes": 163,
+    "sha256": "f508cd602cf9119f9db7d9cadf1a72f1a094553132b2d619a88d5713f05dfbee"
+  },
+  {
+    "path": "request/native-comparison/native/multiple-O1/main.o",
+    "bytes": 401,
+    "sha256": "bfbed82bc58e3fb89298ee6991b8c7779c89668e1285f81e54ac3eb53f2d30a2"
+  },
+  {
+    "path": "request/native-comparison/native/multiple-O1/program.com",
+    "bytes": 9664,
+    "sha256": "2001264e1058f37a41793e9fa12eeb9b5c8c00d7ab15a2fa867e1fd39eb545fd"
+  },
+  {
+    "path": "request/native-comparison/native/multiple-O1/value.o",
+    "bytes": 277,
+    "sha256": "9376db8e067ac7f67991088a812852a499298ca457f663c7480b78fb67f7af7c"
+  },
+  {
+    "path": "request/native-comparison/native/occam-channels-O0/compile.json",
+    "bytes": 282,
+    "sha256": "8c1fcf262609cc68db5e04568a4b637a10e66f68ba6980a0635779a2ff4337fc"
+  },
+  {
+    "path": "request/native-comparison/native/occam-channels-O0/execution.json",
+    "bytes": 481,
+    "sha256": "dece33e5f58ab682855c4f8c086b2870b0181f62a5a87a7edefbcf49bbdfa0fe"
+  },
+  {
+    "path": "request/native-comparison/native/occam-channels-O0/main.o",
+    "bytes": 8194,
+    "sha256": "3fee9a8c49eec957333d08a185d9191fda758c283b6c21fddab26efe04318986"
+  },
+  {
+    "path": "request/native-comparison/native/occam-channels-O0/main.ocm",
+    "bytes": 995,
+    "sha256": "7ee8746c0650380d1e05b06776224e95ef0d614968b7f569778f902c9918117a"
+  },
+  {
+    "path": "request/native-comparison/native/occam-channels-O0/program.com",
+    "bytes": 22981,
+    "sha256": "0a648d10dde477d012c9b7b02f3d7b53b2dc714839774b3c553161e68b6e1e31"
+  },
+  {
+    "path": "request/native-comparison/native/occam-channels-O1/compile.json",
+    "bytes": 282,
+    "sha256": "e742e00e0c68efdc1e8ea48233d79d144f1b431247d6aeb31550a68aac9582dc"
+  },
+  {
+    "path": "request/native-comparison/native/occam-channels-O1/execution.json",
+    "bytes": 481,
+    "sha256": "ce950157dc9b3f3aa089c66d8a2033f77c3a917a75ce631b0aa3117ae64ee985"
+  },
+  {
+    "path": "request/native-comparison/native/occam-channels-O1/main.o",
+    "bytes": 8194,
+    "sha256": "3fee9a8c49eec957333d08a185d9191fda758c283b6c21fddab26efe04318986"
+  },
+  {
+    "path": "request/native-comparison/native/occam-channels-O1/main.ocm",
+    "bytes": 995,
+    "sha256": "7ee8746c0650380d1e05b06776224e95ef0d614968b7f569778f902c9918117a"
+  },
+  {
+    "path": "request/native-comparison/native/occam-channels-O1/program.com",
+    "bytes": 22981,
+    "sha256": "0a648d10dde477d012c9b7b02f3d7b53b2dc714839774b3c553161e68b6e1e31"
+  },
+  {
+    "path": "request/native-comparison/native/occam-hello-O0/compile.json",
+    "bytes": 282,
+    "sha256": "fa4ce55ecc79c15be900ea4648fb968f60b9ef2aace09f2a787b32cc90a9a7f4"
+  },
+  {
+    "path": "request/native-comparison/native/occam-hello-O0/execution.json",
+    "bytes": 449,
+    "sha256": "f95c6fb268452ee964ff5ef3701492e7f5c49e55953e8434be631f50aaa19155"
+  },
+  {
+    "path": "request/native-comparison/native/occam-hello-O0/main.o",
+    "bytes": 579,
+    "sha256": "6ad75a9599811665332daa285ead974c38b7e2e2e4fc082429baf06d1e449a77"
+  },
+  {
+    "path": "request/native-comparison/native/occam-hello-O0/main.ocm",
+    "bytes": 29,
+    "sha256": "df971afbad5dbe74116512ca201406a038dca3a1d2d27ee41b71eddac0a07be7"
+  },
+  {
+    "path": "request/native-comparison/native/occam-hello-O0/program.com",
+    "bytes": 15320,
+    "sha256": "63b40bcb23fe41018fb79b294b8df9a3c58b772afa5042e5cbd9895ab2f2c578"
+  },
+  {
+    "path": "request/native-comparison/native/occam-hello-O1/compile.json",
+    "bytes": 282,
+    "sha256": "cfd77d20dadc0633f986dcff786fcb8bc3010732cfa402885cf6b5f1b7563310"
+  },
+  {
+    "path": "request/native-comparison/native/occam-hello-O1/execution.json",
+    "bytes": 449,
+    "sha256": "93e248fea774f8e539e3bc60e0e4ca3735454fb086f97e2e37c9d89bd463fedc"
+  },
+  {
+    "path": "request/native-comparison/native/occam-hello-O1/main.o",
+    "bytes": 579,
+    "sha256": "6ad75a9599811665332daa285ead974c38b7e2e2e4fc082429baf06d1e449a77"
+  },
+  {
+    "path": "request/native-comparison/native/occam-hello-O1/main.ocm",
+    "bytes": 29,
+    "sha256": "df971afbad5dbe74116512ca201406a038dca3a1d2d27ee41b71eddac0a07be7"
+  },
+  {
+    "path": "request/native-comparison/native/occam-hello-O1/program.com",
+    "bytes": 15320,
+    "sha256": "63b40bcb23fe41018fb79b294b8df9a3c58b772afa5042e5cbd9895ab2f2c578"
+  },
+  {
+    "path": "request/native-comparison/native/pascal-hello-O0/compile.json",
+    "bytes": 280,
+    "sha256": "7207745623aa2d0c6b0fecf694e06b56b50bb733424d343a995005b1f54c12df"
+  },
+  {
+    "path": "request/native-comparison/native/pascal-hello-O0/execution.json",
+    "bytes": 498,
+    "sha256": "3835d921f3b2107b810fcb9cd78e1c8f86a7daf94d073e075622b1314d3b60c2"
+  },
+  {
+    "path": "request/native-comparison/native/pascal-hello-O0/main.o",
+    "bytes": 646,
+    "sha256": "2683e295eca8c92333749a023c1f8fcba4c66c66764d774816a1f04d83286284"
+  },
+  {
+    "path": "request/native-comparison/native/pascal-hello-O0/main.p",
+    "bytes": 67,
+    "sha256": "2f17aac4ec9b6accc50b45d8ef624fca34f715327da62647180df5c188c87b8e"
+  },
+  {
+    "path": "request/native-comparison/native/pascal-hello-O0/program.com",
+    "bytes": 4718,
+    "sha256": "33310e88fba63edbc08a31cd7348993d1544fef8ff9bafcd4fe2016805c8422f"
+  },
+  {
+    "path": "request/native-comparison/native/pascal-hello-O1/compile.json",
+    "bytes": 280,
+    "sha256": "f24f4a80563f5bce69a45ca6bbd492ce5f7e8afdbc5882f1d3c3a63ef2f1a2a0"
+  },
+  {
+    "path": "request/native-comparison/native/pascal-hello-O1/execution.json",
+    "bytes": 497,
+    "sha256": "0cb52aa4b6898846a9123fc07b2304a1fe650358ef9e91eaf205bd67365aba52"
+  },
+  {
+    "path": "request/native-comparison/native/pascal-hello-O1/main.o",
+    "bytes": 646,
+    "sha256": "2683e295eca8c92333749a023c1f8fcba4c66c66764d774816a1f04d83286284"
+  },
+  {
+    "path": "request/native-comparison/native/pascal-hello-O1/main.p",
+    "bytes": 67,
+    "sha256": "2f17aac4ec9b6accc50b45d8ef624fca34f715327da62647180df5c188c87b8e"
+  },
+  {
+    "path": "request/native-comparison/native/pascal-hello-O1/program.com",
+    "bytes": 4718,
+    "sha256": "33310e88fba63edbc08a31cd7348993d1544fef8ff9bafcd4fe2016805c8422f"
+  },
+  {
+    "path": "request/native-comparison/native/pascal-integers-O0/compile.json",
+    "bytes": 280,
+    "sha256": "5497b12815a94c969d11f7d481dba7745e3a68e50a9b25cb0735bac6df153f43"
+  },
+  {
+    "path": "request/native-comparison/native/pascal-integers-O0/execution.json",
+    "bytes": 528,
+    "sha256": "56878b7850c4bf572e260af7f5c687351ba4adc5bd914addf5713ab108fc56cd"
+  },
+  {
+    "path": "request/native-comparison/native/pascal-integers-O0/main.o",
+    "bytes": 1999,
+    "sha256": "b4ef0e681c087f7fcfedcd6951a7d336b292fb07c8ff9efea57fd0bf023275ef"
+  },
+  {
+    "path": "request/native-comparison/native/pascal-integers-O0/main.p",
+    "bytes": 515,
+    "sha256": "6ed983f2532734f9c45cb652e91cbbd02d80abf7ade5a15c9508c527a2c70f96"
+  },
+  {
+    "path": "request/native-comparison/native/pascal-integers-O0/program.com",
+    "bytes": 5509,
+    "sha256": "900943206d59cd705f9e049039b508b4ff67322903b1a6a68522208ceb38c02a"
+  },
+  {
+    "path": "request/native-comparison/native/pascal-integers-O1/compile.json",
+    "bytes": 280,
+    "sha256": "cbb108831735bc01d650de2978ae5922b7b0c05eb58bc5a96fc04e43fc99c650"
+  },
+  {
+    "path": "request/native-comparison/native/pascal-integers-O1/execution.json",
+    "bytes": 528,
+    "sha256": "db8cdda941b768b20c885e02519728eba50884e65f56a07035a8d4d5c7975b9c"
+  },
+  {
+    "path": "request/native-comparison/native/pascal-integers-O1/main.o",
+    "bytes": 1999,
+    "sha256": "b4ef0e681c087f7fcfedcd6951a7d336b292fb07c8ff9efea57fd0bf023275ef"
+  },
+  {
+    "path": "request/native-comparison/native/pascal-integers-O1/main.p",
+    "bytes": 515,
+    "sha256": "6ed983f2532734f9c45cb652e91cbbd02d80abf7ade5a15c9508c527a2c70f96"
+  },
+  {
+    "path": "request/native-comparison/native/pascal-integers-O1/program.com",
+    "bytes": 5509,
+    "sha256": "900943206d59cd705f9e049039b508b4ff67322903b1a6a68522208ceb38c02a"
+  },
+  {
+    "path": "request/native-comparison/native/pascal-sets-O0/compile.json",
+    "bytes": 282,
+    "sha256": "ed2fc8c70e6d028b94b8ad7944f8a029b217572075bdbb906fda30df601bc612"
+  },
+  {
+    "path": "request/native-comparison/native/pascal-sets-O0/execution.json",
+    "bytes": 508,
+    "sha256": "93ab648ce0211a102af1038d9d41785ea862b67355e6f7e1ab91257a3e718145"
+  },
+  {
+    "path": "request/native-comparison/native/pascal-sets-O0/main.o",
+    "bytes": 1388,
+    "sha256": "575283b1d6ef5f0864d9632f452770b1c9f243dd39d1b51aff7f6d735a8daab0"
+  },
+  {
+    "path": "request/native-comparison/native/pascal-sets-O0/main.pas",
+    "bytes": 357,
+    "sha256": "fb9e7fb07439e879f7bb0be8c16e01f09e3c74f48db7506bba67d2f4307d29de"
+  },
+  {
+    "path": "request/native-comparison/native/pascal-sets-O0/program.com",
+    "bytes": 5043,
+    "sha256": "d99d470a4344d17446271ecf9f96ced0991b3e67dd37a8750447c54bae05e980"
+  },
+  {
+    "path": "request/native-comparison/native/pascal-sets-O1/compile.json",
+    "bytes": 282,
+    "sha256": "78964be21e7f088735d2daac32e45996a2c5745206f0ae34d65413c026ae990c"
+  },
+  {
+    "path": "request/native-comparison/native/pascal-sets-O1/execution.json",
+    "bytes": 509,
+    "sha256": "124a5e75ceea5ddbfb7d400844db8e22cb6460f7b7013702029a8af7aec4bd99"
+  },
+  {
+    "path": "request/native-comparison/native/pascal-sets-O1/main.o",
+    "bytes": 1388,
+    "sha256": "575283b1d6ef5f0864d9632f452770b1c9f243dd39d1b51aff7f6d735a8daab0"
+  },
+  {
+    "path": "request/native-comparison/native/pascal-sets-O1/main.pas",
+    "bytes": 357,
+    "sha256": "fb9e7fb07439e879f7bb0be8c16e01f09e3c74f48db7506bba67d2f4307d29de"
+  },
+  {
+    "path": "request/native-comparison/native/pascal-sets-O1/program.com",
+    "bytes": 5043,
+    "sha256": "d99d470a4344d17446271ecf9f96ced0991b3e67dd37a8750447c54bae05e980"
+  },
+  {
+    "path": "request/native-comparison/native/source-path-O0/compile.json",
+    "bytes": 287,
+    "sha256": "acf699e89ecff9d9bfb2a1577384079b0b5db51033dd2609026d5a2f82a90f6d"
+  },
+  {
+    "path": "request/native-comparison/native/source-path-O0/execution.json",
+    "bytes": 580,
+    "sha256": "ca3d32a55fa15d529e598dcca445d5e646ccb567b17e857a710da9ce366a8908"
+  },
+  {
+    "path": "request/native-comparison/native/source-path-O0/main.o",
+    "bytes": 473,
+    "sha256": "5b1e24c940da04d1760e8dba5f53245b3fe4303f8a8c391dbd4499e3b77ce557"
+  },
+  {
+    "path": "request/native-comparison/native/source-path-O0/nested/identity.h",
+    "bytes": 50,
+    "sha256": "57673abcf3746c31155f7bc3e3d394fec2d963b146af09f2ce085ab0a1fe89cb"
+  },
+  {
+    "path": "request/native-comparison/native/source-path-O0/nested/main.c",
+    "bytes": 143,
+    "sha256": "630ecfae7f103bc587f05a4683a5deaba54f7ee6c4550d543e6314b0f86ae270"
+  },
+  {
+    "path": "request/native-comparison/native/source-path-O0/program.com",
+    "bytes": 9658,
+    "sha256": "20217af2c4ddab5e22f787d277f458307f75002ffc3f899774385e5152e5b7ca"
+  },
+  {
+    "path": "request/native-comparison/native/source-path-O1/compile.json",
+    "bytes": 287,
+    "sha256": "2490f7ad8672aac590c17cabbc440773e165733cfa9c93cc179b59b394864ea0"
+  },
+  {
+    "path": "request/native-comparison/native/source-path-O1/execution.json",
+    "bytes": 580,
+    "sha256": "844663bb268447f5596dce6ba87e6c8194cab140dab52e0f889490715950acbb"
+  },
+  {
+    "path": "request/native-comparison/native/source-path-O1/main.o",
+    "bytes": 473,
+    "sha256": "5b1e24c940da04d1760e8dba5f53245b3fe4303f8a8c391dbd4499e3b77ce557"
+  },
+  {
+    "path": "request/native-comparison/native/source-path-O1/nested/identity.h",
+    "bytes": 50,
+    "sha256": "57673abcf3746c31155f7bc3e3d394fec2d963b146af09f2ce085ab0a1fe89cb"
+  },
+  {
+    "path": "request/native-comparison/native/source-path-O1/nested/main.c",
+    "bytes": 143,
+    "sha256": "630ecfae7f103bc587f05a4683a5deaba54f7ee6c4550d543e6314b0f86ae270"
+  },
+  {
+    "path": "request/native-comparison/native/source-path-O1/program.com",
+    "bytes": 9658,
+    "sha256": "20217af2c4ddab5e22f787d277f458307f75002ffc3f899774385e5152e5b7ca"
+  },
+  {
+    "path": "request/native-comparison/node/basic-hello-O0.com",
+    "bytes": 21192,
+    "sha256": "f14eb527248b53a70eb57497382f114e7e845d2d914bc1dfebdd54393775f2f5"
+  },
+  {
+    "path": "request/native-comparison/node/basic-hello-O1.com",
+    "bytes": 21192,
+    "sha256": "f14eb527248b53a70eb57497382f114e7e845d2d914bc1dfebdd54393775f2f5"
+  },
+  {
+    "path": "request/native-comparison/node/basic-integers-O0.com",
+    "bytes": 21850,
+    "sha256": "36ae0ac7365fe8f76e6a9ad127d77e3001bcdf24f151408b3bafa0bd7792677f"
+  },
+  {
+    "path": "request/native-comparison/node/basic-integers-O1.com",
+    "bytes": 21850,
+    "sha256": "36ae0ac7365fe8f76e6a9ad127d77e3001bcdf24f151408b3bafa0bd7792677f"
+  },
+  {
+    "path": "request/native-comparison/node/basic-strings-O0.com",
+    "bytes": 21524,
+    "sha256": "f7d8069ba4d469df1ba9d0f272d444b5a81c85a8d69b295d1af67f06db1ef701"
+  },
+  {
+    "path": "request/native-comparison/node/basic-strings-O1.com",
+    "bytes": 21524,
+    "sha256": "f7d8069ba4d469df1ba9d0f272d444b5a81c85a8d69b295d1af67f06db1ef701"
+  },
+  {
+    "path": "request/native-comparison/node/basic-syntax-O0.com",
+    "bytes": 21574,
+    "sha256": "da406fcae831941fbf5916b0b999fef49523f22b6e4baaa17816da7b3d245fbb"
+  },
+  {
+    "path": "request/native-comparison/node/basic-syntax-O1.com",
+    "bytes": 21574,
+    "sha256": "da406fcae831941fbf5916b0b999fef49523f22b6e4baaa17816da7b3d245fbb"
+  },
+  {
+    "path": "request/native-comparison/node/changed-source-O0.com",
+    "bytes": 5621,
+    "sha256": "52c3cd4bd0a10eb47fa8c20c8a52599496dbc5fa651f8fb20c56e6df9b626e92"
+  },
+  {
+    "path": "request/native-comparison/node/fortran-hello-O0.com",
+    "bytes": 40296,
+    "sha256": "20f7e0ff55429720dd5a3ee58a4369b2f87758f91474331a0c88c4b8ba5849b9"
+  },
+  {
+    "path": "request/native-comparison/node/fortran-hello-O1.com",
+    "bytes": 40296,
+    "sha256": "20f7e0ff55429720dd5a3ee58a4369b2f87758f91474331a0c88c4b8ba5849b9"
+  },
+  {
+    "path": "request/native-comparison/node/fortran-integers-O0.com",
+    "bytes": 40906,
+    "sha256": "04769b52a6d292b3b89582435185f1bfd565a164e7fb2b0d9250f16b1df33eb6"
+  },
+  {
+    "path": "request/native-comparison/node/fortran-integers-O1.com",
+    "bytes": 40906,
+    "sha256": "04769b52a6d292b3b89582435185f1bfd565a164e7fb2b0d9250f16b1df33eb6"
+  },
+  {
+    "path": "request/native-comparison/node/hello-O0.com",
+    "bytes": 5617,
+    "sha256": "6f156a1570e33a6ae715a2561b5060543e970584ff6f02798a8816b0aa658a4d"
+  },
+  {
+    "path": "request/native-comparison/node/hello-O1.com",
+    "bytes": 5617,
+    "sha256": "6f156a1570e33a6ae715a2561b5060543e970584ff6f02798a8816b0aa658a4d"
+  },
+  {
+    "path": "request/native-comparison/node/integers-O0.com",
+    "bytes": 10263,
+    "sha256": "d8df95dc8e65df63f629e960a54c32e630b8dd3f73bcb7cee6230ee2a192e019"
+  },
+  {
+    "path": "request/native-comparison/node/integers-O1.com",
+    "bytes": 10263,
+    "sha256": "d8df95dc8e65df63f629e960a54c32e630b8dd3f73bcb7cee6230ee2a192e019"
+  },
+  {
+    "path": "request/native-comparison/node/modula2-hello-O0.com",
+    "bytes": 26192,
+    "sha256": "dad4d82570196c546f0717e6f67cbb564c28777e0fb08d84fbfe37bf25e44660"
+  },
+  {
+    "path": "request/native-comparison/node/modula2-hello-O1.com",
+    "bytes": 26192,
+    "sha256": "dad4d82570196c546f0717e6f67cbb564c28777e0fb08d84fbfe37bf25e44660"
+  },
+  {
+    "path": "request/native-comparison/node/modula2-integers-O0.com",
+    "bytes": 26576,
+    "sha256": "fc5cb8198fab77092928e62b2099d1b6602aa8fc2efdc64615da869592f17f1d"
+  },
+  {
+    "path": "request/native-comparison/node/modula2-integers-O1.com",
+    "bytes": 26576,
+    "sha256": "fc5cb8198fab77092928e62b2099d1b6602aa8fc2efdc64615da869592f17f1d"
+  },
+  {
+    "path": "request/native-comparison/node/modula2-multiple-O0.com",
+    "bytes": 26302,
+    "sha256": "95c3cb675c9004b05de03aa9c690166bf25edbdfea1fd21b27ceb37db29a2713"
+  },
+  {
+    "path": "request/native-comparison/node/modula2-multiple-O1.com",
+    "bytes": 26302,
+    "sha256": "95c3cb675c9004b05de03aa9c690166bf25edbdfea1fd21b27ceb37db29a2713"
+  },
+  {
+    "path": "request/native-comparison/node/multiple-O0.com",
+    "bytes": 9664,
+    "sha256": "2001264e1058f37a41793e9fa12eeb9b5c8c00d7ab15a2fa867e1fd39eb545fd"
+  },
+  {
+    "path": "request/native-comparison/node/multiple-O1.com",
+    "bytes": 9664,
+    "sha256": "2001264e1058f37a41793e9fa12eeb9b5c8c00d7ab15a2fa867e1fd39eb545fd"
+  },
+  {
+    "path": "request/native-comparison/node/occam-channels-O0.com",
+    "bytes": 22981,
+    "sha256": "0a648d10dde477d012c9b7b02f3d7b53b2dc714839774b3c553161e68b6e1e31"
+  },
+  {
+    "path": "request/native-comparison/node/occam-channels-O1.com",
+    "bytes": 22981,
+    "sha256": "0a648d10dde477d012c9b7b02f3d7b53b2dc714839774b3c553161e68b6e1e31"
+  },
+  {
+    "path": "request/native-comparison/node/occam-hello-O0.com",
+    "bytes": 15320,
+    "sha256": "63b40bcb23fe41018fb79b294b8df9a3c58b772afa5042e5cbd9895ab2f2c578"
+  },
+  {
+    "path": "request/native-comparison/node/occam-hello-O1.com",
+    "bytes": 15320,
+    "sha256": "63b40bcb23fe41018fb79b294b8df9a3c58b772afa5042e5cbd9895ab2f2c578"
+  },
+  {
+    "path": "request/native-comparison/node/pascal-hello-O0.com",
+    "bytes": 4718,
+    "sha256": "33310e88fba63edbc08a31cd7348993d1544fef8ff9bafcd4fe2016805c8422f"
+  },
+  {
+    "path": "request/native-comparison/node/pascal-hello-O1.com",
+    "bytes": 4718,
+    "sha256": "33310e88fba63edbc08a31cd7348993d1544fef8ff9bafcd4fe2016805c8422f"
+  },
+  {
+    "path": "request/native-comparison/node/pascal-integers-O0.com",
+    "bytes": 5509,
+    "sha256": "900943206d59cd705f9e049039b508b4ff67322903b1a6a68522208ceb38c02a"
+  },
+  {
+    "path": "request/native-comparison/node/pascal-integers-O1.com",
+    "bytes": 5509,
+    "sha256": "900943206d59cd705f9e049039b508b4ff67322903b1a6a68522208ceb38c02a"
+  },
+  {
+    "path": "request/native-comparison/node/pascal-sets-O0.com",
+    "bytes": 5043,
+    "sha256": "d99d470a4344d17446271ecf9f96ced0991b3e67dd37a8750447c54bae05e980"
+  },
+  {
+    "path": "request/native-comparison/node/pascal-sets-O1.com",
+    "bytes": 5043,
+    "sha256": "d99d470a4344d17446271ecf9f96ced0991b3e67dd37a8750447c54bae05e980"
+  },
+  {
+    "path": "request/native-comparison/node/source-path-O0.com",
+    "bytes": 9658,
+    "sha256": "20217af2c4ddab5e22f787d277f458307f75002ffc3f899774385e5152e5b7ca"
+  },
+  {
+    "path": "request/native-comparison/node/source-path-O1.com",
+    "bytes": 9658,
+    "sha256": "20217af2c4ddab5e22f787d277f458307f75002ffc3f899774385e5152e5b7ca"
+  },
+  {
+    "path": "request/native-comparison/qualification.json",
+    "bytes": 540611,
+    "sha256": "308a800e23c75b518c38b591692cd9e0aeb60cce5d3f3092cd32d9ac8a466c4e"
+  },
+  {
+    "path": "request/node-contract.json",
+    "bytes": 1163354,
+    "sha256": "1ebb31ed6aefa325a3c5c9e8d5d5a67544473e600a77541504fa6719d3e5bac2"
+  },
+  {
+    "path": "request/original-ack.mjs",
+    "bytes": 15163,
+    "sha256": "82b79a9003ae240133a9e15c16dbb803e134e1d0eeb87c8149265e9f13a4ac62"
+  },
+  {
+    "path": "source/.github/workflows/wasm.yml",
+    "bytes": 29620,
+    "sha256": "42310d5c359119c64f4483d72332ae62528e8f86a3168120c176e727d63fcd4f"
+  },
+  {
+    "path": "source/tests/wasm/contract.mjs",
+    "bytes": 20125,
+    "sha256": "5125f98b3bb23d83ea90ba10fc1939194ad041ef3a68df887d22463171bf3b41"
+  },
+  {
+    "path": "source/tests/wasm/offline-contract.mjs",
+    "bytes": 9607,
+    "sha256": "d3d2538fa92c652aa1feed2aca68344142cba13b9201862c7b0e8664517aaa01"
+  },
+  {
+    "path": "source/tests/wasm/requests.mjs",
+    "bytes": 5160,
+    "sha256": "037a89ec86413c3bf2e5681483b49aae22e2b5d99b6a005150a61a5b7d1287ef"
+  },
+  {
+    "path": "source/wasm/ack.mjs",
+    "bytes": 16361,
+    "sha256": "ef00a8e509eea949ff356b20d32bd0324df390045ae81c12eac50ba37450b7e3"
+  },
+  {
+    "path": "source/wasm/offline-worker.js",
+    "bytes": 10907,
+    "sha256": "3f64ca91050f0caeac4ccefbdce8dbb7313fcfeff02456589f61034188afdaf1"
+  }
+]
