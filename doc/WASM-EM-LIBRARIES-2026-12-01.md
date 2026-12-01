@@ -7,6 +7,13 @@ PR #93 at `35bbd33c`, and the saved request/offline repairs in PR #100 at
 [PR #105](https://github.com/CrispStrobe/ack/pull/105). The separate 8051 assembly
 and Pascal implementation lane is unchanged.
 
+Before the fresh build, main advanced to `ac29fdc5` through PRs #102 and #104.
+Their four disjoint paths are adopted without changing the incoming filesystem
+decoder or source-addressed Brickwright prerelease workflow. The target API
+gate passes 50 controls after this reconciliation. The publisher's four-language
+CP/M smoke establishes its narrow prerelease scope; it does not replace the
+full WASM/native or browser qualification gates below.
+
 ## Two concrete defects
 
 The ANSI C frontend stores the physical preprocessor input path in `source`,
