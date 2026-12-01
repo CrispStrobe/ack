@@ -5,5 +5,6 @@ typedef int pid_t;
 typedef int mode_t;
 typedef long suseconds_t;
 typedef long time_t;
+typedef unsigned long ino_t;
 
 #endif
