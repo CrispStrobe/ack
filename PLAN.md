@@ -20,8 +20,8 @@ Z80, constrained V7 files and all five 8051 destinations. Component
 receipts are preserved separately from the clean combined-package gate.
 [PR #68](https://github.com/CrispStrobe/ack/pull/68) continues PR #63 and reconciles
 current main through `719d5bde`, including merged PRs #77–#80. The merged
-macro converter has focused correctness repairs in progress; the original
-failure receipts remain preserved. PR #83's clearer documentation structure is
+macro converter is repaired: all 67 reference images and 27 independent
+controls pass, with the original failure receipts preserved. PR #83's clearer documentation structure is
 adapted to the current catalog. [PR #81 review](doc/PR81-PR83-REVIEW-2026-12-01.md)
 keeps its duplicate pipeline separate, while PR #82's changed 8051 floating ABI
 is tested in a private combined build before any incorporation. Source is

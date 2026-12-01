@@ -37,8 +37,10 @@ PR #77's `.dup` entry point remains an alias to the stronger byte-copy
 implementation, including zero-length and large copies. The [PR #79 review](PR79-REVIEW-2026-12-01.md)
 preserved three concrete macro defects before that PR was merged externally.
 Those quoted-parameter, literal-bracket and unterminated-block failures are
-being repaired with independent controls; its passing committed fixtures alone
-are not accepted as sufficient evidence.
+repaired. The exact merged converter passes 67 reference images but only 7 of
+27 independent controls; the repaired converter passes all 67 plus all 27,
+including 17 exact-byte positive and ten diagnostic/no-artifact negative cases.
+The existing native CI gate runs and retains this expanded qualification.
 
 The [PR #81/#83 review](PR81-PR83-REVIEW-2026-12-01.md) records exact heads,
 overlap, a builder-interface failure, four redundant Pascal-buffer comparisons

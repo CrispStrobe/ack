@@ -1,0 +1,72 @@
+{
+  "schemaVersion": 1,
+  "scope": "Merged PR79 macro correctness repair: full native assembler/linker output, not target CPU execution. Before and after use the same27 independent controls and67 retained ASEM-51 reference images.",
+  "receipts": {
+    "before": {
+      "path": "before.json.gz",
+      "uncompressedSha256": "87bdc06b249a744f34969dccb4ee637b03fb06c01c6677a84c4fe6a3c94df982",
+      "compressedSha256": "c08d3aa10247b32de068adc4a10c596a89759e5aa2d03cb62781c9259e75f7ff",
+      "sourceRevision": "719d5bdeb07d5cbae905175df97e417e548f340a",
+      "converterSha256": "5af3fe601b1bcafd3d4839280e7a0af77def66d00d147eacb48ec7fd61747365",
+      "status": "failed",
+      "summary": {
+        "referenceTotal": 67,
+        "referencePassed": 67,
+        "macroTotal": 27,
+        "macroPassed": 7
+      }
+    },
+    "after": {
+      "path": "after.json.gz",
+      "uncompressedSha256": "1a0d69df176c6b39b6d710fd5565007d52113b6b58ffcd286fb388c0f3a40449",
+      "compressedSha256": "2bba8517a78a3ea54c267348f289c1356b03d15a6e79120e4084ca31c4c6ecf8",
+      "sourceRevision": "733da7c49134f29eb35e29615fac1506e0aadbca",
+      "converterSha256": "2fdc5a05e4d328f9e0accb66f4d6d3356237c263c0301293cab5390a2387ce40",
+      "status": "passed",
+      "summary": {
+        "referenceTotal": 67,
+        "referencePassed": 67,
+        "macroTotal": 27,
+        "macroPassed": 27
+      }
+    }
+  },
+  "sources": {
+    "scripts/asm51toack.py": "2fdc5a05e4d328f9e0accb66f4d6d3356237c263c0301293cab5390a2387ce40",
+    "scripts/test-asm51toack.py": "17f58309bfb17f5fb9314186fc407ed006fd63b07e5ce875da1ff4f81d6a2021",
+    "tests/asm51-macros/cases.json": "4e15ddd6f315ebca3814c1641ccb101765790e125112a45a17dd4ccb700f0c72",
+    "tests/asm51-macros/data-counters.a51": "e3cdcc845d614fd57aad0fa78504162eb78209f6c9232f042559a4a2156a618a",
+    "tests/asm51-macros/doubled-quotes.a51": "2269da8e708a387e5bb61023b4f2d2c4028f0ec195430304add2085be888cbdc",
+    "tests/asm51-macros/empty-arguments.a51": "119ba885b39ccd1d1ae4cc3cdb350722b909330f82e76c7814cad51adddcc78f",
+    "tests/asm51-macros/empty-irp-list.a51": "16285b64de4cef0be9d2b9e7f5568225ede7858eda47235f472c9380a831d9c8",
+    "tests/asm51-macros/excess-arguments.a51": "aee7521e1619a87f50817d960d125a1c53e688aa6e3c7a3b12ae957bf4c48fde",
+    "tests/asm51-macros/excess-empty-argument.a51": "5933f3a309084bff76e9fa3ce63b42b07312a38b73ab8f6911373c4f0ee727d0",
+    "tests/asm51-macros/exitm-conditional.a51": "fa4e972cdc9828d2ae933b59cf007d7fc49674a2d0353e115f32f7173790f7ab",
+    "tests/asm51-macros/explicit-quoted-substitution.a51": "8a7195d97f2b72b9e66e75bb15edd241bbcd3c2c71b057841f5ff9266f21257a",
+    "tests/asm51-macros/literal-argument.a51": "4fc5d278da37417933b69f45c3ab4f0103b22c0c79c10ada131322e7b08b1ada",
+    "tests/asm51-macros/literal-semicolon.a51": "2b16fd6810fd34961fa37e289214c547d4e9742773001de8b56e06e2d421ad37",
+    "tests/asm51-macros/local-comment.a51": "9754091a29b8854ea64a5078f153ed23b37d863a1637650bee976c5018dd850d",
+    "tests/asm51-macros/loop-blocks.a51": "0f890734952ce6e24f399d0d1d1fe7c809d7527453754cab2e8579a98e363e1b",
+    "tests/asm51-macros/nested-irp-literal.a51": "090e4418d447a2643bd649075fec8f53a52f759772026b452efbe2fc72ab8035",
+    "tests/asm51-macros/nested-literal-argument.a51": "afb03e49799a9e9c12c9b02ff8e6df7a75d7aaabe9a9056eec9c9119b76f80c5",
+    "tests/asm51-macros/nested-macro-ampersand.a51": "c0a255b547181b06828c624b6c6d29fcd8247feb2ff2ca8bf5beba8fbda39b3f",
+    "tests/asm51-macros/one-ampersand-per-expansion.a51": "46b53e2f765149da354fb3eae861b1516b56b9d977e3ee36c2e2d2a5dec77cff",
+    "tests/asm51-macros/quoted-brackets-and-comma.a51": "1b863eaf9c108f3ad6f19d8247c3088819a623b68d56c50c6ffb51363a0f91f9",
+    "tests/asm51-macros/quoted-parameter.a51": "c47980bbf9ac361d586c9ee8fc8d341d0b2f51a4d21fb655610dee0a5267b97c",
+    "tests/asm51-macros/quoted-symbol-boundary.a51": "db8a858f3ae49a48fce69ce0f7f5e8bbe5c9a5613b9b1504d83d149279913306",
+    "tests/asm51-macros/unclosed-literal.a51": "a388d2447362b8161f06db9753362215b5241088e50c81213fe24408e57442fd",
+    "tests/asm51-macros/unclosed-quoted-argument.a51": "1a3ed833cbcad0254abdeceb34cb50879432351fa74956b27e807cf962832492",
+    "tests/asm51-macros/unmatched-literal-end.a51": "2e8c774ee75229315b5e9b3dc122001233b35f851bb0b211a5de2fcb94f9424c",
+    "tests/asm51-macros/unterminated-irp.a51": "11b3521c83cb6093cb854bafa2aa0d665855176710c761aca67b29095bfa9b87",
+    "tests/asm51-macros/unterminated-irpc.a51": "3a39f604e7120fafdd46c92e349f161f056583d14662b0b63cb2ac0870c93cb3",
+    "tests/asm51-macros/unterminated-macro.a51": "66a85359c35265869e3e819a8c5cda15b78c437779f604630d94630f03c1e753",
+    "tests/asm51-macros/unterminated-nested-block.a51": "93f7c21f70c67c7cdf5885584a42601db60064d36c5bcbcf61241a107a106dd9",
+    "tests/asm51-macros/unterminated-rept.a51": "fa90f3e6782f64f30c1ebe52e673b70de3c0ae5175d3dd63435c90b640ab40b5"
+  },
+  "partDefinitionSha256": "5ba68f678a37eb687daea3598dcf9e528d8b0db546153ffb5ca308dea4fa0d7c",
+  "matchedInputs": {
+    "nativeToolsIdentical": true,
+    "independentSourcesIdentical": true,
+    "referenceImagesIdentical": true
+  }
+}

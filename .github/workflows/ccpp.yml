@@ -256,7 +256,14 @@ jobs:
         python3 scripts/i51-clobbers.py --check mach/i51/libem/CLOBBERS mach/i51/libem/i51.h mach/i51/libem/*.s
         python3 scripts/i51-fuzz.py --staging .obj/staging --emvm .obj/util/emvm/+emvm/emvm --emu8051-run .obj/emu8051-run --count 40 --seed 1
     - name: Intel ASM51 sources through scripts/asm51toack.py (M5.1)
-      run: python3 scripts/test-asm51toack.py --staging .obj/staging
+      run: python3 scripts/test-asm51toack.py --staging .obj/staging --json .obj/asm51-macros.json
+    - name: Preserve ASM51 reference and independent macro controls
+      if: always()
+      uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+      with:
+        name: ack-asm51-macros-${{ github.sha }}
+        path: .obj/asm51-macros.json
+        if-no-files-found: warn
     - name: i51 debug artifacts (listing and address map)
       run: |
         python3 scripts/test-i51-debuginfo.py --staging .obj/staging --emu8051-run .obj/emu8051-run --plat stc12
