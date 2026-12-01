@@ -16,15 +16,46 @@
  * Numbers are rendered in buf: room for %f of the largest long double
  * (its digits, a sign, the point) with MAXPREC digits after the point.
  * Floating precision is limited to MAXPREC. Integer precision zeroes are
- * streamed separately, so their count does not increase this buffer.
+ * streamed separately, so their count does not increase this buffer:
+ * without floats the longest item is %b of the widest integer (a digit
+ * per bit) after a sign, or "0x"/the octal '0' and a digit per 3 bits.
  */
 #define MAXPREC 128
 #if ACKCONF_WANT_STDIO_FLOAT
 #include <float.h>
 #define BUFSIZE (LDBL_MAX_10_EXP + 4 + MAXPREC)
+#elif _EM_LLSIZE == 8
+#define BUFSIZE (64 + 2)
 #else
-#define BUFSIZE (MAXPREC + 8)
+#define BUFSIZE (8 * _EM_LSIZE + 2)
 #endif
+
+/* Without float conversions and long long, the formatter at the end of
+ * this file is used: the same output from less code and stack. */
+#define LEAN (!ACKCONF_WANT_STDIO_FLOAT && _EM_LLSIZE != 8)
+
+int (*_doprnt_put)(int c);
+
+/* n times c, and n characters from s; nonzero if output failed. */
+static int
+put_n(int c, int n)
+{
+	while (--n >= 0)
+		if (_doprnt_put(c))
+			return 1;
+	return 0;
+}
+
+static int
+put_s(const char* s, int n)
+{
+	while (--n >= 0)
+		if (_doprnt_put(*s++))
+			return 1;
+	return 0;
+}
+
+#if !LEAN
 
 /* gnum() is used to get the width and precision fields of a format. */
 static const char*
@@ -59,8 +90,6 @@ gnum(const char* f, int* ip, va_list* app)
 #define set_pointer(flags) /* compilation might continue */
 #endif
 
-int (*_doprnt_put)(int c);
-
 #define PUTC(c)                  \
 	do                           \
 	{                            \
@@ -68,41 +97,62 @@ int (*_doprnt_put)(int c);
 		    return -1;           \
 	} while (0)
 
+/* The base of an integer conversion. */
+#define BASE(c) ((c) == 'o' ? 8 : (c) == 'b' ? 2 \
+	: ((c) == 'x' || (c) == 'X' || (c) == 'p') ? 16 : 10)
+
+/* What precedes the digits of a nonzero value: "0x"/"0X" (alternate form
+ * of x and X, and always p) or the alternate octal '0'. The digits of a
+ * nonzero value never start with '0', so that '0' is always needed.
+ * Returns the new end of the buffer. */
+static char*
+o_prefix(int flags, char* s, char c)
+{
+	if (((flags & FL_ALT) && (c == 'x' || c == 'X')) || c == 'p')
+	{
+		*s++ = '0';
+		*s++ = (c == 'X' ? 'X' : 'x');
+	}
+	else if ((flags & FL_ALT) && c == 'o')
+		*s++ = '0';
+	return s;
+}
+
+/* Upper case for %X: the digits a..f (and nothing else in s..e is a
+ * lower-case letter). */
+static void
+o_upper(char* s, char* e)
+{
+	for (; s != e; s++)
+		if (*s >= 'a')
+			*s -= 'a' - 'A';
+}
+
 /* print an ordinal number */
 static char*
 o_print(va_list* ap, int flags, char* s, char c, int precision, int is_signed)
 {
-	long signed_val;
-	unsigned long unsigned_val;
-	char* old_s = s;
-	int base;
+	unsigned long val;
+	char* start;
 
 #if _EM_LLSIZE == 8
 	if (flags & FL_LONGLONG)
 	{
 		unsigned long long ull;
-		long long sll;
-		char* start;
 
+		ull = va_arg(*ap, unsigned long long);
 		if (is_signed)
 		{
-			sll = va_arg(*ap, long long);
-			if (sll < 0)
+			if ((long long)ull < 0)
 			{
 				*s++ = '-';
-				ull = -(unsigned long long)sll;
+				ull = -ull;
 			}
-			else
-			{
-				if (flags & FL_SIGN)
-					*s++ = '+';
-				else if (flags & FL_SPACE)
-					*s++ = ' ';
-				ull = (unsigned long long)sll;
-			}
+			else if (flags & FL_SIGN)
+				*s++ = '+';
+			else if (flags & FL_SPACE)
+				*s++ = ' ';
 		}
-		else
-			ull = va_arg(*ap, unsigned long long);
 
 		if (!ull)
 		{
@@ -113,103 +163,46 @@ o_print(va_list* ap, int flags, char* s, char c, int precision, int is_signed)
 				return s;
 			}
 		}
-		else if (((flags & FL_ALT) && (c == 'x' || c == 'X')) || c == 'p')
-		{
-			*s++ = '0';
-			*s++ = (c == 'X' ? 'X' : 'x');
-		}
-
-		switch (c)
-		{
-			case 'b':
-				base = 2;
-				break;
-			case 'o':
-				base = 8;
-				break;
-			case 'd':
-			case 'i':
-			case 'u':
-				base = 10;
-				break;
-			case 'x':
-			case 'X':
-			case 'p':
-				base = 16;
-				break;
-		}
+		else
+			s = o_prefix(flags, s, c);
 
 		start = s;
-		s = _ll_compute(ull, base, s, precision);
-		/* Octal's alternate form ensures a leading zero, including that
-		 * supplied by the precision; it is not an independent prefix. */
-		if ((flags & FL_ALT) && c == 'o' && *start != '0')
-		{
-			memmove(start + 1, start, s - start);
-			*start = '0';
-			s++;
-		}
+		s = _ll_compute(ull, BASE(c), s, precision);
 		if (c == 'X')
-			while (start != s)
-			{
-				*start = toupper(*start);
-				start++;
-			}
+			o_upper(start, s);
 		return s;
 	}
 #endif
 
-	switch (flags & (FL_SHORT | FL_LONG))
+	/* Fetch any size as an unsigned long; a signed value sign-extended,
+	 * so that it is negative as a long when it was negative. Both h and
+	 * l (%hp, as set_pointer() makes it) mean an int. */
+	if ((flags & (FL_SHORT | FL_LONG)) == FL_LONG)
+		val = va_arg(*ap, unsigned long);
+	else
 	{
-		case FL_SHORT:
-			if (is_signed)
-			{
-				signed_val = (short)va_arg(*ap, int);
-			}
-			else
-			{
-				unsigned_val = (unsigned short)va_arg(*ap, unsigned);
-			}
-			break;
-		case FL_LONG:
-			if (is_signed)
-			{
-				signed_val = va_arg(*ap, long);
-			}
-			else
-			{
-				unsigned_val = va_arg(*ap, unsigned long);
-			}
-			break;
-		default:
-			if (is_signed)
-			{
-				signed_val = va_arg(*ap, int);
-			}
-			else
-			{
-				unsigned_val = va_arg(*ap, unsigned int);
-			}
-			break;
+		val = va_arg(*ap, unsigned int);
+		if (is_signed)
+			val = (long)(int)val;
+#if _EM_SSIZE < _EM_WSIZE
+		if ((flags & (FL_SHORT | FL_LONG)) == FL_SHORT)
+			val = is_signed ? (long)(short)val : (unsigned short)val;
+#endif
 	}
 
 	if (is_signed)
 	{
-		if (signed_val < 0)
+		if ((long)val < 0)
 		{
 			*s++ = '-';
-			unsigned_val = -(unsigned long)signed_val;
+			val = -val;
 		}
-		else
-		{
-			if (flags & FL_SIGN)
-				*s++ = '+';
-			else if (flags & FL_SPACE)
-				*s++ = ' ';
-			unsigned_val = signed_val;
-		}
+		else if (flags & FL_SIGN)
+			*s++ = '+';
+		else if (flags & FL_SPACE)
+			*s++ = ' ';
 	}
-	if (!unsigned_val)
+	if (!val)
 	{
 		if (!precision)
 		{
@@ -218,48 +211,13 @@ o_print(va_list* ap, int flags, char* s, char c, int precision, int is_signed)
 			return s;
 		}
 	}
-	else if (((flags & FL_ALT) && (c == 'x' || c == 'X'))
-	    || c == 'p')
-	{
-		*s++ = '0';
-		*s++ = (c == 'X' ? 'X' : 'x');
-	}
+	else
+		s = o_prefix(flags, s, c);
 
-	switch (c)
-	{
-		case 'b':
-			base = 2;
-			break;
-		case 'o':
-			base = 8;
-			break;
-		case 'd':
-		case 'i':
-		case 'u':
-			base = 10;
-			break;
-		case 'x':
-		case 'X':
-		case 'p':
-			base = 16;
-			break;
-	}
-
-	s = _i_compute(unsigned_val, base, s, precision);
-	if ((flags & FL_ALT) && c == 'o' && *old_s != '0')
-	{
-		memmove(old_s + 1, old_s, s - old_s);
-		*old_s = '0';
-		s++;
-	}
-
+	start = s;
+	s = _i_compute(val, BASE(c), s, precision);
 	if (c == 'X')
-		while (old_s != s)
-		{
-			*old_s = toupper(*old_s);
-			old_s++;
-		}
-
+		o_upper(start, s);
 	return s;
 }
 
@@ -270,7 +228,6 @@ int _vfprintf(const char* fmt, va_list ap)
 	int i, c, width, precision, zfill, flags, between_fill;
 	int integer, prefix, precision_zeroes, field_length;
 	int nrchars = 0;
-	const char* oldfmt;
 	char *s1;
 	static char buf[BUFSIZE]; /* used to store rendered numbers */
 
@@ -315,27 +272,21 @@ int _vfprintf(const char* fmt, va_list ap)
 			fmt++;
 		} while (!(flags & FL_NOMORE));
 
-		oldfmt = fmt;
+		/* gnum() gives 0 for an absent width; only '*' gives a negative
+		 * one, which means '-' and its absolute value. */
 		fmt = gnum(fmt, &width, &ap);
-		if (fmt != oldfmt)
-			flags |= FL_WIDTHSPEC;
-
 		if (*fmt == '.')
 		{
-			fmt++;
-			oldfmt = fmt;
-			fmt = gnum(fmt, &precision, &ap);
+			fmt = gnum(fmt + 1, &precision, &ap);
 			if (precision >= 0)
 				flags |= FL_PRECSPEC;
 		}
 
-		if ((flags & FL_WIDTHSPEC) && width < 0)
+		if (width < 0)
 		{
 			width = -width;
 			flags |= FL_LJUST;
 		}
-		if (!(flags & FL_WIDTHSPEC))
-			width = 0;
 
 		if (flags & FL_SIGN)
 			flags &= ~FL_SPACE;
@@ -387,15 +338,21 @@ int _vfprintf(const char* fmt, va_list ap)
 				nrchars++;
 				continue;
 			case 'n':
+#if _EM_SSIZE < _EM_WSIZE
 				if (flags & FL_SHORT)
 					*va_arg(ap, short*) = (short)nrchars;
-#if _EM_LLSIZE == 8
-				else if (flags & FL_LONGLONG)
-					*va_arg(ap, long long*) = (long long)nrchars;
+				else
 #endif
-				else if (flags & FL_LONG)
+#if _EM_LLSIZE == 8
+				if (flags & FL_LONGLONG)
+					*va_arg(ap, long long*) = (long long)nrchars;
+				else
+#endif
+#if _EM_LSIZE > _EM_WSIZE
+				if (flags & FL_LONG)
 					*va_arg(ap, long*) = (long)nrchars;
 				else
+#endif
 					*va_arg(ap, int*) = (int)nrchars;
 				continue;
 			case 's':
@@ -494,46 +451,299 @@ int _vfprintf(const char* fmt, va_list ap)
 		 */
 		between_fill = (flags & FL_ZEROFILL) && prefix;
 
-		if ((i = width - field_length) > 0)
-			if (!(flags & FL_LJUST))
-			{ /* right justify */
-				nrchars += i;
-				if (between_fill)
-				{
-					j -= prefix;
-					nrchars += prefix;
-					while (prefix--)
-						PUTC(*s1++);
-					prefix = 0;
-				}
-				do
-				{
-					PUTC(zfill);
-				} while (--i);
-			}
-
-		if (precision_zeroes)
+		/* Right-justified: the fill first, but zeroes after a sign or
+		 * 0x; then the precision's zeroes, the rest, and spaces after
+		 * a left-justified field. */
+		if ((i = width - field_length) < 0)
+			i = 0;
+		nrchars += field_length + i;
+		if (!(flags & FL_LJUST) && !between_fill)
 		{
-			j -= prefix;
-			nrchars += prefix + precision_zeroes;
-			while (prefix--)
-				PUTC(*s1++);
-			while (precision_zeroes--)
-				PUTC('0');
+			if (put_n(zfill, i))
+				return -1;
+			i = 0;
 		}
-
-		nrchars += j;
-		while (--j >= 0)
+		if (put_s(s1, prefix))
+			return -1;
+		if (!(flags & FL_LJUST))
 		{
-			PUTC(*s1++);
+			if (put_n(zfill, i))
+				return -1;
+			i = 0;
 		}
-
-		if (i > 0)
-			nrchars += i;
-		while (--i >= 0)
-			PUTC(zfill);
+		if (put_n('0', precision_zeroes) || put_s(s1 + prefix, j - prefix)
+		    || put_n(' ', i))
+			return -1;
 	}
 	return nrchars;
 }
+
+#else /* LEAN */
+
+/*
+ * The integer-only formatter, for small code and a small stack (the i51
+ * platforms): one procedure whose locals have no address taken, so that
+ * a code generator can keep them in registers; if-chains instead of
+ * switches, whose case tables are data; digits made by a loop, not by
+ * recursion. Its output is that of the formatter above.
+ */
+
+static int num; /* gnum()'s result */
+
+/* A decimal number at f: its value in num; returns the end. */
+static const char*
+gnum(const char* f)
+{
+	int c;
+
+	num = 0;
+	while ((c = *f - '0') >= 0 && c <= 9)
+	{
+		num = num * 10 + c;
+		f++;
+	}
+	return f;
+}
+
+int _vfprintf(const char* fmt, va_list ap)
+{
+	/* An item is buf[0..prefix) (a sign or 0x), precision zeroes, then
+	 * s[0..j): digits made backwards from the end of buf, or a string. */
+	static char buf[BUFSIZE];
+	char* s;
+	int c, flags, width, precision, prefix, j;
+	int nrchars = 0;
+	unsigned long val;
+
+	while ((c = *fmt++) != 0)
+	{
+		if (c != '%')
+		{
+		literal:
+			if (_doprnt_put(c))
+				return -1;
+			nrchars++;
+			continue;
+		}
+
+		flags = 0;
+		for (;;)
+		{
+			c = *fmt;
+			if (c == '-')
+				flags |= FL_LJUST;
+			else if (c == '+')
+				flags |= FL_SIGN;
+			else if (c == ' ')
+				flags |= FL_SPACE;
+			else if (c == '#')
+				flags |= FL_ALT;
+			else if (c == '0')
+				flags |= FL_ZEROFILL;
+			else
+				break;
+			fmt++;
+		}
+
+		/* A negative width from '*' means '-'; a negative precision,
+		 * none (-1). */
+		if (*fmt == '*')
+		{
+			fmt++;
+			width = va_arg(ap, int);
+			if (width < 0)
+			{
+				width = -width;
+				flags |= FL_LJUST;
+			}
+		}
+		else
+		{
+			fmt = gnum(fmt);
+			width = num;
+		}
+		precision = -1;
+		if (*fmt == '.')
+		{
+			if (*++fmt == '*')
+			{
+				fmt++;
+				precision = va_arg(ap, int);
+				if (precision < 0)
+					precision = -1;
+			}
+			else
+			{
+				fmt = gnum(fmt);
+				precision = num;
+			}
+		}
+		if (flags & FL_LJUST)
+			flags &= ~FL_ZEROFILL;
+
+		c = *fmt;
+		if (c == 'h')
+			flags |= FL_SHORT;
+		else if (c == 'l')
+			flags |= FL_LONG;
+		if (c == 'h' || c == 'l' || c == 'L')
+			fmt++;
+
+		prefix = 0;
+		s = buf + BUFSIZE;
+		c = *fmt++;
+		if (c == 's')
+		{
+			s = va_arg(ap, char*);
+			if (s == NULL)
+				s = "(null)";
+			for (j = 0; s[j] && j != precision; j++)
+				;
+			precision = 0;
+		}
+		else if (c == 'c')
+		{
+			*--s = va_arg(ap, int);
+			j = 1;
+			precision = 0;
+		}
+		else if (c == 'n')
+		{
+#if _EM_SSIZE < _EM_WSIZE
+			if (flags & FL_SHORT)
+				*va_arg(ap, short*) = nrchars;
+			else
+#endif
+#if _EM_LSIZE > _EM_WSIZE
+			if (flags & FL_LONG)
+				*va_arg(ap, long*) = nrchars;
+			else
+#endif
+				*va_arg(ap, int*) = nrchars;
+			continue;
+		}
+		else if (c == 'd' || c == 'i' || c == 'u' || c == 'o' || c == 'x'
+		    || c == 'X' || c == 'p' || c == 'b')
+		{
+			if (c == 'i')
+				c = 'd';
+			/* A precision turns zero fill off, except for %p. */
+			if (precision < 0)
+				precision = 1;
+			else if (c != 'p')
+				flags &= ~FL_ZEROFILL;
+#if _EM_PSIZE != _EM_WSIZE
+			/* a pointer is a long (set_pointer above); %hp an int */
+			if (c == 'p')
+			{
+				if (flags & FL_SHORT)
+					flags &= ~FL_SHORT;
+				else
+					flags |= FL_LONG;
+			}
+#endif
+			/* a signed value is sign-extended: negative as a long */
+			if (flags & FL_LONG)
+				val = va_arg(ap, unsigned long);
+			else if (c == 'd')
+				val = va_arg(ap, int);
+			else
+				val = va_arg(ap, unsigned int);
+#if _EM_SSIZE < _EM_WSIZE
+			if (flags & FL_SHORT)
+			{
+				if (c == 'd')
+					val = (short)val;
+				else
+					val = (unsigned short)val;
+			}
+#endif
+
+			j = 10;
+			if (c == 'd')
+			{
+				if ((long)val < 0)
+				{
+					buf[prefix++] = '-';
+					val = -val;
+				}
+				else if (flags & FL_SIGN)
+					buf[prefix++] = '+';
+				else if (flags & FL_SPACE)
+					buf[prefix++] = ' ';
+			}
+			else if (c == 'o')
+				j = 8;
+			else if (c == 'b')
+				j = 2;
+			else if (c != 'u')
+			{
+				j = 16;
+				if (val && (c == 'p' || (flags & FL_ALT)))
+				{
+					buf[0] = '0';
+					buf[1] = c;
+					if (c == 'p')
+						buf[1] = 'x';
+					prefix = 2;
+				}
+			}
+
+			/* No digits for 0 with precision 0 */
+			if (val || precision)
+				do
+				{
+					*--s = val % j + '0';
+					if (*s > '9')
+					{
+						*s += 'a' - '9' - 1;
+						if (c == 'X')
+							*s -= 'a' - 'A';
+					}
+					val /= j;
+				} while (val);
+			/* The alternate octal form starts with a 0 digit. */
+			if ((flags & FL_ALT) && c == 'o'
+			    && (s == buf + BUFSIZE || *s != '0'))
+				*--s = '0';
+
+			j = buf + BUFSIZE - s;
+			precision -= j;
+			if (precision < 0)
+				precision = 0;
+			if (precision > INT_MAX - j - prefix)
+				return -1;
+		}
+		else
+		{
+			if (c == 0) /* '%' ends the format */
+				break;
+			goto literal;
+		}
+
+		/* Now width - the item is the fill: spaces before it, zeroes
+		 * after its sign or 0x, or spaces after it (left-justified). */
+		c = prefix + precision + j;
+		width = width > c ? width - c : 0;
+		nrchars += c + width;
+		if (flags & FL_ZEROFILL)
+		{
+			precision += width;
+			width = 0;
+		}
+		if (!(flags & FL_LJUST))
+		{
+			if (put_n(' ', width))
+				return -1;
+			width = 0;
+		}
+		if (put_s(buf, prefix) || put_n('0', precision) || put_s(s, j)
+		    || put_n(' ', width))
+			return -1;
+	}
+	return nrchars;
+}
+
+#endif /* LEAN */
 
 #endif

@@ -7,8 +7,10 @@
  * console is UART0 at 9600 baud from an 11.0592 MHz crystal (timer 1,
  * mode 2), the same as the STC bootloader's default wiring. When the
  * program ends, one status byte follows its output on the UART:
- * the exit status, 0xED if the image's data does not fit EM_MEMSIZE, or
- * 0xEE after a trap or other VM failure. Then the CPU enters
+ * the exit status, 0xED if the image's data does not fit EM_MEMSIZE or
+ * the stack later runs into the heap (out of memory either way, as the
+ * i51 platforms report it), or 0xEE after a trap or other VM failure.
+ * Then the CPU enters
  * emvm_halt(), an idle loop: simulators stop at a breakpoint on it. */
 
 #include <8051.h>
@@ -56,7 +58,7 @@ void main(void)
 	if (status >= 0 && status < 256)
 		em_putc((uint8_t)status);
 	else
-		em_putc(status == EMVM_ENOMEM ? 0xED : 0xEE);
+		em_putc(status == EMVM_ENOMEM || status == EMVM_ESTACK ? 0xED : 0xEE);
 	while (!TI)
 		;
 	emvm_halt();

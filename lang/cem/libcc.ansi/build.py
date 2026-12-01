@@ -29,8 +29,13 @@ simplerule(
 
 
 for plat in PLATS:
+    # The i51 platforms start C in assembly (head_i51.s): head_ac.e's EM
+    # copies main's arguments and costs about 100 bytes of code there.
     crt = ackcfile(
-        name=f"crt_{plat}", srcs=["./head_ac.e"], plat=plat, deps=["h"]
+        name=f"crt_{plat}",
+        srcs=["./head_i51.s" if plat in I51_PLATS else "./head_ac.e"],
+        plat=plat,
+        deps=["h"],
     )
 
     libc = ackclibrary(
@@ -87,6 +92,7 @@ for plat in PLATS:
             "./core/printf/snprintf.c",
             "./core/printf/sprintf.c",
             "./core/printf/vfprintf.c",
+            "./core/printf/vfputc.c",
             "./core/printf/vprintf.c",
             "./core/printf/vsnprintf.c",
             "./core/printf/vsprintf.c",
@@ -205,6 +211,9 @@ for plat in PLATS:
             "./sys/stdio/ftell.c",
             "./sys/stdio/setbuf.c",
             "./sys/stdio/setvbuf.c",
+            "./sys/stdio/stderr.c",
+            "./sys/stdio/stdin.c",
+            "./sys/stdio/stdout.c",
             "./sys/stdio/tmpfile.c",
             "./sys/stdio/tmpnam.c",
             "./sys/stdio/ungetc.c",
@@ -232,6 +241,7 @@ for plat in PLATS:
                     "./core/printf/snprintf.c",
                     "./core/printf/sprintf.c",
                     "./core/printf/vfprintf.c",
+                    "./core/printf/vfputc.c",
                     "./core/printf/vprintf.c",
                     "./core/printf/vsnprintf.c",
                     "./core/printf/vsprintf.c",

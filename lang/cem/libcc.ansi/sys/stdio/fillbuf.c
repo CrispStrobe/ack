@@ -9,6 +9,42 @@
 
 #if ACKCONF_WANT_STDIO && ACKCONF_WANT_EMULATED_FILE
 
+#if !ACKCONF_WANT_STDIO_BUFFERING
+
+/* One read() per character, into a byte per descriptor (which ungetc
+ * can give back). No output is buffered, so none needs flushing first. */
+int __fillbuf(FILE* stream)
+{
+	static unsigned char ch[FOPEN_MAX];
+	int fd = fileno(stream);
+
+	stream->_count = 0;
+	if (fd < 0 || fd >= FOPEN_MAX || io_testflag(stream, _IOEOF))
+		return EOF;
+	if (!io_testflag(stream, _IOREAD) || io_testflag(stream, _IOWRITING))
+	{
+		stream->_flags |= _IOERR;
+		return EOF;
+	}
+	stream->_flags |= _IOREADING;
+	stream->_buf = stream->_ptr = &ch[fd];
+	stream->_bufsiz = 1;
+	switch (read(fd, (char*)&ch[fd], 1))
+	{
+		case 1:
+			stream->_ptr++;
+			return ch[fd];
+		case 0:
+			stream->_flags |= _IOEOF;
+			return EOF;
+		default:
+			stream->_flags |= _IOERR;
+			return EOF;
+	}
+}
+
+#else
+
 int __fillbuf(FILE* stream)
 {
 	static unsigned char ch[FOPEN_MAX];
@@ -78,5 +114,7 @@ int __fillbuf(FILE* stream)
 
 	return *stream->_ptr++;
 }
+
+#endif
 
 #endif

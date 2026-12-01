@@ -80,4 +80,13 @@
 #define ACKCONF_WANT_EMULATED_FILE 1
 #endif
 
+#ifndef ACKCONF_WANT_STDIO_BUFFERING
+/* 1: streams get a malloc'd buffer on first use and are flushed at exit.
+ * 0, for platforms whose streams are a console: every stream is
+ * unbuffered (one write() or read() per character), putc and getc are
+ * calls, setvbuf can only select _IONBF, and stdio needs neither malloc
+ * nor work at exit. */
+#define ACKCONF_WANT_STDIO_BUFFERING 1
+#endif
+
 #endif

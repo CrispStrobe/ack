@@ -1,6 +1,8 @@
 #ifndef DOPRNT_H
 #define DOPRNT_H
 
+#include <stdio.h>
+
 #define	FL_LJUST	0x0001		/* left-justify field */
 #define	FL_SIGN		0x0002		/* sign in signed conversions */
 #define	FL_SPACE	0x0004		/* space in signed conversions */
@@ -17,6 +19,8 @@
 #define	FL_LONGLONG	0x2000		/* optional ll */
 
 extern int (*_doprnt_put)(int c);
+extern FILE* _vfprintf_stream;
+extern int _vfprintf_putc(int c);
 
 #if _EM_LLSIZE == 8
 extern char* _ll_compute(unsigned long long val, int base, char* s, int nrdigits);
