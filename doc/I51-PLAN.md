@@ -1,6 +1,6 @@
 # 8051 / STC family plan
 
-Status: 2026-11-30. M1 implemented; M2.1 decided (record under M2); M2.2 host and STC12 builds working (see M2.2); M2.2b onward not started.
+Status: 2026-12-01. The native backend, platforms, runtimes, assembler lane, Keil input and browser build are implemented. Remaining work is tracked under M5.2 and the external M6 integration.
 Companion to [BRICKWRIGHT-PLAN.md](BRICKWRIGHT-PLAN.md), which records that this
 fork has no 8051 target. This plan describes how to add one, and how to reach
 parity with what the SDCC routes in

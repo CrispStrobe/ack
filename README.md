@@ -188,6 +188,10 @@ as a black-box reference.
   images are byte-identical; the four remaining cases are overlapping ORGs,
   an SFR outside the 8052 part data, and an ASEM-only feature demo. Converter
   fixtures also reproduce sdas8051 bytes.
+- **Keil C51 input** (M5.3): stc-compiler's `keil2ack` maps Keil `sbit`,
+  `sfr`, `bit`, memory-space keywords, `_at_`, `interrupt N` and
+  `<intrins.h>` onto ACK's part convention. On a 597-project Keil benchmark,
+  500 compile with the ACK route and 540 with the SDCC route.
 - **Tooling**: Intel HEX output, line labels for source-level debugging
   (`-Gline`), a register-clobber check, a differential fuzzer against SDCC and
   test suites run on an 8051 emulator.
@@ -198,8 +202,9 @@ as a black-box reference.
   rejected by both; headless Chromium passes six fixtures across four
   languages. The API is compile-only and single-source. See
   [WASM-I51.md](doc/WASM-I51.md).
-- **Still open**: the stc-compiler debug-symbol/service integration (M5.2/M5.3)
-  and broader browser/mobile coverage. See the [plan](doc/I51-PLAN.md).
+- **Still open**: the spec-004 space mapping in the stc-compiler/emulator
+  debug-symbol integration, and broader browser/mobile coverage. See the
+  [plan](doc/I51-PLAN.md).
 
 ### Clean-room policy
 
@@ -288,8 +293,8 @@ surface. WebAssembly *application* output is not a shipped capability.
   compatibility claims. ACK BASIC is not GW-BASIC or BBC BASIC.
 - **8051/STC** floating point is binary32 only; denormals are flushed and
   `%e`/`%f`/`%g` require `-fp` plus enough xdata. The browser compiler is
-  compile-only and single-source, and the stc-compiler debug-symbol/service
-  integration is external work still in progress.
+  compile-only and single-source, and the remaining stc-compiler debug-symbol
+  space mapping is external work.
 - **Wasm** broader target/language coverage is tracked in the plan and open PR
   queue; mobile and embedded-webview qualification remains open.
 
@@ -300,8 +305,7 @@ execution. Keep those stages separate when reporting a result.
 
 The maintained priorities are:
 
-1. Complete the 8051 stc-compiler/debug-symbol integration and broaden browser
-   coverage.
+1. Complete the 8051 debug-symbol space mapping and broaden browser coverage.
 2. Complete Wasm target/language coverage and mobile/webview qualification.
 3. Broaden runtime and link qualification beyond the Linux i386/m68k package
    gate.
