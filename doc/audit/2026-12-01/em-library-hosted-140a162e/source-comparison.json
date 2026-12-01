@@ -1,0 +1,38 @@
+{
+  "schemaVersion": 1,
+  "observedAt": "2026-12-01T21:07:24.263081+00:00",
+  "status": "passed",
+  "qualifiedRevision": "140a162e226b9deb968a0846d9f609d5a2609536",
+  "qualifiedGitTree": "95304ee15f6736488b5ff04484b79d05d6c3d97b",
+  "closingHead": "0eeb578394a316568ac47bc220f9539fe01fa67c",
+  "closingGitTree": "f5bd141d4c3a66f577a05296b0ce715bfcfb4990",
+  "changedPaths": [
+    {
+      "path": "PLAN.md",
+      "before": "100644 blob 44107eb64127c3eff66f67a58d65de92be55b211",
+      "after": "100644 blob 22e2c4f07e0956c5ed0f9cda22a75de13e40e271"
+    },
+    {
+      "path": "doc/WASM-EM-LIBRARIES-2026-12-01.md",
+      "before": "100644 blob a191a7222022fa9d2d0df9cd46adba7218890821",
+      "after": "100644 blob eb9b7500c854345a8da4a26da8e7e7ed7771161b"
+    },
+    {
+      "path": "doc/audit/2026-12-01/em-library-continuation/summary.json",
+      "before": null,
+      "after": "100644 blob d89d153b3a7de4e3b436d795f9090db44318d00f"
+    }
+  ],
+  "unchangedEntryCount": 9117,
+  "unchangedEntrySha256": "c1aafba0e3821f1b085501c70741fbdec57620c9cd36b257421213102c2f6029",
+  "currentMain": "4dde1323156679f2d2d2ba9dfeb707829db55ffb",
+  "previousBase": "b2eb1a570956384c777ccbd5b9dd8b24904e5096",
+  "mainAndPreviousBaseHaveIdenticalTrees": true,
+  "independentProspectiveMergeTree": "f5bd141d4c3a66f577a05296b0ce715bfcfb4990",
+  "prospectiveMergeMatchesClosingTree": true,
+  "limitations": [
+    "Explicit content identity preserves original package provenance; the package is still built from 140a162e.",
+    "The GitHub cached merge-ref parents may be stale; prospective tree was independently computed using current main.",
+    "Applicable current-base checks and fresh ref reads remain required before merging."
+  ]
+}
