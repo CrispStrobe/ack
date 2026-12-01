@@ -100,6 +100,7 @@ static void writehex(void)
 bool verbose = false;
 bool romimage = false;
 uint32_t romlimit = 0;
+uint32_t ramlimit = 0;
 
 /* Segment numbers understood by aslod. */
 
@@ -274,7 +275,7 @@ int main(int argc, char* argv[])
 		switch (argv[1][1])
 		{
 			case 'h':
-				fprintf(stderr, "%s: Syntax: aslod [-h] [-v] [-r] [-x] [-l limit] [-p prefixfile] <inputfile> <outputfile>\n", program);
+				fprintf(stderr, "%s: Syntax: aslod [-h] [-v] [-r] [-x] [-l limit] [-m ramlimit] [-p prefixfile] <inputfile> <outputfile>\n", program);
 				exit(0);
 
 			case 'v':
@@ -295,6 +296,14 @@ int main(int argc, char* argv[])
 				if (argc < 2)
 					goto syntaxerror;
 				romlimit = strtoul(argv[1], NULL, 0);
+				break;
+
+			case 'm':
+				argv++;
+				argc--;
+				if (argc < 2)
+					goto syntaxerror;
+				ramlimit = strtoul(argv[1], NULL, 0);
 				break;
 
 			case 'p':
@@ -381,6 +390,16 @@ int main(int argc, char* argv[])
 		if (image > romlimit)
 			fatal("image is %" PRIu32 " bytes; the limit is %" PRIu32 ".",
 				image, romlimit);
+	}
+
+	/* Data and BSS must end at or below ramlimit (on i51: the EM stack
+	 * top less the stack a program needs at reset, the startup check). */
+	if (ramlimit)
+	{
+		uint32_t end = outsect[BSS].os_base + outsect[BSS].os_size;
+		if (end > ramlimit)
+			fatal("data and bss end at 0x%" PRIx32 "; the limit is 0x%" PRIx32
+				" (RAM below the stack).", end, ramlimit);
 	}
 
 	/* Check for an optional end segment (which is otherwise

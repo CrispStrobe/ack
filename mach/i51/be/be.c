@@ -582,6 +582,10 @@ static int leaf_local(struct e_instr* p)
  * main file is the one named by the first "fil".
  */
 static int debug_lines;
+/* -l: library code (ack -LIB), no SFR window check on pointer accesses:
+ * the runtime libraries never point into the window, and the checks cost
+ * about 7% of a small program's code. User code keeps them. */
+static int no_window_checks;
 static long cur_line;
 static int fil_seen, in_main_file = 1;
 static long fil_dlb;
@@ -1302,9 +1306,12 @@ int main(int argc, char** argv)
 {
 	struct e_instr instr, *p = &instr;
 
-	if (argc > 1 && !strcmp(argv[1], "-g"))
+	while (argc > 1 && (!strcmp(argv[1], "-g") || !strcmp(argv[1], "-l")))
 	{
-		debug_lines = 1; /* line labels (M5.2) */
+		if (argv[1][1] == 'g')
+			debug_lines = 1; /* line labels (M5.2) */
+		else
+			no_window_checks = 1;
 		argc--;
 		argv++;
 	}

@@ -41,6 +41,8 @@
 
 /* A register's last use (see fold_dead_move) */
 #define DEADMARK "\t!d"
+/* An SFR store whose source register pair dies with it (fold_sfr_rmw). */
+#define SFRMARK "\t!s"
 
 #define NPAIR 4
 static const int pairlo[NPAIR] = { 2, 4, 0, 6 }; /* R2:R3 R4:R5 R0:R1 R6:R7 */
@@ -654,7 +656,7 @@ static void set_dptr(int i)
 static void window_check(int i)
 {
 	long hi = item_hi(&vs[i]);
-	if (vs[i].k == VC || vs[i].k == VS || (hi > 0 && hi <= SFR_WINDOW))
+	if (no_window_checks || vs[i].k == VC || vs[i].k == VS || (hi > 0 && hi <= SFR_WINDOW))
 		return;
 	ralab++;
 	emitf("\tmov a,0x83\n\tcjne a,#0xff,.R%d\n\tlcall .dptrwin\n.R%d:\n", ralab, ralab);
@@ -1797,7 +1799,8 @@ static int ra_mnem(struct e_instr* p)
 				else
 				{
 					simple(nv - 1);
-					emitf("\tmov 0x%02x,%s\n", sfr, bsrc(&vs[nv - 1], 0));
+					emitf("\tmov 0x%02x,%s%s\n", sfr, bsrc(&vs[nv - 1], 0),
+					    vs[nv - 1].k == VR ? SFRMARK : "");
 					pop_n(1);
 				}
 				return 1;
@@ -2233,6 +2236,180 @@ static int fold_dead_move(char** ln, size_t i)
 	return 0;
 }
 
+/*
+ * Read-modify-write of an SFR with a constant, as the code generator
+ * emits it for "P1 |= 1" when the value's register pair dies at the
+ * store (SFRMARK):
+ *	mov rX,0xD; [mov rY,#0]; mov a,rX; OP a,#K; mov rX,a; [mov rY,#0]...;
+ *	mov 0xD,rX !s
+ * becomes "OP 0xD,#K" (orl/anl/xrl direct: one instruction, and a port
+ * operation then reads the output latch, not the pins). On a
+ * bit-addressable SFR (address a multiple of 8) a single bit becomes
+ * setb/clr/cpl. A is left changed, as before; the carry is untouched,
+ * as before.
+ */
+static int fold_sfr_rmw(char** ln, size_t i)
+{
+	int dir, x, y, d2, x2, r3;
+	size_t k, at[4];
+	int found = 0;
+	char op[8], kbuf[24], want[24];
+	long kv;
+	if (sscanf(ln[i], "\tmov 0x%x,r%d", &dir, &x) != 2 || !strstr(ln[i], SFRMARK)
+	    || dir < 0x80 || dir > 0xff || x % 2)
+		return 0;
+	y = x + 1;
+	/* backwards: mov rX,a; OP a,#K; mov a,rX; mov rX,0xD -- skipping blank
+	 * lines and "mov rY,#0" */
+	for (k = i; k-- > 0 && found < 4;)
+	{
+		const char* l = ln[k];
+		char z[16];
+		if (!l[0])
+			continue;
+		snprintf(z, sizeof z, "\tmov r%d,#0", y);
+		if (!strncmp(l, z, strlen(z)) && (l[strlen(z)] == 0 || l[strlen(z)] == '\t'))
+			continue;
+		switch (found)
+		{
+			case 0:
+				snprintf(want, sizeof want, "\tmov r%d,a", x);
+				if (strcmp(l, want))
+					return 0;
+				break;
+			case 1:
+				if (sscanf(l, "\t%7s a,#%23s", op, kbuf) != 2
+				    || (strcmp(op, "orl") && strcmp(op, "anl") && strcmp(op, "xrl")))
+					return 0;
+				break;
+			case 2:
+				snprintf(want, sizeof want, "\tmov a,r%d", x);
+				if (strcmp(l, want))
+					return 0;
+				break;
+			case 3:
+				if (sscanf(l, "\tmov r%d,0x%x", &x2, &d2) != 2 || x2 != x || d2 != dir
+				    || strchr(l, '!'))
+					return 0;
+				break;
+		}
+		at[found++] = k;
+	}
+	if (found < 4)
+		return 0;
+	kv = strtol(kbuf, NULL, 0) & 0xff;
+	{
+		char* t = malloc(24); /* a few per program; not freed */
+		int bit = -1;
+		if (!t)
+			fatal("out of memory", NULL);
+		if (dir % 8 == 0)
+		{
+			long m = strcmp(op, "anl") ? kv : (~kv & 0xff);
+			for (r3 = 0; r3 < 8; r3++)
+				if (m == 1L << r3)
+					bit = r3;
+		}
+		if (bit >= 0)
+			snprintf(t, 24, "\t%s 0x%02x", !strcmp(op, "orl") ? "setb"
+			    : !strcmp(op, "anl") ? "clr" : "cpl", dir + bit);
+		else
+			snprintf(t, 24, "\t%s 0x%02x,#%ld", op, dir, kv);
+		/* everything from the load to the store goes; rX, rY and A are dead */
+		for (k = at[3]; k <= i; k++)
+			ln[k][0] = 0;
+		ln[at[3]] = t;
+	}
+	return 1;
+}
+
+/*
+ * A test of SFR bits against zero, as the code generator emits it for
+ * "if (GETB(TI))" (the pair is the tested value, which the branch
+ * consumes):
+ *	mov rX,0xD; [mov rY,#0]; mov a,rX; anl a,#M; mov rX,a; [mov rY,#0];
+ *	mov a,rX; orl a,rY; jz L (or jnz L)
+ * becomes "jnb bit,L" (jb) for one bit of a bit-addressable SFR, and
+ * otherwise "mov a,0xD; anl a,#M; jz L". The pair is dead after the
+ * branch on both paths; A is not relied on (no code tracks it).
+ */
+static int fold_sfr_test(char** ln, size_t i)
+{
+	char lab[64], kbuf[24], want[24], z[16];
+	size_t at[6], k;
+	int found = 0, x = -1, y, dir = -1, x2, jnz;
+	long m;
+	if (sscanf(ln[i], "\tjz %63s", lab) == 1)
+		jnz = 0;
+	else if (sscanf(ln[i], "\tjnz %63s", lab) == 1)
+		jnz = 1;
+	else
+		return 0;
+	for (k = i; k-- > 0 && found < 6;)
+	{
+		const char* l = ln[k];
+		if (!l[0])
+			continue;
+		if (x >= 0)
+		{
+			snprintf(z, sizeof z, "\tmov r%d,#0", y);
+			if (!strcmp(l, z) && (found == 2 || found == 5))
+				continue;
+		}
+		switch (found)
+		{
+			case 0: /* orl a,rY */
+				if (sscanf(l, "\torl a,r%d", &y) != 1 || strlen(l) != 9 || y % 2 == 0)
+					return 0;
+				x = y - 1;
+				break;
+			case 1:
+			case 4:
+				snprintf(want, sizeof want, "\tmov a,r%d", x);
+				if (strcmp(l, want))
+					return 0;
+				break;
+			case 2:
+				snprintf(want, sizeof want, "\tmov r%d,a", x);
+				if (strcmp(l, want))
+					return 0;
+				break;
+			case 3:
+				if (sscanf(l, "\tanl a,#%23s", kbuf) != 1)
+					return 0;
+				break;
+			case 5:
+				if (sscanf(l, "\tmov r%d,0x%x", &x2, &dir) != 2 || x2 != x || dir < 0x80
+				    || strchr(l, '!'))
+					return 0;
+				break;
+		}
+		at[found++] = k;
+	}
+	if (found < 6)
+		return 0;
+	m = strtol(kbuf, NULL, 0) & 0xff;
+	{
+		char* t = malloc(96); /* a few per program; not freed */
+		int b, bit = -1;
+		if (!t)
+			fatal("out of memory", NULL);
+		if (dir % 8 == 0)
+			for (b = 0; b < 8; b++)
+				if (m == 1L << b)
+					bit = b;
+		if (bit >= 0)
+			snprintf(t, 96, "\t%s 0x%02x,%s", jnz ? "jb" : "jnb", dir + bit, lab);
+		else
+			snprintf(t, 96, "\tmov a,0x%02x\n\tanl a,#%ld\n\t%s %s", dir, m,
+			    jnz ? "jnz" : "jz", lab);
+		for (k = at[5]; k <= i; k++)
+			ln[k][0] = 0;
+		ln[at[5]] = t;
+	}
+	return 1;
+}
+
 static void peephole(char* text)
 {
 	char** ln = NULL;
@@ -2265,6 +2442,11 @@ static void peephole(char* text)
 			size_t j = i + 1;
 			if (!ln[i][0] && 0)
 				continue;
+			if (fold_sfr_test(ln, i) || fold_sfr_rmw(ln, i))
+			{
+				changed = 1;
+				continue;
+			}
 			if (fold_dead_move(ln, i))
 			{
 				changed = 1;
@@ -2347,6 +2529,8 @@ static void peephole(char* text)
 		{
 			char* m = strstr(ln[i], DEADMARK);
 			if (m)
+				*m = 0;
+			if ((m = strstr(ln[i], SFRMARK)) != NULL)
 				*m = 0;
 			emitf("%s\n", ln[i]);
 		}
