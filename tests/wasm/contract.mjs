@@ -130,6 +130,25 @@ export async function qualify(createCompiler, cases, baseURL) {
             inputType: typeof Buffer === 'function' ? 'Node Buffer' : 'Uint8Array subclass',
             stages: snapshotResult.stages});
 
+        class IteratingBytes extends Uint8Array {
+            [Symbol.iterator]() { throw new Error('caller source iterator must not run'); }
+        }
+        const iteratorSource = new IteratingBytes(beforeBytes);
+        const iteratorCompile = compiler.compile({...request(cases[0]), files: {'main.c': iteratorSource}});
+        iteratorSource.fill(0);
+        const iteratorResult = await iteratorCompile;
+        check(sameBytes(iteratorResult.artifact, reference), 'typed-array copy used a caller iterator or retained caller storage');
+        report.controls.push({name: 'byte-source-iterator-isolation', status: 'passed', stages: iteratorResult.stages});
+
+        const safePath = 'src/-headers/main-test.c';
+        const safePathsResult = await compiler.compile({files: {
+            [safePath]: '#include "-value.h"\n#include "../../-root.h"\n' +
+                '#if VALUE != 2 || ROOT != 1\n#error bad header\n#endif\n' + cases[0].files['main.c'],
+            'src/-headers/-value.h': '#define VALUE 2\n', '-root.h': '#define ROOT 1\n',
+        }});
+        check(sameBytes(safePathsResult.artifact, reference), 'safe hyphen paths or include filenames changed the artifact');
+        report.controls.push({name: 'safe-hyphen-source-and-includes', status: 'passed', stages: safePathsResult.stages});
+
         const occupied = compiler.compile(request(cases[0]));
         report.controls.push({name: 'busy-client', status: 'passed',
             error: await expectRejection(() => compiler.compile(request(cases[0])), 'BUSY')});
@@ -279,6 +298,10 @@ export async function qualify(createCompiler, cases, baseURL) {
             ['traversal-input', {...request(cases[0]), files: {'../main.c': 'int main(void){return 0;}'},
                 entrypoints: ['../main.c']}, {}, 'INVALID_REQUEST'],
             ['missing-entrypoint', {...request(cases[0]), entrypoints: ['missing.c']}, {}, 'INVALID_REQUEST'],
+            ['driver-option-source', {files: {'-main.c': cases[0].files['main.c']}}, {}, 'INVALID_REQUEST'],
+            ['driver-option-directory', {files: {'-sources/main.c': cases[0].files['main.c']}}, {}, 'INVALID_REQUEST'],
+            ['linker-option-basename', {files: {'src/-main.c': cases[0].files['main.c']},
+                entrypoints: ['src/-main.c']}, {}, 'INVALID_REQUEST'],
             ['duplicate-entrypoint-basenames', {...request(cases[0]), files: {
                 'a/main.c': cases[0].files['main.c'], 'b/main.c': 'int helper(void) { return 0; }'},
                 entrypoints: ['a/main.c', 'b/main.c']}, {}, 'INVALID_REQUEST'],
