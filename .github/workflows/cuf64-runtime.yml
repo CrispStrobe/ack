@@ -43,6 +43,9 @@ jobs:
           set -o pipefail
           mkdir -p .obj/c-runtime
           python3 tests/frontend/check.py --ack .obj/staging/bin/ack --platform linux68k --runner qemu-m68k | tee .obj/c-runtime/frontend-linux68k.log
+      - name: Language link/run matrix on Linux targets
+        if: ${{ !cancelled() && steps.build.outcome == 'success' }}
+        run: bash scripts/check-language-matrix.sh
       - name: Compile Pascal sets and ISO 7185 for vc4
         if: ${{ !cancelled() && steps.build.outcome == 'success' }}
         run: |
