@@ -1,0 +1,333 @@
+{
+  "schemaVersion": 1,
+  "scope": "Fresh local native/Node matrix; browser and remote CI are separately required",
+  "source": {
+    "changedPaths": [],
+    "dirty": false,
+    "repository": "https://github.com/CrispStrobe/ack",
+    "revision": "4cfe2bbb8980a21c8b01531c97918dfff01c16a4",
+    "sourceFileCount": 9037,
+    "sourceTreeSha256": "70e90592450c8eea3af04418c83c330b100f836e7034acb3b7c50de28ee6a0a0"
+  },
+  "matrix": {
+    "native": {
+      "cells": 592,
+      "compiled": 592,
+      "nativeByteMatches": 0,
+      "executionsPassed": 408,
+      "executionsFailed": 0,
+      "executionsNotRun": 184
+    },
+    "node": {
+      "cells": 592,
+      "compiled": 592,
+      "nativeByteMatches": 592,
+      "executionsPassed": 408,
+      "executionsFailed": 0,
+      "executionsNotRun": 184
+    }
+  },
+  "matrixStatus": "passed",
+  "i51Assembly": {
+    "status": "passed",
+    "cases": 75
+  },
+  "package": {
+    "manifestSha256": "6b13cd15dcfede48a8c015a56ad5e291e68155ec0b35901882c13b246fe7e032",
+    "archiveBytes": 11608731,
+    "archiveSha256": "e4e347ff4dceeda1b8d580f425bfa2ff58f7abbd3d30b34596823d40deca8bbe",
+    "files": 146
+  },
+  "evidence": {
+    "path": "qualification-artifacts.tar.xz",
+    "files": 5601,
+    "bytes": 5032408,
+    "sha256": "79f35f17f35f37d0511dfc339597493c40423c351e6f74bff90b4c302942fce0"
+  },
+  "host": {
+    "system": "Linux-6.18.64-x86_64-with-glibc2.41",
+    "python": "3.12.14 (main, Aug 25 2026, 14:00:49) [Clang 22.1.3 ]"
+  },
+  "runners": {
+    "cpm": {
+      "status": "available",
+      "kind": "8080-cpm",
+      "command": [
+        "/workspace/scratch/5e29bb882a7d/ack/.obj/wasm/native/plat/cpm/emu/+emu/emu"
+      ],
+      "sha256": "f2d88ea12e2fef540b319a3a5a2ce801b678c6f63ae182a3ce0648a4fe43f8d4",
+      "normalizeCRLF": true
+    },
+    "em22": {
+      "status": "available",
+      "kind": "ack-em-interpreter",
+      "command": [
+        "/workspace/scratch/5e29bb882a7d/ack/.obj/wasm/native/staging/lib/ack/em_int"
+      ],
+      "sha256": "930c58d2d2479cdd32df108477de596cb07208f70e1b0837180f367450dfcd7a",
+      "normalizeCRLF": false,
+      "diagnosticLog": "int.mess"
+    },
+    "em24": {
+      "status": "available",
+      "kind": "ack-em-interpreter",
+      "command": [
+        "/workspace/scratch/5e29bb882a7d/ack/.obj/wasm/native/staging/lib/ack/em_int"
+      ],
+      "sha256": "930c58d2d2479cdd32df108477de596cb07208f70e1b0837180f367450dfcd7a",
+      "normalizeCRLF": false,
+      "diagnosticLog": "int.mess"
+    },
+    "em44": {
+      "status": "available",
+      "kind": "ack-em-interpreter",
+      "command": [
+        "/workspace/scratch/5e29bb882a7d/ack/.obj/wasm/native/staging/lib/ack/em_int"
+      ],
+      "sha256": "930c58d2d2479cdd32df108477de596cb07208f70e1b0837180f367450dfcd7a",
+      "normalizeCRLF": false,
+      "diagnosticLog": "int.mess"
+    },
+    "emvm": {
+      "status": "available",
+      "kind": "ack-emvm-host",
+      "command": [
+        "/workspace/scratch/5e29bb882a7d/ack/.obj/wasm/native/util/emvm/+emvm_host/emvm_host"
+      ],
+      "sha256": "0424832a060c42ace53cdddfd1cdfb144967eb7ea5a6b884f2f8fd1b86ea4313",
+      "normalizeCRLF": false
+    },
+    "linux386": {
+      "status": "available",
+      "kind": "qemu-i386",
+      "command": [
+        "/workspace/scratch/5e29bb882a7d/deps/sysroot/usr/bin/qemu-i386"
+      ],
+      "sha256": "3378bb95493e33dc6cb215a8d89c4aeb58d12201b817413a4c0449ffa5abb443",
+      "version": {
+        "command": [
+          "/workspace/scratch/5e29bb882a7d/deps/sysroot/usr/bin/qemu-i386",
+          "--version"
+        ],
+        "timeoutSeconds": 10,
+        "exitCode": 0,
+        "timedOut": false,
+        "stdout": "qemu-i386 version 10.0.13 (Debian 1:10.0.13+ds-0+deb13u1)\nCopyright (c) 2003-2025 Fabrice Bellard and the QEMU Project developers\n",
+        "stderr": "",
+        "durationMs": 30.606
+      },
+      "normalizeCRLF": false
+    },
+    "linux68k": {
+      "status": "available",
+      "kind": "qemu-m68k",
+      "command": [
+        "/workspace/scratch/5e29bb882a7d/deps/sysroot/usr/bin/qemu-m68k"
+      ],
+      "sha256": "fa4bfd33554d6aaf2243358ff63b550380b4e938c52148a3bb7d576661df1ba9",
+      "version": {
+        "command": [
+          "/workspace/scratch/5e29bb882a7d/deps/sysroot/usr/bin/qemu-m68k",
+          "--version"
+        ],
+        "timeoutSeconds": 10,
+        "exitCode": 0,
+        "timedOut": false,
+        "stdout": "qemu-m68k version 10.0.13 (Debian 1:10.0.13+ds-0+deb13u1)\nCopyright (c) 2003-2025 Fabrice Bellard and the QEMU Project developers\n",
+        "stderr": "",
+        "durationMs": 26.528
+      },
+      "normalizeCRLF": false
+    },
+    "linuxmips": {
+      "status": "available",
+      "kind": "qemu-mipsel",
+      "command": [
+        "/workspace/scratch/5e29bb882a7d/deps/sysroot/usr/bin/qemu-mipsel"
+      ],
+      "sha256": "40be2a933d47494134ddc8947ce09c41af6ea29056a4e552da8e8cd8375f2229",
+      "version": {
+        "command": [
+          "/workspace/scratch/5e29bb882a7d/deps/sysroot/usr/bin/qemu-mipsel",
+          "--version"
+        ],
+        "timeoutSeconds": 10,
+        "exitCode": 0,
+        "timedOut": false,
+        "stdout": "qemu-mipsel version 10.0.13 (Debian 1:10.0.13+ds-0+deb13u1)\nCopyright (c) 2003-2025 Fabrice Bellard and the QEMU Project developers\n",
+        "stderr": "",
+        "durationMs": 26.586
+      },
+      "normalizeCRLF": false
+    },
+    "linuxppc": {
+      "status": "available",
+      "kind": "qemu-ppc",
+      "command": [
+        "/workspace/scratch/5e29bb882a7d/deps/sysroot/usr/bin/qemu-ppc"
+      ],
+      "sha256": "5beff7081702ffa17d0543cfa0fbccc01d4d8dd7d3563508c1546e19bb13f8e2",
+      "version": {
+        "command": [
+          "/workspace/scratch/5e29bb882a7d/deps/sysroot/usr/bin/qemu-ppc",
+          "--version"
+        ],
+        "timeoutSeconds": 10,
+        "exitCode": 0,
+        "timedOut": false,
+        "stdout": "qemu-ppc version 10.0.13 (Debian 1:10.0.13+ds-0+deb13u1)\nCopyright (c) 2003-2025 Fabrice Bellard and the QEMU Project developers\n",
+        "stderr": "",
+        "durationMs": 28.867
+      },
+      "normalizeCRLF": false
+    },
+    "mcs51": {
+      "status": "available",
+      "kind": "emu8051-stc",
+      "command": [
+        "/workspace/scratch/5e29bb882a7d/emu8051-run",
+        "-p",
+        "2",
+        "-n",
+        "100000000"
+      ],
+      "sha256": "846754c9900cee4932418b28605098605928f6be801f429f14e9cb06c3b2644e",
+      "normalizeCRLF": false,
+      "exitStatusByte": true,
+      "cpuModel": "8052-compatible core"
+    },
+    "minix68k": {
+      "status": "unavailable",
+      "reason": "no execution runner qualified by this harness"
+    },
+    "msdos386": {
+      "status": "unavailable",
+      "reason": "no execution runner qualified by this harness"
+    },
+    "msdos86": {
+      "status": "unavailable",
+      "reason": "no execution runner qualified by this harness"
+    },
+    "osx386": {
+      "status": "unavailable",
+      "reason": "no execution runner qualified by this harness"
+    },
+    "osxppc": {
+      "status": "unavailable",
+      "reason": "no execution runner qualified by this harness"
+    },
+    "pc86": {
+      "status": "available",
+      "kind": "pc86-bios",
+      "command": [
+        "/workspace/scratch/5e29bb882a7d/ack/.obj/wasm/native/plat/pc86/emu/+emu/emu"
+      ],
+      "sha256": "c4caf1b54a06e0b8dbf6204b1a5671d37adad3d823db1aa1743087fe55573456",
+      "normalizeCRLF": false,
+      "normalizeLFCR": true,
+      "pc86BootLoop": true,
+      "guestExitStatusUnavailable": true,
+      "adapterSha256": "99d066d3da40fdff5a9e0a6ae78011e513537729b63c96bec47fb9375a16ac7e"
+    },
+    "pdpv7": {
+      "status": "unavailable",
+      "reason": "no execution runner qualified by this harness"
+    },
+    "rpi": {
+      "status": "unavailable",
+      "reason": "no execution runner qualified by this harness"
+    },
+    "stc12": {
+      "status": "available",
+      "kind": "emu8051-stc",
+      "command": [
+        "/workspace/scratch/5e29bb882a7d/emu8051-run",
+        "-p",
+        "0",
+        "-n",
+        "100000000"
+      ],
+      "sha256": "846754c9900cee4932418b28605098605928f6be801f429f14e9cb06c3b2644e",
+      "normalizeCRLF": false,
+      "exitStatusByte": true,
+      "cpuModel": "stc12"
+    },
+    "stc15": {
+      "status": "available",
+      "kind": "emu8051-stc",
+      "command": [
+        "/workspace/scratch/5e29bb882a7d/emu8051-run",
+        "-p",
+        "1",
+        "-n",
+        "100000000"
+      ],
+      "sha256": "846754c9900cee4932418b28605098605928f6be801f429f14e9cb06c3b2644e",
+      "normalizeCRLF": false,
+      "exitStatusByte": true,
+      "cpuModel": "stc15"
+    },
+    "stc15w": {
+      "status": "available",
+      "kind": "emu8051-stc",
+      "command": [
+        "/workspace/scratch/5e29bb882a7d/emu8051-run",
+        "-p",
+        "3",
+        "-n",
+        "100000000"
+      ],
+      "sha256": "846754c9900cee4932418b28605098605928f6be801f429f14e9cb06c3b2644e",
+      "normalizeCRLF": false,
+      "exitStatusByte": true,
+      "cpuModel": "stc15w"
+    },
+    "stc89": {
+      "status": "available",
+      "kind": "emu8051-stc",
+      "command": [
+        "/workspace/scratch/5e29bb882a7d/emu8051-run",
+        "-p",
+        "2",
+        "-n",
+        "100000000"
+      ],
+      "sha256": "846754c9900cee4932418b28605098605928f6be801f429f14e9cb06c3b2644e",
+      "normalizeCRLF": false,
+      "exitStatusByte": true,
+      "cpuModel": "stc89"
+    },
+    "z80bench": {
+      "status": "available",
+      "kind": "8080-z80bench",
+      "command": [
+        "/workspace/scratch/5e29bb882a7d/ack/.obj/wasm/native/plat/z80bench/emu/+emu/emu",
+        "-i",
+        "0",
+        "-n",
+        "100000000"
+      ],
+      "sha256": "234893722f206f04c012248eb1c7b0d81626f26ff3f0cab1ee165e1e9ee5c6ba",
+      "normalizeCRLF": false,
+      "guestExitStatusUnavailable": true
+    }
+  },
+  "reports": {
+    "recovery-targets/qualification.json": {
+      "bytes": 4238021,
+      "sha256": "b33d8c28f7b077e4608d7c7df2ed456ceee90c991ab0f5148b05cab89b0e2a08"
+    },
+    "recovery-i51-output/qualification.json": {
+      "bytes": 37800,
+      "sha256": "3feda8391b92f06548f251d0ffab186c2ce19ce7ae9c6198deebd83e079c8553"
+    },
+    "build-receipt.json": {
+      "bytes": 1028645,
+      "sha256": "4174d172ec7470f7f28075895af9c45cba2e4f36486e1148a006de046f9e3a3a"
+    },
+    "package/manifest.json": {
+      "bytes": 205897,
+      "sha256": "6b13cd15dcfede48a8c015a56ad5e291e68155ec0b35901882c13b246fe7e032"
+    }
+  }
+}

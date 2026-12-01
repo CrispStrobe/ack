@@ -1,0 +1,180 @@
+{
+  "schemaVersion": 1,
+  "finding": "Pre-existing nondeterministic token emission in mach/mips/as/mktables.lua explains the linuxmips assembler WASM delta. No source repair applied.",
+  "source": {
+    "old": {
+      "changedPaths": [],
+      "dirty": false,
+      "repository": "https://github.com/CrispStrobe/ack",
+      "revision": "4d9cb494d1d25df07d953166878eba021f4c4895",
+      "sourceFileCount": 9012,
+      "sourceTreeSha256": "ce7a7092f2887bcdc8d86ed5b390180f18ae139467bd0e37721229aaa6fdab45"
+    },
+    "new": {
+      "changedPaths": [],
+      "dirty": false,
+      "repository": "https://github.com/CrispStrobe/ack",
+      "revision": "4cfe2bbb8980a21c8b01531c97918dfff01c16a4",
+      "sourceFileCount": 9037,
+      "sourceTreeSha256": "70e90592450c8eea3af04418c83c330b100f836e7034acb3b7c50de28ee6a0a0"
+    },
+    "generator": {
+      "path": "mach/mips/as/mktables.lua",
+      "gitBlob": "0c548cc8fca93bd184eb4ea621986870f6b4713a",
+      "sha256": "f756cba86f534450ee0f9f1b15138c94ddf455bba36520346ede8c31adf63fcc",
+      "identicalAcrossSourceRevisions": true,
+      "affectedLines": [
+        145,
+        151
+      ],
+      "operation": "for word, value in pairs(words) do"
+    },
+    "mipsAndBuildRelevantChangedPaths": [],
+    "repoHeadAtAnalysis": "4cfe2bbb8980a21c8b01531c97918dfff01c16a4",
+    "repoStatusAtAnalysis": []
+  },
+  "modules": {
+    "old": {
+      "path": "/workspace/scratch/5e29bb882a7d/pr91-review/wasm-mips-assembler-delta/old.wasm",
+      "bytes": 90388,
+      "sha256": "5dd52cbb09aef48ac3fc1be4eac4c29c41b7da7b389ef24d86420318e84c6034"
+    },
+    "new": {
+      "path": "/workspace/scratch/5e29bb882a7d/pr91-review/wasm-mips-assembler-delta/new.wasm",
+      "bytes": 90230,
+      "sha256": "07f0a0a46ec97ce06aae4f56ab6d014571d674ae59f2cb0996d5cae4c147bef6"
+    },
+    "oldZipMember": "stage-lib-ack-linuxmips-as.wasm",
+    "jsWrapperBytes": 66204,
+    "jsWrapperSha256": "672bee4b8697a25bf3f40d50f047cfbdf1bedf98553a6e4a6f386ee4565a4ac6",
+    "jsWrapperIdentical": true
+  },
+  "buildReceipts": {
+    "old": {
+      "path": "/workspace/scratch/5e29bb882a7d/ci-evidence/build-receipt.json",
+      "bytes": 1027058,
+      "sha256": "16efcd94f8c524d74f353e63da09192f338f8a9f08e0b8e26b6b84349de3902c"
+    },
+    "new": {
+      "path": "/workspace/scratch/5e29bb882a7d/ack/.obj/wasm/build-receipt.json",
+      "bytes": 1028645,
+      "sha256": "4174d172ec7470f7f28075895af9c45cba2e4f36486e1148a006de046f9e3a3a"
+    },
+    "nativeToolsOld": {
+      "bison": "bison (GNU Bison) 3.8.2",
+      "cc": "cc (Ubuntu 13.3.0-6ubuntu2~24.04.1) 13.3.0",
+      "flex": "flex 2.6.4",
+      "hostcc": "gcc (Ubuntu 13.3.0-6ubuntu2~24.04.1) 13.3.0",
+      "libconfig": "1.5",
+      "lua": "Lua 5.3.6  Copyright (C) 1994-2020 Lua.org, PUC-Rio",
+      "m4": "m4 (GNU M4) 1.4.19",
+      "make": "GNU Make 4.3",
+      "ninja": "1.13.2",
+      "pkg-config": "1.8.1",
+      "python": "Python 3.12.3"
+    },
+    "nativeToolsNew": {
+      "bison": "bison (GNU Bison) 3.8.2",
+      "cc": "cc (Debian 14.2.0-19) 14.2.0",
+      "flex": "flex 2.6.4",
+      "hostcc": "gcc (Debian 14.2.0-19) 14.2.0",
+      "libconfig": "1.7.3",
+      "lua": "Lua 5.3.6  Copyright (C) 1994-2020 Lua.org, PUC-Rio",
+      "m4": "m4 (GNU M4) 1.4.19",
+      "make": "GNU Make 4.4.1",
+      "ninja": "1.12.1",
+      "pkg-config": "1.8.1",
+      "python": "Python 3.12.14"
+    },
+    "normalizedMipsWasmCommandCount": 8,
+    "normalizedMipsWasmCommandsIdentical": true,
+    "normalizedCommandsSha256": "27c7de6a5c31d37d6b71ed2eaeae05e351a2068323d6f8af0cdff7f097d28b76",
+    "emscriptenToolchain": {
+      "compilerSourceRevision": "7a5d93b50f6a3a35e85a0d2fc9e667b8498e6aed",
+      "emcc": "emcc (Emscripten gcc/clang-like replacement + linker emulating GNU ld) 4.0.23 (7a5d93b50f6a3a35e85a0d2fc9e667b8498e6aed)",
+      "emscriptenVersion": "4.0.23",
+      "expectedReleaseArchiveId": "aaa43392544d695232b70eda706d751f18980c2a"
+    },
+    "emscriptenToolchainIdentical": true
+  },
+  "tokens": {
+    "keywordCount": 319,
+    "generatedKeywordCount": 221,
+    "renumberedKeywordCount": 220,
+    "keywordNamesAndValuesIdentical": true,
+    "firstFiveOld": [
+      ".le",
+      "tlbinv",
+      "movz",
+      "tne",
+      "addiu"
+    ],
+    "firstFiveNew": [
+      "srlv",
+      "sb",
+      "jr.hb",
+      "lbue",
+      "ext"
+    ],
+    "definitionsOldSha256": "e773c47b5985744f18e1d1d199d79b0c3e84bde1b1416723c5b4975e33ac6dfe",
+    "definitionsNewSha256": "b6ab34744c8fda4a8b26dd24019ad01fa40e40f5bf2e8bc100f852cef6c19c62"
+  },
+  "parser": {
+    "method": "Replace only the 221 generated OP_ token declarations in the current preprocessed grammar with the ordering independently extracted from the old WASM keytab; generate with the current Bison 3.8.2 and search every compiled parser table byte-for-byte in old WASM initialized memory.",
+    "old": {
+      "YYLAST": 2694,
+      "YYPACT_NINF": -469,
+      "yytableEntries": 2695,
+      "YYNSTATES": 1313,
+      "YYNRULES": 348
+    },
+    "new": {
+      "YYLAST": 2615,
+      "YYPACT_NINF": -495,
+      "yytableEntries": 2616,
+      "YYNSTATES": 1313,
+      "YYNRULES": 348
+    },
+    "oldRuntimeTablesRecoveredAndMatched": 9,
+    "newRuntimeTablesMatched": 9,
+    "generatedInputChangedLineCount": 221
+  },
+  "code": {
+    "sectionBytes": 61772,
+    "instructionStructureIdentical": true,
+    "differentWATLines": 1110,
+    "numericDifferenceCounts": {
+      "-320": 1100,
+      "-160": 3,
+      "-79": 3,
+      "-26": 2,
+      "60": 2
+    },
+    "interpretation": {
+      "-320": "1100 data/BSS address relocations after the two packed parser arrays shrink by 158 bytes each plus alignment.",
+      "-160": "3 references to yytable base: 13184 -> 13024.",
+      "-79": "3 YYLAST bounds: 2694 -> 2615.",
+      "-26": "2 uint16 encodings of YYPACT_NINF: 65067 (-469) -> 65041 (-495).",
+      "60": "2 OP_LL token constants: 449 -> 509."
+    }
+  },
+  "repeatExperiment": {
+    "luaRuns": 3,
+    "distinctDefinitionHashes": 3,
+    "distinctTokenHashes": 3,
+    "distinctSortedDefinitionHashes": 1,
+    "distinctSortedTokenHashes": 1,
+    "distinctRulesHashes": 1,
+    "bisonRunsSameInput": 5,
+    "distinctBisonTableHashes": 1
+  },
+  "conclusion": {
+    "cause": "Unsorted Lua pairs(words) enumeration changes token declaration/keyword order; Bison renumbers those tokens and constructs consistently renumbered parser states and differently packed tables.",
+    "preExisting": true,
+    "sourceChangeRequiredForDelivery": false,
+    "remainingIssue": "Byte-for-byte package reproducibility across clean MIPS table-generation runs.",
+    "wrongCodeEvidence": false,
+    "scopeLimit": "This investigation localizes binary differences; whole compiler-route execution qualification is owned by the root task.",
+    "followUp": "Use one sorted keyword list in both generated definitions.y and tokens.y loops, in a separate reviewed reproducibility change."
+  }
+}

@@ -1,0 +1,165 @@
+{
+  "schemaVersion": 1,
+  "scope": "Documentation/evidence closeout with unchanged frozen implementation inputs; not a declaration that final remote/browser CI has completed.",
+  "frozenSource": {
+    "commit": "4cfe2bbb8980a21c8b01531c97918dfff01c16a4",
+    "tree": "ecf3978627e4ba8bad5b971ca47e7e3181f152c2",
+    "sourceInventorySha256": "70e90592450c8eea3af04418c83c330b100f836e7034acb3b7c50de28ee6a0a0"
+  },
+  "integratedMain": {
+    "commit": "ce51d6d67f7ae8f6577af817225016843c495955",
+    "tree": "78e28dbcd3300c404a26b85f5ea043889da5d81e",
+    "previousMain": "27f8d568196c9b5caaf520f7d843dfbf6c7d3ae9",
+    "changedPaths": [
+      "doc/I51-PLAN.md",
+      "mach/i51/README"
+    ],
+    "pr": 92,
+    "contentScope": "documentation only"
+  },
+  "pr63": {
+    "head": "573334e426b37c4f8777601ffe4343b0d56614d6",
+    "tree": "c9989bc789b58828ffc73f26fd0338eff0890f48",
+    "previouslyPreservedHead": "445e667d9b64f3eed144818a7217542dcf7f5f1b",
+    "reviewedNewCommits": [
+      {
+        "sha": "5b72a975023f1cd82d50212bbd49f6a7a24658ce",
+        "change": "Merge main 27f8d568 into the older all-target branch."
+      },
+      {
+        "sha": "372db5c1c84047adb3fe78a4843a3db61106b80f",
+        "paths": [
+          ".github/workflows/wasm.yml",
+          "scripts/test-wasm-targets.py",
+          "doc/WASM-TARGETS-2026-11-30.md"
+        ],
+        "change": "Add five-part emu8051-stc execution and compact Pascal wording.",
+        "disposition": "Canonical --i51-emu already covers the same models/pin and retains host exit status plus exact UART/guest status; retain current harness. Do not retain the 16-byte ISR claim."
+      },
+      {
+        "sha": "573334e426b37c4f8777601ffe4343b0d56614d6",
+        "paths": [
+          "scripts/build-wasm-i51.py",
+          "scripts/build-wasm.py"
+        ],
+        "change": "Adapt the older independent i51 builder to the stage API and force-include a stdout assignment shim.",
+        "disposition": "Current build-wasm-i51.py delegates to the canonical builder; current mach/i51/be uses explicit output_buffer/emitf capture and no stdout assignment. Both fixes are superseded in the frozen implementation."
+      }
+    ]
+  },
+  "abiCorrections": [
+    "ISR reserve is 32 bytes on STC89/STC15W; heap gap remains 16.",
+    "Hardware stack contains saved context, pool saves and temporary spills as well as return addresses.",
+    "Ordinary .unwind discards the saved HSP field; .gto restores it.",
+    "Public stack-argument/.fra-result ABI permits eligible exported callees to omit frames; register arguments remain private.",
+    "em22 and i51 have matching word/pointer sizes but different double/long-double widths and runtime profiles.",
+    "Handlers do not nest; full-frame heap-gap checks do not protect the interrupted main stack against an oversized ISR.",
+    "CI invokes suites/examples for all five parts, but the SDCC parity sweep uses default STC12; memory exclusions remain separate."
+  ],
+  "sourceBoundary": {
+    "changedPathPolicy": [
+      "README.md",
+      "PLAN.md",
+      "mach/i51/README",
+      "doc/**"
+    ],
+    "allChangedPathsWithinPolicy": true,
+    "changedPathsAtRecordCreation": [
+      "PLAN.md",
+      "README.md",
+      "doc/I51-PLAN.md",
+      "doc/PR91-INTEGRATION-REVIEW-2026-12-01.md",
+      "doc/WASM-COMPLETION-2026-12-01.md",
+      "doc/WASM-RECOVERY-2026-12-01.md",
+      "doc/audit/2026-12-01/wasm-recovery/closeout-reconciliation.json",
+      "doc/audit/2026-12-01/wasm-recovery/current-native/artifacts.zip",
+      "doc/audit/2026-12-01/wasm-recovery/current-native/examples-mcs51.stderr.log",
+      "doc/audit/2026-12-01/wasm-recovery/current-native/examples-mcs51.stdout.log",
+      "doc/audit/2026-12-01/wasm-recovery/current-native/examples-stc12.stderr.log",
+      "doc/audit/2026-12-01/wasm-recovery/current-native/examples-stc12.stdout.log",
+      "doc/audit/2026-12-01/wasm-recovery/current-native/examples-stc15.stderr.log",
+      "doc/audit/2026-12-01/wasm-recovery/current-native/examples-stc15.stdout.log",
+      "doc/audit/2026-12-01/wasm-recovery/current-native/examples-stc15w.stderr.log",
+      "doc/audit/2026-12-01/wasm-recovery/current-native/examples-stc15w.stdout.log",
+      "doc/audit/2026-12-01/wasm-recovery/current-native/examples-stc89.stderr.log",
+      "doc/audit/2026-12-01/wasm-recovery/current-native/examples-stc89.stdout.log",
+      "doc/audit/2026-12-01/wasm-recovery/current-native/index.json.gz",
+      "doc/audit/2026-12-01/wasm-recovery/current-native/interrupt-stack.json.gz",
+      "doc/audit/2026-12-01/wasm-recovery/current-native/interrupt-stack.stderr.log",
+      "doc/audit/2026-12-01/wasm-recovery/current-native/interrupt-stack.stdout.log",
+      "doc/audit/2026-12-01/wasm-recovery/current-native/manifest.json",
+      "doc/audit/2026-12-01/wasm-recovery/current-native/pascal-writes.json.gz",
+      "doc/audit/2026-12-01/wasm-recovery/current-native/pascal-writes.stderr.log",
+      "doc/audit/2026-12-01/wasm-recovery/current-native/pascal-writes.stdout.log",
+      "doc/audit/2026-12-01/wasm-recovery/current-native/qualify-fresh-native.py",
+      "doc/audit/2026-12-01/wasm-recovery/current-native/smallboard-runtime.json.gz",
+      "doc/audit/2026-12-01/wasm-recovery/current-native/smallboard-runtime.stderr.log",
+      "doc/audit/2026-12-01/wasm-recovery/current-native/smallboard-runtime.stdout.log",
+      "doc/audit/2026-12-01/wasm-recovery/current-wasm/index.json",
+      "doc/audit/2026-12-01/wasm-recovery/current-wasm/qualification-artifacts.tar.xz",
+      "doc/audit/2026-12-01/wasm-recovery/mips-repro/README.md",
+      "doc/audit/2026-12-01/wasm-recovery/mips-repro/evidence.zip",
+      "doc/audit/2026-12-01/wasm-recovery/mips-repro/index.json",
+      "doc/audit/2026-12-01/wasm-recovery/mips-repro/summary.json",
+      "mach/i51/README"
+    ],
+    "unchangedImplementationEntries": 7949,
+    "implementationEntriesSha256": "b29e9b7a2404c12b02fe75eed31e6f48c222d40d19a3ee470aed79953306f91d",
+    "entryDigestFormat": "Sorted UTF-8 lines: path<TAB>Git mode SP blob SP Git object ID<LF>.",
+    "explanation": "Every tracked entry outside the documentation/evidence policy has the identical mode and blob as frozen source. The policy does not relabel build manifests or assert old/new package binary identity."
+  },
+  "verification": {
+    "copiedNativeReportsHashVerified": true,
+    "copiedNativeGzipUncompressedHashesVerified": true,
+    "copiedNativeArchiveCRCVerified": true,
+    "copiedMipsEvidenceHashesVerified": true,
+    "copiedMipsArchiveCRCVerified": true,
+    "copiedMatrixArchiveHashVerified": true,
+    "copiedMatrixArchiveFileCount": 5601,
+    "copiedMatrixReportHashesVerified": 4
+  },
+  "qualificationStatus": {
+    "earlier4d9CompletePackage": "verified separately",
+    "fresh4cfeNativeAndNode": "passed",
+    "fresh4cfeI51AssemblyComparisons": 75,
+    "finalClosingSourceRemoteAndBrowserGates": "pending"
+  },
+  "provenanceRule": "Retain original 4d9, component and fresh 4cfe source identities; ancestry and documentation changes do not rewrite qualification receipts.",
+  "evidence": {
+    "native": {
+      "index": "current-native/manifest.json",
+      "sha256": "f717480e6562bcd7f6d4c36d9d379bf3ded9ce796eaa0cbd9344ef7a64549657"
+    },
+    "nativeAndNodeMatrix": {
+      "index": "current-wasm/index.json",
+      "sha256": "82acb248b693054a19685e84cfbe12c2f552d51beb9b6e487d6650381f84b882"
+    },
+    "mipsReproducibility": {
+      "index": "mips-repro/index.json",
+      "sha256": "cf0d5c3c5ec0ae82bbfe2a956f863672a257e40cb62abfe73085422d86eb16f5"
+    }
+  },
+  "reconciliationCommits": {
+    "reviewedMainMerge": {
+      "commit": "61c0c834673dcf55dce745fe28348f5143465b8c",
+      "parents": [
+        "4cfe2bbb8980a21c8b01531c97918dfff01c16a4",
+        "ce51d6d67f7ae8f6577af817225016843c495955"
+      ],
+      "tree": "150b0d4516e51a80969573a25cd35843445a5b0c"
+    },
+    "pr63AncestryMerge": {
+      "commit": "6b71dda81ffa1e874c2ee5c517fd49325d44ce0c",
+      "parents": [
+        "61c0c834673dcf55dce745fe28348f5143465b8c",
+        "573334e426b37c4f8777601ffe4343b0d56614d6"
+      ],
+      "tree": "150b0d4516e51a80969573a25cd35843445a5b0c",
+      "treeIdenticalToFirstParent": true
+    }
+  },
+  "localCommitMapping": {
+    "d1cc9ad69dbef60480ae11deadc174d2db6333f8": "61c0c834673dcf55dce745fe28348f5143465b8c",
+    "702163390bdd80b2b5b3a8189524d4f84fb8ce7a": "6b71dda81ffa1e874c2ee5c517fd49325d44ce0c"
+  }
+}

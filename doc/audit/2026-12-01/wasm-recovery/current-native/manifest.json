@@ -1,0 +1,49 @@
+{
+  "schemaVersion": 1,
+  "scope": "Fresh native CPU/emulator qualification against complete native installation built by canonical Wasm builder; not a hosted/native artifact comparison.",
+  "sourceRevision": "4cfe2bbb8980a21c8b01531c97918dfff01c16a4",
+  "sourceTree": "ecf3978627e4ba8bad5b971ca47e7e3181f152c2",
+  "sourceUnchanged": true,
+  "stagingUnchanged": true,
+  "runnerUnchanged": true,
+  "passed": true,
+  "cellCounts": {
+    "interruptStack": 40,
+    "pascalWrites": 18,
+    "smallboardRuntime": 104,
+    "examples": 15
+  },
+  "reports": {
+    "index": {
+      "path": "index.json.gz",
+      "sha256": "c5c01ce6c406f0a4f0162ad421a34b0cac9c2ab013a658c98dbc1967cdfd44c5",
+      "uncompressedSha256": "ffe2ad2f9ae7e6fea525a37882614c6f6827a2ae0fdd1d26391a129802d6c2a5"
+    },
+    "interrupt-stack": {
+      "path": "interrupt-stack.json.gz",
+      "sha256": "179ebe536ba14a03101b77fcc39de724e3d11d0cb24ebb15f6ad8ab30b8ac1e2",
+      "uncompressedSha256": "d0aad2446e3cd46749c2924ffcb6f571b6bc8c4d21b155f6540995aa83541c7f"
+    },
+    "pascal-writes": {
+      "path": "pascal-writes.json.gz",
+      "sha256": "a2403068101e5d8a3e59dad46bed1a9c8e3caa5be78581ae8429c31a1e7e1e28",
+      "uncompressedSha256": "37e7506d4b02bf24d57f491fe754b14dcc5cc6314321508ae3c0ee3952c885f1"
+    },
+    "smallboard-runtime": {
+      "path": "smallboard-runtime.json.gz",
+      "sha256": "3e2d9cde86222c3bcd231bf8138c40066e75b4db84a3ee5a3cb970817b1c176d",
+      "uncompressedSha256": "18a6d0afe0366833a4febb622368b9aaf4148c5d0015abbe13bcc69dfedf160c"
+    }
+  },
+  "runnerSha256": "846754c9900cee4932418b28605098605928f6be801f429f14e9cb06c3b2644e",
+  "stagingInventorySha256": "9d5759005ea096f49005b21013976d5e760f7425f87688c9fad6689824d39158",
+  "artifactBundle": {
+    "path": "artifacts.zip",
+    "sha256": "7197bb070267ef5e8cb9321a6b27962cc60f1bd3b8cb169e8fded7f353622cdd",
+    "bytes": 859216
+  },
+  "orchestration": {
+    "path": "qualify-fresh-native.py",
+    "sha256": "d860c05f1c24d44a842f4d0091053b474f2e79ccac94f7a2cf427a5e24c8433d"
+  }
+}

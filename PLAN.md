@@ -20,11 +20,19 @@ range/trap, narrow-store and file defects exposed by real execution. Occam now
 has an explicit profile on every maintained target, including DOS, PC BIOS,
 Z80, constrained V7 files and all five 8051 destinations. Component
 receipts are preserved separately from the clean combined-package gate.
-[PR #68](https://github.com/CrispStrobe/ack/pull/68) preserves PR #63's complete
-ancestry and now reconciles main through `27f8d568`, including PRs #88–#91.
+[PR #68](https://github.com/CrispStrobe/ack/pull/68) and its closing reconciliation
+preserve PR #63 through `573334e4` and main through `ce51d6d6`, including
+PRs #88–#92. The new PR #63 runner/builder work is covered by the canonical
+runner, builder adapter and portable backend output buffer already in `4cfe2bbb`;
+its ancestry is retained without replaying older compiler or harness files.
 The [PR #91 integration review](doc/PR91-INTEGRATION-REVIEW-2026-12-01.md)
-separates the new small-board Pascal/memory changes from the verified package;
-those changed compiler/runtime inputs require fresh qualification.
+separates the new small-board Pascal/memory changes from the verified package.
+Fresh source `4cfe2bbb` passes the complete 592-cell native and Node matrices,
+all 592 native/Node byte comparisons, 408 checked executions per host and the
+expanded native interrupt/Pascal/small-board gates. Each matrix separately
+records 184 unexecuted cells. The [recovery closeout](doc/WASM-RECOVERY-2026-12-01.md)
+binds these results to that source and package; closing changes add documentation
+and retained evidence only.
 The macro converter retains independent exact-byte and rejection controls;
 its original failures and subsequent PR #84 reconciliation remain recorded.
 PR #83's clearer documentation structure is adapted to the current catalog.
@@ -39,8 +47,8 @@ Source is saved incrementally to the remote PR branch. The verified `4d9cb494`
 package passes the complete compiler/browser/runner gates, including the
 repaired Occam embedding fixture. The
 [recovery evidence](doc/audit/2026-12-01/wasm-recovery/summary.json) preserves its
-source and package identities. New integration CI, package/browser gates and
-guarded main/default delivery remain open. The
+source and package identities. Final integration CI/browser gates and guarded
+main/default delivery remain open. The
 [original embedding failures](doc/audit/2026-12-01/embedding-repair/README.md)
 retain their original revision boundaries and failure status.
 

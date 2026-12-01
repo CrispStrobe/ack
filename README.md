@@ -11,9 +11,13 @@ language/runtime repairs, an 8051/STC route and a WebAssembly-hosted compiler.
 records the complete qualification of **148 language/platform pairs across all
 23 maintained targets** at source `4d9cb494`. Node, Chromium, Firefox and WebKit
 each pass 592 native-byte comparisons; all seven supplied language families
-have explicit target/runtime profiles. The subsequent integration of PR #91's
-small-board Pascal changes needs a fresh package and regression gate before
-delivery. The verified earlier package keeps its original source identity.
+have explicit target/runtime profiles. The subsequent PR #91 integration and
+interrupt-reserve repair are rebuilt at `4cfe2bbb`: native and Node each pass
+592 compilations and 408 checked target executions, and Node matches all 592
+native artifacts. The [recovery closeout](doc/WASM-RECOVERY-2026-12-01.md)
+records those receipts, the documentation-only reconciliation with newer main,
+and the final remote/browser gate still required before delivery. The earlier
+verified package keeps its original source identity.
 
 **At a glance**
 

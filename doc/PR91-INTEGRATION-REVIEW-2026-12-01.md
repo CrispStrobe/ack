@@ -83,19 +83,29 @@ python3 scripts/test-i51-interrupt-stack.py \
 
 ## Integration gate
 
-This checkpoint records the independent regression and passing component repair.
-Successful component controls alone do not qualify the combined package.
+The independent component comparison is followed by a clean canonical build at
+`4cfe2bbb8980a21c8b01531c97918dfff01c16a4`. Its
+[fresh native receipts](audit/2026-12-01/wasm-recovery/current-native/manifest.json)
+pass 40 interrupt controls, 18 Pascal output cases including minimum integers,
+104 small-board runtime controls and 15 examples across the five i51 platforms.
+The source, complete installed tree and runner remain unchanged across those
+checks. These are native CPU/emulator results, distinct from hosted comparisons.
 
 - [x] Preserve the old/new/incorrect-expectation receipts and reproduce the
   repaired interrupt case on both small parts at O0/O1.
-- [ ] Run the five i51 platform suites, Pascal examples and buffer/output
-  controls, including the expanded 18-case Pascal output gate, plus the
-  constrained Fortran/Occam/Modula-2/BASIC runtime gates on the combined build.
-- [ ] Rebuild the canonical package from a clean saved source; compare all 148
-  language/platform pairs and execute every advertised i51 fixture.
+- [x] Run Pascal examples and buffer/output controls, including the expanded
+  18-case Pascal output gate, plus the constrained Fortran/Occam/Modula-2/BASIC
+  runtime gates on the complete native build.
+- [x] Rebuild the canonical package from a clean saved source and compare all
+  148 language/platform pairs in native and Node: 592 compilations per host,
+  592 native-byte matches, 408 checked target executions per host and 184
+  explicit unexecuted cells. Every advertised i51 fixture executes; all
+  75 native/Wasm i51 assembly comparisons pass.
+- [ ] Complete the five i51 platform suites and all applicable final CI gates
+  for the closing source, preserving named memory exclusions separately.
 - [ ] Complete the browser/editor/embedding/CP-M/offline gates, applicable
   native CI and independent downloaded-artifact verification before delivery.
 
-Raw component and combined-package evidence is added with its exact source and
-artifact identities as these gates complete. No physical-board or general
+The [recovery closeout](WASM-RECOVERY-2026-12-01.md) records the current package
+identities and remaining remote/browser gate. No physical-board or general
 interrupt-nesting claim follows from the bounded Timer0 control.

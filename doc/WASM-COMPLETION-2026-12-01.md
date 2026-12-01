@@ -11,8 +11,13 @@ together with the repaired embedding, editor, CP/M and offline gates. Its
 downloaded package is independently verified below.
 
 Main subsequently gained PR #91's Pascal runtime and small-board memory changes.
-That integration preserves all 148 profiles but changes compiler/runtime inputs;
-its package and execution gates must be run again. The verified `4d9cb494`
+That integration preserves all 148 profiles but changes compiler/runtime inputs.
+Fresh source `4cfe2bbb` now passes 592 native and 592 Node compilations, all
+592 native/Node byte comparisons, 408 checked target executions per host and
+75 native/Wasm i51 assembly comparisons. Each matrix explicitly leaves 184
+cells unexecuted. The [recovery closeout](WASM-RECOVERY-2026-12-01.md) records
+the new package identity and focused native receipts; the final remote/browser
+gate remains open. The verified `4d9cb494`
 receipts are preserved as a complete earlier boundary, not relabeled as tests
 of the later integration. See the [PR #91 review](PR91-INTEGRATION-REVIEW-2026-12-01.md).
 
@@ -43,8 +48,8 @@ overview PRs #86/#87. The earlier
 reconciliation through `f4f4dde7` changed ancestry only; the newer main adds
 macro conversion and a README structure that is reconciled with current facts.
 
-Recovery verified that PR #63's current head `445e667d` is an ancestor of
-`1c7f7ddd`, with no independent commits left outside this continuation. The
+Recovery verified that PR #63's then-reviewed head `445e667d` is an ancestor of
+`1c7f7ddd`, with no independent commits at that head left outside this continuation. The
 `1c7f7ddd` merge incorporates main `7eddcc52` and PRs #88–#90. Compared with
 qualified source `4d9cb494`, it changes only `README.md`, `doc/I51-PLAN.md` and
 the 8051 assembler regression script; the other 9,009 Git entries, including
@@ -60,6 +65,15 @@ inputs, so the earlier three-path identity argument stops at `1c7f7ddd`.
 The [integration review](PR91-INTEGRATION-REVIEW-2026-12-01.md) records the
 interrupt-reserve regression exposed during reconciliation and its separate
 qualification requirements.
+
+Main later merged PR #92's documentation as `ce51d6d6`; the closing
+reconciliation retains that ABI update with corrections for the repaired
+32-byte interrupt reserve, hardware-stack/frame behavior and actual test scope.
+PR #63 advanced through `573334e4`. Its new five-part execution wiring and
+legacy builder repairs are already covered by this candidate's canonical
+matrix/adapter and explicit backend output buffer. Their ancestry is preserved
+without replacing the stronger current implementation. These closing changes
+are documentation and evidence only relative to frozen source `4cfe2bbb`.
 
 PR #77's `.dup` entry point remains an alias to the stronger byte-copy
 implementation, including zero-length and large copies. The [PR #79 review](PR79-REVIEW-2026-12-01.md)
@@ -392,16 +406,22 @@ Completed for the immutable `4d9cb494` package above:
 
 Required for the subsequent integration with main's PR #91:
 
-- [ ] Rebuild the changed Pascal/runtime and memory-layout inputs, retain
+- [x] Rebuild the changed Pascal/runtime and memory-layout inputs, retain
   independent old/new/error controls, and repeat the interrupt-reserve repair
   and expanded 18-case Pascal output gate against the complete installation.
   The separate [boot-object comparison](audit/2026-12-01/pr91-isr/index.json)
-  already passes all 40 repaired controls and retains the incoming failures.
-- [ ] Freeze the reconciled source and repeat the complete package, target
-  execution, browser, embedding, CP/M and offline gates.
+  passes all 40 repaired controls and retains the incoming failures. The
+  [fresh native installation](audit/2026-12-01/wasm-recovery/current-native/manifest.json)
+  at `4cfe2bbb` passes 40 interrupt controls, 18 Pascal output cases,
+  104 small-board controls and 15 example programs.
+- [x] Freeze the reconciled source and rebuild the canonical package; repeat
+  the complete native/Node matrix and all 75 i51 assembly comparisons. The
+  [recovery closeout](WASM-RECOVERY-2026-12-01.md) records its distinct identities.
+- [ ] Complete the final browser, embedding, CP/M and offline gates for the
+  closing source.
 - [ ] Verify applicable CI and the downloaded artifact for that source before
   guarded integration; then check post-merge CI and align `main` and `default`.
 
-The new gate will receive its own source/package hashes and receipts. Mobile
+Final remote results will retain their own source/package hashes and receipts. Mobile
 devices, embedded webviews, physical boards and complete language conformance
 remain separately scoped measurements.
