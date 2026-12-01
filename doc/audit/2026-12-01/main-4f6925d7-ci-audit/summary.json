@@ -1,0 +1,105 @@
+{
+  "source": "4f6925d70e1187ccf41854b47d5e1eeec1be00af",
+  "tree": "0d5779d4992a1862f917b3bbd4fd993c9075f4ba",
+  "sourceFileCountFromManifest": 9127,
+  "sourceInventoryFromManifest": "e26fb44baa331b3fefa9359f89f4eee28d53cdd0dc88663586b4d55f3873e623",
+  "run": 46753803617,
+  "job": 143023780436,
+  "actualSuccessfulSteps": 67,
+  "artifact": 15551897393,
+  "outer": {
+    "bytes": 188412267,
+    "sha256": "1c02250d9d9f23f47005bd52d282702e49079c05599e0fc8c29cb28e90e3b85e",
+    "entries": 33105,
+    "crcVerified": true
+  },
+  "full": {
+    "zip": {
+      "bytes": 11491395,
+      "sha256": "5b0bb8711ec50b04295e2a19dd8822d720bd639d55f75418310cf7c156fc47ff"
+    },
+    "manifest": {
+      "bytes": 208020,
+      "sha256": "b2cb56b48bbedd7be3ea5ede7a2f4946d7ddd5c8dfb624078d62429168fc4b68"
+    },
+    "files": 146,
+    "payloads": 550,
+    "targets": 23,
+    "pairs": 148
+  },
+  "mips": {
+    "zip": {
+      "bytes": 1705299,
+      "sha256": "fab0c9239340b676fcbdbb9b9e317b2683476703d6d322b21a9574ca9be096d4"
+    },
+    "manifest": {
+      "bytes": 40079,
+      "sha256": "8d2bdbbafeb21edb8d29eb0d71b73cf9158baba6f0867fd6e954b2b0932de295"
+    },
+    "files": 58,
+    "payloads": 102,
+    "targets": 1,
+    "pairs": 7
+  },
+  "matrix": {
+    "retainedArtifactReferencesRehashed": 4200,
+    "actualHostedNativePairs": 2396,
+    "fullHosts": [
+      "node",
+      "chromium",
+      "firefox",
+      "webkit"
+    ],
+    "fullComparisonsPerHost": 592,
+    "fullHostedExecutionsPerHost": 408,
+    "fullNotRunPerHost": 184,
+    "mipsComparisons": 28,
+    "mipsHostedExecutions": 28
+  },
+  "public": {
+    "artifacts": 111,
+    "comparisons": 74
+  },
+  "editor": 189,
+  "regeneration": {
+    "members": 2460,
+    "archives": 34,
+    "recipes": 2528,
+    "protectedInputInventoryRecords": 3466,
+    "nativeInventoryFiles": 646,
+    "changedRawNativeArchives": 34,
+    "summary": {
+      "bytes": 2010379,
+      "sha256": "6545303bf68932bd20029acf3af0b9ca7e17b0a955c9b323796332bbc4a7a0b7"
+    },
+    "baseline": {
+      "bytes": 1098206,
+      "sha256": "ebdc8dbe62325b330a094d6e2d536e4f76b0ee6c5dbac285b92b5683a0af9554"
+    },
+    "after": {
+      "bytes": 1512333,
+      "sha256": "531a6f7e2e8478b255e81bd953cb085fed6675d6b6782c1747a83abdb7e42bf2"
+    },
+    "rebuiltArchives": {
+      "bytes": 504977,
+      "sha256": "ee7be23a0b22fafc3fd943410e5d80d93d00d59e3ecf2cbf52fd875341492a97"
+    }
+  },
+  "receiptTopLevelStatuses": {
+    "passed": 63,
+    "otherSchema": 28
+  },
+  "method": [
+    "Downloaded artifact and checked outer SHA against GitHub metadata, ZIP CRC and unique entries.",
+    "Verified both package ZIPs against build receipts, clean source linkage, manifest-listed files and decoded filesystem payloads; checked duplicated package entries against actual ZIP.",
+    "Rehashed retained matrix artifacts and directly compared hosted/native binaries and checked hosted execution receipt statuses and expected output; compared public compiler and editor artifacts to native bytes.",
+    "Rehashed baseline, regenerated and archive tarballs; compared each regenerated member directly; reconstructed V7 archive normalization independently, zeroing six timestamp/uid/gid bytes and setting mode to 0644, verifying name/order/size/contents/zero odd padding; checked equality to original packaged payloads and staged/raw archives.",
+    "Checked both native inventory record sets and exact changed archive subset, plan/graph/receipt hashes and sequential 2528 preview and actual recipe progress rows."
+  ],
+  "limitations": [
+    "Retained evidence audit, not a new execution; source inventory SHA and count read from manifest, not independently recomputed.",
+    "Protected inputs represented by inventory records, not all original files; runtime/helper receipts scanned at top level only.",
+    "34 raw archive metadata changes expected; no whole-distribution, cross-host, mobile/webview or physical hardware claim.",
+    "This integrated main source is not PR108's current combined source. PR108 still requires its own CI and artifact audit; default not advanced."
+  ]
+}
