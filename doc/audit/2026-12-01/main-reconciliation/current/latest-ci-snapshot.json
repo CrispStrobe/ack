@@ -1,11 +1,12 @@
 {
   "schemaVersion": 1,
   "repository": "CrispStrobe/ack",
-  "observedAt": "2026-12-01T13:28:28.780482+00:00",
+  "observationStartedAt": "2026-12-01T13:39:24.836309+00:00",
   "baselineMain": "462a80f53c55852299be1eb69b6cbf90f46db029",
   "refs": {
-    "main": "462a80f53c55852299be1eb69b6cbf90f46db029",
-    "default": "92e02dc9ebf543ce99da16be6b301eb18b668cb1"
+    "main": "f3c8709f608602c0c4301aea494694899daef657",
+    "default": "92e02dc9ebf543ce99da16be6b301eb18b668cb1",
+    "evidence/wasm-main-reconciliation-20261201": "0774e94ab88b9e98c058bd0f4117035691341508"
   },
   "prs": [
     {
@@ -22,7 +23,7 @@
       "labels": [
         "ci:full"
       ],
-      "updatedAt": "2026-12-01T13:16:24Z",
+      "updatedAt": "2026-12-01T13:37:01Z",
       "url": "https://github.com/CrispStrobe/ack/pull/93"
     },
     {
@@ -39,8 +40,23 @@
       "labels": [
         "ci:full"
       ],
-      "updatedAt": "2026-12-01T13:14:56Z",
+      "updatedAt": "2026-12-01T13:36:57Z",
       "url": "https://github.com/CrispStrobe/ack/pull/68"
+    },
+    {
+      "number": 96,
+      "title": "i51: string literals and other rom data in code memory (stc89, stc15w)",
+      "state": "closed",
+      "mergedAt": "2026-12-01T13:31:44Z",
+      "closedAt": "2026-12-01T13:31:44Z",
+      "head": "0a72cc4b1d6b2cf29880423275c2754ac74e7199",
+      "headRef": "feat/i51-rom-in-code",
+      "base": "462a80f53c55852299be1eb69b6cbf90f46db029",
+      "baseRef": "main",
+      "draft": false,
+      "labels": [],
+      "updatedAt": "2026-12-01T13:31:47Z",
+      "url": "https://github.com/CrispStrobe/ack/pull/96"
     },
     {
       "number": 95,
@@ -71,21 +87,6 @@
       "labels": [],
       "updatedAt": "2026-12-01T13:05:20Z",
       "url": "https://github.com/CrispStrobe/ack/pull/97"
-    },
-    {
-      "number": 96,
-      "title": "i51: string literals and other rom data in code memory (stc89, stc15w)",
-      "state": "open",
-      "mergedAt": null,
-      "closedAt": null,
-      "head": "0a72cc4b1d6b2cf29880423275c2754ac74e7199",
-      "headRef": "feat/i51-rom-in-code",
-      "base": "462a80f53c55852299be1eb69b6cbf90f46db029",
-      "baseRef": "main",
-      "draft": false,
-      "labels": [],
-      "updatedAt": "2026-12-01T12:49:45Z",
-      "url": "https://github.com/CrispStrobe/ack/pull/96"
     },
     {
       "number": 63,
@@ -368,18 +369,20 @@
             {
               "id": 142666640350,
               "name": "build-windows",
-              "status": "queued",
+              "status": "in_progress",
               "conclusion": null,
-              "started_at": "2026-12-01T13:15:03Z",
+              "started_at": "2026-12-01T13:30:54Z",
               "completed_at": null,
-              "runner_name": "",
+              "runner_name": "GitHub Actions 1000532538",
               "html_url": "https://github.com/CrispStrobe/ack/actions/runs/46654338802/job/142666640350",
               "requiredActualJob": true,
               "expectedDuplicateSkip": false,
-              "stepCount": 0,
-              "successfulSteps": 0,
+              "stepCount": 7,
+              "successfulSteps": 3,
               "failedSteps": [],
-              "activeSteps": []
+              "activeSteps": [
+                "build"
+              ]
             },
             {
               "id": 142666641016,
@@ -498,29 +501,31 @@
           "name": "cuf64 runtime",
           "event": "push",
           "head_sha": "cef738d19d1633d6d1c8f57536bf3c528af22afe",
-          "status": "queued",
+          "status": "in_progress",
           "conclusion": null,
           "run_attempt": 1,
           "created_at": "2026-12-01T13:14:57Z",
-          "updated_at": "2026-12-01T13:14:58Z",
+          "updated_at": "2026-12-01T13:34:03Z",
           "html_url": "https://github.com/CrispStrobe/ack/actions/runs/46654324388",
           "latestForWorkflowEvent": true,
           "jobs": [
             {
               "id": 142666588806,
               "name": "cuf64",
-              "status": "queued",
+              "status": "in_progress",
               "conclusion": null,
-              "started_at": "2026-12-01T13:14:58Z",
+              "started_at": "2026-12-01T13:34:02Z",
               "completed_at": null,
-              "runner_name": "",
+              "runner_name": "GitHub Actions 1000532562",
               "html_url": "https://github.com/CrispStrobe/ack/actions/runs/46654324388/job/142666588806",
               "requiredActualJob": true,
               "expectedDuplicateSkip": false,
-              "stepCount": 0,
-              "successfulSteps": 0,
+              "stepCount": 11,
+              "successfulSteps": 3,
               "failedSteps": [],
-              "activeSteps": []
+              "activeSteps": [
+                "build ACK"
+              ]
             }
           ]
         },
@@ -529,27 +534,27 @@
           "name": "C/C++ CI",
           "event": "push",
           "head_sha": "cef738d19d1633d6d1c8f57536bf3c528af22afe",
-          "status": "queued",
-          "conclusion": null,
+          "status": "completed",
+          "conclusion": "success",
           "run_attempt": 1,
           "created_at": "2026-12-01T13:14:57Z",
-          "updated_at": "2026-12-01T13:14:58Z",
+          "updated_at": "2026-12-01T13:38:02Z",
           "html_url": "https://github.com/CrispStrobe/ack/actions/runs/46654324242",
           "latestForWorkflowEvent": true,
           "jobs": [
             {
               "id": 142666590334,
               "name": "build-linux",
-              "status": "queued",
-              "conclusion": null,
-              "started_at": "2026-12-01T13:14:58Z",
-              "completed_at": null,
-              "runner_name": "",
+              "status": "completed",
+              "conclusion": "success",
+              "started_at": "2026-12-01T13:29:14Z",
+              "completed_at": "2026-12-01T13:38:01Z",
+              "runner_name": "GitHub Actions 1000532534",
               "html_url": "https://github.com/CrispStrobe/ack/actions/runs/46654324242/job/142666590334",
               "requiredActualJob": true,
               "expectedDuplicateSkip": false,
-              "stepCount": 0,
-              "successfulSteps": 0,
+              "stepCount": 67,
+              "successfulSteps": 67,
               "failedSteps": [],
               "activeSteps": []
             },
@@ -603,16 +608,16 @@
             {
               "id": 142666582285,
               "name": "compile (fork-head)",
-              "status": "queued",
-              "conclusion": null,
-              "started_at": "2026-12-01T13:14:57Z",
-              "completed_at": null,
-              "runner_name": "",
+              "status": "completed",
+              "conclusion": "success",
+              "started_at": "2026-12-01T13:36:45Z",
+              "completed_at": "2026-12-01T13:39:01Z",
+              "runner_name": "GitHub Actions 1000532570",
               "html_url": "https://github.com/CrispStrobe/ack/actions/runs/46654324219/job/142666582285",
               "requiredActualJob": true,
               "expectedDuplicateSkip": false,
-              "stepCount": 0,
-              "successfulSteps": 0,
+              "stepCount": 10,
+              "successfulSteps": 9,
               "failedSteps": [],
               "activeSteps": []
             },
@@ -639,162 +644,44 @@
           "name": "Wasm hosted compiler",
           "event": "push",
           "head_sha": "cef738d19d1633d6d1c8f57536bf3c528af22afe",
-          "status": "queued",
+          "status": "in_progress",
           "conclusion": null,
           "run_attempt": 1,
           "created_at": "2026-12-01T13:14:57Z",
-          "updated_at": "2026-12-01T13:14:58Z",
+          "updated_at": "2026-12-01T13:32:49Z",
           "html_url": "https://github.com/CrispStrobe/ack/actions/runs/46654324217",
           "latestForWorkflowEvent": true,
           "jobs": [
             {
               "id": 142666588821,
               "name": "multi-language-cpm",
-              "status": "queued",
+              "status": "in_progress",
               "conclusion": null,
-              "started_at": "2026-12-01T13:14:58Z",
+              "started_at": "2026-12-01T13:32:48Z",
               "completed_at": null,
-              "runner_name": "",
+              "runner_name": "GitHub Actions 1000532553",
               "html_url": "https://github.com/CrispStrobe/ack/actions/runs/46654324217/job/142666588821",
               "requiredActualJob": true,
               "expectedDuplicateSkip": false,
-              "stepCount": 0,
-              "successfulSteps": 0,
+              "stepCount": 61,
+              "successfulSteps": 6,
               "failedSteps": [],
-              "activeSteps": []
+              "activeSteps": [
+                "Build the native oracle, hosted compiler and CP/M runner"
+              ]
             }
           ]
         }
       ],
       "summary": {
         "requiredActualJobs": 10,
-        "actualPassed": 0,
-        "actualPending": 10,
+        "actualPassed": 2,
+        "actualQueued": 5,
+        "actualInProgress": 3,
+        "actualOtherPending": [],
         "actualFailedOrCancelled": [],
         "intentionalDuplicateSkips": 4
-      },
-      "blockingJobs": [
-        {
-          "runId": 46654338802,
-          "workflow": "C/C++ CI",
-          "event": "pull_request",
-          "id": 142666640350,
-          "name": "build-windows",
-          "status": "queued",
-          "conclusion": null,
-          "activeSteps": [],
-          "failedSteps": [],
-          "url": "https://github.com/CrispStrobe/ack/actions/runs/46654338802/job/142666640350"
-        },
-        {
-          "runId": 46654338802,
-          "workflow": "C/C++ CI",
-          "event": "pull_request",
-          "id": 142666641016,
-          "name": "build-macos",
-          "status": "queued",
-          "conclusion": null,
-          "activeSteps": [],
-          "failedSteps": [],
-          "url": "https://github.com/CrispStrobe/ack/actions/runs/46654338802/job/142666641016"
-        },
-        {
-          "runId": 46654338738,
-          "workflow": "Brickwright DOS and CP/M compile matrix",
-          "event": "pull_request",
-          "id": 142666631775,
-          "name": "compile (fork-head)",
-          "status": "queued",
-          "conclusion": null,
-          "activeSteps": [],
-          "failedSteps": [],
-          "url": "https://github.com/CrispStrobe/ack/actions/runs/46654338738/job/142666631775"
-        },
-        {
-          "runId": 46654338738,
-          "workflow": "Brickwright DOS and CP/M compile matrix",
-          "event": "pull_request",
-          "id": 142666632576,
-          "name": "compile (consumer-pin)",
-          "status": "queued",
-          "conclusion": null,
-          "activeSteps": [],
-          "failedSteps": [],
-          "url": "https://github.com/CrispStrobe/ack/actions/runs/46654338738/job/142666632576"
-        },
-        {
-          "runId": 46654338727,
-          "workflow": "cuf64 runtime",
-          "event": "pull_request",
-          "id": 142666640679,
-          "name": "cuf64",
-          "status": "queued",
-          "conclusion": null,
-          "activeSteps": [],
-          "failedSteps": [],
-          "url": "https://github.com/CrispStrobe/ack/actions/runs/46654338727/job/142666640679"
-        },
-        {
-          "runId": 46654324388,
-          "workflow": "cuf64 runtime",
-          "event": "push",
-          "id": 142666588806,
-          "name": "cuf64",
-          "status": "queued",
-          "conclusion": null,
-          "activeSteps": [],
-          "failedSteps": [],
-          "url": "https://github.com/CrispStrobe/ack/actions/runs/46654324388/job/142666588806"
-        },
-        {
-          "runId": 46654324242,
-          "workflow": "C/C++ CI",
-          "event": "push",
-          "id": 142666590334,
-          "name": "build-linux",
-          "status": "queued",
-          "conclusion": null,
-          "activeSteps": [],
-          "failedSteps": [],
-          "url": "https://github.com/CrispStrobe/ack/actions/runs/46654324242/job/142666590334"
-        },
-        {
-          "runId": 46654324219,
-          "workflow": "Brickwright DOS and CP/M compile matrix",
-          "event": "push",
-          "id": 142666582285,
-          "name": "compile (fork-head)",
-          "status": "queued",
-          "conclusion": null,
-          "activeSteps": [],
-          "failedSteps": [],
-          "url": "https://github.com/CrispStrobe/ack/actions/runs/46654324219/job/142666582285"
-        },
-        {
-          "runId": 46654324219,
-          "workflow": "Brickwright DOS and CP/M compile matrix",
-          "event": "push",
-          "id": 142666582772,
-          "name": "compile (consumer-pin)",
-          "status": "queued",
-          "conclusion": null,
-          "activeSteps": [],
-          "failedSteps": [],
-          "url": "https://github.com/CrispStrobe/ack/actions/runs/46654324219/job/142666582772"
-        },
-        {
-          "runId": 46654324217,
-          "workflow": "Wasm hosted compiler",
-          "event": "push",
-          "id": 142666588821,
-          "name": "multi-language-cpm",
-          "status": "queued",
-          "conclusion": null,
-          "activeSteps": [],
-          "failedSteps": [],
-          "url": "https://github.com/CrispStrobe/ack/actions/runs/46654324217/job/142666588821"
-        }
-      ]
+      }
     },
     {
       "pr": 93,
@@ -1087,29 +974,31 @@
           "name": "C/C++ CI",
           "event": "push",
           "head_sha": "c8d8746cdd82163e4365132f6030e19a713abe2d",
-          "status": "queued",
+          "status": "in_progress",
           "conclusion": null,
           "run_attempt": 1,
           "created_at": "2026-12-01T13:16:25Z",
-          "updated_at": "2026-12-01T13:16:27Z",
+          "updated_at": "2026-12-01T13:37:55Z",
           "html_url": "https://github.com/CrispStrobe/ack/actions/runs/46654587098",
           "latestForWorkflowEvent": true,
           "jobs": [
             {
               "id": 142667502005,
               "name": "build-linux",
-              "status": "queued",
+              "status": "in_progress",
               "conclusion": null,
-              "started_at": "2026-12-01T13:16:27Z",
+              "started_at": "2026-12-01T13:37:54Z",
               "completed_at": null,
-              "runner_name": "",
+              "runner_name": "GitHub Actions 1000532573",
               "html_url": "https://github.com/CrispStrobe/ack/actions/runs/46654587098/job/142667502005",
               "requiredActualJob": true,
               "expectedDuplicateSkip": false,
-              "stepCount": 0,
-              "successfulSteps": 0,
+              "stepCount": 66,
+              "successfulSteps": 2,
               "failedSteps": [],
-              "activeSteps": []
+              "activeSteps": [
+                "apt"
+              ]
             },
             {
               "id": 142667504294,
@@ -1149,142 +1038,39 @@
       "summary": {
         "requiredActualJobs": 10,
         "actualPassed": 0,
-        "actualPending": 10,
+        "actualQueued": 9,
+        "actualInProgress": 1,
+        "actualOtherPending": [],
         "actualFailedOrCancelled": [],
         "intentionalDuplicateSkips": 4
-      },
-      "blockingJobs": [
-        {
-          "runId": 46654597242,
-          "workflow": "C/C++ CI",
-          "event": "pull_request",
-          "id": 142667533492,
-          "name": "build-windows",
-          "status": "queued",
-          "conclusion": null,
-          "activeSteps": [],
-          "failedSteps": [],
-          "url": "https://github.com/CrispStrobe/ack/actions/runs/46654597242/job/142667533492"
-        },
-        {
-          "runId": 46654597242,
-          "workflow": "C/C++ CI",
-          "event": "pull_request",
-          "id": 142667534250,
-          "name": "build-macos",
-          "status": "queued",
-          "conclusion": null,
-          "activeSteps": [],
-          "failedSteps": [],
-          "url": "https://github.com/CrispStrobe/ack/actions/runs/46654597242/job/142667534250"
-        },
-        {
-          "runId": 46654597096,
-          "workflow": "Brickwright DOS and CP/M compile matrix",
-          "event": "pull_request",
-          "id": 142667522444,
-          "name": "compile (fork-head)",
-          "status": "queued",
-          "conclusion": null,
-          "activeSteps": [],
-          "failedSteps": [],
-          "url": "https://github.com/CrispStrobe/ack/actions/runs/46654597096/job/142667522444"
-        },
-        {
-          "runId": 46654597096,
-          "workflow": "Brickwright DOS and CP/M compile matrix",
-          "event": "pull_request",
-          "id": 142667522756,
-          "name": "compile (consumer-pin)",
-          "status": "queued",
-          "conclusion": null,
-          "activeSteps": [],
-          "failedSteps": [],
-          "url": "https://github.com/CrispStrobe/ack/actions/runs/46654597096/job/142667522756"
-        },
-        {
-          "runId": 46654597068,
-          "workflow": "cuf64 runtime",
-          "event": "pull_request",
-          "id": 142667531270,
-          "name": "cuf64",
-          "status": "queued",
-          "conclusion": null,
-          "activeSteps": [],
-          "failedSteps": [],
-          "url": "https://github.com/CrispStrobe/ack/actions/runs/46654597068/job/142667531270"
-        },
-        {
-          "runId": 46654587330,
-          "workflow": "Wasm hosted compiler",
-          "event": "push",
-          "id": 142667502946,
-          "name": "multi-language-cpm",
-          "status": "queued",
-          "conclusion": null,
-          "activeSteps": [],
-          "failedSteps": [],
-          "url": "https://github.com/CrispStrobe/ack/actions/runs/46654587330/job/142667502946"
-        },
-        {
-          "runId": 46654587271,
-          "workflow": "cuf64 runtime",
-          "event": "push",
-          "id": 142667501384,
-          "name": "cuf64",
-          "status": "queued",
-          "conclusion": null,
-          "activeSteps": [],
-          "failedSteps": [],
-          "url": "https://github.com/CrispStrobe/ack/actions/runs/46654587271/job/142667501384"
-        },
-        {
-          "runId": 46654587234,
-          "workflow": "Brickwright DOS and CP/M compile matrix",
-          "event": "push",
-          "id": 142667493633,
-          "name": "compile (consumer-pin)",
-          "status": "queued",
-          "conclusion": null,
-          "activeSteps": [],
-          "failedSteps": [],
-          "url": "https://github.com/CrispStrobe/ack/actions/runs/46654587234/job/142667493633"
-        },
-        {
-          "runId": 46654587234,
-          "workflow": "Brickwright DOS and CP/M compile matrix",
-          "event": "push",
-          "id": 142667494466,
-          "name": "compile (fork-head)",
-          "status": "queued",
-          "conclusion": null,
-          "activeSteps": [],
-          "failedSteps": [],
-          "url": "https://github.com/CrispStrobe/ack/actions/runs/46654587234/job/142667494466"
-        },
-        {
-          "runId": 46654587098,
-          "workflow": "C/C++ CI",
-          "event": "push",
-          "id": 142667502005,
-          "name": "build-linux",
-          "status": "queued",
-          "conclusion": null,
-          "activeSteps": [],
-          "failedSteps": [],
-          "url": "https://github.com/CrispStrobe/ack/actions/runs/46654587098/job/142667502005"
-        }
-      ]
+      }
     }
   ],
   "errors": [],
-  "changesSincePrior": [],
-  "mainChanged": false,
-  "completedAt": "2026-12-01T13:28:46.455256+00:00",
+  "changesSincePrior": [
+    {
+      "number": 96,
+      "title": "i51: string literals and other rom data in code memory (stc89, stc15w)",
+      "state": "closed",
+      "mergedAt": "2026-12-01T13:31:44Z",
+      "closedAt": "2026-12-01T13:31:44Z",
+      "head": "0a72cc4b1d6b2cf29880423275c2754ac74e7199",
+      "headRef": "feat/i51-rom-in-code",
+      "base": "462a80f53c55852299be1eb69b6cbf90f46db029",
+      "baseRef": "main",
+      "draft": false,
+      "labels": [],
+      "updatedAt": "2026-12-01T13:31:47Z",
+      "url": "https://github.com/CrispStrobe/ack/pull/96"
+    }
+  ],
+  "headChanges": [],
+  "mainChanged": true,
+  "observationCompletedAt": "2026-12-01T13:39:43.581287+00:00",
   "applicabilityNotes": [
-    "Push and pull_request runs both enumerated at each exact candidate head; job listing is the latest attempt.",
-    "Only the latest run for each workflow/event pair is included in current gate totals; superseded run entries remain in the snapshot.",
-    "Configured C/C++ push macOS/Windows, same-repository PR Linux and same-repository PR WASM skips are excluded from passes.",
-    "No retries, PR/ref changes, source edits or merges performed."
+    "Both push and PR workflows enumerated at exact candidate heads; latest attempts only.",
+    "Latest run for each workflow/event is counted; superseded run entries are retained.",
+    "Intentional C/C++ push macOS/Windows and same-repository PR Linux/WASM skips do not count as successful executions.",
+    "Read-only: no retries, merges, edits, ref or PR changes."
   ]
 }

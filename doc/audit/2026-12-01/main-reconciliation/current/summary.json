@@ -30,8 +30,8 @@
     "explicitSkips": 2,
     "classifierAssertions": 12
   },
-  "combinedWasmMatrixStatus": "running; see subsequent checkpoint",
-  "requiredRemoteCI": "pending; old package passes retain their original source identities",
+  "combinedWasmMatrixStatus": "passed",
+  "requiredRemoteCI": "Current source/browser/consumer gates remain required; main advanced independently after this package was built.",
   "files": {
     "ack-wasm.zip": {
       "bytes": 11435828,
@@ -70,12 +70,20 @@
       "sha256": "84f09be6a0af35e8d681a5805fd89d956baae5e483d7cdb603108465db72a6a4"
     },
     "latest-ci-snapshot.json": {
-      "bytes": 46671,
-      "sha256": "12125f76f21893e4eaea835b8a9b43ed053926b839c4a06ad472e8d72caef485"
+      "bytes": 39581,
+      "sha256": "5396821d4e9a5197b3e02513a918e50e890b00f1034c31ac7e3fc619db04da17"
     },
     "mips-repeatability-qualification.json": {
       "bytes": 19434,
       "sha256": "0f737a0c0e3f6842ea15c81461f9dc24af8bbd64c29581e554f635610ffd0980"
+    },
+    "combined-matrix-evidence.tar.xz": {
+      "bytes": 5072528,
+      "sha256": "27728ecfd9cd6fc68124249c4b2c5337570bbc6ad23bde217a4180d718329aab"
+    },
+    "matrix-qualification.json": {
+      "bytes": 4230678,
+      "sha256": "73f96a2bf57f9b52ea927e24865d744049135dfdfba257308ee1ca0bb78f1e9a"
     }
   },
   "combinedAssemblyControls": {
@@ -90,5 +98,37 @@
     "scope": "MIPS token/lookup/grammar generated files; not whole-package reproducibility"
   },
   "independentAudit": "independent-artifact-audit.md",
-  "continuationSourceComparison": "continuation-diff.json"
+  "continuationSourceComparison": "continuation-diff.json",
+  "combinedWasmMatrixSummary": {
+    "native": {
+      "cells": 592,
+      "compiled": 592,
+      "nativeByteMatches": 0,
+      "executionsPassed": 408,
+      "executionsFailed": 0,
+      "executionsNotRun": 184
+    },
+    "node": {
+      "cells": 592,
+      "compiled": 592,
+      "nativeByteMatches": 592,
+      "executionsPassed": 408,
+      "executionsFailed": 0,
+      "executionsNotRun": 184
+    }
+  },
+  "combinedWasmMatrixHosts": [
+    "node"
+  ],
+  "retainedMatrixArtifacts": {
+    "fileCount": 1184,
+    "sha256": "7304b068011d5c2ed4f13cfc08efd614a6644deae13a243c0937c6ecdf029cce"
+  },
+  "concurrentIntegration": {
+    "main": "f3c8709f608602c0c4301aea494694899daef657",
+    "mergedPR": 96,
+    "wasmHead": "6e2c31b4d9561d0b486c4a1e4a133f89f4a315ed",
+    "wasmHeadTreeUnchanged": true,
+    "status": "PR96 changes require review, reconciliation and fresh qualification; this archive does not certify them."
+  }
 }
