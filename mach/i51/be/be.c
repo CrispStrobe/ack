@@ -99,7 +99,7 @@ static const char* dlb_bias(long d)
 
 /* Variables in internal RAM: see idata_scan. */
 #define IDATA_AUTO 24
-#define IDBYTE ((arith)1 << 40) /* in em_off: a 1-byte loe / ste */
+#define IDBYTE ((arith)1 << 30) /* in em_off: a 1-byte loe / ste (arith may be 32 bits) */
 static int no_auto_idata;       /* -x */
 static unsigned char* iddlb;    /* per numeric label: 1 it lives in idata */
 static long niddlb;
