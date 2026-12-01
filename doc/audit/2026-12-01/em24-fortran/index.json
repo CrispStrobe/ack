@@ -1,0 +1,8 @@
+{
+  "scope": "Controlled EM24 Fortran file creation; component evidence, not combined package qualification",
+  "receipt": "controlled.json.gz",
+  "sha256": "1023f5da7fd3af71c29f767dd8b0cdb03b3d86af874f944b52457f0bf55d6687",
+  "uncompressedSha256": "8be2bc066200b265a6b94c626aafbf6cf0072685807b01e1f308eade48a95fde",
+  "cells": 6,
+  "passed": 6
+}

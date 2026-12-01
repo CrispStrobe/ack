@@ -1,0 +1,30 @@
+{
+  "schemaVersion": 1,
+  "scope": "Retained installed compiler stages, not clean-build or complete-package receipts. The controlled stage changes only the six files in controlled-inputs.json; 146 other installed files remain byte-identical. Receipt source hashes identify the current test harness and source snapshot, including the before run.",
+  "receipts": {
+    "before": {
+      "path": "before.json.gz",
+      "uncompressedSha256": "055d2deb04d2864da50f9cdcd0a671342e5d876f3bbcfec2c44c600b029cade0",
+      "compressedSha256": "f98bc6d6d179cbe93fce9f5db0518f2816195248f32d966fd3c13f125a324588",
+      "status": "failed",
+      "passed": 24,
+      "total": 40
+    },
+    "after": {
+      "path": "after.json.gz",
+      "uncompressedSha256": "e3d0abd4a78ab0aa96af4c96404f2640b9855be93d97cfa61fc3efb8d64dab21",
+      "compressedSha256": "9a711611fae1cbdfec297cece43f5d192102bf9a2de9c96cd11842deed2f8bc8",
+      "status": "passed",
+      "passed": 46,
+      "total": 46
+    },
+    "controlled": {
+      "path": "controlled.json.gz",
+      "uncompressedSha256": "a2f02dce80dfbb00cd1b2cfffea5f879aea17296946a80d102c84a40c68666e2",
+      "compressedSha256": "a52420af0bd496f62c4f9714af59c90f93612ab3431faab23cbf01b7e4fe18b9",
+      "status": "passed",
+      "passed": 46,
+      "total": 46
+    }
+  }
+}

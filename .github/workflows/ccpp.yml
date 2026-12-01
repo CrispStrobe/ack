@@ -139,6 +139,10 @@ jobs:
       run: |
         python3 scripts/test-em-io-widths.py --staging .obj/staging --runner .obj/staging/lib/ack/em_int --target em22 --target em24 --target em44 --output .obj/em-io-widths
         python3 scripts/test-pascal-pointer-widths.py --staging .obj/staging --runner .obj/staging/lib/ack/em_int --target em22 --target em24 --target em44 --output .obj/pascal-pointer-widths
+    - name: Check direct and buffered Modula-2 I/O on all EM data models
+      run: >-
+        python3 scripts/test-m2-io-widths.py --staging .obj/staging
+        --runner .obj/staging/lib/ack/em_int --output .obj/m2-io-widths
     - name: Preserve empty EM initializers and malformed-label rejection
       run: >-
         python3 scripts/test-em-ass-empty.py
@@ -165,6 +169,7 @@ jobs:
           .obj/i386-frame/
           .obj/occam-runtime/
           .obj/emvm-host/
+          .obj/m2-io-widths/
           .obj/a68-runtime/
           .obj/occam-platform-links/
           .obj/em-io-widths/

@@ -36,6 +36,7 @@ def fixture(kind, wrong):
              'small', ' rom -2,2']
     for i, (low, high) in enumerate(RANGES):
         lines += [f'range{i}', f' rom {low},{high}']
+    lines += [' pro $width,0', ' loc 2', ' ret 2', ' end 0']
     # Calling an ordinary EM procedure and a nested RCK from the handler must
     # not overwrite the suspended range check's return address or frame.
     lines += [' pro $scratch,0'] + instructions([
@@ -49,7 +50,7 @@ def fixture(kind, wrong):
         '1', 'cal $fail', 'rtt', 'end 0'])
     lines += [' pro $check,2'] + instructions([
         'loc 23130', 'stl -2', 'loc 4660', 'lol 0', 'lol 2',
-        *(['loc 2', 'rck'] if kind == 'dynamic' else ['rck 2']),
+        *(['cal $width', 'lfr 2', 'rck'] if kind == 'dynamic' else ['rck 2']),
         'lol 0', 'bne *1', 'loc 4660', 'bne *1',
         'lol -2', 'loc 23130', 'bne *1',
         'loe seen', 'lol 4', 'bne *1', 'ret 0',

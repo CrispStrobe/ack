@@ -1,6 +1,6 @@
 /* Execute Occam on native/Wasm full EM or compact hosts with real I/O. */
 import {createHash} from 'node:crypto';
-import {mkdir, readFile, rm, stat, writeFile} from 'node:fs/promises';
+import {mkdir, open, readFile, rm, stat, writeFile} from 'node:fs/promises';
 import {dirname, resolve, sep} from 'node:path';
 import {spawnSync} from 'node:child_process';
 import {fileURLToPath, pathToFileURL} from 'node:url';
@@ -189,8 +189,18 @@ async function main() {
                 await rm(resolve(directory, name), {force: true});
             await writeFile(resolve(directory, 'program.out'), fixture.image);
             const command = ['program.out', ...(fixture.args ?? [])];
-            const native = spawnSync(args['--native-int'], command, {argv0: 'em_int', cwd: directory, env: ENV,
-                input: fixture.stdin ?? '', timeout: TIMEOUT, killSignal: 'SIGKILL', maxBuffer: LIMIT});
+            // Both hosts receive an already available finite byte stream. A pipe
+            // filled by spawnSync can initially be empty, adding nondeterministic
+            // scheduler polls to the native interpreter's instruction log. Real
+            // held-open pipe readiness has its own installed-runtime controls.
+            await writeFile(resolve(directory, 'stdin.bin'), Buffer.from(fixture.stdin ?? ''));
+            const nativeInput = await open(resolve(directory, 'stdin.bin'), 'r');
+            let native;
+            try {
+                native = spawnSync(args['--native-int'], command, {argv0: 'em_int', cwd: directory, env: ENV,
+                    stdio: [nativeInput.fd, 'pipe', 'pipe'], timeout: TIMEOUT,
+                    killSignal: 'SIGKILL', maxBuffer: LIMIT});
+            } finally { await nativeInput.close(); }
             const hosted = await boundedStage({fixture, wasm, moduleURL: pathToFileURL(modulePath).href});
             const nout = native.stdout ?? Buffer.alloc(0), wout = Buffer.from(hosted.stdout ?? []);
             const nerr = native.stderr?.toString() ?? '', werr = Buffer.from(hosted.stderr ?? []).toString();

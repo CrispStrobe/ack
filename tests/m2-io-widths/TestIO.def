@@ -1,0 +1,7 @@
+(*$Foreign*)
+DEFINITION MODULE TestIO;
+FROM SYSTEM IMPORT ADDRESS;
+PROCEDURE testbuffer(): ADDRESS;
+PROCEDURE testbytes(wrong: INTEGER): INTEGER;
+PROCEDURE testfinish(status: INTEGER);
+END TestIO.

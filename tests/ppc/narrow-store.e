@@ -53,6 +53,64 @@ buffer
  cal $exit
  end 0
 
+ pro $indexed,0
+ lol 8
+ lol 0
+ lol 4
+ ads 4
+ sti 1
+ lol 0
+ lol 4
+ ads 4
+ loi 1
+ lol 12
+ bne *9
+ lol 8
+ lol 0
+ lol 4
+ ads 4
+ sti 2
+ lol 0
+ lol 4
+ ads 4
+ loi 2
+ lol 16
+ bne *9
+ ret 0
+9
+ loc 74
+ cal $exit
+ end 0
+
+ pro $global_indexed,0
+ lol 4
+ lae buffer
+ lol 0
+ ads 4
+ sti 1
+ lae buffer
+ lol 0
+ ads 4
+ loi 1
+ lol 8
+ bne *9
+ lol 4
+ lae buffer
+ lol 0
+ ads 4
+ sti 2
+ lae buffer
+ lol 0
+ ads 4
+ loi 2
+ lol 12
+ bne *9
+ ret 0
+9
+ loc 75
+ cal $exit
+ end 0
+
  pro $nested,0
  lol 4
  lxl 1
@@ -89,6 +147,19 @@ buffer
  lol 0
  lae buffer
  cal $indirect
+ asp 16
+ lol 8
+ lol 4
+ lol 0
+ loc 4
+ lae buffer
+ cal $indexed
+ asp 20
+ lol 8
+ lol 4
+ lol 0
+ loc 8
+ cal $global_indexed
  asp 16
  lol 8
  lol 4
