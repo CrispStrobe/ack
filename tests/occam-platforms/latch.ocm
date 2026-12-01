@@ -1,0 +1,12 @@
+-- Port 0 is sampled on every input; there is no queue or empty state.
+var first, second:
+seq
+    input ? first
+    input ? second
+    if
+        (first=90) and (second=90)
+            output ! 'L'; 'A'; 'T'; 'C'; 'H'; '*n'
+        true
+            seq
+                output ! 'R'; 'E'; 'J'; 'E'; 'C'; 'T'; '*n'
+                exit(91)

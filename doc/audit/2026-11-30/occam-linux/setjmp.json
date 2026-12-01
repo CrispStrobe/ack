@@ -1,0 +1,54 @@
+{
+  "schemaVersion": 1,
+  "status": "passed",
+  "sourceRevision": "685209a10586f972179047c662d281e9d32d5b68",
+  "worktreeDirty": false,
+  "sources": {
+    "tests/plat/core/setjmp,c,.c": "d62a3f21c533e1ae6f49c5b285749f7bc6f9c3b0f6ffb207f47ed0c74df2687d",
+    "tests/plat/lib/test.c": "db40fe9fcf49151bd3a38a0895c8a3ebdb7b46254d07982a9210c7d14415f062",
+    "tests/plat/lib/test.h": "0f52404b3229d46a19944e0cc5ede76ccfab3bcb98b1a56b8ddf13e6cb17534e"
+  },
+  "compilerSha256": "28bc2283d0a88228dc6dd5bacae6dc5d78e7771ca0ac753be35b0bdb380ae151",
+  "runtimeSha256": "7b8d682e8a97f8f768438646b8dfba4039aba9ca91cecd4d52259e446540071e",
+  "emulatorSha256": "40be2a933d47494134ddc8947ce09c41af6ea29056a4e552da8e8cd8375f2229",
+  "cases": [
+    {
+      "optimization": 0,
+      "command": [
+        "/workspace/scratch/e68198d07786/ack-occam-port/.obj/occam-linux/staging/bin/ack",
+        "-mlinuxmips",
+        "-O0",
+        "-I/workspace/scratch/e68198d07786/ack-occam-port/tests/plat/lib",
+        "-o",
+        "/workspace/scratch/e68198d07786/ack-occam-port/.obj/occam-linux/final-setjmp/setjmp-O0",
+        "/workspace/scratch/e68198d07786/ack-occam-port/tests/plat/core/setjmp,c,.c",
+        "/workspace/scratch/e68198d07786/ack-occam-port/tests/plat/lib/test.c"
+      ],
+      "compileExitCode": 0,
+      "artifactSha256": "c0d6bc9124504add968cf743a34c3a36036dbc02a4c54e48dab9d64508622d71",
+      "exitCode": 0,
+      "stdoutHex": "404046494e49534845440a",
+      "stderrHex": "",
+      "passed": true
+    },
+    {
+      "optimization": 1,
+      "command": [
+        "/workspace/scratch/e68198d07786/ack-occam-port/.obj/occam-linux/staging/bin/ack",
+        "-mlinuxmips",
+        "-O1",
+        "-I/workspace/scratch/e68198d07786/ack-occam-port/tests/plat/lib",
+        "-o",
+        "/workspace/scratch/e68198d07786/ack-occam-port/.obj/occam-linux/final-setjmp/setjmp-O1",
+        "/workspace/scratch/e68198d07786/ack-occam-port/tests/plat/core/setjmp,c,.c",
+        "/workspace/scratch/e68198d07786/ack-occam-port/tests/plat/lib/test.c"
+      ],
+      "compileExitCode": 0,
+      "artifactSha256": "c0d6bc9124504add968cf743a34c3a36036dbc02a4c54e48dab9d64508622d71",
+      "exitCode": 0,
+      "stdoutHex": "404046494e49534845440a",
+      "stderrHex": "",
+      "passed": true
+    }
+  ]
+}

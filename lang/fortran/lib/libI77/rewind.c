@@ -3,10 +3,11 @@
 integer f_rew(a) alist *a;
 {
 	unit *b;
+	if (!init) f_init();
 	if(a->aunit>=MXUNIT || a->aunit<0)
 		err(a->aerr,101,"rewind");
-	b = &units[a->aunit];
-	if(b->ufd == NULL || b->uwrt == 3)
+	b = f77_find_unit(a->aunit);
+	if(b == NULL || b->ufd == NULL || b->uwrt == 3)
 		return(0);
 	if(!b->useek)
 		err(a->aerr,106,"rewind")

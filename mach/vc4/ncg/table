@@ -155,6 +155,7 @@ INSTRUCTIONS
 	push          GPR0+GPR6+GPR16+GPRFP+GPRLR:ro.
 	push          GPR0+GPR6+GPR16+GPRFP:ro, GPRLR:ro.
 	rsb           GPR:rw, GPR+CONST:ro.
+	ror           GPR:rw, GPR+CONST:ro.
 	sub           GPR:wo, GPR:ro, CONST+GPR:ro.
 	sub           GPR:rw, GPR+CONST:ro.
 	st            GPR:ro, GPRINC:rw.
@@ -271,16 +272,7 @@ PATTERNS
 
 	pat dup $1==(2*QUAD)              /* Duplicate word pair on top of stack */
 		with ANY ANY
-			yields %1 %2 %1 %2
-
-	pat dup $1>QUAD                   /* Duplicate a larger block */
-		leaving
-			loc $1
-			cal ".dup"
-
-	pat dus                            /* Duplicate variable-size block */
-		leaving
-			cal ".dup"
+			yields %2 %1 %2 %1
 
 	pat exg $1<=QUAD                  /* Exchange top two words on stack */
 		with ANY ANY
@@ -289,6 +281,29 @@ PATTERNS
 	pat exg $1==(2*QUAD)              /* Exchange top two word pairs on stack */
 		with ANY ANY ANY ANY
 			yields %2 %1 %4 %3
+
+	pat dup defined($1) && $1>(2*QUAD)
+		leaving
+			loc $1
+			cal ".dus"
+
+	pat dus
+		leaving
+			cal ".dus"
+
+	pat exg defined($1) && $1>(2*QUAD)
+		leaving
+			loc $1
+			cal ".exg"
+
+	pat zer defined($1)                /* Create a zeroed block */
+		leaving
+			loc $1
+			cal ".zer"
+
+	pat zer !defined($1)
+		leaving
+			cal ".zer"
 
 	pat stl lol $1==$2                 /* Store then load local */
 		leaving
@@ -488,7 +503,7 @@ PATTERNS
 				add %a, GP
 				ld %b, {GPROFFSET, %a, $1+4}
 				ld %a, {GPROFFSET, %a, $1+0}
-			yields %a %b
+			yields %b %a
 
 	pat stf                            /* Store word offsetted */
 		leaving
@@ -497,11 +512,11 @@ PATTERNS
 
 	pat sdf                            /* Store double offsetted */
 		with GPR GPR GPR
-			uses reusing %3, REG=%3
+			uses reusing %1, REG=%1
 			gen
 				add %a, GP
-				st %1, {GPROFFSET, %a, $1+0}
-				st %2, {GPROFFSET, %a, $1+4}
+				st %2, {GPROFFSET, %a, $1+0}
+				st %3, {GPROFFSET, %a, $1+4}
 
 
 			
@@ -579,18 +594,18 @@ PATTERNS
 		with LABEL
 			uses REG, REG, REG
 			gen
-				lea %b, %1
-				ld %a, {GPROFFSET, %b, 0}
-				ld %b, {GPROFFSET, %b, 4}
-				ld %b, {GPROFFSET, %b, 8}
+				lea %c, %1
+				ld %a, {GPROFFSET, %c, 0}
+				ld %b, {GPROFFSET, %c, 4}
+				ld %c, {GPROFFSET, %c, 8}
 			yields %c %b %a
 		with GPR
 			uses reusing %1, REG, REG, REG
 			gen
-				add %b, %1, GP
-				ld %a, {GPROFFSET, %b, 0}
-				ld %b, {GPROFFSET, %b, 4}
-				ld %c, {GPROFFSET, %b, 8}
+				add %c, %1, GP
+				ld %a, {GPROFFSET, %c, 0}
+				ld %b, {GPROFFSET, %c, 4}
+				ld %c, {GPROFFSET, %c, 8}
 			yields %c %b %a
 
 	pat loi                            /* Load arbitrary size */
@@ -861,16 +876,6 @@ PATTERNS
                 mvn %a, %1
             yields %a
 
-	pat com !nicesize($1)             /* Complement set */
-		with STACK
-			gen
-				bl {LABEL, ".com"}
-
-	pat com !defined($1)               /* Complement set */
-		with STACK
-			gen
-				bl {LABEL, ".com"}
-
 	pat dvi $1==QUAD                  /* Divide word (second / top) */
 		with GPR GPR
 			uses reusing %2, REG
@@ -971,6 +976,18 @@ PATTERNS
 				lsr %2, %1
 			yields %a
 
+	pat ror $1==QUAD
+		with GPR+CONST GPR
+			uses reusing %2, REG=%2
+			gen
+				ror %a, %1
+			yields %a
+
+	pat rol $1==QUAD
+		leaving
+			ngi QUAD
+			ror QUAD
+
 
 
 /* Special arithmetic */
@@ -1022,14 +1039,9 @@ PATTERNS
 
 	pat aar $1==QUAD                  /* Index array */
 		with STACK
-			uses GPR0
+			kills ALL
 			gen
 				bl {LABEL, ".aar4stack"}
-			yields R0
-		with GPR0 GPR1 GPR2
-			uses GPR0
-			gen
-				bl {LABEL, ".aar4"}
 			yields R0
 
 	pat lae lar $2==QUAD && nicesize(rom($1, 3)) /* Load array */
@@ -1040,15 +1052,9 @@ PATTERNS
 
 	pat lar $1==QUAD                  /* Load array */
 		with STACK
-			uses GPR0
+			kills ALL
 			gen
 				bl {LABEL, ".lar4stack"}
-			yields R0
-		with GPR0 GPR1 GPR2
-			uses GPR0
-			gen
-				bl {LABEL, ".lar4"}
-			yields R0
 
 	pat lae sar $2==QUAD && nicesize(rom($1, 3)) /* Store array */
 		leaving
@@ -1058,25 +1064,13 @@ PATTERNS
 
 	pat sar $1==QUAD                  /* Store array */
 		with STACK
-			uses GPR0
+			kills ALL
 			gen
 				bl {LABEL, ".sar4stack"}
-			yields R0
-		with GPR0 GPR1 GPR2
-			uses GPR0
-			gen
-				bl {LABEL, ".sar4"}
 
 
 			
 /* Sets */
-
-	pat set $1==QUAD                   /* Create quad with one bit set */
-		with GPR
-			uses reusing %1, REG
-			gen
-				bset %a, %1
-			yields %a
 
 	pat set defined($1)                /* Any other set */
 		leaving
@@ -1089,22 +1083,23 @@ PATTERNS
 
 	pat inn defined($1)                /* Test for set bit */
 		leaving
-			set $1
-			and $1
+			loc $1
+			cal ".inn"
 
 	pat inn !defined($1)               /* Test for set bit (variable) */
 		leaving
 			cal ".inn"
 
-	pat ior !nicesize($1)              /* OR set */
+	pat ior defined($1) && $1!=QUAD    /* OR set */
 		leaving
+			loc $1
 			cal ".ior"
 
 	pat ior !defined($1)               /* OR set */
 		leaving
 			cal ".ior"
 
-	pat and !nicesize($1)              /* AND set */
+	pat and defined($1) && $1!=QUAD    /* AND set */
 		leaving
 			loc $1
 			cal ".and"
@@ -1112,6 +1107,24 @@ PATTERNS
 	pat and !defined($1)               /* AND set */
 		leaving
 			cal ".and"
+
+	pat xor defined($1) && $1!=QUAD
+		leaving
+			loc $1
+			cal ".xor"
+
+	pat xor !defined($1)
+		leaving
+			cal ".xor"
+
+	pat com defined($1) && $1!=QUAD
+		leaving
+			loc $1
+			cal ".com"
+
+	pat com !defined($1)
+		leaving
+			cal ".com"
 				
 			
 			
@@ -1245,7 +1258,7 @@ PATTERNS
 		leaving
 			cmi QUAD
 
-	pat cms defined($1)
+	pat cms defined($1) && $1!=QUAD
 		leaving
 			loc $1
 			cal ".cms"
@@ -1253,15 +1266,6 @@ PATTERNS
 	pat cms !defined($1)
 		leaving
 			cal ".cms"
-
-	pat zer defined($1)                /* Create empty set */
-		leaving
-			loc $1
-			cal ".zer"
-
-	pat zer !defined($1)
-		leaving
-			cal ".zer"
 
 
 
@@ -1325,6 +1329,7 @@ PATTERNS
 		with GPR STACK
 			kills ALL
 			gen
+				add %1, GP
 				bl %1
 
 	pat lfr $1==QUAD                  /* Load function result, word */
@@ -1361,7 +1366,7 @@ PATTERNS
 		with STACK
 			kills ALL
 			gen
-				bl {LABEL, "_memmove"}
+				bl {LABEL, ".bls"}
 
 	pat csa                            /* Array-lookup switch */
 		with GPR0 GPR1 STACK
@@ -1395,7 +1400,7 @@ PATTERNS
 			
 	pat lim                            /* Load EM trap ignore mask */
 		leaving
-			lde ".ignmask"
+			loe ".ignmask"
 			
 	pat sim                            /* Store EM trap ignore mask */
 		leaving
@@ -1407,35 +1412,40 @@ PATTERNS
 				
 	pat sig                            /* Set trap handler */
 		leaving
+			loe ".trppc"
+			exg QUAD
 			ste ".trppc"
 			
-	pat rck $1==4                      /* Range check */
-		leaving
-			cal ".rck"
-
 	pat rtt                            /* Return from trap */
 		leaving
 			ret 0
+
+	pat rck $1==QUAD
+		with STACK
+			kills ALL
+			gen
+				bl {LABEL, ".rck4"}
 			
 	pat lxl $1==0                      /* Load FP */
 		leaving
 			lor 0
 		
-	pat lxl $1==1                      /* Load caller's FP */
+	pat lxl $1==1                      /* Lexical parent's LB: static link */
 		leaving
-			lxl 0
-			dch
+			lol EM_BSIZE
 
-	pat lxl $1>1                       /* Walk static chain */
+	pat lxl $1>1                       /* Walk lexical static links */
 		leaving
-			lxl $1-1
-			dch
+			loc $1
+			cal ".lxl"
+			lfr QUAD
 			
 	pat dch                            /* FP -> caller FP */
 		with GPR
 			uses reusing %1, REG
 			gen
-				ld %a, {GPROFFSET, %1, FP_OFFSET}
+				add %a, %1, GP
+				ld %a, {GPROFFSET, %a, FP_OFFSET}
 				sub %a, GP
 			yields %a
 
@@ -1482,13 +1492,13 @@ PATTERNS
 	pat lor $1==0                      /* Load FP */
 		uses REG
 		gen
-			move FP, %a
+			sub %a, FP, GP
 		yields %a
 		
 	pat lor $1==1                      /* Load SP */
 		uses REG
 		gen
-			move SP, %a
+			sub %a, SP, GP
 		yields %a
 		
 	pat lor $1==2                      /* Load HP */
@@ -1498,12 +1508,12 @@ PATTERNS
 	pat str $1==0                      /* Store FP */
 		with GPR
 			gen
-				sub FP, %1, GP
+				add FP, %1, GP
 
 	pat str $1==1                      /* Store SP */
 		with GPR
 			gen
-				sub SP, %1, GP
+				add SP, %1, GP
 
 	pat str $1==2                      /* Store HP */
 		leaving

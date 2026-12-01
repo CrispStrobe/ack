@@ -1,0 +1,24 @@
+-- A small UART-free program with observable exit status on 256-byte parts.
+var num,sum:
+seq
+    num:=65536
+    sum:=0
+    seq i=[0 for 4]
+        sum:=sum+num+i
+    if
+        sum=262150
+            skip
+        true
+            exit(91)
+    num:= -70000
+    if
+        (num / (-10))=7000
+            skip
+        true
+            exit(92)
+    num:=2147483647
+    if
+        (num-65536)=2147418111
+            exit(0)
+        true
+            exit(93)

@@ -318,7 +318,7 @@ def main():
               "serverRequests": [], "pageErrors": [],
               "limitations": ["Synthetic HTTP-only deployment variants; the input package remains immutable",
                               "Lifecycle tests keep the origin online; the separate offline gate proves cold disconnected startup",
-                              "C at -O0 checks version continuity; the main API/offline gates qualify all four languages"]}
+                              "C at -O0 checks version continuity; the main API/offline gates qualify all five CP/M languages"]}
     try:
         inventory = embedding.package_inventory(args.package)
         references, manifest = embedding.read_oracles(args, inventory)

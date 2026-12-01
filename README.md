@@ -1,28 +1,42 @@
 # Amsterdam Compiler Kit (ACK) — CrispStrobe fork
 
-ACK is a native multi-language cross-compiler toolchain. Its C, Pascal,
-Modula-2 and BASIC front ends share the EM intermediate representation,
-optimizers, code generators, assemblers, linkers and target runtimes. This
-fork extends the [original Amsterdam Compiler Kit](https://github.com/davidgiven/ack)
-with new targets, language/runtime repairs, two large review corpora, an
-8051/STC microcontroller route and a four-language WebAssembly compiler for
-CP/M.
+ACK is a native multi-language cross-compiler toolchain. C, Pascal, Modula-2,
+ACK BASIC and the restored Fortran, Occam and Algol front ends share the EM
+intermediate representation, optimizers, code generators, assemblers, linkers
+and target runtimes. This fork extends the
+[original Amsterdam Compiler Kit](https://github.com/davidgiven/ack) with
+language/runtime repairs, an 8051/STC route and a WebAssembly-hosted compiler.
+
+**Current continuation:** the [Wasm completion report](doc/WASM-COMPLETION-2026-12-01.md)
+records the complete qualification of **148 language/platform pairs across all
+23 maintained targets** at source `4d9cb494`. Node, Chromium, Firefox and WebKit
+each pass 592 native-byte comparisons; all seven supplied language families
+have explicit target/runtime profiles. The subsequent PR #91 integration and
+interrupt-reserve repair are rebuilt at `4cfe2bbb`: native and Node each pass
+592 compilations and 408 checked target executions, and Node matches all 592
+native artifacts. The [recovery closeout](doc/WASM-RECOVERY-2026-12-01.md)
+records those receipts, the documentation-only reconciliation with newer main,
+and the final remote/browser gate still required before delivery. The earlier
+verified package keeps its original source identity.
 
 **At a glance**
 
-- **Four compiled languages** — ANSI-era C, Pascal, Modula-2 and ACK BASIC.
-- **21 configured target platforms** — from CP/M and MS-DOS to Linux, macOS,
-  8051/STC microcontrollers, a Z80 bench machine and the Raspberry Pi GPU.
-- **8051/STC route** — native `i51` backend, part data, Intel HEX output and
-  ASM51/sdas8051 assembly converters.
-- **WebAssembly compilers** — the ACK driver and four language front ends run
-  in Node and browsers for CP/M, the 8051/STC parts and z80bench, with compiler
-  workers and a bounded CP/M runner.
-- **Review corpora** — a 21-target ANSI C corpus and a 21-target Pascal/BASIC
-  corpus, with per-file provenance, licensing tiers and reproducible reports.
+- **Seven language families** — ANSI-era C, Pascal, Modula-2, ACK BASIC,
+  fixed-form Fortran 77, Occam 1 and Algol 68S, within the profiles below.
+- **23 maintained target platforms** — CP/M, DOS, Linux, legacy macOS and
+  MINIX/Unix, EM interpreters, PC/Z80 machines, 8051/STC and VideoCore IV.
+- **One compiler interface** — native and Wasm routes use the existing `ack`
+  driver. The browser package provides workers, diagnostics, cancellation,
+  resource limits and a verified offline editor.
+- **Separate application execution** — an 8080 worker runs emitted CP/M
+  programs. Other target outputs are downloadable artifacts; compiler hosting
+  does not imply browser execution of each target machine.
+- **Review corpora** — companion ANSI C and Pascal/BASIC collections retain
+  provenance, licensing tiers and revision-bound research reports.
 
-**Start here:** [development plan](PLAN.md) · [8051/STC plan](doc/I51-PLAN.md)
-· [documentation index](doc/README.md) · [Wasm compiler](doc/WASM.md) ·
+**Start here:** [development plan](PLAN.md) · [Wasm compiler](doc/WASM.md) ·
+[completion evidence](doc/WASM-COMPLETION-2026-12-01.md) ·
+[8051/STC plan](doc/I51-PLAN.md) · [documentation index](doc/README.md) ·
 [package and release guide](doc/RELEASING.md)
 
 ## Quick start
@@ -70,9 +84,12 @@ The `ack` driver selects a front end from the source suffix:
 | Language | Source | Notes |
 | --- | --- | --- |
 | ANSI C | `.c` | ANSI-era C with selected later library and language extensions |
-| Pascal | `.p` | Historical ACK Pascal; ISO 7185 Level 0/1 conformance work is complete |
+| Pascal | `.p` | Historical ACK Pascal; target layout and runtime limits remain explicit |
 | Modula-2 | `.mod` | Historical ACK Modula-2 front end |
-| ACK BASIC | `.bas` | Line-numbered Microsoft-style ACK BASIC (BASIC-EM), not GW-BASIC |
+| ACK BASIC | `.bas` | Line-numbered Microsoft-style ACK BASIC (BASIC-EM) |
+| Fortran 77 | `.f` | Bundled f2c route; integer profiles on constrained destinations |
+| Occam 1 | `.ocm` | Supplied dialect with real platform adapters and explicit service limits |
+| Algol 68S | `.8`, `.a68` | Historical 2/4 and 4/4 compiler/runtime models on ten destinations |
 
 Common options are `-c` for an ACK object, `-c.s` for assembly, `-c.e` for EM,
 and `-O` through `-O6` for optimization. ACK objects use ACK's own object
@@ -81,14 +98,16 @@ See the [language reference index](doc/README.md#language-references).
 
 ## Targets
 
-ACK currently has **21 configured target platforms**. A target entry in this
+ACK currently has **23 maintained target platforms**. A target entry in this
 table means the platform description and build definition exist; object-build
 and execution qualification are tracked separately below.
 
 | `ack -m...` target | Intended output / machine |
 | --- | --- |
 | `cpm` | Intel 8080 CP/M `.COM` program |
-| `em22` | EM22 bytecode file |
+| `em22` | Full EM load image with 2-byte words and 2-byte pointers |
+| `em24` | Full EM load image with 2-byte words and 4-byte pointers |
+| `em44` | Full EM load image with 4-byte words and 4-byte pointers |
 | `emvm` | EM22 bytecode for the `util/emvm` interpreter route |
 | `linux386` | i386 Linux ELF executable |
 | `linux68k` | Motorola 68020 Linux ELF executable |
@@ -109,54 +128,62 @@ and execution qualification are tracked separately below.
 | `stc89` | Native 8051 Intel HEX image for STC89C52RC |
 | `z80bench` | Raw ROM image (up to 32 KiB) with 8080 code for the Z80 bench machine |
 
-The build's example matrix covers C, Pascal, Modula-2 and BASIC for most
-targets, but language and runtime support varies. CP/M is intentionally omitted
-on Windows. A backend or platform directory is not by itself evidence that a
-language runtime or generated executable works on hardware.
+The [Wasm capability catalog](wasm/targets.json) lists six language profiles
+on every target and Algol 68S on ten. Twelve two-byte-pointer destinations lack
+the historical Algol 2/2 compiler/runtime model; VideoCore's four-byte C double
+cannot satisfy Algol's eight-byte REAL ABI. Those thirteen combinations are
+excluded with explicit reasons rather than substituting an incompatible model.
+
+Small 8051 parts have measured integer profiles. STC12 Modula-2/BASIC and
+STC15 BASIC examples also use this profile because larger console fixtures
+exceed their xdata capacity. Fortran on 8051/Z80 is integer-scoped. Occam uses real platform services: CP/M BDOS files, DOS console
+and files, PC BIOS console, Z80 port input, VideoCore UART and constrained V7
+regular files. Missing clocks, files or terminal modes are rejected explicitly.
+See the [completion report](doc/WASM-COMPLETION-2026-12-01.md) for per-target
+restrictions and controlled runtime evidence.
+
+`PLATS = all` selects maintained platforms on supported POSIX hosts. Windows
+omits CP/M and the full EM interpreter/Algol bootstrap routes that require a
+POSIX host. Some other directories under `plat/` are shared support or
+historical experiments. A backend directory, successful object build or linked
+image does not establish physical-machine qualification.
 
 ## Qualification and review corpora
 
-Compile results are revision-bound. The companion reports record the exact ACK
-baseline, commands and per-file diagnostics; a newer compiler can change the
-numbers.
+Compile results are revision-bound. The companion reports record their ACK
+baseline, commands, per-file diagnostics and licensing information:
 
-| Corpus | Inputs | Last recorded result |
-| --- | --- | --- |
-| [ANSI C corpus](https://github.com/CrispStrobe/ansi-c-corpus) | 2,757 files / 2,683 unique | **17,527 / 20,055** object builds (87.4%) across 21 targets |
-| Pascal, in [Pascal/BASIC corpus](https://github.com/CrispStrobe/pascal-basic-corpus) | 3,349 files / 2,573 unique | **15,613 / 15,645** object builds (99.8%) |
-| BASIC, in [Pascal/BASIC corpus](https://github.com/CrispStrobe/pascal-basic-corpus) | 2,913 files / 2,748 unique | **10,137 / 10,143** object builds (99.9%) |
+| Research collection | Reports and scope |
+| --- | --- |
+| [ANSI C corpus](https://github.com/CrispStrobe/ansi-c-corpus) | [Gap analysis](https://github.com/CrispStrobe/ansi-c-corpus/blob/main/reports/GAP_ANALYSIS.md); compiler acceptance, missing dependencies and target limits |
+| [Pascal/BASIC corpus](https://github.com/CrispStrobe/pascal-basic-corpus) | [Gap analysis](https://github.com/CrispStrobe/pascal-basic-corpus/blob/main/reports/GAP_ANALYSIS.md); separate language and target results |
 
-The ANSI C corpus is license-tiered (free, copyleft, research-only/unclear) and
-records missing headers and external dependencies separately from compiler
-defects. Its last full 21-target survey ranged from 802 to 856 successful
-object builds out of 955 per target. The Pascal/BASIC corpus is likewise
-tiered and reproducible with `tools/compile_ack.py`; the highest-percentage
-targets are now complete or near-complete, while the remaining failures are
-concentrated in target capacity, PDP-11 floating-point formats and 8051
-compiler/assembler limits.
+These are research inputs and object-build measurements. Their historical
+counts do not qualify a newer compiler, linking, execution or language-wide
+conformance. Access may be restricted; bulk sources can have different
+redistribution terms.
 
-These are **compile-only object-build** results, not language-conformance or
-runtime-qualification claims. Link and execution evidence is separate:
+The current completion work retains independent execution and failure controls
+for Linux, full/compact EM, CP/M, DOS, 8051 and PC/Z80 machine models. VideoCore
+UART and PDP V7 adapters have host-protocol and target-link evidence; physical
+GPU and V7 OS execution are not claimed. Exact source, fixture, runner and
+artifact identities appear in the [completion report](doc/WASM-COMPLETION-2026-12-01.md)
+and its linked component receipts.
 
-- `linux386` and `linux68k` are the main output-checked routes, exercised under
-  `qemu-i386` and `qemu-m68k`.
-- MIPS and PowerPC have compile gates; MIPS execution is opt-in because GitHub's
-  `qemu-mipsel` is unreliable, and PowerPC large-frame execution is recorded
-  separately. 8051 examples and tests run under the pinned `emu8051-stc` runner.
-- DOS and CP/M gates include link checks and bounded guest runs; a successful
-  link is not a claim that every guest program runs.
-- The Raspberry Pi GPU target currently has broad object-build coverage but an
-  incomplete link/runtime library, and is not hardware-qualified.
-
-The [ANSI C gap report](https://github.com/CrispStrobe/ansi-c-corpus/blob/main/reports/GAP_ANALYSIS.md)
-and [Pascal/BASIC gap report](https://github.com/CrispStrobe/pascal-basic-corpus/blob/main/reports/GAP_ANALYSIS.md)
-contain the current per-target tables and failure samples.
+Earlier extracted-package gates remain separately documented. For example,
+[the repaired Linux package](doc/REPAIRS-2026-11-29.md) passed 32 links across
+four languages and four targets, with 16 output-checked i386/m68k executions.
+Those results retain their original compiler revision and do not stand in for
+the expanded package's final gates. Windows installer execution and macOS
+package relocation remain unqualified; see [RELEASING.md](doc/RELEASING.md).
 
 ## 8051 / STC microcontrollers
 
-`ack -mstc12 blink.c -o blink.ihx` compiles C, Pascal, Modula-2 or BASIC to an
-Intel HEX image for an STC 8051 part. The route is measured against SDCC 4.2.0
-as a black-box reference.
+`ack -mstc12 blink.c -o blink.ihx` produces an Intel HEX image. All five
+platforms have C, Pascal, Modula-2, BASIC, Fortran and Occam profiles in the
+candidate Wasm catalog. Small-part flash/RAM limits and integer-only fixtures
+are explicit. The [8051/STC plan](doc/I51-PLAN.md) retains earlier SDCC
+black-box comparisons and their source boundaries.
 
 | Platform | Part | Core |
 | --- | --- | --- |
@@ -168,43 +195,45 @@ as a black-box reference.
 
 - **Backend** (`mach/i51`): native code with a held top of stack, register
   allocation, register arguments, leaf locals in internal RAM and frameless
-  leaf procedures. On the benchmark sweep the output is about 1.51x SDCC's
-  code size and runs in about 1.09x its cycles.
-- **Floating point** (`mach/i51/libem/float.s`): `float`, `double` and
-  `long double` are 4-byte IEEE-754 binary32, matching SDCC's 8051 choice.
-  Arithmetic rounds to nearest with ties to even; denormals flush to zero;
-  infinities and NaNs propagate. `-fp` adds `%e`/`%f`/`%g` `printf`/`scanf`
-  through `libfp.a`; it is practical on `mcs51` with 32 KB of xdata and is
-  usually too large for the 1 KB parts. The bit-exact float suite and a
-  160,000-result differential check are in CI.
+  leaf procedures. The current Occam work preserves live EM arguments across
+  calls and snapshots the hardware return stack across process switches;
+  [controlled CPU checks](doc/OCCAM-I51-2026-12-01.md) record those repairs.
 - **Part data** (`mach/i51/parts`): SFRs, bits, vectors and memory sizes per
   part, extracted from manufacturer datasheets.
 - **Interrupts and SFR access** from C through the part headers.
 - **Assembly**: ACK's own `i51` assembler and linker, plus converters for
   existing sources. `scripts/asm51toack.py` handles Intel ASM51 / Keil A51 /
   ASEM-51 syntax (macros, `REPT`/`IRP`/`IRPC`, conditionals, relocatable
-  modules); `scripts/sdas2ack.py` handles sdas8051 syntax. Of the ASEM-51
-  reference files that assemble, ACK assembles 95 of 99, and all 101 compared
-  images are byte-identical; the four remaining cases are overlapping ORGs,
-  an SFR outside the 8052 part data, and an ASEM-only feature demo. Converter
-  fixtures also reproduce sdas8051 bytes.
+  modules); `scripts/sdas2ack.py` handles sdas8051 syntax. Reference-byte
+  fixture gates and the [macro review](doc/PR79-REVIEW-2026-12-01.md) describe
+  their measured scope and concrete edge cases.
 - **Keil C51 input** (M5.3): stc-compiler's `keil2ack` maps Keil `sbit`,
   `sfr`, `bit`, memory-space keywords, `_at_`, `interrupt N` and
-  `<intrins.h>` onto ACK's part convention. On a 597-project Keil benchmark,
-  500 compile with the ACK route and 540 with the SDCC route.
+  `<intrins.h>` onto ACK's part convention. The external integration report in
+  [PR #88](https://github.com/CrispStrobe/ack/pull/88) records 500 ACK and 540
+  SDCC compile successes among 597 Keil projects. Those historical benchmark
+  counts have not been rerun for this combined Wasm compiler.
 - **Tooling**: Intel HEX output, line labels for source-level debugging
   (`-Gline`), a register-clobber check, a differential fuzzer against SDCC and
   test suites run on an 8051 emulator.
-- **Browser compiler** (`wasm/i51`): the same driver chain compiles C, Pascal,
-  Modula-2 and BASIC for `stc12`, `stc15`, `stc15w`, `stc89`, `mcs51` and
-  `z80bench`, with an in-memory filesystem and Intel HEX / raw-image output.
-  In Node, 43 of 54 fixtures are byte-identical to native and the other 11 are
-  rejected by both; headless Chromium passes six fixtures across four
-  languages. The API is compile-only and single-source. See
-  [WASM-I51.md](doc/WASM-I51.md).
-- **Still open**: the spec-004 space mapping in the stc-compiler/emulator
-  debug-symbol integration, and broader browser/mobile coverage. See the
-  [plan](doc/I51-PLAN.md).
+- **Current qualification**: the shared Wasm pipeline includes all five
+  destinations. The merged [binary32 work](https://github.com/CrispStrobe/ack/pull/82)
+  uses four-byte float/double/long-double, with explicit flush-to-zero and
+  capacity limits. The [integration review](doc/PR82-INTEGRATION-REVIEW-2026-12-01.md)
+  repairs subnormal comparisons and checks native/Wasm assembly placement;
+  it does not claim complete IEEE conformance.
+- **Browser compatibility API**: the merged i51/Z80 single-source interface
+  and demo use the canonical package through thin adapters. They cover
+  `stc12`, `stc15`, `stc15w`, `stc89`, `mcs51` and `z80bench`, return Intel HEX
+  or raw Z80 images, and retain the stc-compiler response format. The shared
+  gate requires 114 positive native-byte comparisons and 46 API controls per
+  host; see [WASM-I51.md](doc/WASM-I51.md) for the measured revision and limits.
+- **External integration**: the stc-compiler debug-symbol/service integration
+  retains its M5.2 status in the [8051/STC plan](doc/I51-PLAN.md); M5.3 Keil
+  input is implemented above. It is separate from compiler hosting and image
+  download.
+- **Still open**: the spec-004 space mapping in that debug-symbol integration,
+  and broader browser/mobile coverage.
 
 ### Clean-room policy
 
@@ -222,100 +251,111 @@ from other toolchains' code:
 - Test fixtures are our own or third-party code under permissive licenses,
   with license files kept next to them.
 
-## WebAssembly compilers
+## WebAssembly compiler
 
-The four-language CP/M compiler runs in Node and browsers through the existing
-`ack` driver. It provides dedicated compiler workers for C, Pascal, Modula-2
-and ACK BASIC, diagnostics, cancellation, request limits and a self-contained
-compiler ZIP. A separate 8080 application worker runs emitted CP/M programs
-with buffered console input/output, ephemeral files, instruction/output/file
-limits and deadlines. The packaged editor supports online execution and a
-verified offline installation.
+The Wasm package hosts ACK's real compiler stages through the existing driver.
+Its canonical JavaScript API selects a target and language, accepts multiple
+source files and returns target artifacts and diagnostics. Compiler workers
+have bounded requests, deadlines and cancellation. The editor supports target
+selection, actual artifact downloads and verified offline installation.
 
-A second package, `wasm/i51`, runs the same driver architecture for `stc12`,
-`stc15`, `stc15w`, `stc89`, `mcs51` and `z80bench`. It compiles the four
-languages to Intel HEX (or a raw Z80 image) in Node and the browser; the API
-returns the stc-compiler-compatible result shape and the demo page compiles in
-a worker. The package is about 10.5 MB raw / 3.0 MB gzip, and a first
-single-platform compile loads about 1.0 MB gzip. Its current limits are one
-source file per compile, no `-c`, no listings through the API and no execution
-of the emitted image.
+The i51/Z80 compatibility entry points (`ack-i51.mjs`, `i51-worker.mjs` and
+`i51.html`) share that package, manifest and compiler stages. The old
+`scripts/build-wasm-i51.py` command delegates to the canonical builder. Its
+single-source contract and typed defines are described in
+[WASM-I51.md](doc/WASM-I51.md); canonical requests also support multiple files.
 
-Fixed-fixture CI compares hosted output with native ACK output; the editor has
-separate Chromium, Firefox and WebKit checks. Broader language/target coverage
-and mobile/webview qualification remain open. The [Wasm guide](doc/WASM.md),
-the [i51/Z80 browser guide](doc/WASM-I51.md) and the revision-bound reports
-linked from the [documentation index](doc/README.md) define the supported
-surface. WebAssembly *application* output is not a shipped capability.
+The verified `4d9cb494` package contains 148 language/platform pairs. Two
+independent fixtures at `-O0` and `-O1` pass **592 native/hosted byte comparisons
+in each of Node, Chromium, Firefox and WebKit**. Each host has 408 checked target
+executions and 184 explicitly unexecuted cells. The three desktop engines also
+pass the editor, repaired embedding fixture, CP/M worker and cold-offline gates.
+The [verification record](doc/WASM-COMPLETION-2026-12-01.md#verified-complete-package-4d9cb494)
+binds these results to that package. PR #91 changes its compiler/runtime inputs
+and requires separate qualification. The older
+[138-pair receipt](doc/WASM-COMPLETION-2026-12-01.md#clean-intermediate-package-8f173afe)
+retains its own scope.
+
+The separate 8080 application worker runs emitted CP/M programs from six
+languages with buffered binary console I/O, ephemeral files, instruction and
+output limits, deadlines and cancellation. The editor's Run action uses this
+worker. Other targets require their own machine/runtime environment.
+
+[WASM.md](doc/WASM.md) defines the public API and build commands. The
+[completion report](doc/WASM-COMPLETION-2026-12-01.md) tracks the combined
+Node/Chromium/Firefox/WebKit matrix, editor, CP/M, offline and CI gates.
+Mobile/webview qualification and a WebAssembly application-output backend
+remain separate roadmap work.
 
 ## Repairs and added support
 
-- **Pascal ISO 7185** — Level 0 CONFORM 221/221, Level 1 CONFORMANCE 16/16,
-  Level 1 DEVIANCE 26/26 rejected, and the unmodified 5,465-line ISO 7185 PAT
-  compiles and runs. Frontend regressions cover headings, type/scope rules,
-  conformant arrays, packed records and standard-procedure redefinition.
-- **VideoCore IV (`rpi`)** — added range-check (`rck`), block compare (`cms`),
-  empty-set (`zer`), set complement, deep static-chain (`lxl`), and large /
-  variable block duplication (`dup`/`dus`) support. The Pascal/BASIC corpus now
-  compiles 745/745 Pascal and 483/483 BASIC sources on `rpi`.
-- **C runtime and libraries** — scoped `err`/`errx`/`warn`/`warnx`,
-  `strtoll`/`strtoull`, selected `inttypes.h` and `printf`/`scanf` length
-  modifiers, `libgen.h` `basename`/`dirname`, Linux wait-status macros, and C99
-  math (`trunc`, `round`, `fmax`, `fmin`, `log2`, `cbrt`, `isinf`, `signbit`).
-- **Numbers and host tooling** — exact-rational decimal literals, binary32/
+- **Language/runtime restoration** — both Algol data models, compact/full EM
+  Occam, real Occam adapters on every maintained target and constrained Fortran
+  profiles. [Completion report](doc/WASM-COMPLETION-2026-12-01.md).
+- **ABI and backend correctness** — Modula-2 I/O counts and return widths,
+  8080 range/trap semantics, PowerPC narrow stores, VideoCore block copies,
+  8051 call preservation and process-stack handling. Each repair has controlled
+  evidence linked from the completion report.
+- **C numbers and libraries** — exact-rational decimal literals, binary32/
   binary64 rounding, IEEE constants and signed zero, streamed integer
-  `printf`/`scanf` fields, BASIC integer `FOR`, and bounded temporary-file and
-  subprocess handling. See [REPAIRS-2026-11-29.md](doc/REPAIRS-2026-11-29.md),
-  [IEEE-CONSTANTS-2026-11-30.md](doc/IEEE-CONSTANTS-2026-11-30.md),
-  [SCANF-INTEGER-FIELDS-2026-11-30.md](doc/SCANF-INTEGER-FIELDS-2026-11-30.md)
-  and [INTEGER-PRINTF-2026-11-30.md](doc/INTEGER-PRINTF-2026-11-30.md).
-- **Large stack frames** — MIPS and PowerPC large-frame support is built;
-  MIPS execution is opt-in on working QEMU hosts, and PowerPC has a compile
-  gate. m68k short local string initialization is covered by a regression.
+  `printf`/`scanf`, and scoped library additions. See
+  [numeric and host repairs](doc/REPAIRS-2026-11-29.md),
+  [IEEE qualification](doc/IEEE-CONSTANTS-2026-11-30.md),
+  [integer scanner](doc/SCANF-INTEGER-FIELDS-2026-11-30.md) and
+  [integer formatter](doc/INTEGER-PRINTF-2026-11-30.md).
+- **Native tooling** — checked temporary-file creation, bounded subprocess and
+  filesystem failures, retained diagnostics, artifact hashes and explicit
+  wrong-expectation controls. [Host requirements](doc/HOST-TEMPFILES.md).
 - **Packages** — CI-built Linux archives and Windows installers with
-  source-identity manifests and SHA-256 checksums. No versioned release has
-  been published yet.
+  source-identity manifests and SHA-256 checksums. Ordinary pushes do not
+  publish a versioned release or move a shared `dev` tag.
+  [Release guide](doc/RELEASING.md).
 
 ## Known limits
 
-- **C** is not a complete C99, C11 or POSIX implementation. `wchar_t` remains
-  byte-sized; wide literals do not decode Unicode. C11 atomics/alignment and
-  arbitrary 16-bit-target capacity are out of scope for incremental work.
-  `powl` delegates to double precision, floating `printf`/`scanf` retain
-  separate precision limits, and nonfinite constant casts to integers are
+- **Language dialects:** C is ANSI-era with selected extensions; it is not a
+  complete C99/C11/POSIX or Unicode implementation. Pascal's
+  [PR #69](https://github.com/CrispStrobe/ack/pull/69) records ISO 7185 Level 0/1
+  suite results on i386/m68k; it remains a historical ACK dialect. Modula-2, BASIC,
+  Fortran, Occam and Algol preserve historical dialect and runtime constraints.
+  ACK BASIC does not promise GW-BASIC or BBC BASIC compatibility.
+- **C runtime:** `wchar_t` remains byte-sized; wide literals do not decode
+  Unicode. C11 atomics/alignment and arbitrary 16-bit-target capacity are out
+  of scope for incremental work. Nonfinite constant casts to integers are
   diagnosed rather than silently converted.
-- **Pascal** now passes the ISO 7185 Level 0/1 suites, but the front end remains
-  a historical ACK dialect. Target runtimes differ: the PDP-11 route rejects
-  some special floating-point values, several 16-bit targets hit capacity
-  limits, and the VideoCore IV link/runtime library is incomplete even though
-  its object builds are complete.
-- **Modula-2 and BASIC** are historical ACK dialects, not modern-language
-  compatibility claims. ACK BASIC is not GW-BASIC or BBC BASIC.
-- **8051/STC** floating point is binary32 only; denormals are flushed and
-  `%e`/`%f`/`%g` require `-fp` plus enough xdata. The browser compiler is
-  compile-only and single-source, and the remaining stc-compiler debug-symbol
-  space mapping is external work.
-- **Wasm** broader target/language coverage is tracked in the plan and open PR
-  queue; mobile and embedded-webview qualification remains open.
-
-A passing compile is not a passing link, and a passing link is not a checked
-execution. Keep those stages separate when reporting a result.
+- **Numeric scope:** `powl` uses double precision; floating formatted I/O keeps
+  separate precision limits. CP/M floating execution is outside the measured
+  profile. Full IEEE behavior and every language's floating operations need
+  their own gates, especially on 16-bit and small MCU destinations.
+- **Pascal targets:** the PDP-11 route rejects some special floating-point
+  values and several 16-bit targets hit capacity limits. The maintained
+  VideoCore IV Pascal/Modula-2 fixtures now link and their runtime helpers have
+  [focused instruction checks](doc/VC4-RUNTIME-2026-11-30.md); broader GPU
+  application execution and physical hardware remain unqualified.
+- **8051/STC:** floating point is binary32 only; denormals are flushed and
+  `%e`/`%f`/`%g` require `-fp` plus enough xdata. The i51/Z80 compatibility
+  adapter accepts one source and returns a compiled artifact. The canonical
+  compiler API supports multiple files; CP/M has a separate execution worker.
+- **Platform services:** clock, files, console readiness, EOF and terminal
+  modes vary by target. Read the capability profile before depending on them.
+  Real failure is reported when the required service is unavailable.
+- **Qualification:** fixed fixtures establish those measured paths. Compile,
+  link, CPU-model execution, OS execution and physical hardware results are
+  distinct. The complete `4d9cb494` qualification does not automatically qualify
+  the later PR #91 integration; the completion report records both boundaries.
+- **Browsers and hosts:** desktop engines are tested separately. Mobile and
+  embedded webviews, Windows installer execution and macOS package relocation
+  remain open qualification work.
 
 ## Project status
 
-The maintained priorities are:
-
-1. Complete the 8051 debug-symbol space mapping and broaden browser coverage.
-2. Complete Wasm target/language coverage and mobile/webview qualification.
-3. Broaden runtime and link qualification beyond the Linux i386/m68k package
-   gate.
-4. Continue reducing corpus failures that are genuine compiler or runtime
-   defects rather than target capacity or dialect mismatches.
-
-See [PLAN.md](PLAN.md) for the detailed roadmap and the
-[documentation index](doc/README.md) for reports. The companion corpora are
-research inputs, not necessarily redistributable source; access may be
-restricted.
+The current priority in [PLAN.md](PLAN.md) is completing Wasm hosting for every
+feasible maintained language/platform pair, preserving the existing compiler,
+CP/M, editor and offline contracts. Reconcile concurrent PRs, qualify the exact
+combined source and package, and integrate only after applicable gates pass.
+After that, broaden runtime and link qualification beyond the fixed fixtures,
+continue reducing genuine corpus failures, and coordinate the remaining 8051
+debug-symbol space mapping with the external stc-compiler/emulator work.
 
 ## Contributing
 

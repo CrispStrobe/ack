@@ -1,0 +1,44 @@
+{
+  "sourceRevision": "d9c8e7dbea5d279a31da37e18a8643003613d295",
+  "baselineSourceRevision": "86b67febf8b8ddd8009277a3351525ef8e2a252b",
+  "stagingScope": "Native staging copied from frozen86b67feb. Sixteen changed/new Fortran runtime objects compiled per target using the unchanged native stages, then replaced/added to the private libfortran archives for eleven targets. Root package/staging were not modified.",
+  "intermediateScope": "format-only-capacity is an exploratory allocation failure before unit paging. Its runtime binary/input hashes identify that intermediate, and it is not a final-source qualification.",
+  "receipts": [
+    {
+      "name": "baseline-combined-runtime",
+      "file": "baseline-combined-runtime.json.gz",
+      "sha256": "9c03c36f4844a80a49818b59ec37b23be8a67c8d0b0cdb772ad218d909849838",
+      "uncompressedSha256": "3e46039c9602c72860f1f40ddfe34f0fda85408530b5ae2e29afa216b693bb17"
+    },
+    {
+      "name": "format-only-capacity",
+      "file": "format-only-capacity.json.gz",
+      "sha256": "3cc03e54c49841138953249cfd49d88092b7c0500086d9003113d003eb138063",
+      "uncompressedSha256": "5cf5497738550fbce7e23ab9e72e4208acb1f8f2fc85d19e0506f41ed211418b"
+    },
+    {
+      "name": "runtime",
+      "file": "runtime.json.gz",
+      "sha256": "bf6b4fe3e7cb4557b2c42612933b45c8b8b135b6fae314af09cb9f56263f9045",
+      "uncompressedSha256": "d8c75f2a5e3c6f1cf20bb1ffff781b62fc6ee1dc025c329afb65f98b11b84651"
+    },
+    {
+      "name": "storage",
+      "file": "storage.json.gz",
+      "sha256": "bfae41149385e54511e0c478ae7c2c73efbabf10e18479a73719e7b9151c8527",
+      "uncompressedSha256": "3a11eedad91a0c63683701022d05c23705402fd42d1974ecdaed7c3294b36ed8"
+    },
+    {
+      "name": "cpm-memory",
+      "file": "cpm-memory.json.gz",
+      "sha256": "b064535d3febfb7d3ad8caabd26dc4317def9452ea8a7cc3edca762bbc8381d3",
+      "uncompressedSha256": "b4d8d835becb75da1e8d3dae7bb8dff9d302ef883dadad0de6e566998072a4f2"
+    },
+    {
+      "name": "runtime-build",
+      "file": "runtime-build.json.gz",
+      "sha256": "77c5cce6ced33acb1cf604175c5f329533d133877d020548d553b0b13ffa4c1f",
+      "uncompressedSha256": "a94a43c8dcf2765a5919b291f82e378a6a8ec4f56b6216a806d79f6ef9879792"
+    }
+  ]
+}

@@ -1,0 +1,245 @@
+{
+  "qualifiedSource": "25c5de847dc942adf877adaafa45f3d342d22ab0",
+  "scope": "Normal installed EM24 and EM44 Algol execution; normal installed Minix68k compile/link only; independently reconstructed model-specific bootstrap images and runtime source identities.",
+  "staging": "/workspace/scratch/e68198d07786/ack-a68-em24/.obj/normal24/staging",
+  "build": {
+    "selectedPlatforms": [
+      "minix68k",
+      "em44"
+    ],
+    "automaticallyAddedBootstrapPlatforms": [
+      "em24"
+    ],
+    "completedSteps": 3163,
+    "command": "source /workspace/scratch/372870ef0d26/tools/native-env.sh; make -f .obj/normal24/Makefile OBJ=.obj/normal24 DEFAULT_PLATFORM=minix68k PREFIX=/workspace/scratch/e68198d07786/ack-a68-em24/.obj/normal24/staging LUA=lua5.3 PYTHON=python3 \"NINJA=ninja -j2\" AB_SANDBOX=no +compiler"
+  },
+  "receipts": {
+    "installed.json.gz": {
+      "sha256": "f071bad7dfdf4708ed7895c9a590cece4097e579b2f612c479b1ceb1446eee95",
+      "uncompressedBytes": 2113281,
+      "status": "passed",
+      "summary": {
+        "cells": 60,
+        "passed": 60,
+        "executionsPassed": 32,
+        "executionsNotRun": 16
+      },
+      "source": {
+        "revision": "25c5de847dc942adf877adaafa45f3d342d22ab0",
+        "dirty": false
+      }
+    },
+    "io.json.gz": {
+      "sha256": "e0c3b0b9a291bed33633d6b0cb8feb3c06af04d9535912e8072580eb7e7c41fc",
+      "uncompressedBytes": 12101,
+      "sourceRevision": "25c5de847dc942adf877adaafa45f3d342d22ab0",
+      "sourceDirty": false,
+      "passed": true,
+      "cells": 8,
+      "checkedRepositorySourceHashes": 4,
+      "sourceFilesMatchQualifiedCommit": true,
+      "mismatches": []
+    },
+    "pointers.json.gz": {
+      "sha256": "b67ba7950dfea6dba5939dbbe137f18c33daee41086728f6af5768cf833b176a",
+      "uncompressedBytes": 23105,
+      "sourceRevision": "25c5de847dc942adf877adaafa45f3d342d22ab0",
+      "sourceDirty": false,
+      "passed": true,
+      "cells": 16,
+      "checkedRepositorySourceHashes": 5,
+      "sourceFilesMatchQualifiedCommit": true,
+      "mismatches": []
+    },
+    "literals.json.gz": {
+      "sha256": "260d1f5ab5a91aee8a743fa454b6da86aae7f58f1f82ed29a5b478e58ad6c2a1",
+      "uncompressedBytes": 113813,
+      "sourceRevision": "25c5de847dc942adf877adaafa45f3d342d22ab0",
+      "sourceDirty": false,
+      "passed": true,
+      "cells": 24,
+      "checkedRepositorySourceHashes": 5,
+      "sourceFilesMatchQualifiedCommit": true,
+      "mismatches": []
+    },
+    "bootstrap24.json.gz": {
+      "sha256": "408083781605c6cb60a3321edc9cff898f6462ec76dd52cee8e7f7759200f502",
+      "uncompressedBytes": 112585,
+      "summary": {
+        "host": "em24",
+        "model": "24",
+        "cpemSizes": [
+          4,
+          8,
+          18,
+          1024,
+          32,
+          2,
+          2,
+          2,
+          4
+        ],
+        "scope": "native A68 frontend source emission; target runtime remains unqualified",
+        "completeAlgol68Route": false,
+        "init1Listing": " START DUMP\n DUMPF WRITTEN\n GLOBAL LENGTH      16492 HEAP LENGTH       2184\n",
+        "init1DumpBytes": 37364,
+        "cmpdumCompiled": true,
+        "comparedInit1ImageBytes": 73624,
+        "init1Relocation": {
+          "globalBytes": 16492,
+          "heapBytes": 2184,
+          "imageBytes": 73624,
+          "firstHeapAddress": 29350,
+          "secondHeapAddress": 29356,
+          "pointerCount": 136,
+          "reconstructedWordCount": 9338
+        },
+        "laterInitRelocations": [
+          {
+            "pass": 2,
+            "globalBytes": 16492,
+            "heapBytes": 3318,
+            "imageBytes": 76856,
+            "firstHeapAddress": 28816,
+            "secondHeapAddress": 28822,
+            "pointerCount": 299,
+            "reconstructedWordCount": 9905
+          },
+          {
+            "pass": 3,
+            "globalBytes": 16492,
+            "heapBytes": 12792,
+            "imageBytes": 108008,
+            "firstHeapAddress": 30072,
+            "secondHeapAddress": 30078,
+            "pointerCount": 1142,
+            "reconstructedWordCount": 14642
+          },
+          {
+            "pass": 4,
+            "globalBytes": 16492,
+            "heapBytes": 19068,
+            "imageBytes": 127376,
+            "firstHeapAddress": 29800,
+            "secondHeapAddress": 29806,
+            "pointerCount": 1859,
+            "reconstructedWordCount": 17780
+          },
+          {
+            "pass": 5,
+            "globalBytes": 16492,
+            "heapBytes": 19074,
+            "imageBytes": 127400,
+            "firstHeapAddress": 30458,
+            "secondHeapAddress": 30464,
+            "pointerCount": 1859,
+            "reconstructedWordCount": 17783
+          }
+        ],
+        "lastComparedInitPass": 5,
+        "algolFrontendBuilt": true,
+        "status": "bounded probe complete"
+      },
+      "checkedRepositorySourceHashes": 35,
+      "sourceFilesMatchQualifiedCommit": true,
+      "mismatches": []
+    },
+    "bootstrap44.json.gz": {
+      "sha256": "d88ecbf4385bb75e89a546b38958fee6398f12ce09c54d015ff5443a02cb7afe",
+      "uncompressedBytes": 111986,
+      "summary": {
+        "host": "em44",
+        "model": "44",
+        "cpemSizes": [
+          4,
+          8,
+          28,
+          1024,
+          32,
+          4,
+          4,
+          4,
+          4
+        ],
+        "scope": "native A68 frontend source emission; target runtime remains unqualified",
+        "completeAlgol68Route": false,
+        "init1Listing": " START DUMP\n DUMPF WRITTEN\n GLOBAL LENGTH      18432 HEAP LENGTH       2480\n",
+        "init1DumpBytes": 20924,
+        "cmpdumCompiled": true,
+        "comparedInit1ImageBytes": 41832,
+        "init1Relocation": {
+          "globalBytes": 18432,
+          "heapBytes": 2480,
+          "imageBytes": 41832,
+          "firstHeapAddress": 31820,
+          "secondHeapAddress": 31828,
+          "pointerCount": 136,
+          "reconstructedWordCount": 5228
+        },
+        "laterInitRelocations": [
+          {
+            "pass": 2,
+            "globalBytes": 18432,
+            "heapBytes": 3848,
+            "imageBytes": 44568,
+            "firstHeapAddress": 31184,
+            "secondHeapAddress": 31192,
+            "pointerCount": 283,
+            "reconstructedWordCount": 5570
+          },
+          {
+            "pass": 3,
+            "globalBytes": 18432,
+            "heapBytes": 14008,
+            "imageBytes": 64888,
+            "firstHeapAddress": 32668,
+            "secondHeapAddress": 32676,
+            "pointerCount": 1138,
+            "reconstructedWordCount": 8110
+          },
+          {
+            "pass": 4,
+            "globalBytes": 18432,
+            "heapBytes": 20936,
+            "imageBytes": 78744,
+            "firstHeapAddress": 32360,
+            "secondHeapAddress": 32368,
+            "pointerCount": 1855,
+            "reconstructedWordCount": 9842
+          },
+          {
+            "pass": 5,
+            "globalBytes": 18432,
+            "heapBytes": 20944,
+            "imageBytes": 78760,
+            "firstHeapAddress": 33136,
+            "secondHeapAddress": 33144,
+            "pointerCount": 1855,
+            "reconstructedWordCount": 9844
+          }
+        ],
+        "lastComparedInitPass": 5,
+        "algolFrontendBuilt": true,
+        "status": "bounded probe complete"
+      },
+      "checkedRepositorySourceHashes": 35,
+      "sourceFilesMatchQualifiedCommit": true,
+      "mismatches": []
+    },
+    "reproduction.json.gz": {
+      "sha256": "fa3f0001af29825b0d868a7231b5271ca84d1b6dc458cafe8fc2f29f8c41b9ac",
+      "uncompressedBytes": 95228,
+      "sourceRevision": "25c5de847dc942adf877adaafa45f3d342d22ab0",
+      "passed": true,
+      "checks": {
+        "installed-image": 4,
+        "runtime-generation": 3,
+        "runtime-source": 264
+      }
+    },
+    "build.log.gz": {
+      "sha256": "39b96f3026d4813878a6f395b5cabd57d7622db3d7cec943a8caaf8dc55330db",
+      "uncompressedBytes": 1460842
+    }
+  }
+}

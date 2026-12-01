@@ -44,7 +44,7 @@ for plat in PLATS:
             "./trap.c",
             "./write.c",
         ],
-        deps=["lang/cem/libcc.ansi/headers"],
+        deps=["lang/cem/libcc.ansi/headers", "h"],
     )
 
     export(

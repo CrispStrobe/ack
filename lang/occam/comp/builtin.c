@@ -3,11 +3,12 @@
  * (c) copyright 1987 by the Vrije Universiteit, Amsterdam, The Netherlands.
  * See the copyright notice in the ACK home directory, in the file "Copyright".
  */
+#include "frontend.h"
 #include "symtab.h"
 #include "expr.h"
 #include "sizes.h"
 
-void init_builtins()
+void init_builtins(void)
 /* Insert all builtin names into the outermost symbol table (first statement
  * is sym_down() ).  Note that this table is never destroy()ed, so static
  * initializers may be used.
@@ -32,11 +33,11 @@ void init_builtins()
 
 	sym_down();	/* Add level of symbols above all others */
 
-	/* CHAN file[20], input=file[0], output=file[1], error=file[2]: */
+	/* Target profile file array, input=file[0], output=file[1], error=file[2]. */
 
 	info.vc.st.builtin=file;
 	info.vc.offset=0;
-	insert(file, T_CHAN|T_ARR|T_BUILTIN, 20, &info);
+	insert(file, T_CHAN|T_ARR|T_BUILTIN, file_count, &info);
 
 	info.vc.st.builtin=file;
 	info.vc.offset=0;

@@ -1,0 +1,30 @@
+{
+  "schemaVersion": 1,
+  "status": "passed",
+  "scope": "Published Linux artifact integrity, not a new local compiler execution or qualification for subsequent main PR #91.",
+  "runId": 46618530481,
+  "runUrl": "https://github.com/CrispStrobe/ack/actions/runs/46618530481",
+  "artifactId": 15472537352,
+  "outerArtifact": {
+    "path": "ack-linux-audit-1c7f7ddd.zip",
+    "bytes": 15751503,
+    "sha256": "f9a1890c1027b416cb735bbac9723961bb3843c16a8ffb6776db1e6d6a6ea6ca"
+  },
+  "manifest": {
+    "schemaVersion": 1,
+    "repository": "https://github.com/CrispStrobe/ack",
+    "revision": "1c7f7ddd91d689c8c4b1db688acff38918cfae23",
+    "sourceTree": "7a9710b71bab578959202e3a52b172a10db221e1",
+    "sourceCommitTime": "2026-12-01T10:20:29+01:00",
+    "host": "linux-x86_64",
+    "version": "1c7f7ddd91d689c8c4b1db688acff38918cfae23",
+    "sourceUrl": "https://github.com/CrispStrobe/ack/tree/1c7f7ddd91d689c8c4b1db688acff38918cfae23",
+    "qualification": "See the workflows for this exact revision; installed targets are not all execution-qualified.",
+    "artifact": {
+      "filename": "ack-1c7f7ddd91d689c8c4b1db688acff38918cfae23-linux-x86_64.tar.gz",
+      "bytes": 15788975,
+      "sha256": "13f1007e08101d9fa0ee1c5f73cd1b263e4c0292da27e661116da1e9eb882459"
+    }
+  },
+  "extractedPrefix": "/workspace/scratch/5e29bb882a7d/ci-evidence/native-1c7f7ddd/ack"
+}

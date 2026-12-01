@@ -1,0 +1,41 @@
+{
+  "schemaVersion": 1,
+  "status": "passed",
+  "scope": "Native ACK compilation and actual QEMU execution; no physical-hardware or complete-package Wasm claim",
+  "sourceRevision": "685209a10586f972179047c662d281e9d32d5b68",
+  "worktreeDirty": false,
+  "occamControls": {
+    "linux386": 42,
+    "linux68k": 46,
+    "linuxmips": 42,
+    "linuxppc": 42
+  },
+  "totalOccamControls": 172,
+  "additionalControls": {
+    "fortranLinux68kAndMips": 36,
+    "mipsFrexp": 4,
+    "mcgConversions": 4,
+    "mipsSetjmp": 2
+  },
+  "nativeBuild": {
+    "platforms": [
+      "linux386",
+      "linux68k",
+      "linuxmips",
+      "linuxppc"
+    ],
+    "jobs": 2,
+    "command": "make -f .obj/occam-linux/Makefile OBJ=.obj/occam-linux DEFAULT_PLATFORM=linux386 PREFIX=\"$PWD/.obj/occam-linux/staging\" LUA=lua5.3 \"NINJA=ninja -j2\" AB_SANDBOX=no +compiler",
+    "makefileSha256": "93b5a3bc7586d2b93909481f3c7551c0f77de1b6e400eef3ceb8fff0ddb503f1"
+  },
+  "files": {
+    "linux386.json": "fbe0536c7a6eb1536afcf62e336602c83b6f43e62377bf005362e7d166f84a78",
+    "linux68k.json": "d1ce895e46ee79c80404aade854684dcab739ffcd5329fc0de5e0383bbf48463",
+    "linuxmips.json": "7de883d06e103624f0a744172540d02fb6f52c7708a901dcfa5ab5d77e8b1231",
+    "linuxppc.json": "fadd975df5a16e48056dbf8db65dac482fe2eef95c989a467ac506ab03d1bd5a",
+    "fortran.json": "e6b32865bdfdf2721f5613b145cfc4f607f815fb4abe31c9514f22f12450215a",
+    "frexp.json": "e6fc1ffcb015269fbe70b83d209b78dd4d61ba9c6ae10d04245bd5b74dbd9a6e",
+    "conversions.json": "cd9626276335bc7c4e0a05fc2e6927eaa7ed57de7ca0dbcc37f20258a4ffe24d",
+    "setjmp.json": "c6b8f7d273bd4b4103428c33d54e6104fb0d4dc5f2502ad7409cb05f4dae3999"
+  }
+}

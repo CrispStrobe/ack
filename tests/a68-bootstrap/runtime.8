@@ -1,0 +1,43 @@
+.PR POINT .PR
+.BEGIN
+  .LOC .INT FAILURES := 0, CHECKS := 0;
+  .PROC CHECK = (.BOOL OK).VOID:
+    .BEGIN
+      CHECKS +:= 1;
+      .IF .NOT OK .THEN
+        FAILURES +:= 1;
+        PRINT(("Failed check ", WHOLE(CHECKS, 0), NEWLINE))
+      .FI
+    .END;
+  .PROC SQUARE = (.INT X).INT: X * X;
+  .PROC FACTORIAL = (.INT N).INT:
+    .IF N <= 1 .THEN 1 .ELSE N * FACTORIAL(N - 1) .FI;
+  .LOC [1:6].INT VALUES;
+  .LOC .INT SUM := 0, PRODUCT := 1;
+  .FOR I .TO 6 .DO
+    VALUES[I] := SQUARE(I);
+    SUM +:= VALUES[I];
+    PRODUCT *:= I
+  .OD;
+  CHECK(SUM = 91);
+  CHECK(PRODUCT = 720);
+  CHECK(FACTORIAL(6) = 720);
+  CHECK(VALUES[1] = 1 .AND VALUES[6] = 36);
+  CHECK(.LWB VALUES = 1 .AND .UPB VALUES = 6);
+  CHECK(13 % 3 = 4 .AND 13 .MOD 3 = 1);
+  CHECK(2 ^ 9 = 512);
+  .LOC .STRING TEXT := "ACK " + "Algol 68";
+  CHECK(TEXT = "ACK Algol 68");
+  CHECK(TEXT[1:3] = "ACK");
+  CHECK(TEXT[1:2] < "AZ");
+  CHECK(TEXT[1:3] < "ACKX");
+  CHECK(TEXT[1:3] > "AC");
+  CHECK(TEXT[1:3] /= "ADK");
+  .LOC .REAL X := 1.25, Y := 2.5;
+  CHECK(.ABS(X * Y - 3.125) < 0.000001);
+  CHECK(.ABS(SQRT(81.0) - 9.0) < 0.000001);
+  CHECK(.ABS(3.0 ^ -2 - 1.0 / 9.0) < 0.000001);
+  CHECK(.ENTIER -3.25 = -4);
+  CHECK(.ENTIER -0.25 = -1);
+  PRINT(("Algol 68 runtime: 18 checks, ", WHOLE(FAILURES, 0), " failures", NEWLINE))
+.END

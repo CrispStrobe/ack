@@ -1,0 +1,177 @@
+{
+  "scope": "real EM44 bootstrap and native A68 portability controls",
+  "records": {
+    "em44-libraries": {
+      "file": "em44-libraries.json.gz",
+      "sha256": "354a04d1d5f1a4e900501cdd651d31ac9f49153a31795ce49254617d9b6b2d3e",
+      "compressedSha256": "b3544205c07f0cdd324987e98b27b9b1e7c0e23c0c0f55da53cc6fbce29f00c0",
+      "passed": true
+    },
+    "interpreter-bootstrap": {
+      "file": "interpreter-bootstrap.json.gz",
+      "sha256": "6c14be42b3dd54a3966852265343e5d8a4008f5ba6c4bcfc80ac349e9a3a3dc8",
+      "compressedSha256": "2efc65be637a5842438edc89b112ede59675e3b4b13b688c4c4943c42e4b0eea",
+      "summary": {
+        "host": "em44",
+        "scope": "native A68 frontend source emission; target runtime remains unqualified",
+        "completeAlgol68Route": false,
+        "pascalBootstrapExactOutput": "A68 bootstrap Pascal\n",
+        "init1Listing": " START DUMP\n DUMPF WRITTEN\n GLOBAL LENGTH      18432 HEAP LENGTH       2480\n",
+        "init1DumpBytes": 20924,
+        "cmpdumCompiled": true,
+        "comparedInit1ImageBytes": 41832,
+        "init1Relocation": {
+          "firstHeader": [
+            18432,
+            2480,
+            31820
+          ],
+          "secondHeader": [
+            18432,
+            2480,
+            31828
+          ],
+          "pointerCount": 136,
+          "otherMaskCount": 0
+        },
+        "laterInitRelocations": [
+          {
+            "pass": 2,
+            "globalBytes": 18432,
+            "heapBytes": 3848,
+            "imageBytes": 44568,
+            "pointerCount": 283
+          },
+          {
+            "pass": 3,
+            "globalBytes": 18432,
+            "heapBytes": 14008,
+            "imageBytes": 64888,
+            "pointerCount": 1138
+          },
+          {
+            "pass": 4,
+            "globalBytes": 18432,
+            "heapBytes": 20936,
+            "imageBytes": 78744,
+            "pointerCount": 1855
+          },
+          {
+            "pass": 5,
+            "globalBytes": 18432,
+            "heapBytes": 20944,
+            "imageBytes": 78760,
+            "pointerCount": 1855
+          }
+        ],
+        "lastComparedInitPass": 5,
+        "algolFrontendBuilt": true,
+        "algolEmissionExit": 0,
+        "algolListing": "ALGOL68S COMPILER (VERSION 2.2)             PAGE   1\n\n      1  .PR POINT .PR \n      2  .BEGIN PRINT((\"ACK Algol 68\", NEWLINE)) .END \n",
+        "algolCompactEmBytes": 361,
+        "status": "bounded probe complete"
+      }
+    },
+    "native-bootstrap": {
+      "file": "native-bootstrap.json.gz",
+      "sha256": "30b5d04bab6f20e1193d4ea1e913716124e4d2a9817decdd1a2370f42196de37",
+      "compressedSha256": "8249766f7640b7cadc60a9753c720844703b7bfb745f82f0dc8708f203382a3b",
+      "summary": {
+        "host": "linux386",
+        "scope": "native A68 frontend source emission; target runtime remains unqualified",
+        "completeAlgol68Route": false,
+        "pascalBootstrapExactOutput": "A68 bootstrap Pascal\n",
+        "existingEmRunnerExit": 65,
+        "init1Listing": " START DUMP\n DUMPF WRITTEN\n GLOBAL LENGTH      18432 HEAP LENGTH       2480\n",
+        "init1DumpBytes": 20924,
+        "cmpdumCompiled": true,
+        "comparedInit1ImageBytes": 41832,
+        "init1Relocation": {
+          "firstHeader": [
+            18432,
+            2480,
+            134543900
+          ],
+          "secondHeader": [
+            18432,
+            2480,
+            134543908
+          ],
+          "pointerCount": 136,
+          "otherMaskCount": 0
+        },
+        "laterInitRelocations": [
+          {
+            "pass": 2,
+            "globalBytes": 18432,
+            "heapBytes": 3848,
+            "imageBytes": 44568,
+            "pointerCount": 283
+          },
+          {
+            "pass": 3,
+            "globalBytes": 18432,
+            "heapBytes": 14008,
+            "imageBytes": 64888,
+            "pointerCount": 1138
+          },
+          {
+            "pass": 4,
+            "globalBytes": 18432,
+            "heapBytes": 20936,
+            "imageBytes": 78744,
+            "pointerCount": 1855
+          },
+          {
+            "pass": 5,
+            "globalBytes": 18432,
+            "heapBytes": 20944,
+            "imageBytes": 78760,
+            "pointerCount": 1855
+          }
+        ],
+        "lastComparedInitPass": 5,
+        "algolFrontendBuilt": true,
+        "algolEmissionExit": 0,
+        "algolListing": "ALGOL68S COMPILER (VERSION 2.2)             PAGE   1\n\n      1  .PR POINT .PR \n      2  .BEGIN PRINT((\"ACK Algol 68\", NEWLINE)) .END \n",
+        "algolCompactEmBytes": 361,
+        "status": "bounded probe complete"
+      }
+    },
+    "linux386": {
+      "file": "linux386.json.gz",
+      "sha256": "4e701ecea434b5087f422b941208edf4ff865f9aa5addfc378b205e9567a50a4",
+      "compressedSha256": "80771fc9e84c8d8a63584a5e02f4624cdf9e80950753b2f49a819b3428cf3314",
+      "passed": true,
+      "cases": 6
+    },
+    "linuxppc": {
+      "file": "linuxppc.json.gz",
+      "sha256": "58dce28f8c21b684aa3d73ec0828c0ac17a964f11307a2288e84789b2c1dd4c6",
+      "compressedSha256": "c77a9426fdcbef8dcdc8fc6be7446113b058c161e68b7eb83e726dccb31d9613",
+      "passed": true,
+      "cases": 6
+    },
+    "preceding-linuxppc": {
+      "file": "preceding-linuxppc.json.gz",
+      "sha256": "e73f904c6eb8d2e199dafbf8ef1dfe09e1c22d3c9663314a9b18aa888b11233e",
+      "compressedSha256": "1c93277be50d7a1698b6de64feb2d9ca8834554372d952bf968b5e80ada86936",
+      "passed": false,
+      "cases": 6
+    },
+    "frontend-negative": {
+      "file": "frontend-negative.json.gz",
+      "sha256": "9b55eb208fbd35eda62710475af0e3f55d121b430253a934cf93a7fd1b374a85",
+      "compressedSha256": "b8373af1a75784d5a4ae88b58989acc8d351d882d6ef971479e999a32652f577"
+    }
+  },
+  "checkpointSources": {
+    "scripts/probe-a68-bootstrap.py": "fbbff53c84250a3464e84fa3736058ca9eca665eb079b24e83172bda3588fb72",
+    "scripts/probe-a68-em44.py": "49219f69acfccc935b3e899d6dd2ed358de3de92d1c236e61b46d0fd9a825813",
+    "scripts/probe-a68-runtime.py": "26f291a1d20426efa746acee26905017f92ae38f100fc48c16684400e88efbc5",
+    "lang/a68s/aem/a68s1ce.p": "233dac40dbd4b5ae7849feccb0bfc2d400b221563d93555c917141490eaea0be",
+    "lang/a68s/aem/a68s1cg.p": "efbe891217a4dba6e29f943145f9a7d6dc839fad954229086c5ca2feba692aad",
+    "lang/a68s/liba68s/rundecs.p": "2225cdcd4fdf27218be99cdaa1f27703365e5ac58aa091cbbfe7aa38a0847866"
+  },
+  "note": "Individual records bind the exact tested source and tool contents. The bootstrap script docstring was clarified after its successful run; executable code is unchanged."
+}

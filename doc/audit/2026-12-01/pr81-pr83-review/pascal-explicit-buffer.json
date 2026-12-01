@@ -1,0 +1,128 @@
+{
+  "scope": "Controlled probe of PR81 explicit -B1024 against current target-layout frontend; native images only. No PR81 WASM package execution claim.",
+  "compilerSha256": "2038542bd19f7da19ccfd4cce4a509d9ea337a224b7ae2996551a92f3d5d3e9c",
+  "cases": [
+    {
+      "fixture": "pascal-hello",
+      "optimization": 0,
+      "explicitBuffer": false,
+      "command": [
+        "/workspace/scratch/cd2c9258c073/ack-pr81-review/.obj/pr81-audit/current-staging/bin/ack",
+        "-mz80bench",
+        "-O0",
+        "-o",
+        "program.bin",
+        "main.p"
+      ],
+      "artifactSha256": "f00afe2e208c3c86dc220293ed0280f257d6c1afcebb36eb91019855327a0022",
+      "bytes": 4019
+    },
+    {
+      "fixture": "pascal-hello",
+      "optimization": 1,
+      "explicitBuffer": false,
+      "command": [
+        "/workspace/scratch/cd2c9258c073/ack-pr81-review/.obj/pr81-audit/current-staging/bin/ack",
+        "-mz80bench",
+        "-O1",
+        "-o",
+        "program.bin",
+        "main.p"
+      ],
+      "artifactSha256": "f00afe2e208c3c86dc220293ed0280f257d6c1afcebb36eb91019855327a0022",
+      "bytes": 4019
+    },
+    {
+      "fixture": "pascal-integers",
+      "optimization": 0,
+      "explicitBuffer": false,
+      "command": [
+        "/workspace/scratch/cd2c9258c073/ack-pr81-review/.obj/pr81-audit/current-staging/bin/ack",
+        "-mz80bench",
+        "-O0",
+        "-o",
+        "program.bin",
+        "main.p"
+      ],
+      "artifactSha256": "4f14259208131ae33de5220d52d73f745e00c955278e39742112d767bfd8b83d",
+      "bytes": 4870
+    },
+    {
+      "fixture": "pascal-integers",
+      "optimization": 1,
+      "explicitBuffer": false,
+      "command": [
+        "/workspace/scratch/cd2c9258c073/ack-pr81-review/.obj/pr81-audit/current-staging/bin/ack",
+        "-mz80bench",
+        "-O1",
+        "-o",
+        "program.bin",
+        "main.p"
+      ],
+      "artifactSha256": "4f14259208131ae33de5220d52d73f745e00c955278e39742112d767bfd8b83d",
+      "bytes": 4870
+    },
+    {
+      "fixture": "pascal-hello",
+      "optimization": 0,
+      "explicitBuffer": true,
+      "command": [
+        "/workspace/scratch/cd2c9258c073/ack-pr81-review/.obj/pr81-audit/current-staging/bin/ack",
+        "-mz80bench",
+        "-O0",
+        "-o",
+        "program.bin",
+        "main.p"
+      ],
+      "artifactSha256": "f00afe2e208c3c86dc220293ed0280f257d6c1afcebb36eb91019855327a0022",
+      "bytes": 4019
+    },
+    {
+      "fixture": "pascal-hello",
+      "optimization": 1,
+      "explicitBuffer": true,
+      "command": [
+        "/workspace/scratch/cd2c9258c073/ack-pr81-review/.obj/pr81-audit/current-staging/bin/ack",
+        "-mz80bench",
+        "-O1",
+        "-o",
+        "program.bin",
+        "main.p"
+      ],
+      "artifactSha256": "f00afe2e208c3c86dc220293ed0280f257d6c1afcebb36eb91019855327a0022",
+      "bytes": 4019
+    },
+    {
+      "fixture": "pascal-integers",
+      "optimization": 0,
+      "explicitBuffer": true,
+      "command": [
+        "/workspace/scratch/cd2c9258c073/ack-pr81-review/.obj/pr81-audit/current-staging/bin/ack",
+        "-mz80bench",
+        "-O0",
+        "-o",
+        "program.bin",
+        "main.p"
+      ],
+      "artifactSha256": "4f14259208131ae33de5220d52d73f745e00c955278e39742112d767bfd8b83d",
+      "bytes": 4870
+    },
+    {
+      "fixture": "pascal-integers",
+      "optimization": 1,
+      "explicitBuffer": true,
+      "command": [
+        "/workspace/scratch/cd2c9258c073/ack-pr81-review/.obj/pr81-audit/current-staging/bin/ack",
+        "-mz80bench",
+        "-O1",
+        "-o",
+        "program.bin",
+        "main.p"
+      ],
+      "artifactSha256": "4f14259208131ae33de5220d52d73f745e00c955278e39742112d767bfd8b83d",
+      "bytes": 4870
+    }
+  ],
+  "status": "passed",
+  "equalPairs": 4
+}

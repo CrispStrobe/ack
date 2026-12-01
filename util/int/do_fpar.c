@@ -15,13 +15,12 @@
 #include "io.h"
 #include "warn.h"
 #include "switch.h"
+#include <string.h>
 
 #ifndef NOFLOAT
 
 #ifdef __STDC__
 #include <float.h>
-#include <math.h>
-#include <string.h>
 #define MAXDOUBLE DBL_MAX
 #else /* not __STDC__ */
 #if defined(vax) || defined(pdp) || defined(__vax) || defined(__pdp)
@@ -33,8 +32,7 @@
 #define SMALL (1.0 / MAXDOUBLE)
 
 static double adf(double, double), sbf(double, double), mlf(double, double), dvf(double, double);
-static double ttttp(double, int);
-static double round_down(double), absolute_value(double);
+static double floor(double), fabs(double);
 static void fef(double, size), fif(double, double, size);
 
 #endif /* NOFLOAT */
@@ -192,7 +190,7 @@ static double sbf(double f1, double f2)
 /** Returns "f1" * "f2" */
 static double mlf(double f1, double f2)
 {
-	double ff1 = absolute_value(f1), ff2 = absolute_value(f2);
+	double ff1 = fabs(f1), ff2 = fabs(f2);
 
 	if (f1 == 0.0 || f2 == 0.0)
 		return (0.0);
@@ -227,7 +225,7 @@ static double mlf(double f1, double f2)
 /** Returns "f1" / "f2" */
 static double dvf(double f1, double f2)
 {
-	double ff1 = absolute_value(f1), ff2 = absolute_value(f2);
+	double ff1 = fabs(f1), ff2 = fabs(f2);
 
 	if (f2 == 0.0)
 	{
@@ -272,9 +270,9 @@ static double dvf(double f1, double f2)
 static void fif(double f1, double f2, size n)
 {
 	double f = mlf(f1, f2);
-	double fl = round_down(absolute_value(f));
+	double fl = floor(fabs(f));
 
-	fpush(absolute_value(f) - fl, n); /* push fraction */
+	fpush(fabs(f) - fl, n); /* push fraction */
 	fpush((f < 0.0) ? -fl : fl, n); /* push integer-part */
 }
 
@@ -289,7 +287,7 @@ static void fef(double f, size n)
 		return;
 	}
 
-	for (f = absolute_value(f), exponent = 0; f >= 1.0; exponent++)
+	for (f = fabs(f), exponent = 0; f >= 1.0; exponent++)
 		f /= 2.0;
 
 	for (; f < 0.5; exponent--)
@@ -301,12 +299,12 @@ static void fef(double f, size n)
 
 /* floating point service routines, to avoid having to use -lm */
 
-static double absolute_value(double f)
+static double fabs(double f)
 {
 	return (f < 0.0 ? -f : f);
 }
 
-static double round_down(double f)
+static double floor(double f)
 {
 	double res, d;
 	int sign = 1;
@@ -344,148 +342,62 @@ static double round_down(double f)
 	return res;
 }
 
-/** Times ten to the power. */
-static double ttttp(double f, int n)
-{
-	while (n > 0)
-	{
-		f = mlf(f, 10.0);
-		n--;
-	}
-	while (n < 0)
-	{
-		f = dvf(f, 10.0);
-		n++;
-	}
-	return f;
-}
-
-/**	Str2double is used to initialize the global data area with floats;
-    we do not use, e.g., sscanf(), to be able to check the grammar of
-    the string and to give warnings.
-*/
+/** Convert an EM floating initializer after validating its interchange syntax.
+ * Decimal conversion must round the complete value once: accumulating decimal
+ * digits with floating arithmetic misrounds values such as 3.375 and DBL_MAX.
+ */
 double str2double(char* str)
 {
-	char b;
-	int sign = 1; /* either +1 or -1 */
-	int frac = 0; /* how far in fraction part ? */
-	int ex; /* to store exponent */
-	double mantissa = 0.0; /* to store mantissa */
-	double d; /* double to be returned */
+	const char* start = str;
+	int digits = 0;
 
-	b = *str++;
-	if (b == '-')
+	if (*str == '+' || *str == '-')
+		str++;
+	/* Modern EM producers use these exact tokens for IEEE values. Keep
+	 * rejecting other strtod extensions such as hexadecimal or NaN payloads. */
+	if (strcmp(str, "inf") == 0 || strcmp(str, "nan") == 0)
 	{
-		sign = -1;
-		b = *str++;
-	}
-	else if (b == '+')
-	{
-		sign = 1;
-		b = *str++;
+		/* Some C libraries discard a NaN's textual sign. Apply the EM
+		 * sign explicitly so native and Wasm interchange remains exact. */
+		double value = strtod(str, NULL);
+		return *start == '-' ? -value : value;
 	}
 
-	/* The EM assembler writes the canonical IEEE spellings in .e.out. */
-	if (b == 'i' && strcmp(str, "nf") == 0)
-		return sign < 0 ? -INFINITY : INFINITY;
-	if (b == 'n' && strcmp(str, "an") == 0)
-		return sign < 0 ? -NAN : NAN;
-
-	if ('0' <= b && b <= '9')
+	if (*str == '.')
+		warning(WBADFLOAT); /* Historical diagnostic for an omitted integer part. */
+	while (*str >= '0' && *str <= '9')
 	{
-		mantissa = (double)(b - '0');
+		digits++;
+		str++;
 	}
-	else if (b == '.')
+	if (*str == '.')
 	{
-		/* part before dot cannot be empty */
-		warning(WBADFLOAT);
-		frac = 1;
+		str++;
+		while (*str >= '0' && *str <= '9')
+		{
+			digits++;
+			str++;
+		}
 	}
-	else
-	{
+	if (!digits)
 		goto BadFloat;
-	}
-
-	LOG((" q9 str2double : (before while) mantissa = %20.20g", mantissa));
-
-	while ((b = *str++) != 'e' && b != 'E' && b != '\0')
+	if (*str == 'e' || *str == 'E')
 	{
-		if (b == '.')
-		{
-			if (frac == 0)
-			{
-				frac++;
-			}
-			else
-			{ /* there already was a '.' in input */
-				goto BadFloat;
-			}
-		}
-		else if ('0' <= b && b <= '9')
-		{
-			double bval = b - '0';
-
-			if (frac)
-			{
-				mantissa = adf(mantissa, ttttp(bval, -frac));
-				frac++;
-			}
-			else
-			{
-				mantissa = adf(mlf(mantissa, 10.0), bval);
-			}
-		}
-		else
-		{
+		str++;
+		if (*str == '+' || *str == '-')
+			str++;
+		if (*str < '0' || *str > '9')
 			goto BadFloat;
-		}
-		LOG((" q9 str2double : (inside while) mantissa = %20.20g", mantissa));
+		while (*str >= '0' && *str <= '9')
+			str++;
 	}
-	LOG((" q9 str2double : mantissa = %10.10g", mantissa));
-	mantissa = sign * mantissa;
-	if (b == '\0')
-		return (mantissa);
-	/* else we have b == 'e' or b== 'E' */
-
-	/* Optional sign for exponent */
-	b = *str++;
-	if (b == '-')
-	{
-		sign = -1;
-		b = *str++;
-	}
-	else if (b == '+')
-	{
-		sign = 1;
-		b = *str++;
-	}
-	else
-	{
-		sign = 1;
-	}
-
-	ex = 0;
-	do
-	{
-		if ('0' <= b && b <= '9')
-		{
-			ex = 10 * ex + (b - '0');
-		}
-		else
-		{
-			goto BadFloat;
-		}
-	} while ((b = *str++) != '\0');
-	LOG((" q9 str2double : exponent = %d", ex));
-
-	/* Construct total value of float */
-	ex = sign * ex;
-	d = ttttp(mantissa, ex);
-	return (d);
+	if (*str)
+		goto BadFloat;
+	return strtod(start, NULL);
 
 BadFloat:
 	fatal("Float garbled in loadfile");
-	return (0.0);
+	return 0.0;
 }
 
 #else /* NOFLOAT */

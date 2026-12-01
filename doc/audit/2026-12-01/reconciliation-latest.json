@@ -1,0 +1,72 @@
+{
+  "schemaVersion": 1,
+  "review": "2026-12-01 follow-up reconciliation before combined qualification",
+  "previousMain": "d8464c5bb131a9cee7c98a4fb86b3549594df5fd",
+  "main": "d3b800f513dd62854883a5f74eab40eceb6b1258",
+  "prs": [
+    {
+      "number": 74,
+      "head": "b47175840cf5751de2da37bcd58c38e487dedcb2",
+      "integrated": true,
+      "changedPaths": [
+        "scripts/asm51toack.py"
+      ]
+    },
+    {
+      "number": 75,
+      "head": "44b2d8f695eb6bc6e4ee7426ca6d219ca3982f4c",
+      "integrated": true,
+      "changedPaths": [
+        "scripts/asm51toack.py"
+      ]
+    },
+    {
+      "number": 76,
+      "head": "46fc2a82513d04cdee39b72820e8bedb95d95f87",
+      "integrated": true,
+      "changedPaths": [
+        "doc/I51-PARITY.md",
+        "doc/I51-PLAN.md",
+        "doc/I51-REGALLOC.md",
+        "mach/i51/be/be.c",
+        "mach/i51/be/ra.h",
+        "mach/i51/libem/CLOBBERS",
+        "mach/i51/libem/frame.s",
+        "mach/i51/libem/mon.s",
+        "mach/i51/libem/split.py",
+        "mach/i51/libem/start.s",
+        "mach/i51/libem/trap.s",
+        "plat/mcs51/libsys/build.py",
+        "plat/stc12/libsys/build.py",
+        "plat/stc15/libsys/build.py",
+        "plat/stc15w/libsys/build.py",
+        "plat/stc89/libsys/build.py"
+      ]
+    }
+  ],
+  "qualification": "Pending: all earlier receipts retain their original source identities.",
+  "mainMerge": {
+    "commit": "13adbfdd4",
+    "treeUnchanged": true
+  },
+  "i51Resolution": {
+    "commit": "c2c46c290",
+    "conflicts": [
+      "mach/i51/be/be.c",
+      "mach/i51/be/ra.h"
+    ],
+    "decision": "Retain incoming size optimizations and route every assembly emission through the existing portable emitf capture buffer. Keep the checked ISO C allocator and avoid stdout reassignment/open_memstream.",
+    "reviewedRisks": [
+      "pool save/restore and bare frame procedures",
+      "new shifts and address bounds",
+      "assembly read/write ABI",
+      "startup, traps and runtime splitting"
+    ],
+    "requiredQualification": [
+      "small-board full and compact Pascal capacities",
+      "minimal Modula-2/BASIC/Occam capacities",
+      "native/Wasm stage byte parity",
+      "i51 runtime and callback gates"
+    ]
+  }
+}

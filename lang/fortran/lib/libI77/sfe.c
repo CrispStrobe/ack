@@ -18,7 +18,8 @@ c_sfe(a) cilist *a; /* check */
 {	unit *p;
 	if(a->ciunit >= MXUNIT || a->ciunit<0)
 		err(a->cierr,101,"startio");
-	p = &units[a->ciunit];
+	p = f77_get_unit(a->ciunit);
+	if (!p) err(a->cierr,113,"unit storage");
 	if(p->ufd==NULL && fk_open(SEQ,FMT,a->ciunit)) err(a->cierr,114,"sfe")
 	if(!p->ufmt) err(a->cierr,102,"sfe")
 	return(0);

@@ -2404,12 +2404,24 @@ pat loc ror ($1&32)!=0 && $2==8
  *******************************************************************/
 
 pat inn $1==4
-with SHIFT_CREG REG
-gen shr %2,cl
-    and %2,{ANYCON, 1}			yields %2
-with ANYCON REG
-gen shr %2,%1
-    and %2,{ANYCON, 1}			yields %2
+with CXREG REG
+/* x86 masks the shift count, but an EM set has no members outside 0..31.
+   An unsigned comparison also rejects negative element numbers. */
+gen cmp %1,{ANYCON,32}
+    jb {label,1f}
+    mov %2,{ANYCON,0}
+    jmp {label,2f}
+    1: shr %2,cl
+    and %2,{ANYCON,1}
+    2:					yields %2
+
+pat loc inn $1>0 && $1<32 && $2==4
+with REG
+gen shr %1,{ANYCON,$1}
+    and %1,{ANYCON,1}			yields %1
+
+pat loc inn ($1<0 || $1>=32) && $2==4
+with a_word				yields {ANYCON,0}
 
 pat loc inn $1==0 && $2==4
 with REG
@@ -2426,12 +2438,13 @@ with CXREG ACC
 kills ALL
 gen proccall {label,".inn"}		yields eax
 
-pat loc inn zeq $2==4
+/* Leave bit 31 to the shift path: 1<<31 overflows a 32-bit host long. */
+pat loc inn zeq $1>=0 && $1<31 && $2==4
 with rm STACK
 gen check %1,{ANYCON,1<<$1}
     je {label,$3}
 
-pat loc inn zne $2==4
+pat loc inn zne $1>=0 && $1<31 && $2==4
 with rm STACK
 gen check %1,{ANYCON,1<<$1}
     jne {label,$3}
@@ -3209,7 +3222,7 @@ with regorconst
   gen mov {EXTERN,".ignmask"},%1
 
 pat str $1==0
-with rmorconst
+with rmorconst STACK
   gen mov ebp,%1
 
 pat str $1==1

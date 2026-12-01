@@ -1,5 +1,6 @@
 .obj/
 .ninja_log
+.ninja_lock
 compile_commands.json
 bdos.img
 __pycache__/

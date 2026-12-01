@@ -79,13 +79,13 @@ void DoOption(char *text)
 
 	case 'B': {	/* Pascal file buffer length on the target */
 		char *t = text;
+		arith buflen = txt2int(&t);
 
-		file_buflen = txt2int(&t);
 		text = t;
-		if( file_buflen <= (arith) 0 || *t )	{
+		if( buflen <= (arith) 0 || *t )	{
 			error("bad -B flag : use -B<num>");
-			file_buflen = 0;
 		}
+		else file_buflen = buflen;
 		break;
 	}
 

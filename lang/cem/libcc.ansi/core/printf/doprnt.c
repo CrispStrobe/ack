@@ -403,12 +403,13 @@ int _vfprintf(const char* fmt, va_list ap)
 				if (s1 == NULL)
 					s1 = "(null)";
 				s = s1;
-				while (precision || !(flags & FL_PRECSPEC))
+				while (!(flags & FL_PRECSPEC) || precision)
 				{
 					if (*s == '\0')
 						break;
 					s++;
-					precision--;
+					if (flags & FL_PRECSPEC)
+						precision--;
 				}
 				break;
 			case 'p':

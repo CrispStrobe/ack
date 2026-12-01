@@ -18,12 +18,12 @@
 .sect .text
 .define .fef8
 .fef8:
-	lw r4, 0(sp)			! r4 = low word (bits 0..31)
+	lw r6, 0(sp)			! r6 = low word (bits 0..31)
 	lw r5, 4(sp)			! r5 = high word (bits 32..63)
 
 	! IEEE double = sign * 1.fraction * 2**(exponent - 1023)
 	!   sign  exponent  fraction
-	!   31     30..19     18..0, 31..0
+	!   31     30..20     19..0, 31..0
 	!
 	! IEEE exponent = 1022 in [0.5, 1) or (-1, -0.5].
 

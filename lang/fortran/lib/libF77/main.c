@@ -2,32 +2,17 @@
 
 #include "stdio.h"
 #include "signal.h"
+#include "stdlib.h"
 
 #ifndef SIGIOT
 #define SIGIOT SIGABRT
 #endif
 
-#ifdef NO__STDC
-#define ONEXIT onexit
-extern void f_exit();
-#else
-#ifdef __STDC__
-#include "stdlib.h"
-extern void f_exit(void);
-#ifndef NO_ONEXIT
-#define ONEXIT atexit
-extern int atexit(void (*)(void));
-#endif
-#else
-#ifndef NO_ONEXIT
-#define ONEXIT onexit
-extern void f_exit();
-#endif
-#endif
-#endif
+extern void f77_cleanup(void);
 
 extern void sig_die();
 
+#ifndef F77_NO_SIGNALS
 static void sigfdie(n)
 {
 sig_die("Floating Exception", 1);
@@ -58,6 +43,7 @@ static void sigtdie(n)
 {
 sig_die("Killed", 0);
 }
+#endif
 
 
 int xargc;
@@ -69,7 +55,10 @@ char **argv;
 {
 xargc = argc;
 xargv = argv;
+#ifndef F77_NO_SIGNALS
+#ifdef SIGFPE
 signal(SIGFPE, sigfdie);	/* ignore underflow, enable overflow */
+#endif
 signal(SIGIOT, sigidie);
 #ifdef SIGQUIT
 if(signal(SIGQUIT,sigqdie) == SIG_IGN)
@@ -77,19 +66,16 @@ if(signal(SIGQUIT,sigqdie) == SIG_IGN)
 #endif
 if(signal(SIGINT, sigindie) == SIG_IGN)
 	signal(SIGINT, SIG_IGN);
+#ifdef SIGTERM
 signal(SIGTERM,sigtdie);
+#endif
+#endif
 
 #ifdef pdp11
 	ldfps(01200); /* detect overflow as an exception */
 #endif
 
-f_init();
-#ifndef NO_ONEXIT
-ONEXIT(f_exit);
-#endif
 MAIN__();
-#ifdef NO_ONEXIT
-f_exit();
-#endif
+f77_cleanup();
 exit(0);	/* exit(0) rather than return(0) to bypass Cray bug */
 }

@@ -29,6 +29,7 @@
 #define T_REP		0x0400	/* Replicator index */
 #define T_BUILTIN	0x0800	/* Builtin name */
 #define T_RECURS	0x1000	/* This proc is now compiled */
+#define T_MIN_LITERAL 0x2000 /* Pending magnitude of signed 32-bit minimum. */
 /* Note that some types and flags are only used for symbols, and others only
  * for expressions.
  */
@@ -78,19 +79,22 @@ struct symtab {
 	int old_offset;
 };
 
-struct symbol *insert();
-struct symbol *searchall();
+struct symbol * insert(char *name, int type, int arr_siz, union type_info *info);
+struct symbol * searchall(char *name);
 
-void sym_down();
-void sym_up();
-void var_memory(), chan_memory();
+void sym_down(void);
+void sym_up(void);
+void var_memory(union type_info *info, int type, int n);
+void chan_memory(union type_info *info, int n);
 
-void pars_add();
-int form_offsets();
-void check_recursion();
+void pars_add(struct par_list ***aapars, int type, struct symbol *var);
+int form_offsets(struct par_list *pars);
+void check_recursion(struct expr *proc);
 
 #define var_constant(v)	(((v)->s_type&T_TYPE)==T_CONST)
 #define var_proc(v)	(((v)->s_type&T_TYPE)==T_PROC)
 #define var_declared(v)	(! ((v)->s_type&T_NOTDECL))
 
 extern union type_info none;
+
+int memory(int z);

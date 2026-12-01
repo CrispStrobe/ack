@@ -31,5 +31,5 @@ export(
         "$(PLATIND)/pdpv7/boot.o": ".+boot",
         "$(PLATIND)/pdpv7/libsys.a": "./libsys",
     },
-    deps=[".+tools", ".+plat_libs", "util/ack+all", "./include+all"],
+    deps=[".+tools", ".+plat_libs", "util/ack+all", "./include+all", "lang/occam/lib+all_pdpv7"],
 )

@@ -11,26 +11,14 @@
 
 #include <unistd.h>
 #include "libm2.h"
-#define MAXPROCS 32
-
-static int callindex = 0;
-static void (*proclist[MAXPROCS])(void);
+/* CallAtEnd's archive member owns its table and installs this dispatcher.
+ * Programs which never register an epilogue need only one pointer. */
+void (*_m2_epilogue)(void) = 0;
 
 void _cleanup(void)
 {
-	while (--callindex >= 0)
-		(*proclist[callindex])();
-	callindex = 0;
-}
-
-int CallAtEnd(void (*p)(void))
-{
-	if (callindex >= MAXPROCS)
-	{
-		return 0;
-	}
-	proclist[callindex++] = p;
-	return 1;
+	if (_m2_epilogue)
+		(*_m2_epilogue)();
 }
 
 void halt(void)

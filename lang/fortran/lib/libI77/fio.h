@@ -10,7 +10,7 @@
 #define SEEK_END 2
 #endif
 
-#ifdef MSDOS
+#if defined(MSDOS) || defined(F77_NO_STAT)
 #ifndef NON_UNIX_STDIO
 #define NON_UNIX_STDIO
 #endif
@@ -20,7 +20,7 @@
 typedef struct
 {	FILE *ufd;	/*0=unconnected*/
 	char *ufnm;
-#ifndef MSDOS
+#if !defined(MSDOS) && !defined(F77_NO_STAT)
 	long uinode;
 	int udev;
 #endif
@@ -42,8 +42,14 @@ extern int (*getn)(),(*putn)();	/*for formatted io*/
 extern long inode();
 extern FILE *cf;	/*current file*/
 extern unit *curunit;	/*current unit*/
-extern unit units[];
+extern unit *f77_get_unit(int);
+extern unit *f77_find_unit(int);
+extern int f77_unit_number(unit *);
 extern VOID sig_die();
+extern int f77_temp(char *);
+extern int f77_new(char *);
+extern int f77_unlink(char *);
+extern int f77_access(char *);
 #define err(f,m,s) {if(f) errno= m; else fatal(m,s); return(m);}
 
 /*Table sizes*/

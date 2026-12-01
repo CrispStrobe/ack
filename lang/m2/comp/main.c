@@ -260,6 +260,19 @@ void do_SYSTEM(void)
 	EnterType("WORD", word_type);
 	EnterType("BYTE", byte_type);
 	EnterType("ADDRESS",address_type);
+	/* C size_t and ssize_t follow the target pointer width, not necessarily
+	 * Modula-2's INTEGER/CARDINAL width. Reuse the existing integer types so
+	 * normal argument/assignment conversions also apply to foreign I/O.
+	 * A model with no matching scalar integer type does not expose these
+	 * C-interface aliases; unrelated SYSTEM facilities remain available. */
+	if (pointer_size == int_size) {
+		EnterType("SIZET", card_type);
+		EnterType("SSIZET", int_type);
+	}
+	else if (pointer_size == long_size) {
+		EnterType("SIZET", longcard_type);
+		EnterType("SSIZET", longint_type);
+	}
 	AddProcs(sysprocs);
 	if (!InsertText(systemtext, sizeof(systemtext) - 1)) {
 		fatal("could not insert text");

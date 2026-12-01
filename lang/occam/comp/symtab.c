@@ -3,6 +3,7 @@
  * (c) copyright 1987 by the Vrije Universiteit, Amsterdam, The Netherlands.
  * See the copyright notice in the ACK home directory, in the file "Copyright".
  */
+#include "frontend.h"
 #include "symtab.h"
 #include "expr.h"
 #include "sizes.h"
@@ -13,15 +14,13 @@ int min_offset=0;	/* Minimum of all offsets within current level */
 
 static struct symtab *sym_table=nil;
 
-char *malloc();
 
-static struct symbol **search_sym(tree, name)
-	struct symbol **tree;
-	char *name;
+
+static struct symbol ** search_sym(struct symbol **tree, char *name)
 /* Returns a hook in the tree to the where the given name is or should be. */
 {
 	struct symbol **aps=tree, *ps;
-	cmp;
+	int cmp;
 
 	while ((ps= *aps)!=nil && (cmp=strcmp(name, ps->s_name))!=0)
 		aps= cmp<0 ? &ps->s_left : &ps->s_right;
@@ -29,17 +28,14 @@ static struct symbol **search_sym(tree, name)
 	return aps;
 }
 
-struct symbol *insert(name, type, arr_siz, info)
-	char *name;
-	int type, arr_siz;
-	union type_info *info;
+struct symbol * insert(char *name, int type, int arr_siz, union type_info *info)
 /* Inserts an object with given name and other info into the current symbol
  * tree.  A pointer is returned to the inserted symbol so that more info may
  * or changed.  Nil is returned on redeclaration.
  */
 {
 	struct symbol **aps, *ps;
-	extern included;
+	extern int included;
 
 	if (*(aps=search_sym(&sym_table->local, name))!=nil) {
 		report("%s redeclared", name);
@@ -61,7 +57,7 @@ struct symbol *insert(name, type, arr_siz, info)
 	return ps;
 }
 
-struct symbol *searchall(name) char *name;
+struct symbol * searchall(char *name)
 /* Searches for name in all symbol trees from the inner to the outermost.
  * If it can't be found then it is inserted as undefined.
  */
@@ -78,14 +74,13 @@ struct symbol *searchall(name) char *name;
 	return insert(name, T_NOTDECL, 0, &none);
 }
 
-void check_recursion(proc)
-	struct expr *proc;
+void check_recursion(struct expr *proc)
 {
 	if (proc->kind==E_VAR && proc->u.var->s_type&T_RECURS)
 		warning("recursion not allowed");
 }
 
-void sym_down()
+void sym_down(void)
 {
 	struct symtab *ps;
 
@@ -98,7 +93,7 @@ void sym_down()
 	sym_table=ps;
 }
 
-static void sym_destroy(ps) register struct symbol *ps;
+static void sym_destroy(struct symbol *ps)
 {
 	if (ps!=nil) {
 		sym_destroy(ps->s_left);
@@ -127,7 +122,7 @@ static void sym_destroy(ps) register struct symbol *ps;
 	}
 }
 
-void sym_up()
+void sym_up(void)
 {
 	struct symtab *ps;
 
@@ -140,34 +135,37 @@ void sym_up()
 	sym_table=ps;
 }
 
-void var_memory(info, type, n) register union type_info *info; int type, n;
-/* Reserves local memory for an object, and stores it in its info field. */
+static int reserve(int64_t bytes)
 {
-	info->vc.st.level=curr_level;
-	curr_offset-= (type&T_BYTE) ? (n+wz-1) & (~(wz-1)) : n*vz;
-	info->vc.offset=curr_offset;
-	if (curr_offset<min_offset) min_offset=curr_offset;
-}
-
-void chan_memory(info, n) register union type_info *info; int n;
-{
-	info->vc.st.level=curr_level;
-	info->vc.offset= curr_offset-=n*(vz+wz);
-	if (curr_offset<min_offset) min_offset=curr_offset;
-}
-
-int memory(z) int z;
-/* Reserves z memory bytes */
-{
-	curr_offset-=z;
+	long maximum=(1UL << (8*wz-1))-1;
+	if (bytes < 0 || bytes > maximum+curr_offset)
+		fatal("local storage exceeds target word range");
+	curr_offset-=(int)bytes;
 	if (curr_offset<min_offset) min_offset=curr_offset;
 	return curr_offset;
 }
 
-void pars_add(aapars, type, var)
-	struct par_list ***aapars;
-	int type;
-	struct symbol *var;
+void var_memory(union type_info *info, int type, int n)
+/* Reserves local memory for an object, and stores it in its info field. */
+{
+	info->vc.st.level=curr_level;
+	info->vc.offset=reserve((type&T_BYTE)
+	    ? ((int64_t)n+wz-1) & (~((int64_t)wz-1)) : (int64_t)n*vz);
+}
+
+void chan_memory(union type_info *info, int n)
+{
+	info->vc.st.level=curr_level;
+	info->vc.offset=reserve((int64_t)n*(vz+wz));
+}
+
+int memory(int z)
+/* Reserves z memory bytes */
+{
+	return reserve(z);
+}
+
+void pars_add(struct par_list ***aapars, int type, struct symbol *var)
 /* Add a formal variable to a parameter list using a hook to a hook. */
 {
 	struct par_list *pl;
@@ -182,7 +180,7 @@ void pars_add(aapars, type, var)
 	*aapars= &pl->pr_next;
 }
 
-int form_offsets(pars) register struct par_list *pars;
+int form_offsets(struct par_list *pars)
 /* Recursively assign offsets to formal variables. */
 {
 	struct symbol *var;
@@ -190,7 +188,7 @@ int form_offsets(pars) register struct par_list *pars;
 	if (pars==nil) return pz;
 
 	if ((var=pars->pr_var)!=nil) {
-		offset=form_offsets(pars->pr_next);
+		int offset=form_offsets(pars->pr_next);
 
 		switch (var->s_type&T_TYPE) {
 		case T_VAR:

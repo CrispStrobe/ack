@@ -1,0 +1,23 @@
+{
+  "sourceRevision": "a5f1817d64b61814ad3e898401a53c807f1fe62b",
+  "reports": {
+    "combined-native": {
+      "compressedSha256": "20dce91a0dbd60c16842d0d2d221c4eba9d126f372b329f8d90738f401b59bdf",
+      "jsonSha256": "9719aba9955c77b4981b441dd96ffb06b74202b95f1985496c79a88db60ce598"
+    },
+    "em44-supplement": {
+      "compressedSha256": "8f010ec2fa4e761179819ba456d1a915cc99941e421042adeaa2da0ea5e33876",
+      "jsonSha256": "9485f3328bf07ffcc6f4face80dfda4dbf832030eccb0336588d152b148ef2f9"
+    },
+    "before-em44": {
+      "compressedSha256": "0c841b7b56263c3acdc13c0cdfd621572306ea59f3e2d2bf91e06a709386cbab",
+      "jsonSha256": "7959ead9bc9f2fa6be24bd23519aad8c0cb3aca1843f29f63b5a30fdf7cb2a17"
+    },
+    "initial-diagnostic-expectation": {
+      "compressedSha256": "0f8ff3a554a3911d074ebd28d304d8eff24fbe99270835825932a8632fca47df",
+      "jsonSha256": "903bae8d0507ccadabb1e0b752d67046bcb2ed4686ec92ad9d76950121df4080"
+    }
+  },
+  "scope": "Shared runtime compiled explicitly beside controls; existing staging is retained and not relabeled as a whole rebuilt distribution.",
+  "metadataSha256": "825f8ce7135eda5f8d34513e18b718cce4445e23da39058d8155b1327162f431"
+}

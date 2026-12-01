@@ -1,0 +1,42 @@
+[
+  {
+    "argv": [
+      "/workspace/scratch/e68198d07786/ack-a68-probe/.obj/a68-modern/staging/lib/ack/em_int",
+      "/workspace/scratch/e68198d07786/ack-a68-probe/.obj/a68-bootstrap-stack-final/a68s44",
+      "/workspace/scratch/e68198d07786/ack-a68-probe/.obj/a68-nested-stack/nested.8",
+      "/workspace/scratch/e68198d07786/ack-a68-probe/.obj/a68-nested-stack/nested.k",
+      "/workspace/scratch/e68198d07786/ack-a68-probe/.obj/a68-nested-stack/nested.lst",
+      "/workspace/scratch/e68198d07786/ack-a68-probe/.obj/a68-bootstrap-stack-final/init5.image",
+      "/dev/null"
+    ],
+    "exit": 0,
+    "stdout": "",
+    "stderr": ""
+  },
+  {
+    "argv": [
+      "/workspace/scratch/e68198d07786/ack-a68-probe/.obj/a68-modern/staging/bin/ack",
+      "-mem44",
+      "-O0",
+      "-.p",
+      "-I/workspace/scratch/e68198d07786/ack-a68-probe/lang/pc/include",
+      "-o",
+      "/workspace/scratch/e68198d07786/ack-a68-probe/.obj/a68-nested-stack/nested.out",
+      "/workspace/scratch/e68198d07786/ack-a68-probe/.obj/a68-nested-stack/nested.k",
+      "/workspace/scratch/e68198d07786/ack-a68-probe/.obj/a68-runtime-em44-stack/liba68s.a",
+      "/workspace/scratch/e68198d07786/ack-a68-probe/tests/a68-bootstrap/ini-adapter.c"
+    ],
+    "exit": 0,
+    "stdout": "",
+    "stderr": ""
+  },
+  {
+    "argv": [
+      "/workspace/scratch/e68198d07786/ack-a68-probe/.obj/a68-modern/staging/lib/ack/em_int",
+      "/workspace/scratch/e68198d07786/ack-a68-probe/.obj/a68-nested-stack/nested.out"
+    ],
+    "exit": 16,
+    "stdout": "STARTING ...\n\n RUN-TIME ERROR\n ERROR NO. -16, DETECTED IN LINE 9 OF PROCEDURE PURE      \n\n PARAMETERS\n C              INT    6\n\n WHICH WAS CALLED FROM LINE 9 OF PROCEDURE MIDDLE    \n\n RANGE  0\n\n PARAMETERS\n B              INT    6\n\n WHICH WAS CALLED FROM LINE 11 OF PROCEDURE OUTER     \n\n RANGE  0\n\n PARAMETERS\n A              INT    10\n\n WHICH WAS CALLED FROM LINE 13 OF MAIN PROGRAM\n\n RANGE  0\n\n\n\n WHICH WAS CALLED FROM STANDARD-PRELUDE\n",
+    "stderr": "/workspace/scratch/e68198d07786/ack-a68-probe/.obj/a68-nested-stack/nested.out, 9: error number 15\n"
+  }
+]

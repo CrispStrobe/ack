@@ -4,27 +4,35 @@ integer f_inqu(a) inlist *a;
 {	flag byfile;
 	int i, n;
 	unit *p;
+	static unit unopened;
 	char buf[256];
 	long x;
+	if (!init) f_init();
+	if (a->infile && (a->infilen < 0 || a->infilen >= sizeof(buf)))
+		err(a->inerr,107,"inquire file name");
 	if(a->infile!=NULL)
 	{	byfile=1;
 		g_char(a->infile,a->infilen,buf);
-#ifdef MSDOS
-		x = access(buf,0) ? -1 : 0;
+#if defined(MSDOS) || defined(F77_NO_STAT)
+		x = f77_access(buf) ? -1 : 0;
 		for(i=0,p=NULL;i<MXUNIT;i++)
-			if(units[i].ufd!=NULL && !strcmp(units[i].ufnm,buf)) {
-				p = &units[i];
+		{	p = f77_find_unit(i);
+			if(p && p->ufd!=NULL && p->ufnm!=NULL
+			&& !strcmp(p->ufnm,buf)) {
 				break;
 				}
+			p = NULL;
+		}
 #else
 		x=inode(buf, &n);
 		for(i=0,p=NULL;i<MXUNIT;i++)
-			if(units[i].uinode==x
-			&& units[i].ufd!=NULL
-			&& units[i].udev == n) {
-				p = &units[i];
+		{	p = f77_find_unit(i);
+			if(p && p->uinode==x
+			&& p->ufd!=NULL && p->udev == n) {
 				break;
 				}
+			p = NULL;
+		}
 #endif
 	}
 	else
@@ -32,7 +40,9 @@ integer f_inqu(a) inlist *a;
 		byfile=0;
 		if(a->inunit<MXUNIT && a->inunit>=0)
 		{
-			p= &units[a->inunit];
+			i = a->inunit;
+			p = f77_find_unit(i);
+			if (!p) p = &unopened;
 		}
 		else
 		{
@@ -46,7 +56,7 @@ integer f_inqu(a) inlist *a;
 	if(a->inopen!=NULL)
 		if(byfile) *a->inopen=(p!=NULL);
 		else *a->inopen=(p!=NULL && p->ufd!=NULL);
-	if(a->innum!=NULL) *a->innum= p-units;
+	if(a->innum!=NULL) *a->innum= p ? i : -1;
 	if(a->innamed!=NULL)
 		if(byfile || p!=NULL && p->ufnm!=NULL)
 			*a->innamed=1;

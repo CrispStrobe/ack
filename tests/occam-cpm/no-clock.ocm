@@ -1,0 +1,4 @@
+var started:
+seq
+    started:=now
+    output ! 'W'; 'R'; 'O'; 'N'; 'G'; '*n'

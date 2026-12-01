@@ -1,0 +1,59 @@
+{
+  "schemaVersion": 1,
+  "scope": "Native installed-component qualification: 62 pc86/z80bench CPU/BIOS/port executions; 52 generic native target executions including four rejected Fortran oracles; 28 PDP target links; 16 host V7 adapter contract cases plus one rejected byte oracle. No PDP CPU/V7 OS, physical hardware or full WASM package execution claim.",
+  "counts": {
+    "focusedBareExecutions": 62,
+    "focusedPc86Executions": 36,
+    "focusedZ80Executions": 26,
+    "genericBeforeClose": {
+      "compiled": 52,
+      "executionPassed": 48,
+      "executionFailed": 4
+    },
+    "genericFinal": {
+      "compiled": 52,
+      "executionPassed": 52,
+      "executionFailed": 0
+    },
+    "pdpv7Links": 28,
+    "pdpv7HostPositiveCases": 16,
+    "pdpv7RejectedOracle": 1
+  },
+  "receipts": {
+    "bare-executions": {
+      "path": "bare-executions.json.gz",
+      "uncompressedSha256": "ec08a2ed203ae933f0985b40263443f64fe09ed27714bad655a8643ea020c619",
+      "compressedSha256": "cf664c3c01610051444ebcfb896e943331cedda295feb52da271a1a567e82add"
+    },
+    "pdpv7-contract": {
+      "path": "pdpv7-contract.json.gz",
+      "uncompressedSha256": "ced184c56be2d19051747642ff47cb0312960d67315d9c301f3a3a399ec99e9c",
+      "compressedSha256": "ab5253539977660549922026f2d4963fc8bebbdc27b3453e6316f1c08ca0ab51"
+    },
+    "pdpv7-links": {
+      "path": "pdpv7-links.json.gz",
+      "uncompressedSha256": "dd907f099d24a16a3edf9b8c0bef6c04b4ee1ab501baee490f9c4b9e6a65a489",
+      "compressedSha256": "9fa92298ccf1775b94baa98f94e5ced3d488b6d561b25b0d365e295ca48d766a"
+    },
+    "generic-before-pc86-close": {
+      "path": "generic-before-pc86-close.json.gz",
+      "uncompressedSha256": "d3ae0fc3675b86974f47571c51885770778a2f762f7fdd30fa6e03b81be8b2eb",
+      "compressedSha256": "e378d47216e41597966f62abc9d76b23e3981621017c45fe6402c2bc1e7ef21c"
+    },
+    "generic-native": {
+      "path": "generic-native.json.gz",
+      "uncompressedSha256": "229c44d0b5cf7e1ce7e9a110af386e6b2d0905655ad61f0f30a486610415edf3",
+      "compressedSha256": "d427c0622796a483bad552c7887ece020758096ec5187345af1e1d3cafe45c80"
+    },
+    "generic-inputs": {
+      "path": "generic-inputs.json.gz",
+      "uncompressedSha256": "f595ffd753652a85a7dbab336d120d2663fff320323cee678878a1e6491e1dd4",
+      "compressedSha256": "5f785973d58b4abb2c702f6fedf2cc588dd51793f5da5654d996865f7e902512"
+    },
+    "pdpv7-primitives": {
+      "path": "pdpv7-primitives.json.gz",
+      "uncompressedSha256": "1d24969c3d7304047bc710ab413190a426b3f3935a5ce76434bda53b2fd2ba48",
+      "compressedSha256": "d257179a07e376f429f511f0e8329a62f12f329e4775c481db2c10cfdd609f3e"
+    }
+  }
+}

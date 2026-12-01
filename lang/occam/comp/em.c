@@ -4,11 +4,13 @@
  * See the copyright notice in the ACK home directory, in the file "Copyright".
  */
 
+#include "frontend.h"
 #include <stdlib.h>
 #include <string.h>
 #include "sizes.h"
 #include "Lpars.h"
 #include "em.h"
+#include "em_mes.h"
 #include "occam-em.h"
 
 /* This file is used to shield code.c as much as possible from em dependant
@@ -19,30 +21,32 @@
  */
 
 int wz = 4, pz = 4, vz = 4;
+int file_count = 20;
 int Lflag;
-static Lab=0;
-char *malloc();
+char *file_prefix;
+static int Lab=0;
 
-void init()
+
+void init(void)
 {
 	C_init((arith) wz, (arith) pz);
 }
 
-void openfile(file) char *file;
+void openfile(char *file)
 {
-	if (C_open(file) < 0) {
+	if (!C_open(file)) {
 		fatal("Could not open output file");
 	}
 }
 
-void meswp()
+void meswp(void)
 {
 	C_ms_emx((arith) wz, (arith) pz);
 }
 
-void maxdes()
+void maxdes(void)
 {
-	long max = (1L << (8*wz-1)) - 1;
+	long max = (1UL << (8*wz-1)) - 1;
 	C_df_dnam("maxcdes");
 	rom(wz, 0L); rom(wz, max); rom(wz, (long) (wz+vz));
 	C_df_dnam("maxwdes");
@@ -51,35 +55,35 @@ void maxdes()
 	rom(wz, 0L); rom(wz, max); rom(wz, 1L);
 }
 
-int new_label(L) register *L;
+int new_label(int *L)
 {
 	if (*L==0) *L= ++Lab;
 	return *L;
 }
 
-void Label(L) register L;
+void Label(int L)
 {
 	if (L!=0) C_df_ilb((label) L);
 }
 
-static Dot_label=0;
+static int Dot_label=0;
 
-int new_dot_label(L) int *L;
+int new_dot_label(int *L)
 {
 	return *L= ++Dot_label;
 }
 
-void dot_label(L) int L;
+void dot_label(int L)
 {
 	C_df_dlb((label) L);
 }
 
-void branch(L) int *L;
+void branch(int *L)
 {
 	C_bra((label) new_label(L));
 }
 
-char *proc_label(L, name) register L; register char *name;
+char * proc_label(int L, char *name)
 {
 	static char *lab=nil;
 	char *n;
@@ -101,12 +105,13 @@ char *proc_label(L, name) register L; register char *name;
 	return lab;
 }
 
-void magic()	/* magic? should be called invisible */
+void magic(void)
+/* magic? should be called invisible */
 {
 	C_magic();
 }
 
-void cwv()
+void cwv(void)
 {
 	if (vz>wz) {
 		C_loc((arith) wz);
@@ -115,7 +120,7 @@ void cwv()
 	}
 }
 
-void cvw()
+void cvw(void)
 {
 	if (vz>wz) {
 		C_loc((arith) vz);
@@ -124,22 +129,33 @@ void cvw()
 	}
 }
 
-void Loc(cst) long cst;
+/* STI of a byte consumes one EM word. Keep the low bits without a signed
+ * range conversion: assigning a byte view has always truncated the value. */
+void cvbyte(void)
+{
+	if (vz>wz) {
+		C_loc((arith) vz);
+		C_loc((arith) wz);
+		C_cuu();
+	}
+}
+
+void Loc(long cst)
 {
 	if (vz>wz) C_ldc((arith) cst); else C_loc((arith) cst);
 }
 
-void Lol(offset) int offset;
+void Lol(int offset)
 {
 	if (vz>wz) C_ldl((arith) offset); else C_lol((arith) offset);
 }
 
-void Lolp(offset) int offset;
+void Lolp(int offset)
 {
 	if (pz>wz) C_ldl((arith) offset); else C_lol((arith) offset);
 }
 
-void Lil(offset) register offset;
+void Lil(int offset)
 {
 	if (vz>wz) {
 		Lolp(offset);
@@ -148,28 +164,28 @@ void Lil(offset) register offset;
 		C_lil((arith) offset);
 }
 
-void Lof(offset) int offset;
+void Lof(int offset)
 {
 	if (vz>wz) C_ldf((arith) offset); else C_lof((arith) offset);
 }
 
-void Lofp(offset) int offset;
+void Lofp(int offset)
 {
 	if (pz>wz) C_ldf((arith) offset); else C_lof((arith) offset);
 }
 
-void Lif(offset) register offset;
+void Lif(int offset)
 {
 	Lofp(offset);
 	C_loi((arith) vz);
 }
 
-void Stl(offset) int offset;
+void Stl(int offset)
 {
 	if (vz>wz) C_sdl((arith) offset); else C_stl((arith) offset);
 }
 
-void Inl(offset) register offset;
+void Inl(int offset)
 {
 	if (vz>wz) {
 		C_ldl((arith) offset);
@@ -180,7 +196,7 @@ void Inl(offset) register offset;
 		C_inl((arith) offset);
 }
 
-void Del(offset) register offset;
+void Del(int offset)
 {
 	if (vz>wz) {
 		C_ldl((arith) offset);
@@ -191,7 +207,7 @@ void Del(offset) register offset;
 		C_del((arith) offset);
 }
 
-void Loe(name, offset) char *name; int offset;
+void Loe(char *name, int offset)
 {
 	if (vz>wz)
 		C_lde_dnam(name, (arith) offset);
@@ -201,9 +217,9 @@ void Loe(name, offset) char *name; int offset;
 
 static int operators[]=	{ '<', '>', '=',  GE,  LE,  NE };
 
-void bxx(pos, op, L) register pos, op, L;
+void bxx(int pos, int op, int L)
 {
-	i;
+	int i;
 
 	if (op==AFTER) {
 		C_sbi((arith) vz);
@@ -262,7 +278,7 @@ void bxx(pos, op, L) register pos, op, L;
 	}
 }
 
-void Txx(op) register int op;
+void Txx(int op)
 {
 	switch(op) {
 	case '<':
@@ -288,7 +304,7 @@ void Txx(op) register int op;
 	C_ngi((arith) vz);
 }
 
-void xxi(op) register op;
+void xxi(int op)
 {
 	switch(op) {
 	case '+':
@@ -309,68 +325,111 @@ void xxi(op) register op;
 	}
 }
 
-void aar()			{	C_aar((arith) wz); }
-void adp(offset) int offset;	{	C_adp((arith) offset); }
-void and()			{	C_and((arith) vz); }
-void asp(size) int size;	{	C_asp((arith) size); }
-void blm(size) int size;	{	C_blm((arith) size); }
-void blt(lab) int lab;		{	C_blt((label) lab); }
-void cal(lab) char *lab;	{	C_cal(lab); }
-void cmi()			{	C_cmi((arith) vz); }
-void com()			{	C_com((arith) vz); }
-void del(offset) int offset;	{	C_del((arith) offset); }
-void x_end(size) int size;	{	C_end((arith) size); }
-void exp(lab) char *lab;	{	C_exp(lab); }
-void ior()			{	C_ior((arith) vz); }
-void lae(lab, offset) char *lab; int offset;
-				{	C_lae_dnam(lab, (arith) offset); }
-void laedot(lab) int lab;	{	C_lae_dlb((label) lab, (arith) 0); }
-void lal(offset) int offset;	{	C_lal((arith) offset); }
-void lar()			{	C_lar((arith) wz); }
-void ldc0()			{	C_ldc((arith) 0); }
-void ldl(offset) int offset;	{	C_ldl((arith) offset); }
-void lfr(size) int size;	{	C_lfr((arith) size); }
-void loc(cst) int cst;		{	C_loc((arith) cst); }
-void loi(size) int size;	{	C_loi((arith) size); }
-void lol(offset) int offset;	{	C_lol((arith) offset); }
-void lor0()			{	C_lor((arith) 0); }
-void lxa(offset) int offset;	{	C_lxa((arith) offset); }
-void lxl(offset) int offset;	{	C_lxl((arith) offset); }
-void meserr()			{	C_ms_err(); }
-void ngi()			{	C_ngi((arith) vz); }
-void pro(lab) char *lab;	{	C_pro_narg(lab); }
-void ret(size) int size;	{	C_ret((arith) size); }
-void init_rt()			{	C_cal("init");	}
-void sli()			{	C_sli((arith) vz); }
-void sri()			{	C_sri((arith) vz); }
-void ste(lab, offset) char *lab; int offset;
-				{	C_ste_dnam(lab, (arith) offset); }
-void sti(size) int size;	{	C_sti((arith) size); }
-void stl(offset) int offset;	{	C_stl((arith) offset); }
-void trp()			{	C_trp(); }
-void tst()			{	/* No flags in EM */ }
-void xor()			{	C_xor((arith) vz); }
-void zeq(lab) int lab;		{	C_zeq((label) lab); }
-void zgt(lab) int lab;		{	C_zgt((label) lab); }
-void zlt(lab) int lab;		{	C_zlt((label) lab); }
-void zne(lab) int lab;		{	C_zne((label) lab); }
+void aar(void)
+{	C_aar((arith) wz); }
+void rck(void)
+{	C_rck((arith) wz); }
+void adp(int offset)
+{	C_adp((arith) offset); }
+void and(void)
+{	C_and((arith) vz); }
+void asp(int size)
+{	C_asp((arith) size); }
+void blm(int size)
+{	C_blm((arith) size); }
+void blt(int lab)
+{	C_blt((label) lab); }
+void cal(char *lab)
+{	C_cal(lab); }
+void cmi(void)
+{	C_cmi((arith) vz); }
+void com(void)
+{	C_com((arith) vz); }
+void del(int offset)
+{	C_del((arith) offset); }
+void x_end(int size)
+{	C_end((arith) size); }
+void exp(char *lab)
+{	C_exp(lab); }
+void ior(void)
+{	C_ior((arith) vz); }
+void lae(char *lab, int offset)
+{	C_lae_dnam(lab, (arith) offset); }
+void laedot(int lab)
+{	C_lae_dlb((label) lab, (arith) 0); }
+void lal(int offset)
+{	C_lal((arith) offset); }
+void lar(void)
+{	C_lar((arith) wz); }
+void ldc0(void)
+{	C_ldc((arith) 0); }
+void ldl(int offset)
+{	C_ldl((arith) offset); }
+void lfr(int size)
+{	C_lfr((arith) size); }
+void loc(int cst)
+{	C_loc((arith) cst); }
+void loi(int size)
+{	C_loi((arith) size); }
+void lol(int offset)
+{	C_lol((arith) offset); }
+void lor0(void)
+{	C_lor((arith) 0); }
+void lxa(int offset)
+{	C_lxa((arith) offset); }
+void lxl(int offset)
+{	C_lxl((arith) offset); }
+void meserr(void)
+{	C_ms_err(); }
+void ngi(void)
+{	C_ngi((arith) vz); }
+void pro(char *lab)
+{	C_pro_narg(lab); }
+void ret(int size)
+{	C_ret((arith) size); }
+void init_rt(void)
+{	C_cal("init");	}
+void sli(void)
+{	C_sli((arith) vz); }
+void sri(void)
+{	C_sri((arith) vz); }
+void ste(char *lab, int offset)
+{	C_ste_dnam(lab, (arith) offset); }
+void sti(int size)
+{	C_sti((arith) size); }
+void stl(int offset)
+{	C_stl((arith) offset); }
+void trp(void)
+{	C_trp(); }
+void tst(void)
+{	/* No flags in EM */ }
+void xor(void)
+{	C_xor((arith) vz); }
+void zeq(int lab)
+{	C_zeq((label) lab); }
+void zgt(int lab)
+{	C_zgt((label) lab); }
+void zlt(int lab)
+{	C_zlt((label) lab); }
+void zne(int lab)
+{	C_zne((label) lab); }
 
-char *myitoa(i) long i;
+char * myitoa(long i)
 {
 	static char a[sizeof(long)*3];
 	sprintf(a, "%ld", i);
 	return a;
 }
 
-void rom(size, c) int size; long c;
+void rom(int size, long c)
 {
 	C_rom_icon(myitoa(c), (arith) size);
 }
 
-void lin()
+void lin(void)
 {
-	static oldline=0;
-	extern lineno;
+	static int oldline=0;
+	extern int lineno;
 
 	if (Lflag) return;
 	if (lineno!=oldline)
@@ -385,32 +444,41 @@ static struct ftree {
 
 char *curr_file="stdin";
 
-static void do_fil(f) struct ftree *f;
+static void do_fil(struct ftree *f)
 {
 	if (Lflag) return;
 	if (f->lab==0) {
+		const char *name=f->file;
+		if (file_prefix) {
+			size_t length=strlen(file_prefix);
+			while (length>1 && file_prefix[length-1]=='/') length--;
+			/* Strip only a complete installation directory. User source
+			 * paths, diagnostics, and include identity remain unchanged. */
+			if (strncmp(name, file_prefix, length)==0 && name[length]=='/')
+				name+=length+1;
+		}
 		dot_label(new_dot_label(&f->lab));
-		C_rom_scon(f->file, (arith) (strlen(f->file)+1));
+		C_rom_scon(name, (arith) (strlen(name)+1));
 	}
 	C_fil_dlb((label) f->lab, (arith) 0);
 }
 
-void fil()
+void fil(void)
 {
 	do_fil(curr_f);
 }
 
-void main_fil()
+void main_fil(void)
 {
 	do_fil(main_f==nil ? &std_f : main_f);
 }
 
-int set_file(f) char *f;
+int set_file(char *f)
 {
-	char *strcpy();
+
 	static struct ftree *ftop=nil;
 	struct ftree *pf, **apf= &ftop;
-	cmp;
+	int cmp;
 
 	while ((pf= *apf)!=nil && (cmp=strcmp(f, pf->file))!=0)
 		apf= cmp<0 ? &pf->left : &pf->right;
@@ -430,7 +498,7 @@ int set_file(f) char *f;
 		return curr_f!=main_f;
 }
 
-void par_begin()
+void par_begin(void)
 {
 	C_zer((arith) pz);
 	C_lal((arith) curr_offset);
@@ -438,7 +506,7 @@ void par_begin()
 	C_asp((arith) (2*pz));
 }
 
-void par_fork(NONZERO) int *NONZERO;
+void par_fork(int *NONZERO)
 {
 	C_zer((arith) pz);
 	C_cal("pc_fork");
@@ -447,22 +515,22 @@ void par_fork(NONZERO) int *NONZERO;
 	C_zne((label) new_label(NONZERO));
 }
 
-void resumenext()
+void resumenext(void)
 {
 	C_cal("resumenext");
 }
 
-void no_deadlock()
+void no_deadlock(void)
 {
 	C_zre_dnam("deadlock", (arith) 0);
 }
 
-void par_end()
+void par_end(void)
 {
 	C_cal("parend");
 }
 
-void closefile()
+void closefile(void)
 {
 	C_close();
 }

@@ -1,0 +1,5 @@
+      INTEGER FUNCTION SQUARE(N)
+      INTEGER N
+      SQUARE=N*N
+      RETURN
+      END

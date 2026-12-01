@@ -1,0 +1,6 @@
+var ch:
+seq
+    output ! RAW
+    input ? ch
+    output ! TEXT
+    output ! ch; '*n'

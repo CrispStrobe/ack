@@ -8,9 +8,10 @@
 extern struct token {
 	long	t_lval;
 	char	*t_sval;
+	int	t_min_magnitude;	/* Decimal 2147483648 is valid only under unary -. */
 } token;
 
-extern ind;
-void repeat_token();
-char *tokenname();
-int tabulated();
+extern int ind;
+void repeat_token(int tk);
+char * tokenname(int tk, int inst);
+int tabulated(int oind, int ind);

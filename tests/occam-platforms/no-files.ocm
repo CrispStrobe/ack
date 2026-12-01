@@ -1,0 +1,8 @@
+var fd:
+seq
+    open(fd, "ABSENT.DAT", "r")
+    if
+        fd<0
+            output ! 'N'; 'O'; 'F'; 'I'; 'L'; 'E'; '*n'
+        true
+            exit(91)

@@ -1,0 +1,37 @@
+from build.ab import export, simplerule
+from build.c import hostclibrary, hostcprogram
+from glob import glob
+
+hostcprogram(name="mkswitch", srcs=["./switch/mkswitch.c"])
+hostcprogram(name="mkiswitch", srcs=["./switch/mkiswitch.c"],
+             deps=["modules/src/em_data", "h"])
+
+for name, tool, prefix in (("DoCases", "mkiswitch", "Do"),
+                           ("PrCases", "mkswitch", "Pr")):
+    simplerule(name=name, ins=[f".+{tool}", "etc/ip_spec.t"], outs=["=" + name],
+               commands=[f"$[ins[0]] {prefix} $[ins[1]] $[outs[0]]"])
+
+for name, source in (("warn.h", "doc/int/appA"), ("warn_msg", "doc/int/appA"),
+                     ("trap_msg", "etc/traps")):
+    simplerule(name=name.replace(".", "_"), ins=["./gen_messages.py", source],
+               outs=["=" + name], commands=[f"$(PYTHON) $[ins[0]] {name} $[ins[1]] $[outs[0]]"])
+
+hostclibrary(
+    name="interpreter",
+    hdrs={"host.h": "./host.h"},
+    srcs=(sorted(glob("util/int/*.c")) + sorted(glob("util/int/*.h"))
+          + [".+DoCases", ".+PrCases", ".+warn_h", ".+warn_msg", ".+trap_msg"]),
+    deps=["modules/src/em_data", "modules/src/em_hostio", "h"],
+)
+
+hostcprogram(name="int", srcs=["./host/main.c"],
+             deps=[".+interpreter"], ldflags=["-lm"])
+hostcprogram(name="em_a68s44", srcs=["./host/a68s44.c"],
+             deps=[".+interpreter", "h"], ldflags=["-lm"])
+hostcprogram(name="em_a68s24", srcs=["./host/a68s44.c"],
+             cflags=["-DACK_A68_MODEL=24"],
+             deps=[".+interpreter", "h"], ldflags=["-lm"])
+
+export(name="all", items={"$(PLATDEP)/em_int$(EXT)": ".+int"})
+export(name="a68s44", items={"$(PLATDEP)/em_a68s44$(EXT)": ".+em_a68s44"})
+export(name="a68s24", items={"$(PLATDEP)/em_a68s24$(EXT)": ".+em_a68s24"})

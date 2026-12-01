@@ -1,0 +1,41 @@
+{
+  "schemaVersion": 1,
+  "status": "passed",
+  "scope": "Reporting-only AST block on preserved validated Firefox data and count-disagreement controls; no runtime rerun or receipt rewrite.",
+  "sourceBeforeSha256": "64b54176a1562a749d9b2033dfb2667c051cc79257b1751ba6aa4fb01949056c",
+  "sourceAfterSha256": "f42e05ce30d1fc7bf1cf03968b2865c9e3d4cc38b7f69dc5ee360b040188db50",
+  "independentEngineValidatorUnchanged": true,
+  "validatorSha256": "57c7eaf3d390b0b7add455f9115f928923344aae735b3f95aa11cec08929c955",
+  "controls": [
+    {
+      "name": "one-validated-host",
+      "status": "passed",
+      "summary": {
+        "hosts": 1,
+        "nativeCasesPerHost": 37,
+        "controlsPerHost": 64,
+        "nativeControlComparisons": 21
+      }
+    },
+    {
+      "name": "two-equal-validated-host-counts",
+      "status": "passed",
+      "summary": {
+        "hosts": 2,
+        "nativeCasesPerHost": 37,
+        "controlsPerHost": 64,
+        "nativeControlComparisons": 21
+      }
+    },
+    {
+      "name": "different-host-counts",
+      "status": "passed",
+      "error": "hosts disagree on validated API control count"
+    },
+    {
+      "name": "empty-host-set",
+      "status": "passed",
+      "error": "hosts disagree on validated API control count"
+    }
+  ]
+}

@@ -14,6 +14,9 @@
 
 #include "emvm.h"
 #include "optab.h"
+#ifdef EMVM_HOST_IO
+#include "emvm_hostio.h"
+#endif
 
 #define RSB 4
 
@@ -340,6 +343,14 @@ static void monitor(void)
 	uint16_t fd, buf, n, i;
 	int c;
 
+#ifdef EMVM_HOST_IO
+	c = emvm_host_monitor(call_nr, mem, EM_MEMSIZE, &sp);
+	if (c) {
+		if (c < 0) trap(EMEMFLT);
+		return;
+	}
+#endif
+
 	switch (call_nr)
 	{
 		case 1: /* exit */
@@ -389,6 +400,13 @@ static void monitor(void)
 		case 6: /* close */
 			pop16();
 			push16(0);
+			return;
+
+		case 19: /* lseek: the only descriptors are nonseekable console streams */
+			fd = pop16();
+			pop32(); /* signed 32-bit file offset */
+			pop16(); /* whence */
+			push_err(fd <= 2 ? 29 : 9); /* ESPIPE or EBADF */
 			return;
 
 		case 20: /* getpid */

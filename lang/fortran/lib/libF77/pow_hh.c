@@ -10,7 +10,11 @@ x = *ap;
 n = *bp;
 
 if(n < 0)
-	{ }
+	{
+	if (x == 1) return 1;
+	if (x == -1) return (n & 1) ? -1 : 1;
+	return x ? 0 : pow / x;
+	}
 else if(n > 0)
 	for( ; ; )
 		{

@@ -73,6 +73,8 @@ build_descr("i86")
 build_descr("m68020")
 build_descr("powerpc")
 build_descr("em22")
+build_descr("em24")
+build_descr("em44")
 
 cprogram(
     name="em_ego",

@@ -26,7 +26,7 @@ ssize_t write(int fd, const void* buffer, size_t count)
 	
 	/* We're only allowed to write to fd 0, 1 or 2. */
 	
-	if ((fd < 0) || (fd > 2))
+	if (!_sys_validfd(fd))
 	{
 		errno = EBADF;
 		return -1;

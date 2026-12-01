@@ -27,9 +27,11 @@ function resultRecord(result, language) {
     check(result.stages.every(stage => stage.exitCode === 0),
         'successful compilation contains a failed stage');
     check(result.language === language, 'compile returned the wrong source language');
-    const frontend = {c: 'em_cemcom.ansi', pascal: 'em_pc', modula2: 'em_m2', basic: 'em_bem'}[language];
+    const frontend = {c: 'em_cemcom.ansi', pascal: 'em_pc', modula2: 'em_m2', basic: 'em_bem', fortran: 'f2c', occam: 'em_occam'}[language];
     check(result.stages.some(stage => stage.program === '/ack/lib/ack/' + frontend),
         `successful ${language} compilation omitted its frontend`);
+    if (language === 'fortran') check(result.stages.some(stage => stage.program === '/ack/lib/ack/em_cemcom.ansi'),
+        'Fortran compilation omitted the ACK C backend');
     return {
         language: result.language,
         artifactBase64: bytes64(result.artifact),
@@ -170,11 +172,13 @@ export async function qualify(createCompiler, cases, baseURL) {
             });
             if (language === 'c') continue;
 
-            const frontend = {pascal: 'em_pc', modula2: 'em_m2', basic: 'em_bem'}[language];
+            const frontend = {pascal: 'em_pc', modula2: 'em_m2', basic: 'em_bem', fortran: 'f2c', occam: 'em_occam'}[language];
             const invalidSources = {
                 pascal: 'program broken(output); begin writeln( end.\n',
                 modula2: 'MODULE broken; BEGIN this is invalid END broken.\n',
                 basic: '10 THIS IS NOT BASIC\n20 END\n',
+                fortran: '      PROGRAM BAD\n      X = @\n      END\n',
+                occam: 'THIS IS NOT OCCAM\n',
             };
             const invalid = await expectRejection(() => compiler.compile({
                 ...request(fixture), files: {[fixture.entrypoints[0]]: invalidSources[language]},
@@ -260,7 +264,7 @@ export async function qualify(createCompiler, cases, baseURL) {
         await recovery('recovery-after-timeout');
 
         const validation = [
-            ['unsupported-language', {...request(cases[0]), language: 'fortran'}, {}, 'UNSUPPORTED_OPTION'],
+            ['unsupported-language', {...request(cases[0]), language: 'cobol'}, {}, 'UNSUPPORTED_OPTION'],
             ['mismatched-language', {...request(cases[0]), language: 'pascal'}, {}, 'INVALID_REQUEST'],
             ['mixed-language-entrypoints', {files: {'main.c': cases[0].files['main.c'],
                 'unit.p': 'program unit; begin end.'}, entrypoints: ['main.c', 'unit.p']}, {}, 'INVALID_REQUEST'],
@@ -271,7 +275,7 @@ export async function qualify(createCompiler, cases, baseURL) {
             ['pascal-alias-basename-collision', {files: {'main.p': 'program main; begin end.',
                 'main.pas': 'program main; begin end.'}, entrypoints: ['main.p', 'main.pas']}, {}, 'INVALID_REQUEST'],
             ['unsupported-optimization', {...request(cases[0]), optimize: 2}, {}, 'UNSUPPORTED_OPTION'],
-            ['unsupported-target', {...request(cases[0]), target: 'linux386'}, {}, 'UNSUPPORTED_OPTION'],
+            ['unsupported-target', {...request(cases[0]), target: 'unavailable'}, {}, 'UNSUPPORTED_TARGET'],
             ['traversal-input', {...request(cases[0]), files: {'../main.c': 'int main(void){return 0;}'},
                 entrypoints: ['../main.c']}, {}, 'INVALID_REQUEST'],
             ['missing-entrypoint', {...request(cases[0]), entrypoints: ['missing.c']}, {}, 'INVALID_REQUEST'],

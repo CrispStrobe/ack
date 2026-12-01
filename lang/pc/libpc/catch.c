@@ -27,14 +27,16 @@
 #ifndef ACKCONF_WANT_RUNTIME_ERROR_TEXT
 #define ACKCONF_WANT_RUNTIME_ERROR_TEXT 1 /* 0: report errors by number only */
 #endif
+#ifndef ACKCONF_WANT_RUNTIME_SOURCE_CONTEXT
+#define ACKCONF_WANT_RUNTIME_SOURCE_CONTEXT 1
+#endif
 
+#if ACKCONF_WANT_RUNTIME_ERROR_TEXT
 static struct errm
 {
-	int errno;
+	int trapno;
 	char* errmes;
 } errors[] = {
-#if ACKCONF_WANT_RUNTIME_ERROR_TEXT
-	/* Without the table every error is reported as "error number N". */
 	{ EARRAY, "array bound error" },
 	{ ERANGE, "range bound error" },
 	{ ESET, "set bound error" },
@@ -84,82 +86,71 @@ static struct errm
 	{ EWRITE, "write error" },
 	{ EDIGIT, "digit expected" },
 	{ EASCII, "non-ASCII char read" },
-#endif
 	{ -1, 0 }
 };
+#endif
 
+/* Stream diagnostics: a trap can arrive with almost no stack left, especially
+ * on small targets. Do not copy filenames or construct a 100-byte message and
+ * an array of pointers before writing it. */
+static void report_text(const char* text)
+{
+	const char* end;
+	if (!text)
+		return;
+	end = text;
+	while (*end)
+		end++;
+	write(2, text, (int)(end - text));
+}
+
+static void report_number(unsigned int number, int negative)
+{
+	char buffer[3 * sizeof(unsigned int) + 1];
+	char* p = buffer + sizeof(buffer);
+	do
+		*--p = '0' + number % 10;
+	while (number /= 10);
+	if (negative)
+		*--p = '-';
+	write(2, p, (int)(buffer + sizeof(buffer) - p));
+}
 
 void _catch(unsigned int erno)
 {
+#if ACKCONF_WANT_RUNTIME_SOURCE_CONTEXT
+	unsigned int line = LINO;
+#endif
+#if ACKCONF_WANT_RUNTIME_ERROR_TEXT
 	struct errm* ep = &errors[0];
-	char *p, *q, *s, **qq;
-	char buf[20];
-	unsigned i;
-	int j = erno;
-	char* pp[11];
-	char xbuf[100];
-
-	qq = pp;
-	if (p = FILN)
-		*qq++ = p;
-	else
-		*qq++ = _pargv[0];
-
-	while (ep->errno != erno && ep->errmes != 0)
+	while (ep->trapno != erno && ep->errmes != 0)
 		ep++;
-	p = buf;
-	s = xbuf;
-	if (i = LINO)
+#endif
+#if ACKCONF_WANT_RUNTIME_SOURCE_CONTEXT
+	report_text(FILN ? FILN : (_pargv ? _pargv[0] : 0));
+	if (line)
 	{
-		*qq++ = ", ";
-		do
-			*p++ = i % 10 + '0';
-		while (i /= 10);
-		while (p > buf)
-			*s++ = *--p;
+		report_text(", ");
+		report_number(line, 0);
 	}
-	*s++ = ':';
-	*s++ = ' ';
-	*s++ = '\0';
-	*qq++ = xbuf;
-	if ((erno & ~037) == 0140 && (_curfil->flags & 0377) == MAGIC)
+#endif
+	report_text(": ");
+	if ((erno & ~037) == 0140 && _curfil && (_curfil->flags & 0377) == MAGIC)
 	{
-		/* file error */
-		*qq++ = "file ";
-		*qq++ = _curfil->fname;
-		*qq++ = ": ";
+		report_text("file ");
+		report_text(_curfil->fname);
+		report_text(": ");
 	}
+#if ACKCONF_WANT_RUNTIME_ERROR_TEXT
 	if (ep->errmes)
-		*qq++ = ep->errmes;
+		report_text(ep->errmes);
 	else
+#endif
 	{
-		*qq++ = "error number ";
-		*qq++ = s;
-		p = buf;
-		if (j < 0)
-		{
-			j = -j;
-			*s++ = '-';
-		}
-		do
-			*p++ = j % 10 + '0';
-		while (j /= 10);
-		while (p > buf)
-			*s++ = *--p;
-		*s = 0;
+		int negative = (int)erno < 0;
+		report_text("error number ");
+		report_number(negative ? 0U - erno : erno, negative);
 	}
-	*qq++ = "\n";
-	*qq = 0;
-	qq = pp;
-	while (q = *qq++)
-	{
-		p = q;
-		while (*p)
-			p++;
-		if (write(2, q, (int)(p - q)) < 0)
-			;
-	}
+	report_text("\n");
 	_exit(erno + 1);
-error:
-	_trp(erno);
 }

@@ -1,3 +1,5 @@
+#include <stdlib.h>
+#include <string.h>
 #include "f2c.h"
 #include "fio.h"
 #include "fmt.h"
@@ -18,7 +20,9 @@
 	/* special quote character for stu */
 extern int cursor,scale;
 extern flag cblank,cplus;	/*blanks in I and compulsory plus*/
-struct syl syl[SYLMX];
+/* Cache only as much FORMAT storage as a program has actually needed. */
+struct syl *syl;
+static int syl_size;
 int parenlvl,pc,revloc;
 
 char *f_s(),*f_list(),*i_tem(),*gt_num();
@@ -122,7 +126,8 @@ ne_d(s,p) char *s,**p;
 		case 'x': (void) op_gen(X,n,0,0); break;
 		case 'H':
 		case 'h':
-			sp = &syl[op_gen(H,n,0,0)];
+			x = op_gen(H,n,0,0);
+			sp = &syl[x];
 			*(char **)&sp->p2 = s + 1;
 			s+=n;
 			break;
@@ -131,7 +136,8 @@ ne_d(s,p) char *s,**p;
 	case GLITCH:
 	case '"':
 	case '\'':
-		sp = &syl[op_gen(APOS,0,0,0)];
+		x = op_gen(APOS,0,0,0);
+		sp = &syl[x];
 		*(char **)&sp->p2 = s;
 		if((*p = ap_end(s)) == NULL)
 			return(0);
@@ -261,11 +267,25 @@ e_d(s,p) char *s,**p;
 	return(1);
 }
 op_gen(a,b,c,d)
-{	struct syl *p= &syl[pc];
+{	struct syl *p;
+	int size;
 	if(pc>=SYLMX)
 	{	fprintf(stderr,"format too complicated:\n");
 		sig_die(fmtbuf, 1);
 	}
+	if(pc>=syl_size)
+	{	size = syl_size ? syl_size * 2 : 8;
+		if(size>SYLMX) size=SYLMX;
+		p = (struct syl *)malloc(size * sizeof(*syl));
+		if(p == NULL) fatal(113, "format storage");
+		if(syl)
+		{	memcpy(p, syl, syl_size * sizeof(*syl));
+			free(syl);
+		}
+		syl=p;
+		syl_size=size;
+	}
+	p= &syl[pc];
 	p->op=a;
 	p->p1=b;
 	p->p2=c;
@@ -430,5 +450,5 @@ char *ap_end(s) char *s;
 		return(NULL);
 	}
 	fatal(100, "bad string");
-	UNREACHABLE_CODE; return 0;
+	return 0; /* fatal() does not return. */
 }

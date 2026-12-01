@@ -1455,7 +1455,7 @@ struct Dims dims[ ];
 	}
 
 	v->vdim = p = (struct Dimblock *)
-	    ckalloc( sizeof(int) + (3+2*nd)*sizeof(expptr) );
+	    ckalloc(sizeof(struct Dimblock) + (nd-1)*sizeof(p->dims[0]));
 	p->ndim = nd--;
 	p->nelt = ICON(1);
 	doin_setbound = 1;

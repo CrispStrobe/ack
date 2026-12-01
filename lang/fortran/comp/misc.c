@@ -904,6 +904,7 @@ negate_const(cp)
 ffilecopy (infp, outfp)
 FILE *infp, *outfp;
 {
+    int c;
     while (!feof (infp)) {
 	c = getc (infp);
 	if (!feof (infp))

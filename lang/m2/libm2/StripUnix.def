@@ -8,7 +8,7 @@ DEFINITION MODULE StripUnix;
   This is a stripped down version of Unix.def, needed to compile some of
   the modules on small machines
 *)
-  FROM SYSTEM IMPORT ADDRESS;
+  FROM SYSTEM IMPORT ADDRESS, SIZET, SSIZET;
 
   CONST
 	ILLBREAK = ADDRESS(NIL-1);
@@ -26,9 +26,9 @@ DEFINITION MODULE StripUnix;
   PROCEDURE open(path: ADDRESS; oflag: INTEGER) : INTEGER;
   PROCEDURE read(fildes: INTEGER;
 		 buf: ADDRESS;
-		 nbyte: CARDINAL) : INTEGER;
+		 nbyte: SIZET) : SSIZET;
   PROCEDURE time(tloc: ADDRESS) : LONGINT;
   PROCEDURE write(fildes: INTEGER;
 		  buf: ADDRESS;
-		  nbyte: CARDINAL) : INTEGER;
+		  nbyte: SIZET) : SSIZET;
 END StripUnix.

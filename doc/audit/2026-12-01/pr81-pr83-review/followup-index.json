@@ -1,0 +1,136 @@
+{
+  "schemaVersion": 1,
+  "scope": "PR81/84/85/86 follow-up reconciliation. Converter/native assembly only; external service tests are PR-author claims. No hardware or combined WASM package result is inferred.",
+  "sourceRevision": "0f719c9f684ce236481f67154fb6a0e37cd288bf",
+  "sourceTreeState": "Modified integration worktree based on sourceRevision; sourceSha256 in the final receipt binds the tested converter and harness.",
+  "summary": {
+    "referenceTotal": 69,
+    "referencePassed": 69,
+    "macroTotal": 28,
+    "macroPassed": 28
+  },
+  "referenceOrigins": {
+    "ASEM-51 V1.3": 68,
+    "independent": 1
+  },
+  "prior67ReferenceSourcesAndImagesUnchanged": true,
+  "prior27ControlSourcesUnchanged": true,
+  "nativeToolsUnchangedFromPrior67Plus27Receipt": true,
+  "oldReceiptsUnchanged": {
+    "doc/audit/2026-12-01/pr79-repair/after.json.gz": "2bba8517a78a3ea54c267348f289c1356b03d15a6e79120e4084ca31c4c6ecf8",
+    "doc/audit/2026-12-01/pr79-repair/before.json.gz": "c08d3aa10247b32de068adc4a10c596a89759e5aa2d03cb62781c9259e75f7ff",
+    "doc/audit/2026-12-01/pr79-repair/index.json": "7f2e579975f94067c0394dac526ae1e35feede8d810c46760699763e83037391"
+  },
+  "receipts": [
+    {
+      "path": "doc/audit/2026-12-01/pr81-pr83-review/pr84-our27.json.gz",
+      "sourcePath": "/workspace/scratch/cd2c9258c073/ack-pr81-review/.obj/pr81-audit/pr84-our27.json",
+      "uncompressedSha256": "8fc8c72819c043831ce1657440278c676214f65a20d55275fd0354674bdb0000",
+      "compressedSha256": "36d96df5cf42231686826c1ffdb4bc5ea31a0dc05ec28af53b6465d6128c369d",
+      "uncompressedBytes": 1635615,
+      "compressedBytes": 226466
+    },
+    {
+      "path": "doc/audit/2026-12-01/pr81-pr83-review/pr84-new-fixtures-before.json.gz",
+      "sourcePath": "/workspace/scratch/cd2c9258c073/ack-pr81-review/.obj/pr81-audit/upstream84/qualification.json",
+      "uncompressedSha256": "1c8e3b271a53ec0f372fe2ee038f2c7cfdf29e45c125cac5c5871e31161b7415",
+      "compressedSha256": "b1200e18d51ce4cd0a988c38b70a45326ec2c6c019c8ddf7134ec73f1e95dea4",
+      "uncompressedBytes": 9989,
+      "compressedBytes": 1150
+    },
+    {
+      "path": "doc/audit/2026-12-01/pr81-pr83-review/pr84-integrated.json.gz",
+      "sourcePath": "/workspace/scratch/cd2c9258c073/ack/.obj/asm51-pr84-integrated/qualification.json",
+      "uncompressedSha256": "6ca370262429be5286c398b3625604b407a9113121ad234d19c08da87eeab932",
+      "compressedSha256": "7b278b2b9cffbafb5bf699f8f7f86d2730d86119c6b390b617f624a3f37474fb",
+      "uncompressedBytes": 1640070,
+      "compressedBytes": 227031
+    },
+    {
+      "path": "doc/audit/2026-12-01/pr81-pr83-review/pr84-integrated-pr82-stage.json.gz",
+      "sourcePath": "/workspace/scratch/cd2c9258c073/ack/.obj/asm51-pr84-integrated/pr82-stage-qualification.json",
+      "uncompressedSha256": "cb58757796fcf5ab380ad4c0b246343d4791d9b3b6baf209b3e78682911f4a08",
+      "compressedSha256": "92d2773ba3c9c44c7143e71d2cb4a2f1ff6e0ede3de058b2e6774a63b7fe6fe9",
+      "uncompressedBytes": 1641234,
+      "compressedBytes": 227215
+    }
+  ],
+  "diffs": {
+    "81": {
+      "base": "c632bedb218ba3a22847fb49438445c3ec3d4cc2",
+      "head": "cbec885f9d7d7038999646f7bf86603c3ac385ab",
+      "numstat": "10\t4\ttests/wasm/i51-browser.mjs\n"
+    },
+    "84": {
+      "baseRefHeadAtObservation": "ddfaea864f572c5af268567e9ef14629ca55e007",
+      "mergeBase": "719d5bdeb07d5cbae905175df97e417e548f340a",
+      "head": "0e853b969b7aa5405b0bd55ee502a54d1676169b",
+      "numstat": "10\t0\tmach/i51/tests/asm51/README\n4\t0\tmach/i51/tests/asm51/errors/unterminated-if.a51\n6\t0\tmach/i51/tests/asm51/errors/unterminated-macro.a51\n4\t0\tmach/i51/tests/asm51/errors/unterminated-rept.a51\n14\t0\tmach/i51/tests/asm51/handmade/irp.a51\n2\t0\tmach/i51/tests/asm51/handmade/irp.hex\n12\t0\tmach/i51/tests/asm51/macroargs.a51\n4\t0\tmach/i51/tests/asm51/macroargs.hex\n37\t8\tscripts/asm51toack.py\n11\t2\tscripts/test-asm51toack.py\n"
+    },
+    "85": {
+      "baseRefHeadAtObservation": "ddfaea864f572c5af268567e9ef14629ca55e007",
+      "mergeBase": "ddfaea864f572c5af268567e9ef14629ca55e007",
+      "head": "88331bab8706a39a93ea58b4451160895ed0c37c",
+      "numstat": "16\t3\tdoc/I51-PLAN.md\n"
+    },
+    "86": {
+      "baseRefHeadAtObservation": "d84217b4753e88e2dfc268a1821f000106195cc9",
+      "mergeBase": "d84217b4753e88e2dfc268a1821f000106195cc9",
+      "head": "9c7eec1115ab942288b2ce1d1584901291b32cbc",
+      "numstat": "13\t4\tREADME.md\n"
+    }
+  },
+  "pr81CriticalFiles": {
+    "scripts/build-wasm-i51.py": {
+      "beforeSha256": "d639572c369776e14900941e0b6dded5d935bd24cebb22dc098f204d41e11647",
+      "afterSha256": "d639572c369776e14900941e0b6dded5d935bd24cebb22dc098f204d41e11647",
+      "identical": true
+    },
+    "wasm/i51/ack-i51.mjs": {
+      "beforeSha256": "6d575ae8581883dd315ba0eb361c3b1cfe8d57b2ecb23b21019a485fa5dee39e",
+      "afterSha256": "6d575ae8581883dd315ba0eb361c3b1cfe8d57b2ecb23b21019a485fa5dee39e",
+      "identical": true
+    },
+    "tests/wasm/i51-hash.mjs": {
+      "beforeSha256": "306b0ee497e1ef2021e800722201284ad7ff7860817eaa1d7643b9e84f2f2ce7",
+      "afterSha256": "306b0ee497e1ef2021e800722201284ad7ff7860817eaa1d7643b9e84f2f2ce7",
+      "identical": true
+    }
+  },
+  "pr84StrictControls": {
+    "total": 27,
+    "passed": 15,
+    "substantiveFailures": [
+      "one-ampersand-per-expansion",
+      "literal-semicolon",
+      "excess-arguments",
+      "excess-empty-argument"
+    ],
+    "diagnosticDifferences": [
+      "unterminated-macro",
+      "unterminated-rept",
+      "unterminated-irp",
+      "unterminated-irpc",
+      "unterminated-nested-block"
+    ],
+    "lateAssemblerRejections": [
+      "unclosed-literal",
+      "unmatched-literal-end",
+      "unclosed-quoted-argument"
+    ]
+  },
+  "upstream84FixtureSources": {
+    "errors/unterminated-if.a51": " ORG 0\n IF 1\n NOP\n END\n",
+    "errors/unterminated-macro.a51": "; A macro without ENDM must be an error, not swallow the rest of the source.\n ORG 0\n DB 1\nEMIT MACRO VALUE\n DB VALUE\n END\n",
+    "errors/unterminated-rept.a51": " ORG 0\n REPT 3\n NOP\n END\n",
+    "handmade/irp.a51": "; IRP and IRPC are Keil A51 directives ASEM-51 does not have; the image\n; beside this file is written by hand from their definition, not by an\n; assembler: REPT 2 -> 01 01, IRP over <2,3> -> 02 03, IRPC over 45 -> 04 05.\n ORG 0\n REPT 2\n DB 1\n ENDM\n IRP VALUE,<2,3>\n DB VALUE\n ENDM\n IRPC VALUE,45\n DB VALUE\n ENDM\n END\n",
+    "macroargs.a51": "; Macro parameters (ASEM-51 semantics): inside quotes only after '&',\n; a <...> argument keeps its commas, '&' joins a parameter to text.\nEMIT MACRO VALUE,W\n DB 'VALUE',VALUE\n DB 'X&VALUE', 'VALUE&Y', 'A&VALUE&B'\n DB W\n MOV A,#VALUE&H\n ENDM\n ORG 0\n EMIT 65, <1,2,3>\n EMIT 66, 9\n END\n"
+  },
+  "unterminatedIF": {
+    "sourceSha256": "0f700d6a8e53d0534b076d219b2844ee2ae82db2ecd1e3de7f8df2da9fbd3ecc",
+    "beforeAccepted": true,
+    "afterExitCode": 1,
+    "afterDiagnostic": "asm51toack: unterminated-if.a51: unterminated IF block: missing ENDIF\n",
+    "afterProducedArtifact": false
+  }
+}

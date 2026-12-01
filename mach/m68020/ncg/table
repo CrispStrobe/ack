@@ -6256,7 +6256,7 @@ with STACK
 
 #if WORD_SIZE==4 || TBL68020
 pat rck $1==4
-#ifdef TBL68020
+#if defined(TBL68020) && !defined(TBL_SOFT_RCK)
 with ext_addr D_REG4
     gen cmp2_l {absolute4, %1.bd}, %2
 	bcc {slabel, 1f}

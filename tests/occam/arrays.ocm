@@ -1,0 +1,24 @@
+proc text(value str[])=
+    seq i=[1 for str[byte 0]]
+        output ! str[byte i]
+:
+var a[4], b[4], bytes[byte 4], copy[byte 4], i:
+seq
+    seq j=[0 for 4]
+        seq
+            a[j]:=j+65536
+            bytes[byte j]:='a'+j
+    b:=a
+    copy:=bytes
+    seq j=[0 for 4]
+        if
+            (a[j]<>b[j]) or (bytes[byte j]<>copy[byte j])
+                exit(97)
+            true
+                skip
+    text("separate ")
+    text("strings*n")
+    text("adjacent " "strings*n")
+    output ! copy; '*n'
+    i:=2
+    output ! bytes[byte i]; '*n'

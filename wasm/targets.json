@@ -1,0 +1,536 @@
+{
+  "schemaVersion": 1,
+  "defaultTarget": "cpm",
+  "targets": {
+    "cpm": {
+      "label": "CP/M (Intel 8080)",
+      "languages": [
+        "c",
+        "pascal",
+        "modula2",
+        "basic",
+        "fortran",
+        "occam"
+      ],
+      "extension": ".com",
+      "optimization": [
+        0,
+        1
+      ],
+      "maxArtifactBytes": 65536,
+      "runner": "cpm",
+      "unsupportedLanguages": {
+        "algol68": "The historical Algol 68S implementation supplies 2/4 and 4/4 compiler/runtime models. Its planned 2/2 pointer model is not implemented; reusing either existing model would violate this target ABI."
+      },
+      "note": "Occam has real BDOS console and process channels plus 8.3, 128-byte-record files; NOW explicitly reports an unavailable clock. Fortran qualification covers integer, character and internal-I/O programs; floating point and large external-input images remain outside the measured CP/M profile."
+    },
+    "em22": {
+      "label": "EM 2-byte abstract machine",
+      "languages": [
+        "c",
+        "pascal",
+        "modula2",
+        "basic",
+        "fortran",
+        "occam"
+      ],
+      "extension": ".out",
+      "optimization": [
+        0,
+        1
+      ],
+      "maxArtifactBytes": 16777216,
+      "runner": null,
+      "unsupportedLanguages": {
+        "algol68": "The historical Algol 68S implementation supplies 2/4 and 4/4 compiler/runtime models. Its planned 2/2 pointer model is not implemented; reusing either existing model would violate this target ABI."
+      },
+      "note": "Compile to a full checked EM load image. Occam channels, files and terminal behavior use the full interpreter; the compact EMVM and editor CP/M Run action are separate routes."
+    },
+    "em24": {
+      "label": "EM 2-byte words / 4-byte pointers",
+      "languages": [
+        "c",
+        "pascal",
+        "modula2",
+        "basic",
+        "fortran",
+        "occam",
+        "algol68"
+      ],
+      "extension": ".out",
+      "optimization": [
+        0,
+        1
+      ],
+      "maxArtifactBytes": 16777216,
+      "runner": null,
+      "note": "Full checked EM interpreter with a distinct 2/4 ABI and model-specific Algol frontend and runtime. Browser compiler hosting and target execution are qualified separately."
+    },
+    "em44": {
+      "label": "EM 4-byte abstract machine",
+      "languages": [
+        "c",
+        "pascal",
+        "modula2",
+        "basic",
+        "fortran",
+        "occam",
+        "algol68"
+      ],
+      "extension": ".out",
+      "optimization": [
+        0,
+        1
+      ],
+      "maxArtifactBytes": 16777216,
+      "runner": null,
+      "note": "Compile to a full checked EM load image. Occam channels, files and terminal behavior use the full interpreter; the compact EMVM and editor CP/M Run action are separate routes."
+    },
+    "emvm": {
+      "label": "EM virtual machine",
+      "languages": [
+        "c",
+        "pascal",
+        "modula2",
+        "basic",
+        "fortran",
+        "occam"
+      ],
+      "extension": ".out",
+      "optimization": [
+        0,
+        1
+      ],
+      "maxArtifactBytes": 16777216,
+      "runner": null,
+      "unsupportedLanguages": {
+        "algol68": "The historical Algol 68S implementation supplies 2/4 and 4/4 compiler/runtime models. Its planned 2/2 pointer model is not implemented; reusing either existing model would violate this target ABI."
+      },
+      "note": "Occam execution requires the compact host with real file and channel I/O; the UART-only runner retains its separate limited ABI."
+    },
+    "linux386": {
+      "label": "Linux i386",
+      "languages": [
+        "c",
+        "pascal",
+        "modula2",
+        "basic",
+        "fortran",
+        "occam",
+        "algol68"
+      ],
+      "extension": ".exe",
+      "optimization": [
+        0,
+        1
+      ],
+      "maxArtifactBytes": 16777216,
+      "runner": null,
+      "note": "Occam includes the restored parallel-process, channel and Linux console runtime."
+    },
+    "linux68k": {
+      "label": "Linux m68k",
+      "languages": [
+        "c",
+        "pascal",
+        "modula2",
+        "basic",
+        "fortran",
+        "occam",
+        "algol68"
+      ],
+      "extension": ".exe",
+      "optimization": [
+        0,
+        1
+      ],
+      "maxArtifactBytes": 16777216,
+      "runner": null,
+      "note": "Occam includes the restored parallel-process, channel and Linux console runtime."
+    },
+    "linuxmips": {
+      "label": "Linux MIPS",
+      "languages": [
+        "c",
+        "pascal",
+        "modula2",
+        "basic",
+        "fortran",
+        "occam",
+        "algol68"
+      ],
+      "extension": ".exe",
+      "optimization": [
+        0,
+        1
+      ],
+      "maxArtifactBytes": 16777216,
+      "runner": null,
+      "note": "Occam includes the restored parallel-process, channel and Linux console runtime."
+    },
+    "linuxppc": {
+      "label": "Linux PowerPC",
+      "languages": [
+        "c",
+        "pascal",
+        "modula2",
+        "basic",
+        "fortran",
+        "occam",
+        "algol68"
+      ],
+      "extension": ".exe",
+      "optimization": [
+        0,
+        1
+      ],
+      "maxArtifactBytes": 16777216,
+      "runner": null,
+      "note": "Occam includes the restored parallel-process, channel and Linux console runtime."
+    },
+    "mcs51": {
+      "label": "Generic 8052 with external RAM",
+      "languages": [
+        "c",
+        "pascal",
+        "modula2",
+        "basic",
+        "fortran",
+        "occam"
+      ],
+      "extension": ".ihx",
+      "optimization": [
+        0,
+        1
+      ],
+      "maxArtifactBytes": 16777216,
+      "runner": null,
+      "unsupportedLanguages": {
+        "algol68": "The historical Algol 68S implementation supplies 2/4 and 4/4 compiler/runtime models. Its planned 2/2 pointer model is not implemented; reusing either existing model would violate this target ABI."
+      },
+      "languageProfiles": {
+        "fortran": "integer",
+        "occam": "integer"
+      },
+      "note": "Fortran uses self-checking integer examples without console output. Its full formatted-I/O runtime is outside the measured memory profile. Occam uses a measured three-console-channel profile with checked integer/array examples and real CPU exit-status controls. Disk OPEN reports ENODEV and NOW explicitly fails; coroutine and console capacity are recorded separately."
+    },
+    "minix68k": {
+      "label": "MINIX m68k",
+      "languages": [
+        "c",
+        "pascal",
+        "modula2",
+        "basic",
+        "fortran",
+        "occam",
+        "algol68"
+      ],
+      "extension": ".out",
+      "optimization": [
+        0,
+        1
+      ],
+      "maxArtifactBytes": 16777216,
+      "runner": null,
+      "note": "Restored historical-language routes have complete target links; target OS execution is not qualified by the current emulator gates."
+    },
+    "msdos386": {
+      "label": "DOS i386",
+      "languages": [
+        "c",
+        "pascal",
+        "modula2",
+        "basic",
+        "fortran",
+        "occam",
+        "algol68"
+      ],
+      "extension": ".exe",
+      "optimization": [
+        0,
+        1
+      ],
+      "maxArtifactBytes": 16777216,
+      "runner": null,
+      "note": "Occam has actual DOS/DPMI handle, file and raw/cooked console services, qualified at O0/O1 in DOSBox-X with CWSDPMI. Algol 68 has compile/link and native/hosted byte-comparison scope; its target-OS execution is not qualified."
+    },
+    "msdos86": {
+      "label": "DOS 8086",
+      "languages": [
+        "c",
+        "pascal",
+        "modula2",
+        "basic",
+        "fortran",
+        "occam"
+      ],
+      "extension": ".com",
+      "optimization": [
+        0,
+        1
+      ],
+      "maxArtifactBytes": 16777216,
+      "runner": null,
+      "unsupportedLanguages": {
+        "algol68": "The historical Algol 68S implementation supplies 2/4 and 4/4 compiler/runtime models. Its planned 2/2 pointer model is not implemented; reusing either existing model would violate this target ABI."
+      },
+      "note": "Occam has actual DOS handle, file and raw/cooked console services, qualified at O0/O1 in DOSBox-X. Physical DOS hardware remains a separate scope."
+    },
+    "osx386": {
+      "label": "Mac OS X i386",
+      "languages": [
+        "c",
+        "pascal",
+        "modula2",
+        "basic",
+        "fortran",
+        "occam",
+        "algol68"
+      ],
+      "extension": ".exe",
+      "optimization": [
+        0,
+        1
+      ],
+      "maxArtifactBytes": 16777216,
+      "runner": null,
+      "note": "Restored historical-language routes have complete target links; target OS execution is not qualified by the current emulator gates."
+    },
+    "osxppc": {
+      "label": "Mac OS X PowerPC",
+      "languages": [
+        "c",
+        "pascal",
+        "modula2",
+        "basic",
+        "fortran",
+        "occam",
+        "algol68"
+      ],
+      "extension": ".exe",
+      "optimization": [
+        0,
+        1
+      ],
+      "maxArtifactBytes": 16777216,
+      "runner": null,
+      "note": "Restored historical-language routes have complete target links; target OS execution is not qualified by the current emulator gates."
+    },
+    "pc86": {
+      "label": "IBM PC 8086 boot image",
+      "languages": [
+        "c",
+        "pascal",
+        "modula2",
+        "basic",
+        "fortran",
+        "occam"
+      ],
+      "extension": ".img",
+      "optimization": [
+        0,
+        1
+      ],
+      "maxArtifactBytes": 16777216,
+      "runner": null,
+      "unsupportedLanguages": {
+        "algol68": "The historical Algol 68S implementation supplies 2/4 and 4/4 compiler/runtime models. Its planned 2/2 pointer model is not implemented; reusing either existing model would violate this target ABI."
+      },
+      "note": "Occam uses real BIOS keyboard polling/input and console output. The boot emulator qualifies process channels and console behavior; file OPEN fails and NOW explicitly reports an unavailable clock."
+    },
+    "pdpv7": {
+      "label": "Unix V7 PDP-11",
+      "languages": [
+        "c",
+        "pascal",
+        "modula2",
+        "basic",
+        "fortran",
+        "occam"
+      ],
+      "extension": ".out",
+      "optimization": [
+        0,
+        1
+      ],
+      "maxArtifactBytes": 16777216,
+      "runner": null,
+      "unsupportedLanguages": {
+        "algol68": "The historical Algol 68S implementation supplies 2/4 and 4/4 compiler/runtime models. Its planned 2/2 pointer model is not implemented; reusing either existing model would violate this target ABI."
+      },
+      "note": "Occam supports process channels, output and seekable regular-file input. Console, device and pipe input are rejected before blocking the scheduler. Complete target links and host ABI controls are qualified; V7 CPU/OS execution is not."
+    },
+    "rpi": {
+      "label": "Raspberry Pi VideoCore IV GPU",
+      "languages": [
+        "c",
+        "pascal",
+        "modula2",
+        "basic",
+        "fortran",
+        "occam"
+      ],
+      "extension": ".bin",
+      "optimization": [
+        0,
+        1
+      ],
+      "maxArtifactBytes": 16777216,
+      "runner": null,
+      "note": "VideoCore IV GPU image. C, Pascal, Modula-2, BASIC, Fortran and Occam compile and link. Occam uses real polling UART routines and explicitly rejects NOW because no advancing clock is provided. Host byte-trace and scalar helper checks do not establish physical GPU execution.",
+      "unsupportedLanguages": {
+        "algol68": "This platform uses 4-byte C doubles; the restored Algol runtime requires an 8-byte REAL ABI."
+      }
+    },
+    "stc12": {
+      "label": "STC12 8051",
+      "languages": [
+        "c",
+        "pascal",
+        "modula2",
+        "basic",
+        "fortran",
+        "occam"
+      ],
+      "extension": ".ihx",
+      "optimization": [
+        0,
+        1
+      ],
+      "maxArtifactBytes": 16777216,
+      "runner": null,
+      "unsupportedLanguages": {
+        "algol68": "The historical Algol 68S implementation supplies 2/4 and 4/4 compiler/runtime models. Its planned 2/2 pointer model is not implemented; reusing either existing model would violate this target ABI."
+      },
+      "languageProfiles": {
+        "modula2": "integer",
+        "basic": "integer",
+        "fortran": "integer",
+        "occam": "integer"
+      },
+      "note": "Modula-2 and BASIC use checked integer examples because the larger console fixtures exceed this part's available xdata. C and Pascal retain the measured console profile. Fortran uses self-checking integer examples without console output. Its full formatted-I/O runtime is outside the measured memory profile. Occam uses a measured three-console-channel profile with checked integer/array examples and real CPU exit-status controls. Disk OPEN reports ENODEV and NOW explicitly fails; coroutine and console capacity are recorded separately."
+    },
+    "stc15": {
+      "label": "STC15 8051",
+      "languages": [
+        "c",
+        "pascal",
+        "modula2",
+        "basic",
+        "fortran",
+        "occam"
+      ],
+      "extension": ".ihx",
+      "optimization": [
+        0,
+        1
+      ],
+      "maxArtifactBytes": 16777216,
+      "runner": null,
+      "unsupportedLanguages": {
+        "algol68": "The historical Algol 68S implementation supplies 2/4 and 4/4 compiler/runtime models. Its planned 2/2 pointer model is not implemented; reusing either existing model would violate this target ABI."
+      },
+      "languageProfiles": {
+        "basic": "integer",
+        "fortran": "integer",
+        "occam": "integer"
+      },
+      "note": "BASIC uses checked integer examples because the larger console arithmetic fixture exceeds this part's available xdata. C, Pascal and Modula-2 retain the measured console profile. Fortran uses self-checking integer examples without console output. Its full formatted-I/O runtime is outside the measured memory profile. Occam uses a measured three-console-channel profile with checked integer/array examples and real CPU exit-status controls. Disk OPEN reports ENODEV and NOW explicitly fails; coroutine and console capacity are recorded separately."
+    },
+    "stc15w": {
+      "label": "STC15W408AS 8051",
+      "languages": [
+        "c",
+        "pascal",
+        "modula2",
+        "basic",
+        "fortran",
+        "occam"
+      ],
+      "extension": ".ihx",
+      "optimization": [
+        0,
+        1
+      ],
+      "maxArtifactBytes": 16777216,
+      "runner": null,
+      "languageProfiles": {
+        "c": "integer",
+        "pascal": "integer",
+        "modula2": "integer",
+        "basic": "integer",
+        "fortran": "integer",
+        "occam": "integer"
+      },
+      "limitations": [
+        "Qualification uses self-checking integer, array and control-flow fixtures without ordinary console output.",
+        "CPU-emulated positive and negative controls are recorded separately; physical boards are not qualified.",
+        "Formatted I/O, larger stacks, floating point and arbitrary programs may exceed code or RAM limits."
+      ],
+      "note": "8,185-byte image limit. All six language examples use checked integer calculations without console output. Code and RAM limits still apply; general formatted I/O is outside this profile. Occam uses a measured three-console-channel profile with checked integer/array examples and real CPU exit-status controls. Disk OPEN reports ENODEV and NOW explicitly fails; coroutine and console capacity are recorded separately.",
+      "unsupportedLanguages": {
+        "algol68": "The historical Algol 68S implementation supplies 2/4 and 4/4 compiler/runtime models. Its planned 2/2 pointer model is not implemented; reusing either existing model would violate this target ABI."
+      }
+    },
+    "stc89": {
+      "label": "STC89C52RC 8051",
+      "languages": [
+        "c",
+        "pascal",
+        "modula2",
+        "basic",
+        "fortran",
+        "occam"
+      ],
+      "extension": ".ihx",
+      "optimization": [
+        0,
+        1
+      ],
+      "maxArtifactBytes": 16777216,
+      "runner": null,
+      "languageProfiles": {
+        "c": "integer",
+        "pascal": "integer",
+        "modula2": "integer",
+        "basic": "integer",
+        "fortran": "integer",
+        "occam": "integer"
+      },
+      "limitations": [
+        "Qualification uses self-checking integer, array and control-flow fixtures without ordinary console output.",
+        "CPU-emulated positive and negative controls are recorded separately; physical boards are not qualified.",
+        "Formatted I/O, larger stacks, floating point and arbitrary programs may exceed code or RAM limits."
+      ],
+      "note": "8,192-byte image limit. All six language examples use checked integer calculations without console output. Code and RAM limits still apply; general formatted I/O is outside this profile. Occam uses a measured three-console-channel profile with checked integer/array examples and real CPU exit-status controls. Disk OPEN reports ENODEV and NOW explicitly fails; coroutine and console capacity are recorded separately.",
+      "unsupportedLanguages": {
+        "algol68": "The historical Algol 68S implementation supplies 2/4 and 4/4 compiler/runtime models. Its planned 2/2 pointer model is not implemented; reusing either existing model would violate this target ABI."
+      }
+    },
+    "z80bench": {
+      "label": "Z80 benchmark ROM (8080 instructions)",
+      "languages": [
+        "c",
+        "pascal",
+        "modula2",
+        "basic",
+        "fortran",
+        "occam"
+      ],
+      "extension": ".bin",
+      "optimization": [
+        0,
+        1
+      ],
+      "maxArtifactBytes": 16777216,
+      "runner": null,
+      "unsupportedLanguages": {
+        "algol68": "The historical Algol 68S implementation supplies 2/4 and 4/4 compiler/runtime models. Its planned 2/2 pointer model is not implemented; reusing either existing model would violate this target ABI."
+      },
+      "languageProfiles": {
+        "fortran": "integer"
+      },
+      "note": "Occam samples the actual port-0 input latch: every read returns its current value, with no empty/EOF indication. Terminal-mode and NOW requests explicitly fail. Fortran uses checked integer examples without formatted I/O."
+    }
+  }
+}

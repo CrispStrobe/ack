@@ -1,0 +1,117 @@
+{
+  "sourceRevision": "f9ed21da889a6e3a850de7a903b6a607d25934b0",
+  "harnessRevision": "d6514f26c",
+  "scopeRevision": "404f02259",
+  "scope": "Fresh seven-platform native build and pinned CPU emulator; all small-board runtime profiles remain explicitly bounded. No physical-board claim.",
+  "note": "Later harness and workflow commits change no compiler/runtime inputs. Old capacity figures remain historical; these receipts identify the PR71 register allocator and hardware-stack start at0x50.",
+  "receipts": [
+    {
+      "name": "final-stc12",
+      "file": "final-stc12.json.gz",
+      "sha256": "e1edbb36a0cb5531859292ddb966c45ea660c847a8b6c607b5d4256d5d45a4d4",
+      "uncompressedSha256": "16abf8163346bc48f808725d1377e9f25eed27ab0565dfbc6e4e859c8d0f16b2"
+    },
+    {
+      "name": "final-stc15",
+      "file": "final-stc15.json.gz",
+      "sha256": "8760739f968011425b3a99281fd6f3573333fedaf594c82e77e6d3bb3e8e4608",
+      "uncompressedSha256": "88c3f55140e00681167a8668f56c3adb7d5b15d0cf5b8c64161dc9f148b7365d"
+    },
+    {
+      "name": "final-stc89",
+      "file": "final-stc89.json.gz",
+      "sha256": "4601e0feb91939059026a05b6e94aa5a506a57074b57fddd748d377ec5dd2753",
+      "uncompressedSha256": "ce76c2ca295b363f3f2e6d1012f7c70b643e011ab7dde2e98407e218df2e7c29"
+    },
+    {
+      "name": "final-stc15w",
+      "file": "final-stc15w.json.gz",
+      "sha256": "9fb4d633f390aff6fad29790b7b9259c3436628ff00a06b9a3eae347a9fe8f92",
+      "uncompressedSha256": "f5cf0f91e1e018707d4ecfa0053f333ca6af1826eb844c0ed99bbae80ae02c43"
+    },
+    {
+      "name": "final-mcs51",
+      "file": "final-mcs51.json.gz",
+      "sha256": "d6dc75844d842ec07dae4eb01188f1061165af18d36a6592a309bba37605ab48",
+      "uncompressedSha256": "544589018e42ecf29873f6fdd4b1bbb0427cf0816d3f0171140db48b092e5f51"
+    },
+    {
+      "name": "discovery-stc12",
+      "file": "discovery-stc12.json.gz",
+      "sha256": "029908bbf4d96b5ae97d369ecf8d8997042cd3d2c7cee6980bf4ae2fe8d7d0a4",
+      "uncompressedSha256": "d8dec9d5e124e3d6f9fc73ee039715bace3907660d071459b73094eb0bd03127"
+    },
+    {
+      "name": "discovery-stc15",
+      "file": "discovery-stc15.json.gz",
+      "sha256": "209b8d2d738ab8b2fdfcfba2fce649d7b3a461b689e0fa23f6896fdcce502682",
+      "uncompressedSha256": "468c340eb7e20e415f2e49a050666e806e840834ceb09b70dd58c900a44c05af"
+    },
+    {
+      "name": "discovery-stc89",
+      "file": "discovery-stc89.json.gz",
+      "sha256": "5bda1570b4c5e1b83b5fa36d978ae4aa29aabbc4f14b4b10e091898471e07fd1",
+      "uncompressedSha256": "ea0ecdd967e5e4e187bd308bf5204fe3aaa99bfc991c002d00b4a6159b93352a"
+    },
+    {
+      "name": "discovery-stc15w",
+      "file": "discovery-stc15w.json.gz",
+      "sha256": "cc7515a256e03ad7ccadecda49df321dd88d0bbc1f396143212d4bb568136827",
+      "uncompressedSha256": "06c4c45a4ac526b8d0f3338522a0daf6073fc3375cd83f295a58516687eebde7"
+    },
+    {
+      "name": "discovery-mcs51",
+      "file": "discovery-mcs51.json.gz",
+      "sha256": "0addd0088a40607cab055e1a8395df27e93f88e8e13c11278722b15f296e750c",
+      "uncompressedSha256": "3a883410d4243ee2faad5082e8ee934490daa7e8463f2dad9cbe11ffd0b2e3da"
+    },
+    {
+      "name": "profiles",
+      "file": "profiles.json.gz",
+      "sha256": "269b7211a2032acd84406d3596c8a3c26446169cb43b145ddf4955ca576ab19f",
+      "uncompressedSha256": "3b4cccad5c1da27d275ba08177b8d77d7114ed8be9a2d43baeaad3eb89505dea"
+    },
+    {
+      "name": "callbacks",
+      "file": "callbacks.json.gz",
+      "sha256": "3e558750a19adf85a5defd0c1c528bc4262ff2d8d187a3919ff91d24ca6557c2",
+      "uncompressedSha256": "9976a9274d0ba990c8c94b66bb50f146e3bb5882b3070e40420b2b8ef09b6214"
+    },
+    {
+      "name": "diagnostics",
+      "file": "diagnostics.json.gz",
+      "sha256": "f97d6b394325ed60d65617f68f37f23438c4c2dad7e12d51a1cc681ce6018b73",
+      "uncompressedSha256": "0b54eb34c6eda8919e8750bbce25d40962fb32f83c4f7d1bd8455b7755c5cae3"
+    },
+    {
+      "name": "pascal-writes",
+      "file": "pascal-writes.json.gz",
+      "sha256": "c121d7aed9afb6075fd979862be6f9c69420cfb0ec2ef6474dec2f8af137977d",
+      "uncompressedSha256": "aa84aafe188b72630832fbd1d92fca341955779f07f95946ce926c1abbccd233"
+    },
+    {
+      "name": "fortran",
+      "file": "fortran.json.gz",
+      "sha256": "c2dac0398641b88e0dc978c99e86c674a656cdac5fc50e92d8cb468148dc5f2a",
+      "uncompressedSha256": "9154376d807112da16349540935d40fc123ec608131417a63da6ccffb2da078f"
+    },
+    {
+      "name": "capacity",
+      "file": "capacity.json.gz",
+      "sha256": "a5ea285ce722d04d7668ab6d0c560f168056e1bd18b6a499021a3f24d1e72da4",
+      "uncompressedSha256": "aae7bbe22910008d358ac396380f10277bc727c3eccfa91159ca63ac04edc9f1"
+    },
+    {
+      "name": "console-static-memory",
+      "file": "console-static-memory.json.gz",
+      "sha256": "3c5f06c45a31d5b6e9c36979354f5eca3af1a28a28301b56a08a0c12bcaea2ea",
+      "uncompressedSha256": "8e0817dbc3c82a8a465ca4909019d0bb03674f879b1fd10978845c2872fa453e"
+    },
+    {
+      "name": "boot-generation",
+      "file": "boot-generation.json.gz",
+      "sha256": "ae8812119f6e93e5ec72804e67e7c7abb04b907538aea2d90f8ddc2b5203d35a",
+      "uncompressedSha256": "844b7895e5d6315b7d3160c0e9a34259fb75cd41352ad5c4959a9443081937b7"
+    }
+  ]
+}

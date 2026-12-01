@@ -20,6 +20,12 @@
 #define STINOFFSET FIRSTIBOFFSET+FILEOFFSET
 #define STOUTOFFSET STINOFFSET+SZADDR
 #define STBACKOFFSET STOUTOFFSET+SZADDR
+/* Signed offsets from the actual main LB. EM expressions have no parentheses;
+ * retain an explicit minus for every term rather than negating a macro sum. */
+#define STINLOCAL -SZWORD-SZWORD-SZADDR-SZWORD-SZWORD-SZADDR-SZADDR-SZWORD-\
+                  SZADDR-SZADDR-SZWORD-SZWORD-SZADDR
+#define STOUTLOCAL STINLOCAL-SZADDR
+
 #define ENTRYOFFSET SZADDR+SZWORD
 
 #if SZWORD==2

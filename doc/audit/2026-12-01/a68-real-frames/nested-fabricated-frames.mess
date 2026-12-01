@@ -1,0 +1,17 @@
+(Warning 5, #1): Maximum line number in header was 0 at "<unknown>", line 0, INR = 0
+(Warning 32, #1): SIGTRP - signo argument is a synchronous trap at "<unknown>", line 0, INR = 630
+(Warning 32, #4): SIGTRP - signo argument is a synchronous trap at "<unknown>", line 0, INR = 831
+(Warning 43, #1): Local integer expected at "<unknown>", line 0, INR = 6000
+(Warning 64, cont.): Actual memory contains a data pointer at "<unknown>", line 0, INR = 6000
+(Warning 121, #1): Stack Pointer too large in RET at "<unknown>", line 0, INR = 6120
+(Warning 132, #1): Trap ESTACK: LPB on bad LB at "<unknown>", line 9, INR = 8933
+(Warning): Trap occurred - Stack overflow at "<unknown>", line 9, INR = 8933
+(Warning 43, #1): Local integer expected at "<unknown>", line 9, INR = 17224
+(Warning 64, cont.): Actual memory contains a data pointer at "<unknown>", line 9, INR = 17224
+(Warning 47, #1): Local data pointer expected at "<unknown>", line 9, INR = 17252
+(Warning 62, cont.): Actual memory contains an integer at "<unknown>", line 9, INR = 17252
+(Warning 191, #1): Trap caused by TRP instruction at "<unknown>", line 9, INR = 49136
+(Warning): Trap occurred - Stack overflow at "<unknown>", line 9, INR = 49136
+(Warning): Trap occurred - TRAP 15 at "<unknown>", line 9, INR = 49204
+(Warning): Trap occurred - TRAP 15 at "<unknown>", line 9, INR = 49235
+(Message): program exits with status 16 at "<unknown>", line 9, INR = 50867

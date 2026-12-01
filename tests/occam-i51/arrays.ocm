@@ -1,0 +1,13 @@
+-- Real array/byte stores and independently checked values, without stdio.
+var data[2],bytes[byte 2],got:
+seq
+    data[0]:=65536
+    data[1]:=65537
+    bytes[byte 0]:= -1
+    bytes[byte 1]:=#12345678
+    got:=data[1]-data[0]
+    if
+        (got=1) and (bytes[byte 0]=255) and (bytes[byte 1]=120)
+            exit(0)
+        true
+            exit(94)

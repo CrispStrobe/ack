@@ -1,4 +1,5 @@
- mes 2,2,2
+#
+ mes 2,EM_WSIZE,EM_PSIZE
  exp $etext
  pro $etext,0
  end 0

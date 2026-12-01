@@ -25,6 +25,7 @@
 #include "rsb.h"
 #include "switch.h"
 #include "whatever.h"
+#include "host.h"
 
 char mess_file[64] = "int.mess"; /* name of message file */
 
@@ -58,7 +59,7 @@ static void check_requirements(char* name)
 	}
 }
 
-int main(int argc, char* argv[])
+int em_int_main(int argc, char* argv[])
 {
 	int i;
 	int nosetjmp = 1;

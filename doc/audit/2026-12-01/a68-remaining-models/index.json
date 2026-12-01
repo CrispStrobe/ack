@@ -1,0 +1,101 @@
+{
+  "scope": "measured 2/2 initialization and unadvertised RPI boundaries",
+  "sources": {
+    "lang/a68s/aem/cmpdum.p": "f5971f019e3cb0144c0e9a907eab97d0b419dc27a4272af43931442680aaba47",
+    "scripts/probe-a68-small-models.py": "98fe34a98cd74110e837dc0244fad622a31387e01aab407fa195ef7f2f659265",
+    "scripts/probe-a68-rpi.py": "a4c76030c8fc274a1df6faf2340b7e5077c0c00f8b80ea1113abba1218093c41",
+    "doc/A68-REMAINING-MODELS-2026-12-01.md": "72d52546b56baf991645f172df203e5fff6c0a08649ebc0c80ec9b51d7838799"
+  },
+  "evidence": {
+    "models-before-comparator.json.gz": {
+      "sourcePath": ".obj/a68-model-boundaries4/qualification.json",
+      "bytes": 305391,
+      "sha256": "0bfbd482e341ec75458270d0ca22cdc81f3cfb2ba105c04a796ac97e12c3df02",
+      "gzipSha256": "0b026fc55b0f988ceefd578dfb561791cc35d2aef536cd2541768b5edd15f6e0"
+    },
+    "models.json.gz": {
+      "sourcePath": ".obj/a68-model-boundaries-final/qualification.json",
+      "bytes": 305880,
+      "sha256": "9809551a8ffff319f5975c09ca53f00eadeb75ea31b7f112cf3662448e84b581",
+      "gzipSha256": "efd2659feefd76314e1398f2a12f3ac138f15893fef2909d9e2743a2d7559a28"
+    },
+    "rpi-full-profile.json.gz": {
+      "sourcePath": ".obj/a68-rpi-baseline/qualification.json",
+      "bytes": 92179,
+      "sha256": "eb17dd09983766831c79c431e9710c48f6cae5c2605129f97f9f455f310d615c",
+      "gzipSha256": "aa39bfb80a473a13259e5685b3b5e507a26840acc9ec4b0a6eb9beaced7f6e01"
+    },
+    "rpi-integer-profile.json.gz": {
+      "sourcePath": ".obj/a68-rpi-integer-profile-final/qualification.json",
+      "bytes": 160250,
+      "sha256": "58dc04b9b67c44ca84da1d0293d7ba3dc34e15849c4203122aa61424a00a2489",
+      "gzipSha256": "b136bdf618d3efb924cde12bbcccbc06e3a3cc7aca6876ca450463b1e739a08f"
+    },
+    "comparator-width-controls.json.gz": {
+      "sourcePath": ".obj/a68-cmpdum-width-controls/qualification.json",
+      "bytes": 15164,
+      "sha256": "b31c84619e247c8832b27810c7042a8acde3489f4aaac253a9874cd6f32f74b2",
+      "gzipSha256": "fe0abe40682ec4bbd17a8338820476f3cb6bd18c08811b16fa1f9337c2441605"
+    },
+    "comparator-width-replay.py.gz": {
+      "sourcePath": ".obj/a68-cmpdum-width-controls/run.py",
+      "bytes": 2692,
+      "sha256": "5188108da2cd3e2121c4a1cb50cb4a15a9915bf06266e950222cb1e535094e1e",
+      "gzipSha256": "ef4a1e9c8961af71c1f8acc07743533827f731beec36ec1a524f4fcc27a89cbe"
+    },
+    "init1-22-first.dump.gz": {
+      "sourcePath": ".obj/a68-model-boundaries-final/init1.dump",
+      "bytes": 17598,
+      "sha256": "f715a414d7c1111c8299e1b843134334dce75558d19f2496480360f096897e00",
+      "gzipSha256": "303c5dc4f23e46b3d7a51e3d5895a74a317c1047ab946938d22a2cce3784d44f"
+    },
+    "init1-22-second.dump.gz": {
+      "sourcePath": ".obj/a68-model-boundaries-final/init1-second.dump",
+      "bytes": 17598,
+      "sha256": "86a9c18ecad601720f4467d61596e53a8fa67a48f90dad405912c7205242a2c9",
+      "gzipSha256": "8c0aed060e2de9a2f3eed9bc4d950e2a3d521e575bee25f5d4c9f5a38f8718aa"
+    },
+    "init1-22.image.gz": {
+      "sourcePath": ".obj/a68-model-boundaries-final/init1.image",
+      "bytes": 35188,
+      "sha256": "3757233277825122de7f9f9f8ef2ff27e35b6b9d0f97bff5685b8c40dc68d981",
+      "gzipSha256": "7f006f94f9d75a0084378fc5321865e5facdc817d90dc75d6c6f13e703f71fce"
+    },
+    "emitter22.err.gz": {
+      "sourcePath": ".obj/a68-model-boundaries-final/emitter22.err",
+      "bytes": 86,
+      "sha256": "cac77afd3fc061cddf4f6b846b031a1331b16ddca86a46304a3ec4ce1958bc41",
+      "gzipSha256": "ca7984e54f30c1a06661f614b3f514dbe053bf351948bd45c8e4344b03207ec6"
+    },
+    "emitter-real4.err.gz": {
+      "sourcePath": ".obj/a68-model-boundaries-final/emitter-real4.err",
+      "bytes": 102,
+      "sha256": "460778f6318019964289b4d0e959e61717cea9abaf1aa7e605075087139c772c",
+      "gzipSha256": "44883b29822e71a6e47b3fe5a275f8d7dbc0a3fe0be6bb54869321f311891538"
+    },
+    "comparator22-before.mess.gz": {
+      "sourcePath": ".obj/a68-model-boundaries4/step040-int.mess",
+      "bytes": 241,
+      "sha256": "aa9c79267524cfde0e1bfc48a774346eb732217352419e83ad373db765033e46",
+      "gzipSha256": "856214cff0e1562091d98fe9e6d386729c5cfe1f9ebf4aeaee6df5fb731549d0"
+    },
+    "rpi-global-full.e.gz": {
+      "sourcePath": ".obj/a68-rpi-baseline/global.e",
+      "bytes": 12698,
+      "sha256": "b72eb723a7ce3e7e556cf74f4dc2752aba308683f3bbb7dc283a67cf04e24ff8",
+      "gzipSha256": "145055e44f3f54c4fae0003434bbeaa645f035879ae15887c00fdcefcafc55d2"
+    },
+    "rpi-gett-integer-profile.e.gz": {
+      "sourcePath": ".obj/a68-rpi-integer-profile-final/generated/gett.e",
+      "bytes": 14525,
+      "sha256": "ff023636bed7e15b172e97aed36d4eeb74ee56f07f648cc511f41969c263d42b",
+      "gzipSha256": "199683b45b3efbcb6bf6ae347dc081b349b3aa812a423419ec81d5834821fb9e"
+    },
+    "rpi-putt-integer-profile.e.gz": {
+      "sourcePath": ".obj/a68-rpi-integer-profile-final/generated/putt.e",
+      "bytes": 13205,
+      "sha256": "8c91eeeea1fe2a6f8af192e149dfaeb0b047d9b67dbd18e80eb148f3e61a0273",
+      "gzipSha256": "c9aa8bb7967a8dbf6e424c044784fc2d17e836c737d240586654b5ec8fef71d9"
+    }
+  }
+}

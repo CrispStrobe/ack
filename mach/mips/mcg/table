@@ -31,7 +31,7 @@ REGISTERS
 	r2                                            int volatile iret;
 	r3                                            int volatile;
 
-	r17 named("r16")                              int;
+	r17 named("r17")                              int;
 	r18 named("r18")                              int;
 	r19 named("r19")                              int;
 	r20 named("r20")                              int;
@@ -134,8 +134,8 @@ PATTERNS
 		cost 8;
 
     out:(long)reg = POP.L
-        emit "lw %out.0, 4(sp)"
-        emit "lw %out.1, 0(sp)"
+        emit "lw %out.0, 0(sp)"
+        emit "lw %out.1, 4(sp)"
         emit "addiu sp, sp, 8"
         cost 12;
 
@@ -981,7 +981,7 @@ PATTERNS
         cost 4;
 
     ALUR(AND.I, "and")
-    ALUCC(AND.I, "andi", signed_constant)
+    ALUCC(AND.I, "andi", unsigned_constant)
 
     ALUR(OR.I, "or")
     ALUCC(OR.I, "ori", unsigned_constant)
@@ -1078,19 +1078,19 @@ PATTERNS
 	/* Floats */
 
 	out:(float)reg = ADDF.F(left:(float)reg, right:(float)reg)
-		emit "add.d %out, %left, %right"
+		emit "add.s %out, %left, %right"
 		cost 4;
 
 	out:(float)reg = SUBF.F(left:(float)reg, right:(float)reg)
-		emit "sub.d %out, %left, %right"
+		emit "sub.s %out, %left, %right"
 		cost 4;
 
 	out:(float)reg = MULF.F(left:(float)reg, right:(float)reg)
-		emit "mul.d %out, %left, %right"
+		emit "mul.s %out, %left, %right"
 		cost 4;
 
 	out:(float)reg = DIVF.F(left:(float)reg, right:(float)reg)
-		emit "div.d %out, %left, %right"
+		emit "div.s %out, %left, %right"
 		cost 4;
 
 	out:(float)reg = NEGF.F(left:(float)reg)

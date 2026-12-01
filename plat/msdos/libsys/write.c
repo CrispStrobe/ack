@@ -43,7 +43,10 @@ ssize_t write(int fd, const void* buffer, size_t count)
 		{
 			q = memchr(p, '\n', left);
 			if (!q)
-				return _sys_rawwrite(fd, p, left);
+			{
+				r = _sys_rawwrite(fd, p, left);
+				return r <= 0 ? (tot ? tot : r) : tot + r;
+			}
 
 			n = q - p;
 			if (n)

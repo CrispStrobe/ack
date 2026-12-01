@@ -34,5 +34,5 @@ export(
         "$(PLATIND)/z80bench/libsys.a": "./libsys",
     }
     | exportheaders("./include", prefix="$(PLATIND)/z80bench/include"),
-    deps=[".+tools", ".+plat_libs", "util/ack+all"],
+    deps=[".+tools", ".+plat_libs", "util/ack+all", "lang/occam/lib+all_z80bench"],
 )

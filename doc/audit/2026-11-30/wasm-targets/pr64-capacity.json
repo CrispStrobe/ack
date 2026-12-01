@@ -1,0 +1,690 @@
+{
+  "schemaVersion": 1,
+  "sourceRevision": "d19ad9be2abc23cf43d601018f68ab6a53580fa2",
+  "scope": "Native small-STC compilation and decoded Intel HEX size only; no target execution qualification",
+  "catalogSha256": "a5a50d4df504f3da13bf5b434f2e33d6c6c61e84ae0794ac60d0ced2e6f32475",
+  "matrixHarnessSha256": "69b3bdb624e63b3e6ce181f0d5925da66a59bbcfe313b1a1fb613e067309b2cb",
+  "probeSha256": "b8eab61fb564c5ce65861574e8851e2691e5e444010f749179c10756ed942e36",
+  "stagedInventorySha256": "197c17d12622959423bc6fe32a07cc3c03fd0f9fdfdbdcca6dd6564a773c710a",
+  "stagedFileCount": 534,
+  "cells": [
+    {
+      "target": "stc89",
+      "language": "c",
+      "id": "c-integer-machine-smoke",
+      "profile": "integer",
+      "optimize": 0,
+      "scope": "catalog",
+      "sourceFiles": {
+        "main.c": "66ffb6edd7a23d3c49a07b1f20b0ddaaa215268da7bee6bb43e44743607014b4"
+      },
+      "imageLimitBytes": 8192,
+      "compile": {
+        "command": [
+          "/workspace/scratch/372870ef0d26/ack/.obj/wasm/native/staging/bin/ack",
+          "-mstc89",
+          "-O0",
+          "-o",
+          "program.ihx",
+          "main.c"
+        ],
+        "timeoutSeconds": 60,
+        "exitCode": 0,
+        "timedOut": false,
+        "stdout": "",
+        "stderr": "",
+        "durationMs": 17.662
+      },
+      "status": "passed",
+      "imageBytes": 2577,
+      "imageSha256": "f5e47bdfc4f7efa3e51804c7daa7028b308d9e30de2b8fc0465853c53cc55aad",
+      "artifactBytes": 7110,
+      "artifactSha256": "cd40ccbda052d8cd3f50a19528d57ad03765fe1b763cfc6da801f5cacf6e4e32",
+      "remainingBytes": 5615
+    },
+    {
+      "target": "stc89",
+      "language": "c",
+      "id": "c-integer-machine-smoke",
+      "profile": "integer",
+      "optimize": 1,
+      "scope": "catalog",
+      "sourceFiles": {
+        "main.c": "66ffb6edd7a23d3c49a07b1f20b0ddaaa215268da7bee6bb43e44743607014b4"
+      },
+      "imageLimitBytes": 8192,
+      "compile": {
+        "command": [
+          "/workspace/scratch/372870ef0d26/ack/.obj/wasm/native/staging/bin/ack",
+          "-mstc89",
+          "-O1",
+          "-o",
+          "program.ihx",
+          "main.c"
+        ],
+        "timeoutSeconds": 60,
+        "exitCode": 0,
+        "timedOut": false,
+        "stdout": "",
+        "stderr": "",
+        "durationMs": 13.971
+      },
+      "status": "passed",
+      "imageBytes": 2577,
+      "imageSha256": "f5e47bdfc4f7efa3e51804c7daa7028b308d9e30de2b8fc0465853c53cc55aad",
+      "artifactBytes": 7110,
+      "artifactSha256": "cd40ccbda052d8cd3f50a19528d57ad03765fe1b763cfc6da801f5cacf6e4e32",
+      "remainingBytes": 5615
+    },
+    {
+      "target": "stc89",
+      "language": "c",
+      "id": "c-integer-machine-array",
+      "profile": "integer",
+      "optimize": 0,
+      "scope": "catalog",
+      "sourceFiles": {
+        "main.c": "0c7139bcf78d0d7bf61de668954fadee8848481a9c4adab37e4a82ecfa633165"
+      },
+      "imageLimitBytes": 8192,
+      "compile": {
+        "command": [
+          "/workspace/scratch/372870ef0d26/ack/.obj/wasm/native/staging/bin/ack",
+          "-mstc89",
+          "-O0",
+          "-o",
+          "program.ihx",
+          "main.c"
+        ],
+        "timeoutSeconds": 60,
+        "exitCode": 0,
+        "timedOut": false,
+        "stdout": "",
+        "stderr": "",
+        "durationMs": 14.825
+      },
+      "status": "passed",
+      "imageBytes": 2761,
+      "imageSha256": "f4310cab7066c9a31163a4d231b4ecb97e1ee93bf28d375fe4f927ef70e18e8d",
+      "artifactBytes": 7610,
+      "artifactSha256": "feeef799d74f5a49faa6dd9a37492ca5b729c5cc68c79acd1d0618c0d165b503",
+      "remainingBytes": 5431
+    },
+    {
+      "target": "stc89",
+      "language": "c",
+      "id": "c-integer-machine-array",
+      "profile": "integer",
+      "optimize": 1,
+      "scope": "catalog",
+      "sourceFiles": {
+        "main.c": "0c7139bcf78d0d7bf61de668954fadee8848481a9c4adab37e4a82ecfa633165"
+      },
+      "imageLimitBytes": 8192,
+      "compile": {
+        "command": [
+          "/workspace/scratch/372870ef0d26/ack/.obj/wasm/native/staging/bin/ack",
+          "-mstc89",
+          "-O1",
+          "-o",
+          "program.ihx",
+          "main.c"
+        ],
+        "timeoutSeconds": 60,
+        "exitCode": 0,
+        "timedOut": false,
+        "stdout": "",
+        "stderr": "",
+        "durationMs": 13.517
+      },
+      "status": "passed",
+      "imageBytes": 2761,
+      "imageSha256": "f4310cab7066c9a31163a4d231b4ecb97e1ee93bf28d375fe4f927ef70e18e8d",
+      "artifactBytes": 7610,
+      "artifactSha256": "feeef799d74f5a49faa6dd9a37492ca5b729c5cc68c79acd1d0618c0d165b503",
+      "remainingBytes": 5431
+    },
+    {
+      "target": "stc89",
+      "language": "pascal",
+      "id": "pascal-hello",
+      "profile": "console",
+      "optimize": 0,
+      "scope": "catalog",
+      "sourceFiles": {
+        "main.p": "2f17aac4ec9b6accc50b45d8ef624fca34f715327da62647180df5c188c87b8e"
+      },
+      "imageLimitBytes": 8192,
+      "compile": {
+        "command": [
+          "/workspace/scratch/372870ef0d26/ack/.obj/wasm/native/staging/bin/ack",
+          "-mstc89",
+          "-O0",
+          "-o",
+          "program.ihx",
+          "main.p"
+        ],
+        "timeoutSeconds": 60,
+        "exitCode": 0,
+        "timedOut": false,
+        "stdout": "",
+        "stderr": "",
+        "durationMs": 12.648
+      },
+      "status": "passed",
+      "imageBytes": 6969,
+      "imageSha256": "0fe1d975cddb9b2d12981d1b45796e096fb4432086ae214016f78b1b89205b13",
+      "artifactBytes": 19182,
+      "artifactSha256": "120b9759d30e05f8e898ef721f31ce2a24b1399331a6f6f7dc56f6e93a9f3e95",
+      "remainingBytes": 1223
+    },
+    {
+      "target": "stc89",
+      "language": "pascal",
+      "id": "pascal-hello",
+      "profile": "console",
+      "optimize": 1,
+      "scope": "catalog",
+      "sourceFiles": {
+        "main.p": "2f17aac4ec9b6accc50b45d8ef624fca34f715327da62647180df5c188c87b8e"
+      },
+      "imageLimitBytes": 8192,
+      "compile": {
+        "command": [
+          "/workspace/scratch/372870ef0d26/ack/.obj/wasm/native/staging/bin/ack",
+          "-mstc89",
+          "-O1",
+          "-o",
+          "program.ihx",
+          "main.p"
+        ],
+        "timeoutSeconds": 60,
+        "exitCode": 0,
+        "timedOut": false,
+        "stdout": "",
+        "stderr": "",
+        "durationMs": 12.919
+      },
+      "status": "passed",
+      "imageBytes": 6969,
+      "imageSha256": "0fe1d975cddb9b2d12981d1b45796e096fb4432086ae214016f78b1b89205b13",
+      "artifactBytes": 19182,
+      "artifactSha256": "120b9759d30e05f8e898ef721f31ce2a24b1399331a6f6f7dc56f6e93a9f3e95",
+      "remainingBytes": 1223
+    },
+    {
+      "target": "stc89",
+      "language": "pascal",
+      "id": "pascal-integers",
+      "profile": "console",
+      "optimize": 0,
+      "scope": "catalog",
+      "sourceFiles": {
+        "main.p": "6ed983f2532734f9c45cb652e91cbbd02d80abf7ade5a15c9508c527a2c70f96"
+      },
+      "imageLimitBytes": 8192,
+      "compile": {
+        "command": [
+          "/workspace/scratch/372870ef0d26/ack/.obj/wasm/native/staging/bin/ack",
+          "-mstc89",
+          "-O0",
+          "-o",
+          "program.ihx",
+          "main.p"
+        ],
+        "timeoutSeconds": 60,
+        "exitCode": 1,
+        "timedOut": false,
+        "stdout": "",
+        "stderr": "/workspace/scratch/372870ef0d26/ack/.obj/wasm/native/staging/bin/aslod: image is 8201 bytes; the limit is 8192.\n",
+        "durationMs": 13.877
+      },
+      "status": "failed",
+      "imageBytes": 8201,
+      "diagnosticLimitBytes": 8192,
+      "imageSizeSource": "native aslod oversize diagnostic; no accepted image produced",
+      "remainingBytes": -9
+    },
+    {
+      "target": "stc89",
+      "language": "pascal",
+      "id": "pascal-compact-integers",
+      "profile": "compact-console",
+      "optimize": 0,
+      "scope": "candidate-compact-console-not-currently-advertised",
+      "sourceFiles": {
+        "main.p": "9401abbd5f1676353cf0c2572edbb416ac62dfb17f6d241122966db7f50e25f3"
+      },
+      "imageLimitBytes": 8192,
+      "compile": {
+        "command": [
+          "/workspace/scratch/372870ef0d26/ack/.obj/wasm/native/staging/bin/ack",
+          "-mstc89",
+          "-O0",
+          "-o",
+          "program.ihx",
+          "main.p"
+        ],
+        "timeoutSeconds": 60,
+        "exitCode": 0,
+        "timedOut": false,
+        "stdout": "",
+        "stderr": "",
+        "durationMs": 15.859
+      },
+      "status": "passed",
+      "imageBytes": 7609,
+      "imageSha256": "0df3245f14824764fa67c8e6f613b102145cb764d097695d87fa5d00668eb299",
+      "artifactBytes": 20942,
+      "artifactSha256": "ebb960cbf0ac4d9a94268234acbe540898469942345d43c9bf27ae6d296fe344",
+      "remainingBytes": 583
+    },
+    {
+      "target": "stc89",
+      "language": "pascal",
+      "id": "pascal-integers",
+      "profile": "console",
+      "optimize": 1,
+      "scope": "catalog",
+      "sourceFiles": {
+        "main.p": "6ed983f2532734f9c45cb652e91cbbd02d80abf7ade5a15c9508c527a2c70f96"
+      },
+      "imageLimitBytes": 8192,
+      "compile": {
+        "command": [
+          "/workspace/scratch/372870ef0d26/ack/.obj/wasm/native/staging/bin/ack",
+          "-mstc89",
+          "-O1",
+          "-o",
+          "program.ihx",
+          "main.p"
+        ],
+        "timeoutSeconds": 60,
+        "exitCode": 1,
+        "timedOut": false,
+        "stdout": "",
+        "stderr": "/workspace/scratch/372870ef0d26/ack/.obj/wasm/native/staging/bin/aslod: image is 8201 bytes; the limit is 8192.\n",
+        "durationMs": 13.755
+      },
+      "status": "failed",
+      "imageBytes": 8201,
+      "diagnosticLimitBytes": 8192,
+      "imageSizeSource": "native aslod oversize diagnostic; no accepted image produced",
+      "remainingBytes": -9
+    },
+    {
+      "target": "stc89",
+      "language": "pascal",
+      "id": "pascal-compact-integers",
+      "profile": "compact-console",
+      "optimize": 1,
+      "scope": "candidate-compact-console-not-currently-advertised",
+      "sourceFiles": {
+        "main.p": "9401abbd5f1676353cf0c2572edbb416ac62dfb17f6d241122966db7f50e25f3"
+      },
+      "imageLimitBytes": 8192,
+      "compile": {
+        "command": [
+          "/workspace/scratch/372870ef0d26/ack/.obj/wasm/native/staging/bin/ack",
+          "-mstc89",
+          "-O1",
+          "-o",
+          "program.ihx",
+          "main.p"
+        ],
+        "timeoutSeconds": 60,
+        "exitCode": 0,
+        "timedOut": false,
+        "stdout": "",
+        "stderr": "",
+        "durationMs": 13.358
+      },
+      "status": "passed",
+      "imageBytes": 7609,
+      "imageSha256": "0df3245f14824764fa67c8e6f613b102145cb764d097695d87fa5d00668eb299",
+      "artifactBytes": 20942,
+      "artifactSha256": "ebb960cbf0ac4d9a94268234acbe540898469942345d43c9bf27ae6d296fe344",
+      "remainingBytes": 583
+    },
+    {
+      "target": "stc15w",
+      "language": "c",
+      "id": "c-integer-machine-smoke",
+      "profile": "integer",
+      "optimize": 0,
+      "scope": "catalog",
+      "sourceFiles": {
+        "main.c": "66ffb6edd7a23d3c49a07b1f20b0ddaaa215268da7bee6bb43e44743607014b4"
+      },
+      "imageLimitBytes": 8185,
+      "compile": {
+        "command": [
+          "/workspace/scratch/372870ef0d26/ack/.obj/wasm/native/staging/bin/ack",
+          "-mstc15w",
+          "-O0",
+          "-o",
+          "program.ihx",
+          "main.c"
+        ],
+        "timeoutSeconds": 60,
+        "exitCode": 0,
+        "timedOut": false,
+        "stdout": "",
+        "stderr": "",
+        "durationMs": 14.603
+      },
+      "status": "passed",
+      "imageBytes": 2672,
+      "imageSha256": "d76324cf1ac2694479579be1a48bc5b5abf84d076c1b10a9851ed83594ba66ff",
+      "artifactBytes": 7360,
+      "artifactSha256": "40f2d012ab973f3f870ef0c49fd56c3a4fc8dd9edaddf6fa2e67436c79547c78",
+      "remainingBytes": 5513
+    },
+    {
+      "target": "stc15w",
+      "language": "c",
+      "id": "c-integer-machine-smoke",
+      "profile": "integer",
+      "optimize": 1,
+      "scope": "catalog",
+      "sourceFiles": {
+        "main.c": "66ffb6edd7a23d3c49a07b1f20b0ddaaa215268da7bee6bb43e44743607014b4"
+      },
+      "imageLimitBytes": 8185,
+      "compile": {
+        "command": [
+          "/workspace/scratch/372870ef0d26/ack/.obj/wasm/native/staging/bin/ack",
+          "-mstc15w",
+          "-O1",
+          "-o",
+          "program.ihx",
+          "main.c"
+        ],
+        "timeoutSeconds": 60,
+        "exitCode": 0,
+        "timedOut": false,
+        "stdout": "",
+        "stderr": "",
+        "durationMs": 16.185
+      },
+      "status": "passed",
+      "imageBytes": 2672,
+      "imageSha256": "d76324cf1ac2694479579be1a48bc5b5abf84d076c1b10a9851ed83594ba66ff",
+      "artifactBytes": 7360,
+      "artifactSha256": "40f2d012ab973f3f870ef0c49fd56c3a4fc8dd9edaddf6fa2e67436c79547c78",
+      "remainingBytes": 5513
+    },
+    {
+      "target": "stc15w",
+      "language": "c",
+      "id": "c-integer-machine-array",
+      "profile": "integer",
+      "optimize": 0,
+      "scope": "catalog",
+      "sourceFiles": {
+        "main.c": "0c7139bcf78d0d7bf61de668954fadee8848481a9c4adab37e4a82ecfa633165"
+      },
+      "imageLimitBytes": 8185,
+      "compile": {
+        "command": [
+          "/workspace/scratch/372870ef0d26/ack/.obj/wasm/native/staging/bin/ack",
+          "-mstc15w",
+          "-O0",
+          "-o",
+          "program.ihx",
+          "main.c"
+        ],
+        "timeoutSeconds": 60,
+        "exitCode": 0,
+        "timedOut": false,
+        "stdout": "",
+        "stderr": "",
+        "durationMs": 14.486
+      },
+      "status": "passed",
+      "imageBytes": 2856,
+      "imageSha256": "b0d586ecc38e26a35979264c935ca4289678a4267141ac9f0dad2266a0b8f524",
+      "artifactBytes": 7872,
+      "artifactSha256": "57772d7d225621145a4fb72403255de0793669cf580543440e9e4656fb731c43",
+      "remainingBytes": 5329
+    },
+    {
+      "target": "stc15w",
+      "language": "c",
+      "id": "c-integer-machine-array",
+      "profile": "integer",
+      "optimize": 1,
+      "scope": "catalog",
+      "sourceFiles": {
+        "main.c": "0c7139bcf78d0d7bf61de668954fadee8848481a9c4adab37e4a82ecfa633165"
+      },
+      "imageLimitBytes": 8185,
+      "compile": {
+        "command": [
+          "/workspace/scratch/372870ef0d26/ack/.obj/wasm/native/staging/bin/ack",
+          "-mstc15w",
+          "-O1",
+          "-o",
+          "program.ihx",
+          "main.c"
+        ],
+        "timeoutSeconds": 60,
+        "exitCode": 0,
+        "timedOut": false,
+        "stdout": "",
+        "stderr": "",
+        "durationMs": 18.242
+      },
+      "status": "passed",
+      "imageBytes": 2856,
+      "imageSha256": "b0d586ecc38e26a35979264c935ca4289678a4267141ac9f0dad2266a0b8f524",
+      "artifactBytes": 7872,
+      "artifactSha256": "57772d7d225621145a4fb72403255de0793669cf580543440e9e4656fb731c43",
+      "remainingBytes": 5329
+    },
+    {
+      "target": "stc15w",
+      "language": "pascal",
+      "id": "pascal-compact-hello",
+      "profile": "compact-console",
+      "optimize": 0,
+      "scope": "catalog",
+      "sourceFiles": {
+        "main.p": "2f17aac4ec9b6accc50b45d8ef624fca34f715327da62647180df5c188c87b8e"
+      },
+      "imageLimitBytes": 8185,
+      "compile": {
+        "command": [
+          "/workspace/scratch/372870ef0d26/ack/.obj/wasm/native/staging/bin/ack",
+          "-mstc15w",
+          "-O0",
+          "-o",
+          "program.ihx",
+          "main.p"
+        ],
+        "timeoutSeconds": 60,
+        "exitCode": 0,
+        "timedOut": false,
+        "stdout": "",
+        "stderr": "",
+        "durationMs": 12.325
+      },
+      "status": "passed",
+      "imageBytes": 7064,
+      "imageSha256": "ffcbe897ab89b993d95f413274c704e308e0f03b9792a86e03420d3c3fb38c19",
+      "artifactBytes": 19444,
+      "artifactSha256": "af3ee551959de01c60f985078bca1a099173c2576f37d2f6962ebba50e45c8f2",
+      "remainingBytes": 1121
+    },
+    {
+      "target": "stc15w",
+      "language": "pascal",
+      "id": "pascal-compact-hello",
+      "profile": "compact-console",
+      "optimize": 1,
+      "scope": "catalog",
+      "sourceFiles": {
+        "main.p": "2f17aac4ec9b6accc50b45d8ef624fca34f715327da62647180df5c188c87b8e"
+      },
+      "imageLimitBytes": 8185,
+      "compile": {
+        "command": [
+          "/workspace/scratch/372870ef0d26/ack/.obj/wasm/native/staging/bin/ack",
+          "-mstc15w",
+          "-O1",
+          "-o",
+          "program.ihx",
+          "main.p"
+        ],
+        "timeoutSeconds": 60,
+        "exitCode": 0,
+        "timedOut": false,
+        "stdout": "",
+        "stderr": "",
+        "durationMs": 15.939
+      },
+      "status": "passed",
+      "imageBytes": 7064,
+      "imageSha256": "ffcbe897ab89b993d95f413274c704e308e0f03b9792a86e03420d3c3fb38c19",
+      "artifactBytes": 19444,
+      "artifactSha256": "af3ee551959de01c60f985078bca1a099173c2576f37d2f6962ebba50e45c8f2",
+      "remainingBytes": 1121
+    },
+    {
+      "target": "stc15w",
+      "language": "pascal",
+      "id": "pascal-compact-integers",
+      "profile": "compact-console",
+      "optimize": 0,
+      "scope": "catalog",
+      "sourceFiles": {
+        "main.p": "9401abbd5f1676353cf0c2572edbb416ac62dfb17f6d241122966db7f50e25f3"
+      },
+      "imageLimitBytes": 8185,
+      "compile": {
+        "command": [
+          "/workspace/scratch/372870ef0d26/ack/.obj/wasm/native/staging/bin/ack",
+          "-mstc15w",
+          "-O0",
+          "-o",
+          "program.ihx",
+          "main.p"
+        ],
+        "timeoutSeconds": 60,
+        "exitCode": 0,
+        "timedOut": false,
+        "stdout": "",
+        "stderr": "",
+        "durationMs": 13.789
+      },
+      "status": "passed",
+      "imageBytes": 7704,
+      "imageSha256": "de1bb9f4a87ced5de01494887dacc8b04b321d88f60b045d41a14a7e565259ed",
+      "artifactBytes": 21204,
+      "artifactSha256": "7d07154868c100a7c2641e93ff99246c83ba8f3ce74674834f63d2d8a4543eef",
+      "remainingBytes": 481
+    },
+    {
+      "target": "stc15w",
+      "language": "pascal",
+      "id": "pascal-compact-integers",
+      "profile": "compact-console",
+      "optimize": 1,
+      "scope": "catalog",
+      "sourceFiles": {
+        "main.p": "9401abbd5f1676353cf0c2572edbb416ac62dfb17f6d241122966db7f50e25f3"
+      },
+      "imageLimitBytes": 8185,
+      "compile": {
+        "command": [
+          "/workspace/scratch/372870ef0d26/ack/.obj/wasm/native/staging/bin/ack",
+          "-mstc15w",
+          "-O1",
+          "-o",
+          "program.ihx",
+          "main.p"
+        ],
+        "timeoutSeconds": 60,
+        "exitCode": 0,
+        "timedOut": false,
+        "stdout": "",
+        "stderr": "",
+        "durationMs": 12.423
+      },
+      "status": "passed",
+      "imageBytes": 7704,
+      "imageSha256": "de1bb9f4a87ced5de01494887dacc8b04b321d88f60b045d41a14a7e565259ed",
+      "artifactBytes": 21204,
+      "artifactSha256": "7d07154868c100a7c2641e93ff99246c83ba8f3ce74674834f63d2d8a4543eef",
+      "remainingBytes": 481
+    },
+    {
+      "target": "stc15w",
+      "language": "pascal",
+      "id": "pascal-integers",
+      "profile": "console",
+      "optimize": 0,
+      "scope": "diagnostic-oversized-fixture",
+      "sourceFiles": {
+        "main.p": "6ed983f2532734f9c45cb652e91cbbd02d80abf7ade5a15c9508c527a2c70f96"
+      },
+      "imageLimitBytes": 8185,
+      "compile": {
+        "command": [
+          "/workspace/scratch/372870ef0d26/ack/.obj/wasm/native/staging/bin/ack",
+          "-mstc15w",
+          "-O0",
+          "-o",
+          "program.ihx",
+          "main.p"
+        ],
+        "timeoutSeconds": 60,
+        "exitCode": 1,
+        "timedOut": false,
+        "stdout": "",
+        "stderr": "/workspace/scratch/372870ef0d26/ack/.obj/wasm/native/staging/bin/aslod: image is 8296 bytes; the limit is 8185.\n",
+        "durationMs": 12.342
+      },
+      "status": "failed",
+      "imageBytes": 8296,
+      "diagnosticLimitBytes": 8185,
+      "imageSizeSource": "native aslod oversize diagnostic; no accepted image produced",
+      "remainingBytes": -111
+    },
+    {
+      "target": "stc15w",
+      "language": "pascal",
+      "id": "pascal-integers",
+      "profile": "console",
+      "optimize": 1,
+      "scope": "diagnostic-oversized-fixture",
+      "sourceFiles": {
+        "main.p": "6ed983f2532734f9c45cb652e91cbbd02d80abf7ade5a15c9508c527a2c70f96"
+      },
+      "imageLimitBytes": 8185,
+      "compile": {
+        "command": [
+          "/workspace/scratch/372870ef0d26/ack/.obj/wasm/native/staging/bin/ack",
+          "-mstc15w",
+          "-O1",
+          "-o",
+          "program.ihx",
+          "main.p"
+        ],
+        "timeoutSeconds": 60,
+        "exitCode": 1,
+        "timedOut": false,
+        "stdout": "",
+        "stderr": "/workspace/scratch/372870ef0d26/ack/.obj/wasm/native/staging/bin/aslod: image is 8296 bytes; the limit is 8185.\n",
+        "durationMs": 13.689
+      },
+      "status": "failed",
+      "imageBytes": 8296,
+      "diagnosticLimitBytes": 8185,
+      "imageSizeSource": "native aslod oversize diagnostic; no accepted image produced",
+      "remainingBytes": -111
+    }
+  ],
+  "status": "failed",
+  "inputsUnchanged": true
+}

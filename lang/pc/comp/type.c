@@ -4,12 +4,9 @@
 #include	"debug.h"
 
 #include	<stdlib.h>
-#include	<stddef.h>
 #include	<alloc.h>
 #include	<assert.h>
 #include	<em.h>
-
-#include	<pc_file.h>
 
 #include	"LLlex.h"
 #include	"const.h"
@@ -621,11 +618,11 @@ void TstCaseConstants(struct node *nd, struct selector *sel,
 	}
 }
 
-/* -B<n>: the target's Pascal file buffer length. 0 keeps the historical
- * size, the host's sizeof(struct file); with -B the record is laid out
- * with the target's int and pointer sizes, and the runtime for that
- * target must be built with the same PC_BUFLEN. */
-arith file_buflen = 0;
+/* -B<n>: the target's Pascal file buffer length. The default matches the
+ * runtime's ordinary PC_BUFLEN (1024). Every file record is laid out with
+ * target sizes and alignments, independently of the compiler host ABI.
+ * Platforms with a smaller runtime buffer supply their matching -B flag. */
+arith file_buflen = 1024;
 
 /* Size of struct file (lang/pc/include/pc_file.h) on the target:
  * ptr, flags, fname, ufd, size, count, buflen, then the buffer. */
@@ -633,8 +630,6 @@ arith file_size(void)
 {
 	arith off = 0;
 
-	if (!file_buflen)
-		return sizeof(struct file);
 	off = align(off, pointer_align) + pointer_size;	/* ptr */
 	off = align(off, int_align) + int_size;		/* flags */
 	off = align(off, pointer_align) + pointer_size;	/* fname */
@@ -645,8 +640,6 @@ arith file_size(void)
 /* Space for the buffer within struct file. */
 arith file_bufsize(void)
 {
-	if (!file_buflen)
-		return sizeof(struct file) - offsetof(struct file, bufadr);
 	return file_buflen;
 }
 

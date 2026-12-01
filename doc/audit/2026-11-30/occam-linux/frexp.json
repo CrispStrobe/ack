@@ -1,0 +1,111 @@
+{
+  "sourceRevision": "685209a10586f972179047c662d281e9d32d5b68",
+  "scope": "Exact IEEE words for normal/zero frexp, ldexp reconstruction, sqrt and decimal parsing; CPU emulation",
+  "qemuVersion": "qemu-mipsel version 10.0.13 (Debian 1:10.0.13+ds-0+deb13u1)",
+  "sources": {
+    "mach/proto/mcg/treebuilder.c": "5add4a310b9441847a465833c81541c43e60fa10f7e1a96bcae6552122b775c2",
+    "mach/mips/mcg/table": "f38e7b3ea1eecff3dc03a01750b50d2d208306739a942416ebbb689225cb2db1",
+    "mach/mips/as/instructions.dat": "01cd6b2df0babe6533cd281fa7310f08250f60358b08433b5f7a97d3faa2e81e",
+    "mach/mips/libem/fef8.s": "8e6c729780204ad78945ae5cebfe371d6d80e63ba56036d31ffa69aef2017fb9",
+    "tests/mips/frexp-runtime.c": "61366cc7c0bdd320634eb81bf9c528cd499d0d1a9e61a70344bc6c28be4f377e",
+    "scripts/test-mips-frexp.py": "b0fe2dd7f9c6a190978bb704432fe76f81e1340b003bb03174cc37331fbbb6d0"
+  },
+  "compilerSha256": "28bc2283d0a88228dc6dd5bacae6dc5d78e7771ca0ac753be35b0bdb380ae151",
+  "assemblerSha256": "cfd8609805520839e6b233b4516d6b87098b1d5ae165dcdf8e996ad8e0a9fa8e",
+  "runtimeSha256": {
+    "libc.a": "7b8d682e8a97f8f768438646b8dfba4039aba9ca91cecd4d52259e446540071e",
+    "libem.a": "368450d1fad9b2b887f494b18b07ab54562231fa62515f54a944ef3d8c62d6f3"
+  },
+  "cases": [
+    {
+      "optimization": 0,
+      "negativeControl": false,
+      "compileCommand": [
+        "/workspace/scratch/e68198d07786/ack-occam-port/.obj/occam-linux/staging/bin/ack",
+        "-mlinuxmips",
+        "-O0",
+        "-DWRONG_EXPECTATION=0",
+        "-o",
+        "program.exe",
+        "main.c"
+      ],
+      "compileExitCode": 0,
+      "compileLog": "",
+      "passed": true,
+      "artifactSha256": "6d73120bcd7a187200ee3758610736cdf0309a2ae39780497e2e74eeaf76408b",
+      "exitCode": 0,
+      "stdoutHex": "4d4950532066726578702072756e74696d653a207061737365640a",
+      "stderrHex": "",
+      "expectedStdoutHex": "4d4950532066726578702072756e74696d653a207061737365640a"
+    },
+    {
+      "optimization": 0,
+      "negativeControl": true,
+      "compileCommand": [
+        "/workspace/scratch/e68198d07786/ack-occam-port/.obj/occam-linux/staging/bin/ack",
+        "-mlinuxmips",
+        "-O0",
+        "-DWRONG_EXPECTATION=1",
+        "-o",
+        "program.exe",
+        "main.c"
+      ],
+      "compileExitCode": 0,
+      "compileLog": "",
+      "passed": true,
+      "artifactSha256": "bfdb88b4c55dcb132bfe22452114c437584d063e17b06c4d421de2f9c0baf5e1",
+      "exitCode": 1,
+      "stdoutHex": "",
+      "stderrHex": "",
+      "expectedStdoutHex": ""
+    },
+    {
+      "optimization": 1,
+      "negativeControl": false,
+      "compileCommand": [
+        "/workspace/scratch/e68198d07786/ack-occam-port/.obj/occam-linux/staging/bin/ack",
+        "-mlinuxmips",
+        "-O1",
+        "-DWRONG_EXPECTATION=0",
+        "-o",
+        "program.exe",
+        "main.c"
+      ],
+      "compileExitCode": 0,
+      "compileLog": "",
+      "passed": true,
+      "artifactSha256": "6d73120bcd7a187200ee3758610736cdf0309a2ae39780497e2e74eeaf76408b",
+      "exitCode": 0,
+      "stdoutHex": "4d4950532066726578702072756e74696d653a207061737365640a",
+      "stderrHex": "",
+      "expectedStdoutHex": "4d4950532066726578702072756e74696d653a207061737365640a"
+    },
+    {
+      "optimization": 1,
+      "negativeControl": true,
+      "compileCommand": [
+        "/workspace/scratch/e68198d07786/ack-occam-port/.obj/occam-linux/staging/bin/ack",
+        "-mlinuxmips",
+        "-O1",
+        "-DWRONG_EXPECTATION=1",
+        "-o",
+        "program.exe",
+        "main.c"
+      ],
+      "compileExitCode": 0,
+      "compileLog": "",
+      "passed": true,
+      "artifactSha256": "bfdb88b4c55dcb132bfe22452114c437584d063e17b06c4d421de2f9c0baf5e1",
+      "exitCode": 1,
+      "stdoutHex": "",
+      "stderrHex": "",
+      "expectedStdoutHex": ""
+    }
+  ],
+  "assembler": {
+    "actualHex": "0055a77c04f5257c",
+    "expectedHex": "0055a77c04f5257c",
+    "passed": true
+  },
+  "passed": true
+}

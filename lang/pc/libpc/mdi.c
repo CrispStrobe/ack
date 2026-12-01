@@ -19,6 +19,8 @@
 /* Author: J.W. Stevenson */
 
 #include "pc.h"
+#include <em_abs.h>
+#include <limits.h>
 
 int _mdi(int j, int i)
 {
@@ -46,38 +48,64 @@ int _dvi(unsigned int j, unsigned int i)
 {
 	int neg = 0;
 
-	if ((int)j < 0)
+	if (j == 0)
 	{
-		j = -(int)j;
+		_trp(EIDIVZ);
+		return 0;
+	}
+	/* The caller passes signed operands as bit patterns.  Conversion to a
+	 * signed type can trap in EM, even when only testing the sign. */
+	if (j > INT_MAX)
+	{
+		j = 0U - j;
 		neg = 1;
 	}
-	if ((int)i < 0)
+	if (i > INT_MAX)
 	{
-		i = -(int)i;
+		i = 0U - i;
 		neg = !neg;
 	}
 	i = i / j;
+	if (i > INT_MAX)
+	{
+		/* Only MIN / 1 and MIN / -1 can have this magnitude.  Keep the
+		 * representable negative result; trap the positive overflow. */
+		if (!neg)
+			_trp(EIOVFL);
+		return INT_MIN;
+	}
 	if (neg)
 		return -(int)i;
-	return i;
+	return (int)i;
 }
 
 long _dvil(unsigned long j, unsigned long i)
 {
 	int neg = 0;
 
-	if ((long)j < 0)
+	if (j == 0)
 	{
-		j = -(long)j;
+		_trp(EIDIVZ);
+		return 0L;
+	}
+	if (j > LONG_MAX)
+	{
+		j = 0UL - j;
 		neg = 1;
 	}
-	if ((long)i < 0)
+	if (i > LONG_MAX)
 	{
-		i = -(long)i;
+		i = 0UL - i;
 		neg = !neg;
 	}
 	i = i / j;
+	if (i > LONG_MAX)
+	{
+		if (!neg)
+			_trp(EIOVFL);
+		return LONG_MIN;
+	}
 	if (neg)
 		return -(long)i;
-	return i;
+	return (long)i;
 }

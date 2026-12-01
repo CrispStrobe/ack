@@ -10,7 +10,13 @@ x = *ap;
 n = *bp;
 
 if(n < 0)
-	{ }
+	{
+	if (x == 1) return 1;
+	if (x == -1) return (n & 1) ? -1 : 1;
+	/* Integer reciprocals truncate to zero. Retain the target arithmetic
+	 * trap for zero raised to a negative exponent. */
+	return x ? 0 : pow / x;
+	}
 else if(n > 0)
 	for( ; ; )
 		{

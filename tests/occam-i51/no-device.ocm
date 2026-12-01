@@ -1,0 +1,9 @@
+-- The monitor has no disk/filesystem service: open returns -ENODEV (19).
+var fd:
+seq
+    open(fd,"missing","r")
+    if
+        fd=(-19)
+            exit(0)
+        true
+            exit(96)

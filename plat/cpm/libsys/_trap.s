@@ -47,7 +47,12 @@
 	EUNIMPL = 63		! unimplemented em-instruction called
 
 .trp:
-	mov a,l
+	! The compiler and generated error wrappers pass the trap in A.
+	! Place its word-sized argument above our return address so an EM
+	! handler sees lol 0, and both the ignored and resumed paths can pop it.
+	mvi h,0
+	mov l,a
+	push h
 	cpi 16
 	jnc 3f			! jump if trap cannot be ignored
 

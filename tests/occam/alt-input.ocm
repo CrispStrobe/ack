@@ -1,0 +1,13 @@
+chan ready:
+var ch:
+par
+    ready ! 42
+    alt
+        input ? ch
+            exit(96)
+        ready ? ch
+            if
+                ch=42
+                    output ! 'r'; 'e'; 'a'; 'd'; 'y'; '*n'
+                true
+                    exit(97)

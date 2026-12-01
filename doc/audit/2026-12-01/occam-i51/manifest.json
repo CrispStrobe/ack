@@ -1,0 +1,47 @@
+{
+  "scope": "Native i51 Occam candidate, controlled before/after and broader CPU regressions; see doc/OCCAM-I51-2026-12-01.md",
+  "receipts": [
+    {
+      "file": "qualification.json.gz",
+      "uncompressedSha256": "5fab7d00b40aa78f446aaea35d773afaf1ef69a5abe68d70b9b6ea141d80da26",
+      "compressedSha256": "e744423d8a3d10b3fd1377c5e678adfb7514141a30437aeec6abf40787b78b96",
+      "uncompressedBytes": 639948
+    },
+    {
+      "file": "retained-comparison.json.gz",
+      "uncompressedSha256": "c6aca63ff17163b81c37b0cf28b736d64dcee6c9752ff957693b14d3104ca669",
+      "compressedSha256": "820bf8ff307d582e61f3a5b696e277cd9e3fbdaf2fba75d73635863660e4351d",
+      "uncompressedBytes": 24814
+    },
+    {
+      "file": "hardware-context-comparison.json.gz",
+      "uncompressedSha256": "5b61db21275a4f3c117062c242becd83827c4865fe3d82079d93086847cdfa65",
+      "compressedSha256": "e2f181529e7b28d999f71cc83b26a0010bb0100d76d2287455cf97dd85efdccc",
+      "uncompressedBytes": 11124
+    },
+    {
+      "file": "smallboard-regression.json.gz",
+      "uncompressedSha256": "ccc2c2ff2a3e9291b5869fefdd955a39b442b8246efd855341aad68c24e58947",
+      "compressedSha256": "e6711273d8ae70f4e202afb80662315525fe5791531e9500c07c54e84e43746c",
+      "uncompressedBytes": 85533
+    },
+    {
+      "file": "pascal-regression.json.gz",
+      "uncompressedSha256": "48f5de78b40251fa46bd232acc15a0de9d5c781541f5083aca6ec08c5c9f35de",
+      "compressedSha256": "2deb371d558105862068a80ef2b21b9cf00f136ef4bb63d904d3007726207c34",
+      "uncompressedBytes": 9255
+    },
+    {
+      "file": "m2-regression.json.gz",
+      "uncompressedSha256": "30b7f3271cf5d6d5cdc9f1bbcdee1183428cad46f335f24afa7e906c3eac12d3",
+      "compressedSha256": "f524a6e77911788300e544d24efbf0be6af0de2dd1e158e4a41a3cf3aee5b706",
+      "uncompressedBytes": 73837
+    },
+    {
+      "file": "callback-regression.json.gz",
+      "uncompressedSha256": "f109c19d4c6584d2b37ec7dab398f9c371c6340be0169056a3c50c9c3891f207",
+      "compressedSha256": "e3cfb48ae99868b69356d9c305b8168f345d35d9085deaeec875a60a120ea163",
+      "uncompressedBytes": 46709
+    }
+  ]
+}

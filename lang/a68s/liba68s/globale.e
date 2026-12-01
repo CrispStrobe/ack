@@ -8,26 +8,21 @@
  exp $ABORT
 
 
- ; PROCEDURE ESTART0
+ ina _a68_args
+_a68_args
+ con 0I SZADDR
+
+ ; The generated entry calls a real Algol main with its complete metadata
+ ; argument block. Keep its actual LB and the original C entry argument base.
+ ; Neither the return status block nor LB moves into global storage.
  pro $ESTART0,0
- lor 0			; my LB
- dup SZADDR
- dch			; _m_a_i_n's LB
- dup SZADDR
- str 0			; pretend I am in _m_a_i_n
- lae .HTOP-FIRSTIBOFFSET; destination address (holtop-firstiboffset)
- ; now calc how much to move
- lal 0
  lor 0
- sbs SZWORD		; subtract address of param from lb to get link space
- loc SZWORD+SZADDR+SZADDR
- ads SZWORD		; allow for one parameter of _m_a_i_n
- bls SZWORD		; block move
-			; now the global area contains an exact copy of
-			; _m_a_i_n's stack frame, and main will subsequently
-			; adjust its LB to point to this global copy, thus
-			; making it a part of the official stack.
- str 0			; get my LB back
+ dch
+ dup SZADDR
+ SFE .HTOP
+ dch
+ lpb
+ SFE _a68_args
  ret 0
  end 0
 
@@ -51,11 +46,12 @@
  lxl 2			; params for _ini
  lae .2
  lae .1
- lxa 2
+ LFE _a68_args
  cal $_ini
  asp SZADDR+SZADDR+SZADDR+SZADDR
  loc A68STAMP		; _m_a_i_n's frame stamp, for isa68, any positive number
- ste .HTOP-FSTAMPOFFSET ; it is in a SZWORD integer, 1st local var
+ LFE .HTOP
+ stf -SZWORD
  inp $_usigs
  cal $_usigs		; catch UNIX interrupts as EM trap 15
  inp $_acatch

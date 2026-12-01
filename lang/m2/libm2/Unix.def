@@ -5,7 +5,7 @@ DEFINITION MODULE Unix;
   Author:	Ceriel J.H. Jacobs
   Version:	$Id$
 *)
-  FROM SYSTEM IMPORT WORD, ADDRESS;
+  FROM SYSTEM IMPORT WORD, ADDRESS, SIZET, SSIZET;
 
 (* Type needed for Signal *)
   TYPE SignalPrc = PROCEDURE(INTEGER);
@@ -96,7 +96,7 @@ DEFINITION MODULE Unix;
   PROCEDURE ptrace(request, pid, addr, data: WORD) : INTEGER;
   PROCEDURE read(fildes: INTEGER;
 		 buf: ADDRESS;
-		 nbyte: CARDINAL) : INTEGER;
+		 nbyte: SIZET) : SSIZET;
   PROCEDURE setuid(uid: INTEGER) : INTEGER;
   PROCEDURE setgid(gid: INTEGER) : INTEGER;
   PROCEDURE signal(sig: INTEGER;
@@ -116,5 +116,5 @@ DEFINITION MODULE Unix;
   PROCEDURE wait(VAR statloc: INTEGER): INTEGER;
   PROCEDURE write(fildes: INTEGER;
 		  buf: ADDRESS;
-		  nbyte: CARDINAL) : INTEGER;
+		  nbyte: SIZET) : SSIZET;
 END Unix.

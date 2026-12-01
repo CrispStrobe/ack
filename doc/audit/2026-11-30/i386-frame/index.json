@@ -1,0 +1,53 @@
+{
+  "scope": "i386 EM saved frame values across STR 0",
+  "sourceBase": "b45d6ecd7692fdd84ac75f8ab217439ba1e1017e",
+  "qualificationFile": "qualification.json.gz",
+  "qualificationSha256": "5cb54b8048d67dc8035df6115afa6301f1da2f499f33e660f1cea312c358e5d4",
+  "cases": 6,
+  "positiveCells": 2,
+  "independentNegativeControls": 2,
+  "baselineCrashControls": 2,
+  "passed": true,
+  "sources": {
+    "mach/i386/ncg/table": "6ee514a6939ff327c65c348de9a37b1f34e7fb2d61e3599a8f078447462f57a1",
+    "scripts/test-i386-frame.py": "840368564b750dd4b7fb9c1df99a0cbe699454ccc59b17f36f392d2dfd2ee972"
+  },
+  "artifacts": [
+    {
+      "variant": "fixed",
+      "optimization": 0,
+      "sha256": "dd791e65b12ddaccbf14332d7d94b005dd3f87317e38a93774f8d3d6f15d5ff2",
+      "exit": 0
+    },
+    {
+      "variant": "negative",
+      "optimization": 0,
+      "sha256": "9c3e9c05f1d35bc555ae84ac272927e02a0d4a4f7dd3fb819f133cab9763c220",
+      "exit": 1
+    },
+    {
+      "variant": "baseline",
+      "optimization": 0,
+      "sha256": "733134f831c16df2cff32c2f2cf14d8c37e002347c2760facf6786a117e4bc6a",
+      "exit": -11
+    },
+    {
+      "variant": "fixed",
+      "optimization": 1,
+      "sha256": "dd791e65b12ddaccbf14332d7d94b005dd3f87317e38a93774f8d3d6f15d5ff2",
+      "exit": 0
+    },
+    {
+      "variant": "negative",
+      "optimization": 1,
+      "sha256": "9c3e9c05f1d35bc555ae84ac272927e02a0d4a4f7dd3fb819f133cab9763c220",
+      "exit": 1
+    },
+    {
+      "variant": "baseline",
+      "optimization": 1,
+      "sha256": "733134f831c16df2cff32c2f2cf14d8c37e002347c2760facf6786a117e4bc6a",
+      "exit": -11
+    }
+  ]
+}

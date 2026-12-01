@@ -686,6 +686,7 @@ ACC0 = 0xe0
 ! < nor <= hold (> and >= do: one word cannot say "unordered").
 .cmf4:
 	lcall .pop32
+	lcall .fczero
 	lcall .fpnan
 	mov r0,a
 	mov .t4,r4
@@ -693,6 +694,7 @@ ACC0 = 0xe0
 	mov .t6,r6
 	mov .t7,r7
 	lcall .pop32
+	lcall .fczero
 	lcall .fpnan
 	orl a,r0
 	jnz 5f
@@ -747,6 +749,22 @@ ACC0 = 0xe0
 	mov r7,#0
 4:
 	ljmp .push16
+
+! Flush a packed subnormal to signed zero before comparison, matching
+! arithmetic's .fun input contract. Preserve R0, which carries the other
+! operand's NaN test, and leave all normal/inf/NaN bit patterns unchanged.
+.fczero:
+	mov a,r7
+	anl a,#0x7f
+	jnz 1f
+	mov a,r6
+	jb ACC7,1f
+	clr a
+	mov r4,a
+	mov r5,a
+	mov r6,a
+1:
+	ret
 
 ! Integer to float: destination size on top, then source size (2 or
 ! 4), then the value. cif signed, cuf unsigned.

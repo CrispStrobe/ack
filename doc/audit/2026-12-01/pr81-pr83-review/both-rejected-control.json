@@ -1,0 +1,498 @@
+{
+  "summary": {
+    "identical": 1,
+    "bothRejected": 53,
+    "mismatched": 0,
+    "total": 54,
+    "nativeMs": 1447,
+    "wasmMs": 0
+  },
+  "rows": [
+    {
+      "platform": "stc12",
+      "language": "c",
+      "fixture": "mach/i51/examples/blink.c",
+      "status": "identical",
+      "nativeSha256": "4bf5122f344554c53bde2ebb8cd2b7e3d1600ad631c385a5d7cce23c7785459a",
+      "wasmSha256": "4bf5122f344554c53bde2ebb8cd2b7e3d1600ad631c385a5d7cce23c7785459a",
+      "wasmMs": 0
+    },
+    {
+      "platform": "stc12",
+      "language": "c",
+      "fixture": "mach/i51/examples/hello.c",
+      "status": "both-rejected",
+      "nativeSha256": null,
+      "wasmSha256": null,
+      "wasmMs": 0
+    },
+    {
+      "platform": "stc12",
+      "language": "c",
+      "fixture": "tests/wasm/integers.c",
+      "status": "both-rejected",
+      "nativeSha256": null,
+      "wasmSha256": null,
+      "wasmMs": 0
+    },
+    {
+      "platform": "stc12",
+      "language": "pascal",
+      "fixture": "tests/wasm/pascal/hello.p",
+      "status": "both-rejected",
+      "nativeSha256": null,
+      "wasmSha256": null,
+      "wasmMs": 0
+    },
+    {
+      "platform": "stc12",
+      "language": "pascal",
+      "fixture": "tests/wasm/pascal/integers.p",
+      "status": "both-rejected",
+      "nativeSha256": null,
+      "wasmSha256": null,
+      "wasmMs": 0
+    },
+    {
+      "platform": "stc12",
+      "language": "modula2",
+      "fixture": "tests/wasm/modula2/hello.mod",
+      "status": "both-rejected",
+      "nativeSha256": null,
+      "wasmSha256": null,
+      "wasmMs": 0
+    },
+    {
+      "platform": "stc12",
+      "language": "modula2",
+      "fixture": "tests/wasm/modula2/integers.mod",
+      "status": "both-rejected",
+      "nativeSha256": null,
+      "wasmSha256": null,
+      "wasmMs": 0
+    },
+    {
+      "platform": "stc12",
+      "language": "basic",
+      "fixture": "tests/wasm/basic/hello.bas",
+      "status": "both-rejected",
+      "nativeSha256": null,
+      "wasmSha256": null,
+      "wasmMs": 0
+    },
+    {
+      "platform": "stc12",
+      "language": "basic",
+      "fixture": "tests/wasm/basic/integers.bas",
+      "status": "both-rejected",
+      "nativeSha256": null,
+      "wasmSha256": null,
+      "wasmMs": 0
+    },
+    {
+      "platform": "stc15",
+      "language": "c",
+      "fixture": "mach/i51/examples/blink.c",
+      "status": "both-rejected",
+      "nativeSha256": null,
+      "wasmSha256": null,
+      "wasmMs": 0
+    },
+    {
+      "platform": "stc15",
+      "language": "c",
+      "fixture": "mach/i51/examples/hello.c",
+      "status": "both-rejected",
+      "nativeSha256": null,
+      "wasmSha256": null,
+      "wasmMs": 0
+    },
+    {
+      "platform": "stc15",
+      "language": "c",
+      "fixture": "tests/wasm/integers.c",
+      "status": "both-rejected",
+      "nativeSha256": null,
+      "wasmSha256": null,
+      "wasmMs": 0
+    },
+    {
+      "platform": "stc15",
+      "language": "pascal",
+      "fixture": "tests/wasm/pascal/hello.p",
+      "status": "both-rejected",
+      "nativeSha256": null,
+      "wasmSha256": null,
+      "wasmMs": 0
+    },
+    {
+      "platform": "stc15",
+      "language": "pascal",
+      "fixture": "tests/wasm/pascal/integers.p",
+      "status": "both-rejected",
+      "nativeSha256": null,
+      "wasmSha256": null,
+      "wasmMs": 0
+    },
+    {
+      "platform": "stc15",
+      "language": "modula2",
+      "fixture": "tests/wasm/modula2/hello.mod",
+      "status": "both-rejected",
+      "nativeSha256": null,
+      "wasmSha256": null,
+      "wasmMs": 0
+    },
+    {
+      "platform": "stc15",
+      "language": "modula2",
+      "fixture": "tests/wasm/modula2/integers.mod",
+      "status": "both-rejected",
+      "nativeSha256": null,
+      "wasmSha256": null,
+      "wasmMs": 0
+    },
+    {
+      "platform": "stc15",
+      "language": "basic",
+      "fixture": "tests/wasm/basic/hello.bas",
+      "status": "both-rejected",
+      "nativeSha256": null,
+      "wasmSha256": null,
+      "wasmMs": 0
+    },
+    {
+      "platform": "stc15",
+      "language": "basic",
+      "fixture": "tests/wasm/basic/integers.bas",
+      "status": "both-rejected",
+      "nativeSha256": null,
+      "wasmSha256": null,
+      "wasmMs": 0
+    },
+    {
+      "platform": "stc15w",
+      "language": "c",
+      "fixture": "mach/i51/examples/blink.c",
+      "status": "both-rejected",
+      "nativeSha256": null,
+      "wasmSha256": null,
+      "wasmMs": 0
+    },
+    {
+      "platform": "stc15w",
+      "language": "c",
+      "fixture": "mach/i51/examples/hello.c",
+      "status": "both-rejected",
+      "nativeSha256": null,
+      "wasmSha256": null,
+      "wasmMs": 0
+    },
+    {
+      "platform": "stc15w",
+      "language": "c",
+      "fixture": "tests/wasm/integers.c",
+      "status": "both-rejected",
+      "nativeSha256": null,
+      "wasmSha256": null,
+      "wasmMs": 0
+    },
+    {
+      "platform": "stc15w",
+      "language": "pascal",
+      "fixture": "tests/wasm/pascal/hello.p",
+      "status": "both-rejected",
+      "nativeSha256": null,
+      "wasmSha256": null,
+      "wasmMs": 0
+    },
+    {
+      "platform": "stc15w",
+      "language": "pascal",
+      "fixture": "tests/wasm/pascal/integers.p",
+      "status": "both-rejected",
+      "nativeSha256": null,
+      "wasmSha256": null,
+      "wasmMs": 0
+    },
+    {
+      "platform": "stc15w",
+      "language": "modula2",
+      "fixture": "tests/wasm/modula2/hello.mod",
+      "status": "both-rejected",
+      "nativeSha256": null,
+      "wasmSha256": null,
+      "wasmMs": 0
+    },
+    {
+      "platform": "stc15w",
+      "language": "modula2",
+      "fixture": "tests/wasm/modula2/integers.mod",
+      "status": "both-rejected",
+      "nativeSha256": null,
+      "wasmSha256": null,
+      "wasmMs": 0
+    },
+    {
+      "platform": "stc15w",
+      "language": "basic",
+      "fixture": "tests/wasm/basic/hello.bas",
+      "status": "both-rejected",
+      "nativeSha256": null,
+      "wasmSha256": null,
+      "wasmMs": 0
+    },
+    {
+      "platform": "stc15w",
+      "language": "basic",
+      "fixture": "tests/wasm/basic/integers.bas",
+      "status": "both-rejected",
+      "nativeSha256": null,
+      "wasmSha256": null,
+      "wasmMs": 0
+    },
+    {
+      "platform": "stc89",
+      "language": "c",
+      "fixture": "mach/i51/examples/blink.c",
+      "status": "both-rejected",
+      "nativeSha256": null,
+      "wasmSha256": null,
+      "wasmMs": 0
+    },
+    {
+      "platform": "stc89",
+      "language": "c",
+      "fixture": "mach/i51/examples/hello.c",
+      "status": "both-rejected",
+      "nativeSha256": null,
+      "wasmSha256": null,
+      "wasmMs": 0
+    },
+    {
+      "platform": "stc89",
+      "language": "c",
+      "fixture": "tests/wasm/integers.c",
+      "status": "both-rejected",
+      "nativeSha256": null,
+      "wasmSha256": null,
+      "wasmMs": 0
+    },
+    {
+      "platform": "stc89",
+      "language": "pascal",
+      "fixture": "tests/wasm/pascal/hello.p",
+      "status": "both-rejected",
+      "nativeSha256": null,
+      "wasmSha256": null,
+      "wasmMs": 0
+    },
+    {
+      "platform": "stc89",
+      "language": "pascal",
+      "fixture": "tests/wasm/pascal/integers.p",
+      "status": "both-rejected",
+      "nativeSha256": null,
+      "wasmSha256": null,
+      "wasmMs": 0
+    },
+    {
+      "platform": "stc89",
+      "language": "modula2",
+      "fixture": "tests/wasm/modula2/hello.mod",
+      "status": "both-rejected",
+      "nativeSha256": null,
+      "wasmSha256": null,
+      "wasmMs": 0
+    },
+    {
+      "platform": "stc89",
+      "language": "modula2",
+      "fixture": "tests/wasm/modula2/integers.mod",
+      "status": "both-rejected",
+      "nativeSha256": null,
+      "wasmSha256": null,
+      "wasmMs": 0
+    },
+    {
+      "platform": "stc89",
+      "language": "basic",
+      "fixture": "tests/wasm/basic/hello.bas",
+      "status": "both-rejected",
+      "nativeSha256": null,
+      "wasmSha256": null,
+      "wasmMs": 0
+    },
+    {
+      "platform": "stc89",
+      "language": "basic",
+      "fixture": "tests/wasm/basic/integers.bas",
+      "status": "both-rejected",
+      "nativeSha256": null,
+      "wasmSha256": null,
+      "wasmMs": 0
+    },
+    {
+      "platform": "mcs51",
+      "language": "c",
+      "fixture": "mach/i51/examples/blink.c",
+      "status": "both-rejected",
+      "nativeSha256": null,
+      "wasmSha256": null,
+      "wasmMs": 0
+    },
+    {
+      "platform": "mcs51",
+      "language": "c",
+      "fixture": "mach/i51/examples/hello.c",
+      "status": "both-rejected",
+      "nativeSha256": null,
+      "wasmSha256": null,
+      "wasmMs": 0
+    },
+    {
+      "platform": "mcs51",
+      "language": "c",
+      "fixture": "tests/wasm/integers.c",
+      "status": "both-rejected",
+      "nativeSha256": null,
+      "wasmSha256": null,
+      "wasmMs": 0
+    },
+    {
+      "platform": "mcs51",
+      "language": "pascal",
+      "fixture": "tests/wasm/pascal/hello.p",
+      "status": "both-rejected",
+      "nativeSha256": null,
+      "wasmSha256": null,
+      "wasmMs": 0
+    },
+    {
+      "platform": "mcs51",
+      "language": "pascal",
+      "fixture": "tests/wasm/pascal/integers.p",
+      "status": "both-rejected",
+      "nativeSha256": null,
+      "wasmSha256": null,
+      "wasmMs": 0
+    },
+    {
+      "platform": "mcs51",
+      "language": "modula2",
+      "fixture": "tests/wasm/modula2/hello.mod",
+      "status": "both-rejected",
+      "nativeSha256": null,
+      "wasmSha256": null,
+      "wasmMs": 0
+    },
+    {
+      "platform": "mcs51",
+      "language": "modula2",
+      "fixture": "tests/wasm/modula2/integers.mod",
+      "status": "both-rejected",
+      "nativeSha256": null,
+      "wasmSha256": null,
+      "wasmMs": 0
+    },
+    {
+      "platform": "mcs51",
+      "language": "basic",
+      "fixture": "tests/wasm/basic/hello.bas",
+      "status": "both-rejected",
+      "nativeSha256": null,
+      "wasmSha256": null,
+      "wasmMs": 0
+    },
+    {
+      "platform": "mcs51",
+      "language": "basic",
+      "fixture": "tests/wasm/basic/integers.bas",
+      "status": "both-rejected",
+      "nativeSha256": null,
+      "wasmSha256": null,
+      "wasmMs": 0
+    },
+    {
+      "platform": "z80bench",
+      "language": "c",
+      "fixture": "mach/i51/examples/blink.c",
+      "status": "both-rejected",
+      "nativeSha256": null,
+      "wasmSha256": null,
+      "wasmMs": 0
+    },
+    {
+      "platform": "z80bench",
+      "language": "c",
+      "fixture": "mach/i51/examples/hello.c",
+      "status": "both-rejected",
+      "nativeSha256": null,
+      "wasmSha256": null,
+      "wasmMs": 0
+    },
+    {
+      "platform": "z80bench",
+      "language": "c",
+      "fixture": "tests/wasm/integers.c",
+      "status": "both-rejected",
+      "nativeSha256": null,
+      "wasmSha256": null,
+      "wasmMs": 0
+    },
+    {
+      "platform": "z80bench",
+      "language": "pascal",
+      "fixture": "tests/wasm/pascal/hello.p",
+      "status": "both-rejected",
+      "nativeSha256": null,
+      "wasmSha256": null,
+      "wasmMs": 0
+    },
+    {
+      "platform": "z80bench",
+      "language": "pascal",
+      "fixture": "tests/wasm/pascal/integers.p",
+      "status": "both-rejected",
+      "nativeSha256": null,
+      "wasmSha256": null,
+      "wasmMs": 0
+    },
+    {
+      "platform": "z80bench",
+      "language": "modula2",
+      "fixture": "tests/wasm/modula2/hello.mod",
+      "status": "both-rejected",
+      "nativeSha256": null,
+      "wasmSha256": null,
+      "wasmMs": 0
+    },
+    {
+      "platform": "z80bench",
+      "language": "modula2",
+      "fixture": "tests/wasm/modula2/integers.mod",
+      "status": "both-rejected",
+      "nativeSha256": null,
+      "wasmSha256": null,
+      "wasmMs": 0
+    },
+    {
+      "platform": "z80bench",
+      "language": "basic",
+      "fixture": "tests/wasm/basic/hello.bas",
+      "status": "both-rejected",
+      "nativeSha256": null,
+      "wasmSha256": null,
+      "wasmMs": 0
+    },
+    {
+      "platform": "z80bench",
+      "language": "basic",
+      "fixture": "tests/wasm/basic/integers.bas",
+      "status": "both-rejected",
+      "nativeSha256": null,
+      "wasmSha256": null,
+      "wasmMs": 0
+    }
+  ]
+}

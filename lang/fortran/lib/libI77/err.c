@@ -1,5 +1,6 @@
 #include "sys/types.h"
-#ifndef MSDOS
+#include <unistd.h>
+#if !defined(MSDOS) && !defined(F77_NO_STAT)
 #include "sys/stat.h"
 #endif
 #include "f2c.h"
@@ -12,7 +13,6 @@
 extern FILE *fdopen();
 
 /*global definitions*/
-unit units[MXUNIT];	/*unit table*/
 flag init;	/*0 on entry, 1 after initializations*/
 cilist *elist;	/*active external io list*/
 flag reading;	/*1 if reading, 0 if writing*/
@@ -73,7 +73,7 @@ fatal(n,s) char *s;
 	else
 		fprintf(stderr,"%s: %s\n",s,F_err[n-100]);
 	if (curunit) {
-		fprintf(stderr,"apparent state: unit %d ",curunit-units);
+		fprintf(stderr,"apparent state: unit %d ",f77_unit_number(curunit));
 		fprintf(stderr, curunit->ufnm ? "named %s\n" : "(unnamed)\n",
 			curunit->ufnm);
 		}
@@ -89,9 +89,17 @@ fatal(n,s) char *s;
 /*initialization routine*/
 f_init()
 {	unit *p;
+	extern void f_exit(void), f77_cleanup(void);
+	extern void (*f77_io_cleanup)(void);
+	if (init) return 0;
 
 	init=1;
-	p= &units[0];
+	f77_io_cleanup = f_exit;
+#ifndef NO_ONEXIT
+	if (atexit(f77_cleanup)) fatal(113, "exit registration");
+#endif
+	p = f77_get_unit(0);
+	if (!p) fatal(113, "unit storage");
 	p->ufd=stderr;
 	p->useek=canseek(stderr);
 #ifdef COMMENTED_OUT
@@ -108,12 +116,12 @@ f_init()
 #endif
 	p->ufmt=1;
 	p->uwrt=1;
-	p = &units[5];
+	p = f77_get_unit(5);
 	p->ufd=stdin;
 	p->useek=canseek(stdin);
 	p->ufmt=1;
 	p->uwrt=0;
-	p= &units[6];
+	p= f77_get_unit(6);
 	p->ufd=stdout;
 	p->useek=canseek(stdout);
 	/* IOLBUF and setvbuf only in system 5+ */
@@ -128,54 +136,11 @@ f_init()
 	p->ufmt=1;
 	p->uwrt=1;
 }
-canseek(f) FILE *f; /*SYSDEP*/
+canseek(f) FILE *f;
 {
-#ifdef MSDOS
-	return !isatty(fileno(f));
-#else
-	struct stat x;
-
-	if (fstat(fileno(f),&x) < 0)
-		return(0);
-#ifdef S_IFMT
-	switch(x.st_mode & S_IFMT) {
-	case S_IFDIR:
-	case S_IFREG:
-		if(x.st_nlink > 0)	/* !pipe */
-			return(1);
-		else
-			return(0);
-	case S_IFCHR:
-		if(isatty(fileno(f)))
-			return(0);
-		return(1);
-#ifdef S_IFBLK
-	case S_IFBLK:
-		return(1);
-#endif
-	}
-#else
-#ifdef S_ISDIR
-	/* POSIX version */
-	if (S_ISREG(x.st_mode) || S_ISDIR(x.st_mode)) {
-		if(x.st_nlink > 0)	/* !pipe */
-			return(1);
-		else
-			return(0);
-		}
-	if (S_ISCHR(x.st_mode)) {
-		if(isatty(fileno(f)))
-			return(0);
-		return(1);
-		}
-	if (S_ISBLK(x.st_mode))
-		return(1);
-#else
-	Help! How does fstat work on this system?
-#endif
-#endif
-	return(0);	/* who knows what it is? */
-#endif
+    /* Query the descriptor without depending on a particular stat layout or
+     * on whether S_IF* are macros, enums, or unavailable on this target. */
+    return lseek(fileno(f), 0L, SEEK_CUR) >= 0;
 }
 nowreading(x) unit *x;
 {

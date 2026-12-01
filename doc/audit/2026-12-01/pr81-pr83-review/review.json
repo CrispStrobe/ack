@@ -1,0 +1,73 @@
+{
+  "schemaVersion": 1,
+  "scope": "Read-only PR integration review; controlled probes use isolated test doubles or copied native staging. No standalone PR81 WASM package execution claim.",
+  "integrationRevision": "2ec4355f340f9d0eb924a9a12166c257dc9e7303",
+  "prs": {
+    "81": {
+      "head": "c632bedb218ba3a22847fb49438445c3ec3d4cc2",
+      "url": "https://github.com/CrispStrobe/ack/pull/81",
+      "numstat": "42\t0\t.github/workflows/wasm.yml\n11\t0\tdoc/I51-PLAN.md\n1\t0\tdoc/README.md\n164\t0\tdoc/WASM-I51.md\n5\t0\tplat/z80bench/descr\n229\t0\tscripts/build-wasm-i51.py\n105\t0\ttests/wasm/i51-browser.mjs\n86\t0\ttests/wasm/i51-hash.mjs\n295\t0\twasm/i51/ack-i51.mjs\n62\t0\twasm/i51/index.html\n13\t0\twasm/i51/worker.mjs\n",
+      "changedSourceSha256": {
+        ".github/workflows/wasm.yml": "1685bc31969d4c3df7f0ec11f5e19582a5f0e7a975f87d795720110ba95d895a",
+        "doc/I51-PLAN.md": "f9f05616e5ad70199764a0a21db37ccbcfe00dbd7f49dff5d505a92a74b0e2fd",
+        "doc/README.md": "82eb6016e377fef14a24695f1800f399ff524f4c50a6dfad52d80cdf39f204df",
+        "doc/WASM-I51.md": "89e3bb77c676d5cc763815eb7eef0dc5708bdf925795de7b3826ec93549f5ed2",
+        "plat/z80bench/descr": "f2f10f20af6ddb6c7f6ec93b43bd2b1632d9558d74a7004769a7293afc65af7b",
+        "scripts/build-wasm-i51.py": "d639572c369776e14900941e0b6dded5d935bd24cebb22dc098f204d41e11647",
+        "tests/wasm/i51-browser.mjs": "7853ef2a1b90109b94da18b6ae184b89d89110a28665a480ddb72683409b4c8f",
+        "tests/wasm/i51-hash.mjs": "306b0ee497e1ef2021e800722201284ad7ff7860817eaa1d7643b9e84f2f2ce7",
+        "wasm/i51/ack-i51.mjs": "6d575ae8581883dd315ba0eb361c3b1cfe8d57b2ecb23b21019a485fa5dee39e",
+        "wasm/i51/index.html": "07f0aee6b100b138abbeda13d95b2a428f89ad7e764f66c649b6791d7faeb540",
+        "wasm/i51/worker.mjs": "464f280ac71e9c4dddedddbe5dbeacce1c235453622e026fc87cb8eb8196d062"
+      }
+    },
+    "83": {
+      "head": "98a8e6ba45d1f052e2a147157f839fa383a5a429",
+      "url": "https://github.com/CrispStrobe/ack/pull/83",
+      "numstat": "266\t437\tREADME.md\n6\t5\tdoc/README.md\n",
+      "changedSourceSha256": {
+        "README.md": "615505f78c3ea42bb48fbf464317c5f98867dbcba6db7966d6298721d2cfb3a9",
+        "doc/README.md": "9cb2f91489efdd7873ec44e7d2aaf2d0ea466df0269ecf0ad5c415af6060ed18"
+      }
+    }
+  },
+  "helperProbe": {
+    "dependencyClosureSignature": "(recipes, stages)",
+    "rebuildStagesSignature": "(recipes, stages, emcc, output, jobs)",
+    "prCallError": "TypeError: dependency_closure() missing 1 required positional argument: 'stages'"
+  },
+  "bothRejectedProbe": {
+    "expectedHarnessFailure": true,
+    "actualExitCode": 0,
+    "identical": 1,
+    "bothRejected": 53,
+    "mismatched": 0,
+    "total": 54
+  },
+  "pascalBufferProbe": {
+    "imagePairsCompared": 4,
+    "imagePairsEqual": 4
+  },
+  "files": {
+    "both-rejected-control.json": {
+      "bytes": 12129,
+      "sha256": "5d6652f21f20a6cd4332e1a7ac6ab39a8162c8c897ede2a543b0efeae5dd039e"
+    },
+    "both-rejected-control.log": {
+      "bytes": 3098,
+      "sha256": "3091de0457f23757812befd7e9241341792930192909c0950d664cbe1bf0084b"
+    },
+    "mock-compiler.mjs": {
+      "bytes": 392,
+      "sha256": "de45cebd3108fd7490cf828549d5b25a32e57a6472d00dd76864c896a6942ccd"
+    },
+    "mock-native.py": {
+      "bytes": 259,
+      "sha256": "549496f940025d2fb6a3cf744e41814d63e1b23da91f577b7f720ffe11577359"
+    },
+    "pascal-explicit-buffer.json": {
+      "bytes": 3766,
+      "sha256": "25c38a5ef63c86af63d26de53f200e6c3755ff1651e0d268796c89907c4b748d"
+    }
+  }
+}

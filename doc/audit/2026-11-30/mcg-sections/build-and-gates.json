@@ -1,0 +1,25 @@
+{
+  "implementationRevision": "475105e57",
+  "backendSha256": "adb06b1786befc2436a09db626fa07cfceed7f855f5fcc5ed696462a2680fcad",
+  "beforeBackendSha256": "c2e5430422baf5d91b6f3ae4780803dfd410b89aba5144126dde1f29e58d7d1c",
+  "buildCommand": [
+    "make",
+    "-f",
+    ".obj/mcg/Makefile",
+    "OBJ=.obj/mcg",
+    "DEFAULT_PLATFORM=linuxmips",
+    "PREFIX=/workspace/scratch/e68198d07786/ack-mcg-a68/.obj/build-staging",
+    "LUA=lua5.3",
+    "PYTHON=python3",
+    "NINJA=ninja -j2",
+    "AB_SANDBOX=no",
+    "plat/linuxmips/+mcg"
+  ],
+  "reusedStaging": "Copied all retained combined native stages from ack-pascal-division/.obj/linux-staging (origin65415d8b3); replaced only LinuxMIPS MCG with the freshly built candidate. Full stage map is in locals-final.json.gz.",
+  "sourceFileSha256": {
+    "mach/proto/mcg/parse_em.c": "fb40497501c4dcc2824f8a11b2fb1a64ba2667ad985f9cab256c99a753dc00ac",
+    "mach/proto/mcg/treebuilder.c": "a6f3eb021898d814f30b70238c62149d02cb7fa61bb52fac3081ef497af05506",
+    "mach/proto/mcg/data.c": "4388b3ff281512292a04129f88d45f650185f45b382c587f064aaa201fdc499c"
+  },
+  "qualificationBoundary": "Complete Algol hello ELF linking now works. Execution with the retained old transput archive still fails with case error; separate real-call runtime adaptation is independently qualified."
+}

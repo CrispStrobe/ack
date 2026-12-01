@@ -1,0 +1,18 @@
+{
+  "scope": "EM22/44 CON/ROM empty-string byte layout and strict label parsing",
+  "passed": true,
+  "controls": 16,
+  "receipt": "qualification.json.gz",
+  "sha256": "4f5765b17d9dbf633c37bcadc257abd0042d7d6bb48ee74ce0ec335b2fe94e0b",
+  "compressedSha256": "d80f3ead7323552439832ec9a2f7e7d7f4773a5a152cfaa4a2fe1f3ca07a0e5a",
+  "sources": {
+    "tests/em-ass-empty/check.c": "6fbc55091eb39461aa42030629699d75afc2e311aecfeff3b0c115d6ef359da2",
+    "tests/em-ass-empty/strings.e.in": "0129cbf0e3a855c8933d82d10a4790a6eb3cebd52a917f3b034abc450b1f48e2",
+    "util/ass/assci.c": "7eedd302a554ff07d9ae6400e81b3599eb205f626afec15497cefd5860a797db"
+  },
+  "tools": {
+    "/workspace/scratch/e68198d07786/ack-a68-probe/.obj/a68-modern/staging/lib/ack/em_ass": "da657f0bf1f6472dc24dbacad04eed19c2bf98dca66fa835fa40d6cda47755cb",
+    "/workspace/scratch/e68198d07786/ack-a68-probe/.obj/a68-modern/util/int/+int/int": "3c00262d335a6303a67a7055ca96a7e293811fb025acade5d543d1779ebd7752",
+    "/workspace/scratch/e68198d07786/ack-a68-probe/.obj/native-staging-frozen/lib/ack/em_ass": "74e7442c33057823e52e1a76773860ddda63cf68b64fb87c04be0643ab1a3298"
+  }
+}

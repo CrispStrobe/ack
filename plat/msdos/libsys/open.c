@@ -68,7 +68,7 @@ int open(const char* pathname, int flags, ...)
 			if (fd != -1)
 			{
 				if ((flags & O_ACCMODE) == O_WRONLY)
-					return fd;
+					goto set_mode;
 				close(fd);
 				fd = -1;
 			}
@@ -94,7 +94,12 @@ int open(const char* pathname, int flags, ...)
 	}
 
 	/* handle O_TEXT and O_BINARY, and reset "end of file encountered" */
-	_sys_setmode(fd, binmode == O_BINARY ? O_BINARY : O_TEXT);
+set_mode:
+	if (_sys_setmode(fd, binmode == O_BINARY ? O_BINARY : O_TEXT) == -1)
+	{
+		close(fd);
+		return -1;
+	}
 	_sys_seteof(fd, 0);
 
 	return fd;

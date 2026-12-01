@@ -1,0 +1,45 @@
+{
+  "schemaVersion": 1,
+  "scope": "Controlled native emitter integration proof; original c8d WASM used only as code-window-off compatibility oracle. Fresh changed-runtime/package CI required.",
+  "unfixedSource": "52d106741e87c04c917cbf7431690a6686260524",
+  "fixedSource": "same source with13 assembly printf calls routed through emitf",
+  "ordinary": {
+    "schemaVersion": 1,
+    "scope": "Controlled native backend integration comparison against previously qualified code-window-off WASM backend. It is not a fresh code-window package gate.",
+    "unfixedSource": "52d106741e87c04c917cbf7431690a6686260524",
+    "fixedSource": "52d source with13 printf assembly writes routed through emitf",
+    "wasmPackageSource": "c8d8746cdd82163e4365132f6030e19a713abe2d",
+    "wasmPackageSha256": "d56708a7791121d4ddb97a1a6633d926ff4e73790e07c6f437eb2743cf2bb4e1",
+    "results": {
+      "ordinary-portability": {
+        "status": "passed",
+        "passed": 75,
+        "failed": 0,
+        "cases": 75,
+        "receiptSha256": "411409194e6c320f0a782701db63278ae64defce618e912d99e88d934c22f1f1"
+      },
+      "unfixed-comparison": {
+        "status": "failed",
+        "passed": 59,
+        "failed": 16,
+        "cases": 75,
+        "receiptSha256": "b76acc97884e5057f0d135eefe9ddfd3418e635c2534f00a2eef833300458750"
+      }
+    }
+  },
+  "placement": {
+    "fixed": {
+      "passed": 12,
+      "rejected": 0
+    },
+    "unfixed52d": {
+      "passed": 8,
+      "rejected": 4
+    }
+  },
+  "artifact": {
+    "file": "prototype-evidence.tar.xz",
+    "bytes": 215028,
+    "sha256": "a613bc029c94d4ec948814078b378f99b60a2decc23b36b3fc8c68384c803bff"
+  }
+}

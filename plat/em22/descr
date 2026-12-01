@@ -39,7 +39,7 @@ name asld
 	mapflag -s* SIZE_FLAG=-s*
 	mapflag -ansi C_LIB={EM}/{LIB}ac
 	args {SIZE_FLAG} \
-		({RTS}:.ocm.bas.b={PLATFORMDIR}/c-ansi.m) \
+		({RTS}:.ocm.bas.b.f={PLATFORMDIR}/c-ansi.m) \
 		({RTS}:.c={PLATFORMDIR}/c-ansi.m) \
 		({RTS}:.mod={PLATFORMDIR}/modula2.m) \
 		({RTS}:.p={PLATFORMDIR}/pascal.m) \
@@ -47,9 +47,10 @@ name asld
 		(.p:{TAIL}={PLATFORMDIR}/libpascal.a) \
 		(.b:{TAIL}={PLATFORMDIR}/libb.a) \
 		(.bas:{TAIL}={PLATFORMDIR}/libbasic.a) \
+		(.f:{TAIL}={PLATFORMDIR}/libfortran.a) \
 		(.mod:{TAIL}={PLATFORMDIR}/libmodula2.a) \
 		(.ocm:{TAIL}={PLATFORMDIR}/liboccam.a) \
-		(.ocm.bas.mod.b.c.p:{TAIL}={PLATFORMDIR}/libc.a) \
+		(.ocm.bas.mod.b.c.p.f:{TAIL}={PLATFORMDIR}/libc.a) \
 		{FLOATS?} \
 		{PLATFORMDIR}/libsys.a \
 	    {PLATFORMDIR}/libend.a

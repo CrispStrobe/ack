@@ -1,0 +1,70 @@
+{
+  "combined-native": {
+    "file": "combined-native.json.gz",
+    "sha256": "fbafa3adf4f0c95a2459619d8e4b1b127298c626c7b20c7a0371817df599cf23",
+    "uncompressedSha256": "76f96bd2a4c599b9ca2a7c4f107cbe3df1e10995556ea8b8cb10b91bb2458a78"
+  },
+  "subnormal-before": {
+    "file": "subnormal-before.json.gz",
+    "sha256": "084873e5e0360ba2eb3232e3cf0d17e02df635e27e63dff1a3ba82becf554b4e",
+    "uncompressedSha256": "d3d5b576b3dda6c3559796dc20ea011632d81b14c5d1c11d609f5d9dcdbeda91"
+  },
+  "canonical-matrix": {
+    "file": "canonical-matrix.json.gz",
+    "sha256": "32838616aa2d5c2d65c3dd40bfc42ac32bdf6769758e1f3e1ede4876fbc4b7b3",
+    "uncompressedSha256": "db388a664ed7116bc5bb23ace196aee2d1fdef3f8049b581aef6370d042220f1"
+  },
+  "console-capacity": {
+    "file": "console-capacity.json.gz",
+    "sha256": "abbad66931253e53890b38d848f2d8a60cd244bc494c4667d7526969bfad50e3",
+    "uncompressedSha256": "9e230e2d0272320b908bfda5e79a030d0067be5fc7a87114fdc5a6044710949b"
+  },
+  "extra-capacity": {
+    "file": "extra-capacity.json.gz",
+    "sha256": "4d0dead8e6ff311398714481fb30bdd322d353102deafa6510183ab26852e325",
+    "uncompressedSha256": "20d36345dbadb59a5e6e1de40a495caa26dfb23d82c4d7f7ba101a0c4a499ada"
+  },
+  "retention-controls": {
+    "file": "retention-controls.json.gz",
+    "sha256": "18744b9d8cbd396a190a7a56b222f6f4396efe92eb3599baabc31e819a4d4a93",
+    "uncompressedSha256": "fd91716867af881323f457a25e63b4615ed2428df516fdea05ad5ba613e421f2"
+  },
+  "retention-pass": {
+    "file": "retention-pass.json.gz",
+    "sha256": "7dc82ac41a9e99735faef9e2a01e530b919106fd5e95d6a056740e85785c7f0c",
+    "uncompressedSha256": "695097a3de530bccbe3ce618ec506856af597de09a80d44ae61c2cfb20577d04"
+  },
+  "retention-fail": {
+    "file": "retention-fail.json.gz",
+    "sha256": "4a182afdcc4138b82722b4088d5dfc8e47937f4d83f34c0c72888351e2407cc3",
+    "uncompressedSha256": "194b77c50f143b17c9ff76f6cbd85408399efa52ae089803328140a8ab22951f"
+  },
+  "stc12-integer-profile": {
+    "file": "stc12-integer-profile.json.gz",
+    "sha256": "dc817e138dd7843b8e5be8283c2dd611efe28e69f7552c9dfd6ec74642afea54",
+    "uncompressedSha256": "09bdde4f5e26da7aaa4b467e93a33ee2b4fb22f081ff48e79adb515291c136b0"
+  },
+  "old-abi-console": {
+    "file": "old-abi-console.json.gz",
+    "sha256": "0f034585353756f00c5587e6c2574ffd01bcd4aa6221127e701a89e4adbbb172",
+    "uncompressedSha256": "f26282621bba2283a747d3d28a78782618cd1424b7b4fd707c187d3226df8a5a"
+  },
+  "old-abi-capacity": {
+    "file": "old-abi-capacity.json.gz",
+    "sha256": "ae504e2eba1e8b1b20a92782c8fd0063b4949cd8d0ff6c06d194cad35f825414",
+    "uncompressedSha256": "d7084dcacca6063eaf1f34b6ab1de6e805ba68a78933fc03aafa6a5ea713b121"
+  },
+  "probes": {
+    "file": "probes.tar.gz",
+    "sha256": "0228698b175ab052aa0fc8a16c404261d3f7d468f7d08b89b5b38b637c7f83e2",
+    "files": 42
+  },
+  "integrationPatch": {
+    "sha256": "73ab6143e7e9ccea5f2f7585ddaaa2c82beb625c961f13fc23decda8cbe8cc3d",
+    "base": "2ec4355f340f9d0eb924a9a12166c257dc9e7303",
+    "tree": "41f4e69414f5ef73b0f48df6250e5e545855b2a0"
+  },
+  "retentionPatch": {
+    "sha256": "643cfcec4f5c3278b0575bd6d8a0a09f5ec94bbe14b096c350b64aee946d95e5"
+  }
+}

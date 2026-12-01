@@ -33,18 +33,19 @@ proc decout(chan out, value d, w)=
 	seq
 		di:=0
 		if
+			-- Keep the magnitude negative so MININT can be formatted.
 			d<0
 				seq
 					neg:=true
-					dd:= -d
+					dd:=d
 			d>=0
 				seq
 					neg:=false
-					dd:=d
+					dd:= -d
 		d0:=1
 		while d0<>0
 			seq
-				dec[BYTE di]:=(dd\10)+'0'
+				dec[BYTE di]:='0'-(dd\10)
 				di:=di+1
 				dd:=dd/10
 				d0:=dd

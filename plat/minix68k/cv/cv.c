@@ -17,6 +17,7 @@
 #include <fcntl.h>
 #include <sys/stat.h>
 #include <errno.h>
+#include <stdint.h>
 #include <string.h>
 #include "out.h"
 #include "warnings.h"
@@ -53,13 +54,15 @@ static long bsssize;
 static char* chmemstr;
 
 static long chmem(char* str, long old);
-static void cvlong(long* l);
+static void put32(unsigned char* p, uint32_t value);
+static void emit_bytes(const void* bytes, size_t count);
 static void emit_relo(void);
 static void emits(struct outsect* section);
 
 static void minixhead(void)
 {
 	long mh[8];
+	unsigned char bytes[32];
 	long stack;
 	int i;
 
@@ -82,11 +85,14 @@ static void minixhead(void)
 	mh[7] = 0;
 	for (i = 0; i < 8; i++)
 	{
-		cvlong(&mh[i]);
+		if (mh[i] < 0 || (uint64_t)mh[i] > UINT32_MAX)
+			fatal("MINIX header field exceeds 32 bits\n");
+		put32(bytes + 4 * i, (uint32_t)mh[i]);
 	}
 
-	if (write(output, (char*)mh, sizeof(mh)) != sizeof(mh))
-		fatal("write error\n");
+	/* The file header is eight 32-bit big-endian words, independently of
+	 * the compiler host's long width, alignment, or byte order. */
+	emit_bytes(bytes, sizeof(bytes));
 }
 
 static long align(long a, long b)
@@ -243,14 +249,21 @@ static void emit_relo(void)
 	struct outrelo* ACKrelo;
 	struct outrelo* ap;
 	unsigned int cnt = outhead.oh_nrelo;
-	long last, curr, base;
+	uint32_t last, curr, base;
 	int sect;
-	char* bp;
-	char* b;
+	int emitted = 0;
+	unsigned char bytes[4];
+	unsigned char byte;
+
+	if (cnt == 0)
+	{
+		put32(bytes, 0);
+		emit_bytes(bytes, sizeof(bytes));
+		return;
+	}
 
 	ACKrelo = ap = (struct outrelo*)calloc(cnt, sizeof(struct outrelo));
-	bp = b = malloc(4 * cnt);
-	if (!ap || !bp)
+	if (!ap)
 	{
 		fatal("No memory.\n");
 	}
@@ -289,38 +302,49 @@ static void emit_relo(void)
 			if (ap->or_type & RELPC || ap->or_nami == outhead.oh_nname)
 				continue;
 
-			assert(ap->or_type & RELO4);
+			if ((ap->or_type & RELSZ) != RELO4)
+				fatal("MINIX relocation must address a 32-bit word\n");
+			if ((uint64_t)base + ap->or_addr > UINT32_MAX)
+				fatal("MINIX relocation offset exceeds 32 bits\n");
 			curr = base + ap->or_addr;
-			if (last == 0)
+			/* Zero means no relocation; odd deltas and duplicate offsets
+			 * cannot be represented by the GEMDOS relocation format. */
+			if (curr == 0 || (curr & 1) || (emitted && curr <= last))
+				fatal("unrepresentable MINIX relocation offset\n");
+			if (!emitted)
 			{
 				last = curr;
-				cvlong(&curr);
-				*((long*)b) = curr;
-				b += 4;
+				put32(bytes, (uint32_t)curr);
+				emit_bytes(bytes, sizeof(bytes));
+				emitted = 1;
 			}
 			else
 			{
 				while (curr - last > 255)
 				{
-					*b++ = 1;
+					byte = 1;
+					emit_bytes(&byte, 1);
 					last += 254;
 				}
-				*b++ = curr - last;
+				byte = curr - last;
+				emit_bytes(&byte, 1);
 				last = curr;
 			}
 		}
 		assert(cnt == 0 || ap->or_sect > sect);
 	}
 	assert(cnt == 0);
-	if (cnt = (b - bp))
+	if (emitted)
 	{
-		*b++ = '\0';
-		write(output, bp, (int)cnt + 1);
+		byte = 0;
+		emit_bytes(&byte, 1);
 	}
 	else
-		write(output, "\0\0\0", 4);
+	{
+		put32(bytes, 0);
+		emit_bytes(bytes, sizeof(bytes));
+	}
 	free((char*)ACKrelo);
-	free(bp);
 }
 
 static long chmem(char* str, long old)
@@ -345,15 +369,19 @@ static long chmem(char* str, long old)
 	return (new);
 }
 
-static void cvlong(long* l)
+static void put32(unsigned char* p, uint32_t value)
 {
-	long x = *l;
-	char* p = (char*)l;
+	p[0] = value >> 24;
+	p[1] = value >> 16;
+	p[2] = value >> 8;
+	p[3] = value;
+}
 
-	*p++ = x >> 24;
-	*p++ = x >> 16;
-	*p++ = x >> 8;
-	*p = x;
+static void emit_bytes(const void* bytes, size_t count)
+{
+	ssize_t written = write(output, bytes, count);
+	if (written < 0 || (size_t)written != count)
+		fatal("write error\n");
 }
 
 void rd_fatal(void)

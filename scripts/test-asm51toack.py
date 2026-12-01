@@ -1,16 +1,20 @@
 #!/usr/bin/env python3
-"""Intel ASM51 sources through scripts/asm51toack.py give ASEM-51's bytes
+"""Intel ASM51 sources through scripts/asm51toack.py reproduce reference bytes
 (I51-PLAN M5.1).
 
     test-asm51toack.py --staging <ack prefix>
 
 For every source under mach/i51/tests/asm51 with an image beside it (.hex,
-made by ASEM-51; see the README there): assemble it with asm51toack, and
+made by ASEM-51 or independently specified; see the README there): assemble it with asm51toack, and
 require every byte of the expected image, and zeros (ORG padding) anywhere
-else. (handmade/ holds the Keil-only directives ASEM-51 lacks, with images
-written by hand.) Every source under errors/ must be refused with a message.
+else.
+
+Independent macro controls also require exact bytes for quoted/literal
+arguments, or a specific diagnostic and no artifact for malformed sources.
 """
 import argparse
+import hashlib
+import json
 import subprocess
 import sys
 import tempfile
@@ -28,42 +32,112 @@ def image(path):
     return out
 
 
+def sha256(path):
+    return hashlib.sha256(path.read_bytes()).hexdigest()
+
+
+def assemble(root, staging, src, out):
+    out.unlink(missing_ok=True)
+    argv = [sys.executable, "-I", str(root / "scripts/asm51toack.py"),
+            "--staging", str(staging), str(src), "-o", str(out)]
+    row = {"command": argv, "sourceSha256": sha256(src)}
+    try:
+        run = subprocess.run(argv, capture_output=True, text=True, timeout=30)
+        row.update(exitCode=run.returncode, stdout=run.stdout, stderr=run.stderr,
+                   timedOut=False)
+    except subprocess.TimeoutExpired as error:
+        row.update(exitCode=None, stdout=str(error.stdout or ""),
+                   stderr=str(error.stderr or ""), timedOut=True)
+    if out.is_file():
+        row.update(artifactSha256=sha256(out), image=image(out))
+    return row
+
+
 def main():
     root = Path(__file__).resolve().parents[1]
     p = argparse.ArgumentParser(description=__doc__)
     p.add_argument("--staging", type=Path, required=True)
+    p.add_argument("--json", type=Path, help="write source-bound reference and macro receipts")
     args = p.parse_args()
-    fixtures = sorted(h for h in (root / "mach/i51/tests/asm51").rglob("*.hex"))
+    args.staging = args.staging.resolve()
+    fixture_dir = root / "mach/i51/tests/asm51"
+    fixtures = sorted(fixture_dir.rglob("*.hex"))
+    origins = {path: "independent" if path.relative_to(fixture_dir).parts[0] == "handmade"
+               else "ASEM-51 V1.3" for path in fixtures}
+    independent_count = sum(origin == "independent" for origin in origins.values())
+    asem_count = len(fixtures) - independent_count
+    macro_dir = root / "tests/asm51-macros"
+    macro_cases = json.loads((macro_dir / "cases.json").read_text())["cases"]
+    sources = [root / "scripts/asm51toack.py", Path(__file__).resolve(),
+               root / "scripts/i51-aout2ihx.py", macro_dir / "cases.json",
+               fixture_dir / "README"]
+    report = {"schemaVersion": 1, "status": "failed",
+              "scope": (f"{len(fixtures)} reference images ({asem_count} ASEM-51 V1.3, "
+                        f"{independent_count} independently specified) plus {len(macro_cases)} "
+                        "independent macro byte and malformed-source controls; no hardware execution claim."),
+              "sourceRevision": subprocess.check_output(["git", "rev-parse", "HEAD"], cwd=root, text=True).strip(),
+              "sourceSha256": {str(path.relative_to(root)): sha256(path) for path in sources},
+              "nativeTools": {name: sha256(args.staging / name) for name in
+                              ("lib/ack/stc12/as", "lib/ack/em_led", "bin/anm")},
+              "referenceCases": [], "macroCases": []}
     bad = 0
     with tempfile.TemporaryDirectory() as tmp:
         for hexf in fixtures:
             src = next(s for s in hexf.parent.iterdir()
                        if s.stem == hexf.stem and s.suffix.lower() in (".a51", ".asm"))
             out = Path(tmp) / "out.ihx"
-            r = subprocess.run([sys.executable, "-I", root / "scripts/asm51toack.py",
-                                "--staging", args.staging, str(src), "-o", out],
-                               capture_output=True, text=True)
+            row = assemble(root, args.staging, src, out)
+            row.update(source=str(src.relative_to(root)),
+                       reference=str(hexf.relative_to(root)), referenceSha256=sha256(hexf),
+                       referenceOrigin=origins[hexf],
+                       passed=False)
+            report["referenceCases"].append(row)
             name = src.relative_to(root / "mach/i51/tests/asm51")
-            if r.returncode != 0:
-                print(f"{name}: FAIL: {r.stderr.strip()[-160:]}")
+            if row["exitCode"] != 0 or not out.is_file():
+                print(f"{name}: FAIL: {row['stderr'].strip()[-160:]}")
                 bad += 1
                 continue
-            want, got = image(hexf), image(out)
+            want, got = image(hexf), row["image"]
             wrong = [a for a, b in want.items() if got.get(a) != b]
             extra = [a for a, b in got.items() if a not in want and b != 0]
             if wrong or extra:
                 a = (wrong or extra)[0]
-                print(f"{name}: FAIL at 0x{a:04x}: ASEM-51 {want.get(a)}, ACK {got.get(a)}")
+                print(f"{name}: FAIL at 0x{a:04x}: reference {want.get(a)}, ACK {got.get(a)}")
                 bad += 1
-        errors = sorted((root / "mach/i51/tests/asm51/errors").glob("*.a51"))
-        for src in errors:
-            r = subprocess.run([sys.executable, "-I", root / "scripts/asm51toack.py",
-                                "--staging", args.staging, str(src), "-o", Path(tmp) / "e.ihx"],
-                               capture_output=True, text=True)
-            if r.returncode == 0 or not r.stderr.strip():
-                print(f"errors/{src.name}: FAIL: accepted")
+            else:
+                row["passed"] = True
+        reference_bad = bad
+        for case in macro_cases:
+            src = macro_dir / case["source"]
+            out = Path(tmp) / "macro.ihx"
+            row = assemble(root, args.staging, src, out)
+            row.update(id=case["id"], source=str(src.relative_to(root)), passed=False)
+            if "expectedHex" in case:
+                row["expectedHex"] = case["expectedHex"]
+                expected = dict(enumerate(bytes.fromhex(case["expectedHex"])))
+                row["passed"] = (row["exitCode"] == 0 and not row["timedOut"]
+                                 and row.get("image") == expected)
+            else:
+                row["expectedDiagnostic"] = case["reject"]
+                row["passed"] = (row["exitCode"] == 1 and not row["timedOut"]
+                                 and case["reject"] in row["stderr"] and not out.exists())
+            report["macroCases"].append(row)
+            if not row["passed"]:
                 bad += 1
-    print(f"{len(fixtures)} images and {len(errors)} refusals checked, {bad} failures")
+                print(f"macro/{case['id']}: FAIL: {row['stderr'].strip()[-160:]}")
+    report["summary"] = {"referenceTotal": len(fixtures), "referencePassed": len(fixtures) - reference_bad,
+                         "macroTotal": len(macro_cases), "macroPassed": len(macro_cases) - (bad - reference_bad)}
+    if report["sourceSha256"] != {str(path.relative_to(root)): sha256(path) for path in sources}:
+        raise RuntimeError("converter or harness changed during qualification")
+    if report["nativeTools"] != {name: sha256(args.staging / name) for name in report["nativeTools"]}:
+        raise RuntimeError("native assembler tools changed during qualification")
+    report["status"] = "passed" if bad == 0 else "failed"
+    if args.json:
+        args.json.parent.mkdir(parents=True, exist_ok=True)
+        args.json.write_text(json.dumps(report, indent=2) + "\n")
+    print(f"{len(fixtures) - reference_bad}/{len(fixtures)} reference images matched "
+          f"({asem_count} ASEM-51, {independent_count} independently specified)")
+    print(f"{report['summary']['macroPassed']}/{len(macro_cases)} independent macro controls passed")
     return 1 if bad else 0
 
 

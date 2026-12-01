@@ -1,0 +1,67 @@
+{
+  "qualification": {
+    "passed": true,
+    "casesPassed": 45,
+    "casesTotal": 45,
+    "descriptorsPassed": 5,
+    "expectedLimits": {
+      "stc12": 800,
+      "stc15": 1568,
+      "stc89": 176,
+      "stc15w": 176,
+      "mcs51": 32544
+    },
+    "sourceRevision": "5927b059061bba748e6b971ebeb60c586988ae56",
+    "sourceInputSha256": {
+      "scripts/test-i51-memory-limits.py": "22c1007a258325cc087b5202c1d3488d5c53d39c8932e960928ab77dd054e2a9",
+      "h/out.h": "dbc77124fa0383891cd65badfa4b8d43b36a6a321eaa11da7a089658f77183ad",
+      "util/amisc/aslod.c": "d573602b6cbf2794253b1c633f2a000126c23cfb10aa6f421c69522b46c21981",
+      "plat/stc12/descr": "c0b32376ffbf29c1094ef5978c3ae6807af9e9ba397628e0b1d048283d86bcfe",
+      "plat/stc12/boot.s": "52a95a7b0bd046217d381a54ebca9f91b953311c57aa19d6e551708702e90b6a",
+      "plat/stc15/descr": "ebe90134fe6177ba30729218552898e57d12d098a6cfc8a4285d511125dbdafb",
+      "plat/stc15/boot.s": "a706cf2432efd2f6e35a98f2869255285c78a26b0e73605c1f99aef1f09b5c08",
+      "plat/stc89/descr": "262c167a9dd662f3565b49b9174541bb156b5d4a3dce8e88af070852cd8a4bfc",
+      "plat/stc89/boot.s": "dad93f9f87e809f45efb6bacff97216ef4efa756d2d547d52fdb14e0ecfbbe98",
+      "plat/stc15w/descr": "5f4a5b73ffa8faa1761e7f17a0a591081a85eaec45129fe5a2f8bab869602bf6",
+      "plat/stc15w/boot.s": "d230ee01b0237d6e8a4995072493788a75ce7ead9fdf040a32cec6e3d9affcc4",
+      "plat/mcs51/descr": "08ab933d7ac34735be7038fc87b5213baff731c51f6cfe50b3cde42359461f1a",
+      "plat/mcs51/boot.s": "f16c3376f9ccd442d17be4ef161763658f523609b382fb24b5cbf7d642bda22f"
+    },
+    "stagingInventorySha256": "3bc1c05ce134b21fe311d77bb1f54b14398149ab80012dd6ebe71a76f142c16d",
+    "stagingUnchanged": true,
+    "sourceInputsUnchanged": true
+  },
+  "negative-0xc0": {
+    "passed": false,
+    "casesPassed": 39,
+    "casesTotal": 45,
+    "descriptorsPassed": 3,
+    "expectedLimits": {
+      "stc12": 800,
+      "stc15": 1568,
+      "stc89": 176,
+      "stc15w": 176,
+      "mcs51": 32544
+    },
+    "sourceRevision": "5927b059061bba748e6b971ebeb60c586988ae56",
+    "sourceInputSha256": {
+      "scripts/test-i51-memory-limits.py": "22c1007a258325cc087b5202c1d3488d5c53d39c8932e960928ab77dd054e2a9",
+      "h/out.h": "dbc77124fa0383891cd65badfa4b8d43b36a6a321eaa11da7a089658f77183ad",
+      "util/amisc/aslod.c": "d573602b6cbf2794253b1c633f2a000126c23cfb10aa6f421c69522b46c21981",
+      "plat/stc12/descr": "c0b32376ffbf29c1094ef5978c3ae6807af9e9ba397628e0b1d048283d86bcfe",
+      "plat/stc12/boot.s": "52a95a7b0bd046217d381a54ebca9f91b953311c57aa19d6e551708702e90b6a",
+      "plat/stc15/descr": "ebe90134fe6177ba30729218552898e57d12d098a6cfc8a4285d511125dbdafb",
+      "plat/stc15/boot.s": "a706cf2432efd2f6e35a98f2869255285c78a26b0e73605c1f99aef1f09b5c08",
+      "plat/stc89/descr": "262c167a9dd662f3565b49b9174541bb156b5d4a3dce8e88af070852cd8a4bfc",
+      "plat/stc89/boot.s": "dad93f9f87e809f45efb6bacff97216ef4efa756d2d547d52fdb14e0ecfbbe98",
+      "plat/stc15w/descr": "5f4a5b73ffa8faa1761e7f17a0a591081a85eaec45129fe5a2f8bab869602bf6",
+      "plat/stc15w/boot.s": "d230ee01b0237d6e8a4995072493788a75ce7ead9fdf040a32cec6e3d9affcc4",
+      "plat/mcs51/descr": "08ab933d7ac34735be7038fc87b5213baff731c51f6cfe50b3cde42359461f1a",
+      "plat/mcs51/boot.s": "f16c3376f9ccd442d17be4ef161763658f523609b382fb24b5cbf7d642bda22f"
+    },
+    "stagingInventorySha256": "a48f410ca1cb72ba5a414e77fc25b5f9ce3f1fe1c157dcc16f120dd652ccfbf3",
+    "stagingUnchanged": true,
+    "sourceInputsUnchanged": true
+  },
+  "scope": "Controlled prototype: retained #68 staging plus freshly compiled aslod.c and current descriptors. Not a complete newly built combined source. Negative overlay changed only small-board descriptor -m 0xb0 to 0xc0."
+}

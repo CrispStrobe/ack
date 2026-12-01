@@ -1,0 +1,49 @@
+PASS narrow-store-negative-0 O0
+PASS narrow-store-negative-1 O0
+PASS hello O0
+PASS byte-width O0
+PASS use_prnt O0
+PASS copy O0
+PASS integers O0
+PASS channels O0
+PASS arrays O0
+PASS files O0
+PASS matmul O0
+PASS xxtoy O0
+PASS bounds O0
+PASS deadlock O0
+PASS alt-input-nonblock-False O0
+PASS alt-input-nonblock-True O0
+PASS terminal O0
+PASS reject syntax O0
+PASS reject remainder-zero O0
+PASS reject shift-range O0
+PASS reject long-string O0
+PASS reject combined-string O0
+PASS reject large-array O0
+PASS reject unsupported-port O0
+PASS narrow-store-negative-0 O1
+PASS narrow-store-negative-1 O1
+PASS hello O1
+PASS byte-width O1
+PASS use_prnt O1
+PASS copy O1
+PASS integers O1
+PASS channels O1
+PASS arrays O1
+PASS files O1
+PASS matmul O1
+PASS xxtoy O1
+PASS bounds O1
+PASS deadlock O1
+PASS alt-input-nonblock-False O1
+PASS alt-input-nonblock-True O1
+PASS terminal O1
+PASS reject syntax O1
+PASS reject remainder-zero O1
+PASS reject shift-range O1
+PASS reject long-string O1
+PASS reject combined-string O1
+PASS reject large-array O1
+PASS reject unsupported-port O1
+48 Occam controls passed

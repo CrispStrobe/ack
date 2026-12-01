@@ -954,23 +954,23 @@ expptr len, name, args;
 
 /* Now we can actually start to write out the function invocation */
 
+    /* expr_out consumes non-name expression nodes. Read procedure metadata
+       before it can release the address node for an external call. */
+    np = name->tag == TEXPR && name->exprblock.opcode == OPWHATSIN
+	? (Namep)name->exprblock.leftp : (Namep)name;
+    A = np->tag == TNAME && (at = np->arginfo) && at->nargs > 0
+	? at->atypes : 0;
+
     if (ftype == TYREAL && forcereal)
 	nice_printf(outfile, "(real)");
     if (name -> tag == TEXPR && name -> exprblock.opcode == OPWHATSIN) {
 	nice_printf (outfile, "(");
-	np = (Namep)name->exprblock.leftp; /*expr_out will free name */
 	expr_out (outfile, name);
 	nice_printf (outfile, ")");
 	}
     else {
-	np = (Namep)name;
 	expr_out(outfile, name);
 	}
-
-    /* prepare to cast procedure parameters -- set A if we know how */
-
-    A = np->tag == TNAME && (at = np->arginfo) && at->nargs > 0
-	? at->atypes : 0;
 
     nice_printf(outfile, "(");
 
@@ -983,12 +983,12 @@ expptr len, name, args;
 /* It should be in place from putcall(), so we won't touch it explicitly */
 
     } /* if ret_val */
-    done_once = ret_val ? true : false;
+    done_once = ret_val ? YES : NO;
 
 /* Now run through the named arguments */
 
     narg = -1;
-    for (cp = arglist; cp; cp = cp -> nextp, done_once = true) {
+    for (cp = arglist; cp; cp = cp -> nextp, done_once = YES) {
 
 	if (done_once)
 	    nice_printf (outfile, ", ");

@@ -23,6 +23,18 @@
  * message table is about 1 KB. */
 #define ACKCONF_WANT_RUNTIME_ERROR_TEXT 0
 
+/* No Unix signals exist on the bare-metal monitor. Keep EM trap handling,
+ * without reserving the Unix-signal translation tables in every M2 program. */
+#define ACKCONF_M2_UNIX_SIGNALS 0
+
+/* The i51 backend currently emits debug labels, not runtime LIN/FIL state.
+ * Do not interpret ordinary xdata at addresses 0/4 as source metadata. */
+#define ACKCONF_WANT_RUNTIME_SOURCE_CONTEXT 0
+
+/* BASIC owns every monitor signal handler; use its equivalent direct EM
+ * dispatch without an otherwise redundant generic C signal table. */
+#define ACKCONF_BASIC_EM_TRAPS 1
+
 /* Modula-2 Streams buffers (three are static: input, output, error). */
 #define ACKCONF_M2_BUFSIZ 64
 

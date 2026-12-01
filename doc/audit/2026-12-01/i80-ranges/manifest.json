@@ -1,0 +1,22 @@
+{
+  "baseline": {
+    "file": "baseline.json.gz",
+    "sha256": "f1a3f73c3e4fe50b7bb7b4953bfb68075a63c6fdf9a49c468f4436f2a9f01fcb",
+    "uncompressedSha256": "c4bf051ceebe5947a580205a608cbb7bea94375d5ed5d63971fcfbbd0474db80",
+    "status": "failed",
+    "cells": 24,
+    "passed": 12,
+    "sourceRevision": "fa188877470cd629ddad868571013bd7783bcda6",
+    "sourceDirty": true
+  },
+  "final": {
+    "file": "final.json.gz",
+    "sha256": "c39e98b9acfd51421069d5c0577cd5056b00b2b82e956703232d04910b4a2b6d",
+    "uncompressedSha256": "2f5901fec4514771de8ed6ed61ebca80f3a90d4ff8c317aa0b5eb6d0e959e6f2",
+    "status": "passed",
+    "cells": 32,
+    "passed": 32,
+    "sourceRevision": "62316bfe1d94d8b66335065f7fa6ff3f8b17460c",
+    "sourceDirty": true
+  }
+}

@@ -1,0 +1,57 @@
+{
+  "links": {
+    "file": "links.json.gz",
+    "sha256": "eba3ea922a7c97dc759737301f95974ff1cb1aceaaca7ab81362fcf3983b38d3",
+    "uncompressedSha256": "1a28dd220de33749cbbebb094f51c7150221602ccf9c49afcd4604b25566486c",
+    "status": "passed",
+    "cells": 56,
+    "passed": 56,
+    "qualification": true
+  },
+  "execution": {
+    "file": "execution.json.gz",
+    "sha256": "278a993c3f08de512a720574040492a9c36d5c8134a2de85f3e768ef5e6d075a",
+    "uncompressedSha256": "ebc9c2a3433070cc9ae21ec09bf1f6d69b759ac0e389aa3e0329ce6c0b6b04a0",
+    "status": "passed",
+    "cells": 64,
+    "passed": 64,
+    "qualification": true
+  },
+  "classic-dosbox-rejected": {
+    "file": "classic-dosbox-rejected.json.gz",
+    "sha256": "39cdd2520df6b88cabc440936b01296a38831faa53589309fc12005714661aa3",
+    "uncompressedSha256": "ae9f3a0f1d52f5d0cc0cda85e04d3300bd80a95347830a4fb6f1de8d8adc45a1",
+    "status": "failed",
+    "cells": 64,
+    "passed": 60,
+    "qualification": false
+  },
+  "changed-source-rejected": {
+    "file": "changed-source-rejected.json.gz",
+    "sha256": "95a9f020700b9355e06f46777d886511c1a9a02c5aeff3ecfc3633ef94e852ee",
+    "uncompressedSha256": "ec5c6e0471d5170b40f252dcdc73915013afc17dafd14fc5958ea210e5d43667",
+    "status": "failed",
+    "cells": 64,
+    "passed": 64,
+    "qualification": false,
+    "error": "source inputs changed during qualification"
+  },
+  "provisioning": {
+    "file": "provisioning.json.gz",
+    "sha256": "4dbe2c9b1b368cd8c7c84612e59942ce622501ec7985002b19597d2e81b4cede",
+    "uncompressedSha256": "a2e658bf08520f6300ca268eb0a6887f06889d8d455d570d42ede76af7063275",
+    "status": "passed",
+    "cells": 0,
+    "passed": 0,
+    "qualification": true
+  },
+  "provisioning-protocol": {
+    "file": "provisioning-protocol.json.gz",
+    "sha256": "112eb82517d46645ff907ea89c19f5af86594c1bdb1d75905948c70d1332c38a",
+    "uncompressedSha256": "f40f93d1b2b328ec0657863e4081b19f2f771abf155ba19adf52a21e5f82fd29",
+    "status": "passed",
+    "cells": 4,
+    "passed": 4,
+    "qualification": true
+  }
+}

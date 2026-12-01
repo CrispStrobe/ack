@@ -1,0 +1,17 @@
+-- A constant synthetic clock cannot satisfy this bounded host control.
+var started:
+seq
+    started:=now
+    if
+        started<1700000000
+            exit(96)
+        true
+            skip
+    while now=started
+        skip
+    if
+        (now-started)>5
+            exit(97)
+        true
+            skip
+    output ! 'C'; 'L'; 'O'; 'C'; 'K'; '*n'
