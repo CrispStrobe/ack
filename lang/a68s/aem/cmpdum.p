@@ -3,7 +3,9 @@
 00110 CONST SZWORD = (*+12() 2 ()+12*) (*+13() 4 ()+13*);
 00112       HOFFSET = (*-02() 4 ()-02*) (*+02() (*+19() 6 ()+19*) (*-19() 8 ()-19*) ()+02*);
 00113 (*    HOFFSET IS THE AMOUNT THE HEAP HAS BEEN MOVED UP *)
-00120 TYPE ADDRINT = (*-02()INTEGER()-02*)(*+02()LONG()+02*);
+00120 TYPE ADDRINT = (*-02()INTEGER()-02*)
+00121      (*+02() (*+12() (*-19()INTEGER()-19*) (*+19()LONG()+19*) ()+12*)
+00122               (*+13()LONG()+13*) ()+02*);
 00130      LOADFILE = FILE OF ADDRINT;
 00140 VAR  F1,F2 : LOADFILE;
 00150      INIT : LOADFILE;
