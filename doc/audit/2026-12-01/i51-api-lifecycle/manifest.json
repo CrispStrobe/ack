@@ -1,0 +1,62 @@
+{
+  "baselineCommit": "58dc17a134e2d9bd2e8a0bac7abf566d8efb38e4",
+  "baselineControls": {
+    "expectedFailures": 6,
+    "passed": 7,
+    "total": 13
+  },
+  "files": [
+    {
+      "bytes": 4382,
+      "path": "README.md",
+      "sha256": "89bf2a0116884d10314be5d38f2e822d85cca48ab9d4984962029afcac7d20f9"
+    },
+    {
+      "bytes": 366790,
+      "path": "actual-compiler-preflight.json.gz",
+      "sha256": "17b20bf634569639d6d5daa66637f8aaba3904db78128bbfe8606042187ef0d6"
+    },
+    {
+      "bytes": 1692,
+      "path": "baseline-13.json.gz",
+      "sha256": "3651b7278cc144ce4a393644c9327dc7e026824e1f144ed6d1f3edc9edac3993"
+    },
+    {
+      "bytes": 660,
+      "path": "browser-http.json.gz",
+      "sha256": "3d2c008ceb09f02f7e4183db349cc5e627a34e8716aeeaa583236dd582b53bad"
+    },
+    {
+      "bytes": 1537,
+      "path": "final-13.json.gz",
+      "sha256": "9d76a7e24716aafa551734cb70b932ec71d8f2f00681b116d3b4ab221dfdbab5"
+    },
+    {
+      "bytes": 2354,
+      "path": "intermediate-controls.json.gz",
+      "sha256": "7738db61cb17f2408078852b4616b087bf0889b885d7b4181161347a34c4a82f"
+    },
+    {
+      "bytes": 1098,
+      "path": "maintained-http-bound.json.gz",
+      "sha256": "3c288eb79510d4b1f685a8cf0f501b866b77b1cbe9ce5b3c29a25227cb3c2cab"
+    },
+    {
+      "bytes": 518,
+      "path": "maintained-http.json.gz",
+      "sha256": "1584e082c805b53ba96f6d8e85c5d6e958166f3f23a9246a872057058fd36089"
+    },
+    {
+      "bytes": 70714,
+      "path": "reproduction.json.gz",
+      "sha256": "799884508965a0243906d2630f4afd0a7959d2975844303d541b26878fd3872f"
+    }
+  ],
+  "repairedAdapterSha256": "da48a0fdb42aaa0b329700a5c1cb36956b4361d3b524bbcb89d6e2728d02af58",
+  "repairedControls": {
+    "passed": 13,
+    "total": 13
+  },
+  "schemaVersion": 1,
+  "scope": "Independent API boundary review; explicit fake capture stages are not ACK qualification."
+}

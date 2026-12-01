@@ -27,10 +27,10 @@ image. Only CP/M has the editor's separate application execution worker.
 ## Reconcile before extending
 
 The working branch incorporates the earlier all-target PR #63 rather than
-reimplementing it. Main through `27463d2e3b856c031d5bd85d0e408a98d2e1b3e1`
+reimplementing it. Main through `ab3ae95e541a84e4b5baf10270fd01663e75989d`
 is reconciled, including the 8051 assembler/size/relocation work, VideoCore
 PR #77, macro/documentation PRs #79/#80, floating/README PRs #82/#83 and
-subsequently merged i51-hosting PR #81, macro PR #84 and status PR #85. The earlier
+subsequently merged i51-hosting PR #81, macro PR #84, status PR #85 and floating-point overview PR #86. The earlier
 reconciliation through `f4f4dde7` changed ancestry only; the newer main adds
 macro conversion and a README structure that is reconciled with current facts.
 
@@ -54,9 +54,13 @@ shared-rejection gate. PR #81 then merged upstream during this review. Its publi
 command are now retained through [thin compatibility adapters](WASM-I51.md),
 with bounded typed defines in the canonical request/driver path. One manifest,
 stage loader, worker contract and offline inventory remain authoritative.
-The compatibility gate requires 96 positive native/hosted comparisons per host,
-independent errors/lifecycle/defines controls and actual demo/legacy-worker
-wiring. Shared unexpected failures cannot satisfy that gate. Per-target runtime
+The compatibility gate requires 96 matrix comparisons plus 18 header/defines
+positives per host, 46 independent API controls and actual demo/legacy-worker
+wiring. The [independent API review](audit/2026-12-01/i51-api-lifecycle/README.md)
+reproduced and repaired one-shot initialization cancellation and request-snapshot
+failures; held HTTP controls require the interrupted
+manifest response to close before release. Shared unexpected failures cannot
+satisfy that gate. Per-target runtime
 sharding remains a download-size follow-up, not a second compiler pipeline. PR #83's overview and corpus
 links are incorporated with the current seven language families, 23 targets and
 148-pair candidate boundaries; unverified historical counts are not restated

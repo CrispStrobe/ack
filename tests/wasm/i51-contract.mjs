@@ -67,7 +67,64 @@ function requestFor(cell) {
     return request;
 }
 
-export async function qualifyI51(createCompiler, input, baseURL, checkpoint = async () => {}) {
+async function within(work, milliseconds, message) {
+    let timer;
+    try {
+        return await Promise.race([work, new Promise((resolve, reject) => {
+            timer = setTimeout(() => reject(new Error(message)), milliseconds);
+        })]);
+    } finally { clearTimeout(timer); }
+}
+
+/** Use a real held HTTP response, not a mocked fetch or compiler stage. */
+export async function checkHeldManifest(compileOnce, request, origin, id, mode) {
+    const held = new URL('/held-manifest/' + id + '/', origin).href;
+    const state = async operation => {
+        const controller = new AbortController();
+        const timer = setTimeout(() => controller.abort(), 2000);
+        try {
+            const response = await fetch(new URL(operation, held), {signal: controller.signal});
+            check(response.ok, 'held-manifest control endpoint failed');
+            return await response.json();
+        } finally { clearTimeout(timer); }
+    };
+    const poll = async predicate => {
+        const end = performance.now() + 2000;
+        do {
+            const value = await state('state');
+            if (predicate(value)) return value;
+            await new Promise(resolve => setTimeout(resolve, 20));
+        } while (performance.now() < end);
+        throw new Error('held manifest did not reach the required network state');
+    };
+    const controller = new AbortController();
+    if (mode === 'already-aborted') controller.abort();
+    const work = compileOnce(request, {baseURL: held, timeoutMs: mode === 'deadline' ? 1000 : 5000,
+        signal: controller.signal}).then(result => ({result}), error => ({error}));
+    try {
+        if (mode !== 'already-aborted') await poll(value => value.requests === 1);
+        const begin = performance.now();
+        if (mode === 'active') controller.abort();
+        const result = await within(work, mode === 'deadline' ? 3000 : 1500,
+            'one-shot initialization did not settle while the manifest response was held');
+        const code = mode === 'deadline' ? 'TIMEOUT' : 'ABORTED';
+        const name = mode === 'deadline' ? 'TimeoutError' : 'AbortError';
+        check(result.error?.code === code && result.error?.name === name,
+            'wrong one-shot initialization rejection: ' + JSON.stringify(result));
+        const observed = mode === 'already-aborted' ? await state('state') : await poll(value => value.closed === 1);
+        check(!observed.released && !observed.expired && observed.requests === (mode === 'already-aborted' ? 0 : 1),
+            'initialization fetched an already-cancelled manifest or waited for its release');
+        return {error: failure(result.error), network: observed, elapsedAfterCancellationMs: performance.now() - begin};
+    } finally {
+        controller.abort();
+        await state('release');
+        // Also let a defective implementation finish after release, so a failed
+        // control cannot leave its manifest load running into the next test.
+        await within(work, 2000, 'held-manifest cleanup timed out').catch(() => {});
+    }
+}
+
+export async function qualifyI51(createCompiler, compileOnce, input, baseURL, manifestOrigin, checkpoint = async () => {}) {
     const report = {schemaVersion: 1, status: 'running', cells: [], controls: [], expectedWorkers: 0,
         scope: 'Compatibility API success, native byte identity and bounded failure/lifecycle behavior; CPU execution is a separate gate.'};
     const compiler = await createCompiler({baseURL, timeoutMs: input.timeoutMs});
@@ -91,6 +148,7 @@ export async function qualifyI51(createCompiler, input, baseURL, checkpoint = as
     const recover = (name, client = compiler) => control(name, async () =>
         assertImage(await startedCompile(client, requestFor(base)), base, detailFor(base)));
     try {
+        check(typeof compileOnce === 'function', 'compatibility one-shot compile export is missing');
         await control('advertised-compatibility-targets', async () => {
             check(Array.isArray(compiler.platforms) && input.targets.every(target => compiler.platforms.includes(target)),
                 'original compatibility target omitted');
@@ -134,6 +192,56 @@ export async function qualifyI51(createCompiler, input, baseURL, checkpoint = as
             request.defines.VALUE = 99;
             request.defines.LABEL = '"changed"';
             return assertImage(await work, expected, detailFor(expected));
+        });
+        await control('one-shot-source-snapshot', async () => {
+            const source = new TextEncoder().encode(base.request.source);
+            report.expectedWorkers++;
+            const work = compileOnce({...requestFor(base), source}, {baseURL, timeoutMs: input.timeoutMs});
+            source.fill(0);
+            return assertImage(await work, base, detailFor(base));
+        });
+        await control('one-shot-define-snapshot', async () => {
+            const expected = input.cells.find(cell => cell.kind === 'defines' && cell.request.platform === 'mcs51' &&
+                cell.request.optimize === 0 && cell.request.defines.VALUE === 37);
+            check(expected, 'missing native one-shot define oracle');
+            const request = requestFor(expected);
+            report.expectedWorkers++;
+            const work = compileOnce(request, {baseURL, timeoutMs: input.timeoutMs});
+            request.defines.VALUE = 99;
+            request.defines.LABEL = '"changed"';
+            return assertImage(await work, expected, detailFor(expected));
+        });
+        await control('one-shot-malformed-defines', async () => {
+            const request = {...requestFor(base), defines: {VALUE: {}}};
+            const work = compileOnce(request, {baseURL, timeoutMs: input.timeoutMs});
+            request.defines.VALUE = 37;
+            return assertFailure(await work, 'INVALID_REQUEST');
+        });
+        await control('one-shot-accessor-define', async () => {
+            let calls = 0;
+            const defines = Object.defineProperty({}, 'VALUE', {enumerable: true, get() { calls++; return 37; }});
+            const valueAccessor = assertFailure(await compileOnce({...requestFor(base), defines},
+                {baseURL, timeoutMs: input.timeoutMs}), 'INVALID_REQUEST');
+            check(calls === 0, 'one-shot snapshot invoked an invalid define getter');
+            let requestCalls = 0;
+            const request = Object.defineProperty(requestFor(base), 'defines', {get() {
+                requestCalls++;
+                throw new Error('request-level defines getter failed');
+            }});
+            const requestAccessor = assertFailure(await compileOnce(request,
+                {baseURL, timeoutMs: input.timeoutMs}), 'HOST_ERROR');
+            check(requestCalls === 1 && requestAccessor.name === 'Error' &&
+                requestAccessor.diagnostics === 'request-level defines getter failed' &&
+                !requestAccessor.stages.length, 'throwing request getter lost its structured failure');
+            return {valueAccessor, requestAccessor, getterCalls: calls, requestGetterCalls: requestCalls};
+        });
+        for (const [id, mode] of [['one-shot-already-aborted', 'already-aborted'],
+            ['one-shot-manifest-cancellation', 'active'], ['one-shot-manifest-deadline', 'deadline']]) {
+            await control(id, () => checkHeldManifest(compileOnce, requestFor(base), manifestOrigin, id, mode));
+        }
+        await control('one-shot-recovery', async () => {
+            report.expectedWorkers++;
+            return assertImage(await compileOnce(requestFor(base), {baseURL, timeoutMs: input.timeoutMs}), base, detailFor(base));
         });
         await control('wrong-native-oracle', async () => {
             const result = await startedCompile(compiler, requestFor(base));

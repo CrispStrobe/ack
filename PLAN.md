@@ -19,7 +19,7 @@ has an explicit profile on every maintained target, including DOS, PC BIOS,
 Z80, constrained V7 files and all five 8051 destinations. Component
 receipts are preserved separately from the clean combined-package gate.
 [PR #68](https://github.com/CrispStrobe/ack/pull/68) continues PR #63 and reconciles
-current main through `27463d2e`, including merged PRs #77–#85.
+current main through `ab3ae95e`, including merged PRs #77–#86.
 The macro converter retains independent exact-byte and rejection controls;
 its original failures and subsequent PR #84 reconciliation remain recorded.
 PR #83's clearer documentation structure is adapted to the current catalog.

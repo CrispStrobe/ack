@@ -18,9 +18,14 @@ import math
 import os
 from pathlib import Path
 import platform
+import re
+import select
 import shutil
+import socket
 import sys
 import threading
+import time
+from urllib.parse import urlsplit
 
 from brickwright_provenance import sha256, source_metadata, staged_inventory
 
@@ -46,12 +51,88 @@ REQUIRED_CONTROLS = {
     'recovery-after-cancellation', 'busy-client', 'recovery-after-busy', 'deadline',
     'recovery-after-timeout', 'dispose-active-worker', 'disposed-client',
     'independent-client-after-dispose',
+    'one-shot-source-snapshot', 'one-shot-define-snapshot', 'one-shot-malformed-defines',
+    'one-shot-accessor-define', 'one-shot-already-aborted', 'one-shot-manifest-cancellation',
+    'one-shot-manifest-deadline', 'one-shot-recovery',
 }
 
 
 def require(condition, message):
     if not condition:
         raise RuntimeError(message)
+
+
+class ManifestHoldHandler(BASE.HarnessHandler):
+    """Hold an actual HTTP manifest response until release or peer disconnect.
+
+    Normal package requests still use the existing bounded local-file server.
+    The control route lets both hosts prove that initialization cancellation
+    aborts the real fetch before any compiler stage can be dispatched.
+    """
+    def do_GET(self):
+        match = re.fullmatch(r'/held-manifest/([a-z0-9-]{1,80})/(manifest\.json|state|release)',
+                             urlsplit(self.path).path)
+        if not match:
+            return super().do_GET()
+        token, operation = match.groups()
+        with self.server.hold_lock:
+            hold = self.server.holds.setdefault(token, {'event': threading.Event(),
+                'requests': 0, 'closed': 0, 'released': False, 'expired': False})
+            if operation == 'release':
+                hold['released'] = True
+                hold['event'].set()
+            if operation != 'manifest.json':
+                payload = json.dumps({key: value for key, value in hold.items() if key != 'event'}).encode()
+            else:
+                hold['requests'] += 1
+        if operation == 'manifest.json':
+            deadline = time.monotonic() + 10
+            while not hold['event'].wait(0.01):
+                try:
+                    ready, _, _ = select.select([self.connection], [], [], 0)
+                    if ready and not self.connection.recv(1, socket.MSG_PEEK):
+                        with self.server.hold_lock:
+                            hold['closed'] += 1
+                        self.close_connection = True
+                        return
+                except (ConnectionError, OSError):
+                    with self.server.hold_lock:
+                        hold['closed'] += 1
+                    self.close_connection = True
+                    return
+                if time.monotonic() >= deadline:
+                    with self.server.hold_lock:
+                        hold['expired'] = True
+                    self.close_connection = True
+                    return
+            payload = (self.package / 'manifest.json').read_bytes()
+        self.send_response(200)
+        self.send_header('Content-Type', 'application/json')
+        self.send_header('Content-Length', str(len(payload)))
+        self.end_headers()
+        try:
+            self.wfile.write(payload)
+        except (BrokenPipeError, ConnectionResetError):
+            pass
+
+
+def start_harness(args, input_file):
+    server = ThreadingHTTPServer(('127.0.0.1', 0),
+        partial(ManifestHoldHandler, package=args.package, case_file=input_file))
+    server.daemon_threads = True
+    server.holds, server.hold_lock = {}, threading.Lock()
+    thread = threading.Thread(target=server.serve_forever, daemon=True)
+    thread.start()
+    return server, thread, 'http://127.0.0.1:' + str(server.server_port)
+
+
+def stop_harness(server, thread):
+    with server.hold_lock:
+        for hold in server.holds.values():
+            hold['event'].set()
+    server.shutdown()
+    server.server_close()
+    thread.join(timeout=5)
 
 
 def make_cells(capabilities):
@@ -145,11 +226,7 @@ def native_compile(args, cell, negative=False):
 
 async def browser_suite(args, input_file, expected_cells):
     from playwright.async_api import async_playwright
-    server = ThreadingHTTPServer(('127.0.0.1', 0), partial(BASE.HarnessHandler, package=args.package, case_file=input_file))
-    server.daemon_threads = True
-    thread = threading.Thread(target=server.serve_forever, daemon=True)
-    thread.start()
-    origin = 'http://127.0.0.1:' + str(server.server_port)
+    server, thread, origin = start_harness(args, input_file)
     observation = {'requests': [], 'externalRequests': [], 'pageErrors': [], 'console': [], 'workers': []}
     raw_path = args.output / (args.browser + '-raw.json')
     try:
@@ -225,9 +302,7 @@ async def browser_suite(args, input_file, expected_cells):
             finally:
                 await browser.close()
     finally:
-        server.shutdown()
-        server.server_close()
-        thread.join(timeout=5)
+        stop_harness(server, thread)
         BASE.write_json(args.output / (args.browser + '-observation.json'), observation)
 
 
@@ -354,8 +429,13 @@ def main():
         save()
         if not args.skip_node:
             raw_file = args.output / 'node-raw.json'
-            process = BASE.command([args.node, str(ROOT / 'tests/wasm/i51-hash.mjs'), str(args.package),
-                                    str(input_file), str(raw_file)], ROOT, max(120, args.timeout * (len(cells) + 20) + 60))
+            server, thread, origin = start_harness(args, input_file)
+            try:
+                process = BASE.command([args.node, str(ROOT / 'tests/wasm/i51-hash.mjs'), str(args.package),
+                                        str(input_file), str(raw_file), origin], ROOT,
+                                       max(120, args.timeout * (len(cells) + 20) + 60))
+            finally:
+                stop_harness(server, thread)
             BASE.write_json(args.output / 'node-process.json', process)
             require(not process['timedOut'] and process['exitCode'] in (0, 1) and raw_file.is_file(),
                     'Node compatibility gate did not complete: ' + json.dumps(process))

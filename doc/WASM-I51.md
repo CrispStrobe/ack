@@ -69,6 +69,15 @@ independent copies; changing a returned object cannot alter validation or the
 compiler's internal metadata. The manifest describes the canonical package,
 including its source, file hashes and capability catalog.
 
+The exported `compile(request, {baseURL, signal, timeoutMs, onProgress})`
+helper performs one compilation and disposes its client. It snapshots source
+bytes, request fields and defines before initialization yields. Its abort
+signal covers the initial manifest download, and its timeout covers the whole
+operation. Invalid define objects and accessors retain their structured failure
+semantics even if the caller changes the original object during initialization.
+`createCompiler({signal})` also accepts an initialization signal; later compile
+calls use their own signals as described above.
+
 ## Bounded preprocessor defines
 
 Both APIs accept a `defines` record. Each entry becomes one real `-D` driver
@@ -137,12 +146,15 @@ Firefox and WebKit use `--browser firefox` / `--browser webkit` and
 are thin entries to the shared contract and browser harness.
 
 Six targets, four languages, two profile-correct fixtures and O0/O1 require
-96 positive native/hosted byte comparisons per host. Every selected positive
-must compile; two unexpected failures never count as equality. Separate
-controls cover header/blink programs, real defines, malformed/oversized
-requests, structured source errors, cancellation, disposal, recovery and an
-intentionally incorrect native expectation. Source, package, native staging
-and retained artifacts are checked before and after the gate.
+96 positive native/hosted byte comparisons per host. Ten header/blink and eight
+real-define cases bring the required positive total to 114. Every selected
+positive must compile; two unexpected failures never count as equality.
+The 46 API controls cover malformed/oversized requests, structured source
+errors, cancellation, disposal, recovery, snapshots and an intentionally
+incorrect native expectation. Held HTTP responses verify that cancellation
+and deadlines close the initial manifest request before release. Source,
+package, native staging and retained artifacts are checked before and after
+the gate.
 
 The broader matrix still requires 592 comparisons per host for all advertised
 pairs, and executes every advertised i51 fixture in its CPU model. Memory

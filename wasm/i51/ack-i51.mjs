@@ -22,6 +22,24 @@ function invalid(code, message) {
   return Object.assign(new Error(message), {name: 'TypeError', code});
 }
 
+function snapshotRequest(request, captured) {
+  if (!request || typeof request !== 'object' || Array.isArray(request)) return request;
+  const properties = Object.getOwnPropertyDescriptors(request);
+  for (const key of ['platform', 'language', 'filename', 'optimize', 'source', 'defines']) {
+    let value = request[key];
+    captured[key] = value;
+    if (key === 'source' && value instanceof Uint8Array) value = Uint8Array.from(value);
+    if (key === 'defines' && value && typeof value === 'object' && !Array.isArray(value)) {
+      // Preserve descriptors and prototypes: invalid accessors, symbol keys and
+      // object values must still reach canonical validation as invalid values.
+      // structuredClone or property spreading would evaluate define accessors.
+      value = Object.create(Object.getPrototypeOf(value), Object.getOwnPropertyDescriptors(value));
+    }
+    properties[key] = {value, enumerable: true, writable: true, configurable: true};
+  }
+  return Object.create(Object.getPrototypeOf(request), properties);
+}
+
 function encodeBase64(bytes) {
   if (typeof Buffer === 'function') return Buffer.from(bytes).toString('base64');
   let value = '';
@@ -47,12 +65,24 @@ export function parseErrors(log, filename) {
   return errors;
 }
 
-export async function createCompiler({baseURL = new URL('./', import.meta.url), timeoutMs = 30000} = {}) {
+function failedCompilation(error, {platform, language, filename, output, started}) {
+  const log = error?.diagnostics || error?.message || String(error);
+  return {
+    success: false, hex: '', base64: '', filename: output, bytes: 0,
+    errors: parseErrors(log, filename), log, diagnostics: log,
+    stdout: error?.stdout || '', stderr: error?.stderr || '',
+    toolchain: 'ack', platform, language, exitCode: error?.exitCode ?? null,
+    code: error?.code || 'HOST_ERROR', name: error?.name || 'Error',
+    stages: error?.stages || [], elapsedMs: performance.now() - started,
+  };
+}
+
+export async function createCompiler({baseURL = new URL('./', import.meta.url), timeoutMs = 30000, signal} = {}) {
   const base = new URL(baseURL, import.meta.url);
   const compiler = createCanonicalCompiler({baseURL: base, timeoutMs});
   let manifest;
   try {
-    manifest = await getCompilerManifest({baseURL: base, timeoutMs});
+    manifest = await getCompilerManifest({baseURL: base, timeoutMs, signal});
   } catch (error) {
     compiler.dispose();
     throw error;
@@ -136,15 +166,7 @@ export async function createCompiler({baseURL = new URL('./', import.meta.url), 
       };
     } catch (error) {
       if (LIFECYCLE_ERRORS.has(error?.code) || (callbackError !== undefined && error === callbackError)) throw error;
-      const log = error?.diagnostics || error?.message || String(error);
-      return {
-        success: false, hex: '', base64: '', filename: output, bytes: 0,
-        errors: parseErrors(log, filename), log, diagnostics: log,
-        stdout: error?.stdout || '', stderr: error?.stderr || '',
-        toolchain: 'ack', platform, language, exitCode: error?.exitCode ?? null,
-        code: error?.code || 'HOST_ERROR', name: error?.name || 'Error',
-        stages: error?.stages || [], elapsedMs: performance.now() - started,
-      };
+      return failedCompilation(error, {platform, language, filename, output, started});
     }
   }
 
@@ -171,7 +193,27 @@ export async function createCompiler({baseURL = new URL('./', import.meta.url), 
 
 /** One-shot convenience with an independent, disposed canonical facade. */
 export async function compile(request, {baseURL, timeoutMs, signal, onProgress} = {}) {
-  const compiler = await createCompiler({baseURL, timeoutMs});
-  try { return await compiler.compile(request, {timeoutMs, signal, onProgress}); }
-  finally { compiler.dispose(); }
+  const started = performance.now();
+  const captured = Object.create(null);
+  let snapshot, snapshotError, snapshotFailed = false;
+  try { snapshot = snapshotRequest(request, captured); }
+  catch (error) { snapshotError = error; snapshotFailed = true; }
+  const deadline = timeoutMs === undefined ? 30000 : timeoutMs;
+  const compiler = await createCompiler({baseURL, timeoutMs: deadline, signal});
+  try {
+    const remaining = deadline - (performance.now() - started);
+    if (remaining <= 0) {
+      throw Object.assign(new Error(`Compilation exceeded ${deadline} ms`),
+        {name: 'TimeoutError', code: 'TIMEOUT'});
+    }
+    if (snapshotFailed) {
+      const platform = captured.platform ?? 'stc12', language = captured.language ?? 'c';
+      const suffix = typeof language === 'string' ? EXTENSIONS[language]?.[0] : undefined;
+      const filename = typeof captured.filename === 'string' ? captured.filename : 'main' + (suffix ?? '.c');
+      const detail = typeof platform === 'string' ? compiler.manifest.capabilities.targetDetails?.[platform] : undefined;
+      const output = filename.slice(0, filename.lastIndexOf('.')) + (detail?.extension ?? '.ihx');
+      return failedCompilation(snapshotError, {platform, language, filename, output, started});
+    }
+    return await compiler.compile(snapshot, {timeoutMs: remaining, signal, onProgress});
+  } finally { compiler.dispose(); }
 }

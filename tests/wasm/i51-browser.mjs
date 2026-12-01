@@ -5,12 +5,12 @@ import {assertImage, qualifyI51} from './i51-contract.mjs';
 
 export async function runI51Browser() {
     const baseURL = location.origin + '/package/';
-    const {createCompiler} = await import(new URL('ack-i51.mjs', baseURL));
+    const {createCompiler, compile: compileOnce} = await import(new URL('ack-i51.mjs', baseURL));
     const input = await (await fetch('/cases.json')).json();
     let ticks = 0;
     const timer = setInterval(() => ticks++, 10);
     try {
-        const report = await qualifyI51(createCompiler, input, baseURL, (progress, item) => {
+        const report = await qualifyI51(createCompiler, compileOnce, input, baseURL, location.origin, (progress, item) => {
             if ((progress.cells.length + progress.controls.length) % 8 === 0 || item.status !== 'passed') {
                 return window.saveI51Progress(progress);
             }
