@@ -59,7 +59,8 @@ const integerExamples = {
     "fortran": [
         "main.f",
         "      PROGRAM INTEGERCORE\n      INTEGER I, S, A(4), P, E\n      INTEGER*2 H\n      DATA A /3,5,7,9/\n      S=0\n      DO 10 I=1,4\n      S=S+A(I)*I\n   10 CONTINUE\n      IF(S.NE.70) STOP 1\n      I=32767\n      I=I+1\n      IF(I.NE.32768) STOP 2\n      H=-12345\n      I=H\n      IF(I.NE.-12345) STOP 3\n      P=3\n      E=5\n      I=P**E\n      IF(I.NE.243) STOP 4\n      E=-2\n      I=P**E\n      IF(I.NE.0) STOP 5\n      P=-1\n      E=-3\n      I=P**E\n      IF(I.NE.-1) STOP 6\n      END\n"
-    ]
+    ],
+    "occam": ["main.ocm", "-- A small UART-free program with observable exit status on 256-byte parts.\nvar num,sum:\nseq\n    num:=65536\n    sum:=0\n    seq i=[0 for 4]\n        sum:=sum+num+i\n    if\n        sum=262150\n            skip\n        true\n            exit(91)\n    num:= -70000\n    if\n        (num / (-10))=7000\n            skip\n        true\n            exit(92)\n    num:=2147483647\n    if\n        (num-65536)=2147418111\n            exit(0)\n        true\n            exit(93)\n"]
 };
 let active = null;
 let artifactURL = null;

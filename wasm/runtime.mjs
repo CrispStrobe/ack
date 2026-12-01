@@ -65,7 +65,7 @@ export function compilerCapabilities(manifest) {
           typeof detail.languageProfiles !== 'object' || Array.isArray(detail.languageProfiles) ||
           Object.entries(detail.languageProfiles).some(([language, profile]) =>
             !detail.languages.includes(language) ||
-            !(profile === 'console' || (['c', 'pascal', 'modula2', 'basic', 'fortran'].includes(language) && profile === 'integer') ||
+            !(profile === 'console' || (['c', 'pascal', 'modula2', 'basic', 'fortran', 'occam'].includes(language) && profile === 'integer') ||
               (language === 'pascal' && profile === 'compact-console'))))) ||
         !Array.isArray(detail.stages) || !detail.stages.length ||
         new Set(detail.stages).size !== detail.stages.length ||

@@ -923,6 +923,11 @@ val_expr(struct expr** e;)
             case 'L': /* no fil/lin */
                 Lflag++;
                 break;
+            case 'F': /* number of runtime file channels in this target profile */
+                file_count=txt2int(&text);
+                if (*text || file_count < 3 || file_count > 20)
+                    fatal("-F needs a file channel count from 3 to 20");
+                break;
             case 'R': /* installation prefix for emitted file names only */
                 if (!*text) fatal("-R needs an installation directory");
                 file_prefix=text;

@@ -195,7 +195,8 @@
         "pascal",
         "modula2",
         "basic",
-        "fortran"
+        "fortran",
+        "occam"
       ],
       "extension": ".ihx",
       "optimization": [
@@ -205,13 +206,13 @@
       "maxArtifactBytes": 16777216,
       "runner": null,
       "unsupportedLanguages": {
-        "occam": "The coroutine and OS/monitor adapter is qualified on the four Linux targets and full EM22/EM44 interpreters; this platform adapter has not been restored and checked.",
         "algol68": "The historical Algol 68S implementation supplies 2/4 and 4/4 compiler/runtime models. Its planned 2/2 pointer model is not implemented; reusing either existing model would violate this target ABI."
       },
       "languageProfiles": {
-        "fortran": "integer"
+        "fortran": "integer",
+        "occam": "integer"
       },
-      "note": "Fortran uses self-checking integer examples without console output. Its full formatted-I/O runtime is outside the measured memory profile."
+      "note": "Fortran uses self-checking integer examples without console output. Its full formatted-I/O runtime is outside the measured memory profile. Occam uses a measured three-console-channel profile with checked integer/array examples and real CPU exit-status controls. Disk OPEN reports ENODEV and NOW explicitly fails; coroutine and console capacity are recorded separately."
     },
     "minix68k": {
       "label": "MINIX m68k",
@@ -241,6 +242,7 @@
         "modula2",
         "basic",
         "fortran",
+        "occam",
         "algol68"
       ],
       "extension": ".exe",
@@ -250,10 +252,7 @@
       ],
       "maxArtifactBytes": 16777216,
       "runner": null,
-      "unsupportedLanguages": {
-        "occam": "The coroutine and OS/monitor adapter is qualified on the four Linux targets and full EM22/EM44 interpreters; this platform adapter has not been restored and checked."
-      },
-      "note": "Algol 68 has compile/link and native/hosted byte-comparison scope; target-OS execution is not qualified."
+      "note": "Occam has actual DOS/DPMI handle, file and raw/cooked console services, qualified at O0/O1 in DOSBox-X with CWSDPMI. Algol 68 has compile/link and native/hosted byte-comparison scope; its target-OS execution is not qualified."
     },
     "msdos86": {
       "label": "DOS 8086",
@@ -262,7 +261,8 @@
         "pascal",
         "modula2",
         "basic",
-        "fortran"
+        "fortran",
+        "occam"
       ],
       "extension": ".com",
       "optimization": [
@@ -272,9 +272,9 @@
       "maxArtifactBytes": 16777216,
       "runner": null,
       "unsupportedLanguages": {
-        "occam": "The coroutine and OS/monitor adapter is qualified on the four Linux targets and full EM22/EM44 interpreters; this platform adapter has not been restored and checked.",
         "algol68": "The historical Algol 68S implementation supplies 2/4 and 4/4 compiler/runtime models. Its planned 2/2 pointer model is not implemented; reusing either existing model would violate this target ABI."
-      }
+      },
+      "note": "Occam has actual DOS handle, file and raw/cooked console services, qualified at O0/O1 in DOSBox-X. Physical DOS hardware remains a separate scope."
     },
     "osx386": {
       "label": "Mac OS X i386",
@@ -323,7 +323,8 @@
         "pascal",
         "modula2",
         "basic",
-        "fortran"
+        "fortran",
+        "occam"
       ],
       "extension": ".img",
       "optimization": [
@@ -333,9 +334,9 @@
       "maxArtifactBytes": 16777216,
       "runner": null,
       "unsupportedLanguages": {
-        "occam": "The coroutine and OS/monitor adapter is qualified on the four Linux targets and full EM22/EM44 interpreters; this platform adapter has not been restored and checked.",
         "algol68": "The historical Algol 68S implementation supplies 2/4 and 4/4 compiler/runtime models. Its planned 2/2 pointer model is not implemented; reusing either existing model would violate this target ABI."
-      }
+      },
+      "note": "Occam uses real BIOS keyboard polling/input and console output. The boot emulator qualifies process channels and console behavior; file OPEN fails and NOW explicitly reports an unavailable clock."
     },
     "pdpv7": {
       "label": "Unix V7 PDP-11",
@@ -344,7 +345,8 @@
         "pascal",
         "modula2",
         "basic",
-        "fortran"
+        "fortran",
+        "occam"
       ],
       "extension": ".out",
       "optimization": [
@@ -354,9 +356,9 @@
       "maxArtifactBytes": 16777216,
       "runner": null,
       "unsupportedLanguages": {
-        "occam": "The coroutine and OS/monitor adapter is qualified on the four Linux targets and full EM22/EM44 interpreters; this platform adapter has not been restored and checked.",
         "algol68": "The historical Algol 68S implementation supplies 2/4 and 4/4 compiler/runtime models. Its planned 2/2 pointer model is not implemented; reusing either existing model would violate this target ABI."
-      }
+      },
+      "note": "Occam supports process channels, output and seekable regular-file input. Console, device and pipe input are rejected before blocking the scheduler. Complete target links and host ABI controls are qualified; V7 CPU/OS execution is not."
     },
     "rpi": {
       "label": "Raspberry Pi VideoCore IV GPU",
@@ -375,7 +377,7 @@
       ],
       "maxArtifactBytes": 16777216,
       "runner": null,
-      "note": "VideoCore IV GPU image. C, Pascal, Modula-2, BASIC, Fortran and Occam compile and link. Occam uses real polling UART routines; host byte-trace and scalar helper checks do not establish physical GPU execution.",
+      "note": "VideoCore IV GPU image. C, Pascal, Modula-2, BASIC, Fortran and Occam compile and link. Occam uses real polling UART routines and explicitly rejects NOW because no advancing clock is provided. Host byte-trace and scalar helper checks do not establish physical GPU execution.",
       "unsupportedLanguages": {
         "algol68": "This platform uses 4-byte C doubles; the restored Algol runtime requires an 8-byte REAL ABI."
       }
@@ -387,7 +389,8 @@
         "pascal",
         "modula2",
         "basic",
-        "fortran"
+        "fortran",
+        "occam"
       ],
       "extension": ".ihx",
       "optimization": [
@@ -397,13 +400,13 @@
       "maxArtifactBytes": 16777216,
       "runner": null,
       "unsupportedLanguages": {
-        "occam": "The coroutine and OS/monitor adapter is qualified on the four Linux targets and full EM22/EM44 interpreters; this platform adapter has not been restored and checked.",
         "algol68": "The historical Algol 68S implementation supplies 2/4 and 4/4 compiler/runtime models. Its planned 2/2 pointer model is not implemented; reusing either existing model would violate this target ABI."
       },
       "languageProfiles": {
-        "fortran": "integer"
+        "fortran": "integer",
+        "occam": "integer"
       },
-      "note": "Fortran uses self-checking integer examples without console output. Its full formatted-I/O runtime is outside the measured memory profile."
+      "note": "Fortran uses self-checking integer examples without console output. Its full formatted-I/O runtime is outside the measured memory profile. Occam uses a measured three-console-channel profile with checked integer/array examples and real CPU exit-status controls. Disk OPEN reports ENODEV and NOW explicitly fails; coroutine and console capacity are recorded separately."
     },
     "stc15": {
       "label": "STC15 8051",
@@ -412,7 +415,8 @@
         "pascal",
         "modula2",
         "basic",
-        "fortran"
+        "fortran",
+        "occam"
       ],
       "extension": ".ihx",
       "optimization": [
@@ -422,13 +426,13 @@
       "maxArtifactBytes": 16777216,
       "runner": null,
       "unsupportedLanguages": {
-        "occam": "The coroutine and OS/monitor adapter is qualified on the four Linux targets and full EM22/EM44 interpreters; this platform adapter has not been restored and checked.",
         "algol68": "The historical Algol 68S implementation supplies 2/4 and 4/4 compiler/runtime models. Its planned 2/2 pointer model is not implemented; reusing either existing model would violate this target ABI."
       },
       "languageProfiles": {
-        "fortran": "integer"
+        "fortran": "integer",
+        "occam": "integer"
       },
-      "note": "Fortran uses self-checking integer examples without console output. Its full formatted-I/O runtime is outside the measured memory profile."
+      "note": "Fortran uses self-checking integer examples without console output. Its full formatted-I/O runtime is outside the measured memory profile. Occam uses a measured three-console-channel profile with checked integer/array examples and real CPU exit-status controls. Disk OPEN reports ENODEV and NOW explicitly fails; coroutine and console capacity are recorded separately."
     },
     "stc15w": {
       "label": "STC15W408AS 8051",
@@ -437,7 +441,8 @@
         "pascal",
         "modula2",
         "basic",
-        "fortran"
+        "fortran",
+        "occam"
       ],
       "extension": ".ihx",
       "optimization": [
@@ -451,16 +456,16 @@
         "pascal": "integer",
         "modula2": "integer",
         "basic": "integer",
-        "fortran": "integer"
+        "fortran": "integer",
+        "occam": "integer"
       },
       "limitations": [
         "Qualification uses self-checking integer, array and control-flow fixtures without ordinary console output.",
         "CPU-emulated positive and negative controls are recorded separately; physical boards are not qualified.",
         "Formatted I/O, larger stacks, floating point and arbitrary programs may exceed code or RAM limits."
       ],
-      "note": "8,185-byte image limit. All five language examples use checked integer calculations without console output. Code and RAM limits still apply; general formatted I/O is outside this profile.",
+      "note": "8,185-byte image limit. All five language examples use checked integer calculations without console output. Code and RAM limits still apply; general formatted I/O is outside this profile. Occam uses a measured three-console-channel profile with checked integer/array examples and real CPU exit-status controls. Disk OPEN reports ENODEV and NOW explicitly fails; coroutine and console capacity are recorded separately.",
       "unsupportedLanguages": {
-        "occam": "The coroutine and OS/monitor adapter is qualified on the four Linux targets and full EM22/EM44 interpreters; this platform adapter has not been restored and checked.",
         "algol68": "The historical Algol 68S implementation supplies 2/4 and 4/4 compiler/runtime models. Its planned 2/2 pointer model is not implemented; reusing either existing model would violate this target ABI."
       }
     },
@@ -471,7 +476,8 @@
         "pascal",
         "modula2",
         "basic",
-        "fortran"
+        "fortran",
+        "occam"
       ],
       "extension": ".ihx",
       "optimization": [
@@ -485,16 +491,16 @@
         "pascal": "integer",
         "modula2": "integer",
         "basic": "integer",
-        "fortran": "integer"
+        "fortran": "integer",
+        "occam": "integer"
       },
       "limitations": [
         "Qualification uses self-checking integer, array and control-flow fixtures without ordinary console output.",
         "CPU-emulated positive and negative controls are recorded separately; physical boards are not qualified.",
         "Formatted I/O, larger stacks, floating point and arbitrary programs may exceed code or RAM limits."
       ],
-      "note": "8,192-byte image limit. All five language examples use checked integer calculations without console output. Code and RAM limits still apply; general formatted I/O is outside this profile.",
+      "note": "8,192-byte image limit. All five language examples use checked integer calculations without console output. Code and RAM limits still apply; general formatted I/O is outside this profile. Occam uses a measured three-console-channel profile with checked integer/array examples and real CPU exit-status controls. Disk OPEN reports ENODEV and NOW explicitly fails; coroutine and console capacity are recorded separately.",
       "unsupportedLanguages": {
-        "occam": "The coroutine and OS/monitor adapter is qualified on the four Linux targets and full EM22/EM44 interpreters; this platform adapter has not been restored and checked.",
         "algol68": "The historical Algol 68S implementation supplies 2/4 and 4/4 compiler/runtime models. Its planned 2/2 pointer model is not implemented; reusing either existing model would violate this target ABI."
       }
     },
@@ -505,7 +511,8 @@
         "pascal",
         "modula2",
         "basic",
-        "fortran"
+        "fortran",
+        "occam"
       ],
       "extension": ".bin",
       "optimization": [
@@ -515,13 +522,12 @@
       "maxArtifactBytes": 16777216,
       "runner": null,
       "unsupportedLanguages": {
-        "occam": "The coroutine and OS/monitor adapter is qualified on the four Linux targets and full EM22/EM44 interpreters; this platform adapter has not been restored and checked.",
         "algol68": "The historical Algol 68S implementation supplies 2/4 and 4/4 compiler/runtime models. Its planned 2/2 pointer model is not implemented; reusing either existing model would violate this target ABI."
       },
       "languageProfiles": {
         "fortran": "integer"
       },
-      "note": "Fortran uses self-checking integer examples without console output. Its full formatted-I/O runtime is outside the measured memory profile."
+      "note": "Occam samples the actual port-0 input latch: every read returns its current value, with no empty/EOF indication. Terminal-mode and NOW requests explicitly fail. Fortran uses checked integer examples without formatted I/O."
     }
   }
 }

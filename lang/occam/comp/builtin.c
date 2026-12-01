@@ -33,11 +33,11 @@ void init_builtins(void)
 
 	sym_down();	/* Add level of symbols above all others */
 
-	/* CHAN file[20], input=file[0], output=file[1], error=file[2]: */
+	/* Target profile file array, input=file[0], output=file[1], error=file[2]. */
 
 	info.vc.st.builtin=file;
 	info.vc.offset=0;
-	insert(file, T_CHAN|T_ARR|T_BUILTIN, 20, &info);
+	insert(file, T_CHAN|T_ARR|T_BUILTIN, file_count, &info);
 
 	info.vc.st.builtin=file;
 	info.vc.offset=0;

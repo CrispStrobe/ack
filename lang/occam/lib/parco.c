@@ -123,7 +123,11 @@ void * alloc(unsigned size)
 
 	if ((mem=malloc(size))==nil) {
 		write(2, "Heap error\n", 11);
+#ifdef __i51
+		_exit(75);
+#else
 		abort();
+#endif
 	}
 	return mem;
 }

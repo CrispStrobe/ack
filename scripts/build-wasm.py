@@ -313,6 +313,8 @@ def native_build(source, jobs, targets):
                "+compiler", "plat/cpm/emu/+emu", "util/emvm/+emvm"]
     if "z80bench" in targets:
         command.append("plat/z80bench/emu/+emu")
+    if "pc86" in targets:
+        command.append("plat/pc86/emu/+emu")
     algol_targets = [name for name, details in targets.items() if "algol68" in details["languages"]]
     if algol_targets:
         command.extend(["lang/a68s/+all", *["lang/a68s/+all_" + name for name in algol_targets]])

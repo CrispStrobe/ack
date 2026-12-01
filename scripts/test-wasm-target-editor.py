@@ -24,7 +24,7 @@ STARTERS = {'c': 'hello', 'pascal': 'pascal-hello',
             'modula2': 'modula2-hello', 'basic': 'basic-hello', 'fortran': 'fortran-hello',
             'occam': 'occam-hello', 'algol68': 'algol68-hello'}
 PROFILE_STARTERS = {(language, 'integer'): language + '-integer-' + ('core' if language == 'fortran' else 'arithmetic')
-                    for language in ('c', 'pascal', 'modula2', 'basic', 'fortran')}
+                    for language in ('c', 'pascal', 'modula2', 'basic', 'fortran', 'occam')}
 
 
 def require(condition, message):

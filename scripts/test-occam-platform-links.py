@@ -15,6 +15,7 @@ import subprocess
 
 ROOT = Path(__file__).resolve().parents[1]
 ADAPTERS = {"osx386": "darwin.c", "osxppc": "darwin.c", "minix68k": "em.c",
+            "pdpv7": "adapters/pdpv7.c",
             "rpi": "adapters/rpi.c", "msdos86": "adapters/dos.c",
             "msdos386": "adapters/dos.c"}
 FIXTURES = ["tests/occam/" + name + ".ocm" for name in

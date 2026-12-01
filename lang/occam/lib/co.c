@@ -114,5 +114,9 @@ void coend(void)
 static void RESUMERR(void)
 {
 	write(2, "RESUMERR\n", 9);
+#ifdef __i51
+	_exit(74);
+#else
 	abort();
+#endif
 }

@@ -91,5 +91,9 @@ void parend(void)
 static void DEADLOCK(void)
 {
 	write(2, "DEADLOCK\n", 9);
+#ifdef __i51
+	_exit(73);
+#else
 	abort();
+#endif
 }

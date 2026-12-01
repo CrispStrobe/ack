@@ -1,10 +1,13 @@
 /* $Id$ */
 /*	ocrt.c - Occam runtime support */
 #include <stdlib.h>
+#include <stddef.h>
 #include "ocm_chan.h"
 
 typedef char channel_layout_check[
     sizeof(chan) == sizeof(int) + sizeof(long) ? 1 : -1];
+typedef char channel_value_offset_check[
+    offsetof(chan, c.val) == sizeof(int) ? 1 : -1];
 
 int chandes[]= { 0, 0, sizeof(int)+sizeof(long) };
 int worddes[]= { 0, 0, sizeof(long) };
@@ -34,15 +37,15 @@ void catch(int sig, char *file, int line)
 	abort();
 }
 
-chan file[20];
-FILE *unix_file[20];
+chan file[OCM_FILE_COUNT];
+FILE *unix_file[OCM_FILE_COUNT];
 
 void initfile(void)
 {
 	int i;
 	chan *c=file;
 
-	for (i=0; i<20; i++) {
+	for (i=0; i<OCM_FILE_COUNT; i++) {
 		c->type=C_T_FILE;
 		c->f.flgs=0;
 		(c++)->f.index=i;

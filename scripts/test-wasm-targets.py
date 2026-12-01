@@ -84,6 +84,13 @@ def fixtures():
             'source': {'path': path.relative_to(ROOT).as_posix(), 'sha256': sha256(path)},
             'scope': 'Restored Occam frontend and target-specific coroutine runtime; channels fixture '
                      'checks arithmetic, nested PAR, replicated ALT and byte/word channel transfers.'})
+    for name, source in (('arithmetic', 'integers.ocm'), ('arrays', 'arrays.ocm')):
+        path = ROOT / 'tests/occam-i51' / source
+        result.append({'id': 'occam-integer-' + name, 'language': 'occam', 'profile': 'integer',
+            'files': {'main.ocm': path.read_text()}, 'entrypoints': ['main.ocm'], 'expectedOutput': '',
+            'source': {'path': path.relative_to(ROOT).as_posix(), 'sha256': sha256(path)},
+            'scope': 'Checked integer/array program in the measured three-console-channel i51 profile; '
+                     'exact CPU exit status and deliberate failing expectations are qualified separately.'})
     for name, entrypoint, expected in (
             ('hello', 'main.8', 'ACK Algol 68\n'),
             ('runtime', 'main.a68', 'Algol 68 runtime: 18 checks, 0 failures\n')):
@@ -131,7 +138,7 @@ def validate_capabilities(capabilities):
         profiles = detail.get('languageProfiles', {})
         require(isinstance(profiles, dict) and set(profiles) <= set(languages), target + ': invalid profiles')
         for language, profile in profiles.items():
-            require(profile == 'console' or (language in ('c', 'pascal', 'modula2', 'basic', 'fortran') and profile == 'integer'),
+            require(profile == 'console' or (language in ('c', 'pascal', 'modula2', 'basic', 'fortran', 'occam') and profile == 'integer'),
                     target + ': no maintained fixtures for language profile')
     require(observed_languages == set(global_languages),
             'package language catalog must equal the union of advertised target languages')
@@ -156,6 +163,19 @@ def runner_catalog(args, targets):
         require(args.emu.is_file() and os.access(args.emu, os.X_OK), 'required native CP/M runner missing')
         catalog['cpm'] = {'status': 'available', 'kind': '8080-cpm', 'command': [str(args.emu)],
                           'sha256': sha256(args.emu), 'normalizeCRLF': True}
+    if args.pc86_emu and 'pc86' in catalog:
+        require(args.pc86_emu.is_file() and os.access(args.pc86_emu, os.X_OK), 'requested pc86 BIOS runner missing')
+        catalog['pc86'] = {'status': 'available', 'kind': 'pc86-bios',
+            'command': [str(args.pc86_emu)], 'sha256': sha256(args.pc86_emu),
+            'normalizeCRLF': False, 'normalizeLFCR': True, 'pc86BootLoop': True,
+            'guestExitStatusUnavailable': True,
+            'adapterSha256': sha256(ROOT / 'scripts/test-occam-bare-platforms.py')}
+    if args.z80_emu and 'z80bench' in catalog:
+        require(args.z80_emu.is_file() and os.access(args.z80_emu, os.X_OK), 'requested z80bench CPU runner missing')
+        catalog['z80bench'] = {'status': 'available', 'kind': '8080-z80bench',
+            'command': [str(args.z80_emu), '-i', '0', '-n', '100000000'],
+            'sha256': sha256(args.z80_emu), 'normalizeCRLF': False,
+            'guestExitStatusUnavailable': True}
     for target, name in [('linux386', 'qemu-i386'), ('linux68k', 'qemu-m68k'),
                          ('linuxmips', 'qemu-mipsel'), ('linuxppc', 'qemu-ppc')]:
         if target not in catalog:
@@ -191,12 +211,15 @@ def runner_catalog(args, targets):
             'normalizeCRLF': False}
     if args.i51_emu:
         require(args.i51_emu.is_file() and os.access(args.i51_emu, os.X_OK), 'requested i51 runner missing')
-        for target, part in (('stc12', 0), ('stc15', 1), ('stc89', 2), ('stc15w', 3)):
+        for target, part in (('mcs51', 2), ('stc12', 0), ('stc15', 1), ('stc89', 2), ('stc15w', 3)):
             if target in catalog:
                 catalog[target] = {'status': 'available', 'kind': 'emu8051-stc',
                     'command': [str(args.i51_emu), '-p', str(part), '-n', '100000000'],
                     'sha256': sha256(args.i51_emu), 'normalizeCRLF': False,
-                    'profile': 'integer', 'exitStatusByte': True}
+                    'exitStatusByte': True,
+                    'cpuModel': '8052-compatible core' if target == 'mcs51' else target}
+                if target != 'mcs51':
+                    catalog[target]['profile'] = 'integer'
     return catalog
 
 
@@ -207,20 +230,46 @@ def execute_artifact(artifact, fixture, runner, args):
         return {'status': 'not-run', 'reason': runner['reason']}
     if runner.get('profile') and fixture['profile'] != runner['profile']:
         return {'status': 'not-run', 'reason': 'This CPU gate qualifies the integer profile; console/runtime suites are separate.'}
+    if (runner.get('guestExitStatusUnavailable') and fixture['expectedOutput'] == ''
+            and fixture['id'] not in ('fortran-integer-core', 'fortran-integer-arrays')):
+        return {'status': 'not-run', 'reason': 'This bare-metal runner has no guest exit status; '
+                'the no-output fixture lacks an independently checked failure diagnostic.'}
     artifact.chmod(artifact.stat().st_mode | 0o100)
     command = [*runner['command'], str(artifact)]
     diagnostic_log = artifact.parent / runner['diagnosticLog'] if runner.get('diagnosticLog') else None
     if diagnostic_log:
         diagnostic_log.unlink(missing_ok=True)
     try:
-        result = BASE.command(command, artifact.parent, args.timeout)
+        if runner.get('pc86BootLoop'):
+            spec = importlib.util.spec_from_file_location('ack_pc86_probe', ROOT / 'scripts/test-occam-bare-platforms.py')
+            probe = importlib.util.module_from_spec(spec)
+            spec.loader.exec_module(probe)
+            observation = probe.run_pc(command, artifact.parent, os.environ, b'', timeout=args.timeout)
+            result = {'command': command, 'timeoutSeconds': args.timeout,
+                'exitCode': observation['exitCode'], 'timedOut': observation['timedOut'],
+                'stdout': bytes.fromhex(observation['stdoutHex']).decode('utf-8', 'replace'),
+                'stderr': bytes.fromhex(observation['stderrHex']).decode('utf-8', 'replace'),
+                'guestStdout': bytes.fromhex(observation['bodyHex'] or '').decode('utf-8', 'replace'),
+                'bootObservation': observation,
+                'expectedTermination': 'observed boot terminal loop; host emulator then terminated'}
+            normal_termination = (observation['reachedBootTerminalLoop']
+                                  and observation['bodyHex'] is not None
+                                  and observation['inputFlagsBefore'] == observation['inputFlagsAfter'])
+        else:
+            result = BASE.command(command, artifact.parent, args.timeout)
+            normal_termination = result['exitCode'] == 0
     except OSError as error:
         return {'status': 'failed', 'command': command, 'error': str(error), 'runner': runner['kind']}
     expected = fixture['expectedOutput'] + ('\0' if runner.get('exitStatusByte') else '')
-    result.update(expectedOutput=expected, expectedExitCode=0, runner=runner['kind'])
-    actual = result['stdout'].replace('\r\n', '\n') if runner['normalizeCRLF'] else result['stdout']
+    result.update(expectedOutput=expected, expectedExitCode=None if runner.get('pc86BootLoop') else 0,
+                  runner=runner['kind'], guestExitStatusAvailable=not runner.get('guestExitStatusUnavailable', False))
+    actual = result.get('guestStdout', result['stdout'])
+    if runner['normalizeCRLF']:
+        actual = actual.replace('\r\n', '\n')
+    if runner.get('normalizeLFCR'):
+        actual = actual.replace('\n\r', '\n')
     result['normalizedOutput'] = actual
-    result['status'] = 'passed' if (not result['timedOut'] and result['exitCode'] == 0
+    result['status'] = 'passed' if (not result['timedOut'] and normal_termination
         and actual == expected and result['stderr'] == '') else 'failed'
     if diagnostic_log:
         if diagnostic_log.is_file():
@@ -404,10 +453,12 @@ def main():
     parser.add_argument('--package', type=Path, default=ROOT / '.obj/wasm/package')
     parser.add_argument('--native-ack', type=Path, default=ROOT / '.obj/wasm/native/staging/bin/ack')
     parser.add_argument('--emu', type=Path, default=ROOT / '.obj/wasm/native/plat/cpm/emu/+emu/emu')
+    parser.add_argument('--pc86-emu', type=Path, help='require pc86 BIOS execution and exact boot terminal-loop observation')
+    parser.add_argument('--z80-emu', type=Path, help='require z80bench CPU execution with its real port-latch contract')
     parser.add_argument('--emvm', type=Path, help='also require execution of em22/emvm with this native EM runner')
     parser.add_argument('--em-int', type=Path, help='require em22/em24/em44 execution with the full checked EM interpreter')
     parser.add_argument('--emvm-host', type=Path, help='execute emvm including Occam with the compact host and real I/O')
-    parser.add_argument('--i51-emu', type=Path, help='also require integer-profile execution on four STC parts')
+    parser.add_argument('--i51-emu', type=Path, help='require mcs51 and constrained integer-profile execution on four STC parts')
     parser.add_argument('--output', type=Path, default=ROOT / '.obj/wasm/targets-check')
     parser.add_argument('--targets', nargs='+', help='explicitly scoped subset; default checks every advertised target')
     parser.add_argument('--node', default='node')
@@ -420,7 +471,7 @@ def main():
         parser.error('--skip-node requires a selected browser host')
     if not math.isfinite(args.timeout) or not 0 < args.timeout <= 300:
         parser.error('--timeout must be finite and between 0 and 300 seconds')
-    for attribute in ('package', 'native_ack', 'emu', 'output', 'emvm', 'em_int', 'emvm_host', 'i51_emu', 'executable'):
+    for attribute in ('package', 'native_ack', 'emu', 'output', 'emvm', 'em_int', 'emvm_host', 'i51_emu', 'executable', 'pc86_emu', 'z80_emu'):
         if getattr(args, attribute) is not None:
             setattr(args, attribute, getattr(args, attribute).resolve())
     if not args.native_ack.is_file() or not os.access(args.native_ack, os.X_OK):

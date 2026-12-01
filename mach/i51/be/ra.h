@@ -494,7 +494,8 @@ static void pool_plan(struct proc* f)
 		/* coroutine switches (Modula-2's SYSTEM) resume another chain of
 		 * procedures: like a non-local goto */
 		if (p->em_opcode == op_cal && (!strcmp(p->em_pnam, "topsave")
-		    || !strcmp(p->em_pnam, "topload")))
+		    || !strcmp(p->em_pnam, "topload") || !strcmp(p->em_pnam, "top_save")
+		    || !strcmp(p->em_pnam, "top_load")))
 			gto = 1;
 		switch (p->em_opcode)
 		{
@@ -1871,16 +1872,12 @@ static int ra_mnem(struct e_instr* p)
 				ra_skip_asp = 1;
 				return 1;
 			}
-			/* the arguments: as many items as the asp after the call drops */
-			k = nv;
-			if (ra_next && ra_next->em_opcode == op_asp && ra_next->em_argtype == cst_ptyp
-			    && ra_next->em_cst >= 0 && !(ra_next->em_cst & 1)
-			    && ra_next->em_cst / 2 < nv)
-				k = (int)(ra_next->em_cst / 2);
-			saved = keep_below(k, 0);
-			flush_n(nv); /* the arguments; the items kept are out of the model */
+			/* ASP describes cleanup, not the callee's argument count. Occam
+			 * retains a channel argument between consecutive I/O calls. Every
+			 * live EM stack item must be visible to an ordinary callee; only
+			 * the explicitly analysed register-argument ABI above is different. */
+			flush_n(nv);
 			emitf("\tlcall _%s\n", p->em_pnam);
-			restore_below(saved, 0);
 			ra_after_call = 1; /* the arguments are all in memory */
 			return 1;
 		}
@@ -2015,7 +2012,8 @@ static int light_ok(struct proc* f, arith* args)
 			case op_lpb: case op_dch: case op_rtt:
 				return 0;
 			case op_cal:
-				if (!strcmp(p->em_pnam, "topsave") || !strcmp(p->em_pnam, "topload"))
+				if (!strcmp(p->em_pnam, "topsave") || !strcmp(p->em_pnam, "topload")
+				    || !strcmp(p->em_pnam, "top_save") || !strcmp(p->em_pnam, "top_load"))
 					return 0;
 				break;
 			case op_ret:
@@ -2075,6 +2073,7 @@ static int bare_ok(struct proc* f)
 				return 0;
 			case op_cal:
 				if (!strcmp(p->em_pnam, "topsave") || !strcmp(p->em_pnam, "topload")
+				    || !strcmp(p->em_pnam, "top_save") || !strcmp(p->em_pnam, "top_load")
 				    || !strcmp(p->em_pnam, "setjmp") || !strcmp(p->em_pnam, "_setjmp"))
 					return 0;
 				break;

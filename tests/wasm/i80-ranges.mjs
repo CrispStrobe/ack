@@ -16,12 +16,18 @@ const values = [-32768, -3, -2, 0, 2, 3, 32767];
 function require(condition, message) { if (!condition) throw new Error(message); }
 
 function source(value) {
+  // The historical Pascal frontend warns about the asymmetric minimum in a
+  // constant expression. Produce that machine boundary through a parameter
+  // instead, keeping frontend diagnostics and the actual range oracle strict.
+  const expression = value === -32768 ? 'minimum(-32767)' : String(value);
+  const helper = value === -32768
+    ? 'function minimum(value: integer): integer;\nbegin minimum := value - 1 end;\n' : '';
   return `program ranges(output);
 type small = -2..2;
 procedure choose(value: integer);
 var selected: small;
 begin selected := value; writeln('RESULT ',selected:1) end;
-begin choose(${value}) end.
+${helper}begin choose(${expression}) end.
 `;
 }
 

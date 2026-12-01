@@ -18,6 +18,8 @@ var ARCH=i51
 var PLATFORM=stc89
 # Pascal file buffers match PC_BUFLEN in include/ack/plat.h.
 var PC_PLAT_F=-B8
+# UART-only Occam profile: three channels; no runtime source metadata.
+var OCM_PLAT_F=-L -F3
 var PLATFORMDIR={EM}/share/ack/{PLATFORM}
 var CPP_F=-D__unix -D__stc89
 # Code at 0; EM data in the 256 bytes of on-chip xdata from 0x0002.

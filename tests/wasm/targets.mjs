@@ -69,7 +69,7 @@ control(() => {
     assert(caps.targetDetails.linux386.languages.includes('fortran'));
     assert(!caps.targetDetails.cpm.languages.includes('fortran'));
 });
-for (const language of ['pascal', 'modula2', 'basic', 'fortran']) {
+for (const language of ['pascal', 'modula2', 'basic', 'fortran', 'occam']) {
     control(() => {
         const restored = structuredClone(manifest);
         if (!restored.capabilities.languages.includes(language)) restored.capabilities.languages.push(language);

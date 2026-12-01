@@ -8,6 +8,7 @@
 
 extern void _sys_rawwrite(unsigned char b);
 extern unsigned char _sys_rawread(void);
+extern int _sys_validfd(int fd);
 
 extern void _sys_write_tty(char c);
 

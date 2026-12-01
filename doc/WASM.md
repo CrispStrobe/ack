@@ -4,9 +4,9 @@
 
 Run the existing ACK compiler inside an application or browser through a
 JavaScript API and dedicated compiler worker. The current candidate packages
-**138 language/platform pairs** on all 23 maintained platforms. C, Pascal,
+**148 language/platform pairs** on all 23 maintained platforms. C, Pascal,
 Modula-2, ACK BASIC and Fortran cover every target with documented profiles;
-Occam has 13 real runtime routes; Algol 68S has ten routes using distinct 2/4
+Occam has 23 runtime routes with explicit profiles; Algol 68S has ten routes using distinct 2/4
 and 4/4 compiler models. The [completion report](WASM-COMPLETION-2026-12-01.md)
 records current qualification and remaining work, and the [catalog](../wasm/targets.json)
 records the exact per-target capabilities. Earlier restoration and CP/M
@@ -29,8 +29,10 @@ const result = await compiler.compile({
 compiler.dispose();
 ```
 
-The small STC89/STC15W parts use self-checking integer programs in all five
-languages. Fortran also uses an integer profile on the other 8051 targets and
+The small STC89/STC15W parts use self-checking integer programs in all six
+available languages. Occam uses the same checked integer/array profile on all
+five 8051 destinations, with three console channels and explicit unavailable
+file/clock services. Fortran also uses an integer profile on the other 8051 targets and
 Z80 benchmark machine. The editor's Example action selects the same measured
 fixture. These profiles preserve real code/RAM limits; they do not promise
 arbitrary formatted I/O or floating-point programs fit.

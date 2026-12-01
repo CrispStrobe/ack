@@ -1,11 +1,12 @@
 # Amsterdam Compiler Kit (ACK) — CrispStrobe fork
 
 **Current continuation:** [Completing the WebAssembly language/platform matrix](doc/WASM-COMPLETION-2026-12-01.md)
-packages a candidate **138 language/platform pairs across all 23 maintained
+packages a candidate **148 language/platform pairs across all 23 maintained
 targets**. All seven supplied language families have real compiler routes;
 per-target runtime and constrained integer profiles are explicit. EM24 and both
 Algol data models, compact/full EM Occam, CP/M and VideoCore Occam are included.
-Remaining adapters and the clean combined native/browser gates are in progress.
+Occam now has a measured profile on every target. The clean combined
+native/browser gates are in progress.
 Earlier reports retain their original revision and qualification boundaries.
 
 ACK is a **working, native multi-language cross-compiler toolchain** for retro
@@ -18,10 +19,11 @@ tools, and target runtimes. This repository extends the
 builds and selected target linking, output-checked execution on Linux/i386 and
 Linux/m68k, regression-tested compiler/runtime repairs, and downloadable
 CI-built packages. See the platform inventory and exact qualification levels
-below. The **four-language CP/M WebAssembly compiler** provides a JavaScript
-API and dedicated compiler workers for C, Pascal, Modula-2 and ACK BASIC.
-The current package also runs the emitted CP/M programs in bounded local
-workers and supports an explicit offline editor installation. Start with the
+below. The **multi-target WebAssembly compiler** provides a JavaScript API
+and dedicated workers for the advertised language/target profiles, with CP/M
+as the default. Its separate local application worker runs the emitted CP/M
+programs from all six CP/M languages, and its editor supports explicit offline
+installation. Start with the
 [download and embedding guide](doc/WASM.md), the
 [CP/M runner qualification](doc/WASM-CPM-RUNNER-2026-11-30.md), or the
 [continuation report](doc/WASM-LANGUAGES-2026-11-30.md) for exact source,

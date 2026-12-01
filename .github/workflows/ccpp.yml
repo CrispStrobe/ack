@@ -19,12 +19,12 @@ permissions:
 jobs:
   build-linux:
     if: ${{ github.event_name != 'pull_request' || (github.event.pull_request.head.repo.full_name != github.repository && github.event.action != 'labeled') }}
-    runs-on: ubuntu-latest
-    timeout-minutes: 30
+    runs-on: ubuntu-24.04
+    timeout-minutes: 60
     steps:
     - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
     - name: apt
-      run: sudo apt-get update && sudo apt-get install -y --no-install-recommends bison flex lua5.3 libconfig-dev pkg-config python3-pip gcc-multilib qemu-user sdcc
+      run: sudo apt-get update && sudo apt-get install -y --no-install-recommends bison flex lua5.3 libconfig-dev pkg-config python3-pip gcc-multilib qemu-user sdcc $(python3 scripts/fetch-dos-test-deps.py --apt-dependencies)
     - name: Python build dependencies
       run: python3 -m pip install --target .obj/python-deps libconf==2.0.1 z80==1.2.0 stcgal==1.10
     - name: make
@@ -84,6 +84,10 @@ jobs:
         .obj/emu8051-stc/opcodes.c .obj/emu8051-stc/disasm.c
         .obj/emu8051-stc/stc12.c .obj/emu8051-stc/debug.c
         .obj/emu8051-stc/checkpoint.c -lm
+    - name: Execute all five compact Occam profiles and retained i51 arguments
+      run: >-
+        python3 scripts/test-occam-i51.py --staging .obj/staging
+        --emu8051-run .obj/emu8051-run --output .obj/occam-i51
     - name: Execute compact small-board language runtimes
       run: |
         python3 scripts/test-smallboard-runtime.py --staging .obj/staging --emu8051-run .obj/emu8051-run --output .obj/smallboard-runtime
@@ -135,7 +139,17 @@ jobs:
       run: |
         python3 scripts/test-occam-cpm.py --staging .obj/staging --emulator .obj/plat/cpm/emu/+emu/emu --output .obj/occam-cpm
         python3 scripts/test-occam-rpi-host.py --output .obj/occam-rpi-host
-    - name: Check installed Darwin, Minix, DOS and VideoCore Occam links
+    - name: Execute PC and Z80 Occam and check the constrained V7 contract
+      run: |
+        make plat/pc86/emu/+emu plat/z80bench/emu/+emu
+        python3 scripts/test-occam-bare-platforms.py --staging .obj/staging --pc86-emulator .obj/plat/pc86/emu/+emu/emu --z80bench-emulator .obj/plat/z80bench/emu/+emu/emu --output .obj/occam-bare-platforms
+        python3 scripts/test-occam-pdpv7.py --staging .obj/staging --output .obj/occam-pdpv7
+    - name: Execute both DOS Occam runtimes with verified DOSBox-X and CWSDPMI
+      run: |
+        python3 scripts/fetch-dos-test-deps.py --output .obj/dos-test-deps
+        source .obj/dos-test-deps/env.sh
+        python3 scripts/test-occam-dos.py --staging .obj/staging --dosbox "$ACK_DOSBOX" --flavor dosbox-x --cwsdpmi "$ACK_CWSDPMI" --output .obj/occam-dos
+    - name: Check installed Darwin, Minix, DOS, V7 and VideoCore Occam links
       run: >-
         python3 scripts/test-occam-platform-links.py --staging .obj/staging
         --installed-only --output .obj/occam-platform-links
@@ -178,6 +192,11 @@ jobs:
           .obj/occam-platform-links/
           .obj/occam-cpm/
           .obj/occam-rpi-host/
+          .obj/occam-i51/
+          .obj/occam-bare-platforms/
+          .obj/occam-pdpv7/
+          .obj/occam-dos/
+          .obj/dos-test-deps/provisioning.json
           .obj/em-io-widths/
           .obj/pascal-pointer-widths/
           .obj/em-ass-empty/

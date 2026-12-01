@@ -11,11 +11,12 @@ support claim.
 **Current priority (2026-12-01): WebAssembly hosting for every feasible
 maintained language/platform pair.** Read the [completion continuation](doc/WASM-COMPLETION-2026-12-01.md)
 for current scope and gates. The candidate now includes all 23 maintained
-targets, including EM24, with 138 language/platform pairs and 552 required
+targets, including EM24, with 148 language/platform pairs and 592 required
 native/hosted comparison cells per JavaScript host. It restores both Algol data
 models, compact/full EM Occam, CP/M and VideoCore Occam, and fixes the ABI,
-range/trap, narrow-store and file defects exposed by real execution. DOS and
-remaining monitor-backed Occam routes are still being assessed. Component
+range/trap, narrow-store and file defects exposed by real execution. Occam now
+has an explicit profile on every maintained target, including DOS, PC BIOS,
+Z80, constrained V7 files and all five 8051 destinations. Component
 receipts are preserved separately from the clean combined-package gate.
 [PR #68](https://github.com/CrispStrobe/ack/pull/68) continues PR #63 and reconciles
 current main through `f4f4dde7`, including merged PRs #77 and #78. New PR #79 is
@@ -642,7 +643,7 @@ bounded and cancellable; required CI passes before integration.
   controls; complete applicable native CI before guarded integration.
 
 The [completion report](doc/WASM-COMPLETION-2026-12-01.md) records the current
-138-pair candidate, including all 23 maintained targets and both Algol 2/4 and
+148-pair candidate, including all 23 maintained targets and both Algol 2/4 and
 4/4 models. It extends the historical [restoration report](doc/WASM-RESTORATION-2026-11-30.md)
 without changing the identities or scope of older receipts. Every additional
 adapter needs real platform operations and independent failure controls.

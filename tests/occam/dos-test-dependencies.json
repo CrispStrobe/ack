@@ -1,0 +1,118 @@
+{
+  "schemaVersion": 1,
+  "platform": "Linux x86_64, glibc >= 2.38",
+  "debianPackages": [
+    {
+      "Package": "dosbox-x",
+      "Version": "2025.02.01+dfsg-3",
+      "Filename": "pool/main/d/dosbox-x/dosbox-x_2025.02.01+dfsg-3_amd64.deb",
+      "SHA256": "41daf2db8afbf6bb3f7644eba86a28eab8fccfb8feb4960c969ec9352d8779aa",
+      "Depends": "libasound2t64 (>= 1.0.16), libc6 (>= 2.38), libfluidsynth3 (>= 2.0.5), libfreetype6 (>= 2.2.1), libgcc-s1 (>= 3.0), libgl1, libminizip1t64, libopusfile0 (>= 0.5), libpcap0.8t64 (>= 0.9.8), libphysfs1 (>= 3.0.2), libpng16-16t64 (>= 1.6.46), libsdl2-2.0-0 (>= 2.0.12), libsdl2-net-2.0-0 (>= 2.0.1), libslirp0 (>= 4.1.0), libspeexdsp1 (>= 1.2.1), libstdc++6 (>= 13.1), libx11-6, libxkbfile1 (>= 1:1.1.0), libxrandr2 (>= 2:1.2.0), libzstd1 (>= 1.5.5), zlib1g (>= 1:1.1.4), dosbox-x-data (= 2025.02.01+dfsg-3)",
+      "url": "https://deb.debian.org/debian/pool/main/d/dosbox-x/dosbox-x_2025.02.01+dfsg-3_amd64.deb"
+    },
+    {
+      "Package": "dosbox-x-data",
+      "Version": "2025.02.01+dfsg-3",
+      "Filename": "pool/main/d/dosbox-x/dosbox-x-data_2025.02.01+dfsg-3_all.deb",
+      "SHA256": "4460f456c05774243f675410c136cfd63d3adbfe9a5abd8ce0b37002263cb782",
+      "Depends": null,
+      "url": "https://deb.debian.org/debian/pool/main/d/dosbox-x/dosbox-x-data_2025.02.01+dfsg-3_all.deb"
+    },
+    {
+      "Package": "libfluidsynth3",
+      "Version": "2.4.4+dfsg-1+deb13u3",
+      "Filename": "pool/main/f/fluidsynth/libfluidsynth3_2.4.4+dfsg-1+deb13u3_amd64.deb",
+      "SHA256": "9d5d4b68f02c1301dcbccaeadfe11c8b393b42641674731be0c8f2035e67f5d2",
+      "Depends": "libasound2t64 (>= 1.0.16), libc6 (>= 2.33), libdbus-1-3 (>= 1.10), libgcc-s1 (>= 3.0), libglib2.0-0t64 (>= 2.32.0), libgomp1 (>= 4.9), libinstpatch-1.0-2 (>= 1.1.2), libjack-jackd2-0 (>= 1.9.10+20150825) | libjack-0.125, libpipewire-0.3-0t64 (>= 0.3.1), libpulse0 (>= 0.99.1), libreadline8t64 (>= 6.0), libsdl2-2.0-0 (>= 2.0.12), libsndfile1 (>= 1.0.20), libstdc++6 (>= 11), timgm6mb-soundfont (>= 1.3-3~) | sf3-soundfont-gm",
+      "url": "https://deb.debian.org/debian/pool/main/f/fluidsynth/libfluidsynth3_2.4.4+dfsg-1+deb13u3_amd64.deb"
+    },
+    {
+      "Package": "libpcap0.8t64",
+      "Version": "1.10.5-2",
+      "Filename": "pool/main/libp/libpcap/libpcap0.8t64_1.10.5-2_amd64.deb",
+      "SHA256": "6a756d536a5b0cd3ef92f19ff9f22ed80c66baadbc0fe55d599f4aa0c27d3f86",
+      "Depends": "libc6 (>= 2.38), libdbus-1-3 (>= 1.10)",
+      "url": "https://deb.debian.org/debian/pool/main/libp/libpcap/libpcap0.8t64_1.10.5-2_amd64.deb"
+    },
+    {
+      "Package": "libphysfs1",
+      "Version": "3.0.2-6+b2",
+      "Filename": "pool/main/libp/libphysfs/libphysfs1_3.0.2-6+b2_amd64.deb",
+      "SHA256": "f320750b84104715651f36bd2ff07fb811954e17c6107cf5cbf4511a285c5e07",
+      "Depends": "libc6 (>= 2.33)",
+      "url": "https://deb.debian.org/debian/pool/main/libp/libphysfs/libphysfs1_3.0.2-6+b2_amd64.deb"
+    },
+    {
+      "Package": "libsdl2-net-2.0-0",
+      "Version": "2.2.0+dfsg-3",
+      "Filename": "pool/main/libs/libsdl2-net/libsdl2-net-2.0-0_2.2.0+dfsg-3_amd64.deb",
+      "SHA256": "45edc86334417d9d740a536cb5fd33950c5f9170574f70e13148fe9bdfe0dfe2",
+      "Depends": "libc6 (>= 2.15), libsdl2-2.0-0 (>= 2.0.12)",
+      "url": "https://deb.debian.org/debian/pool/main/libs/libsdl2-net/libsdl2-net-2.0-0_2.2.0+dfsg-3_amd64.deb"
+    },
+    {
+      "Package": "libslirp0",
+      "Version": "4.8.0-1+deb13u1",
+      "Filename": "pool/main/libs/libslirp/libslirp0_4.8.0-1+deb13u1_amd64.deb",
+      "SHA256": "6125698173f8be0d0de01ff897a0df3c5e50fb09f70238b26dd6574aaa0934e1",
+      "Depends": "libc6 (>= 2.33), libglib2.0-0t64 (>= 2.76.0)",
+      "url": "https://deb.debian.org/debian/pool/main/libs/libslirp/libslirp0_4.8.0-1+deb13u1_amd64.deb"
+    },
+    {
+      "Package": "libopusfile0",
+      "Version": "0.12-4+b3",
+      "Filename": "pool/main/o/opusfile/libopusfile0_0.12-4+b3_amd64.deb",
+      "SHA256": "a8d9b1b297e30d259fe52007620f36fc4544feed721873bbd41959b08f46d181",
+      "Depends": "libc6 (>= 2.28), libogg0 (>= 1.1.0), libopus0 (>= 1.1), libssl3t64 (>= 3.0.0)",
+      "url": "https://deb.debian.org/debian/pool/main/o/opusfile/libopusfile0_0.12-4+b3_amd64.deb"
+    },
+    {
+      "Package": "libspeexdsp1",
+      "Version": "1.2.1-3",
+      "Filename": "pool/main/s/speexdsp/libspeexdsp1_1.2.1-3_amd64.deb",
+      "SHA256": "4f0f6fc83b2f9fbb85b5a1c1470033979bbcd4c72d2177fea98a55f014c4391e",
+      "Depends": "libc6 (>= 2.29)",
+      "url": "https://deb.debian.org/debian/pool/main/s/speexdsp/libspeexdsp1_1.2.1-3_amd64.deb"
+    },
+    {
+      "Package": "libminizip1t64",
+      "Version": "1:1.3.dfsg+really1.3.1-1+deb13u1",
+      "Filename": "pool/main/z/zlib/libminizip1t64_1.3.dfsg+really1.3.1-1+deb13u1_amd64.deb",
+      "SHA256": "141c00221b2e65e289729649b3d7fbab5231ac0339b8e3ad7aaca67e92d62f67",
+      "Depends": "libc6 (>= 2.14), zlib1g (>= 1:1.1.4)",
+      "url": "https://deb.debian.org/debian/pool/main/z/zlib/libminizip1t64_1.3.dfsg+really1.3.1-1+deb13u1_amd64.deb"
+    },
+    {
+      "Package": "libpng16-16t64",
+      "Version": "1.6.48-1+deb13u6",
+      "Filename": "pool/main/libp/libpng1.6/libpng16-16t64_1.6.48-1+deb13u6_amd64.deb",
+      "SHA256": "0f8034d1c2547760430c81e8d87e5d6acd533a3493c80cf76dbecd0343b6773c",
+      "Depends": "libc6 (>= 2.29), zlib1g (>= 1:1.2.3.4)",
+      "url": "https://deb.debian.org/debian/pool/main/libp/libpng1.6/libpng16-16t64_1.6.48-1+deb13u6_amd64.deb"
+    },
+    {
+      "Package": "libzstd1",
+      "Version": "1.5.7+dfsg-1",
+      "Filename": "pool/main/libz/libzstd/libzstd1_1.5.7+dfsg-1_amd64.deb",
+      "SHA256": "2f6a2aeacfc925eba8b00ac9139bc4bfccf8cacb09eb93de067074b26948eef9",
+      "Depends": "libc6 (>= 2.34)",
+      "url": "https://deb.debian.org/debian/pool/main/libz/libzstd/libzstd1_1.5.7+dfsg-1_amd64.deb"
+    },
+    {
+      "Package": "zlib1g",
+      "Version": "1:1.3.dfsg+really1.3.1-1+deb13u1",
+      "Filename": "pool/main/z/zlib/zlib1g_1.3.dfsg+really1.3.1-1+deb13u1_amd64.deb",
+      "SHA256": "8c27c342230503b73dfde629642c3b352e87b554e06d60cf58772f236a305ceb",
+      "Depends": "libc6 (>= 2.14)",
+      "url": "https://deb.debian.org/debian/pool/main/z/zlib/zlib1g_1.3.dfsg+really1.3.1-1+deb13u1_amd64.deb"
+    }
+  ],
+  "cwsdpmi": {
+    "url": "https://www.ibiblio.org/pub/micro/pc-stuff/freedos/files/repositories/1.4/tools/cwsdpmi.zip",
+    "bytes": 163241,
+    "sha1": "e1d5569817019bbde41eceeeb0a8bed78e87be28",
+    "sha256": "6ae65336f780e54dee889b5ac865992cf72738717aff5565ef84ccba3459e141",
+    "publisher": "Official FreeDOS repository, CWSDPMI 7a, package 2025-03-18.2",
+    "scope": "External scratch-only DOS regression test dependency; not part of ACK or Wasm deliverable"
+  }
+}

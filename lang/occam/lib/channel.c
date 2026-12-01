@@ -7,16 +7,25 @@
 
 static void disaster(void)
 {
+#ifdef __i51
+    write(2, "CHANNEL\n", 8);
+    _exit(70);
+#else
     static const char message[] = "Fatal error: Channel variable corrupted\n";
     write(2, message, sizeof(message) - 1);
     abort();
+#endif
 }
 
-static FILE *channel_file(chan *c)
+static ocm_file channel_file(chan *c)
 {
     unsigned int index = (unsigned char)c->f.index;
-    if (index >= 20 || !(c->f.flgs & C_F_INUSE)) disaster();
+    if (index >= OCM_FILE_COUNT || !(c->f.flgs & C_F_INUSE)) disaster();
+#ifdef __i51
+    return index;
+#else
     return unix_file[index];
+#endif
 }
 
 void c_init(chan *c, unsigned z)
@@ -32,8 +41,8 @@ int chan_any(chan *c)
     switch (c->type) {
     case C_T_FILE: {
         int ch;
-        FILE *fp = channel_file(c);
-        if ((c->f.flgs & C_F_READAHEAD) || feof(fp)) return 1;
+        ocm_file fp = channel_file(c);
+        if ((c->f.flgs & C_F_READAHEAD) || ocm_eof(fp)) return 1;
         deadlock = 0; /* An external producer may still provide input. */
         ch = ocm_getc_nowait(fp);
         if (ch == OCM_NOT_READY) return 0;
@@ -78,7 +87,7 @@ void chan_out(long v, chan *c)
 {
     switch (c->type) {
     case C_T_FILE: {
-        FILE *fp = channel_file(c);
+        ocm_file fp = channel_file(c);
         if ((v & ~0xffL) == 0)
             ocm_putc(fp, (int)v);
         else if (v == C_F_TEXT || v == C_F_RAW)

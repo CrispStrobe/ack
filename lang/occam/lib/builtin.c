@@ -24,8 +24,8 @@ void b_open(char *mode, char *name, long *index)
     char *cmode, *cname;
     int i, saved_errno;
 
-    for (i = 0; i < 20 && (file[i].f.flgs & C_F_INUSE); i++) {}
-    if (i == 20) {
+    for (i = 0; i < OCM_FILE_COUNT && (file[i].f.flgs & C_F_INUSE); i++) {}
+    if (i == OCM_FILE_COUNT) {
         *index = -EMFILE;
         return;
     }
@@ -52,7 +52,7 @@ void b_open(char *mode, char *name, long *index)
 
 void b_close(long index)
 {
-    if (index < 0 || index >= 20 || !(file[index].f.flgs & C_F_INUSE)) {
+    if (index < 0 || index >= OCM_FILE_COUNT || !(file[index].f.flgs & C_F_INUSE)) {
         fputs("Occam close: invalid file channel\n", stderr);
         abort();
     }

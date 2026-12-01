@@ -5,7 +5,7 @@
 
 ssize_t read(int fd, void* buffer, size_t count)
 {
-	if (fd != 0)
+	if (fd != 0 || !_sys_validfd(fd))
 	{
 		errno = EBADF;
 		return -1;

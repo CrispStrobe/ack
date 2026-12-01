@@ -21,6 +21,7 @@
  */
 
 int wz = 4, pz = 4, vz = 4;
+int file_count = 20;
 int Lflag;
 char *file_prefix;
 static int Lab=0;

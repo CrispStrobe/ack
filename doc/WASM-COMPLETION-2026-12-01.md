@@ -3,11 +3,11 @@
 ## Current integration boundary
 
 This continuation is tracked in [PR #68](https://github.com/CrispStrobe/ack/pull/68).
-The candidate catalog currently contains **138 language/platform pairs on all
+The candidate catalog currently contains **148 language/platform pairs on all
 23 maintained targets**. Two independent fixtures at both optimization levels
-require **552 native/hosted byte comparisons per JavaScript host**. These counts
+require **592 native/hosted byte comparisons per JavaScript host**. These counts
 are the advertised candidate, not a claim that the final combined package gate
-has already passed. Further feasible Occam adapters are under qualification.
+has already passed. Every target now has a declared Occam profile; final combined qualification remains open.
 
 | Language | Candidate destinations | Scope |
 | --- | ---: | --- |
@@ -16,7 +16,7 @@ has already passed. Further feasible Occam adapters are under qualification.
 | Modula-2 | 23 | Target-specific normal or constrained integer profile |
 | ACK BASIC | 23 | Target-specific normal or constrained integer profile |
 | Fortran 77 | 23 | Integer-only profiles on constrained targets; full I/O where measured |
-| Occam 1 | 13 | Real target adapters; execution and link-only routes recorded separately |
+| Occam 1 | 23 | Real target adapters, compact integer profiles and explicitly constrained V7 input |
 | Algol 68S | 10 | Separate historical 2/4 and 4/4 compiler/runtime models |
 
 The [machine-readable catalog](../wasm/targets.json) is authoritative for
@@ -97,7 +97,52 @@ independent byte tables. The adapter passes 86 host protocol checks and 28 real
 target links. This does not claim physical GPU execution or add a filesystem
 to the firmware target.
 
-## Remaining feasibility review
+### DOS, PC BIOS, Z80 and PDP V7 profiles
+
+The [DOS adapter and libc repairs](OCCAM-DOS-2026-12-01.md) pass 56 complete
+links and 64 executions in DOSBox-X, with CWSDPMI for DOS386. The gate reads
+real DOS termination status and separately captures stdout/stderr. It tests
+channel layout, complete language fixtures, files, raw/cooked console state,
+partial-line readiness and negative controls. An independently provisioned
+runtime replays the protocol cases. Classic DOSBox is explicitly rejected by
+this gate because it reports mode changes without applying them and mishandles
+NUL input; a looser oracle does not replace these behaviors.
+
+The [PC, Z80 and V7 report](OCCAM-BARE-V7-2026-12-01.md) separates actual CPU
+execution from host contract checks. PC console channels use real BIOS status
+and input calls. Z80 benchmark input samples its port latch; there is no queue
+emptiness or EOF signal, and unavailable terminal/timer requests fail explicitly.
+PDP V7 input is restricted to regular files that also pass a seek check: devices
+and pipes fail before any potentially blocking read. Its links and host ABI
+checks do not establish V7 OS execution.
+
+The new generic CPU matrix also exposed PC console `close()` always returning
+EBADF, which broke normal Pascal output shutdown. PC and Z80 console descriptor
+lifecycle now distinguishes open, closed and invalid descriptors. Existing
+unsupported libc signal/clock APIs are not represented as a POSIX implementation;
+Occam's unavailable-clock paths reject the operation explicitly.
+
+### All five 8051 profiles
+
+All five 8051 destinations now have a real compact Occam runtime with three
+console channels, hardware UART readiness and explicit unavailable file/clock
+behavior. The editor and matrix use independently checked integer and array
+programs; both run at O0/O1 on all five CPU profiles, and a false arithmetic
+expectation must report exit status 91. The small STC89/STC15W examples fit their
+actual 8 KB flash and measured RAM layout. Larger console/coroutine fixtures
+have separate capacity and execution receipts rather than being assumed to fit
+because a link succeeded.
+
+This restoration exposed a shared backend error: ordinary calls inferred their
+argument count from the following stack adjustment. Occam retains a channel
+argument across two calls, so that inference could keep a real argument out of
+memory. Ordinary calls now materialize the required stack, while explicitly
+known private register-argument helpers retain their ABI. A raw-EM regression
+checks the retained argument independently of the Occam compiler, with old,
+repaired and deliberately wrong-oracle execution cells. Hardware-stack snapshot
+hooks also recognize the Occam scheduler's names as well as Modula-2's.
+
+## Remaining unsupported language/model combinations
 
 Every missing cell must have a concrete ABI, runtime-service or capacity
 reason. The historical Algol sources explicitly provide 2/4 and 4/4 models;
@@ -105,11 +150,35 @@ the proposed 2/2 model was never implemented. Using an existing image on a 2/2
 target would produce an incompatible pointer/layout ABI. VideoCore's four-byte
 C double also conflicts with the runtime's required eight-byte REAL model.
 
-DOS Occam console/file semantics, BIOS-based PC input, sampled Z80 port input
-and 8051 hardware-stack/serial services are being assessed with real platform
-operations. They are added to the catalog only after their declared profile
-has independent positive and negative checks. An unimplemented adapter is not
-by itself evidence that a route is impossible.
+These 13 Algol cells are the remaining exclusions: twelve targets use the
+unimplemented 2/2 model, and VideoCore uses the incompatible REAL ABI. All 23
+targets have real routes for the other six languages, with the explicit runtime
+and capacity profiles above. This does not claim that arbitrary programs fit
+small hardware or that absent operating-system services become available.
+
+## Clean intermediate package: 8f173afe
+
+The complete package built from clean source
+`8f173afecb434760ba02de6788d02132a54f20b4` passes all **552 native and 552 Node
+compilations**, **552 exact native/WASM byte comparisons**, and **576 target
+executions** (288 from each compiler host). The other 264 execution cells per
+host remain explicitly not-run where that intermediate gate had no qualified
+runner. This is the earlier 138-pair catalog, before the final adapter/profile
+promotions; it is not substituted for the final 592-cell gate per host.
+
+The same clean package passes 37 native and 37 Node CP/M compiler cells with
+77 compiler API controls, then 37 public CP/M worker applications and 64 worker
+controls. The public signed-range companion passes all 14 native/WASM
+compile-and-run comparisons. Its minimum-integer fixture computes the value
+through a runtime parameter, avoiding an unrelated historical Pascal
+constant-expression warning while preserving strict diagnostics and byte/output
+oracles.
+
+[The retained index](audit/2026-12-01/wasm-8f173afe/index.json) records the package
+ZIP identity, manifest and compressed complete receipts. It clearly distinguishes
+the clean compiler source from that narrow range-harness adjustment. The final
+profile expansion and browser/CI delivery gates below still need their own
+immutable package and receipts.
 
 ## Combined qualification and delivery gates
 

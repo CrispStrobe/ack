@@ -31,6 +31,11 @@ on:
       - 'scripts/test-occam-platform-links.py'
       - 'scripts/test-occam-cpm.py'
       - 'scripts/test-occam-rpi-host.py'
+      - 'scripts/test-occam-bare-platforms.py'
+      - 'scripts/test-occam-pdpv7.py'
+      - 'scripts/test-occam-dos.py'
+      - 'scripts/test-occam-i51.py'
+      - 'scripts/fetch-dos-test-deps.py'
       - 'scripts/test-em-io-widths.py'
       - 'scripts/test-pascal-pointer-widths.py'
       - 'scripts/test-smallboard-runtime.py'
@@ -47,6 +52,10 @@ on:
       - 'tests/pascal-pointers/**'
       - 'tests/smallboard-runtime/**'
       - 'tests/m2-io-widths/**'
+      - 'tests/i51/**'
+      - 'tests/occam-cpm/**'
+      - 'tests/occam-i51/**'
+      - 'tests/occam-platforms/**'
       - 'tests/ppc/**'
       - 'tests/runtime-diagnostics/**'
       - '.github/workflows/wasm.yml'
@@ -90,6 +99,11 @@ on:
       - 'scripts/test-occam-platform-links.py'
       - 'scripts/test-occam-cpm.py'
       - 'scripts/test-occam-rpi-host.py'
+      - 'scripts/test-occam-bare-platforms.py'
+      - 'scripts/test-occam-pdpv7.py'
+      - 'scripts/test-occam-dos.py'
+      - 'scripts/test-occam-i51.py'
+      - 'scripts/fetch-dos-test-deps.py'
       - 'scripts/test-em-io-widths.py'
       - 'scripts/test-pascal-pointer-widths.py'
       - 'scripts/test-smallboard-runtime.py'
@@ -106,6 +120,10 @@ on:
       - 'tests/pascal-pointers/**'
       - 'tests/smallboard-runtime/**'
       - 'tests/m2-io-widths/**'
+      - 'tests/i51/**'
+      - 'tests/occam-cpm/**'
+      - 'tests/occam-i51/**'
+      - 'tests/occam-platforms/**'
       - 'tests/ppc/**'
       - 'tests/runtime-diagnostics/**'
       - '.github/workflows/wasm.yml'
@@ -149,7 +167,7 @@ jobs:
       - name: Install native and browser dependencies
         run: |
           sudo apt-get update
-          sudo apt-get install -y --no-install-recommends build-essential ninja-build bison flex lua5.3 libconfig-dev pkg-config qemu-user
+          sudo apt-get install -y --no-install-recommends build-essential ninja-build bison flex lua5.3 libconfig-dev pkg-config qemu-user $(python3 scripts/fetch-dos-test-deps.py --apt-dependencies)
           # Playwright 1.62 fixes WebKit disk-backed CacheStorage decoding:
           # https://github.com/microsoft/playwright/pull/41701
           python3 -m pip install --target .obj/python-deps libconf==2.0.1 playwright==1.62.0
@@ -190,6 +208,10 @@ jobs:
         run: |
           python3 scripts/test-runtime-diagnostics.py --output .obj/wasm/runtime-diagnostics
           python3 scripts/test-exit-callbacks.py --staging .obj/wasm/native/staging --emu8051-run .obj/emu8051-run --output .obj/wasm/exit-callbacks
+      - name: Execute all five compact Occam profiles and retained i51 arguments
+        run: >-
+          python3 scripts/test-occam-i51.py --staging .obj/wasm/native/staging
+          --emu8051-run .obj/emu8051-run --output .obj/wasm/occam-i51
       - name: Execute constrained language profiles and Pascal buffer controls
         run: |
           python3 scripts/test-smallboard-runtime.py --staging .obj/wasm/native/staging --emu8051-run .obj/emu8051-run --output .obj/wasm/smallboard-runtime
@@ -242,7 +264,16 @@ jobs:
         run: >-
           python3 scripts/test-i386-inn.py --staging .obj/wasm/native/staging
           --output .obj/wasm/i386-inn
-      - name: Check installed Darwin, Minix, DOS and VideoCore Occam links
+      - name: Execute PC and Z80 Occam and check the constrained V7 contract
+        run: |
+          python3 scripts/test-occam-bare-platforms.py --staging .obj/wasm/native/staging --pc86-emulator .obj/wasm/native/plat/pc86/emu/+emu/emu --z80bench-emulator .obj/wasm/native/plat/z80bench/emu/+emu/emu --output .obj/wasm/occam-bare-platforms
+          python3 scripts/test-occam-pdpv7.py --staging .obj/wasm/native/staging --output .obj/wasm/occam-pdpv7
+      - name: Execute both DOS Occam runtimes with verified DOSBox-X and CWSDPMI
+        run: |
+          python3 scripts/fetch-dos-test-deps.py --output .obj/wasm/dos-test-deps
+          source .obj/wasm/dos-test-deps/env.sh
+          python3 scripts/test-occam-dos.py --staging .obj/wasm/native/staging --dosbox "$ACK_DOSBOX" --flavor dosbox-x --cwsdpmi "$ACK_CWSDPMI" --output .obj/wasm/occam-dos
+      - name: Check installed Darwin, Minix, DOS, V7 and VideoCore Occam links
         run: >-
           python3 scripts/test-occam-platform-links.py --staging .obj/wasm/native/staging
           --installed-only --output .obj/wasm/occam-platform-links
@@ -342,6 +373,8 @@ jobs:
               --emvm .obj/wasm/native/util/emvm/+emvm/emvm \
               --emvm-host .obj/wasm/native/util/emvm/+emvm_host/emvm_host \
               --em-int .obj/wasm/native/staging/lib/ack/em_int \
+              --pc86-emu .obj/wasm/native/plat/pc86/emu/+emu/emu \
+              --z80-emu .obj/wasm/native/plat/z80bench/emu/+emu/emu \
               --i51-emu .obj/emu8051-run \
               --output ".obj/wasm/targets/$browser"
           done
@@ -471,6 +504,11 @@ jobs:
             .obj/wasm/occam-platform-links/
             .obj/wasm/occam-cpm/
             .obj/wasm/occam-rpi-host/
+            .obj/wasm/occam-i51/
+            .obj/wasm/occam-bare-platforms/
+            .obj/wasm/occam-pdpv7/
+            .obj/wasm/occam-dos/
+            .obj/wasm/dos-test-deps/provisioning.json
             .obj/wasm/em-io-widths/
             .obj/wasm/pascal-pointer-widths/
             .obj/wasm/a68-host/
