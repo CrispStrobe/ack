@@ -70,11 +70,12 @@ capability catalog will make these distinctions machine-readable.
 
 ## Research and change discipline
 
-The companion [ANSI C corpus](https://github.com/CrispStrobe/ansi-c-corpus) supplies
-research inputs; access may be restricted. The plan extends the method to the
-other languages while keeping acceptance, linking, execution, and observable
-correctness separate. Minimized, licensed reproductions belong in ACK's
-regression suites; bulk research collections can remain in companion projects.
+The companion [ANSI C corpus](https://github.com/CrispStrobe/ansi-c-corpus) and
+[Pascal/BASIC corpus](https://github.com/CrispStrobe/pascal-basic-corpus) supply
+revision-bound research inputs; access may be restricted. Their reports keep
+object acceptance, linking, execution, and observable correctness separate.
+Minimized, licensed reproductions belong in ACK's regression suites; bulk
+research collections can remain in companion projects.
 
 Keep historical evidence immutable. Update current documentation when a fix
 changes a capability, and attach the compiler/runtime revisions and commands
