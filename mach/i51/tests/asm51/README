@@ -21,3 +21,13 @@ without an error and that ACK assembles to the same bytes. Of the rest
 that ASEM-51 assembles, two have ORG areas that overlap (ASEM-51 lets the
 later bytes win; asm51toack refuses) and one uses T2MOD, an AT89C52
 register outside the 8052 set.
+
+Our own fixtures:
+
+  macros.a51     MACRO/LOCAL/REPT, generic JMP/CALL to $ and to '?' labels;
+  macroargs.a51  macro parameters in and out of quotes, <...> arguments,
+                 '&' -- both with ASEM-51's image beside them.
+  handmade/      Keil A51's IRP and IRPC, which ASEM-51 does not have: the
+                 image is written by hand from the directives' definition.
+  errors/        sources that must be refused (a macro, REPT or IF left
+                 open at END), as ASEM-51 refuses them.
