@@ -36,12 +36,16 @@ void _m_a_i_n(void)
     /* a float constant has float precision */
     d = (double)0.1f;        ASSERT(d == (double)fp1);
     d = 0.1f * 3.0;          ASSERT(d == fp1 * d3);
+#if _EM_DSIZE > 4 /* not where double is binary32 (the i51 platforms) */
     d = 0.1f == 0.1;         ASSERT(d == 0.0);
+#endif
     d = 0.5f == 0.5;         ASSERT(d == 1.0);
 
     /* exact values */
     d = 0.1 + 0.2;           ASSERT(d == 0.30000000000000004);
+#if _EM_DSIZE > 4
                              ASSERT(d != 0.3);
+#endif
 
     /* ties round to even */
     d = 9007199254740993.0;  ASSERT(d == 9007199254740992.0);

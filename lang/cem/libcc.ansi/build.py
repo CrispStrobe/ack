@@ -3,6 +3,8 @@ from build.ab import simplerule, export
 from build.ack import ackclibrary, ackcfile
 from util.cmisc.build import tabgen
 
+I51_PLATS = {"stc12", "stc15", "stc15w", "stc89", "mcs51"}
+
 tabgen(name="ctype_tab", src="./core/ctype/char.tab")
 
 simplerule(
@@ -210,12 +212,50 @@ for plat in PLATS:
         deps=["lang/cem/libcc.ansi/headers"],
     )
 
+    # The i51 platforms build printf/scanf without float conversions
+    # (plat/*/include/ack/plat.h); libfp.a holds the float-capable ones,
+    # linked ahead of libc.a with ack -fp.
+    fp = {}
+    if plat in I51_PLATS:
+        fp = {
+            f"$(PLATIND)/{plat}/libfp.a": ackclibrary(
+                name=f"libfp_{plat}",
+                plat=plat,
+                # with every caller of _doprnt/_doscan, so that the
+                # library is searched before libc.a resolves them
+                srcs=[
+                    "./core/printf/doprnt.c",
+                    "./core/printf/doprnt.h",
+                    "./core/printf/fltpr.c",
+                    "./core/printf/fprintf.c",
+                    "./core/printf/printf.c",
+                    "./core/printf/snprintf.c",
+                    "./core/printf/sprintf.c",
+                    "./core/printf/vfprintf.c",
+                    "./core/printf/vprintf.c",
+                    "./core/printf/vsnprintf.c",
+                    "./core/printf/vsprintf.c",
+                    "./core/scanf/doscan.c",
+                    "./core/scanf/doscan.h",
+                    "./core/scanf/fscanf.c",
+                    "./core/scanf/scanf.c",
+                    "./core/scanf/sscanf.c",
+                    "./core/scanf/vfscanf.c",
+                    "./core/stdlib/ecvt.c",
+                    "./core/stdlib/ext_fmt.h",
+                ],
+                cflags=["-DACKCONF_WANT_STDIO_FLOAT=1"],
+                deps=["lang/cem/libcc.ansi/headers"],
+            )
+        }
+
     suffix = "m" if plat.startswith("em") else "o"
     export(
         name=f"all_{plat}",
         items={
             f"$(PLATIND)/{plat}/libc.a": f".+lib_{plat}",
             f"$(PLATIND)/{plat}/c-ansi.{suffix}": f".+crt_{plat}",
-        },
+        }
+        | fp,
         deps=["./headers+all"],
     )

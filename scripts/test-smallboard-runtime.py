@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Compile and execute explicit integer profiles on the 256-byte STC parts.
+"""Compile and execute constrained integer profiles on the selected STC parts.
 
 Each ordinary arithmetic/array case has a deliberately false check. Success is
 an exact zero exit-status byte from the platform; failure must run the language
@@ -58,8 +58,12 @@ def main():
         'sourceRevision':subprocess.check_output(['git','rev-parse','HEAD'],cwd=ROOT,text=True).strip(),
         'runnerSha256':sha(runner.read_bytes()),'compilerSha256':sha((staging/'bin/ack').read_bytes()),
         'harnessSha256':sha(Path(__file__).read_bytes()),'cases':[]}
-    for target,part,limit in [('stc89',2,8192),('stc15w',3,8185)]:
+    for target,part,limit,languages in [('stc12',0,61440,('modula2','basic')),
+            ('stc15',1,61440,('basic',)),
+            ('stc89',2,8192,None),('stc15w',3,8185,None)]:
         for language,filename,original,replacement,trap,prefix in CASES:
+            if languages is not None and language not in languages:
+                continue
             source=(ROOT/'tests/smallboard-runtime'/filename).read_text()
             if source.count(original)!=1: raise ValueError('negative-control replacement is not unique')
             for negative in (False,True):
@@ -96,7 +100,7 @@ def main():
                             expected=prefix+b'\0' 
                         row.update(runCommand=command,exitCode=result.returncode,stdoutHex=result.stdout.hex(),
                             expectedHex=expected.hex(),runStderr=result.stderr.decode(errors='replace'),
-                            passed=result.returncode==0 and result.stdout==expected and len(decoded)<=limit)
+                            passed=result.returncode==0 and result.stdout==expected and result.stderr==b'' and len(decoded)<=limit)
                     report['cases'].append(row)
                     print(name,'passed' if row['passed'] else 'FAILED',flush=True)
                     if not row['passed']: print(json.dumps(row),flush=True)

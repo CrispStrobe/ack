@@ -229,13 +229,13 @@ jobs:
         python3 scripts/test-i51-hex-loaders.py --staging .obj/staging --plat stc12 --stcgal
     - name: Native 8051 test suite (mach/i51) on emu8051-stc
       run: |
-        python3 scripts/i51-suite.py --staging .obj/staging --emu8051-run .obj/emu8051-run --plat stc12 --part 0 --no-mem bss,SemaTest,StringTest --output .obj/i51-suite-stc12
-        python3 scripts/i51-suite.py --staging .obj/staging --emu8051-run .obj/emu8051-run --plat stc15 --part 1 --no-mem bss,SemaTest --output .obj/i51-suite-stc15
+        python3 scripts/i51-suite.py --staging .obj/staging --emu8051-run .obj/emu8051-run --plat stc12 --part 0 --no-mem bss,SemaTest,StringTest,floatio.c --output .obj/i51-suite-stc12
+        python3 scripts/i51-suite.py --staging .obj/staging --emu8051-run .obj/emu8051-run --plat stc15 --part 1 --no-mem bss,SemaTest,floatio.c --output .obj/i51-suite-stc15
         # The calloc fixture requires successful allocation. malloc's minimum
         # 512-byte break request cannot fit these parts' 256-byte xdata.
         # Varargs and INN now execute, so neither is a capacity exclusion.
-        python3 scripts/i51-suite.py --staging .obj/staging --emu8051-run .obj/emu8051-run --plat stc89 --part 2 --cycles 2000000000 --no-mem bss,newdispose,pascalsets,setjmp,structcopy,bug-164-faddrn,ConvTest,NestProc,OpenArray,SemaTest,Set100,StringTest --skip calloc --output .obj/i51-suite-stc89
-        python3 scripts/i51-suite.py --staging .obj/staging --emu8051-run .obj/emu8051-run --plat stc15w --part 3 --no-mem bss,newdispose,pascalsets,setjmp,structcopy,bug-164-faddrn,ConvTest,NestProc,OpenArray,SemaTest,Set100,StringTest --skip calloc --output .obj/i51-suite-stc15w
+        python3 scripts/i51-suite.py --staging .obj/staging --emu8051-run .obj/emu8051-run --plat stc89 --part 2 --cycles 2000000000 --no-mem bss,newdispose,pascalsets,setjmp,structcopy,bug-164-faddrn,ConvTest,NestProc,OpenArray,SemaTest,Set100,StringTest,constfold,float.c,floatbench.c,floatio.c --skip calloc --output .obj/i51-suite-stc89
+        python3 scripts/i51-suite.py --staging .obj/staging --emu8051-run .obj/emu8051-run --plat stc15w --part 3 --no-mem bss,newdispose,pascalsets,setjmp,structcopy,bug-164-faddrn,ConvTest,NestProc,OpenArray,SemaTest,Set100,StringTest,constfold,float.c,floatbench.c,floatio.c --skip calloc --output .obj/i51-suite-stc15w
         # A generic 8052 with 32 KB of external RAM, run on the 12T STC89 model.
         python3 scripts/i51-suite.py --staging .obj/staging --emu8051-run .obj/emu8051-run --plat mcs51 --part 2 --cycles 2000000000 --output .obj/i51-suite-mcs51
     - name: Preserve i51 execution and capacity receipts
@@ -251,6 +251,15 @@ jobs:
         --emu8051-run .obj/emu8051-run --output .obj/exit-callbacks
     - name: sdas8051 sources through scripts/sdas2ack.py (M5.1)
       run: python3 scripts/test-sdas2ack.py --staging .obj/staging
+    - name: i51 floating point against binary32
+      run: python3 scripts/i51-float-diff.py --staging .obj/staging --emu8051-run .obj/emu8051-run --count 2000 --seed 7 --sdcc sdcc --output .obj/i51-float-diff
+    - name: Preserve i51 binary32 operands, images and execution receipts
+      if: always()
+      uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+      with:
+        name: ack-i51-float-${{ github.sha }}
+        path: .obj/i51-float-diff/
+        if-no-files-found: warn
     - name: i51 register allocator checks (clobber table, differential fuzz)
       run: |
         python3 scripts/i51-clobbers.py --check mach/i51/libem/CLOBBERS mach/i51/libem/i51.h mach/i51/libem/*.s

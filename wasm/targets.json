@@ -403,10 +403,12 @@
         "algol68": "The historical Algol 68S implementation supplies 2/4 and 4/4 compiler/runtime models. Its planned 2/2 pointer model is not implemented; reusing either existing model would violate this target ABI."
       },
       "languageProfiles": {
+        "modula2": "integer",
+        "basic": "integer",
         "fortran": "integer",
         "occam": "integer"
       },
-      "note": "Fortran uses self-checking integer examples without console output. Its full formatted-I/O runtime is outside the measured memory profile. Occam uses a measured three-console-channel profile with checked integer/array examples and real CPU exit-status controls. Disk OPEN reports ENODEV and NOW explicitly fails; coroutine and console capacity are recorded separately."
+      "note": "Modula-2 and BASIC use checked integer examples because the larger console fixtures exceed this part's available xdata. C and Pascal retain the measured console profile. Fortran uses self-checking integer examples without console output. Its full formatted-I/O runtime is outside the measured memory profile. Occam uses a measured three-console-channel profile with checked integer/array examples and real CPU exit-status controls. Disk OPEN reports ENODEV and NOW explicitly fails; coroutine and console capacity are recorded separately."
     },
     "stc15": {
       "label": "STC15 8051",
@@ -429,10 +431,11 @@
         "algol68": "The historical Algol 68S implementation supplies 2/4 and 4/4 compiler/runtime models. Its planned 2/2 pointer model is not implemented; reusing either existing model would violate this target ABI."
       },
       "languageProfiles": {
+        "basic": "integer",
         "fortran": "integer",
         "occam": "integer"
       },
-      "note": "Fortran uses self-checking integer examples without console output. Its full formatted-I/O runtime is outside the measured memory profile. Occam uses a measured three-console-channel profile with checked integer/array examples and real CPU exit-status controls. Disk OPEN reports ENODEV and NOW explicitly fails; coroutine and console capacity are recorded separately."
+      "note": "BASIC uses checked integer examples because the larger console arithmetic fixture exceeds this part's available xdata. C, Pascal and Modula-2 retain the measured console profile. Fortran uses self-checking integer examples without console output. Its full formatted-I/O runtime is outside the measured memory profile. Occam uses a measured three-console-channel profile with checked integer/array examples and real CPU exit-status controls. Disk OPEN reports ENODEV and NOW explicitly fails; coroutine and console capacity are recorded separately."
     },
     "stc15w": {
       "label": "STC15W408AS 8051",
@@ -464,7 +467,7 @@
         "CPU-emulated positive and negative controls are recorded separately; physical boards are not qualified.",
         "Formatted I/O, larger stacks, floating point and arbitrary programs may exceed code or RAM limits."
       ],
-      "note": "8,185-byte image limit. All five language examples use checked integer calculations without console output. Code and RAM limits still apply; general formatted I/O is outside this profile. Occam uses a measured three-console-channel profile with checked integer/array examples and real CPU exit-status controls. Disk OPEN reports ENODEV and NOW explicitly fails; coroutine and console capacity are recorded separately.",
+      "note": "8,185-byte image limit. All six language examples use checked integer calculations without console output. Code and RAM limits still apply; general formatted I/O is outside this profile. Occam uses a measured three-console-channel profile with checked integer/array examples and real CPU exit-status controls. Disk OPEN reports ENODEV and NOW explicitly fails; coroutine and console capacity are recorded separately.",
       "unsupportedLanguages": {
         "algol68": "The historical Algol 68S implementation supplies 2/4 and 4/4 compiler/runtime models. Its planned 2/2 pointer model is not implemented; reusing either existing model would violate this target ABI."
       }
@@ -499,7 +502,7 @@
         "CPU-emulated positive and negative controls are recorded separately; physical boards are not qualified.",
         "Formatted I/O, larger stacks, floating point and arbitrary programs may exceed code or RAM limits."
       ],
-      "note": "8,192-byte image limit. All five language examples use checked integer calculations without console output. Code and RAM limits still apply; general formatted I/O is outside this profile. Occam uses a measured three-console-channel profile with checked integer/array examples and real CPU exit-status controls. Disk OPEN reports ENODEV and NOW explicitly fails; coroutine and console capacity are recorded separately.",
+      "note": "8,192-byte image limit. All six language examples use checked integer calculations without console output. Code and RAM limits still apply; general formatted I/O is outside this profile. Occam uses a measured three-console-channel profile with checked integer/array examples and real CPU exit-status controls. Disk OPEN reports ENODEV and NOW explicitly fails; coroutine and console capacity are recorded separately.",
       "unsupportedLanguages": {
         "algol68": "The historical Algol 68S implementation supplies 2/4 and 4/4 compiler/runtime models. Its planned 2/2 pointer model is not implemented; reusing either existing model would violate this target ABI."
       }

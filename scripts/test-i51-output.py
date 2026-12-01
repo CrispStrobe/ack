@@ -25,6 +25,7 @@ FIXTURES = [
     'tests/smallboard-runtime/basic-branches.bas',
     'tests/fortran/integer-core.f',
     'tests/fortran/integer-arrays.f',
+    'tests/wasm/i51-float-output.c',
 ]
 MODES = {'default': {}, 'no-peephole': {'I51_PEEP': '0'}, 'legacy': {'I51_RA': '0'}}
 
@@ -60,7 +61,7 @@ def main():
         parser.error('Node is unavailable')
     args.output.mkdir(parents=True, exist_ok=True)
     report = {'schemaVersion': 1, 'status': 'failed',
-              'scope': 'Actual assembly-byte identity across five language inputs, both optimization levels, three backend modes, large procedure growth and malformed EM.',
+              'scope': 'Actual assembly-byte identity across five language inputs, binary32 constants and operation placement, both optimization levels, three backend modes, large procedure growth and malformed EM.',
               'tools': {str(p): sha(p) for p in (backend, args.module, wasm,
                          args.staging / 'bin/ack', ROOT / 'tests/wasm/i51-stage.mjs', Path(__file__))},
               'cases': []}
@@ -123,6 +124,16 @@ def main():
                            all(record == records[0] for record in records) and records[0][0] == expected_exit)
                 if source.startswith('generated:512'):
                     row['passed'] = row['passed'] and row['assemblyBytes'] > 32768
+                if source == 'tests/wasm/i51-float-output.c':
+                    assembly = records[0][1]
+                    start, end = assembly.find(b'_stage_float:\n'), assembly.find(b'_main:\n')
+                    row['floatConstantsCorrect'] = all(bits in assembly for bits in
+                        (b'\t.data2 52429, 15820\n', b'\t.data2 0, 16320\n'))
+                    row['floatOperationsInProcedure'] = start >= 0 and end > start and all(
+                        start < assembly.find(op) < end for op in
+                        (b'\tlcall .mlf4\n', b'\tlcall .adf4\n'))
+                    row['passed'] = (row['passed'] and row['floatConstantsCorrect']
+                                     and row['floatOperationsInProcedure'])
                 save()
                 print(directory.name, mode, 'passed' if row['passed'] else 'FAILED', flush=True)
         report['status'] = 'passed' if all(row['passed'] for row in report['cases']) else 'failed'

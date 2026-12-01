@@ -129,8 +129,9 @@ the historical Algol 2/2 compiler/runtime model; VideoCore's four-byte C double
 cannot satisfy Algol's eight-byte REAL ABI. Those thirteen combinations are
 excluded with explicit reasons rather than substituting an incompatible model.
 
-Small 8051 parts have measured integer profiles. Fortran on 8051/Z80 is also
-integer-scoped. Occam uses real platform services: CP/M BDOS files, DOS console
+Small 8051 parts have measured integer profiles. STC12 Modula-2/BASIC and
+STC15 BASIC examples also use this profile because larger console fixtures
+exceed their xdata capacity. Fortran on 8051/Z80 is integer-scoped. Occam uses real platform services: CP/M BDOS files, DOS console
 and files, PC BIOS console, Z80 port input, VideoCore UART and constrained V7
 regular files. Missing clocks, files or terminal modes are rejected explicitly.
 See the [completion report](doc/WASM-COMPLETION-2026-12-01.md) for per-target
@@ -205,9 +206,11 @@ black-box comparisons and their source boundaries.
   (`-Gline`), a register-clobber check, a differential fuzzer against SDCC and
   test suites run on an 8051 emulator.
 - **Current qualification**: the shared Wasm pipeline includes all five
-  destinations. Binary32 floating-point work is reviewed separately in
-  [PR #82](https://github.com/CrispStrobe/ack/pull/82); integer evidence does
-  not qualify a changed floating ABI.
+  destinations. The merged [binary32 work](https://github.com/CrispStrobe/ack/pull/82)
+  uses four-byte float/double/long-double, with explicit flush-to-zero and
+  capacity limits. The [integration review](doc/PR82-INTEGRATION-REVIEW-2026-12-01.md)
+  repairs subnormal comparisons and checks native/Wasm assembly placement;
+  it does not claim complete IEEE conformance.
 
 ### Clean-room policy
 

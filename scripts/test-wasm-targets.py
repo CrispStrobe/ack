@@ -218,8 +218,6 @@ def runner_catalog(args, targets):
                     'sha256': sha256(args.i51_emu), 'normalizeCRLF': False,
                     'exitStatusByte': True,
                     'cpuModel': '8052-compatible core' if target == 'mcs51' else target}
-                if target != 'mcs51':
-                    catalog[target]['profile'] = 'integer'
     return catalog
 
 
@@ -458,7 +456,7 @@ def main():
     parser.add_argument('--emvm', type=Path, help='also require execution of em22/emvm with this native EM runner')
     parser.add_argument('--em-int', type=Path, help='require em22/em24/em44 execution with the full checked EM interpreter')
     parser.add_argument('--emvm-host', type=Path, help='execute emvm including Occam with the compact host and real I/O')
-    parser.add_argument('--i51-emu', type=Path, help='require mcs51 and constrained integer-profile execution on four STC parts')
+    parser.add_argument('--i51-emu', type=Path, help='require all advertised fixture profiles on mcs51 and four STC parts')
     parser.add_argument('--output', type=Path, default=ROOT / '.obj/wasm/targets-check')
     parser.add_argument('--targets', nargs='+', help='explicitly scoped subset; default checks every advertised target')
     parser.add_argument('--node', default='node')

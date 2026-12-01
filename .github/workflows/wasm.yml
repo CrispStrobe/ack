@@ -27,6 +27,7 @@ on:
       - 'scripts/test-i386-inn.py'
       - 'scripts/test-i386-frame.py'
       - 'scripts/test-i51-output.py'
+      - 'scripts/i51-float-diff.py'
       - 'scripts/test-occam-runtime.py'
       - 'scripts/test-occam-platform-links.py'
       - 'scripts/test-occam-cpm.py'
@@ -95,6 +96,7 @@ on:
       - 'scripts/test-i386-inn.py'
       - 'scripts/test-i386-frame.py'
       - 'scripts/test-i51-output.py'
+      - 'scripts/i51-float-diff.py'
       - 'scripts/test-occam-runtime.py'
       - 'scripts/test-occam-platform-links.py'
       - 'scripts/test-occam-cpm.py'
@@ -199,6 +201,18 @@ jobs:
           .obj/emu8051-stc/opcodes.c .obj/emu8051-stc/disasm.c
           .obj/emu8051-stc/stc12.c .obj/emu8051-stc/debug.c
           .obj/emu8051-stc/checkpoint.c -lm
+      - name: Check i51 binary32 arithmetic and subnormal comparisons
+        run: |
+          for target_part in stc12:0 mcs51:2; do
+            target="${target_part%:*}"
+            part="${target_part#*:}"
+            for optimization in 0 1; do
+              python3 scripts/i51-float-diff.py --staging .obj/wasm/native/staging \
+                --emu8051-run .obj/emu8051-run --plat "$target" --part "$part" \
+                --count 512 --seed 7 --optimize "$optimization" \
+                --output ".obj/wasm/i51-float/$target-O$optimization"
+            done
+          done
       - name: Check actual 8080 range checks and resumable traps
         run: >-
           python3 scripts/test-i80-ranges.py --staging .obj/wasm/native/staging
@@ -518,6 +532,7 @@ jobs:
             .obj/wasm/i386-inn/
             .obj/wasm/i386-frame/
             .obj/wasm/i51-output/
+            .obj/wasm/i51-float/
             .obj/wasm/occam-runtime/
             .obj/wasm/occam-host/
             .obj/wasm-build.log

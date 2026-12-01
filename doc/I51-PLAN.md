@@ -487,8 +487,28 @@ The main route. Split into small, separately reviewable steps.
   checks (a call is 5 bytes smaller and 4 cycles slower; left inline),
   and using DPL/DPH directly as an operand of a label or frame address
   in arithmetic.
-- **M3.10 Floating point**: separate, after integer qualification. DoD: own
-  fixtures; until then floats are documented as unsupported.
+- **M3.10 Floating point**: done (2026-12-01). float, double and Pascal
+  real are IEEE-754 binary32 (double is 4 bytes, as with SDCC's 8051
+  targets); libem/float.s implements adf sbf mlf dvf ngf cmf fif fef zrf
+  cif cuf cfi cfu cff, written from the standard: round to nearest even,
+  denormals flushed to zero, inf/NaN propagated, x/0 = inf without a
+  trap (mach/i51/README section 10). Integer-only programs link none of
+  it: every integer test has the same size and cycles as before. printf
+  and scanf with %e %f %g are opt-in (ack -fp, libfp.a: about 19 KB of
+  code and 0.8 KB of data, so for the parts with enough xdata).
+  Fixtures: mach/i51/tests/float.c (arithmetic, ties, zeros, overflow,
+  underflow, NaN, conversions both ways, modf/frexp/ldexp), floatbench.c
+  (a workload with a host-computed checksum), floatio.c (-fp; mcs51) and
+  tests/plat/floats, on all five platforms where they fit;
+  scripts/i51-float-diff.py checks + - * /, comparisons and conversions
+  bit for bit against exact binary32 arithmetic on random operands
+  (160,000 results, no difference). Against SDCC 4.2.0 on stc12, per
+  operation including the EM stack traffic: add 372 / 246 cycles, mul
+  543 / 267, div 1921 / 1239, long->float 422 / 218, float->long
+  810 / 435, compare 546 / 200; floatbench 4826 / 3862 bytes and
+  1.13M / 0.47M cycles. Open: the cycle gap (operands go through the EM
+  stack in xdata; a register path for 4-byte values would help integer
+  longs too), NaN comparisons are not unordered (cmf gives 1).
 
 ### M4 — Language matrix on `i51`
 
@@ -543,9 +563,23 @@ DOS/CP-M matrix in BRICKWRIGHT-PLAN.
   (CI, stc12 and stc89) checks that -Gline adds no code, that the map
   agrees with the image, and that every mapped line address is executed.
   The disassembler agrees with emu8051-stc's on the length of all 256
-  opcodes. Open: the stc-compiler half (stc_symtab reading this map to
-  write the 004 symbols file with the scheduler's addresses) and a
-  debugger stepping an ACK build.
+  opcodes.
+  External service progress and pending consumers, 2026-12-01:
+  [stc-compiler PR #28](https://github.com/CrispStrobe/stc-compiler/pull/28)
+  at head `578f1a5daecd6c945b2b3b478e878d69b4cefc81` was merged as
+  `b440565aea841e81a8fa4a37a03cef9ddc438631` on 2026-12-01. It
+  adds ACK listings and spec-004 symbols to the service's disassembly and
+  symbol responses, translates the pseudocode emitter's SDCC keywords via
+  Keil syntax and `keil2ack`, and records task globals and `bw_ms` in
+  `xram`. The PR reports 31 end-to-end checks and nine matching scheduler
+  yields on emu8051-stc and ucsim, including state and time comparisons
+  with SDCC; these external branch results have not been rerun here.
+  Consumer work remains: `load-symbols.mjs`, task/`bw_ms` scheduler
+  helpers, IRAM reads and state-conditioned breakpoints still assume
+  internal RAM instead of honoring the symbol's `space`. Code breakpoints
+  and explicit xram reads work according to the PR. M5.2 remains pending
+  until those consumers can step the ACK build using the correct address
+  space; service deployment has not been verified here.
 - **M5.3 Keil C51 input**: the Keil translator gets an ACK output mode using
   the M3.4 convention instead of SDCC keywords. DoD: translator test suite
   passes in both modes; compile-success rate on a Keil benchmark reported

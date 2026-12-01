@@ -1,11 +1,11 @@
 #!/usr/bin/env python3
-"""Intel ASM51 sources through scripts/asm51toack.py give ASEM-51's bytes
+"""Intel ASM51 sources through scripts/asm51toack.py reproduce reference bytes
 (I51-PLAN M5.1).
 
     test-asm51toack.py --staging <ack prefix>
 
 For every source under mach/i51/tests/asm51 with an image beside it (.hex,
-made by ASEM-51; see the README there): assemble it with asm51toack, and
+made by ASEM-51 or independently specified; see the README there): assemble it with asm51toack, and
 require every byte of the expected image, and zeros (ORG padding) anywhere
 else.
 
@@ -60,13 +60,21 @@ def main():
     p.add_argument("--json", type=Path, help="write source-bound reference and macro receipts")
     args = p.parse_args()
     args.staging = args.staging.resolve()
-    fixtures = sorted(h for h in (root / "mach/i51/tests/asm51").rglob("*.hex"))
+    fixture_dir = root / "mach/i51/tests/asm51"
+    fixtures = sorted(fixture_dir.rglob("*.hex"))
+    origins = {path: "independent" if path.relative_to(fixture_dir).parts[0] == "handmade"
+               else "ASEM-51 V1.3" for path in fixtures}
+    independent_count = sum(origin == "independent" for origin in origins.values())
+    asem_count = len(fixtures) - independent_count
     macro_dir = root / "tests/asm51-macros"
     macro_cases = json.loads((macro_dir / "cases.json").read_text())["cases"]
     sources = [root / "scripts/asm51toack.py", Path(__file__).resolve(),
-               root / "scripts/i51-aout2ihx.py", macro_dir / "cases.json"]
+               root / "scripts/i51-aout2ihx.py", macro_dir / "cases.json",
+               fixture_dir / "README"]
     report = {"schemaVersion": 1, "status": "failed",
-              "scope": "67 retained ASEM-51 reference images plus independently specified macro byte and malformed-source controls; no hardware execution claim.",
+              "scope": (f"{len(fixtures)} reference images ({asem_count} ASEM-51 V1.3, "
+                        f"{independent_count} independently specified) plus {len(macro_cases)} "
+                        "independent macro byte and malformed-source controls; no hardware execution claim."),
               "sourceRevision": subprocess.check_output(["git", "rev-parse", "HEAD"], cwd=root, text=True).strip(),
               "sourceSha256": {str(path.relative_to(root)): sha256(path) for path in sources},
               "nativeTools": {name: sha256(args.staging / name) for name in
@@ -81,6 +89,7 @@ def main():
             row = assemble(root, args.staging, src, out)
             row.update(source=str(src.relative_to(root)),
                        reference=str(hexf.relative_to(root)), referenceSha256=sha256(hexf),
+                       referenceOrigin=origins[hexf],
                        passed=False)
             report["referenceCases"].append(row)
             name = src.relative_to(root / "mach/i51/tests/asm51")
@@ -93,7 +102,7 @@ def main():
             extra = [a for a, b in got.items() if a not in want and b != 0]
             if wrong or extra:
                 a = (wrong or extra)[0]
-                print(f"{name}: FAIL at 0x{a:04x}: ASEM-51 {want.get(a)}, ACK {got.get(a)}")
+                print(f"{name}: FAIL at 0x{a:04x}: reference {want.get(a)}, ACK {got.get(a)}")
                 bad += 1
             else:
                 row["passed"] = True
@@ -126,7 +135,8 @@ def main():
     if args.json:
         args.json.parent.mkdir(parents=True, exist_ok=True)
         args.json.write_text(json.dumps(report, indent=2) + "\n")
-    print(f"{len(fixtures) - reference_bad}/{len(fixtures)} identical to ASEM-51")
+    print(f"{len(fixtures) - reference_bad}/{len(fixtures)} reference images matched "
+          f"({asem_count} ASEM-51, {independent_count} independently specified)")
     print(f"{report['summary']['macroPassed']}/{len(macro_cases)} independent macro controls passed")
     return 1 if bad else 0
 

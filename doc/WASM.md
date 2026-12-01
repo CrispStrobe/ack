@@ -35,7 +35,13 @@ five 8051 destinations, with three console channels and explicit unavailable
 file/clock services. Fortran also uses an integer profile on the other 8051 targets and
 Z80 benchmark machine. The editor's Example action selects the same measured
 fixture. These profiles preserve real code/RAM limits; they do not promise
-arbitrary formatted I/O or floating-point programs fit.
+arbitrary formatted I/O or floating-point programs fit. STC12 additionally uses
+integer examples for Modula-2 and BASIC: the larger console fixtures exceed its
+available xdata, while the integer fixtures and deliberate wrong expectations
+execute correctly. STC15 BASIC uses the same integer profile for its larger
+arithmetic fixture's RAM limit. C/Pascal on STC12 and C/Pascal/Modula-2 on STC15
+retain the measured console profile. Every advertised 8051 matrix fixture is
+executed in the CPU runner; the gate no longer skips these console profiles.
 
 Algol uses the real compiler images produced by the maintained EM24 and EM44
 bootstraps. The normal driver selects the image and matching initialization data

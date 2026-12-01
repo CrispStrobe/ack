@@ -741,6 +741,8 @@ def convert(text):
             raise Error(f"line {n}: {e}")
     if c.rec is not None:
         raise Error(f"unterminated {c.rec[0]} block: missing ENDM")
+    if c.cond:
+        raise Error("unterminated IF block: missing ENDIF")
     if not c.areas:
         c.areas.append((0, []))
     return c

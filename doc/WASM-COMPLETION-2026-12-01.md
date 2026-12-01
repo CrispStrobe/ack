@@ -27,9 +27,9 @@ image. Only CP/M has the editor's separate application execution worker.
 ## Reconcile before extending
 
 The working branch incorporates the earlier all-target PR #63 rather than
-reimplementing it. Main through `719d5bdeb07d5cbae905175df97e417e548f340a`
+reimplementing it. Main through `d84217b4753e88e2dfc268a1821f000106195cc9`
 is reconciled, including the 8051 assembler/size/relocation work, VideoCore
-PR #77 and the subsequently merged macro/documentation PRs #79/#80. The earlier
+PR #77, macro/documentation PRs #79/#80 and floating/README PRs #82/#83. The earlier
 reconciliation through `f4f4dde7` changed ancestry only; the newer main adds
 macro conversion and a README structure that is reconciled with current facts.
 
@@ -52,9 +52,20 @@ links are incorporated with the current seven language families, 23 targets and
 148-pair candidate boundaries; unverified historical counts are not restated
 as current compiler results.
 
-PR #82's binary32 support changes the 8051 floating ABI. Its isolated combined
-review preserves the current output-buffering and retained-argument repairs;
-incorporation is contingent on focused ABI, floating and runtime checks.
+The [PR #82 integration review](PR82-INTEGRATION-REVIEW-2026-12-01.md) qualifies
+the changed 8051 floating ABI in a private combined installation before its
+incorporation. Both new assembly emitters use the existing buffered output
+path; descriptors retain Fortran and compact Occam. A demonstrated defect in
+subnormal comparisons is repaired to match the documented flush-to-zero
+arithmetic policy. The focused result includes 40 successful programs, eight
+deliberately wrong expectations and eight named capacity rejections, plus four
+512-pair differential runs and six native assembly-placement controls. These
+are scoped binary32 measurements, not complete IEEE conformance.
+
+The maintained native/Wasm assembly gate now requires 75 cases, including exact
+floating constants and operations inside the correct procedure. The final
+package workflow also repeats 512 operand pairs at O0/O1 on both mcs51 and
+stc12, retaining generated source, images, UART bytes, failures and identities.
 
 Incremental commits are saved to the existing remote PR branch with a checked
 expected head and no force rewrite. Historical component evidence retains its
@@ -157,6 +168,24 @@ known private register-argument helpers retain their ABI. A raw-EM regression
 checks the retained argument independently of the Occam compiler, with old,
 repaired and deliberately wrong-oracle execution cells. Hardware-stack snapshot
 hooks also recognize the Occam scheduler's names as well as Modula-2's.
+
+### Executable 8051 matrix examples
+
+The [capacity review](I51-MATRIX-CAPACITY-2026-12-01.md) removes a remaining
+execution blind spot. The earlier generic runner skipped all STC console
+profiles. Direct execution finds ten inherited startup-capacity failures among
+32 STC12/STC15 console cells, despite successful linking: STC12 M2/BASIC and the
+larger STC15 BASIC fixture have static data above their main-stack top.
+
+The catalog now selects the existing checked integer profiles for STC12
+Modula-2/BASIC and STC15 BASIC. Independent preflights pass eight STC12 positives
+and eight wrong expectations under the new ABI, plus twelve STC15 BASIC controls
+under the earlier qualified ABI. C/Pascal on STC12 and C/Pascal/Modula-2 on STC15
+retain the console profile. Tiny STC89/STC15W, Fortran and Occam profiles remain
+explicit. The pair count stays 148. The final matrix requires CPU execution of
+every advertised i51 fixture, and the maintained constrained-profile gate now
+requires 104 positive/error cells; combined final-stage results remain separate
+from these component receipts.
 
 ## Remaining unsupported language/model combinations
 

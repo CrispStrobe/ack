@@ -229,6 +229,14 @@ static void intop(struct e_instr* p, const char* base)
 	emitf("\tlcall .%s%ld\n", base, (long)s);
 }
 
+/* Floating point: only 4-byte floats (the descr makes double 4 bytes). */
+static void fltop(struct e_instr* p, const char* base)
+{
+	if (p->em_argtype != cst_ptyp || p->em_cst != 4)
+		fatal("only 4-byte floating point is supported: ", base);
+	emitf("\tlcall .%s4\n", base);
+}
+
 static void put_ilb(struct e_instr* p)
 {
 	emitf(".I%d_%ld", procno, (long)p->em_ilb);
@@ -841,10 +849,51 @@ static void mnem1(struct e_instr* p)
 		case op_mon: call(".mon"); break;
 		case op_lin: case op_lni: case op_fil: case op_nop: break;
 
-		default: /* floating point */
+		/* floating point (I51-PLAN M3.10): 4 bytes, IEEE binary32 */
+		case op_adf: fltop(p, "adf"); break;
+		case op_sbf: fltop(p, "sbf"); break;
+		case op_mlf: fltop(p, "mlf"); break;
+		case op_dvf: fltop(p, "dvf"); break;
+		case op_ngf: fltop(p, "ngf"); break;
+		case op_cmf: fltop(p, "cmf"); break;
+		case op_fif: fltop(p, "fif"); break;
+		case op_fef: fltop(p, "fef"); break;
+		case op_zrf: fltop(p, "zer"); break;
+		case op_cif: call(".cif"); break;
+		case op_cuf: call(".cuf"); break;
+		case op_cfi: call(".cfi"); break;
+		case op_cfu: call(".cfi"); break; /* the same routine */
+		case op_cff: asp(4); break; /* 4 to 4 bytes: drop the two sizes */
+
+		default:
 			call(".unimp");
 			break;
 	}
+}
+
+/* A floating constant: IEEE binary32 (4 bytes) or binary64 (8),
+ * little-endian, rounded to nearest by the host's strtof/strtod. */
+static void fcon(struct e_instr* p)
+{
+	if (p->em_size == 4)
+	{
+		float f = strtof(p->em_string, NULL);
+		uint32_t u;
+		memcpy(&u, &f, 4);
+		emitf("\t.data2 %lu, %lu\n", (unsigned long)(u & 0xffff),
+		    (unsigned long)(u >> 16));
+	}
+	else if (p->em_size == 8)
+	{
+		double d = strtod(p->em_string, NULL);
+		uint64_t u;
+		int i;
+		memcpy(&u, &d, 8);
+		for (i = 0; i < 4; i++)
+			emitf("\t.data2 %lu\n", (unsigned long)((u >> (16 * i)) & 0xffff));
+	}
+	else
+		fatal("unsupported floating constant size", NULL);
 }
 
 static void data_item(struct e_instr* p)
@@ -869,7 +918,7 @@ static void data_item(struct e_instr* p)
 			break;
 		}
 		case fco_ptyp:
-			emitf("\t.space %ld\n", (long)p->em_size); /* no floating point */
+			fcon(p);
 			break;
 		case str_ptyp:
 		{

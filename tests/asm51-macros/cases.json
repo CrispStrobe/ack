@@ -102,6 +102,11 @@
       "reject": "missing ENDM"
     },
     {
+      "id": "unterminated-if",
+      "source": "unterminated-if.a51",
+      "reject": "missing ENDIF"
+    },
+    {
       "id": "excess-arguments",
       "source": "excess-arguments.a51",
       "reject": "too many macro arguments"
