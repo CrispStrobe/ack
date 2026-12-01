@@ -126,7 +126,7 @@ async function main() {
     await mkdir(output, {recursive: true});
     const report = {schemaVersion: 1, status: 'failed', platform: args['--platform'],
         scope: 'Actual native/Wasm full EM interpreter: argv/environment, binary files and seeking, '
-            + 'decimal/IEEE binary64 initialization, array descriptor bounds, historical C/Pascal programs, '
+            + 'compiled and injected decimal/IEEE binary64 initialization, array descriptor bounds, historical C/Pascal programs, '
             + 'and bounded malformed-load rejection. No hardware/platform promotion is implied.',
         node: process.version, timeoutMs: TIMEOUT, outputLimitBytes: LIMIT, commands: [], cases: [], inputs: {}};
     const snapshot = async path => {
@@ -154,6 +154,10 @@ async function main() {
                 name => 'share/ack/' + args['--platform'] + '/' + name)]) await snapshot(resolve(ackdir, name));
         const cases = [];
         for (const opt of [0, 1]) {
+            cases.push({id: 'compiled-ieee-initializers-O' + opt,
+                image: await compile('compiled-ieee-initializers-O' + opt,
+                    'tests/wasm/em22/float-initializers.c', [], opt),
+                stdout: 'EM22 float initializers and arithmetic OK\n', warnings: [5, 42, 63]});
             cases.push({id: 'files-argv-float-O' + opt, image: await compile('host-O' + opt, 'tests/int/host.c', [], opt),
                 args: ['marker', 'host.bin'], stdout: 'argv=marker\nfile=4 bytes\ndouble=3.375\n'
                     + 'signed=-2147483648\nunsigned=4294967295\n', outputFiles: {'host.bin': '4100420a'}, warnings: [5, 11]});
