@@ -1,4 +1,4 @@
-/* File channels for the maintained EM monitor ABI. */
+/* File channels for the maintained EM monitor and Minix sgtty ABIs. */
 #include <errno.h>
 #include <fcntl.h>
 #include <sgtty.h>
@@ -50,5 +50,10 @@ void ocm_file_mode(FILE *fp, long mode)
         tty.sg_flags &= ~(RAW | ECHO | CRMOD);
         tty.sg_flags |= CBREAK;
     }
+#ifdef __minix68k
+    /* Minix implements the real TIOCSETP request, but not TIOCSETN. */
+    if (ioctl(fd, TIOCSETP, &tty) == -1) io_failure();
+#else
     if (ioctl(fd, TIOCSETN, &tty) == -1) io_failure();
+#endif
 }
