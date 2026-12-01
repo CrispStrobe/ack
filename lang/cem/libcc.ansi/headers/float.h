@@ -51,6 +51,27 @@
 #define	FLT_MIN_10_EXP		(-37)
 #define	FLT_MIN_EXP		(-125)
 
+#if _EM_DSIZE == 4	/* double is binary32 (the i51 platforms) */
+#define	DBL_DIG			FLT_DIG
+#define	DBL_EPSILON		1.19209290e-07
+#define	DBL_MANT_DIG		FLT_MANT_DIG
+#define	DBL_MAX			3.40282347e+38
+#define	DBL_MAX_10_EXP		FLT_MAX_10_EXP
+#define	DBL_MAX_EXP		FLT_MAX_EXP
+#define	DBL_MIN			1.17549435e-38
+#define	DBL_MIN_10_EXP		FLT_MIN_10_EXP
+#define	DBL_MIN_EXP		FLT_MIN_EXP
+
+#define	LDBL_DIG		FLT_DIG
+#define	LDBL_EPSILON		1.19209290e-07L
+#define	LDBL_MANT_DIG		FLT_MANT_DIG
+#define	LDBL_MAX		3.40282347e+38L
+#define	LDBL_MAX_10_EXP		FLT_MAX_10_EXP
+#define	LDBL_MAX_EXP		FLT_MAX_EXP
+#define	LDBL_MIN		1.17549435e-38L
+#define	LDBL_MIN_10_EXP		FLT_MIN_10_EXP
+#define	LDBL_MIN_EXP		FLT_MIN_EXP
+#else
 #define	DBL_DIG			15
 #define	DBL_EPSILON		2.2204460492503131e-16
 #define	DBL_MANT_DIG		53
@@ -70,6 +91,7 @@
 #define	LDBL_MIN		2.2250738585072014e-308L
 #define	LDBL_MIN_10_EXP		(-307)
 #define	LDBL_MIN_EXP		(-1021)
+#endif
 
 #define	FLT_ROUNDS		1
 #define	FLT_RADIX		2
