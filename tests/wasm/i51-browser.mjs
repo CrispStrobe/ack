@@ -29,7 +29,8 @@ const fixtures = [
   ['stc89', 'c', 'mach/i51/examples/blink.c', {}],
   ['stc15', 'pascal', 'tests/wasm/pascal/integers.p', {}],
   ['mcs51', 'modula2', 'tests/wasm/modula2/integers.mod', {}],
-  ['stc12', 'basic', 'tests/wasm/basic/integers.bas', {}],
+  // BASIC's runtime needs about 3 KB of data: only the 32 KB mcs51 has it.
+  ['mcs51', 'basic', 'tests/wasm/basic/integers.bas', {}],
   ['z80bench', 'c', 'tests/wasm/integers.c', {}],
 ];
 

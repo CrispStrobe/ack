@@ -104,8 +104,8 @@ jobs:
         python3 scripts/i51-suite.py --staging .obj/staging --emu8051-run .obj/emu8051-run --plat stc15 --part 1 --no-mem bss,SemaTest,floatio.c
         # calloc: with the register allocator the test runs to the end, and
         # calloc(1, 1) finds no heap in 256 bytes of xdata: correct, not a bug.
-        python3 scripts/i51-suite.py --staging .obj/staging --emu8051-run .obj/emu8051-run --plat stc89 --part 2 --cycles 2000000000 --no-mem bss,calloc,pascalsets,setjmp,structcopy,bug-157-i80-varargs,bug-164-faddrn,newdispose,bug-22-inn,ConvTest,NestProc,OpenArray,SemaTest,Set100,StringTest,constfold,float.c,floatbench.c,floatio.c --skip calloc
-        python3 scripts/i51-suite.py --staging .obj/staging --emu8051-run .obj/emu8051-run --plat stc15w --part 3 --no-mem bss,calloc,pascalsets,setjmp,structcopy,bug-157-i80-varargs,bug-164-faddrn,newdispose,bug-22-inn,ConvTest,NestProc,OpenArray,SemaTest,Set100,StringTest,constfold,float.c,floatbench.c,floatio.c --skip calloc
+        python3 scripts/i51-suite.py --staging .obj/staging --emu8051-run .obj/emu8051-run --plat stc89 --part 2 --cycles 2000000000 --no-mem bss,calloc,setjmp,bug-157-i80-varargs,bug-164-faddrn,newdispose,bug-22-inn,ConvTest,NestProc,OpenArray,SemaTest,Set100,StringTest,constfold,float.c,floatbench.c,floatio.c --skip calloc
+        python3 scripts/i51-suite.py --staging .obj/staging --emu8051-run .obj/emu8051-run --plat stc15w --part 3 --no-mem bss,calloc,setjmp,bug-157-i80-varargs,bug-164-faddrn,newdispose,bug-22-inn,ConvTest,NestProc,OpenArray,SemaTest,Set100,StringTest,constfold,float.c,floatbench.c,floatio.c --skip calloc
         # A generic 8052 with 32 KB of external RAM, run on the 12T STC89 model.
         python3 scripts/i51-suite.py --staging .obj/staging --emu8051-run .obj/emu8051-run --plat mcs51 --part 2 --cycles 2000000000
     - name: i51 floating point against IEEE-754 binary32 (randomized, bit-exact)

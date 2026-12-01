@@ -1,9 +1,12 @@
 The i51 (8051 / MCS-51) back end: ABI record
 ==========================================
 
-Status: design record for I51-PLAN M3.1, 2026-11-30. Nothing here is
-implemented yet; each section names the milestone that implements it.
-Targets: STC12C5A60S2, STC15F2K60S2, STC89C52(RC), generic 8051/8052.
+Status: I51-PLAN M3.1. Written as a design record on 2026-11-30, reviewed
+against the implementation on 2026-12-01: every section describes what
+mach/i51/be, mach/i51/libem and the plat/ directories do now, and names
+the milestone that introduced it.
+Targets: STC12C5A60S2, STC15F2K60S2, STC89C52(RC), STC15W408AS, generic
+8051/8052.
 
 1. Sizes
 --------
@@ -20,9 +23,10 @@ Targets: STC12C5A60S2, STC15F2K60S2, STC89C52(RC), generic 8051/8052.
   reached through DPTR and MOVX. Everything EM addresses lives there:
   initialised data, BSS, heap and the EM stack.
 
-  code   program text and read-only tables (MOVC). EM `rom` data stays
-         in xdata in this design (EM cannot tell it from `con`); moving it
-         to code memory is a later optimisation (I51-PLAN M3.9).
+  code   program text and read-only tables (MOVC). EM `rom` data,
+         string constants included, stays in xdata (EM cannot tell it
+         from `con`); <i51code.h> moves tables to code memory explicitly
+         (section 9).
   idata  the hardware stack (return addresses only, via LCALL/RET),
          the register bank, and the runtime's direct-addressed state
          (section 4).
@@ -43,13 +47,22 @@ Targets: STC12C5A60S2, STC15F2K60S2, STC89C52(RC), generic 8051/8052.
 
   A, B        scratch; A is the accumulator for all arithmetic.
   R0..R7      bank 0. The code generator uses the pairs R2:R3, R4:R5,
-              R6:R7 as 16-bit registers (low byte in the even register),
-              like BC/DE/HL on i80. R0, R1 are scratch pointers for @Ri.
+              R6:R7 as 16-bit registers (low byte in the even register).
+              R0, R1 are scratch pointers for @Ri.
   DPTR        address register for MOVX/MOVC; not preserved across calls.
   PSW         carry and flags; bank select stays 0 outside interrupts.
 
-  Caller-saved: everything. A procedure may clobber A, B, R0..R7, DPTR.
-  (ncg's i80 table works the same way.)
+  Caller-saved: every register. A procedure may clobber A, B, R0..R7 and
+  DPTR; which runtime routine clobbers what is listed in
+  libem/CLOBBERS (checked by scripts/i51-clobbers.py). Callee-saved: the
+  idata variable pool 0x40..0x4F (section 4).
+
+  The top of the EM stack may be held in registers (M3.9): R6:R7 holds
+  the top 2-byte item when bit HIN is set, R4:R5 the item below it when
+  HIN2 is set; HOUT asks a runtime routine to leave its result in R6:R7.
+  A held item is pushed to xdata before anything that needs the EM stack
+  complete; an interrupt handler starts with the bits clear (.isave),
+  and so does a trap handler.
 
 4. The EM stack and frames
 --------------------------
@@ -62,7 +75,8 @@ Targets: STC12C5A60S2, STC15F2K60S2, STC89C52(RC), generic 8051/8052.
     0x0c .hp  (2)  heap pointer (EM `lor 2` / `str 2`)
     0x0e .fra (8)  function return area (EM `ret` / `lfr`)
     0x16 .ign (2)  ignored-trap mask; 0x18 .trp (2) trap handler
-    0x20 .t   (16) runtime scratch
+    0x20 .t   (16) runtime scratch; bits 0x2f.0..4 are SIGNA, SIGNB,
+                   HIN, HOUT, HIN2
     0x30 .. 0x3F   locals of leaf procedures (section 2)
     0x40 .. 0x4F   variable pool of the second code path, callee-saved
                    (doc/I51-REGALLOC.md, R4)
@@ -72,35 +86,58 @@ Targets: STC12C5A60S2, STC15F2K60S2, STC89C52(RC), generic 8051/8052.
     caller  pushes arguments on the EM stack, then LCALL.
     callee  prologue: push a 4-byte header -- the caller's .lb and the
             hardware SP -- on the EM stack; .lb := .sp; .sp -= locals.
-    return  values of 2 bytes in R6:R7 (R7 high), 4 bytes in R4:R7;
-            larger ones in .fra. Epilogue: .sp := .lb; pop .lb; RET.
+    return  the value (up to 8 bytes) in .fra, which the caller reads
+            with `lfr`. Epilogue (.unwind): .sp := .lb; pop .lb and the
+            saved SP; RET.
     caller  removes the arguments (EM `asp`).
 
-  The generated code passes each instruction's operand in DPTR and gets
-  values back in R6:R7 (R4..R7 for 4 bytes); see mach/i51/be/be.c.
+  That is the convention at every exported procedure and every call
+  through a pointer, so separately compiled code and hand-written
+  assembly see only it. Inside one file mach/i51/be may use cheaper
+  forms (M3.9, doc/I51-REGALLOC.md): frameless leaves with locals in
+  idata 0x30..0x3F; procedures called only directly, with 2 or 4 bytes
+  of arguments, take them in R6:R7 (and R4:R5) and return in R6:R7;
+  "light" non-leaf procedures of that kind save their pool slots with
+  PUSH/POP instead of building a frame. A procedure with a frame keeps up
+  to 8 register candidates in the pool 0x40..0x4F and saves the slots it
+  uses in its frame.
 
   So an EM frame is [arguments][saved LB, saved SP][locals] in xdata,
   with LB pointing at the header: locals are at LB-n and argument n at
   LB+4+n, util/emvm's layout. The saved hardware SP lets `gto` (and so
   longjmp) unwind the return addresses as well as the EM stack. The return address is on
-  the hardware stack, so call depth is bounded by idata (about 80 levels
-  on a 256-byte part with the state above); recursion deeper than that
-  traps with ESTACK in the call helper (I51-PLAN M3.3).
+  the hardware stack, so call depth is bounded by idata (0x50..0xFF on
+  parts with 256 bytes of idata).
+
+  Stack limits, per platform in its generated boot.s:
+    .stacktop  where the main EM stack starts (it grows down)
+    .isrtop    top of the interrupt handlers' own EM stack, which sits
+               between .stacktop and .isrtop (96 bytes; 16 on the
+               256-byte-xdata parts)
+    .minstack  EM stack a program must have left at reset, or it stops
+               with status 0xED before running
+    .stkgap    room kept between the EM stack and the heap: every frame
+               entry traps ESTACK if SP would come within .stkgap of HP,
+               and brk traps EHEAP if HP would come within .stkgap of SP
+               (32 bytes; 16 on the 256-byte-xdata parts, I51-PLAN M3.6)
 
 5. Code generator
 -----------------
 
-  First stage (I51-PLAN M3.3): mach/i51/be, a direct translator from
-  compact EM to 8051 assembly, plus the runtime mach/i51/libem written in
-  8051 assembly. Each EM instruction becomes a short inline sequence or a
-  call into libem; the semantics are util/emvm's, so the VM and its test
-  results are the reference. The EM stack lives in xdata, so this code is
-  compact but not fast.
+  mach/i51/be, a direct translator from compact EM to 8051 assembly
+  (I51-PLAN M3.3), plus the runtime mach/i51/libem written in 8051
+  assembly, split into one object per routine at build time so a program
+  links only what it uses. The semantics are util/emvm's, so the VM and
+  its test results are the reference.
 
-  ncg (table-driven, as for i80) was the original choice; it is deferred
-  to the optimisation step (M3.9), where keeping the top of the EM stack
-  in registers, peephole rules, or an ncg table are measured against this
-  translator. The ABI above does not depend on the choice.
+  be reads the whole file before emitting and has two paths per
+  procedure (doc/I51-REGALLOC.md): the register-allocating path, on by
+  default, keeps a compile-time model of the EM stack in registers and
+  emits 16-bit operations inline; procedures it does not handle (floats,
+  lxl/lxa, gto, lor/str, unusual sizes) use the first translator,
+  instruction by instruction, with the held top of stack. A peephole pass
+  follows. ncg, the original choice, was not needed; the ABI above does
+  not depend on the choice.
 
 6. Assembler and linker
 -----------------------
@@ -113,13 +150,16 @@ Targets: STC12C5A60S2, STC15F2K60S2, STC89C52(RC), generic 8051/8052.
     8-bit PC-relative (SJMP, Jcc, DJNZ, CJNE)   resolved within a section
                                                 by the assembler; across
                                                 sections an error
-    11-bit page (AJMP, ACALL)                   a new relocation type in
-                                                led (I51-PLAN M3.2)
+    11-bit page (AJMP, ACALL)                   RELO8051A: led checks
+                                                the 2 KB page at the final
+                                                address (I51-PLAN M5.1)
 
-  Generated code uses LJMP/LCALL and short branches only; AJMP/ACALL are
-  for hand-written assembly. Output: led's ack.out, then Intel HEX from
-  address 0 (aslod -r for the ROM/RAM split, as on z80bench, plus a HEX
-  writer).
+  Generated code uses LJMP/LCALL and short branches only; a short branch
+  out of range is expanded (an inverted short branch around an LJMP).
+  AJMP/ACALL are for hand-written assembly. Output: led's ack.out, then
+  Intel HEX from address 0 (aslod -x, initialised data appended after the
+  code); scripts/i51-aout2ihx.py writes HEX for images with several .org
+  areas.
 
 7. SFR, bit and interrupt access (I51-PLAN M3.4)
 ------------------------------------------------
@@ -133,14 +173,21 @@ Targets: STC12C5A60S2, STC15F2K60S2, STC89C52(RC), generic 8051/8052.
         #define P1 (*(volatile unsigned char*)0xFF90)
     Non-constant addresses in the window trap (EMEMFLT): SFRs are not
     indirectly addressable on the 8051.
-  - Bits: bit-addressable SFRs are reached by read-modify-write of the
-    byte; SETB/CLR peephole patterns follow in M3.9.
+  - Bits: each bit is a NAME_SFR / NAME_BIT pair in the header, used
+    with SETB(name), CLRB(name) and GETB(name). The SFR macro SFR_AT(a)
+    is the xdata address 0xFF00 + a. The peephole pass turns a
+    read-modify-write of an SFR with a constant into orl/anl/xrl direct,
+    or setb/clr/cpl for one bit of a bit-addressable SFR, and a test of
+    one bit into jb/jnb, so ports are updated through their latch.
+  - The runtime libraries are compiled with ack -LIB, which passes -l to
+    be: no window checks on pointer accesses there.
   - Interrupts: the platform's vector table at 0x0003 + 8*N (the parts'
     datasheets; PCA at 0x003B) jumps to fixed-name C functions
     (`isr_timer0`, `isr_uart`, `isr_pca`, ...). The vector stub saves
     PSW, A, B, DPTR, R0..R7 and the runtime state of section 4 that the
-    handler can change, switches nothing else, and calls the handler with
-    the ordinary convention. The vector jumps to .vec_<name>, which
+    handler can change (.isave/.irestore, including the leaf locals),
+    moves .sp to the interrupt EM stack (section 4), and calls the
+    handler with the ordinary convention. The vector jumps to .vec_<name>, which
     mach/i51/be emits in front of each handler it compiles; libem's
     default .vec_<name> is a RETI, so a program without handlers links
     no save/restore code. A handler written in assembly must define its
@@ -161,9 +208,18 @@ Targets: STC12C5A60S2, STC15F2K60S2, STC89C52(RC), generic 8051/8052.
   Part limits come from one table (mach/i51/parts/README) shared with
   stc-compiler, the lab and brickwright. Each platform's boot.s is
   generated from its part data (scripts/gen-i51-boot.py): the vector
-  table and the console UART setup. The startup code (libem/start.s) sets
-  SP, clears BSS, copies initialised data from code memory, sets .sp to
-  the top of xdata and calls _m_a_i_n.
+  table, the console UART setup and the stack limits of section 4. The
+  startup code (libem/start.s) sets SP, clears idata, checks that data,
+  BSS and .minstack fit below .stacktop (else exit status 0xED), copies
+  initialised data from code memory, clears BSS, sets .sp and .hp and
+  calls _m_a_i_n. The exit status follows the program's UART output as
+  one byte: 0 on success, the trap number then 0xEE after an unhandled
+  trap, the trap number then 0xED after a stack or heap overflow.
+
+  On the 256-byte-xdata parts, EM data, string constants, the heap and
+  both EM stacks share those 256 bytes; Pascal's file buffer is 1 byte
+  there (PC_BUFLEN, -B1) and its write path is shortened
+  (ACKCONF_PC_FLATWRITE), so a small Pascal program fits.
 
 9. Constants in code memory (I51-PLAN M3.7)
 -------------------------------------------
@@ -210,5 +266,6 @@ Targets: STC12C5A60S2, STC15F2K60S2, STC89C52(RC), generic 8051/8052.
 ----------
 
   Every milestone is measured against util/emvm (same EM, same sizes)
-  and against SDCC through scripts/z80bench-parity.py's STC columns, on
-  emu8051-stc and ucsim-stc.
+  and against SDCC through scripts/z80bench-parity.py's STC columns and
+  scripts/i51-sweep.py (doc/I51-PARITY.md), on emu8051-stc. CI runs the
+  plat test suites, the examples and the sweep on every i51 platform.
