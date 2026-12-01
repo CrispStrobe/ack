@@ -63,9 +63,10 @@ native/Node artifact comparisons and checked executions per host. A separate
 12 freshly regenerated table/parser/native/Wasm files are byte-identical.
 The [source-bound evidence](doc/audit/2026-12-01/mips-reproducibility/summary.json)
 and runnable MIPS-only package retain that exact revision. PR #93 adds a fresh
-single-target CI gate; its final required remote qualification and delivery
-remain open alongside PR #68. The earlier 148-pair receipts retain their own
-identities and scope.
+single-target CI gate and repairs a Windows-only Git tree lookup in its test
+harness, with the original failure retained. Final required remote
+qualification and delivery remain open alongside PR #68. The earlier 148-pair
+receipts retain their own identities and scope.
 
 **Integrated predecessor, qualification still separately recorded:** The [CP/M execution continuation](doc/WASM-CPM-RUNNER-2026-11-30.md)
 adds a bounded application worker and explicit editor Run action. Clean source

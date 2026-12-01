@@ -1,0 +1,443 @@
+{
+  "schemaVersion": 1,
+  "scope": "Git tree provenance lookup portability only; no compiler, builder, fixture, generator or assertion change.",
+  "oldCommand": [
+    "git",
+    "rev-parse",
+    "HEAD^{tree}"
+  ],
+  "newCommand": [
+    "git",
+    "show",
+    "-s",
+    "--format=%T",
+    "HEAD"
+  ],
+  "priorFailure": "windows-harness-failure.json",
+  "localQualification": {
+    "schemaVersion": 1,
+    "scope": "MIPS generated token/lookup/grammar files; not whole-package reproducibility",
+    "sourceRevision": "07c4cdeb8775ffc4303e24fa3e75eee469fe646c",
+    "sourceTree": "ddaa506e928f2b7f7104f567012f038941ad157c",
+    "sourceDirty": true,
+    "generator": {
+      "path": "/workspace/scratch/566c02b37a6c/ack/mach/mips/as/mktables.lua",
+      "snapshot": "/workspace/scratch/566c02b37a6c/ack/.obj/mips-table-windows-harness-fix/generator.lua",
+      "sha256": "4b0de162cc876195f49eb66896289fb72d5491a1ae6116ccf6317b0acab7d2a8"
+    },
+    "harnessSha256": "53ffaf8d23ea58604c7463f125e3525f667937db2baba10ee1030013724e8b2f",
+    "wrapperSha256": "466c934f49859aeb2aa75a7cca634735eafded285bc58f781d12d57a14ba4905",
+    "lua": {
+      "path": "/workspace/scratch/5e29bb882a7d/deps/bin/lua",
+      "version": "Lua 5.3.6  Copyright (C) 1994-2020 Lua.org, PUC-Rio"
+    },
+    "fixtures": {
+      "small": {
+        "inputSha256": "50a7fa750638285dfab0326c5a73d3aa8895f85158a96550556c9ca6da188fcc",
+        "keywordCount": 5,
+        "cases": [
+          {
+            "mode": "native-1",
+            "command": [
+              "/workspace/scratch/5e29bb882a7d/deps/bin/lua",
+              "/workspace/scratch/566c02b37a6c/ack/.obj/mips-table-windows-harness-fix/ordered-pairs.lua",
+              "native",
+              "/workspace/scratch/566c02b37a6c/ack/.obj/mips-table-windows-harness-fix/generator.lua",
+              "/workspace/scratch/566c02b37a6c/ack/.obj/mips-table-windows-harness-fix/small/native-1/definitions.y",
+              "/workspace/scratch/566c02b37a6c/ack/.obj/mips-table-windows-harness-fix/small/native-1/tokens.y",
+              "/workspace/scratch/566c02b37a6c/ack/.obj/mips-table-windows-harness-fix/small/native-1/rules.y"
+            ],
+            "errors": [],
+            "passed": true,
+            "exitCode": 0,
+            "stdoutSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+            "stderrSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+            "files": {
+              "definitions.y": {
+                "bytes": 175,
+                "sha256": "1e957e35ff56a4150e3c5f87feb5419f3f2772418f6800bd66b594d18ef1953c"
+              },
+              "tokens.y": {
+                "bytes": 115,
+                "sha256": "96ac5f180f4620bb94b6a0387d2d1419bcf82e046c3697bbb45d2859d710db10"
+              },
+              "rules.y": {
+                "bytes": 332,
+                "sha256": "327ba482f3a71dca682be88101e6d4ca07199f0a90082e0f0e276d2d74e11e57"
+              }
+            }
+          },
+          {
+            "mode": "native-2",
+            "command": [
+              "/workspace/scratch/5e29bb882a7d/deps/bin/lua",
+              "/workspace/scratch/566c02b37a6c/ack/.obj/mips-table-windows-harness-fix/ordered-pairs.lua",
+              "native",
+              "/workspace/scratch/566c02b37a6c/ack/.obj/mips-table-windows-harness-fix/generator.lua",
+              "/workspace/scratch/566c02b37a6c/ack/.obj/mips-table-windows-harness-fix/small/native-2/definitions.y",
+              "/workspace/scratch/566c02b37a6c/ack/.obj/mips-table-windows-harness-fix/small/native-2/tokens.y",
+              "/workspace/scratch/566c02b37a6c/ack/.obj/mips-table-windows-harness-fix/small/native-2/rules.y"
+            ],
+            "errors": [],
+            "passed": true,
+            "exitCode": 0,
+            "stdoutSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+            "stderrSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+            "files": {
+              "definitions.y": {
+                "bytes": 175,
+                "sha256": "1e957e35ff56a4150e3c5f87feb5419f3f2772418f6800bd66b594d18ef1953c"
+              },
+              "tokens.y": {
+                "bytes": 115,
+                "sha256": "96ac5f180f4620bb94b6a0387d2d1419bcf82e046c3697bbb45d2859d710db10"
+              },
+              "rules.y": {
+                "bytes": 332,
+                "sha256": "327ba482f3a71dca682be88101e6d4ca07199f0a90082e0f0e276d2d74e11e57"
+              }
+            }
+          },
+          {
+            "mode": "native-3",
+            "command": [
+              "/workspace/scratch/5e29bb882a7d/deps/bin/lua",
+              "/workspace/scratch/566c02b37a6c/ack/.obj/mips-table-windows-harness-fix/ordered-pairs.lua",
+              "native",
+              "/workspace/scratch/566c02b37a6c/ack/.obj/mips-table-windows-harness-fix/generator.lua",
+              "/workspace/scratch/566c02b37a6c/ack/.obj/mips-table-windows-harness-fix/small/native-3/definitions.y",
+              "/workspace/scratch/566c02b37a6c/ack/.obj/mips-table-windows-harness-fix/small/native-3/tokens.y",
+              "/workspace/scratch/566c02b37a6c/ack/.obj/mips-table-windows-harness-fix/small/native-3/rules.y"
+            ],
+            "errors": [],
+            "passed": true,
+            "exitCode": 0,
+            "stdoutSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+            "stderrSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+            "files": {
+              "definitions.y": {
+                "bytes": 175,
+                "sha256": "1e957e35ff56a4150e3c5f87feb5419f3f2772418f6800bd66b594d18ef1953c"
+              },
+              "tokens.y": {
+                "bytes": 115,
+                "sha256": "96ac5f180f4620bb94b6a0387d2d1419bcf82e046c3697bbb45d2859d710db10"
+              },
+              "rules.y": {
+                "bytes": 332,
+                "sha256": "327ba482f3a71dca682be88101e6d4ca07199f0a90082e0f0e276d2d74e11e57"
+              }
+            }
+          },
+          {
+            "mode": "ascending",
+            "command": [
+              "/workspace/scratch/5e29bb882a7d/deps/bin/lua",
+              "/workspace/scratch/566c02b37a6c/ack/.obj/mips-table-windows-harness-fix/ordered-pairs.lua",
+              "ascending",
+              "/workspace/scratch/566c02b37a6c/ack/.obj/mips-table-windows-harness-fix/generator.lua",
+              "/workspace/scratch/566c02b37a6c/ack/.obj/mips-table-windows-harness-fix/small/ascending/definitions.y",
+              "/workspace/scratch/566c02b37a6c/ack/.obj/mips-table-windows-harness-fix/small/ascending/tokens.y",
+              "/workspace/scratch/566c02b37a6c/ack/.obj/mips-table-windows-harness-fix/small/ascending/rules.y"
+            ],
+            "errors": [],
+            "passed": true,
+            "exitCode": 0,
+            "stdoutSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+            "stderrSha256": "9f67e71f380081aa57681f0ffb5e0f65b96692069717f334833e98e6abcdb66a",
+            "files": {
+              "definitions.y": {
+                "bytes": 175,
+                "sha256": "1e957e35ff56a4150e3c5f87feb5419f3f2772418f6800bd66b594d18ef1953c"
+              },
+              "tokens.y": {
+                "bytes": 115,
+                "sha256": "96ac5f180f4620bb94b6a0387d2d1419bcf82e046c3697bbb45d2859d710db10"
+              },
+              "rules.y": {
+                "bytes": 332,
+                "sha256": "327ba482f3a71dca682be88101e6d4ca07199f0a90082e0f0e276d2d74e11e57"
+              }
+            },
+            "controlledTraversals": 1,
+            "traversalSha256": "e7203e9a870552fb0fa7d8c33279e83448720ca0d9572838c91c46a18f70399f"
+          },
+          {
+            "mode": "descending",
+            "command": [
+              "/workspace/scratch/5e29bb882a7d/deps/bin/lua",
+              "/workspace/scratch/566c02b37a6c/ack/.obj/mips-table-windows-harness-fix/ordered-pairs.lua",
+              "descending",
+              "/workspace/scratch/566c02b37a6c/ack/.obj/mips-table-windows-harness-fix/generator.lua",
+              "/workspace/scratch/566c02b37a6c/ack/.obj/mips-table-windows-harness-fix/small/descending/definitions.y",
+              "/workspace/scratch/566c02b37a6c/ack/.obj/mips-table-windows-harness-fix/small/descending/tokens.y",
+              "/workspace/scratch/566c02b37a6c/ack/.obj/mips-table-windows-harness-fix/small/descending/rules.y"
+            ],
+            "errors": [],
+            "passed": true,
+            "exitCode": 0,
+            "stdoutSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+            "stderrSha256": "a6bfb1ee7f7d9e362e5eaf1d4239d3d971bf2038b167d953626828b4503f3681",
+            "files": {
+              "definitions.y": {
+                "bytes": 175,
+                "sha256": "1e957e35ff56a4150e3c5f87feb5419f3f2772418f6800bd66b594d18ef1953c"
+              },
+              "tokens.y": {
+                "bytes": 115,
+                "sha256": "96ac5f180f4620bb94b6a0387d2d1419bcf82e046c3697bbb45d2859d710db10"
+              },
+              "rules.y": {
+                "bytes": 332,
+                "sha256": "327ba482f3a71dca682be88101e6d4ca07199f0a90082e0f0e276d2d74e11e57"
+              }
+            },
+            "controlledTraversals": 1,
+            "traversalSha256": "c39b8599e67e5d64ac2e818a79eca9697982e24709af88f2d409f3f2d024a876"
+          },
+          {
+            "mode": "rotated",
+            "command": [
+              "/workspace/scratch/5e29bb882a7d/deps/bin/lua",
+              "/workspace/scratch/566c02b37a6c/ack/.obj/mips-table-windows-harness-fix/ordered-pairs.lua",
+              "rotated",
+              "/workspace/scratch/566c02b37a6c/ack/.obj/mips-table-windows-harness-fix/generator.lua",
+              "/workspace/scratch/566c02b37a6c/ack/.obj/mips-table-windows-harness-fix/small/rotated/definitions.y",
+              "/workspace/scratch/566c02b37a6c/ack/.obj/mips-table-windows-harness-fix/small/rotated/tokens.y",
+              "/workspace/scratch/566c02b37a6c/ack/.obj/mips-table-windows-harness-fix/small/rotated/rules.y"
+            ],
+            "errors": [],
+            "passed": true,
+            "exitCode": 0,
+            "stdoutSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+            "stderrSha256": "eebb6c81ef88da82d5adcf4699dbceae9420b55cd57f5ce788328b272d8b11ac",
+            "files": {
+              "definitions.y": {
+                "bytes": 175,
+                "sha256": "1e957e35ff56a4150e3c5f87feb5419f3f2772418f6800bd66b594d18ef1953c"
+              },
+              "tokens.y": {
+                "bytes": 115,
+                "sha256": "96ac5f180f4620bb94b6a0387d2d1419bcf82e046c3697bbb45d2859d710db10"
+              },
+              "rules.y": {
+                "bytes": 332,
+                "sha256": "327ba482f3a71dca682be88101e6d4ca07199f0a90082e0f0e276d2d74e11e57"
+              }
+            },
+            "controlledTraversals": 1,
+            "traversalSha256": "d33dc7a8ba2124c63a6fbd167441ced3a03538dce8aedf52b7e1d240c2f07be2"
+          }
+        ],
+        "passed": true
+      },
+      "mips32": {
+        "inputSha256": "01cd6b2df0babe6533cd281fa7310f08250f60358b08433b5f7a97d3faa2e81e",
+        "keywordCount": 221,
+        "cases": [
+          {
+            "mode": "native-1",
+            "command": [
+              "/workspace/scratch/5e29bb882a7d/deps/bin/lua",
+              "/workspace/scratch/566c02b37a6c/ack/.obj/mips-table-windows-harness-fix/ordered-pairs.lua",
+              "native",
+              "/workspace/scratch/566c02b37a6c/ack/.obj/mips-table-windows-harness-fix/generator.lua",
+              "/workspace/scratch/566c02b37a6c/ack/.obj/mips-table-windows-harness-fix/mips32/native-1/definitions.y",
+              "/workspace/scratch/566c02b37a6c/ack/.obj/mips-table-windows-harness-fix/mips32/native-1/tokens.y",
+              "/workspace/scratch/566c02b37a6c/ack/.obj/mips-table-windows-harness-fix/mips32/native-1/rules.y"
+            ],
+            "errors": [],
+            "passed": true,
+            "exitCode": 0,
+            "stdoutSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+            "stderrSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+            "files": {
+              "definitions.y": {
+                "bytes": 7787,
+                "sha256": "c65259514099169e768a59c4699d4d33382dc9ae145b287e1982a3678d4983f1"
+              },
+              "tokens.y": {
+                "bytes": 5135,
+                "sha256": "1bd643b6109f94c2716f3e129a98191599f731d47d8946c33db49544ff9ee924"
+              },
+              "rules.y": {
+                "bytes": 24268,
+                "sha256": "91d1612ca66ac698da802ba3c6ef57df04cbc4c585555fa776fe219474d99aa2"
+              }
+            }
+          },
+          {
+            "mode": "native-2",
+            "command": [
+              "/workspace/scratch/5e29bb882a7d/deps/bin/lua",
+              "/workspace/scratch/566c02b37a6c/ack/.obj/mips-table-windows-harness-fix/ordered-pairs.lua",
+              "native",
+              "/workspace/scratch/566c02b37a6c/ack/.obj/mips-table-windows-harness-fix/generator.lua",
+              "/workspace/scratch/566c02b37a6c/ack/.obj/mips-table-windows-harness-fix/mips32/native-2/definitions.y",
+              "/workspace/scratch/566c02b37a6c/ack/.obj/mips-table-windows-harness-fix/mips32/native-2/tokens.y",
+              "/workspace/scratch/566c02b37a6c/ack/.obj/mips-table-windows-harness-fix/mips32/native-2/rules.y"
+            ],
+            "errors": [],
+            "passed": true,
+            "exitCode": 0,
+            "stdoutSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+            "stderrSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+            "files": {
+              "definitions.y": {
+                "bytes": 7787,
+                "sha256": "c65259514099169e768a59c4699d4d33382dc9ae145b287e1982a3678d4983f1"
+              },
+              "tokens.y": {
+                "bytes": 5135,
+                "sha256": "1bd643b6109f94c2716f3e129a98191599f731d47d8946c33db49544ff9ee924"
+              },
+              "rules.y": {
+                "bytes": 24268,
+                "sha256": "91d1612ca66ac698da802ba3c6ef57df04cbc4c585555fa776fe219474d99aa2"
+              }
+            }
+          },
+          {
+            "mode": "native-3",
+            "command": [
+              "/workspace/scratch/5e29bb882a7d/deps/bin/lua",
+              "/workspace/scratch/566c02b37a6c/ack/.obj/mips-table-windows-harness-fix/ordered-pairs.lua",
+              "native",
+              "/workspace/scratch/566c02b37a6c/ack/.obj/mips-table-windows-harness-fix/generator.lua",
+              "/workspace/scratch/566c02b37a6c/ack/.obj/mips-table-windows-harness-fix/mips32/native-3/definitions.y",
+              "/workspace/scratch/566c02b37a6c/ack/.obj/mips-table-windows-harness-fix/mips32/native-3/tokens.y",
+              "/workspace/scratch/566c02b37a6c/ack/.obj/mips-table-windows-harness-fix/mips32/native-3/rules.y"
+            ],
+            "errors": [],
+            "passed": true,
+            "exitCode": 0,
+            "stdoutSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+            "stderrSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+            "files": {
+              "definitions.y": {
+                "bytes": 7787,
+                "sha256": "c65259514099169e768a59c4699d4d33382dc9ae145b287e1982a3678d4983f1"
+              },
+              "tokens.y": {
+                "bytes": 5135,
+                "sha256": "1bd643b6109f94c2716f3e129a98191599f731d47d8946c33db49544ff9ee924"
+              },
+              "rules.y": {
+                "bytes": 24268,
+                "sha256": "91d1612ca66ac698da802ba3c6ef57df04cbc4c585555fa776fe219474d99aa2"
+              }
+            }
+          },
+          {
+            "mode": "ascending",
+            "command": [
+              "/workspace/scratch/5e29bb882a7d/deps/bin/lua",
+              "/workspace/scratch/566c02b37a6c/ack/.obj/mips-table-windows-harness-fix/ordered-pairs.lua",
+              "ascending",
+              "/workspace/scratch/566c02b37a6c/ack/.obj/mips-table-windows-harness-fix/generator.lua",
+              "/workspace/scratch/566c02b37a6c/ack/.obj/mips-table-windows-harness-fix/mips32/ascending/definitions.y",
+              "/workspace/scratch/566c02b37a6c/ack/.obj/mips-table-windows-harness-fix/mips32/ascending/tokens.y",
+              "/workspace/scratch/566c02b37a6c/ack/.obj/mips-table-windows-harness-fix/mips32/ascending/rules.y"
+            ],
+            "errors": [],
+            "passed": true,
+            "exitCode": 0,
+            "stdoutSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+            "stderrSha256": "84feadc869fc8eeaae2a3d0cda4a5ddc64d1c6cc38bc45423e0850a582461609",
+            "files": {
+              "definitions.y": {
+                "bytes": 7787,
+                "sha256": "c65259514099169e768a59c4699d4d33382dc9ae145b287e1982a3678d4983f1"
+              },
+              "tokens.y": {
+                "bytes": 5135,
+                "sha256": "1bd643b6109f94c2716f3e129a98191599f731d47d8946c33db49544ff9ee924"
+              },
+              "rules.y": {
+                "bytes": 24268,
+                "sha256": "91d1612ca66ac698da802ba3c6ef57df04cbc4c585555fa776fe219474d99aa2"
+              }
+            },
+            "controlledTraversals": 1,
+            "traversalSha256": "984a4882ee468dc251bb7b01ad92a643944673824f6fd60af247ba8157e9de72"
+          },
+          {
+            "mode": "descending",
+            "command": [
+              "/workspace/scratch/5e29bb882a7d/deps/bin/lua",
+              "/workspace/scratch/566c02b37a6c/ack/.obj/mips-table-windows-harness-fix/ordered-pairs.lua",
+              "descending",
+              "/workspace/scratch/566c02b37a6c/ack/.obj/mips-table-windows-harness-fix/generator.lua",
+              "/workspace/scratch/566c02b37a6c/ack/.obj/mips-table-windows-harness-fix/mips32/descending/definitions.y",
+              "/workspace/scratch/566c02b37a6c/ack/.obj/mips-table-windows-harness-fix/mips32/descending/tokens.y",
+              "/workspace/scratch/566c02b37a6c/ack/.obj/mips-table-windows-harness-fix/mips32/descending/rules.y"
+            ],
+            "errors": [],
+            "passed": true,
+            "exitCode": 0,
+            "stdoutSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+            "stderrSha256": "daccd494f25ca148d78177b862718842987a313be3cf7cac9aee38e035a116d4",
+            "files": {
+              "definitions.y": {
+                "bytes": 7787,
+                "sha256": "c65259514099169e768a59c4699d4d33382dc9ae145b287e1982a3678d4983f1"
+              },
+              "tokens.y": {
+                "bytes": 5135,
+                "sha256": "1bd643b6109f94c2716f3e129a98191599f731d47d8946c33db49544ff9ee924"
+              },
+              "rules.y": {
+                "bytes": 24268,
+                "sha256": "91d1612ca66ac698da802ba3c6ef57df04cbc4c585555fa776fe219474d99aa2"
+              }
+            },
+            "controlledTraversals": 1,
+            "traversalSha256": "6501f93671c466c26f4fbc1fc1aa0f50ccb9bc38691792748039a150c737b8c7"
+          },
+          {
+            "mode": "rotated",
+            "command": [
+              "/workspace/scratch/5e29bb882a7d/deps/bin/lua",
+              "/workspace/scratch/566c02b37a6c/ack/.obj/mips-table-windows-harness-fix/ordered-pairs.lua",
+              "rotated",
+              "/workspace/scratch/566c02b37a6c/ack/.obj/mips-table-windows-harness-fix/generator.lua",
+              "/workspace/scratch/566c02b37a6c/ack/.obj/mips-table-windows-harness-fix/mips32/rotated/definitions.y",
+              "/workspace/scratch/566c02b37a6c/ack/.obj/mips-table-windows-harness-fix/mips32/rotated/tokens.y",
+              "/workspace/scratch/566c02b37a6c/ack/.obj/mips-table-windows-harness-fix/mips32/rotated/rules.y"
+            ],
+            "errors": [],
+            "passed": true,
+            "exitCode": 0,
+            "stdoutSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+            "stderrSha256": "f229ef3b9d95b30eb68800e75bf971391937ed56cac2e76bac4d38723a1e3ee6",
+            "files": {
+              "definitions.y": {
+                "bytes": 7787,
+                "sha256": "c65259514099169e768a59c4699d4d33382dc9ae145b287e1982a3678d4983f1"
+              },
+              "tokens.y": {
+                "bytes": 5135,
+                "sha256": "1bd643b6109f94c2716f3e129a98191599f731d47d8946c33db49544ff9ee924"
+              },
+              "rules.y": {
+                "bytes": 24268,
+                "sha256": "91d1612ca66ac698da802ba3c6ef57df04cbc4c585555fa776fe219474d99aa2"
+              }
+            },
+            "controlledTraversals": 1,
+            "traversalSha256": "ad1cab08824e8cde0278a5a2a2007bc788775eeadc26d122fb32d10db30a06bb"
+          }
+        ],
+        "passed": true
+      }
+    },
+    "passed": true,
+    "summary": {
+      "controls": 12,
+      "passed": 12,
+      "failed": 0
+    }
+  },
+  "windowsReplacementRequired": true,
+  "claimBoundary": "Local Linux execution verifies the repaired lookup and all 12 table controls. It does not substitute for the final Windows CI job. The earlier clean 8df61430 package retains its original source identity."
+}

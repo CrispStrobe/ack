@@ -39,6 +39,16 @@ logs, Lua version and SHA-256 identities. The `--generator` option permits
 reproduction against the unchanged baseline generator. Linux, macOS, Windows
 and the hosted-compiler workflow run this gate and retain its receipts.
 
+The first Windows CI attempt exposed a provenance-command portability error:
+the `HEAD^{tree}` argument reached Git as `HEAD^tree`, so the harness stopped
+before the compiler build. The harness now obtains the same tree identity with
+`git show -s --format=%T HEAD`, without that revision expression. The
+[failure receipt](audit/2026-12-01/mips-reproducibility/windows-harness-failure.json)
+and [local repair check](audit/2026-12-01/mips-reproducibility/windows-harness-portability.json)
+retain that boundary. The repaired harness passes all 12 local controls; a
+successful replacement Windows CI job is still required. This metadata-only
+change leaves the generator, its oracles and compiler inputs unchanged.
+
 ## Selected-target build correction
 
 The first fresh `--targets linuxmips` build exposed a separate prerequisite
@@ -129,8 +139,10 @@ guards the real clean-build failure that the all-target graph had concealed;
 the two builds have separate staging directories and source-bound receipts.
 
 Required remote CI, final artifact readback and guarded integration remain
-pending. Later documentation and workflow checkpoints do not relabel the
-local `8df61430` package or earlier PR #68 receipts. Current CI progress and
+pending. Later documentation, workflow and harness-provenance checkpoints do
+not relabel the local `8df61430` package or earlier PR #68 receipts. The
+[content-identity record](audit/2026-12-01/mips-reproducibility/closing-content-identity.json)
+identifies every exclusion from the unchanged qualified source. Current CI progress and
 the verified final delivery result belong in the PR metadata, with exact
 source and package identities.
 

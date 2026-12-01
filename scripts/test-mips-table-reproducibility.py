@@ -209,7 +209,7 @@ def main():
         "schemaVersion": 1,
         "scope": "MIPS generated token/lookup/grammar files; not whole-package reproducibility",
         "sourceRevision": subprocess.check_output(["git", "rev-parse", "HEAD"], cwd=ROOT, text=True).strip(),
-        "sourceTree": subprocess.check_output(["git", "rev-parse", "HEAD^{tree}"], cwd=ROOT, text=True).strip(),
+        "sourceTree": subprocess.check_output(["git", "show", "-s", "--format=%T", "HEAD"], cwd=ROOT, text=True).strip(),
         "sourceDirty": bool(subprocess.check_output(["git", "status", "--porcelain"], cwd=ROOT)),
         "generator": {"path": str(generator), "snapshot": str(frozen_generator),
                       "sha256": sha(generator_bytes)},

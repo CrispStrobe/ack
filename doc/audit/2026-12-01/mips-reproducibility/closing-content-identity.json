@@ -2,12 +2,13 @@
   "schemaVersion": 1,
   "qualifiedSource": "8df614309fe278f6f96042edb91d2a08bdb34b38",
   "qualifiedGitTree": "37f43de22d9c06373ba0bab7dd460f58b6c0e311",
-  "unchangedEntries": 7951,
-  "unchangedInventorySha256": "434293b1237bf427db55491798976a79740e37ef3cbf0e5cea55832ce05fad9f",
+  "unchangedEntries": 7950,
+  "unchangedInventorySha256": "64e3b9a98ec783e8c9fde18c5e385050657d36bbd573e4e66829196b4e593ec1",
   "inventoryEncoding": "UTF-8 JSON with sorted object keys and compact separators, list ordered by path; objects path/mode/blob.",
   "excludedPaths": [
     "PLAN.md",
     ".github/workflows/wasm.yml",
+    "scripts/test-mips-table-reproducibility.py",
     "doc/**"
   ],
   "changedPathsBeforeThisRecord": [
@@ -19,9 +20,13 @@
     "doc/audit/2026-12-01/mips-reproducibility/evidence-index.json",
     "doc/audit/2026-12-01/mips-reproducibility/manifest.json",
     "doc/audit/2026-12-01/mips-reproducibility/qualification-evidence.tar.xz",
-    "doc/audit/2026-12-01/mips-reproducibility/summary.json"
+    "doc/audit/2026-12-01/mips-reproducibility/summary.json",
+    "doc/audit/2026-12-01/mips-reproducibility/windows-harness-failure.json",
+    "doc/audit/2026-12-01/mips-reproducibility/windows-harness-portability.json",
+    "scripts/test-mips-table-reproducibility.py"
   ],
-  "compilerRuntimeBuilderFixtureHarnessUnchanged": true,
+  "compilerRuntimeBuilderFixtureGeneratorOraclesUnchanged": true,
+  "harnessChange": "Only sourceTree metadata command changed from git rev-parse HEAD^{tree} to git show -s --format=%T HEAD after the Windows command-line failure; all assertions and generation controls unchanged.",
   "workflowChange": "Adds an independent fresh MIPS-only native/Wasm package build and 28-cell Node comparison, with artifact preservation and summary output.",
-  "scope": "Content identity for local qualification at8df61430; the added workflow gate still requires its own final remote CI. Original source/package identities are not relabeled."
+  "scope": "Content identity for local qualification at 8df61430; the added workflow gate and repaired Windows harness still require their own final remote CI. Original source/package identities are not relabeled."
 }
