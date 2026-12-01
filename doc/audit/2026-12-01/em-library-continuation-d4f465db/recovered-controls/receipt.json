@@ -1,0 +1,40 @@
+{
+  "schemaVersion": 1,
+  "status": "passed",
+  "recoveredSourceRevision": "140a162e226b9deb968a0846d9f609d5a2609536",
+  "repository": "https://github.com/CrispStrobe/ack",
+  "scope": "Independent EM rebuild gate control suite, rerun after execution-environment loss",
+  "limits": [
+    "This receipt does not claim successful actual 2444-member/34-archive regeneration.",
+    "Full real-gate retries remain stopped; no compiler package was rebuilt."
+  ],
+  "files": {
+    "scripts/test-em-library-rebuild.py": {
+      "bytes": 38768,
+      "sha256": "769ec34920f56afa9eafab45aca404a76c120a0f15bb92a84d7cb80b6b2d5a46",
+      "gitBlobSha": "e2811e847e7c0918b6a1101fd96eac635dc13621"
+    },
+    "tests/wasm/em-library-rebuild.py": {
+      "bytes": 14679,
+      "sha256": "fb7df7d2272d9a0b5612974d3ecdb456ea3633dc59a5796418b3daae6f134ed0",
+      "gitBlobSha": "400d1b2469c87f117ae6a9ae2aa29910d8382f66"
+    }
+  },
+  "command": [
+    "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/bin/python3",
+    "tests/wasm/em-library-rebuild.py"
+  ],
+  "controlGroups": 19,
+  "log": {
+    "path": "controls.log",
+    "bytes": 2715,
+    "sha256": "511237c748997c085dc06f38bacdcdf990eb66e42a997ade726d22c23fb88f84"
+  },
+  "python": "3.12.14 (main, Aug 25 2026, 14:00:49) [Clang 22.1.3 ]",
+  "platform": "Linux-6.18.64-x86_64-with-glibc2.41",
+  "git": "git version 2.56.1",
+  "observedUtc": "2026-12-01T19:13:37.187734+00:00",
+  "exitCode": 0,
+  "timeoutSeconds": 30,
+  "seconds": 0.152459
+}

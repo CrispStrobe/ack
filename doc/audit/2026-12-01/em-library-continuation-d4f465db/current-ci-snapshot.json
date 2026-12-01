@@ -1,0 +1,505 @@
+{
+  "schemaVersion": 1,
+  "repository": "CrispStrobe/ack",
+  "readOnlyRemoteAudit": true,
+  "observationStartedUtc": "2026-12-01T19:11:54Z",
+  "apiObservations": {
+    "runs:93": {
+      "sourceUrl": "https://api.github.com/repos/CrispStrobe/ack/actions/runs?head_sha=b2eb1a570956384c777ccbd5b9dd8b24904e5096",
+      "totalCount": 8,
+      "runs": [
+        {
+          "id": 46707687394,
+          "name": "C/C++ CI",
+          "head_sha": "b2eb1a570956384c777ccbd5b9dd8b24904e5096",
+          "head_branch": "work/mips-wasm-repeatable-20261201",
+          "event": "pull_request",
+          "status": "queued",
+          "conclusion": null,
+          "run_attempt": 1,
+          "created_at": "2026-12-01T17:49:50Z",
+          "updated_at": "2026-12-01T18:42:56Z",
+          "html_url": "https://github.com/CrispStrobe/ack/actions/runs/46707687394"
+        },
+        {
+          "id": 46707686721,
+          "name": "Wasm hosted compiler",
+          "head_sha": "b2eb1a570956384c777ccbd5b9dd8b24904e5096",
+          "head_branch": "work/mips-wasm-repeatable-20261201",
+          "event": "pull_request",
+          "status": "completed",
+          "conclusion": "skipped",
+          "run_attempt": 1,
+          "created_at": "2026-12-01T17:49:49Z",
+          "updated_at": "2026-12-01T17:49:50Z",
+          "html_url": "https://github.com/CrispStrobe/ack/actions/runs/46707686721"
+        },
+        {
+          "id": 46707686644,
+          "name": "cuf64 runtime",
+          "head_sha": "b2eb1a570956384c777ccbd5b9dd8b24904e5096",
+          "head_branch": "work/mips-wasm-repeatable-20261201",
+          "event": "pull_request",
+          "status": "completed",
+          "conclusion": "success",
+          "run_attempt": 1,
+          "created_at": "2026-12-01T17:49:49Z",
+          "updated_at": "2026-12-01T18:47:27Z",
+          "html_url": "https://github.com/CrispStrobe/ack/actions/runs/46707686644"
+        },
+        {
+          "id": 46707686615,
+          "name": "Brickwright DOS and CP/M compile matrix",
+          "head_sha": "b2eb1a570956384c777ccbd5b9dd8b24904e5096",
+          "head_branch": "work/mips-wasm-repeatable-20261201",
+          "event": "pull_request",
+          "status": "completed",
+          "conclusion": "success",
+          "run_attempt": 1,
+          "created_at": "2026-12-01T17:49:49Z",
+          "updated_at": "2026-12-01T18:56:34Z",
+          "html_url": "https://github.com/CrispStrobe/ack/actions/runs/46707686615"
+        },
+        {
+          "id": 46707677483,
+          "name": "Wasm hosted compiler",
+          "head_sha": "b2eb1a570956384c777ccbd5b9dd8b24904e5096",
+          "head_branch": "work/mips-wasm-repeatable-20261201",
+          "event": "push",
+          "status": "in_progress",
+          "conclusion": null,
+          "run_attempt": 1,
+          "created_at": "2026-12-01T17:49:46Z",
+          "updated_at": "2026-12-01T18:40:52Z",
+          "html_url": "https://github.com/CrispStrobe/ack/actions/runs/46707677483"
+        },
+        {
+          "id": 46707677530,
+          "name": "C/C++ CI",
+          "head_sha": "b2eb1a570956384c777ccbd5b9dd8b24904e5096",
+          "head_branch": "work/mips-wasm-repeatable-20261201",
+          "event": "push",
+          "status": "completed",
+          "conclusion": "success",
+          "run_attempt": 1,
+          "created_at": "2026-12-01T17:49:46Z",
+          "updated_at": "2026-12-01T18:50:23Z",
+          "html_url": "https://github.com/CrispStrobe/ack/actions/runs/46707677530"
+        },
+        {
+          "id": 46707677425,
+          "name": "cuf64 runtime",
+          "head_sha": "b2eb1a570956384c777ccbd5b9dd8b24904e5096",
+          "head_branch": "work/mips-wasm-repeatable-20261201",
+          "event": "push",
+          "status": "in_progress",
+          "conclusion": null,
+          "run_attempt": 1,
+          "created_at": "2026-12-01T17:49:46Z",
+          "updated_at": "2026-12-01T19:03:01Z",
+          "html_url": "https://github.com/CrispStrobe/ack/actions/runs/46707677425"
+        },
+        {
+          "id": 46707677506,
+          "name": "Brickwright DOS and CP/M compile matrix",
+          "head_sha": "b2eb1a570956384c777ccbd5b9dd8b24904e5096",
+          "head_branch": "work/mips-wasm-repeatable-20261201",
+          "event": "push",
+          "status": "completed",
+          "conclusion": "success",
+          "run_attempt": 1,
+          "created_at": "2026-12-01T17:49:46Z",
+          "updated_at": "2026-12-01T19:02:59Z",
+          "html_url": "https://github.com/CrispStrobe/ack/actions/runs/46707677506"
+        }
+      ]
+    },
+    "runs:105": {
+      "sourceUrl": "https://api.github.com/repos/CrispStrobe/ack/actions/runs?head_sha=140a162e226b9deb968a0846d9f609d5a2609536",
+      "totalCount": 8,
+      "runs": [
+        {
+          "id": 46721249436,
+          "name": "Brickwright DOS and CP/M compile matrix",
+          "head_sha": "140a162e226b9deb968a0846d9f609d5a2609536",
+          "head_branch": "work/em-library-reproducibility-20261201",
+          "event": "pull_request",
+          "status": "queued",
+          "conclusion": null,
+          "run_attempt": 1,
+          "created_at": "2026-12-01T19:00:05Z",
+          "updated_at": "2026-12-01T19:00:05Z",
+          "html_url": "https://github.com/CrispStrobe/ack/actions/runs/46721249436"
+        },
+        {
+          "id": 46721249604,
+          "name": "cuf64 runtime",
+          "head_sha": "140a162e226b9deb968a0846d9f609d5a2609536",
+          "head_branch": "work/em-library-reproducibility-20261201",
+          "event": "pull_request",
+          "status": "queued",
+          "conclusion": null,
+          "run_attempt": 1,
+          "created_at": "2026-12-01T19:00:05Z",
+          "updated_at": "2026-12-01T19:00:07Z",
+          "html_url": "https://github.com/CrispStrobe/ack/actions/runs/46721249604"
+        },
+        {
+          "id": 46721249592,
+          "name": "C/C++ CI",
+          "head_sha": "140a162e226b9deb968a0846d9f609d5a2609536",
+          "head_branch": "work/em-library-reproducibility-20261201",
+          "event": "pull_request",
+          "status": "queued",
+          "conclusion": null,
+          "run_attempt": 1,
+          "created_at": "2026-12-01T19:00:05Z",
+          "updated_at": "2026-12-01T19:00:07Z",
+          "html_url": "https://github.com/CrispStrobe/ack/actions/runs/46721249592"
+        },
+        {
+          "id": 46721249462,
+          "name": "Wasm hosted compiler",
+          "head_sha": "140a162e226b9deb968a0846d9f609d5a2609536",
+          "head_branch": "work/em-library-reproducibility-20261201",
+          "event": "pull_request",
+          "status": "completed",
+          "conclusion": "skipped",
+          "run_attempt": 1,
+          "created_at": "2026-12-01T19:00:05Z",
+          "updated_at": "2026-12-01T19:00:06Z",
+          "html_url": "https://github.com/CrispStrobe/ack/actions/runs/46721249462"
+        },
+        {
+          "id": 46721233850,
+          "name": "C/C++ CI",
+          "head_sha": "140a162e226b9deb968a0846d9f609d5a2609536",
+          "head_branch": "work/em-library-reproducibility-20261201",
+          "event": "push",
+          "status": "queued",
+          "conclusion": null,
+          "run_attempt": 1,
+          "created_at": "2026-12-01T19:00:01Z",
+          "updated_at": "2026-12-01T19:00:03Z",
+          "html_url": "https://github.com/CrispStrobe/ack/actions/runs/46721233850"
+        },
+        {
+          "id": 46721234012,
+          "name": "Brickwright DOS and CP/M compile matrix",
+          "head_sha": "140a162e226b9deb968a0846d9f609d5a2609536",
+          "head_branch": "work/em-library-reproducibility-20261201",
+          "event": "push",
+          "status": "queued",
+          "conclusion": null,
+          "run_attempt": 1,
+          "created_at": "2026-12-01T19:00:01Z",
+          "updated_at": "2026-12-01T19:00:01Z",
+          "html_url": "https://github.com/CrispStrobe/ack/actions/runs/46721234012"
+        },
+        {
+          "id": 46721233919,
+          "name": "Wasm hosted compiler",
+          "head_sha": "140a162e226b9deb968a0846d9f609d5a2609536",
+          "head_branch": "work/em-library-reproducibility-20261201",
+          "event": "push",
+          "status": "queued",
+          "conclusion": null,
+          "run_attempt": 1,
+          "created_at": "2026-12-01T19:00:01Z",
+          "updated_at": "2026-12-01T19:00:03Z",
+          "html_url": "https://github.com/CrispStrobe/ack/actions/runs/46721233919"
+        },
+        {
+          "id": 46721233878,
+          "name": "cuf64 runtime",
+          "head_sha": "140a162e226b9deb968a0846d9f609d5a2609536",
+          "head_branch": "work/em-library-reproducibility-20261201",
+          "event": "push",
+          "status": "queued",
+          "conclusion": null,
+          "run_attempt": 1,
+          "created_at": "2026-12-01T19:00:01Z",
+          "updated_at": "2026-12-01T19:00:03Z",
+          "html_url": "https://github.com/CrispStrobe/ack/actions/runs/46721233878"
+        }
+      ]
+    },
+    "runs:main": {
+      "sourceUrl": "https://api.github.com/repos/CrispStrobe/ack/actions/runs?head_sha=4906e26b8f66a32dc626ec46fcfddf108f51d82e",
+      "totalCount": 5,
+      "runs": [
+        {
+          "id": 46706737569,
+          "name": "C/C++ CI",
+          "head_sha": "4906e26b8f66a32dc626ec46fcfddf108f51d82e",
+          "head_branch": "main",
+          "event": "push",
+          "status": "completed",
+          "conclusion": "success",
+          "run_attempt": 1,
+          "created_at": "2026-12-01T17:44:52Z",
+          "updated_at": "2026-12-01T18:09:51Z",
+          "html_url": "https://github.com/CrispStrobe/ack/actions/runs/46706737569"
+        },
+        {
+          "id": 46706737181,
+          "name": "cuf64 runtime",
+          "head_sha": "4906e26b8f66a32dc626ec46fcfddf108f51d82e",
+          "head_branch": "main",
+          "event": "push",
+          "status": "completed",
+          "conclusion": "success",
+          "run_attempt": 1,
+          "created_at": "2026-12-01T17:44:51Z",
+          "updated_at": "2026-12-01T18:43:33Z",
+          "html_url": "https://github.com/CrispStrobe/ack/actions/runs/46706737181"
+        },
+        {
+          "id": 46706737182,
+          "name": "Wasm hosted compiler",
+          "head_sha": "4906e26b8f66a32dc626ec46fcfddf108f51d82e",
+          "head_branch": "main",
+          "event": "push",
+          "status": "completed",
+          "conclusion": "failure",
+          "run_attempt": 1,
+          "created_at": "2026-12-01T17:44:51Z",
+          "updated_at": "2026-12-01T18:50:59Z",
+          "html_url": "https://github.com/CrispStrobe/ack/actions/runs/46706737182"
+        },
+        {
+          "id": 46706737471,
+          "name": "Brickwright DOS and CP/M compile matrix",
+          "head_sha": "4906e26b8f66a32dc626ec46fcfddf108f51d82e",
+          "head_branch": "main",
+          "event": "push",
+          "status": "completed",
+          "conclusion": "success",
+          "run_attempt": 1,
+          "created_at": "2026-12-01T17:44:51Z",
+          "updated_at": "2026-12-01T18:47:33Z",
+          "html_url": "https://github.com/CrispStrobe/ack/actions/runs/46706737471"
+        },
+        {
+          "id": 46706737201,
+          "name": "Compiler packages and versioned releases",
+          "head_sha": "4906e26b8f66a32dc626ec46fcfddf108f51d82e",
+          "head_branch": "main",
+          "event": "push",
+          "status": "queued",
+          "conclusion": null,
+          "run_attempt": 1,
+          "created_at": "2026-12-01T17:44:51Z",
+          "updated_at": "2026-12-01T19:01:00Z",
+          "html_url": "https://github.com/CrispStrobe/ack/actions/runs/46706737201"
+        }
+      ]
+    },
+    "ref:main": {
+      "sourceUrl": "https://api.github.com/repos/CrispStrobe/ack/git/ref/heads/main",
+      "ref": "refs/heads/main",
+      "sha": "4906e26b8f66a32dc626ec46fcfddf108f51d82e"
+    },
+    "ref:default": {
+      "sourceUrl": "https://api.github.com/repos/CrispStrobe/ack/git/ref/heads/default",
+      "ref": "refs/heads/default",
+      "sha": "92e02dc9ebf543ce99da16be6b301eb18b668cb1"
+    },
+    "ref:work/mips-wasm-repeatable-20261201": {
+      "sourceUrl": "https://api.github.com/repos/CrispStrobe/ack/git/ref/heads/work/mips-wasm-repeatable-20261201",
+      "ref": "refs/heads/work/mips-wasm-repeatable-20261201",
+      "sha": "b2eb1a570956384c777ccbd5b9dd8b24904e5096"
+    },
+    "ref:work/em-library-reproducibility-20261201": {
+      "sourceUrl": "https://api.github.com/repos/CrispStrobe/ack/git/ref/heads/work/em-library-reproducibility-20261201",
+      "ref": "refs/heads/work/em-library-reproducibility-20261201",
+      "sha": "140a162e226b9deb968a0846d9f609d5a2609536"
+    },
+    "ref:work/wasm-em-repeatability-20261201": {
+      "sourceUrl": "https://api.github.com/repos/CrispStrobe/ack/git/ref/heads/work/wasm-em-repeatability-20261201",
+      "ref": "refs/heads/work/wasm-em-repeatability-20261201",
+      "sha": "f742236009b07a3ee2a1772fcd5776107a25906d"
+    },
+    "ref:evidence/em-library-reproducibility-20261201": {
+      "sourceUrl": "https://api.github.com/repos/CrispStrobe/ack/git/ref/heads/evidence/em-library-reproducibility-20261201",
+      "ref": "refs/heads/evidence/em-library-reproducibility-20261201",
+      "sha": "6a9b22d60740c9228f498523e1f1ef96ebbfb7b1"
+    }
+  },
+  "observationCompletedUtc": "2026-12-01 19:13:46 UTC",
+  "pullRequests": [
+    {
+      "number": 93,
+      "url": "https://github.com/CrispStrobe/ack/pull/93",
+      "title": "wasm: make MIPS builds repeatable and repair selected-target builds",
+      "head": "work/mips-wasm-repeatable-20261201",
+      "head_sha": "b2eb1a570956384c777ccbd5b9dd8b24904e5096",
+      "base": "main",
+      "base_sha": "4906e26b8f66a32dc626ec46fcfddf108f51d82e",
+      "state": "open",
+      "merged": false,
+      "mergeable": true,
+      "draft": false,
+      "updated_at": "2026-12-01T18:23:35Z"
+    },
+    {
+      "number": 105,
+      "url": "https://github.com/CrispStrobe/ack/pull/105",
+      "title": "wasm: make EM library payloads repeatable and verify fresh regeneration",
+      "head": "work/em-library-reproducibility-20261201",
+      "head_sha": "140a162e226b9deb968a0846d9f609d5a2609536",
+      "base": "work/mips-wasm-repeatable-20261201",
+      "base_sha": "b2eb1a570956384c777ccbd5b9dd8b24904e5096",
+      "state": "open",
+      "merged": false,
+      "mergeable": true,
+      "draft": true,
+      "updated_at": "2026-12-01T18:59:59Z",
+      "labels": [
+        {
+          "name": "ci:full",
+          "color": "4266A8",
+          "description": "Run an optional CI qualification tier"
+        }
+      ],
+      "ciFullLabelPresent": true
+    }
+  ],
+  "selectedJobStates": {
+    "46706737182": [
+      {
+        "id": 142854856272,
+        "name": "multi-language-cpm",
+        "status": "completed",
+        "conclusion": "failure",
+        "successfulSteps": 24,
+        "failedSteps": [
+          {
+            "name": "Execute restored Occam controls on four Linux targets and all full EM models",
+            "status": "completed",
+            "conclusion": "failure",
+            "number": 24
+          }
+        ],
+        "activeSteps": []
+      }
+    ],
+    "46707687394": [
+      {
+        "id": 142858284497,
+        "name": "build-macos",
+        "status": "queued",
+        "conclusion": null
+      },
+      {
+        "id": 142858284940,
+        "name": "build-windows",
+        "status": "completed",
+        "conclusion": "success",
+        "successfulSteps": 10,
+        "failedSteps": [],
+        "activeSteps": []
+      },
+      {
+        "id": 142858287476,
+        "name": "build-linux",
+        "status": "completed",
+        "conclusion": "skipped"
+      }
+    ],
+    "46707677483": [
+      {
+        "id": 142858244321,
+        "name": "multi-language-cpm",
+        "status": "in_progress",
+        "conclusion": null,
+        "successfulSteps": 48,
+        "failedSteps": [],
+        "activeSteps": [
+          {
+            "name": "Qualify the i51 compatibility API and actual demo through the canonical package",
+            "status": "in_progress",
+            "conclusion": null,
+            "number": 49
+          }
+        ]
+      }
+    ],
+    "46721249592": [
+      {
+        "id": 142907000319,
+        "name": "build-macos",
+        "status": "queued",
+        "conclusion": null
+      },
+      {
+        "id": 142907000642,
+        "name": "build-windows",
+        "status": "in_progress",
+        "conclusion": null,
+        "successfulSteps": 5,
+        "failedSteps": [],
+        "activeSteps": [
+          {
+            "name": "build",
+            "status": "in_progress",
+            "conclusion": null,
+            "number": 6
+          }
+        ]
+      },
+      {
+        "id": 142907002586,
+        "name": "build-linux",
+        "status": "completed",
+        "conclusion": "skipped"
+      }
+    ]
+  },
+  "mainWasmFailure": {
+    "runId": 46706737182,
+    "jobId": 142854856272,
+    "failedStep": "Execute restored Occam controls on four Linux targets and all full EM models",
+    "stepNumber": 24,
+    "logRetrieval": {
+      "status": "unavailable",
+      "error": "GitHub connector fetch_workflow_job_logs returned Transport closed"
+    },
+    "cause": "Not determined from the accessible step summary; do not infer a compiler regression or infrastructure-only failure."
+  },
+  "readiness": {
+    "pr93": {
+      "readyToMerge": false,
+      "reason": "Current-source Wasm still running; macOS queued; push cuf64 in progress; source-bound package audit incomplete."
+    },
+    "pr105": {
+      "readyToMerge": false,
+      "reason": "Draft at 140a162e; Windows building and other applicable current-source gates queued. Permanent rebuild gate and final-source package/browser qualification not yet verified."
+    },
+    "mainDefaultDelivery": {
+      "ready": false,
+      "reason": "Main current-source Wasm failed; default remains unchanged."
+    }
+  },
+  "historicalCi": {
+    "sourceRevision": "0f7610e49b99d337051fdabe9029e332befb6b5f",
+    "runId": 46701608129,
+    "conclusion": "success",
+    "successfulSteps": 66,
+    "artifactId": 15522634443,
+    "scope": "Historical observed workflow/API result only, not current 140a162e or main certification."
+  },
+  "evidenceBoundary": {
+    "remotePackageAndAuditCommit": "6a9b22d60740c9228f498523e1f1ef96ebbfb7b1",
+    "remotePackageSource": "d4f465db718261a88ce3c0f80dbd0d1f24fa674f",
+    "localRawBundleLostOnEnvironmentRestart": true,
+    "lossSource": "Parent continuation handoff",
+    "scope": "Only remote refs and current Actions state verified in this snapshot. No rebuild or receipt reconstruction."
+  },
+  "notes": [
+    "No remote mutation or retry performed.",
+    "Workflow snapshots were collected sequentially; job summaries can be newer than their containing workflow-list observation.",
+    "Intentional duplicate-event skips are not counted as executed passes.",
+    "Canonical PR105 branch is at140a162e, checkpoint branch remainsf7422360; these are distinct saved revisions, not two competing PRs."
+  ]
+}

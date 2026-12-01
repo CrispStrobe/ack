@@ -1,0 +1,17 @@
+{
+  "status": "not_uploaded_before_workspace_restart",
+  "qualificationArchive": {
+    "filename": "qualification-evidence.tar.xz",
+    "bytes": 13285928,
+    "sha256": "9c5674997dfa0430da1052026805187a73597891c8edf9b6a9524d4319b7b082",
+    "files": 11995,
+    "tarMembers": 11996,
+    "decompressedTarSha256": "398c27d7cdf83039caf20180aa554178b4cb51742fe88de874e67e5890a80dde",
+    "verificationObserved": "Every archived file byte and mode was checked against its inventory before compression; the compressed tar stream was verified unchanged."
+  },
+  "originalConsolidatedSummary": {
+    "bytes": 35274,
+    "sha256": "2ac21f6b2e16d3d4ceb0dd9b03324eaecd97ec275d3e4da2e4eae32d6d443580"
+  },
+  "boundary": "These hashes record the interrupted local handoff. The archive and original complete receipts are not available in this remote evidence tree and cannot be audited from these hashes alone. The following summary reconstructs observations recorded during the session, not the lost raw receipts."
+}

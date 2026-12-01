@@ -1,0 +1,24 @@
+test_changed_input_or_order_cannot_be_hidden_by_normalization (__main__.ArchiveControls.test_changed_input_or_order_cannot_be_hidden_by_normalization) ... ok
+test_exact_input_members (__main__.ArchiveControls.test_exact_input_members) ... ok
+test_metadata_does_not_change_payload_contract (__main__.ArchiveControls.test_metadata_does_not_change_payload_contract) ... ok
+test_wrong_magic_name_size_data_padding_and_truncation_are_rejected (__main__.ArchiveControls.test_wrong_magic_name_size_data_padding_and_truncation_are_rejected) ... ok
+test_executed_commands_require_real_recipes_despite_diagnostics (__main__.RebuildControls.test_executed_commands_require_real_recipes_despite_diagnostics) ... ok
+test_manifest_target_scope_must_bind_the_complete_graph (__main__.RebuildControls.test_manifest_target_scope_must_bind_the_complete_graph) ... ok
+test_only_selected_staged_archive_hashes_may_change (__main__.RebuildControls.test_only_selected_staged_archive_hashes_may_change) ... ok
+test_preflight_distinguishes_killed_timed_out_and_pending_work (__main__.RebuildControls.test_preflight_distinguishes_killed_timed_out_and_pending_work) ... ok
+test_preview_uses_recipe_keys_and_requires_each_exactly_once (__main__.RebuildControls.test_preview_uses_recipe_keys_and_requires_each_exactly_once) ... ok
+test_exact_generated_output_scope (__main__.ScopeControls.test_exact_generated_output_scope) ... ok
+test_failed_attempt_retains_surviving_changed_members (__main__.ScopeControls.test_failed_attempt_retains_surviving_changed_members) ... ok
+test_file_and_parent_symlinks_are_rejected (__main__.ScopeControls.test_file_and_parent_symlinks_are_rejected) ... ok
+test_missing_package_archive_is_not_silently_omitted (__main__.ScopeControls.test_missing_package_archive_is_not_silently_omitted) ... ok
+test_nonliteral_and_outside_outputs_are_rejected (__main__.ScopeControls.test_nonliteral_and_outside_outputs_are_rejected) ... ok
+test_projected_graph_keeps_exact_edges_and_commands_with_protected_leaves (__main__.ScopeControls.test_projected_graph_keeps_exact_edges_and_commands_with_protected_leaves) ... ok
+test_projection_refuses_changed_recipe_or_missing_output (__main__.ScopeControls.test_projection_refuses_changed_recipe_or_missing_output) ... ok
+test_tracked_generated_output_is_never_deleted (__main__.ScopeControls.test_tracked_generated_output_is_never_deleted) ... ok
+test_unlisted_member_in_graph_is_rejected (__main__.ScopeControls.test_unlisted_member_in_graph_is_rejected) ... ok
+test_wrong_compiler_destination_is_rejected (__main__.ScopeControls.test_wrong_compiler_destination_is_rejected) ... ok
+
+----------------------------------------------------------------------
+Ran 19 tests in 0.076s
+
+OK
