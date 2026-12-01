@@ -7,11 +7,14 @@
 ! neither the atexit table nor stdio's cleanup unless it uses them:
 ! atexit() and stdio set the hooks below (sys/exit/atexits.h).
 
-.fra = 0x0e		! mach/i51/libem/i51.h
+.lbl = 0x0a		! mach/i51/libem/i51.h
+.lbh = 0x0b
+.fra = 0x0e
 .ignl = 0x16
 .ignh = 0x17
 DPL = 0x82
 DPH = 0x83
+HSP = 0x81
 
 .sect .text
 .sect .rom
@@ -24,6 +27,12 @@ DPH = 0x83
 __m_a_i_n:
 	mov .ignl,#0x38		! sim 1336: EIOVFL EIUND ECONV EFOVFL EFUNFL
 	mov .ignh,#0x05
+	mov DPL,.lbl		! the frame .start made for us, as .pro would:
+	mov DPH,.lbh		! a longjmp to a setjmp in main unwinds to it
+	inc dptr		! and takes the hardware SP from it (BASIC's
+	inc dptr		! ON ERROR)
+	mov a,HSP
+	movx @dptr,a
 	lcall _main
 	mov r6,.fra		! exit(main's result)
 	mov r7,.fra+1
