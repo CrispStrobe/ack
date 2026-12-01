@@ -2369,6 +2369,43 @@ static void ra_emit(size_t k)
 		const char* e = getenv("I51_PEEP");
 		peep_env = e ? atoi(e) : 1;
 	}
+#ifdef _WIN32
+	/* No open_memstream, and stdout cannot be assigned: send file
+	 * descriptor 1 to a temporary file and read the text back. */
+	(void)save;
+	{
+		int fd1;
+		long size;
+		if (!peep_env || !(mem = tmpfile()) || (fd1 = _dup(1)) < 0)
+		{
+			if (peep_env && mem)
+				fclose(mem);
+			ra_emit_body(k);
+			return;
+		}
+		fflush(stdout);
+		_dup2(_fileno(mem), 1);
+		ra_emit_body(k);
+		fflush(stdout);
+		_dup2(fd1, 1);
+		_close(fd1);
+		size = ftell(mem);
+		if (size < 0 || !(buf = malloc((size_t)size + 1)))
+			fatal("out of memory", NULL);
+		rewind(mem);
+		len = fread(buf, 1, (size_t)size, mem);
+		buf[len] = 0;
+		{
+			/* fd 1 is in text mode: drop the CRs it added */
+			char *r, *w;
+			for (r = w = buf; *r; r++)
+				if (*r != '\r')
+					*w++ = *r;
+			*w = 0;
+		}
+		fclose(mem);
+	}
+#else
 	if (!peep_env || !(mem = open_memstream(&buf, &len)))
 	{
 		ra_emit_body(k);
@@ -2380,6 +2417,7 @@ static void ra_emit(size_t k)
 	fflush(mem);
 	stdout = save;
 	fclose(mem);
+#endif
 	peephole(buf);
 	free(buf);
 }

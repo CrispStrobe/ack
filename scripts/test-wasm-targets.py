@@ -173,6 +173,7 @@ def runner_catalog(args, targets):
         # 3 STC15W.
         require(args.emu8051_run.is_file() and os.access(args.emu8051_run, os.X_OK),
                 'requested 8051 runner missing')
+        args.emu8051_run = args.emu8051_run.resolve()  # programs run in their own directory
         for target, part in (('stc12', 0), ('stc15', 1), ('stc89', 2), ('stc15w', 3), ('mcs51', 2)):
             if target in catalog:
                 catalog[target] = {'status': 'available', 'kind': 'emu8051-stc',

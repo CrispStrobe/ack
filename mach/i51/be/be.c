@@ -24,6 +24,9 @@
 #include <stdint.h>
 #include <string.h>
 #include <ctype.h>
+#ifdef _WIN32
+#include <io.h> /* _dup, _dup2: ra.h */
+#endif
 #include "em_pseu.h"
 #include "em_mnem.h"
 #include "em_spec.h"
