@@ -5,7 +5,8 @@
 .sect .data
 .sect .bss
 .sect .text
-! Block compare, sets, arrays and range checks.
+! Block compare, sets, arrays and range checks. Array descriptors and
+! range bounds may be `rom` data in the code window (cwin.s).
 
 .define .cmsn, .cms2, .cms4, .innn, .inn2, .inn4, .setn, .set2, .set4
 .define .lar, .sar, .aar, .rck
@@ -173,13 +174,25 @@ ESET = 2
 ! pop index, pop base. .t4:.t5 := element address, R2:R3 := size.
 .aelem:
 	lcall .popdptr
+#ifdef __I51_CODEWIN
+	lcall .ldp16		! lower bound
+#else
 	lcall .ld16		! lower bound
+#endif
 	mov .t0,r6
 	mov .t1,r7
+#ifdef __I51_CODEWIN
+	lcall .ldp16		! range
+#else
 	lcall .ld16		! range
+#endif
 	mov .t2,r6
 	mov .t3,r7
+#ifdef __I51_CODEWIN
+	lcall .ldp16		! element size
+#else
 	lcall .ld16		! element size
+#endif
 	mov .t6,r6
 	mov .t7,r7
 	lcall .pop16		! index
@@ -248,12 +261,20 @@ ESET = 2
 ! outside it. The word stays.
 .rck:
 	lcall .popdptr
+#ifdef __I51_CODEWIN
+	lcall .ldp16	! may be in the code window
+#else
 	lcall .ld16
+#endif
 	mov a,r6
 	mov r2,a
 	mov a,r7
 	mov r3,a
+#ifdef __I51_CODEWIN
+	lcall .ldp16	! may be in the code window
+#else
 	lcall .ld16
+#endif
 	mov .t0,r6
 	mov .t1,r7
 	mov DPL,.spl
