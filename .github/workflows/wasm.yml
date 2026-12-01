@@ -29,6 +29,7 @@ on:
       - 'scripts/test-i386-frame.py'
       - 'scripts/test-i51-output.py'
       - 'scripts/test-i51-interrupt-stack.py'
+      - 'scripts/test-i51-memory-limits.py'
       - 'scripts/i51-float-diff.py'
       - 'scripts/test-occam-runtime.py'
       - 'scripts/test-occam-platform-links.py'
@@ -100,6 +101,7 @@ on:
       - 'scripts/test-i386-frame.py'
       - 'scripts/test-i51-output.py'
       - 'scripts/test-i51-interrupt-stack.py'
+      - 'scripts/test-i51-memory-limits.py'
       - 'scripts/i51-float-diff.py'
       - 'scripts/test-occam-runtime.py'
       - 'scripts/test-occam-platform-links.py'
@@ -234,6 +236,10 @@ jobs:
         run: >-
           python3 scripts/test-occam-i51.py --staging .obj/wasm/native/staging
           --emu8051-run .obj/emu8051-run --output .obj/wasm/occam-i51
+      - name: Check link-time RAM boundaries against actual startup layout
+        run: >-
+          python3 scripts/test-i51-memory-limits.py --staging .obj/wasm/native/staging
+          --output .obj/wasm/i51-memory-limits
       - name: Check interrupted main-stack preservation on all five i51 platforms
         run: >-
           python3 scripts/test-i51-interrupt-stack.py --staging .obj/wasm/native/staging
@@ -556,6 +562,7 @@ jobs:
             .obj/wasm/occam-rpi-host/
             .obj/wasm/occam-i51/
             .obj/wasm/i51-interrupt-stack/
+            .obj/wasm/i51-memory-limits/
             .obj/wasm/occam-bare-platforms/
             .obj/wasm/occam-pdpv7/
             .obj/wasm/occam-dos/

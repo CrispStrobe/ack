@@ -128,7 +128,14 @@ int Compile(char *src, char *dst)
 #endif /* DBSYMTAB */
 	AddRequired();
 	C_df_dlb(++data_label);
-	C_rom_scon(FileName,(arith) strlen(FileName) + 1);
+	{
+		/* -b: only the base name; the program carries this string in
+		 * its data, which on small targets must not depend on the path */
+		char *name = FileName, *slash;
+
+		if( options['b'] && (slash = strrchr(FileName, '/')) ) name = slash + 1;
+		C_rom_scon(name,(arith) strlen(name) + 1);
+	}
 	LLparse();
 	C_ms_src((int)LineNumber - 1, FileName);
 	if( fp_used ) C_ms_flt();

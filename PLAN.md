@@ -68,6 +68,8 @@ harness, with the original failure retained. Final required remote
 qualification and delivery remain open alongside PR #68. The earlier 148-pair
 receipts retain their own identities and scope.
 
+**Current-main reconciliation (2026-12-01):** [the continuation record](doc/WASM-MAIN-RECONCILIATION-2026-12-01.md) preserves main through PR #94 in `5927b059`, retaining the complete language/target profiles and the earlier regression repairs. The new small-board RAM bounds are reconciled with the preserved 32-byte interrupt reservation. A real-driver/converter gate checks 45 below/at/above DATA+BSS cases and all five linked startup contracts; a deliberate `0xc0` regression produces six independently detected false acceptances. The raw prototype evidence is retained separately from fresh combined-source CI and package qualification. PR #93 remains the subsequent deterministic MIPS continuation; PRs #95/#96 remain with the separate 8051 session.
+
 **Integrated predecessor, qualification still separately recorded:** The [CP/M execution continuation](doc/WASM-CPM-RUNNER-2026-11-30.md)
 adds a bounded application worker and explicit editor Run action. Clean source
 `0317e3c3`, reconciled with main `9f79aabb` and offline PR #55 through `848203c3`,
