@@ -333,6 +333,42 @@ def package_inventory(package):
     return manifest, files, payloads
 
 
+def manifest_archive_targets(manifest, native):
+    """Obtain only literal EM targets before loading the large package payloads."""
+    targets, platforms, seen = [], set(), set()
+    for row in manifest["filesystemInventory"]:
+        path = row["path"]
+        require(isinstance(path, str) and path not in seen, "duplicate or invalid manifest filesystem path")
+        seen.add(path)
+        match = re.fullmatch(r"/ack/share/ack/(em22|em24|em44|emvm)/[^/]+\.a", path)
+        if match:
+            relative = safe_name(path.removeprefix("/ack/"))
+            targets.append((native / "staging" / relative).as_posix())
+            platforms.add(match[1])
+    require(platforms == set(PLATFORMS), "package manifest must include every EM platform")
+    return sorted(targets)
+
+
+def check_preflight_targets(targets, plan):
+    require(targets == sorted(row["staged"] for row in plan["archives"]),
+            "preflight targets differ from the completely validated rebuild scope")
+
+
+def check_preflight_result(probe, text):
+    require(not probe["timedOut"], "native archive preflight timed out before any invalidation")
+    code = probe["exitCode"]
+    detail = "exit " + str(code)
+    if isinstance(code, int) and code < 0:
+        try:
+            detail += " (" + signal.Signals(-code).name + ")"
+        except ValueError:
+            pass
+    require(code == 0, "native archive preflight process failed: " + detail +
+            "; no outputs were invalidated; see preflight.log")
+    require(text.strip() == "ninja: no work to do.",
+            "native archive baseline has pending work; complete its original build first")
+
+
 def source_guard(root, provenance, manifest):
     require(tuple(manifest["sourceExcludedPaths"]) == provenance.BUILD_PRODUCTS + ("bdos.img",),
             "package changed the established source-provenance exclusions")
@@ -412,6 +448,13 @@ def run_command(command, root, environment, logfile, timeout):
     record = {"argv": command, "cwd": str(root), "timeoutSeconds": timeout,
               "environment": {key: environment.get(key) for key in ("TMP", "TMPDIR", "LC_ALL", "NINJA_STATUS")},
               "log": logfile.name, "exitCode": None, "timedOut": False}
+    # Linux exposes current RSS, which distinguishes this parent process from
+    # the much larger full-graph Ninja child. This is diagnostic only.
+    status = Path("/proc/self/status")
+    if status.is_file():
+        match = re.search(r"^VmRSS:\s+(\d+) kB$", status.read_text(), re.MULTILINE)
+        if match:
+            record["parentResidentKiB"] = int(match[1])
     start = time.monotonic()
     with logfile.open("xb") as log:
         process = subprocess.Popen(command, cwd=root, env=environment, stdout=log,
@@ -434,8 +477,12 @@ def execute(args, root, native, package, output, report):
     sys.dont_write_bytecode = True
     sys.path.insert(0, str(root / "scripts"))
     provenance = load_module("rebuild_provenance", root / "scripts/brickwright_provenance.py")
-    builder = load_module("rebuild_packager", root / "scripts/build-wasm.py")
-    manifest, package_files, payloads = package_inventory(package)
+    manifest_path = regular_file(package, "manifest.json")
+    manifest_identity = file_info(manifest_path)
+    manifest = json.loads(manifest_path.read_text())
+    require(manifest.get("schemaVersion") == 1 and manifest.get("filesystem") == "filesystem.json",
+            "unrecognized Wasm package manifest")
+    targets = manifest_archive_targets(manifest, native)
     report["source"] = source_guard(root, provenance, manifest)
     staging = root / native / "staging"
     native_before = provenance.staged_inventory(staging)
@@ -449,9 +496,34 @@ def execute(args, root, native, package, output, report):
     write_json(output / "native-before.json", native_before)
     report["nativeBefore"] = {key: native_before[key] for key in ("sha256", "fileCount")}
     report["nativeInventory"] = file_info(output / "native-before.json")
+    ninja = shutil.which(args.ninja)
+    require(ninja is not None, "Ninja executable is unavailable")
+    ninja = str(Path(ninja).resolve())
+    report["ninja"] = {"path": ninja, **file_info(Path(ninja))}
+    graph_name = (native / "build.ninja").as_posix()
+    original_graph_identity = file_info(regular_file(root, graph_name))
+    report["preflightInputs"] = {"manifest": manifest_identity,
+                                  "graph": original_graph_identity, "targets": targets}
+    environment = os.environ | {"LC_ALL": "C", "NINJA_STATUS": "[%f/%t] "}
+    # Keep the largest Ninja invocation ahead of package decoding and build
+    # planning. The complete validation below must bind exactly these targets
+    # and fingerprints before it can invalidate any output.
+    command = [ninja, "-f", graph_name, "-j", str(args.jobs)]
+    probe = run_command(command + ["-n", "-v", *targets], root, environment,
+                        output / "preflight.log", min(args.timeout, 60))
+    report["commands"].append(probe)
+    check_preflight_result(probe, (output / "preflight.log").read_text())
+
+    builder = load_module("rebuild_packager", root / "scripts/build-wasm.py")
+    manifest, package_files, payloads = package_inventory(package)
+    require(package_files["manifest.json"] == manifest_identity,
+            "package manifest changed after the native preflight")
     report["package"] = {"path": str(package), "files": package_files,
                          "filesystemPayloads": len(payloads)}
     plan = make_plan(root, native, payloads)
+    check_preflight_targets(targets, plan)
+    require(plan["protectedInputs"][graph_name] == original_graph_identity,
+            "native graph changed after the preflight")
     write_json(output / "plan.json", plan)
     report["plan"] = file_info(output / "plan.json")
     report["counts"] = {"members": len(plan["members"]), "archives": len(plan["archives"]),
@@ -459,19 +531,6 @@ def execute(args, root, native, package, output, report):
                         "memberSourceKinds": dict(Counter(PurePosixPath(row["source"]).suffix
                                                           for row in plan["members"].values()))}
     report["normalizer"] = file_info(root / "scripts/build-wasm.py")
-    ninja = shutil.which(args.ninja)
-    require(ninja is not None, "Ninja executable is unavailable")
-    ninja = str(Path(ninja).resolve())
-    report["ninja"] = {"path": ninja, **file_info(Path(ninja))}
-    command = [ninja, "-f", plan["graph"], "-j", str(args.jobs)]
-    targets = [row["staged"] for row in plan["archives"]]
-    environment = os.environ | {"LC_ALL": "C", "NINJA_STATUS": "[%f/%t] "}
-    probe = run_command(command + ["-n", "-v", *targets], root, environment,
-                        output / "preflight.log", min(args.timeout, 60))
-    report["commands"].append(probe)
-    require(probe["exitCode"] == 0 and not probe["timedOut"]
-            and (output / "preflight.log").read_text().strip() == "ninja: no work to do.",
-            "native archive baseline is not up to date; complete its original build first")
     report["rebuildGraph"] = write_selected_graph(root, plan, output / "rebuild.ninja")
     graph_info = {key: report["rebuildGraph"][key] for key in ("bytes", "sha256")}
     command = [ninja, "-f", report["rebuildGraph"]["path"], "-j", str(args.jobs)]

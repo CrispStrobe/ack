@@ -52,6 +52,31 @@ class ArchiveControls(unittest.TestCase):
 
 
 class RebuildControls(unittest.TestCase):
+    def test_preflight_distinguishes_killed_timed_out_and_pending_work(self):
+        gate.check_preflight_result({"exitCode": 0, "timedOut": False}, "ninja: no work to do.\n")
+        for probe, text, message in (({"exitCode": -9, "timedOut": False}, "", "SIGKILL"),
+                                      ({"exitCode": -15, "timedOut": True}, "", "timed out"),
+                                      ({"exitCode": 1, "timedOut": False}, "bad graph", "process failed"),
+                                      ({"exitCode": 0, "timedOut": False}, "[1/1] sh recipe", "pending work")):
+            with self.subTest(message=message), self.assertRaisesRegex(RuntimeError, message):
+                gate.check_preflight_result(probe, text)
+
+    def test_manifest_target_scope_must_bind_the_complete_graph(self):
+        native = PurePosixPath(".obj/native")
+        rows = [{"path": f"/ack/share/ack/{platform}/libc.a"} for platform in gate.PLATFORMS]
+        manifest = {"filesystemInventory": rows}
+        targets = gate.manifest_archive_targets(manifest, native)
+        plan = {"archives": [{"staged": f".obj/native/staging/share/ack/{platform}/libc.a"}
+                             for platform in gate.PLATFORMS]}
+        gate.check_preflight_targets(targets, plan)
+        for changed in (targets[:-1], targets + [targets[0]]):
+            with self.subTest(targets=changed), self.assertRaisesRegex(RuntimeError, "validated rebuild scope"):
+                gate.check_preflight_targets(changed, plan)
+        for bad_rows in (rows[:-1], rows + [rows[0]],
+                         rows + [{"path": "/ack/share/ack/em22/unsafe$file.a"}]):
+            with self.subTest(rows=bad_rows), self.assertRaises(RuntimeError):
+                gate.manifest_archive_targets({"filesystemInventory": bad_rows}, native)
+
     def test_preview_uses_recipe_keys_and_requires_each_exactly_once(self):
         recipes = {"one.sh": {"bytes": 12, "sha256": "a"}, "two.sh": {"bytes": 15, "sha256": "b"}}
         self.assertEqual(gate.check_scheduled_recipes("[1/2] sh one.sh\n[2/2] sh two.sh\n", recipes), 2)
