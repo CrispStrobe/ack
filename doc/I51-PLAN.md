@@ -583,6 +583,11 @@ DOS/CP-M matrix in BRICKWRIGHT-PLAN.
   the M3.4 convention instead of SDCC keywords. DoD: translator test suite
   passes in both modes; compile-success rate on a Keil benchmark reported
   for both toolchains.
+  **Done** (stc-compiler `keil2ack.py`, `language: "keil"` on the ACK
+  route): Keil `sbit`/`sfr`/`bit`, memory-space keywords, `_at_`,
+  `interrupt N` (per-platform vector names) and `<intrins.h>` map onto the
+  M3.4 convention. On a benchmark of 597 Keil projects, 540 (90%) compile
+  with the SDCC route and 500 (83%) with the ACK route.
 - **M5.4 Browser build**: WebAssembly build of the driver chain (`ack`,
   `cpp`, `cem`, `opt`, `ncg`, `as`, `led`) with an in-memory filesystem,
   `i51` and `z80bench` only. DoD: browser compile of a fixture produces the
