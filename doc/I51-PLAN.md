@@ -568,7 +568,7 @@ The main route. Split into small, separately reviewable steps.
      that links the C runtime 2-14% smaller and faster, none else
      changed; size 1.47x -> 1.44x SDCC's, cycles 1.82x -> 1.81x.
      core/setjmp, bug-157 and bug-164 now run on stc89 and stc15w, and
-     mach/i51/tests/stdio.c (printf, puts, setvbuf, atexit) on all
+     mach/i51/tests/stdio.c (printf, puts, setvbuf) on all
      five. SDCC's sizes are not reached: what remains is the code
      generator's density (the formatter alone is about 3 KB), the
      runtime every procedure with a frame links (.pro, .unwind, .trap
