@@ -349,7 +349,12 @@ def native_build(source, jobs, targets):
                "DEFAULT_PLATFORM=cpm", "PREFIX=" + str(source / NATIVE / "staging"),
                "LUA=" + lua, "PYTHON=" + sys.executable,
                "NINJA=ninja -j" + str(jobs), "AB_SANDBOX=no",
-               "+compiler", "plat/cpm/emu/+emu", "util/emvm/+emvm"]
+               "+compiler", "plat/cpm/emu/+emu"]
+    # Only the compact EM22/EMVM platform tests load this runner into the
+    # selected native build graph. Other EM models and Algol use util/int;
+    # asking make for this unrelated goal breaks fresh single-target builds.
+    if any(name in targets for name in ("em22", "emvm")):
+        command.append("util/emvm/+emvm")
     if "z80bench" in targets:
         command.append("plat/z80bench/emu/+emu")
     if "pc86" in targets:

@@ -39,7 +39,23 @@ logs, Lua version and SHA-256 identities. The `--generator` option permits
 reproduction against the unchanged baseline generator. Linux, macOS, Windows
 and the hosted-compiler workflow run this gate and retain its receipts.
 
+## Selected-target build correction
+
+The first fresh `--targets linuxmips` build exposed a separate prerequisite
+bug: the builder always requested `util/emvm/+emvm`, even when the selected
+platform graph did not define or need that compact runner. The all-target
+build had hidden this error. The native compiler and CP/M runner completed,
+then Make stopped on that missing goal.
+
+The compact runner is now requested only for the selected `em22` and `emvm`
+profiles. Algol bootstrap and the full EM data models retain their separate
+checked-interpreter requirement; the Occam compact host retains its own goal.
+Command-selection controls cover single and mixed platform sets as well as
+the complete catalog. The original clean-build failure is retained separately
+from successful results after this correction.
+
 ```sh
+python3 tests/wasm/build.py
 python3 scripts/test-mips-table-reproducibility.py
 python3 scripts/build-wasm.py --targets linuxmips
 python3 scripts/test-wasm-targets.py --targets linuxmips

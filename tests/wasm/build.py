@@ -160,6 +160,53 @@ class TargetCatalog(unittest.TestCase):
             self.assertEqual(list(output.iterdir()), [])
 
 
+class NativeBuildCommand(unittest.TestCase):
+    def setUp(self):
+        self.previous_cwd = Path.cwd()
+        self.root = Path(__file__).resolve().parents[2]
+        os.chdir(self.root)
+        self.addCleanup(os.chdir, self.previous_cwd)
+        self.catalog, _ = build.load_targets(self.root / "wasm/targets.json", ["all"])
+
+    def command_for(self, selected):
+        targets = {name: self.catalog[name] for name in selected}
+        with tempfile.TemporaryDirectory() as temporary:
+            source = Path(temporary)
+            native = source / "native"
+            with mock.patch.object(build, "NATIVE", native), \
+                    mock.patch.object(build.shutil, "which", side_effect=lambda name: "/tools/" + name), \
+                    mock.patch.object(build, "run") as run:
+                command = build.native_build(source, 2, targets)
+            self.assertEqual(run.call_count, 1)
+            self.assertEqual(run.call_args.args[0], command)
+            self.assertIn("+compiler", command)
+            self.assertIn("plat/cpm/emu/+emu", command)
+            return command
+
+    def test_native_targets_do_not_require_the_unavailable_compact_em_runner(self):
+        # em24/em44 and Algol's bootstrap use util/int. Their selected build
+        # graphs, like CP/M and MIPS, do not load util/emvm via platform tests.
+        for selected in (("cpm",), ("linuxmips",), ("em24",), ("em44",),
+                         ("cpm", "linuxmips", "em24", "em44")):
+            with self.subTest(selected=selected):
+                self.assertNotIn("util/emvm/+emvm", self.command_for(selected))
+
+    def test_compact_em_selections_keep_their_native_execution_runner(self):
+        for selected in (("em22",), ("emvm",), ("linuxmips", "em22"), tuple(self.catalog)):
+            with self.subTest(selected=selected):
+                self.assertEqual(self.command_for(selected).count("util/emvm/+emvm"), 1)
+
+    def test_full_em_and_occam_dependencies_remain_separate(self):
+        for target in ("linuxmips", "em22", "em24", "em44", "emvm"):
+            with self.subTest(target=target):
+                command = self.command_for((target,))
+                self.assertIn("+em-interpreter", command)
+                self.assertEqual("util/emvm/+emvm_host" in command, target == "emvm")
+                self.assertEqual("lang/a68s/+all_" + target in command,
+                                 "algol68" in self.catalog[target]["languages"])
+        self.assertNotIn("+em-interpreter", self.command_for(("cpm",)))
+
+
 class CompatibilityPackage(unittest.TestCase):
     def setUp(self):
         self.temporary = tempfile.TemporaryDirectory()
