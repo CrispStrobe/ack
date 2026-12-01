@@ -1,0 +1,1163 @@
+{
+  "baselineSource": "cef738d19d1633d6d1c8f57536bf3c528af22afe",
+  "newSource": "338200d429b1778e0215836b32de5890b38a3362",
+  "targets": [
+    {
+      "target": "stc12",
+      "before": {
+        "passed": 64,
+        "executed": 64,
+        "noMemoryExpected": 4,
+        "skipped": 0
+      },
+      "after": {
+        "passed": 64,
+        "executed": 64,
+        "noMemoryExpected": 4,
+        "skipped": 0
+      },
+      "changedOutcomes": [],
+      "remainingExpectedCapacity": [
+        "core/bss",
+        "m2/SemaTest",
+        "m2/StringTest",
+        "i51/floatio.c"
+      ],
+      "focus": [
+        {
+          "name": "core/newdispose",
+          "source": "tests/plat/core/newdispose,p,.p",
+          "sourceSha256": "29920f2469b1f73a926cd15f5f28b8068aa45d303ecdc6ee4c61bb8c2b724895",
+          "testLibrarySha256": "db40fe9fcf49151bd3a38a0895c8a3ebdb7b46254d07982a9210c7d14415f062",
+          "compile": {
+            "command": [
+              "/tmp/ack-reconcile-86a331505cf3-build/wasm/native/staging/bin/ack",
+              "-mstc12",
+              "-O",
+              "-I/workspace/scratch/86a331505cf3/ack/tests/plat/lib",
+              "-.p",
+              "-o",
+              "/tmp/ack-reconcile-86a331505cf3-build/code-memory-check/native-suites/stc12/core/newdispose/newdispose.ihx",
+              "/workspace/scratch/86a331505cf3/ack/tests/plat/core/newdispose,p,.p",
+              "/tmp/ack-reconcile-86a331505cf3-build/code-memory-check/native-suites/stc12/test.o"
+            ],
+            "exitCode": 0,
+            "stdout": "",
+            "stderr": ""
+          },
+          "artifactSha256": "fe5c2dbb64a9c91551d404061747d266c04224a48ca74216fea98350fb53bb53",
+          "imagePath": "core/newdispose/newdispose.ihx",
+          "imageBytes": 6740,
+          "run": {
+            "command": [
+              "/workspace/scratch/5e29bb882a7d/emu8051-run",
+              "-p",
+              "0",
+              "-n",
+              "200000000",
+              "/tmp/ack-reconcile-86a331505cf3-build/code-memory-check/native-suites/stc12/core/newdispose/newdispose.ihx"
+            ],
+            "exitCode": 0,
+            "stdoutHex": "404046494e49534845440a00",
+            "stderrHex": ""
+          },
+          "result": "pass"
+        },
+        {
+          "name": "core/pascalsets",
+          "source": "tests/plat/core/pascalsets,p,.p",
+          "sourceSha256": "2042e5c27182d9e63e4cdecd627abd59f024100313c6c8894806edf1d562a12a",
+          "testLibrarySha256": "db40fe9fcf49151bd3a38a0895c8a3ebdb7b46254d07982a9210c7d14415f062",
+          "compile": {
+            "command": [
+              "/tmp/ack-reconcile-86a331505cf3-build/wasm/native/staging/bin/ack",
+              "-mstc12",
+              "-O",
+              "-I/workspace/scratch/86a331505cf3/ack/tests/plat/lib",
+              "-.p",
+              "-o",
+              "/tmp/ack-reconcile-86a331505cf3-build/code-memory-check/native-suites/stc12/core/pascalsets/pascalsets.ihx",
+              "/workspace/scratch/86a331505cf3/ack/tests/plat/core/pascalsets,p,.p",
+              "/tmp/ack-reconcile-86a331505cf3-build/code-memory-check/native-suites/stc12/test.o"
+            ],
+            "exitCode": 0,
+            "stdout": "",
+            "stderr": ""
+          },
+          "artifactSha256": "dd0a9ba898cf47d8b7e46ba0a56b46e3490a49eb2f31d1ed98fcc8986051291c",
+          "imagePath": "core/pascalsets/pascalsets.ihx",
+          "imageBytes": 5829,
+          "run": {
+            "command": [
+              "/workspace/scratch/5e29bb882a7d/emu8051-run",
+              "-p",
+              "0",
+              "-n",
+              "200000000",
+              "/tmp/ack-reconcile-86a331505cf3-build/code-memory-check/native-suites/stc12/core/pascalsets/pascalsets.ihx"
+            ],
+            "exitCode": 0,
+            "stdoutHex": "404046494e49534845440a00",
+            "stderrHex": ""
+          },
+          "result": "pass"
+        },
+        {
+          "name": "core/structcopy",
+          "source": "tests/plat/core/structcopy,e,.c",
+          "sourceSha256": "6d7c8e04829fd93230b4c57298970b2339c0b5e60731bafe1b3c2a0e98bd0761",
+          "testLibrarySha256": "db40fe9fcf49151bd3a38a0895c8a3ebdb7b46254d07982a9210c7d14415f062",
+          "compile": {
+            "command": [
+              "/tmp/ack-reconcile-86a331505cf3-build/wasm/native/staging/bin/ack",
+              "-mstc12",
+              "-O",
+              "-I/workspace/scratch/86a331505cf3/ack/tests/plat/lib",
+              "-.e",
+              "-o",
+              "/tmp/ack-reconcile-86a331505cf3-build/code-memory-check/native-suites/stc12/core/structcopy/structcopy.ihx",
+              "/workspace/scratch/86a331505cf3/ack/tests/plat/core/structcopy,e,.c",
+              "/tmp/ack-reconcile-86a331505cf3-build/code-memory-check/native-suites/stc12/test.o"
+            ],
+            "exitCode": 0,
+            "stdout": "",
+            "stderr": ""
+          },
+          "artifactSha256": "33706713e742d2c4b764bad9c94a8bc9704e366e8f73c56518fc6f6a3df61e30",
+          "imagePath": "core/structcopy/structcopy.ihx",
+          "imageBytes": 5018,
+          "run": {
+            "command": [
+              "/workspace/scratch/5e29bb882a7d/emu8051-run",
+              "-p",
+              "0",
+              "-n",
+              "200000000",
+              "/tmp/ack-reconcile-86a331505cf3-build/code-memory-check/native-suites/stc12/core/structcopy/structcopy.ihx"
+            ],
+            "exitCode": 0,
+            "stdoutHex": "404046494e49534845440a00",
+            "stderrHex": ""
+          },
+          "result": "pass"
+        },
+        {
+          "name": "bugs/bug-157-i80-varargs",
+          "source": "tests/plat/bugs/bug-157-i80-varargs,c,.c",
+          "sourceSha256": "be65591a1bb625fa54f4cd63033506f21a3b82cef23c36f798f5cc6135dce282",
+          "testLibrarySha256": "db40fe9fcf49151bd3a38a0895c8a3ebdb7b46254d07982a9210c7d14415f062",
+          "compile": {
+            "command": [
+              "/tmp/ack-reconcile-86a331505cf3-build/wasm/native/staging/bin/ack",
+              "-mstc12",
+              "-O",
+              "-I/workspace/scratch/86a331505cf3/ack/tests/plat/lib",
+              "-.c",
+              "-o",
+              "/tmp/ack-reconcile-86a331505cf3-build/code-memory-check/native-suites/stc12/bugs/bug-157-i80-varargs/bug-157-i80-varargs.ihx",
+              "/workspace/scratch/86a331505cf3/ack/tests/plat/bugs/bug-157-i80-varargs,c,.c",
+              "/tmp/ack-reconcile-86a331505cf3-build/code-memory-check/native-suites/stc12/test.o"
+            ],
+            "exitCode": 0,
+            "stdout": "",
+            "stderr": ""
+          },
+          "artifactSha256": "022d7adbadc3a1ea8f951da905e9d438a8a5d48ff5830196126e3da973afb88d",
+          "imagePath": "bugs/bug-157-i80-varargs/bug-157-i80-varargs.ihx",
+          "imageBytes": 3468,
+          "run": {
+            "command": [
+              "/workspace/scratch/5e29bb882a7d/emu8051-run",
+              "-p",
+              "0",
+              "-n",
+              "200000000",
+              "/tmp/ack-reconcile-86a331505cf3-build/code-memory-check/native-suites/stc12/bugs/bug-157-i80-varargs/bug-157-i80-varargs.ihx"
+            ],
+            "exitCode": 0,
+            "stdoutHex": "404046494e49534845440a00",
+            "stderrHex": ""
+          },
+          "result": "pass"
+        },
+        {
+          "name": "bugs/bug-22-inn",
+          "source": "tests/plat/bugs/bug-22-inn,mod,.mod",
+          "sourceSha256": "89b01e56007aaf3e7f55b8af5aebb5374b80e300d9e6dadcb48a69df43b74d8e",
+          "testLibrarySha256": "db40fe9fcf49151bd3a38a0895c8a3ebdb7b46254d07982a9210c7d14415f062",
+          "compile": {
+            "command": [
+              "/tmp/ack-reconcile-86a331505cf3-build/wasm/native/staging/bin/ack",
+              "-mstc12",
+              "-O",
+              "-I/workspace/scratch/86a331505cf3/ack/tests/plat/lib",
+              "-.mod",
+              "-o",
+              "/tmp/ack-reconcile-86a331505cf3-build/code-memory-check/native-suites/stc12/bugs/bug-22-inn/bug-22-inn.ihx",
+              "/workspace/scratch/86a331505cf3/ack/tests/plat/bugs/bug-22-inn,mod,.mod",
+              "/tmp/ack-reconcile-86a331505cf3-build/code-memory-check/native-suites/stc12/test.o"
+            ],
+            "exitCode": 0,
+            "stdout": "",
+            "stderr": ""
+          },
+          "artifactSha256": "c8fd3641fb82e5b597752670562ed3b7fbe57d3c4bfb552b9cc3ad25dd4cd1d4",
+          "imagePath": "bugs/bug-22-inn/bug-22-inn.ihx",
+          "imageBytes": 5965,
+          "run": {
+            "command": [
+              "/workspace/scratch/5e29bb882a7d/emu8051-run",
+              "-p",
+              "0",
+              "-n",
+              "200000000",
+              "/tmp/ack-reconcile-86a331505cf3-build/code-memory-check/native-suites/stc12/bugs/bug-22-inn/bug-22-inn.ihx"
+            ],
+            "exitCode": 0,
+            "stdoutHex": "404046494e49534845440a00",
+            "stderrHex": ""
+          },
+          "result": "pass"
+        }
+      ]
+    },
+    {
+      "target": "stc15",
+      "before": {
+        "passed": 65,
+        "executed": 65,
+        "noMemoryExpected": 3,
+        "skipped": 0
+      },
+      "after": {
+        "passed": 65,
+        "executed": 65,
+        "noMemoryExpected": 3,
+        "skipped": 0
+      },
+      "changedOutcomes": [],
+      "remainingExpectedCapacity": [
+        "core/bss",
+        "m2/SemaTest",
+        "i51/floatio.c"
+      ],
+      "focus": [
+        {
+          "name": "core/newdispose",
+          "source": "tests/plat/core/newdispose,p,.p",
+          "sourceSha256": "29920f2469b1f73a926cd15f5f28b8068aa45d303ecdc6ee4c61bb8c2b724895",
+          "testLibrarySha256": "db40fe9fcf49151bd3a38a0895c8a3ebdb7b46254d07982a9210c7d14415f062",
+          "compile": {
+            "command": [
+              "/tmp/ack-reconcile-86a331505cf3-build/wasm/native/staging/bin/ack",
+              "-mstc15",
+              "-O",
+              "-I/workspace/scratch/86a331505cf3/ack/tests/plat/lib",
+              "-.p",
+              "-o",
+              "/tmp/ack-reconcile-86a331505cf3-build/code-memory-check/native-suites/stc15/core/newdispose/newdispose.ihx",
+              "/workspace/scratch/86a331505cf3/ack/tests/plat/core/newdispose,p,.p",
+              "/tmp/ack-reconcile-86a331505cf3-build/code-memory-check/native-suites/stc15/test.o"
+            ],
+            "exitCode": 0,
+            "stdout": "",
+            "stderr": ""
+          },
+          "artifactSha256": "1fa3d813d9610c147ad6a8a18ab63983f584ac1af4228d45bdd28fc0e9f9e2b4",
+          "imagePath": "core/newdispose/newdispose.ihx",
+          "imageBytes": 6770,
+          "run": {
+            "command": [
+              "/workspace/scratch/5e29bb882a7d/emu8051-run",
+              "-p",
+              "1",
+              "-n",
+              "200000000",
+              "/tmp/ack-reconcile-86a331505cf3-build/code-memory-check/native-suites/stc15/core/newdispose/newdispose.ihx"
+            ],
+            "exitCode": 0,
+            "stdoutHex": "404046494e49534845440a00",
+            "stderrHex": ""
+          },
+          "result": "pass"
+        },
+        {
+          "name": "core/pascalsets",
+          "source": "tests/plat/core/pascalsets,p,.p",
+          "sourceSha256": "2042e5c27182d9e63e4cdecd627abd59f024100313c6c8894806edf1d562a12a",
+          "testLibrarySha256": "db40fe9fcf49151bd3a38a0895c8a3ebdb7b46254d07982a9210c7d14415f062",
+          "compile": {
+            "command": [
+              "/tmp/ack-reconcile-86a331505cf3-build/wasm/native/staging/bin/ack",
+              "-mstc15",
+              "-O",
+              "-I/workspace/scratch/86a331505cf3/ack/tests/plat/lib",
+              "-.p",
+              "-o",
+              "/tmp/ack-reconcile-86a331505cf3-build/code-memory-check/native-suites/stc15/core/pascalsets/pascalsets.ihx",
+              "/workspace/scratch/86a331505cf3/ack/tests/plat/core/pascalsets,p,.p",
+              "/tmp/ack-reconcile-86a331505cf3-build/code-memory-check/native-suites/stc15/test.o"
+            ],
+            "exitCode": 0,
+            "stdout": "",
+            "stderr": ""
+          },
+          "artifactSha256": "adaa3790011f0ae1403f2570993445c6269de15197cecda558fc0c65a23b54df",
+          "imagePath": "core/pascalsets/pascalsets.ihx",
+          "imageBytes": 5859,
+          "run": {
+            "command": [
+              "/workspace/scratch/5e29bb882a7d/emu8051-run",
+              "-p",
+              "1",
+              "-n",
+              "200000000",
+              "/tmp/ack-reconcile-86a331505cf3-build/code-memory-check/native-suites/stc15/core/pascalsets/pascalsets.ihx"
+            ],
+            "exitCode": 0,
+            "stdoutHex": "404046494e49534845440a00",
+            "stderrHex": ""
+          },
+          "result": "pass"
+        },
+        {
+          "name": "core/structcopy",
+          "source": "tests/plat/core/structcopy,e,.c",
+          "sourceSha256": "6d7c8e04829fd93230b4c57298970b2339c0b5e60731bafe1b3c2a0e98bd0761",
+          "testLibrarySha256": "db40fe9fcf49151bd3a38a0895c8a3ebdb7b46254d07982a9210c7d14415f062",
+          "compile": {
+            "command": [
+              "/tmp/ack-reconcile-86a331505cf3-build/wasm/native/staging/bin/ack",
+              "-mstc15",
+              "-O",
+              "-I/workspace/scratch/86a331505cf3/ack/tests/plat/lib",
+              "-.e",
+              "-o",
+              "/tmp/ack-reconcile-86a331505cf3-build/code-memory-check/native-suites/stc15/core/structcopy/structcopy.ihx",
+              "/workspace/scratch/86a331505cf3/ack/tests/plat/core/structcopy,e,.c",
+              "/tmp/ack-reconcile-86a331505cf3-build/code-memory-check/native-suites/stc15/test.o"
+            ],
+            "exitCode": 0,
+            "stdout": "",
+            "stderr": ""
+          },
+          "artifactSha256": "6fff23b6fecd46153c78f976faf887383cd54e0e3e972f234ae7f81938faec5c",
+          "imagePath": "core/structcopy/structcopy.ihx",
+          "imageBytes": 5048,
+          "run": {
+            "command": [
+              "/workspace/scratch/5e29bb882a7d/emu8051-run",
+              "-p",
+              "1",
+              "-n",
+              "200000000",
+              "/tmp/ack-reconcile-86a331505cf3-build/code-memory-check/native-suites/stc15/core/structcopy/structcopy.ihx"
+            ],
+            "exitCode": 0,
+            "stdoutHex": "404046494e49534845440a00",
+            "stderrHex": ""
+          },
+          "result": "pass"
+        },
+        {
+          "name": "bugs/bug-157-i80-varargs",
+          "source": "tests/plat/bugs/bug-157-i80-varargs,c,.c",
+          "sourceSha256": "be65591a1bb625fa54f4cd63033506f21a3b82cef23c36f798f5cc6135dce282",
+          "testLibrarySha256": "db40fe9fcf49151bd3a38a0895c8a3ebdb7b46254d07982a9210c7d14415f062",
+          "compile": {
+            "command": [
+              "/tmp/ack-reconcile-86a331505cf3-build/wasm/native/staging/bin/ack",
+              "-mstc15",
+              "-O",
+              "-I/workspace/scratch/86a331505cf3/ack/tests/plat/lib",
+              "-.c",
+              "-o",
+              "/tmp/ack-reconcile-86a331505cf3-build/code-memory-check/native-suites/stc15/bugs/bug-157-i80-varargs/bug-157-i80-varargs.ihx",
+              "/workspace/scratch/86a331505cf3/ack/tests/plat/bugs/bug-157-i80-varargs,c,.c",
+              "/tmp/ack-reconcile-86a331505cf3-build/code-memory-check/native-suites/stc15/test.o"
+            ],
+            "exitCode": 0,
+            "stdout": "",
+            "stderr": ""
+          },
+          "artifactSha256": "c23444dd3b4e16d5a6fd1bd7f34eb4aad8455bbed15491b3442a780c43e93213",
+          "imagePath": "bugs/bug-157-i80-varargs/bug-157-i80-varargs.ihx",
+          "imageBytes": 3498,
+          "run": {
+            "command": [
+              "/workspace/scratch/5e29bb882a7d/emu8051-run",
+              "-p",
+              "1",
+              "-n",
+              "200000000",
+              "/tmp/ack-reconcile-86a331505cf3-build/code-memory-check/native-suites/stc15/bugs/bug-157-i80-varargs/bug-157-i80-varargs.ihx"
+            ],
+            "exitCode": 0,
+            "stdoutHex": "404046494e49534845440a00",
+            "stderrHex": ""
+          },
+          "result": "pass"
+        },
+        {
+          "name": "bugs/bug-22-inn",
+          "source": "tests/plat/bugs/bug-22-inn,mod,.mod",
+          "sourceSha256": "89b01e56007aaf3e7f55b8af5aebb5374b80e300d9e6dadcb48a69df43b74d8e",
+          "testLibrarySha256": "db40fe9fcf49151bd3a38a0895c8a3ebdb7b46254d07982a9210c7d14415f062",
+          "compile": {
+            "command": [
+              "/tmp/ack-reconcile-86a331505cf3-build/wasm/native/staging/bin/ack",
+              "-mstc15",
+              "-O",
+              "-I/workspace/scratch/86a331505cf3/ack/tests/plat/lib",
+              "-.mod",
+              "-o",
+              "/tmp/ack-reconcile-86a331505cf3-build/code-memory-check/native-suites/stc15/bugs/bug-22-inn/bug-22-inn.ihx",
+              "/workspace/scratch/86a331505cf3/ack/tests/plat/bugs/bug-22-inn,mod,.mod",
+              "/tmp/ack-reconcile-86a331505cf3-build/code-memory-check/native-suites/stc15/test.o"
+            ],
+            "exitCode": 0,
+            "stdout": "",
+            "stderr": ""
+          },
+          "artifactSha256": "90a5adb16bdece60cee0cdee6747015c9e009ef7b8a3653eded9464e6d78c5c5",
+          "imagePath": "bugs/bug-22-inn/bug-22-inn.ihx",
+          "imageBytes": 5995,
+          "run": {
+            "command": [
+              "/workspace/scratch/5e29bb882a7d/emu8051-run",
+              "-p",
+              "1",
+              "-n",
+              "200000000",
+              "/tmp/ack-reconcile-86a331505cf3-build/code-memory-check/native-suites/stc15/bugs/bug-22-inn/bug-22-inn.ihx"
+            ],
+            "exitCode": 0,
+            "stdoutHex": "404046494e49534845440a00",
+            "stderrHex": ""
+          },
+          "result": "pass"
+        }
+      ]
+    },
+    {
+      "target": "stc89",
+      "before": {
+        "passed": 54,
+        "executed": 54,
+        "noMemoryExpected": 13,
+        "skipped": 1
+      },
+      "after": {
+        "passed": 60,
+        "executed": 60,
+        "noMemoryExpected": 7,
+        "skipped": 1
+      },
+      "changedOutcomes": [
+        {
+          "name": "core/setjmp",
+          "before": "no-mem (expected)",
+          "after": "pass"
+        },
+        {
+          "name": "m2/NestProc",
+          "before": "no-mem (expected)",
+          "after": "pass"
+        },
+        {
+          "name": "m2/OpenArray",
+          "before": "no-mem (expected)",
+          "after": "pass"
+        },
+        {
+          "name": "m2/Set100",
+          "before": "no-mem (expected)",
+          "after": "pass"
+        },
+        {
+          "name": "floats/constfold",
+          "before": "no-mem (expected)",
+          "after": "pass"
+        },
+        {
+          "name": "i51/floatbench.c",
+          "before": "no-mem (expected)",
+          "after": "pass"
+        }
+      ],
+      "remainingExpectedCapacity": [
+        "core/bss",
+        "core/newdispose",
+        "m2/ConvTest",
+        "m2/SemaTest",
+        "m2/StringTest",
+        "i51/float.c",
+        "i51/floatio.c"
+      ],
+      "focus": [
+        {
+          "name": "core/newdispose",
+          "source": "tests/plat/core/newdispose,p,.p",
+          "sourceSha256": "29920f2469b1f73a926cd15f5f28b8068aa45d303ecdc6ee4c61bb8c2b724895",
+          "testLibrarySha256": "db40fe9fcf49151bd3a38a0895c8a3ebdb7b46254d07982a9210c7d14415f062",
+          "compile": {
+            "command": [
+              "/tmp/ack-reconcile-86a331505cf3-build/wasm/native/staging/bin/ack",
+              "-mstc89",
+              "-O",
+              "-I/workspace/scratch/86a331505cf3/ack/tests/plat/lib",
+              "-.p",
+              "-o",
+              "/tmp/ack-reconcile-86a331505cf3-build/code-memory-check/native-suites/stc89/core/newdispose/newdispose.ihx",
+              "/workspace/scratch/86a331505cf3/ack/tests/plat/core/newdispose,p,.p",
+              "/tmp/ack-reconcile-86a331505cf3-build/code-memory-check/native-suites/stc89/test.o"
+            ],
+            "exitCode": 0,
+            "stdout": "",
+            "stderr": ""
+          },
+          "artifactSha256": "ede57afecf1ee3d547cc5e6534d142fb2c06ba44134a144832beb702f9a19680",
+          "imagePath": "core/newdispose/newdispose.ihx",
+          "imageBytes": 6731,
+          "run": {
+            "command": [
+              "/workspace/scratch/5e29bb882a7d/emu8051-run",
+              "-p",
+              "2",
+              "-n",
+              "2000000000",
+              "/tmp/ack-reconcile-86a331505cf3-build/code-memory-check/native-suites/stc89/core/newdispose/newdispose.ihx"
+            ],
+            "exitCode": 0,
+            "stdoutHex": "3a206572726f72206e756d6265722031370a12",
+            "stderrHex": ""
+          },
+          "result": "no-mem (expected)"
+        },
+        {
+          "name": "core/pascalsets",
+          "source": "tests/plat/core/pascalsets,p,.p",
+          "sourceSha256": "2042e5c27182d9e63e4cdecd627abd59f024100313c6c8894806edf1d562a12a",
+          "testLibrarySha256": "db40fe9fcf49151bd3a38a0895c8a3ebdb7b46254d07982a9210c7d14415f062",
+          "compile": {
+            "command": [
+              "/tmp/ack-reconcile-86a331505cf3-build/wasm/native/staging/bin/ack",
+              "-mstc89",
+              "-O",
+              "-I/workspace/scratch/86a331505cf3/ack/tests/plat/lib",
+              "-.p",
+              "-o",
+              "/tmp/ack-reconcile-86a331505cf3-build/code-memory-check/native-suites/stc89/core/pascalsets/pascalsets.ihx",
+              "/workspace/scratch/86a331505cf3/ack/tests/plat/core/pascalsets,p,.p",
+              "/tmp/ack-reconcile-86a331505cf3-build/code-memory-check/native-suites/stc89/test.o"
+            ],
+            "exitCode": 0,
+            "stdout": "",
+            "stderr": ""
+          },
+          "artifactSha256": "284848f399332e6098615dbd2dc6755414005fd2ab9499a5a5d825d015c93849",
+          "imagePath": "core/pascalsets/pascalsets.ihx",
+          "imageBytes": 5854,
+          "run": {
+            "command": [
+              "/workspace/scratch/5e29bb882a7d/emu8051-run",
+              "-p",
+              "2",
+              "-n",
+              "2000000000",
+              "/tmp/ack-reconcile-86a331505cf3-build/code-memory-check/native-suites/stc89/core/pascalsets/pascalsets.ihx"
+            ],
+            "exitCode": 0,
+            "stdoutHex": "404046494e49534845440a00",
+            "stderrHex": ""
+          },
+          "result": "pass"
+        },
+        {
+          "name": "core/structcopy",
+          "source": "tests/plat/core/structcopy,e,.c",
+          "sourceSha256": "6d7c8e04829fd93230b4c57298970b2339c0b5e60731bafe1b3c2a0e98bd0761",
+          "testLibrarySha256": "db40fe9fcf49151bd3a38a0895c8a3ebdb7b46254d07982a9210c7d14415f062",
+          "compile": {
+            "command": [
+              "/tmp/ack-reconcile-86a331505cf3-build/wasm/native/staging/bin/ack",
+              "-mstc89",
+              "-O",
+              "-I/workspace/scratch/86a331505cf3/ack/tests/plat/lib",
+              "-.e",
+              "-o",
+              "/tmp/ack-reconcile-86a331505cf3-build/code-memory-check/native-suites/stc89/core/structcopy/structcopy.ihx",
+              "/workspace/scratch/86a331505cf3/ack/tests/plat/core/structcopy,e,.c",
+              "/tmp/ack-reconcile-86a331505cf3-build/code-memory-check/native-suites/stc89/test.o"
+            ],
+            "exitCode": 0,
+            "stdout": "",
+            "stderr": ""
+          },
+          "artifactSha256": "551d7418f8fdaee7b812d8e0bdd76ff5e52185582f8a86ddfec46d15eab4aa8c",
+          "imagePath": "core/structcopy/structcopy.ihx",
+          "imageBytes": 5126,
+          "run": {
+            "command": [
+              "/workspace/scratch/5e29bb882a7d/emu8051-run",
+              "-p",
+              "2",
+              "-n",
+              "2000000000",
+              "/tmp/ack-reconcile-86a331505cf3-build/code-memory-check/native-suites/stc89/core/structcopy/structcopy.ihx"
+            ],
+            "exitCode": 0,
+            "stdoutHex": "404046494e49534845440a00",
+            "stderrHex": ""
+          },
+          "result": "pass"
+        },
+        {
+          "name": "bugs/bug-157-i80-varargs",
+          "source": "tests/plat/bugs/bug-157-i80-varargs,c,.c",
+          "sourceSha256": "be65591a1bb625fa54f4cd63033506f21a3b82cef23c36f798f5cc6135dce282",
+          "testLibrarySha256": "db40fe9fcf49151bd3a38a0895c8a3ebdb7b46254d07982a9210c7d14415f062",
+          "compile": {
+            "command": [
+              "/tmp/ack-reconcile-86a331505cf3-build/wasm/native/staging/bin/ack",
+              "-mstc89",
+              "-O",
+              "-I/workspace/scratch/86a331505cf3/ack/tests/plat/lib",
+              "-.c",
+              "-o",
+              "/tmp/ack-reconcile-86a331505cf3-build/code-memory-check/native-suites/stc89/bugs/bug-157-i80-varargs/bug-157-i80-varargs.ihx",
+              "/workspace/scratch/86a331505cf3/ack/tests/plat/bugs/bug-157-i80-varargs,c,.c",
+              "/tmp/ack-reconcile-86a331505cf3-build/code-memory-check/native-suites/stc89/test.o"
+            ],
+            "exitCode": 0,
+            "stdout": "",
+            "stderr": ""
+          },
+          "artifactSha256": "2724deffe39f6bed0ab787cdac49649a5b9b12b08368e2b4df8c89d5f167b8bd",
+          "imagePath": "bugs/bug-157-i80-varargs/bug-157-i80-varargs.ihx",
+          "imageBytes": 3578,
+          "run": {
+            "command": [
+              "/workspace/scratch/5e29bb882a7d/emu8051-run",
+              "-p",
+              "2",
+              "-n",
+              "2000000000",
+              "/tmp/ack-reconcile-86a331505cf3-build/code-memory-check/native-suites/stc89/bugs/bug-157-i80-varargs/bug-157-i80-varargs.ihx"
+            ],
+            "exitCode": 0,
+            "stdoutHex": "404046494e49534845440a00",
+            "stderrHex": ""
+          },
+          "result": "pass"
+        },
+        {
+          "name": "bugs/bug-22-inn",
+          "source": "tests/plat/bugs/bug-22-inn,mod,.mod",
+          "sourceSha256": "89b01e56007aaf3e7f55b8af5aebb5374b80e300d9e6dadcb48a69df43b74d8e",
+          "testLibrarySha256": "db40fe9fcf49151bd3a38a0895c8a3ebdb7b46254d07982a9210c7d14415f062",
+          "compile": {
+            "command": [
+              "/tmp/ack-reconcile-86a331505cf3-build/wasm/native/staging/bin/ack",
+              "-mstc89",
+              "-O",
+              "-I/workspace/scratch/86a331505cf3/ack/tests/plat/lib",
+              "-.mod",
+              "-o",
+              "/tmp/ack-reconcile-86a331505cf3-build/code-memory-check/native-suites/stc89/bugs/bug-22-inn/bug-22-inn.ihx",
+              "/workspace/scratch/86a331505cf3/ack/tests/plat/bugs/bug-22-inn,mod,.mod",
+              "/tmp/ack-reconcile-86a331505cf3-build/code-memory-check/native-suites/stc89/test.o"
+            ],
+            "exitCode": 0,
+            "stdout": "",
+            "stderr": ""
+          },
+          "artifactSha256": "96363a9d5eb689de993d543792d0a6688b9bfdbeb3c03f8ce0effb684f5eaccf",
+          "imagePath": "bugs/bug-22-inn/bug-22-inn.ihx",
+          "imageBytes": 3927,
+          "run": {
+            "command": [
+              "/workspace/scratch/5e29bb882a7d/emu8051-run",
+              "-p",
+              "2",
+              "-n",
+              "2000000000",
+              "/tmp/ack-reconcile-86a331505cf3-build/code-memory-check/native-suites/stc89/bugs/bug-22-inn/bug-22-inn.ihx"
+            ],
+            "exitCode": 0,
+            "stdoutHex": "404046494e49534845440a00",
+            "stderrHex": ""
+          },
+          "result": "pass"
+        }
+      ]
+    },
+    {
+      "target": "stc15w",
+      "before": {
+        "passed": 54,
+        "executed": 54,
+        "noMemoryExpected": 13,
+        "skipped": 1
+      },
+      "after": {
+        "passed": 60,
+        "executed": 60,
+        "noMemoryExpected": 7,
+        "skipped": 1
+      },
+      "changedOutcomes": [
+        {
+          "name": "core/setjmp",
+          "before": "no-mem (expected)",
+          "after": "pass"
+        },
+        {
+          "name": "m2/NestProc",
+          "before": "no-mem (expected)",
+          "after": "pass"
+        },
+        {
+          "name": "m2/OpenArray",
+          "before": "no-mem (expected)",
+          "after": "pass"
+        },
+        {
+          "name": "m2/Set100",
+          "before": "no-mem (expected)",
+          "after": "pass"
+        },
+        {
+          "name": "floats/constfold",
+          "before": "no-mem (expected)",
+          "after": "pass"
+        },
+        {
+          "name": "i51/floatbench.c",
+          "before": "no-mem (expected)",
+          "after": "pass"
+        }
+      ],
+      "remainingExpectedCapacity": [
+        "core/bss",
+        "core/newdispose",
+        "m2/ConvTest",
+        "m2/SemaTest",
+        "m2/StringTest",
+        "i51/float.c",
+        "i51/floatio.c"
+      ],
+      "focus": [
+        {
+          "name": "core/newdispose",
+          "source": "tests/plat/core/newdispose,p,.p",
+          "sourceSha256": "29920f2469b1f73a926cd15f5f28b8068aa45d303ecdc6ee4c61bb8c2b724895",
+          "testLibrarySha256": "db40fe9fcf49151bd3a38a0895c8a3ebdb7b46254d07982a9210c7d14415f062",
+          "compile": {
+            "command": [
+              "/tmp/ack-reconcile-86a331505cf3-build/wasm/native/staging/bin/ack",
+              "-mstc15w",
+              "-O",
+              "-I/workspace/scratch/86a331505cf3/ack/tests/plat/lib",
+              "-.p",
+              "-o",
+              "/tmp/ack-reconcile-86a331505cf3-build/code-memory-check/native-suites/stc15w/core/newdispose/newdispose.ihx",
+              "/workspace/scratch/86a331505cf3/ack/tests/plat/core/newdispose,p,.p",
+              "/tmp/ack-reconcile-86a331505cf3-build/code-memory-check/native-suites/stc15w/test.o"
+            ],
+            "exitCode": 0,
+            "stdout": "",
+            "stderr": ""
+          },
+          "artifactSha256": "02866bde4adc1a1d132d5e004e8e0ca1cd8c432b73f3df0a96f7983c2485402d",
+          "imagePath": "core/newdispose/newdispose.ihx",
+          "imageBytes": 6778,
+          "run": {
+            "command": [
+              "/workspace/scratch/5e29bb882a7d/emu8051-run",
+              "-p",
+              "3",
+              "-n",
+              "200000000",
+              "/tmp/ack-reconcile-86a331505cf3-build/code-memory-check/native-suites/stc15w/core/newdispose/newdispose.ihx"
+            ],
+            "exitCode": 0,
+            "stdoutHex": "3a206572726f72206e756d6265722031370a12",
+            "stderrHex": ""
+          },
+          "result": "no-mem (expected)"
+        },
+        {
+          "name": "core/pascalsets",
+          "source": "tests/plat/core/pascalsets,p,.p",
+          "sourceSha256": "2042e5c27182d9e63e4cdecd627abd59f024100313c6c8894806edf1d562a12a",
+          "testLibrarySha256": "db40fe9fcf49151bd3a38a0895c8a3ebdb7b46254d07982a9210c7d14415f062",
+          "compile": {
+            "command": [
+              "/tmp/ack-reconcile-86a331505cf3-build/wasm/native/staging/bin/ack",
+              "-mstc15w",
+              "-O",
+              "-I/workspace/scratch/86a331505cf3/ack/tests/plat/lib",
+              "-.p",
+              "-o",
+              "/tmp/ack-reconcile-86a331505cf3-build/code-memory-check/native-suites/stc15w/core/pascalsets/pascalsets.ihx",
+              "/workspace/scratch/86a331505cf3/ack/tests/plat/core/pascalsets,p,.p",
+              "/tmp/ack-reconcile-86a331505cf3-build/code-memory-check/native-suites/stc15w/test.o"
+            ],
+            "exitCode": 0,
+            "stdout": "",
+            "stderr": ""
+          },
+          "artifactSha256": "fc13e10864ec899268449e2e7afbd984a5ad4e97f79f8ac68246a57beda2a713",
+          "imagePath": "core/pascalsets/pascalsets.ihx",
+          "imageBytes": 5901,
+          "run": {
+            "command": [
+              "/workspace/scratch/5e29bb882a7d/emu8051-run",
+              "-p",
+              "3",
+              "-n",
+              "200000000",
+              "/tmp/ack-reconcile-86a331505cf3-build/code-memory-check/native-suites/stc15w/core/pascalsets/pascalsets.ihx"
+            ],
+            "exitCode": 0,
+            "stdoutHex": "404046494e49534845440a00",
+            "stderrHex": ""
+          },
+          "result": "pass"
+        },
+        {
+          "name": "core/structcopy",
+          "source": "tests/plat/core/structcopy,e,.c",
+          "sourceSha256": "6d7c8e04829fd93230b4c57298970b2339c0b5e60731bafe1b3c2a0e98bd0761",
+          "testLibrarySha256": "db40fe9fcf49151bd3a38a0895c8a3ebdb7b46254d07982a9210c7d14415f062",
+          "compile": {
+            "command": [
+              "/tmp/ack-reconcile-86a331505cf3-build/wasm/native/staging/bin/ack",
+              "-mstc15w",
+              "-O",
+              "-I/workspace/scratch/86a331505cf3/ack/tests/plat/lib",
+              "-.e",
+              "-o",
+              "/tmp/ack-reconcile-86a331505cf3-build/code-memory-check/native-suites/stc15w/core/structcopy/structcopy.ihx",
+              "/workspace/scratch/86a331505cf3/ack/tests/plat/core/structcopy,e,.c",
+              "/tmp/ack-reconcile-86a331505cf3-build/code-memory-check/native-suites/stc15w/test.o"
+            ],
+            "exitCode": 0,
+            "stdout": "",
+            "stderr": ""
+          },
+          "artifactSha256": "f472c4821388322ce2357b2291e47b06828e4b78d04621a3007c76da5ffd6a04",
+          "imagePath": "core/structcopy/structcopy.ihx",
+          "imageBytes": 5173,
+          "run": {
+            "command": [
+              "/workspace/scratch/5e29bb882a7d/emu8051-run",
+              "-p",
+              "3",
+              "-n",
+              "200000000",
+              "/tmp/ack-reconcile-86a331505cf3-build/code-memory-check/native-suites/stc15w/core/structcopy/structcopy.ihx"
+            ],
+            "exitCode": 0,
+            "stdoutHex": "404046494e49534845440a00",
+            "stderrHex": ""
+          },
+          "result": "pass"
+        },
+        {
+          "name": "bugs/bug-157-i80-varargs",
+          "source": "tests/plat/bugs/bug-157-i80-varargs,c,.c",
+          "sourceSha256": "be65591a1bb625fa54f4cd63033506f21a3b82cef23c36f798f5cc6135dce282",
+          "testLibrarySha256": "db40fe9fcf49151bd3a38a0895c8a3ebdb7b46254d07982a9210c7d14415f062",
+          "compile": {
+            "command": [
+              "/tmp/ack-reconcile-86a331505cf3-build/wasm/native/staging/bin/ack",
+              "-mstc15w",
+              "-O",
+              "-I/workspace/scratch/86a331505cf3/ack/tests/plat/lib",
+              "-.c",
+              "-o",
+              "/tmp/ack-reconcile-86a331505cf3-build/code-memory-check/native-suites/stc15w/bugs/bug-157-i80-varargs/bug-157-i80-varargs.ihx",
+              "/workspace/scratch/86a331505cf3/ack/tests/plat/bugs/bug-157-i80-varargs,c,.c",
+              "/tmp/ack-reconcile-86a331505cf3-build/code-memory-check/native-suites/stc15w/test.o"
+            ],
+            "exitCode": 0,
+            "stdout": "",
+            "stderr": ""
+          },
+          "artifactSha256": "d07fb7fe3c5205bc493d0fb36eb3472436b34924b3f9a8ab4cdf0e25a6475ef2",
+          "imagePath": "bugs/bug-157-i80-varargs/bug-157-i80-varargs.ihx",
+          "imageBytes": 3625,
+          "run": {
+            "command": [
+              "/workspace/scratch/5e29bb882a7d/emu8051-run",
+              "-p",
+              "3",
+              "-n",
+              "200000000",
+              "/tmp/ack-reconcile-86a331505cf3-build/code-memory-check/native-suites/stc15w/bugs/bug-157-i80-varargs/bug-157-i80-varargs.ihx"
+            ],
+            "exitCode": 0,
+            "stdoutHex": "404046494e49534845440a00",
+            "stderrHex": ""
+          },
+          "result": "pass"
+        },
+        {
+          "name": "bugs/bug-22-inn",
+          "source": "tests/plat/bugs/bug-22-inn,mod,.mod",
+          "sourceSha256": "89b01e56007aaf3e7f55b8af5aebb5374b80e300d9e6dadcb48a69df43b74d8e",
+          "testLibrarySha256": "db40fe9fcf49151bd3a38a0895c8a3ebdb7b46254d07982a9210c7d14415f062",
+          "compile": {
+            "command": [
+              "/tmp/ack-reconcile-86a331505cf3-build/wasm/native/staging/bin/ack",
+              "-mstc15w",
+              "-O",
+              "-I/workspace/scratch/86a331505cf3/ack/tests/plat/lib",
+              "-.mod",
+              "-o",
+              "/tmp/ack-reconcile-86a331505cf3-build/code-memory-check/native-suites/stc15w/bugs/bug-22-inn/bug-22-inn.ihx",
+              "/workspace/scratch/86a331505cf3/ack/tests/plat/bugs/bug-22-inn,mod,.mod",
+              "/tmp/ack-reconcile-86a331505cf3-build/code-memory-check/native-suites/stc15w/test.o"
+            ],
+            "exitCode": 0,
+            "stdout": "",
+            "stderr": ""
+          },
+          "artifactSha256": "05433159c638c64403469456bd6770a914c18551ad51d17082febd7a6151db84",
+          "imagePath": "bugs/bug-22-inn/bug-22-inn.ihx",
+          "imageBytes": 3974,
+          "run": {
+            "command": [
+              "/workspace/scratch/5e29bb882a7d/emu8051-run",
+              "-p",
+              "3",
+              "-n",
+              "200000000",
+              "/tmp/ack-reconcile-86a331505cf3-build/code-memory-check/native-suites/stc15w/bugs/bug-22-inn/bug-22-inn.ihx"
+            ],
+            "exitCode": 0,
+            "stdoutHex": "404046494e49534845440a00",
+            "stderrHex": ""
+          },
+          "result": "pass"
+        }
+      ]
+    },
+    {
+      "target": "mcs51",
+      "before": {
+        "passed": 68,
+        "executed": 68,
+        "noMemoryExpected": 0,
+        "skipped": 0
+      },
+      "after": {
+        "passed": 68,
+        "executed": 68,
+        "noMemoryExpected": 0,
+        "skipped": 0
+      },
+      "changedOutcomes": [],
+      "remainingExpectedCapacity": [],
+      "focus": [
+        {
+          "name": "core/newdispose",
+          "source": "tests/plat/core/newdispose,p,.p",
+          "sourceSha256": "29920f2469b1f73a926cd15f5f28b8068aa45d303ecdc6ee4c61bb8c2b724895",
+          "testLibrarySha256": "db40fe9fcf49151bd3a38a0895c8a3ebdb7b46254d07982a9210c7d14415f062",
+          "compile": {
+            "command": [
+              "/tmp/ack-reconcile-86a331505cf3-build/wasm/native/staging/bin/ack",
+              "-mmcs51",
+              "-O",
+              "-I/workspace/scratch/86a331505cf3/ack/tests/plat/lib",
+              "-.p",
+              "-o",
+              "/tmp/ack-reconcile-86a331505cf3-build/code-memory-check/native-suites/mcs51/core/newdispose/newdispose.ihx",
+              "/workspace/scratch/86a331505cf3/ack/tests/plat/core/newdispose,p,.p",
+              "/tmp/ack-reconcile-86a331505cf3-build/code-memory-check/native-suites/mcs51/test.o"
+            ],
+            "exitCode": 0,
+            "stdout": "",
+            "stderr": ""
+          },
+          "artifactSha256": "fce25e90d5de7e99a92ba8ce3410035d0350bf0da83450007205dffbfe34e209",
+          "imagePath": "core/newdispose/newdispose.ihx",
+          "imageBytes": 6700,
+          "run": {
+            "command": [
+              "/workspace/scratch/5e29bb882a7d/emu8051-run",
+              "-p",
+              "2",
+              "-n",
+              "2000000000",
+              "/tmp/ack-reconcile-86a331505cf3-build/code-memory-check/native-suites/mcs51/core/newdispose/newdispose.ihx"
+            ],
+            "exitCode": 0,
+            "stdoutHex": "404046494e49534845440a00",
+            "stderrHex": ""
+          },
+          "result": "pass"
+        },
+        {
+          "name": "core/pascalsets",
+          "source": "tests/plat/core/pascalsets,p,.p",
+          "sourceSha256": "2042e5c27182d9e63e4cdecd627abd59f024100313c6c8894806edf1d562a12a",
+          "testLibrarySha256": "db40fe9fcf49151bd3a38a0895c8a3ebdb7b46254d07982a9210c7d14415f062",
+          "compile": {
+            "command": [
+              "/tmp/ack-reconcile-86a331505cf3-build/wasm/native/staging/bin/ack",
+              "-mmcs51",
+              "-O",
+              "-I/workspace/scratch/86a331505cf3/ack/tests/plat/lib",
+              "-.p",
+              "-o",
+              "/tmp/ack-reconcile-86a331505cf3-build/code-memory-check/native-suites/mcs51/core/pascalsets/pascalsets.ihx",
+              "/workspace/scratch/86a331505cf3/ack/tests/plat/core/pascalsets,p,.p",
+              "/tmp/ack-reconcile-86a331505cf3-build/code-memory-check/native-suites/mcs51/test.o"
+            ],
+            "exitCode": 0,
+            "stdout": "",
+            "stderr": ""
+          },
+          "artifactSha256": "e93df5f1b392ef660e27b1632f8691c7a0a270468d4b7795f887b891fedcdde6",
+          "imagePath": "core/pascalsets/pascalsets.ihx",
+          "imageBytes": 5789,
+          "run": {
+            "command": [
+              "/workspace/scratch/5e29bb882a7d/emu8051-run",
+              "-p",
+              "2",
+              "-n",
+              "2000000000",
+              "/tmp/ack-reconcile-86a331505cf3-build/code-memory-check/native-suites/mcs51/core/pascalsets/pascalsets.ihx"
+            ],
+            "exitCode": 0,
+            "stdoutHex": "404046494e49534845440a00",
+            "stderrHex": ""
+          },
+          "result": "pass"
+        },
+        {
+          "name": "core/structcopy",
+          "source": "tests/plat/core/structcopy,e,.c",
+          "sourceSha256": "6d7c8e04829fd93230b4c57298970b2339c0b5e60731bafe1b3c2a0e98bd0761",
+          "testLibrarySha256": "db40fe9fcf49151bd3a38a0895c8a3ebdb7b46254d07982a9210c7d14415f062",
+          "compile": {
+            "command": [
+              "/tmp/ack-reconcile-86a331505cf3-build/wasm/native/staging/bin/ack",
+              "-mmcs51",
+              "-O",
+              "-I/workspace/scratch/86a331505cf3/ack/tests/plat/lib",
+              "-.e",
+              "-o",
+              "/tmp/ack-reconcile-86a331505cf3-build/code-memory-check/native-suites/mcs51/core/structcopy/structcopy.ihx",
+              "/workspace/scratch/86a331505cf3/ack/tests/plat/core/structcopy,e,.c",
+              "/tmp/ack-reconcile-86a331505cf3-build/code-memory-check/native-suites/mcs51/test.o"
+            ],
+            "exitCode": 0,
+            "stdout": "",
+            "stderr": ""
+          },
+          "artifactSha256": "1fed4a8ed2180fc1774ca145aa0f62204a1d95d47b642531b44ee0e72f03d663",
+          "imagePath": "core/structcopy/structcopy.ihx",
+          "imageBytes": 4978,
+          "run": {
+            "command": [
+              "/workspace/scratch/5e29bb882a7d/emu8051-run",
+              "-p",
+              "2",
+              "-n",
+              "2000000000",
+              "/tmp/ack-reconcile-86a331505cf3-build/code-memory-check/native-suites/mcs51/core/structcopy/structcopy.ihx"
+            ],
+            "exitCode": 0,
+            "stdoutHex": "404046494e49534845440a00",
+            "stderrHex": ""
+          },
+          "result": "pass"
+        },
+        {
+          "name": "bugs/bug-157-i80-varargs",
+          "source": "tests/plat/bugs/bug-157-i80-varargs,c,.c",
+          "sourceSha256": "be65591a1bb625fa54f4cd63033506f21a3b82cef23c36f798f5cc6135dce282",
+          "testLibrarySha256": "db40fe9fcf49151bd3a38a0895c8a3ebdb7b46254d07982a9210c7d14415f062",
+          "compile": {
+            "command": [
+              "/tmp/ack-reconcile-86a331505cf3-build/wasm/native/staging/bin/ack",
+              "-mmcs51",
+              "-O",
+              "-I/workspace/scratch/86a331505cf3/ack/tests/plat/lib",
+              "-.c",
+              "-o",
+              "/tmp/ack-reconcile-86a331505cf3-build/code-memory-check/native-suites/mcs51/bugs/bug-157-i80-varargs/bug-157-i80-varargs.ihx",
+              "/workspace/scratch/86a331505cf3/ack/tests/plat/bugs/bug-157-i80-varargs,c,.c",
+              "/tmp/ack-reconcile-86a331505cf3-build/code-memory-check/native-suites/mcs51/test.o"
+            ],
+            "exitCode": 0,
+            "stdout": "",
+            "stderr": ""
+          },
+          "artifactSha256": "571458562b3bf6d5f58aa377e912fe8206c08eb3f2607cbec477659e4bf9fae0",
+          "imagePath": "bugs/bug-157-i80-varargs/bug-157-i80-varargs.ihx",
+          "imageBytes": 3428,
+          "run": {
+            "command": [
+              "/workspace/scratch/5e29bb882a7d/emu8051-run",
+              "-p",
+              "2",
+              "-n",
+              "2000000000",
+              "/tmp/ack-reconcile-86a331505cf3-build/code-memory-check/native-suites/mcs51/bugs/bug-157-i80-varargs/bug-157-i80-varargs.ihx"
+            ],
+            "exitCode": 0,
+            "stdoutHex": "404046494e49534845440a00",
+            "stderrHex": ""
+          },
+          "result": "pass"
+        },
+        {
+          "name": "bugs/bug-22-inn",
+          "source": "tests/plat/bugs/bug-22-inn,mod,.mod",
+          "sourceSha256": "89b01e56007aaf3e7f55b8af5aebb5374b80e300d9e6dadcb48a69df43b74d8e",
+          "testLibrarySha256": "db40fe9fcf49151bd3a38a0895c8a3ebdb7b46254d07982a9210c7d14415f062",
+          "compile": {
+            "command": [
+              "/tmp/ack-reconcile-86a331505cf3-build/wasm/native/staging/bin/ack",
+              "-mmcs51",
+              "-O",
+              "-I/workspace/scratch/86a331505cf3/ack/tests/plat/lib",
+              "-.mod",
+              "-o",
+              "/tmp/ack-reconcile-86a331505cf3-build/code-memory-check/native-suites/mcs51/bugs/bug-22-inn/bug-22-inn.ihx",
+              "/workspace/scratch/86a331505cf3/ack/tests/plat/bugs/bug-22-inn,mod,.mod",
+              "/tmp/ack-reconcile-86a331505cf3-build/code-memory-check/native-suites/mcs51/test.o"
+            ],
+            "exitCode": 0,
+            "stdout": "",
+            "stderr": ""
+          },
+          "artifactSha256": "73d74f7160c7f4ea448c4845058f308887c6c5713a4a0943eb7cc1932af681d9",
+          "imagePath": "bugs/bug-22-inn/bug-22-inn.ihx",
+          "imageBytes": 5925,
+          "run": {
+            "command": [
+              "/workspace/scratch/5e29bb882a7d/emu8051-run",
+              "-p",
+              "2",
+              "-n",
+              "2000000000",
+              "/tmp/ack-reconcile-86a331505cf3-build/code-memory-check/native-suites/mcs51/bugs/bug-22-inn/bug-22-inn.ihx"
+            ],
+            "exitCode": 0,
+            "stdoutHex": "404046494e49534845440a00",
+            "stderrHex": ""
+          },
+          "result": "pass"
+        }
+      ]
+    }
+  ]
+}

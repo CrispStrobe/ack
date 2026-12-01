@@ -1,0 +1,1887 @@
+{
+  "schemaVersion": 1,
+  "status": "passed",
+  "scope": "Actual assembly-byte identity across five language inputs, binary32 constants and operation placement, both optimization levels, three backend modes, large procedure growth and malformed EM. Code-window controls check user/library flags and independent data/operation placement per host.",
+  "selection": "all",
+  "tools": {
+    "/tmp/ack-reconcile-86a331505cf3-build/wasm/native/staging/lib/ack/stc12/be": "9a7dee21b5dc543a8fc97f2cb1a1d08eb52bea526f04919b34121823eee67ee9",
+    "/tmp/ack-reconcile-86a331505cf3-build/wasm/package/stage-lib-ack-mcs51-be.mjs": "5076100ceb1eb41d71742e4e6fd41e287fea5c27550e748cc3ef50ce173d6d5a",
+    "/tmp/ack-reconcile-86a331505cf3-build/wasm/package/stage-lib-ack-mcs51-be.wasm": "bfbcff7f7b4e7f1a155fc1f9e70db5689d19bd5f71a70785e3e0c3b273b7024a",
+    "/tmp/ack-reconcile-86a331505cf3-build/wasm/native/staging/bin/ack": "624c6aac207de4eb3b0e9c1ceb3753f80fdf1347e461f717abcdc3c13594612f",
+    "/workspace/scratch/86a331505cf3/ack/tests/wasm/i51-stage.mjs": "0abedea585c9f9171bb0703b36882da7eddf4c070a02e8add50331ad491981f1",
+    "/workspace/scratch/86a331505cf3/ack/scripts/test-i51-output.py": "7a02e111ed37ab49667aa5e400da6369a783cd64f09e5e1788316852d42e4df7"
+  },
+  "cases": [
+    {
+      "id": "c-arithmetic-O0",
+      "source": "tests/smallboard-runtime/c-arithmetic.c",
+      "optimization": 0,
+      "mode": "default",
+      "backendArguments": [],
+      "inputSha256": "abc0ad2f836024eea403f1709face5dd769ffbdfdaf42f0a02e7a7c8c023c495",
+      "passed": true,
+      "assemblyBytes": 2318,
+      "assemblySha256": "d9a82fb7158dff76197788d1d4a868f45aea47ef3b6fd949ac93826a7926e041",
+      "wasm": {
+        "exitCode": 0,
+        "aborted": false,
+        "crash": null
+      }
+    },
+    {
+      "id": "c-arithmetic-O0",
+      "source": "tests/smallboard-runtime/c-arithmetic.c",
+      "optimization": 0,
+      "mode": "no-peephole",
+      "backendArguments": [],
+      "inputSha256": "abc0ad2f836024eea403f1709face5dd769ffbdfdaf42f0a02e7a7c8c023c495",
+      "passed": true,
+      "assemblyBytes": 2339,
+      "assemblySha256": "ccb8f690090d910b679f815403a23feca9267b1e7e7319a6bbd2bb79b5a5ec48",
+      "wasm": {
+        "exitCode": 0,
+        "aborted": false,
+        "crash": null
+      }
+    },
+    {
+      "id": "c-arithmetic-O0",
+      "source": "tests/smallboard-runtime/c-arithmetic.c",
+      "optimization": 0,
+      "mode": "legacy",
+      "backendArguments": [],
+      "inputSha256": "abc0ad2f836024eea403f1709face5dd769ffbdfdaf42f0a02e7a7c8c023c495",
+      "passed": true,
+      "assemblyBytes": 1465,
+      "assemblySha256": "44f056a4c8449a8ebdf376787fc556f72a5c9c1887f5b321838707b1d2dc9d0e",
+      "wasm": {
+        "exitCode": 0,
+        "aborted": false,
+        "crash": null
+      }
+    },
+    {
+      "id": "c-arithmetic-O1",
+      "source": "tests/smallboard-runtime/c-arithmetic.c",
+      "optimization": 1,
+      "mode": "default",
+      "backendArguments": [],
+      "inputSha256": "439174de9088a7a430bf0faba6ecbb52ffd842a65b1a3883f3f1ee54ff645888",
+      "passed": true,
+      "assemblyBytes": 2318,
+      "assemblySha256": "d9a82fb7158dff76197788d1d4a868f45aea47ef3b6fd949ac93826a7926e041",
+      "wasm": {
+        "exitCode": 0,
+        "aborted": false,
+        "crash": null
+      }
+    },
+    {
+      "id": "c-arithmetic-O1",
+      "source": "tests/smallboard-runtime/c-arithmetic.c",
+      "optimization": 1,
+      "mode": "no-peephole",
+      "backendArguments": [],
+      "inputSha256": "439174de9088a7a430bf0faba6ecbb52ffd842a65b1a3883f3f1ee54ff645888",
+      "passed": true,
+      "assemblyBytes": 2339,
+      "assemblySha256": "ccb8f690090d910b679f815403a23feca9267b1e7e7319a6bbd2bb79b5a5ec48",
+      "wasm": {
+        "exitCode": 0,
+        "aborted": false,
+        "crash": null
+      }
+    },
+    {
+      "id": "c-arithmetic-O1",
+      "source": "tests/smallboard-runtime/c-arithmetic.c",
+      "optimization": 1,
+      "mode": "legacy",
+      "backendArguments": [],
+      "inputSha256": "439174de9088a7a430bf0faba6ecbb52ffd842a65b1a3883f3f1ee54ff645888",
+      "passed": true,
+      "assemblyBytes": 1465,
+      "assemblySha256": "44f056a4c8449a8ebdf376787fc556f72a5c9c1887f5b321838707b1d2dc9d0e",
+      "wasm": {
+        "exitCode": 0,
+        "aborted": false,
+        "crash": null
+      }
+    },
+    {
+      "id": "c-arrays-O0",
+      "source": "tests/smallboard-runtime/c-arrays.c",
+      "optimization": 0,
+      "mode": "default",
+      "backendArguments": [],
+      "inputSha256": "6f7e9e3f8b02988bff28e2d11d95542f7f5e828e55051b84282dd386777e7d9c",
+      "passed": true,
+      "assemblyBytes": 2550,
+      "assemblySha256": "0ade33e18c1b473e7019c95b674c7fda80971ade32b7e837ee568389dd8875db",
+      "wasm": {
+        "exitCode": 0,
+        "aborted": false,
+        "crash": null
+      }
+    },
+    {
+      "id": "c-arrays-O0",
+      "source": "tests/smallboard-runtime/c-arrays.c",
+      "optimization": 0,
+      "mode": "no-peephole",
+      "backendArguments": [],
+      "inputSha256": "6f7e9e3f8b02988bff28e2d11d95542f7f5e828e55051b84282dd386777e7d9c",
+      "passed": true,
+      "assemblyBytes": 2615,
+      "assemblySha256": "9d04ab8430c570b5400b6fe75c2a2da121c83c4550c98e488185930696d2178f",
+      "wasm": {
+        "exitCode": 0,
+        "aborted": false,
+        "crash": null
+      }
+    },
+    {
+      "id": "c-arrays-O0",
+      "source": "tests/smallboard-runtime/c-arrays.c",
+      "optimization": 0,
+      "mode": "legacy",
+      "backendArguments": [],
+      "inputSha256": "6f7e9e3f8b02988bff28e2d11d95542f7f5e828e55051b84282dd386777e7d9c",
+      "passed": true,
+      "assemblyBytes": 1488,
+      "assemblySha256": "0af149b3345fd4d8639e202527206bdded272c928005a3d436d38234eddbcc30",
+      "wasm": {
+        "exitCode": 0,
+        "aborted": false,
+        "crash": null
+      }
+    },
+    {
+      "id": "c-arrays-O1",
+      "source": "tests/smallboard-runtime/c-arrays.c",
+      "optimization": 1,
+      "mode": "default",
+      "backendArguments": [],
+      "inputSha256": "5ad048a157987dac5d873dedd164f3874224d19a741dfb83ba9300a70e591bfe",
+      "passed": true,
+      "assemblyBytes": 2550,
+      "assemblySha256": "0ade33e18c1b473e7019c95b674c7fda80971ade32b7e837ee568389dd8875db",
+      "wasm": {
+        "exitCode": 0,
+        "aborted": false,
+        "crash": null
+      }
+    },
+    {
+      "id": "c-arrays-O1",
+      "source": "tests/smallboard-runtime/c-arrays.c",
+      "optimization": 1,
+      "mode": "no-peephole",
+      "backendArguments": [],
+      "inputSha256": "5ad048a157987dac5d873dedd164f3874224d19a741dfb83ba9300a70e591bfe",
+      "passed": true,
+      "assemblyBytes": 2615,
+      "assemblySha256": "9d04ab8430c570b5400b6fe75c2a2da121c83c4550c98e488185930696d2178f",
+      "wasm": {
+        "exitCode": 0,
+        "aborted": false,
+        "crash": null
+      }
+    },
+    {
+      "id": "c-arrays-O1",
+      "source": "tests/smallboard-runtime/c-arrays.c",
+      "optimization": 1,
+      "mode": "legacy",
+      "backendArguments": [],
+      "inputSha256": "5ad048a157987dac5d873dedd164f3874224d19a741dfb83ba9300a70e591bfe",
+      "passed": true,
+      "assemblyBytes": 1488,
+      "assemblySha256": "0af149b3345fd4d8639e202527206bdded272c928005a3d436d38234eddbcc30",
+      "wasm": {
+        "exitCode": 0,
+        "aborted": false,
+        "crash": null
+      }
+    },
+    {
+      "id": "pascal-arithmetic-O0",
+      "source": "tests/smallboard-runtime/pascal-arithmetic.p",
+      "optimization": 0,
+      "mode": "default",
+      "backendArguments": [],
+      "inputSha256": "107a04e236e23cde5002e32df7338276a1a83eb832f499f3fa04874921c74d4f",
+      "passed": true,
+      "assemblyBytes": 3757,
+      "assemblySha256": "ccf878f9ea4c7444b75f8b30f5624cd2e842948a11868f9a10111aa5e8e5e71f",
+      "wasm": {
+        "exitCode": 0,
+        "aborted": false,
+        "crash": null
+      }
+    },
+    {
+      "id": "pascal-arithmetic-O0",
+      "source": "tests/smallboard-runtime/pascal-arithmetic.p",
+      "optimization": 0,
+      "mode": "no-peephole",
+      "backendArguments": [],
+      "inputSha256": "107a04e236e23cde5002e32df7338276a1a83eb832f499f3fa04874921c74d4f",
+      "passed": true,
+      "assemblyBytes": 3795,
+      "assemblySha256": "af65b77c3ef4637d285e1ed01091276c7eb0acfe9204b043c675f62e0bb0cef7",
+      "wasm": {
+        "exitCode": 0,
+        "aborted": false,
+        "crash": null
+      }
+    },
+    {
+      "id": "pascal-arithmetic-O0",
+      "source": "tests/smallboard-runtime/pascal-arithmetic.p",
+      "optimization": 0,
+      "mode": "legacy",
+      "backendArguments": [],
+      "inputSha256": "107a04e236e23cde5002e32df7338276a1a83eb832f499f3fa04874921c74d4f",
+      "passed": true,
+      "assemblyBytes": 2366,
+      "assemblySha256": "106498a370edc8efd61b8ef481ba176e10692dfea8ef1cc124d2e64c9b5fbd07",
+      "wasm": {
+        "exitCode": 0,
+        "aborted": false,
+        "crash": null
+      }
+    },
+    {
+      "id": "pascal-arithmetic-O1",
+      "source": "tests/smallboard-runtime/pascal-arithmetic.p",
+      "optimization": 1,
+      "mode": "default",
+      "backendArguments": [],
+      "inputSha256": "107a04e236e23cde5002e32df7338276a1a83eb832f499f3fa04874921c74d4f",
+      "passed": true,
+      "assemblyBytes": 3757,
+      "assemblySha256": "ccf878f9ea4c7444b75f8b30f5624cd2e842948a11868f9a10111aa5e8e5e71f",
+      "wasm": {
+        "exitCode": 0,
+        "aborted": false,
+        "crash": null
+      }
+    },
+    {
+      "id": "pascal-arithmetic-O1",
+      "source": "tests/smallboard-runtime/pascal-arithmetic.p",
+      "optimization": 1,
+      "mode": "no-peephole",
+      "backendArguments": [],
+      "inputSha256": "107a04e236e23cde5002e32df7338276a1a83eb832f499f3fa04874921c74d4f",
+      "passed": true,
+      "assemblyBytes": 3795,
+      "assemblySha256": "af65b77c3ef4637d285e1ed01091276c7eb0acfe9204b043c675f62e0bb0cef7",
+      "wasm": {
+        "exitCode": 0,
+        "aborted": false,
+        "crash": null
+      }
+    },
+    {
+      "id": "pascal-arithmetic-O1",
+      "source": "tests/smallboard-runtime/pascal-arithmetic.p",
+      "optimization": 1,
+      "mode": "legacy",
+      "backendArguments": [],
+      "inputSha256": "107a04e236e23cde5002e32df7338276a1a83eb832f499f3fa04874921c74d4f",
+      "passed": true,
+      "assemblyBytes": 2366,
+      "assemblySha256": "106498a370edc8efd61b8ef481ba176e10692dfea8ef1cc124d2e64c9b5fbd07",
+      "wasm": {
+        "exitCode": 0,
+        "aborted": false,
+        "crash": null
+      }
+    },
+    {
+      "id": "pascal-arrays-O0",
+      "source": "tests/smallboard-runtime/pascal-arrays.p",
+      "optimization": 0,
+      "mode": "default",
+      "backendArguments": [],
+      "inputSha256": "1ba069820726cc2b6a70aba911453a91a9d7efc284da9fe8bd7d8e1e0b9a4412",
+      "passed": true,
+      "assemblyBytes": 2757,
+      "assemblySha256": "d0bea7c0fce2010072be301c397a53410c2ac45861467bbd6b1870f22ef1dc28",
+      "wasm": {
+        "exitCode": 0,
+        "aborted": false,
+        "crash": null
+      }
+    },
+    {
+      "id": "pascal-arrays-O0",
+      "source": "tests/smallboard-runtime/pascal-arrays.p",
+      "optimization": 0,
+      "mode": "no-peephole",
+      "backendArguments": [],
+      "inputSha256": "1ba069820726cc2b6a70aba911453a91a9d7efc284da9fe8bd7d8e1e0b9a4412",
+      "passed": true,
+      "assemblyBytes": 2760,
+      "assemblySha256": "dfe1601e6ffb1141184853ded54d772503f665ffe742aa54e7ad869e3daa67d9",
+      "wasm": {
+        "exitCode": 0,
+        "aborted": false,
+        "crash": null
+      }
+    },
+    {
+      "id": "pascal-arrays-O0",
+      "source": "tests/smallboard-runtime/pascal-arrays.p",
+      "optimization": 0,
+      "mode": "legacy",
+      "backendArguments": [],
+      "inputSha256": "1ba069820726cc2b6a70aba911453a91a9d7efc284da9fe8bd7d8e1e0b9a4412",
+      "passed": true,
+      "assemblyBytes": 1686,
+      "assemblySha256": "0a621ef872af272d699dc4b6a34ea6e232175f7c75e05d78ba8792342bc968da",
+      "wasm": {
+        "exitCode": 0,
+        "aborted": false,
+        "crash": null
+      }
+    },
+    {
+      "id": "pascal-arrays-O1",
+      "source": "tests/smallboard-runtime/pascal-arrays.p",
+      "optimization": 1,
+      "mode": "default",
+      "backendArguments": [],
+      "inputSha256": "1ba069820726cc2b6a70aba911453a91a9d7efc284da9fe8bd7d8e1e0b9a4412",
+      "passed": true,
+      "assemblyBytes": 2757,
+      "assemblySha256": "d0bea7c0fce2010072be301c397a53410c2ac45861467bbd6b1870f22ef1dc28",
+      "wasm": {
+        "exitCode": 0,
+        "aborted": false,
+        "crash": null
+      }
+    },
+    {
+      "id": "pascal-arrays-O1",
+      "source": "tests/smallboard-runtime/pascal-arrays.p",
+      "optimization": 1,
+      "mode": "no-peephole",
+      "backendArguments": [],
+      "inputSha256": "1ba069820726cc2b6a70aba911453a91a9d7efc284da9fe8bd7d8e1e0b9a4412",
+      "passed": true,
+      "assemblyBytes": 2760,
+      "assemblySha256": "dfe1601e6ffb1141184853ded54d772503f665ffe742aa54e7ad869e3daa67d9",
+      "wasm": {
+        "exitCode": 0,
+        "aborted": false,
+        "crash": null
+      }
+    },
+    {
+      "id": "pascal-arrays-O1",
+      "source": "tests/smallboard-runtime/pascal-arrays.p",
+      "optimization": 1,
+      "mode": "legacy",
+      "backendArguments": [],
+      "inputSha256": "1ba069820726cc2b6a70aba911453a91a9d7efc284da9fe8bd7d8e1e0b9a4412",
+      "passed": true,
+      "assemblyBytes": 1686,
+      "assemblySha256": "0a621ef872af272d699dc4b6a34ea6e232175f7c75e05d78ba8792342bc968da",
+      "wasm": {
+        "exitCode": 0,
+        "aborted": false,
+        "crash": null
+      }
+    },
+    {
+      "id": "modula2-arithmetic-O0",
+      "source": "tests/smallboard-runtime/modula2-arithmetic.mod",
+      "optimization": 0,
+      "mode": "default",
+      "backendArguments": [],
+      "inputSha256": "29d2f45495225a4d7c62a3447ef6bf0c672bf33768af7add751b6a3ad3405189",
+      "passed": true,
+      "assemblyBytes": 3929,
+      "assemblySha256": "60be81ec30273df8089b19def79f5b0b87d3e1dde56a4051829cc0fb7dedcf27",
+      "wasm": {
+        "exitCode": 0,
+        "aborted": false,
+        "crash": null
+      }
+    },
+    {
+      "id": "modula2-arithmetic-O0",
+      "source": "tests/smallboard-runtime/modula2-arithmetic.mod",
+      "optimization": 0,
+      "mode": "no-peephole",
+      "backendArguments": [],
+      "inputSha256": "29d2f45495225a4d7c62a3447ef6bf0c672bf33768af7add751b6a3ad3405189",
+      "passed": true,
+      "assemblyBytes": 3950,
+      "assemblySha256": "4226797d946ed305e05c4d84c784f02426d8ea449a9694c2bf480069898add6d",
+      "wasm": {
+        "exitCode": 0,
+        "aborted": false,
+        "crash": null
+      }
+    },
+    {
+      "id": "modula2-arithmetic-O0",
+      "source": "tests/smallboard-runtime/modula2-arithmetic.mod",
+      "optimization": 0,
+      "mode": "legacy",
+      "backendArguments": [],
+      "inputSha256": "29d2f45495225a4d7c62a3447ef6bf0c672bf33768af7add751b6a3ad3405189",
+      "passed": true,
+      "assemblyBytes": 2601,
+      "assemblySha256": "b2465fb35b3b8a5915baf7e8581682b18dad722220a4432c66cfab2acb4f3b4a",
+      "wasm": {
+        "exitCode": 0,
+        "aborted": false,
+        "crash": null
+      }
+    },
+    {
+      "id": "modula2-arithmetic-O1",
+      "source": "tests/smallboard-runtime/modula2-arithmetic.mod",
+      "optimization": 1,
+      "mode": "default",
+      "backendArguments": [],
+      "inputSha256": "29d2f45495225a4d7c62a3447ef6bf0c672bf33768af7add751b6a3ad3405189",
+      "passed": true,
+      "assemblyBytes": 3929,
+      "assemblySha256": "60be81ec30273df8089b19def79f5b0b87d3e1dde56a4051829cc0fb7dedcf27",
+      "wasm": {
+        "exitCode": 0,
+        "aborted": false,
+        "crash": null
+      }
+    },
+    {
+      "id": "modula2-arithmetic-O1",
+      "source": "tests/smallboard-runtime/modula2-arithmetic.mod",
+      "optimization": 1,
+      "mode": "no-peephole",
+      "backendArguments": [],
+      "inputSha256": "29d2f45495225a4d7c62a3447ef6bf0c672bf33768af7add751b6a3ad3405189",
+      "passed": true,
+      "assemblyBytes": 3950,
+      "assemblySha256": "4226797d946ed305e05c4d84c784f02426d8ea449a9694c2bf480069898add6d",
+      "wasm": {
+        "exitCode": 0,
+        "aborted": false,
+        "crash": null
+      }
+    },
+    {
+      "id": "modula2-arithmetic-O1",
+      "source": "tests/smallboard-runtime/modula2-arithmetic.mod",
+      "optimization": 1,
+      "mode": "legacy",
+      "backendArguments": [],
+      "inputSha256": "29d2f45495225a4d7c62a3447ef6bf0c672bf33768af7add751b6a3ad3405189",
+      "passed": true,
+      "assemblyBytes": 2601,
+      "assemblySha256": "b2465fb35b3b8a5915baf7e8581682b18dad722220a4432c66cfab2acb4f3b4a",
+      "wasm": {
+        "exitCode": 0,
+        "aborted": false,
+        "crash": null
+      }
+    },
+    {
+      "id": "modula2-arrays-O0",
+      "source": "tests/smallboard-runtime/modula2-arrays.mod",
+      "optimization": 0,
+      "mode": "default",
+      "backendArguments": [],
+      "inputSha256": "859105abf38fcc116b3c158137c03ad00b39450601bbc27082959944edc30237",
+      "passed": true,
+      "assemblyBytes": 5923,
+      "assemblySha256": "a85a0febd04c7eeda52dec9c551a0db90e5e9983b48b20fd2d56aa0f6dd56eea",
+      "wasm": {
+        "exitCode": 0,
+        "aborted": false,
+        "crash": null
+      }
+    },
+    {
+      "id": "modula2-arrays-O0",
+      "source": "tests/smallboard-runtime/modula2-arrays.mod",
+      "optimization": 0,
+      "mode": "no-peephole",
+      "backendArguments": [],
+      "inputSha256": "859105abf38fcc116b3c158137c03ad00b39450601bbc27082959944edc30237",
+      "passed": true,
+      "assemblyBytes": 5947,
+      "assemblySha256": "3f7773e2f9499c162063f788f4c14e07aa2c3e8cc158cae8306ca080b94472ee",
+      "wasm": {
+        "exitCode": 0,
+        "aborted": false,
+        "crash": null
+      }
+    },
+    {
+      "id": "modula2-arrays-O0",
+      "source": "tests/smallboard-runtime/modula2-arrays.mod",
+      "optimization": 0,
+      "mode": "legacy",
+      "backendArguments": [],
+      "inputSha256": "859105abf38fcc116b3c158137c03ad00b39450601bbc27082959944edc30237",
+      "passed": true,
+      "assemblyBytes": 3814,
+      "assemblySha256": "d8e9f2b760d8571b8e60721db7b60e00b23ca5b5354fd4077ef88e6d0ba64595",
+      "wasm": {
+        "exitCode": 0,
+        "aborted": false,
+        "crash": null
+      }
+    },
+    {
+      "id": "modula2-arrays-O1",
+      "source": "tests/smallboard-runtime/modula2-arrays.mod",
+      "optimization": 1,
+      "mode": "default",
+      "backendArguments": [],
+      "inputSha256": "859105abf38fcc116b3c158137c03ad00b39450601bbc27082959944edc30237",
+      "passed": true,
+      "assemblyBytes": 5923,
+      "assemblySha256": "a85a0febd04c7eeda52dec9c551a0db90e5e9983b48b20fd2d56aa0f6dd56eea",
+      "wasm": {
+        "exitCode": 0,
+        "aborted": false,
+        "crash": null
+      }
+    },
+    {
+      "id": "modula2-arrays-O1",
+      "source": "tests/smallboard-runtime/modula2-arrays.mod",
+      "optimization": 1,
+      "mode": "no-peephole",
+      "backendArguments": [],
+      "inputSha256": "859105abf38fcc116b3c158137c03ad00b39450601bbc27082959944edc30237",
+      "passed": true,
+      "assemblyBytes": 5947,
+      "assemblySha256": "3f7773e2f9499c162063f788f4c14e07aa2c3e8cc158cae8306ca080b94472ee",
+      "wasm": {
+        "exitCode": 0,
+        "aborted": false,
+        "crash": null
+      }
+    },
+    {
+      "id": "modula2-arrays-O1",
+      "source": "tests/smallboard-runtime/modula2-arrays.mod",
+      "optimization": 1,
+      "mode": "legacy",
+      "backendArguments": [],
+      "inputSha256": "859105abf38fcc116b3c158137c03ad00b39450601bbc27082959944edc30237",
+      "passed": true,
+      "assemblyBytes": 3814,
+      "assemblySha256": "d8e9f2b760d8571b8e60721db7b60e00b23ca5b5354fd4077ef88e6d0ba64595",
+      "wasm": {
+        "exitCode": 0,
+        "aborted": false,
+        "crash": null
+      }
+    },
+    {
+      "id": "basic-arithmetic-O0",
+      "source": "tests/smallboard-runtime/basic-arithmetic.bas",
+      "optimization": 0,
+      "mode": "default",
+      "backendArguments": [],
+      "inputSha256": "3d9c3a858d5d4f996676cedf225ee9fb182867a3fc1b629ea8f9775f8a658c06",
+      "passed": true,
+      "assemblyBytes": 4363,
+      "assemblySha256": "1bdbce6a6fd79fb20632a4cb6cc3943432e5fe0ee6b713b33917b10da5992afe",
+      "wasm": {
+        "exitCode": 0,
+        "aborted": false,
+        "crash": null
+      }
+    },
+    {
+      "id": "basic-arithmetic-O0",
+      "source": "tests/smallboard-runtime/basic-arithmetic.bas",
+      "optimization": 0,
+      "mode": "no-peephole",
+      "backendArguments": [],
+      "inputSha256": "3d9c3a858d5d4f996676cedf225ee9fb182867a3fc1b629ea8f9775f8a658c06",
+      "passed": true,
+      "assemblyBytes": 4412,
+      "assemblySha256": "acc05a936af7945052abd1b9fdb69bed030818aa73004137955b8337f10c3b65",
+      "wasm": {
+        "exitCode": 0,
+        "aborted": false,
+        "crash": null
+      }
+    },
+    {
+      "id": "basic-arithmetic-O0",
+      "source": "tests/smallboard-runtime/basic-arithmetic.bas",
+      "optimization": 0,
+      "mode": "legacy",
+      "backendArguments": [],
+      "inputSha256": "3d9c3a858d5d4f996676cedf225ee9fb182867a3fc1b629ea8f9775f8a658c06",
+      "passed": true,
+      "assemblyBytes": 2869,
+      "assemblySha256": "1de7e2db050bc57c6f937211a0e6cbce78efd13a7da663d54d0ce78203afa6a2",
+      "wasm": {
+        "exitCode": 0,
+        "aborted": false,
+        "crash": null
+      }
+    },
+    {
+      "id": "basic-arithmetic-O1",
+      "source": "tests/smallboard-runtime/basic-arithmetic.bas",
+      "optimization": 1,
+      "mode": "default",
+      "backendArguments": [],
+      "inputSha256": "3d9c3a858d5d4f996676cedf225ee9fb182867a3fc1b629ea8f9775f8a658c06",
+      "passed": true,
+      "assemblyBytes": 4363,
+      "assemblySha256": "1bdbce6a6fd79fb20632a4cb6cc3943432e5fe0ee6b713b33917b10da5992afe",
+      "wasm": {
+        "exitCode": 0,
+        "aborted": false,
+        "crash": null
+      }
+    },
+    {
+      "id": "basic-arithmetic-O1",
+      "source": "tests/smallboard-runtime/basic-arithmetic.bas",
+      "optimization": 1,
+      "mode": "no-peephole",
+      "backendArguments": [],
+      "inputSha256": "3d9c3a858d5d4f996676cedf225ee9fb182867a3fc1b629ea8f9775f8a658c06",
+      "passed": true,
+      "assemblyBytes": 4412,
+      "assemblySha256": "acc05a936af7945052abd1b9fdb69bed030818aa73004137955b8337f10c3b65",
+      "wasm": {
+        "exitCode": 0,
+        "aborted": false,
+        "crash": null
+      }
+    },
+    {
+      "id": "basic-arithmetic-O1",
+      "source": "tests/smallboard-runtime/basic-arithmetic.bas",
+      "optimization": 1,
+      "mode": "legacy",
+      "backendArguments": [],
+      "inputSha256": "3d9c3a858d5d4f996676cedf225ee9fb182867a3fc1b629ea8f9775f8a658c06",
+      "passed": true,
+      "assemblyBytes": 2869,
+      "assemblySha256": "1de7e2db050bc57c6f937211a0e6cbce78efd13a7da663d54d0ce78203afa6a2",
+      "wasm": {
+        "exitCode": 0,
+        "aborted": false,
+        "crash": null
+      }
+    },
+    {
+      "id": "basic-branches-O0",
+      "source": "tests/smallboard-runtime/basic-branches.bas",
+      "optimization": 0,
+      "mode": "default",
+      "backendArguments": [],
+      "inputSha256": "3112d34bdadcb2ccdb5f90e09aad8879f74ca12888d100bc2ca43390994209ba",
+      "passed": true,
+      "assemblyBytes": 2834,
+      "assemblySha256": "0fec347f383f013d80a3316b382932500e262d14846e04a3986a8179edd1e9e2",
+      "wasm": {
+        "exitCode": 0,
+        "aborted": false,
+        "crash": null
+      }
+    },
+    {
+      "id": "basic-branches-O0",
+      "source": "tests/smallboard-runtime/basic-branches.bas",
+      "optimization": 0,
+      "mode": "no-peephole",
+      "backendArguments": [],
+      "inputSha256": "3112d34bdadcb2ccdb5f90e09aad8879f74ca12888d100bc2ca43390994209ba",
+      "passed": true,
+      "assemblyBytes": 2871,
+      "assemblySha256": "bb8cec04f96f53d140377df3fcddff6d574a1d5402acf118bce143af02bcad71",
+      "wasm": {
+        "exitCode": 0,
+        "aborted": false,
+        "crash": null
+      }
+    },
+    {
+      "id": "basic-branches-O0",
+      "source": "tests/smallboard-runtime/basic-branches.bas",
+      "optimization": 0,
+      "mode": "legacy",
+      "backendArguments": [],
+      "inputSha256": "3112d34bdadcb2ccdb5f90e09aad8879f74ca12888d100bc2ca43390994209ba",
+      "passed": true,
+      "assemblyBytes": 2307,
+      "assemblySha256": "bb5dc794bd55ec9bfd64d92457c454301f65c7d627f1e94e5f97130f44feeb13",
+      "wasm": {
+        "exitCode": 0,
+        "aborted": false,
+        "crash": null
+      }
+    },
+    {
+      "id": "basic-branches-O1",
+      "source": "tests/smallboard-runtime/basic-branches.bas",
+      "optimization": 1,
+      "mode": "default",
+      "backendArguments": [],
+      "inputSha256": "3112d34bdadcb2ccdb5f90e09aad8879f74ca12888d100bc2ca43390994209ba",
+      "passed": true,
+      "assemblyBytes": 2834,
+      "assemblySha256": "0fec347f383f013d80a3316b382932500e262d14846e04a3986a8179edd1e9e2",
+      "wasm": {
+        "exitCode": 0,
+        "aborted": false,
+        "crash": null
+      }
+    },
+    {
+      "id": "basic-branches-O1",
+      "source": "tests/smallboard-runtime/basic-branches.bas",
+      "optimization": 1,
+      "mode": "no-peephole",
+      "backendArguments": [],
+      "inputSha256": "3112d34bdadcb2ccdb5f90e09aad8879f74ca12888d100bc2ca43390994209ba",
+      "passed": true,
+      "assemblyBytes": 2871,
+      "assemblySha256": "bb8cec04f96f53d140377df3fcddff6d574a1d5402acf118bce143af02bcad71",
+      "wasm": {
+        "exitCode": 0,
+        "aborted": false,
+        "crash": null
+      }
+    },
+    {
+      "id": "basic-branches-O1",
+      "source": "tests/smallboard-runtime/basic-branches.bas",
+      "optimization": 1,
+      "mode": "legacy",
+      "backendArguments": [],
+      "inputSha256": "3112d34bdadcb2ccdb5f90e09aad8879f74ca12888d100bc2ca43390994209ba",
+      "passed": true,
+      "assemblyBytes": 2307,
+      "assemblySha256": "bb5dc794bd55ec9bfd64d92457c454301f65c7d627f1e94e5f97130f44feeb13",
+      "wasm": {
+        "exitCode": 0,
+        "aborted": false,
+        "crash": null
+      }
+    },
+    {
+      "id": "integer-core-O0",
+      "source": "tests/fortran/integer-core.f",
+      "optimization": 0,
+      "mode": "default",
+      "backendArguments": [],
+      "inputSha256": "33dcac8b5afb74739fab5c310ca5c0380d525b8f2b51a029d414feea6ff73a53",
+      "passed": true,
+      "assemblyBytes": 4272,
+      "assemblySha256": "a8f20fd2df8bd5b70e9479bf74fe0801132afa10a72fdb7794402b3bedae2b3b",
+      "wasm": {
+        "exitCode": 0,
+        "aborted": false,
+        "crash": null
+      }
+    },
+    {
+      "id": "integer-core-O0",
+      "source": "tests/fortran/integer-core.f",
+      "optimization": 0,
+      "mode": "no-peephole",
+      "backendArguments": [],
+      "inputSha256": "33dcac8b5afb74739fab5c310ca5c0380d525b8f2b51a029d414feea6ff73a53",
+      "passed": true,
+      "assemblyBytes": 4284,
+      "assemblySha256": "d5d4494043b6cc87f63c867f52cc96454b788101e2c7808ee223bb779dab2b2a",
+      "wasm": {
+        "exitCode": 0,
+        "aborted": false,
+        "crash": null
+      }
+    },
+    {
+      "id": "integer-core-O0",
+      "source": "tests/fortran/integer-core.f",
+      "optimization": 0,
+      "mode": "legacy",
+      "backendArguments": [],
+      "inputSha256": "33dcac8b5afb74739fab5c310ca5c0380d525b8f2b51a029d414feea6ff73a53",
+      "passed": true,
+      "assemblyBytes": 4030,
+      "assemblySha256": "7c8104022412b7c98e1af57afe888c5611473557fad2991c0c8bf49cc8981e05",
+      "wasm": {
+        "exitCode": 0,
+        "aborted": false,
+        "crash": null
+      }
+    },
+    {
+      "id": "integer-core-O1",
+      "source": "tests/fortran/integer-core.f",
+      "optimization": 1,
+      "mode": "default",
+      "backendArguments": [],
+      "inputSha256": "d06456492f6ae778da4198d44380ef14f0fd8f464389790fe180703ed804947d",
+      "passed": true,
+      "assemblyBytes": 4272,
+      "assemblySha256": "a8f20fd2df8bd5b70e9479bf74fe0801132afa10a72fdb7794402b3bedae2b3b",
+      "wasm": {
+        "exitCode": 0,
+        "aborted": false,
+        "crash": null
+      }
+    },
+    {
+      "id": "integer-core-O1",
+      "source": "tests/fortran/integer-core.f",
+      "optimization": 1,
+      "mode": "no-peephole",
+      "backendArguments": [],
+      "inputSha256": "d06456492f6ae778da4198d44380ef14f0fd8f464389790fe180703ed804947d",
+      "passed": true,
+      "assemblyBytes": 4284,
+      "assemblySha256": "d5d4494043b6cc87f63c867f52cc96454b788101e2c7808ee223bb779dab2b2a",
+      "wasm": {
+        "exitCode": 0,
+        "aborted": false,
+        "crash": null
+      }
+    },
+    {
+      "id": "integer-core-O1",
+      "source": "tests/fortran/integer-core.f",
+      "optimization": 1,
+      "mode": "legacy",
+      "backendArguments": [],
+      "inputSha256": "d06456492f6ae778da4198d44380ef14f0fd8f464389790fe180703ed804947d",
+      "passed": true,
+      "assemblyBytes": 4030,
+      "assemblySha256": "7c8104022412b7c98e1af57afe888c5611473557fad2991c0c8bf49cc8981e05",
+      "wasm": {
+        "exitCode": 0,
+        "aborted": false,
+        "crash": null
+      }
+    },
+    {
+      "id": "integer-arrays-O0",
+      "source": "tests/fortran/integer-arrays.f",
+      "optimization": 0,
+      "mode": "default",
+      "backendArguments": [],
+      "inputSha256": "af47acb4b9d4c86f4f15cb999b486965b95909bf091d51ad3850efc7c042d7c4",
+      "passed": true,
+      "assemblyBytes": 3311,
+      "assemblySha256": "66516ab7f9c330c66a7d39f138e43059277c28040d31146ec162883cfa59d709",
+      "wasm": {
+        "exitCode": 0,
+        "aborted": false,
+        "crash": null
+      }
+    },
+    {
+      "id": "integer-arrays-O0",
+      "source": "tests/fortran/integer-arrays.f",
+      "optimization": 0,
+      "mode": "no-peephole",
+      "backendArguments": [],
+      "inputSha256": "af47acb4b9d4c86f4f15cb999b486965b95909bf091d51ad3850efc7c042d7c4",
+      "passed": true,
+      "assemblyBytes": 3323,
+      "assemblySha256": "39f8872beb3e6c3182f257b8feae1f9260c8c481aa529978ad42c4356f79a8d7",
+      "wasm": {
+        "exitCode": 0,
+        "aborted": false,
+        "crash": null
+      }
+    },
+    {
+      "id": "integer-arrays-O0",
+      "source": "tests/fortran/integer-arrays.f",
+      "optimization": 0,
+      "mode": "legacy",
+      "backendArguments": [],
+      "inputSha256": "af47acb4b9d4c86f4f15cb999b486965b95909bf091d51ad3850efc7c042d7c4",
+      "passed": true,
+      "assemblyBytes": 3022,
+      "assemblySha256": "79caef0094b3049b6020994ab151379a582b3bd14407ddb2e1da5ee3df53ddfb",
+      "wasm": {
+        "exitCode": 0,
+        "aborted": false,
+        "crash": null
+      }
+    },
+    {
+      "id": "integer-arrays-O1",
+      "source": "tests/fortran/integer-arrays.f",
+      "optimization": 1,
+      "mode": "default",
+      "backendArguments": [],
+      "inputSha256": "6bde16cc49916c76c108a51bae0842232edc600b7b78b6ff46ad6de51fd24224",
+      "passed": true,
+      "assemblyBytes": 3311,
+      "assemblySha256": "66516ab7f9c330c66a7d39f138e43059277c28040d31146ec162883cfa59d709",
+      "wasm": {
+        "exitCode": 0,
+        "aborted": false,
+        "crash": null
+      }
+    },
+    {
+      "id": "integer-arrays-O1",
+      "source": "tests/fortran/integer-arrays.f",
+      "optimization": 1,
+      "mode": "no-peephole",
+      "backendArguments": [],
+      "inputSha256": "6bde16cc49916c76c108a51bae0842232edc600b7b78b6ff46ad6de51fd24224",
+      "passed": true,
+      "assemblyBytes": 3323,
+      "assemblySha256": "39f8872beb3e6c3182f257b8feae1f9260c8c481aa529978ad42c4356f79a8d7",
+      "wasm": {
+        "exitCode": 0,
+        "aborted": false,
+        "crash": null
+      }
+    },
+    {
+      "id": "integer-arrays-O1",
+      "source": "tests/fortran/integer-arrays.f",
+      "optimization": 1,
+      "mode": "legacy",
+      "backendArguments": [],
+      "inputSha256": "6bde16cc49916c76c108a51bae0842232edc600b7b78b6ff46ad6de51fd24224",
+      "passed": true,
+      "assemblyBytes": 3022,
+      "assemblySha256": "79caef0094b3049b6020994ab151379a582b3bd14407ddb2e1da5ee3df53ddfb",
+      "wasm": {
+        "exitCode": 0,
+        "aborted": false,
+        "crash": null
+      }
+    },
+    {
+      "id": "i51-float-output-O0",
+      "source": "tests/wasm/i51-float-output.c",
+      "optimization": 0,
+      "mode": "default",
+      "backendArguments": [],
+      "inputSha256": "f565ffb3d196d9bda94926305abc69c58b548bd6fae3ef16fd4c05f1533ae6f8",
+      "passed": true,
+      "assemblyBytes": 690,
+      "assemblySha256": "17cd4b8efd731b6520dc996c3623d2d7552d236a6a0f08d2de39ef4e828dbd30",
+      "wasm": {
+        "exitCode": 0,
+        "aborted": false,
+        "crash": null
+      },
+      "floatConstantsCorrect": true,
+      "floatOperationsInProcedure": true
+    },
+    {
+      "id": "i51-float-output-O0",
+      "source": "tests/wasm/i51-float-output.c",
+      "optimization": 0,
+      "mode": "no-peephole",
+      "backendArguments": [],
+      "inputSha256": "f565ffb3d196d9bda94926305abc69c58b548bd6fae3ef16fd4c05f1533ae6f8",
+      "passed": true,
+      "assemblyBytes": 702,
+      "assemblySha256": "6a8f5ce767153d9c10b8006c034f402c5faea85eea468db27257f3d5eefc6727",
+      "wasm": {
+        "exitCode": 0,
+        "aborted": false,
+        "crash": null
+      },
+      "floatConstantsCorrect": true,
+      "floatOperationsInProcedure": true
+    },
+    {
+      "id": "i51-float-output-O0",
+      "source": "tests/wasm/i51-float-output.c",
+      "optimization": 0,
+      "mode": "legacy",
+      "backendArguments": [],
+      "inputSha256": "f565ffb3d196d9bda94926305abc69c58b548bd6fae3ef16fd4c05f1533ae6f8",
+      "passed": true,
+      "assemblyBytes": 654,
+      "assemblySha256": "7b3c4c9c11fd9f3dbb54365a9ce21d06e84e2cb4b83b89c7edb77f86ea40f540",
+      "wasm": {
+        "exitCode": 0,
+        "aborted": false,
+        "crash": null
+      },
+      "floatConstantsCorrect": true,
+      "floatOperationsInProcedure": true
+    },
+    {
+      "id": "i51-float-output-O1",
+      "source": "tests/wasm/i51-float-output.c",
+      "optimization": 1,
+      "mode": "default",
+      "backendArguments": [],
+      "inputSha256": "97174407082b58a62b6be2174dec60d258ebbe2beafc01201240e749048d1b96",
+      "passed": true,
+      "assemblyBytes": 690,
+      "assemblySha256": "17cd4b8efd731b6520dc996c3623d2d7552d236a6a0f08d2de39ef4e828dbd30",
+      "wasm": {
+        "exitCode": 0,
+        "aborted": false,
+        "crash": null
+      },
+      "floatConstantsCorrect": true,
+      "floatOperationsInProcedure": true
+    },
+    {
+      "id": "i51-float-output-O1",
+      "source": "tests/wasm/i51-float-output.c",
+      "optimization": 1,
+      "mode": "no-peephole",
+      "backendArguments": [],
+      "inputSha256": "97174407082b58a62b6be2174dec60d258ebbe2beafc01201240e749048d1b96",
+      "passed": true,
+      "assemblyBytes": 702,
+      "assemblySha256": "6a8f5ce767153d9c10b8006c034f402c5faea85eea468db27257f3d5eefc6727",
+      "wasm": {
+        "exitCode": 0,
+        "aborted": false,
+        "crash": null
+      },
+      "floatConstantsCorrect": true,
+      "floatOperationsInProcedure": true
+    },
+    {
+      "id": "i51-float-output-O1",
+      "source": "tests/wasm/i51-float-output.c",
+      "optimization": 1,
+      "mode": "legacy",
+      "backendArguments": [],
+      "inputSha256": "97174407082b58a62b6be2174dec60d258ebbe2beafc01201240e749048d1b96",
+      "passed": true,
+      "assemblyBytes": 654,
+      "assemblySha256": "7b3c4c9c11fd9f3dbb54365a9ce21d06e84e2cb4b83b89c7edb77f86ea40f540",
+      "wasm": {
+        "exitCode": 0,
+        "aborted": false,
+        "crash": null
+      },
+      "floatConstantsCorrect": true,
+      "floatOperationsInProcedure": true
+    },
+    {
+      "id": "large-procedure-O0",
+      "source": "generated:512 calls with distinct constants",
+      "optimization": 0,
+      "mode": "default",
+      "backendArguments": [],
+      "inputSha256": "603f2fa3fe238deecb4706bb5aa991c8658d8e3bd4416229962680a2fee82018",
+      "passed": true,
+      "assemblyBytes": 165319,
+      "assemblySha256": "62a7804afd63f3dabc752dbf310e9b6280d0a385ca45d2feaa85111d1deb8ccc",
+      "wasm": {
+        "exitCode": 0,
+        "aborted": false,
+        "crash": null
+      }
+    },
+    {
+      "id": "large-procedure-O0",
+      "source": "generated:512 calls with distinct constants",
+      "optimization": 0,
+      "mode": "no-peephole",
+      "backendArguments": [],
+      "inputSha256": "603f2fa3fe238deecb4706bb5aa991c8658d8e3bd4416229962680a2fee82018",
+      "passed": true,
+      "assemblyBytes": 165343,
+      "assemblySha256": "64aac4810ec6d1279faeaf963f854a9ead672c96567bea156c45f9cac194d66a",
+      "wasm": {
+        "exitCode": 0,
+        "aborted": false,
+        "crash": null
+      }
+    },
+    {
+      "id": "large-procedure-O0",
+      "source": "generated:512 calls with distinct constants",
+      "optimization": 0,
+      "mode": "legacy",
+      "backendArguments": [],
+      "inputSha256": "603f2fa3fe238deecb4706bb5aa991c8658d8e3bd4416229962680a2fee82018",
+      "passed": true,
+      "assemblyBytes": 94699,
+      "assemblySha256": "ea2bf3f70641d537b585eae9cb0efdfeb55eef425f6a6a577d07beea59bbf770",
+      "wasm": {
+        "exitCode": 0,
+        "aborted": false,
+        "crash": null
+      }
+    },
+    {
+      "id": "large-procedure-O1",
+      "source": "generated:512 calls with distinct constants",
+      "optimization": 1,
+      "mode": "default",
+      "backendArguments": [],
+      "inputSha256": "911934b2a2b95edef84637740fc165729768dd88fe177408fee06818170ffbb5",
+      "passed": true,
+      "assemblyBytes": 165319,
+      "assemblySha256": "62a7804afd63f3dabc752dbf310e9b6280d0a385ca45d2feaa85111d1deb8ccc",
+      "wasm": {
+        "exitCode": 0,
+        "aborted": false,
+        "crash": null
+      }
+    },
+    {
+      "id": "large-procedure-O1",
+      "source": "generated:512 calls with distinct constants",
+      "optimization": 1,
+      "mode": "no-peephole",
+      "backendArguments": [],
+      "inputSha256": "911934b2a2b95edef84637740fc165729768dd88fe177408fee06818170ffbb5",
+      "passed": true,
+      "assemblyBytes": 165343,
+      "assemblySha256": "64aac4810ec6d1279faeaf963f854a9ead672c96567bea156c45f9cac194d66a",
+      "wasm": {
+        "exitCode": 0,
+        "aborted": false,
+        "crash": null
+      }
+    },
+    {
+      "id": "large-procedure-O1",
+      "source": "generated:512 calls with distinct constants",
+      "optimization": 1,
+      "mode": "legacy",
+      "backendArguments": [],
+      "inputSha256": "911934b2a2b95edef84637740fc165729768dd88fe177408fee06818170ffbb5",
+      "passed": true,
+      "assemblyBytes": 94699,
+      "assemblySha256": "ea2bf3f70641d537b585eae9cb0efdfeb55eef425f6a6a577d07beea59bbf770",
+      "wasm": {
+        "exitCode": 0,
+        "aborted": false,
+        "crash": null
+      }
+    },
+    {
+      "id": "code-window-O0",
+      "source": "tests/wasm/i51-code-window-output.e",
+      "optimization": 0,
+      "mode": "default",
+      "backendArguments": [
+        "-c"
+      ],
+      "inputSha256": "f3dd9ad743851f6e83ccefed223c7aa10500445d1331a0ae7774beef8097db66",
+      "passed": true,
+      "assemblyBytes": 2786,
+      "assemblySha256": "1a96867187c8d0648dfeb294db54df3166ed5e2cfe3089252fd6d264c573875f",
+      "wasm": {
+        "exitCode": 0,
+        "aborted": false,
+        "crash": null
+      },
+      "codeWindowChecks": {
+        "native": {
+          "procedureBoundaries": true,
+          "instructionsInText": true,
+          "namedDataInXdata": true,
+          "numericDataInRom": true,
+          "biasedPointerInRom": true,
+          "ordinarySymbolInProcedure": true,
+          "biasedSymbolInProcedure": true,
+          "negativeOffsetInProcedure": true,
+          "wordReadInProcedure": true,
+          "byteReadInProcedure": true,
+          "indirectReadInProcedure": true,
+          "constantReadInProcedure": true,
+          "storeInProcedure": true,
+          "pointerReadInProcedure": true,
+          "codeReadsStayInTheirProcedures": true
+        },
+        "wasm": {
+          "procedureBoundaries": true,
+          "instructionsInText": true,
+          "namedDataInXdata": true,
+          "numericDataInRom": true,
+          "biasedPointerInRom": true,
+          "ordinarySymbolInProcedure": true,
+          "biasedSymbolInProcedure": true,
+          "negativeOffsetInProcedure": true,
+          "wordReadInProcedure": true,
+          "byteReadInProcedure": true,
+          "indirectReadInProcedure": true,
+          "constantReadInProcedure": true,
+          "storeInProcedure": true,
+          "pointerReadInProcedure": true,
+          "codeReadsStayInTheirProcedures": true
+        }
+      }
+    },
+    {
+      "id": "code-window-O0",
+      "source": "tests/wasm/i51-code-window-output.e",
+      "optimization": 0,
+      "mode": "no-peephole",
+      "backendArguments": [
+        "-c"
+      ],
+      "inputSha256": "f3dd9ad743851f6e83ccefed223c7aa10500445d1331a0ae7774beef8097db66",
+      "passed": true,
+      "assemblyBytes": 2814,
+      "assemblySha256": "73a4b12312f021da328b8c0940053fead90c463d5f4a70c1da4b6907d92a6ef1",
+      "wasm": {
+        "exitCode": 0,
+        "aborted": false,
+        "crash": null
+      },
+      "codeWindowChecks": {
+        "native": {
+          "procedureBoundaries": true,
+          "instructionsInText": true,
+          "namedDataInXdata": true,
+          "numericDataInRom": true,
+          "biasedPointerInRom": true,
+          "ordinarySymbolInProcedure": true,
+          "biasedSymbolInProcedure": true,
+          "negativeOffsetInProcedure": true,
+          "wordReadInProcedure": true,
+          "byteReadInProcedure": true,
+          "indirectReadInProcedure": true,
+          "constantReadInProcedure": true,
+          "storeInProcedure": true,
+          "pointerReadInProcedure": true,
+          "codeReadsStayInTheirProcedures": true
+        },
+        "wasm": {
+          "procedureBoundaries": true,
+          "instructionsInText": true,
+          "namedDataInXdata": true,
+          "numericDataInRom": true,
+          "biasedPointerInRom": true,
+          "ordinarySymbolInProcedure": true,
+          "biasedSymbolInProcedure": true,
+          "negativeOffsetInProcedure": true,
+          "wordReadInProcedure": true,
+          "byteReadInProcedure": true,
+          "indirectReadInProcedure": true,
+          "constantReadInProcedure": true,
+          "storeInProcedure": true,
+          "pointerReadInProcedure": true,
+          "codeReadsStayInTheirProcedures": true
+        }
+      }
+    },
+    {
+      "id": "code-window-O0",
+      "source": "tests/wasm/i51-code-window-output.e",
+      "optimization": 0,
+      "mode": "legacy",
+      "backendArguments": [
+        "-c"
+      ],
+      "inputSha256": "f3dd9ad743851f6e83ccefed223c7aa10500445d1331a0ae7774beef8097db66",
+      "passed": true,
+      "assemblyBytes": 2437,
+      "assemblySha256": "708dd9b766ce17d521f12325691772206083e5f70e815e1b9be413ef8c7c37a0",
+      "wasm": {
+        "exitCode": 0,
+        "aborted": false,
+        "crash": null
+      },
+      "codeWindowChecks": {
+        "native": {
+          "procedureBoundaries": true,
+          "instructionsInText": true,
+          "namedDataInXdata": true,
+          "numericDataInRom": true,
+          "biasedPointerInRom": true,
+          "ordinarySymbolInProcedure": true,
+          "biasedSymbolInProcedure": true,
+          "negativeOffsetInProcedure": true,
+          "wordReadInProcedure": true,
+          "byteReadInProcedure": true,
+          "indirectReadInProcedure": true,
+          "constantReadInProcedure": true,
+          "storeInProcedure": true,
+          "pointerReadInProcedure": true,
+          "codeReadsStayInTheirProcedures": true
+        },
+        "wasm": {
+          "procedureBoundaries": true,
+          "instructionsInText": true,
+          "namedDataInXdata": true,
+          "numericDataInRom": true,
+          "biasedPointerInRom": true,
+          "ordinarySymbolInProcedure": true,
+          "biasedSymbolInProcedure": true,
+          "negativeOffsetInProcedure": true,
+          "wordReadInProcedure": true,
+          "byteReadInProcedure": true,
+          "indirectReadInProcedure": true,
+          "constantReadInProcedure": true,
+          "storeInProcedure": true,
+          "pointerReadInProcedure": true,
+          "codeReadsStayInTheirProcedures": true
+        }
+      }
+    },
+    {
+      "id": "code-window-O1",
+      "source": "tests/wasm/i51-code-window-output.e",
+      "optimization": 1,
+      "mode": "default",
+      "backendArguments": [
+        "-c"
+      ],
+      "inputSha256": "f3dd9ad743851f6e83ccefed223c7aa10500445d1331a0ae7774beef8097db66",
+      "passed": true,
+      "assemblyBytes": 2786,
+      "assemblySha256": "1a96867187c8d0648dfeb294db54df3166ed5e2cfe3089252fd6d264c573875f",
+      "wasm": {
+        "exitCode": 0,
+        "aborted": false,
+        "crash": null
+      },
+      "codeWindowChecks": {
+        "native": {
+          "procedureBoundaries": true,
+          "instructionsInText": true,
+          "namedDataInXdata": true,
+          "numericDataInRom": true,
+          "biasedPointerInRom": true,
+          "ordinarySymbolInProcedure": true,
+          "biasedSymbolInProcedure": true,
+          "negativeOffsetInProcedure": true,
+          "wordReadInProcedure": true,
+          "byteReadInProcedure": true,
+          "indirectReadInProcedure": true,
+          "constantReadInProcedure": true,
+          "storeInProcedure": true,
+          "pointerReadInProcedure": true,
+          "codeReadsStayInTheirProcedures": true
+        },
+        "wasm": {
+          "procedureBoundaries": true,
+          "instructionsInText": true,
+          "namedDataInXdata": true,
+          "numericDataInRom": true,
+          "biasedPointerInRom": true,
+          "ordinarySymbolInProcedure": true,
+          "biasedSymbolInProcedure": true,
+          "negativeOffsetInProcedure": true,
+          "wordReadInProcedure": true,
+          "byteReadInProcedure": true,
+          "indirectReadInProcedure": true,
+          "constantReadInProcedure": true,
+          "storeInProcedure": true,
+          "pointerReadInProcedure": true,
+          "codeReadsStayInTheirProcedures": true
+        }
+      }
+    },
+    {
+      "id": "code-window-O1",
+      "source": "tests/wasm/i51-code-window-output.e",
+      "optimization": 1,
+      "mode": "no-peephole",
+      "backendArguments": [
+        "-c"
+      ],
+      "inputSha256": "f3dd9ad743851f6e83ccefed223c7aa10500445d1331a0ae7774beef8097db66",
+      "passed": true,
+      "assemblyBytes": 2814,
+      "assemblySha256": "73a4b12312f021da328b8c0940053fead90c463d5f4a70c1da4b6907d92a6ef1",
+      "wasm": {
+        "exitCode": 0,
+        "aborted": false,
+        "crash": null
+      },
+      "codeWindowChecks": {
+        "native": {
+          "procedureBoundaries": true,
+          "instructionsInText": true,
+          "namedDataInXdata": true,
+          "numericDataInRom": true,
+          "biasedPointerInRom": true,
+          "ordinarySymbolInProcedure": true,
+          "biasedSymbolInProcedure": true,
+          "negativeOffsetInProcedure": true,
+          "wordReadInProcedure": true,
+          "byteReadInProcedure": true,
+          "indirectReadInProcedure": true,
+          "constantReadInProcedure": true,
+          "storeInProcedure": true,
+          "pointerReadInProcedure": true,
+          "codeReadsStayInTheirProcedures": true
+        },
+        "wasm": {
+          "procedureBoundaries": true,
+          "instructionsInText": true,
+          "namedDataInXdata": true,
+          "numericDataInRom": true,
+          "biasedPointerInRom": true,
+          "ordinarySymbolInProcedure": true,
+          "biasedSymbolInProcedure": true,
+          "negativeOffsetInProcedure": true,
+          "wordReadInProcedure": true,
+          "byteReadInProcedure": true,
+          "indirectReadInProcedure": true,
+          "constantReadInProcedure": true,
+          "storeInProcedure": true,
+          "pointerReadInProcedure": true,
+          "codeReadsStayInTheirProcedures": true
+        }
+      }
+    },
+    {
+      "id": "code-window-O1",
+      "source": "tests/wasm/i51-code-window-output.e",
+      "optimization": 1,
+      "mode": "legacy",
+      "backendArguments": [
+        "-c"
+      ],
+      "inputSha256": "f3dd9ad743851f6e83ccefed223c7aa10500445d1331a0ae7774beef8097db66",
+      "passed": true,
+      "assemblyBytes": 2437,
+      "assemblySha256": "708dd9b766ce17d521f12325691772206083e5f70e815e1b9be413ef8c7c37a0",
+      "wasm": {
+        "exitCode": 0,
+        "aborted": false,
+        "crash": null
+      },
+      "codeWindowChecks": {
+        "native": {
+          "procedureBoundaries": true,
+          "instructionsInText": true,
+          "namedDataInXdata": true,
+          "numericDataInRom": true,
+          "biasedPointerInRom": true,
+          "ordinarySymbolInProcedure": true,
+          "biasedSymbolInProcedure": true,
+          "negativeOffsetInProcedure": true,
+          "wordReadInProcedure": true,
+          "byteReadInProcedure": true,
+          "indirectReadInProcedure": true,
+          "constantReadInProcedure": true,
+          "storeInProcedure": true,
+          "pointerReadInProcedure": true,
+          "codeReadsStayInTheirProcedures": true
+        },
+        "wasm": {
+          "procedureBoundaries": true,
+          "instructionsInText": true,
+          "namedDataInXdata": true,
+          "numericDataInRom": true,
+          "biasedPointerInRom": true,
+          "ordinarySymbolInProcedure": true,
+          "biasedSymbolInProcedure": true,
+          "negativeOffsetInProcedure": true,
+          "wordReadInProcedure": true,
+          "byteReadInProcedure": true,
+          "indirectReadInProcedure": true,
+          "constantReadInProcedure": true,
+          "storeInProcedure": true,
+          "pointerReadInProcedure": true,
+          "codeReadsStayInTheirProcedures": true
+        }
+      }
+    },
+    {
+      "id": "code-window-library-O0",
+      "source": "tests/wasm/i51-code-window-output.e",
+      "optimization": 0,
+      "mode": "default",
+      "backendArguments": [
+        "-c",
+        "-l"
+      ],
+      "inputSha256": "f3dd9ad743851f6e83ccefed223c7aa10500445d1331a0ae7774beef8097db66",
+      "passed": true,
+      "assemblyBytes": 2725,
+      "assemblySha256": "4e1759665d1cffc044874d1a5b5556857580e5fb5204586c33800a8c3c313905",
+      "wasm": {
+        "exitCode": 0,
+        "aborted": false,
+        "crash": null
+      },
+      "codeWindowChecks": {
+        "native": {
+          "procedureBoundaries": true,
+          "instructionsInText": true,
+          "namedDataInXdata": true,
+          "numericDataInRom": true,
+          "biasedPointerInRom": true,
+          "ordinarySymbolInProcedure": true,
+          "biasedSymbolInProcedure": true,
+          "negativeOffsetInProcedure": true,
+          "wordReadInProcedure": true,
+          "byteReadInProcedure": true,
+          "indirectReadInProcedure": true,
+          "constantReadInProcedure": true,
+          "storeInProcedure": true,
+          "pointerReadInProcedure": true,
+          "codeReadsStayInTheirProcedures": true
+        },
+        "wasm": {
+          "procedureBoundaries": true,
+          "instructionsInText": true,
+          "namedDataInXdata": true,
+          "numericDataInRom": true,
+          "biasedPointerInRom": true,
+          "ordinarySymbolInProcedure": true,
+          "biasedSymbolInProcedure": true,
+          "negativeOffsetInProcedure": true,
+          "wordReadInProcedure": true,
+          "byteReadInProcedure": true,
+          "indirectReadInProcedure": true,
+          "constantReadInProcedure": true,
+          "storeInProcedure": true,
+          "pointerReadInProcedure": true,
+          "codeReadsStayInTheirProcedures": true
+        }
+      }
+    },
+    {
+      "id": "code-window-library-O0",
+      "source": "tests/wasm/i51-code-window-output.e",
+      "optimization": 0,
+      "mode": "no-peephole",
+      "backendArguments": [
+        "-c",
+        "-l"
+      ],
+      "inputSha256": "f3dd9ad743851f6e83ccefed223c7aa10500445d1331a0ae7774beef8097db66",
+      "passed": true,
+      "assemblyBytes": 2753,
+      "assemblySha256": "d2d3fc0041bce3b9dfb06572764572dd0e2a3625a5b97cc15d595dc58446d208",
+      "wasm": {
+        "exitCode": 0,
+        "aborted": false,
+        "crash": null
+      },
+      "codeWindowChecks": {
+        "native": {
+          "procedureBoundaries": true,
+          "instructionsInText": true,
+          "namedDataInXdata": true,
+          "numericDataInRom": true,
+          "biasedPointerInRom": true,
+          "ordinarySymbolInProcedure": true,
+          "biasedSymbolInProcedure": true,
+          "negativeOffsetInProcedure": true,
+          "wordReadInProcedure": true,
+          "byteReadInProcedure": true,
+          "indirectReadInProcedure": true,
+          "constantReadInProcedure": true,
+          "storeInProcedure": true,
+          "pointerReadInProcedure": true,
+          "codeReadsStayInTheirProcedures": true
+        },
+        "wasm": {
+          "procedureBoundaries": true,
+          "instructionsInText": true,
+          "namedDataInXdata": true,
+          "numericDataInRom": true,
+          "biasedPointerInRom": true,
+          "ordinarySymbolInProcedure": true,
+          "biasedSymbolInProcedure": true,
+          "negativeOffsetInProcedure": true,
+          "wordReadInProcedure": true,
+          "byteReadInProcedure": true,
+          "indirectReadInProcedure": true,
+          "constantReadInProcedure": true,
+          "storeInProcedure": true,
+          "pointerReadInProcedure": true,
+          "codeReadsStayInTheirProcedures": true
+        }
+      }
+    },
+    {
+      "id": "code-window-library-O0",
+      "source": "tests/wasm/i51-code-window-output.e",
+      "optimization": 0,
+      "mode": "legacy",
+      "backendArguments": [
+        "-c",
+        "-l"
+      ],
+      "inputSha256": "f3dd9ad743851f6e83ccefed223c7aa10500445d1331a0ae7774beef8097db66",
+      "passed": true,
+      "assemblyBytes": 2437,
+      "assemblySha256": "708dd9b766ce17d521f12325691772206083e5f70e815e1b9be413ef8c7c37a0",
+      "wasm": {
+        "exitCode": 0,
+        "aborted": false,
+        "crash": null
+      },
+      "codeWindowChecks": {
+        "native": {
+          "procedureBoundaries": true,
+          "instructionsInText": true,
+          "namedDataInXdata": true,
+          "numericDataInRom": true,
+          "biasedPointerInRom": true,
+          "ordinarySymbolInProcedure": true,
+          "biasedSymbolInProcedure": true,
+          "negativeOffsetInProcedure": true,
+          "wordReadInProcedure": true,
+          "byteReadInProcedure": true,
+          "indirectReadInProcedure": true,
+          "constantReadInProcedure": true,
+          "storeInProcedure": true,
+          "pointerReadInProcedure": true,
+          "codeReadsStayInTheirProcedures": true
+        },
+        "wasm": {
+          "procedureBoundaries": true,
+          "instructionsInText": true,
+          "namedDataInXdata": true,
+          "numericDataInRom": true,
+          "biasedPointerInRom": true,
+          "ordinarySymbolInProcedure": true,
+          "biasedSymbolInProcedure": true,
+          "negativeOffsetInProcedure": true,
+          "wordReadInProcedure": true,
+          "byteReadInProcedure": true,
+          "indirectReadInProcedure": true,
+          "constantReadInProcedure": true,
+          "storeInProcedure": true,
+          "pointerReadInProcedure": true,
+          "codeReadsStayInTheirProcedures": true
+        }
+      }
+    },
+    {
+      "id": "code-window-library-O1",
+      "source": "tests/wasm/i51-code-window-output.e",
+      "optimization": 1,
+      "mode": "default",
+      "backendArguments": [
+        "-c",
+        "-l"
+      ],
+      "inputSha256": "f3dd9ad743851f6e83ccefed223c7aa10500445d1331a0ae7774beef8097db66",
+      "passed": true,
+      "assemblyBytes": 2725,
+      "assemblySha256": "4e1759665d1cffc044874d1a5b5556857580e5fb5204586c33800a8c3c313905",
+      "wasm": {
+        "exitCode": 0,
+        "aborted": false,
+        "crash": null
+      },
+      "codeWindowChecks": {
+        "native": {
+          "procedureBoundaries": true,
+          "instructionsInText": true,
+          "namedDataInXdata": true,
+          "numericDataInRom": true,
+          "biasedPointerInRom": true,
+          "ordinarySymbolInProcedure": true,
+          "biasedSymbolInProcedure": true,
+          "negativeOffsetInProcedure": true,
+          "wordReadInProcedure": true,
+          "byteReadInProcedure": true,
+          "indirectReadInProcedure": true,
+          "constantReadInProcedure": true,
+          "storeInProcedure": true,
+          "pointerReadInProcedure": true,
+          "codeReadsStayInTheirProcedures": true
+        },
+        "wasm": {
+          "procedureBoundaries": true,
+          "instructionsInText": true,
+          "namedDataInXdata": true,
+          "numericDataInRom": true,
+          "biasedPointerInRom": true,
+          "ordinarySymbolInProcedure": true,
+          "biasedSymbolInProcedure": true,
+          "negativeOffsetInProcedure": true,
+          "wordReadInProcedure": true,
+          "byteReadInProcedure": true,
+          "indirectReadInProcedure": true,
+          "constantReadInProcedure": true,
+          "storeInProcedure": true,
+          "pointerReadInProcedure": true,
+          "codeReadsStayInTheirProcedures": true
+        }
+      }
+    },
+    {
+      "id": "code-window-library-O1",
+      "source": "tests/wasm/i51-code-window-output.e",
+      "optimization": 1,
+      "mode": "no-peephole",
+      "backendArguments": [
+        "-c",
+        "-l"
+      ],
+      "inputSha256": "f3dd9ad743851f6e83ccefed223c7aa10500445d1331a0ae7774beef8097db66",
+      "passed": true,
+      "assemblyBytes": 2753,
+      "assemblySha256": "d2d3fc0041bce3b9dfb06572764572dd0e2a3625a5b97cc15d595dc58446d208",
+      "wasm": {
+        "exitCode": 0,
+        "aborted": false,
+        "crash": null
+      },
+      "codeWindowChecks": {
+        "native": {
+          "procedureBoundaries": true,
+          "instructionsInText": true,
+          "namedDataInXdata": true,
+          "numericDataInRom": true,
+          "biasedPointerInRom": true,
+          "ordinarySymbolInProcedure": true,
+          "biasedSymbolInProcedure": true,
+          "negativeOffsetInProcedure": true,
+          "wordReadInProcedure": true,
+          "byteReadInProcedure": true,
+          "indirectReadInProcedure": true,
+          "constantReadInProcedure": true,
+          "storeInProcedure": true,
+          "pointerReadInProcedure": true,
+          "codeReadsStayInTheirProcedures": true
+        },
+        "wasm": {
+          "procedureBoundaries": true,
+          "instructionsInText": true,
+          "namedDataInXdata": true,
+          "numericDataInRom": true,
+          "biasedPointerInRom": true,
+          "ordinarySymbolInProcedure": true,
+          "biasedSymbolInProcedure": true,
+          "negativeOffsetInProcedure": true,
+          "wordReadInProcedure": true,
+          "byteReadInProcedure": true,
+          "indirectReadInProcedure": true,
+          "constantReadInProcedure": true,
+          "storeInProcedure": true,
+          "pointerReadInProcedure": true,
+          "codeReadsStayInTheirProcedures": true
+        }
+      }
+    },
+    {
+      "id": "code-window-library-O1",
+      "source": "tests/wasm/i51-code-window-output.e",
+      "optimization": 1,
+      "mode": "legacy",
+      "backendArguments": [
+        "-c",
+        "-l"
+      ],
+      "inputSha256": "f3dd9ad743851f6e83ccefed223c7aa10500445d1331a0ae7774beef8097db66",
+      "passed": true,
+      "assemblyBytes": 2437,
+      "assemblySha256": "708dd9b766ce17d521f12325691772206083e5f70e815e1b9be413ef8c7c37a0",
+      "wasm": {
+        "exitCode": 0,
+        "aborted": false,
+        "crash": null
+      },
+      "codeWindowChecks": {
+        "native": {
+          "procedureBoundaries": true,
+          "instructionsInText": true,
+          "namedDataInXdata": true,
+          "numericDataInRom": true,
+          "biasedPointerInRom": true,
+          "ordinarySymbolInProcedure": true,
+          "biasedSymbolInProcedure": true,
+          "negativeOffsetInProcedure": true,
+          "wordReadInProcedure": true,
+          "byteReadInProcedure": true,
+          "indirectReadInProcedure": true,
+          "constantReadInProcedure": true,
+          "storeInProcedure": true,
+          "pointerReadInProcedure": true,
+          "codeReadsStayInTheirProcedures": true
+        },
+        "wasm": {
+          "procedureBoundaries": true,
+          "instructionsInText": true,
+          "namedDataInXdata": true,
+          "numericDataInRom": true,
+          "biasedPointerInRom": true,
+          "ordinarySymbolInProcedure": true,
+          "biasedSymbolInProcedure": true,
+          "negativeOffsetInProcedure": true,
+          "wordReadInProcedure": true,
+          "byteReadInProcedure": true,
+          "indirectReadInProcedure": true,
+          "constantReadInProcedure": true,
+          "storeInProcedure": true,
+          "pointerReadInProcedure": true,
+          "codeReadsStayInTheirProcedures": true
+        }
+      }
+    },
+    {
+      "id": "malformed-em",
+      "source": "generated:invalid magic",
+      "optimization": null,
+      "mode": "default",
+      "backendArguments": [],
+      "inputSha256": "bdf3ee2d63042b56d86f4f6ef7d6dfacae8cc1dacee17fa0b25b130193f11e39",
+      "passed": true,
+      "assemblyBytes": 0,
+      "assemblySha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "wasm": {
+        "exitCode": 1,
+        "aborted": false,
+        "crash": null
+      }
+    },
+    {
+      "id": "malformed-em",
+      "source": "generated:invalid magic",
+      "optimization": null,
+      "mode": "no-peephole",
+      "backendArguments": [],
+      "inputSha256": "bdf3ee2d63042b56d86f4f6ef7d6dfacae8cc1dacee17fa0b25b130193f11e39",
+      "passed": true,
+      "assemblyBytes": 0,
+      "assemblySha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "wasm": {
+        "exitCode": 1,
+        "aborted": false,
+        "crash": null
+      }
+    },
+    {
+      "id": "malformed-em",
+      "source": "generated:invalid magic",
+      "optimization": null,
+      "mode": "legacy",
+      "backendArguments": [],
+      "inputSha256": "bdf3ee2d63042b56d86f4f6ef7d6dfacae8cc1dacee17fa0b25b130193f11e39",
+      "passed": true,
+      "assemblyBytes": 0,
+      "assemblySha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "wasm": {
+        "exitCode": 1,
+        "aborted": false,
+        "crash": null
+      }
+    }
+  ],
+  "summary": {
+    "cases": 87,
+    "passed": 87,
+    "codeWindowCases": 12
+  }
+}

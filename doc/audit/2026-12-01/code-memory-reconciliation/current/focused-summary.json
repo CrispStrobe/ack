@@ -1,0 +1,82 @@
+{
+  "source": {
+    "revision": "338200d429b1778e0215836b32de5890b38a3362",
+    "tree": "8476d08cf3eb6eaea2f23766566b653094312d72",
+    "status": ""
+  },
+  "sourceStable": true,
+  "startedAt": "2026-12-01T14:08:46.244940+00:00",
+  "finishedAt": "2026-12-01T14:08:49.507515+00:00",
+  "invocations": "focused-invocations.json",
+  "jobs": [
+    {
+      "name": "memory",
+      "passed": true,
+      "exitCode": 0,
+      "qualification": {
+        "path": "/workspace/scratch/86a331505cf3/ack/.obj/code-memory-check/memory/qualification.json",
+        "sha256": "02b0f00170d56dbb556ef95396374f00829335226bacb2045543dbbf485c220b",
+        "sourceRevision": "338200d429b1778e0215836b32de5890b38a3362",
+        "passed": true,
+        "cases": 45,
+        "passedCases": 45,
+        "contracts": 5,
+        "passedContracts": 5,
+        "failedCases": [],
+        "failedContracts": []
+      }
+    },
+    {
+      "name": "interrupt",
+      "passed": true,
+      "exitCode": 0,
+      "qualification": {
+        "path": "/workspace/scratch/86a331505cf3/ack/.obj/code-memory-check/interrupt/qualification.json",
+        "sha256": "65485c7faa4bbeedcd39a22fc66c990d92ca589d0a506def37b517b0fe996fd2",
+        "sourceRevision": "338200d429b1778e0215836b32de5890b38a3362",
+        "passed": true,
+        "cases": 40,
+        "passedCases": 40,
+        "contracts": 0,
+        "passedContracts": 0,
+        "failedCases": [],
+        "failedContracts": []
+      }
+    },
+    {
+      "name": "pascal",
+      "passed": true,
+      "exitCode": 0,
+      "qualification": {
+        "path": "/workspace/scratch/86a331505cf3/ack/.obj/code-memory-check/pascal/qualification.json",
+        "sha256": "be546bf40522e075facc9a17a75ce6c9c46859d6160de54a185d0f1b5a775564",
+        "sourceRevision": "338200d429b1778e0215836b32de5890b38a3362",
+        "passed": true,
+        "cases": 18,
+        "passedCases": 18,
+        "contracts": 0,
+        "passedContracts": 0,
+        "failedCases": [],
+        "failedContracts": []
+      }
+    },
+    {
+      "name": "profiles",
+      "passed": true,
+      "exitCode": 0,
+      "qualification": {
+        "path": "/workspace/scratch/86a331505cf3/ack/.obj/code-memory-check/profiles/qualification.json",
+        "sha256": "a59f23fa1ca56a94a6b71469b4c6bf0f1aba0677dfafd27949d85e862143d54e",
+        "sourceRevision": "338200d429b1778e0215836b32de5890b38a3362",
+        "passed": true,
+        "cases": 104,
+        "passedCases": 104,
+        "contracts": 0,
+        "passedContracts": 0,
+        "failedCases": [],
+        "failedContracts": []
+      }
+    }
+  ],
+  "passed": true
+}
