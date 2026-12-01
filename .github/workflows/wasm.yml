@@ -26,6 +26,7 @@ on:
       - 'scripts/test-mips-frexp.py'
       - 'scripts/test-mips-table-reproducibility.py'
       - 'scripts/test-c-source-metadata.py'
+      - 'scripts/test-a68-library-metadata.py'
       - 'scripts/test-em-library-reproducibility.py'
       - 'scripts/test-i386-inn.py'
       - 'scripts/test-i386-frame.py'
@@ -101,6 +102,7 @@ on:
       - 'scripts/test-mips-frexp.py'
       - 'scripts/test-mips-table-reproducibility.py'
       - 'scripts/test-c-source-metadata.py'
+      - 'scripts/test-a68-library-metadata.py'
       - 'scripts/test-em-library-reproducibility.py'
       - 'scripts/test-i386-inn.py'
       - 'scripts/test-i386-frame.py'
@@ -210,6 +212,7 @@ jobs:
           python3 scripts/test-c-source-metadata.py --staging .obj/wasm/native/staging --output .obj/wasm/em-library-reproducibility/source
           python3 tests/archiver/padding.py --aal .obj/wasm/native/staging/bin/aal --output .obj/wasm/em-library-reproducibility/padding
           python3 scripts/test-em-library-reproducibility.py --staging .obj/wasm/native/staging --output .obj/wasm/em-library-reproducibility/pipeline
+          python3 scripts/test-a68-library-metadata.py --staging .obj/wasm/native/staging --output .obj/wasm/em-library-reproducibility/a68-source
           node tests/wasm/c-source-metadata.mjs --package .obj/wasm/extracted --native-report .obj/wasm/em-library-reproducibility/source/qualification.json --output .obj/wasm/em-library-reproducibility/hosted-source
       - name: Check out the pinned STC CPU emulator
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1

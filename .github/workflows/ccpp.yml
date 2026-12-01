@@ -44,6 +44,7 @@ jobs:
         python3 scripts/test-c-source-metadata.py --staging .obj/staging --output .obj/em-library-reproducibility/source
         python3 tests/archiver/padding.py --aal .obj/staging/bin/aal --output .obj/em-library-reproducibility/padding
         python3 scripts/test-em-library-reproducibility.py --staging .obj/staging --output .obj/em-library-reproducibility/pipeline
+        python3 scripts/test-a68-library-metadata.py --staging .obj/staging --output .obj/em-library-reproducibility/a68-source
     - name: Preserve EM library reproducibility controls
       if: always()
       uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
@@ -421,6 +422,7 @@ jobs:
         python3 tests/archiver/member-list.py
         python3 scripts/test-c-source-metadata.py --staging .obj/staging --output .obj/em-library-reproducibility/source
         python3 tests/archiver/padding.py --aal .obj/staging/bin/aal --output .obj/em-library-reproducibility/padding
+        python3 scripts/test-a68-library-metadata.py --staging .obj/staging --output .obj/em-library-reproducibility/a68-source
         python3 scripts/test-em-opt-binary.py --staging .obj/staging
         python3 scripts/test-native-numerics.py --require-long-bits=64 --arithmetic-only
         python3 scripts/test-decimal-conversion.py --require-long-bits=64
@@ -492,6 +494,7 @@ jobs:
         python3 tests/archiver/member-list.py
         python3 scripts/test-c-source-metadata.py --staging .obj/staging --output .obj/em-library-reproducibility/source
         python3 tests/archiver/padding.py --aal .obj/staging/bin/aal --output .obj/em-library-reproducibility/padding
+        python3 scripts/test-a68-library-metadata.py --staging .obj/staging --output .obj/em-library-reproducibility/a68-source
         python3 scripts/test-em-opt-binary.py --staging .obj/staging
         python3 scripts/test-native-numerics.py --no-sanitize --require-long-bits=32 --arithmetic-only
         python3 scripts/test-decimal-conversion.py --no-sanitize --require-long-bits=32
