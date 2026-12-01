@@ -25,109 +25,86 @@ TI = 0x99
 
 .start:
 	mov HSP,#STACK0
+	mov r0,#STACK0		! clear 0x01..0x4F: runtime state, leaf
+	clr a			! block, pool; .ign, .trp, HIN.. = 0
+1:
+	mov @r0,a
+	djnz r0,1b
+	lcall .uart
 	! Data, BSS and a minimal stack must fit below .stacktop; otherwise
 	! report 0xED instead of running into a trap.
-	lcall .uart
 	mov dptr,#endbss
+	mov .hpl,DPL		! the heap starts at endbss
+	mov .hph,DPH
 	mov a,DPL
 	add a,#.minstack
 	mov r6,a
-	mov a,DPH
-	addc a,#0
+	clr a
+	addc a,DPH
 	mov r7,a
-	mov dptr,#.stacktop
-	clr c
-	mov a,DPL
-	subb a,r6
-	mov a,DPH
-	subb a,r7
-	jnc 1f
-	mov a,#0xed
-	ljmp .exit
-1:
-	! Copy initialised data: code[endrom ...] -> xdata[begdata, enddata).
-	mov dptr,#endrom
-	mov .t0,DPL
-	mov .t1,DPH
-	mov dptr,#begdata
-	mov .t2,DPL
-	mov .t3,DPH
-2:
-	mov dptr,#enddata
-	mov a,.t2
-	cjne a,DPL,3f
-	mov a,.t3
-	cjne a,DPH,3f
-	sjmp 4f
-3:
-	mov DPL,.t0
-	mov DPH,.t1
-	clr a
-	movc a,@a+dptr
-	inc dptr
-	mov .t0,DPL
-	mov .t1,DPH
-	mov DPL,.t2
-	mov DPH,.t3
-	movx @dptr,a
-	inc dptr
-	mov .t2,DPL
-	mov .t3,DPH
-	sjmp 2b
-4:
-	! Clear BSS: xdata[begbss, endbss).
-	mov dptr,#begbss
-5:
-	mov .t0,DPL
-	mov .t1,DPH
-	mov dptr,#endbss
-	mov a,.t0
-	cjne a,DPL,6f
-	mov a,.t1
-	cjne a,DPH,6f
-	sjmp 7f
-6:
-	mov DPL,.t0
-	mov DPH,.t1
-	clr a
-	movx @dptr,a
-	inc dptr
-	sjmp 5b
-7:
-	! EM state.
 	mov dptr,#.stacktop
 	mov .spl,DPL
 	mov .sph,DPH
 	mov .lbl,DPL
 	mov .lbh,DPH
-	mov dptr,#endbss
-	mov .hpl,DPL
-	mov .hph,DPH
-	mov .ignl,#0
-	mov .ignh,#0
-	mov .trpl,#0
-	mov .trph,#0
+	clr c
+	mov a,DPL
+	subb a,r6
+	mov a,DPH
+	subb a,r7
+	mov a,#0xed
+	jc .exit
+	! Copy initialised data: code[endrom ...] -> xdata[begdata, enddata);
+	! then clear up to endbss (BSS follows the data).
+	mov dptr,#enddata
+	mov r4,DPL
+	mov r5,DPH
+	mov dptr,#endrom
+	mov r2,DPL
+	mov r3,DPH
+	mov dptr,#begdata
+2:
+	mov a,DPL
+	cjne a,0x04,3f		! R4
+	mov a,DPH
+	cjne a,0x05,3f		! R5
+	sjmp 4f
+3:
+	push DPL
+	push DPH
+	mov DPL,r2
+	mov DPH,r3
+	clr a
+	movc a,@a+dptr
+	inc dptr
+	mov r2,DPL
+	mov r3,DPH
+	pop DPH
+	pop DPL
+	movx @dptr,a
+	inc dptr
+	sjmp 2b
+4:
+	mov a,DPL
+	cjne a,.hpl,5f
+	mov a,DPH
+	cjne a,.hph,5f
+	sjmp 6f
+5:
+	clr a
+	movx @dptr,a
+	inc dptr
+	sjmp 4b
+6:
 	! _m_a_i_n(argc = 0, argv, envp), with argv and envp empty.
 	mov dptr,#.nullv
 	lcall .pushd
-	mov dptr,#.nullv
-	lcall .pushd
+	lcall .push16		! R6:R7 still .nullv
 	mov dptr,#0
 	lcall .pushd
 	lcall __m_a_i_n
 	clr a
 	ljmp .exit
-
-.putc:
-	jnb TI,.putc
-	clr TI
-	mov SBUF,a
-	ret
-.getc:
-	jnb RI,.getc
-	clr RI
-	mov a,SBUF
-	ret
 
 ! End of program: the status byte follows the output on the UART: the
 ! exit status; 0xEE after an unhandled trap and 0xED after a stack or
@@ -142,17 +119,24 @@ TI = 0x99
 .fatal:
 	mov a,r6
 	lcall .putc
-	mov a,r6
-	cjne a,#ESTACK,1f
-	sjmp 2f
-1:
-	cjne a,#EHEAP,3f
-2:
+	mov a,r6		! ESTACK (16) and EHEAP (17): 0xED, else 0xEE
+	anl a,#0xfe
+	xrl a,#ESTACK
+	add a,#0xff		! C: not one of them
 	mov a,#0xed
-	sjmp .exit
-3:
-	mov a,#0xee
-	sjmp .exit
+	addc a,#0
+	ljmp .exit
+
+.putc:
+	jnb TI,.putc
+	clr TI
+	mov SBUF,a
+	ret
+.getc:
+	jnb RI,.getc
+	clr RI
+	mov a,SBUF
+	ret
 
 ! Interrupt entry. The vector stub has pushed PSW, ACC, DPL and DPH and
 ! called us; we save the rest of the machine and runtime state exactly as
