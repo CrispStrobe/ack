@@ -16,16 +16,28 @@ Accepted (anything else stops with the line number):
   bits          NAME.n / 20H.n for bit-addressable bytes; SBIT NAME = P1^0
   directives    ORG  END  DB ('...' or "..." strings)  DW (big-endian)  DS
                 NAME EQU|SET|DATA|IDATA|XDATA|BIT|CODE value
+                (NAME EQU R7 names a register)
                 USING n (no effect)
+  modules       relocatable modules as Keil's A51 writes them: NAME, PUBLIC,
+                EXTRN, SEGMENT CODE|DATA|IDATA|BIT|XDATA, RSEG, CSEG/DSEG/
+                ISEG/BSEG/XSEG AT, DS/DBIT in data segments (placed as a
+                linker would: DATA from 08H, IDATA after it, BIT from 0,
+                XDATA from 0), '?' in names. A module with EXTRN is
+                assembled to an object (exit status 3): it becomes an image
+                only linked with the code defining those names.
+  conditionals  IF/IFDEF/IFNDEF/ELSEIF/ELSE/ENDIF (and #if ... #endif) on constants
+                (<> = < > <= >= and EQ NE LT LE GT GE)
   controls      $INCLUDE(...) of an MCU/SFR file, $MOD51/$MOD52/$NOMOD51,
                 and listing controls: the 8052 SFR and bit names are always
                 predefined (from mach/i51/parts/mcs51.json), except where
                 the source defines a name itself
   branches      SJMP, Jcc, JB/JNB/JBC, DJNZ, CJNE always in their short
                 form, as ASM51 assembles them (never widened to LJMP)
-  JMP/CALL      generic: LJMP/LCALL to a label defined later, as ASEM-51
-                does; to an earlier label (where ASEM-51 picks the
-                shortest form) they are refused for now
+  JMP/CALL      generic, as ASEM-51 assembles them: to a label defined
+                later LJMP/LCALL; to an earlier one SJMP if in range, else
+                AJMP/ACALL in the same 2 KB page, else LJMP/LCALL
+  vectors       RESET EXTI0 TIMER0 EXTI1 TIMER1 SINT TIMER2 (addresses
+                from the part data's vector table)
 
 Each ORG starts a new area; areas are laid out in address order. All areas
 are one section, padded with zeros
@@ -46,7 +58,8 @@ BRANCHES = {"sjmp", "jz", "jnz", "jc", "jnc", "jb", "jnb", "jbc", "cjne", "djnz"
             "ajmp", "acall"}
 REGS = {"a", "c", "ab", "dptr", "pc"} | {f"r{i}" for i in range(8)}
 OPS = {"MOD": "%", "SHL": "<<", "SHR": ">>", "AND": "&", "OR": "|", "XOR": "^", "NOT": "~"}
-NUM = re.compile(r"(?<![\w.])([0-9][0-9A-Fa-f]*[Hh]|[01]+[Bb]|[0-7]+[QqOo]|[0-9]+[Dd]?)(?![\w])")
+NUM = re.compile(r"(?<![\w.])(0[xX][0-9A-Fa-f]+|[0-9][0-9A-Fa-f]*[Hh]|[01]+[Bb]|[0-7]+[QqOo]|[0-9]+[Dd]?)(?![\w])")
+SEGDEF = re.compile(r"^([A-Za-z_?][\w?]*)\s+SEGMENT\s+(CODE|DATA|IDATA|BIT|XDATA)\b", re.I)
 SYMDEF = re.compile(r"^([A-Za-z_?][\w?]*)\s+(EQU|SET|DATA|IDATA|XDATA|BIT|CODE)\s+(.+)$", re.I)
 
 
@@ -54,8 +67,22 @@ class Error(Exception):
     pass
 
 
+class Unlinked(Exception):
+    """Assembled to an object with unresolved external references."""
+    def __init__(self, obj, names):
+        super().__init__(obj)
+        self.obj, self.names = obj, names
+
+
+def sym(name):
+    """An ASM51 symbol as an i51 assembler name: upper case, '?' allowed."""
+    return name.upper().replace("?", "_Q")
+
+
 def number(tok):
     t = tok.upper()
+    if t.startswith("0X"):
+        return int(t[2:], 16)
     if t.endswith("H"):
         return int(t[:-1], 16)
     if t.endswith("B"):
@@ -75,6 +102,11 @@ def predefined():
     for b in data["bits"]:
         if re.fullmatch(r"[A-Z_]\w*", b["name"]):
             names.setdefault(b["name"], sfr[b["sfr"]] + b["bit"])
+    # interrupt vector addresses, by the names ASM51 programs use for them
+    vectors = sorted(v["address"] for v in data["vectors"])
+    for name, addr in zip(["EXTI0", "TIMER0", "EXTI1", "TIMER1", "SINT", "TIMER2"], vectors):
+        names.setdefault(name, addr)
+    names.setdefault("RESET", 0)
     # pin functions as bit names: P3.7 RD, P1.0 T2 (the 8052's), ...
     for p in data.get("pins", []):
         port, bit = p["pin"][1:].split(".")
@@ -159,6 +191,16 @@ class Converter:
         self.values = {}          # constant symbol values, for NAME.n
         self.pre = predefined()
         self.ended = False
+        self.generic = []         # backward generic JMP/CALL: (kind, label, expr)
+        self.aliases = {}         # NAME EQU R7 and the like
+        # relocatable modules (Keil A51): segments, externals, conditionals
+        self.segs = {}            # segment name -> type (CODE, DATA, ...)
+        self.segsize = {}         # data segment -> bytes (bits for BIT)
+        self.dlabels = []         # (symbol, segment or None, offset or address)
+        self.dmode = None         # None (code), ("seg", name), ("abs", space, addr)
+        self.externs = set()
+        self.publics = []
+        self.cond = []            # [(active, taken)] for IF/ELSE/ENDIF
 
     def area(self):
         if not self.areas:
@@ -196,14 +238,16 @@ class Converter:
             u = w.upper()
             if w.lower() in REGS:
                 return w.lower()
+            if u in self.aliases:
+                return self.aliases[u]
             if u in OPS:
                 return f" {OPS[u]} "
             if u in ("HIGH", "LOW"):
                 return u  # handled below
             if u not in self.defined:
                 self.used.add(u)
-            return u
-        text = re.sub(r"\b[A-Za-z_?][\w?]*\b", word, text)
+            return sym(u)
+        text = re.sub(r"(?<![\w?])[A-Za-z_?][\w?]*", word, text)
         text = re.sub(r"\bHIGH\s*(\[[^\]]*\]|\([^)]*\)|[\w.]+)", r"[[\1] >> 8] & 255", text)
         text = re.sub(r"\bLOW\s*(\[[^\]]*\]|\([^)]*\)|[\w.]+)", r"[\1] & 255", text)
         text = re.sub(r"(?<![\w.])\$(?![\w])", ".", text)
@@ -211,14 +255,19 @@ class Converter:
 
     def define(self, name, value):
         name = name.upper()
+        if value.strip().lower() in REGS:
+            # NAME EQU R7: a name for a register, not a value
+            self.aliases[name] = value.strip().lower()
+            self.defined.add(name)
+            self.used.discard(name)
+            return
         self.defined.add(name)
         self.used.discard(name)
         try:
-            self.values[name] = number(value) if NUM.fullmatch(value.strip()) else \
-                int(self.expr(value), 0)
-        except (ValueError, Error):
+            self.values[name] = self.const(value)
+        except Error:
             pass
-        self.area().append(f"{name} = {self.expr(value)}")
+        self.area().append(f"{sym(name)} = {self.expr(value)}")
 
     def line(self, raw):
         if self.ended:
@@ -226,6 +275,36 @@ class Converter:
         s = strip_comment(raw).rstrip()
         t = s.strip()
         if not t:
+            return
+        head = t.split()[0].upper()
+        cpp = {"#IF": "IF", "#IFDEF": "IFDEF", "#IFNDEF": "IFNDEF", "#ELIF": "ELSEIF",
+               "#ELSE": "ELSE", "#ENDIF": "ENDIF"}
+        if head in cpp:                  # A51 also takes the C preprocessor's forms
+            t = cpp[head] + t[len(head):]
+            head = cpp[head]
+        if head in ("IF", "IFDEF", "IFNDEF", "ELSEIF", "ELSE", "ENDIF"):
+            rest = t[len(head):].strip()
+            if head in ("IF", "IFDEF", "IFNDEF"):
+                outer = all(a for a, _ in self.cond)
+                if not outer:
+                    val = False
+                elif head == "IF":
+                    val = self.condition(rest)
+                else:
+                    known = sym(rest) in {sym(n) for n in self.defined}
+                    val = known if head == "IFDEF" else not known
+                self.cond.append((outer and val, outer and val))
+            elif not self.cond:
+                raise Error(f"{head} without IF")
+            elif head == "ENDIF":
+                self.cond.pop()
+            else:
+                active, taken = self.cond[-1]
+                outer = all(a for a, _ in self.cond[:-1])
+                val = (self.condition(rest) if head == "ELSEIF" else True) and outer and not taken
+                self.cond[-1] = (val, taken or val)
+            return
+        if not all(a for a, _ in self.cond):
             return
         if t.startswith("$"):
             ctl = t[1:].split()[0].split("(")[0].upper()
@@ -241,6 +320,16 @@ class Converter:
             name, base, b = m.group(1), m.group(2).strip(), m.group(3)
             self.define(name, f"{base}.{b}")
             return
+        m = SEGDEF.match(t)
+        if m:
+            name = m.group(1).upper()
+            self.segs[name] = m.group(2).upper()
+            self.segsize.setdefault(name, 0)
+            self.defined.add(name)
+            self.used.discard(name)
+            return
+        if self.module(t):     # before SYMDEF: "EXTRN CODE (x)" looks like one
+            return
         m = SYMDEF.match(t)
         if m:
             self.define(m.group(1), m.group(3))
@@ -250,7 +339,14 @@ class Converter:
             name = m.group(1).upper()
             self.defined.add(name)
             self.used.discard(name)
-            self.area().append(f"{name}:")
+            if self.dmode:      # a label in a data segment: an address there
+                where = self.dmode
+                if where[0] == "seg":
+                    self.dlabels.append((name, where[1], self.segsize[where[1]]))
+                else:
+                    self.dlabels.append((name, None, where[2]))
+            else:
+                self.area().append(f"{sym(name)}:")
             t = m.group(2).strip()
             if not t:
                 return
@@ -258,11 +354,7 @@ class Converter:
         word, args = (m.group(1), m.group(2).strip()) if m else (t, "")
         w = word.upper()
         if w == "ORG":
-            org = self.const(args)
-            if self.areas and not self.areas[-1][1] and len(self.areas) == 1:
-                self.areas[-1] = (org, [])
-            else:
-                self.areas.append((org, []))
+            self.line_org(self.const(args))
         elif w == "END":
             self.ended = True
         elif w == "USING":
@@ -280,17 +372,26 @@ class Converter:
         elif w == "DW":
             for it in split_args(args):
                 self.area().append(f"\t.dw {self.expr(it)}")
+        elif w in ("DS", "DBIT") and self.dmode:
+            n = self.const(args)
+            if self.dmode[0] == "seg":
+                self.segsize[self.dmode[1]] += n
+            else:
+                self.dmode = (self.dmode[0], self.dmode[1], self.dmode[2] + n)
+        elif self.dmode:
+            raise Error(f"{word} in a data segment")
         elif w == "DS":
             self.area().append(f"\t.space {self.expr(args)}")
         elif w in ("JMP", "CALL") and not args.upper().startswith("@"):
             target = args.strip().upper()
             if target in self.defined:
-                raise Error(f"generic {w} to the earlier label {target}: "
-                            f"use SJMP/AJMP/LJMP (ACALL/LCALL)")
-            self.area().append(f"\t{'ljmp' if w == 'JMP' else 'lcall'} {self.expr(args)}")
-        elif w.startswith(".") or w in ("CSEG", "DSEG", "XSEG", "ISEG", "BSEG", "RSEG",
-                                         "SEGMENT", "MACRO", "ENDM", "IF", "IFDEF", "ELSE",
-                                         "ENDIF", "PUBLIC", "EXTRN", "NAME", "#DEFINE"):
+                # Backward: ASEM-51 takes the shortest form that reaches the
+                # target; build() decides once the addresses are known.
+                self.generic.append((w, target, self.expr(args)))
+                self.area().append(f"@G{len(self.generic) - 1}")
+            else:
+                self.area().append(f"\t{'ljmp' if w == 'JMP' else 'lcall'} {self.expr(args)}")
+        elif w.startswith(".") or w in ("MACRO", "ENDM", "#DEFINE", "SEGMENT"):
             raise Error(f"unsupported directive {word}")
         else:
             parts = [self.expr(a) for a in split_args(args)] if args else []
@@ -307,26 +408,134 @@ class Converter:
             ops = ", ".join(parts)
             self.area().append(f"\t{word.lower()} {ops}".rstrip())
 
+    def module(self, t):
+        """Directives of relocatable modules; True if t was one."""
+        word, _, args = t.partition(" ")
+        w, args = word.upper(), args.strip()
+        if w in ("NAME", "USING"):
+            return True
+        if w == "PUBLIC":
+            self.publics += [a.strip().upper() for a in args.split(",") if a.strip()]
+            return True
+        if w == "EXTRN":
+            # EXTRN CODE (a, b), DATA (c)
+            for names in re.findall(r"\(([^)]*)\)", args):
+                for n in names.split(","):
+                    n = n.strip().upper()
+                    if n:
+                        self.externs.add(n)
+                        self.defined.add(n)
+                        self.used.discard(n)
+            return True
+        if w == "RSEG":
+            name = args.upper()
+            if name not in self.segs:
+                raise Error(f"RSEG {args}: no such SEGMENT")
+            if self.segs[name] == "CODE":
+                self.dmode = None
+                self.areas.append((None, [f"{sym(name)}:"]))   # placed after the ORG areas
+            else:
+                self.dmode = ("seg", name)
+            return True
+        if w in ("CSEG", "DSEG", "ISEG", "BSEG", "XSEG"):
+            m = re.match(r"^AT\s+(.+)$", args, re.I)
+            at = self.const(m.group(1)) if m else None
+            if w == "CSEG":
+                self.dmode = None
+                if at is not None:
+                    self.line_org(at)
+            else:
+                if at is None:
+                    raise Error(f"{w} without AT")
+                self.dmode = ("abs", w, at)
+            return True
+        return False
+
+    def line_org(self, org):
+        if self.areas and not self.areas[-1][1] and len(self.areas) == 1:
+            self.areas[-1] = (org, [])
+        else:
+            self.areas.append((org, []))
+
+    def condition(self, text):
+        """The value of an IF expression (Keil A51 operators)."""
+        e = text
+        for a, b in (("<>", " != "), (">=", " >= "), ("<=", " <= ")):
+            e = e.replace(a, b)
+        e = re.sub(r"(?<![!<>=])=(?!=)", " == ", e)
+        e = re.sub(r"\b(EQ|NE|LT|LE|GT|GE)\b", lambda m: {"EQ": "==", "NE": "!=", "LT": "<",
+                   "LE": "<=", "GT": ">", "GE": ">="}[m.group(1).upper()], e, flags=re.I)
+        try:
+            return bool(self.const(e))
+        except Error:
+            raise Error(f"IF needs a constant condition: {text}")
+
     def const(self, text):
-        e = self.expr(text)
+        cmp = {"==": " == ", "!=": " != ", ">=": " >= ", "<=": " <= "}
+        keep = re.findall(r"==|!=|>=|<=", text)
+        e = self.expr(re.sub(r"==|!=|>=|<=", " @CMP@ ", text))
+        for op in keep:
+            e = e.replace("@CMP@", cmp[op], 1)
+        known = {sym(k): v for k, v in {**self.pre, **self.values}.items()}
+        e = re.sub(r"(?<![\w])[A-Z_][\w]*", lambda m: str(known.get(m.group(0), m.group(0))), e)
         try:
             return int(eval(e.replace("[", "(").replace("]", ")"), {"__builtins__": {}}, {}))
         except Exception:
-            raise Error(f"ORG needs a constant: {text}")
+            raise Error(f"not a constant: {text}")
 
-    def source(self, pads):
+    def form(self, k, f):
+        """Generic JMP/CALL number k as form f: s(hort), a(bsolute 11-bit), l(ong)."""
+        kind, _, e = self.generic[k]
+        if f == "s":
+            return relative("sjmp", [e])
+        if f == "a":
+            return f"\t{'ajmp' if kind == 'JMP' else 'acall'} {e}"
+        return f"\t{'ljmp' if kind == 'JMP' else 'lcall'} {e}"
+
+    def data_symbols(self):
+        """Addresses of data segments and their labels, as a linker would
+        place them: DATA from 08H (after register bank 0), IDATA after the
+        DATA segments, BIT from bit address 0, XDATA from 0."""
+        base, nxt = {}, {"DATA": 0x08, "BIT": 0, "XDATA": 0}
+        for space in ("DATA", "IDATA", "BIT", "XDATA"):
+            for name, typ in self.segs.items():
+                if typ != space:
+                    continue
+                key = "DATA" if typ == "IDATA" else typ
+                base[name] = nxt[key]
+                nxt[key] += self.segsize[name]
+        out = {name: base[name] for name in base}
+        for name, seg, off in self.dlabels:
+            out[name] = base[seg] + off if seg else off
+        return out
+
+    def source(self, pads, forms=()):
         out = [".sect .text", ".sect .rom", ".sect .data", ".sect .bss", ".sect .text"]
         for name in sorted(self.used - self.defined):
             if name in self.pre:
-                out.insert(0, f"{name} = {self.pre[name]}")
+                out.insert(0, f"{sym(name)} = {self.pre[name]}")
+        for name, value in sorted(self.data_symbols().items()):
+            out.insert(0, f"{sym(name)} = {value}")
+        for name in sorted(self.externs):
+            out.insert(0, f".extern {sym(name)}")
+        for name in self.publics:
+            if name in self.defined and name not in self.externs:
+                out.append(f".define {sym(name)}")
+        org0 = self.areas[0][0] if self.areas and self.areas[0][0] is not None else 0
         for i, (org, lines) in enumerate(self.areas):
-            if i:
+            if i and org is not None:
                 out.append(f"\t.space {pads[i]}")
             out.append(f".Larea{i}:")
             if i == 0:
                 # address 0 of the program, as a label of this section
-                out.append(f".Lorg0 = .Larea0 - {org}")
-            out += lines
+                out.append(f".Lorg0 = .Larea0 - {org0}")
+            for line in lines:
+                m = re.fullmatch(r"@G(\d+)", line)
+                if m:
+                    k = int(m.group(1))
+                    out += [f".Lg{k}:", self.form(k, forms[k] if forms else "l")]
+                else:
+                    out.append(line)
         return "\n".join(out) + "\n"
 
 
@@ -352,33 +561,61 @@ def run(cmd, cwd):
 def build(conv, staging, plat, work):
     """Assemble and link, padding the areas to their ORGs -> a.out path."""
     as_, led, anm = staging / f"lib/ack/{plat}/as", staging / "lib/ack/em_led", staging / "bin/anm"
-    # Areas are independent: lay them out in address order.
-    conv.areas.sort(key=lambda a: a[0])
+    # Areas are independent: lay them out in address order; relocatable
+    # code segments (no ORG) after them.
+    conv.areas.sort(key=lambda a: (a[0] is None, a[0] or 0))
     orgs = [o for o, _ in conv.areas]
     pads = [0] * len(orgs)
-    for _ in range(12):
-        (work / "a.s").write_text(conv.source(pads))
+    if conv.externs:
+        # A module with external references is assembled, not linked: it
+        # becomes an image only together with the code that defines them.
+        (work / "a.s").write_text(conv.source(pads, ["l"] * len(conv.generic)))
         run([as_, "-o", "a.o", "a.s"], work)
-        run([led, f"-b0:0x{orgs[0]:x}", "-o", "a.out", "a.o"], work)
-        where = {}
+        raise Unlinked(work / "a.o", sorted(conv.externs))
+    forms = ["l"] * len(conv.generic)
+    for _ in range(40):
+        (work / "a.s").write_text(conv.source(pads, forms))
+        run([as_, "-o", "a.o", "a.s"], work)
+        run([led, f"-b0:0x{(orgs[0] or 0):x}", "-o", "a.out", "a.o"], work)
+        where, sym = {}, {}
         for line in run([anm, "a.out"], work).splitlines():
             f = line.split()
-            m = re.fullmatch(r"\.Larea(\d+)", f[3]) if len(f) >= 4 else None
+            if len(f) < 4:
+                continue
+            sym.setdefault(f[3], int(f[0], 16))
+            m = re.fullmatch(r"\.Larea(\d+)", f[3])
             if m:
                 where[int(m.group(1))] = int(f[0], 16)
+        # Backward generic JMP/CALL, as ASEM-51 decides them: SJMP if the
+        # target is in range, else AJMP (ACALL) in the same 2 KB page, else
+        # LJMP (LCALL). Each depends only on code before it, so this settles.
+        new_forms = list(forms)
+        for k, (kind, label, _) in enumerate(conv.generic):
+            site, t = sym.get(f".Lg{k}"), sym.get(label)
+            if site is None or t is None:
+                continue  # a target that is not a plain label: LJMP/LCALL
+            nxt = site + 2
+            if kind == "JMP" and -128 <= t - nxt <= 127:
+                new_forms[k] = "s"
+            elif (nxt & 0xF800) == (t & 0xF800):
+                new_forms[k] = "a"
+            else:
+                new_forms[k] = "l"
         # Correct the gaps in order: changing one moves every later area.
         new = list(pads)
         shift = 0
         for i in range(1, len(orgs)):
+            if orgs[i] is None:
+                continue  # relocatable code: wherever it lands
             delta = orgs[i] - (where[i] + shift)
             new[i] = pads[i] + delta
             shift += delta
             if new[i] < 0:
                 raise Error(f"the code before ORG 0x{orgs[i]:04X} runs past it")
-        if new == pads:
+        if new == pads and new_forms == forms:
             return work / "a.out"
-        pads = new
-    raise Error("the ORG padding did not settle")
+        pads, forms = new, new_forms
+    raise Error("the ORG padding and generic jumps did not settle")
 
 
 def main():
@@ -395,7 +632,14 @@ def main():
         with tempfile.TemporaryDirectory() as tmp:
             work = (args.keep or Path(tmp)).resolve()
             work.mkdir(parents=True, exist_ok=True)
-            aout = build(conv, args.staging.resolve(), args.plat, work)
+            try:
+                aout = build(conv, args.staging.resolve(), args.plat, work)
+            except Unlinked as u:
+                obj = args.output.resolve().with_suffix(".o")
+                obj.write_bytes(u.obj.read_bytes())
+                print(f"asm51toack: {args.source.name}: assembled to {obj.name}; "
+                      f"external {', '.join(u.names)} to be linked", file=sys.stderr)
+                sys.exit(3)
             run([sys.executable, "-I", ROOT / "scripts/i51-aout2ihx.py", aout,
                  args.output.resolve()], work)
     except Error as e:
