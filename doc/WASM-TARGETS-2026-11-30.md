@@ -130,6 +130,15 @@ and staging identities, accepted fixtures and the rejected full fixtures.
 Both small boards now explicitly advertise the compact Pascal console
 profile. The other 18 Pascal targets retain the ordinary full fixtures.
 
+Execution on the 8051 targets (2026-12-01): `scripts/test-wasm-targets.py
+--emu8051-run` runs the outputs of `stc12`, `stc15`, `stc89`, `stc15w` and
+`mcs51` on emu8051-stc's runner (the exit status is the byte after the UART
+output), and CI builds that runner. On `stc89` and `stc15w` the compact
+Pascal fixture used to stop with exit status 0xED before printing: its data
+and EM stack did not fit 256 bytes of xdata. Main's PR #91 (a shorter Pascal
+write path, a 16-byte heap gap and interrupt stack, a 1-byte Pascal buffer
+on those parts) made it fit, so it now prints `Pascal arithmetic ok` there.
+
 ### Host-width defects found by the complete matrix
 
 The completed `3d0a9a11` Node, Chromium, Firefox and WebKit sweeps produced

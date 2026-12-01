@@ -98,11 +98,26 @@ jobs:
           --native-converter .obj/wasm/native/staging/lib/ack/minix68k/cv
           --package .obj/wasm/extracted
           --output .obj/wasm/minix-converter
+      - name: Check out emu8051-stc (pinned)
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          repository: CrispStrobe/emu8051-stc
+          ref: df59238dbd557083b1270a1f8d615099431b722a
+          path: .obj/emu8051-stc
+      - name: Build the emu8051-stc runner (executes the i51 targets' outputs)
+        run: >-
+          cc -O2 -w -Iscripts/stc12-run -I.obj/emu8051-stc
+          -o .obj/emu8051-run scripts/stc12-run/emu8051-run.c
+          .obj/emu8051-stc/wasm_api.c .obj/emu8051-stc/core.c
+          .obj/emu8051-stc/opcodes.c .obj/emu8051-stc/disasm.c
+          .obj/emu8051-stc/stc12.c .obj/emu8051-stc/debug.c
+          .obj/emu8051-stc/checkpoint.c -lm
       - name: Compare every advertised language and target in Node and three browsers
         run: |
           for browser in chromium firefox webkit; do
             python3 scripts/test-wasm-targets.py \
               --package .obj/wasm/extracted --browser "$browser" \
+              --emu8051-run .obj/emu8051-run \
               --output ".obj/wasm/targets/$browser"
           done
       - name: Qualify target selection and real editor downloads in three browsers

@@ -167,6 +167,18 @@ def runner_catalog(args, targets):
                 'host': platform.platform(), 'normalizeCRLF': False}
         else:
             catalog[target] = {'status': 'unavailable', 'reason': name + ' is not installed'}
+    if args.emu8051_run:
+        # emu8051-stc's runner: UART1 output, then the exit status as one
+        # byte. Parts: 0 STC12, 1 STC15, 2 STC89 (also the generic 8052),
+        # 3 STC15W.
+        require(args.emu8051_run.is_file() and os.access(args.emu8051_run, os.X_OK),
+                'requested 8051 runner missing')
+        for target, part in (('stc12', 0), ('stc15', 1), ('stc89', 2), ('stc15w', 3), ('mcs51', 2)):
+            if target in catalog:
+                catalog[target] = {'status': 'available', 'kind': 'emu8051-stc',
+                    'command': [str(args.emu8051_run), '-n', '2000000000', '-p', str(part)],
+                    'sha256': sha256(args.emu8051_run), 'normalizeCRLF': False,
+                    'statusByte': True}
     if args.emvm:
         require(args.emvm.is_file() and os.access(args.emvm, os.X_OK), 'requested EM runner missing')
         for target in ('em22', 'emvm'):
@@ -187,6 +199,9 @@ def execute_artifact(artifact, fixture, runner, args):
         result = BASE.command(command, artifact.parent, args.timeout)
     except OSError as error:
         return {'status': 'failed', 'command': command, 'error': str(error), 'runner': runner['kind']}
+    if runner.get('statusByte') and result['stdout'] and not result['timedOut']:
+        result['exitCode'] = ord(result['stdout'][-1])
+        result['stdout'] = result['stdout'][:-1]
     result.update(expectedOutput=fixture['expectedOutput'], expectedExitCode=0, runner=runner['kind'])
     actual = result['stdout'].replace('\r\n', '\n') if runner['normalizeCRLF'] else result['stdout']
     result['normalizedOutput'] = actual
@@ -360,6 +375,8 @@ def main():
     parser.add_argument('--package', type=Path, default=ROOT / '.obj/wasm/package')
     parser.add_argument('--native-ack', type=Path, default=ROOT / '.obj/wasm/native/staging/bin/ack')
     parser.add_argument('--emu', type=Path, default=ROOT / '.obj/wasm/native/plat/cpm/emu/+emu/emu')
+    parser.add_argument('--emu8051-run', type=Path,
+                        help='also require execution of the i51 targets with emu8051-stc\'s runner')
     parser.add_argument('--emvm', type=Path, help='also require execution of em22/emvm with this native EM runner')
     parser.add_argument('--output', type=Path, default=ROOT / '.obj/wasm/targets-check')
     parser.add_argument('--targets', nargs='+', help='explicitly scoped subset; default checks every advertised target')
