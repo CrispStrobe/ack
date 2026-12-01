@@ -55,6 +55,16 @@ function echoProgram(count) {
     return p.emit(0xc9).finish();
 }
 
+function directInputResultProgram(count) {
+    const p = new Program();
+    for (let i = 0; i < count; i++) {
+        // ACK's BDOS wrapper returns HL. Prime it independently to expose
+        // a function-6 implementation which updates only A.
+        p.word(0x21, 0xa55a).bdos(6, 0xff).emit(0x5d).bdos(2); // MOV E,L
+    }
+    return p.emit(0xc9).finish();
+}
+
 function fcb(name) {
     const [stem, extension = ''] = name.toUpperCase().split('.');
     return [0, ...encode(stem.padEnd(8, ' ') + extension.padEnd(3, ' ')), ...Array(24).fill(0)];
@@ -185,6 +195,9 @@ export async function qualifyCpm(createCpmRunner, cases, baseURL) {
         await runControl('binary-input-and-lf-contract', {
             artifact: echoProgram(5), stdin: Uint8Array.of(0, 0x80, 0xff, 10, 65),
         }, Uint8Array.of(0, 0x80, 0xff, 13, 65));
+        await runControl('direct-input-hl-result-and-empty-poll', {
+            artifact: directInputResultProgram(4), stdin: Uint8Array.of(0, 0xff, 81),
+        }, Uint8Array.of(0, 0xff, 81, 0));
         await runControl('string-console-input', {artifact: echoProgram(2), stdin: 'Q\n'}, Uint8Array.of(81, 13));
         await runControl('stdin-isolated-eof', {artifact: echoProgram(1)}, Uint8Array.of(0));
         await runControl('warmboot-nonzero-exit', {

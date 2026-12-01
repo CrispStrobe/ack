@@ -55,7 +55,10 @@ export async function qualifyTargets(createCompiler, getCompilerCapabilities, in
                     'compile omitted its stage records');
                 check(result.stages.every(stage => stage.exitCode === 0),
                     'successful compile contains a failed stage');
-                check(result.stages.some(stage => stage.program === '/ack/lib/ack/' + FRONTENDS[cell.language]),
+                const frontend = cell.language === 'algol68'
+                    ? (['em24', 'minix68k'].includes(cell.target) ? 'em_a68s24' : 'em_a68s44')
+                    : FRONTENDS[cell.language];
+                check(result.stages.some(stage => stage.program === '/ack/lib/ack/' + frontend),
                     'compile omitted the selected language frontend');
                 if (cell.language === 'fortran') {
                     check(result.stages.some(stage => stage.program === '/ack/lib/ack/em_cemcom.ansi'),

@@ -29,6 +29,8 @@ on:
       - 'scripts/test-i51-output.py'
       - 'scripts/test-occam-runtime.py'
       - 'scripts/test-occam-platform-links.py'
+      - 'scripts/test-occam-cpm.py'
+      - 'scripts/test-occam-rpi-host.py'
       - 'scripts/test-em-io-widths.py'
       - 'scripts/test-pascal-pointer-widths.py'
       - 'scripts/test-smallboard-runtime.py'
@@ -86,6 +88,8 @@ on:
       - 'scripts/test-i51-output.py'
       - 'scripts/test-occam-runtime.py'
       - 'scripts/test-occam-platform-links.py'
+      - 'scripts/test-occam-cpm.py'
+      - 'scripts/test-occam-rpi-host.py'
       - 'scripts/test-em-io-widths.py'
       - 'scripts/test-pascal-pointer-widths.py'
       - 'scripts/test-smallboard-runtime.py'
@@ -223,16 +227,22 @@ jobs:
         run: >-
           python3 scripts/test-fortran-storage.py --staging .obj/wasm/native/staging
           --output .obj/wasm/fortran-storage
-      - name: Execute restored Occam controls on four Linux targets and both full EM models
+      - name: Execute restored Occam controls on four Linux targets and all full EM models
         run: |
           for target in linux386 linux68k linuxmips linuxppc em22 em24 em44; do
             python3 scripts/test-occam-runtime.py --staging .obj/wasm/native/staging --target "$target" --output ".obj/wasm/occam-runtime/$target"
           done
+      - name: Execute real CP/M Occam channels, files and readiness controls
+        run: >-
+          python3 scripts/test-occam-cpm.py --staging .obj/wasm/native/staging
+          --emulator .obj/wasm/native/plat/cpm/emu/+emu/emu --output .obj/wasm/occam-cpm
+      - name: Check VideoCore Occam UART byte traces and false expectations
+        run: python3 scripts/test-occam-rpi-host.py --output .obj/wasm/occam-rpi-host
       - name: Check i386 set membership before variable shifts
         run: >-
           python3 scripts/test-i386-inn.py --staging .obj/wasm/native/staging
           --output .obj/wasm/i386-inn
-      - name: Check installed Darwin and Minix Occam links
+      - name: Check installed Darwin, Minix, DOS and VideoCore Occam links
         run: >-
           python3 scripts/test-occam-platform-links.py --staging .obj/wasm/native/staging
           --installed-only --output .obj/wasm/occam-platform-links
@@ -459,6 +469,8 @@ jobs:
             .obj/wasm/em-int-host/
             .obj/wasm/occam-runtime-host/
             .obj/wasm/occam-platform-links/
+            .obj/wasm/occam-cpm/
+            .obj/wasm/occam-rpi-host/
             .obj/wasm/em-io-widths/
             .obj/wasm/pascal-pointer-widths/
             .obj/wasm/a68-host/

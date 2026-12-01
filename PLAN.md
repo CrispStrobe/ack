@@ -8,19 +8,21 @@ This file is the maintained roadmap for the CrispStrobe fork.
 Completed work needs linked evidence; an unchecked step is a proposal, not a
 support claim.
 
-**Current priority (2026-11-30): WebAssembly hosting for in-app and browser
-use across every feasible maintained language/platform pair.** The
-[language and runtime restoration](doc/WASM-RESTORATION-2026-11-30.md)
-continues the [all-target package](doc/WASM-TARGETS-2026-11-30.md), restores
-VideoCore Pascal/Modula-2 helpers, qualifies integer profiles on the two small
-STC parts, adds Fortran on every maintained target and Occam on four Linux targets, full EM22/EM44, Darwin and MINIX68k.
-The full checked EM interpreter and real Algol 68 frontend now execute on native
-and Wasm hosts. Algol's normal source build and eight target routes are integrated,
-with actual installed-program execution on all four Linux CPUs and full EM44.
-The candidate catalog contains
-127 pairs across 22 platforms at `-O0`/`-O1`; its 508-cell native/hosted matrix and combined CI are
-being qualified in [PR #68](https://github.com/CrispStrobe/ack/pull/68).
-Historical receipts below retain their exact source boundaries.
+**Current priority (2026-12-01): WebAssembly hosting for every feasible
+maintained language/platform pair.** Read the [completion continuation](doc/WASM-COMPLETION-2026-12-01.md)
+for current scope and gates. The candidate now includes all 23 maintained
+targets, including EM24, with 138 language/platform pairs and 552 required
+native/hosted comparison cells per JavaScript host. It restores both Algol data
+models, compact/full EM Occam, CP/M and VideoCore Occam, and fixes the ABI,
+range/trap, narrow-store and file defects exposed by real execution. DOS and
+remaining monitor-backed Occam routes are still being assessed. Component
+receipts are preserved separately from the clean combined-package gate.
+[PR #68](https://github.com/CrispStrobe/ack/pull/68) continues PR #63 and reconciles
+current main through `f4f4dde7`, including merged PRs #77 and #78. New PR #79 is
+kept separate after a focused review found concrete macro failures. Source is
+saved incrementally to the remote PR branch. Combined CI, package/browser gates
+and guarded main/default delivery remain open; historical evidence below
+retains its original revision boundaries.
 
 **Integrated predecessor, qualification still separately recorded:** The [CP/M execution continuation](doc/WASM-CPM-RUNNER-2026-11-30.md)
 adds a bounded application worker and explicit editor Run action. Clean source
@@ -630,7 +632,7 @@ bounded and cancellable; required CI passes before integration.
 
 ### E5. Host all feasible maintained language/platform pairs (current continuation)
 
-- [x] Package the driver-selected native stages and runtime data for all 21
+- [x] Package the driver-selected native stages and runtime data for all 23
   configured platforms, with explicit per-language capability restrictions.
 - [x] Add target selection to the public API and editor, preserving the
   existing CP/M default and separate CP/M execution worker.
@@ -639,14 +641,13 @@ bounded and cancellable; required CI passes before integration.
 - [ ] Requalify the combined package, offline editor and existing runtime
   controls; complete applicable native CI before guarded integration.
 
-The [restoration report](doc/WASM-RESTORATION-2026-11-30.md) extends the
-original 78-pair matrix to 127 pairs: C, Pascal, Modula-2, BASIC and Fortran
-on all 22 targets, Occam on four Linux targets, full EM22/EM44, Darwin and MINIX68k, and Algol 68S on eight 4/4 targets.
-The new EM44 destination uses the full checked interpreter for separate runtime gates.
-VideoCore helper repairs,
-small-board integer profiles and the historical frontend/runtime restorations
-have separate source-bound native evidence. Complete hosted matrix and delivery
-gates remain explicit; implementation completion alone does not close them.
+The [completion report](doc/WASM-COMPLETION-2026-12-01.md) records the current
+138-pair candidate, including all 23 maintained targets and both Algol 2/4 and
+4/4 models. It extends the historical [restoration report](doc/WASM-RESTORATION-2026-11-30.md)
+without changing the identities or scope of older receipts. Every additional
+adapter needs real platform operations and independent failure controls.
+Complete hosted matrix and delivery gates remain open; component implementation
+and successful links alone do not close them.
 
 **DoD:** no feasible maintained route silently omitted; unsupported cells
 have reproducible reasons; every advertised cell has a fresh source-bound

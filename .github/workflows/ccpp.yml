@@ -131,7 +131,11 @@ jobs:
         --target linux386 --target linux68k --target linuxmips --target linuxppc --target em24 --target em44
         --link-target osx386 --link-target osxppc --link-target msdos386 --link-target minix68k
         --output .obj/a68-runtime
-    - name: Check installed Darwin and Minix Occam links
+    - name: Execute CP/M Occam and check VideoCore UART protocols
+      run: |
+        python3 scripts/test-occam-cpm.py --staging .obj/staging --emulator .obj/plat/cpm/emu/+emu/emu --output .obj/occam-cpm
+        python3 scripts/test-occam-rpi-host.py --output .obj/occam-rpi-host
+    - name: Check installed Darwin, Minix, DOS and VideoCore Occam links
       run: >-
         python3 scripts/test-occam-platform-links.py --staging .obj/staging
         --installed-only --output .obj/occam-platform-links
@@ -172,6 +176,8 @@ jobs:
           .obj/m2-io-widths/
           .obj/a68-runtime/
           .obj/occam-platform-links/
+          .obj/occam-cpm/
+          .obj/occam-rpi-host/
           .obj/em-io-widths/
           .obj/pascal-pointer-widths/
           .obj/em-ass-empty/

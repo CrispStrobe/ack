@@ -4,14 +4,13 @@
 
 Run the existing ACK compiler inside an application or browser through a
 JavaScript API and dedicated compiler worker. The current candidate packages
-**127 language/platform pairs**: C, Pascal, Modula-2, ACK BASIC and Fortran on
-all 22 configured platforms; Occam on four Linux targets, full EM22/EM44,
-Darwin i386/PowerPC and MINIX68k; and Algol 68S on four Linux targets, full EM44,
-Darwin i386/PowerPC and DOS/386. The
-[restoration report](WASM-RESTORATION-2026-11-30.md) records exact qualification
-status and the [catalog](../wasm/targets.json) records per-language profiles.
-The earlier [target expansion](WASM-TARGETS-2026-11-30.md) and CP/M receipts
-below preserve their original source/package identities.
+**138 language/platform pairs** on all 23 maintained platforms. C, Pascal,
+Modula-2, ACK BASIC and Fortran cover every target with documented profiles;
+Occam has 13 real runtime routes; Algol 68S has ten routes using distinct 2/4
+and 4/4 compiler models. The [completion report](WASM-COMPLETION-2026-12-01.md)
+records current qualification and remaining work, and the [catalog](../wasm/targets.json)
+records the exact per-target capabilities. Earlier restoration and CP/M
+receipts retain their original source/package identities.
 
 The API's `target` selects the native driver's platform description and output
 format. Existing requests keep the CP/M default. Both `-O0` and `-O1` are
@@ -36,10 +35,11 @@ Z80 benchmark machine. The editor's Example action selects the same measured
 fixture. These profiles preserve real code/RAM limits; they do not promise
 arbitrary formatted I/O or floating-point programs fit.
 
-Algol uses the real compiler image produced by the maintained EM44 bootstrap.
-The package includes that image and its matching initialization data. Requests
-use `language: 'algol68'` with `.8` or `.a68` source files. All four Linux targets and full EM44
-have installed-program execution controls; Darwin and DOS routes retain
+Algol uses the real compiler images produced by the maintained EM24 and EM44
+bootstraps. The normal driver selects the image and matching initialization data
+for each target ABI. Requests
+use `language: 'algol68'` with `.8` or `.a68` source files. All four Linux targets and full EM24/EM44
+have installed-program execution controls; Darwin, DOS and MINIX routes retain
 compile/link and byte-comparison scope until an OS runner is qualified.
 
 The editor can download every advertised target artifact. Its separate local

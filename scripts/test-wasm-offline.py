@@ -2,7 +2,7 @@
 """Qualify the packaged ACK editor after a disconnected browser restart.
 
 The HTTP origin serves no-store responses and is shut down before the second
-browser process starts. A fresh page must obtain both its shell and all five CP/M
+browser process starts. A fresh page must obtain both its shell and all six CP/M
 compiler frontends from the validated service-worker cache. Downloaded COM
 bytes are compared with the independently output-checked native/API oracles,
 then executed through the packaged Run control while the origin stays down.
@@ -525,8 +525,8 @@ def main():
                           "browserRequests": [], "serverRequests": [], "forbiddenRequests": [],
                           "offlineModeTested": False, "listenerClosed": False, "browserProcessRestarted": False},
               "workers": {"count": 0, "urls": []}, "console": [], "pageErrors": [],
-              "limitations": ["Four single-source fixtures at -O0; the API gate separately covers multiple files and -O1",
-                              "Seven browser CP/M runs check UTF-8 console text with CRLF normalization; raw-byte API controls are separate",
+              "limitations": ["One single-source fixture per CP/M language at -O0; the API gate separately covers multiple files and -O1",
+                              "Browser CP/M runs check UTF-8 console text with CRLF normalization; raw-byte API controls are separate",
                               "A desktop automation engine; mobile devices and embedded webviews untested",
                               "Storage eviction by the browser/OS and real device power loss are not simulated"]}
     report_path.unlink(missing_ok=True)

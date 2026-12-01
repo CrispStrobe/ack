@@ -24,6 +24,7 @@ def build_plat_libs(self, name, arch, plat, is_em=False):
             f"lang/pc/libpc+all_{plat}",
         ] + ([f"lang/occam/lib+all_{plat}"]
              if plat in ("linux386", "linux68k", "linuxmips", "linuxppc", "em22", "em44",
-                         "osx386", "osxppc", "minix68k", "emvm") else [])
+                         "osx386", "osxppc", "minix68k", "emvm", "rpi",
+                         "msdos86", "msdos386") else [])
           + ([f"lang/a68s+all_{plat}"] if plat in A68_PLATS else []),
     )

@@ -14,7 +14,9 @@ import shutil
 import subprocess
 
 ROOT = Path(__file__).resolve().parents[1]
-ADAPTERS = {"osx386": "darwin.c", "osxppc": "darwin.c", "minix68k": "em.c"}
+ADAPTERS = {"osx386": "darwin.c", "osxppc": "darwin.c", "minix68k": "em.c",
+            "rpi": "adapters/rpi.c", "msdos86": "adapters/dos.c",
+            "msdos386": "adapters/dos.c"}
 FIXTURES = ["tests/occam/" + name + ".ocm" for name in
             ("hello", "channels", "integers", "arrays", "byte-width", "files",
              "alt-input", "terminal", "bounds", "deadlock")]
@@ -62,8 +64,17 @@ def main():
     inputs += [ROOT / "lang/occam/lib/build.py", ROOT / "plat/build.py"]
     inputs += [ROOT / "plat/osx/include/ack/fcntl.h"]
     inputs += [ROOT / f"plat/{t}/libsys/fcntl.s" for t in targets if t.startswith("osx")]
+    if "rpi" in targets:
+        inputs += [ROOT / "plat/rpi/libsys/libsys.h", ROOT / "plat/rpi/include/termios.h",
+                   ROOT / "plat/rpi/libsys/read.c"]
+    dos_targets = [t for t in targets if t.startswith("msdos")]
+    if dos_targets:
+        inputs += [ROOT / "plat/msdos/libsys/libsys.h", ROOT / "lang/occam/lib/adapters/dos.h"]
+        inputs += [ROOT / "plat/msdos/libsys" / (name + ".c") for name in ("open", "write")]
+        inputs += [ROOT / "lang/occam/lib/adapters" / ("dos" + t[5:] + ".s")
+                   for t in dos_targets]
     report = {"schemaVersion": 1, "status": "running",
-              "scope": "Compile/link qualification only; no Darwin or Minix OS execution",
+              "scope": "Compile/link qualification only; no target OS or physical hardware execution",
               "installedOnly": args.installed_only,
               "sourceRevision": subprocess.check_output(
                   ["git", "rev-parse", "HEAD"], cwd=ROOT, text=True).strip(),
@@ -95,11 +106,16 @@ def main():
             directory.mkdir(exist_ok=True)
             if not args.installed_only:
                 target_sources = sources + [ROOT / "lang/occam/lib" / ADAPTERS[target]]
+                if target.startswith("msdos"):
+                    target_sources += [ROOT / "lang/occam/lib/adapters" / ("dos" + target[5:] + ".s")]
 
                 def compile_source(source):
                     obj = directory / (source.name + ".o")
                     compiled = command([ack, "-m" + target, "-O0", "-c", "-I" + str(ROOT / "h"),
-                        "-I" + str(ROOT / "lang/occam/lib"), "-o", obj, source], directory)
+                        "-I" + str(ROOT / "lang/occam/lib"),
+                        "-I" + str(ROOT / "plat" / target / "libsys"),
+                        "-I" + str(ROOT / "plat/msdos/libsys"),
+                        "-o", obj, source], directory)
                     return obj, {"target": target, "source": str(source.relative_to(ROOT)),
                                  "compile": compiled, "passed": compiled["exitCode"] == 0}
 
@@ -115,6 +131,20 @@ def main():
                 report["archives"].append(archived)
                 if archived["exitCode"]:
                     raise RuntimeError("cannot archive Occam runtime: " + str(archived))
+                if target.startswith("msdos"):
+                    for name in ("open", "write"):
+                        source = ROOT / "plat/msdos/libsys" / (name + ".c")
+                        obj, row = compile_source(source)
+                        report["builds"].append(row)
+                        if not row["passed"]:
+                            raise RuntimeError("cannot compile corrected DOS file routine: " + name)
+                        replacement = directory / (name + ".o")
+                        shutil.copyfile(obj, replacement)
+                        archive = staging / "share/ack" / target / "libsys.a"
+                        added = command([aal, "r", archive, replacement], directory)
+                        report["archives"].append(added)
+                        if added["exitCode"]:
+                            raise RuntimeError("cannot replace DOS file routine: " + name)
                 if target.startswith("osx"):
                     source = ROOT / f"plat/{target}/libsys/fcntl.s"
                     obj, row = compile_source(source)
@@ -126,6 +156,29 @@ def main():
                     report["archives"].append(added)
                     if added["exitCode"]:
                         raise RuntimeError("cannot add real fcntl syscall wrapper: " + str(added))
+                if target == "rpi":
+                    # Preserve the input staging while qualifying the corrected
+                    # target UART translation alongside its new channel adapter.
+                    source = ROOT / "plat/rpi/libsys/read.c"
+                    obj, row = compile_source(source)
+                    report["builds"].append(row)
+                    if not row["passed"]:
+                        failed = True
+                        continue
+                    # Archive replacement matches member basenames. Adding
+                    # read.c.o would leave the original read.o selected first.
+                    replacement = directory / "read.o"
+                    shutil.copyfile(obj, replacement)
+                    archive = staging / "share/ack" / target / "libsys.a"
+                    added = command([aal, "r", archive, replacement], directory)
+                    report["archives"].append(added)
+                    if added["exitCode"]:
+                        raise RuntimeError("cannot add corrected RPI read routine: " + str(added))
+                    members = command([aal, "t", archive], directory)
+                    report["archives"].append(members)
+                    names = bytes.fromhex(members["stdoutHex"]).decode().splitlines()
+                    if members["exitCode"] or names.count("read.o") != 1 or "read.c.o" in names:
+                        raise RuntimeError("RPI read archive replacement is ambiguous")
             for fixture in FIXTURES:
                 source = ROOT / fixture
                 for opt in (0, 1):

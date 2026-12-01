@@ -1,0 +1,132 @@
+# Completing the maintained WASM matrix — 1 December 2026
+
+## Current integration boundary
+
+This continuation is tracked in [PR #68](https://github.com/CrispStrobe/ack/pull/68).
+The candidate catalog currently contains **138 language/platform pairs on all
+23 maintained targets**. Two independent fixtures at both optimization levels
+require **552 native/hosted byte comparisons per JavaScript host**. These counts
+are the advertised candidate, not a claim that the final combined package gate
+has already passed. Further feasible Occam adapters are under qualification.
+
+| Language | Candidate destinations | Scope |
+| --- | ---: | --- |
+| C | 23 | Target-specific normal or constrained integer profile |
+| Pascal | 23 | Target-specific normal or constrained integer profile |
+| Modula-2 | 23 | Target-specific normal or constrained integer profile |
+| ACK BASIC | 23 | Target-specific normal or constrained integer profile |
+| Fortran 77 | 23 | Integer-only profiles on constrained targets; full I/O where measured |
+| Occam 1 | 13 | Real target adapters; execution and link-only routes recorded separately |
+| Algol 68S | 10 | Separate historical 2/4 and 4/4 compiler/runtime models |
+
+The [machine-readable catalog](../wasm/targets.json) is authoritative for
+languages, target identifiers, output extensions, profiles and restrictions.
+A browser hosts ACK's real compiler stages; the result remains a native target
+image. Only CP/M has the editor's separate application execution worker.
+
+## Reconcile before extending
+
+The working branch incorporates the earlier all-target PR #63 rather than
+reimplementing it. Current main through
+`f4f4dde756fe77436a978ef966ffcd16d0bfa23b` is reconciled, including the merged
+8051 assembler/size/relocation work and VideoCore PR #77. That final main
+reconciliation changes ancestry only: its tree equals the already saved
+`2d70136bcc1f1aa59c71502bd0fdb9c7cea206c4` integration tree.
+
+PR #77's `.dup` entry point is retained as an alias to the stronger byte-copy
+implementation, including zero-length and large copies. No second competing
+set of code-generator patterns is installed. The newer macro-converter PR #79
+remains separate after [focused review](PR79-REVIEW-2026-12-01.md) found quoted
+parameter, literal-bracket and unterminated-macro failures despite its passing
+committed fixtures. Its unqualified changes are not silently incorporated.
+
+Incremental commits are saved to the existing remote PR branch with a checked
+expected head and no force rewrite. Historical component evidence retains its
+original source and binary identities.
+
+## Restored routes and defects found by execution
+
+### Missing EM24 destination and compiler models
+
+EM24 was already a maintained native destination, but absent from the WASM
+catalog. That omission made the inventory gate fail before compilation. It now
+has all seven source languages, and its distinct two-byte word/four-byte pointer
+ABI selects the real `em_a68s24` frontend and matching initialization image.
+MINIX68k uses the same Algol model. Other Algol destinations select the 4/4
+image. The package builds and exports both real compiler models.
+
+Occam is exported for EM24 and the compact EM host with real file/channel I/O.
+The original UART-only EMVM remains a separate execution contract. Native and
+hosted tests retain the full interpreter's diagnostics. For finite-input
+instruction-log comparisons, both hosts receive preloaded input; separate
+held-open-pipe gates test actual readiness rather than introducing a pipe-fill
+race into exact instruction-count comparison.
+
+### Shared runtime and backend repairs
+
+| Repair | Independent component evidence |
+| --- | --- |
+| Modula-2 foreign `read`/`write` count and result widths | [46 execution controls](MODULA2-IO-WIDTHS-2026-12-01.md) on EM22/24/44; all 16 old EM24 cases fail; replacing only six Modula-2 files restores all passes |
+| 8080 range checks and resumable traps | Fixed and dynamic signed ranges, preserved stack/frame, one-shot handlers, masks, direct traps and deliberately wrong expectations; CP/M and Z80 at both optimization levels |
+| PowerPC narrow stores | [Controlled backend comparison](PPC-NARROW-STORES-2026-12-01.md): old backend fails independent byte/halfword oracles, repaired backend passes 80 comparisons and all 48 Occam runtime controls |
+| EM24 Fortran exclusive file creation | [Six controlled cells](EM24-FORTRAN-FILES-2026-12-01.md): old OPEN failure, correct repaired files, and exact wrong-data rejection at both optimization levels |
+| VideoCore duplicated blocks | 289 scalar instruction checks and 64 native links, including original PR #77 entry-point compatibility |
+
+These component receipts are not substituted for final native/WASM package
+qualification. Some were produced during integration with concurrent source
+edits; their recorded installed-input and source hashes define the measured
+boundary precisely.
+
+### CP/M and VideoCore Occam
+
+The [CP/M route](OCCAM-CPM-2026-12-01.md) passes 38 bounded CPU/BDOS executions:
+process channels, binary console I/O, files, real held-open input readiness,
+negative controls and explicit unavailable-clock rejection. The stronger gate
+found BDOS function 6 returning its byte in A while ACK's call wrapper returns
+HL. The emulator now maintains the same return convention as other BDOS calls.
+A separate byte-authored public-worker control verifies NUL, 255, `Q` and an
+empty poll without relying on compiler output as its own oracle.
+
+CP/M keeps its 8.3 names and 128-byte file-record contract. `NOW` reports an
+unavailable clock instead of treating the platform's constant-zero `time()` as
+a working timer. No console EOF or physical-terminal behavior is fabricated.
+
+The [VideoCore route](OCCAM-RPI-2026-12-01.md) uses actual UART polling and
+terminal flags. An inverted input translation condition is repaired using
+independent byte tables. The adapter passes 86 host protocol checks and 28 real
+target links. This does not claim physical GPU execution or add a filesystem
+to the firmware target.
+
+## Remaining feasibility review
+
+Every missing cell must have a concrete ABI, runtime-service or capacity
+reason. The historical Algol sources explicitly provide 2/4 and 4/4 models;
+the proposed 2/2 model was never implemented. Using an existing image on a 2/2
+target would produce an incompatible pointer/layout ABI. VideoCore's four-byte
+C double also conflicts with the runtime's required eight-byte REAL model.
+
+DOS Occam console/file semantics, BIOS-based PC input, sampled Z80 port input
+and 8051 hardware-stack/serial services are being assessed with real platform
+operations. They are added to the catalog only after their declared profile
+has independent positive and negative checks. An unimplemented adapter is not
+by itself evidence that a route is impossible.
+
+## Combined qualification and delivery gates
+
+- [ ] Freeze and remotely save the complete source, then build with the pinned
+  Emscripten 4.0.23 compiler and record a clean source identity.
+- [ ] Compare every advertised pair at O0/O1 in Node, Chromium, Firefox and
+  WebKit against independent native artifacts; execute target images where a
+  qualified CPU/OS/model runner exists.
+- [ ] Run all installed-runtime, frontend, interpreter and backend regression
+  controls against that same built installation.
+- [ ] Exercise the public CP/M compiler and runner with all six CP/M languages,
+  including exact output, cancellation, failure recovery and resource limits.
+- [ ] Verify actual target downloads and cold-offline editor compilation/run
+  in all three desktop engines.
+- [ ] Finish applicable Linux/macOS/Windows and hosted CI before integration;
+  then align `main` and `default` under the established guarded delivery policy.
+
+Final receipts and exact source/package hashes are recorded here when those
+checks complete. Mobile devices, embedded webviews, physical boards and complete
+language conformance remain separately scoped measurements.

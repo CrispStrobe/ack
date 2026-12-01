@@ -31,7 +31,7 @@ ssize_t read(int fd, void* buffer, size_t count)
 	/* Read one byte. */
 	
 	i = _sys_rawread();
-	if ((i == '\r') && !(_sys_ttyflags & INLCR))
+	if ((i == '\r') && (_sys_ttyflags & INLCR))
 		i = '\n';
 	if (_sys_ttyflags & ECHO)
 		_sys_write_tty(i);

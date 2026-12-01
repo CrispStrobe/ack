@@ -82,7 +82,7 @@ def fixtures():
             'files': {'main.ocm': path.read_text()}, 'entrypoints': ['main.ocm'],
             'expectedOutput': expected,
             'source': {'path': path.relative_to(ROOT).as_posix(), 'sha256': sha256(path)},
-            'scope': 'Restored Occam frontend and coroutine runtime on four Linux targets; channels fixture '
+            'scope': 'Restored Occam frontend and target-specific coroutine runtime; channels fixture '
                      'checks arithmetic, nested PAR, replicated ALT and byte/word channel transfers.'})
     for name, entrypoint, expected in (
             ('hello', 'main.8', 'ACK Algol 68\n'),

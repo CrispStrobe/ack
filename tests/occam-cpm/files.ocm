@@ -1,0 +1,49 @@
+-- A complete 128-byte CP/M record with independent byte expectations.
+var fd, ch, expected:
+seq
+    open(fd, "OCMTEST.DAT", "w")
+    if
+        fd<0
+            exit(91)
+        true
+            skip
+    seq i=[0 for 128]
+        if
+            i=1
+                file[fd] ! 255
+            true
+                file[fd] ! i
+    close(fd)
+    open(fd, "OCMTEST.DAT", "r")
+    if
+        fd<0
+            exit(92)
+        true
+            skip
+    seq i=[0 for 128]
+        seq
+            file[fd] ? ch
+            if
+                i=1
+                    expected:=255
+                true
+                    expected:=i
+            if
+                ch<>expected
+                    exit(93)
+                true
+                    skip
+    file[fd] ? ch
+    if
+        ch<>EOF
+            exit(94)
+        true
+            skip
+    close(fd)
+    open(fd, "ABSENT.DAT", "r")
+    if
+        fd>=0
+            exit(95)
+        true
+            skip
+    output ! 'F'; 'I'; 'L'; 'E'; '*n'

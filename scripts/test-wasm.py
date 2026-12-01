@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Qualify five ACK languages in Wasm with native byte and CP/M output oracles."""
+"""Qualify six ACK languages in Wasm with native byte and CP/M output oracles."""
 
 import argparse
 import asyncio
@@ -25,7 +25,7 @@ from brickwright_provenance import BUILD_PRODUCTS, inventory_hash, sha256, sourc
 ROOT = Path(__file__).resolve().parents[1]
 FIXTURES = ROOT / "tests" / "wasm"
 SOURCE_EXCLUDED = BUILD_PRODUCTS + ("bdos.img",)
-LANGUAGES = ["c", "pascal", "modula2", "basic", "fortran"]
+LANGUAGES = ["c", "pascal", "modula2", "basic", "fortran", "occam"]
 
 
 def write_json(path, data):
@@ -79,6 +79,10 @@ def cases():
             entrypoints.append('square.f')
         fixtures.append({'id': 'fortran-' + name, 'language': 'fortran', 'files': files,
                          'entrypoints': entrypoints, 'expectedOutput': expected})
+    for name, expected in [('hello', 'ACK\n'), ('channels', '100000\nABCD\n')]:
+        fixtures.append({'id': 'occam-' + name, 'language': 'occam',
+                         'files': {'main.ocm': (ROOT / 'tests/occam' / (name + '.ocm')).read_text()},
+                         'entrypoints': ['main.ocm'], 'expectedOutput': expected})
     return fixtures
 
 
@@ -442,7 +446,7 @@ def main():
     try:
         validate_provenance(manifest, initial_source, initial_package, native_identity)
         if manifest.get("capabilities", {}).get("targetDetails", {}).get("cpm", {}).get("languages") != LANGUAGES:
-            raise RuntimeError("CP/M must advertise exactly the five qualified language routes")
+            raise RuntimeError("CP/M must advertise exactly the six qualified language routes")
         oracle = native_oracles(args, inputs, report)
         report["oracleControls"] = negative_oracles(oracle, args)
         node_file = args.output / "node-raw.json"

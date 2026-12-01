@@ -22,7 +22,7 @@ FIXTURES = ROOT / "tests" / "wasm"
 PAGE = "/demos/ack/editor/index.html"
 SCRIPT = "/demos/ack/editor/embedding.mjs"
 PACKAGE = "/demos/ack/assets/compiler/"
-LANGUAGES = ("c", "pascal", "modula2", "basic", "fortran")
+LANGUAGES = ("c", "pascal", "modula2", "basic", "fortran", "occam")
 SOURCE_EXCLUDED = BUILD_PRODUCTS + ("bdos.img",)
 
 
@@ -78,7 +78,7 @@ def read_oracles(args, inventory):
         if language in LANGUAGES and language not in selected and len(fixture["files"]) == 1:
             if len(fixture["entrypoints"]) == 1 and fixture["entrypoints"][0] in fixture["files"]:
                 selected[language] = fixture
-    require(set(selected) == set(LANGUAGES), "one single-source fixture is required for each of the five CP/M languages")
+    require(set(selected) == set(LANGUAGES), "one single-source fixture is required for each CP/M language")
     references = {}
     for language in LANGUAGES:
         fixture = selected[language]

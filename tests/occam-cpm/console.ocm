@@ -1,0 +1,27 @@
+-- CP/M has one console. RAW preserves output bytes; TEXT translates LF.
+var ch:
+seq
+    output ! RAW
+    input ? ch
+    if
+        ch<>0
+            exit(91)
+        true
+            skip
+    output ! ch
+    input ? ch
+    if
+        ch<>255
+            exit(92)
+        true
+            skip
+    output ! ch
+    input ? ch
+    if
+        ch<>'Q'
+            exit(93)
+        true
+            skip
+    output ! ch; 'R'; '*n'
+    output ! TEXT
+    output ! 'T'; '*n'

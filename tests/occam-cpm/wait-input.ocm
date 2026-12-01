@@ -1,0 +1,11 @@
+-- A real external producer supplies Q after the console has been polled.
+var ch:
+seq
+    output ! RAW
+    output ! 'W'
+    input ? ch
+    if
+        ch='Q'
+            output ! ch; '*n'
+        true
+            exit(91)

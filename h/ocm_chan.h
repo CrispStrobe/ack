@@ -13,6 +13,11 @@ typedef union channel {
 	struct {		/* Interprocess channel */
 		char _type;	/* Channel type, see note */
 		char synch;	/* State in channel synchronization */
+#if EM_WSIZE > 2
+		/* The Occam frontend reserves one word before the value.  Some
+		 * word-4 C targets (DOS386) align longs to only two bytes. */
+		char _pad[EM_WSIZE - 2];
+#endif
 		long val;	/* Transmitted value */
 	} c;
 	struct {		/* File channel */

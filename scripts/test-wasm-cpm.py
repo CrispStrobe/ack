@@ -34,7 +34,7 @@ ROOT = Path(__file__).resolve().parents[1]
 FIXTURES = ROOT / "tests/wasm"
 SOURCE_EXCLUDED = BUILD_PRODUCTS + ("bdos.img",)
 HARNESS = ("scripts/test-wasm-cpm.py", "tests/wasm/cpm-contract.mjs", "tests/wasm/cpm-node.mjs")
-LANGUAGES = ("c", "pascal", "modula2", "basic", "fortran")
+LANGUAGES = ("c", "pascal", "modula2", "basic", "fortran", "occam")
 
 
 def require(condition, message):
@@ -103,7 +103,7 @@ def read_oracles(args, inventory):
     for fixture in fixtures + [module.changed_case()]:
         for optimize in ([0] if fixture["id"] == "changed-source" else [0, 1]):
             expectations[(fixture["id"], optimize)] = fixture
-    require(len(expectations) == 33, "review the expected 33-cell native qualification scope")
+    require(len(expectations) == 37, "review the expected 37-cell native qualification scope")
     cells, seen, artifacts = [], set(), []
     for cell in report["nativeCells"]:
         key = (cell["id"], cell["optimize"])
@@ -265,7 +265,7 @@ def verify_engine(name, result, cases, output):
         retain_output(output / name / (key[0] + "-O" + str(key[1])), cell)
     require(seen == set(expected), name + " omitted required native cells")
     controls = result.get("controls", [])
-    require(len(controls) == 63 and len({item["name"] for item in controls}) == 63,
+    require(len(controls) == 64 and len({item["name"] for item in controls}) == 64,
             name + " omitted or duplicated API controls: " + str(len(controls)))
     require(all(item.get("status") == "passed" for item in controls), name + " contains a failed control")
     for control in controls:
@@ -367,7 +367,7 @@ def main():
     report = {"schemaVersion": 1, "status": "running", "scope": "8080 CP/M worker execution",
               "host": {"platform": platform.platform(), "python": sys.version}, "engines": {},
               "limitations": ["8080 subset of CP/M, not a Z80 or complete CP/M machine",
-                              "Fixed five-language console fixtures do not establish language-wide correctness",
+                              "Fixed six-language console fixtures do not establish language-wide correctness",
                               "Buffered input, ephemeral files and explicit limits; no interactive terminal or persistent disk",
                               "Desktop Playwright engines do not qualify mobile devices or embedded webviews"]}
     try:

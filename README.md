@@ -1,13 +1,12 @@
 # Amsterdam Compiler Kit (ACK) — CrispStrobe fork
 
-**Current continuation:** [WebAssembly language and runtime restoration](doc/WASM-RESTORATION-2026-11-30.md)
-extends the hosted compiler to a candidate **120 language/platform pairs**:
-C, Pascal, Modula-2, ACK BASIC and Fortran on all 22 configured targets,
-Occam on all four Linux targets, and Algol 68S on six 4/4 targets.
-VideoCore helpers and small-board runtimes are
-restored; constrained integer profiles, source-bound evidence and the combined
-qualification status are recorded there. Earlier CP/M results retain their
-own revision boundaries.
+**Current continuation:** [Completing the WebAssembly language/platform matrix](doc/WASM-COMPLETION-2026-12-01.md)
+packages a candidate **138 language/platform pairs across all 23 maintained
+targets**. All seven supplied language families have real compiler routes;
+per-target runtime and constrained integer profiles are explicit. EM24 and both
+Algol data models, compact/full EM Occam, CP/M and VideoCore Occam are included.
+Remaining adapters and the clean combined native/browser gates are in progress.
+Earlier reports retain their original revision and qualification boundaries.
 
 ACK is a **working, native multi-language cross-compiler toolchain** for retro
 and legacy machines. Its C, Pascal, Modula-2, BASIC and restored historical frontends share the
@@ -15,7 +14,7 @@ EM intermediate representation, optimizers, machine-code generators, linker
 tools, and target runtimes. This repository extends the
 [original Amsterdam Compiler Kit](https://github.com/davidgiven/ack).
 
-**Available today:** build definitions for 22 target platforms, native compiler
+**Available today:** build definitions for 23 target platforms, native compiler
 builds and selected target linking, output-checked execution on Linux/i386 and
 Linux/m68k, regression-tested compiler/runtime repairs, and downloadable
 CI-built packages. See the platform inventory and exact qualification levels
@@ -82,8 +81,8 @@ bound to its original revisions in the [earlier report](doc/WASM-2026-11-30.md).
 
 - **Compiled languages:** ANSI-era C, Pascal, Modula-2, historical
   ACK BASIC (BASIC-EM), restored fixed-form Fortran 77 through bundled f2c,
-  the supplied Occam dialect on four Linux targets, and Algol 68S on selected
-  4-byte-word/4-byte-pointer platforms. They use the native `ack` command and the
+  the supplied Occam dialect with real target adapters, and Algol 68S on selected
+  2-byte-word/4-byte-pointer and 4-byte-word/4-byte-pointer platforms. They use the native `ack` command and the
   shared EM/backend toolchain; see [language references](doc/README.md#language-references).
 - **Cross-target tools:** native `ack` driver, EM optimizers, assemblers,
   linkers, target libraries, and many inherited machine descriptions.
