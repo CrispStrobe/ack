@@ -1,0 +1,59 @@
+{
+  "schemaVersion": 1,
+  "scope": "Retained before/after component evidence; preliminary compiler runs precede the clean frozen package build. Keep each receipt original source identity.",
+  "frozenSource": "f67c4b5bb81ffc12b2740fce2c3aae5c34a52131",
+  "archive": "component-evidence.tar.gz",
+  "bytes": 1265946,
+  "sha256": "44fcf1f8102024517a101bb82461a2b430f10df74eb25b626a7fa4e2229285dd",
+  "gitBlobSha1": "91444618f5c627e750a8e6e680181c966074a962",
+  "roots": [
+    {
+      "label": "source-before",
+      "path": "/tmp/ack-c-source-unfixed-81210586afdf",
+      "files": 592,
+      "bytes": 2238412
+    },
+    {
+      "label": "source-after",
+      "path": "/tmp/ack-c-source-fixed-81210586afdf",
+      "files": 1148,
+      "bytes": 2602553
+    },
+    {
+      "label": "source-wasm-before",
+      "path": "/tmp/ack-c-source-wasm-unfixed-81210586afdf",
+      "files": 91,
+      "bytes": 159969
+    },
+    {
+      "label": "padding-before",
+      "path": "/tmp/padding-repro/baseline",
+      "files": 57,
+      "bytes": 446825
+    },
+    {
+      "label": "padding-after",
+      "path": "/tmp/ack-padding-retention-fixed-81210586afdf",
+      "files": 111,
+      "bytes": 601663
+    },
+    {
+      "label": "padding-failure-control",
+      "path": "/tmp/ack-padding-failure-review-81210586afdf/receipt",
+      "files": 4,
+      "bytes": 1451
+    },
+    {
+      "label": "pipeline-before",
+      "path": "/tmp/em-library-repro/baseline-final",
+      "files": 133,
+      "bytes": 254225
+    },
+    {
+      "label": "pipeline-after",
+      "path": "/tmp/em-library-repro/fixed-final",
+      "files": 133,
+      "bytes": 238567
+    }
+  ]
+}
