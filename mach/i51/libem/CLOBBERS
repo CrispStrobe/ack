@@ -88,6 +88,7 @@
 .ld32        A DPTR R4 R5 R6 R7 SP
 .lde         A C DPTR R4 R5 R6 R7 .sp SP
 .ldf         A C DPTR R2 R3 R4 R5 R6 R7 .tf .sp SP
+.ldi4        A C DPTR R0 R2 .sp SP
 .ldl         A C DPTR R4 R5 R6 R7 .sp SP
 .ldp16       A DPTR R6 R7 SP
 .lfr2        A C DPTR R6 R7 .tf .sp SP
@@ -153,6 +154,7 @@
 .sbi4        A C DPTR R4 R5 R6 R7 .t4 .t5 .t6 .t7 .sp SP
 .sde         A DPTR R2 R3 R4 R5 R6 R7 .sp SP
 .sdf         A C DPTR R2 R3 R4 R5 R6 R7 .tf .sp SP
+.sdi4        A DPTR R0 R2 .sp @idata SP
 .sdl         A C DPTR R2 R3 R4 R5 R6 R7 .sp SP
 .set2        A C DPTR R2 R3 R4 R5 R6 R7 .t2 .t3 .t4 .t5 .t6 .tf .sp .trp SP ?jmp@a+dptr
 .set4        A C DPTR R2 R3 R4 R5 R6 R7 .t2 .t3 .t4 .t5 .t6 .tf .sp .trp SP ?jmp@a+dptr

@@ -3,7 +3,7 @@
 aslod \- ACK simple loader
 .SH SYNOPSIS
 .B aslod
-[\-h] [\-v] [\-r] [\-x] [\-l limit] [\-p prefixfile] inputfile outputfile
+[\-h] [\-v] [\-r] [\-x] [\-l limit] [\-m ramlimit] [\-i idatalimit] [\-p prefixfile] inputfile outputfile
 .SH DESCRIPTION
 .I aslod
 converts an absolute ack.out file into a simple binary memory dump.
@@ -28,6 +28,19 @@ With
 aslod fails if the image (TEXT, ROM and DATA) would exceed
 .I limit
 bytes.
+.PP
+With
+.BR "\-m ramlimit" ,
+aslod fails if DATA and BSS end above
+.IR ramlimit .
+.PP
+An i51 image (mach/i51) has seven segments: the four above, an empty end
+segment, then IDATA and IBSS, the variables in the 8051's internal RAM.
+The initial contents of IDATA are written straight after DATA's; IBSS
+holds no data. With
+.BR "\-i idatalimit" ,
+aslod fails if IBSS ends above
+.IR idatalimit .
 .PP
 With
 .BR \-x ,

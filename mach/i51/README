@@ -26,7 +26,9 @@ Targets: STC12C5A60S2, STC15F2K60S2, STC89C52(RC), STC15W408AS, generic
   EM sees one flat 16-bit data space. On the 8051 that space is xdata,
   reached through DPTR and MOVX. Everything EM addresses lives there:
   initialised data, BSS, heap and the EM stack -- except, on stc89 and
-  stc15w, the code window 0x8000..0xFF7F, which names code memory.
+  stc15w, the code window 0x8000..0xFF7F, which names code memory, and
+  variables that no pointer can reach, which mach/i51/be keeps in idata
+  (below, M3.12).
 
   code   program text and read-only tables (MOVC). On stc89 and stc15w
          EM `rom` data -- string literals, floating constants, case
@@ -36,8 +38,26 @@ Targets: STC12C5A60S2, STC15F2K60S2, STC89C52(RC), STC15W408AS, generic
          <i51code.h> moves tables to code memory explicitly on every
          platform (section 9).
   idata  the hardware stack (return addresses, saved registers/context
-         and temporary spills), the register bank, and the runtime's
-         direct-addressed state (section 4).
+         and temporary spills), the register bank, the runtime's
+         direct-addressed state (section 4), and variables (M3.12): a
+         data object of a file -- a C file static, a static local --
+         whose address is never taken (every reference is a load,
+         store, increment, decrement or clear of it at a constant
+         offset) and which no other file can name moves to idata, the
+         most used per byte first, up to 24 bytes per file; a name
+         ending in "__idata" (<i51code.h>'s IDATA(name)) lives there in
+         every file that names it, and taking its address is a
+         compile-time error. Such a variable is MOV direct: a 2-byte
+         load is 4 bytes and 2 cycles instead of MOV DPTR and two MOVX.
+         mach/i51/be puts initialised ones in section .idata and the
+         others in .ibss (a char takes one byte); the platform links
+         them from 0x50 (IDATA0), the startup code copies .idata's
+         values from code memory (they follow the data's) and clears
+         .ibss, and the hardware stack starts above them. The libraries
+         (ack -LIB) and be -x (ack -Rbe-x) place nothing automatically;
+         i51-debuginfo.py reports such variables in space "iram". An
+         interrupt handler sees the same variable; a 2-byte access is
+         two MOVs, as two MOVX were before.
   SFR    not an EM address: reached only through the convention in
          section 7.
 
@@ -88,8 +108,12 @@ Targets: STC12C5A60S2, STC15F2K60S2, STC89C52(RC), STC15W408AS, generic
     0x30 .. 0x3F   locals of leaf procedures (section 2)
     0x40 .. 0x4F   variable pool of the second code path, callee-saved
                    (doc/I51-REGALLOC.md, R4)
-    0x50 ...       hardware stack (return addresses, saved context,
-                   light-procedure pool saves and temporary spills)
+    0x50 ...       variables in idata (section 2): .idata, then .ibss,
+                   ending at endibss (libend/em_end.s); at most up to
+                   0x8F (aslod -i 0x90 refuses more at link time)
+    endibss ...    hardware stack (return addresses, saved context,
+                   light-procedure pool saves and temporary spills);
+                   SP starts at endibss - 1
 
   A call using the full EM frame (EM `cal`):
     caller  pushes arguments on the EM stack, then LCALL.
@@ -119,9 +143,16 @@ Targets: STC12C5A60S2, STC15F2K60S2, STC89C52(RC), STC15W408AS, generic
   with LB pointing at the header: locals are at LB-n and argument n at
   LB+4+n, util/emvm's layout. The saved hardware SP lets `gto` (and so
   longjmp) unwind the hardware stack as well as the EM stack. Available
-  idata (0x50..0xFF on parts with 256 bytes of idata) bounds call depth
-  together with interrupt saves, pool saves and temporary spills; a
-  fixed call-depth limit cannot be derived from return addresses alone.
+  idata (endibss -- 0x50 without idata variables -- up to 0xFF on parts
+  with 256 bytes of idata) bounds call depth together with interrupt
+  saves, pool saves and temporary spills; a fixed call-depth limit
+  cannot be derived from return addresses alone. .pro traps ESTACK
+  (status 0xED) when the hardware SP of a body would lie above HWMAX
+  (0xDF, libem/i51.h): the 32 bytes above are for the routines, leaves
+  and light procedures it calls, which have no frame and are not
+  checked. An interrupt handler needs about 64 bytes more (the vector
+  stub and .isave save the machine there), plus its own calls, so a
+  program with interrupts must stay well below that limit.
 
   Stack limits, per platform in its generated boot.s:
     .stacktop  where the main EM stack starts (it grows down)
@@ -229,10 +260,11 @@ Targets: STC12C5A60S2, STC15F2K60S2, STC89C52(RC), STC15W408AS, generic
   stc-compiler, the lab and brickwright. Each platform's boot.s is
   generated from its part data (scripts/gen-i51-boot.py): the vector
   table, the console UART setup and the stack limits of section 4. The
-  startup code (libem/start.s) sets SP, clears idata, checks that data,
-  BSS and .minstack fit below .stacktop (else exit status 0xED), copies
-  initialised data from code memory, clears BSS, sets .sp and .hp and
-  calls _m_a_i_n. The exit status follows the program's UART output as
+  startup code (libem/start.s) sets SP above the idata variables,
+  clears idata up to there, checks that data, BSS and .minstack fit
+  below .stacktop (else exit status 0xED), copies initialised data from
+  code memory, clears BSS, copies the initialised idata variables, sets
+  .sp and .hp and calls _m_a_i_n. The exit status follows the program's UART output as
   one byte: 0 on success, the trap number then 0xEE after an unhandled
   trap, the trap number then 0xED after a stack or heap overflow.
 

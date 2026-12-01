@@ -15,6 +15,8 @@
 #endif
 
 volatile unsigned int ticks;
+/* A file static: mach/i51/be keeps it in idata, shared with the handler. */
+static volatile unsigned int iticks;
 
 void isr_timer0(void)
 {
@@ -24,6 +26,7 @@ void isr_timer0(void)
 	ticks = (unsigned int)((t - 1) / 3) + 1;
 	TH0 = RELOAD_HI;
 	TL0 = 0x00;
+	iticks++;
 }
 
 static unsigned long work(unsigned int n)
@@ -51,6 +54,7 @@ int main(void)
 	CLRB(TR0);
 
 	ASSERT(ticks > 10);              /* the handler ran, many times */
+	ASSERT(iticks == ticks);
 	without = work(2000);
 	ASSERT(with == without);
 	finished();

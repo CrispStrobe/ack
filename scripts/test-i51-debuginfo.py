@@ -10,6 +10,10 @@
 3. The line addresses are real: blink.c built to toggle twice and exit
    reaches every source line it has code for, so every line address in the
    map must be executed -- checked with emu8051-run's cycle profile.
+4. Data symbols carry their address space: in a scheduler of the shape
+   stc-compiler generates (I51-PLAN M5.2), the file statics mach/i51/be
+   keeps in idata are "iram" at their idata address, an exported variable
+   "xram" -- and the program runs.
 """
 import argparse
 import json
@@ -26,6 +30,38 @@ def run(cmd, **kw):
         sys.stderr.write(r.stdout + r.stderr)
         raise SystemExit(f"failed: {' '.join(map(str, cmd))}")
     return r.stdout
+
+
+# A cooperative scheduler as stc-compiler emits it (spec-004): the tick
+# counter and each task's state are file statics. Exits with 0 after the
+# task has run to its end.
+SCHED = """static unsigned int bw_ms;
+static unsigned int bw_task0_state;
+static unsigned int bw_task0_until;
+unsigned int bw_runs;
+static void bw_task0(void)
+{
+    switch (bw_task0_state) {
+    case 0:
+    bw_task0_until = bw_ms + 5;
+    bw_task0_state = 1;
+    case 1:
+    if ((int)(bw_ms - bw_task0_until) < 0) return;
+    bw_runs++;
+    bw_task0_state = 2;
+    return;
+    }
+    bw_task0_state = 0xFFFF;   /* ran to the end */
+}
+int main(void)
+{
+    while (bw_task0_state != 0xFFFF) {
+        bw_ms++;
+        bw_task0();
+    }
+    return bw_runs == 1 && bw_ms == 7 ? 0 : 1;
+}
+"""
 
 
 def main():
@@ -94,6 +130,30 @@ def main():
             for e in missed:
                 failures.append(f"line {e['line']} at 0x{e['addr']:04x} never executed")
             print(f"{len(dmap['lines'])} line addresses, all executed" if not missed else "")
+
+        # 4: address spaces
+        sched = tmp / "sched.c"
+        sched.write_text(SCHED)
+        run([ack, f"-m{args.plat}", "-O", "-Gline", "-NL", "-c.out", "-o", tmp / "s.out",
+             "sched.c"], cwd=tmp, env=env)
+        run([sys.executable, "-I", root / "scripts/i51-debuginfo.py", "--staging", staging,
+             "--image", tmp / "s.out", "--source", sched, "--map", tmp / "smap.json"])
+        data = json.loads((tmp / "smap.json").read_text())["data"]
+        for name in ("_bw_ms", "_bw_task0_state", "_bw_task0_until"):
+            d = data.get(name)
+            if not d or d["space"] != "iram" or not 0x50 <= d["addr"] < 0x90:
+                failures.append(f"{name}: expected in iram at 0x50..0x8f, map says {d}")
+        if data.get("_bw_runs", {}).get("space") != "xram":
+            failures.append(f"_bw_runs: expected in xram, map says {data.get('_bw_runs')}")
+        run([staging / "bin/aslod", "-r", "-x", tmp / "s.out", tmp / "s.ihx"])
+        r = subprocess.run([str(args.emu8051_run), "-p", args.part, str(tmp / "s.ihx")],
+                           stdin=subprocess.DEVNULL, capture_output=True, timeout=600)
+        if r.returncode != 0 or not r.stdout or r.stdout[-1] != 0:
+            failures.append(f"the scheduler did not finish cleanly (exit {r.returncode}, "
+                            f"output {r.stdout[-8:].hex()})")
+        else:
+            print("scheduler state in iram:", {n: hex(data[n]["addr"]) for n in sorted(data)
+                                               if data[n]["space"] == "iram"})
 
     for f in failures:
         print("FAIL:", f)
