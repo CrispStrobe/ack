@@ -1,0 +1,135 @@
+{
+  "schemaVersion": 1,
+  "status": "passed",
+  "scope": "Independent exact-source, package, embedded-filesystem, native-staging and ZIP integrity audit; Brickwright public API compilation/execution gate recorded separately.",
+  "startedUtc": "2026-12-01T16:47:01.079248+00:00",
+  "errors": [],
+  "source": {
+    "revision": "f67c4b5bb81ffc12b2740fce2c3aae5c34a52131",
+    "gitTree": "e7b129467488e47d169253ba256c8653a2450e0f",
+    "clean": true,
+    "files": 9104,
+    "inventorySha256": "2c62889f029c7778c833b6ea93e4bd75421418cf4a82412ba9eb289f628909cf",
+    "exclusions": [
+      ".obj",
+      ".ninja_log",
+      "compile_commands.json",
+      "bdos.img"
+    ]
+  },
+  "package": {
+    "path": "/tmp/ack-81210586afdf/.obj/wasm/package",
+    "files": 146,
+    "manifestListedFiles": 145,
+    "bytes": 36352038,
+    "manifest": {
+      "path": "/tmp/ack-81210586afdf/.obj/wasm/package/manifest.json",
+      "bytes": 205897,
+      "sha256": "bab6a055ca2ca5b30ef61c85021e5750b0a66fa376beeb1096e51e97251ea8fb"
+    },
+    "allListedAssetHashesMatch": true,
+    "exactFileSet": true,
+    "allStageAssetReferencesResolve": true
+  },
+  "capabilities": {
+    "targets": 23,
+    "languageTargetPairs": 148,
+    "languageFamilies": 7,
+    "targetNames": [
+      "cpm",
+      "em22",
+      "em24",
+      "em44",
+      "emvm",
+      "linux386",
+      "linux68k",
+      "linuxmips",
+      "linuxppc",
+      "mcs51",
+      "minix68k",
+      "msdos386",
+      "msdos86",
+      "osx386",
+      "osxppc",
+      "pc86",
+      "pdpv7",
+      "rpi",
+      "stc12",
+      "stc15",
+      "stc15w",
+      "stc89",
+      "z80bench"
+    ],
+    "sourceCatalogMatches": true
+  },
+  "filesystem": {
+    "files": 542,
+    "bytes": 20220964,
+    "decodedHashesMatch": true,
+    "nativeHashesMatch": true,
+    "nonArchivePayloadsByteIdentical": true,
+    "archives": 218,
+    "archivesWithNormalizedMetadata": 218,
+    "archiveMemberContentsIndexesAndOffsetsPreserved": true,
+    "zeroAlignmentBytes": 8236,
+    "legacyMissingFinalPads": 0
+  },
+  "native": {
+    "path": "/tmp/ack-81210586afdf/.obj/wasm/native/staging",
+    "files": 638,
+    "inventorySha256": "81ad9bade28ff49dbd73d3626fe5fb5dbf2e446f5dfe40b892ab780b90d7873f",
+    "driverAndEmulatorHashesMatch": true
+  },
+  "archive": {
+    "path": "/tmp/ack-81210586afdf/.obj/wasm/ack-wasm.zip",
+    "bytes": 11451359,
+    "sha256": "f1b10eb415b98b1561c26fa70f95ac005fcb5e4d9346b978d191fd364c0a16fb",
+    "members": 146,
+    "allMembersAndCrcMatch": true
+  },
+  "compatibilityArchive": {
+    "path": "/tmp/ack-81210586afdf/.obj/wasm/ack-wasm-cpm.zip",
+    "bytes": 11451359,
+    "sha256": "f1b10eb415b98b1561c26fa70f95ac005fcb5e4d9346b978d191fd364c0a16fb"
+  },
+  "buildReceipt": {
+    "path": "/tmp/ack-81210586afdf/.obj/wasm/build-receipt.json",
+    "bytes": 1027763,
+    "sha256": "d92021eeb0907f269e5d1578bc58028faecf55917f0f56921f0867ac445b99bb"
+  },
+  "integrityFinishedUtc": "2026-12-01T16:47:01.958195+00:00",
+  "brickwrightGate": {
+    "status": "passed",
+    "command": [
+      "node",
+      "tests/wasm/brickwright-package.mjs",
+      ".obj/wasm/package",
+      "f67c4b5bb81ffc12b2740fce2c3aae5c34a52131"
+    ],
+    "exitCode": 0,
+    "startedUtc": "2026-12-01T16:45:53.655245+00:00",
+    "finishedUtc": "2026-12-01T16:45:55.750660+00:00",
+    "nodeVersion": "v24.22.3",
+    "testPath": "/tmp/ack-81210586afdf/tests/wasm/brickwright-package.mjs",
+    "testSha256": "c451379d0a9b10d610adb58a90c7d89d5342a90bc4e8ea2d8c8802865ac115f0",
+    "log": {
+      "path": "/tmp/ack-81210586afdf/.obj/qualification/brickwright-package.log",
+      "bytes": 103,
+      "sha256": "6fa9fac69477582813e62b538d22cc85b437bc2f4934268d17ccd92251364b9c"
+    },
+    "target": "cpm",
+    "optimization": 1,
+    "languages": [
+      "c",
+      "pascal",
+      "modula2",
+      "basic"
+    ],
+    "compilations": 4,
+    "checkedExecutions": 4,
+    "expectedOutput": "ACK offline",
+    "expectedExitCode": 0,
+    "limits": "This is Node-hosted compiler and CP/M worker execution; browser persistence/offline lifecycle and the full language-target matrix are separate gates."
+  },
+  "finishedUtc": "2026-12-01T16:47:58.586493+00:00"
+}
