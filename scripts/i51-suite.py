@@ -34,7 +34,7 @@ def main():
     p.add_argument("--emu8051-run", type=Path, required=True)
     p.add_argument("--plat", default="stc12")
     p.add_argument("--part", default="0", help="emu8051-stc part id")
-    p.add_argument("--sets", default="core,bugs,m2")
+    p.add_argument("--sets", default="core,bugs,m2,floats")
     p.add_argument("--skip", default="", help="comma-separated test names")
     p.add_argument("--cycles", default="200000000")
     p.add_argument("--extra", default="mach/i51/tests",
@@ -70,6 +70,10 @@ def main():
                     continue
                 image = tmp / (Path(path).name + ".ihx")
                 src = root / entry if (root / entry).exists() else root / path
+                # a test may ask for linker flags: "i51-suite flags: -fp"
+                m = re.search(r"i51-suite flags:([^\n*]*)", src.read_text(errors="replace"))
+                if m:
+                    flags = flags + m.group(1).split()
                 cc = subprocess.run([str(ack), f"-m{args.plat}", "-O", *flags, f"-I{lib}",
                                      f"-.{lang}", "-o", str(image), str(src),
                                      str(tmp / "test.o")],

@@ -6,9 +6,12 @@
 #define ACKCONF_WANT_EMULATED_TIME 0
 #define ACKCONF_WANT_STANDARD_SIGNALS 0
 
-/* No floating point in the interpreter: keep printf's float conversion
- * (about 1.4 KB of tables) out of every program. */
+/* printf/scanf without %e %f %g: the float conversion costs several KB
+ * and every program that uses printf would carry it. Link with -fp for
+ * the float-capable versions (libfp.a, built with this set to 1). */
+#ifndef ACKCONF_WANT_STDIO_FLOAT
 #define ACKCONF_WANT_STDIO_FLOAT 0
+#endif
 
 /* Pascal file buffers. The descr passes the same value to the Pascal
  * compiler as -B, so record and runtime agree. */

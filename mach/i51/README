@@ -8,7 +8,8 @@ Targets: STC12C5A60S2, STC15F2K60S2, STC89C52(RC), generic 8051/8052.
 1. Sizes
 --------
 
-  word 2, int 2, pointer 2, long 4; no float (traps, as on i80).
+  word 2, int 2, pointer 2, long 4; float 4 and double 4 (both IEEE-754
+  binary32, as SDCC's 8051 targets do: see section 10).
   EM_WSIZE = EM_PSIZE = 2, the same as em22, so em22's libraries and
   util/emvm's results are a direct reference for every language runtime.
 
@@ -174,7 +175,38 @@ Targets: STC12C5A60S2, STC15F2K60S2, STC89C52(RC), generic 8051/8052.
   code_memcpy (libem/code.s) read it with MOVC. Indexing the table
   directly would read xdata at its code address.
 
-10. Checks
+10. Floating point (I51-PLAN M3.10)
+-----------------------------------
+
+  float, double and long double (C) and real (Pascal) are all 4 bytes,
+  IEEE-754 binary32 (the descr sets d=4 and x=4; <float.h> follows). The
+  EM instructions adf sbf mlf dvf ngf cmf fif fef zrf cif cuf cfi cfu
+  cff (4 bytes only) are libem/float.s, written from the standard:
+
+  - rounding to nearest, ties to even, for + - * / and int -> float;
+    float -> int truncates;
+  - no denormals: a denormal operand counts as zero, a result below
+    2^-126 becomes zero of the same sign (flush to zero);
+  - infinities propagate; inf - inf, 0 * inf, 0/0, inf/inf give a quiet
+    NaN; x/0 is an infinity, no trap; no exception flags;
+  - cmf with a NaN gives 1: == is false and != true, < and <= are false,
+    but > and >= are true (one EM word cannot say "unordered");
+  - float -> int out of range (and NaN) gives 0x8000 / 0x80000000;
+  - constants are converted by the back end with the host's strtof.
+
+  The routines are split per instruction like the rest of libem, so an
+  integer-only program links none of them. A program using + - * / and
+  conversions carries about 1.1 KB of them.
+
+  printf and scanf in libc.a have no %e %f %g (ACKCONF_WANT_STDIO_FLOAT
+  0: the conversion would be linked into every printf). ack -fp links
+  libfp.a first, the same functions built with float conversions; that
+  costs about 19 KB of code and 0.8 KB of initialised data (the extended
+  precision conversion of ext_comp.c, with its power-of-ten tables
+  shortened for binary32), so it fits the parts with enough xdata
+  (mcs51 with 32 KB) rather than 1 KB ones. strtod/atof are in libc.a.
+
+11. Checks
 ----------
 
   Every milestone is measured against util/emvm (same EM, same sizes)

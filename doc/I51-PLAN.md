@@ -487,8 +487,28 @@ The main route. Split into small, separately reviewable steps.
   checks (a call is 5 bytes smaller and 4 cycles slower; left inline),
   and using DPL/DPH directly as an operand of a label or frame address
   in arithmetic.
-- **M3.10 Floating point**: separate, after integer qualification. DoD: own
-  fixtures; until then floats are documented as unsupported.
+- **M3.10 Floating point**: done (2026-12-01). float, double and Pascal
+  real are IEEE-754 binary32 (double is 4 bytes, as with SDCC's 8051
+  targets); libem/float.s implements adf sbf mlf dvf ngf cmf fif fef zrf
+  cif cuf cfi cfu cff, written from the standard: round to nearest even,
+  denormals flushed to zero, inf/NaN propagated, x/0 = inf without a
+  trap (mach/i51/README section 10). Integer-only programs link none of
+  it: every integer test has the same size and cycles as before. printf
+  and scanf with %e %f %g are opt-in (ack -fp, libfp.a: about 19 KB of
+  code and 0.8 KB of data, so for the parts with enough xdata).
+  Fixtures: mach/i51/tests/float.c (arithmetic, ties, zeros, overflow,
+  underflow, NaN, conversions both ways, modf/frexp/ldexp), floatbench.c
+  (a workload with a host-computed checksum), floatio.c (-fp; mcs51) and
+  tests/plat/floats, on all five platforms where they fit;
+  scripts/i51-float-diff.py checks + - * /, comparisons and conversions
+  bit for bit against exact binary32 arithmetic on random operands
+  (160,000 results, no difference). Against SDCC 4.2.0 on stc12, per
+  operation including the EM stack traffic: add 372 / 246 cycles, mul
+  543 / 267, div 1921 / 1239, long->float 422 / 218, float->long
+  810 / 435, compare 546 / 200; floatbench 4826 / 3862 bytes and
+  1.13M / 0.47M cycles. Open: the cycle gap (operands go through the EM
+  stack in xdata; a register path for 4-byte values would help integer
+  longs too), NaN comparisons are not unordered (cmf gives 1).
 
 ### M4 — Language matrix on `i51`
 
