@@ -608,10 +608,11 @@ The main route. Split into small, separately reviewable steps.
   (-4.8%), 15616 -> 14912 cycles, xdata 142 -> 117 bytes; floatbench
   (one static uint32_t) -0.4% cycles, +20 bytes; on stc89, over the 36
   sweep tests that pass there, xdata 1943 -> 1916 bytes and code -168
-  bytes against be -x. The sweep moves little: its fixtures use
+  bytes against be -x. The sweep moves little (same 32 tests: size
+  1.46x -> 1.48x SDCC's, cycles 1.82x -> 1.81x): its fixtures use
   exported globals, which other files could reach, so they stay in
   xdata, and every program pays the copy loop and the .pro check
-  (+25 bytes). Not done: moving exported globals automatically (only
+  (+25 bytes; the empty test 1079 -> 1104). Not done: moving exported globals automatically (only
   the linker sees all users; a link-time check of 16-bit relocations
   against .idata symbols would make it safe), and a bit-addressable
   area for flags.
