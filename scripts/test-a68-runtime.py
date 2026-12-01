@@ -66,13 +66,14 @@ def main():
                   for entry in report["staging"]["files"] if entry["type"] == "file"}
         inputs[str(Path(__file__).resolve())] = sha256(Path(__file__))
         sources = {name: (FIXTURES / name).read_text()
-                   for name in ("hello.8", "runtime.8", "transput.8", "syntax-error.8", "type-error.8")}
+                   for name in ("hello.8", "runtime.8", "transput.8", "nested.8", "syntax-error.8", "type-error.8")}
         inputs.update({str(FIXTURES / name): sha256(FIXTURES / name) for name in sources})
         if sources["runtime.8"].count("CHECK(SUM = 91);") != 1:
             raise RuntimeError("independent arithmetic control no longer applies uniquely")
         cases = [
             ("hello", "main.8", sources["hello.8"], "ACK Algol 68\n", None, b""),
             ("runtime", "main.a68", sources["runtime.8"], "Algol 68 runtime: 18 checks, 0 failures\n", None, b""),
+            ("nested", "main.a68", sources["nested.8"], "nested:55:49\n", None, b""),
             ("wrong-expectation", "main.8", sources["runtime.8"].replace("CHECK(SUM = 91);", "CHECK(SUM = 92);"),
              "Failed check 1\nAlgol 68 runtime: 18 checks, 1 failures\n", None, b""),
             ("transput", "main.8", sources["transput.8"], "read:42:3.25\nwrite:-17\nput:25\n", None,

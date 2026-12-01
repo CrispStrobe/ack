@@ -13,7 +13,7 @@ else:
 # The historical Algol frontend is itself a real EM44 program. Its bootstrap
 # uses the native EM interpreter, so any selected Algol target also needs this
 # host-independent C/Pascal runtime; no target CPU emulator is a build tool.
-A68_PLATS = ({"em44", "linux386", "linux68k", "linuxppc", "osx386", "osxppc",
+A68_PLATS = ({"em44", "linux386", "linux68k", "linuxppc", "linuxmips", "osx386", "osxppc",
               "msdos386", "qemuppc"} if not IS_WINDOWS else set())
 if IS_WINDOWS and "em44" in PLATS:
     print("EM44 and native Algol bootstrap require the POSIX EM host; skipping on Windows.")

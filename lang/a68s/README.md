@@ -26,11 +26,15 @@ Compilation of a runtime and qualification of a complete language/platform
 route remain distinct. The repository qualification catalog records which
 targets have linked and which have actually executed with exact oracles.
 
-The Algol runtime for the checked EM44 target is still being qualified.
-Its historical startup moves the initial local base into global storage,
-which violates the interpreter's stack bounds. The ordinary Pascal compiler
-image used to host the frontend does not use this target-runtime startup.
-The native Linux target routes have separate execution evidence.
+The Algol runtime keeps the main frame and intermediate static-chain frames
+on the real stack. The generated entry preserves the original C arguments,
+then calls the Algol body with its complete metadata block. Global references
+use a saved pointer to that actual frame. Transput enters real Pascal procedures
+through ordinary calls. Checked EM44 and the four Linux CPUs have separate
+source-bound execution evidence, including nested and returned procedures.
+The frontend image and target archives must be rebuilt together after a change
+to this internal frame ABI; the installed wrapper and init-file paths remain
+unchanged.
 
 Compiler initialization uses a scoped headerless allocator because the
 original image format stores object bytes and relocation masks. This allocator

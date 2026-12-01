@@ -62,50 +62,7 @@
  ret 0
  end 0
 
-#ifndef VAX4
  pro $SETNSTAT,0	; called from RNSTART of insert n extra levels in
-			; the static chain of A68 (i.e. RNSTART's caller);
-			; there is guaranteed to be enough vacant space at
-			; the top of the IB of A68
- lor 0			; my LB
- dch			; RNSTART LB
- adp SZADDR		; fictitious LB
-			; BUT THIS MAY NOT BE LEGAL EM. REVIEW WHEN
-			; RNSTART IS REWRITTEN.
- dup SZADDR
- lxa 2			; A68 AB
- loi SZADDR		; A68 static
- exg SZADDR
- lpb			; fictitious AB
- sti SZADDR		; (fictitious AB) := A68 static
- dup SZADDR
- lxa 2			; A68 AB
- sti SZADDR		; (A68 AB) := fictitious LB
-2
- lol SZADDR		; n
- loc 1
- sbi SZWORD
- dup SZWORD
- stl SZADDR		; n := n-1
- zeq *3
- dup SZADDR
- lpb			; fictitious AB
- dup SZADDR
- loi SZADDR
- exg SZADDR
- SFF SZADDR		; (fictitious AB + 1) := (fictitious AB)
- adp SZADDR		; new fictitious LB
- dup SZADDR
- dup SZADDR
- lpb			; new fictitious AB
- SFF -SZADDR		; (new fictitious AB -l = old fictitious AB) :=
-						; new fictitious LB
- bra *2			; with the new fictitious LB on the stack
-3
- ret 0
- end 0
-#else
- pro $SETNSTAT,SZWORD	; called from RNSTART of insert n extra levels in
 			; the static chain of A68 (i.e. RNSTART's caller);
 			; this version does not assume that the space between
 			; LB and AB is a constant. It calls itself recursively
@@ -137,35 +94,32 @@
  cal $SETNSTAT
  asp SZWORD+SZADDR	; but it should never return here
  nop
-4			; now we must move the return status block of RNSTART
-			; on top of our own. We are still statically within RNSTART
- LFL 0			; RLB
- dup SZADDR		; RLB | RLB
- lpb			; RLB | RAB
- exg SZADDR		; RAB | RLB
- sbs SZWORD		; Amount to be moved
- dup SZWORD		; A | A
- stl -SZWORD		; A
- lor 0			; A | SLB
- dup SZADDR		; A | SLB | SLB
- lpb			; A | SLB | SAB
- exg SZADDR		; A | SAB | SLB
- sbs SZWORD		; A | SA (the size of our own return status block)
- exg SZWORD		; SA | A
- sbi SZWORD		; SA-A
- lor 0			; SLB
- ads SZWORD		; new SLB to be
- str 1			; set SP there
- lor 1			; TO (=SP the destination of the move)
- dup SZADDR		; TO | TO
- LFL 0			; TO | TO | RLB (the source of the move)
- exg SZADDR		; TO | RLB | TO
- lol -SZWORD		; TO | RLB | TO | A
- bls SZWORD		; TO
- str 0			; set SLB to the moved copy of RNSTART's block
- ret 0			; return to RNSTART's caller, resetting his registers
- end SZWORD		; one local to store A
-#endif
+4
+ ; The last activation retains the real intermediate static-chain frames.
+ ; Copy RNSTART's opaque return block to the top of this activation, ending
+ ; exactly at its argument base. Keep the size in the argument slot: stack
+ ; pushes after STR 1 must not overwrite a local temporary.
+ LFL 0
+ dup SZADDR
+ lpb
+ exg SZADDR
+ sbs SZWORD
+ stl SZADDR
+ lxa 0
+ lol SZADDR
+ ngi SZWORD
+ ads SZWORD
+ str 1
+ lor 1
+ dup SZADDR
+ LFL 0
+ exg SZADDR
+ lol SZADDR
+ bls SZWORD
+ str 0
+ ret 0
+ end 0
+
 
  pro $GETCALLE,0	; returns LB of nearest A68 frame on stack, A68 caller
  LFL SZADDR		; param (lb of callee, routine) (after static link)

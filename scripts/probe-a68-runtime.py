@@ -182,6 +182,8 @@ def main():
         fixtures += [("runtime", runtime, b"Algol 68 runtime: 18 checks, 0 failures\n", b""),
                      ("runtime-negative", runtime.replace(b"SUM = 91", b"SUM = 92"),
                       b"Failed check 1\nAlgol 68 runtime: 18 checks, 1 failures\n", b"")]
+        nested = source("tests/a68-bootstrap/nested.8")
+        fixtures.append(("nested", nested, b"nested:55:49\n", b""))
         transput = source("tests/a68-bootstrap/transput.8")
         fixtures += [("transput", transput, b"read:42:3.25\nwrite:-17\nput:25\n", b"42 3.25 -17\n"),
                      ("transput-altered-input", transput,

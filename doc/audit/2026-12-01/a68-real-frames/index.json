@@ -1,0 +1,100 @@
+{
+  "scope": "Real Algol source -> emitted EM -> complete target artifact -> CPU/full-EM execution. No VM checks changed.",
+  "controls": 60,
+  "passed": 60,
+  "receipts": [
+    {
+      "target": "em44",
+      "receipt": "em44.json.gz",
+      "sha256": "51ffe212631016a8a1ec863b854f2527ca95381adbfee0367db2ce79fa35abdc",
+      "passed": 12,
+      "runtimeObjects": 119
+    },
+    {
+      "target": "linux386",
+      "receipt": "linux386.json.gz",
+      "sha256": "5910e0f2682dcc2832acb74d5c432c64f2367bcf75f4dcbd7bc8b332203b21e6",
+      "passed": 12,
+      "runtimeObjects": 119
+    },
+    {
+      "target": "linux68k",
+      "receipt": "linux68k.json.gz",
+      "sha256": "f40bc0f544c9c7f4d88c9766b5bf64ce676d8f934b7831c9f216c0983fe98c4c",
+      "passed": 12,
+      "runtimeObjects": 119
+    },
+    {
+      "target": "linuxppc",
+      "receipt": "linuxppc.json.gz",
+      "sha256": "362e49f4c7780fdd5900f155aefed6fc52145d7fbb8418fb0fdab3fbffd59a8a",
+      "passed": 12,
+      "runtimeObjects": 119
+    },
+    {
+      "target": "linuxmips",
+      "receipt": "linuxmips.json.gz",
+      "sha256": "67c9b05cc3d37ca4511012b4a3c054e13fedc8285b5cbb804f6524d436a6679b",
+      "passed": 12,
+      "runtimeObjects": 119
+    }
+  ],
+  "sources": {
+    "build.py": "d0b393765fe85c812ea094b8efbf1425e800fa6badb27db8ba36741d5dade282",
+    "plat/linuxmips/descr": "cb1a46c02d94c19ee239fc4fcd2aaa0a04966c168d30a861950210e99c0d1377",
+    "lang/a68s/aem/a68s1ce.p": "4033e859e63b8ada62c863c08dd673fce2c6e1ea2952b4ccba2a9eda937ac08c",
+    "lang/a68s/aem/a68sdec.p": "d52ac7860f8e3ccfcbb4213ebbf1e4ce3fc8c1a66c11e893ce720e08a933a4e3",
+    "lang/a68s/liba68s/chains.e": "3228bb5bdc2ae3779cdbeff2b311288f5ed1ebc7cf8830e8085d8fa7a90a22c2",
+    "lang/a68s/liba68s/e.h": "6c381cda569e4c6bf83dc0a59908d794ad5034eae8e9458416b3233c3c7a64a8",
+    "lang/a68s/liba68s/get.e": "7dccd2ee5107a00591a07dacd67ae487c370e3fdecd83f11938c3aff5e9c75dd",
+    "lang/a68s/liba68s/globale.e": "bab73c6ee29e43ca1c537bdc4a68672a5d6e0aa8d5a63690c20e3f8f19bb3c9b",
+    "lang/a68s/liba68s/put.e": "5fb167f1bf724741fee4d22575a5011a75de8b3ce3018b367280bd943c55a1b4",
+    "scripts/probe-a68-runtime.py": "cfa19cfe07d637da4ddd6986bf60f4f0cb3c4f488c166c02221c34afb565d113",
+    "scripts/test-a68-runtime.py": "8e3123a51c6b347599013d64266af9e82eca4db2ffe7e9043c8247170c8c9b98",
+    "tests/a68-bootstrap/nested.8": "f843a182b1f83ff862b2697e0831d5f19b0b16320afd681ce095205d9609d369"
+  },
+  "bootstrapSha256": "1435302b56db6dd6cedbc75ac60246d5ae91c796de28b509d5900b0807cf22bc",
+  "installedArtifacts": {
+    "lib/ack/em_a68s44": {
+      "bytes": 493816,
+      "sha256": "a8a16962eed8e3518edb388be9b8dd2e69dc24549f6dd36a20be4f7251c87b13"
+    },
+    "lib/ack/em_a68s44.out": {
+      "bytes": 50558,
+      "sha256": "2e1a242d84c99424eeb272d0d0c8268a1354dad54c2cb01ec1e49e20c6052f74"
+    },
+    "lib/ack/em_a68s_init44": {
+      "bytes": 78760,
+      "sha256": "1075ef402ff21c653e2ac01dfe30f8b0896fc3bac2e1d0e8ab8fefb8b4bb1bb9"
+    },
+    "lib/ack/em_int": {
+      "bytes": 487208,
+      "sha256": "3c00262d335a6303a67a7055ca96a7e293811fb025acade5d543d1779ebd7752"
+    },
+    "share/ack/em44/liba68s.a": {
+      "bytes": 96456,
+      "sha256": "8b263a1ef501ef7fa82a356ec50f6618b3c42c57b4ed72ba3d79608310437a4b"
+    },
+    "share/ack/linux386/liba68s.a": {
+      "bytes": 184330,
+      "sha256": "43b220e57401ca7c8e71991f5563853af0372e2ffbf56ce754cfa61760187f6e"
+    },
+    "share/ack/linux68k/liba68s.a": {
+      "bytes": 186892,
+      "sha256": "2da6a73e7b2cef5b15d55efd32ac96830b772b3e516ed5e1057b41745057fb94"
+    },
+    "share/ack/linuxppc/liba68s.a": {
+      "bytes": 231998,
+      "sha256": "bfbf787f235c52650f9cfb69b4d7d5e3fa23ff43dd9fdca8a2a620e99729ad32"
+    },
+    "share/ack/linuxmips/liba68s.a": {
+      "bytes": 373392,
+      "sha256": "f7ce68fa5d25e989e4bbd3ae78c51968a04d01338d66426c11e508a9436eea4b"
+    }
+  },
+  "boundaries": [
+    "Installed-driver gate is extended to16controls per target and must be repeated against the final combined package.",
+    "The checked interpreter retains diagnostic shadow warnings for intentional raw-address and return-block operations; real stack/frame/PC violations remain traps. The baseline synthetic-chain failure is preserved.",
+    "This main-frame ABI requires rebuilding the Algol frontend image and target archive together; its native wrapper and init-file interface do not change."
+  ]
+}

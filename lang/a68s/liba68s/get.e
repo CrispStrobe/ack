@@ -37,7 +37,8 @@
  mes 11
  loc PASCALSTAMP
  stl -SZWORD		; set up frame stamp
- LFE .HTOP-STINOFFSET	; address of stout in global frame
+ LFE .HTOP		; actual main frame
+ LFF STINLOCAL
  SFL SZADDR		; store in first param after static link
  ; Copy the complete argument block before the real call. The Pascal entry
  ; must run its prologue; jumping to an instruction in another procedure is
