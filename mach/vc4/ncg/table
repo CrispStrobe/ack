@@ -273,6 +273,15 @@ PATTERNS
 		with ANY ANY
 			yields %1 %2 %1 %2
 
+	pat dup $1>QUAD                   /* Duplicate a larger block */
+		leaving
+			loc $1
+			cal ".dup"
+
+	pat dus                            /* Duplicate variable-size block */
+		leaving
+			cal ".dup"
+
 	pat exg $1<=QUAD                  /* Exchange top two words on stack */
 		with ANY ANY
 			yields %1 %2
