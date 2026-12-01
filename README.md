@@ -15,8 +15,9 @@ CP/M.
   8051/STC microcontrollers, a Z80 bench machine and the Raspberry Pi GPU.
 - **8051/STC route** — native `i51` backend, part data, Intel HEX output and
   ASM51/sdas8051 assembly converters.
-- **WebAssembly compiler** — the ACK driver and four language front ends run
-  in Node and browsers, with compiler workers and a bounded CP/M runner.
+- **WebAssembly compilers** — the ACK driver and four language front ends run
+  in Node and browsers for CP/M, the 8051/STC parts and z80bench, with compiler
+  workers and a bounded CP/M runner.
 - **Review corpora** — a 21-target ANSI C corpus and a 21-target Pascal/BASIC
   corpus, with per-file provenance, licensing tiers and reproducible reports.
 
@@ -190,8 +191,15 @@ as a black-box reference.
 - **Tooling**: Intel HEX output, line labels for source-level debugging
   (`-Gline`), a register-clobber check, a differential fuzzer against SDCC and
   test suites run on an 8051 emulator.
-- **In progress**: a browser-hosted build of the 8051 route. See the
-  [plan](doc/I51-PLAN.md).
+- **Browser compiler** (`wasm/i51`): the same driver chain compiles C, Pascal,
+  Modula-2 and BASIC for `stc12`, `stc15`, `stc15w`, `stc89`, `mcs51` and
+  `z80bench`, with an in-memory filesystem and Intel HEX / raw-image output.
+  In Node, 43 of 54 fixtures are byte-identical to native and the other 11 are
+  rejected by both; headless Chromium passes six fixtures across four
+  languages. The API is compile-only and single-source. See
+  [WASM-I51.md](doc/WASM-I51.md).
+- **Still open**: the stc-compiler debug-symbol/service integration (M5.2/M5.3)
+  and broader browser/mobile coverage. See the [plan](doc/I51-PLAN.md).
 
 ### Clean-room policy
 
@@ -209,7 +217,7 @@ from other toolchains' code:
 - Test fixtures are our own or third-party code under permissive licenses,
   with license files kept next to them.
 
-## WebAssembly compiler
+## WebAssembly compilers
 
 The four-language CP/M compiler runs in Node and browsers through the existing
 `ack` driver. It provides dedicated compiler workers for C, Pascal, Modula-2
@@ -219,12 +227,21 @@ with buffered console input/output, ephemeral files, instruction/output/file
 limits and deadlines. The packaged editor supports online execution and a
 verified offline installation.
 
+A second package, `wasm/i51`, runs the same driver architecture for `stc12`,
+`stc15`, `stc15w`, `stc89`, `mcs51` and `z80bench`. It compiles the four
+languages to Intel HEX (or a raw Z80 image) in Node and the browser; the API
+returns the stc-compiler-compatible result shape and the demo page compiles in
+a worker. The package is about 10.5 MB raw / 3.0 MB gzip, and a first
+single-platform compile loads about 1.0 MB gzip. Its current limits are one
+source file per compile, no `-c`, no listings through the API and no execution
+of the emitted image.
+
 Fixed-fixture CI compares hosted output with native ACK output; the editor has
 separate Chromium, Firefox and WebKit checks. Broader language/target coverage
-and mobile/webview qualification remain open; the [Wasm guide](doc/WASM.md)
-and the revision-bound reports linked from the [documentation index](doc/README.md)
-define the supported surface. WebAssembly *application* output is not a
-shipped capability.
+and mobile/webview qualification remain open. The [Wasm guide](doc/WASM.md),
+the [i51/Z80 browser guide](doc/WASM-I51.md) and the revision-bound reports
+linked from the [documentation index](doc/README.md) define the supported
+surface. WebAssembly *application* output is not a shipped capability.
 
 ## Repairs and added support
 
@@ -270,8 +287,9 @@ shipped capability.
 - **Modula-2 and BASIC** are historical ACK dialects, not modern-language
   compatibility claims. ACK BASIC is not GW-BASIC or BBC BASIC.
 - **8051/STC** floating point is binary32 only; denormals are flushed and
-  `%e`/`%f`/`%g` require `-fp` plus enough xdata. Browser hosting is still in
-  progress.
+  `%e`/`%f`/`%g` require `-fp` plus enough xdata. The browser compiler is
+  compile-only and single-source, and the stc-compiler debug-symbol/service
+  integration is external work still in progress.
 - **Wasm** broader target/language coverage is tracked in the plan and open PR
   queue; mobile and embedded-webview qualification remains open.
 
@@ -282,7 +300,8 @@ execution. Keep those stages separate when reporting a result.
 
 The maintained priorities are:
 
-1. Finish the browser-hosted 8051 route.
+1. Complete the 8051 stc-compiler/debug-symbol integration and broaden browser
+   coverage.
 2. Complete Wasm target/language coverage and mobile/webview qualification.
 3. Broaden runtime and link qualification beyond the Linux i386/m68k package
    gate.
