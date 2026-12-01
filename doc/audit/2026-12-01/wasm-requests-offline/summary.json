@@ -1,0 +1,183 @@
+{
+  "schemaVersion": 1,
+  "status": "passed",
+  "scope": "WASM request facade and offline manifest validation; unchanged PR93 compiler package. No fresh compiler build or local browser lifecycle qualification.",
+  "implementationRevision": "af00ac45cd653932cf0fa9540dc46fd8f88636b1",
+  "implementationTree": "2239f0087a21972c1161108bd207caeed98cb4b9",
+  "implementationFiles": {
+    "wasm/ack.mjs": "ef00a8e509eea949ff356b20d32bd0324df390045ae81c12eac50ba37450b7e3",
+    "wasm/offline-worker.js": "3f64ca91050f0caeac4ccefbdce8dbb7313fcfeff02456589f61034188afdaf1",
+    "tests/wasm/contract.mjs": "5125f98b3bb23d83ea90ba10fc1939194ad041ef3a68df887d22463171bf3b41",
+    "tests/wasm/requests.mjs": "037a89ec86413c3bf2e5681483b49aae22e2b5d99b6a005150a61a5b7d1287ef",
+    "tests/wasm/offline-contract.mjs": "d3d2538fa92c652aa1feed2aca68344142cba13b9201862c7b0e8664517aaa01",
+    ".github/workflows/wasm.yml": "42310d5c359119c64f4483d72332ae62528e8f86a3168120c176e727d63fcd4f"
+  },
+  "basePackage": {
+    "source": {
+      "changedPaths": [],
+      "dirty": false,
+      "repository": "https://github.com/CrispStrobe/ack",
+      "revision": "35bbd33c26fc5123370a0db77d47266d4d37d9b1",
+      "sourceFileCount": 9090,
+      "sourceTreeSha256": "d70b481da37ce81291d1a7a0811e146bcb994e02d43f8cb6818fe24014d3cfce"
+    },
+    "manifestSha256": "1cc5230d58f25cdc5c83f6db5396b5b7fa94f0210be8dce6044f88286e93fefb",
+    "toolchain": {
+      "compilerSourceRevision": "7a5d93b50f6a3a35e85a0d2fc9e667b8498e6aed",
+      "emcc": "emcc (Emscripten gcc/clang-like replacement + linker emulating GNU ld) 4.0.23 (7a5d93b50f6a3a35e85a0d2fc9e667b8498e6aed)",
+      "emscriptenVersion": "4.0.23",
+      "expectedReleaseArchiveId": "aaa43392544d695232b70eda706d751f18980c2a"
+    },
+    "native": {
+      "ackSha256": "624c6aac207de4eb3b0e9c1ceb3753f80fdf1347e461f717abcdc3c13594612f",
+      "emuSha256": "db72b7916ead3a408f176ae0bf23af2661cf5a1aa021f55cf7002ea9d422b119",
+      "toolchainFileCount": 638,
+      "toolchainSha256": "03f67b9031345468be5b4105fdfba9deff09d4724cd6146c4c7905822589e5a6"
+    }
+  },
+  "requestControls": {
+    "before": {
+      "passed": 9,
+      "failed": 13
+    },
+    "after": {
+      "passed": 22,
+      "failed": 0
+    }
+  },
+  "offlineControls": {
+    "before": {
+      "passed": 7,
+      "failed": 13
+    },
+    "after": {
+      "passed": 20,
+      "failed": 0
+    },
+    "harness": "Actual install/status/fetch handlers under Node; native Fetch/Response/WebCrypto; in-memory Cache API double."
+  },
+  "existingTargetControls": 48,
+  "builderControls": 31,
+  "sixLanguageCpmPreservation": {
+    "nativeByteMatches": 37,
+    "nativeOutputChecks": 37,
+    "nodeOutputChecks": 37,
+    "nodeApiControls": 82
+  },
+  "retainedArtifacts": {
+    "fileCount": 74,
+    "sha256": "93ac436b9de50736e43dc0a252f700c1d6cb3f32561394bd7c496e7b9563115b"
+  },
+  "nativeComparisonReceiptSha256": "308a800e23c75b518c38b591692cd9e0aeb60cce5d3f3092cd32d9ac8a466c4e",
+  "safePathsAndSnapshot": {
+    "basePackageSource": "35bbd33c26fc5123370a0db77d47266d4d37d9b1",
+    "changedFiles": [
+      "wasm/ack.mjs"
+    ],
+    "results": [
+      {
+        "path": "main.c",
+        "ok": true,
+        "bytes": 5617,
+        "stageCount": 8,
+        "referenceMatch": true,
+        "exitCode": 0,
+        "stdout": "hyphen paths OK\r\n"
+      },
+      {
+        "path": "-main.c",
+        "ok": false,
+        "code": "INVALID_REQUEST",
+        "message": "Entrypoint paths and basenames must not begin with a hyphen"
+      },
+      {
+        "path": "-O1.c",
+        "ok": false,
+        "code": "INVALID_REQUEST",
+        "message": "Entrypoint paths and basenames must not begin with a hyphen"
+      },
+      {
+        "path": "-sources/main.c",
+        "ok": false,
+        "code": "INVALID_REQUEST",
+        "message": "Entrypoint paths and basenames must not begin with a hyphen"
+      },
+      {
+        "path": "src/-main.c",
+        "ok": false,
+        "code": "INVALID_REQUEST",
+        "message": "Entrypoint paths and basenames must not begin with a hyphen"
+      },
+      {
+        "path": "src/-headers/main-test.c",
+        "ok": true,
+        "bytes": 5617,
+        "stageCount": 8,
+        "referenceMatch": true,
+        "exitCode": 0,
+        "stdout": "hyphen paths OK\r\n"
+      },
+      {
+        "label": "iterator-isolation-and-snapshot",
+        "ok": true,
+        "referenceMatch": true
+      }
+    ]
+  },
+  "browserQualification": {
+    "status": "not-run",
+    "reason": "Chromium process startup rejected socket() with Operation not permitted; existing remote Chromium/Firefox/WebKit gates remain required."
+  },
+  "preflight": [
+    {
+      "name": "request-preflight",
+      "command": [
+        "node",
+        "tests/wasm/requests.mjs"
+      ],
+      "exitCode": 0,
+      "stdout": "Wasm request API: 22/22 controls passed\n",
+      "stderr": ""
+    },
+    {
+      "name": "offline-handlers",
+      "command": [
+        "node",
+        "tests/wasm/offline-contract.mjs"
+      ],
+      "exitCode": 0,
+      "stdout": "{\n  \"passed\": 20,\n  \"failed\": 0,\n  \"failures\": []\n}\n",
+      "stderr": ""
+    },
+    {
+      "name": "target-api",
+      "command": [
+        "node",
+        "tests/wasm/targets.mjs"
+      ],
+      "exitCode": 0,
+      "stdout": "Wasm target API: 48 controls passed\n",
+      "stderr": ""
+    },
+    {
+      "name": "builder",
+      "command": [
+        "python3",
+        "tests/wasm/build.py"
+      ],
+      "exitCode": 0,
+      "stdout": "",
+      "stderr": "...............................\n----------------------------------------------------------------------\nRan 31 tests in 0.038s\n\nOK\n"
+    }
+  ],
+  "archive": {
+    "path": "qualification-evidence.tar.xz",
+    "bytes": 352340,
+    "sha256": "ae16b7706fd5675459f503968aaa765175cdea28d237f15cd459489168a45754",
+    "regularFileCount": 264
+  },
+  "delivery": {
+    "status": "pending-ci",
+    "required": "Applicable current-source native/browser/offline CI and guarded integration; main/default unchanged by this continuation."
+  }
+}

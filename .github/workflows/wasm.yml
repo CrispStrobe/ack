@@ -24,6 +24,7 @@ on:
       - 'scripts/test-a68-runtime.py'
       - 'scripts/test-em-ass-empty.py'
       - 'scripts/test-mips-frexp.py'
+      - 'scripts/test-mips-table-reproducibility.py'
       - 'scripts/test-i386-inn.py'
       - 'scripts/test-i386-frame.py'
       - 'scripts/test-i51-output.py'
@@ -95,6 +96,7 @@ on:
       - 'scripts/test-a68-runtime.py'
       - 'scripts/test-em-ass-empty.py'
       - 'scripts/test-mips-frexp.py'
+      - 'scripts/test-mips-table-reproducibility.py'
       - 'scripts/test-i386-inn.py'
       - 'scripts/test-i386-frame.py'
       - 'scripts/test-i51-output.py'
@@ -166,10 +168,12 @@ jobs:
       - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4.4.0
         with:
           node-version: '22.16.0'
-      - name: Check pinned SDK version parsing
+      - name: Check SDK parsing and JavaScript API contracts
         run: |
           python3 tests/wasm/build.py
           node tests/wasm/targets.mjs
+          node tests/wasm/requests.mjs
+          node tests/wasm/offline-contract.mjs
       - name: Install native and browser dependencies
         run: |
           sudo apt-get update
@@ -178,6 +182,10 @@ jobs:
           # https://github.com/microsoft/playwright/pull/41701
           python3 -m pip install --target .obj/python-deps libconf==2.0.1 playwright==1.62.0
           python3 -m playwright install --with-deps chromium firefox webkit
+      - name: Check reproducible MIPS assembler tables
+        run: >-
+          python3 scripts/test-mips-table-reproducibility.py
+          --output .obj/wasm/mips-table-reproducibility
       - name: Install the pinned Emscripten SDK
         run: |
           git clone https://github.com/emscripten-core/emsdk.git .obj/emsdk
@@ -469,6 +477,20 @@ jobs:
               --package .obj/wasm/extracted --browser "$browser" \
               --output ".obj/wasm/offline-lifecycle/$browser"
           done
+      - name: Qualify a fresh single-target MIPS package
+        run: |
+          source .obj/emsdk/emsdk_env.sh
+          # A new source/build directory is essential: the all-target graph
+          # can hide an invalid dependency on an unselected native runner.
+          git worktree add --detach .obj/wasm-mips-only HEAD
+          (
+            cd .obj/wasm-mips-only
+            mkdir -p .obj
+            set -o pipefail
+            python3 scripts/build-wasm.py --targets linuxmips 2>&1 | tee .obj/wasm-build.log
+            python3 scripts/test-wasm-targets.py --targets linuxmips \
+              --output .obj/wasm/targets-node
+          )
       - name: Summarize source-bound Wasm qualification
         if: always()
         run: |
@@ -489,10 +511,11 @@ jobs:
               print(json.dumps({"buildReceiptSha256": hashlib.sha256(build.read_bytes()).hexdigest(),
                   "source": value.get("source"), "manifestSha256": value.get("manifestSha256"),
                   "archive": value.get("archive")}, sort_keys=True))
-          for path in sorted(Path(".obj/wasm").glob("**/qualification.json")):
-              value = json.loads(path.read_text())
-              print(json.dumps({"receipt": str(path), "status": value.get("status"),
-                  "summary": value.get("summary"), "error": value.get("error")}, sort_keys=True))
+          for root in (Path(".obj/wasm"), Path(".obj/wasm-mips-only/.obj/wasm")):
+              for path in sorted(root.glob("**/qualification.json")):
+                  value = json.loads(path.read_text())
+                  print(json.dumps({"receipt": str(path), "status": value.get("status"),
+                      "summary": value.get("summary"), "error": value.get("error")}, sort_keys=True))
           PY
       - name: Preserve the package and qualification receipts
         if: always()
@@ -552,6 +575,7 @@ jobs:
             .obj/wasm/a68-runtime/
             .obj/wasm/em-ass-empty/
             .obj/wasm/mips-frexp/
+            .obj/wasm/mips-table-reproducibility/
             .obj/wasm/i386-inn/
             .obj/wasm/i386-frame/
             .obj/wasm/i51-output/
@@ -560,4 +584,9 @@ jobs:
             .obj/wasm/occam-runtime/
             .obj/wasm/occam-host/
             .obj/wasm-build.log
+            .obj/wasm-mips-only/.obj/wasm/ack-wasm.zip
+            .obj/wasm-mips-only/.obj/wasm/build-receipt.json
+            .obj/wasm-mips-only/.obj/wasm/package/
+            .obj/wasm-mips-only/.obj/wasm/targets-node/
+            .obj/wasm-mips-only/.obj/wasm-build.log
           if-no-files-found: error

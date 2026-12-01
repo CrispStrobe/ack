@@ -170,8 +170,11 @@ console.log(saved.state, saved.manifestSha256);
 const retained = await getOfflineCompilerStatus(); // No network request.
 ```
 
-The installer verifies every package asset, then saves the manifest as the
-completion record. It never caches source text or produced programs. A
+The installer checks the declared compiler and optional CP/M runner dependency
+lists before writing the cache, verifies every package asset, then saves the
+manifest as the completion record. A declared or advertised runner requires
+its facade, worker, runtime adapter, JavaScript module and Wasm binary.
+Compiler-only packages can omit that runner. It never caches source text or produced programs. A
 `ready` result means the complete cached package is available; the first page
 must be reopened before it uses the service worker. An `update-ready` result
 means the new package is complete but waits for pages using the old compiler
@@ -345,6 +348,12 @@ write `main.o`. Supplied root files also cannot collide with those generated
 object names, including supplied directories with those names. The API rejects
 either collision as `INVALID_REQUEST` before
 starting a worker. This preserves the driver's actual file-naming behavior.
+An entrypoint's full path and basename must also not begin with `-`: the driver
+interprets the former as an option, and the latter produces a root object name
+that the linker interprets as options. These requests receive `INVALID_REQUEST`
+before worker creation. Internal hyphens, nested directories such as
+`src/-headers/main-test.c`, and auxiliary filenames such as `-values.h` remain
+valid.
 
 `createCompiler({ baseURL, timeoutMs })` resolves package resources relative
 to `baseURL`, which defaults to the directory containing the imported module.
@@ -382,6 +391,11 @@ through `createCpmRunner()` for CP/M, or the selected target’s execution envir
 | Initial linear memory per Wasm instance | 16 MiB |
 | Maximum linear memory per Wasm instance | 128 MiB |
 | C stack per Wasm instance | 4 MiB |
+
+Source normalization checks the remaining input budget before encoding text or
+copying a byte array, then checks the exact UTF-8 byte count. Accepted byte
+arrays are copied directly, without invoking subclass iterators or retaining
+the caller's mutable storage.
 
 The memory limits apply to each Wasm instance. They are not a whole-browser
 or whole-worker heap limit: the driver and a stage coexist, virtual files

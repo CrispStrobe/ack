@@ -141,14 +141,25 @@ while true do
 	end
 end
 
+-- Lua table traversal order varies between processes. Keep token numbers and
+-- parser tables reproducible by sharing one ordered keyword list between both
+-- outputs; instruction/grammar rule order remains the input order.
+local orderedwords = {}
+for word in pairs(words) do
+	orderedwords[#orderedwords+1] = word
+end
+table.sort(orderedwords)
+
 local definitionsfp = io.open(args[1], "wb")
-for word, value in pairs(words) do
+for _, word in ipairs(orderedwords) do
+	local value = words[word]
 	definitionsfp:write("%token <y_word> OP_", tostring(value), " /* ", word, " */\n")
 end
 definitionsfp:close()
 
 local tokensfp = io.open(args[2], "wb")
-for word, value in pairs(words) do
+for _, word in ipairs(orderedwords) do
+	local value = words[word]
 	tokensfp:write("0, OP_", value, ", 0, \"", word, "\",\n")
 end
 tokensfp:close()

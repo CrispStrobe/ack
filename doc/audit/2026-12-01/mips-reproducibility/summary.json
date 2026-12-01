@@ -1,0 +1,163 @@
+{
+  "baselineComparison": {
+    "baselineSource": {
+      "changedPaths": [],
+      "dirty": false,
+      "repository": "https://github.com/CrispStrobe/ack",
+      "revision": "4cfe2bbb8980a21c8b01531c97918dfff01c16a4",
+      "sourceFileCount": 9037,
+      "sourceTreeSha256": "70e90592450c8eea3af04418c83c330b100f836e7034acb3b7c50de28ee6a0a0"
+    },
+    "currentSource": {
+      "changedPaths": [],
+      "dirty": false,
+      "repository": "https://github.com/CrispStrobe/ack",
+      "revision": "8df614309fe278f6f96042edb91d2a08bdb34b38",
+      "sourceFileCount": 9070,
+      "sourceTreeSha256": "4cfe7e7893cb7032f3edf1a986748a0dba354e3668e08e5e38ef61a761895bfc"
+    },
+    "status": "passed",
+    "summary": {
+      "baselineCompiled": 28,
+      "baselineExecutionRequested": true,
+      "baselineExecutionsPassed": 28,
+      "cells": 28,
+      "oldNewHostedByteMatches": {
+        "node": 28
+      },
+      "oldNewNativeByteMatches": 28
+    }
+  },
+  "builderUnitTests": {
+    "log": "builder-unit-tests/after.log",
+    "note": "Implementation unit-test log; separate real selected-target graph and MIPS package builds are recorded below.",
+    "passed": 31,
+    "testSourceSha256": "108a7f4e8eb452804e101b50508cad5caed2c5b7e534b1e633573ee0eeed929a"
+  },
+  "canonicalPackage": {
+    "bytes": 1701886,
+    "files": 58,
+    "languages": [
+      "c",
+      "pascal",
+      "modula2",
+      "basic",
+      "fortran",
+      "occam",
+      "algol68"
+    ],
+    "manifestSha256": "19491c87614ab2a7fecd7ba43b8d71edcd0bff08d75c32cfb7620b360ed991c5",
+    "path": "ack-wasm-linuxmips.zip",
+    "sha256": "ca38ee412942acc0e5158d8138c73e366fc6cd6bfcf2ff5064723fd1cd873f8c",
+    "targets": [
+      "linuxmips"
+    ],
+    "validatedZipMembers": 58
+  },
+  "evidence": {
+    "bytes": 2536628,
+    "members": 632,
+    "normalization": "Sorted member names; regular files mode0644; mtime/uid/gid zero; empty owner names; XZ preset6 CRC64.",
+    "path": "qualification-evidence.tar.xz",
+    "sha256": "1fc8864c7ba84abc4537d3bb816feac1f5b6becd1a5f2e7fa5b026d14d4593fc",
+    "verifiedIdenticalSecondArchive": true,
+    "verifiedSourceFiles": 631
+  },
+  "evidenceIndexSha256": "4bfb086d9178c91f1f7c5ed248647f98c263b23af5fd92d9b817339c18ec0968",
+  "generatorControls": {
+    "baseline": {
+      "controls": 12,
+      "failed": 11,
+      "passed": 1
+    },
+    "baselineGeneratorSha256": "f756cba86f534450ee0f9f1b15138c94ddf455bba36520346ede8c31adf63fcc",
+    "baselineSourceDirty": true,
+    "baselineSourceRevision": "dcd315fa89833e6e5ff27c50e789e87a4f137667",
+    "fixed": {
+      "controls": 12,
+      "failed": 0,
+      "passed": 12
+    },
+    "fixedSourceRevision": "8df614309fe278f6f96042edb91d2a08bdb34b38",
+    "note": "The original generator fails 11 controls under the new harness. Its original dirty harness source boundary is preserved."
+  },
+  "limitations": [
+    "This is a seven-language Linux MIPS package and 28-cell local Node/native qualification, not a new all-target distribution.",
+    "The generator repair and fixed-toolchain stage repeatability do not establish whole-package or cross-toolchain reproducibility.",
+    "Target executables were checked with QEMU MIPS; no physical hardware or local browser execution is claimed.",
+    "Fixed fixtures and expected-error controls do not establish language-wide conformance.",
+    "Required remote CI, downloaded full-package auditing and guarded integration remain pending.",
+    "Historical failing receipts retain their original revision and dirty-state metadata.",
+    "Environment-derived variable dumps are excluded; graph reproduction must use a fresh local build-variable file."
+  ],
+  "nativeNodeMatrix": {
+    "hosts": [
+      "node"
+    ],
+    "status": "passed",
+    "summary": {
+      "native": {
+        "cells": 28,
+        "compiled": 28,
+        "executionsFailed": 0,
+        "executionsNotRun": 0,
+        "executionsPassed": 28,
+        "nativeByteMatches": 0
+      },
+      "node": {
+        "cells": 28,
+        "compiled": 28,
+        "executionsFailed": 0,
+        "executionsNotRun": 0,
+        "executionsPassed": 28,
+        "nativeByteMatches": 28
+      }
+    },
+    "targets": [
+      "linuxmips"
+    ]
+  },
+  "nativeRuntime": {
+    "dataLayout": {
+      "executionsPassed": 2,
+      "passed": true
+    },
+    "frexp": {
+      "expectedFailureControls": 2,
+      "independentInstructionEncodingControlPassed": true,
+      "passed": true,
+      "positiveCases": 2,
+      "runtimeCases": 4
+    }
+  },
+  "schemaVersion": 1,
+  "selectedTargetGoalGraphs": {
+    "passed": 23,
+    "scope": "Requested goals exist in each generated target graph; this is not 23 completed compiler builds.",
+    "status": "passed",
+    "targets": 23
+  },
+  "source": {
+    "changedPaths": [],
+    "dirty": false,
+    "gitTree": "37f43de22d9c06373ba0bab7dd460f58b6c0e311",
+    "repository": "https://github.com/CrispStrobe/ack",
+    "revision": "8df614309fe278f6f96042edb91d2a08bdb34b38",
+    "sourceFileCount": 9070,
+    "sourceTreeSha256": "4cfe7e7893cb7032f3edf1a986748a0dba354e3668e08e5e38ef61a761895bfc"
+  },
+  "sourceAndCanonicalPackageUnchangedDuringAssembly": true,
+  "stageRepeatability": {
+    "byteIdenticalFiles": 12,
+    "canonicalManifestAndMipsAssetsUnchanged": true,
+    "comparedFiles": 12,
+    "matchingCanonicalCommands": 58,
+    "rebuiltArchives": 5,
+    "recompiledCObjects": 52,
+    "sharedCompilerInputsUnchanged": true,
+    "sourceUnchanged": true,
+    "stageLinks": 1,
+    "status": "passed"
+  },
+  "status": "local-qualification-passed-remote-ci-pending"
+}

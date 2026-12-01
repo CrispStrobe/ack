@@ -52,6 +52,22 @@ main/default delivery remain open. The
 [original embedding failures](doc/audit/2026-12-01/embedding-repair/README.md)
 retain their original revision boundaries and failure status.
 
+**MIPS reproducibility continuation (2026-12-01):** the
+[scoped follow-up](doc/WASM-MIPS-REPRODUCIBILITY-2026-12-01.md) repairs the
+unordered assembler keyword generation recorded during recovery. Its regression
+exercises independent legal Lua traversal orders and exact instruction-rule
+expectations. Clean source `8df61430` passes all 12 table controls, 31 builder
+tests, all 23 selected-target build-graph checks, and all 28 Linux MIPS
+native/Node artifact comparisons and checked executions per host. A separate
+28-cell retained-compiler comparison preserves executable bytes and output;
+12 freshly regenerated table/parser/native/Wasm files are byte-identical.
+The [source-bound evidence](doc/audit/2026-12-01/mips-reproducibility/summary.json)
+and runnable MIPS-only package retain that exact revision. PR #93 adds a fresh
+single-target CI gate and repairs a Windows-only Git tree lookup in its test
+harness, with the original failure retained. Final required remote
+qualification and delivery remain open alongside PR #68. The earlier 148-pair
+receipts retain their own identities and scope.
+
 **Current-main reconciliation (2026-12-01):** [the continuation record](doc/WASM-MAIN-RECONCILIATION-2026-12-01.md) preserves main through PR #94 in `5927b059`, retaining the complete language/target profiles and the earlier regression repairs. The new small-board RAM bounds are reconciled with the preserved 32-byte interrupt reservation. A real-driver/converter gate checks 45 below/at/above DATA+BSS cases and all five linked startup contracts; a deliberate `0xc0` regression produces six independently detected false acceptances. The raw prototype evidence is retained separately from fresh combined-source CI and package qualification. PR #93 remains the subsequent deterministic MIPS continuation; At that checkpoint, PRs #95/#96 remained with the separate 8051 session.
 
 **Code-memory integration (2026-12-01):** while the fresh combined package at
@@ -513,6 +529,17 @@ separate; regressions feed Lane A rather than inflate acceptance statistics.
 
 ## Lane E — WebAssembly-hosted compiler (current priority)
 
+**Request and offline continuation (2026-12-01):** the
+[scoped follow-up](doc/WASM-REQUESTS-OFFLINE-2026-12-01.md) builds on current main
+`919090f4` and PR #93 at `35bbd33c`. It rejects source names that the native
+driver/linker would interpret as options, checks the input budget before
+copying caller data, and requires every declared CP/M runner asset before an
+offline installation can report readiness. Original failing controls are
+preserved separately from current qualification and delivery status. PR #98's
+compiled IEEE initializer fixture is reconciled in its own existing PR; the
+canonical loader is retained. The separate 8051 assembler/Pascal lane remains
+outside this work.
+
 The route began with Emscripten-hosted ANSI-era C, Pascal, Modula-2 and ACK BASIC
 to Intel 8080 CP/M `.COM`. The verified `4d9cb494` expansion covers seven
 language families and all 148 feasible maintained language/platform pairs at
@@ -689,6 +716,11 @@ bounded and cancellable; required CI passes before integration.
   retains its original source identity.
 - [ ] Rebuild and requalify after PR #91's compiler/runtime changes, then finish
   guarded integration and main/default alignment.
+- [x] Qualify deterministic MIPS assembler tables and freshly regenerated
+  native/Wasm stages locally, with unchanged Linux MIPS artifacts and checked
+  output at `8df61430`; retain the original failures and exact-source evidence.
+- [ ] Complete PR #93's final remote gate, including its clean single-target
+  package build, reconcile PR #68/main, and integrate with verified refs.
 
 The [completion report](doc/WASM-COMPLETION-2026-12-01.md) records the current
 148-pair scope, including all 23 maintained targets and both Algol 2/4 and

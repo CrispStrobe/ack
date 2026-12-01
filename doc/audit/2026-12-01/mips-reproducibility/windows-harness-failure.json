@@ -1,0 +1,17 @@
+{
+  "observedAt": "2026-12-01T11:22:24.867Z",
+  "sourceRevision": "8df614309fe278f6f96042edb91d2a08bdb34b38",
+  "prMergeRevision": "4f57c7fd328f257a0f16d00d19ea31a3671e10d8",
+  "runId": 46633565547,
+  "jobId": 142594106902,
+  "conclusion": "failure",
+  "step": "Check reproducible MIPS assembler tables",
+  "diagnosis": "UCRT64 Python/Git handling transformed HEAD^{tree} revision expression to HEAD^tree; git rev-parse failed128 before compiler build.",
+  "excerpt": [
+    "2026-12-01T11:13:53.8212923Z fatal: ambiguous argument 'HEAD^tree': unknown revision or path not in the working tree.\r",
+    "2026-12-01T11:13:53.8258496Z     \"sourceTree\": subprocess.check_output([\"git\", \"rev-parse\", \"HEAD^{tree}\"], cwd=ROOT, text=True).strip(),\r",
+    "2026-12-01T11:13:53.8260749Z     raise CalledProcessError(retcode, process.args,\r",
+    "2026-12-01T11:13:53.8261226Z subprocess.CalledProcessError: Command '['git', 'rev-parse', 'HEAD^{tree}']' returned non-zero exit status 128.\r",
+    "2026-12-01T11:13:53.8414622Z ##[error]Process completed with exit code 1.\r"
+  ]
+}
