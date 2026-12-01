@@ -17,7 +17,7 @@ var xa=2
 var ARCH=i51
 var PLATFORM=stc15w
 # Pascal file buffers match PC_BUFLEN in include/ack/plat.h.
-var PC_PLAT_F=-B64 -b
+var PC_PLAT_F=-B1 -b
 # UART-only Occam profile: three channels; no runtime source metadata.
 var OCM_PLAT_F=-L -F3
 var PLATFORMDIR={EM}/share/ack/{PLATFORM}
@@ -87,6 +87,6 @@ name cv
 	to .img
 	program {EM}/bin/aslod
 	# -m: data and BSS below .stacktop - .minstack (boot.s)
-	args -r -x -l 8185 -m 0xc0 < >
+	args -r -x -l 8185 -m 0xb0 < >
 	outfile stc15w.ihx
 end

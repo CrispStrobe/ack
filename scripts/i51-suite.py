@@ -30,6 +30,17 @@ def test_sets(root):
     return ast.literal_eval(m.group(1))
 
 
+def expected_pascal_heap_limit(language, stdout, stderr, declared):
+    """Recognize the compact Pascal EHEAP path only in a declared exclusion.
+
+    A smaller static image can reach NEW and fail its allocation instead of
+    trapping at reset with 0xED. Neither an arbitrary status 0x12 nor output
+    from another language establishes that resource limit.
+    """
+    return (declared and language == "p" and not stderr
+            and stdout == b": error number 17\n\x12")
+
+
 def main():
     root = Path(__file__).resolve().parents[1]
     p = argparse.ArgumentParser(description=__doc__)
@@ -46,7 +57,8 @@ def main():
                    help="directory of further C tests for the platform (set 'i51')")
     p.add_argument("--no-mem", default="",
                    help="tests expected not to fit the part: data/stack (0xED) or "
-                        "code (larger than flash); any other such test is a failure")
+                        "code (larger than flash), or exact Pascal heap exhaustion; "
+                        "any other such test is a failure")
     args = p.parse_args()
     staging = args.staging.resolve()
     ack = staging / "bin" / "ack"
@@ -144,6 +156,9 @@ def main():
                 status = out[-1] if out else None
                 if run.returncode != 0:
                     results[name] = "timeout"
+                elif expected_pascal_heap_limit(lang, out, run.stderr,
+                        Path(path).name in nomem or name in nomem):
+                    results[name] = "no-mem (expected)"
                 elif status == 0xED:  # at reset, or a stack/heap overflow later
                     results[name] = ("no-mem (expected)" if Path(path).name in nomem
                                      or name in nomem else "fail: no-mem")
