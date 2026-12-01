@@ -97,21 +97,54 @@ def main():
     args.output.mkdir(parents=True, exist_ok=True)
     receipt = {"schemaVersion": 1, "aal": str(aal), "aalSha256": sha(aal.read_bytes()),
                "testSha256": sha(Path(__file__).read_bytes()), "status": "running",
-               "controls": []}
+               "controls": [], "commands": []}
 
     def retain(name, suffix, data):
-        (args.output / (name + suffix)).write_bytes(data)
+        path = args.output / (name + suffix)
+        path.write_bytes(data)
+        return {"path": path.name, "bytes": len(data), "sha256": sha(data)}
+
+    def finish():
+        failed = [control["name"] for control in receipt["controls"] if control["status"] != "passed"]
+        receipt["status"] = "failed" if failed else "passed"
+        receipt["passed"] = len(receipt["controls"]) - len(failed)
+        receipt["failed"] = len(failed)
+        (args.output / "summary.json").write_text(json.dumps(receipt, indent=2) + "\n")
+        print(f"{receipt['status'].upper()}: {receipt['passed']}/{len(receipt['controls'])} archive padding controls")
+        if failed:
+            print("Failed: " + ", ".join(failed))
+        return bool(failed)
 
     with tempfile.TemporaryDirectory(prefix="aal-padding-") as temporary:
         work = Path(temporary)
         env = os.environ | {"TMP": str(work), "TMPDIR": str(work)}
 
-        def run(options, archive, operands, cwd):
+        def run(options, archive, operands, cwd, control=None):
             command = [str(aal), options, str(archive), *operands]
-            result = subprocess.run(command, cwd=cwd, env=env, capture_output=True, timeout=30)
-            if result.returncode:
-                raise RuntimeError(f"aal {options} failed ({result.returncode}): "
-                                   + result.stderr.decode(errors="replace"))
+            label = cwd.name + "-" + options
+            record = {"command": command, "cwd": str(cwd), "exitCode": None, "timedOut": False}
+            try:
+                result = subprocess.run(command, cwd=cwd, env=env, capture_output=True, timeout=30)
+                stdout, stderr = result.stdout, result.stderr
+                record.update(exitCode=result.returncode, status="passed" if result.returncode == 0 else "failed")
+            except subprocess.TimeoutExpired as error:
+                stdout, stderr = error.stdout or b"", error.stderr or b""
+                record.update(status="timeout", timedOut=True, error=str(error))
+            except OSError as error:
+                stdout, stderr = b"", b""
+                record.update(status="spawn-error", error=str(error))
+            record["stdout"] = retain(label, ".stdout", stdout)
+            record["stderr"] = retain(label, ".stderr", stderr)
+            if archive.is_file():
+                record["archive"] = retain(label, ".archive.a", archive.read_bytes())
+            receipt["commands"].append(record)
+            if record["status"] != "passed":
+                receipt["controls"].append({"name": control or cwd.name, "status": "failed",
+                                             "commandIndex": len(receipt["commands"]) - 1,
+                                             "error": record.get("error", f"aal exited {record['exitCode']}")})
+                # Finalize before TemporaryDirectory removes the failed command's
+                # workspace, including when subprocess.run raised an exception.
+                raise SystemExit(finish())
             return result
 
         def check_archive(name, options, members, *, initial=None, operands=None,
@@ -226,23 +259,15 @@ def main():
             legacy[pad["offset"]] = 0xA5
         archive = directory / "legacy.a"
         archive.write_bytes(legacy)
-        run("x", archive, [], directory)
+        run("x", archive, [], directory, "extract-without-padding")
         extracted = all((directory / member.name).read_bytes() == member.data for member in indexed)
         receipt["controls"].append({"name": "extract-without-padding",
             "status": "passed" if extracted and archive.read_bytes() == legacy else "failed"})
-        result = run("p", archive, [last.name], directory)
+        result = run("p", archive, [last.name], directory, "print-without-padding")
         receipt["controls"].append({"name": "print-without-padding",
             "status": "passed" if result.stdout == last.data and archive.read_bytes() == legacy else "failed"})
 
-    failed = [control["name"] for control in receipt["controls"] if control["status"] != "passed"]
-    receipt["status"] = "failed" if failed else "passed"
-    receipt["passed"] = len(receipt["controls"]) - len(failed)
-    receipt["failed"] = len(failed)
-    (args.output / "summary.json").write_text(json.dumps(receipt, indent=2) + "\n")
-    print(f"{receipt['status'].upper()}: {receipt['passed']}/{len(receipt['controls'])} archive padding controls")
-    if failed:
-        print("Failed: " + ", ".join(failed))
-    return bool(failed)
+    return finish()
 
 
 if __name__ == "__main__":

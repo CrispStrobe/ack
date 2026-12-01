@@ -529,6 +529,18 @@ separate; regressions feed Lane A rather than inflate acceptance statistics.
 
 ## Lane E — WebAssembly-hosted compiler (current priority)
 
+**EM library reproducibility continuation (2026-12-01):**
+[PR #105](https://github.com/CrispStrobe/ack/pull/105), stacked on the preserved
+PR #100/#93 work, addresses the two concrete causes of the varying EM archive
+payloads in the current package audit. ANSI C now pairs its final logical line
+count with the corresponding logical filename; `aal` writes explicit zero
+alignment bytes when adding and copying members. The
+[scoped report](doc/WASM-EM-LIBRARIES-2026-12-01.md) separates the original
+failures, preserved code/debug bytes, native archive controls and subsequent
+package qualification. The existing physical `N_SO` debug filename is retained;
+debug-build and cross-host reproducibility are not inferred. Fresh package
+qualification and guarded integration remain required.
+
 **Request and offline continuation (2026-12-01):** the
 [scoped follow-up](doc/WASM-REQUESTS-OFFLINE-2026-12-01.md) builds on current main
 `919090f4` and PR #93 at `35bbd33c`. It rejects source names that the native

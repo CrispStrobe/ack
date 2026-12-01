@@ -25,6 +25,8 @@ on:
       - 'scripts/test-em-ass-empty.py'
       - 'scripts/test-mips-frexp.py'
       - 'scripts/test-mips-table-reproducibility.py'
+      - 'scripts/test-c-source-metadata.py'
+      - 'scripts/test-em-library-reproducibility.py'
       - 'scripts/test-i386-inn.py'
       - 'scripts/test-i386-frame.py'
       - 'scripts/test-i51-output.py'
@@ -46,6 +48,7 @@ on:
       - 'scripts/test-pascal-writes.py'
       - 'scripts/brickwright_provenance.py'
       - 'tests/wasm/**'
+      - 'tests/archiver/**'
       - 'tests/vc4/**'
       - 'tests/fortran/**'
       - 'tests/mips/**'
@@ -97,6 +100,8 @@ on:
       - 'scripts/test-em-ass-empty.py'
       - 'scripts/test-mips-frexp.py'
       - 'scripts/test-mips-table-reproducibility.py'
+      - 'scripts/test-c-source-metadata.py'
+      - 'scripts/test-em-library-reproducibility.py'
       - 'scripts/test-i386-inn.py'
       - 'scripts/test-i386-frame.py'
       - 'scripts/test-i51-output.py'
@@ -118,6 +123,7 @@ on:
       - 'scripts/test-pascal-writes.py'
       - 'scripts/brickwright_provenance.py'
       - 'tests/wasm/**'
+      - 'tests/archiver/**'
       - 'tests/vc4/**'
       - 'tests/fortran/**'
       - 'tests/mips/**'
@@ -199,6 +205,12 @@ jobs:
           python3 scripts/build-wasm.py 2>&1 | tee .obj/wasm-build.log
       - name: Extract the distributable compiler package
         run: python3 -m zipfile -e .obj/wasm/ack-wasm-cpm.zip .obj/wasm/extracted
+      - name: Check logical source records and archive padding in the rebuilt toolchain
+        run: |
+          python3 scripts/test-c-source-metadata.py --staging .obj/wasm/native/staging --output .obj/wasm/em-library-reproducibility/source
+          python3 tests/archiver/padding.py --aal .obj/wasm/native/staging/bin/aal --output .obj/wasm/em-library-reproducibility/padding
+          python3 scripts/test-em-library-reproducibility.py --staging .obj/wasm/native/staging --output .obj/wasm/em-library-reproducibility/pipeline
+          node tests/wasm/c-source-metadata.mjs --package .obj/wasm/extracted --native-report .obj/wasm/em-library-reproducibility/source/qualification.json --output .obj/wasm/em-library-reproducibility/hosted-source
       - name: Check out the pinned STC CPU emulator
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -539,6 +551,7 @@ jobs:
             .obj/wasm/minix-converter/
             .obj/wasm/cpm-files/
             .obj/wasm/em-opt-binary/
+            .obj/wasm/em-library-reproducibility/
             .obj/wasm/runtime-diagnostics/
             .obj/wasm/exit-callbacks/
             .obj/wasm/vc4-runtime/
