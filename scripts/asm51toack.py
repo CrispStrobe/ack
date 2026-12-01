@@ -170,12 +170,37 @@ def strip_comment(line):
     return "".join(out)
 
 
-def split_args(s):
-    items, cur, q = [], "", None
+def substitute(line, sub, word):
+    """Macro parameters in one body line. Outside quotes every parameter
+    name is replaced; inside a quoted string only one with '&' in front of
+    it ('X&P', 'X&P&Y'), as ASEM-51 assembles it. Every '&' is removed."""
+    out = []
+    for part in re.split(r"""('[^']*'|"[^"]*")""", line):
+        if part[:1] in ("'", '"') and len(part) >= 2 and part[-1] == part[0]:
+            inner = part[1:-1]
+
+            def inside(m, inner=inner):
+                a = m.start()
+                joined = a > 0 and inner[a - 1] == "&"   # as ASEM-51: '&' before it
+                return sub[m.group(0).upper()] if joined and m.group(0).upper() in sub \
+                    else m.group(0)
+            out.append(part[0] + word.sub(inside, inner).replace("&", "") + part[0])
+        else:
+            text = word.sub(lambda m: sub.get(m.group(0).upper(), m.group(0)), part)
+            out.append(text.replace("&", ""))
+    return "".join(out)
+
+
+def split_args(s, brackets=False):
+    """Split at commas outside quotes (and, for macro arguments, outside
+    <...>: a bracketed argument keeps its commas)."""
+    items, cur, q, depth = [], "", None, 0
     for c in s:
         if c in "'\"" and (q is None or q == c):
             q = None if q else c
-        if c == "," and q is None:
+        elif brackets and q is None and c in "<>":
+            depth = max(0, depth + (1 if c == "<" else -1))
+        if c == "," and q is None and depth == 0:
             items.append(cur.strip())
             cur = ""
         else:
@@ -305,7 +330,7 @@ class Converter:
                     for _ in range(self.value(head)):
                         self.expand([], body, [])
                 else:
-                    a = split_args(head)
+                    a = split_args(head, True)
                     if len(a) < 2:
                         raise Error(f"{kind} needs a parameter and a list")
                     items = a[1:]
@@ -313,7 +338,7 @@ class Converter:
                         lst = ",".join(items).strip()
                         if lst.startswith("<") and lst.endswith(">"):
                             lst = lst[1:-1]
-                        items = split_args(lst) if lst.strip() else []
+                        items = split_args(lst, True) if lst.strip() else []
                     else:
                         items = list(",".join(items).strip().strip("<>"))
                     for it in items:
@@ -347,8 +372,7 @@ class Converter:
         self.depth += 1
         try:
             for raw in lines:
-                text = word.sub(lambda m: sub.get(m.group(0).upper(), m.group(0)), raw)
-                text = text.replace("&", "") if sub else text
+                text = substitute(raw, sub, word) if sub else raw
                 if re.fullmatch(r"\s*EXITM\s*", text, re.I) and self.rec is None and \
                         all(a for a, _ in self.cond):
                     break
@@ -447,7 +471,7 @@ class Converter:
         word, args = (m.group(1), m.group(2).strip()) if m else (t, "")
         w = word.upper()
         if w in self.macros:
-            self.expand(*self.macros[w], split_args(args) if args else [])
+            self.expand(*self.macros[w], split_args(args, True) if args else [])
             return
         if w == "ORG" and self.dmode and self.dmode[0] == "abs":
             self.dmode = ("abs", self.dmode[1], self.const(args))
@@ -651,6 +675,11 @@ def convert(text):
             c.line(raw)
         except Error as e:
             raise Error(f"line {n}: {e}")
+    if c.rec is not None:
+        kind, head = c.rec[0], c.rec[1]
+        raise Error(f"{kind} {head[0] if kind == 'MACRO' else head} without ENDM")
+    if c.cond:
+        raise Error("IF without ENDIF")
     if not c.areas:
         c.areas.append((0, []))
     return c

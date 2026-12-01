@@ -7,7 +7,8 @@
 For every source under mach/i51/tests/asm51 with an image beside it (.hex,
 made by ASEM-51; see the README there): assemble it with asm51toack, and
 require every byte of the expected image, and zeros (ORG padding) anywhere
-else.
+else. (handmade/ holds the Keil-only directives ASEM-51 lacks, with images
+written by hand.) Every source under errors/ must be refused with a message.
 """
 import argparse
 import subprocess
@@ -54,7 +55,15 @@ def main():
                 a = (wrong or extra)[0]
                 print(f"{name}: FAIL at 0x{a:04x}: ASEM-51 {want.get(a)}, ACK {got.get(a)}")
                 bad += 1
-    print(f"{len(fixtures) - bad}/{len(fixtures)} identical to ASEM-51")
+        errors = sorted((root / "mach/i51/tests/asm51/errors").glob("*.a51"))
+        for src in errors:
+            r = subprocess.run([sys.executable, "-I", root / "scripts/asm51toack.py",
+                                "--staging", args.staging, str(src), "-o", Path(tmp) / "e.ihx"],
+                               capture_output=True, text=True)
+            if r.returncode == 0 or not r.stderr.strip():
+                print(f"errors/{src.name}: FAIL: accepted")
+                bad += 1
+    print(f"{len(fixtures)} images and {len(errors)} refusals checked, {bad} failures")
     return 1 if bad else 0
 
 
