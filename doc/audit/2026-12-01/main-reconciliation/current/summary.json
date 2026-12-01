@@ -1,0 +1,57 @@
+{
+  "schemaVersion": 1,
+  "repository": "CrispStrobe/ack",
+  "source": {
+    "changedPaths": [],
+    "dirty": false,
+    "repository": "https://github.com/CrispStrobe/ack",
+    "revision": "c8d8746cdd82163e4365132f6030e19a713abe2d",
+    "sourceFileCount": 9084,
+    "sourceTreeSha256": "7a71ec23c41d75122b4233d7a9ba5108249aeb90c95fbc7381ecac3c4741a9b2"
+  },
+  "gitTree": "fa56f2b03dc1842f940e053052edb53ed9323dc2",
+  "implementationPR68": "cef738d19d1633d6d1c8f57536bf3c528af22afe",
+  "implementationPR93": "c8d8746cdd82163e4365132f6030e19a713abe2d",
+  "packageFiles": 146,
+  "targets": 23,
+  "languageTargetPairs": 148,
+  "nativeSourceBoundaries": {
+    "focusedChecks": "8e1014dfe4e402b2e37b3f091a8f7fec047a6872",
+    "fullSuite": "cef738d19d1633d6d1c8f57536bf3c528af22afe"
+  },
+  "freshNativeResults": {
+    "memoryBoundaryCases": 45,
+    "startupContracts": 5,
+    "interruptCases": 40,
+    "pascalOutputCases": 18,
+    "constrainedProfiles": 104,
+    "positiveSuiteExecutions": 305,
+    "explicitCapacityExclusions": 33,
+    "explicitSkips": 2,
+    "classifierAssertions": 12
+  },
+  "combinedWasmMatrixStatus": "running; see subsequent checkpoint",
+  "requiredRemoteCI": "pending; old package passes retain their original source identities",
+  "files": {
+    "ack-wasm.zip": {
+      "bytes": 11435828,
+      "sha256": "d56708a7791121d4ddb97a1a6633d926ff4e73790e07c6f437eb2743cf2bb4e1"
+    },
+    "build-receipt.json": {
+      "bytes": 1028459,
+      "sha256": "08be7bf667db315a60654218d70682e41c39d26109acc8c4bc1c9adfc9244b5d"
+    },
+    "initial-ci-snapshot.json": {
+      "bytes": 39144,
+      "sha256": "72e4195435eb0ab08fae18df532b9ab6155662393fe9bbde1852e54f6c666db9"
+    },
+    "manifest.json": {
+      "bytes": 205897,
+      "sha256": "d1543e0038e3fed77a494a529d6821e6d811abc2e450d4ba7ea0911d0a24f7b3"
+    },
+    "native-reconciliation-evidence.tar.xz": {
+      "bytes": 833920,
+      "sha256": "4b50985923d9fe006540eedcb1bba7e0922e9e68af8ee0652f0e074e08b91ad5"
+    }
+  }
+}
