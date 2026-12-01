@@ -1,0 +1,378 @@
+{
+  "schemaVersion": 1,
+  "status": "passed",
+  "scope": "PR98 fixture retained on the canonical loader; native compilation and native/Wasm full-interpreter execution for EM22/EM24/EM44. Existing compiler/package identities are not relabeled as the new test-only source.",
+  "testSource": {
+    "revision": "7710f8640eccb04f75ff9b69231ac4e2ccd5a0a4",
+    "tree": "2959da03bba6e8db682c7d412010c907a87ab474",
+    "dirty": false,
+    "originalPrHead": "b0ce429aeab0bd4e415a96f2f003a20d048166bf",
+    "mergeRevision": "5a2a1d57f",
+    "mainRevision": "919090f403c49f2df89ef40c3eafe16fbccf7ced",
+    "fixtureGitBlob": "7d0be80ba0ba99725a969554b41f7ecdce6d3b49",
+    "harnessGitBlob": "50548d244dea9d17ebca76c4ffd19976568c8211",
+    "publishedRevision": "c7f26fc31de1752c5999421cd3de6f2ec6391916",
+    "publishedMergeRevision": "c1c9dc174bfe1b33e3fbb6d443a6e6599a0440c5",
+    "publishedTree": "2959da03bba6e8db682c7d412010c907a87ab474",
+    "publishedTreeIdentical": true
+  },
+  "canonicalLoader": {
+    "path": "util/int/do_fpar.c",
+    "gitBlob": "d40d0dee01e0ebc3668caac08ca627d947e4ef64",
+    "unchangedFromMain": true
+  },
+  "package": {
+    "source": {
+      "changedPaths": [],
+      "dirty": false,
+      "repository": "https://github.com/CrispStrobe/ack",
+      "revision": "35bbd33c26fc5123370a0db77d47266d4d37d9b1",
+      "sourceFileCount": 9090,
+      "sourceTreeSha256": "d70b481da37ce81291d1a7a0811e146bcb994e02d43f8cb6818fe24014d3cfce"
+    },
+    "toolchain": {
+      "compilerSourceRevision": "7a5d93b50f6a3a35e85a0d2fc9e667b8498e6aed",
+      "emcc": "emcc (Emscripten gcc/clang-like replacement + linker emulating GNU ld) 4.0.23 (7a5d93b50f6a3a35e85a0d2fc9e667b8498e6aed)",
+      "emscriptenVersion": "4.0.23",
+      "expectedReleaseArchiveId": "aaa43392544d695232b70eda706d751f18980c2a"
+    },
+    "manifestSha256": "1cc5230d58f25cdc5c83f6db5396b5b7fa94f0210be8dce6044f88286e93fefb",
+    "wasmModuleSha256": "cc5fe4f588cc0cd650ff03b8a3608daa0548951fbbf34ac11df9ed9e304d9cfd",
+    "jsModuleSha256": "978b6919aa09b7c238362f615106d57899293163f894a8e056ad90dfc702f9a7"
+  },
+  "fullHostGate": [
+    {
+      "platform": "em22",
+      "status": "passed",
+      "pairedCases": 73,
+      "nativeExecutions": 73,
+      "wasmExecutions": 73,
+      "receipt": "qualified/em22/qualification.json",
+      "receiptSha256": "f888b9cfd267fa1f7a1e6f8bd792bafad11072bbfa9f4eca3165820115f3fafc",
+      "compiledIeeeCases": [
+        {
+          "id": "compiled-ieee-initializers-O0",
+          "passed": true,
+          "expectedExit": 0,
+          "expectedStdout": "EM22 float initializers and arithmetic OK\n",
+          "imageBytes": 1895,
+          "imageSha256": "865333e5a6b55e7d24303a05148f842f617a3af92b82a69a0462fd0a41d31da4",
+          "args": [
+            "program.out"
+          ],
+          "nativeExit": 0,
+          "nativeSignal": null,
+          "wasmExit": 0,
+          "wasmCrash": null,
+          "wasmAborted": false,
+          "wasmTimedOut": false,
+          "nativeStderr": "",
+          "wasmStderr": "",
+          "workerOutput": "",
+          "nativeStdoutSha256": "8c60fab3759400ccee76cea089168b0ae3a84fe861c08651eff3f05ebcfa7b55",
+          "wasmStdoutSha256": "8c60fab3759400ccee76cea089168b0ae3a84fe861c08651eff3f05ebcfa7b55",
+          "nativeLogSha256": "9b3a5980c19d3bba5a763c214a955e5c4188babb9a1ba555c2d1eb1f1b351bc1",
+          "wasmLogSha256": "9b3a5980c19d3bba5a763c214a955e5c4188babb9a1ba555c2d1eb1f1b351bc1",
+          "identicalLog": true,
+          "allowedWarnings": [
+            5,
+            42,
+            63
+          ],
+          "nativeWarnings": [
+            5,
+            42,
+            63,
+            42,
+            63
+          ],
+          "wasmWarnings": [
+            5,
+            42,
+            63,
+            42,
+            63
+          ],
+          "files": {}
+        },
+        {
+          "id": "compiled-ieee-initializers-O1",
+          "passed": true,
+          "expectedExit": 0,
+          "expectedStdout": "EM22 float initializers and arithmetic OK\n",
+          "imageBytes": 1895,
+          "imageSha256": "865333e5a6b55e7d24303a05148f842f617a3af92b82a69a0462fd0a41d31da4",
+          "args": [
+            "program.out"
+          ],
+          "nativeExit": 0,
+          "nativeSignal": null,
+          "wasmExit": 0,
+          "wasmCrash": null,
+          "wasmAborted": false,
+          "wasmTimedOut": false,
+          "nativeStderr": "",
+          "wasmStderr": "",
+          "workerOutput": "",
+          "nativeStdoutSha256": "8c60fab3759400ccee76cea089168b0ae3a84fe861c08651eff3f05ebcfa7b55",
+          "wasmStdoutSha256": "8c60fab3759400ccee76cea089168b0ae3a84fe861c08651eff3f05ebcfa7b55",
+          "nativeLogSha256": "9b3a5980c19d3bba5a763c214a955e5c4188babb9a1ba555c2d1eb1f1b351bc1",
+          "wasmLogSha256": "9b3a5980c19d3bba5a763c214a955e5c4188babb9a1ba555c2d1eb1f1b351bc1",
+          "identicalLog": true,
+          "allowedWarnings": [
+            5,
+            42,
+            63
+          ],
+          "nativeWarnings": [
+            5,
+            42,
+            63,
+            42,
+            63
+          ],
+          "wasmWarnings": [
+            5,
+            42,
+            63,
+            42,
+            63
+          ],
+          "files": {}
+        }
+      ]
+    },
+    {
+      "platform": "em24",
+      "status": "passed",
+      "pairedCases": 73,
+      "nativeExecutions": 73,
+      "wasmExecutions": 73,
+      "receipt": "qualified/em24/qualification.json",
+      "receiptSha256": "e2b413863cb311545dd0012f4e31b8578592b443475af26dd9789cc012ef49c0",
+      "compiledIeeeCases": [
+        {
+          "id": "compiled-ieee-initializers-O0",
+          "passed": true,
+          "expectedExit": 0,
+          "expectedStdout": "EM22 float initializers and arithmetic OK\n",
+          "imageBytes": 2738,
+          "imageSha256": "8ad093430be38d5d5387770c8f5b1ad09dad56e93717f81dab4eb44a75e70991",
+          "args": [
+            "program.out"
+          ],
+          "nativeExit": 0,
+          "nativeSignal": null,
+          "wasmExit": 0,
+          "wasmCrash": null,
+          "wasmAborted": false,
+          "wasmTimedOut": false,
+          "nativeStderr": "",
+          "wasmStderr": "",
+          "workerOutput": "",
+          "nativeStdoutSha256": "8c60fab3759400ccee76cea089168b0ae3a84fe861c08651eff3f05ebcfa7b55",
+          "wasmStdoutSha256": "8c60fab3759400ccee76cea089168b0ae3a84fe861c08651eff3f05ebcfa7b55",
+          "nativeLogSha256": "160dd28b8d48362adceab0922baebe37f27c4e9b0b542f607b2e3ce7eb111482",
+          "wasmLogSha256": "160dd28b8d48362adceab0922baebe37f27c4e9b0b542f607b2e3ce7eb111482",
+          "identicalLog": true,
+          "allowedWarnings": [
+            5,
+            42,
+            63
+          ],
+          "nativeWarnings": [
+            5,
+            42,
+            63,
+            42,
+            63
+          ],
+          "wasmWarnings": [
+            5,
+            42,
+            63,
+            42,
+            63
+          ],
+          "files": {}
+        },
+        {
+          "id": "compiled-ieee-initializers-O1",
+          "passed": true,
+          "expectedExit": 0,
+          "expectedStdout": "EM22 float initializers and arithmetic OK\n",
+          "imageBytes": 2738,
+          "imageSha256": "8ad093430be38d5d5387770c8f5b1ad09dad56e93717f81dab4eb44a75e70991",
+          "args": [
+            "program.out"
+          ],
+          "nativeExit": 0,
+          "nativeSignal": null,
+          "wasmExit": 0,
+          "wasmCrash": null,
+          "wasmAborted": false,
+          "wasmTimedOut": false,
+          "nativeStderr": "",
+          "wasmStderr": "",
+          "workerOutput": "",
+          "nativeStdoutSha256": "8c60fab3759400ccee76cea089168b0ae3a84fe861c08651eff3f05ebcfa7b55",
+          "wasmStdoutSha256": "8c60fab3759400ccee76cea089168b0ae3a84fe861c08651eff3f05ebcfa7b55",
+          "nativeLogSha256": "160dd28b8d48362adceab0922baebe37f27c4e9b0b542f607b2e3ce7eb111482",
+          "wasmLogSha256": "160dd28b8d48362adceab0922baebe37f27c4e9b0b542f607b2e3ce7eb111482",
+          "identicalLog": true,
+          "allowedWarnings": [
+            5,
+            42,
+            63
+          ],
+          "nativeWarnings": [
+            5,
+            42,
+            63,
+            42,
+            63
+          ],
+          "wasmWarnings": [
+            5,
+            42,
+            63,
+            42,
+            63
+          ],
+          "files": {}
+        }
+      ]
+    },
+    {
+      "platform": "em44",
+      "status": "passed",
+      "pairedCases": 76,
+      "nativeExecutions": 76,
+      "wasmExecutions": 76,
+      "receipt": "qualified/em44/qualification.json",
+      "receiptSha256": "340fb2e40ed7a01b8bab99620a0aaed16ba52fe211a6adfedf30fdee081292d2",
+      "compiledIeeeCases": [
+        {
+          "id": "compiled-ieee-initializers-O0",
+          "passed": true,
+          "expectedExit": 0,
+          "expectedStdout": "EM22 float initializers and arithmetic OK\n",
+          "imageBytes": 2097,
+          "imageSha256": "cd8edfecc19fa0ab924ae256dca6a8d8f0c0addd3d5de5eb57b81e74ff1c8b02",
+          "args": [
+            "program.out"
+          ],
+          "nativeExit": 0,
+          "nativeSignal": null,
+          "wasmExit": 0,
+          "wasmCrash": null,
+          "wasmAborted": false,
+          "wasmTimedOut": false,
+          "nativeStderr": "",
+          "wasmStderr": "",
+          "workerOutput": "",
+          "nativeStdoutSha256": "8c60fab3759400ccee76cea089168b0ae3a84fe861c08651eff3f05ebcfa7b55",
+          "wasmStdoutSha256": "8c60fab3759400ccee76cea089168b0ae3a84fe861c08651eff3f05ebcfa7b55",
+          "nativeLogSha256": "1b7156e28e33ac0a2aec0259105dd420624214be861778672ae8907b7211e896",
+          "wasmLogSha256": "1b7156e28e33ac0a2aec0259105dd420624214be861778672ae8907b7211e896",
+          "identicalLog": true,
+          "allowedWarnings": [
+            5,
+            42,
+            63
+          ],
+          "nativeWarnings": [
+            5,
+            42,
+            63,
+            42,
+            63
+          ],
+          "wasmWarnings": [
+            5,
+            42,
+            63,
+            42,
+            63
+          ],
+          "files": {}
+        },
+        {
+          "id": "compiled-ieee-initializers-O1",
+          "passed": true,
+          "expectedExit": 0,
+          "expectedStdout": "EM22 float initializers and arithmetic OK\n",
+          "imageBytes": 2097,
+          "imageSha256": "cd8edfecc19fa0ab924ae256dca6a8d8f0c0addd3d5de5eb57b81e74ff1c8b02",
+          "args": [
+            "program.out"
+          ],
+          "nativeExit": 0,
+          "nativeSignal": null,
+          "wasmExit": 0,
+          "wasmCrash": null,
+          "wasmAborted": false,
+          "wasmTimedOut": false,
+          "nativeStderr": "",
+          "wasmStderr": "",
+          "workerOutput": "",
+          "nativeStdoutSha256": "8c60fab3759400ccee76cea089168b0ae3a84fe861c08651eff3f05ebcfa7b55",
+          "wasmStdoutSha256": "8c60fab3759400ccee76cea089168b0ae3a84fe861c08651eff3f05ebcfa7b55",
+          "nativeLogSha256": "1b7156e28e33ac0a2aec0259105dd420624214be861778672ae8907b7211e896",
+          "wasmLogSha256": "1b7156e28e33ac0a2aec0259105dd420624214be861778672ae8907b7211e896",
+          "identicalLog": true,
+          "allowedWarnings": [
+            5,
+            42,
+            63
+          ],
+          "nativeWarnings": [
+            5,
+            42,
+            63,
+            42,
+            63
+          ],
+          "wasmWarnings": [
+            5,
+            42,
+            63,
+            42,
+            63
+          ],
+          "files": {}
+        }
+      ]
+    }
+  ],
+  "totals": {
+    "pairedCases": 222,
+    "nativeExecutions": 222,
+    "wasmExecutions": 222,
+    "compiledIeeeImages": 6,
+    "compiledIeeeNativeExecutions": 6,
+    "compiledIeeeWasmExecutions": 6,
+    "preLoaderExpectedRejections": 6
+  },
+  "preLoaderControl": {
+    "scope": "Retained pre-loader floating initializer implementation linked with unchanged current interpreter objects; not a historical whole-toolchain build",
+    "sourceRevision": "ce8e09ba702ae85148672a33f5cfcd11bcd6cf65",
+    "sourcePath": "util/int/do_fpar.c",
+    "sourceSha256": "f322293bf45e86edfa367f1730cc157873a5342f9002f156c5ae3da5050343dc",
+    "receipt": "pre-loader/qualification.json",
+    "receiptSha256": "2a5cb9ab12e04c8307b531209d8f23bf0630c72a9bd4a36d1b84dcde55b78611",
+    "caseCount": 6,
+    "status": "passed"
+  },
+  "archive": {
+    "path": "qualification-evidence.tar.xz",
+    "sha256": "2164602bb2eb54292f2973837e2237b5c956bb3bf25799f0d2fdf102b30d41d3",
+    "bytes": 221020
+  },
+  "limitations": [
+    "The new C fixture is compiled with the retained native ACK driver, not separately with the hosted compiler.",
+    "The retained native and Wasm compiler/interpreter package is bound to 35bbd33c, not rebuilt at the new test-only revision.",
+    "The pre-loader control substitutes only the earlier floating-initializer implementation into the current native interpreter object closure; it is not a full historical toolchain rebuild.",
+    "No physical-device, mobile/webview, arbitrary IEEE arithmetic or whole-language conformance claim."
+  ]
+}
