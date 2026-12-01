@@ -2,7 +2,8 @@
 """Check the bench examples in mach/i51/examples on emu8051-stc.
 
 blink.c (built with BLINKS=6, DELAY=1000) must toggle P1.0 six times and
-exit; hello.c (LINES=3) must print its greeting and three counter lines.
+exit; hello.c (LINES=3) must print its greeting and three counter lines,
+and hello.p the same in Pascal.
 Also reports the time per blink toggle at the part's default DELAY, for
 the bench (11.0592 MHz crystal).
 
@@ -32,9 +33,12 @@ def main():
         tmp = Path(tmp)
 
         def build(src, *defs):
+            # Compiled by its bare name: Pascal keeps the source file name
+            # in xdata, and a long path no longer fits the 256-byte parts.
             out = tmp / (src + ".ihx")
+            (tmp / src).write_bytes((ex / src).read_bytes())
             subprocess.run([str(staging / "bin/ack"), f"-m{args.plat}", "-O", *defs,
-                            "-o", str(out), str(ex / src)], cwd=tmp, env=env, check=True)
+                            "-o", str(out), src], cwd=tmp, env=env, check=True)
             return out
 
         def run(image, log=None):
@@ -64,6 +68,13 @@ def main():
             failures.append(f"hello: got {out!r}")
         else:
             print("hello: greeting and 3 counter lines, status 0")
+
+        code, out = run(build("hello.p"))
+        want = b"hello, Pascal\ntick 0\ntick 1\ntick 2\n\x00"
+        if code != 0 or out != want:
+            failures.append(f"hello.p: got {out!r}")
+        else:
+            print("hello.p: greeting and 3 counter lines, status 0")
     for f in failures:
         print("FAIL:", f)
     return 1 if failures else 0

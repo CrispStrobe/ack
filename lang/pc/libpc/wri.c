@@ -67,7 +67,22 @@ void _wsi(int w, int i, struct file* f)
 	while (j /= 10);
 	if (i < 0)
 		*--p = '-';
+#if ACKCONF_PC_FLATWRITE
+	/* _wstrin inline: one frame less of stack on the small parts. */
+	_wf(f);
+	for (w -= (int)(&buf[SZ] - p); w > 0; w--)
+	{
+		*f->ptr = ' ';
+		_outcpt(f);
+	}
+	while (p < &buf[SZ])
+	{
+		*f->ptr = *p++;
+		_outcpt(f);
+	}
+#else
 	_wstrin(w, (int)(&buf[SZ] - p), p, f);
+#endif
 }
 
 void _wri(int i, struct file* f)
