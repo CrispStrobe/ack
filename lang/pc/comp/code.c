@@ -210,7 +210,10 @@ arith CodeBeginBlock(struct def *df)
 						C_stl(StackAdjustment);
 					}
 					/* Address of array */
-					C_lol(param->par_def->var_off);
+					if (pointer_size == word_size)
+						C_lol(param->par_def->var_off);
+					else
+						C_ldl(param->par_def->var_off);
 
 					/* First compute size of the array */
 					C_lol(tp->arr_cfdescr + word_size);
@@ -235,7 +238,10 @@ arith CodeBeginBlock(struct def *df)
 					/* push new address of array
 					 ... downwards ... ???
 					 */
-					C_stl(param->par_def->var_off);
+					if (pointer_size == word_size)
+						C_stl(param->par_def->var_off);
+					else
+						C_sdl(param->par_def->var_off);
 				}
 			}
 		}
@@ -250,7 +256,10 @@ arith CodeBeginBlock(struct def *df)
 	{
 		/* save SP for non-local jump */
 		C_lor((arith) 1);
-		C_stl(offset);
+		if (pointer_size == word_size)
+			C_stl(offset);
+		else
+			C_sdl(offset);
 	}
 	return StackAdjustment;
 }
