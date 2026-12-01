@@ -363,6 +363,50 @@ for (i=1;i<20;i++) {
 0
 
 */
+#if _EM_DSIZE == 4
+/* double is binary32 (10^-45 .. 10^39): powers of ten up to 10^59 do,
+ * in about a third of the data (which small targets keep in RAM). */
+static struct EXTEND ten_powers[] = {
+	{ 0, 0, 0x80000000, 0 },
+	{ 0, 3, 0xA0000000, 0 },
+	{ 0, 6, 0xC8000000, 0 },
+	{ 0, 9, 0xFA000000, 0 },
+	{ 0, 13, 0x9C400000, 0 },
+	{ 0, 16, 0xC3500000, 0 },
+	{ 0, 19, 0xF4240000, 0 },
+	{ 0, 23, 0x98968000, 0 },
+	{ 0, 26, 0xBEBC2000, 0 },
+	{ 0, 29, 0xEE6B2800, 0 }
+};
+static struct EXTEND big_ten_powers[] = {
+	{ 0, 0, 0x80000000, 0 },
+	{ 0, 33, 0x9502F900, 0 },
+	{ 0, 66, 0xAD78EBC5, 0xAC620000 },
+	{ 0, 99, 0xC9F2C9CD, 0x04674EDF },
+	{ 0, 132, 0xEB194F8E, 0x1AE525FD },
+	{ 0, 166, 0x88D8762B, 0xF324CD10 }
+};
+static struct EXTEND r_ten_powers[] = {
+	{ 0, 0, 0x80000000, 0 },
+	{ 0, -4, 0xCCCCCCCC, 0xCCCCCCCD },
+	{ 0, -7, 0xA3D70A3D, 0x70A3D70A },
+	{ 0, -10, 0x83126E97, 0x8D4FDF3B },
+	{ 0, -14, 0xD1B71758, 0xE219652C },
+	{ 0, -17, 0xA7C5AC47, 0x1B478423 },
+	{ 0, -20, 0x8637BD05, 0xAF6C69B6 },
+	{ 0, -24, 0xD6BF94D5, 0xE57A42BC },
+	{ 0, -27, 0xABCC7711, 0x8461CEFD },
+	{ 0, -30, 0x89705F41, 0x36B4A597 }
+};
+static struct EXTEND r_big_ten_powers[] = {
+	{ 0, 0, 0x80000000, 0 },
+	{ 0, -34, 0xDBE6FECE, 0xBDEDD5BF },
+	{ 0, -67, 0xBCE50864, 0x92111AEB },
+	{ 0, -100, 0xA2425FF7, 0x5E14FC32 },
+	{ 0, -133, 0x8B61313B, 0xBABCE2C6 },
+	{ 0, -167, 0xEF73D256, 0xA5C0F77D }
+};
+#else
 static struct EXTEND ten_powers[] = { /* representation of 10 ** i */
 	{ 0, 0, 0x80000000, 0 },
 	{ 0, 3, 0xA0000000, 0 },
@@ -469,6 +513,7 @@ static struct EXTEND r_big_ten_powers[] = { /* representation of 10 ** -(28*i) *
 	{ 0, -1675, 0xD701CE3B, 0xD387BF48 },
 	{ 0, -1768, 0xD4EEC394, 0xD6258BF8 }
 };
+#endif
 
 #define TP (int)(sizeof(ten_powers) / sizeof(ten_powers[0]))
 #define BTP (int)(sizeof(big_ten_powers) / sizeof(big_ten_powers[0]))
