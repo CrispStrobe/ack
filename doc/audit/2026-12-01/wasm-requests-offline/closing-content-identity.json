@@ -1,0 +1,26 @@
+{
+  "schemaVersion": 1,
+  "implementationRevision": "af00ac45cd653932cf0fa9540dc46fd8f88636b1",
+  "implementationTree": "2239f0087a21972c1161108bd207caeed98cb4b9",
+  "exclusions": [
+    "PLAN.md",
+    "doc/WASM-REQUESTS-OFFLINE-2026-12-01.md",
+    "doc/WASM.md",
+    "doc/audit/2026-12-01/wasm-requests-offline/closing-content-identity.json",
+    "doc/audit/2026-12-01/wasm-requests-offline/evidence-index.json",
+    "doc/audit/2026-12-01/wasm-requests-offline/qualification-evidence.tar.xz",
+    "doc/audit/2026-12-01/wasm-requests-offline/summary.json"
+  ],
+  "changedPaths": [
+    "PLAN.md",
+    "doc/WASM-REQUESTS-OFFLINE-2026-12-01.md",
+    "doc/WASM.md",
+    "doc/audit/2026-12-01/wasm-requests-offline/closing-content-identity.json",
+    "doc/audit/2026-12-01/wasm-requests-offline/evidence-index.json",
+    "doc/audit/2026-12-01/wasm-requests-offline/qualification-evidence.tar.xz",
+    "doc/audit/2026-12-01/wasm-requests-offline/summary.json"
+  ],
+  "unchangedEntryCount": 9090,
+  "unchangedModeTypeBlobPathSha256": "f366a49ee39dc65dbbb5b29ed3cd1a66793103376d707488ac808431767f918a",
+  "verification": "git diff and complete untracked-file inventory contain only the listed documentation/evidence paths; all compiler, runtime, web asset, test, builder and workflow entries remain identical. Qualification source identities are preserved."
+}

@@ -529,6 +529,17 @@ separate; regressions feed Lane A rather than inflate acceptance statistics.
 
 ## Lane E — WebAssembly-hosted compiler (current priority)
 
+**Request and offline continuation (2026-12-01):** the
+[scoped follow-up](doc/WASM-REQUESTS-OFFLINE-2026-12-01.md) builds on current main
+`919090f4` and PR #93 at `35bbd33c`. It rejects source names that the native
+driver/linker would interpret as options, checks the input budget before
+copying caller data, and requires every declared CP/M runner asset before an
+offline installation can report readiness. Original failing controls are
+preserved separately from current qualification and delivery status. PR #98's
+compiled IEEE initializer fixture is reconciled in its own existing PR; the
+canonical loader is retained. The separate 8051 assembler/Pascal lane remains
+outside this work.
+
 The route began with Emscripten-hosted ANSI-era C, Pascal, Modula-2 and ACK BASIC
 to Intel 8080 CP/M `.COM`. The verified `4d9cb494` expansion covers seven
 language families and all 148 feasible maintained language/platform pairs at
