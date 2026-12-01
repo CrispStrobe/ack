@@ -267,6 +267,9 @@
 	lcall .ld16
 	mov DPL,r6
 	mov DPH,r7
+#ifdef __I51_CODEWIN
+	lcall .cwchk		! the code window: read a copy (cwin.s)
+#endif
 	sjmp .loe
 
 .sil:
@@ -291,9 +294,18 @@
 
 .lof:
 	lcall .offset
+#ifdef __I51_CODEWIN
+	lcall .cwchk
+#endif
 	sjmp .loe
 .ldf:
 	lcall .offset
+#ifdef __I51_CODEWIN
+	mov a,DPH
+	jnb ACC7,1f
+	ljmp .cwld32		! 4 bytes from the code window
+1:
+#endif
 	sjmp .lde
 .stf:
 	lcall .offset

@@ -335,16 +335,18 @@ The main route. Split into small, separately reviewable steps.
   reducing a string writeln's EM-stack need from 72 to 57 bytes. The
   per-platform `.stkgap` is 16 on stc89/stc15w and 32 elsewhere; the two
   small parts use a one-byte Pascal buffer (`PC_BUFLEN`, `-B1`).
-  Its reported hello/compact-fixture spare stacks of 36/6 bytes used a
-  concurrent reduction of the interrupt reserve from 32 to 16 bytes.
-  The [integration review](PR91-INTEGRATION-REVIEW-2026-12-01.md) reproduces
-  caller-argument corruption under a real timer interrupt with that
-  reduced reserve. The integration restores the 32-byte reserve; its
-  controlled boot-object replacement passes all 40 interrupt controls.
-  Full combined Pascal capacity and package qualification with the corrected
-  layout remain required before promotion.
-  String constants and the source file name Pascal records share the same
-  256 bytes; broader program capacity remains explicitly bounded.
+  The earlier reported spare stacks of 36/6 bytes used a 16-byte
+  interrupt reserve. The [integration review](PR91-INTEGRATION-REVIEW-2026-12-01.md)
+  reproduces caller-argument corruption with that reduced reserve; this
+  branch retains 32 bytes and a link-time DATA+BSS limit of `0xb0`.
+  The pre-code-window combined suites pass with that layout, with their
+  explicit capacity exclusions retained in the source-bound receipts.
+  Since PR #96, M3.7's code window places eligible string constants and
+  other `rom` data in flash on these two parts. Its original branch reports
+  hello.p using 46 rather than 131 bytes of xdata. Those measurements and
+  capacity promotions require fresh qualification with this branch's
+  preserved interrupt reservation and portable output path; see
+  [the reconciliation record](WASM-CODE-MEMORY-RECONCILIATION-2026-12-01.md).
 - **M3.7 Constants in flash**: a library read path (`code_read8/16`,
   string helpers) for tables in code memory. DoD: lookup-table fixture at
   level 4.
@@ -355,6 +357,31 @@ The main route. Split into small, separately reviewable steps.
   byte and a word table this way and passes in every column (on the other
   targets the macros are plain array reads); its tables take 0 bytes of
   xdata on i51, 96 as plain `const` arrays.
+  Code window (2026-12-01; mach/i51/README, sections 2 and 9): on stc89
+  and stc15w EM `rom` data lives in code memory without any source
+  change. be -c puts a data object that is wholly `rom` and has only
+  numeric labels (C: string literals, floating constants, switch
+  tables; Pascal, Modula-2, BASIC also descriptors and case tables)
+  into .rom, which aslod stores in flash after the code; EM addresses
+  0x8000 + c name code byte c. A known address is read with MOVC; a
+  pointer that may lie in the window tests DPH bit 7 where the SFR
+  window test was (no larger in user code), and in the window .cwin
+  copies the bytes to the free xdata below the EM stack pointer for the
+  MOVX that follow; libraries (be -l) call .cwchk (3 bytes per load);
+  libem's readers (loi n, blm, lil, lof, ldf, csa/csb, lar/sar/aar,
+  rck, write) test the same bit. Checked stores into the window trap
+  EMEMFLT; objects named by a store or gto stay in xdata.
+  Not on stc12/stc15 (.rom must end below code address 0x7F80, which
+  a program over 32 KB would pass) nor mcs51 (external memory at
+  0x8000). Measured on stc89 over the sweep's tests (both passing, 33):
+  xdata (data + BSS) 2196 -> 1582 bytes (-28%), HEX 66021 -> 68826
+  (+4.2%: 59 bytes of .cwchk/.cwin, 16 of .rdb when write is linked,
+  and 3 bytes per load in the libraries), cycles -0.1% (no string copy at reset); hello.c 106
+  -> 70 bytes of xdata, hello.p 131 -> 46. bug-157-i80-varargs and
+  floats/constfold now fit both 256-byte parts. Every test of the plat
+  suite also passes on an emulator that stops on any MOVX write at
+  0x8000 or above, so no runtime writes `rom` data. stc12 is
+  unchanged (doc/I51-PARITY.md).
 - **M3.8 Parity sweep**: differential (level 4) over the shared C fixture set.
   Status 2026-11-30: `scripts/i51-sweep.py` builds every C test of the
   plat suite, the parity fixtures and the i51 tests with ACK and with SDCC

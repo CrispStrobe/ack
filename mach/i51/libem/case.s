@@ -5,8 +5,8 @@
 .sect .data
 .sect .bss
 .sect .text
-! Case jumps. Descriptors are in xdata; their jump targets are code
-! addresses.
+! Case jumps. Descriptors are in xdata, or in the code window; their
+! jump targets are code addresses.
 
 .define .csa, .csb
 
@@ -17,12 +17,20 @@
 	mov .t1,DPH
 	inc dptr
 	inc dptr
+#ifdef __I51_CODEWIN
+	lcall .ldp16		! lower bound -> R6:R7
+#else
 	lcall .ld16		! lower bound -> R6:R7
+#endif
 	mov a,r6
 	mov r2,a
 	mov a,r7
 	mov r3,a
+#ifdef __I51_CODEWIN
+	lcall .ldp16		! range -> R6:R7
+#else
 	lcall .ld16		! range -> R6:R7
+#endif
 	mov .t2,r6
 	mov .t3,r7
 	lcall .pop16		! index
@@ -58,7 +66,11 @@
 	mov a,DPH
 	addc a,r7
 	mov DPH,a
+#ifdef __I51_CODEWIN
+	lcall .ldp16	! may be in the code window
+#else
 	lcall .ld16
+#endif
 	mov a,r6
 	orl a,r7
 	jz .cdefault
@@ -67,7 +79,11 @@
 .cdefault:
 	mov DPL,.t0
 	mov DPH,.t1
+#ifdef __I51_CODEWIN
+	lcall .ldp16	! may be in the code window
+#else
 	lcall .ld16
+#endif
 	mov a,r6
 	orl a,r7
 	jnz .cjump
@@ -94,14 +110,22 @@
 	mov DPH,.t1
 	inc dptr
 	inc dptr
+#ifdef __I51_CODEWIN
+	lcall .ldp16		! count
+#else
 	lcall .ld16		! count
+#endif
 	mov .t2,r6
 	mov .t3,r7
 1:
 	mov a,.t2
 	orl a,.t3
 	jz .cdefault
+#ifdef __I51_CODEWIN
+	lcall .ldp16		! value
+#else
 	lcall .ld16		! value
+#endif
 	mov a,r6
 	xrl a,r2
 	mov r4,a
@@ -109,7 +133,11 @@
 	xrl a,r3
 	orl a,r4
 	jnz 2f
+#ifdef __I51_CODEWIN
+	lcall .ldp16		! target
+#else
 	lcall .ld16		! target
+#endif
 	mov a,r6
 	orl a,r7
 	jz .cdefault

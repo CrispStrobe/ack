@@ -23,7 +23,7 @@ try {
             instance.FS.writeFile('input.m', input);
         }],
     });
-    try { exitCode = module.callMain(['input.m']); }
+    try { exitCode = module.callMain([...(config.backendArguments || []), 'input.m']); }
     catch (error) {
         if (error?.name === 'ExitStatus' && Number.isInteger(error.status)) exitCode = error.status;
         else throw error;

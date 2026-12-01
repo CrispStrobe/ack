@@ -70,7 +70,9 @@ def split(lines):
         if s:
             sect = s.group(1)
         c = code(l)
-        if c and not LABEL.match(l) and not s:
+        if c.startswith("#"):
+            pass  # #ifdef/#else/#endif: both branches end alike (cwin.s)
+        elif c and not LABEL.match(l) and not s:
             last = c
         elif LABEL.match(l) and code(l[LABEL.match(l).end():]):
             last = code(l[LABEL.match(l).end():])
