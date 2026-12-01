@@ -21,10 +21,11 @@ AUXR = 0x8e
 T2H = 0xd6
 T2L = 0xd7
 
-.define .stacktop, .isrtop, .minstack, .nullv, .uart
+.define .stacktop, .isrtop, .minstack, .stkgap, .nullv, .uart
 .isrtop = 0x0700
 .stacktop = .isrtop - 96
 .minstack = 128		! checked at reset
+.stkgap = 32		! EM stack kept above the heap
 
 .sect .text
 .sect .rom
