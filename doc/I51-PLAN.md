@@ -460,6 +460,33 @@ The main route. Split into small, separately reviewable steps.
   .isave/.irestore; exit/read/write called directly instead of through
   .mon. Sweep: size 2.68x -> 2.21x SDCC's, cycles 1.34x -> 1.30x;
   every test smaller and none slower; the empty program 1954 bytes.
+  Size rounds (2026-11-30/12-01), measured on the same sweep:
+  1. libem pieces split at labels reached by LJMP/LCALL; .asp2/.asp4.
+     Size 2.21x -> 2.07x; the empty program 1787 bytes.
+  2. An SJMP from one libem piece into a non-adjacent one becomes an
+     LJMP instead of merging everything between (one SJMP linked 36
+     frame routines into every program). 2.07x -> 1.77x; empty 1409.
+  3. A smaller .start (one idata clear loop, one data/BSS pass) and
+     .trap; .asp6 and .aspa; 16-bit shifts by 4..7 and 12..15 inline;
+     bare procedures (no locals, no frame access: no .pro, RET);
+     frame addresses as a model item; SFR-window checks dropped for
+     pointers with a known bound below 0xFF80 (a data label or frame
+     address plus a byte, or a value ANDed with a constant).
+     1.77x -> 1.65x, cycles 1.30x -> 1.29x; empty 1258.
+  4. write/read/_exit in assembly (libem/mon.s) instead of
+     plat/em/libsys's EM versions; pool save and restore in helpers
+     (.prop, .poolld, .unwp); arguments used 3 times get a pool slot;
+     a peephole storing A straight into a pool slot, DPTR or .fra
+     where the code generator marks a register's last use. 1.65x ->
+     1.51x, cycles 1.29x -> 1.09x (intops -20%, table -30%: writes
+     were most of their overhead); empty 1079 bytes (SDCC: 733).
+  Every test is smaller after each round; cycles are equal or lower
+  for all but core/setjmp (+1.3% in round 4: it saves the whole pool,
+  now in a loop) and core/bss (a no-mem stop at reset, +256 clocks for
+  the idata clear). Not done: a cheaper form of the remaining window
+  checks (a call is 5 bytes smaller and 4 cycles slower; left inline),
+  and using DPL/DPH directly as an operand of a label or frame address
+  in arithmetic.
 - **M3.10 Floating point**: separate, after integer qualification. DoD: own
   fixtures; until then floats are documented as unsupported.
 

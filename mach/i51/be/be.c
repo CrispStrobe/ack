@@ -24,6 +24,7 @@
 #include <stdint.h>
 #include <stdlib.h>
 #include <string.h>
+#include <ctype.h>
 #include "em_pseu.h"
 #include "em_mnem.h"
 #include "em_spec.h"
@@ -172,6 +173,21 @@ static void dptr_arg(struct e_instr* p)
 static void call(const char* routine)
 {
 	emitf("\tlcall %s\n", routine);
+}
+
+/* SP += n (asp): one LCALL for 2, 4 and 6, the commonest argument sizes;
+ * A for other sizes below 256. */
+static void asp(arith n)
+{
+	if (n == 2 || n == 4 || n == 6)
+		emitf("\tlcall .asp%ld\n", (long)n);
+	else if (n > 0 && n < 256)
+		emitf("\tmov a,#%ld\n\tlcall .aspa\n", (long)n);
+	else
+	{
+		dptr_cst(n);
+		call(".asp");
+	}
 }
 
 /* An instruction whose operand is a size: routine for the common sizes,
@@ -803,7 +819,7 @@ static void mnem1(struct e_instr* p)
 		case op_cal: emitf("\tlcall _%s\n", p->em_pnam); break;
 		case op_cai: call(".cai"); break;
 		case op_ret: sized(p, "ret"); emitf("\tret\n"); break;
-		case op_asp: dptr_cst(n); call(".asp"); break;
+		case op_asp: asp(n); break;
 		case op_ass: count(p); call(".asp"); break;
 		case op_dup: sized(p, "dup"); break;
 		case op_dus: count(p); call(".dupn"); break;
@@ -1088,6 +1104,7 @@ struct proc {
 	int leaf, regarg;
 	arith leafn, leafa;
 	int light; /* no frame, register arguments (ra.h) */
+	int bare;  /* no frame: no locals and nothing reaches LB (ra.h) */
 };
 static struct proc* procs;
 static size_t nprocs;
@@ -1140,6 +1157,7 @@ static void analyse(void)
 			procs[nprocs].leafa = leafa;
 			procs[nprocs].regarg = 0;
 			procs[nprocs].light = 0;
+			procs[nprocs].bare = 0;
 			nprocs++;
 		}
 		else if ((p->em_type == EM_MNEM || p->em_type == EM_PSEU)
