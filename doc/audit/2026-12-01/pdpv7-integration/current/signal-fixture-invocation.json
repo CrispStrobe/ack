@@ -1,0 +1,46 @@
+{
+  "expectedV7ExitCode": 0,
+  "expectedV7StdoutHex": "5044502d3131207369676e616c206572726f72732070726573657276652074686520737461636b0a",
+  "fixtureSha256": "38b8e389b57cee11162695b71dfab6e2bbad8b6734063370a7e6ff7240611daa",
+  "harness": {
+    "qualify-signal.py": "12d5305d92cdb9f349d827657d448649410d2613ec9ffe8583607f601caa4934",
+    "target-contract.mjs": "1fc0dbbeb267f33f062164a429d4657e63afee8e001157ed2b1390b4f16593c3",
+    "target-node.mjs": "27b3fc2dfbe45554cda9e793f78e0fb7ac33f951f3e466a1e39bee87ef17bec8"
+  },
+  "manifestSha256": "1cc5230d58f25cdc5c83f6db5396b5b7fa94f0210be8dce6044f88286e93fefb",
+  "nativeAck": "/tmp/ack-reconcile-86a331505cf3-build/wasm/native/staging/bin/ack",
+  "nativeAckSha256": "624c6aac207de4eb3b0e9c1ceb3753f80fdf1347e461f717abcdc3c13594612f",
+  "node": "/opt/codex/runtimes/codex-primary-runtime/dependencies/node/bin/node",
+  "package": "/tmp/ack-reconcile-86a331505cf3-build/wasm/package",
+  "packageSource": {
+    "changedPaths": [],
+    "dirty": false,
+    "repository": "https://github.com/CrispStrobe/ack",
+    "revision": "35bbd33c26fc5123370a0db77d47266d4d37d9b1",
+    "sourceFileCount": 9090,
+    "sourceTreeSha256": "d70b481da37ce81291d1a7a0811e146bcb994e02d43f8cb6818fe24014d3cfce"
+  },
+  "schemaVersion": 1,
+  "scriptArgv": [
+    ".obj/pr97-check/signal-fixture/helper/qualify-signal.py",
+    "--repo",
+    "/workspace/scratch/86a331505cf3/ack",
+    "--package",
+    "/workspace/scratch/86a331505cf3/ack/.obj/wasm/package",
+    "--native-ack",
+    "/workspace/scratch/86a331505cf3/ack/.obj/wasm/native/staging/bin/ack",
+    "--output",
+    "/workspace/scratch/86a331505cf3/ack/.obj/pr97-check/signal-fixture"
+  ],
+  "source": {
+    "revision": "35bbd33c26fc5123370a0db77d47266d4d37d9b1",
+    "status": "",
+    "tree": "602c0ecb8c5d000026444091c8d60f24ba2db0bf"
+  },
+  "sourceFixture": "tests/wasm/pdpv7/signal-errors.c",
+  "startedAt": "2026-12-01T14:32:38.271105+00:00",
+  "targetExecution": {
+    "reason": "No qualified UNIX V7 OS runner or guest media is available in this workspace.",
+    "status": "not-run"
+  }
+}

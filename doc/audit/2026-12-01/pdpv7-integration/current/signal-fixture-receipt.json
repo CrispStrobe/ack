@@ -1,0 +1,398 @@
+{
+  "cases": [
+    {
+      "byteComparison": "passed",
+      "language": "c",
+      "native": {
+        "argv": [
+          "/tmp/ack-reconcile-86a331505cf3-build/wasm/native/staging/bin/ack",
+          "-mpdpv7",
+          "-O0",
+          "signal-errors.c",
+          "-o",
+          "program.out"
+        ],
+        "artifact": {
+          "bytes": 4328,
+          "path": "native/O0/program.out",
+          "sha256": "39ce330dfeba34afc80bbc41978dd56d3b7ed5843d10136ab60604e5946f8d92"
+        },
+        "completedAt": "2026-12-01T14:32:38.304298+00:00",
+        "cwd": "/tmp/ack-reconcile-86a331505cf3-build/pr97-check/signal-fixture/native/O0",
+        "elapsedSeconds": 0.032,
+        "environmentOverrides": {
+          "ACKDIR": "/tmp/ack-reconcile-86a331505cf3-build/wasm/native/staging"
+        },
+        "exitCode": 0,
+        "startedAt": "2026-12-01T14:32:38.271921+00:00",
+        "stderrBytes": 0,
+        "stderrFile": "/tmp/ack-reconcile-86a331505cf3-build/pr97-check/signal-fixture/native/O0/compile.stderr",
+        "stderrSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "stdoutBytes": 0,
+        "stdoutFile": "/tmp/ack-reconcile-86a331505cf3-build/pr97-check/signal-fixture/native/O0/compile.stdout",
+        "stdoutSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "timedOut": false,
+        "timeoutSeconds": 60
+      },
+      "node": {
+        "artifactBase64": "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",
+        "diagnostics": "",
+        "elapsedMs": 2162.175634,
+        "filename": "program.out",
+        "id": "signal-errors",
+        "language": "c",
+        "optimize": 0,
+        "stages": [
+          {
+            "args": [
+              "cpp",
+              "-D__unix",
+              "-D__pdp",
+              "-D__pdpv7",
+              "-D__ACK",
+              "-I/ack/share/ack/pdpv7/include",
+              "-I/ack/share/ack/include/ansi",
+              "-Dpdp",
+              "-DEM_WSIZE=2",
+              "-DEM_PSIZE=2",
+              "-DEM_SSIZE=2",
+              "-DEM_LSIZE=4",
+              "-DEM_FSIZE=4",
+              "-DEM_DSIZE=8",
+              "-D_EM_WSIZE=2",
+              "-D_EM_PSIZE=2",
+              "-D_EM_SSIZE=2",
+              "-D_EM_LSIZE=4",
+              "-D_EM_FSIZE=4",
+              "-D_EM_DSIZE=8",
+              "signal-errors.c"
+            ],
+            "durationMs": 17.036241000000246,
+            "exitCode": 0,
+            "program": "/ack/lib/ack/cpp.ansi"
+          },
+          {
+            "args": [
+              "cem",
+              "-Vw2.2i2.2p2.2f4.2s2.2l4.2d8.2x8.2",
+              "-Vm56",
+              "-L",
+              "/tmp/ack.ack-77775a54.i",
+              "/tmp/ack.ack-648fc650.k"
+            ],
+            "durationMs": 9.679741999999806,
+            "exitCode": 0,
+            "program": "/ack/lib/ack/em_cemcom.ansi"
+          },
+          {
+            "args": [
+              "opt",
+              "/tmp/ack.ack-648fc650.k"
+            ],
+            "durationMs": 13.289459999999963,
+            "exitCode": 0,
+            "program": "/ack/lib/ack/em_opt"
+          },
+          {
+            "args": [
+              "be",
+              "/tmp/ack.ack-d41cafe.m"
+            ],
+            "durationMs": 7.655059000000165,
+            "exitCode": 0,
+            "program": "/ack/lib/ack/pdpv7/cg"
+          },
+          {
+            "args": [
+              "asopt"
+            ],
+            "durationMs": 5.043130000000019,
+            "exitCode": 0,
+            "program": "/ack/lib/ack/pdpv7/top"
+          },
+          {
+            "args": [
+              "as",
+              "-",
+              "-o",
+              "signal-errors.o",
+              "/tmp/ack.ack-30aa16d2.so"
+            ],
+            "durationMs": 9.586415000000216,
+            "exitCode": 0,
+            "program": "/ack/lib/ack/pdpv7/as"
+          },
+          {
+            "args": [
+              "led",
+              "-a0:2",
+              "-a1:2",
+              "-a2:2",
+              "-a3:2",
+              "/ack/share/ack/pdpv7/boot.o",
+              "/ack/share/ack/pdpv7/c-ansi.o",
+              "-o",
+              "/tmp/ack.ack-55c148a9.out",
+              "signal-errors.o",
+              "/ack/share/ack/pdpv7/libc.a",
+              "/ack/share/ack/pdpv7/libem.a",
+              "/ack/share/ack/pdpv7/libsys.a",
+              "/ack/share/ack/pdpv7/libend.a"
+            ],
+            "durationMs": 10.237964000000375,
+            "exitCode": 0,
+            "program": "/ack/lib/ack/em_led"
+          },
+          {
+            "args": [
+              "cv",
+              "/tmp/ack.ack-55c148a9.out",
+              "program.out"
+            ],
+            "durationMs": 5.947548000000097,
+            "exitCode": 0,
+            "program": "/ack/lib/ack/pdpv7/cv"
+          }
+        ],
+        "status": "passed",
+        "target": "pdpv7"
+      },
+      "nodeArtifact": {
+        "bytes": 4328,
+        "path": "node/O0/program.out",
+        "sha256": "39ce330dfeba34afc80bbc41978dd56d3b7ed5843d10136ab60604e5946f8d92"
+      },
+      "optimize": 0,
+      "target": "pdpv7",
+      "targetExecution": {
+        "reason": "No qualified UNIX V7 OS runner or guest media is available in this workspace.",
+        "status": "not-run"
+      }
+    },
+    {
+      "byteComparison": "passed",
+      "language": "c",
+      "native": {
+        "argv": [
+          "/tmp/ack-reconcile-86a331505cf3-build/wasm/native/staging/bin/ack",
+          "-mpdpv7",
+          "-O1",
+          "signal-errors.c",
+          "-o",
+          "program.out"
+        ],
+        "artifact": {
+          "bytes": 4328,
+          "path": "native/O1/program.out",
+          "sha256": "39ce330dfeba34afc80bbc41978dd56d3b7ed5843d10136ab60604e5946f8d92"
+        },
+        "completedAt": "2026-12-01T14:32:38.337054+00:00",
+        "cwd": "/tmp/ack-reconcile-86a331505cf3-build/pr97-check/signal-fixture/native/O1",
+        "elapsedSeconds": 0.032,
+        "environmentOverrides": {
+          "ACKDIR": "/tmp/ack-reconcile-86a331505cf3-build/wasm/native/staging"
+        },
+        "exitCode": 0,
+        "startedAt": "2026-12-01T14:32:38.304923+00:00",
+        "stderrBytes": 0,
+        "stderrFile": "/tmp/ack-reconcile-86a331505cf3-build/pr97-check/signal-fixture/native/O1/compile.stderr",
+        "stderrSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "stdoutBytes": 0,
+        "stdoutFile": "/tmp/ack-reconcile-86a331505cf3-build/pr97-check/signal-fixture/native/O1/compile.stdout",
+        "stdoutSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "timedOut": false,
+        "timeoutSeconds": 60
+      },
+      "node": {
+        "artifactBase64": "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",
+        "diagnostics": "",
+        "elapsedMs": 1735.3024019999998,
+        "filename": "program.out",
+        "id": "signal-errors",
+        "language": "c",
+        "optimize": 1,
+        "stages": [
+          {
+            "args": [
+              "cpp",
+              "-D__unix",
+              "-D__pdp",
+              "-D__pdpv7",
+              "-D__ACK",
+              "-I/ack/share/ack/pdpv7/include",
+              "-I/ack/share/ack/include/ansi",
+              "-Dpdp",
+              "-DEM_WSIZE=2",
+              "-DEM_PSIZE=2",
+              "-DEM_SSIZE=2",
+              "-DEM_LSIZE=4",
+              "-DEM_FSIZE=4",
+              "-DEM_DSIZE=8",
+              "-D_EM_WSIZE=2",
+              "-D_EM_PSIZE=2",
+              "-D_EM_SSIZE=2",
+              "-D_EM_LSIZE=4",
+              "-D_EM_FSIZE=4",
+              "-D_EM_DSIZE=8",
+              "signal-errors.c"
+            ],
+            "durationMs": 11.210225999999693,
+            "exitCode": 0,
+            "program": "/ack/lib/ack/cpp.ansi"
+          },
+          {
+            "args": [
+              "cem",
+              "-Vw2.2i2.2p2.2f4.2s2.2l4.2d8.2x8.2",
+              "-Vm56",
+              "-L",
+              "/tmp/ack.ack-709a1f04.i",
+              "/tmp/ack.ack-3d5a7693.k"
+            ],
+            "durationMs": 9.887708000000202,
+            "exitCode": 0,
+            "program": "/ack/lib/ack/em_cemcom.ansi"
+          },
+          {
+            "args": [
+              "opt",
+              "/tmp/ack.ack-3d5a7693.k"
+            ],
+            "durationMs": 10.400142999999844,
+            "exitCode": 0,
+            "program": "/ack/lib/ack/em_opt"
+          },
+          {
+            "args": [
+              "be",
+              "/tmp/ack.ack-7da89c0a.m"
+            ],
+            "durationMs": 7.335327999999663,
+            "exitCode": 0,
+            "program": "/ack/lib/ack/pdpv7/cg"
+          },
+          {
+            "args": [
+              "asopt"
+            ],
+            "durationMs": 4.665653999999449,
+            "exitCode": 0,
+            "program": "/ack/lib/ack/pdpv7/top"
+          },
+          {
+            "args": [
+              "as",
+              "-",
+              "-o",
+              "signal-errors.o",
+              "/tmp/ack.ack-45a977b0.so"
+            ],
+            "durationMs": 10.206578000000263,
+            "exitCode": 0,
+            "program": "/ack/lib/ack/pdpv7/as"
+          },
+          {
+            "args": [
+              "led",
+              "-a0:2",
+              "-a1:2",
+              "-a2:2",
+              "-a3:2",
+              "/ack/share/ack/pdpv7/boot.o",
+              "/ack/share/ack/pdpv7/c-ansi.o",
+              "-o",
+              "/tmp/ack.ack-1350399c.out",
+              "signal-errors.o",
+              "/ack/share/ack/pdpv7/libc.a",
+              "/ack/share/ack/pdpv7/libem.a",
+              "/ack/share/ack/pdpv7/libsys.a",
+              "/ack/share/ack/pdpv7/libend.a"
+            ],
+            "durationMs": 7.002477999999428,
+            "exitCode": 0,
+            "program": "/ack/lib/ack/em_led"
+          },
+          {
+            "args": [
+              "cv",
+              "/tmp/ack.ack-1350399c.out",
+              "program.out"
+            ],
+            "durationMs": 4.863875999999436,
+            "exitCode": 0,
+            "program": "/ack/lib/ack/pdpv7/cv"
+          }
+        ],
+        "status": "passed",
+        "target": "pdpv7"
+      },
+      "nodeArtifact": {
+        "bytes": 4328,
+        "path": "node/O1/program.out",
+        "sha256": "39ce330dfeba34afc80bbc41978dd56d3b7ed5843d10136ab60604e5946f8d92"
+      },
+      "optimize": 1,
+      "target": "pdpv7",
+      "targetExecution": {
+        "reason": "No qualified UNIX V7 OS runner or guest media is available in this workspace.",
+        "status": "not-run"
+      }
+    }
+  ],
+  "completedAt": "2026-12-01T14:32:42.996169+00:00",
+  "nodeCommand": {
+    "argv": [
+      "/opt/codex/runtimes/codex-primary-runtime/dependencies/node/bin/node",
+      "/tmp/ack-reconcile-86a331505cf3-build/pr97-check/signal-fixture/helper/target-node.mjs",
+      "/tmp/ack-reconcile-86a331505cf3-build/wasm/package",
+      "/tmp/ack-reconcile-86a331505cf3-build/pr97-check/signal-fixture/cases.json",
+      "/tmp/ack-reconcile-86a331505cf3-build/pr97-check/signal-fixture/node/raw.json"
+    ],
+    "completedAt": "2026-12-01T14:32:42.515203+00:00",
+    "cwd": "/workspace/scratch/86a331505cf3/ack",
+    "elapsedSeconds": 4.178,
+    "exitCode": 0,
+    "startedAt": "2026-12-01T14:32:38.337503+00:00",
+    "stderrBytes": 0,
+    "stderrFile": "/tmp/ack-reconcile-86a331505cf3-build/pr97-check/signal-fixture/node/compile.stderr",
+    "stderrSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "stdoutBytes": 66,
+    "stdoutFile": "/tmp/ack-reconcile-86a331505cf3-build/pr97-check/signal-fixture/node/compile.stdout",
+    "stdoutSha256": "0ee003c6c41c76909d12fc82b06f04761c6490c4a3723f0c72a571a7dc1a62ce",
+    "timedOut": false,
+    "timeoutSeconds": 180
+  },
+  "nodeEngine": {
+    "arch": "x64",
+    "name": "node",
+    "platform": "linux",
+    "version": "v24.22.3"
+  },
+  "packageUnchanged": true,
+  "schemaVersion": 1,
+  "scope": "Actual native/Node compilation and artifact byte identity at O0/O1; no V7 target execution.",
+  "source": {
+    "revision": "35bbd33c26fc5123370a0db77d47266d4d37d9b1",
+    "status": "",
+    "tree": "602c0ecb8c5d000026444091c8d60f24ba2db0bf"
+  },
+  "sourceAfter": {
+    "revision": "35bbd33c26fc5123370a0db77d47266d4d37d9b1",
+    "status": "",
+    "tree": "602c0ecb8c5d000026444091c8d60f24ba2db0bf"
+  },
+  "sourceUnchanged": true,
+  "stagingUnchanged": true,
+  "status": "passed",
+  "summary": {
+    "artifactsNotExecuted": 4,
+    "byteComparisonsPassed": 2,
+    "nativeCompilationsPassed": 2,
+    "nodeCompilationsPassed": 2,
+    "targetExecutions": 0
+  },
+  "targetExecution": {
+    "reason": "No qualified UNIX V7 OS runner or guest media is available in this workspace.",
+    "status": "not-run"
+  }
+}

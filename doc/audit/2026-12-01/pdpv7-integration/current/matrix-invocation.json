@@ -1,0 +1,29 @@
+{
+  "schemaVersion": 1,
+  "recordedAt": "2026-12-01T14:52:51.088038+00:00",
+  "source": "35bbd33c26fc5123370a0db77d47266d4d37d9b1",
+  "cwd": "/workspace/scratch/86a331505cf3/ack",
+  "command": ". /workspace/scratch/5e29bb882a7d/deps/env.sh\npython3 scripts/test-wasm-targets.py --package .obj/wasm/package --native-ack .obj/wasm/native/staging/bin/ack --emu .obj/wasm/native/plat/cpm/emu/+emu/emu --targets pdpv7 --output .obj/wasm/pr97-targets > .obj/pr97-targets.log 2>&1",
+  "exitCode": 0,
+  "unifiedExecSessionId": 4229,
+  "receipt": ".obj/wasm/pr97-targets/qualification.json",
+  "summary": {
+    "native": {
+      "cells": 24,
+      "compiled": 24,
+      "nativeByteMatches": 0,
+      "executionsPassed": 0,
+      "executionsFailed": 0,
+      "executionsNotRun": 24
+    },
+    "node": {
+      "cells": 24,
+      "compiled": 24,
+      "nativeByteMatches": 24,
+      "executionsPassed": 0,
+      "executionsFailed": 0,
+      "executionsNotRun": 24
+    }
+  },
+  "limitation": "No V7 execution: all 24 matrix cells per host are explicitly not run."
+}

@@ -1,0 +1,20 @@
+{
+  "base": "338200d429b1778e0215836b32de5890b38a3362",
+  "head": "35bbd33c26fc5123370a0db77d47266d4d37d9b1",
+  "tree": "602c0ecb8c5d000026444091c8d60f24ba2db0bf",
+  "changes": [
+    {
+      "path": "plat/pdpv7/libsys/signal.s",
+      "before": "0a46e0559b616a2a2b8c00a5d1bbf4952f275db7",
+      "after": "d3d5f93b267f7d0e32f7156cf156f36691f4693b",
+      "mergedMain": "d3d5f93b267f7d0e32f7156cf156f36691f4693b"
+    },
+    {
+      "path": "tests/wasm/pdpv7/signal-errors.c",
+      "before": null,
+      "after": "7e89cc931dd464ff094ce1adf1e322c732a181b0",
+      "mergedMain": "7e89cc931dd464ff094ce1adf1e322c732a181b0"
+    }
+  ],
+  "scope": "Incoming PR97 paths adopted byte-for-byte; all other source leaves unchanged."
+}

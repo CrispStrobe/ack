@@ -1,0 +1,9 @@
+{
+  "main": "919090f403c49f2df89ef40c3eafe16fbccf7ced",
+  "mainTree": "88f8f768ff4bf146650464e559a716d22e939d82",
+  "candidate": "35bbd33c26fc5123370a0db77d47266d4d37d9b1",
+  "candidateTree": "602c0ecb8c5d000026444091c8d60f24ba2db0bf",
+  "prospectiveMergeTree": "602c0ecb8c5d000026444091c8d60f24ba2db0bf",
+  "matchesQualifiedPackageTree": true,
+  "note": "PR68 merged externally at14:30:41UTC; currentPR93base ismain. This is a source-tree check, not aCIqualification."
+}

@@ -1,0 +1,266 @@
+{
+  "startedAt": "2026-12-01T14:35:06.293701+00:00",
+  "scope": "Content identity against qualified 338200d4; no relabeling of prior executions.",
+  "helperSha256": "5394c85e3a7039f2b48363f3eaff60b2ae84584897e56d46ffa4e79aaee31e85",
+  "checks": [
+    {
+      "name": "Old source identity",
+      "passed": true
+    },
+    {
+      "name": "New source identity",
+      "passed": true
+    },
+    {
+      "name": "Source is clean",
+      "passed": true
+    },
+    {
+      "name": "Only the two PR97 paths changed",
+      "passed": true
+    },
+    {
+      "name": "Recomputed current source inventory",
+      "passed": true
+    },
+    {
+      "name": "Old ZIP members unique",
+      "passed": true
+    },
+    {
+      "name": "New ZIP matches directory exactly",
+      "passed": true
+    },
+    {
+      "name": "Old archived manifest matches ZIP",
+      "passed": true
+    },
+    {
+      "name": "old complete manifest inventory",
+      "passed": true
+    },
+    {
+      "name": "old archive and manifest receipt hashes",
+      "passed": true
+    },
+    {
+      "name": "new complete manifest inventory",
+      "passed": true
+    },
+    {
+      "name": "new archive and manifest receipt hashes",
+      "passed": true
+    },
+    {
+      "name": "Package file set unchanged",
+      "passed": true
+    },
+    {
+      "name": "Only filesystem and manifest package files differ",
+      "passed": true
+    },
+    {
+      "name": "Every compiler/stage/runner module is byte-identical",
+      "passed": true
+    },
+    {
+      "name": "Capabilities and build contracts unchanged",
+      "passed": true
+    },
+    {
+      "name": "old embedded inventory",
+      "passed": true
+    },
+    {
+      "name": "new embedded inventory",
+      "passed": true
+    },
+    {
+      "name": "Exactly PDPV7 libsys changes among 542 payloads",
+      "passed": false
+    }
+  ],
+  "source": {
+    "old": {
+      "changedPaths": [],
+      "dirty": false,
+      "repository": "https://github.com/CrispStrobe/ack",
+      "revision": "338200d429b1778e0215836b32de5890b38a3362",
+      "sourceFileCount": 9089,
+      "sourceTreeSha256": "c6af216728080ce8df4aec2812aa728625cb7a484f678e6e1268309397702f41"
+    },
+    "new": {
+      "changedPaths": [],
+      "dirty": false,
+      "repository": "https://github.com/CrispStrobe/ack",
+      "revision": "35bbd33c26fc5123370a0db77d47266d4d37d9b1",
+      "sourceFileCount": 9090,
+      "sourceTreeSha256": "d70b481da37ce81291d1a7a0811e146bcb994e02d43f8cb6818fe24014d3cfce"
+    },
+    "oldTree": "8476d08cf3eb6eaea2f23766566b653094312d72",
+    "newTree": "602c0ecb8c5d000026444091c8d60f24ba2db0bf",
+    "changedPaths": [
+      "M\tplat/pdpv7/libsys/signal.s",
+      "A\ttests/wasm/pdpv7/signal-errors.c"
+    ]
+  },
+  "package": {
+    "identities": {
+      "old": {
+        "zipBytes": 11468065,
+        "zipSha256": "7257df1720ba02e4705d1e9d5339006d6f7465f5968086b38f7d0bdc1305aaf9",
+        "manifestSha256": "06925052e9499351fbcde8fdc47ca91a314409c4c0e54c3423c2bb2bb826547c",
+        "buildReceiptSha256": "89513270d910f40c97fa32cce26c818a89a0bc91877afbe3ad291be826aa5d73"
+      },
+      "new": {
+        "zipBytes": 11468483,
+        "zipSha256": "95a8bf0c2d46c4c1ed98ad16505d561a9063a141f5fb184b14025a68f3151fe5",
+        "manifestSha256": "1cc5230d58f25cdc5c83f6db5396b5b7fa94f0210be8dce6044f88286e93fefb",
+        "buildReceiptSha256": "1fc5922e2b970059e39b7c362b3d749b8d89aa5d54f2afdac19c116fc6db0cc1"
+      }
+    },
+    "files": 146,
+    "identicalFiles": 144,
+    "changedFiles": [
+      "filesystem.json",
+      "manifest.json"
+    ],
+    "identicalModuleFiles": [
+      "ack-driver.mjs",
+      "ack-driver.wasm",
+      "ack-i51.mjs",
+      "ack.mjs",
+      "cpm-runtime.mjs",
+      "cpm-worker.mjs",
+      "cpm.mjs",
+      "cpmemu.mjs",
+      "cpmemu.wasm",
+      "editor.mjs",
+      "i51-worker.mjs",
+      "offline.mjs",
+      "runtime.mjs",
+      "stage-a68s24.mjs",
+      "stage-a68s24.wasm",
+      "stage-a68s44.mjs",
+      "stage-a68s44.wasm",
+      "stage-as.mjs",
+      "stage-as.wasm",
+      "stage-aslod.mjs",
+      "stage-aslod.wasm",
+      "stage-basic.mjs",
+      "stage-basic.wasm",
+      "stage-bin-aelflod.mjs",
+      "stage-bin-aelflod.wasm",
+      "stage-cem.mjs",
+      "stage-cem.wasm",
+      "stage-cpp.mjs",
+      "stage-cpp.wasm",
+      "stage-em-int.mjs",
+      "stage-em-int.wasm",
+      "stage-emvm-host.mjs",
+      "stage-emvm-host.wasm",
+      "stage-f2c.mjs",
+      "stage-f2c.wasm",
+      "stage-led.mjs",
+      "stage-led.wasm",
+      "stage-lib-ack-cvmach.mjs",
+      "stage-lib-ack-cvmach.wasm",
+      "stage-lib-ack-em_ass.mjs",
+      "stage-lib-ack-em_ass.wasm",
+      "stage-lib-ack-linux386-as.mjs",
+      "stage-lib-ack-linux386-as.wasm",
+      "stage-lib-ack-linux386-ncg.mjs",
+      "stage-lib-ack-linux386-ncg.wasm",
+      "stage-lib-ack-linux68k-as.mjs",
+      "stage-lib-ack-linux68k-as.wasm",
+      "stage-lib-ack-linux68k-ncg.mjs",
+      "stage-lib-ack-linux68k-ncg.wasm",
+      "stage-lib-ack-linuxmips-as.mjs",
+      "stage-lib-ack-linuxmips-as.wasm",
+      "stage-lib-ack-linuxmips-mcg.mjs",
+      "stage-lib-ack-linuxmips-mcg.wasm",
+      "stage-lib-ack-linuxmips-top.mjs",
+      "stage-lib-ack-linuxmips-top.wasm",
+      "stage-lib-ack-linuxppc-as.mjs",
+      "stage-lib-ack-linuxppc-as.wasm",
+      "stage-lib-ack-linuxppc-ncg.mjs",
+      "stage-lib-ack-linuxppc-ncg.wasm",
+      "stage-lib-ack-linuxppc-top.mjs",
+      "stage-lib-ack-linuxppc-top.wasm",
+      "stage-lib-ack-mcs51-as.mjs",
+      "stage-lib-ack-mcs51-as.wasm",
+      "stage-lib-ack-mcs51-be.mjs",
+      "stage-lib-ack-mcs51-be.wasm",
+      "stage-lib-ack-minix68k-as.mjs",
+      "stage-lib-ack-minix68k-as.wasm",
+      "stage-lib-ack-minix68k-cv.mjs",
+      "stage-lib-ack-minix68k-cv.wasm",
+      "stage-lib-ack-minix68k-ncg.mjs",
+      "stage-lib-ack-minix68k-ncg.wasm",
+      "stage-lib-ack-msdos386-as.mjs",
+      "stage-lib-ack-msdos386-as.wasm",
+      "stage-lib-ack-msdos386-ncg.mjs",
+      "stage-lib-ack-msdos386-ncg.wasm",
+      "stage-lib-ack-msdos86-as.mjs",
+      "stage-lib-ack-msdos86-as.wasm",
+      "stage-lib-ack-msdos86-ncg.mjs",
+      "stage-lib-ack-msdos86-ncg.wasm",
+      "stage-lib-ack-osx386-as.mjs",
+      "stage-lib-ack-osx386-as.wasm",
+      "stage-lib-ack-osx386-ncg.mjs",
+      "stage-lib-ack-osx386-ncg.wasm",
+      "stage-lib-ack-osxppc-as.mjs",
+      "stage-lib-ack-osxppc-as.wasm",
+      "stage-lib-ack-osxppc-ncg.mjs",
+      "stage-lib-ack-osxppc-ncg.wasm",
+      "stage-lib-ack-osxppc-top.mjs",
+      "stage-lib-ack-osxppc-top.wasm",
+      "stage-lib-ack-pc86-as.mjs",
+      "stage-lib-ack-pc86-as.wasm",
+      "stage-lib-ack-pc86-ncg.mjs",
+      "stage-lib-ack-pc86-ncg.wasm",
+      "stage-lib-ack-pdpv7-as.mjs",
+      "stage-lib-ack-pdpv7-as.wasm",
+      "stage-lib-ack-pdpv7-cg.mjs",
+      "stage-lib-ack-pdpv7-cg.wasm",
+      "stage-lib-ack-pdpv7-cv.mjs",
+      "stage-lib-ack-pdpv7-cv.wasm",
+      "stage-lib-ack-pdpv7-top.mjs",
+      "stage-lib-ack-pdpv7-top.wasm",
+      "stage-lib-ack-rpi-as.mjs",
+      "stage-lib-ack-rpi-as.wasm",
+      "stage-lib-ack-rpi-ncg.mjs",
+      "stage-lib-ack-rpi-ncg.wasm",
+      "stage-lib-ack-stc12-as.mjs",
+      "stage-lib-ack-stc12-as.wasm",
+      "stage-lib-ack-stc15-as.mjs",
+      "stage-lib-ack-stc15-as.wasm",
+      "stage-lib-ack-stc15w-as.mjs",
+      "stage-lib-ack-stc15w-as.wasm",
+      "stage-lib-ack-stc89-as.mjs",
+      "stage-lib-ack-stc89-as.wasm",
+      "stage-lib-ack-z80bench-as.mjs",
+      "stage-lib-ack-z80bench-as.wasm",
+      "stage-lib-ack-z80bench-ncg.mjs",
+      "stage-lib-ack-z80bench-ncg.wasm",
+      "stage-lib-ack-z80bench-top.mjs",
+      "stage-lib-ack-z80bench-top.wasm",
+      "stage-m2.mjs",
+      "stage-m2.wasm",
+      "stage-ncg.mjs",
+      "stage-ncg.wasm",
+      "stage-occam.mjs",
+      "stage-occam.wasm",
+      "stage-opt.mjs",
+      "stage-opt.wasm",
+      "stage-pc.mjs",
+      "stage-pc.wasm",
+      "stage-top.mjs",
+      "stage-top.wasm",
+      "worker.mjs"
+    ]
+  },
+  "passed": false,
+  "error": "Exactly PDPV7 libsys changes among 542 payloads",
+  "finishedAt": "2026-12-01T14:35:07.665279+00:00"
+}
