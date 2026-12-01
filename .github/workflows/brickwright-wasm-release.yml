@@ -1,0 +1,101 @@
+name: Brickwright ACK Wasm package
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - '.github/workflows/brickwright-wasm-release.yml'
+      - 'tests/wasm/brickwright-package.mjs'
+    tags: ['brickwright-wasm-*']
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: brickwright-wasm-${{ github.sha }}
+  cancel-in-progress: false
+
+jobs:
+  package:
+    if: github.ref == 'refs/heads/main' || startsWith(github.ref, 'refs/tags/brickwright-wasm-')
+    runs-on: ubuntu-24.04
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - name: Check release source
+        run: |
+          git merge-base --is-ancestor HEAD origin/main
+          if [[ "$GITHUB_REF_TYPE" == tag && "$GITHUB_REF_NAME" != "brickwright-wasm-$(git rev-parse HEAD)" ]]; then
+            echo 'The Wasm release tag must include the complete ACK source revision.' >&2
+            exit 1
+          fi
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4.4.0
+        with:
+          node-version: '22.16.0'
+      - name: Install build dependencies
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends build-essential ninja-build bison flex lua5.3 libconfig-dev pkg-config
+          python3 -m pip install --target .obj/python-deps libconf==2.0.1
+      - name: Install pinned Emscripten
+        run: |
+          git clone https://github.com/emscripten-core/emsdk.git .obj/emsdk
+          git -C .obj/emsdk checkout --detach 7e1b0f258bba6269d03a505fb448f9eb91aa31ab
+          .obj/emsdk/emsdk install 4.0.23
+          .obj/emsdk/emsdk activate 4.0.23
+      - name: Build and verify the archive
+        env:
+          PYTHONPATH: ${{ github.workspace }}/.obj/python-deps
+        run: |
+          source .obj/emsdk/emsdk_env.sh
+          python3 scripts/build-wasm.py
+          python3 -m zipfile -e .obj/wasm/ack-wasm.zip .obj/wasm/brickwright-extracted
+          node tests/wasm/brickwright-package.mjs .obj/wasm/brickwright-extracted "$(git rev-parse HEAD)"
+          cp .obj/wasm/brickwright-extracted/manifest.json .obj/wasm/manifest.json
+          cd .obj/wasm
+          sha256sum ack-wasm.zip manifest.json build-receipt.json > SHA256SUMS
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: brickwright-ack-wasm
+          path: |
+            .obj/wasm/ack-wasm.zip
+            .obj/wasm/manifest.json
+            .obj/wasm/build-receipt.json
+            .obj/wasm/SHA256SUMS
+          if-no-files-found: error
+
+  publish:
+    needs: package
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@634f93cb2916e3fdff6788551b99b062d0335ce0 # v5
+        with:
+          name: brickwright-ack-wasm
+          path: package
+      - name: Publish the source-addressed release
+        working-directory: package
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+        run: |
+          sha256sum --strict --check SHA256SUMS
+          revision=$(jq -er '.source.revision | select(test("^[a-f0-9]{40}$"))' manifest.json)
+          tag="brickwright-wasm-$revision"
+          if gh release view "$tag" > /dev/null 2>&1; then
+            gh release download "$tag" --pattern ack-wasm.zip --pattern manifest.json \
+              --pattern build-receipt.json --pattern SHA256SUMS --dir published
+            (cd published && sha256sum --strict --check SHA256SUMS)
+            test "$(jq -er .source.revision published/manifest.json)" == "$revision"
+            exit 0
+          fi
+          gh release create "$tag" --target "$revision" --prerelease \
+            --title "ACK Wasm $revision" \
+            --notes "Source revision $revision. This archive passed the offline Brickwright CP/M test." \
+            ack-wasm.zip manifest.json build-receipt.json SHA256SUMS
