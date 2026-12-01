@@ -1,0 +1,18 @@
+{
+  "schemaVersion": 1,
+  "scope": "Retained failed full repeatability comparison at clean f67c4b5b plus separate later recipe probes; preserve each original source identity. Neither repeat nor broad -P removal is qualified.",
+  "files": [
+    {
+      "path": ".obj/qualification/failed-f67-repeat.tar.gz",
+      "bytes": 3160754,
+      "sha256": "caef1ec125be7e9267af8458912ab28df561d9a6331c3535c6d1a250cbde6b95",
+      "gitBlobSha1": "3fcd5a9ee7d1b977b37aecfe75a88add8b009cdc"
+    },
+    {
+      "path": ".obj/qualification/em-library-repro-audit/after/ack-wasm.zip",
+      "bytes": 11451325,
+      "sha256": "64a5fb638c026ec78edf3d574f2fb5288cf4e69d88158acade5633ed180bc74f",
+      "gitBlobSha1": "f80a112501aaefd2ac2d425956b69f467bd89ba8"
+    }
+  ]
+}
