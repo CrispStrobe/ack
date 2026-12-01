@@ -574,6 +574,17 @@ DOS/CP-M matrix in BRICKWRIGHT-PLAN.
   `cpp`, `cem`, `opt`, `ncg`, `as`, `led`) with an in-memory filesystem,
   `i51` and `z80bench` only. DoD: browser compile of a fixture produces the
   same HEX hash as the native build; module sizes recorded.
+  **Done** ([WASM-I51.md](WASM-I51.md)): the CP/M Wasm design extended to
+  stc12, stc15, stc15w, stc89, mcs51 and z80bench, with C, Pascal, Modula-2
+  and BASIC (the real driver runs as a module and starts each stage through
+  `sys_system()`; one module per stage, runtime files as per-platform
+  bundles). `compile({language, source, platform, defines})` returns the
+  stc-compiler result shape. 43 of 54 fixture compilations in Node and 6 of
+  6 in headless Chromium give images identical to native; the other 11 are
+  rejected by both (too large for the part). About 3.0 MB gzip for the
+  whole package, about 1.0 MB for one platform's first compile. z80bench
+  Pascal needed `-B1024`, its image had depended on the host's
+  `sizeof(struct file)`.
 
 ### M6 — Service and editor integration
 
