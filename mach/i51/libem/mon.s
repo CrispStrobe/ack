@@ -10,6 +10,7 @@
 ! provides .putc (A), .getc (-> A) and .exit (A = status).
 
 .define .mon, .mexit, .mwrite, .mread
+.define _write, _read, __exit
 
 .mon:
 	lcall .pop16
@@ -156,3 +157,102 @@
 	mov r6,#0		! .ok, inline: it lives with .mon
 	mov r7,#0
 	ljmp .push16
+
+! The system calls write, read and _exit themselves, for every i51
+! platform's libsys (which leaves out plat/em/libsys's EM versions of
+! them: those copy the arguments again and call .mwrite and friends).
+! EM calling convention: the arguments on the EM stack, the first on
+! top; a result in .fra. Every fd is the console, as in .mwrite.
+
+! write(fd, buf, n) -> n
+_write:
+	mov DPL,.spl
+	mov DPH,.sph
+	inc dptr
+	inc dptr		! past fd
+	movx a,@dptr
+	mov r2,a		! buf
+	inc dptr
+	movx a,@dptr
+	mov r3,a
+	inc dptr
+	movx a,@dptr
+	mov r4,a		! n, also the result
+	mov .fra,a
+	inc dptr
+	movx a,@dptr
+	mov r5,a
+	mov .fra+1,a
+1:
+	mov a,r4
+	orl a,r5
+	jz 3f
+	mov DPL,r2
+	mov DPH,r3
+	movx a,@dptr
+	inc dptr
+	mov r2,DPL
+	mov r3,DPH
+	lcall .putc
+	mov a,r4
+	jnz 2f
+	dec r5
+2:
+	dec r4
+	sjmp 1b
+3:
+	ret
+
+! read(fd, buf, n) -> count: up to n bytes from .getc, ending after a
+! newline.
+_read:
+	mov DPL,.spl
+	mov DPH,.sph
+	inc dptr
+	inc dptr		! past fd
+	movx a,@dptr
+	mov r2,a		! buf
+	inc dptr
+	movx a,@dptr
+	mov r3,a
+	inc dptr
+	movx a,@dptr
+	mov r4,a		! remaining
+	inc dptr
+	movx a,@dptr
+	mov r5,a
+	mov r6,#0		! count
+	mov r7,#0
+1:
+	mov a,r4
+	orl a,r5
+	jz 3f
+	lcall .getc
+	mov r1,a
+	mov DPL,r2
+	mov DPH,r3
+	movx @dptr,a
+	inc dptr
+	mov r2,DPL
+	mov r3,DPH
+	inc r6
+	cjne r6,#0,4f
+	inc r7
+4:
+	mov a,r4
+	jnz 2f
+	dec r5
+2:
+	dec r4
+	cjne r1,#10,1b
+3:
+	mov .fra,r6
+	mov .fra+1,r7
+	ret
+
+! _exit(status)
+__exit:
+	mov DPL,.spl
+	mov DPH,.sph
+	movx a,@dptr
+	ljmp .exit

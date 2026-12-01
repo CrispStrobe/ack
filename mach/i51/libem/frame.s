@@ -13,6 +13,7 @@
 .define .lof, .stf, .ldf, .sdf, .adp, .inl, .del, .ine, .dee, .zrl, .zre
 .define .inc, .dec, .lor0, .lor1, .lor2, .str0, .str1, .str2
 .define .lxl, .lxa, .lpb, .dch, .cai, .calldptr, .gto, .unwind
+.define .prop, .poolld, .unwp
 
 ! Procedure entry; DPTR = size of locals.
 .pro:
@@ -109,6 +110,41 @@
 	mov .sph,DPH
 	mov .lbl,r6
 	mov .lbh,r7
+	ret
+
+! The variable pool of mach/i51/be (doc/I51-REGALLOC.md, R4): .prop is
+! .pro (DPTR = frame size) that also saves R1 bytes of idata from POOL
+! at the bottom of the new frame (the new SP); .poolld restores them
+! from LB + DPTR, and .unwp does that and unwinds the frame.
+.prop:
+	pop .t1			! off the hardware stack while .pro records
+	pop .t0			! the body's SP for gto
+	lcall .pro
+	push .t0
+	push .t1
+	mov DPL,.spl
+	mov DPH,.sph
+	mov r0,#POOL
+1:
+	mov a,@r0
+	movx @dptr,a
+	inc dptr
+	inc r0
+	djnz r1,1b
+	ret
+
+.unwp:
+	lcall .poolld
+	ljmp .unwind
+.poolld:
+	lcall .lbadd
+	mov r0,#POOL
+1:
+	movx a,@dptr
+	mov @r0,a
+	inc dptr
+	inc r0
+	djnz r1,1b
 	ret
 
 ! Push DPTR bytes from .fra.

@@ -105,12 +105,14 @@
 .neg4567     A C R4 R5 R6 R7 SP
 .ngi2        A C DPTR R6 R7 .tf .sp SP
 .ngi4        A C DPTR R4 R5 R6 R7 .sp SP
+.poolld      A C DPTR R0 R1 @idata SP
 .pop16       A DPTR R6 R7 .tf .sp SP
 .pop32       A DPTR R4 R5 R6 R7 .sp SP
 .pop45       A DPTR R4 R5 .sp SP
 .popab       A B DPTR .sp SP
 .popdptr     A DPTR R6 R7 .tf .sp SP
 .pro         A C DPTR R2 R3 R4 R5 R6 R7 .tf .sp .lb .trp SP ?jmp@a+dptr
+.prop        A C DPTR R0 R1 R2 R3 R4 R5 R6 R7 .t0 .t1 .tf .sp .lb .trp SP ?jmp@a+dptr
 .push16      A C DPTR .tf .sp SP
 .push32      A C DPTR .sp SP
 .push45      A C DPTR .sp SP
@@ -172,6 +174,7 @@
 .udiv16      A C DPTR R0 R1 R4 R5 R6 R7 .tf .sp .trp PSW SP ?jmp@a+dptr
 .unimp       A C DPTR R4 R5 R6 R7 .tf .sp .trp SP ?jmp@a+dptr
 .unwind      A DPTR R6 R7 .sp .lb SP
+.unwp        A C DPTR R0 R1 R6 R7 .sp .lb @idata SP
 .xcopy       A B DPTR R2 R3 .t0 .t1 .t2 .t3 SP
 .xor2        A B C DPTR R2 R3 .t0 .t1 .t2 .t3 .sp SP
 .xor4        A B C DPTR R2 R3 .t0 .t1 .t2 .t3 .sp SP
@@ -181,9 +184,12 @@
 .zern        A C DPTR R2 R3 .t2 .t3 .sp SP
 .zre         A DPTR SP
 .zrl         A C DPTR SP
+__exit       A DPTR SP
 _code_memcpy A DPTR R6 R7 .t0 .t1 .t2 .t3 .fra SP
 _code_read16 A DPTR R6 R7 .fra SP
 _code_read8  A DPTR R6 R7 .fra SP
 _i51_hwload  A DPTR R0 R2 R6 R7 .t0 .t1 @idata SP
 _i51_hwsave  A C DPTR R0 R2 R6 R7 SP
 _i51_hwsize  A C .fra SP
+_read        A C DPTR R1 R2 R3 R4 R5 R6 R7 .fra SP
+_write       A DPTR R2 R3 R4 R5 .fra SP

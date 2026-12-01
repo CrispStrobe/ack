@@ -22,6 +22,7 @@
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
+#include <ctype.h>
 #include "em_pseu.h"
 #include "em_mnem.h"
 #include "em_spec.h"

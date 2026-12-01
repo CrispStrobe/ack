@@ -39,6 +39,9 @@
 #define VL 3
 #define VF 4
 
+/* A register's last use (see fold_dead_move) */
+#define DEADMARK "\t!d"
+
 #define NPAIR 4
 static const int pairlo[NPAIR] = { 2, 4, 0, 6 }; /* R2:R3 R4:R5 R0:R1 R6:R7 */
 #define P23 0
@@ -434,6 +437,10 @@ static int dest_for(int i)
  */
 #define POOL 0x40
 #define POOLN 8
+/* Uses that earn a slot: an argument costs a load in the prologue too.
+ * (Measured on the sweep: 3 and 3 are as small as 2 and 2, and the
+ * save and restore are a call each, .prop and .poolld.) */
+static const int pool_amin = 3, pool_lmin = 3;
 static int pool_n;              /* variables in the pool */
 static arith pool_off[POOLN];   /* their EM offsets, slot j at POOL+2j */
 static int pool_save;           /* slots saved by the prologue */
@@ -540,7 +547,7 @@ static void pool_plan(struct proc* f)
 	{
 		int best = -1;
 		for (j = 0; j < nc; j++)
-			if (cand[j].off != -99999 && cand[j].count >= (cand[j].off >= 0 ? 5 : 3)
+			if (cand[j].off != -99999 && cand[j].count >= (cand[j].off >= 0 ? pool_amin : pool_lmin)
 			    && (best < 0 || cand[j].count > cand[best].count))
 				best = j;
 		if (best < 0)
@@ -561,16 +568,10 @@ static void pool_prologue(struct proc* f, struct e_instr* p)
 	printf("_%s:\n", p->em_pnam);
 	hasnloc = 1;
 	pool_base = -(nl + 2 * pool_save);
-	dptr_cst(nl + 2 * pool_save);
-	call(".pro");
 	if (pool_save)
-	{
-		printf("\tmov dptr,#%d\n\tlcall .lbadd\n", frame(pool_base) & 0xffff);
-		for (j = 0; j < pool_save; j++)
-			printf("\tmov a,0x%02x\n\tmovx @dptr,a\n\tinc dptr\n"
-			       "\tmov a,0x%02x\n\tmovx @dptr,a\n%s",
-			    POOL + 2 * j, POOL + 2 * j + 1, j + 1 < pool_save ? "\tinc dptr\n" : "");
-	}
+		printf("\tmov r1,#%d\n", 2 * pool_save); /* .prop saves them */
+	dptr_cst(nl + 2 * pool_save);
+	call(pool_save ? ".prop" : ".pro");
 	for (j = 0; j < pool_n; j++)
 		if (pool_off[j] >= 0) /* an argument: into its home */
 			printf("\tmov dptr,#%d\n\tlcall .lbadd\n\tmovx a,@dptr\n\tmov 0x%02x,a\n"
@@ -578,16 +579,23 @@ static void pool_prologue(struct proc* f, struct e_instr* p)
 			    frame(pool_off[j]) & 0xffff, POOL + 2 * j, POOL + 2 * j + 1);
 }
 
+/* Restore the pool slots saved by the prologue; with unwind, also the
+ * frame (and the caller's code follows with RET). */
+static void pool_restore_and(int unwind)
+{
+	if (!pool_save)
+	{
+		if (unwind)
+			printf("\tlcall .unwind\n");
+		return;
+	}
+	printf("\tmov r1,#%d\n\tmov dptr,#%d\n\tlcall %s\n", 2 * pool_save,
+	    frame(pool_base) & 0xffff, unwind ? ".unwp" : ".poolld");
+}
+
 static void pool_restore(void)
 {
-	int j;
-	if (!pool_save)
-		return;
-	printf("\tmov dptr,#%d\n\tlcall .lbadd\n", frame(pool_base) & 0xffff);
-	for (j = 0; j < pool_save; j++)
-		printf("\tmovx a,@dptr\n\tmov 0x%02x,a\n\tinc dptr\n"
-		       "\tmovx a,@dptr\n\tmov 0x%02x,a\n%s",
-		    POOL + 2 * j, POOL + 2 * j + 1, j + 1 < pool_save ? "\tinc dptr\n" : "");
+	pool_restore_and(0);
 }
 
 static int frame_offset(arith n)
@@ -633,7 +641,9 @@ static void set_dptr(int i)
 	{
 		case VC: printf("\tmov dptr,#%ld\n", e->v & 0xffff); break;
 		case VS: dptr_sym(e); break;
-		case VR: printf("\tmov 0x82,%s\n\tmov 0x83,%s\n", rn(e->r, 0), rn(e->r, 1)); break;
+		case VR: /* the item is used up: its pair is dead after this */
+			printf("\tmov 0x82,%s" DEADMARK "\n\tmov 0x83,%s" DEADMARK "\n", rn(e->r, 0), rn(e->r, 1));
+			break;
 		case VL: printf("\tmov 0x82,0x%02x\n\tmov 0x83,0x%02x\n", (int)e->v, (int)e->v + 1); break;
 		case VF: printf("\tmov dptr,#%d\n\tlcall .lbadd\n", (int)(e->v & 0xffff)); break;
 	}
@@ -1375,8 +1385,11 @@ static void ra_ret(arith n)
 			printf("\tmov 0x%02x,r6\n\tmov 0x%02x,r7\n", FRA, FRA + 1);
 		}
 		else
-			printf("\tmov 0x%02x,%s\n\tmov 0x%02x,%s\n", FRA, bsrc(&vs[nv - 1], 0),
-			    FRA + 1, bsrc(&vs[nv - 1], 1));
+		{
+			const char* m = vs[nv - 1].k == VR ? DEADMARK : "";
+			printf("\tmov 0x%02x,%s%s\n\tmov 0x%02x,%s%s\n", FRA, bsrc(&vs[nv - 1], 0), m,
+			    FRA + 1, bsrc(&vs[nv - 1], 1), m);
+		}
 	}
 	nv = 0;
 	if (light)
@@ -1387,8 +1400,8 @@ static void ra_ret(arith n)
 		printf("\tret\n");
 	else
 	{
-		pool_restore();
-		printf("\tlcall .unwind\n\tret\n");
+		pool_restore_and(1);
+		printf("\tret\n");
 	}
 	ra_dead = 1;
 }
@@ -1457,11 +1470,16 @@ static int ra_mnem(struct e_instr* p)
 			{
 				int a = var_home(n);
 				before_write_var(a);
-				if (!(vs[nv - 1].k == VL && vs[nv - 1].v == a))
+				if (vs[nv - 1].k == VS || vs[nv - 1].k == VF)
 				{
-					simple(nv - 1);
-					printf("\tmov 0x%02x,%s\n\tmov 0x%02x,%s\n", a, bsrc(&vs[nv - 1], 0),
-					    a + 1, bsrc(&vs[nv - 1], 1));
+					set_dptr(nv - 1);
+					printf("\tmov 0x%02x,0x82\n\tmov 0x%02x,0x83\n", a, a + 1);
+				}
+				else if (!(vs[nv - 1].k == VL && vs[nv - 1].v == a))
+				{
+					const char* m = vs[nv - 1].k == VR ? DEADMARK : "";
+					printf("\tmov 0x%02x,%s%s\n\tmov 0x%02x,%s%s\n", a, bsrc(&vs[nv - 1], 0), m,
+					    a + 1, bsrc(&vs[nv - 1], 1), m);
 				}
 			}
 			else
@@ -2161,6 +2179,61 @@ static int is_label(const char* l)
 	return l[0] != '\t' && l[0] != 0 && strchr(l, ':') != NULL;
 }
 
+/*
+ * A move of a register into a direct address that the code generator
+ * marks "!d" (DEADMARK) is the register's last use. The peephole then
+ * stores A straight into the address where the register was loaded
+ * from A ("mov r2,a ... mov 0x40,r2 !d" -> "mov 0x40,a ..."), when the
+ * lines between are plain moves and arithmetic that do not touch the
+ * register or the address.
+ */
+static int names_reg(const char* l, int r)
+{
+	const char* q;
+	for (q = l; (q = strchr(q, 'r')) != NULL; q++)
+		if (q[1] == '0' + r && (q == l || !isalnum((unsigned char)q[-1]))
+		    && !isalnum((unsigned char)q[2]))
+			return 1;
+	return 0;
+}
+
+static int fold_dead_move(char** ln, size_t i)
+{
+	int r, dir;
+	size_t k;
+	char want[16], ds[8];
+	if (sscanf(ln[i], "\tmov 0x%x,r%d", &dir, &r) != 2 || !strstr(ln[i], DEADMARK))
+		return 0;
+	snprintf(want, sizeof want, "\tmov r%d,a", r);
+	snprintf(ds, sizeof ds, "0x%02x", dir);
+	for (k = i; k-- > 0 && i - k <= 8;)
+	{
+		const char* l = ln[k];
+		if (!l[0])
+			continue;
+		if (!strcmp(l, want))
+		{
+			/* longer than the line it replaces: a string of its own
+			 * (a few per procedure; not freed) */
+			char* t = malloc(16);
+			if (!t)
+				fatal("out of memory", NULL);
+			snprintf(t, 16, "\tmov %s,a", ds);
+			ln[k] = t;
+			ln[i][0] = 0;
+			return 1;
+		}
+		if (l[0] != '\t' || names_reg(l, r) || strstr(l, ds) || strchr(l, '@')
+		    || !(strncmp(l, "\tmov ", 5) == 0 || !strncmp(l, "\tadd", 4)
+		        || !strncmp(l, "\tsubb ", 6) || !strncmp(l, "\tanl ", 5) || !strncmp(l, "\torl ", 5)
+		        || !strncmp(l, "\txrl ", 5) || !strncmp(l, "\tclr ", 5) || !strncmp(l, "\tcpl ", 5)
+		        || !strncmp(l, "\tswap ", 6) || !strncmp(l, "\trlc ", 5) || !strncmp(l, "\trrc ", 5))
+		    || ((dir == 0x82 || dir == 0x83) && strstr(l, "dptr")))
+			return 0;
+	}
+	return 0;
+}
+
 static void peephole(char* text)
 {
 	char** ln = NULL;
@@ -2193,6 +2266,11 @@ static void peephole(char* text)
 			size_t j = i + 1;
 			if (!ln[i][0] && 0)
 				continue;
+			if (fold_dead_move(ln, i))
+			{
+				changed = 1;
+				continue;
+			}
 			/* mov a,#0 -> clr a (one byte less, no flags either way) */
 			if (!strcmp(ln[i], "\tmov a,#0"))
 			{
@@ -2243,11 +2321,14 @@ static void peephole(char* text)
 					continue;
 				}
 			}
-			/* lcall .unwind; ret: a tail jump (.unwind leaves the
-			 * hardware stack alone and ends in ret) */
-			if (!strcmp(ln[i], "\tlcall .unwind") && !strcmp(ln[j], "\tret"))
+			/* lcall .unwind; ret: a tail jump (.unwind and .unwp leave
+			 * the hardware stack alone and end in ret) */
+			if ((!strcmp(ln[i], "\tlcall .unwind") || !strcmp(ln[i], "\tlcall .unwp"))
+			    && !strcmp(ln[j], "\tret"))
 			{
-				strcpy(ln[i], "\tljmp .unwind");
+				char t[32];
+				snprintf(t, sizeof t, "\tljmp %s", ln[i] + 7);
+				strcpy(ln[i], t);
 				ln[j][0] = 0;
 				changed = 1;
 				continue;
@@ -2264,7 +2345,12 @@ static void peephole(char* text)
 	} while (changed);
 	for (i = 0; i < n; i++)
 		if (ln[i][0])
+		{
+			char* m = strstr(ln[i], DEADMARK);
+			if (m)
+				*m = 0;
 			printf("%s\n", ln[i]);
+		}
 	free(ln);
 }
 
