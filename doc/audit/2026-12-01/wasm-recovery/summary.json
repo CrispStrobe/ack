@@ -1,0 +1,219 @@
+{
+  "source": {
+    "changedPaths": [],
+    "dirty": false,
+    "repository": "https://github.com/CrispStrobe/ack",
+    "revision": "4d9cb494d1d25df07d953166878eba021f4c4895",
+    "sourceFileCount": 9012,
+    "sourceTreeSha256": "ce7a7092f2887bcdc8d86ed5b390180f18ae139467bd0e37721229aaa6fdab45"
+  },
+  "reportsArtifact": "ack-wasm-audit-4d9cb494.zip",
+  "wasmRun": "https://github.com/CrispStrobe/ack/actions/runs/46582543629",
+  "scope": "Historical complete qualification at 4d9cb494; does not qualify subsequent compiler changes such as main PR #91.",
+  "hosts": {
+    "chromium": {
+      "engine": {
+        "name": "chromium",
+        "version": "151.0.7922.34",
+        "playwrightVersion": "1.62.0"
+      },
+      "matrix": {
+        "cells": 592,
+        "compiled": 592,
+        "nativeByteMatches": 592,
+        "executionsPassed": 408,
+        "executionsFailed": 0,
+        "executionsNotRun": 184
+      },
+      "target-editor": {
+        "status": "passed",
+        "downloads": 63,
+        "controls": 14,
+        "executions": 0
+      },
+      "embedding": {
+        "status": "passed",
+        "downloads": 9,
+        "controls": 4,
+        "executions": 0
+      },
+      "offline": {
+        "status": "passed",
+        "downloads": 9,
+        "controls": 9,
+        "executions": 9
+      },
+      "offline-lifecycle": {
+        "status": "passed",
+        "downloads": 2,
+        "controls": 3,
+        "executions": 0
+      },
+      "i51Compatibility": {
+        "status": "passed",
+        "positiveCases": 114,
+        "controls": 46
+      }
+    },
+    "firefox": {
+      "engine": {
+        "name": "firefox",
+        "version": "153.0",
+        "playwrightVersion": "1.62.0"
+      },
+      "matrix": {
+        "cells": 592,
+        "compiled": 592,
+        "nativeByteMatches": 592,
+        "executionsPassed": 408,
+        "executionsFailed": 0,
+        "executionsNotRun": 184
+      },
+      "target-editor": {
+        "status": "passed",
+        "downloads": 63,
+        "controls": 14,
+        "executions": 0
+      },
+      "embedding": {
+        "status": "passed",
+        "downloads": 9,
+        "controls": 4,
+        "executions": 0
+      },
+      "offline": {
+        "status": "passed",
+        "downloads": 9,
+        "controls": 9,
+        "executions": 9
+      },
+      "offline-lifecycle": {
+        "status": "passed",
+        "downloads": 2,
+        "controls": 3,
+        "executions": 0
+      },
+      "i51Compatibility": {
+        "status": "passed",
+        "positiveCases": 114,
+        "controls": 46
+      }
+    },
+    "webkit": {
+      "engine": {
+        "name": "webkit",
+        "version": "26.5",
+        "playwrightVersion": "1.62.0"
+      },
+      "matrix": {
+        "cells": 592,
+        "compiled": 592,
+        "nativeByteMatches": 592,
+        "executionsPassed": 408,
+        "executionsFailed": 0,
+        "executionsNotRun": 184
+      },
+      "target-editor": {
+        "status": "passed",
+        "downloads": 63,
+        "controls": 14,
+        "executions": 0
+      },
+      "embedding": {
+        "status": "passed",
+        "downloads": 9,
+        "controls": 4,
+        "executions": 0
+      },
+      "offline": {
+        "status": "passed",
+        "downloads": 9,
+        "controls": 9,
+        "executions": 9
+      },
+      "offline-lifecycle": {
+        "status": "passed",
+        "downloads": 2,
+        "controls": 3,
+        "executions": 0
+      },
+      "i51Compatibility": {
+        "status": "passed",
+        "positiveCases": 114,
+        "controls": 46
+      }
+    },
+    "node": {
+      "matrix": {
+        "cells": 592,
+        "compiled": 592,
+        "nativeByteMatches": 592,
+        "executionsPassed": 408,
+        "executionsFailed": 0,
+        "executionsNotRun": 184
+      }
+    }
+  },
+  "cpmCompiler": {
+    "nativeCells": 37,
+    "hosts": {
+      "node": {
+        "cases": 37,
+        "controls": 77
+      },
+      "chromium": {
+        "cases": 37,
+        "controls": 77
+      }
+    },
+    "oracleControls": [
+      {
+        "name": "incorrect-expected-output",
+        "status": "rejected-as-required"
+      },
+      {
+        "name": "modified-artifact",
+        "status": "rejected-as-required"
+      }
+    ]
+  },
+  "cpmRunner": {
+    "node": {
+      "hosts": 1,
+      "nativeCasesPerHost": 37,
+      "controlsPerHost": 64,
+      "nativeControlComparisons": 21
+    },
+    "chromium": {
+      "hosts": 1,
+      "nativeCasesPerHost": 37,
+      "controlsPerHost": 64,
+      "nativeControlComparisons": 21
+    },
+    "firefox": {
+      "hosts": 1,
+      "nativeCasesPerHost": 37,
+      "controlsPerHost": 64,
+      "nativeControlComparisons": 21
+    },
+    "webkit": {
+      "hosts": 1,
+      "nativeCasesPerHost": 37,
+      "controlsPerHost": 64,
+      "nativeControlComparisons": 21
+    }
+  },
+  "componentCounts": {
+    "i51AssemblyCases": 75,
+    "smallboardControls": 104,
+    "pascalOutputCases": 8,
+    "fortranRuntimeCells": 180,
+    "i80PublicApiCells": 14
+  },
+  "algolRuntime": {
+    "cells": 200,
+    "passed": 200,
+    "executionsPassed": 96,
+    "executionsNotRun": 64
+  }
+}

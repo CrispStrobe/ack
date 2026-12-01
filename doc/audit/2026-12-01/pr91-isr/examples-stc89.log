@@ -1,0 +1,3 @@
+blink: 6 toggles of P1.0, 204800 clocks apart at DELAY=1000 (~59 ms at the default DELAY=3200)
+hello: greeting and 3 counter lines, status 0
+hello.p: greeting and 3 counter lines, status 0

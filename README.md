@@ -8,11 +8,12 @@ and target runtimes. This fork extends the
 language/runtime repairs, an 8051/STC route and a WebAssembly-hosted compiler.
 
 **Current continuation:** the [Wasm completion report](doc/WASM-COMPLETION-2026-12-01.md)
-tracks a candidate **148 language/platform pairs across all 23 maintained
-targets**. All seven supplied language families have real compiler routes;
-per-target runtime and constrained integer profiles are explicit. The clean
-combined package and browser gates remain in progress. Earlier reports retain
-their original source and qualification boundaries.
+records the complete qualification of **148 language/platform pairs across all
+23 maintained targets** at source `4d9cb494`. Node, Chromium, Firefox and WebKit
+each pass 592 native-byte comparisons; all seven supplied language families
+have explicit target/runtime profiles. The subsequent integration of PR #91's
+small-board Pascal changes needs a fresh package and regression gate before
+delivery. The verified earlier package keeps its original source identity.
 
 **At a glance**
 
@@ -204,8 +205,10 @@ black-box comparisons and their source boundaries.
   their measured scope and concrete edge cases.
 - **Keil C51 input** (M5.3): stc-compiler's `keil2ack` maps Keil `sbit`,
   `sfr`, `bit`, memory-space keywords, `_at_`, `interrupt N` and
-  `<intrins.h>` onto ACK's part convention. On a 597-project Keil benchmark,
-  500 compile with the ACK route and 540 with the SDCC route.
+  `<intrins.h>` onto ACK's part convention. The external integration report in
+  [PR #88](https://github.com/CrispStrobe/ack/pull/88) records 500 ACK and 540
+  SDCC compile successes among 597 Keil projects. Those historical benchmark
+  counts have not been rerun for this combined Wasm compiler.
 - **Tooling**: Intel HEX output, line labels for source-level debugging
   (`-Gline`), a register-clobber check, a differential fuzzer against SDCC and
   test suites run on an 8051 emulator.
@@ -258,11 +261,16 @@ The i51/Z80 compatibility entry points (`ack-i51.mjs`, `i51-worker.mjs` and
 single-source contract and typed defines are described in
 [WASM-I51.md](doc/WASM-I51.md); canonical requests also support multiple files.
 
-The candidate contains 148 language/platform pairs. Two independent fixtures
-at `-O0` and `-O1` require **592 native/hosted byte comparisons per JavaScript
-host**. A clean earlier 138-pair package passed 552 Node byte comparisons and
-576 native/emulated executions; [its receipt](doc/WASM-COMPLETION-2026-12-01.md#clean-intermediate-package-8f173afe)
-is retained separately from final qualification of the expanded package.
+The verified `4d9cb494` package contains 148 language/platform pairs. Two
+independent fixtures at `-O0` and `-O1` pass **592 native/hosted byte comparisons
+in each of Node, Chromium, Firefox and WebKit**. Each host has 408 checked target
+executions and 184 explicitly unexecuted cells. The three desktop engines also
+pass the editor, repaired embedding fixture, CP/M worker and cold-offline gates.
+The [verification record](doc/WASM-COMPLETION-2026-12-01.md#verified-complete-package-4d9cb494)
+binds these results to that package. PR #91 changes its compiler/runtime inputs
+and requires separate qualification. The older
+[138-pair receipt](doc/WASM-COMPLETION-2026-12-01.md#clean-intermediate-package-8f173afe)
+retains its own scope.
 
 The separate 8080 application worker runs emitted CP/M programs from six
 languages with buffered binary console I/O, ephemeral files, instruction and
@@ -302,8 +310,9 @@ remain separate roadmap work.
 ## Known limits
 
 - **Language dialects:** C is ANSI-era with selected extensions; it is not a
-  complete C99/C11/POSIX or Unicode implementation. Pascal now passes the ISO
-  7185 Level 0/1 suites but remains a historical ACK dialect. Modula-2, BASIC,
+  complete C99/C11/POSIX or Unicode implementation. Pascal's
+  [PR #69](https://github.com/CrispStrobe/ack/pull/69) records ISO 7185 Level 0/1
+  suite results on i386/m68k; it remains a historical ACK dialect. Modula-2, BASIC,
   Fortran, Occam and Algol preserve historical dialect and runtime constraints.
   ACK BASIC does not promise GW-BASIC or BBC BASIC compatibility.
 - **C runtime:** `wchar_t` remains byte-sized; wide literals do not decode
@@ -315,18 +324,21 @@ remain separate roadmap work.
   profile. Full IEEE behavior and every language's floating operations need
   their own gates, especially on 16-bit and small MCU destinations.
 - **Pascal targets:** the PDP-11 route rejects some special floating-point
-  values, several 16-bit targets hit capacity limits, and the VideoCore IV
-  link/runtime library is incomplete even though its object builds are complete.
+  values and several 16-bit targets hit capacity limits. The maintained
+  VideoCore IV Pascal/Modula-2 fixtures now link and their runtime helpers have
+  [focused instruction checks](doc/VC4-RUNTIME-2026-11-30.md); broader GPU
+  application execution and physical hardware remain unqualified.
 - **8051/STC:** floating point is binary32 only; denormals are flushed and
-  `%e`/`%f`/`%g` require `-fp` plus enough xdata. The browser compiler is
-  compile-only and single-source.
+  `%e`/`%f`/`%g` require `-fp` plus enough xdata. The i51/Z80 compatibility
+  adapter accepts one source and returns a compiled artifact. The canonical
+  compiler API supports multiple files; CP/M has a separate execution worker.
 - **Platform services:** clock, files, console readiness, EOF and terminal
   modes vary by target. Read the capability profile before depending on them.
   Real failure is reported when the required service is unavailable.
 - **Qualification:** fixed fixtures establish those measured paths. Compile,
   link, CPU-model execution, OS execution and physical hardware results are
-  distinct. The combined 148-pair package is still a candidate until all gates
-  recorded in the completion report pass.
+  distinct. The complete `4d9cb494` qualification does not automatically qualify
+  the later PR #91 integration; the completion report records both boundaries.
 - **Browsers and hosts:** desktop engines are tested separately. Mobile and
   embedded webviews, Windows installer execution and macOS package relocation
   remain open qualification work.

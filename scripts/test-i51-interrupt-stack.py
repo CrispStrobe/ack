@@ -115,7 +115,9 @@ def main():
                             row['assemblySha256'] = sha(directory / 'program.s')
                 except subprocess.TimeoutExpired as error:
                     row.update(passed=False, error='bounded subprocess timed out',
-                               timedOutCommand=error.cmd)
+                               timedOutCommand=error.cmd,
+                               partialStdoutHex=(error.stdout or b'').hex(),
+                               partialStderrHex=(error.stderr or b'').hex())
                 print(name, 'passed' if row['passed'] else 'FAILED', flush=True)
                 if not row['passed']:
                     print(json.dumps(row), flush=True)

@@ -10,16 +10,21 @@ support claim.
 
 **Current priority (2026-12-01): WebAssembly hosting for every feasible
 maintained language/platform pair.** Read the [completion continuation](doc/WASM-COMPLETION-2026-12-01.md)
-for current scope and gates. The candidate now includes all 23 maintained
-targets, including EM24, with 148 language/platform pairs and 592 required
-native/hosted comparison cells per JavaScript host. It restores both Algol data
+for current scope and gates. Clean source `4d9cb494` completes the 148-pair
+matrix across all 23 maintained targets, including EM24: Node, Chromium,
+Firefox and WebKit each pass 592 native-byte comparisons, 408 checked target
+executions and 184 explicitly unexecuted cells. Its package and repaired
+embedding/offline gates are independently verified. It restores both Algol data
 models, compact/full EM Occam, CP/M and VideoCore Occam, and fixes the ABI,
 range/trap, narrow-store and file defects exposed by real execution. Occam now
 has an explicit profile on every maintained target, including DOS, PC BIOS,
 Z80, constrained V7 files and all five 8051 destinations. Component
 receipts are preserved separately from the clean combined-package gate.
-[PR #68](https://github.com/CrispStrobe/ack/pull/68) continues PR #63 and reconciles
-current main through `173ae31b`, including merged PRs #77–#87.
+[PR #68](https://github.com/CrispStrobe/ack/pull/68) preserves PR #63's complete
+ancestry and now reconciles main through `27f8d568`, including PRs #88–#91.
+The [PR #91 integration review](doc/PR91-INTEGRATION-REVIEW-2026-12-01.md)
+separates the new small-board Pascal/memory changes from the verified package;
+those changed compiler/runtime inputs require fresh qualification.
 The macro converter retains independent exact-byte and rejection controls;
 its original failures and subsequent PR #84 reconciliation remain recorded.
 PR #83's clearer documentation structure is adapted to the current catalog.
@@ -30,15 +35,14 @@ preserves the 8051 runtime repairs, corrects subnormal comparisons and qualifies
 the changed binary32 ABI separately. [Measured RAM profiles](doc/I51-MATRIX-CAPACITY-2026-12-01.md)
 replace unexecutable STC12 M2/BASIC and STC15 BASIC console examples with real,
 checked integer programs, and every i51 matrix fixture now requires execution.
-Source is saved incrementally to the remote PR branch. Combined CI, package/browser gates
-and guarded main/default delivery remain open; historical evidence below
-retains its original revision boundaries.
-The final embedding pass exposed a missing Occam choice in the separate
-consumer fixture and an unintended five-second compile assertion budget.
-The [preserved failures](doc/audit/2026-12-01/embedding-repair/README.md) explain
-the narrow fixture/wait repair; the immutable compiler package and its passing
-matrix receipts retain their original source identity while that repair is
-qualified separately.
+Source is saved incrementally to the remote PR branch. The verified `4d9cb494`
+package passes the complete compiler/browser/runner gates, including the
+repaired Occam embedding fixture. The
+[recovery evidence](doc/audit/2026-12-01/wasm-recovery/summary.json) preserves its
+source and package identities. New integration CI, package/browser gates and
+guarded main/default delivery remain open. The
+[original embedding failures](doc/audit/2026-12-01/embedding-repair/README.md)
+retain their original revision boundaries and failure status.
 
 **Integrated predecessor, qualification still separately recorded:** The [CP/M execution continuation](doc/WASM-CPM-RUNNER-2026-11-30.md)
 adds a bounded application worker and explicit editor Run action. Clean source
@@ -488,8 +492,10 @@ separate; regressions feed Lane A rather than inflate acceptance statistics.
 
 ## Lane E — WebAssembly-hosted compiler (current priority)
 
-The route is Emscripten-hosted ANSI-era C, Pascal, Modula-2 and ACK BASIC to
-Intel 8080 CP/M `.COM` at default/`-O0` and `-O1`, using the existing ACK driver.
+The route began with Emscripten-hosted ANSI-era C, Pascal, Modula-2 and ACK BASIC
+to Intel 8080 CP/M `.COM`. The verified `4d9cb494` expansion covers seven
+language families and all 148 feasible maintained language/platform pairs at
+`-O0` and `-O1`, using the existing ACK driver and explicit runtime profiles.
 Fresh stage instances share a request-local virtual filesystem; compilation runs in a
 dedicated worker. The [architecture and API guide](doc/WASM.md) records the
 stage map, host assumptions, native comparison oracle, and limits. This lane
@@ -610,9 +616,9 @@ execute in the native CP/M runner for output checks. That historical C result
 does not qualify the later language expansion, browser-side CP/M
 execution, mobile webviews, or offline startup.
 
-**Next scope:** complete the [all-target hosted-compiler expansion](doc/WASM-TARGETS-2026-11-30.md)
-and its native/Wasm matrix for all feasible maintained language/platform pairs.
-Preserve existing offline/compiler/runner gates. Mobile and embedded-webview
+**Next scope:** requalify the [current integration](doc/WASM-COMPLETION-2026-12-01.md)
+after PR #91's small-board changes, preserving the completed `4d9cb494`
+matrix and existing offline/compiler/runner gates. Mobile and embedded-webview
 qualification and additional target runners remain subsequent measured work.
 Keep this lane ahead of unrelated A4/B3 work unless a defect blocks the
 selected Wasm route. Browser execution of the emitted CP/M application remains
@@ -652,18 +658,25 @@ bounded and cancellable; required CI passes before integration.
   configured platforms, with explicit per-language capability restrictions.
 - [x] Add target selection to the public API and editor, preserving the
   existing CP/M default and separate CP/M execution worker.
-- [ ] Require native/Wasm artifact equality at `-O0` and `-O1` for every
+- [x] Require native/Wasm artifact equality at `-O0` and `-O1` for every
   advertised pair; record independent target execution only where available.
-- [ ] Requalify the combined package, offline editor and existing runtime
-  controls; complete applicable native CI before guarded integration.
+  Completed for all 148 pairs at `4d9cb494`, with 592 comparisons in each of
+  Node, Chromium, Firefox and WebKit and explicit unexecuted cells.
+- [x] Qualify that combined package, offline editor, repaired embedding fixture
+  and existing runtime controls; complete the applicable native CI. The
+  [verified package](doc/WASM-COMPLETION-2026-12-01.md#verified-complete-package-4d9cb494)
+  retains its original source identity.
+- [ ] Rebuild and requalify after PR #91's compiler/runtime changes, then finish
+  guarded integration and main/default alignment.
 
 The [completion report](doc/WASM-COMPLETION-2026-12-01.md) records the current
-148-pair candidate, including all 23 maintained targets and both Algol 2/4 and
+148-pair scope, including all 23 maintained targets and both Algol 2/4 and
 4/4 models. It extends the historical [restoration report](doc/WASM-RESTORATION-2026-11-30.md)
 without changing the identities or scope of older receipts. Every additional
 adapter needs real platform operations and independent failure controls.
-Complete hosted matrix and delivery gates remain open; component implementation
-and successful links alone do not close them.
+The complete hosted matrix passed at `4d9cb494`; the later PR #91 integration
+requires its own source-bound package and delivery gates. Component
+implementation and successful links alone do not close them.
 
 **DoD:** no feasible maintained route silently omitted; unsupported cells
 have reproducible reasons; every advertised cell has a fresh source-bound
@@ -845,7 +858,7 @@ capabilities as supported.
 | M0: reviewed foundation — complete | A1–A3, B1 | Audit fixes and plan on remote main; applicable CI green at `f0a71544`; closing documentation checked; remaining limits recorded |
 | M1: usable native distribution | B2–B3, C1–C2 | Verified downloadable packages and catalog; install/relocation checks; controlled first release |
 | M2: trustworthy language routes | C3, D1–D2 | Fresh stage-separated qualification and reproducible corpus baselines |
-| M3: local browser compilation — four-language and local offline gates passed, broader milestone open | E1–E5 | [Four-language continuation](doc/WASM-LANGUAGES-2026-11-30.md): integrated main `92e02dc9` passes the 29-cell/62-control Node/Chromium API and narrower Chromium/Firefox/WebKit editor gates; its downloaded package is verified separately from `bf7e6db1`. PR #43 merged externally before full native completion. The [offline continuation](doc/WASM-OFFLINE-2026-11-30.md) records local cold-browser and update-lifecycle qualification plus the pinned-WebKit storage repair. PR #55 is superseded; [PR #63](https://github.com/CrispStrobe/ack/pull/63) tracks the reconciled all-target package, final combined CI and default-branch delivery. Mobile/webview qualification remains open. |
+| M3: desktop compiler/runner/offline qualification passed; latest integration and mobile scope open | E1–E5 | The [completion report](doc/WASM-COMPLETION-2026-12-01.md#verified-complete-package-4d9cb494) binds the 148-pair, four-host matrix and three-engine editor/embedding/offline gates to clean source `4d9cb494` and its verified downloaded package. [PR #68](https://github.com/CrispStrobe/ack/pull/68) preserves PR #63 and tracks fresh qualification after PR #91 plus guarded main/default delivery. Earlier reports retain their original boundaries; mobile/webview qualification remains open. |
 | M4: one new machine and shared API | G1–G2, H1 | Reproducible Uno/Pico cross-project feasibility and one independently qualified ACK route with cross-language console/timing ABI |
 | M5: additional shared board families (conditional) | G3, H2 | Concrete board selection, new ACK runtime/ABI evidence and scoped executable/physical checks; logical simulation is not firmware |
 | Research gates | F1–F2 | Explicit decision records and separately tested EM/Wasm capabilities |

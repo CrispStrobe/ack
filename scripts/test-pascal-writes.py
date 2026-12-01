@@ -1,9 +1,10 @@
 #!/usr/bin/env python3
-"""Exercise Pascal string/Boolean output and the compact eight-byte buffers.
+"""Exercise Pascal string, Boolean and integer output on the i51 profiles.
 
-The longer formatting regression uses STC12's larger RAM. The unchanged hello
-fixture crosses two eight-byte buffer boundaries on STC89 and STC15W. UART
-output must match exactly, including the final platform exit-status byte.
+The longer string/Boolean regression uses STC12's larger RAM. Hello and integer
+formatting exercise the configured small-board buffers and flattened writers,
+including the signed minimum's separate path. UART output must match exactly,
+including the final platform exit-status byte.
 """
 import argparse
 import hashlib
@@ -34,12 +35,21 @@ def main():
     cases.append(('stc12', 0, 'tests/smallboard-runtime/pascal-writes.p',
         b'abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789abcdefghijklmno\n'
         b'  ababc  q\n truefalsetru  false\n\0'))
+    cases.extend((target, part, 'tests/smallboard-runtime/pascal-integers.p',
+        b'0   42 -42\n-32768\n  -32768\n32767\n\0')
+        for target, part in [('stc89', 2), ('stc15w', 3), ('stc12', 0),
+                             ('stc15', 1), ('mcs51', 2)])
     report = {
         'sourceRevision': subprocess.check_output(['git', 'rev-parse', 'HEAD'], cwd=ROOT, text=True).strip(),
         'scope': 'Exact console output under CPU emulation; no physical-board claim',
         'runnerSha256': sha(runner.read_bytes()),
         'compilerSha256': sha((staging / 'bin/ack').read_bytes()),
         'harnessSha256': sha(Path(__file__).read_bytes()),
+        'runtimeInputs': {
+            target: {name: sha((staging / 'share/ack' / target / name).read_bytes())
+                     for name in ('boot.o', 'libem.a', 'libpascal.a', 'libsys.a')}
+            for target in sorted({case[0] for case in cases})
+        },
         'cases': [],
     }
     for target, part, fixture, expected in cases:
@@ -49,6 +59,8 @@ def main():
             directory.mkdir(exist_ok=True)
             source = (ROOT / fixture).read_bytes()
             (directory / 'main.p').write_bytes(source)
+            image = directory / 'program.ihx'
+            image.unlink(missing_ok=True)
             command = [str(staging / 'bin/ack'), '-m' + target, '-O' + str(optimization),
                        '-o', 'program.ihx', 'main.p']
             compiled = subprocess.run(command, cwd=directory,
@@ -58,15 +70,14 @@ def main():
                    'compileExitCode': compiled.returncode,
                    'compileLog': (compiled.stdout + compiled.stderr).decode(errors='replace'),
                    'passed': False}
-            if compiled.returncode == 0:
-                image = directory / 'program.ihx'
+            if compiled.returncode == 0 and image.is_file():
                 row['artifactSha256'] = sha(image.read_bytes())
                 command = [str(runner), '-p', str(part), '-n', '100000000', str(image)]
                 run = subprocess.run(command, input=b'', capture_output=True, timeout=30)
                 row.update(runCommand=command, exitCode=run.returncode,
                     stdoutHex=run.stdout.hex(), expectedHex=expected.hex(),
                     runStderr=run.stderr.decode(errors='replace'),
-                    passed=run.returncode == 0 and run.stdout == expected)
+                    passed=run.returncode == 0 and run.stdout == expected and run.stderr == b'')
             report['cases'].append(row)
             print(name, 'passed' if row['passed'] else 'FAILED', flush=True)
             if not row['passed']:

@@ -88,6 +88,10 @@ jobs:
       run: >-
         python3 scripts/test-occam-i51.py --staging .obj/staging
         --emu8051-run .obj/emu8051-run --output .obj/occam-i51
+    - name: Check interrupted main-stack preservation on all five i51 platforms
+      run: >-
+        python3 scripts/test-i51-interrupt-stack.py --staging .obj/staging
+        --emu8051-run .obj/emu8051-run --output .obj/i51-interrupt-stack
     - name: Execute compact small-board language runtimes
       run: |
         python3 scripts/test-smallboard-runtime.py --staging .obj/staging --emu8051-run .obj/emu8051-run --output .obj/smallboard-runtime
@@ -193,6 +197,7 @@ jobs:
           .obj/occam-cpm/
           .obj/occam-rpi-host/
           .obj/occam-i51/
+          .obj/i51-interrupt-stack/
           .obj/occam-bare-platforms/
           .obj/occam-pdpv7/
           .obj/occam-dos/

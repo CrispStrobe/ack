@@ -3,13 +3,20 @@
 ## Current integration boundary
 
 This continuation is tracked in [PR #68](https://github.com/CrispStrobe/ack/pull/68).
-The candidate catalog currently contains **148 language/platform pairs on all
+The catalog contains **148 language/platform pairs on all
 23 maintained targets**. Two independent fixtures at both optimization levels
-require **592 native/hosted byte comparisons per JavaScript host**. These counts
-are the advertised candidate, not a claim that the final combined package gate
-has already passed. Every target now has a declared Occam profile; final combined qualification remains open.
+require **592 native/hosted byte comparisons per JavaScript host**. Clean source
+`4d9cb494` passes this complete matrix in Node, Chromium, Firefox and WebKit,
+together with the repaired embedding, editor, CP/M and offline gates. Its
+downloaded package is independently verified below.
 
-| Language | Candidate destinations | Scope |
+Main subsequently gained PR #91's Pascal runtime and small-board memory changes.
+That integration preserves all 148 profiles but changes compiler/runtime inputs;
+its package and execution gates must be run again. The verified `4d9cb494`
+receipts are preserved as a complete earlier boundary, not relabeled as tests
+of the later integration. See the [PR #91 review](PR91-INTEGRATION-REVIEW-2026-12-01.md).
+
+| Language | Catalog destinations | Scope |
 | --- | ---: | --- |
 | C | 23 | Target-specific normal or constrained integer profile |
 | Pascal | 23 | Target-specific normal or constrained integer profile |
@@ -27,13 +34,32 @@ image. Only CP/M has the editor's separate application execution worker.
 ## Reconcile before extending
 
 The working branch incorporates the earlier all-target PR #63 rather than
-reimplementing it. Main through `173ae31b81929fd42b9bb3051ab92b97dbe1346e`
-is reconciled, including the 8051 assembler/size/relocation work, VideoCore
+reimplementing it. The original qualification reconciled main through
+`173ae31b81929fd42b9bb3051ab92b97dbe1346e`, including the 8051
+assembler/size/relocation work, VideoCore
 PR #77, macro/documentation PRs #79/#80, floating/README PRs #82/#83 and
 subsequently merged i51-hosting PR #81, macro PR #84, status PR #85 and
 overview PRs #86/#87. The earlier
 reconciliation through `f4f4dde7` changed ancestry only; the newer main adds
 macro conversion and a README structure that is reconciled with current facts.
+
+Recovery verified that PR #63's current head `445e667d` is an ancestor of
+`1c7f7ddd`, with no independent commits left outside this continuation. The
+`1c7f7ddd` merge incorporates main `7eddcc52` and PRs #88–#90. Compared with
+qualified source `4d9cb494`, it changes only `README.md`, `doc/I51-PLAN.md` and
+the 8051 assembler regression script; the other 9,009 Git entries, including
+all compiler/runtime/package inputs, are identical. The
+[source comparison](audit/2026-12-01/wasm-recovery/source-boundary.json) also
+recomputes the qualified source inventory and matches the package manifest.
+This does not make the older package's provenance refer to the newer commit.
+
+Main then advanced through `27f8d568196c9b5caaf520f7d843dfbf6c7d3ae9`,
+including PR #91. Its Pascal flat-write path, buffer sizes and memory layout
+are now reconciled with the restored language runtimes. These are substantive
+inputs, so the earlier three-path identity argument stops at `1c7f7ddd`.
+The [integration review](PR91-INTEGRATION-REVIEW-2026-12-01.md) records the
+interrupt-reserve regression exposed during reconciliation and its separate
+qualification requirements.
 
 PR #77's `.dup` entry point remains an alias to the stronger byte-copy
 implementation, including zero-length and large copies. The [PR #79 review](PR79-REVIEW-2026-12-01.md)
@@ -273,26 +299,109 @@ worker's control count from validated rows: the old summary said 63 although
 each completed host recorded all 64 passing controls.
 
 [Original failures and diagnostic evidence](audit/2026-12-01/embedding-repair/README.md)
-retain their exact hashes and failure status. Repaired embedding and final
-combined CI remain open at this checkpoint; earlier passing receipts are not
-relabeled as results from a later revision.
+retain their exact hashes and failure status. Repaired embedding and combined
+CI subsequently passed at `4d9cb494`, as recorded below. The failed earlier
+receipts retain their own revisions and are not rewritten as passes.
+
+## Verified complete package: 4d9cb494
+
+Recovery independently downloaded and inspected the successful
+[Wasm CI artifact](https://github.com/CrispStrobe/ack/actions/runs/46582543629/artifacts/15460302407)
+from clean source `4d9cb494d1d25df07d953166878eba021f4c4895`. The archive SHA-256
+and size match GitHub's artifact metadata. All 30,588 ZIP members pass their
+CRC check; every packaged file and all 542 decoded target-filesystem entries
+match the manifest inventories. The audit checks 4,144 retained matrix
+artifacts across the native references and JavaScript hosts. These are repeated
+retained artifacts, not 4,144 distinct language/platform combinations.
+
+The [artifact audit](audit/2026-12-01/wasm-recovery/artifact-audit.json),
+[qualification summary](audit/2026-12-01/wasm-recovery/summary.json), and
+[CI snapshot](audit/2026-12-01/wasm-recovery/github-ci-snapshot.json) preserve the
+source, report, package and workflow identities. The Wasm job completed all 61
+reported workflow steps successfully. Applicable Linux/macOS/Windows,
+cuf64 and DOS/CPM workflows also passed on this source; the intentionally
+skipped duplicate Wasm PR job is not counted as an executed gate.
+The [retained qualification receipts](audit/2026-12-01/wasm-recovery/qualification-receipts-4d9cb494.tar.xz)
+are a 1,001,436-byte archive with SHA-256
+`e967904198ffbd288a7ef57e2f57a4ca50d0c1b4b138313ea8fc737d10f970f9`.
+
+| Identity | Verified value |
+| --- | --- |
+| Compiler source | `4d9cb494d1d25df07d953166878eba021f4c4895`, clean |
+| Source Git tree | `57b9af742b96804b7f7d2e419e4857d8c934dc52` |
+| Source inventory SHA-256 | `ce7a7092f2887bcdc8d86ed5b390180f18ae139467bd0e37721229aaa6fdab45` |
+| Manifest SHA-256 | `8347350c9cb3b92aae9f729364276a6f160ca87b3cfb1132ab570ea0736700c5` |
+| Distributable ZIP SHA-256 | `2f6f069320ac2fb6ef06b9d4f584e2e02dd7fdbb8a1318c743df1b021c7cbeb7` |
+| Distributable ZIP size | 11,604,178 bytes |
+| Package inventory | 146 files, 36,669,521 manifest-listed payload bytes |
+| Outer CI artifact SHA-256 | `4365a5713d0e56364a81a501965670d8affa0b8cd9c4bb5af8b9dfa211d2f6c4` |
+| Outer CI artifact size | 173,602,981 bytes |
+| Host SDK | Emscripten 4.0.23; compiler source `7a5d93b50f6a3a35e85a0d2fc9e667b8498e6aed` |
+
+| Matrix host | Compiled | Native-byte matches | Checked target executions | Explicitly not executed |
+| --- | ---: | ---: | ---: | ---: |
+| Native reference | 592 | Reference | 408 | 184 |
+| Node | 592 | 592 | 408 | 184 |
+| Chromium | 592 | 592 | 408 | 184 |
+| Firefox | 592 | 592 | 408 | 184 |
+| WebKit | 592 | 592 | 408 | 184 |
+
+Chromium 151.0.7922.34, Firefox 153.0 and WebKit 26.5 were tested with
+Playwright 1.62.0. Target execution uses the qualified CPU/OS/model runners;
+it does not imply that every target runs inside the browser.
+
+Each of the three browser engines separately passes:
+
+| Gate | Per-engine result |
+| --- | --- |
+| Target editor | 63 native-identical downloads and 14 controls |
+| Repaired embedding fixture | Nine native-identical downloads and four controls |
+| Cold-offline editor | Nine downloads, nine checked executions and nine controls |
+| Offline lifecycle | Two continuity artifacts and three controls |
+| i51/Z80 compatibility | 114 positive native-byte comparisons and 46 controls |
+
+The public CP/M compiler gate passes 37 programs and 77 API controls in Node
+and Chromium, with independent wrong-output and modified-artifact rejections.
+The separate CP/M application worker passes 37 programs, 64 controls and 21
+native control comparisons in each of Node and the three browser engines.
+Component receipts include 104 constrained-board controls, eight Pascal output
+cases, 75 native/Wasm i51 assembly cases, 180 Fortran runtime cells and 200
+Algol runtime controls. Their precise execution/rejection scope stays in the
+reports; an expected error is not relabeled as successful program execution.
+
+These complete results close the interrupted qualification of `4d9cb494`.
+They do not close delivery of the later PR #91 compiler/runtime changes.
 
 ## Combined qualification and delivery gates
 
-- [ ] Freeze and remotely save the complete source, then build with the pinned
+Completed for the immutable `4d9cb494` package above:
+
+- [x] Freeze and remotely save the complete source, then build with the pinned
   Emscripten 4.0.23 compiler and record a clean source identity.
-- [ ] Compare every advertised pair at O0/O1 in Node, Chromium, Firefox and
+- [x] Compare every advertised pair at O0/O1 in Node, Chromium, Firefox and
   WebKit against independent native artifacts; execute target images where a
   qualified CPU/OS/model runner exists.
-- [ ] Run all installed-runtime, frontend, interpreter and backend regression
+- [x] Run all installed-runtime, frontend, interpreter and backend regression
   controls against that same built installation.
-- [ ] Exercise the public CP/M compiler and runner with all six CP/M languages,
+- [x] Exercise the public CP/M compiler and runner with all six CP/M languages,
   including exact output, cancellation, failure recovery and resource limits.
-- [ ] Verify actual target downloads and cold-offline editor compilation/run
+- [x] Verify actual target downloads and cold-offline editor compilation/run
   in all three desktop engines.
-- [ ] Finish applicable Linux/macOS/Windows and hosted CI before integration;
-  then align `main` and `default` under the established guarded delivery policy.
+- [x] Finish the applicable Linux/macOS/Windows and hosted CI and independently
+  verify the downloaded CI artifact.
 
-Final receipts and exact source/package hashes are recorded here when those
-checks complete. Mobile devices, embedded webviews, physical boards and complete
-language conformance remain separately scoped measurements.
+Required for the subsequent integration with main's PR #91:
+
+- [ ] Rebuild the changed Pascal/runtime and memory-layout inputs, retain
+  independent old/new/error controls, and repeat the interrupt-reserve repair
+  and expanded 18-case Pascal output gate against the complete installation.
+  The separate [boot-object comparison](audit/2026-12-01/pr91-isr/index.json)
+  already passes all 40 repaired controls and retains the incoming failures.
+- [ ] Freeze the reconciled source and repeat the complete package, target
+  execution, browser, embedding, CP/M and offline gates.
+- [ ] Verify applicable CI and the downloaded artifact for that source before
+  guarded integration; then check post-merge CI and align `main` and `default`.
+
+The new gate will receive its own source/package hashes and receipts. Mobile
+devices, embedded webviews, physical boards and complete language conformance
+remain separately scoped measurements.

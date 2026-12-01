@@ -1,10 +1,10 @@
 # 8051 / STC family plan
 
 Status: 2026-12-01. The native backend, platforms, runtimes, assembler lane, Keil input and browser build are implemented. Remaining work is tracked under M5.2 and the external M6 integration.
-Companion to [BRICKWRIGHT-PLAN.md](BRICKWRIGHT-PLAN.md), which records that this
-fork has no 8051 target. This plan describes how to add one, and how to reach
-parity with what the SDCC routes in
-[`stc-compiler`](https://github.com/CrispStrobe/stc-compiler) do today.
+Companion to [BRICKWRIGHT-PLAN.md](BRICKWRIGHT-PLAN.md), whose earlier baseline
+predates this fork's 8051 target. This plan records the implemented native
+route, its qualification boundaries, and the remaining integration with the
+SDCC routes in [`stc-compiler`](https://github.com/CrispStrobe/stc-compiler).
 
 ## Goal and non-goals
 
@@ -320,18 +320,23 @@ The main route. Split into small, separately reviewable steps.
   generic 8052 57 of 58 (SemaTest, Modula-2 coroutines, stops with
   EMEMFLT: M3.8); blink, hello and the bw-board LED check pass on all five
   platforms. Open: the level-5 bench runs.
-  Pascal on the 256-byte parts (2026-12-01): a writeln needed 72 bytes
-  of EM stack above a 32-byte heap gap, while stc89/stc15w have 53. Now
-  `ACKCONF_PC_FLATWRITE` (all i51 platforms) lets `_wrs` and `_wsi` copy
-  their characters themselves instead of going through `_wss`/`_wstrin`
-  (57 bytes for a string writeln); the gap kept above the heap is a
-  per-platform `.stkgap` in boot.s, 16 on the small parts, as is their
-  interrupt EM stack (32 elsewhere); their Pascal buffer is 1 byte
-  (`PC_BUFLEN`, `-B1`). `mach/i51/examples/hello.p` runs on all five
-  platforms (CI). Measured on stc89: hello.p has 36 bytes of stack to
-  spare, the compact integer fixture 6. String constants and the
-  source file name Pascal records live in the same 256 bytes, so longer
-  programs still run out there.
+  Pascal on the 256-byte parts (2026-12-01):
+  [PR #91](https://github.com/CrispStrobe/ack/pull/91) adds
+  `ACKCONF_PC_FLATWRITE` on all i51 platforms, allowing `_wrs` and `_wsi`
+  to copy characters without the `_wss`/`_wstrin` call chain. It reports
+  reducing a string writeln's EM-stack need from 72 to 57 bytes. The
+  per-platform `.stkgap` is 16 on stc89/stc15w and 32 elsewhere; the two
+  small parts use a one-byte Pascal buffer (`PC_BUFLEN`, `-B1`).
+  Its reported hello/compact-fixture spare stacks of 36/6 bytes used a
+  concurrent reduction of the interrupt reserve from 32 to 16 bytes.
+  The [integration review](PR91-INTEGRATION-REVIEW-2026-12-01.md) reproduces
+  caller-argument corruption under a real timer interrupt with that
+  reduced reserve. The integration restores the 32-byte reserve; its
+  controlled boot-object replacement passes all 40 interrupt controls.
+  Full combined Pascal capacity and package qualification with the corrected
+  layout remain required before promotion.
+  String constants and the source file name Pascal records share the same
+  256 bytes; broader program capacity remains explicitly bounded.
 - **M3.7 Constants in flash**: a library read path (`code_read8/16`,
   string helpers) for tables in code memory. DoD: lookup-table fixture at
   level 4.
@@ -601,8 +606,11 @@ DOS/CP-M matrix in BRICKWRIGHT-PLAN.
   **Done** (stc-compiler `keil2ack.py`, `language: "keil"` on the ACK
   route): Keil `sbit`/`sfr`/`bit`, memory-space keywords, `_at_`,
   `interrupt N` (per-platform vector names) and `<intrins.h>` map onto the
-  M3.4 convention. On a benchmark of 597 Keil projects, 540 (90%) compile
-  with the SDCC route and 500 (83%) with the ACK route.
+  M3.4 convention. The external benchmark reported in
+  [PR #88](https://github.com/CrispStrobe/ack/pull/88) records 540 (90%) SDCC
+  and 500 (83%) ACK compile successes among 597 Keil projects. These are
+  historical service-integration results, not a rerun against the combined
+  Wasm compiler or a claim that those projects execute.
 - **M5.4 Browser compatibility route**: the i51/Z80 interface introduced by
   PR #81 is backed by the canonical multi-target Wasm compiler. Its legacy
   single-source request/result shape, build command and browser demo remain;
