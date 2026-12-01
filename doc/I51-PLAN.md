@@ -320,6 +320,18 @@ The main route. Split into small, separately reviewable steps.
   generic 8052 57 of 58 (SemaTest, Modula-2 coroutines, stops with
   EMEMFLT: M3.8); blink, hello and the bw-board LED check pass on all five
   platforms. Open: the level-5 bench runs.
+  Pascal on the 256-byte parts (2026-12-01): a writeln needed 72 bytes
+  of EM stack above a 32-byte heap gap, while stc89/stc15w have 53. Now
+  `ACKCONF_PC_FLATWRITE` (all i51 platforms) lets `_wrs` and `_wsi` copy
+  their characters themselves instead of going through `_wss`/`_wstrin`
+  (57 bytes for a string writeln); the gap kept above the heap is a
+  per-platform `.stkgap` in boot.s, 16 on the small parts, as is their
+  interrupt EM stack (32 elsewhere); their Pascal buffer is 1 byte
+  (`PC_BUFLEN`, `-B1`). `mach/i51/examples/hello.p` runs on all five
+  platforms (CI). Measured on stc89: hello.p has 36 bytes of stack to
+  spare, the compact integer fixture 6. String constants and the
+  source file name Pascal records live in the same 256 bytes, so longer
+  programs still run out there.
 - **M3.7 Constants in flash**: a library read path (`code_read8/16`,
   string helpers) for tables in code memory. DoD: lookup-table fixture at
   level 4.

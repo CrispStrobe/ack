@@ -55,6 +55,17 @@ void _wrs(int len, char* s, struct file* f)
 {
 	if (len < 0)
 		_trp(EWIDTH);
+#if ACKCONF_PC_FLATWRITE
+	/* _wss(len, len, ...) pads nothing: copy here, two frames less of
+	 * stack on the small parts. */
+	_wf(f);
+	while (--len >= 0)
+	{
+		*f->ptr = *s++;
+		_outcpt(f);
+	}
+#else
 	/* Equal width and length need no truncation or duplicate width check. */
 	_wstrin(len, len, s, f);
+#endif
 }

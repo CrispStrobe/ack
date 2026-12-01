@@ -50,9 +50,9 @@
 	mov a,.sph
 	subb a,r3
 	mov .sph,a
-	! Stack overflow: SP must stay above HP + 32.
+	! Stack overflow: SP must stay above HP + .stkgap (boot.s).
 	mov a,.hpl
-	add a,#32
+	add a,#.stkgap
 	mov r2,a
 	mov a,.hph
 	addc a,#0
@@ -392,12 +392,12 @@
 	mov .spl,r6
 	mov .sph,r7
 	ret
-! New heap pointer: below SP - 32, or trap EHEAP.
+! New heap pointer: below SP - .stkgap, or trap EHEAP.
 .str2:
 	lcall .pop16
 	clr c
 	mov a,.spl
-	subb a,#32
+	subb a,#.stkgap
 	mov r2,a
 	mov a,.sph
 	subb a,#0

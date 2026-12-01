@@ -30,4 +30,8 @@
 /* Modula-2 InOut number buffer: WriteInt etc. use twice this in stack. */
 #define ACKCONF_M2_NUMBUF 32
 
+/* Pascal: write('string') copies the string itself instead of going
+ * through _wss and _wstrin (lang/pc/libpc/wrs.c). */
+#define ACKCONF_PC_FLATWRITE 1
+
 #endif
