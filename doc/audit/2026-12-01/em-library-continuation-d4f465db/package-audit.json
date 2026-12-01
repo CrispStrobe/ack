@@ -1,0 +1,754 @@
+{
+  "status": "passed",
+  "source": {
+    "changedPaths": [],
+    "dirty": false,
+    "repository": "https://github.com/CrispStrobe/ack",
+    "revision": "d4f465db718261a88ce3c0f80dbd0d1f24fa674f",
+    "sourceFileCount": 9117,
+    "sourceTreeSha256": "b393d951d41ccd020037c2e8d4cc5c4a0f1dbb5707a82f0b722610d31d32b7c6"
+  },
+  "sourceGitTree": "eb3ef8465844e62fa41c7cd16fe5275441990c5b",
+  "archive": {
+    "bytes": 11539370,
+    "path": "/home/agent/ack-continuation-475c0c3ff217/.obj/wasm/ack-wasm.zip",
+    "sha256": "7f0379fc2392c35b5d51f7ea77561d90f5569fa908267f841810ad26f5c45ed3"
+  },
+  "manifestSha256": "b17d3b235631b18430b747646506f70258cbbeb0560e9e0a6caaa0cdd482ba34",
+  "packageFiles": 146,
+  "filesystemPayloads": 550,
+  "nativeFiles": 646,
+  "nativeInventorySha256": "d913dc163ba2bf9d35246c6f14ac494a233dc9994fc45ff76c3be7c51b9d6762",
+  "assets": [
+    {
+      "path": "8080-NOTICE.txt",
+      "bytes": 188,
+      "sha256": "305cc8e84ab7c75474baace9c23cb3c55fdeca87ac31251c6cde6ffc52e08392"
+    },
+    {
+      "path": "ACK-Copyright.txt",
+      "bytes": 1649,
+      "sha256": "9cd72a06dabcb75ce3a80d255ba37c507d43fa781e84780467e5c0b7d57eab02"
+    },
+    {
+      "path": "Emscripten-LICENSE.txt",
+      "bytes": 5093,
+      "sha256": "620a78084fc7ca97c0b5dea9abf891f3ffcadfdbf305276f099c9c4e12fc1d86"
+    },
+    {
+      "path": "Fortran-NOTICE.txt",
+      "bytes": 1183,
+      "sha256": "3b0c3ff400cb2100037d4d5ac79aca6e859737aaac3848eb48a68689d2b9e83a"
+    },
+    {
+      "path": "ack-driver.mjs",
+      "bytes": 67207,
+      "sha256": "8f5d357600e185a1d4cdb414ae337ab067349799ee8dff9156a4f8f1d2ea24cb"
+    },
+    {
+      "path": "ack-driver.wasm",
+      "bytes": 44962,
+      "sha256": "1dfd662079139d00a40a77ae81236f50f98f7125a1f9b433c7c354336a3b2ea6"
+    },
+    {
+      "path": "ack-i51.mjs",
+      "bytes": 10786,
+      "sha256": "ed8f7be2e68b7fecf3b1de049a3d6d940c9321979a5098ab6802e0edbf9e4eb9"
+    },
+    {
+      "path": "ack.mjs",
+      "bytes": 16361,
+      "sha256": "ef00a8e509eea949ff356b20d32bd0324df390045ae81c12eac50ba37450b7e3"
+    },
+    {
+      "path": "compiler-rt-LICENSE.txt",
+      "bytes": 16708,
+      "sha256": "1a8f1058753f1ba890de984e48f0242a3a5c29a6a8f2ed9fd813f36985387e8d"
+    },
+    {
+      "path": "cpm-runtime.mjs",
+      "bytes": 9880,
+      "sha256": "d3e689faf1bc77835224c282781ceabfc76539ece8e8611ab62dc025c2371bd0"
+    },
+    {
+      "path": "cpm-worker.mjs",
+      "bytes": 1208,
+      "sha256": "aa136679d637584a5a62c961d120d4d1ebdf50dae029a969c827f933aa5cde2f"
+    },
+    {
+      "path": "cpm.mjs",
+      "bytes": 8589,
+      "sha256": "c44922d92976ef954828c0277dfd782e0179359478697783a6e9cd0b87268e91"
+    },
+    {
+      "path": "cpmemu.mjs",
+      "bytes": 61121,
+      "sha256": "2c63e644e242bcca4edc946cddafc666a6388f8d3545fe83a9c73a35c3be2b64"
+    },
+    {
+      "path": "cpmemu.wasm",
+      "bytes": 39091,
+      "sha256": "237807db19e2b22d8ea4d48db6d5c2817ccee4624d6d0e0511d398676fb85be7"
+    },
+    {
+      "path": "editor.mjs",
+      "bytes": 17060,
+      "sha256": "fc4950815847339a6ad4595bcecf33f81d595e090553851584ce31cb58cff313"
+    },
+    {
+      "path": "filesystem.json",
+      "bytes": 27479963,
+      "sha256": "6ce595d8aa7a422c1f66a14cc98d2166a4feb625ebf1009cfdb7b19d213e0032"
+    },
+    {
+      "path": "i51-blink.c",
+      "bytes": 1008,
+      "sha256": "fdba5b30612ac09a1c461d5ccf42fc34be2ccd2f58af64e3b24755f6d87a65d8"
+    },
+    {
+      "path": "i51-worker.mjs",
+      "bytes": 4178,
+      "sha256": "5dc9e8c8a62bebbb4c7483584b6afcfcfd13bb3a973f68be5668d9e957d38814"
+    },
+    {
+      "path": "i51.html",
+      "bytes": 4833,
+      "sha256": "68e2fdc584331b1e463d13bbde0a45ab8edfa9e0243d008d6361b3e24a1b217e"
+    },
+    {
+      "path": "index.html",
+      "bytes": 3796,
+      "sha256": "63b5a4b763241c5062e5676517426f9f36da8ec6546c612447edce7e8e4b1aa5"
+    },
+    {
+      "path": "libcxxabi-LICENSE.txt",
+      "bytes": 16706,
+      "sha256": "e2b35be49f7284a45b7baca8fc7b3ab7440e7902392b2528a457816b5bb2a15c"
+    },
+    {
+      "path": "libunwind-LICENSE.txt",
+      "bytes": 16706,
+      "sha256": "b5efebcaca80879234098e52d1725e6d9eb8fb96a19fce625d39184b705f7b6d"
+    },
+    {
+      "path": "manifest.json",
+      "bytes": 208020,
+      "sha256": "b17d3b235631b18430b747646506f70258cbbeb0560e9e0a6caaa0cdd482ba34"
+    },
+    {
+      "path": "musl-COPYRIGHT.txt",
+      "bytes": 6204,
+      "sha256": "f9bc4423732350eb0b3f7ed7e91d530298476f8fec0c6c427a1c04ade22655af"
+    },
+    {
+      "path": "offline-worker.js",
+      "bytes": 10907,
+      "sha256": "3f64ca91050f0caeac4ccefbdce8dbb7313fcfeff02456589f61034188afdaf1"
+    },
+    {
+      "path": "offline.mjs",
+      "bytes": 8839,
+      "sha256": "fff92ddf1e35a81d959cbf4cf1bb5173540fee3e84c9e40ef9765fc5c34b0ce9"
+    },
+    {
+      "path": "runtime.mjs",
+      "bytes": 17129,
+      "sha256": "8099eda26a8a00b6d14703baa320f6dc64d0194c03f56cb2a42599fe5cb8368c"
+    },
+    {
+      "path": "stage-a68s24.mjs",
+      "bytes": 76578,
+      "sha256": "25046c8f1289722479ec5ae875935e2b98cc3074158c8ac4bb021d9662adf98a"
+    },
+    {
+      "path": "stage-a68s24.wasm",
+      "bytes": 180395,
+      "sha256": "2134b7acd9c4fb1e7617581977e5a099855fc8374e4bf74b44ae91c3202e4163"
+    },
+    {
+      "path": "stage-a68s44.mjs",
+      "bytes": 76578,
+      "sha256": "c1f4e0bbc9fe0662346b876517e3472c896f666afe5cb0a6bc3cf8c442c8b4d9"
+    },
+    {
+      "path": "stage-a68s44.wasm",
+      "bytes": 180395,
+      "sha256": "f2c9fda39ea5c6816e58eeca12301b63b823fa671074ed5df3e36c20db5f3033"
+    },
+    {
+      "path": "stage-as.mjs",
+      "bytes": 66168,
+      "sha256": "0bcbf259be3dead0a951e7fce9a272a2914ce7e868eeaac3aa5fa54f787f77b3"
+    },
+    {
+      "path": "stage-as.wasm",
+      "bytes": 59958,
+      "sha256": "a6527cfee1769c86968b48ff197bf3a023b0f834e5d60d2f3aa5f623763ad76b"
+    },
+    {
+      "path": "stage-aslod.mjs",
+      "bytes": 64585,
+      "sha256": "165af578028b954451815f532d7204b0ec4e2d3f44be7a1d81f124175672f6f9"
+    },
+    {
+      "path": "stage-aslod.wasm",
+      "bytes": 27047,
+      "sha256": "b6090583c29c88bd2bcc0be26ef49988b0dc756f204007579270add0138995cd"
+    },
+    {
+      "path": "stage-basic.mjs",
+      "bytes": 64043,
+      "sha256": "ed29e13a4631b3090faf3ef2b2c12df8fec00b17e840a33ec34684b6733d7fa2"
+    },
+    {
+      "path": "stage-basic.wasm",
+      "bytes": 90696,
+      "sha256": "aec9fe1b1836f60f24da343b07f49cc5a6608a3c024d66fa453392742a7f12e0"
+    },
+    {
+      "path": "stage-bin-aelflod.mjs",
+      "bytes": 64597,
+      "sha256": "d5f9cbbd03414438dc9214b62cc62fadfd97f05c7801f925cd98e2f8782ae469"
+    },
+    {
+      "path": "stage-bin-aelflod.wasm",
+      "bytes": 26633,
+      "sha256": "4a70479fd95070a495690a20742e7425de35c3f7fa36f5a1ddbd4fa4d517990b"
+    },
+    {
+      "path": "stage-cem.mjs",
+      "bytes": 65353,
+      "sha256": "b71e663acabbe2a576cef440c1f777cf976e63e59d6bec4f11879baa04e21bd0"
+    },
+    {
+      "path": "stage-cem.wasm",
+      "bytes": 137704,
+      "sha256": "77a0d6e254a2051b0e309bb5af8221757491abb883f6cff07411b144d6d81994"
+    },
+    {
+      "path": "stage-cpp.mjs",
+      "bytes": 66575,
+      "sha256": "ca3dae0a02a6c81c3b89fc97c3fc7d8488580776454e136e41784f0d6e83bd6c"
+    },
+    {
+      "path": "stage-cpp.wasm",
+      "bytes": 59741,
+      "sha256": "8cf1ba1e500cfed9105b135358680410a3ad926e3d281040e89535d17d433495"
+    },
+    {
+      "path": "stage-em-int.mjs",
+      "bytes": 76578,
+      "sha256": "978b6919aa09b7c238362f615106d57899293163f894a8e056ad90dfc702f9a7"
+    },
+    {
+      "path": "stage-em-int.wasm",
+      "bytes": 177497,
+      "sha256": "cc5fe4f588cc0cd650ff03b8a3608daa0548951fbbf34ac11df9ed9e304d9cfd"
+    },
+    {
+      "path": "stage-emvm-host.mjs",
+      "bytes": 70297,
+      "sha256": "1db96315045fe3e4903401f66970490872bf88aded020a9eec48f3fdc4adcac5"
+    },
+    {
+      "path": "stage-emvm-host.wasm",
+      "bytes": 41892,
+      "sha256": "ea4ffdb7da7a4b4eb837c188b56b256a693fb5418e4009c5bd761183d9728ab0"
+    },
+    {
+      "path": "stage-f2c.mjs",
+      "bytes": 65929,
+      "sha256": "d9d17a3162c855b85ba76071003a7a582199ab209dffaf8d52cdbbb427a47977"
+    },
+    {
+      "path": "stage-f2c.wasm",
+      "bytes": 237107,
+      "sha256": "77d55af4a00fe782424f3a8e22e7cd2a18a233f70483a4272bb9b663c381c71a"
+    },
+    {
+      "path": "stage-led.mjs",
+      "bytes": 64812,
+      "sha256": "35422ab127c27b30af1ac4070e6606c5835127e08736928d8afbdb954b3a931c"
+    },
+    {
+      "path": "stage-led.wasm",
+      "bytes": 48192,
+      "sha256": "5d9f0ef27b8e8a1410d9c12f16e71c194e02dbf3bafd1dbcd646b854d64b2843"
+    },
+    {
+      "path": "stage-lib-ack-cvmach.mjs",
+      "bytes": 64388,
+      "sha256": "5f776e71ffb020c5c4f70e8d8087a63ed447d3b3197fd75edfcf6ce208cdb02a"
+    },
+    {
+      "path": "stage-lib-ack-cvmach.wasm",
+      "bytes": 25476,
+      "sha256": "57226e19bcef6cb3f8e4fb3ace6d800342c1dbc9c2bb64be0fcbd12a278a2210"
+    },
+    {
+      "path": "stage-lib-ack-em_ass.mjs",
+      "bytes": 65951,
+      "sha256": "ce56fe7895c28e8767af7f63706f062f9e5ce7031f50b596279f71d63d05a694"
+    },
+    {
+      "path": "stage-lib-ack-em_ass.wasm",
+      "bytes": 59367,
+      "sha256": "75dc053dfd21a2c4b74bb5fb927cfac703087ac2f24cb80493979030c45c9a4f"
+    },
+    {
+      "path": "stage-lib-ack-linux386-as.mjs",
+      "bytes": 66202,
+      "sha256": "c30ea47d70f6858289f8a86717e1d41414e8e54fcaac824a893dae53bd264670"
+    },
+    {
+      "path": "stage-lib-ack-linux386-as.wasm",
+      "bytes": 80377,
+      "sha256": "245cbec5b75ce7790d1bed2455cc1e9c3d2de169cfc255a6b698eef6edb76298"
+    },
+    {
+      "path": "stage-lib-ack-linux386-ncg.mjs",
+      "bytes": 65180,
+      "sha256": "b049c14b26681d5f90aa59dfbdffe654c4f260a9e2fe8589a629861e6312ca8d"
+    },
+    {
+      "path": "stage-lib-ack-linux386-ncg.wasm",
+      "bytes": 106491,
+      "sha256": "de5efbfe435b8874ab59ce68726e09f0cd69bdcd41f26a963af433d8989d23c9"
+    },
+    {
+      "path": "stage-lib-ack-linux68k-as.mjs",
+      "bytes": 66202,
+      "sha256": "ea844fe4612d395bb4baf71e8824376ce690946d697003ede761d003f428e3da"
+    },
+    {
+      "path": "stage-lib-ack-linux68k-as.wasm",
+      "bytes": 86393,
+      "sha256": "e68d0192a5174c00b3fa9328010dac2bd55522f4cbeacc58920d52c713a3d054"
+    },
+    {
+      "path": "stage-lib-ack-linux68k-ncg.mjs",
+      "bytes": 65180,
+      "sha256": "7accaea800172464b6330b4709498b0640223c1826e1811b346260f2fb58a894"
+    },
+    {
+      "path": "stage-lib-ack-linux68k-ncg.wasm",
+      "bytes": 118782,
+      "sha256": "9fe649b686b290ad24de8ba18bbb8f98e1236e18bd3b4710384e79143f73684d"
+    },
+    {
+      "path": "stage-lib-ack-linuxmips-as.mjs",
+      "bytes": 66204,
+      "sha256": "672bee4b8697a25bf3f40d50f047cfbdf1bedf98553a6e4a6f386ee4565a4ac6"
+    },
+    {
+      "path": "stage-lib-ack-linuxmips-as.wasm",
+      "bytes": 89416,
+      "sha256": "dff51d8f0242450ca7886167d7b6e3785a35bb365d396f6a580d3192e87e2ad2"
+    },
+    {
+      "path": "stage-lib-ack-linuxmips-mcg.mjs",
+      "bytes": 64366,
+      "sha256": "286665db8af3633c775062d210a2fba7c656c427315ebe39a706f5bfee6ff141"
+    },
+    {
+      "path": "stage-lib-ack-linuxmips-mcg.wasm",
+      "bytes": 154313,
+      "sha256": "930c577e9055f477ea9e20d7ed9b068babcc82e00a3546676f0bf66e8d236b8d"
+    },
+    {
+      "path": "stage-lib-ack-linuxmips-top.mjs",
+      "bytes": 61089,
+      "sha256": "9eb93f4a6a5f9bc6d153ec139d1f70c807024b46a80d23b5d71e1586b7577a19"
+    },
+    {
+      "path": "stage-lib-ack-linuxmips-top.wasm",
+      "bytes": 23636,
+      "sha256": "f1457a63c7f1fb7eb7caca47ab62d0e70d94f19807e10fa456c86cbfdcccad96"
+    },
+    {
+      "path": "stage-lib-ack-linuxppc-as.mjs",
+      "bytes": 66202,
+      "sha256": "867be474ea98df0af038c36e3f8387cabd5e629c79f7be79f9dd7a60e83b4615"
+    },
+    {
+      "path": "stage-lib-ack-linuxppc-as.wasm",
+      "bytes": 84160,
+      "sha256": "5a10583b6513e055a0a2dad7fc41cb869bacc0fb69c23f777eac0664fbe3c85c"
+    },
+    {
+      "path": "stage-lib-ack-linuxppc-ncg.mjs",
+      "bytes": 65180,
+      "sha256": "8625328c7bef372b6ff2d77762bc9ac683db04d3e3c5c27158c9469998ffb418"
+    },
+    {
+      "path": "stage-lib-ack-linuxppc-ncg.wasm",
+      "bytes": 106535,
+      "sha256": "dc0a6be07de9f5170ac4c47062a0ae1347659ff98c5e6922cec91c67009d1701"
+    },
+    {
+      "path": "stage-lib-ack-linuxppc-top.mjs",
+      "bytes": 61087,
+      "sha256": "364c230ae955ff061c7f359a3c6aaf2b1e1a266283af8a986500934c8f990215"
+    },
+    {
+      "path": "stage-lib-ack-linuxppc-top.wasm",
+      "bytes": 35593,
+      "sha256": "65ba50ba5922f8a8e45df1b516b5ffb29877ec863c73ec0bbea0f489bbceeda5"
+    },
+    {
+      "path": "stage-lib-ack-mcs51-as.mjs",
+      "bytes": 66196,
+      "sha256": "5c32d9dd2d01c007b0a0191819e8aa6244a6cb862a31d5720226cf2abafb958d"
+    },
+    {
+      "path": "stage-lib-ack-mcs51-as.wasm",
+      "bytes": 65672,
+      "sha256": "f0201f2525aa5012546becc7e91986ccdbc2ca5a93474813e2ba1441ce311449"
+    },
+    {
+      "path": "stage-lib-ack-mcs51-be.mjs",
+      "bytes": 65098,
+      "sha256": "5076100ceb1eb41d71742e4e6fd41e287fea5c27550e748cc3ef50ce173d6d5a"
+    },
+    {
+      "path": "stage-lib-ack-mcs51-be.wasm",
+      "bytes": 118288,
+      "sha256": "1d26a00851a72ff688e5af01629dcd2cbfc386e9b353e88fcdbcba6132d2a060"
+    },
+    {
+      "path": "stage-lib-ack-minix68k-as.mjs",
+      "bytes": 66202,
+      "sha256": "e9586c7e551b0b2bcf9a423f3464b02acd549b1e6cf6d93276c6534fac928207"
+    },
+    {
+      "path": "stage-lib-ack-minix68k-as.wasm",
+      "bytes": 78447,
+      "sha256": "1e15bc1fa7508a241bd5db6406deeffebcdfc45dc2c66072fc4567a07cf4a910"
+    },
+    {
+      "path": "stage-lib-ack-minix68k-cv.mjs",
+      "bytes": 64549,
+      "sha256": "93255e52e7d704330ea7d6c0f1f7fba9700b9a1a9b8b60dcbe3d84576f0171e9"
+    },
+    {
+      "path": "stage-lib-ack-minix68k-cv.wasm",
+      "bytes": 27636,
+      "sha256": "93e0ff3f34498b295e7a86eb16fa940285ddaedc325da9de01e0db4936e1c40d"
+    },
+    {
+      "path": "stage-lib-ack-minix68k-ncg.mjs",
+      "bytes": 65180,
+      "sha256": "8bcabb85c3672a29f5afd9d3b7412371149dbce62c5e7ab5008e1a959b654c77"
+    },
+    {
+      "path": "stage-lib-ack-minix68k-ncg.wasm",
+      "bytes": 115620,
+      "sha256": "c9d5a851edeed1e0ce9b213d2b4438b80e6c85fac9f9f6eadfb7569c8dae51cd"
+    },
+    {
+      "path": "stage-lib-ack-msdos386-as.mjs",
+      "bytes": 66202,
+      "sha256": "bab7dc3a0f7339f75bb5e63418c9db9209ae7fce6695c57e3ed6188f69d9fb7a"
+    },
+    {
+      "path": "stage-lib-ack-msdos386-as.wasm",
+      "bytes": 80377,
+      "sha256": "9191d437dca9ea178d91dc883ce8ea88188f33b8d3a78816c5d91770c32cb074"
+    },
+    {
+      "path": "stage-lib-ack-msdos386-ncg.mjs",
+      "bytes": 65180,
+      "sha256": "b19d64d6074332439ff96e82ce1a548bde966ddae246daa5b073be25ebd7cd93"
+    },
+    {
+      "path": "stage-lib-ack-msdos386-ncg.wasm",
+      "bytes": 106491,
+      "sha256": "de5efbfe435b8874ab59ce68726e09f0cd69bdcd41f26a963af433d8989d23c9"
+    },
+    {
+      "path": "stage-lib-ack-msdos86-as.mjs",
+      "bytes": 66200,
+      "sha256": "078265b5d8c5963fb9f5cf7375cb7c034a188652e046bb080e217a72e2d7fea5"
+    },
+    {
+      "path": "stage-lib-ack-msdos86-as.wasm",
+      "bytes": 71896,
+      "sha256": "2b8390786783bb4b1f6bf2edf661be46a8f6b10f6c09c99e9333855211ba10ba"
+    },
+    {
+      "path": "stage-lib-ack-msdos86-ncg.mjs",
+      "bytes": 65178,
+      "sha256": "2b37268e377211a12659ba3e2cdc672caa90dc61680f7c2a0e3d27a880f218ad"
+    },
+    {
+      "path": "stage-lib-ack-msdos86-ncg.wasm",
+      "bytes": 102088,
+      "sha256": "ecf052ebb6aa2a08c8a52ba9435d005384b6e0950e9e0c93bfbf78bb55258178"
+    },
+    {
+      "path": "stage-lib-ack-osx386-as.mjs",
+      "bytes": 66198,
+      "sha256": "5c6b2d56da29c747648792c77e6e0ee36efebc025cc151a485db4604a9eabbe1"
+    },
+    {
+      "path": "stage-lib-ack-osx386-as.wasm",
+      "bytes": 80373,
+      "sha256": "3c68de3cda81ce0c72a233b561f0e231f92f466dcfeeae82375aa6429ab03050"
+    },
+    {
+      "path": "stage-lib-ack-osx386-ncg.mjs",
+      "bytes": 65176,
+      "sha256": "d43fada6173ef964184e0011e09cb14e66ba189dd5f3cab7fe3512f567c273eb"
+    },
+    {
+      "path": "stage-lib-ack-osx386-ncg.wasm",
+      "bytes": 106491,
+      "sha256": "de5efbfe435b8874ab59ce68726e09f0cd69bdcd41f26a963af433d8989d23c9"
+    },
+    {
+      "path": "stage-lib-ack-osxppc-as.mjs",
+      "bytes": 66198,
+      "sha256": "85bf109801957a49dfa00063f0811e8c0c2e71d5ff85c8a8b62a08f4708fbcb0"
+    },
+    {
+      "path": "stage-lib-ack-osxppc-as.wasm",
+      "bytes": 84160,
+      "sha256": "d33cd7d9ba4743ecc6cc79c471955b2d568c603bd15060fdd43e22807e94aaab"
+    },
+    {
+      "path": "stage-lib-ack-osxppc-ncg.mjs",
+      "bytes": 65176,
+      "sha256": "800077f42447a7a7e87221e0f2479876dec0e466b3206d7620de9b41e181933a"
+    },
+    {
+      "path": "stage-lib-ack-osxppc-ncg.wasm",
+      "bytes": 106535,
+      "sha256": "dc0a6be07de9f5170ac4c47062a0ae1347659ff98c5e6922cec91c67009d1701"
+    },
+    {
+      "path": "stage-lib-ack-osxppc-top.mjs",
+      "bytes": 61083,
+      "sha256": "70035256f48e8d4c8807313087624012fdd5c31e6b5d89db305eb74cd29febec"
+    },
+    {
+      "path": "stage-lib-ack-osxppc-top.wasm",
+      "bytes": 35593,
+      "sha256": "65ba50ba5922f8a8e45df1b516b5ffb29877ec863c73ec0bbea0f489bbceeda5"
+    },
+    {
+      "path": "stage-lib-ack-pc86-as.mjs",
+      "bytes": 66194,
+      "sha256": "9cf4245fbeae752e6509cbf65d091ce76196e46a5800a7dbd2ce5c06da388e0d"
+    },
+    {
+      "path": "stage-lib-ack-pc86-as.wasm",
+      "bytes": 71896,
+      "sha256": "0103e8f1603abdfa2178fd12770edcca2e8d2e73a9bf8fb720ec759b5d298abe"
+    },
+    {
+      "path": "stage-lib-ack-pc86-ncg.mjs",
+      "bytes": 65172,
+      "sha256": "a2d7168cf9b9f4fe1fd05a63d820b4053d78819a39f7039f5e724655884678ce"
+    },
+    {
+      "path": "stage-lib-ack-pc86-ncg.wasm",
+      "bytes": 102088,
+      "sha256": "ecf052ebb6aa2a08c8a52ba9435d005384b6e0950e9e0c93bfbf78bb55258178"
+    },
+    {
+      "path": "stage-lib-ack-pdpv7-as.mjs",
+      "bytes": 66196,
+      "sha256": "bc23f1821a450bf32307edfc7165d87b4d8196cf8b91c7cbd6fa13c0cdad942d"
+    },
+    {
+      "path": "stage-lib-ack-pdpv7-as.wasm",
+      "bytes": 64665,
+      "sha256": "ae23fcefef994fc18796e9d60e6da55cf9188a7d8acb8fc15311d43205f02da3"
+    },
+    {
+      "path": "stage-lib-ack-pdpv7-cg.mjs",
+      "bytes": 64483,
+      "sha256": "17af0976931ffffd0f4196a23084fc64cb75561e55bfab5e1982cf8ad7ec5143"
+    },
+    {
+      "path": "stage-lib-ack-pdpv7-cg.wasm",
+      "bytes": 94739,
+      "sha256": "ca9cc19f198fa8eac6c61c70ac51ff9470a84e0e7d1d5c0d7d04a60d916daf42"
+    },
+    {
+      "path": "stage-lib-ack-pdpv7-cv.mjs",
+      "bytes": 64607,
+      "sha256": "7e10671c68526c4d37e36c1e47bff78a6a998a9209566be1f18ffba8a42370d4"
+    },
+    {
+      "path": "stage-lib-ack-pdpv7-cv.wasm",
+      "bytes": 22027,
+      "sha256": "9786044b9b793f7c7f7ace3fde1dbae38e335e03620128002defd70c37796164"
+    },
+    {
+      "path": "stage-lib-ack-pdpv7-top.mjs",
+      "bytes": 61081,
+      "sha256": "576199a78a887d77be56f07f59b62b81a83328a238a5f21c389948bd9d148a47"
+    },
+    {
+      "path": "stage-lib-ack-pdpv7-top.wasm",
+      "bytes": 25382,
+      "sha256": "05873126fe6558db7ec289c5130ee17fc5bb7a194b2e1360e16370bccbca70a3"
+    },
+    {
+      "path": "stage-lib-ack-rpi-as.mjs",
+      "bytes": 66192,
+      "sha256": "0ccbf0ece023bc90ba062c0e56ddf32fcac28ae7dbcf73823e47454972b11d92"
+    },
+    {
+      "path": "stage-lib-ack-rpi-as.wasm",
+      "bytes": 66339,
+      "sha256": "ea974fa75c16395203e0501d1c0b75cb7b27ef3bd829d3aee116c4d409d8491e"
+    },
+    {
+      "path": "stage-lib-ack-rpi-ncg.mjs",
+      "bytes": 65170,
+      "sha256": "0ef5e66e2978ba86d8461520edbff48955302abd5e79ae71ca80c203fae61a53"
+    },
+    {
+      "path": "stage-lib-ack-rpi-ncg.wasm",
+      "bytes": 83806,
+      "sha256": "717d170586b59958ffaf24319e024cba77255268c044e4a1c016c5459f1c863a"
+    },
+    {
+      "path": "stage-lib-ack-stc12-as.mjs",
+      "bytes": 66196,
+      "sha256": "a01bd1612a477085a0e940d75758ed4e21712a3566d2b910b3aeeff5fc41f4fd"
+    },
+    {
+      "path": "stage-lib-ack-stc12-as.wasm",
+      "bytes": 65672,
+      "sha256": "f01ed8d73c87dbe341d9bdddd94d8d86441b402ae898388594a69c2689d007d8"
+    },
+    {
+      "path": "stage-lib-ack-stc15-as.mjs",
+      "bytes": 66196,
+      "sha256": "b7d2497716c70ddd53ac0e1838bc07cf09cdf64bef32d6544ae228f783feacc0"
+    },
+    {
+      "path": "stage-lib-ack-stc15-as.wasm",
+      "bytes": 65672,
+      "sha256": "fb1dde2d3a49f9856264204d4dc362a527d442e27a95cce2407ead4042a1fb00"
+    },
+    {
+      "path": "stage-lib-ack-stc15w-as.mjs",
+      "bytes": 66198,
+      "sha256": "e6535cdaecaf49c84ecafcff6a7de9b57dbf3e1aecdf8ae1143e35bef1374b00"
+    },
+    {
+      "path": "stage-lib-ack-stc15w-as.wasm",
+      "bytes": 65672,
+      "sha256": "5149816e6502630eae98cba49564566dc344123a0fb82d2913cfd5004ebf41b2"
+    },
+    {
+      "path": "stage-lib-ack-stc89-as.mjs",
+      "bytes": 66196,
+      "sha256": "fedf4d04cbee0546173d6c977f0373bce212ff94e02e303f8ce23ec9fd070893"
+    },
+    {
+      "path": "stage-lib-ack-stc89-as.wasm",
+      "bytes": 65672,
+      "sha256": "5af67a73ccbe807b531ef18504f95caac3376cb0997d55cb24f3ad49955ed25a"
+    },
+    {
+      "path": "stage-lib-ack-z80bench-as.mjs",
+      "bytes": 66202,
+      "sha256": "6101e83368907a051c75b1282e41dfc74c90544baef10001aca30bd5e2b06347"
+    },
+    {
+      "path": "stage-lib-ack-z80bench-as.wasm",
+      "bytes": 59967,
+      "sha256": "7be1fbcb5d3af818991ef739732682b0ae0f1064e48460148d139822f5abd5e0"
+    },
+    {
+      "path": "stage-lib-ack-z80bench-ncg.mjs",
+      "bytes": 65180,
+      "sha256": "d0763abb7b68dd6cfdd6625e027adae373088427dfea9dba7fbcaa4e42631df8"
+    },
+    {
+      "path": "stage-lib-ack-z80bench-ncg.wasm",
+      "bytes": 88299,
+      "sha256": "0e4ac1996654bc76dae40ddce7df789fa3453ddb53e234b8b6805e17e7b7e6a9"
+    },
+    {
+      "path": "stage-lib-ack-z80bench-top.mjs",
+      "bytes": 61087,
+      "sha256": "4474e8126b7c373172db7fadc3783caaec629bf4aa63c3f7480b8d21cf177caf"
+    },
+    {
+      "path": "stage-lib-ack-z80bench-top.wasm",
+      "bytes": 28241,
+      "sha256": "6ed102d07fbb4bdae431fd973042b98e771a2e6cef4d0297c6c1a986e095b69d"
+    },
+    {
+      "path": "stage-m2.mjs",
+      "bytes": 65110,
+      "sha256": "8819874f90551e85d249abb86890772186bff1561948b42c8f729348d82d740e"
+    },
+    {
+      "path": "stage-m2.wasm",
+      "bytes": 135874,
+      "sha256": "7d27d87df7599a207d960432291c2e590b993dee4e337b51c4372ac25b4b1660"
+    },
+    {
+      "path": "stage-ncg.mjs",
+      "bytes": 65146,
+      "sha256": "140c0d160b447208f11c7c568dd52986dde52498b0461d6123e53dec65b8712d"
+    },
+    {
+      "path": "stage-ncg.wasm",
+      "bytes": 88410,
+      "sha256": "43990e7b9784880ba6c6c3bca00ba9a8fd93db8c475419ae23eb5b48a9b5aae0"
+    },
+    {
+      "path": "stage-occam.mjs",
+      "bytes": 64491,
+      "sha256": "29721acfa03bffa57fd62dfbd31d9fdfd5b58d382ac4390f324d6c63f5f5963d"
+    },
+    {
+      "path": "stage-occam.wasm",
+      "bytes": 62001,
+      "sha256": "0480b852f8bf5d54bd5148e3309dc89b41547e7546a66c64574fb31c82369cd6"
+    },
+    {
+      "path": "stage-opt.mjs",
+      "bytes": 66793,
+      "sha256": "f263d9eba6a0e71afdf50e8a5ea5207ccdad5ce14fa5b6d09a57b6fce1f2c205"
+    },
+    {
+      "path": "stage-opt.wasm",
+      "bytes": 59830,
+      "sha256": "7b8a39865733a15623db7e40605ff1a8b48e3ad3b1f2204cdb4ecfc5aa8f2cee"
+    },
+    {
+      "path": "stage-pc.mjs",
+      "bytes": 65351,
+      "sha256": "649572fd9ea1420053024692ff85f8300f7e6eb0733678b46895c51424d5bff6"
+    },
+    {
+      "path": "stage-pc.wasm",
+      "bytes": 120013,
+      "sha256": "2a5524be5aa09a848490028a06c2c736ce6b3f9c1053728cb6ccd39605ff367c"
+    },
+    {
+      "path": "stage-top.mjs",
+      "bytes": 61053,
+      "sha256": "6b313767b250823ccf7f8dbf500bec038233e333c835af374a3e485f1ee1dcd2"
+    },
+    {
+      "path": "stage-top.wasm",
+      "bytes": 28241,
+      "sha256": "6ed102d07fbb4bdae431fd973042b98e771a2e6cef4d0297c6c1a986e095b69d"
+    },
+    {
+      "path": "worker.mjs",
+      "bytes": 1290,
+      "sha256": "675774ab9ce0ab2130eb6170bf6fbf225920904599675d585a8e398f295267ff"
+    }
+  ]
+}
