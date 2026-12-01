@@ -1,0 +1,20 @@
+{
+  "qualifiedSource": "8a41c722101015110813c4d46b601be9ba1f56f8",
+  "scope": "genuine word2/pointer4 CPEM, all five paired initialization images, nine-module frontend and Algol source emission",
+  "targetRuntimeQualified": false,
+  "cpemSizes": [
+    4,
+    8,
+    18,
+    1024,
+    32,
+    2,
+    2,
+    2,
+    4
+  ],
+  "initializationPasses": 5,
+  "algolEmissionExit": 0,
+  "algolCompactEmBytes": 437,
+  "stageReuse": "Fresh EM24 library probe plus read/write wrappers from0a5c5a01f and frontend from7acbc182e; exact tools and runtime hashes are in bootstrap receipt. EM44 compatibility retains the hashed runtime stage described in EM-IO-WIDTHS-2026-12-01.md."
+}
