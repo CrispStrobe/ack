@@ -1,0 +1,24 @@
+{
+  "sourceRevision": "0b7b76b8fdc887499c4f13914cbe2033148f2c20",
+  "sourceSha256": {
+    "modules/src/em_hostio/build.py": "93183e6b5147b8291bb53fa07a43629c8d29f077268ca9cbccbd17ea14aeca1c",
+    "modules/src/em_hostio/em_hostio.h": "449498b5b2967055583ba80d410c7e583bf4809b4f971b249e5c281b7731db4e",
+    "modules/src/em_hostio/hostio.c": "cec310a593750518c7fb6ed93fe9e715992196069e23c2d92d72fff49ce2e8b5",
+    "util/int/build.py": "36e893a6bc9effec56244ba43ac7b4659ffc2eb2f9c5e33b55d4748d61ec6a8e",
+    "util/int/hostio.h": "a2c4b7bab1a84c15e77171347892cf9f5204d4334cd914bc5b4474b9729d1c20",
+    "util/int/m_hostio.c": "c86617db7f905ad405745c1467d01a87887b600d6cc969ca7b0d85fa7fd25f91"
+  },
+  "scope": "Four host file helper function bodies moved verbatim; rebuilt native full interpreter compared against pre-extraction Wasm stage",
+  "checks": {
+    "em22": {
+      "receipt": "shared-hostio-em22.json.gz",
+      "caseCount": 71,
+      "sha256": "61d3004ce240890fd6d7ca951996d58c1a9160b6ae79f038821610dea3a0979c"
+    },
+    "em44": {
+      "receipt": "shared-hostio-em44.json.gz",
+      "caseCount": 74,
+      "sha256": "a5cf4173049a6d06ee7fabd43bba17a16df50e457348dbc866ea9b46ef2fdfde"
+    }
+  }
+}

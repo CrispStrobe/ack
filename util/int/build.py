@@ -21,7 +21,7 @@ hostclibrary(
     hdrs={"host.h": "./host.h"},
     srcs=(sorted(glob("util/int/*.c")) + sorted(glob("util/int/*.h"))
           + [".+DoCases", ".+PrCases", ".+warn_h", ".+warn_msg", ".+trap_msg"]),
-    deps=["modules/src/em_data", "h"],
+    deps=["modules/src/em_data", "modules/src/em_hostio", "h"],
 )
 
 hostcprogram(name="int", srcs=["./host/main.c"],
