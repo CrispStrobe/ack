@@ -19,7 +19,10 @@ var PLATFORM=stc15w
 # Pascal file buffers match PC_BUFLEN in include/ack/plat.h.
 var PC_PLAT_F=-B1 -b
 var PLATFORMDIR={EM}/share/ack/{PLATFORM}
-var CPP_F=-D__unix -D__stc15w
+# __I51_CODEWIN: `rom` data (string literals and other constants) lives in
+# code memory, at EM addresses 0x8000 + its code address (be -c;
+# mach/i51/README, sections 2 and 9; I51-PLAN M3.7).
+var CPP_F=-D__unix -D__stc15w -D__I51_CODEWIN
 # Code at 0; EM data in the 256 bytes of on-chip xdata from 0x0002.
 var ALIGN=-a0:1 -a1:1 -a2:1 -a3:1 -b0:0x0000 -b2:0x0002
 
@@ -36,7 +39,8 @@ name be
 	mapflag -Gline BE_G=-g
 	# -LIB (the runtime libraries): no SFR window checks (be.c)
 	mapflag -LIB BE_L=-l
-	args {BE_G?} {BE_L?} <
+	# -c: the code window (__I51_CODEWIN above)
+	args -c {BE_G?} {BE_L?} <
 	stdout
 	need .e
 end

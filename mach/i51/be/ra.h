@@ -57,6 +57,7 @@ struct ve {
 	int r;       /* VR: pair */
 	long hi;     /* VR, VL: the value is below hi (unsigned), 0: unknown */
 	char s[120]; /* VS: the label */
+	int rom;     /* VS: the label is in .rom: its EM address is s + 0x8000 */
 };
 
 #define MAXV 64
@@ -161,14 +162,21 @@ static int alloc_pair(void)
 	}
 }
 
+/* DPTR := the symbol's EM address; code: its code address (.rom) */
+static void dptr_sym_as(struct ve* e, int code)
+{
+	const char* bias = e->rom && !code ? "+32768" : "";
+	if (e->v > 0)
+		printf("\tmov dptr,#%s%s+%ld\n", e->s, bias, e->v);
+	else if (e->v < 0)
+		printf("\tmov dptr,#%s%s-%ld\n", e->s, bias, -e->v);
+	else
+		printf("\tmov dptr,#%s%s\n", e->s, bias);
+}
+
 static void dptr_sym(struct ve* e)
 {
-	if (e->v > 0)
-		printf("\tmov dptr,#%s+%ld\n", e->s, e->v);
-	else if (e->v < 0)
-		printf("\tmov dptr,#%s-%ld\n", e->s, -e->v);
-	else
-		printf("\tmov dptr,#%s\n", e->s);
+	dptr_sym_as(e, 0);
 }
 
 static void push_entry(struct ve* e)
@@ -297,6 +305,12 @@ static void load_into(struct ve* src, int r)
  * values are tracked, so a pointer below 0xFF80 needs no check.
  */
 #define DATA_TOP 0x8000L
+/* With the code window (-c) the window starts at 0x8000, so a pointer
+ * needs no check only if it is known to lie below that; EM data and the
+ * EM stack then lie below 0x0800 (the platforms with the window have at
+ * most 1792 bytes of xdata). A label in .rom has no bound. */
+#define DATA_TOP_CW 0x0800L
+#define data_top (codewin ? DATA_TOP_CW : DATA_TOP)
 static arith ra_nlocals; /* of the procedure being emitted */
 
 static long item_hi(struct ve* e)
@@ -304,8 +318,8 @@ static long item_hi(struct ve* e)
 	switch (e->k)
 	{
 		case VC: return (e->v & 0xffff) + 1;
-		case VS: return e->v >= 0 && e->v < 0x4000 ? DATA_TOP + e->v : 0;
-		case VF: return e->v >= -ra_nlocals && e->v < 0x4000 ? DATA_TOP + (e->v > 0 ? e->v : 0) : 0;
+		case VS: return !e->rom && e->v >= 0 && e->v < 0x4000 ? data_top + e->v : 0;
+		case VF: return e->v >= -ra_nlocals && e->v < 0x4000 ? data_top + (e->v > 0 ? e->v : 0) : 0;
 		default: return e->hi;
 	}
 }
@@ -619,7 +633,7 @@ static void emit_sym_text(struct e_instr* p, char* buf, size_t sz, long* off)
 		case nof_ptyp:
 			snprintf(buf, sz, ".D%ld", (long)p->em_dlb);
 			*off = (long)p->em_off;
-			break;
+			break; /* the caller sets rom (is_rom_dlb) */
 		case sof_ptyp:
 			snprintf(buf, sz, "_%s", p->em_dnam);
 			*off = (long)p->em_off;
@@ -651,10 +665,31 @@ static void set_dptr(int i)
 	}
 }
 
-/* A pointer (not a constant) in the SFR window traps (README, section 7). */
-static void window_check(int i)
+/* A pointer (not a constant) in the SFR window traps (README, section 7).
+ * With the code window (-c), DPTR set from item i: before a load, a
+ * pointer that may lie in the window goes through .cwin, which leaves
+ * DPTR at a copy of the code bytes (in the library, -l, through .cwchk,
+ * which tests DPH itself); before a store, the window traps (.dptrwin). */
+static void window_check(int i, int load)
 {
 	long hi = item_hi(&vs[i]);
+	if (codewin)
+	{
+		if (vs[i].k == VC || (vs[i].k == VS && !vs[i].rom) || (hi > 0 && hi <= CODEWIN))
+			return;
+		if (no_window_checks)
+		{
+			if (load)
+				printf("\tlcall .cwchk\n");
+			else if (vs[i].k == VS)
+				printf("\tlcall .dptrwin\n"); /* a store into .rom */
+			return;
+		}
+		ralab++;
+		printf("\tmov a,0x83\n\tjnb 0xe7,.R%d\n\tlcall %s\n.R%d:\n", ralab,
+		    load ? ".cwin" : ".dptrwin", ralab);
+		return;
+	}
 	if (no_window_checks || vs[i].k == VC || vs[i].k == VS || (hi > 0 && hi <= SFR_WINDOW))
 		return;
 	ralab++;
@@ -1529,6 +1564,15 @@ static int ra_mnem(struct e_instr* p)
 		case op_loe:
 		{
 			int r = alloc_pair();
+			if (p->em_argtype == nof_ptyp && is_rom_dlb(p->em_dlb))
+			{
+				/* in the code window: MOVC at the code address */
+				printf("\tmov dptr,#.D%ld+%ld\n\tclr a\n\tmovc a,@a+dptr\n\tmov %s,a\n"
+				       "\tmov a,#1\n\tmovc a,@a+dptr\n\tmov %s,a\n",
+				    (long)p->em_dlb, (long)p->em_off, rn(r, 0), rn(r, 1));
+				push_vr(r);
+				return 1;
+			}
 			dptr_arg(p);
 			printf("\tmovx a,@dptr\n\tmov %s,a\n\tinc dptr\n\tmovx a,@dptr\n\tmov %s,a\n",
 			    rn(r, 0), rn(r, 1));
@@ -1554,6 +1598,7 @@ static int ra_mnem(struct e_instr* p)
 				flush_n(1);
 			emit_sym_text(p, vs[nv].s, sizeof(vs[nv].s), &vs[nv].v);
 			vs[nv].k = VS;
+			vs[nv].rom = p->em_argtype == nof_ptyp && is_rom_dlb(p->em_dlb);
 			nv++;
 			return 1;
 
@@ -1814,9 +1859,29 @@ static int ra_mnem(struct e_instr* p)
 					 * would change DPTR */
 					r = vs[nv - 1].k == VR ? vs[nv - 1].r : alloc_pair();
 				}
+			if (op == op_loi && codewin
+			    && ((vs[nv - 1].k == VS && vs[nv - 1].rom)
+			        || (vs[nv - 1].k == VC && (vs[nv - 1].v & 0xffff) >= CODEWIN)))
+			{
+				/* a known address in the code window: MOVC */
+				if (vs[nv - 1].k == VS)
+					dptr_sym_as(&vs[nv - 1], 1);
+				else
+					printf("\tmov dptr,#%ld\n", vs[nv - 1].v & 0x7fff);
+				pop_n(1);
+				printf("\tclr a\n\tmovc a,@a+dptr\n\tmov %s,a\n", rn(r, 0));
+				if (bytes == 1)
+					printf("\tmov %s,#0\n", rn(r, 1));
+				else
+					printf("\tmov a,#1\n\tmovc a,@a+dptr\n\tmov %s,a\n", rn(r, 1));
+				push_vr(r);
+				if (bytes == 1)
+					vs[nv - 1].hi = 0x100;
+				return 1;
+			}
 			set_dptr(nv - 1);
-			if (op == op_sti ? bytes == 1 : 1)
-				window_check(nv - 1);
+			if (op == op_sti ? bytes == 1 || (vs[nv - 1].k == VS && vs[nv - 1].rom) : 1)
+				window_check(nv - 1, op == op_loi);
 			pop_n(1);
 			if (op == op_loi)
 			{

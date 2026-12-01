@@ -21,12 +21,16 @@ Targets: STC12C5A60S2, STC15F2K60S2, STC89C52(RC), STC15W408AS, generic
 
   EM sees one flat 16-bit data space. On the 8051 that space is xdata,
   reached through DPTR and MOVX. Everything EM addresses lives there:
-  initialised data, BSS, heap and the EM stack.
+  initialised data, BSS, heap and the EM stack -- except, on stc89 and
+  stc15w, the code window 0x8000..0xFF7F, which names code memory.
 
-  code   program text and read-only tables (MOVC). EM `rom` data,
-         string constants included, stays in xdata (EM cannot tell it
-         from `con`); <i51code.h> moves tables to code memory explicitly
-         (section 9).
+  code   program text and read-only tables (MOVC). On stc89 and stc15w
+         EM `rom` data -- string literals, floating constants, case
+         tables, array descriptors -- lives here too, and EM reaches it
+         through the code window: address 0x8000 + c is the code byte
+         at c (section 9). Elsewhere `rom` data stays in xdata.
+         <i51code.h> moves tables to code memory explicitly on every
+         platform (section 9).
   idata  the hardware stack (return addresses only, via LCALL/RET),
          the register bank, and the runtime's direct-addressed state
          (section 4).
@@ -216,19 +220,61 @@ Targets: STC12C5A60S2, STC15F2K60S2, STC89C52(RC), STC15W408AS, generic
   one byte: 0 on success, the trap number then 0xEE after an unhandled
   trap, the trap number then 0xED after a stack or heap overflow.
 
-  On the 256-byte-xdata parts, EM data, string constants, the heap and
-  both EM stacks share those 256 bytes; Pascal's file buffer is 1 byte
-  there (PC_BUFLEN, -B1) and its write path is shortened
+  On the 256-byte-xdata parts, EM data, the heap and both EM stacks
+  share those 256 bytes; string constants and the other `rom` data are
+  in code memory there (section 9). Pascal's file buffer is 1 byte there
+  (PC_BUFLEN, -B1) and its write path is shortened
   (ACKCONF_PC_FLATWRITE), so a small Pascal program fits.
 
 9. Constants in code memory (I51-PLAN M3.7)
 -------------------------------------------
 
-  EM has one data space, so const data lives in xdata like any other.
-  <i51code.h> keeps a table in flash instead: CODE_TABLE(type, name)
-  declares name__code, which mach/i51/be places in .text (a data label
-  ending in "__code" and the items after it); CODE_READ8/16 and
-  code_memcpy (libem/code.s) read it with MOVC. Indexing the table
+  EM has one data space, but it marks read-only data: `rom` instead of
+  `con`. The C compiler emits string literals, floating constants and
+  switch tables as `rom` (a `const` object, or a char array initialised
+  from a string, is `con`); Pascal, Modula-2 and BASIC also their array
+  descriptors, range bounds, case tables and string constants.
+
+  The code window (stc89 and stc15w: the descr passes be -c and defines
+  __I51_CODEWIN). EM addresses 0x8000..0xFF7F name code memory: 0x8000
+  + c is the code byte at c.
+  - Placement: mach/i51/be puts a data object -- a group of labels and
+    the data up to the next label -- into section .rom when its labels
+    are all numeric and its data all `rom`, unless a store or gto in the
+    file names it. .rom follows the code in flash (aslod), is not copied
+    at reset and takes no xdata; a reference to such a label adds
+    0x8000. Objects with a named label stay in xdata, since other files
+    may reference them without the offset.
+  - Loads: from a known window address (lae/loe/lde of a .rom label, a
+    constant address) be emits MOVC. A load through a pointer that may
+    lie in the window first tests DPH bit 7 -- in place of the SFR
+    window test of section 7, so user code does not grow -- and in the
+    window calls .cwin (libem/cwin.s), which copies the two code bytes
+    to the free xdata just below the EM stack pointer and points DPTR
+    at the copy; the MOVX reads that follow read it. Interrupt handlers
+    have an EM stack of their own, so the copy is theirs or the
+    program's, never shared. Library code (be -l) calls .cwchk, which
+    makes the test itself (3 bytes a load). The runtime's own readers
+    -- loi of other sizes, blm, lil, lof, ldf, case and array
+    descriptors, range checks, write -- test the same bit.
+  - Stores: nothing may write the window (in C a string literal, in EM
+    `rom` data). A checked store -- a byte through a pointer in user
+    code, or any store to a known .rom address -- traps EMEMFLT, as an
+    SFR window address does; an unchecked store into the window is lost.
+  - Limits: .rom must end below code address 0x7F80 (the 8 KB parts
+    always do), and be assumes EM data and the EM stack below 0x0800
+    when it drops pointer checks. A pointer into the window is an
+    ordinary EM pointer, so assembly routines that read through C
+    pointers must test DPH bit 7 too (.rdb, .ldp16 or .cwchk).
+  Elsewhere (stc12, stc15, mcs51) `rom` data stays in xdata: on mcs51
+  0x8000 and above is external memory, and on the 60 KB parts code can
+  reach past 0x7F80.
+
+  <i51code.h> (every platform) keeps a table in flash explicitly:
+  CODE_TABLE(type, name) declares name__code, which mach/i51/be places
+  in .text (a data label ending in "__code" and the items after it);
+  CODE_READ8/16 and code_memcpy (libem/code.s) read it with MOVC at its
+  plain code address, outside the code window. Indexing the table
   directly would read xdata at its code address.
 
 10. Floating point (I51-PLAN M3.10)

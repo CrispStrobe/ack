@@ -24,8 +24,8 @@ isr_defaults = [
 # The runtime sources, each split into one object per routine
 # (./split.py, I51-PLAN M3.9) so that led links only what a program uses.
 SOURCES = [
-    "arith2", "arith4", "case", "code", "float", "hwstack", "cmp", "conv", "copy",
-    "frame", "mon", "stack", "start", "sets", "trap",
+    "arith2", "arith4", "case", "code", "cwin", "float", "hwstack", "cmp", "conv",
+    "copy", "frame", "mon", "stack", "start", "sets", "trap",
 ]
 
 
