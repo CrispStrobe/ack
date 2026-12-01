@@ -1,0 +1,9 @@
+{
+  "path": "/tmp/ack-pr93-artifact-evidence-81210586afdf.tar.xz",
+  "bytes": 530972,
+  "sha256": "77427b138a3d01a3085f13b912406fef45f07207955f2cdb9bc666f8a9d3b8c0",
+  "rawZipEntries": 26,
+  "auditFiles": 4,
+  "totalTarMembers": 31,
+  "indexSha256": "dec524e6ddc612338484047bd1fac38f70c7c607115d8600ce7f617c38365cd5"
+}
