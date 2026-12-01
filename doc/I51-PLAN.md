@@ -601,9 +601,11 @@ The main route. Split into small, separately reviewable steps.
   operation including the EM stack traffic: add 372 / 246 cycles, mul
   543 / 267, div 1921 / 1239, long->float 422 / 218, float->long
   810 / 435, compare 546 / 200; floatbench 4826 / 3862 bytes and
-  1.13M / 0.47M cycles. Open: the cycle gap (operands go through the EM
-  stack in xdata; a register path for 4-byte values would help integer
-  longs too), NaN comparisons are not unordered (cmf gives 1).
+  1.13M / 0.47M cycles. Since then the second code path keeps 4-byte
+  values in R4..R7 and R0..R3 (doc/I51-REGALLOC.md): floatbench 4850
+  bytes and 0.88M cycles. Open: the rest of the cycle gap is in the
+  routines themselves (unpacking, the multiply and divide loops), NaN
+  comparisons are not unordered (cmf gives 1).
 - **M3.12 Variables in internal RAM**: done (2026-12-01; mach/i51/README,
   sections 2 and 4). mach/i51/be reads the whole file, so it sees every
   reference to a data object; one whose references are all loe ste ine
