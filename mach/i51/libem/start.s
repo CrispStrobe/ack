@@ -42,7 +42,7 @@ TI = 0x99
 	clr a
 	addc a,DPH
 	mov r7,a
-	mov dptr,#.stacktop
+	mov dptr,#.stacktop-4	! a bottom frame header: _m_a_i_n's frame
 	mov .spl,DPL
 	mov .sph,DPH
 	mov .lbl,DPL

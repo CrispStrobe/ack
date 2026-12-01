@@ -98,6 +98,7 @@ def main():
             "#define va_arg(ap,t) __builtin_va_arg(ap,t)\n")
         (include / "stdio.h").write_text(
             "#include <stddef.h>\n"
+            "typedef struct __iobuf FILE;\n"  # doprnt.h names the stream type
             "extern char *_i_compute(unsigned long, int, char *, int);\n")
         harness = temp / "printf-harness.c"
         harness.write_text(PRINTF_HARNESS)

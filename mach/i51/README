@@ -268,6 +268,19 @@ Targets: STC12C5A60S2, STC15F2K60S2, STC89C52(RC), STC15W408AS, generic
   one byte: 0 on success, the trap number then 0xEE after an unhandled
   trap, the trap number then 0xED after a stack or heap overflow.
 
+  C programs start in lang/cem/libcc.ansi/head_i51.s (c-ansi.o), not in
+  head_ac.e: _m_a_i_n calls main with the arguments .start pushed, and
+  exit() is there too, frameless: it calls the atexit functions and
+  stdio's cleanup only through hooks that atexit() and buffering set,
+  so a program that uses neither links neither. stdio is the console's:
+  every stream unbuffered (ACKCONF_WANT_STDIO_BUFFERING 0 in
+  <ack/plat.h>), putc a call of __flushbuf, which write()s the
+  character; setvbuf can only select _IONBF; no malloc, nothing to do
+  at exit. printf without floats is the integer-only formatter at the
+  end of core/printf/doprnt.c (one procedure, no switch tables in
+  data, digits without recursion). atexit() keeps the 32
+  functions C requires; its table is linked only when atexit is used.
+
   On the 256-byte-xdata parts, EM data, the heap and both EM stacks
   share those 256 bytes; string constants and the other `rom` data are
   in code memory there (section 9). Pascal's file buffer is 1 byte there

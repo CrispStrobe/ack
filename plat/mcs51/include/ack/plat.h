@@ -20,6 +20,13 @@
 
 #define BUFSIZ 64
 
+/* stdio on the console: every stream unbuffered, so that a program
+ * using stdio links no malloc and does no work at exit
+ * (lang/cem/libcc.ansi/headers/ack/config.h). fopen has no files to
+ * open here; FOPEN_MAX sizes the stream table and the input bytes. */
+#define ACKCONF_WANT_STDIO_BUFFERING 0
+#define FOPEN_MAX 8
+
 /* Runtime errors (Pascal, Modula-2, BASIC) by number: each language's
  * message table is about 1 KB. */
 #define ACKCONF_WANT_RUNTIME_ERROR_TEXT 0

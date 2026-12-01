@@ -8,6 +8,17 @@
 
 #if ACKCONF_WANT_STDIO && ACKCONF_WANT_EMULATED_FILE
 
+#if !ACKCONF_WANT_STDIO_BUFFERING
+
+/* Streams are always unbuffered here (ACKCONF_WANT_STDIO_BUFFERING):
+ * a request for a buffer "cannot be honored" (C11 7.21.5.6). */
+int setvbuf(FILE* stream, char* buf, int mode, size_t size)
+{
+	return mode == _IONBF ? 0 : EOF;
+}
+
+#else
+
 int setvbuf(FILE* stream, char* buf, int mode, size_t size)
 {
 	int retval = 0;
@@ -52,5 +63,7 @@ int setvbuf(FILE* stream, char* buf, int mode, size_t size)
 
 	return retval;
 }
+
+#endif
 
 #endif
