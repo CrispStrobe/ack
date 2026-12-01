@@ -19,7 +19,7 @@ import time
 ROOT = Path(__file__).resolve().parents[1]
 TARGETS = {"linux386": ("i386", "ncg"), "linux68k": ("m68k", "ncg"),
            "linuxmips": ("mipsel", "mcg"), "linuxppc": ("ppc", "ncg"),
-           "em22": (None, None), "em44": (None, None)}
+           "em22": (None, None), "em44": (None, None), "emvm": (None, None)}
 
 
 def sha256(path):
@@ -41,6 +41,7 @@ def main():
     parser.add_argument("--target", choices=TARGETS, default="linux386")
     parser.add_argument("--output", type=Path, default=ROOT / ".obj/occam-runtime")
     parser.add_argument("--em-int", type=Path, help="full checked EM interpreter")
+    parser.add_argument("--emvm-host", type=Path, help="compact interpreter with real host I/O")
     for architecture, _ in TARGETS.values():
         if architecture:
             parser.add_argument("--qemu-" + architecture, default="qemu-" + architecture)
@@ -51,7 +52,15 @@ def main():
     env = dict(os.environ, ACKDIR=str(staging))
     architecture, backend = TARGETS[args.target]
     is_em = architecture is None
-    if is_em:
+    full_em = args.target in ("em22", "em44")
+    if args.target == "emvm":
+        if not args.emvm_host:
+            parser.error("emvm Occam requires --emvm-host, not the UART-only runner")
+        qemu = str(args.emvm_host.resolve())
+        qemu_name = "compact interpreter with real host I/O"
+        if not Path(qemu).is_file():
+            raise RuntimeError(f"missing interpreter: {qemu}")
+    elif is_em:
         qemu = str((args.em_int or staging / "lib/ack/em_int").resolve())
         qemu_name = "full checked EM interpreter"
         if not Path(qemu).is_file():
@@ -79,7 +88,7 @@ def main():
         return binary, compiled
 
     def record(name, source, opt, binary, actual, *, kind="execution", **extra):
-        if is_em:
+        if full_em:
             import re
             log = (output / "int.mess").read_bytes()
             warnings = [int(x) for x in re.findall(rb"^\(Warning (\d+),", log, re.M)]
@@ -121,6 +130,8 @@ def main():
          b"n?\nA?\nx?\nk?\ny[0]=   24\ny[1]=   47\n"),
         ("xxtoy", "lang/occam/test/xxtoy.ocm", b"a" * 32 + b"X\n", b"fX\n"),
     ]
+    if args.target == "emvm":
+        cases.append(("clock", "tests/occam/clock.ocm", b"", b"CLOCK\n"))
     for opt in (0, 1):
         if args.target == "linux68k":
             source = ROOT / "tests/occam/range-abi.e"
@@ -253,9 +264,15 @@ def main():
         stage_files += ["lib/ack/em_ass", "lib/ack/em_encode"]
         stage_files += [f"share/ack/{args.target}/{name}" for name in
                         ("liboccam.a", "libc.a", "libsys.a", "libend.a", "c-ansi.m")]
-        stage_files += ["share/ack/em/include/ack/fcntl.h", "share/ack/em/include/em_mon.h"]
-        sources += [ROOT / p for p in ("h/em_mon.h", "util/int/m_hostio.c", "util/int/moncalls.c",
-                    "util/int/m_ioctl.c", "plat/em/libsys/fcntl.c", "plat/em/libsys/_fcntl.e")]
+        stage_files += (["share/ack/em/include/ack/fcntl.h", "share/ack/em/include/em_mon.h"]
+                        if full_em else ["share/ack/emvm/include/ack/fcntl.h"])
+        sources += [ROOT / p for p in ("h/em_mon.h", "plat/em/libsys/fcntl.c",
+                    "plat/em/libsys/_fcntl.e", "plat/em/libsys/open.c", "plat/em/libsys/_open.e")]
+        sources += [p for p in (ROOT / "modules/src/em_hostio").iterdir() if p.is_file()]
+        if full_em:
+            sources += [ROOT / p for p in ("util/int/m_hostio.c", "util/int/moncalls.c", "util/int/m_ioctl.c")]
+        else:
+            sources += [p for p in (ROOT / "util/emvm").iterdir() if p.is_file()]
     else:
         stage_files += ["bin/aelflod", "lib/ack/em_led", f"lib/ack/{args.target}/{backend}",
                        f"lib/ack/{args.target}/as"]

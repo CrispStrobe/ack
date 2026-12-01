@@ -5,6 +5,7 @@
 
 #define ACKCONF_WANT_EMULATED_TIME 0
 #define ACKCONF_WANT_STANDARD_SIGNALS 0
+#define ACKCONF_WANT_STANDARD_O 0
 
 /* No floating point in the interpreter: keep printf's float conversion
  * (about 1.4 KB of tables) out of every program. */

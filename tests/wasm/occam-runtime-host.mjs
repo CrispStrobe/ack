@@ -1,4 +1,4 @@
-/* Execute actual Occam EM22/44 programs on native and Wasm full interpreters. */
+/* Execute Occam on native/Wasm full EM or compact hosts with real I/O. */
 import {createHash} from 'node:crypto';
 import {mkdir, readFile, rm, stat, writeFile} from 'node:fs/promises';
 import {dirname, resolve, sep} from 'node:path';
@@ -87,16 +87,17 @@ async function main() {
         const key = process.argv[i], value = process.argv[i + 1];
         check(['--package', '--native-int', '--ackdir', '--platform', '--output'].includes(key)
             && value && !Object.hasOwn(args, key), 'expected --package DIR --native-int FILE '
-            + '--ackdir DIR --platform em22|em44 --output DIR');
+            + '--ackdir DIR --platform em22|em44|emvm --output DIR');
         args[key] = key === '--platform' ? value : resolve(value);
     }
-    check(Object.keys(args).length === 5 && ['em22', 'em44'].includes(args['--platform']),
+    check(Object.keys(args).length === 5 && ['em22', 'em44', 'emvm'].includes(args['--platform']),
         'all arguments and a qualified EM model are required');
+    const compact = args['--platform'] === 'emvm';
     const output = args['--output'], packagePath = args['--package'], ackdir = args['--ackdir'];
     check(output !== packagePath && !output.startsWith(packagePath + sep), 'output must be outside the package');
     await mkdir(output, {recursive: true});
     const report = {schemaVersion: 1, status: 'failed', platform: args['--platform'],
-        scope: 'Actual Occam EM22/44 execution on native/Wasm full checked interpreters: '
+        scope: 'Actual Occam execution on native/Wasm ' + (compact ? 'compact hosts with real I/O: ' : 'full checked interpreters: ')
             + 'integer widths, byte-store stack balance, nested PAR/ALT, array channels, finite binary input, '
             + 'named files and wrong-oracle rejection. Native PTY/blocked-pipe tests are a separate gate.',
         node: process.version, timeoutMs: TIMEOUT, outputLimitBytes: LIMIT, commands: [], cases: [], inputs: {}};
@@ -116,8 +117,9 @@ async function main() {
         return await snapshot(resolve(directory, 'program.out'));
     };
     try {
-        const modulePath = resolve(packagePath, 'stage-em-int.mjs');
-        await snapshot(modulePath); const wasm = await snapshot(resolve(packagePath, 'stage-em-int.wasm'));
+        const stageName = compact ? 'stage-emvm-host' : 'stage-em-int';
+        const modulePath = resolve(packagePath, stageName + '.mjs');
+        await snapshot(modulePath); const wasm = await snapshot(resolve(packagePath, stageName + '.wasm'));
         await snapshot(args['--native-int']); await snapshot(fileURLToPath(import.meta.url));
         for (const name of ['bin/ack', 'lib/ack/cpp.ansi', 'lib/ack/em_occam',
             'lib/ack/em_opt', 'lib/ack/em_encode', 'lib/ack/em_ass', 'share/ack/descr/' + args['--platform'],
@@ -152,6 +154,35 @@ async function main() {
         await writeFile(wrongSource, byteSource.toString().replace('bytes[byte 0]<>31', 'bytes[byte 0]<>32'));
         cases.push({id: 'byte-width-wrong-oracle', image: await compile('byte-width-wrong-oracle', wrongSource),
             exit: 91, warnings: [5]});
+        if (compact) {
+            const legacy = resolve(ROOT, 'tests/int/legacy-open.e'); await snapshot(legacy);
+            for (const opt of [0, 1]) {
+                cases.push({id: 'clock-O' + opt,
+                    image: await compile('clock-O' + opt, 'tests/occam/clock.ocm', [], opt),
+                    stdout: 'CLOCK\n', warnings: []});
+                cases.push({id: 'monitor-O' + opt,
+                    image: await compile('monitor-O' + opt, 'tests/int/monitor.c', [legacy], opt),
+                    stdout: 'monitor flags, errors and pipe: ok\n', warnings: [],
+                    outputFiles: {'monitor.bin': '4342', 'exclusive.bin': '6775617264'},
+                    outputModes: {'monitor.bin': 0o600, 'exclusive.bin': 0o640}});
+                cases.push({id: 'host-boundaries-O' + opt,
+                    image: await compile('host-boundaries-O' + opt, 'tests/emvm/host-io.c', [], opt),
+                    stdout: 'compact host boundaries: ok\n', warnings: []});
+            }
+            cases.push({id: 'monitor-wrong-oracle',
+                image: await compile('monitor-wrong-oracle', 'tests/int/monitor.c', [legacy, '-DWRONG_EXPECTATION=1']),
+                exit: 71, warnings: [], outputFiles: {'monitor.bin': '4342'}});
+            cases.push({id: 'boundary-wrong-oracle',
+                image: await compile('boundary-wrong-oracle', 'tests/emvm/host-io.c', ['-DWRONG_EXPECTATION=1']),
+                exit: 95, warnings: []});
+            cases.push({id: 'floating-instruction-rejection',
+                image: await compile('floating-instruction-rejection', 'tests/emvm/unsupported-float.c'),
+                exit: 2, diagnostic: 'emvm: trap 18', warnings: []});
+            const wrongModel = Buffer.from(cases[0].image);
+            wrongModel.writeUInt16LE(4, 10);
+            cases.push({id: 'pointer-width-rejection', image: wrongModel,
+                exit: 2, diagnostic: 'emvm: failure 512', warnings: []});
+        }
         for (const fixture of cases) {
             const directory = resolve(output, 'run', fixture.id); await mkdir(directory, {recursive: true});
             for (const name of ['int.mess', ...Object.keys(fixture.outputFiles ?? {})])
@@ -163,7 +194,7 @@ async function main() {
             const hosted = await boundedStage({fixture, wasm, moduleURL: pathToFileURL(modulePath).href});
             const nout = native.stdout ?? Buffer.alloc(0), wout = Buffer.from(hosted.stdout ?? []);
             const nerr = native.stderr?.toString() ?? '', werr = Buffer.from(hosted.stderr ?? []).toString();
-            const nlog = (await readFile(resolve(directory, 'int.mess'))).toString();
+            const nlog = compact ? '' : (await readFile(resolve(directory, 'int.mess'))).toString();
             const wlog = Buffer.from(hosted.files?.['int.mess'] ?? []).toString();
             await writeFile(resolve(directory, 'native.stdout'), nout); await writeFile(resolve(directory, 'wasm.stdout'), wout);
             await writeFile(resolve(directory, 'native.stderr'), nerr); await writeFile(resolve(directory, 'wasm.stderr'), werr);
@@ -188,7 +219,7 @@ async function main() {
                 : nerr === '' && werr === '' && warnings(nlog + wlog).every(number => fixture.warnings.includes(number));
             const passed = healthy && native.status === (fixture.exit ?? 0) && hosted.exitCode === (fixture.exit ?? 0)
                 && nout.equals(Buffer.from(fixture.stdout ?? '')) && wout.equals(nout) && diagnosticOK
-                && nlog === wlog && Object.values(files).every(file => file.passed);
+                && nlog === wlog && (!compact || nerr === werr) && Object.values(files).every(file => file.passed);
             report.cases.push({id: fixture.id, passed, expectedExit: fixture.exit ?? 0,
                 expectedStdoutHex: Buffer.from(fixture.stdout ?? '').toString('hex'), expectedDiagnostic: fixture.diagnostic,
                 imageBytes: fixture.image.length, imageSha256: hash(fixture.image), args: command,

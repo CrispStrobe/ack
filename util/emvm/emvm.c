@@ -14,6 +14,9 @@
 
 #include "emvm.h"
 #include "optab.h"
+#ifdef EMVM_HOST_IO
+#include "emvm_hostio.h"
+#endif
 
 #define RSB 4
 
@@ -339,6 +342,14 @@ static void monitor(void)
 	uint16_t call_nr = pop16();
 	uint16_t fd, buf, n, i;
 	int c;
+
+#ifdef EMVM_HOST_IO
+	c = emvm_host_monitor(call_nr, mem, EM_MEMSIZE, &sp);
+	if (c) {
+		if (c < 0) trap(EMEMFLT);
+		return;
+	}
+#endif
 
 	switch (call_nr)
 	{

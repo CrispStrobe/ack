@@ -5,12 +5,19 @@
  * Bytes the program writes to fd 1 or 2 go to stdout, unchanged; with -t,
  * each is printed as "OUT 00 xx" instead, the trace format of the
  * z80bench runner. stdin feeds fd 0. The exit status is the program's;
- * a trap or VM failure is reported on stderr with exit status 2. */
+ * a trap or VM failure is reported on stderr with exit status 2.
+ *
+ * The optional EMVM_HOST_IO build retains distinct stdout/stderr and adds
+ * real host files, pipes, nonblocking status, a clock and terminal controls.
+ * The ordinary build and embedded UART interface remain independent. */
 
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
 #include "emvm.h"
+#ifdef EMVM_HOST_IO
+#include "emvm_hostio.h"
+#endif
 
 static unsigned char* image;
 static long image_size;
@@ -61,7 +68,13 @@ int main(int argc, char* argv[])
 	image_size = fread(image, 1, 65536, f);
 	fclose(f);
 
+#ifdef EMVM_HOST_IO
+	emvm_host_begin(trace);
+#endif
 	status = emvm_run();
+#ifdef EMVM_HOST_IO
+	emvm_host_end();
+#endif
 	fflush(stdout);
 	if (emvm_bad_mon)
 		fprintf(stderr, "emvm: unsupported monitor call %u\n", emvm_bad_mon);

@@ -5,7 +5,7 @@ from glob import glob
 
 # Adapters use each target's actual syscall or EM monitor ABI.
 linux_plats = ("linux386", "linux68k", "linuxmips", "linuxppc")
-em_plats = ("em22", "em44")
+em_plats = ("em22", "em44", "emvm")
 sgtty_plats = em_plats + ("minix68k",)
 darwin_plats = ("osx386", "osxppc")
 common_sources = [p for p in sorted(glob("lang/occam/lib/*.c"))
