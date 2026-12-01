@@ -169,6 +169,13 @@ as a black-box reference.
   allocation, register arguments, leaf locals in internal RAM and frameless
   leaf procedures. On the benchmark sweep the output is about 1.51x SDCC's
   code size and runs in about 1.09x its cycles.
+- **Floating point** (`mach/i51/libem/float.s`): `float`, `double` and
+  `long double` are 4-byte IEEE-754 binary32, matching SDCC's 8051 choice.
+  Arithmetic rounds to nearest with ties to even; denormals flush to zero;
+  infinities and NaNs propagate. `-fp` adds `%e`/`%f`/`%g` `printf`/`scanf`
+  through `libfp.a`; it is practical on `mcs51` with 32 KB of xdata and is
+  usually too large for the 1 KB parts. The bit-exact float suite and a
+  160,000-result differential check are in CI.
 - **Part data** (`mach/i51/parts`): SFRs, bits, vectors and memory sizes per
   part, extracted from manufacturer datasheets.
 - **Interrupts and SFR access** from C through the part headers.
@@ -183,8 +190,8 @@ as a black-box reference.
 - **Tooling**: Intel HEX output, line labels for source-level debugging
   (`-Gline`), a register-clobber check, a differential fuzzer against SDCC and
   test suites run on an 8051 emulator.
-- **In progress**: floating point (`mach/i51`, IEEE-754 binary32) and a browser
-  build of the 8051 route. See the [plan](doc/I51-PLAN.md).
+- **In progress**: a browser-hosted build of the 8051 route. See the
+  [plan](doc/I51-PLAN.md).
 
 ### Clean-room policy
 
@@ -262,7 +269,9 @@ shipped capability.
   its object builds are complete.
 - **Modula-2 and BASIC** are historical ACK dialects, not modern-language
   compatibility claims. ACK BASIC is not GW-BASIC or BBC BASIC.
-- **8051/STC** floating point and browser hosting are in progress, not shipped.
+- **8051/STC** floating point is binary32 only; denormals are flushed and
+  `%e`/`%f`/`%g` require `-fp` plus enough xdata. Browser hosting is still in
+  progress.
 - **Wasm** broader target/language coverage is tracked in the plan and open PR
   queue; mobile and embedded-webview qualification remains open.
 
@@ -273,7 +282,7 @@ execution. Keep those stages separate when reporting a result.
 
 The maintained priorities are:
 
-1. Finish 8051 floating point and the browser-hosted 8051 route.
+1. Finish the browser-hosted 8051 route.
 2. Complete Wasm target/language coverage and mobile/webview qualification.
 3. Broaden runtime and link qualification beyond the Linux i386/m68k package
    gate.
