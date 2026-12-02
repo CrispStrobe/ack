@@ -1,0 +1,11 @@
+{
+  "bash_syntax_passed_steps": [
+    "Verify and record clean pinned source and Intel macOS host",
+    "brew",
+    "Python build dependencies",
+    "Check reproducible MIPS assembler tables",
+    "make"
+  ],
+  "inline_python_syntax_passed": true,
+  "inline_python_equals_review_script": true
+}

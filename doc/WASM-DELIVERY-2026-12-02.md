@@ -34,7 +34,8 @@ The early source receipt alone does not establish a completed native job.
 Windows has since completed as recorded below. Both macOS attempts were
 cancelled before receiving a runner or running any steps. The second attempt's
 public annotations report a hosted-runner acquisition failure and an arm64
-capacity warning; an isolated Intel macOS replay is being prepared.
+capacity warning. The reviewed isolated Intel replay is now executing in
+[run 46979284131](https://github.com/CrispStrobe/ack/actions/runs/46979284131).
 
 ### Completed and remaining combined-source gates
 
@@ -48,7 +49,7 @@ capacity warning; an isolated Intel macOS replay is being prepared.
 | Full WASM/browser qualification of the identical implementation | Run `46962273125` passed all 69 steps at `2f2f75c6`. The [independent audit](audit/2026-12-02/runtime-archive-order/integrated-main-4c9ee7a2/implementation-equivalent-2f2f75c6/README.md) reconstructs all 9,235 source leaves and verifies the actual packages, complete 148-pair/four-host matrix, strict membership and 2,460-member/34-archive EM regeneration. Each full host retains 184 explicitly unexecuted cells. |
 | Full original-main WASM/browser gate | Run `46960853697` resumed after an earlier observation showed four completed steps and no active-step marker. Its own completed workflow and artifact audit remain open. The earlier stalled observation and [resumption observation](audit/2026-12-02/runtime-archive-order/integrated-main-4c9ee7a2/wasm/resumed-workflow-observation.json) are retained; they do not establish the delay's cause. |
 | Windows compiler host | Job `143753388064` in run `46962288066` passed all eleven steps. Its [source-bound summary](audit/2026-12-02/runtime-archive-order/integrated-main-4c9ee7a2/native-hosts/windows-job-summary.json) and separately downloaded installer audit corroborate checkout `068b39fd`, whose implementation is identical to main. The installer remains labelled with its actual checkout, and no installer execution is claimed. |
-| macOS compiler host | Attempt 1 job `143753387481` and the single targeted retry, job `143787858124`, both ended without a runner or any test step. The second attempt's [public annotations](audit/2026-12-02/runtime-archive-order/integrated-main-4c9ee7a2/native-hosts/macos-attempt-2-browser-annotations.json) identify hosted-runner acquisition failure and warn of arm64 capacity constraints. An isolated source-pinned Intel replay is being prepared; no macOS pass is yet claimed. |
+| macOS compiler host | Both arm64 attempts ended without a runner or test step; attempt 2's [annotations](audit/2026-12-02/runtime-archive-order/integrated-main-4c9ee7a2/native-hosts/macos-attempt-2-browser-annotations.json) report hosted-runner acquisition failure and an arm64 capacity warning. The isolated Intel job `143815472278` in run `46979284131` is executing the unchanged Mac test commands against exact source `4c9ee7a2`. Its preflight passed, but a completed build and actual host receipt remain required. |
 
 The completed [reconciliation-source run 46962273125](https://github.com/CrispStrobe/ack/actions/runs/46962273125)
 and its [source-specific audit](audit/2026-12-02/runtime-archive-order/integrated-main-4c9ee7a2/implementation-equivalent-2f2f75c6/README.md)

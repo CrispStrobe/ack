@@ -132,8 +132,16 @@ Windows result, its independently audited package and the exact implementation
 content comparison remain valid, but they do not establish macOS qualification
 or completion of the final delivery gate.
 
-A separate source-pinned Intel macOS replay is being prepared to run the
-unchanged macOS qualification commands on a supported standard runner. It
-would qualify only the observed Intel host, retain both unsuccessful arm64
-attempts, and leave the compiler checkout at exact main `4c9ee7a2`. Preparation
-does not establish a successful execution or close the macOS gate.
+A separately reviewed source-pinned Intel macOS replay is executing in
+[run 46979284131](https://github.com/CrispStrobe/ack/actions/runs/46979284131),
+job `143815472278`. The [publication record](intel-fallback/publication.json)
+binds workflow commit `6df1088d` to the reviewed isolated workflow tree and
+the exact compiler checkout `4c9ee7a2`. All eight original Mac steps and their
+commands/actions are preserved. Two added steps check and retain the clean
+source and actual Intel host identity. The other five workflows are manual
+only on this isolated branch, whose initial inventory shows one run and job.
+
+The [reviewed recipe](intel-fallback/preparation/README.md) retains trigger,
+source and step comparisons. A successful source/host preflight is not a
+completed build. Only an actual passing Intel job can close PLAN's generic
+macOS host gate; neither unsuccessful arm64 attempt is converted into a pass.

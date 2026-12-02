@@ -1,0 +1,473 @@
+name: Wasm hosted compiler
+
+# Disabled automatic triggers on this isolated Intel qualification branch.
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: wasm-${{ github.head_ref || github.ref }}
+  cancel-in-progress: true
+
+env:
+  PYTHONPATH: ${{ github.workspace }}/.obj/python-deps
+
+jobs:
+  multi-language-cpm:
+    if: ${{ github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name != github.repository }}
+    runs-on: ubuntu-24.04
+    # Includes the complete three-engine target matrix and all legacy gates.
+    timeout-minutes: 180
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4.4.0
+        with:
+          node-version: '22.16.0'
+      - name: Check SDK parsing and JavaScript API contracts
+        run: |
+          python3 tests/wasm/build.py
+          python3 tests/wasm/em-library-rebuild.py
+          python3 tests/wasm/i51-output.py
+          python3 tests/wasm/runtime-archive-order.py
+          node tests/wasm/targets.mjs
+          node tests/wasm/requests.mjs
+          node tests/wasm/offline-contract.mjs
+      - name: Install native and browser dependencies
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends build-essential ninja-build bison flex lua5.3 libconfig-dev pkg-config qemu-user $(python3 scripts/fetch-dos-test-deps.py --apt-dependencies)
+          # Playwright 1.62 fixes WebKit disk-backed CacheStorage decoding:
+          # https://github.com/microsoft/playwright/pull/41701
+          python3 -m pip install --target .obj/python-deps libconf==2.0.1 playwright==1.62.0
+          python3 -m playwright install --with-deps chromium firefox webkit
+      - name: Check reproducible MIPS assembler tables
+        run: >-
+          python3 scripts/test-mips-table-reproducibility.py
+          --output .obj/wasm/mips-table-reproducibility
+      - name: Install the pinned Emscripten SDK
+        run: |
+          git clone https://github.com/emscripten-core/emsdk.git .obj/emsdk
+          git -C .obj/emsdk checkout --detach 7e1b0f258bba6269d03a505fb448f9eb91aa31ab
+          .obj/emsdk/emsdk install 4.0.23
+          .obj/emsdk/emsdk activate 4.0.23
+      - name: Build the native oracle, hosted compiler and CP/M runner
+        run: |
+          source .obj/emsdk/emsdk_env.sh
+          set -o pipefail
+          python3 scripts/build-wasm.py 2>&1 | tee .obj/wasm-build.log
+      - name: Extract the distributable compiler package
+        run: python3 -m zipfile -e .obj/wasm/ack-wasm-cpm.zip .obj/wasm/extracted
+      - name: Check logical source records and archive padding in the rebuilt toolchain
+        run: |
+          python3 scripts/test-c-source-metadata.py --staging .obj/wasm/native/staging --output .obj/wasm/em-library-reproducibility/source
+          python3 tests/archiver/padding.py --aal .obj/wasm/native/staging/bin/aal --output .obj/wasm/em-library-reproducibility/padding
+          python3 scripts/test-em-library-reproducibility.py --staging .obj/wasm/native/staging --output .obj/wasm/em-library-reproducibility/pipeline
+          python3 scripts/test-a68-library-metadata.py --staging .obj/wasm/native/staging --output .obj/wasm/em-library-reproducibility/a68-source
+          node tests/wasm/c-source-metadata.mjs --package .obj/wasm/extracted --native-report .obj/wasm/em-library-reproducibility/source/qualification.json --output .obj/wasm/em-library-reproducibility/hosted-source
+      - name: Check out the pinned STC CPU emulator
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          repository: CrispStrobe/emu8051-stc
+          ref: df59238dbd557083b1270a1f8d615099431b722a
+          path: .obj/emu8051-stc
+      - name: Build the bounded STC CPU runner
+        run: >-
+          cc -O2 -w -Iscripts/stc12-run -I.obj/emu8051-stc
+          -o .obj/emu8051-run scripts/stc12-run/emu8051-run.c
+          .obj/emu8051-stc/wasm_api.c .obj/emu8051-stc/core.c
+          .obj/emu8051-stc/opcodes.c .obj/emu8051-stc/disasm.c
+          .obj/emu8051-stc/stc12.c .obj/emu8051-stc/debug.c
+          .obj/emu8051-stc/checkpoint.c -lm
+      - name: Check the release package before integration
+        run: >-
+          node tests/wasm/brickwright-package.mjs .obj/wasm/extracted
+          "$(git rev-parse HEAD)" .obj/emu8051-run
+      - name: Check i51 binary32 arithmetic and subnormal comparisons
+        run: |
+          for target_part in stc12:0 mcs51:2; do
+            target="${target_part%:*}"
+            part="${target_part#*:}"
+            for optimization in 0 1; do
+              python3 scripts/i51-float-diff.py --staging .obj/wasm/native/staging \
+                --emu8051-run .obj/emu8051-run --plat "$target" --part "$part" \
+                --count 512 --seed 7 --optimize "$optimization" \
+                --output ".obj/wasm/i51-float/$target-O$optimization"
+            done
+          done
+      - name: Check actual 8080 range checks and resumable traps
+        run: >-
+          python3 scripts/test-i80-ranges.py --staging .obj/wasm/native/staging
+          --emu .obj/wasm/native/plat/cpm/emu/+emu/emu
+          --z80-emu .obj/wasm/native/plat/z80bench/emu/+emu/emu --output .obj/wasm/i80-ranges
+      - name: Check compact diagnostics and unchanged exit callback semantics
+        run: |
+          python3 scripts/test-runtime-diagnostics.py --output .obj/wasm/runtime-diagnostics
+          python3 scripts/test-exit-callbacks.py --staging .obj/wasm/native/staging --emu8051-run .obj/emu8051-run --output .obj/wasm/exit-callbacks
+      - name: Execute all five compact Occam profiles and retained i51 arguments
+        run: >-
+          python3 scripts/test-occam-i51.py --staging .obj/wasm/native/staging
+          --emu8051-run .obj/emu8051-run --output .obj/wasm/occam-i51
+      - name: Check link-time RAM boundaries against actual startup layout
+        run: >-
+          python3 scripts/test-i51-memory-limits.py --staging .obj/wasm/native/staging
+          --output .obj/wasm/i51-memory-limits
+      - name: Check interrupted main-stack preservation on all five i51 platforms
+        run: >-
+          python3 scripts/test-i51-interrupt-stack.py --staging .obj/wasm/native/staging
+          --emu8051-run .obj/emu8051-run --output .obj/wasm/i51-interrupt-stack
+      - name: Execute constrained language profiles and Pascal buffer controls
+        run: |
+          python3 scripts/test-smallboard-runtime.py --staging .obj/wasm/native/staging --emu8051-run .obj/emu8051-run --output .obj/wasm/smallboard-runtime
+          python3 scripts/test-pascal-writes.py --staging .obj/wasm/native/staging --emu8051-run .obj/emu8051-run --output .obj/wasm/pascal-writes
+      - name: Check floating conversion classes against independent IEEE values
+        run: >-
+          python3 scripts/test-mcg-conversions.py --staging .obj/wasm/native/staging
+          --output .obj/wasm/mcg-conversions
+      - name: Check MCG aggregate memory and scoped HOL initialization
+        run: |
+          python3 scripts/test-mcg-locals.py --staging .obj/wasm/native/staging --output .obj/wasm/mcg-locals
+          python3 scripts/test-mcg-bss.py --staging .obj/wasm/native/staging --output .obj/wasm/mcg-bss
+          python3 scripts/test-mcg-hol.py --staging .obj/wasm/native/staging --output .obj/wasm/mcg-hol
+      - name: Check Pascal division through all checked target models
+        run: >-
+          python3 scripts/test-pascal-division.py --staging .obj/wasm/native/staging
+          --target linux386 --target linux68k --target linuxmips --target linuxppc
+          --target em22 --target em24 --target em44 --em-interpreter .obj/wasm/native/staging/lib/ack/em_int
+          --output .obj/wasm/pascal-division
+      - name: Check MIPS decomposition, masks and instruction encodings
+        run: >-
+          python3 scripts/test-mips-frexp.py --staging .obj/wasm/native/staging
+          --output .obj/wasm/mips-frexp
+      - name: Execute restored Fortran runtimes on Linux, CP/M, EM and four STC parts
+        run: >-
+          python3 scripts/test-fortran-runtime.py --staging .obj/wasm/native/staging
+          --target linux386 --target linux68k --target linuxmips --target linuxppc
+          --target cpm --target em22 --target em24 --target em44 --target emvm
+          --target stc12 --target stc15 --target stc89 --target stc15w
+          --cpm-emu .obj/wasm/native/plat/cpm/emu/+emu/emu
+          --emvm .obj/wasm/native/util/emvm/+emvm/emvm
+          --em-int .obj/wasm/native/staging/lib/ack/em_int
+          --emu8051-run .obj/emu8051-run --output .obj/wasm/fortran-runtime
+      - name: Check Fortran format growth, all unit IDs and allocation failures
+        run: >-
+          python3 scripts/test-fortran-storage.py --staging .obj/wasm/native/staging
+          --output .obj/wasm/fortran-storage
+      - name: Execute restored Occam controls on four Linux targets and all full EM models
+        run: |
+          for target in linux386 linux68k linuxmips linuxppc em22 em24 em44; do
+            python3 scripts/test-occam-runtime.py --staging .obj/wasm/native/staging --target "$target" --output ".obj/wasm/occam-runtime/$target"
+          done
+      - name: Reject missing and contradictory retained Occam evidence
+        run: python3 tests/occam/retained-evidence.py --output .obj/wasm/occam-runtime/em22
+      - name: Execute real CP/M Occam channels, files and readiness controls
+        run: >-
+          python3 scripts/test-occam-cpm.py --staging .obj/wasm/native/staging
+          --emulator .obj/wasm/native/plat/cpm/emu/+emu/emu --output .obj/wasm/occam-cpm
+      - name: Check VideoCore Occam UART byte traces and false expectations
+        run: python3 scripts/test-occam-rpi-host.py --output .obj/wasm/occam-rpi-host
+      - name: Check i386 set membership before variable shifts
+        run: >-
+          python3 scripts/test-i386-inn.py --staging .obj/wasm/native/staging
+          --output .obj/wasm/i386-inn
+      - name: Execute PC and Z80 Occam and check the constrained V7 contract
+        run: |
+          python3 scripts/test-occam-bare-platforms.py --staging .obj/wasm/native/staging --pc86-emulator .obj/wasm/native/plat/pc86/emu/+emu/emu --z80bench-emulator .obj/wasm/native/plat/z80bench/emu/+emu/emu --output .obj/wasm/occam-bare-platforms
+          python3 scripts/test-occam-pdpv7.py --staging .obj/wasm/native/staging --output .obj/wasm/occam-pdpv7
+      - name: Execute both DOS Occam runtimes with verified DOSBox-X and CWSDPMI
+        run: |
+          python3 scripts/fetch-dos-test-deps.py --output .obj/wasm/dos-test-deps
+          source .obj/wasm/dos-test-deps/env.sh
+          python3 scripts/test-occam-dos.py --staging .obj/wasm/native/staging --dosbox "$ACK_DOSBOX" --flavor dosbox-x --cwsdpmi "$ACK_CWSDPMI" --output .obj/wasm/occam-dos
+      - name: Check installed Darwin, Minix, DOS, V7 and VideoCore Occam links
+        run: >-
+          python3 scripts/test-occam-platform-links.py --staging .obj/wasm/native/staging
+          --installed-only --output .obj/wasm/occam-platform-links
+      - name: Check full EM C I/O and Pascal pointer widths
+        run: |
+          python3 scripts/test-em-io-widths.py --staging .obj/wasm/native/staging --runner .obj/wasm/native/staging/lib/ack/em_int --target em22 --target em24 --target em44 --output .obj/wasm/em-io-widths
+          python3 scripts/test-pascal-pointer-widths.py --staging .obj/wasm/native/staging --runner .obj/wasm/native/staging/lib/ack/em_int --target em22 --target em24 --target em44 --output .obj/wasm/pascal-pointer-widths
+      - name: Check direct and buffered Modula-2 I/O on every EM data model
+        run: >-
+          python3 scripts/test-m2-io-widths.py --staging .obj/wasm/native/staging
+          --runner .obj/wasm/native/staging/lib/ack/em_int --output .obj/wasm/m2-io-widths
+      - name: Preserve cached local-frame values across i386 STR 0
+        run: >-
+          python3 scripts/test-i386-frame.py --staging .obj/wasm/native/staging
+          --output .obj/wasm/i386-frame
+      - name: Execute VideoCore IV helper bytes and check language links
+        run: >-
+          python3 scripts/test-vc4-runtime.py
+          --staging .obj/wasm/native/staging --output .obj/wasm/vc4-runtime
+      - name: Compare native and Wasm Fortran frontend output and diagnostics
+        run: >-
+          node tests/wasm/fortran-host.mjs --package .obj/wasm/extracted
+          --native-f2c .obj/wasm/native/staging/lib/ack/f2c --output .obj/wasm/fortran-host
+      - name: Compare native and Wasm Occam frontend bytes and diagnostics
+        run: >-
+          node tests/wasm/occam-host.mjs --package .obj/wasm/extracted
+          --native-occam .obj/wasm/native/staging/lib/ack/em_occam --output .obj/wasm/occam-host
+      - name: Compare full checked EM execution on native and Wasm hosts
+        run: |
+          for model in em22 em24 em44; do
+            node tests/wasm/em-int-host.mjs --package .obj/wasm/extracted \
+              --native-int .obj/wasm/native/staging/lib/ack/em_int \
+              --ackdir .obj/wasm/native/staging --platform "$model" \
+              --output ".obj/wasm/em-int-host/$model"
+          done
+      - name: Compare full Occam runtime execution on native and Wasm EM hosts
+        run: |
+          for model in em22 em24 em44; do
+            node tests/wasm/occam-runtime-host.mjs --package .obj/wasm/extracted \
+              --native-int .obj/wasm/native/staging/lib/ack/em_int \
+              --ackdir .obj/wasm/native/staging --platform "$model" \
+              --output ".obj/wasm/occam-runtime-host/$model"
+          done
+      - name: Execute the compact EM host and preserve the original UART profile
+        run: |
+          python3 scripts/test-occam-runtime.py --staging .obj/wasm/native/staging --target emvm \
+            --emvm-host .obj/wasm/native/util/emvm/+emvm_host/emvm_host --output .obj/wasm/occam-runtime/emvm
+          node tests/wasm/occam-runtime-host.mjs --package .obj/wasm/extracted --platform emvm \
+            --native-int .obj/wasm/native/util/emvm/+emvm_host/emvm_host --ackdir .obj/wasm/native/staging \
+            --output .obj/wasm/occam-runtime-host/emvm
+          python3 scripts/test-emvm-host.py --staging .obj/wasm/native/staging \
+            --mini .obj/wasm/native/util/emvm/+emvm/emvm --host .obj/wasm/native/util/emvm/+emvm_host/emvm_host \
+            --output .obj/wasm/emvm-host
+      - name: Compare both real Algol compiler models and source failures on native and Wasm hosts
+        run: |
+          for model in 24 44; do
+            node tests/wasm/a68-host.mjs --package .obj/wasm/extracted --model "$model" \
+              --native-a68 ".obj/wasm/native/staging/lib/ack/em_a68s$model" \
+              --image ".obj/wasm/native/staging/lib/ack/em_a68s$model.out" \
+              --init ".obj/wasm/native/staging/lib/ack/em_a68s_init$model" \
+              --fixtures tests/a68-bootstrap --output ".obj/wasm/a68-host/$model"
+          done
+      - name: Execute installed Algol programs and retain explicit link-only routes
+        run: >-
+          python3 scripts/test-a68-runtime.py --staging .obj/wasm/native/staging
+          --target linux386 --target linux68k --target linuxmips --target linuxppc --target em24 --target em44
+          --link-target osx386 --link-target osxppc --link-target msdos386 --link-target minix68k
+          --output .obj/wasm/a68-runtime
+      - name: Preserve empty EM initializers and malformed-label rejection
+        run: >-
+          python3 scripts/test-em-ass-empty.py
+          --em22-staging .obj/wasm/native/staging --em44-staging .obj/wasm/native/staging
+          --assembler .obj/wasm/native/staging/lib/ack/em_ass
+          --runner .obj/wasm/native/staging/lib/ack/em_int --workdir .obj/wasm/em-ass-empty
+      - name: Check EM console seek refusal and monitor stack effects
+        run: >-
+          python3 scripts/test-emvm-console.py --staging .obj/wasm/native/staging
+          --runner .obj/wasm/native/util/emvm/+emvm/emvm --output .obj/wasm/emvm-console
+      - name: Check Pascal file records against target data models
+        run: >-
+          python3 scripts/test-pascal-file-layout.py
+          --frontend .obj/wasm/native/staging/lib/ack/em_pc
+          --output .obj/wasm/pascal-file-layout
+      - name: Check MINIX header and relocation bytes in native and Wasm
+        run: >-
+          node tests/wasm/minix-converter.mjs
+          --native-converter .obj/wasm/native/staging/lib/ack/minix68k/cv
+          --package .obj/wasm/extracted
+          --output .obj/wasm/minix-converter
+      - name: Compare every advertised language and target in Node and three browsers
+        run: |
+          for browser in chromium firefox webkit; do
+            node_args=()
+            if [ "$browser" != chromium ]; then node_args+=(--skip-node); fi
+            python3 scripts/test-wasm-targets.py "${node_args[@]}" \
+              --package .obj/wasm/extracted --browser "$browser" \
+              --emvm .obj/wasm/native/util/emvm/+emvm/emvm \
+              --emvm-host .obj/wasm/native/util/emvm/+emvm_host/emvm_host \
+              --em-int .obj/wasm/native/staging/lib/ack/em_int \
+              --pc86-emu .obj/wasm/native/plat/pc86/emu/+emu/emu \
+              --z80-emu .obj/wasm/native/plat/z80bench/emu/+emu/emu \
+              --i51-emu .obj/emu8051-run \
+              --output ".obj/wasm/targets/$browser"
+          done
+      - name: Qualify target selection and real editor downloads in three browsers
+        run: |
+          for browser in chromium firefox webkit; do
+            python3 scripts/test-wasm-target-editor.py \
+              --package .obj/wasm/extracted --browser "$browser" \
+              --cases ".obj/wasm/targets/$browser/cases.json" \
+              --oracle-report ".obj/wasm/targets/$browser/qualification.json" \
+              --output ".obj/wasm/target-editor/$browser"
+          done
+      - name: Qualify the i51 compatibility API and actual demo through the canonical package
+        run: |
+          for browser in chromium firefox webkit; do
+            node_args=()
+            if [ "$browser" != chromium ]; then node_args+=(--skip-node); fi
+            python3 scripts/test-wasm-i51.py "${node_args[@]}" \
+              --package .obj/wasm/extracted --staging .obj/wasm/native/staging \
+              --browser "$browser" --output ".obj/wasm/i51-compat/$browser"
+          done
+      - name: Preserve i51 assembly across native and Wasm output buffering
+        run: >-
+          python3 scripts/test-i51-output.py --staging .obj/wasm/native/staging
+          --package .obj/wasm/extracted --output .obj/wasm/i51-output
+      - name: Check Pascal range failures through the public compiler and CP/M worker APIs
+        run: >-
+          node tests/wasm/i80-ranges.mjs --package .obj/wasm/extracted
+          --staging .obj/wasm/native/staging --emu .obj/wasm/native/plat/cpm/emu/+emu/emu
+          --output .obj/wasm/i80-host
+      - name: Check Pascal bounds and diagnostics in the actual Wasm frontend
+        run: node tests/wasm/pascal-host.mjs --package .obj/wasm/extracted --output .obj/wasm/pascal-host
+      - name: Check CP/M console closure and failed file operations
+        run: python3 scripts/test-cpm-files.py
+      - name: Check native optimizer binary library output
+        run: python3 scripts/test-em-opt-binary.py --staging .obj/wasm/native/staging --output .obj/wasm/em-opt-binary
+      - name: Compare native, Node and browser artifacts and execute CP/M outputs
+        run: python3 scripts/test-wasm.py --package .obj/wasm/extracted --browser
+      - name: Execute qualified CP/M programs and bounded runner controls in Node and three browsers
+        run: |
+          python3 scripts/test-wasm-cpm.py \
+            --package .obj/wasm/extracted --output .obj/wasm/cpm-runner/node
+          for browser in chromium firefox webkit; do
+            python3 scripts/test-wasm-cpm.py \
+              --package .obj/wasm/extracted --browser "$browser" --skip-node \
+              --output ".obj/wasm/cpm-runner/$browser"
+          done
+      - name: Qualify application embedding and artifact downloads in three browser engines
+        run: |
+          for browser in chromium firefox webkit; do
+            python3 scripts/test-wasm-embedding.py \
+              --package .obj/wasm/extracted --browser "$browser" \
+              --cases .obj/wasm/check/cases.json \
+              --oracle-report .obj/wasm/check/qualification.json \
+              --output ".obj/wasm/embedding/$browser"
+          done
+      - name: Qualify disconnected startup, compilation and CP/M execution in three browser engines
+        run: |
+          for browser in chromium firefox webkit; do
+            python3 scripts/test-wasm-offline.py \
+              --package .obj/wasm/extracted --browser "$browser" \
+              --cases .obj/wasm/check/cases.json \
+              --oracle-report .obj/wasm/check/qualification.json \
+              --output ".obj/wasm/offline/$browser"
+            python3 scripts/test-wasm-offline-lifecycle.py \
+              --package .obj/wasm/extracted --browser "$browser" \
+              --output ".obj/wasm/offline-lifecycle/$browser"
+          done
+      - name: Rebuild every packaged EM library and verify exact payloads
+        # Run after the gates bound to the initial native inventory: rebuilding
+        # changes raw archive timestamps while preserving packaged payload bytes.
+        run: >-
+          python3 scripts/test-em-library-rebuild.py
+          --package .obj/wasm/extracted
+          --output .obj/wasm/em-library-reproducibility/rebuild
+      - name: Qualify a fresh single-target MIPS package
+        run: |
+          source .obj/emsdk/emsdk_env.sh
+          # A new source/build directory is essential: the all-target graph
+          # can hide an invalid dependency on an unselected native runner.
+          git worktree add --detach .obj/wasm-mips-only HEAD
+          (
+            cd .obj/wasm-mips-only
+            mkdir -p .obj
+            set -o pipefail
+            python3 scripts/build-wasm.py --targets linuxmips 2>&1 | tee .obj/wasm-build.log
+            python3 scripts/test-wasm-targets.py --targets linuxmips \
+              --output .obj/wasm/targets-node
+          )
+      - name: Summarize source-bound Wasm qualification
+        if: always()
+        run: |
+          python3 - <<'PY'
+          from pathlib import Path
+          import json
+          import hashlib
+          manifest = Path(".obj/wasm/package/manifest.json")
+          if manifest.is_file():
+              value = json.loads(manifest.read_text())
+              print(json.dumps({"source": value["source"], "targets": value["capabilities"]["targets"],
+                  "languageTargetPairs": sum(len(d["languages"]) for d in value["capabilities"]["targetDetails"].values()),
+                  "packageFiles": len(value["files"]) + 1,
+                  "packageBytes": sum(f["bytes"] for f in value["files"])}, sort_keys=True))
+          build = Path(".obj/wasm/build-receipt.json")
+          if build.is_file():
+              value = json.loads(build.read_text())
+              print(json.dumps({"buildReceiptSha256": hashlib.sha256(build.read_bytes()).hexdigest(),
+                  "source": value.get("source"), "manifestSha256": value.get("manifestSha256"),
+                  "archive": value.get("archive")}, sort_keys=True))
+          for root in (Path(".obj/wasm"), Path(".obj/wasm-mips-only/.obj/wasm")):
+              for path in sorted(root.glob("**/qualification.json")):
+                  value = json.loads(path.read_text())
+                  print(json.dumps({"receipt": str(path), "status": value.get("status"),
+                      "summary": value.get("summary"), "error": value.get("error")}, sort_keys=True))
+          PY
+      - name: Preserve the package and qualification receipts
+        if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: ack-wasm-targets-${{ github.sha }}
+          path: |
+            .obj/wasm/ack-wasm.zip
+            .obj/wasm/ack-wasm-cpm.zip
+            .obj/wasm/targets/
+            .obj/wasm/target-editor/
+            .obj/wasm/build-receipt.json
+            .obj/wasm/package/
+            .obj/wasm/check/
+            .obj/wasm/cpm-runner/
+            .obj/wasm/embedding/
+            .obj/wasm/offline/
+            .obj/wasm/offline-lifecycle/
+            .obj/wasm/pascal-host/
+            .obj/wasm/pascal-file-layout/
+            .obj/wasm/minix-converter/
+            .obj/wasm/cpm-files/
+            .obj/wasm/em-opt-binary/
+            .obj/wasm/em-library-reproducibility/
+            .obj/wasm/runtime-diagnostics/
+            .obj/wasm/exit-callbacks/
+            .obj/wasm/vc4-runtime/
+            .obj/wasm/i80-ranges/
+            .obj/wasm/i80-host/
+            .obj/wasm/m2-io-widths/
+            .obj/wasm/fortran-host/
+            .obj/wasm/emvm-console/
+            .obj/wasm/emvm-host/
+            .obj/wasm/smallboard-runtime/
+            .obj/wasm/pascal-writes/
+            .obj/wasm/fortran-runtime/
+            .obj/wasm/fortran-storage/
+            .obj/wasm/mcg-conversions/
+            .obj/wasm/mcg-locals/
+            .obj/wasm/mcg-bss/
+            .obj/wasm/mcg-hol/
+            .obj/wasm/pascal-division/
+            .obj/wasm/em-int-host/
+            .obj/wasm/occam-runtime-host/
+            .obj/wasm/occam-platform-links/
+            .obj/wasm/occam-cpm/
+            .obj/wasm/occam-rpi-host/
+            .obj/wasm/occam-i51/
+            .obj/wasm/i51-interrupt-stack/
+            .obj/wasm/i51-memory-limits/
+            .obj/wasm/occam-bare-platforms/
+            .obj/wasm/occam-pdpv7/
+            .obj/wasm/occam-dos/
+            .obj/wasm/dos-test-deps/provisioning.json
+            .obj/wasm/em-io-widths/
+            .obj/wasm/pascal-pointer-widths/
+            .obj/wasm/a68-host/
+            .obj/wasm/a68-runtime/
+            .obj/wasm/em-ass-empty/
+            .obj/wasm/mips-frexp/
+            .obj/wasm/mips-table-reproducibility/
+            .obj/wasm/i386-inn/
+            .obj/wasm/i386-frame/
+            .obj/wasm/i51-output/
+            .obj/wasm/i51-float/
+            .obj/wasm/i51-compat/
+            .obj/wasm/occam-runtime/
+            .obj/wasm/occam-host/
+            .obj/wasm-build.log
+            .obj/wasm-mips-only/.obj/wasm/ack-wasm.zip
+            .obj/wasm-mips-only/.obj/wasm/build-receipt.json
+            .obj/wasm-mips-only/.obj/wasm/package/
+            .obj/wasm-mips-only/.obj/wasm/targets-node/
+            .obj/wasm-mips-only/.obj/wasm-build.log
+          if-no-files-found: error
