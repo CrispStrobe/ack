@@ -1,0 +1,53 @@
+{
+  "schemaVersion": 1,
+  "status": "prepared",
+  "baseCommit": "6df1088d7a900462bd31a48e5c67f5a37b7d962b",
+  "baseTree": "afaec9933a4232f516fcd7e1b1d600913d4cf152",
+  "expectedTree": "c7cb7280b4700a5fabf34d501ccfb9a06759c80e",
+  "changedPaths": [
+    ".github/workflows/ccpp.yml"
+  ],
+  "candidateBlob": "c919e1e85184841e00891fcd3d2df7ee3e9b16cb",
+  "candidateSha256": "f2eab8c56ab927e91ef4c5e51c3de3c441ccbf7f7a5ff1680cc59832fa49a1ca",
+  "candidateBytes": 11282,
+  "compiledSource": "4c9ee7a2d19df66f12568a034bdc3f3c14e91806",
+  "compiledSourceTree": "e27db8a8af3c55047fb039f924e5cc19737e8903",
+  "sourceGuardUnchanged": true,
+  "runnerUnchanged": "macos-15-intel",
+  "triggersPermissionsConcurrencyUnchanged": true,
+  "otherWorkflowBlobsUnchanged": {
+    ".github/workflows/brickwright-smoke.yml": "1e5d8bdd13843c32c921b9c428d6de4b90b1fae4",
+    ".github/workflows/brickwright-wasm-release.yml": "59f92de1df42fbe651486b17688dbc42dac9dedf",
+    ".github/workflows/cuf64-runtime.yml": "361dfe43df335126eecf1d63f027e4f8cb7701ad",
+    ".github/workflows/release.yml": "a90dd0f806d86e97dd932b00694faa8c4b656635",
+    ".github/workflows/wasm.yml": "2e4f9eee9bf5701de94907a430c20223ec1dbf46"
+  },
+  "jobTimeoutMinutes": {
+    "before": 30,
+    "after": 60
+  },
+  "authoredSteps": {
+    "before": 10,
+    "after": 12,
+    "originalMacSteps": 8,
+    "allPriorStepsPreservedInOrder": true
+  },
+  "originalCommandCount": 17,
+  "originalCommandSha256": "b0dcd2cc8c6220abde096b7459d347ea5e7af4f376c70b473178d26d7de6a00f",
+  "commandBlockPreservedVerbatim": true,
+  "failureHandling": "Original block executes under bash -e -x; immediate PIPESTATUS capture propagates child failure first, otherwise tee failure",
+  "diagnosticRetention": {
+    "maximumUncompressedBytes": 16777216,
+    "largeLogPrefixBytes": 1048576,
+    "largeLogTailBytes": 15728640,
+    "explicitRangesAndOmittedBytes": true,
+    "retentionDays": 7
+  },
+  "syntaxChecks": {
+    "yamlParsed": true,
+    "wrapperBashN": true,
+    "collectorShellBashN": true,
+    "collectorPythonAst": true
+  },
+  "scope": "Prepared isolated retry only. This does not run the compiler or establish host qualification. Root must review, publish with the old branch head as a guard, and audit the actual terminal run and artifacts."
+}

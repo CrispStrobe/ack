@@ -1,0 +1,7 @@
+{
+  "scope": "Independent reviewer preparation only; no workflow/compiler execution",
+  "initialReviewFailure": "yaml.BaseLoader represents an empty workflow_dispatch scalar as an empty string, not None.",
+  "actualWorkflowChange": false,
+  "controlsExecutedBeforeCorrection": false,
+  "correction": "Check exact workflow_dispatch key with either YAML empty-scalar representation."
+}

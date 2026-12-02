@@ -1,0 +1,265 @@
+{
+  "schemaVersion": 1,
+  "status": "passed",
+  "scope": "Independent static workflow/tree review and local Linux stub-shell/collector controls only; no ACK build, compiler regression, CI trigger, Git mutation or Mac execution.",
+  "baselineCommit": "6df1088d7a900462bd31a48e5c67f5a37b7d962b",
+  "baselineTree": "afaec9933a4232f516fcd7e1b1d600913d4cf152",
+  "candidateTree": "c7cb7280b4700a5fabf34d501ccfb9a06759c80e",
+  "candidateBlob": "c919e1e85184841e00891fcd3d2df7ee3e9b16cb",
+  "candidate": {
+    "path": "/workspace/scratch/ea3c7b80cb78/macos-intel-retry-preparation/tree/.github/workflows/ccpp.yml",
+    "bytes": 11282,
+    "sha256": "f2eab8c56ab927e91ef4c5e51c3de3c441ccbf7f7a5ff1680cc59832fa49a1ca"
+  },
+  "wrapper": {
+    "path": "/workspace/scratch/ea3c7b80cb78/macos-intel-retry-preparation/make-wrapper.sh",
+    "bytes": 1494,
+    "sha256": "10c1f4bfb92ad32394906be74ef50510b7b3cd4f8ac668cb42f12fd86636eaee"
+  },
+  "originalCommands": {
+    "path": "/workspace/scratch/ea3c7b80cb78/macos-intel-retry-preparation/original-make.sh",
+    "bytes": 1089,
+    "sha256": "b0dcd2cc8c6220abde096b7459d347ea5e7af4f376c70b473178d26d7de6a00f"
+  },
+  "collectorPython": {
+    "path": "/workspace/scratch/ea3c7b80cb78/macos-intel-retry-preparation/collector.py",
+    "bytes": 2232,
+    "sha256": "c153d2b088d7d885834163265985a58eeeac777b71602bce4a2bdb79d10cc9a5"
+  },
+  "collectorShell": {
+    "path": "/workspace/scratch/ea3c7b80cb78/macos-intel-retry-preparation/collector-shell.sh",
+    "bytes": 2296,
+    "sha256": "cde47196294d5f5aff9ec7b340b187a2bdc083aecaa1d37ae6d3063ead2c246d"
+  },
+  "independentlyReconstructedLeaves": 9148,
+  "changedPaths": [
+    ".github/workflows/ccpp.yml"
+  ],
+  "otherWorkflowBlobs": [
+    {
+      "path": ".github/workflows/brickwright-smoke.yml",
+      "blob": "1e5d8bdd13843c32c921b9c428d6de4b90b1fae4",
+      "sha256": "64b0ba3e94cf5fc45af8a503fef9c5f6031a997136672368eac9fc3616a78f29",
+      "unchanged": true
+    },
+    {
+      "path": ".github/workflows/brickwright-wasm-release.yml",
+      "blob": "59f92de1df42fbe651486b17688dbc42dac9dedf",
+      "sha256": "996de9fb8c25d47b43a0611266b64cf787b8578f722c2e9f2a3a9994ab3c2c68",
+      "unchanged": true
+    },
+    {
+      "path": ".github/workflows/cuf64-runtime.yml",
+      "blob": "361dfe43df335126eecf1d63f027e4f8cb7701ad",
+      "sha256": "6f61854aef242a959ac395418ec410d4fbe68e5e95f4b66b4a133ff3f9593022",
+      "unchanged": true
+    },
+    {
+      "path": ".github/workflows/release.yml",
+      "blob": "a90dd0f806d86e97dd932b00694faa8c4b656635",
+      "sha256": "f18d0778129bcc36a8d039e2f7c22a557c0b6e13c5f8c77c5e49835567728ce3",
+      "unchanged": true
+    },
+    {
+      "path": ".github/workflows/wasm.yml",
+      "blob": "2e4f9eee9bf5701de94907a430c20223ec1dbf46",
+      "sha256": "82c375edd1024f0491aabede72009601c0de66856875b4e8f244b3a137c0016d",
+      "unchanged": true
+    }
+  ],
+  "compiledSource": "4c9ee7a2d19df66f12568a034bdc3f3c14e91806",
+  "compiledSourceTree": "e27db8a8af3c55047fb039f924e5cc19737e8903",
+  "originalCommandsPreserved": 17,
+  "originalAuthoredStepsPreserved": 10,
+  "addedAuthoredSteps": 2,
+  "timeoutMinutesBefore": 30,
+  "timeoutMinutesAfter": 60,
+  "checks": [
+    "Complete Git tree reconstructed in memory without writing Git objects.",
+    "Original workflow properties including source guard, runner, trigger, permissions and all ordered preexisting steps are unchanged except intended timeout/make wrapper.",
+    "Command heredoc exactly equals original 17-command source block.",
+    "Collector and shell scripts exactly match workflow-embedded bytes.",
+    "Pinned always upload retains only the command script, bounded compressed log and exact-range metadata."
+  ],
+  "shellVersion": "GNU bash, version 5.2.37(1)-release (x86_64-pc-linux-gnu)",
+  "shellControls": [
+    {
+      "name": "success",
+      "status": "passed",
+      "expectedExit": 0,
+      "actualExit": 0,
+      "expectedCommandCount": 17,
+      "actualCommandCount": 17,
+      "followingCommandsSkipped": false,
+      "wrapperStdout": {
+        "path": "/workspace/scratch/ea3c7b80cb78/macos-intel-retry-review/controls/success/wrapper.stdout",
+        "bytes": 1715,
+        "sha256": "2f8596f21ddec2879a7f7faa0fa92916aa88113a3e1585e0382d1611f8cc1498"
+      },
+      "wrapperStderr": {
+        "path": "/workspace/scratch/ea3c7b80cb78/macos-intel-retry-review/controls/success/wrapper.stderr",
+        "bytes": 0,
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      "commandLog": {
+        "path": "/workspace/scratch/ea3c7b80cb78/macos-intel-retry-review/controls/success/runner-temp/ack-intel-make/commands.log",
+        "bytes": 1715,
+        "sha256": "2f8596f21ddec2879a7f7faa0fa92916aa88113a3e1585e0382d1611f8cc1498"
+      },
+      "invocations": {
+        "path": "/workspace/scratch/ea3c7b80cb78/macos-intel-retry-review/controls/success/invocations.jsonl",
+        "bytes": 1887,
+        "sha256": "324ea9d650b3228ae41fe9507768e2cfd4779114dd91d97e3a44b50987f8badc"
+      }
+    },
+    {
+      "name": "child-failure",
+      "status": "passed",
+      "expectedExit": 23,
+      "actualExit": 23,
+      "expectedCommandCount": 3,
+      "actualCommandCount": 3,
+      "followingCommandsSkipped": true,
+      "wrapperStdout": {
+        "path": "/workspace/scratch/ea3c7b80cb78/macos-intel-retry-review/controls/child-failure/wrapper.stdout",
+        "bytes": 265,
+        "sha256": "9cc32113cbb426ae6c595bb2ddcc251963220431e08e76bbb39cda0dc831f817"
+      },
+      "wrapperStderr": {
+        "path": "/workspace/scratch/ea3c7b80cb78/macos-intel-retry-review/controls/child-failure/wrapper.stderr",
+        "bytes": 0,
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      "commandLog": {
+        "path": "/workspace/scratch/ea3c7b80cb78/macos-intel-retry-review/controls/child-failure/runner-temp/ack-intel-make/commands.log",
+        "bytes": 265,
+        "sha256": "9cc32113cbb426ae6c595bb2ddcc251963220431e08e76bbb39cda0dc831f817"
+      },
+      "invocations": {
+        "path": "/workspace/scratch/ea3c7b80cb78/macos-intel-retry-review/controls/child-failure/invocations.jsonl",
+        "bytes": 294,
+        "sha256": "2d19394fdf7dcb61155334b4f8f5bd77ddf7ec003ed70d156ce4069b5e1c0c07"
+      }
+    },
+    {
+      "name": "tee-failure",
+      "status": "passed",
+      "expectedExit": 29,
+      "actualExit": 29,
+      "expectedCommandCount": 17,
+      "actualCommandCount": 17,
+      "followingCommandsSkipped": false,
+      "wrapperStdout": {
+        "path": "/workspace/scratch/ea3c7b80cb78/macos-intel-retry-review/controls/tee-failure/wrapper.stdout",
+        "bytes": 1715,
+        "sha256": "2f8596f21ddec2879a7f7faa0fa92916aa88113a3e1585e0382d1611f8cc1498"
+      },
+      "wrapperStderr": {
+        "path": "/workspace/scratch/ea3c7b80cb78/macos-intel-retry-review/controls/tee-failure/wrapper.stderr",
+        "bytes": 0,
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      "commandLog": {
+        "path": "/workspace/scratch/ea3c7b80cb78/macos-intel-retry-review/controls/tee-failure/runner-temp/ack-intel-make/commands.log",
+        "bytes": 1715,
+        "sha256": "2f8596f21ddec2879a7f7faa0fa92916aa88113a3e1585e0382d1611f8cc1498"
+      },
+      "invocations": {
+        "path": "/workspace/scratch/ea3c7b80cb78/macos-intel-retry-review/controls/tee-failure/invocations.jsonl",
+        "bytes": 1887,
+        "sha256": "324ea9d650b3228ae41fe9507768e2cfd4779114dd91d97e3a44b50987f8badc"
+      }
+    },
+    {
+      "name": "child-and-tee-failure",
+      "status": "passed",
+      "expectedExit": 23,
+      "actualExit": 23,
+      "expectedCommandCount": 3,
+      "actualCommandCount": 3,
+      "followingCommandsSkipped": true,
+      "wrapperStdout": {
+        "path": "/workspace/scratch/ea3c7b80cb78/macos-intel-retry-review/controls/child-and-tee-failure/wrapper.stdout",
+        "bytes": 265,
+        "sha256": "9cc32113cbb426ae6c595bb2ddcc251963220431e08e76bbb39cda0dc831f817"
+      },
+      "wrapperStderr": {
+        "path": "/workspace/scratch/ea3c7b80cb78/macos-intel-retry-review/controls/child-and-tee-failure/wrapper.stderr",
+        "bytes": 0,
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      "commandLog": {
+        "path": "/workspace/scratch/ea3c7b80cb78/macos-intel-retry-review/controls/child-and-tee-failure/runner-temp/ack-intel-make/commands.log",
+        "bytes": 265,
+        "sha256": "9cc32113cbb426ae6c595bb2ddcc251963220431e08e76bbb39cda0dc831f817"
+      },
+      "invocations": {
+        "path": "/workspace/scratch/ea3c7b80cb78/macos-intel-retry-review/controls/child-and-tee-failure/invocations.jsonl",
+        "bytes": 294,
+        "sha256": "2d19394fdf7dcb61155334b4f8f5bd77ddf7ec003ed70d156ce4069b5e1c0c07"
+      }
+    }
+  ],
+  "collectorControls": [
+    {
+      "name": "small",
+      "status": "passed",
+      "rawBytes": 1715,
+      "retainedBytes": 1715,
+      "omittedBytes": 0,
+      "metadata": {
+        "path": "/workspace/scratch/ea3c7b80cb78/macos-intel-retry-review/collector-controls/small/ack-intel-make/metadata.json",
+        "bytes": 1087,
+        "sha256": "147372f28986070965bc1c4b84c0f94b80ee1bca036e023e6681046bf4c4fbfb"
+      },
+      "compressed": {
+        "path": "/workspace/scratch/ea3c7b80cb78/macos-intel-retry-review/collector-controls/small/ack-intel-make/commands.log.gz",
+        "bytes": 458,
+        "sha256": "e4347f0abe034362c7a25ce41feb1e5a293eaf1d6bb11ded9a5d69335ddda0a4"
+      },
+      "stdout": {
+        "path": "/workspace/scratch/ea3c7b80cb78/macos-intel-retry-review/collector-controls/small/collector.stdout",
+        "bytes": 117,
+        "sha256": "12ca3cb55c46281ca454846f9becba94d74fc4a4bc8d6f0a5022c5e24734f2b3"
+      },
+      "stderr": {
+        "path": "/workspace/scratch/ea3c7b80cb78/macos-intel-retry-review/collector-controls/small/collector.stderr",
+        "bytes": 0,
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      }
+    },
+    {
+      "name": "truncated",
+      "status": "passed",
+      "rawBytes": 16781312,
+      "retainedBytes": 16777216,
+      "omittedBytes": 4096,
+      "metadata": {
+        "path": "/workspace/scratch/ea3c7b80cb78/macos-intel-retry-review/collector-controls/truncated/ack-intel-make/metadata.json",
+        "bytes": 1164,
+        "sha256": "69ba7503ffbc5fc91380643d916b712a16cf298a7a538e8965a2532bdeaf905b"
+      },
+      "compressed": {
+        "path": "/workspace/scratch/ea3c7b80cb78/macos-intel-retry-review/collector-controls/truncated/ack-intel-make/commands.log.gz",
+        "bytes": 16335,
+        "sha256": "3cf0b7ff579f97f95c5bd91f94acc07623f6e211f6b43767c3dbad10ba337fd7"
+      },
+      "stdout": {
+        "path": "/workspace/scratch/ea3c7b80cb78/macos-intel-retry-review/collector-controls/truncated/collector.stdout",
+        "bytes": 129,
+        "sha256": "d710a1d19a6ba199308948dbbcb859c5992ee579f2c9fd9e68ab9e19957623e9"
+      },
+      "stderr": {
+        "path": "/workspace/scratch/ea3c7b80cb78/macos-intel-retry-review/collector-controls/truncated/collector.stderr",
+        "bytes": 0,
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      }
+    }
+  ],
+  "limits": [
+    "The unchanged source/host guard and actual terminal run/artifacts must still establish Intel macOS qualification.",
+    "Local command stubs do not build ACK or execute any original regression.",
+    "Complete raw logs are hashed but only declared prefix/tail ranges are retained above 16 MiB.",
+    "No arm64 or new source qualification is claimed by this preparation review."
+  ]
+}
