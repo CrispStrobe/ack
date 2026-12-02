@@ -1,0 +1,96 @@
+{
+  "branch": "ci/macos-intel-4c9ee7a2-20261202",
+  "parent": "4c9ee7a2d19df66f12568a034bdc3f3c14e91806",
+  "compiledTree": "e27db8a8af3c55047fb039f924e5cc19737e8903",
+  "tree": "afaec9933a4232f516fcd7e1b1d600913d4cf152",
+  "preparation": "178689b074a6f50ed8eaec5041c8f719134daca9",
+  "workflowHead": "6df1088d7a900462bd31a48e5c67f5a37b7d962b",
+  "preparedFiles": [
+    {
+      "path": ".github/workflows/brickwright-smoke.yml",
+      "mode": "100644",
+      "type": "blob",
+      "original_blob": "4fd35a2282ae5f42c6a502d66c47739a15cf940c",
+      "prepared_blob": "1e5d8bdd13843c32c921b9c428d6de4b90b1fae4",
+      "bytes": 2290,
+      "sha256": "64b0ba3e94cf5fc45af8a503fef9c5f6031a997136672368eac9fc3616a78f29",
+      "automatic_trigger": {
+        "workflow_dispatch": ""
+      }
+    },
+    {
+      "path": ".github/workflows/brickwright-wasm-release.yml",
+      "mode": "100644",
+      "type": "blob",
+      "original_blob": "404e8c26b8a427b7d440ed09310606890a58880b",
+      "prepared_blob": "59f92de1df42fbe651486b17688dbc42dac9dedf",
+      "bytes": 5054,
+      "sha256": "996de9fb8c25d47b43a0611266b64cf787b8578f722c2e9f2a3a9994ab3c2c68",
+      "automatic_trigger": {
+        "workflow_dispatch": ""
+      }
+    },
+    {
+      "path": ".github/workflows/ccpp.yml",
+      "mode": "100644",
+      "type": "blob",
+      "original_blob": "cf5612995a54cee969c162e7ffa0eb5b66daf1ed",
+      "prepared_blob": "e4ffa168fd35b6ec224414852fd2c18f4a1e926f",
+      "bytes": 7508,
+      "sha256": "05b96f6d061836b8d4e419255e0187b9351481bb35d35db811365bc11d2ecd0c",
+      "automatic_trigger": {
+        "push": {
+          "branches": [
+            "ci/macos-intel-4c9ee7a2-20261202"
+          ]
+        }
+      }
+    },
+    {
+      "path": ".github/workflows/cuf64-runtime.yml",
+      "mode": "100644",
+      "type": "blob",
+      "original_blob": "22b7b9e6086e9f5e39fb40bcea344b32bcbd4ab0",
+      "prepared_blob": "361dfe43df335126eecf1d63f027e4f8cb7701ad",
+      "bytes": 3353,
+      "sha256": "6f61854aef242a959ac395418ec410d4fbe68e5e95f4b66b4a133ff3f9593022",
+      "automatic_trigger": {
+        "workflow_dispatch": ""
+      }
+    },
+    {
+      "path": ".github/workflows/release.yml",
+      "mode": "100644",
+      "type": "blob",
+      "original_blob": "73a786973f0f33e022e4855a41e4d25262662eaa",
+      "prepared_blob": "a90dd0f806d86e97dd932b00694faa8c4b656635",
+      "bytes": 8903,
+      "sha256": "f18d0778129bcc36a8d039e2f7c22a557c0b6e13c5f8c77c5e49835567728ce3",
+      "automatic_trigger": {
+        "workflow_dispatch": ""
+      }
+    },
+    {
+      "path": ".github/workflows/wasm.yml",
+      "mode": "100644",
+      "type": "blob",
+      "original_blob": "c4ac5ed8c1a95f91fb638814d416cf2848103182",
+      "prepared_blob": "2e4f9eee9bf5701de94907a430c20223ec1dbf46",
+      "bytes": 26808,
+      "sha256": "82c375edd1024f0491aabede72009601c0de66856875b4e8f244b3a137c0016d",
+      "automatic_trigger": {
+        "workflow_dispatch": ""
+      }
+    }
+  ],
+  "creationResult": {
+    "branch": "ci/macos-intel-4c9ee7a2-20261202"
+  },
+  "updateResult": {
+    "success": true
+  },
+  "recordedAtUtc": "2026-12-02 21:55:23 UTC",
+  "sequenceExplanation": "Create the fully isolated preparation commit with [skip ci], create its new branch, then make one guarded push of an identical-tree child without a skip directive. Only the intended Mac workflow can automatically run.",
+  "architectureScope": "Intel macOS only; prior arm64 attempts retain their unsuccessful outcomes.",
+  "remoteTreeAndAllSixBlobIdentitiesVerified": true
+}

@@ -1,0 +1,8 @@
+{
+  "operation": "Start positive known-candidate replay through the parameterized Linux verifier",
+  "status": "not-completed",
+  "tool": "exec_command",
+  "error": "Failed to create unified exec process: exec-server transport disconnected",
+  "subsequentEnvironmentStatus": "unavailable",
+  "qualificationClaimed": false
+}

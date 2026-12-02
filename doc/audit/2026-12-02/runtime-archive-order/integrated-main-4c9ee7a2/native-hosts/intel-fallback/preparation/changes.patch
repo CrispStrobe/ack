@@ -1,0 +1,832 @@
+--- a/.github/workflows/brickwright-smoke.yml
++++ b/.github/workflows/brickwright-smoke.yml
+@@ -1,41 +1,8 @@
+ name: Brickwright DOS and CP/M compile matrix
+ 
++# Disabled automatic triggers on this isolated Intel qualification branch.
+ on:
+   workflow_dispatch:
+-  push:
+-    paths:
+-      - 'scripts/*brickwright*'
+-      - 'examples/brickwright/**'
+-      - '.github/workflows/brickwright-smoke.yml'
+-      - 'plat/**'
+-      - 'lang/**'
+-      - 'mach/**'
+-      - 'util/**'
+-      - 'modules/**'
+-      - 'h/**'
+-      - 'etc/**'
+-      - 'config.py'
+-      - 'tests/**'
+-      - 'build/**'
+-      - 'build.py'
+-      - 'Makefile'
+-  pull_request:
+-    paths:
+-      - 'scripts/*brickwright*'
+-      - 'examples/brickwright/**'
+-      - '.github/workflows/brickwright-smoke.yml'
+-      - 'plat/**'
+-      - 'lang/**'
+-      - 'mach/**'
+-      - 'util/**'
+-      - 'modules/**'
+-      - 'h/**'
+-      - 'etc/**'
+-      - 'config.py'
+-      - 'tests/**'
+-      - 'build/**'
+-      - 'build.py'
+-      - 'Makefile'
+ 
+ permissions:
+   contents: read
+--- a/.github/workflows/brickwright-wasm-release.yml
++++ b/.github/workflows/brickwright-wasm-release.yml
+@@ -1,17 +1,7 @@
+ name: Brickwright ACK Wasm package
+ 
++# Disabled automatic triggers on this isolated Intel qualification branch.
+ on:
+-  push:
+-    branches: [main]
+-    paths:
+-      - '.github/workflows/brickwright-wasm-release.yml'
+-      - 'tests/wasm/brickwright-package.mjs'
+-      - 'tests/wasm/runtime-archive-order.py'
+-      - 'build/archive.py'
+-      - 'plat/*/libsys/build.py'
+-      - 'mach/*/libem/build.py'
+-      - 'scripts/stc12-run/**'
+-    tags: ['brickwright-wasm-*']
+   workflow_dispatch:
+ 
+ permissions:
+--- a/.github/workflows/ccpp.yml
++++ b/.github/workflows/ccpp.yml
+@@ -1,410 +1,96 @@
+-name: C/C++ CI
++name: ACK Intel macOS qualification (4c9ee7a2)
+ 
++# Isolated one-off qualification. The workflow commit differs from the
++# exact main source checked out below. Do not merge this workflow overlay.
+ env:
+   PYTHONPATH: ${{ github.workspace }}/.obj/python-deps
+ 
+-concurrency: 
++concurrency:
+   group: ${{ github.workflow }}-${{ github.head_ref || github.ref }}
+   cancel-in-progress: true
+ 
+ on:
+   push:
+-  pull_request:
+-    types: [opened, synchronize, reopened, ready_for_review, labeled]
+-  workflow_dispatch:
++    branches:
++    - ci/macos-intel-4c9ee7a2-20261202
+ 
+ permissions:
+   contents: read
+ 
+ jobs:
+-  build-linux:
+-    if: ${{ github.event_name != 'pull_request' || (github.event.pull_request.head.repo.full_name != github.repository && github.event.action != 'labeled') }}
+-    runs-on: ubuntu-24.04
+-    timeout-minutes: 60
+-    steps:
+-    - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+-    - name: apt
+-      run: sudo apt-get update && sudo apt-get install -y --no-install-recommends bison flex lua5.3 libconfig-dev pkg-config python3-pip gcc-multilib qemu-user sdcc $(python3 scripts/fetch-dos-test-deps.py --apt-dependencies)
+-    - name: Python build dependencies
+-      run: python3 -m pip install --target .obj/python-deps libconf==2.0.1 z80==1.2.0 stcgal==1.10
+-    - name: Check reproducible MIPS assembler tables
+-      run: python3 scripts/test-mips-table-reproducibility.py
+-    - name: Preserve MIPS table reproducibility controls
+-      if: always()
+-      uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+-      with:
+-        name: ack-mips-tables-linux-${{ github.sha }}
+-        path: .obj/mips-table-reproducibility/
+-        if-no-files-found: warn
+-    - name: make
+-      run: make
+-    - name: Check logical C source records and archive padding
+-      run: |
+-        make +em-interpreter
+-        python3 scripts/test-c-source-metadata.py --staging .obj/staging --output .obj/em-library-reproducibility/source
+-        python3 tests/archiver/padding.py --aal .obj/staging/bin/aal --output .obj/em-library-reproducibility/padding
+-        python3 scripts/test-em-library-reproducibility.py --staging .obj/staging --output .obj/em-library-reproducibility/pipeline
+-        python3 scripts/test-a68-library-metadata.py --staging .obj/staging --output .obj/em-library-reproducibility/a68-source
+-    - name: Preserve EM library reproducibility controls
+-      if: always()
+-      uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+-      with:
+-        name: ack-em-library-reproducibility-linux-${{ github.sha }}
+-        path: .obj/em-library-reproducibility/
+-        if-no-files-found: warn
+-    - name: Check 8080 range checks and resumable traps
+-      run: >-
+-        python3 scripts/test-i80-ranges.py --staging .obj/staging
+-        --emu .obj/plat/cpm/emu/+emu/emu --z80-emu .obj/plat/z80bench/emu/+emu/emu
+-        --output .obj/i80-ranges
+-    - name: Preserve 8080 range and trap regression
+-      if: always()
+-      uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+-      with:
+-        name: ack-i80-ranges-${{ github.sha }}
+-        path: .obj/i80-ranges/
+-        if-no-files-found: warn
+-    - name: Check MIPS aggregate initializer layout
+-      run: python3 tests/mips/check-data-layout.py --ack .obj/staging/bin/ack --runner qemu-mipsel
+-    - name: Preserve MIPS aggregate layout regression
+-      if: always()
+-      uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+-      with:
+-        name: ack-mips-data-layout-${{ github.sha }}
+-        path: .obj/mips-data-layout/
+-        if-no-files-found: warn
+-    - name: Check large archive member lists
+-      run: python3 tests/archiver/member-list.py --runner qemu-i386
+-    - name: Check optimizer binary library output
+-      run: python3 scripts/test-em-opt-binary.py --staging .obj/staging
+-    - name: Preserve optimizer binary-output regression
+-      if: always()
+-      uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+-      with:
+-        name: ack-em-opt-binary-linux-${{ github.sha }}
+-        path: .obj/em-opt-binary/
+-        if-no-files-found: warn
+-    - name: i51 assembler against sdas8051
+-      run: >-
+-        python3 scripts/test-i51-as.py
+-        --as .obj/mach/i51/+as/as
+-        --led .obj/staging/lib/ack/em_led
+-        --aslod .obj/staging/bin/aslod
+-        --sdas sdas8051
+-    - name: em_ass library selection
+-      run: python3 scripts/test-em-ass-archive.py --staging .obj/staging
+-    - name: Check out emu8051-stc (pinned)
+-      uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+-      with:
+-        repository: CrispStrobe/emu8051-stc
+-        ref: df59238dbd557083b1270a1f8d615099431b722a
+-        path: .obj/emu8051-stc
+-    - name: Build the emu8051-stc runner
+-      run: >-
+-        cc -O2 -w -Iscripts/stc12-run -I.obj/emu8051-stc
+-        -o .obj/emu8051-run scripts/stc12-run/emu8051-run.c
+-        .obj/emu8051-stc/wasm_api.c .obj/emu8051-stc/core.c
+-        .obj/emu8051-stc/opcodes.c .obj/emu8051-stc/disasm.c
+-        .obj/emu8051-stc/stc12.c .obj/emu8051-stc/debug.c
+-        .obj/emu8051-stc/checkpoint.c -lm
+-    - name: Execute all five compact Occam profiles and retained i51 arguments
+-      run: >-
+-        python3 scripts/test-occam-i51.py --staging .obj/staging
+-        --emu8051-run .obj/emu8051-run --output .obj/occam-i51
+-    - name: Check interrupted main-stack preservation on all five i51 platforms
+-      run: >-
+-        python3 scripts/test-i51-interrupt-stack.py --staging .obj/staging
+-        --emu8051-run .obj/emu8051-run --output .obj/i51-interrupt-stack
+-    - name: Execute compact small-board language runtimes
+-      run: |
+-        python3 scripts/test-smallboard-runtime.py --staging .obj/staging --emu8051-run .obj/emu8051-run --output .obj/smallboard-runtime
+-        python3 scripts/test-pascal-writes.py --staging .obj/staging --emu8051-run .obj/emu8051-run --output .obj/pascal-writes
+-    - name: Check MCG conversion classes against independent IEEE values
+-      run: python3 scripts/test-mcg-conversions.py --staging .obj/staging --output .obj/mcg-conversions
+-    - name: Check MCG scalar locals and BSS/HOL memory semantics
+-      run: |
+-        python3 scripts/test-mcg-locals.py --staging .obj/staging --output .obj/mcg-locals
+-        python3 scripts/test-mcg-bss.py --staging .obj/staging --output .obj/mcg-bss
+-        python3 scripts/test-mcg-hol.py --staging .obj/staging --output .obj/mcg-hol
+-    - name: Check Pascal division boundaries in checked EM and four Linux targets
+-      run: |
+-        make +em-interpreter
+-        python3 scripts/test-pascal-division.py --staging .obj/staging --em-interpreter .obj/staging/lib/ack/em_int --output .obj/pascal-division
+-    - name: Preserve Pascal division boundary receipts
+-      if: always()
+-      uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+-      with:
+-        name: ack-pascal-division-${{ github.sha }}
+-        path: .obj/pascal-division/
+-        if-no-files-found: warn
+-    - name: Check MIPS decomposition, masks and instruction encodings
+-      run: python3 scripts/test-mips-frexp.py --staging .obj/staging --output .obj/mips-frexp
+-    - name: Execute restored Fortran and Occam language runtimes
+-      run: |
+-        python3 scripts/test-fortran-runtime.py --staging .obj/staging --output .obj/fortran-runtime
+-        python3 scripts/test-fortran-runtime.py --staging .obj/staging --target em22 --target em24 --target em44 --em-int .obj/staging/lib/ack/em_int --output .obj/fortran-em-runtime
+-        python3 scripts/test-fortran-storage.py --staging .obj/staging --output .obj/fortran-storage
+-        for target in linux386 linux68k linuxmips linuxppc em22 em24 em44; do
+-          python3 scripts/test-occam-runtime.py --staging .obj/staging --target "$target" --output ".obj/occam-runtime/$target"
+-        done
+-        python3 scripts/test-i386-inn.py --staging .obj/staging --output .obj/i386-inn
+-        python3 scripts/test-i386-frame.py --staging .obj/staging --output .obj/i386-frame
+-    - name: Reject missing and contradictory retained Occam evidence
+-      run: python3 tests/occam/retained-evidence.py --output .obj/occam-runtime/em22
+-    - name: Check compact Occam host and original EMVM compatibility
+-      run: |
+-        make util/emvm/+emvm_host util/emvm/+emvm
+-        python3 scripts/test-occam-runtime.py --staging .obj/staging --target emvm \
+-          --emvm-host .obj/util/emvm/+emvm_host/emvm_host --output .obj/occam-runtime/emvm
+-        python3 scripts/test-emvm-host.py --staging .obj/staging \
+-          --mini .obj/util/emvm/+emvm/emvm --host .obj/util/emvm/+emvm_host/emvm_host --output .obj/emvm-host
+-    - name: Execute installed Algol programs and retain explicit link-only routes
+-      run: >-
+-        python3 scripts/test-a68-runtime.py --staging .obj/staging
+-        --target linux386 --target linux68k --target linuxmips --target linuxppc --target em24 --target em44
+-        --link-target osx386 --link-target osxppc --link-target msdos386 --link-target minix68k
+-        --output .obj/a68-runtime
+-    - name: Execute CP/M Occam and check VideoCore UART protocols
+-      run: |
+-        python3 scripts/test-occam-cpm.py --staging .obj/staging --emulator .obj/plat/cpm/emu/+emu/emu --output .obj/occam-cpm
+-        python3 scripts/test-occam-rpi-host.py --output .obj/occam-rpi-host
+-    - name: Execute PC and Z80 Occam and check the constrained V7 contract
+-      run: |
+-        make plat/pc86/emu/+emu plat/z80bench/emu/+emu
+-        python3 scripts/test-occam-bare-platforms.py --staging .obj/staging --pc86-emulator .obj/plat/pc86/emu/+emu/emu --z80bench-emulator .obj/plat/z80bench/emu/+emu/emu --output .obj/occam-bare-platforms
+-        python3 scripts/test-occam-pdpv7.py --staging .obj/staging --output .obj/occam-pdpv7
+-    - name: Execute both DOS Occam runtimes with verified DOSBox-X and CWSDPMI
+-      run: |
+-        python3 scripts/fetch-dos-test-deps.py --output .obj/dos-test-deps
+-        source .obj/dos-test-deps/env.sh
+-        python3 scripts/test-occam-dos.py --staging .obj/staging --dosbox "$ACK_DOSBOX" --flavor dosbox-x --cwsdpmi "$ACK_CWSDPMI" --output .obj/occam-dos
+-    - name: Check installed Darwin, Minix, DOS, V7 and VideoCore Occam links
+-      run: >-
+-        python3 scripts/test-occam-platform-links.py --staging .obj/staging
+-        --installed-only --output .obj/occam-platform-links
+-    - name: Check full EM C I/O and Pascal pointer widths
+-      run: |
+-        python3 scripts/test-em-io-widths.py --staging .obj/staging --runner .obj/staging/lib/ack/em_int --target em22 --target em24 --target em44 --output .obj/em-io-widths
+-        python3 scripts/test-pascal-pointer-widths.py --staging .obj/staging --runner .obj/staging/lib/ack/em_int --target em22 --target em24 --target em44 --output .obj/pascal-pointer-widths
+-    - name: Check direct and buffered Modula-2 I/O on all EM data models
+-      run: >-
+-        python3 scripts/test-m2-io-widths.py --staging .obj/staging
+-        --runner .obj/staging/lib/ack/em_int --output .obj/m2-io-widths
+-    - name: Preserve empty EM initializers and malformed-label rejection
+-      run: >-
+-        python3 scripts/test-em-ass-empty.py
+-        --em22-staging .obj/staging --em44-staging .obj/staging
+-        --assembler .obj/staging/lib/ack/em_ass --runner .obj/staging/lib/ack/em_int
+-        --workdir .obj/em-ass-empty
+-    - name: Preserve restored runtime qualification
+-      if: always()
+-      uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+-      with:
+-        name: ack-restored-runtimes-${{ github.sha }}
+-        path: |
+-          .obj/smallboard-runtime/
+-          .obj/pascal-writes/
+-          .obj/fortran-runtime/
+-          .obj/fortran-em-runtime/
+-          .obj/fortran-storage/
+-          .obj/mcg-conversions/
+-          .obj/mcg-locals/
+-          .obj/mcg-bss/
+-          .obj/mcg-hol/
+-          .obj/mips-frexp/
+-          .obj/i386-inn/
+-          .obj/i386-frame/
+-          .obj/occam-runtime/
+-          .obj/emvm-host/
+-          .obj/m2-io-widths/
+-          .obj/a68-runtime/
+-          .obj/occam-platform-links/
+-          .obj/occam-cpm/
+-          .obj/occam-rpi-host/
+-          .obj/occam-i51/
+-          .obj/i51-interrupt-stack/
+-          .obj/occam-bare-platforms/
+-          .obj/occam-pdpv7/
+-          .obj/occam-dos/
+-          .obj/dos-test-deps/provisioning.json
+-          .obj/em-io-widths/
+-          .obj/pascal-pointer-widths/
+-          .obj/em-ass-empty/
+-        if-no-files-found: warn
+-    - name: z80bench and emvm parity (ACK, SDCC, em22 on the host and on an STC12)
+-      run: >-
+-        python3 scripts/z80bench-parity.py
+-        --ack .obj/staging/bin/ack
+-        --emu .obj/plat/z80bench/emu/+emu/emu
+-        --sdcc sdcc
+-        --emvm .obj/util/emvm/+emvm/emvm
+-        --emu8051-run .obj/emu8051-run
+-        --require-all
+-        --receipt .obj/z80bench-parity.json
+-    - name: i51 SFR headers and boot.s match mach/i51/parts
+-      run: |
+-        python3 scripts/gen-i51-sfr.py mach/i51/parts/stc12c5a60s2.json _STC12_H | diff - plat/stc12/include/stc12.h
+-        python3 scripts/gen-i51-sfr.py mach/i51/parts/stc15f2k60s2.json _STC15_H | diff - plat/stc15/include/stc15.h
+-        python3 scripts/gen-i51-sfr.py mach/i51/parts/stc89c52rc.json _STC89_H | diff - plat/stc89/include/stc89.h
+-        python3 scripts/gen-i51-sfr.py mach/i51/parts/stc15w408as.json _STC15W_H | diff - plat/stc15w/include/stc15w.h
+-        python3 scripts/gen-i51-sfr.py mach/i51/parts/mcs51.json _MCS51_H | diff - plat/mcs51/include/mcs51.h
+-        for p in stc12 stc15 stc89 stc15w mcs51; do python3 scripts/gen-i51-boot.py $p | diff - plat/$p/boot.s; done
+-    - name: i51 bench examples on emu8051-stc; HEX in stcgal's reader
+-      run: |
+-        python3 scripts/i51-examples.py --staging .obj/staging --emu8051-run .obj/emu8051-run --plat stc12 --part 0
+-        python3 scripts/i51-examples.py --staging .obj/staging --emu8051-run .obj/emu8051-run --plat stc15 --part 1
+-        python3 scripts/i51-examples.py --staging .obj/staging --emu8051-run .obj/emu8051-run --plat stc89 --part 2
+-        python3 scripts/i51-examples.py --staging .obj/staging --emu8051-run .obj/emu8051-run --plat stc15w --part 3
+-        python3 scripts/i51-examples.py --staging .obj/staging --emu8051-run .obj/emu8051-run --plat mcs51 --part 2
+-        python3 scripts/test-i51-hex-loaders.py --staging .obj/staging --plat stc12 --stcgal
+-    - name: Check strict Pascal heap-exhaustion classification
+-      run: python3 tests/i51/check-suite-classification.py
+-    - name: Link-time RAM boundaries match the linked startup layout
+-      run: >-
+-        python3 scripts/test-i51-memory-limits.py --staging .obj/staging
+-        --output .obj/i51-memory-limits
+-    - name: Native 8051 test suite (mach/i51) on emu8051-stc
+-      run: |
+-        python3 scripts/i51-suite.py --staging .obj/staging --emu8051-run .obj/emu8051-run --plat stc12 --part 0 --no-mem bss,SemaTest,StringTest,floatio.c --output .obj/i51-suite-stc12
+-        python3 scripts/i51-suite.py --staging .obj/staging --emu8051-run .obj/emu8051-run --plat stc15 --part 1 --no-mem bss,SemaTest,floatio.c --output .obj/i51-suite-stc15
+-        # The calloc fixture requires successful allocation. malloc's minimum
+-        # 512-byte break request cannot fit these parts' 256-byte xdata.
+-        # Varargs and INN now execute, so neither is a capacity exclusion.
+-        python3 scripts/i51-suite.py --staging .obj/staging --emu8051-run .obj/emu8051-run --plat stc89 --part 2 --cycles 2000000000 --no-mem bss,newdispose,ConvTest,NestProc,OpenArray,SemaTest,Set100,StringTest,constfold,float.c,floatbench.c,floatio.c --skip calloc --output .obj/i51-suite-stc89
+-        python3 scripts/i51-suite.py --staging .obj/staging --emu8051-run .obj/emu8051-run --plat stc15w --part 3 --no-mem bss,newdispose,ConvTest,NestProc,OpenArray,SemaTest,Set100,StringTest,constfold,float.c,floatbench.c,floatio.c --skip calloc --output .obj/i51-suite-stc15w
+-        # A generic 8052 with 32 KB of external RAM, run on the 12T STC89 model.
+-        python3 scripts/i51-suite.py --staging .obj/staging --emu8051-run .obj/emu8051-run --plat mcs51 --part 2 --cycles 2000000000 --output .obj/i51-suite-mcs51
+-    - name: Preserve i51 execution and capacity receipts
+-      if: always()
+-      uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+-      with:
+-        name: ack-i51-suites-${{ github.sha }}
+-        path: |
+-          .obj/i51-suite-*/
+-          .obj/i51-memory-limits/
+-        if-no-files-found: warn
+-    - name: C and Modula-2 exit callbacks on three 8051 boards
+-      run: >-
+-        python3 scripts/test-exit-callbacks.py --staging .obj/staging
+-        --emu8051-run .obj/emu8051-run --output .obj/exit-callbacks
+-    - name: sdas8051 sources through scripts/sdas2ack.py (M5.1)
+-      run: python3 scripts/test-sdas2ack.py --staging .obj/staging
+-    - name: i51 floating point against binary32
+-      run: python3 scripts/i51-float-diff.py --staging .obj/staging --emu8051-run .obj/emu8051-run --count 2000 --seed 7 --sdcc sdcc --output .obj/i51-float-diff
+-    - name: Preserve i51 binary32 operands, images and execution receipts
+-      if: always()
+-      uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+-      with:
+-        name: ack-i51-float-${{ github.sha }}
+-        path: .obj/i51-float-diff/
+-        if-no-files-found: warn
+-    - name: i51 register allocator checks (clobber table, differential fuzz)
+-      run: |
+-        python3 scripts/i51-clobbers.py --check mach/i51/libem/CLOBBERS mach/i51/libem/i51.h mach/i51/libem/*.s
+-        python3 scripts/i51-fuzz.py --staging .obj/staging --emvm .obj/util/emvm/+emvm/emvm --emu8051-run .obj/emu8051-run --count 40 --seed 1
+-    - name: Intel ASM51 sources through scripts/asm51toack.py (M5.1)
+-      run: python3 scripts/test-asm51toack.py --staging .obj/staging --json .obj/asm51-macros.json
+-    - name: Preserve ASM51 reference and independent macro controls
+-      if: always()
+-      uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+-      with:
+-        name: ack-asm51-macros-${{ github.sha }}
+-        path: .obj/asm51-macros.json
+-        if-no-files-found: warn
+-    - name: i51 debug artifacts (listing and address map)
+-      run: |
+-        python3 scripts/test-i51-debuginfo.py --staging .obj/staging --emu8051-run .obj/emu8051-run --plat stc12
+-        python3 scripts/test-i51-debuginfo.py --staging .obj/staging --emu8051-run .obj/emu8051-run --plat stc89 --part 2
+-    - name: i51 parity sweep against SDCC -mmcs51 (doc/I51-PARITY.md)
+-      run: |
+-        python3 scripts/i51-sweep.py --staging .obj/staging --emu8051-run .obj/emu8051-run --markdown .obj/I51-PARITY.md
+-        tee -a "$GITHUB_STEP_SUMMARY" < .obj/I51-PARITY.md
+-    - name: Check out bw-board (pinned)
+-      uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+-      with:
+-        repository: CrispStrobe/bw-board
+-        ref: 04f461d00ad1236493767a305847e69c7e5a20e7
+-        path: .obj/bw-board
+-    - name: Blink in bw-board's circuit model (LED on P1.0)
+-      run: |
+-        echo '{"type":"commonjs"}' > .obj/emu8051-stc/build/package.json
+-        task_ack_root=$PWD
+-        mkdir -p .obj/i51-circuit
+-        for p in "stc12 stc12c5a60s2 1000" "stc15 stc15f2k60s2 1000" "stc89 stc89c52rc 80" "stc15w stc15w408as 1000" "mcs51 stc89c52rc 80"; do
+-          set -- $p
+-          # ACK writes intermediate objects in its working directory, even
+-          # when the final output has a path. Keep them below .obj so the
+-          # subsequent package gate can require an unchanged source tree.
+-          (
+-            cd "$task_ack_root/.obj/i51-circuit"
+-            ACKDIR="$task_ack_root/.obj/staging" "$task_ack_root/.obj/staging/bin/ack" -m$1 -O -DDELAY=$3 -o "$task_ack_root/.obj/blink-$1.ihx" "$task_ack_root/mach/i51/examples/blink.c"
+-          )
+-          node scripts/i51-circuit.mjs --bw-board .obj/bw-board --emu8051 .obj/emu8051-stc/build/emu8051.js --hex .obj/blink-$1.ihx --part $2 --ms 300
+-        done
+-    - name: Upload z80bench parity receipt
+-      if: always()
+-      uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+-      with:
+-        name: z80bench-parity-${{ github.sha }}
+-        path: .obj/z80bench-parity.json
+-        if-no-files-found: warn
+-    - name: Description schema tests
+-      run: >-
+-        python3 util/ego/descr/test_schemachecker.py
+-        util/ego/descr/schemachecker.py
+-        .obj/util/ego/+i386_descr/i386.descr
+-        .obj/modules/src/em_data/+em_data_hdr/em_mnem.h
+-    - name: Description reader tests
+-      run: >-
+-        python3 util/ego/descr/test_readers.py
+-        .obj/staging/lib/ack/ego .obj/staging/share/ack/ego/*.descr
+-    - name: Check integer parsing algorithms
+-      run: python3 scripts/test-stdlib-conversions.py
+-    - name: Check numeric algorithms and formatted I/O bounds
+-      run: |
+-        python3 scripts/test-native-numerics.py --cflags=-m64 --require-long-bits=64
+-        python3 scripts/test-native-numerics.py --cflags="-m32 -msse2 -mfpmath=sse" --require-long-bits=32 --arithmetic-only
+-        python3 scripts/test-decimal-conversion.py --cflags=-m64 --require-long-bits=64
+-        python3 scripts/test-decimal-conversion.py --cflags=-m32 --require-long-bits=32
+-        python3 scripts/test-ieee-emission.py --cflags=-m64 --require-long-bits=64
+-        python3 scripts/test-ieee-emission.py --cflags=-m32 --require-long-bits=32
+-        python3 scripts/test-em-float-transport.py
+-        python3 scripts/test-assembler-floats.py
+-        python3 scripts/test-m2-specials.py --platform linux386
+-        python3 scripts/test-m2-specials.py --platform linux68k
+-        python3 tests/inttypes/check-native.py --cflags=-m64 --require-long-bits=64
+-        python3 tests/inttypes/check-native.py --cflags=-m32 --require-long-bits=32
+-        python3 tests/inttypes/check-printf-native.py --cflags=-m64 --require-long-bits=64
+-        python3 tests/inttypes/check-printf-native.py --cflags=-m32 --require-long-bits=32
+-        python3 tests/err/check.py --native
+-    - name: Check temporary-file failures and compiler callers
+-      run: |
+-        python3 scripts/test-host-subprocess.py
+-        python3 scripts/test-host-tempfiles.py --ack .obj/staging/bin/ack
+-    - name: Package the Linux compiler
+-      run: python3 scripts/package-release.py --staging .obj/staging --host linux-x86_64
+-    - name: Qualify the extracted Linux package
+-      run: python3 scripts/check-relocated-package.py --staging .obj/staging --manifest .obj/release/ack-${{ github.sha }}-linux-x86_64.manifest.json
+-    - name: Upload package qualification diagnostics
+-      if: always()
+-      uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+-      with:
+-        name: ack-package-check-${{ github.sha }}
+-        path: .obj/package-check/
+-        if-no-files-found: warn
+-    - name: Upload Linux compiler and source manifest
+-      uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+-      with:
+-        name: ack-linux-${{ github.sha }}
+-        path: .obj/release/
+-        if-no-files-found: error
+-
+   build-macos:
+-    if: ${{ github.event_name == 'workflow_dispatch' || (github.event_name == 'pull_request' && (contains(github.event.pull_request.labels.*.name, 'ci:full') || contains(github.event.pull_request.labels.*.name, 'ci:compiler')) && (github.event.action != 'labeled' || github.event.label.name == 'ci:full' || github.event.label.name == 'ci:compiler')) }}
+-    runs-on: macos-latest
++    runs-on: macos-15-intel
+     timeout-minutes: 30
+     steps:
+     - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
++      with:
++        ref: 4c9ee7a2d19df66f12568a034bdc3f3c14e91806
++    - name: Verify and record clean pinned source and Intel macOS host
++      shell: bash
++      run: |
++        python3 - <<'PY'
++        import datetime
++        import json
++        import os
++        from pathlib import Path
++        import platform
++        import subprocess
++        
++        def capture(*args):
++            result = subprocess.run(args, text=True, stdout=subprocess.PIPE, stderr=subprocess.PIPE)
++            return {"command": list(args), "exit_code": result.returncode,
++                    "stdout": result.stdout.strip(), "stderr": result.stderr.strip()}
++        
++        checks = {
++            "commit": capture("git", "rev-parse", "HEAD"),
++            "tree": capture("git", "rev-parse", "HEAD^{tree}"),
++            "status_including_ignored": capture("git", "status", "--porcelain=v1", "--untracked-files=all", "--ignored=matching"),
++            "uname_system": capture("uname", "-s"),
++            "uname_machine": capture("uname", "-m"),
++            "sw_vers": capture("sw_vers"),
++            "arm64_capable": capture("sysctl", "-n", "hw.optional.arm64"),
++            "rosetta_translated": capture("sysctl", "-n", "sysctl.proc_translated"),
++        }
++        expected_commit = "4c9ee7a2d19df66f12568a034bdc3f3c14e91806"
++        expected_tree = "e27db8a8af3c55047fb039f924e5cc19737e8903"
++        failures = []
++        for key in ("commit", "tree", "status_including_ignored", "uname_system", "uname_machine", "sw_vers"):
++            if checks[key]["exit_code"] != 0:
++                failures.append(key + " command failed")
++        expected = {"commit": expected_commit, "tree": expected_tree,
++                    "status_including_ignored": "", "uname_system": "Darwin", "uname_machine": "x86_64"}
++        for key, value in expected.items():
++            if checks[key]["stdout"] != value:
++                failures.append(key + " mismatch")
++        if platform.system() != "Darwin" or platform.machine() != "x86_64":
++            failures.append("Python host platform mismatch")
++        if os.environ.get("RUNNER_OS") != "macOS" or os.environ.get("RUNNER_ARCH") != "X64":
++            failures.append("Actions runner platform mismatch")
++        if any(checks[key]["stdout"] == "1" for key in ("arm64_capable", "rosetta_translated")):
++            failures.append("Apple Silicon or Rosetta detected")
++        if os.environ.get("GITHUB_EVENT_NAME") != "push" or os.environ.get("GITHUB_REF") != "refs/heads/ci/macos-intel-4c9ee7a2-20261202":
++            failures.append("Unexpected triggering event/ref")
++        if os.environ.get("GITHUB_REPOSITORY") != "CrispStrobe/ack":
++            failures.append("Unexpected repository")
++        receipt = {
++            "schema_version": 1, "scope": "Intel macOS only; no arm64 qualification",
++            "recorded_utc": datetime.datetime.now(datetime.timezone.utc).isoformat(),
++            "expected_source": {"commit": expected_commit, "tree": expected_tree},
++            "source_and_host_commands": checks,
++            "python_host": {"system": platform.system(), "machine": platform.machine(), "version": platform.python_version()},
++            "ci": {key: os.environ.get(key) for key in (
++                "GITHUB_REPOSITORY", "GITHUB_WORKFLOW", "GITHUB_WORKFLOW_REF", "GITHUB_WORKFLOW_SHA",
++                "GITHUB_EVENT_NAME", "GITHUB_REF", "GITHUB_SHA", "GITHUB_RUN_ID", "GITHUB_RUN_ATTEMPT", "GITHUB_JOB",
++                "RUNNER_OS", "RUNNER_ARCH", "RUNNER_NAME", "ImageOS", "ImageVersion")},
++            "passed": not failures, "failures": failures,
++        }
++        output = Path(os.environ["RUNNER_TEMP"]) / "ack-intel-macos-qualification" / "source-host.json"
++        output.parent.mkdir(parents=True, exist_ok=True)
++        output.write_text(json.dumps(receipt, indent=2) + "\n", encoding="utf-8")
++        print(json.dumps(receipt, indent=2))
++        if failures:
++            raise SystemExit("Source/host qualification failed: " + "; ".join(failures))
++        PY
+     - name: brew
+       run: brew install python lua@5.4 coreutils make libconfig pkg-config
+     - name: Python build dependencies
+@@ -451,81 +137,10 @@
+         name: ack-em-library-reproducibility-macos-${{ github.sha }}
+         path: .obj/em-library-reproducibility/
+         if-no-files-found: warn
+-
+-  build-windows:
+-    if: ${{ github.event_name == 'workflow_dispatch' || (github.event_name == 'pull_request' && (contains(github.event.pull_request.labels.*.name, 'ci:full') || contains(github.event.pull_request.labels.*.name, 'ci:compiler')) && (github.event.action != 'labeled' || github.event.label.name == 'ci:full' || github.event.label.name == 'ci:compiler')) }}
+-    runs-on: windows-latest
+-    timeout-minutes: 30
+-    defaults:
+-      run:
+-        shell: msys2 {0}
+-    steps:
+-    - uses: msys2/setup-msys2@ec48f7c5447b3140e2b088413ae3a55687bccb6e # v2.33.0
+-      with:
+-        update: true
+-        msystem: UCRT64
+-        install: >-
+-          make
+-          mingw-w64-ucrt-x86_64-gcc
+-          mingw-w64-ucrt-x86_64-libconfig
+-          mingw-w64-ucrt-x86_64-lua
+-          mingw-w64-ucrt-x86_64-nsis
+-          mingw-w64-ucrt-x86_64-pkg-config
+-          mingw-w64-ucrt-x86_64-python
+-          mingw-w64-ucrt-x86_64-python-pip
+-          bison
+-          flex
+-          zip
+-          git
+-          ninja
+-          diffutils
+-    - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+-    - name: Check reproducible MIPS assembler tables
+-      run: python3 scripts/test-mips-table-reproducibility.py
+-    - name: Preserve MIPS table reproducibility controls
++    - name: Preserve pinned source and Intel host receipt
+       if: always()
+       uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+       with:
+-        name: ack-mips-tables-windows-${{ github.sha }}
+-        path: .obj/mips-table-reproducibility/
+-        if-no-files-found: warn
+-    - name: build
+-      run: |
+-        python3 -m pip install --target .obj/python-deps libconf==2.0.1
+-        make LDFLAGS="-s -static" ack-setup.exe AB_SANDBOX=no
+-        python3 tests/archiver/member-list.py
+-        python3 scripts/test-c-source-metadata.py --staging .obj/staging --output .obj/em-library-reproducibility/source
+-        python3 tests/archiver/padding.py --aal .obj/staging/bin/aal --output .obj/em-library-reproducibility/padding
+-        # Native Windows does not build the EM24/EM44 Algol images or archives.
+-        # Their staged metadata is checked on Linux, macOS and the Wasm host.
+-        python3 scripts/test-em-opt-binary.py --staging .obj/staging
+-        python3 scripts/test-native-numerics.py --no-sanitize --require-long-bits=32 --arithmetic-only
+-        python3 scripts/test-decimal-conversion.py --no-sanitize --require-long-bits=32
+-        python3 scripts/test-ieee-emission.py --no-sanitize --require-long-bits=32
+-        python3 scripts/test-em-float-transport.py
+-        python3 scripts/test-assembler-floats.py
+-        python3 scripts/test-m2-specials.py --platform linux386
+-        python3 scripts/test-m2-specials.py --platform linux68k
+-        python3 scripts/test-host-subprocess.py --no-sanitize
+-        python3 scripts/test-host-tempfiles.py --no-sanitize --ack .obj/staging/bin/ack
+-        python3 scripts/package-release.py --installer ack-setup.exe --host windows-x86_64
+-    - name: Preserve optimizer binary-output regression
+-      if: always()
+-      uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+-      with:
+-        name: ack-em-opt-binary-windows-${{ github.sha }}
+-        path: .obj/em-opt-binary/
+-        if-no-files-found: warn
+-    - name: Preserve EM library reproducibility controls
+-      if: always()
+-      uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+-      with:
+-        name: ack-em-library-reproducibility-windows-${{ github.sha }}
+-        path: .obj/em-library-reproducibility/
+-        if-no-files-found: warn
+-    - name: upload setup
+-      uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+-      with:
+-        name: ack-windows-${{ github.sha }}
+-        path: .obj/release/
++        name: ack-intel-macos-source-host-4c9ee7a2-${{ github.run_id }}-${{ github.run_attempt }}
++        path: ${{ runner.temp }}/ack-intel-macos-qualification/source-host.json
+         if-no-files-found: error
+--- a/.github/workflows/cuf64-runtime.yml
++++ b/.github/workflows/cuf64-runtime.yml
+@@ -3,9 +3,8 @@
+ env:
+   PYTHONPATH: ${{ github.workspace }}/.obj/python-deps
+ 
++# Disabled automatic triggers on this isolated Intel qualification branch.
+ on:
+-  push:
+-  pull_request:
+   workflow_dispatch:
+ 
+ permissions:
+--- a/.github/workflows/release.yml
++++ b/.github/workflows/release.yml
+@@ -1,9 +1,7 @@
+ name: Compiler packages and versioned releases
+ 
++# Disabled automatic triggers on this isolated Intel qualification branch.
+ on:
+-  push:
+-    branches: [main, default]
+-    tags: ['v*']
+   workflow_dispatch:
+ 
+ permissions:
+--- a/.github/workflows/wasm.yml
++++ b/.github/workflows/wasm.yml
+@@ -1,163 +1,8 @@
+ name: Wasm hosted compiler
+ 
++# Disabled automatic triggers on this isolated Intel qualification branch.
+ on:
+   workflow_dispatch:
+-  push:
+-    paths:
+-      - 'wasm/**'
+-      - 'scripts/*wasm*'
+-      - 'scripts/test-pascal-file-layout.py'
+-      - 'scripts/test-vc4-runtime.py'
+-      - 'scripts/test-i80-ranges.py'
+-      - 'scripts/test-m2-io-widths.py'
+-      - 'scripts/test-runtime-diagnostics.py'
+-      - 'scripts/test-exit-callbacks.py'
+-      - 'scripts/test-emvm-console.py'
+-      - 'scripts/test-emvm-host.py'
+-      - 'scripts/test-fortran-runtime.py'
+-      - 'scripts/test-fortran-storage.py'
+-      - 'scripts/test-mcg-conversions.py'
+-      - 'scripts/test-mcg-locals.py'
+-      - 'scripts/test-mcg-bss.py'
+-      - 'scripts/test-mcg-hol.py'
+-      - 'scripts/test-pascal-division.py'
+-      - 'scripts/test-a68-runtime.py'
+-      - 'scripts/test-em-ass-empty.py'
+-      - 'scripts/test-mips-frexp.py'
+-      - 'scripts/test-mips-table-reproducibility.py'
+-      - 'scripts/test-c-source-metadata.py'
+-      - 'scripts/test-a68-library-metadata.py'
+-      - 'scripts/test-em-library-reproducibility.py'
+-      - 'scripts/test-em-library-rebuild.py'
+-      - 'scripts/test-i386-inn.py'
+-      - 'scripts/test-i386-frame.py'
+-      - 'scripts/test-i51-output.py'
+-      - 'scripts/test-i51-interrupt-stack.py'
+-      - 'scripts/test-i51-memory-limits.py'
+-      - 'scripts/i51-float-diff.py'
+-      - 'scripts/test-occam-runtime.py'
+-      - 'scripts/occam_runtime_evidence.py'
+-      - 'scripts/test-occam-platform-links.py'
+-      - 'scripts/test-occam-cpm.py'
+-      - 'scripts/test-occam-rpi-host.py'
+-      - 'scripts/test-occam-bare-platforms.py'
+-      - 'scripts/test-occam-pdpv7.py'
+-      - 'scripts/test-occam-dos.py'
+-      - 'scripts/test-occam-i51.py'
+-      - 'scripts/fetch-dos-test-deps.py'
+-      - 'scripts/test-em-io-widths.py'
+-      - 'scripts/test-pascal-pointer-widths.py'
+-      - 'scripts/test-smallboard-runtime.py'
+-      - 'scripts/test-pascal-writes.py'
+-      - 'scripts/brickwright_provenance.py'
+-      - 'tests/wasm/**'
+-      - 'tests/archiver/**'
+-      - 'tests/vc4/**'
+-      - 'tests/fortran/**'
+-      - 'tests/mips/**'
+-      - 'tests/occam/**'
+-      - 'tests/int/**'
+-      - 'tests/a68-bootstrap/**'
+-      - 'tests/em-ass-empty/**'
+-      - 'tests/pascal-pointers/**'
+-      - 'tests/smallboard-runtime/**'
+-      - 'tests/m2-io-widths/**'
+-      - 'tests/i51/**'
+-      - 'tests/occam-cpm/**'
+-      - 'tests/occam-i51/**'
+-      - 'tests/occam-platforms/**'
+-      - 'tests/ppc/**'
+-      - 'tests/runtime-diagnostics/**'
+-      - '.github/workflows/wasm.yml'
+-      - 'plat/**'
+-      - 'lang/**'
+-      - 'mach/**'
+-      - 'util/**'
+-      - 'modules/**'
+-      - 'h/**'
+-      - 'lib/**'
+-      - 'include/**'
+-      - 'build/**'
+-      - 'build.py'
+-      - 'Makefile'
+-  pull_request:
+-    paths:
+-      - 'wasm/**'
+-      - 'scripts/*wasm*'
+-      - 'scripts/test-pascal-file-layout.py'
+-      - 'scripts/test-vc4-runtime.py'
+-      - 'scripts/test-i80-ranges.py'
+-      - 'scripts/test-m2-io-widths.py'
+-      - 'scripts/test-runtime-diagnostics.py'
+-      - 'scripts/test-exit-callbacks.py'
+-      - 'scripts/test-emvm-console.py'
+-      - 'scripts/test-emvm-host.py'
+-      - 'scripts/test-fortran-runtime.py'
+-      - 'scripts/test-fortran-storage.py'
+-      - 'scripts/test-mcg-conversions.py'
+-      - 'scripts/test-mcg-locals.py'
+-      - 'scripts/test-mcg-bss.py'
+-      - 'scripts/test-mcg-hol.py'
+-      - 'scripts/test-pascal-division.py'
+-      - 'scripts/test-a68-runtime.py'
+-      - 'scripts/test-em-ass-empty.py'
+-      - 'scripts/test-mips-frexp.py'
+-      - 'scripts/test-mips-table-reproducibility.py'
+-      - 'scripts/test-c-source-metadata.py'
+-      - 'scripts/test-a68-library-metadata.py'
+-      - 'scripts/test-em-library-reproducibility.py'
+-      - 'scripts/test-em-library-rebuild.py'
+-      - 'scripts/test-i386-inn.py'
+-      - 'scripts/test-i386-frame.py'
+-      - 'scripts/test-i51-output.py'
+-      - 'scripts/test-i51-interrupt-stack.py'
+-      - 'scripts/test-i51-memory-limits.py'
+-      - 'scripts/i51-float-diff.py'
+-      - 'scripts/test-occam-runtime.py'
+-      - 'scripts/occam_runtime_evidence.py'
+-      - 'scripts/test-occam-platform-links.py'
+-      - 'scripts/test-occam-cpm.py'
+-      - 'scripts/test-occam-rpi-host.py'
+-      - 'scripts/test-occam-bare-platforms.py'
+-      - 'scripts/test-occam-pdpv7.py'
+-      - 'scripts/test-occam-dos.py'
+-      - 'scripts/test-occam-i51.py'
+-      - 'scripts/fetch-dos-test-deps.py'
+-      - 'scripts/test-em-io-widths.py'
+-      - 'scripts/test-pascal-pointer-widths.py'
+-      - 'scripts/test-smallboard-runtime.py'
+-      - 'scripts/test-pascal-writes.py'
+-      - 'scripts/brickwright_provenance.py'
+-      - 'tests/wasm/**'
+-      - 'tests/archiver/**'
+-      - 'tests/vc4/**'
+-      - 'tests/fortran/**'
+-      - 'tests/mips/**'
+-      - 'tests/occam/**'
+-      - 'tests/int/**'
+-      - 'tests/a68-bootstrap/**'
+-      - 'tests/em-ass-empty/**'
+-      - 'tests/pascal-pointers/**'
+-      - 'tests/smallboard-runtime/**'
+-      - 'tests/m2-io-widths/**'
+-      - 'tests/i51/**'
+-      - 'tests/occam-cpm/**'
+-      - 'tests/occam-i51/**'
+-      - 'tests/occam-platforms/**'
+-      - 'tests/ppc/**'
+-      - 'tests/runtime-diagnostics/**'
+-      - '.github/workflows/wasm.yml'
+-      - 'plat/**'
+-      - 'lang/**'
+-      - 'mach/**'
+-      - 'util/**'
+-      - 'modules/**'
+-      - 'h/**'
+-      - 'lib/**'
+-      - 'include/**'
+-      - 'build/**'
+-      - 'build.py'
+-      - 'Makefile'
+ 
+ permissions:
+   contents: read

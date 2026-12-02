@@ -1,0 +1,31 @@
+{
+  "schemaVersion": 1,
+  "status": "failed",
+  "errors": [
+    "independent Git source digest"
+  ],
+  "workflowHead": "cfef448bf6ab9d049a34abbb5e375afed4947ea7",
+  "workflowRun": 46987421479,
+  "compiledSource": "4c9ee7a2d19df66f12568a034bdc3f3c14e91806",
+  "compiledSourceTree": "e27db8a8af3c55047fb039f924e5cc19737e8903",
+  "scope": "Retained bytes and receipts for four original Intel-macOS regression groups only.",
+  "limits": [
+    "No compiler/build/test reruns or target executions.",
+    "The separate host/job audit establishes actual Intel hardware, clean initial checkout and successful complete original Mac job.",
+    "No arm64 qualification, whole-package reproducibility or complete EM-library regeneration claim."
+  ],
+  "artifacts": {
+    "optimizer": {
+      "id": 15664457087,
+      "name": "ack-em-opt-binary-macos-cfef448bf6ab9d049a34abbb5e375afed4947ea7",
+      "bytes": 8955,
+      "sha256": "be8dc2323b66a007530243ef4ea4e1bd7f96e8e4cba41c0b370ad2cbdb86bea5"
+    },
+    "emMetadata": {
+      "id": 15664472063,
+      "name": "ack-em-library-reproducibility-macos-cfef448bf6ab9d049a34abbb5e375afed4947ea7",
+      "bytes": 1135429,
+      "sha256": "cf03dab4b5b8a3e3c8a671fb5093279803cb7e266d40809c573fa0d0ca304740"
+    }
+  }
+}

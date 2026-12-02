@@ -1,0 +1,149 @@
+{
+  "schemaVersion": 1,
+  "status": "passed",
+  "controlFixture": false,
+  "source": "d2da1324bdf929dd35e86f4195ad20beeaf6c145",
+  "artifact": {
+    "id": 15641717901,
+    "name": "brickwright-ack-wasm",
+    "bytes": 13702876,
+    "sha256": "5c2888e49883755678d5fc3e9a0243e242c00ee997bf987f583717a2860237fb"
+  },
+  "workflow": {
+    "id": 46946428465,
+    "event": "push",
+    "headSha": "d2da1324bdf929dd35e86f4195ad20beeaf6c145",
+    "path": ".github/workflows/brickwright-wasm-release.yml",
+    "jobs": [
+      {
+        "name": "package",
+        "id": 143695935018,
+        "passedActualSteps": 14
+      },
+      {
+        "name": "publish",
+        "id": 143700209385,
+        "passedActualSteps": 4
+      }
+    ],
+    "controlFixture": false
+  },
+  "package": {
+    "directory": "/workspace/scratch/ea3c7b80cb78/brickwright-d2da1324/audited/package",
+    "revision": "d2da1324bdf929dd35e86f4195ad20beeaf6c145",
+    "gitTree": "31c00ba989fa2047a400f3ed568d51a9216e86bf",
+    "manifest": {
+      "bytes": 208290,
+      "sha256": "2c4092cbbb9f0eb345b193ce8a8b72252756a6a969c3b4c9880e38584372911d"
+    },
+    "source": {
+      "changedPaths": [],
+      "dirty": false,
+      "repository": "https://github.com/CrispStrobe/ack",
+      "revision": "d2da1324bdf929dd35e86f4195ad20beeaf6c145",
+      "sourceFileCount": 9147,
+      "sourceTreeSha256": "f971ca0e9b0e0173fcc0855fc3ea2e767251dfa446ebd0113b4996bf60869773"
+    },
+    "verifiedSourceInventory": {
+      "files": 9147,
+      "sha256": "f971ca0e9b0e0173fcc0855fc3ea2e767251dfa446ebd0113b4996bf60869773"
+    },
+    "packageEntries": 146,
+    "decodedPayloads": 551,
+    "decodedArchives": 218
+  },
+  "innerZip": {
+    "bytes": 13682732,
+    "sha256": "23e1030d843ee7e60fe68ea2987d33bc4a9c699bcebe5a05891b5cbf7158e19e"
+  },
+  "wrapperFiles": {
+    "ack-wasm.zip": {
+      "bytes": 13682732,
+      "sha256": "23e1030d843ee7e60fe68ea2987d33bc4a9c699bcebe5a05891b5cbf7158e19e"
+    },
+    "manifest.json": {
+      "bytes": 208290,
+      "sha256": "2c4092cbbb9f0eb345b193ce8a8b72252756a6a969c3b4c9880e38584372911d"
+    },
+    "SHA256SUMS": {
+      "bytes": 244,
+      "sha256": "e6078621af1c3db339c3b6b075d0d6fab05441ebabf56d2ee3f09551d94f10a2"
+    },
+    "build-receipt.json": {
+      "bytes": 1027905,
+      "sha256": "8a2870db22e4ebc650ae3500bd73a2c4924725ffcd06986b73c3accef312f046"
+    }
+  },
+  "wasmModules": 61,
+  "archiveCount": 218,
+  "archiveMembers": 17306,
+  "publicIdentity": {
+    "releaseId": 466755405,
+    "tag": "brickwright-wasm-d2da1324bdf929dd35e86f4195ad20beeaf6c145",
+    "tagTarget": "d2da1324bdf929dd35e86f4195ad20beeaf6c145",
+    "assets": [
+      {
+        "name": "ack-wasm.zip",
+        "assetId": 823655269,
+        "url": "https://github.com/CrispStrobe/ack/releases/download/brickwright-wasm-d2da1324bdf929dd35e86f4195ad20beeaf6c145/ack-wasm.zip",
+        "bytes": 13682732,
+        "sha256": "23e1030d843ee7e60fe68ea2987d33bc4a9c699bcebe5a05891b5cbf7158e19e"
+      },
+      {
+        "name": "build-receipt.json",
+        "assetId": 823655277,
+        "url": "https://github.com/CrispStrobe/ack/releases/download/brickwright-wasm-d2da1324bdf929dd35e86f4195ad20beeaf6c145/build-receipt.json",
+        "bytes": 1027905,
+        "sha256": "8a2870db22e4ebc650ae3500bd73a2c4924725ffcd06986b73c3accef312f046"
+      },
+      {
+        "name": "manifest.json",
+        "assetId": 823655278,
+        "url": "https://github.com/CrispStrobe/ack/releases/download/brickwright-wasm-d2da1324bdf929dd35e86f4195ad20beeaf6c145/manifest.json",
+        "bytes": 208290,
+        "sha256": "2c4092cbbb9f0eb345b193ce8a8b72252756a6a969c3b4c9880e38584372911d"
+      },
+      {
+        "name": "SHA256SUMS",
+        "assetId": 823655267,
+        "url": "https://github.com/CrispStrobe/ack/releases/download/brickwright-wasm-d2da1324bdf929dd35e86f4195ad20beeaf6c145/SHA256SUMS",
+        "bytes": 244,
+        "sha256": "e6078621af1c3db339c3b6b075d0d6fab05441ebabf56d2ee3f09551d94f10a2"
+      }
+    ],
+    "method": "GitHub public API digests and sizes compared to downloaded workflow artifact bytes",
+    "separatePublicDownload": false
+  },
+  "checks": [
+    "independent artifact/run/source identity",
+    "outer and inner ZIP CRCs and safe unique membership",
+    "strict complete SHA256SUMS",
+    "receipt source/archive/manifest identity",
+    "all declared package assets and decoded filesystem payloads",
+    "complete pinned Git source inventory",
+    "canonical ACK archive metadata, bounds and padding",
+    "actual package/publish steps succeeded",
+    "public API asset digests/sizes and tag target"
+  ],
+  "helpers": {
+    "doc/audit/2026-12-02/runtime-archive-order/integrated-main-4c9ee7a2/brickwright-release/verify-release.py": {
+      "bytes": 13025,
+      "sha256": "f22295a4ff80b22ff7d4ff89c37cba0f7d09b30d2e5ee4d8f0198ad9c12f13ed"
+    },
+    "doc/audit/2026-12-02/runtime-archive-order/compare-packages.py": {
+      "bytes": 11944,
+      "sha256": "dedaa30be59c13fee373d398ba6ece05195116984da862a77a96e35e6a756c80"
+    },
+    "doc/audit/2026-12-02/runtime-archive-order/verify_artifact.py": {
+      "bytes": 19657,
+      "sha256": "bfdc0eb609cafcdace862f1cb87dc097b73f60985982c2b9fab2c9bdf0f7423e"
+    }
+  },
+  "limits": [
+    "No new compilation or execution was performed by this retained-byte audit.",
+    "Release smoke execution is established by CI job/step metadata, not reconstructed from the four-file artifact.",
+    "No broad matrix or EM-regeneration receipts are present in this smaller artifact.",
+    "Public release bytes were not downloaded a second time; public API identity was checked.",
+    "No physical-hardware, mobile/webview, cross-host or ZIP-reproducibility claim."
+  ]
+}

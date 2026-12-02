@@ -1,0 +1,185 @@
+{
+  "observedAtUtc": "2026-12-02T18:28:21Z",
+  "candidate": "4824d11ee55cde078fabeabac2f33cccf014ff18",
+  "actualCheckout": "af50756e0d7920d4670487e0462517520c935183",
+  "completeTree": "31c00ba989fa2047a400f3ed568d51a9216e86bf",
+  "run": 46936223826,
+  "job": {
+    "id": 143658518974,
+    "run_id": 46936223826,
+    "workflow_name": "C/C++ CI",
+    "head_branch": "fix/stable-runtime-archive-order",
+    "run_url": "https://api.github.com/repos/CrispStrobe/ack/actions/runs/46936223826",
+    "run_attempt": 1,
+    "node_id": "CR_kwDOV_6Ntc8AAAAhcrcJvg",
+    "head_sha": "4824d11ee55cde078fabeabac2f33cccf014ff18",
+    "url": "https://api.github.com/repos/CrispStrobe/ack/actions/jobs/143658518974",
+    "html_url": "https://github.com/CrispStrobe/ack/actions/runs/46936223826/job/143658518974",
+    "status": "completed",
+    "conclusion": "success",
+    "created_at": "2026-12-02T18:10:39Z",
+    "started_at": "2026-12-02T18:13:20Z",
+    "completed_at": "2026-12-02T18:26:42Z",
+    "name": "build-macos",
+    "steps": [
+      {
+        "name": "Set up job",
+        "status": "completed",
+        "conclusion": "success",
+        "number": 1,
+        "started_at": "2026-12-02T18:13:21Z",
+        "completed_at": "2026-12-02T18:13:22Z"
+      },
+      {
+        "name": "Run actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1",
+        "status": "completed",
+        "conclusion": "success",
+        "number": 2,
+        "started_at": "2026-12-02T18:13:22Z",
+        "completed_at": "2026-12-02T18:13:27Z"
+      },
+      {
+        "name": "brew",
+        "status": "completed",
+        "conclusion": "success",
+        "number": 3,
+        "started_at": "2026-12-02T18:13:27Z",
+        "completed_at": "2026-12-02T18:13:39Z"
+      },
+      {
+        "name": "Python build dependencies",
+        "status": "completed",
+        "conclusion": "success",
+        "number": 4,
+        "started_at": "2026-12-02T18:13:39Z",
+        "completed_at": "2026-12-02T18:13:42Z"
+      },
+      {
+        "name": "Check reproducible MIPS assembler tables",
+        "status": "completed",
+        "conclusion": "success",
+        "number": 5,
+        "started_at": "2026-12-02T18:13:42Z",
+        "completed_at": "2026-12-02T18:13:43Z"
+      },
+      {
+        "name": "Preserve MIPS table reproducibility controls",
+        "status": "completed",
+        "conclusion": "success",
+        "number": 6,
+        "started_at": "2026-12-02T18:13:43Z",
+        "completed_at": "2026-12-02T18:13:45Z"
+      },
+      {
+        "name": "make",
+        "status": "completed",
+        "conclusion": "success",
+        "number": 7,
+        "started_at": "2026-12-02T18:13:45Z",
+        "completed_at": "2026-12-02T18:26:27Z"
+      },
+      {
+        "name": "Preserve optimizer binary-output regression",
+        "status": "completed",
+        "conclusion": "success",
+        "number": 8,
+        "started_at": "2026-12-02T18:26:27Z",
+        "completed_at": "2026-12-02T18:26:29Z"
+      },
+      {
+        "name": "Preserve EM library reproducibility controls",
+        "status": "completed",
+        "conclusion": "success",
+        "number": 9,
+        "started_at": "2026-12-02T18:26:29Z",
+        "completed_at": "2026-12-02T18:26:34Z"
+      },
+      {
+        "name": "Post Run actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1",
+        "status": "completed",
+        "conclusion": "success",
+        "number": 18,
+        "started_at": "2026-12-02T18:26:34Z",
+        "completed_at": "2026-12-02T18:26:35Z"
+      },
+      {
+        "name": "Complete job",
+        "status": "completed",
+        "conclusion": "success",
+        "number": 19,
+        "started_at": "2026-12-02T18:26:35Z",
+        "completed_at": "2026-12-02T18:26:40Z"
+      }
+    ],
+    "check_run_url": "https://api.github.com/repos/CrispStrobe/ack/check-runs/143658518974",
+    "labels": [
+      "macos-latest"
+    ],
+    "runner_id": 1000539226,
+    "runner_name": "GitHub Actions 1000539226",
+    "runner_group_id": 0,
+    "runner_group_name": "GitHub Actions"
+  },
+  "artifacts": [
+    {
+      "id": 15638880455,
+      "node_id": "MDg6QXJ0aWZhY3QxNTYzODg4MDQ1NQ==",
+      "name": "ack-mips-tables-macos-af50756e0d7920d4670487e0462517520c935183",
+      "size_in_bytes": 49445,
+      "url": "https://api.github.com/repos/CrispStrobe/ack/actions/artifacts/15638880455",
+      "archive_download_url": "https://api.github.com/repos/CrispStrobe/ack/actions/artifacts/15638880455/zip",
+      "expired": false,
+      "digest": "sha256:4eecaf7c8c7bd5b803f328a9924b70aea58cac2bd5afc4689f87b23c294f7850",
+      "created_at": "2026-12-02T18:13:45Z",
+      "updated_at": "2026-12-02T18:13:45Z",
+      "expires_at": "2027-03-02T18:10:39Z",
+      "workflow_run": {
+        "id": 46936223826,
+        "repository_id": 1476300213,
+        "head_repository_id": 1476300213,
+        "head_branch": "fix/stable-runtime-archive-order",
+        "head_sha": "4824d11ee55cde078fabeabac2f33cccf014ff18"
+      }
+    },
+    {
+      "id": 15638755786,
+      "node_id": "MDg6QXJ0aWZhY3QxNTYzODc1NTc4Ng==",
+      "name": "ack-em-library-reproducibility-macos-af50756e0d7920d4670487e0462517520c935183",
+      "size_in_bytes": 1135340,
+      "url": "https://api.github.com/repos/CrispStrobe/ack/actions/artifacts/15638755786",
+      "archive_download_url": "https://api.github.com/repos/CrispStrobe/ack/actions/artifacts/15638755786/zip",
+      "expired": false,
+      "digest": "sha256:b535e1500322f7ea7043a9f5dc2b0f5ad2d39992ad49ff3e1722047e4701feeb",
+      "created_at": "2026-12-02T18:26:34Z",
+      "updated_at": "2026-12-02T18:26:34Z",
+      "expires_at": "2027-03-02T18:10:39Z",
+      "workflow_run": {
+        "id": 46936223826,
+        "repository_id": 1476300213,
+        "head_repository_id": 1476300213,
+        "head_branch": "fix/stable-runtime-archive-order",
+        "head_sha": "4824d11ee55cde078fabeabac2f33cccf014ff18"
+      }
+    },
+    {
+      "id": 15638480932,
+      "node_id": "MDg6QXJ0aWZhY3QxNTYzODQ4MDkzMg==",
+      "name": "ack-em-opt-binary-macos-af50756e0d7920d4670487e0462517520c935183",
+      "size_in_bytes": 8952,
+      "url": "https://api.github.com/repos/CrispStrobe/ack/actions/artifacts/15638480932",
+      "archive_download_url": "https://api.github.com/repos/CrispStrobe/ack/actions/artifacts/15638480932/zip",
+      "expired": false,
+      "digest": "sha256:942997509164481646ba335d71342c7f181dec20241a08d461670798201a9bd4",
+      "created_at": "2026-12-02T18:26:29Z",
+      "updated_at": "2026-12-02T18:26:29Z",
+      "expires_at": "2027-03-02T18:10:39Z",
+      "workflow_run": {
+        "id": 46936223826,
+        "repository_id": 1476300213,
+        "head_repository_id": 1476300213,
+        "head_branch": "fix/stable-runtime-archive-order",
+        "head_sha": "4824d11ee55cde078fabeabac2f33cccf014ff18"
+      }
+    }
+  ]
+}

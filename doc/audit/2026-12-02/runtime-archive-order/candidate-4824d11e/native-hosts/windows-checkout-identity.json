@@ -1,0 +1,19 @@
+{
+  "candidate": "4824d11ee55cde078fabeabac2f33cccf014ff18",
+  "actualCheckout": "af50756e0d7920d4670487e0462517520c935183",
+  "completeTree": "31c00ba989fa2047a400f3ed568d51a9216e86bf",
+  "run": 46936223826,
+  "windowsJob": 143658519584,
+  "checkoutLines": [
+    "2026-12-02T18:13:11.2099921Z [command]\"C:\\Program Files\\Git\\bin\\git.exe\" -c protocol.version=2 fetch --no-tags --prune --no-recurse-submodules --depth=1 origin +af50756e0d7920d4670487e0462517520c935183:refs/remotes/pull/121/merge\r",
+    "2026-12-02T18:13:13.4781184Z  * [new ref]         af50756e0d7920d4670487e0462517520c935183 -> pull/121/merge\r",
+    "2026-12-02T18:13:16.5548217Z HEAD is now at af50756 Merge 4824d11ee55cde078fabeabac2f33cccf014ff18 into 21d71c8f6e3efe2e33ec997646c0b92cebebe0fa\r",
+    "2026-12-02T18:13:17.5627626Z [command]\"C:\\Program Files\\Git\\bin\\git.exe\" log -1 --format=%H\r",
+    "2026-12-02T18:13:17.6241744Z af50756e0d7920d4670487e0462517520c935183\r",
+    "2026-12-02T18:13:20.3266644Z   name: ack-mips-tables-windows-af50756e0d7920d4670487e0462517520c935183\r",
+    "2026-12-02T18:13:20.7885070Z Uploading artifact: ack-mips-tables-windows-af50756e0d7920d4670487e0462517520c935183.zip\r",
+    "2026-12-02T18:13:21.3940771Z Artifact ack-mips-tables-windows-af50756e0d7920d4670487e0462517520c935183 successfully finalized. Artifact ID 15638615253\r",
+    "2026-12-02T18:13:21.3942109Z Artifact ack-mips-tables-windows-af50756e0d7920d4670487e0462517520c935183 has been successfully uploaded! Final size is 49487 bytes. Artifact ID is 15638615253\r"
+  ],
+  "sourceURL": "https://github.com/CrispStrobe/ack/actions/runs/46936223826/job/143658519584"
+}

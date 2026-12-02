@@ -1,0 +1,509 @@
+{
+  "main": "21d71c8f6e3efe2e33ec997646c0b92cebebe0fa",
+  "branches": [
+    {
+      "branch": "origin/feat/cem-odd-local-init",
+      "sha": "af6fb08a7b0c6581df46264b961959418b718e8d",
+      "date": "2026-12-02T16:52:34Z",
+      "ahead": 1,
+      "behind": 0,
+      "subject": "cemcom: copy odd-sized local array initialisers with blm, not two byte loops"
+    },
+    {
+      "branch": "origin",
+      "sha": "21d71c8f6e3efe2e33ec997646c0b92cebebe0fa",
+      "date": "2026-12-02T17:45:58+01:00",
+      "ahead": 0,
+      "behind": 0,
+      "subject": "Merge pull request #119 from CrispStrobe/feat/i51-constant-folding"
+    },
+    {
+      "branch": "origin/main",
+      "sha": "21d71c8f6e3efe2e33ec997646c0b92cebebe0fa",
+      "date": "2026-12-02T17:45:58+01:00",
+      "ahead": 0,
+      "behind": 0,
+      "subject": "Merge pull request #119 from CrispStrobe/feat/i51-constant-folding"
+    },
+    {
+      "branch": "origin/fix/stable-runtime-archive-order",
+      "sha": "7dffb7982ff64109c60263814eb150064f5acef4",
+      "date": "2026-12-02T17:08:37+01:00",
+      "ahead": 2,
+      "behind": 4,
+      "subject": "Keep one MINIX68K provider for execn"
+    },
+    {
+      "branch": "origin/fix/ack-release-emulator-checkout",
+      "sha": "f15258c9f73ece1f99d0f7cbf67a4999c03366d5",
+      "date": "2026-12-02T15:25:05+01:00",
+      "ahead": 0,
+      "behind": 5,
+      "subject": "Fetch the pinned emulator without inspecting corpus submodules"
+    },
+    {
+      "branch": "origin/test/brickwright-wasm-i51-release-gate",
+      "sha": "b9b84321c22c0685c1fedfe4eac487522ee74f4e",
+      "date": "2026-12-02T13:36:40+01:00",
+      "ahead": 0,
+      "behind": 7,
+      "subject": "Run all five i51 firmware targets before publishing ACK Wasm"
+    },
+    {
+      "branch": "origin/evidence/wasm-integrated-delivery-20261202",
+      "sha": "367032a917cdf8c552ed03ce2e385b74a903addc",
+      "date": "2026-12-02T10:27:04+01:00",
+      "ahead": 7,
+      "behind": 21,
+      "subject": "audit: preserve complete regeneration Occam and Windows qualification evidence [skip ci]"
+    },
+    {
+      "branch": "origin/checkpoint/wasm-delivery-notes-20261202",
+      "sha": "ac9cba2b9aac54133219f37fd20703e55040ec1c",
+      "date": "2026-12-02T10:17:33+01:00",
+      "ahead": 2,
+      "behind": 20,
+      "subject": "docs: reconcile Lane E delivery status and Windows qualification [skip ci]"
+    },
+    {
+      "branch": "origin/evidence/em-library-reproducibility-20261201",
+      "sha": "ee0048699bdac77fbf98f66ff52772b8598bed90",
+      "date": "2026-12-02T08:59:47+01:00",
+      "ahead": 18,
+      "behind": 100,
+      "subject": "Record qualified non-forced main/default alignment"
+    },
+    {
+      "branch": "origin/default",
+      "sha": "4ce1a9b19285771b14a86b104b3f97285de3052d",
+      "date": "2026-12-02T07:09:50+01:00",
+      "ahead": 0,
+      "behind": 49,
+      "subject": "Merge pull request #108 from CrispStrobe/work/em-rebuild-process-cleanup-20261201"
+    },
+    {
+      "branch": "origin/evidence/occam-retained-evidence-20261202",
+      "sha": "5d29c4a0bba34fb283a28fbf789bb54e333024a0",
+      "date": "2026-12-02T06:57:48+01:00",
+      "ahead": 2,
+      "behind": 50,
+      "subject": "audit: retain current-source Occam CI evidence for eight targets"
+    },
+    {
+      "branch": "origin/evidence/wasm-cleanup-qualification-20261202",
+      "sha": "32b4352e01f4a8aae0ebb9b298c8b8a6b1df41ac",
+      "date": "2026-12-02T06:46:35+01:00",
+      "ahead": 6,
+      "behind": 56,
+      "subject": "evidence: preserve passed macOS artifacts and concurrent integration handoff"
+    },
+    {
+      "branch": "origin/test/language-runtime-matrix-20261201",
+      "sha": "3c130ae7b0260a29406665f75ed1499109ce5f35",
+      "date": "2026-12-01T21:11:33+01:00",
+      "ahead": 0,
+      "behind": 98,
+      "subject": "Add a Pascal/BASIC Linux link and runtime smoke matrix"
+    },
+    {
+      "branch": "origin/work/em-library-reproducibility-20261201",
+      "sha": "0eeb578394a316568ac47bc220f9539fe01fa67c",
+      "date": "2026-12-01T20:19:54+01:00",
+      "ahead": 0,
+      "behind": 70,
+      "subject": "docs: record reconciled EM library work, qualification limits and recovered evidence"
+    },
+    {
+      "branch": "origin/work/wasm-em-repeatability-20261201",
+      "sha": "f742236009b07a3ee2a1772fcd5776107a25906d",
+      "date": "2026-12-01T19:36:24+01:00",
+      "ahead": 0,
+      "behind": 73,
+      "subject": "ci: require fresh EM library regeneration after hosted package qualification"
+    },
+    {
+      "branch": "origin/work/mips-wasm-repeatable-20261201",
+      "sha": "b2eb1a570956384c777ccbd5b9dd8b24904e5096",
+      "date": "2026-12-01T18:49:40+01:00",
+      "ahead": 0,
+      "behind": 84,
+      "subject": "Reconcile combined MIPS and host qualification with current main"
+    },
+    {
+      "branch": "origin/build/brickwright-wasm-release",
+      "sha": "53c2812948039af8fc73ba04fc8bbf286b98da1c",
+      "date": "2026-12-01T17:27:43+01:00",
+      "ahead": 0,
+      "behind": 117,
+      "subject": "Build and publish source-addressed ACK Wasm packages for Brickwright"
+    },
+    {
+      "branch": "origin/fix/wasm-filesystem-decode",
+      "sha": "14377d4aa909140c6e9e319fad992a31b6b8d242",
+      "date": "2026-12-01T17:18:00+01:00",
+      "ahead": 0,
+      "behind": 119,
+      "subject": "Decode the packaged Wasm filesystem into typed arrays directly"
+    },
+    {
+      "branch": "origin/work/wasm-host-continuation-20261201",
+      "sha": "d5022011462dec4d4f78b53267c073379937964b",
+      "date": "2026-12-01T16:17:51+01:00",
+      "ahead": 0,
+      "behind": 108,
+      "subject": "Document and retain WASM request and offline qualification"
+    },
+    {
+      "branch": "origin/evidence/wasm-main-reconciliation-20261201",
+      "sha": "15576cbb672307a0df52adc7574db3b9b4edd090",
+      "date": "2026-12-01T15:59:59+01:00",
+      "ahead": 7,
+      "behind": 124,
+      "subject": "audit: close PDPV7 package qualification with bounded EM differences and current CI handoff [skip ci]"
+    },
+    {
+      "branch": "origin/work/wasm-language-gaps-20261130",
+      "sha": "ef523b0758b45c60fcab7e25e8a2ca4b29018c21",
+      "date": "2026-12-01T15:24:50+01:00",
+      "ahead": 0,
+      "behind": 121,
+      "subject": "Reconcile WASM hosting with merged PDPV7 signal fix"
+    },
+    {
+      "branch": "origin/codex/pdpv7-signal-error-20261201",
+      "sha": "e1de6580bfc0a75882af417c40c27067e76aa743",
+      "date": "2026-12-01T14:04:18+01:00",
+      "ahead": 0,
+      "behind": 306,
+      "subject": "pdpv7: unwind the saved handler when signal fails"
+    },
+    {
+      "branch": "origin/work/wasm-all-targets-20261130",
+      "sha": "5095867280772b714c17ae0b685c55fb9e20a7d3",
+      "date": "2026-12-01T12:46:45Z",
+      "ahead": 4,
+      "behind": 284,
+      "subject": "Merge main into the all-target Wasm branch"
+    },
+    {
+      "branch": "origin/feat/i51-regalloc",
+      "sha": "f0de76324900af54924396ae03befad79fb5fe21",
+      "date": "2026-11-30T22:26:42Z",
+      "ahead": 0,
+      "behind": 361,
+      "subject": "Merge main into feat/i51-regalloc (M5.1: sdas8051 through ACK)"
+    },
+    {
+      "branch": "origin/feat/i51-asm51",
+      "sha": "60453f4acfd88ccc43fc7919bf66db74f04bebfb",
+      "date": "2026-11-30T22:01:46Z",
+      "ahead": 0,
+      "behind": 368,
+      "subject": "M5.1: Intel ASM51 / Keil A51 sources through ACK"
+    },
+    {
+      "branch": "origin/feat/i51-m5-1-sdas",
+      "sha": "54807891b784bfaeae69fa978a11142a60561cb5",
+      "date": "2026-11-30T21:29:39Z",
+      "ahead": 0,
+      "behind": 372,
+      "subject": "M5.1: sdas8051 sources through ACK, byte-identical"
+    },
+    {
+      "branch": "origin/feat/i51-m5-2-debug",
+      "sha": "556db155028204d637d4f1bd5475f2b70188f9f3",
+      "date": "2026-11-30T20:29:27Z",
+      "ahead": 0,
+      "behind": 381,
+      "subject": "mach/i51: line labels and debug artifacts (I51-PLAN M5.2, ACK half)"
+    },
+    {
+      "branch": "origin/fix/i51-leaf-rtt",
+      "sha": "6b57b4d2f631ddb39cf7bcbf2873adea3b513ad5",
+      "date": "2026-11-30T20:02:02Z",
+      "ahead": 0,
+      "behind": 381,
+      "subject": "mach/i51/be: a procedure with rtt is never a frameless leaf"
+    },
+    {
+      "branch": "origin/feat/i51-m3-9-held2",
+      "sha": "26f645669aea6ddf3ffa4ec3f2245f3bd9fb8dc0",
+      "date": "2026-11-30T19:35:54Z",
+      "ahead": 0,
+      "behind": 380,
+      "subject": "doc/I51-PLAN.md: per-test effect of the two-deep held stack, exactly"
+    },
+    {
+      "branch": "origin/work/wasm-api-recovery-20261130",
+      "sha": "ef854e0265759a6cf4e58fcb651c5033e7491238",
+      "date": "2026-11-30T20:16:01+01:00",
+      "ahead": 0,
+      "behind": 380,
+      "subject": "test(wasm): handle subset editor packages and reject symlink oracles"
+    },
+    {
+      "branch": "origin/work/wasm-matrix-recovery-20261130",
+      "sha": "3ebc36736ee9df654a29a86f3b5a4ed8466c7119",
+      "date": "2026-11-30T20:15:02+01:00",
+      "ahead": 0,
+      "behind": 382,
+      "subject": "wasm: accept declared language subsets and bind matrix process status"
+    },
+    {
+      "branch": "origin/work/wasm-package-recovery-20261130",
+      "sha": "7e56ef08fb27a08d2438fdfb0a8ba7babf508e31",
+      "date": "2026-11-30T20:14:11+01:00",
+      "ahead": 0,
+      "behind": 381,
+      "subject": "docs(wasm): expose concrete target limits to capability clients"
+    },
+    {
+      "branch": "origin/feat/i51-m3-9-regargs2",
+      "sha": "93e3fc2fef7db48cf4c92b6f67439956b1346b57",
+      "date": "2026-11-30T18:40:43Z",
+      "ahead": 0,
+      "behind": 441,
+      "subject": "mach/i51: two register arguments; .loi2 in registers (I51-PLAN M3.9, sixth round)"
+    },
+    {
+      "branch": "origin/codex/wasm-offline-20261130",
+      "sha": "24be9949d40c6f69933942a185207412c9ec1bf2",
+      "date": "2026-11-30T19:28:05+01:00",
+      "ahead": 0,
+      "behind": 402,
+      "subject": "Merge current main into offline Wasm candidate"
+    },
+    {
+      "branch": "origin/feat/i51-m3-9-regargs",
+      "sha": "9244106bf309237e6421ddd9e535415b90cea375",
+      "date": "2026-11-30T18:25:44Z",
+      "ahead": 0,
+      "behind": 442,
+      "subject": "mach/i51/be: register arguments for file-local leaves (I51-PLAN M3.9, fifth round)"
+    },
+    {
+      "branch": "origin/feat/i51-m3-9-args",
+      "sha": "d13d95523fcf70b93dd7ade8b295b094e51cdadd",
+      "date": "2026-11-30T17:48:10Z",
+      "ahead": 0,
+      "behind": 443,
+      "subject": "mach/i51/be: frameless leaf procedures (I51-PLAN M3.9, fourth round)"
+    },
+    {
+      "branch": "origin/feat/i51-m3-9-locals",
+      "sha": "707d4b32fb42e84bef63e70e51e8e6b17da3c582",
+      "date": "2026-11-30T17:16:07Z",
+      "ahead": 0,
+      "behind": 444,
+      "subject": "mach/i51: locals of leaf procedures in idata (I51-PLAN M3.9, third round)"
+    },
+    {
+      "branch": "origin/feat/i51-m3-9",
+      "sha": "8e0a9316ec719dc417ab5556b713df425b8eba31",
+      "date": "2026-11-30T16:58:03Z",
+      "ahead": 0,
+      "behind": 445,
+      "subject": "mach/i51/be: held top of stack (I51-PLAN M3.9, second round)"
+    },
+    {
+      "branch": "origin/feat/i51-m3-8",
+      "sha": "5426880eb74a3906d7e69dae376c5ab7a1863138",
+      "date": "2026-11-30T16:38:04Z",
+      "ahead": 0,
+      "behind": 447,
+      "subject": "ci: build the circuit check's blink inside .obj"
+    },
+    {
+      "branch": "origin/docs/wasm-languages-evidence-20261130",
+      "sha": "c9c3d037bb4dbd1c08c65407db5ebf569853eed7",
+      "date": "2026-11-30T17:04:18+01:00",
+      "ahead": 0,
+      "behind": 429,
+      "subject": "docs: link the live closing gate without rewriting historical CI snapshots"
+    },
+    {
+      "branch": "origin/feat/i51-m3-6-m3-7",
+      "sha": "0cc41a0c625e92ecb8822884ce4c392bcc418449",
+      "date": "2026-11-30T15:17:44Z",
+      "ahead": 0,
+      "behind": 449,
+      "subject": "mach/i51: stc89, stc15w and generic mcs51 platforms (I51-PLAN M3.6)"
+    },
+    {
+      "branch": "origin/codex/wasm-languages-20261130",
+      "sha": "bf7e6db1a4ebab67bbb30ba2effad095098b6c16",
+      "date": "2026-11-30T16:15:41+01:00",
+      "ahead": 0,
+      "behind": 443,
+      "subject": "Integrate current main after the i51 M3.5 merge"
+    },
+    {
+      "branch": "origin/fix/bem-eof-goto-clear-20261130",
+      "sha": "95a3f3b28459d6894a2cf30ae4b7aab4824dc535",
+      "date": "2026-11-30T16:07:30+01:00",
+      "ahead": 0,
+      "behind": 453,
+      "subject": "em_bem: handle EOF without newline, GO TO/GO SUB, and MBASIC CLEAR arguments"
+    },
+    {
+      "branch": "origin/feat/i51-m3-5-20261130",
+      "sha": "27a802f4620997106d4cccc163a680a02cb40e68",
+      "date": "2026-11-30T14:41:10Z",
+      "ahead": 0,
+      "behind": 452,
+      "subject": "mach/i51: bench examples and flasher compatibility (I51-PLAN M3.5)"
+    },
+    {
+      "branch": "origin/feat/i51-m3-20261130",
+      "sha": "a6b7b807e16d056fb5d972093f91297fb27b2d79",
+      "date": "2026-11-30T13:50:32Z",
+      "ahead": 0,
+      "behind": 458,
+      "subject": "stc12/stc15: report stack and heap overflow as no-mem"
+    },
+    {
+      "branch": "origin/feat/i51-m2-2b-emvm-20261130",
+      "sha": "3e77f3437269694b6728bebe0f190965eb8d22d7",
+      "date": "2026-11-30T12:55:59Z",
+      "ahead": 0,
+      "behind": 462,
+      "subject": "emvm platform: runtimes sized for 1-2 KB of RAM (I51-PLAN M2.2b)"
+    },
+    {
+      "branch": "origin/docs/wasm-evidence-20261130",
+      "sha": "9d0fd4d9ed2ffd5db5501fcc09be359a9a9cff7a",
+      "date": "2026-11-30T13:47:09+01:00",
+      "ahead": 0,
+      "behind": 473,
+      "subject": "docs: record Wasm closing content identity"
+    },
+    {
+      "branch": "origin/fix/ppc-large-frames-20261130",
+      "sha": "82f4046a29fa5b266442e6aecf283f1cea61a7e5",
+      "date": "2026-11-30T11:30:37+01:00",
+      "ahead": 0,
+      "behind": 488,
+      "subject": "Support large stack frames on PowerPC"
+    },
+    {
+      "branch": "origin/docs/i51-plan-20261130",
+      "sha": "fe83c9a16be748966796478c08ae6726927aa37b",
+      "date": "2026-11-30T09:02:31Z",
+      "ahead": 0,
+      "behind": 500,
+      "subject": "doc: plan 8051/STC and Z80 bench support"
+    },
+    {
+      "branch": "origin/docs/integer-printf-evidence-20261130",
+      "sha": "f2a7e88a6fa5cfc14e4a4acf4faae0db2670d474",
+      "date": "2026-11-30T09:51:10+01:00",
+      "ahead": 0,
+      "behind": 502,
+      "subject": "docs: bind printf closeout to the qualified source content [skip ci]"
+    },
+    {
+      "branch": "origin/codex/integer-printf-20261130",
+      "sha": "eb8c7e6686d8a16eb1bac75a5ed7ca06765d16cf",
+      "date": "2026-11-30T09:18:10+01:00",
+      "ahead": 0,
+      "behind": 505,
+      "subject": "test: qualify integer printf fields across native and target routes"
+    },
+    {
+      "branch": "origin/docs/scanf-qualification-20261130",
+      "sha": "ffd40bcfb0a9a33e393962add181f297e9b51d45",
+      "date": "2026-11-30T08:57:57+01:00",
+      "ahead": 0,
+      "behind": 511,
+      "subject": "Keep later BASIC and MCG integration outside scanner qualification"
+    },
+    {
+      "branch": "origin/codex/ieee-constants-20261130",
+      "sha": "7d6ca11358483513d94cc24b42c20498c0d11ec1",
+      "date": "2026-11-30T06:53:30+01:00",
+      "ahead": 0,
+      "behind": 535,
+      "subject": "Record IEEE qualification, verified artifacts, and completion boundaries"
+    },
+    {
+      "branch": "origin/codex/numeric-host-repairs-20261129",
+      "sha": "cf5ed8ff44d659c00935989319fe5b17f5a12e62",
+      "date": "2026-11-30T00:27:26+01:00",
+      "ahead": 0,
+      "behind": 547,
+      "subject": "docs: close numerical and host qualification with verified package evidence"
+    },
+    {
+      "branch": "origin/codex/repair-closeout-20261129",
+      "sha": "63066c8ebaef235f76c68a2768ee3a24f8bebffa",
+      "date": "2026-11-30T00:08:57+01:00",
+      "ahead": 1,
+      "behind": 548,
+      "subject": "docs: clarify numerical scope and preserve package qualification findings [skip ci]"
+    },
+    {
+      "branch": "origin/codex/tempfile-failures-20261129",
+      "sha": "1feaadf8e376f88e75f674c69872e9005990ab18",
+      "date": "2026-11-29T23:54:47+01:00",
+      "ahead": 0,
+      "behind": 568,
+      "subject": "Contain retained compiler objects in the host test workspace"
+    },
+    {
+      "branch": "origin/codex/decimal-rounding-20261129",
+      "sha": "4ddef2209f57858d7ff3cb6e74244351c943523d",
+      "date": "2026-11-29T23:32:30+01:00",
+      "ahead": 0,
+      "behind": 570,
+      "subject": "fix: stop EM emission when decimal workspace allocation fails"
+    },
+    {
+      "branch": "origin/codex/repair-documentation-20261129",
+      "sha": "6cc39032166c13cda97614cb2ffbb21a3a89bc21",
+      "date": "2026-11-29T23:24:23+01:00",
+      "ahead": 0,
+      "behind": 558,
+      "subject": "docs: checkpoint repair findings and qualification scope [skip ci]"
+    },
+    {
+      "branch": "origin/codex/review-followups-20261129",
+      "sha": "9e59cfdd3629a2698a29679f27ca2c5bee0c3137",
+      "date": "2026-11-29T23:08:20+01:00",
+      "ahead": 0,
+      "behind": 570,
+      "subject": "test: cover valid and malformed Pascal sets and retain error-test timeout logs"
+    },
+    {
+      "branch": "origin/fix/pc-set-error-type-20261129",
+      "sha": "94ea443278d7cece24c47a9e3c0cdf66ed9a3c2d",
+      "date": "2026-11-29T23:02:10+01:00",
+      "ahead": 0,
+      "behind": 573,
+      "subject": "em_pc: avoid crash when set element or set base type is error_type"
+    },
+    {
+      "branch": "origin/audit/ack-20261129",
+      "sha": "0afa4837c3fc776eff2850d7c662e18b4b652ed2",
+      "date": "2026-11-29T22:33:45+01:00",
+      "ahead": 0,
+      "behind": 575,
+      "subject": "docs: close the audit with qualified evidence and scoped next steps [skip ci]"
+    },
+    {
+      "branch": "origin/ci/scoped-qualification-20261129",
+      "sha": "ab6bae01b54a7b09fe48f3aecf4c766eafa66dcb",
+      "date": "2026-11-29T14:07:01+01:00",
+      "ahead": 0,
+      "behind": 599,
+      "subject": "Make expanded CI qualification opt-in"
+    },
+    {
+      "branch": "origin/codex/ack-language-plan-20261129",
+      "sha": "3c843306b4645dad1a56c3616bcba8689bc03169",
+      "date": "2026-11-29T07:58:30+01:00",
+      "ahead": 0,
+      "behind": 610,
+      "subject": "Avoid the BASIC statement separator in the overflow diagnostic comment"
+    }
+  ]
+}

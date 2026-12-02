@@ -1,0 +1,40 @@
+{
+  "sha": "068b39fdb17b6046208d04806c0eb82a452384b3",
+  "node_id": "C_kwDOV_6NtdoAKDA2OGIzOWZkYjE3YjYwNDYyMDhkMDQ4MDZjMGViODJhNDUyMzg0YjM",
+  "url": "https://api.github.com/repos/CrispStrobe/ack/git/commits/068b39fdb17b6046208d04806c0eb82a452384b3",
+  "html_url": "https://github.com/CrispStrobe/ack/commit/068b39fdb17b6046208d04806c0eb82a452384b3",
+  "author": {
+    "name": "CrispStrobe",
+    "email": "154636388+CrispStrobe@users.noreply.github.com",
+    "date": "2026-12-02T20:20:51Z"
+  },
+  "committer": {
+    "name": "GitHub",
+    "email": "noreply@github.com",
+    "date": "2026-12-02T20:20:51Z"
+  },
+  "tree": {
+    "sha": "b403ed14f1389ef6b85d3a470f3611b4b4d04d42",
+    "url": "https://api.github.com/repos/CrispStrobe/ack/git/trees/b403ed14f1389ef6b85d3a470f3611b4b4d04d42"
+  },
+  "message": "Merge 2f2f75c6f97761e40ab838044d310585dd8cfabc into 4c9ee7a2d19df66f12568a034bdc3f3c14e91806",
+  "parents": [
+    {
+      "sha": "4c9ee7a2d19df66f12568a034bdc3f3c14e91806",
+      "url": "https://api.github.com/repos/CrispStrobe/ack/git/commits/4c9ee7a2d19df66f12568a034bdc3f3c14e91806",
+      "html_url": "https://github.com/CrispStrobe/ack/commit/4c9ee7a2d19df66f12568a034bdc3f3c14e91806"
+    },
+    {
+      "sha": "2f2f75c6f97761e40ab838044d310585dd8cfabc",
+      "url": "https://api.github.com/repos/CrispStrobe/ack/git/commits/2f2f75c6f97761e40ab838044d310585dd8cfabc",
+      "html_url": "https://github.com/CrispStrobe/ack/commit/2f2f75c6f97761e40ab838044d310585dd8cfabc"
+    }
+  ],
+  "verification": {
+    "verified": true,
+    "reason": "valid",
+    "signature": "-----BEGIN PGP SIGNATURE-----\n\nwsFcBAABCAAQBQJrEH2jCRC1aQ7uu5UhlAAAWVMQAEJR7cRzNc3rQsr2zi4yQGU3\npv/FfCRA9bW6dtnJfk+fd0G0wIiiAWLrcH0uVI9iJ3XlC7vnq6sctNrs029t1KHv\nzp3F4lt5clM5xThZmCfLm9FlR11cG+nvm5mpe0438O5yP2HU+PKG6tNfJ3QSnhSV\nkgS6oJi5sGYNi7eKMOujUaEyErB/7ik82JjdB5uvVNdjDgHb5M8H7wzVEdcfoP1P\nJGJbZvsUD3tYwf+Pd2AZwU2/MxXxdDrrFLDHS4JSAnBVwD9rNJirRLYEByR0FWdU\nNRQJH4vzmDzeNMcLEQPTNBVMRIfMOUviqAyqLYY7/O9gp4PNJi+q7yQ1Cwhq2ceO\n460/sGBwX0JkOX3tyE6eqolfjwSKismWgwzkGG+DihUEALzERAFtojnGb53+ZFiL\nKpxT9IUcudKKMtogQ8tQWAQ5CVnfWirCZD7K+BQ7UWK/qUqkzpaOod9WDnPoZObv\n5/VvWz+os1BQ27JVeTNWo3BA1+iYq8H+yGrkSGH8sR2X8c4tKLOtiPzKY7w73iyG\nE2wS6BLCkMPyPXJsyJIC9RWNOpjelUIC9WJ5QJtW/nGFhLCj4EgO8qudxjaHPEtq\nME8siTj89HNv+GxrQlWswdkYDMlqtjSrfYLvUvmucpymXwZfckYo00da+K+zUAgZ\nQA0WnA50YChPF2IqsOqw\n=B6+g\n-----END PGP SIGNATURE-----\n",
+    "payload": "tree b403ed14f1389ef6b85d3a470f3611b4b4d04d42\nparent 4c9ee7a2d19df66f12568a034bdc3f3c14e91806\nparent 2f2f75c6f97761e40ab838044d310585dd8cfabc\nauthor CrispStrobe <154636388+CrispStrobe@users.noreply.github.com> 1796242851 +0000\ncommitter GitHub <noreply@github.com> 1796242851 +0000\n\nMerge 2f2f75c6f97761e40ab838044d310585dd8cfabc into 4c9ee7a2d19df66f12568a034bdc3f3c14e91806\n",
+    "verified_at": "2026-12-02T20:20:51Z"
+  }
+}

@@ -1,0 +1,30 @@
+{
+  "ackSource": "4824d11ee55cde078fabeabac2f33cccf014ff18",
+  "emulatorSource": "df59238dbd557083b1270a1f8d615099431b722a",
+  "emulatorClean": true,
+  "compiler": "cc (Debian 14.2.0-19) 14.2.0",
+  "command": [
+    "cc",
+    "-O2",
+    "-w",
+    "-I/workspace/scratch/ed6a31afaf9f/ack/scripts/stc12-run",
+    "-I/workspace/scratch/23a6dbd083c1/emu8051-stc",
+    "-o",
+    "/workspace/scratch/ed6a31afaf9f/candidate-4824d11e-local/emu8051-run",
+    "/workspace/scratch/ed6a31afaf9f/ack/scripts/stc12-run/emu8051-run.c",
+    "/workspace/scratch/23a6dbd083c1/emu8051-stc/wasm_api.c",
+    "/workspace/scratch/23a6dbd083c1/emu8051-stc/core.c",
+    "/workspace/scratch/23a6dbd083c1/emu8051-stc/opcodes.c",
+    "/workspace/scratch/23a6dbd083c1/emu8051-stc/disasm.c",
+    "/workspace/scratch/23a6dbd083c1/emu8051-stc/stc12.c",
+    "/workspace/scratch/23a6dbd083c1/emu8051-stc/debug.c",
+    "/workspace/scratch/23a6dbd083c1/emu8051-stc/checkpoint.c",
+    "-lm"
+  ],
+  "runnerSourceSha256": "d14061e8f5ffaade1a0b05002529eecfd6249245908f0d3501fc0867b78e370e",
+  "binary": {
+    "bytes": 128424,
+    "sha256": "846754c9900cee4932418b28605098605928f6be801f429f14e9cb06c3b2644e"
+  },
+  "status": "built"
+}

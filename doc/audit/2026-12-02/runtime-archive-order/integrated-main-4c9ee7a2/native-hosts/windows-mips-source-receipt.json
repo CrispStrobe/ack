@@ -1,0 +1,424 @@
+{
+  "schemaVersion": 1,
+  "scope": "MIPS generated token/lookup/grammar files; not whole-package reproducibility",
+  "sourceRevision": "068b39fdb17b6046208d04806c0eb82a452384b3",
+  "sourceTree": "b403ed14f1389ef6b85d3a470f3611b4b4d04d42",
+  "sourceDirty": false,
+  "generator": {
+    "path": "D:/a/ack/ack/mach/mips/as/mktables.lua",
+    "snapshot": "D:/a/ack/ack/.obj/mips-table-reproducibility/generator.lua",
+    "sha256": "4b0de162cc876195f49eb66896289fb72d5491a1ae6116ccf6317b0acab7d2a8"
+  },
+  "harnessSha256": "53ffaf8d23ea58604c7463f125e3525f667937db2baba10ee1030013724e8b2f",
+  "wrapperSha256": "466c934f49859aeb2aa75a7cca634735eafded285bc58f781d12d57a14ba4905",
+  "lua": {
+    "path": "D:\\a\\_temp\\msys64\\ucrt64\\bin/lua.EXE",
+    "version": "Lua 5.5.1  Copyright (C) 1994-2026 Lua.org, PUC-Rio"
+  },
+  "fixtures": {
+    "small": {
+      "inputSha256": "50a7fa750638285dfab0326c5a73d3aa8895f85158a96550556c9ca6da188fcc",
+      "keywordCount": 5,
+      "cases": [
+        {
+          "mode": "native-1",
+          "command": [
+            "D:\\a\\_temp\\msys64\\ucrt64\\bin/lua.EXE",
+            "D:/a/ack/ack/.obj/mips-table-reproducibility/ordered-pairs.lua",
+            "native",
+            "D:/a/ack/ack/.obj/mips-table-reproducibility/generator.lua",
+            "D:/a/ack/ack/.obj/mips-table-reproducibility/small/native-1/definitions.y",
+            "D:/a/ack/ack/.obj/mips-table-reproducibility/small/native-1/tokens.y",
+            "D:/a/ack/ack/.obj/mips-table-reproducibility/small/native-1/rules.y"
+          ],
+          "errors": [],
+          "passed": true,
+          "exitCode": 0,
+          "stdoutSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+          "stderrSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+          "files": {
+            "definitions.y": {
+              "bytes": 175,
+              "sha256": "1e957e35ff56a4150e3c5f87feb5419f3f2772418f6800bd66b594d18ef1953c"
+            },
+            "tokens.y": {
+              "bytes": 115,
+              "sha256": "96ac5f180f4620bb94b6a0387d2d1419bcf82e046c3697bbb45d2859d710db10"
+            },
+            "rules.y": {
+              "bytes": 332,
+              "sha256": "327ba482f3a71dca682be88101e6d4ca07199f0a90082e0f0e276d2d74e11e57"
+            }
+          }
+        },
+        {
+          "mode": "native-2",
+          "command": [
+            "D:\\a\\_temp\\msys64\\ucrt64\\bin/lua.EXE",
+            "D:/a/ack/ack/.obj/mips-table-reproducibility/ordered-pairs.lua",
+            "native",
+            "D:/a/ack/ack/.obj/mips-table-reproducibility/generator.lua",
+            "D:/a/ack/ack/.obj/mips-table-reproducibility/small/native-2/definitions.y",
+            "D:/a/ack/ack/.obj/mips-table-reproducibility/small/native-2/tokens.y",
+            "D:/a/ack/ack/.obj/mips-table-reproducibility/small/native-2/rules.y"
+          ],
+          "errors": [],
+          "passed": true,
+          "exitCode": 0,
+          "stdoutSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+          "stderrSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+          "files": {
+            "definitions.y": {
+              "bytes": 175,
+              "sha256": "1e957e35ff56a4150e3c5f87feb5419f3f2772418f6800bd66b594d18ef1953c"
+            },
+            "tokens.y": {
+              "bytes": 115,
+              "sha256": "96ac5f180f4620bb94b6a0387d2d1419bcf82e046c3697bbb45d2859d710db10"
+            },
+            "rules.y": {
+              "bytes": 332,
+              "sha256": "327ba482f3a71dca682be88101e6d4ca07199f0a90082e0f0e276d2d74e11e57"
+            }
+          }
+        },
+        {
+          "mode": "native-3",
+          "command": [
+            "D:\\a\\_temp\\msys64\\ucrt64\\bin/lua.EXE",
+            "D:/a/ack/ack/.obj/mips-table-reproducibility/ordered-pairs.lua",
+            "native",
+            "D:/a/ack/ack/.obj/mips-table-reproducibility/generator.lua",
+            "D:/a/ack/ack/.obj/mips-table-reproducibility/small/native-3/definitions.y",
+            "D:/a/ack/ack/.obj/mips-table-reproducibility/small/native-3/tokens.y",
+            "D:/a/ack/ack/.obj/mips-table-reproducibility/small/native-3/rules.y"
+          ],
+          "errors": [],
+          "passed": true,
+          "exitCode": 0,
+          "stdoutSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+          "stderrSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+          "files": {
+            "definitions.y": {
+              "bytes": 175,
+              "sha256": "1e957e35ff56a4150e3c5f87feb5419f3f2772418f6800bd66b594d18ef1953c"
+            },
+            "tokens.y": {
+              "bytes": 115,
+              "sha256": "96ac5f180f4620bb94b6a0387d2d1419bcf82e046c3697bbb45d2859d710db10"
+            },
+            "rules.y": {
+              "bytes": 332,
+              "sha256": "327ba482f3a71dca682be88101e6d4ca07199f0a90082e0f0e276d2d74e11e57"
+            }
+          }
+        },
+        {
+          "mode": "ascending",
+          "command": [
+            "D:\\a\\_temp\\msys64\\ucrt64\\bin/lua.EXE",
+            "D:/a/ack/ack/.obj/mips-table-reproducibility/ordered-pairs.lua",
+            "ascending",
+            "D:/a/ack/ack/.obj/mips-table-reproducibility/generator.lua",
+            "D:/a/ack/ack/.obj/mips-table-reproducibility/small/ascending/definitions.y",
+            "D:/a/ack/ack/.obj/mips-table-reproducibility/small/ascending/tokens.y",
+            "D:/a/ack/ack/.obj/mips-table-reproducibility/small/ascending/rules.y"
+          ],
+          "errors": [],
+          "passed": true,
+          "exitCode": 0,
+          "stdoutSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+          "stderrSha256": "085068bc9722f0fdaa8d897acdb945ea9092d77178f84d10e1641e869c408a23",
+          "files": {
+            "definitions.y": {
+              "bytes": 175,
+              "sha256": "1e957e35ff56a4150e3c5f87feb5419f3f2772418f6800bd66b594d18ef1953c"
+            },
+            "tokens.y": {
+              "bytes": 115,
+              "sha256": "96ac5f180f4620bb94b6a0387d2d1419bcf82e046c3697bbb45d2859d710db10"
+            },
+            "rules.y": {
+              "bytes": 332,
+              "sha256": "327ba482f3a71dca682be88101e6d4ca07199f0a90082e0f0e276d2d74e11e57"
+            }
+          },
+          "controlledTraversals": 1,
+          "traversalSha256": "e7203e9a870552fb0fa7d8c33279e83448720ca0d9572838c91c46a18f70399f"
+        },
+        {
+          "mode": "descending",
+          "command": [
+            "D:\\a\\_temp\\msys64\\ucrt64\\bin/lua.EXE",
+            "D:/a/ack/ack/.obj/mips-table-reproducibility/ordered-pairs.lua",
+            "descending",
+            "D:/a/ack/ack/.obj/mips-table-reproducibility/generator.lua",
+            "D:/a/ack/ack/.obj/mips-table-reproducibility/small/descending/definitions.y",
+            "D:/a/ack/ack/.obj/mips-table-reproducibility/small/descending/tokens.y",
+            "D:/a/ack/ack/.obj/mips-table-reproducibility/small/descending/rules.y"
+          ],
+          "errors": [],
+          "passed": true,
+          "exitCode": 0,
+          "stdoutSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+          "stderrSha256": "1820611539be4e564fec6a3f02e9527634fa3ba5ec9a99f4e7a8b543c6dc93c4",
+          "files": {
+            "definitions.y": {
+              "bytes": 175,
+              "sha256": "1e957e35ff56a4150e3c5f87feb5419f3f2772418f6800bd66b594d18ef1953c"
+            },
+            "tokens.y": {
+              "bytes": 115,
+              "sha256": "96ac5f180f4620bb94b6a0387d2d1419bcf82e046c3697bbb45d2859d710db10"
+            },
+            "rules.y": {
+              "bytes": 332,
+              "sha256": "327ba482f3a71dca682be88101e6d4ca07199f0a90082e0f0e276d2d74e11e57"
+            }
+          },
+          "controlledTraversals": 1,
+          "traversalSha256": "c39b8599e67e5d64ac2e818a79eca9697982e24709af88f2d409f3f2d024a876"
+        },
+        {
+          "mode": "rotated",
+          "command": [
+            "D:\\a\\_temp\\msys64\\ucrt64\\bin/lua.EXE",
+            "D:/a/ack/ack/.obj/mips-table-reproducibility/ordered-pairs.lua",
+            "rotated",
+            "D:/a/ack/ack/.obj/mips-table-reproducibility/generator.lua",
+            "D:/a/ack/ack/.obj/mips-table-reproducibility/small/rotated/definitions.y",
+            "D:/a/ack/ack/.obj/mips-table-reproducibility/small/rotated/tokens.y",
+            "D:/a/ack/ack/.obj/mips-table-reproducibility/small/rotated/rules.y"
+          ],
+          "errors": [],
+          "passed": true,
+          "exitCode": 0,
+          "stdoutSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+          "stderrSha256": "eb9fc0699b4756fd892e930d4a4bb1dbcf36065f93cc5c1a20b640838bd02e52",
+          "files": {
+            "definitions.y": {
+              "bytes": 175,
+              "sha256": "1e957e35ff56a4150e3c5f87feb5419f3f2772418f6800bd66b594d18ef1953c"
+            },
+            "tokens.y": {
+              "bytes": 115,
+              "sha256": "96ac5f180f4620bb94b6a0387d2d1419bcf82e046c3697bbb45d2859d710db10"
+            },
+            "rules.y": {
+              "bytes": 332,
+              "sha256": "327ba482f3a71dca682be88101e6d4ca07199f0a90082e0f0e276d2d74e11e57"
+            }
+          },
+          "controlledTraversals": 1,
+          "traversalSha256": "d33dc7a8ba2124c63a6fbd167441ced3a03538dce8aedf52b7e1d240c2f07be2"
+        }
+      ],
+      "passed": true
+    },
+    "mips32": {
+      "inputSha256": "01cd6b2df0babe6533cd281fa7310f08250f60358b08433b5f7a97d3faa2e81e",
+      "keywordCount": 221,
+      "cases": [
+        {
+          "mode": "native-1",
+          "command": [
+            "D:\\a\\_temp\\msys64\\ucrt64\\bin/lua.EXE",
+            "D:/a/ack/ack/.obj/mips-table-reproducibility/ordered-pairs.lua",
+            "native",
+            "D:/a/ack/ack/.obj/mips-table-reproducibility/generator.lua",
+            "D:/a/ack/ack/.obj/mips-table-reproducibility/mips32/native-1/definitions.y",
+            "D:/a/ack/ack/.obj/mips-table-reproducibility/mips32/native-1/tokens.y",
+            "D:/a/ack/ack/.obj/mips-table-reproducibility/mips32/native-1/rules.y"
+          ],
+          "errors": [],
+          "passed": true,
+          "exitCode": 0,
+          "stdoutSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+          "stderrSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+          "files": {
+            "definitions.y": {
+              "bytes": 7787,
+              "sha256": "c65259514099169e768a59c4699d4d33382dc9ae145b287e1982a3678d4983f1"
+            },
+            "tokens.y": {
+              "bytes": 5135,
+              "sha256": "1bd643b6109f94c2716f3e129a98191599f731d47d8946c33db49544ff9ee924"
+            },
+            "rules.y": {
+              "bytes": 24268,
+              "sha256": "91d1612ca66ac698da802ba3c6ef57df04cbc4c585555fa776fe219474d99aa2"
+            }
+          }
+        },
+        {
+          "mode": "native-2",
+          "command": [
+            "D:\\a\\_temp\\msys64\\ucrt64\\bin/lua.EXE",
+            "D:/a/ack/ack/.obj/mips-table-reproducibility/ordered-pairs.lua",
+            "native",
+            "D:/a/ack/ack/.obj/mips-table-reproducibility/generator.lua",
+            "D:/a/ack/ack/.obj/mips-table-reproducibility/mips32/native-2/definitions.y",
+            "D:/a/ack/ack/.obj/mips-table-reproducibility/mips32/native-2/tokens.y",
+            "D:/a/ack/ack/.obj/mips-table-reproducibility/mips32/native-2/rules.y"
+          ],
+          "errors": [],
+          "passed": true,
+          "exitCode": 0,
+          "stdoutSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+          "stderrSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+          "files": {
+            "definitions.y": {
+              "bytes": 7787,
+              "sha256": "c65259514099169e768a59c4699d4d33382dc9ae145b287e1982a3678d4983f1"
+            },
+            "tokens.y": {
+              "bytes": 5135,
+              "sha256": "1bd643b6109f94c2716f3e129a98191599f731d47d8946c33db49544ff9ee924"
+            },
+            "rules.y": {
+              "bytes": 24268,
+              "sha256": "91d1612ca66ac698da802ba3c6ef57df04cbc4c585555fa776fe219474d99aa2"
+            }
+          }
+        },
+        {
+          "mode": "native-3",
+          "command": [
+            "D:\\a\\_temp\\msys64\\ucrt64\\bin/lua.EXE",
+            "D:/a/ack/ack/.obj/mips-table-reproducibility/ordered-pairs.lua",
+            "native",
+            "D:/a/ack/ack/.obj/mips-table-reproducibility/generator.lua",
+            "D:/a/ack/ack/.obj/mips-table-reproducibility/mips32/native-3/definitions.y",
+            "D:/a/ack/ack/.obj/mips-table-reproducibility/mips32/native-3/tokens.y",
+            "D:/a/ack/ack/.obj/mips-table-reproducibility/mips32/native-3/rules.y"
+          ],
+          "errors": [],
+          "passed": true,
+          "exitCode": 0,
+          "stdoutSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+          "stderrSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+          "files": {
+            "definitions.y": {
+              "bytes": 7787,
+              "sha256": "c65259514099169e768a59c4699d4d33382dc9ae145b287e1982a3678d4983f1"
+            },
+            "tokens.y": {
+              "bytes": 5135,
+              "sha256": "1bd643b6109f94c2716f3e129a98191599f731d47d8946c33db49544ff9ee924"
+            },
+            "rules.y": {
+              "bytes": 24268,
+              "sha256": "91d1612ca66ac698da802ba3c6ef57df04cbc4c585555fa776fe219474d99aa2"
+            }
+          }
+        },
+        {
+          "mode": "ascending",
+          "command": [
+            "D:\\a\\_temp\\msys64\\ucrt64\\bin/lua.EXE",
+            "D:/a/ack/ack/.obj/mips-table-reproducibility/ordered-pairs.lua",
+            "ascending",
+            "D:/a/ack/ack/.obj/mips-table-reproducibility/generator.lua",
+            "D:/a/ack/ack/.obj/mips-table-reproducibility/mips32/ascending/definitions.y",
+            "D:/a/ack/ack/.obj/mips-table-reproducibility/mips32/ascending/tokens.y",
+            "D:/a/ack/ack/.obj/mips-table-reproducibility/mips32/ascending/rules.y"
+          ],
+          "errors": [],
+          "passed": true,
+          "exitCode": 0,
+          "stdoutSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+          "stderrSha256": "55b1320f5f31f2b5825df9b660ebc226cd28579da23a36697caebaed50864124",
+          "files": {
+            "definitions.y": {
+              "bytes": 7787,
+              "sha256": "c65259514099169e768a59c4699d4d33382dc9ae145b287e1982a3678d4983f1"
+            },
+            "tokens.y": {
+              "bytes": 5135,
+              "sha256": "1bd643b6109f94c2716f3e129a98191599f731d47d8946c33db49544ff9ee924"
+            },
+            "rules.y": {
+              "bytes": 24268,
+              "sha256": "91d1612ca66ac698da802ba3c6ef57df04cbc4c585555fa776fe219474d99aa2"
+            }
+          },
+          "controlledTraversals": 1,
+          "traversalSha256": "984a4882ee468dc251bb7b01ad92a643944673824f6fd60af247ba8157e9de72"
+        },
+        {
+          "mode": "descending",
+          "command": [
+            "D:\\a\\_temp\\msys64\\ucrt64\\bin/lua.EXE",
+            "D:/a/ack/ack/.obj/mips-table-reproducibility/ordered-pairs.lua",
+            "descending",
+            "D:/a/ack/ack/.obj/mips-table-reproducibility/generator.lua",
+            "D:/a/ack/ack/.obj/mips-table-reproducibility/mips32/descending/definitions.y",
+            "D:/a/ack/ack/.obj/mips-table-reproducibility/mips32/descending/tokens.y",
+            "D:/a/ack/ack/.obj/mips-table-reproducibility/mips32/descending/rules.y"
+          ],
+          "errors": [],
+          "passed": true,
+          "exitCode": 0,
+          "stdoutSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+          "stderrSha256": "5679e075587b5b1ba86e9637b9a57a94bed664d3448e682c881ed1a1e7016f87",
+          "files": {
+            "definitions.y": {
+              "bytes": 7787,
+              "sha256": "c65259514099169e768a59c4699d4d33382dc9ae145b287e1982a3678d4983f1"
+            },
+            "tokens.y": {
+              "bytes": 5135,
+              "sha256": "1bd643b6109f94c2716f3e129a98191599f731d47d8946c33db49544ff9ee924"
+            },
+            "rules.y": {
+              "bytes": 24268,
+              "sha256": "91d1612ca66ac698da802ba3c6ef57df04cbc4c585555fa776fe219474d99aa2"
+            }
+          },
+          "controlledTraversals": 1,
+          "traversalSha256": "6501f93671c466c26f4fbc1fc1aa0f50ccb9bc38691792748039a150c737b8c7"
+        },
+        {
+          "mode": "rotated",
+          "command": [
+            "D:\\a\\_temp\\msys64\\ucrt64\\bin/lua.EXE",
+            "D:/a/ack/ack/.obj/mips-table-reproducibility/ordered-pairs.lua",
+            "rotated",
+            "D:/a/ack/ack/.obj/mips-table-reproducibility/generator.lua",
+            "D:/a/ack/ack/.obj/mips-table-reproducibility/mips32/rotated/definitions.y",
+            "D:/a/ack/ack/.obj/mips-table-reproducibility/mips32/rotated/tokens.y",
+            "D:/a/ack/ack/.obj/mips-table-reproducibility/mips32/rotated/rules.y"
+          ],
+          "errors": [],
+          "passed": true,
+          "exitCode": 0,
+          "stdoutSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+          "stderrSha256": "72e0652336f4dc73f3e5c2bed42a3aab0bd9d06300a886a9158ca072d716bf61",
+          "files": {
+            "definitions.y": {
+              "bytes": 7787,
+              "sha256": "c65259514099169e768a59c4699d4d33382dc9ae145b287e1982a3678d4983f1"
+            },
+            "tokens.y": {
+              "bytes": 5135,
+              "sha256": "1bd643b6109f94c2716f3e129a98191599f731d47d8946c33db49544ff9ee924"
+            },
+            "rules.y": {
+              "bytes": 24268,
+              "sha256": "91d1612ca66ac698da802ba3c6ef57df04cbc4c585555fa776fe219474d99aa2"
+            }
+          },
+          "controlledTraversals": 1,
+          "traversalSha256": "ad1cab08824e8cde0278a5a2a2007bc788775eeadc26d122fb32d10db30a06bb"
+        }
+      ],
+      "passed": true
+    }
+  },
+  "passed": true,
+  "summary": {
+    "controls": 12,
+    "passed": 12,
+    "failed": 0
+  }
+}

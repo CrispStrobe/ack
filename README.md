@@ -7,14 +7,35 @@ and target runtimes. This fork extends the
 [original Amsterdam Compiler Kit](https://github.com/davidgiven/ack) with
 language/runtime repairs, an 8051/STC route and a WebAssembly-hosted compiler.
 
-**Current state (2 December 2026):** the [Wasm delivery record](doc/WASM-DELIVERY-2026-12-02.md)
-records completed delivery of PR #108 at `4ce1a9b1`, now on `default`, and
-the newer combined `main` at `c97d283d` after PRs #112, #110 and #111.
-The delivered revision has an audited **148-pair/23-target WASM matrix**,
-with 592 native-byte comparisons, 408 checked target executions and 184
-explicitly unexecuted cells per host. The newer compiler/runtime is undergoing
-fresh qualification and package verification before the next guarded
-`main`/`default` alignment. Earlier evidence keeps its recorded source identity.
+**Current state (2 December 2026):** main `4c9ee7a2` includes
+[PR #121's runtime archive ordering and MINIX68K repair](doc/WASM-ARCHIVE-ORDER-2026-12-02.md)
+and PR #122's shared C frontend local-initializer change. The full 69-step
+WASM workflow passed at exact main source `4c9ee7a2` and separately at
+reconciled PR source `2f2f75c6`, whose 7,995 implementation leaves are identical
+to main. Each independently audited
+**148-pair/23-target matrix** records 592 native-byte comparisons, 408 checked
+target executions and 184 explicitly unexecuted cells in each of Node,
+Chromium, Firefox and WebKit. All 145 non-manifest files, 551 payloads and
+218 normalized archives match the independently built
+[published WASM release](https://github.com/CrispStrobe/ack/releases/tag/brickwright-wasm-4c9ee7a2d19df66f12568a034bdc3f3c14e91806)
+at `4c9ee7a2`; each source, manifest and package ZIP retains its own identity.
+
+All applicable qualification gates have passed for this implementation,
+including Linux, the Windows compiler job, numerical and consumer checks,
+and the complete Intel macOS retry. Linux package relocation and Windows
+installer bytes are independently audited. Focused initializer qualification
+adds six native/WASM byte comparisons and twelve checked execution observations.
+Intel macOS [run 46987421479](https://github.com/CrispStrobe/ack/actions/runs/46987421479)
+passed all 14 steps at exact compiler source `4c9ee7a2`; its
+[independent artifact audit](doc/audit/2026-12-02/runtime-archive-order/integrated-main-4c9ee7a2/native-hosts/intel-retry/audit/retry-audit.json)
+and [full source-inventory reconciliation](doc/audit/2026-12-02/runtime-archive-order/integrated-main-4c9ee7a2/native-hosts/intel-retry/audit/source-inventory-reconciliation.json)
+are complete. This qualifies Intel macOS only. Both earlier arm64 attempts
+ended before runner assignment, and the first Intel job's 30-minute timeout
+remains recorded. The earlier multi-host aggregate failed despite its
+successful Windows job. Documentation PR #123 integration and guarded
+`main`/`default` alignment remain pending; `default` still records the completed
+delivery at `4ce1a9b1`. The [delivery record](doc/WASM-DELIVERY-2026-12-02.md)
+keeps each result bound to its own source revision.
 
 **At a glance**
 
@@ -271,8 +292,14 @@ executions and 184 explicitly unexecuted cells. The three desktop engines also
 pass the editor, repaired embedding fixture, CP/M worker and cold-offline gates.
 The [current verification record](doc/WASM-DELIVERY-2026-12-02.md) binds these
 results and the complete EM-library regeneration audit to that predecessor.
-Its macOS gate has passed; the newer `2c48ceb8` candidate still requires its
-own applicable qualification and artifact verification. The earlier
+Its macOS gate has passed, and #108's subsequent delivery at `4ce1a9b1` is
+complete. The [combined #121 continuation](doc/WASM-ARCHIVE-ORDER-2026-12-02.md)
+now has its own 69-step WASM pass, independent package and regeneration audit,
+and fresh local smoke at `4824d11e`. All applicable native gates passed before
+integration at `d2da1324`. The subsequently merged #122 creates a new compiler
+boundary at `4c9ee7a2`, whose applicable qualification gates and artifact audits
+are now complete, including Intel macOS. PR #123 integration and guarded
+default alignment remain pending. The earlier
 [`4d9cb494` package](doc/WASM-COMPLETION-2026-12-01.md#verified-complete-package-4d9cb494)
 and the older
 [138-pair receipt](doc/WASM-COMPLETION-2026-12-01.md#clean-intermediate-package-8f173afe)
@@ -344,21 +371,27 @@ remain separate roadmap work.
 - **Qualification:** fixed fixtures establish those measured paths. Compile,
   link, CPU-model execution, OS execution and physical hardware results are
   distinct. The complete `4d9cb494` qualification and the combined `8ae423cd`
-  audit retain separate source/package identities; the current delivery record
-  states the fresh qualification and integration gates for `2c48ceb8`.
+  audit retain separate source/package identities. The current delivery record
+  separates completed #108 delivery from #121's combined-source qualification
+  and integration gates.
 - **Browsers and hosts:** desktop engines are tested separately. Mobile and
   embedded webviews, Windows installer execution and macOS package relocation
   remain open qualification work.
 
 ## Project status
 
-The current priority in [PLAN.md](PLAN.md) is qualifying current Wasm candidate
-`2c48ceb8`, which incorporates PR #107's merged compiler/runtime changes.
-Predecessor `8ae423cd` retains its completed compiler, CP/M, editor, offline,
-EM regeneration and native CI gates. Reconcile concurrent PRs and finish
-current-source CI and artifact verification before integration and guarded
-main/default delivery.
-After that, broaden runtime and link qualification beyond the fixed fixtures,
+The current priority in [PLAN.md](PLAN.md) is delivering the qualified
+implementation `4c9ee7a2`, including the runtime archive repair in
+[PR #121](https://github.com/CrispStrobe/ack/pull/121) and the shared C initializer
+change in [PR #122](https://github.com/CrispStrobe/ack/pull/122). Ordinary WASM CI now checks archive
+ordering and the release-package smoke suite before integration. All applicable
+qualification gates for the combined implementation and independent artifact
+audits have passed. Integrating documentation PR #123 and the guarded default
+update remain pending; `default` is still at `4ce1a9b1`. Predecessor results and
+the published `4c9ee7a2` package retain their original source identities.
+The [next DOS86 matrix scope](doc/WASM-DOS-MATRIX-PLAN.md) is planned and
+unimplemented; it does not change the 184 unexecuted cells per full host.
+After delivery, broaden runtime and link qualification beyond the fixed fixtures,
 continue reducing genuine corpus failures, and track the remaining spec-004
 prose/ucsim-stc parity with the external debug-symbol work.
 

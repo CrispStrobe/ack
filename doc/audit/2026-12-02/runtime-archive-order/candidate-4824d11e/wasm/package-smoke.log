@@ -1,0 +1,16 @@
+Offline CP/M c passed
+Offline CP/M pascal passed
+Offline CP/M modula2 passed
+Offline CP/M basic passed
+Offline MINIX68K execn and execnl -O0 passed
+Offline MINIX68K execn and execnl -O1 passed
+Offline mcs51 C -O0 passed
+Offline mcs51 C -O1 passed
+Offline stc12 C -O0 passed
+Offline stc12 C -O1 passed
+Offline stc15 C -O0 passed
+Offline stc15 C -O1 passed
+Offline stc15w C -O0 passed
+Offline stc15w C -O1 passed
+Offline stc89 C -O0 passed
+Offline stc89 C -O1 passed

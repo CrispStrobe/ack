@@ -1,0 +1,15 @@
+{
+  "schema_version": 1,
+  "workflow_head": "cfef448bf6ab9d049a34abbb5e375afed4947ea7",
+  "workflow_tree": "3cdec9436ad869631255752e9aec37da8f033fbe",
+  "run_id": 46987421479,
+  "job_id": 143844855144,
+  "run_attempt": 1,
+  "artifacts": {
+    "source_host": 15664741515,
+    "mips": 15662002747,
+    "optimizer": 15664457087,
+    "em_metadata": 15664472063,
+    "command_log": 15664437534
+  }
+}

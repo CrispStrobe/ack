@@ -1,0 +1,1272 @@
+{
+  "schemaVersion": 1,
+  "aal": "/Users/runner/work/ack/ack/.obj/staging/bin/aal",
+  "aalSha256": "d10efb4a3de5dff84d65f151e81647a64321c4bdf66560415575406203abfb49",
+  "testSha256": "3969250cdb692528a2b47ebb2c9da20ad77d75bb7e22fb8cfc615256d90545d5",
+  "status": "passed",
+  "controls": [
+    {
+      "name": "create-short",
+      "options": "qc",
+      "status": "passed",
+      "bytes": 204,
+      "expectedBytes": 204,
+      "sha256": "aa51225d72bd6fbff088ae2871930aa0110d3a1d82601d6390f71669afb2b072",
+      "normalizedSha256": "34291dabc58487503d22635ab5cb90f20ab00fa1641f213c035ba314d66438bc",
+      "expectedSha256": "34291dabc58487503d22635ab5cb90f20ab00fa1641f213c035ba314d66438bc",
+      "differentByteCount": 0,
+      "firstDifferences": [],
+      "padding": [
+        {
+          "member": "odd.m",
+          "offset": 147,
+          "actual": "00"
+        },
+        {
+          "member": "one.m",
+          "offset": 175,
+          "actual": "00"
+        }
+      ],
+      "members": [
+        {
+          "name": "seed.m",
+          "bytes": 64,
+          "sha256": "bb626e5577021df95ea17eb6339e75904855b80087e40660931c4a89b302f74a",
+          "symbol": ""
+        },
+        {
+          "name": "empty.m",
+          "bytes": 0,
+          "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+          "symbol": ""
+        },
+        {
+          "name": "odd.m",
+          "bytes": 3,
+          "sha256": "ba7816bf8f01cfea414140de5dae2223b00361a396177a9cb410ff61f20015ad",
+          "symbol": ""
+        },
+        {
+          "name": "one.m",
+          "bytes": 1,
+          "sha256": "2d711642b726b04401627ca9fbac32f5c8530fb1903cc4db02258717921a4881",
+          "symbol": ""
+        },
+        {
+          "name": "even.m",
+          "bytes": 2,
+          "sha256": "6b51d431df5d7f141cbececcf79edf3dd861c3b4069f0b11661a3eefacbba918",
+          "symbol": ""
+        }
+      ],
+      "stdout": "",
+      "stderr": ""
+    },
+    {
+      "name": "create-member-list",
+      "options": "qcF",
+      "status": "passed",
+      "bytes": 204,
+      "expectedBytes": 204,
+      "sha256": "aa51225d72bd6fbff088ae2871930aa0110d3a1d82601d6390f71669afb2b072",
+      "normalizedSha256": "34291dabc58487503d22635ab5cb90f20ab00fa1641f213c035ba314d66438bc",
+      "expectedSha256": "34291dabc58487503d22635ab5cb90f20ab00fa1641f213c035ba314d66438bc",
+      "differentByteCount": 0,
+      "firstDifferences": [],
+      "padding": [
+        {
+          "member": "odd.m",
+          "offset": 147,
+          "actual": "00"
+        },
+        {
+          "member": "one.m",
+          "offset": 175,
+          "actual": "00"
+        }
+      ],
+      "members": [
+        {
+          "name": "seed.m",
+          "bytes": 64,
+          "sha256": "bb626e5577021df95ea17eb6339e75904855b80087e40660931c4a89b302f74a",
+          "symbol": ""
+        },
+        {
+          "name": "empty.m",
+          "bytes": 0,
+          "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+          "symbol": ""
+        },
+        {
+          "name": "odd.m",
+          "bytes": 3,
+          "sha256": "ba7816bf8f01cfea414140de5dae2223b00361a396177a9cb410ff61f20015ad",
+          "symbol": ""
+        },
+        {
+          "name": "one.m",
+          "bytes": 1,
+          "sha256": "2d711642b726b04401627ca9fbac32f5c8530fb1903cc4db02258717921a4881",
+          "symbol": ""
+        },
+        {
+          "name": "even.m",
+          "bytes": 2,
+          "sha256": "6b51d431df5d7f141cbececcf79edf3dd861c3b4069f0b11661a3eefacbba918",
+          "symbol": ""
+        }
+      ],
+      "stdout": "",
+      "stderr": ""
+    },
+    {
+      "name": "create-other-history",
+      "options": "qc",
+      "status": "passed",
+      "bytes": 122,
+      "expectedBytes": 122,
+      "sha256": "9515409c55474e21d8169a47978c74ddd7e780fda94140caa1b4ed49362858e9",
+      "normalizedSha256": "c58e49dd36b5b2d544c2e70c825b62aa7493d774d71d3cd724301b55d69350d7",
+      "expectedSha256": "c58e49dd36b5b2d544c2e70c825b62aa7493d774d71d3cd724301b55d69350d7",
+      "differentByteCount": 0,
+      "firstDifferences": [],
+      "padding": [
+        {
+          "member": "odd.m",
+          "offset": 121,
+          "actual": "00"
+        }
+      ],
+      "members": [
+        {
+          "name": "seed.m",
+          "bytes": 64,
+          "sha256": "cc7321cce5e4409bd8077d58422e1214969059bbd40b4eeb0de0a642f40f7282",
+          "symbol": ""
+        },
+        {
+          "name": "odd.m",
+          "bytes": 3,
+          "sha256": "ba7816bf8f01cfea414140de5dae2223b00361a396177a9cb410ff61f20015ad",
+          "symbol": ""
+        }
+      ],
+      "stdout": "",
+      "stderr": ""
+    },
+    {
+      "name": "create-empty",
+      "options": "qc",
+      "status": "passed",
+      "bytes": 28,
+      "expectedBytes": 28,
+      "sha256": "b2344937717208fae6af7c8dcab47bb97de72c22cb65e02bd5d7d41e75fbc66b",
+      "normalizedSha256": "719d72e5f03969e905fa2043e03577b040f21e1c4dff2d3c45d4b32dcb4a6fe6",
+      "expectedSha256": "719d72e5f03969e905fa2043e03577b040f21e1c4dff2d3c45d4b32dcb4a6fe6",
+      "differentByteCount": 0,
+      "firstDifferences": [],
+      "padding": [],
+      "members": [
+        {
+          "name": "empty.m",
+          "bytes": 0,
+          "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+          "symbol": ""
+        }
+      ],
+      "stdout": "",
+      "stderr": ""
+    },
+    {
+      "name": "create-large-odd-alone",
+      "options": "qc",
+      "status": "passed",
+      "bytes": 10270,
+      "expectedBytes": 10270,
+      "sha256": "11583bf8079bc1ec1f7da7f6eeea2328a5c55c4b50e55cb45a6cee7b5a7ae1fa",
+      "normalizedSha256": "7ea3e5dfbe276e9a2da097aca0bdb7548c7b65b5baf185b1be381972d0666bcd",
+      "expectedSha256": "7ea3e5dfbe276e9a2da097aca0bdb7548c7b65b5baf185b1be381972d0666bcd",
+      "differentByteCount": 0,
+      "firstDifferences": [],
+      "padding": [
+        {
+          "member": "large.m",
+          "offset": 10269,
+          "actual": "00"
+        }
+      ],
+      "members": [
+        {
+          "name": "large.m",
+          "bytes": 10241,
+          "sha256": "b1ffea439e5bac13c403b80de4b2e6974f3310f73485c0d5c1a76b71424b4f0b",
+          "symbol": ""
+        }
+      ],
+      "stdout": "",
+      "stderr": ""
+    },
+    {
+      "name": "create-boundaries",
+      "options": "qc",
+      "status": "passed",
+      "bytes": 127140,
+      "expectedBytes": 127140,
+      "sha256": "f126b2f050f9e91833260602e2a65588b16110e1af56b8286d128784f59d10a3",
+      "normalizedSha256": "f470b8a771fe2d23b67e3fa5553cefc1bd1f30ae94f6b3e092d058747c575ebb",
+      "expectedSha256": "f470b8a771fe2d23b67e3fa5553cefc1bd1f30ae94f6b3e092d058747c575ebb",
+      "differentByteCount": 0,
+      "firstDifferences": [],
+      "padding": [
+        {
+          "member": "n10239.m",
+          "offset": 20533,
+          "actual": "00"
+        },
+        {
+          "member": "n10241.m",
+          "offset": 41067,
+          "actual": "00"
+        },
+        {
+          "member": "n20481.m",
+          "offset": 61575,
+          "actual": "00"
+        },
+        {
+          "member": "n65537.m",
+          "offset": 127139,
+          "actual": "00"
+        }
+      ],
+      "members": [
+        {
+          "name": "n10240.m",
+          "bytes": 10240,
+          "sha256": "2344a11fa95c8c2e4d63ff8b61f62b96db4ae279e8dc8e188d212def426355b1",
+          "symbol": ""
+        },
+        {
+          "name": "n10239.m",
+          "bytes": 10239,
+          "sha256": "d4f1fc39af720cced1ef3dc2f3b4aad8184a474a38422ba6acc67ba7c5c047ea",
+          "symbol": ""
+        },
+        {
+          "name": "even-block.m",
+          "bytes": 10240,
+          "sha256": "2356d3c8970a7fa1cf05ed862d16e8da0ff0599809fc825b9fe9ffa81def27a9",
+          "symbol": ""
+        },
+        {
+          "name": "n10241.m",
+          "bytes": 10241,
+          "sha256": "43c27f9cc88f255634cb39a61a5ea919e1dd6be7c71c2295eb7d4096e9926a33",
+          "symbol": ""
+        },
+        {
+          "name": "n20481.m",
+          "bytes": 20481,
+          "sha256": "0c2a24fc449c8a764c5e72bb1f0b3e22f6cff24a46979576f62bf2b40555bb44",
+          "symbol": ""
+        },
+        {
+          "name": "n65537.m",
+          "bytes": 65537,
+          "sha256": "7b5e57af541d72bd8475de952aacb6fb8672e91e85a2de9bc8e0254e3e3650a2",
+          "symbol": ""
+        }
+      ],
+      "stdout": "",
+      "stderr": ""
+    },
+    {
+      "name": "append-legacy",
+      "options": "qc",
+      "status": "passed",
+      "bytes": 150,
+      "expectedBytes": 150,
+      "sha256": "a67baa5f9a4fe364c3a10a54c108d9e2c30400d3b7060f9a5b7c72fc0ba82864",
+      "normalizedSha256": "08661f2c58be2ef885247799c8016818fd2b3756fe6cbe502ef43c5e5ca34951",
+      "expectedSha256": "08661f2c58be2ef885247799c8016818fd2b3756fe6cbe502ef43c5e5ca34951",
+      "differentByteCount": 0,
+      "firstDifferences": [],
+      "padding": [
+        {
+          "member": "odd.m",
+          "offset": 121,
+          "actual": "00"
+        }
+      ],
+      "members": [
+        {
+          "name": "seed.m",
+          "bytes": 64,
+          "sha256": "bb626e5577021df95ea17eb6339e75904855b80087e40660931c4a89b302f74a",
+          "symbol": ""
+        },
+        {
+          "name": "odd.m",
+          "bytes": 3,
+          "sha256": "ba7816bf8f01cfea414140de5dae2223b00361a396177a9cb410ff61f20015ad",
+          "symbol": ""
+        },
+        {
+          "name": "even.m",
+          "bytes": 2,
+          "sha256": "6b51d431df5d7f141cbececcf79edf3dd861c3b4069f0b11661a3eefacbba918",
+          "symbol": ""
+        }
+      ],
+      "stdout": "",
+      "stderr": ""
+    },
+    {
+      "name": "replace-and-copy",
+      "options": "rc",
+      "status": "passed",
+      "bytes": 60,
+      "expectedBytes": 60,
+      "sha256": "e99c03a4b68d9e3bf3683240adcd251f1bd12d28fa9385ec551c35fe94c9ba05",
+      "normalizedSha256": "6d29eb0c26c9a63c69b56fd7178e5e43b9089f85383c4ec6cfd01a26146ad04e",
+      "expectedSha256": "6d29eb0c26c9a63c69b56fd7178e5e43b9089f85383c4ec6cfd01a26146ad04e",
+      "differentByteCount": 0,
+      "firstDifferences": [],
+      "padding": [
+        {
+          "member": "one.m",
+          "offset": 29,
+          "actual": "00"
+        },
+        {
+          "member": "odd.m",
+          "offset": 59,
+          "actual": "00"
+        }
+      ],
+      "members": [
+        {
+          "name": "one.m",
+          "bytes": 1,
+          "sha256": "2d711642b726b04401627ca9fbac32f5c8530fb1903cc4db02258717921a4881",
+          "symbol": ""
+        },
+        {
+          "name": "odd.m",
+          "bytes": 3,
+          "sha256": "ba7816bf8f01cfea414140de5dae2223b00361a396177a9cb410ff61f20015ad",
+          "symbol": ""
+        }
+      ],
+      "stdout": "",
+      "stderr": ""
+    },
+    {
+      "name": "delete-to-odd-final",
+      "options": "d",
+      "status": "passed",
+      "bytes": 122,
+      "expectedBytes": 122,
+      "sha256": "07ebc668ea45ba9206b7f5c123c3a8f0d4500836765ec82d3a4141b3f3610e0c",
+      "normalizedSha256": "744af26657ce0a21132f4c4c5bbd4151a8cd41f2eef3458b68cbe8a0e3f5c379",
+      "expectedSha256": "744af26657ce0a21132f4c4c5bbd4151a8cd41f2eef3458b68cbe8a0e3f5c379",
+      "differentByteCount": 0,
+      "firstDifferences": [],
+      "padding": [
+        {
+          "member": "odd.m",
+          "offset": 121,
+          "actual": "00"
+        }
+      ],
+      "members": [
+        {
+          "name": "seed.m",
+          "bytes": 64,
+          "sha256": "bb626e5577021df95ea17eb6339e75904855b80087e40660931c4a89b302f74a",
+          "symbol": ""
+        },
+        {
+          "name": "odd.m",
+          "bytes": 3,
+          "sha256": "ba7816bf8f01cfea414140de5dae2223b00361a396177a9cb410ff61f20015ad",
+          "symbol": ""
+        }
+      ],
+      "stdout": "d - even.m\n",
+      "stderr": ""
+    },
+    {
+      "name": "rewrite-final-padding",
+      "options": "d",
+      "status": "passed",
+      "bytes": 122,
+      "expectedBytes": 122,
+      "sha256": "07ebc668ea45ba9206b7f5c123c3a8f0d4500836765ec82d3a4141b3f3610e0c",
+      "normalizedSha256": "744af26657ce0a21132f4c4c5bbd4151a8cd41f2eef3458b68cbe8a0e3f5c379",
+      "expectedSha256": "744af26657ce0a21132f4c4c5bbd4151a8cd41f2eef3458b68cbe8a0e3f5c379",
+      "differentByteCount": 0,
+      "firstDifferences": [],
+      "padding": [
+        {
+          "member": "odd.m",
+          "offset": 121,
+          "actual": "00"
+        }
+      ],
+      "members": [
+        {
+          "name": "seed.m",
+          "bytes": 64,
+          "sha256": "bb626e5577021df95ea17eb6339e75904855b80087e40660931c4a89b302f74a",
+          "symbol": ""
+        },
+        {
+          "name": "odd.m",
+          "bytes": 3,
+          "sha256": "ba7816bf8f01cfea414140de5dae2223b00361a396177a9cb410ff61f20015ad",
+          "symbol": ""
+        }
+      ],
+      "stdout": "absent.m: not found\n",
+      "stderr": ""
+    },
+    {
+      "name": "rewrite-unpadded-legacy",
+      "options": "d",
+      "status": "passed",
+      "bytes": 122,
+      "expectedBytes": 122,
+      "sha256": "07ebc668ea45ba9206b7f5c123c3a8f0d4500836765ec82d3a4141b3f3610e0c",
+      "normalizedSha256": "744af26657ce0a21132f4c4c5bbd4151a8cd41f2eef3458b68cbe8a0e3f5c379",
+      "expectedSha256": "744af26657ce0a21132f4c4c5bbd4151a8cd41f2eef3458b68cbe8a0e3f5c379",
+      "differentByteCount": 0,
+      "firstDifferences": [],
+      "padding": [
+        {
+          "member": "odd.m",
+          "offset": 121,
+          "actual": "00"
+        }
+      ],
+      "members": [
+        {
+          "name": "seed.m",
+          "bytes": 64,
+          "sha256": "bb626e5577021df95ea17eb6339e75904855b80087e40660931c4a89b302f74a",
+          "symbol": ""
+        },
+        {
+          "name": "odd.m",
+          "bytes": 3,
+          "sha256": "ba7816bf8f01cfea414140de5dae2223b00361a396177a9cb410ff61f20015ad",
+          "symbol": ""
+        }
+      ],
+      "stdout": "absent.m: not found\n",
+      "stderr": ""
+    },
+    {
+      "name": "indexed-create",
+      "options": "qc",
+      "status": "passed",
+      "bytes": 350,
+      "expectedBytes": 350,
+      "sha256": "ef83b7829679f2d35276a468231ecfa8a208da67d8a6badd1038a375ad5a0247",
+      "normalizedSha256": "b51be8f5209036d9fa39ac781e4f5a42316b87e3114511924ede033aed9ac230",
+      "expectedSha256": "b51be8f5209036d9fa39ac781e4f5a42316b87e3114511924ede033aed9ac230",
+      "differentByteCount": 0,
+      "firstDifferences": [],
+      "padding": [
+        {
+          "member": "odd.m",
+          "offset": 259,
+          "actual": "00"
+        },
+        {
+          "member": "last.o",
+          "offset": 349,
+          "actual": "00"
+        }
+      ],
+      "members": [
+        {
+          "name": "seed.m",
+          "bytes": 64,
+          "sha256": "bb626e5577021df95ea17eb6339e75904855b80087e40660931c4a89b302f74a",
+          "symbol": ""
+        },
+        {
+          "name": "first.o",
+          "bytes": 44,
+          "sha256": "ccf3cd994e14559a4300621b8145ae2080904bb6ea061c06da18d8330465f591",
+          "symbol": "firstnative"
+        },
+        {
+          "name": "odd.m",
+          "bytes": 3,
+          "sha256": "ba7816bf8f01cfea414140de5dae2223b00361a396177a9cb410ff61f20015ad",
+          "symbol": ""
+        },
+        {
+          "name": "empty.m",
+          "bytes": 0,
+          "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+          "symbol": ""
+        },
+        {
+          "name": "last.o",
+          "bytes": 37,
+          "sha256": "34ea45e74e1efd4ff10f085d324e3c5f66c3a9c5ac8800d9ee7c83d57d3c0fbf",
+          "symbol": "last"
+        }
+      ],
+      "stdout": "",
+      "stderr": ""
+    },
+    {
+      "name": "indexed-member-list",
+      "options": "qcF",
+      "status": "passed",
+      "bytes": 350,
+      "expectedBytes": 350,
+      "sha256": "ef83b7829679f2d35276a468231ecfa8a208da67d8a6badd1038a375ad5a0247",
+      "normalizedSha256": "b51be8f5209036d9fa39ac781e4f5a42316b87e3114511924ede033aed9ac230",
+      "expectedSha256": "b51be8f5209036d9fa39ac781e4f5a42316b87e3114511924ede033aed9ac230",
+      "differentByteCount": 0,
+      "firstDifferences": [],
+      "padding": [
+        {
+          "member": "odd.m",
+          "offset": 259,
+          "actual": "00"
+        },
+        {
+          "member": "last.o",
+          "offset": 349,
+          "actual": "00"
+        }
+      ],
+      "members": [
+        {
+          "name": "seed.m",
+          "bytes": 64,
+          "sha256": "bb626e5577021df95ea17eb6339e75904855b80087e40660931c4a89b302f74a",
+          "symbol": ""
+        },
+        {
+          "name": "first.o",
+          "bytes": 44,
+          "sha256": "ccf3cd994e14559a4300621b8145ae2080904bb6ea061c06da18d8330465f591",
+          "symbol": "firstnative"
+        },
+        {
+          "name": "odd.m",
+          "bytes": 3,
+          "sha256": "ba7816bf8f01cfea414140de5dae2223b00361a396177a9cb410ff61f20015ad",
+          "symbol": ""
+        },
+        {
+          "name": "empty.m",
+          "bytes": 0,
+          "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+          "symbol": ""
+        },
+        {
+          "name": "last.o",
+          "bytes": 37,
+          "sha256": "34ea45e74e1efd4ff10f085d324e3c5f66c3a9c5ac8800d9ee7c83d57d3c0fbf",
+          "symbol": "last"
+        }
+      ],
+      "stdout": "",
+      "stderr": ""
+    },
+    {
+      "name": "indexed-append",
+      "options": "qc",
+      "status": "passed",
+      "bytes": 350,
+      "expectedBytes": 350,
+      "sha256": "b5bd90ab32e2ef8763ae2d1bf56cc54f388ca218385ca2ce419a6ffdcf2eb4f1",
+      "normalizedSha256": "b51be8f5209036d9fa39ac781e4f5a42316b87e3114511924ede033aed9ac230",
+      "expectedSha256": "b51be8f5209036d9fa39ac781e4f5a42316b87e3114511924ede033aed9ac230",
+      "differentByteCount": 0,
+      "firstDifferences": [],
+      "padding": [
+        {
+          "member": "odd.m",
+          "offset": 259,
+          "actual": "00"
+        },
+        {
+          "member": "last.o",
+          "offset": 349,
+          "actual": "00"
+        }
+      ],
+      "members": [
+        {
+          "name": "seed.m",
+          "bytes": 64,
+          "sha256": "bb626e5577021df95ea17eb6339e75904855b80087e40660931c4a89b302f74a",
+          "symbol": ""
+        },
+        {
+          "name": "first.o",
+          "bytes": 44,
+          "sha256": "ccf3cd994e14559a4300621b8145ae2080904bb6ea061c06da18d8330465f591",
+          "symbol": "firstnative"
+        },
+        {
+          "name": "odd.m",
+          "bytes": 3,
+          "sha256": "ba7816bf8f01cfea414140de5dae2223b00361a396177a9cb410ff61f20015ad",
+          "symbol": ""
+        },
+        {
+          "name": "empty.m",
+          "bytes": 0,
+          "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+          "symbol": ""
+        },
+        {
+          "name": "last.o",
+          "bytes": 37,
+          "sha256": "34ea45e74e1efd4ff10f085d324e3c5f66c3a9c5ac8800d9ee7c83d57d3c0fbf",
+          "symbol": "last"
+        }
+      ],
+      "stdout": "",
+      "stderr": ""
+    },
+    {
+      "name": "indexed-replace",
+      "options": "rc",
+      "status": "passed",
+      "bytes": 360,
+      "expectedBytes": 360,
+      "sha256": "a78580f1e4fe687df920d45a70bcbe02797f2005d7ff23a8873e700de355b470",
+      "normalizedSha256": "8b315bfc6b47d9543ec079bccd3549e63ddc1e261fac940bc492eebef52706e4",
+      "expectedSha256": "8b315bfc6b47d9543ec079bccd3549e63ddc1e261fac940bc492eebef52706e4",
+      "differentByteCount": 0,
+      "firstDifferences": [],
+      "padding": [
+        {
+          "member": "first.o",
+          "offset": 239,
+          "actual": "00"
+        },
+        {
+          "member": "odd.m",
+          "offset": 269,
+          "actual": "00"
+        },
+        {
+          "member": "last.o",
+          "offset": 359,
+          "actual": "00"
+        }
+      ],
+      "members": [
+        {
+          "name": "seed.m",
+          "bytes": 64,
+          "sha256": "bb626e5577021df95ea17eb6339e75904855b80087e40660931c4a89b302f74a",
+          "symbol": ""
+        },
+        {
+          "name": "first.o",
+          "bytes": 49,
+          "sha256": "6a430429177a704c9eaf7d5223ee1b77b8d34874419e5460a7cabd000f559d21",
+          "symbol": "replacement-long"
+        },
+        {
+          "name": "odd.m",
+          "bytes": 3,
+          "sha256": "ba7816bf8f01cfea414140de5dae2223b00361a396177a9cb410ff61f20015ad",
+          "symbol": ""
+        },
+        {
+          "name": "empty.m",
+          "bytes": 0,
+          "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+          "symbol": ""
+        },
+        {
+          "name": "last.o",
+          "bytes": 37,
+          "sha256": "34ea45e74e1efd4ff10f085d324e3c5f66c3a9c5ac8800d9ee7c83d57d3c0fbf",
+          "symbol": "last"
+        }
+      ],
+      "stdout": "",
+      "stderr": ""
+    },
+    {
+      "name": "indexed-delete",
+      "options": "d",
+      "status": "passed",
+      "bytes": 260,
+      "expectedBytes": 260,
+      "sha256": "952e0ddf237a698b0ee0e954b4c90628cc7e39597a0eac2b510cae9666d3e2a6",
+      "normalizedSha256": "2c2dc39fae1458775778c2498997b656d99e6a4a507e4ad1d7be3214d1f471cc",
+      "expectedSha256": "2c2dc39fae1458775778c2498997b656d99e6a4a507e4ad1d7be3214d1f471cc",
+      "differentByteCount": 0,
+      "firstDifferences": [],
+      "padding": [
+        {
+          "member": "odd.m",
+          "offset": 169,
+          "actual": "00"
+        },
+        {
+          "member": "last.o",
+          "offset": 259,
+          "actual": "00"
+        }
+      ],
+      "members": [
+        {
+          "name": "seed.m",
+          "bytes": 64,
+          "sha256": "bb626e5577021df95ea17eb6339e75904855b80087e40660931c4a89b302f74a",
+          "symbol": ""
+        },
+        {
+          "name": "odd.m",
+          "bytes": 3,
+          "sha256": "ba7816bf8f01cfea414140de5dae2223b00361a396177a9cb410ff61f20015ad",
+          "symbol": ""
+        },
+        {
+          "name": "empty.m",
+          "bytes": 0,
+          "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+          "symbol": ""
+        },
+        {
+          "name": "last.o",
+          "bytes": 37,
+          "sha256": "34ea45e74e1efd4ff10f085d324e3c5f66c3a9c5ac8800d9ee7c83d57d3c0fbf",
+          "symbol": "last"
+        }
+      ],
+      "stdout": "d - first.o\n",
+      "stderr": ""
+    },
+    {
+      "name": "extract-without-padding",
+      "status": "passed"
+    },
+    {
+      "name": "print-without-padding",
+      "status": "passed"
+    }
+  ],
+  "commands": [
+    {
+      "command": [
+        "/Users/runner/work/ack/ack/.obj/staging/bin/aal",
+        "qc",
+        "/var/folders/20/jp1_0n3n7kndh6rnbqb5344m0000gn/T/aal-padding-2qynn364/create-short/library.a",
+        "seed.m",
+        "empty.m",
+        "odd.m",
+        "one.m",
+        "even.m"
+      ],
+      "cwd": "/var/folders/20/jp1_0n3n7kndh6rnbqb5344m0000gn/T/aal-padding-2qynn364/create-short",
+      "exitCode": 0,
+      "timedOut": false,
+      "status": "passed",
+      "stdout": {
+        "path": "create-short-qc.stdout",
+        "bytes": 0,
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      "stderr": {
+        "path": "create-short-qc.stderr",
+        "bytes": 0,
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      "archive": {
+        "path": "create-short-qc.archive.a",
+        "bytes": 204,
+        "sha256": "aa51225d72bd6fbff088ae2871930aa0110d3a1d82601d6390f71669afb2b072"
+      }
+    },
+    {
+      "command": [
+        "/Users/runner/work/ack/ack/.obj/staging/bin/aal",
+        "qcF",
+        "/var/folders/20/jp1_0n3n7kndh6rnbqb5344m0000gn/T/aal-padding-2qynn364/create-member-list/library.a",
+        "members.txt"
+      ],
+      "cwd": "/var/folders/20/jp1_0n3n7kndh6rnbqb5344m0000gn/T/aal-padding-2qynn364/create-member-list",
+      "exitCode": 0,
+      "timedOut": false,
+      "status": "passed",
+      "stdout": {
+        "path": "create-member-list-qcF.stdout",
+        "bytes": 0,
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      "stderr": {
+        "path": "create-member-list-qcF.stderr",
+        "bytes": 0,
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      "archive": {
+        "path": "create-member-list-qcF.archive.a",
+        "bytes": 204,
+        "sha256": "aa51225d72bd6fbff088ae2871930aa0110d3a1d82601d6390f71669afb2b072"
+      }
+    },
+    {
+      "command": [
+        "/Users/runner/work/ack/ack/.obj/staging/bin/aal",
+        "qc",
+        "/var/folders/20/jp1_0n3n7kndh6rnbqb5344m0000gn/T/aal-padding-2qynn364/create-other-history/library.a",
+        "seed.m",
+        "odd.m"
+      ],
+      "cwd": "/var/folders/20/jp1_0n3n7kndh6rnbqb5344m0000gn/T/aal-padding-2qynn364/create-other-history",
+      "exitCode": 0,
+      "timedOut": false,
+      "status": "passed",
+      "stdout": {
+        "path": "create-other-history-qc.stdout",
+        "bytes": 0,
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      "stderr": {
+        "path": "create-other-history-qc.stderr",
+        "bytes": 0,
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      "archive": {
+        "path": "create-other-history-qc.archive.a",
+        "bytes": 122,
+        "sha256": "9515409c55474e21d8169a47978c74ddd7e780fda94140caa1b4ed49362858e9"
+      }
+    },
+    {
+      "command": [
+        "/Users/runner/work/ack/ack/.obj/staging/bin/aal",
+        "qc",
+        "/var/folders/20/jp1_0n3n7kndh6rnbqb5344m0000gn/T/aal-padding-2qynn364/create-empty/library.a",
+        "empty.m"
+      ],
+      "cwd": "/var/folders/20/jp1_0n3n7kndh6rnbqb5344m0000gn/T/aal-padding-2qynn364/create-empty",
+      "exitCode": 0,
+      "timedOut": false,
+      "status": "passed",
+      "stdout": {
+        "path": "create-empty-qc.stdout",
+        "bytes": 0,
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      "stderr": {
+        "path": "create-empty-qc.stderr",
+        "bytes": 0,
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      "archive": {
+        "path": "create-empty-qc.archive.a",
+        "bytes": 28,
+        "sha256": "b2344937717208fae6af7c8dcab47bb97de72c22cb65e02bd5d7d41e75fbc66b"
+      }
+    },
+    {
+      "command": [
+        "/Users/runner/work/ack/ack/.obj/staging/bin/aal",
+        "qc",
+        "/var/folders/20/jp1_0n3n7kndh6rnbqb5344m0000gn/T/aal-padding-2qynn364/create-large-odd-alone/library.a",
+        "large.m"
+      ],
+      "cwd": "/var/folders/20/jp1_0n3n7kndh6rnbqb5344m0000gn/T/aal-padding-2qynn364/create-large-odd-alone",
+      "exitCode": 0,
+      "timedOut": false,
+      "status": "passed",
+      "stdout": {
+        "path": "create-large-odd-alone-qc.stdout",
+        "bytes": 0,
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      "stderr": {
+        "path": "create-large-odd-alone-qc.stderr",
+        "bytes": 0,
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      "archive": {
+        "path": "create-large-odd-alone-qc.archive.a",
+        "bytes": 10270,
+        "sha256": "11583bf8079bc1ec1f7da7f6eeea2328a5c55c4b50e55cb45a6cee7b5a7ae1fa"
+      }
+    },
+    {
+      "command": [
+        "/Users/runner/work/ack/ack/.obj/staging/bin/aal",
+        "qc",
+        "/var/folders/20/jp1_0n3n7kndh6rnbqb5344m0000gn/T/aal-padding-2qynn364/create-boundaries/library.a",
+        "n10240.m",
+        "n10239.m",
+        "even-block.m",
+        "n10241.m",
+        "n20481.m",
+        "n65537.m"
+      ],
+      "cwd": "/var/folders/20/jp1_0n3n7kndh6rnbqb5344m0000gn/T/aal-padding-2qynn364/create-boundaries",
+      "exitCode": 0,
+      "timedOut": false,
+      "status": "passed",
+      "stdout": {
+        "path": "create-boundaries-qc.stdout",
+        "bytes": 0,
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      "stderr": {
+        "path": "create-boundaries-qc.stderr",
+        "bytes": 0,
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      "archive": {
+        "path": "create-boundaries-qc.archive.a",
+        "bytes": 127140,
+        "sha256": "f126b2f050f9e91833260602e2a65588b16110e1af56b8286d128784f59d10a3"
+      }
+    },
+    {
+      "command": [
+        "/Users/runner/work/ack/ack/.obj/staging/bin/aal",
+        "qc",
+        "/var/folders/20/jp1_0n3n7kndh6rnbqb5344m0000gn/T/aal-padding-2qynn364/append-legacy/library.a",
+        "even.m"
+      ],
+      "cwd": "/var/folders/20/jp1_0n3n7kndh6rnbqb5344m0000gn/T/aal-padding-2qynn364/append-legacy",
+      "exitCode": 0,
+      "timedOut": false,
+      "status": "passed",
+      "stdout": {
+        "path": "append-legacy-qc.stdout",
+        "bytes": 0,
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      "stderr": {
+        "path": "append-legacy-qc.stderr",
+        "bytes": 0,
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      "archive": {
+        "path": "append-legacy-qc.archive.a",
+        "bytes": 150,
+        "sha256": "a67baa5f9a4fe364c3a10a54c108d9e2c30400d3b7060f9a5b7c72fc0ba82864"
+      }
+    },
+    {
+      "command": [
+        "/Users/runner/work/ack/ack/.obj/staging/bin/aal",
+        "rc",
+        "/var/folders/20/jp1_0n3n7kndh6rnbqb5344m0000gn/T/aal-padding-2qynn364/replace-and-copy/library.a",
+        "one.m"
+      ],
+      "cwd": "/var/folders/20/jp1_0n3n7kndh6rnbqb5344m0000gn/T/aal-padding-2qynn364/replace-and-copy",
+      "exitCode": 0,
+      "timedOut": false,
+      "status": "passed",
+      "stdout": {
+        "path": "replace-and-copy-rc.stdout",
+        "bytes": 0,
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      "stderr": {
+        "path": "replace-and-copy-rc.stderr",
+        "bytes": 0,
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      "archive": {
+        "path": "replace-and-copy-rc.archive.a",
+        "bytes": 60,
+        "sha256": "e99c03a4b68d9e3bf3683240adcd251f1bd12d28fa9385ec551c35fe94c9ba05"
+      }
+    },
+    {
+      "command": [
+        "/Users/runner/work/ack/ack/.obj/staging/bin/aal",
+        "d",
+        "/var/folders/20/jp1_0n3n7kndh6rnbqb5344m0000gn/T/aal-padding-2qynn364/delete-to-odd-final/library.a",
+        "even.m"
+      ],
+      "cwd": "/var/folders/20/jp1_0n3n7kndh6rnbqb5344m0000gn/T/aal-padding-2qynn364/delete-to-odd-final",
+      "exitCode": 0,
+      "timedOut": false,
+      "status": "passed",
+      "stdout": {
+        "path": "delete-to-odd-final-d.stdout",
+        "bytes": 11,
+        "sha256": "4bcbaa2bed50aa355261651c8cb38f62e06e04d5d2a4e6c029cc3e7bac5bbc0d"
+      },
+      "stderr": {
+        "path": "delete-to-odd-final-d.stderr",
+        "bytes": 0,
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      "archive": {
+        "path": "delete-to-odd-final-d.archive.a",
+        "bytes": 122,
+        "sha256": "07ebc668ea45ba9206b7f5c123c3a8f0d4500836765ec82d3a4141b3f3610e0c"
+      }
+    },
+    {
+      "command": [
+        "/Users/runner/work/ack/ack/.obj/staging/bin/aal",
+        "d",
+        "/var/folders/20/jp1_0n3n7kndh6rnbqb5344m0000gn/T/aal-padding-2qynn364/rewrite-final-padding/library.a",
+        "absent.m"
+      ],
+      "cwd": "/var/folders/20/jp1_0n3n7kndh6rnbqb5344m0000gn/T/aal-padding-2qynn364/rewrite-final-padding",
+      "exitCode": 0,
+      "timedOut": false,
+      "status": "passed",
+      "stdout": {
+        "path": "rewrite-final-padding-d.stdout",
+        "bytes": 20,
+        "sha256": "91bdf9bd2696c6a4edc32fc1317752941eeffd55f99ca2a7438ed1be3612aef6"
+      },
+      "stderr": {
+        "path": "rewrite-final-padding-d.stderr",
+        "bytes": 0,
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      "archive": {
+        "path": "rewrite-final-padding-d.archive.a",
+        "bytes": 122,
+        "sha256": "07ebc668ea45ba9206b7f5c123c3a8f0d4500836765ec82d3a4141b3f3610e0c"
+      }
+    },
+    {
+      "command": [
+        "/Users/runner/work/ack/ack/.obj/staging/bin/aal",
+        "d",
+        "/var/folders/20/jp1_0n3n7kndh6rnbqb5344m0000gn/T/aal-padding-2qynn364/rewrite-unpadded-legacy/library.a",
+        "absent.m"
+      ],
+      "cwd": "/var/folders/20/jp1_0n3n7kndh6rnbqb5344m0000gn/T/aal-padding-2qynn364/rewrite-unpadded-legacy",
+      "exitCode": 0,
+      "timedOut": false,
+      "status": "passed",
+      "stdout": {
+        "path": "rewrite-unpadded-legacy-d.stdout",
+        "bytes": 20,
+        "sha256": "91bdf9bd2696c6a4edc32fc1317752941eeffd55f99ca2a7438ed1be3612aef6"
+      },
+      "stderr": {
+        "path": "rewrite-unpadded-legacy-d.stderr",
+        "bytes": 0,
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      "archive": {
+        "path": "rewrite-unpadded-legacy-d.archive.a",
+        "bytes": 122,
+        "sha256": "07ebc668ea45ba9206b7f5c123c3a8f0d4500836765ec82d3a4141b3f3610e0c"
+      }
+    },
+    {
+      "command": [
+        "/Users/runner/work/ack/ack/.obj/staging/bin/aal",
+        "qc",
+        "/var/folders/20/jp1_0n3n7kndh6rnbqb5344m0000gn/T/aal-padding-2qynn364/indexed-create/library.a",
+        "seed.m",
+        "first.o",
+        "odd.m",
+        "empty.m",
+        "last.o"
+      ],
+      "cwd": "/var/folders/20/jp1_0n3n7kndh6rnbqb5344m0000gn/T/aal-padding-2qynn364/indexed-create",
+      "exitCode": 0,
+      "timedOut": false,
+      "status": "passed",
+      "stdout": {
+        "path": "indexed-create-qc.stdout",
+        "bytes": 0,
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      "stderr": {
+        "path": "indexed-create-qc.stderr",
+        "bytes": 0,
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      "archive": {
+        "path": "indexed-create-qc.archive.a",
+        "bytes": 350,
+        "sha256": "ef83b7829679f2d35276a468231ecfa8a208da67d8a6badd1038a375ad5a0247"
+      }
+    },
+    {
+      "command": [
+        "/Users/runner/work/ack/ack/.obj/staging/bin/aal",
+        "qcF",
+        "/var/folders/20/jp1_0n3n7kndh6rnbqb5344m0000gn/T/aal-padding-2qynn364/indexed-member-list/library.a",
+        "members.txt"
+      ],
+      "cwd": "/var/folders/20/jp1_0n3n7kndh6rnbqb5344m0000gn/T/aal-padding-2qynn364/indexed-member-list",
+      "exitCode": 0,
+      "timedOut": false,
+      "status": "passed",
+      "stdout": {
+        "path": "indexed-member-list-qcF.stdout",
+        "bytes": 0,
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      "stderr": {
+        "path": "indexed-member-list-qcF.stderr",
+        "bytes": 0,
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      "archive": {
+        "path": "indexed-member-list-qcF.archive.a",
+        "bytes": 350,
+        "sha256": "ef83b7829679f2d35276a468231ecfa8a208da67d8a6badd1038a375ad5a0247"
+      }
+    },
+    {
+      "command": [
+        "/Users/runner/work/ack/ack/.obj/staging/bin/aal",
+        "qc",
+        "/var/folders/20/jp1_0n3n7kndh6rnbqb5344m0000gn/T/aal-padding-2qynn364/indexed-append/library.a",
+        "last.o"
+      ],
+      "cwd": "/var/folders/20/jp1_0n3n7kndh6rnbqb5344m0000gn/T/aal-padding-2qynn364/indexed-append",
+      "exitCode": 0,
+      "timedOut": false,
+      "status": "passed",
+      "stdout": {
+        "path": "indexed-append-qc.stdout",
+        "bytes": 0,
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      "stderr": {
+        "path": "indexed-append-qc.stderr",
+        "bytes": 0,
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      "archive": {
+        "path": "indexed-append-qc.archive.a",
+        "bytes": 350,
+        "sha256": "b5bd90ab32e2ef8763ae2d1bf56cc54f388ca218385ca2ce419a6ffdcf2eb4f1"
+      }
+    },
+    {
+      "command": [
+        "/Users/runner/work/ack/ack/.obj/staging/bin/aal",
+        "rc",
+        "/var/folders/20/jp1_0n3n7kndh6rnbqb5344m0000gn/T/aal-padding-2qynn364/indexed-replace/library.a",
+        "first.o"
+      ],
+      "cwd": "/var/folders/20/jp1_0n3n7kndh6rnbqb5344m0000gn/T/aal-padding-2qynn364/indexed-replace",
+      "exitCode": 0,
+      "timedOut": false,
+      "status": "passed",
+      "stdout": {
+        "path": "indexed-replace-rc.stdout",
+        "bytes": 0,
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      "stderr": {
+        "path": "indexed-replace-rc.stderr",
+        "bytes": 0,
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      "archive": {
+        "path": "indexed-replace-rc.archive.a",
+        "bytes": 360,
+        "sha256": "a78580f1e4fe687df920d45a70bcbe02797f2005d7ff23a8873e700de355b470"
+      }
+    },
+    {
+      "command": [
+        "/Users/runner/work/ack/ack/.obj/staging/bin/aal",
+        "d",
+        "/var/folders/20/jp1_0n3n7kndh6rnbqb5344m0000gn/T/aal-padding-2qynn364/indexed-delete/library.a",
+        "first.o"
+      ],
+      "cwd": "/var/folders/20/jp1_0n3n7kndh6rnbqb5344m0000gn/T/aal-padding-2qynn364/indexed-delete",
+      "exitCode": 0,
+      "timedOut": false,
+      "status": "passed",
+      "stdout": {
+        "path": "indexed-delete-d.stdout",
+        "bytes": 12,
+        "sha256": "bce9bc263dc308ff02ee9dd5fa82f07fd96209fcbc489c2e03f8c397f92f540b"
+      },
+      "stderr": {
+        "path": "indexed-delete-d.stderr",
+        "bytes": 0,
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      "archive": {
+        "path": "indexed-delete-d.archive.a",
+        "bytes": 260,
+        "sha256": "952e0ddf237a698b0ee0e954b4c90628cc7e39597a0eac2b510cae9666d3e2a6"
+      }
+    },
+    {
+      "command": [
+        "/Users/runner/work/ack/ack/.obj/staging/bin/aal",
+        "x",
+        "/var/folders/20/jp1_0n3n7kndh6rnbqb5344m0000gn/T/aal-padding-2qynn364/read-legacy/legacy.a"
+      ],
+      "cwd": "/var/folders/20/jp1_0n3n7kndh6rnbqb5344m0000gn/T/aal-padding-2qynn364/read-legacy",
+      "exitCode": 0,
+      "timedOut": false,
+      "status": "passed",
+      "stdout": {
+        "path": "read-legacy-x.stdout",
+        "bytes": 0,
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      "stderr": {
+        "path": "read-legacy-x.stderr",
+        "bytes": 0,
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      "archive": {
+        "path": "read-legacy-x.archive.a",
+        "bytes": 350,
+        "sha256": "70934c28208a7048c62d0d43c69ae580168f5bd4caee43778765bbbe2cd37572"
+      }
+    },
+    {
+      "command": [
+        "/Users/runner/work/ack/ack/.obj/staging/bin/aal",
+        "p",
+        "/var/folders/20/jp1_0n3n7kndh6rnbqb5344m0000gn/T/aal-padding-2qynn364/read-legacy/legacy.a",
+        "last.o"
+      ],
+      "cwd": "/var/folders/20/jp1_0n3n7kndh6rnbqb5344m0000gn/T/aal-padding-2qynn364/read-legacy",
+      "exitCode": 0,
+      "timedOut": false,
+      "status": "passed",
+      "stdout": {
+        "path": "read-legacy-p.stdout",
+        "bytes": 37,
+        "sha256": "34ea45e74e1efd4ff10f085d324e3c5f66c3a9c5ac8800d9ee7c83d57d3c0fbf"
+      },
+      "stderr": {
+        "path": "read-legacy-p.stderr",
+        "bytes": 0,
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      "archive": {
+        "path": "read-legacy-p.archive.a",
+        "bytes": 350,
+        "sha256": "70934c28208a7048c62d0d43c69ae580168f5bd4caee43778765bbbe2cd37572"
+      }
+    }
+  ],
+  "passed": 18,
+  "failed": 0
+}

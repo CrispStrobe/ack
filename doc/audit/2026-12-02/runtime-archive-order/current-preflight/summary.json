@@ -1,0 +1,89 @@
+{
+  "schemaVersion": 1,
+  "source": {
+    "revision": "4824d11ee55cde078fabeabac2f33cccf014ff18",
+    "tree": "31c00ba989fa2047a400f3ed568d51a9216e86bf",
+    "dirty": false
+  },
+  "commands": [
+    {
+      "command": [
+        "python3",
+        "tests/wasm/runtime-archive-order.py"
+      ],
+      "exitCode": 0,
+      "seconds": 0.143,
+      "log": "01-runtime-archive-order.log",
+      "sha256": "4273892f309437f5927c45d5a87b4998906393ddf0c9b2b454bf0a3a91cec8e8",
+      "bytes": 84
+    },
+    {
+      "command": [
+        "python3",
+        "tests/wasm/build.py"
+      ],
+      "exitCode": 0,
+      "seconds": 0.173,
+      "log": "02-build.log",
+      "sha256": "6410e11101b28d9d22d5d0613af10c1b6214376878364ab45e3e41009f7a2115",
+      "bytes": 130
+    },
+    {
+      "command": [
+        "python3",
+        "tests/wasm/em-library-rebuild.py"
+      ],
+      "exitCode": 0,
+      "seconds": 4.298,
+      "log": "03-em-library-rebuild.log",
+      "sha256": "9e95f8f1f59056dbabc0b1e260cb17522e3cdc6620aaf31612e8132ea2c3eafb",
+      "bytes": 3315
+    },
+    {
+      "command": [
+        "python3",
+        "tests/wasm/i51-output.py"
+      ],
+      "exitCode": 0,
+      "seconds": 0.074,
+      "log": "04-i51-output.log",
+      "sha256": "6273232de4d3ef7acd4ecafa5c86beeeb974f56586b21089a2990b3f72facbe6",
+      "bytes": 103
+    },
+    {
+      "command": [
+        "node",
+        "tests/wasm/targets.mjs"
+      ],
+      "exitCode": 0,
+      "seconds": 0.814,
+      "log": "05-targets.log",
+      "sha256": "19022e8e97bda9bcca3b6f371f5b6513a72a40313a3ec586ba482edfd29e3b1f",
+      "bytes": 36
+    },
+    {
+      "command": [
+        "node",
+        "tests/wasm/requests.mjs"
+      ],
+      "exitCode": 0,
+      "seconds": 0.092,
+      "log": "06-requests.log",
+      "sha256": "d1fe43d3cb719a33cbfe897f10bfb4a5a9e1bc06174c7511b803b0c643428e89",
+      "bytes": 40
+    },
+    {
+      "command": [
+        "node",
+        "tests/wasm/offline-contract.mjs"
+      ],
+      "exitCode": 0,
+      "seconds": 0.2,
+      "log": "07-offline-contract.log",
+      "sha256": "77462877d1fc5fe6a13c9ac611fefcc01103c3158262ccc936983dcb677f4e41",
+      "bytes": 52
+    }
+  ],
+  "scope": "Local source-order, builder, process/rebuild, assembly-output and public API contracts. No native compiler rebuild or browser qualification.",
+  "status": "passed"
+}

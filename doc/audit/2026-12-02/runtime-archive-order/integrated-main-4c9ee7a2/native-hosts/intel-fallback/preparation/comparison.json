@@ -1,0 +1,425 @@
+{
+  "state": "prepared only; not published or triggered",
+  "repository": "CrispStrobe/ack",
+  "branch": "ci/macos-intel-4c9ee7a2-20261202",
+  "parent_commit": "4c9ee7a2d19df66f12568a034bdc3f3c14e91806",
+  "parent_tree": "e27db8a8af3c55047fb039f924e5cc19737e8903",
+  "expected_prepared_tree": "afaec9933a4232f516fcd7e1b1d600913d4cf152",
+  "compiled_source_commit": "4c9ee7a2d19df66f12568a034bdc3f3c14e91806",
+  "compiled_source_tree": "e27db8a8af3c55047fb039f924e5cc19737e8903",
+  "workflow_name": "ACK Intel macOS qualification (4c9ee7a2)",
+  "runner": "macos-15-intel",
+  "scope": "Intel macOS only",
+  "source_leaf_count": 9148,
+  "changed_paths": [
+    {
+      "path": ".github/workflows/brickwright-smoke.yml",
+      "mode": "100644",
+      "type": "blob",
+      "original_blob": "4fd35a2282ae5f42c6a502d66c47739a15cf940c",
+      "prepared_blob": "1e5d8bdd13843c32c921b9c428d6de4b90b1fae4",
+      "bytes": 2290,
+      "sha256": "64b0ba3e94cf5fc45af8a503fef9c5f6031a997136672368eac9fc3616a78f29",
+      "automatic_trigger": {
+        "workflow_dispatch": ""
+      }
+    },
+    {
+      "path": ".github/workflows/brickwright-wasm-release.yml",
+      "mode": "100644",
+      "type": "blob",
+      "original_blob": "404e8c26b8a427b7d440ed09310606890a58880b",
+      "prepared_blob": "59f92de1df42fbe651486b17688dbc42dac9dedf",
+      "bytes": 5054,
+      "sha256": "996de9fb8c25d47b43a0611266b64cf787b8578f722c2e9f2a3a9994ab3c2c68",
+      "automatic_trigger": {
+        "workflow_dispatch": ""
+      }
+    },
+    {
+      "path": ".github/workflows/ccpp.yml",
+      "mode": "100644",
+      "type": "blob",
+      "original_blob": "cf5612995a54cee969c162e7ffa0eb5b66daf1ed",
+      "prepared_blob": "e4ffa168fd35b6ec224414852fd2c18f4a1e926f",
+      "bytes": 7508,
+      "sha256": "05b96f6d061836b8d4e419255e0187b9351481bb35d35db811365bc11d2ecd0c",
+      "automatic_trigger": {
+        "push": {
+          "branches": [
+            "ci/macos-intel-4c9ee7a2-20261202"
+          ]
+        }
+      }
+    },
+    {
+      "path": ".github/workflows/cuf64-runtime.yml",
+      "mode": "100644",
+      "type": "blob",
+      "original_blob": "22b7b9e6086e9f5e39fb40bcea344b32bcbd4ab0",
+      "prepared_blob": "361dfe43df335126eecf1d63f027e4f8cb7701ad",
+      "bytes": 3353,
+      "sha256": "6f61854aef242a959ac395418ec410d4fbe68e5e95f4b66b4a133ff3f9593022",
+      "automatic_trigger": {
+        "workflow_dispatch": ""
+      }
+    },
+    {
+      "path": ".github/workflows/release.yml",
+      "mode": "100644",
+      "type": "blob",
+      "original_blob": "73a786973f0f33e022e4855a41e4d25262662eaa",
+      "prepared_blob": "a90dd0f806d86e97dd932b00694faa8c4b656635",
+      "bytes": 8903,
+      "sha256": "f18d0778129bcc36a8d039e2f7c22a557c0b6e13c5f8c77c5e49835567728ce3",
+      "automatic_trigger": {
+        "workflow_dispatch": ""
+      }
+    },
+    {
+      "path": ".github/workflows/wasm.yml",
+      "mode": "100644",
+      "type": "blob",
+      "original_blob": "c4ac5ed8c1a95f91fb638814d416cf2848103182",
+      "prepared_blob": "2e4f9eee9bf5701de94907a430c20223ec1dbf46",
+      "bytes": 26808,
+      "sha256": "82c375edd1024f0491aabede72009601c0de66856875b4e8f244b3a137c0016d",
+      "automatic_trigger": {
+        "workflow_dispatch": ""
+      }
+    }
+  ],
+  "original_mac_step_count": 8,
+  "prepared_mac_step_count": 10,
+  "original_command_blocks_preserved": [
+    "brew install python lua@5.4 coreutils make libconfig pkg-config",
+    "python3 -m pip install --target .obj/python-deps libconf==2.0.1",
+    "python3 scripts/test-mips-table-reproducibility.py",
+    "gmake\npython3 tests/archiver/member-list.py\npython3 scripts/test-c-source-metadata.py --staging .obj/staging --output .obj/em-library-reproducibility/source\npython3 tests/archiver/padding.py --aal .obj/staging/bin/aal --output .obj/em-library-reproducibility/padding\npython3 scripts/test-a68-library-metadata.py --staging .obj/staging --output .obj/em-library-reproducibility/a68-source\npython3 scripts/test-em-opt-binary.py --staging .obj/staging\npython3 scripts/test-native-numerics.py --require-long-bits=64 --arithmetic-only\npython3 scripts/test-decimal-conversion.py --require-long-bits=64\npython3 scripts/test-ieee-emission.py --require-long-bits=64\npython3 scripts/test-em-float-transport.py\npython3 scripts/test-assembler-floats.py\npython3 scripts/test-m2-specials.py --platform linux386\npython3 scripts/test-m2-specials.py --platform linux68k\npython3 tests/inttypes/check-native.py --require-long-bits=64\npython3 tests/inttypes/check-printf-native.py --require-long-bits=64\npython3 scripts/test-host-subprocess.py\npython3 scripts/test-host-tempfiles.py --ack .obj/staging/bin/ack\n"
+  ],
+  "original_action_pins_preserved": [
+    "actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1",
+    "actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9",
+    "actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9",
+    "actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9"
+  ],
+  "original_step_delta": "only checkout.with.ref added; all 8 original steps otherwise equal and in order",
+  "new_steps": [
+    "Verify and record clean pinned source and Intel macOS host",
+    "Preserve pinned source and Intel host receipt"
+  ],
+  "default_branch_event_review": {
+    "actual_default_branch": "main",
+    "head_commit": "4c9ee7a2d19df66f12568a034bdc3f3c14e91806",
+    "metadata_authority": "Parent independently confirmed fresh repository metadata and refs before preparation",
+    "workflow_inventory": [
+      {
+        "path": ".github/workflows/brickwright-smoke.yml",
+        "name": "Brickwright DOS and CP/M compile matrix",
+        "on": {
+          "workflow_dispatch": "",
+          "push": {
+            "paths": [
+              "scripts/*brickwright*",
+              "examples/brickwright/**",
+              ".github/workflows/brickwright-smoke.yml",
+              "plat/**",
+              "lang/**",
+              "mach/**",
+              "util/**",
+              "modules/**",
+              "h/**",
+              "etc/**",
+              "config.py",
+              "tests/**",
+              "build/**",
+              "build.py",
+              "Makefile"
+            ]
+          },
+          "pull_request": {
+            "paths": [
+              "scripts/*brickwright*",
+              "examples/brickwright/**",
+              ".github/workflows/brickwright-smoke.yml",
+              "plat/**",
+              "lang/**",
+              "mach/**",
+              "util/**",
+              "modules/**",
+              "h/**",
+              "etc/**",
+              "config.py",
+              "tests/**",
+              "build/**",
+              "build.py",
+              "Makefile"
+            ]
+          }
+        }
+      },
+      {
+        "path": ".github/workflows/brickwright-wasm-release.yml",
+        "name": "Brickwright ACK Wasm package",
+        "on": {
+          "push": {
+            "branches": [
+              "main"
+            ],
+            "paths": [
+              ".github/workflows/brickwright-wasm-release.yml",
+              "tests/wasm/brickwright-package.mjs",
+              "tests/wasm/runtime-archive-order.py",
+              "build/archive.py",
+              "plat/*/libsys/build.py",
+              "mach/*/libem/build.py",
+              "scripts/stc12-run/**"
+            ],
+            "tags": [
+              "brickwright-wasm-*"
+            ]
+          },
+          "workflow_dispatch": ""
+        }
+      },
+      {
+        "path": ".github/workflows/ccpp.yml",
+        "name": "C/C++ CI",
+        "on": {
+          "push": "",
+          "pull_request": {
+            "types": [
+              "opened",
+              "synchronize",
+              "reopened",
+              "ready_for_review",
+              "labeled"
+            ]
+          },
+          "workflow_dispatch": ""
+        }
+      },
+      {
+        "path": ".github/workflows/cuf64-runtime.yml",
+        "name": "cuf64 runtime",
+        "on": {
+          "push": "",
+          "pull_request": "",
+          "workflow_dispatch": ""
+        }
+      },
+      {
+        "path": ".github/workflows/release.yml",
+        "name": "Compiler packages and versioned releases",
+        "on": {
+          "push": {
+            "branches": [
+              "main",
+              "default"
+            ],
+            "tags": [
+              "v*"
+            ]
+          },
+          "workflow_dispatch": ""
+        }
+      },
+      {
+        "path": ".github/workflows/wasm.yml",
+        "name": "Wasm hosted compiler",
+        "on": {
+          "workflow_dispatch": "",
+          "push": {
+            "paths": [
+              "wasm/**",
+              "scripts/*wasm*",
+              "scripts/test-pascal-file-layout.py",
+              "scripts/test-vc4-runtime.py",
+              "scripts/test-i80-ranges.py",
+              "scripts/test-m2-io-widths.py",
+              "scripts/test-runtime-diagnostics.py",
+              "scripts/test-exit-callbacks.py",
+              "scripts/test-emvm-console.py",
+              "scripts/test-emvm-host.py",
+              "scripts/test-fortran-runtime.py",
+              "scripts/test-fortran-storage.py",
+              "scripts/test-mcg-conversions.py",
+              "scripts/test-mcg-locals.py",
+              "scripts/test-mcg-bss.py",
+              "scripts/test-mcg-hol.py",
+              "scripts/test-pascal-division.py",
+              "scripts/test-a68-runtime.py",
+              "scripts/test-em-ass-empty.py",
+              "scripts/test-mips-frexp.py",
+              "scripts/test-mips-table-reproducibility.py",
+              "scripts/test-c-source-metadata.py",
+              "scripts/test-a68-library-metadata.py",
+              "scripts/test-em-library-reproducibility.py",
+              "scripts/test-em-library-rebuild.py",
+              "scripts/test-i386-inn.py",
+              "scripts/test-i386-frame.py",
+              "scripts/test-i51-output.py",
+              "scripts/test-i51-interrupt-stack.py",
+              "scripts/test-i51-memory-limits.py",
+              "scripts/i51-float-diff.py",
+              "scripts/test-occam-runtime.py",
+              "scripts/occam_runtime_evidence.py",
+              "scripts/test-occam-platform-links.py",
+              "scripts/test-occam-cpm.py",
+              "scripts/test-occam-rpi-host.py",
+              "scripts/test-occam-bare-platforms.py",
+              "scripts/test-occam-pdpv7.py",
+              "scripts/test-occam-dos.py",
+              "scripts/test-occam-i51.py",
+              "scripts/fetch-dos-test-deps.py",
+              "scripts/test-em-io-widths.py",
+              "scripts/test-pascal-pointer-widths.py",
+              "scripts/test-smallboard-runtime.py",
+              "scripts/test-pascal-writes.py",
+              "scripts/brickwright_provenance.py",
+              "tests/wasm/**",
+              "tests/archiver/**",
+              "tests/vc4/**",
+              "tests/fortran/**",
+              "tests/mips/**",
+              "tests/occam/**",
+              "tests/int/**",
+              "tests/a68-bootstrap/**",
+              "tests/em-ass-empty/**",
+              "tests/pascal-pointers/**",
+              "tests/smallboard-runtime/**",
+              "tests/m2-io-widths/**",
+              "tests/i51/**",
+              "tests/occam-cpm/**",
+              "tests/occam-i51/**",
+              "tests/occam-platforms/**",
+              "tests/ppc/**",
+              "tests/runtime-diagnostics/**",
+              ".github/workflows/wasm.yml",
+              "plat/**",
+              "lang/**",
+              "mach/**",
+              "util/**",
+              "modules/**",
+              "h/**",
+              "lib/**",
+              "include/**",
+              "build/**",
+              "build.py",
+              "Makefile"
+            ]
+          },
+          "pull_request": {
+            "paths": [
+              "wasm/**",
+              "scripts/*wasm*",
+              "scripts/test-pascal-file-layout.py",
+              "scripts/test-vc4-runtime.py",
+              "scripts/test-i80-ranges.py",
+              "scripts/test-m2-io-widths.py",
+              "scripts/test-runtime-diagnostics.py",
+              "scripts/test-exit-callbacks.py",
+              "scripts/test-emvm-console.py",
+              "scripts/test-emvm-host.py",
+              "scripts/test-fortran-runtime.py",
+              "scripts/test-fortran-storage.py",
+              "scripts/test-mcg-conversions.py",
+              "scripts/test-mcg-locals.py",
+              "scripts/test-mcg-bss.py",
+              "scripts/test-mcg-hol.py",
+              "scripts/test-pascal-division.py",
+              "scripts/test-a68-runtime.py",
+              "scripts/test-em-ass-empty.py",
+              "scripts/test-mips-frexp.py",
+              "scripts/test-mips-table-reproducibility.py",
+              "scripts/test-c-source-metadata.py",
+              "scripts/test-a68-library-metadata.py",
+              "scripts/test-em-library-reproducibility.py",
+              "scripts/test-em-library-rebuild.py",
+              "scripts/test-i386-inn.py",
+              "scripts/test-i386-frame.py",
+              "scripts/test-i51-output.py",
+              "scripts/test-i51-interrupt-stack.py",
+              "scripts/test-i51-memory-limits.py",
+              "scripts/i51-float-diff.py",
+              "scripts/test-occam-runtime.py",
+              "scripts/occam_runtime_evidence.py",
+              "scripts/test-occam-platform-links.py",
+              "scripts/test-occam-cpm.py",
+              "scripts/test-occam-rpi-host.py",
+              "scripts/test-occam-bare-platforms.py",
+              "scripts/test-occam-pdpv7.py",
+              "scripts/test-occam-dos.py",
+              "scripts/test-occam-i51.py",
+              "scripts/fetch-dos-test-deps.py",
+              "scripts/test-em-io-widths.py",
+              "scripts/test-pascal-pointer-widths.py",
+              "scripts/test-smallboard-runtime.py",
+              "scripts/test-pascal-writes.py",
+              "scripts/brickwright_provenance.py",
+              "tests/wasm/**",
+              "tests/archiver/**",
+              "tests/vc4/**",
+              "tests/fortran/**",
+              "tests/mips/**",
+              "tests/occam/**",
+              "tests/int/**",
+              "tests/a68-bootstrap/**",
+              "tests/em-ass-empty/**",
+              "tests/pascal-pointers/**",
+              "tests/smallboard-runtime/**",
+              "tests/m2-io-widths/**",
+              "tests/i51/**",
+              "tests/occam-cpm/**",
+              "tests/occam-i51/**",
+              "tests/occam-platforms/**",
+              "tests/ppc/**",
+              "tests/runtime-diagnostics/**",
+              ".github/workflows/wasm.yml",
+              "plat/**",
+              "lang/**",
+              "mach/**",
+              "util/**",
+              "modules/**",
+              "h/**",
+              "lib/**",
+              "include/**",
+              "build/**",
+              "build.py",
+              "Makefile"
+            ]
+          }
+        }
+      }
+    ],
+    "downstream_trigger_types_checked": [
+      "check_run",
+      "check_suite",
+      "repository_dispatch",
+      "status",
+      "workflow_call",
+      "workflow_run"
+    ],
+    "downstream_triggers_found": [],
+    "scope": "Repository workflow files at the confirmed current default-branch commit; does not claim external integration inventory"
+  },
+  "checks": {
+    "all_yaml_parsed": true,
+    "only_one_automatic_workflow": true,
+    "only_macos_job_in_fallback": true,
+    "other_five_workflows_manual_only": true,
+    "all_original_mac_commands_and_action_pins_preserved": true,
+    "original_timeout_env_concurrency_permissions_preserved": true,
+    "other_workflow_jobs_and_non_trigger_configuration_preserved": true,
+    "source_host_python_syntax_valid": true,
+    "base_tree_independently_reconstructed": true,
+    "remote_mutations": false,
+    "git_mutations": false
+  },
+  "limitations": [
+    "Preparation is not a macOS execution result.",
+    "Only Intel macOS is proposed; both unsuccessful arm64 attempts remain separate evidence.",
+    "Existing artifact names use the workflow commit github.sha; the new receipt binds actual checkout/source separately.",
+    "No existing failed check conclusion is changed by this separate workflow."
+  ]
+}

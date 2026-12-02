@@ -1,0 +1,52 @@
+  build-macos:
+    if: ${{ github.event_name == 'workflow_dispatch' || (github.event_name == 'pull_request' && (contains(github.event.pull_request.labels.*.name, 'ci:full') || contains(github.event.pull_request.labels.*.name, 'ci:compiler')) && (github.event.action != 'labeled' || github.event.label.name == 'ci:full' || github.event.label.name == 'ci:compiler')) }}
+    runs-on: macos-latest
+    timeout-minutes: 30
+    steps:
+    - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+    - name: brew
+      run: brew install python lua@5.4 coreutils make libconfig pkg-config
+    - name: Python build dependencies
+      run: python3 -m pip install --target .obj/python-deps libconf==2.0.1
+    - name: Check reproducible MIPS assembler tables
+      run: python3 scripts/test-mips-table-reproducibility.py
+    - name: Preserve MIPS table reproducibility controls
+      if: always()
+      uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+      with:
+        name: ack-mips-tables-macos-${{ github.sha }}
+        path: .obj/mips-table-reproducibility/
+        if-no-files-found: warn
+    - name: make
+      run: |
+        gmake
+        python3 tests/archiver/member-list.py
+        python3 scripts/test-c-source-metadata.py --staging .obj/staging --output .obj/em-library-reproducibility/source
+        python3 tests/archiver/padding.py --aal .obj/staging/bin/aal --output .obj/em-library-reproducibility/padding
+        python3 scripts/test-a68-library-metadata.py --staging .obj/staging --output .obj/em-library-reproducibility/a68-source
+        python3 scripts/test-em-opt-binary.py --staging .obj/staging
+        python3 scripts/test-native-numerics.py --require-long-bits=64 --arithmetic-only
+        python3 scripts/test-decimal-conversion.py --require-long-bits=64
+        python3 scripts/test-ieee-emission.py --require-long-bits=64
+        python3 scripts/test-em-float-transport.py
+        python3 scripts/test-assembler-floats.py
+        python3 scripts/test-m2-specials.py --platform linux386
+        python3 scripts/test-m2-specials.py --platform linux68k
+        python3 tests/inttypes/check-native.py --require-long-bits=64
+        python3 tests/inttypes/check-printf-native.py --require-long-bits=64
+        python3 scripts/test-host-subprocess.py
+        python3 scripts/test-host-tempfiles.py --ack .obj/staging/bin/ack
+    - name: Preserve optimizer binary-output regression
+      if: always()
+      uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+      with:
+        name: ack-em-opt-binary-macos-${{ github.sha }}
+        path: .obj/em-opt-binary/
+        if-no-files-found: warn
+    - name: Preserve EM library reproducibility controls
+      if: always()
+      uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+      with:
+        name: ack-em-library-reproducibility-macos-${{ github.sha }}
+        path: .obj/em-library-reproducibility/
+        if-no-files-found: warn

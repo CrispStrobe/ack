@@ -1,0 +1,41 @@
+{
+  "observedAtUtc": "2026-12-02T18:38:59Z",
+  "candidate": "4824d11ee55cde078fabeabac2f33cccf014ff18",
+  "actualCheckout": "af50756e0d7920d4670487e0462517520c935183",
+  "completeTree": "31c00ba989fa2047a400f3ed568d51a9216e86bf",
+  "runId": 46936223826,
+  "runConclusion": "success",
+  "macos": {
+    "jobId": 143658518974,
+    "conclusion": "success",
+    "completedAt": "2026-12-02T18:26:42Z",
+    "passedSteps": 11,
+    "totalSteps": 11
+  },
+  "windows": {
+    "jobId": 143658519584,
+    "conclusion": "success",
+    "completedAt": "2026-12-02T18:34:17Z",
+    "stepDetailStatus": "Settled: all 11 steps report completed/success.",
+    "artifactAudit": "passed",
+    "passedSteps": 11,
+    "totalSteps": 11
+  },
+  "linux": {
+    "jobId": 143658521995,
+    "conclusion": "skipped",
+    "reason": "Same-repository pull-request duplicate; Linux qualifies candidate in its separate push run."
+  },
+  "evidence": {
+    "macosCheckout": "checkout-identity.json",
+    "windowsCheckout": "windows-checkout-identity.json",
+    "macos": "macos-summary.json",
+    "windowsArtifact": "windows-package-audit.json",
+    "raw": "native-final-metadata.json"
+  },
+  "limitations": [
+    "Downloaded Windows installer source provenance, ZIP/manifest/checksum integrity and PE structure were independently checked; installer was not installed or executed.",
+    "Final native log fetches returned connector Transport closed; actual checkout was verified directly from the earlier live logs and final job/workflow conclusions are from GitHub API.",
+    "No per-test count is inferred from unavailable final logs. Final job and step conclusions are independently confirmed via the GitHub API."
+  ]
+}

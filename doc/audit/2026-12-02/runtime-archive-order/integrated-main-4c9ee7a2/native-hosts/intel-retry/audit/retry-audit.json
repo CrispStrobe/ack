@@ -1,0 +1,257 @@
+{
+  "schema_version": 1,
+  "status": "passed",
+  "qualification_passed": true,
+  "compiled_source": "4c9ee7a2d19df66f12568a034bdc3f3c14e91806",
+  "compiled_source_tree": "e27db8a8af3c55047fb039f924e5cc19737e8903",
+  "scope": "Exact-source Intel macOS retry, complete original job plus retained artifact audits; no arm64 qualification.",
+  "errors": [],
+  "binding": {
+    "schema_version": 1,
+    "workflow_head": "cfef448bf6ab9d049a34abbb5e375afed4947ea7",
+    "workflow_tree": "3cdec9436ad869631255752e9aec37da8f033fbe",
+    "run_id": 46987421479,
+    "job_id": 143844855144,
+    "run_attempt": 1,
+    "artifacts": {
+      "source_host": 15664741515,
+      "mips": 15662002747,
+      "optimizer": 15664457087,
+      "em_metadata": 15664472063,
+      "command_log": 15664437534
+    }
+  },
+  "workflow": {
+    "originalWorkflow": {
+      "bytes": 29758,
+      "sha256": "69f1c88e064c37cf033326efba1c5d40d04a94ce4402b65d4234bdd174e53bc3"
+    },
+    "retryWorkflow": {
+      "bytes": 8419,
+      "sha256": "cf80db3c02128344283dff2442c82548005a7d71855eced3a60a25c866c170a5"
+    }
+  },
+  "command_artifact": {
+    "artifact": {
+      "id": 15664437534,
+      "name": "ack-intel-macos-command-log-4c9ee7a2-46987421479-1",
+      "bytes": 468531,
+      "sha256": "3ff3f99fdbc45112792296a2ec8b3c1ece4c2cccf12130c10353f095f66573ef"
+    },
+    "script": {
+      "bytes": 1089,
+      "sha256": "b0dcd2cc8c6220abde096b7459d347ea5e7af4f376c70b473178d26d7de6a00f"
+    },
+    "log": {
+      "bytes": 8542837,
+      "sha256": "69053795bfb58b27cab49b145825994b1c83ef283d50ac884dcf65cf83222bdd"
+    },
+    "traces": [
+      {
+        "line": 1,
+        "command": "gmake"
+      },
+      {
+        "line": 104361,
+        "command": "python3 tests/archiver/member-list.py"
+      },
+      {
+        "line": 104452,
+        "command": "python3 scripts/test-c-source-metadata.py --staging .obj/staging --output .obj/em-library-reproducibility/source"
+      },
+      {
+        "line": 104474,
+        "command": "python3 tests/archiver/padding.py --aal .obj/staging/bin/aal --output .obj/em-library-reproducibility/padding"
+      },
+      {
+        "line": 104476,
+        "command": "python3 scripts/test-a68-library-metadata.py --staging .obj/staging --output .obj/em-library-reproducibility/a68-source"
+      },
+      {
+        "line": 104490,
+        "command": "python3 scripts/test-em-opt-binary.py --staging .obj/staging"
+      },
+      {
+        "line": 104496,
+        "command": "python3 scripts/test-native-numerics.py --require-long-bits=64 --arithmetic-only"
+      },
+      {
+        "line": 104501,
+        "command": "python3 scripts/test-decimal-conversion.py --require-long-bits=64"
+      },
+      {
+        "line": 104505,
+        "command": "python3 scripts/test-ieee-emission.py --require-long-bits=64"
+      },
+      {
+        "line": 104507,
+        "command": "python3 scripts/test-em-float-transport.py"
+      },
+      {
+        "line": 104509,
+        "command": "python3 scripts/test-assembler-floats.py"
+      },
+      {
+        "line": 104511,
+        "command": "python3 scripts/test-m2-specials.py --platform linux386"
+      },
+      {
+        "line": 104513,
+        "command": "python3 scripts/test-m2-specials.py --platform linux68k"
+      },
+      {
+        "line": 104515,
+        "command": "python3 tests/inttypes/check-native.py --require-long-bits=64"
+      },
+      {
+        "line": 104875,
+        "command": "python3 tests/inttypes/check-printf-native.py --require-long-bits=64"
+      },
+      {
+        "line": 104931,
+        "command": "python3 scripts/test-host-subprocess.py"
+      },
+      {
+        "line": 104934,
+        "command": "python3 scripts/test-host-tempfiles.py --ack .obj/staging/bin/ack"
+      }
+    ],
+    "scope": "Exact retained script and ordered Bash traces; command success is bound separately to the complete successful fail-fast CI job."
+  },
+  "source_inventory_reconciliation": {
+    "raw_host_inventory": {
+      "files": 9148,
+      "sha256": "cdc24eee709aaef755a00266ed7e1f054de11539e055a249725c7a6466775777"
+    },
+    "normalized_git_inventory": {
+      "files": 9148,
+      "sha256": "1bc60c269ef3cad9f8eb7508af450d0ed7270e028ddb377a0da440235b6f180c"
+    },
+    "regular_files_exact": 9140,
+    "symlink_targets_exact": 8,
+    "symlink_permission_differences": [
+      {
+        "path": "plat/linux68k/emu/musashi/example/m68k.h",
+        "target": "../m68k.h",
+        "observed_mode": 493,
+        "git_canonical_mode": 511
+      },
+      {
+        "path": "plat/linux68k/emu/musashi/example/m68k_in.c",
+        "target": "../m68k_in.c",
+        "observed_mode": 493,
+        "git_canonical_mode": 511
+      },
+      {
+        "path": "plat/linux68k/emu/musashi/example/m68kcpu.c",
+        "target": "../m68kcpu.c",
+        "observed_mode": 493,
+        "git_canonical_mode": 511
+      },
+      {
+        "path": "plat/linux68k/emu/musashi/example/m68kcpu.h",
+        "target": "../m68kcpu.h",
+        "observed_mode": 493,
+        "git_canonical_mode": 511
+      },
+      {
+        "path": "plat/linux68k/emu/musashi/example/m68kdasm.c",
+        "target": "../m68kdasm.c",
+        "observed_mode": 493,
+        "git_canonical_mode": 511
+      },
+      {
+        "path": "plat/linux68k/emu/musashi/example/m68kfpu.c",
+        "target": "../m68kfpu.c",
+        "observed_mode": 493,
+        "git_canonical_mode": 511
+      },
+      {
+        "path": "plat/linux68k/emu/musashi/example/m68kmake.c",
+        "target": "../m68kmake.c",
+        "observed_mode": 493,
+        "git_canonical_mode": 511
+      },
+      {
+        "path": "plat/linux68k/emu/musashi/example/m68kmmu.h",
+        "target": "../m68kmmu.h",
+        "observed_mode": 493,
+        "git_canonical_mode": 511
+      }
+    ],
+    "artifact": {
+      "id": 15664472063,
+      "name": "ack-em-library-reproducibility-macos-cfef448bf6ab9d049a34abbb5e375afed4947ea7",
+      "bytes": 1135429,
+      "sha256": "cf03dab4b5b8a3e3c8a671fb5093279803cb7e266d40809c573fa0d0ca304740"
+    },
+    "retained_inventory_files": {
+      "source/source-inventory.json": {
+        "bytes": 1871656,
+        "sha256": "a6d4a2f6477e69890bca398f815c254ee95520aaa7c9aac10c4ba68686814c17"
+      },
+      "a68-source/source-inventory.json": {
+        "bytes": 1871660,
+        "sha256": "b5ab6178094c3f9ea281ed6e86e4bb9ac09c69bca2e26f62a4de7e662ea07e66"
+      }
+    },
+    "scope": "All regular-file metadata/content and all symlink paths/targets equal pinned Git. Only the eight observed symlink permission fields are projected from 0755 to the existing verifier's canonical 0777; raw retained inventory bytes and their digest remain unchanged."
+  },
+  "input_files": {
+    "binding": {
+      "bytes": 395,
+      "sha256": "1b751c9cd5df53fbb11c6e05b3f6a86c6b97d1c49c12bf8b6586832eeeb2c6f1"
+    },
+    "run": {
+      "bytes": 13279,
+      "sha256": "48f591ed0b45b24b845b1be129901da09365f7444951ba3ebb39a7aef50767bd"
+    },
+    "jobs": {
+      "bytes": 4922,
+      "sha256": "e1cabc4109f479112cfdc4fd5223c93c055cd83d7a24a2e4e3eb7b02c3373444"
+    },
+    "head_runs": {
+      "bytes": 14224,
+      "sha256": "53efb5f0285b10ba654ef2088e1a796dc8cf900fc466247f1dee42d5efafc0de"
+    },
+    "metadata": {
+      "bytes": 4593,
+      "sha256": "2b2dc7a29aab0aff814b379e2914905d8cc91f81aa18a90fdb7a59a489048bd6"
+    }
+  },
+  "reused_verifiers": [
+    {
+      "path": "intel-fallback/verify-intel-host.py",
+      "bytes": 11223,
+      "sha256": "8390835cc96986bda3ede711dda1a236c1dd7cc22509de46e5205cd45c9691ae"
+    },
+    {
+      "path": "intel-fallback/verify-mips-artifact.py",
+      "bytes": 8013,
+      "sha256": "f0fb86936b50288379132d803c200e68555caf890449431f1e52c653d7c7c3a7"
+    },
+    {
+      "path": "intel-fallback/regressions/verify-regressions.py",
+      "bytes": 45558,
+      "sha256": "fe1995591d24e193fe3e3c48c053b3b797476fe5dc9aaa01eba90f324a6d6453"
+    }
+  ],
+  "verifier": {
+    "bytes": 20079,
+    "sha256": "e8d826235b4aefc1e6575e5ddefedf3cfe96a49c26378c9c95971e0d01477683"
+  },
+  "component_audits": {
+    "host": {
+      "bytes": 5171,
+      "sha256": "1f6be8d796879c993312a9fb6c7e9e9d950c31cae2f748476f0fed0034486c93"
+    },
+    "mips": {
+      "bytes": 12409,
+      "sha256": "61e771761d9a718e0a754654680d3d5286648e7df587e700c01363470a910042"
+    },
+    "regressions": {
+      "bytes": 11176,
+      "sha256": "bf2cdbed97f9736a64a198061cd0f35364c365122b0bb66aeea851499e20ef51"
+    }
+  }
+}

@@ -1,0 +1,889 @@
+{
+  "main": "4c9ee7a2d19df66f12568a034bdc3f3c14e91806",
+  "documentation_head": "675998d9cca5bfdb3c9e5d7c68648ccc2d4e0d21",
+  "scope": "Fetched branch inventory before isolated retry; historical upstream heads are not pending implementations. See parent delivery record for reconciled evidence branches.",
+  "branches": [
+    {
+      "sha": "675998d9cca5bfdb3c9e5d7c68648ccc2d4e0d21",
+      "ref": "origin/docs/runtime-archive-qualification-20261202",
+      "committed": "2026-12-02 23:33:51 +0100",
+      "subject": "docs: separate verified Intel host receipt from failed qualification [skip ci]",
+      "ancestor_of_main": false
+    },
+    {
+      "sha": "6df1088d7a900462bd31a48e5c67f5a37b7d962b",
+      "ref": "origin/ci/macos-intel-4c9ee7a2-20261202",
+      "committed": "2026-12-02 22:53:49 +0100",
+      "subject": "ci: qualify exact 4c9ee7a2 compiler source on Intel macOS",
+      "ancestor_of_main": false
+    },
+    {
+      "sha": "4c9ee7a2d19df66f12568a034bdc3f3c14e91806",
+      "ref": "origin",
+      "committed": "2026-12-02 21:13:12 +0100",
+      "subject": "Merge pull request #122 from CrispStrobe/feat/cem-odd-local-init",
+      "ancestor_of_main": true
+    },
+    {
+      "sha": "4c9ee7a2d19df66f12568a034bdc3f3c14e91806",
+      "ref": "origin/main",
+      "committed": "2026-12-02 21:13:12 +0100",
+      "subject": "Merge pull request #122 from CrispStrobe/feat/cem-odd-local-init",
+      "ancestor_of_main": true
+    },
+    {
+      "sha": "4824d11ee55cde078fabeabac2f33cccf014ff18",
+      "ref": "origin/fix/stable-runtime-archive-order",
+      "committed": "2026-12-02 18:14:15 +0100",
+      "subject": "Reconcile current compiler and run archive release regressions before merge",
+      "ancestor_of_main": true
+    },
+    {
+      "sha": "f15258c9f73ece1f99d0f7cbf67a4999c03366d5",
+      "ref": "origin/fix/ack-release-emulator-checkout",
+      "committed": "2026-12-02 15:25:05 +0100",
+      "subject": "Fetch the pinned emulator without inspecting corpus submodules",
+      "ancestor_of_main": true
+    },
+    {
+      "sha": "b9b84321c22c0685c1fedfe4eac487522ee74f4e",
+      "ref": "origin/test/brickwright-wasm-i51-release-gate",
+      "committed": "2026-12-02 13:36:40 +0100",
+      "subject": "Run all five i51 firmware targets before publishing ACK Wasm",
+      "ancestor_of_main": true
+    },
+    {
+      "sha": "367032a917cdf8c552ed03ce2e385b74a903addc",
+      "ref": "origin/evidence/wasm-integrated-delivery-20261202",
+      "committed": "2026-12-02 10:27:04 +0100",
+      "subject": "audit: preserve complete regeneration Occam and Windows qualification evidence [skip ci]",
+      "ancestor_of_main": false
+    },
+    {
+      "sha": "ac9cba2b9aac54133219f37fd20703e55040ec1c",
+      "ref": "origin/checkpoint/wasm-delivery-notes-20261202",
+      "committed": "2026-12-02 10:17:33 +0100",
+      "subject": "docs: reconcile Lane E delivery status and Windows qualification [skip ci]",
+      "ancestor_of_main": false
+    },
+    {
+      "sha": "ee0048699bdac77fbf98f66ff52772b8598bed90",
+      "ref": "origin/evidence/em-library-reproducibility-20261201",
+      "committed": "2026-12-02 08:59:47 +0100",
+      "subject": "Record qualified non-forced main/default alignment",
+      "ancestor_of_main": false
+    },
+    {
+      "sha": "4ce1a9b19285771b14a86b104b3f97285de3052d",
+      "ref": "origin/default",
+      "committed": "2026-12-02 07:09:50 +0100",
+      "subject": "Merge pull request #108 from CrispStrobe/work/em-rebuild-process-cleanup-20261201",
+      "ancestor_of_main": true
+    },
+    {
+      "sha": "5d29c4a0bba34fb283a28fbf789bb54e333024a0",
+      "ref": "origin/evidence/occam-retained-evidence-20261202",
+      "committed": "2026-12-02 06:57:48 +0100",
+      "subject": "audit: retain current-source Occam CI evidence for eight targets",
+      "ancestor_of_main": false
+    },
+    {
+      "sha": "32b4352e01f4a8aae0ebb9b298c8b8a6b1df41ac",
+      "ref": "origin/evidence/wasm-cleanup-qualification-20261202",
+      "committed": "2026-12-02 06:46:35 +0100",
+      "subject": "evidence: preserve passed macOS artifacts and concurrent integration handoff",
+      "ancestor_of_main": false
+    },
+    {
+      "sha": "3c130ae7b0260a29406665f75ed1499109ce5f35",
+      "ref": "origin/test/language-runtime-matrix-20261201",
+      "committed": "2026-12-01 21:11:33 +0100",
+      "subject": "Add a Pascal/BASIC Linux link and runtime smoke matrix",
+      "ancestor_of_main": true
+    },
+    {
+      "sha": "0eeb578394a316568ac47bc220f9539fe01fa67c",
+      "ref": "origin/work/em-library-reproducibility-20261201",
+      "committed": "2026-12-01 20:19:54 +0100",
+      "subject": "docs: record reconciled EM library work, qualification limits and recovered evidence",
+      "ancestor_of_main": true
+    },
+    {
+      "sha": "f742236009b07a3ee2a1772fcd5776107a25906d",
+      "ref": "origin/work/wasm-em-repeatability-20261201",
+      "committed": "2026-12-01 19:36:24 +0100",
+      "subject": "ci: require fresh EM library regeneration after hosted package qualification",
+      "ancestor_of_main": true
+    },
+    {
+      "sha": "b2eb1a570956384c777ccbd5b9dd8b24904e5096",
+      "ref": "origin/work/mips-wasm-repeatable-20261201",
+      "committed": "2026-12-01 18:49:40 +0100",
+      "subject": "Reconcile combined MIPS and host qualification with current main",
+      "ancestor_of_main": true
+    },
+    {
+      "sha": "53c2812948039af8fc73ba04fc8bbf286b98da1c",
+      "ref": "origin/build/brickwright-wasm-release",
+      "committed": "2026-12-01 17:27:43 +0100",
+      "subject": "Build and publish source-addressed ACK Wasm packages for Brickwright",
+      "ancestor_of_main": true
+    },
+    {
+      "sha": "14377d4aa909140c6e9e319fad992a31b6b8d242",
+      "ref": "origin/fix/wasm-filesystem-decode",
+      "committed": "2026-12-01 17:18:00 +0100",
+      "subject": "Decode the packaged Wasm filesystem into typed arrays directly",
+      "ancestor_of_main": true
+    },
+    {
+      "sha": "d5022011462dec4d4f78b53267c073379937964b",
+      "ref": "origin/work/wasm-host-continuation-20261201",
+      "committed": "2026-12-01 16:17:51 +0100",
+      "subject": "Document and retain WASM request and offline qualification",
+      "ancestor_of_main": true
+    },
+    {
+      "sha": "15576cbb672307a0df52adc7574db3b9b4edd090",
+      "ref": "origin/evidence/wasm-main-reconciliation-20261201",
+      "committed": "2026-12-01 15:59:59 +0100",
+      "subject": "audit: close PDPV7 package qualification with bounded EM differences and current CI handoff [skip ci]",
+      "ancestor_of_main": false
+    },
+    {
+      "sha": "ef523b0758b45c60fcab7e25e8a2ca4b29018c21",
+      "ref": "origin/work/wasm-language-gaps-20261130",
+      "committed": "2026-12-01 15:24:50 +0100",
+      "subject": "Reconcile WASM hosting with merged PDPV7 signal fix",
+      "ancestor_of_main": true
+    },
+    {
+      "sha": "e1de6580bfc0a75882af417c40c27067e76aa743",
+      "ref": "origin/codex/pdpv7-signal-error-20261201",
+      "committed": "2026-12-01 14:04:18 +0100",
+      "subject": "pdpv7: unwind the saved handler when signal fails",
+      "ancestor_of_main": true
+    },
+    {
+      "sha": "5095867280772b714c17ae0b685c55fb9e20a7d3",
+      "ref": "origin/work/wasm-all-targets-20261130",
+      "committed": "2026-12-01 12:46:45 +0000",
+      "subject": "Merge main into the all-target Wasm branch",
+      "ancestor_of_main": false
+    },
+    {
+      "sha": "f0de76324900af54924396ae03befad79fb5fe21",
+      "ref": "origin/feat/i51-regalloc",
+      "committed": "2026-11-30 22:26:42 +0000",
+      "subject": "Merge main into feat/i51-regalloc (M5.1: sdas8051 through ACK)",
+      "ancestor_of_main": true
+    },
+    {
+      "sha": "60453f4acfd88ccc43fc7919bf66db74f04bebfb",
+      "ref": "origin/feat/i51-asm51",
+      "committed": "2026-11-30 22:01:46 +0000",
+      "subject": "M5.1: Intel ASM51 / Keil A51 sources through ACK",
+      "ancestor_of_main": true
+    },
+    {
+      "sha": "54807891b784bfaeae69fa978a11142a60561cb5",
+      "ref": "origin/feat/i51-m5-1-sdas",
+      "committed": "2026-11-30 21:29:39 +0000",
+      "subject": "M5.1: sdas8051 sources through ACK, byte-identical",
+      "ancestor_of_main": true
+    },
+    {
+      "sha": "556db155028204d637d4f1bd5475f2b70188f9f3",
+      "ref": "origin/feat/i51-m5-2-debug",
+      "committed": "2026-11-30 20:29:27 +0000",
+      "subject": "mach/i51: line labels and debug artifacts (I51-PLAN M5.2, ACK half)",
+      "ancestor_of_main": true
+    },
+    {
+      "sha": "6b57b4d2f631ddb39cf7bcbf2873adea3b513ad5",
+      "ref": "origin/fix/i51-leaf-rtt",
+      "committed": "2026-11-30 20:02:02 +0000",
+      "subject": "mach/i51/be: a procedure with rtt is never a frameless leaf",
+      "ancestor_of_main": true
+    },
+    {
+      "sha": "26f645669aea6ddf3ffa4ec3f2245f3bd9fb8dc0",
+      "ref": "origin/feat/i51-m3-9-held2",
+      "committed": "2026-11-30 19:35:54 +0000",
+      "subject": "doc/I51-PLAN.md: per-test effect of the two-deep held stack, exactly",
+      "ancestor_of_main": true
+    },
+    {
+      "sha": "ef854e0265759a6cf4e58fcb651c5033e7491238",
+      "ref": "origin/work/wasm-api-recovery-20261130",
+      "committed": "2026-11-30 20:16:01 +0100",
+      "subject": "test(wasm): handle subset editor packages and reject symlink oracles",
+      "ancestor_of_main": true
+    },
+    {
+      "sha": "3ebc36736ee9df654a29a86f3b5a4ed8466c7119",
+      "ref": "origin/work/wasm-matrix-recovery-20261130",
+      "committed": "2026-11-30 20:15:02 +0100",
+      "subject": "wasm: accept declared language subsets and bind matrix process status",
+      "ancestor_of_main": true
+    },
+    {
+      "sha": "7e56ef08fb27a08d2438fdfb0a8ba7babf508e31",
+      "ref": "origin/work/wasm-package-recovery-20261130",
+      "committed": "2026-11-30 20:14:11 +0100",
+      "subject": "docs(wasm): expose concrete target limits to capability clients",
+      "ancestor_of_main": true
+    },
+    {
+      "sha": "93e3fc2fef7db48cf4c92b6f67439956b1346b57",
+      "ref": "origin/feat/i51-m3-9-regargs2",
+      "committed": "2026-11-30 18:40:43 +0000",
+      "subject": "mach/i51: two register arguments; .loi2 in registers (I51-PLAN M3.9, sixth round)",
+      "ancestor_of_main": true
+    },
+    {
+      "sha": "24be9949d40c6f69933942a185207412c9ec1bf2",
+      "ref": "origin/codex/wasm-offline-20261130",
+      "committed": "2026-11-30 19:28:05 +0100",
+      "subject": "Merge current main into offline Wasm candidate",
+      "ancestor_of_main": true
+    },
+    {
+      "sha": "9244106bf309237e6421ddd9e535415b90cea375",
+      "ref": "origin/feat/i51-m3-9-regargs",
+      "committed": "2026-11-30 18:25:44 +0000",
+      "subject": "mach/i51/be: register arguments for file-local leaves (I51-PLAN M3.9, fifth round)",
+      "ancestor_of_main": true
+    },
+    {
+      "sha": "d13d95523fcf70b93dd7ade8b295b094e51cdadd",
+      "ref": "origin/feat/i51-m3-9-args",
+      "committed": "2026-11-30 17:48:10 +0000",
+      "subject": "mach/i51/be: frameless leaf procedures (I51-PLAN M3.9, fourth round)",
+      "ancestor_of_main": true
+    },
+    {
+      "sha": "707d4b32fb42e84bef63e70e51e8e6b17da3c582",
+      "ref": "origin/feat/i51-m3-9-locals",
+      "committed": "2026-11-30 17:16:07 +0000",
+      "subject": "mach/i51: locals of leaf procedures in idata (I51-PLAN M3.9, third round)",
+      "ancestor_of_main": true
+    },
+    {
+      "sha": "8e0a9316ec719dc417ab5556b713df425b8eba31",
+      "ref": "origin/feat/i51-m3-9",
+      "committed": "2026-11-30 16:58:03 +0000",
+      "subject": "mach/i51/be: held top of stack (I51-PLAN M3.9, second round)",
+      "ancestor_of_main": true
+    },
+    {
+      "sha": "5426880eb74a3906d7e69dae376c5ab7a1863138",
+      "ref": "origin/feat/i51-m3-8",
+      "committed": "2026-11-30 16:38:04 +0000",
+      "subject": "ci: build the circuit check's blink inside .obj",
+      "ancestor_of_main": true
+    },
+    {
+      "sha": "c9c3d037bb4dbd1c08c65407db5ebf569853eed7",
+      "ref": "origin/docs/wasm-languages-evidence-20261130",
+      "committed": "2026-11-30 17:04:18 +0100",
+      "subject": "docs: link the live closing gate without rewriting historical CI snapshots",
+      "ancestor_of_main": true
+    },
+    {
+      "sha": "0cc41a0c625e92ecb8822884ce4c392bcc418449",
+      "ref": "origin/feat/i51-m3-6-m3-7",
+      "committed": "2026-11-30 15:17:44 +0000",
+      "subject": "mach/i51: stc89, stc15w and generic mcs51 platforms (I51-PLAN M3.6)",
+      "ancestor_of_main": true
+    },
+    {
+      "sha": "bf7e6db1a4ebab67bbb30ba2effad095098b6c16",
+      "ref": "origin/codex/wasm-languages-20261130",
+      "committed": "2026-11-30 16:15:41 +0100",
+      "subject": "Integrate current main after the i51 M3.5 merge",
+      "ancestor_of_main": true
+    },
+    {
+      "sha": "95a3f3b28459d6894a2cf30ae4b7aab4824dc535",
+      "ref": "origin/fix/bem-eof-goto-clear-20261130",
+      "committed": "2026-11-30 16:07:30 +0100",
+      "subject": "em_bem: handle EOF without newline, GO TO/GO SUB, and MBASIC CLEAR arguments",
+      "ancestor_of_main": true
+    },
+    {
+      "sha": "27a802f4620997106d4cccc163a680a02cb40e68",
+      "ref": "origin/feat/i51-m3-5-20261130",
+      "committed": "2026-11-30 14:41:10 +0000",
+      "subject": "mach/i51: bench examples and flasher compatibility (I51-PLAN M3.5)",
+      "ancestor_of_main": true
+    },
+    {
+      "sha": "a6b7b807e16d056fb5d972093f91297fb27b2d79",
+      "ref": "origin/feat/i51-m3-20261130",
+      "committed": "2026-11-30 13:50:32 +0000",
+      "subject": "stc12/stc15: report stack and heap overflow as no-mem",
+      "ancestor_of_main": true
+    },
+    {
+      "sha": "3e77f3437269694b6728bebe0f190965eb8d22d7",
+      "ref": "origin/feat/i51-m2-2b-emvm-20261130",
+      "committed": "2026-11-30 12:55:59 +0000",
+      "subject": "emvm platform: runtimes sized for 1-2 KB of RAM (I51-PLAN M2.2b)",
+      "ancestor_of_main": true
+    },
+    {
+      "sha": "9d0fd4d9ed2ffd5db5501fcc09be359a9a9cff7a",
+      "ref": "origin/docs/wasm-evidence-20261130",
+      "committed": "2026-11-30 13:47:09 +0100",
+      "subject": "docs: record Wasm closing content identity",
+      "ancestor_of_main": true
+    },
+    {
+      "sha": "82f4046a29fa5b266442e6aecf283f1cea61a7e5",
+      "ref": "origin/fix/ppc-large-frames-20261130",
+      "committed": "2026-11-30 11:30:37 +0100",
+      "subject": "Support large stack frames on PowerPC",
+      "ancestor_of_main": true
+    },
+    {
+      "sha": "fe83c9a16be748966796478c08ae6726927aa37b",
+      "ref": "origin/docs/i51-plan-20261130",
+      "committed": "2026-11-30 09:02:31 +0000",
+      "subject": "doc: plan 8051/STC and Z80 bench support",
+      "ancestor_of_main": true
+    },
+    {
+      "sha": "f2a7e88a6fa5cfc14e4a4acf4faae0db2670d474",
+      "ref": "origin/docs/integer-printf-evidence-20261130",
+      "committed": "2026-11-30 09:51:10 +0100",
+      "subject": "docs: bind printf closeout to the qualified source content [skip ci]",
+      "ancestor_of_main": true
+    },
+    {
+      "sha": "eb8c7e6686d8a16eb1bac75a5ed7ca06765d16cf",
+      "ref": "origin/codex/integer-printf-20261130",
+      "committed": "2026-11-30 09:18:10 +0100",
+      "subject": "test: qualify integer printf fields across native and target routes",
+      "ancestor_of_main": true
+    },
+    {
+      "sha": "ffd40bcfb0a9a33e393962add181f297e9b51d45",
+      "ref": "origin/docs/scanf-qualification-20261130",
+      "committed": "2026-11-30 08:57:57 +0100",
+      "subject": "Keep later BASIC and MCG integration outside scanner qualification",
+      "ancestor_of_main": true
+    },
+    {
+      "sha": "7d6ca11358483513d94cc24b42c20498c0d11ec1",
+      "ref": "origin/codex/ieee-constants-20261130",
+      "committed": "2026-11-30 06:53:30 +0100",
+      "subject": "Record IEEE qualification, verified artifacts, and completion boundaries",
+      "ancestor_of_main": true
+    },
+    {
+      "sha": "cf5ed8ff44d659c00935989319fe5b17f5a12e62",
+      "ref": "origin/codex/numeric-host-repairs-20261129",
+      "committed": "2026-11-30 00:27:26 +0100",
+      "subject": "docs: close numerical and host qualification with verified package evidence",
+      "ancestor_of_main": true
+    },
+    {
+      "sha": "63066c8ebaef235f76c68a2768ee3a24f8bebffa",
+      "ref": "origin/codex/repair-closeout-20261129",
+      "committed": "2026-11-30 00:08:57 +0100",
+      "subject": "docs: clarify numerical scope and preserve package qualification findings [skip ci]",
+      "ancestor_of_main": false
+    },
+    {
+      "sha": "1feaadf8e376f88e75f674c69872e9005990ab18",
+      "ref": "origin/codex/tempfile-failures-20261129",
+      "committed": "2026-11-29 23:54:47 +0100",
+      "subject": "Contain retained compiler objects in the host test workspace",
+      "ancestor_of_main": true
+    },
+    {
+      "sha": "4ddef2209f57858d7ff3cb6e74244351c943523d",
+      "ref": "origin/codex/decimal-rounding-20261129",
+      "committed": "2026-11-29 23:32:30 +0100",
+      "subject": "fix: stop EM emission when decimal workspace allocation fails",
+      "ancestor_of_main": true
+    },
+    {
+      "sha": "6cc39032166c13cda97614cb2ffbb21a3a89bc21",
+      "ref": "origin/codex/repair-documentation-20261129",
+      "committed": "2026-11-29 23:24:23 +0100",
+      "subject": "docs: checkpoint repair findings and qualification scope [skip ci]",
+      "ancestor_of_main": true
+    },
+    {
+      "sha": "9e59cfdd3629a2698a29679f27ca2c5bee0c3137",
+      "ref": "origin/codex/review-followups-20261129",
+      "committed": "2026-11-29 23:08:20 +0100",
+      "subject": "test: cover valid and malformed Pascal sets and retain error-test timeout logs",
+      "ancestor_of_main": true
+    },
+    {
+      "sha": "94ea443278d7cece24c47a9e3c0cdf66ed9a3c2d",
+      "ref": "origin/fix/pc-set-error-type-20261129",
+      "committed": "2026-11-29 23:02:10 +0100",
+      "subject": "em_pc: avoid crash when set element or set base type is error_type",
+      "ancestor_of_main": true
+    },
+    {
+      "sha": "0afa4837c3fc776eff2850d7c662e18b4b652ed2",
+      "ref": "origin/audit/ack-20261129",
+      "committed": "2026-11-29 22:33:45 +0100",
+      "subject": "docs: close the audit with qualified evidence and scoped next steps [skip ci]",
+      "ancestor_of_main": true
+    },
+    {
+      "sha": "ab6bae01b54a7b09fe48f3aecf4c766eafa66dcb",
+      "ref": "origin/ci/scoped-qualification-20261129",
+      "committed": "2026-11-29 14:07:01 +0100",
+      "subject": "Make expanded CI qualification opt-in",
+      "ancestor_of_main": true
+    },
+    {
+      "sha": "3c843306b4645dad1a56c3616bcba8689bc03169",
+      "ref": "origin/codex/ack-language-plan-20261129",
+      "committed": "2026-11-29 07:58:30 +0100",
+      "subject": "Avoid the BASIC statement separator in the overflow diagnostic comment",
+      "ancestor_of_main": true
+    },
+    {
+      "sha": "a71bef0febc4bb219d4c2ab432fdecde3268a734",
+      "ref": "origin/dtrg-ab",
+      "committed": "2026-11-03 21:57:28 +0100",
+      "subject": "Strip out the weird conditional write code from llgen, as it's of no use  on modern systems and makes dealing with temporary directories  complicated.",
+      "ancestor_of_main": true
+    },
+    {
+      "sha": "292e97c873291058dc7219814af956cdd6fdfb0f",
+      "ref": "origin/dtrg-fixes",
+      "committed": "2025-12-20 23:02:02 +0100",
+      "subject": "Build the readable em library correctly (previously it was generated compact code).",
+      "ancestor_of_main": true
+    },
+    {
+      "sha": "e2b8397041a0653093389c65564007c6e614df41",
+      "ref": "origin/zu2-emu6800",
+      "committed": "2025-12-20 18:33:28 +0100",
+      "subject": "Merge.",
+      "ancestor_of_main": false
+    },
+    {
+      "sha": "07a0fd423189c951c297fe15294a4696bb44b031",
+      "ref": "origin/dtrg-itoa",
+      "committed": "2025-07-30 21:10:49 +0100",
+      "subject": "Actually honour the radix parameter to itoa.",
+      "ancestor_of_main": true
+    },
+    {
+      "sha": "a450193bf60360b8b23c2ef81349ffa50f2fed89",
+      "ref": "origin/dtrg-a68s",
+      "committed": "2025-04-17 23:06:49 +0200",
+      "subject": "Merge from default.",
+      "ancestor_of_main": false
+    },
+    {
+      "sha": "64836c7ce812f4b36908b9acf1c4323f0fa75445",
+      "ref": "origin/dtrg-minixst",
+      "committed": "2025-01-11 02:12:50 +0100",
+      "subject": "O_BINARY only exists on Windows.",
+      "ancestor_of_main": true
+    },
+    {
+      "sha": "7765383b60bf8abc7b16bbba974e96c5e5e59d79",
+      "ref": "origin/dtrg-grind",
+      "committed": "2024-12-16 00:25:12 +0100",
+      "subject": "Add missing file.",
+      "ancestor_of_main": false
+    },
+    {
+      "sha": "cea6b9a140c93f947d4e6071204f064bfd184094",
+      "ref": "origin/dtrg-simplify",
+      "committed": "2024-12-09 02:41:03 +0100",
+      "subject": "Remember to open files in binary mode to avoid stupid translation issues.",
+      "ancestor_of_main": true
+    },
+    {
+      "sha": "be3865ce3dfaad1d751d81908bfc1a80f8545741",
+      "ref": "origin/dtrg-b",
+      "committed": "2024-11-04 21:37:52 +0100",
+      "subject": "Remove the B compiler driver configuration.",
+      "ancestor_of_main": true
+    },
+    {
+      "sha": "7cdd15259cd5f642f52e1af930914cd8f6b3bb98",
+      "ref": "origin/dtrg-cleanup",
+      "committed": "2024-11-04 00:15:28 +0100",
+      "subject": "The compiler sanitisation features are too fragile to use by default, so turning them off.",
+      "ancestor_of_main": true
+    },
+    {
+      "sha": "485b77017f1dd900f74162965b24388e03af72ff",
+      "ref": "origin/dtrg-warnings",
+      "committed": "2024-11-03 22:11:21 +0100",
+      "subject": "Don't use acct() on Haiku.",
+      "ancestor_of_main": false
+    },
+    {
+      "sha": "96e06efefa39b7ccfa77e9d39129b8a2678ddc22",
+      "ref": "origin/dtrg-windowsd",
+      "committed": "2024-10-18 22:14:33 +0200",
+      "subject": "Add missing dependency on aslod.",
+      "ancestor_of_main": true
+    },
+    {
+      "sha": "4eb48b4274200698d54be839a5056fb83317009a",
+      "ref": "origin/dtrg-cpp",
+      "committed": "2024-10-18 21:31:21 +0200",
+      "subject": "Rename an io.h header file to fileio.h; this may be confusing Windows.",
+      "ancestor_of_main": true
+    },
+    {
+      "sha": "c2ae9be491f7e37387a879b1ff04ee17700c37f2",
+      "ref": "origin/dtrg-installer",
+      "committed": "2024-02-26 22:45:45 +0100",
+      "subject": "Merge.",
+      "ancestor_of_main": true
+    },
+    {
+      "sha": "b1e928be1613af93e35d1bf838f33d097b896b56",
+      "ref": "origin/windows",
+      "committed": "2024-02-25 22:26:22 +0100",
+      "subject": "Set up ucrt more better.",
+      "ancestor_of_main": true
+    },
+    {
+      "sha": "2b79a9bd85ea33b5e23b4e1a214b49a36dc09e67",
+      "ref": "origin/dtrg-spectrum",
+      "committed": "2024-02-22 23:48:27 +0100",
+      "subject": "Add compiling but not necessarily working version of a Spectrum plat.",
+      "ancestor_of_main": false
+    },
+    {
+      "sha": "bd4ae38ac268ff284cd53534713866c63f2b0711",
+      "ref": "origin/ez80",
+      "committed": "2024-02-21 01:06:44 +0100",
+      "subject": "Non-functioning attempt to make register corruption work with the new register allocator.",
+      "ancestor_of_main": false
+    },
+    {
+      "sha": "f7265a4c5c2a315f7f8c3469dd7134d7cb1f2c03",
+      "ref": "origin/mcg2",
+      "committed": "2023-06-20 00:00:41 +0200",
+      "subject": "First draft of the structure of a new register allocator.",
+      "ancestor_of_main": false
+    },
+    {
+      "sha": "4664e0c6080c619c899e78a0b8469dbd53bc4d44",
+      "ref": "origin/agonmos",
+      "committed": "2023-06-10 14:07:32 +0200",
+      "subject": "Add a pass to eliminate redundant vreg copies (which happens a lot for hops with no insels).",
+      "ancestor_of_main": false
+    },
+    {
+      "sha": "ee7bc0d5886a19e6ecaaa647fb4b6baa93917724",
+      "ref": "origin/dtrg-6502",
+      "committed": "2023-01-08 21:03:10 +0000",
+      "subject": "Merge from master.",
+      "ancestor_of_main": false
+    },
+    {
+      "sha": "840b61fe58561380dcd2a5174a3c6c98bfe17038",
+      "ref": "origin/gh-pages",
+      "committed": "2022-08-19 21:04:53 +0200",
+      "subject": "Update documentation.",
+      "ancestor_of_main": false
+    },
+    {
+      "sha": "a463f96a0df4700ff5869b7a21fafac796e55b7f",
+      "ref": "origin/dtrg-osx",
+      "committed": "2022-06-20 20:08:16 +0200",
+      "subject": "Add Windows dependencies.",
+      "ancestor_of_main": false
+    },
+    {
+      "sha": "d568ffc5d09d6671ac9411b4e5e6151722dce8da",
+      "ref": "origin/dtrg-buildfailures",
+      "committed": "2020-06-11 18:23:44 +0200",
+      "subject": "Make sure that llgen zeroes memory after allocation.",
+      "ancestor_of_main": false
+    },
+    {
+      "sha": "7085141d4b796739a2eefced9912f04c4e4a11c2",
+      "ref": "origin/dtrg-z80",
+      "committed": "2019-06-26 19:16:54 +0200",
+      "subject": "Archival checkin on Z80 mcg skeleton.",
+      "ancestor_of_main": false
+    },
+    {
+      "sha": "63638bce98df08f84d248b0132763c155c5d8e36",
+      "ref": "origin/dtrg-8080",
+      "committed": "2019-03-13 22:12:00 +0100",
+      "subject": "Turn lol; loc 1; adu w; stl into inl. (And for subtractions.)",
+      "ancestor_of_main": false
+    },
+    {
+      "sha": "a7b0d7a473e99da686def22f00cb9f18ca9a82a8",
+      "ref": "origin/dtrg-bcectomy",
+      "committed": "2019-02-17 20:40:51 +0100",
+      "subject": "Spend the last rst on cheap fp loading; Star Trek goes to 39456 bytes.  Bodge in some experimental 8085 support, to see if that helps; Star Trek goes to 39302 bytes.",
+      "ancestor_of_main": false
+    },
+    {
+      "sha": "0ee1bb575ec0926f3eca14edfcb76f10a35e3dae",
+      "ref": "origin/dtrg-graphcolouring",
+      "committed": "2018-10-25 04:46:19 +0200",
+      "subject": "Neuter a ghastly O(n^2) algorithm.",
+      "ancestor_of_main": false
+    },
+    {
+      "sha": "f83223158848ed87c09068b4be51972ef52df88a",
+      "ref": "origin/dtrg-powerpc",
+      "committed": "2018-06-17 15:57:37 +0200",
+      "subject": "Remove c99isms. Fix Makefile glitch where optimisation was accidentally turned off.",
+      "ancestor_of_main": false
+    },
+    {
+      "sha": "17a39ab1505e289f31d0ee91b09f9ee6939e456a",
+      "ref": "origin/dtrg-pc86",
+      "committed": "2018-06-03 15:13:43 +0200",
+      "subject": "Modify the pc86 test harness to use 8086tiny instead of qemu. Sadly, some tests fail.",
+      "ancestor_of_main": false
+    },
+    {
+      "sha": "12643f17401f031f7301af9c373d44b51bbe28ab",
+      "ref": "origin/kernigh-linuxppc",
+      "committed": "2018-03-08 18:51:07 -0500",
+      "subject": "Solve some gcc warnings in ego.",
+      "ancestor_of_main": true
+    },
+    {
+      "sha": "12643f17401f031f7301af9c373d44b51bbe28ab",
+      "ref": "origin/kernigh-pr",
+      "committed": "2018-03-08 18:51:07 -0500",
+      "subject": "Solve some gcc warnings in ego.",
+      "ancestor_of_main": true
+    },
+    {
+      "sha": "760da1f421a2fd5f35fdc597dd389dcd332a8c5a",
+      "ref": "origin/kernigh-stdc",
+      "committed": "2017-11-17 17:52:37 -0500",
+      "subject": "Fix build with gcc.",
+      "ancestor_of_main": true
+    },
+    {
+      "sha": "34bfd8a81495f9ad793ba8f028e5ee3f085e9e87",
+      "ref": "origin/zzz-old-reloppc",
+      "committed": "2017-02-07 14:55:51 -0500",
+      "subject": "Use ha16/lo16 to load or store 1, 2, 8 bytes from labels.",
+      "ancestor_of_main": false
+    },
+    {
+      "sha": "6cbea83f7f969910b97e283297a83979634da190",
+      "ref": "origin/kernigh-osx",
+      "committed": "2016-12-05 20:13:29 -0500",
+      "subject": "Don't share as, ncg, top between Linux and Mac OS X.",
+      "ancestor_of_main": true
+    },
+    {
+      "sha": "3fe285f8f8fcff0fd32de4c971400503d72158e0",
+      "ref": "origin/kernigh-pr-osx",
+      "committed": "2016-12-05 21:06:38 +0100",
+      "subject": "Fix some shell issues that would occasionally cause hangs if no tests failed.",
+      "ancestor_of_main": true
+    },
+    {
+      "sha": "e6396f02a536fb015a2b557c1dabc00d8cad8a62",
+      "ref": "origin/dtrg-clang",
+      "committed": "2016-10-30 16:31:08 +0100",
+      "subject": "Remove a bunch of bogus extern declarations for things like strcpy().",
+      "ancestor_of_main": false
+    },
+    {
+      "sha": "bdea2b175301d70788bfa4e9b685dc0f23ac6f13",
+      "ref": "origin/dtrg-pcc",
+      "committed": "2016-09-07 23:09:24 +0200",
+      "subject": "Ooops --- only emit an error in pass 2 or 3, or else we can't handle forward references.",
+      "ancestor_of_main": false
+    },
+    {
+      "sha": "c769bdecf8c5bc9f5dc3bf8cbbe2f060727590a0",
+      "ref": "origin/pcc-import",
+      "committed": "2016-09-06 22:05:28 +0200",
+      "subject": "Update pcc from upstream.",
+      "ancestor_of_main": false
+    },
+    {
+      "sha": "8c94b1316c14e5ad98d8518e2f9c6f25d1566f5f",
+      "ref": "origin/buildsystem",
+      "committed": "2016-09-04 19:23:02 +0200",
+      "subject": "Add unlink system call.",
+      "ancestor_of_main": true
+    },
+    {
+      "sha": "8f5c67b2255d7f469033eb97e8cb520b67845af8",
+      "ref": "origin/unlabeled-1.2.1",
+      "committed": "2015-06-18 23:39:30 +0200",
+      "subject": "Rename branch.",
+      "ancestor_of_main": false
+    },
+    {
+      "sha": "f02016aac6d8e277800fa472d9000232ad1555a0",
+      "ref": "origin/hs",
+      "committed": "2015-06-18 23:39:29 +0200",
+      "subject": "Rename branch.",
+      "ancestor_of_main": false
+    },
+    {
+      "sha": "2be9641058b125af16bbc052fb11ede31329d68b",
+      "ref": "origin/unlabeled-2.17.1",
+      "committed": "2015-06-18 23:39:29 +0200",
+      "subject": "Rename branch.",
+      "ancestor_of_main": false
+    },
+    {
+      "sha": "eebf6cca3322ece615988f0679dfdb15faae72f0",
+      "ref": "origin/unlabeled-2.6.1",
+      "committed": "2015-06-18 23:39:29 +0200",
+      "subject": "Rename branch.",
+      "ancestor_of_main": false
+    },
+    {
+      "sha": "1535c43648423eeedd4ff06cc1af3fe7e0efe2b1",
+      "ref": "origin/unlabeled-2.8.1",
+      "committed": "2015-06-18 23:39:29 +0200",
+      "subject": "Rename branch.",
+      "ancestor_of_main": false
+    },
+    {
+      "sha": "b6ff056a52629fe6f4583483c4796ca9a5080404",
+      "ref": "origin/unlabeled-1.1.1",
+      "committed": "2015-06-18 23:39:28 +0200",
+      "subject": "Rename branch.",
+      "ancestor_of_main": false
+    },
+    {
+      "sha": "b353cb77515adb3ad5ad74bf4e53637f829ae148",
+      "ref": "origin/unlabeled-2.1.1",
+      "committed": "2015-06-18 23:39:28 +0200",
+      "subject": "Rename branch.",
+      "ancestor_of_main": false
+    },
+    {
+      "sha": "b41a45cd26e107dac4f4404b987e8a6ddb8a8918",
+      "ref": "origin/unlabeled-2.2.1",
+      "committed": "2015-06-18 23:39:28 +0200",
+      "subject": "Rename branch.",
+      "ancestor_of_main": false
+    },
+    {
+      "sha": "07074bc2ea09134a66d24d491a1965ee0578771b",
+      "ref": "origin/base_for_orca_with_refs",
+      "committed": "2015-06-18 23:39:27 +0200",
+      "subject": "Rename branch.",
+      "ancestor_of_main": false
+    },
+    {
+      "sha": "b7441b123e4e5a5ab0da8bc98aa228af7da61038",
+      "ref": "origin/less_self_calls",
+      "committed": "2015-06-18 23:39:27 +0200",
+      "subject": "Rename branch.",
+      "ancestor_of_main": false
+    },
+    {
+      "sha": "2bef92cf9784d13d1a169f8bf0720a964929a441",
+      "ref": "origin/no_marshalling_hooks_branch",
+      "committed": "2015-06-18 23:39:27 +0200",
+      "subject": "Rename branch.",
+      "ancestor_of_main": false
+    },
+    {
+      "sha": "0bebc8f2de28cadfc6205b630a8d47fa8ad6059a",
+      "ref": "origin/unlabeled-2.4.1",
+      "committed": "2015-06-18 23:39:27 +0200",
+      "subject": "Rename branch.",
+      "ancestor_of_main": false
+    },
+    {
+      "sha": "c424e6b650349b7f8244a7222749cca426015b59",
+      "ref": "origin/saniya_data_parallel_version",
+      "committed": "2015-06-18 23:39:26 +0200",
+      "subject": "Rename branch.",
+      "ancestor_of_main": false
+    },
+    {
+      "sha": "fd651d83be3fa22649ab10fb1f50532668bffa84",
+      "ref": "origin/stable_2",
+      "committed": "2015-06-18 23:39:26 +0200",
+      "subject": "Rename branch.",
+      "ancestor_of_main": false
+    },
+    {
+      "sha": "7273130b4cfff9a29b6bdcc89b09fac135cb6804",
+      "ref": "origin/release-6-0-pre-4",
+      "committed": "2010-08-04 18:04:08 +0000",
+      "subject": "fixup commit for tag 'release-6-0-pre-4'",
+      "ancestor_of_main": true
+    },
+    {
+      "sha": "58e5e12eadb9f3e70b99859a15919dc13b3da081",
+      "ref": "origin/release-6-0-pre-3",
+      "committed": "2007-04-29 23:09:25 +0000",
+      "subject": "fixup commit for tag 'release-6-0-pre-3'",
+      "ancestor_of_main": true
+    },
+    {
+      "sha": "2d80c1d2c81660d3d68d93549990cafa74943747",
+      "ref": "origin/release-6-0-pre-1",
+      "committed": "2007-02-25 22:49:23 +0000",
+      "subject": "fixup commit for tag 'release-6-0-pre-1'",
+      "ancestor_of_main": true
+    },
+    {
+      "sha": "5cb054f106ba6c7b6db357607c2719c6dba94900",
+      "ref": "origin/llgen-1-0",
+      "committed": "2006-02-04 00:57:05 +0000",
+      "subject": "fixup commit for tag 'llgen-1-0'",
+      "ancestor_of_main": true
+    },
+    {
+      "sha": "cf1a80ecb6f216fd01d58ce8020bdec4d24da1e7",
+      "ref": "origin/release-5-6",
+      "committed": "2005-06-24 23:20:42 +0000",
+      "subject": "fixup commit for tag 'release-5-6'",
+      "ancestor_of_main": true
+    },
+    {
+      "sha": "dc2a339e09386c2952c802ae1095c8d47ddac8e7",
+      "ref": "origin/oct-1",
+      "committed": "1994-12-06 09:12:22 +0000",
+      "subject": "fixup commit for tag 'oct-1'",
+      "ancestor_of_main": true
+    },
+    {
+      "sha": "42e84d8dd2b6a2a7214d811f58bc2634b8edeb2f",
+      "ref": "origin/distr3",
+      "committed": "1989-10-04 10:56:17 +0000",
+      "subject": "fixup commit for tag 'distr3'",
+      "ancestor_of_main": true
+    },
+    {
+      "sha": "8d7ceb6d6ccc4f503db9ff65babc6be102799692",
+      "ref": "origin/distr2",
+      "committed": "1987-08-26 13:58:31 +0000",
+      "subject": "fixup commit for tag 'distr2'",
+      "ancestor_of_main": true
+    },
+    {
+      "sha": "3f3bddef8fbb49521dbe72a585c32cd62984f77f",
+      "ref": "origin/dist2",
+      "committed": "1985-02-17 00:57:20 +0000",
+      "subject": "fixup commit for tag 'dist2'",
+      "ancestor_of_main": true
+    }
+  ]
+}

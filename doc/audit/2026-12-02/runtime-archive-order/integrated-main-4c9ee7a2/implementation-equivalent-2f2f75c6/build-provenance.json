@@ -1,0 +1,121 @@
+{
+  "schemaVersion": 1,
+  "status": "passed",
+  "observedAt": "2026-12-02T21:29:33Z",
+  "source": "2f2f75c6f97761e40ab838044d310585dd8cfabc",
+  "tree": "b403ed14f1389ef6b85d3a470f3611b4b4d04d42",
+  "helpers": {
+    "doc/audit/2026-12-02/runtime-archive-order/verify_artifact.py": {
+      "bytes": 19657,
+      "sha256": "bfdc0eb609cafcdace862f1cb87dc097b73f60985982c2b9fab2c9bdf0f7423e",
+      "gitBlob": "f8f7a30243319a1cddcd0d3fa9585cf12c9d88b7"
+    },
+    "doc/audit/2026-12-02/runtime-archive-order/compare-packages.py": {
+      "bytes": 11944,
+      "sha256": "dedaa30be59c13fee373d398ba6ece05195116984da862a77a96e35e6a756c80",
+      "gitBlob": "5fc8333cb90a3361a65e1c49a86f2c69d794d6b1"
+    },
+    "doc/audit/2026-12-02/runtime-archive-order/integrated-main-4c9ee7a2/wasm/verify-matrix-membership.py": {
+      "bytes": 13289,
+      "sha256": "b63815d9227f4fba1a1777f2fc9e6640c2ddad6ef08ecd5c9ecf73551842af77",
+      "gitBlob": "759c2c53d9217c332035fc7e46bdc2b49a55d1cc"
+    },
+    "doc/audit/2026-12-02/runtime-archive-order/integrated-main-4c9ee7a2/wasm/completed-main/verify-supplemental-membership.py": {
+      "bytes": 8327,
+      "sha256": "2e9aff7a845f4b939cbaaed9d091cb19bc873f3e1ab79fc1668efa8f911ea57f",
+      "gitBlob": "5da2fdc311e8ed430ad6d2c485fe83cf45285bdf"
+    }
+  },
+  "reports": {
+    "summary.json": {
+      "status": "passed",
+      "bytes": 5997,
+      "sha256": "e5c2c04960217cbef44cb1ea215a02cd34b37842cffc5fc104dba1d2224e9a56"
+    },
+    "matrix-membership.json": {
+      "status": "passed",
+      "bytes": 50889,
+      "sha256": "c863acef43fb40a3e81a1f0d3e8b669185b60c9b255aa3cb2b2c027e80e9a1ee"
+    },
+    "supplemental-membership.json": {
+      "status": "passed",
+      "bytes": 1699,
+      "sha256": "9ff44f2b2887fae499c88b6b95ec5573ededbc7d0f3fa9edfea42f62b2b77a71"
+    },
+    "release-package-comparison.json": {
+      "status": "passed",
+      "bytes": 83427,
+      "sha256": "07e21b8386eec69f22f1b491f2a722c15a70fe768718b9cd02bd2228691e162e"
+    }
+  },
+  "independentBroadBuild": {
+    "id": 46962273125,
+    "head_sha": "2f2f75c6f97761e40ab838044d310585dd8cfabc",
+    "event": "push",
+    "path": ".github/workflows/wasm.yml",
+    "created_at": "2026-12-02T20:20:48Z",
+    "run_started_at": "2026-12-02T20:20:48Z",
+    "updated_at": "2026-12-02T21:24:38Z",
+    "conclusion": "success",
+    "run_attempt": 1
+  },
+  "actualWorkflowJob": {
+    "id": 143753331494,
+    "actualSteps": 69,
+    "allSteps": "completed/success"
+  },
+  "independentReleaseBuild": {
+    "source": "4c9ee7a2d19df66f12568a034bdc3f3c14e91806",
+    "artifact": {
+      "id": 15652061496,
+      "name": "brickwright-ack-wasm",
+      "bytes": 13702994,
+      "sha256": "e1ffc583c2826fad643dabc5a48dd492026a1c5cf07498845f37031c97fdf18d"
+    },
+    "workflow": {
+      "id": 46961761423,
+      "event": "workflow_dispatch",
+      "headSha": "4c9ee7a2d19df66f12568a034bdc3f3c14e91806",
+      "path": ".github/workflows/brickwright-wasm-release.yml",
+      "jobs": [
+        {
+          "name": "package",
+          "id": 143751476787,
+          "passedActualSteps": 14
+        },
+        {
+          "name": "publish",
+          "id": 143765988420,
+          "passedActualSteps": 4
+        }
+      ],
+      "controlFixture": false
+    },
+    "innerZip": {
+      "bytes": 13682872,
+      "sha256": "d38c9d6e9d2343f1a72b3b8725b26b3538d28ee7866f4c0d7593b01d6a9dbc11"
+    },
+    "auditPath": "../brickwright-release/release-audit.json",
+    "auditFile": {
+      "bytes": 5690,
+      "sha256": "73867f03d1fa6c2346a9179dc549a544b9ff238ae37b05b82d20d8c221723db8"
+    }
+  },
+  "supplementalCheckerControls": "../wasm/completed-main/checker-controls/checker-controls.json",
+  "artifact": {
+    "id": 15657141190,
+    "bytes": 195962013,
+    "sha256": "f2c8ea5856fe3816eac94a819b8ff1639872e4424adb502632554c7177915dd6"
+  },
+  "retainedReceipts": {
+    "file": "retained-receipts.tar.xz",
+    "bytes": 565900,
+    "sha256": "eddb0e22fb418039e40d597a459f37811374fc1a2d39807ff1a7f0c97a93d896"
+  },
+  "sourceBoundary": "This broad workflow and its source inventories belong to 2f2f75c6. Original main 4c9ee7a2 has its own separate full workflow 46960853697 and audit; this result does not relabel or complete that run.",
+  "limits": [
+    "Retained byte/report audit, not a local rerun of broad compiler/emulator/browser executions.",
+    "Two independently built Linux packages have identical non-manifest implementation files, decoded payloads and complete normalized archives; complete Git trees, manifests, ZIP bytes and native pre-normalization archive hashes are separate identities.",
+    "No cross-host, mobile/webview, physical-hardware or general language-conformance claim."
+  ]
+}

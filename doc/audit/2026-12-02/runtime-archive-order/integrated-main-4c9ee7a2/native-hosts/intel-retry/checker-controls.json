@@ -1,0 +1,171 @@
+{
+  "schema_version": 1,
+  "scope": "Verifier controls only; synthetic command artifacts and source inventories derived from pinned Git, plus actual cancelled-job rejection. No successful retry, compiler execution or host qualification is claimed.",
+  "helper": {
+    "bytes": 20079,
+    "sha256": "e8d826235b4aefc1e6575e5ddefedf3cfe96a49c26378c9c95971e0d01477683"
+  },
+  "pinned_command_script": {
+    "bytes": 1089,
+    "sha256": "b0dcd2cc8c6220abde096b7459d347ea5e7af4f376c70b473178d26d7de6a00f"
+  },
+  "canonical_git_inventory": {
+    "files": 9148,
+    "sha256": "1bc60c269ef3cad9f8eb7508af450d0ed7270e028ddb377a0da440235b6f180c"
+  },
+  "synthetic_host_inventory": {
+    "files": 9148,
+    "sha256": "cdc24eee709aaef755a00266ed7e1f054de11539e055a249725c7a6466775777"
+  },
+  "controls": [
+    {
+      "name": "synthetic binding accepted",
+      "expected": "acceptance",
+      "passed": true
+    },
+    {
+      "name": "synthetic artifact inventory accepted",
+      "expected": "acceptance",
+      "passed": true
+    },
+    {
+      "name": "wrong workflow head rejected",
+      "expected": "rejection",
+      "observed": "artifact provenance mismatch: source_host",
+      "passed": true
+    },
+    {
+      "name": "unbound artifact ID rejected",
+      "expected": "rejection",
+      "observed": "bound artifact ID mismatch: source_host",
+      "passed": true
+    },
+    {
+      "name": "unexpected run attempt rejected",
+      "expected": "rejection",
+      "observed": "this retry uses a new push, not a workflow rerun",
+      "passed": true
+    },
+    {
+      "name": "incomplete inventory rejected",
+      "expected": "rejection",
+      "observed": "complete five-artifact inventory",
+      "passed": true
+    },
+    {
+      "name": "exact Git-derived host inventory accepted with eight observed symlink modes",
+      "expected": "acceptance",
+      "passed": true
+    },
+    {
+      "name": "changed regular bytes with repaired raw digest rejected",
+      "expected": "rejection",
+      "observed": "regular source entry differs from Git: .clang-format",
+      "passed": true
+    },
+    {
+      "name": "changed regular executable mode with repaired raw digest rejected",
+      "expected": "rejection",
+      "observed": "regular source entry differs from Git: bin/cc-and-mkdep.ack",
+      "passed": true
+    },
+    {
+      "name": "changed symlink target with repaired raw digest rejected",
+      "expected": "rejection",
+      "observed": "symlink source entry differs from Git: plat/linux68k/emu/musashi/example/m68k.h",
+      "passed": true
+    },
+    {
+      "name": "missing source entry with repaired raw digest rejected",
+      "expected": "rejection",
+      "observed": "retained source inventory entry count",
+      "passed": true
+    },
+    {
+      "name": "extra source entry with repaired raw digest rejected",
+      "expected": "rejection",
+      "observed": "retained source inventory entry count",
+      "passed": true
+    },
+    {
+      "name": "duplicate source entry with repaired raw digest rejected",
+      "expected": "rejection",
+      "observed": "duplicate retained source path",
+      "passed": true
+    },
+    {
+      "name": "reordered source entries with repaired raw digest rejected",
+      "expected": "rejection",
+      "observed": "retained source path membership/order",
+      "passed": true
+    },
+    {
+      "name": "unexpected symlink mode with repaired raw digest rejected",
+      "expected": "rejection",
+      "observed": "unexpected observed symlink mode: plat/linux68k/emu/musashi/example/m68k.h",
+      "passed": true
+    },
+    {
+      "name": "extra symlink metadata with repaired raw digest rejected",
+      "expected": "rejection",
+      "observed": "symlink source entry differs from Git: plat/linux68k/emu/musashi/example/m68k.h",
+      "passed": true
+    },
+    {
+      "name": "pinned script and traces accepted with unrelated diagnostics",
+      "expected": "acceptance",
+      "passed": true
+    },
+    {
+      "name": "rehashed changed script rejected",
+      "expected": "rejection",
+      "observed": "command script differs from pinned main",
+      "passed": true
+    },
+    {
+      "name": "missing command trace rejected",
+      "expected": "rejection",
+      "observed": "all 17 command traces must occur exactly once and in order",
+      "passed": true
+    },
+    {
+      "name": "reordered command traces rejected",
+      "expected": "rejection",
+      "observed": "all 17 command traces must occur exactly once and in order",
+      "passed": true
+    },
+    {
+      "name": "duplicate command trace rejected",
+      "expected": "rejection",
+      "observed": "all 17 command traces must occur exactly once and in order",
+      "passed": true
+    },
+    {
+      "name": "command substrings do not substitute for trace lines",
+      "expected": "rejection",
+      "observed": "all 17 command traces must occur exactly once and in order",
+      "passed": true
+    },
+    {
+      "name": "duplicate ZIP member rejected",
+      "expected": "rejection",
+      "observed": "command artifact exact membership",
+      "passed": true
+    },
+    {
+      "name": "unrepaired artifact digest rejected",
+      "expected": "rejection",
+      "observed": "command artifact size/digest",
+      "passed": true
+    },
+    {
+      "name": "actual cancelled first job rejected by strict host verifier",
+      "expected": "rejection",
+      "observed": "whole-job qualification did not succeed",
+      "passed": true
+    }
+  ],
+  "control_count": 25,
+  "passed": true,
+  "qualification_passed": false
+}

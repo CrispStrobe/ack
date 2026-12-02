@@ -1,0 +1,277 @@
+{
+  "schemaVersion": 1,
+  "status": "passed",
+  "errors": [],
+  "workflowHead": "cfef448bf6ab9d049a34abbb5e375afed4947ea7",
+  "workflowRun": 46987421479,
+  "compiledSource": "4c9ee7a2d19df66f12568a034bdc3f3c14e91806",
+  "compiledSourceTree": "e27db8a8af3c55047fb039f924e5cc19737e8903",
+  "scope": "Retained bytes and receipts for four original Intel-macOS regression groups only.",
+  "limits": [
+    "No compiler/build/test reruns or target executions.",
+    "The separate host/job audit establishes actual Intel hardware, clean initial checkout and successful complete original Mac job.",
+    "No arm64 qualification, whole-package reproducibility or complete EM-library regeneration claim."
+  ],
+  "artifacts": {
+    "optimizer": {
+      "id": 15664457087,
+      "name": "ack-em-opt-binary-macos-cfef448bf6ab9d049a34abbb5e375afed4947ea7",
+      "bytes": 8955,
+      "sha256": "be8dc2323b66a007530243ef4ea4e1bd7f96e8e4cba41c0b370ad2cbdb86bea5"
+    },
+    "emMetadata": {
+      "id": 15664472063,
+      "name": "ack-em-library-reproducibility-macos-cfef448bf6ab9d049a34abbb5e375afed4947ea7",
+      "bytes": 1135429,
+      "sha256": "cf03dab4b5b8a3e3c8a671fb5093279803cb7e266d40809c573fa0d0ca304740"
+    }
+  },
+  "optimizer": {
+    "cells": 4,
+    "ordinaryLibraryComparisons": 4,
+    "retainedRoundtripComparisons": 8,
+    "requiredRejections": 2,
+    "commands": 29,
+    "tools": {
+      "/Users/runner/work/ack/ack/.obj/staging/lib/ack/em_encode": "4aae37eb1a3a902dba773523787f243db18b4069012e07e20fadfa016c255489",
+      "/Users/runner/work/ack/ack/.obj/staging/lib/ack/em_decode": "adc80ee9f69caa1176561d83bdcf8a23a91dd3147071d098df317aa2f6779a88",
+      "/Users/runner/work/ack/ack/.obj/staging/lib/ack/em_opt": "79f5379705f3969f7d9e7e40cf7be5e7f65c07291e356bc6a1cc7621df3a9223",
+      "/Users/runner/work/ack/ack/.obj/staging/lib/ack/em_opt2": "e1967198849ddb378f345e8824fe8db52ac2c98ed70e278f0e5be5cd7557045d"
+    },
+    "toolRoles": {
+      "em_encode": {
+        "path": "/Users/runner/work/ack/ack/.obj/staging/lib/ack/em_encode",
+        "sha256": "4aae37eb1a3a902dba773523787f243db18b4069012e07e20fadfa016c255489"
+      },
+      "em_decode": {
+        "path": "/Users/runner/work/ack/ack/.obj/staging/lib/ack/em_decode",
+        "sha256": "adc80ee9f69caa1176561d83bdcf8a23a91dd3147071d098df317aa2f6779a88"
+      },
+      "em_opt": {
+        "path": "/Users/runner/work/ack/ack/.obj/staging/lib/ack/em_opt",
+        "sha256": "79f5379705f3969f7d9e7e40cf7be5e7f65c07291e356bc6a1cc7621df3a9223"
+      },
+      "em_opt2": {
+        "path": "/Users/runner/work/ack/ack/.obj/staging/lib/ack/em_opt2",
+        "sha256": "e1967198849ddb378f345e8824fe8db52ac2c98ed70e278f0e5be5cd7557045d"
+      }
+    },
+    "limits": [
+      "Native optimizer/codec binaries are not retained in this artifact.",
+      "Some command stdout/stderr are recorded only as hashes/text; the retained compact outputs are rehashed."
+    ]
+  },
+  "cSourceMetadata": {
+    "candidateCells": 90,
+    "pairedCompactComparisons": 24,
+    "pairedDebugComparisons": 12,
+    "recordedToolStabilityObservation": 1,
+    "comparisons": 37,
+    "commands": 186,
+    "tools": {
+      "/Users/runner/work/ack/ack/.obj/staging/lib/ack/em_encode": "4aae37eb1a3a902dba773523787f243db18b4069012e07e20fadfa016c255489",
+      "/Users/runner/work/ack/ack/.obj/staging/lib/ack/em_decode": "adc80ee9f69caa1176561d83bdcf8a23a91dd3147071d098df317aa2f6779a88",
+      "/Users/runner/work/ack/ack/.obj/staging/lib/ack/em_cemcom.ansi": "50193718017cf4e29a2526ffc13cbbd4a6ec7667bf515bd5d696edcffb8995c8"
+    },
+    "toolRoles": {
+      "em_encode": {
+        "path": "/Users/runner/work/ack/ack/.obj/staging/lib/ack/em_encode",
+        "sha256": "4aae37eb1a3a902dba773523787f243db18b4069012e07e20fadfa016c255489"
+      },
+      "em_decode": {
+        "path": "/Users/runner/work/ack/ack/.obj/staging/lib/ack/em_decode",
+        "sha256": "adc80ee9f69caa1176561d83bdcf8a23a91dd3147071d098df317aa2f6779a88"
+      },
+      "em_cemcom.ansi": {
+        "path": "/Users/runner/work/ack/ack/.obj/staging/lib/ack/em_cemcom.ansi",
+        "sha256": "50193718017cf4e29a2526ffc13cbbd4a6ec7667bf515bd5d696edcffb8995c8"
+      }
+    },
+    "limits": [
+      "No baseline compiler is selected by this Mac job; no retained baseline-failure claim.",
+      "The final recorded tool-stability check is a CI observation; tool binaries are absent.",
+      "Debug N_SO remains physical; no debug-build or whole-package reproducibility claim."
+    ]
+  },
+  "archivePadding": {
+    "controls": 18,
+    "completeArchiveByteComparisons": 16,
+    "retainedLegacyReadSnapshots": 2,
+    "exactPrintedMemberComparison": 1,
+    "commands": 18,
+    "aalSha256": "d10efb4a3de5dff84d65f151e81647a64321c4bdf66560415575406203abfb49",
+    "limits": [
+      "Extracted member files were removed with the CI temporary directory; extraction contents remain a recorded CI observation.",
+      "Legacy input/read snapshots intentionally contain nonzero or missing padding; they are not rejected output artifacts.",
+      "The staged aal executable is not retained; its digest is recorded only."
+    ]
+  },
+  "algolMetadata": {
+    "members": 42,
+    "models": [
+      "em24",
+      "em44"
+    ],
+    "commands": 86,
+    "tools": {
+      "aal": {
+        "path": "/Users/runner/work/ack/ack/.obj/staging/bin/aal",
+        "bytes": 27928,
+        "sha256": "d10efb4a3de5dff84d65f151e81647a64321c4bdf66560415575406203abfb49"
+      },
+      "em_decode": {
+        "path": "/Users/runner/work/ack/ack/.obj/staging/lib/ack/em_decode",
+        "bytes": 30472,
+        "sha256": "adc80ee9f69caa1176561d83bdcf8a23a91dd3147071d098df317aa2f6779a88"
+      }
+    },
+    "recordedArchives": {
+      "em24": {
+        "path": "/Users/runner/work/ack/ack/.obj/staging/share/ack/em24/liba68s.a",
+        "bytes": 95926,
+        "sha256": "6ebc90d89e91a3e1127b22d93008c36405347586aeb0a63bfedb44735f6c3529"
+      },
+      "em44": {
+        "path": "/Users/runner/work/ack/ack/.obj/staging/share/ack/em44/liba68s.a",
+        "bytes": 96490,
+        "sha256": "749120df28554f62247570d7594635edaf11c6122e95bfce81fbfa70afb54d3e"
+      }
+    },
+    "limits": [
+      "Line counts are retained observations, not independently specified expected values.",
+      "Complete staged archives and tool executables are not retained; only the extracted member/decoded bytes are rehashed.",
+      "This inspects existing staged C members; it does not rebuild libraries, inspect Pascal implementation or execute target programs."
+    ]
+  },
+  "pinnedInputs": {
+    "scripts/test-em-opt-binary.py": {
+      "bytes": 10562,
+      "sha256": "6e5c4fba104f63ab6564b0a72b07706217f0abb894099cea53fa181297c4ed5b"
+    },
+    "scripts/test-c-source-metadata.py": {
+      "bytes": 15258,
+      "sha256": "8d20cf05c782bdacd744bdb5f32b125667dafb798c82294e4963b9c5f545f417"
+    },
+    "tests/archiver/padding.py": {
+      "bytes": 13646,
+      "sha256": "3969250cdb692528a2b47ebb2c9da20ad77d75bb7e22fb8cfc615256d90545d5"
+    },
+    "scripts/test-a68-library-metadata.py": {
+      "bytes": 8699,
+      "sha256": "8dfb4299eeb85f7df61c9e2e28145adc1ae485ca182401bdbe33d692a8438d28"
+    },
+    "lang/a68s/liba68s/Makefile": {
+      "bytes": 4713,
+      "sha256": "1e7dcc6a239ad012bff944747a2115d60482fe93f9cff708d6e653c2741542ef"
+    },
+    "lang/a68s/liba68s/aclose.c": {
+      "bytes": 526,
+      "sha256": "a4c354e64ee711fb68d966d90000781acabdd153f2c5884c0ee20ec801d1980f"
+    },
+    "lang/a68s/liba68s/aopen.c": {
+      "bytes": 1295,
+      "sha256": "cadcbb2af29ca32c78c34108c53441b19f73be4e7d5d1c161ef5616bc54f0d60"
+    },
+    "lang/a68s/liba68s/powi.c": {
+      "bytes": 386,
+      "sha256": "741409b89c15cd4bd618a5142fb8b6f43d4e8048ae6cbe4283e56efb506a1db6"
+    },
+    "lang/a68s/liba68s/powr.c": {
+      "bytes": 399,
+      "sha256": "672ef82fd037415cb1084ab471a4230f2daa6c09009083357d2ad40df0ae5f52"
+    },
+    "lang/a68s/liba68s/mod.c": {
+      "bytes": 141,
+      "sha256": "277552c104383f988e061426956bc122adcee788de045388c4b702d312c64476"
+    },
+    "lang/a68s/liba68s/entier.c": {
+      "bytes": 246,
+      "sha256": "deee51b1a5079e7535016700dd5c026ca01cfe3ce226ae25069607f079536c41"
+    },
+    "lang/a68s/liba68s/signi.c": {
+      "bytes": 94,
+      "sha256": "5f2ad6d50ccbea96de67dc09f6e63a26f59e26253775150fcc98a839517b64e7"
+    },
+    "lang/a68s/liba68s/signr.c": {
+      "bytes": 101,
+      "sha256": "e78b36df6b465ae3336d23a1748d04dba27bafd181f3738c755ffc98502df273"
+    },
+    "lang/a68s/liba68s/timesten.c": {
+      "bytes": 452,
+      "sha256": "33e377fe58bf5395734f181ffb3ceddb3b696c897f383780c1fb346d0eb47350"
+    },
+    "lang/a68s/liba68s/shl.c": {
+      "bytes": 132,
+      "sha256": "010a2f839e47601a38aeb16f3bb8a671bdc740c08092158f77cd8177a1710f44"
+    },
+    "lang/a68s/liba68s/shr.c": {
+      "bytes": 132,
+      "sha256": "83d06a95681ab21997a05c9f414ee17a1b934c9974b1fd8cc470eb68679a0803"
+    },
+    "lang/a68s/liba68s/time.c": {
+      "bytes": 284,
+      "sha256": "5b993fb1aa431b4f1bbd6a754c1f0887d4dc837e0ea1c98eac8accfcd9c69509"
+    },
+    "lang/a68s/liba68s/sin.c": {
+      "bytes": 94,
+      "sha256": "c99497f4a8c7fc26a0a1bf9c40cde5618cf2acd4a40671b55a4c334e980ab23f"
+    },
+    "lang/a68s/liba68s/cos.c": {
+      "bytes": 94,
+      "sha256": "b48b16118d6fa7531972ac50b54246eda5622ded6f33d3e5cfa62239c87beb6f"
+    },
+    "lang/a68s/liba68s/arctan.c": {
+      "bytes": 97,
+      "sha256": "3ce6ab1428c35af1789d4f4d6ae8ca0b4053d636eced46612b4c3bee78ec1afb"
+    },
+    "lang/a68s/liba68s/sqrt.c": {
+      "bytes": 114,
+      "sha256": "b671df1f189d2af1e7f915b15224ddbfd8d70ee27bf99c7606c64b4df5735ff4"
+    },
+    "lang/a68s/liba68s/exp.c": {
+      "bytes": 94,
+      "sha256": "665d13686e3ea0411c72cd6e7c3e2c365b3b5cfef243f3dc20103ed511ae7834"
+    },
+    "lang/a68s/liba68s/ln.c": {
+      "bytes": 94,
+      "sha256": "8ae3cbe28fd4c28ede32dcdf3e83c55f4a80fd4888b912951bca729aac917525"
+    },
+    "lang/a68s/liba68s/maxr.c": {
+      "bytes": 96,
+      "sha256": "252a0c80d429bd51dc41ca3f4d004c81044a49776fca7db3a1458f2e7b82c6e8"
+    },
+    "lang/a68s/liba68s/cleanup.c": {
+      "bytes": 675,
+      "sha256": "031ab69385052d1f707c2cbd973be7d5f695c161ad3e49f4aba798d566b94d4b"
+    },
+    "lang/a68s/liba68s/ini.c": {
+      "bytes": 538,
+      "sha256": "c56f75d6b0d4b60a1902b9258b34bb43aa29ab9f529ee2bae662c54a6c25695b"
+    }
+  },
+  "sharedByteVerifier": {
+    "path": "doc/audit/2026-12-02/runtime-archive-order/verify_artifact.py",
+    "bytes": 19657,
+    "sha256": "bfdc0eb609cafcdace862f1cb87dc097b73f60985982c2b9fab2c9bdf0f7423e"
+  },
+  "sourceInventory": {
+    "files": 9148,
+    "sha256": "cdc24eee709aaef755a00266ed7e1f054de11539e055a249725c7a6466775777"
+  },
+  "metadataFile": {
+    "bytes": 4593,
+    "sha256": "2b2dc7a29aab0aff814b379e2914905d8cc91f81aa18a90fdb7a59a489048bd6"
+  },
+  "helper": {
+    "bytes": 45558,
+    "sha256": "fe1995591d24e193fe3e3c48c053b3b797476fe5dc9aaa01eba90f324a6d6453"
+  },
+  "retainedBundle": {
+    "file": "retained-regressions.tar.xz",
+    "bytes": 406116,
+    "sha256": "095c4af17ed9a5166daa55e9d8a62a55cfa2d4a78d01951b8a7fda80cd227c1c"
+  },
+  "retainedFileCount": 894,
+  "artifactReferenceDigestsChecked": 1169,
+  "uniqueReferencedFiles": 800
+}

@@ -1,0 +1,422 @@
+{
+  "jobs": [
+    {
+      "id": 143753331494,
+      "name": "multi-language-cpm",
+      "status": "in_progress",
+      "conclusion": null,
+      "run_id": 46962273125,
+      "logs_url": null,
+      "steps": [
+        {
+          "name": "Set up job",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 1
+        },
+        {
+          "name": "Run actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 2
+        },
+        {
+          "name": "Run actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 3
+        },
+        {
+          "name": "Check SDK parsing and JavaScript API contracts",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 4
+        },
+        {
+          "name": "Install native and browser dependencies",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 5
+        },
+        {
+          "name": "Check reproducible MIPS assembler tables",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 6
+        },
+        {
+          "name": "Install the pinned Emscripten SDK",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 7
+        },
+        {
+          "name": "Build the native oracle, hosted compiler and CP/M runner",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 8
+        },
+        {
+          "name": "Extract the distributable compiler package",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 9
+        },
+        {
+          "name": "Check logical source records and archive padding in the rebuilt toolchain",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 10
+        },
+        {
+          "name": "Check out the pinned STC CPU emulator",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 11
+        },
+        {
+          "name": "Build the bounded STC CPU runner",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 12
+        },
+        {
+          "name": "Check the release package before integration",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 13
+        },
+        {
+          "name": "Check i51 binary32 arithmetic and subnormal comparisons",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 14
+        },
+        {
+          "name": "Check actual 8080 range checks and resumable traps",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 15
+        },
+        {
+          "name": "Check compact diagnostics and unchanged exit callback semantics",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 16
+        },
+        {
+          "name": "Execute all five compact Occam profiles and retained i51 arguments",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 17
+        },
+        {
+          "name": "Check link-time RAM boundaries against actual startup layout",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 18
+        },
+        {
+          "name": "Check interrupted main-stack preservation on all five i51 platforms",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 19
+        },
+        {
+          "name": "Execute constrained language profiles and Pascal buffer controls",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 20
+        },
+        {
+          "name": "Check floating conversion classes against independent IEEE values",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 21
+        },
+        {
+          "name": "Check MCG aggregate memory and scoped HOL initialization",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 22
+        },
+        {
+          "name": "Check Pascal division through all checked target models",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 23
+        },
+        {
+          "name": "Check MIPS decomposition, masks and instruction encodings",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 24
+        },
+        {
+          "name": "Execute restored Fortran runtimes on Linux, CP/M, EM and four STC parts",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 25
+        },
+        {
+          "name": "Check Fortran format growth, all unit IDs and allocation failures",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 26
+        },
+        {
+          "name": "Execute restored Occam controls on four Linux targets and all full EM models",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 27
+        },
+        {
+          "name": "Reject missing and contradictory retained Occam evidence",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 28
+        },
+        {
+          "name": "Execute real CP/M Occam channels, files and readiness controls",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 29
+        },
+        {
+          "name": "Check VideoCore Occam UART byte traces and false expectations",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 30
+        },
+        {
+          "name": "Check i386 set membership before variable shifts",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 31
+        },
+        {
+          "name": "Execute PC and Z80 Occam and check the constrained V7 contract",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 32
+        },
+        {
+          "name": "Execute both DOS Occam runtimes with verified DOSBox-X and CWSDPMI",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 33
+        },
+        {
+          "name": "Check installed Darwin, Minix, DOS, V7 and VideoCore Occam links",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 34
+        },
+        {
+          "name": "Check full EM C I/O and Pascal pointer widths",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 35
+        },
+        {
+          "name": "Check direct and buffered Modula-2 I/O on every EM data model",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 36
+        },
+        {
+          "name": "Preserve cached local-frame values across i386 STR 0",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 37
+        },
+        {
+          "name": "Execute VideoCore IV helper bytes and check language links",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 38
+        },
+        {
+          "name": "Compare native and Wasm Fortran frontend output and diagnostics",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 39
+        },
+        {
+          "name": "Compare native and Wasm Occam frontend bytes and diagnostics",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 40
+        },
+        {
+          "name": "Compare full checked EM execution on native and Wasm hosts",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 41
+        },
+        {
+          "name": "Compare full Occam runtime execution on native and Wasm EM hosts",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 42
+        },
+        {
+          "name": "Execute the compact EM host and preserve the original UART profile",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 43
+        },
+        {
+          "name": "Compare both real Algol compiler models and source failures on native and Wasm hosts",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 44
+        },
+        {
+          "name": "Execute installed Algol programs and retain explicit link-only routes",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 45
+        },
+        {
+          "name": "Preserve empty EM initializers and malformed-label rejection",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 46
+        },
+        {
+          "name": "Check EM console seek refusal and monitor stack effects",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 47
+        },
+        {
+          "name": "Check Pascal file records against target data models",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 48
+        },
+        {
+          "name": "Check MINIX header and relocation bytes in native and Wasm",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 49
+        },
+        {
+          "name": "Compare every advertised language and target in Node and three browsers",
+          "status": "in_progress",
+          "conclusion": null,
+          "number": 50
+        },
+        {
+          "name": "Qualify target selection and real editor downloads in three browsers",
+          "status": "pending",
+          "conclusion": null,
+          "number": 51
+        },
+        {
+          "name": "Qualify the i51 compatibility API and actual demo through the canonical package",
+          "status": "pending",
+          "conclusion": null,
+          "number": 52
+        },
+        {
+          "name": "Preserve i51 assembly across native and Wasm output buffering",
+          "status": "pending",
+          "conclusion": null,
+          "number": 53
+        },
+        {
+          "name": "Check Pascal range failures through the public compiler and CP/M worker APIs",
+          "status": "pending",
+          "conclusion": null,
+          "number": 54
+        },
+        {
+          "name": "Check Pascal bounds and diagnostics in the actual Wasm frontend",
+          "status": "pending",
+          "conclusion": null,
+          "number": 55
+        },
+        {
+          "name": "Check CP/M console closure and failed file operations",
+          "status": "pending",
+          "conclusion": null,
+          "number": 56
+        },
+        {
+          "name": "Check native optimizer binary library output",
+          "status": "pending",
+          "conclusion": null,
+          "number": 57
+        },
+        {
+          "name": "Compare native, Node and browser artifacts and execute CP/M outputs",
+          "status": "pending",
+          "conclusion": null,
+          "number": 58
+        },
+        {
+          "name": "Execute qualified CP/M programs and bounded runner controls in Node and three browsers",
+          "status": "pending",
+          "conclusion": null,
+          "number": 59
+        },
+        {
+          "name": "Qualify application embedding and artifact downloads in three browser engines",
+          "status": "pending",
+          "conclusion": null,
+          "number": 60
+        },
+        {
+          "name": "Qualify disconnected startup, compilation and CP/M execution in three browser engines",
+          "status": "pending",
+          "conclusion": null,
+          "number": 61
+        },
+        {
+          "name": "Rebuild every packaged EM library and verify exact payloads",
+          "status": "pending",
+          "conclusion": null,
+          "number": 62
+        },
+        {
+          "name": "Qualify a fresh single-target MIPS package",
+          "status": "pending",
+          "conclusion": null,
+          "number": 63
+        },
+        {
+          "name": "Summarize source-bound Wasm qualification",
+          "status": "pending",
+          "conclusion": null,
+          "number": 64
+        },
+        {
+          "name": "Preserve the package and qualification receipts",
+          "status": "pending",
+          "conclusion": null,
+          "number": 65
+        },
+        {
+          "name": "Post Check out the pinned STC CPU emulator",
+          "status": "pending",
+          "conclusion": null,
+          "number": 128
+        },
+        {
+          "name": "Post Run actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020",
+          "status": "pending",
+          "conclusion": null,
+          "number": 129
+        },
+        {
+          "name": "Post Run actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1",
+          "status": "pending",
+          "conclusion": null,
+          "number": 130
+        }
+      ]
+    }
+  ]
+}

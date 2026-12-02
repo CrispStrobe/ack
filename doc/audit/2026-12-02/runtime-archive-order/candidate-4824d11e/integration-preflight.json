@@ -1,0 +1,118 @@
+{
+  "schemaVersion": 1,
+  "observedAt": "2026-12-02T18:32:15Z",
+  "repository": "CrispStrobe/ack",
+  "candidateRevision": "4824d11ee55cde078fabeabac2f33cccf014ff18",
+  "candidateTree": "31c00ba989fa2047a400f3ed568d51a9216e86bf",
+  "remoteHeads": {
+    "default": "4ce1a9b19285771b14a86b104b3f97285de3052d",
+    "docs/runtime-archive-qualification-20261202": "375f8f82a5ece54e9e7c48fc32730ecd3671a326",
+    "feat/cem-odd-local-init": "af6fb08a7b0c6581df46264b961959418b718e8d",
+    "fix/stable-runtime-archive-order": "4824d11ee55cde078fabeabac2f33cccf014ff18",
+    "main": "21d71c8f6e3efe2e33ec997646c0b92cebebe0fa"
+  },
+  "remoteBranchCount": 125,
+  "branchesDifferingFromLocal": [],
+  "branchInventory": "integration-branch-heads.json",
+  "openPRs": [
+    {
+      "number": 121,
+      "state": "open",
+      "draft": false,
+      "branch": "fix/stable-runtime-archive-order",
+      "labels": [
+        "ci:full",
+        "ci:compiler"
+      ]
+    },
+    {
+      "number": 122,
+      "state": "open",
+      "draft": true,
+      "branch": "feat/cem-odd-local-init",
+      "ownerBoundary": "Separate frontend owner; exclude from this delivery."
+    },
+    {
+      "number": 123,
+      "state": "open",
+      "draft": true,
+      "branch": "docs/runtime-archive-qualification-20261202",
+      "labels": [],
+      "base": "fix/stable-runtime-archive-order",
+      "ownerBoundary": "Root/docs agent may advance documentation while implementation remains fixed."
+    }
+  ],
+  "branchProtection": {
+    "mainProtected": false,
+    "requiredChecks": [],
+    "rulesets": []
+  },
+  "expectedMergeWorkflows": [
+    {
+      "file": ".github/workflows/ccpp.yml",
+      "name": "C/C++ CI",
+      "activeJobs": [
+        "build-linux"
+      ],
+      "skippedJobs": [
+        "build-macos",
+        "build-windows"
+      ],
+      "note": "macOS/Windows require workflow_dispatch or labeled PR; current candidate PR host results retain their exact checkout/source identity."
+    },
+    {
+      "file": ".github/workflows/cuf64-runtime.yml",
+      "name": "cuf64 runtime",
+      "activeJobs": [
+        "cuf64"
+      ]
+    },
+    {
+      "file": ".github/workflows/brickwright-smoke.yml",
+      "name": "Brickwright DOS and CP/M compile matrix",
+      "activeJobs": [
+        "compile (consumer-pin)",
+        "compile (fork-head)"
+      ]
+    },
+    {
+      "file": ".github/workflows/wasm.yml",
+      "name": "Wasm hosted compiler",
+      "activeJobs": [
+        "multi-language-cpm"
+      ]
+    },
+    {
+      "file": ".github/workflows/release.yml",
+      "name": "Compiler packages and versioned releases",
+      "activeJobs": [
+        "source",
+        "build-windows"
+      ],
+      "skippedJobs": [
+        "build-linux",
+        "publish"
+      ],
+      "note": "Main push builds the Windows installer; generic publication requires explicit v* tag. Linux branch package is supplied by C/C++ CI."
+    },
+    {
+      "file": ".github/workflows/brickwright-wasm-release.yml",
+      "name": "Brickwright ACK Wasm package",
+      "activeJobs": [
+        "package",
+        "publish"
+      ],
+      "note": "PR #121 changes matching main-push paths. Publishes a prerelease named brickwright-wasm-<actual merge SHA> after its own package smoke. This workflow does not depend on the broader WASM workflow."
+    }
+  ],
+  "expectedActiveJobs": 9,
+  "ordering": [
+    "After current-source Windows passes, recheck candidate/main heads and merge #121 with its expected head lease, preserving ancestry and allowing normal CI.",
+    "Verify actual implementation merge M has candidate full Git tree 31c00ba989fa2047a400f3ed568d51a9216e86bf. Hold main stable until all applicable merge workflows and independent artifact audits complete.",
+    "Finish docs/evidence on #123 with skip-ci checkpoints; retarget to main after #121. Verify only PLAN.md, README.md and doc/** differ from qualified implementation.",
+    "Merge #123 with an explicit [skip ci] merge commit message and expected head lease. Keep artifacts bound to implementation merge M; report final documentation merge D separately.",
+    "Check ancestry and guarded fast-forward default to final D without forcing. Verify both remote heads; D's skip marker avoids redundant default CI."
+  ],
+  "skipDocumentationSource": "https://docs.github.com/en/actions/how-tos/manage-workflow-runs/skip-workflow-runs",
+  "mutationsByThisAgent": []
+}

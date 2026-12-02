@@ -1,0 +1,38 @@
+{
+  "status": "passed",
+  "purpose": "Controls of the new source/cell membership verifier only; no new compiler or current-main artifact qualification.",
+  "helperSha256": "b63815d9227f4fba1a1777f2fc9e6640c2ddad6ef08ecd5c9ecf73551842af77",
+  "positiveControl": {
+    "source": "d2da1324bdf929dd35e86f4195ad20beeaf6c145",
+    "artifactId": 15646048082,
+    "artifactSha256": "0cb7e708f8ca7561f87cde04750048ca71b638b5fc95bcf10d3e6051e1c8098f",
+    "status": "passed",
+    "report": "membership-predecessor-control.json"
+  },
+  "negativeControls": [
+    {
+      "id": "missing-cell",
+      "input": "synthetic receipt-only ZIP wrapper derived from audited predecessor",
+      "mutation": "delete last declared cell",
+      "expectedOutcome": "reject",
+      "actualOutcome": "rejected",
+      "diagnostic": "complete ordered matrix cells"
+    },
+    {
+      "id": "changed-fixture",
+      "input": "synthetic receipt-only ZIP wrapper derived from audited predecessor",
+      "mutation": "change fixture bytes and its expected output in case input",
+      "expectedOutcome": "reject",
+      "actualOutcome": "rejected",
+      "diagnostic": "source-derived fixture bytes and expected outputs"
+    },
+    {
+      "id": "wrong-source",
+      "input": "synthetic receipt-only ZIP wrapper derived from audited predecessor",
+      "mutation": "request current main source for predecessor receipt",
+      "expectedOutcome": "reject",
+      "actualOutcome": "rejected",
+      "diagnostic": "report source revision"
+    }
+  ]
+}

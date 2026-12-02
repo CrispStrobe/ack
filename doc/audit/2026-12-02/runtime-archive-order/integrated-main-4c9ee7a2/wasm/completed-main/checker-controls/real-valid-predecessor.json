@@ -1,0 +1,62 @@
+{
+  "schemaVersion": 1,
+  "status": "passed",
+  "source": "d2da1324bdf929dd35e86f4195ad20beeaf6c145",
+  "errors": [],
+  "limits": [
+    "Depends on the separately completed full verifier for Git-source reconstruction and matrix/EM-regeneration checks.",
+    "Full and isolated MIPS packages were built within one Linux CI job; no cross-host or whole-package reproducibility claim."
+  ],
+  "artifact": {
+    "id": 15646048082,
+    "bytes": 195933754,
+    "sha256": "0cb7e708f8ca7561f87cde04750048ca71b638b5fc95bcf10d3e6051e1c8098f"
+  },
+  "fullVerifierSummary": {
+    "bytes": 5997,
+    "sha256": "49d0670b9aa1fd0f2a73b83cd7d15d4b4a2b3d8ce5e74ff44943ae627edfeecd"
+  },
+  "packages": [
+    {
+      "package": "full",
+      "prefix": "wasm",
+      "entries": 146,
+      "manifestFiles": 145,
+      "payloads": 551,
+      "archives": 218,
+      "wasmModules": 61,
+      "uniqueFlatRegularFilesAndExactInventories": "passed"
+    },
+    {
+      "package": "mips",
+      "prefix": "wasm-mips-only/.obj/wasm",
+      "entries": 58,
+      "manifestFiles": 57,
+      "payloads": 103,
+      "archives": 10,
+      "wasmModules": 17,
+      "uniqueFlatRegularFilesAndExactInventories": "passed"
+    }
+  ],
+  "bothSourceInventoriesMatchPinnedGit": {
+    "files": 9147,
+    "sha256": "f971ca0e9b0e0173fcc0855fc3ea2e767251dfa446ebd0113b4996bf60869773"
+  },
+  "sourceExcludedPaths": [
+    ".obj",
+    ".ninja_log",
+    "compile_commands.json",
+    "bdos.img"
+  ],
+  "fullAndIsolatedMipsBytes": {
+    "status": "passed",
+    "completeMipsSubsetCounts": {
+      "payloads": 103,
+      "wasm": 17,
+      "archives": 10
+    },
+    "differentPayloads": [],
+    "differentWasmModules": [],
+    "differentArchives": []
+  }
+}

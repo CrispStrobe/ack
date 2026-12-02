@@ -1,0 +1,105 @@
+{
+  "total_count": 5,
+  "artifacts": [
+    {
+      "id": 15664741515,
+      "node_id": "MDg6QXJ0aWZhY3QxNTY2NDc0MTUxNQ==",
+      "name": "ack-intel-macos-source-host-4c9ee7a2-46987421479-1",
+      "size_in_bytes": 1071,
+      "url": "https://api.github.com/repos/CrispStrobe/ack/actions/artifacts/15664741515",
+      "archive_download_url": "https://api.github.com/repos/CrispStrobe/ack/actions/artifacts/15664741515/zip",
+      "expired": false,
+      "digest": "sha256:a73aa5ca7e7528b8d9039d3054a7ee922ff7d374a4b9fc3cd9ff448fa1679b18",
+      "created_at": "2026-12-02T23:02:08Z",
+      "updated_at": "2026-12-02T23:02:08Z",
+      "expires_at": "2027-03-02T22:41:03Z",
+      "workflow_run": {
+        "id": 46987421479,
+        "repository_id": 1476300213,
+        "head_repository_id": 1476300213,
+        "head_branch": "ci/macos-intel-4c9ee7a2-20261202",
+        "head_sha": "cfef448bf6ab9d049a34abbb5e375afed4947ea7"
+      }
+    },
+    {
+      "id": 15664472063,
+      "node_id": "MDg6QXJ0aWZhY3QxNTY2NDQ3MjA2Mw==",
+      "name": "ack-em-library-reproducibility-macos-cfef448bf6ab9d049a34abbb5e375afed4947ea7",
+      "size_in_bytes": 1135429,
+      "url": "https://api.github.com/repos/CrispStrobe/ack/actions/artifacts/15664472063",
+      "archive_download_url": "https://api.github.com/repos/CrispStrobe/ack/actions/artifacts/15664472063/zip",
+      "expired": false,
+      "digest": "sha256:cf03dab4b5b8a3e3c8a671fb5093279803cb7e266d40809c573fa0d0ca304740",
+      "created_at": "2026-12-02T23:02:06Z",
+      "updated_at": "2026-12-02T23:02:06Z",
+      "expires_at": "2027-03-02T22:41:03Z",
+      "workflow_run": {
+        "id": 46987421479,
+        "repository_id": 1476300213,
+        "head_repository_id": 1476300213,
+        "head_branch": "ci/macos-intel-4c9ee7a2-20261202",
+        "head_sha": "cfef448bf6ab9d049a34abbb5e375afed4947ea7"
+      }
+    },
+    {
+      "id": 15664457087,
+      "node_id": "MDg6QXJ0aWZhY3QxNTY2NDQ1NzA4Nw==",
+      "name": "ack-em-opt-binary-macos-cfef448bf6ab9d049a34abbb5e375afed4947ea7",
+      "size_in_bytes": 8955,
+      "url": "https://api.github.com/repos/CrispStrobe/ack/actions/artifacts/15664457087",
+      "archive_download_url": "https://api.github.com/repos/CrispStrobe/ack/actions/artifacts/15664457087/zip",
+      "expired": false,
+      "digest": "sha256:be8dc2323b66a007530243ef4ea4e1bd7f96e8e4cba41c0b370ad2cbdb86bea5",
+      "created_at": "2026-12-02T23:02:01Z",
+      "updated_at": "2026-12-02T23:02:01Z",
+      "expires_at": "2027-03-02T22:41:03Z",
+      "workflow_run": {
+        "id": 46987421479,
+        "repository_id": 1476300213,
+        "head_repository_id": 1476300213,
+        "head_branch": "ci/macos-intel-4c9ee7a2-20261202",
+        "head_sha": "cfef448bf6ab9d049a34abbb5e375afed4947ea7"
+      }
+    },
+    {
+      "id": 15664437534,
+      "node_id": "MDg6QXJ0aWZhY3QxNTY2NDQzNzUzNA==",
+      "name": "ack-intel-macos-command-log-4c9ee7a2-46987421479-1",
+      "size_in_bytes": 468531,
+      "url": "https://api.github.com/repos/CrispStrobe/ack/actions/artifacts/15664437534",
+      "archive_download_url": "https://api.github.com/repos/CrispStrobe/ack/actions/artifacts/15664437534/zip",
+      "expired": false,
+      "digest": "sha256:3ff3f99fdbc45112792296a2ec8b3c1ece4c2cccf12130c10353f095f66573ef",
+      "created_at": "2026-12-02T23:02:10Z",
+      "updated_at": "2026-12-02T23:02:10Z",
+      "expires_at": "2027-03-02T22:41:03Z",
+      "workflow_run": {
+        "id": 46987421479,
+        "repository_id": 1476300213,
+        "head_repository_id": 1476300213,
+        "head_branch": "ci/macos-intel-4c9ee7a2-20261202",
+        "head_sha": "cfef448bf6ab9d049a34abbb5e375afed4947ea7"
+      }
+    },
+    {
+      "id": 15662002747,
+      "node_id": "MDg6QXJ0aWZhY3QxNTY2MjAwMjc0Nw==",
+      "name": "ack-mips-tables-macos-cfef448bf6ab9d049a34abbb5e375afed4947ea7",
+      "size_in_bytes": 49443,
+      "url": "https://api.github.com/repos/CrispStrobe/ack/actions/artifacts/15662002747",
+      "archive_download_url": "https://api.github.com/repos/CrispStrobe/ack/actions/artifacts/15662002747/zip",
+      "expired": false,
+      "digest": "sha256:f0fad3c60db2cf12a8081430cd1953f68932de9da978a1f3f93fdeb2a408e34d",
+      "created_at": "2026-12-02T22:41:46Z",
+      "updated_at": "2026-12-02T22:41:46Z",
+      "expires_at": "2027-03-02T22:41:03Z",
+      "workflow_run": {
+        "id": 46987421479,
+        "repository_id": 1476300213,
+        "head_repository_id": 1476300213,
+        "head_branch": "ci/macos-intel-4c9ee7a2-20261202",
+        "head_sha": "cfef448bf6ab9d049a34abbb5e375afed4947ea7"
+      }
+    }
+  ]
+}

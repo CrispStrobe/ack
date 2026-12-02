@@ -1,0 +1,32 @@
+[
+  {
+    "control": "partial identity",
+    "exitCode": 2,
+    "diagnostic": "verify_artifact.py: error: identity override requires --revision, --artifact-sha256, --artifact-bytes, --artifact-id and --workflow-run together"
+  },
+  {
+    "control": "--revision",
+    "exitCode": 2,
+    "diagnostic": "verify_artifact.py: error: --revision must be a full lowercase 40-character commit SHA"
+  },
+  {
+    "control": "--artifact-sha256",
+    "exitCode": 2,
+    "diagnostic": "verify_artifact.py: error: --artifact-sha256 must be a lowercase 64-character SHA-256"
+  },
+  {
+    "control": "--artifact-bytes",
+    "exitCode": 2,
+    "diagnostic": "verify_artifact.py: error: --artifact-bytes, --artifact-id and --workflow-run must be positive"
+  },
+  {
+    "control": "--artifact-id",
+    "exitCode": 2,
+    "diagnostic": "verify_artifact.py: error: --artifact-bytes, --artifact-id and --workflow-run must be positive"
+  },
+  {
+    "control": "--workflow-run",
+    "exitCode": 2,
+    "diagnostic": "verify_artifact.py: error: --artifact-bytes, --artifact-id and --workflow-run must be positive"
+  }
+]

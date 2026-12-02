@@ -1,0 +1,53 @@
+name: Brickwright DOS and CP/M compile matrix
+
+# Disabled automatic triggers on this isolated Intel qualification branch.
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  compile:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    strategy:
+      fail-fast: false
+      matrix:
+        compiler: [consumer-pin, fork-head]
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - name: Install host build dependencies
+        run: sudo apt-get update && sudo apt-get install -y build-essential ninja-build flex bison lua5.3 lua-posix libconfig-dev pkg-config python3
+      - name: Check receipt integrity
+        run: |
+          python3 scripts/test-brickwright-smoke.py
+          python3 scripts/test-brickwright-basic-for.py
+      - name: Build and compile the established consumer pin
+        if: matrix.compiler == 'consumer-pin'
+        run: |
+          git fetch --depth 1 origin 7afa32a0a0f13e865fa2e8104e442689005cd627
+          git worktree add --detach .obj/consumer-pin 7afa32a0a0f13e865fa2e8104e442689005cd627
+          python3 scripts/build-brickwright.py --source .obj/consumer-pin
+          python3 scripts/brickwright-smoke.py --ack .obj/consumer-pin/.obj/brickwright/staging/bin/ack
+          python3 scripts/brickwright-basic-for.py --ack .obj/consumer-pin/.obj/brickwright/staging/bin/ack
+      - name: Build and compile the candidate fork head
+        if: matrix.compiler == 'fork-head'
+        run: |
+          python3 scripts/build-brickwright.py
+          python3 scripts/brickwright-smoke.py
+          python3 scripts/brickwright-basic-for.py
+      - name: Upload compile receipts and binaries
+        if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: ack-compile-matrix-${{ matrix.compiler }}-${{ github.sha }}
+          path: .obj/brickwright-smoke/
+          if-no-files-found: warn
+      - name: Upload BASIC FOR regression receipts and binaries
+        if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: ack-basic-for-${{ matrix.compiler }}-${{ github.sha }}
+          path: .obj/brickwright-basic-for/
+          if-no-files-found: warn

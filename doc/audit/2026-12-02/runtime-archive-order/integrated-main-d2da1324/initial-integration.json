@@ -1,0 +1,22 @@
+{
+  "status": "merged-awaiting-integrated-qualification",
+  "pullRequest": 121,
+  "source": "d2da1324bdf929dd35e86f4195ad20beeaf6c145",
+  "completeTree": "31c00ba989fa2047a400f3ed568d51a9216e86bf",
+  "parents": [
+    "21d71c8f6e3efe2e33ec997646c0b92cebebe0fa",
+    "4824d11ee55cde078fabeabac2f33cccf014ff18"
+  ],
+  "committedAt": "2026-12-02T19:35:42+01:00",
+  "candidate": "4824d11ee55cde078fabeabac2f33cccf014ff18",
+  "candidateWholeTreeIdentical": true,
+  "candidateApplicablePassedJobs": 7,
+  "candidateChecks": "../candidate-4824d11e/final-ci.json",
+  "defaultAtMerge": "4ce1a9b19285771b14a86b104b3f97285de3052d",
+  "remaining": [
+    "Integrated main applicable CI",
+    "Main artifact verification and candidate/main package comparison",
+    "Documentation-only closeout with implementation identity proof",
+    "Guarded non-forced default alignment"
+  ]
+}

@@ -1,0 +1,14 @@
+{
+  "status": "outer-artifact-identity-verified",
+  "source": "4c9ee7a2d19df66f12568a034bdc3f3c14e91806",
+  "workflowRun": 46960853697,
+  "artifact": {
+    "id": 15659160158,
+    "bytes": 195957982,
+    "sha256": "18266504fe1decb81f700dc85b6e091ff7254762972f9d35aa914ca79b78f772"
+  },
+  "method": "Independent downloaded workflow artifact bytes compared with GitHub artifact API size and SHA-256.",
+  "limits": [
+    "This record covers outer download identity only; full retained-byte and matrix checks are recorded separately."
+  ]
+}

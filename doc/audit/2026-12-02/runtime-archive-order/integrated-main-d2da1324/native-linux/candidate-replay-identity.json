@@ -1,0 +1,18 @@
+{
+  "revision": "4824d11ee55cde078fabeabac2f33cccf014ff18",
+  "tree": "31c00ba989fa2047a400f3ed568d51a9216e86bf",
+  "workflowRunId": 46932513900,
+  "linuxJobId": 143644976938,
+  "package": {
+    "file": "ack-linux-4824d11e.zip",
+    "artifactId": 15635226987,
+    "bytes": 17673460,
+    "sha256": "644265ba9290036e093707595b1567b4789bcda248cce889d6f300373c26bc30"
+  },
+  "receipts": {
+    "file": "ack-package-check-4824d11e.zip",
+    "artifactId": 15636227915,
+    "bytes": 18471,
+    "sha256": "4d60683349bc2c1f8bfed67a51b07cd3ca39d7b259972a3353d60c0ca049bb56"
+  }
+}

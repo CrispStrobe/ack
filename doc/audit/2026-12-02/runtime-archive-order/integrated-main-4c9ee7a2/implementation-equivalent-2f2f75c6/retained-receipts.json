@@ -1,0 +1,74 @@
+{
+  "file": "retained-receipts.tar.xz",
+  "bytes": 565900,
+  "sha256": "eddb0e22fb418039e40d597a459f37811374fc1a2d39807ff1a7f0c97a93d896",
+  "source": "2f2f75c6f97761e40ab838044d310585dd8cfabc",
+  "artifact": {
+    "id": 15657141190,
+    "bytes": 195962013,
+    "sha256": "f2c8ea5856fe3816eac94a819b8ff1639872e4424adb502632554c7177915dd6"
+  },
+  "scope": "Selected original JSON receipts (gzip wrappers decompressed without changing JSON bytes) and independently computed archive/status inventories only. Complete compiler and target executable bytes require the exact Actions artifact.",
+  "members": [
+    {
+      "path": "em-regeneration-summary.json",
+      "bytes": 2010380,
+      "sha256": "9fa6724914e97aff014baf24d5e11d061bd7b7c61b88b472b84453b970be7f6f"
+    },
+    {
+      "path": "full-archives.json",
+      "bytes": 38489,
+      "sha256": "2a4cdc22b9c93c6df1b8698f31e835b71cccaadcb7e0e071b9bebc2c9100a8d2"
+    },
+    {
+      "path": "full-build-receipt.json",
+      "bytes": 1027905,
+      "sha256": "22fbc086b27353269723af80af732b13f24231dccd1b0f7a56e5b652a72aa3b9"
+    },
+    {
+      "path": "full-manifest.json",
+      "bytes": 208290,
+      "sha256": "4befecc7611e364671d6749d6e5d4bc399cb1d5957303e67b12aca8c45b1a506"
+    },
+    {
+      "path": "mips-archives.json",
+      "bytes": 1800,
+      "sha256": "e7a3cea62e577e2e08adc933dc8d2c022f37433779b3d06fef5d405ac965c0fc"
+    },
+    {
+      "path": "mips-build-receipt.json",
+      "bytes": 602540,
+      "sha256": "575fc694da3bd88d459a32b5752fb842bc996d4c345591400c1dffe8966a7842"
+    },
+    {
+      "path": "mips-manifest.json",
+      "bytes": 40332,
+      "sha256": "aa8bb883fda7673c27341eab2234983ac984bf97100e392138fee4924c98160e"
+    },
+    {
+      "path": "qualification-statuses.json",
+      "bytes": 9770,
+      "sha256": "396d33e82320c66d09fba308e2ebef1db10f42ab8d39ca56d28a2d59b796c3c7"
+    },
+    {
+      "path": "wasm-mips-only__.obj__wasm__targets-node__qualification.json",
+      "bytes": 307385,
+      "sha256": "25c9fb2c4fb18b35b6ceab444abe3e5ec99281abb3e7ba5a2d24f3a43976d166"
+    },
+    {
+      "path": "wasm__targets__chromium__qualification.json",
+      "bytes": 9202771,
+      "sha256": "aafd5e3010b117eda8f563f2c8c57e5981610fcd940e5976f795df803b864097"
+    },
+    {
+      "path": "wasm__targets__firefox__qualification.json",
+      "bytes": 5366491,
+      "sha256": "d03c88edd3a1e72ca64a317fe2dc8123f0c1e81f800819a4cdb26390b541bac3"
+    },
+    {
+      "path": "wasm__targets__webkit__qualification.json",
+      "bytes": 6424765,
+      "sha256": "5a20c331c932db17b77e7837e09c1840da57bbf75e6536c15bed3b096c220b5d"
+    }
+  ]
+}

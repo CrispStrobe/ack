@@ -1,0 +1,27 @@
+{
+  "repository": "CrispStrobe/ack",
+  "candidate": "4824d11ee55cde078fabeabac2f33cccf014ff18",
+  "candidateTree": "31c00ba989fa2047a400f3ed568d51a9216e86bf",
+  "run": 46936223826,
+  "macosJob": 143658518974,
+  "observedCheckout": "af50756e0d7920d4670487e0462517520c935183",
+  "observedCheckoutTree": "31c00ba989fa2047a400f3ed568d51a9216e86bf",
+  "parents": [
+    "21d71c8f6e3efe2e33ec997646c0b92cebebe0fa",
+    "4824d11ee55cde078fabeabac2f33cccf014ff18"
+  ],
+  "checkoutLogLines": [
+    "2026-12-02T18:13:23.3267970Z [command]/opt/homebrew/bin/git -c protocol.version=2 fetch --no-tags --prune --no-recurse-submodules --depth=1 origin +af50756e0d7920d4670487e0462517520c935183:refs/remotes/pull/121/merge",
+    "2026-12-02T18:13:25.4104440Z  * [new ref]         af50756e0d7920d4670487e0462517520c935183 -> pull/121/merge",
+    "2026-12-02T18:13:25.4327180Z [command]/opt/homebrew/bin/git checkout --progress --force refs/remotes/pull/121/merge",
+    "2026-12-02T18:13:27.1372750Z HEAD is now at af50756 Merge 4824d11ee55cde078fabeabac2f33cccf014ff18 into 21d71c8f6e3efe2e33ec997646c0b92cebebe0fa",
+    "2026-12-02T18:13:27.1546480Z [command]/opt/homebrew/bin/git log -1 --format=%H",
+    "2026-12-02T18:13:27.1632470Z af50756e0d7920d4670487e0462517520c935183",
+    "2026-12-02T18:13:43.1206240Z   name: ack-mips-tables-macos-af50756e0d7920d4670487e0462517520c935183",
+    "2026-12-02T18:13:44.0287680Z Uploading artifact: ack-mips-tables-macos-af50756e0d7920d4670487e0462517520c935183.zip",
+    "2026-12-02T18:13:45.1256800Z Artifact ack-mips-tables-macos-af50756e0d7920d4670487e0462517520c935183 successfully finalized. Artifact ID 15638880455",
+    "2026-12-02T18:13:45.1275460Z Artifact ack-mips-tables-macos-af50756e0d7920d4670487e0462517520c935183 has been successfully uploaded! Final size is 49445 bytes. Artifact ID is 15638880455"
+  ],
+  "comparison": "The entire prospective-merge Git tree equals the reviewed candidate tree.",
+  "jobLogSource": "https://github.com/CrispStrobe/ack/actions/runs/46936223826/job/143658518974"
+}

@@ -1,0 +1,373 @@
+{
+  "schemaVersion": 1,
+  "status": "passed",
+  "source": "4c9ee7a2d19df66f12568a034bdc3f3c14e91806",
+  "mode": "native-fixture-preflight",
+  "host": {
+    "node": "v24.22.3",
+    "platform": "linux",
+    "arch": "x64"
+  },
+  "fixture": {
+    "gitPath": "tests/plat/core/localinit,e,.c",
+    "bytes": 779,
+    "sha256": "12d3db4c9ecb761af7ed1a1a53b2539d34ee55e231d0adf4e2373a8d750432e8",
+    "derivation": {
+      "before": "void _m_a_i_n(void)",
+      "after": "void run_fixture(void)",
+      "occurrences": 1
+    },
+    "compiledFixture": {
+      "bytes": 782,
+      "sha256": "2e0c9f55f34aebc75a0733cd02117651b88fb889a5acb3c9e1cbbcc71448f062"
+    }
+  },
+  "header": {
+    "gitPath": "tests/plat/lib/test.h",
+    "bytes": 269,
+    "sha256": "0f52404b3229d46a19944e0cc5ede76ccfab3bcb98b1a56b8ddf13e6cb17534e"
+  },
+  "driver": {
+    "bytes": 367,
+    "sha256": "ec13bf686021c40eea3ba03a08a4982c27adc61531465427b170d492cee8baf3"
+  },
+  "native": {
+    "directory": "/workspace/scratch/ea3c7b80cb78/native-package-audit/current-native/ack",
+    "sourceManifest": {
+      "path": "SOURCE.json",
+      "bytes": 546,
+      "sha256": "a7b5ce05b13bb44c6b2cbebe9ed496cd3b3eaf27edac164a450fb403959bbdc2"
+    },
+    "driver": {
+      "bytes": 123256,
+      "sha256": "b6c8ad1de41ffec86862b3cc6329132e3c18492b9338978deda7fcd2b9dd1dce"
+    },
+    "emInterpreter": {
+      "bytes": 559128,
+      "sha256": "b44bfd7667f1d7bf5fb51ebaca71665d753fb78865c0f191a1480eb494f1e93a"
+    }
+  },
+  "emWorker": {
+    "gitPath": "tests/wasm/em-int-host.mjs",
+    "bytes": 19630,
+    "sha256": "7f9802537238d4296db199c56d75931938fc2456a1d832a167d61ce94ae64bd8"
+  },
+  "compilerTimeoutMs": 90000,
+  "runnerTimeoutMs": 30000,
+  "cells": [
+    {
+      "id": "cpm-O0-positive",
+      "target": "cpm",
+      "optimize": 0,
+      "negativeControl": false,
+      "fixture": {
+        "bytes": 782,
+        "sha256": "2e0c9f55f34aebc75a0733cd02117651b88fb889a5acb3c9e1cbbcc71448f062"
+      },
+      "expected": {
+        "exitCode": 0,
+        "stdout": "odd local initializers: ok\n"
+      },
+      "status": "passed",
+      "nativeCompile": {
+        "command": [
+          "/workspace/scratch/ea3c7b80cb78/native-package-audit/current-native/ack/bin/ack",
+          "-mcpm",
+          "-O0",
+          "-o",
+          "native.com",
+          "fixture.c",
+          "driver.c"
+        ],
+        "timeoutMs": 90000,
+        "exitCode": 0,
+        "signal": null,
+        "error": null,
+        "stdoutHex": "",
+        "stderrHex": ""
+      },
+      "nativeArtifact": {
+        "path": "cpm-O0-positive/native.com",
+        "bytes": 6422,
+        "sha256": "3b8067de92f0c2fa4c9373005ede1c5e33043f06fd8660a44fd6d2196cbf005e"
+      },
+      "executions": [
+        {
+          "host": "native",
+          "status": "not-run",
+          "reason": "packaged CP/M runner not supplied in native-only preflight"
+        }
+      ]
+    },
+    {
+      "id": "cpm-O0-false-expectation",
+      "target": "cpm",
+      "optimize": 0,
+      "negativeControl": true,
+      "fixture": {
+        "bytes": 782,
+        "sha256": "8d4a91de987cb1c4cb784d30506f8aaaa166b677d175eca0d6628e1425f4bbad"
+      },
+      "expected": {
+        "exitCode": 9,
+        "stdout": "odd local initializer failure\n"
+      },
+      "status": "passed",
+      "nativeCompile": {
+        "command": [
+          "/workspace/scratch/ea3c7b80cb78/native-package-audit/current-native/ack/bin/ack",
+          "-mcpm",
+          "-O0",
+          "-o",
+          "native.com",
+          "fixture.c",
+          "driver.c"
+        ],
+        "timeoutMs": 90000,
+        "exitCode": 0,
+        "signal": null,
+        "error": null,
+        "stdoutHex": "",
+        "stderrHex": ""
+      },
+      "nativeArtifact": {
+        "path": "cpm-O0-false-expectation/native.com",
+        "bytes": 6422,
+        "sha256": "f376b8ba93bfb0cbfd5cd71f1a16d6edec4be3ea4dbe7d7c3abf8195dd40934b"
+      },
+      "executions": [
+        {
+          "host": "native",
+          "status": "not-run",
+          "reason": "packaged CP/M runner not supplied in native-only preflight"
+        }
+      ]
+    },
+    {
+      "id": "cpm-O1-positive",
+      "target": "cpm",
+      "optimize": 1,
+      "negativeControl": false,
+      "fixture": {
+        "bytes": 782,
+        "sha256": "2e0c9f55f34aebc75a0733cd02117651b88fb889a5acb3c9e1cbbcc71448f062"
+      },
+      "expected": {
+        "exitCode": 0,
+        "stdout": "odd local initializers: ok\n"
+      },
+      "status": "passed",
+      "nativeCompile": {
+        "command": [
+          "/workspace/scratch/ea3c7b80cb78/native-package-audit/current-native/ack/bin/ack",
+          "-mcpm",
+          "-O1",
+          "-o",
+          "native.com",
+          "fixture.c",
+          "driver.c"
+        ],
+        "timeoutMs": 90000,
+        "exitCode": 0,
+        "signal": null,
+        "error": null,
+        "stdoutHex": "",
+        "stderrHex": ""
+      },
+      "nativeArtifact": {
+        "path": "cpm-O1-positive/native.com",
+        "bytes": 6422,
+        "sha256": "3b8067de92f0c2fa4c9373005ede1c5e33043f06fd8660a44fd6d2196cbf005e"
+      },
+      "executions": [
+        {
+          "host": "native",
+          "status": "not-run",
+          "reason": "packaged CP/M runner not supplied in native-only preflight"
+        }
+      ]
+    },
+    {
+      "id": "em44-O0-positive",
+      "target": "em44",
+      "optimize": 0,
+      "negativeControl": false,
+      "fixture": {
+        "bytes": 782,
+        "sha256": "2e0c9f55f34aebc75a0733cd02117651b88fb889a5acb3c9e1cbbcc71448f062"
+      },
+      "expected": {
+        "exitCode": 0,
+        "stdout": "odd local initializers: ok\n"
+      },
+      "status": "passed",
+      "nativeCompile": {
+        "command": [
+          "/workspace/scratch/ea3c7b80cb78/native-package-audit/current-native/ack/bin/ack",
+          "-mem44",
+          "-O0",
+          "-o",
+          "native.out",
+          "fixture.c",
+          "driver.c"
+        ],
+        "timeoutMs": 90000,
+        "exitCode": 0,
+        "signal": null,
+        "error": null,
+        "stdoutHex": "",
+        "stderrHex": ""
+      },
+      "nativeArtifact": {
+        "path": "em44-O0-positive/native.out",
+        "bytes": 2389,
+        "sha256": "13715c9668ba6e2dba715b44c7b4efd906ccee576fccad3cce6d02afc0e79f2d"
+      },
+      "executions": [
+        {
+          "host": "native",
+          "status": "passed",
+          "command": [
+            "/workspace/scratch/ea3c7b80cb78/native-package-audit/current-native/ack/lib/ack/em_int",
+            "program.out"
+          ],
+          "timeoutMs": 30000,
+          "exitCode": 0,
+          "signal": null,
+          "error": null,
+          "stdoutHex": "6f6464206c6f63616c20696e697469616c697a6572733a206f6b0a",
+          "stderrHex": "",
+          "runner": "native-checked-em-interpreter",
+          "interpreterLog": {
+            "path": "em44-O0-positive/native-int.mess",
+            "bytes": 159,
+            "sha256": "ba9dcb799573da8dc49dbaa64e690a6c95bd6fe02218977903be5eba4be045a1"
+          }
+        }
+      ]
+    },
+    {
+      "id": "em44-O0-false-expectation",
+      "target": "em44",
+      "optimize": 0,
+      "negativeControl": true,
+      "fixture": {
+        "bytes": 782,
+        "sha256": "8d4a91de987cb1c4cb784d30506f8aaaa166b677d175eca0d6628e1425f4bbad"
+      },
+      "expected": {
+        "exitCode": 9,
+        "stdout": "odd local initializer failure\n"
+      },
+      "status": "passed",
+      "nativeCompile": {
+        "command": [
+          "/workspace/scratch/ea3c7b80cb78/native-package-audit/current-native/ack/bin/ack",
+          "-mem44",
+          "-O0",
+          "-o",
+          "native.out",
+          "fixture.c",
+          "driver.c"
+        ],
+        "timeoutMs": 90000,
+        "exitCode": 0,
+        "signal": null,
+        "error": null,
+        "stdoutHex": "",
+        "stderrHex": ""
+      },
+      "nativeArtifact": {
+        "path": "em44-O0-false-expectation/native.out",
+        "bytes": 2389,
+        "sha256": "ff82a72b709a63e08c8a037e1eb14aa73b8e4605b6ada607fa6b5f98817bca92"
+      },
+      "executions": [
+        {
+          "host": "native",
+          "status": "passed",
+          "command": [
+            "/workspace/scratch/ea3c7b80cb78/native-package-audit/current-native/ack/lib/ack/em_int",
+            "program.out"
+          ],
+          "timeoutMs": 30000,
+          "exitCode": 9,
+          "signal": null,
+          "error": null,
+          "stdoutHex": "6f6464206c6f63616c20696e697469616c697a6572206661696c7572650a",
+          "stderrHex": "",
+          "runner": "native-checked-em-interpreter",
+          "interpreterLog": {
+            "path": "em44-O0-false-expectation/native-int.mess",
+            "bytes": 159,
+            "sha256": "4981d79d18734573dc21386fb92a55e0609cc244e301b525a885e304ab990656"
+          }
+        }
+      ]
+    },
+    {
+      "id": "em44-O1-positive",
+      "target": "em44",
+      "optimize": 1,
+      "negativeControl": false,
+      "fixture": {
+        "bytes": 782,
+        "sha256": "2e0c9f55f34aebc75a0733cd02117651b88fb889a5acb3c9e1cbbcc71448f062"
+      },
+      "expected": {
+        "exitCode": 0,
+        "stdout": "odd local initializers: ok\n"
+      },
+      "status": "passed",
+      "nativeCompile": {
+        "command": [
+          "/workspace/scratch/ea3c7b80cb78/native-package-audit/current-native/ack/bin/ack",
+          "-mem44",
+          "-O1",
+          "-o",
+          "native.out",
+          "fixture.c",
+          "driver.c"
+        ],
+        "timeoutMs": 90000,
+        "exitCode": 0,
+        "signal": null,
+        "error": null,
+        "stdoutHex": "",
+        "stderrHex": ""
+      },
+      "nativeArtifact": {
+        "path": "em44-O1-positive/native.out",
+        "bytes": 2389,
+        "sha256": "13715c9668ba6e2dba715b44c7b4efd906ccee576fccad3cce6d02afc0e79f2d"
+      },
+      "executions": [
+        {
+          "host": "native",
+          "status": "passed",
+          "command": [
+            "/workspace/scratch/ea3c7b80cb78/native-package-audit/current-native/ack/lib/ack/em_int",
+            "program.out"
+          ],
+          "timeoutMs": 30000,
+          "exitCode": 0,
+          "signal": null,
+          "error": null,
+          "stdoutHex": "6f6464206c6f63616c20696e697469616c697a6572733a206f6b0a",
+          "stderrHex": "",
+          "runner": "native-checked-em-interpreter",
+          "interpreterLog": {
+            "path": "em44-O1-positive/native-int.mess",
+            "bytes": 159,
+            "sha256": "ba9dcb799573da8dc49dbaa64e690a6c95bd6fe02218977903be5eba4be045a1"
+          }
+        }
+      ]
+    }
+  ],
+  "limits": [
+    "Focused initializer fixtures, not language-wide conformance.",
+    "CP/M uses the packaged 8080 worker; EM44 uses the existing checked native/Wasm interpreters.",
+    "Native package provenance and complete inventory are separately audited in ../native-linux."
+  ]
+}

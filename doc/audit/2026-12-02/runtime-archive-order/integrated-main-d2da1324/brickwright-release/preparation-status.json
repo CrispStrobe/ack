@@ -1,0 +1,94 @@
+{
+  "schemaVersion": 1,
+  "scope": "Release-audit preparation and recovery recipe; no integrated-main package qualification",
+  "repository": "CrispStrobe/ack",
+  "integratedSource": {
+    "revision": "d2da1324bdf929dd35e86f4195ad20beeaf6c145",
+    "gitTree": "31c00ba989fa2047a400f3ed568d51a9216e86bf",
+    "candidateRevision": "4824d11ee55cde078fabeabac2f33cccf014ff18",
+    "fullTreeMatchesCandidate": true,
+    "expectedTag": "brickwright-wasm-d2da1324bdf929dd35e86f4195ad20beeaf6c145"
+  },
+  "observation": {
+    "checkedAtUtc": "2026-12-02T18:47:25Z",
+    "endpoint": "https://api.github.com/repos/CrispStrobe/ack/commits/d2da1324bdf929dd35e86f4195ad20beeaf6c145/check-runs?per_page=100",
+    "response": {
+      "total_count": 0,
+      "check_runs": []
+    },
+    "limits": "This is a timestamped check-runs observation, not a workflow or release outcome."
+  },
+  "currentQualification": {
+    "releaseRunId": null,
+    "packageJobId": null,
+    "publishJobId": null,
+    "artifactId": null,
+    "artifactDownloaded": false,
+    "artifactByteAudit": "not-performed",
+    "candidatePackageComparison": "not-performed",
+    "publicReleaseIdentityAudit": "not-performed",
+    "reason": "No main release run was observed before the execution environment became unavailable.",
+    "finalMainQualification": "open",
+    "defaultAlignment": "open"
+  },
+  "codeRecovery": {
+    "scratchScripts": [
+      {
+        "name": "verify-release-artifact.py",
+        "initialHelpInvocation": "completed",
+        "sourceRecovered": false,
+        "controlModePatchCompletion": "unconfirmed"
+      },
+      {
+        "name": "verify-public-release.py",
+        "initialHelpInvocation": "completed",
+        "sourceRecovered": false,
+        "controlModePatchCompletion": "unconfirmed"
+      }
+    ],
+    "retainedHelpLogs": false,
+    "scriptsIncludedInCheckpoint": false,
+    "reason": "Exact source could not be recovered from retained context/store after executor loss; no code was reconstructed from an incomplete summary.",
+    "replacement": "README.md contains the recovery recipe using existing committed audit functions.",
+    "pinnedHelperCommit": "7c649fc2295bd18022264750cc9c7078c37d3450",
+    "pinnedHelpers": [
+      {
+        "name": "compare-packages.py",
+        "path": "doc/audit/2026-12-02/runtime-archive-order/compare-packages.py",
+        "sha": "5fc8333cb90a3361a65e1c49a86f2c69d794d6b1",
+        "size": 11944,
+        "url": "https://github.com/CrispStrobe/ack/blob/7c649fc2295bd18022264750cc9c7078c37d3450/doc/audit/2026-12-02/runtime-archive-order/compare-packages.py"
+      },
+      {
+        "name": "verify_artifact.py",
+        "path": "doc/audit/2026-12-02/runtime-archive-order/verify_artifact.py",
+        "sha": "f8f7a30243319a1cddcd0d3fa9585cf12c9d88b7",
+        "size": 19657,
+        "url": "https://github.com/CrispStrobe/ack/blob/7c649fc2295bd18022264750cc9c7078c37d3450/doc/audit/2026-12-02/runtime-archive-order/verify_artifact.py"
+      }
+    ]
+  },
+  "checkerControls": {
+    "completed": [],
+    "notRun": [
+      "synthetic candidate four-file wrapper accepted only in control mode",
+      "wrong expected source revision rejected",
+      "inner package corruption rejected despite updated outer hashes and archive receipt",
+      "synthetic metadata rejected as a real workflow artifact",
+      "synthetic public release metadata and tag positive identity case",
+      "wrong public asset digest rejected",
+      "wrong tag target rejected"
+    ],
+    "limitation": "Initial --help invocations do not validate the audit implementation or any artifact. No new compiler build, synthetic-control result, or main release result is claimed."
+  },
+  "recoveryCandidateArtifact": {
+    "revision": "4824d11ee55cde078fabeabac2f33cccf014ff18",
+    "workflowRun": 46932513879,
+    "artifactId": 15638330457,
+    "bytes": 195929521,
+    "sha256": "f1a40da0bf91e6aa624aa3cac0d934ed7c3ab14e08a535e832df8d5c107d1d40",
+    "priorAuditOwner": "root",
+    "purpose": "Recover already qualified candidate bytes; these are not main release artifact identities."
+  },
+  "remoteMutationScope": "GitHub blobs only; no trees, commits, refs, PRs, labels, workflows, releases, settings, or CI triggers changed by this preparation checkpoint."
+}

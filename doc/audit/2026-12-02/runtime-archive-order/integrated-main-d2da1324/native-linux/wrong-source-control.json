@@ -1,0 +1,9 @@
+{
+  "status": "passed",
+  "control": "candidate native artifacts presented with integrated-main expected source are rejected",
+  "actualPackageSource": "4824d11ee55cde078fabeabac2f33cccf014ff18",
+  "expectedSource": "d2da1324bdf929dd35e86f4195ad20beeaf6c145",
+  "exitCode": 1,
+  "failure": "revision-specific integrated-main manifest is absent from candidate artifact",
+  "scope": "Verifier identity-parameterization control, not qualification of main artifacts. No control rerun was needed after recording the actual failure point."
+}

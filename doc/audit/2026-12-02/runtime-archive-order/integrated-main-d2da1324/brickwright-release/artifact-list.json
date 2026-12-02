@@ -1,0 +1,25 @@
+{
+  "total_count": 1,
+  "artifacts": [
+    {
+      "id": 15641717901,
+      "node_id": "MDg6QXJ0aWZhY3QxNTY0MTcxNzkwMQ==",
+      "name": "brickwright-ack-wasm",
+      "size_in_bytes": 13702876,
+      "url": "https://api.github.com/repos/CrispStrobe/ack/actions/artifacts/15641717901",
+      "archive_download_url": "https://api.github.com/repos/CrispStrobe/ack/actions/artifacts/15641717901/zip",
+      "expired": false,
+      "digest": "sha256:5c2888e49883755678d5fc3e9a0243e242c00ee997bf987f583717a2860237fb",
+      "created_at": "2026-12-02T19:07:18Z",
+      "updated_at": "2026-12-02T19:07:18Z",
+      "expires_at": "2027-03-02T19:01:34Z",
+      "workflow_run": {
+        "id": 46946428465,
+        "repository_id": 1476300213,
+        "head_repository_id": 1476300213,
+        "head_branch": "main",
+        "head_sha": "d2da1324bdf929dd35e86f4195ad20beeaf6c145"
+      }
+    }
+  ]
+}

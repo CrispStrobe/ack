@@ -1,0 +1,189 @@
+{
+  "status": "passed",
+  "source": "4c9ee7a2d19df66f12568a034bdc3f3c14e91806",
+  "gitTree": "e27db8a8af3c55047fb039f924e5cc19737e8903",
+  "helpers": {
+    "doc/audit/2026-12-02/runtime-archive-order/verify_artifact.py": {
+      "bytes": 19657,
+      "sha256": "bfdc0eb609cafcdace862f1cb87dc097b73f60985982c2b9fab2c9bdf0f7423e"
+    },
+    "doc/audit/2026-12-02/runtime-archive-order/compare-packages.py": {
+      "bytes": 11944,
+      "sha256": "dedaa30be59c13fee373d398ba6ece05195116984da862a77a96e35e6a756c80"
+    },
+    "doc/audit/2026-12-02/runtime-archive-order/integrated-main-4c9ee7a2/wasm/verify-matrix-membership.py": {
+      "bytes": 13289,
+      "sha256": "b63815d9227f4fba1a1777f2fc9e6640c2ddad6ef08ecd5c9ecf73551842af77"
+    },
+    "doc/audit/2026-12-02/runtime-archive-order/integrated-main-4c9ee7a2/wasm/completed-main/verify-supplemental-membership.py": {
+      "bytes": 8327,
+      "sha256": "2e9aff7a845f4b939cbaaed9d091cb19bc873f3e1ab79fc1668efa8f911ea57f"
+    }
+  },
+  "supplementCheckerControls": {
+    "path": "doc/audit/2026-12-02/runtime-archive-order/integrated-main-4c9ee7a2/wasm/completed-main/checker-controls/checker-controls.json",
+    "bytes": 4938,
+    "sha256": "8cbfb74a9fd3c35038fcb98c34603a4f06f2c2e28189205de4f208bc4b27d5c3",
+    "status": "passed",
+    "controls": 3,
+    "remoteCheckpoint": "5aeca0d6",
+    "scope": "Predecessor-based checker controls, separate from the current-source qualification."
+  },
+  "workflow": {
+    "id": 46960853697,
+    "head_sha": "4c9ee7a2d19df66f12568a034bdc3f3c14e91806",
+    "head_branch": "main",
+    "event": "push",
+    "path": ".github/workflows/wasm.yml",
+    "run_attempt": 1,
+    "status": "completed",
+    "conclusion": "success",
+    "created_at": "2026-12-02T20:13:16Z",
+    "run_started_at": "2026-12-02T20:13:16Z",
+    "updated_at": "2026-12-02T21:47:36Z"
+  },
+  "job": {
+    "id": 143748137870,
+    "name": "multi-language-cpm",
+    "headSha": "4c9ee7a2d19df66f12568a034bdc3f3c14e91806",
+    "labels": [
+      "ubuntu-24.04"
+    ],
+    "actualSuccessfulSteps": 69
+  },
+  "sourceWorkflow": {
+    "path": ".github/workflows/wasm.yml",
+    "bytes": 32003,
+    "sha256": "40c190c3fa2337fa35bcbaaf7c41eb835ecf698c82d55bf5423f621c5d916c01"
+  },
+  "sourceBinding": "Independent run/artifact API source identity, actual completed job steps, clean package receipts, and complete pinned Git inventory. No independent full job-log checkout observation is claimed.",
+  "releaseComparison": {
+    "auditPath": "doc/audit/2026-12-02/runtime-archive-order/integrated-main-4c9ee7a2/brickwright-release/release-audit.json",
+    "bytes": 5690,
+    "sha256": "73867f03d1fa6c2346a9179dc549a544b9ff238ae37b05b82d20d8c221723db8",
+    "workflowRun": 46961761423,
+    "artifact": {
+      "id": 15652061496,
+      "name": "brickwright-ack-wasm",
+      "bytes": 13702994,
+      "sha256": "e1ffc583c2826fad643dabc5a48dd492026a1c5cf07498845f37031c97fdf18d"
+    },
+    "publicRelease": {
+      "releaseId": 466878016,
+      "tag": "brickwright-wasm-4c9ee7a2d19df66f12568a034bdc3f3c14e91806",
+      "tagTarget": "4c9ee7a2d19df66f12568a034bdc3f3c14e91806",
+      "assets": [
+        {
+          "name": "ack-wasm.zip",
+          "assetId": 824054644,
+          "url": "https://github.com/CrispStrobe/ack/releases/download/brickwright-wasm-4c9ee7a2d19df66f12568a034bdc3f3c14e91806/ack-wasm.zip",
+          "bytes": 13682872,
+          "sha256": "d38c9d6e9d2343f1a72b3b8725b26b3538d28ee7866f4c0d7593b01d6a9dbc11"
+        },
+        {
+          "name": "build-receipt.json",
+          "assetId": 824054650,
+          "url": "https://github.com/CrispStrobe/ack/releases/download/brickwright-wasm-4c9ee7a2d19df66f12568a034bdc3f3c14e91806/build-receipt.json",
+          "bytes": 1027905,
+          "sha256": "2651d420057725c0ee279e91e8d6a10d871c4397a0b58d4d2f391b6e05b9047b"
+        },
+        {
+          "name": "manifest.json",
+          "assetId": 824054647,
+          "url": "https://github.com/CrispStrobe/ack/releases/download/brickwright-wasm-4c9ee7a2d19df66f12568a034bdc3f3c14e91806/manifest.json",
+          "bytes": 208290,
+          "sha256": "9e6bd2182d315cd64513649f4d1159209e10d8801c6e38ef81219c5559b21425"
+        },
+        {
+          "name": "SHA256SUMS",
+          "assetId": 824054649,
+          "url": "https://github.com/CrispStrobe/ack/releases/download/brickwright-wasm-4c9ee7a2d19df66f12568a034bdc3f3c14e91806/SHA256SUMS",
+          "bytes": 244,
+          "sha256": "f60b71feccd8d422aa3b9c70ddb2ab6efcaf1b3f249fa87870e6e666de6393c1"
+        }
+      ],
+      "method": "GitHub public API digests and sizes compared to downloaded workflow artifact bytes",
+      "separatePublicDownload": false
+    },
+    "method": "Direct byte comparison of independently verified original-main full-workflow package and separate published release package; public API identity was checked by the existing release audit, with no second public download."
+  },
+  "commands": [
+    [
+      "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/bin/python3",
+      "-B",
+      "/workspace/scratch/ea3c7b80cb78/ack/doc/audit/2026-12-02/runtime-archive-order/verify_artifact.py",
+      "--repo",
+      "/workspace/scratch/ea3c7b80cb78/ack",
+      "--artifact",
+      "/workspace/scratch/ea3c7b80cb78/audit-full-main-4c9ee7a2/artifact.zip",
+      "--output",
+      "/workspace/scratch/ea3c7b80cb78/audit-full-main-4c9ee7a2/audited",
+      "--revision",
+      "4c9ee7a2d19df66f12568a034bdc3f3c14e91806",
+      "--artifact-sha256",
+      "18266504fe1decb81f700dc85b6e091ff7254762972f9d35aa914ca79b78f772",
+      "--artifact-bytes",
+      "195957982",
+      "--artifact-id",
+      "15659160158",
+      "--workflow-run",
+      "46960853697"
+    ],
+    [
+      "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/bin/python3",
+      "-B",
+      "/workspace/scratch/ea3c7b80cb78/ack/doc/audit/2026-12-02/runtime-archive-order/integrated-main-4c9ee7a2/wasm/verify-matrix-membership.py",
+      "--repo",
+      "/workspace/scratch/ea3c7b80cb78/ack",
+      "--revision",
+      "4c9ee7a2d19df66f12568a034bdc3f3c14e91806",
+      "--artifact",
+      "/workspace/scratch/ea3c7b80cb78/audit-full-main-4c9ee7a2/artifact.zip",
+      "--artifact-sha256",
+      "18266504fe1decb81f700dc85b6e091ff7254762972f9d35aa914ca79b78f772",
+      "--artifact-bytes",
+      "195957982",
+      "--output",
+      "/workspace/scratch/ea3c7b80cb78/ack/doc/audit/2026-12-02/runtime-archive-order/integrated-main-4c9ee7a2/wasm/completed-main/matrix-membership.json"
+    ],
+    [
+      "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/bin/python3",
+      "-B",
+      "/workspace/scratch/ea3c7b80cb78/ack/doc/audit/2026-12-02/runtime-archive-order/compare-packages.py",
+      "--repo",
+      "/workspace/scratch/ea3c7b80cb78/ack",
+      "--left",
+      "/workspace/scratch/ea3c7b80cb78/audit-full-main-4c9ee7a2/audited/package",
+      "--right",
+      "/workspace/scratch/ea3c7b80cb78/brickwright-4c9ee7a2/audited/package",
+      "--left-revision",
+      "4c9ee7a2d19df66f12568a034bdc3f3c14e91806",
+      "--right-revision",
+      "4c9ee7a2d19df66f12568a034bdc3f3c14e91806",
+      "--output",
+      "/workspace/scratch/ea3c7b80cb78/ack/doc/audit/2026-12-02/runtime-archive-order/integrated-main-4c9ee7a2/wasm/completed-main/release-package-comparison.json"
+    ],
+    [
+      "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/bin/python3",
+      "-B",
+      "/workspace/scratch/ea3c7b80cb78/ack/doc/audit/2026-12-02/runtime-archive-order/integrated-main-4c9ee7a2/wasm/completed-main/verify-supplemental-membership.py",
+      "--artifact",
+      "/workspace/scratch/ea3c7b80cb78/audit-full-main-4c9ee7a2/artifact.zip",
+      "--artifact-sha256",
+      "18266504fe1decb81f700dc85b6e091ff7254762972f9d35aa914ca79b78f772",
+      "--artifact-bytes",
+      "195957982",
+      "--revision",
+      "4c9ee7a2d19df66f12568a034bdc3f3c14e91806",
+      "--summary",
+      "/workspace/scratch/ea3c7b80cb78/audit-full-main-4c9ee7a2/audited/summary.json",
+      "--output",
+      "/workspace/scratch/ea3c7b80cb78/ack/doc/audit/2026-12-02/runtime-archive-order/integrated-main-4c9ee7a2/wasm/completed-main/supplemental-membership.json"
+    ]
+  ],
+  "limits": [
+    "Retained-byte verification; no new compilers, emulators or browsers executed.",
+    "Separate Linux CI builds at the same source revision; no cross-host or ZIP identity claim.",
+    "Native staging and source provenance remain in their original manifests."
+  ]
+}

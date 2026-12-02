@@ -1,0 +1,846 @@
+{
+  "status": "passed",
+  "mainSource": "4c9ee7a2d19df66f12568a034bdc3f3c14e91806",
+  "documentationBuildSource": "2f2f75c6f97761e40ab838044d310585dd8cfabc",
+  "mainTree": "e27db8a8af3c55047fb039f924e5cc19737e8903",
+  "documentationBuildTree": "b403ed14f1389ef6b85d3a470f3611b4b4d04d42",
+  "fullGitTreesIdentical": false,
+  "excludedDocumentationPaths": [
+    "doc/**",
+    "PLAN.md",
+    "README.md"
+  ],
+  "implementationEntries": 7995,
+  "implementationInventorySha256": "51a4acb624cb03020982b39d1b955b765b7a5f46042aff698865789c328de91b",
+  "implementationDifferences": [],
+  "documentationChanges": [
+    {
+      "path": "PLAN.md",
+      "left": {
+        "mode": "100644",
+        "kind": "blob",
+        "oid": "f53384e7c7f4137853979874e7a2c8f6074b7c73"
+      },
+      "right": {
+        "mode": "100644",
+        "kind": "blob",
+        "oid": "33dc117d4b8317b008db46c62955f53c1f30b6b3"
+      }
+    },
+    {
+      "path": "README.md",
+      "left": {
+        "mode": "100644",
+        "kind": "blob",
+        "oid": "c7bfb03a011af9f2bd20b536130064a4601f0fb9"
+      },
+      "right": {
+        "mode": "100644",
+        "kind": "blob",
+        "oid": "a4575fdfd4fc378d9e1bfa6eb395a2c407ba96ac"
+      }
+    },
+    {
+      "path": "doc/WASM-ARCHIVE-ORDER-2026-12-02.md",
+      "left": null,
+      "right": {
+        "mode": "100644",
+        "kind": "blob",
+        "oid": "0b7f28d98f4d4515bfa900e5429da07f52e445a4"
+      }
+    },
+    {
+      "path": "doc/WASM-DELIVERY-2026-12-02.md",
+      "left": {
+        "mode": "100644",
+        "kind": "blob",
+        "oid": "86730f9a6fb2ccae32bd0429195213b978d4b032"
+      },
+      "right": {
+        "mode": "100644",
+        "kind": "blob",
+        "oid": "27069456bc2b4bd9a6565966cd56abc9deb78a26"
+      }
+    },
+    {
+      "path": "doc/audit/2026-12-02/runtime-archive-order/README.md",
+      "left": null,
+      "right": {
+        "mode": "100644",
+        "kind": "blob",
+        "oid": "9a7a007552fe9d68b7024619114089f8a6f1e61b"
+      }
+    },
+    {
+      "path": "doc/audit/2026-12-02/runtime-archive-order/branch-inventory.json",
+      "left": null,
+      "right": {
+        "mode": "100644",
+        "kind": "blob",
+        "oid": "f5d4d72d511b009076dad27da32ae3314ffea0f1"
+      }
+    },
+    {
+      "path": "doc/audit/2026-12-02/runtime-archive-order/candidate-4824d11e/comparator-controls/REPLAY.md",
+      "left": null,
+      "right": {
+        "mode": "100644",
+        "kind": "blob",
+        "oid": "29521dc053d6bfe9015903b4cf3d7221682b4f29"
+      }
+    },
+    {
+      "path": "doc/audit/2026-12-02/runtime-archive-order/candidate-4824d11e/comparator-controls/mislabelled-source.json",
+      "left": null,
+      "right": {
+        "mode": "100644",
+        "kind": "blob",
+        "oid": "82a55f44cd47fe8a3cb5d453a9e9daa04ca7ede0"
+      }
+    },
+    {
+      "path": "doc/audit/2026-12-02/runtime-archive-order/candidate-4824d11e/comparator-controls/rehashed-archive-order.json",
+      "left": null,
+      "right": {
+        "mode": "100644",
+        "kind": "blob",
+        "oid": "3fca1790adf1f9a4017bdf1dc865dffc76fd18d5"
+      }
+    },
+    {
+      "path": "doc/audit/2026-12-02/runtime-archive-order/candidate-4824d11e/comparator-controls/replay-controls.py",
+      "left": null,
+      "right": {
+        "mode": "100644",
+        "kind": "blob",
+        "oid": "b2ce495dfb1f9b33bd92b21b006dcbf50d2463d7"
+      }
+    },
+    {
+      "path": "doc/audit/2026-12-02/runtime-archive-order/candidate-4824d11e/comparator-controls/self-comparison.json",
+      "left": null,
+      "right": {
+        "mode": "100644",
+        "kind": "blob",
+        "oid": "629b9fabf485fc9011d8fa65320a5aac6fb3d5dc"
+      }
+    },
+    {
+      "path": "doc/audit/2026-12-02/runtime-archive-order/candidate-4824d11e/final-ci.json",
+      "left": null,
+      "right": {
+        "mode": "100644",
+        "kind": "blob",
+        "oid": "d36a1f77b3ec2b1a872020653229e12f64bd7ac4"
+      }
+    },
+    {
+      "path": "doc/audit/2026-12-02/runtime-archive-order/candidate-4824d11e/github-incident.json",
+      "left": null,
+      "right": {
+        "mode": "100644",
+        "kind": "blob",
+        "oid": "000c4582caf0e6e01c784e67596e6b420dbe7548"
+      }
+    },
+    {
+      "path": "doc/audit/2026-12-02/runtime-archive-order/candidate-4824d11e/implementation-review.json",
+      "left": null,
+      "right": {
+        "mode": "100644",
+        "kind": "blob",
+        "oid": "a242c5d53d637b21fad2ce18401d4d2fff71744c"
+      }
+    },
+    {
+      "path": "doc/audit/2026-12-02/runtime-archive-order/candidate-4824d11e/initial-ci.json",
+      "left": null,
+      "right": {
+        "mode": "100644",
+        "kind": "blob",
+        "oid": "1d1e22ac6a68b53714a3cda5ccf7b0d36c2d620f"
+      }
+    },
+    {
+      "path": "doc/audit/2026-12-02/runtime-archive-order/candidate-4824d11e/integration-branch-heads.json",
+      "left": null,
+      "right": {
+        "mode": "100644",
+        "kind": "blob",
+        "oid": "56b060337359f487bc564c13df6c9fc210787718"
+      }
+    },
+    {
+      "path": "doc/audit/2026-12-02/runtime-archive-order/candidate-4824d11e/integration-preflight.json",
+      "left": null,
+      "right": {
+        "mode": "100644",
+        "kind": "blob",
+        "oid": "b642f4faf125971211a3a502bd70a82fad9601d3"
+      }
+    },
+    {
+      "path": "doc/audit/2026-12-02/runtime-archive-order/candidate-4824d11e/native-hosts/README.md",
+      "left": null,
+      "right": {
+        "mode": "100644",
+        "kind": "blob",
+        "oid": "64274f0b436dd2b64e434d033e0421a5e4c099ae"
+      }
+    },
+    {
+      "path": "doc/audit/2026-12-02/runtime-archive-order/candidate-4824d11e/native-hosts/checkout-identity.json",
+      "left": null,
+      "right": {
+        "mode": "100644",
+        "kind": "blob",
+        "oid": "d258756fb1a1bdddf36369d9b05eec617aa46755"
+      }
+    },
+    {
+      "path": "doc/audit/2026-12-02/runtime-archive-order/candidate-4824d11e/native-hosts/macos-final-metadata.json",
+      "left": null,
+      "right": {
+        "mode": "100644",
+        "kind": "blob",
+        "oid": "7341a35cd06c0b3d9c872e320b5f12555a373291"
+      }
+    },
+    {
+      "path": "doc/audit/2026-12-02/runtime-archive-order/candidate-4824d11e/native-hosts/macos-summary.json",
+      "left": null,
+      "right": {
+        "mode": "100644",
+        "kind": "blob",
+        "oid": "5da95967b9fe1b95877d0e4a5eaef4ef13e2e1c5"
+      }
+    },
+    {
+      "path": "doc/audit/2026-12-02/runtime-archive-order/candidate-4824d11e/native-hosts/native-final-metadata.json",
+      "left": null,
+      "right": {
+        "mode": "100644",
+        "kind": "blob",
+        "oid": "2e6773d1a81e4f6a9a91cd6c26b4825ad73e5aa3"
+      }
+    },
+    {
+      "path": "doc/audit/2026-12-02/runtime-archive-order/candidate-4824d11e/native-hosts/native-qualification-summary.json",
+      "left": null,
+      "right": {
+        "mode": "100644",
+        "kind": "blob",
+        "oid": "8f3d887f295e91d31035879e0cddb9ad987b3c77"
+      }
+    },
+    {
+      "path": "doc/audit/2026-12-02/runtime-archive-order/candidate-4824d11e/native-hosts/native-steps-settled.json",
+      "left": null,
+      "right": {
+        "mode": "100644",
+        "kind": "blob",
+        "oid": "bf383cf81b097c52a95725b74c716143009ed216"
+      }
+    },
+    {
+      "path": "doc/audit/2026-12-02/runtime-archive-order/candidate-4824d11e/native-hosts/verify-windows-package.py",
+      "left": null,
+      "right": {
+        "mode": "100644",
+        "kind": "blob",
+        "oid": "bcb6efbbcbba27643f6992e693e373bb64fb5ed6"
+      }
+    },
+    {
+      "path": "doc/audit/2026-12-02/runtime-archive-order/candidate-4824d11e/native-hosts/windows-artifact-metadata.json",
+      "left": null,
+      "right": {
+        "mode": "100644",
+        "kind": "blob",
+        "oid": "14b4a9ff43ecae2958466de41f6fd4649cbffc70"
+      }
+    },
+    {
+      "path": "doc/audit/2026-12-02/runtime-archive-order/candidate-4824d11e/native-hosts/windows-checkout-identity.json",
+      "left": null,
+      "right": {
+        "mode": "100644",
+        "kind": "blob",
+        "oid": "a06c6ce5830acf5e95afe012e4e80b6e5762b555"
+      }
+    },
+    {
+      "path": "doc/audit/2026-12-02/runtime-archive-order/candidate-4824d11e/native-hosts/windows-checksums.sha256",
+      "left": null,
+      "right": {
+        "mode": "100644",
+        "kind": "blob",
+        "oid": "058596e9d317f15e234d3c98f1d2b461e585b5de"
+      }
+    },
+    {
+      "path": "doc/audit/2026-12-02/runtime-archive-order/candidate-4824d11e/native-hosts/windows-manifest.json",
+      "left": null,
+      "right": {
+        "mode": "100644",
+        "kind": "blob",
+        "oid": "13b30fd3d7a75c86745e2624aac89bacca241142"
+      }
+    },
+    {
+      "path": "doc/audit/2026-12-02/runtime-archive-order/candidate-4824d11e/native-hosts/windows-package-audit.json",
+      "left": null,
+      "right": {
+        "mode": "100644",
+        "kind": "blob",
+        "oid": "711aef68f3742cdd8917ee7151e037eddf6a74c8"
+      }
+    },
+    {
+      "path": "doc/audit/2026-12-02/runtime-archive-order/candidate-4824d11e/native-linux/ack-package-check-4824d11e.zip",
+      "left": null,
+      "right": {
+        "mode": "100644",
+        "kind": "blob",
+        "oid": "045045f1b07455d28750787c1663b36d2edd863f"
+      }
+    },
+    {
+      "path": "doc/audit/2026-12-02/runtime-archive-order/candidate-4824d11e/native-linux/linux-package-audit.json",
+      "left": null,
+      "right": {
+        "mode": "100644",
+        "kind": "blob",
+        "oid": "5644ce1628f469bb4762a9057a87ce0130383b08"
+      }
+    },
+    {
+      "path": "doc/audit/2026-12-02/runtime-archive-order/candidate-4824d11e/native-linux/linux-package-manifest.json",
+      "left": null,
+      "right": {
+        "mode": "100644",
+        "kind": "blob",
+        "oid": "e9bfe874a81b590d502a0c86d067b0833e86df13"
+      }
+    },
+    {
+      "path": "doc/audit/2026-12-02/runtime-archive-order/candidate-4824d11e/native-linux/linux-package-members.json.gz",
+      "left": null,
+      "right": {
+        "mode": "100644",
+        "kind": "blob",
+        "oid": "2068296106208df77433ebd7b66155d89f85f21c"
+      }
+    },
+    {
+      "path": "doc/audit/2026-12-02/runtime-archive-order/candidate-4824d11e/native-linux/linux-relocation-summary.json",
+      "left": null,
+      "right": {
+        "mode": "100644",
+        "kind": "blob",
+        "oid": "b65a12997b23e6821449752af9d6bdce09f02d26"
+      }
+    },
+    {
+      "path": "doc/audit/2026-12-02/runtime-archive-order/candidate-4824d11e/native-linux/verify-linux-package.py",
+      "left": null,
+      "right": {
+        "mode": "100644",
+        "kind": "blob",
+        "oid": "2cdf06f3e9f57dab6119f1ab47a531d75f3215b4"
+      }
+    },
+    {
+      "path": "doc/audit/2026-12-02/runtime-archive-order/candidate-4824d11e/predecessor-native-checkout.json",
+      "left": null,
+      "right": {
+        "mode": "100644",
+        "kind": "blob",
+        "oid": "b9b2dcb40c8516c579ea1966752a4d41c051e14c"
+      }
+    },
+    {
+      "path": "doc/audit/2026-12-02/runtime-archive-order/candidate-4824d11e/verifier-identity-controls.json",
+      "left": null,
+      "right": {
+        "mode": "100644",
+        "kind": "blob",
+        "oid": "32da5d7dfc4f8e549f30da32d92ebbbfb91b932a"
+      }
+    },
+    {
+      "path": "doc/audit/2026-12-02/runtime-archive-order/candidate-4824d11e/verifier-reject-mislabel.log",
+      "left": null,
+      "right": {
+        "mode": "100644",
+        "kind": "blob",
+        "oid": "c801cbf986e78e2d92b5adb8f9572550d2cea9e3"
+      }
+    },
+    {
+      "path": "doc/audit/2026-12-02/runtime-archive-order/candidate-4824d11e/verifier-replay.json",
+      "left": null,
+      "right": {
+        "mode": "100644",
+        "kind": "blob",
+        "oid": "9f66d6f1b42b09cfb3e22583d01013048e065aff"
+      }
+    },
+    {
+      "path": "doc/audit/2026-12-02/runtime-archive-order/candidate-4824d11e/wasm/README.md",
+      "left": null,
+      "right": {
+        "mode": "100644",
+        "kind": "blob",
+        "oid": "d5882356faff431301742ca7da295e501ba3bdc1"
+      }
+    },
+    {
+      "path": "doc/audit/2026-12-02/runtime-archive-order/candidate-4824d11e/wasm/package-smoke.json",
+      "left": null,
+      "right": {
+        "mode": "100644",
+        "kind": "blob",
+        "oid": "7643543ca0544cddb8c583ccd37552bf5f3a30b5"
+      }
+    },
+    {
+      "path": "doc/audit/2026-12-02/runtime-archive-order/candidate-4824d11e/wasm/package-smoke.log",
+      "left": null,
+      "right": {
+        "mode": "100644",
+        "kind": "blob",
+        "oid": "c752ecd5ee7cbd5722d3b12327f908f73db043a4"
+      }
+    },
+    {
+      "path": "doc/audit/2026-12-02/runtime-archive-order/candidate-4824d11e/wasm/retained-receipts.json",
+      "left": null,
+      "right": {
+        "mode": "100644",
+        "kind": "blob",
+        "oid": "9d553bfaf4c230727e8ff6b7a2d77efea6720a1a"
+      }
+    },
+    {
+      "path": "doc/audit/2026-12-02/runtime-archive-order/candidate-4824d11e/wasm/retained-receipts.tar.xz",
+      "left": null,
+      "right": {
+        "mode": "100644",
+        "kind": "blob",
+        "oid": "a55f61cf74bd088147f7da928981e7350b08d722"
+      }
+    },
+    {
+      "path": "doc/audit/2026-12-02/runtime-archive-order/candidate-4824d11e/wasm/runner-build.json",
+      "left": null,
+      "right": {
+        "mode": "100644",
+        "kind": "blob",
+        "oid": "de9667597e913ff9b797e578649eecb7cef261ed"
+      }
+    },
+    {
+      "path": "doc/audit/2026-12-02/runtime-archive-order/candidate-4824d11e/wasm/summary.json",
+      "left": null,
+      "right": {
+        "mode": "100644",
+        "kind": "blob",
+        "oid": "50a39d361aaba8520b319a3ad5b0ebaaa81e9010"
+      }
+    },
+    {
+      "path": "doc/audit/2026-12-02/runtime-archive-order/candidate-4824d11e/wasm/wasm-artifact-metadata.json",
+      "left": null,
+      "right": {
+        "mode": "100644",
+        "kind": "blob",
+        "oid": "2de006ada5e65a3a5a11a5f0b6efc8c65bdd0ce1"
+      }
+    },
+    {
+      "path": "doc/audit/2026-12-02/runtime-archive-order/candidate-4824d11e/wasm/wasm-download-identity.json",
+      "left": null,
+      "right": {
+        "mode": "100644",
+        "kind": "blob",
+        "oid": "d6e71cd0fcb2e85418dbe1e201eb090244b2f1d9"
+      }
+    },
+    {
+      "path": "doc/audit/2026-12-02/runtime-archive-order/candidate-4824d11e/wasm/wasm-job-final-status.json",
+      "left": null,
+      "right": {
+        "mode": "100644",
+        "kind": "blob",
+        "oid": "52a538473417243742bf95132a16cca4b722ba2d"
+      }
+    },
+    {
+      "path": "doc/audit/2026-12-02/runtime-archive-order/compare-packages.py",
+      "left": null,
+      "right": {
+        "mode": "100644",
+        "kind": "blob",
+        "oid": "5fc8333cb90a3361a65e1c49a86f2c69d794d6b1"
+      }
+    },
+    {
+      "path": "doc/audit/2026-12-02/runtime-archive-order/current-preflight/01-runtime-archive-order.log",
+      "left": null,
+      "right": {
+        "mode": "100644",
+        "kind": "blob",
+        "oid": "91025072162bc4c14e8f48f1286fbf2b00cd19b0"
+      }
+    },
+    {
+      "path": "doc/audit/2026-12-02/runtime-archive-order/current-preflight/02-build.log",
+      "left": null,
+      "right": {
+        "mode": "100644",
+        "kind": "blob",
+        "oid": "8811478ee05cea69850c1bb7e4537477f9dd7642"
+      }
+    },
+    {
+      "path": "doc/audit/2026-12-02/runtime-archive-order/current-preflight/03-em-library-rebuild.log",
+      "left": null,
+      "right": {
+        "mode": "100644",
+        "kind": "blob",
+        "oid": "75ca2c02aa695c4449795c2b7d0f760cc2c6b57f"
+      }
+    },
+    {
+      "path": "doc/audit/2026-12-02/runtime-archive-order/current-preflight/04-i51-output.log",
+      "left": null,
+      "right": {
+        "mode": "100644",
+        "kind": "blob",
+        "oid": "949db447766fd7a4cea74fef031c3a5add5f7bd8"
+      }
+    },
+    {
+      "path": "doc/audit/2026-12-02/runtime-archive-order/current-preflight/05-targets.log",
+      "left": null,
+      "right": {
+        "mode": "100644",
+        "kind": "blob",
+        "oid": "96e9ec10affc58f1c43a88170daada7b1a42f97a"
+      }
+    },
+    {
+      "path": "doc/audit/2026-12-02/runtime-archive-order/current-preflight/06-requests.log",
+      "left": null,
+      "right": {
+        "mode": "100644",
+        "kind": "blob",
+        "oid": "dcba81dce00c0704aaa84130086628a88aca66f5"
+      }
+    },
+    {
+      "path": "doc/audit/2026-12-02/runtime-archive-order/current-preflight/07-offline-contract.log",
+      "left": null,
+      "right": {
+        "mode": "100644",
+        "kind": "blob",
+        "oid": "2343cbceab63c4d245903bf503202df1a456a9cf"
+      }
+    },
+    {
+      "path": "doc/audit/2026-12-02/runtime-archive-order/current-preflight/summary.json",
+      "left": null,
+      "right": {
+        "mode": "100644",
+        "kind": "blob",
+        "oid": "ebd1e2350b7f08f3ca17ca430a9afa6edf08aef0"
+      }
+    },
+    {
+      "path": "doc/audit/2026-12-02/runtime-archive-order/current-qualification.json",
+      "left": null,
+      "right": {
+        "mode": "100644",
+        "kind": "blob",
+        "oid": "a9a1b2e66fb192e2644d3dbbe419f68d80dc979d"
+      }
+    },
+    {
+      "path": "doc/audit/2026-12-02/runtime-archive-order/documentation-content-identity.json",
+      "left": null,
+      "right": {
+        "mode": "100644",
+        "kind": "blob",
+        "oid": "5b910a30c69b79552d899cc94f78f9411a874de0"
+      }
+    },
+    {
+      "path": "doc/audit/2026-12-02/runtime-archive-order/github-snapshot.json",
+      "left": null,
+      "right": {
+        "mode": "100644",
+        "kind": "blob",
+        "oid": "6475d069e98a90b7c73becf7f4690e9e8f06653d"
+      }
+    },
+    {
+      "path": "doc/audit/2026-12-02/runtime-archive-order/integrated-main-d2da1324/README.md",
+      "left": null,
+      "right": {
+        "mode": "100644",
+        "kind": "blob",
+        "oid": "71a99ddd2a92fc93601527963dbe1a26f3ba8334"
+      }
+    },
+    {
+      "path": "doc/audit/2026-12-02/runtime-archive-order/integrated-main-d2da1324/brickwright-release/README.md",
+      "left": null,
+      "right": {
+        "mode": "100644",
+        "kind": "blob",
+        "oid": "dbba37bc6a2050d6f50e3dd88f5631c2173e15cc"
+      }
+    },
+    {
+      "path": "doc/audit/2026-12-02/runtime-archive-order/integrated-main-d2da1324/brickwright-release/preparation-status.json",
+      "left": null,
+      "right": {
+        "mode": "100644",
+        "kind": "blob",
+        "oid": "9d49acf3c6cbc8ebdf9a1b7d96cadda82783b9d8"
+      }
+    },
+    {
+      "path": "doc/audit/2026-12-02/runtime-archive-order/integrated-main-d2da1324/initial-integration.json",
+      "left": null,
+      "right": {
+        "mode": "100644",
+        "kind": "blob",
+        "oid": "04ce0b5d79eae4cf23715e80e7bf7dc4e21f2691"
+      }
+    },
+    {
+      "path": "doc/audit/2026-12-02/runtime-archive-order/integrated-main-d2da1324/interruption-status.json",
+      "left": null,
+      "right": {
+        "mode": "100644",
+        "kind": "blob",
+        "oid": "aec959ffaec50e4ebbcd620d3533409741ed9058"
+      }
+    },
+    {
+      "path": "doc/audit/2026-12-02/runtime-archive-order/integrated-main-d2da1324/native-linux/README.md",
+      "left": null,
+      "right": {
+        "mode": "100644",
+        "kind": "blob",
+        "oid": "91706d8ecbfeda39f0cfa6ad4d9ec09e10fa0e77"
+      }
+    },
+    {
+      "path": "doc/audit/2026-12-02/runtime-archive-order/integrated-main-d2da1324/native-linux/candidate-replay-identity.json",
+      "left": null,
+      "right": {
+        "mode": "100644",
+        "kind": "blob",
+        "oid": "18db523d5d6151b4680e47f018ccfb5502ad8ec5"
+      }
+    },
+    {
+      "path": "doc/audit/2026-12-02/runtime-archive-order/integrated-main-d2da1324/native-linux/executor-interruption.json",
+      "left": null,
+      "right": {
+        "mode": "100644",
+        "kind": "blob",
+        "oid": "d9604e29256de9980da186efd81d0bf790eee457"
+      }
+    },
+    {
+      "path": "doc/audit/2026-12-02/runtime-archive-order/integrated-main-d2da1324/native-linux/main-ci-observation.json",
+      "left": null,
+      "right": {
+        "mode": "100644",
+        "kind": "blob",
+        "oid": "607b81d6cfb9edbe471e38730bce54022e3989d9"
+      }
+    },
+    {
+      "path": "doc/audit/2026-12-02/runtime-archive-order/integrated-main-d2da1324/native-linux/verify-linux-package.py",
+      "left": null,
+      "right": {
+        "mode": "100644",
+        "kind": "blob",
+        "oid": "fdb29f2b47ac2b7d7fe585b4d695aa7b2509f0aa"
+      }
+    },
+    {
+      "path": "doc/audit/2026-12-02/runtime-archive-order/integrated-main-d2da1324/native-linux/wrong-source-control-diagnostic.txt",
+      "left": null,
+      "right": {
+        "mode": "100644",
+        "kind": "blob",
+        "oid": "b95a01359751f890a6f50a089ead49f695a86026"
+      }
+    },
+    {
+      "path": "doc/audit/2026-12-02/runtime-archive-order/integrated-main-d2da1324/native-linux/wrong-source-control-identity.json",
+      "left": null,
+      "right": {
+        "mode": "100644",
+        "kind": "blob",
+        "oid": "a99f455471376e6a8c4a1639491d22d94d08104f"
+      }
+    },
+    {
+      "path": "doc/audit/2026-12-02/runtime-archive-order/integrated-main-d2da1324/native-linux/wrong-source-control.json",
+      "left": null,
+      "right": {
+        "mode": "100644",
+        "kind": "blob",
+        "oid": "ef52e54bac759205a28a512421ff1104ce5918a7"
+      }
+    },
+    {
+      "path": "doc/audit/2026-12-02/runtime-archive-order/integrated-main-d2da1324/native-windows/README.md",
+      "left": null,
+      "right": {
+        "mode": "100644",
+        "kind": "blob",
+        "oid": "f542c1fb20672e8880e283ccdbfc4dd89750937b"
+      }
+    },
+    {
+      "path": "doc/audit/2026-12-02/runtime-archive-order/integrated-main-d2da1324/native-windows/source-identity.json",
+      "left": null,
+      "right": {
+        "mode": "100644",
+        "kind": "blob",
+        "oid": "15d398385a678256537091f5e4442e3e00402e60"
+      }
+    },
+    {
+      "path": "doc/audit/2026-12-02/runtime-archive-order/integrated-main-d2da1324/native-windows/verify-windows-package.py",
+      "left": null,
+      "right": {
+        "mode": "100644",
+        "kind": "blob",
+        "oid": "4040a2ca46a895c6fcd026fa7c3b11d28f52ec8c"
+      }
+    },
+    {
+      "path": "doc/audit/2026-12-02/runtime-archive-order/integrated-main-d2da1324/prepared-helper-review.json",
+      "left": null,
+      "right": {
+        "mode": "100644",
+        "kind": "blob",
+        "oid": "697779d4d37c5681e660d49b1e19c440f50042b8"
+      }
+    },
+    {
+      "path": "doc/audit/2026-12-02/runtime-archive-order/local-package-smoke.json",
+      "left": null,
+      "right": {
+        "mode": "100644",
+        "kind": "blob",
+        "oid": "7d56513f0b55d9db7b95833cfa235c0cae1ec72f"
+      }
+    },
+    {
+      "path": "doc/audit/2026-12-02/runtime-archive-order/package-smoke.log",
+      "left": null,
+      "right": {
+        "mode": "100644",
+        "kind": "blob",
+        "oid": "c752ecd5ee7cbd5722d3b12327f908f73db043a4"
+      }
+    },
+    {
+      "path": "doc/audit/2026-12-02/runtime-archive-order/raw/full-archives.json",
+      "left": null,
+      "right": {
+        "mode": "100644",
+        "kind": "blob",
+        "oid": "aa6ac3ca81827a3b687bfa318a135b2ee2b78a69"
+      }
+    },
+    {
+      "path": "doc/audit/2026-12-02/runtime-archive-order/raw/mips-archives.json",
+      "left": null,
+      "right": {
+        "mode": "100644",
+        "kind": "blob",
+        "oid": "a72c3e0c398f113a2904c6770cda85fcd211a59a"
+      }
+    },
+    {
+      "path": "doc/audit/2026-12-02/runtime-archive-order/raw/qualification-statuses.json",
+      "left": null,
+      "right": {
+        "mode": "100644",
+        "kind": "blob",
+        "oid": "b740bfb1edb0d33145293f28da9eb2a19cb60a91"
+      }
+    },
+    {
+      "path": "doc/audit/2026-12-02/runtime-archive-order/recipe-order-after.log",
+      "left": null,
+      "right": {
+        "mode": "100644",
+        "kind": "blob",
+        "oid": "366c18552737c252bf1f359ec9825c6e3ddfd335"
+      }
+    },
+    {
+      "path": "doc/audit/2026-12-02/runtime-archive-order/recipe-order-before.log",
+      "left": null,
+      "right": {
+        "mode": "100644",
+        "kind": "blob",
+        "oid": "70ed5b2167edd33825d5628d6271dd416c25ee59"
+      }
+    },
+    {
+      "path": "doc/audit/2026-12-02/runtime-archive-order/recipe-order-controls.json",
+      "left": null,
+      "right": {
+        "mode": "100644",
+        "kind": "blob",
+        "oid": "42bca94a07bcda3aa58f1ead3e28a77cad4d5d3c"
+      }
+    },
+    {
+      "path": "doc/audit/2026-12-02/runtime-archive-order/replay-recipe-order.py",
+      "left": null,
+      "right": {
+        "mode": "100644",
+        "kind": "blob",
+        "oid": "420ef9d6bf14cabec5e9c3b292560c3d106b81b6"
+      }
+    },
+    {
+      "path": "doc/audit/2026-12-02/runtime-archive-order/summary.json",
+      "left": null,
+      "right": {
+        "mode": "100644",
+        "kind": "blob",
+        "oid": "9b2b018b18bc660c84d02327e53154bdb3d7ae0c"
+      }
+    },
+    {
+      "path": "doc/audit/2026-12-02/runtime-archive-order/verify_artifact.py",
+      "left": null,
+      "right": {
+        "mode": "100644",
+        "kind": "blob",
+        "oid": "f8f7a30243319a1cddcd0d3fa9585cf12c9d88b7"
+      }
+    }
+  ],
+  "limits": [
+    "Git content identity only; no build, test or package result is inferred.",
+    "The original main-source workflow46960853697 and documentation-source workflow46962273125 retain distinct source inventories and receipts.",
+    "A later package comparison must use independently audited bytes; source equivalence alone does not establish package equivalence."
+  ],
+  "implementationInventoryEncoding": "UTF-8 compact JSON object keyed by Git path, with mode/kind/oid records and sorted JSON keys; not the source byte inventory or the comparator's objectType-named serialization."
+}

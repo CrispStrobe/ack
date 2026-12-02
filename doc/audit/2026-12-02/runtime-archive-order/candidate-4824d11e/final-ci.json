@@ -1,0 +1,109 @@
+{
+  "observedAt": "2026-12-02 18:34:47 UTC",
+  "source": "4824d11ee55cde078fabeabac2f33cccf014ff18",
+  "main": "21d71c8f6e3efe2e33ec997646c0b92cebebe0fa",
+  "default": "4ce1a9b19285771b14a86b104b3f97285de3052d",
+  "prospectiveMerge": "af50756e0d7920d4670487e0462517520c935183",
+  "completeTree": "31c00ba989fa2047a400f3ed568d51a9216e86bf",
+  "requiredActualJobs": [
+    143658519584,
+    143658518974,
+    143644977078,
+    143644976952,
+    143644976938,
+    143644976921,
+    143644976685
+  ],
+  "passedActualJobs": 7,
+  "skippedJobs": [
+    {
+      "id": 143658521995,
+      "name": "build-linux",
+      "url": "https://github.com/CrispStrobe/ack/actions/runs/46936223826/job/143658521995"
+    },
+    {
+      "id": 143644978608,
+      "name": "build-windows",
+      "url": "https://github.com/CrispStrobe/ack/actions/runs/46932513900/job/143644978608"
+    },
+    {
+      "id": 143644978488,
+      "name": "build-macos",
+      "url": "https://github.com/CrispStrobe/ack/actions/runs/46932513900/job/143644978488"
+    }
+  ],
+  "jobs": [
+    {
+      "id": 143658519584,
+      "name": "build-windows",
+      "status": "completed",
+      "conclusion": "success",
+      "headSha": "4824d11ee55cde078fabeabac2f33cccf014ff18",
+      "url": "https://github.com/CrispStrobe/ack/actions/runs/46936223826/job/143658519584",
+      "startedAt": "2026-12-02T18:11:31Z",
+      "completedAt": "2026-12-02T18:34:17Z"
+    },
+    {
+      "id": 143658518974,
+      "name": "build-macos",
+      "status": "completed",
+      "conclusion": "success",
+      "headSha": "4824d11ee55cde078fabeabac2f33cccf014ff18",
+      "url": "https://github.com/CrispStrobe/ack/actions/runs/46936223826/job/143658518974",
+      "startedAt": "2026-12-02T18:13:20Z",
+      "completedAt": "2026-12-02T18:26:42Z"
+    },
+    {
+      "id": 143644977078,
+      "name": "cuf64",
+      "status": "completed",
+      "conclusion": "success",
+      "headSha": "4824d11ee55cde078fabeabac2f33cccf014ff18",
+      "url": "https://github.com/CrispStrobe/ack/actions/runs/46932513891/job/143644977078",
+      "startedAt": "2026-12-02T17:33:43Z",
+      "completedAt": "2026-12-02T17:49:36Z"
+    },
+    {
+      "id": 143644976952,
+      "name": "multi-language-cpm",
+      "status": "completed",
+      "conclusion": "success",
+      "headSha": "4824d11ee55cde078fabeabac2f33cccf014ff18",
+      "url": "https://github.com/CrispStrobe/ack/actions/runs/46932513879/job/143644976952",
+      "startedAt": "2026-12-02T17:37:12Z",
+      "completedAt": "2026-12-02T18:13:28Z"
+    },
+    {
+      "id": 143644976938,
+      "name": "build-linux",
+      "status": "completed",
+      "conclusion": "success",
+      "headSha": "4824d11ee55cde078fabeabac2f33cccf014ff18",
+      "url": "https://github.com/CrispStrobe/ack/actions/runs/46932513900/job/143644976938",
+      "startedAt": "2026-12-02T17:26:29Z",
+      "completedAt": "2026-12-02T17:37:11Z"
+    },
+    {
+      "id": 143644976921,
+      "name": "compile (fork-head)",
+      "status": "completed",
+      "conclusion": "success",
+      "headSha": "4824d11ee55cde078fabeabac2f33cccf014ff18",
+      "url": "https://github.com/CrispStrobe/ack/actions/runs/46932513880/job/143644976921",
+      "startedAt": "2026-12-02T17:31:47Z",
+      "completedAt": "2026-12-02T17:34:10Z"
+    },
+    {
+      "id": 143644976685,
+      "name": "compile (consumer-pin)",
+      "status": "completed",
+      "conclusion": "success",
+      "headSha": "4824d11ee55cde078fabeabac2f33cccf014ff18",
+      "url": "https://github.com/CrispStrobe/ack/actions/runs/46932513880/job/143644976685",
+      "startedAt": "2026-12-02T17:31:00Z",
+      "completedAt": "2026-12-02T17:33:41Z"
+    }
+  ],
+  "nativeCheckoutEvidence": "native-hosts/checkout-identity.json and native-hosts/windows-checkout-identity.json",
+  "scope": "Actual completed jobs are counted. Native jobs built a prospective merge with the identical complete candidate tree; ordinary push and same-repository PR deduplication skips are not qualification."
+}

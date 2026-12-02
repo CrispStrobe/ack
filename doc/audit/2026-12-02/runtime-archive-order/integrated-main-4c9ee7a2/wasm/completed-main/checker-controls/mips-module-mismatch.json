@@ -1,0 +1,43 @@
+{
+  "schemaVersion": 1,
+  "status": "failed",
+  "source": "d2da1324bdf929dd35e86f4195ad20beeaf6c145",
+  "errors": [
+    "full/MIPS byte equality: wasm"
+  ],
+  "limits": [
+    "Depends on the separately completed full verifier for Git-source reconstruction and matrix/EM-regeneration checks.",
+    "Full and isolated MIPS packages were built within one Linux CI job; no cross-host or whole-package reproducibility claim."
+  ],
+  "artifact": {
+    "id": 1,
+    "bytes": 193817948,
+    "sha256": "56d2a95bf8ae8a5ba44b5f7c2fdd56972a0eac6e1404791904610f9447d61bbe"
+  },
+  "fullVerifierSummary": {
+    "bytes": 6005,
+    "sha256": "3bd56ddc48f168dcbfa031e7de5fa5304c4afbc392290be0c1b3ce8fea943a6a"
+  },
+  "packages": [
+    {
+      "package": "full",
+      "prefix": "wasm",
+      "entries": 146,
+      "manifestFiles": 145,
+      "payloads": 551,
+      "archives": 218,
+      "wasmModules": 61,
+      "uniqueFlatRegularFilesAndExactInventories": "passed"
+    },
+    {
+      "package": "mips",
+      "prefix": "wasm-mips-only/.obj/wasm",
+      "entries": 58,
+      "manifestFiles": 57,
+      "payloads": 103,
+      "archives": 10,
+      "wasmModules": 17,
+      "uniqueFlatRegularFilesAndExactInventories": "passed"
+    }
+  ]
+}

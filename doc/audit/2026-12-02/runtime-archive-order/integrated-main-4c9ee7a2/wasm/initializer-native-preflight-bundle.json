@@ -1,0 +1,6 @@
+{
+  "file": "initializer-native-preflight.tar.xz",
+  "bytes": 7704,
+  "sha256": "b66b7aab21919a4971f1ecfb30f16177ee892767ff5cec296557a6a1c54f9119",
+  "scope": "Current-source native package preflight only: six compiles, three native EM44 executions (including deliberate false-expectation control), three CP/M executions explicitly not run. No current hosted compiler qualification."
+}

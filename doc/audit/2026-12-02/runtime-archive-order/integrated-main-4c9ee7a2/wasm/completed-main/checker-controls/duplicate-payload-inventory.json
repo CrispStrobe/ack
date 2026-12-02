@@ -1,0 +1,33 @@
+{
+  "schemaVersion": 1,
+  "status": "failed",
+  "source": "d2da1324bdf929dd35e86f4195ad20beeaf6c145",
+  "errors": [
+    "mips filesystem inventory: duplicate inventory path"
+  ],
+  "limits": [
+    "Depends on the separately completed full verifier for Git-source reconstruction and matrix/EM-regeneration checks.",
+    "Full and isolated MIPS packages were built within one Linux CI job; no cross-host or whole-package reproducibility claim."
+  ],
+  "artifact": {
+    "id": 1,
+    "bytes": 193817965,
+    "sha256": "22d498dd24e5db0f2823b9820fbe9c144c1a14811a49d62c4252b0a441620754"
+  },
+  "fullVerifierSummary": {
+    "bytes": 5977,
+    "sha256": "8977ee66d4088f8cdb0071f76ce0f625e6a389677d08e3506cfab80b4f7f0399"
+  },
+  "packages": [
+    {
+      "package": "full",
+      "prefix": "wasm",
+      "entries": 146,
+      "manifestFiles": 145,
+      "payloads": 551,
+      "archives": 218,
+      "wasmModules": 61,
+      "uniqueFlatRegularFilesAndExactInventories": "passed"
+    }
+  ]
+}

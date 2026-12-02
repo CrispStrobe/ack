@@ -1,0 +1,639 @@
+{
+  "status": "observed-target-contract",
+  "source": "4c9ee7a2d19df66f12568a034bdc3f3c14e91806",
+  "originalReplay": {
+    "schemaVersion": 1,
+    "status": "failed",
+    "source": "4c9ee7a2d19df66f12568a034bdc3f3c14e91806",
+    "mode": "native-and-wasm-fixture-replay",
+    "host": {
+      "node": "v24.22.3",
+      "platform": "linux",
+      "arch": "x64"
+    },
+    "fixture": {
+      "gitPath": "tests/plat/core/localinit,e,.c",
+      "bytes": 779,
+      "sha256": "12d3db4c9ecb761af7ed1a1a53b2539d34ee55e231d0adf4e2373a8d750432e8",
+      "derivation": {
+        "before": "void _m_a_i_n(void)",
+        "after": "void run_fixture(void)",
+        "occurrences": 1
+      },
+      "compiledFixture": {
+        "bytes": 782,
+        "sha256": "2e0c9f55f34aebc75a0733cd02117651b88fb889a5acb3c9e1cbbcc71448f062"
+      }
+    },
+    "header": {
+      "gitPath": "tests/plat/lib/test.h",
+      "bytes": 269,
+      "sha256": "0f52404b3229d46a19944e0cc5ede76ccfab3bcb98b1a56b8ddf13e6cb17534e"
+    },
+    "driver": {
+      "bytes": 367,
+      "sha256": "ec13bf686021c40eea3ba03a08a4982c27adc61531465427b170d492cee8baf3"
+    },
+    "native": {
+      "directory": "/workspace/scratch/ea3c7b80cb78/native-package-audit/current-native/ack",
+      "sourceManifest": {
+        "path": "SOURCE.json",
+        "bytes": 546,
+        "sha256": "a7b5ce05b13bb44c6b2cbebe9ed496cd3b3eaf27edac164a450fb403959bbdc2"
+      },
+      "driver": {
+        "bytes": 123256,
+        "sha256": "b6c8ad1de41ffec86862b3cc6329132e3c18492b9338978deda7fcd2b9dd1dce"
+      },
+      "emInterpreter": {
+        "bytes": 559128,
+        "sha256": "b44bfd7667f1d7bf5fb51ebaca71665d753fb78865c0f191a1480eb494f1e93a"
+      }
+    },
+    "emWorker": {
+      "gitPath": "tests/wasm/em-int-host.mjs",
+      "bytes": 19630,
+      "sha256": "7f9802537238d4296db199c56d75931938fc2456a1d832a167d61ce94ae64bd8"
+    },
+    "compilerTimeoutMs": 90000,
+    "runnerTimeoutMs": 30000,
+    "cells": [
+      {
+        "id": "cpm-O0-positive",
+        "target": "cpm",
+        "optimize": 0,
+        "negativeControl": false,
+        "fixture": {
+          "bytes": 782,
+          "sha256": "2e0c9f55f34aebc75a0733cd02117651b88fb889a5acb3c9e1cbbcc71448f062"
+        },
+        "expected": {
+          "exitCode": 0,
+          "stdout": "odd local initializers: ok\n"
+        },
+        "status": "passed",
+        "nativeCompile": {
+          "command": [
+            "/workspace/scratch/ea3c7b80cb78/native-package-audit/current-native/ack/bin/ack",
+            "-mcpm",
+            "-O0",
+            "-o",
+            "native.com",
+            "fixture.c",
+            "driver.c"
+          ],
+          "timeoutMs": 90000,
+          "exitCode": 0,
+          "signal": null,
+          "error": null,
+          "stdoutHex": "",
+          "stderrHex": ""
+        },
+        "nativeArtifact": {
+          "path": "cpm-O0-positive/native.com",
+          "bytes": 6422,
+          "sha256": "3b8067de92f0c2fa4c9373005ede1c5e33043f06fd8660a44fd6d2196cbf005e"
+        },
+        "hostedCompile": {
+          "stages": [
+            {
+              "program": "/ack/lib/ack/cpp.ansi",
+              "args": [
+                "cpp",
+                "-D__unix",
+                "-D__i80",
+                "-D__cpm",
+                "-D__ACK",
+                "-I/ack/share/ack/cpm/include",
+                "-I/ack/share/ack/include/ansi",
+                "-Di80",
+                "-DEM_WSIZE=2",
+                "-DEM_PSIZE=2",
+                "-DEM_SSIZE=2",
+                "-DEM_LSIZE=4",
+                "-DEM_FSIZE=4",
+                "-DEM_DSIZE=8",
+                "-D_EM_WSIZE=2",
+                "-D_EM_PSIZE=2",
+                "-D_EM_SSIZE=2",
+                "-D_EM_LSIZE=4",
+                "-D_EM_FSIZE=4",
+                "-D_EM_DSIZE=8",
+                "fixture.c"
+              ],
+              "exitCode": 0,
+              "durationMs": 8.351226999999994
+            },
+            {
+              "program": "/ack/lib/ack/em_cemcom.ansi",
+              "args": [
+                "cem",
+                "-Vw2.2i2.2p2.2f4.2s2.2l4.2d8.2x8.2",
+                "-L",
+                "/tmp/ack.ack-3c5dde09.i",
+                "/tmp/ack.ack-13b65502.k"
+              ],
+              "exitCode": 0,
+              "durationMs": 7.031835999999998
+            },
+            {
+              "program": "/ack/lib/ack/em_opt",
+              "args": [
+                "opt",
+                "-m8",
+                "/tmp/ack.ack-13b65502.k"
+              ],
+              "exitCode": 0,
+              "durationMs": 5.339871999999957
+            },
+            {
+              "program": "/ack/lib/ack/cpm/ncg",
+              "args": [
+                "be",
+                "/tmp/ack.ack-506194e3.m"
+              ],
+              "exitCode": 0,
+              "durationMs": 11.430250999999998
+            },
+            {
+              "program": "/ack/lib/ack/cpm/top",
+              "args": [
+                "asopt"
+              ],
+              "exitCode": 0,
+              "durationMs": 4.023946000000024
+            },
+            {
+              "program": "/ack/lib/ack/cpm/as",
+              "args": [
+                "as",
+                "-",
+                "-o",
+                "fixture.o",
+                "/tmp/ack.ack-19afaf33.so"
+              ],
+              "exitCode": 0,
+              "durationMs": 5.509519000000012
+            },
+            {
+              "program": "/ack/lib/ack/cpp.ansi",
+              "args": [
+                "cpp",
+                "-D__unix",
+                "-D__i80",
+                "-D__cpm",
+                "-D__ACK",
+                "-I/ack/share/ack/cpm/include",
+                "-I/ack/share/ack/include/ansi",
+                "-Di80",
+                "-DEM_WSIZE=2",
+                "-DEM_PSIZE=2",
+                "-DEM_SSIZE=2",
+                "-DEM_LSIZE=4",
+                "-DEM_FSIZE=4",
+                "-DEM_DSIZE=8",
+                "-D_EM_WSIZE=2",
+                "-D_EM_PSIZE=2",
+                "-D_EM_SSIZE=2",
+                "-D_EM_LSIZE=4",
+                "-D_EM_FSIZE=4",
+                "-D_EM_DSIZE=8",
+                "driver.c"
+              ],
+              "exitCode": 0,
+              "durationMs": 5.777121000000022
+            },
+            {
+              "program": "/ack/lib/ack/em_cemcom.ansi",
+              "args": [
+                "cem",
+                "-Vw2.2i2.2p2.2f4.2s2.2l4.2d8.2x8.2",
+                "-L",
+                "/tmp/ack.ack-21449073.i",
+                "/tmp/ack.ack-6f5dbd81.k"
+              ],
+              "exitCode": 0,
+              "durationMs": 5.079600000000028
+            },
+            {
+              "program": "/ack/lib/ack/em_opt",
+              "args": [
+                "opt",
+                "-m8",
+                "/tmp/ack.ack-6f5dbd81.k"
+              ],
+              "exitCode": 0,
+              "durationMs": 1.3045880000000238
+            },
+            {
+              "program": "/ack/lib/ack/cpm/ncg",
+              "args": [
+                "be",
+                "/tmp/ack.ack-321f599c.m"
+              ],
+              "exitCode": 0,
+              "durationMs": 1.5741829999999482
+            },
+            {
+              "program": "/ack/lib/ack/cpm/top",
+              "args": [
+                "asopt"
+              ],
+              "exitCode": 0,
+              "durationMs": 1.4612480000000119
+            },
+            {
+              "program": "/ack/lib/ack/cpm/as",
+              "args": [
+                "as",
+                "-",
+                "-o",
+                "driver.o",
+                "/tmp/ack.ack-31ed073b.so"
+              ],
+              "exitCode": 0,
+              "durationMs": 1.6338999999999828
+            },
+            {
+              "program": "/ack/lib/ack/em_led",
+              "args": [
+                "led",
+                "-a0:1",
+                "-a1:1",
+                "-a2:1",
+                "-a3:1",
+                "-b0:0x0100",
+                "/ack/share/ack/cpm/boot.o",
+                "/ack/share/ack/cpm/c-ansi.o",
+                "-o",
+                "/tmp/ack.ack-66b0f575.out",
+                "fixture.o",
+                "driver.o",
+                "/ack/share/ack/cpm/libc.a",
+                "/ack/share/ack/cpm/libem.a",
+                "/ack/share/ack/cpm/libsys.a",
+                "/ack/share/ack/cpm/libc.a",
+                "/ack/share/ack/cpm/libem.a",
+                "/ack/share/ack/cpm/libsys.a",
+                "/ack/share/ack/cpm/libend.a"
+              ],
+              "exitCode": 0,
+              "durationMs": 9.305892999999969
+            },
+            {
+              "program": "/ack/bin/aslod",
+              "args": [
+                "cv",
+                "/tmp/ack.ack-66b0f575.out",
+                "hosted.com"
+              ],
+              "exitCode": 0,
+              "durationMs": 3.6337650000000394
+            }
+          ],
+          "diagnostics": ""
+        },
+        "hostedArtifact": {
+          "path": "cpm-O0-positive/hosted.com",
+          "bytes": 6422,
+          "sha256": "3b8067de92f0c2fa4c9373005ede1c5e33043f06fd8660a44fd6d2196cbf005e"
+        },
+        "byteComparison": "passed",
+        "executions": [
+          {
+            "host": "native",
+            "runner": "packaged-8080-cpm-worker",
+            "status": "passed",
+            "exitCode": 0,
+            "stdoutHex": "6f6464206c6f63616c20696e697469616c697a6572733a206f6b0d0a",
+            "stderrHex": "",
+            "steps": 26208
+          },
+          {
+            "host": "hosted",
+            "runner": "packaged-8080-cpm-worker",
+            "status": "passed",
+            "exitCode": 0,
+            "stdoutHex": "6f6464206c6f63616c20696e697469616c697a6572733a206f6b0d0a",
+            "stderrHex": "",
+            "steps": 26208
+          }
+        ]
+      },
+      {
+        "id": "cpm-O0-false-expectation",
+        "target": "cpm",
+        "optimize": 0,
+        "negativeControl": true,
+        "fixture": {
+          "bytes": 782,
+          "sha256": "8d4a91de987cb1c4cb784d30506f8aaaa166b677d175eca0d6628e1425f4bbad"
+        },
+        "expected": {
+          "exitCode": 9,
+          "stdout": "odd local initializer failure\n"
+        },
+        "status": "running",
+        "nativeCompile": {
+          "command": [
+            "/workspace/scratch/ea3c7b80cb78/native-package-audit/current-native/ack/bin/ack",
+            "-mcpm",
+            "-O0",
+            "-o",
+            "native.com",
+            "fixture.c",
+            "driver.c"
+          ],
+          "timeoutMs": 90000,
+          "exitCode": 0,
+          "signal": null,
+          "error": null,
+          "stdoutHex": "",
+          "stderrHex": ""
+        },
+        "nativeArtifact": {
+          "path": "cpm-O0-false-expectation/native.com",
+          "bytes": 6422,
+          "sha256": "f376b8ba93bfb0cbfd5cd71f1a16d6edec4be3ea4dbe7d7c3abf8195dd40934b"
+        },
+        "hostedCompile": {
+          "stages": [
+            {
+              "program": "/ack/lib/ack/cpp.ansi",
+              "args": [
+                "cpp",
+                "-D__unix",
+                "-D__i80",
+                "-D__cpm",
+                "-D__ACK",
+                "-I/ack/share/ack/cpm/include",
+                "-I/ack/share/ack/include/ansi",
+                "-Di80",
+                "-DEM_WSIZE=2",
+                "-DEM_PSIZE=2",
+                "-DEM_SSIZE=2",
+                "-DEM_LSIZE=4",
+                "-DEM_FSIZE=4",
+                "-DEM_DSIZE=8",
+                "-D_EM_WSIZE=2",
+                "-D_EM_PSIZE=2",
+                "-D_EM_SSIZE=2",
+                "-D_EM_LSIZE=4",
+                "-D_EM_FSIZE=4",
+                "-D_EM_DSIZE=8",
+                "fixture.c"
+              ],
+              "exitCode": 0,
+              "durationMs": 8.090536000000043
+            },
+            {
+              "program": "/ack/lib/ack/em_cemcom.ansi",
+              "args": [
+                "cem",
+                "-Vw2.2i2.2p2.2f4.2s2.2l4.2d8.2x8.2",
+                "-L",
+                "/tmp/ack.ack-18ca73ed.i",
+                "/tmp/ack.ack-6b409d2b.k"
+              ],
+              "exitCode": 0,
+              "durationMs": 6.882486999999969
+            },
+            {
+              "program": "/ack/lib/ack/em_opt",
+              "args": [
+                "opt",
+                "-m8",
+                "/tmp/ack.ack-6b409d2b.k"
+              ],
+              "exitCode": 0,
+              "durationMs": 5.412798000000066
+            },
+            {
+              "program": "/ack/lib/ack/cpm/ncg",
+              "args": [
+                "be",
+                "/tmp/ack.ack-1811f794.m"
+              ],
+              "exitCode": 0,
+              "durationMs": 9.201890999999932
+            },
+            {
+              "program": "/ack/lib/ack/cpm/top",
+              "args": [
+                "asopt"
+              ],
+              "exitCode": 0,
+              "durationMs": 4.794001999999978
+            },
+            {
+              "program": "/ack/lib/ack/cpm/as",
+              "args": [
+                "as",
+                "-",
+                "-o",
+                "fixture.o",
+                "/tmp/ack.ack-2b99348b.so"
+              ],
+              "exitCode": 0,
+              "durationMs": 5.536147999999912
+            },
+            {
+              "program": "/ack/lib/ack/cpp.ansi",
+              "args": [
+                "cpp",
+                "-D__unix",
+                "-D__i80",
+                "-D__cpm",
+                "-D__ACK",
+                "-I/ack/share/ack/cpm/include",
+                "-I/ack/share/ack/include/ansi",
+                "-Di80",
+                "-DEM_WSIZE=2",
+                "-DEM_PSIZE=2",
+                "-DEM_SSIZE=2",
+                "-DEM_LSIZE=4",
+                "-DEM_FSIZE=4",
+                "-DEM_DSIZE=8",
+                "-D_EM_WSIZE=2",
+                "-D_EM_PSIZE=2",
+                "-D_EM_SSIZE=2",
+                "-D_EM_LSIZE=4",
+                "-D_EM_FSIZE=4",
+                "-D_EM_DSIZE=8",
+                "driver.c"
+              ],
+              "exitCode": 0,
+              "durationMs": 7.291435999999976
+            },
+            {
+              "program": "/ack/lib/ack/em_cemcom.ansi",
+              "args": [
+                "cem",
+                "-Vw2.2i2.2p2.2f4.2s2.2l4.2d8.2x8.2",
+                "-L",
+                "/tmp/ack.ack-5acde011.i",
+                "/tmp/ack.ack-1d4082e.k"
+              ],
+              "exitCode": 0,
+              "durationMs": 4.80648999999994
+            },
+            {
+              "program": "/ack/lib/ack/em_opt",
+              "args": [
+                "opt",
+                "-m8",
+                "/tmp/ack.ack-1d4082e.k"
+              ],
+              "exitCode": 0,
+              "durationMs": 2.001117000000022
+            },
+            {
+              "program": "/ack/lib/ack/cpm/ncg",
+              "args": [
+                "be",
+                "/tmp/ack.ack-58645799.m"
+              ],
+              "exitCode": 0,
+              "durationMs": 2.661424000000011
+            },
+            {
+              "program": "/ack/lib/ack/cpm/top",
+              "args": [
+                "asopt"
+              ],
+              "exitCode": 0,
+              "durationMs": 1.2566789999999628
+            },
+            {
+              "program": "/ack/lib/ack/cpm/as",
+              "args": [
+                "as",
+                "-",
+                "-o",
+                "driver.o",
+                "/tmp/ack.ack-3a112865.so"
+              ],
+              "exitCode": 0,
+              "durationMs": 3.205789999999979
+            },
+            {
+              "program": "/ack/lib/ack/em_led",
+              "args": [
+                "led",
+                "-a0:1",
+                "-a1:1",
+                "-a2:1",
+                "-a3:1",
+                "-b0:0x0100",
+                "/ack/share/ack/cpm/boot.o",
+                "/ack/share/ack/cpm/c-ansi.o",
+                "-o",
+                "/tmp/ack.ack-7257afe9.out",
+                "fixture.o",
+                "driver.o",
+                "/ack/share/ack/cpm/libc.a",
+                "/ack/share/ack/cpm/libem.a",
+                "/ack/share/ack/cpm/libsys.a",
+                "/ack/share/ack/cpm/libc.a",
+                "/ack/share/ack/cpm/libem.a",
+                "/ack/share/ack/cpm/libsys.a",
+                "/ack/share/ack/cpm/libend.a"
+              ],
+              "exitCode": 0,
+              "durationMs": 9.87329299999999
+            },
+            {
+              "program": "/ack/bin/aslod",
+              "args": [
+                "cv",
+                "/tmp/ack.ack-7257afe9.out",
+                "hosted.com"
+              ],
+              "exitCode": 0,
+              "durationMs": 3.989265000000046
+            }
+          ],
+          "diagnostics": ""
+        },
+        "hostedArtifact": {
+          "path": "cpm-O0-false-expectation/hosted.com",
+          "bytes": 6422,
+          "sha256": "f376b8ba93bfb0cbfd5cd71f1a16d6edec4be3ea4dbe7d7c3abf8195dd40934b"
+        },
+        "byteComparison": "passed",
+        "executions": [
+          {
+            "host": "native",
+            "runner": "packaged-8080-cpm-worker",
+            "status": "failed",
+            "exitCode": 0,
+            "stdoutHex": "6f6464206c6f63616c20696e697469616c697a6572206661696c7572650d0a",
+            "stderrHex": "",
+            "steps": 27846
+          }
+        ]
+      }
+    ],
+    "limits": [
+      "Focused initializer fixtures, not language-wide conformance.",
+      "CP/M uses the packaged 8080 worker; EM44 uses the existing checked native/Wasm interpreters.",
+      "Native package provenance and complete inventory are separately audited in ../native-linux."
+    ],
+    "wasm": {
+      "directory": "/workspace/scratch/ea3c7b80cb78/brickwright-4c9ee7a2/package-audit/package",
+      "manifest": {
+        "bytes": 208290,
+        "sha256": "9e6bd2182d315cd64513649f4d1159209e10d8801c6e38ef81219c5559b21425"
+      },
+      "source": {
+        "changedPaths": [],
+        "dirty": false,
+        "repository": "https://github.com/CrispStrobe/ack",
+        "revision": "4c9ee7a2d19df66f12568a034bdc3f3c14e91806",
+        "sourceFileCount": 9148,
+        "sourceTreeSha256": "1bc60c269ef3cad9f8eb7508af450d0ed7270e028ddb377a0da440235b6f180c"
+      },
+      "cpmRunnerModule": {
+        "bytes": 39091,
+        "sha256": "237807db19e2b22d8ea4d48db6d5c2817ccee4624d6d0e0511d398676fb85be7"
+      },
+      "emRunnerModule": {
+        "bytes": 177497,
+        "sha256": "cc5fe4f588cc0cd650ff03b8a3608daa0548951fbbf34ac11df9ed9e304d9cfd"
+      }
+    },
+    "error": "AssertionError [ERR_ASSERTION]: cpm-O0-false-expectation guest exit\n\n0 !== 9\n\n    at file:///workspace/scratch/ea3c7b80cb78/ack/doc/audit/2026-12-02/runtime-archive-order/integrated-main-4c9ee7a2/wasm/replay-local-initializers.mjs:179:32"
+  },
+  "helperSha256BeforeCorrection": "50f3ffb151a54a13cbd912e4803448fbd1b3682ffb2621826c89046d272a75f0",
+  "finding": "The deliberately failing CP/M fixture emitted exact failure text. Normal C exit(9) does not set this emulator's BDOS108 exit-code extension, so its normal runner exit remains0. The first replay stopped because its host checker incorrectly required9. No initializer defect was found.",
+  "sourceBindings": {
+    "plat/cpm/boot.s": {
+      "bytes": 4164,
+      "sha256": "0da23993c34b526d7f9877652b0d30520f7cffc20ad0d7e98b97b12d89398178",
+      "gitBlob": "e13e4e76a9002ac17415244d34cd9f8cc8d60d6b"
+    },
+    "plat/cpm/emu/biosbdos.c": {
+      "bytes": 10834,
+      "sha256": "ad05e2193897818fee27528f13a311fdafe7ca07465fb5b46b75bfdfae77dc69",
+      "gitBlob": "4b9b3db7b2998d7aeadf373097c6109ea6d44be3"
+    },
+    "lang/cem/libcc.ansi/head_ac.e": {
+      "bytes": 1376,
+      "sha256": "f57a35b8c6aaea865d4a3a3d79722af33974f22869ae19369c2082fa9e001db5",
+      "gitBlob": "b97e58b4dace922214f97c4dabc76ac1ee79da92"
+    }
+  },
+  "correctedExpectation": {
+    "cpm": {
+      "driverRequestedExitCode": 9,
+      "runnerExitCode": 0,
+      "stdout": "odd local initializer failure\n",
+      "scope": "failure diagnostic plus bounded normal termination; no C guest status propagation claim"
+    },
+    "em44": {
+      "driverRequestedExitCode": 9,
+      "runnerExitCode": 9,
+      "stdout": "odd local initializer failure\n"
+    }
+  }
+}

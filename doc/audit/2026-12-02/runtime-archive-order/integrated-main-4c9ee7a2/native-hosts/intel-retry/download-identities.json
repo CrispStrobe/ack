@@ -1,0 +1,43 @@
+{
+  "status": "passed",
+  "workflow_head": "cfef448bf6ab9d049a34abbb5e375afed4947ea7",
+  "run_id": 46987421479,
+  "scope": "Actual downloaded ZIP size and SHA-256 compared with final GitHub artifact metadata; semantic audits are separate.",
+  "artifacts": [
+    {
+      "role": "source_host",
+      "artifact_id": 15664741515,
+      "file": "source-host-artifact.zip",
+      "bytes": 1071,
+      "sha256": "a73aa5ca7e7528b8d9039d3054a7ee922ff7d374a4b9fc3cd9ff448fa1679b18"
+    },
+    {
+      "role": "mips",
+      "artifact_id": 15662002747,
+      "file": "mips-artifact.zip",
+      "bytes": 49443,
+      "sha256": "f0fad3c60db2cf12a8081430cd1953f68932de9da978a1f3f93fdeb2a408e34d"
+    },
+    {
+      "role": "optimizer",
+      "artifact_id": 15664457087,
+      "file": "optimizer-artifact.zip",
+      "bytes": 8955,
+      "sha256": "be8dc2323b66a007530243ef4ea4e1bd7f96e8e4cba41c0b370ad2cbdb86bea5"
+    },
+    {
+      "role": "em_metadata",
+      "artifact_id": 15664472063,
+      "file": "em-metadata-artifact.zip",
+      "bytes": 1135429,
+      "sha256": "cf03dab4b5b8a3e3c8a671fb5093279803cb7e266d40809c573fa0d0ca304740"
+    },
+    {
+      "role": "command_log",
+      "artifact_id": 15664437534,
+      "file": "command-artifact.zip",
+      "bytes": 468531,
+      "sha256": "3ff3f99fdbc45112792296a2ec8b3c1ece4c2cccf12130c10353f095f66573ef"
+    }
+  ]
+}

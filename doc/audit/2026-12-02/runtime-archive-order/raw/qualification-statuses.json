@@ -1,0 +1,457 @@
+[
+  {
+    "path": "wasm/targets/chromium/qualification.json",
+    "status": "passed",
+    "passed": null
+  },
+  {
+    "path": "wasm/targets/firefox/qualification.json",
+    "status": "passed",
+    "passed": null
+  },
+  {
+    "path": "wasm/targets/webkit/qualification.json",
+    "status": "passed",
+    "passed": null
+  },
+  {
+    "path": "wasm/target-editor/chromium/qualification.json",
+    "status": "passed",
+    "passed": null
+  },
+  {
+    "path": "wasm/target-editor/firefox/qualification.json",
+    "status": "passed",
+    "passed": null
+  },
+  {
+    "path": "wasm/target-editor/webkit/qualification.json",
+    "status": "passed",
+    "passed": null
+  },
+  {
+    "path": "wasm/check/qualification.json",
+    "status": "passed",
+    "passed": null
+  },
+  {
+    "path": "wasm/cpm-runner/chromium/qualification.json",
+    "status": "passed",
+    "passed": null
+  },
+  {
+    "path": "wasm/cpm-runner/firefox/qualification.json",
+    "status": "passed",
+    "passed": null
+  },
+  {
+    "path": "wasm/cpm-runner/node/qualification.json",
+    "status": "passed",
+    "passed": null
+  },
+  {
+    "path": "wasm/cpm-runner/webkit/qualification.json",
+    "status": "passed",
+    "passed": null
+  },
+  {
+    "path": "wasm/embedding/chromium/qualification.json",
+    "status": "passed",
+    "passed": null
+  },
+  {
+    "path": "wasm/embedding/firefox/qualification.json",
+    "status": "passed",
+    "passed": null
+  },
+  {
+    "path": "wasm/embedding/webkit/qualification.json",
+    "status": "passed",
+    "passed": null
+  },
+  {
+    "path": "wasm/offline/chromium/qualification.json",
+    "status": "passed",
+    "passed": null
+  },
+  {
+    "path": "wasm/offline/firefox/qualification.json",
+    "status": "passed",
+    "passed": null
+  },
+  {
+    "path": "wasm/offline/webkit/qualification.json",
+    "status": "passed",
+    "passed": null
+  },
+  {
+    "path": "wasm/offline-lifecycle/chromium/qualification.json",
+    "status": "passed",
+    "passed": null
+  },
+  {
+    "path": "wasm/offline-lifecycle/firefox/qualification.json",
+    "status": "passed",
+    "passed": null
+  },
+  {
+    "path": "wasm/offline-lifecycle/webkit/qualification.json",
+    "status": "passed",
+    "passed": null
+  },
+  {
+    "path": "wasm/pascal-host/qualification.json",
+    "status": "passed",
+    "passed": null
+  },
+  {
+    "path": "wasm/pascal-file-layout/qualification.json",
+    "status": "passed",
+    "passed": null
+  },
+  {
+    "path": "wasm/minix-converter/qualification.json",
+    "status": "passed",
+    "passed": null
+  },
+  {
+    "path": "wasm/cpm-files/qualification.json",
+    "status": "passed",
+    "passed": null
+  },
+  {
+    "path": "wasm/em-opt-binary/qualification.json",
+    "status": "passed",
+    "passed": null
+  },
+  {
+    "path": "wasm/em-library-reproducibility/a68-source/qualification.json",
+    "status": "passed",
+    "passed": true
+  },
+  {
+    "path": "wasm/em-library-reproducibility/hosted-source/qualification.json",
+    "status": "passed",
+    "passed": null
+  },
+  {
+    "path": "wasm/em-library-reproducibility/source/qualification.json",
+    "status": "passed",
+    "passed": true
+  },
+  {
+    "path": "wasm/runtime-diagnostics/qualification.json",
+    "status": null,
+    "passed": true
+  },
+  {
+    "path": "wasm/exit-callbacks/qualification.json",
+    "status": null,
+    "passed": true
+  },
+  {
+    "path": "wasm/vc4-runtime/qualification.json",
+    "status": null,
+    "passed": true
+  },
+  {
+    "path": "wasm/i80-ranges/qualification.json",
+    "status": "passed",
+    "passed": null
+  },
+  {
+    "path": "wasm/i80-host/qualification.json",
+    "status": "passed",
+    "passed": null
+  },
+  {
+    "path": "wasm/m2-io-widths/qualification.json",
+    "status": "passed",
+    "passed": null
+  },
+  {
+    "path": "wasm/fortran-host/qualification.json",
+    "status": "passed",
+    "passed": null
+  },
+  {
+    "path": "wasm/emvm-console/qualification.json",
+    "status": "passed",
+    "passed": null
+  },
+  {
+    "path": "wasm/emvm-host/qualification.json",
+    "status": "passed",
+    "passed": null
+  },
+  {
+    "path": "wasm/smallboard-runtime/qualification.json",
+    "status": null,
+    "passed": true
+  },
+  {
+    "path": "wasm/pascal-writes/qualification.json",
+    "status": null,
+    "passed": true
+  },
+  {
+    "path": "wasm/fortran-runtime/qualification.json",
+    "status": "passed",
+    "passed": null
+  },
+  {
+    "path": "wasm/fortran-storage/qualification.json",
+    "status": null,
+    "passed": true
+  },
+  {
+    "path": "wasm/mcg-conversions/qualification.json",
+    "status": null,
+    "passed": true
+  },
+  {
+    "path": "wasm/mcg-locals/qualification.json",
+    "status": null,
+    "passed": true
+  },
+  {
+    "path": "wasm/mcg-bss/qualification.json",
+    "status": null,
+    "passed": true
+  },
+  {
+    "path": "wasm/mcg-hol/qualification.json",
+    "status": null,
+    "passed": true
+  },
+  {
+    "path": "wasm/pascal-division/qualification.json",
+    "status": null,
+    "passed": true
+  },
+  {
+    "path": "wasm/em-int-host/em22/qualification.json",
+    "status": "passed",
+    "passed": null
+  },
+  {
+    "path": "wasm/em-int-host/em24/qualification.json",
+    "status": "passed",
+    "passed": null
+  },
+  {
+    "path": "wasm/em-int-host/em44/qualification.json",
+    "status": "passed",
+    "passed": null
+  },
+  {
+    "path": "wasm/occam-runtime-host/em22/qualification.json",
+    "status": "passed",
+    "passed": null
+  },
+  {
+    "path": "wasm/occam-runtime-host/em24/qualification.json",
+    "status": "passed",
+    "passed": null
+  },
+  {
+    "path": "wasm/occam-runtime-host/em44/qualification.json",
+    "status": "passed",
+    "passed": null
+  },
+  {
+    "path": "wasm/occam-runtime-host/emvm/qualification.json",
+    "status": "passed",
+    "passed": null
+  },
+  {
+    "path": "wasm/occam-platform-links/qualification.json",
+    "status": "passed",
+    "passed": null
+  },
+  {
+    "path": "wasm/occam-cpm/qualification.json",
+    "status": "passed",
+    "passed": null
+  },
+  {
+    "path": "wasm/occam-rpi-host/qualification.json",
+    "status": "passed",
+    "passed": null
+  },
+  {
+    "path": "wasm/occam-i51/qualification.json",
+    "status": "passed",
+    "passed": null
+  },
+  {
+    "path": "wasm/i51-interrupt-stack/qualification.json",
+    "status": null,
+    "passed": true
+  },
+  {
+    "path": "wasm/i51-memory-limits/qualification.json",
+    "status": null,
+    "passed": true
+  },
+  {
+    "path": "wasm/occam-bare-platforms/qualification.json",
+    "status": "passed",
+    "passed": null
+  },
+  {
+    "path": "wasm/occam-pdpv7/links/qualification.json",
+    "status": "passed",
+    "passed": null
+  },
+  {
+    "path": "wasm/occam-pdpv7/qualification.json",
+    "status": "passed",
+    "passed": null
+  },
+  {
+    "path": "wasm/occam-dos/qualification.json",
+    "status": "passed",
+    "passed": null
+  },
+  {
+    "path": "wasm/em-io-widths/qualification.json",
+    "status": null,
+    "passed": true
+  },
+  {
+    "path": "wasm/pascal-pointer-widths/qualification.json",
+    "status": null,
+    "passed": true
+  },
+  {
+    "path": "wasm/a68-host/24/qualification.json",
+    "status": "passed",
+    "passed": null
+  },
+  {
+    "path": "wasm/a68-host/44/qualification.json",
+    "status": "passed",
+    "passed": null
+  },
+  {
+    "path": "wasm/a68-runtime/qualification.json",
+    "status": "passed",
+    "passed": null
+  },
+  {
+    "path": "wasm/em-ass-empty/qualification.json",
+    "status": null,
+    "passed": true
+  },
+  {
+    "path": "wasm/mips-frexp/qualification.json",
+    "status": null,
+    "passed": true
+  },
+  {
+    "path": "wasm/mips-table-reproducibility/qualification.json",
+    "status": null,
+    "passed": true
+  },
+  {
+    "path": "wasm/i386-inn/qualification.json",
+    "status": null,
+    "passed": true
+  },
+  {
+    "path": "wasm/i386-frame/qualification.json",
+    "status": null,
+    "passed": true
+  },
+  {
+    "path": "wasm/i51-output/qualification.json",
+    "status": "passed",
+    "passed": null
+  },
+  {
+    "path": "wasm/i51-float/mcs51-O0/qualification.json",
+    "status": "passed",
+    "passed": null
+  },
+  {
+    "path": "wasm/i51-float/mcs51-O1/qualification.json",
+    "status": "passed",
+    "passed": null
+  },
+  {
+    "path": "wasm/i51-float/stc12-O0/qualification.json",
+    "status": "passed",
+    "passed": null
+  },
+  {
+    "path": "wasm/i51-float/stc12-O1/qualification.json",
+    "status": "passed",
+    "passed": null
+  },
+  {
+    "path": "wasm/i51-compat/chromium/qualification.json",
+    "status": "passed",
+    "passed": null
+  },
+  {
+    "path": "wasm/i51-compat/firefox/qualification.json",
+    "status": "passed",
+    "passed": null
+  },
+  {
+    "path": "wasm/i51-compat/webkit/qualification.json",
+    "status": "passed",
+    "passed": null
+  },
+  {
+    "path": "wasm/occam-runtime/em22/qualification.json",
+    "status": null,
+    "passed": null
+  },
+  {
+    "path": "wasm/occam-runtime/em24/qualification.json",
+    "status": null,
+    "passed": null
+  },
+  {
+    "path": "wasm/occam-runtime/em44/qualification.json",
+    "status": null,
+    "passed": null
+  },
+  {
+    "path": "wasm/occam-runtime/emvm/qualification.json",
+    "status": null,
+    "passed": null
+  },
+  {
+    "path": "wasm/occam-runtime/linux386/qualification.json",
+    "status": null,
+    "passed": null
+  },
+  {
+    "path": "wasm/occam-runtime/linux68k/qualification.json",
+    "status": null,
+    "passed": null
+  },
+  {
+    "path": "wasm/occam-runtime/linuxmips/qualification.json",
+    "status": null,
+    "passed": null
+  },
+  {
+    "path": "wasm/occam-runtime/linuxppc/qualification.json",
+    "status": null,
+    "passed": null
+  },
+  {
+    "path": "wasm/occam-host/qualification.json",
+    "status": "passed",
+    "passed": null
+  },
+  {
+    "path": "wasm-mips-only/.obj/wasm/targets-node/qualification.json",
+    "status": "passed",
+    "passed": null
+  }
+]

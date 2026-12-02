@@ -1,0 +1,46 @@
+{
+  "reviewed_file_sha256": "cf80db3c02128344283dff2442c82548005a7d71855eced3a60a25c866c170a5",
+  "compiled_source": "4c9ee7a2d19df66f12568a034bdc3f3c14e91806",
+  "all_17_commands_byte_identical": true,
+  "command_block_sha256": "b0dcd2cc8c6220abde096b7459d347ea5e7af4f376c70b473178d26d7de6a00f",
+  "changed_paths": [
+    ".github/workflows/ccpp.yml"
+  ],
+  "other_configuration_preserved": true,
+  "tests": [
+    {
+      "name": "success",
+      "exit_code": 0,
+      "expected_exit_code": 0,
+      "following_command_executed": true,
+      "script_retained": true,
+      "log_retained": true,
+      "stdout_equals_retained_log": true,
+      "log_sha256": "31a819d4b392311521bfa2630c65413978d1eb6ec078ca9395f12128a2664aa3",
+      "passed": true
+    },
+    {
+      "name": "failure",
+      "exit_code": 17,
+      "expected_exit_code": 17,
+      "following_command_executed": false,
+      "script_retained": true,
+      "log_retained": true,
+      "stdout_equals_retained_log": true,
+      "log_sha256": "30f8feb170f54b2ff4c303dee05abae61155a320026b57a115b1f4d5d7cd8a41",
+      "passed": true
+    },
+    {
+      "name": "pipeline_failure",
+      "exit_code": 1,
+      "expected_exit_code": 1,
+      "following_command_executed": false,
+      "script_retained": true,
+      "log_retained": true,
+      "stdout_equals_retained_log": true,
+      "log_sha256": "bb5a2f1279a9b9e03dc38db7cdaeef150b606403bb38f58b2b8c45a0c690ed6e",
+      "passed": true
+    }
+  ],
+  "passed": true
+}

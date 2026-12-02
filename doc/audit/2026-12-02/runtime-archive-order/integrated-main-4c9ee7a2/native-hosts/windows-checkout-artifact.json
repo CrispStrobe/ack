@@ -1,0 +1,38 @@
+{
+  "status": "source-receipt-verified",
+  "scope": "Early MIPS test artifact independently corroborates actual checkout. The full native Windows job remains in progress.",
+  "artifact": {
+    "id": 15654170211,
+    "name": "ack-mips-tables-windows-068b39fdb17b6046208d04806c0eb82a452384b3",
+    "size_in_bytes": 49490,
+    "url": "https://api.github.com/repos/CrispStrobe/ack/actions/artifacts/15654170211",
+    "archive_download_url": "https://api.github.com/repos/CrispStrobe/ack/actions/artifacts/15654170211/zip",
+    "expired": false,
+    "created_at": "2026-12-02T20:41:33Z",
+    "expires_at": "2027-03-02T20:20:53Z",
+    "updated_at": "2026-12-02T20:41:33Z",
+    "digest": "sha256:dd6bd52c20a049619bcd18a5254dc9c1794cdf844c856aa2c7c04a6b78042a31",
+    "workflow_run": {
+      "id": 46962288066,
+      "repository_id": 1476300213,
+      "head_repository_id": 1476300213,
+      "head_branch": "docs/runtime-archive-qualification-20261202",
+      "head_sha": "2f2f75c6f97761e40ab838044d310585dd8cfabc"
+    }
+  },
+  "zipCrc": "passed",
+  "zipEntries": 65,
+  "qualificationSha256": "deafb7f44e8715e59385681b61fd95095daf3688b5787849191dd25eb26b1e52",
+  "actualCheckout": "068b39fdb17b6046208d04806c0eb82a452384b3",
+  "actualTree": "b403ed14f1389ef6b85d3a470f3611b4b4d04d42",
+  "sourceDirty": false,
+  "controls": {
+    "controls": 12,
+    "passed": 12,
+    "failed": 0
+  },
+  "gitSourceBlobBindings": {
+    "scripts/test-mips-table-reproducibility.py": "53ffaf8d23ea58604c7463f125e3525f667937db2baba10ee1030013724e8b2f",
+    "mach/mips/as/mktables.lua": "4b0de162cc876195f49eb66896289fb72d5491a1ae6116ccf6317b0acab7d2a8"
+  }
+}

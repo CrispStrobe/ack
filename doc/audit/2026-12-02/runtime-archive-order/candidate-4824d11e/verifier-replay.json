@@ -1,0 +1,9 @@
+{
+  "status": "passed",
+  "historicalArtifact": 15634637712,
+  "historicalSource": "7dffb7982ff64109c60263814eb150064f5acef4",
+  "summaryByteIdentical": true,
+  "identityArgumentRejections": 6,
+  "wrongSourceRejected": true,
+  "scope": "Replay of original retained-byte audit with unchanged coverage; a later source cannot be substituted for the original package."
+}

@@ -1,0 +1,13 @@
+Source revision: 21d71c8f6e3efe2e33ec997646c0b92cebebe0fa
+Command: ["/opt/codex/runtimes/codex-primary-runtime/dependencies/python/bin/python3", "-B", "/tmp/ack-recipe-order-before-q_098wt9/tests/wasm/runtime-archive-order.py"]
+Working directory: /tmp/ack-recipe-order-before-q_098wt9
+Exit code: 1
+
+STDOUT
+
+STDERR
+Traceback (most recent call last):
+  File "/tmp/ack-recipe-order-before-q_098wt9/tests/wasm/runtime-archive-order.py", line 39, in <module>
+    assert forward == backward, recipe
+           ^^^^^^^^^^^^^^^^^^^
+AssertionError: /tmp/ack-recipe-order-before-q_098wt9/mach/i386/libem/build.py

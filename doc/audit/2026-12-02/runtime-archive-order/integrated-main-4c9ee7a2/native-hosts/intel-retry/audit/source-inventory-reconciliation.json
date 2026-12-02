@@ -1,0 +1,79 @@
+{
+  "raw_host_inventory": {
+    "files": 9148,
+    "sha256": "cdc24eee709aaef755a00266ed7e1f054de11539e055a249725c7a6466775777"
+  },
+  "normalized_git_inventory": {
+    "files": 9148,
+    "sha256": "1bc60c269ef3cad9f8eb7508af450d0ed7270e028ddb377a0da440235b6f180c"
+  },
+  "regular_files_exact": 9140,
+  "symlink_targets_exact": 8,
+  "symlink_permission_differences": [
+    {
+      "path": "plat/linux68k/emu/musashi/example/m68k.h",
+      "target": "../m68k.h",
+      "observed_mode": 493,
+      "git_canonical_mode": 511
+    },
+    {
+      "path": "plat/linux68k/emu/musashi/example/m68k_in.c",
+      "target": "../m68k_in.c",
+      "observed_mode": 493,
+      "git_canonical_mode": 511
+    },
+    {
+      "path": "plat/linux68k/emu/musashi/example/m68kcpu.c",
+      "target": "../m68kcpu.c",
+      "observed_mode": 493,
+      "git_canonical_mode": 511
+    },
+    {
+      "path": "plat/linux68k/emu/musashi/example/m68kcpu.h",
+      "target": "../m68kcpu.h",
+      "observed_mode": 493,
+      "git_canonical_mode": 511
+    },
+    {
+      "path": "plat/linux68k/emu/musashi/example/m68kdasm.c",
+      "target": "../m68kdasm.c",
+      "observed_mode": 493,
+      "git_canonical_mode": 511
+    },
+    {
+      "path": "plat/linux68k/emu/musashi/example/m68kfpu.c",
+      "target": "../m68kfpu.c",
+      "observed_mode": 493,
+      "git_canonical_mode": 511
+    },
+    {
+      "path": "plat/linux68k/emu/musashi/example/m68kmake.c",
+      "target": "../m68kmake.c",
+      "observed_mode": 493,
+      "git_canonical_mode": 511
+    },
+    {
+      "path": "plat/linux68k/emu/musashi/example/m68kmmu.h",
+      "target": "../m68kmmu.h",
+      "observed_mode": 493,
+      "git_canonical_mode": 511
+    }
+  ],
+  "artifact": {
+    "id": 15664472063,
+    "name": "ack-em-library-reproducibility-macos-cfef448bf6ab9d049a34abbb5e375afed4947ea7",
+    "bytes": 1135429,
+    "sha256": "cf03dab4b5b8a3e3c8a671fb5093279803cb7e266d40809c573fa0d0ca304740"
+  },
+  "retained_inventory_files": {
+    "source/source-inventory.json": {
+      "bytes": 1871656,
+      "sha256": "a6d4a2f6477e69890bca398f815c254ee95520aaa7c9aac10c4ba68686814c17"
+    },
+    "a68-source/source-inventory.json": {
+      "bytes": 1871660,
+      "sha256": "b5ab6178094c3f9ea281ed6e86e4bb9ac09c69bca2e26f62a4de7e662ea07e66"
+    }
+  },
+  "scope": "All regular-file metadata/content and all symlink paths/targets equal pinned Git. Only the eight observed symlink permission fields are projected from 0755 to the existing verifier's canonical 0777; raw retained inventory bytes and their digest remain unchanged."
+}

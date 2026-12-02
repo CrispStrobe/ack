@@ -1,0 +1,11 @@
+{
+  "observedAtUtc": "2026-12-02T18:09:44Z",
+  "source": "https://www.githubstatus.com/incidents/121bhnw0ptrb",
+  "title": "Incident with Webhooks and Actions",
+  "startedAtUtc": "2026-12-02T16:26:00Z",
+  "latestObservedUpdateUtc": "2026-12-02T17:42:00Z",
+  "status": "investigating/mitigation deploying, not resolved in the observed report",
+  "officialImpactSummary": "GitHub reports delays affecting Actions and webhooks, with some workflows delayed or unable to start; Pull Requests also have degraded performance.",
+  "repositoryObservation": "Current candidate push jobs are running or passed, but no current-source native PR job is visible after recorded ci:compiler and ready-for-review requests. Earlier host jobs checked the predecessor merge.",
+  "attributionLimit": "The official incident is consistent with the observed delay; this is not a diagnosis of a repository-specific GitHub internal event."
+}

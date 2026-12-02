@@ -1,0 +1,26 @@
+{
+  "status": "passed",
+  "headRevision": "4c9ee7a2d19df66f12568a034bdc3f3c14e91806",
+  "actualCheckout": "4c9ee7a2d19df66f12568a034bdc3f3c14e91806",
+  "gitTrees": {
+    "4c9ee7a2d19df66f12568a034bdc3f3c14e91806": "e27db8a8af3c55047fb039f924e5cc19737e8903"
+  },
+  "run": 46960853665,
+  "windowsJob": 143750491472,
+  "outerArtifact": {
+    "id": 15653806380,
+    "name": "ack-release-windows-4c9ee7a2d19df66f12568a034bdc3f3c14e91806",
+    "bytes": 3648626,
+    "sha256": "005d5118d816bc0e8f6ca518e151ce05ea093786947ff502ae3ae0303badd23e",
+    "zipEntries": 3,
+    "crcs": "passed"
+  },
+  "manifestSha256": "951115ab6b09804adf3c1ca062fdf5ca8b154e85b14e8321c598bd66fcac921e",
+  "installer": {
+    "filename": "ack-4c9ee7a2d19df66f12568a034bdc3f3c14e91806-windows-x86_64-setup.exe",
+    "bytes": 3718625,
+    "sha256": "6d7789874ddc7e4198b4037a6276de5880e8f1058d850a96ec10bc6d883be00a"
+  },
+  "installerPeMachine": "0x8664",
+  "scope": "Independent downloaded-byte and exact-source audit. The installer was built by CI, not installed or executed by this audit; installed Windows behavior remains unqualified here."
+}
