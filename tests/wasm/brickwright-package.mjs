@@ -1,11 +1,14 @@
 import assert from 'node:assert/strict';
+import {execFileSync} from 'node:child_process';
 import {createHash} from 'node:crypto';
-import {readFile, readdir} from 'node:fs/promises';
-import {resolve, sep} from 'node:path';
+import {mkdtemp, readFile, readdir, rm, writeFile} from 'node:fs/promises';
+import {tmpdir} from 'node:os';
+import {join, resolve, sep} from 'node:path';
 import {pathToFileURL} from 'node:url';
 
-const [path, revision] = process.argv.slice(2);
-assert.ok(path && /^[a-f0-9]{40}$/.test(revision), 'Expected a package directory and complete source revision');
+const [path, revision, emulator] = process.argv.slice(2);
+assert.ok(path && /^[a-f0-9]{40}$/.test(revision) && emulator,
+    'Expected a package directory, complete source revision, and emu8051-run path');
 const baseURL = pathToFileURL(resolve(path) + sep);
 const manifest = JSON.parse(await readFile(new URL('manifest.json', baseURL), 'utf8'));
 assert.equal(manifest.source.repository.replace(/\.git$/, ''), 'https://github.com/CrispStrobe/ack');
@@ -20,8 +23,9 @@ for (const file of manifest.files) {
     assert.equal(createHash('sha256').update(bytes).digest('hex'), file.sha256, file.path);
 }
 
+const i51Parts = {mcs51: 2, stc12: 0, stc15: 1, stc15w: 3, stc89: 2};
 const targets = {cpm: '.com', msdos86: '.com', z80bench: '.bin', msdos386: '.exe', pc86: '.img',
-    stc12: '.ihx', stc15: '.ihx', stc15w: '.ihx', stc89: '.ihx'};
+    ...Object.fromEntries(Object.keys(i51Parts).map(part => [part, '.ihx']))};
 for (const [target, extension] of Object.entries(targets)) {
     assert.equal(manifest.capabilities.targetDetails[target]?.extension, extension, target);
 }
@@ -35,6 +39,20 @@ const examples = {
     modula2: ['main.mod', "MODULE smoke; FROM InOut IMPORT WriteString, WriteLn; BEGIN WriteString('ACK offline'); WriteLn END smoke.\n"],
     basic: ['main.bas', '10 PRINT "ACK offline"\n20 END\n']
 };
+const i51Source = `volatile int seed = 4;
+
+static int total(int value) {
+    volatile int saved = value;
+    int rest;
+    if (!value) return 0;
+    rest = total(value - 1);
+    return rest + saved;
+}
+
+int main(void) {
+    return total(seed) == 10 ? 0 : 7;
+}`;
+const scratch = await mkdtemp(join(tmpdir(), 'ack-wasm-i51-'));
 try {
     for (const [language, [entry, source]] of Object.entries(examples)) {
         const {target, artifact} = await compiler.compile({language, target: 'cpm', files: {[entry]: source},
@@ -45,7 +63,21 @@ try {
         assert.equal(new TextDecoder().decode(result.stdout).trim(), 'ACK offline', language);
         console.log(`Offline CP/M ${language} passed`);
     }
+    for (const [target, part] of Object.entries(i51Parts)) {
+        for (const optimize of [0, 1]) {
+            const binary = await compiler.compile({language: 'c', target, files: {'main.c': i51Source},
+                entrypoints: ['main.c'], output: 'program.ihx', optimize});
+            assert.equal(binary.target, target);
+            const image = join(scratch, `${target}.ihx`);
+            await writeFile(image, binary.artifact);
+            const serial = execFileSync(resolve(emulator), ['-p', String(part), '-n', '10000000', image],
+                {input: '', timeout: 30000, maxBuffer: 1024});
+            assert.deepEqual(serial, Buffer.of(0), `${target} -O${optimize} must return zero over UART`);
+            console.log(`Offline ${target} C -O${optimize} passed`);
+        }
+    }
 } finally {
     compiler.dispose();
     runner.dispose();
+    await rm(scratch, {recursive: true, force: true});
 }

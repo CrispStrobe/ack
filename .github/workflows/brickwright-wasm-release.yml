@@ -6,6 +6,7 @@ on:
     paths:
       - '.github/workflows/brickwright-wasm-release.yml'
       - 'tests/wasm/brickwright-package.mjs'
+      - 'scripts/stc12-run/**'
     tags: ['brickwright-wasm-*']
   workflow_dispatch:
 
@@ -47,6 +48,21 @@ jobs:
           git -C .obj/emsdk checkout --detach 7e1b0f258bba6269d03a505fb448f9eb91aa31ab
           .obj/emsdk/emsdk install 4.0.23
           .obj/emsdk/emsdk activate 4.0.23
+      - name: Check out the pinned 8051 emulator
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          repository: CrispStrobe/emu8051-stc
+          ref: df59238dbd557083b1270a1f8d615099431b722a
+          path: .obj/emu8051-stc
+          persist-credentials: false
+      - name: Build the 8051 test runner
+        run: >-
+          cc -O2 -w -Iscripts/stc12-run -I.obj/emu8051-stc
+          -o .obj/emu8051-run scripts/stc12-run/emu8051-run.c
+          .obj/emu8051-stc/wasm_api.c .obj/emu8051-stc/core.c
+          .obj/emu8051-stc/opcodes.c .obj/emu8051-stc/disasm.c
+          .obj/emu8051-stc/stc12.c .obj/emu8051-stc/debug.c
+          .obj/emu8051-stc/checkpoint.c -lm
       - name: Build and verify the archive
         env:
           PYTHONPATH: ${{ github.workspace }}/.obj/python-deps
@@ -54,7 +70,7 @@ jobs:
           source .obj/emsdk/emsdk_env.sh
           python3 scripts/build-wasm.py
           python3 -m zipfile -e .obj/wasm/ack-wasm.zip .obj/wasm/brickwright-extracted
-          node tests/wasm/brickwright-package.mjs .obj/wasm/brickwright-extracted "$(git rev-parse HEAD)"
+          node tests/wasm/brickwright-package.mjs .obj/wasm/brickwright-extracted "$(git rev-parse HEAD)" .obj/emu8051-run
           cp .obj/wasm/brickwright-extracted/manifest.json .obj/wasm/manifest.json
           cd .obj/wasm
           sha256sum ack-wasm.zip manifest.json build-receipt.json > SHA256SUMS
@@ -97,5 +113,5 @@ jobs:
           fi
           gh release create "$tag" --target "$revision" --prerelease \
             --title "ACK Wasm $revision" \
-            --notes "Source revision $revision. This archive passed the offline Brickwright CP/M test." \
+            --notes "Source revision $revision. This archive passed offline CP/M and 8051 execution tests." \
             ack-wasm.zip manifest.json build-receipt.json SHA256SUMS
