@@ -92,6 +92,16 @@ Targets: STC12C5A60S2, STC15F2K60S2, STC89C52(RC), STC15W408AS, generic
   complete; an interrupt handler starts with the bits clear (.isave),
   and so does a trap handler.
 
+  mach/i51/be's second path keeps a 4-byte value (long, float) in
+  R4..R7 or R0..R3, lowest byte first, from the instruction that makes
+  it to the one that uses it, when both have a register form: the
+  runtime routines .ldlr/.ldlb, .sdlr/.sdlb, .ld32/.ld32b, .st32/.st32b,
+  .push32/.push32b, .pop32/.pop32b, .frar/.lfrr, and the 32-bit
+  integer, compare, float and conversion routines whose names end in r
+  (a in R4..R7, b in R0..R3) or s (a in R0..R3, b in R4..R7). These
+  leave the result in R4..R7 (a compare's, and a conversion to 2
+  bytes, in R6:R7) instead of on the EM stack.
+
 4. The EM stack and frames
 --------------------------
 
@@ -180,8 +190,9 @@ Targets: STC12C5A60S2, STC15F2K60S2, STC89C52(RC), STC15W408AS, generic
   be reads the whole file before emitting and has two paths per
   procedure (doc/I51-REGALLOC.md): the register-allocating path, on by
   default, keeps a compile-time model of the EM stack in registers and
-  emits 16-bit operations inline; procedures it does not handle (floats,
-  lxl/lxa, gto, lor/str, unusual sizes) use the first translator,
+  emits 16-bit operations inline (4-byte ones through the register
+  forms of section 3); what it does not handle (sets, blocks, lxl/lxa,
+  gto, lor/str, unusual sizes) uses the first translator,
   instruction by instruction, with the held top of stack. A peephole pass
   follows. ncg, the original choice, was not needed; the ABI above does
   not depend on the choice.
