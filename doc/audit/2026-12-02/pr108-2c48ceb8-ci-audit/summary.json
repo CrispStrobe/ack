@@ -1,0 +1,115 @@
+{
+  "schema": "ack-wasm-retained-evidence-continuation-v1",
+  "source": "2c48ceb8e556025ba2ebe38a0ab510c61a7061a6",
+  "tree": "499afd3317c8e86dfe3e2a4b8bb9ca0db885f087",
+  "sourceLeaves": 9132,
+  "artifact": {
+    "id": 15578190817,
+    "run": 46818077283,
+    "bytes": 188595562,
+    "sha256": "7ef581956af375fa20fd58ac73fc243c8ab444eadd7e736cd82e9622605dfd55",
+    "zipEntries": 33105,
+    "crcPassed": true
+  },
+  "full": {
+    "zip": {
+      "bytes": 11548628,
+      "sha256": "3efb3095db1b8a84384ffe6c3893e3cc012e16f246ffa6cabcea11eee2e9cf70"
+    },
+    "manifest": {
+      "bytes": 208020,
+      "sha256": "383df5815f0cafa93d83fef8e71236fc73a9948f234cca3fc60b0982467cd871"
+    },
+    "files": 146,
+    "payloads": 550,
+    "targets": 23,
+    "pairs": 148
+  },
+  "mips": {
+    "zip": {
+      "bytes": 1705299,
+      "sha256": "0defe367f4ca60dc30e2e333f91d22815890f272b4d5daf3f27e548ee7cc4c04"
+    },
+    "manifest": {
+      "bytes": 40079,
+      "sha256": "b4d3bb79285f15c012e432966998f9da959f6a337104af122276dd50eb4c58fa"
+    },
+    "files": 58,
+    "payloads": 102,
+    "targets": 1,
+    "pairs": 7
+  },
+  "sourceManifest": {
+    "dirty": false,
+    "changedPaths": [],
+    "sourceTreeSha256": "d4e3d589e565d80da0d71733d5b688caf32ad4655a62802879f95e178b4f2e52",
+    "sourceFileCount": 9132,
+    "independentDigestRecomputed": false
+  },
+  "matrix": {
+    "referencesRehashed": 4200,
+    "actualByteComparisons": 2396,
+    "hosts": [
+      "node",
+      "chromium",
+      "firefox",
+      "webkit"
+    ],
+    "fullPerHost": {
+      "comparisons": 592,
+      "executedReceiptsPassed": 408,
+      "notRun": 184,
+      "i51ComparedAndExecuted": 120
+    },
+    "mipsNode": {
+      "comparisons": 28,
+      "executedReceiptsPassed": 28,
+      "notRun": 0
+    }
+  },
+  "public": {
+    "referencesRehashed": 111,
+    "comparisons": 74
+  },
+  "editor": {
+    "actualDownloadsCompared": 189
+  },
+  "regeneration": {
+    "membersCompared": 2460,
+    "normalizedArchivesCompared": 34,
+    "scheduledRecipeSet": 2528,
+    "executedRecipeSet": 2528,
+    "nativeRawArchiveChanges": 34,
+    "summary": {
+      "bytes": 2010379,
+      "sha256": "b8484258dadeae777f42be7669e87bdddb1645867331ac2f33c58e2993cf9763"
+    }
+  },
+  "integration": {
+    "mergedExternally": true,
+    "mergedBy": "CrispStrobe",
+    "mergedAt": "2026-12-02T06:09:50Z",
+    "main": "4ce1a9b19285771b14a86b104b3f97285de3052d",
+    "parents": [
+      "d7fc748b7f2233b71bf9dded66bce615da789813",
+      "2c48ceb8e556025ba2ebe38a0ab510c61a7061a6"
+    ],
+    "treeMatchesCandidate": true,
+    "preMergeAllGreen": false,
+    "macosCompletedAt": "2026-12-02T06:12:16Z",
+    "wasmCompletedAt": "2026-12-02T06:33:00Z",
+    "candidateActualJobsEventuallyPassed": 10,
+    "mainWasmRun": 46822491637,
+    "mainWasmStatusAtObservation": "in_progress",
+    "mainOtherApplicableJobsPassed": 6,
+    "default": "92e02dc9ebf543ce99da16be6b301eb18b668cb1",
+    "mainAhead": 386
+  },
+  "limitations": [
+    "Retained CI evidence audit, not a local rerun of compiler, browser or target emulators.",
+    "Source inventory digest read from matching manifest/receipts, not independently recomputed from all tracked bytes. Git tree untruncated leaf count checked.",
+    "Checked matrix native/hosted membership equality and observed normalized output and termination fields against receipt expectations, including PC86 boot-loop termination without a guest exit code; did not independently pin all fixture expectations against source or re-execute tests.",
+    "Native toolchain inventory hashes recomputed from records and changed set verified; protected original inputs not independently rehashed.",
+    "Other runtime/helper reports scanned for top-level status only (62 pass labels, 28 without status in full artifact; no failure labels); no exhaustive replay of Occam diagnostic/file evidence. Earlier missing retained bytes remain explicit. No whole-distribution reproducibility claim."
+  ]
+}
