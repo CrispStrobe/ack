@@ -1,0 +1,87 @@
+{
+  "schemaVersion": 1,
+  "observedAt": "2026-12-02T00:55:09Z",
+  "source": "8ae423cd8371c491ec2c30a438981b75627638c7",
+  "tree": "85575a2e7007e6f088d93a0b6088f4af0f31c65c",
+  "main": "4f6925d70e1187ccf41854b47d5e1eeec1be00af",
+  "default": "92e02dc9ebf543ce99da16be6b301eb18b668cb1",
+  "implementation": {
+    "pr": 108,
+    "head": "8ae423cd8371c491ec2c30a438981b75627638c7",
+    "state": "open",
+    "mergeable": true,
+    "prospectiveMerge": "79ccac4a33e9cb6af72667d0df1b06e34f285632"
+  },
+  "documentation": {
+    "pr": 110,
+    "head": "44eb57e27f5446267adc245eed43de6a6e05eef2",
+    "state": "open",
+    "draft": true,
+    "dependency": 108,
+    "changedPaths": 7,
+    "unchangedCandidateEntries": 9126
+  },
+  "evidence": {
+    "branch": "evidence/wasm-cleanup-qualification-20261202",
+    "completeArtifactsCommit": "09b2ce9ef28731f2be81bc946b0ef8a450422d4c",
+    "readback": "All remote Git tree/blob identities compared with exact local content; local worktrees clean after synchronization.",
+    "concurrentAudit": "3a2f28db737bd43643163db26406b5d9fd6345fc",
+    "sameExecution": true
+  },
+  "qualification": {
+    "wasmRun": 46758550996,
+    "wasmStepsPassed": 67,
+    "artifact": 15555147087,
+    "sourceInventoryRecomputed": true,
+    "sourceEntries": 9132,
+    "sourceInventorySha256": "2604b3ed14bef760b7b7561f1de47368bac05bf643a04bffdb066a2a40e83f28",
+    "fullMatrixPairs": 148,
+    "fullMatrixTargets": 23,
+    "comparisonsPerHost": 592,
+    "executionsPerHost": 408,
+    "unexecutedPerHost": 184,
+    "matrixArtifactReferences": 4200,
+    "matrixByteComparisons": 2396,
+    "publicByteComparisons": 74,
+    "editorByteComparisons": 189,
+    "occamRows": 362,
+    "regeneratedMembers": 2460,
+    "normalizedArchives": 34,
+    "executedRecipes": 2528,
+    "trackedProtectedInputsRehashed": 595,
+    "localControlsPassed": 23,
+    "compactByteReplayComparisons": 2659,
+    "compactNativeFixtureInputChecks": 2063
+  },
+  "ci": {
+    "requiredActualJobs": 10,
+    "passed": 9,
+    "remaining": {
+      "name": "build-macos",
+      "run": 46758560055,
+      "job": 143118291819,
+      "status": "queued",
+      "originalCancelledJob": 143040742314,
+      "originalExecutedSteps": 0,
+      "originalRunnerAssigned": false,
+      "cause": "not established"
+    },
+    "initialSnapshot": "ci-initial.json",
+    "currentRetrySnapshot": "macos-retry-current.json"
+  },
+  "continuation": [
+    "Re-read refs, PR bodies, reviews and actual latest jobs before acting. Preserve draft #107's separate 8051 ownership.",
+    "Do not duplicate the queued macOS retry or churn #108 source merely to restart CI. Any real failure needs diagnosis and a scoped repair.",
+    "After all applicable #108 gates pass, compare the prospective tree and fresh main/head and use the exact expected-head merge guard.",
+    "Verify integrated main and its applicable source-bound package/runtime checks. Do not equate older artifact identities with a new source.",
+    "After #108 integration, reconcile documentation PR #110, verify the seven-path content identity and current status, then complete its applicable checks and delivery.",
+    "Only fast-forward default after final main qualification and fresh ancestry/ref verification. Preserve evidence branches as archival data.",
+    "The existing hourly delivery automation remains enabled and reads live PLAN/PR state. No additional automation or schedule change was made."
+  ],
+  "limits": [
+    "Independent package/regeneration audits verify retained CI evidence; only the 23 harness controls are fresh local program execution.",
+    "The compact replay verifies saved bytes without the original Actions ZIP; it is not additional target execution.",
+    "The complete outer Actions ZIP, absent native compiler executables, original full native build graph and some diagnostic/device observations remain outside retained byte scope.",
+    "No release, tag, branch deletion, force push or main/default movement in this continuation."
+  ]
+}

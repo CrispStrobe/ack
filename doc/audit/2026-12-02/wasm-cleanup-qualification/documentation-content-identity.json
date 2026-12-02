@@ -1,0 +1,116 @@
+{
+  "schemaVersion": 1,
+  "qualifiedSource": "8ae423cd8371c491ec2c30a438981b75627638c7",
+  "qualifiedTree": "85575a2e7007e6f088d93a0b6088f4af0f31c65c",
+  "documentationTree": "55ff7dbda2a580db150cb4307717e3035303e5e0",
+  "oldEntries": 9132,
+  "newEntries": 9133,
+  "unchangedEntries": 9126,
+  "unchangedInventorySha256": "566e1e99f7bc0515a73e2c206bb66b4dcda72e362cef265edca6ddafa0c23ed2",
+  "changedPaths": [
+    {
+      "path": "PLAN.md",
+      "before": {
+        "path": "PLAN.md",
+        "mode": "100644",
+        "type": "blob",
+        "blob": "4d7ba171ef15c4e44640befd0f139da6957d1c18"
+      },
+      "after": {
+        "path": "PLAN.md",
+        "mode": "100644",
+        "type": "blob",
+        "blob": "85101ea79c4cb8d68464d2ba169aba49cde134d9"
+      }
+    },
+    {
+      "path": "README.md",
+      "before": {
+        "path": "README.md",
+        "mode": "100644",
+        "type": "blob",
+        "blob": "8c16ee34e98d2f13d4f579b70d32ce57b00dbce6"
+      },
+      "after": {
+        "path": "README.md",
+        "mode": "100644",
+        "type": "blob",
+        "blob": "28f025117e01ed8bd5ba53e1684d21958ea14738"
+      }
+    },
+    {
+      "path": "doc/README.md",
+      "before": {
+        "path": "doc/README.md",
+        "mode": "100644",
+        "type": "blob",
+        "blob": "9940ac39822e2ec6d45c66e6c4994f3b6aa2e76d"
+      },
+      "after": {
+        "path": "doc/README.md",
+        "mode": "100644",
+        "type": "blob",
+        "blob": "a0be545d5760df7c6e2a8cf37a090b9467e5bf6f"
+      }
+    },
+    {
+      "path": "doc/WASM-COMPLETION-2026-12-01.md",
+      "before": {
+        "path": "doc/WASM-COMPLETION-2026-12-01.md",
+        "mode": "100644",
+        "type": "blob",
+        "blob": "e777ee3160fd85785e26f80f0bd0cc2ddbc0a887"
+      },
+      "after": {
+        "path": "doc/WASM-COMPLETION-2026-12-01.md",
+        "mode": "100644",
+        "type": "blob",
+        "blob": "5d924cf4d513a95bb970c9ae5d3d4ddd11213931"
+      }
+    },
+    {
+      "path": "doc/WASM-DELIVERY-2026-12-02.md",
+      "before": null,
+      "after": {
+        "path": "doc/WASM-DELIVERY-2026-12-02.md",
+        "mode": "100644",
+        "type": "blob",
+        "blob": "a6c4bfcb6f7a1eff2a4f82323c60969907ebef08"
+      }
+    },
+    {
+      "path": "doc/WASM-EM-LIBRARIES-2026-12-01.md",
+      "before": {
+        "path": "doc/WASM-EM-LIBRARIES-2026-12-01.md",
+        "mode": "100644",
+        "type": "blob",
+        "blob": "eb9b7500c854345a8da4a26da8e7e7ed7771161b"
+      },
+      "after": {
+        "path": "doc/WASM-EM-LIBRARIES-2026-12-01.md",
+        "mode": "100644",
+        "type": "blob",
+        "blob": "5ed3a9fc36f41186132dda47838cf0a4732b6166"
+      }
+    },
+    {
+      "path": "doc/WASM-REBUILD-PROCESS-CLEANUP-2026-12-01.md",
+      "before": {
+        "path": "doc/WASM-REBUILD-PROCESS-CLEANUP-2026-12-01.md",
+        "mode": "100644",
+        "type": "blob",
+        "blob": "29fec1c88a64302c1d166409dfd7942d1500181e"
+      },
+      "after": {
+        "path": "doc/WASM-REBUILD-PROCESS-CLEANUP-2026-12-01.md",
+        "mode": "100644",
+        "type": "blob",
+        "blob": "06b1647af7b0239992551f788ac63ec21e2fbaad"
+      }
+    }
+  ],
+  "qualificationBoundary": "Only the seven explicit documentation paths change; compiler/runtime/build/workflow/tests retain their qualified blobs. Existing package remains bound to 8ae423cd.",
+  "documentationCommit": "44eb57e27f5446267adc245eed43de6a6e05eef2",
+  "documentationPullRequest": 110,
+  "passed": true
+}

@@ -1,0 +1,103 @@
+{
+  "observedAt": "2026-12-02T00:55:09Z",
+  "source": "8ae423cd8371c491ec2c30a438981b75627638c7",
+  "run": 46758560055,
+  "result": {
+    "jobs": [
+      {
+        "id": 143118291819,
+        "name": "build-macos",
+        "status": "queued",
+        "conclusion": null,
+        "run_id": 46758560055,
+        "logs_url": null,
+        "steps": null
+      },
+      {
+        "id": 143118293932,
+        "name": "build-windows",
+        "status": "completed",
+        "conclusion": "success",
+        "run_id": 46758560055,
+        "logs_url": null,
+        "steps": [
+          {
+            "name": "Set up job",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 1
+          },
+          {
+            "name": "Run msys2/setup-msys2@ec48f7c5447b3140e2b088413ae3a55687bccb6e",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 2
+          },
+          {
+            "name": "Run actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 3
+          },
+          {
+            "name": "Check reproducible MIPS assembler tables",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 4
+          },
+          {
+            "name": "Preserve MIPS table reproducibility controls",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 5
+          },
+          {
+            "name": "build",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 6
+          },
+          {
+            "name": "Preserve optimizer binary-output regression",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 7
+          },
+          {
+            "name": "Preserve EM library reproducibility controls",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 8
+          },
+          {
+            "name": "upload setup",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 9
+          },
+          {
+            "name": "Post Run actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 18
+          },
+          {
+            "name": "Complete job",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 19
+          }
+        ]
+      },
+      {
+        "id": 143118294121,
+        "name": "build-linux",
+        "status": "completed",
+        "conclusion": "skipped",
+        "run_id": 46758560055,
+        "logs_url": null,
+        "steps": null
+      }
+    ]
+  }
+}
