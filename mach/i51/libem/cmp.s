@@ -10,7 +10,7 @@
 
 .define .tst, .cmpw, .cmi2, .cmu2, .cmi4, .cmu4
 .define .tlt, .tle, .teq, .tne, .tge, .tgt
-.define .cmi4r, .cmu4r, .cmi4s, .cmu4s
+.define .cmi4r, .cmu4r, .cmi4s, .cmu4s, .cms4r, .cms4s
 
 ! Pop a word; A = its sign.
 .tst:
@@ -109,6 +109,32 @@
 .cmp4c:
 	lcall .cmp32
 	sjmp .worda
+
+! cms 4 on the registers of mach/i51/be: R4..R7 against R0..R3 (either
+! way round); R6:R7 := 0 if equal, else 1, as .cms4 pushes.
+.cms4r:
+	mov a,r4
+	xrl a,r0
+	mov r4,a
+	mov a,r5
+	xrl a,r1
+	orl a,r4
+	mov r4,a
+	mov a,r6
+	xrl a,r2
+	orl a,r4
+	mov r4,a
+	mov a,r7
+	xrl a,r3
+	orl a,r4
+	jz 1f
+	mov a,#1
+1:
+	mov r6,a
+	mov r7,#0
+	ret
+.cms4s:
+	sjmp .cms4r
 
 ! a (R4..R7) against b (.t4...t7), signed if R1 = 1: A = 0, 1 or 0xFF.
 .cmp32:

@@ -89,7 +89,7 @@
 	jnz .cjump
 	mov r6,#ECASE
 	mov r7,#0
-	ljmp .trap
+	ljmp .trapu
 .cjump:
 	mov DPL,r6
 	mov DPH,r7

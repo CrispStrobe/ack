@@ -16,41 +16,54 @@
 .define .prop, .poolld, .unwp, .ldi4, .sdi4
 .define .ldlr, .sdlr, .ldlb, .sdlb, .frar, .lfrr
 
-! Procedure entry; DPTR = size of locals.
+! Procedure entry; DPTR = size of locals. .prop, for the variable pool
+! of mach/i51/be (doc/I51-REGALLOC.md, R4), also saves R1 bytes of idata
+! from POOL at the bottom of the new frame (the new SP); .poolld restores
+! them from LB + DPTR, and .unwp does that and unwinds the frame.
 .pro:
+	mov r1,#0
+.prop:
 	mov r2,DPL
 	mov r3,DPH
-	clr c			! the 4-byte header in one go: [saved LB][saved SP]
-	mov a,.spl
-	subb a,#4
-	mov .spl,a
+	mov a,.spl		! the 4-byte header in one go: [saved LB][saved SP]
+	add a,#0xfc		! at SP - 4, the new LB
 	mov DPL,a
 	mov a,.sph
-	subb a,#0
-	mov .sph,a
+	addc a,#0xff
 	mov DPH,a
 	mov a,.lbl
+	mov .lbl,DPL
 	movx @dptr,a
 	inc dptr
 	mov a,.lbh
+	mov .lbh,DPH
 	movx @dptr,a
 	inc dptr
 	mov a,HSP
-	clr c
-	subb a,#2		! the body's SP: without .pro's return address
+	add a,#0xfe		! the body's SP: without .pro's return address
 	movx @dptr,a
 	inc dptr
 	clr a
 	movx @dptr,a
-	mov .lbl,.spl
-	mov .lbh,.sph
-	clr c
-	mov a,.spl
+	clr c			! SP := LB - locals
+	mov a,.lbl
 	subb a,r2
 	mov .spl,a
-	mov a,.sph
+	mov a,.lbh
 	subb a,r3
 	mov .sph,a
+	mov a,r1		! the pool slots
+	jz 4f
+	mov DPL,.spl
+	mov DPH,.sph
+	mov r0,#POOL
+3:
+	mov a,@r0
+	movx @dptr,a
+	inc dptr
+	inc r0
+	djnz r1,3b
+4:
 	! Stack overflow: SP must stay above HP + .stkgap (boot.s).
 	mov a,.hpl
 	add a,#.stkgap
@@ -72,36 +85,12 @@
 2:
 	mov r6,#ESTACK
 	mov r7,#0
-	ljmp .trap
+	ljmp .trapu
 1:
 	ret
 
-! Return DPTR bytes (at most 8) from the top of the stack in .fra,
-! then unwind the frame. The caller's code follows with RET.
-.ret2:
-	mov DPL,.spl		! the common case, without the loop
-	mov DPH,.sph
-	movx a,@dptr
-	mov .fra,a
-	inc dptr
-	movx a,@dptr
-	mov .fra+1,a
-	sjmp .unwind
-.ret4:
-	mov dptr,#4
-.retn:
-	mov r2,DPL
-	mov DPL,.spl
-	mov DPH,.sph
-	mov r0,#.fra
-	mov a,r2
-	jz .unwind
-1:
-	movx a,@dptr
-	mov @r0,a
-	inc dptr
-	inc r0
-	djnz r2,1b
+! Unwind the frame: LB and SP as before the procedure's .pro. The
+! caller's code follows with RET.
 .unwind:
 	mov DPL,.lbl
 	mov DPH,.lbh
@@ -119,26 +108,35 @@
 	mov .lbh,r7
 	ret
 
-! The variable pool of mach/i51/be (doc/I51-REGALLOC.md, R4): .prop is
-! .pro (DPTR = frame size) that also saves R1 bytes of idata from POOL
-! at the bottom of the new frame (the new SP); .poolld restores them
-! from LB + DPTR, and .unwp does that and unwinds the frame.
-.prop:
-	pop .t1			! off the hardware stack while .pro records
-	pop .t0			! the body's SP for gto
-	lcall .pro
-	push .t0
-	push .t1
+! Return DPTR bytes (at most 8) from the top of the stack in .fra,
+! then unwind the frame. Not part of .unwind's object: most procedures
+! return through .unwind alone (mach/i51/be sets .fra itself).
+.ret2:
+	mov DPL,.spl		! the common case, without the loop
+	mov DPH,.sph
+	movx a,@dptr
+	mov .fra,a
+	inc dptr
+	movx a,@dptr
+	mov .fra+1,a
+	ljmp .unwind
+.ret4:
+	mov dptr,#4
+.retn:
+	mov r2,DPL
 	mov DPL,.spl
 	mov DPH,.sph
-	mov r0,#POOL
+	mov r0,#.fra
+	mov a,r2
+	jz 2f
 1:
-	mov a,@r0
-	movx @dptr,a
+	movx a,@dptr
+	mov @r0,a
 	inc dptr
 	inc r0
-	djnz r1,1b
-	ret
+	djnz r2,1b
+2:
+	ljmp .unwind
 
 .unwp:
 	lcall .poolld
@@ -476,7 +474,7 @@
 	jc 1f
 	mov r6,#EHEAP
 	mov r7,#0
-	ljmp .trap
+	ljmp .trapu
 1:
 	mov .hpl,r6
 	mov .hph,r7

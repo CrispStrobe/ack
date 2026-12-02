@@ -54,7 +54,7 @@ EMEMFLT = 21
 #endif
 	mov r6,#EMEMFLT
 	mov r7,#0
-	ljmp .trap
+	ljmp .trapu
 1:
 	ret
 

@@ -8,7 +8,7 @@
 # SP the hardware stack pointer (calls, push, pop); ?x an unresolved
 # target (an indirect jump: assume everything).
 #
-.aar         A B C DPTR R2 R3 R4 R5 R6 R7 .t0 .t1 .t2 .t3 .t4 .t5 .t6 .t7 .tf .sp .trp SP ?jmp@a+dptr
+.aar         A B C DPTR R2 R3 R4 R5 R6 R7 .t0 .t1 .t2 .t3 .t4 .t5 .t6 .t7 .tf .sp .trp SP ?.exit ?.putc ?jmp@a+dptr
 .adf4        A C DPTR R0 R1 R2 R3 R4 R5 R6 R7 .t0 .t3 .t4 .t5 .t6 .t7 .tf .sp PSW SP
 .adf4r       A C R0 R1 R2 R3 R4 R5 R6 R7 .t0 .t3 .t4 .t5 .t6 .t7 .tf PSW SP
 .adf4s       A C R0 R1 R2 R3 R4 R5 R6 R7 .t0 .t3 .t4 .t5 .t6 .t7 .tf PSW SP
@@ -49,6 +49,8 @@
 .cmpw        A C DPTR R2 R3 R4 R6 R7 .tf .sp SP
 .cms2        A B C DPTR R2 R3 R6 R7 .t0 .t1 .t2 .t3 .tf .sp SP
 .cms4        A B C DPTR R2 R3 R6 R7 .t0 .t1 .t2 .t3 .tf .sp SP
+.cms4r       A R4 R6 R7 SP
+.cms4s       A R4 R6 R7 SP
 .cmsn        A B C DPTR R2 R3 R6 R7 .t0 .t1 .t2 .t3 .tf .sp SP
 .cmu2        A C DPTR R2 R3 R4 R6 R7 .tf .sp SP
 .cmu4        A C DPTR R0 R1 R4 R5 R6 R7 .t4 .t5 .t6 .t7 .tf .sp SP
@@ -57,39 +59,38 @@
 .com2        A DPTR R2 SP
 .com4        A DPTR R2 SP
 .comn        A DPTR R2 SP
-.csa         A C DPTR R2 R3 R4 R5 R6 R7 .t0 .t1 .t2 .t3 .tf .sp .trp SP ?jmp@a+dptr
-.csb         A C DPTR R2 R3 R4 R5 R6 R7 .t0 .t1 .t2 .t3 .tf .sp .trp SP ?jmp@a+dptr
+.csa         A C DPTR R2 R3 R6 R7 .t0 .t1 .t2 .t3 .tf .sp .trp SP ?.exit ?.putc ?jmp@a+dptr
+.csb         A C DPTR R2 R3 R4 R6 R7 .t0 .t1 .t2 .t3 .tf .sp .trp SP ?.exit ?.putc ?jmp@a+dptr
 .cuf         A C DPTR R1 R2 R3 R4 R5 R6 R7 .tf .sp PSW SP
 .cuf2r       A C R1 R2 R3 R4 R5 R6 R7 .tf PSW SP
 .cuf4r       A C R1 R2 R3 R4 R5 R6 R7 .tf PSW SP
 .cuu         A C DPTR R4 R5 R6 R7 .t0 .t1 .tf .sp PSW SP
-.cwchk       A C DPTR R4 R5 R6 R7 .tf .sp .trp SP ?jmp@a+dptr
-.cwin        A C DPTR R4 R5 R6 R7 .tf .sp .trp SP ?jmp@a+dptr
+.cwchk       A C DPTR R6 R7 .tf .sp .trp SP ?.exit ?.putc ?jmp@a+dptr
+.cwin        A C DPTR R6 R7 .tf .sp .trp SP ?.exit ?.putc ?jmp@a+dptr
 .cwld32      A C DPTR R4 R5 R6 R7 .sp SP
 .dch         A C DPTR R6 R7 .tf .sp SP
 .dec         A C DPTR R6 R7 .tf .sp SP
 .dee         A C DPTR R2 R3 R6 R7 SP
 .del         A C DPTR R2 R3 R6 R7 SP
-.dptrwin     A C DPTR R4 R5 R6 R7 .tf .sp .trp SP ?jmp@a+dptr
+.dptrwin     A C DPTR R6 R7 .tf .sp .trp SP ?.exit ?.putc ?jmp@a+dptr
 .dup2        A B C DPTR R2 R3 .t0 .t1 .t2 .t3 .sp SP
 .dup4        A B C DPTR R2 R3 .t0 .t1 .t2 .t3 .sp SP
 .dupn        A B C DPTR R2 R3 .t0 .t1 .t2 .t3 .sp SP
 .dvf4        A C DPTR R0 R1 R2 R3 R4 R5 R6 R7 .t4 .t5 .t6 .t7 .t8 .t9 .ta .tb .tc .td .tf .sp PSW SP
 .dvf4r       A C R0 R1 R2 R3 R4 R5 R6 R7 .t4 .t5 .t6 .t7 .t8 .t9 .ta .tb .tc .td .tf PSW SP
 .dvf4s       A C R0 R1 R2 R3 R4 R5 R6 R7 .t4 .t5 .t6 .t7 .t8 .t9 .ta .tb .tc .td .tf PSW SP
-.dvi2        A C DPTR R0 R1 R2 R3 R4 R5 R6 R7 .tf .sp .trp PSW SP ?jmp@a+dptr
-.dvi4        A C DPTR R0 R4 R5 R6 R7 .t4 .t5 .t6 .t7 .t8 .t9 .ta .tb .tc .td .te .tf .sp .trp PSW SP ?jmp@a+dptr
-.dvi4r       A C DPTR R0 R4 R5 R6 R7 .t4 .t5 .t6 .t7 .t8 .t9 .ta .tb .tc .td .te .tf .sp .trp PSW SP ?jmp@a+dptr
-.dvi4s       A C DPTR R0 R4 R5 R6 R7 .t4 .t5 .t6 .t7 .t8 .t9 .ta .tb .tc .td .te .tf .sp .trp PSW SP ?jmp@a+dptr
-.dvu2        A C DPTR R0 R1 R2 R3 R4 R5 R6 R7 .tf .sp .trp PSW SP ?jmp@a+dptr
-.dvu4        A C DPTR R0 R4 R5 R6 R7 .t4 .t5 .t6 .t7 .t8 .t9 .ta .tb .tc .td .te .tf .sp .trp PSW SP ?jmp@a+dptr
-.dvu4r       A C DPTR R0 R4 R5 R6 R7 .t4 .t5 .t6 .t7 .t8 .t9 .ta .tb .tc .td .te .tf .sp .trp PSW SP ?jmp@a+dptr
-.dvu4s       A C DPTR R0 R4 R5 R6 R7 .t4 .t5 .t6 .t7 .t8 .t9 .ta .tb .tc .td .te .tf .sp .trp PSW SP ?jmp@a+dptr
+.dvi2        A C DPTR R0 R1 R2 R3 R4 R5 R6 R7 .tf .sp .trp PSW SP ?.exit ?.putc ?jmp@a+dptr
+.dvi4        A C DPTR R0 R4 R5 R6 R7 .t4 .t5 .t6 .t7 .t8 .t9 .ta .tb .tc .td .te .tf .sp .trp PSW SP ?.exit ?.putc ?jmp@a+dptr
+.dvi4r       A C DPTR R0 R4 R5 R6 R7 .t4 .t5 .t6 .t7 .t8 .t9 .ta .tb .tc .td .te .tf .sp .trp PSW SP ?.exit ?.putc ?jmp@a+dptr
+.dvi4s       A C DPTR R0 R4 R5 R6 R7 .t4 .t5 .t6 .t7 .t8 .t9 .ta .tb .tc .td .te .tf .sp .trp PSW SP ?.exit ?.putc ?jmp@a+dptr
+.dvu2        A C DPTR R0 R1 R2 R3 R4 R5 R6 R7 .tf .sp .trp PSW SP ?.exit ?.putc ?jmp@a+dptr
+.dvu4        A C DPTR R0 R4 R5 R6 R7 .t4 .t5 .t6 .t7 .t8 .t9 .ta .tb .tc .td .te .tf .sp .trp PSW SP ?.exit ?.putc ?jmp@a+dptr
+.dvu4r       A C DPTR R0 R4 R5 R6 R7 .t4 .t5 .t6 .t7 .t8 .t9 .ta .tb .tc .td .te .tf .sp .trp PSW SP ?.exit ?.putc ?jmp@a+dptr
+.dvu4s       A C DPTR R0 R4 R5 R6 R7 .t4 .t5 .t6 .t7 .t8 .t9 .ta .tb .tc .td .te .tf .sp .trp PSW SP ?.exit ?.putc ?jmp@a+dptr
 .exg2        A C DPTR R2 R4 R5 .t0 .t1 .t2 .t3 SP
 .exg4        A C DPTR R2 R4 R5 .t0 .t1 .t2 .t3 SP
 .exgn        A C DPTR R2 R4 R5 .t0 .t1 .t2 .t3 SP
-.exit        SP
-.fatal       A C SP
+.fatal       A C SP ?.exit ?.putc
 .fef4        A C DPTR R2 R3 R4 R5 R6 R7 .tf .sp SP
 .fif4        A B C DPTR R0 R1 R2 R3 R4 R5 R6 R7 .t0 .t1 .t2 .t3 .t4 .t5 .t6 .t7 .t8 .t9 .ta .tf .sp @idata PSW SP
 .frar        .fra SP
@@ -107,7 +108,7 @@
 .irestore    A B DPTR R0 R1 R2 R3 R4 R5 R6 R7 .t0 .t1 .t2 .t3 .t4 .t5 .t6 .t7 .t8 .t9 .ta .tb .tc .td .te .tf .fra .sp .lb LEAF PSW SP
 .isave       A DPTR R0 R1 .tf .sp .lb SP ?jmp@a+dptr
 .lal         A C DPTR R6 R7 .tf .sp SP
-.lar         A B C DPTR R2 R3 R4 R5 R6 R7 .t0 .t1 .t2 .t3 .t4 .t5 .t6 .t7 .tf .sp .trp SP ?jmp@a+dptr
+.lar         A B C DPTR R2 R3 R4 R5 R6 R7 .t0 .t1 .t2 .t3 .t4 .t5 .t6 .t7 .tf .sp .trp SP ?.exit ?.putc ?jmp@a+dptr
 .lbadd       A C DPTR SP
 .ld16        A DPTR R6 R7 SP
 .ld32        A DPTR R4 R5 R6 R7 SP
@@ -123,13 +124,13 @@
 .lfr4        A C DPTR R0 R2 .sp SP
 .lfrn        A C DPTR R0 R2 .sp SP
 .lfrr        R4 R5 R6 R7 SP
-.lil         A C DPTR R4 R5 R6 R7 .tf .sp .trp SP ?jmp@a+dptr
+.lil         A C DPTR R6 R7 .tf .sp .trp SP ?.exit ?.putc ?jmp@a+dptr
 .lim         A C DPTR R6 R7 .tf .sp SP
 .loe         A C DPTR R6 R7 .tf .sp SP
-.lof         A C DPTR R2 R3 R4 R5 R6 R7 .tf .sp .trp SP ?jmp@a+dptr
-.loi2        A C DPTR R4 R5 R6 R7 .tf .sp .trp SP ?jmp@a+dptr
-.loi4        A B C DPTR R2 R3 R4 R5 R6 R7 .t0 .t1 .t2 .t3 .tf .sp .trp SP ?jmp@a+dptr
-.loin        A B C DPTR R2 R3 R4 R5 R6 R7 .t0 .t1 .t2 .t3 .tf .sp .trp SP ?jmp@a+dptr
+.lof         A C DPTR R2 R3 R6 R7 .tf .sp .trp SP ?.exit ?.putc ?jmp@a+dptr
+.loi2        A C DPTR R6 R7 .tf .sp .trp SP ?.exit ?.putc ?jmp@a+dptr
+.loi4        A B C DPTR R2 R3 R6 R7 .t0 .t1 .t2 .t3 .tf .sp .trp SP ?.exit ?.putc ?jmp@a+dptr
+.loin        A B C DPTR R2 R3 R6 R7 .t0 .t1 .t2 .t3 .tf .sp .trp SP ?.exit ?.putc ?jmp@a+dptr
 .lol         A C DPTR R6 R7 .tf .sp SP
 .lor0        A C DPTR R6 R7 .tf .sp SP
 .lor1        A C DPTR R6 R7 .tf .sp SP
@@ -137,7 +138,7 @@
 .lpb         A C DPTR R2 R3 R6 R7 .tf .sp SP
 .lxa         A C DPTR R2 R6 R7 .tf .sp SP
 .lxl         A C DPTR R2 R6 R7 .tf .sp SP
-.mexit       A DPTR R6 R7 .tf .sp SP
+.mexit       A DPTR R6 R7 .tf .sp SP ?.exit
 .mlf4        A B C DPTR R0 R1 R2 R3 R4 R5 R6 R7 .t4 .t5 .t6 .t7 .t8 .t9 .ta .tf .sp @idata PSW SP
 .mlf4r       A B C R0 R1 R2 R3 R4 R5 R6 R7 .t4 .t5 .t6 .t7 .t8 .t9 .ta .tf @idata PSW SP
 .mlf4s       A B C R0 R1 R2 R3 R4 R5 R6 R7 .t4 .t5 .t6 .t7 .t8 .t9 .ta .tf @idata PSW SP
@@ -145,10 +146,10 @@
 .mli4        A C DPTR R0 R4 R5 R6 R7 .t4 .t5 .t6 .t7 .t8 .t9 .ta .tb .sp SP
 .mli4r       A C R0 R4 R5 R6 R7 .t4 .t5 .t6 .t7 .t8 .t9 .ta .tb SP
 .mli4s       A C R0 R4 R5 R6 R7 .t4 .t5 .t6 .t7 .t8 .t9 .ta .tb SP
-.mon         A C DPTR R2 R4 R5 R6 R7 .t0 .t1 .t2 .t3 .t4 .t5 .tf .sp .trp SP ?jmp@a+dptr
+.mon         A C DPTR R2 R6 R7 .t0 .t1 .t2 .t3 .t4 .t5 .tf .sp .trp SP ?.exit ?.putc ?jmp@a+dptr
 .mread       A C DPTR R2 R6 R7 .t0 .t1 .t2 .t3 .t4 .t5 .tf .sp SP
 .mul16       A B C R4 R5 R6 R7 SP
-.mwrite      A C DPTR R6 R7 .t0 .t1 .t2 .t3 .t4 .t5 .tf .sp SP
+.mwrite      A C DPTR R6 R7 .t0 .t1 .t2 .t3 .t4 .t5 .tf .sp SP ?.putc
 .neg4567     A C R4 R5 R6 R7 SP
 .ngf4        A C DPTR SP
 .ngi2        A C DPTR R6 R7 .tf .sp SP
@@ -160,34 +161,33 @@
 .pop45       A DPTR R4 R5 .sp SP
 .popab       A B DPTR .sp SP
 .popdptr     A DPTR R6 R7 .tf .sp SP
-.pro         A C DPTR R2 R3 R4 R5 R6 R7 .tf .sp .lb .trp SP ?jmp@a+dptr
-.prop        A C DPTR R0 R1 R2 R3 R4 R5 R6 R7 .t0 .t1 .tf .sp .lb .trp SP ?jmp@a+dptr
+.pro         A C DPTR R0 R1 R2 R3 R6 R7 .tf .sp .lb .trp SP ?.exit ?.putc ?jmp@a+dptr
+.prop        A C DPTR R0 R1 R2 R3 R6 R7 .tf .sp .lb .trp SP ?.exit ?.putc ?jmp@a+dptr
 .push16      A C DPTR .tf .sp SP
 .push32      A C DPTR .sp SP
 .push32b     A C DPTR .sp SP
 .push45      A C DPTR .sp SP
 .pushab      A C DPTR .sp SP
 .pushd       A C DPTR R6 R7 .tf .sp SP
-.putc        SP
-.rck         A C DPTR R2 R3 R4 R5 R6 R7 .t0 .t1 .tf .sp .trp SP ?jmp@a+dptr
+.rck         A C DPTR R2 R3 R4 R5 R6 R7 .t0 .t1 .tf .sp .trp SP ?.exit ?.putc ?jmp@a+dptr
 .rdb         A DPTR SP
 .ret2        A DPTR R6 R7 .fra .sp .lb SP
 .ret4        A DPTR R0 R2 R6 R7 .sp .lb @idata SP
 .retn        A DPTR R0 R2 R6 R7 .sp .lb @idata SP
-.rmi2        A C DPTR R0 R1 R2 R3 R4 R5 R6 R7 .tf .sp .trp PSW SP ?jmp@a+dptr
-.rmi4        A C DPTR R0 R4 R5 R6 R7 .t4 .t5 .t6 .t7 .t8 .t9 .ta .tb .tc .td .te .tf .sp .trp PSW SP ?jmp@a+dptr
-.rmi4r       A C DPTR R0 R4 R5 R6 R7 .t4 .t5 .t6 .t7 .t8 .t9 .ta .tb .tc .td .te .tf .sp .trp PSW SP ?jmp@a+dptr
-.rmi4s       A C DPTR R0 R4 R5 R6 R7 .t4 .t5 .t6 .t7 .t8 .t9 .ta .tb .tc .td .te .tf .sp .trp PSW SP ?jmp@a+dptr
-.rmu2        A C DPTR R0 R1 R2 R3 R4 R5 R6 R7 .tf .sp .trp PSW SP ?jmp@a+dptr
-.rmu4        A C DPTR R0 R4 R5 R6 R7 .t4 .t5 .t6 .t7 .t8 .t9 .ta .tb .tc .td .te .tf .sp .trp PSW SP ?jmp@a+dptr
-.rmu4r       A C DPTR R0 R4 R5 R6 R7 .t4 .t5 .t6 .t7 .t8 .t9 .ta .tb .tc .td .te .tf .sp .trp PSW SP ?jmp@a+dptr
-.rmu4s       A C DPTR R0 R4 R5 R6 R7 .t4 .t5 .t6 .t7 .t8 .t9 .ta .tb .tc .td .te .tf .sp .trp PSW SP ?jmp@a+dptr
+.rmi2        A C DPTR R0 R1 R2 R3 R4 R5 R6 R7 .tf .sp .trp PSW SP ?.exit ?.putc ?jmp@a+dptr
+.rmi4        A C DPTR R0 R4 R5 R6 R7 .t4 .t5 .t6 .t7 .t8 .t9 .ta .tb .tc .td .te .tf .sp .trp PSW SP ?.exit ?.putc ?jmp@a+dptr
+.rmi4r       A C DPTR R0 R4 R5 R6 R7 .t4 .t5 .t6 .t7 .t8 .t9 .ta .tb .tc .td .te .tf .sp .trp PSW SP ?.exit ?.putc ?jmp@a+dptr
+.rmi4s       A C DPTR R0 R4 R5 R6 R7 .t4 .t5 .t6 .t7 .t8 .t9 .ta .tb .tc .td .te .tf .sp .trp PSW SP ?.exit ?.putc ?jmp@a+dptr
+.rmu2        A C DPTR R0 R1 R2 R3 R4 R5 R6 R7 .tf .sp .trp PSW SP ?.exit ?.putc ?jmp@a+dptr
+.rmu4        A C DPTR R0 R4 R5 R6 R7 .t4 .t5 .t6 .t7 .t8 .t9 .ta .tb .tc .td .te .tf .sp .trp PSW SP ?.exit ?.putc ?jmp@a+dptr
+.rmu4r       A C DPTR R0 R4 R5 R6 R7 .t4 .t5 .t6 .t7 .t8 .t9 .ta .tb .tc .td .te .tf .sp .trp PSW SP ?.exit ?.putc ?jmp@a+dptr
+.rmu4s       A C DPTR R0 R4 R5 R6 R7 .t4 .t5 .t6 .t7 .t8 .t9 .ta .tb .tc .td .te .tf .sp .trp PSW SP ?.exit ?.putc ?jmp@a+dptr
 .rol2        A C DPTR R2 R6 R7 .tf .sp SP
-.rol4        A C DPTR R2 R4 R5 R6 R7 .tf .sp SP
+.rol4        A C DPTR R2 R3 R4 R5 R6 R7 .tf .sp SP
 .ror2        A C DPTR R2 R6 R7 .tf .sp SP
-.ror4        A C DPTR R2 R4 R5 R6 R7 .tf .sp SP
+.ror4        A C DPTR R2 R3 R4 R5 R6 R7 .tf .sp SP
 .rtt         A DPTR R0 R2 R6 R7 .tf .sp .lb @idata SP
-.sar         A B C DPTR R2 R3 R4 R5 R6 R7 .t0 .t1 .t2 .t3 .t4 .t5 .t6 .t7 .tf .sp .trp SP ?jmp@a+dptr
+.sar         A B C DPTR R2 R3 R4 R5 R6 R7 .t0 .t1 .t2 .t3 .t4 .t5 .t6 .t7 .tf .sp .trp SP ?.exit ?.putc ?jmp@a+dptr
 .sbf4        A C DPTR R0 R1 R2 R3 R4 R5 R6 R7 .t0 .t3 .t4 .t5 .t6 .t7 .tf .sp PSW SP
 .sbf4r       A C R0 R1 R2 R3 R4 R5 R6 R7 .t0 .t3 .t4 .t5 .t6 .t7 .tf PSW SP
 .sbf4s       A C R0 R1 R2 R3 R4 R5 R6 R7 .t0 .t3 .t4 .t5 .t6 .t7 .tf PSW SP
@@ -201,42 +201,46 @@
 .sdl         A C DPTR R2 R3 R4 R5 R6 R7 .sp SP
 .sdlb        A C DPTR SP
 .sdlr        A C DPTR SP
-.set2        A C DPTR R2 R3 R4 R5 R6 R7 .t2 .t3 .t4 .t5 .t6 .tf .sp .trp SP ?jmp@a+dptr
-.set4        A C DPTR R2 R3 R4 R5 R6 R7 .t2 .t3 .t4 .t5 .t6 .tf .sp .trp SP ?jmp@a+dptr
-.setn        A C DPTR R2 R3 R4 R5 R6 R7 .t2 .t3 .t4 .t5 .t6 .tf .sp .trp SP ?jmp@a+dptr
+.set2        A C DPTR R2 R3 R4 R5 R6 R7 .t2 .t3 .t4 .t5 .t6 .tf .sp .trp SP ?.exit ?.putc ?jmp@a+dptr
+.set4        A C DPTR R2 R3 R4 R5 R6 R7 .t2 .t3 .t4 .t5 .t6 .tf .sp .trp SP ?.exit ?.putc ?jmp@a+dptr
+.setn        A C DPTR R2 R3 R4 R5 R6 R7 .t2 .t3 .t4 .t5 .t6 .tf .sp .trp SP ?.exit ?.putc ?jmp@a+dptr
 .sig         A C DPTR R2 R3 R6 R7 .tf .sp .trp SP
 .sil         A C DPTR R2 R3 R6 R7 .tf .sp SP
 .sim         A DPTR R6 R7 .tf .sp .trp SP
 .sli2        A C DPTR R2 R6 R7 .tf .sp SP
-.sli4        A C DPTR R2 R4 R5 R6 R7 .tf .sp SP
+.sli4        A C DPTR R2 R3 R4 R5 R6 R7 .tf .sp SP
+.sli4r       A C R2 R4 R5 R6 R7 SP
 .sri2        A C DPTR R2 R6 R7 .tf .sp SP
 .sri4        A C DPTR R2 R3 R4 R5 R6 R7 .tf .sp SP
+.sri4r       A C R2 R3 R4 R5 R6 R7 SP
 .sru2        A C DPTR R2 R6 R7 .tf .sp SP
 .sru4        A C DPTR R2 R3 R4 R5 R6 R7 .tf .sp SP
+.sru4r       A C R2 R3 R4 R5 R6 R7 SP
 .st16        A DPTR SP
 .st32        A DPTR SP
 .st32b       A DPTR SP
-.start       A C DPTR R0 R2 R3 R4 R5 R6 R7 .tf .sp .lb .hp @idata SP ?.uart ?__m_a_i_n
+.start       A C DPTR R0 R2 R3 R4 R5 R6 R7 .tf .sp .lb .hp @idata SP ?.exit ?.uart ?__m_a_i_n
 .ste         A DPTR R2 R3 R6 R7 .tf .sp SP
 .stf         A C DPTR R2 R3 R6 R7 .tf .sp SP
-.sti2        A B C DPTR R2 R3 R4 R5 R6 R7 .t0 .t1 .t2 .t3 .tf .sp .trp SP ?jmp@a+dptr
-.sti4        A B C DPTR R2 R3 R4 R5 R6 R7 .t0 .t1 .t2 .t3 .tf .sp .trp SP ?jmp@a+dptr
-.stin        A B C DPTR R2 R3 R4 R5 R6 R7 .t0 .t1 .t2 .t3 .tf .sp .trp SP ?jmp@a+dptr
+.sti2        A B C DPTR R2 R3 R6 R7 .t0 .t1 .t2 .t3 .tf .sp .trp SP ?.exit ?.putc ?jmp@a+dptr
+.sti4        A B C DPTR R2 R3 R6 R7 .t0 .t1 .t2 .t3 .tf .sp .trp SP ?.exit ?.putc ?jmp@a+dptr
+.stin        A B C DPTR R2 R3 R6 R7 .t0 .t1 .t2 .t3 .tf .sp .trp SP ?.exit ?.putc ?jmp@a+dptr
 .stl         A C DPTR R2 R3 R6 R7 .tf .sp SP
 .str0        A DPTR R6 R7 .tf .sp .lb SP
 .str1        A DPTR R6 R7 .tf .sp SP
-.str2        A C DPTR R2 R3 R4 R5 R6 R7 .tf .sp .hp .trp SP ?jmp@a+dptr
+.str2        A C DPTR R2 R3 R6 R7 .tf .sp .hp .trp SP ?.exit ?.putc ?jmp@a+dptr
 .teq         A C DPTR R6 R7 .tf .sp SP
 .tge         A C DPTR R6 R7 .tf .sp SP
 .tgt         A C DPTR R6 R7 .tf .sp SP
 .tle         A C DPTR R6 R7 .tf .sp SP
 .tlt         A C DPTR R6 R7 .tf .sp SP
 .tne         A C DPTR R6 R7 .tf .sp SP
-.trap        A C DPTR R4 R5 .tf .sp .trp SP ?jmp@a+dptr
-.trp         A C DPTR R4 R5 R6 R7 .tf .sp .trp SP ?jmp@a+dptr
+.trap        A C DPTR R4 R5 .tf .sp .trp SP ?.exit ?.putc ?jmp@a+dptr
+.trapu       A C DPTR .tf .sp .trp SP ?.exit ?.putc ?jmp@a+dptr
+.trp         A C DPTR R4 R5 R6 R7 .tf .sp .trp SP ?.exit ?.putc ?jmp@a+dptr
 .tst         A DPTR R6 R7 .tf .sp SP
-.udiv16      A C DPTR R0 R1 R4 R5 R6 R7 .tf .sp .trp PSW SP ?jmp@a+dptr
-.unimp       A C DPTR R4 R5 R6 R7 .tf .sp .trp SP ?jmp@a+dptr
+.udiv16      A C DPTR R0 R1 R4 R5 R6 R7 .tf .sp .trp PSW SP ?.exit ?.putc ?jmp@a+dptr
+.unimp       A C DPTR R6 R7 .tf .sp .trp SP ?.exit ?.putc ?jmp@a+dptr
 .unwind      A DPTR R6 R7 .sp .lb SP
 .unwp        A C DPTR R0 R1 R6 R7 .sp .lb @idata SP
 .xcopy       A B DPTR R2 R3 .t0 .t1 .t2 .t3 SP
@@ -249,7 +253,7 @@
 .zern        A C DPTR R2 R3 .t2 .t3 .sp SP
 .zre         A DPTR SP
 .zrl         A C DPTR SP
-__exit       A DPTR SP
+__exit       A DPTR ?.exit
 _code_memcpy A DPTR R6 R7 .t0 .t1 .t2 .t3 .fra SP
 _code_read16 A DPTR R6 R7 .fra SP
 _code_read8  A DPTR R6 R7 .fra SP
@@ -257,4 +261,4 @@ _i51_hwload  A DPTR R0 R2 R6 R7 .t0 .t1 @idata SP
 _i51_hwsave  A C DPTR R0 R2 R6 R7 SP
 _i51_hwsize  A C .fra SP
 _read        A C DPTR R1 R2 R3 R4 R5 R6 R7 .fra SP
-_write       A DPTR R2 R3 R4 R5 .fra SP
+_write       A DPTR R2 R3 R4 R5 .fra SP ?.putc

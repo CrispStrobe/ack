@@ -65,7 +65,7 @@
 8:
 	mov r6,#EBADMON
 	mov r7,#0
-	ljmp .trap
+	ljmp .trapu
 
 .ok:
 	mov r6,#0

@@ -829,8 +829,11 @@ static void ra_binop(int op)
 /* Unary in place: the top item into a register of its own. */
 static int top_reg(void)
 {
+	int i;
 	need(1);
-	return vs[must_reg(nv - 1)].r;
+	i = must_reg(nv - 1);
+	vs[i].hi = 0; /* the caller changes it: no bound (unless it sets one) */
+	return vs[i].r;
 }
 
 static void ra_cmp_c(int sign, struct ve* a, struct ve* b)
@@ -860,6 +863,24 @@ static void jump_to(const char* ins, struct e_instr* p)
 	emitf("\n");
 }
 
+/* Branch if A differs from operand x: cjne, or jnz against #0 (one byte
+ * less; cjne would also clear C, which no branch target reads). The
+ * caller emits the label. */
+static void jump_ne(const char* x)
+{
+	if (!strcmp(x, "#0"))
+		emitf("\tjnz ");
+	else
+		emitf("\tcjne a,%s,", x);
+}
+
+/* Item e is known to be below 0x100: its high byte is 0. */
+static int byte_only(struct ve* e)
+{
+	long h = item_hi(e);
+	return h > 0 && h <= 0x100;
+}
+
 /* Compare the top two items (a below b) and branch to p's label. */
 static void ra_cmpbr(int cond, int sign, struct e_instr* p)
 {
@@ -886,25 +907,56 @@ static void ra_cmpbr(int cond, int sign, struct e_instr* p)
 			a = b;
 			b = t;
 		}
-		if (b->k == VC && b->v == 0)
+		if (b->k == VC && (a->k == VC || (byte_only(a) && (b->v & 0xff00))))
+		{
+			/* known: two constants, or a byte against a larger one */
+			int eq = a->k == VC && ((a->v ^ b->v) & 0xffff) == 0;
+			if (eq == (cond == C_EQ))
+				jump_to("sjmp", p);
+		}
+		else if (byte_only(a) && byte_only(b))
+		{
+			/* the high bytes are both 0 */
+			emitf("\tmov a,%s\n", bsrc(a, 0));
+			if (cond == C_NE)
+			{
+				jump_ne(dsrc(b, 0));
+				put_ilb(p);
+				emitf("\n");
+			}
+			else
+			{
+				if (strcmp(dsrc(b, 0), "#0"))
+					emitf("\txrl a,%s\n", dsrc(b, 0));
+				jump_to("jz", p);
+			}
+		}
+		else if (b->k == VC && (b->v & 0xffff) == 0)
 		{
 			emitf("\tmov a,%s\n\torl a,%s\n", bsrc(a, 0), bsrc(a, 1));
 			jump_to(cond == C_EQ ? "jz" : "jnz", p);
 		}
 		else if (cond == C_NE)
 		{
-			emitf("\tmov a,%s\n\tcjne a,%s,", bsrc(a, 0), dsrc(b, 0));
+			emitf("\tmov a,%s\n", bsrc(a, 0));
+			jump_ne(dsrc(b, 0));
 			put_ilb(p);
-			emitf("\n\tmov a,%s\n\tcjne a,%s,", bsrc(a, 1), dsrc(b, 1));
+			emitf("\n\tmov a,%s\n", bsrc(a, 1));
+			jump_ne(dsrc(b, 1));
 			put_ilb(p);
 			emitf("\n");
 		}
 		else
 		{
+			/* equal: the high bytes XOR to zero (A and C are dead
+			 * at the label either way) */
 			ralab++;
-			emitf("\tmov a,%s\n\tcjne a,%s,.R%d\n", bsrc(a, 0), dsrc(b, 0), ralab);
-			emitf("\tmov a,%s\n\tcjne a,%s,.R%d\n", bsrc(a, 1), dsrc(b, 1), ralab);
-			jump_to("sjmp", p);
+			emitf("\tmov a,%s\n", bsrc(a, 0));
+			jump_ne(dsrc(b, 0));
+			emitf(".R%d\n\tmov a,%s\n", ralab, bsrc(a, 1));
+			if (strcmp(dsrc(b, 1), "#0"))
+				emitf("\txrl a,%s\n", dsrc(b, 1));
+			jump_to("jz", p);
 			emitf(".R%d:\n", ralab);
 		}
 	}
@@ -951,7 +1003,9 @@ static void ra_zbr(int cond, struct e_instr* p)
 	{
 		case C_EQ:
 		case C_NE:
-			emitf("\tmov a,%s\n\torl a,%s\n", bsrc(t, 0), bsrc(t, 1));
+			emitf("\tmov a,%s\n", bsrc(t, 0));
+			if (!byte_only(t))
+				emitf("\torl a,%s\n", bsrc(t, 1));
 			jump_to(cond == C_EQ ? "jz" : "jnz", p);
 			break;
 		case C_LT:
@@ -1017,6 +1071,7 @@ static void ra_cmpset(int cond, int sign)
 	emitf("\tclr a\n\trlc a\n\tmov %s,a\n\tmov %s,#0\n", rn(d, 0), rn(d, 1));
 	pop_n(2);
 	push_vr(d);
+	vs[nv - 1].hi = 2; /* 0 or 1 */
 }
 
 /* A runtime routine taking a in R4:R5 and b in R6:R7, leaving the result
@@ -1029,7 +1084,8 @@ static void ra_helper2(const char* name)
 	simple(nv - 2);
 	ra_place(nv - 1, P67);
 	ra_place(nv - 2, P45);
-	emitf("\tsetb " HIN "\n\tsetb " HIN2 "\n\tsetb " HOUT "\n\tlcall %s\n", name);
+	set_hbits(1, 1, 1);
+	emitf("\tlcall %s\n", name);
 	pop_n(2);
 	push_vr(P67);
 }
@@ -1567,6 +1623,7 @@ static int ra_quad2(const char* name, int res2)
 
 
 static struct e_instr* ra_next;
+static int ra_used_next;
 
 /* The instruction with code after q in its block, or 0. */
 static struct e_instr* code_after(struct e_instr* q)
@@ -1582,6 +1639,15 @@ static struct e_instr* code_after(struct e_instr* q)
 static int is4(struct e_instr* q)
 {
 	return q && q->em_argtype == cst_ptyp && q->em_cst == 4;
+}
+
+static int quad_store(struct e_instr* q);
+
+/* q shifts a 4-byte value (its count on top) */
+static int shift4(struct e_instr* q)
+{
+	return q && (q->em_opcode == op_sli || q->em_opcode == op_slu || q->em_opcode == op_sri
+	    || q->em_opcode == op_sru) && is4(q);
 }
 
 /*
@@ -1606,12 +1672,18 @@ static int quad_use(struct e_instr* q, int second)
 		case op_adf: case op_sbf: case op_mlf: case op_dvf: case op_cmf:
 		case op_adi: case op_adu: case op_sbi: case op_sbu: case op_mli: case op_mlu:
 		case op_dvi: case op_dvu: case op_rmi: case op_rmu: case op_cmi: case op_cmu:
+		case op_cms: case op_and: case op_ior: case op_xor:
 			return is4(q);
 		case op_ngf: case op_ngi: case op_ret:
 			return is4(q) && !second;
 		case op_ldl: case op_lde: case op_ldc:
 			return !second && quad_use(r, 1);
+		case op_dup:
+			/* dup 4; sdl/sde: stored from the registers */
+			return is4(q) && !second && r && quad_store(r);
 		case op_loc:
+			if (shift4(r))
+				return !second; /* the count */
 			/* loc 4; loc <to>; cfi (cfu, cff, cii...) */
 			if (q->em_argtype != cst_ptyp || q->em_cst != 4)
 				return 0;
@@ -1620,10 +1692,78 @@ static int quad_use(struct e_instr* q, int second)
 			    || r->em_opcode == op_cff || r->em_opcode == op_cii || r->em_opcode == op_ciu
 			    || r->em_opcode == op_cui || r->em_opcode == op_cuu);
 		case op_lae: case op_lal: case op_lol: case op_loe:
+			if ((q->em_opcode == op_lol || q->em_opcode == op_loe) && shift4(r))
+				return !second; /* the count */
 			/* an address, then sti 4 */
 			return !second && r && r->em_opcode == op_sti && is4(r);
 	}
 	return 0;
+}
+
+/*
+ * and, ior, xor 4 inline: a into R4..R7 (popped there if the model does
+ * not hold it), b a constant (byte by byte, the identities skipped) or
+ * in R0..R3. The result in R4..R7.
+ */
+static int ra_logic4(int op)
+{
+	static const char* const ins[] = { "anl", "orl", "xrl" };
+	int i, k = op == op_and ? 0 : op == op_ior ? 1 : 2;
+	int bc = vs[nv - 1].k == VC && vs[nv - 2].k == VC;
+	long b = bc ? (vs[nv - 1].v & 0xffff) | (vs[nv - 2].v & 0xffff) << 16 : 0;
+
+	if (nv >= 4)
+	{
+		flush_below(4);
+		if (!bc)
+			place_quad(2, Q03);
+		place_quad(0, Q47);
+	}
+	else
+	{
+		flush_below(2);
+		if (!bc)
+			place_quad(0, Q03);
+		emitf("\tlcall .pop32\n");
+	}
+	nv = 0;
+	for (i = 0; i < 4; i++)
+	{
+		int c = (int)(b >> (8 * i)) & 0xff;
+		if (!bc)
+			emitf("\tmov a,r%d\n\t%s a,r%d\n\tmov r%d,a\n", 4 + i, ins[k], i, 4 + i);
+		else if ((k == 0 && c == 0xff) || (k != 0 && c == 0))
+			continue;
+		else if ((k == 0 && c == 0) || (k == 1 && c == 0xff))
+			emitf("\tmov r%d,#%d\n", 4 + i, c);
+		else
+			emitf("\tmov a,r%d\n\t%s a,#%d\n\tmov r%d,a\n", 4 + i, ins[k], c, 4 + i);
+	}
+	push_quad(Q47);
+	return 1;
+}
+
+/* q stores 4 bytes that this path can store from registers. */
+static int quad_store(struct e_instr* q)
+{
+	if (q->em_opcode == op_sdl)
+		return q->em_argtype == cst_ptyp;
+	return q->em_opcode == op_sde && !is_idata(q)
+	    && !(q->em_argtype == nof_ptyp && is_rom_dlb(q->em_dlb));
+}
+
+/* l loads the 4 bytes that s stores (sdl n; ldl n, sde x; lde x). */
+static int reload(struct e_instr* s, struct e_instr* l)
+{
+	if (!l || l->em_argtype != s->em_argtype)
+		return 0;
+	if (s->em_opcode == op_sdl)
+		return l->em_opcode == op_ldl && l->em_cst == s->em_cst;
+	if (l->em_opcode != op_lde || l->em_off != s->em_off)
+		return 0;
+	if (s->em_argtype == nof_ptyp)
+		return l->em_dlb == s->em_dlb;
+	return s->em_argtype == sof_ptyp && !strcmp(l->em_dnam, s->em_dnam);
 }
 
 static const char* const qldl[2] = { ".ldlr", ".ldlb" };
@@ -1673,11 +1813,18 @@ static int ra_quad(struct e_instr* p)
 			}
 			push_quad(q);
 			return 1;
+		case op_dup:
+			/* dup 4; sdl/sde: store the value and keep it (the
+			 * stores leave the registers alone) */
+			if (!four || nv < 2 || !ra_next || !quad_store(ra_next))
+				return 0;
+			p = ra_next;
+			op = p->em_opcode;
+			n = p->em_cst;
+			/* fall through */
 		case op_sdl:
 		case op_sde:
-			if (nv < 2 || (p->em_argtype != cst_ptyp && op == op_sdl))
-				return 0;
-			if (op == op_sde && (is_idata(p) || (p->em_argtype == nof_ptyp && is_rom_dlb(p->em_dlb))))
+			if (nv < 2 || !quad_store(p))
 				return 0;
 			if (quad_in(nv - 2) < 0)
 				flush_below(2);
@@ -1693,7 +1840,10 @@ static int ra_quad(struct e_instr* p)
 				dptr_arg(p);
 				emitf("\tlcall .st32%s\n", qsuf[q]);
 			}
-			pop_n(2);
+			if (p == ra_next || reload(p, ra_next))
+				ra_used_next = 1; /* the value stays: dup 4, or a load of it */
+			else
+				pop_n(2);
 			return 1;
 
 		case op_loi:
@@ -1752,7 +1902,35 @@ static int ra_quad(struct e_instr* p)
 		case op_rmi: return four && ra_quad2(".rmi4", 0);
 		case op_rmu: return four && ra_quad2(".rmu4", 0);
 		case op_cmi: return four && ra_quad2(".cmi4", 1);
+		case op_cms:
+			if (!four || !ra_quad2(".cms4", 1))
+				return 0;
+			vs[nv - 1].hi = 2; /* 0 or 1 */
+			return 1;
 		case op_cmu: return four && ra_quad2(".cmu4", 1);
+		case op_and: case op_ior: case op_xor:
+			return four && nv >= 2 && ra_logic4(op);
+		case op_sli: case op_slu: case op_sri: case op_sru:
+			/* the value into R4..R7 (from the EM stack if not here),
+			 * the count into R2:R3 */
+			if (!four || nv < 1)
+				return 0;
+			if (nv >= 3)
+			{
+				flush_below(3);
+				place_quad(0, Q47);
+				ra_place(2, P23);
+			}
+			else
+			{
+				flush_below(1);
+				ra_place(0, P23);
+				emitf("\tlcall .pop32\n");
+			}
+			nv = 0;
+			emitf("\tlcall .s%s4r\n", op == op_sri ? "ri" : op == op_sru ? "ru" : "li");
+			push_quad(Q47);
+			return 1;
 		case op_ngi:
 			if (!four || nv < 2)
 				return 0;
@@ -1768,8 +1946,11 @@ static int ra_quad(struct e_instr* p)
 			if (vs[nv - 2].k == VC)
 				vs[nv - 2].v ^= 0x8000;
 			else if (vs[nv - 2].k == VR)
+			{
 				emitf("\tmov a,%s\n\txrl a,#0x80\n\tmov %s,a\n", rn(vs[nv - 2].r, 1),
 				    rn(vs[nv - 2].r, 1));
+				vs[nv - 2].hi = 0;
+			}
 			else
 				return 0;
 			return 1;
@@ -1825,7 +2006,7 @@ static int ra_quad(struct e_instr* p)
 }
 
 static struct e_instr* ra_next; /* the next instruction with code, or 0 */
-static int ra_used_next;        /* ra_mnem consumed it */
+static int ra_used_next;        /* ra_mnem (or ra_quad) consumed it */
 
 /* Translate p; 0 if this path does not (then the first path does). */
 static int ra_mnem(struct e_instr* p)
@@ -2103,9 +2284,9 @@ static int ra_mnem(struct e_instr* p)
 				return 0;
 			to = vs[nv - 1].v;
 			from = vs[nv - 2].v;
-			if (from == to && (from == 2 || from == 1))
+			if (from == to && (from == 2 || from == 1 || from == 4))
 			{
-				if (from == 2)
+				if (from != 1)
 				{
 					pop_n(2);
 					return 1;
@@ -3232,6 +3413,16 @@ static void peephole(char* text)
 				}
 			}
 		next:
+			/* after an unconditional jump or a return, up to the next
+			 * label: unreachable (a branch folded at compile time) */
+			if ((!strncmp(ln[i], "\tsjmp ", 6) || !strncmp(ln[i], "\tljmp ", 6)
+			    || !strcmp(ln[i], "\tret") || !strcmp(ln[i], "\treti"))
+			    && ln[j][0] == '\t' && ln[j][1] != '.')
+			{
+				ln[j][0] = 0;
+				changed = 1;
+				continue;
+			}
 			/* sjmp L; L: */
 			if (sscanf(ln[i], "\tsjmp %63s", a) == 1)
 			{

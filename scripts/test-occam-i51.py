@@ -2,7 +2,9 @@
 """Execute the installed Occam i51 profiles with independent UART/status oracles.
 
 Tiny parts run checked integer/array programs. Console and PAR capacity is
-measured separately; a rejected image is never loaded past the flash limit.
+measured separately: on a tiny part the console program may be rejected for
+its size, or fit and run; a rejected image is never loaded past the flash
+limit.
 The UART adapter is also executed directly on every CPU model, including its
 real RI/SBUF readiness, NUL/255 bytes and RAW/TEXT translation.
 """
@@ -102,7 +104,7 @@ def main():
         row = {"target": target, "optimization": opt, "case": name,
                "source": str(source), "sourceSha256": sha(source),
                "expectedHex": want.hex() if want is not None else None,
-               "capacityRejectionExpected": capacity, "flashLimit": limit,
+               "capacityRejectionAllowed": capacity, "flashLimit": limit,
                "compile": compile_row, "passed": False}
         # The raw linker output is for measurement only, never for bypassing
         # an image rejected by the normal driver/converter.
@@ -125,7 +127,7 @@ def main():
                                  and int(size[2]) == limit and not image.exists())
             if size:
                 row["imageBytes"] = int(size[1])
-        elif not capacity:
+        elif want is not None:
             records = [bytes.fromhex(line[1:]) for line in image.read_text().splitlines()]
             if any(len(record) != record[0] + 5 or sum(record) % 256 for record in records):
                 raise ValueError("invalid Intel HEX image")
@@ -191,7 +193,7 @@ def main():
                               extra=[ROOT / "lang/occam/lib/adapters/i51.c", *flags])
                 tiny = target in ("stc89", "stc15w")
                 check(target, opt, "hello", ROOT / "tests/occam/hello.ocm",
-                      None if tiny else b"ACK\r\n\0", capacity=tiny)
+                      b"ACK\r\n\0", capacity=tiny)
                 if not tiny:
                     check(target, opt, "console", ROOT / "tests/occam-i51/console.ocm",
                           b"\0\xff\r\nT\r\n\0", b"\0\xff\r\r")

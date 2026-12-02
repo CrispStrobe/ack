@@ -429,6 +429,18 @@ static int heldloc = -1; /* held loc operand, or -1 */
 #define HIN "0x7a"
 #define HOUT "0x7b"
 #define HIN2 "0x7c" /* with HIN: the item below the top is in R4:R5 */
+#define TF 0x2f /* the byte that holds them (.tf, libem/i51.h) */
+
+/* Set HIN (bit 2 of .tf), HOUT (3) and HIN2 (4) as asked: two or three
+ * at once with one ORL (3 bytes) instead of a SETB (2 bytes) each. */
+static void set_hbits(int hin, int hin2, int hout)
+{
+	int m = (hin ? 0x04 : 0) | (hout ? 0x08 : 0) | (hin2 ? 0x10 : 0);
+	if (m == 0x04 || m == 0x08 || m == 0x10)
+		emitf("\tsetb 0x%02x\n", 0x78 + (m == 0x04 ? 2 : m == 0x08 ? 3 : 4));
+	else if (m)
+		emitf("\torl 0x%02x,#0x%02x\n", TF, m);
+}
 #define FRA 0x0e /* .fra, the function return area (libem/i51.h) */
 static int held; /* R6:R7 holds the top of the EM stack */
 static int held2; /* and R4:R5 the item below it (only with held) */
@@ -607,10 +619,7 @@ static int held_op(struct e_instr* p)
 			mnem1(p);
 			return 1;
 		case op_beq: case op_bne: case op_blt: case op_ble: case op_bgt: case op_bge:
-			if (held)
-				emitf("\tsetb " HIN "\n");
-			if (held2)
-				emitf("\tsetb " HIN2 "\n");
+			set_hbits(held, held2, 0);
 			held = held2 = 0;
 			mnem1(p);
 			return 1;
@@ -622,11 +631,7 @@ static int held_op(struct e_instr* p)
 				return 0;
 			if (p->em_opcode == op_inc || p->em_opcode == op_dec || p->em_opcode == op_loi)
 				spill2(); /* one operand */
-			if (held)
-				emitf("\tsetb " HIN "\n");
-			if (held2)
-				emitf("\tsetb " HIN2 "\n"); /* two operands, both held */
-			emitf("\tsetb " HOUT "\n");
+			set_hbits(held, held2, 1); /* held2: two operands, both held */
 			mnem1(p);
 			held = 1;
 			held2 = 0;
@@ -1870,9 +1875,435 @@ static void emit_all(void)
 	}
 }
 
+/*
+ * A last pass over the file's text: repeated code moves into thunks at
+ * the end of the file, called where it was.
+ *
+ * Call thunks. A call with the EM convention ends "lcall .pushd; lcall
+ * _f; lcall .asp2": the last argument pushed from DPTR, the call, and
+ * the arguments dropped, 9 bytes; often the pushes before are of
+ * constants, "mov dptr,#k; lcall .pushd". Where a file has two or more
+ * calls that end alike -- the same procedure, asp (2, 4 or 6) and a run
+ * of such pushes and constant loads before the call -- each call becomes
+ * "lcall .Tn" (3 bytes) and the thunk ".Tn:" does that run, "lcall _f"
+ * and "ljmp .asp2". Each call takes the run that saves the most over the
+ * file. The thunk's return address stays on the hardware stack while _f
+ * runs, so a procedure's calls of itself keep the long form (recursion
+ * would need twice the hardware stack), and so do calls of setjmp, which
+ * longjmp returns from into the caller's frame.
+ *
+ * Outlining. Then a straight run of instructions that occurs twice or
+ * more, saving bytes, becomes "lcall .Tn" and a thunk ending in RET; the
+ * longest runs first. Not in a run: labels, branches, jumps, RET, PUSH
+ * and POP, and calls of procedures (as above) and of the runtime
+ * routines that read the hardware stack (.pro, .prop, .isave). The line
+ * labels of -Gline do not end a run: they stay where the run's call is,
+ * so the code does not depend on them.
+ */
+#define TAIL 8 /* lines of pushes and loads (3 bytes each) a thunk may take */
+#define RUN 16 /* longest run outlined */
+
+struct asmtext {
+	char** ln;    /* the lines, without the line labels */
+	char** lab;   /* lab[i]: the line labels before ln[i], or NULL */
+	int* rep;     /* 0: keep ln[i]; -1: drop it; n > 0: lcall .Tn here */
+	int* runend;  /* with rep[i] > 0: the last line replaced */
+	size_t n;
+	/* .Tn: ln[from..to], then jump (or RET); or with in > 0, a label
+	 * in .T<in> before its line from */
+	struct thunk { size_t from, to; const char* jump; int in; } *t;
+	int nt;
+};
+
+static int tail_line(const char* l)
+{
+	return !strcmp(l, "\tlcall .pushd") || !strcmp(l, "\tlcall .pushab")
+	    || !strncmp(l, "\tmov dptr,#", 11);
+}
+
+/* Lines a and b alike for n lines from there? */
+static int same_lines(char** ln, size_t a, size_t b, size_t n)
+{
+	size_t i;
+	for (i = 0; i < n; i++)
+		if (strcmp(ln[a + i], ln[b + i]))
+			return 0;
+	return 1;
+}
+
+static unsigned long lines_hash(char** ln, size_t a, size_t n)
+{
+	unsigned long h = 2166136261UL;
+	size_t i;
+	const char* c;
+	for (i = 0; i < n; i++)
+		for (c = ln[a + i]; ; c++)
+		{
+			h = (h ^ (unsigned char)*c) * 16777619UL;
+			if (!*c)
+				break;
+		}
+	return h;
+}
+
+/* Replace lines from..to by a call of thunk n. */
+static void use_thunk(struct asmtext* x, size_t from, size_t to, int n)
+{
+	size_t i;
+	for (i = from; i <= to; i++)
+		x->rep[i] = -1;
+	x->rep[from] = n;
+	x->runend[from] = (int)to;
+}
+
+static int new_thunk(struct asmtext* x, size_t from, size_t to, const char* jump)
+{
+	x->t = realloc(x->t, (x->nt + 1) * sizeof *x->t);
+	if (!x->t)
+		fatal("out of memory", NULL);
+	x->t[x->nt].from = from;
+	x->t[x->nt].to = to;
+	x->t[x->nt].jump = jump;
+	x->t[x->nt].in = 0;
+	return ++x->nt;
+}
+
+static void call_thunks(struct asmtext* x)
+{
+	struct site { size_t at; int tail, thunk, key[TAIL + 1]; } *st;
+	struct tkey { size_t site; int tail; long count; } *key;
+	char** ln = x->ln;
+	int* table; /* hash -> key + 1 */
+	const char* cur = "";
+	size_t n = x->n, i, calls = 1, curlen = 0, ns = 0, nk = 0, nh, j;
+	int text_sect = 1, t, thunk;
+
+	for (i = 0; i < n; i++)
+		calls += !strncmp(ln[i], "\tlcall _", 8);
+	nh = 2 * calls * (TAIL + 1);
+	st = malloc(calls * sizeof *st);
+	key = malloc(calls * (TAIL + 1) * sizeof *key);
+	table = calloc(nh, sizeof *table);
+	if (!st || !key || !table)
+		fatal("out of memory", NULL);
+	/* the calls, how far back each could start its thunk, and the runs
+	 * (keys) that end them */
+	for (i = 0; i + 1 < n; i++)
+	{
+		size_t len = strlen(ln[i]);
+		if (!strncmp(ln[i], ".sect ", 6))
+			text_sect = !strcmp(ln[i], ".sect .text");
+		if (!text_sect)
+			continue;
+		if (ln[i][0] == '_' && len > 1 && ln[i][len - 1] == ':')
+		{
+			cur = ln[i]; /* the procedure (or data) being emitted */
+			curlen = len - 1;
+			continue;
+		}
+		if (strncmp(ln[i], "\tlcall _", 8)
+		    || (strlen(ln[i] + 7) == curlen && !strncmp(ln[i] + 7, cur, curlen))
+		    || strstr(ln[i], "setjmp") || (strcmp(ln[i + 1], "\tlcall .asp2")
+		    && strcmp(ln[i + 1], "\tlcall .asp4") && strcmp(ln[i + 1], "\tlcall .asp6")))
+			continue;
+		st[ns].at = i;
+		st[ns].thunk = 0;
+		for (t = 0; t < TAIL && (size_t)t < i && tail_line(ln[i - t - 1])
+		    && (!ns || i - t - 1 > st[ns - 1].at + 1); t++)
+			;
+		st[ns].tail = t;
+		for (t = 0; t <= st[ns].tail; t++)
+		{
+			size_t h = lines_hash(ln, i - t, t + 2) % nh;
+			while (table[h] && !(key[table[h] - 1].tail == t
+			    && same_lines(ln, st[key[table[h] - 1].site].at - t, i - t, t + 2)))
+				h = (h + 1) % nh;
+			if (!table[h])
+			{
+				key[nk].site = ns;
+				key[nk].tail = t;
+				key[nk].count = 0;
+				table[h] = (int)++nk;
+			}
+			st[ns].key[t] = table[h] - 1;
+			key[table[h] - 1].count++;
+		}
+		ns++;
+	}
+	/* the most saving key first: its calls save run + 3 bytes each, the
+	 * thunk costs run + 6 */
+	for (;;)
+	{
+		long best = 0, gain;
+		size_t bk = 0;
+		for (j = 0; j < nk; j++)
+		{
+			gain = key[j].count * (3 * key[j].tail + 3) - (3 * key[j].tail + 6);
+			if (key[j].count >= 2 && gain > best)
+			{
+				best = gain;
+				bk = j;
+			}
+		}
+		if (!best)
+			break;
+		i = st[key[bk].site].at;
+		thunk = new_thunk(x, i - key[bk].tail, i, ln[i + 1] + 7);
+		for (i = 0; i < ns; i++)
+			if (!st[i].thunk && st[i].tail >= key[bk].tail && st[i].key[key[bk].tail] == (int)bk)
+			{
+				for (t = 0; t <= st[i].tail; t++)
+					key[st[i].key[t]].count--;
+				st[i].thunk = thunk;
+				use_thunk(x, st[i].at - key[bk].tail, st[i].at + 1, thunk);
+			}
+	}
+	free(st);
+	free(key);
+	free(table);
+}
+
+/* Bytes of an instruction that may be outlined, else 0. */
+static int run_bytes(const char* l)
+{
+	char op[8], a[64], b[64];
+	int k;
+	if (l[0] != '\t' || l[1] == '.' || strstr(l, "@a+pc"))
+		return 0;
+	k = sscanf(l, "\t%7s %63[^,],%63s", op, a, b);
+	if (k < 1)
+		return 0;
+	if (!strcmp(op, "lcall"))
+		return a[0] == '.' && strcmp(a, ".pro") && strcmp(a, ".prop") && strcmp(a, ".isave")
+		    && strncmp(a, ".T", 2) && strcmp(a, ".cai") && strcmp(a, ".calldptr") ? 3 : 0;
+	if (op[0] == 'j' || strstr(op, "jmp") || !strcmp(op, "cjne") || !strcmp(op, "djnz")
+	    || !strncmp(op, "ret", 3) || !strcmp(op, "push") || !strcmp(op, "pop")
+	    || !strcmp(op, "acall"))
+		return 0;
+	if (k == 1)
+		return 1;
+#define REG(s) ((s[0] == 'r' && s[1] >= '0' && s[1] <= '7' && !s[2]) || !strcmp(s, "@r0") \
+    || !strcmp(s, "@r1"))
+	if (!strcmp(op, "mov") && !strcmp(a, "dptr"))
+		return 3;
+	if (!strcmp(op, "movx") || !strcmp(op, "movc") || !strcmp(op, "mul") || !strcmp(op, "div")
+	    || !strcmp(op, "xchd"))
+		return 1;
+	if (!strcmp(op, "mov") && (!strcmp(a, "c") || !strcmp(b, "c")))
+		return 2;
+	if (k == 2)
+	{
+		/* inc, dec, clr, setb, cpl, swap, rlc, ... */
+		if (!strcmp(a, "a") || !strcmp(a, "c") || !strcmp(a, "dptr") || REG(a))
+			return 1;
+		return 2;
+	}
+	if (!strcmp(a, "a") || REG(a))
+		return REG(b) || !strcmp(b, "a") ? 1 : 2;
+	if (!strcmp(op, "mov"))
+		return REG(b) || !strcmp(b, "a") || !strcmp(b, "c") ? 2 : 3;
+	return b[0] == '#' ? 3 : 2; /* orl direct,#; anl direct,a */
+#undef REG
+}
+
+/* Lines from..from+w-1 are all still outlinable. */
+static int run_free(const int* by, size_t from, size_t w)
+{
+	size_t k;
+	for (k = 0; k < w; k++)
+		if (!by[from + k])
+			return 0;
+	return 1;
+}
+
+static void outline(struct asmtext* x)
+{
+	char** ln = x->ln;
+	size_t n = x->n, i, k, w, nh = 2 * x->n + 1, nk;
+	int* by = malloc(n * sizeof *by);
+	size_t* table = malloc(nh * sizeof *table); /* hash -> key + 1 */
+	size_t* first = malloc(n * sizeof *first);  /* key -> its first window */
+	size_t* next = malloc(n * sizeof *next);    /* window -> the next alike + 1 */
+	size_t* last = malloc(n * sizeof *last);    /* key -> its last window */
+	long* bytes = malloc(n * sizeof *bytes);    /* key -> bytes of a window */
+	int text_sect = 1;
+
+	if (!by || !table || !first || !next || !last || !bytes)
+		fatal("out of memory", NULL);
+	for (i = 0; i < n; i++)
+	{
+		if (!strncmp(ln[i], ".sect ", 6))
+			text_sect = !strcmp(ln[i], ".sect .text");
+		by[i] = text_sect && !x->rep[i] ? run_bytes(ln[i]) : 0;
+	}
+	/* the longest windows first; alike windows are one key */
+	for (w = RUN; w >= 2; w--)
+	{
+		for (k = 0; k < nh; k++)
+			table[k] = 0;
+		nk = 0;
+		for (i = 0; i + w <= n; i++)
+		{
+			size_t h;
+			long b = 0;
+			next[i] = 0;
+			if (!run_free(by, i, w))
+				continue;
+			for (k = 0; k < w; k++)
+				b += by[i + k];
+			if (b <= 4)
+				continue;
+			h = lines_hash(ln, i, w) % nh;
+			while (table[h] && !same_lines(ln, first[table[h] - 1], i, w))
+				h = (h + 1) % nh;
+			if (!table[h])
+			{
+				first[nk] = last[nk] = i;
+				bytes[nk] = b;
+				table[h] = ++nk;
+			}
+			else
+			{
+				next[last[table[h] - 1]] = i + 1;
+				last[table[h] - 1] = i;
+			}
+		}
+		for (k = 0; k < nk; k++)
+		{
+			long count = 0;
+			size_t end = 0;
+			int thunk, in = 0, j;
+			/* the end of a longer thunk: a label in it costs nothing */
+			for (j = 0; j < x->nt && !in; j++)
+				if (!x->t[j].jump && !x->t[j].in && x->t[j].to - x->t[j].from + 1 > w
+				    && same_lines(ln, x->t[j].to + 1 - w, first[k], w))
+					in = j + 1;
+			/* the windows still free that do not overlap */
+			for (i = first[k] + 1; i; i = next[i - 1])
+				if (i - 1 >= end && run_free(by, i - 1, w))
+				{
+					count++;
+					end = i - 1 + w;
+				}
+			if (in ? count < 1 : count < 2 || count * (bytes[k] - 3) - (bytes[k] + 1) <= 0)
+				continue;
+			thunk = 0;
+			if (in)
+			{
+				thunk = new_thunk(x, x->t[in - 1].to + 1 - w, x->t[in - 1].to, NULL);
+				x->t[thunk - 1].in = in;
+			}
+			end = 0;
+			for (i = first[k] + 1; i; i = next[i - 1])
+				if (i - 1 >= end && run_free(by, i - 1, w))
+				{
+					size_t q;
+					if (!thunk)
+						thunk = new_thunk(x, i - 1, i - 2 + w, NULL);
+					use_thunk(x, i - 1, i - 2 + w, thunk);
+					for (q = i - 1; q < i - 1 + w; q++)
+						by[q] = 0;
+					end = i - 1 + w;
+				}
+		}
+	}
+	free(by);
+	free(table);
+	free(first);
+	free(next);
+	free(last);
+	free(bytes);
+}
+
+static void emit_thunked(char* text)
+{
+	struct asmtext x;
+	char* s;
+	size_t cap = 1, i, j;
+	int k;
+	const char* peep = getenv("I51_PEEP");
+
+	memset(&x, 0, sizeof x);
+	for (s = text; *s; s++)
+		cap += *s == '\n';
+	x.ln = malloc(cap * sizeof *x.ln);
+	x.lab = calloc(cap, sizeof *x.lab);
+	x.rep = calloc(cap, sizeof *x.rep);
+	x.runend = calloc(cap, sizeof *x.runend);
+	if (!x.ln || !x.lab || !x.rep || !x.runend)
+		fatal("out of memory", NULL);
+	/* the lines; line labels go with the line after them */
+	for (s = text; *s;)
+	{
+		char* e = strchr(s, '\n');
+		if (!strncmp(s, ".Ll", 3))
+		{
+			x.lab[x.n] = s; /* a run of them is one string */
+			while (e && !strncmp(e + 1, ".Ll", 3))
+				e = strchr(e + 1, '\n');
+		}
+		else
+			x.ln[x.n++] = s;
+		if (!e)
+			break;
+		*e = 0;
+		s = e + 1;
+	}
+	if (!peep || atoi(peep))
+	{
+		call_thunks(&x);
+		outline(&x);
+	}
+	for (i = 0; i < x.n; i++)
+	{
+		if (x.rep[i] > 0)
+		{
+			/* the line labels of the lines replaced, then the call */
+			for (j = i; j <= (size_t)x.runend[i]; j++)
+				if (x.lab[j])
+					emitf("%s\n", x.lab[j]);
+			emitf("\tlcall .T%d\n", x.rep[i]);
+		}
+		else if (!x.rep[i])
+		{
+			if (x.lab[i])
+				emitf("%s\n", x.lab[i]);
+			emitf("%s\n", x.ln[i]);
+		}
+	}
+	if (x.lab[x.n])
+		emitf("%s\n", x.lab[x.n]);
+	if (x.nt)
+		emitf(".sect .text\n");
+	for (k = 0; k < x.nt; k++)
+	{
+		int a;
+		if (x.t[k].in)
+			continue;
+		emitf(".T%d:\n", k + 1);
+		for (j = x.t[k].from; j <= x.t[k].to; j++)
+		{
+			for (a = 0; a < x.nt; a++)
+				if (x.t[a].in == k + 1 && x.t[a].from == j)
+					emitf(".T%d:\n", a + 1);
+			emitf("%s\n", x.ln[j]);
+		}
+		if (x.t[k].jump)
+			emitf("\tljmp %s\n", x.t[k].jump);
+		else
+			emitf("\tret\n");
+	}
+	free(x.ln);
+	free(x.lab);
+	free(x.rep);
+	free(x.runend);
+	free(x.t);
+}
+
 int main(int argc, char** argv)
 {
 	struct e_instr instr, *p = &instr;
+	struct output_buffer file = { NULL, 0, 0 };
 
 	while (argc > 1 && (!strcmp(argv[1], "-g") || !strcmp(argv[1], "-l")
 	    || !strcmp(argv[1], "-c") || !strcmp(argv[1], "-x")))
@@ -1890,6 +2321,7 @@ int main(int argc, char** argv)
 	}
 	if (!EM_open(argc > 1 ? argv[1] : (char*)0))
 		fatal("cannot read EM: ", EM_error);
+	capture_output = &file; /* the whole file, for emit_thunked */
 	/* the sections in the order of libend/em_end.s: .end (empty here)
 	 * keeps .idata and .ibss at the numbers the platform links */
 	emitf(".sect .text\n.sect .rom\n.sect .data\n.sect .bss\n.sect .end\n"
@@ -1910,6 +2342,10 @@ int main(int argc, char** argv)
 	emit_all();
 	flush_loc();
 	EM_close();
+	capture_output = NULL;
+	if (file.data)
+		emit_thunked(file.data);
+	free(file.data);
 	return 0;
 }
 
