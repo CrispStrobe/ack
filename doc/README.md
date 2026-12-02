@@ -11,7 +11,9 @@ interfaces, but do not establish current runtime qualification.
 | --- | --- |
 | [Project README](../README.md) | Build, native CLI, language/platform limits, test commands |
 | [Development plan](../PLAN.md) | Prioritized lanes, scoped steps, dependencies, definitions of done |
-| [Wasm completion](WASM-COMPLETION-2026-12-01.md) | Current 148-pair, 23-target candidate, restored language/runtime routes, source-bound evidence and combined gates |
+| [Wasm delivery — 2 December](WASM-DELIVERY-2026-12-02.md) | Completed predecessor qualification and macOS gate; fresh combined-source CI, artifact and integration gates after #107 |
+| [Wasm completion history](WASM-COMPLETION-2026-12-01.md) | Restored language/runtime routes and earlier source-bound 148-pair qualification; current delivery is tracked above |
+| [EM library reproducibility](WASM-EM-LIBRARIES-2026-12-01.md) | Source metadata and archive-padding repairs, original failures and permanent regeneration gate |
 | [EM rebuild process cleanup](WASM-REBUILD-PROCESS-CLEANUP-2026-12-01.md) | Reproduced surviving-process defect, stable failure capture, independent process controls and delivery dependencies |
 | [Earlier target expansion](WASM-TARGETS-2026-11-30.md) | Historical target inventory and initial matrix; retains its original source boundary |
 | [Wasm compiler](WASM.md) | Multi-language/target package: existing ACK driver, worker API, source selection, resource budgets and build commands |
