@@ -1,0 +1,43 @@
+{
+  "schema": "ack-macos-runner-diagnostics-v1",
+  "observed_at": "2026-12-02T05:19:56Z",
+  "source_revision": "8ae423cd8371c491ec2c30a438981b75627638c7",
+  "workflow_run_id": 46758560055,
+  "previous_attempts": [
+    {
+      "attempt": 1,
+      "job_id": 143040742314,
+      "conclusion": "cancelled",
+      "runner_id": 0,
+      "executed_steps": 0
+    },
+    {
+      "attempt": 2,
+      "job_id": 143118291819,
+      "conclusion": "cancelled",
+      "runner_id": 0,
+      "executed_steps": 0
+    }
+  ],
+  "new_diagnostic": "GitHub check annotations report failed hosted-runner acquisition and macOS arm64 capacity constraints.",
+  "action": "Requested one targeted rerun of job 143118291819 after recovering previously unavailable check annotations.",
+  "new_job_id": 143238388524,
+  "new_job_observation": {
+    "status": "in_progress",
+    "completed_steps": 6,
+    "active_step": "make"
+  },
+  "gate": "Still required; in-progress is not a pass.",
+  "unchanged": [
+    "candidate source",
+    "workflow content",
+    "runner label macos-latest",
+    "30-minute timeout",
+    "macOS test commands"
+  ],
+  "limits": [
+    "Annotations describe runner acquisition/capacity; they do not establish an ACK compiler failure.",
+    "Success still requires all actual macOS checks to finish.",
+    "All main/default integration gates remain required."
+  ]
+}
