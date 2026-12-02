@@ -1,0 +1,11 @@
+{
+  "path": "retained-regeneration.tar.xz",
+  "bytes": 3850036,
+  "sha256": "74a437c4ee63d55680b832a2751b13e2904e15fc8ab987e1a72bae944f8c856c",
+  "entries": 49,
+  "expandedBytes": 28003380,
+  "originArtifactId": 15555147087,
+  "originArtifactSha256": "5546af18c872dd7c974ee18d081df7b4176f0a76197c9b7c512b05baf56543c9",
+  "completeFilesystemFilesOmitted": true,
+  "packagedEmPayloadsRetained": 34
+}

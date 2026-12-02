@@ -1,0 +1,72 @@
+{
+  "status": "passed",
+  "source": "8ae423cd8371c491ec2c30a438981b75627638c7",
+  "sourceInventory": {
+    "revision": "8ae423cd8371c491ec2c30a438981b75627638c7",
+    "gitTree": "85575a2e7007e6f088d93a0b6088f4af0f31c65c",
+    "fileCount": 9132,
+    "sha256": "2604b3ed14bef760b7b7561f1de47368bac05bf643a04bffdb066a2a40e83f28",
+    "matches": true
+  },
+  "fullPackage": {
+    "archive": {
+      "bytes": 11490598,
+      "sha256": "62a5b3a2eb6b7ec09969b144d055d7f3894672276e9fb9938ebc9d6089a01da5"
+    },
+    "manifestSha256": "b3832ebdd1113642e74cda75352d86c4f89e82a95d2cb2ddd8f60087c5e00934",
+    "files": 146,
+    "filesystemPayloads": 550,
+    "targets": 23,
+    "languageTargetPairs": 148
+  },
+  "mipsPackage": {
+    "archive": {
+      "bytes": 1705409,
+      "sha256": "72c94edb836a6ec7a892346faafd00774772e6e89eefadc1816d29bd76714674"
+    },
+    "manifestSha256": "4b1374c2e4b16fffca8c02cafe794f7244309025d95b83a7fa681ae4b187704f",
+    "files": 58,
+    "filesystemPayloads": 102,
+    "targets": 1,
+    "languageTargetPairs": 7
+  },
+  "matrixArtifactReferences": 4200,
+  "directMatrixByteComparisons": 2396,
+  "public": {
+    "status": "passed",
+    "retainedArtifactCount": 111,
+    "groups": {
+      "native": {
+        "artifacts": 37,
+        "nativeByteMatches": 0,
+        "executionReceiptsVerified": 37
+      },
+      "node": {
+        "artifacts": 37,
+        "nativeByteMatches": 37,
+        "executionReceiptsVerified": 37
+      },
+      "chromium": {
+        "artifacts": 37,
+        "nativeByteMatches": 37,
+        "executionReceiptsVerified": 37
+      }
+    }
+  },
+  "editor": 189,
+  "occamRows": 362,
+  "rawReceipts": {
+    "path": "raw-receipts.tar.xz",
+    "bytes": 1157384,
+    "sha256": "ec252df82d6374e55e2828c20c1ea7d1c648fae954b2a8df9d98a94733237093",
+    "regularFiles": 190,
+    "inventorySha256": "fd4bc7279024280e856f137560703fcb82bd276218f8fc0fd8ddb64295f19285",
+    "expandedPayloadBytes": 44257378
+  },
+  "verifier": {
+    "path": "audit.py",
+    "sha256": "2ffe70d18b82a845d4e93815811da76d3b29081065b0ec3b39f9d2b8c837102c"
+  },
+  "rawBundleReadbackVerified": true,
+  "sourceInventoryCompressedReadbackVerified": true
+}
