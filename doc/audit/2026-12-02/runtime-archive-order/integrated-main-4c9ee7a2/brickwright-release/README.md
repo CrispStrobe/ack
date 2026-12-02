@@ -1,15 +1,18 @@
-# Current-source release audit
+# Completed current-source release audit
 
-Expected source: `4c9ee7a2d19df66f12568a034bdc3f3c14e91806`.
-Existing manual release run:
+Verified source: `4c9ee7a2d19df66f12568a034bdc3f3c14e91806`.
+Successful manual release run:
 [46961761423](https://github.com/CrispStrobe/ack/actions/runs/46961761423),
 package job `143751476787`. It was queued at the initial audit observation;
 no duplicate workflow was triggered. Its package job subsequently passed all
 14 actual steps and uploaded artifact `15652061496`. The separate
-`package-before-publication.json` records a successful byte/source audit while
-publication job `143765988420` was queued. The strict complete-release verifier
-remains unchanged; public release qualification is still open until successful
-publication and exact tag/asset metadata are independently verified.
+`package-before-publication.json` records the successful earlier byte/source
+audit while publication job `143765988420` was queued. Publication subsequently
+passed all four actual steps. The unchanged strict complete-release verifier
+now passes against the final workflow, both jobs, exact tag, public assets,
+and independently downloaded artifact bytes. `release-audit.json` records that
+completed result. The initial queued and package-only snapshots retain their
+original boundaries as historical observations.
 
 ## Current artifact bytes
 
@@ -23,10 +26,28 @@ The clean-source manifest identifies `4c9ee7a2`; its source inventory matches
 All 146 inner entries, 551 decoded filesystem payloads, and 218 canonical ACK
 archives containing 17,306 members pass retained-byte checks.
 
-`verify-before-publication.py` reuses the controlled wrapper/package primitives
-and records only the completed package job and verified bytes. It makes no
-public-release assertion. The extracted package can therefore support the
-separate focused frontend replay without fabricating a publication result.
+`verify-before-publication.py` reused the controlled wrapper/package primitives
+to make the verified package available for the separate focused frontend
+replay while publication was waiting. That earlier result made no public
+release assertion; publication was checked separately when it completed.
+
+## Public release identity
+
+[Release 466878016](https://github.com/CrispStrobe/ack/releases/tag/brickwright-wasm-4c9ee7a2d19df66f12568a034bdc3f3c14e91806)
+was published at **20:53:15 UTC on 2 December 2026**. It is a non-draft
+prerelease with the expected full source revision. Its lightweight Git tag
+resolves directly to `4c9ee7a2`. All four uploaded assets have the expected
+canonical download URLs, unique names/IDs, and public API size/SHA-256 identities
+matching the independently hashed workflow artifact files.
+
+`release-audit.json`, the raw artifact/workflow/job/release/tag API responses,
+and `archive-members.json.gz` retain the result. The compressed inventory
+records every archive/member hash and raw fourteen-byte member name;
+`archive-members-retention.json` binds compressed and uncompressed bytes through
+recorded digests and a verified lossless round trip.
+
+Comparison with the separately audited broad current-source WASM package is a
+subsequent integration check; this release audit does not assert its result.
 
 ## Restored audit helper
 

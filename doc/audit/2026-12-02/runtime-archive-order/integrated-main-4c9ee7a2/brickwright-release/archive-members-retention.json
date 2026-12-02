@@ -1,0 +1,15 @@
+{
+  "schemaVersion": 1,
+  "raw": {
+    "path": "archive-members.json",
+    "bytes": 3073386,
+    "sha256": "d07979bb08807d232142a78d00dc881a379c0d5863c50b0a42aa0c3b350b8ba4"
+  },
+  "retained": {
+    "path": "archive-members.json.gz",
+    "bytes": 849150,
+    "sha256": "4e40dfa1e1ba0478e759f91d638f368d94bf7d9439b21d7d32e17ab7bfbc3f6c"
+  },
+  "encoding": "gzip, deterministic timestamp 0",
+  "roundTripVerified": true
+}
