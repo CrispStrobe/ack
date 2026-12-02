@@ -28,8 +28,9 @@ relationships; the byte verifier alone does not establish a successful job.
 The [audit](linux-package-audit.json), [manifest](linux-package-manifest.json),
 [compressed inventory](linux-package-members.json.gz), and
 [relocation summary](linux-relocation-summary.json) retain the exact identities.
-The original small receipt ZIP remains downloadable from its artifact ID above;
-the 17.7 MB compiler archive is not duplicated here.
+The original [small receipt ZIP](ack-package-check-4c9ee7a2.zip) is retained byte
+for byte, including all 48 checked command receipts. The 17.7 MB compiler archive
+is not duplicated here.
 
 ## Repaired verifier and controls
 

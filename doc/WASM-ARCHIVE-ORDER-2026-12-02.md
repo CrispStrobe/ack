@@ -217,6 +217,34 @@ both verified parents and the exact complete candidate tree. The
 [integration receipt](audit/2026-12-02/runtime-archive-order/integrated-main-d2da1324/initial-integration.json)
 keeps final main qualification and guarded default alignment open.
 
+## Resumed integration audit and real build repeatability
+
+The delayed `d2da1324` main workflow
+[46946428844](https://github.com/CrispStrobe/ack/actions/runs/46946428844)
+completed all 69 steps. Its independently downloaded artifact and full
+source inventory pass the [integrated audit](audit/2026-12-02/runtime-archive-order/integrated-main-d2da1324/wasm/README.md).
+The [candidate/main comparison](audit/2026-12-02/runtime-archive-order/integrated-main-d2da1324/candidate-main-comparison/README.md)
+then compares two actual separate Linux builds, requiring equality of all
+145 non-manifest distribution files, 551 decoded filesystem payloads and
+218 complete normalized runtime archives. Every comparison passes. The
+comparator does not reorder or normalize archives to obtain that result.
+
+The independently built
+[source-addressed release](audit/2026-12-02/runtime-archive-order/integrated-main-d2da1324/brickwright-release/COMPLETED-AUDIT.md)
+has the same delivered contents. Its four downloaded workflow files match
+the public API asset sizes/digests, and the lightweight tag resolves to the
+expected `d2da1324` source. Public asset URLs were not downloaded a second
+time. Manifest provenance, native fingerprints and ZIP-byte differences are
+retained; these comparisons establish delivered-content repeatability across
+these Linux builds, not cross-host or whole-bootstrap reproducibility.
+
+PR #122 has subsequently merged as `4c9ee7a2`, changing the shared C
+frontend's local-initializer copy. Documentation PR #123 includes that history
+without modifying its implementation. The newer source's native, hosted,
+package and publication gates remain separately tracked in the
+[delivery record](WASM-DELIVERY-2026-12-02.md). No earlier pass is reassigned
+to the changed frontend.
+
 ## Audited predecessor and local replay
 
 The [independent artifact audit](audit/2026-12-02/runtime-archive-order/README.md)

@@ -1,0 +1,2387 @@
+{
+  "schemaVersion": 1,
+  "source": "d2da1324bdf929dd35e86f4195ad20beeaf6c145",
+  "status": "passed",
+  "mode": "retained-matrix-source-comparison",
+  "errors": [],
+  "limits": [
+    "No new compiler, emulator or browser executions.",
+    "Checks fixture bytes and expected output literals against pinned source; not independent language conformance.",
+    "Run/artifact provenance and retained executable byte comparisons belong to the separate full audit."
+  ],
+  "maintainedTargets": 23,
+  "languageTargetPairs": 148,
+  "profileFixtures": 26,
+  "cellsPerFullMatrix": 592,
+  "pairMembership": [
+    {
+      "target": "cpm",
+      "language": "c",
+      "profile": "console",
+      "fixtures": [
+        "hello",
+        "integers"
+      ],
+      "optimization": [
+        0,
+        1
+      ]
+    },
+    {
+      "target": "cpm",
+      "language": "pascal",
+      "profile": "console",
+      "fixtures": [
+        "pascal-hello",
+        "pascal-integers"
+      ],
+      "optimization": [
+        0,
+        1
+      ]
+    },
+    {
+      "target": "cpm",
+      "language": "modula2",
+      "profile": "console",
+      "fixtures": [
+        "modula2-hello",
+        "modula2-integers"
+      ],
+      "optimization": [
+        0,
+        1
+      ]
+    },
+    {
+      "target": "cpm",
+      "language": "basic",
+      "profile": "console",
+      "fixtures": [
+        "basic-hello",
+        "basic-integers"
+      ],
+      "optimization": [
+        0,
+        1
+      ]
+    },
+    {
+      "target": "cpm",
+      "language": "fortran",
+      "profile": "console",
+      "fixtures": [
+        "fortran-hello",
+        "fortran-integers"
+      ],
+      "optimization": [
+        0,
+        1
+      ]
+    },
+    {
+      "target": "cpm",
+      "language": "occam",
+      "profile": "console",
+      "fixtures": [
+        "occam-hello",
+        "occam-channels"
+      ],
+      "optimization": [
+        0,
+        1
+      ]
+    },
+    {
+      "target": "em22",
+      "language": "c",
+      "profile": "console",
+      "fixtures": [
+        "hello",
+        "integers"
+      ],
+      "optimization": [
+        0,
+        1
+      ]
+    },
+    {
+      "target": "em22",
+      "language": "pascal",
+      "profile": "console",
+      "fixtures": [
+        "pascal-hello",
+        "pascal-integers"
+      ],
+      "optimization": [
+        0,
+        1
+      ]
+    },
+    {
+      "target": "em22",
+      "language": "modula2",
+      "profile": "console",
+      "fixtures": [
+        "modula2-hello",
+        "modula2-integers"
+      ],
+      "optimization": [
+        0,
+        1
+      ]
+    },
+    {
+      "target": "em22",
+      "language": "basic",
+      "profile": "console",
+      "fixtures": [
+        "basic-hello",
+        "basic-integers"
+      ],
+      "optimization": [
+        0,
+        1
+      ]
+    },
+    {
+      "target": "em22",
+      "language": "fortran",
+      "profile": "console",
+      "fixtures": [
+        "fortran-hello",
+        "fortran-integers"
+      ],
+      "optimization": [
+        0,
+        1
+      ]
+    },
+    {
+      "target": "em22",
+      "language": "occam",
+      "profile": "console",
+      "fixtures": [
+        "occam-hello",
+        "occam-channels"
+      ],
+      "optimization": [
+        0,
+        1
+      ]
+    },
+    {
+      "target": "em24",
+      "language": "c",
+      "profile": "console",
+      "fixtures": [
+        "hello",
+        "integers"
+      ],
+      "optimization": [
+        0,
+        1
+      ]
+    },
+    {
+      "target": "em24",
+      "language": "pascal",
+      "profile": "console",
+      "fixtures": [
+        "pascal-hello",
+        "pascal-integers"
+      ],
+      "optimization": [
+        0,
+        1
+      ]
+    },
+    {
+      "target": "em24",
+      "language": "modula2",
+      "profile": "console",
+      "fixtures": [
+        "modula2-hello",
+        "modula2-integers"
+      ],
+      "optimization": [
+        0,
+        1
+      ]
+    },
+    {
+      "target": "em24",
+      "language": "basic",
+      "profile": "console",
+      "fixtures": [
+        "basic-hello",
+        "basic-integers"
+      ],
+      "optimization": [
+        0,
+        1
+      ]
+    },
+    {
+      "target": "em24",
+      "language": "fortran",
+      "profile": "console",
+      "fixtures": [
+        "fortran-hello",
+        "fortran-integers"
+      ],
+      "optimization": [
+        0,
+        1
+      ]
+    },
+    {
+      "target": "em24",
+      "language": "occam",
+      "profile": "console",
+      "fixtures": [
+        "occam-hello",
+        "occam-channels"
+      ],
+      "optimization": [
+        0,
+        1
+      ]
+    },
+    {
+      "target": "em24",
+      "language": "algol68",
+      "profile": "console",
+      "fixtures": [
+        "algol68-hello",
+        "algol68-runtime"
+      ],
+      "optimization": [
+        0,
+        1
+      ]
+    },
+    {
+      "target": "em44",
+      "language": "c",
+      "profile": "console",
+      "fixtures": [
+        "hello",
+        "integers"
+      ],
+      "optimization": [
+        0,
+        1
+      ]
+    },
+    {
+      "target": "em44",
+      "language": "pascal",
+      "profile": "console",
+      "fixtures": [
+        "pascal-hello",
+        "pascal-integers"
+      ],
+      "optimization": [
+        0,
+        1
+      ]
+    },
+    {
+      "target": "em44",
+      "language": "modula2",
+      "profile": "console",
+      "fixtures": [
+        "modula2-hello",
+        "modula2-integers"
+      ],
+      "optimization": [
+        0,
+        1
+      ]
+    },
+    {
+      "target": "em44",
+      "language": "basic",
+      "profile": "console",
+      "fixtures": [
+        "basic-hello",
+        "basic-integers"
+      ],
+      "optimization": [
+        0,
+        1
+      ]
+    },
+    {
+      "target": "em44",
+      "language": "fortran",
+      "profile": "console",
+      "fixtures": [
+        "fortran-hello",
+        "fortran-integers"
+      ],
+      "optimization": [
+        0,
+        1
+      ]
+    },
+    {
+      "target": "em44",
+      "language": "occam",
+      "profile": "console",
+      "fixtures": [
+        "occam-hello",
+        "occam-channels"
+      ],
+      "optimization": [
+        0,
+        1
+      ]
+    },
+    {
+      "target": "em44",
+      "language": "algol68",
+      "profile": "console",
+      "fixtures": [
+        "algol68-hello",
+        "algol68-runtime"
+      ],
+      "optimization": [
+        0,
+        1
+      ]
+    },
+    {
+      "target": "emvm",
+      "language": "c",
+      "profile": "console",
+      "fixtures": [
+        "hello",
+        "integers"
+      ],
+      "optimization": [
+        0,
+        1
+      ]
+    },
+    {
+      "target": "emvm",
+      "language": "pascal",
+      "profile": "console",
+      "fixtures": [
+        "pascal-hello",
+        "pascal-integers"
+      ],
+      "optimization": [
+        0,
+        1
+      ]
+    },
+    {
+      "target": "emvm",
+      "language": "modula2",
+      "profile": "console",
+      "fixtures": [
+        "modula2-hello",
+        "modula2-integers"
+      ],
+      "optimization": [
+        0,
+        1
+      ]
+    },
+    {
+      "target": "emvm",
+      "language": "basic",
+      "profile": "console",
+      "fixtures": [
+        "basic-hello",
+        "basic-integers"
+      ],
+      "optimization": [
+        0,
+        1
+      ]
+    },
+    {
+      "target": "emvm",
+      "language": "fortran",
+      "profile": "console",
+      "fixtures": [
+        "fortran-hello",
+        "fortran-integers"
+      ],
+      "optimization": [
+        0,
+        1
+      ]
+    },
+    {
+      "target": "emvm",
+      "language": "occam",
+      "profile": "console",
+      "fixtures": [
+        "occam-hello",
+        "occam-channels"
+      ],
+      "optimization": [
+        0,
+        1
+      ]
+    },
+    {
+      "target": "linux386",
+      "language": "c",
+      "profile": "console",
+      "fixtures": [
+        "hello",
+        "integers"
+      ],
+      "optimization": [
+        0,
+        1
+      ]
+    },
+    {
+      "target": "linux386",
+      "language": "pascal",
+      "profile": "console",
+      "fixtures": [
+        "pascal-hello",
+        "pascal-integers"
+      ],
+      "optimization": [
+        0,
+        1
+      ]
+    },
+    {
+      "target": "linux386",
+      "language": "modula2",
+      "profile": "console",
+      "fixtures": [
+        "modula2-hello",
+        "modula2-integers"
+      ],
+      "optimization": [
+        0,
+        1
+      ]
+    },
+    {
+      "target": "linux386",
+      "language": "basic",
+      "profile": "console",
+      "fixtures": [
+        "basic-hello",
+        "basic-integers"
+      ],
+      "optimization": [
+        0,
+        1
+      ]
+    },
+    {
+      "target": "linux386",
+      "language": "fortran",
+      "profile": "console",
+      "fixtures": [
+        "fortran-hello",
+        "fortran-integers"
+      ],
+      "optimization": [
+        0,
+        1
+      ]
+    },
+    {
+      "target": "linux386",
+      "language": "occam",
+      "profile": "console",
+      "fixtures": [
+        "occam-hello",
+        "occam-channels"
+      ],
+      "optimization": [
+        0,
+        1
+      ]
+    },
+    {
+      "target": "linux386",
+      "language": "algol68",
+      "profile": "console",
+      "fixtures": [
+        "algol68-hello",
+        "algol68-runtime"
+      ],
+      "optimization": [
+        0,
+        1
+      ]
+    },
+    {
+      "target": "linux68k",
+      "language": "c",
+      "profile": "console",
+      "fixtures": [
+        "hello",
+        "integers"
+      ],
+      "optimization": [
+        0,
+        1
+      ]
+    },
+    {
+      "target": "linux68k",
+      "language": "pascal",
+      "profile": "console",
+      "fixtures": [
+        "pascal-hello",
+        "pascal-integers"
+      ],
+      "optimization": [
+        0,
+        1
+      ]
+    },
+    {
+      "target": "linux68k",
+      "language": "modula2",
+      "profile": "console",
+      "fixtures": [
+        "modula2-hello",
+        "modula2-integers"
+      ],
+      "optimization": [
+        0,
+        1
+      ]
+    },
+    {
+      "target": "linux68k",
+      "language": "basic",
+      "profile": "console",
+      "fixtures": [
+        "basic-hello",
+        "basic-integers"
+      ],
+      "optimization": [
+        0,
+        1
+      ]
+    },
+    {
+      "target": "linux68k",
+      "language": "fortran",
+      "profile": "console",
+      "fixtures": [
+        "fortran-hello",
+        "fortran-integers"
+      ],
+      "optimization": [
+        0,
+        1
+      ]
+    },
+    {
+      "target": "linux68k",
+      "language": "occam",
+      "profile": "console",
+      "fixtures": [
+        "occam-hello",
+        "occam-channels"
+      ],
+      "optimization": [
+        0,
+        1
+      ]
+    },
+    {
+      "target": "linux68k",
+      "language": "algol68",
+      "profile": "console",
+      "fixtures": [
+        "algol68-hello",
+        "algol68-runtime"
+      ],
+      "optimization": [
+        0,
+        1
+      ]
+    },
+    {
+      "target": "linuxmips",
+      "language": "c",
+      "profile": "console",
+      "fixtures": [
+        "hello",
+        "integers"
+      ],
+      "optimization": [
+        0,
+        1
+      ]
+    },
+    {
+      "target": "linuxmips",
+      "language": "pascal",
+      "profile": "console",
+      "fixtures": [
+        "pascal-hello",
+        "pascal-integers"
+      ],
+      "optimization": [
+        0,
+        1
+      ]
+    },
+    {
+      "target": "linuxmips",
+      "language": "modula2",
+      "profile": "console",
+      "fixtures": [
+        "modula2-hello",
+        "modula2-integers"
+      ],
+      "optimization": [
+        0,
+        1
+      ]
+    },
+    {
+      "target": "linuxmips",
+      "language": "basic",
+      "profile": "console",
+      "fixtures": [
+        "basic-hello",
+        "basic-integers"
+      ],
+      "optimization": [
+        0,
+        1
+      ]
+    },
+    {
+      "target": "linuxmips",
+      "language": "fortran",
+      "profile": "console",
+      "fixtures": [
+        "fortran-hello",
+        "fortran-integers"
+      ],
+      "optimization": [
+        0,
+        1
+      ]
+    },
+    {
+      "target": "linuxmips",
+      "language": "occam",
+      "profile": "console",
+      "fixtures": [
+        "occam-hello",
+        "occam-channels"
+      ],
+      "optimization": [
+        0,
+        1
+      ]
+    },
+    {
+      "target": "linuxmips",
+      "language": "algol68",
+      "profile": "console",
+      "fixtures": [
+        "algol68-hello",
+        "algol68-runtime"
+      ],
+      "optimization": [
+        0,
+        1
+      ]
+    },
+    {
+      "target": "linuxppc",
+      "language": "c",
+      "profile": "console",
+      "fixtures": [
+        "hello",
+        "integers"
+      ],
+      "optimization": [
+        0,
+        1
+      ]
+    },
+    {
+      "target": "linuxppc",
+      "language": "pascal",
+      "profile": "console",
+      "fixtures": [
+        "pascal-hello",
+        "pascal-integers"
+      ],
+      "optimization": [
+        0,
+        1
+      ]
+    },
+    {
+      "target": "linuxppc",
+      "language": "modula2",
+      "profile": "console",
+      "fixtures": [
+        "modula2-hello",
+        "modula2-integers"
+      ],
+      "optimization": [
+        0,
+        1
+      ]
+    },
+    {
+      "target": "linuxppc",
+      "language": "basic",
+      "profile": "console",
+      "fixtures": [
+        "basic-hello",
+        "basic-integers"
+      ],
+      "optimization": [
+        0,
+        1
+      ]
+    },
+    {
+      "target": "linuxppc",
+      "language": "fortran",
+      "profile": "console",
+      "fixtures": [
+        "fortran-hello",
+        "fortran-integers"
+      ],
+      "optimization": [
+        0,
+        1
+      ]
+    },
+    {
+      "target": "linuxppc",
+      "language": "occam",
+      "profile": "console",
+      "fixtures": [
+        "occam-hello",
+        "occam-channels"
+      ],
+      "optimization": [
+        0,
+        1
+      ]
+    },
+    {
+      "target": "linuxppc",
+      "language": "algol68",
+      "profile": "console",
+      "fixtures": [
+        "algol68-hello",
+        "algol68-runtime"
+      ],
+      "optimization": [
+        0,
+        1
+      ]
+    },
+    {
+      "target": "mcs51",
+      "language": "c",
+      "profile": "console",
+      "fixtures": [
+        "hello",
+        "integers"
+      ],
+      "optimization": [
+        0,
+        1
+      ]
+    },
+    {
+      "target": "mcs51",
+      "language": "pascal",
+      "profile": "console",
+      "fixtures": [
+        "pascal-hello",
+        "pascal-integers"
+      ],
+      "optimization": [
+        0,
+        1
+      ]
+    },
+    {
+      "target": "mcs51",
+      "language": "modula2",
+      "profile": "console",
+      "fixtures": [
+        "modula2-hello",
+        "modula2-integers"
+      ],
+      "optimization": [
+        0,
+        1
+      ]
+    },
+    {
+      "target": "mcs51",
+      "language": "basic",
+      "profile": "console",
+      "fixtures": [
+        "basic-hello",
+        "basic-integers"
+      ],
+      "optimization": [
+        0,
+        1
+      ]
+    },
+    {
+      "target": "mcs51",
+      "language": "fortran",
+      "profile": "integer",
+      "fixtures": [
+        "fortran-integer-core",
+        "fortran-integer-arrays"
+      ],
+      "optimization": [
+        0,
+        1
+      ]
+    },
+    {
+      "target": "mcs51",
+      "language": "occam",
+      "profile": "integer",
+      "fixtures": [
+        "occam-integer-arithmetic",
+        "occam-integer-arrays"
+      ],
+      "optimization": [
+        0,
+        1
+      ]
+    },
+    {
+      "target": "minix68k",
+      "language": "c",
+      "profile": "console",
+      "fixtures": [
+        "hello",
+        "integers"
+      ],
+      "optimization": [
+        0,
+        1
+      ]
+    },
+    {
+      "target": "minix68k",
+      "language": "pascal",
+      "profile": "console",
+      "fixtures": [
+        "pascal-hello",
+        "pascal-integers"
+      ],
+      "optimization": [
+        0,
+        1
+      ]
+    },
+    {
+      "target": "minix68k",
+      "language": "modula2",
+      "profile": "console",
+      "fixtures": [
+        "modula2-hello",
+        "modula2-integers"
+      ],
+      "optimization": [
+        0,
+        1
+      ]
+    },
+    {
+      "target": "minix68k",
+      "language": "basic",
+      "profile": "console",
+      "fixtures": [
+        "basic-hello",
+        "basic-integers"
+      ],
+      "optimization": [
+        0,
+        1
+      ]
+    },
+    {
+      "target": "minix68k",
+      "language": "fortran",
+      "profile": "console",
+      "fixtures": [
+        "fortran-hello",
+        "fortran-integers"
+      ],
+      "optimization": [
+        0,
+        1
+      ]
+    },
+    {
+      "target": "minix68k",
+      "language": "occam",
+      "profile": "console",
+      "fixtures": [
+        "occam-hello",
+        "occam-channels"
+      ],
+      "optimization": [
+        0,
+        1
+      ]
+    },
+    {
+      "target": "minix68k",
+      "language": "algol68",
+      "profile": "console",
+      "fixtures": [
+        "algol68-hello",
+        "algol68-runtime"
+      ],
+      "optimization": [
+        0,
+        1
+      ]
+    },
+    {
+      "target": "msdos386",
+      "language": "c",
+      "profile": "console",
+      "fixtures": [
+        "hello",
+        "integers"
+      ],
+      "optimization": [
+        0,
+        1
+      ]
+    },
+    {
+      "target": "msdos386",
+      "language": "pascal",
+      "profile": "console",
+      "fixtures": [
+        "pascal-hello",
+        "pascal-integers"
+      ],
+      "optimization": [
+        0,
+        1
+      ]
+    },
+    {
+      "target": "msdos386",
+      "language": "modula2",
+      "profile": "console",
+      "fixtures": [
+        "modula2-hello",
+        "modula2-integers"
+      ],
+      "optimization": [
+        0,
+        1
+      ]
+    },
+    {
+      "target": "msdos386",
+      "language": "basic",
+      "profile": "console",
+      "fixtures": [
+        "basic-hello",
+        "basic-integers"
+      ],
+      "optimization": [
+        0,
+        1
+      ]
+    },
+    {
+      "target": "msdos386",
+      "language": "fortran",
+      "profile": "console",
+      "fixtures": [
+        "fortran-hello",
+        "fortran-integers"
+      ],
+      "optimization": [
+        0,
+        1
+      ]
+    },
+    {
+      "target": "msdos386",
+      "language": "occam",
+      "profile": "console",
+      "fixtures": [
+        "occam-hello",
+        "occam-channels"
+      ],
+      "optimization": [
+        0,
+        1
+      ]
+    },
+    {
+      "target": "msdos386",
+      "language": "algol68",
+      "profile": "console",
+      "fixtures": [
+        "algol68-hello",
+        "algol68-runtime"
+      ],
+      "optimization": [
+        0,
+        1
+      ]
+    },
+    {
+      "target": "msdos86",
+      "language": "c",
+      "profile": "console",
+      "fixtures": [
+        "hello",
+        "integers"
+      ],
+      "optimization": [
+        0,
+        1
+      ]
+    },
+    {
+      "target": "msdos86",
+      "language": "pascal",
+      "profile": "console",
+      "fixtures": [
+        "pascal-hello",
+        "pascal-integers"
+      ],
+      "optimization": [
+        0,
+        1
+      ]
+    },
+    {
+      "target": "msdos86",
+      "language": "modula2",
+      "profile": "console",
+      "fixtures": [
+        "modula2-hello",
+        "modula2-integers"
+      ],
+      "optimization": [
+        0,
+        1
+      ]
+    },
+    {
+      "target": "msdos86",
+      "language": "basic",
+      "profile": "console",
+      "fixtures": [
+        "basic-hello",
+        "basic-integers"
+      ],
+      "optimization": [
+        0,
+        1
+      ]
+    },
+    {
+      "target": "msdos86",
+      "language": "fortran",
+      "profile": "console",
+      "fixtures": [
+        "fortran-hello",
+        "fortran-integers"
+      ],
+      "optimization": [
+        0,
+        1
+      ]
+    },
+    {
+      "target": "msdos86",
+      "language": "occam",
+      "profile": "console",
+      "fixtures": [
+        "occam-hello",
+        "occam-channels"
+      ],
+      "optimization": [
+        0,
+        1
+      ]
+    },
+    {
+      "target": "osx386",
+      "language": "c",
+      "profile": "console",
+      "fixtures": [
+        "hello",
+        "integers"
+      ],
+      "optimization": [
+        0,
+        1
+      ]
+    },
+    {
+      "target": "osx386",
+      "language": "pascal",
+      "profile": "console",
+      "fixtures": [
+        "pascal-hello",
+        "pascal-integers"
+      ],
+      "optimization": [
+        0,
+        1
+      ]
+    },
+    {
+      "target": "osx386",
+      "language": "modula2",
+      "profile": "console",
+      "fixtures": [
+        "modula2-hello",
+        "modula2-integers"
+      ],
+      "optimization": [
+        0,
+        1
+      ]
+    },
+    {
+      "target": "osx386",
+      "language": "basic",
+      "profile": "console",
+      "fixtures": [
+        "basic-hello",
+        "basic-integers"
+      ],
+      "optimization": [
+        0,
+        1
+      ]
+    },
+    {
+      "target": "osx386",
+      "language": "fortran",
+      "profile": "console",
+      "fixtures": [
+        "fortran-hello",
+        "fortran-integers"
+      ],
+      "optimization": [
+        0,
+        1
+      ]
+    },
+    {
+      "target": "osx386",
+      "language": "occam",
+      "profile": "console",
+      "fixtures": [
+        "occam-hello",
+        "occam-channels"
+      ],
+      "optimization": [
+        0,
+        1
+      ]
+    },
+    {
+      "target": "osx386",
+      "language": "algol68",
+      "profile": "console",
+      "fixtures": [
+        "algol68-hello",
+        "algol68-runtime"
+      ],
+      "optimization": [
+        0,
+        1
+      ]
+    },
+    {
+      "target": "osxppc",
+      "language": "c",
+      "profile": "console",
+      "fixtures": [
+        "hello",
+        "integers"
+      ],
+      "optimization": [
+        0,
+        1
+      ]
+    },
+    {
+      "target": "osxppc",
+      "language": "pascal",
+      "profile": "console",
+      "fixtures": [
+        "pascal-hello",
+        "pascal-integers"
+      ],
+      "optimization": [
+        0,
+        1
+      ]
+    },
+    {
+      "target": "osxppc",
+      "language": "modula2",
+      "profile": "console",
+      "fixtures": [
+        "modula2-hello",
+        "modula2-integers"
+      ],
+      "optimization": [
+        0,
+        1
+      ]
+    },
+    {
+      "target": "osxppc",
+      "language": "basic",
+      "profile": "console",
+      "fixtures": [
+        "basic-hello",
+        "basic-integers"
+      ],
+      "optimization": [
+        0,
+        1
+      ]
+    },
+    {
+      "target": "osxppc",
+      "language": "fortran",
+      "profile": "console",
+      "fixtures": [
+        "fortran-hello",
+        "fortran-integers"
+      ],
+      "optimization": [
+        0,
+        1
+      ]
+    },
+    {
+      "target": "osxppc",
+      "language": "occam",
+      "profile": "console",
+      "fixtures": [
+        "occam-hello",
+        "occam-channels"
+      ],
+      "optimization": [
+        0,
+        1
+      ]
+    },
+    {
+      "target": "osxppc",
+      "language": "algol68",
+      "profile": "console",
+      "fixtures": [
+        "algol68-hello",
+        "algol68-runtime"
+      ],
+      "optimization": [
+        0,
+        1
+      ]
+    },
+    {
+      "target": "pc86",
+      "language": "c",
+      "profile": "console",
+      "fixtures": [
+        "hello",
+        "integers"
+      ],
+      "optimization": [
+        0,
+        1
+      ]
+    },
+    {
+      "target": "pc86",
+      "language": "pascal",
+      "profile": "console",
+      "fixtures": [
+        "pascal-hello",
+        "pascal-integers"
+      ],
+      "optimization": [
+        0,
+        1
+      ]
+    },
+    {
+      "target": "pc86",
+      "language": "modula2",
+      "profile": "console",
+      "fixtures": [
+        "modula2-hello",
+        "modula2-integers"
+      ],
+      "optimization": [
+        0,
+        1
+      ]
+    },
+    {
+      "target": "pc86",
+      "language": "basic",
+      "profile": "console",
+      "fixtures": [
+        "basic-hello",
+        "basic-integers"
+      ],
+      "optimization": [
+        0,
+        1
+      ]
+    },
+    {
+      "target": "pc86",
+      "language": "fortran",
+      "profile": "console",
+      "fixtures": [
+        "fortran-hello",
+        "fortran-integers"
+      ],
+      "optimization": [
+        0,
+        1
+      ]
+    },
+    {
+      "target": "pc86",
+      "language": "occam",
+      "profile": "console",
+      "fixtures": [
+        "occam-hello",
+        "occam-channels"
+      ],
+      "optimization": [
+        0,
+        1
+      ]
+    },
+    {
+      "target": "pdpv7",
+      "language": "c",
+      "profile": "console",
+      "fixtures": [
+        "hello",
+        "integers"
+      ],
+      "optimization": [
+        0,
+        1
+      ]
+    },
+    {
+      "target": "pdpv7",
+      "language": "pascal",
+      "profile": "console",
+      "fixtures": [
+        "pascal-hello",
+        "pascal-integers"
+      ],
+      "optimization": [
+        0,
+        1
+      ]
+    },
+    {
+      "target": "pdpv7",
+      "language": "modula2",
+      "profile": "console",
+      "fixtures": [
+        "modula2-hello",
+        "modula2-integers"
+      ],
+      "optimization": [
+        0,
+        1
+      ]
+    },
+    {
+      "target": "pdpv7",
+      "language": "basic",
+      "profile": "console",
+      "fixtures": [
+        "basic-hello",
+        "basic-integers"
+      ],
+      "optimization": [
+        0,
+        1
+      ]
+    },
+    {
+      "target": "pdpv7",
+      "language": "fortran",
+      "profile": "console",
+      "fixtures": [
+        "fortran-hello",
+        "fortran-integers"
+      ],
+      "optimization": [
+        0,
+        1
+      ]
+    },
+    {
+      "target": "pdpv7",
+      "language": "occam",
+      "profile": "console",
+      "fixtures": [
+        "occam-hello",
+        "occam-channels"
+      ],
+      "optimization": [
+        0,
+        1
+      ]
+    },
+    {
+      "target": "rpi",
+      "language": "c",
+      "profile": "console",
+      "fixtures": [
+        "hello",
+        "integers"
+      ],
+      "optimization": [
+        0,
+        1
+      ]
+    },
+    {
+      "target": "rpi",
+      "language": "pascal",
+      "profile": "console",
+      "fixtures": [
+        "pascal-hello",
+        "pascal-integers"
+      ],
+      "optimization": [
+        0,
+        1
+      ]
+    },
+    {
+      "target": "rpi",
+      "language": "modula2",
+      "profile": "console",
+      "fixtures": [
+        "modula2-hello",
+        "modula2-integers"
+      ],
+      "optimization": [
+        0,
+        1
+      ]
+    },
+    {
+      "target": "rpi",
+      "language": "basic",
+      "profile": "console",
+      "fixtures": [
+        "basic-hello",
+        "basic-integers"
+      ],
+      "optimization": [
+        0,
+        1
+      ]
+    },
+    {
+      "target": "rpi",
+      "language": "fortran",
+      "profile": "console",
+      "fixtures": [
+        "fortran-hello",
+        "fortran-integers"
+      ],
+      "optimization": [
+        0,
+        1
+      ]
+    },
+    {
+      "target": "rpi",
+      "language": "occam",
+      "profile": "console",
+      "fixtures": [
+        "occam-hello",
+        "occam-channels"
+      ],
+      "optimization": [
+        0,
+        1
+      ]
+    },
+    {
+      "target": "stc12",
+      "language": "c",
+      "profile": "console",
+      "fixtures": [
+        "hello",
+        "integers"
+      ],
+      "optimization": [
+        0,
+        1
+      ]
+    },
+    {
+      "target": "stc12",
+      "language": "pascal",
+      "profile": "console",
+      "fixtures": [
+        "pascal-hello",
+        "pascal-integers"
+      ],
+      "optimization": [
+        0,
+        1
+      ]
+    },
+    {
+      "target": "stc12",
+      "language": "modula2",
+      "profile": "integer",
+      "fixtures": [
+        "modula2-integer-arithmetic",
+        "modula2-integer-arrays"
+      ],
+      "optimization": [
+        0,
+        1
+      ]
+    },
+    {
+      "target": "stc12",
+      "language": "basic",
+      "profile": "integer",
+      "fixtures": [
+        "basic-integer-arithmetic",
+        "basic-integer-branches"
+      ],
+      "optimization": [
+        0,
+        1
+      ]
+    },
+    {
+      "target": "stc12",
+      "language": "fortran",
+      "profile": "integer",
+      "fixtures": [
+        "fortran-integer-core",
+        "fortran-integer-arrays"
+      ],
+      "optimization": [
+        0,
+        1
+      ]
+    },
+    {
+      "target": "stc12",
+      "language": "occam",
+      "profile": "integer",
+      "fixtures": [
+        "occam-integer-arithmetic",
+        "occam-integer-arrays"
+      ],
+      "optimization": [
+        0,
+        1
+      ]
+    },
+    {
+      "target": "stc15",
+      "language": "c",
+      "profile": "console",
+      "fixtures": [
+        "hello",
+        "integers"
+      ],
+      "optimization": [
+        0,
+        1
+      ]
+    },
+    {
+      "target": "stc15",
+      "language": "pascal",
+      "profile": "console",
+      "fixtures": [
+        "pascal-hello",
+        "pascal-integers"
+      ],
+      "optimization": [
+        0,
+        1
+      ]
+    },
+    {
+      "target": "stc15",
+      "language": "modula2",
+      "profile": "console",
+      "fixtures": [
+        "modula2-hello",
+        "modula2-integers"
+      ],
+      "optimization": [
+        0,
+        1
+      ]
+    },
+    {
+      "target": "stc15",
+      "language": "basic",
+      "profile": "integer",
+      "fixtures": [
+        "basic-integer-arithmetic",
+        "basic-integer-branches"
+      ],
+      "optimization": [
+        0,
+        1
+      ]
+    },
+    {
+      "target": "stc15",
+      "language": "fortran",
+      "profile": "integer",
+      "fixtures": [
+        "fortran-integer-core",
+        "fortran-integer-arrays"
+      ],
+      "optimization": [
+        0,
+        1
+      ]
+    },
+    {
+      "target": "stc15",
+      "language": "occam",
+      "profile": "integer",
+      "fixtures": [
+        "occam-integer-arithmetic",
+        "occam-integer-arrays"
+      ],
+      "optimization": [
+        0,
+        1
+      ]
+    },
+    {
+      "target": "stc15w",
+      "language": "c",
+      "profile": "integer",
+      "fixtures": [
+        "c-integer-arithmetic",
+        "c-integer-arrays"
+      ],
+      "optimization": [
+        0,
+        1
+      ]
+    },
+    {
+      "target": "stc15w",
+      "language": "pascal",
+      "profile": "integer",
+      "fixtures": [
+        "pascal-integer-arithmetic",
+        "pascal-integer-arrays"
+      ],
+      "optimization": [
+        0,
+        1
+      ]
+    },
+    {
+      "target": "stc15w",
+      "language": "modula2",
+      "profile": "integer",
+      "fixtures": [
+        "modula2-integer-arithmetic",
+        "modula2-integer-arrays"
+      ],
+      "optimization": [
+        0,
+        1
+      ]
+    },
+    {
+      "target": "stc15w",
+      "language": "basic",
+      "profile": "integer",
+      "fixtures": [
+        "basic-integer-arithmetic",
+        "basic-integer-branches"
+      ],
+      "optimization": [
+        0,
+        1
+      ]
+    },
+    {
+      "target": "stc15w",
+      "language": "fortran",
+      "profile": "integer",
+      "fixtures": [
+        "fortran-integer-core",
+        "fortran-integer-arrays"
+      ],
+      "optimization": [
+        0,
+        1
+      ]
+    },
+    {
+      "target": "stc15w",
+      "language": "occam",
+      "profile": "integer",
+      "fixtures": [
+        "occam-integer-arithmetic",
+        "occam-integer-arrays"
+      ],
+      "optimization": [
+        0,
+        1
+      ]
+    },
+    {
+      "target": "stc89",
+      "language": "c",
+      "profile": "integer",
+      "fixtures": [
+        "c-integer-arithmetic",
+        "c-integer-arrays"
+      ],
+      "optimization": [
+        0,
+        1
+      ]
+    },
+    {
+      "target": "stc89",
+      "language": "pascal",
+      "profile": "integer",
+      "fixtures": [
+        "pascal-integer-arithmetic",
+        "pascal-integer-arrays"
+      ],
+      "optimization": [
+        0,
+        1
+      ]
+    },
+    {
+      "target": "stc89",
+      "language": "modula2",
+      "profile": "integer",
+      "fixtures": [
+        "modula2-integer-arithmetic",
+        "modula2-integer-arrays"
+      ],
+      "optimization": [
+        0,
+        1
+      ]
+    },
+    {
+      "target": "stc89",
+      "language": "basic",
+      "profile": "integer",
+      "fixtures": [
+        "basic-integer-arithmetic",
+        "basic-integer-branches"
+      ],
+      "optimization": [
+        0,
+        1
+      ]
+    },
+    {
+      "target": "stc89",
+      "language": "fortran",
+      "profile": "integer",
+      "fixtures": [
+        "fortran-integer-core",
+        "fortran-integer-arrays"
+      ],
+      "optimization": [
+        0,
+        1
+      ]
+    },
+    {
+      "target": "stc89",
+      "language": "occam",
+      "profile": "integer",
+      "fixtures": [
+        "occam-integer-arithmetic",
+        "occam-integer-arrays"
+      ],
+      "optimization": [
+        0,
+        1
+      ]
+    },
+    {
+      "target": "z80bench",
+      "language": "c",
+      "profile": "console",
+      "fixtures": [
+        "hello",
+        "integers"
+      ],
+      "optimization": [
+        0,
+        1
+      ]
+    },
+    {
+      "target": "z80bench",
+      "language": "pascal",
+      "profile": "console",
+      "fixtures": [
+        "pascal-hello",
+        "pascal-integers"
+      ],
+      "optimization": [
+        0,
+        1
+      ]
+    },
+    {
+      "target": "z80bench",
+      "language": "modula2",
+      "profile": "console",
+      "fixtures": [
+        "modula2-hello",
+        "modula2-integers"
+      ],
+      "optimization": [
+        0,
+        1
+      ]
+    },
+    {
+      "target": "z80bench",
+      "language": "basic",
+      "profile": "console",
+      "fixtures": [
+        "basic-hello",
+        "basic-integers"
+      ],
+      "optimization": [
+        0,
+        1
+      ]
+    },
+    {
+      "target": "z80bench",
+      "language": "fortran",
+      "profile": "integer",
+      "fixtures": [
+        "fortran-integer-core",
+        "fortran-integer-arrays"
+      ],
+      "optimization": [
+        0,
+        1
+      ]
+    },
+    {
+      "target": "z80bench",
+      "language": "occam",
+      "profile": "console",
+      "fixtures": [
+        "occam-hello",
+        "occam-channels"
+      ],
+      "optimization": [
+        0,
+        1
+      ]
+    }
+  ],
+  "sourceInputs": {
+    "scripts/brickwright_provenance.py": {
+      "gitBlob": "4d73a121c0401d0194e6e50362e56e587ca0df4e",
+      "bytes": 3417,
+      "sha256": "7cc1687e03ea5e292e83567c32611a3f53b950b8fd99019a83b6c9293baa3d3f"
+    },
+    "scripts/build-wasm.py": {
+      "gitBlob": "c53bac393c32230116b152fb72b0e7d442193419",
+      "bytes": 34336,
+      "sha256": "8f73b7573bece9eeac7a4a6d56585fcc0c5c56409d55defb0e62ab3bf0d55638"
+    },
+    "scripts/test-wasm-targets.py": {
+      "gitBlob": "8d2c25d33b6d15bb53037dae13aa13991c14ef6f",
+      "bytes": 37392,
+      "sha256": "c2f51facde110d272504400764a4ba8beaf466972a1a1a3dc5dbca4b959fe63a"
+    },
+    "scripts/test-wasm.py": {
+      "gitBlob": "b03790606b5fdaad0fc4481eed030debd622cba6",
+      "bytes": 26290,
+      "sha256": "7032a3561259efd5ab0227834363291eab40207c98003d3439e29c90cea12102"
+    },
+    "tests/a68-bootstrap/hello.8": {
+      "gitBlob": "5a298e0323af2b310321ef15202911a438f13fba",
+      "bytes": 59,
+      "sha256": "64853559583784bafd6fd2ea58d8bd5f35d8c13956657299f5a51baf68d90dc4"
+    },
+    "tests/a68-bootstrap/runtime.8": {
+      "gitBlob": "b2ceeeadc6510d95caf8fdd8acf7f200fd710fcd",
+      "bytes": 1292,
+      "sha256": "f69be1fef98269c50baafc9a4a84bb8278700a67e9b82d5c33230b47bd915526"
+    },
+    "tests/fortran/integer-arrays.f": {
+      "gitBlob": "196d671481662e5e3c26ae9ba155c02484e999d0",
+      "bytes": 323,
+      "sha256": "51ff857d4c46eeff69afe00dd582eb437dac68a7646928091ea84695d20820bb"
+    },
+    "tests/fortran/integer-core.f": {
+      "gitBlob": "62d608a4670eeeffa3849a6b92509173a133910e",
+      "bytes": 468,
+      "sha256": "f2a273d150776f264e63677b5311590c5eda2070b469e68e562b7a80281ddf0a"
+    },
+    "tests/occam-i51/arrays.ocm": {
+      "gitBlob": "da87457d906d5ba0b154568197a38737adaa81e3",
+      "bytes": 350,
+      "sha256": "e8b6b466782fc22dd88a566cf2ebeeff4b0cbded46d6db262006154a22c7eb9a"
+    },
+    "tests/occam-i51/integers.ocm": {
+      "gitBlob": "0ea83935a7ce9e5c93c070aa3eebfdb0af0dfab8",
+      "bytes": 453,
+      "sha256": "44f2fc87249d5d3e0dcbab1a2a915328bda35966813086bf84590504aaaae316"
+    },
+    "tests/occam/channels.ocm": {
+      "gitBlob": "3577b8000d17e72b2643ac843a2f63a13bc2a00c",
+      "bytes": 995,
+      "sha256": "7ee8746c0650380d1e05b06776224e95ef0d614968b7f569778f902c9918117a"
+    },
+    "tests/occam/hello.ocm": {
+      "gitBlob": "46103e3b88e4e56eae3d96f6ae3b2ecddecd0293",
+      "bytes": 29,
+      "sha256": "df971afbad5dbe74116512ca201406a038dca3a1d2d27ee41b71eddac0a07be7"
+    },
+    "tests/smallboard-runtime/basic-arithmetic.bas": {
+      "gitBlob": "5ec850dccc7f873582f274b87e2e6b83a593caeb",
+      "bytes": 86,
+      "sha256": "3af5282d87ba382a8dbe2a58088eadb301c273ea6ea5949fce595bbc760f0e3a"
+    },
+    "tests/smallboard-runtime/basic-branches.bas": {
+      "gitBlob": "d7e847837828e696a2aea76f57adb1de2c61b7ab",
+      "bytes": 115,
+      "sha256": "5f7dd63d917eb273e05ec9e9c6d099086d558d4d846bb076065384cf7f4005de"
+    },
+    "tests/smallboard-runtime/c-arithmetic.c": {
+      "gitBlob": "ff9d6e0a6b3107b12dc2d4f19d65a3fc962e45f9",
+      "bytes": 348,
+      "sha256": "a4f5eb13246abbac185f9f35a7e8ce3451d74f54d90ec14768c8d44e7cf5374d"
+    },
+    "tests/smallboard-runtime/c-arrays.c": {
+      "gitBlob": "99ba712dfb887abea08a4a5194f2cfb2430e4c5a",
+      "bytes": 222,
+      "sha256": "8d337333cf4532d1a5acbe40da347e88de31db5139a2a619dd8b110f4cdd3aac"
+    },
+    "tests/smallboard-runtime/modula2-arithmetic.mod": {
+      "gitBlob": "9f7a43976edb648db6cd6ff8f375d370e95cdccd",
+      "bytes": 344,
+      "sha256": "47b54e3f881c14b82f912a6ab8849a71e4f021d1e94a4db59b080f4f17db5f0e"
+    },
+    "tests/smallboard-runtime/modula2-arrays.mod": {
+      "gitBlob": "cf35ed15ede4a41fb9f461a15eed8a6f85b19b85",
+      "bytes": 197,
+      "sha256": "ad1d194b1421f16fbe9007e4a51e5a1e5f4330df0922b1e1dbbcc947df8fff69"
+    },
+    "tests/smallboard-runtime/pascal-arithmetic.p": {
+      "gitBlob": "4a0051e8695428f9c20b33828520072a086fb3a2",
+      "bytes": 366,
+      "sha256": "fa56fa121c6e9fc97a0a9fae4b1f31dbfd9c5526c01a1cd40b058e50b55d3135"
+    },
+    "tests/smallboard-runtime/pascal-arrays.p": {
+      "gitBlob": "c22b98e65ccce94b1c68004c31f959187f6edc0c",
+      "bytes": 205,
+      "sha256": "89ffce8feaca64cd16d9b43b6af31d457e3abd94e9b0c82cb06fddd717fe8415"
+    },
+    "tests/wasm/basic/hello.bas": {
+      "gitBlob": "4f1140b1d09f90b989a8ce530c6d822dae6919b3",
+      "bytes": 37,
+      "sha256": "9e07cab5d2c70273630dd3d86aede8833faa5f915b34fe6a69ca08f31b3b58cc"
+    },
+    "tests/wasm/basic/integers.bas": {
+      "gitBlob": "d2fe93ec2784b093316ea9da2b75dd8f06c7aa58",
+      "bytes": 348,
+      "sha256": "a4d5495068a34aef33ba1c1e91b12615aee816c51cb3ae7d79b36c64fee16d98"
+    },
+    "tests/wasm/basic/strings.bas": {
+      "gitBlob": "cf280f61b8411fb5bd89d838d95cdbac89c14ff3",
+      "bytes": 168,
+      "sha256": "146a9a9e4f9b2b411c3dac8d17849fbf89ad76a7f0b542b798fa00c4dfbfa42d"
+    },
+    "tests/wasm/basic/syntax.bas": {
+      "gitBlob": "cca40f413e1985d473cb8a60bfe21d58eefec798",
+      "bytes": 380,
+      "sha256": "26617bb0d55dcc40ba1d4e66f1ed696dce87908472f78f6b4eb6c4531791edd2"
+    },
+    "tests/wasm/fortran/hello.f": {
+      "gitBlob": "b3c5a45c424033e539022a637a0f17cc7303ee1a",
+      "bytes": 72,
+      "sha256": "c08fecf5dfd0d8b62464426db23690b1d34ec79ce1eda397d9add3de15d0a5e9"
+    },
+    "tests/wasm/fortran/integers.f": {
+      "gitBlob": "4076537f30a7b9c678d0ecbd9511873bb054737c",
+      "bytes": 281,
+      "sha256": "d5a293dbd64781bd7f15e60006819c8ab5fe0953ff31a40856e063d28fbc50ed"
+    },
+    "tests/wasm/fortran/square.f": {
+      "gitBlob": "b2c4bbcedeb4cf072b8e215a377c6ba345766535",
+      "bytes": 89,
+      "sha256": "9ac99d5e914c67572955550fef7abba34984c190902b157970ec80ac13927a13"
+    },
+    "tests/wasm/fortran/values.inc": {
+      "gitBlob": "afb6f650f0e9a485e328319338c75f7b7ffc3885",
+      "bytes": 27,
+      "sha256": "88875bdb670692f8e4e3f4a6a0552d6327c97c511eaee2c9dd8ae69608321c73"
+    },
+    "tests/wasm/hello.c": {
+      "gitBlob": "651c2d3786bb93861068d7d76c7a5742914cbb41",
+      "bytes": 81,
+      "sha256": "bb11109424fef6bd970b3e0561be71ecdf1e2eae32b22b20c3b908ec0dc13efa"
+    },
+    "tests/wasm/integers.c": {
+      "gitBlob": "5b8ffc47ef9fcccfc8218fe7f846b10b7417d6c5",
+      "bytes": 546,
+      "sha256": "bcdf148d70c87a44b1bab64137a2d3c93bbcdf89650aff0f4379c0f26a2986b8"
+    },
+    "tests/wasm/modula2/hello.mod": {
+      "gitBlob": "556c4a6318bfd094261758f74e4d24cb4d8ee763",
+      "bytes": 119,
+      "sha256": "b77deb4d6dd3afea10ffb23834a909a64207c5632ac9d25b8f4eab6c301e2691"
+    },
+    "tests/wasm/modula2/integers.mod": {
+      "gitBlob": "8f84552c3249f004570bab819a008ff016a971f6",
+      "bytes": 612,
+      "sha256": "12e074cb6001fdf88838f17bbd29c9559b734ef75605229073d7afacf99a5211"
+    },
+    "tests/wasm/modula2/multiple/Values.def": {
+      "gitBlob": "57de4b67b913a6e9f799e3a5af0e52be231e5156",
+      "bytes": 87,
+      "sha256": "c2abde9af63911e6a57b75baf4b305582b711ecc1d4201d533d0baf87b186a8a"
+    },
+    "tests/wasm/modula2/multiple/Values.mod": {
+      "gitBlob": "ccc319134f66f4d8a8d2996a828348e5f8beac0e",
+      "bytes": 138,
+      "sha256": "155688520a50a089b8870b54289504befbf6ca4e2947bd7b97bc5b5c92bcc84e"
+    },
+    "tests/wasm/modula2/multiple/main.mod": {
+      "gitBlob": "de4154dc208e0ff174685e054c7055ebc6a408d9",
+      "bytes": 189,
+      "sha256": "eb4e9ba3bfa468c861eb75a0d7a90b47b1dd293637c2c05ce25032595edbac0c"
+    },
+    "tests/wasm/multiple/include/value.h": {
+      "gitBlob": "7767d048c23baab4b4f944a3c9fbf07a006d6f48",
+      "bytes": 116,
+      "sha256": "5450353ca169f5ea90d0063de17e98aa08ea9dc0252e119cdffd2eecb2673ee9"
+    },
+    "tests/wasm/multiple/lib/value.c": {
+      "gitBlob": "0d66cefd5656e2b78dc736c48502c61b575f0219",
+      "bytes": 95,
+      "sha256": "20aa0fc6648a3f9a0487eac36ea05efe0993e93b7210b727c096ee7eb74be21b"
+    },
+    "tests/wasm/multiple/main.c": {
+      "gitBlob": "91775bee45392ecb0974bf6b29a0d251bed0e0b2",
+      "bytes": 163,
+      "sha256": "f508cd602cf9119f9db7d9cadf1a72f1a094553132b2d619a88d5713f05dfbee"
+    },
+    "tests/wasm/pascal/hello.p": {
+      "gitBlob": "27b74694e90c45415c2c2fa06d20e7c3920a3414",
+      "bytes": 67,
+      "sha256": "2f17aac4ec9b6accc50b45d8ef624fca34f715327da62647180df5c188c87b8e"
+    },
+    "tests/wasm/pascal/integers.p": {
+      "gitBlob": "64fb3d3bb1b31cc5d1ea91e49ec06f88654d37d8",
+      "bytes": 515,
+      "sha256": "6ed983f2532734f9c45cb652e91cbbd02d80abf7ade5a15c9508c527a2c70f96"
+    },
+    "tests/wasm/pascal/sets.pas": {
+      "gitBlob": "325a4530a116d57ad707bc333dcdf56cf596d8cd",
+      "bytes": 357,
+      "sha256": "fb9e7fb07439e879f7bb0be8c16e01f09e3c74f48db7506bba67d2f4307d29de"
+    },
+    "tests/wasm/source-path/nested/identity.h": {
+      "gitBlob": "64bd632d14135e0cd326c1aa57c551920665ea6a",
+      "bytes": 50,
+      "sha256": "57673abcf3746c31155f7bc3e3d394fec2d963b146af09f2ce085ab0a1fe89cb"
+    },
+    "tests/wasm/source-path/nested/main.c": {
+      "gitBlob": "1682c4aa39d3a6c9f1debdb104db1fef7d446c80",
+      "bytes": 143,
+      "sha256": "630ecfae7f103bc587f05a4683a5deaba54f7ee6c4550d543e6314b0f86ae270"
+    },
+    "wasm/targets.json": {
+      "gitBlob": "224c6d40f99c680296154575ebaece88655f1ad3",
+      "bytes": 18330,
+      "sha256": "d5b8713c06910dd9d5dba756cb85a7399aed9af8eaf0fcc766d9183408b40406"
+    }
+  },
+  "maintainedPlatformInputs": {
+    "plat/cpm/build.py": {
+      "gitBlob": "f024ae79a9e84ec5b9ee1fdb1f4b417b674911c4",
+      "bytes": 1061,
+      "sha256": "dddab496369743d4479f16cc1b540747ce3e11e79ce04dbb59f82f2de71852ba"
+    },
+    "plat/em22/build.py": {
+      "gitBlob": "da0e30a7095be85f7ededdbb071c6736a88aab96",
+      "bytes": 646,
+      "sha256": "12eb86c6ccd7bacc22ffab22861b772d531b965eaeda2789335fa767df518641"
+    },
+    "plat/em24/build.py": {
+      "gitBlob": "9804d2acf0fec18d94648a037243b46822950512",
+      "bytes": 693,
+      "sha256": "add392e5b67ec64d6ce6a3c6cc2362e1dd5f1ab8fbe3c67a0b08aa9552d596a4"
+    },
+    "plat/em44/build.py": {
+      "gitBlob": "c1b0f4d3afbf9a474767eee8f97a546b569e81b0",
+      "bytes": 693,
+      "sha256": "5626f3372c0a29a2562ea770c072403084c0f2112df1b066cdcf22b6aa73a001"
+    },
+    "plat/emvm/build.py": {
+      "gitBlob": "3e75c330c3c1d2192116f5c30845625f93763f24",
+      "bytes": 646,
+      "sha256": "c4f0a76b530f83a6f3e40d06a279f84ddd2e07572c0bce1017dfca60a7f18bf4"
+    },
+    "plat/linux386/build.py": {
+      "gitBlob": "23e9fa74626a05ffcc5f47ec790c1a64f25574de",
+      "bytes": 894,
+      "sha256": "067f85f7c03098364f9eda0742ac1ac2ee5bcb7f60288306ad84ca96fdc7ec53"
+    },
+    "plat/linux68k/build.py": {
+      "gitBlob": "8fee997657537416225d5075283f60dcebcd14e7",
+      "bytes": 1148,
+      "sha256": "ce548173ab427bffb81c9d53683e9615191a399f0b2d52a0805d85057837cd92"
+    },
+    "plat/linuxmips/build.py": {
+      "gitBlob": "6b66658b2545c183b631e0b323f6b111279971cd",
+      "bytes": 1043,
+      "sha256": "13a8ebb5028f8380413d48ccd2d722536659426c864d13f0727ae5a792e988ca"
+    },
+    "plat/linuxppc/build.py": {
+      "gitBlob": "09bc47d96996d2053ffb8999c9f1f082c001fae9",
+      "bytes": 1019,
+      "sha256": "62e0fd8dffcb1ea1dbedf3941f4cb9eabf86a56f62a98e9ecba8d09332724953"
+    },
+    "plat/mcs51/build.py": {
+      "gitBlob": "0d157945971737c90c7f20bfe320ba0e6fdf94b9",
+      "bytes": 741,
+      "sha256": "da24effe0ed3cacf148d4e4bb01e1024a7080248f1908dd9497a7d7c09b4c8db"
+    },
+    "plat/minix68k/build.py": {
+      "gitBlob": "6fecef2a7dc443453c3203ad3cbeb5a09b3758a5",
+      "bytes": 1003,
+      "sha256": "7fa40dff9934fda3ed710efa32cd6ec681ba644f4431d9515cd0076c2e7631db"
+    },
+    "plat/msdos386/build.py": {
+      "gitBlob": "893a88e026b1e43ac73b3f6c32bdf1bcf5444c39",
+      "bytes": 1336,
+      "sha256": "47fc7c923650d492ee762c4b75cee0e11522f356913cf71503b9233aa71a4ffc"
+    },
+    "plat/msdos86/build.py": {
+      "gitBlob": "83c888485f4e21a35dd5e0a8499a3b08a436b34e",
+      "bytes": 868,
+      "sha256": "f67095b15c7dd7117b462b320f55d8b89d9db5bed66583fa8d4cccb4752603c8"
+    },
+    "plat/osx386/build.py": {
+      "gitBlob": "ceb9e40989018be2229f8b39f55a352e8a22af68",
+      "bytes": 909,
+      "sha256": "49f6a18ea524a108411d7f350c24604b47070017a9fa7e8c698c56ad7a63b84c"
+    },
+    "plat/osxppc/build.py": {
+      "gitBlob": "25729aa075e9d3282b2795b853de2c04e1fbf25f",
+      "bytes": 1047,
+      "sha256": "f7f1fd6151f037e7aa142e33452617b27714d0e9622d9803c4aaeff2d3160045"
+    },
+    "plat/pc86/build.py": {
+      "gitBlob": "83b6eddfc961b1d58ccf58b1d5b2c07688b96885",
+      "bytes": 889,
+      "sha256": "a8a2a9d891942bc730b4b60203183e9efcccb82a6a92108a5d91d10930563c32"
+    },
+    "plat/pdpv7/build.py": {
+      "gitBlob": "f38bbedf2f3bcc2745230e37a709ed94494f16a1",
+      "bytes": 995,
+      "sha256": "3fc7f20c78966131d8acb59bda118ba3de5962816d29e7e2695387899fe89bcb"
+    },
+    "plat/rpi/build.py": {
+      "gitBlob": "7bbc420aea9751ad6a944b33b51a6c5e7a4774ac",
+      "bytes": 880,
+      "sha256": "7215bbc9ac28ba94fe6d960ba10abe5cf78f9762d8a2784d32bb2f07479d9d01"
+    },
+    "plat/stc12/build.py": {
+      "gitBlob": "847986bc9ffc89fdbdbcc4319f77fb8fa784ac59",
+      "bytes": 741,
+      "sha256": "66b0b8ac3c1b10821ad4d37fcb44fccc32699d15fbdebce25f1f0bc37135d775"
+    },
+    "plat/stc15/build.py": {
+      "gitBlob": "1ba2e459a2dd04a5cae54fc21c6402937fb33994",
+      "bytes": 741,
+      "sha256": "bfb3ed1386ba2cecd69462e660aa2d4bce2a31395ed155eed86138a50e4171f4"
+    },
+    "plat/stc15w/build.py": {
+      "gitBlob": "d49ea53e0b27d7cfa0fc043aa6dc78c75666bd33",
+      "bytes": 749,
+      "sha256": "f3d771658215f368c7501803fffd28ddba37510c3d839b4d377ec4c4a6dbb602"
+    },
+    "plat/stc89/build.py": {
+      "gitBlob": "17f21b38ec4718411bb33cecb7d0271a0e784ec2",
+      "bytes": 741,
+      "sha256": "29f148bc34a529e68a06b6dcf93ac3ef72f9f41713db516986d75afb09377c26"
+    },
+    "plat/z80bench/build.py": {
+      "gitBlob": "e47f744cf89ccdf927fd3e65924bb2b0eae1d2a7",
+      "bytes": 1187,
+      "sha256": "7828e84d52fbc4589636106472b10cb445f3dd7c29007896900703ab4b7535fb"
+    }
+  },
+  "artifact": {
+    "bytes": 195933754,
+    "sha256": "0cb7e708f8ca7561f87cde04750048ca71b638b5fc95bcf10d3e6051e1c8098f"
+  },
+  "reports": [
+    {
+      "path": "wasm/targets/chromium/qualification.json",
+      "cells": 592,
+      "sourceDerivedFixtureCount": 26,
+      "groups": {
+        "native": {
+          "cells": 592,
+          "compiled": 592,
+          "nativeByteMatches": 0,
+          "executionsPassed": 408,
+          "executionsFailed": 0,
+          "executionsNotRun": 184
+        },
+        "node": {
+          "cells": 592,
+          "compiled": 592,
+          "nativeByteMatches": 592,
+          "executionsPassed": 408,
+          "executionsFailed": 0,
+          "executionsNotRun": 184
+        },
+        "chromium": {
+          "cells": 592,
+          "compiled": 592,
+          "nativeByteMatches": 592,
+          "executionsPassed": 408,
+          "executionsFailed": 0,
+          "executionsNotRun": 184
+        }
+      }
+    },
+    {
+      "path": "wasm/targets/firefox/qualification.json",
+      "cells": 592,
+      "sourceDerivedFixtureCount": 26,
+      "groups": {
+        "native": {
+          "cells": 592,
+          "compiled": 592,
+          "nativeByteMatches": 0,
+          "executionsPassed": 408,
+          "executionsFailed": 0,
+          "executionsNotRun": 184
+        },
+        "firefox": {
+          "cells": 592,
+          "compiled": 592,
+          "nativeByteMatches": 592,
+          "executionsPassed": 408,
+          "executionsFailed": 0,
+          "executionsNotRun": 184
+        }
+      }
+    },
+    {
+      "path": "wasm/targets/webkit/qualification.json",
+      "cells": 592,
+      "sourceDerivedFixtureCount": 26,
+      "groups": {
+        "native": {
+          "cells": 592,
+          "compiled": 592,
+          "nativeByteMatches": 0,
+          "executionsPassed": 408,
+          "executionsFailed": 0,
+          "executionsNotRun": 184
+        },
+        "webkit": {
+          "cells": 592,
+          "compiled": 592,
+          "nativeByteMatches": 592,
+          "executionsPassed": 408,
+          "executionsFailed": 0,
+          "executionsNotRun": 184
+        }
+      }
+    },
+    {
+      "path": "wasm-mips-only/.obj/wasm/targets-node/qualification.json",
+      "cells": 28,
+      "sourceDerivedFixtureCount": 26,
+      "groups": {
+        "native": {
+          "cells": 28,
+          "compiled": 28,
+          "nativeByteMatches": 0,
+          "executionsPassed": 28,
+          "executionsFailed": 0,
+          "executionsNotRun": 0
+        },
+        "node": {
+          "cells": 28,
+          "compiled": 28,
+          "nativeByteMatches": 28,
+          "executionsPassed": 28,
+          "executionsFailed": 0,
+          "executionsNotRun": 0
+        }
+      }
+    }
+  ]
+}

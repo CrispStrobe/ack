@@ -1,4 +1,26 @@
-# Integrated main d2da1324: qualification still open
+# Integrated main d2da1324: resumed artifact qualification
+
+The interruption below is historical. The delayed main workflows subsequently
+completed, and this continuation independently audited the integrated broad
+WASM artifact and published Brickwright package:
+
+- [Broad WASM audit](wasm/README.md): the 69-step workflow passed; exact source,
+  package, retained executable comparisons and EM regeneration were verified.
+- [Candidate/main comparison](candidate-main-comparison/README.md): all 145
+  non-manifest assets, 551 payloads and 218 complete normalized archives match
+  across the separate candidate and integrated-main Linux builds.
+- [Completed public-package audit](brickwright-release/COMPLETED-AUDIT.md): the
+  separate release build has the same delivered bytes, and the public tag and
+  four API asset digests match its downloaded workflow artifact.
+
+Main has since advanced to `4c9ee7a2` through PR #122. Fresh native packages,
+macOS/Windows gates and the broad WASM result for that newer C frontend are
+tracked in [the current delivery record](../../../../WASM-DELIVERY-2026-12-02.md).
+The intermediate `d2da1324` Linux/Windows package audit preparations below
+remain historical; their completion is not inferred from newer-source results.
+`default` has not been advanced by these resumed artifact audits.
+
+## Historical interruption and prepared recovery
 
 PR #121 merged at `d2da1324bdf929dd35e86f4195ad20beeaf6c145` after all seven
 applicable candidate jobs passed. Its complete Git tree is
