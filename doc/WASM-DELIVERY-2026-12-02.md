@@ -63,6 +63,14 @@ and corrected target-specific contract are preserved. EM44's negative control
 requires exit 9. These twelve Node/native observations are separate from the
 four-host matrix and do not claim new browser or language-conformance coverage.
 
+The artifact audit also applies source-derived matrix membership and a
+[supplemental package check](audit/2026-12-02/runtime-archive-order/integrated-main-4c9ee7a2/wasm/completed-main/checker-controls/README.md).
+The latter requires unique inventories and actual full/MIPS byte equality.
+Its real predecessor control passes; a deliberately changed MIPS module and
+a duplicate payload-inventory row, both accepted by the older verifier after
+their wrapper hashes were repaired, are rejected. Those synthetic controls
+validate the checker and do not qualify the current compiler or add executions.
+
 The earlier integration `d2da1324` now has successful Linux, numerical,
 consumer, full WASM, native-package and Brickwright publication workflows.
 Its [full WASM run 46946428844](https://github.com/CrispStrobe/ack/actions/runs/46946428844)

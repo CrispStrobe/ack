@@ -1,0 +1,138 @@
+{
+  "schemaVersion": 1,
+  "status": "passed",
+  "purpose": "Checker controls only; no current-source qualification.",
+  "baseArtifact": {
+    "id": 15646048082,
+    "bytes": 195933754,
+    "sha256": "0cb7e708f8ca7561f87cde04750048ca71b638b5fc95bcf10d3e6051e1c8098f"
+  },
+  "baseSource": "d2da1324bdf929dd35e86f4195ad20beeaf6c145",
+  "baseWorkflowRun": 46946428844,
+  "helpers": {
+    "doc/audit/2026-12-02/runtime-archive-order/integrated-main-4c9ee7a2/wasm/completed-main/verify-supplemental-membership.py": {
+      "bytes": 8327,
+      "sha256": "2e9aff7a845f4b939cbaaed9d091cb19bc873f3e1ab79fc1668efa8f911ea57f"
+    },
+    "doc/audit/2026-12-02/runtime-archive-order/verify_artifact.py": {
+      "bytes": 19657,
+      "sha256": "bfdc0eb609cafcdace862f1cb87dc097b73f60985982c2b9fab2c9bdf0f7423e"
+    },
+    "doc/audit/2026-12-02/runtime-archive-order/integrated-main-4c9ee7a2/wasm/completed-main/check-supplement-controls.py": {
+      "bytes": 8782,
+      "sha256": "e7a4805007f04cc6feb450be3bdac09037f24df5c0a05aa87d1e79490e54aebf"
+    }
+  },
+  "controls": [
+    {
+      "name": "real-valid-predecessor",
+      "synthetic": false,
+      "expectedExitCode": 0,
+      "passed": true,
+      "artifact": {
+        "bytes": 195933754,
+        "sha256": "0cb7e708f8ca7561f87cde04750048ca71b638b5fc95bcf10d3e6051e1c8098f"
+      },
+      "actualExitCode": 0,
+      "checkerStatus": "passed",
+      "rejection": [],
+      "report": "real-valid-predecessor.json",
+      "reportIdentity": {
+        "bytes": 1699,
+        "sha256": "9ce5cf9c1882a187a19ec4819f106eb885c8b42115dfffac9e5417f8e62ecf26"
+      }
+    },
+    {
+      "name": "mips-module-mismatch",
+      "synthetic": true,
+      "expectedExitCode": 1,
+      "mutation": {
+        "path": "wasm-mips-only/.obj/wasm/package/stage-cem.wasm",
+        "before": {
+          "bytes": 137763,
+          "sha256": "c7d19e9e6aded72f92859146b61e6b098d68d5daa3055c422e7ab2829fa75f0d"
+        },
+        "after": {
+          "bytes": 137763,
+          "sha256": "3134d45c16c07e7ea26ac46304f60124f6b84e98704e058424aa7c278cef04ac"
+        },
+        "change": "Toggle the final byte of only the isolated MIPS compiler module."
+      },
+      "oldVerifier": {
+        "exitCode": 0,
+        "status": "passed",
+        "comparison": {
+          "commonPayloads": 103,
+          "commonArchives": 10,
+          "differentPayloads": [],
+          "commonWasmModules": 17,
+          "differentWasmModules": [
+            "stage-cem.wasm"
+          ],
+          "scope": "Independent full and isolated MIPS builds within one Linux CI job; not cross-host/full-package reproducibility"
+        },
+        "summary": "mips-module-mismatch-old-verifier-summary.json",
+        "bytes": 6005,
+        "sha256": "3bd56ddc48f168dcbfa031e7de5fa5304c4afbc392290be0c1b3ce8fea943a6a"
+      },
+      "passed": true,
+      "artifact": {
+        "bytes": 193817948,
+        "sha256": "56d2a95bf8ae8a5ba44b5f7c2fdd56972a0eac6e1404791904610f9447d61bbe"
+      },
+      "actualExitCode": 1,
+      "checkerStatus": "failed",
+      "rejection": [
+        "full/MIPS byte equality: wasm"
+      ],
+      "report": "mips-module-mismatch.json",
+      "reportIdentity": {
+        "bytes": 1221,
+        "sha256": "e27437e4d8d49cfb1f73a78335163c6f1e7e99db2408f6de9d1c2e5dced6c706"
+      }
+    },
+    {
+      "name": "duplicate-payload-inventory",
+      "synthetic": true,
+      "expectedExitCode": 1,
+      "mutation": {
+        "path": "/ack/lib/ack/em_a68s44.out",
+        "change": "Append one exact duplicate filesystemInventory row to only the MIPS manifest."
+      },
+      "oldVerifier": {
+        "exitCode": 0,
+        "status": "passed",
+        "comparison": {
+          "commonPayloads": 103,
+          "commonArchives": 10,
+          "differentPayloads": [],
+          "commonWasmModules": 17,
+          "differentWasmModules": [],
+          "scope": "Independent full and isolated MIPS builds within one Linux CI job; not cross-host/full-package reproducibility"
+        },
+        "summary": "duplicate-payload-inventory-old-verifier-summary.json",
+        "bytes": 5977,
+        "sha256": "8977ee66d4088f8cdb0071f76ce0f625e6a389677d08e3506cfab80b4f7f0399"
+      },
+      "passed": true,
+      "artifact": {
+        "bytes": 193817965,
+        "sha256": "22d498dd24e5db0f2823b9820fbe9c144c1a14811a49d62c4252b0a441620754"
+      },
+      "actualExitCode": 1,
+      "checkerStatus": "failed",
+      "rejection": [
+        "mips filesystem inventory: duplicate inventory path"
+      ],
+      "report": "duplicate-payload-inventory.json",
+      "reportIdentity": {
+        "bytes": 983,
+        "sha256": "b23c5d5ca0d3f726968b79f22ac0326963923826759d95ee7ee6b6999170e1f0"
+      }
+    }
+  ],
+  "limits": [
+    "Two intentionally modified artifacts use locally repaired digests and placeholder run/artifact IDs 1, not API identities.",
+    "No new compiler, emulator or browser executions; no 4c9ee7a2 qualification."
+  ]
+}
