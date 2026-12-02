@@ -3,7 +3,10 @@
 [PR #121](https://github.com/CrispStrobe/ack/pull/121) makes runtime archive
 source discovery deterministic and repairs duplicate MINIX68K `execn`
 providers. This continuation preserves that work, incorporates the latest
-main changes and runs its new regressions before integration.
+main changes and records its pre-integration regressions and later delivery
+qualification. The current combined implementation `4c9ee7a2` has passed all
+applicable qualification gates; PR #123 evidence integration and guarded
+`main`/`default` alignment remain pending.
 
 ## Reconciled source
 
@@ -15,6 +18,7 @@ main changes and runs its new regressions before integration.
 | Completed predecessor workflow | [WASM run 46922891549](https://github.com/CrispStrobe/ack/actions/runs/46922891549), bound to `7dffb798` |
 | Delivered default | `4ce1a9b19285771b14a86b104b3f97285de3052d`, unchanged by this continuation |
 | #121 candidate/integration qualification | All seven applicable candidate jobs, independent artifact audits and fresh local smoke passed; integrated at `d2da1324` with the identical complete tree. The later #122 merge creates the current boundary tracked in the [delivery record](WASM-DELIVERY-2026-12-02.md). |
+| Current #122 combined implementation | `4c9ee7a2d19df66f12568a034bdc3f3c14e91806`: all applicable qualification gates and independent artifact audits pass, including the complete Intel macOS retry. PR #123 integration and guarded default alignment remain pending. |
 
 The main-side changes and #121's changes have disjoint paths. Main nevertheless
 includes substantive compiler changes, notably #119's C frontend and optimizer
@@ -156,12 +160,12 @@ review at 17:55:05 UTC to invoke its existing native-job trigger. Its source
 remained `4824d11e`, and its final state is ready. This is a second request,
 not an observed macOS/Windows pass.
 
-GitHub's [active Actions/Webhooks incident](https://www.githubstatus.com/incidents/121bhnw0ptrb)
-reports delayed or missing workflow starts and degraded pull-request processing.
+GitHub's [Actions/Webhooks incident](https://www.githubstatus.com/incidents/121bhnw0ptrb)
+reported delayed or missing workflow starts and degraded pull-request processing.
 The [source and observation record](audit/2026-12-02/runtime-archive-order/candidate-4824d11e/github-incident.json)
 keeps that service status separate from this repository's actual job states.
-The current compiler remains unchanged while its running gates finish; an
-absent current-source host result is not replaced by a predecessor pass.
+At that checkpoint the compiler remained unchanged while its gates ran; an
+absent current-source host result was not replaced by a predecessor pass.
 
 The new [package comparator](audit/2026-12-02/runtime-archive-order/compare-packages.py)
 will compare the independently audited candidate and eventual integration
@@ -218,7 +222,8 @@ record all seven applicable jobs successful before integration.
 PR #121 merged at `d2da1324bdf929dd35e86f4195ad20beeaf6c145`, preserving
 both verified parents and the exact complete candidate tree. The
 [integration receipt](audit/2026-12-02/runtime-archive-order/integrated-main-d2da1324/initial-integration.json)
-keeps final main qualification and guarded default alignment open.
+recorded final main qualification and guarded default alignment as open at
+that checkpoint.
 
 ## Resumed integration audit and real build repeatability
 
@@ -244,9 +249,26 @@ these Linux builds, not cross-host or whole-bootstrap reproducibility.
 PR #122 has subsequently merged as `4c9ee7a2`, changing the shared C
 frontend's local-initializer copy. Documentation PR #123 includes that history
 without modifying its implementation. The newer source's native, hosted,
-package and publication gates remain separately tracked in the
-[delivery record](WASM-DELIVERY-2026-12-02.md). No earlier pass is reassigned
-to the changed frontend.
+package and publication gates have now passed, as separately tracked in the
+[delivery record](WASM-DELIVERY-2026-12-02.md). The complete Intel macOS retry
+`46987421479`, job `143844855144`, passed all 14 steps at exact compiler source
+`4c9ee7a2`. Its [independent audit](audit/2026-12-02/runtime-archive-order/integrated-main-4c9ee7a2/native-hosts/intel-retry/audit/retry-audit.json)
+verifies all five artifacts and the 17 original command traces. The
+[source-inventory reconciliation](audit/2026-12-02/runtime-archive-order/integrated-main-4c9ee7a2/native-hosts/intel-retry/audit/source-inventory-reconciliation.json)
+independently checks all 9,140 regular files and eight symlink paths/targets,
+retaining macOS's observed `0755` link modes separately from the canonical
+`0777` Git inventory. The original failed audit is preserved.
+
+Intel macOS alone is qualified: two arm64 attempts never acquired a runner,
+and the first Intel job's 30-minute timeout remains recorded. The separate
+Windows compiler job passed; its earlier multi-host aggregate remains
+failed after the arm64 failures. Each full WASM matrix host still records
+408 checked executions and 184 unexecuted cells; the
+[DOS86 matrix plan](WASM-DOS-MATRIX-PLAN.md) is unimplemented. PR #123 evidence
+integration and guarded `main`/`default` alignment remain pending, with
+`default` still at `4ce1a9b1`. The published package retains its exact
+`4c9ee7a2` source identity, and no earlier pass is reassigned to the changed
+frontend.
 
 ## Audited predecessor and local replay
 

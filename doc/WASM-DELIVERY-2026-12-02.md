@@ -1,14 +1,16 @@
 # WASM delivery qualification — 2 December 2026
 
-**Current main is `4c9ee7a2`, after #121 and #122. Full WASM/browser qualification
-has passed at that exact source and separately at reconciled PR source
-`2f2f75c6`; both audited packages match the published release's delivered
-content.** Linux, Windows, numerical and consumer checks are complete. macOS
-host qualification remains open after the first isolated Intel replay reached
-its 30-minute job limit. The bounded Intel replay is running in
-[46987421479](https://github.com/CrispStrobe/ack/actions/runs/46987421479). `default` stays at
-`4ce1a9b1` until the remaining gates and guarded alignment finish. Earlier
-qualification and failure records retain their original identities.
+**All applicable qualification gates for current implementation `4c9ee7a2`,
+after #121 and #122, have passed.** Full WASM/browser qualification passed at
+that exact source and separately at reconciled PR source `2f2f75c6`; both
+audited packages match the published `4c9ee7a2` release's delivered content.
+Linux, the Windows compiler job, numerical and consumer checks are complete.
+The exact-source Intel macOS retry
+[46987421479](https://github.com/CrispStrobe/ack/actions/runs/46987421479) passed
+all 14 steps and its independent artifact audit. Documentation PR #123
+integration and guarded `main`/`default` alignment remain pending; `default`
+stays at `4ce1a9b1`. Earlier qualification and failure records retain their
+original identities. Intel success does not qualify arm64 macOS.
 
 ## Resumed combined-source qualification
 
@@ -33,19 +35,63 @@ Its immutable run head is `2f2f75c6`; the observed Windows merge checkout
 leaves equal current main. The source receipts are retained separately in the
 [native-host audit](audit/2026-12-02/runtime-archive-order/integrated-main-4c9ee7a2/native-hosts/README.md).
 The early source receipt alone does not establish a completed native job.
-Windows has since completed as recorded below. Both macOS attempts were
-cancelled before receiving a runner or running any steps. The second attempt's
-public annotations report a hosted-runner acquisition failure and an arm64
-capacity warning. The first isolated Intel replay in
+The Windows job has since completed as recorded below; the
+[final API snapshot](audit/2026-12-02/runtime-archive-order/integrated-main-4c9ee7a2/delivery-review/windows-final-aggregate.json)
+records its multi-host aggregate as `completed` with conclusion `failure`
+after the arm64 failures. Both arm64 macOS
+attempts were cancelled before receiving a runner or running any steps. The
+second attempt's [public annotations](audit/2026-12-02/runtime-archive-order/integrated-main-4c9ee7a2/native-hosts/macos-attempt-2-browser-annotations.json)
+report a hosted-runner acquisition failure and an arm64 capacity warning.
+The first isolated Intel replay in
 [run 46979284131](https://github.com/CrispStrobe/ack/actions/runs/46979284131)
-was cancelled after reaching its 30-minute job limit. Its actual host is
+was cancelled after reaching its 30-minute job limit, confirmed by its
+[public annotations](audit/2026-12-02/runtime-archive-order/integrated-main-4c9ee7a2/native-hosts/intel-fallback/browser-timeout-annotations.json).
+Its actual host is
 macOS 15.7.9 on x86-64, and its clean checkout is exact source `4c9ee7a2`.
 The MIPS and source/host artifacts are retained, but no optimizer or EM
 metadata artifact was produced. The [bounded retry](audit/2026-12-02/runtime-archive-order/integrated-main-4c9ee7a2/native-hosts/intel-retry/README.md)
 retains all 17 exact commands, adds a command-log artifact, and uses a 60-minute
-job limit with a 55-minute make-step limit. Workflow head `cfef448b` started
-run `46987421479`, job `143844855144`, on an Intel runner. A complete passing
-job and independent audits of its actual artifacts remain required.
+job limit with a 55-minute make-step limit. Workflow head `cfef448b` produced
+run `46987421479`, job `143844855144`, which passed all 14 steps on Intel
+macOS 15.7.9, build 24G830, x86-64. Its
+[independent audit](audit/2026-12-02/runtime-archive-order/integrated-main-4c9ee7a2/native-hosts/intel-retry/audit/retry-audit.json)
+verifies the complete successful job, all five artifact identities, the exact
+original script, all 17 ordered command traces and the retained host, MIPS
+and regression evidence. The compiled checkout remains exact `4c9ee7a2`;
+the isolated workflow overlay is not part of the compiler or PR #123.
+
+The first retained-regression audit failure is
+[preserved](audit/2026-12-02/runtime-archive-order/integrated-main-4c9ee7a2/native-hosts/intel-retry/first-audit-failure/README.md).
+The [full source-inventory reconciliation](audit/2026-12-02/runtime-archive-order/integrated-main-4c9ee7a2/native-hosts/intel-retry/audit/source-inventory-reconciliation.json)
+independently checks all 9,148 paths against pinned Git: all 9,140 regular
+files match in type, permissions, size and content, and all eight symlink
+paths and targets match. macOS recorded those link permissions as `0755`,
+while the existing Git verifier constructs canonical `0777`. The retry
+adapter authenticates the complete EM artifact before reading the inventories,
+requires both retained C and Algol inventories to agree, and permits only
+those eight mode fields to normalize. Their raw digest
+`cdc24eee709aaef755a00266ed7e1f054de11539e055a249725c7a6466775777`
+remains distinct from the reconstructed Git digest
+`1bc60c269ef3cad9f8eb7508af450d0ed7270e028ddb377a0da440235b6f180c`.
+The raw inventory bytes and earlier verifiers remain unchanged. All
+[25 checker controls](audit/2026-12-02/runtime-archive-order/integrated-main-4c9ee7a2/native-hosts/intel-retry/checker-controls.json)
+pass, including rejection of changed regular bytes or modes, link targets,
+entry membership/order and unexpected link metadata even after the raw digest
+is repaired. These controls validate the auditor; they add no target executions.
+
+The latest branch reconciliation also found
+[`checkpoint/intel-retry-alternative-20261202-2245` at `af524bf1`](https://github.com/CrispStrobe/ack/blob/af524bf101f9ffc57b6fb2a8c88f523ca38eb604/doc/audit/2026-12-02/runtime-archive-order/integrated-main-4c9ee7a2/native-hosts/intel-retry-unpublished-alternative/README.md).
+Its 14 documentation/evidence additions preserve an unexecuted alternative
+with bounded 16 MiB log retention. It recognizes the already-published
+`cfef448b` retry and requests no duplicate run. This archival branch is kept
+separately; its prepared workflow is neither merged nor replayed as passing
+host evidence.
+
+The [closing branch inventory](audit/2026-12-02/runtime-archive-order/integrated-main-4c9ee7a2/delivery-review/remote-branches.json)
+checks all 126 remote heads and the sole open PR, #123. The
+[implementation comparison](audit/2026-12-02/runtime-archive-order/integrated-main-4c9ee7a2/delivery-review/implementation-identity.json)
+verifies that all 7,995 non-documentation Git entries still equal the qualified
+source. The isolated retry workflow is not an ancestor of the delivery branch.
 
 ### Completed and remaining combined-source gates
 
@@ -58,8 +104,16 @@ job and independent audits of its actual artifacts remain required.
 | Focused #122 initializer regression | The [retained replay](audit/2026-12-02/runtime-archive-order/integrated-main-4c9ee7a2/wasm/initializer-replay-summary.json) compares six native/WASM binaries and checks twelve executions across CP/M's two-byte and EM44's four-byte models. Positive `-O0`/`-O1` cases and deliberate failures pass their explicit contracts. |
 | Full WASM/browser qualification of the identical implementation | Run `46962273125` passed all 69 steps at `2f2f75c6`. The [independent audit](audit/2026-12-02/runtime-archive-order/integrated-main-4c9ee7a2/implementation-equivalent-2f2f75c6/README.md) reconstructs all 9,235 source leaves and verifies the actual packages, complete 148-pair/four-host matrix, strict membership and 2,460-member/34-archive EM regeneration. Each full host retains 184 explicitly unexecuted cells. |
 | Full original-main WASM/browser gate | Run `46960853697`, job `143748137870`, passed all 69 actual steps at exact source `4c9ee7a2`. Its [independent artifact audit](audit/2026-12-02/runtime-archive-order/integrated-main-4c9ee7a2/wasm/completed-main/README.md) verifies all 9,148 source leaves, complete package and matrix membership, retained executable bytes and EM regeneration. All 145 non-manifest files, 551 payloads and 218 normalized archives match the separately audited published release. |
-| Windows compiler host | Job `143753388064` in run `46962288066` passed all eleven steps. Its [source-bound summary](audit/2026-12-02/runtime-archive-order/integrated-main-4c9ee7a2/native-hosts/windows-job-summary.json) and separately downloaded installer audit corroborate checkout `068b39fd`, whose implementation is identical to main. The installer remains labelled with its actual checkout, and no installer execution is claimed. |
-| macOS compiler host | Both arm64 attempts ended without a runner or test step; attempt 2's [annotations](audit/2026-12-02/runtime-archive-order/integrated-main-4c9ee7a2/native-hosts/macos-attempt-2-browser-annotations.json) report hosted-runner acquisition failure and an arm64 capacity warning. Intel job `143815472278` reached its 30-minute job limit, as confirmed by its [public annotations](audit/2026-12-02/runtime-archive-order/integrated-main-4c9ee7a2/native-hosts/intel-fallback/browser-timeout-annotations.json). Its source/host receipt and MIPS controls pass, but the cancelled make block and absent regression artifacts leave the whole-job gate open. |
+| Windows compiler host | Job `143753388064` in run `46962288066` passed all eleven steps; the aggregate run remains cancelled after the arm64 failures. Its [source-bound summary](audit/2026-12-02/runtime-archive-order/integrated-main-4c9ee7a2/native-hosts/windows-job-summary.json) and separately downloaded installer audit corroborate checkout `068b39fd`, whose implementation is identical to main. The installer remains labelled with its actual checkout, and no installer execution is claimed. |
+| Intel macOS compiler host | Retry run `46987421479`, job `143844855144`, passed all 14 steps at exact source `4c9ee7a2`. Its [independent audit](audit/2026-12-02/runtime-archive-order/integrated-main-4c9ee7a2/native-hosts/intel-retry/audit/retry-audit.json) checks all five actual artifacts, the original 17 commands and the source/host, MIPS, optimizer and metadata evidence. The [source reconciliation](audit/2026-12-02/runtime-archive-order/integrated-main-4c9ee7a2/native-hosts/intel-retry/audit/source-inventory-reconciliation.json) preserves raw and canonical inventories. Both failed arm64 attempts and the first Intel timeout remain recorded above; arm64 is unqualified. |
+| Documentation integration and default alignment | Pending: integrate PR #123's evidence without changing the qualified implementation, then complete guarded `main`/`default` alignment. `default` remains at `4ce1a9b1`; the published package retains source `4c9ee7a2`. |
+
+The Intel artifact audits cover 12 MIPS generator controls, four binary
+optimizer cells, 90 C metadata candidate cells, 18 archive-padding controls
+and 42 Algol metadata members. The retained regressions include 894 original
+files and 1,169 reference-digest checks. They do not claim full native EM
+library regeneration on macOS; the 2,460-member/34-archive regeneration
+remains part of the separately audited Linux/WASM evidence.
 
 The completed [reconciliation-source run 46962273125](https://github.com/CrispStrobe/ack/actions/runs/46962273125)
 and its [source-specific audit](audit/2026-12-02/runtime-archive-order/integrated-main-4c9ee7a2/implementation-equivalent-2f2f75c6/README.md)
@@ -80,7 +134,9 @@ Its [completed audit](audit/2026-12-02/runtime-archive-order/integrated-main-4c9
 reconstructs the exact 9,148-leaf source inventory and preserves a compact
 585,852-byte receipt bundle. Each of Node, Chromium, Firefox and WebKit has
 592 native-byte matches, 408 checked executions and 184 explicitly unexecuted
-cells. Isolated MIPS covers native and Node only. The earlier stalled
+cells. The [24-cell DOS86 expansion](WASM-DOS-MATRIX-PLAN.md) is planned and
+unimplemented; it adds no executed cells to these totals. Isolated MIPS
+covers native and Node only. The earlier stalled
 observation and [resumption record](audit/2026-12-02/runtime-archive-order/integrated-main-4c9ee7a2/wasm/resumed-workflow-observation.json)
 remain historical evidence and do not establish the delay's cause.
 
@@ -196,9 +252,10 @@ WASM, generic package source/Windows jobs and the source-addressed Brickwright
 package/publish jobs. Those workflows subsequently passed; the completed broad
 WASM, package comparison and published-release audits are linked above. The
 later #122 merge introduced the current `4c9ee7a2` qualification boundary.
-The documentation-only closeout and non-forced default update now depend on
-that combined source. Published package provenance stays bound to the exact
-implementation revision it built.
+That combined source's applicable qualification gates are now complete. The
+documentation-only PR #123 closeout and non-forced default update remain
+pending. Published package provenance stays bound to the exact implementation
+revision it built.
 
 ### Historical interruption checkpoint
 
@@ -213,8 +270,8 @@ Completed candidate receipts are retained in remote checkpoint
 [resumption record](audit/2026-12-02/runtime-archive-order/integrated-main-d2da1324/README.md)
 preserves remaining gates, prepared native helpers, review limits and a release
 audit recovery recipe. Two unfinished convenience helper drafts were not
-recovered; no completed qualification depends on them. PR #123 targets main and
-remains a draft. `default` stays at `4ce1a9b1`.
+recovered; no completed qualification depends on them. At that checkpoint,
+PR #123 targeted main as a draft and `default` stayed at `4ce1a9b1`.
 
 ## Earlier `c97d283d` checkpoint
 

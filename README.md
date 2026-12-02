@@ -20,18 +20,21 @@ Chromium, Firefox and WebKit. All 145 non-manifest files, 551 payloads and
 [published WASM release](https://github.com/CrispStrobe/ack/releases/tag/brickwright-wasm-4c9ee7a2d19df66f12568a034bdc3f3c14e91806)
 at `4c9ee7a2`; each source, manifest and package ZIP retains its own identity.
 
-Linux, Windows, numerical and consumer qualification have passed for this
-implementation. Linux package relocation and Windows installer bytes are
-independently audited. Focused initializer qualification adds six native/WASM
-byte comparisons and twelve checked execution observations. macOS host
-qualification and guarded `main`/`default` alignment remain open. The first
-isolated Intel Mac replay at exact source `4c9ee7a2` reached its 30-minute job
-limit; a bounded replay with retained command logs is running in
-[46987421479](https://github.com/CrispStrobe/ack/actions/runs/46987421479).
-The two arm64 attempts ended before runner assignment.
-`default` still records the completed delivery at
-`4ce1a9b1`.
-The [delivery record](doc/WASM-DELIVERY-2026-12-02.md)
+All applicable qualification gates have passed for this implementation,
+including Linux, the Windows compiler job, numerical and consumer checks,
+and the complete Intel macOS retry. Linux package relocation and Windows
+installer bytes are independently audited. Focused initializer qualification
+adds six native/WASM byte comparisons and twelve checked execution observations.
+Intel macOS [run 46987421479](https://github.com/CrispStrobe/ack/actions/runs/46987421479)
+passed all 14 steps at exact compiler source `4c9ee7a2`; its
+[independent artifact audit](doc/audit/2026-12-02/runtime-archive-order/integrated-main-4c9ee7a2/native-hosts/intel-retry/audit/retry-audit.json)
+and [full source-inventory reconciliation](doc/audit/2026-12-02/runtime-archive-order/integrated-main-4c9ee7a2/native-hosts/intel-retry/audit/source-inventory-reconciliation.json)
+are complete. This qualifies Intel macOS only. Both earlier arm64 attempts
+ended before runner assignment, and the first Intel job's 30-minute timeout
+remains recorded. The earlier multi-host aggregate failed despite its
+successful Windows job. Documentation PR #123 integration and guarded
+`main`/`default` alignment remain pending; `default` still records the completed
+delivery at `4ce1a9b1`. The [delivery record](doc/WASM-DELIVERY-2026-12-02.md)
 keeps each result bound to its own source revision.
 
 **At a glance**
@@ -294,7 +297,9 @@ complete. The [combined #121 continuation](doc/WASM-ARCHIVE-ORDER-2026-12-02.md)
 now has its own 69-step WASM pass, independent package and regeneration audit,
 and fresh local smoke at `4824d11e`. All applicable native gates passed before
 integration at `d2da1324`. The subsequently merged #122 creates a new compiler
-boundary at `4c9ee7a2`, whose final qualification and delivery remain open. The earlier
+boundary at `4c9ee7a2`, whose applicable qualification gates and artifact audits
+are now complete, including Intel macOS. PR #123 integration and guarded
+default alignment remain pending. The earlier
 [`4d9cb494` package](doc/WASM-COMPLETION-2026-12-01.md#verified-complete-package-4d9cb494)
 and the older
 [138-pair receipt](doc/WASM-COMPLETION-2026-12-01.md#clean-intermediate-package-8f173afe)
@@ -375,17 +380,18 @@ remain separate roadmap work.
 
 ## Project status
 
-The current priority in [PLAN.md](PLAN.md) is qualifying and delivering the
-combined source `4c9ee7a2`, including the runtime archive repair in
+The current priority in [PLAN.md](PLAN.md) is delivering the qualified
+implementation `4c9ee7a2`, including the runtime archive repair in
 [PR #121](https://github.com/CrispStrobe/ack/pull/121) and the shared C initializer
 change in [PR #122](https://github.com/CrispStrobe/ack/pull/122). Ordinary WASM CI now checks archive
-ordering and the release-package smoke suite before integration. Qualify the
-latest integrated main before a guarded default update. Full WASM, Linux,
-macOS, Windows, numerical and consumer gates, independent package/installer
-verification and fresh local smoke passed before integration at `4824d11e`.
-The earlier delivery remains
-at `4ce1a9b1`; predecessor results retain their original source identities.
-After that, broaden runtime and link qualification beyond the fixed fixtures,
+ordering and the release-package smoke suite before integration. All applicable
+qualification gates for the combined implementation and independent artifact
+audits have passed. Integrating documentation PR #123 and the guarded default
+update remain pending; `default` is still at `4ce1a9b1`. Predecessor results and
+the published `4c9ee7a2` package retain their original source identities.
+The [next DOS86 matrix scope](doc/WASM-DOS-MATRIX-PLAN.md) is planned and
+unimplemented; it does not change the 184 unexecuted cells per full host.
+After delivery, broaden runtime and link qualification beyond the fixed fixtures,
 continue reducing genuine corpus failures, and track the remaining spec-004
 prose/ucsim-stc parity with the external debug-symbol work.
 

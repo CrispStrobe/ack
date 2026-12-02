@@ -8,8 +8,8 @@ This file is the maintained roadmap for the CrispStrobe fork.
 Completed work needs linked evidence; an unchecked step is a proposal, not a
 support claim.
 
-**Current priority (2026-12-02): finish qualification and delivery of combined
-main `4c9ee7a2`, including the archive repair and local-initializer change.**
+**Current priority (2026-12-02): deliver the qualified combined implementation
+`4c9ee7a2` through PR #123 and guarded `main`/`default` alignment.**
 [PR #121](https://github.com/CrispStrobe/ack/pull/121) was qualified before
 integration at `d2da1324`. Its delayed main workflows have now completed, and
 the downloaded broad WASM artifact has passed independent retained-byte
@@ -30,21 +30,27 @@ A focused replay of the new local-initializer regression passes six native/WASM
 binary comparisons and twelve checked execution observations, including the
 deliberately failing controls. The separate Windows compiler job has also
 passed all eleven steps on the verified equivalent implementation, and its
-installer bytes are audited. Full WASM run `46962273125` also passed all 69
+installer bytes are audited; that multi-host aggregate remains failed after
+the arm64 macOS failures. Full WASM run `46962273125` also passed all 69
 steps at reconciliation source `2f2f75c6`, whose 7,995 implementation leaves
 equal main. Its independently audited package matches the published `4c9ee7a2`
 package across all 145 non-manifest assets, 551 payloads and 218 normalized
 archives. The original-main full WASM run `46960853697` has now also passed
 all 69 steps. Its independently downloaded artifact passes source, membership,
 retained-byte and release comparisons at exact source `4c9ee7a2`; the two
-full runs retain their own identities. macOS host qualification and guarded
-delivery remain open. After two arm64 attempts ended before runner assignment,
-the Intel macOS replay at exact source `4c9ee7a2` reached its 30-minute job
-limit in run `46979284131`. Its host/source and MIPS receipts are retained;
-the cancelled build is not a passing Mac result. A bounded replay with more
-build time and a retained command log is running in [46987421479](https://github.com/CrispStrobe/ack/actions/runs/46987421479);
-its [reviewed preparation](doc/audit/2026-12-02/runtime-archive-order/integrated-main-4c9ee7a2/native-hosts/intel-retry/README.md)
-preserves the pinned source and all original commands.
+full runs retain their own identities. The bounded Intel macOS retry
+[46987421479](https://github.com/CrispStrobe/ack/actions/runs/46987421479), job
+`143844855144`, has passed all 14 steps at exact compiler source `4c9ee7a2`.
+Its [independent artifact audit](doc/audit/2026-12-02/runtime-archive-order/integrated-main-4c9ee7a2/native-hosts/intel-retry/audit/retry-audit.json)
+verifies all five artifacts, the exact original script and 17 ordered command
+traces. The [source reconciliation](doc/audit/2026-12-02/runtime-archive-order/integrated-main-4c9ee7a2/native-hosts/intel-retry/audit/source-inventory-reconciliation.json)
+checks all 9,140 regular files and eight symlink targets against pinned Git,
+retaining the observed symlink permissions separately from Git's canonical
+inventory. All applicable qualification gates for this implementation are
+complete. PR #123 integration and guarded delivery remain pending. The two
+arm64 attempts ended before runner assignment, and first Intel run
+`46979284131` reached its 30-minute job limit; those failures remain preserved.
+The successful retry qualifies Intel macOS only.
 
 The [delivery record](doc/WASM-DELIVERY-2026-12-02.md) separates the completed
 candidate results, the resumed `d2da1324` audit and the new `4c9ee7a2` gates.
@@ -583,10 +589,11 @@ tracks current main `4c9ee7a2`, which includes #121's archive repair and the
 subsequently merged #122 C-initializer change. Candidate `4824d11e` passed all
 seven applicable jobs and independent package audits before integration at
 `d2da1324`. That integration's delayed workflows have completed; its retained
-WASM bytes are independently verified. The newer compiler requires its own
-hosted/native, macOS/Windows and package checks. `default` remains at the
-completed #108 delivery `4ce1a9b1`; guarded alignment follows qualification of
-the actual combined source. Mobile/webview qualification stays separate.
+WASM bytes are independently verified. The newer `4c9ee7a2` implementation has
+now passed its own hosted/native, Intel macOS, Windows and package gates, with
+independent artifact audits. PR #123's evidence integration and guarded
+`main`/`default` alignment remain pending; `default` is still at the completed
+#108 delivery `4ce1a9b1`. Mobile/webview and arm64 macOS qualification stay separate.
 
 **Historical rebuild process cleanup continuation (2026-12-01):**
 [PR #108](https://github.com/CrispStrobe/ack/pull/108) fixes an independently
@@ -761,9 +768,9 @@ execute in the native CP/M runner for output checks. That historical C result
 does not qualify the later language expansion, browser-side CP/M
 execution, mobile webviews, or offline startup.
 
-**Next scope:** qualify integrated main `4c9ee7a2`, including #122, and finish
-the [combined delivery](doc/WASM-DELIVERY-2026-12-02.md), then complete guarded
-default alignment.
+**Next scope:** integrate PR #123's completed evidence for qualified
+implementation `4c9ee7a2`, including #122, and finish the
+[combined delivery](doc/WASM-DELIVERY-2026-12-02.md) with guarded default alignment.
 Candidate `4824d11e` passed full WASM, Linux, macOS, Windows, numerical and consumer gates,
 independent package verification and local smoke. The completed delivery at
 `4ce1a9b1` and predecessor `7dffb798` retain their own source boundaries.
@@ -803,7 +810,7 @@ source-bound qualification policy apply.
 resource controls and fresh-state behavior are verified; editor execution is
 bounded and cancellable; required CI passes before integration.
 
-### E5. Host all feasible maintained language/platform pairs (predecessor qualified; current integration open)
+### E5. Host all feasible maintained language/platform pairs (current source qualified; delivery pending)
 
 - [x] Package the driver-selected native stages and runtime data for all 23
   configured platforms, with explicit per-language capability restrictions.
@@ -846,7 +853,10 @@ bounded and cancellable; required CI passes before integration.
   exact candidate tree preserved.
 - [x] Reconcile the subsequently merged #122 frontend change in documentation
   PR #123 without modifying its implementation.
-- [ ] Qualify current main `4c9ee7a2` and complete guarded main/default alignment.
+- [x] Qualify current implementation `4c9ee7a2`, including the complete Intel
+  macOS retry and independent retained-artifact/source audits. All applicable
+  gates pass; the full matrix still records 184 unexecuted cells per host.
+- [ ] Integrate documentation PR #123 and complete guarded main/default alignment.
 - [ ] After that delivery, execute the 24 existing `msdos86` matrix cells
   through the established DOS runner, following the [scoped DOS86 plan](doc/WASM-DOS-MATRIX-PLAN.md).
   This remains unimplemented; keep fixtures, actual guest status and exact output checks.
@@ -855,7 +865,8 @@ The [current delivery record](doc/WASM-DELIVERY-2026-12-02.md) preserves the
 completed #108 delivery and the separate gates for each later integration. Its predecessor
 `7dffb798` retains its passing full WASM run. Combined `4824d11e` has its own
 69-step WASM pass, all applicable native/consumer gates and audited artifacts.
-Current `4c9ee7a2` qualification and final delivery remain open.
+Current `4c9ee7a2` qualification is complete, including Intel macOS; PR #123
+integration and guarded main/default delivery remain pending.
 The historical
 [completion report](doc/WASM-COMPLETION-2026-12-01.md) records the
 148-pair scope, including all 23 maintained targets and both Algol 2/4 and
@@ -1048,7 +1059,7 @@ capabilities as supported.
 | M0: reviewed foundation — complete | A1–A3, B1 | Audit fixes and plan on remote main; applicable CI green at `f0a71544`; closing documentation checked; remaining limits recorded |
 | M1: usable native distribution | B2–B3, C1–C2 | Verified downloadable packages and catalog; install/relocation checks; controlled first release |
 | M2: trustworthy language routes | C3, D1–D2 | Fresh stage-separated qualification and reproducible corpus baselines |
-| M3: archive repair integrated; final delivery and mobile scope open | E1–E5 | The [delivery record](doc/WASM-DELIVERY-2026-12-02.md) records #108 delivery at `4ce1a9b1`, still on `default`. [PR #121's candidate `4824d11e`](doc/WASM-ARCHIVE-ORDER-2026-12-02.md) passed all applicable jobs, independent artifact verification and local smoke, then merged at `d2da1324` with the identical complete tree. The later #122 merge creates current source `4c9ee7a2`; its fresh qualification and guarded default alignment remain open. Earlier runs retain their source boundaries; mobile/webview qualification stays separate. |
+| M3: current source qualified; delivery and mobile scope open | E1–E5 | The [delivery record](doc/WASM-DELIVERY-2026-12-02.md) records #108 delivery at `4ce1a9b1`, still on `default`. [PR #121's candidate `4824d11e`](doc/WASM-ARCHIVE-ORDER-2026-12-02.md) passed all applicable jobs, independent artifact verification and local smoke, then merged at `d2da1324` with the identical complete tree. The later #122 source `4c9ee7a2` has passed all applicable qualification gates and artifact audits, including Intel macOS. PR #123 integration and guarded default alignment remain pending. Earlier runs retain their source boundaries; arm64 macOS and mobile/webview qualification stay separate. |
 | M4: one new machine and shared API | G1–G2, H1 | Reproducible Uno/Pico cross-project feasibility and one independently qualified ACK route with cross-language console/timing ABI |
 | M5: additional shared board families (conditional) | G3, H2 | Concrete board selection, new ACK runtime/ABI evidence and scoped executable/physical checks; logical simulation is not firmware |
 | Research gates | F1–F2 | Explicit decision records and separately tested EM/Wasm capabilities |

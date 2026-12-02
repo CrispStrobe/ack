@@ -1,0 +1,16 @@
+{
+  "qualified_source": "4c9ee7a2d19df66f12568a034bdc3f3c14e91806",
+  "evaluated_documentation_commit": "f857e970cea688ec935904059bb07add2a31cfc9",
+  "implementation_entries": 7995,
+  "implementation_entries_sha256": "24ce2fa865a318b0a3b6014695ef237a9e80e9b3aad599df5b53748d52999971",
+  "equal": true,
+  "scope_exclusions": [
+    "doc/**",
+    "PLAN.md",
+    "README.md"
+  ],
+  "changed_paths_count": 331,
+  "changed_paths_scope": "documentation and audit evidence only",
+  "isolated_workflow_head": "cfef448bf6ab9d049a34abbb5e375afed4947ea7",
+  "isolated_workflow_is_ancestor": false
+}
