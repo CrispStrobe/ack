@@ -90,7 +90,7 @@ TI = 0x99
 	! follow the data's in code memory, where R2:R3 now points.
 	mov DPL,r2
 	mov DPH,r3
-	mov r0,#IDATA0
+	mov r0,#begidata	! (boot.s; IDATA0 or above the static frames)
 	sjmp 8f
 7:
 	clr a

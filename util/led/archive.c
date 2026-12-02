@@ -25,6 +25,7 @@ static char rcsid[] = "$Id$";
 #include "error.h"
 #include "save.h"
 #include "sym.h"
+#include "ovl.h"
 
 #define ENDLIB ((long)0)
 
@@ -141,6 +142,7 @@ void arch(void)
 			} while (count > 0 && ran->ran_pos == pos);
 			notelib(pos);
 			savehdr(&arhdr);
+			ovl_pos = pos;
 			extract();
 		}
 	} while (resolved);

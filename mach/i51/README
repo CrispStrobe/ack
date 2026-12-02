@@ -5,7 +5,8 @@ Status: I51-PLAN M3.1. Written as a design record on 2026-11-30, reviewed
 against the implementation on 2026-12-01. This record includes the
 restored 32-byte interrupt EM stack on the two 256-byte-xdata parts
 (doc/PR91-INTEGRATION-REVIEW-2026-12-01.md); the heap gap remains 16 bytes.
-It describes the ABI and implementation limits, not whole-build or
+Section 4's static frames (I51-PLAN M3.13) date from 2026-12-02. It
+describes the ABI and implementation limits, not whole-build or
 physical-hardware qualification.
 Targets: STC12C5A60S2, STC15F2K60S2, STC89C52(RC), STC15W408AS, generic
 8051/8052.
@@ -51,9 +52,11 @@ Targets: STC12C5A60S2, STC15F2K60S2, STC89C52(RC), STC15W408AS, generic
          load is 4 bytes and 2 cycles instead of MOV DPTR and two MOVX.
          mach/i51/be puts initialised ones in section .idata and the
          others in .ibss (a char takes one byte); the platform links
-         them from 0x50 (IDATA0), the startup code copies .idata's
-         values from code memory (they follow the data's) and clears
-         .ibss, and the hardware stack starts above them. The libraries
+         them from 0x50 (IDATA0) -- above the idata blocks of static
+         frames if the program has any (section 4) -- below 0x80, the
+         startup code copies .idata's values from code memory (they
+         follow the data's) to begidata and clears .ibss, and the
+         hardware stack starts above them. The libraries
          (ack -LIB) and be -x (ack -Rbe-x) place nothing automatically;
          i51-debuginfo.py reports such variables in space "iram". An
          interrupt handler sees the same variable; a 2-byte access is
@@ -61,14 +64,16 @@ Targets: STC12C5A60S2, STC15F2K60S2, STC89C52(RC), STC15W408AS, generic
   SFR    not an EM address: reached only through the convention in
          section 7.
 
-  Consequence: every EM load or store of local data is "DPTR := address;
-  MOVX". This is slower than SDCC's overlaid idata model; I51-PLAN M3.8
-  measures by how much. Exception (M3.9): a leaf procedure -- no calls,
-  no local's address taken, no other frame reached -- keeps up to 16
-  bytes of locals in idata 0x30..0x3F, which all leaves share (they never
-  nest) and .isave saves for interrupt handlers; such a local is one MOV.
-  An EM trap handler (sig) that is itself a leaf may overwrite the locals
-  of a leaf that trapped.
+  Consequence: an EM load or store of local data in a frame is "DPTR :=
+  LB + offset; MOVX". Most procedures keep no frame (section 4): a leaf
+  procedure -- no calls, no local's address taken, no other frame
+  reached -- keeps up to 16 bytes of locals in idata 0x30..0x3F, which
+  all leaves share (they never nest) and .isave saves for interrupt
+  handlers; such a local is one MOV. An EM trap handler (sig) that is
+  itself a leaf may overwrite the locals of a leaf that trapped. Other
+  procedures get static frames where the linker proves that safe
+  (M3.13): word variables at fixed idata addresses (MOV direct), the
+  rest at fixed xdata addresses ("MOV DPTR,#address; MOVX").
 
 3. Registers
 ------------
@@ -118,9 +123,12 @@ Targets: STC12C5A60S2, STC15F2K60S2, STC89C52(RC), STC15W408AS, generic
     0x30 .. 0x3F   locals of leaf procedures (section 2)
     0x40 .. 0x4F   variable pool of the second code path, callee-saved
                    (doc/I51-REGALLOC.md, R4)
-    0x50 ...       variables in idata (section 2): .idata, then .ibss,
-                   ending at endibss (libend/em_end.s); at most up to
-                   0x8F (aslod -i 0x90 refuses more at link time)
+    0x50 ...       the idata blocks of static frames (below), then the
+                   variables in idata (section 2): .idata from begidata
+                   (boot.s), then .ibss, ending at endibss
+                   (libend/em_end.s); below 0x80, which MOV direct
+                   reaches -- above are the SFRs (aslod -i 0x80 refuses
+                   more at link time)
     endibss ...    hardware stack (return addresses, saved context,
                    light-procedure pool saves and temporary spills);
                    SP starts at endibss - 1
@@ -134,6 +142,69 @@ Targets: STC12C5A60S2, STC15F2K60S2, STC89C52(RC), STC15W408AS, generic
             and set .sp past its 4 bytes; RET. Ordinary return discards
             the saved hardware SP; `gto` restores it.
     caller  removes the arguments (EM `asp`).
+
+  Static frames (I51-PLAN M3.13; mach/i51/be/ovl.h, util/led/ovl.c). A
+  procedure that would build an EM frame -- not a leaf, light or bare
+  procedure (below) -- is emitted twice by mach/i51/be, a static variant
+  and then the frame variant, and the linker keeps one:
+
+  - The static variant has no frame. The word variables the front end
+    marks as register candidates live in an idata block .Oi_<name> (MOV
+    direct, like the variable pool below), the other locals in an xdata
+    block .Ox_<name> (an array element is "MOV DPTR,#.Ox_<name>+k").
+    The entry copies the arguments there from the EM stack (.sfargi
+    into idata when all are words used as such, else .sfarg) -- unless
+    the procedure takes an argument's address (varargs): then they stay
+    where the caller pushed them, reached through the entry SP, which an
+    idata variable of the variant keeps. It saves no pool slots and
+    returns with RET. Not a candidate (frame variant only): a procedure
+    with lxl, lxa, lpb, dch, lor 0, str, gto or rtt, a non-local goto
+    target (setjmp, Pascal labels), a coroutine switch (topsave,
+    topload), a result other than 0, 2 or 4 bytes, or an EM stack that
+    is not provably back at its entry depth at every ret.
+  - led, given -O<idata base>:<idata limit>:<xdata limit> by the
+    platform's descr, reads the whole program before linking it,
+    choosing archive members as the link will, and builds its call
+    graph. Its units are be's procedures and thunks (labels .OU<n>) and
+    every other module as a whole. An LCALL, an LJMP to another unit or
+    an ACALL is an edge; any other reference to a unit's entry, from
+    code or data, takes its address. Calls through pointers are not
+    seen: every module that is not be's (libem, assembly) may call every
+    procedure whose address is taken. Roots: .start and main (its call
+    from __m_a_i_n is not an edge) for the program, each .vec_<handler>
+    for the interrupts, which do not nest (section 7).
+  - A procedure keeps its static variant only if it is in no cycle of
+    the graph (no recursion, direct, mutual or through pointers), cannot
+    reach a coroutine switch, and is reached from the program or from
+    the interrupt handlers, not both; any other keeps its frame, and so
+    does every procedure in a link without -O (led -r, other targets).
+    The switches (topsave/topload, top_save/top_load, i51_hwsave and
+    i51_hwload) copy the EM stack: Occam's PAR forks by copying the
+    stack top, Modula-2's TRANSFER resumes another chain, so a procedure
+    live across one may have two activations at once. A non-local goto
+    abandons static frames nothing reads again (its target keeps its
+    frame).
+  - Blocks overlay: in the DAG of the graph's components, a static
+    procedure's blocks start where those of every static procedure that
+    can be below it on the stack end, so procedures live at the same
+    time never share a byte; the interrupt handlers' blocks follow the
+    program's. xdata blocks are the first bytes of bss (aslod -m counts
+    them), idata blocks the bytes from 0x50, with .idata after them. A
+    procedure whose blocks do not fit (below 0x80 in idata, below the -m
+    limit in xdata) keeps its frame.
+  - Size: a static variant can be larger than the frame variant (its
+    addresses are its own, so fewer runs are shared in thunks), but only
+    frames link .pro, .unwind and the pool routines. If some frame stays
+    anyway, each procedure takes its smaller variant; else all take the
+    static one unless the smaller ones save more than those routines.
+  - led deletes the variant not kept and the thunks only it called, and
+    moves what follows; a case table both variants share points into the
+    one kept. Markers: .OS_, .OF_ and .OE_<name> bound the variants;
+    .OX_ and .OI_<name> give the blocks' sizes. scripts/i51-debuginfo.py
+    reports where each procedure's locals are: its blocks, or its frame.
+    Assumed: be emits no relative branch from one procedure into
+    another, and assembly reaches C procedures by name or through
+    pointers only.
 
   Exported procedures and calls through pointers keep the public
   argument/result convention: arguments on the EM stack, results in
@@ -149,11 +220,12 @@ Targets: STC12C5A60S2, STC15F2K60S2, STC89C52(RC), STC15W408AS, generic
   procedure with a frame keeps up to 8 register candidates in the pool
   0x40..0x4F and saves the slots it uses in its frame.
 
-  So an EM frame is [arguments][saved LB, saved SP][locals] in xdata,
+  So an EM frame, where a procedure keeps one, is [arguments][saved LB,
+  saved SP][locals] in xdata,
   with LB pointing at the header: locals are at LB-n and argument n at
   LB+4+n, util/emvm's layout. The saved hardware SP lets `gto` (and so
   longjmp) unwind the hardware stack as well as the EM stack. Available
-  idata (endibss -- 0x50 without idata variables -- up to 0xFF on parts
+  idata (endibss -- 0x50 without idata variables or blocks -- up to 0xFF on parts
   with 256 bytes of idata) bounds call depth together with interrupt
   saves, pool saves and temporary spills; a fixed call-depth limit
   cannot be derived from return addresses alone. .pro traps ESTACK
@@ -202,8 +274,11 @@ Targets: STC12C5A60S2, STC15F2K60S2, STC89C52(RC), STC15W408AS, generic
   saves bytes. A thunk adds a return address to the hardware stack while
   it runs; calls of the procedure itself, calls through pointers and
   the routines that read the hardware stack (.pro, .prop, .isave) stay
-  in place. ncg, the original choice, was not needed; the ABI above does
-  not depend on the choice.
+  in place. Only one of a procedure's two variants (section 4) is
+  linked, so a run they share counts once: occurrences count for the
+  static variants and for the frame variants apart, each side with the
+  code outside them. ncg, the original choice, was not needed; the ABI
+  above does not depend on the choice.
 
 6. Assembler and linker
 -----------------------
@@ -222,10 +297,12 @@ Targets: STC12C5A60S2, STC15F2K60S2, STC89C52(RC), STC15W408AS, generic
 
   Generated code uses LJMP/LCALL and short branches only; a short branch
   out of range is expanded (an inverted short branch around an LJMP).
-  AJMP/ACALL are for hand-written assembly. Output: led's ack.out, then
-  Intel HEX from address 0 (aslod -x, initialised data appended after the
-  code); scripts/i51-aout2ihx.py writes HEX for images with several .org
-  areas.
+  AJMP/ACALL are for hand-written assembly. led -O keeps one variant of
+  each procedure be emitted twice and places the static frames (section
+  4; led -v says which frame each procedure got and why). Output: led's
+  ack.out, then Intel HEX from address 0 (aslod -x, initialised data
+  appended after the code); scripts/i51-aout2ihx.py writes HEX for images
+  with several .org areas.
 
 7. SFR, bit and interrupt access (I51-PLAN M3.4)
 ------------------------------------------------

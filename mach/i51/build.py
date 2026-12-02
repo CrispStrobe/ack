@@ -11,7 +11,7 @@ from build.c import cprogram
 # EM -> 8051 assembly (I51-PLAN M3.3).
 cprogram(
     name="be",
-    srcs=["./be/be.c", "./be/ra.h"],
+    srcs=["./be/be.c", "./be/ra.h", "./be/ovl.h"],
     deps=[
         "h",
         "modules/h",

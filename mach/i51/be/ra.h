@@ -70,6 +70,7 @@ static int ra_dead;      /* after an unconditional transfer */
 static int ra_after_call; /* the asp after a call drops memory only */
 static int light;        /* the procedure being emitted is light (R4) */
 static int bare;         /* ... has no frame at all (bare_ok) */
+static int ovl_cur;      /* ... is a static variant (ovl.h) */
 static void light_epilogue(void);
 
 static char* rn(int pair, int byte)
@@ -472,6 +473,8 @@ static arith pool_off[POOLN];   /* their EM offsets, slot j at POOL+2j */
 static int pool_save;           /* slots saved by the prologue */
 static arith pool_base;         /* EM offset of the save area */
 
+static int pool_addr = POOL; /* the pool; a static variant's block (ovl.h) */
+
 static int var_home(arith n)
 {
 	int j;
@@ -479,7 +482,7 @@ static int var_home(arith n)
 		return LEAFADDR(n);
 	for (j = 0; j < pool_n; j++)
 		if (pool_off[j] == n)
-			return POOL + 2 * j;
+			return pool_addr + 2 * j;
 	return -1;
 }
 
@@ -591,8 +594,11 @@ static void pool_prologue(struct proc* f, struct e_instr* p)
 	arith nl = f->nlocals;
 	procno++;
 	section(0);
-	isr_stub(p->em_pnam);
-	emitf("_%s:\n", p->em_pnam);
+	if (!ovl_second) /* (after a static variant: at its .OF_ marker) */
+	{
+		isr_stub(p->em_pnam);
+		emitf("_%s:\n", p->em_pnam);
+	}
 	hasnloc = 1;
 	pool_base = -(nl + 2 * pool_save);
 	if (pool_save)
@@ -646,7 +652,7 @@ static void emit_sym_text(struct e_instr* p, char* buf, size_t sz, long* off)
 			*off = (long)p->em_off;
 			break; /* the caller sets rom (is_rom_dlb) */
 		case sof_ptyp:
-			snprintf(buf, sz, "_%s", p->em_dnam);
+			snprintf(buf, sz, "%s%s", dpfx(p->em_dnam), p->em_dnam);
 			*off = (long)p->em_off;
 			break;
 		case pro_ptyp:
@@ -1500,7 +1506,7 @@ static void ra_ret(arith n)
 		light_epilogue();
 	else if (leaf)
 		emitf("\tmov 0x08,0x%02x\n\tmov 0x09,0x%02x\n\tret\n", LEAFSP, LEAFSP + 1);
-	else if (bare)
+	else if (bare || ovl_cur)
 		emitf("\tret\n");
 	else
 	{
@@ -2648,6 +2654,14 @@ static int ra_mnem(struct e_instr* p)
 			}
 			return 1;
 		case op_ret:
+			if (ovl_cur && p->em_argtype == cst_ptyp && n == 4)
+			{
+				/* a static variant: the value into .fra, no frame */
+				ra_flush();
+				emitf("\tmov r0,#0x%02x\n\tlcall .sdi4\n", FRA);
+				ra_ret(0);
+				return 1;
+			}
 			if (p->em_argtype != cst_ptyp || (n != 0 && n != 2))
 				return 0;
 			ra_ret(n);
@@ -3477,25 +3491,33 @@ static void ra_emit_body(size_t k);
 static void ra_emit(size_t k)
 {
 	static int peep_env = -1;
-	struct output_buffer buffer = { NULL, 0, 0 };
+	struct output_buffer buffer = { NULL, 0, 0 }, text = { NULL, 0, 0 };
 	struct output_buffer* save = capture_output;
+	int fix = ovl_static(k); /* its idata block: placeholders until ovl_fix */
 
 	if (peep_env < 0)
 	{
 		const char* e = getenv("I51_PEEP");
 		peep_env = e ? atoi(e) : 1;
 	}
+	if (fix)
+		capture_output = &text;
 	if (!peep_env)
-	{
 		ra_emit_body(k);
-		return;
+	else
+	{
+		struct output_buffer* out = capture_output;
+		capture_output = &buffer;
+		ra_emit_body(k);
+		capture_output = out;
+		if (buffer.data)
+			peephole(buffer.data);
+		free(buffer.data);
 	}
-	capture_output = &buffer;
-	ra_emit_body(k);
 	capture_output = save;
-	if (buffer.data)
-		peephole(buffer.data);
-	free(buffer.data);
+	if (fix && text.data)
+		ovl_fix(text.data, procs[k].name);
+	free(text.data);
 }
 
 static void ra_emit_body(size_t k)
@@ -3508,9 +3530,19 @@ static void ra_emit_body(size_t k)
 	pool_n = pool_save = 0;
 	light = f->light;
 	bare = f->bare;
+	ovl_cur = ovl_static(k);
 	ra_nlocals = f->nlocals;
 	merge_plan(f);
-	if (!leaf && !light && !bare && pool_on && f->nlocals >= 0)
+	if (ovl_cur)
+	{
+		/* the idata block is the pool, at its placeholder, unsaved */
+		int j;
+		pool_n = ovls[k].nvar;
+		for (j = 0; j < pool_n; j++)
+			pool_off[j] = ovls[k].var[j];
+		pool_addr = OVL_FAKE;
+	}
+	else if (!leaf && !light && !bare && pool_on && f->nlocals >= 0)
 		pool_plan(f);
 	for (i = f->from; i < f->to; i++)
 	{
@@ -3573,6 +3605,12 @@ static void ra_emit_body(size_t k)
 			case EM_PSEU:
 				if (p->em_opcode == ps_end)
 					ra_flush();
+				if (p->em_opcode == ps_pro && ovl_cur)
+				{
+					flush_loc();
+					ovl_prologue(f, p);
+					break;
+				}
 				if (p->em_opcode == ps_pro && bare)
 				{
 					flush_loc();
@@ -3604,5 +3642,6 @@ static void ra_emit_body(size_t k)
 	}
 	nv = 0;
 	pool_n = pool_save = 0;
-	light = bare = 0;
+	light = bare = ovl_cur = 0;
+	pool_addr = POOL;
 }

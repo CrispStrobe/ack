@@ -158,7 +158,8 @@ def main():
          f".minstack = {minstack}\t\t! checked at link time (aslod -m)",
          f".stkgap = {stkgap}\t\t! EM stack kept above the heap",
          "",
-         ".sect .text", ".sect .rom", ".sect .data", ".sect .bss", "",
+         ".sect .text", ".sect .rom", ".sect .data", ".sect .bss", ".sect .end",
+         ".sect .idata", ".sect .ibss", "",
          ".sect .text",
          "begtext:",
          "\tljmp .start",
@@ -185,9 +186,10 @@ def main():
           "! define its .vec_ label itself."]
     L += rest + ["",
           "! Labels at the start of each data section.",
-          ".define begtext, begdata, begbss",
+          ".define begtext, begdata, begbss, begidata",
           ".sect .data", "begdata:",
           ".sect .rom", "begrom:",
+          ".sect .idata", "begidata:\t\t! (above the static frames' idata: util/led/ovl.c)",
           ".sect .bss", "begbss:",
           ".nullv:\t\t\t! empty argv and envp",
           "\t.space 2", ""]

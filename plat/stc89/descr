@@ -29,6 +29,9 @@ var CPP_F=-D__unix -D__stc89 -D__I51_CODEWIN
 # Variables in idata (mach/i51/be: .idata, .ibss) from IDATA0 = 0x50,
 # the hardware stack above them (mach/i51/README, section 4).
 var ALIGN=-a0:1 -a1:1 -a2:1 -a3:1 -b0:0x0000 -b2:0x0002 -b5:0x50
+# Static frames (mach/i51/README, section 4; util/led/ovl.c): their idata
+# from 0x50 below 0x80 (MOV direct), their xdata below the aslod -m limit.
+var OVL=-O0x50:0x80:0xb0
 
 # Override the setting in fe so that files compiled for linux386 can see
 # the platform-specific headers.
@@ -64,7 +67,7 @@ name led
 	mapflag -l* LNAME={PLATFORMDIR}/lib*.a
 	mapflag -i SEPID=-b1:0
 	mapflag -fp FLOATS={PLATFORMDIR}/libfp.a
-	args {ALIGN} {SEPID?} \
+	args {ALIGN} {OVL} {SEPID?} \
 		({RTS}:.b=-u _i_main) \
 	    (.e:{HEAD}={PLATFORMDIR}/boot.o) \
 		({RTS}:.ocm.bas.b.f={PLATFORMDIR}/c-ansi.o) \
@@ -93,7 +96,7 @@ name cv
 	to .img
 	program {EM}/bin/aslod
 	# -m: data and BSS below .stacktop - .minstack (boot.s);
-	# -i: idata variables below 0x90, so the hardware stack keeps its room
-	args -r -x -l 8192 -m 0xb0 -i 0x90 < >
+	# -i: idata variables below 0x80: MOV direct above reaches the SFRs
+	args -r -x -l 8192 -m 0xb0 -i 0x80 < >
 	outfile stc89.ihx
 end

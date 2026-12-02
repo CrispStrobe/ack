@@ -627,7 +627,8 @@ The main route. Split into small, separately reviewable steps.
   values from code memory (aslod writes them after DATA's; 16 bytes of
   startup code) and starts the hardware stack at endibss; hwstack.s
   (coroutines) uses endibss. aslod -i 0x90 refuses programs whose idata
-  variables pass 0x8F, and .pro now traps ESTACK when a body's hardware
+  variables pass 0x8F (0x80 since M3.13: MOV direct reaches the SFRs
+  from there), and .pro now traps ESTACK when a body's hardware
   SP would pass HWMAX = 0xDF (6 bytes, 3 cycles per framed call) -- there
   was no hardware-stack check before. i51-debuginfo.py reports these
   variables in space "iram" (the M5.2 scheduler's bw_ms and task states
@@ -649,6 +650,45 @@ The main route. Split into small, separately reviewable steps.
   the linker sees all users; a link-time check of 16-bit relocations
   against .idata symbols would make it safe), and a bit-addressable
   area for flags.
+
+- **M3.13 Static frames**: done (2026-12-02; mach/i51/README, section 4;
+  mach/i51/be/ovl.h, util/led/ovl.c). A procedure that needs an EM frame
+  is emitted twice, a static variant and the frame variant, and the
+  linker keeps one. The static variant keeps the front end's word
+  register candidates in an idata block (MOV direct, as the pool), its
+  other locals in an xdata block ("MOV DPTR,#block+k" instead of "MOV
+  DPTR,#k; LCALL .lbadd"), copies its arguments there at entry (or, if
+  it takes an argument's address -- varargs -- reaches them in place
+  through the entry SP), saves nothing and returns with RET. led -O
+  reads the whole program before linking it, choosing archive members as
+  the link will, builds the call graph (be's procedures and thunks are
+  units, any other module one unit that may call every procedure whose
+  address is taken), and keeps a static variant only for a procedure in
+  no cycle, that cannot reach a coroutine switch (topsave/topload and
+  top_save/top_load copy the EM stack: Occam's PAR forks that way, which
+  test-occam-i51.py caught when the first version relied on the cycles
+  alone) and that the program or the interrupt handlers reach, not
+  both; every other procedure, and every procedure in a link without
+  -O, keeps its frame. Blocks overlay along the graph (procedures live together
+  never share a byte; the handlers' blocks follow the program's): xdata
+  ones at the start of bss, idata ones from 0x50 with the idata
+  variables after them, all below 0x80 -- which also fixes the idata
+  limit: aslod -i was 0x90, but MOV direct reaches the SFRs from 0x80,
+  so variables there read P0, SP, DPL... (now refused at link time). led
+  deletes the variant not kept and the thunks only it called; a case
+  table both variants share points into the one kept; the outliner
+  counts a run in a procedure's two variants once. Where the static
+  variant is larger (its addresses are its own, so it shares fewer
+  runs), led counts the image both ways and keeps the smaller, the frame
+  routines (.pro, .unwind, the pool routines) included only if a frame
+  stays. scripts/i51-debuginfo.py's map says where each procedure's
+  locals are; mach/i51/tests/frames.c and recurse.c check static frames,
+  their overlay and capacity fallback, varargs, recursion (direct,
+  mutual, through a pointer) and longjmp on all five platforms.
+  Measured (stc12 sweep, CI): see doc/I51-PARITY.md and the PR.
+  Not done: placing the idata blocks in the variable pool's 0x40..0x4F
+  when no frame stays; overlaying the arguments of exported procedures
+  with the caller's pushes (an ABI change, the next item).
 
 ### M4 — Language matrix on `i51`
 

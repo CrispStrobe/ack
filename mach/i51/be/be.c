@@ -37,6 +37,8 @@ extern char em_mnem[][4];
 extern char em_flag[];
 
 static int procno;      /* current procedure, for unique labels */
+static int ovl_second;  /* emitting a frame variant after its static one (ovl.h) */
+static int ovl_units;   /* .OU<n>: units of led's call graph (ovl.h) */
 static int sect = -1;   /* current section: 0 text, 1 data, 2 bss */
 static int hasnloc;     /* the current pro gave its locals size */
 static char pending[4096]; /* data labels waiting for their section */
@@ -95,6 +97,13 @@ static int is_rom_dlb(long d)
 static const char* dlb_bias(long d)
 {
 	return is_rom_dlb(d) ? "+32768" : "";
+}
+
+/* The prefix of a data name: "_" for EM's, none for the static frames
+ * of ovl.h (".Ox_<proc>", ".Oi_<proc>"). */
+static const char* dpfx(const char* s)
+{
+	return s[0] == '.' ? "" : "_";
 }
 
 /* Variables in internal RAM: see idata_scan. */
@@ -158,7 +167,7 @@ static const char* idata_addr(struct e_instr* p, int i)
 	if (p->em_argtype == nof_ptyp)
 		snprintf(buf[j], sizeof(buf[j]), ".D%ld+%ld", (long)p->em_dlb, off);
 	else
-		snprintf(buf[j], sizeof(buf[j]), "_%s+%ld", p->em_dnam, off);
+		snprintf(buf[j], sizeof(buf[j]), "%s%s+%ld", dpfx(p->em_dnam), p->em_dnam, off);
 	return buf[j];
 }
 
@@ -219,6 +228,8 @@ static void place(int s)
 	section(s);
 	if (pending[0])
 	{
+		if (incode)
+			emitf(".OU%d:\n", ++ovl_units); /* a table, not the procedure before */
 		emitf("%s", pending);
 		pending[0] = 0;
 	}
@@ -303,7 +314,7 @@ static void dptr_arg(struct e_instr* p)
 			    (long)p->em_off);
 			break;
 		case sof_ptyp:
-			emitf("\tmov dptr,#_%s+%ld\n", p->em_dnam, (long)p->em_off);
+			emitf("\tmov dptr,#%s%s+%ld\n", dpfx(p->em_dnam), p->em_dnam, (long)p->em_off);
 			break;
 		case pro_ptyp:
 			emitf("\tmov dptr,#_%s\n", p->em_pnam);
@@ -1202,8 +1213,11 @@ static void pseudo(struct e_instr* p)
 		case ps_pro:
 			procno++;
 			section(0);
-			isr_stub(p->em_pnam);
-			emitf("_%s:\n", p->em_pnam);
+			if (!ovl_second) /* (after a static variant: at its .OF_ marker) */
+			{
+				isr_stub(p->em_pnam);
+				emitf("_%s:\n", p->em_pnam);
+			}
 			hasnloc = p->em_nlocals != -1;
 			if (leaf)
 			{
@@ -1841,17 +1855,41 @@ static void analyse(void)
 	free(calls);
 }
 
-#include "ra.h" /* the second code path */
+#include "ovl.h" /* static frames */
+#include "ra.h"  /* the second code path */
+
+/* After the frame variant of procs[k] (ovl.h): the end marker and the
+ * blocks' sizes. */
+static void ovl_end(size_t k)
+{
+	if (!ovls[k].copy)
+		return;
+	section(0);
+	emitf(".OE_%s:\n.OX_%s = %ld\n.OI_%s = %ld\n", procs[k].name, procs[k].name,
+	    (long)ovls[k].xsize, procs[k].name, (long)ovls[k].isize);
+	ovl_second = 0;
+}
 
 static void emit_all(void)
 {
-	size_t i, k = 0;
+	size_t i, k = 0, n = nbody, np = nprocs;
 
 	ra_analyse();
-	for (i = 0; i < nbody; i++)
+	ovl_plan(); /* appends the static variants to body and procs */
+	for (i = 0; i < n; i++)
 	{
-		if (k < nprocs && i == procs[k].from)
+		if (k < np && i == procs[k].from)
 		{
+			ovl_unit();
+			if (ovls[k].copy)
+			{
+				/* the static variant, then the frame variant */
+				leaf = regarg = 0;
+				ra_emit(ovls[k].copy);
+				section(0);
+				emitf(".OF_%s:\n", procs[k].name);
+				ovl_second = 1;
+			}
 			leaf = procs[k].leaf;
 			leafn = procs[k].leafn;
 			leafa = procs[k].leafa;
@@ -1859,6 +1897,7 @@ static void emit_all(void)
 			if (ra_ok(k))
 			{
 				ra_emit(k);
+				ovl_end(k);
 				i = procs[k].to - 1;
 				leaf = regarg = 0;
 				k++;
@@ -1867,8 +1906,9 @@ static void emit_all(void)
 		}
 		EM_holsize = bodyhol[i];
 		dispatch(&body[i]);
-		if (k < nprocs && i + 1 == procs[k].to)
+		if (k < np && i + 1 == procs[k].to)
 		{
+			ovl_end(k);
 			leaf = regarg = 0;
 			k++;
 		}
@@ -1901,6 +1941,17 @@ static void emit_all(void)
  * so the code does not depend on them.
  */
 #define TAIL 8 /* lines of pushes and loads (3 bytes each) a thunk may take */
+/*
+ * A procedure with two variants (ovl.h) keeps one when linked: a run in
+ * both only is one occurrence, not two. So occurrences count apart for
+ * the static variants (and the code outside variants) and for the frame
+ * variants (and the code outside); a thunk replaces the occurrences of
+ * the side(s) where it pays: led deletes it with the variants that call
+ * it if those go.
+ */
+#define WC 0 /* outside the variants */
+#define WS 1
+#define WF 2
 #define RUN 16 /* longest run outlined */
 
 struct asmtext {
@@ -1908,6 +1959,7 @@ struct asmtext {
 	char** lab;   /* lab[i]: the line labels before ln[i], or NULL */
 	int* rep;     /* 0: keep ln[i]; -1: drop it; n > 0: lcall .Tn here */
 	int* runend;  /* with rep[i] > 0: the last line replaced */
+	char* world;  /* ln[i] is in a static variant (WS), a frame one (WF), or neither */
 	size_t n;
 	/* .Tn: ln[from..to], then jump (or RET); or with in > 0, a label
 	 * in .T<in> before its line from */
@@ -1971,7 +2023,7 @@ static int new_thunk(struct asmtext* x, size_t from, size_t to, const char* jump
 static void call_thunks(struct asmtext* x)
 {
 	struct site { size_t at; int tail, thunk, key[TAIL + 1]; } *st;
-	struct tkey { size_t site; int tail; long count; } *key;
+	struct tkey { size_t site; int tail; long count[3]; } *key;
 	char** ln = x->ln;
 	int* table; /* hash -> key + 1 */
 	const char* cur = "";
@@ -2022,11 +2074,11 @@ static void call_thunks(struct asmtext* x)
 			{
 				key[nk].site = ns;
 				key[nk].tail = t;
-				key[nk].count = 0;
+				key[nk].count[WC] = key[nk].count[WS] = key[nk].count[WF] = 0;
 				table[h] = (int)++nk;
 			}
 			st[ns].key[t] = table[h] - 1;
-			key[table[h] - 1].count++;
+			key[table[h] - 1].count[(int)x->world[i]]++;
 		}
 		ns++;
 	}
@@ -2036,24 +2088,41 @@ static void call_thunks(struct asmtext* x)
 	{
 		long best = 0, gain;
 		size_t bk = 0;
+		int w, ok[3];
 		for (j = 0; j < nk; j++)
-		{
-			gain = key[j].count * (3 * key[j].tail + 3) - (3 * key[j].tail + 6);
-			if (key[j].count >= 2 && gain > best)
+			for (w = WS; w <= WF; w++)
 			{
-				best = gain;
-				bk = j;
+				long c = key[j].count[WC] + key[j].count[w];
+				gain = c * (3 * key[j].tail + 3) - (3 * key[j].tail + 6);
+				if (c >= 2 && gain > best)
+				{
+					best = gain;
+					bk = j;
+				}
 			}
-		}
 		if (!best)
 			break;
-		i = st[key[bk].site].at;
+		for (w = WS; w <= WF; w++)
+		{
+			long c = key[bk].count[WC] + key[bk].count[w];
+			ok[w] = c >= 2 && c * (3 * key[bk].tail + 3) - (3 * key[bk].tail + 6) > 0;
+		}
+		ok[WC] = 1;
+		/* the thunk is a copy of the first site's run it replaces */
+		for (i = 0; i < ns; i++)
+			if (!st[i].thunk && st[i].tail >= key[bk].tail && st[i].key[key[bk].tail] == (int)bk
+			    && ok[(int)x->world[st[i].at]])
+				break;
+		if (i == ns)
+			break; /* (cannot be: the counts are of such sites) */
+		i = st[i].at;
 		thunk = new_thunk(x, i - key[bk].tail, i, ln[i + 1] + 7);
 		for (i = 0; i < ns; i++)
-			if (!st[i].thunk && st[i].tail >= key[bk].tail && st[i].key[key[bk].tail] == (int)bk)
+			if (!st[i].thunk && st[i].tail >= key[bk].tail && st[i].key[key[bk].tail] == (int)bk
+			    && ok[(int)x->world[st[i].at]])
 			{
 				for (t = 0; t <= st[i].tail; t++)
-					key[st[i].key[t]].count--;
+					key[st[i].key[t]].count[(int)x->world[st[i].at]]--;
 				st[i].thunk = thunk;
 				use_thunk(x, st[i].at - key[bk].tail, st[i].at + 1, thunk);
 			}
@@ -2172,21 +2241,33 @@ static void outline(struct asmtext* x)
 		{
 			long count = 0;
 			size_t end = 0;
-			int thunk, in = 0, j;
+			int thunk, in = 0, j, ok[3];
 			/* the end of a longer thunk: a label in it costs nothing */
 			for (j = 0; j < x->nt && !in; j++)
 				if (!x->t[j].jump && !x->t[j].in && x->t[j].to - x->t[j].from + 1 > w
 				    && same_lines(ln, x->t[j].to + 1 - w, first[k], w))
 					in = j + 1;
-			/* the windows still free that do not overlap */
-			for (i = first[k] + 1; i; i = next[i - 1])
-				if (i - 1 >= end && run_free(by, i - 1, w))
+			/* the windows still free that do not overlap, by side
+			 * (WS, WF), each with the code outside the variants */
+			{
+				long c[3] = { 0, 0, 0 };
+				int v;
+				for (i = first[k] + 1; i; i = next[i - 1])
+					if (i - 1 >= end && run_free(by, i - 1, w))
+					{
+						c[(int)x->world[i - 1]]++;
+						end = i - 1 + w;
+					}
+				ok[WC] = 0;
+				for (v = WS; v <= WF; v++)
 				{
-					count++;
-					end = i - 1 + w;
+					count = c[WC] + c[v];
+					ok[v] = in ? count >= 1 : count >= 2 && count * (bytes[k] - 3) - (bytes[k] + 1) > 0;
+					ok[WC] |= ok[v];
 				}
-			if (in ? count < 1 : count < 2 || count * (bytes[k] - 3) - (bytes[k] + 1) <= 0)
-				continue;
+				if (!ok[WC])
+					continue;
+			}
 			thunk = 0;
 			if (in)
 			{
@@ -2195,7 +2276,7 @@ static void outline(struct asmtext* x)
 			}
 			end = 0;
 			for (i = first[k] + 1; i; i = next[i - 1])
-				if (i - 1 >= end && run_free(by, i - 1, w))
+				if (i - 1 >= end && run_free(by, i - 1, w) && ok[(int)x->world[i - 1]])
 				{
 					size_t q;
 					if (!thunk)
@@ -2230,7 +2311,8 @@ static void emit_thunked(char* text)
 	x.lab = calloc(cap, sizeof *x.lab);
 	x.rep = calloc(cap, sizeof *x.rep);
 	x.runend = calloc(cap, sizeof *x.runend);
-	if (!x.ln || !x.lab || !x.rep || !x.runend)
+	x.world = calloc(cap, 1);
+	if (!x.ln || !x.lab || !x.rep || !x.runend || !x.world)
 		fatal("out of memory", NULL);
 	/* the lines; line labels go with the line after them */
 	for (s = text; *s;)
@@ -2248,6 +2330,19 @@ static void emit_thunked(char* text)
 			break;
 		*e = 0;
 		s = e + 1;
+	}
+	{
+		int w = WC; /* the variants (ovl.h) */
+		for (i = 0; i < x.n; i++)
+		{
+			if (!strncmp(x.ln[i], ".OS_", 4))
+				w = WS;
+			else if (!strncmp(x.ln[i], ".OF_", 4))
+				w = WF;
+			else if (!strncmp(x.ln[i], ".OE_", 4))
+				w = WC;
+			x.world[i] = (char)w;
+		}
 	}
 	if (!peep || atoi(peep))
 	{
@@ -2280,7 +2375,7 @@ static void emit_thunked(char* text)
 		int a;
 		if (x.t[k].in)
 			continue;
-		emitf(".T%d:\n", k + 1);
+		emitf(".OU%d:\n.T%d:\n", ++ovl_units, k + 1); /* a unit (ovl.h) */
 		for (j = x.t[k].from; j <= x.t[k].to; j++)
 		{
 			for (a = 0; a < x.nt; a++)
@@ -2297,6 +2392,7 @@ static void emit_thunked(char* text)
 	free(x.lab);
 	free(x.rep);
 	free(x.runend);
+	free(x.world);
 	free(x.t);
 }
 

@@ -29,6 +29,7 @@ static char rcsid[] = "$Id$";
 #include "output.h"
 #include "finish.h"
 #include "archive.h"
+#include "ovl.h"
 
 extern bool incore;
 #ifndef NOSTATISTICS
@@ -46,6 +47,8 @@ static void setlign(int, uint32_t);
 static void setbase(int, uint32_t);
 static struct outname* makename(char*);
 static void pass1(char*);
+static void ovl_begin(char**);
+static void ovl_end(void);
 static void evaluate(void);
 static void norm_commons(void);
 static void complete_sections(void);
@@ -64,7 +67,9 @@ void addbase(struct outname*);
 int main(int argc, char** argv)
 {
 	initializations(argc, argv);
+	ovl_begin(argv);
 	first_pass(argv);
+	ovl_end();
 #ifndef NOSTATISTICS
 	if (statistics)
 		do_statistics();
@@ -244,6 +249,8 @@ static void first_pass(char** argv)
 			case 'S':
 				statistics = 1;
 				break;
+			case 'O':
+				break; /* static frames: ovl_pass0 */
 			default:
 				warning("bad flag letter %c", *argp);
 				break;
@@ -367,6 +374,7 @@ static void pass1(char* file)
 	if (getfile(file) == PLAIN)
 	{
 		debug("%s: plain file\n", file, 0, 0, 0);
+		ovl_pos = -1;
 		extract();
 	}
 	else
@@ -468,6 +476,33 @@ static void norm_commons(void)
 struct orig relorig[MAXSECT];
 
 /*
+ * Static frames for mach/i51/be (ovl.c): with -O<...>, decided before
+ * pass 1. The xdata blocks are the first bytes of bss (section 3); the
+ * idata blocks start at the base the flag gives, and the idata section
+ * (5) after them.
+ */
+static void ovl_begin(char** argv)
+{
+	char** a;
+	for (a = argv + 1; *a; a++)
+		if (!strncmp(*a, "-O", 2))
+		{
+			ovl_pass0(argv);
+			outsect[3].os_size = relorig[3].org_size = ovl_bss(3);
+			return;
+		}
+}
+
+static void ovl_end(void)
+{
+	if (ovl_ibase >= 0 && ovl_isize)
+	{
+		setbit(5, basemap);
+		sect_base[5] = ovl_ibase + ovl_isize;
+	}
+}
+
+/*
  * Compute the offsets in file and machine that the sections will have.
  * Also set the origins to 0.
  */
@@ -481,7 +516,7 @@ static void complete_sections(void)
 	foff = SZ_HEAD + outhead.oh_nsect * SZ_SECT;
 	for (sectindex = 0; sectindex < outhead.oh_nsect; sectindex++)
 	{
-		relorig[sectindex].org_size = (long)0;
+		relorig[sectindex].org_size = ovl_bss(sectindex);
 		sc = &outsect[sectindex];
 		sc->os_foff = foff;
 		foff += sc->os_flen;
