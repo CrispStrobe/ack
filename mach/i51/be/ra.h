@@ -860,6 +860,17 @@ static void jump_to(const char* ins, struct e_instr* p)
 	emitf("\n");
 }
 
+/* Branch if A differs from operand x: cjne, or jnz against #0 (one byte
+ * less; cjne would also clear C, which no branch target reads). The
+ * caller emits the label. */
+static void jump_ne(const char* x)
+{
+	if (!strcmp(x, "#0"))
+		emitf("\tjnz ");
+	else
+		emitf("\tcjne a,%s,", x);
+}
+
 /* Compare the top two items (a below b) and branch to p's label. */
 static void ra_cmpbr(int cond, int sign, struct e_instr* p)
 {
@@ -893,18 +904,25 @@ static void ra_cmpbr(int cond, int sign, struct e_instr* p)
 		}
 		else if (cond == C_NE)
 		{
-			emitf("\tmov a,%s\n\tcjne a,%s,", bsrc(a, 0), dsrc(b, 0));
+			emitf("\tmov a,%s\n", bsrc(a, 0));
+			jump_ne(dsrc(b, 0));
 			put_ilb(p);
-			emitf("\n\tmov a,%s\n\tcjne a,%s,", bsrc(a, 1), dsrc(b, 1));
+			emitf("\n\tmov a,%s\n", bsrc(a, 1));
+			jump_ne(dsrc(b, 1));
 			put_ilb(p);
 			emitf("\n");
 		}
 		else
 		{
+			/* equal: the high bytes XOR to zero (A and C are dead
+			 * at the label either way) */
 			ralab++;
-			emitf("\tmov a,%s\n\tcjne a,%s,.R%d\n", bsrc(a, 0), dsrc(b, 0), ralab);
-			emitf("\tmov a,%s\n\tcjne a,%s,.R%d\n", bsrc(a, 1), dsrc(b, 1), ralab);
-			jump_to("sjmp", p);
+			emitf("\tmov a,%s\n", bsrc(a, 0));
+			jump_ne(dsrc(b, 0));
+			emitf(".R%d\n\tmov a,%s\n", ralab, bsrc(a, 1));
+			if (strcmp(dsrc(b, 1), "#0"))
+				emitf("\txrl a,%s\n", dsrc(b, 1));
+			jump_to("jz", p);
 			emitf(".R%d:\n", ralab);
 		}
 	}
@@ -1029,7 +1047,8 @@ static void ra_helper2(const char* name)
 	simple(nv - 2);
 	ra_place(nv - 1, P67);
 	ra_place(nv - 2, P45);
-	emitf("\tsetb " HIN "\n\tsetb " HIN2 "\n\tsetb " HOUT "\n\tlcall %s\n", name);
+	set_hbits(1, 1, 1);
+	emitf("\tlcall %s\n", name);
 	pop_n(2);
 	push_vr(P67);
 }

@@ -429,6 +429,18 @@ static int heldloc = -1; /* held loc operand, or -1 */
 #define HIN "0x7a"
 #define HOUT "0x7b"
 #define HIN2 "0x7c" /* with HIN: the item below the top is in R4:R5 */
+#define TF 0x2f /* the byte that holds them (.tf, libem/i51.h) */
+
+/* Set HIN (bit 2 of .tf), HOUT (3) and HIN2 (4) as asked: two or three
+ * at once with one ORL (3 bytes) instead of a SETB (2 bytes) each. */
+static void set_hbits(int hin, int hin2, int hout)
+{
+	int m = (hin ? 0x04 : 0) | (hout ? 0x08 : 0) | (hin2 ? 0x10 : 0);
+	if (m == 0x04 || m == 0x08 || m == 0x10)
+		emitf("\tsetb 0x%02x\n", 0x78 + (m == 0x04 ? 2 : m == 0x08 ? 3 : 4));
+	else if (m)
+		emitf("\torl 0x%02x,#0x%02x\n", TF, m);
+}
 #define FRA 0x0e /* .fra, the function return area (libem/i51.h) */
 static int held; /* R6:R7 holds the top of the EM stack */
 static int held2; /* and R4:R5 the item below it (only with held) */
@@ -607,10 +619,7 @@ static int held_op(struct e_instr* p)
 			mnem1(p);
 			return 1;
 		case op_beq: case op_bne: case op_blt: case op_ble: case op_bgt: case op_bge:
-			if (held)
-				emitf("\tsetb " HIN "\n");
-			if (held2)
-				emitf("\tsetb " HIN2 "\n");
+			set_hbits(held, held2, 0);
 			held = held2 = 0;
 			mnem1(p);
 			return 1;
@@ -622,11 +631,7 @@ static int held_op(struct e_instr* p)
 				return 0;
 			if (p->em_opcode == op_inc || p->em_opcode == op_dec || p->em_opcode == op_loi)
 				spill2(); /* one operand */
-			if (held)
-				emitf("\tsetb " HIN "\n");
-			if (held2)
-				emitf("\tsetb " HIN2 "\n"); /* two operands, both held */
-			emitf("\tsetb " HOUT "\n");
+			set_hbits(held, held2, 1); /* held2: two operands, both held */
 			mnem1(p);
 			held = 1;
 			held2 = 0;
@@ -1870,9 +1875,131 @@ static void emit_all(void)
 	}
 }
 
+/*
+ * Call thunks. A call with the EM convention ends "lcall .pushd; lcall
+ * _f; lcall .asp2": the last argument pushed from DPTR, the call, and
+ * the arguments dropped, 9 bytes. Where a file makes two or more calls
+ * of a procedure with the same push and the same asp (2, 4 or 6), each
+ * becomes "lcall .Tn" (3 bytes) and the file ends with the thunk
+ * ".Tn: lcall .pushd; lcall _f; ljmp .asp2"; likewise for .pushab, and
+ * from three calls for "lcall _f; lcall .aspN" alone. The thunk's return
+ * address stays on the hardware stack while _f runs, so a procedure's
+ * calls of itself keep the long form (recursion would need twice the
+ * hardware stack), and so do calls of setjmp, which longjmp returns
+ * from into the caller's frame.
+ */
+#define NTHUNK 256
+
+static void call_thunks(char* text)
+{
+	struct thunk { const char *push, *f, *asp; int count, n; } *t;
+	char** ln;
+	int* rep; /* rep[i]: 0 keep line i, -1 drop it, n: lcall .Tn */
+	char* s;
+	const char* cur = "";
+	size_t n = 0, i, cap = 1, curlen = 0;
+	int nt = 0, used = 0, text_sect, pass, j;
+
+	for (s = text; *s; s++)
+		cap += *s == '\n';
+	ln = malloc(cap * sizeof *ln);
+	rep = calloc(cap, sizeof *rep);
+	t = calloc(NTHUNK, sizeof *t);
+	if (!ln || !rep || !t)
+		fatal("out of memory", NULL);
+	for (s = text; *s;)
+	{
+		char* e = strchr(s, '\n');
+		ln[n++] = s;
+		if (!e)
+			break;
+		*e = 0;
+		s = e + 1;
+	}
+	/* first count the calls, then rewrite those worth a thunk */
+	for (pass = 0; pass < 2; pass++)
+	{
+		text_sect = 1;
+		for (i = 0; i < n; i++)
+		{
+			const char *push = "", *f, *asp;
+			size_t m = i, len = strlen(ln[i]);
+			if (!strncmp(ln[i], ".sect ", 6))
+				text_sect = !strcmp(ln[i], ".sect .text");
+			if (!text_sect)
+				continue;
+			if (ln[i][0] == '_' && len > 1 && ln[i][len - 1] == ':')
+			{
+				cur = ln[i]; /* the procedure (or data) being emitted */
+				curlen = len - 1;
+				continue;
+			}
+			if (!strcmp(ln[i], "\tlcall .pushd") || !strcmp(ln[i], "\tlcall .pushab"))
+				push = ln[m++] + 7;
+			if (m + 1 >= n || strncmp(ln[m], "\tlcall _", 8)
+			    || (strlen(ln[m] + 7) == curlen && !strncmp(ln[m] + 7, cur, curlen))
+			    || strstr(ln[m], "setjmp") || (strcmp(ln[m + 1], "\tlcall .asp2")
+			    && strcmp(ln[m + 1], "\tlcall .asp4") && strcmp(ln[m + 1], "\tlcall .asp6")))
+				continue;
+			f = ln[m] + 7;
+			asp = ln[m + 1] + 7;
+			for (j = 0; j < nt; j++)
+				if (!strcmp(t[j].push, push) && !strcmp(t[j].f, f) && !strcmp(t[j].asp, asp))
+					break;
+			if (pass == 0)
+			{
+				if (j == nt && nt < NTHUNK)
+				{
+					t[nt].push = push;
+					t[nt].f = f;
+					t[nt].asp = asp;
+					nt++;
+				}
+				if (j < nt)
+					t[j].count++;
+			}
+			else if (j < nt && t[j].count >= (push[0] ? 2 : 3))
+			{
+				if (!t[j].n)
+					t[j].n = ++used;
+				rep[i] = t[j].n;
+				for (len = i + 1; len <= m + 1; len++)
+					rep[len] = -1;
+			}
+			i = m + 1;
+		}
+	}
+	for (i = 0; i < n; i++)
+	{
+		if (rep[i] > 0)
+			emitf("\tlcall .T%d\n", rep[i]);
+		else if (!rep[i])
+			emitf("%s\n", ln[i]);
+	}
+	if (used)
+	{
+		emitf(".sect .text\n");
+		for (j = 1; j <= used; j++)
+		{
+			int k;
+			for (k = 0; t[k].n != j; k++)
+				;
+			emitf(".T%d:\n", j);
+			if (t[k].push[0])
+				emitf("\tlcall %s\n", t[k].push);
+			emitf("\tlcall %s\n\tljmp %s\n", t[k].f, t[k].asp);
+		}
+	}
+	free(ln);
+	free(rep);
+	free(t);
+}
+
 int main(int argc, char** argv)
 {
 	struct e_instr instr, *p = &instr;
+	struct output_buffer file = { NULL, 0, 0 };
+	const char* peep = getenv("I51_PEEP");
 
 	while (argc > 1 && (!strcmp(argv[1], "-g") || !strcmp(argv[1], "-l")
 	    || !strcmp(argv[1], "-c") || !strcmp(argv[1], "-x")))
@@ -1890,6 +2017,8 @@ int main(int argc, char** argv)
 	}
 	if (!EM_open(argc > 1 ? argv[1] : (char*)0))
 		fatal("cannot read EM: ", EM_error);
+	if (!peep || atoi(peep))
+		capture_output = &file; /* the whole file, for call_thunks */
 	/* the sections in the order of libend/em_end.s: .end (empty here)
 	 * keeps .idata and .ibss at the numbers the platform links */
 	emitf(".sect .text\n.sect .rom\n.sect .data\n.sect .bss\n.sect .end\n"
@@ -1910,6 +2039,10 @@ int main(int argc, char** argv)
 	emit_all();
 	flush_loc();
 	EM_close();
+	capture_output = NULL;
+	if (file.data)
+		call_thunks(file.data);
+	free(file.data);
 	return 0;
 }
 
