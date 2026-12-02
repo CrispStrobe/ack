@@ -1,0 +1,21 @@
+{
+  "status": "passed",
+  "source": "8ae423cd8371c491ec2c30a438981b75627638c7",
+  "path": "retained-binaries.tar.xz",
+  "bytes": 2421024,
+  "sha256": "c0871b478730cf5596550723ba288b916c46a45c8fab2ca38a3fd2e826a2858d",
+  "fileCount": 6887,
+  "expandedBytes": 127487139,
+  "inventorySha256": "7fd831af418a859054826edfffb5ee75e031db702e8247bfef896bbd1f594805",
+  "auditedArtifactReferences": 4840,
+  "auditedArtifactPaths": 4824,
+  "nativeFixtureInputPaths": 2063,
+  "allMembersReadbackVerified": true,
+  "regularFilesOnly": true,
+  "underFiveMiB": true,
+  "limits": [
+    "Preserves executable and log bytes audited in report.json; this is not new execution.",
+    "Original Wasm compiler distribution binaries and absent native compiler executables are not included.",
+    "Use raw-receipts.tar.xz for original qualification reports and expected output/exit records."
+  ]
+}
