@@ -1,0 +1,213 @@
+{
+  "status": "passed",
+  "observedAt": "2026-12-02T05:54:02.817021+00:00",
+  "sourceRevision": "7ac588f5814e4cac69e4f50d4bfde15737fc70ab",
+  "sourceTree": "974f4c88e31bff9f05a5d6d241a87e1c1e5b2986",
+  "sourceClean": true,
+  "workflow": {
+    "url": "https://github.com/CrispStrobe/ack/actions/runs/46818542184",
+    "event": "push",
+    "headBranch": "work/occam-retained-evidence-20261202",
+    "runId": 46818542184,
+    "runAttempt": 1,
+    "status": "completed",
+    "conclusion": "success"
+  },
+  "linuxJob": {
+    "id": 143246172006,
+    "url": "https://github.com/CrispStrobe/ack/actions/runs/46818542184/job/143246172006",
+    "status": "completed",
+    "conclusion": "success",
+    "actualSteps": 72,
+    "allStepsSuccessful": true,
+    "completedAt": "2026-12-02T05:49:39Z",
+    "selectedSteps": [
+      {
+        "name": "make",
+        "status": "completed",
+        "conclusion": "success",
+        "number": 7,
+        "started_at": "2026-12-02T05:38:51Z",
+        "completed_at": "2026-12-02T05:42:05Z"
+      },
+      {
+        "name": "Execute restored Fortran and Occam language runtimes",
+        "status": "completed",
+        "conclusion": "success",
+        "number": 29,
+        "started_at": "2026-12-02T05:43:57Z",
+        "completed_at": "2026-12-02T05:44:22Z"
+      },
+      {
+        "name": "Reject missing and contradictory retained Occam evidence",
+        "status": "completed",
+        "conclusion": "success",
+        "number": 30,
+        "started_at": "2026-12-02T05:44:22Z",
+        "completed_at": "2026-12-02T05:44:23Z"
+      },
+      {
+        "name": "Check compact Occam host and original EMVM compatibility",
+        "status": "completed",
+        "conclusion": "success",
+        "number": 31,
+        "started_at": "2026-12-02T05:44:23Z",
+        "completed_at": "2026-12-02T05:45:08Z"
+      },
+      {
+        "name": "Preserve restored runtime qualification",
+        "status": "completed",
+        "conclusion": "success",
+        "number": 40,
+        "started_at": "2026-12-02T05:47:08Z",
+        "completed_at": "2026-12-02T05:47:14Z"
+      }
+    ]
+  },
+  "artifact": {
+    "artifactId": 15573849499,
+    "artifactUrl": "https://github.com/CrispStrobe/ack/actions/runs/46818542184/artifacts/15573849499",
+    "observedAt": "2026-12-02T05:48:59.501579+00:00",
+    "zipBytes": 26187252,
+    "sha256": "2669b51be04237e921f713c470b226a6d0c81190466a112c9128b20a09d1a2f1",
+    "crcPassed": true,
+    "zipEntries": 5928,
+    "selectedEntries": 868
+  },
+  "archiveBytes": 440560,
+  "retainedFiles": 868,
+  "selectedUncompressedBytes": 7850029,
+  "everyArchiveMemberMatchedOriginalZipBytes": true,
+  "replayedFromFinalArchives": true,
+  "uniqueReviewedSourceInventoryPaths": 95,
+  "totals": {
+    "rows": 362,
+    "compile_observations": 362,
+    "executions": 250,
+    "files": 16
+  },
+  "rowKinds": {
+    "execution": 210,
+    "runtime-rejection": 32,
+    "compile-rejection": 112,
+    "range-check-abi": 4,
+    "narrow-store": 4
+  },
+  "fullEmInterpreterLogs": 90,
+  "retainedEvidenceTestGroupsPerTarget": 13,
+  "retainedEvidenceTestGroupsAcrossTargets": 104,
+  "targets": {
+    "em22": {
+      "counts": {
+        "rows": 44,
+        "compile_observations": 44,
+        "executions": 30,
+        "files": 2
+      },
+      "corruptionTestGroups": 13,
+      "archive": "bundles/em22.tar.xz",
+      "archiveBytes": 43932,
+      "archiveSha256": "a34760002a745eeba1b44a6553dbad183460f427a23cf964762c0895636c5f9a",
+      "retainedFiles": 125
+    },
+    "em24": {
+      "counts": {
+        "rows": 44,
+        "compile_observations": 44,
+        "executions": 30,
+        "files": 2
+      },
+      "corruptionTestGroups": 13,
+      "archive": "bundles/em24.tar.xz",
+      "archiveBytes": 45100,
+      "archiveSha256": "ce9b444d10777d2d46d4fe253042deecb33131ad0bb8693d8a6da56f78524df9",
+      "retainedFiles": 125
+    },
+    "em44": {
+      "counts": {
+        "rows": 44,
+        "compile_observations": 44,
+        "executions": 30,
+        "files": 2
+      },
+      "corruptionTestGroups": 13,
+      "archive": "bundles/em44.tar.xz",
+      "archiveBytes": 43340,
+      "archiveSha256": "5dfa8c7f0e37a45bc838aac81091aad634380a4ed259cc8135cba563ce10d7d6",
+      "retainedFiles": 125
+    },
+    "emvm": {
+      "counts": {
+        "rows": 46,
+        "compile_observations": 46,
+        "executions": 32,
+        "files": 2
+      },
+      "corruptionTestGroups": 13,
+      "archive": "bundles/emvm.tar.xz",
+      "archiveBytes": 32956,
+      "archiveSha256": "1b01ca52a15e52de06a60c2058c346f4102bd1a4859a3db2eef3e15ef729839c",
+      "retainedFiles": 99
+    },
+    "linux386": {
+      "counts": {
+        "rows": 44,
+        "compile_observations": 44,
+        "executions": 30,
+        "files": 2
+      },
+      "corruptionTestGroups": 13,
+      "archive": "bundles/linux386.tar.xz",
+      "archiveBytes": 54444,
+      "archiveSha256": "7918ec338bcfd0ed4479eca27ebe5dfb6b238894b65732054cccb92583bcf58f",
+      "retainedFiles": 94
+    },
+    "linux68k": {
+      "counts": {
+        "rows": 48,
+        "compile_observations": 48,
+        "executions": 34,
+        "files": 2
+      },
+      "corruptionTestGroups": 13,
+      "archive": "bundles/linux68k.tar.xz",
+      "archiveBytes": 58036,
+      "archiveSha256": "bb043c7efa637572d56105fb147f13920ddcde0fbf096ef1d13f2816136162d9",
+      "retainedFiles": 103
+    },
+    "linuxmips": {
+      "counts": {
+        "rows": 44,
+        "compile_observations": 44,
+        "executions": 30,
+        "files": 2
+      },
+      "corruptionTestGroups": 13,
+      "archive": "bundles/linuxmips.tar.xz",
+      "archiveBytes": 105768,
+      "archiveSha256": "da9c58093c324cd5f328dbfe21634fec0a527387c8aa4fc80d0f428415d65af5",
+      "retainedFiles": 94
+    },
+    "linuxppc": {
+      "counts": {
+        "rows": 48,
+        "compile_observations": 48,
+        "executions": 34,
+        "files": 2
+      },
+      "corruptionTestGroups": 13,
+      "archive": "bundles/linuxppc.tar.xz",
+      "archiveBytes": 56984,
+      "archiveSha256": "e0026b1c5f23e521bbcdf3fb776443366e3760521741a3cf2fbf969538288725",
+      "retainedFiles": 103
+    }
+  },
+  "limitations": [
+    "Other workflow gates and PR merge readiness are outside this audit.",
+    "The eight target outputs are the only audited runtime contents of the larger source artifact.",
+    "Replay and corruption tests do not execute the compiler or target runtime again.",
+    "Compiler observations include deliberately shared ALT compilations.",
+    "Native toolchain and emulator binaries and complete staged libraries are absent from selected outputs; recorded tool hashes were not independently rehashed.",
+    "Terminal restoration and descriptor flag observations are recorded booleans, not independently reconstructed raw state traces."
+  ]
+}

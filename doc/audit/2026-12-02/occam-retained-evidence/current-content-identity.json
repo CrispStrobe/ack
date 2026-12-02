@@ -1,0 +1,195 @@
+{
+  "schema": "ack-reconciled-followup-content-identity-v1",
+  "base": "2c48ceb8e556025ba2ebe38a0ab510c61a7061a6",
+  "base_tree": "499afd3317c8e86dfe3e2a4b8bb9ca0db885f087",
+  "base_entries": 9132,
+  "followups": {
+    "delivery_docs": {
+      "revision": "6bf5cf0b05b03ab1d4d3dc0cc268570968145440",
+      "tree": "86c23d3ba565f3a69142e87b77c3687cd25eefd0",
+      "changed_paths": [
+        "PLAN.md",
+        "README.md",
+        "doc/README.md",
+        "doc/WASM-COMPLETION-2026-12-01.md",
+        "doc/WASM-DELIVERY-2026-12-02.md",
+        "doc/WASM-EM-LIBRARIES-2026-12-01.md",
+        "doc/WASM-REBUILD-PROCESS-CLEANUP-2026-12-01.md"
+      ],
+      "unchanged_entries": 9126,
+      "entries": 9133,
+      "changes": [
+        {
+          "path": "PLAN.md",
+          "before": [
+            "100644",
+            "blob",
+            "4d7ba171ef15c4e44640befd0f139da6957d1c18"
+          ],
+          "after": [
+            "100644",
+            "blob",
+            "d17c698e86213087c00913eb3033ac1e9dcd23b2"
+          ]
+        },
+        {
+          "path": "README.md",
+          "before": [
+            "100644",
+            "blob",
+            "8c16ee34e98d2f13d4f579b70d32ce57b00dbce6"
+          ],
+          "after": [
+            "100644",
+            "blob",
+            "c78ee073815877c5ad2e7c592e6c6680b1ec91c4"
+          ]
+        },
+        {
+          "path": "doc/README.md",
+          "before": [
+            "100644",
+            "blob",
+            "9940ac39822e2ec6d45c66e6c4994f3b6aa2e76d"
+          ],
+          "after": [
+            "100644",
+            "blob",
+            "314acc9fd89c1dde91e1ade7c980de30fe977416"
+          ]
+        },
+        {
+          "path": "doc/WASM-COMPLETION-2026-12-01.md",
+          "before": [
+            "100644",
+            "blob",
+            "e777ee3160fd85785e26f80f0bd0cc2ddbc0a887"
+          ],
+          "after": [
+            "100644",
+            "blob",
+            "e75ccd6f49148e96df70861d3f419ef21f3b0b3c"
+          ]
+        },
+        {
+          "path": "doc/WASM-DELIVERY-2026-12-02.md",
+          "before": null,
+          "after": [
+            "100644",
+            "blob",
+            "1bbaa669a8116c5eb24e873e5136aadb491d400c"
+          ]
+        },
+        {
+          "path": "doc/WASM-EM-LIBRARIES-2026-12-01.md",
+          "before": [
+            "100644",
+            "blob",
+            "eb9b7500c854345a8da4a26da8e7e7ed7771161b"
+          ],
+          "after": [
+            "100644",
+            "blob",
+            "0055be94a3ec5fbd392d5cb14b7e2457c23f2139"
+          ]
+        },
+        {
+          "path": "doc/WASM-REBUILD-PROCESS-CLEANUP-2026-12-01.md",
+          "before": [
+            "100644",
+            "blob",
+            "29fec1c88a64302c1d166409dfd7942d1500181e"
+          ],
+          "after": [
+            "100644",
+            "blob",
+            "5da5cbd82d29e94cde7b7536d850a6e5aeb62b42"
+          ]
+        }
+      ]
+    },
+    "occam_followup": {
+      "revision": "7ac588f5814e4cac69e4f50d4bfde15737fc70ab",
+      "tree": "974f4c88e31bff9f05a5d6d241a87e1c1e5b2986",
+      "changed_paths": [
+        ".github/workflows/ccpp.yml",
+        ".github/workflows/wasm.yml",
+        "doc/OCCAM-RETAINED-EVIDENCE-2026-12-02.md",
+        "scripts/occam_runtime_evidence.py",
+        "scripts/test-occam-runtime.py",
+        "tests/occam/retained-evidence.py"
+      ],
+      "unchanged_entries": 9129,
+      "entries": 9135,
+      "changes": [
+        {
+          "path": ".github/workflows/ccpp.yml",
+          "before": [
+            "100644",
+            "blob",
+            "133fbd703b3f538be892f23fe74be351d40f165a"
+          ],
+          "after": [
+            "100644",
+            "blob",
+            "cf5612995a54cee969c162e7ffa0eb5b66daf1ed"
+          ]
+        },
+        {
+          "path": ".github/workflows/wasm.yml",
+          "before": [
+            "100644",
+            "blob",
+            "0ec102fd5ca6ff09bf7ab1227536361cc25cdacf"
+          ],
+          "after": [
+            "100644",
+            "blob",
+            "b62f1b1a8aad409c885e7814c32159c720a13365"
+          ]
+        },
+        {
+          "path": "doc/OCCAM-RETAINED-EVIDENCE-2026-12-02.md",
+          "before": null,
+          "after": [
+            "100644",
+            "blob",
+            "45c3e2e3e54f98f286067170a694cc875bf725ef"
+          ]
+        },
+        {
+          "path": "scripts/occam_runtime_evidence.py",
+          "before": null,
+          "after": [
+            "100644",
+            "blob",
+            "57b0747082d73bfbc54f7d92842b5fad61ac354c"
+          ]
+        },
+        {
+          "path": "scripts/test-occam-runtime.py",
+          "before": [
+            "100644",
+            "blob",
+            "66b2df60e8e71934257174c31726c12789276df2"
+          ],
+          "after": [
+            "100644",
+            "blob",
+            "8c6f5264dfb444ba614cbb4c08c25120082f8655"
+          ]
+        },
+        {
+          "path": "tests/occam/retained-evidence.py",
+          "before": null,
+          "after": [
+            "100644",
+            "blob",
+            "add1a5ef69009a14478822dd3d7495ad18f92616"
+          ]
+        }
+      ]
+    }
+  },
+  "meaning": "All non-listed Git leaf records retain the current combined candidate content. This content comparison is separate from target execution and current-source CI qualification."
+}

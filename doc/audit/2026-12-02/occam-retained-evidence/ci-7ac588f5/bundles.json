@@ -1,0 +1,3537 @@
+{
+  "sourceRevision": "7ac588f5814e4cac69e4f50d4bfde15737fc70ab",
+  "artifactId": 15573849499,
+  "artifactSha256": "2669b51be04237e921f713c470b226a6d0c81190466a112c9128b20a09d1a2f1",
+  "createdAt": "2026-12-02T05:52:46.498933+00:00",
+  "archiveFormat": "xz-compressed POSIX tar; regular files only; original file bytes, normalized mode 0644 and timestamp 0",
+  "targets": {
+    "em22": {
+      "archive": "bundles/em22.tar.xz",
+      "files": {
+        "em22/alt-input-O0.exe": {
+          "bytes": 15168,
+          "sha256": "27160dcbde71df00a1ab2e977cc27d2fed7e6947e11549c634e3fe83caf76b70"
+        },
+        "em22/alt-input-O1.exe": {
+          "bytes": 15168,
+          "sha256": "27160dcbde71df00a1ab2e977cc27d2fed7e6947e11549c634e3fe83caf76b70"
+        },
+        "em22/alt-input-nonblock-False-O0.int.mess": {
+          "bytes": 1417,
+          "sha256": "b71aad040ea0cca4fdf556aeb73a5029524b2217b9cd4a7f31b45bb0af1ff11b"
+        },
+        "em22/alt-input-nonblock-False-O1.int.mess": {
+          "bytes": 1417,
+          "sha256": "b71aad040ea0cca4fdf556aeb73a5029524b2217b9cd4a7f31b45bb0af1ff11b"
+        },
+        "em22/alt-input-nonblock-True-O0.int.mess": {
+          "bytes": 1417,
+          "sha256": "b71aad040ea0cca4fdf556aeb73a5029524b2217b9cd4a7f31b45bb0af1ff11b"
+        },
+        "em22/alt-input-nonblock-True-O1.int.mess": {
+          "bytes": 1417,
+          "sha256": "b71aad040ea0cca4fdf556aeb73a5029524b2217b9cd4a7f31b45bb0af1ff11b"
+        },
+        "em22/alt-input.m": {
+          "bytes": 538,
+          "sha256": "d47f71726ecb2d5553f60e92da63c4872eec938938f093f740517a4339a9086e"
+        },
+        "em22/arrays-O0.exe": {
+          "bytes": 15688,
+          "sha256": "4423fba72b815593fad5f02febe3fd5d06695c1ee5d512dcea4320646aa477f4"
+        },
+        "em22/arrays-O0.int.mess": {
+          "bytes": 159,
+          "sha256": "8d1ac2f11e09bc13a210422d4310da7e65b88268e1ae59d3abb8538b048ffacd"
+        },
+        "em22/arrays-O1.exe": {
+          "bytes": 15688,
+          "sha256": "4423fba72b815593fad5f02febe3fd5d06695c1ee5d512dcea4320646aa477f4"
+        },
+        "em22/arrays-O1.int.mess": {
+          "bytes": 159,
+          "sha256": "8d1ac2f11e09bc13a210422d4310da7e65b88268e1ae59d3abb8538b048ffacd"
+        },
+        "em22/arrays.m": {
+          "bytes": 1134,
+          "sha256": "96773f39e031df4484f515be9f2445fdb20f80e5e5f8e6e3983df413cecfb43d"
+        },
+        "em22/bounds-O0.exe": {
+          "bytes": 12541,
+          "sha256": "dc3c277d030d80a5031cfa01c6dfa23d5253ccf18fd69ce2607165d54f80dca7"
+        },
+        "em22/bounds-O0.int.mess": {
+          "bytes": 321,
+          "sha256": "b90bc676c805597af131639bfa944e6cbc4e88575a1ef12e692c5b43a911c047"
+        },
+        "em22/bounds-O1.exe": {
+          "bytes": 12541,
+          "sha256": "dc3c277d030d80a5031cfa01c6dfa23d5253ccf18fd69ce2607165d54f80dca7"
+        },
+        "em22/bounds-O1.int.mess": {
+          "bytes": 321,
+          "sha256": "b90bc676c805597af131639bfa944e6cbc4e88575a1ef12e692c5b43a911c047"
+        },
+        "em22/bounds.m": {
+          "bytes": 251,
+          "sha256": "0001c5b7746c7eabd9662c5217cdd0a7bf09b600e0faa9b1f724c8186e86f1f0"
+        },
+        "em22/byte-width-O0.exe": {
+          "bytes": 15212,
+          "sha256": "7a900a52096b342e30e3160383da8c37b1d737e71c84930b44c0be9a9538fe51"
+        },
+        "em22/byte-width-O0.int.mess": {
+          "bytes": 161,
+          "sha256": "5b80c0152ea42734abf2f014c9832315931cc2e4d1bb47dca2b7541307e26b11"
+        },
+        "em22/byte-width-O1.exe": {
+          "bytes": 15212,
+          "sha256": "7a900a52096b342e30e3160383da8c37b1d737e71c84930b44c0be9a9538fe51"
+        },
+        "em22/byte-width-O1.int.mess": {
+          "bytes": 161,
+          "sha256": "5b80c0152ea42734abf2f014c9832315931cc2e4d1bb47dca2b7541307e26b11"
+        },
+        "em22/byte-width.m": {
+          "bytes": 474,
+          "sha256": "2eb001d0faa81ddff28b89c56f6a98438f16150815f357d6e7a83a70efc5cb4a"
+        },
+        "em22/channels-O0.exe": {
+          "bytes": 16254,
+          "sha256": "f0ddc279d0f27845a56f44d3d9ef90e9f94e809b2c8c04bc6088b6595d7980c3"
+        },
+        "em22/channels-O0.int.mess": {
+          "bytes": 8344,
+          "sha256": "abfafdb10a66eac0ae09605e7cc02b72daebf6044f4e068c0d330e6fcc44ebd9"
+        },
+        "em22/channels-O1.exe": {
+          "bytes": 16254,
+          "sha256": "f0ddc279d0f27845a56f44d3d9ef90e9f94e809b2c8c04bc6088b6595d7980c3"
+        },
+        "em22/channels-O1.int.mess": {
+          "bytes": 8344,
+          "sha256": "abfafdb10a66eac0ae09605e7cc02b72daebf6044f4e068c0d330e6fcc44ebd9"
+        },
+        "em22/channels.m": {
+          "bytes": 1942,
+          "sha256": "b0a3b1a2f3e18b6d516c4210cff30b8284442a9b76f69f2780943b308b58dcc2"
+        },
+        "em22/copy-O0.exe": {
+          "bytes": 14372,
+          "sha256": "c3cf0034ad7ed099fd7d29a35e7d98db94841dda0345b9ccd6927329452785cb"
+        },
+        "em22/copy-O0.int.mess": {
+          "bytes": 5765,
+          "sha256": "3b3d2cfa6c55d18bc6ec8a6f864350ce8dce4e3e6b9bbde796a6913f2a856a08"
+        },
+        "em22/copy-O1.exe": {
+          "bytes": 14372,
+          "sha256": "c3cf0034ad7ed099fd7d29a35e7d98db94841dda0345b9ccd6927329452785cb"
+        },
+        "em22/copy-O1.int.mess": {
+          "bytes": 5765,
+          "sha256": "3b3d2cfa6c55d18bc6ec8a6f864350ce8dce4e3e6b9bbde796a6913f2a856a08"
+        },
+        "em22/copy.m": {
+          "bytes": 625,
+          "sha256": "a496d0578a890ca65cae9420ed7fee0c9081d19e0ccb890128f30957ef162148"
+        },
+        "em22/deadlock-O0.exe": {
+          "bytes": 14168,
+          "sha256": "e31a13d4119516675cef1406d2804b52ccad69b51804e3301c26c7cae25c9c4f"
+        },
+        "em22/deadlock-O0.int.mess": {
+          "bytes": 205,
+          "sha256": "f964ec0dc13920acf4965f7beeb509c2bf9674b51880a422d1e7644f25a32663"
+        },
+        "em22/deadlock-O1.exe": {
+          "bytes": 14168,
+          "sha256": "e31a13d4119516675cef1406d2804b52ccad69b51804e3301c26c7cae25c9c4f"
+        },
+        "em22/deadlock-O1.int.mess": {
+          "bytes": 205,
+          "sha256": "f964ec0dc13920acf4965f7beeb509c2bf9674b51880a422d1e7644f25a32663"
+        },
+        "em22/deadlock.m": {
+          "bytes": 222,
+          "sha256": "3db52fb23f755b35946175fce11be9c0d4a9e25446eb7c8beaf562eb375a9fc0"
+        },
+        "em22/files-O0.exe": {
+          "bytes": 15476,
+          "sha256": "63252f080600197dd75b56746a87c568bf99fa021e8024b3bf6a4dc62dd973d6"
+        },
+        "em22/files-O0.int.mess": {
+          "bytes": 159,
+          "sha256": "c52efd730af0e085b2f4ac23e348838818bee7bd1941e426e82d7d4a2469ce81"
+        },
+        "em22/files-O0.roundtrip.bin": {
+          "bytes": 4,
+          "sha256": "46a1fda4b60882b250ae85357e3b3e51fa7fe529c67f246b36eb16a702c7dfd6"
+        },
+        "em22/files-O1.exe": {
+          "bytes": 15476,
+          "sha256": "63252f080600197dd75b56746a87c568bf99fa021e8024b3bf6a4dc62dd973d6"
+        },
+        "em22/files-O1.int.mess": {
+          "bytes": 159,
+          "sha256": "c52efd730af0e085b2f4ac23e348838818bee7bd1941e426e82d7d4a2469ce81"
+        },
+        "em22/files-O1.roundtrip.bin": {
+          "bytes": 4,
+          "sha256": "46a1fda4b60882b250ae85357e3b3e51fa7fe529c67f246b36eb16a702c7dfd6"
+        },
+        "em22/files.m": {
+          "bytes": 1170,
+          "sha256": "3bfa87952ea616dd646935969284dc9419a4a548be2ca0f80550b9d6240ba23f"
+        },
+        "em22/hello-O0.exe": {
+          "bytes": 14180,
+          "sha256": "274cf3a02a96e1637cbe23109380c022a1896acb412d6d4bbefab4ae5de8118a"
+        },
+        "em22/hello-O0.int.mess": {
+          "bytes": 159,
+          "sha256": "0434716d4886c34b5e517b13b3a223c757a975fb7f0783cc26de0baa923aab0a"
+        },
+        "em22/hello-O1.exe": {
+          "bytes": 14180,
+          "sha256": "274cf3a02a96e1637cbe23109380c022a1896acb412d6d4bbefab4ae5de8118a"
+        },
+        "em22/hello-O1.int.mess": {
+          "bytes": 159,
+          "sha256": "0434716d4886c34b5e517b13b3a223c757a975fb7f0783cc26de0baa923aab0a"
+        },
+        "em22/hello.m": {
+          "bytes": 257,
+          "sha256": "29b026dd44226489bdff810e7a3459e87e8af4b02b7d17114d8e617c9b86aeca"
+        },
+        "em22/int.mess": {
+          "bytes": 161,
+          "sha256": "62a33436ec0f5cb8874c2cf30a1924e874216bd51dce8e696e20e82baa7b2d72"
+        },
+        "em22/integers-O0.exe": {
+          "bytes": 16114,
+          "sha256": "2a0efbf386c0065b1fad4a52a65d627c97720353725e71ceab4784adc3e64a69"
+        },
+        "em22/integers-O0.int.mess": {
+          "bytes": 159,
+          "sha256": "3c1951d7180ec53df831556e219253e6425800a5e1d37bd0e0c749b71fe53015"
+        },
+        "em22/integers-O1.exe": {
+          "bytes": 16114,
+          "sha256": "2a0efbf386c0065b1fad4a52a65d627c97720353725e71ceab4784adc3e64a69"
+        },
+        "em22/integers-O1.int.mess": {
+          "bytes": 159,
+          "sha256": "3c1951d7180ec53df831556e219253e6425800a5e1d37bd0e0c749b71fe53015"
+        },
+        "em22/integers.m": {
+          "bytes": 1711,
+          "sha256": "bdab660282f1f9a626e46031558e0f5667d293045720aa84b6ad9d62bc4ef0fc"
+        },
+        "em22/matmul-O0.exe": {
+          "bytes": 17216,
+          "sha256": "775ceb02ecb8e4eea33ea405ce874edf2122e9e2549622373fae84df1644457d"
+        },
+        "em22/matmul-O0.int.mess": {
+          "bytes": 16233,
+          "sha256": "4e9a99c305d19ecb1a652f047d9c1fe3b8186ecb1f229444f07567ae2476dc9f"
+        },
+        "em22/matmul-O1.exe": {
+          "bytes": 17216,
+          "sha256": "775ceb02ecb8e4eea33ea405ce874edf2122e9e2549622373fae84df1644457d"
+        },
+        "em22/matmul-O1.int.mess": {
+          "bytes": 16233,
+          "sha256": "4e9a99c305d19ecb1a652f047d9c1fe3b8186ecb1f229444f07567ae2476dc9f"
+        },
+        "em22/matmul.m": {
+          "bytes": 3877,
+          "sha256": "b8230c7bcff2c598bddc5e9f56af2b9a63c8cefcfbc2d2c3ac6b32cae0e50212"
+        },
+        "em22/qualification.json": {
+          "bytes": 78584,
+          "sha256": "a1cbab70c2cf5b3d89c6e5bc84643fdf5bdc3bd3aa03a095e5874f66861606d9"
+        },
+        "em22/reject-combined-string.ocm": {
+          "bytes": 315,
+          "sha256": "3fe5dfda9b387c95eae2e6859bbf950dcde6bb138339b152d65849d9d46fdc21"
+        },
+        "em22/reject-large-array.ocm": {
+          "bytes": 31,
+          "sha256": "0d20f4f8061ad88d79c517d04ce9c310545bd5cd1136d6ea259410bf522fdb06"
+        },
+        "em22/reject-long-string.ocm": {
+          "bytes": 268,
+          "sha256": "c40a82498dd500f64d3c46b834bafcfdf099d2794066cd4ced2fd3e8c5a46bef"
+        },
+        "em22/reject-remainder-zero.ocm": {
+          "bytes": 15,
+          "sha256": "4c0533ac14124eb0853c409cdf3352c6723e4fee2c9d0e35940f73bed9325f5c"
+        },
+        "em22/reject-shift-range.ocm": {
+          "bytes": 19,
+          "sha256": "0c0269cd46c9129d2cdfb635eafacce736b77a810f443833ce84d60df7c5cc8b"
+        },
+        "em22/reject-syntax.ocm": {
+          "bytes": 11,
+          "sha256": "92ab4768465cc62e10fedfd6ee107563f40aeab8c32fc30a75bfa1bc8c7f50c8"
+        },
+        "em22/reject-unsupported-port.ocm": {
+          "bytes": 5,
+          "sha256": "9bad3923eaafa2e4005dfa138dbe9fa30a54dc0f1a0bccd4dd0b27b2c784a6e1"
+        },
+        "em22/sources/alt-input-O0.ocm": {
+          "bytes": 252,
+          "sha256": "de44b68f18cde32b18b3feddd003c9a486eaccf93a954a9f6f1dbc79f85f8b3e"
+        },
+        "em22/sources/alt-input-O1.ocm": {
+          "bytes": 252,
+          "sha256": "de44b68f18cde32b18b3feddd003c9a486eaccf93a954a9f6f1dbc79f85f8b3e"
+        },
+        "em22/sources/arrays-O0.ocm": {
+          "bytes": 549,
+          "sha256": "c29fbfea2c8b18744c93921b53f1618cd2d3eec0b92b0ce2c12c182b39cf477b"
+        },
+        "em22/sources/arrays-O1.ocm": {
+          "bytes": 549,
+          "sha256": "c29fbfea2c8b18744c93921b53f1618cd2d3eec0b92b0ce2c12c182b39cf477b"
+        },
+        "em22/sources/bounds-O0.ocm": {
+          "bytes": 64,
+          "sha256": "c1ff1558235ea640b1047b17b46e979ab48521726b66102a000d95321b52cefb"
+        },
+        "em22/sources/bounds-O1.ocm": {
+          "bytes": 64,
+          "sha256": "c1ff1558235ea640b1047b17b46e979ab48521726b66102a000d95321b52cefb"
+        },
+        "em22/sources/byte-width-O0.ocm": {
+          "bytes": 605,
+          "sha256": "30d173b5d459e5eccd9a89c1ebc96674190b66a105bb46c188435ea2b615f5d3"
+        },
+        "em22/sources/byte-width-O1.ocm": {
+          "bytes": 605,
+          "sha256": "30d173b5d459e5eccd9a89c1ebc96674190b66a105bb46c188435ea2b615f5d3"
+        },
+        "em22/sources/channels-O0.ocm": {
+          "bytes": 995,
+          "sha256": "7ee8746c0650380d1e05b06776224e95ef0d614968b7f569778f902c9918117a"
+        },
+        "em22/sources/channels-O1.ocm": {
+          "bytes": 995,
+          "sha256": "7ee8746c0650380d1e05b06776224e95ef0d614968b7f569778f902c9918117a"
+        },
+        "em22/sources/combined-string-O0.ocm": {
+          "bytes": 315,
+          "sha256": "3fe5dfda9b387c95eae2e6859bbf950dcde6bb138339b152d65849d9d46fdc21"
+        },
+        "em22/sources/combined-string-O1.ocm": {
+          "bytes": 315,
+          "sha256": "3fe5dfda9b387c95eae2e6859bbf950dcde6bb138339b152d65849d9d46fdc21"
+        },
+        "em22/sources/copy-O0.ocm": {
+          "bytes": 308,
+          "sha256": "3868d45f04610c1038b9ac0d940da19e4b1858b2459edd3cb5d24c3e57b25a65"
+        },
+        "em22/sources/copy-O1.ocm": {
+          "bytes": 308,
+          "sha256": "3868d45f04610c1038b9ac0d940da19e4b1858b2459edd3cb5d24c3e57b25a65"
+        },
+        "em22/sources/deadlock-O0.ocm": {
+          "bytes": 45,
+          "sha256": "24b16744e412c2187d63366fba4cbdd9ee96baacc94f23889051e378a8bf1761"
+        },
+        "em22/sources/deadlock-O1.ocm": {
+          "bytes": 45,
+          "sha256": "24b16744e412c2187d63366fba4cbdd9ee96baacc94f23889051e378a8bf1761"
+        },
+        "em22/sources/files-O0.ocm": {
+          "bytes": 643,
+          "sha256": "16da0d3d696fcc95e72b205ddd5adbb2b9c4ba2a790e8b6d33e5703339d6fb61"
+        },
+        "em22/sources/files-O1.ocm": {
+          "bytes": 643,
+          "sha256": "16da0d3d696fcc95e72b205ddd5adbb2b9c4ba2a790e8b6d33e5703339d6fb61"
+        },
+        "em22/sources/hello-O0.ocm": {
+          "bytes": 29,
+          "sha256": "df971afbad5dbe74116512ca201406a038dca3a1d2d27ee41b71eddac0a07be7"
+        },
+        "em22/sources/hello-O1.ocm": {
+          "bytes": 29,
+          "sha256": "df971afbad5dbe74116512ca201406a038dca3a1d2d27ee41b71eddac0a07be7"
+        },
+        "em22/sources/integers-O0.ocm": {
+          "bytes": 1182,
+          "sha256": "90ba8ad58ae6e4a5e2191e1afcb4fd41aa727dc2ed4521083ca956b6eb63a394"
+        },
+        "em22/sources/integers-O1.ocm": {
+          "bytes": 1182,
+          "sha256": "90ba8ad58ae6e4a5e2191e1afcb4fd41aa727dc2ed4521083ca956b6eb63a394"
+        },
+        "em22/sources/large-array-O0.ocm": {
+          "bytes": 31,
+          "sha256": "0d20f4f8061ad88d79c517d04ce9c310545bd5cd1136d6ea259410bf522fdb06"
+        },
+        "em22/sources/large-array-O1.ocm": {
+          "bytes": 31,
+          "sha256": "0d20f4f8061ad88d79c517d04ce9c310545bd5cd1136d6ea259410bf522fdb06"
+        },
+        "em22/sources/long-string-O0.ocm": {
+          "bytes": 268,
+          "sha256": "c40a82498dd500f64d3c46b834bafcfdf099d2794066cd4ced2fd3e8c5a46bef"
+        },
+        "em22/sources/long-string-O1.ocm": {
+          "bytes": 268,
+          "sha256": "c40a82498dd500f64d3c46b834bafcfdf099d2794066cd4ced2fd3e8c5a46bef"
+        },
+        "em22/sources/matmul-O0.ocm": {
+          "bytes": 1874,
+          "sha256": "383d8201697cd56cf734ee6647e10e2682c4d4e46d94edaa3f0906a92941486f"
+        },
+        "em22/sources/matmul-O1.ocm": {
+          "bytes": 1874,
+          "sha256": "383d8201697cd56cf734ee6647e10e2682c4d4e46d94edaa3f0906a92941486f"
+        },
+        "em22/sources/remainder-zero-O0.ocm": {
+          "bytes": 15,
+          "sha256": "4c0533ac14124eb0853c409cdf3352c6723e4fee2c9d0e35940f73bed9325f5c"
+        },
+        "em22/sources/remainder-zero-O1.ocm": {
+          "bytes": 15,
+          "sha256": "4c0533ac14124eb0853c409cdf3352c6723e4fee2c9d0e35940f73bed9325f5c"
+        },
+        "em22/sources/shift-range-O0.ocm": {
+          "bytes": 19,
+          "sha256": "0c0269cd46c9129d2cdfb635eafacce736b77a810f443833ce84d60df7c5cc8b"
+        },
+        "em22/sources/shift-range-O1.ocm": {
+          "bytes": 19,
+          "sha256": "0c0269cd46c9129d2cdfb635eafacce736b77a810f443833ce84d60df7c5cc8b"
+        },
+        "em22/sources/syntax-O0.ocm": {
+          "bytes": 11,
+          "sha256": "92ab4768465cc62e10fedfd6ee107563f40aeab8c32fc30a75bfa1bc8c7f50c8"
+        },
+        "em22/sources/syntax-O1.ocm": {
+          "bytes": 11,
+          "sha256": "92ab4768465cc62e10fedfd6ee107563f40aeab8c32fc30a75bfa1bc8c7f50c8"
+        },
+        "em22/sources/terminal-O0.ocm": {
+          "bytes": 84,
+          "sha256": "706bff98947d091692faf4520b6a2b26c18335d66a4e70aa72bb1e71fc1a01af"
+        },
+        "em22/sources/terminal-O1.ocm": {
+          "bytes": 84,
+          "sha256": "706bff98947d091692faf4520b6a2b26c18335d66a4e70aa72bb1e71fc1a01af"
+        },
+        "em22/sources/unsupported-port-O0.ocm": {
+          "bytes": 5,
+          "sha256": "9bad3923eaafa2e4005dfa138dbe9fa30a54dc0f1a0bccd4dd0b27b2c784a6e1"
+        },
+        "em22/sources/unsupported-port-O1.ocm": {
+          "bytes": 5,
+          "sha256": "9bad3923eaafa2e4005dfa138dbe9fa30a54dc0f1a0bccd4dd0b27b2c784a6e1"
+        },
+        "em22/sources/use_prnt-O0.ocm": {
+          "bytes": 285,
+          "sha256": "30001947acdd320575f7553572bae7c1398f558239849580f48f0f7af72137b0"
+        },
+        "em22/sources/use_prnt-O1.ocm": {
+          "bytes": 285,
+          "sha256": "30001947acdd320575f7553572bae7c1398f558239849580f48f0f7af72137b0"
+        },
+        "em22/sources/xxtoy-O0.ocm": {
+          "bytes": 449,
+          "sha256": "8cffd8e1e49eb2cfa7e0f947bf755414d5be6fdb431d5cc5aef75de1901ab11b"
+        },
+        "em22/sources/xxtoy-O1.ocm": {
+          "bytes": 449,
+          "sha256": "8cffd8e1e49eb2cfa7e0f947bf755414d5be6fdb431d5cc5aef75de1901ab11b"
+        },
+        "em22/terminal-O0.exe": {
+          "bytes": 14194,
+          "sha256": "3bb5de90abddf6a21c4046aa97ca36e43dab99e8b54a1f8438b2c51c50c448b9"
+        },
+        "em22/terminal-O0.int.mess": {
+          "bytes": 161,
+          "sha256": "62a33436ec0f5cb8874c2cf30a1924e874216bd51dce8e696e20e82baa7b2d72"
+        },
+        "em22/terminal-O1.exe": {
+          "bytes": 14194,
+          "sha256": "3bb5de90abddf6a21c4046aa97ca36e43dab99e8b54a1f8438b2c51c50c448b9"
+        },
+        "em22/terminal-O1.int.mess": {
+          "bytes": 161,
+          "sha256": "62a33436ec0f5cb8874c2cf30a1924e874216bd51dce8e696e20e82baa7b2d72"
+        },
+        "em22/terminal.m": {
+          "bytes": 299,
+          "sha256": "ade6f7900c7273966e6d638c7a14dad19e0b68274c975a57b961b4e24ebe1108"
+        },
+        "em22/use_prnt-O0.exe": {
+          "bytes": 15280,
+          "sha256": "51301274e48502125b59a5eee48a421acfa6ab995c452c0cc1edd344f0ce9001"
+        },
+        "em22/use_prnt-O0.int.mess": {
+          "bytes": 6058,
+          "sha256": "cbdc3dfe3404d2653f38d79b069a4127cecfa5a5080af1de3cc36b3dd9e3c7e8"
+        },
+        "em22/use_prnt-O1.exe": {
+          "bytes": 15280,
+          "sha256": "51301274e48502125b59a5eee48a421acfa6ab995c452c0cc1edd344f0ce9001"
+        },
+        "em22/use_prnt-O1.int.mess": {
+          "bytes": 6058,
+          "sha256": "cbdc3dfe3404d2653f38d79b069a4127cecfa5a5080af1de3cc36b3dd9e3c7e8"
+        },
+        "em22/use_prnt.m": {
+          "bytes": 2042,
+          "sha256": "be844450dcb523b61f58d21c2f8272f7d97abb571afa03400e79e2bb74a427c3"
+        },
+        "em22/xxtoy-O0.exe": {
+          "bytes": 14432,
+          "sha256": "1fdc3cda8117c9fe762ad23898b81f407f172d4da5a457aef25f730a4a159482"
+        },
+        "em22/xxtoy-O0.int.mess": {
+          "bytes": 6686,
+          "sha256": "bbe95965f863e5601cba73bcb235aa59e2c470fcf01f49efc72b25c8255fd1c0"
+        },
+        "em22/xxtoy-O1.exe": {
+          "bytes": 14432,
+          "sha256": "1fdc3cda8117c9fe762ad23898b81f407f172d4da5a457aef25f730a4a159482"
+        },
+        "em22/xxtoy-O1.int.mess": {
+          "bytes": 6686,
+          "sha256": "bbe95965f863e5601cba73bcb235aa59e2c470fcf01f49efc72b25c8255fd1c0"
+        },
+        "em22/xxtoy.m": {
+          "bytes": 733,
+          "sha256": "a97a54dd6a2aea43d3fe4ff03d63f93127c4b13f6932dc04e60728c6f7448914"
+        }
+      },
+      "bytes": 43932,
+      "sha256": "a34760002a745eeba1b44a6553dbad183460f427a23cf964762c0895636c5f9a"
+    },
+    "em24": {
+      "archive": "bundles/em24.tar.xz",
+      "files": {
+        "em24/alt-input-O0.exe": {
+          "bytes": 19074,
+          "sha256": "36c7408f334b2372d5490a02a9df36fd6ef9c83614fc81e141c760f5140de4ed"
+        },
+        "em24/alt-input-O1.exe": {
+          "bytes": 19074,
+          "sha256": "36c7408f334b2372d5490a02a9df36fd6ef9c83614fc81e141c760f5140de4ed"
+        },
+        "em24/alt-input-nonblock-False-O0.int.mess": {
+          "bytes": 1702,
+          "sha256": "4e8dbe9e07ca2efc0c4909a334a4f8b3b01699d93ac6215b7d84612e17b090b7"
+        },
+        "em24/alt-input-nonblock-False-O1.int.mess": {
+          "bytes": 1702,
+          "sha256": "4e8dbe9e07ca2efc0c4909a334a4f8b3b01699d93ac6215b7d84612e17b090b7"
+        },
+        "em24/alt-input-nonblock-True-O0.int.mess": {
+          "bytes": 1702,
+          "sha256": "4e8dbe9e07ca2efc0c4909a334a4f8b3b01699d93ac6215b7d84612e17b090b7"
+        },
+        "em24/alt-input-nonblock-True-O1.int.mess": {
+          "bytes": 1702,
+          "sha256": "4e8dbe9e07ca2efc0c4909a334a4f8b3b01699d93ac6215b7d84612e17b090b7"
+        },
+        "em24/alt-input.m": {
+          "bytes": 538,
+          "sha256": "4eba68dbc82a4a1343874487a942d9e66a4e38a83624965fab128b2048e718eb"
+        },
+        "em24/arrays-O0.exe": {
+          "bytes": 19670,
+          "sha256": "cea524e3e80a57bf5607998aef7adf553bcb61ca2a7e84fdf9314cfc56221fcc"
+        },
+        "em24/arrays-O0.int.mess": {
+          "bytes": 159,
+          "sha256": "dd1679556d3a3f895d23a5bf6b498c4c400f19b74edf575efb4a319c8eb404b5"
+        },
+        "em24/arrays-O1.exe": {
+          "bytes": 19670,
+          "sha256": "cea524e3e80a57bf5607998aef7adf553bcb61ca2a7e84fdf9314cfc56221fcc"
+        },
+        "em24/arrays-O1.int.mess": {
+          "bytes": 159,
+          "sha256": "dd1679556d3a3f895d23a5bf6b498c4c400f19b74edf575efb4a319c8eb404b5"
+        },
+        "em24/arrays.m": {
+          "bytes": 1134,
+          "sha256": "7ad22440788b4f554b1735db3441f1ba204ffa7db5e8ba6bb62be20f7f032647"
+        },
+        "em24/bounds-O0.exe": {
+          "bytes": 15536,
+          "sha256": "48173de1542291921e41c4db89077192984b212859851aa5ac0e3edbab1f9a0a"
+        },
+        "em24/bounds-O0.int.mess": {
+          "bytes": 321,
+          "sha256": "d8bc3d3449c644dd757fbd387102701a72aab870821e6ae12cb1c429381767ca"
+        },
+        "em24/bounds-O1.exe": {
+          "bytes": 15536,
+          "sha256": "48173de1542291921e41c4db89077192984b212859851aa5ac0e3edbab1f9a0a"
+        },
+        "em24/bounds-O1.int.mess": {
+          "bytes": 321,
+          "sha256": "d8bc3d3449c644dd757fbd387102701a72aab870821e6ae12cb1c429381767ca"
+        },
+        "em24/bounds.m": {
+          "bytes": 251,
+          "sha256": "92b28419ed9b9172eef774047de2091c76e888ba109679ffb6244651f2a9323f"
+        },
+        "em24/byte-width-O0.exe": {
+          "bytes": 19110,
+          "sha256": "c66db9c2c1c1fd4f66d28487f7c93b31d84224ca0935af4af4d1322f92de0500"
+        },
+        "em24/byte-width-O0.int.mess": {
+          "bytes": 161,
+          "sha256": "ca7dec5baa640ef7e32f21e34becbc0a7fb5d43605652447b775b90499ea1d43"
+        },
+        "em24/byte-width-O1.exe": {
+          "bytes": 19110,
+          "sha256": "c66db9c2c1c1fd4f66d28487f7c93b31d84224ca0935af4af4d1322f92de0500"
+        },
+        "em24/byte-width-O1.int.mess": {
+          "bytes": 161,
+          "sha256": "ca7dec5baa640ef7e32f21e34becbc0a7fb5d43605652447b775b90499ea1d43"
+        },
+        "em24/byte-width.m": {
+          "bytes": 474,
+          "sha256": "23e9ca2ac67a1dc12b1bb9e39310dd3d118d96e3a4bf7a4762c5b78752003fc3"
+        },
+        "em24/channels-O0.exe": {
+          "bytes": 20406,
+          "sha256": "b143a3c29b2f21aff40d27664e95609ec9ebeb8fbf979b6287c05a599afd6d13"
+        },
+        "em24/channels-O0.int.mess": {
+          "bytes": 8627,
+          "sha256": "214f7a7ab1d8edd9934e923b458de3400a90cd8c6794b1e15525735fcf432029"
+        },
+        "em24/channels-O1.exe": {
+          "bytes": 20406,
+          "sha256": "b143a3c29b2f21aff40d27664e95609ec9ebeb8fbf979b6287c05a599afd6d13"
+        },
+        "em24/channels-O1.int.mess": {
+          "bytes": 8627,
+          "sha256": "214f7a7ab1d8edd9934e923b458de3400a90cd8c6794b1e15525735fcf432029"
+        },
+        "em24/channels.m": {
+          "bytes": 2004,
+          "sha256": "fcfbc850f8366e12a4aed24255e6b87f589bea69115729b3f042dc213fc2a4b6"
+        },
+        "em24/copy-O0.exe": {
+          "bytes": 17890,
+          "sha256": "baf109674925e1a87dce1bc9f401dc77dd4485c8a323a43c4b2ad1b15c3f8d5a"
+        },
+        "em24/copy-O0.int.mess": {
+          "bytes": 6049,
+          "sha256": "7622ad191fcc014bdad25d3fa55ee647307260d4219d46fe0b6360969db27af2"
+        },
+        "em24/copy-O1.exe": {
+          "bytes": 17890,
+          "sha256": "baf109674925e1a87dce1bc9f401dc77dd4485c8a323a43c4b2ad1b15c3f8d5a"
+        },
+        "em24/copy-O1.int.mess": {
+          "bytes": 6049,
+          "sha256": "7622ad191fcc014bdad25d3fa55ee647307260d4219d46fe0b6360969db27af2"
+        },
+        "em24/copy.m": {
+          "bytes": 625,
+          "sha256": "aa4eac3eb66d91341fb29197f8650213cc3a321f05c9c0f2660c79faf1467f6e"
+        },
+        "em24/deadlock-O0.exe": {
+          "bytes": 17660,
+          "sha256": "a85d75f01fe7f9fc8b170aeb75ccf6bc5123de9a0aef2048a463498687ef9fc4"
+        },
+        "em24/deadlock-O0.int.mess": {
+          "bytes": 205,
+          "sha256": "710ad18ac32cf372cfa2e88a0f3863704c586840ddb54d562ce158af5c2d2fed"
+        },
+        "em24/deadlock-O1.exe": {
+          "bytes": 17660,
+          "sha256": "a85d75f01fe7f9fc8b170aeb75ccf6bc5123de9a0aef2048a463498687ef9fc4"
+        },
+        "em24/deadlock-O1.int.mess": {
+          "bytes": 205,
+          "sha256": "710ad18ac32cf372cfa2e88a0f3863704c586840ddb54d562ce158af5c2d2fed"
+        },
+        "em24/deadlock.m": {
+          "bytes": 222,
+          "sha256": "29cf42467527e45bab424f6647a6946cb7efa00ec568c9f93d714d8e89342666"
+        },
+        "em24/files-O0.exe": {
+          "bytes": 19396,
+          "sha256": "1df18a7cda4ff6248956e27c7d45d3702c8cd935cc7f0e6fc419a79a657104df"
+        },
+        "em24/files-O0.int.mess": {
+          "bytes": 159,
+          "sha256": "7eac66ac9f37470dfe7d5635f1ff36951c368ec3d01b286f8f3d925117c0d7e0"
+        },
+        "em24/files-O0.roundtrip.bin": {
+          "bytes": 4,
+          "sha256": "46a1fda4b60882b250ae85357e3b3e51fa7fe529c67f246b36eb16a702c7dfd6"
+        },
+        "em24/files-O1.exe": {
+          "bytes": 19396,
+          "sha256": "1df18a7cda4ff6248956e27c7d45d3702c8cd935cc7f0e6fc419a79a657104df"
+        },
+        "em24/files-O1.int.mess": {
+          "bytes": 159,
+          "sha256": "7eac66ac9f37470dfe7d5635f1ff36951c368ec3d01b286f8f3d925117c0d7e0"
+        },
+        "em24/files-O1.roundtrip.bin": {
+          "bytes": 4,
+          "sha256": "46a1fda4b60882b250ae85357e3b3e51fa7fe529c67f246b36eb16a702c7dfd6"
+        },
+        "em24/files.m": {
+          "bytes": 1170,
+          "sha256": "04654acefbb3c8ff3202eab235506ccef4581960c16b255f80948264cb012158"
+        },
+        "em24/hello-O0.exe": {
+          "bytes": 17676,
+          "sha256": "f49ff888065c80c16ccc9c5f3e29f295cd70788d7a8c9208b229ca8c299532f2"
+        },
+        "em24/hello-O0.int.mess": {
+          "bytes": 159,
+          "sha256": "6d382ea32163cfa11fbfc623e545c0271f650a4a6060b00315f5524bcd22a595"
+        },
+        "em24/hello-O1.exe": {
+          "bytes": 17676,
+          "sha256": "f49ff888065c80c16ccc9c5f3e29f295cd70788d7a8c9208b229ca8c299532f2"
+        },
+        "em24/hello-O1.int.mess": {
+          "bytes": 159,
+          "sha256": "6d382ea32163cfa11fbfc623e545c0271f650a4a6060b00315f5524bcd22a595"
+        },
+        "em24/hello.m": {
+          "bytes": 257,
+          "sha256": "bc1f274d1b3979c1c533cc29e67293c664df8047210af1f84a2db5d766ce528f"
+        },
+        "em24/int.mess": {
+          "bytes": 161,
+          "sha256": "8f0113301e0f24b06ae17e12bca829c9d153f265612eed62197e19550c261d93"
+        },
+        "em24/integers-O0.exe": {
+          "bytes": 20136,
+          "sha256": "636273a2bffd1cec0e8a0a6fe34ae7569bf539772d47acceaa4bde9eb6bfb778"
+        },
+        "em24/integers-O0.int.mess": {
+          "bytes": 159,
+          "sha256": "b48a157a2bc307b77d1d04d1bfcab03837c3681e140f4817f21068fcb1d80e06"
+        },
+        "em24/integers-O1.exe": {
+          "bytes": 20136,
+          "sha256": "636273a2bffd1cec0e8a0a6fe34ae7569bf539772d47acceaa4bde9eb6bfb778"
+        },
+        "em24/integers-O1.int.mess": {
+          "bytes": 159,
+          "sha256": "b48a157a2bc307b77d1d04d1bfcab03837c3681e140f4817f21068fcb1d80e06"
+        },
+        "em24/integers.m": {
+          "bytes": 1729,
+          "sha256": "b6b770e697c2f9a6e992617c48146086c17166fa366265888160d2a421e16c1b"
+        },
+        "em24/matmul-O0.exe": {
+          "bytes": 21376,
+          "sha256": "b90c3f551b77a54414744bfa705e5d66a6476d03ee8f90a1f9be808051f9a407"
+        },
+        "em24/matmul-O0.int.mess": {
+          "bytes": 16953,
+          "sha256": "bc897f2503dacb72ed4b58dc7f85458a57ab793a446830bbd7bd2e9beec65df5"
+        },
+        "em24/matmul-O1.exe": {
+          "bytes": 21376,
+          "sha256": "b90c3f551b77a54414744bfa705e5d66a6476d03ee8f90a1f9be808051f9a407"
+        },
+        "em24/matmul-O1.int.mess": {
+          "bytes": 16953,
+          "sha256": "bc897f2503dacb72ed4b58dc7f85458a57ab793a446830bbd7bd2e9beec65df5"
+        },
+        "em24/matmul.m": {
+          "bytes": 3895,
+          "sha256": "c215835933e4dd2a0bf33862e08dd3a565f287e14ddc211cdb52d89a65ef19d6"
+        },
+        "em24/qualification.json": {
+          "bytes": 78944,
+          "sha256": "5b9841b255ce714459234955160fdb1b4d7ce9af5f0996459cabc08d873161f5"
+        },
+        "em24/reject-combined-string.ocm": {
+          "bytes": 315,
+          "sha256": "3fe5dfda9b387c95eae2e6859bbf950dcde6bb138339b152d65849d9d46fdc21"
+        },
+        "em24/reject-large-array.ocm": {
+          "bytes": 31,
+          "sha256": "0d20f4f8061ad88d79c517d04ce9c310545bd5cd1136d6ea259410bf522fdb06"
+        },
+        "em24/reject-long-string.ocm": {
+          "bytes": 268,
+          "sha256": "c40a82498dd500f64d3c46b834bafcfdf099d2794066cd4ced2fd3e8c5a46bef"
+        },
+        "em24/reject-remainder-zero.ocm": {
+          "bytes": 15,
+          "sha256": "4c0533ac14124eb0853c409cdf3352c6723e4fee2c9d0e35940f73bed9325f5c"
+        },
+        "em24/reject-shift-range.ocm": {
+          "bytes": 19,
+          "sha256": "0c0269cd46c9129d2cdfb635eafacce736b77a810f443833ce84d60df7c5cc8b"
+        },
+        "em24/reject-syntax.ocm": {
+          "bytes": 11,
+          "sha256": "92ab4768465cc62e10fedfd6ee107563f40aeab8c32fc30a75bfa1bc8c7f50c8"
+        },
+        "em24/reject-unsupported-port.ocm": {
+          "bytes": 5,
+          "sha256": "9bad3923eaafa2e4005dfa138dbe9fa30a54dc0f1a0bccd4dd0b27b2c784a6e1"
+        },
+        "em24/sources/alt-input-O0.ocm": {
+          "bytes": 252,
+          "sha256": "de44b68f18cde32b18b3feddd003c9a486eaccf93a954a9f6f1dbc79f85f8b3e"
+        },
+        "em24/sources/alt-input-O1.ocm": {
+          "bytes": 252,
+          "sha256": "de44b68f18cde32b18b3feddd003c9a486eaccf93a954a9f6f1dbc79f85f8b3e"
+        },
+        "em24/sources/arrays-O0.ocm": {
+          "bytes": 549,
+          "sha256": "c29fbfea2c8b18744c93921b53f1618cd2d3eec0b92b0ce2c12c182b39cf477b"
+        },
+        "em24/sources/arrays-O1.ocm": {
+          "bytes": 549,
+          "sha256": "c29fbfea2c8b18744c93921b53f1618cd2d3eec0b92b0ce2c12c182b39cf477b"
+        },
+        "em24/sources/bounds-O0.ocm": {
+          "bytes": 64,
+          "sha256": "c1ff1558235ea640b1047b17b46e979ab48521726b66102a000d95321b52cefb"
+        },
+        "em24/sources/bounds-O1.ocm": {
+          "bytes": 64,
+          "sha256": "c1ff1558235ea640b1047b17b46e979ab48521726b66102a000d95321b52cefb"
+        },
+        "em24/sources/byte-width-O0.ocm": {
+          "bytes": 605,
+          "sha256": "30d173b5d459e5eccd9a89c1ebc96674190b66a105bb46c188435ea2b615f5d3"
+        },
+        "em24/sources/byte-width-O1.ocm": {
+          "bytes": 605,
+          "sha256": "30d173b5d459e5eccd9a89c1ebc96674190b66a105bb46c188435ea2b615f5d3"
+        },
+        "em24/sources/channels-O0.ocm": {
+          "bytes": 995,
+          "sha256": "7ee8746c0650380d1e05b06776224e95ef0d614968b7f569778f902c9918117a"
+        },
+        "em24/sources/channels-O1.ocm": {
+          "bytes": 995,
+          "sha256": "7ee8746c0650380d1e05b06776224e95ef0d614968b7f569778f902c9918117a"
+        },
+        "em24/sources/combined-string-O0.ocm": {
+          "bytes": 315,
+          "sha256": "3fe5dfda9b387c95eae2e6859bbf950dcde6bb138339b152d65849d9d46fdc21"
+        },
+        "em24/sources/combined-string-O1.ocm": {
+          "bytes": 315,
+          "sha256": "3fe5dfda9b387c95eae2e6859bbf950dcde6bb138339b152d65849d9d46fdc21"
+        },
+        "em24/sources/copy-O0.ocm": {
+          "bytes": 308,
+          "sha256": "3868d45f04610c1038b9ac0d940da19e4b1858b2459edd3cb5d24c3e57b25a65"
+        },
+        "em24/sources/copy-O1.ocm": {
+          "bytes": 308,
+          "sha256": "3868d45f04610c1038b9ac0d940da19e4b1858b2459edd3cb5d24c3e57b25a65"
+        },
+        "em24/sources/deadlock-O0.ocm": {
+          "bytes": 45,
+          "sha256": "24b16744e412c2187d63366fba4cbdd9ee96baacc94f23889051e378a8bf1761"
+        },
+        "em24/sources/deadlock-O1.ocm": {
+          "bytes": 45,
+          "sha256": "24b16744e412c2187d63366fba4cbdd9ee96baacc94f23889051e378a8bf1761"
+        },
+        "em24/sources/files-O0.ocm": {
+          "bytes": 643,
+          "sha256": "16da0d3d696fcc95e72b205ddd5adbb2b9c4ba2a790e8b6d33e5703339d6fb61"
+        },
+        "em24/sources/files-O1.ocm": {
+          "bytes": 643,
+          "sha256": "16da0d3d696fcc95e72b205ddd5adbb2b9c4ba2a790e8b6d33e5703339d6fb61"
+        },
+        "em24/sources/hello-O0.ocm": {
+          "bytes": 29,
+          "sha256": "df971afbad5dbe74116512ca201406a038dca3a1d2d27ee41b71eddac0a07be7"
+        },
+        "em24/sources/hello-O1.ocm": {
+          "bytes": 29,
+          "sha256": "df971afbad5dbe74116512ca201406a038dca3a1d2d27ee41b71eddac0a07be7"
+        },
+        "em24/sources/integers-O0.ocm": {
+          "bytes": 1182,
+          "sha256": "90ba8ad58ae6e4a5e2191e1afcb4fd41aa727dc2ed4521083ca956b6eb63a394"
+        },
+        "em24/sources/integers-O1.ocm": {
+          "bytes": 1182,
+          "sha256": "90ba8ad58ae6e4a5e2191e1afcb4fd41aa727dc2ed4521083ca956b6eb63a394"
+        },
+        "em24/sources/large-array-O0.ocm": {
+          "bytes": 31,
+          "sha256": "0d20f4f8061ad88d79c517d04ce9c310545bd5cd1136d6ea259410bf522fdb06"
+        },
+        "em24/sources/large-array-O1.ocm": {
+          "bytes": 31,
+          "sha256": "0d20f4f8061ad88d79c517d04ce9c310545bd5cd1136d6ea259410bf522fdb06"
+        },
+        "em24/sources/long-string-O0.ocm": {
+          "bytes": 268,
+          "sha256": "c40a82498dd500f64d3c46b834bafcfdf099d2794066cd4ced2fd3e8c5a46bef"
+        },
+        "em24/sources/long-string-O1.ocm": {
+          "bytes": 268,
+          "sha256": "c40a82498dd500f64d3c46b834bafcfdf099d2794066cd4ced2fd3e8c5a46bef"
+        },
+        "em24/sources/matmul-O0.ocm": {
+          "bytes": 1874,
+          "sha256": "383d8201697cd56cf734ee6647e10e2682c4d4e46d94edaa3f0906a92941486f"
+        },
+        "em24/sources/matmul-O1.ocm": {
+          "bytes": 1874,
+          "sha256": "383d8201697cd56cf734ee6647e10e2682c4d4e46d94edaa3f0906a92941486f"
+        },
+        "em24/sources/remainder-zero-O0.ocm": {
+          "bytes": 15,
+          "sha256": "4c0533ac14124eb0853c409cdf3352c6723e4fee2c9d0e35940f73bed9325f5c"
+        },
+        "em24/sources/remainder-zero-O1.ocm": {
+          "bytes": 15,
+          "sha256": "4c0533ac14124eb0853c409cdf3352c6723e4fee2c9d0e35940f73bed9325f5c"
+        },
+        "em24/sources/shift-range-O0.ocm": {
+          "bytes": 19,
+          "sha256": "0c0269cd46c9129d2cdfb635eafacce736b77a810f443833ce84d60df7c5cc8b"
+        },
+        "em24/sources/shift-range-O1.ocm": {
+          "bytes": 19,
+          "sha256": "0c0269cd46c9129d2cdfb635eafacce736b77a810f443833ce84d60df7c5cc8b"
+        },
+        "em24/sources/syntax-O0.ocm": {
+          "bytes": 11,
+          "sha256": "92ab4768465cc62e10fedfd6ee107563f40aeab8c32fc30a75bfa1bc8c7f50c8"
+        },
+        "em24/sources/syntax-O1.ocm": {
+          "bytes": 11,
+          "sha256": "92ab4768465cc62e10fedfd6ee107563f40aeab8c32fc30a75bfa1bc8c7f50c8"
+        },
+        "em24/sources/terminal-O0.ocm": {
+          "bytes": 84,
+          "sha256": "706bff98947d091692faf4520b6a2b26c18335d66a4e70aa72bb1e71fc1a01af"
+        },
+        "em24/sources/terminal-O1.ocm": {
+          "bytes": 84,
+          "sha256": "706bff98947d091692faf4520b6a2b26c18335d66a4e70aa72bb1e71fc1a01af"
+        },
+        "em24/sources/unsupported-port-O0.ocm": {
+          "bytes": 5,
+          "sha256": "9bad3923eaafa2e4005dfa138dbe9fa30a54dc0f1a0bccd4dd0b27b2c784a6e1"
+        },
+        "em24/sources/unsupported-port-O1.ocm": {
+          "bytes": 5,
+          "sha256": "9bad3923eaafa2e4005dfa138dbe9fa30a54dc0f1a0bccd4dd0b27b2c784a6e1"
+        },
+        "em24/sources/use_prnt-O0.ocm": {
+          "bytes": 285,
+          "sha256": "30001947acdd320575f7553572bae7c1398f558239849580f48f0f7af72137b0"
+        },
+        "em24/sources/use_prnt-O1.ocm": {
+          "bytes": 285,
+          "sha256": "30001947acdd320575f7553572bae7c1398f558239849580f48f0f7af72137b0"
+        },
+        "em24/sources/xxtoy-O0.ocm": {
+          "bytes": 449,
+          "sha256": "8cffd8e1e49eb2cfa7e0f947bf755414d5be6fdb431d5cc5aef75de1901ab11b"
+        },
+        "em24/sources/xxtoy-O1.ocm": {
+          "bytes": 449,
+          "sha256": "8cffd8e1e49eb2cfa7e0f947bf755414d5be6fdb431d5cc5aef75de1901ab11b"
+        },
+        "em24/terminal-O0.exe": {
+          "bytes": 17700,
+          "sha256": "f38625261974d46ac3ad6007b0145de77945026624a1662adea5c223dc6228c4"
+        },
+        "em24/terminal-O0.int.mess": {
+          "bytes": 161,
+          "sha256": "fdf5b8c7df937ac7afe1e3ab313eb1fb4364c3f115fecc2ba15f0ea9c9aba2a0"
+        },
+        "em24/terminal-O1.exe": {
+          "bytes": 17700,
+          "sha256": "f38625261974d46ac3ad6007b0145de77945026624a1662adea5c223dc6228c4"
+        },
+        "em24/terminal-O1.int.mess": {
+          "bytes": 161,
+          "sha256": "8f0113301e0f24b06ae17e12bca829c9d153f265612eed62197e19550c261d93"
+        },
+        "em24/terminal.m": {
+          "bytes": 299,
+          "sha256": "4d643f8c5603e3c8eceb96e85518deb0baca1907d03aa793e0f2bcaebc433a0a"
+        },
+        "em24/use_prnt-O0.exe": {
+          "bytes": 18944,
+          "sha256": "4b611df954bdb14a1bfc034ca1b86384501a42eef114af69814270c14ba5015d"
+        },
+        "em24/use_prnt-O0.int.mess": {
+          "bytes": 6187,
+          "sha256": "6255706ff67571673e77aa5515fb4648313f023c50d1adc23ae158837674cca8"
+        },
+        "em24/use_prnt-O1.exe": {
+          "bytes": 18944,
+          "sha256": "4b611df954bdb14a1bfc034ca1b86384501a42eef114af69814270c14ba5015d"
+        },
+        "em24/use_prnt-O1.int.mess": {
+          "bytes": 6187,
+          "sha256": "6255706ff67571673e77aa5515fb4648313f023c50d1adc23ae158837674cca8"
+        },
+        "em24/use_prnt.m": {
+          "bytes": 2078,
+          "sha256": "52f069ce53c8479eace21a09da7480e757fc4ea33331c1d35174e173979aa0fb"
+        },
+        "em24/xxtoy-O0.exe": {
+          "bytes": 17954,
+          "sha256": "cd171cedae203289af504d75b8775cb10436abe35f5d39eebb440444a9c45b05"
+        },
+        "em24/xxtoy-O0.int.mess": {
+          "bytes": 6832,
+          "sha256": "26a2ac887fbaa25e7abb8c5ce4e28ca98c17d499fed173be2c1bd4b10b1b1faf"
+        },
+        "em24/xxtoy-O1.exe": {
+          "bytes": 17954,
+          "sha256": "cd171cedae203289af504d75b8775cb10436abe35f5d39eebb440444a9c45b05"
+        },
+        "em24/xxtoy-O1.int.mess": {
+          "bytes": 6832,
+          "sha256": "26a2ac887fbaa25e7abb8c5ce4e28ca98c17d499fed173be2c1bd4b10b1b1faf"
+        },
+        "em24/xxtoy.m": {
+          "bytes": 733,
+          "sha256": "017d49e8e6b67d5c6e04aba6ee19bccdd1c81c4b8e4237c743992d191f7acbd3"
+        }
+      },
+      "bytes": 45100,
+      "sha256": "ce9b444d10777d2d46d4fe253042deecb33131ad0bb8693d8a6da56f78524df9"
+    },
+    "em44": {
+      "archive": "bundles/em44.tar.xz",
+      "files": {
+        "em44/alt-input-O0.exe": {
+          "bytes": 16317,
+          "sha256": "2029c4940bc9120ea7eddf1bb21e422c90d0a59601c80e9e507382444eb05ed7"
+        },
+        "em44/alt-input-O1.exe": {
+          "bytes": 16317,
+          "sha256": "2029c4940bc9120ea7eddf1bb21e422c90d0a59601c80e9e507382444eb05ed7"
+        },
+        "em44/alt-input-nonblock-False-O0.int.mess": {
+          "bytes": 1699,
+          "sha256": "96a9ca5c16e1bcc2533719408da0104bef6d0ff8149f64589c1a486b1327f471"
+        },
+        "em44/alt-input-nonblock-False-O1.int.mess": {
+          "bytes": 1699,
+          "sha256": "96a9ca5c16e1bcc2533719408da0104bef6d0ff8149f64589c1a486b1327f471"
+        },
+        "em44/alt-input-nonblock-True-O0.int.mess": {
+          "bytes": 1699,
+          "sha256": "96a9ca5c16e1bcc2533719408da0104bef6d0ff8149f64589c1a486b1327f471"
+        },
+        "em44/alt-input-nonblock-True-O1.int.mess": {
+          "bytes": 1699,
+          "sha256": "96a9ca5c16e1bcc2533719408da0104bef6d0ff8149f64589c1a486b1327f471"
+        },
+        "em44/alt-input.m": {
+          "bytes": 551,
+          "sha256": "dc750c88d172fabbf34aa9b2c798ccbebe77b34fb15b5fc9190030f446b116af"
+        },
+        "em44/arrays-O0.exe": {
+          "bytes": 16835,
+          "sha256": "6320ea9cd1b2aa714c25c7b9b983e49fa4457078112205af58ba4b3d4c651c31"
+        },
+        "em44/arrays-O0.int.mess": {
+          "bytes": 159,
+          "sha256": "0b5a69dc77e860c532fab0829eeb2808e822b5c46e39f93d1967d58c15c1fdd6"
+        },
+        "em44/arrays-O1.exe": {
+          "bytes": 16835,
+          "sha256": "6320ea9cd1b2aa714c25c7b9b983e49fa4457078112205af58ba4b3d4c651c31"
+        },
+        "em44/arrays-O1.int.mess": {
+          "bytes": 159,
+          "sha256": "0b5a69dc77e860c532fab0829eeb2808e822b5c46e39f93d1967d58c15c1fdd6"
+        },
+        "em44/arrays.m": {
+          "bytes": 1043,
+          "sha256": "f815fd4483770b28e011677e4641b38d503d7665d17929f80badce2c4e186599"
+        },
+        "em44/bounds-O0.exe": {
+          "bytes": 13250,
+          "sha256": "5dce81b2e533f10a68095ad8cc4e5d10bd520de6252c90b6f33efef232ca2593"
+        },
+        "em44/bounds-O0.int.mess": {
+          "bytes": 203,
+          "sha256": "98c20e04322b78919c002a52f71b62b6d7c9a261c6161484a05bf8096b796bda"
+        },
+        "em44/bounds-O1.exe": {
+          "bytes": 13250,
+          "sha256": "5dce81b2e533f10a68095ad8cc4e5d10bd520de6252c90b6f33efef232ca2593"
+        },
+        "em44/bounds-O1.int.mess": {
+          "bytes": 203,
+          "sha256": "98c20e04322b78919c002a52f71b62b6d7c9a261c6161484a05bf8096b796bda"
+        },
+        "em44/bounds.m": {
+          "bytes": 261,
+          "sha256": "695a9b68a63da0c3f78769f52f00a894431f5f77a33bf5ca85587e322c8a173a"
+        },
+        "em44/byte-width-O0.exe": {
+          "bytes": 16305,
+          "sha256": "1e82c5949a628bafe0f4dbfa6ecf61109a806ba0cb12d79447e10176b1962bcc"
+        },
+        "em44/byte-width-O0.int.mess": {
+          "bytes": 161,
+          "sha256": "bc8a0e0ecd47cc5ff457244ee51a7009e701863f0b5bc24f14cc8810b5f42d51"
+        },
+        "em44/byte-width-O1.exe": {
+          "bytes": 16305,
+          "sha256": "1e82c5949a628bafe0f4dbfa6ecf61109a806ba0cb12d79447e10176b1962bcc"
+        },
+        "em44/byte-width-O1.int.mess": {
+          "bytes": 161,
+          "sha256": "bc8a0e0ecd47cc5ff457244ee51a7009e701863f0b5bc24f14cc8810b5f42d51"
+        },
+        "em44/byte-width.m": {
+          "bytes": 431,
+          "sha256": "954157b1f1a9c2017d555133a39266b8ba3b05217c5ea4751969e98eaf5b037e"
+        },
+        "em44/channels-O0.exe": {
+          "bytes": 17321,
+          "sha256": "ca521d3cd66c4442b27531160ce4895c95474082eec92cd84e079307d2e66ad7"
+        },
+        "em44/channels-O0.int.mess": {
+          "bytes": 8766,
+          "sha256": "65423a19bc666820c482f8662bce0839eb916b69ffa8e6ba5cff27640dab0b26"
+        },
+        "em44/channels-O1.exe": {
+          "bytes": 17321,
+          "sha256": "ca521d3cd66c4442b27531160ce4895c95474082eec92cd84e079307d2e66ad7"
+        },
+        "em44/channels-O1.int.mess": {
+          "bytes": 8766,
+          "sha256": "65423a19bc666820c482f8662bce0839eb916b69ffa8e6ba5cff27640dab0b26"
+        },
+        "em44/channels.m": {
+          "bytes": 1770,
+          "sha256": "c2af7560878026a8770244ff850ec93b790e798d773bb7a7a5d9db97d8e57ab4"
+        },
+        "em44/copy-O0.exe": {
+          "bytes": 15545,
+          "sha256": "6909d287d4b3f1fd6c29763e55bb3a183233b1e912750eb10243861642c9a5df"
+        },
+        "em44/copy-O0.int.mess": {
+          "bytes": 6335,
+          "sha256": "87dda61123919d7a112b961250fe12b5dada23e772760db02057f26c8ef14ae6"
+        },
+        "em44/copy-O1.exe": {
+          "bytes": 15545,
+          "sha256": "6909d287d4b3f1fd6c29763e55bb3a183233b1e912750eb10243861642c9a5df"
+        },
+        "em44/copy-O1.int.mess": {
+          "bytes": 6335,
+          "sha256": "87dda61123919d7a112b961250fe12b5dada23e772760db02057f26c8ef14ae6"
+        },
+        "em44/copy.m": {
+          "bytes": 615,
+          "sha256": "c7f03ab43a70f69b5b107f0784685cedddb7ea87f4f48e54ccfb53a183d8cb48"
+        },
+        "em44/deadlock-O0.exe": {
+          "bytes": 15345,
+          "sha256": "240321bd86d520da11da72d290d74fa21b28c51d4f1ed7cf5c24f902690d757b"
+        },
+        "em44/deadlock-O0.int.mess": {
+          "bytes": 85,
+          "sha256": "a591f50392b4352f0ccda012fa4611e911116b02e67abd999169bc362c22992d"
+        },
+        "em44/deadlock-O1.exe": {
+          "bytes": 15345,
+          "sha256": "240321bd86d520da11da72d290d74fa21b28c51d4f1ed7cf5c24f902690d757b"
+        },
+        "em44/deadlock-O1.int.mess": {
+          "bytes": 85,
+          "sha256": "a591f50392b4352f0ccda012fa4611e911116b02e67abd999169bc362c22992d"
+        },
+        "em44/deadlock.m": {
+          "bytes": 237,
+          "sha256": "e2d4d7893f4ac27e9cf2520830334bc0358a836df28f844c9dd7c0c68fd1ceab"
+        },
+        "em44/files-O0.exe": {
+          "bytes": 16645,
+          "sha256": "3bacb119b7d9d79d9266fc621fad0e4662b23b545799bb7305db6f9782312d17"
+        },
+        "em44/files-O0.int.mess": {
+          "bytes": 159,
+          "sha256": "2acc7660db202e5d614be0118115e35a15438dc66936631bc658c6acfeaff6a6"
+        },
+        "em44/files-O0.roundtrip.bin": {
+          "bytes": 4,
+          "sha256": "46a1fda4b60882b250ae85357e3b3e51fa7fe529c67f246b36eb16a702c7dfd6"
+        },
+        "em44/files-O1.exe": {
+          "bytes": 16645,
+          "sha256": "3bacb119b7d9d79d9266fc621fad0e4662b23b545799bb7305db6f9782312d17"
+        },
+        "em44/files-O1.int.mess": {
+          "bytes": 159,
+          "sha256": "2acc7660db202e5d614be0118115e35a15438dc66936631bc658c6acfeaff6a6"
+        },
+        "em44/files-O1.roundtrip.bin": {
+          "bytes": 4,
+          "sha256": "46a1fda4b60882b250ae85357e3b3e51fa7fe529c67f246b36eb16a702c7dfd6"
+        },
+        "em44/files.m": {
+          "bytes": 1139,
+          "sha256": "66faf48abc438306bedc788b47754d07046a9fc347369522f0eb17947b76c92c"
+        },
+        "em44/hello-O0.exe": {
+          "bytes": 15353,
+          "sha256": "115db576d740e45b9f56d955ec606b05d913e119dd25507cf66b198975c5f670"
+        },
+        "em44/hello-O0.int.mess": {
+          "bytes": 159,
+          "sha256": "96eddd0f15882db3d751d5d3a24d133a24f7428ac62ebe5b08cab6eff896bad6"
+        },
+        "em44/hello-O1.exe": {
+          "bytes": 15353,
+          "sha256": "115db576d740e45b9f56d955ec606b05d913e119dd25507cf66b198975c5f670"
+        },
+        "em44/hello-O1.int.mess": {
+          "bytes": 159,
+          "sha256": "96eddd0f15882db3d751d5d3a24d133a24f7428ac62ebe5b08cab6eff896bad6"
+        },
+        "em44/hello.m": {
+          "bytes": 272,
+          "sha256": "e583ee20b2bc19611be3a095182ec5c73ec56659c951eb54bce601d37e2fab54"
+        },
+        "em44/int.mess": {
+          "bytes": 161,
+          "sha256": "09702183edd72b63bc61d784fe820068af014c8a7c6d4b972ffa77957e0bb07e"
+        },
+        "em44/integers-O0.exe": {
+          "bytes": 17005,
+          "sha256": "19ea198f1db04f1b0c9267d8aacd60ca3d1df79e8f15d864a3f6726129963272"
+        },
+        "em44/integers-O0.int.mess": {
+          "bytes": 159,
+          "sha256": "e7bded20b17e28e3a9f655db62daeae267d322be0d0e6b05bf0694da6d80c407"
+        },
+        "em44/integers-O1.exe": {
+          "bytes": 17005,
+          "sha256": "19ea198f1db04f1b0c9267d8aacd60ca3d1df79e8f15d864a3f6726129963272"
+        },
+        "em44/integers-O1.int.mess": {
+          "bytes": 159,
+          "sha256": "e7bded20b17e28e3a9f655db62daeae267d322be0d0e6b05bf0694da6d80c407"
+        },
+        "em44/integers.m": {
+          "bytes": 1519,
+          "sha256": "266ab3d1fb22695bf2144d2a9f9301c1a83d70bc7ff604939db802b22f7d66b6"
+        },
+        "em44/matmul-O0.exe": {
+          "bytes": 18013,
+          "sha256": "f58df3e3390c9065db1db01d5ede7683bf966524ef51ababc045115df68da2d1"
+        },
+        "em44/matmul-O0.int.mess": {
+          "bytes": 17094,
+          "sha256": "1096da70d35689f8127d70bc984ba25051dac8fb229901d65aea9558e144e4a3"
+        },
+        "em44/matmul-O1.exe": {
+          "bytes": 18013,
+          "sha256": "f58df3e3390c9065db1db01d5ede7683bf966524ef51ababc045115df68da2d1"
+        },
+        "em44/matmul-O1.int.mess": {
+          "bytes": 17094,
+          "sha256": "1096da70d35689f8127d70bc984ba25051dac8fb229901d65aea9558e144e4a3"
+        },
+        "em44/matmul.m": {
+          "bytes": 3424,
+          "sha256": "f8d0306d1fe2fca675a63ab0233b32e8b882937fe13230b231ae28998353ce7c"
+        },
+        "em44/qualification.json": {
+          "bytes": 78980,
+          "sha256": "375220ba38d10bb00e1db6f5b4381d6f070c8c33bdf7b0a5252b31d0977946b4"
+        },
+        "em44/reject-combined-string.ocm": {
+          "bytes": 315,
+          "sha256": "3fe5dfda9b387c95eae2e6859bbf950dcde6bb138339b152d65849d9d46fdc21"
+        },
+        "em44/reject-large-array.ocm": {
+          "bytes": 31,
+          "sha256": "0d20f4f8061ad88d79c517d04ce9c310545bd5cd1136d6ea259410bf522fdb06"
+        },
+        "em44/reject-long-string.ocm": {
+          "bytes": 268,
+          "sha256": "c40a82498dd500f64d3c46b834bafcfdf099d2794066cd4ced2fd3e8c5a46bef"
+        },
+        "em44/reject-remainder-zero.ocm": {
+          "bytes": 15,
+          "sha256": "4c0533ac14124eb0853c409cdf3352c6723e4fee2c9d0e35940f73bed9325f5c"
+        },
+        "em44/reject-shift-range.ocm": {
+          "bytes": 19,
+          "sha256": "0c0269cd46c9129d2cdfb635eafacce736b77a810f443833ce84d60df7c5cc8b"
+        },
+        "em44/reject-syntax.ocm": {
+          "bytes": 11,
+          "sha256": "92ab4768465cc62e10fedfd6ee107563f40aeab8c32fc30a75bfa1bc8c7f50c8"
+        },
+        "em44/reject-unsupported-port.ocm": {
+          "bytes": 5,
+          "sha256": "9bad3923eaafa2e4005dfa138dbe9fa30a54dc0f1a0bccd4dd0b27b2c784a6e1"
+        },
+        "em44/sources/alt-input-O0.ocm": {
+          "bytes": 252,
+          "sha256": "de44b68f18cde32b18b3feddd003c9a486eaccf93a954a9f6f1dbc79f85f8b3e"
+        },
+        "em44/sources/alt-input-O1.ocm": {
+          "bytes": 252,
+          "sha256": "de44b68f18cde32b18b3feddd003c9a486eaccf93a954a9f6f1dbc79f85f8b3e"
+        },
+        "em44/sources/arrays-O0.ocm": {
+          "bytes": 549,
+          "sha256": "c29fbfea2c8b18744c93921b53f1618cd2d3eec0b92b0ce2c12c182b39cf477b"
+        },
+        "em44/sources/arrays-O1.ocm": {
+          "bytes": 549,
+          "sha256": "c29fbfea2c8b18744c93921b53f1618cd2d3eec0b92b0ce2c12c182b39cf477b"
+        },
+        "em44/sources/bounds-O0.ocm": {
+          "bytes": 64,
+          "sha256": "c1ff1558235ea640b1047b17b46e979ab48521726b66102a000d95321b52cefb"
+        },
+        "em44/sources/bounds-O1.ocm": {
+          "bytes": 64,
+          "sha256": "c1ff1558235ea640b1047b17b46e979ab48521726b66102a000d95321b52cefb"
+        },
+        "em44/sources/byte-width-O0.ocm": {
+          "bytes": 605,
+          "sha256": "30d173b5d459e5eccd9a89c1ebc96674190b66a105bb46c188435ea2b615f5d3"
+        },
+        "em44/sources/byte-width-O1.ocm": {
+          "bytes": 605,
+          "sha256": "30d173b5d459e5eccd9a89c1ebc96674190b66a105bb46c188435ea2b615f5d3"
+        },
+        "em44/sources/channels-O0.ocm": {
+          "bytes": 995,
+          "sha256": "7ee8746c0650380d1e05b06776224e95ef0d614968b7f569778f902c9918117a"
+        },
+        "em44/sources/channels-O1.ocm": {
+          "bytes": 995,
+          "sha256": "7ee8746c0650380d1e05b06776224e95ef0d614968b7f569778f902c9918117a"
+        },
+        "em44/sources/combined-string-O0.ocm": {
+          "bytes": 315,
+          "sha256": "3fe5dfda9b387c95eae2e6859bbf950dcde6bb138339b152d65849d9d46fdc21"
+        },
+        "em44/sources/combined-string-O1.ocm": {
+          "bytes": 315,
+          "sha256": "3fe5dfda9b387c95eae2e6859bbf950dcde6bb138339b152d65849d9d46fdc21"
+        },
+        "em44/sources/copy-O0.ocm": {
+          "bytes": 308,
+          "sha256": "3868d45f04610c1038b9ac0d940da19e4b1858b2459edd3cb5d24c3e57b25a65"
+        },
+        "em44/sources/copy-O1.ocm": {
+          "bytes": 308,
+          "sha256": "3868d45f04610c1038b9ac0d940da19e4b1858b2459edd3cb5d24c3e57b25a65"
+        },
+        "em44/sources/deadlock-O0.ocm": {
+          "bytes": 45,
+          "sha256": "24b16744e412c2187d63366fba4cbdd9ee96baacc94f23889051e378a8bf1761"
+        },
+        "em44/sources/deadlock-O1.ocm": {
+          "bytes": 45,
+          "sha256": "24b16744e412c2187d63366fba4cbdd9ee96baacc94f23889051e378a8bf1761"
+        },
+        "em44/sources/files-O0.ocm": {
+          "bytes": 643,
+          "sha256": "16da0d3d696fcc95e72b205ddd5adbb2b9c4ba2a790e8b6d33e5703339d6fb61"
+        },
+        "em44/sources/files-O1.ocm": {
+          "bytes": 643,
+          "sha256": "16da0d3d696fcc95e72b205ddd5adbb2b9c4ba2a790e8b6d33e5703339d6fb61"
+        },
+        "em44/sources/hello-O0.ocm": {
+          "bytes": 29,
+          "sha256": "df971afbad5dbe74116512ca201406a038dca3a1d2d27ee41b71eddac0a07be7"
+        },
+        "em44/sources/hello-O1.ocm": {
+          "bytes": 29,
+          "sha256": "df971afbad5dbe74116512ca201406a038dca3a1d2d27ee41b71eddac0a07be7"
+        },
+        "em44/sources/integers-O0.ocm": {
+          "bytes": 1182,
+          "sha256": "90ba8ad58ae6e4a5e2191e1afcb4fd41aa727dc2ed4521083ca956b6eb63a394"
+        },
+        "em44/sources/integers-O1.ocm": {
+          "bytes": 1182,
+          "sha256": "90ba8ad58ae6e4a5e2191e1afcb4fd41aa727dc2ed4521083ca956b6eb63a394"
+        },
+        "em44/sources/large-array-O0.ocm": {
+          "bytes": 31,
+          "sha256": "0d20f4f8061ad88d79c517d04ce9c310545bd5cd1136d6ea259410bf522fdb06"
+        },
+        "em44/sources/large-array-O1.ocm": {
+          "bytes": 31,
+          "sha256": "0d20f4f8061ad88d79c517d04ce9c310545bd5cd1136d6ea259410bf522fdb06"
+        },
+        "em44/sources/long-string-O0.ocm": {
+          "bytes": 268,
+          "sha256": "c40a82498dd500f64d3c46b834bafcfdf099d2794066cd4ced2fd3e8c5a46bef"
+        },
+        "em44/sources/long-string-O1.ocm": {
+          "bytes": 268,
+          "sha256": "c40a82498dd500f64d3c46b834bafcfdf099d2794066cd4ced2fd3e8c5a46bef"
+        },
+        "em44/sources/matmul-O0.ocm": {
+          "bytes": 1874,
+          "sha256": "383d8201697cd56cf734ee6647e10e2682c4d4e46d94edaa3f0906a92941486f"
+        },
+        "em44/sources/matmul-O1.ocm": {
+          "bytes": 1874,
+          "sha256": "383d8201697cd56cf734ee6647e10e2682c4d4e46d94edaa3f0906a92941486f"
+        },
+        "em44/sources/remainder-zero-O0.ocm": {
+          "bytes": 15,
+          "sha256": "4c0533ac14124eb0853c409cdf3352c6723e4fee2c9d0e35940f73bed9325f5c"
+        },
+        "em44/sources/remainder-zero-O1.ocm": {
+          "bytes": 15,
+          "sha256": "4c0533ac14124eb0853c409cdf3352c6723e4fee2c9d0e35940f73bed9325f5c"
+        },
+        "em44/sources/shift-range-O0.ocm": {
+          "bytes": 19,
+          "sha256": "0c0269cd46c9129d2cdfb635eafacce736b77a810f443833ce84d60df7c5cc8b"
+        },
+        "em44/sources/shift-range-O1.ocm": {
+          "bytes": 19,
+          "sha256": "0c0269cd46c9129d2cdfb635eafacce736b77a810f443833ce84d60df7c5cc8b"
+        },
+        "em44/sources/syntax-O0.ocm": {
+          "bytes": 11,
+          "sha256": "92ab4768465cc62e10fedfd6ee107563f40aeab8c32fc30a75bfa1bc8c7f50c8"
+        },
+        "em44/sources/syntax-O1.ocm": {
+          "bytes": 11,
+          "sha256": "92ab4768465cc62e10fedfd6ee107563f40aeab8c32fc30a75bfa1bc8c7f50c8"
+        },
+        "em44/sources/terminal-O0.ocm": {
+          "bytes": 84,
+          "sha256": "706bff98947d091692faf4520b6a2b26c18335d66a4e70aa72bb1e71fc1a01af"
+        },
+        "em44/sources/terminal-O1.ocm": {
+          "bytes": 84,
+          "sha256": "706bff98947d091692faf4520b6a2b26c18335d66a4e70aa72bb1e71fc1a01af"
+        },
+        "em44/sources/unsupported-port-O0.ocm": {
+          "bytes": 5,
+          "sha256": "9bad3923eaafa2e4005dfa138dbe9fa30a54dc0f1a0bccd4dd0b27b2c784a6e1"
+        },
+        "em44/sources/unsupported-port-O1.ocm": {
+          "bytes": 5,
+          "sha256": "9bad3923eaafa2e4005dfa138dbe9fa30a54dc0f1a0bccd4dd0b27b2c784a6e1"
+        },
+        "em44/sources/use_prnt-O0.ocm": {
+          "bytes": 285,
+          "sha256": "30001947acdd320575f7553572bae7c1398f558239849580f48f0f7af72137b0"
+        },
+        "em44/sources/use_prnt-O1.ocm": {
+          "bytes": 285,
+          "sha256": "30001947acdd320575f7553572bae7c1398f558239849580f48f0f7af72137b0"
+        },
+        "em44/sources/xxtoy-O0.ocm": {
+          "bytes": 449,
+          "sha256": "8cffd8e1e49eb2cfa7e0f947bf755414d5be6fdb431d5cc5aef75de1901ab11b"
+        },
+        "em44/sources/xxtoy-O1.ocm": {
+          "bytes": 449,
+          "sha256": "8cffd8e1e49eb2cfa7e0f947bf755414d5be6fdb431d5cc5aef75de1901ab11b"
+        },
+        "em44/terminal-O0.exe": {
+          "bytes": 15377,
+          "sha256": "f931606d43b4b42bdb297d30e39bc8eca78a1d29d6b9b459d635a4e50cf89f95"
+        },
+        "em44/terminal-O0.int.mess": {
+          "bytes": 161,
+          "sha256": "72a9b6304c5d937a84b50be926fdd62dd0695088b108f4d73477853ef73bc64a"
+        },
+        "em44/terminal-O1.exe": {
+          "bytes": 15377,
+          "sha256": "f931606d43b4b42bdb297d30e39bc8eca78a1d29d6b9b459d635a4e50cf89f95"
+        },
+        "em44/terminal-O1.int.mess": {
+          "bytes": 161,
+          "sha256": "09702183edd72b63bc61d784fe820068af014c8a7c6d4b972ffa77957e0bb07e"
+        },
+        "em44/terminal.m": {
+          "bytes": 314,
+          "sha256": "f5f9aaaf5c71e2bc4e9525c7d6b86b571226f99aeec26686648acdd74b701460"
+        },
+        "em44/use_prnt-O0.exe": {
+          "bytes": 16221,
+          "sha256": "02526d16179b12b7c766cb56ff2f3d3243201f344501929543a9e2edcad3b7c9"
+        },
+        "em44/use_prnt-O0.int.mess": {
+          "bytes": 6173,
+          "sha256": "12d522ba7d200092a3e8b1f5fd9e8df224c595a4cdf6a07d769542a70b2f5d6a"
+        },
+        "em44/use_prnt-O1.exe": {
+          "bytes": 16221,
+          "sha256": "02526d16179b12b7c766cb56ff2f3d3243201f344501929543a9e2edcad3b7c9"
+        },
+        "em44/use_prnt-O1.int.mess": {
+          "bytes": 6173,
+          "sha256": "12d522ba7d200092a3e8b1f5fd9e8df224c595a4cdf6a07d769542a70b2f5d6a"
+        },
+        "em44/use_prnt.m": {
+          "bytes": 1843,
+          "sha256": "e2f66a5e5ffcff67352ab56cb06f19b9ca496b1cfe8852349a83dbeb8c66614b"
+        },
+        "em44/xxtoy-O0.exe": {
+          "bytes": 15573,
+          "sha256": "023fb3dc3abf22f9e280b9fbd444d5213ad992a6e8bbd16f40ec4aee6a1e84b2"
+        },
+        "em44/xxtoy-O0.int.mess": {
+          "bytes": 6830,
+          "sha256": "7c363029c4351a2bf4ef20e77d45552310e0d9747e78ea755f7ff68267a119fa"
+        },
+        "em44/xxtoy-O1.exe": {
+          "bytes": 15573,
+          "sha256": "023fb3dc3abf22f9e280b9fbd444d5213ad992a6e8bbd16f40ec4aee6a1e84b2"
+        },
+        "em44/xxtoy-O1.int.mess": {
+          "bytes": 6830,
+          "sha256": "7c363029c4351a2bf4ef20e77d45552310e0d9747e78ea755f7ff68267a119fa"
+        },
+        "em44/xxtoy.m": {
+          "bytes": 717,
+          "sha256": "0adbc496a2d234f5aead6810b949d52795c5d618fadf91d75fca8b0015f58c7c"
+        }
+      },
+      "bytes": 43340,
+      "sha256": "5dfa8c7f0e37a45bc838aac81091aad634380a4ed259cc8135cba563ce10d7d6"
+    },
+    "emvm": {
+      "archive": "bundles/emvm.tar.xz",
+      "files": {
+        "emvm/alt-input-O0.exe": {
+          "bytes": 6798,
+          "sha256": "9afe7b42a8cd50cee913c0f5c40dfac7487fefdc054a63e951538ff30e7ab988"
+        },
+        "emvm/alt-input-O1.exe": {
+          "bytes": 6798,
+          "sha256": "9afe7b42a8cd50cee913c0f5c40dfac7487fefdc054a63e951538ff30e7ab988"
+        },
+        "emvm/alt-input.m": {
+          "bytes": 538,
+          "sha256": "d47f71726ecb2d5553f60e92da63c4872eec938938f093f740517a4339a9086e"
+        },
+        "emvm/arrays-O0.exe": {
+          "bytes": 7318,
+          "sha256": "e73020458bb95155bd1043f2e6078adc5541a848ff1eefdbd79fc40c5d2e4e38"
+        },
+        "emvm/arrays-O1.exe": {
+          "bytes": 7318,
+          "sha256": "e73020458bb95155bd1043f2e6078adc5541a848ff1eefdbd79fc40c5d2e4e38"
+        },
+        "emvm/arrays.m": {
+          "bytes": 1134,
+          "sha256": "96773f39e031df4484f515be9f2445fdb20f80e5e5f8e6e3983df413cecfb43d"
+        },
+        "emvm/bounds-O0.exe": {
+          "bytes": 4179,
+          "sha256": "513bb13d092d67336a4a61256f071ecdd614a87da36b7bd3803dbd4461adf897"
+        },
+        "emvm/bounds-O1.exe": {
+          "bytes": 4179,
+          "sha256": "513bb13d092d67336a4a61256f071ecdd614a87da36b7bd3803dbd4461adf897"
+        },
+        "emvm/bounds.m": {
+          "bytes": 251,
+          "sha256": "0001c5b7746c7eabd9662c5217cdd0a7bf09b600e0faa9b1f724c8186e86f1f0"
+        },
+        "emvm/byte-width-O0.exe": {
+          "bytes": 6842,
+          "sha256": "4c44ee82a174e4ae500fad64e3e9bb011f4114b5eb43bf84f3c5c361aeb08305"
+        },
+        "emvm/byte-width-O1.exe": {
+          "bytes": 6842,
+          "sha256": "4c44ee82a174e4ae500fad64e3e9bb011f4114b5eb43bf84f3c5c361aeb08305"
+        },
+        "emvm/byte-width.m": {
+          "bytes": 474,
+          "sha256": "2eb001d0faa81ddff28b89c56f6a98438f16150815f357d6e7a83a70efc5cb4a"
+        },
+        "emvm/channels-O0.exe": {
+          "bytes": 7884,
+          "sha256": "b9cbce217189ceb9cac14e92cee37a36e8d102129117c667b3e0515a3a09f253"
+        },
+        "emvm/channels-O1.exe": {
+          "bytes": 7884,
+          "sha256": "b9cbce217189ceb9cac14e92cee37a36e8d102129117c667b3e0515a3a09f253"
+        },
+        "emvm/channels.m": {
+          "bytes": 1942,
+          "sha256": "b0a3b1a2f3e18b6d516c4210cff30b8284442a9b76f69f2780943b308b58dcc2"
+        },
+        "emvm/clock-O0.exe": {
+          "bytes": 6800,
+          "sha256": "f120df715ac7cf27d9f3a94f1da725e0e00b7ef15d79762ba00f0b4dc63370d2"
+        },
+        "emvm/clock-O1.exe": {
+          "bytes": 6800,
+          "sha256": "f120df715ac7cf27d9f3a94f1da725e0e00b7ef15d79762ba00f0b4dc63370d2"
+        },
+        "emvm/clock.m": {
+          "bytes": 369,
+          "sha256": "d3609bcc576a988e21561c54a221350c42ffa300a5f70216da9005af45b07816"
+        },
+        "emvm/copy-O0.exe": {
+          "bytes": 5978,
+          "sha256": "c3511213d161e95d6773ea44b25430d08b67c1d6a869c606d63b6b9edab36e1d"
+        },
+        "emvm/copy-O1.exe": {
+          "bytes": 5978,
+          "sha256": "c3511213d161e95d6773ea44b25430d08b67c1d6a869c606d63b6b9edab36e1d"
+        },
+        "emvm/copy.m": {
+          "bytes": 625,
+          "sha256": "a496d0578a890ca65cae9420ed7fee0c9081d19e0ccb890128f30957ef162148"
+        },
+        "emvm/deadlock-O0.exe": {
+          "bytes": 5776,
+          "sha256": "45f7b174eecc8771723baf313402af38e73959eb7e32264bdba887f11b81fc17"
+        },
+        "emvm/deadlock-O1.exe": {
+          "bytes": 5776,
+          "sha256": "45f7b174eecc8771723baf313402af38e73959eb7e32264bdba887f11b81fc17"
+        },
+        "emvm/deadlock.m": {
+          "bytes": 222,
+          "sha256": "3db52fb23f755b35946175fce11be9c0d4a9e25446eb7c8beaf562eb375a9fc0"
+        },
+        "emvm/files-O0.exe": {
+          "bytes": 7106,
+          "sha256": "6798627ce544e4ce5a09306f656c647775576cd01ee522d44128f12c799a1ca3"
+        },
+        "emvm/files-O0.roundtrip.bin": {
+          "bytes": 4,
+          "sha256": "46a1fda4b60882b250ae85357e3b3e51fa7fe529c67f246b36eb16a702c7dfd6"
+        },
+        "emvm/files-O1.exe": {
+          "bytes": 7106,
+          "sha256": "6798627ce544e4ce5a09306f656c647775576cd01ee522d44128f12c799a1ca3"
+        },
+        "emvm/files-O1.roundtrip.bin": {
+          "bytes": 4,
+          "sha256": "46a1fda4b60882b250ae85357e3b3e51fa7fe529c67f246b36eb16a702c7dfd6"
+        },
+        "emvm/files.m": {
+          "bytes": 1170,
+          "sha256": "3bfa87952ea616dd646935969284dc9419a4a548be2ca0f80550b9d6240ba23f"
+        },
+        "emvm/hello-O0.exe": {
+          "bytes": 5788,
+          "sha256": "f1e48fe03f7cc625f6e81cb211553805b1cce429d8bdc4aee43edb74abbd0674"
+        },
+        "emvm/hello-O1.exe": {
+          "bytes": 5788,
+          "sha256": "f1e48fe03f7cc625f6e81cb211553805b1cce429d8bdc4aee43edb74abbd0674"
+        },
+        "emvm/hello.m": {
+          "bytes": 257,
+          "sha256": "29b026dd44226489bdff810e7a3459e87e8af4b02b7d17114d8e617c9b86aeca"
+        },
+        "emvm/integers-O0.exe": {
+          "bytes": 7744,
+          "sha256": "975d30a4898b51be0dc68a721392bf95e7013dc77506816172e8828d2f7eee82"
+        },
+        "emvm/integers-O1.exe": {
+          "bytes": 7744,
+          "sha256": "975d30a4898b51be0dc68a721392bf95e7013dc77506816172e8828d2f7eee82"
+        },
+        "emvm/integers.m": {
+          "bytes": 1711,
+          "sha256": "bdab660282f1f9a626e46031558e0f5667d293045720aa84b6ad9d62bc4ef0fc"
+        },
+        "emvm/matmul-O0.exe": {
+          "bytes": 8852,
+          "sha256": "cd083563b9d83fc95f017bbe9d3b3c7f641b82d72225adbabebb0666f44eb94e"
+        },
+        "emvm/matmul-O1.exe": {
+          "bytes": 8852,
+          "sha256": "cd083563b9d83fc95f017bbe9d3b3c7f641b82d72225adbabebb0666f44eb94e"
+        },
+        "emvm/matmul.m": {
+          "bytes": 3877,
+          "sha256": "b8230c7bcff2c598bddc5e9f56af2b9a63c8cefcfbc2d2c3ac6b32cae0e50212"
+        },
+        "emvm/qualification.json": {
+          "bytes": 64368,
+          "sha256": "e877199eafddfc39d69591088713a3c49e2216e13dd1d41b8d35c4acb5478237"
+        },
+        "emvm/reject-combined-string.ocm": {
+          "bytes": 315,
+          "sha256": "3fe5dfda9b387c95eae2e6859bbf950dcde6bb138339b152d65849d9d46fdc21"
+        },
+        "emvm/reject-large-array.ocm": {
+          "bytes": 31,
+          "sha256": "0d20f4f8061ad88d79c517d04ce9c310545bd5cd1136d6ea259410bf522fdb06"
+        },
+        "emvm/reject-long-string.ocm": {
+          "bytes": 268,
+          "sha256": "c40a82498dd500f64d3c46b834bafcfdf099d2794066cd4ced2fd3e8c5a46bef"
+        },
+        "emvm/reject-remainder-zero.ocm": {
+          "bytes": 15,
+          "sha256": "4c0533ac14124eb0853c409cdf3352c6723e4fee2c9d0e35940f73bed9325f5c"
+        },
+        "emvm/reject-shift-range.ocm": {
+          "bytes": 19,
+          "sha256": "0c0269cd46c9129d2cdfb635eafacce736b77a810f443833ce84d60df7c5cc8b"
+        },
+        "emvm/reject-syntax.ocm": {
+          "bytes": 11,
+          "sha256": "92ab4768465cc62e10fedfd6ee107563f40aeab8c32fc30a75bfa1bc8c7f50c8"
+        },
+        "emvm/reject-unsupported-port.ocm": {
+          "bytes": 5,
+          "sha256": "9bad3923eaafa2e4005dfa138dbe9fa30a54dc0f1a0bccd4dd0b27b2c784a6e1"
+        },
+        "emvm/sources/alt-input-O0.ocm": {
+          "bytes": 252,
+          "sha256": "de44b68f18cde32b18b3feddd003c9a486eaccf93a954a9f6f1dbc79f85f8b3e"
+        },
+        "emvm/sources/alt-input-O1.ocm": {
+          "bytes": 252,
+          "sha256": "de44b68f18cde32b18b3feddd003c9a486eaccf93a954a9f6f1dbc79f85f8b3e"
+        },
+        "emvm/sources/arrays-O0.ocm": {
+          "bytes": 549,
+          "sha256": "c29fbfea2c8b18744c93921b53f1618cd2d3eec0b92b0ce2c12c182b39cf477b"
+        },
+        "emvm/sources/arrays-O1.ocm": {
+          "bytes": 549,
+          "sha256": "c29fbfea2c8b18744c93921b53f1618cd2d3eec0b92b0ce2c12c182b39cf477b"
+        },
+        "emvm/sources/bounds-O0.ocm": {
+          "bytes": 64,
+          "sha256": "c1ff1558235ea640b1047b17b46e979ab48521726b66102a000d95321b52cefb"
+        },
+        "emvm/sources/bounds-O1.ocm": {
+          "bytes": 64,
+          "sha256": "c1ff1558235ea640b1047b17b46e979ab48521726b66102a000d95321b52cefb"
+        },
+        "emvm/sources/byte-width-O0.ocm": {
+          "bytes": 605,
+          "sha256": "30d173b5d459e5eccd9a89c1ebc96674190b66a105bb46c188435ea2b615f5d3"
+        },
+        "emvm/sources/byte-width-O1.ocm": {
+          "bytes": 605,
+          "sha256": "30d173b5d459e5eccd9a89c1ebc96674190b66a105bb46c188435ea2b615f5d3"
+        },
+        "emvm/sources/channels-O0.ocm": {
+          "bytes": 995,
+          "sha256": "7ee8746c0650380d1e05b06776224e95ef0d614968b7f569778f902c9918117a"
+        },
+        "emvm/sources/channels-O1.ocm": {
+          "bytes": 995,
+          "sha256": "7ee8746c0650380d1e05b06776224e95ef0d614968b7f569778f902c9918117a"
+        },
+        "emvm/sources/clock-O0.ocm": {
+          "bytes": 351,
+          "sha256": "5beb166b90bc2ce8ffe449d3b2af21a9f3f91030832ea58effdb210028b9fdb8"
+        },
+        "emvm/sources/clock-O1.ocm": {
+          "bytes": 351,
+          "sha256": "5beb166b90bc2ce8ffe449d3b2af21a9f3f91030832ea58effdb210028b9fdb8"
+        },
+        "emvm/sources/combined-string-O0.ocm": {
+          "bytes": 315,
+          "sha256": "3fe5dfda9b387c95eae2e6859bbf950dcde6bb138339b152d65849d9d46fdc21"
+        },
+        "emvm/sources/combined-string-O1.ocm": {
+          "bytes": 315,
+          "sha256": "3fe5dfda9b387c95eae2e6859bbf950dcde6bb138339b152d65849d9d46fdc21"
+        },
+        "emvm/sources/copy-O0.ocm": {
+          "bytes": 308,
+          "sha256": "3868d45f04610c1038b9ac0d940da19e4b1858b2459edd3cb5d24c3e57b25a65"
+        },
+        "emvm/sources/copy-O1.ocm": {
+          "bytes": 308,
+          "sha256": "3868d45f04610c1038b9ac0d940da19e4b1858b2459edd3cb5d24c3e57b25a65"
+        },
+        "emvm/sources/deadlock-O0.ocm": {
+          "bytes": 45,
+          "sha256": "24b16744e412c2187d63366fba4cbdd9ee96baacc94f23889051e378a8bf1761"
+        },
+        "emvm/sources/deadlock-O1.ocm": {
+          "bytes": 45,
+          "sha256": "24b16744e412c2187d63366fba4cbdd9ee96baacc94f23889051e378a8bf1761"
+        },
+        "emvm/sources/files-O0.ocm": {
+          "bytes": 643,
+          "sha256": "16da0d3d696fcc95e72b205ddd5adbb2b9c4ba2a790e8b6d33e5703339d6fb61"
+        },
+        "emvm/sources/files-O1.ocm": {
+          "bytes": 643,
+          "sha256": "16da0d3d696fcc95e72b205ddd5adbb2b9c4ba2a790e8b6d33e5703339d6fb61"
+        },
+        "emvm/sources/hello-O0.ocm": {
+          "bytes": 29,
+          "sha256": "df971afbad5dbe74116512ca201406a038dca3a1d2d27ee41b71eddac0a07be7"
+        },
+        "emvm/sources/hello-O1.ocm": {
+          "bytes": 29,
+          "sha256": "df971afbad5dbe74116512ca201406a038dca3a1d2d27ee41b71eddac0a07be7"
+        },
+        "emvm/sources/integers-O0.ocm": {
+          "bytes": 1182,
+          "sha256": "90ba8ad58ae6e4a5e2191e1afcb4fd41aa727dc2ed4521083ca956b6eb63a394"
+        },
+        "emvm/sources/integers-O1.ocm": {
+          "bytes": 1182,
+          "sha256": "90ba8ad58ae6e4a5e2191e1afcb4fd41aa727dc2ed4521083ca956b6eb63a394"
+        },
+        "emvm/sources/large-array-O0.ocm": {
+          "bytes": 31,
+          "sha256": "0d20f4f8061ad88d79c517d04ce9c310545bd5cd1136d6ea259410bf522fdb06"
+        },
+        "emvm/sources/large-array-O1.ocm": {
+          "bytes": 31,
+          "sha256": "0d20f4f8061ad88d79c517d04ce9c310545bd5cd1136d6ea259410bf522fdb06"
+        },
+        "emvm/sources/long-string-O0.ocm": {
+          "bytes": 268,
+          "sha256": "c40a82498dd500f64d3c46b834bafcfdf099d2794066cd4ced2fd3e8c5a46bef"
+        },
+        "emvm/sources/long-string-O1.ocm": {
+          "bytes": 268,
+          "sha256": "c40a82498dd500f64d3c46b834bafcfdf099d2794066cd4ced2fd3e8c5a46bef"
+        },
+        "emvm/sources/matmul-O0.ocm": {
+          "bytes": 1874,
+          "sha256": "383d8201697cd56cf734ee6647e10e2682c4d4e46d94edaa3f0906a92941486f"
+        },
+        "emvm/sources/matmul-O1.ocm": {
+          "bytes": 1874,
+          "sha256": "383d8201697cd56cf734ee6647e10e2682c4d4e46d94edaa3f0906a92941486f"
+        },
+        "emvm/sources/remainder-zero-O0.ocm": {
+          "bytes": 15,
+          "sha256": "4c0533ac14124eb0853c409cdf3352c6723e4fee2c9d0e35940f73bed9325f5c"
+        },
+        "emvm/sources/remainder-zero-O1.ocm": {
+          "bytes": 15,
+          "sha256": "4c0533ac14124eb0853c409cdf3352c6723e4fee2c9d0e35940f73bed9325f5c"
+        },
+        "emvm/sources/shift-range-O0.ocm": {
+          "bytes": 19,
+          "sha256": "0c0269cd46c9129d2cdfb635eafacce736b77a810f443833ce84d60df7c5cc8b"
+        },
+        "emvm/sources/shift-range-O1.ocm": {
+          "bytes": 19,
+          "sha256": "0c0269cd46c9129d2cdfb635eafacce736b77a810f443833ce84d60df7c5cc8b"
+        },
+        "emvm/sources/syntax-O0.ocm": {
+          "bytes": 11,
+          "sha256": "92ab4768465cc62e10fedfd6ee107563f40aeab8c32fc30a75bfa1bc8c7f50c8"
+        },
+        "emvm/sources/syntax-O1.ocm": {
+          "bytes": 11,
+          "sha256": "92ab4768465cc62e10fedfd6ee107563f40aeab8c32fc30a75bfa1bc8c7f50c8"
+        },
+        "emvm/sources/terminal-O0.ocm": {
+          "bytes": 84,
+          "sha256": "706bff98947d091692faf4520b6a2b26c18335d66a4e70aa72bb1e71fc1a01af"
+        },
+        "emvm/sources/terminal-O1.ocm": {
+          "bytes": 84,
+          "sha256": "706bff98947d091692faf4520b6a2b26c18335d66a4e70aa72bb1e71fc1a01af"
+        },
+        "emvm/sources/unsupported-port-O0.ocm": {
+          "bytes": 5,
+          "sha256": "9bad3923eaafa2e4005dfa138dbe9fa30a54dc0f1a0bccd4dd0b27b2c784a6e1"
+        },
+        "emvm/sources/unsupported-port-O1.ocm": {
+          "bytes": 5,
+          "sha256": "9bad3923eaafa2e4005dfa138dbe9fa30a54dc0f1a0bccd4dd0b27b2c784a6e1"
+        },
+        "emvm/sources/use_prnt-O0.ocm": {
+          "bytes": 285,
+          "sha256": "30001947acdd320575f7553572bae7c1398f558239849580f48f0f7af72137b0"
+        },
+        "emvm/sources/use_prnt-O1.ocm": {
+          "bytes": 285,
+          "sha256": "30001947acdd320575f7553572bae7c1398f558239849580f48f0f7af72137b0"
+        },
+        "emvm/sources/xxtoy-O0.ocm": {
+          "bytes": 449,
+          "sha256": "8cffd8e1e49eb2cfa7e0f947bf755414d5be6fdb431d5cc5aef75de1901ab11b"
+        },
+        "emvm/sources/xxtoy-O1.ocm": {
+          "bytes": 449,
+          "sha256": "8cffd8e1e49eb2cfa7e0f947bf755414d5be6fdb431d5cc5aef75de1901ab11b"
+        },
+        "emvm/terminal-O0.exe": {
+          "bytes": 5802,
+          "sha256": "a505d0795337cab157d85df0b1f27d0cbe72d28a56554c26d5ad6cd01469d1f7"
+        },
+        "emvm/terminal-O1.exe": {
+          "bytes": 5802,
+          "sha256": "a505d0795337cab157d85df0b1f27d0cbe72d28a56554c26d5ad6cd01469d1f7"
+        },
+        "emvm/terminal.m": {
+          "bytes": 299,
+          "sha256": "ade6f7900c7273966e6d638c7a14dad19e0b68274c975a57b961b4e24ebe1108"
+        },
+        "emvm/use_prnt-O0.exe": {
+          "bytes": 6882,
+          "sha256": "7c98123e6c018d4fbe5917f2af80e8d2696ba9a8c9f2a85be8b7409e45286279"
+        },
+        "emvm/use_prnt-O1.exe": {
+          "bytes": 6882,
+          "sha256": "7c98123e6c018d4fbe5917f2af80e8d2696ba9a8c9f2a85be8b7409e45286279"
+        },
+        "emvm/use_prnt.m": {
+          "bytes": 2042,
+          "sha256": "be844450dcb523b61f58d21c2f8272f7d97abb571afa03400e79e2bb74a427c3"
+        },
+        "emvm/xxtoy-O0.exe": {
+          "bytes": 6038,
+          "sha256": "8e9cfcf538385253bc6b6a4f37e574be82f0f5663ae2c75ed078c842f08b4ba9"
+        },
+        "emvm/xxtoy-O1.exe": {
+          "bytes": 6038,
+          "sha256": "8e9cfcf538385253bc6b6a4f37e574be82f0f5663ae2c75ed078c842f08b4ba9"
+        },
+        "emvm/xxtoy.m": {
+          "bytes": 733,
+          "sha256": "a97a54dd6a2aea43d3fe4ff03d63f93127c4b13f6932dc04e60728c6f7448914"
+        }
+      },
+      "bytes": 32956,
+      "sha256": "1b01ca52a15e52de06a60c2058c346f4102bd1a4859a3db2eef3e15ef729839c"
+    },
+    "linux386": {
+      "archive": "bundles/linux386.tar.xz",
+      "files": {
+        "linux386/alt-input-O0.exe": {
+          "bytes": 26072,
+          "sha256": "19b531d34a1529e9d8fd8474fda0da185cc456f5e39771de1c90bd978d90307d"
+        },
+        "linux386/alt-input-O1.exe": {
+          "bytes": 26072,
+          "sha256": "19b531d34a1529e9d8fd8474fda0da185cc456f5e39771de1c90bd978d90307d"
+        },
+        "linux386/alt-input.o": {
+          "bytes": 1118,
+          "sha256": "5c818f3b955797aee2b9176740ea093726d6b357b63899fc7b030f6902a8b337"
+        },
+        "linux386/arrays-O0.exe": {
+          "bytes": 27019,
+          "sha256": "d77a95d4dea09dec6b63e754237e21954ea69ccd5098004797b0366b12e3710a"
+        },
+        "linux386/arrays-O1.exe": {
+          "bytes": 27019,
+          "sha256": "d77a95d4dea09dec6b63e754237e21954ea69ccd5098004797b0366b12e3710a"
+        },
+        "linux386/arrays.o": {
+          "bytes": 1796,
+          "sha256": "0fd75e2177e0fb3a4fa154bf0f10341cf91b7ed39edf0239ac2a4e48d97c3ce6"
+        },
+        "linux386/bounds-O0.exe": {
+          "bytes": 21484,
+          "sha256": "cd7ba501370e99568dd28bb9fc9a07fda6af2d5212055a1e77e851b08ad4c0c4"
+        },
+        "linux386/bounds-O1.exe": {
+          "bytes": 21484,
+          "sha256": "cd7ba501370e99568dd28bb9fc9a07fda6af2d5212055a1e77e851b08ad4c0c4"
+        },
+        "linux386/bounds.o": {
+          "bytes": 600,
+          "sha256": "943f7edd0ecd3c5592afc77a19258bce67b341adcb83fca94af6f636bf4d48a2"
+        },
+        "linux386/byte-width-O0.exe": {
+          "bytes": 25984,
+          "sha256": "10b9ce76f3bae4486ec5aaefe129a7f8e4d2e228ce528b35d5ae20874820fd84"
+        },
+        "linux386/byte-width-O1.exe": {
+          "bytes": 25984,
+          "sha256": "10b9ce76f3bae4486ec5aaefe129a7f8e4d2e228ce528b35d5ae20874820fd84"
+        },
+        "linux386/byte-width.o": {
+          "bytes": 739,
+          "sha256": "583a988d722ddc1a3a1ba706f61b9f6786684a6aeb573a465bd81c8217d53810"
+        },
+        "linux386/channels-O0.exe": {
+          "bytes": 28010,
+          "sha256": "889183ce08b5573afa82150710d8ff0a97666e1a8c0ed11f436ced85e4489765"
+        },
+        "linux386/channels-O1.exe": {
+          "bytes": 28010,
+          "sha256": "889183ce08b5573afa82150710d8ff0a97666e1a8c0ed11f436ced85e4489765"
+        },
+        "linux386/channels.o": {
+          "bytes": 3479,
+          "sha256": "cc94ff8a994f5d27137fc5889b2e8c9da34bcfaf4aaa604728d57aae6474b425"
+        },
+        "linux386/copy-O0.exe": {
+          "bytes": 24952,
+          "sha256": "f77cacda08498233a64cbd59a65093b01ef736ed204b0991b1e55510ebfe6e78"
+        },
+        "linux386/copy-O1.exe": {
+          "bytes": 24952,
+          "sha256": "f77cacda08498233a64cbd59a65093b01ef736ed204b0991b1e55510ebfe6e78"
+        },
+        "linux386/copy.o": {
+          "bytes": 1277,
+          "sha256": "09a73aa673eb2a02512b2d09b1f61c9974b6cb66d86b9e7b799f1339170d2254"
+        },
+        "linux386/deadlock-O0.exe": {
+          "bytes": 24511,
+          "sha256": "048b5c419d5169edd65589354c85f5a4ea6b79446feca314b1c838e027d0d6e6"
+        },
+        "linux386/deadlock-O1.exe": {
+          "bytes": 24511,
+          "sha256": "048b5c419d5169edd65589354c85f5a4ea6b79446feca314b1c838e027d0d6e6"
+        },
+        "linux386/deadlock.o": {
+          "bytes": 518,
+          "sha256": "ccfe7ccc73c67992a787df30d30fe86318633fcb9d699664a0a7b5bee8689a97"
+        },
+        "linux386/files-O0.exe": {
+          "bytes": 26521,
+          "sha256": "3372c6fdc92d43573962e84ce4d44163b97a612a67c502d218d3fa3a2758612d"
+        },
+        "linux386/files-O0.roundtrip.bin": {
+          "bytes": 4,
+          "sha256": "46a1fda4b60882b250ae85357e3b3e51fa7fe529c67f246b36eb16a702c7dfd6"
+        },
+        "linux386/files-O1.exe": {
+          "bytes": 26521,
+          "sha256": "3372c6fdc92d43573962e84ce4d44163b97a612a67c502d218d3fa3a2758612d"
+        },
+        "linux386/files-O1.roundtrip.bin": {
+          "bytes": 4,
+          "sha256": "46a1fda4b60882b250ae85357e3b3e51fa7fe529c67f246b36eb16a702c7dfd6"
+        },
+        "linux386/files.o": {
+          "bytes": 1830,
+          "sha256": "50d08800c1081cc7df98908555b3fa28458bf0d3d8832383d4dcc4c3826b5d5a"
+        },
+        "linux386/hello-O0.exe": {
+          "bytes": 24511,
+          "sha256": "8c15aafa7d1d2870755092ece4ea5caec5de9cb8090f2274568594efacfbc949"
+        },
+        "linux386/hello-O1.exe": {
+          "bytes": 24511,
+          "sha256": "8c15aafa7d1d2870755092ece4ea5caec5de9cb8090f2274568594efacfbc949"
+        },
+        "linux386/hello.o": {
+          "bytes": 550,
+          "sha256": "59db4446917cd8069a59707f71fb93432d42de23cfde7485df7426fd62035be3"
+        },
+        "linux386/integers-O0.exe": {
+          "bytes": 27315,
+          "sha256": "6afea0d573e8ae5c140117a1733bdf33b601c250a9370b9f473b3d41e9e4fed9"
+        },
+        "linux386/integers-O1.exe": {
+          "bytes": 27315,
+          "sha256": "6afea0d573e8ae5c140117a1733bdf33b601c250a9370b9f473b3d41e9e4fed9"
+        },
+        "linux386/integers.o": {
+          "bytes": 2356,
+          "sha256": "23422fe99a023fab6a5a5a814d235a407b7db08f1214bb218a563d530e3c20bb"
+        },
+        "linux386/matmul-O0.exe": {
+          "bytes": 29502,
+          "sha256": "d6c577d3e18d05f981757b5f2810a3606022db61b13ef2ae7c891e178be82c29"
+        },
+        "linux386/matmul-O1.exe": {
+          "bytes": 29502,
+          "sha256": "d6c577d3e18d05f981757b5f2810a3606022db61b13ef2ae7c891e178be82c29"
+        },
+        "linux386/matmul.o": {
+          "bytes": 6151,
+          "sha256": "7f86b33d6488060ef7c639ff5a654b17e1e08f1443a63209385e731e6a5679bb"
+        },
+        "linux386/qualification.json": {
+          "bytes": 60387,
+          "sha256": "3035783efa83d766a8c74e56a7862e1a0b3579e79a4e1ec30c91d3ffdb4fe933"
+        },
+        "linux386/reject-combined-string.ocm": {
+          "bytes": 315,
+          "sha256": "3fe5dfda9b387c95eae2e6859bbf950dcde6bb138339b152d65849d9d46fdc21"
+        },
+        "linux386/reject-large-array.ocm": {
+          "bytes": 31,
+          "sha256": "0d20f4f8061ad88d79c517d04ce9c310545bd5cd1136d6ea259410bf522fdb06"
+        },
+        "linux386/reject-long-string.ocm": {
+          "bytes": 268,
+          "sha256": "c40a82498dd500f64d3c46b834bafcfdf099d2794066cd4ced2fd3e8c5a46bef"
+        },
+        "linux386/reject-remainder-zero.ocm": {
+          "bytes": 15,
+          "sha256": "4c0533ac14124eb0853c409cdf3352c6723e4fee2c9d0e35940f73bed9325f5c"
+        },
+        "linux386/reject-shift-range.ocm": {
+          "bytes": 19,
+          "sha256": "0c0269cd46c9129d2cdfb635eafacce736b77a810f443833ce84d60df7c5cc8b"
+        },
+        "linux386/reject-syntax.ocm": {
+          "bytes": 11,
+          "sha256": "92ab4768465cc62e10fedfd6ee107563f40aeab8c32fc30a75bfa1bc8c7f50c8"
+        },
+        "linux386/reject-unsupported-port.ocm": {
+          "bytes": 5,
+          "sha256": "9bad3923eaafa2e4005dfa138dbe9fa30a54dc0f1a0bccd4dd0b27b2c784a6e1"
+        },
+        "linux386/sources/alt-input-O0.ocm": {
+          "bytes": 252,
+          "sha256": "de44b68f18cde32b18b3feddd003c9a486eaccf93a954a9f6f1dbc79f85f8b3e"
+        },
+        "linux386/sources/alt-input-O1.ocm": {
+          "bytes": 252,
+          "sha256": "de44b68f18cde32b18b3feddd003c9a486eaccf93a954a9f6f1dbc79f85f8b3e"
+        },
+        "linux386/sources/arrays-O0.ocm": {
+          "bytes": 549,
+          "sha256": "c29fbfea2c8b18744c93921b53f1618cd2d3eec0b92b0ce2c12c182b39cf477b"
+        },
+        "linux386/sources/arrays-O1.ocm": {
+          "bytes": 549,
+          "sha256": "c29fbfea2c8b18744c93921b53f1618cd2d3eec0b92b0ce2c12c182b39cf477b"
+        },
+        "linux386/sources/bounds-O0.ocm": {
+          "bytes": 64,
+          "sha256": "c1ff1558235ea640b1047b17b46e979ab48521726b66102a000d95321b52cefb"
+        },
+        "linux386/sources/bounds-O1.ocm": {
+          "bytes": 64,
+          "sha256": "c1ff1558235ea640b1047b17b46e979ab48521726b66102a000d95321b52cefb"
+        },
+        "linux386/sources/byte-width-O0.ocm": {
+          "bytes": 605,
+          "sha256": "30d173b5d459e5eccd9a89c1ebc96674190b66a105bb46c188435ea2b615f5d3"
+        },
+        "linux386/sources/byte-width-O1.ocm": {
+          "bytes": 605,
+          "sha256": "30d173b5d459e5eccd9a89c1ebc96674190b66a105bb46c188435ea2b615f5d3"
+        },
+        "linux386/sources/channels-O0.ocm": {
+          "bytes": 995,
+          "sha256": "7ee8746c0650380d1e05b06776224e95ef0d614968b7f569778f902c9918117a"
+        },
+        "linux386/sources/channels-O1.ocm": {
+          "bytes": 995,
+          "sha256": "7ee8746c0650380d1e05b06776224e95ef0d614968b7f569778f902c9918117a"
+        },
+        "linux386/sources/combined-string-O0.ocm": {
+          "bytes": 315,
+          "sha256": "3fe5dfda9b387c95eae2e6859bbf950dcde6bb138339b152d65849d9d46fdc21"
+        },
+        "linux386/sources/combined-string-O1.ocm": {
+          "bytes": 315,
+          "sha256": "3fe5dfda9b387c95eae2e6859bbf950dcde6bb138339b152d65849d9d46fdc21"
+        },
+        "linux386/sources/copy-O0.ocm": {
+          "bytes": 308,
+          "sha256": "3868d45f04610c1038b9ac0d940da19e4b1858b2459edd3cb5d24c3e57b25a65"
+        },
+        "linux386/sources/copy-O1.ocm": {
+          "bytes": 308,
+          "sha256": "3868d45f04610c1038b9ac0d940da19e4b1858b2459edd3cb5d24c3e57b25a65"
+        },
+        "linux386/sources/deadlock-O0.ocm": {
+          "bytes": 45,
+          "sha256": "24b16744e412c2187d63366fba4cbdd9ee96baacc94f23889051e378a8bf1761"
+        },
+        "linux386/sources/deadlock-O1.ocm": {
+          "bytes": 45,
+          "sha256": "24b16744e412c2187d63366fba4cbdd9ee96baacc94f23889051e378a8bf1761"
+        },
+        "linux386/sources/files-O0.ocm": {
+          "bytes": 643,
+          "sha256": "16da0d3d696fcc95e72b205ddd5adbb2b9c4ba2a790e8b6d33e5703339d6fb61"
+        },
+        "linux386/sources/files-O1.ocm": {
+          "bytes": 643,
+          "sha256": "16da0d3d696fcc95e72b205ddd5adbb2b9c4ba2a790e8b6d33e5703339d6fb61"
+        },
+        "linux386/sources/hello-O0.ocm": {
+          "bytes": 29,
+          "sha256": "df971afbad5dbe74116512ca201406a038dca3a1d2d27ee41b71eddac0a07be7"
+        },
+        "linux386/sources/hello-O1.ocm": {
+          "bytes": 29,
+          "sha256": "df971afbad5dbe74116512ca201406a038dca3a1d2d27ee41b71eddac0a07be7"
+        },
+        "linux386/sources/integers-O0.ocm": {
+          "bytes": 1182,
+          "sha256": "90ba8ad58ae6e4a5e2191e1afcb4fd41aa727dc2ed4521083ca956b6eb63a394"
+        },
+        "linux386/sources/integers-O1.ocm": {
+          "bytes": 1182,
+          "sha256": "90ba8ad58ae6e4a5e2191e1afcb4fd41aa727dc2ed4521083ca956b6eb63a394"
+        },
+        "linux386/sources/large-array-O0.ocm": {
+          "bytes": 31,
+          "sha256": "0d20f4f8061ad88d79c517d04ce9c310545bd5cd1136d6ea259410bf522fdb06"
+        },
+        "linux386/sources/large-array-O1.ocm": {
+          "bytes": 31,
+          "sha256": "0d20f4f8061ad88d79c517d04ce9c310545bd5cd1136d6ea259410bf522fdb06"
+        },
+        "linux386/sources/long-string-O0.ocm": {
+          "bytes": 268,
+          "sha256": "c40a82498dd500f64d3c46b834bafcfdf099d2794066cd4ced2fd3e8c5a46bef"
+        },
+        "linux386/sources/long-string-O1.ocm": {
+          "bytes": 268,
+          "sha256": "c40a82498dd500f64d3c46b834bafcfdf099d2794066cd4ced2fd3e8c5a46bef"
+        },
+        "linux386/sources/matmul-O0.ocm": {
+          "bytes": 1874,
+          "sha256": "383d8201697cd56cf734ee6647e10e2682c4d4e46d94edaa3f0906a92941486f"
+        },
+        "linux386/sources/matmul-O1.ocm": {
+          "bytes": 1874,
+          "sha256": "383d8201697cd56cf734ee6647e10e2682c4d4e46d94edaa3f0906a92941486f"
+        },
+        "linux386/sources/remainder-zero-O0.ocm": {
+          "bytes": 15,
+          "sha256": "4c0533ac14124eb0853c409cdf3352c6723e4fee2c9d0e35940f73bed9325f5c"
+        },
+        "linux386/sources/remainder-zero-O1.ocm": {
+          "bytes": 15,
+          "sha256": "4c0533ac14124eb0853c409cdf3352c6723e4fee2c9d0e35940f73bed9325f5c"
+        },
+        "linux386/sources/shift-range-O0.ocm": {
+          "bytes": 19,
+          "sha256": "0c0269cd46c9129d2cdfb635eafacce736b77a810f443833ce84d60df7c5cc8b"
+        },
+        "linux386/sources/shift-range-O1.ocm": {
+          "bytes": 19,
+          "sha256": "0c0269cd46c9129d2cdfb635eafacce736b77a810f443833ce84d60df7c5cc8b"
+        },
+        "linux386/sources/syntax-O0.ocm": {
+          "bytes": 11,
+          "sha256": "92ab4768465cc62e10fedfd6ee107563f40aeab8c32fc30a75bfa1bc8c7f50c8"
+        },
+        "linux386/sources/syntax-O1.ocm": {
+          "bytes": 11,
+          "sha256": "92ab4768465cc62e10fedfd6ee107563f40aeab8c32fc30a75bfa1bc8c7f50c8"
+        },
+        "linux386/sources/terminal-O0.ocm": {
+          "bytes": 84,
+          "sha256": "706bff98947d091692faf4520b6a2b26c18335d66a4e70aa72bb1e71fc1a01af"
+        },
+        "linux386/sources/terminal-O1.ocm": {
+          "bytes": 84,
+          "sha256": "706bff98947d091692faf4520b6a2b26c18335d66a4e70aa72bb1e71fc1a01af"
+        },
+        "linux386/sources/unsupported-port-O0.ocm": {
+          "bytes": 5,
+          "sha256": "9bad3923eaafa2e4005dfa138dbe9fa30a54dc0f1a0bccd4dd0b27b2c784a6e1"
+        },
+        "linux386/sources/unsupported-port-O1.ocm": {
+          "bytes": 5,
+          "sha256": "9bad3923eaafa2e4005dfa138dbe9fa30a54dc0f1a0bccd4dd0b27b2c784a6e1"
+        },
+        "linux386/sources/use_prnt-O0.ocm": {
+          "bytes": 285,
+          "sha256": "30001947acdd320575f7553572bae7c1398f558239849580f48f0f7af72137b0"
+        },
+        "linux386/sources/use_prnt-O1.ocm": {
+          "bytes": 285,
+          "sha256": "30001947acdd320575f7553572bae7c1398f558239849580f48f0f7af72137b0"
+        },
+        "linux386/sources/xxtoy-O0.ocm": {
+          "bytes": 449,
+          "sha256": "8cffd8e1e49eb2cfa7e0f947bf755414d5be6fdb431d5cc5aef75de1901ab11b"
+        },
+        "linux386/sources/xxtoy-O1.ocm": {
+          "bytes": 449,
+          "sha256": "8cffd8e1e49eb2cfa7e0f947bf755414d5be6fdb431d5cc5aef75de1901ab11b"
+        },
+        "linux386/terminal-O0.exe": {
+          "bytes": 24547,
+          "sha256": "9daedae068f051cc865827c4cfb1f6edc14e5344c09ce1cab79fdc13a00994f4"
+        },
+        "linux386/terminal-O1.exe": {
+          "bytes": 24547,
+          "sha256": "9daedae068f051cc865827c4cfb1f6edc14e5344c09ce1cab79fdc13a00994f4"
+        },
+        "linux386/terminal.o": {
+          "bytes": 647,
+          "sha256": "c82b2dda39d390e75f0d00002e5a96d1100e30948011743be65e87148e3b37a6"
+        },
+        "linux386/use_prnt-O0.exe": {
+          "bytes": 25979,
+          "sha256": "d1910c4790d48f1fd6d5615920852319d9654e4b8258671b5ee057dfb1a90c8c"
+        },
+        "linux386/use_prnt-O1.exe": {
+          "bytes": 25979,
+          "sha256": "d1910c4790d48f1fd6d5615920852319d9654e4b8258671b5ee057dfb1a90c8c"
+        },
+        "linux386/use_prnt.o": {
+          "bytes": 2749,
+          "sha256": "95bd8ab05a57d48da037163fc26a5dda684846ab3b040271f453f82aac4376e1"
+        },
+        "linux386/xxtoy-O0.exe": {
+          "bytes": 25073,
+          "sha256": "2bca124522c8e2308bb8b4b835cdcc772ae9a56b8412fbd0d26eb26d7cb4dc60"
+        },
+        "linux386/xxtoy-O1.exe": {
+          "bytes": 25073,
+          "sha256": "2bca124522c8e2308bb8b4b835cdcc772ae9a56b8412fbd0d26eb26d7cb4dc60"
+        },
+        "linux386/xxtoy.o": {
+          "bytes": 1407,
+          "sha256": "0a9915341e6e70a53c2e7ad318e93f5a2e922a334451cefac0a26ddcbe87dc67"
+        }
+      },
+      "bytes": 54444,
+      "sha256": "7918ec338bcfd0ed4479eca27ebe5dfb6b238894b65732054cccb92583bcf58f"
+    },
+    "linux68k": {
+      "archive": "bundles/linux68k.tar.xz",
+      "files": {
+        "linux68k/alt-input-O0.exe": {
+          "bytes": 28992,
+          "sha256": "c22275e3895058d59df2421d5e2fdd964abab4468f7437009002240116ff6783"
+        },
+        "linux68k/alt-input-O1.exe": {
+          "bytes": 28992,
+          "sha256": "c22275e3895058d59df2421d5e2fdd964abab4468f7437009002240116ff6783"
+        },
+        "linux68k/alt-input.o": {
+          "bytes": 1170,
+          "sha256": "64aeabf557ec777cbf8cd7cacb73207e6f359ef674baa6ba5ffa499fe8804a1f"
+        },
+        "linux68k/arrays-O0.exe": {
+          "bytes": 30147,
+          "sha256": "df58a3332dc3c19566fafd75edf14f493297aa9368e6501b97c8fdc105f93378"
+        },
+        "linux68k/arrays-O1.exe": {
+          "bytes": 30147,
+          "sha256": "df58a3332dc3c19566fafd75edf14f493297aa9368e6501b97c8fdc105f93378"
+        },
+        "linux68k/arrays.o": {
+          "bytes": 1863,
+          "sha256": "af87447e710fbf07add7514db43bc027feac9af791230ef57ef08adf2f55cdd2"
+        },
+        "linux68k/bounds-O0.exe": {
+          "bytes": 24077,
+          "sha256": "cb87f49e049ee3db644f296bd591daf7e34e5ae09907e07f9082eb7cd625701e"
+        },
+        "linux68k/bounds-O1.exe": {
+          "bytes": 24077,
+          "sha256": "cb87f49e049ee3db644f296bd591daf7e34e5ae09907e07f9082eb7cd625701e"
+        },
+        "linux68k/bounds.o": {
+          "bytes": 630,
+          "sha256": "3e2c73e8c675e846b4dadf634473b1a7f054d92adf7c51b74f34540a54a05eee"
+        },
+        "linux68k/byte-width-O0.exe": {
+          "bytes": 28908,
+          "sha256": "4cfb5dcc75dc4fa880c3bc179cafe0cb0a8febd79995b3b302972225eac556d5"
+        },
+        "linux68k/byte-width-O1.exe": {
+          "bytes": 28908,
+          "sha256": "4cfb5dcc75dc4fa880c3bc179cafe0cb0a8febd79995b3b302972225eac556d5"
+        },
+        "linux68k/byte-width.o": {
+          "bytes": 796,
+          "sha256": "529ca367506500e326bddc0125e5d6ead2974ef2cf9a7d7e9a6915070ed646f2"
+        },
+        "linux68k/channels-O0.exe": {
+          "bytes": 31226,
+          "sha256": "8d746a3853c6f4cf7b3160309290e7e1f3df55754781d6474ea3678cb02e3cf0"
+        },
+        "linux68k/channels-O1.exe": {
+          "bytes": 31226,
+          "sha256": "8d746a3853c6f4cf7b3160309290e7e1f3df55754781d6474ea3678cb02e3cf0"
+        },
+        "linux68k/channels.o": {
+          "bytes": 3660,
+          "sha256": "66cc86448feaab9242d769f575a0319f7517ddc9885004c90f59c847353e72c2"
+        },
+        "linux68k/copy-O0.exe": {
+          "bytes": 27881,
+          "sha256": "62eb43bdd948f6b7dc00ab3d70621094fa22c47e29a79671c539ab8ceb9a1706"
+        },
+        "linux68k/copy-O1.exe": {
+          "bytes": 27881,
+          "sha256": "62eb43bdd948f6b7dc00ab3d70621094fa22c47e29a79671c539ab8ceb9a1706"
+        },
+        "linux68k/copy.o": {
+          "bytes": 1336,
+          "sha256": "0726cd6c18df8f10bb67c0d8b5afb5e86320b90797f147db6da2fa6469025ab8"
+        },
+        "linux68k/deadlock-O0.exe": {
+          "bytes": 27319,
+          "sha256": "1bf6ec46e807dd4d985cdedb2ed9b2d4c30c2e23e200e049bd5306e83a7cbeac"
+        },
+        "linux68k/deadlock-O1.exe": {
+          "bytes": 27319,
+          "sha256": "1bf6ec46e807dd4d985cdedb2ed9b2d4c30c2e23e200e049bd5306e83a7cbeac"
+        },
+        "linux68k/deadlock.o": {
+          "bytes": 527,
+          "sha256": "f62941bca00c7fa0c727c29e239331bd39cb2d58ff0f25e0cff11d6b0466f6b7"
+        },
+        "linux68k/files-O0.exe": {
+          "bytes": 29558,
+          "sha256": "080fc2759fdaa38964e557d2200c6cafcf99ebca25a900c7948db3870d99261e"
+        },
+        "linux68k/files-O0.roundtrip.bin": {
+          "bytes": 4,
+          "sha256": "46a1fda4b60882b250ae85357e3b3e51fa7fe529c67f246b36eb16a702c7dfd6"
+        },
+        "linux68k/files-O1.exe": {
+          "bytes": 29558,
+          "sha256": "080fc2759fdaa38964e557d2200c6cafcf99ebca25a900c7948db3870d99261e"
+        },
+        "linux68k/files-O1.roundtrip.bin": {
+          "bytes": 4,
+          "sha256": "46a1fda4b60882b250ae85357e3b3e51fa7fe529c67f246b36eb16a702c7dfd6"
+        },
+        "linux68k/files.o": {
+          "bytes": 1928,
+          "sha256": "2deaff68e368b40785042f2eec1bea4355bd8f01eff7bdb0d098765dc2f89cda"
+        },
+        "linux68k/hello-O0.exe": {
+          "bytes": 27335,
+          "sha256": "52acd1e00333f38c36d14648a4e773de4273c0d70447495c48ca0bac49cfb58c"
+        },
+        "linux68k/hello-O1.exe": {
+          "bytes": 27335,
+          "sha256": "52acd1e00333f38c36d14648a4e773de4273c0d70447495c48ca0bac49cfb58c"
+        },
+        "linux68k/hello.o": {
+          "bytes": 574,
+          "sha256": "44bae6d466b44a627a52f08128cb6096d06a6ae0b0e855b7da91ba33d01c3188"
+        },
+        "linux68k/integers-O0.exe": {
+          "bytes": 30503,
+          "sha256": "693aebd9913ccda42096b73e54948a758436addec1485758884b0fed3221a545"
+        },
+        "linux68k/integers-O1.exe": {
+          "bytes": 30503,
+          "sha256": "693aebd9913ccda42096b73e54948a758436addec1485758884b0fed3221a545"
+        },
+        "linux68k/integers.o": {
+          "bytes": 2540,
+          "sha256": "95fc7b5c16f318323eb195c1517564d90927ba301c9ad6871ee061c0aa7859da"
+        },
+        "linux68k/matmul-O0.exe": {
+          "bytes": 32566,
+          "sha256": "0aaa41c9cb420944d9edae90bf97cb2fd0927895540e40b4a3c9f05fbb0f7205"
+        },
+        "linux68k/matmul-O1.exe": {
+          "bytes": 32566,
+          "sha256": "0aaa41c9cb420944d9edae90bf97cb2fd0927895540e40b4a3c9f05fbb0f7205"
+        },
+        "linux68k/matmul.o": {
+          "bytes": 6211,
+          "sha256": "692b31663d982574a149bf5228b47c34cfc3b5e6b6ddda92e4b74e17af7b9382"
+        },
+        "linux68k/qualification.json": {
+          "bytes": 65539,
+          "sha256": "3f3efc4ff8062ee569ff68198888c063da1d2d0d18cab01681aeb9a7d06b9276"
+        },
+        "linux68k/range-abi-negative-0-O0.exe": {
+          "bytes": 3936,
+          "sha256": "72478736e35c9fefacc1458a8e767ea5fda68540c71cfe636e5867e86514ea1f"
+        },
+        "linux68k/range-abi-negative-0-O1.exe": {
+          "bytes": 3936,
+          "sha256": "72478736e35c9fefacc1458a8e767ea5fda68540c71cfe636e5867e86514ea1f"
+        },
+        "linux68k/range-abi-negative-1-O0.exe": {
+          "bytes": 3936,
+          "sha256": "62ef1af40946a5dcf0ba1e8581ec51c741497084dcc5826b8b88c9ab82b6d8d2"
+        },
+        "linux68k/range-abi-negative-1-O1.exe": {
+          "bytes": 3936,
+          "sha256": "62ef1af40946a5dcf0ba1e8581ec51c741497084dcc5826b8b88c9ab82b6d8d2"
+        },
+        "linux68k/range-abi.o": {
+          "bytes": 1134,
+          "sha256": "f78c102dfc4ad1e8bf233f49970128ca69880a3f21717ebb8e6aa2c6e1650487"
+        },
+        "linux68k/reject-combined-string.ocm": {
+          "bytes": 315,
+          "sha256": "3fe5dfda9b387c95eae2e6859bbf950dcde6bb138339b152d65849d9d46fdc21"
+        },
+        "linux68k/reject-large-array.ocm": {
+          "bytes": 31,
+          "sha256": "0d20f4f8061ad88d79c517d04ce9c310545bd5cd1136d6ea259410bf522fdb06"
+        },
+        "linux68k/reject-long-string.ocm": {
+          "bytes": 268,
+          "sha256": "c40a82498dd500f64d3c46b834bafcfdf099d2794066cd4ced2fd3e8c5a46bef"
+        },
+        "linux68k/reject-remainder-zero.ocm": {
+          "bytes": 15,
+          "sha256": "4c0533ac14124eb0853c409cdf3352c6723e4fee2c9d0e35940f73bed9325f5c"
+        },
+        "linux68k/reject-shift-range.ocm": {
+          "bytes": 19,
+          "sha256": "0c0269cd46c9129d2cdfb635eafacce736b77a810f443833ce84d60df7c5cc8b"
+        },
+        "linux68k/reject-syntax.ocm": {
+          "bytes": 11,
+          "sha256": "92ab4768465cc62e10fedfd6ee107563f40aeab8c32fc30a75bfa1bc8c7f50c8"
+        },
+        "linux68k/reject-unsupported-port.ocm": {
+          "bytes": 5,
+          "sha256": "9bad3923eaafa2e4005dfa138dbe9fa30a54dc0f1a0bccd4dd0b27b2c784a6e1"
+        },
+        "linux68k/sources/alt-input-O0.ocm": {
+          "bytes": 252,
+          "sha256": "de44b68f18cde32b18b3feddd003c9a486eaccf93a954a9f6f1dbc79f85f8b3e"
+        },
+        "linux68k/sources/alt-input-O1.ocm": {
+          "bytes": 252,
+          "sha256": "de44b68f18cde32b18b3feddd003c9a486eaccf93a954a9f6f1dbc79f85f8b3e"
+        },
+        "linux68k/sources/arrays-O0.ocm": {
+          "bytes": 549,
+          "sha256": "c29fbfea2c8b18744c93921b53f1618cd2d3eec0b92b0ce2c12c182b39cf477b"
+        },
+        "linux68k/sources/arrays-O1.ocm": {
+          "bytes": 549,
+          "sha256": "c29fbfea2c8b18744c93921b53f1618cd2d3eec0b92b0ce2c12c182b39cf477b"
+        },
+        "linux68k/sources/bounds-O0.ocm": {
+          "bytes": 64,
+          "sha256": "c1ff1558235ea640b1047b17b46e979ab48521726b66102a000d95321b52cefb"
+        },
+        "linux68k/sources/bounds-O1.ocm": {
+          "bytes": 64,
+          "sha256": "c1ff1558235ea640b1047b17b46e979ab48521726b66102a000d95321b52cefb"
+        },
+        "linux68k/sources/byte-width-O0.ocm": {
+          "bytes": 605,
+          "sha256": "30d173b5d459e5eccd9a89c1ebc96674190b66a105bb46c188435ea2b615f5d3"
+        },
+        "linux68k/sources/byte-width-O1.ocm": {
+          "bytes": 605,
+          "sha256": "30d173b5d459e5eccd9a89c1ebc96674190b66a105bb46c188435ea2b615f5d3"
+        },
+        "linux68k/sources/channels-O0.ocm": {
+          "bytes": 995,
+          "sha256": "7ee8746c0650380d1e05b06776224e95ef0d614968b7f569778f902c9918117a"
+        },
+        "linux68k/sources/channels-O1.ocm": {
+          "bytes": 995,
+          "sha256": "7ee8746c0650380d1e05b06776224e95ef0d614968b7f569778f902c9918117a"
+        },
+        "linux68k/sources/combined-string-O0.ocm": {
+          "bytes": 315,
+          "sha256": "3fe5dfda9b387c95eae2e6859bbf950dcde6bb138339b152d65849d9d46fdc21"
+        },
+        "linux68k/sources/combined-string-O1.ocm": {
+          "bytes": 315,
+          "sha256": "3fe5dfda9b387c95eae2e6859bbf950dcde6bb138339b152d65849d9d46fdc21"
+        },
+        "linux68k/sources/copy-O0.ocm": {
+          "bytes": 308,
+          "sha256": "3868d45f04610c1038b9ac0d940da19e4b1858b2459edd3cb5d24c3e57b25a65"
+        },
+        "linux68k/sources/copy-O1.ocm": {
+          "bytes": 308,
+          "sha256": "3868d45f04610c1038b9ac0d940da19e4b1858b2459edd3cb5d24c3e57b25a65"
+        },
+        "linux68k/sources/deadlock-O0.ocm": {
+          "bytes": 45,
+          "sha256": "24b16744e412c2187d63366fba4cbdd9ee96baacc94f23889051e378a8bf1761"
+        },
+        "linux68k/sources/deadlock-O1.ocm": {
+          "bytes": 45,
+          "sha256": "24b16744e412c2187d63366fba4cbdd9ee96baacc94f23889051e378a8bf1761"
+        },
+        "linux68k/sources/files-O0.ocm": {
+          "bytes": 643,
+          "sha256": "16da0d3d696fcc95e72b205ddd5adbb2b9c4ba2a790e8b6d33e5703339d6fb61"
+        },
+        "linux68k/sources/files-O1.ocm": {
+          "bytes": 643,
+          "sha256": "16da0d3d696fcc95e72b205ddd5adbb2b9c4ba2a790e8b6d33e5703339d6fb61"
+        },
+        "linux68k/sources/hello-O0.ocm": {
+          "bytes": 29,
+          "sha256": "df971afbad5dbe74116512ca201406a038dca3a1d2d27ee41b71eddac0a07be7"
+        },
+        "linux68k/sources/hello-O1.ocm": {
+          "bytes": 29,
+          "sha256": "df971afbad5dbe74116512ca201406a038dca3a1d2d27ee41b71eddac0a07be7"
+        },
+        "linux68k/sources/integers-O0.ocm": {
+          "bytes": 1182,
+          "sha256": "90ba8ad58ae6e4a5e2191e1afcb4fd41aa727dc2ed4521083ca956b6eb63a394"
+        },
+        "linux68k/sources/integers-O1.ocm": {
+          "bytes": 1182,
+          "sha256": "90ba8ad58ae6e4a5e2191e1afcb4fd41aa727dc2ed4521083ca956b6eb63a394"
+        },
+        "linux68k/sources/large-array-O0.ocm": {
+          "bytes": 31,
+          "sha256": "0d20f4f8061ad88d79c517d04ce9c310545bd5cd1136d6ea259410bf522fdb06"
+        },
+        "linux68k/sources/large-array-O1.ocm": {
+          "bytes": 31,
+          "sha256": "0d20f4f8061ad88d79c517d04ce9c310545bd5cd1136d6ea259410bf522fdb06"
+        },
+        "linux68k/sources/long-string-O0.ocm": {
+          "bytes": 268,
+          "sha256": "c40a82498dd500f64d3c46b834bafcfdf099d2794066cd4ced2fd3e8c5a46bef"
+        },
+        "linux68k/sources/long-string-O1.ocm": {
+          "bytes": 268,
+          "sha256": "c40a82498dd500f64d3c46b834bafcfdf099d2794066cd4ced2fd3e8c5a46bef"
+        },
+        "linux68k/sources/matmul-O0.ocm": {
+          "bytes": 1874,
+          "sha256": "383d8201697cd56cf734ee6647e10e2682c4d4e46d94edaa3f0906a92941486f"
+        },
+        "linux68k/sources/matmul-O1.ocm": {
+          "bytes": 1874,
+          "sha256": "383d8201697cd56cf734ee6647e10e2682c4d4e46d94edaa3f0906a92941486f"
+        },
+        "linux68k/sources/range-abi-negative-0-O0.e": {
+          "bytes": 1198,
+          "sha256": "c8b2e10e722f478080fb27d58100cc32e4e6696d5d06bca8ad1c9f9c137e78a4"
+        },
+        "linux68k/sources/range-abi-negative-0-O1.e": {
+          "bytes": 1198,
+          "sha256": "c8b2e10e722f478080fb27d58100cc32e4e6696d5d06bca8ad1c9f9c137e78a4"
+        },
+        "linux68k/sources/range-abi-negative-1-O0.e": {
+          "bytes": 1198,
+          "sha256": "c8b2e10e722f478080fb27d58100cc32e4e6696d5d06bca8ad1c9f9c137e78a4"
+        },
+        "linux68k/sources/range-abi-negative-1-O1.e": {
+          "bytes": 1198,
+          "sha256": "c8b2e10e722f478080fb27d58100cc32e4e6696d5d06bca8ad1c9f9c137e78a4"
+        },
+        "linux68k/sources/remainder-zero-O0.ocm": {
+          "bytes": 15,
+          "sha256": "4c0533ac14124eb0853c409cdf3352c6723e4fee2c9d0e35940f73bed9325f5c"
+        },
+        "linux68k/sources/remainder-zero-O1.ocm": {
+          "bytes": 15,
+          "sha256": "4c0533ac14124eb0853c409cdf3352c6723e4fee2c9d0e35940f73bed9325f5c"
+        },
+        "linux68k/sources/shift-range-O0.ocm": {
+          "bytes": 19,
+          "sha256": "0c0269cd46c9129d2cdfb635eafacce736b77a810f443833ce84d60df7c5cc8b"
+        },
+        "linux68k/sources/shift-range-O1.ocm": {
+          "bytes": 19,
+          "sha256": "0c0269cd46c9129d2cdfb635eafacce736b77a810f443833ce84d60df7c5cc8b"
+        },
+        "linux68k/sources/syntax-O0.ocm": {
+          "bytes": 11,
+          "sha256": "92ab4768465cc62e10fedfd6ee107563f40aeab8c32fc30a75bfa1bc8c7f50c8"
+        },
+        "linux68k/sources/syntax-O1.ocm": {
+          "bytes": 11,
+          "sha256": "92ab4768465cc62e10fedfd6ee107563f40aeab8c32fc30a75bfa1bc8c7f50c8"
+        },
+        "linux68k/sources/terminal-O0.ocm": {
+          "bytes": 84,
+          "sha256": "706bff98947d091692faf4520b6a2b26c18335d66a4e70aa72bb1e71fc1a01af"
+        },
+        "linux68k/sources/terminal-O1.ocm": {
+          "bytes": 84,
+          "sha256": "706bff98947d091692faf4520b6a2b26c18335d66a4e70aa72bb1e71fc1a01af"
+        },
+        "linux68k/sources/unsupported-port-O0.ocm": {
+          "bytes": 5,
+          "sha256": "9bad3923eaafa2e4005dfa138dbe9fa30a54dc0f1a0bccd4dd0b27b2c784a6e1"
+        },
+        "linux68k/sources/unsupported-port-O1.ocm": {
+          "bytes": 5,
+          "sha256": "9bad3923eaafa2e4005dfa138dbe9fa30a54dc0f1a0bccd4dd0b27b2c784a6e1"
+        },
+        "linux68k/sources/use_prnt-O0.ocm": {
+          "bytes": 285,
+          "sha256": "30001947acdd320575f7553572bae7c1398f558239849580f48f0f7af72137b0"
+        },
+        "linux68k/sources/use_prnt-O1.ocm": {
+          "bytes": 285,
+          "sha256": "30001947acdd320575f7553572bae7c1398f558239849580f48f0f7af72137b0"
+        },
+        "linux68k/sources/xxtoy-O0.ocm": {
+          "bytes": 449,
+          "sha256": "8cffd8e1e49eb2cfa7e0f947bf755414d5be6fdb431d5cc5aef75de1901ab11b"
+        },
+        "linux68k/sources/xxtoy-O1.ocm": {
+          "bytes": 449,
+          "sha256": "8cffd8e1e49eb2cfa7e0f947bf755414d5be6fdb431d5cc5aef75de1901ab11b"
+        },
+        "linux68k/terminal-O0.exe": {
+          "bytes": 27371,
+          "sha256": "a93b14a6c2327ba489bff2f1196e3006e0327f36c2b46015fa0dfed0e7470e0f"
+        },
+        "linux68k/terminal-O1.exe": {
+          "bytes": 27371,
+          "sha256": "a93b14a6c2327ba489bff2f1196e3006e0327f36c2b46015fa0dfed0e7470e0f"
+        },
+        "linux68k/terminal.o": {
+          "bytes": 669,
+          "sha256": "34c1bd90543bab87eb167ab933dcdbe5228ea1c172cea4f285db1e68c65fe038"
+        },
+        "linux68k/use_prnt-O0.exe": {
+          "bytes": 29095,
+          "sha256": "22c002cc3a242123cd9551c16f824c7164b12e762c34b00e1211932c1b5d39e0"
+        },
+        "linux68k/use_prnt-O1.exe": {
+          "bytes": 29095,
+          "sha256": "22c002cc3a242123cd9551c16f824c7164b12e762c34b00e1211932c1b5d39e0"
+        },
+        "linux68k/use_prnt.o": {
+          "bytes": 2930,
+          "sha256": "fde4d63ccf3dca05c00eeb4920b0fc13ce299afcd4999ae3eb6a6c3270bffcce"
+        },
+        "linux68k/xxtoy-O0.exe": {
+          "bytes": 27962,
+          "sha256": "a3a23ffc542c63494d192264751b02fca6ce93b144d0566e23dfd7cb451de365"
+        },
+        "linux68k/xxtoy-O1.exe": {
+          "bytes": 27962,
+          "sha256": "a3a23ffc542c63494d192264751b02fca6ce93b144d0566e23dfd7cb451de365"
+        },
+        "linux68k/xxtoy.o": {
+          "bytes": 1427,
+          "sha256": "9279216a2533e642dd7254cd5d01e3dad86448cf2a819c996512c1220d13c666"
+        }
+      },
+      "bytes": 58036,
+      "sha256": "bb043c7efa637572d56105fb147f13920ddcde0fbf096ef1d13f2816136162d9"
+    },
+    "linuxmips": {
+      "archive": "bundles/linuxmips.tar.xz",
+      "files": {
+        "linuxmips/alt-input-O0.exe": {
+          "bytes": 91240,
+          "sha256": "97e9e38feccbfeeac5d6018d6649607f9823211e1d58974d3d063ff9679e1972"
+        },
+        "linuxmips/alt-input-O1.exe": {
+          "bytes": 91240,
+          "sha256": "97e9e38feccbfeeac5d6018d6649607f9823211e1d58974d3d063ff9679e1972"
+        },
+        "linuxmips/alt-input.o": {
+          "bytes": 1779,
+          "sha256": "1438a37ad2d925f5459d6ebe36ac75e8c48ab3703039ff13b9a9a332fd027f71"
+        },
+        "linuxmips/arrays-O0.exe": {
+          "bytes": 94474,
+          "sha256": "7aacbbdbada3296ad3a020344f0fe2b55a7e1f66b65ff03ee87273d60f695f55"
+        },
+        "linuxmips/arrays-O1.exe": {
+          "bytes": 94474,
+          "sha256": "7aacbbdbada3296ad3a020344f0fe2b55a7e1f66b65ff03ee87273d60f695f55"
+        },
+        "linuxmips/arrays.o": {
+          "bytes": 3516,
+          "sha256": "67963f6a1fddd610fe4ef1063711b8bb30eb14a3949d430b5b0b840a94ffcbcd"
+        },
+        "linuxmips/bounds-O0.exe": {
+          "bytes": 73879,
+          "sha256": "82906f05481c2d5cd455cc620a1a09c90cf046fc4de3d567c1a4c9bf8ca9f909"
+        },
+        "linuxmips/bounds-O1.exe": {
+          "bytes": 73879,
+          "sha256": "82906f05481c2d5cd455cc620a1a09c90cf046fc4de3d567c1a4c9bf8ca9f909"
+        },
+        "linuxmips/bounds.o": {
+          "bytes": 755,
+          "sha256": "5dcddaa27a09ff321279a3bcbd58cbcf882e97824acc0a4728c0a7daacebdf5d"
+        },
+        "linuxmips/byte-width-O0.exe": {
+          "bytes": 91266,
+          "sha256": "97081add1ce8ff5ad4131c8c5da62ed69804c19e57af0a87d4e78bb92d509654"
+        },
+        "linuxmips/byte-width-O1.exe": {
+          "bytes": 91266,
+          "sha256": "97081add1ce8ff5ad4131c8c5da62ed69804c19e57af0a87d4e78bb92d509654"
+        },
+        "linuxmips/byte-width.o": {
+          "bytes": 1494,
+          "sha256": "e064db8b2229bb016f28ee410aeee01ab177ebead8592a7af89ffd7c0a735c0f"
+        },
+        "linuxmips/channels-O0.exe": {
+          "bytes": 99110,
+          "sha256": "34fcc37afa35662a74e940b700913fb67be864813bc54eff0ccf11bf071284ad"
+        },
+        "linuxmips/channels-O1.exe": {
+          "bytes": 99110,
+          "sha256": "34fcc37afa35662a74e940b700913fb67be864813bc54eff0ccf11bf071284ad"
+        },
+        "linuxmips/channels.o": {
+          "bytes": 8492,
+          "sha256": "c2562206de93b6e3e6f837b08ef18c320b7af34f39614371a4a12ebe4e2e49a7"
+        },
+        "linuxmips/copy-O0.exe": {
+          "bytes": 85936,
+          "sha256": "19f37b24d1f5f11581dcd00e9c8a4d5e60cec98995779f65252e61690625b738"
+        },
+        "linuxmips/copy-O1.exe": {
+          "bytes": 85936,
+          "sha256": "19f37b24d1f5f11581dcd00e9c8a4d5e60cec98995779f65252e61690625b738"
+        },
+        "linuxmips/copy.o": {
+          "bytes": 2383,
+          "sha256": "593d22147fed4da554f52b249432afa39e51ecf9ab538eb605c8bd4c23a72f67"
+        },
+        "linuxmips/deadlock-O0.exe": {
+          "bytes": 84245,
+          "sha256": "e44b8042b6c6ff55b2a9e26a60520308b9afd79009ff587147a80083d0040a8f"
+        },
+        "linuxmips/deadlock-O1.exe": {
+          "bytes": 84245,
+          "sha256": "e44b8042b6c6ff55b2a9e26a60520308b9afd79009ff587147a80083d0040a8f"
+        },
+        "linuxmips/deadlock.o": {
+          "bytes": 586,
+          "sha256": "bd9105b1a284d87ded49c7b183073ff4ec1ec63f9b11380e2baddb4c7979eafc"
+        },
+        "linuxmips/files-O0.exe": {
+          "bytes": 92474,
+          "sha256": "e140a738444f67bb8f081407c9e72e473ab2e7f76750414b730f0b5a9f0dd819"
+        },
+        "linuxmips/files-O0.roundtrip.bin": {
+          "bytes": 4,
+          "sha256": "46a1fda4b60882b250ae85357e3b3e51fa7fe529c67f246b36eb16a702c7dfd6"
+        },
+        "linuxmips/files-O1.exe": {
+          "bytes": 92474,
+          "sha256": "e140a738444f67bb8f081407c9e72e473ab2e7f76750414b730f0b5a9f0dd819"
+        },
+        "linuxmips/files-O1.roundtrip.bin": {
+          "bytes": 4,
+          "sha256": "46a1fda4b60882b250ae85357e3b3e51fa7fe529c67f246b36eb16a702c7dfd6"
+        },
+        "linuxmips/files.o": {
+          "bytes": 3203,
+          "sha256": "7d1b6988a2fd71f4fbc39dd2fe44c68bda9e8a32ef727bf375484fa48fae30e1"
+        },
+        "linuxmips/hello-O0.exe": {
+          "bytes": 84269,
+          "sha256": "0bf1ade948a02949dd6d2f6e09e1fe5cc4dc898b984ca6f725dbd25956bf29af"
+        },
+        "linuxmips/hello-O1.exe": {
+          "bytes": 84269,
+          "sha256": "0bf1ade948a02949dd6d2f6e09e1fe5cc4dc898b984ca6f725dbd25956bf29af"
+        },
+        "linuxmips/hello.o": {
+          "bytes": 646,
+          "sha256": "135f393fe271652aa032c1d100e79194fb92afaf60d67bf46876dfde570f0e7a"
+        },
+        "linuxmips/integers-O0.exe": {
+          "bytes": 96348,
+          "sha256": "61ab801aba36155020326adda3c5cb233a7b083b47f4aebabd162961253dcc82"
+        },
+        "linuxmips/integers-O1.exe": {
+          "bytes": 96348,
+          "sha256": "61ab801aba36155020326adda3c5cb233a7b083b47f4aebabd162961253dcc82"
+        },
+        "linuxmips/integers.o": {
+          "bytes": 6577,
+          "sha256": "a1a62714f50365e1c33e39475922f1d2ff2bbfb92d8b1d48e9d285ecbe65b866"
+        },
+        "linuxmips/matmul-O0.exe": {
+          "bytes": 102771,
+          "sha256": "caa464eb35968196ce2cb4193bc8cd76d9d1bbdfe062fa3adc097ba1691eaad3"
+        },
+        "linuxmips/matmul-O1.exe": {
+          "bytes": 102771,
+          "sha256": "caa464eb35968196ce2cb4193bc8cd76d9d1bbdfe062fa3adc097ba1691eaad3"
+        },
+        "linuxmips/matmul.o": {
+          "bytes": 14259,
+          "sha256": "89d0fd0f989e32a159ba579cbc5bae2274d1d2f342506c63f560e607f157539e"
+        },
+        "linuxmips/qualification.json": {
+          "bytes": 61077,
+          "sha256": "40dc4b3487b6e9242e51142dc449276e734379d73caf452e79720a4f6d47c44f"
+        },
+        "linuxmips/reject-combined-string.ocm": {
+          "bytes": 315,
+          "sha256": "3fe5dfda9b387c95eae2e6859bbf950dcde6bb138339b152d65849d9d46fdc21"
+        },
+        "linuxmips/reject-large-array.ocm": {
+          "bytes": 31,
+          "sha256": "0d20f4f8061ad88d79c517d04ce9c310545bd5cd1136d6ea259410bf522fdb06"
+        },
+        "linuxmips/reject-long-string.ocm": {
+          "bytes": 268,
+          "sha256": "c40a82498dd500f64d3c46b834bafcfdf099d2794066cd4ced2fd3e8c5a46bef"
+        },
+        "linuxmips/reject-remainder-zero.ocm": {
+          "bytes": 15,
+          "sha256": "4c0533ac14124eb0853c409cdf3352c6723e4fee2c9d0e35940f73bed9325f5c"
+        },
+        "linuxmips/reject-shift-range.ocm": {
+          "bytes": 19,
+          "sha256": "0c0269cd46c9129d2cdfb635eafacce736b77a810f443833ce84d60df7c5cc8b"
+        },
+        "linuxmips/reject-syntax.ocm": {
+          "bytes": 11,
+          "sha256": "92ab4768465cc62e10fedfd6ee107563f40aeab8c32fc30a75bfa1bc8c7f50c8"
+        },
+        "linuxmips/reject-unsupported-port.ocm": {
+          "bytes": 5,
+          "sha256": "9bad3923eaafa2e4005dfa138dbe9fa30a54dc0f1a0bccd4dd0b27b2c784a6e1"
+        },
+        "linuxmips/sources/alt-input-O0.ocm": {
+          "bytes": 252,
+          "sha256": "de44b68f18cde32b18b3feddd003c9a486eaccf93a954a9f6f1dbc79f85f8b3e"
+        },
+        "linuxmips/sources/alt-input-O1.ocm": {
+          "bytes": 252,
+          "sha256": "de44b68f18cde32b18b3feddd003c9a486eaccf93a954a9f6f1dbc79f85f8b3e"
+        },
+        "linuxmips/sources/arrays-O0.ocm": {
+          "bytes": 549,
+          "sha256": "c29fbfea2c8b18744c93921b53f1618cd2d3eec0b92b0ce2c12c182b39cf477b"
+        },
+        "linuxmips/sources/arrays-O1.ocm": {
+          "bytes": 549,
+          "sha256": "c29fbfea2c8b18744c93921b53f1618cd2d3eec0b92b0ce2c12c182b39cf477b"
+        },
+        "linuxmips/sources/bounds-O0.ocm": {
+          "bytes": 64,
+          "sha256": "c1ff1558235ea640b1047b17b46e979ab48521726b66102a000d95321b52cefb"
+        },
+        "linuxmips/sources/bounds-O1.ocm": {
+          "bytes": 64,
+          "sha256": "c1ff1558235ea640b1047b17b46e979ab48521726b66102a000d95321b52cefb"
+        },
+        "linuxmips/sources/byte-width-O0.ocm": {
+          "bytes": 605,
+          "sha256": "30d173b5d459e5eccd9a89c1ebc96674190b66a105bb46c188435ea2b615f5d3"
+        },
+        "linuxmips/sources/byte-width-O1.ocm": {
+          "bytes": 605,
+          "sha256": "30d173b5d459e5eccd9a89c1ebc96674190b66a105bb46c188435ea2b615f5d3"
+        },
+        "linuxmips/sources/channels-O0.ocm": {
+          "bytes": 995,
+          "sha256": "7ee8746c0650380d1e05b06776224e95ef0d614968b7f569778f902c9918117a"
+        },
+        "linuxmips/sources/channels-O1.ocm": {
+          "bytes": 995,
+          "sha256": "7ee8746c0650380d1e05b06776224e95ef0d614968b7f569778f902c9918117a"
+        },
+        "linuxmips/sources/combined-string-O0.ocm": {
+          "bytes": 315,
+          "sha256": "3fe5dfda9b387c95eae2e6859bbf950dcde6bb138339b152d65849d9d46fdc21"
+        },
+        "linuxmips/sources/combined-string-O1.ocm": {
+          "bytes": 315,
+          "sha256": "3fe5dfda9b387c95eae2e6859bbf950dcde6bb138339b152d65849d9d46fdc21"
+        },
+        "linuxmips/sources/copy-O0.ocm": {
+          "bytes": 308,
+          "sha256": "3868d45f04610c1038b9ac0d940da19e4b1858b2459edd3cb5d24c3e57b25a65"
+        },
+        "linuxmips/sources/copy-O1.ocm": {
+          "bytes": 308,
+          "sha256": "3868d45f04610c1038b9ac0d940da19e4b1858b2459edd3cb5d24c3e57b25a65"
+        },
+        "linuxmips/sources/deadlock-O0.ocm": {
+          "bytes": 45,
+          "sha256": "24b16744e412c2187d63366fba4cbdd9ee96baacc94f23889051e378a8bf1761"
+        },
+        "linuxmips/sources/deadlock-O1.ocm": {
+          "bytes": 45,
+          "sha256": "24b16744e412c2187d63366fba4cbdd9ee96baacc94f23889051e378a8bf1761"
+        },
+        "linuxmips/sources/files-O0.ocm": {
+          "bytes": 643,
+          "sha256": "16da0d3d696fcc95e72b205ddd5adbb2b9c4ba2a790e8b6d33e5703339d6fb61"
+        },
+        "linuxmips/sources/files-O1.ocm": {
+          "bytes": 643,
+          "sha256": "16da0d3d696fcc95e72b205ddd5adbb2b9c4ba2a790e8b6d33e5703339d6fb61"
+        },
+        "linuxmips/sources/hello-O0.ocm": {
+          "bytes": 29,
+          "sha256": "df971afbad5dbe74116512ca201406a038dca3a1d2d27ee41b71eddac0a07be7"
+        },
+        "linuxmips/sources/hello-O1.ocm": {
+          "bytes": 29,
+          "sha256": "df971afbad5dbe74116512ca201406a038dca3a1d2d27ee41b71eddac0a07be7"
+        },
+        "linuxmips/sources/integers-O0.ocm": {
+          "bytes": 1182,
+          "sha256": "90ba8ad58ae6e4a5e2191e1afcb4fd41aa727dc2ed4521083ca956b6eb63a394"
+        },
+        "linuxmips/sources/integers-O1.ocm": {
+          "bytes": 1182,
+          "sha256": "90ba8ad58ae6e4a5e2191e1afcb4fd41aa727dc2ed4521083ca956b6eb63a394"
+        },
+        "linuxmips/sources/large-array-O0.ocm": {
+          "bytes": 31,
+          "sha256": "0d20f4f8061ad88d79c517d04ce9c310545bd5cd1136d6ea259410bf522fdb06"
+        },
+        "linuxmips/sources/large-array-O1.ocm": {
+          "bytes": 31,
+          "sha256": "0d20f4f8061ad88d79c517d04ce9c310545bd5cd1136d6ea259410bf522fdb06"
+        },
+        "linuxmips/sources/long-string-O0.ocm": {
+          "bytes": 268,
+          "sha256": "c40a82498dd500f64d3c46b834bafcfdf099d2794066cd4ced2fd3e8c5a46bef"
+        },
+        "linuxmips/sources/long-string-O1.ocm": {
+          "bytes": 268,
+          "sha256": "c40a82498dd500f64d3c46b834bafcfdf099d2794066cd4ced2fd3e8c5a46bef"
+        },
+        "linuxmips/sources/matmul-O0.ocm": {
+          "bytes": 1874,
+          "sha256": "383d8201697cd56cf734ee6647e10e2682c4d4e46d94edaa3f0906a92941486f"
+        },
+        "linuxmips/sources/matmul-O1.ocm": {
+          "bytes": 1874,
+          "sha256": "383d8201697cd56cf734ee6647e10e2682c4d4e46d94edaa3f0906a92941486f"
+        },
+        "linuxmips/sources/remainder-zero-O0.ocm": {
+          "bytes": 15,
+          "sha256": "4c0533ac14124eb0853c409cdf3352c6723e4fee2c9d0e35940f73bed9325f5c"
+        },
+        "linuxmips/sources/remainder-zero-O1.ocm": {
+          "bytes": 15,
+          "sha256": "4c0533ac14124eb0853c409cdf3352c6723e4fee2c9d0e35940f73bed9325f5c"
+        },
+        "linuxmips/sources/shift-range-O0.ocm": {
+          "bytes": 19,
+          "sha256": "0c0269cd46c9129d2cdfb635eafacce736b77a810f443833ce84d60df7c5cc8b"
+        },
+        "linuxmips/sources/shift-range-O1.ocm": {
+          "bytes": 19,
+          "sha256": "0c0269cd46c9129d2cdfb635eafacce736b77a810f443833ce84d60df7c5cc8b"
+        },
+        "linuxmips/sources/syntax-O0.ocm": {
+          "bytes": 11,
+          "sha256": "92ab4768465cc62e10fedfd6ee107563f40aeab8c32fc30a75bfa1bc8c7f50c8"
+        },
+        "linuxmips/sources/syntax-O1.ocm": {
+          "bytes": 11,
+          "sha256": "92ab4768465cc62e10fedfd6ee107563f40aeab8c32fc30a75bfa1bc8c7f50c8"
+        },
+        "linuxmips/sources/terminal-O0.ocm": {
+          "bytes": 84,
+          "sha256": "706bff98947d091692faf4520b6a2b26c18335d66a4e70aa72bb1e71fc1a01af"
+        },
+        "linuxmips/sources/terminal-O1.ocm": {
+          "bytes": 84,
+          "sha256": "706bff98947d091692faf4520b6a2b26c18335d66a4e70aa72bb1e71fc1a01af"
+        },
+        "linuxmips/sources/unsupported-port-O0.ocm": {
+          "bytes": 5,
+          "sha256": "9bad3923eaafa2e4005dfa138dbe9fa30a54dc0f1a0bccd4dd0b27b2c784a6e1"
+        },
+        "linuxmips/sources/unsupported-port-O1.ocm": {
+          "bytes": 5,
+          "sha256": "9bad3923eaafa2e4005dfa138dbe9fa30a54dc0f1a0bccd4dd0b27b2c784a6e1"
+        },
+        "linuxmips/sources/use_prnt-O0.ocm": {
+          "bytes": 285,
+          "sha256": "30001947acdd320575f7553572bae7c1398f558239849580f48f0f7af72137b0"
+        },
+        "linuxmips/sources/use_prnt-O1.ocm": {
+          "bytes": 285,
+          "sha256": "30001947acdd320575f7553572bae7c1398f558239849580f48f0f7af72137b0"
+        },
+        "linuxmips/sources/xxtoy-O0.ocm": {
+          "bytes": 449,
+          "sha256": "8cffd8e1e49eb2cfa7e0f947bf755414d5be6fdb431d5cc5aef75de1901ab11b"
+        },
+        "linuxmips/sources/xxtoy-O1.ocm": {
+          "bytes": 449,
+          "sha256": "8cffd8e1e49eb2cfa7e0f947bf755414d5be6fdb431d5cc5aef75de1901ab11b"
+        },
+        "linuxmips/terminal-O0.exe": {
+          "bytes": 84349,
+          "sha256": "57a4830b18594f46eaa45979d6a1edf2fcb06bc4eab019c2f2c938fa18227e71"
+        },
+        "linuxmips/terminal-O1.exe": {
+          "bytes": 84349,
+          "sha256": "57a4830b18594f46eaa45979d6a1edf2fcb06bc4eab019c2f2c938fa18227e71"
+        },
+        "linuxmips/terminal.o": {
+          "bytes": 820,
+          "sha256": "c8476c753ab3d59be3ad9b95001cc93f91b194202067267406bae16a9aa2908f"
+        },
+        "linuxmips/use_prnt-O0.exe": {
+          "bytes": 90237,
+          "sha256": "ba8a6302f4cc7aa90f8f0c674b2f041fdf01f16db5187221db924f5a32476576"
+        },
+        "linuxmips/use_prnt-O1.exe": {
+          "bytes": 90237,
+          "sha256": "ba8a6302f4cc7aa90f8f0c674b2f041fdf01f16db5187221db924f5a32476576"
+        },
+        "linuxmips/use_prnt.o": {
+          "bytes": 6755,
+          "sha256": "c004bfcf1055939aae1f9115418a88a7eb5f99d62ca879d68c0b6b0aec32b3db"
+        },
+        "linuxmips/xxtoy-O0.exe": {
+          "bytes": 86208,
+          "sha256": "9e815ad008d00ae2c1fa74343d8353411a830359d172321caeee73e479503e65"
+        },
+        "linuxmips/xxtoy-O1.exe": {
+          "bytes": 86208,
+          "sha256": "9e815ad008d00ae2c1fa74343d8353411a830359d172321caeee73e479503e65"
+        },
+        "linuxmips/xxtoy.o": {
+          "bytes": 2667,
+          "sha256": "8139727623a3524094fd02555e2718ac87c8c41b98ee1f2a197a5a64dae59a5b"
+        }
+      },
+      "bytes": 105768,
+      "sha256": "da9c58093c324cd5f328dbfe21634fec0a527387c8aa4fc80d0f428415d65af5"
+    },
+    "linuxppc": {
+      "archive": "bundles/linuxppc.tar.xz",
+      "files": {
+        "linuxppc/alt-input-O0.exe": {
+          "bytes": 35597,
+          "sha256": "c173ed9e12143dfd29970f58170a14b6bb26ca12f78a925085eb05470e266e6f"
+        },
+        "linuxppc/alt-input-O1.exe": {
+          "bytes": 35597,
+          "sha256": "c173ed9e12143dfd29970f58170a14b6bb26ca12f78a925085eb05470e266e6f"
+        },
+        "linuxppc/alt-input.o": {
+          "bytes": 1369,
+          "sha256": "97b091a8141ca7d96c4a7fd55294c0bb02e37b99b7b5aca59d6b2a20ce3efeec"
+        },
+        "linuxppc/arrays-O0.exe": {
+          "bytes": 37402,
+          "sha256": "054c9398813056b4ee3fef78982dd725452b03d88d693c675ddfb9d38811ddc4"
+        },
+        "linuxppc/arrays-O1.exe": {
+          "bytes": 37402,
+          "sha256": "054c9398813056b4ee3fef78982dd725452b03d88d693c675ddfb9d38811ddc4"
+        },
+        "linuxppc/arrays.o": {
+          "bytes": 2820,
+          "sha256": "ce051851ec8f2eb7360efaa488296085ab9b96146b6c0003f4cc273688135d9e"
+        },
+        "linuxppc/bounds-O0.exe": {
+          "bytes": 27472,
+          "sha256": "b8fd4c6f610e744862047d5415bc0a045bd5b6412bf194980ac14086eedd1484"
+        },
+        "linuxppc/bounds-O1.exe": {
+          "bytes": 27472,
+          "sha256": "b8fd4c6f610e744862047d5415bc0a045bd5b6412bf194980ac14086eedd1484"
+        },
+        "linuxppc/bounds.o": {
+          "bytes": 783,
+          "sha256": "ab751b8d4da9211a5eec2668e2e4686ce16eec273fe04d9472db30a39114439b"
+        },
+        "linuxppc/byte-width-O0.exe": {
+          "bytes": 35485,
+          "sha256": "a59c10afacce52463457f9f5b303a99590974420c109904b5f653722b8a253fb"
+        },
+        "linuxppc/byte-width-O1.exe": {
+          "bytes": 35485,
+          "sha256": "a59c10afacce52463457f9f5b303a99590974420c109904b5f653722b8a253fb"
+        },
+        "linuxppc/byte-width.o": {
+          "bytes": 945,
+          "sha256": "f8685b9752a3b69ebcc08cf3f79df34e9a0e814898cdfc450d0f51dc781a4e40"
+        },
+        "linuxppc/channels-O0.exe": {
+          "bytes": 39057,
+          "sha256": "365b42c4760927bcf73da876295456e1264155d891ff69779e004e8feea96013"
+        },
+        "linuxppc/channels-O1.exe": {
+          "bytes": 39057,
+          "sha256": "365b42c4760927bcf73da876295456e1264155d891ff69779e004e8feea96013"
+        },
+        "linuxppc/channels.o": {
+          "bytes": 5295,
+          "sha256": "852ce7b97f4aa3d04c8a432a3d0b3ead826d61ac168d76f77e81eccf435af237"
+        },
+        "linuxppc/copy-O0.exe": {
+          "bytes": 33830,
+          "sha256": "c2a5b3d63f928ecd24fb43ee48ea328d2b0990507b56260141843dfe46a98d18"
+        },
+        "linuxppc/copy-O1.exe": {
+          "bytes": 33830,
+          "sha256": "c2a5b3d63f928ecd24fb43ee48ea328d2b0990507b56260141843dfe46a98d18"
+        },
+        "linuxppc/copy.o": {
+          "bytes": 1724,
+          "sha256": "d82d19a98c6bd64ba3b9b473c82c297c72755e698f99643fa747f76a318a2782"
+        },
+        "linuxppc/deadlock-O0.exe": {
+          "bytes": 32963,
+          "sha256": "bab4ca0f2d0984c0f05a0637060469e9c8732c789ed6faa61d58aba98cab6bd4"
+        },
+        "linuxppc/deadlock-O1.exe": {
+          "bytes": 32963,
+          "sha256": "bab4ca0f2d0984c0f05a0637060469e9c8732c789ed6faa61d58aba98cab6bd4"
+        },
+        "linuxppc/deadlock.o": {
+          "bytes": 608,
+          "sha256": "65367568b94e942eb43a124cadf9599bc6b887905f81c422a967d77918823449"
+        },
+        "linuxppc/files-O0.exe": {
+          "bytes": 36542,
+          "sha256": "3ffdb34cedead38fe1e6fb05619044ab254b64cb0ed1793ce5e667059088fa32"
+        },
+        "linuxppc/files-O0.roundtrip.bin": {
+          "bytes": 4,
+          "sha256": "46a1fda4b60882b250ae85357e3b3e51fa7fe529c67f246b36eb16a702c7dfd6"
+        },
+        "linuxppc/files-O1.exe": {
+          "bytes": 36542,
+          "sha256": "3ffdb34cedead38fe1e6fb05619044ab254b64cb0ed1793ce5e667059088fa32"
+        },
+        "linuxppc/files-O1.roundtrip.bin": {
+          "bytes": 4,
+          "sha256": "46a1fda4b60882b250ae85357e3b3e51fa7fe529c67f246b36eb16a702c7dfd6"
+        },
+        "linuxppc/files.o": {
+          "bytes": 2652,
+          "sha256": "89d997dc7615f2fb87819232661073bd924d2ac60636a403e7e29489906b9950"
+        },
+        "linuxppc/hello-O0.exe": {
+          "bytes": 32975,
+          "sha256": "77a4f31b50df8ac34b26287e0e9ef72fb5a250d45c5556ae3e936aa7566e133d"
+        },
+        "linuxppc/hello-O1.exe": {
+          "bytes": 32975,
+          "sha256": "77a4f31b50df8ac34b26287e0e9ef72fb5a250d45c5556ae3e936aa7566e133d"
+        },
+        "linuxppc/hello.o": {
+          "bytes": 659,
+          "sha256": "f9f13512e86ab4ca299676f6aa14985dcf70df0b1f820555f15be9700182b2cc"
+        },
+        "linuxppc/integers-O0.exe": {
+          "bytes": 37774,
+          "sha256": "6938ffb151f114df22c0466ecad04219273a02206e252d29b216208915265304"
+        },
+        "linuxppc/integers-O1.exe": {
+          "bytes": 37774,
+          "sha256": "6938ffb151f114df22c0466ecad04219273a02206e252d29b216208915265304"
+        },
+        "linuxppc/integers.o": {
+          "bytes": 3743,
+          "sha256": "9a45891c8e8a35c269991d4a02822c5ef065a9ea89c8893b2ad03cdad420b1a0"
+        },
+        "linuxppc/matmul-O0.exe": {
+          "bytes": 41161,
+          "sha256": "bb24426cc931bd798c0369ecdb9ef67b0d60c30b1bc3185d446e0cf11471dba2"
+        },
+        "linuxppc/matmul-O1.exe": {
+          "bytes": 41161,
+          "sha256": "bb24426cc931bd798c0369ecdb9ef67b0d60c30b1bc3185d446e0cf11471dba2"
+        },
+        "linuxppc/matmul.o": {
+          "bytes": 9396,
+          "sha256": "800a68a8ae530d922cdda33391291276630f2e54a136eb54c80dbdc347f56238"
+        },
+        "linuxppc/narrow-store-negative-0-O0.exe": {
+          "bytes": 2616,
+          "sha256": "b33ecf9a1aa2bf00f4c50c7177fc23b5dbd92cf38872bd82da70298f97c43722"
+        },
+        "linuxppc/narrow-store-negative-0-O1.exe": {
+          "bytes": 2616,
+          "sha256": "b33ecf9a1aa2bf00f4c50c7177fc23b5dbd92cf38872bd82da70298f97c43722"
+        },
+        "linuxppc/narrow-store-negative-1-O0.exe": {
+          "bytes": 2624,
+          "sha256": "8bd768eda824a5404796e5926d63279fc8b5978776b92f55c0759fe85d224252"
+        },
+        "linuxppc/narrow-store-negative-1-O1.exe": {
+          "bytes": 2624,
+          "sha256": "8bd768eda824a5404796e5926d63279fc8b5978776b92f55c0759fe85d224252"
+        },
+        "linuxppc/narrow-store.o": {
+          "bytes": 1567,
+          "sha256": "b532a623487bde3971237b1917447d1eeeda101e417c22f1ff43be0bb32fe8e6"
+        },
+        "linuxppc/qualification.json": {
+          "bytes": 65360,
+          "sha256": "49e24886c783b67b2c8a2427b5a5bc545f8389dcf04d9be620287be4c91a674f"
+        },
+        "linuxppc/reject-combined-string.ocm": {
+          "bytes": 315,
+          "sha256": "3fe5dfda9b387c95eae2e6859bbf950dcde6bb138339b152d65849d9d46fdc21"
+        },
+        "linuxppc/reject-large-array.ocm": {
+          "bytes": 31,
+          "sha256": "0d20f4f8061ad88d79c517d04ce9c310545bd5cd1136d6ea259410bf522fdb06"
+        },
+        "linuxppc/reject-long-string.ocm": {
+          "bytes": 268,
+          "sha256": "c40a82498dd500f64d3c46b834bafcfdf099d2794066cd4ced2fd3e8c5a46bef"
+        },
+        "linuxppc/reject-remainder-zero.ocm": {
+          "bytes": 15,
+          "sha256": "4c0533ac14124eb0853c409cdf3352c6723e4fee2c9d0e35940f73bed9325f5c"
+        },
+        "linuxppc/reject-shift-range.ocm": {
+          "bytes": 19,
+          "sha256": "0c0269cd46c9129d2cdfb635eafacce736b77a810f443833ce84d60df7c5cc8b"
+        },
+        "linuxppc/reject-syntax.ocm": {
+          "bytes": 11,
+          "sha256": "92ab4768465cc62e10fedfd6ee107563f40aeab8c32fc30a75bfa1bc8c7f50c8"
+        },
+        "linuxppc/reject-unsupported-port.ocm": {
+          "bytes": 5,
+          "sha256": "9bad3923eaafa2e4005dfa138dbe9fa30a54dc0f1a0bccd4dd0b27b2c784a6e1"
+        },
+        "linuxppc/sources/alt-input-O0.ocm": {
+          "bytes": 252,
+          "sha256": "de44b68f18cde32b18b3feddd003c9a486eaccf93a954a9f6f1dbc79f85f8b3e"
+        },
+        "linuxppc/sources/alt-input-O1.ocm": {
+          "bytes": 252,
+          "sha256": "de44b68f18cde32b18b3feddd003c9a486eaccf93a954a9f6f1dbc79f85f8b3e"
+        },
+        "linuxppc/sources/arrays-O0.ocm": {
+          "bytes": 549,
+          "sha256": "c29fbfea2c8b18744c93921b53f1618cd2d3eec0b92b0ce2c12c182b39cf477b"
+        },
+        "linuxppc/sources/arrays-O1.ocm": {
+          "bytes": 549,
+          "sha256": "c29fbfea2c8b18744c93921b53f1618cd2d3eec0b92b0ce2c12c182b39cf477b"
+        },
+        "linuxppc/sources/bounds-O0.ocm": {
+          "bytes": 64,
+          "sha256": "c1ff1558235ea640b1047b17b46e979ab48521726b66102a000d95321b52cefb"
+        },
+        "linuxppc/sources/bounds-O1.ocm": {
+          "bytes": 64,
+          "sha256": "c1ff1558235ea640b1047b17b46e979ab48521726b66102a000d95321b52cefb"
+        },
+        "linuxppc/sources/byte-width-O0.ocm": {
+          "bytes": 605,
+          "sha256": "30d173b5d459e5eccd9a89c1ebc96674190b66a105bb46c188435ea2b615f5d3"
+        },
+        "linuxppc/sources/byte-width-O1.ocm": {
+          "bytes": 605,
+          "sha256": "30d173b5d459e5eccd9a89c1ebc96674190b66a105bb46c188435ea2b615f5d3"
+        },
+        "linuxppc/sources/channels-O0.ocm": {
+          "bytes": 995,
+          "sha256": "7ee8746c0650380d1e05b06776224e95ef0d614968b7f569778f902c9918117a"
+        },
+        "linuxppc/sources/channels-O1.ocm": {
+          "bytes": 995,
+          "sha256": "7ee8746c0650380d1e05b06776224e95ef0d614968b7f569778f902c9918117a"
+        },
+        "linuxppc/sources/combined-string-O0.ocm": {
+          "bytes": 315,
+          "sha256": "3fe5dfda9b387c95eae2e6859bbf950dcde6bb138339b152d65849d9d46fdc21"
+        },
+        "linuxppc/sources/combined-string-O1.ocm": {
+          "bytes": 315,
+          "sha256": "3fe5dfda9b387c95eae2e6859bbf950dcde6bb138339b152d65849d9d46fdc21"
+        },
+        "linuxppc/sources/copy-O0.ocm": {
+          "bytes": 308,
+          "sha256": "3868d45f04610c1038b9ac0d940da19e4b1858b2459edd3cb5d24c3e57b25a65"
+        },
+        "linuxppc/sources/copy-O1.ocm": {
+          "bytes": 308,
+          "sha256": "3868d45f04610c1038b9ac0d940da19e4b1858b2459edd3cb5d24c3e57b25a65"
+        },
+        "linuxppc/sources/deadlock-O0.ocm": {
+          "bytes": 45,
+          "sha256": "24b16744e412c2187d63366fba4cbdd9ee96baacc94f23889051e378a8bf1761"
+        },
+        "linuxppc/sources/deadlock-O1.ocm": {
+          "bytes": 45,
+          "sha256": "24b16744e412c2187d63366fba4cbdd9ee96baacc94f23889051e378a8bf1761"
+        },
+        "linuxppc/sources/files-O0.ocm": {
+          "bytes": 643,
+          "sha256": "16da0d3d696fcc95e72b205ddd5adbb2b9c4ba2a790e8b6d33e5703339d6fb61"
+        },
+        "linuxppc/sources/files-O1.ocm": {
+          "bytes": 643,
+          "sha256": "16da0d3d696fcc95e72b205ddd5adbb2b9c4ba2a790e8b6d33e5703339d6fb61"
+        },
+        "linuxppc/sources/hello-O0.ocm": {
+          "bytes": 29,
+          "sha256": "df971afbad5dbe74116512ca201406a038dca3a1d2d27ee41b71eddac0a07be7"
+        },
+        "linuxppc/sources/hello-O1.ocm": {
+          "bytes": 29,
+          "sha256": "df971afbad5dbe74116512ca201406a038dca3a1d2d27ee41b71eddac0a07be7"
+        },
+        "linuxppc/sources/integers-O0.ocm": {
+          "bytes": 1182,
+          "sha256": "90ba8ad58ae6e4a5e2191e1afcb4fd41aa727dc2ed4521083ca956b6eb63a394"
+        },
+        "linuxppc/sources/integers-O1.ocm": {
+          "bytes": 1182,
+          "sha256": "90ba8ad58ae6e4a5e2191e1afcb4fd41aa727dc2ed4521083ca956b6eb63a394"
+        },
+        "linuxppc/sources/large-array-O0.ocm": {
+          "bytes": 31,
+          "sha256": "0d20f4f8061ad88d79c517d04ce9c310545bd5cd1136d6ea259410bf522fdb06"
+        },
+        "linuxppc/sources/large-array-O1.ocm": {
+          "bytes": 31,
+          "sha256": "0d20f4f8061ad88d79c517d04ce9c310545bd5cd1136d6ea259410bf522fdb06"
+        },
+        "linuxppc/sources/long-string-O0.ocm": {
+          "bytes": 268,
+          "sha256": "c40a82498dd500f64d3c46b834bafcfdf099d2794066cd4ced2fd3e8c5a46bef"
+        },
+        "linuxppc/sources/long-string-O1.ocm": {
+          "bytes": 268,
+          "sha256": "c40a82498dd500f64d3c46b834bafcfdf099d2794066cd4ced2fd3e8c5a46bef"
+        },
+        "linuxppc/sources/matmul-O0.ocm": {
+          "bytes": 1874,
+          "sha256": "383d8201697cd56cf734ee6647e10e2682c4d4e46d94edaa3f0906a92941486f"
+        },
+        "linuxppc/sources/matmul-O1.ocm": {
+          "bytes": 1874,
+          "sha256": "383d8201697cd56cf734ee6647e10e2682c4d4e46d94edaa3f0906a92941486f"
+        },
+        "linuxppc/sources/narrow-store-negative-0-O0.e": {
+          "bytes": 1994,
+          "sha256": "5e06591485e8220341414e7da14e221f06caeab23f81dc739d994699f209c96b"
+        },
+        "linuxppc/sources/narrow-store-negative-0-O1.e": {
+          "bytes": 1994,
+          "sha256": "5e06591485e8220341414e7da14e221f06caeab23f81dc739d994699f209c96b"
+        },
+        "linuxppc/sources/narrow-store-negative-1-O0.e": {
+          "bytes": 1994,
+          "sha256": "5e06591485e8220341414e7da14e221f06caeab23f81dc739d994699f209c96b"
+        },
+        "linuxppc/sources/narrow-store-negative-1-O1.e": {
+          "bytes": 1994,
+          "sha256": "5e06591485e8220341414e7da14e221f06caeab23f81dc739d994699f209c96b"
+        },
+        "linuxppc/sources/remainder-zero-O0.ocm": {
+          "bytes": 15,
+          "sha256": "4c0533ac14124eb0853c409cdf3352c6723e4fee2c9d0e35940f73bed9325f5c"
+        },
+        "linuxppc/sources/remainder-zero-O1.ocm": {
+          "bytes": 15,
+          "sha256": "4c0533ac14124eb0853c409cdf3352c6723e4fee2c9d0e35940f73bed9325f5c"
+        },
+        "linuxppc/sources/shift-range-O0.ocm": {
+          "bytes": 19,
+          "sha256": "0c0269cd46c9129d2cdfb635eafacce736b77a810f443833ce84d60df7c5cc8b"
+        },
+        "linuxppc/sources/shift-range-O1.ocm": {
+          "bytes": 19,
+          "sha256": "0c0269cd46c9129d2cdfb635eafacce736b77a810f443833ce84d60df7c5cc8b"
+        },
+        "linuxppc/sources/syntax-O0.ocm": {
+          "bytes": 11,
+          "sha256": "92ab4768465cc62e10fedfd6ee107563f40aeab8c32fc30a75bfa1bc8c7f50c8"
+        },
+        "linuxppc/sources/syntax-O1.ocm": {
+          "bytes": 11,
+          "sha256": "92ab4768465cc62e10fedfd6ee107563f40aeab8c32fc30a75bfa1bc8c7f50c8"
+        },
+        "linuxppc/sources/terminal-O0.ocm": {
+          "bytes": 84,
+          "sha256": "706bff98947d091692faf4520b6a2b26c18335d66a4e70aa72bb1e71fc1a01af"
+        },
+        "linuxppc/sources/terminal-O1.ocm": {
+          "bytes": 84,
+          "sha256": "706bff98947d091692faf4520b6a2b26c18335d66a4e70aa72bb1e71fc1a01af"
+        },
+        "linuxppc/sources/unsupported-port-O0.ocm": {
+          "bytes": 5,
+          "sha256": "9bad3923eaafa2e4005dfa138dbe9fa30a54dc0f1a0bccd4dd0b27b2c784a6e1"
+        },
+        "linuxppc/sources/unsupported-port-O1.ocm": {
+          "bytes": 5,
+          "sha256": "9bad3923eaafa2e4005dfa138dbe9fa30a54dc0f1a0bccd4dd0b27b2c784a6e1"
+        },
+        "linuxppc/sources/use_prnt-O0.ocm": {
+          "bytes": 285,
+          "sha256": "30001947acdd320575f7553572bae7c1398f558239849580f48f0f7af72137b0"
+        },
+        "linuxppc/sources/use_prnt-O1.ocm": {
+          "bytes": 285,
+          "sha256": "30001947acdd320575f7553572bae7c1398f558239849580f48f0f7af72137b0"
+        },
+        "linuxppc/sources/xxtoy-O0.ocm": {
+          "bytes": 449,
+          "sha256": "8cffd8e1e49eb2cfa7e0f947bf755414d5be6fdb431d5cc5aef75de1901ab11b"
+        },
+        "linuxppc/sources/xxtoy-O1.ocm": {
+          "bytes": 449,
+          "sha256": "8cffd8e1e49eb2cfa7e0f947bf755414d5be6fdb431d5cc5aef75de1901ab11b"
+        },
+        "linuxppc/terminal-O0.exe": {
+          "bytes": 33031,
+          "sha256": "7b66c843bba0368f02a6e932100e46c7f185baeec291bdd25a62001c249d35c0"
+        },
+        "linuxppc/terminal-O1.exe": {
+          "bytes": 33031,
+          "sha256": "7b66c843bba0368f02a6e932100e46c7f185baeec291bdd25a62001c249d35c0"
+        },
+        "linuxppc/terminal.o": {
+          "bytes": 806,
+          "sha256": "35fcd3ab55831f2df7c7d2440fe074d02c5641b87729e1fcb7840819b85af9b9"
+        },
+        "linuxppc/use_prnt-O0.exe": {
+          "bytes": 35593,
+          "sha256": "0051d4e530eed4cf425fffce0ff911eb50c0422a75479558bd193e96927c9046"
+        },
+        "linuxppc/use_prnt-O1.exe": {
+          "bytes": 35593,
+          "sha256": "0051d4e530eed4cf425fffce0ff911eb50c0422a75479558bd193e96927c9046"
+        },
+        "linuxppc/use_prnt.o": {
+          "bytes": 4423,
+          "sha256": "5e6828da396f7a345d5a7ddc985bdf35e73ef543a1f137ad8cbad2a5c85575ed"
+        },
+        "linuxppc/xxtoy-O0.exe": {
+          "bytes": 33959,
+          "sha256": "289837ac7f98836dd404d37fc470b86a3068cfc64c9fd824d4fca532bfc1d907"
+        },
+        "linuxppc/xxtoy-O1.exe": {
+          "bytes": 33959,
+          "sha256": "289837ac7f98836dd404d37fc470b86a3068cfc64c9fd824d4fca532bfc1d907"
+        },
+        "linuxppc/xxtoy.o": {
+          "bytes": 1863,
+          "sha256": "2df8fb8b3a636ba80fe1d84fcf50d2337518f808ce1caf3603dadef8d9a9c634"
+        }
+      },
+      "bytes": 56984,
+      "sha256": "e0026b1c5f23e521bbcdf3fb776443366e3760521741a3cf2fbf969538288725"
+    }
+  }
+}

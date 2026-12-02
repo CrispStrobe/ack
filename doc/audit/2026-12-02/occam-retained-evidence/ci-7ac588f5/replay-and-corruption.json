@@ -1,0 +1,279 @@
+{
+  "observedAt": "2026-12-02T05:49:22.184745+00:00",
+  "source": "7ac588f5814e4cac69e4f50d4bfde15737fc70ab",
+  "scope": "Replay and deliberately corrupted copies of retained actual CI outputs; not new target execution. Overall CI result remains separate.",
+  "targets": {
+    "em22": {
+      "replay": {
+        "command": [
+          "python3",
+          "/workspace/scratch/bff85991b1fd/ack-occam/scripts/occam_runtime_evidence.py",
+          "--output",
+          "/workspace/scratch/bff85991b1fd/ack-occam-evidence/doc/audit/2026-12-02/occam-retained-evidence/ci-7ac588f5/runtime/em22",
+          "--source-root",
+          "/workspace/scratch/bff85991b1fd/ack-occam"
+        ],
+        "exitCode": 0,
+        "stdout": "em22-replay.stdout",
+        "stderr": "em22-replay.stderr",
+        "counts": {
+          "status": "passed",
+          "rows": 44,
+          "compile_observations": 44,
+          "executions": 30,
+          "files": 2
+        }
+      },
+      "corruption": {
+        "command": [
+          "python3",
+          "/workspace/scratch/bff85991b1fd/ack-occam/tests/occam/retained-evidence.py",
+          "--output",
+          "/workspace/scratch/bff85991b1fd/ack-occam-evidence/doc/audit/2026-12-02/occam-retained-evidence/ci-7ac588f5/runtime/em22"
+        ],
+        "exitCode": 0,
+        "stdout": "em22-corruption.stdout",
+        "stderr": "em22-corruption.stderr",
+        "passed13Groups": true
+      }
+    },
+    "em24": {
+      "replay": {
+        "command": [
+          "python3",
+          "/workspace/scratch/bff85991b1fd/ack-occam/scripts/occam_runtime_evidence.py",
+          "--output",
+          "/workspace/scratch/bff85991b1fd/ack-occam-evidence/doc/audit/2026-12-02/occam-retained-evidence/ci-7ac588f5/runtime/em24",
+          "--source-root",
+          "/workspace/scratch/bff85991b1fd/ack-occam"
+        ],
+        "exitCode": 0,
+        "stdout": "em24-replay.stdout",
+        "stderr": "em24-replay.stderr",
+        "counts": {
+          "status": "passed",
+          "rows": 44,
+          "compile_observations": 44,
+          "executions": 30,
+          "files": 2
+        }
+      },
+      "corruption": {
+        "command": [
+          "python3",
+          "/workspace/scratch/bff85991b1fd/ack-occam/tests/occam/retained-evidence.py",
+          "--output",
+          "/workspace/scratch/bff85991b1fd/ack-occam-evidence/doc/audit/2026-12-02/occam-retained-evidence/ci-7ac588f5/runtime/em24"
+        ],
+        "exitCode": 0,
+        "stdout": "em24-corruption.stdout",
+        "stderr": "em24-corruption.stderr",
+        "passed13Groups": true
+      }
+    },
+    "em44": {
+      "replay": {
+        "command": [
+          "python3",
+          "/workspace/scratch/bff85991b1fd/ack-occam/scripts/occam_runtime_evidence.py",
+          "--output",
+          "/workspace/scratch/bff85991b1fd/ack-occam-evidence/doc/audit/2026-12-02/occam-retained-evidence/ci-7ac588f5/runtime/em44",
+          "--source-root",
+          "/workspace/scratch/bff85991b1fd/ack-occam"
+        ],
+        "exitCode": 0,
+        "stdout": "em44-replay.stdout",
+        "stderr": "em44-replay.stderr",
+        "counts": {
+          "status": "passed",
+          "rows": 44,
+          "compile_observations": 44,
+          "executions": 30,
+          "files": 2
+        }
+      },
+      "corruption": {
+        "command": [
+          "python3",
+          "/workspace/scratch/bff85991b1fd/ack-occam/tests/occam/retained-evidence.py",
+          "--output",
+          "/workspace/scratch/bff85991b1fd/ack-occam-evidence/doc/audit/2026-12-02/occam-retained-evidence/ci-7ac588f5/runtime/em44"
+        ],
+        "exitCode": 0,
+        "stdout": "em44-corruption.stdout",
+        "stderr": "em44-corruption.stderr",
+        "passed13Groups": true
+      }
+    },
+    "emvm": {
+      "replay": {
+        "command": [
+          "python3",
+          "/workspace/scratch/bff85991b1fd/ack-occam/scripts/occam_runtime_evidence.py",
+          "--output",
+          "/workspace/scratch/bff85991b1fd/ack-occam-evidence/doc/audit/2026-12-02/occam-retained-evidence/ci-7ac588f5/runtime/emvm",
+          "--source-root",
+          "/workspace/scratch/bff85991b1fd/ack-occam"
+        ],
+        "exitCode": 0,
+        "stdout": "emvm-replay.stdout",
+        "stderr": "emvm-replay.stderr",
+        "counts": {
+          "status": "passed",
+          "rows": 46,
+          "compile_observations": 46,
+          "executions": 32,
+          "files": 2
+        }
+      },
+      "corruption": {
+        "command": [
+          "python3",
+          "/workspace/scratch/bff85991b1fd/ack-occam/tests/occam/retained-evidence.py",
+          "--output",
+          "/workspace/scratch/bff85991b1fd/ack-occam-evidence/doc/audit/2026-12-02/occam-retained-evidence/ci-7ac588f5/runtime/emvm"
+        ],
+        "exitCode": 0,
+        "stdout": "emvm-corruption.stdout",
+        "stderr": "emvm-corruption.stderr",
+        "passed13Groups": true
+      }
+    },
+    "linux386": {
+      "replay": {
+        "command": [
+          "python3",
+          "/workspace/scratch/bff85991b1fd/ack-occam/scripts/occam_runtime_evidence.py",
+          "--output",
+          "/workspace/scratch/bff85991b1fd/ack-occam-evidence/doc/audit/2026-12-02/occam-retained-evidence/ci-7ac588f5/runtime/linux386",
+          "--source-root",
+          "/workspace/scratch/bff85991b1fd/ack-occam"
+        ],
+        "exitCode": 0,
+        "stdout": "linux386-replay.stdout",
+        "stderr": "linux386-replay.stderr",
+        "counts": {
+          "status": "passed",
+          "rows": 44,
+          "compile_observations": 44,
+          "executions": 30,
+          "files": 2
+        }
+      },
+      "corruption": {
+        "command": [
+          "python3",
+          "/workspace/scratch/bff85991b1fd/ack-occam/tests/occam/retained-evidence.py",
+          "--output",
+          "/workspace/scratch/bff85991b1fd/ack-occam-evidence/doc/audit/2026-12-02/occam-retained-evidence/ci-7ac588f5/runtime/linux386"
+        ],
+        "exitCode": 0,
+        "stdout": "linux386-corruption.stdout",
+        "stderr": "linux386-corruption.stderr",
+        "passed13Groups": true
+      }
+    },
+    "linux68k": {
+      "replay": {
+        "command": [
+          "python3",
+          "/workspace/scratch/bff85991b1fd/ack-occam/scripts/occam_runtime_evidence.py",
+          "--output",
+          "/workspace/scratch/bff85991b1fd/ack-occam-evidence/doc/audit/2026-12-02/occam-retained-evidence/ci-7ac588f5/runtime/linux68k",
+          "--source-root",
+          "/workspace/scratch/bff85991b1fd/ack-occam"
+        ],
+        "exitCode": 0,
+        "stdout": "linux68k-replay.stdout",
+        "stderr": "linux68k-replay.stderr",
+        "counts": {
+          "status": "passed",
+          "rows": 48,
+          "compile_observations": 48,
+          "executions": 34,
+          "files": 2
+        }
+      },
+      "corruption": {
+        "command": [
+          "python3",
+          "/workspace/scratch/bff85991b1fd/ack-occam/tests/occam/retained-evidence.py",
+          "--output",
+          "/workspace/scratch/bff85991b1fd/ack-occam-evidence/doc/audit/2026-12-02/occam-retained-evidence/ci-7ac588f5/runtime/linux68k"
+        ],
+        "exitCode": 0,
+        "stdout": "linux68k-corruption.stdout",
+        "stderr": "linux68k-corruption.stderr",
+        "passed13Groups": true
+      }
+    },
+    "linuxmips": {
+      "replay": {
+        "command": [
+          "python3",
+          "/workspace/scratch/bff85991b1fd/ack-occam/scripts/occam_runtime_evidence.py",
+          "--output",
+          "/workspace/scratch/bff85991b1fd/ack-occam-evidence/doc/audit/2026-12-02/occam-retained-evidence/ci-7ac588f5/runtime/linuxmips",
+          "--source-root",
+          "/workspace/scratch/bff85991b1fd/ack-occam"
+        ],
+        "exitCode": 0,
+        "stdout": "linuxmips-replay.stdout",
+        "stderr": "linuxmips-replay.stderr",
+        "counts": {
+          "status": "passed",
+          "rows": 44,
+          "compile_observations": 44,
+          "executions": 30,
+          "files": 2
+        }
+      },
+      "corruption": {
+        "command": [
+          "python3",
+          "/workspace/scratch/bff85991b1fd/ack-occam/tests/occam/retained-evidence.py",
+          "--output",
+          "/workspace/scratch/bff85991b1fd/ack-occam-evidence/doc/audit/2026-12-02/occam-retained-evidence/ci-7ac588f5/runtime/linuxmips"
+        ],
+        "exitCode": 0,
+        "stdout": "linuxmips-corruption.stdout",
+        "stderr": "linuxmips-corruption.stderr",
+        "passed13Groups": true
+      }
+    },
+    "linuxppc": {
+      "replay": {
+        "command": [
+          "python3",
+          "/workspace/scratch/bff85991b1fd/ack-occam/scripts/occam_runtime_evidence.py",
+          "--output",
+          "/workspace/scratch/bff85991b1fd/ack-occam-evidence/doc/audit/2026-12-02/occam-retained-evidence/ci-7ac588f5/runtime/linuxppc",
+          "--source-root",
+          "/workspace/scratch/bff85991b1fd/ack-occam"
+        ],
+        "exitCode": 0,
+        "stdout": "linuxppc-replay.stdout",
+        "stderr": "linuxppc-replay.stderr",
+        "counts": {
+          "status": "passed",
+          "rows": 48,
+          "compile_observations": 48,
+          "executions": 34,
+          "files": 2
+        }
+      },
+      "corruption": {
+        "command": [
+          "python3",
+          "/workspace/scratch/bff85991b1fd/ack-occam/tests/occam/retained-evidence.py",
+          "--output",
+          "/workspace/scratch/bff85991b1fd/ack-occam-evidence/doc/audit/2026-12-02/occam-retained-evidence/ci-7ac588f5/runtime/linuxppc"
+        ],
+        "exitCode": 0,
+        "stdout": "linuxppc-corruption.stdout",
+        "stderr": "linuxppc-corruption.stderr",
+        "passed13Groups": true
+      }
+    }
+  }
+}

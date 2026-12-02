@@ -1,0 +1,54 @@
+{
+  "status": "passed",
+  "source": "7ac588f5814e4cac69e4f50d4bfde15737fc70ab",
+  "targets": {
+    "em22": {
+      "rows": 44,
+      "compile_observations": 44,
+      "executions": 30,
+      "files": 2
+    },
+    "em24": {
+      "rows": 44,
+      "compile_observations": 44,
+      "executions": 30,
+      "files": 2
+    },
+    "em44": {
+      "rows": 44,
+      "compile_observations": 44,
+      "executions": 30,
+      "files": 2
+    },
+    "emvm": {
+      "rows": 46,
+      "compile_observations": 46,
+      "executions": 32,
+      "files": 2
+    },
+    "linux386": {
+      "rows": 44,
+      "compile_observations": 44,
+      "executions": 30,
+      "files": 2
+    },
+    "linux68k": {
+      "rows": 48,
+      "compile_observations": 48,
+      "executions": 34,
+      "files": 2
+    },
+    "linuxmips": {
+      "rows": 44,
+      "compile_observations": 44,
+      "executions": 30,
+      "files": 2
+    },
+    "linuxppc": {
+      "rows": 48,
+      "compile_observations": 48,
+      "executions": 34,
+      "files": 2
+    }
+  }
+}

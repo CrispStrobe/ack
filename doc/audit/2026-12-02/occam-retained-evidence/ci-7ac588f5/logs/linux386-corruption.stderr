@@ -1,0 +1,18 @@
+test_binary_and_source_bytes_are_required (__main__.RetainedEvidenceControls.test_binary_and_source_bytes_are_required) ... ok
+test_commands_bind_target_optimization_and_output (__main__.RetainedEvidenceControls.test_commands_bind_target_optimization_and_output) ... ok
+test_compile_diagnostic_must_be_actual_bytes (__main__.RetainedEvidenceControls.test_compile_diagnostic_must_be_actual_bytes) ... ok
+test_compiler_streams_exit_and_command_cannot_be_omitted (__main__.RetainedEvidenceControls.test_compiler_streams_exit_and_command_cannot_be_omitted) ... ok
+test_file_roundtrip_requires_distinct_retained_bytes (__main__.RetainedEvidenceControls.test_file_roundtrip_requires_distinct_retained_bytes) ... ok
+test_legacy_observations_cannot_claim_retained_evidence (__main__.RetainedEvidenceControls.test_legacy_observations_cannot_claim_retained_evidence) ... ok
+test_observed_exits_and_positive_output_must_match (__main__.RetainedEvidenceControls.test_observed_exits_and_positive_output_must_match) ... ok
+test_omitted_duplicate_and_relabelled_cases_are_rejected (__main__.RetainedEvidenceControls.test_omitted_duplicate_and_relabelled_cases_are_rejected) ... ok
+test_original_locations_bind_same_basename_paths_and_runner (__main__.RetainedEvidenceControls.test_original_locations_bind_same_basename_paths_and_runner) ... ok
+test_original_real_receipt_replays (__main__.RetainedEvidenceControls.test_original_real_receipt_replays) ... ok
+test_rehashed_wrong_sources_are_not_an_oracle (__main__.RetainedEvidenceControls.test_rehashed_wrong_sources_are_not_an_oracle) ... ok
+test_retained_paths_cannot_escape_the_bundle (__main__.RetainedEvidenceControls.test_retained_paths_cannot_escape_the_bundle) ... ok
+test_runtime_diagnostic_must_be_actual_bytes (__main__.RetainedEvidenceControls.test_runtime_diagnostic_must_be_actual_bytes) ... ok
+
+----------------------------------------------------------------------
+Ran 13 tests in 0.335s
+
+OK
