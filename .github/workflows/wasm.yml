@@ -36,6 +36,7 @@ on:
       - 'scripts/test-i51-memory-limits.py'
       - 'scripts/i51-float-diff.py'
       - 'scripts/test-occam-runtime.py'
+      - 'scripts/occam_runtime_evidence.py'
       - 'scripts/test-occam-platform-links.py'
       - 'scripts/test-occam-cpm.py'
       - 'scripts/test-occam-rpi-host.py'
@@ -113,6 +114,7 @@ on:
       - 'scripts/test-i51-memory-limits.py'
       - 'scripts/i51-float-diff.py'
       - 'scripts/test-occam-runtime.py'
+      - 'scripts/occam_runtime_evidence.py'
       - 'scripts/test-occam-platform-links.py'
       - 'scripts/test-occam-cpm.py'
       - 'scripts/test-occam-rpi-host.py'
@@ -306,6 +308,8 @@ jobs:
           for target in linux386 linux68k linuxmips linuxppc em22 em24 em44; do
             python3 scripts/test-occam-runtime.py --staging .obj/wasm/native/staging --target "$target" --output ".obj/wasm/occam-runtime/$target"
           done
+      - name: Reject missing and contradictory retained Occam evidence
+        run: python3 tests/occam/retained-evidence.py --output .obj/wasm/occam-runtime/em22
       - name: Execute real CP/M Occam channels, files and readiness controls
         run: >-
           python3 scripts/test-occam-cpm.py --staging .obj/wasm/native/staging

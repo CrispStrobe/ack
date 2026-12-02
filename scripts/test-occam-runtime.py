@@ -16,6 +16,8 @@ import sys
 import termios
 import time
 
+from occam_runtime_evidence import verify_receipt
+
 ROOT = Path(__file__).resolve().parents[1]
 TARGETS = {"linux386": ("i386", "ncg"), "linux68k": ("m68k", "ncg"),
            "linuxmips": ("mipsel", "mcg"), "linuxppc": ("ppc", "ncg"),
@@ -49,6 +51,9 @@ def main():
     resource.setrlimit(resource.RLIMIT_CORE, (0, 0))
     staging, output = args.staging.resolve(), args.output.resolve()
     output.mkdir(parents=True, exist_ok=True)
+    # A failed rerun must not leave the preceding run's success receipt.
+    (output / "qualification.json").unlink(missing_ok=True)
+    (output / "sources").mkdir(exist_ok=True)
     env = dict(os.environ, ACKDIR=str(staging))
     architecture, backend = TARGETS[args.target]
     is_em = architecture is None
@@ -71,6 +76,19 @@ def main():
         if qemu is None:
             raise RuntimeError(f"missing emulator: {qemu_name}")
     results = []
+    compilations = {}
+
+    def observe(process):
+        return {"command": list(process.args), "returncode": process.returncode,
+                "stdout_hex": process.stdout.hex(), "stderr_hex": process.stderr.hex()}
+
+    def remember_compile(name, source, opt, binary, compiled):
+        source_file = f"sources/{name}-O{opt}{source.suffix}"
+        shutil.copyfile(source, output / source_file)
+        observation = {"source_file": source_file, "source_sha256": sha256(source),
+                       "compile": observe(compiled)}
+        compilations[binary.name] = observation
+        return observation
 
     def compile_source(name, source, opt, *, diagnostic=None):
         binary = output / f"{name}-O{opt}.exe"
@@ -78,12 +96,13 @@ def main():
         compiled = run([str(staging / "bin/ack"), "-m" + args.target, f"-O{opt}",
                         "-o", str(binary), str(source)], env=env, cwd=output,
                        success=diagnostic is None)
+        observation = remember_compile(name, source, opt, binary, compiled)
         if diagnostic is not None:
             if not 0 < compiled.returncode < 128 or diagnostic not in compiled.stderr:
                 raise RuntimeError(f"{name}/O{opt}: wrong compiler failure {compiled!r}")
             results.append({"case": name, "optimization": opt,
                             "kind": "compile-rejection", "returncode": compiled.returncode,
-                            "diagnostic": diagnostic.decode(), "source_sha256": sha256(source)})
+                            "diagnostic": diagnostic.decode(), **observation})
             print(f"PASS reject {name} O{opt}")
         return binary, compiled
 
@@ -105,10 +124,10 @@ def main():
                          interpreter_warnings=warnings, allowed_warnings=sorted(allowed))
         results.append({"case": name, "optimization": opt, "kind": kind,
                         "source": str(source.relative_to(ROOT)),
-                        "source_sha256": sha256(source),
+                        **compilations[binary.name], "binary": binary.name,
                         "binary_bytes": binary.stat().st_size,
                         "binary_sha256": sha256(binary),
-                        "returncode": actual.returncode, "stdout_hex": actual.stdout.hex(),
+                        **observe(actual),
                         **extra})
         print(f"PASS {name} O{opt}")
 
@@ -139,9 +158,10 @@ def main():
                 name = "narrow-store-negative-" + str(int(negative))
                 binary = output / f"{name}-O{opt}.exe"
                 binary.unlink(missing_ok=True)
-                run([str(staging / "bin/ack"), "-m" + args.target, f"-O{opt}",
+                compiled = run([str(staging / "bin/ack"), "-m" + args.target, f"-O{opt}",
                      "-.c", "-DWRONG_EXPECTATION=" + str(int(negative)),
                      "-o", str(binary), str(source)], env=env, cwd=output)
+                remember_compile(name, source, opt, binary, compiled)
                 actual = run([qemu, str(binary)], cwd=output, success=False)
                 if actual.returncode != (71 if negative else 0) or actual.stdout or actual.stderr:
                     raise RuntimeError(f"{name}/O{opt}: narrow-store mismatch: {actual!r}")
@@ -153,10 +173,11 @@ def main():
                 name = "range-abi-negative-" + str(int(negative))
                 binary = output / f"{name}-O{opt}.exe"
                 binary.unlink(missing_ok=True)
-                run([str(staging / "bin/ack"), "-m" + args.target, f"-O{opt}",
+                compiled = run([str(staging / "bin/ack"), "-m" + args.target, f"-O{opt}",
                      "-.c",
                      "-DWRONG_EXPECTATION=" + str(int(negative)), "-o", str(binary), str(source)],
                     env=env, cwd=output)
+                remember_compile(name, source, opt, binary, compiled)
                 actual = run([qemu, str(binary)], cwd=output, success=False)
                 if actual.returncode != (71 if negative else 0) or actual.stdout or actual.stderr:
                     raise RuntimeError(f"{name}/O{opt}: range-check ABI mismatch: {actual!r}")
@@ -164,6 +185,10 @@ def main():
                        negative_control=negative, expected_returncode=71 if negative else 0)
         for name, source_name, data, expected in cases:
             source = ROOT / source_name
+            extra = {}
+            if name == "files":
+                (output / "occam-roundtrip.bin").unlink(missing_ok=True)
+                (output / f"files-O{opt}.roundtrip.bin").unlink(missing_ok=True)
             binary, compiled = compile_source(name, source, opt)
             actual = run([qemu, str(binary)], data=data, cwd=output)
             if actual.stdout != expected or actual.stderr:
@@ -172,10 +197,13 @@ def main():
                 file = output / "occam-roundtrip.bin"
                 if file.read_bytes() != b"\x00\xffA\n":
                     raise RuntimeError("file roundtrip bytes differ")
-                file.unlink()
+                retained = output / f"files-O{opt}.roundtrip.bin"
+                file.rename(retained)
+                extra["file_output"] = {"path": retained.name, "bytes": retained.stat().st_size,
+                                        "sha256": sha256(retained)}
             record(name, source, opt, binary, actual,
                    input_sha256=hashlib.sha256(data).hexdigest(),
-                   compile_stderr=compiled.stderr.decode())
+                   compile_stderr=compiled.stderr.decode(), **extra)
 
         for name, diagnostic in [("bounds", b"array bound error"),
                                  ("deadlock", b"DEADLOCK")]:
@@ -262,7 +290,7 @@ def main():
             compile_source(name, source, opt, diagnostic=diagnostic)
 
     sources = [ROOT / p for p in ("build.py", "plat/build.py", "lib/descr/fe",
-                                  "scripts/test-occam-runtime.py")]
+                                  "scripts/test-occam-runtime.py", "scripts/occam_runtime_evidence.py")]
     sources += list((ROOT / "h").glob("ocm_*.h"))
     if args.target == "linuxmips":
         sources += [ROOT / p for p in ("mach/proto/mcg/parse_em.c", "mach/proto/mcg/procedure.h",
@@ -296,8 +324,13 @@ def main():
                         ("liboccam.a", "libc.a", "libem.a", "libsys.a", "libend.a", "boot.o", "c-ansi.o")]
     stage_files += [f"share/ack/include/occam/{name}.ocm" for name in ("dec", "printd", "prints")]
     receipt = {
+        "retained_evidence_version": 1,
         "scope": f"native ACK Occam compile/link and {qemu_name} execution for {args.target}",
         "target": args.target,
+        "compiler_path": str(staging / "bin/ack"),
+        "emulator_path": qemu,
+        "source_root": str(ROOT),
+        "output_root": str(output),
         "revision": run(["git", "rev-parse", "HEAD"]).stdout.decode().strip(),
         "worktree_dirty": bool(run(["git", "status", "--porcelain"]).stdout),
         "source_sha256": {str(p.relative_to(ROOT)): sha256(p) for p in sorted(sources)},
@@ -306,6 +339,7 @@ def main():
         "emulator_sha256": sha256(Path(qemu)),
         "results": results,
     }
+    verify_receipt(output, source_root=ROOT, receipt=receipt)
     (output / "qualification.json").write_text(json.dumps(receipt, indent=2) + "\n")
     print(f"{len(results)} Occam controls passed")
 
