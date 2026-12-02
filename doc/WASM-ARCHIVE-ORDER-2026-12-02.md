@@ -4,9 +4,12 @@
 source discovery deterministic and repairs duplicate MINIX68K `execn`
 providers. This continuation preserves that work, incorporates the latest
 main changes and records its pre-integration regressions and later delivery
-qualification. The current combined implementation `4c9ee7a2` has passed all
-applicable qualification gates; PR #123 evidence integration and guarded
-`main`/`default` alignment remain pending.
+qualification. Combined implementation `4c9ee7a2` passed all applicable
+qualification gates. PR #123 evidence integration and guarded
+`main`/`default` alignment are complete at observed delivery checkpoint
+`4d6f67e0`, verified on 3 December 2026 at 00:16:32 CET in the
+[delivery receipt](audit/2026-12-02/runtime-archive-order/integrated-main-4c9ee7a2/delivery-review/completed-delivery.json).
+The next scoped DOS86 matrix adapter remains planned and unimplemented.
 
 ## Reconciled source
 
@@ -16,9 +19,10 @@ applicable qualification gates; PR #123 evidence integration and guarded
 | Main incorporated | `21d71c8f6e3efe2e33ec997646c0b92cebebe0fa` |
 | Combined implementation | `4824d11ee55cde078fabeabac2f33cccf014ff18`, tree `31c00ba989fa2047a400f3ed568d51a9216e86bf`; preserves both histories and adds the premerge gates |
 | Completed predecessor workflow | [WASM run 46922891549](https://github.com/CrispStrobe/ack/actions/runs/46922891549), bound to `7dffb798` |
-| Delivered default | `4ce1a9b19285771b14a86b104b3f97285de3052d`, unchanged by this continuation |
+| Default at continuation start | `4ce1a9b19285771b14a86b104b3f97285de3052d`; preserved as the predecessor delivery boundary |
 | #121 candidate/integration qualification | All seven applicable candidate jobs, independent artifact audits and fresh local smoke passed; integrated at `d2da1324` with the identical complete tree. The later #122 merge creates the current boundary tracked in the [delivery record](WASM-DELIVERY-2026-12-02.md). |
-| Current #122 combined implementation | `4c9ee7a2d19df66f12568a034bdc3f3c14e91806`: all applicable qualification gates and independent artifact audits pass, including the complete Intel macOS retry. PR #123 integration and guarded default alignment remain pending. |
+| Qualified #122 combined implementation | `4c9ee7a2d19df66f12568a034bdc3f3c14e91806`: all applicable qualification gates and independent artifact audits pass, including the complete Intel macOS retry; the published package retains this source identity. |
+| Completed #123 delivery checkpoint | `4d6f67e0a363d6a17b347c17566799007dd54711`, tree `e22e6d8e09740966544f7c948bcc2896b34b2533`, identical to reviewed candidate `fbef38a7`. Both refs were verified here after non-forced default alignment; subsequent documentation closeout preserves this observed boundary. |
 
 The main-side changes and #121's changes have disjoint paths. Main nevertheless
 includes substantive compiler changes, notably #119's C frontend and optimizer
@@ -108,8 +112,8 @@ The existing `ci:compiler` and `ci:full` PR labels request macOS and Windows
 native jobs, which ordinary pushes deliberately skip. At the initial 17:25 UTC
 checkpoint, the Linux, WASM, numerical and consumer push jobs were queued,
 and no current-source macOS or Windows job was visible. That saved observation
-is historical; completed candidate qualification and the remaining delivery
-gates are recorded below. The successful `7dffb798` run retains its own source
+is historical; completed candidate qualification and delivery are recorded
+below. The successful `7dffb798` run retains its own source
 boundary.
 
 The saved [current-source gate snapshot](audit/2026-12-02/runtime-archive-order/current-qualification.json)
@@ -264,11 +268,12 @@ and the first Intel job's 30-minute timeout remains recorded. The separate
 Windows compiler job passed; its earlier multi-host aggregate remains
 failed after the arm64 failures. Each full WASM matrix host still records
 408 checked executions and 184 unexecuted cells; the
-[DOS86 matrix plan](WASM-DOS-MATRIX-PLAN.md) is unimplemented. PR #123 evidence
-integration and guarded `main`/`default` alignment remain pending, with
-`default` still at `4ce1a9b1`. The published package retains its exact
-`4c9ee7a2` source identity, and no earlier pass is reassigned to the changed
-frontend.
+[DOS86 matrix plan](WASM-DOS-MATRIX-PLAN.md) is the next priority and remains
+unimplemented. PR #123 evidence integration and guarded `main`/`default`
+alignment completed at observed checkpoint `4d6f67e0`: the reviewed tree was
+preserved, and `default` advanced from `4ce1a9b1` without forcing. The
+published package retains its exact `4c9ee7a2` source identity, and no earlier
+pass is reassigned to the changed frontend.
 
 ## Audited predecessor and local replay
 
