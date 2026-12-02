@@ -1,6 +1,6 @@
 # 8051 / STC family plan
 
-Status: 2026-12-01. The native backend, platforms, runtimes, assembler lane, Keil input and browser build are implemented. Remaining work is tracked under M5.2 and the external M6 integration.
+Status: 2026-12-02. The native backend, platforms, runtimes, assembler lane, Keil input, browser build and the ACK/emu8051 debug-symbol flow are implemented. Remaining work is the optional ucsim-stc parity and the external M6 integration.
 Companion to [BRICKWRIGHT-PLAN.md](BRICKWRIGHT-PLAN.md), whose earlier baseline
 predates this fork's 8051 target. This plan records the implemented native
 route, its qualification boundaries, and the remaining integration with the
@@ -716,10 +716,16 @@ DOS/CP-M matrix in BRICKWRIGHT-PLAN.
   with SDCC; these external branch results have not been rerun here.
   Consumer update, 2026-12-01: emu8051-stc PR #5 adds `space` selection
   to `load-symbols.mjs` for `bw_ms` and task state/until, so the ACK
-  `xram` placement is no longer read as internal RAM. stc_symtab emits
-  the space with each scheduler address; code breakpoints and explicit
-  xram reads work. The remaining spec-004 prose update and any
-  ucsim-stc parity are external documentation/integration work.
+  placement is no longer read as internal RAM. stc_symtab emits the
+  space with each scheduler address; code breakpoints and explicit
+  memory reads work.
+  End-to-end, 2026-12-02: with the current ACK staging tree and the
+  emu8051-stc WASM build, `stc-compiler/scripts/test-ack-debug.py`
+  passes **22 checks, 0 failures**. The current ACK allocator places the
+  scheduler statics in `iram`; the test and loader now follow the
+  emitted `space` rather than assuming `xram` (stc-compiler PR #30).
+  The separate ucsim-stc path and the spec-004 prose update remain
+  external.
 - **M5.3 Keil C51 input**: the Keil translator gets an ACK output mode using
   the M3.4 convention instead of SDCC keywords. DoD: translator test suite
   passes in both modes; compile-success rate on a Keil benchmark reported
