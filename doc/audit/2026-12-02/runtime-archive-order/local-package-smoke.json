@@ -1,0 +1,30 @@
+{
+  "schemaVersion": 1,
+  "compilerSource": {
+    "changedPaths": [],
+    "dirty": false,
+    "repository": "https://github.com/CrispStrobe/ack",
+    "revision": "7dffb7982ff64109c60263814eb150064f5acef4",
+    "sourceFileCount": 9144,
+    "sourceTreeSha256": "a2fc3e15bcddfa486f4150cc08a080feb8499b2194e48683e6e0bdc070179725"
+  },
+  "harnessCommit": "7dffb7982ff64109c60263814eb150064f5acef4",
+  "harnessPath": "tests/wasm/brickwright-package.mjs",
+  "harnessSha256": "ca2ff030f6f184a4a40601cb3b059837debd12d66debf627454ceef206e1b841",
+  "node": "v24.22.3",
+  "emulatorSource": "df59238dbd557083b1270a1f8d615099431b722a",
+  "emulatorBinarySha256": "846754c9900cee4932418b28605098605928f6be801f429f14e9cb06c3b2644e",
+  "logSha256": "1db953c0de686d660debce39594c49c9f9e186373375870fe57b15fd26685699",
+  "exitCode": 0,
+  "result": {
+    "cpmLanguageExecutions": 4,
+    "minixCompileLinks": 2,
+    "i51Executions": 10
+  },
+  "status": "passed",
+  "limits": [
+    "Compiler package is bound to original PR source 7dffb798, not combined source 4824d11e.",
+    "MINIX68K artifacts are linked, not executed under a MINIX OS.",
+    "CPU emulator execution is not physical hardware qualification."
+  ]
+}

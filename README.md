@@ -7,14 +7,16 @@ and target runtimes. This fork extends the
 [original Amsterdam Compiler Kit](https://github.com/davidgiven/ack) with
 language/runtime repairs, an 8051/STC route and a WebAssembly-hosted compiler.
 
-**Current state (2 December 2026):** the [Wasm delivery record](doc/WASM-DELIVERY-2026-12-02.md)
-records completed delivery of PR #108 at `4ce1a9b1`, now on `default`, and
-the newer combined `main` at `c97d283d` after PRs #112, #110 and #111.
-The delivered revision has an audited **148-pair/23-target WASM matrix**,
-with 592 native-byte comparisons, 408 checked target executions and 184
-explicitly unexecuted cells per host. The newer compiler/runtime is undergoing
-fresh qualification and package verification before the next guarded
-`main`/`default` alignment. Earlier evidence keeps its recorded source identity.
+**Current state (2 December 2026):** PR #108's completed delivery at
+`4ce1a9b1` remains on `default`. It has an audited **148-pair/23-target WASM
+matrix**, with 592 native-byte comparisons, 408 checked target executions and
+184 explicitly unexecuted cells per host. [PR #121's continuation](doc/WASM-ARCHIVE-ORDER-2026-12-02.md)
+combines deterministic runtime archive ordering and a MINIX68K link repair
+with main through `21d71c8f`, including the latest compiler changes. Its
+predecessor `7dffb798` passed full WASM CI; the combined source requires fresh
+qualification and package verification before integration and another guarded
+`main`/`default` alignment. The [delivery record](doc/WASM-DELIVERY-2026-12-02.md)
+keeps each result bound to its own source revision.
 
 **At a glance**
 
@@ -271,8 +273,9 @@ executions and 184 explicitly unexecuted cells. The three desktop engines also
 pass the editor, repaired embedding fixture, CP/M worker and cold-offline gates.
 The [current verification record](doc/WASM-DELIVERY-2026-12-02.md) binds these
 results and the complete EM-library regeneration audit to that predecessor.
-Its macOS gate has passed; the newer `2c48ceb8` candidate still requires its
-own applicable qualification and artifact verification. The earlier
+Its macOS gate has passed, and #108's subsequent delivery at `4ce1a9b1` is
+complete. The [combined #121 continuation](doc/WASM-ARCHIVE-ORDER-2026-12-02.md)
+still requires its own qualification and artifact verification. The earlier
 [`4d9cb494` package](doc/WASM-COMPLETION-2026-12-01.md#verified-complete-package-4d9cb494)
 and the older
 [138-pair receipt](doc/WASM-COMPLETION-2026-12-01.md#clean-intermediate-package-8f173afe)
@@ -344,20 +347,22 @@ remain separate roadmap work.
 - **Qualification:** fixed fixtures establish those measured paths. Compile,
   link, CPU-model execution, OS execution and physical hardware results are
   distinct. The complete `4d9cb494` qualification and the combined `8ae423cd`
-  audit retain separate source/package identities; the current delivery record
-  states the fresh qualification and integration gates for `2c48ceb8`.
+  audit retain separate source/package identities. The current delivery record
+  separates completed #108 delivery from #121's combined-source qualification
+  and integration gates.
 - **Browsers and hosts:** desktop engines are tested separately. Mobile and
   embedded webviews, Windows installer execution and macOS package relocation
   remain open qualification work.
 
 ## Project status
 
-The current priority in [PLAN.md](PLAN.md) is qualifying current Wasm candidate
-`2c48ceb8`, which incorporates PR #107's merged compiler/runtime changes.
-Predecessor `8ae423cd` retains its completed compiler, CP/M, editor, offline,
-EM regeneration and native CI gates. Reconcile concurrent PRs and finish
-current-source CI and artifact verification before integration and guarded
-main/default delivery.
+The current priority in [PLAN.md](PLAN.md) is qualifying and delivering the
+combined runtime archive repair in [PR #121](https://github.com/CrispStrobe/ack/pull/121),
+reconciled with main through `21d71c8f`. Ordinary WASM CI now checks archive
+ordering and the release-package smoke suite before integration. Finish its
+fresh native/browser gates and independent artifact audit, then qualify the
+integrated main before a guarded default update. The earlier delivery remains
+at `4ce1a9b1`; predecessor results retain their original source identities.
 After that, broaden runtime and link qualification beyond the fixed fixtures,
 continue reducing genuine corpus failures, and track the remaining spec-004
 prose/ucsim-stc parity with the external debug-symbol work.

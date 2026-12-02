@@ -1,9 +1,9 @@
 # WASM delivery qualification — 2 December 2026
 
-**PR #108 has been delivered at `4ce1a9b1`; the newer combined source
-`c97d283d` is undergoing fresh qualification.** The current continuation
-incorporates all recent merged work before making further changes. Earlier
-qualification and failure records below retain their original source identities.
+**PR #108 has been delivered at `4ce1a9b1`; PR #121 now combines the runtime
+archive repair with main through `21d71c8f`.** The current source requires fresh
+qualification before integration and another guarded default alignment.
+Earlier qualification and failure records retain their original source identities.
 
 ## Current combined source
 
@@ -11,8 +11,9 @@ qualification and failure records below retain their original source identities.
 | --- | --- |
 | Delivered #108 integration | `4ce1a9b19285771b14a86b104b3f97285de3052d`, tree `499afd3317c8e86dfe3e2a4b8bb9ca0db885f087`; applicable CI and retained-package audit complete |
 | Verified `default` at continuation start | `4ce1a9b19285771b14a86b104b3f97285de3052d` |
-| Current integrated source | `c97d283d8df9c5500991f0750dde1b30de3207ed`, after #112's 8051 size changes, #110's documentation and #111's Occam evidence controls |
-| Open implementation PRs at continuation start | None; do not replay already merged branches |
+| Main incorporated into #121 | `21d71c8f6e3efe2e33ec997646c0b92cebebe0fa`, including #119's shared C/optimizer and i51 constant-folding changes |
+| Existing archive repair | #121 at `7dffb7982ff64109c60263814eb150064f5acef4`; its [full WASM run 46922891549](https://github.com/CrispStrobe/ack/actions/runs/46922891549) passed before reconciliation |
+| Combined implementation | `4824d11ee55cde078fabeabac2f33cccf014ff18`, tree `31c00ba989fa2047a400f3ed568d51a9216e86bf`; preserves main and #121 ancestry and adds ordinary WASM CI coverage for archive-order and release-package controls |
 
 The prior [integrated-source audit](https://github.com/CrispStrobe/ack/blob/ee0048699bdac77fbf98f66ff52772b8598bed90/doc/audit/2026-12-02/final-main-4ce1a9b1-ci-audit/summary.json)
 and [guarded alignment receipt](https://github.com/CrispStrobe/ack/blob/ee0048699bdac77fbf98f66ff52772b8598bed90/doc/audit/2026-12-02/final-main-4ce1a9b1-ci-audit/default-alignment.json)
@@ -21,35 +22,62 @@ qualification; its later passing results do not turn it into an all-green
 pre-merge event. The retained audit states its own limits, including that its
 source-inventory digest was not independently recomputed.
 
-The new source includes substantive compiler/runtime changes. It must complete
-its own full 148-pair/four-host matrix, editor/embedding/offline checks,
-regeneration gate and applicable native/consumer CI. Current-main runs are
-[native Linux](https://github.com/CrispStrobe/ack/actions/runs/46841265434),
+The [archive-order report](WASM-ARCHIVE-ORDER-2026-12-02.md) records the current
+repair, regression observations and source boundaries. The reviewed main changes
+and #121 changes were disjoint, but main changes shared compiler behavior;
+passing results from `7dffb798` cannot qualify their combination. The current
+candidate needs its own 148-pair/four-host matrix, editor/embedding/offline
+checks, EM-library regeneration, package checks and applicable native/consumer
+CI. The new MINIX68K smoke proves linking of `execn` and `execnl` together at
+`-O0` and `-O1`; it makes no MINIX OS execution claim.
+
+Ordinary pushes deliberately skip `ccpp.yml`'s macOS and Windows jobs.
+The existing `ci:compiler` and `ci:full` labels request those jobs for #121.
+At this checkpoint the current push jobs are queued, and new macOS/Windows
+jobs are not yet visible. A skipped job,
+or a passing job on an older compiler, cannot close this boundary. Recheck
+remote refs and prospective merge contents immediately before integration;
+qualify the resulting main before a non-forced default update. The separate
+8051 implementation remains with its existing owner, and archival evidence
+branches remain preserved.
+
+## Earlier `c97d283d` checkpoint
+
+After #112's 8051 size changes, #110's documentation and #111's Occam evidence
+controls merged, main was `c97d283d8df9c5500991f0750dde1b30de3207ed`.
+The continuation recorded [native Linux](https://github.com/CrispStrobe/ack/actions/runs/46841265434),
 [WASM](https://github.com/CrispStrobe/ack/actions/runs/46841265523),
 [numerical runtime](https://github.com/CrispStrobe/ack/actions/runs/46841265572),
 [packages](https://github.com/CrispStrobe/ack/actions/runs/46841265535) and
-[consumer matrix](https://github.com/CrispStrobe/ack/actions/runs/46841265525).
-At this checkpoint the consumer jobs pass; the other gates are still running
-or queued. Their artifacts require independent verification when available.
+[consumer matrix](https://github.com/CrispStrobe/ack/actions/runs/46841265525)
+runs. At that saved checkpoint the consumer jobs passed and the other gates
+were running or queued. This preserves the observation made then; it is not
+the status of those runs today or qualification of the later combined source.
 
-Ordinary pushes deliberately skip `ccpp.yml`'s macOS and Windows jobs. The
-documentation reconciliation PR requests those existing jobs with
-`ci:compiler`. Its source-content comparison must show that only the reviewed
-documentation differs from the implementation under qualification. A skipped
-job, or a passing job on an older compiler, cannot close this boundary.
-
-Keep the 8051 implementation with its existing owner, preserve archival
-evidence branches, and recheck remote refs immediately before any non-forced
-default update. No new release or consumer-pin promotion is part of this
-qualification continuation.
+The unmerged documentation checkpoint `ac9cba2b` and archival evidence branch
+at `367032a9` were reviewed during this continuation. Their useful findings are
+preserved here with their own source boundary: the
+[archived native and assembly checks](https://github.com/CrispStrobe/ack/tree/b44e50b99218aa8dad89c9a0f25b0a52af897a76/doc/audit/2026-12-02/integrated-c97d283d/native-audit)
+include 87 native/Node-hosted assembly and diagnostic cases for compiler
+`c97d283d` and repaired oracle `5d8cb334`. The
+[Windows audit](https://github.com/CrispStrobe/ack/tree/367032a9/doc/audit/2026-12-02/integrated-c97d283d/native-windows-audit)
+records all 11 successful native Windows job steps at documentation source
+`55ef2c5f`, whose compiler/runtime leaves equal `c97d283d`, and verifies the
+downloaded installer bytes and source identity. It does not claim installation
+or execution of that installer. The
+[archived package and regeneration evidence](https://github.com/CrispStrobe/ack/tree/367032a9/doc/audit/2026-12-02/integrated-c97d283d)
+remains available under its original revision; it is not replayed as source
+changes or relabelled as evidence for #121. PR #114's section-oracle repair
+has since merged and is included in the current candidate.
 
 ## Earlier #107/#108 candidate checkpoint
 
 The following paragraphs record the state before #108's subsequent delivery.
+Their open gates were historical observations; current status is recorded above.
 
 [PR #107](https://github.com/CrispStrobe/ack/pull/107) merged externally into
 `main` at `d7fc748b7f2233b71bf9dded66bce615da789813`.
-[PR #108](https://github.com/CrispStrobe/ack/pull/108) now incorporates that
+[PR #108](https://github.com/CrispStrobe/ack/pull/108) incorporated that
 mainline work in candidate `2c48ceb8e556025ba2ebe38a0ab510c61a7061a6`, tree
 `499afd3317c8e86dfe3e2a4b8bb9ca0db885f087`. The incoming compiler/runtime
 change spans 13 paths, so the passing predecessor results do not qualify
@@ -63,7 +91,7 @@ what was combined; it does not replace execution of the changed source.
 Documentation PR #110 preserves both histories at `bfbbf7f9`; its subsequent
 status edits do not change the implementation candidate.
 
-Current-source runs include [WASM `46818077283`](https://github.com/CrispStrobe/ack/actions/runs/46818077283),
+Runs for that candidate include [WASM `46818077283`](https://github.com/CrispStrobe/ack/actions/runs/46818077283),
 [native `46818077157`](https://github.com/CrispStrobe/ack/actions/runs/46818077157)
 and [macOS/Windows `46818082796`](https://github.com/CrispStrobe/ack/actions/runs/46818082796).
 These and the applicable numerical/consumer gates need their own passing
@@ -168,7 +196,7 @@ whole-distribution, debug-build or cross-host reproducibility result.
 
 All ten applicable actual jobs for predecessor `8ae423cd` passed.
 Deliberately skipped duplicate push/PR jobs are excluded from that count.
-This table records the predecessor's runs, not current `2c48ceb8` results.
+This table records the predecessor's runs, not results for later source revisions.
 
 | Gate | Workflow run | Result |
 | --- | --- | --- |
@@ -202,19 +230,18 @@ subsequently passed all 11 steps at 2026-12-02T05:33:29Z. Its synthetic PR
 checkout `79ccac4a33e9cb6af72667d0df1b06e34f285632` has tree
 `85575a2e7007e6f088d93a0b6088f4af0f31c65c`, exactly matching predecessor
 `8ae423cd`. This closes the missing macOS gate for that predecessor; it does
-not qualify current `2c48ceb8` with its later compiler/runtime changes.
+not qualify the later `2c48ceb8` compiler/runtime changes.
 
 The documentation-content comparison recorded for `44eb57e2` remains bound
 to that seven-path checkpoint on the predecessor. Later documentation merges
 and status corrections keep their own source boundaries; the earlier
 comparison does not automatically cover them.
 
-At this checkpoint, `main` is `d7fc748b`, `default` remains `92e02dc9`, and
-#108 remains open at `2c48ceb8`. Complete its applicable CI and independent
-package verification, recheck current refs and prospective merge contents,
-then integrate the reviewed candidate and verify resulting main before the
-already-authorized guarded default alignment. The predecessor's receipts
-cannot be relabelled as evidence for this changed compiler/runtime source.
+At that checkpoint, `main` was `d7fc748b`, `default` was `92e02dc9`, and
+#108 was open at `2c48ceb8`. Applicable CI and independent package verification,
+integration and guarded default alignment were still required. Those steps
+were subsequently completed at `4ce1a9b1`, as recorded above; the predecessor's
+receipts retain their original source identity.
 
 ## Separate Occam evidence follow-up
 
@@ -223,11 +250,11 @@ and runtime diagnostics, file bytes and command-path bindings. Its initial
 qualification at harness `9e5757b102d50f51486dd029d709ad6ee41717ec` uses the
 unchanged native compiler package built from `8ae423cd`; the [immutable local
 evidence](https://github.com/CrispStrobe/ack/tree/6ac159d927f5615a4b77ec661dbb333b3bf17efb/doc/audit/2026-12-02/occam-retained-evidence)
-preserves both identities. PR #111 now incorporates `2c48ceb8` at head
+preserves both identities. PR #111 incorporated `2c48ceb8` at head
 `7ac588f5814e4cac69e4f50d4bfde15737fc70ab`. The initial local EM observations
 do not qualify those newer compiler/runtime inputs or retroactively add
-missing bytes to the predecessor's receipts. Its current-source qualification
-remains separate from #108's delivery gates.
+missing bytes to the predecessor's receipts. PR #111 subsequently merged;
+its changed evidence controls remain included in the current combined source.
 
 ## Predecessor evidence limits
 

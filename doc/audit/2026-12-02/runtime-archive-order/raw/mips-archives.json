@@ -1,0 +1,62 @@
+[
+  {
+    "path": "/ack/share/ack/linuxmips/liba68s.a",
+    "members": 121,
+    "bytes": 373392,
+    "sha256": "a01509fbdb7db2db586102dea66b3f0f05345867f6ca80f01ae0cdabd1c8c634"
+  },
+  {
+    "path": "/ack/share/ack/linuxmips/libbasic.a",
+    "members": 34,
+    "bytes": 57014,
+    "sha256": "c92d72c6681e51df2135f554ef90187a764525137cdda911bc2984ebded32241"
+  },
+  {
+    "path": "/ack/share/ack/linuxmips/libc.a",
+    "members": 180,
+    "bytes": 301630,
+    "sha256": "3322e17c16f5c0edc8865e36c5504bb1fbf4cde5435d3a0c5fbee6112c4ad878"
+  },
+  {
+    "path": "/ack/share/ack/linuxmips/libem.a",
+    "members": 28,
+    "bytes": 9480,
+    "sha256": "5c9ea4e3c2083187808ed9a2cba91c5a23f65e6900af7e58801437a1f6093045"
+  },
+  {
+    "path": "/ack/share/ack/linuxmips/libend.a",
+    "members": 5,
+    "bytes": 1168,
+    "sha256": "cc8c55071025059eecb585bce6bab38a32c61c1461697bdc8a767e0bc0da2a18"
+  },
+  {
+    "path": "/ack/share/ack/linuxmips/libfortran.a",
+    "members": 148,
+    "bytes": 329684,
+    "sha256": "a7bfb3f3ba9c6dd14bb670d609e8cc62c5f21f773172aceb86f05bae69250533"
+  },
+  {
+    "path": "/ack/share/ack/linuxmips/libmodula2.a",
+    "members": 47,
+    "bytes": 206258,
+    "sha256": "3de5a7fa252361ff2953bad19db3ae288436bbc56a62bcb632fa733c2f0ade24"
+  },
+  {
+    "path": "/ack/share/ack/linuxmips/liboccam.a",
+    "members": 12,
+    "bytes": 27530,
+    "sha256": "d00679f5ce61f25d6125cc33ab5427ede1448e6a2a01c963be5c6c4477a19c79"
+  },
+  {
+    "path": "/ack/share/ack/linuxmips/libpascal.a",
+    "members": 71,
+    "bytes": 78294,
+    "sha256": "91fe173bff99e268b0a5e544aadb5a85de2ba337b07867c5896a0461b2ff2140"
+  },
+  {
+    "path": "/ack/share/ack/linuxmips/libsys.a",
+    "members": 26,
+    "bytes": 14604,
+    "sha256": "4df23f4500e7219a50937501ffae6119c825ccd783da3c2e821ad9afefb2cfa3"
+  }
+]

@@ -1,0 +1,9 @@
+Source revision: 7dffb7982ff64109c60263814eb150064f5acef4
+Command: ["/opt/codex/runtimes/codex-primary-runtime/dependencies/python/bin/python3", "-B", "/tmp/ack-recipe-order-after-_a89wfdj/tests/wasm/runtime-archive-order.py"]
+Working directory: /tmp/ack-recipe-order-after-_a89wfdj
+Exit code: 0
+
+STDOUT
+28 runtime archive recipes preserve source order across reversed directory listings
+
+STDERR
