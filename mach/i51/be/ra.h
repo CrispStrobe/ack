@@ -1672,7 +1672,7 @@ static int quad_use(struct e_instr* q, int second)
 		case op_adf: case op_sbf: case op_mlf: case op_dvf: case op_cmf:
 		case op_adi: case op_adu: case op_sbi: case op_sbu: case op_mli: case op_mlu:
 		case op_dvi: case op_dvu: case op_rmi: case op_rmu: case op_cmi: case op_cmu:
-		case op_cms:
+		case op_cms: case op_and: case op_ior: case op_xor:
 			return is4(q);
 		case op_ngf: case op_ngi: case op_ret:
 			return is4(q) && !second;
@@ -1698,6 +1698,49 @@ static int quad_use(struct e_instr* q, int second)
 			return !second && r && r->em_opcode == op_sti && is4(r);
 	}
 	return 0;
+}
+
+/*
+ * and, ior, xor 4 inline: a into R4..R7 (popped there if the model does
+ * not hold it), b a constant (byte by byte, the identities skipped) or
+ * in R0..R3. The result in R4..R7.
+ */
+static int ra_logic4(int op)
+{
+	static const char* const ins[] = { "anl", "orl", "xrl" };
+	int i, k = op == op_and ? 0 : op == op_ior ? 1 : 2;
+	int bc = vs[nv - 1].k == VC && vs[nv - 2].k == VC;
+	long b = bc ? (vs[nv - 1].v & 0xffff) | (vs[nv - 2].v & 0xffff) << 16 : 0;
+
+	if (nv >= 4)
+	{
+		flush_below(4);
+		if (!bc)
+			place_quad(2, Q03);
+		place_quad(0, Q47);
+	}
+	else
+	{
+		flush_below(2);
+		if (!bc)
+			place_quad(0, Q03);
+		emitf("\tlcall .pop32\n");
+	}
+	nv = 0;
+	for (i = 0; i < 4; i++)
+	{
+		int c = (int)(b >> (8 * i)) & 0xff;
+		if (!bc)
+			emitf("\tmov a,r%d\n\t%s a,r%d\n\tmov r%d,a\n", 4 + i, ins[k], i, 4 + i);
+		else if ((k == 0 && c == 0xff) || (k != 0 && c == 0))
+			continue;
+		else if ((k == 0 && c == 0) || (k == 1 && c == 0xff))
+			emitf("\tmov r%d,#%d\n", 4 + i, c);
+		else
+			emitf("\tmov a,r%d\n\t%s a,#%d\n\tmov r%d,a\n", 4 + i, ins[k], c, 4 + i);
+	}
+	push_quad(Q47);
+	return 1;
 }
 
 /* q stores 4 bytes that this path can store from registers. */
@@ -1865,6 +1908,8 @@ static int ra_quad(struct e_instr* p)
 			vs[nv - 1].hi = 2; /* 0 or 1 */
 			return 1;
 		case op_cmu: return four && ra_quad2(".cmu4", 1);
+		case op_and: case op_ior: case op_xor:
+			return four && nv >= 2 && ra_logic4(op);
 		case op_sli: case op_slu: case op_sri: case op_sru:
 			/* the value into R4..R7 (from the EM stack if not here),
 			 * the count into R2:R3 */
