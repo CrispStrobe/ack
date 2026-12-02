@@ -1,0 +1,218 @@
+{
+  "schemaVersion": 1,
+  "observedAtUtc": "2026-12-02 22:20:10 UTC",
+  "repository": "CrispStrobe/ack",
+  "repositoryDefaultBranch": "main",
+  "visibility": "public",
+  "repositoryMetadataUrl": "https://api.github.com/repos/CrispStrobe/ack",
+  "main": {
+    "name": "main",
+    "commit": {
+      "sha": "4c9ee7a2d19df66f12568a034bdc3f3c14e91806",
+      "node_id": "C_kwDOV_6NtdoAKDRjOWVlN2EyZDE5ZGY2NmYxMjU2OGEwMzRiZGMzZjNjMTRlOTE4MDY",
+      "commit": {
+        "author": {
+          "name": "CrispStrobe",
+          "email": "154636388+CrispStrobe@users.noreply.github.com",
+          "date": "2026-12-02T20:13:12Z"
+        },
+        "committer": {
+          "name": "GitHub",
+          "email": "noreply@github.com",
+          "date": "2026-12-02T20:13:12Z"
+        },
+        "message": "Merge pull request #122 from CrispStrobe/feat/cem-odd-local-init\n\ncemcom: copy odd-sized local array initialisers with blm, not two byte loops",
+        "tree": {
+          "sha": "e27db8a8af3c55047fb039f924e5cc19737e8903",
+          "url": "https://api.github.com/repos/CrispStrobe/ack/git/trees/e27db8a8af3c55047fb039f924e5cc19737e8903"
+        },
+        "url": "https://api.github.com/repos/CrispStrobe/ack/git/commits/4c9ee7a2d19df66f12568a034bdc3f3c14e91806",
+        "comment_count": 0,
+        "verification": {
+          "verified": true,
+          "reason": "valid",
+          "signature": "-----BEGIN PGP SIGNATURE-----\n\nwsFcBAABCAAQBQJrEHvYCRC1aQ7uu5UhlAAAQFIQAC2A/IkEWRf9xJ753DtKb7Z2\np38ikrl9Zi12ddYmrhz4to+zuh5AaFrKg8Eh2DbHiXWvAzcbFcjFo+bgcgaIN4ki\nPLQ2Hc6jg/1gk5M5bt6UG7D31d52hM8HdQ7sGlgx9ixgGj/QMuifBKs0B/+86G5F\nwyhDNw8y7aza9Y+Ee4sjEhp0wQm1MH6NLCB/rZw4ngF9HxjI7GDTJlYnIW/4XAWE\nP9KQVlu0w2k4haINxxnUbkWPuGiefIGNrCb+cPfbD8N5CmA+u8R7nq4dSsT6nPrX\n/mgw3s/uOHDCygPeR3pJRgLPJCEauUxYKwn5jZ5JhI5f0BKZIN9+MTrKM4nB8n2M\nJD9cwOuBUkaJMvk4j1XHBvIbsfJhiAtY//lMlBgF6zkaSzyaP2eaW4Gb44C17qe4\nIZd/uyzpgYliiJTmGumx/YjllaWsS4M41sIOiOsTcMkdpIMmg1GWmO6BviPw1OuC\n5p8bCXNEC8TxTgRkOc/4PrSzNOxeliaKPh7lgBUZpITzbCURNvsl47QqvIE1M9cR\nobN/ZpNaObYccClSwqYwSz9SQkCw+M+sDXcBB5b7x4F9I2Fs1gCObx6EMkQM6b7l\n4dSVsnjKdEG4OjsNlxjIVjvcgy4HD/FgPBs9jFMKxq8Q7rtMZfGm6gt8zjvYNzLr\nUB34mAeFg0VmH8AIwLWL\n=Mp7y\n-----END PGP SIGNATURE-----\n",
+          "payload": "tree e27db8a8af3c55047fb039f924e5cc19737e8903\nparent d2da1324bdf929dd35e86f4195ad20beeaf6c145\nparent bbe7f5d5e41d96d76a57019254be50dd0cbed899\nauthor CrispStrobe <154636388+CrispStrobe@users.noreply.github.com> 1796242392 +0100\ncommitter GitHub <noreply@github.com> 1796242392 +0100\n\nMerge pull request #122 from CrispStrobe/feat/cem-odd-local-init\n\ncemcom: copy odd-sized local array initialisers with blm, not two byte loops",
+          "verified_at": "2026-12-02T20:13:12Z"
+        }
+      },
+      "url": "https://api.github.com/repos/CrispStrobe/ack/commits/4c9ee7a2d19df66f12568a034bdc3f3c14e91806",
+      "html_url": "https://github.com/CrispStrobe/ack/commit/4c9ee7a2d19df66f12568a034bdc3f3c14e91806",
+      "comments_url": "https://api.github.com/repos/CrispStrobe/ack/commits/4c9ee7a2d19df66f12568a034bdc3f3c14e91806/comments",
+      "author": {
+        "login": "CrispStrobe",
+        "id": 154636388,
+        "node_id": "U_kgDOCTeQZA",
+        "avatar_url": "https://avatars.githubusercontent.com/u/154636388?v=4",
+        "gravatar_id": "",
+        "url": "https://api.github.com/users/CrispStrobe",
+        "html_url": "https://github.com/CrispStrobe",
+        "followers_url": "https://api.github.com/users/CrispStrobe/followers",
+        "following_url": "https://api.github.com/users/CrispStrobe/following{/other_user}",
+        "gists_url": "https://api.github.com/users/CrispStrobe/gists{/gist_id}",
+        "starred_url": "https://api.github.com/users/CrispStrobe/starred{/owner}{/repo}",
+        "subscriptions_url": "https://api.github.com/users/CrispStrobe/subscriptions",
+        "organizations_url": "https://api.github.com/users/CrispStrobe/orgs",
+        "repos_url": "https://api.github.com/users/CrispStrobe/repos",
+        "events_url": "https://api.github.com/users/CrispStrobe/events{/privacy}",
+        "received_events_url": "https://api.github.com/users/CrispStrobe/received_events",
+        "type": "User",
+        "user_view_type": "public",
+        "site_admin": false
+      },
+      "committer": {
+        "login": "web-flow",
+        "id": 19864447,
+        "node_id": "MDQ6VXNlcjE5ODY0NDQ3",
+        "avatar_url": "https://avatars.githubusercontent.com/u/19864447?v=4",
+        "gravatar_id": "",
+        "url": "https://api.github.com/users/web-flow",
+        "html_url": "https://github.com/web-flow",
+        "followers_url": "https://api.github.com/users/web-flow/followers",
+        "following_url": "https://api.github.com/users/web-flow/following{/other_user}",
+        "gists_url": "https://api.github.com/users/web-flow/gists{/gist_id}",
+        "starred_url": "https://api.github.com/users/web-flow/starred{/owner}{/repo}",
+        "subscriptions_url": "https://api.github.com/users/web-flow/subscriptions",
+        "organizations_url": "https://api.github.com/users/web-flow/orgs",
+        "repos_url": "https://api.github.com/users/web-flow/repos",
+        "events_url": "https://api.github.com/users/web-flow/events{/privacy}",
+        "received_events_url": "https://api.github.com/users/web-flow/received_events",
+        "type": "User",
+        "user_view_type": "public",
+        "site_admin": false
+      },
+      "parents": [
+        {
+          "sha": "d2da1324bdf929dd35e86f4195ad20beeaf6c145",
+          "url": "https://api.github.com/repos/CrispStrobe/ack/commits/d2da1324bdf929dd35e86f4195ad20beeaf6c145",
+          "html_url": "https://github.com/CrispStrobe/ack/commit/d2da1324bdf929dd35e86f4195ad20beeaf6c145"
+        },
+        {
+          "sha": "bbe7f5d5e41d96d76a57019254be50dd0cbed899",
+          "url": "https://api.github.com/repos/CrispStrobe/ack/commits/bbe7f5d5e41d96d76a57019254be50dd0cbed899",
+          "html_url": "https://github.com/CrispStrobe/ack/commit/bbe7f5d5e41d96d76a57019254be50dd0cbed899"
+        }
+      ]
+    },
+    "_links": {
+      "self": "https://api.github.com/repos/CrispStrobe/ack/branches/main",
+      "html": "https://github.com/CrispStrobe/ack/tree/main"
+    },
+    "protected": false,
+    "protection": {
+      "enabled": false,
+      "required_status_checks": {
+        "enforcement_level": "off",
+        "contexts": [],
+        "checks": []
+      }
+    },
+    "protection_url": "https://api.github.com/repos/CrispStrobe/ack/branches/main/protection"
+  },
+  "legacyDefault": {
+    "name": "default",
+    "commit": {
+      "sha": "4ce1a9b19285771b14a86b104b3f97285de3052d",
+      "node_id": "C_kwDOV_6NtdoAKDRjZTFhOWIxOTI4NTc3MWIxNGE4NmIxMDRiM2Y5NzI4NWRlMzA1MmQ",
+      "commit": {
+        "author": {
+          "name": "CrispStrobe",
+          "email": "154636388+CrispStrobe@users.noreply.github.com",
+          "date": "2026-12-02T06:09:50Z"
+        },
+        "committer": {
+          "name": "GitHub",
+          "email": "noreply@github.com",
+          "date": "2026-12-02T06:09:50Z"
+        },
+        "message": "Merge pull request #108 from CrispStrobe/work/em-rebuild-process-cleanup-20261201\n\ntest: stop surviving EM rebuild process groups before evidence capture",
+        "tree": {
+          "sha": "499afd3317c8e86dfe3e2a4b8bb9ca0db885f087",
+          "url": "https://api.github.com/repos/CrispStrobe/ack/git/trees/499afd3317c8e86dfe3e2a4b8bb9ca0db885f087"
+        },
+        "url": "https://api.github.com/repos/CrispStrobe/ack/git/commits/4ce1a9b19285771b14a86b104b3f97285de3052d",
+        "comment_count": 0,
+        "verification": {
+          "verified": true,
+          "reason": "valid",
+          "signature": "-----BEGIN PGP SIGNATURE-----\n\nwsFcBAABCAAQBQJrD7YuCRC1aQ7uu5UhlAAAPucQAJ45OiFgJ+FA2IjcWU4X0JEe\nt4nbGJhhU6moc4hCwq3e6wcrVf+NHwu4yzqoDnK3vGjcm3TgidBQTaj4RzZPTmbY\ntxqDAbdoHvK0ZQhp80dqEFByEUaNPanQfdoBJOFM8NN/0Mv5Vime8Vc0mHXvO7p/\nebCpcIc/2VIlirV1E+K9e26KtyYa5eB9AUPrBpQYwgJ59mLr+21FEL47kbrylVC+\n1J/QMi56cMIqfpkEy/CIGxHgGyOEYGZwfijaMqxCMLsQbxlgFsfPH1fgv6A5b8HA\neFMRwZyQmwUHUzaS3xE/q0GCVC/T9iDwz16U/PPSF1MuP17/YXj8V6sFb7nEUg/V\naPFrFRCNEpUnnIpgSwCnS2r1O2Q5+MnCCzPyuindTwhXpOkNu4hOisaM3mVqQIYJ\nGoZ2KMfzevTfNfi5DT1NDGs4iRk017NhQiodwedvwoa7TNDWz7ZvlqbyLydEhUGa\nqbGDvtuQU0np0vGg96BBYyE07nTiLHk0UQme23kvvz8zDqFYAVNeSP6QVms7wZ1M\nBL54KMHEwCqTT0p1GBhKznWmDEvA0MGAUNdP2hXg+D0wW/+LJRU1Pi48nUlrczDN\n1Sd/qMlEOq3OrL3MCJVIYi0hJo3P2xzKEIloI3n6X4UW8d6YJAymRLFm+jD+B+NY\nIjio4nst+S8RbDUOvihp\n=6gkA\n-----END PGP SIGNATURE-----\n",
+          "payload": "tree 499afd3317c8e86dfe3e2a4b8bb9ca0db885f087\nparent d7fc748b7f2233b71bf9dded66bce615da789813\nparent 2c48ceb8e556025ba2ebe38a0ab510c61a7061a6\nauthor CrispStrobe <154636388+CrispStrobe@users.noreply.github.com> 1796191790 +0100\ncommitter GitHub <noreply@github.com> 1796191790 +0100\n\nMerge pull request #108 from CrispStrobe/work/em-rebuild-process-cleanup-20261201\n\ntest: stop surviving EM rebuild process groups before evidence capture",
+          "verified_at": "2026-12-02T06:09:50Z"
+        }
+      },
+      "url": "https://api.github.com/repos/CrispStrobe/ack/commits/4ce1a9b19285771b14a86b104b3f97285de3052d",
+      "html_url": "https://github.com/CrispStrobe/ack/commit/4ce1a9b19285771b14a86b104b3f97285de3052d",
+      "comments_url": "https://api.github.com/repos/CrispStrobe/ack/commits/4ce1a9b19285771b14a86b104b3f97285de3052d/comments",
+      "author": {
+        "login": "CrispStrobe",
+        "id": 154636388,
+        "node_id": "U_kgDOCTeQZA",
+        "avatar_url": "https://avatars.githubusercontent.com/u/154636388?v=4",
+        "gravatar_id": "",
+        "url": "https://api.github.com/users/CrispStrobe",
+        "html_url": "https://github.com/CrispStrobe",
+        "followers_url": "https://api.github.com/users/CrispStrobe/followers",
+        "following_url": "https://api.github.com/users/CrispStrobe/following{/other_user}",
+        "gists_url": "https://api.github.com/users/CrispStrobe/gists{/gist_id}",
+        "starred_url": "https://api.github.com/users/CrispStrobe/starred{/owner}{/repo}",
+        "subscriptions_url": "https://api.github.com/users/CrispStrobe/subscriptions",
+        "organizations_url": "https://api.github.com/users/CrispStrobe/orgs",
+        "repos_url": "https://api.github.com/users/CrispStrobe/repos",
+        "events_url": "https://api.github.com/users/CrispStrobe/events{/privacy}",
+        "received_events_url": "https://api.github.com/users/CrispStrobe/received_events",
+        "type": "User",
+        "user_view_type": "public",
+        "site_admin": false
+      },
+      "committer": {
+        "login": "web-flow",
+        "id": 19864447,
+        "node_id": "MDQ6VXNlcjE5ODY0NDQ3",
+        "avatar_url": "https://avatars.githubusercontent.com/u/19864447?v=4",
+        "gravatar_id": "",
+        "url": "https://api.github.com/users/web-flow",
+        "html_url": "https://github.com/web-flow",
+        "followers_url": "https://api.github.com/users/web-flow/followers",
+        "following_url": "https://api.github.com/users/web-flow/following{/other_user}",
+        "gists_url": "https://api.github.com/users/web-flow/gists{/gist_id}",
+        "starred_url": "https://api.github.com/users/web-flow/starred{/owner}{/repo}",
+        "subscriptions_url": "https://api.github.com/users/web-flow/subscriptions",
+        "organizations_url": "https://api.github.com/users/web-flow/orgs",
+        "repos_url": "https://api.github.com/users/web-flow/repos",
+        "events_url": "https://api.github.com/users/web-flow/events{/privacy}",
+        "received_events_url": "https://api.github.com/users/web-flow/received_events",
+        "type": "User",
+        "user_view_type": "public",
+        "site_admin": false
+      },
+      "parents": [
+        {
+          "sha": "d7fc748b7f2233b71bf9dded66bce615da789813",
+          "url": "https://api.github.com/repos/CrispStrobe/ack/commits/d7fc748b7f2233b71bf9dded66bce615da789813",
+          "html_url": "https://github.com/CrispStrobe/ack/commit/d7fc748b7f2233b71bf9dded66bce615da789813"
+        },
+        {
+          "sha": "2c48ceb8e556025ba2ebe38a0ab510c61a7061a6",
+          "url": "https://api.github.com/repos/CrispStrobe/ack/commits/2c48ceb8e556025ba2ebe38a0ab510c61a7061a6",
+          "html_url": "https://github.com/CrispStrobe/ack/commit/2c48ceb8e556025ba2ebe38a0ab510c61a7061a6"
+        }
+      ]
+    },
+    "_links": {
+      "self": "https://api.github.com/repos/CrispStrobe/ack/branches/default",
+      "html": "https://github.com/CrispStrobe/ack/tree/default"
+    },
+    "protected": false,
+    "protection": {
+      "enabled": false,
+      "required_status_checks": {
+        "enforcement_level": "off",
+        "contexts": [],
+        "checks": []
+      }
+    },
+    "protection_url": "https://api.github.com/repos/CrispStrobe/ack/branches/default/protection"
+  },
+  "rulesets": [],
+  "scope": "Read-only branch and repository-ruleset observations before guarded delivery. The isolated Intel replay is separate from the canceled arm64 attempts, which retain their recorded conclusions. No rule or protection setting is changed."
+}
