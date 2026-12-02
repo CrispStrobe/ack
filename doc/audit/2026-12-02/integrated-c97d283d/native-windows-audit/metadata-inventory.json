@@ -1,0 +1,76 @@
+{
+  "status": "passed",
+  "bundle": "metadata.tar.gz",
+  "bytes": 9313,
+  "sha256": "4f75952a3ad084ec593e7e758f005606f35340412505428f56a837d26d8aa9d8",
+  "files": [
+    {
+      "path": "capture.json",
+      "bytes": 4795,
+      "sha256": "830f4acb973d9308f58f1409c06e3b58440884f9bee7e069b9a02cf79d99345f"
+    },
+    {
+      "path": "compiler-commit.json",
+      "bytes": 2764,
+      "sha256": "eca5cbc8e2c88dceb18fdaa22f0349c6bc79644feb04ea3cbdea37f78729cc66"
+    },
+    {
+      "path": "cross-host-artifacts.json",
+      "bytes": 3062,
+      "sha256": "353466db88191a1578fd7c2aee2dc28dfdc5e7f94be1602a74564a06e6a7b964"
+    },
+    {
+      "path": "cross-host-jobs.json",
+      "bytes": 4578,
+      "sha256": "b39264dcea6c1e1545c1bb80c3cd55b910d2fa026e54d70b9c226aee55ed3daf"
+    },
+    {
+      "path": "cross-host-macos-annotations.json",
+      "bytes": 2,
+      "sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+    },
+    {
+      "path": "cross-host-run.json",
+      "bytes": 12387,
+      "sha256": "8635bf055a8e0b9e356269a9c6085684f788dcd774518fdd1703506fcb81061d"
+    },
+    {
+      "path": "head-commit.json",
+      "bytes": 1182,
+      "sha256": "8687cef8b2982ad942be89340cb26944e75f4ba98d7e1652003d99254ef6db16"
+    },
+    {
+      "path": "main-release-artifacts.json",
+      "bytes": 32,
+      "sha256": "244563f989470892c537c9a4622920af0d228ee4528f7d00c64a06d6cd95856c"
+    },
+    {
+      "path": "main-release-jobs.json",
+      "bytes": 4287,
+      "sha256": "08e8d38691c1021430cb886e71417e8c27884ad9a070337a76ef0570f320e79b"
+    },
+    {
+      "path": "main-release-run.json",
+      "bytes": 11995,
+      "sha256": "476ae01259ea7d0893062b4b130928d2b0f4bab0a669f4260ef390e9686cdc0c"
+    },
+    {
+      "path": "main-release-windows-annotations.json",
+      "bytes": 2,
+      "sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+    },
+    {
+      "path": "pull-request.json",
+      "bytes": 17122,
+      "sha256": "11b7836018e572e145bba0dce6c94ae691813993bf6d8d32b064c77fec7977a7"
+    },
+    {
+      "path": "synthetic-commit.json",
+      "bytes": 2642,
+      "sha256": "68cdb71c02aa7f363b9266ddfb3428c1a1473584802ad1c9387bb53919b7bad2"
+    }
+  ],
+  "fileCount": 13,
+  "expandedBytes": 64850,
+  "inventorySha256": "566c74d1f02b546f2a0695b95daf6fa6b95a4b9dc189d1b9c75888a729309eaf"
+}

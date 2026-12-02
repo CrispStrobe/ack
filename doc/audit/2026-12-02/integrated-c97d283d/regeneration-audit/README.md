@@ -6,19 +6,39 @@ the tested compiler, rebuild helper or packager. The original verifier and its
 historical source/artifact identities remain unchanged on the earlier evidence
 branch.
 
-## Reviewed scope and status
+## Qualified artifact and preserved replay
 
-The expected source profile remains **2,460 members** (1,862 C, 526 readable EM,
+Both the actual current-source artifact audit and the complete selected-input
+replay passed. Source: `c97d283d8df9c5500991f0750dde1b30de3207ed`.
+The [WASM workflow](https://github.com/CrispStrobe/ack/actions/runs/46841265523),
+job `143322308871`, completed successfully; these local checks replay its retained
+evidence and are not another compiler rebuild.
+
+- Artifact: `15588256229`, **187,985,429 bytes**.
+- Artifact SHA-256: `a18fb7cb55fa76737bfc6402349f7eaba8fad40945f360ab09f5ed4b600fc046`.
+- Main audit: `report.json`; independent compact replay: `compact-replay/report.json`.
+- Selected-input bundle: **7,594,128 bytes**, SHA-256
+  `48b0ae95a671a45360f119a47a86f0bb4690a0f5007fb3a8315a5047aa8c3b43`.
+- Every one of its **16 consumed entries** is preserved and checked on readback:
+  **81,576,583 expanded bytes**, represented by **14 distinct blobs** containing
+  **53,858,232 distinct input bytes** before compression.
+
+The independently verified source profile is **2,460 members** (1,862 C, 526 readable EM,
 72 Modula-2), **34 EM archives**, **2,528 output recipes**, 646 staged inventory
 records and 3,466 protected-input records. It covers EM22, EM24, EM44 and EMVM.
 The script keeps the earlier complete byte, archive-member, recipe, invalidation,
 native-inventory and tracked-input checks; it does not reduce expectations to
 whatever a receipt reports.
 
-This directory initially contains the adapted verifier, not a current CI pass.
-A `report.json` with `status: passed` is produced only after the supplied actual
-artifact satisfies the checks. The intended initial integration is source
-`c97d283d8df9c5500991f0750dde1b30de3207ed`, WASM run `46841265523`.
+All **2,460 member comparisons** and **34 complete normalized archive
+comparisons** pass. All **2,528 recipes** were scheduled and executed in the
+original CI run. The audit rehashes **595 tracked protected Git inputs** and
+binds **88 protected staged records** to the native inventory. It checks the
+2,494-file original snapshot, 2,528-file post-regeneration snapshot and all
+34 rebuilt archives. The compact replay repeats these same retained-evidence
+checks without opening the outer Actions ZIP; its counts are not additional
+compiler executions.
+
 The source and metadata parameters allow a subsequently reviewed revision to
 use the same scope without relabeling historical evidence.
 
@@ -68,7 +88,7 @@ compression. Its output is deterministic for the same selected input bytes and
 source/artifact metadata. This stores the selected inputs, not the complete outer
 Actions artifact. For reference, the preceding audit consumed 16 entries totaling
 81,176,796 uncompressed bytes, including duplicate filesystem/manifest copies;
-current bundle size is reported after the actual current artifact is audited.
+the current bundle size and exact source-bound result are recorded above.
 
 Replay the saved bundle with its externally recorded hash:
 

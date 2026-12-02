@@ -1,0 +1,258 @@
+{
+  "status": "passed",
+  "scope": "Installer package integrity and source identity; no Windows binaries executed or installed",
+  "metadataCapture": {
+    "scope": "Public read-only API observations; no jobs retried, dispatched or modified",
+    "records": [
+      {
+        "file": "compiler-commit.json",
+        "url": "https://api.github.com/repos/CrispStrobe/ack/git/commits/c97d283d8df9c5500991f0750dde1b30de3207ed",
+        "status": 200,
+        "observedAt": "2026-12-02T09:20:50.770143+00:00",
+        "serverDate": "Wed, 02 Dec 2026 09:20:50 GMT",
+        "bytes": 2764,
+        "sha256": "eca5cbc8e2c88dceb18fdaa22f0349c6bc79644feb04ea3cbdea37f78729cc66"
+      },
+      {
+        "file": "cross-host-artifacts.json",
+        "url": "https://api.github.com/repos/CrispStrobe/ack/actions/runs/46843274823/artifacts?per_page=100",
+        "status": 200,
+        "observedAt": "2026-12-02T09:20:50.893744+00:00",
+        "serverDate": "Wed, 02 Dec 2026 09:20:50 GMT",
+        "bytes": 3062,
+        "sha256": "353466db88191a1578fd7c2aee2dc28dfdc5e7f94be1602a74564a06e6a7b964"
+      },
+      {
+        "file": "cross-host-jobs.json",
+        "url": "https://api.github.com/repos/CrispStrobe/ack/actions/runs/46843274823/jobs?per_page=100",
+        "status": 200,
+        "observedAt": "2026-12-02T09:20:50.879675+00:00",
+        "serverDate": "Wed, 02 Dec 2026 09:20:50 GMT",
+        "bytes": 4578,
+        "sha256": "b39264dcea6c1e1545c1bb80c3cd55b910d2fa026e54d70b9c226aee55ed3daf"
+      },
+      {
+        "file": "cross-host-macos-annotations.json",
+        "url": "https://api.github.com/repos/CrispStrobe/ack/check-runs/143329040824/annotations?per_page=100",
+        "status": 200,
+        "observedAt": "2026-12-02T09:20:50.723878+00:00",
+        "serverDate": "Wed, 02 Dec 2026 09:20:50 GMT",
+        "bytes": 2,
+        "sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+      },
+      {
+        "file": "cross-host-run.json",
+        "url": "https://api.github.com/repos/CrispStrobe/ack/actions/runs/46843274823",
+        "status": 200,
+        "observedAt": "2026-12-02T09:20:50.850786+00:00",
+        "serverDate": "Wed, 02 Dec 2026 09:20:50 GMT",
+        "bytes": 12387,
+        "sha256": "8635bf055a8e0b9e356269a9c6085684f788dcd774518fdd1703506fcb81061d"
+      },
+      {
+        "file": "head-commit.json",
+        "url": "https://api.github.com/repos/CrispStrobe/ack/git/commits/55ef2c5f753db1713ffcad83e774e95ad441ab99",
+        "status": 200,
+        "observedAt": "2026-12-02T09:20:50.726733+00:00",
+        "serverDate": "Wed, 02 Dec 2026 09:20:50 GMT",
+        "bytes": 1182,
+        "sha256": "8687cef8b2982ad942be89340cb26944e75f4ba98d7e1652003d99254ef6db16"
+      },
+      {
+        "file": "main-release-artifacts.json",
+        "url": "https://api.github.com/repos/CrispStrobe/ack/actions/runs/46841265535/artifacts?per_page=100",
+        "status": 200,
+        "observedAt": "2026-12-02T09:20:54.589000+00:00",
+        "serverDate": "Wed, 02 Dec 2026 09:20:54 GMT",
+        "bytes": 32,
+        "sha256": "244563f989470892c537c9a4622920af0d228ee4528f7d00c64a06d6cd95856c"
+      },
+      {
+        "file": "main-release-jobs.json",
+        "url": "https://api.github.com/repos/CrispStrobe/ack/actions/runs/46841265535/jobs?per_page=100",
+        "status": 200,
+        "observedAt": "2026-12-02T09:20:54.726076+00:00",
+        "serverDate": "Wed, 02 Dec 2026 09:20:54 GMT",
+        "bytes": 4287,
+        "sha256": "08e8d38691c1021430cb886e71417e8c27884ad9a070337a76ef0570f320e79b"
+      },
+      {
+        "file": "main-release-run.json",
+        "url": "https://api.github.com/repos/CrispStrobe/ack/actions/runs/46841265535",
+        "status": 200,
+        "observedAt": "2026-12-02T09:20:54.537069+00:00",
+        "serverDate": "Wed, 02 Dec 2026 09:20:54 GMT",
+        "bytes": 11995,
+        "sha256": "476ae01259ea7d0893062b4b130928d2b0f4bab0a669f4260ef390e9686cdc0c"
+      },
+      {
+        "file": "main-release-windows-annotations.json",
+        "url": "https://api.github.com/repos/CrispStrobe/ack/check-runs/143342280129/annotations?per_page=100",
+        "status": 200,
+        "observedAt": "2026-12-02T09:20:54.418863+00:00",
+        "serverDate": "Wed, 02 Dec 2026 09:20:54 GMT",
+        "bytes": 2,
+        "sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+      },
+      {
+        "file": "pull-request.json",
+        "url": "https://api.github.com/repos/CrispStrobe/ack/pulls/113",
+        "status": 200,
+        "observedAt": "2026-12-02T09:20:54.713978+00:00",
+        "serverDate": "Wed, 02 Dec 2026 09:20:54 GMT",
+        "bytes": 17122,
+        "sha256": "11b7836018e572e145bba0dce6c94ae691813993bf6d8d32b064c77fec7977a7"
+      },
+      {
+        "file": "synthetic-commit.json",
+        "url": "https://api.github.com/repos/CrispStrobe/ack/git/commits/403974c55c23b173d8b841c66f9feb2c19b7f76c",
+        "status": 200,
+        "observedAt": "2026-12-02T09:20:54.548666+00:00",
+        "serverDate": "Wed, 02 Dec 2026 09:20:54 GMT",
+        "bytes": 2642,
+        "sha256": "68cdb71c02aa7f363b9266ddfb3428c1a1473584802ad1c9387bb53919b7bad2"
+      }
+    ]
+  },
+  "artifact": {
+    "id": 15587936345,
+    "bytes": 3297332,
+    "sha256": "47e9f0d12bd00b33397c4a7533af19602a812ff9783378b1128e739aad4aa0b0"
+  },
+  "installer": {
+    "filename": "ack-403974c55c23b173d8b841c66f9feb2c19b7f76c-windows-x86_64-setup.exe",
+    "bytes": 3367453,
+    "sha256": "c50206295025de84882b3e1fd0d7e0d4c7562a624838b35fcc8c1b9c93c6e7ad"
+  },
+  "archiveFiles": [
+    {
+      "path": "ack-403974c55c23b173d8b841c66f9feb2c19b7f76c-windows-x86_64-setup.exe",
+      "bytes": 3367453,
+      "sha256": "c50206295025de84882b3e1fd0d7e0d4c7562a624838b35fcc8c1b9c93c6e7ad"
+    },
+    {
+      "path": "ack-403974c55c23b173d8b841c66f9feb2c19b7f76c-windows-x86_64.manifest.json",
+      "bytes": 777,
+      "sha256": "25a9a0d3c217e0177a95f89300fb33fcb375b73fe2652dc217b810cdb8174e88"
+    },
+    {
+      "path": "ack-403974c55c23b173d8b841c66f9feb2c19b7f76c-windows-x86_64.sha256",
+      "bytes": 278,
+      "sha256": "0301fe06c5eb7e7ed608a8bd10109ebb1ba554ec89d67390cb4a1fda41802eba"
+    }
+  ],
+  "source": {
+    "checkout": "403974c55c23b173d8b841c66f9feb2c19b7f76c",
+    "tree": "7cdb41576d8e5f09378a41414cf19604cb3de59e",
+    "prHead": "55ef2c5f753db1713ffcad83e774e95ad441ab99",
+    "compilerRevision": "c97d283d8df9c5500991f0750dde1b30de3207ed",
+    "compilerTree": "f377559e9c9a8f1acad1cd4c984fc6a2bb50f68f",
+    "trackedLeaves": 9136,
+    "changedDocumentation": [
+      "PLAN.md",
+      "README.md",
+      "doc/README.md",
+      "doc/WASM-DELIVERY-2026-12-02.md"
+    ],
+    "unchangedLeaves": 9132,
+    "syntheticTreeEqualsPrHead": true
+  },
+  "crossHostJobs": [
+    {
+      "id": 143329040824,
+      "name": "build-macos",
+      "head_sha": "55ef2c5f753db1713ffcad83e774e95ad441ab99",
+      "status": "queued",
+      "conclusion": null,
+      "started_at": "2026-12-02T08:39:15Z",
+      "completed_at": null,
+      "runner_id": 0,
+      "runner_name": "",
+      "html_url": "https://github.com/CrispStrobe/ack/actions/runs/46843274823/job/143329040824",
+      "steps": 0,
+      "successfulSteps": 0
+    },
+    {
+      "id": 143329041395,
+      "name": "build-windows",
+      "head_sha": "55ef2c5f753db1713ffcad83e774e95ad441ab99",
+      "status": "completed",
+      "conclusion": "success",
+      "started_at": "2026-12-02T08:49:11Z",
+      "completed_at": "2026-12-02T09:12:52Z",
+      "runner_id": 1000536972,
+      "runner_name": "GitHub Actions 1000536972",
+      "html_url": "https://github.com/CrispStrobe/ack/actions/runs/46843274823/job/143329041395",
+      "steps": 11,
+      "successfulSteps": 11
+    },
+    {
+      "id": 143329043565,
+      "name": "build-linux",
+      "head_sha": "55ef2c5f753db1713ffcad83e774e95ad441ab99",
+      "status": "completed",
+      "conclusion": "skipped",
+      "started_at": "2026-12-02T08:39:15Z",
+      "completed_at": "2026-12-02T08:39:15Z",
+      "runner_id": null,
+      "runner_name": null,
+      "html_url": "https://github.com/CrispStrobe/ack/actions/runs/46843274823/job/143329043565",
+      "steps": 0,
+      "successfulSteps": 0
+    }
+  ],
+  "mainReleaseJobs": [
+    {
+      "id": 143335369138,
+      "name": "source",
+      "head_sha": "c97d283d8df9c5500991f0750dde1b30de3207ed",
+      "status": "completed",
+      "conclusion": "success",
+      "started_at": "2026-12-02T09:03:14Z",
+      "completed_at": "2026-12-02T09:03:23Z",
+      "runner_id": 1000537032,
+      "runner_name": "GitHub Actions 1000537032",
+      "html_url": "https://github.com/CrispStrobe/ack/actions/runs/46841265535/job/143335369138",
+      "steps": 5,
+      "successfulSteps": 5
+    },
+    {
+      "id": 143342280129,
+      "name": "build-windows",
+      "head_sha": "c97d283d8df9c5500991f0750dde1b30de3207ed",
+      "status": "in_progress",
+      "conclusion": null,
+      "started_at": "2026-12-02T09:20:44Z",
+      "completed_at": null,
+      "runner_id": 1000537119,
+      "runner_name": "GitHub Actions 1000537119",
+      "html_url": "https://github.com/CrispStrobe/ack/actions/runs/46841265535/job/143342280129",
+      "steps": 5,
+      "successfulSteps": 1
+    },
+    {
+      "id": 143342282365,
+      "name": "build-linux",
+      "head_sha": "c97d283d8df9c5500991f0750dde1b30de3207ed",
+      "status": "completed",
+      "conclusion": "skipped",
+      "started_at": "2026-12-02T09:03:25Z",
+      "completed_at": "2026-12-02T09:03:25Z",
+      "runner_id": null,
+      "runner_name": null,
+      "html_url": "https://github.com/CrispStrobe/ack/actions/runs/46841265535/job/143342282365",
+      "steps": 0,
+      "successfulSteps": 0
+    }
+  ],
+  "macosAnnotations": [],
+  "mainReleaseWindowsAnnotations": [],
+  "limits": [
+    "The artifact contains an installer, manifest and checksums, not an extracted installed-file tree.",
+    "No installer payload/installed-file hashes, Windows installation or relocation run was performed.",
+    "Compiler-source identity follows the exact Git tree comparison; binaries were not independently rebuilt.",
+    "API conclusions and step statuses are retained observations, not a local replay of Windows test execution.",
+    "Queued jobs and deliberately skipped duplicate jobs are not counted as passes.",
+    "The separate main release Windows job retains its own source and status."
+  ]
+}

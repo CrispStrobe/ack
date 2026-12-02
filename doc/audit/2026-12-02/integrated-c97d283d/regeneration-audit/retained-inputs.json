@@ -1,0 +1,98 @@
+{
+  "artifact": {
+    "bytes": 187985429,
+    "sha256": "a18fb7cb55fa76737bfc6402349f7eaba8fad40945f360ab09f5ed4b600fc046"
+  },
+  "artifactId": 15588256229,
+  "entryCount": 16,
+  "expandedBytes": 81576583,
+  "files": [
+    {
+      "bytes": 27510327,
+      "path": "wasm/em-library-reproducibility/rebuild/baseline/filesystem.json",
+      "sha256": "f9d5814005195f7bf5931d613b60b44ca3031ade4039d6ddafbe15f421b2ae51"
+    },
+    {
+      "bytes": 208024,
+      "path": "wasm/em-library-reproducibility/rebuild/baseline/manifest.json",
+      "sha256": "465fc8e93d8dd82f7757401db1ff52ec722be23168e92b77a2c89dadfa4e49a0"
+    },
+    {
+      "bytes": 1098154,
+      "path": "wasm/em-library-reproducibility/rebuild/baseline/native-members-and-archives.tar.gz",
+      "sha256": "2893f15b8722a5276b6eaff8713eedd26f4ac9981c652730b32de6f9bafc25a4"
+    },
+    {
+      "bytes": 131515,
+      "path": "wasm/em-library-reproducibility/rebuild/native-after.json",
+      "sha256": "722df1043f07fe3482325e43d63439630a2ad828f3364f2f411c6c7db9c22795"
+    },
+    {
+      "bytes": 131515,
+      "path": "wasm/em-library-reproducibility/rebuild/native-before.json",
+      "sha256": "05aeaf68028a614b7757545fc056a423acb52035bbf5069125e22b0dfc7bb1f9"
+    },
+    {
+      "bytes": 487342,
+      "path": "wasm/em-library-reproducibility/rebuild/outputs-after-attempt.json",
+      "sha256": "b015f3a6d9779fadfaa3f586238a8b8d76052a75d2b95c310bcb619e2981f1ba"
+    },
+    {
+      "bytes": 1512432,
+      "path": "wasm/em-library-reproducibility/rebuild/outputs-after-attempt.tar.gz",
+      "sha256": "b54fd96444a3467ab4cf42049739b16f223113408335f2742a885ccd0176016c"
+    },
+    {
+      "bytes": 4192020,
+      "path": "wasm/em-library-reproducibility/rebuild/plan.json",
+      "sha256": "d04a908fe6f85d64c480aa2378def680a47b6fc55309c6ee8a0ae083161db814"
+    },
+    {
+      "bytes": 22,
+      "path": "wasm/em-library-reproducibility/rebuild/preflight.log",
+      "sha256": "8c35b1682f73592d30612d7b0fabdb384fcfff35cb5a076cb48b85b1368aa794"
+    },
+    {
+      "bytes": 347985,
+      "path": "wasm/em-library-reproducibility/rebuild/rebuild-preview.log",
+      "sha256": "f7fda3a0c110e893b1f51b452e24269096f49f2f12ea54febe055e8c35022a28"
+    },
+    {
+      "bytes": 1251767,
+      "path": "wasm/em-library-reproducibility/rebuild/rebuild.log",
+      "sha256": "169c3eb955055cc600d7c15fbf74b67f2770109629f2c4d3c0cae7adf609b851"
+    },
+    {
+      "bytes": 14471724,
+      "path": "wasm/em-library-reproducibility/rebuild/rebuild.ninja",
+      "sha256": "c4aef6a6bb33ff575589e8f01ee01691de6b22c3835e4f74ee035188a49a07be"
+    },
+    {
+      "bytes": 505026,
+      "path": "wasm/em-library-reproducibility/rebuild/rebuilt-archives.tar.gz",
+      "sha256": "a54ff865203a62c26a9a32fc8084ea863fe4e24f74f3f5161b44dab1adeadcdd"
+    },
+    {
+      "bytes": 2010379,
+      "path": "wasm/em-library-reproducibility/rebuild/summary.json",
+      "sha256": "6c4a2bda695e70297adfc3fe9c50d328a4cb98eec5360369ad30d5785964f2b3"
+    },
+    {
+      "bytes": 27510327,
+      "path": "wasm/package/filesystem.json",
+      "sha256": "f9d5814005195f7bf5931d613b60b44ca3031ade4039d6ddafbe15f421b2ae51"
+    },
+    {
+      "bytes": 208024,
+      "path": "wasm/package/manifest.json",
+      "sha256": "465fc8e93d8dd82f7757401db1ff52ec722be23168e92b77a2c89dadfa4e49a0"
+    }
+  ],
+  "inventorySha256": "5bc5f53b2986354788a4f58880dd1079b049202c13beb99f3af15de54b4ff67a",
+  "jobId": 143322308871,
+  "runId": 46841265523,
+  "schemaVersion": 1,
+  "sourceRevision": "c97d283d8df9c5500991f0750dde1b30de3207ed",
+  "uniqueBlobs": 14,
+  "uniqueInputBytes": 53858232
+}

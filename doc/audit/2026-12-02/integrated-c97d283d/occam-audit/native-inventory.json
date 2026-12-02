@@ -1,0 +1,4528 @@
+{
+  "fileCount": 646,
+  "files": [
+    {
+      "bytes": 90208,
+      "mode": 493,
+      "path": "bin/aal",
+      "sha256": "cca10d5a9d9581114322be9b11d2a3341711bc1b025b2a197a8e56bae4dc8a9a",
+      "type": "file"
+    },
+    {
+      "bytes": 123320,
+      "mode": 493,
+      "path": "bin/ack",
+      "sha256": "0575d4211cd04d430fbcd8bb757109ff09f8b06e909f3275d4dc5a8ea16b4d2e",
+      "type": "file"
+    },
+    {
+      "bytes": 43424,
+      "mode": 493,
+      "path": "bin/aelflod",
+      "sha256": "a0f8a00d478d1d5ac04b0a98ff42145b05f33c410f8a3385d26a84bf2847a2fc",
+      "type": "file"
+    },
+    {
+      "bytes": 47664,
+      "mode": 493,
+      "path": "bin/anm",
+      "sha256": "6162851b2269026687f45a947cd38e53e12c2d8883731648613a25893f446f1a",
+      "type": "file"
+    },
+    {
+      "bytes": 38800,
+      "mode": 493,
+      "path": "bin/ashow",
+      "sha256": "ca3aab0e9979e95f97dda1c763cdde77e6b153980d466fda78d098b429128124",
+      "type": "file"
+    },
+    {
+      "bytes": 30856,
+      "mode": 493,
+      "path": "bin/asize",
+      "sha256": "e57c6dcffc182dfa86a42e23cffcb40fc598c8726509c44bcb87531f2e464213",
+      "type": "file"
+    },
+    {
+      "bytes": 33688,
+      "mode": 493,
+      "path": "bin/aslod",
+      "sha256": "2c0280c664d50ff471d0c09f08ae78bdc82cd58cdba592618acc969ca1163bfc",
+      "type": "file"
+    },
+    {
+      "bytes": 57088,
+      "mode": 493,
+      "path": "bin/astrip",
+      "sha256": "fae93550efb5da705d2576c835aec573aa80be502d026c9f7f824b396531d688",
+      "type": "file"
+    },
+    {
+      "bytes": 183288,
+      "mode": 493,
+      "path": "lib/ack/cpm/as",
+      "sha256": "dd898eba681ff33f3d0219207ffcc4e68d3c4984061b968b3c2d6d9f0ead2636",
+      "type": "file"
+    },
+    {
+      "bytes": 235224,
+      "mode": 493,
+      "path": "lib/ack/cpm/ncg",
+      "sha256": "4214d6077c0e5f4f7d004d3ffca692ef516f4411190fe34292cfff290206b1ad",
+      "type": "file"
+    },
+    {
+      "bytes": 96856,
+      "mode": 493,
+      "path": "lib/ack/cpm/top",
+      "sha256": "399144fba48088497deb638d259a20311a70e13e59ac6e4d8fe6a5639e39d235",
+      "type": "file"
+    },
+    {
+      "bytes": 168424,
+      "mode": 493,
+      "path": "lib/ack/cpp.ansi",
+      "sha256": "24e81550fc1c8c7d3a367cab48ab1c1ffd0278c628942fcc110de400ce8c62ac",
+      "type": "file"
+    },
+    {
+      "bytes": 49816,
+      "mode": 493,
+      "path": "lib/ack/cvmach",
+      "sha256": "8750d1004acf007bd58b75b4b405079dbc86abcb2998bf7ee0ed7c04c1c21edd",
+      "type": "file"
+    },
+    {
+      "bytes": 135384,
+      "mode": 493,
+      "path": "lib/ack/ego/bo",
+      "sha256": "be8cd72c504436e97d72662fe94e3035adf7217d2b747847e296de2801283dc1",
+      "type": "file"
+    },
+    {
+      "bytes": 117000,
+      "mode": 493,
+      "path": "lib/ack/ego/ca",
+      "sha256": "09fdc30b6156ba9b162a0b23936667091f53c2beda18035fc129558887d25c3e",
+      "type": "file"
+    },
+    {
+      "bytes": 143792,
+      "mode": 493,
+      "path": "lib/ack/ego/cf",
+      "sha256": "87345d0233962e41f43424210dc7ab6b29289dca3c5aac0d929f5b41b6233435",
+      "type": "file"
+    },
+    {
+      "bytes": 143400,
+      "mode": 493,
+      "path": "lib/ack/ego/cj",
+      "sha256": "d0a44f1b0c16bb5f2441fa08a66e6c8742f1581b8f6ed74db25c1e4679dd739e",
+      "type": "file"
+    },
+    {
+      "bytes": 226488,
+      "mode": 493,
+      "path": "lib/ack/ego/cs",
+      "sha256": "9c1e51b17a31226658a055f34278436ffa9fe9f143e6fa3f8d9a1ac6f5d12a8b",
+      "type": "file"
+    },
+    {
+      "bytes": 143272,
+      "mode": 493,
+      "path": "lib/ack/ego/ic",
+      "sha256": "7e745dfbd0f6322de681c20ce4f3bce59515759bd08b613b7ec976d1cdde3f04",
+      "type": "file"
+    },
+    {
+      "bytes": 257728,
+      "mode": 493,
+      "path": "lib/ack/ego/il",
+      "sha256": "a22248fc94898f416a0c833efdb9a6ed845b9305b011565aacb8170196ce2475",
+      "type": "file"
+    },
+    {
+      "bytes": 154728,
+      "mode": 493,
+      "path": "lib/ack/ego/lv",
+      "sha256": "23b4f0ed47aadda9ba76c91e2fbb0aefc867629a29c4f919c1ee354afd81b235",
+      "type": "file"
+    },
+    {
+      "bytes": 224216,
+      "mode": 493,
+      "path": "lib/ack/ego/ra",
+      "sha256": "21ec872a36b2f9ee88590953a71ed60110ea22226c6b7a33c6e047c272520184",
+      "type": "file"
+    },
+    {
+      "bytes": 140736,
+      "mode": 493,
+      "path": "lib/ack/ego/sp",
+      "sha256": "03a29cd6e89eb9c33adafe3eaa12fe54ba751a0666ad19a20c0ddb1f602435f9",
+      "type": "file"
+    },
+    {
+      "bytes": 185960,
+      "mode": 493,
+      "path": "lib/ack/ego/sr",
+      "sha256": "3cf8b7e291f4ae9bfbe7178b5828808fe89770cea9392bac7b8b688b79b9abe9",
+      "type": "file"
+    },
+    {
+      "bytes": 184312,
+      "mode": 493,
+      "path": "lib/ack/ego/ud",
+      "sha256": "59ceb4dec1014aefb30d0c59aa8392461a033377b3688a045a945eaec0b0e748",
+      "type": "file"
+    },
+    {
+      "bytes": 562512,
+      "mode": 493,
+      "path": "lib/ack/em_a68s24",
+      "sha256": "8b52c35ba641d1afa4de56d609585609067d37a81ce906c1a5acdfdb424dbdc8",
+      "type": "file"
+    },
+    {
+      "bytes": 55569,
+      "mode": 420,
+      "path": "lib/ack/em_a68s24.out",
+      "sha256": "83205dfdcbbb05176c06c6a664039e2c80de076427596975c1a4b90d8456f63c",
+      "type": "file"
+    },
+    {
+      "bytes": 562512,
+      "mode": 493,
+      "path": "lib/ack/em_a68s44",
+      "sha256": "6a8ce0fd9106d1075e00bf3e9cbee9892caa384ea4dd3098794f0107235c61a6",
+      "type": "file"
+    },
+    {
+      "bytes": 50628,
+      "mode": 420,
+      "path": "lib/ack/em_a68s44.out",
+      "sha256": "c8e0edef6d606dc0c969991763f7a40b75254eebd682c1aa50ce438cf99457d4",
+      "type": "file"
+    },
+    {
+      "bytes": 127400,
+      "mode": 420,
+      "path": "lib/ack/em_a68s_init24",
+      "sha256": "a95a44801216a6cff4ea636faaed3ae13a8ead142035b67e1518631c2e550512",
+      "type": "file"
+    },
+    {
+      "bytes": 78760,
+      "mode": 420,
+      "path": "lib/ack/em_a68s_init44",
+      "sha256": "1075ef402ff21c653e2ac01dfe30f8b0896fc3bac2e1d0e8ab8fefb8b4bb1bb9",
+      "type": "file"
+    },
+    {
+      "bytes": 162968,
+      "mode": 493,
+      "path": "lib/ack/em_ass",
+      "sha256": "b2c303ddfb5f37c8d1e0ffeade96d0c0350e9c750ce32080e7302c6c276c2686",
+      "type": "file"
+    },
+    {
+      "bytes": 230888,
+      "mode": 493,
+      "path": "lib/ack/em_bem",
+      "sha256": "92cf23c9bb953d6821e744cc952aa47ecf0f66c68825788e217d01fe9fe97327",
+      "type": "file"
+    },
+    {
+      "bytes": 544608,
+      "mode": 493,
+      "path": "lib/ack/em_cemcom.ansi",
+      "sha256": "0272199c86144234920946bed6e7dcd9df06e3ff5b5f67d9513f742702222bea",
+      "type": "file"
+    },
+    {
+      "bytes": 61856,
+      "mode": 493,
+      "path": "lib/ack/em_decode",
+      "sha256": "89128e1cf4e0aeaa709642614bdeeb1091b483db7b684131935539d1939fc3ef",
+      "type": "file"
+    },
+    {
+      "bytes": 47720,
+      "mode": 493,
+      "path": "lib/ack/em_ego",
+      "sha256": "5aa62467d87870eae896262b9955b02b886eb760e23ae30e080d91655e3353c5",
+      "type": "file"
+    },
+    {
+      "bytes": 67176,
+      "mode": 493,
+      "path": "lib/ack/em_encode",
+      "sha256": "4a8c6f7f20a11880d8150855bda95093cb123626499ffd867078405c7d7caa31",
+      "type": "file"
+    },
+    {
+      "bytes": 559184,
+      "mode": 493,
+      "path": "lib/ack/em_int",
+      "sha256": "7e0559e25851b46303a43de093705e2d5eb4e289d028975c00dbc1c37e51a1e0",
+      "type": "file"
+    },
+    {
+      "bytes": 151064,
+      "mode": 493,
+      "path": "lib/ack/em_led",
+      "sha256": "97b30feb2d907982e3670436f0ffebc12fa8d1070ef1b55d2aa817a7d46d2476",
+      "type": "file"
+    },
+    {
+      "bytes": 528016,
+      "mode": 493,
+      "path": "lib/ack/em_m2",
+      "sha256": "d4a9bd4d6bdcb72214f6870ff61d3382068723c12186fa10e4a1238c97661424",
+      "type": "file"
+    },
+    {
+      "bytes": 213616,
+      "mode": 493,
+      "path": "lib/ack/em_occam",
+      "sha256": "948645730fc7909476c56dfec2fe9ad52891ba901777d0e57eb13261e2f320f7",
+      "type": "file"
+    },
+    {
+      "bytes": 151768,
+      "mode": 493,
+      "path": "lib/ack/em_opt",
+      "sha256": "d0f869b3b7d8c3ee39d16badda20daf4a98e7dca25f86db58ea2e57515cbd2c5",
+      "type": "file"
+    },
+    {
+      "bytes": 151720,
+      "mode": 493,
+      "path": "lib/ack/em_opt2",
+      "sha256": "2bd97a36d735d65ea13f139ac83be0d5912256d37d783e157016b58906d59ed2",
+      "type": "file"
+    },
+    {
+      "bytes": 456952,
+      "mode": 493,
+      "path": "lib/ack/em_pc",
+      "sha256": "79939d7c51fec3c15a6db5d87de6d688d796ea17514577a7b249f97172310db4",
+      "type": "file"
+    },
+    {
+      "bytes": 871744,
+      "mode": 493,
+      "path": "lib/ack/f2c",
+      "sha256": "7036edd73d5d1b8024f69a1f4e7b1e619796676a0c6d425c38456263d1d8d402",
+      "type": "file"
+    },
+    {
+      "bytes": 233992,
+      "mode": 493,
+      "path": "lib/ack/linux386/as",
+      "sha256": "a3613c07022171a31365596dc639a5027f07c9a3c3d439dbc3ed24fb48d95ef3",
+      "type": "file"
+    },
+    {
+      "bytes": 268776,
+      "mode": 493,
+      "path": "lib/ack/linux386/ncg",
+      "sha256": "b86ee12ce4cdca48eed08e899185333984df5148666365e626b2e21fe934ab26",
+      "type": "file"
+    },
+    {
+      "bytes": 246200,
+      "mode": 493,
+      "path": "lib/ack/linux68k/as",
+      "sha256": "01ffeaf58831bd32f0337448d098c800ecb1954c6e78ceb0dbf8d88d9de645d3",
+      "type": "file"
+    },
+    {
+      "bytes": 283400,
+      "mode": 493,
+      "path": "lib/ack/linux68k/ncg",
+      "sha256": "bb7e6716763ce4f97b1356e0432db19396805b0c5dd46a9090b47a5a7de3deaf",
+      "type": "file"
+    },
+    {
+      "bytes": 253520,
+      "mode": 493,
+      "path": "lib/ack/linuxmips/as",
+      "sha256": "cd9ad4748b7a5245381d2862bdcd0050a0be4cb2511b5902e425b2f579449eee",
+      "type": "file"
+    },
+    {
+      "bytes": 705488,
+      "mode": 493,
+      "path": "lib/ack/linuxmips/mcg",
+      "sha256": "a7bf5660657895348673abd47f16feba8e5304b3604d949e10d97a602a9d1d25",
+      "type": "file"
+    },
+    {
+      "bytes": 66264,
+      "mode": 493,
+      "path": "lib/ack/linuxmips/top",
+      "sha256": "f1ab2772d79fb2ae2480feca442897326720504b15750f038c4b6d4f4002e1a7",
+      "type": "file"
+    },
+    {
+      "bytes": 243008,
+      "mode": 493,
+      "path": "lib/ack/linuxppc/as",
+      "sha256": "1c7cbcea86cb38f58fc7aa94fbb3a4c5ae770bde91ef821042d0cb6732e87d6c",
+      "type": "file"
+    },
+    {
+      "bytes": 295144,
+      "mode": 493,
+      "path": "lib/ack/linuxppc/ncg",
+      "sha256": "18aafd208112fe70c6ef5b12104ca7ddb18b3b47e79095616416c6ef62b9a7da",
+      "type": "file"
+    },
+    {
+      "bytes": 128992,
+      "mode": 493,
+      "path": "lib/ack/linuxppc/top",
+      "sha256": "865d89ddf81dfabcf8448d81fd3fb2aff72b7989a064375c7eca96546753fbda",
+      "type": "file"
+    },
+    {
+      "bytes": 199120,
+      "mode": 493,
+      "path": "lib/ack/mcs51/as",
+      "sha256": "240c999c91ba27408ccea084bc9ddfa71d25001cadd1e7e3c83bff6baad92cd4",
+      "type": "file"
+    },
+    {
+      "bytes": 286984,
+      "mode": 493,
+      "path": "lib/ack/mcs51/be",
+      "sha256": "f8150f1a29208bf40ac966ad8583d370e60975062789f08466e5d167abcc720e",
+      "type": "file"
+    },
+    {
+      "bytes": 232696,
+      "mode": 493,
+      "path": "lib/ack/minix68k/as",
+      "sha256": "29eac651da57fa8bef0881b0c1cfd68fc991cd14f83deed1ebebe9223da9d93f",
+      "type": "file"
+    },
+    {
+      "bytes": 44952,
+      "mode": 493,
+      "path": "lib/ack/minix68k/cv",
+      "sha256": "9bf5b06717dadc54df506c3ff9b3e2027f5e2bc391e2d6b819302495696f76c6",
+      "type": "file"
+    },
+    {
+      "bytes": 277336,
+      "mode": 493,
+      "path": "lib/ack/minix68k/ncg",
+      "sha256": "67ba96e43a12204a8861da96f40381088894c6a58bc485ef1b9a44458ca2ef0d",
+      "type": "file"
+    },
+    {
+      "bytes": 233992,
+      "mode": 493,
+      "path": "lib/ack/msdos386/as",
+      "sha256": "79f0fa2223048509b205209ef84e7bad600e73ab0882f22d4acddef46f03279e",
+      "type": "file"
+    },
+    {
+      "bytes": 268776,
+      "mode": 493,
+      "path": "lib/ack/msdos386/ncg",
+      "sha256": "499788db29dd83f823f0e867fcd6125a55d9f69f99ad696626efa369423286c7",
+      "type": "file"
+    },
+    {
+      "bytes": 213504,
+      "mode": 493,
+      "path": "lib/ack/msdos86/as",
+      "sha256": "62fb1a1156aeec056f1f76197fcf3fac9fd92738b07b3cc44bb71a9ef582b8b0",
+      "type": "file"
+    },
+    {
+      "bytes": 264640,
+      "mode": 493,
+      "path": "lib/ack/msdos86/ncg",
+      "sha256": "2678f0e717c2d4fa0310706400d6a3ea1ca0a907a876495bead6ec9db0ff2bfe",
+      "type": "file"
+    },
+    {
+      "bytes": 233984,
+      "mode": 493,
+      "path": "lib/ack/osx386/as",
+      "sha256": "62e1173a8fb5fa074a87f8b3efa59e9927cca1eac90bfbb9df1c150bbf6bef98",
+      "type": "file"
+    },
+    {
+      "bytes": 268776,
+      "mode": 493,
+      "path": "lib/ack/osx386/ncg",
+      "sha256": "af1a05b7a3b8905aeda64b09202714a0a63b78f0976764bfcb0fdd2e96221e7d",
+      "type": "file"
+    },
+    {
+      "bytes": 243000,
+      "mode": 493,
+      "path": "lib/ack/osxppc/as",
+      "sha256": "08d6ca8c44e4b30821b3dae475803a08704fed1e8356c3909d2df1f02cc3cc95",
+      "type": "file"
+    },
+    {
+      "bytes": 295136,
+      "mode": 493,
+      "path": "lib/ack/osxppc/ncg",
+      "sha256": "8b19eb8c4391f0061a649bc995bb1422c8079148139379b7dc03aeab23dfa4bd",
+      "type": "file"
+    },
+    {
+      "bytes": 128992,
+      "mode": 493,
+      "path": "lib/ack/osxppc/top",
+      "sha256": "2e27b56399f480eb017cca40a9ad33ed790e74c4ee70ecf2b58ef039990a6b9f",
+      "type": "file"
+    },
+    {
+      "bytes": 213488,
+      "mode": 493,
+      "path": "lib/ack/pc86/as",
+      "sha256": "bf1dc279e4566efc6718e0434466b7b4e976a369763b0297f0a15c836c0d8513",
+      "type": "file"
+    },
+    {
+      "bytes": 264632,
+      "mode": 493,
+      "path": "lib/ack/pc86/ncg",
+      "sha256": "e0d2ea6fa669cefe43b0bb10fa224d3c71de44c00fcd48f3f5aa4559ad7a4a65",
+      "type": "file"
+    },
+    {
+      "bytes": 200680,
+      "mode": 493,
+      "path": "lib/ack/pdpv7/as",
+      "sha256": "9030f6f9fefec960f4f8e8892ffbdea51a6da530695608dfc9611244cf879699",
+      "type": "file"
+    },
+    {
+      "bytes": 257344,
+      "mode": 493,
+      "path": "lib/ack/pdpv7/cg",
+      "sha256": "4eea41c3248a1d50037c4fc6aa4d5b10ee95c522a8129de012466d02ee7778e3",
+      "type": "file"
+    },
+    {
+      "bytes": 35224,
+      "mode": 493,
+      "path": "lib/ack/pdpv7/cv",
+      "sha256": "08c9212fb9ca4b773772635a4e03f8ef9b3d36b5e7c291f1c1a2b3a20f202d92",
+      "type": "file"
+    },
+    {
+      "bytes": 81392,
+      "mode": 493,
+      "path": "lib/ack/pdpv7/top",
+      "sha256": "6fa0140aa853b44e2afe235ffc2f55e052a360c125412477899121be14850b5c",
+      "type": "file"
+    },
+    {
+      "bytes": 206640,
+      "mode": 493,
+      "path": "lib/ack/rpi/as",
+      "sha256": "a0af013a4805b93b48d7d989fa7c6eb7328d19a313e9bbcf9c0c870207fdcc58",
+      "type": "file"
+    },
+    {
+      "bytes": 236912,
+      "mode": 493,
+      "path": "lib/ack/rpi/ncg",
+      "sha256": "a0d569d1ed42b9621a5c4f7c6f9a606a184513fcf909b52837fb4edbdfe7283c",
+      "type": "file"
+    },
+    {
+      "bytes": 199120,
+      "mode": 493,
+      "path": "lib/ack/stc12/as",
+      "sha256": "150fa7c73db47cebb51ce06d749c70abd2890bd0d481b40d3402127285008657",
+      "type": "file"
+    },
+    {
+      "bytes": 286984,
+      "mode": 493,
+      "path": "lib/ack/stc12/be",
+      "sha256": "f8150f1a29208bf40ac966ad8583d370e60975062789f08466e5d167abcc720e",
+      "type": "file"
+    },
+    {
+      "bytes": 199120,
+      "mode": 493,
+      "path": "lib/ack/stc15/as",
+      "sha256": "179421fb77d76cddd8ed897e6079862933224f8fa04847e856f00d6412e618b5",
+      "type": "file"
+    },
+    {
+      "bytes": 286984,
+      "mode": 493,
+      "path": "lib/ack/stc15/be",
+      "sha256": "f8150f1a29208bf40ac966ad8583d370e60975062789f08466e5d167abcc720e",
+      "type": "file"
+    },
+    {
+      "bytes": 199128,
+      "mode": 493,
+      "path": "lib/ack/stc15w/as",
+      "sha256": "741251a9e7993d1a7a3b1d5221090ed5d131c3b45ea7a6e5b1c6083228b1d0cb",
+      "type": "file"
+    },
+    {
+      "bytes": 286984,
+      "mode": 493,
+      "path": "lib/ack/stc15w/be",
+      "sha256": "f8150f1a29208bf40ac966ad8583d370e60975062789f08466e5d167abcc720e",
+      "type": "file"
+    },
+    {
+      "bytes": 199120,
+      "mode": 493,
+      "path": "lib/ack/stc89/as",
+      "sha256": "7aa036adcc19c2165445409b5d5e12c24ec6f5ab2089a16163e1f401567dfcd0",
+      "type": "file"
+    },
+    {
+      "bytes": 286984,
+      "mode": 493,
+      "path": "lib/ack/stc89/be",
+      "sha256": "f8150f1a29208bf40ac966ad8583d370e60975062789f08466e5d167abcc720e",
+      "type": "file"
+    },
+    {
+      "bytes": 183304,
+      "mode": 493,
+      "path": "lib/ack/z80bench/as",
+      "sha256": "68ef661e06eddb2ae54faf960249de8cfc4479c40ddacf290829f7b8ab8b20c6",
+      "type": "file"
+    },
+    {
+      "bytes": 235104,
+      "mode": 493,
+      "path": "lib/ack/z80bench/ncg",
+      "sha256": "8180a67d1eb96dc09672a964c74446c180c60a0922fd5bf51ec66255aea9a3bd",
+      "type": "file"
+    },
+    {
+      "bytes": 96856,
+      "mode": 493,
+      "path": "lib/ack/z80bench/top",
+      "sha256": "5d15622c33041d5192ca47b3c6b64838c9f1e84b71015333436f3b51ad9d2867",
+      "type": "file"
+    },
+    {
+      "bytes": 1515,
+      "mode": 420,
+      "path": "share/ack/cpm/boot.o",
+      "sha256": "d54cf40734234a0491f2c83d0d80c5b80d90b29dc525ed33de4cf22e7949d224",
+      "type": "file"
+    },
+    {
+      "bytes": 462,
+      "mode": 420,
+      "path": "share/ack/cpm/c-ansi.o",
+      "sha256": "3011d0f2ba2fec8382b5c838dca01265ecb09e3e3605ee0744be3f0a4f86d458",
+      "type": "file"
+    },
+    {
+      "bytes": 978,
+      "mode": 420,
+      "path": "share/ack/cpm/include/ack/file.h",
+      "sha256": "9ce27f9f261ef7fd0bd74842e16a878bbd35c6d6ce6d54231b22afff7509a68b",
+      "type": "file"
+    },
+    {
+      "bytes": 748,
+      "mode": 420,
+      "path": "share/ack/cpm/include/ack/plat.h",
+      "sha256": "cc569b88a1e2a1404d1f14c660f01ef36d988a79e8b82c669bf41524d6bf957d",
+      "type": "file"
+    },
+    {
+      "bytes": 5396,
+      "mode": 420,
+      "path": "share/ack/cpm/include/cpm.h",
+      "sha256": "92df8beb4de5683ea588533e2751e2d538a80261d606f64d6660f80ce5c202e0",
+      "type": "file"
+    },
+    {
+      "bytes": 137,
+      "mode": 420,
+      "path": "share/ack/cpm/include/sys/types.h",
+      "sha256": "8343235eefb2c030d6dba9846155898f81b9948d1da1f653e20233d62dbf2aff",
+      "type": "file"
+    },
+    {
+      "bytes": 42370,
+      "mode": 420,
+      "path": "share/ack/cpm/libbasic.a",
+      "sha256": "6bcae9b575211f78c6ea59681e41a3979217c0f5894dd155263cd0194bd83c91",
+      "type": "file"
+    },
+    {
+      "bytes": 247278,
+      "mode": 420,
+      "path": "share/ack/cpm/libc.a",
+      "sha256": "908df96a290c919a8feecf4c474916e4533c446e757f02e28d9e248a2182919a",
+      "type": "file"
+    },
+    {
+      "bytes": 205734,
+      "mode": 420,
+      "path": "share/ack/cpm/libem.a",
+      "sha256": "68927248be88acd378fd3d5e6eac698b52b2f886561d07b6ebecc2cf8ccbe5e9",
+      "type": "file"
+    },
+    {
+      "bytes": 1168,
+      "mode": 420,
+      "path": "share/ack/cpm/libend.a",
+      "sha256": "0f72b62e41c3663279a60b6030e8a6ea2388c070f250d1d4434daaf64d7489d8",
+      "type": "file"
+    },
+    {
+      "bytes": 261136,
+      "mode": 420,
+      "path": "share/ack/cpm/libfortran.a",
+      "sha256": "806a3483f2aed25220def8edc6770cbb36e47effbb62c2c4fe16922c141bfedb",
+      "type": "file"
+    },
+    {
+      "bytes": 211016,
+      "mode": 420,
+      "path": "share/ack/cpm/libmodula2.a",
+      "sha256": "7297fcf977f9f3851a749e8f33a37ef829ac6e0f5bf8743eca986d0064ae6822",
+      "type": "file"
+    },
+    {
+      "bytes": 19112,
+      "mode": 420,
+      "path": "share/ack/cpm/liboccam.a",
+      "sha256": "6c7c7f0fea02af9fd916c3dc3b109438d858b77c71a5238dc93fffcf9f8509ac",
+      "type": "file"
+    },
+    {
+      "bytes": 74820,
+      "mode": 420,
+      "path": "share/ack/cpm/libpascal.a",
+      "sha256": "f5b129515603e4cde903d4e01e8a75b4ed232005bdc6c26362e22a229077dff9",
+      "type": "file"
+    },
+    {
+      "bytes": 39306,
+      "mode": 420,
+      "path": "share/ack/cpm/libsys.a",
+      "sha256": "eeef32efe2079bdee61dea7876c6029921c0cd0f00f75f3c4314d8b89feb629b",
+      "type": "file"
+    },
+    {
+      "bytes": 846,
+      "mode": 420,
+      "path": "share/ack/cpm/modula2.o",
+      "sha256": "24202aead5bbcf2985f49ae4287c253613d0b5113bfdf8cd4980b8634521dedf",
+      "type": "file"
+    },
+    {
+      "bytes": 170,
+      "mode": 420,
+      "path": "share/ack/cpm/pascal.o",
+      "sha256": "54e132595bd58e9b4b29522cd63959244d2cce8f7db16d51e5d26414f21de175",
+      "type": "file"
+    },
+    {
+      "bytes": 2170,
+      "mode": 420,
+      "path": "share/ack/descr/cpm",
+      "sha256": "4387672fa6e6624e5298387ab6ce2b7263845f3b9951101857561b9d73328b23",
+      "type": "file"
+    },
+    {
+      "bytes": 1463,
+      "mode": 420,
+      "path": "share/ack/descr/em22",
+      "sha256": "1cd929f87ed9d22e01a0583523af1b14060e060d470ea7877c1afc8d3c51026a",
+      "type": "file"
+    },
+    {
+      "bytes": 1511,
+      "mode": 420,
+      "path": "share/ack/descr/em24",
+      "sha256": "17e51401caf19bd4bbabe686988f4d08991d3e4802adead6c956ffa217e9f597",
+      "type": "file"
+    },
+    {
+      "bytes": 1510,
+      "mode": 420,
+      "path": "share/ack/descr/em44",
+      "sha256": "4ba5c5615852959e7d10b65197cbce35c9bcfcaa9fa7aa166874cc79105f634a",
+      "type": "file"
+    },
+    {
+      "bytes": 1545,
+      "mode": 420,
+      "path": "share/ack/descr/emvm",
+      "sha256": "db8278e7056671ff02c96c1e848af2a929164eab53715cb0c3c4d03025568d33",
+      "type": "file"
+    },
+    {
+      "bytes": 5087,
+      "mode": 420,
+      "path": "share/ack/descr/fe",
+      "sha256": "057bd5adacd1ef1685e1f7187be5dedc4857e45377b6f6d08fad0a8cf19c17e8",
+      "type": "file"
+    },
+    {
+      "bytes": 2078,
+      "mode": 420,
+      "path": "share/ack/descr/linux386",
+      "sha256": "fbb7fa0019e44a20cc189deea8b7246bff9cce13a39593deb41d9a49fc0691f1",
+      "type": "file"
+    },
+    {
+      "bytes": 2186,
+      "mode": 420,
+      "path": "share/ack/descr/linux68k",
+      "sha256": "fcef57fde676f7970468112476f03dd9cad70020976d9c4a7fc0726aeec27123",
+      "type": "file"
+    },
+    {
+      "bytes": 2098,
+      "mode": 420,
+      "path": "share/ack/descr/linuxmips",
+      "sha256": "cb1a46c02d94c19ee239fc4fcd2aaa0a04966c168d30a861950210e99c0d1377",
+      "type": "file"
+    },
+    {
+      "bytes": 1985,
+      "mode": 420,
+      "path": "share/ack/descr/linuxppc",
+      "sha256": "2c25ab0123d6cdef09529bdf3ee7bd930fe22760a98c491dd0fe7b8679c1c0b5",
+      "type": "file"
+    },
+    {
+      "bytes": 2651,
+      "mode": 420,
+      "path": "share/ack/descr/mcs51",
+      "sha256": "2f421974b9994e5eac3c7a617a3c46b68fe9de642960ced8daa0a3c64ae4725d",
+      "type": "file"
+    },
+    {
+      "bytes": 2143,
+      "mode": 420,
+      "path": "share/ack/descr/minix68k",
+      "sha256": "fb8df9f6935579897ea8ba2ae9313eaf57345b31fe265eb815f2b767f98870f9",
+      "type": "file"
+    },
+    {
+      "bytes": 1932,
+      "mode": 420,
+      "path": "share/ack/descr/msdos386",
+      "sha256": "1682d173da520db6b6848bac32bd81a9fde723173e3bd8cf3599a5998a7167c4",
+      "type": "file"
+    },
+    {
+      "bytes": 1995,
+      "mode": 420,
+      "path": "share/ack/descr/msdos86",
+      "sha256": "bf6bc7b3e7bd143a3a5d596551a3ebad140bc94a46803fbe02e2212967683b0c",
+      "type": "file"
+    },
+    {
+      "bytes": 2000,
+      "mode": 420,
+      "path": "share/ack/descr/osx386",
+      "sha256": "8e0eecba5ec0a287734bbb3ad17eda9239fb32f5a2065ce7a8abbbf04d182367",
+      "type": "file"
+    },
+    {
+      "bytes": 1958,
+      "mode": 420,
+      "path": "share/ack/descr/osxppc",
+      "sha256": "624bcecc02094bb90bd3f5dbdbe2a460ffad7e4c5b7e40c5b3e1a99e7d4de6b4",
+      "type": "file"
+    },
+    {
+      "bytes": 1766,
+      "mode": 420,
+      "path": "share/ack/descr/pc86",
+      "sha256": "2c991c3a5cfb791650a73bf8548df2546040c4c7a65158e782e988c076b3c16e",
+      "type": "file"
+    },
+    {
+      "bytes": 1800,
+      "mode": 420,
+      "path": "share/ack/descr/pdpv7",
+      "sha256": "3826b02c10d70d4e9a28fd36bdaed265bc130cdc78cc7bc656b8e47ba072412d",
+      "type": "file"
+    },
+    {
+      "bytes": 1741,
+      "mode": 420,
+      "path": "share/ack/descr/rpi",
+      "sha256": "5c3ab5888f24be11ece3b4b388cee3cc4f4dcb8eee4cf1c6b120584a3ae1611e",
+      "type": "file"
+    },
+    {
+      "bytes": 2598,
+      "mode": 420,
+      "path": "share/ack/descr/stc12",
+      "sha256": "0e8c4be2c118dd04c1dd4efb8dc39285a17f02c0b69de54bcc1172fc4ffd7b07",
+      "type": "file"
+    },
+    {
+      "bytes": 2598,
+      "mode": 420,
+      "path": "share/ack/descr/stc15",
+      "sha256": "6e369d11ebe65d13315d678e41f475f8a84578712ff5c8d460f16a6169eafdb0",
+      "type": "file"
+    },
+    {
+      "bytes": 2871,
+      "mode": 420,
+      "path": "share/ack/descr/stc15w",
+      "sha256": "fd864413d9f80149bb2051645e73b25549913ef7ccdcba42a6dea350d67475a1",
+      "type": "file"
+    },
+    {
+      "bytes": 2856,
+      "mode": 420,
+      "path": "share/ack/descr/stc89",
+      "sha256": "c45f11cbd78d98f19e1636c89e58c219472b6b9ebd3080bbe775ca41036a4511",
+      "type": "file"
+    },
+    {
+      "bytes": 2082,
+      "mode": 420,
+      "path": "share/ack/descr/z80bench",
+      "sha256": "0539a33df399019a71e461454e7f66c19e3510ffdd65004a2c34d95d828d8c37",
+      "type": "file"
+    },
+    {
+      "bytes": 4134,
+      "mode": 420,
+      "path": "share/ack/doc/a68s/README.md",
+      "sha256": "3c2bb0fae5a709ee4dd2e81c15986553862900df2d9024c713d67670e4ab5083",
+      "type": "file"
+    },
+    {
+      "bytes": 6106,
+      "mode": 420,
+      "path": "share/ack/doc/fortran/README.md",
+      "sha256": "3095fcb16b6144655805b6d29f7e0ff0b8200f51918cf6404fc8a9ffb8e35b8a",
+      "type": "file"
+    },
+    {
+      "bytes": 1183,
+      "mode": 420,
+      "path": "share/ack/doc/fortran/f2c-Notice",
+      "sha256": "3b0c3ff400cb2100037d4d5ac79aca6e859737aaac3848eb48a68689d2b9e83a",
+      "type": "file"
+    },
+    {
+      "bytes": 1183,
+      "mode": 420,
+      "path": "share/ack/doc/fortran/libF77-Notice",
+      "sha256": "3b0c3ff400cb2100037d4d5ac79aca6e859737aaac3848eb48a68689d2b9e83a",
+      "type": "file"
+    },
+    {
+      "bytes": 1183,
+      "mode": 420,
+      "path": "share/ack/doc/fortran/libI77-Notice",
+      "sha256": "3b0c3ff400cb2100037d4d5ac79aca6e859737aaac3848eb48a68689d2b9e83a",
+      "type": "file"
+    },
+    {
+      "bytes": 2660,
+      "mode": 420,
+      "path": "share/ack/ego/em22.descr",
+      "sha256": "5e341ff2fbd9a3b9e42555a758861d959a54cb17dfcbf563d1bc972b8a68de06",
+      "type": "file"
+    },
+    {
+      "bytes": 2660,
+      "mode": 420,
+      "path": "share/ack/ego/em24.descr",
+      "sha256": "97d43f55dc31df3c91c471865089eb5d31382d1077d8d40ab09dfacf8a04c29c",
+      "type": "file"
+    },
+    {
+      "bytes": 2660,
+      "mode": 420,
+      "path": "share/ack/ego/em44.descr",
+      "sha256": "44f42aa43ba2db28fb711ca3a869081f1c2b16e6b59ae4fc540356f171d9d65b",
+      "type": "file"
+    },
+    {
+      "bytes": 3444,
+      "mode": 420,
+      "path": "share/ack/ego/i386.descr",
+      "sha256": "5c967acc1e530cdd1f7bb3e93f94a77be944dd331846e53f229ffd7a65c700c6",
+      "type": "file"
+    },
+    {
+      "bytes": 3505,
+      "mode": 420,
+      "path": "share/ack/ego/i86.descr",
+      "sha256": "7b37a3656250fd58bd2eadfd464403a19427a75427f784f3c5ef566ce0e4210b",
+      "type": "file"
+    },
+    {
+      "bytes": 4045,
+      "mode": 420,
+      "path": "share/ack/ego/m68020.descr",
+      "sha256": "d3e903d3feeef3201a56f01d618fea21ca32a3f6970c7da945ffc8a1feab6d38",
+      "type": "file"
+    },
+    {
+      "bytes": 5642,
+      "mode": 420,
+      "path": "share/ack/ego/powerpc.descr",
+      "sha256": "6746fdd86e5ee34f4facd7d4c511ad0f1353b699db8a07aa75379c0195b63ca7",
+      "type": "file"
+    },
+    {
+      "bytes": 355,
+      "mode": 420,
+      "path": "share/ack/em/include/ack/fcntl.h",
+      "sha256": "c1f6a019d2bac22df57cd2836b92990ed994207b0d78cde0d77ecda7fd15288f",
+      "type": "file"
+    },
+    {
+      "bytes": 160,
+      "mode": 420,
+      "path": "share/ack/em/include/ack/plat.h",
+      "sha256": "40bbc80054d8bbb3cd7abc565a8c278f33e8c4f7fca03776edd2550ff810f253",
+      "type": "file"
+    },
+    {
+      "bytes": 1326,
+      "mode": 420,
+      "path": "share/ack/em/include/ack/signal.h",
+      "sha256": "53e5fb4166dc3d46b6482dcdf768bfb756181ea243664217b80d9d116f0d4f5a",
+      "type": "file"
+    },
+    {
+      "bytes": 695,
+      "mode": 420,
+      "path": "share/ack/em/include/em_mon.h",
+      "sha256": "212a36b8dad993de76440b37f60f492618f37c2e5a4722b5c61d3221ad0a0ab2",
+      "type": "file"
+    },
+    {
+      "bytes": 3387,
+      "mode": 420,
+      "path": "share/ack/em/include/sgtty.h",
+      "sha256": "4cd5d8a3d993bc506cf62687fb79eb1363edcfb9ba5a3a9b32c676cd2ffca18b",
+      "type": "file"
+    },
+    {
+      "bytes": 316,
+      "mode": 420,
+      "path": "share/ack/em/include/sys/timeb.h",
+      "sha256": "79cd468006d179a361414e91855e87e10b3b004b09eff09d58ffc39ce02dd757",
+      "type": "file"
+    },
+    {
+      "bytes": 426,
+      "mode": 420,
+      "path": "share/ack/em/include/sys/types.h",
+      "sha256": "143e91cf5c4a65d56d4c5ac6256db4ec8a1b6f1dd977e426b525b3cf85a1f030",
+      "type": "file"
+    },
+    {
+      "bytes": 83,
+      "mode": 420,
+      "path": "share/ack/em22/c-ansi.m",
+      "sha256": "4fe66e6592a3302713d87771bb516b1b31e4b0a406d966a47a5992cfe1a17aca",
+      "type": "file"
+    },
+    {
+      "bytes": 18216,
+      "mode": 420,
+      "path": "share/ack/em22/libbasic.a",
+      "sha256": "656769a68169bc5d2c7682bcd2ec71834a89f57781b374c6ed9013a973a86f69",
+      "type": "file"
+    },
+    {
+      "bytes": 92746,
+      "mode": 420,
+      "path": "share/ack/em22/libc.a",
+      "sha256": "80c9d85bb0f80ebde9d02aeaeb90173dd24d1d6095f11de46dfd3fe9043673cd",
+      "type": "file"
+    },
+    {
+      "bytes": 246,
+      "mode": 420,
+      "path": "share/ack/em22/libend.a",
+      "sha256": "863e86fe9d2191b3ebe283420fe604ed233445d3cf1002a1a32b0a8b6dfad764",
+      "type": "file"
+    },
+    {
+      "bytes": 87452,
+      "mode": 420,
+      "path": "share/ack/em22/libfortran.a",
+      "sha256": "9da07fd67f4da6953df4b219650b79026de020025429a56f577be139a59f28d4",
+      "type": "file"
+    },
+    {
+      "bytes": 74060,
+      "mode": 420,
+      "path": "share/ack/em22/libmodula2.a",
+      "sha256": "4a56c20da8f73cd9a0cc4022bf303d488c3015c2176e09d4ebb7738594be35e2",
+      "type": "file"
+    },
+    {
+      "bytes": 8072,
+      "mode": 420,
+      "path": "share/ack/em22/liboccam.a",
+      "sha256": "e7897fca2c9d0b1d3d61998f5abc5c89f2a077087f268460f608e7dccdc6ceb9",
+      "type": "file"
+    },
+    {
+      "bytes": 23884,
+      "mode": 420,
+      "path": "share/ack/em22/libpascal.a",
+      "sha256": "5df00b1ad192bdc7b6b23fb0f9aa728220dfdbc071b602f8ee376735ff754bd7",
+      "type": "file"
+    },
+    {
+      "bytes": 7258,
+      "mode": 420,
+      "path": "share/ack/em22/libsys.a",
+      "sha256": "66675a2236050fe18c2053cf6340f0920ef32ae1f482d29599e0648c875b5be8",
+      "type": "file"
+    },
+    {
+      "bytes": 232,
+      "mode": 420,
+      "path": "share/ack/em22/modula2.m",
+      "sha256": "561c9220d6e67506f5db04ad80c634f74bf4a90ba8679e734ae5f87433387d1f",
+      "type": "file"
+    },
+    {
+      "bytes": 7,
+      "mode": 420,
+      "path": "share/ack/em22/pascal.m",
+      "sha256": "f531ab69d5fa788068cb0564a83d8302957adb5329d57247c6b4295b4fa477d9",
+      "type": "file"
+    },
+    {
+      "bytes": 83,
+      "mode": 420,
+      "path": "share/ack/em24/c-ansi.m",
+      "sha256": "be642b7944048a1fe0bc36834fca12b5444b3e79d169c7496ede6307266d2aa3",
+      "type": "file"
+    },
+    {
+      "bytes": 95926,
+      "mode": 420,
+      "path": "share/ack/em24/liba68s.a",
+      "sha256": "4d56f01500758a62eb2f72bdf7c4eb907e9a33c02b67323af1cc0c77b67909af",
+      "type": "file"
+    },
+    {
+      "bytes": 19518,
+      "mode": 420,
+      "path": "share/ack/em24/libbasic.a",
+      "sha256": "0d25cf8abd0215acf0e8d487842d10cd769d074f827dcacc91369bcc5e17687d",
+      "type": "file"
+    },
+    {
+      "bytes": 94998,
+      "mode": 420,
+      "path": "share/ack/em24/libc.a",
+      "sha256": "7dc8ef490ff5fbaed130406efcd09c81cd76b0a681bda9a963c2d7a99f0c723b",
+      "type": "file"
+    },
+    {
+      "bytes": 246,
+      "mode": 420,
+      "path": "share/ack/em24/libend.a",
+      "sha256": "005692cba8e7993645bebf492a55a40c1375d0c9d6a3f1816e2648003a6be567",
+      "type": "file"
+    },
+    {
+      "bytes": 88644,
+      "mode": 420,
+      "path": "share/ack/em24/libfortran.a",
+      "sha256": "0527ebd5c8344cfd19cca2f28925bbb3e9cbd65a0c46fddde35ba371281810e0",
+      "type": "file"
+    },
+    {
+      "bytes": 74842,
+      "mode": 420,
+      "path": "share/ack/em24/libmodula2.a",
+      "sha256": "f35f7d8ce2363374620e3a197dbcaf4ba9765076d37eba2b3eba64c6f5e5305e",
+      "type": "file"
+    },
+    {
+      "bytes": 8368,
+      "mode": 420,
+      "path": "share/ack/em24/liboccam.a",
+      "sha256": "e2d738e7e833b61ea6eb55963e115bca10a3aceec095a14b9dd4bce022a3490e",
+      "type": "file"
+    },
+    {
+      "bytes": 24194,
+      "mode": 420,
+      "path": "share/ack/em24/libpascal.a",
+      "sha256": "bc6cc4ec2b66a1ca90d53d13cbb7c5d63e30b1fe0dc7e70ca501f0d0828020ba",
+      "type": "file"
+    },
+    {
+      "bytes": 7326,
+      "mode": 420,
+      "path": "share/ack/em24/libsys.a",
+      "sha256": "fc087dd90f0899ec985e380966351595dd45d8957fcd61b1a0ae6c82d30f9e04",
+      "type": "file"
+    },
+    {
+      "bytes": 232,
+      "mode": 420,
+      "path": "share/ack/em24/modula2.m",
+      "sha256": "60d2b3a9122dc7b58e62481e18a5b1f8419734b0dff14aeb8fd2070706d6520a",
+      "type": "file"
+    },
+    {
+      "bytes": 7,
+      "mode": 420,
+      "path": "share/ack/em24/pascal.m",
+      "sha256": "e3f3b84b5e443d8d1ff5e4d059ada81d1b9ae4ddd5f9b41e37f1372afaac9e5e",
+      "type": "file"
+    },
+    {
+      "bytes": 83,
+      "mode": 420,
+      "path": "share/ack/em44/c-ansi.m",
+      "sha256": "300089b81ad05ef0c9bfe96e8d4a1a254b1e98d4a50840eda60cc8295252ec77",
+      "type": "file"
+    },
+    {
+      "bytes": 96490,
+      "mode": 420,
+      "path": "share/ack/em44/liba68s.a",
+      "sha256": "776175166f5ddcb6fdd0c421b769578ff68a0881964758a2f440c957507fa78d",
+      "type": "file"
+    },
+    {
+      "bytes": 18254,
+      "mode": 420,
+      "path": "share/ack/em44/libbasic.a",
+      "sha256": "5136dd12683a8661d9003203d10d38a8ff19570da62bff4d2dde8fee91bbc76c",
+      "type": "file"
+    },
+    {
+      "bytes": 92500,
+      "mode": 420,
+      "path": "share/ack/em44/libc.a",
+      "sha256": "2f262ba906f53cf9bbd0aeaa2a2ca121a49fdd68404ab3a567db1ae2f0e4fcca",
+      "type": "file"
+    },
+    {
+      "bytes": 246,
+      "mode": 420,
+      "path": "share/ack/em44/libend.a",
+      "sha256": "89546bd128f22dc3102768fa3173f0e56e743e6f7a43e97b347acb028e104819",
+      "type": "file"
+    },
+    {
+      "bytes": 84332,
+      "mode": 420,
+      "path": "share/ack/em44/libfortran.a",
+      "sha256": "e35939525bb0fc40c3eb60ff871f8a34d028563e87c0ad869a747f430f874a10",
+      "type": "file"
+    },
+    {
+      "bytes": 72974,
+      "mode": 420,
+      "path": "share/ack/em44/libmodula2.a",
+      "sha256": "78467c46848954e63417b039726660064d83b9107c06d123d4462cc83ae8c29e",
+      "type": "file"
+    },
+    {
+      "bytes": 8028,
+      "mode": 420,
+      "path": "share/ack/em44/liboccam.a",
+      "sha256": "4bbbb118d7fb5d0bffce7b477fbd2269c90b8f55e9925af67f00108e7bcf5192",
+      "type": "file"
+    },
+    {
+      "bytes": 23500,
+      "mode": 420,
+      "path": "share/ack/em44/libpascal.a",
+      "sha256": "7be8b6c20b555b5d2a639c05ec52655efb2eb56fe38f8f56dcbbec7100351973",
+      "type": "file"
+    },
+    {
+      "bytes": 7254,
+      "mode": 420,
+      "path": "share/ack/em44/libsys.a",
+      "sha256": "eb6df914b8e81a0f0e2f238ed152b54762bde1b65bd85f6cfbdc977754870303",
+      "type": "file"
+    },
+    {
+      "bytes": 232,
+      "mode": 420,
+      "path": "share/ack/em44/modula2.m",
+      "sha256": "8c490367b5ed97657d77e8192904216ac427b483039941c68e4db13091779950",
+      "type": "file"
+    },
+    {
+      "bytes": 7,
+      "mode": 420,
+      "path": "share/ack/em44/pascal.m",
+      "sha256": "55580fd686995ef5215553d344161e37de6629ce41d6d83d12258051e4820ab1",
+      "type": "file"
+    },
+    {
+      "bytes": 83,
+      "mode": 420,
+      "path": "share/ack/emvm/c-ansi.m",
+      "sha256": "4fe66e6592a3302713d87771bb516b1b31e4b0a406d966a47a5992cfe1a17aca",
+      "type": "file"
+    },
+    {
+      "bytes": 403,
+      "mode": 420,
+      "path": "share/ack/emvm/include/ack/fcntl.h",
+      "sha256": "7f45b5dd0b25448f74116139bd6082c206bda82dff523f33938a8d62b1857f51",
+      "type": "file"
+    },
+    {
+      "bytes": 913,
+      "mode": 420,
+      "path": "share/ack/emvm/include/ack/plat.h",
+      "sha256": "a1d7f38e7732aca028709f9f2c8ada0e1f113e3f07c99eb066b84a81500a1372",
+      "type": "file"
+    },
+    {
+      "bytes": 1326,
+      "mode": 420,
+      "path": "share/ack/emvm/include/ack/signal.h",
+      "sha256": "53e5fb4166dc3d46b6482dcdf768bfb756181ea243664217b80d9d116f0d4f5a",
+      "type": "file"
+    },
+    {
+      "bytes": 3387,
+      "mode": 420,
+      "path": "share/ack/emvm/include/sgtty.h",
+      "sha256": "4cd5d8a3d993bc506cf62687fb79eb1363edcfb9ba5a3a9b32c676cd2ffca18b",
+      "type": "file"
+    },
+    {
+      "bytes": 316,
+      "mode": 420,
+      "path": "share/ack/emvm/include/sys/timeb.h",
+      "sha256": "79cd468006d179a361414e91855e87e10b3b004b09eff09d58ffc39ce02dd757",
+      "type": "file"
+    },
+    {
+      "bytes": 426,
+      "mode": 420,
+      "path": "share/ack/emvm/include/sys/types.h",
+      "sha256": "143e91cf5c4a65d56d4c5ac6256db4ec8a1b6f1dd977e426b525b3cf85a1f030",
+      "type": "file"
+    },
+    {
+      "bytes": 16654,
+      "mode": 420,
+      "path": "share/ack/emvm/libbasic.a",
+      "sha256": "fe3bf66da8932a1470fa43a0be7e73c8d0014e91a86c84f7fe1140bdb0c80a18",
+      "type": "file"
+    },
+    {
+      "bytes": 88426,
+      "mode": 420,
+      "path": "share/ack/emvm/libc.a",
+      "sha256": "6e883e1fd99740558882811fb267741e6d195624d0d50db23d4b5ec5c3f4f3b8",
+      "type": "file"
+    },
+    {
+      "bytes": 246,
+      "mode": 420,
+      "path": "share/ack/emvm/libend.a",
+      "sha256": "374e3869ceef9e8a2768ca33099ef3354241760ccf884df996fc62ae4ae1e00a",
+      "type": "file"
+    },
+    {
+      "bytes": 87238,
+      "mode": 420,
+      "path": "share/ack/emvm/libfortran.a",
+      "sha256": "3fc0c06ab762fbe573a04432f0e352101e9ec2c256cafcdb8fccf91d8d3a0bf1",
+      "type": "file"
+    },
+    {
+      "bytes": 73084,
+      "mode": 420,
+      "path": "share/ack/emvm/libmodula2.a",
+      "sha256": "b8a588deecdd22e97e483ddba52692da9515ddad578963ba6626115709e4f821",
+      "type": "file"
+    },
+    {
+      "bytes": 8072,
+      "mode": 420,
+      "path": "share/ack/emvm/liboccam.a",
+      "sha256": "185776396b961a5cde5ea26beacae654cd93e634c312093559745c1819d9903b",
+      "type": "file"
+    },
+    {
+      "bytes": 22244,
+      "mode": 420,
+      "path": "share/ack/emvm/libpascal.a",
+      "sha256": "87822fc7874f6a7431479ec9a36d32070195f41582c41960a3c1180ae196405d",
+      "type": "file"
+    },
+    {
+      "bytes": 7382,
+      "mode": 420,
+      "path": "share/ack/emvm/libsys.a",
+      "sha256": "0215be47b0148eeb06b6f2480722517b58a260bd6e8b5fd0f4439df628758f30",
+      "type": "file"
+    },
+    {
+      "bytes": 232,
+      "mode": 420,
+      "path": "share/ack/emvm/modula2.m",
+      "sha256": "561c9220d6e67506f5db04ad80c634f74bf4a90ba8679e734ae5f87433387d1f",
+      "type": "file"
+    },
+    {
+      "bytes": 7,
+      "mode": 420,
+      "path": "share/ack/emvm/pascal.m",
+      "sha256": "f531ab69d5fa788068cb0564a83d8302957adb5329d57247c6b4295b4fa477d9",
+      "type": "file"
+    },
+    {
+      "bytes": 2274,
+      "mode": 420,
+      "path": "share/ack/include/ansi/ack/config.h",
+      "sha256": "17fd75178f301fe059183e24b3c7c7aef99c84e342ac6e2f6094cdd5dd388ea3",
+      "type": "file"
+    },
+    {
+      "bytes": 1884,
+      "mode": 420,
+      "path": "share/ack/include/ansi/ack/emufile.h",
+      "sha256": "0342b63f4941096b091de18e83ab9e9e35b11a5106a90fd8036be58f4e5ad01c",
+      "type": "file"
+    },
+    {
+      "bytes": 615,
+      "mode": 420,
+      "path": "share/ack/include/ansi/assert.h",
+      "sha256": "10b9316cde3765befc9e222545ea7ae1d6401310d62ce7bf7666709b04905afa",
+      "type": "file"
+    },
+    {
+      "bytes": 1889,
+      "mode": 420,
+      "path": "share/ack/include/ansi/ctype.h",
+      "sha256": "41e2639c6ed560e4e0660f6c88c52d2c42951aeb4c80991ee3a3a0dc46595e59",
+      "type": "file"
+    },
+    {
+      "bytes": 393,
+      "mode": 420,
+      "path": "share/ack/include/ansi/err.h",
+      "sha256": "4bc8d0cbbc9ccca3e5005545f1cea58ff04441c905887b02fda8b52f599136c5",
+      "type": "file"
+    },
+    {
+      "bytes": 1713,
+      "mode": 420,
+      "path": "share/ack/include/ansi/errno.h",
+      "sha256": "644900a1fead6b9e99a350ff1f0b54a824ba0c0a52b139c92c59dba2361cb73d",
+      "type": "file"
+    },
+    {
+      "bytes": 4138,
+      "mode": 420,
+      "path": "share/ack/include/ansi/f2c.h",
+      "sha256": "dfce3e96d758e72297058b62dc81411543fcfc696fabdd5471cb4b727af599ec",
+      "type": "file"
+    },
+    {
+      "bytes": 115,
+      "mode": 420,
+      "path": "share/ack/include/ansi/fcntl.h",
+      "sha256": "14997aef478116f83c552bca35ef94d9f1fdfd4b526cdf87bb149c64ff06d3a7",
+      "type": "file"
+    },
+    {
+      "bytes": 2686,
+      "mode": 420,
+      "path": "share/ack/include/ansi/float.h",
+      "sha256": "bc50137650f3b4edc44c032c1a9065a0ea10138b9aa237aa9e36545a20c5649b",
+      "type": "file"
+    },
+    {
+      "bytes": 5631,
+      "mode": 420,
+      "path": "share/ack/include/ansi/inttypes.h",
+      "sha256": "5cb374ac5ebe75208fd61b1508a890cc4897fa40f1a0569bb3f4c652edaa05f7",
+      "type": "file"
+    },
+    {
+      "bytes": 288,
+      "mode": 420,
+      "path": "share/ack/include/ansi/iso646.h",
+      "sha256": "5e76920e2d0eef7dcdbedc2fdc0616470f193ebf2033847e121034b1954f0cca",
+      "type": "file"
+    },
+    {
+      "bytes": 116,
+      "mode": 420,
+      "path": "share/ack/include/ansi/libgen.h",
+      "sha256": "4d19d1bfd294047633ecf2678513cec8effffdf91752c237817bac3b559cf6ff",
+      "type": "file"
+    },
+    {
+      "bytes": 998,
+      "mode": 420,
+      "path": "share/ack/include/ansi/limits.h",
+      "sha256": "aeaf7dd8b18884cc5e6f95d8cd0b59f7019d0ddf1010aa02bc359573b4d5c9c2",
+      "type": "file"
+    },
+    {
+      "bytes": 1020,
+      "mode": 420,
+      "path": "share/ack/include/ansi/locale.h",
+      "sha256": "00ccc304a334e765e5a2307f9519d39a232e863d5825ce0163063f8e4b8b50d0",
+      "type": "file"
+    },
+    {
+      "bytes": 2796,
+      "mode": 420,
+      "path": "share/ack/include/ansi/math.h",
+      "sha256": "37603439346d26825f9444c9a7455820c842901b96fa34d3f9daea005d063ff2",
+      "type": "file"
+    },
+    {
+      "bytes": 934,
+      "mode": 420,
+      "path": "share/ack/include/ansi/setjmp.h",
+      "sha256": "548f3832ee54305fccaae7453d243de6c0951d68b05f58c0eadb7588fa2f5e58",
+      "type": "file"
+    },
+    {
+      "bytes": 274,
+      "mode": 420,
+      "path": "share/ack/include/ansi/signal.h",
+      "sha256": "29691b2ad1e3c72fc74c3ef7b91826e72daca35102c39de22bc8e832a6f6dd55",
+      "type": "file"
+    },
+    {
+      "bytes": 519,
+      "mode": 420,
+      "path": "share/ack/include/ansi/stdarg.h",
+      "sha256": "e7453fae50af36dcd922315b81bed8d7795ef786929e09630641bf7e127f9a7b",
+      "type": "file"
+    },
+    {
+      "bytes": 334,
+      "mode": 420,
+      "path": "share/ack/include/ansi/stdbool.h",
+      "sha256": "4ca00790189ee8059ee76cb65f82dd346a8901e8c04ef945aa961b013b21136d",
+      "type": "file"
+    },
+    {
+      "bytes": 501,
+      "mode": 420,
+      "path": "share/ack/include/ansi/stddef.h",
+      "sha256": "1d21925863a9c4e1f5af71b4bd9fd801b89e5307aeaf08db11fcb208e65e3171",
+      "type": "file"
+    },
+    {
+      "bytes": 5308,
+      "mode": 420,
+      "path": "share/ack/include/ansi/stdint.h",
+      "sha256": "0a60324f1b73ea811958c8123686cf6a50d1b0a4ca35814df656a761f4469b54",
+      "type": "file"
+    },
+    {
+      "bytes": 3033,
+      "mode": 420,
+      "path": "share/ack/include/ansi/stdio.h",
+      "sha256": "26c7e584aafedc8e20491a30b6f7ad50f9722ad8fefa1e3ef4b0ad6755baef22",
+      "type": "file"
+    },
+    {
+      "bytes": 2668,
+      "mode": 420,
+      "path": "share/ack/include/ansi/stdlib.h",
+      "sha256": "cd1f91257c1d4c1406cfa804a1a259be7ce9f05f8a183aacf167472ee647543e",
+      "type": "file"
+    },
+    {
+      "bytes": 1536,
+      "mode": 420,
+      "path": "share/ack/include/ansi/string.h",
+      "sha256": "a4dbe9b938c45b805b93d67f13146e86a69251a9d5b177bd924a623bda4c3a1e",
+      "type": "file"
+    },
+    {
+      "bytes": 129,
+      "mode": 420,
+      "path": "share/ack/include/ansi/sys/time.h",
+      "sha256": "b02752225a50f463526e0e7fd1cb9ea190dab655c34297f64f3a02ade416e184",
+      "type": "file"
+    },
+    {
+      "bytes": 314,
+      "mode": 420,
+      "path": "share/ack/include/ansi/sys/times.h",
+      "sha256": "9f3afd00595f2b4f0816e23c973a4afe85d0206e0d2ec1602b6e3594705e289a",
+      "type": "file"
+    },
+    {
+      "bytes": 1482,
+      "mode": 420,
+      "path": "share/ack/include/ansi/time.h",
+      "sha256": "dd56e47dac38641055eccaccd18904abb0f87e82eb5d87d5dd5a32e94f37eb8d",
+      "type": "file"
+    },
+    {
+      "bytes": 3531,
+      "mode": 420,
+      "path": "share/ack/include/ansi/unistd.h",
+      "sha256": "ea33f7ebe19a44f2c19a897984e2cadd1ccb82de3e29e3c5ff1ee08f0ada5493",
+      "type": "file"
+    },
+    {
+      "bytes": 514,
+      "mode": 420,
+      "path": "share/ack/include/modula2/ASCII.def",
+      "sha256": "fa4365385a79013e0dcdd531990c3b38ddc9e0eaf50c8717f6265a5b3607d69d",
+      "type": "file"
+    },
+    {
+      "bytes": 1159,
+      "mode": 420,
+      "path": "share/ack/include/modula2/Arguments.def",
+      "sha256": "59d0771f53366b96b063e4bcde0f1a0f88e4b3c8b9934f998592b9ca507057b4",
+      "type": "file"
+    },
+    {
+      "bytes": 1088,
+      "mode": 420,
+      "path": "share/ack/include/modula2/ArraySort.def",
+      "sha256": "28213ced2e807e02cde9eed07c3d50bf524cf1994b6c502a92332f843b886fd2",
+      "type": "file"
+    },
+    {
+      "bytes": 1474,
+      "mode": 420,
+      "path": "share/ack/include/modula2/CSP.def",
+      "sha256": "c1c77088d90913de6976e5c7f2e7dc092473e04ae7119d4d7b9eeca80f238188",
+      "type": "file"
+    },
+    {
+      "bytes": 826,
+      "mode": 420,
+      "path": "share/ack/include/modula2/Conversions.def",
+      "sha256": "8a6af86b05c6649e7fd4950199bfc2f5e9b9c6bdb9c564ce01b57d4fcf1ab31c",
+      "type": "file"
+    },
+    {
+      "bytes": 1120,
+      "mode": 420,
+      "path": "share/ack/include/modula2/EM.def",
+      "sha256": "afdec271a7be14840ef943c4266a3600fde3d4f22f8fb63fd2bfb0dcc36c880f",
+      "type": "file"
+    },
+    {
+      "bytes": 793,
+      "mode": 420,
+      "path": "share/ack/include/modula2/Epilogue.def",
+      "sha256": "b407db3cc84d9beaed34bf28f7cc738d8767bedb7d67b2b2854d04a8a6dc0f9a",
+      "type": "file"
+    },
+    {
+      "bytes": 3557,
+      "mode": 420,
+      "path": "share/ack/include/modula2/InOut.def",
+      "sha256": "47ee2dd58adf2198b08e60affc09d685da507a4d26c813b0038858730c23421a",
+      "type": "file"
+    },
+    {
+      "bytes": 543,
+      "mode": 420,
+      "path": "share/ack/include/modula2/MathLib0.def",
+      "sha256": "435c484a2896639a103f180a21ce3116208cfe1f6493ca97a23ffde121b72d71",
+      "type": "file"
+    },
+    {
+      "bytes": 2843,
+      "mode": 420,
+      "path": "share/ack/include/modula2/Mathlib.def",
+      "sha256": "4f6922d97bef40de6f02f487da248a6804b561596a7f9acf34060d6352a58e46",
+      "type": "file"
+    },
+    {
+      "bytes": 6292,
+      "mode": 420,
+      "path": "share/ack/include/modula2/PascalIO.def",
+      "sha256": "00ecade7ea20ed6badadab76411193c69b4f18cb7578d76fbbdd2179445c4165",
+      "type": "file"
+    },
+    {
+      "bytes": 888,
+      "mode": 420,
+      "path": "share/ack/include/modula2/Processes.def",
+      "sha256": "057696c6ae50ad886a2426676416c53b52c2e6ab4e6808234b08748beb730100",
+      "type": "file"
+    },
+    {
+      "bytes": 1311,
+      "mode": 420,
+      "path": "share/ack/include/modula2/RealConversions.def",
+      "sha256": "21019de668de879dbf3436f647cbce99670f7916b0d68c601a7a64e7676e58bf",
+      "type": "file"
+    },
+    {
+      "bytes": 1432,
+      "mode": 420,
+      "path": "share/ack/include/modula2/RealInOut.def",
+      "sha256": "391263d4de91552edd1a503d017a8a45be05e23813ee9490afce332cfe908901",
+      "type": "file"
+    },
+    {
+      "bytes": 851,
+      "mode": 420,
+      "path": "share/ack/include/modula2/Semaphores.def",
+      "sha256": "af22a4f389ca534269d3edcf41574941d3fbf4a5d463e1995685411d672fcd2f",
+      "type": "file"
+    },
+    {
+      "bytes": 1224,
+      "mode": 420,
+      "path": "share/ack/include/modula2/Storage.def",
+      "sha256": "c20fc621ef4b2ba56dde1f3949dae0e945e28fb6cf43e2a27312ad6b5611d708",
+      "type": "file"
+    },
+    {
+      "bytes": 6646,
+      "mode": 420,
+      "path": "share/ack/include/modula2/Streams.def",
+      "sha256": "d7734b902877b56904a389ea09bc2e11df782ab298fb58305689a6277defc3b2",
+      "type": "file"
+    },
+    {
+      "bytes": 1734,
+      "mode": 420,
+      "path": "share/ack/include/modula2/Strings.def",
+      "sha256": "bc85fa019745a3a90ab3e5681d6f686f4fa8a9ff7c792baaa6b95665f0885f5d",
+      "type": "file"
+    },
+    {
+      "bytes": 1096,
+      "mode": 420,
+      "path": "share/ack/include/modula2/StripUnix.def",
+      "sha256": "d924a2a2a095e817d5fbacf7b5a79d903aeab78e161e803e3255d18d288a8fa3",
+      "type": "file"
+    },
+    {
+      "bytes": 1461,
+      "mode": 420,
+      "path": "share/ack/include/modula2/Termcap.def",
+      "sha256": "f4d1d258c040ce5a9649a84b2ce2cae02173b1cbb398a5aeb4d3949b9b78947c",
+      "type": "file"
+    },
+    {
+      "bytes": 775,
+      "mode": 420,
+      "path": "share/ack/include/modula2/Terminal.def",
+      "sha256": "06ab12ae6422b7d3052d560229e3a635d606ceb455d7873c64c87386bab7a90d",
+      "type": "file"
+    },
+    {
+      "bytes": 1135,
+      "mode": 420,
+      "path": "share/ack/include/modula2/Traps.def",
+      "sha256": "528d9c4dde496ab7bee7feb78d0f70a86325553d6737aded4793aee65519edaa",
+      "type": "file"
+    },
+    {
+      "bytes": 4536,
+      "mode": 420,
+      "path": "share/ack/include/modula2/Unix.def",
+      "sha256": "fb90e3dbf785619445e0f356499ea2cd42f8d8f2ce1351b8cbc44ca17124390b",
+      "type": "file"
+    },
+    {
+      "bytes": 1141,
+      "mode": 420,
+      "path": "share/ack/include/modula2/XXTermcap.def",
+      "sha256": "dcbb8d42b66105931f931bf8b217a3f27adef1561c39948b86f6d2bcbf8e2900",
+      "type": "file"
+    },
+    {
+      "bytes": 540,
+      "mode": 420,
+      "path": "share/ack/include/modula2/random.def",
+      "sha256": "d2410c6823b703e4166e9b70df24e342dd0885e78c5c6732dff354220072ccea",
+      "type": "file"
+    },
+    {
+      "bytes": 1085,
+      "mode": 420,
+      "path": "share/ack/include/occam/dec.ocm",
+      "sha256": "434cd25dcbeef6e0b35e7cdf0881739b74a5f044924c749a3277cf4c08f952f0",
+      "type": "file"
+    },
+    {
+      "bytes": 644,
+      "mode": 420,
+      "path": "share/ack/include/occam/printd.ocm",
+      "sha256": "b1749601d01d9aceab277a9e88ee658522b6c235f2d64c92596fad00eca96747",
+      "type": "file"
+    },
+    {
+      "bytes": 769,
+      "mode": 420,
+      "path": "share/ack/include/occam/prints.ocm",
+      "sha256": "7b616ea430dd977017fed5b8048be369981003760e4f88f216b7fc3bae83ce87",
+      "type": "file"
+    },
+    {
+      "bytes": 416,
+      "mode": 420,
+      "path": "share/ack/linux386/boot.o",
+      "sha256": "4bcba9640e2774c360d32e80461a5935f787b066a236c89ed111b9c8264dc432",
+      "type": "file"
+    },
+    {
+      "bytes": 373,
+      "mode": 420,
+      "path": "share/ack/linux386/c-ansi.o",
+      "sha256": "99972e9783056ba733f24f3e80ffeb22cad4c5115420c2dd44cd0ba2198ab283",
+      "type": "file"
+    },
+    {
+      "bytes": 337,
+      "mode": 420,
+      "path": "share/ack/linux386/include/ack/fcntl.h",
+      "sha256": "c0839873d76155dceea84acc88620dd08605aab0b585a4c788fdacfe584db1a5",
+      "type": "file"
+    },
+    {
+      "bytes": 165,
+      "mode": 420,
+      "path": "share/ack/linux386/include/ack/plat.h",
+      "sha256": "d25e7b3103b2f346ea7892e1367a56053451111661b3069cbcb0028391c16d68",
+      "type": "file"
+    },
+    {
+      "bytes": 3236,
+      "mode": 420,
+      "path": "share/ack/linux386/include/ack/signal.h",
+      "sha256": "210533e9754c9b06232abbc223241215ef6a8c3ae2fda00ba2c802c89de9df0f",
+      "type": "file"
+    },
+    {
+      "bytes": 491,
+      "mode": 420,
+      "path": "share/ack/linux386/include/dirent.h",
+      "sha256": "50e1efeaa4b6c44baf3a99cd723ae07af8d41d11a137aea75e67ddfc859be93a",
+      "type": "file"
+    },
+    {
+      "bytes": 1884,
+      "mode": 420,
+      "path": "share/ack/linux386/include/sys/ioctl.h",
+      "sha256": "3fd129bb897438552ef955773e250cfae72cc7f38019bd23e4b424bc60300532",
+      "type": "file"
+    },
+    {
+      "bytes": 1423,
+      "mode": 420,
+      "path": "share/ack/linux386/include/sys/stat.h",
+      "sha256": "8193ef4f44a85c81a7a25913629f3e793938615b4502370c952bdb3e53d7a7fd",
+      "type": "file"
+    },
+    {
+      "bytes": 166,
+      "mode": 420,
+      "path": "share/ack/linux386/include/sys/types.h",
+      "sha256": "33c8aacb81f58087682b4d01b52c6e13842dfb088c663b77dccaec2fef3275cd",
+      "type": "file"
+    },
+    {
+      "bytes": 763,
+      "mode": 420,
+      "path": "share/ack/linux386/include/sys/wait.h",
+      "sha256": "3100ed0a0c9921db09a5e6ad1a94dac8e537b604cdd71251488358d9e2961bd7",
+      "type": "file"
+    },
+    {
+      "bytes": 1804,
+      "mode": 420,
+      "path": "share/ack/linux386/include/termios.h",
+      "sha256": "e9b69ad4924e6e96b86cdb2057fffe1eb468de5a90b8408090aec5a6d37a5d59",
+      "type": "file"
+    },
+    {
+      "bytes": 184330,
+      "mode": 420,
+      "path": "share/ack/linux386/liba68s.a",
+      "sha256": "86947cd87f7295bf2204a5dd77f80cf137614e62fe0d68305166695dea1b3aef",
+      "type": "file"
+    },
+    {
+      "bytes": 27554,
+      "mode": 420,
+      "path": "share/ack/linux386/libbasic.a",
+      "sha256": "fac668a8be717bdb68f3ca91740d720e99597badd0364779abd45af41d1043e2",
+      "type": "file"
+    },
+    {
+      "bytes": 131316,
+      "mode": 420,
+      "path": "share/ack/linux386/libc.a",
+      "sha256": "b96d3abab7b818a2716711d0341c039d74375793000339d8a18149384beb7778",
+      "type": "file"
+    },
+    {
+      "bytes": 17934,
+      "mode": 420,
+      "path": "share/ack/linux386/libem.a",
+      "sha256": "10a224020fde921f17bff9dc54bbea3e988427e106929af98eb20fc23c774ab7",
+      "type": "file"
+    },
+    {
+      "bytes": 1168,
+      "mode": 420,
+      "path": "share/ack/linux386/libend.a",
+      "sha256": "132a055bab0dc2727a129941a4a6616765d7ec64d777f2e2498a2106db586ac1",
+      "type": "file"
+    },
+    {
+      "bytes": 139106,
+      "mode": 420,
+      "path": "share/ack/linux386/libfortran.a",
+      "sha256": "dc1bf89e6501191dbb5d05e6e00434de5dc4cf7afc41b94cddada99ad6bbab98",
+      "type": "file"
+    },
+    {
+      "bytes": 129916,
+      "mode": 420,
+      "path": "share/ack/linux386/libmodula2.a",
+      "sha256": "de45db2c548c5cd32e283fa290936a07d0852fe6edf95b4fdc92ee177682fd9c",
+      "type": "file"
+    },
+    {
+      "bytes": 11936,
+      "mode": 420,
+      "path": "share/ack/linux386/liboccam.a",
+      "sha256": "8c6768422393c216dd4f29622ec352e0dbb7d4ac13d1684d1b02e768efc44c47",
+      "type": "file"
+    },
+    {
+      "bytes": 42600,
+      "mode": 420,
+      "path": "share/ack/linux386/libpascal.a",
+      "sha256": "971c193692a0689fbf8c116787a4eec23badd8c89ff864676033235b733f5b85",
+      "type": "file"
+    },
+    {
+      "bytes": 9806,
+      "mode": 420,
+      "path": "share/ack/linux386/libsys.a",
+      "sha256": "d648dab3f332ffed788eee4baf3126ef7315fbbe05a4b73ed51d1c3aae063e2b",
+      "type": "file"
+    },
+    {
+      "bytes": 681,
+      "mode": 420,
+      "path": "share/ack/linux386/modula2.o",
+      "sha256": "52e8e4950b3d8162989bfb3dea3440d6c48d9b518f1d4babb022c5aed51dc751",
+      "type": "file"
+    },
+    {
+      "bytes": 170,
+      "mode": 420,
+      "path": "share/ack/linux386/pascal.o",
+      "sha256": "4fcaa13b3cd232e0a629175db6994313669478389c22155b7973c0d8faafa12b",
+      "type": "file"
+    },
+    {
+      "bytes": 478,
+      "mode": 420,
+      "path": "share/ack/linux68k/boot.o",
+      "sha256": "57728385f32ae841ae47603a68ed6216d15c067e130325923c8ebe2d27032988",
+      "type": "file"
+    },
+    {
+      "bytes": 384,
+      "mode": 420,
+      "path": "share/ack/linux68k/c-ansi.o",
+      "sha256": "2ce3b32eb59c4d3d7e589548d009ab6e9fadffecee93f36af999080ed87dd091",
+      "type": "file"
+    },
+    {
+      "bytes": 337,
+      "mode": 420,
+      "path": "share/ack/linux68k/include/ack/fcntl.h",
+      "sha256": "c0839873d76155dceea84acc88620dd08605aab0b585a4c788fdacfe584db1a5",
+      "type": "file"
+    },
+    {
+      "bytes": 165,
+      "mode": 420,
+      "path": "share/ack/linux68k/include/ack/plat.h",
+      "sha256": "d25e7b3103b2f346ea7892e1367a56053451111661b3069cbcb0028391c16d68",
+      "type": "file"
+    },
+    {
+      "bytes": 3236,
+      "mode": 420,
+      "path": "share/ack/linux68k/include/ack/signal.h",
+      "sha256": "210533e9754c9b06232abbc223241215ef6a8c3ae2fda00ba2c802c89de9df0f",
+      "type": "file"
+    },
+    {
+      "bytes": 491,
+      "mode": 420,
+      "path": "share/ack/linux68k/include/dirent.h",
+      "sha256": "50e1efeaa4b6c44baf3a99cd723ae07af8d41d11a137aea75e67ddfc859be93a",
+      "type": "file"
+    },
+    {
+      "bytes": 1884,
+      "mode": 420,
+      "path": "share/ack/linux68k/include/sys/ioctl.h",
+      "sha256": "3fd129bb897438552ef955773e250cfae72cc7f38019bd23e4b424bc60300532",
+      "type": "file"
+    },
+    {
+      "bytes": 1471,
+      "mode": 420,
+      "path": "share/ack/linux68k/include/sys/stat.h",
+      "sha256": "6ddf0db025d18f1e88cdfbb24be10d3f0c31b7ce373a1ec25ed431fb657035f7",
+      "type": "file"
+    },
+    {
+      "bytes": 166,
+      "mode": 420,
+      "path": "share/ack/linux68k/include/sys/types.h",
+      "sha256": "33c8aacb81f58087682b4d01b52c6e13842dfb088c663b77dccaec2fef3275cd",
+      "type": "file"
+    },
+    {
+      "bytes": 763,
+      "mode": 420,
+      "path": "share/ack/linux68k/include/sys/wait.h",
+      "sha256": "3100ed0a0c9921db09a5e6ad1a94dac8e537b604cdd71251488358d9e2961bd7",
+      "type": "file"
+    },
+    {
+      "bytes": 1804,
+      "mode": 420,
+      "path": "share/ack/linux68k/include/termios.h",
+      "sha256": "e9b69ad4924e6e96b86cdb2057fffe1eb468de5a90b8408090aec5a6d37a5d59",
+      "type": "file"
+    },
+    {
+      "bytes": 186892,
+      "mode": 420,
+      "path": "share/ack/linux68k/liba68s.a",
+      "sha256": "80b03a1fa01fba74b44eef4b281aec2ae72ba4629ac1cc9cacba9871cead0830",
+      "type": "file"
+    },
+    {
+      "bytes": 28398,
+      "mode": 420,
+      "path": "share/ack/linux68k/libbasic.a",
+      "sha256": "6f8b5562e48b6e39be2ae28e61d31cda0583623365178dbf89f1ab90631589bc",
+      "type": "file"
+    },
+    {
+      "bytes": 130612,
+      "mode": 420,
+      "path": "share/ack/linux68k/libc.a",
+      "sha256": "e95caaee174bdcfa559f39b9959cdc772be9d93d649fd505095ff400db009768",
+      "type": "file"
+    },
+    {
+      "bytes": 15062,
+      "mode": 420,
+      "path": "share/ack/linux68k/libem.a",
+      "sha256": "2f71014e64e17376fd995d4234b7a450ab6ecdcafb30a87be583b411705894a9",
+      "type": "file"
+    },
+    {
+      "bytes": 1168,
+      "mode": 420,
+      "path": "share/ack/linux68k/libend.a",
+      "sha256": "3bfe3738d9dc1221b9ccd58d7099f9cb02a7f25a81a6ccaeb8f0168619f5d730",
+      "type": "file"
+    },
+    {
+      "bytes": 137164,
+      "mode": 420,
+      "path": "share/ack/linux68k/libfortran.a",
+      "sha256": "4db70f253fe766cc2df649e7ca13ed3544805f1b9e14672f08b447416e10dca5",
+      "type": "file"
+    },
+    {
+      "bytes": 134354,
+      "mode": 420,
+      "path": "share/ack/linux68k/libmodula2.a",
+      "sha256": "0bba5e9e0465b0b2050ce89d314751f7db271b1b666e6854454393897d15acc7",
+      "type": "file"
+    },
+    {
+      "bytes": 12424,
+      "mode": 420,
+      "path": "share/ack/linux68k/liboccam.a",
+      "sha256": "cd48930d540f71cfd6370c3345ea413a89b1c809356ade292d6cc9feb0fae76f",
+      "type": "file"
+    },
+    {
+      "bytes": 42816,
+      "mode": 420,
+      "path": "share/ack/linux68k/libpascal.a",
+      "sha256": "937c0a5d1b6b78a9a16b39b7749a166f0bf5cdc073042b5d65d5a97d25062071",
+      "type": "file"
+    },
+    {
+      "bytes": 9592,
+      "mode": 420,
+      "path": "share/ack/linux68k/libsys.a",
+      "sha256": "cf72c6a2f75edb5eacd24bc31b4fd40a21929b20e0bd38afaeb7d73f8cbabaed",
+      "type": "file"
+    },
+    {
+      "bytes": 728,
+      "mode": 420,
+      "path": "share/ack/linux68k/modula2.o",
+      "sha256": "0a5392bf1d481303af212b5edea440b8f5f9cadfcd764c67c5c23f9833e7fced",
+      "type": "file"
+    },
+    {
+      "bytes": 170,
+      "mode": 420,
+      "path": "share/ack/linux68k/pascal.o",
+      "sha256": "55c607dd1707712f77b336d6623c0f440d257a1284388232ecc3b8485b113788",
+      "type": "file"
+    },
+    {
+      "bytes": 382,
+      "mode": 420,
+      "path": "share/ack/linuxmips/boot.o",
+      "sha256": "6501bd9b65af1014afff1cd2dab130e0ceaf5732aa34869db370ee3acb010611",
+      "type": "file"
+    },
+    {
+      "bytes": 472,
+      "mode": 420,
+      "path": "share/ack/linuxmips/c-ansi.o",
+      "sha256": "54fb442cf3e68851f076fcec658d712f8a159b63905eb291dff9dc7d1f6376d1",
+      "type": "file"
+    },
+    {
+      "bytes": 223,
+      "mode": 420,
+      "path": "share/ack/linuxmips/include/ack/fcntl.h",
+      "sha256": "737ed8c534e0a8c83227f37d1fbaa32b0b8a623fc9ea4b62bf68c3a2d5c9d3db",
+      "type": "file"
+    },
+    {
+      "bytes": 165,
+      "mode": 420,
+      "path": "share/ack/linuxmips/include/ack/plat.h",
+      "sha256": "d25e7b3103b2f346ea7892e1367a56053451111661b3069cbcb0028391c16d68",
+      "type": "file"
+    },
+    {
+      "bytes": 3236,
+      "mode": 420,
+      "path": "share/ack/linuxmips/include/ack/signal.h",
+      "sha256": "210533e9754c9b06232abbc223241215ef6a8c3ae2fda00ba2c802c89de9df0f",
+      "type": "file"
+    },
+    {
+      "bytes": 491,
+      "mode": 420,
+      "path": "share/ack/linuxmips/include/dirent.h",
+      "sha256": "50e1efeaa4b6c44baf3a99cd723ae07af8d41d11a137aea75e67ddfc859be93a",
+      "type": "file"
+    },
+    {
+      "bytes": 1884,
+      "mode": 420,
+      "path": "share/ack/linuxmips/include/sys/ioctl.h",
+      "sha256": "3fd129bb897438552ef955773e250cfae72cc7f38019bd23e4b424bc60300532",
+      "type": "file"
+    },
+    {
+      "bytes": 1340,
+      "mode": 420,
+      "path": "share/ack/linuxmips/include/sys/stat.h",
+      "sha256": "dcf601456cf5e360f02d436fe13b1b8abd30e1034b9deaae9df79b63e8868354",
+      "type": "file"
+    },
+    {
+      "bytes": 166,
+      "mode": 420,
+      "path": "share/ack/linuxmips/include/sys/types.h",
+      "sha256": "33c8aacb81f58087682b4d01b52c6e13842dfb088c663b77dccaec2fef3275cd",
+      "type": "file"
+    },
+    {
+      "bytes": 763,
+      "mode": 420,
+      "path": "share/ack/linuxmips/include/sys/wait.h",
+      "sha256": "3100ed0a0c9921db09a5e6ad1a94dac8e537b604cdd71251488358d9e2961bd7",
+      "type": "file"
+    },
+    {
+      "bytes": 1804,
+      "mode": 420,
+      "path": "share/ack/linuxmips/include/termios.h",
+      "sha256": "e9b69ad4924e6e96b86cdb2057fffe1eb468de5a90b8408090aec5a6d37a5d59",
+      "type": "file"
+    },
+    {
+      "bytes": 373392,
+      "mode": 420,
+      "path": "share/ack/linuxmips/liba68s.a",
+      "sha256": "4438faaecc3d06edfba6e98cf08a6c77a9e5df19f70d0882066ac34812f03474",
+      "type": "file"
+    },
+    {
+      "bytes": 57014,
+      "mode": 420,
+      "path": "share/ack/linuxmips/libbasic.a",
+      "sha256": "e531ef10e0a6bcc4f2cb65d928cbacfe2e1d5dc7297d41ca7e9073c574aacae3",
+      "type": "file"
+    },
+    {
+      "bytes": 301630,
+      "mode": 420,
+      "path": "share/ack/linuxmips/libc.a",
+      "sha256": "41a92a9bb733717d028b865d3d4e8c3a25e0dbe18844af4c7fe8f785a910a82d",
+      "type": "file"
+    },
+    {
+      "bytes": 9480,
+      "mode": 420,
+      "path": "share/ack/linuxmips/libem.a",
+      "sha256": "f1482bd5e4bedaf8439825bfb047acee947f2acf7c84498fa38dd7e61a95741f",
+      "type": "file"
+    },
+    {
+      "bytes": 1168,
+      "mode": 420,
+      "path": "share/ack/linuxmips/libend.a",
+      "sha256": "a889e4267e3f4f6f20b86d2585135a79f6b42215dc78847821198a563adf9351",
+      "type": "file"
+    },
+    {
+      "bytes": 329684,
+      "mode": 420,
+      "path": "share/ack/linuxmips/libfortran.a",
+      "sha256": "6e80875a09b59beb6ba35ceff5a2b43a90f21d95bfed6fb57075835f1d9ca9bd",
+      "type": "file"
+    },
+    {
+      "bytes": 206258,
+      "mode": 420,
+      "path": "share/ack/linuxmips/libmodula2.a",
+      "sha256": "a313f7071a03a3e5587911c798eb41055344bfbd54c8902b11ba69d8009c9b5b",
+      "type": "file"
+    },
+    {
+      "bytes": 27530,
+      "mode": 420,
+      "path": "share/ack/linuxmips/liboccam.a",
+      "sha256": "2350db61cd750ecec7ed5c2b7f59aaad930912cdb680414be323fbc23b5d0601",
+      "type": "file"
+    },
+    {
+      "bytes": 78294,
+      "mode": 420,
+      "path": "share/ack/linuxmips/libpascal.a",
+      "sha256": "d9a02c3ee8b55c96061f03183f78de7a6bb141192f388699405bbd658efc1703",
+      "type": "file"
+    },
+    {
+      "bytes": 14604,
+      "mode": 420,
+      "path": "share/ack/linuxmips/libsys.a",
+      "sha256": "ece47d0e1cfe749b577ba90f9d83fadc56c81de47cf1ce1b1cd2a26d7a6c094c",
+      "type": "file"
+    },
+    {
+      "bytes": 1012,
+      "mode": 420,
+      "path": "share/ack/linuxmips/modula2.o",
+      "sha256": "079938037fdae502af65508622af5cd3c40001394c434e09a07bf1f4f7f8d18d",
+      "type": "file"
+    },
+    {
+      "bytes": 170,
+      "mode": 420,
+      "path": "share/ack/linuxmips/pascal.o",
+      "sha256": "4fcaa13b3cd232e0a629175db6994313669478389c22155b7973c0d8faafa12b",
+      "type": "file"
+    },
+    {
+      "bytes": 375,
+      "mode": 420,
+      "path": "share/ack/linuxppc/boot.o",
+      "sha256": "44fe306b3f8ad8fbd5246ebcb6bc1172994b1522575b1064136ea5a2691b4b07",
+      "type": "file"
+    },
+    {
+      "bytes": 428,
+      "mode": 420,
+      "path": "share/ack/linuxppc/c-ansi.o",
+      "sha256": "ad74c9cc8f911d4d3dbb5fc3e2cc01615dfe2d978667059f2c5c3239b5616f5b",
+      "type": "file"
+    },
+    {
+      "bytes": 337,
+      "mode": 420,
+      "path": "share/ack/linuxppc/include/ack/fcntl.h",
+      "sha256": "c0839873d76155dceea84acc88620dd08605aab0b585a4c788fdacfe584db1a5",
+      "type": "file"
+    },
+    {
+      "bytes": 165,
+      "mode": 420,
+      "path": "share/ack/linuxppc/include/ack/plat.h",
+      "sha256": "d25e7b3103b2f346ea7892e1367a56053451111661b3069cbcb0028391c16d68",
+      "type": "file"
+    },
+    {
+      "bytes": 3236,
+      "mode": 420,
+      "path": "share/ack/linuxppc/include/ack/signal.h",
+      "sha256": "210533e9754c9b06232abbc223241215ef6a8c3ae2fda00ba2c802c89de9df0f",
+      "type": "file"
+    },
+    {
+      "bytes": 491,
+      "mode": 420,
+      "path": "share/ack/linuxppc/include/dirent.h",
+      "sha256": "50e1efeaa4b6c44baf3a99cd723ae07af8d41d11a137aea75e67ddfc859be93a",
+      "type": "file"
+    },
+    {
+      "bytes": 1884,
+      "mode": 420,
+      "path": "share/ack/linuxppc/include/sys/ioctl.h",
+      "sha256": "3fd129bb897438552ef955773e250cfae72cc7f38019bd23e4b424bc60300532",
+      "type": "file"
+    },
+    {
+      "bytes": 1406,
+      "mode": 420,
+      "path": "share/ack/linuxppc/include/sys/stat.h",
+      "sha256": "d148938bd63bb7e5d97e130eb88a7f9baf4f935ff7c16561176bd59a9b06ee7c",
+      "type": "file"
+    },
+    {
+      "bytes": 166,
+      "mode": 420,
+      "path": "share/ack/linuxppc/include/sys/types.h",
+      "sha256": "33c8aacb81f58087682b4d01b52c6e13842dfb088c663b77dccaec2fef3275cd",
+      "type": "file"
+    },
+    {
+      "bytes": 763,
+      "mode": 420,
+      "path": "share/ack/linuxppc/include/sys/wait.h",
+      "sha256": "3100ed0a0c9921db09a5e6ad1a94dac8e537b604cdd71251488358d9e2961bd7",
+      "type": "file"
+    },
+    {
+      "bytes": 1804,
+      "mode": 420,
+      "path": "share/ack/linuxppc/include/termios.h",
+      "sha256": "e9b69ad4924e6e96b86cdb2057fffe1eb468de5a90b8408090aec5a6d37a5d59",
+      "type": "file"
+    },
+    {
+      "bytes": 232062,
+      "mode": 420,
+      "path": "share/ack/linuxppc/liba68s.a",
+      "sha256": "54a592cc0a928f21a60a92fc3d992140027465a2f98a25516830f9de207ff4de",
+      "type": "file"
+    },
+    {
+      "bytes": 36744,
+      "mode": 420,
+      "path": "share/ack/linuxppc/libbasic.a",
+      "sha256": "abdbda61a0cc8edb9dabe15a261aad83619a62675a17abb3f97163d80386f724",
+      "type": "file"
+    },
+    {
+      "bytes": 153714,
+      "mode": 420,
+      "path": "share/ack/linuxppc/libc.a",
+      "sha256": "4a8378171e0bf30fb957ac9815aab495ab51253bb8677a3bb004c8308027c28d",
+      "type": "file"
+    },
+    {
+      "bytes": 6330,
+      "mode": 420,
+      "path": "share/ack/linuxppc/libem.a",
+      "sha256": "95d14a8951159fa7de8a8dadc27b0fed6a621b4f01ab1587167a7eff5bb604f4",
+      "type": "file"
+    },
+    {
+      "bytes": 1168,
+      "mode": 420,
+      "path": "share/ack/linuxppc/libend.a",
+      "sha256": "8b8d6a89521cf9e9d7856e570054ae2359bc1dc28fd9526ba901a423c290c303",
+      "type": "file"
+    },
+    {
+      "bytes": 182278,
+      "mode": 420,
+      "path": "share/ack/linuxppc/libfortran.a",
+      "sha256": "1e395960c2ae4c4c5528eaa0b5b08df73688689b481b910f73d3073f96de3db5",
+      "type": "file"
+    },
+    {
+      "bytes": 194882,
+      "mode": 420,
+      "path": "share/ack/linuxppc/libmodula2.a",
+      "sha256": "4b5dbc9516a3b695cc3b4bb7305b3d3ea0255a31f87e6052245e8336f9761254",
+      "type": "file"
+    },
+    {
+      "bytes": 16848,
+      "mode": 420,
+      "path": "share/ack/linuxppc/liboccam.a",
+      "sha256": "3fac9dfee90132f666a4a345a8db40b8a6cf4ca4eb621e52880b9b6192659ce3",
+      "type": "file"
+    },
+    {
+      "bytes": 49730,
+      "mode": 420,
+      "path": "share/ack/linuxppc/libpascal.a",
+      "sha256": "6e17d0b533a10ec4d94c5271c38430e0db96b68bc1180c8c02e81bb0d52b842b",
+      "type": "file"
+    },
+    {
+      "bytes": 12312,
+      "mode": 420,
+      "path": "share/ack/linuxppc/libsys.a",
+      "sha256": "bf31be11496a9d9dff8d9a0181a84de27c52778789059a459e3b8a80c321ec86",
+      "type": "file"
+    },
+    {
+      "bytes": 978,
+      "mode": 420,
+      "path": "share/ack/linuxppc/modula2.o",
+      "sha256": "c6e5969aa4eb1c11786d09643777696375c8aeab32b4db87ad7b50978b23ae5e",
+      "type": "file"
+    },
+    {
+      "bytes": 170,
+      "mode": 420,
+      "path": "share/ack/linuxppc/pascal.o",
+      "sha256": "4fcaa13b3cd232e0a629175db6994313669478389c22155b7973c0d8faafa12b",
+      "type": "file"
+    },
+    {
+      "bytes": 1018,
+      "mode": 420,
+      "path": "share/ack/mcs51/boot.o",
+      "sha256": "0d3594b0e8a24dc019b80f98829ae6016309ff093ec807da9e596e7c4a06c561",
+      "type": "file"
+    },
+    {
+      "bytes": 581,
+      "mode": 420,
+      "path": "share/ack/mcs51/c-ansi.o",
+      "sha256": "00af3204ccc085a5d1762435fcb95441bd3a265fa984711094ccfee295b129ff",
+      "type": "file"
+    },
+    {
+      "bytes": 1538,
+      "mode": 420,
+      "path": "share/ack/mcs51/include/ack/plat.h",
+      "sha256": "d9bec051f6903a2bcccd3cc17144a35efd7b395683478c00e109c66302bec2bb",
+      "type": "file"
+    },
+    {
+      "bytes": 1326,
+      "mode": 420,
+      "path": "share/ack/mcs51/include/ack/signal.h",
+      "sha256": "53e5fb4166dc3d46b6482dcdf768bfb756181ea243664217b80d9d116f0d4f5a",
+      "type": "file"
+    },
+    {
+      "bytes": 1687,
+      "mode": 420,
+      "path": "share/ack/mcs51/include/i51code.h",
+      "sha256": "d1071ea7672748bab85477e145a91daa0e06a3b0032f5391ef79974f9aa84bcf",
+      "type": "file"
+    },
+    {
+      "bytes": 4541,
+      "mode": 420,
+      "path": "share/ack/mcs51/include/mcs51.h",
+      "sha256": "cc8debea2a6c9ba952379209661dd1a8ffe6e726f236fdb3c6ed94bf388fa28b",
+      "type": "file"
+    },
+    {
+      "bytes": 3387,
+      "mode": 420,
+      "path": "share/ack/mcs51/include/sgtty.h",
+      "sha256": "4cd5d8a3d993bc506cf62687fb79eb1363edcfb9ba5a3a9b32c676cd2ffca18b",
+      "type": "file"
+    },
+    {
+      "bytes": 316,
+      "mode": 420,
+      "path": "share/ack/mcs51/include/sys/timeb.h",
+      "sha256": "79cd468006d179a361414e91855e87e10b3b004b09eff09d58ffc39ce02dd757",
+      "type": "file"
+    },
+    {
+      "bytes": 426,
+      "mode": 420,
+      "path": "share/ack/mcs51/include/sys/types.h",
+      "sha256": "143e91cf5c4a65d56d4c5ac6256db4ec8a1b6f1dd977e426b525b3cf85a1f030",
+      "type": "file"
+    },
+    {
+      "bytes": 57640,
+      "mode": 420,
+      "path": "share/ack/mcs51/libbasic.a",
+      "sha256": "444654486ede0b7b8baa38735326746f3fab89d15553d6ff77c0a331ef025b86",
+      "type": "file"
+    },
+    {
+      "bytes": 307276,
+      "mode": 420,
+      "path": "share/ack/mcs51/libc.a",
+      "sha256": "d3a79fd9b19f454659f68abea8667a8f9cac1c772870fa86d85113bd0c0d9dd3",
+      "type": "file"
+    },
+    {
+      "bytes": 278068,
+      "mode": 420,
+      "path": "share/ack/mcs51/libem.a",
+      "sha256": "d4b02822b5e811a0805d9f4157a783b4d13b048eda208fb8ffb65b4fa92155ef",
+      "type": "file"
+    },
+    {
+      "bytes": 1318,
+      "mode": 420,
+      "path": "share/ack/mcs51/libend.a",
+      "sha256": "e4ee9d398b6de48df00d03efcd6275e796caa34d1902e2f44c7777e34591b388",
+      "type": "file"
+    },
+    {
+      "bytes": 356264,
+      "mode": 420,
+      "path": "share/ack/mcs51/libfortran.a",
+      "sha256": "4d29e6af40463fb31dd8c29610284b31882b74be73a2d095c1441b0cbc786349",
+      "type": "file"
+    },
+    {
+      "bytes": 48256,
+      "mode": 420,
+      "path": "share/ack/mcs51/libfp.a",
+      "sha256": "ff628afb51629389d2e72fc781486affa792f03aa738e8c4fcc31e6c9f42f3f2",
+      "type": "file"
+    },
+    {
+      "bytes": 211432,
+      "mode": 420,
+      "path": "share/ack/mcs51/libmodula2.a",
+      "sha256": "533ad9cae148d13e08338b6c3232d14ccdd19ecfd3941c6440062460376006eb",
+      "type": "file"
+    },
+    {
+      "bytes": 27542,
+      "mode": 420,
+      "path": "share/ack/mcs51/liboccam.a",
+      "sha256": "5da716f69e79c6350935c4df0ef20395ff213eb318226370b1370d199c93839b",
+      "type": "file"
+    },
+    {
+      "bytes": 98504,
+      "mode": 420,
+      "path": "share/ack/mcs51/libpascal.a",
+      "sha256": "dd7637ac56f69294eabf346d3ca989b79f9d6210e83d88fa99646b798516adb1",
+      "type": "file"
+    },
+    {
+      "bytes": 42228,
+      "mode": 420,
+      "path": "share/ack/mcs51/libsys.a",
+      "sha256": "18594439adf4b61b58ef70da20f6f062a5135ee22413dc1c110f4dfae4691110",
+      "type": "file"
+    },
+    {
+      "bytes": 1265,
+      "mode": 420,
+      "path": "share/ack/mcs51/modula2.o",
+      "sha256": "03243d88627404774ef800249b8df5d9930a3ba7e76effb9fa196e2a5ab7ac67",
+      "type": "file"
+    },
+    {
+      "bytes": 284,
+      "mode": 420,
+      "path": "share/ack/mcs51/pascal.o",
+      "sha256": "5928b923fbaa7f8237dd7bd10ef56bac504e0e1341dd2b4cab3de5b2dcc48ade",
+      "type": "file"
+    },
+    {
+      "bytes": 3929,
+      "mode": 420,
+      "path": "share/ack/minix/include/ack/fcntl.h",
+      "sha256": "b22f426ecb631f38c69a6f369fde11ed8c68a467aeb7cfdac7ff5dde2d926cfd",
+      "type": "file"
+    },
+    {
+      "bytes": 1920,
+      "mode": 420,
+      "path": "share/ack/minix/include/ack/limits.h",
+      "sha256": "d4eea3d6a4240403547b216b82c1d163dc7e602c9a505efba39dc02d4d4bb74f",
+      "type": "file"
+    },
+    {
+      "bytes": 3064,
+      "mode": 420,
+      "path": "share/ack/minix/include/ack/signal.h",
+      "sha256": "9c77ff5c84d0dc873f353360292c9af805b9869c028aab4cecba449e4de02822",
+      "type": "file"
+    },
+    {
+      "bytes": 1331,
+      "mode": 420,
+      "path": "share/ack/minix/include/minix/callnr.h",
+      "sha256": "5b27280da2f353bf89198c997a078412dcf8ac08b307ccdcd7e10ba905dc5fba",
+      "type": "file"
+    },
+    {
+      "bytes": 7588,
+      "mode": 420,
+      "path": "share/ack/minix/include/minix/com.h",
+      "sha256": "36d5e5ddadd5551393db88021a1059d61fc8a313a368cafcff892b3c58159a47",
+      "type": "file"
+    },
+    {
+      "bytes": 3564,
+      "mode": 420,
+      "path": "share/ack/minix/include/minix/const.h",
+      "sha256": "51a477fd081ffd229bce558444eac7a68c8a6b3759f19b97911c7eeb675d4497",
+      "type": "file"
+    },
+    {
+      "bytes": 3910,
+      "mode": 420,
+      "path": "share/ack/minix/include/minix/type.h",
+      "sha256": "27bdf672cfd5a72fdc815e3af8273d520d3c91fcfc00ad7860f0a2195154723f",
+      "type": "file"
+    },
+    {
+      "bytes": 2464,
+      "mode": 420,
+      "path": "share/ack/minix/include/sgtty.h",
+      "sha256": "8a1b3050ef1432636b4c10b5531f5989208f697c6b306fcae656df245a4ca40e",
+      "type": "file"
+    },
+    {
+      "bytes": 890,
+      "mode": 420,
+      "path": "share/ack/minix/include/sys/dir.h",
+      "sha256": "3d4704999840f094f0dedec6926072d0dcf52d867feeb7e1a9413d246a59253e",
+      "type": "file"
+    },
+    {
+      "bytes": 4939,
+      "mode": 420,
+      "path": "share/ack/minix/include/sys/errno.h",
+      "sha256": "499ad83fe18bd501e45e400799c7d7c73d881ee9314fa5f52ebb4777b6f6d76e",
+      "type": "file"
+    },
+    {
+      "bytes": 2799,
+      "mode": 420,
+      "path": "share/ack/minix/include/sys/stat.h",
+      "sha256": "cbba957dfb5aa3bf5229e91836c07b68cf9ecc023cc75b4694d4de894ddbce28",
+      "type": "file"
+    },
+    {
+      "bytes": 660,
+      "mode": 420,
+      "path": "share/ack/minix/include/sys/types.h",
+      "sha256": "95b64fbb8d9adf4a56f137ccf859c3f66835d9b9e4280fd25532e77aab76c1fa",
+      "type": "file"
+    },
+    {
+      "bytes": 1224,
+      "mode": 420,
+      "path": "share/ack/minix/include/sys/wait.h",
+      "sha256": "0938a92670e8901c262d1a8e01afec8c4c509ebd2864427753a4f691af03437f",
+      "type": "file"
+    },
+    {
+      "bytes": 286,
+      "mode": 420,
+      "path": "share/ack/minix/include/utime.h",
+      "sha256": "ee2bc8eff7230a5d4a53c41ad2123f0b65640fca0f0bfce512f2251b21d6d771",
+      "type": "file"
+    },
+    {
+      "bytes": 864,
+      "mode": 420,
+      "path": "share/ack/minix68k/boot.o",
+      "sha256": "3594cfab0703a1154c8d5a0324836deeaecac04b09d2093739d0b8a247c3152d",
+      "type": "file"
+    },
+    {
+      "bytes": 382,
+      "mode": 420,
+      "path": "share/ack/minix68k/c-ansi.o",
+      "sha256": "5786db78ac76cb96201f56058e036c09f8bd9f39210b949a002b75b993fd7479",
+      "type": "file"
+    },
+    {
+      "bytes": 3781,
+      "mode": 420,
+      "path": "share/ack/minix68k/include/a.out.h",
+      "sha256": "71ca33149c7a94dbb447c3b760c01ec33a20b5cfcbef3d85281a9370e94697e9",
+      "type": "file"
+    },
+    {
+      "bytes": 3929,
+      "mode": 420,
+      "path": "share/ack/minix68k/include/ack/fcntl.h",
+      "sha256": "b22f426ecb631f38c69a6f369fde11ed8c68a467aeb7cfdac7ff5dde2d926cfd",
+      "type": "file"
+    },
+    {
+      "bytes": 1920,
+      "mode": 420,
+      "path": "share/ack/minix68k/include/ack/limits.h",
+      "sha256": "d4eea3d6a4240403547b216b82c1d163dc7e602c9a505efba39dc02d4d4bb74f",
+      "type": "file"
+    },
+    {
+      "bytes": 300,
+      "mode": 420,
+      "path": "share/ack/minix68k/include/ack/plat.h",
+      "sha256": "95d40078583a91dbde49017603fec593cbf7677e4e919acf8ef5a323584eaf19",
+      "type": "file"
+    },
+    {
+      "bytes": 3064,
+      "mode": 420,
+      "path": "share/ack/minix68k/include/ack/signal.h",
+      "sha256": "9c77ff5c84d0dc873f353360292c9af805b9869c028aab4cecba449e4de02822",
+      "type": "file"
+    },
+    {
+      "bytes": 1331,
+      "mode": 420,
+      "path": "share/ack/minix68k/include/minix/callnr.h",
+      "sha256": "5b27280da2f353bf89198c997a078412dcf8ac08b307ccdcd7e10ba905dc5fba",
+      "type": "file"
+    },
+    {
+      "bytes": 7588,
+      "mode": 420,
+      "path": "share/ack/minix68k/include/minix/com.h",
+      "sha256": "36d5e5ddadd5551393db88021a1059d61fc8a313a368cafcff892b3c58159a47",
+      "type": "file"
+    },
+    {
+      "bytes": 4985,
+      "mode": 420,
+      "path": "share/ack/minix68k/include/minix/config.h",
+      "sha256": "e9211b11e06f5494f3725156568a2f4afd54c41a188f14ee6b9a99b4cfbcc4b1",
+      "type": "file"
+    },
+    {
+      "bytes": 3564,
+      "mode": 420,
+      "path": "share/ack/minix68k/include/minix/const.h",
+      "sha256": "51a477fd081ffd229bce558444eac7a68c8a6b3759f19b97911c7eeb675d4497",
+      "type": "file"
+    },
+    {
+      "bytes": 3910,
+      "mode": 420,
+      "path": "share/ack/minix68k/include/minix/type.h",
+      "sha256": "27bdf672cfd5a72fdc815e3af8273d520d3c91fcfc00ad7860f0a2195154723f",
+      "type": "file"
+    },
+    {
+      "bytes": 2464,
+      "mode": 420,
+      "path": "share/ack/minix68k/include/sgtty.h",
+      "sha256": "8a1b3050ef1432636b4c10b5531f5989208f697c6b306fcae656df245a4ca40e",
+      "type": "file"
+    },
+    {
+      "bytes": 890,
+      "mode": 420,
+      "path": "share/ack/minix68k/include/sys/dir.h",
+      "sha256": "3d4704999840f094f0dedec6926072d0dcf52d867feeb7e1a9413d246a59253e",
+      "type": "file"
+    },
+    {
+      "bytes": 4939,
+      "mode": 420,
+      "path": "share/ack/minix68k/include/sys/errno.h",
+      "sha256": "499ad83fe18bd501e45e400799c7d7c73d881ee9314fa5f52ebb4777b6f6d76e",
+      "type": "file"
+    },
+    {
+      "bytes": 2799,
+      "mode": 420,
+      "path": "share/ack/minix68k/include/sys/stat.h",
+      "sha256": "cbba957dfb5aa3bf5229e91836c07b68cf9ecc023cc75b4694d4de894ddbce28",
+      "type": "file"
+    },
+    {
+      "bytes": 660,
+      "mode": 420,
+      "path": "share/ack/minix68k/include/sys/types.h",
+      "sha256": "95b64fbb8d9adf4a56f137ccf859c3f66835d9b9e4280fd25532e77aab76c1fa",
+      "type": "file"
+    },
+    {
+      "bytes": 1224,
+      "mode": 420,
+      "path": "share/ack/minix68k/include/sys/wait.h",
+      "sha256": "0938a92670e8901c262d1a8e01afec8c4c509ebd2864427753a4f691af03437f",
+      "type": "file"
+    },
+    {
+      "bytes": 286,
+      "mode": 420,
+      "path": "share/ack/minix68k/include/utime.h",
+      "sha256": "ee2bc8eff7230a5d4a53c41ad2123f0b65640fca0f0bfce512f2251b21d6d771",
+      "type": "file"
+    },
+    {
+      "bytes": 187122,
+      "mode": 420,
+      "path": "share/ack/minix68k/liba68s.a",
+      "sha256": "f5443006c3f76149b699e551a07347a4a22c242f50fd1be7f64878565f0b07c9",
+      "type": "file"
+    },
+    {
+      "bytes": 28990,
+      "mode": 420,
+      "path": "share/ack/minix68k/libbasic.a",
+      "sha256": "5fa97d63f9ad195a4877e84e2c09b415f8f1d2fd0bf7adbe9c0ee7947af90346",
+      "type": "file"
+    },
+    {
+      "bytes": 130058,
+      "mode": 420,
+      "path": "share/ack/minix68k/libc.a",
+      "sha256": "6a884c425be6f8b22730de223215e5e463cbd09997d999a1643ade7a3c2383b3",
+      "type": "file"
+    },
+    {
+      "bytes": 13460,
+      "mode": 420,
+      "path": "share/ack/minix68k/libem.a",
+      "sha256": "6c24f85e63a8a5be48469e19a5b691cb5ed1d1dd4295babf5a195dff9ce5c5be",
+      "type": "file"
+    },
+    {
+      "bytes": 1132,
+      "mode": 420,
+      "path": "share/ack/minix68k/libend.a",
+      "sha256": "1b58496ec451139b8b35d4300236f681501b652ce35c1f5a9619aaa560ee3bfb",
+      "type": "file"
+    },
+    {
+      "bytes": 143938,
+      "mode": 420,
+      "path": "share/ack/minix68k/libfortran.a",
+      "sha256": "d1a7f07ad46657e714878d93ccba311046c0a52246dd0836b98269abdb21aa52",
+      "type": "file"
+    },
+    {
+      "bytes": 135808,
+      "mode": 420,
+      "path": "share/ack/minix68k/libmodula2.a",
+      "sha256": "2ab24278d9d0df7269724d15e49357538d19d03886ebeb8ed06bd4bf3e0e09c4",
+      "type": "file"
+    },
+    {
+      "bytes": 12498,
+      "mode": 420,
+      "path": "share/ack/minix68k/liboccam.a",
+      "sha256": "03d5fc85b70015607f0eb08da78f06fcaf1792da11cc3371b433449a6b00b8b7",
+      "type": "file"
+    },
+    {
+      "bytes": 44942,
+      "mode": 420,
+      "path": "share/ack/minix68k/libpascal.a",
+      "sha256": "976024aec2a3d1906ab4e57569988941a94895f428a202f2f57000e5fbb04318",
+      "type": "file"
+    },
+    {
+      "bytes": 45936,
+      "mode": 420,
+      "path": "share/ack/minix68k/libsys.a",
+      "sha256": "b7727d63fdc228c1a9ba5d3c2c7d209048c81a00a0e849f67fbb28fee32b52d0",
+      "type": "file"
+    },
+    {
+      "bytes": 728,
+      "mode": 420,
+      "path": "share/ack/minix68k/modula2.o",
+      "sha256": "48c3da4b69f72a97572f4eb017358e892b6ffeee046d53a9008ea33f0b1ff085",
+      "type": "file"
+    },
+    {
+      "bytes": 170,
+      "mode": 420,
+      "path": "share/ack/minix68k/pascal.o",
+      "sha256": "55c607dd1707712f77b336d6623c0f440d257a1284388232ecc3b8485b113788",
+      "type": "file"
+    },
+    {
+      "bytes": 130,
+      "mode": 420,
+      "path": "share/ack/msdos/include/ack/plat.h",
+      "sha256": "cca452705b33eeb6b28b077b52bafa8f1d0ef4667a62b4f63545f1662d979d9c",
+      "type": "file"
+    },
+    {
+      "bytes": 138,
+      "mode": 420,
+      "path": "share/ack/msdos/include/sys/types.h",
+      "sha256": "27a5f47c5b1cf634daeeb1fc418f4153a631347bd9d068d34193ac1a0f64da84",
+      "type": "file"
+    },
+    {
+      "bytes": 1290,
+      "mode": 420,
+      "path": "share/ack/msdos386/boot.o",
+      "sha256": "0e695b063191e2ece550288c9785b1cb298adebb52c44136f7861b39d6ac8b16",
+      "type": "file"
+    },
+    {
+      "bytes": 373,
+      "mode": 420,
+      "path": "share/ack/msdos386/c-ansi.o",
+      "sha256": "99972e9783056ba733f24f3e80ffeb22cad4c5115420c2dd44cd0ba2198ab283",
+      "type": "file"
+    },
+    {
+      "bytes": 88,
+      "mode": 420,
+      "path": "share/ack/msdos386/include/ack/plat.h",
+      "sha256": "3514d599e18f824d364550ec2acdd17db84494709aa8e99c3dd6a0bfdaf0be4d",
+      "type": "file"
+    },
+    {
+      "bytes": 138,
+      "mode": 420,
+      "path": "share/ack/msdos386/include/sys/types.h",
+      "sha256": "27a5f47c5b1cf634daeeb1fc418f4153a631347bd9d068d34193ac1a0f64da84",
+      "type": "file"
+    },
+    {
+      "bytes": 184314,
+      "mode": 420,
+      "path": "share/ack/msdos386/liba68s.a",
+      "sha256": "9349729855d58022845e1543a616951d94e85929a57a8617cd041b99e274b23c",
+      "type": "file"
+    },
+    {
+      "bytes": 27502,
+      "mode": 420,
+      "path": "share/ack/msdos386/libbasic.a",
+      "sha256": "adb08a76e75b1024bceb999688a5a0a4b275506d76a43d2719bd66f1bc52bf55",
+      "type": "file"
+    },
+    {
+      "bytes": 130956,
+      "mode": 420,
+      "path": "share/ack/msdos386/libc.a",
+      "sha256": "4e063983b75184d86dec14389bb8ed95be624cbc89d70d7c07b8a704e5ec5c29",
+      "type": "file"
+    },
+    {
+      "bytes": 17934,
+      "mode": 420,
+      "path": "share/ack/msdos386/libem.a",
+      "sha256": "0480eeb28da0a2b085a820c19018221adbb358a017a2a56af1e45a1bd4ca282a",
+      "type": "file"
+    },
+    {
+      "bytes": 1168,
+      "mode": 420,
+      "path": "share/ack/msdos386/libend.a",
+      "sha256": "00aade0d4cf83ef39b5adc94d69a07aab30cd9a64fe6cdf63f046c747eb3a673",
+      "type": "file"
+    },
+    {
+      "bytes": 138306,
+      "mode": 420,
+      "path": "share/ack/msdos386/libfortran.a",
+      "sha256": "163e4f52cd0a2bb17965fffc03be4f4c94087492568683fb697c5e5af0c4208b",
+      "type": "file"
+    },
+    {
+      "bytes": 129876,
+      "mode": 420,
+      "path": "share/ack/msdos386/libmodula2.a",
+      "sha256": "cb10c9c3fc06575b0afc4e4214b65365aa6849c613663c0818636bf36670361b",
+      "type": "file"
+    },
+    {
+      "bytes": 14486,
+      "mode": 420,
+      "path": "share/ack/msdos386/liboccam.a",
+      "sha256": "f198209873e0d128010174c43a5aaf9a28387aa110b2a9862f261d7a6201c914",
+      "type": "file"
+    },
+    {
+      "bytes": 42486,
+      "mode": 420,
+      "path": "share/ack/msdos386/libpascal.a",
+      "sha256": "81b9d1fd87ed0ec650be3931481b9b87722ce73521fb4df4587715a97b14acb3",
+      "type": "file"
+    },
+    {
+      "bytes": 17578,
+      "mode": 420,
+      "path": "share/ack/msdos386/libsys.a",
+      "sha256": "6eb264f0893f71175c6ec9e2bc1cbb7d410947cd25ffe1efd3d71ae9b7e0b953",
+      "type": "file"
+    },
+    {
+      "bytes": 681,
+      "mode": 420,
+      "path": "share/ack/msdos386/modula2.o",
+      "sha256": "52e8e4950b3d8162989bfb3dea3440d6c48d9b518f1d4babb022c5aed51dc751",
+      "type": "file"
+    },
+    {
+      "bytes": 170,
+      "mode": 420,
+      "path": "share/ack/msdos386/pascal.o",
+      "sha256": "4fcaa13b3cd232e0a629175db6994313669478389c22155b7973c0d8faafa12b",
+      "type": "file"
+    },
+    {
+      "bytes": 804,
+      "mode": 493,
+      "path": "share/ack/msdos386/stub.exe",
+      "sha256": "0e5e47c0cfe596d94c20312919b7e1abd56779d310f8b2b21869355c9ed3fea0",
+      "type": "file"
+    },
+    {
+      "bytes": 883,
+      "mode": 420,
+      "path": "share/ack/msdos86/boot.o",
+      "sha256": "43f5949c1310a414d47e6d5a01a77f9c98f0fee1b869e2d5dfcdf25946a17600",
+      "type": "file"
+    },
+    {
+      "bytes": 363,
+      "mode": 420,
+      "path": "share/ack/msdos86/c-ansi.o",
+      "sha256": "53a4f1b8c174af0f82a9f4bc2dd45d4ca5d09555689c27b759a2275542891449",
+      "type": "file"
+    },
+    {
+      "bytes": 130,
+      "mode": 420,
+      "path": "share/ack/msdos86/include/ack/plat.h",
+      "sha256": "cca452705b33eeb6b28b077b52bafa8f1d0ef4667a62b4f63545f1662d979d9c",
+      "type": "file"
+    },
+    {
+      "bytes": 138,
+      "mode": 420,
+      "path": "share/ack/msdos86/include/sys/types.h",
+      "sha256": "27a5f47c5b1cf634daeeb1fc418f4153a631347bd9d068d34193ac1a0f64da84",
+      "type": "file"
+    },
+    {
+      "bytes": 29726,
+      "mode": 420,
+      "path": "share/ack/msdos86/libbasic.a",
+      "sha256": "443e22769ca319d173fb33614113339eb1b248b693da5579fb07f6218c23709e",
+      "type": "file"
+    },
+    {
+      "bytes": 138944,
+      "mode": 420,
+      "path": "share/ack/msdos86/libc.a",
+      "sha256": "57b5e239e7a44c58dc02a4dc66b07f6df4bc0f63ac65136f34c29acae4a07da1",
+      "type": "file"
+    },
+    {
+      "bytes": 19766,
+      "mode": 420,
+      "path": "share/ack/msdos86/libem.a",
+      "sha256": "6c818ffef84423804f438e0a4e7df1aadfeb552a91d97e0f686c86661aaead2e",
+      "type": "file"
+    },
+    {
+      "bytes": 1168,
+      "mode": 420,
+      "path": "share/ack/msdos86/libend.a",
+      "sha256": "96dda1cb5bcbc1ff71833ca1dc3dca41312faf82c168c465b5cfefd7d98370ac",
+      "type": "file"
+    },
+    {
+      "bytes": 153082,
+      "mode": 420,
+      "path": "share/ack/msdos86/libfortran.a",
+      "sha256": "649ab588d4a6b90b4c2c0c6e0775c7a4b32179211cf3c7508037c0b8d9c7ab65",
+      "type": "file"
+    },
+    {
+      "bytes": 129526,
+      "mode": 420,
+      "path": "share/ack/msdos86/libmodula2.a",
+      "sha256": "38aa15b6ed538a558f6c01f0c833183e17cefe6b8ad85592df57c98eb5a5c635",
+      "type": "file"
+    },
+    {
+      "bytes": 14636,
+      "mode": 420,
+      "path": "share/ack/msdos86/liboccam.a",
+      "sha256": "77258d7ef055320269ec7a515f299488fbd5dcc96619120c2cf04b53c2545c17",
+      "type": "file"
+    },
+    {
+      "bytes": 47730,
+      "mode": 420,
+      "path": "share/ack/msdos86/libpascal.a",
+      "sha256": "8a17134fea4f4a0c867cff0a394c280149efea51d88d93248692c8a82bca2b8b",
+      "type": "file"
+    },
+    {
+      "bytes": 13886,
+      "mode": 420,
+      "path": "share/ack/msdos86/libsys.a",
+      "sha256": "a24a904c4a66b3db457d712c8408d9ea3ba3617f803eb25be6f7c06b042330f1",
+      "type": "file"
+    },
+    {
+      "bytes": 692,
+      "mode": 420,
+      "path": "share/ack/msdos86/modula2.o",
+      "sha256": "320ea3fbfe96476efcc8a4f3ab166a034419ae971f5e62083bcaa4b3782b1cb5",
+      "type": "file"
+    },
+    {
+      "bytes": 170,
+      "mode": 420,
+      "path": "share/ack/msdos86/pascal.o",
+      "sha256": "55c607dd1707712f77b336d6623c0f440d257a1284388232ecc3b8485b113788",
+      "type": "file"
+    },
+    {
+      "bytes": 298,
+      "mode": 420,
+      "path": "share/ack/osx/include/ack/fcntl.h",
+      "sha256": "c96caea0f055ea39fa102db43cc085c3ae401b3219159d836a8847ba5065d897",
+      "type": "file"
+    },
+    {
+      "bytes": 165,
+      "mode": 420,
+      "path": "share/ack/osx/include/ack/plat.h",
+      "sha256": "d25e7b3103b2f346ea7892e1367a56053451111661b3069cbcb0028391c16d68",
+      "type": "file"
+    },
+    {
+      "bytes": 1441,
+      "mode": 420,
+      "path": "share/ack/osx/include/ack/signal.h",
+      "sha256": "fa251e5977453a1a4f4be78b4574e2d75ab9db11d4b6028d9181bc50273c6ff7",
+      "type": "file"
+    },
+    {
+      "bytes": 283,
+      "mode": 420,
+      "path": "share/ack/osx/include/sys/dirent.h",
+      "sha256": "9310a5aece41eac1083b7f00e3cb35c5dbb345fac9eea3264acead12c8b90db2",
+      "type": "file"
+    },
+    {
+      "bytes": 141,
+      "mode": 420,
+      "path": "share/ack/osx/include/sys/ioctl.h",
+      "sha256": "b04cd8d4616e4d2529cf9c9bf33d34cf0e69e707c003792ca95fde8b44899e1e",
+      "type": "file"
+    },
+    {
+      "bytes": 362,
+      "mode": 420,
+      "path": "share/ack/osx/include/sys/mman.h",
+      "sha256": "fd76ec03c564df80091a036704c909a80e4e34217db7cd24e3610a7d17c78d72",
+      "type": "file"
+    },
+    {
+      "bytes": 1038,
+      "mode": 420,
+      "path": "share/ack/osx/include/sys/stat.h",
+      "sha256": "a5df0266ad7c56ed716d31a0627682ee05b81958f4f782f670ca5dbf8aa72cad",
+      "type": "file"
+    },
+    {
+      "bytes": 426,
+      "mode": 420,
+      "path": "share/ack/osx/include/sys/types.h",
+      "sha256": "143e91cf5c4a65d56d4c5ac6256db4ec8a1b6f1dd977e426b525b3cf85a1f030",
+      "type": "file"
+    },
+    {
+      "bytes": 416,
+      "mode": 420,
+      "path": "share/ack/osx386/boot.o",
+      "sha256": "b540fcedad30a1a756830e60ec131fa3f62d4ee717a241140cdfed1ce4886165",
+      "type": "file"
+    },
+    {
+      "bytes": 373,
+      "mode": 420,
+      "path": "share/ack/osx386/c-ansi.o",
+      "sha256": "99972e9783056ba733f24f3e80ffeb22cad4c5115420c2dd44cd0ba2198ab283",
+      "type": "file"
+    },
+    {
+      "bytes": 184314,
+      "mode": 420,
+      "path": "share/ack/osx386/liba68s.a",
+      "sha256": "4fb072825ee24294c473d1374110dd45c5f79c40a9ba04bac47684cb97d201f5",
+      "type": "file"
+    },
+    {
+      "bytes": 27502,
+      "mode": 420,
+      "path": "share/ack/osx386/libbasic.a",
+      "sha256": "d66a261a10d2973d0714ae3e37077ac417c6feed36300e624c05d5c0de62c251",
+      "type": "file"
+    },
+    {
+      "bytes": 131098,
+      "mode": 420,
+      "path": "share/ack/osx386/libc.a",
+      "sha256": "d0aabc95379094eb876443a5a700552e205d96ec1105d6ac78741bfdc84ec83e",
+      "type": "file"
+    },
+    {
+      "bytes": 17934,
+      "mode": 420,
+      "path": "share/ack/osx386/libem.a",
+      "sha256": "f1c0a5bb64883454156e7ffd4bc93bd9656a239ef22e289bdeefcfa5fc836fe8",
+      "type": "file"
+    },
+    {
+      "bytes": 1168,
+      "mode": 420,
+      "path": "share/ack/osx386/libend.a",
+      "sha256": "d4902379a67c06417cafb0e20a8c3295b214d0fc917509fd06b3205a714748a4",
+      "type": "file"
+    },
+    {
+      "bytes": 138572,
+      "mode": 420,
+      "path": "share/ack/osx386/libfortran.a",
+      "sha256": "44ef10a23ca1cf05965474214ee71c60fc9311e4f005f09a1e1173fa9ca179e0",
+      "type": "file"
+    },
+    {
+      "bytes": 129906,
+      "mode": 420,
+      "path": "share/ack/osx386/libmodula2.a",
+      "sha256": "faace339017e560f7cf7794f031fc08e51ca42dce09470a5108cc70b1195d702",
+      "type": "file"
+    },
+    {
+      "bytes": 11930,
+      "mode": 420,
+      "path": "share/ack/osx386/liboccam.a",
+      "sha256": "5850ceb3bda27d3e800ad490a200661c015c8036badadb0355feb49ba0c3dc32",
+      "type": "file"
+    },
+    {
+      "bytes": 42514,
+      "mode": 420,
+      "path": "share/ack/osx386/libpascal.a",
+      "sha256": "0977c56c1c3ce01fb1559bd48a69bf7403b1495bed12182d3d149fb37b6c5e81",
+      "type": "file"
+    },
+    {
+      "bytes": 5854,
+      "mode": 420,
+      "path": "share/ack/osx386/libsys.a",
+      "sha256": "88e96aa1877673b3e5b04329151934ceb84186776560f69e4b1a1b22e56332ae",
+      "type": "file"
+    },
+    {
+      "bytes": 681,
+      "mode": 420,
+      "path": "share/ack/osx386/modula2.o",
+      "sha256": "52e8e4950b3d8162989bfb3dea3440d6c48d9b518f1d4babb022c5aed51dc751",
+      "type": "file"
+    },
+    {
+      "bytes": 170,
+      "mode": 420,
+      "path": "share/ack/osx386/pascal.o",
+      "sha256": "4fcaa13b3cd232e0a629175db6994313669478389c22155b7973c0d8faafa12b",
+      "type": "file"
+    },
+    {
+      "bytes": 375,
+      "mode": 420,
+      "path": "share/ack/osxppc/boot.o",
+      "sha256": "d7edbb6592bd76983f1286da7ad615fdabe0742f96798b9362e998ceb09ea0a1",
+      "type": "file"
+    },
+    {
+      "bytes": 428,
+      "mode": 420,
+      "path": "share/ack/osxppc/c-ansi.o",
+      "sha256": "ad74c9cc8f911d4d3dbb5fc3e2cc01615dfe2d978667059f2c5c3239b5616f5b",
+      "type": "file"
+    },
+    {
+      "bytes": 232062,
+      "mode": 420,
+      "path": "share/ack/osxppc/liba68s.a",
+      "sha256": "648cf9fe53a7db008ae24ed51f2325af358b0d8d18bfa3ed3b8e4f8b549e4a76",
+      "type": "file"
+    },
+    {
+      "bytes": 36744,
+      "mode": 420,
+      "path": "share/ack/osxppc/libbasic.a",
+      "sha256": "1099dae9cdf38ab8b3749da695dafc8a6830811c18c93adae4db83681c4d90ef",
+      "type": "file"
+    },
+    {
+      "bytes": 153714,
+      "mode": 420,
+      "path": "share/ack/osxppc/libc.a",
+      "sha256": "aa6c77fc0b48bcc998a3966f4f84b5374dbf56d223ca0e97ba50081b7ecf5ba2",
+      "type": "file"
+    },
+    {
+      "bytes": 6330,
+      "mode": 420,
+      "path": "share/ack/osxppc/libem.a",
+      "sha256": "a2cf0477c4d2e978b42c6a15bb3a6db71fb81ff9ca04d62bd7f49bd17561fe4a",
+      "type": "file"
+    },
+    {
+      "bytes": 1168,
+      "mode": 420,
+      "path": "share/ack/osxppc/libend.a",
+      "sha256": "52fe1806482598d686a08c7b75f27ff4fadb80622b5d903d156596afa03db302",
+      "type": "file"
+    },
+    {
+      "bytes": 181912,
+      "mode": 420,
+      "path": "share/ack/osxppc/libfortran.a",
+      "sha256": "f926598ff2bf184f36933c1ff7cc86e8d3909e96d336ee5b66f0746b214eba9c",
+      "type": "file"
+    },
+    {
+      "bytes": 194882,
+      "mode": 420,
+      "path": "share/ack/osxppc/libmodula2.a",
+      "sha256": "fa018154312de7d170e1b442bb9d0de3ef3d43154f74db1e7c50a7056b415911",
+      "type": "file"
+    },
+    {
+      "bytes": 16820,
+      "mode": 420,
+      "path": "share/ack/osxppc/liboccam.a",
+      "sha256": "63952bc3139cb71b52c98e129a84fea1634f218b6ba124b21e89c57a9f988b38",
+      "type": "file"
+    },
+    {
+      "bytes": 49702,
+      "mode": 420,
+      "path": "share/ack/osxppc/libpascal.a",
+      "sha256": "cd305c42a4cd43cac2e717e29e935de2563622b6fc8530ba530eb8df3ebebd31",
+      "type": "file"
+    },
+    {
+      "bytes": 6314,
+      "mode": 420,
+      "path": "share/ack/osxppc/libsys.a",
+      "sha256": "5a83cc80214832f4e94ebdf82118bde46484d50b07815c59ebc9de2df1a90871",
+      "type": "file"
+    },
+    {
+      "bytes": 978,
+      "mode": 420,
+      "path": "share/ack/osxppc/modula2.o",
+      "sha256": "c6e5969aa4eb1c11786d09643777696375c8aeab32b4db87ad7b50978b23ae5e",
+      "type": "file"
+    },
+    {
+      "bytes": 170,
+      "mode": 420,
+      "path": "share/ack/osxppc/pascal.o",
+      "sha256": "4fcaa13b3cd232e0a629175db6994313669478389c22155b7973c0d8faafa12b",
+      "type": "file"
+    },
+    {
+      "bytes": 1405,
+      "mode": 420,
+      "path": "share/ack/pc86/boot.o",
+      "sha256": "5595330c83c6b2bcc1990f4bb1cd068cdb6f112d1c5b28d661c1f6ce7e21997c",
+      "type": "file"
+    },
+    {
+      "bytes": 363,
+      "mode": 420,
+      "path": "share/ack/pc86/c-ansi.o",
+      "sha256": "53a4f1b8c174af0f82a9f4bc2dd45d4ca5d09555689c27b759a2275542891449",
+      "type": "file"
+    },
+    {
+      "bytes": 128,
+      "mode": 420,
+      "path": "share/ack/pc86/include/ack/plat.h",
+      "sha256": "c5016e87b43d7a3a159672769d3c0303033bce09515a5731147ae641f02fe9f8",
+      "type": "file"
+    },
+    {
+      "bytes": 137,
+      "mode": 420,
+      "path": "share/ack/pc86/include/sys/types.h",
+      "sha256": "8343235eefb2c030d6dba9846155898f81b9948d1da1f653e20233d62dbf2aff",
+      "type": "file"
+    },
+    {
+      "bytes": 29726,
+      "mode": 420,
+      "path": "share/ack/pc86/libbasic.a",
+      "sha256": "d51c8531067cac61cc1c2eeefdf60518a7afb05a4cb96828a30d66f7a9627198",
+      "type": "file"
+    },
+    {
+      "bytes": 138902,
+      "mode": 420,
+      "path": "share/ack/pc86/libc.a",
+      "sha256": "50f7399c315711304f04941c87fb580da9069ca6fbd32d50fee189952752a75a",
+      "type": "file"
+    },
+    {
+      "bytes": 19766,
+      "mode": 420,
+      "path": "share/ack/pc86/libem.a",
+      "sha256": "bed6c442b41e4e6494a67604b755a419de367c8f6c981e0ce1f569fe45c9e835",
+      "type": "file"
+    },
+    {
+      "bytes": 1168,
+      "mode": 420,
+      "path": "share/ack/pc86/libend.a",
+      "sha256": "afa28ec021cd361503a4a7f6a25fb5cae16a85195e6c390a7bc42b95ff97002c",
+      "type": "file"
+    },
+    {
+      "bytes": 153064,
+      "mode": 420,
+      "path": "share/ack/pc86/libfortran.a",
+      "sha256": "5e34c202a58759904b679acd1d9eb9e27f01bd52ef6d9651610c13349739c774",
+      "type": "file"
+    },
+    {
+      "bytes": 129524,
+      "mode": 420,
+      "path": "share/ack/pc86/libmodula2.a",
+      "sha256": "6c06785c94f27620d9a6e359f324459b9d5c25b883943233ff2883d354791da1",
+      "type": "file"
+    },
+    {
+      "bytes": 12886,
+      "mode": 420,
+      "path": "share/ack/pc86/liboccam.a",
+      "sha256": "262d64088855e1f3ac59192456039eba00c2cbdc9967cefd03d06dc8f6b12cfa",
+      "type": "file"
+    },
+    {
+      "bytes": 47730,
+      "mode": 420,
+      "path": "share/ack/pc86/libpascal.a",
+      "sha256": "54f8419d7203a0dbddbd09a4ff678bbc79813e57a7b3180668173576aaf001b0",
+      "type": "file"
+    },
+    {
+      "bytes": 5716,
+      "mode": 420,
+      "path": "share/ack/pc86/libsys.a",
+      "sha256": "cb11ad91e3c83b4eb42d05a13d0094da6face5ad2a4f639730d818a003ea8374",
+      "type": "file"
+    },
+    {
+      "bytes": 692,
+      "mode": 420,
+      "path": "share/ack/pc86/modula2.o",
+      "sha256": "320ea3fbfe96476efcc8a4f3ab166a034419ae971f5e62083bcaa4b3782b1cb5",
+      "type": "file"
+    },
+    {
+      "bytes": 170,
+      "mode": 420,
+      "path": "share/ack/pc86/pascal.o",
+      "sha256": "55c607dd1707712f77b336d6623c0f440d257a1284388232ecc3b8485b113788",
+      "type": "file"
+    },
+    {
+      "bytes": 891,
+      "mode": 420,
+      "path": "share/ack/pdpv7/boot.o",
+      "sha256": "8bff076ee6b701d8c43b089fe5eb848f0582b8725883247462be7f6be11b3989",
+      "type": "file"
+    },
+    {
+      "bytes": 368,
+      "mode": 420,
+      "path": "share/ack/pdpv7/c-ansi.o",
+      "sha256": "2da2cd2a2d6b2c13d4b37dabf832da31cee453babb517a92a43af5018beb3d76",
+      "type": "file"
+    },
+    {
+      "bytes": 318,
+      "mode": 420,
+      "path": "share/ack/pdpv7/include/ack/plat.h",
+      "sha256": "a5700c77f1e79489e196346423fc9bff3e698024a293971c2d1583d4f1ea9e5b",
+      "type": "file"
+    },
+    {
+      "bytes": 648,
+      "mode": 420,
+      "path": "share/ack/pdpv7/include/sys/select.h",
+      "sha256": "1ccf45607fd0bfed959b45980894a9c5bff4ed8c06cd00f9ca43ec5eb99f3faf",
+      "type": "file"
+    },
+    {
+      "bytes": 137,
+      "mode": 420,
+      "path": "share/ack/pdpv7/include/sys/types.h",
+      "sha256": "8343235eefb2c030d6dba9846155898f81b9948d1da1f653e20233d62dbf2aff",
+      "type": "file"
+    },
+    {
+      "bytes": 890,
+      "mode": 420,
+      "path": "share/ack/pdpv7/include/termios.h",
+      "sha256": "4b6db9667d5bdf1611958641ccf5db49cbde760d8964a48dd2cc0654253e3ede",
+      "type": "file"
+    },
+    {
+      "bytes": 29694,
+      "mode": 420,
+      "path": "share/ack/pdpv7/libbasic.a",
+      "sha256": "d5c1e88b09192281ede0bf3c791c076fdb6a10058dea28c5780b46f4f18c2a7c",
+      "type": "file"
+    },
+    {
+      "bytes": 135428,
+      "mode": 420,
+      "path": "share/ack/pdpv7/libc.a",
+      "sha256": "fdad8b8be077aa42f6385444c6be24a9a0bf014621c8980c7dfca3fb9eba5b19",
+      "type": "file"
+    },
+    {
+      "bytes": 23248,
+      "mode": 420,
+      "path": "share/ack/pdpv7/libem.a",
+      "sha256": "95499fecf99b7799f898b0487f76408dad01503935c233872ed48eee0b8f218f",
+      "type": "file"
+    },
+    {
+      "bytes": 1132,
+      "mode": 420,
+      "path": "share/ack/pdpv7/libend.a",
+      "sha256": "06e8cad762a8404edb786517556fadcc61e48f0f1007e4ea11dd0d952a74d81d",
+      "type": "file"
+    },
+    {
+      "bytes": 151690,
+      "mode": 420,
+      "path": "share/ack/pdpv7/libfortran.a",
+      "sha256": "e259148e98b881eae4e5982048fc683ba623462522291952391388bbaf31f8dd",
+      "type": "file"
+    },
+    {
+      "bytes": 128534,
+      "mode": 420,
+      "path": "share/ack/pdpv7/libmodula2.a",
+      "sha256": "d8c6427f6457c446c55a78da6d21d5568f33eff8f5d99c6e49677ca7bbe0105d",
+      "type": "file"
+    },
+    {
+      "bytes": 13616,
+      "mode": 420,
+      "path": "share/ack/pdpv7/liboccam.a",
+      "sha256": "abf0c7cd7fce7a1633fa1ae130d775628ef2ea788c72fbddae6c256d10a177bc",
+      "type": "file"
+    },
+    {
+      "bytes": 43360,
+      "mode": 420,
+      "path": "share/ack/pdpv7/libpascal.a",
+      "sha256": "173bbf40a9f184a871be8d3e0fcd2dc8e071ef748c483625cfea2cb9422fab8f",
+      "type": "file"
+    },
+    {
+      "bytes": 25508,
+      "mode": 420,
+      "path": "share/ack/pdpv7/libsys.a",
+      "sha256": "bc08cbf64c918e87d89512067c3698a8d62278e49adc4baa3452d456ab2804af",
+      "type": "file"
+    },
+    {
+      "bytes": 721,
+      "mode": 420,
+      "path": "share/ack/pdpv7/modula2.o",
+      "sha256": "c2bf576665e5adf1d373df38e47073cfab507d2d7c785a934a3224f7546f6ab8",
+      "type": "file"
+    },
+    {
+      "bytes": 170,
+      "mode": 420,
+      "path": "share/ack/pdpv7/pascal.o",
+      "sha256": "55c607dd1707712f77b336d6623c0f440d257a1284388232ecc3b8485b113788",
+      "type": "file"
+    },
+    {
+      "bytes": 1362,
+      "mode": 420,
+      "path": "share/ack/rpi/boot.o",
+      "sha256": "236b13524c1ae6cd45bb5b142a61228749079619165ffc82a9caf98855f11dbc",
+      "type": "file"
+    },
+    {
+      "bytes": 392,
+      "mode": 420,
+      "path": "share/ack/rpi/c-ansi.o",
+      "sha256": "5d4021f4b0e2355d517de6fb71021ea0b29c659b3471d72297c7017d870c83bb",
+      "type": "file"
+    },
+    {
+      "bytes": 315,
+      "mode": 420,
+      "path": "share/ack/rpi/include/ack/plat.h",
+      "sha256": "0f0ff5024434ecf1c664722884f71af8270d608e83d96d0d2907fa407469ab6f",
+      "type": "file"
+    },
+    {
+      "bytes": 1175,
+      "mode": 420,
+      "path": "share/ack/rpi/include/pi.h",
+      "sha256": "2ccd95f2f95e435402f392dbf999153031c73659be0f5f08b79fd3f6a18ac0fa",
+      "type": "file"
+    },
+    {
+      "bytes": 666,
+      "mode": 420,
+      "path": "share/ack/rpi/include/sys/select.h",
+      "sha256": "dd5205fddfbe0cbbebde3092efd9dca1812fd838ce6e1188f931c52cd1313d36",
+      "type": "file"
+    },
+    {
+      "bytes": 137,
+      "mode": 420,
+      "path": "share/ack/rpi/include/sys/types.h",
+      "sha256": "8343235eefb2c030d6dba9846155898f81b9948d1da1f653e20233d62dbf2aff",
+      "type": "file"
+    },
+    {
+      "bytes": 887,
+      "mode": 420,
+      "path": "share/ack/rpi/include/termios.h",
+      "sha256": "927b27249a0b9dae2eee207c956aa06765fcd6e273b48c151b6487279a5bde74",
+      "type": "file"
+    },
+    {
+      "bytes": 31742,
+      "mode": 420,
+      "path": "share/ack/rpi/libbasic.a",
+      "sha256": "bd86605768807df143358154e0ea82e8cd0f94ce1b56d0cdc978c22d74c5f576",
+      "type": "file"
+    },
+    {
+      "bytes": 147690,
+      "mode": 420,
+      "path": "share/ack/rpi/libc.a",
+      "sha256": "2542b6a03b510def1b6ea7660b622189cc2f77d310e1f1488ee7aa5b8d206d6d",
+      "type": "file"
+    },
+    {
+      "bytes": 4188,
+      "mode": 420,
+      "path": "share/ack/rpi/libem.a",
+      "sha256": "a7f927f1c2739f0d6d114585b963a6d24569a1c8b9856cf97643457f2850e84e",
+      "type": "file"
+    },
+    {
+      "bytes": 1168,
+      "mode": 420,
+      "path": "share/ack/rpi/libend.a",
+      "sha256": "4232fa078c8bf833cd673fcc467e571cb774c4740edfee74675ec92073f31f29",
+      "type": "file"
+    },
+    {
+      "bytes": 160008,
+      "mode": 420,
+      "path": "share/ack/rpi/libfortran.a",
+      "sha256": "896201f3f48e4cc2c7a99a8feb71a4ed5700f71869bc97cf03ed80311541f172",
+      "type": "file"
+    },
+    {
+      "bytes": 165402,
+      "mode": 420,
+      "path": "share/ack/rpi/libmodula2.a",
+      "sha256": "37bff672452613c4f35a02b30d91832be5e198fe4d5279c60ce63cb76fa16385",
+      "type": "file"
+    },
+    {
+      "bytes": 14754,
+      "mode": 420,
+      "path": "share/ack/rpi/liboccam.a",
+      "sha256": "4bcbb96ad9213aaa9136ddcbf5d61699b49272acf333f4cc8d649d2c1a0ad3a7",
+      "type": "file"
+    },
+    {
+      "bytes": 44660,
+      "mode": 420,
+      "path": "share/ack/rpi/libpascal.a",
+      "sha256": "b9869371d634f935233fa5d1d8355bfaccaac4b75f86d972f050b7e17f861ee3",
+      "type": "file"
+    },
+    {
+      "bytes": 8748,
+      "mode": 420,
+      "path": "share/ack/rpi/libsys.a",
+      "sha256": "96fbbbbe5077a56d401d295406a6d2c894b0ea8c5c67b7273588245d1cfa5180",
+      "type": "file"
+    },
+    {
+      "bytes": 728,
+      "mode": 420,
+      "path": "share/ack/rpi/modula2.o",
+      "sha256": "3924a06eb2c931af4e437374a975bd3a17cb344499976115772eecf56bba30bb",
+      "type": "file"
+    },
+    {
+      "bytes": 170,
+      "mode": 420,
+      "path": "share/ack/rpi/pascal.o",
+      "sha256": "4fcaa13b3cd232e0a629175db6994313669478389c22155b7973c0d8faafa12b",
+      "type": "file"
+    },
+    {
+      "bytes": 1192,
+      "mode": 420,
+      "path": "share/ack/stc12/boot.o",
+      "sha256": "433cd3a83959e70d62ed1c23778e05c7ed6eadf3ca8b4dacda0578ecd4f9be2d",
+      "type": "file"
+    },
+    {
+      "bytes": 581,
+      "mode": 420,
+      "path": "share/ack/stc12/c-ansi.o",
+      "sha256": "00af3204ccc085a5d1762435fcb95441bd3a265fa984711094ccfee295b129ff",
+      "type": "file"
+    },
+    {
+      "bytes": 1493,
+      "mode": 420,
+      "path": "share/ack/stc12/include/ack/plat.h",
+      "sha256": "6e1780e131496e60e57e245d439d204ccbd18dd9e1f42c913291af83788f7d80",
+      "type": "file"
+    },
+    {
+      "bytes": 1326,
+      "mode": 420,
+      "path": "share/ack/stc12/include/ack/signal.h",
+      "sha256": "53e5fb4166dc3d46b6482dcdf768bfb756181ea243664217b80d9d116f0d4f5a",
+      "type": "file"
+    },
+    {
+      "bytes": 1687,
+      "mode": 420,
+      "path": "share/ack/stc12/include/i51code.h",
+      "sha256": "d1071ea7672748bab85477e145a91daa0e06a3b0032f5391ef79974f9aa84bcf",
+      "type": "file"
+    },
+    {
+      "bytes": 3387,
+      "mode": 420,
+      "path": "share/ack/stc12/include/sgtty.h",
+      "sha256": "4cd5d8a3d993bc506cf62687fb79eb1363edcfb9ba5a3a9b32c676cd2ffca18b",
+      "type": "file"
+    },
+    {
+      "bytes": 9570,
+      "mode": 420,
+      "path": "share/ack/stc12/include/stc12.h",
+      "sha256": "6e09cf14674c5d7235bc7a0864e34b6973a95617636c10e441b0639c4606795d",
+      "type": "file"
+    },
+    {
+      "bytes": 316,
+      "mode": 420,
+      "path": "share/ack/stc12/include/sys/timeb.h",
+      "sha256": "79cd468006d179a361414e91855e87e10b3b004b09eff09d58ffc39ce02dd757",
+      "type": "file"
+    },
+    {
+      "bytes": 426,
+      "mode": 420,
+      "path": "share/ack/stc12/include/sys/types.h",
+      "sha256": "143e91cf5c4a65d56d4c5ac6256db4ec8a1b6f1dd977e426b525b3cf85a1f030",
+      "type": "file"
+    },
+    {
+      "bytes": 57640,
+      "mode": 420,
+      "path": "share/ack/stc12/libbasic.a",
+      "sha256": "77e81cf3fc126ade5d59c35a6dadc81e729c185656ded4b366b695516655dc82",
+      "type": "file"
+    },
+    {
+      "bytes": 307276,
+      "mode": 420,
+      "path": "share/ack/stc12/libc.a",
+      "sha256": "2e5a87f4988bad1b6be70df351fcea9ac61715e6b1ac23a4980cb1db24ea8cd7",
+      "type": "file"
+    },
+    {
+      "bytes": 278068,
+      "mode": 420,
+      "path": "share/ack/stc12/libem.a",
+      "sha256": "2dced73e1548efbebe0885beb4c2979d68f0b8aef92a366dfa3df35d2f0c188e",
+      "type": "file"
+    },
+    {
+      "bytes": 1318,
+      "mode": 420,
+      "path": "share/ack/stc12/libend.a",
+      "sha256": "d8ca47d29ef3ad75eaa64b88c4e2762677bead33d66f5e7bc7799b60994cfbb5",
+      "type": "file"
+    },
+    {
+      "bytes": 356264,
+      "mode": 420,
+      "path": "share/ack/stc12/libfortran.a",
+      "sha256": "b2bb3820a4b32910f529707de07fa82e3c2f0acdb4c5b6f3b15e70b004bb4c03",
+      "type": "file"
+    },
+    {
+      "bytes": 48256,
+      "mode": 420,
+      "path": "share/ack/stc12/libfp.a",
+      "sha256": "702cf7bb6be013b26f88098ec9d201c830fc7957b342738f6c3dde1a2e96d189",
+      "type": "file"
+    },
+    {
+      "bytes": 211432,
+      "mode": 420,
+      "path": "share/ack/stc12/libmodula2.a",
+      "sha256": "c74f0eba42678b76cfcf824c972d2369b7c9d4f2ee39c763506c6e5d08b44d30",
+      "type": "file"
+    },
+    {
+      "bytes": 27542,
+      "mode": 420,
+      "path": "share/ack/stc12/liboccam.a",
+      "sha256": "e765f406ee69653820cbe29818f8eb89c1bbc5ae5423cf3a9e4349a39194ec8d",
+      "type": "file"
+    },
+    {
+      "bytes": 98504,
+      "mode": 420,
+      "path": "share/ack/stc12/libpascal.a",
+      "sha256": "8589d59cea7fe843ec4294d68858a1ca6005e9928cb90a1b0136d42383f9026b",
+      "type": "file"
+    },
+    {
+      "bytes": 42228,
+      "mode": 420,
+      "path": "share/ack/stc12/libsys.a",
+      "sha256": "4e48fcdbee629f453af710ba442854ad5d98f9c3686bf419b317eaf4f3c4fba0",
+      "type": "file"
+    },
+    {
+      "bytes": 1265,
+      "mode": 420,
+      "path": "share/ack/stc12/modula2.o",
+      "sha256": "03243d88627404774ef800249b8df5d9930a3ba7e76effb9fa196e2a5ab7ac67",
+      "type": "file"
+    },
+    {
+      "bytes": 284,
+      "mode": 420,
+      "path": "share/ack/stc12/pascal.o",
+      "sha256": "5928b923fbaa7f8237dd7bd10ef56bac504e0e1341dd2b4cab3de5b2dcc48ade",
+      "type": "file"
+    },
+    {
+      "bytes": 1326,
+      "mode": 420,
+      "path": "share/ack/stc15/boot.o",
+      "sha256": "14c6cac88b8ac6c6f8f77fff95150bf03b1375338e5cf97908e41d8c69274148",
+      "type": "file"
+    },
+    {
+      "bytes": 581,
+      "mode": 420,
+      "path": "share/ack/stc15/c-ansi.o",
+      "sha256": "00af3204ccc085a5d1762435fcb95441bd3a265fa984711094ccfee295b129ff",
+      "type": "file"
+    },
+    {
+      "bytes": 1499,
+      "mode": 420,
+      "path": "share/ack/stc15/include/ack/plat.h",
+      "sha256": "1c82c461f79c09afd86ebe31e34fd3246f5274b787550a6cf26a7468433603c2",
+      "type": "file"
+    },
+    {
+      "bytes": 1326,
+      "mode": 420,
+      "path": "share/ack/stc15/include/ack/signal.h",
+      "sha256": "53e5fb4166dc3d46b6482dcdf768bfb756181ea243664217b80d9d116f0d4f5a",
+      "type": "file"
+    },
+    {
+      "bytes": 1687,
+      "mode": 420,
+      "path": "share/ack/stc15/include/i51code.h",
+      "sha256": "d1071ea7672748bab85477e145a91daa0e06a3b0032f5391ef79974f9aa84bcf",
+      "type": "file"
+    },
+    {
+      "bytes": 3387,
+      "mode": 420,
+      "path": "share/ack/stc15/include/sgtty.h",
+      "sha256": "4cd5d8a3d993bc506cf62687fb79eb1363edcfb9ba5a3a9b32c676cd2ffca18b",
+      "type": "file"
+    },
+    {
+      "bytes": 13627,
+      "mode": 420,
+      "path": "share/ack/stc15/include/stc15.h",
+      "sha256": "134887994b4291fd5386f572e3542a8bd65414bd1b6d53230c2e8ae49dfc4c7a",
+      "type": "file"
+    },
+    {
+      "bytes": 316,
+      "mode": 420,
+      "path": "share/ack/stc15/include/sys/timeb.h",
+      "sha256": "79cd468006d179a361414e91855e87e10b3b004b09eff09d58ffc39ce02dd757",
+      "type": "file"
+    },
+    {
+      "bytes": 426,
+      "mode": 420,
+      "path": "share/ack/stc15/include/sys/types.h",
+      "sha256": "143e91cf5c4a65d56d4c5ac6256db4ec8a1b6f1dd977e426b525b3cf85a1f030",
+      "type": "file"
+    },
+    {
+      "bytes": 57640,
+      "mode": 420,
+      "path": "share/ack/stc15/libbasic.a",
+      "sha256": "75fa297698425c88e4c22b5a434a0e034bd8bd58f66d5a363a94f8b12cb622ff",
+      "type": "file"
+    },
+    {
+      "bytes": 307276,
+      "mode": 420,
+      "path": "share/ack/stc15/libc.a",
+      "sha256": "80c8240dd27c15614a312b6f7b81af7bc2b82d9c08c05796e185e475c780e431",
+      "type": "file"
+    },
+    {
+      "bytes": 278068,
+      "mode": 420,
+      "path": "share/ack/stc15/libem.a",
+      "sha256": "60897b7cd119ab2eda14361b4e7692b7c4d663e70ea9fb736087bf2819d32e47",
+      "type": "file"
+    },
+    {
+      "bytes": 1318,
+      "mode": 420,
+      "path": "share/ack/stc15/libend.a",
+      "sha256": "710167a5036266657276cb8c49026e4b90750a929822cd16a776155cebdf927f",
+      "type": "file"
+    },
+    {
+      "bytes": 356264,
+      "mode": 420,
+      "path": "share/ack/stc15/libfortran.a",
+      "sha256": "9363ef021b8ba0e70e8863ccd9e5bd218a485947464a8fcf3552aea7c0c839e6",
+      "type": "file"
+    },
+    {
+      "bytes": 48256,
+      "mode": 420,
+      "path": "share/ack/stc15/libfp.a",
+      "sha256": "d9ad57f2761592b1b4f5722d3a0f3a52d2dbe28a717b6f0bf8fa1892cef99340",
+      "type": "file"
+    },
+    {
+      "bytes": 211432,
+      "mode": 420,
+      "path": "share/ack/stc15/libmodula2.a",
+      "sha256": "e19385e580fc73ddaa01f9d629604972d9f0b3fd88e281b75975997ce7056b25",
+      "type": "file"
+    },
+    {
+      "bytes": 27542,
+      "mode": 420,
+      "path": "share/ack/stc15/liboccam.a",
+      "sha256": "ae4cc2f576ba92f04a474f473a200e3475f011880977b1e58c6444a33d8f997d",
+      "type": "file"
+    },
+    {
+      "bytes": 98504,
+      "mode": 420,
+      "path": "share/ack/stc15/libpascal.a",
+      "sha256": "86f25bba568101094718388f83ffea333a074bf6497e37702ecca41cde397b53",
+      "type": "file"
+    },
+    {
+      "bytes": 42228,
+      "mode": 420,
+      "path": "share/ack/stc15/libsys.a",
+      "sha256": "d5e4ded961cb1e393c36b87e39006f4edef2d4918270f89afee9b7b39c4d705a",
+      "type": "file"
+    },
+    {
+      "bytes": 1265,
+      "mode": 420,
+      "path": "share/ack/stc15/modula2.o",
+      "sha256": "03243d88627404774ef800249b8df5d9930a3ba7e76effb9fa196e2a5ab7ac67",
+      "type": "file"
+    },
+    {
+      "bytes": 284,
+      "mode": 420,
+      "path": "share/ack/stc15/pascal.o",
+      "sha256": "5928b923fbaa7f8237dd7bd10ef56bac504e0e1341dd2b4cab3de5b2dcc48ade",
+      "type": "file"
+    },
+    {
+      "bytes": 1267,
+      "mode": 420,
+      "path": "share/ack/stc15w/boot.o",
+      "sha256": "3a7b159ad3338644805c85210ca6f77414d6ec79d1091f6d97b15ba8b3907a8c",
+      "type": "file"
+    },
+    {
+      "bytes": 581,
+      "mode": 420,
+      "path": "share/ack/stc15w/c-ansi.o",
+      "sha256": "00af3204ccc085a5d1762435fcb95441bd3a265fa984711094ccfee295b129ff",
+      "type": "file"
+    },
+    {
+      "bytes": 2062,
+      "mode": 420,
+      "path": "share/ack/stc15w/include/ack/plat.h",
+      "sha256": "20aa9c253860ae26e20c02ca3fdb425b0a84f3d9f5b58dad92a18d23837f9ac4",
+      "type": "file"
+    },
+    {
+      "bytes": 1326,
+      "mode": 420,
+      "path": "share/ack/stc15w/include/ack/signal.h",
+      "sha256": "53e5fb4166dc3d46b6482dcdf768bfb756181ea243664217b80d9d116f0d4f5a",
+      "type": "file"
+    },
+    {
+      "bytes": 1687,
+      "mode": 420,
+      "path": "share/ack/stc15w/include/i51code.h",
+      "sha256": "d1071ea7672748bab85477e145a91daa0e06a3b0032f5391ef79974f9aa84bcf",
+      "type": "file"
+    },
+    {
+      "bytes": 3387,
+      "mode": 420,
+      "path": "share/ack/stc15w/include/sgtty.h",
+      "sha256": "4cd5d8a3d993bc506cf62687fb79eb1363edcfb9ba5a3a9b32c676cd2ffca18b",
+      "type": "file"
+    },
+    {
+      "bytes": 10213,
+      "mode": 420,
+      "path": "share/ack/stc15w/include/stc15w.h",
+      "sha256": "0fb1304a9f398b1dfdfd4ba36cfd9e7cf21ce71bc0461e2ad0480b1bc6385ca2",
+      "type": "file"
+    },
+    {
+      "bytes": 316,
+      "mode": 420,
+      "path": "share/ack/stc15w/include/sys/timeb.h",
+      "sha256": "79cd468006d179a361414e91855e87e10b3b004b09eff09d58ffc39ce02dd757",
+      "type": "file"
+    },
+    {
+      "bytes": 426,
+      "mode": 420,
+      "path": "share/ack/stc15w/include/sys/types.h",
+      "sha256": "143e91cf5c4a65d56d4c5ac6256db4ec8a1b6f1dd977e426b525b3cf85a1f030",
+      "type": "file"
+    },
+    {
+      "bytes": 59078,
+      "mode": 420,
+      "path": "share/ack/stc15w/libbasic.a",
+      "sha256": "2be4110d5ddb4057d06433f99b99d3468f1c105049e19c5189adad609af898c3",
+      "type": "file"
+    },
+    {
+      "bytes": 315480,
+      "mode": 420,
+      "path": "share/ack/stc15w/libc.a",
+      "sha256": "09ad5b5855be43433db4a98ed193e2008c2c90c3f36357575c87a1bfb89e90d3",
+      "type": "file"
+    },
+    {
+      "bytes": 278232,
+      "mode": 420,
+      "path": "share/ack/stc15w/libem.a",
+      "sha256": "62714e1ec96b3f678e71e44440b011713ca43fdd78e9ad72e8e7f6c3978064cb",
+      "type": "file"
+    },
+    {
+      "bytes": 1318,
+      "mode": 420,
+      "path": "share/ack/stc15w/libend.a",
+      "sha256": "49b8e4cf4635c5e073136628f85c80c4555b8986d2c141d95c0c788d286e848a",
+      "type": "file"
+    },
+    {
+      "bytes": 362658,
+      "mode": 420,
+      "path": "share/ack/stc15w/libfortran.a",
+      "sha256": "32cb8ebeac2abf75fc946a0311f1282d2ea0b5b4ad4f89f3929d69cc04be55a2",
+      "type": "file"
+    },
+    {
+      "bytes": 49082,
+      "mode": 420,
+      "path": "share/ack/stc15w/libfp.a",
+      "sha256": "d6159ab4715e223af6fe2a4fbbee136d1091f3ae42fcda249fed3ce4ad6b23ad",
+      "type": "file"
+    },
+    {
+      "bytes": 212478,
+      "mode": 420,
+      "path": "share/ack/stc15w/libmodula2.a",
+      "sha256": "e497866fda7760c698a6ba5c2481e186f0731348b4aba4359c5f2bc26e3f6ad2",
+      "type": "file"
+    },
+    {
+      "bytes": 28396,
+      "mode": 420,
+      "path": "share/ack/stc15w/liboccam.a",
+      "sha256": "5d04495c8664334362b37f762c94d4551d8d0e0e1c734b10a79cbac1ecab0412",
+      "type": "file"
+    },
+    {
+      "bytes": 101220,
+      "mode": 420,
+      "path": "share/ack/stc15w/libpascal.a",
+      "sha256": "28889ac2a265a1ac6bcc82df89ca6b0f3f242e02ac4cd4e98922445e742ed574",
+      "type": "file"
+    },
+    {
+      "bytes": 42484,
+      "mode": 420,
+      "path": "share/ack/stc15w/libsys.a",
+      "sha256": "7012784709beac9084c3a2db456199ed04dbc93f2c4cc0454cf1bd2e54cc3db6",
+      "type": "file"
+    },
+    {
+      "bytes": 1265,
+      "mode": 420,
+      "path": "share/ack/stc15w/modula2.o",
+      "sha256": "03243d88627404774ef800249b8df5d9930a3ba7e76effb9fa196e2a5ab7ac67",
+      "type": "file"
+    },
+    {
+      "bytes": 284,
+      "mode": 420,
+      "path": "share/ack/stc15w/pascal.o",
+      "sha256": "5928b923fbaa7f8237dd7bd10ef56bac504e0e1341dd2b4cab3de5b2dcc48ade",
+      "type": "file"
+    },
+    {
+      "bytes": 1114,
+      "mode": 420,
+      "path": "share/ack/stc89/boot.o",
+      "sha256": "920b7d11e94705646ebe750d582c656960084ac4a0259a31563bf641f8ba123d",
+      "type": "file"
+    },
+    {
+      "bytes": 581,
+      "mode": 420,
+      "path": "share/ack/stc89/c-ansi.o",
+      "sha256": "00af3204ccc085a5d1762435fcb95441bd3a265fa984711094ccfee295b129ff",
+      "type": "file"
+    },
+    {
+      "bytes": 2060,
+      "mode": 420,
+      "path": "share/ack/stc89/include/ack/plat.h",
+      "sha256": "fcb45c001a5148c2397980b1d310b915618e709309f2cf928f48289e1b8c819b",
+      "type": "file"
+    },
+    {
+      "bytes": 1326,
+      "mode": 420,
+      "path": "share/ack/stc89/include/ack/signal.h",
+      "sha256": "53e5fb4166dc3d46b6482dcdf768bfb756181ea243664217b80d9d116f0d4f5a",
+      "type": "file"
+    },
+    {
+      "bytes": 1687,
+      "mode": 420,
+      "path": "share/ack/stc89/include/i51code.h",
+      "sha256": "d1071ea7672748bab85477e145a91daa0e06a3b0032f5391ef79974f9aa84bcf",
+      "type": "file"
+    },
+    {
+      "bytes": 3387,
+      "mode": 420,
+      "path": "share/ack/stc89/include/sgtty.h",
+      "sha256": "4cd5d8a3d993bc506cf62687fb79eb1363edcfb9ba5a3a9b32c676cd2ffca18b",
+      "type": "file"
+    },
+    {
+      "bytes": 7826,
+      "mode": 420,
+      "path": "share/ack/stc89/include/stc89.h",
+      "sha256": "0dd281724b5f731248521d2cd9827af6940d4bc2ddfc9260184ccf0c21c19e5e",
+      "type": "file"
+    },
+    {
+      "bytes": 316,
+      "mode": 420,
+      "path": "share/ack/stc89/include/sys/timeb.h",
+      "sha256": "79cd468006d179a361414e91855e87e10b3b004b09eff09d58ffc39ce02dd757",
+      "type": "file"
+    },
+    {
+      "bytes": 426,
+      "mode": 420,
+      "path": "share/ack/stc89/include/sys/types.h",
+      "sha256": "143e91cf5c4a65d56d4c5ac6256db4ec8a1b6f1dd977e426b525b3cf85a1f030",
+      "type": "file"
+    },
+    {
+      "bytes": 59078,
+      "mode": 420,
+      "path": "share/ack/stc89/libbasic.a",
+      "sha256": "1410cc8369e48bddd47884c86c4003d74b43a0abd213225fec0f9ae7722be042",
+      "type": "file"
+    },
+    {
+      "bytes": 315480,
+      "mode": 420,
+      "path": "share/ack/stc89/libc.a",
+      "sha256": "413a814d89a77544927970890e3039304f36dd0ce638ba365a05ce48bb3c7d7d",
+      "type": "file"
+    },
+    {
+      "bytes": 278232,
+      "mode": 420,
+      "path": "share/ack/stc89/libem.a",
+      "sha256": "ed727be1c01ccefac8a48fb133ea870128c419ad907d078d6eab645725b763ee",
+      "type": "file"
+    },
+    {
+      "bytes": 1318,
+      "mode": 420,
+      "path": "share/ack/stc89/libend.a",
+      "sha256": "64aa398ee98bdb1fe6828fd06c6a7817e893e47e43f46105410ed918ac7df196",
+      "type": "file"
+    },
+    {
+      "bytes": 362658,
+      "mode": 420,
+      "path": "share/ack/stc89/libfortran.a",
+      "sha256": "f8a45ee7b4485c3f6e5ded82ec4a1d842871fca4d2f98d2060c18eca77e60e8d",
+      "type": "file"
+    },
+    {
+      "bytes": 49082,
+      "mode": 420,
+      "path": "share/ack/stc89/libfp.a",
+      "sha256": "3f27e3732776c0affe96819261ca6e794c74640ebbaea022d2a82722446ffafe",
+      "type": "file"
+    },
+    {
+      "bytes": 212478,
+      "mode": 420,
+      "path": "share/ack/stc89/libmodula2.a",
+      "sha256": "59c595bfb6fce0c94ad5ac9c722b0f644f7899fcbc8cd93136f9ac16f872b247",
+      "type": "file"
+    },
+    {
+      "bytes": 28396,
+      "mode": 420,
+      "path": "share/ack/stc89/liboccam.a",
+      "sha256": "06144a2cddedd41fa46fd674405db93fa42b2206ec2272ff67926e71f04dab5e",
+      "type": "file"
+    },
+    {
+      "bytes": 101220,
+      "mode": 420,
+      "path": "share/ack/stc89/libpascal.a",
+      "sha256": "1d1d5f366f598514fd0d5626e6fce1fee995d574762b1c320d8eae6b512ff6a3",
+      "type": "file"
+    },
+    {
+      "bytes": 42484,
+      "mode": 420,
+      "path": "share/ack/stc89/libsys.a",
+      "sha256": "c0f19aa29aebbde697ac7d197b320c353c707ea8a7dc1130d3f262641b57b521",
+      "type": "file"
+    },
+    {
+      "bytes": 1265,
+      "mode": 420,
+      "path": "share/ack/stc89/modula2.o",
+      "sha256": "03243d88627404774ef800249b8df5d9930a3ba7e76effb9fa196e2a5ab7ac67",
+      "type": "file"
+    },
+    {
+      "bytes": 284,
+      "mode": 420,
+      "path": "share/ack/stc89/pascal.o",
+      "sha256": "5928b923fbaa7f8237dd7bd10ef56bac504e0e1341dd2b4cab3de5b2dcc48ade",
+      "type": "file"
+    },
+    {
+      "bytes": 858,
+      "mode": 420,
+      "path": "share/ack/z80bench/boot.o",
+      "sha256": "970a31f80a1341ca52ee052a284d41dabdf0129d395d2398ca2bbdb48ac22616",
+      "type": "file"
+    },
+    {
+      "bytes": 494,
+      "mode": 420,
+      "path": "share/ack/z80bench/c-ansi.o",
+      "sha256": "4124b859fc6e709de5b1662ddf8890d861b7ab6e52dd71d8f10a3d1dc9bcf288",
+      "type": "file"
+    },
+    {
+      "bytes": 344,
+      "mode": 420,
+      "path": "share/ack/z80bench/include/ack/plat.h",
+      "sha256": "4fbb6bcd8d42c1af034743cf1d7b8caba6920c34a29af2be84aeeaf68e2b8876",
+      "type": "file"
+    },
+    {
+      "bytes": 137,
+      "mode": 420,
+      "path": "share/ack/z80bench/include/sys/types.h",
+      "sha256": "8343235eefb2c030d6dba9846155898f81b9948d1da1f653e20233d62dbf2aff",
+      "type": "file"
+    },
+    {
+      "bytes": 479,
+      "mode": 420,
+      "path": "share/ack/z80bench/include/z80bench.h",
+      "sha256": "899982396957dde778ecbff293cd0d3923f1096bfd4c2c7a64a0351ae289f267",
+      "type": "file"
+    },
+    {
+      "bytes": 47316,
+      "mode": 420,
+      "path": "share/ack/z80bench/libbasic.a",
+      "sha256": "cdf8ffb437927e3dce951481931028a65a98de79b9bf386c2286bd1a1fad90e8",
+      "type": "file"
+    },
+    {
+      "bytes": 277370,
+      "mode": 420,
+      "path": "share/ack/z80bench/libc.a",
+      "sha256": "df85e8ef8f050a492bd2619ad1e02926bdf9d1ada14366695e231fef8ec05fbd",
+      "type": "file"
+    },
+    {
+      "bytes": 205734,
+      "mode": 420,
+      "path": "share/ack/z80bench/libem.a",
+      "sha256": "a7e17c0238f0efb72d81262265c6f8271e4e6cce36a88bbf1d045b200c559017",
+      "type": "file"
+    },
+    {
+      "bytes": 1168,
+      "mode": 420,
+      "path": "share/ack/z80bench/libend.a",
+      "sha256": "3fee5ecb72feb5413fad91abae5f7bc7a78a0a0a3678a13132bddc12df1d0c3b",
+      "type": "file"
+    },
+    {
+      "bytes": 283928,
+      "mode": 420,
+      "path": "share/ack/z80bench/libfortran.a",
+      "sha256": "910c29257d93e069380f1d7cc41b21b2d494f27bcd02f5407c414ab9a3af5530",
+      "type": "file"
+    },
+    {
+      "bytes": 228128,
+      "mode": 420,
+      "path": "share/ack/z80bench/libmodula2.a",
+      "sha256": "d5dce0000ebf7d4b7216240860a8790e35da6d514c8a3c634080c744b26942a9",
+      "type": "file"
+    },
+    {
+      "bytes": 20598,
+      "mode": 420,
+      "path": "share/ack/z80bench/liboccam.a",
+      "sha256": "ca6d62b9bf99def0e622cd2678a7413bcb681147bca4e0bc9e1d06f86376c5e9",
+      "type": "file"
+    },
+    {
+      "bytes": 84266,
+      "mode": 420,
+      "path": "share/ack/z80bench/libpascal.a",
+      "sha256": "0d123abc073a0c34cce638012f5f70092ca7fffa6f98b7b4ef8406fb38ba5d7b",
+      "type": "file"
+    },
+    {
+      "bytes": 16360,
+      "mode": 420,
+      "path": "share/ack/z80bench/libsys.a",
+      "sha256": "6c897466c603a0dfd1afe212005e82e8c4b5b87bb7981001f67f5e5aec56b050",
+      "type": "file"
+    },
+    {
+      "bytes": 890,
+      "mode": 420,
+      "path": "share/ack/z80bench/modula2.o",
+      "sha256": "ee787b1eb56d6dc0cd19198a5bfb48e4f7cd89c7231b6a6fe8e4c6ff282e440d",
+      "type": "file"
+    },
+    {
+      "bytes": 170,
+      "mode": 420,
+      "path": "share/ack/z80bench/pascal.o",
+      "sha256": "54e132595bd58e9b4b29522cd63959244d2cce8f7db16d51e5d26414f21de175",
+      "type": "file"
+    },
+    {
+      "bytes": 2937,
+      "mode": 420,
+      "path": "share/man/man1/aal.1",
+      "sha256": "1e3c2ae7218c58ad3c8106ca6c0cea924993bb8262376eec74e34778902201f5",
+      "type": "file"
+    },
+    {
+      "bytes": 13872,
+      "mode": 420,
+      "path": "share/man/man1/ack.1",
+      "sha256": "82cdd1ac6a91b6804937ff03ced724aebd4c21cbabeedba93675379211198064",
+      "type": "file"
+    },
+    {
+      "bytes": 1750,
+      "mode": 420,
+      "path": "share/man/man1/aelflod.1",
+      "sha256": "cea1b4aa9596533cb533a96030f02b54d98900f396a8e8c437ae76e75c893fa9",
+      "type": "file"
+    },
+    {
+      "bytes": 1195,
+      "mode": 420,
+      "path": "share/man/man1/anm.1",
+      "sha256": "efdf1a519fdaa45bb183f969e01ae0adde1edea49a9f09559ba4fc57affb3cd7",
+      "type": "file"
+    },
+    {
+      "bytes": 337,
+      "mode": 420,
+      "path": "share/man/man1/ashow.1",
+      "sha256": "16ed580005b905a85cb3067126e128f28e04d9348e6ffba456569288c3f69441",
+      "type": "file"
+    },
+    {
+      "bytes": 352,
+      "mode": 420,
+      "path": "share/man/man1/asize.1",
+      "sha256": "b11fd22873f1d69b813686082f9677f3d247c752edbe36d44faa05b99463818c",
+      "type": "file"
+    },
+    {
+      "bytes": 1704,
+      "mode": 420,
+      "path": "share/man/man1/aslod.1",
+      "sha256": "5eaf0bd8c16f093d4e1541a5a8e25284317897546e5decd512bb7d92b9301cbc",
+      "type": "file"
+    },
+    {
+      "bytes": 384,
+      "mode": 420,
+      "path": "share/man/man1/astrip.1",
+      "sha256": "b11298b50b03614018672b76f9de8d4a0cd6219b12bba530c87430aa13d5548a",
+      "type": "file"
+    },
+    {
+      "bytes": 2400,
+      "mode": 420,
+      "path": "share/man/man6/em_ass.6",
+      "sha256": "206257e440be0e678fe6672b4a0c767c39bedfd0a566fdcc2fe6da45bf4094f6",
+      "type": "file"
+    },
+    {
+      "bytes": 3305,
+      "mode": 420,
+      "path": "share/man/man6/em_m2.6",
+      "sha256": "7213c870ea04a7acb30dfffb7c6af714480c99ce47cfa3d695d8f92499e64764",
+      "type": "file"
+    },
+    {
+      "bytes": 1287,
+      "mode": 420,
+      "path": "share/man/man6/em_opt.6",
+      "sha256": "f0006e9a72860667e04eaa49b7d94ec103ba41715873a1cfd46734d6ae2b87fd",
+      "type": "file"
+    },
+    {
+      "bytes": 3277,
+      "mode": 420,
+      "path": "share/man/man6/led.6",
+      "sha256": "076f12d053472b3a937081fb9ac58da5bd69c3e04e2ad9b7e9d69973a56fc2fe",
+      "type": "file"
+    }
+  ],
+  "sha256": "9c290c6ae3fcb9f887c5d080b66eca7ffce6d20df86adc09b2eeaf6798a49a60"
+}

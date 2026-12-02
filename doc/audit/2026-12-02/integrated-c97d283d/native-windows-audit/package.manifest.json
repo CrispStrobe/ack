@@ -1,0 +1,16 @@
+{
+  "schemaVersion": 1,
+  "repository": "https://github.com/CrispStrobe/ack",
+  "revision": "403974c55c23b173d8b841c66f9feb2c19b7f76c",
+  "sourceTree": "7cdb41576d8e5f09378a41414cf19604cb3de59e",
+  "sourceCommitTime": "2026-12-02T09:38:56+01:00",
+  "host": "windows-x86_64",
+  "version": "403974c55c23b173d8b841c66f9feb2c19b7f76c",
+  "sourceUrl": "https://github.com/CrispStrobe/ack/tree/403974c55c23b173d8b841c66f9feb2c19b7f76c",
+  "qualification": "See the workflows for this exact revision; installed targets are not all execution-qualified.",
+  "artifact": {
+    "filename": "ack-403974c55c23b173d8b841c66f9feb2c19b7f76c-windows-x86_64-setup.exe",
+    "bytes": 3367453,
+    "sha256": "c50206295025de84882b3e1fd0d7e0d4c7562a624838b35fcc8c1b9c93c6e7ad"
+  }
+}
