@@ -43,6 +43,40 @@ evidence branches, and recheck remote refs immediately before any non-forced
 default update. No new release or consumer-pin promotion is part of this
 qualification continuation.
 
+### Section-oracle repair and fresh local package checks
+
+[PR #114](https://github.com/CrispStrobe/ack/pull/114), saved at
+`5d8cb3340bcd1f14f646e859a7f7abaf8ba773a3`, repairs the independent assembly
+placement check. Expanding thunks before checking their original sections hid
+six deliberately misplaced instruction sequences. The repair inspects the
+original assembly sections and keeps expansion for procedure ownership.
+Its three test/workflow paths leave all compiler/runtime leaves identical to
+`c97d283d`; no compiler miscompilation is asserted by these corruption controls.
+
+Fresh checks using two independently verified current-source packages pass
+all **87 native/Node-hosted assembly and diagnostic cases**, including all
+12 code-window cases, six large-buffer cases and three malformed-input cases.
+Separately, 12 actual native output cases pass all 15 placement checks; six
+corruptions of those actual bytes are accepted by the former oracle and
+rejected by the repaired section check. The local hosted run uses Node
+`v24.22.3`. These checks do not execute target applications or qualify browsers.
+
+The native package audit rehashes all 769 installed files/modes, checks its
+905 safe archive entries, and binds 252 source-identical files and all 24
+descriptors to pinned Git. It independently checks 32 previously recorded
+relocation links and 16 output-checked executions without rerunning them.
+The separate consumer WASM package audit verifies all 146 files, 550 decoded
+payloads and the independently reconstructed 9,136-entry source inventory.
+That consumer build was dispatched independently of this continuation.
+
+[Immutable evidence and reproduction commands](https://github.com/CrispStrobe/ack/tree/b44e50b99218aa8dad89c9a0f25b0a52af897a76/doc/audit/2026-12-02/integrated-c97d283d/native-audit)
+preserve both exact package identities, original failures, actual outputs and
+compact bundles. A fresh fetch of that commit and independent replay passes
+all 87 assembly/diagnostic comparisons, 12 native placement cases and six
+actual-output corruption controls. Missing native per-case exit fields in the
+existing harness and absent relocation executable bytes remain disclosed.
+The broad current-main WASM matrix and PR #114's own CI are separate gates.
+
 ## Earlier #107/#108 candidate checkpoint
 
 The following paragraphs record the state before #108's subsequent delivery.

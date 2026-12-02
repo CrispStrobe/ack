@@ -729,9 +729,10 @@ does not qualify the later language expansion, browser-side CP/M
 execution, mobile webviews, or offline startup.
 
 **Next scope:** qualify the [current delivery](doc/WASM-DELIVERY-2026-12-02.md)
-at `2c48ceb8` after #107's compiler/runtime changes. Predecessor `8ae423cd`
-retains its completed matrix, offline/compiler/runner and native CI gates.
-Current-source qualification and integration remain open. Mobile and embedded-webview
+after #112's compiler/runtime changes at `c97d283d`, including the section-oracle
+repair in PR #114. PR #108's `4ce1a9b1` integration and guarded default alignment
+are complete. Earlier sources retain their own matrix, offline/compiler/runner
+and native CI gates. Latest-source qualification and delivery remain open. Mobile and embedded-webview
 qualification and additional target runners remain subsequent measured work.
 Keep this lane ahead of unrelated A4/B3 work unless a defect blocks the
 selected Wasm route. Browser execution of the emitted CP/M application remains
@@ -792,22 +793,31 @@ bounded and cancellable; required CI passes before integration.
   merged; its earlier external integration was not an all-green pre-merge gate.
 - [x] Complete all ten applicable jobs for predecessor `8ae423cd`, including
   the 11-step macOS job on a prospective merge checkout with the same tree.
-- [ ] Rebuild and requalify current candidate `2c48ceb8` after PR #107's
-  compiler/runtime changes, independently verify its artifacts, integrate the
-  reviewed candidate, qualify final main and complete guarded main/default
-  alignment.
+- [x] Rebuild and requalify candidate `2c48ceb8` after PR #107, verify its
+  artifacts and integrated main `4ce1a9b1`, and complete guarded main/default
+  alignment. The [delivery record](doc/WASM-DELIVERY-2026-12-02.md) links the
+  actual audit and non-forced update, including their explicit limits.
+- [ ] Qualify the later combined compiler/runtime at `c97d283d` after #112,
+  independently verify its full artifact and regeneration results, and finish
+  the remaining native-host gates before another guarded default alignment.
+- [ ] Integrate PR #114's repaired assembly-section oracle and PR #113's
+  reconciled documentation after their applicable gates. Fresh local checks
+  already pass all 87 native/Node-hosted assembly cases and reject six
+  corruptions of actual emitted output; broad hosted CI remains separate.
 
 The [current delivery record](doc/WASM-DELIVERY-2026-12-02.md) preserves the
-completed `8ae423cd` qualification and the separate open gates for `2c48ceb8`.
+completed `8ae423cd` qualification, delivered `4ce1a9b1` integration and
+separate gates for the later `c97d283d` compiler/runtime.
 The historical
 [completion report](doc/WASM-COMPLETION-2026-12-01.md) records the
 148-pair scope, including all 23 maintained targets and both Algol 2/4 and
 4/4 models. It extends the historical [restoration report](doc/WASM-RESTORATION-2026-11-30.md)
 without changing the identities or scope of older receipts. Every additional
 adapter needs real platform operations and independent failure controls.
-The complete hosted matrix passed at `4d9cb494` and predecessor `8ae423cd`;
-each retains its own package and source identity. Neither result qualifies the
-later `2c48ceb8` compiler/runtime changes. Every full matrix
+The complete hosted matrix passed at `4d9cb494`, predecessor `8ae423cd` and
+delivered integration `4ce1a9b1`; each retains its own package and source
+identity. Those results do not qualify the later `c97d283d` compiler/runtime
+changes. Every recorded full matrix
 still records 184 explicitly unexecuted cells per host. Component implementation
 and successful links alone do not close execution or final integration gates.
 
@@ -991,7 +1001,7 @@ capabilities as supported.
 | M0: reviewed foundation — complete | A1–A3, B1 | Audit fixes and plan on remote main; applicable CI green at `f0a71544`; closing documentation checked; remaining limits recorded |
 | M1: usable native distribution | B2–B3, C1–C2 | Verified downloadable packages and catalog; install/relocation checks; controlled first release |
 | M2: trustworthy language routes | C3, D1–D2 | Fresh stage-separated qualification and reproducible corpus baselines |
-| M3: predecessor qualified; current integration and mobile scope open | E1–E5 | The [2 December delivery record](doc/WASM-DELIVERY-2026-12-02.md) binds all ten applicable jobs, the 148-pair/four-host matrix, three-engine editor/embedding/offline gates and 2,460-member/34-archive regeneration to predecessor `8ae423cd`. Current `2c48ceb8` includes merged #107 compiler/runtime changes and requires fresh CI and artifact verification before #108 integration, final main checks and main/default alignment. Earlier receipts retain their source boundaries; mobile/webview qualification stays separate. |
+| M3: #108 delivered; later integration and mobile scope open | E1–E5 | The [2 December delivery record](doc/WASM-DELIVERY-2026-12-02.md) preserves predecessor `8ae423cd` qualification and the audited `4ce1a9b1` main/default delivery. Later `c97d283d` includes #112 compiler/runtime changes and requires its own CI, package and regeneration gates; the scoped section-oracle repair is in #114. Earlier receipts retain their source boundaries; mobile/webview qualification stays separate. |
 | M4: one new machine and shared API | G1–G2, H1 | Reproducible Uno/Pico cross-project feasibility and one independently qualified ACK route with cross-language console/timing ABI |
 | M5: additional shared board families (conditional) | G3, H2 | Concrete board selection, new ACK runtime/ABI evidence and scoped executable/physical checks; logical simulation is not firmware |
 | Research gates | F1–F2 | Explicit decision records and separately tested EM/Wasm capabilities |
