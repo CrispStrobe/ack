@@ -108,6 +108,13 @@ need independent verification before integration; the resulting main needs
 qualification before a guarded default update. The successful `7dffb798` run
 retains its own source boundary.
 
+The saved [current-source gate snapshot](audit/2026-12-02/runtime-archive-order/current-qualification.json)
+records actual job states and unchanged main/default refs. The separate
+documentation branch preserves all 7,994 compiler, runtime, test and workflow
+entries from `4824d11e`, as checked by its
+[content-identity record](audit/2026-12-02/runtime-archive-order/documentation-content-identity.json).
+Its evidence updates therefore leave the implementation under CI unchanged.
+
 ## Audited predecessor and local replay
 
 The [independent artifact audit](audit/2026-12-02/runtime-archive-order/README.md)

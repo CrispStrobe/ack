@@ -1,0 +1,95 @@
+{
+  "pr121": {
+    "url": "https://github.com/CrispStrobe/ack/pull/121",
+    "number": 121,
+    "state": "open",
+    "draft": false,
+    "merged": false,
+    "head": "fix/stable-runtime-archive-order",
+    "headSha": "4824d11ee55cde078fabeabac2f33cccf014ff18",
+    "base": "main",
+    "baseSha": "21d71c8f6e3efe2e33ec997646c0b92cebebe0fa",
+    "prospectiveMerge": "af50756e0d7920d4670487e0462517520c935183"
+  },
+  "pr123": {
+    "url": "https://github.com/CrispStrobe/ack/pull/123",
+    "number": 123,
+    "state": "open",
+    "draft": true,
+    "merged": false,
+    "head": "docs/runtime-archive-qualification-20261202",
+    "headSha": "2a62a62097eca68c2adb8cd6f43da3d4e2329062",
+    "base": "fix/stable-runtime-archive-order",
+    "baseSha": "4824d11ee55cde078fabeabac2f33cccf014ff18",
+    "prospectiveMerge": "688e6702e84bb681c39bb9a8e26b7a035b2ca1b9"
+  },
+  "main": {
+    "sha": "21d71c8f6e3efe2e33ec997646c0b92cebebe0fa",
+    "tree": "4c0a972c4dc944cf0cf32b285e18064df0abbf73"
+  },
+  "default": {
+    "sha": "4ce1a9b19285771b14a86b104b3f97285de3052d",
+    "tree": "499afd3317c8e86dfe3e2a4b8bb9ca0db885f087"
+  },
+  "checks": [
+    {
+      "id": 143644978608,
+      "name": "build-windows",
+      "headSha": "4824d11ee55cde078fabeabac2f33cccf014ff18",
+      "status": "completed",
+      "conclusion": "skipped",
+      "url": "https://github.com/CrispStrobe/ack/actions/runs/46932513900/job/143644978608"
+    },
+    {
+      "id": 143644978488,
+      "name": "build-macos",
+      "headSha": "4824d11ee55cde078fabeabac2f33cccf014ff18",
+      "status": "completed",
+      "conclusion": "skipped",
+      "url": "https://github.com/CrispStrobe/ack/actions/runs/46932513900/job/143644978488"
+    },
+    {
+      "id": 143644977078,
+      "name": "cuf64",
+      "headSha": "4824d11ee55cde078fabeabac2f33cccf014ff18",
+      "status": "queued",
+      "conclusion": null,
+      "url": "https://github.com/CrispStrobe/ack/actions/runs/46932513891/job/143644977078"
+    },
+    {
+      "id": 143644976952,
+      "name": "multi-language-cpm",
+      "headSha": "4824d11ee55cde078fabeabac2f33cccf014ff18",
+      "status": "queued",
+      "conclusion": null,
+      "url": "https://github.com/CrispStrobe/ack/actions/runs/46932513879/job/143644976952"
+    },
+    {
+      "id": 143644976938,
+      "name": "build-linux",
+      "headSha": "4824d11ee55cde078fabeabac2f33cccf014ff18",
+      "status": "queued",
+      "conclusion": null,
+      "url": "https://github.com/CrispStrobe/ack/actions/runs/46932513900/job/143644976938"
+    },
+    {
+      "id": 143644976921,
+      "name": "compile (fork-head)",
+      "headSha": "4824d11ee55cde078fabeabac2f33cccf014ff18",
+      "status": "queued",
+      "conclusion": null,
+      "url": "https://github.com/CrispStrobe/ack/actions/runs/46932513880/job/143644976921"
+    },
+    {
+      "id": 143644976685,
+      "name": "compile (consumer-pin)",
+      "headSha": "4824d11ee55cde078fabeabac2f33cccf014ff18",
+      "status": "queued",
+      "conclusion": null,
+      "url": "https://github.com/CrispStrobe/ack/actions/runs/46932513880/job/143644976685"
+    }
+  ],
+  "observedAtUtc": "2026-12-02 17:25:40 UTC",
+  "status": "qualification-pending",
+  "note": "Source gates remain pending. Push-run macOS/Windows skips are not passes; ci:compiler and ci:full are present, but no current-head host job has been observed. No integration or default advancement was performed."
+}
