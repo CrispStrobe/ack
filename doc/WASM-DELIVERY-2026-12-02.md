@@ -109,13 +109,34 @@ push/PR jobs are excluded from that count.
 | Windows | [46758560055](https://github.com/CrispStrobe/ack/actions/runs/46758560055) | Pass |
 | cuf64, push and PR | [46758550839](https://github.com/CrispStrobe/ack/actions/runs/46758550839), [46758560423](https://github.com/CrispStrobe/ack/actions/runs/46758560423) | Both pass |
 | Consumer head and pin, push and PR | [46758550640](https://github.com/CrispStrobe/ack/actions/runs/46758550640), [46758560268](https://github.com/CrispStrobe/ack/actions/runs/46758560268) | All four pass |
-| macOS | [46758560055](https://github.com/CrispStrobe/ack/actions/runs/46758560055) | Original `143040742314` cancelled without a runner; retry `143118291819` queued |
+| macOS | [46758560055](https://github.com/CrispStrobe/ack/actions/runs/46758560055) | Attempts 1 (`143040742314`) and 2 (`143118291819`) cancelled without a runner; qualification remains open |
 
-The macOS job had no assigned runner and no executed steps. Its cancellation
-does not identify a source defect or establish a pass. Only that job was
-retried, preserving the completed work. The workflow's PR and push concurrency
-groups differ, and no newer candidate run explained the cancellation; its
-precise cause remains unestablished.
+Attempt 1 ended at 2026-12-02T00:01:22Z and attempt 2 at
+2026-12-02T01:09:52Z. Both jobs report `runner_id=0` and no executed steps.
+The public annotations for [attempt 1](https://api.github.com/repos/CrispStrobe/ack/check-runs/143040742314/annotations)
+and [attempt 2](https://api.github.com/repos/CrispStrobe/ack/check-runs/143118291819/annotations)
+identify failure to acquire a hosted runner after repeated attempts. Both also carry a notice that macOS arm64 capacity
+constraints can lengthen queues. This establishes runner-acquisition failure,
+not an ACK build result; the capacity notice provides context without proving
+the precise allocation cause for either job.
+
+After inspecting these previously unexamined annotations on 2 December, one
+targeted retry of cancelled job `143118291819` was requested. The candidate,
+`macos-latest` runner selection, 30-minute job timeout and required checks are
+unchanged. The nine passing candidate jobs are preserved. A retry request
+does not complete qualification: the macOS gate remains open until the
+required steps actually execute and pass.
+
+The third attempt, [job `143238388524`](https://github.com/CrispStrobe/ack/actions/runs/46758560055/job/143238388524),
+has received a runner. At this observation, setup, checkout, dependency
+installation, the MIPS-table controls and their artifact upload have passed;
+the native build and regression step is running. This partial progress is
+recorded separately from a completed macOS result.
+
+The documentation-content comparison recorded for `44eb57e2` remains bound to
+that seven-path documentation checkpoint. This later status correction does
+not change the qualified implementation at `8ae423cd` or relabel its receipts;
+the earlier comparison does not automatically cover this correction.
 
 At this checkpoint, `main` remains `4f6925d7`, `default` remains `92e02dc9`,
 and #108 remains open at `8ae423cd`. Finish the macOS gate, recheck current

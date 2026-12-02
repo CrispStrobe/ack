@@ -14,7 +14,9 @@ each pass 592 native-byte comparisons, with 408 checked target executions and
 184 explicitly unexecuted cells per host. The packages and actual regeneration
 of 2,460 EM-library members are independently audited. PRs #93/#105 are merged;
 PR #108 remains open pending macOS and final integration checks. Nine applicable
-CI jobs have passed, and the macOS retry is queued. Main/default alignment is
+CI jobs have passed; macOS qualification remains open after two jobs failed
+to obtain a hosted runner. The delivery record tracks the new diagnostic
+evidence and one targeted retry. Main/default alignment is
 still pending; earlier qualification retains its own source identity.
 
 **At a glance**

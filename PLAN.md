@@ -14,9 +14,12 @@ support claim.
 regeneration to clean PR #108 candidate `8ae423cd`. Its 67-step WASM run passes;
 independent audits verify both packages, retained outputs, all 9,132 source
 entries and all 2,460 rebuilt members across 34 archives. The local process
-controls also pass 23/23. Nine applicable actual CI jobs have passed; the sole
-macOS retry is queued. PR #108 integration, final integrated-source checks and
-`main`/`default` alignment remain open. PRs #93 and #105 are already merged;
+controls also pass 23/23. Nine applicable actual CI jobs have passed; macOS
+qualification remains open after two jobs were cancelled before receiving a
+runner. Their check annotations identify failures to obtain a hosted runner;
+the delivery record tracks one targeted retry justified by that new evidence.
+PR #108 integration, final integrated-source checks and `main`/`default`
+alignment remain open. PRs #93 and #105 are already merged;
 #93's external merge preceded a passing macOS gate and is not an all-green
 pre-merge result. The separate draft #107 remains with its 8051 owner.
 
@@ -548,8 +551,9 @@ separate; regressions feed Lane A rather than inflate acceptance statistics.
 closes the broad WASM/browser/offline and actual regeneration gates at
 `8ae423cd`, including independent downloaded-artifact verification. The current
 regeneration scope is 2,460 members, 34 archives and 2,528 executed recipes.
-Only the macOS retry, #108 integration, final main gates and main/default
-alignment remain in this delivery. Mobile/webview qualification stays separate.
+This delivery still requires macOS qualification, #108 integration, final
+main gates and main/default alignment. Mobile/webview qualification stays
+separate.
 
 **Historical rebuild process cleanup continuation (2026-12-01):**
 [PR #108](https://github.com/CrispStrobe/ack/pull/108) fixes an independently

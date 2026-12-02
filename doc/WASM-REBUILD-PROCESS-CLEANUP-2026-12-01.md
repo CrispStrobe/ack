@@ -4,7 +4,7 @@
 main at clean `8ae423cd`. Its 23 process controls, 67-step WASM workflow and
 actual 2,460-member/34-archive regeneration pass; independent package and
 regeneration audits also pass. [The delivery record](WASM-DELIVERY-2026-12-02.md)
-tracks the queued macOS retry and remaining integration/main/default gates.
+tracks the remaining macOS qualification and integration/main/default gates.
 The original regression and stacked-branch history below remain unchanged.
 
 [PR #108](https://github.com/CrispStrobe/ack/pull/108) repairs process cleanup

@@ -11,7 +11,7 @@ interfaces, but do not establish current runtime qualification.
 | --- | --- |
 | [Project README](../README.md) | Build, native CLI, language/platform limits, test commands |
 | [Development plan](../PLAN.md) | Prioritized lanes, scoped steps, dependencies, definitions of done |
-| [Wasm delivery — 2 December](WASM-DELIVERY-2026-12-02.md) | Combined 148-pair/23-target qualification, audited EM regeneration and packages, macOS retry and remaining integration gates |
+| [Wasm delivery — 2 December](WASM-DELIVERY-2026-12-02.md) | Combined 148-pair/23-target qualification, audited EM regeneration and packages, remaining macOS qualification and integration gates |
 | [Wasm completion history](WASM-COMPLETION-2026-12-01.md) | Restored language/runtime routes and earlier source-bound 148-pair qualification; current delivery is tracked above |
 | [EM library reproducibility](WASM-EM-LIBRARIES-2026-12-01.md) | Source metadata and archive-padding repairs, original failures and permanent regeneration gate |
 | [EM rebuild process cleanup](WASM-REBUILD-PROCESS-CLEANUP-2026-12-01.md) | Reproduced surviving-process defect, stable failure capture, independent process controls and delivery dependencies |
