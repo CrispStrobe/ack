@@ -1,6 +1,13 @@
 # Completing the maintained WASM matrix — 1 December 2026
 
-## Current integration boundary
+**Current status, 2 December 2026:** [the delivery record](WASM-DELIVERY-2026-12-02.md)
+qualifies combined `8ae423cd`: the 67-step WASM workflow, complete matrix,
+browser/offline gates and actual EM regeneration pass with independent artifact
+audits. The macOS retry, #108 integration and final main/default checks remain
+open. This report preserves the earlier source boundaries and their status at
+the time; it does not relabel old receipts as current-source execution.
+
+## Earlier integration boundary
 
 This continuation is tracked in [PR #68](https://github.com/CrispStrobe/ack/pull/68).
 The catalog contains **148 language/platform pairs on all

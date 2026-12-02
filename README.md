@@ -7,14 +7,15 @@ and target runtimes. This fork extends the
 [original Amsterdam Compiler Kit](https://github.com/davidgiven/ack) with
 language/runtime repairs, an 8051/STC route and a WebAssembly-hosted compiler.
 
-**Current state:** the [Wasm completion work](doc/WASM-COMPLETION-2026-12-01.md)
-for **148 language/platform pairs across all 23 maintained targets** is merged
-as PR #68 at `919090f40`. The completion report retains the qualified
-`4d9cb494` package; later #91/#94/#96 i51 work is reconciled in the tree. Node,
-Chromium, Firefox and WebKit each pass 592 native-byte comparisons, and all
-seven supplied language families have explicit target/runtime profiles. Exact
-post-merge package and browser gates remain revision-bound to their recorded
-source identities.
+**Current state (2 December 2026):** the [combined Wasm candidate](doc/WASM-DELIVERY-2026-12-02.md)
+at `8ae423cd` passes all 67 WASM workflow steps for **148 language/platform
+pairs across all 23 maintained targets**. Node, Chromium, Firefox and WebKit
+each pass 592 native-byte comparisons, with 408 checked target executions and
+184 explicitly unexecuted cells per host. The packages and actual regeneration
+of 2,460 EM-library members are independently audited. PRs #93/#105 are merged;
+PR #108 remains open pending macOS and final integration checks. Nine applicable
+CI jobs have passed, and the macOS retry is queued. Main/default alignment is
+still pending; earlier qualification retains its own source identity.
 
 **At a glance**
 
@@ -34,7 +35,7 @@ source identities.
   object builds.
 
 **Start here:** [development plan](PLAN.md) · [Wasm compiler](doc/WASM.md) ·
-[completion evidence](doc/WASM-COMPLETION-2026-12-01.md) ·
+[current delivery evidence](doc/WASM-DELIVERY-2026-12-02.md) ·
 [8051/STC plan](doc/I51-PLAN.md) · [documentation index](doc/README.md) ·
 [package and release guide](doc/RELEASING.md)
 
@@ -263,16 +264,18 @@ The i51/Z80 compatibility entry points (`ack-i51.mjs`, `i51-worker.mjs` and
 single-source contract and typed defines are described in
 [WASM-I51.md](doc/WASM-I51.md); canonical requests also support multiple files.
 
-The verified `4d9cb494` package contains 148 language/platform pairs. Two
+The verified `8ae423cd` candidate package contains 148 language/platform pairs. Two
 independent fixtures at `-O0` and `-O1` pass **592 native/hosted byte comparisons
 in each of Node, Chromium, Firefox and WebKit**. Each host has 408 checked target
 executions and 184 explicitly unexecuted cells. The three desktop engines also
 pass the editor, repaired embedding fixture, CP/M worker and cold-offline gates.
-The [verification record](doc/WASM-COMPLETION-2026-12-01.md#verified-complete-package-4d9cb494)
-binds these results to that package. PR #91 changes its compiler/runtime inputs
-and requires separate qualification. The older
+The [current verification record](doc/WASM-DELIVERY-2026-12-02.md) binds these
+results and the complete EM-library regeneration audit to that combined source.
+It also records the outstanding macOS and integration gates. The earlier
+[`4d9cb494` package](doc/WASM-COMPLETION-2026-12-01.md#verified-complete-package-4d9cb494)
+and the older
 [138-pair receipt](doc/WASM-COMPLETION-2026-12-01.md#clean-intermediate-package-8f173afe)
-retains its own scope.
+retain their own scope.
 
 The separate 8080 application worker runs emitted CP/M programs from six
 languages with buffered binary console I/O, ephemeral files, instruction and
@@ -280,7 +283,7 @@ output limits, deadlines and cancellation. The editor's Run action uses this
 worker. Other targets require their own machine/runtime environment.
 
 [WASM.md](doc/WASM.md) defines the public API and build commands. The
-[completion report](doc/WASM-COMPLETION-2026-12-01.md) tracks the combined
+[delivery record](doc/WASM-DELIVERY-2026-12-02.md) tracks the combined
 Node/Chromium/Firefox/WebKit matrix, editor, CP/M, offline and CI gates.
 Mobile/webview qualification and a WebAssembly application-output backend
 remain separate roadmap work.
@@ -339,18 +342,20 @@ remain separate roadmap work.
   Real failure is reported when the required service is unavailable.
 - **Qualification:** fixed fixtures establish those measured paths. Compile,
   link, CPU-model execution, OS execution and physical hardware results are
-  distinct. The complete `4d9cb494` qualification does not automatically qualify
-  the later PR #91 integration; the completion report records both boundaries.
+  distinct. The complete `4d9cb494` qualification and the combined `8ae423cd`
+  audit retain separate source/package identities; the current delivery record
+  states the remaining host and integration gates.
 - **Browsers and hosts:** desktop engines are tested separately. Mobile and
   embedded webviews, Windows installer execution and macOS package relocation
   remain open qualification work.
 
 ## Project status
 
-The current priority in [PLAN.md](PLAN.md) is completing Wasm hosting for every
-feasible maintained language/platform pair, preserving the existing compiler,
-CP/M, editor and offline contracts. Reconcile concurrent PRs, qualify the exact
-combined source and package, and integrate only after applicable gates pass.
+The current priority in [PLAN.md](PLAN.md) is completing delivery of the
+qualified Wasm candidate. The combined compiler, CP/M, editor, offline and EM
+regeneration gates pass at `8ae423cd`; macOS and final main/default delivery
+remain open. Reconcile concurrent PRs and integrate only after applicable
+checks pass for the reviewed source and package.
 After that, broaden runtime and link qualification beyond the fixed fixtures,
 continue reducing genuine corpus failures, and track the remaining spec-004
 prose/ucsim-stc parity with the external debug-symbol work.

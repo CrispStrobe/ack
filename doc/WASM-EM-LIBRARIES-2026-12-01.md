@@ -1,5 +1,12 @@
 # EM library reproducibility — 2026-12-01
 
+**Current status, 2 December 2026:** #105 is merged. The combined #108 candidate
+`8ae423cd` passes actual regeneration of 2,460 members and 34 archives, the
+complete WASM/browser matrix and independent package/regeneration audits.
+See [the delivery record](WASM-DELIVERY-2026-12-02.md) for exact identities and
+remaining macOS/integration gates. The local failures and incomplete earlier
+runs below retain their original revisions and evidence limits.
+
 This continuation repairs EM library payload differences and adds a permanent
 fresh-regeneration check. It is preserved in
 [PR #105](https://github.com/CrispStrobe/ack/pull/105), reconciled with current

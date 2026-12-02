@@ -8,8 +8,23 @@ This file is the maintained roadmap for the CrispStrobe fork.
 Completed work needs linked evidence; an unchecked step is a proposal, not a
 support claim.
 
-**Current priority (2026-12-01): WebAssembly hosting for every feasible
-maintained language/platform pair.** Read the [completion continuation](doc/WASM-COMPLETION-2026-12-01.md)
+**Current priority (2026-12-02): finish qualified WebAssembly delivery.**
+[The current delivery record](doc/WASM-DELIVERY-2026-12-02.md) binds the complete
+148-pair/23-target matrix, browser/offline gates and actual EM-library
+regeneration to clean PR #108 candidate `8ae423cd`. Its 67-step WASM run passes;
+independent audits verify both packages, retained outputs, all 9,132 source
+entries and all 2,460 rebuilt members across 34 archives. The local process
+controls also pass 23/23. Nine applicable actual CI jobs have passed; the sole
+macOS retry is queued. PR #108 integration, final integrated-source checks and
+`main`/`default` alignment remain open. PRs #93 and #105 are already merged;
+#93's external merge preceded a passing macOS gate and is not an all-green
+pre-merge result. The separate draft #107 remains with its 8051 owner.
+
+The dated checkpoints below preserve their original source identities and
+outstanding gates at that time; the delivery record above gives current status.
+
+**Earlier completion checkpoint (2026-12-01): WebAssembly hosting for every
+feasible maintained language/platform pair.** Read the [completion continuation](doc/WASM-COMPLETION-2026-12-01.md)
 for current scope and gates. Clean source `4d9cb494` completes the 148-pair
 matrix across all 23 maintained targets, including EM24: Node, Chromium,
 Firefox and WebKit each pass 592 native-byte comparisons, 408 checked target
@@ -529,7 +544,14 @@ separate; regressions feed Lane A rather than inflate acceptance statistics.
 
 ## Lane E — WebAssembly-hosted compiler (current priority)
 
-**Rebuild process cleanup continuation (2026-12-01):**
+**Current delivery status (2026-12-02):** the [combined-source record](doc/WASM-DELIVERY-2026-12-02.md)
+closes the broad WASM/browser/offline and actual regeneration gates at
+`8ae423cd`, including independent downloaded-artifact verification. The current
+regeneration scope is 2,460 members, 34 archives and 2,528 executed recipes.
+Only the macOS retry, #108 integration, final main gates and main/default
+alignment remain in this delivery. Mobile/webview qualification stays separate.
+
+**Historical rebuild process cleanup continuation (2026-12-01):**
 [PR #108](https://github.com/CrispStrobe/ack/pull/108) fixes an independently
 reproduced failure-evidence race in the EM-library regeneration harness. A
 timed-out or signal-terminated command leader could leave descendants changing
@@ -542,7 +564,7 @@ hosted CI remain separate gates. The branch is stacked on #105 to preserve its
 running qualification; deliver #93, then #105, then this follow-up, retargeting
 each to main and qualifying the actual combined source before integration.
 
-**EM library reproducibility continuation (2026-12-01):**
+**Historical EM library reproducibility continuation (2026-12-01):**
 [PR #105](https://github.com/CrispStrobe/ack/pull/105) is reconciled with current
 #93 (which already includes #100) and main through `4906e26b`. It pairs the final
 C source line count with its logical filename, writes explicit zero archive
@@ -700,9 +722,9 @@ execute in the native CP/M runner for output checks. That historical C result
 does not qualify the later language expansion, browser-side CP/M
 execution, mobile webviews, or offline startup.
 
-**Next scope:** requalify the [current integration](doc/WASM-COMPLETION-2026-12-01.md)
-after PR #91's small-board changes, preserving the completed `4d9cb494`
-matrix and existing offline/compiler/runner gates. Mobile and embedded-webview
+**Next scope:** complete the [current delivery](doc/WASM-DELIVERY-2026-12-02.md)
+after the combined `8ae423cd` matrix and offline/compiler/runner gates passed.
+The remaining macOS and integration gates stay explicit. Mobile and embedded-webview
 qualification and additional target runners remain subsequent measured work.
 Keep this lane ahead of unrelated A4/B3 work unless a defect blocks the
 selected Wasm route. Browser execution of the emitted CP/M application remains
@@ -736,7 +758,7 @@ source-bound qualification policy apply.
 resource controls and fresh-state behavior are verified; editor execution is
 bounded and cancellable; required CI passes before integration.
 
-### E5. Host all feasible maintained language/platform pairs (current continuation)
+### E5. Host all feasible maintained language/platform pairs (combined qualification passed; delivery open)
 
 - [x] Package the driver-selected native stages and runtime data for all 23
   configured platforms, with explicit per-language capability restrictions.
@@ -750,22 +772,31 @@ bounded and cancellable; required CI passes before integration.
   and existing runtime controls; complete the applicable native CI. The
   [verified package](doc/WASM-COMPLETION-2026-12-01.md#verified-complete-package-4d9cb494)
   retains its original source identity.
-- [ ] Rebuild and requalify after PR #91's compiler/runtime changes, then finish
-  guarded integration and main/default alignment.
+- [x] Rebuild and requalify the combined source after PR #91 and subsequent
+  merged compiler/runtime changes. Clean `8ae423cd` passes the complete
+  67-step WASM workflow, including all 148 pairs, the three-engine offline
+  and editor gates, and actual EM regeneration. Independent package/source,
+  retained-artifact and 2,460-member/34-archive audits pass.
 - [x] Qualify deterministic MIPS assembler tables and freshly regenerated
   native/Wasm stages locally, with unchanged Linux MIPS artifacts and checked
   output at `8df61430`; retain the original failures and exact-source evidence.
-- [ ] Complete PR #93's final remote gate, including its clean single-target
-  package build, reconcile PR #68/main, and integrate with verified refs.
+- [x] Qualify the isolated MIPS package in combined-source CI and independently
+  verify its 58 files, 102 payloads and 28 native/Node comparisons. PR #93 is
+  merged; its earlier external integration was not an all-green pre-merge gate.
+- [ ] Pass the remaining macOS gate for PR #108, integrate the reviewed
+  candidate, qualify final main and complete guarded main/default alignment.
 
-The [completion report](doc/WASM-COMPLETION-2026-12-01.md) records the current
+The [current delivery record](doc/WASM-DELIVERY-2026-12-02.md) binds the latest
+qualification and remaining gates to `8ae423cd`. The historical
+[completion report](doc/WASM-COMPLETION-2026-12-01.md) records the
 148-pair scope, including all 23 maintained targets and both Algol 2/4 and
 4/4 models. It extends the historical [restoration report](doc/WASM-RESTORATION-2026-11-30.md)
 without changing the identities or scope of older receipts. Every additional
 adapter needs real platform operations and independent failure controls.
-The complete hosted matrix passed at `4d9cb494`; the later PR #91 integration
-requires its own source-bound package and delivery gates. Component
-implementation and successful links alone do not close them.
+The complete hosted matrix passed first at `4d9cb494` and now at combined
+`8ae423cd`; each retains its own package and source identity. Every full matrix
+still records 184 explicitly unexecuted cells per host. Component implementation
+and successful links alone do not close execution or final integration gates.
 
 **DoD:** no feasible maintained route silently omitted; unsupported cells
 have reproducible reasons; every advertised cell has a fresh source-bound
@@ -947,7 +978,7 @@ capabilities as supported.
 | M0: reviewed foundation — complete | A1–A3, B1 | Audit fixes and plan on remote main; applicable CI green at `f0a71544`; closing documentation checked; remaining limits recorded |
 | M1: usable native distribution | B2–B3, C1–C2 | Verified downloadable packages and catalog; install/relocation checks; controlled first release |
 | M2: trustworthy language routes | C3, D1–D2 | Fresh stage-separated qualification and reproducible corpus baselines |
-| M3: desktop compiler/runner/offline qualification passed; latest integration and mobile scope open | E1–E5 | The [completion report](doc/WASM-COMPLETION-2026-12-01.md#verified-complete-package-4d9cb494) binds the 148-pair, four-host matrix and three-engine editor/embedding/offline gates to clean source `4d9cb494` and its verified downloaded package. [PR #68](https://github.com/CrispStrobe/ack/pull/68) preserves PR #63 and tracks fresh qualification after PR #91 plus guarded main/default delivery. Earlier reports retain their original boundaries; mobile/webview qualification remains open. |
+| M3: combined desktop qualification and EM regeneration passed; delivery and mobile scope open | E1–E5 | The [2 December delivery record](doc/WASM-DELIVERY-2026-12-02.md) binds the 148-pair, four-host matrix, three-engine editor/embedding/offline gates and 2,460-member/34-archive regeneration to clean `8ae423cd` and its independently audited package. Nine applicable jobs pass; macOS, #108 integration, final main checks and main/default alignment remain open. Earlier receipts retain their source boundaries; mobile/webview qualification stays separate. |
 | M4: one new machine and shared API | G1–G2, H1 | Reproducible Uno/Pico cross-project feasibility and one independently qualified ACK route with cross-language console/timing ABI |
 | M5: additional shared board families (conditional) | G3, H2 | Concrete board selection, new ACK runtime/ABI evidence and scoped executable/physical checks; logical simulation is not firmware |
 | Research gates | F1–F2 | Explicit decision records and separately tested EM/Wasm capabilities |

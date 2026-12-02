@@ -1,5 +1,12 @@
 # EM rebuild process cleanup — 2026-12-01
 
+**Current status, 2 December 2026:** #108 is reconciled with merged #105 and
+main at clean `8ae423cd`. Its 23 process controls, 67-step WASM workflow and
+actual 2,460-member/34-archive regeneration pass; independent package and
+regeneration audits also pass. [The delivery record](WASM-DELIVERY-2026-12-02.md)
+tracks the queued macOS retry and remaining integration/main/default gates.
+The original regression and stacked-branch history below remain unchanged.
+
 [PR #108](https://github.com/CrispStrobe/ack/pull/108) repairs process cleanup
 in `scripts/test-em-library-rebuild.py`. It follows the complete-member
 regeneration gate in [PR #105](https://github.com/CrispStrobe/ack/pull/105),
