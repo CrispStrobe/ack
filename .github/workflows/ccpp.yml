@@ -149,6 +149,8 @@ jobs:
         done
         python3 scripts/test-i386-inn.py --staging .obj/staging --output .obj/i386-inn
         python3 scripts/test-i386-frame.py --staging .obj/staging --output .obj/i386-frame
+    - name: Reject missing and contradictory retained Occam evidence
+      run: python3 tests/occam/retained-evidence.py --output .obj/occam-runtime/em22
     - name: Check compact Occam host and original EMVM compatibility
       run: |
         make util/emvm/+emvm_host util/emvm/+emvm
