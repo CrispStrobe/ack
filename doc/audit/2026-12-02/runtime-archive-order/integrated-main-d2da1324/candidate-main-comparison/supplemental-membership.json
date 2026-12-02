@@ -1,0 +1,46 @@
+{
+  "status": "passed",
+  "checks": [
+    {
+      "artifact": "ack-wasm-4824d11e.zip",
+      "source": "4824d11ee55cde078fabeabac2f33cccf014ff18",
+      "packages": [
+        {
+          "prefix": "wasm",
+          "entries": 146,
+          "manifestFiles": 145,
+          "payloads": 551,
+          "uniqueNamesFlatRegularFilesAndExactInventory": "passed"
+        },
+        {
+          "prefix": "wasm-mips-only/.obj/wasm",
+          "entries": 58,
+          "manifestFiles": 57,
+          "payloads": 103,
+          "uniqueNamesFlatRegularFilesAndExactInventory": "passed"
+        }
+      ]
+    },
+    {
+      "artifact": "ack-wasm-d2da1324.zip",
+      "source": "d2da1324bdf929dd35e86f4195ad20beeaf6c145",
+      "packages": [
+        {
+          "prefix": "wasm",
+          "entries": 146,
+          "manifestFiles": 145,
+          "payloads": 551,
+          "uniqueNamesFlatRegularFilesAndExactInventory": "passed"
+        },
+        {
+          "prefix": "wasm-mips-only/.obj/wasm",
+          "entries": 58,
+          "manifestFiles": 57,
+          "payloads": 103,
+          "uniqueNamesFlatRegularFilesAndExactInventory": "passed"
+        }
+      ]
+    }
+  ],
+  "purpose": "Confirm unique nested ZIP names, exact manifest file and payload membership, and flat regular-file extraction in both independently audited artifacts."
+}

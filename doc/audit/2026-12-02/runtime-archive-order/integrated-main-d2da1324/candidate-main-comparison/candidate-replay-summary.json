@@ -1,0 +1,195 @@
+{
+  "schemaVersion": 1,
+  "source": "4824d11ee55cde078fabeabac2f33cccf014ff18",
+  "artifact": {
+    "id": 15638330457,
+    "bytes": 195929521,
+    "sha256": "f1a40da0bf91e6aa624aa3cac0d934ed7c3ab14e08a535e832df8d5c107d1d40"
+  },
+  "workflowRun": 46932513879,
+  "outerZipEntries": 33471,
+  "sourceInventory": {
+    "files": 9147,
+    "sha256": "f971ca0e9b0e0173fcc0855fc3ea2e767251dfa446ebd0113b4996bf60869773"
+  },
+  "packages": {
+    "full": {
+      "archive": {
+        "bytes": 13682771,
+        "sha256": "eb5af890154db691112522d7cdc5595662b092d7629040f92b264f2d68365462"
+      },
+      "manifest": {
+        "bytes": 208290,
+        "sha256": "bb9bfe3b374a33afa98ff7235668907c37a88b6dcb7fbea44fe15d8ee8f881fb"
+      },
+      "files": 146,
+      "payloads": 551,
+      "archives": 218,
+      "wasmModules": 61,
+      "source": {
+        "changedPaths": [],
+        "dirty": false,
+        "repository": "https://github.com/CrispStrobe/ack",
+        "revision": "4824d11ee55cde078fabeabac2f33cccf014ff18",
+        "sourceFileCount": 9147,
+        "sourceTreeSha256": "f971ca0e9b0e0173fcc0855fc3ea2e767251dfa446ebd0113b4996bf60869773"
+      }
+    },
+    "mips": {
+      "archive": {
+        "bytes": 1714853,
+        "sha256": "2c45061d193ccd1ba2c98e493de00ee209aa6a33dd28bcf5683253b0112dbf30"
+      },
+      "manifest": {
+        "bytes": 40332,
+        "sha256": "8c08b700c4ab13e6620d98c815a680defdef50a508dd3977700afa3c4dd93d2a"
+      },
+      "files": 58,
+      "payloads": 103,
+      "archives": 10,
+      "wasmModules": 17,
+      "source": {
+        "changedPaths": [],
+        "dirty": false,
+        "repository": "https://github.com/CrispStrobe/ack",
+        "revision": "4824d11ee55cde078fabeabac2f33cccf014ff18",
+        "sourceFileCount": 9147,
+        "sourceTreeSha256": "f971ca0e9b0e0173fcc0855fc3ea2e767251dfa446ebd0113b4996bf60869773"
+      }
+    }
+  },
+  "independentFullAndMipsBuilds": {
+    "commonPayloads": 103,
+    "commonArchives": 10,
+    "differentPayloads": [],
+    "commonWasmModules": 17,
+    "differentWasmModules": [],
+    "scope": "Independent full and isolated MIPS builds within one Linux CI job; not cross-host/full-package reproducibility"
+  },
+  "matrices": [
+    {
+      "report": "wasm/targets/chromium/qualification.json",
+      "nativeArtifacts": 592,
+      "hostedArtifactsAndDirectComparisons": 1184,
+      "summary": {
+        "native": {
+          "cells": 592,
+          "compiled": 592,
+          "nativeByteMatches": 0,
+          "executionsPassed": 408,
+          "executionsFailed": 0,
+          "executionsNotRun": 184
+        },
+        "node": {
+          "cells": 592,
+          "compiled": 592,
+          "nativeByteMatches": 592,
+          "executionsPassed": 408,
+          "executionsFailed": 0,
+          "executionsNotRun": 184
+        },
+        "chromium": {
+          "cells": 592,
+          "compiled": 592,
+          "nativeByteMatches": 592,
+          "executionsPassed": 408,
+          "executionsFailed": 0,
+          "executionsNotRun": 184
+        }
+      }
+    },
+    {
+      "report": "wasm/targets/firefox/qualification.json",
+      "nativeArtifacts": 592,
+      "hostedArtifactsAndDirectComparisons": 592,
+      "summary": {
+        "native": {
+          "cells": 592,
+          "compiled": 592,
+          "nativeByteMatches": 0,
+          "executionsPassed": 408,
+          "executionsFailed": 0,
+          "executionsNotRun": 184
+        },
+        "firefox": {
+          "cells": 592,
+          "compiled": 592,
+          "nativeByteMatches": 592,
+          "executionsPassed": 408,
+          "executionsFailed": 0,
+          "executionsNotRun": 184
+        }
+      }
+    },
+    {
+      "report": "wasm/targets/webkit/qualification.json",
+      "nativeArtifacts": 592,
+      "hostedArtifactsAndDirectComparisons": 592,
+      "summary": {
+        "native": {
+          "cells": 592,
+          "compiled": 592,
+          "nativeByteMatches": 0,
+          "executionsPassed": 408,
+          "executionsFailed": 0,
+          "executionsNotRun": 184
+        },
+        "webkit": {
+          "cells": 592,
+          "compiled": 592,
+          "nativeByteMatches": 592,
+          "executionsPassed": 408,
+          "executionsFailed": 0,
+          "executionsNotRun": 184
+        }
+      }
+    },
+    {
+      "report": "wasm-mips-only/.obj/wasm/targets-node/qualification.json",
+      "nativeArtifacts": 28,
+      "hostedArtifactsAndDirectComparisons": 28,
+      "summary": {
+        "native": {
+          "cells": 28,
+          "compiled": 28,
+          "nativeByteMatches": 0,
+          "executionsPassed": 28,
+          "executionsFailed": 0,
+          "executionsNotRun": 0
+        },
+        "node": {
+          "cells": 28,
+          "compiled": 28,
+          "nativeByteMatches": 28,
+          "executionsPassed": 28,
+          "executionsFailed": 0,
+          "executionsNotRun": 0
+        }
+      }
+    }
+  ],
+  "emRegeneration": {
+    "members": 2460,
+    "archives": 34,
+    "recipesScheduledAndExecuted": 2528,
+    "rawArchiveChanges": 34,
+    "orderedMemberPayloadsAndZeroPadding": "passed",
+    "normalizedPackageIdentity": "passed"
+  },
+  "otherQualificationTopLevelScan": {
+    "reports": 91,
+    "explicitStatusPassed": 63,
+    "explicitBooleanPassed": 22,
+    "missingTopLevelStatus": 8
+  },
+  "limits": [
+    "Retained-byte verification, not new compiler/browser executions.",
+    "Matrix expected outputs checked against retained receipts; fixture semantics not independently rerun.",
+    "Protected input inventory and native tool hashes are recorded; complete original native staging bytes are absent.",
+    "Other runtime qualification reports checked at top-level only.",
+    "184 execution cells per full-matrix host remain explicitly not run.",
+    "Independent full/MIPS comparison does not establish cross-host or whole-package reproducibility.",
+    "This audit qualifies only the recorded source and artifact; later source revisions require their own qualification."
+  ],
+  "status": "passed"
+}

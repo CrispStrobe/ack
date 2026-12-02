@@ -1,0 +1,6 @@
+{
+  "file": "retained-receipts.tar.xz",
+  "bytes": 563044,
+  "sha256": "c0bc976ca65e9b4316456d6148e29d49c0fb9486a6f4f51da069f9b3de80d8ba",
+  "scope": "Selected original JSON receipts (gzip wrappers decompressed without changing JSON bytes) and independently computed archive/status inventories only. Complete compiler and target executable bytes require the exact Actions artifact."
+}
