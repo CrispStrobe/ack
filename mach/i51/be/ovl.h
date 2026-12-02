@@ -8,10 +8,11 @@
  * is decided when the program is linked: led reads the whole program,
  * builds its call graph and keeps the static variant of a procedure
  * only if no two activations of it can be live at once (it is in no
- * cycle of the graph, and not reachable both from main and from an
- * interrupt handler); it deletes the other variant, so the image holds
- * one, and places the static frames so that procedures that can be live
- * together do not share bytes (util/led/ovl.c).
+ * cycle of the graph, cannot reach a coroutine switch, and is not
+ * reachable both from main and from an interrupt handler) and where it
+ * makes the image smaller; it deletes the other variant, so the image
+ * holds one, and places the static frames so that procedures that can
+ * be live together do not share bytes (util/led/ovl.c).
  *
  * The static variant is the procedure's EM rewritten: a local or
  * argument becomes a byte of the procedure's xdata block, ".Ox_<name>"

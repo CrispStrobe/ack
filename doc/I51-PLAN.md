@@ -685,7 +685,18 @@ The main route. Split into small, separately reviewable steps.
   locals are; mach/i51/tests/frames.c and recurse.c check static frames,
   their overlay and capacity fallback, varargs, recursion (direct,
   mutual, through a pointer) and longjmp on all five platforms.
-  Measured (stc12 sweep, CI): see doc/I51-PARITY.md and the PR.
+  Measured (stc12 sweep, CI): over the 33 tests both compilers passed
+  before, ACK's images are 1.01x SDCC's size (1.15x before) and take
+  1.46x its cycles (1.49x); 51484 -> 45204 bytes (-12.2%), none larger,
+  and 16 of them now at or below SDCC's size; the empty program 895 ->
+  714 bytes (SDCC: 733) -- it links no frame routines any more. Over all
+  43 tests ACK passed before, 83510 -> 75468 bytes. Cycles: 18 tests
+  faster (structcopy -42%, utf8 -32%, calloc -32%, wide -25%), 3 the
+  same; 21 that run few procedures take 64 or 128 more (the startup
+  clears the static blocks, in idata and bss), bug-164 1152 more (its
+  128-byte local array is now a static block it clears). frames.c is
+  1.15x SDCC's size; SDCC fails recurse.c (its locals are static unless
+  --stack-auto).
   Not done: placing the idata blocks in the variable pool's 0x40..0x4F
   when no frame stays; overlaying the arguments of exported procedures
   with the caller's pushes (an ABI change, the next item).
