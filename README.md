@@ -13,11 +13,11 @@ matrix**, with 592 native-byte comparisons, 408 checked target executions and
 184 explicitly unexecuted cells per host. [PR #121's continuation](doc/WASM-ARCHIVE-ORDER-2026-12-02.md)
 combines deterministic runtime archive ordering and a MINIX68K link repair
 with main through `21d71c8f`, including the latest compiler changes. Its
-combined source `4824d11e` passes full WASM, Linux, macOS, numerical and consumer
-checks, independent package verification and fresh local smoke. Windows
-qualification is running on the verified candidate-equivalent merge tree;
-integration, final main checks and guarded `main`/`default` alignment remain
-open. The [delivery record](doc/WASM-DELIVERY-2026-12-02.md)
+candidate `4824d11e` passed full WASM, Linux, macOS, Windows, numerical and consumer
+checks, independent package/installer verification and fresh local smoke.
+PR #121 is now integrated at `d2da1324`, with the identical complete tree.
+Final main checks and guarded `main`/`default` alignment remain open.
+The [delivery record](doc/WASM-DELIVERY-2026-12-02.md)
 keeps each result bound to its own source revision.
 
 **At a glance**
@@ -278,8 +278,8 @@ results and the complete EM-library regeneration audit to that predecessor.
 Its macOS gate has passed, and #108's subsequent delivery at `4ce1a9b1` is
 complete. The [combined #121 continuation](doc/WASM-ARCHIVE-ORDER-2026-12-02.md)
 now has its own 69-step WASM pass, independent package and regeneration audit,
-and fresh local smoke at `4824d11e`. Windows and final delivery remain
-open. The earlier
+and fresh local smoke at `4824d11e`. All applicable native gates passed before
+integration at `d2da1324`; final main qualification and delivery remain open. The earlier
 [`4d9cb494` package](doc/WASM-COMPLETION-2026-12-01.md#verified-complete-package-4d9cb494)
 and the older
 [138-pair receipt](doc/WASM-COMPLETION-2026-12-01.md#clean-intermediate-package-8f173afe)
@@ -363,10 +363,10 @@ remain separate roadmap work.
 The current priority in [PLAN.md](PLAN.md) is qualifying and delivering the
 combined runtime archive repair in [PR #121](https://github.com/CrispStrobe/ack/pull/121),
 reconciled with main through `21d71c8f`. Ordinary WASM CI now checks archive
-ordering and the release-package smoke suite before integration. Finish its
-running Windows check, then integrate and qualify final main before a
-guarded default update. Full WASM, Linux, macOS, numerical and consumer gates,
-independent package verification and fresh local smoke pass at `4824d11e`.
+ordering and the release-package smoke suite before integration. Qualify the
+integrated main `d2da1324` before a guarded default update. Full WASM, Linux,
+macOS, Windows, numerical and consumer gates, independent package/installer
+verification and fresh local smoke passed before integration at `4824d11e`.
 The earlier delivery remains
 at `4ce1a9b1`; predecessor results retain their original source identities.
 After that, broaden runtime and link qualification beyond the fixed fixtures,

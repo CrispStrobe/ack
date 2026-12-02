@@ -1,10 +1,11 @@
 # WASM delivery qualification — 2 December 2026
 
-**PR #108 has been delivered at `4ce1a9b1`; PR #121 now combines the runtime
-archive repair with main through `21d71c8f`.** Combined source `4824d11e`
-passes full WASM, Linux, macOS, numerical and consumer checks, independent
-artifact verification and fresh local smoke. Windows, integration, final main
-qualification and another guarded default alignment remain open.
+**PR #121 is integrated at `d2da1324`; final main qualification is pending.**
+Its candidate `4824d11e` passed full WASM, Linux, macOS, Windows, numerical and
+consumer checks, independent artifact verification and fresh local smoke.
+The integrated commit preserves the exact candidate tree. `default` remains
+at the completed #108 delivery `4ce1a9b1` until final main qualification and
+guarded alignment finish.
 Earlier qualification and failure records retain their original source identities.
 
 ## Current combined source
@@ -16,6 +17,7 @@ Earlier qualification and failure records retain their original source identitie
 | Main incorporated into #121 | `21d71c8f6e3efe2e33ec997646c0b92cebebe0fa`, including #119's shared C/optimizer and i51 constant-folding changes |
 | Existing archive repair | #121 at `7dffb7982ff64109c60263814eb150064f5acef4`; its [full WASM run 46922891549](https://github.com/CrispStrobe/ack/actions/runs/46922891549) passed before reconciliation |
 | Combined implementation | `4824d11ee55cde078fabeabac2f33cccf014ff18`, tree `31c00ba989fa2047a400f3ed568d51a9216e86bf`; preserves main and #121 ancestry and adds ordinary WASM CI coverage for archive-order and release-package controls |
+| Integrated #121 | `d2da1324bdf929dd35e86f4195ad20beeaf6c145`, exactly the same complete tree; all seven applicable candidate jobs passed before merge |
 
 The prior [integrated-source audit](https://github.com/CrispStrobe/ack/blob/ee0048699bdac77fbf98f66ff52772b8598bed90/doc/audit/2026-12-02/final-main-4ce1a9b1-ci-audit/summary.json)
 and [guarded alignment receipt](https://github.com/CrispStrobe/ack/blob/ee0048699bdac77fbf98f66ff52772b8598bed90/doc/audit/2026-12-02/final-main-4ce1a9b1-ci-audit/default-alignment.json)
@@ -61,14 +63,33 @@ In [native run 46936223826](https://github.com/CrispStrobe/ack/actions/runs/4693
 [macOS job 143658518974](https://github.com/CrispStrobe/ack/actions/runs/46936223826/job/143658518974)
 completed all 11 actual steps at 18:26:42 UTC;
 [Windows job 143658519584](https://github.com/CrispStrobe/ack/actions/runs/46936223826/job/143658519584)
-is still building. Both checkout logs identify prospective merge
+passed at 18:34:17 UTC. Both checkout logs identify prospective merge
 `af50756e0d7920d4670487e0462517520c935183`; its complete tree
 `31c00ba989fa2047a400f3ed568d51a9216e86bf` equals the candidate's tree.
-A skipped job or a passing older-source job cannot close this boundary. Recheck
-remote refs and prospective merge contents immediately before integration;
-qualify the resulting main before a non-forced default update. The separate
+The [native receipt](audit/2026-12-02/runtime-archive-order/candidate-4824d11e/native-hosts/README.md)
+also verifies the downloaded Windows installer's source and bytes; it does
+not claim installer execution. All seven applicable candidate jobs were
+successful when the unchanged refs and prospective merge were rechecked.
+The separate
 8051 implementation remains with its existing owner, and archival evidence
 branches remain preserved.
+
+### Integrated-main boundary
+
+PR #121 merged at `d2da1324bdf929dd35e86f4195ad20beeaf6c145` on
+2 December 2026 at 19:35:42 CET. Its parents are the verified main `21d71c8f`
+and candidate `4824d11e`; the complete tree remains
+`31c00ba989fa2047a400f3ed568d51a9216e86bf`.
+The [integration receipt](audit/2026-12-02/runtime-archive-order/integrated-main-d2da1324/initial-integration.json)
+records that boundary and the unchanged `default` ref.
+
+The main push is expected to run Linux, numerical, two consumer jobs, full
+WASM, generic package source/Windows jobs and the source-addressed Brickwright
+package/publish jobs. Their actual outcomes and main artifact audits remain
+open. Keep main stable while those jobs qualify `d2da1324`, then close the
+documentation-only continuation and verify its implementation identity before
+the non-forced default update. Published package provenance stays bound to
+the exact implementation revision it built.
 
 ## Earlier `c97d283d` checkpoint
 

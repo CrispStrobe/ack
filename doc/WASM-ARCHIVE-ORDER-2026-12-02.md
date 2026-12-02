@@ -14,7 +14,7 @@ main changes and runs its new regressions before integration.
 | Combined implementation | `4824d11ee55cde078fabeabac2f33cccf014ff18`, tree `31c00ba989fa2047a400f3ed568d51a9216e86bf`; preserves both histories and adds the premerge gates |
 | Completed predecessor workflow | [WASM run 46922891549](https://github.com/CrispStrobe/ack/actions/runs/46922891549), bound to `7dffb798` |
 | Delivered default | `4ce1a9b19285771b14a86b104b3f97285de3052d`, unchanged by this continuation |
-| Current combined qualification | Full WASM, Linux, macOS, numerical and consumer checks, independent artifact audit and fresh local smoke pass; Windows and final delivery remain open |
+| Current combined qualification | All seven applicable candidate jobs, independent artifact audits and fresh local smoke passed; integrated at `d2da1324` with the identical complete tree; final main qualification and delivery remain open |
 
 The main-side changes and #121's changes have disjoint paths. Main nevertheless
 includes substantive compiler changes, notably #119's C frontend and optimizer
@@ -203,11 +203,19 @@ Linux, numerical and both consumer jobs have passed. In
 [macOS job 143658518974](https://github.com/CrispStrobe/ack/actions/runs/46936223826/job/143658518974)
 completed all 11 actual steps at 18:26:42 UTC, while
 [Windows job 143658519584](https://github.com/CrispStrobe/ack/actions/runs/46936223826/job/143658519584)
-is still building. Both checkout logs identify merge
+passed at 18:34:17 UTC. Both checkout logs identify merge
 `af50756e0d7920d4670487e0462517520c935183`; its complete tree
 `31c00ba989fa2047a400f3ed568d51a9216e86bf` equals `4824d11e`'s tree.
-Windows completion, integration, qualification of final main and guarded
-default alignment remain open.
+The [native audit](audit/2026-12-02/runtime-archive-order/candidate-4824d11e/native-hosts/README.md)
+also verifies the downloaded Windows installer's exact source, checksums and
+x86-64 PE structure without installing it. The
+[final candidate checks](audit/2026-12-02/runtime-archive-order/candidate-4824d11e/final-ci.json)
+record all seven applicable jobs successful before integration.
+
+PR #121 merged at `d2da1324bdf929dd35e86f4195ad20beeaf6c145`, preserving
+both verified parents and the exact complete candidate tree. The
+[integration receipt](audit/2026-12-02/runtime-archive-order/integrated-main-d2da1324/initial-integration.json)
+keeps final main qualification and guarded default alignment open.
 
 ## Audited predecessor and local replay
 
