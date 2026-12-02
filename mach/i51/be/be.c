@@ -1878,34 +1878,78 @@ static void emit_all(void)
 /*
  * Call thunks. A call with the EM convention ends "lcall .pushd; lcall
  * _f; lcall .asp2": the last argument pushed from DPTR, the call, and
- * the arguments dropped, 9 bytes. Where a file makes two or more calls
- * of a procedure with the same push and the same asp (2, 4 or 6), each
- * becomes "lcall .Tn" (3 bytes) and the file ends with the thunk
- * ".Tn: lcall .pushd; lcall _f; ljmp .asp2"; likewise for .pushab, and
- * from three calls for "lcall _f; lcall .aspN" alone. The thunk's return
- * address stays on the hardware stack while _f runs, so a procedure's
- * calls of itself keep the long form (recursion would need twice the
- * hardware stack), and so do calls of setjmp, which longjmp returns
- * from into the caller's frame.
+ * the arguments dropped, 9 bytes; often the pushes before are of
+ * constants, "mov dptr,#k; lcall .pushd". Where a file has two or more
+ * calls that end alike -- the same procedure, asp (2, 4 or 6) and a run
+ * of such pushes and constant loads before the call -- each call becomes
+ * "lcall .Tn" (3 bytes) and the file ends with the thunk ".Tn:" doing
+ * that run, "lcall _f" and "ljmp .asp2". Each call takes the run that
+ * saves the most over the file. The thunk's return address stays on
+ * the hardware stack while _f runs, so a procedure's calls of itself
+ * keep the long form (recursion would need twice the hardware stack),
+ * and so do calls of setjmp, which longjmp returns from into the
+ * caller's frame.
  */
-#define NTHUNK 256
+#define TAIL 8 /* lines of pushes and loads (3 bytes each) a thunk may take */
+
+struct site { size_t at; int tail, thunk, key[TAIL + 1]; };
+struct tkey { size_t site; int tail; long count; };
+
+static int tail_line(const char* l)
+{
+	return !strcmp(l, "\tlcall .pushd") || !strcmp(l, "\tlcall .pushab")
+	    || !strncmp(l, "\tmov dptr,#", 11);
+}
+
+/* Do the calls at a and b end alike over t lines (and the call and asp)? */
+static int same_end(char** ln, size_t a, size_t b, int t)
+{
+	int i;
+	for (i = -t; i <= 1; i++)
+		if (strcmp(ln[a + i], ln[b + i]))
+			return 0;
+	return 1;
+}
+
+static unsigned long end_hash(char** ln, size_t a, int t)
+{
+	unsigned long h = 2166136261UL;
+	int i;
+	const char* c;
+	for (i = -t; i <= 1; i++)
+		for (c = ln[a + i]; ; c++)
+		{
+			h = (h ^ (unsigned char)*c) * 16777619UL;
+			if (!*c)
+				break;
+		}
+	return h;
+}
 
 static void call_thunks(char* text)
 {
-	struct thunk { const char *push, *f, *asp; int count, n; } *t;
 	char** ln;
 	int* rep; /* rep[i]: 0 keep line i, -1 drop it, n: lcall .Tn */
+	int* table; /* hash -> key + 1 */
+	struct site* st;
+	struct tkey* key;
 	char* s;
 	const char* cur = "";
-	size_t n = 0, i, cap = 1, curlen = 0;
-	int nt = 0, used = 0, text_sect, pass, j;
+	size_t n = 0, i, cap = 1, calls = 1, curlen = 0, ns = 0, nk = 0, nh, j;
+	int used = 0, text_sect = 1, t;
 
 	for (s = text; *s; s++)
+	{
 		cap += *s == '\n';
+		calls += *s == '\n' && !strncmp(s + 1, "\tlcall _", 8);
+	}
+	nh = 2 * calls * (TAIL + 1);
 	ln = malloc(cap * sizeof *ln);
 	rep = calloc(cap, sizeof *rep);
-	t = calloc(NTHUNK, sizeof *t);
-	if (!ln || !rep || !t)
+	st = malloc(calls * sizeof *st);
+	key = malloc(calls * (TAIL + 1) * sizeof *key);
+	table = calloc(nh, sizeof *table);
+	if (!ln || !rep || !st || !key || !table)
 		fatal("out of memory", NULL);
 	for (s = text; *s;)
 	{
@@ -1916,58 +1960,80 @@ static void call_thunks(char* text)
 		*e = 0;
 		s = e + 1;
 	}
-	/* first count the calls, then rewrite those worth a thunk */
-	for (pass = 0; pass < 2; pass++)
+	/* the calls, how far back each could start its thunk, and the runs
+	 * (keys) that end them */
+	for (i = 0; i + 1 < n; i++)
 	{
-		text_sect = 1;
-		for (i = 0; i < n; i++)
+		size_t len = strlen(ln[i]);
+		if (!strncmp(ln[i], ".sect ", 6))
+			text_sect = !strcmp(ln[i], ".sect .text");
+		if (!text_sect)
+			continue;
+		if (ln[i][0] == '_' && len > 1 && ln[i][len - 1] == ':')
 		{
-			const char *push = "", *f, *asp;
-			size_t m = i, len = strlen(ln[i]);
-			if (!strncmp(ln[i], ".sect ", 6))
-				text_sect = !strcmp(ln[i], ".sect .text");
-			if (!text_sect)
-				continue;
-			if (ln[i][0] == '_' && len > 1 && ln[i][len - 1] == ':')
-			{
-				cur = ln[i]; /* the procedure (or data) being emitted */
-				curlen = len - 1;
-				continue;
-			}
-			if (!strcmp(ln[i], "\tlcall .pushd") || !strcmp(ln[i], "\tlcall .pushab"))
-				push = ln[m++] + 7;
-			if (m + 1 >= n || strncmp(ln[m], "\tlcall _", 8)
-			    || (strlen(ln[m] + 7) == curlen && !strncmp(ln[m] + 7, cur, curlen))
-			    || strstr(ln[m], "setjmp") || (strcmp(ln[m + 1], "\tlcall .asp2")
-			    && strcmp(ln[m + 1], "\tlcall .asp4") && strcmp(ln[m + 1], "\tlcall .asp6")))
-				continue;
-			f = ln[m] + 7;
-			asp = ln[m + 1] + 7;
-			for (j = 0; j < nt; j++)
-				if (!strcmp(t[j].push, push) && !strcmp(t[j].f, f) && !strcmp(t[j].asp, asp))
-					break;
-			if (pass == 0)
-			{
-				if (j == nt && nt < NTHUNK)
-				{
-					t[nt].push = push;
-					t[nt].f = f;
-					t[nt].asp = asp;
-					nt++;
-				}
-				if (j < nt)
-					t[j].count++;
-			}
-			else if (j < nt && t[j].count >= (push[0] ? 2 : 3))
-			{
-				if (!t[j].n)
-					t[j].n = ++used;
-				rep[i] = t[j].n;
-				for (len = i + 1; len <= m + 1; len++)
-					rep[len] = -1;
-			}
-			i = m + 1;
+			cur = ln[i]; /* the procedure (or data) being emitted */
+			curlen = len - 1;
+			continue;
 		}
+		if (strncmp(ln[i], "\tlcall _", 8)
+		    || (strlen(ln[i] + 7) == curlen && !strncmp(ln[i] + 7, cur, curlen))
+		    || strstr(ln[i], "setjmp") || (strcmp(ln[i + 1], "\tlcall .asp2")
+		    && strcmp(ln[i + 1], "\tlcall .asp4") && strcmp(ln[i + 1], "\tlcall .asp6")))
+			continue;
+		st[ns].at = i;
+		st[ns].thunk = 0;
+		for (t = 0; t < TAIL && (size_t)t < i && tail_line(ln[i - t - 1])
+		    && (!ns || i - t - 1 > st[ns - 1].at + 1); t++)
+			;
+		st[ns].tail = t;
+		for (t = 0; t <= st[ns].tail; t++)
+		{
+			size_t h = end_hash(ln, i, t) % nh;
+			while (table[h] && !(key[table[h] - 1].tail == t
+			    && same_end(ln, st[key[table[h] - 1].site].at, i, t)))
+				h = (h + 1) % nh;
+			if (!table[h])
+			{
+				key[nk].site = ns;
+				key[nk].tail = t;
+				key[nk].count = 0;
+				table[h] = (int)++nk;
+			}
+			st[ns].key[t] = table[h] - 1;
+			key[table[h] - 1].count++;
+		}
+		ns++;
+	}
+	/* the most saving key first: its calls save run + 3 bytes each, the
+	 * thunk costs run + 6 */
+	for (;;)
+	{
+		long best = 0, gain;
+		size_t bk = 0;
+		for (j = 0; j < nk; j++)
+		{
+			gain = key[j].count * (3 * key[j].tail + 3) - (3 * key[j].tail + 6);
+			if (key[j].count >= 2 && gain > best)
+			{
+				best = gain;
+				bk = j;
+			}
+		}
+		if (!best)
+			break;
+		used++;
+		for (i = 0; i < ns; i++)
+			if (!st[i].thunk && st[i].tail >= key[bk].tail && st[i].key[key[bk].tail] == (int)bk)
+			{
+				size_t at = st[i].at;
+				for (t = 0; t <= st[i].tail; t++)
+					key[st[i].key[t]].count--;
+				st[i].thunk = used;
+				st[i].tail = key[bk].tail;
+				for (j = at - st[i].tail; j <= at + 1; j++)
+					rep[j] = -1;
+				rep[at - st[i].tail] = used;
+			}
 	}
 	for (i = 0; i < n; i++)
 	{
@@ -1977,22 +2043,22 @@ static void call_thunks(char* text)
 			emitf("%s\n", ln[i]);
 	}
 	if (used)
-	{
 		emitf(".sect .text\n");
-		for (j = 1; j <= used; j++)
-		{
-			int k;
-			for (k = 0; t[k].n != j; k++)
-				;
-			emitf(".T%d:\n", j);
-			if (t[k].push[0])
-				emitf("\tlcall %s\n", t[k].push);
-			emitf("\tlcall %s\n\tljmp %s\n", t[k].f, t[k].asp);
-		}
-	}
+	for (t = 1; t <= used; t++)
+		for (i = 0; i < ns; i++)
+			if (st[i].thunk == t)
+			{
+				emitf(".T%d:\n", t);
+				for (j = st[i].at - st[i].tail; j <= st[i].at; j++)
+					emitf("%s\n", ln[j]);
+				emitf("\tljmp %s\n", ln[st[i].at + 1] + 7);
+				break;
+			}
 	free(ln);
 	free(rep);
-	free(t);
+	free(st);
+	free(key);
+	free(table);
 }
 
 int main(int argc, char** argv)
