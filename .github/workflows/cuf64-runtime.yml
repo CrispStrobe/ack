@@ -3,9 +3,8 @@ name: cuf64 runtime
 env:
   PYTHONPATH: ${{ github.workspace }}/.obj/python-deps
 
+# Disabled automatic triggers on this isolated Intel qualification branch.
 on:
-  push:
-  pull_request:
   workflow_dispatch:
 
 permissions:

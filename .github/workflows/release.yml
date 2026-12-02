@@ -1,9 +1,7 @@
 name: Compiler packages and versioned releases
 
+# Disabled automatic triggers on this isolated Intel qualification branch.
 on:
-  push:
-    branches: [main, default]
-    tags: ['v*']
   workflow_dispatch:
 
 permissions:

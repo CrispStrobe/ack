@@ -1,17 +1,7 @@
 name: Brickwright ACK Wasm package
 
+# Disabled automatic triggers on this isolated Intel qualification branch.
 on:
-  push:
-    branches: [main]
-    paths:
-      - '.github/workflows/brickwright-wasm-release.yml'
-      - 'tests/wasm/brickwright-package.mjs'
-      - 'tests/wasm/runtime-archive-order.py'
-      - 'build/archive.py'
-      - 'plat/*/libsys/build.py'
-      - 'mach/*/libem/build.py'
-      - 'scripts/stc12-run/**'
-    tags: ['brickwright-wasm-*']
   workflow_dispatch:
 
 permissions:

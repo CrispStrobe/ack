@@ -1,41 +1,8 @@
 name: Brickwright DOS and CP/M compile matrix
 
+# Disabled automatic triggers on this isolated Intel qualification branch.
 on:
   workflow_dispatch:
-  push:
-    paths:
-      - 'scripts/*brickwright*'
-      - 'examples/brickwright/**'
-      - '.github/workflows/brickwright-smoke.yml'
-      - 'plat/**'
-      - 'lang/**'
-      - 'mach/**'
-      - 'util/**'
-      - 'modules/**'
-      - 'h/**'
-      - 'etc/**'
-      - 'config.py'
-      - 'tests/**'
-      - 'build/**'
-      - 'build.py'
-      - 'Makefile'
-  pull_request:
-    paths:
-      - 'scripts/*brickwright*'
-      - 'examples/brickwright/**'
-      - '.github/workflows/brickwright-smoke.yml'
-      - 'plat/**'
-      - 'lang/**'
-      - 'mach/**'
-      - 'util/**'
-      - 'modules/**'
-      - 'h/**'
-      - 'etc/**'
-      - 'config.py'
-      - 'tests/**'
-      - 'build/**'
-      - 'build.py'
-      - 'Makefile'
 
 permissions:
   contents: read
