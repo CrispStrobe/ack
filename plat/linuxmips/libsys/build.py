@@ -1,14 +1,14 @@
 from build.ack import ackclibrary
-from glob import glob
+from build.archive import sorted_glob
 
 ackclibrary(
     name="libsys",
     plat="linuxmips",
     srcs=(
-        glob("plat/linuxmips/libsys/*.s")
-        + glob("plat/linux/libsys/*.c")
-        + glob("plat/linux/libsys/*.s")
-        + glob("plat/linux/libsys/*.h")
+        sorted_glob("plat/linuxmips/libsys/*.s")
+        + sorted_glob("plat/linux/libsys/*.c")
+        + sorted_glob("plat/linux/libsys/*.s")
+        + sorted_glob("plat/linux/libsys/*.h")
     ),
     deps=["lang/cem/libcc.ansi/headers", "plat/linuxmips/include"],
 )
