@@ -335,8 +335,8 @@ def main():
         "emulator_sha256": sha256(Path(qemu)),
         "results": results,
     }
+    verify_receipt(output, source_root=ROOT, receipt=receipt)
     (output / "qualification.json").write_text(json.dumps(receipt, indent=2) + "\n")
-    verify_receipt(output, source_root=ROOT)
     print(f"{len(results)} Occam controls passed")
 
 

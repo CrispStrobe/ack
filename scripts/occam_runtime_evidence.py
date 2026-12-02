@@ -79,7 +79,7 @@ def process(observation):
     return command, observation["returncode"], stream(observation, "stdout"), stream(observation, "stderr")
 
 
-def verify_receipt(directory, *, source_root=None):
+def verify_receipt(directory, *, source_root=None, receipt=None):
     """Return checked counts; raise on omitted, stale, or contradictory evidence.
 
     source_root optionally binds copied fixture bytes and the source inventory
@@ -87,7 +87,8 @@ def verify_receipt(directory, *, source_root=None):
     not independent confirmation that the named Git revision produced the run.
     """
     directory = Path(directory).resolve()
-    receipt = json.loads((directory / "qualification.json").read_text())
+    if receipt is None:
+        receipt = json.loads((directory / "qualification.json").read_text())
     require(receipt.get("retained_evidence_version") == 1, "missing retained evidence version")
     target = receipt.get("target")
     require(target in TARGETS, "unknown Occam target")
@@ -110,12 +111,15 @@ def verify_receipt(directory, *, source_root=None):
     for row in rows:
         name, opt, kind = row["case"], row["optimization"], row["kind"]
         label = f"{name}/O{opt}"
+        compile_name = "alt-input" if name.startswith("alt-input-") else name
+        expected_binary = f"{compile_name}-O{opt}.exe"
         source = retained_file(directory, row.get("source_file"))
         require(digest(source) == row.get("source_sha256"), f"{label}: source hash differs")
         command, code, stdout, stderr = process(row.get("compile"))
         require(Path(command[0]).name == "ack" and command[1:3] == ["-m" + target, f"-O{opt}"],
                 f"{label}: wrong compiler command")
         require(len(command) >= 6 and command[-3] == "-o", f"{label}: missing compiler output argument")
+        require(Path(command[-2]).name == expected_binary, f"{label}: compiler output does not match fixture")
         counts["compilations"] += 1
         if kind == "compile-rejection":
             source_expected, diagnostic = REJECTIONS[name]
@@ -126,6 +130,7 @@ def verify_receipt(directory, *, source_root=None):
             continue
         require(code == 0, f"{label}: compilation did not succeed")
         binary_name = row.get("binary")
+        require(binary_name == expected_binary, f"{label}: binary does not match fixture")
         binary = retained_file(directory, binary_name)
         require(len(binary) == row.get("binary_bytes") and digest(binary) == row.get("binary_sha256"),
                 f"{label}: binary size/hash differs")
