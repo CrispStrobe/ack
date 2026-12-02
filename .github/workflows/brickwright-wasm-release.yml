@@ -49,12 +49,14 @@ jobs:
           .obj/emsdk/emsdk install 4.0.23
           .obj/emsdk/emsdk activate 4.0.23
       - name: Check out the pinned 8051 emulator
-        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-        with:
-          repository: CrispStrobe/emu8051-stc
-          ref: df59238dbd557083b1270a1f8d615099431b722a
-          path: .obj/emu8051-stc
-          persist-credentials: false
+        run: |
+          # This revision contains a corpus gitlink without a .gitmodules entry.
+          # The runner needs only the emulator sources at the pinned revision.
+          emulator_revision=df59238dbd557083b1270a1f8d615099431b722a
+          git init -q .obj/emu8051-stc
+          git -C .obj/emu8051-stc fetch --depth=1 --no-recurse-submodules \
+            https://github.com/CrispStrobe/emu8051-stc.git "$emulator_revision"
+          git -C .obj/emu8051-stc checkout --detach "$emulator_revision"
       - name: Build the 8051 test runner
         run: >-
           cc -O2 -w -Iscripts/stc12-run -I.obj/emu8051-stc
