@@ -847,6 +847,9 @@ bounded and cancellable; required CI passes before integration.
 - [x] Reconcile the subsequently merged #122 frontend change in documentation
   PR #123 without modifying its implementation.
 - [ ] Qualify current main `4c9ee7a2` and complete guarded main/default alignment.
+- [ ] After that delivery, execute the 24 existing `msdos86` matrix cells
+  through the established DOS runner, following the [scoped DOS86 plan](doc/WASM-DOS-MATRIX-PLAN.md).
+  This remains unimplemented; keep fixtures, actual guest status and exact output checks.
 
 The [current delivery record](doc/WASM-DELIVERY-2026-12-02.md) preserves the
 completed #108 delivery and the separate gates for each later integration. Its predecessor

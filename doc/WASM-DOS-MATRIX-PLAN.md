@@ -1,0 +1,92 @@
+# Planned DOS86 execution in the WebAssembly target matrix
+
+**Status: planned and unimplemented.** Finish the current
+[delivery](WASM-DELIVERY-2026-12-02.md) before promoting this separate scope.
+The objective is to execute the existing **24 `msdos86` matrix cells**:
+six languages, two unchanged fixtures each, at `-O0` and `-O1`.
+No additional executions or compiler/runtime repairs are claimed here.
+
+## Source and observed gap
+
+This inventory describes compiler source
+`4c9ee7a2d19df66f12568a034bdc3f3c14e91806`, tree
+`e27db8a8af3c55047fb039f924e5cc19737e8903`. Its
+[full WASM run](https://github.com/CrispStrobe/ack/actions/runs/46960853697)
+and [independent artifact audit](audit/2026-12-02/runtime-archive-order/integrated-main-4c9ee7a2/wasm/completed-main/README.md)
+identify artifact `15659160158` (195,957,982 bytes; SHA-256
+`18266504fe1decb81f700dc85b6e091ff7254762972f9d35aa914ca79b78f772`).
+Its ZIP member `wasm/targets/chromium/qualification.json` records the following
+unexecuted cells in each native, Node and Chromium matrix. The reason for every
+row is `no execution runner qualified by this harness`.
+
+| Target | Unexecuted cells per host matrix |
+| --- | ---: |
+| `minix68k` | 28 |
+| `msdos386` | 28 |
+| `osx386` | 28 |
+| `osxppc` | 28 |
+| `msdos86` | 24 |
+| `pdpv7` | 24 |
+| `rpi` | 24 |
+| **Total** | **184** |
+
+The existing full matrix has 592 cells, with 408 checked executions and
+184 explicitly unexecuted cells per host. All 24 DOS86 artifacts already
+compile and match native bytes. Passing their new execution gate would leave
+160 unexecuted cells; that is an objective, not an observed result.
+The [retained receipt bundle](audit/2026-12-02/runtime-archive-order/integrated-main-4c9ee7a2/wasm/completed-main/retained-receipts.tar.xz)
+also contains `wasm__targets__chromium__qualification.json` for replaying this count.
+
+## Reuse the established DOS execution contract
+
+Add the runner through `runner_catalog()` and `execute_artifact()` in
+[`scripts/test-wasm-targets.py`](../scripts/test-wasm-targets.py). Reuse or extract
+the protocol from [`scripts/test-occam-dos.py`](../scripts/test-occam-dos.py)
+and [`tests/occam/dos-runner.s`](../tests/occam/dos-runner.s); preserve that existing gate.
+The same artifact's `wasm/occam-dos/qualification.json` records 64/64 passing
+DOS Occam cases across DOS86/DOS386, including deliberate failures. Those
+results qualify that suite, not the general matrix's unexecuted cells.
+
+Build `RUNNER.COM` with native `ack -mmsdos86` from the existing launcher source.
+For each hashed emitted artifact, use a fresh directory and copy it as `TEST.COM`.
+The launcher captures stdout/stderr separately and writes the actual DOS
+INT 21h/AH=4Dh termination word to `RESULT.BIN`. Require bounded emulator
+completion, host exit zero, **exact guest result `00 00`**, exact expected
+`STDOUT.TXT`, and an existing empty `STDERR.TXT`. DOSBox's host exit code alone
+cannot establish guest success. Preserve these files and the launcher/configuration identities.
+
+Keep fixture bytes and text from `scripts/test-wasm.py::cases()` and
+`scripts/test-wasm-targets.py::fixtures()` unchanged, including existing `CPM`
+labels. Normalize only CRLF to LF; never trim whitespace. For example, BASIC
+requires `BASIC sum= 91 factorial= 720 \n` and Fortran requires
+`Fortran sum=  91 product= 720\n`. Wrong diagnostics/output must fail even when
+the language runtime returns zero. This scope adds no floating-point qualification.
+
+## Dependencies and provenance
+
+Reuse [`scripts/fetch-dos-test-deps.py`](../scripts/fetch-dos-test-deps.py) and its
+[pinned manifest](../tests/occam/dos-test-dependencies.json), already used in WASM CI.
+The matrix step must source `.obj/wasm/dos-test-deps/env.sh` again: exports from
+an earlier Actions step do not persist. Keep DOSBox-X and CWSDPMI as external
+test dependencies, outside delivered compiler/application packages. DOS86 does
+not need CWSDPMI; DOS386's protected-mode integration is a separate next scope.
+
+Record compiler/source/package, harness, launcher, emulator and dependency
+identities separately. A new harness branch must satisfy the existing strict
+source/package checks with matching fresh receipts. A preliminary replay of
+retained `4c9ee7a2` binaries must keep their original compiler identity and
+identify the new execution harness independently. Do not relabel old results.
+
+## Completion gates
+
+- [ ] Recheck current PRs/branches; keep the existing delivery and 8051 work separate.
+- [ ] Implement the shared DOS86 adapter without changing the existing fixtures.
+- [ ] Preserve the existing DOS suite and add real guest-failure, wrong-output,
+  missing/stale-result and timeout rejection controls.
+- [ ] Execute all 24 native and Node cells; diagnose any actual failures before promotion.
+- [ ] Execute the unchanged DOS86 artifacts from Chromium, Firefox and WebKit,
+  retain exact output/status evidence, and pass applicable CI on the integrated source.
+- [ ] Update matrix counts only from complete receipts, retaining the other targets' exclusions.
+
+These are native DOSBox executions of emitted bytes, not browser-side DOS
+execution, mobile/webview support, physical hardware or language-wide conformance.
