@@ -1,5 +1,10 @@
 #!/usr/bin/env python3
-"""Independent retained-byte audit of ACK PR 121's original WASM artifact."""
+"""Independent retained-byte audit of a source-pinned ACK WASM artifact.
+
+Without identity options, replay PR 121's original artifact. To audit another
+artifact, supply all five identity options from its independently fetched
+GitHub metadata; the package's own manifest is not an identity oracle.
+"""
 import argparse
 import base64
 import collections
@@ -17,6 +22,9 @@ HERE = Path(__file__).resolve().parent
 REPO = HERE.parent / 'ack'
 REVISION = '7dffb7982ff64109c60263814eb150064f5acef4'
 ARTIFACT_SHA256 = '99b748514377fe0ce2a8c5e8e8929ea27d9dd24c8e341892438bf29eecc66a90'
+ARTIFACT_BYTES = 196027997
+ARTIFACT_ID = 15634637712
+WORKFLOW_RUN = 46922891549
 ARTIFACT = HERE / 'ack-pr121-7dffb798.zip'
 
 
@@ -70,8 +78,8 @@ def normalize(data):
     return bytes(result)
 
 
-def source_inventory(excluded):
-    tree = subprocess.check_output(['git', '-C', str(REPO), 'ls-tree', '-r', '-z', REVISION])
+def source_inventory(excluded, revision=REVISION):
+    tree = subprocess.check_output(['git', '-C', str(REPO), 'ls-tree', '-r', '-z', revision])
     entries = []
     blobs = {}
     process = subprocess.Popen(['git', '-C', str(REPO), 'cat-file', '--batch'], stdin=subprocess.PIPE, stdout=subprocess.PIPE)
@@ -110,12 +118,34 @@ def main():
     parser.add_argument('--repo', type=Path, default=REPO, help='ACK checkout containing the pinned source Git objects')
     parser.add_argument('--artifact', type=Path, default=ARTIFACT, help='Downloaded GitHub Actions artifact ZIP')
     parser.add_argument('--output', type=Path, default=HERE, help='Directory for summary, retained receipts and extracted package')
+    parser.add_argument('--revision', help='Expected full 40-character source commit SHA (requires all identity options)')
+    parser.add_argument('--artifact-sha256', help='Expected outer artifact SHA-256 from GitHub metadata')
+    parser.add_argument('--artifact-bytes', type=int, help='Expected outer artifact size from GitHub metadata')
+    parser.add_argument('--artifact-id', type=int, help='GitHub Actions artifact ID')
+    parser.add_argument('--workflow-run', type=int, help='GitHub Actions workflow run ID')
     args = parser.parse_args()
+    identity_options = ('revision', 'artifact_sha256', 'artifact_bytes', 'artifact_id', 'workflow_run')
+    supplied = [getattr(args, name) is not None for name in identity_options]
+    if any(supplied) and not all(supplied):
+        parser.error('identity override requires --revision, --artifact-sha256, --artifact-bytes, --artifact-id and --workflow-run together')
+    if all(supplied):
+        if not re.fullmatch(r'[0-9a-f]{40}', args.revision):
+            parser.error('--revision must be a full lowercase 40-character commit SHA')
+        if not re.fullmatch(r'[0-9a-f]{64}', args.artifact_sha256):
+            parser.error('--artifact-sha256 must be a lowercase 64-character SHA-256')
+        if any(getattr(args, name) <= 0 for name in ('artifact_bytes', 'artifact_id', 'workflow_run')):
+            parser.error('--artifact-bytes, --artifact-id and --workflow-run must be positive')
+    else:
+        args.revision, args.artifact_sha256, args.artifact_bytes, args.artifact_id, args.workflow_run = (
+            REVISION, ARTIFACT_SHA256, ARTIFACT_BYTES, ARTIFACT_ID, WORKFLOW_RUN)
+    revision = args.revision
+    original_identity = (revision, args.artifact_sha256, args.artifact_bytes, args.artifact_id, args.workflow_run) == (
+        REVISION, ARTIFACT_SHA256, ARTIFACT_BYTES, ARTIFACT_ID, WORKFLOW_RUN)
     HERE, REPO, ARTIFACT = args.output.resolve(), args.repo.resolve(), args.artifact.resolve()
     HERE.mkdir(parents=True, exist_ok=True)
     outer = ARTIFACT.read_bytes()
-    check(len(outer) == 196027997 and sha(outer) == ARTIFACT_SHA256, 'outer artifact identity')
-    summary = {'schemaVersion': 1, 'source': REVISION, 'artifact': {'id': 15634637712, **record(outer)}, 'workflowRun': 46922891549}
+    check(len(outer) == args.artifact_bytes and sha(outer) == args.artifact_sha256, 'outer artifact identity')
+    summary = {'schemaVersion': 1, 'source': revision, 'artifact': {'id': args.artifact_id, **record(outer)}, 'workflowRun': args.workflow_run}
     raw = HERE / 'raw'
     raw.mkdir(exist_ok=True)
     with zipfile.ZipFile(io.BytesIO(outer)) as z:
@@ -136,7 +166,7 @@ def main():
                 check(sha(manifest_data) == receipt['manifestSha256'], label + ' manifest identity')
                 check(manifest_data == z.read(prefix + '/package/manifest.json'), label + ' retained manifest')
                 check(manifest['source'] == receipt['source'], label + ' receipt source')
-                check(manifest['source']['revision'] == REVISION and manifest['source']['dirty'] is False and not manifest['source']['changedPaths'], label + ' clean source identity')
+                check(manifest['source']['revision'] == revision and manifest['source']['dirty'] is False and not manifest['source']['changedPaths'], label + ' clean source identity')
                 check(set(package.namelist()) == {'manifest.json'} | {x['path'] for x in manifest['files']}, label + ' package membership')
                 retained = {}
                 for entry in manifest['files']:
@@ -171,7 +201,7 @@ def main():
                     for member in package.namelist():
                         check('/' not in member and member not in ('.', '..'), 'flat package extraction')
                         (destination / member).write_bytes(package.read(member))
-                    source, git_blobs = source_inventory(manifest['sourceExcludedPaths'])
+                    source, git_blobs = source_inventory(manifest['sourceExcludedPaths'], revision)
                     check(source['files'] == manifest['source']['sourceFileCount'] and source['sha256'] == manifest['source']['sourceTreeSha256'], 'independent Git source inventory')
                     summary['sourceInventory'] = source
         summary['packages'] = packages
@@ -184,7 +214,7 @@ def main():
         matrices = []
         for path in ['wasm/targets/' + host + '/qualification.json' for host in ('chromium', 'firefox', 'webkit')] + ['wasm-mips-only/.obj/wasm/targets-node/qualification.json']:
             d = json.loads(z.read(path))
-            check(d['status'] == 'passed' and d['compilerSource']['revision'] == REVISION and not d['compilerSource']['dirty'], 'matrix source/status')
+            check(d['status'] == 'passed' and d['compilerSource']['revision'] == revision and not d['compilerSource']['dirty'], 'matrix source/status')
             root = path.rsplit('/', 1)[0] + '/'
             cells = {}
             count = 0
@@ -223,7 +253,7 @@ def main():
         rebuild_root = 'wasm/em-library-reproducibility/rebuild/'
         rebuild = json.loads(z.read(rebuild_root + 'summary.json'))
         plan = json.loads(z.read(rebuild_root + 'plan.json'))
-        check(rebuild['status'] == 'passed' and rebuild['source']['revision'] == REVISION and not rebuild['errors'], 'regeneration status/source')
+        check(rebuild['status'] == 'passed' and rebuild['source']['revision'] == revision and not rebuild['errors'], 'regeneration status/source')
         def tar_payloads(name):
             data = z.read(rebuild_root + name)
             with tarfile.open(fileobj=io.BytesIO(data), mode='r:gz') as archive:
@@ -263,7 +293,9 @@ def main():
                 statuses.append({'path': name, 'status': status, 'passed': passed})
         summary['otherQualificationTopLevelScan'] = {'reports': len(statuses), 'explicitStatusPassed': sum(x['status'] == 'passed' for x in statuses), 'explicitBooleanPassed': sum(x['passed'] is True for x in statuses), 'missingTopLevelStatus': sum(x['status'] is None and x['passed'] is None for x in statuses)}
         (raw / 'qualification-statuses.json').write_text(json.dumps(statuses, indent=2) + '\n')
-    summary['limits'] = ['Retained-byte verification, not new compiler/browser executions.', 'Matrix expected outputs checked against retained receipts; fixture semantics not independently rerun.', 'Protected input inventory and native tool hashes are recorded; complete original native staging bytes are absent.', 'Other runtime qualification reports checked at top-level only.', '184 execution cells per full-matrix host remain explicitly not run.', 'Independent full/MIPS comparison does not establish cross-host or whole-package reproducibility.', 'This artifact predates current main and the subsequent premerge CI changes.']
+    source_limit = ('This artifact predates current main and the subsequent premerge CI changes.' if original_identity else
+                    'This audit qualifies only the recorded source and artifact; later source revisions require their own qualification.')
+    summary['limits'] = ['Retained-byte verification, not new compiler/browser executions.', 'Matrix expected outputs checked against retained receipts; fixture semantics not independently rerun.', 'Protected input inventory and native tool hashes are recorded; complete original native staging bytes are absent.', 'Other runtime qualification reports checked at top-level only.', '184 execution cells per full-matrix host remain explicitly not run.', 'Independent full/MIPS comparison does not establish cross-host or whole-package reproducibility.', source_limit]
     summary['status'] = 'passed'
     (HERE / 'summary.json').write_text(json.dumps(summary, indent=2) + '\n')
     print(json.dumps(summary, indent=2))

@@ -1,0 +1,18 @@
+{
+  "source": "4824d11ee55cde078fabeabac2f33cccf014ff18",
+  "tree": "31c00ba989fa2047a400f3ed568d51a9216e86bf",
+  "base": "21d71c8f6e3efe2e33ec997646c0b92cebebe0fa",
+  "changedFilesReviewed": 33,
+  "result": "no blocking defect found",
+  "archiveRecipes": 28,
+  "regression": "python3 -B tests/wasm/runtime-archive-order.py",
+  "regressionResult": "28 runtime archive recipes preserve source order across reversed directory listings",
+  "minixProviderReview": "execnl.s and _execnl.c retain both execn and execnl; excluded standalone providers duplicate the same operations",
+  "separateWork": {
+    "pr": 122,
+    "source": "af6fb08a7b0c6581df46264b961959418b718e8d",
+    "disjointPaths": true,
+    "status": "draft, outside this candidate; integration would require new qualification"
+  },
+  "scope": "Read-only implementation review and source-order regression; remaining source-bound hosted/native gates remain independent."
+}

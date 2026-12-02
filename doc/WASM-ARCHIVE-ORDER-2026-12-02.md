@@ -24,7 +24,7 @@ Earlier merged work includes #115's static frames, #117's runtime matrix,
 Their histories are retained instead of replaying the old branches.
 
 The branch inventory also identified `feat/cem-odd-local-init` at `af6fb08a`,
-which is separate frontend work without a PR at this checkpoint. It remains
+now preserved in draft [PR #122](https://github.com/CrispStrobe/ack/pull/122). It remains
 outside this candidate and unqualified here. The documentation checkpoint
 `checkpoint/wasm-delivery-notes-20261202` at `ac9cba2b` and archival evidence
 `evidence/wasm-integrated-delivery-20261202` at `367032a9` preserve earlier
@@ -114,6 +114,30 @@ documentation branch preserves all 7,994 compiler, runtime, test and workflow
 entries from `4824d11e`, as checked by its
 [content-identity record](audit/2026-12-02/runtime-archive-order/documentation-content-identity.json).
 Its evidence updates therefore leave the implementation under CI unchanged.
+
+### Current-source continuation
+
+The [implementation review](audit/2026-12-02/runtime-archive-order/candidate-4824d11e/implementation-review.json)
+checks the complete 33-file delta against main `21d71c8f` and finds no blocking
+defect. All 28 source-order controls pass. Draft #122 changes disjoint paths,
+but its cross-target C frontend change would require new qualification if it
+were integrated; it is not part of this candidate.
+
+The [initial CI snapshot](audit/2026-12-02/runtime-archive-order/candidate-4824d11e/initial-ci.json)
+records passing Linux, numerical and both consumer jobs at `4824d11e`. The
+WASM job has passed the new release-package smoke and is still running its
+broad matrix. An apparently active native PR run checks an older merge:
+its [actual checkout log](audit/2026-12-02/runtime-archive-order/candidate-4824d11e/predecessor-native-checkout.json)
+identifies `032a2a1f`, combining `7dffb798` with `94edd736`, not the current
+candidate. Reapplying `ci:compiler` at 17:50:31 UTC requests the missing
+current-source host jobs without changing the source under qualification.
+That request is not a passing native result.
+
+The retained-byte verifier now accepts a complete explicit source/artifact
+identity for later builds while preserving the original default replay.
+Revision, artifact digest, byte length, artifact ID and run ID must be supplied
+together; partial identities are rejected. The original source-bound audit
+and its limitations remain unchanged.
 
 ## Audited predecessor and local replay
 

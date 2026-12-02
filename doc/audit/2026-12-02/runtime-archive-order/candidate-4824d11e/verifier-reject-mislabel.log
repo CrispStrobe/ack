@@ -1,0 +1,8 @@
+Traceback (most recent call last):
+  File "/workspace/scratch/ed6a31afaf9f/ack/doc/audit/2026-12-02/runtime-archive-order/verify_artifact.py", line 305, in <module>
+    main()
+  File "/workspace/scratch/ed6a31afaf9f/ack/doc/audit/2026-12-02/runtime-archive-order/verify_artifact.py", line 169, in main
+    check(manifest['source']['revision'] == revision and manifest['source']['dirty'] is False and not manifest['source']['changedPaths'], label + ' clean source identity')
+  File "/workspace/scratch/ed6a31afaf9f/ack/doc/audit/2026-12-02/runtime-archive-order/verify_artifact.py", line 37, in check
+    raise ValueError(message)
+ValueError: full clean source identity
