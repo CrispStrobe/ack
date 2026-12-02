@@ -1,0 +1,17 @@
+{
+  "status": "execution-unavailable",
+  "purpose": "Unused preparatory route; not a compiler failure or selected qualification cell. Selected four-byte route is EM44.",
+  "source": "4c9ee7a2d19df66f12568a034bdc3f3c14e91806",
+  "binary": {
+    "bytes": 4779,
+    "sha256": "70d1b66f71f1114a0c95c466531547be79c6a189e1458637bf3769670ddb363b"
+  },
+  "qemuI386": null,
+  "command": [
+    "/workspace/scratch/ea3c7b80cb78/localinit-native-4c9ee7a2/linux386-O0-positive/native.elf"
+  ],
+  "osError": {
+    "errno": 8,
+    "message": "[Errno 8] Exec format error: '/workspace/scratch/ea3c7b80cb78/localinit-native-4c9ee7a2/linux386-O0-positive/native.elf'"
+  }
+}
