@@ -829,8 +829,11 @@ static void ra_binop(int op)
 /* Unary in place: the top item into a register of its own. */
 static int top_reg(void)
 {
+	int i;
 	need(1);
-	return vs[must_reg(nv - 1)].r;
+	i = must_reg(nv - 1);
+	vs[i].hi = 0; /* the caller changes it: no bound (unless it sets one) */
+	return vs[i].r;
 }
 
 static void ra_cmp_c(int sign, struct ve* a, struct ve* b)
@@ -1068,6 +1071,7 @@ static void ra_cmpset(int cond, int sign)
 	emitf("\tclr a\n\trlc a\n\tmov %s,a\n\tmov %s,#0\n", rn(d, 0), rn(d, 1));
 	pop_n(2);
 	push_vr(d);
+	vs[nv - 1].hi = 2; /* 0 or 1 */
 }
 
 /* A runtime routine taking a in R4:R5 and b in R6:R7, leaving the result
@@ -1658,6 +1662,7 @@ static int quad_use(struct e_instr* q, int second)
 		case op_adf: case op_sbf: case op_mlf: case op_dvf: case op_cmf:
 		case op_adi: case op_adu: case op_sbi: case op_sbu: case op_mli: case op_mlu:
 		case op_dvi: case op_dvu: case op_rmi: case op_rmu: case op_cmi: case op_cmu:
+		case op_cms:
 			return is4(q);
 		case op_ngf: case op_ngi: case op_ret:
 			return is4(q) && !second;
@@ -1804,6 +1809,11 @@ static int ra_quad(struct e_instr* p)
 		case op_rmi: return four && ra_quad2(".rmi4", 0);
 		case op_rmu: return four && ra_quad2(".rmu4", 0);
 		case op_cmi: return four && ra_quad2(".cmi4", 1);
+		case op_cms:
+			if (!four || !ra_quad2(".cms4", 1))
+				return 0;
+			vs[nv - 1].hi = 2; /* 0 or 1 */
+			return 1;
 		case op_cmu: return four && ra_quad2(".cmu4", 1);
 		case op_ngi:
 			if (!four || nv < 2)
@@ -1820,8 +1830,11 @@ static int ra_quad(struct e_instr* p)
 			if (vs[nv - 2].k == VC)
 				vs[nv - 2].v ^= 0x8000;
 			else if (vs[nv - 2].k == VR)
+			{
 				emitf("\tmov a,%s\n\txrl a,#0x80\n\tmov %s,a\n", rn(vs[nv - 2].r, 1),
 				    rn(vs[nv - 2].r, 1));
+				vs[nv - 2].hi = 0;
+			}
 			else
 				return 0;
 			return 1;

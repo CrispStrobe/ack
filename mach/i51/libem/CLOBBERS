@@ -49,6 +49,8 @@
 .cmpw        A C DPTR R2 R3 R4 R6 R7 .tf .sp SP
 .cms2        A B C DPTR R2 R3 R6 R7 .t0 .t1 .t2 .t3 .tf .sp SP
 .cms4        A B C DPTR R2 R3 R6 R7 .t0 .t1 .t2 .t3 .tf .sp SP
+.cms4r       A R4 R6 R7 SP
+.cms4s       A R4 R6 R7 SP
 .cmsn        A B C DPTR R2 R3 R6 R7 .t0 .t1 .t2 .t3 .tf .sp SP
 .cmu2        A C DPTR R2 R3 R4 R6 R7 .tf .sp SP
 .cmu4        A C DPTR R0 R1 R4 R5 R6 R7 .t4 .t5 .t6 .t7 .tf .sp SP
