@@ -31,7 +31,8 @@ Its immutable run head is `2f2f75c6`; the observed Windows merge checkout
 leaves equal current main. The source receipts are retained separately in the
 [native-host audit](audit/2026-12-02/runtime-archive-order/integrated-main-4c9ee7a2/native-hosts/README.md).
 The early source receipt alone does not establish a completed native job.
-Windows has since completed as recorded below; macOS remains queued.
+Windows has since completed as recorded below. macOS was cancelled before
+receiving a runner or running any steps; a targeted retry is pending.
 
 ### Completed and remaining combined-source gates
 
@@ -44,7 +45,7 @@ Windows has since completed as recorded below; macOS remains queued.
 | Focused #122 initializer regression | The [retained replay](audit/2026-12-02/runtime-archive-order/integrated-main-4c9ee7a2/wasm/initializer-replay-summary.json) compares six native/WASM binaries and checks twelve executions across CP/M's two-byte and EM44's four-byte models. Positive `-O0`/`-O1` cases and deliberate failures pass their explicit contracts. |
 | Full original-main WASM/browser gate | Run `46960853697` resumed after its dependency step was delayed. Its own completed workflow and artifact audit remain open. The earlier stalled observation and [resumption observation](audit/2026-12-02/runtime-archive-order/integrated-main-4c9ee7a2/wasm/resumed-workflow-observation.json) are retained. |
 | Windows compiler host | Job `143753388064` in run `46962288066` passed all eleven steps. Its [source-bound summary](audit/2026-12-02/runtime-archive-order/integrated-main-4c9ee7a2/native-hosts/windows-job-summary.json) and separately downloaded installer audit corroborate checkout `068b39fd`, whose implementation is identical to main. The installer remains labelled with its actual checkout, and no installer execution is claimed. |
-| macOS compiler host | Job `143753387481` in run `46962288066` remains queued. Its completed result and actual checkout evidence remain required. |
+| macOS compiler host | Attempt 1 job `143753387481` was cancelled with no runner and zero steps. A [targeted retry](audit/2026-12-02/runtime-archive-order/integrated-main-4c9ee7a2/macos-retry-operation.json) was requested for that job alone; its completed result and actual checkout evidence remain required. The cancellation cause is not established. |
 
 The existing full WASM run on the reconciliation checkpoint,
 [46962273125](https://github.com/CrispStrobe/ack/actions/runs/46962273125), is

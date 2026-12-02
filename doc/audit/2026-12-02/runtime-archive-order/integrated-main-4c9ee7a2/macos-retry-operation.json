@@ -1,0 +1,26 @@
+{
+  "schemaVersion": 1,
+  "recordedAtUtc": "2026-12-02 21:12:26 UTC",
+  "repository": "CrispStrobe/ack",
+  "workflowRun": 46962288066,
+  "immutableRunHead": "2f2f75c6f97761e40ab838044d310585dd8cfabc",
+  "previousAttempt": 1,
+  "previousMacJob": {
+    "id": 143753387481,
+    "status": "completed",
+    "conclusion": "cancelled",
+    "runnerId": 0,
+    "steps": [],
+    "completedAt": "2026-12-02T21:07:56Z"
+  },
+  "action": {
+    "tool": "github.rerun_workflow_job",
+    "jobId": 143753387481,
+    "result": {
+      "success": true
+    }
+  },
+  "scope": "Retry only the cancelled macOS job; preserve successful Windows and intentionally skipped duplicate Linux results.",
+  "reason": "Attempt 1 was cancelled before a runner or any test step; the exact cancellation cause is not established by the available metadata.",
+  "limits": "A successful retry request is not a successful job result. The new job, actual checkout, and completed steps require separate verification."
+}
