@@ -7,12 +7,12 @@ and target runtimes. This fork extends the
 [original Amsterdam Compiler Kit](https://github.com/davidgiven/ack) with
 language/runtime repairs, an 8051/STC route and a WebAssembly-hosted compiler.
 
-**Current state (2 December 2026):** main `4c9ee7a2` includes
+**Current state (3 December 2026):** delivered implementation `4c9ee7a2` includes
 [PR #121's runtime archive ordering and MINIX68K repair](doc/WASM-ARCHIVE-ORDER-2026-12-02.md)
 and PR #122's shared C frontend local-initializer change. The full 69-step
-WASM workflow passed at exact main source `4c9ee7a2` and separately at
+WASM workflow passed at exact source `4c9ee7a2` and separately at
 reconciled PR source `2f2f75c6`, whose 7,995 implementation leaves are identical
-to main. Each independently audited
+to the qualified source. Each independently audited
 **148-pair/23-target matrix** records 592 native-byte comparisons, 408 checked
 target executions and 184 explicitly unexecuted cells in each of Node,
 Chromium, Firefox and WebKit. All 145 non-manifest files, 551 payloads and
@@ -33,9 +33,12 @@ are complete. This qualifies Intel macOS only. Both earlier arm64 attempts
 ended before runner assignment, and the first Intel job's 30-minute timeout
 remains recorded. The earlier multi-host aggregate failed despite its
 successful Windows job. Documentation PR #123 integration and guarded
-`main`/`default` alignment remain pending; `default` still records the completed
-delivery at `4ce1a9b1`. The [delivery record](doc/WASM-DELIVERY-2026-12-02.md)
-keeps each result bound to its own source revision.
+`main`/`default` alignment are complete: the [delivery receipt](doc/audit/2026-12-02/runtime-archive-order/integrated-main-4c9ee7a2/delivery-review/completed-delivery.json)
+records both refs at observed checkpoint `4d6f67e0` on 3 December 2026 at
+00:16:32 CET, following a non-forced advance from `4ce1a9b1`. The merge tree
+equals the reviewed candidate; subsequent documentation closeout preserves
+that delivery boundary. The [delivery record](doc/WASM-DELIVERY-2026-12-02.md)
+keeps each result and the published package bound to their source revisions.
 
 **At a glance**
 
@@ -299,7 +302,7 @@ and fresh local smoke at `4824d11e`. All applicable native gates passed before
 integration at `d2da1324`. The subsequently merged #122 creates a new compiler
 boundary at `4c9ee7a2`, whose applicable qualification gates and artifact audits
 are now complete, including Intel macOS. PR #123 integration and guarded
-default alignment remain pending. The earlier
+default alignment completed at observed delivery checkpoint `4d6f67e0`. The earlier
 [`4d9cb494` package](doc/WASM-COMPLETION-2026-12-01.md#verified-complete-package-4d9cb494)
 and the older
 [138-pair receipt](doc/WASM-COMPLETION-2026-12-01.md#clean-intermediate-package-8f173afe)
@@ -380,20 +383,21 @@ remain separate roadmap work.
 
 ## Project status
 
-The current priority in [PLAN.md](PLAN.md) is delivering the qualified
-implementation `4c9ee7a2`, including the runtime archive repair in
+The delivery of qualified implementation `4c9ee7a2` is complete, including the
+runtime archive repair in
 [PR #121](https://github.com/CrispStrobe/ack/pull/121) and the shared C initializer
 change in [PR #122](https://github.com/CrispStrobe/ack/pull/122). Ordinary WASM CI now checks archive
 ordering and the release-package smoke suite before integration. All applicable
 qualification gates for the combined implementation and independent artifact
-audits have passed. Integrating documentation PR #123 and the guarded default
-update remain pending; `default` is still at `4ce1a9b1`. Predecessor results and
-the published `4c9ee7a2` package retain their original source identities.
-The [next DOS86 matrix scope](doc/WASM-DOS-MATRIX-PLAN.md) is planned and
-unimplemented; it does not change the 184 unexecuted cells per full host.
-After delivery, broaden runtime and link qualification beyond the fixed fixtures,
-continue reducing genuine corpus failures, and track the remaining spec-004
-prose/ucsim-stc parity with the external debug-symbol work.
+audits have passed. Documentation PR #123 and guarded default alignment are
+recorded at delivery checkpoint `4d6f67e0`. Predecessor results and the
+published `4c9ee7a2` package retain their original source identities.
+The next priority in [PLAN.md](PLAN.md) is the
+[scoped 24-cell DOS86 matrix adapter](doc/WASM-DOS-MATRIX-PLAN.md). It is
+planned and unimplemented, so the 184 unexecuted cells per full host remain
+unchanged. Subsequent work broadens runtime and link qualification beyond the
+fixed fixtures, continues reducing corpus failures, and tracks the remaining
+spec-004 prose/ucsim-stc parity with the external debug-symbol work.
 
 ## Contributing
 
