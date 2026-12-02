@@ -1,0 +1,24 @@
+{
+  "schemaVersion": 1,
+  "testedAt": "2026-12-01T20:06:08.106175+00:00",
+  "source": {
+    "revision": "14c826afcedd9c3f2e03a4991dfac2f122bb9c67",
+    "gitTree": "63f4e7c756849a2f6cfda85da6bd8789d1850f36",
+    "dirty": false
+  },
+  "testGroups": 23,
+  "passedGroups": 23,
+  "command": [
+    "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/bin/python",
+    "-B",
+    "tests/wasm/em-library-rebuild.py"
+  ],
+  "exitCode": 0,
+  "log": {
+    "path": "clean-source-controls.log",
+    "bytes": 3315,
+    "sha256": "a8e4a07ba2517aaa99a23b90d6df77c398fbfeb1690e6e493c75d8ab4013cf0a"
+  },
+  "status": "passed",
+  "scope": "Linux process-group cleanup plus independent archive/scope/recipe/protection controls; complete archive regeneration not executed."
+}

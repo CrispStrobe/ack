@@ -2,8 +2,12 @@
 """Independent corruption and deletion-scope controls for the EM rebuild gate."""
 
 import importlib.util
+import os
 from pathlib import Path, PurePosixPath
+import select
+import signal
 import subprocess
+import sys
 import tempfile
 import tarfile
 import unittest
@@ -110,6 +114,104 @@ class RebuildControls(unittest.TestCase):
         after["files"].pop()
         with self.assertRaisesRegex(RuntimeError, "membership"):
             gate.retained_staging(before, after, {"share/ack/em24/libc.a"})
+
+
+@unittest.skipUnless(os.name == "posix", "process-group controls require POSIX")
+class ProcessControls(unittest.TestCase):
+    # The descendant announces readiness before its parent can exit. It writes
+    # only when this test releases it *after* run_command returns, so this
+    # checks surviving work without relying on a delayed-write timing race.
+    descendant_program = """
+import os, select, signal, sys, time
+from pathlib import Path
+root, mode = Path(sys.argv[1]), sys.argv[2]
+(root / "leader.pid").write_text(str(os.getpid()))
+read_end, write_end = os.pipe()
+if os.fork() == 0:
+    os.close(read_end)
+    signal.signal(signal.SIGTERM, signal.SIG_IGN)
+    incoming = os.open(root / "child-input", os.O_RDONLY)
+    outgoing = os.open(root / "child-output", os.O_WRONLY)
+    os.write(outgoing, b"R")
+    (root / "child.pid").write_text(str(os.getpid()))
+    os.write(write_end, b"R")
+    os.close(write_end)
+    if select.select([incoming], [], [], 10)[0] and os.read(incoming, 1) == b"W":
+        (root / "late-output").write_text("descendant changed output after return")
+        print("descendant changed log after return", flush=True)
+        os.write(outgoing, b"W")
+    os.close(incoming)
+    os.close(outgoing)
+    os._exit(0)
+os.close(write_end)
+if os.read(read_end, 1) != b"R":
+    raise SystemExit("descendant did not become ready")
+os.close(read_end)
+if mode == "signal":
+    os.kill(os.getpid(), signal.SIGKILL)
+time.sleep(30)
+"""
+
+    def setUp(self):
+        self.temporary = tempfile.TemporaryDirectory(prefix="ack-rebuild-process-")
+        self.addCleanup(self.temporary.cleanup)
+        self.root = Path(self.temporary.name).resolve()
+
+    def run_descendant(self, mode):
+        # Always stop our own group even when a baseline assertion fails. The
+        # child also has a bounded input wait if the test is interrupted.
+        os.mkfifo(self.root / "child-input")
+        os.mkfifo(self.root / "child-output")
+        outgoing = os.open(self.root / "child-input", os.O_RDWR | os.O_NONBLOCK)
+        incoming = os.open(self.root / "child-output", os.O_RDONLY | os.O_NONBLOCK)
+        try:
+            logfile = self.root / "command.log"
+            record = gate.run_command(
+                [sys.executable, "-c", self.descendant_program, str(self.root), mode],
+                self.root, dict(os.environ), logfile, 2)
+            self.assertEqual(record["timedOut"], mode == "timeout")
+            self.assertEqual(record["exitCode"], -signal.SIGTERM if mode == "timeout" else -signal.SIGKILL)
+            self.assertEqual(os.read(incoming, 1), b"R")
+            os.write(outgoing, b"W")
+            self.assertEqual(select.select([incoming], [], [], 2)[0], [incoming])
+            response = os.read(incoming, 1)
+            self.assertEqual(response, b"", "descendant survived and accepted work after command returned")
+            self.assertFalse((self.root / "late-output").exists())
+            self.assertEqual(record["output"], gate.file_info(logfile))
+        finally:
+            leader = self.root / "leader.pid"
+            if leader.exists():
+                try:
+                    os.killpg(int(leader.read_text()), signal.SIGKILL)
+                except ProcessLookupError:
+                    pass
+            os.close(incoming)
+            os.close(outgoing)
+
+    def test_timeout_stops_descendant_after_parent_exits(self):
+        self.run_descendant("timeout")
+
+    def test_signal_terminated_parent_cannot_leave_descendant_writing(self):
+        self.run_descendant("signal")
+
+    def test_timeout_accepts_a_group_already_gone_after_graceful_exit(self):
+        program = "import signal, sys, time; signal.signal(signal.SIGTERM, lambda *_: sys.exit(0)); time.sleep(30)"
+        record = gate.run_command([sys.executable, "-c", program], self.root,
+                                  dict(os.environ), self.root / "graceful.log", 2)
+        self.assertTrue(record["timedOut"])
+        self.assertEqual(record["exitCode"], 0)
+
+    def test_normal_success_and_failure_preserve_status_and_output(self):
+        for code in (0, 7):
+            with self.subTest(exitCode=code):
+                logfile = self.root / (str(code) + ".log")
+                program = f"import sys; print('command output'); sys.exit({code})"
+                record = gate.run_command([sys.executable, "-c", program], self.root,
+                                          dict(os.environ), logfile, 5)
+                self.assertFalse(record["timedOut"])
+                self.assertEqual(record["exitCode"], code)
+                self.assertEqual(logfile.read_bytes(), b"command output\n")
+                self.assertEqual(record["output"], gate.file_info(logfile))
 
 
 class ScopeControls(unittest.TestCase):

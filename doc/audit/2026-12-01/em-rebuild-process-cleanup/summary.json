@@ -1,0 +1,77 @@
+{
+  "baseRevision": "0eeb578394a316568ac47bc220f9539fe01fa67c",
+  "baseline": {
+    "exitCode": 1,
+    "failedGroups": [
+      "test_signal_terminated_parent_cannot_leave_descendant_writing",
+      "test_timeout_stops_descendant_after_parent_exits"
+    ],
+    "groups": 23,
+    "seconds": 4.193
+  },
+  "branch": "work/em-rebuild-process-cleanup-20261201",
+  "cleanSourceReceipt": "clean-source-controls.json",
+  "command": [
+    "python3",
+    "tests/wasm/em-library-rebuild.py"
+  ],
+  "controls": [
+    "real descendant ignores SIGTERM and waits for post-return FIFO release",
+    "real parent kills itself with SIGKILL after descendant readiness",
+    "graceful SIGTERM exit 0 with no surviving group",
+    "ordinary success and exit 7 preserve status and exact output"
+  ],
+  "createdAtUtc": "2026-12-01T20:03:39.604148+00:00",
+  "environment": {
+    "PYTHONDONTWRITEBYTECODE": "1"
+  },
+  "files": {
+    "baseline-controls.log": {
+      "bytes": 4920,
+      "sha256": "ad1a17ac39fe00001938870e6b34dd36abe3cd1db93e4c371e4bcf3a6604f4ea"
+    },
+    "baseline-test-em-library-rebuild.py": {
+      "bytes": 38768,
+      "sha256": "769ec34920f56afa9eafab45aca404a76c120a0f15bb92a84d7cb80b6b2d5a46"
+    },
+    "fixed-controls.log": {
+      "bytes": 3315,
+      "sha256": "9c8bacdcec81525c6150827b7a9be314a3623eb6092a505b80edc174325dfd69"
+    },
+    "fixed-test-em-library-rebuild.py": {
+      "bytes": 39325,
+      "sha256": "b4d025e2f15bf516dabea8f8c7d1df4127b0e5e1659e697111e8f81dcc513b9f"
+    },
+    "initial-socket-controls-unavailable.log": {
+      "bytes": 5268,
+      "sha256": "9e473903ee3605ae8a1fb422b6f11f0a36ceeeaa343d3dcfaf8da94ecb9c4400"
+    },
+    "process-controls.py": {
+      "bytes": 19421,
+      "sha256": "aca05e8956da964e17e773b1dee4a2a9d769a109d463fb236fdf9d0af8f7a298"
+    }
+  },
+  "fixed": {
+    "exitCode": 0,
+    "groups": 23,
+    "passedGroups": 23,
+    "seconds": 4.155
+  },
+  "implementationGitTree": "63f4e7c756849a2f6cfda85da6bd8789d1850f36",
+  "implementationRevision": "14c826afcedd9c3f2e03a4991dfac2f122bb9c67",
+  "limits": [
+    "Processes that create another process group/session are outside the directly signalled group.",
+    "This does not establish a cause for prior preflight SIGKILL or CI failures.",
+    "Actual complete EM-library regeneration is not run by these controls."
+  ],
+  "platform": "Linux-6.18.64-x86_64-with-glibc2.41",
+  "python": "3.12.14 (main, Aug 25 2026, 14:00:49) [Clang 22.1.3 ]",
+  "rawEvidence": {
+    "bytes": 17148,
+    "file": "controls.tar.xz",
+    "members": 12,
+    "sha256": "c816f480a234aa0cbf5a2f02d0d4642e49a121cb8237161c26b6e27063838ad0"
+  },
+  "schemaVersion": 1,
+  "scope": "POSIX process-group cleanup for timed-out or signal-terminated command leaders; no compiler or artifact-generation changes"
+}

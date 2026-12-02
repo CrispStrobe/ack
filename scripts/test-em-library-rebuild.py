@@ -459,15 +459,28 @@ def run_command(command, root, environment, logfile, timeout):
     with logfile.open("xb") as log:
         process = subprocess.Popen(command, cwd=root, env=environment, stdout=log,
                                    stderr=subprocess.STDOUT, start_new_session=True)
+
+        def signal_group(number):
+            try:
+                os.killpg(process.pid, number)
+            except ProcessLookupError:
+                pass  # The entire group may already have exited.
+
         try:
             record["exitCode"] = process.wait(timeout=timeout)
         except subprocess.TimeoutExpired:
             record["timedOut"] = True
-            os.killpg(process.pid, signal.SIGTERM)
+            signal_group(signal.SIGTERM)
             try:
                 record["exitCode"] = process.wait(timeout=5)
             except subprocess.TimeoutExpired:
-                os.killpg(process.pid, signal.SIGKILL)
+                pass
+        finally:
+            # Reaping the leader does not mean its process group has exited.
+            # Stop surviving members before hashing logs or snapshotting outputs,
+            # including when the leader was killed before it could clean up.
+            if record["timedOut"] or (record["exitCode"] is not None and record["exitCode"] < 0):
+                signal_group(signal.SIGKILL)
                 record["exitCode"] = process.wait()
     record.update(seconds=round(time.monotonic() - start, 6), output=file_info(logfile))
     return record

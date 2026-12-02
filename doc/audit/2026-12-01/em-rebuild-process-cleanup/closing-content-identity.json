@@ -1,0 +1,18 @@
+{
+  "schemaVersion": 1,
+  "qualifiedRevision": "14c826afcedd9c3f2e03a4991dfac2f122bb9c67",
+  "qualifiedGitTree": "63f4e7c756849a2f6cfda85da6bd8789d1850f36",
+  "excludedDocumentationAndEvidencePaths": [
+    "PLAN.md",
+    "doc/README.md",
+    "doc/WASM-REBUILD-PROCESS-CLEANUP-2026-12-01.md",
+    "doc/audit/2026-12-01/em-rebuild-process-cleanup/summary.json",
+    "doc/audit/2026-12-01/em-rebuild-process-cleanup/clean-source-controls.json",
+    "doc/audit/2026-12-01/em-rebuild-process-cleanup/controls.tar.xz",
+    "doc/audit/2026-12-01/em-rebuild-process-cleanup/closing-content-identity.json"
+  ],
+  "unchangedGitLeafEntries": 9118,
+  "unchangedGitLeafInventorySha256": "20c87fdf18e536912749f782d537f5a9b739d6a2d68c8f224a16696c7784af96",
+  "comparisonFormat": "git ls-tree -r --full-tree; mode/type/blob/path records; bytewise order; newline after each entry",
+  "scope": "All implementation, test, workflow, compiler and runtime files retain the exact qualified source bytes and modes."
+}
