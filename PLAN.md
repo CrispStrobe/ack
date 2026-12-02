@@ -20,14 +20,17 @@ sorted source groups, MINIX68K duplicate-provider repair and premerge controls.
 PR #108's earlier delivery is complete: integrated `4ce1a9b1` passed its
 applicable CI and retained-package audit, and `default` remains at that
 revision after its guarded advancement. PR #121's predecessor `7dffb798`
-passed its full WASM workflow, but that result does not qualify the later
-combined source or the newly added premerge checks. Fresh native,
-hosted/browser, package and EM-library regeneration gates remain required
-before integration and another guarded default alignment. macOS and Windows
-qualification is requested with the existing `ci:compiler`/`ci:full` labels, because
-ordinary push CI skips those jobs. Earlier evidence retains its original
-source identity. The 8051 implementation remains with its existing owner;
-this continuation qualifies its integration.
+retains its own full WASM result. Combined source `4824d11e` now passes its
+69-step WASM workflow, including the new premerge smoke, four-host matrix,
+browser/offline gates and complete EM-library regeneration. Its independent
+[artifact audit](doc/audit/2026-12-02/runtime-archive-order/candidate-4824d11e/wasm/summary.json)
+verifies 146 package entries, 551 payloads and 2,396 retained executable byte
+comparisons; fresh local smoke passes four CP/M runs, ten 8051 runs and two
+MINIX68K links. Linux, macOS, numerical and consumer checks pass. Windows
+is building the verified prospective merge `af50756e`, whose complete tree
+equals the candidate; its result, integration, final main qualification and
+guarded default alignment remain open. Earlier evidence retains its original
+source identity. The 8051 implementation remains with its existing owner.
 
 The dated checkpoints below preserve their original source identities and
 outstanding gates at that time; the delivery record above gives current status.
@@ -556,13 +559,15 @@ separate; regressions feed Lane A rather than inflate acceptance statistics.
 **Current delivery status (2026-12-02):** the [combined-source record](doc/WASM-DELIVERY-2026-12-02.md)
 records completed delivery of #108 at `4ce1a9b1`, which remains on `default`.
 The current continuation preserves #121's runtime archive repair and merges
-main through `21d71c8f` in checkpoint `4824d11e`. Its predecessor `7dffb798`
-passed [WASM run 46922891549](https://github.com/CrispStrobe/ack/actions/runs/46922891549);
-fresh qualification and artifact verification of the combined source remain
-open. Archive-order and release-package controls now run in ordinary WASM CI
-before integration, including the MINIX68K combined-link check. The
-[scoped report](doc/WASM-ARCHIVE-ORDER-2026-12-02.md) separates these gates from
-the earlier source results. Mobile/webview qualification stays separate.
+main through `21d71c8f` in checkpoint `4824d11e`. Its
+[WASM run 46932513879](https://github.com/CrispStrobe/ack/actions/runs/46932513879)
+passes all 69 steps, and independent artifact, EM-regeneration and local
+package-smoke checks pass. Linux, macOS, numerical and consumer checks also
+pass; Windows is building the verified candidate-equivalent merge tree.
+Its completion, integration, final main qualification and guarded default
+alignment remain open. The [scoped report](doc/WASM-ARCHIVE-ORDER-2026-12-02.md)
+keeps these results separate from the predecessor evidence. Mobile/webview
+qualification stays separate.
 
 **Historical rebuild process cleanup continuation (2026-12-01):**
 [PR #108](https://github.com/CrispStrobe/ack/pull/108) fixes an independently
@@ -735,11 +740,13 @@ execute in the native CP/M runner for output checks. That historical C result
 does not qualify the later language expansion, browser-side CP/M
 execution, mobile webviews, or offline startup.
 
-**Next scope:** qualify the [combined archive continuation](doc/WASM-ARCHIVE-ORDER-2026-12-02.md)
-in #121 after reconciling main through `21d71c8f`. The completed delivery at
-`4ce1a9b1` and the successful `7dffb798` WASM run retain their own source
-boundaries. Current-source CI, independent package verification, integration
-and guarded default alignment remain open. Mobile and embedded-webview
+**Next scope:** finish Windows qualification of the
+[combined archive continuation](doc/WASM-ARCHIVE-ORDER-2026-12-02.md), then
+integrate #121, qualify final main and complete guarded default alignment.
+Current `4824d11e` has passed full WASM, Linux, macOS, numerical and consumer gates,
+independent package verification and local smoke. The completed delivery at
+`4ce1a9b1` and predecessor `7dffb798` retain their own source boundaries.
+Mobile and embedded-webview
 qualification and additional target runners remain subsequent measured work.
 Keep this lane ahead of unrelated A4/B3 work unless a defect blocks the
 selected Wasm route. Browser execution of the emitted CP/M application remains
@@ -807,13 +814,18 @@ bounded and cancellable; required CI passes before integration.
 - [x] Reconcile #121's archive-order and MINIX68K provider changes with main
   through `21d71c8f`, preserving both histories in `4824d11e`; add ordinary
   WASM CI coverage for the ordering and release-package regressions.
-- [ ] Rebuild and requalify the combined #121 source, independently verify its
-  artifacts, integrate after the applicable gates pass, qualify final main
-  and complete guarded main/default alignment.
+- [x] Rebuild combined #121 source `4824d11e`; pass the full WASM workflow,
+  Linux, numerical and consumer gates; independently verify its package,
+  retained executable comparisons and EM regeneration; replay local smoke.
+- [x] Complete macOS qualification on the candidate-equivalent merge tree.
+- [ ] Complete Windows qualification, integrate after the applicable
+  gates pass, qualify final main and complete guarded main/default alignment.
 
 The [current delivery record](doc/WASM-DELIVERY-2026-12-02.md) preserves the
 completed #108 delivery and the separate open gates for #121. Its predecessor
-`7dffb798` has a passing full WASM run; the combined source needs fresh results.
+`7dffb798` retains its passing full WASM run. Combined `4824d11e` has its own
+69-step WASM pass and audited artifacts; Windows and final delivery
+remain open.
 The historical
 [completion report](doc/WASM-COMPLETION-2026-12-01.md) records the
 148-pair scope, including all 23 maintained targets and both Algol 2/4 and
@@ -1006,7 +1018,7 @@ capabilities as supported.
 | M0: reviewed foundation — complete | A1–A3, B1 | Audit fixes and plan on remote main; applicable CI green at `f0a71544`; closing documentation checked; remaining limits recorded |
 | M1: usable native distribution | B2–B3, C1–C2 | Verified downloadable packages and catalog; install/relocation checks; controlled first release |
 | M2: trustworthy language routes | C3, D1–D2 | Fresh stage-separated qualification and reproducible corpus baselines |
-| M3: earlier delivery complete; archive continuation and mobile scope open | E1–E5 | The [delivery record](doc/WASM-DELIVERY-2026-12-02.md) records completed #108 delivery at `4ce1a9b1`, still on `default`. [PR #121's continuation](doc/WASM-ARCHIVE-ORDER-2026-12-02.md) preserves the archive repair, merges main through `21d71c8f` and adds premerge regressions. Its combined source needs fresh CI and artifact verification before integration, final main checks and guarded default alignment. Earlier successful runs retain their source boundaries; mobile/webview qualification stays separate. |
+| M3: earlier delivery complete; archive continuation and mobile scope open | E1–E5 | The [delivery record](doc/WASM-DELIVERY-2026-12-02.md) records completed #108 delivery at `4ce1a9b1`, still on `default`. [PR #121's combined source `4824d11e`](doc/WASM-ARCHIVE-ORDER-2026-12-02.md) passes full WASM, Linux, macOS, numerical and consumer gates, independent artifact verification and local smoke. Windows, integration, final main checks and guarded default alignment remain open. Earlier successful runs retain their source boundaries; mobile/webview qualification stays separate. |
 | M4: one new machine and shared API | G1–G2, H1 | Reproducible Uno/Pico cross-project feasibility and one independently qualified ACK route with cross-language console/timing ABI |
 | M5: additional shared board families (conditional) | G3, H2 | Concrete board selection, new ACK runtime/ABI evidence and scoped executable/physical checks; logical simulation is not firmware |
 | Research gates | F1–F2 | Explicit decision records and separately tested EM/Wasm capabilities |

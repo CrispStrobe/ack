@@ -14,7 +14,7 @@ main changes and runs its new regressions before integration.
 | Combined implementation | `4824d11ee55cde078fabeabac2f33cccf014ff18`, tree `31c00ba989fa2047a400f3ed568d51a9216e86bf`; preserves both histories and adds the premerge gates |
 | Completed predecessor workflow | [WASM run 46922891549](https://github.com/CrispStrobe/ack/actions/runs/46922891549), bound to `7dffb798` |
 | Delivered default | `4ce1a9b19285771b14a86b104b3f97285de3052d`, unchanged by this continuation |
-| Current combined qualification | Pending fresh applicable CI and independent artifact verification |
+| Current combined qualification | Full WASM, Linux, macOS, numerical and consumer checks, independent artifact audit and fresh local smoke pass; Windows and final delivery remain open |
 
 The main-side changes and #121's changes have disjoint paths. Main nevertheless
 includes substantive compiler changes, notably #119's C frontend and optimizer
@@ -99,14 +99,12 @@ API controls, 22 request controls and 20 offline contracts. This does not
 replace a native toolchain rebuild or the hosted/browser qualification.
 
 The existing `ci:compiler` and `ci:full` PR labels request macOS and Windows
-native jobs, which ordinary pushes deliberately skip. At this checkpoint,
-the new Linux, WASM, numerical and consumer push jobs are queued; no new
-label-triggered macOS or Windows job is visible yet. The full hosted/browser matrix,
-editor, embedding, offline, EM-library regeneration and applicable
-native/consumer gates remain required for the combined source. Its artifacts
-need independent verification before integration; the resulting main needs
-qualification before a guarded default update. The successful `7dffb798` run
-retains its own source boundary.
+native jobs, which ordinary pushes deliberately skip. At the initial 17:25 UTC
+checkpoint, the Linux, WASM, numerical and consumer push jobs were queued,
+and no current-source macOS or Windows job was visible. That saved observation
+is historical; completed candidate qualification and the remaining delivery
+gates are recorded below. The successful `7dffb798` run retains its own source
+boundary.
 
 The saved [current-source gate snapshot](audit/2026-12-02/runtime-archive-order/current-qualification.json)
 records actual job states and unchanged main/default refs. The separate
@@ -124,12 +122,12 @@ but its cross-target C frontend change would require new qualification if it
 were integrated; it is not part of this candidate.
 
 The [initial CI snapshot](audit/2026-12-02/runtime-archive-order/candidate-4824d11e/initial-ci.json)
-records passing Linux, numerical and both consumer jobs at `4824d11e`. The
-WASM job has passed the new release-package smoke and is still running its
-broad matrix. An apparently active native PR run checks an older merge:
+recorded passing Linux, numerical and both consumer jobs at `4824d11e`, while
+the WASM job had passed the new release-package smoke and was still running
+its broad matrix. An apparently active native PR run checked an older merge:
 its [actual checkout log](audit/2026-12-02/runtime-archive-order/candidate-4824d11e/predecessor-native-checkout.json)
 identifies `032a2a1f`, combining `7dffb798` with `94edd736`, not the current
-candidate. Reapplying `ci:compiler` at 17:50:31 UTC requests the missing
+candidate. Reapplying `ci:compiler` at 17:50:31 UTC requested the missing
 current-source host jobs without changing the source under qualification.
 That request is not a passing native result.
 
@@ -173,6 +171,44 @@ have been swapped even after its manifest hashes are updated. The successful
 self-comparison is only a check of the verifier; no new two-build or cross-host
 repeatability result is claimed before actual independent packages are compared.
 
+### Completed candidate WASM qualification
+
+[Run 46932513879](https://github.com/CrispStrobe/ack/actions/runs/46932513879),
+job `143644976952`, completed all 69 actual steps successfully at clean
+`4824d11e`. The [saved final status](audit/2026-12-02/runtime-archive-order/candidate-4824d11e/wasm/wasm-job-final-status.json)
+includes the release smoke, complete four-host matrix, three-engine
+editor/embedding/offline gates and actual EM-library regeneration.
+
+The independent [audit and replay record](audit/2026-12-02/runtime-archive-order/candidate-4824d11e/wasm/README.md)
+and [summary](audit/2026-12-02/runtime-archive-order/candidate-4824d11e/wasm/summary.json)
+verify artifact `15638330457` and reconstruct all 9,147 source leaves from Git.
+They check the full package's 146 entries, 551 decoded payloads and 218
+runtime archives, plus 2,396 retained hosted/native executable byte
+comparisons, 2,460 regenerated EM members, 34 archives and 2,528 recipes.
+Each full-matrix host still records 184 unexecuted cells. This audits retained
+CI evidence; it is not another browser run.
+
+The independent full and isolated MIPS builds agree on all 103 common
+decoded payloads and 17 common WASM modules. Both now include
+`/ack/share/ack/ego/i51.descr` from #119: the candidate's full/MIPS payload
+counts are 551/103, compared with predecessor `7dffb798`'s 550/102. This is a
+same-job, separate-build comparison, not cross-host or whole-package
+reproducibility. The separately retained
+[fresh local smoke](audit/2026-12-02/runtime-archive-order/candidate-4824d11e/wasm/package-smoke.json)
+passes four CP/M language executions, ten C/8051 emulator executions and two
+MINIX68K links using the audited candidate package. MINIX68K remains link-only.
+
+Linux, numerical and both consumer jobs have passed. In
+[native run 46936223826](https://github.com/CrispStrobe/ack/actions/runs/46936223826),
+[macOS job 143658518974](https://github.com/CrispStrobe/ack/actions/runs/46936223826/job/143658518974)
+completed all 11 actual steps at 18:26:42 UTC, while
+[Windows job 143658519584](https://github.com/CrispStrobe/ack/actions/runs/46936223826/job/143658519584)
+is still building. Both checkout logs identify merge
+`af50756e0d7920d4670487e0462517520c935183`; its complete tree
+`31c00ba989fa2047a400f3ed568d51a9216e86bf` equals `4824d11e`'s tree.
+Windows completion, integration, qualification of final main and guarded
+default alignment remain open.
+
 ## Audited predecessor and local replay
 
 The [independent artifact audit](audit/2026-12-02/runtime-archive-order/README.md)
@@ -196,7 +232,7 @@ package using the pinned emulator. Its
 and [output](audit/2026-12-02/runtime-archive-order/package-smoke.log) record four
 successful CP/M language executions, two MINIX68K links and ten 8051 emulator
 executions. These new local observations still use compiler `7dffb798`; they
-do not replace the queued qualification of `4824d11e`.
+remain separate from the candidate's completed checks recorded above.
 
 For current delivery and historical audits, see the
 [delivery record](WASM-DELIVERY-2026-12-02.md). The separate 8051 implementation

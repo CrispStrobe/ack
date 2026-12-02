@@ -1,0 +1,60 @@
+{
+  "status": "completed",
+  "conclusion": "success",
+  "runId": 46936223826,
+  "jobId": 143658518974,
+  "jobURL": "https://github.com/CrispStrobe/ack/actions/runs/46936223826/job/143658518974",
+  "startedAt": "2026-12-02T18:13:20Z",
+  "completedAt": "2026-12-02T18:26:42Z",
+  "passedSteps": 11,
+  "totalSteps": 11,
+  "candidate": "4824d11ee55cde078fabeabac2f33cccf014ff18",
+  "actualCheckout": "af50756e0d7920d4670487e0462517520c935183",
+  "candidateTree": "31c00ba989fa2047a400f3ed568d51a9216e86bf",
+  "checkoutTree": "31c00ba989fa2047a400f3ed568d51a9216e86bf",
+  "checkoutIdentityEvidence": "checkout-identity.json",
+  "workflowSource": "https://github.com/CrispStrobe/ack/blob/4824d11ee55cde078fabeabac2f33cccf014ff18/.github/workflows/ccpp.yml",
+  "successfulMakeStepScope": [
+    "gmake",
+    "archiver member-list controls",
+    "staged C source metadata",
+    "archiver member padding",
+    "staged Algol 68 source metadata",
+    "optimizer binary output",
+    "native 64-bit-long arithmetic",
+    "decimal conversion",
+    "IEEE emission",
+    "EM float transport",
+    "assembler floats",
+    "Modula-2 special values on linux386 and linux68k",
+    "native integer conversions and printf",
+    "host subprocess controls",
+    "host temporary-file controls"
+  ],
+  "separateSuccessfulGate": "reproducible MIPS assembler tables",
+  "artifacts": [
+    {
+      "id": 15638880455,
+      "name": "ack-mips-tables-macos-af50756e0d7920d4670487e0462517520c935183",
+      "bytes": 49445,
+      "digest": "sha256:4eecaf7c8c7bd5b803f328a9924b70aea58cac2bd5afc4689f87b23c294f7850"
+    },
+    {
+      "id": 15638755786,
+      "name": "ack-em-library-reproducibility-macos-af50756e0d7920d4670487e0462517520c935183",
+      "bytes": 1135340,
+      "digest": "sha256:b535e1500322f7ea7043a9f5dc2b0f5ad2d39992ad49ff3e1722047e4701feeb"
+    },
+    {
+      "id": 15638480932,
+      "name": "ack-em-opt-binary-macos-af50756e0d7920d4670487e0462517520c935183",
+      "bytes": 8952,
+      "digest": "sha256:942997509164481646ba335d71342c7f181dec20241a08d461670798201a9bd4"
+    }
+  ],
+  "evidenceLimits": [
+    "Actual checkout was verified directly from the live job log before completion.",
+    "Final job and step conclusions are independently recorded through GitHub Jobs API.",
+    "Two final-log fetch attempts failed with Transport closed; no per-test numeric counts are inferred from those unavailable logs."
+  ]
+}

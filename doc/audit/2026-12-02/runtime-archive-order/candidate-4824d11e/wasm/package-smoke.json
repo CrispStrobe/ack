@@ -1,0 +1,20 @@
+{
+  "status": "passed",
+  "source": "4824d11ee55cde078fabeabac2f33cccf014ff18",
+  "nodeVersion": "v24.22.3",
+  "packageSha256": "eb5af890154db691112522d7cdc5595662b092d7629040f92b264f2d68365462",
+  "manifestSha256": "bb9bfe3b374a33afa98ff7235668907c37a88b6dcb7fbea44fe15d8ee8f881fb",
+  "runnerBuild": "runner-build.json",
+  "scriptSha256": "ca2ff030f6f184a4a40601cb3b059837debd12d66debf627454ceef206e1b841",
+  "controls": {
+    "cpmLanguageExecutions": 4,
+    "minix68kLinks": 2,
+    "i51Executions": 10
+  },
+  "log": {
+    "path": "package-smoke.log",
+    "bytes": 465,
+    "sha256": "1db953c0de686d660debce39594c49c9f9e186373375870fe57b15fd26685699"
+  },
+  "scope": "Fresh local Node/compiler/CPU-emulator execution of the audited extracted package. MINIX68K is link-only; no OS or physical hardware execution claimed."
+}

@@ -1,8 +1,10 @@
 # WASM delivery qualification — 2 December 2026
 
 **PR #108 has been delivered at `4ce1a9b1`; PR #121 now combines the runtime
-archive repair with main through `21d71c8f`.** The current source requires fresh
-qualification before integration and another guarded default alignment.
+archive repair with main through `21d71c8f`.** Combined source `4824d11e`
+passes full WASM, Linux, macOS, numerical and consumer checks, independent
+artifact verification and fresh local smoke. Windows, integration, final main
+qualification and another guarded default alignment remain open.
 Earlier qualification and failure records retain their original source identities.
 
 ## Current combined source
@@ -26,16 +28,43 @@ The [archive-order report](WASM-ARCHIVE-ORDER-2026-12-02.md) records the current
 repair, regression observations and source boundaries. The reviewed main changes
 and #121 changes were disjoint, but main changes shared compiler behavior;
 passing results from `7dffb798` cannot qualify their combination. The current
-candidate needs its own 148-pair/four-host matrix, editor/embedding/offline
-checks, EM-library regeneration, package checks and applicable native/consumer
-CI. The new MINIX68K smoke proves linking of `execn` and `execnl` together at
-`-O0` and `-O1`; it makes no MINIX OS execution claim.
+candidate has now completed [WASM run 46932513879](https://github.com/CrispStrobe/ack/actions/runs/46932513879),
+job `143644976952`, with all 69 actual steps passing. This includes its own
+148-pair/four-host matrix, editor/embedding/offline checks, EM-library
+regeneration and premerge release smoke. The independent
+[artifact audit](audit/2026-12-02/runtime-archive-order/candidate-4824d11e/wasm/README.md)
+retains the source and package identities and replay instructions.
+
+| Current-source check | Verified scope at `4824d11e` |
+| --- | --- |
+| Git source inventory | 9,147 leaves independently read and hashed |
+| Full package | 146 entries, 551 decoded payloads, 218 runtime archives |
+| Retained executables | 2,396 actual hosted/native byte comparisons; each full host retains 184 explicitly unexecuted cells |
+| EM regeneration | 2,460 members, 34 archives and 2,528 executed recipes; ordered payloads and normalized package bytes match |
+| Independent full/MIPS builds | All 103 common decoded payloads and 17 common WASM modules match |
+| Fresh local package smoke | Four CP/M language runs, ten C/8051 runs and two MINIX68K links pass |
+
+The 551 full-package and 103 MIPS payloads include the newly packaged
+`/ack/share/ack/ego/i51.descr` from #119; predecessor `7dffb798` had 550 and
+102 respectively. The [byte audit](audit/2026-12-02/runtime-archive-order/candidate-4824d11e/wasm/summary.json)
+checks retained CI evidence rather than rerunning browsers. The separate
+[local smoke](audit/2026-12-02/runtime-archive-order/candidate-4824d11e/wasm/package-smoke.json)
+records fresh Node and CPU-emulator executions. Its MINIX68K checks link
+`execn` and `execnl` together at `-O0` and `-O1`; they do not execute MINIX.
+The full/MIPS comparison is within one Linux job, not a cross-host or
+whole-package reproducibility claim.
 
 Ordinary pushes deliberately skip `ccpp.yml`'s macOS and Windows jobs.
 The existing `ci:compiler` and `ci:full` labels request those jobs for #121.
-At this checkpoint the current push jobs are queued, and new macOS/Windows
-jobs are not yet visible. A skipped job,
-or a passing job on an older compiler, cannot close this boundary. Recheck
+Linux, numerical and both consumer jobs passed on `4824d11e`.
+In [native run 46936223826](https://github.com/CrispStrobe/ack/actions/runs/46936223826),
+[macOS job 143658518974](https://github.com/CrispStrobe/ack/actions/runs/46936223826/job/143658518974)
+completed all 11 actual steps at 18:26:42 UTC;
+[Windows job 143658519584](https://github.com/CrispStrobe/ack/actions/runs/46936223826/job/143658519584)
+is still building. Both checkout logs identify prospective merge
+`af50756e0d7920d4670487e0462517520c935183`; its complete tree
+`31c00ba989fa2047a400f3ed568d51a9216e86bf` equals the candidate's tree.
+A skipped job or a passing older-source job cannot close this boundary. Recheck
 remote refs and prospective merge contents immediately before integration;
 qualify the resulting main before a non-forced default update. The separate
 8051 implementation remains with its existing owner, and archival evidence

@@ -1,0 +1,6 @@
+{
+  "bytes": 523968,
+  "sha256": "9da585a15ceccd7190be1fbf1972b4008bb6f980c3c21abac2098b73262fc4c9",
+  "contents": "Original package manifests/build receipts, matrix receipts, archive inventories, EM regeneration summary and qualification-status inventory; not all executable or compiler package bytes.",
+  "source": "4824d11ee55cde078fabeabac2f33cccf014ff18"
+}

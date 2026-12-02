@@ -1,0 +1,19 @@
+{
+  "id": 15638330457,
+  "name": "ack-wasm-targets-4824d11ee55cde078fabeabac2f33cccf014ff18",
+  "size_in_bytes": 195929521,
+  "url": "https://api.github.com/repos/CrispStrobe/ack/actions/artifacts/15638330457",
+  "archive_download_url": "https://api.github.com/repos/CrispStrobe/ack/actions/artifacts/15638330457/zip",
+  "expired": false,
+  "created_at": "2026-12-02T18:13:24Z",
+  "expires_at": "2027-03-02T17:14:20Z",
+  "updated_at": "2026-12-02T18:13:24Z",
+  "digest": "sha256:f1a40da0bf91e6aa624aa3cac0d934ed7c3ab14e08a535e832df8d5c107d1d40",
+  "workflow_run": {
+    "id": 46932513879,
+    "repository_id": 1476300213,
+    "head_repository_id": 1476300213,
+    "head_branch": "fix/stable-runtime-archive-order",
+    "head_sha": "4824d11ee55cde078fabeabac2f33cccf014ff18"
+  }
+}
