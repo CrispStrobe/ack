@@ -9,6 +9,7 @@ each host's actual output, so two identically broken backends cannot pass.
 """
 import argparse
 import hashlib
+import re
 import json
 import os
 from pathlib import Path
@@ -233,9 +234,10 @@ def main():
                     start, end = assembly.find(b'_stage_float:\n'), assembly.find(b'_main:\n')
                     row['floatConstantsCorrect'] = all(bits in assembly for bits in
                         (b'\t.data2 52429, 15820\n', b'\t.data2 0, 16320\n'))
+                    # the stack form (.mlf4) or a register form (.mlf4r, .mlf4s)
                     row['floatOperationsInProcedure'] = start >= 0 and end > start and all(
-                        start < assembly.find(op) < end for op in
-                        (b'\tlcall .mlf4\n', b'\tlcall .adf4\n'))
+                        re.search(op, assembly[start:end]) for op in
+                        (rb'\tlcall \.mlf4[rs]?\n', rb'\tlcall \.adf4[rs]?\n'))
                     row['passed'] = (row['passed'] and row['floatConstantsCorrect']
                                      and row['floatOperationsInProcedure'])
                 if source == CODE_WINDOW_FIXTURE:
