@@ -1,0 +1,577 @@
+{
+  "jobs": [
+    {
+      "check_run_url": "https://api.github.com/repos/CrispStrobe/ack/check-runs/143322308871",
+      "completed_at": "2026-12-02T09:18:52Z",
+      "conclusion": "success",
+      "created_at": "2026-12-02T08:26:33Z",
+      "head_branch": "main",
+      "head_sha": "c97d283d8df9c5500991f0750dde1b30de3207ed",
+      "html_url": "https://github.com/CrispStrobe/ack/actions/runs/46841265523/job/143322308871",
+      "id": 143322308871,
+      "labels": [
+        "ubuntu-24.04"
+      ],
+      "name": "multi-language-cpm",
+      "node_id": "CR_kwDOV_6Ntc8AAAAhXqzhBw",
+      "run_attempt": 1,
+      "run_id": 46841265523,
+      "run_url": "https://api.github.com/repos/CrispStrobe/ack/actions/runs/46841265523",
+      "runner_group_id": 0,
+      "runner_group_name": "GitHub Actions",
+      "runner_id": 1000536848,
+      "runner_name": "GitHub Actions 1000536848",
+      "started_at": "2026-12-02T08:27:15Z",
+      "status": "completed",
+      "steps": [
+        {
+          "completed_at": "2026-12-02T08:27:19Z",
+          "conclusion": "success",
+          "name": "Set up job",
+          "number": 1,
+          "started_at": "2026-12-02T08:27:16Z",
+          "status": "completed"
+        },
+        {
+          "completed_at": "2026-12-02T08:27:26Z",
+          "conclusion": "success",
+          "name": "Run actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1",
+          "number": 2,
+          "started_at": "2026-12-02T08:27:19Z",
+          "status": "completed"
+        },
+        {
+          "completed_at": "2026-12-02T08:27:30Z",
+          "conclusion": "success",
+          "name": "Run actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020",
+          "number": 3,
+          "started_at": "2026-12-02T08:27:26Z",
+          "status": "completed"
+        },
+        {
+          "completed_at": "2026-12-02T08:27:36Z",
+          "conclusion": "success",
+          "name": "Check SDK parsing and JavaScript API contracts",
+          "number": 4,
+          "started_at": "2026-12-02T08:27:30Z",
+          "status": "completed"
+        },
+        {
+          "completed_at": "2026-12-02T08:42:39Z",
+          "conclusion": "success",
+          "name": "Install native and browser dependencies",
+          "number": 5,
+          "started_at": "2026-12-02T08:27:36Z",
+          "status": "completed"
+        },
+        {
+          "completed_at": "2026-12-02T08:42:40Z",
+          "conclusion": "success",
+          "name": "Check reproducible MIPS assembler tables",
+          "number": 6,
+          "started_at": "2026-12-02T08:42:39Z",
+          "status": "completed"
+        },
+        {
+          "completed_at": "2026-12-02T08:43:04Z",
+          "conclusion": "success",
+          "name": "Install the pinned Emscripten SDK",
+          "number": 7,
+          "started_at": "2026-12-02T08:42:40Z",
+          "status": "completed"
+        },
+        {
+          "completed_at": "2026-12-02T08:47:03Z",
+          "conclusion": "success",
+          "name": "Build the native oracle, hosted compiler and CP/M runner",
+          "number": 8,
+          "started_at": "2026-12-02T08:43:04Z",
+          "status": "completed"
+        },
+        {
+          "completed_at": "2026-12-02T08:47:03Z",
+          "conclusion": "success",
+          "name": "Extract the distributable compiler package",
+          "number": 9,
+          "started_at": "2026-12-02T08:47:03Z",
+          "status": "completed"
+        },
+        {
+          "completed_at": "2026-12-02T08:47:08Z",
+          "conclusion": "success",
+          "name": "Check logical source records and archive padding in the rebuilt toolchain",
+          "number": 10,
+          "started_at": "2026-12-02T08:47:03Z",
+          "status": "completed"
+        },
+        {
+          "completed_at": "2026-12-02T08:47:09Z",
+          "conclusion": "success",
+          "name": "Check out the pinned STC CPU emulator",
+          "number": 11,
+          "started_at": "2026-12-02T08:47:08Z",
+          "status": "completed"
+        },
+        {
+          "completed_at": "2026-12-02T08:47:11Z",
+          "conclusion": "success",
+          "name": "Build the bounded STC CPU runner",
+          "number": 12,
+          "started_at": "2026-12-02T08:47:09Z",
+          "status": "completed"
+        },
+        {
+          "completed_at": "2026-12-02T08:47:15Z",
+          "conclusion": "success",
+          "name": "Check i51 binary32 arithmetic and subnormal comparisons",
+          "number": 13,
+          "started_at": "2026-12-02T08:47:11Z",
+          "status": "completed"
+        },
+        {
+          "completed_at": "2026-12-02T08:47:15Z",
+          "conclusion": "success",
+          "name": "Check actual 8080 range checks and resumable traps",
+          "number": 14,
+          "started_at": "2026-12-02T08:47:15Z",
+          "status": "completed"
+        },
+        {
+          "completed_at": "2026-12-02T08:47:17Z",
+          "conclusion": "success",
+          "name": "Check compact diagnostics and unchanged exit callback semantics",
+          "number": 15,
+          "started_at": "2026-12-02T08:47:15Z",
+          "status": "completed"
+        },
+        {
+          "completed_at": "2026-12-02T08:47:24Z",
+          "conclusion": "success",
+          "name": "Execute all five compact Occam profiles and retained i51 arguments",
+          "number": 16,
+          "started_at": "2026-12-02T08:47:17Z",
+          "status": "completed"
+        },
+        {
+          "completed_at": "2026-12-02T08:47:25Z",
+          "conclusion": "success",
+          "name": "Check link-time RAM boundaries against actual startup layout",
+          "number": 17,
+          "started_at": "2026-12-02T08:47:24Z",
+          "status": "completed"
+        },
+        {
+          "completed_at": "2026-12-02T08:47:25Z",
+          "conclusion": "success",
+          "name": "Check interrupted main-stack preservation on all five i51 platforms",
+          "number": 18,
+          "started_at": "2026-12-02T08:47:25Z",
+          "status": "completed"
+        },
+        {
+          "completed_at": "2026-12-02T08:47:26Z",
+          "conclusion": "success",
+          "name": "Execute constrained language profiles and Pascal buffer controls",
+          "number": 19,
+          "started_at": "2026-12-02T08:47:25Z",
+          "status": "completed"
+        },
+        {
+          "completed_at": "2026-12-02T08:47:27Z",
+          "conclusion": "success",
+          "name": "Check floating conversion classes against independent IEEE values",
+          "number": 20,
+          "started_at": "2026-12-02T08:47:26Z",
+          "status": "completed"
+        },
+        {
+          "completed_at": "2026-12-02T08:47:28Z",
+          "conclusion": "success",
+          "name": "Check MCG aggregate memory and scoped HOL initialization",
+          "number": 21,
+          "started_at": "2026-12-02T08:47:27Z",
+          "status": "completed"
+        },
+        {
+          "completed_at": "2026-12-02T08:47:30Z",
+          "conclusion": "success",
+          "name": "Check Pascal division through all checked target models",
+          "number": 22,
+          "started_at": "2026-12-02T08:47:28Z",
+          "status": "completed"
+        },
+        {
+          "completed_at": "2026-12-02T08:47:30Z",
+          "conclusion": "success",
+          "name": "Check MIPS decomposition, masks and instruction encodings",
+          "number": 23,
+          "started_at": "2026-12-02T08:47:30Z",
+          "status": "completed"
+        },
+        {
+          "completed_at": "2026-12-02T08:47:39Z",
+          "conclusion": "success",
+          "name": "Execute restored Fortran runtimes on Linux, CP/M, EM and four STC parts",
+          "number": 24,
+          "started_at": "2026-12-02T08:47:30Z",
+          "status": "completed"
+        },
+        {
+          "completed_at": "2026-12-02T08:47:40Z",
+          "conclusion": "success",
+          "name": "Check Fortran format growth, all unit IDs and allocation failures",
+          "number": 25,
+          "started_at": "2026-12-02T08:47:39Z",
+          "status": "completed"
+        },
+        {
+          "completed_at": "2026-12-02T08:47:50Z",
+          "conclusion": "success",
+          "name": "Execute restored Occam controls on four Linux targets and all full EM models",
+          "number": 26,
+          "started_at": "2026-12-02T08:47:40Z",
+          "status": "completed"
+        },
+        {
+          "completed_at": "2026-12-02T08:47:50Z",
+          "conclusion": "success",
+          "name": "Reject missing and contradictory retained Occam evidence",
+          "number": 27,
+          "started_at": "2026-12-02T08:47:50Z",
+          "status": "completed"
+        },
+        {
+          "completed_at": "2026-12-02T08:47:55Z",
+          "conclusion": "success",
+          "name": "Execute real CP/M Occam channels, files and readiness controls",
+          "number": 28,
+          "started_at": "2026-12-02T08:47:50Z",
+          "status": "completed"
+        },
+        {
+          "completed_at": "2026-12-02T08:47:56Z",
+          "conclusion": "success",
+          "name": "Check VideoCore Occam UART byte traces and false expectations",
+          "number": 29,
+          "started_at": "2026-12-02T08:47:55Z",
+          "status": "completed"
+        },
+        {
+          "completed_at": "2026-12-02T08:47:56Z",
+          "conclusion": "success",
+          "name": "Check i386 set membership before variable shifts",
+          "number": 30,
+          "started_at": "2026-12-02T08:47:56Z",
+          "status": "completed"
+        },
+        {
+          "completed_at": "2026-12-02T08:48:00Z",
+          "conclusion": "success",
+          "name": "Execute PC and Z80 Occam and check the constrained V7 contract",
+          "number": 31,
+          "started_at": "2026-12-02T08:47:56Z",
+          "status": "completed"
+        },
+        {
+          "completed_at": "2026-12-02T08:48:20Z",
+          "conclusion": "success",
+          "name": "Execute both DOS Occam runtimes with verified DOSBox-X and CWSDPMI",
+          "number": 32,
+          "started_at": "2026-12-02T08:48:00Z",
+          "status": "completed"
+        },
+        {
+          "completed_at": "2026-12-02T08:48:23Z",
+          "conclusion": "success",
+          "name": "Check installed Darwin, Minix, DOS, V7 and VideoCore Occam links",
+          "number": 33,
+          "started_at": "2026-12-02T08:48:20Z",
+          "status": "completed"
+        },
+        {
+          "completed_at": "2026-12-02T08:48:23Z",
+          "conclusion": "success",
+          "name": "Check full EM C I/O and Pascal pointer widths",
+          "number": 34,
+          "started_at": "2026-12-02T08:48:23Z",
+          "status": "completed"
+        },
+        {
+          "completed_at": "2026-12-02T08:48:25Z",
+          "conclusion": "success",
+          "name": "Check direct and buffered Modula-2 I/O on every EM data model",
+          "number": 35,
+          "started_at": "2026-12-02T08:48:23Z",
+          "status": "completed"
+        },
+        {
+          "completed_at": "2026-12-02T08:48:25Z",
+          "conclusion": "success",
+          "name": "Preserve cached local-frame values across i386 STR 0",
+          "number": 36,
+          "started_at": "2026-12-02T08:48:25Z",
+          "status": "completed"
+        },
+        {
+          "completed_at": "2026-12-02T08:48:29Z",
+          "conclusion": "success",
+          "name": "Execute VideoCore IV helper bytes and check language links",
+          "number": 37,
+          "started_at": "2026-12-02T08:48:25Z",
+          "status": "completed"
+        },
+        {
+          "completed_at": "2026-12-02T08:48:29Z",
+          "conclusion": "success",
+          "name": "Compare native and Wasm Fortran frontend output and diagnostics",
+          "number": 38,
+          "started_at": "2026-12-02T08:48:29Z",
+          "status": "completed"
+        },
+        {
+          "completed_at": "2026-12-02T08:48:30Z",
+          "conclusion": "success",
+          "name": "Compare native and Wasm Occam frontend bytes and diagnostics",
+          "number": 39,
+          "started_at": "2026-12-02T08:48:29Z",
+          "status": "completed"
+        },
+        {
+          "completed_at": "2026-12-02T08:48:41Z",
+          "conclusion": "success",
+          "name": "Compare full checked EM execution on native and Wasm hosts",
+          "number": 40,
+          "started_at": "2026-12-02T08:48:30Z",
+          "status": "completed"
+        },
+        {
+          "completed_at": "2026-12-02T08:48:45Z",
+          "conclusion": "success",
+          "name": "Compare full Occam runtime execution on native and Wasm EM hosts",
+          "number": 41,
+          "started_at": "2026-12-02T08:48:41Z",
+          "status": "completed"
+        },
+        {
+          "completed_at": "2026-12-02T08:48:54Z",
+          "conclusion": "success",
+          "name": "Execute the compact EM host and preserve the original UART profile",
+          "number": 42,
+          "started_at": "2026-12-02T08:48:45Z",
+          "status": "completed"
+        },
+        {
+          "completed_at": "2026-12-02T08:48:57Z",
+          "conclusion": "success",
+          "name": "Compare both real Algol compiler models and source failures on native and Wasm hosts",
+          "number": 43,
+          "started_at": "2026-12-02T08:48:54Z",
+          "status": "completed"
+        },
+        {
+          "completed_at": "2026-12-02T08:49:24Z",
+          "conclusion": "success",
+          "name": "Execute installed Algol programs and retain explicit link-only routes",
+          "number": 44,
+          "started_at": "2026-12-02T08:48:57Z",
+          "status": "completed"
+        },
+        {
+          "completed_at": "2026-12-02T08:49:24Z",
+          "conclusion": "success",
+          "name": "Preserve empty EM initializers and malformed-label rejection",
+          "number": 45,
+          "started_at": "2026-12-02T08:49:24Z",
+          "status": "completed"
+        },
+        {
+          "completed_at": "2026-12-02T08:49:24Z",
+          "conclusion": "success",
+          "name": "Check EM console seek refusal and monitor stack effects",
+          "number": 46,
+          "started_at": "2026-12-02T08:49:24Z",
+          "status": "completed"
+        },
+        {
+          "completed_at": "2026-12-02T08:49:24Z",
+          "conclusion": "success",
+          "name": "Check Pascal file records against target data models",
+          "number": 47,
+          "started_at": "2026-12-02T08:49:24Z",
+          "status": "completed"
+        },
+        {
+          "completed_at": "2026-12-02T08:49:25Z",
+          "conclusion": "success",
+          "name": "Check MINIX header and relocation bytes in native and Wasm",
+          "number": 48,
+          "started_at": "2026-12-02T08:49:24Z",
+          "status": "completed"
+        },
+        {
+          "completed_at": "2026-12-02T09:07:35Z",
+          "conclusion": "success",
+          "name": "Compare every advertised language and target in Node and three browsers",
+          "number": 49,
+          "started_at": "2026-12-02T08:49:25Z",
+          "status": "completed"
+        },
+        {
+          "completed_at": "2026-12-02T09:10:13Z",
+          "conclusion": "success",
+          "name": "Qualify target selection and real editor downloads in three browsers",
+          "number": 50,
+          "started_at": "2026-12-02T09:07:35Z",
+          "status": "completed"
+        },
+        {
+          "completed_at": "2026-12-02T09:13:32Z",
+          "conclusion": "success",
+          "name": "Qualify the i51 compatibility API and actual demo through the canonical package",
+          "number": 51,
+          "started_at": "2026-12-02T09:10:13Z",
+          "status": "completed"
+        },
+        {
+          "completed_at": "2026-12-02T09:13:37Z",
+          "conclusion": "success",
+          "name": "Preserve i51 assembly across native and Wasm output buffering",
+          "number": 52,
+          "started_at": "2026-12-02T09:13:32Z",
+          "status": "completed"
+        },
+        {
+          "completed_at": "2026-12-02T09:13:42Z",
+          "conclusion": "success",
+          "name": "Check Pascal range failures through the public compiler and CP/M worker APIs",
+          "number": 53,
+          "started_at": "2026-12-02T09:13:37Z",
+          "status": "completed"
+        },
+        {
+          "completed_at": "2026-12-02T09:13:42Z",
+          "conclusion": "success",
+          "name": "Check Pascal bounds and diagnostics in the actual Wasm frontend",
+          "number": 54,
+          "started_at": "2026-12-02T09:13:42Z",
+          "status": "completed"
+        },
+        {
+          "completed_at": "2026-12-02T09:13:42Z",
+          "conclusion": "success",
+          "name": "Check CP/M console closure and failed file operations",
+          "number": 55,
+          "started_at": "2026-12-02T09:13:42Z",
+          "status": "completed"
+        },
+        {
+          "completed_at": "2026-12-02T09:13:43Z",
+          "conclusion": "success",
+          "name": "Check native optimizer binary library output",
+          "number": 56,
+          "started_at": "2026-12-02T09:13:42Z",
+          "status": "completed"
+        },
+        {
+          "completed_at": "2026-12-02T09:14:31Z",
+          "conclusion": "success",
+          "name": "Compare native, Node and browser artifacts and execute CP/M outputs",
+          "number": 57,
+          "started_at": "2026-12-02T09:13:43Z",
+          "status": "completed"
+        },
+        {
+          "completed_at": "2026-12-02T09:14:47Z",
+          "conclusion": "success",
+          "name": "Execute qualified CP/M programs and bounded runner controls in Node and three browsers",
+          "number": 58,
+          "started_at": "2026-12-02T09:14:31Z",
+          "status": "completed"
+        },
+        {
+          "completed_at": "2026-12-02T09:15:16Z",
+          "conclusion": "success",
+          "name": "Qualify application embedding and artifact downloads in three browser engines",
+          "number": 59,
+          "started_at": "2026-12-02T09:14:47Z",
+          "status": "completed"
+        },
+        {
+          "completed_at": "2026-12-02T09:16:40Z",
+          "conclusion": "success",
+          "name": "Qualify disconnected startup, compilation and CP/M execution in three browser engines",
+          "number": 60,
+          "started_at": "2026-12-02T09:15:16Z",
+          "status": "completed"
+        },
+        {
+          "completed_at": "2026-12-02T09:16:52Z",
+          "conclusion": "success",
+          "name": "Rebuild every packaged EM library and verify exact payloads",
+          "number": 61,
+          "started_at": "2026-12-02T09:16:40Z",
+          "status": "completed"
+        },
+        {
+          "completed_at": "2026-12-02T09:18:18Z",
+          "conclusion": "success",
+          "name": "Qualify a fresh single-target MIPS package",
+          "number": 62,
+          "started_at": "2026-12-02T09:16:52Z",
+          "status": "completed"
+        },
+        {
+          "completed_at": "2026-12-02T09:18:20Z",
+          "conclusion": "success",
+          "name": "Summarize source-bound Wasm qualification",
+          "number": 63,
+          "started_at": "2026-12-02T09:18:18Z",
+          "status": "completed"
+        },
+        {
+          "completed_at": "2026-12-02T09:18:48Z",
+          "conclusion": "success",
+          "name": "Preserve the package and qualification receipts",
+          "number": 64,
+          "started_at": "2026-12-02T09:18:20Z",
+          "status": "completed"
+        },
+        {
+          "completed_at": "2026-12-02T09:18:48Z",
+          "conclusion": "success",
+          "name": "Post Check out the pinned STC CPU emulator",
+          "number": 126,
+          "started_at": "2026-12-02T09:18:48Z",
+          "status": "completed"
+        },
+        {
+          "completed_at": "2026-12-02T09:18:48Z",
+          "conclusion": "success",
+          "name": "Post Run actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020",
+          "number": 127,
+          "started_at": "2026-12-02T09:18:48Z",
+          "status": "completed"
+        },
+        {
+          "completed_at": "2026-12-02T09:18:49Z",
+          "conclusion": "success",
+          "name": "Post Run actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1",
+          "number": 128,
+          "started_at": "2026-12-02T09:18:48Z",
+          "status": "completed"
+        },
+        {
+          "completed_at": "2026-12-02T09:18:49Z",
+          "conclusion": "success",
+          "name": "Complete job",
+          "number": 129,
+          "started_at": "2026-12-02T09:18:49Z",
+          "status": "completed"
+        }
+      ],
+      "url": "https://api.github.com/repos/CrispStrobe/ack/actions/jobs/143322308871",
+      "workflow_name": "Wasm hosted compiler"
+    }
+  ],
+  "total_count": 1
+}

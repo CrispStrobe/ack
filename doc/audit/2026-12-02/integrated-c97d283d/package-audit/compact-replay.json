@@ -1,0 +1,18 @@
+{
+  "status": "passed",
+  "source": "c97d283d8df9c5500991f0750dde1b30de3207ed",
+  "binaryAndInputPathsRehashed": 7249,
+  "rawReceiptPathsRehashed": 190,
+  "matrixArtifactReferences": 4200,
+  "matrixNativeHostedByteComparisons": 2396,
+  "publicArtifactReferences": 111,
+  "publicNativeHostedByteComparisons": 74,
+  "editorNativeDownloadByteComparisons": 189,
+  "nativeFixtureInputReferencesChecked": 2063,
+  "totalDirectByteComparisons": 2659,
+  "limits": [
+    "Replay of previously audited retained bytes, not new program execution.",
+    "Original source fixture/expected-output qualification and detailed Occam row audit are recorded in report.json and audit.py.",
+    "Full Wasm distribution verification still requires its separately retained distribution; these bundles preserve program binaries, input files, logs and raw receipts."
+  ]
+}
