@@ -1,12 +1,12 @@
 # WASM delivery qualification — 2 December 2026
 
-**Current main is `4c9ee7a2`, after #121 and #122; fresh combined-source
-qualification is in progress.** The previous `d2da1324` main workflows have
-completed successfully, and its broad WASM artifact has passed independent
-retained-byte verification. The subsequent shared C frontend change creates a
-new compiler boundary and is included in documentation PR #123. `default`
-remains at `4ce1a9b1` until the current-source gates and guarded alignment finish.
-Earlier qualification and failure records retain their original identities.
+**Current main is `4c9ee7a2`, after #121 and #122. Its identical implementation
+has completed full WASM/browser qualification at reconciled PR source
+`2f2f75c6`, and the audited package bytes match its published release.** Linux,
+Windows, numerical and consumer checks are complete. The original-main full
+WASM run and the targeted macOS retry remain open. `default` stays at
+`4ce1a9b1` until the remaining gates and guarded alignment finish. Earlier
+qualification and failure records retain their original identities.
 
 ## Resumed combined-source qualification
 
@@ -43,16 +43,22 @@ receiving a runner or running any steps; a targeted retry is pending.
 | Generic Windows package | The package job in `46960853665` passed all seven steps. The [installer audit](audit/2026-12-02/runtime-archive-order/integrated-main-4c9ee7a2/native-windows/README.md) verifies the wrapper, checksums, source receipt and x86-64 PE bytes; it does not install or execute the installer, or substitute for native compiler CI. |
 | Public WASM release | Run `46961761423` passed all 14 package and four publication steps. The [strict release audit](audit/2026-12-02/runtime-archive-order/integrated-main-4c9ee7a2/brickwright-release/README.md) verifies all 146 entries, 551 decoded payloads, 218 canonical archives, the exact source tag and all four public API asset identities against downloaded workflow bytes. |
 | Focused #122 initializer regression | The [retained replay](audit/2026-12-02/runtime-archive-order/integrated-main-4c9ee7a2/wasm/initializer-replay-summary.json) compares six native/WASM binaries and checks twelve executions across CP/M's two-byte and EM44's four-byte models. Positive `-O0`/`-O1` cases and deliberate failures pass their explicit contracts. |
+| Full WASM/browser qualification of the identical implementation | Run `46962273125` passed all 69 steps at `2f2f75c6`. The [independent audit](audit/2026-12-02/runtime-archive-order/integrated-main-4c9ee7a2/implementation-equivalent-2f2f75c6/README.md) reconstructs all 9,235 source leaves and verifies the actual packages, complete 148-pair/four-host matrix, strict membership and 2,460-member/34-archive EM regeneration. Each full host retains 184 explicitly unexecuted cells. |
 | Full original-main WASM/browser gate | Run `46960853697` resumed after its dependency step was delayed. Its own completed workflow and artifact audit remain open. The earlier stalled observation and [resumption observation](audit/2026-12-02/runtime-archive-order/integrated-main-4c9ee7a2/wasm/resumed-workflow-observation.json) are retained. |
 | Windows compiler host | Job `143753388064` in run `46962288066` passed all eleven steps. Its [source-bound summary](audit/2026-12-02/runtime-archive-order/integrated-main-4c9ee7a2/native-hosts/windows-job-summary.json) and separately downloaded installer audit corroborate checkout `068b39fd`, whose implementation is identical to main. The installer remains labelled with its actual checkout, and no installer execution is claimed. |
 | macOS compiler host | Attempt 1 job `143753387481` was cancelled with no runner and zero steps. The [single targeted retry](audit/2026-12-02/runtime-archive-order/integrated-main-4c9ee7a2/macos-retry-operation.json) is attempt 2, job `143787858124`, queued on the same immutable run head. Its completed result and actual checkout evidence remain required. The cancellation cause is not established. |
 
-The existing full WASM run on the reconciliation checkpoint,
-[46962273125](https://github.com/CrispStrobe/ack/actions/runs/46962273125), is
-also progressing. Its [separate source record](audit/2026-12-02/runtime-archive-order/integrated-main-4c9ee7a2/implementation-equivalent-2f2f75c6/README.md)
-preserves `2f2f75c6` rather than relabelling that run as the original-main run.
-Both sources share all implementation leaves; any eventual package comparison
-must still compare their actual bytes and retain both manifest identities.
+The completed [reconciliation-source run 46962273125](https://github.com/CrispStrobe/ack/actions/runs/46962273125)
+and its [source-specific audit](audit/2026-12-02/runtime-archive-order/integrated-main-4c9ee7a2/implementation-equivalent-2f2f75c6/README.md)
+remain bound to `2f2f75c6`; they do not relabel the still-running original-main
+workflow. Its actual artifact `15657141190` is 195,962,013 bytes, SHA-256
+`f2c8ea5856fe3816eac94a819b8ff1639872e4424adb502632554c7177915dd6`.
+The [actual package comparison](audit/2026-12-02/runtime-archive-order/integrated-main-4c9ee7a2/implementation-equivalent-2f2f75c6/release-package-comparison.json)
+confirms all 145 non-manifest files, 551 decoded payloads and 218 complete
+normalized archives are byte-identical to the independently audited published
+`4c9ee7a2` package. Functional manifest metadata agrees. The complete source
+trees, manifests, native staging provenance and ZIP bytes retain their distinct
+identities; the implementation comparison covers all 7,995 leaves.
 
 The initializer replay uses the exact pinned core fixture and header with a
 documented entry-point rename and a small failure-count driver. Its negative

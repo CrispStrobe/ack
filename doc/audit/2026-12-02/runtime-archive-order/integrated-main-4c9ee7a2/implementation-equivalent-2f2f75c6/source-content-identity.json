@@ -841,5 +841,6 @@
     "Git content identity only; no build, test or package result is inferred.",
     "The original main-source workflow46960853697 and documentation-source workflow46962273125 retain distinct source inventories and receipts.",
     "A later package comparison must use independently audited bytes; source equivalence alone does not establish package equivalence."
-  ]
+  ],
+  "implementationInventoryEncoding": "UTF-8 compact JSON object keyed by Git path, with mode/kind/oid records and sorted JSON keys; not the source byte inventory or the comparator's objectType-named serialization."
 }

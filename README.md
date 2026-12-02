@@ -7,25 +7,25 @@ and target runtimes. This fork extends the
 [original Amsterdam Compiler Kit](https://github.com/davidgiven/ack) with
 language/runtime repairs, an 8051/STC route and a WebAssembly-hosted compiler.
 
-**Current state (2 December 2026):** PR #108's completed delivery at
-`4ce1a9b1` remains on `default`. It has an audited **148-pair/23-target WASM
-matrix**, with 592 native-byte comparisons, 408 checked target executions and
-184 explicitly unexecuted cells per host. [PR #121's continuation](doc/WASM-ARCHIVE-ORDER-2026-12-02.md)
-combines deterministic runtime archive ordering and a MINIX68K link repair
-with main through `21d71c8f`, including the latest compiler changes. Its
-candidate `4824d11e` passed full WASM, Linux, macOS, Windows, numerical and consumer
-checks, independent package/installer verification and fresh local smoke.
-PR #121 integrated at `d2da1324`, with the identical complete tree; its delayed
-main workflows have completed and its broad WASM bytes are independently
-verified. PR #122 has since merged at `4c9ee7a2`, adding the shared C frontend
-local-initializer repair. That combined source passes Linux, numerical and
-consumer CI; its Linux package/relocation, Windows installer bytes and
+**Current state (2 December 2026):** main `4c9ee7a2` includes
+[PR #121's runtime archive ordering and MINIX68K repair](doc/WASM-ARCHIVE-ORDER-2026-12-02.md)
+and PR #122's shared C frontend local-initializer change. The full 69-step
+WASM workflow passed at reconciled PR source `2f2f75c6`, whose 7,995
+implementation leaves are identical to main. Its independently audited
+**148-pair/23-target matrix** records 592 native-byte comparisons, 408 checked
+target executions and 184 explicitly unexecuted cells in each of Node,
+Chromium, Firefox and WebKit. All 145 non-manifest files, 551 payloads and
+218 normalized archives match the independently built
 [published WASM release](https://github.com/CrispStrobe/ack/releases/tag/brickwright-wasm-4c9ee7a2d19df66f12568a034bdc3f3c14e91806)
-are independently verified. Focused initializer qualification passes six
-native/WASM byte comparisons and twelve checked execution observations.
-The separate Windows compiler job has also passed with audited installer bytes.
-The original-main full WASM run, macOS compiler job and
-guarded `main`/`default` alignment remain open.
+at `4c9ee7a2`; both source and manifest identities remain explicit.
+
+Linux, Windows, numerical and consumer qualification have passed for this
+implementation. Linux package relocation and Windows installer bytes are
+independently audited. Focused initializer qualification adds six native/WASM
+byte comparisons and twelve checked execution observations. The separate
+original-main full WASM run, macOS compiler retry and guarded `main`/`default`
+alignment remain open. `default` still records the completed delivery at
+`4ce1a9b1`.
 The [delivery record](doc/WASM-DELIVERY-2026-12-02.md)
 keeps each result bound to its own source revision.
 

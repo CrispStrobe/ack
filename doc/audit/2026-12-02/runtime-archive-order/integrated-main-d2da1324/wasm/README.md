@@ -39,7 +39,8 @@ was not merely accepted from the manifest.
   hosted/native executable pairs compared byte for byte. Each of Node,
   Chromium, Firefox and WebKit records 592 byte matches, 408 checked target
   executions and 184 explicitly unexecuted cells. The isolated MIPS matrix
-  records 28 comparisons and 28 checked executions per host.
+  records 28 native/Node byte comparisons and 28 checked executions on each
+  of native and Node; that separate subset was not rerun in browsers.
 - EM regeneration: all 2,460 original/regenerated member payloads match;
   all 34 original/regenerated/staged/packaged archive sets match after the
   existing metadata normalization. Exact member names, ordering, payloads

@@ -30,8 +30,12 @@ A focused replay of the new local-initializer regression passes six native/WASM
 binary comparisons and twelve checked execution observations, including the
 deliberately failing controls. The separate Windows compiler job has also
 passed all eleven steps on the verified equivalent implementation, and its
-installer bytes are audited. The original-main full WASM run and macOS
-compiler job remain open, as does guarded delivery.
+installer bytes are audited. Full WASM run `46962273125` also passed all 69
+steps at reconciliation source `2f2f75c6`, whose 7,995 implementation leaves
+equal main. Its independently audited package matches the published `4c9ee7a2`
+package across all 145 non-manifest assets, 551 payloads and 218 normalized
+archives. The original-main full WASM run and macOS compiler job remain open,
+as does guarded delivery; the two full runs retain their own identities.
 
 The [delivery record](doc/WASM-DELIVERY-2026-12-02.md) separates the completed
 candidate results, the resumed `d2da1324` audit and the new `4c9ee7a2` gates.
