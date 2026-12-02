@@ -27,6 +27,11 @@
   },
   "tar_members": 906,
   "regular_files_hashed": 770,
+  "installation_identity_verified": {
+    "fileCount": 770,
+    "sha256": "0ff3d222daeca9e6d75e1f3ff78897c50cffb808f7f0a954febcf1e1e8f30215"
+  },
+  "fixture_git_hashes_verified": 4,
   "source_and_license_notices": "verified against exact Git commit and external manifest",
   "receipt_checks": {
     "unique_compilations": 32,

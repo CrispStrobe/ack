@@ -65,6 +65,16 @@ with tarfile.open(fileobj=io.BytesIO(tar_bytes), mode="r:gz") as tar:
     file_inventory = [{"path":m.name, "bytes":m.size, "mode":oct(m.mode),
                        "sha256":sha(tar.extractfile(m).read())}
                       for m in members if m.isfile()]
+    file_hashes = {m["path"]:m["sha256"] for m in file_inventory}
+    installation_entries = []
+    for member in sorted(members, key=lambda m:PurePosixPath(m.name.removeprefix("ack/"))):
+        relative = member.name.removeprefix("ack/")
+        if member.issym():
+            installation_entries.append([relative,"symlink",member.linkname])
+        elif member.isfile():
+            installation_entries.append([relative,member.mode & 0o777,file_hashes[member.name]])
+    installation_identity = {"fileCount":len(installation_entries),
+                             "sha256":sha(json.dumps(installation_entries,separators=(",",":")).encode())}
 
 summary_bytes = receipts.read("summary.json")
 summary = json.loads(summary_bytes)
@@ -72,6 +82,12 @@ assert summary["revision"] == REV and summary["sourceTree"] == TREE
 assert summary["archiveSha256"] == sha(tar_bytes)
 assert summary["manifestSha256"] == sha(manifest_bytes)
 assert summary["stagingHidden"] is True and summary["stagingRestored"] is True
+assert summary["success"] is True
+assert summary["compilerInstallation"] == installation_identity
+for suffix in ("c","p","mod","bas"):
+    fixture = subprocess.check_output(["git", "-C", str(REPO), "show",
+                                       REV + ":examples/brickwright/smoke." + suffix])
+    assert sha(fixture) == summary["sources"][suffix]["sha256"]
 expected = {(p,l,tuple(o)) for p in ("linux386","linux68k","msdos86","cpm")
             for l in ("c","p","mod","bas") for o in ([],["-O6"])}
 actual = {(c["platform"],c["languageSuffix"],tuple(c["optimization"])) for c in summary["checks"]}
@@ -101,6 +117,7 @@ result = {
     "receipt_artifact":{"id":15636227915,"bytes":18471,"sha256":"4d60683349bc2c1f8bfed67a51b07cd3ca39d7b259972a3353d60c0ca049bb56","zip_entries":len(receipts.namelist()),"crc":"passed"},
     "manifest_sha256":sha(manifest_bytes), "archive":manifest["artifact"],
     "tar_members":len(members), "regular_files_hashed":len(file_inventory),
+    "installation_identity_verified":installation_identity, "fixture_git_hashes_verified":4,
     "source_and_license_notices":"verified against exact Git commit and external manifest",
     "receipt_checks":{"unique_compilations":32,"expected_output_executions":executed,"explicit_link_only":16,"raw_command_receipts_verified":48,"staging_hidden":True,"staging_restored":True},
     "scope":"Independent downloaded-package and retained-CI-receipt audit. This does not constitute a fresh compiler or emulator execution. The relocation artifact contains receipt hashes but does not retain the 32 compiled executable files, so their binary hashes were not independently rehashed here."
