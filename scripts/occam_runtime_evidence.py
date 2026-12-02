@@ -107,9 +107,11 @@ def verify_receipt(directory, *, source_root=None, receipt=None):
     require(isinstance(rows, list) and all(isinstance(row, dict) for row in rows), "missing result rows")
     keys = [(row.get("case"), row.get("optimization"), row.get("kind")) for row in rows]
     require(len(keys) == len(set(keys)) and set(keys) == expected, "wrong or duplicate fixture membership")
-    counts = {"rows": len(rows), "compilations": 0, "executions": 0, "files": 0}
+    # ALT blocking/nonblocking rows deliberately share one compilation.
+    counts = {"rows": len(rows), "compile_observations": 0, "executions": 0, "files": 0}
     for row in rows:
         name, opt, kind = row["case"], row["optimization"], row["kind"]
+        require(type(opt) is int, "optimization must be an integer")
         label = f"{name}/O{opt}"
         compile_name = "alt-input" if name.startswith("alt-input-") else name
         expected_binary = f"{compile_name}-O{opt}.exe"
@@ -120,15 +122,20 @@ def verify_receipt(directory, *, source_root=None, receipt=None):
                 f"{label}: wrong compiler command")
         require(len(command) >= 6 and command[-3] == "-o", f"{label}: missing compiler output argument")
         require(Path(command[-2]).name == expected_binary, f"{label}: compiler output does not match fixture")
-        counts["compilations"] += 1
+        if kind in ("execution", "runtime-rejection", "compile-rejection"):
+            require(len(command) == 6, f"{label}: unexpected compiler flags")
+        counts["compile_observations"] += 1
         if kind == "compile-rejection":
             source_expected, diagnostic = REJECTIONS[name]
+            require(Path(command[-1]).name == f"reject-{name}.ocm", f"{label}: wrong rejection compiler source")
             require(source == source_expected, f"{label}: rejection source differs")
             require(0 < code < 128 and row.get("returncode") == code and diagnostic in stderr,
                     f"{label}: missing actual compiler diagnostic or wrong exit")
             require(row.get("diagnostic") == diagnostic.decode(), f"{label}: wrong diagnostic label")
             continue
         require(code == 0, f"{label}: compilation did not succeed")
+        if "compile_stderr" in row:
+            require(row["compile_stderr"].encode() == stderr, f"{label}: legacy compiler stderr differs")
         binary_name = row.get("binary")
         require(binary_name == expected_binary, f"{label}: binary does not match fixture")
         binary = retained_file(directory, binary_name)
