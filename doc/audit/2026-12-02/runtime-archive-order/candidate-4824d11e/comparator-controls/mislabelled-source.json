@@ -1,0 +1,42 @@
+{
+  "schemaVersion": 1,
+  "status": "failed",
+  "errors": [
+    "manifest clean source identity: /workspace/scratch/ed6a31afaf9f/audit-verifier-replay/package"
+  ],
+  "comparisonMode": "same-package-control",
+  "expectedRevisions": {
+    "left": "7dffb7982ff64109c60263814eb150064f5acef4",
+    "right": "4824d11ee55cde078fabeabac2f33cccf014ff18"
+  },
+  "limits": [
+    "Retained extracted package comparison; no new compiler builds or executions.",
+    "Independent CI artifact/build provenance is established by the separate audits, not this helper.",
+    "Self-comparison is a checker control and does not establish build repeatability.",
+    "No cross-host, native-toolchain, complete-source-tree or ZIP byte-identity claim."
+  ],
+  "left": {
+    "directory": "/workspace/scratch/ed6a31afaf9f/audit-verifier-replay/package",
+    "revision": "7dffb7982ff64109c60263814eb150064f5acef4",
+    "gitTree": "b57bca520e800bc23a0f553b24d90289ee15d30e",
+    "manifest": {
+      "bytes": 208037,
+      "sha256": "cb092f4e19d840e6cef894993c58ac3d42941e144d34dd50b51ab6f02fd2e9b7"
+    },
+    "source": {
+      "changedPaths": [],
+      "dirty": false,
+      "repository": "https://github.com/CrispStrobe/ack",
+      "revision": "7dffb7982ff64109c60263814eb150064f5acef4",
+      "sourceFileCount": 9144,
+      "sourceTreeSha256": "a2fc3e15bcddfa486f4150cc08a080feb8499b2194e48683e6e0bdc070179725"
+    },
+    "verifiedSourceInventory": {
+      "files": 9144,
+      "sha256": "a2fc3e15bcddfa486f4150cc08a080feb8499b2194e48683e6e0bdc070179725"
+    },
+    "packageEntries": 146,
+    "decodedPayloads": 550,
+    "decodedArchives": 218
+  }
+}

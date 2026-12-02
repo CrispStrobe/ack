@@ -1,0 +1,133 @@
+{
+  "schemaVersion": 1,
+  "status": "passed",
+  "errors": [],
+  "comparisonMode": "same-package-control",
+  "expectedRevisions": {
+    "left": "7dffb7982ff64109c60263814eb150064f5acef4",
+    "right": "7dffb7982ff64109c60263814eb150064f5acef4"
+  },
+  "limits": [
+    "Retained extracted package comparison; no new compiler builds or executions.",
+    "Independent CI artifact/build provenance is established by the separate audits, not this helper.",
+    "Self-comparison is a checker control and does not establish build repeatability.",
+    "No cross-host, native-toolchain, complete-source-tree or ZIP byte-identity claim."
+  ],
+  "left": {
+    "directory": "/workspace/scratch/ed6a31afaf9f/audit-verifier-replay/package",
+    "revision": "7dffb7982ff64109c60263814eb150064f5acef4",
+    "gitTree": "b57bca520e800bc23a0f553b24d90289ee15d30e",
+    "manifest": {
+      "bytes": 208037,
+      "sha256": "cb092f4e19d840e6cef894993c58ac3d42941e144d34dd50b51ab6f02fd2e9b7"
+    },
+    "source": {
+      "changedPaths": [],
+      "dirty": false,
+      "repository": "https://github.com/CrispStrobe/ack",
+      "revision": "7dffb7982ff64109c60263814eb150064f5acef4",
+      "sourceFileCount": 9144,
+      "sourceTreeSha256": "a2fc3e15bcddfa486f4150cc08a080feb8499b2194e48683e6e0bdc070179725"
+    },
+    "verifiedSourceInventory": {
+      "files": 9144,
+      "sha256": "a2fc3e15bcddfa486f4150cc08a080feb8499b2194e48683e6e0bdc070179725"
+    },
+    "packageEntries": 146,
+    "decodedPayloads": 550,
+    "decodedArchives": 218
+  },
+  "right": {
+    "directory": "/workspace/scratch/ed6a31afaf9f/audit-verifier-replay/package",
+    "revision": "7dffb7982ff64109c60263814eb150064f5acef4",
+    "gitTree": "b57bca520e800bc23a0f553b24d90289ee15d30e",
+    "manifest": {
+      "bytes": 208037,
+      "sha256": "cb092f4e19d840e6cef894993c58ac3d42941e144d34dd50b51ab6f02fd2e9b7"
+    },
+    "source": {
+      "changedPaths": [],
+      "dirty": false,
+      "repository": "https://github.com/CrispStrobe/ack",
+      "revision": "7dffb7982ff64109c60263814eb150064f5acef4",
+      "sourceFileCount": 9144,
+      "sourceTreeSha256": "a2fc3e15bcddfa486f4150cc08a080feb8499b2194e48683e6e0bdc070179725"
+    },
+    "verifiedSourceInventory": {
+      "files": 9144,
+      "sha256": "a2fc3e15bcddfa486f4150cc08a080feb8499b2194e48683e6e0bdc070179725"
+    },
+    "packageEntries": 146,
+    "decodedPayloads": 550,
+    "decodedArchives": 218
+  },
+  "sourceComparison": {
+    "excludedFromImplementationComparison": [
+      "doc/**",
+      "PLAN.md",
+      "README.md"
+    ],
+    "fullGitTreesIdentical": true,
+    "implementationEntries": 7991,
+    "implementationInventorySha256": "09985ebc873268e58b6256360698ba1a900359b207833ff6ecf0bd4a75b76f56",
+    "implementationDifferences": [],
+    "documentationChanges": []
+  },
+  "packageFiles": {
+    "leftCount": 145,
+    "rightCount": 145,
+    "identicalCount": 145,
+    "onlyInLeft": [],
+    "onlyInRight": [],
+    "differentBytes": []
+  },
+  "decodedFilesystem": {
+    "leftCount": 550,
+    "rightCount": 550,
+    "identicalCount": 550,
+    "onlyInLeft": [],
+    "onlyInRight": [],
+    "differentBytes": [],
+    "archiveCount": 218,
+    "identicalArchiveCount": 218
+  },
+  "manifestComparison": {
+    "bytesIdentical": true,
+    "functionalDifferences": [],
+    "payloadInventoryDifferences": [],
+    "sourceProvenance": {
+      "left": {
+        "changedPaths": [],
+        "dirty": false,
+        "repository": "https://github.com/CrispStrobe/ack",
+        "revision": "7dffb7982ff64109c60263814eb150064f5acef4",
+        "sourceFileCount": 9144,
+        "sourceTreeSha256": "a2fc3e15bcddfa486f4150cc08a080feb8499b2194e48683e6e0bdc070179725"
+      },
+      "right": {
+        "changedPaths": [],
+        "dirty": false,
+        "repository": "https://github.com/CrispStrobe/ack",
+        "revision": "7dffb7982ff64109c60263814eb150064f5acef4",
+        "sourceFileCount": 9144,
+        "sourceTreeSha256": "a2fc3e15bcddfa486f4150cc08a080feb8499b2194e48683e6e0bdc070179725"
+      }
+    },
+    "nativeProvenance": {
+      "left": {
+        "ackSha256": "0575d4211cd04d430fbcd8bb757109ff09f8b06e909f3275d4dc5a8ea16b4d2e",
+        "emuSha256": "8ff95e2649421206eb245f1df79b42ea9887ca18347658eb1e4437be79cb7a97",
+        "toolchainFileCount": 646,
+        "toolchainSha256": "0ef247a9d5c2c22dcd297441be209c33f3dfc5cfe157ffd22ca74365a9146d43"
+      },
+      "right": {
+        "ackSha256": "0575d4211cd04d430fbcd8bb757109ff09f8b06e909f3275d4dc5a8ea16b4d2e",
+        "emuSha256": "8ff95e2649421206eb245f1df79b42ea9887ca18347658eb1e4437be79cb7a97",
+        "toolchainFileCount": 646,
+        "toolchainSha256": "0ef247a9d5c2c22dcd297441be209c33f3dfc5cfe157ffd22ca74365a9146d43"
+      }
+    },
+    "nativeArchiveHashDifferences": [],
+    "exceptionExplanation": "Only manifest.json is excluded from package byte equality. Source revisions and complete source inventories may differ for the recorded documentation changes. Native staging fingerprints and pre-normalization archive hashes are recorded separately; this comparison does not claim their byte identity. Functional package metadata and delivered normalized archive bytes must agree."
+  }
+}

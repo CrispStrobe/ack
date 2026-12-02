@@ -155,6 +155,24 @@ review at 17:55:05 UTC to invoke its existing native-job trigger. Its source
 remained `4824d11e`, and its final state is ready. This is a second request,
 not an observed macOS/Windows pass.
 
+GitHub's [active Actions/Webhooks incident](https://www.githubstatus.com/incidents/121bhnw0ptrb)
+reports delayed or missing workflow starts and degraded pull-request processing.
+The [source and observation record](audit/2026-12-02/runtime-archive-order/candidate-4824d11e/github-incident.json)
+keeps that service status separate from this repository's actual job states.
+The current compiler remains unchanged while its running gates finish; an
+absent current-source host result is not replaced by a predecessor pass.
+
+The new [package comparator](audit/2026-12-02/runtime-archive-order/compare-packages.py)
+will compare the independently audited candidate and eventual integration
+packages. It reconstructs both Git source inventories, requires identical
+implementation leaves, checks all manifest file hashes and compares every
+delivered file and decoded runtime payload byte for byte. It does not normalize
+archives. Its [saved controls](audit/2026-12-02/runtime-archive-order/candidate-4824d11e/comparator-controls/REPLAY.md)
+reject both a mislabeled source and a runtime archive whose first two members
+have been swapped even after its manifest hashes are updated. The successful
+self-comparison is only a check of the verifier; no new two-build or cross-host
+repeatability result is claimed before actual independent packages are compared.
+
 ## Audited predecessor and local replay
 
 The [independent artifact audit](audit/2026-12-02/runtime-archive-order/README.md)
