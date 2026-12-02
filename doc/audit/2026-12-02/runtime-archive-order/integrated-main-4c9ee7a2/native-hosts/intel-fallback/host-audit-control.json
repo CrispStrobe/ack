@@ -1,0 +1,9 @@
+{
+  "scope": "Verifier-only control on actual terminal metadata; no compiler, CI or target execution",
+  "strict_mode_exit_code": 1,
+  "strict_mode_rejection": "whole-job qualification did not succeed",
+  "explicit_evidence_mode_audit_passed": true,
+  "explicit_evidence_mode_qualification_passed": false,
+  "explicit_evidence_mode_passed": false,
+  "passed": true
+}
