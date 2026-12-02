@@ -1,0 +1,17 @@
+{
+  "job_id": 143815472278,
+  "attempts": 1,
+  "tool": "github.fetch_workflow_job_logs",
+  "result": {
+    "content": [
+      {
+        "type": "text",
+        "text": "tool call error: tool call failed for `codex_apps/github.fetch_workflow_job_logs`\n\nCaused by:\n    Transport closed"
+      }
+    ],
+    "isError": true
+  },
+  "last_command_established": false,
+  "cancellation_cause_established": false
+}
+

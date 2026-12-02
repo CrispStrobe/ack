@@ -1,0 +1,41 @@
+{
+  "schemaVersion": 1,
+  "recordedAtUtc": "2026-12-02T22:30:03Z",
+  "source": "Public GitHub job annotations observed in the cloud browser",
+  "url": "https://github.com/CrispStrobe/ack/actions/runs/46979284131/job/143815472278",
+  "workflowRun": 46979284131,
+  "job": 143815472278,
+  "workflowHead": "6df1088d7a900462bd31a48e5c67f5a37b7d962b",
+  "compiledSource": "4c9ee7a2d19df66f12568a034bdc3f3c14e91806",
+  "observedConclusion": "cancelled",
+  "displayedDuration": "31m 8s",
+  "annotations": [
+    {
+      "level": "error",
+      "step": null,
+      "message": "The job has exceeded the maximum execution time of 30m0s"
+    },
+    {
+      "level": "error",
+      "step": "make",
+      "message": "The operation was canceled."
+    },
+    {
+      "level": "warning",
+      "step": "Preserve EM library reproducibility controls",
+      "message": "No files were found with the provided path: .obj/em-library-reproducibility/. No artifacts will be uploaded."
+    },
+    {
+      "level": "warning",
+      "step": "Preserve optimizer binary-output regression",
+      "message": "No files were found with the provided path: .obj/em-opt-binary/. No artifacts will be uploaded."
+    }
+  ],
+  "logAccess": {
+    "connector": "Transport closed",
+    "publicPage": "Sign in to view logs",
+    "makeExpansion": "No log content became visible",
+    "lastExecutedMakeCommand": null
+  },
+  "scope": "This establishes the workflow execution-time limit as the cancellation cause. It does not establish the last command inside the combined make block, completion of that build, or a passing native macOS qualification. Successful always-upload step conclusions do not imply the absent regression artifacts exist. No sign-in or workflow action was performed in the browser."
+}

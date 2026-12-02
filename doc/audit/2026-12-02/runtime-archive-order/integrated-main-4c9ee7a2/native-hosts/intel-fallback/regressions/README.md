@@ -1,4 +1,4 @@
-# Intel macOS retained regression audit — prepared
+# Intel macOS retained regression audit — prepared, not executed
 
 This directory prepares the independent retained-byte audit for the isolated
 Intel macOS workflow at head
@@ -7,10 +7,25 @@ The compiler checkout remains exact original main
 `4c9ee7a2d19df66f12568a034bdc3f3c14e91806`, tree
 `e27db8a8af3c55047fb039f924e5cc19737e8903`.
 
-At this preparation checkpoint, the actual optimizer and EM-metadata
-artifacts have not yet been downloaded or audited here. The counts below are
-expectations derived from the pinned original scripts, not completed Intel
-results.
+The run and job `143815472278` ended with conclusion `cancelled`; the original
+`make` step is also recorded as `cancelled`. The complete final artifact
+inventory contains only the MIPS control artifact and the source/host
+receipt. Neither the optimizer artifact nor the EM-metadata artifact exists
+in that inventory, so this prepared verifier was **not executed against
+Intel regression artifacts** and no regression pass is claimed here.
+
+The two regression upload steps report `success`, which does not establish
+that their requested files existed or that an artifact was created. The
+cancellation cause and last command reached inside `make` remain unknown in
+the metadata inspected for this record. These observations do not establish
+whether any particular regression command ran or passed.
+
+[Availability receipt](artifact-availability.json) records the missing
+artifact names and binds this conclusion to byte hashes of the retained
+[final artifact inventory](../final-artifacts.json),
+[run metadata](../final-run.json) and [job metadata](../final-jobs.json).
+The counts below remain expectations derived from the pinned original
+scripts, not completed Intel results.
 
 | Original regression | Expected retained evidence |
 | --- | --- |
@@ -19,7 +34,7 @@ results.
 | Archive padding | 16 complete archive-byte comparisons plus extraction/print compatibility observations; 18 successful controls |
 | Staged Algol C metadata | 42 extracted C members across EM24/EM44; 86 retained listing/extraction/decoding commands |
 
-The verifier reads pinned Git inputs and the actual artifact ZIPs; it never
+The prepared verifier is written to read pinned Git inputs and actual artifact ZIPs; it never
 runs the compiler, a target program or any of the original test scripts. It
 uses the existing full-artifact verifier's digest and source-inventory
 primitives. It independently checks original fixture definitions, complete
@@ -27,11 +42,15 @@ cell/control membership, logical source expectations, compact output and
 round-trip bytes, exact corruption controls, fixture-derived archive geometry
 and all declared retained stream/artifact references.
 
-The source/host receipt and complete CI outcome are audited separately by the
-parent Intel fallback record. Passing these four retained groups alone would
+The source/host receipt, MIPS artifact and complete CI outcome are addressed
+separately by the [parent Intel fallback record](../README.md). Passing these four retained groups alone would
 not prove that every other original Mac check succeeded.
 
-## Replay after the artifacts exist
+## Prepared verifier interface
+
+This invocation documents the retained verifier's interface. Its identities
+are pinned to this exact run and workflow head; this cancelled run has no
+qualifying regression ZIPs, so no invocation or passing audit was produced.
 
 Use the independently fetched complete artifact-list response, not a
 handwritten identity derived from the downloaded bytes:
@@ -50,7 +69,7 @@ The expected artifact names retain the actual workflow head:
 and
 `ack-em-library-reproducibility-macos-6df1088d7a900462bd31a48e5c67f5a37b7d962b`.
 The verifier requires their API identities to belong to the exact run,
-workflow head and isolated branch. It retains every original file payload
+workflow head and isolated branch. On a successful audit it would retain every original file payload
 from both verified artifacts in a compact tar.xz with a complete byte/hash
 inventory, alongside the unmodified original qualification JSONs.
 

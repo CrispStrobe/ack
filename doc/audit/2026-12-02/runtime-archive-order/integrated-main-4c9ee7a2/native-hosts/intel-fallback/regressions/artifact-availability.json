@@ -1,0 +1,94 @@
+{
+  "schemaVersion": 1,
+  "status": "not-executed",
+  "reason": "Both required regression artifacts are absent from the complete final API artifact inventory.",
+  "workflowHead": "6df1088d7a900462bd31a48e5c67f5a37b7d962b",
+  "workflowRun": 46979284131,
+  "workflowJob": 143815472278,
+  "runAttempt": 1,
+  "runStatus": "completed",
+  "runConclusion": "cancelled",
+  "jobStatus": "completed",
+  "jobConclusion": "cancelled",
+  "workflowRunUrl": "https://github.com/CrispStrobe/ack/actions/runs/46979284131",
+  "pinnedCompiledSource": "4c9ee7a2d19df66f12568a034bdc3f3c14e91806",
+  "pinnedCompiledSourceTree": "e27db8a8af3c55047fb039f924e5cc19737e8903",
+  "finalArtifactCount": 2,
+  "presentArtifacts": [
+    {
+      "id": 15660304004,
+      "name": "ack-intel-macos-source-host-4c9ee7a2-46979284131-1",
+      "size_in_bytes": 1070,
+      "digest": "sha256:52d72c56f575e73d01ec51a8548e776ac5c4252d0ac21731d827cd10b8db6adf"
+    },
+    {
+      "id": 15658571029,
+      "name": "ack-mips-tables-macos-6df1088d7a900462bd31a48e5c67f5a37b7d962b",
+      "size_in_bytes": 49443,
+      "digest": "sha256:97eb3fe2f990d522ce200a6db83ce7abedf9621f11857a1a470d0ca0d1b2eaa0"
+    }
+  ],
+  "missingArtifacts": [
+    "ack-em-opt-binary-macos-6df1088d7a900462bd31a48e5c67f5a37b7d962b",
+    "ack-em-library-reproducibility-macos-6df1088d7a900462bd31a48e5c67f5a37b7d962b"
+  ],
+  "selectedSteps": [
+    {
+      "name": "make",
+      "status": "completed",
+      "conclusion": "cancelled",
+      "number": 8,
+      "started_at": "2026-12-02T21:53:33Z",
+      "completed_at": "2026-12-02T22:22:53Z"
+    },
+    {
+      "name": "Preserve optimizer binary-output regression",
+      "status": "completed",
+      "conclusion": "success",
+      "number": 9,
+      "started_at": "2026-12-02T22:22:53Z",
+      "completed_at": "2026-12-02T22:23:06Z"
+    },
+    {
+      "name": "Preserve EM library reproducibility controls",
+      "status": "completed",
+      "conclusion": "success",
+      "number": 10,
+      "started_at": "2026-12-02T22:23:06Z",
+      "completed_at": "2026-12-02T22:23:15Z"
+    }
+  ],
+  "rawMetadata": [
+    {
+      "path": "../final-artifacts.json",
+      "bytes": 1854,
+      "sha256": "2564204ddd762939ac181d17c10bbe8b29b0816c3b6d79f5f3cf6520087949ee"
+    },
+    {
+      "path": "../final-run.json",
+      "bytes": 13276,
+      "sha256": "f1c8187f086cdf29db7569e3517fc510dd2dbfc8b285e6dac2a79df9107a309d"
+    },
+    {
+      "path": "../final-jobs.json",
+      "bytes": 4654,
+      "sha256": "e57d6d85a2a573fdc34b6769dd2ece221fc541f4178fc852453a0d9859c6ed59"
+    }
+  ],
+  "preparedVerifier": {
+    "path": "verify-regressions.py",
+    "bytes": 45558,
+    "sha256": "fe1995591d24e193fe3e3c48c053b3b797476fe5dc9aaa01eba90f324a6d6453"
+  },
+  "regressionVerifierExecuted": false,
+  "compilerOrTestReruns": false,
+  "cancellationCause": null,
+  "lastMakeCommand": null,
+  "limits": [
+    "Successful upload-step conclusions do not establish that regression files existed or an artifact was created.",
+    "The inspected metadata does not identify the cancellation cause or the last command reached inside make.",
+    "Absent retained artifacts do not establish whether any particular regression command executed or passed.",
+    "No passing optimizer, C metadata, archive padding or Algol metadata audit is claimed for this run.",
+    "The source/host and MIPS artifacts are separate evidence audited by the parent Intel fallback record."
+  ]
+}
