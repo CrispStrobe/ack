@@ -67,6 +67,21 @@ def tool_hashes(entries):
                             for path, digest in entries.items()), "recorded tool hashes")
 
 
+def staged_tool_roles(entries, names):
+    tool_hashes(entries)
+    roles = {}
+    parents = set()
+    for path, digest in entries.items():
+        parsed = PurePosixPath(path)
+        require(parsed.is_absolute() and parsed.name in names and parsed.name not in roles,
+                "unexpected or duplicate staged tool role")
+        require(parsed.parent.parts[-2:] == ("lib", "ack"), "resolved staged tool directory")
+        parents.add(parsed.parent.as_posix())
+        roles[parsed.name] = {"path": path, "sha256": digest}
+    require(set(roles) == set(names) and len(parents) == 1, "complete staged tool roles")
+    return roles
+
+
 def relative(path):
     require(isinstance(path, str) and path and "\\" not in path and "\0" not in path,
             "invalid relative path")
@@ -218,7 +233,7 @@ def optimizer(audit, artifact):
     report = artifact.json("qualification.json")
     require(report["schemaVersion"] == 1 and report["status"] == "passed", "optimizer status")
     audit.source(report["sourceCheckout"], COMMON_EXCLUSIONS)
-    tool_hashes(report["tools"])
+    roles = staged_tool_roles(report["tools"], {"em_encode", "em_decode", "em_opt", "em_opt2"})
     constants = audit.constants("scripts/test-em-opt-binary.py", {"SOURCE", "PAYLOAD"})
     fixture, payload = constants["SOURCE"].encode(), constants["PAYLOAD"]
     require(artifact.get("input.e") == fixture and report["fixtureSha256"] == record(fixture)["sha256"],
@@ -249,7 +264,8 @@ def optimizer(audit, artifact):
         require(cell["status"] == "passed" and cell["inputMode"] == mode
                 and cell["byteIdentityExceptExportMessage"] is True
                 and cell["decoderEncoderRoundtrip"] is True, "optimizer cell contract")
-        require(cell["optimizer"] in report["tools"], "optimizer tool receipt")
+        require(cell["optimizer"] == roles[("em_opt", "em_opt2")[optimizer_index]]["path"],
+                "optimizer distinct default selection/order")
         if input_mode == 0:
             selected.append(cell["optimizer"])
         else:
@@ -287,22 +303,47 @@ def optimizer(audit, artifact):
     commands = report["commands"]
     require(27 <= len(commands) <= 29 and all(row["exitCode"] == 0 for row in commands[:25]),
             "optimizer positive command coverage")
+    require(commands[0]["command"] == [roles["em_encode"]["path"], "input.e", "input.k"],
+            "optimizer initial encoder role")
+    for index, cell in enumerate(report["cells"]):
+        cell_commands = commands[1 + 6 * index:7 + 6 * index]
+        for route_index, route in enumerate(("ordinary", "library")):
+            command = cell_commands[route_index]
+            expected_prefix = [cell["optimizer"], *(["-L"] if route == "library" else [])]
+            if cell["inputMode"] == "filename":
+                require(command["command"][:-1] == expected_prefix
+                        and command["command"][-1].endswith("/input.k")
+                        and command["stdinBytes"] is None, "optimizer filename command binding")
+            else:
+                require(command["command"] == expected_prefix and command["stdinBytes"] == len(encoded),
+                        "optimizer stdin command binding")
+            decode, encode = cell_commands[2 + 2 * route_index:4 + 2 * route_index]
+            compact_path = cell[route]["path"]
+            readable_path, roundtrip_path = compact_path[:-2] + ".e", compact_path[:-2] + ".roundtrip.k"
+            require(len(decode["command"]) == 3 and decode["command"][0] == roles["em_decode"]["path"]
+                    and decode["command"][1].endswith("/" + compact_path)
+                    and decode["command"][2].endswith("/" + readable_path), "optimizer decoder role/binding")
+            require(encode["command"] == [roles["em_encode"]["path"], decode["command"][2],
+                                           decode["command"][2].removesuffix(".e") + ".roundtrip.k"]
+                    and encode["command"][2].endswith("/" + roundtrip_path), "optimizer reencoder role/binding")
     observed = [{"bytes": row["stdoutBytes"], "sha256": row["stdoutSha256"]}
                 for row in commands[:25] if row["command"][0] in selected]
     require(observed == positive_stdout, "optimizer recorded stdout/output binding")
     cursor = 25
     for row in controls:
-        require(commands[cursor]["exitCode"] == row["decoderExitCode"], "negative decoder status")
+        require(commands[cursor]["exitCode"] == row["decoderExitCode"]
+                and commands[cursor]["command"][0] == roles["em_decode"]["path"], "negative decoder role/status")
         cursor += 1
         if row["decoderExitCode"] == 0:
             require(row["reencoderExitCode"] is not None
-                    and commands[cursor]["exitCode"] == row["reencoderExitCode"], "negative reencoder status")
+                    and commands[cursor]["exitCode"] == row["reencoderExitCode"]
+                    and commands[cursor]["command"][0] == roles["em_encode"]["path"], "negative reencoder role/status")
             cursor += 1
         else:
             require(row["reencoderExitCode"] is None, "unexpected negative reencoder")
     require(cursor == len(commands), "optimizer negative command membership")
     return {"cells": 4, "ordinaryLibraryComparisons": 4, "retainedRoundtripComparisons": 8,
-            "requiredRejections": 2, "commands": len(commands), "tools": report["tools"],
+            "requiredRejections": 2, "commands": len(commands), "tools": report["tools"], "toolRoles": roles,
             "limits": ["Native optimizer/codec binaries are not retained in this artifact.",
                        "Some command stdout/stderr are recorded only as hashes/text; the retained compact outputs are rehashed."]}
 
@@ -314,7 +355,8 @@ def c_source(audit, artifact):
             and "fatalError" not in report and set(report["compilers"]) == {"candidate"}, "C metadata status/scope")
     exclusions = COMMON_EXCLUSIONS + [".obj/em-library-reproducibility/source"]
     audit.source(report["sourceCheckout"], exclusions)
-    tool_hashes(report["tools"])
+    roles = staged_tool_roles(report["tools"], {"em_cemcom.ansi", "em_encode", "em_decode"})
+    require(report["compilers"]["candidate"] == roles["em_cemcom.ansi"]["path"], "default C compiler role")
     audit.inventory(artifact.get(prefix + "source-inventory.json"), report["sourceCheckout"], exclusions)
     constants = audit.constants("scripts/test-c-source-metadata.py", {"FUNCTION", "FIXTURES", "MODELS", "MODES"})
     fixtures, models, modes = constants["FIXTURES"], constants["MODELS"], constants["MODES"]
@@ -421,14 +463,16 @@ def c_source(audit, artifact):
         if kind == "compile":
             require(argv == [report["compilers"]["candidate"], *item["arguments"]], "C retained compile command")
         elif kind == "decode":
-            require(len(argv) == 2 and argv[1].endswith("/" + item["output"]["path"])
+            require(len(argv) == 2 and argv[0] == roles["em_decode"]["path"]
+                    and argv[1].endswith("/" + item["output"]["path"])
                     and stdout == artifact.ref(prefix, item["decoded"]), "C decoder command/output binding")
         else:
-            require(len(argv) == 3 and argv[1].endswith("/" + item + "message.e")
+            require(len(argv) == 3 and argv[0] == roles["em_encode"]["path"]
+                    and argv[1].endswith("/" + item + "message.e")
                     and argv[2].endswith("/" + item + "message.k"), "C suffix encoder command")
     return {"candidateCells": 90, "pairedCompactComparisons": 24, "pairedDebugComparisons": 12,
             "recordedToolStabilityObservation": 1, "comparisons": 37, "commands": 186,
-            "tools": report["tools"],
+            "tools": report["tools"], "toolRoles": roles,
             "limits": ["No baseline compiler is selected by this Mac job; no retained baseline-failure claim.",
                        "The final recorded tool-stability check is a CI observation; tool binaries are absent.",
                        "Debug N_SO remains physical; no debug-build or whole-package reproducibility claim."]}
@@ -676,9 +720,12 @@ def main():
         result["algolMetadata"] = algol(audit, em)
         require(result["archivePadding"]["aalSha256"] == result["algolMetadata"]["tools"]["aal"]["sha256"],
                 "cross-receipt aal digest")
-        decoder_hash = result["algolMetadata"]["tools"]["em_decode"]["sha256"]
-        require(decoder_hash in result["optimizer"]["tools"].values()
-                and decoder_hash in result["cSourceMetadata"]["tools"].values(), "cross-receipt decoder digest")
+        decoder = result["algolMetadata"]["tools"]["em_decode"]
+        expected_decoder = {key: decoder[key] for key in ("path", "sha256")}
+        require(result["optimizer"]["toolRoles"]["em_decode"] == expected_decoder
+                == result["cSourceMetadata"]["toolRoles"]["em_decode"], "cross-receipt decoder role/path/digest")
+        require(result["optimizer"]["toolRoles"]["em_encode"]
+                == result["cSourceMetadata"]["toolRoles"]["em_encode"], "cross-receipt encoder role/path/digest")
         retained = {}
         for label, artifact in (("optimizer", opt), ("em", em)):
             for name, data in artifact.files.items():
