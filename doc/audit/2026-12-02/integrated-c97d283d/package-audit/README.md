@@ -43,6 +43,25 @@ output and exit checks. Full original command-path binding and corruption
 replay remain in the sibling `occam-audit` verification. EM library member,
 archive and recipe evidence remains in the sibling `regeneration-audit`.
 
+## Audit-logic regression controls
+
+The preparation checkpoint `d8941f86474fbb8c7ee957fa9447ad774bfc5d63`
+contained two weaknesses inherited from the earlier audit: omitting
+`nativeCells` could skip the isolated MIPS receipt's deep check, and receipt
+fields could override a non-PC execution's actual stdout/exit interpretation.
+The repaired verifier requires every matrix provenance field, enforces all
+four deep matrix checks, and binds CPU kind, normalization, boot-loop handling
+and guest-output selection to the independently reviewed target contract.
+
+Run `python3 check-corruption-controls.py` to repeat the minimized controls.
+The script extracts the actual before/after clauses using Python's AST and
+uses an unchanged Linux row and complete MIPS receipt from the identified
+`8ae423cd` archive. All three positive controls remain accepted; eight
+corruptions formerly accepted or skipped now fail. The original preparation
+code, exact retained inputs, their hashes and detailed outcomes are preserved
+beside the script. These controls demonstrate audit logic; they are not a
+new compiler run or a complete re-audit of the predecessor artifact.
+
 ## Preserve and replay checked bytes
 
 After the full artifact audit passes:

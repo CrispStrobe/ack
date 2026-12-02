@@ -1,0 +1,60 @@
+{
+  "status": "passed",
+  "scope": "Durable-input codec controls using real historical retained input bytes; no compiler regeneration or execution",
+  "source": "8ae423cd8371c491ec2c30a438981b75627638c7",
+  "verifierSha256": "43265bba50b5191ba4dbf29de854e3a4be94c128c7998b7916489f1f92cea02d",
+  "receipts": {
+    "bytes": 1157384,
+    "sha256": "ec252df82d6374e55e2828c20c1ea7d1c648fae954b2a8df9d98a94733237093"
+  },
+  "referenceReport": {
+    "bytes": 121064,
+    "sha256": "dd6b700d77f5d60829da9ef9340f3546d65f108284a1abf1c3c7f818a862d625"
+  },
+  "controls": [
+    {
+      "control": "deterministic-real-input-preservation",
+      "passed": true,
+      "bundle": {
+        "bytes": 52264,
+        "sha256": "bd6d6eb672a02596cd6b32d5db343e13c467a81cec70934785fcc36d6513d984"
+      },
+      "selectedEntries": 3,
+      "uniqueBlobs": 2
+    },
+    {
+      "control": "exact-readback-and-deduplication",
+      "passed": true
+    },
+    {
+      "control": "wrong-external-hash",
+      "passed": true,
+      "rejection": "selected-input bundle hash differs"
+    },
+    {
+      "control": "wrong-source",
+      "passed": true,
+      "rejection": "selected-input source/schema differs"
+    },
+    {
+      "control": "rehashed-wrong-blob-bytes",
+      "passed": true,
+      "rejection": "selected-input bytes differ"
+    },
+    {
+      "control": "rehashed-missing-blob",
+      "passed": true,
+      "rejection": "selected-input blob membership differs"
+    },
+    {
+      "control": "rehashed-duplicate-member",
+      "passed": true,
+      "rejection": "unsafe/duplicate selected-input bundle member"
+    },
+    {
+      "control": "rehashed-escaping-member",
+      "passed": true,
+      "rejection": "unsafe/duplicate selected-input bundle member"
+    }
+  ]
+}

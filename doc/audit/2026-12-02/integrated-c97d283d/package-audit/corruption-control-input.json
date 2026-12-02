@@ -1,0 +1,96 @@
+{
+  "source": "8ae423cd8371c491ec2c30a438981b75627638c7",
+  "originalArtifactId": 15555147087,
+  "originalArtifactSha256": "5546af18c872dd7c974ee18d081df7b4176f0a76197c9b7c512b05baf56543c9",
+  "matrixReceipt": {
+    "path": "wasm/targets/chromium/qualification.json",
+    "sha256": "9acc9fbf75588fb1157b513dab4eef4d0baf14b4e9071b36a56f16dd45e87c90"
+  },
+  "cell": {
+    "target": "linux386",
+    "language": "c",
+    "profile": "console",
+    "id": "hello",
+    "optimize": 0,
+    "filename": "program.exe",
+    "maxArtifactBytes": 16777216,
+    "compile": {
+      "command": [
+        "/home/runner/work/ack/ack/.obj/wasm/native/staging/bin/ack",
+        "-mlinux386",
+        "-O0",
+        "-o",
+        "program.exe",
+        "main.c"
+      ],
+      "timeoutSeconds": 30,
+      "exitCode": 0,
+      "timedOut": false,
+      "stdout": "",
+      "stderr": "",
+      "durationMs": 11.892,
+      "status": "passed"
+    },
+    "artifact": {
+      "path": "native/linux386/hello-O0/program.exe",
+      "bytes": 3944,
+      "sha256": "67ac0e29f77efcd8836648374ca99ee7f92a7441e6bb7e2c82094fa07e216067"
+    },
+    "execution": {
+      "command": [
+        "/usr/bin/qemu-i386",
+        "/home/runner/work/ack/ack/.obj/wasm/targets/chromium/native/linux386/hello-O0/program.exe"
+      ],
+      "timeoutSeconds": 30,
+      "exitCode": 0,
+      "timedOut": false,
+      "stdout": "ACK wasm C/CPM\n",
+      "stderr": "",
+      "durationMs": 6.981,
+      "expectedOutput": "ACK wasm C/CPM\n",
+      "expectedExitCode": 0,
+      "runner": "qemu-i386",
+      "guestExitStatusAvailable": true,
+      "normalizedOutput": "ACK wasm C/CPM\n",
+      "status": "passed"
+    }
+  },
+  "runner": {
+    "status": "available",
+    "kind": "qemu-i386",
+    "command": [
+      "/usr/bin/qemu-i386"
+    ],
+    "sha256": "4ed32accb4b9ffe058685938bcfd6b51730c46a6a2b265d96de22fe6e3308680",
+    "version": {
+      "command": [
+        "/usr/bin/qemu-i386",
+        "--version"
+      ],
+      "timeoutSeconds": 10,
+      "exitCode": 0,
+      "timedOut": false,
+      "stdout": "qemu-i386 version 8.2.2 (Debian 1:8.2.2+ds-0ubuntu1.18)\nCopyright (c) 2003-2023 Fabrice Bellard and the QEMU Project developers\n",
+      "stderr": "",
+      "durationMs": 2.022
+    },
+    "normalizeCRLF": false
+  },
+  "fixture": {
+    "id": "hello",
+    "language": "c",
+    "entrypoints": [
+      "main.c"
+    ],
+    "expectedOutput": "ACK wasm C/CPM\n",
+    "profile": "console",
+    "files": {
+      "main.c": "bb11109424fef6bd970b3e0561be71ecdf1e2eae32b22b20c3b908ec0dc13efa"
+    }
+  },
+  "mipsReceipt": {
+    "path": "wasm-mips-only/.obj/wasm/targets-node/qualification.json",
+    "sha256": "5ddacd61795efb9e967e204500362f071ed3d4fcd5c85e9683684482246418c0",
+    "bytes": 306960
+  }
+}

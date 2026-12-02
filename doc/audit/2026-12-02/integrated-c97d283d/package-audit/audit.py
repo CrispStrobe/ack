@@ -42,6 +42,21 @@ MATRIX_REPORTS={
 AVAILABLE_TARGETS={'cpm','pc86','z80bench','linux386','linux68k','linuxmips','linuxppc',
  'em22','em24','em44','emvm','mcs51','stc12','stc15','stc15w','stc89'}
 EDITOR_TARGETS=('cpm','em44','linux386','linuxppc','msdos86','rpi','stc89','stc15w')
+RUNNER_KINDS={'cpm':'8080-cpm','pc86':'pc86-bios','z80bench':'8080-z80bench',
+ 'linux386':'qemu-i386','linux68k':'qemu-m68k','linuxmips':'qemu-mipsel','linuxppc':'qemu-ppc',
+ 'em22':'ack-em-interpreter','em24':'ack-em-interpreter','em44':'ack-em-interpreter','emvm':'ack-emvm-host',
+ 'mcs51':'emu8051-stc','stc12':'emu8051-stc','stc15':'emu8051-stc','stc15w':'emu8051-stc','stc89':'emu8051-stc'}
+
+def verify_runners(runners,targets):
+ require(set(runners)==set(targets),'matrix runner membership differs')
+ for target,runner in runners.items():
+  require(runner['status']==('available' if target in AVAILABLE_TARGETS else 'unavailable'),'matrix runner availability differs')
+  if target not in AVAILABLE_TARGETS:continue
+  require(runner['kind']==RUNNER_KINDS[target],'matrix CPU/interpreter kind differs')
+  flags={'normalizeCRLF':target=='cpm','normalizeLFCR':target=='pc86','pc86BootLoop':target=='pc86',
+         'guestExitStatusUnavailable':target in ('pc86','z80bench'),
+         'exitStatusByte':target in ('mcs51','stc12','stc15','stc15w','stc89')}
+  require(all(runner.get(key,False) is expected for key,expected in flags.items()),'matrix runner behavior flags differ')
 
 def execution_expected(cell,oracles):
  if cell['target'] not in AVAILABLE_TARGETS:return False
@@ -333,6 +348,12 @@ try:
   report['qualificationReceipts']=[];report['matrixArtifactAudit']=[];report['nativeInventoryChecks']=[];exhaustiveArtifacts=[]
   for name in [n for n in names if n.endswith('/qualification.json')]:
    d=json.loads(z.read(name)); row={'path':name,'sha256':digest(z.read(name)),'status':d.get('status')}
+   if name in MATRIX_REPORTS:
+    required={'status','nativeCells','engines','requestedHosts','compilerSource','package','buildManifest',
+              'nativeToolchain','nativeIdentity','runners','requestedTargets','allAdvertisedTargets','expectedCells',
+              'fixtures','hostedCaseInput','harness','retainedArtifacts'}
+    require(required<=set(d) and d['status']=='passed','required matrix fields/status missing')
+    require(all(isinstance(d[key],dict) for key in ('compilerSource','package','buildManifest','nativeToolchain','nativeIdentity')),'required matrix provenance malformed')
    require(d.get('status') in (None,'passed'),'non-passing qualification '+name)
    if 'passed' in d:require(d['passed'] is True,'false qualification result '+name);row['passed']=True
    if 'revision' in d:require(d['revision']==REV,'revision mismatch '+name);row['sourceVerified']=True
@@ -365,12 +386,16 @@ try:
    if 'downloads' in d:row['downloads']=len(d['downloads'])
    if 'executions' in d:row['executions']=len(d['executions'])
    report['qualificationReceipts'].append(row)
-   if ('/targets/' in name or '/targets-node/' in name) and 'nativeCells' in d:
+   if name in MATRIX_REPORTS:
     root=name.removesuffix('qualification.json'); retained=[];native={}
+    require(d['package']=={'files':current_inventory,'sha256':current['packageInventorySha256']},'required matrix package inventory differs')
+    require(d['nativeIdentity']==current_manifest['native'],'required matrix native identity differs')
+    require(set(d['harness'])=={'scripts/test-wasm-targets.py','tests/wasm/target-contract.mjs','tests/wasm/target-node.mjs'},'matrix harness membership differs')
     require(set(d['engines'])==MATRIX_REPORTS[name] and set(d['requestedHosts'])==MATRIX_REPORTS[name],'matrix host membership differs')
     verify_fixture_records(d['fixtures'],matrix_oracles)
     expected_keys=set()
     require(d['requestedTargets']==current_manifest['capabilities']['targets'] and d['allAdvertisedTargets'] is True,'matrix does not cover its complete advertised package')
+    verify_runners(d['runners'],d['requestedTargets'])
     for target in d['requestedTargets']:
      detail=catalog[target]
      for language in detail['languages']:
@@ -410,10 +435,11 @@ try:
       require((e['status']=='passed')==execution_expected(cell,matrix_oracles),'matrix execution membership differs from reviewed runners and fixture contracts')
       if e['status']=='passed':
        runner=d['runners'][cell['target']]
-       actual=e.get('guestStdout',e['stdout'])
-       if runner.get('normalizeCRLF'): actual=actual.replace('\r\n','\n')
-       if runner.get('normalizeLFCR'): actual=actual.replace('\n\r','\n')
-       if runner.get('pc86BootLoop'):
+       require(('guestStdout' in e)==(cell['target']=='pc86'),'unexpected guest stdout override')
+       actual=e['guestStdout'] if cell['target']=='pc86' else e['stdout']
+       if cell['target']=='cpm': actual=actual.replace('\r\n','\n')
+       if cell['target']=='pc86': actual=actual.replace('\n\r','\n')
+       if cell['target']=='pc86':
         boot=e['bootObservation'];normal=boot['reachedBootTerminalLoop'] and boot['bodyHex'] is not None and boot['inputFlagsBefore']==boot['inputFlagsAfter']
         require(e['expectedExitCode'] is None and bytes.fromhex(boot['bodyHex']).decode('utf-8','replace')==e['guestStdout'],'PC boot evidence mismatch')
        else: normal=e['exitCode']==e['expectedExitCode']==0
@@ -429,6 +455,7 @@ try:
      require((passes,notrun)==(expected_execution_count,len(expected_keys)-expected_execution_count),'execution coverage differs from pinned expected boundary')
     require(d['retainedArtifacts']=={'fileCount':len(retained),'sha256':inv_hash(sorted(retained,key=lambda r:r['path']))},'retained artifact inventory mismatch')
     report['matrixArtifactAudit'].append({'path':name,'groups':group_results,'retainedInventoryVerified':True})
+  require({r['path'] for r in report['matrixArtifactAudit']}==set(MATRIX_REPORTS) and len(report['matrixArtifactAudit'])==len(MATRIX_REPORTS),'required matrix receipt was not deeply audited')
   audit_additional_retained_evidence(z,report,manifest)
   (OUT/('ack-wasm-'+REV[:8]+'.zip')).write_bytes(z.read('wasm/ack-wasm-cpm.zip'))
   (OUT/('ack-wasm-mips-'+REV[:8]+'.zip')).write_bytes(z.read('wasm-mips-only/.obj/wasm/ack-wasm.zip'))

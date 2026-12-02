@@ -9,6 +9,7 @@ tested rebuild helper or packager, execute compiler code, or mutate ACK source.
 
 import argparse
 import base64
+from contextlib import contextmanager
 from collections import Counter
 import datetime
 import gzip
@@ -89,21 +90,134 @@ def inventory(rows):
     return {row["path"]: row for row in rows}
 
 
+class SelectedInputs:
+    def __init__(self, files):
+        self.files = files
+
+    def read(self, name):
+        return self.files[name]
+
+    def namelist(self):
+        return list(self.files)
+
+
+def load_selected_inputs(path, expected_sha256, revision):
+    require(re.fullmatch(r"[0-9a-f]{64}", expected_sha256 or "") is not None,
+            "expected a complete selected-input bundle SHA256")
+    require(info(path.read_bytes())["sha256"] == expected_sha256, "selected-input bundle hash differs")
+    entries = {}
+    with tarfile.open(path, "r:xz") as tar:
+        for member in tar:
+            require(member.isfile() and safe(member.name) and member.name not in entries,
+                    "unsafe/duplicate selected-input bundle member")
+            value = tar.extractfile(member).read()
+            require(len(value) == member.size, "selected-input member length differs")
+            entries[member.name] = value
+    index = json.loads(entries.pop("index.json"))
+    require(index["schemaVersion"] == 1 and index["sourceRevision"] == revision,
+            "selected-input source/schema differs")
+    files = index["files"]
+    require(files and len(files) == len({row["path"] for row in files})
+            and info(canonical_json(files))["sha256"] == index["inventorySha256"],
+            "selected-input inventory differs")
+    require(set(entries) == {"blobs/" + row["sha256"] for row in files},
+            "selected-input blob membership differs")
+    selected = {}
+    for row in files:
+        require(safe(row["path"]) and re.fullmatch(r"[0-9a-f]{64}", row["sha256"]) is not None,
+                "unsafe selected-input path/hash")
+        value = entries["blobs/" + row["sha256"]]
+        require(info(value) == {k: row[k] for k in ("bytes", "sha256")},
+                "selected-input bytes differ")
+        selected[row["path"]] = value
+    require(index["entryCount"] == len(selected) and index["uniqueBlobs"] == len(entries)
+            and index["expandedBytes"] == sum(len(v) for v in selected.values()),
+            "selected-input counts differ")
+    return SelectedInputs(selected), index
+
+
+@contextmanager
+def open_inputs(args, report):
+    if args.artifact is not None:
+        require(re.fullmatch(r"[0-9a-f]{64}", args.artifact_sha256 or "") is not None,
+                "expected a complete artifact SHA256")
+        require(all(type(v) is int and v > 0 for v in (args.artifact_bytes, args.run_id, args.artifact_id)),
+                "invalid artifact metadata")
+        artifact = args.artifact.read_bytes()
+        require(info(artifact) == {"bytes": args.artifact_bytes, "sha256": args.artifact_sha256},
+                "wrong outer artifact")
+        report["artifact"] = info(artifact)
+        report["inputKind"] = "actions-zip"
+        del artifact
+        with zipfile.ZipFile(args.artifact) as archive:
+            require(archive.testzip() is None, "outer ZIP CRC failure")
+            yield archive
+    else:
+        selected, index = load_selected_inputs(args.bundle, args.bundle_sha256, args.revision)
+        for argument, key in (("run_id", "runId"), ("job_id", "jobId"), ("artifact_id", "artifactId")):
+            supplied = getattr(args, argument)
+            require(supplied is None or supplied == index[key], "selected-input workflow/artifact metadata differs")
+            report[key] = index[key]
+        require(args.artifact_sha256 is None or args.artifact_sha256 == index["artifact"]["sha256"],
+                "selected-input original artifact hash differs")
+        require(args.artifact_bytes is None or args.artifact_bytes == index["artifact"]["bytes"],
+                "selected-input original artifact size differs")
+        report["artifact"] = index["artifact"]
+        report["inputKind"] = "selected-input-bundle"
+        report["inputBundle"] = {**info(args.bundle.read_bytes()), "originalOuterZipReopened": False,
+                                 "entryCount": index["entryCount"], "uniqueBlobs": index["uniqueBlobs"]}
+        yield selected
+
+
+def preserve_selected_inputs(args, archive, used, report):
+    rows = [{"path": name, **identity} for name, identity in sorted(used.items())]
+    blobs = {}
+    for row in rows:
+        value = archive.read(row["path"])
+        require(info(value) == {k: row[k] for k in ("bytes", "sha256")},
+                "selected input changed before preservation")
+        require(row["sha256"] not in blobs or blobs[row["sha256"]] == value,
+                "contradictory equal-hash selected input")
+        blobs[row["sha256"]] = value
+    index = {
+        "schemaVersion": 1, "sourceRevision": args.revision,
+        "runId": report["runId"], "jobId": report["jobId"], "artifactId": report["artifactId"],
+        "artifact": report["artifact"], "entryCount": len(rows), "uniqueBlobs": len(blobs),
+        "expandedBytes": sum(row["bytes"] for row in rows),
+        "uniqueInputBytes": sum(len(v) for v in blobs.values()),
+        "inventorySha256": info(canonical_json(rows))["sha256"], "files": rows,
+    }
+    bundle = args.output / "retained-inputs.tar.xz"
+    with tarfile.open(bundle, "w:xz", format=tarfile.PAX_FORMAT) as tar:
+        for name, value in [("index.json", canonical_json(index) + b"\n"),
+                            *(("blobs/" + key, value) for key, value in sorted(blobs.items()))]:
+            member = tarfile.TarInfo(name)
+            member.size, member.mode, member.mtime = len(value), 0o644, 0
+            tar.addfile(member, io.BytesIO(value))
+    identity = info(bundle.read_bytes())
+    reopened, reopened_index = load_selected_inputs(bundle, identity["sha256"], args.revision)
+    require(reopened_index == index and set(reopened.namelist()) == set(used), "selected-input readback inventory differs")
+    for name in used:
+        require(reopened.read(name) == archive.read(name), "selected-input readback bytes differ: " + name)
+    (args.output / "retained-inputs.json").write_text(json.dumps(index, sort_keys=True, indent=2) + "\n")
+    report["retainedInputs"] = {
+        "path": bundle.name, **identity, "entryCount": len(rows), "uniqueBlobs": len(blobs),
+        "expandedBytes": index["expandedBytes"], "uniqueInputBytes": index["uniqueInputBytes"],
+        "inventorySha256": index["inventorySha256"], "allConsumedInputsPreserved": True,
+        "allSelectedBytesReadbackVerified": True,
+        "format": "Deterministic xz-compressed POSIX tar with regular content-addressed blobs and a path index",
+        "scope": "All artifact entries actually consumed by this regeneration verifier; not the whole Actions ZIP",
+    }
+
+
 def audit(args, report):
     require(re.fullmatch(r"[0-9a-f]{40}", args.revision) is not None, "expected a complete source SHA")
-    require(re.fullmatch(r"[0-9a-f]{64}", args.artifact_sha256) is not None, "expected a complete artifact SHA256")
-    require(args.artifact_bytes > 0 and args.run_id > 0 and args.artifact_id > 0, "invalid artifact metadata")
     resolved = subprocess.check_output(["git", "-C", str(args.repository), "rev-parse", args.revision + "^{commit}"], text=True).strip()
     require(resolved == args.revision, "source does not resolve to the requested commit")
-    artifact = args.artifact.read_bytes()
-    require(info(artifact) == {"bytes": args.artifact_bytes, "sha256": args.artifact_sha256}, "wrong outer artifact")
-    report["artifact"] = info(artifact)
-    del artifact
     used = {}
-    with zipfile.ZipFile(args.artifact) as z:
+    with open_inputs(args, report) as z:
         names = z.namelist()
-        require(len(names) == len(set(names)) and all(safe(n) for n in names), "unsafe/duplicate outer paths")
-        require(z.testzip() is None, "outer ZIP CRC failure")
+        require(len(names) == len(set(names)) and all(safe(n) for n in names), "unsafe/duplicate input paths")
 
         def read(name):
             data = z.read(name)
@@ -310,21 +424,31 @@ def audit(args, report):
         report["archives"] = archive_audit
         report["protectedTrackedInputs"] = git_checks
         report["retainedEntryIdentities"] = used
+        if args.bundle is not None:
+            require(set(used) == set(names), "preserved bundle contains unconsumed inputs")
+        if args.preserve_inputs:
+            preserve_selected_inputs(args, z, used, report)
         report["status"] = "passed"
 
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--artifact", required=True, type=Path)
+    inputs = parser.add_mutually_exclusive_group(required=True)
+    inputs.add_argument("--artifact", type=Path)
+    inputs.add_argument("--bundle", type=Path, help="preserved selected-input tar.xz for replay")
+    parser.add_argument("--bundle-sha256", help="expected preserved bundle hash from the immutable evidence record")
+    parser.add_argument("--preserve-inputs", action="store_true", help="save and read back every consumed artifact entry")
     parser.add_argument("--repository", required=True, type=Path)
     parser.add_argument("--revision", required=True, help="complete reviewed Git source SHA")
-    parser.add_argument("--artifact-sha256", required=True, help="expected GitHub artifact digest")
-    parser.add_argument("--artifact-bytes", required=True, type=int, help="expected GitHub artifact size")
-    parser.add_argument("--run-id", required=True, type=int)
-    parser.add_argument("--artifact-id", required=True, type=int)
+    parser.add_argument("--artifact-sha256", help="expected GitHub artifact digest")
+    parser.add_argument("--artifact-bytes", type=int, help="expected GitHub artifact size")
+    parser.add_argument("--run-id", type=int)
+    parser.add_argument("--artifact-id", type=int)
     parser.add_argument("--job-id", type=int)
     parser.add_argument("--output", type=Path, default=Path(__file__).parent, help="audit output directory")
     args = parser.parse_args()
+    args.output = args.output.resolve()
+    args.output.mkdir(parents=True, exist_ok=True)
     report = {
         "schemaVersion": 2, "status": "running",
         "auditedAt": datetime.datetime.now(datetime.timezone.utc).isoformat(),
@@ -339,7 +463,7 @@ def main():
             "The original complete native graph, generated recipe bodies, generated headers and native executables are not retained here. The projected graph, plan and native inventories are internally cross-checked; available tracked protected inputs are independently rehashed from exact Git source.",
             "The initial staged archive equality and output invalidation absence are recorded observations. Original raw archive bytes and all regenerated raw/staged archive bytes are independently retained and checked.",
             "The manifest source-inventory digest is cross-checked with regeneration receipts but not recomputed across the entire repository by this verifier; the separate package audit owns that check.",
-            "This verifier checks the supplied pinned artifact and all selected regeneration bytes; it does not qualify unrelated runtime/browser rows or later source revisions."
+            "This verifier checks the supplied pinned artifact or its independently hash-identified selected-input bundle; it does not qualify unrelated runtime/browser rows or later source revisions. Replaying a selected bundle does not re-open the original outer Actions ZIP."
         ],
     }
     try:

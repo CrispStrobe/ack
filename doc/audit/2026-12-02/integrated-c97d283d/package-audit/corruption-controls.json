@@ -1,0 +1,161 @@
+{
+  "schemaVersion": 1,
+  "status": "passed",
+  "sourceOfRetainedRow": "8ae423cd8371c491ec2c30a438981b75627638c7",
+  "scope": "Minimized actual audit clauses and source-identified prior receipt data; no full artifact or compiler rerun",
+  "beforeEvidenceCommit": "d8941f86474fbb8c7ee957fa9447ad774bfc5d63",
+  "beforeProgramSha256": "67aa73f5fb51916e0d584f12641f9f34e50a31084cd51418c0fcf67a000fcf06",
+  "afterProgramSha256": "a98e5925eea70662f114f6bf202efc0ab706607d0e86b846b2ccb94b19eeec1c",
+  "inputSha256": "b783bff733cdac50a3f7204794245599fa6758b39b2db152a94fa54367585ff1",
+  "mipsReceiptSha256": "5ddacd61795efb9e967e204500362f071ed3d4fcd5c85e9683684482246418c0",
+  "controls": [
+    {
+      "name": "actual-retained-execution",
+      "corrupted": false,
+      "before": {
+        "accepted": true
+      },
+      "after": {
+        "accepted": true
+      }
+    },
+    {
+      "name": "non-PC-guest-stdout-override",
+      "corrupted": true,
+      "before": {
+        "accepted": true
+      },
+      "after": {
+        "accepted": false,
+        "error": "unexpected guest stdout override"
+      }
+    },
+    {
+      "name": "non-PC-boot-loop-exit-override",
+      "corrupted": true,
+      "before": {
+        "accepted": true
+      },
+      "after": {
+        "accepted": false,
+        "error": "matrix runner behavior flags differ"
+      }
+    },
+    {
+      "name": "unexpected-Linux-newline-normalization",
+      "corrupted": true,
+      "before": {
+        "accepted": true
+      },
+      "after": {
+        "accepted": false,
+        "error": "matrix runner behavior flags differ"
+      }
+    },
+    {
+      "name": "wrong-runner-kind",
+      "corrupted": true,
+      "before": {
+        "accepted": true
+      },
+      "after": {
+        "accepted": false,
+        "error": "matrix CPU/interpreter kind differs"
+      }
+    },
+    {
+      "name": "actual-MIPS-required-fields",
+      "corrupted": false,
+      "before": {
+        "accepted": true,
+        "observation": {
+          "mandatoryPreflightPresent": false,
+          "deepAuditSelected": true
+        }
+      },
+      "after": {
+        "accepted": true,
+        "observation": {
+          "mandatoryPreflightPresent": true
+        }
+      }
+    },
+    {
+      "name": "missing-MIPS-nativeCells",
+      "corrupted": true,
+      "before": {
+        "accepted": true,
+        "observation": {
+          "mandatoryPreflightPresent": false,
+          "deepAuditSelected": false
+        }
+      },
+      "after": {
+        "accepted": false,
+        "error": "required matrix fields/status missing"
+      }
+    },
+    {
+      "name": "missing-MIPS-compilerSource",
+      "corrupted": true,
+      "before": {
+        "accepted": true,
+        "observation": {
+          "mandatoryPreflightPresent": false,
+          "deepAuditSelected": true
+        }
+      },
+      "after": {
+        "accepted": false,
+        "error": "required matrix fields/status missing"
+      }
+    },
+    {
+      "name": "missing-MIPS-nativeToolchain",
+      "corrupted": true,
+      "before": {
+        "accepted": true,
+        "observation": {
+          "mandatoryPreflightPresent": false,
+          "deepAuditSelected": true
+        }
+      },
+      "after": {
+        "accepted": false,
+        "error": "required matrix fields/status missing"
+      }
+    },
+    {
+      "name": "all-required-reports-deeply-checked",
+      "corrupted": false,
+      "before": {
+        "accepted": true,
+        "observation": {
+          "completionCheckPresent": false
+        }
+      },
+      "after": {
+        "accepted": true,
+        "observation": {
+          "completionCheckPresent": true
+        }
+      }
+    },
+    {
+      "name": "MIPS-report-present-but-deep-audit-omitted",
+      "corrupted": true,
+      "before": {
+        "accepted": true,
+        "observation": {
+          "completionCheckPresent": false
+        }
+      },
+      "after": {
+        "accepted": false,
+        "error": "required matrix receipt was not deeply audited"
+      }
+    }
+  ],
+  "positiveControls": 3,
+  "falseAcceptancesRejected": 8
+}
