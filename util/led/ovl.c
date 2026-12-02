@@ -1099,6 +1099,12 @@ struct cut {
 	long kfrom, kto; /* the variant kept */
 };
 
+static int cmp_cut(const void* a, const void* b)
+{
+	long x = ((const struct cut*)a)->from, y = ((const struct cut*)b)->from;
+	return x < y ? -1 : x > y;
+}
+
 static long moved(struct cut* c, int nc, long v)
 {
 	long d = 0;
@@ -1314,10 +1320,10 @@ void ovl_rewrite(char* file)
 		}
 	}
 	dead_thunks(h, n, chars, charoff, r, cut, &ncut);
-	/* (in increasing order: be emits them so) */
+	qsort(cut, ncut, sizeof *cut, cmp_cut);
 	for (i = 1; i < ncut; i++)
 		if (cut[i].from < cut[i - 1].to)
-			fatal("overlay: %s: variants out of order", file);
+			fatal("overlay: %s: variants overlap", file);
 
 	/* section-relative addends into the text move first, while the
 	 * relocations still say where they are */
@@ -1433,6 +1439,8 @@ void ovl_rewrite(char* file)
 			goto forget; /* only the deleted code wanted it */
 		if (typ != S_MIN + TEXT || (x->on_type & S_SCT))
 			continue;
+		if ((flagword & RFLAG) && t[0] == '.' && t[1] == 'O' && strchr("SFE", t[2]) && t[3] == '_')
+			goto forget; /* (a relocatable output: the variants are decided) */
 		if (inside(cut, ncut, x->on_valu, 1))
 		{
 			if (x->on_type & S_EXT)
