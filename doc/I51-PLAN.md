@@ -738,6 +738,17 @@ The main route. Split into small, separately reviewable steps.
   larger and a third faster; nothing else is larger.
   mach/i51/tests/fold.c checks the folds at -O3 against the runtime's
   results on all five platforms.
+- **M3.16 Local arrays initialised with an odd size**: done (2026-12-02;
+  lang/cem/cemcom.ansi/code.c, all targets). `char s[] = "abc..."` of a
+  size that is not a word multiple was loaded onto the stack and stored
+  back, each with a byte loop. The C front end now copies the words with
+  one blm and the odd bytes after them with loi/sti, when the local is
+  word aligned (a local whose size the initialiser gives is allocated so).
+  Measured (stc12 sweep, CI): utf8 1100 -> 1013 bytes (SDCC 866) and
+  4224 -> 3008 cycles, wide 1070 -> 933 (910) and 3520 -> 2624 (now
+  below SDCC's 2688); tests/plat/core/localinit checks sizes 3 to 9 and
+  the neighbouring locals on every target (1835 bytes, SDCC 1316: its
+  known-size odd local still takes the old path).
 
 ### M4 — Language matrix on `i51`
 
