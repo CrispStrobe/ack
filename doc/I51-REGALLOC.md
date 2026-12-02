@@ -191,3 +191,28 @@ and the outputs must match. It is added to CI.
   and a peephole rule that stores A straight into a direct address at a
   register's last use. Sweep: size 2.21x -> 1.51x SDCC's, cycles 1.30x
   -> 1.09x.
+- **4-byte values in registers (2026-12-01).** A long or float is two
+  model items, the high word below the low one as on the EM stack; in
+  registers it is R4..R7 or R0..R3 (low word in R4:R5 or R0:R1). Loads
+  (`ldl`, `lde`, `loi 4`, `ldc`, `lfr 4`) put it there with one call
+  (`.ldlr`, `.ld32`, ..., the same size as the call that pushed it),
+  stores, `ret 4` and the 32-bit add, subtract, multiply, divide,
+  remainder and compare, the float operations, negation and the
+  float/integer conversions take it from there through register forms
+  of the libem routines (`.adf4r`: a in R4..R7, b in R0..R3; `.adf4s`
+  the other way round; a still on the EM stack is popped into the free
+  set). Results stay in R4..R7; flushing one is a single `.push32`.
+  A load takes the register form only when the next instruction (or
+  the one after a second load) uses the value there; otherwise the
+  first path's load, which pushes in the same call, is smaller.
+  Conversions between 2 and 4 bytes are model operations (a zero or
+  sign word below the value, or the high word dropped), and `tlt tge
+  teq tne` on a register word (after `cmf`, `cmi 4`) are inline.
+  Sweep, stc12, over the 33 tests both compilers pass: size 1.50x ->
+  1.48x SDCC's, cycles 1.80x -> 1.53x. floatbench 4852 -> 4850 bytes,
+  1.10M -> 0.88M cycles (-20%; SDCC 3862 bytes, 0.47M); i51/float
+  -10% cycles, -2% size; andbool -4% size, -23% cycles; i51/irq -25%
+  cycles; the float conversion tests -6% to -9% size, -19% to -24%
+  cycles. Larger: doublecmp +42 bytes, i51/idata +53, foldoverflow
+  +12, intops +9, structcopy +3 (the register forms' library pieces
+  where a program uses few of them).

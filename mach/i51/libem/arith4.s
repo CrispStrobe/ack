@@ -8,7 +8,9 @@
 ! 32-bit integer arithmetic. b in .t4...t7, a in R4..R7 (lowest first).
 
 .define .bin4, .adi4, .sbi4, .mli4, .dvu4, .rmu4, .dvi4, .rmi4, .ngi4
-.define .sli4, .sri4, .sru4, .neg4567
+.define .sli4, .sri4, .sru4, .neg4567, .bin4r, .bin4s
+.define .adi4r, .sbi4r, .mli4r, .dvu4r, .rmu4r, .dvi4r, .rmi4r
+.define .adi4s, .sbi4s, .mli4s, .dvu4s, .rmu4s, .dvi4s, .rmi4s
 
 .bin4:
 	lcall .pop32
@@ -18,8 +20,41 @@
 	mov .t7,r7
 	ljmp .pop32
 
+! Register forms (mach/i51/be keeps 4-byte values in registers): those
+! ending in r take a in R4..R7 and b in R0..R3, those ending in s a in
+! R0..R3 and b in R4..R7; the result in R4..R7.
+.bin4s:
+	mov .t4,r4
+	mov .t5,r5
+	mov .t6,r6
+	mov .t7,r7
+	mov a,r0
+	mov r4,a
+	mov a,r1
+	mov r5,a
+	mov a,r2
+	mov r6,a
+	mov a,r3
+	mov r7,a
+	ret
+.bin4r:
+	mov .t4,r0
+	mov .t5,r1
+	mov .t6,r2
+	mov .t7,r3
+	ret
+
+.adi4s:
+	lcall .bin4s
+	sjmp .add32
+.adi4r:
+	lcall .bin4r
+	sjmp .add32
 .adi4:
 	lcall .bin4
+	lcall .add32
+	ljmp .push32
+.add32:
 	mov a,r4
 	add a,.t4
 	mov r4,a
@@ -32,10 +67,19 @@
 	mov a,r7
 	addc a,.t7
 	mov r7,a
-	ljmp .push32
+	ret
 
+.sbi4s:
+	lcall .bin4s
+	sjmp .sub32
+.sbi4r:
+	lcall .bin4r
+	sjmp .sub32
 .sbi4:
 	lcall .bin4
+	lcall .sub32
+	ljmp .push32
+.sub32:
 	clr c
 	mov a,r4
 	subb a,.t4
@@ -49,11 +93,21 @@
 	mov a,r7
 	subb a,.t7
 	mov r7,a
+	ret
+
+.mli4s:
+	lcall .bin4s
+	sjmp .mul32
+.mli4r:
+	lcall .bin4r
+	sjmp .mul32
+.mli4:
+	lcall .bin4
+	lcall .mul32
 	ljmp .push32
 
 ! a * b, low 32 bits: shift and add into .t8...tb.
-.mli4:
-	lcall .bin4
+.mul32:
 	mov .t8,#0
 	mov .t9,#0
 	mov .ta,#0
@@ -105,7 +159,7 @@
 	mov r5,.t9
 	mov r6,.ta
 	mov r7,.tb
-	ljmp .push32
+	ret
 
 ! R4..R7 / .t4...t7, unsigned: quotient in R4..R7, remainder in .t8...tb.
 .udiv32:
@@ -190,15 +244,29 @@
 	lcall .bin4
 	lcall .udiv32
 	ljmp .push32
+.dvu4s:
+	lcall .bin4s
+	ljmp .udiv32
+.dvu4r:
+	lcall .bin4r
+	ljmp .udiv32
 
 .rmu4:
 	lcall .bin4
+	lcall .urem32
+	ljmp .push32
+.rmu4s:
+	lcall .bin4s
+	sjmp .urem32
+.rmu4r:
+	lcall .bin4r
+.urem32:
 	lcall .udiv32
 	mov r4,.t8
 	mov r5,.t9
 	mov r6,.ta
 	mov r7,.tb
-	ljmp .push32
+	ret
 
 .neg4567:
 	clr c
@@ -245,27 +313,43 @@
 
 .dvi4:
 	lcall .bin4
+	lcall .sdvi32
+	ljmp .push32
+.dvi4s:
+	lcall .bin4s
+	sjmp .sdvi32
+.dvi4r:
+	lcall .bin4r
+.sdvi32:
 	lcall .sdiv32
 	mov c,SIGNA
 	jnb SIGNB,1f
 	cpl c
 1:
 	jnc 2f
-	lcall .neg4567
+	ljmp .neg4567
 2:
-	ljmp .push32
+	ret
 
 .rmi4:
 	lcall .bin4
+	lcall .srem32
+	ljmp .push32
+.rmi4s:
+	lcall .bin4s
+	sjmp .srem32
+.rmi4r:
+	lcall .bin4r
+.srem32:
 	lcall .sdiv32
 	mov r4,.t8
 	mov r5,.t9
 	mov r6,.ta
 	mov r7,.tb
 	jnb SIGNA,1f
-	lcall .neg4567
+	ljmp .neg4567
 1:
-	ljmp .push32
+	ret
 
 .ngi4:
 	lcall .pop32
