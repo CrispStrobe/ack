@@ -22,6 +22,10 @@ retain the actual compiler command, exit code and both output streams as
 hexadecimal bytes; runtime rows retain their command and actual stderr as
 well as the existing stdout and exit code. Copied input sources and explicit
 output-relative executable paths make each row independently locatable.
+Top-level original compiler, emulator, source-root and output-root paths bind
+every observed command to its declared source and output. Replay compares
+these original absolute strings without requiring those original locations
+to exist, so the retained bundle can be moved safely.
 
 The file test preserves distinct `files-O0.roundtrip.bin` and
 `files-O1.roundtrip.bin` files, their lengths and SHA-256 hashes. It removes
@@ -51,10 +55,11 @@ status. Merely changing the expected-diagnostic label does not qualify a row.
 The runtime gate invokes this verifier before publishing its receipt.
 
 `tests/occam/retained-evidence.py` takes a real completed receipt and corrupts
-temporary copies. Its 12 control groups cover missing/changed diagnostics,
+temporary copies. Its 13 control groups cover missing/changed diagnostics,
 compiler streams and statuses, incorrect command flags/source/output, bad
 positive output, missing/changed/rehashed file bytes, source/executable
-corruption, omitted/duplicate/relabelled cases and paths outside the bundle.
+corruption, same-basename path substitutions, swapped runners,
+omitted/duplicate/relabelled cases and paths outside the bundle.
 Legacy receipts cannot be silently promoted to the stronger evidence format.
 
 ## Reproduction and qualification boundary
@@ -83,7 +88,10 @@ python3 tests/occam/retained-evidence.py --output .obj/occam-evidence/em22
 Repeat with `em24` and `em44` in both target and output arguments for their
 separate data models. The initial local pilot passed 44 controls per model,
 including 30 target executions and two retained file artifacts, followed by
-standalone replay and the same 12 corruption-control groups on each model.
+standalone replay and the then-current 12 corruption-control groups on each model.
+Independent review subsequently exposed same-basename command-path
+substitutions; the original-location binding and thirteenth group repair that
+internal-consistency gap. They do not authenticate arbitrary rewritten receipts.
 Final remote-source qualification and applicable CI remain separate gates.
 
 The original clean `8ae423cd` Python gate also passed its 44 EM22 controls;

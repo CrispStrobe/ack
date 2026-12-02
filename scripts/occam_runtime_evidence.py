@@ -92,6 +92,15 @@ def verify_receipt(directory, *, source_root=None, receipt=None):
     require(receipt.get("retained_evidence_version") == 1, "missing retained evidence version")
     target = receipt.get("target")
     require(target in TARGETS, "unknown Occam target")
+    # These are original process locations, not paths to reopen on replay.
+    # Retained files may move; observed argv strings must remain consistent.
+    for field in ("compiler_path", "emulator_path", "source_root", "output_root"):
+        value = receipt.get(field)
+        require(isinstance(value, str) and Path(value).is_absolute()
+                and ".." not in Path(value).parts and str(Path(value)) == value,
+                f"missing or malformed original location: {field}")
+    original_source = Path(receipt["source_root"])
+    original_output = Path(receipt["output_root"])
     outputs = dict(OUTPUTS)
     if target == "emvm":
         outputs["clock"] = ("tests/occam/clock.ocm", b"CLOCK\n")
@@ -118,16 +127,19 @@ def verify_receipt(directory, *, source_root=None, receipt=None):
         source = retained_file(directory, row.get("source_file"))
         require(digest(source) == row.get("source_sha256"), f"{label}: source hash differs")
         command, code, stdout, stderr = process(row.get("compile"))
-        require(Path(command[0]).name == "ack" and command[1:3] == ["-m" + target, f"-O{opt}"],
+        require(command[0] == receipt["compiler_path"] and Path(command[0]).name == "ack"
+                and command[1:3] == ["-m" + target, f"-O{opt}"],
                 f"{label}: wrong compiler command")
         require(len(command) >= 6 and command[-3] == "-o", f"{label}: missing compiler output argument")
-        require(Path(command[-2]).name == expected_binary, f"{label}: compiler output does not match fixture")
+        require(command[-2] == str(original_output / expected_binary),
+                f"{label}: compiler output does not match fixture")
         if kind in ("execution", "runtime-rejection", "compile-rejection"):
             require(len(command) == 6, f"{label}: unexpected compiler flags")
         counts["compile_observations"] += 1
         if kind == "compile-rejection":
             source_expected, diagnostic = REJECTIONS[name]
-            require(Path(command[-1]).name == f"reject-{name}.ocm", f"{label}: wrong rejection compiler source")
+            require(command[-1] == str(original_output / f"reject-{name}.ocm"),
+                    f"{label}: wrong rejection compiler source")
             require(source == source_expected, f"{label}: rejection source differs")
             require(0 < code < 128 and row.get("returncode") == code and diagnostic in stderr,
                     f"{label}: missing actual compiler diagnostic or wrong exit")
@@ -141,10 +153,9 @@ def verify_receipt(directory, *, source_root=None, receipt=None):
         binary = retained_file(directory, binary_name)
         require(len(binary) == row.get("binary_bytes") and digest(binary) == row.get("binary_sha256"),
                 f"{label}: binary size/hash differs")
-        require(Path(command[-2]).name == binary_name, f"{label}: compiler output does not match binary")
         runtime_command, code, stdout, stderr = process(row)
-        require(len(runtime_command) == 2 and Path(runtime_command[-1]).name == binary_name,
-                f"{label}: execution command does not match binary")
+        require(runtime_command == [receipt["emulator_path"], command[-2]],
+                f"{label}: execution command does not match runner and compiler output")
         counts["executions"] += 1
         if kind == "runtime-rejection":
             source_path = f"tests/occam/{name}.ocm"
@@ -177,7 +188,7 @@ def verify_receipt(directory, *, source_root=None, receipt=None):
             require(command[3:-3] == ["-.c", "-DWRONG_EXPECTATION=" + str(int(negative))],
                     f"{label}: wrong ABI control compiler defines")
         require(row.get("source") == source_path, f"{label}: wrong source path")
-        require(Path(command[-1]).name == Path(source_path).name, f"{label}: wrong compiler source")
+        require(command[-1] == str(original_source / source_path), f"{label}: wrong compiler source")
         if source_root is not None:
             require(source == retained_file(Path(source_root).resolve(), source_path),
                     f"{label}: source differs from reviewed checkout")

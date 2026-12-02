@@ -110,6 +110,24 @@ class RetainedEvidenceControls(unittest.TestCase):
         self.reject(lambda receipt, _: self.row(receipt, "syntax")["compile"]["command"].__setitem__(-1, "/tmp/another.ocm"),
                     "wrong rejection compiler source")
 
+    def test_original_locations_bind_same_basename_paths_and_runner(self):
+        for nested, index, value, message in (
+                (False, -1, "/unrelated/hello-O0.exe", "execution command"),
+                (False, 0, "/usr/bin/false", "execution command"),
+                (True, 0, "/unrelated/ack", "compiler command"),
+                (True, -1, "/unrelated/hello.ocm", "compiler source"),
+                (True, -2, "/unrelated/hello-O0.exe", "compiler output")):
+            def mutate(receipt, _, nested=nested, index=index, value=value):
+                row = self.row(receipt, "hello")
+                (row["compile"] if nested else row)["command"][index] = value
+            with self.subTest(nested=nested, index=index):
+                self.reject(mutate, message)
+        self.reject(lambda receipt, _: self.row(receipt, "syntax")["compile"]["command"].__setitem__(-1, "/unrelated/reject-syntax.ocm"),
+                    "wrong rejection compiler source")
+        for field in ("compiler_path", "emulator_path", "source_root", "output_root"):
+            with self.subTest(missing_location=field):
+                self.reject(lambda receipt, _, field=field: receipt.pop(field), "original location")
+
     def test_file_roundtrip_requires_distinct_retained_bytes(self):
         def missing(receipt, output):
             (output / self.row(receipt, "files")["file_output"]["path"]).unlink()
