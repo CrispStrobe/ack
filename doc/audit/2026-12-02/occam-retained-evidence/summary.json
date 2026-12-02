@@ -1,0 +1,67 @@
+{
+  "schema": "ack-occam-retained-evidence-qualification-v1",
+  "observed_at": "2026-12-02T05:29:52Z",
+  "harness_revision": "9e5757b102d50f51486dd029d709ad6ee41717ec",
+  "harness_tree": "8b93ed62c99e7aa80ca2331b559c8f6eba91eff5",
+  "worktree_dirty": false,
+  "compiler_revision": "8ae423cd8371c491ec2c30a438981b75627638c7",
+  "compiler_tree": "85575a2e7007e6f088d93a0b6088f4af0f31c65c",
+  "native_artifact_id": 15550038385,
+  "native_artifact_sha256": "b2ee923b6ffae2078eabae18d47ffcd902f9514f811dd54b1a88b1c0835637d5",
+  "native_tar_sha256": "92ab0940f55768c2a51c8e29a91f97318b6c788d276f7714d32e0201c0f9537d",
+  "models": {
+    "em22": {
+      "status": "passed",
+      "receipt_rows": 44,
+      "actual_compiler_calls": 42,
+      "target_executions": 30,
+      "compile_rejections": 14,
+      "retained_files": 2,
+      "corruption_control_groups": 13,
+      "bundle": "em22.tar.xz",
+      "bundle_bytes": 45604,
+      "bundle_sha256": "e038c03ff76099ac0cba02c5dfd359ab8f1407026185bc8088b7770b05c2d70b",
+      "qualification_sha256": "f7904c69790696e0410b1133fe5d8a6bb1a72b0ecffe0a40743a706e6c0111fd",
+      "source_inventory_matches_git": true,
+      "stage_inventory_matches_verified_package": true
+    },
+    "em24": {
+      "status": "passed",
+      "receipt_rows": 44,
+      "actual_compiler_calls": 42,
+      "target_executions": 30,
+      "compile_rejections": 14,
+      "retained_files": 2,
+      "corruption_control_groups": 13,
+      "bundle": "em24.tar.xz",
+      "bundle_bytes": 46832,
+      "bundle_sha256": "dbf16cda6c3b18819c1e5c90a5565b287e3dbb596f5888cb5999e46b3717e4b4",
+      "qualification_sha256": "72b37074c87bda94bdd2e277b8f9c3f9ed28e73e8ed7f3038a6c76682c999641",
+      "source_inventory_matches_git": true,
+      "stage_inventory_matches_verified_package": true
+    },
+    "em44": {
+      "status": "passed",
+      "receipt_rows": 44,
+      "actual_compiler_calls": 42,
+      "target_executions": 30,
+      "compile_rejections": 14,
+      "retained_files": 2,
+      "corruption_control_groups": 13,
+      "bundle": "em44.tar.xz",
+      "bundle_bytes": 45760,
+      "bundle_sha256": "caf51aa8abdde263b54ae9cf47787ad041250b69c86e70cbbf6fa87c8d852b19",
+      "qualification_sha256": "0436525c2f5fd6fb555ce2d17381bfff814692005700fe0355e892393855b927",
+      "source_inventory_matches_git": true,
+      "stage_inventory_matches_verified_package": true
+    }
+  },
+  "limits": [
+    "This is fresh harness/target execution using the unchanged verified native compiler package, not a fresh compiler bootstrap.",
+    "Each model has 44 compile observations but 42 actual compiler calls because the two ALT modes share one compile per optimization.",
+    "Standalone retained-evidence replay is not a second target execution.",
+    "No fresh Linux/QEMU, JavaScript-host, browser, mobile or physical-device qualification.",
+    "Terminal modes and descriptor flags remain boolean observations.",
+    "Current-source hosted CI and integration remain separate."
+  ]
+}
