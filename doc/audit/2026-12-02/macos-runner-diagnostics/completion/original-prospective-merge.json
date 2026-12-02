@@ -1,0 +1,16 @@
+{
+  "observed_at": "2026-12-02T05:20:51.830852+00:00",
+  "url": "https://api.github.com/repos/CrispStrobe/ack/git/commits/79ccac4a33e9cb6af72667d0df1b06e34f285632",
+  "sha": "79ccac4a33e9cb6af72667d0df1b06e34f285632",
+  "tree": "85575a2e7007e6f088d93a0b6088f4af0f31c65c",
+  "parents": [
+    "4f6925d70e1187ccf41854b47d5e1eeec1be00af",
+    "8ae423cd8371c491ec2c30a438981b75627638c7"
+  ],
+  "expected_tree": "85575a2e7007e6f088d93a0b6088f4af0f31c65c",
+  "expected_parents": [
+    "4f6925d70e1187ccf41854b47d5e1eeec1be00af",
+    "8ae423cd8371c491ec2c30a438981b75627638c7"
+  ],
+  "passed": true
+}

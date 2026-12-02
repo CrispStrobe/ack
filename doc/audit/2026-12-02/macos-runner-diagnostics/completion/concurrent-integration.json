@@ -1,0 +1,65 @@
+{
+  "observed_at": "2026-12-02T05:35:44.428123+00:00",
+  "refs": {
+    "base": "4f6925d70e1187ccf41854b47d5e1eeec1be00af",
+    "prior_candidate": "8ae423cd8371c491ec2c30a438981b75627638c7",
+    "new_main": "d7fc748b7f2233b71bf9dded66bce615da789813",
+    "new_candidate": "2c48ceb8e556025ba2ebe38a0ab510c61a7061a6"
+  },
+  "tree_identities": {
+    "base": "0d5779d4992a1862f917b3bbd4fd993c9075f4ba",
+    "prior_candidate": "85575a2e7007e6f088d93a0b6088f4af0f31c65c",
+    "new_main": "3dd6c8e17fa651768bd87fb1d2b29165b398f89a",
+    "new_candidate": "499afd3317c8e86dfe3e2a4b8bb9ca0db885f087"
+  },
+  "parents": {
+    "base": [
+      "be890667e8a26401c8e838bb1adbe7ba370598f7",
+      "0eeb578394a316568ac47bc220f9539fe01fa67c"
+    ],
+    "prior_candidate": [
+      "4ce7f5d745857ed4b4caa5915828128233987e50",
+      "4f6925d70e1187ccf41854b47d5e1eeec1be00af"
+    ],
+    "new_main": [
+      "4f6925d70e1187ccf41854b47d5e1eeec1be00af",
+      "1513a4fdbc6a0362514ad1089a2d02f5e60d880c"
+    ],
+    "new_candidate": [
+      "8ae423cd8371c491ec2c30a438981b75627638c7",
+      "d7fc748b7f2233b71bf9dded66bce615da789813"
+    ]
+  },
+  "candidate_delta": [
+    "PLAN.md",
+    "doc/README.md",
+    "doc/WASM-REBUILD-PROCESS-CLEANUP-2026-12-01.md",
+    "doc/audit/2026-12-01/em-rebuild-process-cleanup/clean-source-controls.json",
+    "doc/audit/2026-12-01/em-rebuild-process-cleanup/closing-content-identity.json",
+    "doc/audit/2026-12-01/em-rebuild-process-cleanup/controls.tar.xz",
+    "doc/audit/2026-12-01/em-rebuild-process-cleanup/summary.json",
+    "scripts/test-em-library-rebuild.py",
+    "tests/wasm/em-library-rebuild.py"
+  ],
+  "main_delta": [
+    ".github/workflows/ccpp.yml",
+    "doc/I51-PARITY.md",
+    "doc/I51-PLAN.md",
+    "doc/I51-REGALLOC.md",
+    "mach/i51/README",
+    "mach/i51/be/ra.h",
+    "mach/i51/libem/CLOBBERS",
+    "mach/i51/libem/arith4.s",
+    "mach/i51/libem/cmp.s",
+    "mach/i51/libem/float.s",
+    "mach/i51/libem/frame.s",
+    "mach/i51/libem/stack.s",
+    "scripts/test-i51-output.py"
+  ],
+  "overlap": [],
+  "expected_leaf_count": 9132,
+  "actual_leaf_count": 9132,
+  "mismatching_paths": [],
+  "union_identity_passed": true,
+  "meaning": "The new candidate is the exact union of the old candidate and externally merged PR107. It has substantive compiler/runtime changes; old source qualification does not qualify it."
+}

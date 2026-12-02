@@ -1,0 +1,61 @@
+{
+  "schema": "ack-wasm-delivery-handoff-v1",
+  "observed_at": "2026-12-02T05:45:04Z",
+  "qualified_predecessor": "8ae423cd8371c491ec2c30a438981b75627638c7",
+  "qualified_tree": "85575a2e7007e6f088d93a0b6088f4af0f31c65c",
+  "macos_completion": {
+    "job": 143238388524,
+    "run": 46758560055,
+    "checkout": "79ccac4a33e9cb6af72667d0df1b06e34f285632",
+    "passed_steps": 11,
+    "completed_at": "2026-12-02T05:33:29Z",
+    "audit": "completion/audit.json"
+  },
+  "live_boundary": {
+    "main": "d7fc748b7f2233b71bf9dded66bce615da789813",
+    "default": "92e02dc9ebf543ce99da16be6b301eb18b668cb1",
+    "pr108": "2c48ceb8e556025ba2ebe38a0ab510c61a7061a6",
+    "pr110": "6bf5cf0b05b03ab1d4d3dc0cc268570968145440",
+    "pr111": "7ac588f5814e4cac69e4f50d4bfde15737fc70ab"
+  },
+  "new_source_reason": "External PR107 merge changes13 compiler/runtime/docs paths; predecessor success is not current qualification.",
+  "pr108_fresh_runs": {
+    "wasm": 46818077283,
+    "linux": 46818077157,
+    "macos_windows": 46818082796,
+    "numerical_push": 46818077280,
+    "numerical_pr": 46818082875,
+    "consumer_push": 46818077090,
+    "consumer_pr": 46818082809
+  },
+  "occam_followup": {
+    "initial_qualified_harness": "9e5757b102d50f51486dd029d709ad6ee41717ec",
+    "compiler_package": "8ae423cd8371c491ec2c30a438981b75627638c7",
+    "evidence_commit": "6ac159d927f5615a4b77ec661dbb333b3bf17efb",
+    "models": [
+      "em22",
+      "em24",
+      "em44"
+    ],
+    "observations_per_model": 44,
+    "actual_compiler_calls_per_model": 42,
+    "target_executions_per_model": 30,
+    "corruption_groups_per_model": 13,
+    "current_head_requires_its_own_hosted_gates": true
+  },
+  "next_steps": [
+    "Read live refs, current PR descriptions and PLAN.md; do not assume these snapshots are still current.",
+    "Complete all applicable2c48 CI including macOS and independently audit its fresh source-bound WASM packages, matrix and EM regeneration.",
+    "Recheck current head, main, prospective tree and reviews before guarded PR108 integration.",
+    "Reconcile and deliver PR110 documentation after implementation integration and its applicable checks.",
+    "Qualify PR111 current combined source separately; retain original9e/8ae local evidence identities.",
+    "Complete integrated-main checks and artifact verification before guarded non-force default fast-forward."
+  ],
+  "background_continuation": {
+    "existing_task": "Automation_68fa0f7b820881919bba660ea125eae4",
+    "enabled_verified": true,
+    "schedule_or_prompt_changed": false,
+    "duplicate_created": false
+  },
+  "archive_policy": "Evidence branches are retained records, not integration candidates."
+}

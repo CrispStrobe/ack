@@ -1,0 +1,268 @@
+{
+  "status": "passed",
+  "scope": "Independent replay of retained macOS CI evidence; no new native-tool execution and no qualification of later 2c48ceb8 source.",
+  "source": {
+    "candidate": "8ae423cd8371c491ec2c30a438981b75627638c7",
+    "ciCheckout": "79ccac4a33e9cb6af72667d0df1b06e34f285632",
+    "tree": "85575a2e7007e6f088d93a0b6088f4af0f31c65c",
+    "gitEntriesVerified": 9132,
+    "sourceInventorySha256": "6e1cc258f2a8cb7c700b8a29e37e75a99ec0b116227b307ff7ce28ff32bc9606",
+    "linuxInventorySha256": "2604b3ed14bef760b7b7561f1de47368bac05bf643a04bffdb066a2a40e83f28",
+    "hostSymlinkModes": {
+      "count": 8,
+      "macOS": 493,
+      "Linux": 511,
+      "note": "Git records symlink type/target, not host permission masks. These eight host masks explain the inventory hash difference."
+    }
+  },
+  "artifacts": [
+    {
+      "name": "optimizer",
+      "id": 15573778013,
+      "zipBytes": 8958,
+      "zipSha256": "914910d48ffe8d9276edc6055d55a3ee9378dc49c1f6e074bb6e0b31bf4a0b54",
+      "entries": 33,
+      "crcPassed": true
+    },
+    {
+      "name": "em",
+      "id": 15573698144,
+      "zipBytes": 1133811,
+      "zipSha256": "c7709a97f15d54a13f19697460d6c3f55b56217e29f02e822bcdf7ddb33a0f28",
+      "entries": 861,
+      "crcPassed": true
+    },
+    {
+      "name": "mips",
+      "id": 15572188858,
+      "zipBytes": 49445,
+      "zipSha256": "9d6c833c2bd171de5a7cd0f96952151a8541269f5a39559b09bb992299e72ea5",
+      "entries": 65,
+      "crcPassed": true
+    }
+  ],
+  "retainedReferenceHashesChecked": 963,
+  "controls": {
+    "optimizerCells": 4,
+    "optimizerOutputRoundtrips": 8,
+    "optimizerNegativeControls": 2,
+    "mipsControls": 12,
+    "mipsGeneratedFilesCompared": 36,
+    "cSourceCells": 90,
+    "cSourcePhysicalInputComparisonsReplayed": 36,
+    "cSourceComparisonsReported": 37,
+    "algolSourceMembers": 42,
+    "paddingControlsReported": 18,
+    "paddingWriteControlsReplayed": 16,
+    "paddingPrintControlsReplayed": 1,
+    "paddingExtractionReceiptOnly": 1
+  },
+  "historicalRequiredJobs": [
+    {
+      "workflow": ".github/workflows/cuf64-runtime.yml",
+      "event": "pull_request",
+      "runId": 46758560423,
+      "jobId": 143040743514,
+      "name": "cuf64",
+      "passedSteps": 13,
+      "expectedSkippedSteps": []
+    },
+    {
+      "workflow": ".github/workflows/brickwright-smoke.yml",
+      "event": "pull_request",
+      "runId": 46758560268,
+      "jobId": 143040733881,
+      "name": "compile (fork-head)",
+      "passedSteps": 9,
+      "expectedSkippedSteps": [
+        "Build and compile the established consumer pin"
+      ]
+    },
+    {
+      "workflow": ".github/workflows/brickwright-smoke.yml",
+      "event": "pull_request",
+      "runId": 46758560268,
+      "jobId": 143040734392,
+      "name": "compile (consumer-pin)",
+      "passedSteps": 9,
+      "expectedSkippedSteps": [
+        "Build and compile the candidate fork head"
+      ]
+    },
+    {
+      "workflow": ".github/workflows/ccpp.yml",
+      "event": "pull_request",
+      "runId": 46758560055,
+      "jobId": 143238388524,
+      "name": "build-macos",
+      "passedSteps": 11,
+      "expectedSkippedSteps": []
+    },
+    {
+      "workflow": ".github/workflows/ccpp.yml",
+      "event": "pull_request",
+      "runId": 46758560055,
+      "jobId": 143238389719,
+      "name": "build-windows",
+      "passedSteps": 11,
+      "expectedSkippedSteps": []
+    },
+    {
+      "workflow": ".github/workflows/brickwright-smoke.yml",
+      "event": "push",
+      "runId": 46758550640,
+      "jobId": 143040699192,
+      "name": "compile (fork-head)",
+      "passedSteps": 9,
+      "expectedSkippedSteps": [
+        "Build and compile the established consumer pin"
+      ]
+    },
+    {
+      "workflow": ".github/workflows/brickwright-smoke.yml",
+      "event": "push",
+      "runId": 46758550640,
+      "jobId": 143040699539,
+      "name": "compile (consumer-pin)",
+      "passedSteps": 9,
+      "expectedSkippedSteps": [
+        "Build and compile the candidate fork head"
+      ]
+    },
+    {
+      "workflow": ".github/workflows/ccpp.yml",
+      "event": "push",
+      "runId": 46758550692,
+      "jobId": 143040701090,
+      "name": "build-linux",
+      "passedSteps": 71,
+      "expectedSkippedSteps": []
+    },
+    {
+      "workflow": ".github/workflows/wasm.yml",
+      "event": "push",
+      "runId": 46758550996,
+      "jobId": 143040701001,
+      "name": "multi-language-cpm",
+      "passedSteps": 67,
+      "expectedSkippedSteps": []
+    },
+    {
+      "workflow": ".github/workflows/cuf64-runtime.yml",
+      "event": "push",
+      "runId": 46758550839,
+      "jobId": 143040700592,
+      "name": "cuf64",
+      "passedSteps": 13,
+      "expectedSkippedSteps": []
+    }
+  ],
+  "excludedDuplicateSkips": [
+    {
+      "runId": 46816785004,
+      "kind": "separate follow-up branch",
+      "branch": "work/occam-retained-evidence-20261202",
+      "conclusion": "cancelled"
+    },
+    {
+      "runId": 46816785041,
+      "kind": "separate follow-up branch",
+      "branch": "work/occam-retained-evidence-20261202",
+      "conclusion": "cancelled"
+    },
+    {
+      "runId": 46758560248,
+      "kind": "workflow"
+    },
+    {
+      "runId": 46758560055,
+      "jobId": 143238390672,
+      "kind": "job"
+    },
+    {
+      "runId": 46758550692,
+      "jobId": 143040704187,
+      "kind": "job"
+    },
+    {
+      "runId": 46758550692,
+      "jobId": 143040704985,
+      "kind": "job"
+    }
+  ],
+  "macOSCompletedAt": "2026-12-02T05:33:29Z",
+  "concurrentIntegration": {
+    "observed_at": "2026-12-02T05:35:44.428123+00:00",
+    "refs": {
+      "base": "4f6925d70e1187ccf41854b47d5e1eeec1be00af",
+      "prior_candidate": "8ae423cd8371c491ec2c30a438981b75627638c7",
+      "new_main": "d7fc748b7f2233b71bf9dded66bce615da789813",
+      "new_candidate": "2c48ceb8e556025ba2ebe38a0ab510c61a7061a6"
+    },
+    "tree_identities": {
+      "base": "0d5779d4992a1862f917b3bbd4fd993c9075f4ba",
+      "prior_candidate": "85575a2e7007e6f088d93a0b6088f4af0f31c65c",
+      "new_main": "3dd6c8e17fa651768bd87fb1d2b29165b398f89a",
+      "new_candidate": "499afd3317c8e86dfe3e2a4b8bb9ca0db885f087"
+    },
+    "parents": {
+      "base": [
+        "be890667e8a26401c8e838bb1adbe7ba370598f7",
+        "0eeb578394a316568ac47bc220f9539fe01fa67c"
+      ],
+      "prior_candidate": [
+        "4ce7f5d745857ed4b4caa5915828128233987e50",
+        "4f6925d70e1187ccf41854b47d5e1eeec1be00af"
+      ],
+      "new_main": [
+        "4f6925d70e1187ccf41854b47d5e1eeec1be00af",
+        "1513a4fdbc6a0362514ad1089a2d02f5e60d880c"
+      ],
+      "new_candidate": [
+        "8ae423cd8371c491ec2c30a438981b75627638c7",
+        "d7fc748b7f2233b71bf9dded66bce615da789813"
+      ]
+    },
+    "candidate_delta": [
+      "PLAN.md",
+      "doc/README.md",
+      "doc/WASM-REBUILD-PROCESS-CLEANUP-2026-12-01.md",
+      "doc/audit/2026-12-01/em-rebuild-process-cleanup/clean-source-controls.json",
+      "doc/audit/2026-12-01/em-rebuild-process-cleanup/closing-content-identity.json",
+      "doc/audit/2026-12-01/em-rebuild-process-cleanup/controls.tar.xz",
+      "doc/audit/2026-12-01/em-rebuild-process-cleanup/summary.json",
+      "scripts/test-em-library-rebuild.py",
+      "tests/wasm/em-library-rebuild.py"
+    ],
+    "main_delta": [
+      ".github/workflows/ccpp.yml",
+      "doc/I51-PARITY.md",
+      "doc/I51-PLAN.md",
+      "doc/I51-REGALLOC.md",
+      "mach/i51/README",
+      "mach/i51/be/ra.h",
+      "mach/i51/libem/CLOBBERS",
+      "mach/i51/libem/arith4.s",
+      "mach/i51/libem/cmp.s",
+      "mach/i51/libem/float.s",
+      "mach/i51/libem/frame.s",
+      "mach/i51/libem/stack.s",
+      "scripts/test-i51-output.py"
+    ],
+    "overlap": [],
+    "expected_leaf_count": 9132,
+    "actual_leaf_count": 9132,
+    "mismatching_paths": [],
+    "union_identity_passed": true,
+    "meaning": "The new candidate is the exact union of the old candidate and externally merged PR107. It has substantive compiler/runtime changes; old source qualification does not qualify it."
+  },
+  "limits": [
+    "Native compiler/codec/archiver executables and complete staged Algol archives are absent; their reported hashes and unchanged-during-run observations are not independently rehashed here.",
+    "Algol line counts remain observations; logical filenames, retained member hashes and decoded records were verified.",
+    "Padding extraction outputs were not retained; that one control is a recorded successful command/boolean plus unchanged archive snapshots.",
+    "This audit replays retained bytes and receipts, not live compiler, browser, emulator, or hardware execution.",
+    "Complete actual EM-library regeneration and the all-target WASM package are separate previously audited gates; these macOS metadata/padding artifacts do not repeat or replace them.",
+    "The new thirteen-path PR107 compiler/runtime integration requires fresh qualification. Old-source success is not current merge readiness.",
+    "Job-log connector retrieval failed with Transport closed; no complete native build-log review is claimed."
+  ]
+}
