@@ -42,7 +42,9 @@ delivery remain open. After two arm64 attempts ended before runner assignment,
 the Intel macOS replay at exact source `4c9ee7a2` reached its 30-minute job
 limit in run `46979284131`. Its host/source and MIPS receipts are retained;
 the cancelled build is not a passing Mac result. A bounded replay with more
-build time and a retained command log is being prepared.
+build time and a retained command log is running in [46987421479](https://github.com/CrispStrobe/ack/actions/runs/46987421479);
+its [reviewed preparation](doc/audit/2026-12-02/runtime-archive-order/integrated-main-4c9ee7a2/native-hosts/intel-retry/README.md)
+preserves the pinned source and all original commands.
 
 The [delivery record](doc/WASM-DELIVERY-2026-12-02.md) separates the completed
 candidate results, the resumed `d2da1324` audit and the new `4c9ee7a2` gates.

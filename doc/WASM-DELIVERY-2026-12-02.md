@@ -5,7 +5,8 @@ has passed at that exact source and separately at reconciled PR source
 `2f2f75c6`; both audited packages match the published release's delivered
 content.** Linux, Windows, numerical and consumer checks are complete. macOS
 host qualification remains open after the first isolated Intel replay reached
-its 30-minute job limit. A bounded replay is being prepared. `default` stays at
+its 30-minute job limit. The bounded Intel replay is running in
+[46987421479](https://github.com/CrispStrobe/ack/actions/runs/46987421479). `default` stays at
 `4ce1a9b1` until the remaining gates and guarded alignment finish. Earlier
 qualification and failure records retain their original identities.
 
@@ -40,8 +41,11 @@ capacity warning. The first isolated Intel replay in
 was cancelled after reaching its 30-minute job limit. Its actual host is
 macOS 15.7.9 on x86-64, and its clean checkout is exact source `4c9ee7a2`.
 The MIPS and source/host artifacts are retained, but no optimizer or EM
-metadata artifact was produced. A bounded retry with a retained command log
-is being prepared; a complete passing job remains required.
+metadata artifact was produced. The [bounded retry](audit/2026-12-02/runtime-archive-order/integrated-main-4c9ee7a2/native-hosts/intel-retry/README.md)
+retains all 17 exact commands, adds a command-log artifact, and uses a 60-minute
+job limit with a 55-minute make-step limit. Workflow head `cfef448b` started
+run `46987421479`, job `143844855144`, on an Intel runner. A complete passing
+job and independent audits of its actual artifacts remain required.
 
 ### Completed and remaining combined-source gates
 

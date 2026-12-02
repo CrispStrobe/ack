@@ -1,0 +1,50 @@
+diff --git a/.github/workflows/ccpp.yml b/.github/workflows/ccpp.yml
+index e4ffa168f..8603e804d 100644
+--- a/.github/workflows/ccpp.yml
++++ b/.github/workflows/ccpp.yml
+@@ -20,7 +20,7 @@ permissions:
+ jobs:
+   build-macos:
+     runs-on: macos-15-intel
+-    timeout-minutes: 30
++    timeout-minutes: 60
+     steps:
+     - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+       with:
+@@ -105,7 +105,13 @@ jobs:
+         path: .obj/mips-table-reproducibility/
+         if-no-files-found: warn
+     - name: make
++      shell: bash
++      timeout-minutes: 55
+       run: |
++        set -euo pipefail
++        qualification_dir="$RUNNER_TEMP/ack-intel-macos-qualification"
++        mkdir -p "$qualification_dir"
++        cat > "$qualification_dir/build-and-regressions.sh" <<'ACK_COMMANDS'
+         gmake
+         python3 tests/archiver/member-list.py
+         python3 scripts/test-c-source-metadata.py --staging .obj/staging --output .obj/em-library-reproducibility/source
+@@ -123,6 +129,9 @@ jobs:
+         python3 tests/inttypes/check-printf-native.py --require-long-bits=64
+         python3 scripts/test-host-subprocess.py
+         python3 scripts/test-host-tempfiles.py --ack .obj/staging/bin/ack
++        ACK_COMMANDS
++        bash -e -o pipefail -x "$qualification_dir/build-and-regressions.sh" 2>&1 \
++          | tee "$qualification_dir/build-and-regressions.log"
+     - name: Preserve optimizer binary-output regression
+       if: always()
+       uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+@@ -144,3 +153,12 @@ jobs:
+         name: ack-intel-macos-source-host-4c9ee7a2-${{ github.run_id }}-${{ github.run_attempt }}
+         path: ${{ runner.temp }}/ack-intel-macos-qualification/source-host.json
+         if-no-files-found: error
++    - name: Preserve build and regression command log
++      if: always()
++      uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
++      with:
++        name: ack-intel-macos-command-log-4c9ee7a2-${{ github.run_id }}-${{ github.run_attempt }}
++        path: |
++          ${{ runner.temp }}/ack-intel-macos-qualification/build-and-regressions.sh
++          ${{ runner.temp }}/ack-intel-macos-qualification/build-and-regressions.log
++        if-no-files-found: error

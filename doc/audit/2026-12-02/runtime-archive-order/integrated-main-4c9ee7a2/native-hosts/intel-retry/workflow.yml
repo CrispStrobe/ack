@@ -1,0 +1,164 @@
+name: ACK Intel macOS qualification (4c9ee7a2)
+
+# Isolated one-off qualification. The workflow commit differs from the
+# exact main source checked out below. Do not merge this workflow overlay.
+env:
+  PYTHONPATH: ${{ github.workspace }}/.obj/python-deps
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.head_ref || github.ref }}
+  cancel-in-progress: true
+
+on:
+  push:
+    branches:
+    - ci/macos-intel-4c9ee7a2-20261202
+
+permissions:
+  contents: read
+
+jobs:
+  build-macos:
+    runs-on: macos-15-intel
+    timeout-minutes: 60
+    steps:
+    - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      with:
+        ref: 4c9ee7a2d19df66f12568a034bdc3f3c14e91806
+    - name: Verify and record clean pinned source and Intel macOS host
+      shell: bash
+      run: |
+        python3 - <<'PY'
+        import datetime
+        import json
+        import os
+        from pathlib import Path
+        import platform
+        import subprocess
+        
+        def capture(*args):
+            result = subprocess.run(args, text=True, stdout=subprocess.PIPE, stderr=subprocess.PIPE)
+            return {"command": list(args), "exit_code": result.returncode,
+                    "stdout": result.stdout.strip(), "stderr": result.stderr.strip()}
+        
+        checks = {
+            "commit": capture("git", "rev-parse", "HEAD"),
+            "tree": capture("git", "rev-parse", "HEAD^{tree}"),
+            "status_including_ignored": capture("git", "status", "--porcelain=v1", "--untracked-files=all", "--ignored=matching"),
+            "uname_system": capture("uname", "-s"),
+            "uname_machine": capture("uname", "-m"),
+            "sw_vers": capture("sw_vers"),
+            "arm64_capable": capture("sysctl", "-n", "hw.optional.arm64"),
+            "rosetta_translated": capture("sysctl", "-n", "sysctl.proc_translated"),
+        }
+        expected_commit = "4c9ee7a2d19df66f12568a034bdc3f3c14e91806"
+        expected_tree = "e27db8a8af3c55047fb039f924e5cc19737e8903"
+        failures = []
+        for key in ("commit", "tree", "status_including_ignored", "uname_system", "uname_machine", "sw_vers"):
+            if checks[key]["exit_code"] != 0:
+                failures.append(key + " command failed")
+        expected = {"commit": expected_commit, "tree": expected_tree,
+                    "status_including_ignored": "", "uname_system": "Darwin", "uname_machine": "x86_64"}
+        for key, value in expected.items():
+            if checks[key]["stdout"] != value:
+                failures.append(key + " mismatch")
+        if platform.system() != "Darwin" or platform.machine() != "x86_64":
+            failures.append("Python host platform mismatch")
+        if os.environ.get("RUNNER_OS") != "macOS" or os.environ.get("RUNNER_ARCH") != "X64":
+            failures.append("Actions runner platform mismatch")
+        if any(checks[key]["stdout"] == "1" for key in ("arm64_capable", "rosetta_translated")):
+            failures.append("Apple Silicon or Rosetta detected")
+        if os.environ.get("GITHUB_EVENT_NAME") != "push" or os.environ.get("GITHUB_REF") != "refs/heads/ci/macos-intel-4c9ee7a2-20261202":
+            failures.append("Unexpected triggering event/ref")
+        if os.environ.get("GITHUB_REPOSITORY") != "CrispStrobe/ack":
+            failures.append("Unexpected repository")
+        receipt = {
+            "schema_version": 1, "scope": "Intel macOS only; no arm64 qualification",
+            "recorded_utc": datetime.datetime.now(datetime.timezone.utc).isoformat(),
+            "expected_source": {"commit": expected_commit, "tree": expected_tree},
+            "source_and_host_commands": checks,
+            "python_host": {"system": platform.system(), "machine": platform.machine(), "version": platform.python_version()},
+            "ci": {key: os.environ.get(key) for key in (
+                "GITHUB_REPOSITORY", "GITHUB_WORKFLOW", "GITHUB_WORKFLOW_REF", "GITHUB_WORKFLOW_SHA",
+                "GITHUB_EVENT_NAME", "GITHUB_REF", "GITHUB_SHA", "GITHUB_RUN_ID", "GITHUB_RUN_ATTEMPT", "GITHUB_JOB",
+                "RUNNER_OS", "RUNNER_ARCH", "RUNNER_NAME", "ImageOS", "ImageVersion")},
+            "passed": not failures, "failures": failures,
+        }
+        output = Path(os.environ["RUNNER_TEMP"]) / "ack-intel-macos-qualification" / "source-host.json"
+        output.parent.mkdir(parents=True, exist_ok=True)
+        output.write_text(json.dumps(receipt, indent=2) + "\n", encoding="utf-8")
+        print(json.dumps(receipt, indent=2))
+        if failures:
+            raise SystemExit("Source/host qualification failed: " + "; ".join(failures))
+        PY
+    - name: brew
+      run: brew install python lua@5.4 coreutils make libconfig pkg-config
+    - name: Python build dependencies
+      run: python3 -m pip install --target .obj/python-deps libconf==2.0.1
+    - name: Check reproducible MIPS assembler tables
+      run: python3 scripts/test-mips-table-reproducibility.py
+    - name: Preserve MIPS table reproducibility controls
+      if: always()
+      uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+      with:
+        name: ack-mips-tables-macos-${{ github.sha }}
+        path: .obj/mips-table-reproducibility/
+        if-no-files-found: warn
+    - name: make
+      shell: bash
+      timeout-minutes: 55
+      run: |
+        set -euo pipefail
+        qualification_dir="$RUNNER_TEMP/ack-intel-macos-qualification"
+        mkdir -p "$qualification_dir"
+        cat > "$qualification_dir/build-and-regressions.sh" <<'ACK_COMMANDS'
+        gmake
+        python3 tests/archiver/member-list.py
+        python3 scripts/test-c-source-metadata.py --staging .obj/staging --output .obj/em-library-reproducibility/source
+        python3 tests/archiver/padding.py --aal .obj/staging/bin/aal --output .obj/em-library-reproducibility/padding
+        python3 scripts/test-a68-library-metadata.py --staging .obj/staging --output .obj/em-library-reproducibility/a68-source
+        python3 scripts/test-em-opt-binary.py --staging .obj/staging
+        python3 scripts/test-native-numerics.py --require-long-bits=64 --arithmetic-only
+        python3 scripts/test-decimal-conversion.py --require-long-bits=64
+        python3 scripts/test-ieee-emission.py --require-long-bits=64
+        python3 scripts/test-em-float-transport.py
+        python3 scripts/test-assembler-floats.py
+        python3 scripts/test-m2-specials.py --platform linux386
+        python3 scripts/test-m2-specials.py --platform linux68k
+        python3 tests/inttypes/check-native.py --require-long-bits=64
+        python3 tests/inttypes/check-printf-native.py --require-long-bits=64
+        python3 scripts/test-host-subprocess.py
+        python3 scripts/test-host-tempfiles.py --ack .obj/staging/bin/ack
+        ACK_COMMANDS
+        bash -e -o pipefail -x "$qualification_dir/build-and-regressions.sh" 2>&1 \
+          | tee "$qualification_dir/build-and-regressions.log"
+    - name: Preserve optimizer binary-output regression
+      if: always()
+      uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+      with:
+        name: ack-em-opt-binary-macos-${{ github.sha }}
+        path: .obj/em-opt-binary/
+        if-no-files-found: warn
+    - name: Preserve EM library reproducibility controls
+      if: always()
+      uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+      with:
+        name: ack-em-library-reproducibility-macos-${{ github.sha }}
+        path: .obj/em-library-reproducibility/
+        if-no-files-found: warn
+    - name: Preserve pinned source and Intel host receipt
+      if: always()
+      uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+      with:
+        name: ack-intel-macos-source-host-4c9ee7a2-${{ github.run_id }}-${{ github.run_attempt }}
+        path: ${{ runner.temp }}/ack-intel-macos-qualification/source-host.json
+        if-no-files-found: error
+    - name: Preserve build and regression command log
+      if: always()
+      uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+      with:
+        name: ack-intel-macos-command-log-4c9ee7a2-${{ github.run_id }}-${{ github.run_attempt }}
+        path: |
+          ${{ runner.temp }}/ack-intel-macos-qualification/build-and-regressions.sh
+          ${{ runner.temp }}/ack-intel-macos-qualification/build-and-regressions.log
+        if-no-files-found: error

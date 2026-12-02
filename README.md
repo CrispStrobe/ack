@@ -26,7 +26,8 @@ independently audited. Focused initializer qualification adds six native/WASM
 byte comparisons and twelve checked execution observations. macOS host
 qualification and guarded `main`/`default` alignment remain open. The first
 isolated Intel Mac replay at exact source `4c9ee7a2` reached its 30-minute job
-limit; a bounded replay with retained command logs is being prepared.
+limit; a bounded replay with retained command logs is running in
+[46987421479](https://github.com/CrispStrobe/ack/actions/runs/46987421479).
 The two arm64 attempts ended before runner assignment.
 `default` still records the completed delivery at
 `4ce1a9b1`.

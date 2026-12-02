@@ -16,9 +16,10 @@ Intel regression artifacts** and no regression pass is claimed here.
 
 The two regression upload steps report `success`, which does not establish
 that their requested files existed or that an artifact was created. The
-cancellation cause and last command reached inside `make` remain unknown in
-the metadata inspected for this record. These observations do not establish
-whether any particular regression command ran or passed.
+later [public timeout annotation](../browser-timeout-annotations.json)
+establishes that the job exceeded its 30-minute execution limit. The last
+command reached inside `make` remains unknown. These observations do not
+establish whether any particular regression command ran or passed.
 
 [Availability receipt](artifact-availability.json) records the missing
 artifact names and binds this conclusion to byte hashes of the retained
