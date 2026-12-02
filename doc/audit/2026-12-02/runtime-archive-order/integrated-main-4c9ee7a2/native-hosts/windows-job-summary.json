@@ -1,0 +1,38 @@
+{
+  "status": "passed",
+  "scope": "Current-implementation Windows C/C++ CI job plus source-bound installer-byte audit; no installation execution.",
+  "baselineMain": "4c9ee7a2d19df66f12568a034bdc3f3c14e91806",
+  "workflowHead": "2f2f75c6f97761e40ab838044d310585dd8cfabc",
+  "actualCheckout": "068b39fdb17b6046208d04806c0eb82a452384b3",
+  "actualTree": "b403ed14f1389ef6b85d3a470f3611b4b4d04d42",
+  "run": 46962288066,
+  "job": 143753388064,
+  "jobUrl": "https://github.com/CrispStrobe/ack/actions/runs/46962288066/job/143753388064",
+  "startedAt": "2026-12-02T20:39:30Z",
+  "completedAt": "2026-12-02T21:02:43Z",
+  "successfulSteps": 11,
+  "allArtifactRunHeadAndDigestBindings": "verified",
+  "implementationLeavesCompared": 7995,
+  "checkoutEvidence": [
+    "API artifact/run/head binding",
+    "Downloaded early MIPS clean-source receipt with exact Git harness/generator hashes",
+    "Downloaded installer manifest revision/tree/time",
+    "Immutable synthetic Git commit with main and run-head parents"
+  ],
+  "checkoutLog": "Unavailable: connector returned Transport closed. No direct build-job checkout-log inspection is claimed.",
+  "otherJobs": [
+    {
+      "id": 143753387481,
+      "name": "build-macos",
+      "status": "queued",
+      "conclusion": null
+    },
+    {
+      "id": 143753389499,
+      "name": "build-linux",
+      "status": "completed",
+      "conclusion": "skipped"
+    }
+  ],
+  "installerAudit": "windows-package/windows-package-audit.json"
+}

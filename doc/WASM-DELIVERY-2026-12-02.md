@@ -30,8 +30,8 @@ Its immutable run head is `2f2f75c6`; the observed Windows merge checkout
 `068b39fd` has the same complete tree as that head and all 7,995 implementation
 leaves equal current main. The source receipts are retained separately in the
 [native-host audit](audit/2026-12-02/runtime-archive-order/integrated-main-4c9ee7a2/native-hosts/README.md).
-The run request, queued jobs and early source receipts are not completed native
-host qualification results.
+The early source receipt alone does not establish a completed native job.
+Windows has since completed as recorded below; macOS remains queued.
 
 ### Completed and remaining combined-source gates
 
@@ -43,7 +43,8 @@ host qualification results.
 | Public WASM release | Run `46961761423` passed all 14 package and four publication steps. The [strict release audit](audit/2026-12-02/runtime-archive-order/integrated-main-4c9ee7a2/brickwright-release/README.md) verifies all 146 entries, 551 decoded payloads, 218 canonical archives, the exact source tag and all four public API asset identities against downloaded workflow bytes. |
 | Focused #122 initializer regression | The [retained replay](audit/2026-12-02/runtime-archive-order/integrated-main-4c9ee7a2/wasm/initializer-replay-summary.json) compares six native/WASM binaries and checks twelve executions across CP/M's two-byte and EM44's four-byte models. Positive `-O0`/`-O1` cases and deliberate failures pass their explicit contracts. |
 | Full original-main WASM/browser gate | Run `46960853697` resumed after its dependency step was delayed. Its own completed workflow and artifact audit remain open. The earlier stalled observation and [resumption observation](audit/2026-12-02/runtime-archive-order/integrated-main-4c9ee7a2/wasm/resumed-workflow-observation.json) are retained. |
-| macOS and Windows compiler hosts | Run `46962288066` remains open. Its source equivalence has been checked; completed host results remain required. |
+| Windows compiler host | Job `143753388064` in run `46962288066` passed all eleven steps. Its [source-bound summary](audit/2026-12-02/runtime-archive-order/integrated-main-4c9ee7a2/native-hosts/windows-job-summary.json) and separately downloaded installer audit corroborate checkout `068b39fd`, whose implementation is identical to main. The installer remains labelled with its actual checkout, and no installer execution is claimed. |
+| macOS compiler host | Job `143753387481` in run `46962288066` remains queued. Its completed result and actual checkout evidence remain required. |
 
 The existing full WASM run on the reconciliation checkpoint,
 [46962273125](https://github.com/CrispStrobe/ack/actions/runs/46962273125), is

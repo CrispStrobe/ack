@@ -23,7 +23,8 @@ consumer CI; its Linux package/relocation, Windows installer bytes and
 [published WASM release](https://github.com/CrispStrobe/ack/releases/tag/brickwright-wasm-4c9ee7a2d19df66f12568a034bdc3f3c14e91806)
 are independently verified. Focused initializer qualification passes six
 native/WASM byte comparisons and twelve checked execution observations.
-The original-main full WASM run, separate macOS/Windows compiler jobs and
+The separate Windows compiler job has also passed with audited installer bytes.
+The original-main full WASM run, macOS compiler job and
 guarded `main`/`default` alignment remain open.
 The [delivery record](doc/WASM-DELIVERY-2026-12-02.md)
 keeps each result bound to its own source revision.

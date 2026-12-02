@@ -1,6 +1,6 @@
 # Native host qualification for the 4c9ee7a2 implementation
 
-**Source identity checked; complete macOS and Windows results remain pending.**
+**Windows passed and its installer bytes are audited; macOS remains pending.**
 This record covers [native PR run 46962288066](https://github.com/CrispStrobe/ack/actions/runs/46962288066),
 whose immutable workflow head is `2f2f75c6f97761e40ab838044d310585dd8cfabc`.
 It is separate from the main-push Linux gate and the generic Windows package
@@ -56,7 +56,32 @@ python3 -B verify-source-identity.py \
   --output /path/to/checkout-source-identity.json
 ```
 
-Actual final job outcomes, macOS checkout evidence and any separately audited
-Windows package will be recorded when available. Queued or skipped jobs remain
-distinct from executed passes. No retry or workflow trigger was issued by this
-audit.
+## Completed Windows job
+
+Windows job `143753388064` completed all 11 steps successfully at **21:02:43 UTC** on
+2 December 2026. Its [summary](windows-job-summary.json) verifies all actual
+step results, immutable run/head bindings, the corroborating source receipts,
+and the 7,995 implementation-leaf comparison. The raw
+[job response](windows-final-workflow-jobs.json) and
+[run response](windows-final-workflow-run.json) retain the separate queued macOS
+and deliberately skipped duplicate Linux job states. A mutable nested PR head
+is not used in that check.
+
+The separately downloaded installer artifact `15653123311` is **3,648,200
+bytes**, SHA-256 `869f913e9df21b08599453dd4639e82650d69f9edd6fc82fd9aa5314aa09cce3`.
+The [package audit](windows-package/windows-package-audit.json) verifies its
+three-file wrapper, CRCs, complete checksums, source manifest and x86-64 PE
+machine using the existing native-windows verifier. The installer itself is
+3,718,209 bytes, SHA-256 `0357852b51734d36775ec576f957c675c1775d67e5ecd165c92169e71a502886`.
+Its provenance remains at synthetic checkout `068b39fd`; it is not relabeled
+as a package built at main `4c9ee7a2`. The complete Git trees differ only in
+the explicitly excluded documentation, while every implementation leaf agrees.
+
+The large build-job log could not be downloaded (`Transport closed`), so direct
+checkout-log inspection is not claimed. The independently hashed early MIPS
+artifact and installer source manifest corroborate the exact checkout instead.
+The installer was not installed or executed by this audit.
+
+macOS completion and checkout evidence will be recorded when available. Queued
+or skipped jobs remain distinct from executed passes. No retry or workflow
+trigger was issued by this audit.

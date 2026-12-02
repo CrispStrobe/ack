@@ -28,8 +28,10 @@ consumer jobs have passed. Its Linux package/relocation, Windows installer
 bytes, and source-addressed public WASM release have passed independent audits.
 A focused replay of the new local-initializer regression passes six native/WASM
 binary comparisons and twelve checked execution observations, including the
-deliberately failing controls. The original-main full WASM run and separate
-macOS/Windows compiler jobs remain open, as does guarded delivery.
+deliberately failing controls. The separate Windows compiler job has also
+passed all eleven steps on the verified equivalent implementation, and its
+installer bytes are audited. The original-main full WASM run and macOS
+compiler job remain open, as does guarded delivery.
 
 The [delivery record](doc/WASM-DELIVERY-2026-12-02.md) separates the completed
 candidate results, the resumed `d2da1324` audit and the new `4c9ee7a2` gates.
