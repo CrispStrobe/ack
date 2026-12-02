@@ -1,0 +1,114 @@
+{
+  "schema": "ack-wasm-final-main-retained-audit-v1",
+  "source": "4ce1a9b19285771b14a86b104b3f97285de3052d",
+  "tree": "499afd3317c8e86dfe3e2a4b8bb9ca0db885f087",
+  "sourceLeaves": 9132,
+  "sourceManifest": {
+    "dirty": false,
+    "changedPaths": [],
+    "sourceTreeSha256": "d4e3d589e565d80da0d71733d5b688caf32ad4655a62802879f95e178b4f2e52",
+    "matchesCandidateManifest": true,
+    "independentDigestRecomputed": false
+  },
+  "integration": {
+    "pr105Merged": "4f6925d70e1187ccf41854b47d5e1eeec1be00af",
+    "pr108Merged": "4ce1a9b19285771b14a86b104b3f97285de3052d",
+    "candidate": "2c48ceb8e556025ba2ebe38a0ab510c61a7061a6",
+    "candidateTreeIdentical": true,
+    "mergedAt": "2026-12-02T06:09:50Z",
+    "preMergeAllGreen": false,
+    "candidateEventuallyPassedJobs": 10,
+    "mainActualJobsPassed": 7,
+    "defaultBefore": "92e02dc9ebf543ce99da16be6b301eb18b668cb1",
+    "mainAhead": 386,
+    "mainBehind": 0
+  },
+  "artifact": {
+    "run": 46822491637,
+    "id": 15580062294,
+    "bytes": 188616793,
+    "sha256": "349eadd9cffc8e036f99d46b9132724e4bf21b45319eee0030b7500e2e1f6dc6",
+    "zipEntries": 33105,
+    "crcPassed": true
+  },
+  "full": {
+    "zip": {
+      "bytes": 11549183,
+      "sha256": "3a11e0ab4ca0d69a7d1f3231554d27f89227f09f43acc08f3335e6cbf45be42d"
+    },
+    "manifest": {
+      "bytes": 208020,
+      "sha256": "0958cebaeaacc08b8c82dbb1489b89198d9c1283b80f28f105cfe02f22592dce"
+    },
+    "files": 146,
+    "payloads": 550,
+    "targets": 23,
+    "pairs": 148
+  },
+  "mips": {
+    "zip": {
+      "bytes": 1705192,
+      "sha256": "5ad569d5950fb0845e93311a321227e7a9375a48d19f5c1561f22ecb629038e3"
+    },
+    "manifest": {
+      "bytes": 40079,
+      "sha256": "787f095f4bab11af992697ceaaddc5346ed4d6d5d026487894fa07ca76f8b3cc"
+    },
+    "files": 58,
+    "payloads": 102,
+    "targets": 1,
+    "pairs": 7
+  },
+  "matrix": {
+    "referencesRehashed": 4200,
+    "actualByteComparisons": 2396,
+    "fullPerHost": {
+      "comparisons": 592,
+      "executedReceiptsPassed": 408,
+      "notRun": 184
+    },
+    "mipsNode": {
+      "comparisons": 28,
+      "executedReceiptsPassed": 28,
+      "notRun": 0
+    }
+  },
+  "public": {
+    "referencesRehashed": 111,
+    "comparisons": 74
+  },
+  "editor": {
+    "actualDownloadsCompared": 189
+  },
+  "regeneration": {
+    "membersCompared": 2460,
+    "normalizedArchivesCompared": 34,
+    "scheduledRecipeSet": 2528,
+    "executedRecipeSet": 2528,
+    "retainedOutputHashesVerified": 2528,
+    "nativeInventoryRecordsBefore": 646,
+    "nativeInventoryRecordsAfter": 646,
+    "nativeRawArchiveChanges": 34,
+    "nativeBeforeSha256": "31bf20c29a6b7576396e466695dafa0a051bb908b2214590c9407f06fc3fc1e1",
+    "nativeAfterSha256": "b456df8529d81b1725957b2083087c9d181828168bec98d0041ad6a6200e73c0",
+    "protectedInputPlanEntries": 3466,
+    "summary": {
+      "bytes": 2010379,
+      "sha256": "695df0fc268c2ccfdb6662904f11304576869bbabf9a4864b1467f96bb48fb94"
+    }
+  },
+  "occam": {
+    "rowsCheckedAgainstPinnedHarnessLiterals": 362,
+    "binaryReferences": 250,
+    "interpreterLogs": 90
+  },
+  "otherQualificationReports": "All other qualification.json top-level status=passed or passed=true; no exhaustive other runtime row replay.",
+  "limitations": [
+    "Retained CI evidence audit, not a local rerun of compiler, browser or target emulators.",
+    "Source inventory digest read from matching manifest/receipts and previous same-tree candidate manifest, not independently recomputed from all tracked bytes. Untruncated Git tree leaf count checked.",
+    "Matrix native/hosted membership equality and hosted receipt expectations verified; not all fixture expectations independently pinned to source.",
+    "Native staging inventory digest recomputed from records and exact changed set verified; protected original inputs not independently rehashed.",
+    "Occam receipt literals and membership verified against pinned harness; compiler rejection and runtime rejection stderr, removed file-roundtrip bytes and actual terminal/descriptor states are not retained, hence not independently replayed.",
+    "No whole-distribution reproducibility claim."
+  ]
+}
