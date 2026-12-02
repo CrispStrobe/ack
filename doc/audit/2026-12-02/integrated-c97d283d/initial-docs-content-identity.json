@@ -1,0 +1,19 @@
+{
+  "schema": "ack-docs-content-identity-v1",
+  "implementation": "c97d283d8df9c5500991f0750dde1b30de3207ed",
+  "documentation": "55ef2c5f753db1713ffcad83e774e95ad441ab99",
+  "changedPaths": [
+    "PLAN.md",
+    "README.md",
+    "doc/README.md",
+    "doc/WASM-DELIVERY-2026-12-02.md"
+  ],
+  "allOtherLeafEntriesIdentical": true,
+  "command": [
+    "git",
+    "diff",
+    "--name-only",
+    "c97d283d8df9c5500991f0750dde1b30de3207ed",
+    "55ef2c5f753db1713ffcad83e774e95ad441ab99"
+  ]
+}

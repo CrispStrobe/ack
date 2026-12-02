@@ -1,0 +1,26 @@
+{
+  "schema": "ack-integrated-wasm-continuation-v1",
+  "observedAt": "2026-12-02T08:39:13.443829+00:00",
+  "source": "c97d283d8df9c5500991f0750dde1b30de3207ed",
+  "tree": "f377559e9c9a8f1acad1cd4c984fc6a2bb50f68f",
+  "qualifiedDefault": "4ce1a9b19285771b14a86b104b3f97285de3052d",
+  "mergedPRs": [
+    108,
+    112,
+    110,
+    111
+  ],
+  "openImplementationPRsAtStart": [],
+  "documentationPR": 113,
+  "documentationHead": "55ef2c5f753db1713ffcad83e774e95ad441ab99",
+  "implementationStatus": "current-source qualification in progress; prior counts not relabelled",
+  "remoteSave": "GitHub connector Git data API; local git push unavailable",
+  "ownership": "8051 compiler/runtime remains with its existing owner; focused section oracle repair is separate",
+  "currentMainRuns": {
+    "native": 46841265434,
+    "wasm": 46841265523,
+    "numeric": 46841265572,
+    "packages": 46841265535,
+    "consumer": 46841265525
+  }
+}
