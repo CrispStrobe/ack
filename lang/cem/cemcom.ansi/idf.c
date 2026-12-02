@@ -612,6 +612,9 @@ int regtype(struct type* tp)
 {
 	switch (tp->tp_fund)
 	{
+		case SHORT:
+			/* a short that is a word is an int to the back end */
+			return tp->tp_size == word_size ? reg_any : -1;
 		case INT:
 		case LONG:
 			return reg_any;

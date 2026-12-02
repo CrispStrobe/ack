@@ -5,6 +5,7 @@
 */
 
 #include <stdarg.h>
+#include <ctype.h>
 #include <stdlib.h>
 #include <stdio.h>
 #include <errno.h>
@@ -329,7 +330,15 @@ int main(int argc, char* argv[])
 
 			case 'O':
 			{
-				int o = atoi(optarg);
+				int o;
+				if (!isdigit((unsigned char)optarg[0]))
+				{
+					/* a bare -O (ack passes "-O -O3" as two flags):
+					 * no level, and the next argument is a flag */
+					optind--;
+					break;
+				}
+				o = atoi(optarg);
 				if (o <= 2)
 					Ophase = &O2phases[0];
 				else if (o == 3)

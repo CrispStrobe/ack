@@ -75,6 +75,7 @@ build_descr("powerpc")
 build_descr("em22")
 build_descr("em24")
 build_descr("em44")
+build_descr("i51")
 
 cprogram(
     name="em_ego",

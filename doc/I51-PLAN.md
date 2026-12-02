@@ -701,6 +701,44 @@ The main route. Split into small, separately reviewable steps.
   when no frame stays; overlaying the arguments of exported procedures
   with the caller's pushes (an ABI change, the next item).
 
+- **M3.14 Register arguments for exported procedures**: measured, not
+  done (2026-12-02). Over the 47 linked sweep images (108,558 bytes)
+  after M3.13 the stack-argument machinery is 358 calls of the asp
+  routines (~1,200 bytes), 1,281 calls of the push routines and 122
+  argument copies at entry (~850 bytes). Registers would take the first
+  two argument words only (the rest stay pushed and dropped), need a
+  second entry point in every exported procedure (pointers and assembly
+  keep the stack convention: 3 to 9 bytes each), and every C-callable
+  assembly routine would need a register entry -- or more link-time
+  rewriting in led to fall back where one is missing. Net about 1,000 to
+  1,500 bytes, 1 to 1.5% of the image, for an ABI change: not worth it
+  now.
+- **M3.15 Constant folding**: done (2026-12-02; mach/i51/be/fold.h).
+  ego never ran its -O3 phases on i51: em_ego took a bare -O (ack
+  passes "-O -O3" as two flags) with the next argument as its level, so
+  "-O -O3" ran -O2's phases, and common subexpressions and constant
+  propagation need a machine description, which i51 lacked. Now em_ego
+  takes a bare -O without an argument, util/ego/descr/i51.descr (the
+  2-byte cost tables, no registers to allocate) is passed by the five
+  descrs, and the C front end marks a short of word size as a register
+  candidate like an int (on every target; on i51 uint16_t and int16_t
+  variables can then live in the pool and ego tracks them across calls).
+  be folds what ego leaves: words and longs through arithmetic, logic,
+  shifts, comparisons and conversions as the runtime computes them,
+  branches on known values (the code a known branch skips goes), dead
+  stores to locals, calls of trivial procedures of the file (a load or
+  constant returned) and the static procedures nothing calls any more;
+  a procedure left without locals is bare instead of a leaf. The fold
+  stops at anything that would trap (division by zero, shifts out of
+  range). Measured (stc12 sweep, CI): foldoverflow 1695 -> 724 bytes
+  (SDCC 742), foldcii 1726 -> 1387 (1025), table -107, calloc -57; over
+  the 34 tests both compilers passed before, ACK's images go from 1.02x
+  to 0.99x SDCC's size and 1.45x to 1.44x its cycles. bug-203 (which
+  exercises ego's strength reduction, now actually run) is 32 bytes
+  larger and a third faster; nothing else is larger.
+  mach/i51/tests/fold.c checks the folds at -O3 against the runtime's
+  results on all five platforms.
+
 ### M4 — Language matrix on `i51`
 
 Pascal, Modula-2 and ACK BASIC on `plat/stc12`, same cell discipline as the

@@ -260,8 +260,12 @@ Targets: STC12C5A60S2, STC15F2K60S2, STC89C52(RC), STC15W408AS, generic
   links only what it uses. The semantics are util/emvm's, so the VM and
   its test results are the reference.
 
-  be reads the whole file before emitting and has two paths per
-  procedure (doc/I51-REGALLOC.md): the register-allocating path, on by
+  be reads the whole file before emitting. It first folds what ego
+  leaves of constant expressions (mach/i51/be/fold.h: arithmetic,
+  conversions and branches on known values as the runtime computes them,
+  dead stores, calls of trivial procedures; I51-PLAN M3.15; ego itself
+  runs with util/ego/descr/i51.descr at -O2 and up), then has two paths
+  per procedure (doc/I51-REGALLOC.md): the register-allocating path, on by
   default, keeps a compile-time model of the EM stack in registers and
   emits 16-bit operations inline (4-byte ones through the register
   forms of section 3); what it does not handle (sets, blocks, lxl/lxa,
