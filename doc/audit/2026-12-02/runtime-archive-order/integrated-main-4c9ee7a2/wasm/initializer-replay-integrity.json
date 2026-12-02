@@ -1,0 +1,17 @@
+{
+  "status": "passed",
+  "retainedArtifactAndLogRecordsRehashed": 18,
+  "compilerArtifactPairsCompared": 6,
+  "actualOutputExitObservationsChecked": 12,
+  "allDeclaredBytesRetained": true,
+  "helperSha256": "90cbf1574feb4368ad999b45126a7f9ddda8eab1718ee3bd69ce815fc32083d0",
+  "packageManifest": {
+    "bytes": 208290,
+    "sha256": "9e6bd2182d315cd64513649f4d1159209e10d8801c6e38ef81219c5559b21425"
+  },
+  "nativeSourceManifest": {
+    "path": "SOURCE.json",
+    "bytes": 546,
+    "sha256": "a7b5ce05b13bb44c6b2cbebe9ed496cd3b3eaf27edac164a450fb403959bbdc2"
+  }
+}

@@ -64,6 +64,7 @@ const report = {schemaVersion: 1, status: 'running', source: revision,
     compilerTimeoutMs: 90000, runnerTimeoutMs: 30000, cells: [],
     limits: ['Focused initializer fixtures, not language-wide conformance.',
         'CP/M uses the packaged 8080 worker; EM44 uses the existing checked native/Wasm interpreters.',
+        'The standard CP/M C exit path does not set the emulator BDOS108 exit-code extension. CP/M failure controls require exact failure output and normal runner exit0; EM44 also requires guest exit9.',
         'Native package provenance and complete inventory are separately audited in ../native-linux.']};
 assert.equal(sourceManifest.repository, 'https://github.com/CrispStrobe/ack');
 assert.equal(sourceManifest.revision, revision, 'native package source');
@@ -140,7 +141,9 @@ try {
                 const text = negative ? fixture.replace('s9[8] == 9', 's9[8] == 8') : fixture;
                 const files = {'fixture.c': text, 'test.h': headerBytes.toString('utf8'), 'driver.c': driver};
                 for (const [name, content] of Object.entries(files)) await writeFile(join(directory, name), content);
-                const expected = {exitCode: negative ? 9 : 0,
+                const expected = {exitCode: target === 'cpm' ? 0 : (negative ? 9 : 0),
+                    driverRequestedExitCode: negative ? 9 : 0,
+                    guestExitStatusAvailable: target !== 'cpm',
                     stdout: negative ? 'odd local initializer failure\n' : 'odd local initializers: ok\n'};
                 const extension = target === 'cpm' ? '.com' : '.out';
                 const nativeFile = 'native' + extension, hostedFile = 'hosted' + extension;
@@ -176,7 +179,7 @@ try {
                             exitCode: result.exitCode, stdoutHex: Buffer.from(result.stdout).toString('hex'),
                             stderrHex: Buffer.from(result.stderr).toString('hex'), steps: result.steps};
                         cell.executions.push(observation);
-                        assert.equal(result.exitCode, expected.exitCode, id + ' guest exit');
+                        assert.equal(result.exitCode, expected.exitCode, id + ' CP/M runner termination');
                         assert.equal(stdout, expected.stdout, id + ' guest output');
                         assert.equal(result.stderr.length, 0);
                         observation.status = 'passed';

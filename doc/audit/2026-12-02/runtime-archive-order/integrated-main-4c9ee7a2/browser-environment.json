@@ -1,0 +1,33 @@
+{
+  "schemaVersion": 1,
+  "scope": "Optional local browser availability probe; no compiler/browser fixture executed",
+  "sourceUnderQualification": "4c9ee7a2d19df66f12568a034bdc3f3c14e91806",
+  "playwrightVersion": "1.62.0",
+  "observations": [
+    {
+      "engine": "chromium",
+      "method": "default Playwright launch",
+      "status": "unavailable",
+      "reason": "Expected bundled chromium_headless_shell-1234 executable absent"
+    },
+    {
+      "engine": "firefox",
+      "method": "default Playwright launch",
+      "status": "unavailable",
+      "reason": "Expected bundled firefox-1538 executable absent"
+    },
+    {
+      "engine": "webkit",
+      "method": "default Playwright launch",
+      "status": "unavailable",
+      "reason": "Expected bundled webkit-2336 pw_run.sh absent"
+    },
+    {
+      "engine": "chromium",
+      "method": "Playwright launch of installed /usr/bin/chromium",
+      "status": "launch-failed",
+      "reason": "Target page, context or browser has been closed before creating a page or running the fixture"
+    }
+  ],
+  "qualificationEffect": "No local browser claim. Current-source remote browser matrix remains required; focused initializer replay is scoped to Node compiler and CP/M/native-Wasm EM44 runners."
+}
