@@ -1,13 +1,51 @@
 # WASM delivery qualification — 2 December 2026
 
-**Predecessor `8ae423cd` has completed its ten applicable CI jobs and
-independent package and EM-regeneration audits. Current candidate `2c48ceb8`
-incorporates the subsequently merged PR #107 changes and requires fresh
-source-bound qualification.** Integration, final main checks and guarded
-main/default alignment remain open. The predecessor's evidence below keeps
-its original source and package identities.
+**PR #108 has been delivered at `4ce1a9b1`; the newer combined source
+`c97d283d` is undergoing fresh qualification.** The current continuation
+incorporates all recent merged work before making further changes. Earlier
+qualification and failure records below retain their original source identities.
 
 ## Current combined source
+
+| Boundary | Source and status |
+| --- | --- |
+| Delivered #108 integration | `4ce1a9b19285771b14a86b104b3f97285de3052d`, tree `499afd3317c8e86dfe3e2a4b8bb9ca0db885f087`; applicable CI and retained-package audit complete |
+| Verified `default` at continuation start | `4ce1a9b19285771b14a86b104b3f97285de3052d` |
+| Current integrated source | `c97d283d8df9c5500991f0750dde1b30de3207ed`, after #112's 8051 size changes, #110's documentation and #111's Occam evidence controls |
+| Open implementation PRs at continuation start | None; do not replay already merged branches |
+
+The prior [integrated-source audit](https://github.com/CrispStrobe/ack/blob/ee0048699bdac77fbf98f66ff52772b8598bed90/doc/audit/2026-12-02/final-main-4ce1a9b1-ci-audit/summary.json)
+and [guarded alignment receipt](https://github.com/CrispStrobe/ack/blob/ee0048699bdac77fbf98f66ff52772b8598bed90/doc/audit/2026-12-02/final-main-4ce1a9b1-ci-audit/default-alignment.json)
+record the completed delivery. The earlier external #108 merge preceded full
+qualification; its later passing results do not turn it into an all-green
+pre-merge event. The retained audit states its own limits, including that its
+source-inventory digest was not independently recomputed.
+
+The new source includes substantive compiler/runtime changes. It must complete
+its own full 148-pair/four-host matrix, editor/embedding/offline checks,
+regeneration gate and applicable native/consumer CI. Current-main runs are
+[native Linux](https://github.com/CrispStrobe/ack/actions/runs/46841265434),
+[WASM](https://github.com/CrispStrobe/ack/actions/runs/46841265523),
+[numerical runtime](https://github.com/CrispStrobe/ack/actions/runs/46841265572),
+[packages](https://github.com/CrispStrobe/ack/actions/runs/46841265535) and
+[consumer matrix](https://github.com/CrispStrobe/ack/actions/runs/46841265525).
+At this checkpoint the consumer jobs pass; the other gates are still running
+or queued. Their artifacts require independent verification when available.
+
+Ordinary pushes deliberately skip `ccpp.yml`'s macOS and Windows jobs. The
+documentation reconciliation PR requests those existing jobs with
+`ci:compiler`. Its source-content comparison must show that only the reviewed
+documentation differs from the implementation under qualification. A skipped
+job, or a passing job on an older compiler, cannot close this boundary.
+
+Keep the 8051 implementation with its existing owner, preserve archival
+evidence branches, and recheck remote refs immediately before any non-forced
+default update. No new release or consumer-pin promotion is part of this
+qualification continuation.
+
+## Earlier #107/#108 candidate checkpoint
+
+The following paragraphs record the state before #108's subsequent delivery.
 
 [PR #107](https://github.com/CrispStrobe/ack/pull/107) merged externally into
 `main` at `d7fc748b7f2233b71bf9dded66bce615da789813`.
