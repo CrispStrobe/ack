@@ -730,7 +730,12 @@ The main route. Split into small, separately reviewable steps.
   constant returned) and the static procedures nothing calls any more;
   a procedure left without locals is bare instead of a leaf. The fold
   stops at anything that would trap (division by zero, shifts out of
-  range). Measured (stc12 sweep, CI): see doc/I51-PARITY.md and the PR.
+  range). Measured (stc12 sweep, CI): foldoverflow 1695 -> 724 bytes
+  (SDCC 742), foldcii 1726 -> 1387 (1025), table -107, calloc -57; over
+  the 34 tests both compilers passed before, ACK's images go from 1.02x
+  to 0.99x SDCC's size and 1.45x to 1.44x its cycles. bug-203 (which
+  exercises ego's strength reduction, now actually run) is 32 bytes
+  larger and a third faster; nothing else is larger.
   mach/i51/tests/fold.c checks the folds at -O3 against the runtime's
   results on all five platforms.
 
