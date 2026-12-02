@@ -82,6 +82,27 @@ checkout-log inspection is not claimed. The independently hashed early MIPS
 artifact and installer source manifest corroborate the exact checkout instead.
 The installer was not installed or executed by this audit.
 
-macOS completion and checkout evidence will be recorded when available. Queued
-or skipped jobs remain distinct from executed passes. No retry or workflow
-trigger was issued by this audit.
+## First macOS attempt: cancelled before execution
+
+Job `143753387481` ended at **21:07:56 UTC** with conclusion `cancelled`,
+`runner_id: 0`, and no executed steps. The
+[attempt summary](macos-attempt-1-summary.json), raw
+[jobs](macos-attempt-1-jobs.json)/[run](macos-attempt-1-run.json), and
+[annotation-access result](macos-annotation-access.json) preserve that boundary.
+Its exact cancellation reason is unknown: the connector does not expose that
+annotation endpoint, and the public job page was unavailable through the web
+reader. This is not an ACK compiler/build failure or a macOS pass.
+
+Windows remains successful. The root continuation requested exactly one
+targeted retry of cancelled job `143753387481`; the tool returned success.
+The [retry record](macos-retry.json) and actual attempt-2
+[run](macos-attempt-2-initial-run.json)/[job](macos-attempt-2-initial-jobs.json)
+responses identify replacement macOS job `143787858124`, recorded at
+21:11:54 UTC, initially queued on the unchanged workflow head. No source,
+workflow, runner selection or timeout was changed. The cancellation cause
+remains unknown, and the request is not a macOS pass.
+
+Attempt 2 exposes the preserved Windows success as API job record
+`143787964596`, with the same original start/completion times. It is not counted
+as a new Windows execution. The original verified Windows job and its evidence
+remain recorded above. This subtask has issued no retry or trigger.

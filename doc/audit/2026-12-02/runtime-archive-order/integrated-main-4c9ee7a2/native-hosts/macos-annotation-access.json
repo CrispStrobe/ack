@@ -1,0 +1,10 @@
+{
+  "status": "unavailable",
+  "endpoint": "https://api.github.com/repos/CrispStrobe/ack/check-runs/143753387481/annotations",
+  "connectorResult": {
+    "error": "HTTPError: 400: GitHub Fetch URL is not an allowed public GitHub repository or search endpoint. (Response: None)",
+    "error_code": "INVALID_ARGUMENT"
+  },
+  "publicJobPage": "https://github.com/CrispStrobe/ack/actions/runs/46962288066/job/143753387481",
+  "publicWebRead": "URL not accessible via web tool; exact cancellation reason not established by these attempts"
+}

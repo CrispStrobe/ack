@@ -1,0 +1,18 @@
+{
+  "status": "cancelled-before-execution",
+  "run": 46962288066,
+  "attempt": 1,
+  "job": 143753387481,
+  "head": "2f2f75c6f97761e40ab838044d310585dd8cfabc",
+  "recordedStartedAt": "2026-12-02T20:20:54Z",
+  "completedAt": "2026-12-02T21:07:56Z",
+  "runnerId": 0,
+  "executedSteps": 0,
+  "conclusion": "cancelled",
+  "cancellationReason": "Unknown: annotation endpoint unsupported by connector and public job page unavailable through web reader. No compiler/build failure is inferred.",
+  "windowsPreserved": {
+    "job": 143753388064,
+    "conclusion": "success"
+  },
+  "retry": "No retry issued by this subtask; root coordinates a single targeted retry."
+}

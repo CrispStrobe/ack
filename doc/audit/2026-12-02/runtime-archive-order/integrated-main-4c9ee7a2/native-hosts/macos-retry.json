@@ -1,0 +1,21 @@
+{
+  "action": "rerun_workflow_job",
+  "targetJob": 143753387481,
+  "rootReportedToolSuccess": true,
+  "numberOfRetries": 1,
+  "workflowRun": 46962288066,
+  "immutableWorkflowHead": "2f2f75c6f97761e40ab838044d310585dd8cfabc",
+  "newRunAttempt": 2,
+  "replacementMacosJob": 143787858124,
+  "replacementRecordedStartedAt": "2026-12-02T21:11:54Z",
+  "observedStatus": "queued",
+  "sourceOrWorkflowChanges": false,
+  "windowsResultPreserved": {
+    "originalJob": 143753388064,
+    "latestApiJobRecord": 143787964596,
+    "status": "success",
+    "sameStartedAt": "2026-12-02T20:39:30Z",
+    "note": "Attempt 2 includes a new API record for the preserved Windows result. This is not counted as another Windows execution."
+  },
+  "limits": "Original macOS cancellation reason remains unknown. No macOS build result is established by this retry request. This subtask has not issued a retry."
+}

@@ -1,0 +1,175 @@
+{
+  "total_count": 3,
+  "jobs": [
+    {
+      "id": 143787858124,
+      "run_id": 46962288066,
+      "workflow_name": "C/C++ CI",
+      "head_branch": "docs/runtime-archive-qualification-20261202",
+      "run_url": "https://api.github.com/repos/CrispStrobe/ack/actions/runs/46962288066",
+      "run_attempt": 2,
+      "node_id": "CR_kwDOV_6Ntc8AAAAhemyYzA",
+      "head_sha": "2f2f75c6f97761e40ab838044d310585dd8cfabc",
+      "url": "https://api.github.com/repos/CrispStrobe/ack/actions/jobs/143787858124",
+      "html_url": "https://github.com/CrispStrobe/ack/actions/runs/46962288066/job/143787858124",
+      "status": "queued",
+      "conclusion": null,
+      "created_at": "2026-12-02T21:11:54Z",
+      "started_at": "2026-12-02T21:11:54Z",
+      "completed_at": null,
+      "name": "build-macos",
+      "steps": [],
+      "check_run_url": "https://api.github.com/repos/CrispStrobe/ack/check-runs/143787858124",
+      "labels": [
+        "macos-latest"
+      ],
+      "runner_id": null,
+      "runner_name": null,
+      "runner_group_id": null,
+      "runner_group_name": null
+    },
+    {
+      "id": 143787861340,
+      "run_id": 46962288066,
+      "workflow_name": "C/C++ CI",
+      "head_branch": "docs/runtime-archive-qualification-20261202",
+      "run_url": "https://api.github.com/repos/CrispStrobe/ack/actions/runs/46962288066",
+      "run_attempt": 2,
+      "node_id": "CR_kwDOV_6Ntc8AAAAhemylXA",
+      "head_sha": "2f2f75c6f97761e40ab838044d310585dd8cfabc",
+      "url": "https://api.github.com/repos/CrispStrobe/ack/actions/jobs/143787861340",
+      "html_url": "https://github.com/CrispStrobe/ack/actions/runs/46962288066/job/143787861340",
+      "status": "completed",
+      "conclusion": "skipped",
+      "created_at": "2026-12-02T21:11:55Z",
+      "started_at": "2026-12-02T21:11:55Z",
+      "completed_at": "2026-12-02T20:20:54Z",
+      "name": "build-linux",
+      "steps": [],
+      "check_run_url": "https://api.github.com/repos/CrispStrobe/ack/check-runs/143787861340",
+      "labels": [
+        "ubuntu-24.04"
+      ],
+      "runner_id": null,
+      "runner_name": null,
+      "runner_group_id": null,
+      "runner_group_name": null
+    },
+    {
+      "id": 143787964596,
+      "run_id": 46962288066,
+      "workflow_name": "C/C++ CI",
+      "head_branch": "docs/runtime-archive-qualification-20261202",
+      "run_url": "https://api.github.com/repos/CrispStrobe/ack/actions/runs/46962288066",
+      "run_attempt": 2,
+      "node_id": "CR_kwDOV_6Ntc8AAAAhem44tA",
+      "head_sha": "2f2f75c6f97761e40ab838044d310585dd8cfabc",
+      "url": "https://api.github.com/repos/CrispStrobe/ack/actions/jobs/143787964596",
+      "html_url": "https://github.com/CrispStrobe/ack/actions/runs/46962288066/job/143787964596",
+      "status": "completed",
+      "conclusion": "success",
+      "created_at": "2026-12-02T21:12:04Z",
+      "started_at": "2026-12-02T20:39:30Z",
+      "completed_at": "2026-12-02T21:02:43Z",
+      "name": "build-windows",
+      "steps": [
+        {
+          "name": "Set up job",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 1,
+          "started_at": "2026-12-02T20:39:31Z",
+          "completed_at": "2026-12-02T20:39:32Z"
+        },
+        {
+          "name": "Run msys2/setup-msys2@ec48f7c5447b3140e2b088413ae3a55687bccb6e",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 2,
+          "started_at": "2026-12-02T20:39:32Z",
+          "completed_at": "2026-12-02T20:41:21Z"
+        },
+        {
+          "name": "Run actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 3,
+          "started_at": "2026-12-02T20:41:21Z",
+          "completed_at": "2026-12-02T20:41:30Z"
+        },
+        {
+          "name": "Check reproducible MIPS assembler tables",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 4,
+          "started_at": "2026-12-02T20:41:30Z",
+          "completed_at": "2026-12-02T20:41:32Z"
+        },
+        {
+          "name": "Preserve MIPS table reproducibility controls",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 5,
+          "started_at": "2026-12-02T20:41:32Z",
+          "completed_at": "2026-12-02T20:41:33Z"
+        },
+        {
+          "name": "build",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 6,
+          "started_at": "2026-12-02T20:41:33Z",
+          "completed_at": "2026-12-02T21:02:29Z"
+        },
+        {
+          "name": "Preserve optimizer binary-output regression",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 7,
+          "started_at": "2026-12-02T21:02:29Z",
+          "completed_at": "2026-12-02T21:02:30Z"
+        },
+        {
+          "name": "Preserve EM library reproducibility controls",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 8,
+          "started_at": "2026-12-02T21:02:30Z",
+          "completed_at": "2026-12-02T21:02:33Z"
+        },
+        {
+          "name": "upload setup",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 9,
+          "started_at": "2026-12-02T21:02:33Z",
+          "completed_at": "2026-12-02T21:02:34Z"
+        },
+        {
+          "name": "Post Run actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 18,
+          "started_at": "2026-12-02T21:02:34Z",
+          "completed_at": "2026-12-02T21:02:37Z"
+        },
+        {
+          "name": "Complete job",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 19,
+          "started_at": "2026-12-02T21:02:37Z",
+          "completed_at": "2026-12-02T21:02:37Z"
+        }
+      ],
+      "check_run_url": "https://api.github.com/repos/CrispStrobe/ack/check-runs/143787964596",
+      "labels": [
+        "windows-latest"
+      ],
+      "runner_id": 1000540024,
+      "runner_name": "GitHub Actions 1000540024",
+      "runner_group_id": null,
+      "runner_group_name": "GitHub Actions"
+    }
+  ]
+}
