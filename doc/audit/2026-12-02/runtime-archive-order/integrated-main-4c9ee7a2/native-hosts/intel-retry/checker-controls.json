@@ -1,13 +1,21 @@
 {
   "schema_version": 1,
-  "scope": "Verifier controls only; synthetic command artifacts plus actual cancelled-job rejection. No successful retry, compiler execution or host qualification is claimed.",
+  "scope": "Verifier controls only; synthetic command artifacts and source inventories derived from pinned Git, plus actual cancelled-job rejection. No successful retry, compiler execution or host qualification is claimed.",
   "helper": {
-    "bytes": 13552,
-    "sha256": "ffa52ac4ffeba0b54e66415fabb852c68536dfaf67478dc913dd04626a80e751"
+    "bytes": 20079,
+    "sha256": "e8d826235b4aefc1e6575e5ddefedf3cfe96a49c26378c9c95971e0d01477683"
   },
   "pinned_command_script": {
     "bytes": 1089,
     "sha256": "b0dcd2cc8c6220abde096b7459d347ea5e7af4f376c70b473178d26d7de6a00f"
+  },
+  "canonical_git_inventory": {
+    "files": 9148,
+    "sha256": "1bc60c269ef3cad9f8eb7508af450d0ed7270e028ddb377a0da440235b6f180c"
+  },
+  "synthetic_host_inventory": {
+    "files": 9148,
+    "sha256": "cdc24eee709aaef755a00266ed7e1f054de11539e055a249725c7a6466775777"
   },
   "controls": [
     {
@@ -42,6 +50,65 @@
       "name": "incomplete inventory rejected",
       "expected": "rejection",
       "observed": "complete five-artifact inventory",
+      "passed": true
+    },
+    {
+      "name": "exact Git-derived host inventory accepted with eight observed symlink modes",
+      "expected": "acceptance",
+      "passed": true
+    },
+    {
+      "name": "changed regular bytes with repaired raw digest rejected",
+      "expected": "rejection",
+      "observed": "regular source entry differs from Git: .clang-format",
+      "passed": true
+    },
+    {
+      "name": "changed regular executable mode with repaired raw digest rejected",
+      "expected": "rejection",
+      "observed": "regular source entry differs from Git: bin/cc-and-mkdep.ack",
+      "passed": true
+    },
+    {
+      "name": "changed symlink target with repaired raw digest rejected",
+      "expected": "rejection",
+      "observed": "symlink source entry differs from Git: plat/linux68k/emu/musashi/example/m68k.h",
+      "passed": true
+    },
+    {
+      "name": "missing source entry with repaired raw digest rejected",
+      "expected": "rejection",
+      "observed": "retained source inventory entry count",
+      "passed": true
+    },
+    {
+      "name": "extra source entry with repaired raw digest rejected",
+      "expected": "rejection",
+      "observed": "retained source inventory entry count",
+      "passed": true
+    },
+    {
+      "name": "duplicate source entry with repaired raw digest rejected",
+      "expected": "rejection",
+      "observed": "duplicate retained source path",
+      "passed": true
+    },
+    {
+      "name": "reordered source entries with repaired raw digest rejected",
+      "expected": "rejection",
+      "observed": "retained source path membership/order",
+      "passed": true
+    },
+    {
+      "name": "unexpected symlink mode with repaired raw digest rejected",
+      "expected": "rejection",
+      "observed": "unexpected observed symlink mode: plat/linux68k/emu/musashi/example/m68k.h",
+      "passed": true
+    },
+    {
+      "name": "extra symlink metadata with repaired raw digest rejected",
+      "expected": "rejection",
+      "observed": "symlink source entry differs from Git: plat/linux68k/emu/musashi/example/m68k.h",
       "passed": true
     },
     {
@@ -98,7 +165,7 @@
       "passed": true
     }
   ],
-  "control_count": 15,
+  "control_count": 25,
   "passed": true,
   "qualification_passed": false
 }

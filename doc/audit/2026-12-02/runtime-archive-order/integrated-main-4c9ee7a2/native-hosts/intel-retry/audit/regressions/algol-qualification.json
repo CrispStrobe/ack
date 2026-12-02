@@ -1,0 +1,3006 @@
+{
+  "schemaVersion": 1,
+  "status": "passed",
+  "passed": true,
+  "scope": "Logical C ms_src filenames in staged EM24/EM44 liba68s.a members",
+  "limits": [
+    "Observed line counts are not independently validated.",
+    "Checkout identity does not establish staged archives' build provenance."
+  ],
+  "staging": "/Users/runner/work/ack/ack/.obj/staging",
+  "testSha256": "8dfb4299eeb85f7df61c9e2e28145adc1ae485ca182401bdbe33d692a8438d28",
+  "timeoutSeconds": 30,
+  "expectedMembers": 42,
+  "tools": {
+    "aal": {
+      "path": "/Users/runner/work/ack/ack/.obj/staging/bin/aal",
+      "bytes": 27928,
+      "sha256": "d10efb4a3de5dff84d65f151e81647a64321c4bdf66560415575406203abfb49"
+    },
+    "em_decode": {
+      "path": "/Users/runner/work/ack/ack/.obj/staging/lib/ack/em_decode",
+      "bytes": 30472,
+      "sha256": "adc80ee9f69caa1176561d83bdcf8a23a91dd3147071d098df317aa2f6779a88"
+    }
+  },
+  "archives": {
+    "em24": {
+      "path": "/Users/runner/work/ack/ack/.obj/staging/share/ack/em24/liba68s.a",
+      "bytes": 95926,
+      "sha256": "6ebc90d89e91a3e1127b22d93008c36405347586aeb0a63bfedb44735f6c3529"
+    },
+    "em44": {
+      "path": "/Users/runner/work/ack/ack/.obj/staging/share/ack/em44/liba68s.a",
+      "bytes": 96490,
+      "sha256": "749120df28554f62247570d7594635edaf11c6122e95bfce81fbfa70afb54d3e"
+    }
+  },
+  "cells": [
+    {
+      "id": "em24/aclose.o",
+      "model": "em24",
+      "member": "aclose.o",
+      "expectedSource": {
+        "file": "lang/a68s/liba68s/aclose.c"
+      },
+      "passed": true,
+      "errors": [],
+      "source": {
+        "path": "lang/a68s/liba68s/aclose.c",
+        "bytes": 526,
+        "sha256": "a4c354e64ee711fb68d966d90000781acabdd153f2c5884c0ee20ec801d1980f"
+      },
+      "compact": {
+        "path": "em24/aclose.o/member.k",
+        "bytes": 100,
+        "sha256": "c6aed4d5023b4d8bf002ed6eaee36ee1a2c0b74bb85a831c09a32e37ed872fbf"
+      },
+      "decoded": {
+        "path": "em24/aclose.o/member.e",
+        "bytes": 176,
+        "sha256": "0e2db52b757aa0861912c5859b5a23b62ba30c4f110567c79f20df6fb0f7ef67"
+      },
+      "actualSource": {
+        "file": "lang/a68s/liba68s/aclose.c",
+        "lines": 15
+      }
+    },
+    {
+      "id": "em24/aopen.o",
+      "model": "em24",
+      "member": "aopen.o",
+      "expectedSource": {
+        "file": "lang/a68s/liba68s/aopen.c"
+      },
+      "passed": true,
+      "errors": [],
+      "source": {
+        "path": "lang/a68s/liba68s/aopen.c",
+        "bytes": 1295,
+        "sha256": "cadcbb2af29ca32c78c34108c53441b19f73be4e7d5d1c161ef5616bc54f0d60"
+      },
+      "compact": {
+        "path": "em24/aopen.o/member.k",
+        "bytes": 376,
+        "sha256": "dc48a02035463c712a4dbc31a759fac3f2dfc6357e173d8aff2d0d69d93f9d54"
+      },
+      "decoded": {
+        "path": "em24/aopen.o/member.e",
+        "bytes": 901,
+        "sha256": "39e64b66374a3dd44a81875038bad87f2695983c5a084abed8c1823a89aebcd3"
+      },
+      "actualSource": {
+        "file": "lang/a68s/liba68s/aopen.c",
+        "lines": 46
+      }
+    },
+    {
+      "id": "em24/powi.o",
+      "model": "em24",
+      "member": "powi.o",
+      "expectedSource": {
+        "file": "lang/a68s/liba68s/powi.c"
+      },
+      "passed": true,
+      "errors": [],
+      "source": {
+        "path": "lang/a68s/liba68s/powi.c",
+        "bytes": 386,
+        "sha256": "741409b89c15cd4bd618a5142fb8b6f43d4e8048ae6cbe4283e56efb506a1db6"
+      },
+      "compact": {
+        "path": "em24/powi.o/member.k",
+        "bytes": 222,
+        "sha256": "36c9760a92bcac664a357fcafb45f50257c09d29fa5bb34b7d1a44d7c1064142"
+      },
+      "decoded": {
+        "path": "em24/powi.o/member.e",
+        "bytes": 581,
+        "sha256": "56320e627ffa0564561e3ab7a17efa0ca48afe9ec5388db8200c010237b7e640"
+      },
+      "actualSource": {
+        "file": "lang/a68s/liba68s/powi.c",
+        "lines": 20
+      }
+    },
+    {
+      "id": "em24/powr.o",
+      "model": "em24",
+      "member": "powr.o",
+      "expectedSource": {
+        "file": "lang/a68s/liba68s/powr.c"
+      },
+      "passed": true,
+      "errors": [],
+      "source": {
+        "path": "lang/a68s/liba68s/powr.c",
+        "bytes": 399,
+        "sha256": "672ef82fd037415cb1084ab471a4230f2daa6c09009083357d2ad40df0ae5f52"
+      },
+      "compact": {
+        "path": "em24/powr.o/member.k",
+        "bytes": 252,
+        "sha256": "350ecb2bf09fc11aecad189f8e667ecb34cf46ae237e89fa97beb8891d61c828"
+      },
+      "decoded": {
+        "path": "em24/powr.o/member.e",
+        "bytes": 704,
+        "sha256": "059b8f49a1464877c4a671d6ac800305ed5e24940a471a91a728e19bddffacaa"
+      },
+      "actualSource": {
+        "file": "lang/a68s/liba68s/powr.c",
+        "lines": 23
+      }
+    },
+    {
+      "id": "em24/mod.o",
+      "model": "em24",
+      "member": "mod.o",
+      "expectedSource": {
+        "file": "lang/a68s/liba68s/mod.c"
+      },
+      "passed": true,
+      "errors": [],
+      "source": {
+        "path": "lang/a68s/liba68s/mod.c",
+        "bytes": 141,
+        "sha256": "277552c104383f988e061426956bc122adcee788de045388c4b702d312c64476"
+      },
+      "compact": {
+        "path": "em24/mod.o/member.k",
+        "bytes": 145,
+        "sha256": "d1fcb719d46d5d085bd4066e0422b831eaf94be893021a2f0021f8b010241b13"
+      },
+      "decoded": {
+        "path": "em24/mod.o/member.e",
+        "bytes": 331,
+        "sha256": "90ca804deefb9e2cfe0e4771472c048317404c8ca8b8eaf8519f713800079ff9"
+      },
+      "actualSource": {
+        "file": "lang/a68s/liba68s/mod.c",
+        "lines": 8
+      }
+    },
+    {
+      "id": "em24/entier.o",
+      "model": "em24",
+      "member": "entier.o",
+      "expectedSource": {
+        "file": "lang/a68s/liba68s/entier.c"
+      },
+      "passed": true,
+      "errors": [],
+      "source": {
+        "path": "lang/a68s/liba68s/entier.c",
+        "bytes": 246,
+        "sha256": "deee51b1a5079e7535016700dd5c026ca01cfe3ce226ae25069607f079536c41"
+      },
+      "compact": {
+        "path": "em24/entier.o/member.k",
+        "bytes": 240,
+        "sha256": "b889da2e992285fd650649ebe1ee978f4bfc40c1ec789852869222684793cde6"
+      },
+      "decoded": {
+        "path": "em24/entier.o/member.e",
+        "bytes": 535,
+        "sha256": "4315bd6d505493168f538b8018f9dd8b9b7115a97f3dfd21998073c129bf1638"
+      },
+      "actualSource": {
+        "file": "lang/a68s/liba68s/entier.c",
+        "lines": 13
+      }
+    },
+    {
+      "id": "em24/signi.o",
+      "model": "em24",
+      "member": "signi.o",
+      "expectedSource": {
+        "file": "lang/a68s/liba68s/signi.c"
+      },
+      "passed": true,
+      "errors": [],
+      "source": {
+        "path": "lang/a68s/liba68s/signi.c",
+        "bytes": 94,
+        "sha256": "5f2ad6d50ccbea96de67dc09f6e63a26f59e26253775150fcc98a839517b64e7"
+      },
+      "compact": {
+        "path": "em24/signi.o/member.k",
+        "bytes": 118,
+        "sha256": "29c9ce03113a7fc8fbad5dbd6ea04d590a734ea0b2788374cb0fe8ed11ccb4d2"
+      },
+      "decoded": {
+        "path": "em24/signi.o/member.e",
+        "bytes": 240,
+        "sha256": "2c5e8affffe178683a27390aa033e358cef9175a924f07bb997f514712f214b9"
+      },
+      "actualSource": {
+        "file": "lang/a68s/liba68s/signi.c",
+        "lines": 4
+      }
+    },
+    {
+      "id": "em24/signr.o",
+      "model": "em24",
+      "member": "signr.o",
+      "expectedSource": {
+        "file": "lang/a68s/liba68s/signr.c"
+      },
+      "passed": true,
+      "errors": [],
+      "source": {
+        "path": "lang/a68s/liba68s/signr.c",
+        "bytes": 101,
+        "sha256": "e78b36df6b465ae3336d23a1748d04dba27bafd181f3738c755ffc98502df273"
+      },
+      "compact": {
+        "path": "em24/signr.o/member.k",
+        "bytes": 152,
+        "sha256": "b6a5b940c89d23c824e39a65148542984c57f49c9fcd335c4d01a9d3cc7a17c6"
+      },
+      "decoded": {
+        "path": "em24/signr.o/member.e",
+        "bytes": 319,
+        "sha256": "13b4758dccc4cfdcf036c8b136ed32d5bc63df774156adef7595e0dea35ce7cb"
+      },
+      "actualSource": {
+        "file": "lang/a68s/liba68s/signr.c",
+        "lines": 4
+      }
+    },
+    {
+      "id": "em24/timesten.o",
+      "model": "em24",
+      "member": "timesten.o",
+      "expectedSource": {
+        "file": "lang/a68s/liba68s/timesten.c"
+      },
+      "passed": true,
+      "errors": [],
+      "source": {
+        "path": "lang/a68s/liba68s/timesten.c",
+        "bytes": 452,
+        "sha256": "33e377fe58bf5395734f181ffb3ceddb3b696c897f383780c1fb346d0eb47350"
+      },
+      "compact": {
+        "path": "em24/timesten.o/member.k",
+        "bytes": 386,
+        "sha256": "152d11ff348d3bfbb859f863cf7e686e1b229f917d996cd2d73fa5d67937b4ba"
+      },
+      "decoded": {
+        "path": "em24/timesten.o/member.e",
+        "bytes": 1062,
+        "sha256": "4c82b7b2caba2867ea6c063bdfa893bc6e28d9444371a04fe7f8a074c9826b77"
+      },
+      "actualSource": {
+        "file": "lang/a68s/liba68s/timesten.c",
+        "lines": 23
+      }
+    },
+    {
+      "id": "em24/shl.o",
+      "model": "em24",
+      "member": "shl.o",
+      "expectedSource": {
+        "file": "lang/a68s/liba68s/shl.c"
+      },
+      "passed": true,
+      "errors": [],
+      "source": {
+        "path": "lang/a68s/liba68s/shl.c",
+        "bytes": 132,
+        "sha256": "010a2f839e47601a38aeb16f3bb8a671bdc740c08092158f77cd8177a1710f44"
+      },
+      "compact": {
+        "path": "em24/shl.o/member.k",
+        "bytes": 147,
+        "sha256": "a73404b804b0d654ef682abeb3ae2b34f3f13a90292e342a805856b03283d7de"
+      },
+      "decoded": {
+        "path": "em24/shl.o/member.e",
+        "bytes": 358,
+        "sha256": "c766caa8890ee558530974a3d2d152b2390477555da38509ab5d1418fffd2331"
+      },
+      "actualSource": {
+        "file": "lang/a68s/liba68s/shl.c",
+        "lines": 4
+      }
+    },
+    {
+      "id": "em24/shr.o",
+      "model": "em24",
+      "member": "shr.o",
+      "expectedSource": {
+        "file": "lang/a68s/liba68s/shr.c"
+      },
+      "passed": true,
+      "errors": [],
+      "source": {
+        "path": "lang/a68s/liba68s/shr.c",
+        "bytes": 132,
+        "sha256": "83d06a95681ab21997a05c9f414ee17a1b934c9974b1fd8cc470eb68679a0803"
+      },
+      "compact": {
+        "path": "em24/shr.o/member.k",
+        "bytes": 147,
+        "sha256": "d5c4d1d444a4370e93dfa72c011bd262cea11b6aca17a5f662e37a1a1dda0b08"
+      },
+      "decoded": {
+        "path": "em24/shr.o/member.e",
+        "bytes": 358,
+        "sha256": "f85070ff3c655cc0f618a04d959793e589252fc2bcfd1ff252c3e732604e8b29"
+      },
+      "actualSource": {
+        "file": "lang/a68s/liba68s/shr.c",
+        "lines": 4
+      }
+    },
+    {
+      "id": "em24/time.o",
+      "model": "em24",
+      "member": "time.o",
+      "expectedSource": {
+        "file": "lang/a68s/liba68s/time.c"
+      },
+      "passed": true,
+      "errors": [],
+      "source": {
+        "path": "lang/a68s/liba68s/time.c",
+        "bytes": 284,
+        "sha256": "5b993fb1aa431b4f1bbd6a754c1f0887d4dc837e0ea1c98eac8accfcd9c69509"
+      },
+      "compact": {
+        "path": "em24/time.o/member.k",
+        "bytes": 127,
+        "sha256": "acaed575b57fe930e2e272f5fb221dd05d7f5d078b5abe5166b79ba4b5157234"
+      },
+      "decoded": {
+        "path": "em24/time.o/member.e",
+        "bytes": 270,
+        "sha256": "382cbf4f4812a62bad64ee3ec24b344e47339bc5f4d96ff5f8c553f3e9cbb4c8"
+      },
+      "actualSource": {
+        "file": "lang/a68s/liba68s/time.c",
+        "lines": 10
+      }
+    },
+    {
+      "id": "em24/sin.o",
+      "model": "em24",
+      "member": "sin.o",
+      "expectedSource": {
+        "file": "lang/a68s/liba68s/sin.c"
+      },
+      "passed": true,
+      "errors": [],
+      "source": {
+        "path": "lang/a68s/liba68s/sin.c",
+        "bytes": 94,
+        "sha256": "c99497f4a8c7fc26a0a1bf9c40cde5618cf2acd4a40671b55a4c334e980ab23f"
+      },
+      "compact": {
+        "path": "em24/sin.o/member.k",
+        "bytes": 94,
+        "sha256": "52d68e926c9104c71265b3b06c5d7f8ae1e1ff72e139302fcaed9edc0335ecf1"
+      },
+      "decoded": {
+        "path": "em24/sin.o/member.e",
+        "bytes": 176,
+        "sha256": "ada1cf079b78d6a3a7875875a39cf01a589bdebc9fccb11864a9fc01211b2065"
+      },
+      "actualSource": {
+        "file": "lang/a68s/liba68s/sin.c",
+        "lines": 4
+      }
+    },
+    {
+      "id": "em24/cos.o",
+      "model": "em24",
+      "member": "cos.o",
+      "expectedSource": {
+        "file": "lang/a68s/liba68s/cos.c"
+      },
+      "passed": true,
+      "errors": [],
+      "source": {
+        "path": "lang/a68s/liba68s/cos.c",
+        "bytes": 94,
+        "sha256": "b48b16118d6fa7531972ac50b54246eda5622ded6f33d3e5cfa62239c87beb6f"
+      },
+      "compact": {
+        "path": "em24/cos.o/member.k",
+        "bytes": 94,
+        "sha256": "8029a3dc381ae1e9e7e1fd22a4050a4afff23019b03a4ed34c0517e1cffdcf8a"
+      },
+      "decoded": {
+        "path": "em24/cos.o/member.e",
+        "bytes": 176,
+        "sha256": "41a677a308568209ce36dd32b1617d788181232f3cdf3764c396b087756f442b"
+      },
+      "actualSource": {
+        "file": "lang/a68s/liba68s/cos.c",
+        "lines": 4
+      }
+    },
+    {
+      "id": "em24/arctan.o",
+      "model": "em24",
+      "member": "arctan.o",
+      "expectedSource": {
+        "file": "lang/a68s/liba68s/arctan.c"
+      },
+      "passed": true,
+      "errors": [],
+      "source": {
+        "path": "lang/a68s/liba68s/arctan.c",
+        "bytes": 97,
+        "sha256": "3ce6ab1428c35af1789d4f4d6ae8ca0b4053d636eced46612b4c3bee78ec1afb"
+      },
+      "compact": {
+        "path": "em24/arctan.o/member.k",
+        "bytes": 106,
+        "sha256": "51a155d373b055639c6dcdc9bacf0fcba69088280d0cc068975a2c51d820dedc"
+      },
+      "decoded": {
+        "path": "em24/arctan.o/member.e",
+        "bytes": 188,
+        "sha256": "7ed231c97bab8b9eb44fbdb7f9830d17496aa8f9dbc08707b3da1dc70e4512bb"
+      },
+      "actualSource": {
+        "file": "lang/a68s/liba68s/arctan.c",
+        "lines": 4
+      }
+    },
+    {
+      "id": "em24/sqrt.o",
+      "model": "em24",
+      "member": "sqrt.o",
+      "expectedSource": {
+        "file": "lang/a68s/liba68s/sqrt.c"
+      },
+      "passed": true,
+      "errors": [],
+      "source": {
+        "path": "lang/a68s/liba68s/sqrt.c",
+        "bytes": 114,
+        "sha256": "b671df1f189d2af1e7f915b15224ddbfd8d70ee27bf99c7606c64b4df5735ff4"
+      },
+      "compact": {
+        "path": "em24/sqrt.o/member.k",
+        "bytes": 98,
+        "sha256": "bc4ca027123b814b9968dbc642a6f72237f64832548efee21cd891673875dba2"
+      },
+      "decoded": {
+        "path": "em24/sqrt.o/member.e",
+        "bytes": 180,
+        "sha256": "64fb3668a3bdc3acc2a8317f17bd71d2c5638d7b65b8c81e9429c4c887568063"
+      },
+      "actualSource": {
+        "file": "lang/a68s/liba68s/sqrt.c",
+        "lines": 7
+      }
+    },
+    {
+      "id": "em24/exp.o",
+      "model": "em24",
+      "member": "exp.o",
+      "expectedSource": {
+        "file": "lang/a68s/liba68s/exp.c"
+      },
+      "passed": true,
+      "errors": [],
+      "source": {
+        "path": "lang/a68s/liba68s/exp.c",
+        "bytes": 94,
+        "sha256": "665d13686e3ea0411c72cd6e7c3e2c365b3b5cfef243f3dc20103ed511ae7834"
+      },
+      "compact": {
+        "path": "em24/exp.o/member.k",
+        "bytes": 94,
+        "sha256": "19f7dc1c3ecb14da881adee6168520b76d85b5bfdcec488522ff450cc9d6de81"
+      },
+      "decoded": {
+        "path": "em24/exp.o/member.e",
+        "bytes": 176,
+        "sha256": "f614af2d67877f94bd66cc357bbb8532b36d82a3c8a1efa7f8e9674105ff1085"
+      },
+      "actualSource": {
+        "file": "lang/a68s/liba68s/exp.c",
+        "lines": 4
+      }
+    },
+    {
+      "id": "em24/ln.o",
+      "model": "em24",
+      "member": "ln.o",
+      "expectedSource": {
+        "file": "lang/a68s/liba68s/ln.c"
+      },
+      "passed": true,
+      "errors": [],
+      "source": {
+        "path": "lang/a68s/liba68s/ln.c",
+        "bytes": 94,
+        "sha256": "8ae3cbe28fd4c28ede32dcdf3e83c55f4a80fd4888b912951bca729aac917525"
+      },
+      "compact": {
+        "path": "em24/ln.o/member.k",
+        "bytes": 90,
+        "sha256": "c44f61a22d0fb2ebd12e92d436901f83a19ebbea0ae70e14b088f31b138bab85"
+      },
+      "decoded": {
+        "path": "em24/ln.o/member.e",
+        "bytes": 172,
+        "sha256": "7b87b64fdbe298c07b37ea9060e9fc86e91a2e476132abf10ec9839a76df336c"
+      },
+      "actualSource": {
+        "file": "lang/a68s/liba68s/ln.c",
+        "lines": 5
+      }
+    },
+    {
+      "id": "em24/maxr.o",
+      "model": "em24",
+      "member": "maxr.o",
+      "expectedSource": {
+        "file": "lang/a68s/liba68s/maxr.c"
+      },
+      "passed": true,
+      "errors": [],
+      "source": {
+        "path": "lang/a68s/liba68s/maxr.c",
+        "bytes": 96,
+        "sha256": "252a0c80d429bd51dc41ca3f4d004c81044a49776fca7db3a1458f2e7b82c6e8"
+      },
+      "compact": {
+        "path": "em24/maxr.o/member.k",
+        "bytes": 119,
+        "sha256": "6ca3321f6ffc405885cecf20da4e6443404f866e54e23d95193f4e7f09c9dcfd"
+      },
+      "decoded": {
+        "path": "em24/maxr.o/member.e",
+        "bytes": 190,
+        "sha256": "82422d903037161489bbea40ebdeb430e51d0492a948a12b34d1338721803a99"
+      },
+      "actualSource": {
+        "file": "lang/a68s/liba68s/maxr.c",
+        "lines": 8
+      }
+    },
+    {
+      "id": "em24/cleanup.o",
+      "model": "em24",
+      "member": "cleanup.o",
+      "expectedSource": {
+        "file": "lang/a68s/liba68s/cleanup.c"
+      },
+      "passed": true,
+      "errors": [],
+      "source": {
+        "path": "lang/a68s/liba68s/cleanup.c",
+        "bytes": 675,
+        "sha256": "031ab69385052d1f707c2cbd973be7d5f695c161ad3e49f4aba798d566b94d4b"
+      },
+      "compact": {
+        "path": "em24/cleanup.o/member.k",
+        "bytes": 181,
+        "sha256": "75ae925155834a5515a7ff254cb7d65d7b6de1507c89314e78fecb4d2a856b61"
+      },
+      "decoded": {
+        "path": "em24/cleanup.o/member.e",
+        "bytes": 385,
+        "sha256": "3628d336080fc763bd01513d409d2fc6f5c487e19aa54c01573135f933b1a182"
+      },
+      "actualSource": {
+        "file": "lang/a68s/liba68s/cleanup.c",
+        "lines": 30
+      }
+    },
+    {
+      "id": "em24/ini.o",
+      "model": "em24",
+      "member": "ini.o",
+      "expectedSource": {
+        "file": "lang/a68s/liba68s/ini.c"
+      },
+      "passed": true,
+      "errors": [],
+      "source": {
+        "path": "lang/a68s/liba68s/ini.c",
+        "bytes": 538,
+        "sha256": "c56f75d6b0d4b60a1902b9258b34bb43aa29ab9f529ee2bae662c54a6c25695b"
+      },
+      "compact": {
+        "path": "em24/ini.o/member.k",
+        "bytes": 294,
+        "sha256": "8507c5e324710b9f9c093ecab30b82ad0db625fac6ce6707ba54a0e5f47a7501"
+      },
+      "decoded": {
+        "path": "em24/ini.o/member.e",
+        "bytes": 799,
+        "sha256": "afecce8517867661b57fd70665187f3545d94399bcffa8a79161e1243fcd5068"
+      },
+      "actualSource": {
+        "file": "lang/a68s/liba68s/ini.c",
+        "lines": 17
+      }
+    },
+    {
+      "id": "em44/aclose.o",
+      "model": "em44",
+      "member": "aclose.o",
+      "expectedSource": {
+        "file": "lang/a68s/liba68s/aclose.c"
+      },
+      "passed": true,
+      "errors": [],
+      "source": {
+        "path": "lang/a68s/liba68s/aclose.c",
+        "bytes": 526,
+        "sha256": "a4c354e64ee711fb68d966d90000781acabdd153f2c5884c0ee20ec801d1980f"
+      },
+      "compact": {
+        "path": "em44/aclose.o/member.k",
+        "bytes": 100,
+        "sha256": "8879ea53f50ac133f0ccaf7a7bf6cf9371ea47d0aa073888f08800404664a878"
+      },
+      "decoded": {
+        "path": "em44/aclose.o/member.e",
+        "bytes": 176,
+        "sha256": "1e5a83dcaf08b112c0b36c0b8ce74d89f6986d9ec641e6dd541d00a1e322b925"
+      },
+      "actualSource": {
+        "file": "lang/a68s/liba68s/aclose.c",
+        "lines": 15
+      }
+    },
+    {
+      "id": "em44/aopen.o",
+      "model": "em44",
+      "member": "aopen.o",
+      "expectedSource": {
+        "file": "lang/a68s/liba68s/aopen.c"
+      },
+      "passed": true,
+      "errors": [],
+      "source": {
+        "path": "lang/a68s/liba68s/aopen.c",
+        "bytes": 1295,
+        "sha256": "cadcbb2af29ca32c78c34108c53441b19f73be4e7d5d1c161ef5616bc54f0d60"
+      },
+      "compact": {
+        "path": "em44/aopen.o/member.k",
+        "bytes": 371,
+        "sha256": "c0a7a5e9fa8c3eb3f81e5fc4cba909cadfaaf95473b8bee3e857770ac4d3cbee"
+      },
+      "decoded": {
+        "path": "em44/aopen.o/member.e",
+        "bytes": 874,
+        "sha256": "8d92837faadd2cc9bc76bd62254bd0ca033a87b3fc23b3a8556b9858288678b9"
+      },
+      "actualSource": {
+        "file": "lang/a68s/liba68s/aopen.c",
+        "lines": 46
+      }
+    },
+    {
+      "id": "em44/powi.o",
+      "model": "em44",
+      "member": "powi.o",
+      "expectedSource": {
+        "file": "lang/a68s/liba68s/powi.c"
+      },
+      "passed": true,
+      "errors": [],
+      "source": {
+        "path": "lang/a68s/liba68s/powi.c",
+        "bytes": 386,
+        "sha256": "741409b89c15cd4bd618a5142fb8b6f43d4e8048ae6cbe4283e56efb506a1db6"
+      },
+      "compact": {
+        "path": "em44/powi.o/member.k",
+        "bytes": 222,
+        "sha256": "eca898ad6d6410bf540e8e7ec6221f16f161921f041ada5fc7c97f2753317856"
+      },
+      "decoded": {
+        "path": "em44/powi.o/member.e",
+        "bytes": 590,
+        "sha256": "0bfff7e96203a9a34f227568aa7c838621e26130a9d8abd2c5ec3c03e28b5084"
+      },
+      "actualSource": {
+        "file": "lang/a68s/liba68s/powi.c",
+        "lines": 20
+      }
+    },
+    {
+      "id": "em44/powr.o",
+      "model": "em44",
+      "member": "powr.o",
+      "expectedSource": {
+        "file": "lang/a68s/liba68s/powr.c"
+      },
+      "passed": true,
+      "errors": [],
+      "source": {
+        "path": "lang/a68s/liba68s/powr.c",
+        "bytes": 399,
+        "sha256": "672ef82fd037415cb1084ab471a4230f2daa6c09009083357d2ad40df0ae5f52"
+      },
+      "compact": {
+        "path": "em44/powr.o/member.k",
+        "bytes": 241,
+        "sha256": "eb864eb2040dbac83cf9f4d84e6b2cf5c564e8243a718c6bbc29ae525e0d4eef"
+      },
+      "decoded": {
+        "path": "em44/powr.o/member.e",
+        "bytes": 641,
+        "sha256": "03aaffef205046419d9ac542a3c2e8386727e04044bb5f507f05d81fc4943758"
+      },
+      "actualSource": {
+        "file": "lang/a68s/liba68s/powr.c",
+        "lines": 23
+      }
+    },
+    {
+      "id": "em44/mod.o",
+      "model": "em44",
+      "member": "mod.o",
+      "expectedSource": {
+        "file": "lang/a68s/liba68s/mod.c"
+      },
+      "passed": true,
+      "errors": [],
+      "source": {
+        "path": "lang/a68s/liba68s/mod.c",
+        "bytes": 141,
+        "sha256": "277552c104383f988e061426956bc122adcee788de045388c4b702d312c64476"
+      },
+      "compact": {
+        "path": "em44/mod.o/member.k",
+        "bytes": 145,
+        "sha256": "746f843020d1cd1f86806e374f3620179921b552d88cee90a7dd3e6396b00503"
+      },
+      "decoded": {
+        "path": "em44/mod.o/member.e",
+        "bytes": 332,
+        "sha256": "23248190950c33668cdc3d574e7777bd6e2611ea0c095421526e6acdb310557a"
+      },
+      "actualSource": {
+        "file": "lang/a68s/liba68s/mod.c",
+        "lines": 8
+      }
+    },
+    {
+      "id": "em44/entier.o",
+      "model": "em44",
+      "member": "entier.o",
+      "expectedSource": {
+        "file": "lang/a68s/liba68s/entier.c"
+      },
+      "passed": true,
+      "errors": [],
+      "source": {
+        "path": "lang/a68s/liba68s/entier.c",
+        "bytes": 246,
+        "sha256": "deee51b1a5079e7535016700dd5c026ca01cfe3ce226ae25069607f079536c41"
+      },
+      "compact": {
+        "path": "em44/entier.o/member.k",
+        "bytes": 242,
+        "sha256": "6c7a2824b9a2b70c1cf8f3758712810b211af1421e53002dbbbe98bb2f8f7f4f"
+      },
+      "decoded": {
+        "path": "em44/entier.o/member.e",
+        "bytes": 523,
+        "sha256": "e2141cbedf381032336ddec5b4108a122c81bef61063d64f72b5ff7271db9e67"
+      },
+      "actualSource": {
+        "file": "lang/a68s/liba68s/entier.c",
+        "lines": 13
+      }
+    },
+    {
+      "id": "em44/signi.o",
+      "model": "em44",
+      "member": "signi.o",
+      "expectedSource": {
+        "file": "lang/a68s/liba68s/signi.c"
+      },
+      "passed": true,
+      "errors": [],
+      "source": {
+        "path": "lang/a68s/liba68s/signi.c",
+        "bytes": 94,
+        "sha256": "5f2ad6d50ccbea96de67dc09f6e63a26f59e26253775150fcc98a839517b64e7"
+      },
+      "compact": {
+        "path": "em44/signi.o/member.k",
+        "bytes": 118,
+        "sha256": "83322cb13a91c1a24263a855413d14fb6e7977eedbcf262b0cc81a9e80ba4b8a"
+      },
+      "decoded": {
+        "path": "em44/signi.o/member.e",
+        "bytes": 240,
+        "sha256": "bc7e82b25f939675572731d6029b2c7f89c571286678fd0e72ff7f6161031162"
+      },
+      "actualSource": {
+        "file": "lang/a68s/liba68s/signi.c",
+        "lines": 4
+      }
+    },
+    {
+      "id": "em44/signr.o",
+      "model": "em44",
+      "member": "signr.o",
+      "expectedSource": {
+        "file": "lang/a68s/liba68s/signr.c"
+      },
+      "passed": true,
+      "errors": [],
+      "source": {
+        "path": "lang/a68s/liba68s/signr.c",
+        "bytes": 101,
+        "sha256": "e78b36df6b465ae3336d23a1748d04dba27bafd181f3738c755ffc98502df273"
+      },
+      "compact": {
+        "path": "em44/signr.o/member.k",
+        "bytes": 151,
+        "sha256": "a248e3437311faf39938cb3c5c87d962768ea19bc9e729c5ba544512ddfd3421"
+      },
+      "decoded": {
+        "path": "em44/signr.o/member.e",
+        "bytes": 306,
+        "sha256": "21e088c99375c24fbb7aae7a82377cc8f5b9f4e0fd9462f05e9e57bf2d935e00"
+      },
+      "actualSource": {
+        "file": "lang/a68s/liba68s/signr.c",
+        "lines": 4
+      }
+    },
+    {
+      "id": "em44/timesten.o",
+      "model": "em44",
+      "member": "timesten.o",
+      "expectedSource": {
+        "file": "lang/a68s/liba68s/timesten.c"
+      },
+      "passed": true,
+      "errors": [],
+      "source": {
+        "path": "lang/a68s/liba68s/timesten.c",
+        "bytes": 452,
+        "sha256": "33e377fe58bf5395734f181ffb3ceddb3b696c897f383780c1fb346d0eb47350"
+      },
+      "compact": {
+        "path": "em44/timesten.o/member.k",
+        "bytes": 361,
+        "sha256": "49bcc9254118cb009eb7341848610106126665f08756cf08f49b55b7e89bc123"
+      },
+      "decoded": {
+        "path": "em44/timesten.o/member.e",
+        "bytes": 935,
+        "sha256": "29c6ce6a7924f90f0eb83b81862014420c459996ac1c05b6d0f2763746714268"
+      },
+      "actualSource": {
+        "file": "lang/a68s/liba68s/timesten.c",
+        "lines": 23
+      }
+    },
+    {
+      "id": "em44/shl.o",
+      "model": "em44",
+      "member": "shl.o",
+      "expectedSource": {
+        "file": "lang/a68s/liba68s/shl.c"
+      },
+      "passed": true,
+      "errors": [],
+      "source": {
+        "path": "lang/a68s/liba68s/shl.c",
+        "bytes": 132,
+        "sha256": "010a2f839e47601a38aeb16f3bb8a671bdc740c08092158f77cd8177a1710f44"
+      },
+      "compact": {
+        "path": "em44/shl.o/member.k",
+        "bytes": 147,
+        "sha256": "1461c51b76a071f8f1cfc56d12cbc02f66106747e21fda3b55234570255e65ad"
+      },
+      "decoded": {
+        "path": "em44/shl.o/member.e",
+        "bytes": 359,
+        "sha256": "36604ae9990c84821f089f9f45429fcb9dc285e66203e893449c6a009b5660d2"
+      },
+      "actualSource": {
+        "file": "lang/a68s/liba68s/shl.c",
+        "lines": 4
+      }
+    },
+    {
+      "id": "em44/shr.o",
+      "model": "em44",
+      "member": "shr.o",
+      "expectedSource": {
+        "file": "lang/a68s/liba68s/shr.c"
+      },
+      "passed": true,
+      "errors": [],
+      "source": {
+        "path": "lang/a68s/liba68s/shr.c",
+        "bytes": 132,
+        "sha256": "83d06a95681ab21997a05c9f414ee17a1b934c9974b1fd8cc470eb68679a0803"
+      },
+      "compact": {
+        "path": "em44/shr.o/member.k",
+        "bytes": 147,
+        "sha256": "1f318676bfbbde43e015c0c09406d8174e9d39ef8fc1c29ff1780cd4b28cb389"
+      },
+      "decoded": {
+        "path": "em44/shr.o/member.e",
+        "bytes": 359,
+        "sha256": "5547101b0d8719823acb1044a7c84eb7d8649342f0734b39d9109aaaa0d9bd4b"
+      },
+      "actualSource": {
+        "file": "lang/a68s/liba68s/shr.c",
+        "lines": 4
+      }
+    },
+    {
+      "id": "em44/time.o",
+      "model": "em44",
+      "member": "time.o",
+      "expectedSource": {
+        "file": "lang/a68s/liba68s/time.c"
+      },
+      "passed": true,
+      "errors": [],
+      "source": {
+        "path": "lang/a68s/liba68s/time.c",
+        "bytes": 284,
+        "sha256": "5b993fb1aa431b4f1bbd6a754c1f0887d4dc837e0ea1c98eac8accfcd9c69509"
+      },
+      "compact": {
+        "path": "em44/time.o/member.k",
+        "bytes": 125,
+        "sha256": "d956e74bc115970eed3945794c23f634fa67414c02cbb4d6e67c0cc2f908a7e3"
+      },
+      "decoded": {
+        "path": "em44/time.o/member.e",
+        "bytes": 263,
+        "sha256": "0e2cb4c5d3d74cb4b9efaa78cfe0ff5b47b10bfbda58c525809d91b6c26435a6"
+      },
+      "actualSource": {
+        "file": "lang/a68s/liba68s/time.c",
+        "lines": 10
+      }
+    },
+    {
+      "id": "em44/sin.o",
+      "model": "em44",
+      "member": "sin.o",
+      "expectedSource": {
+        "file": "lang/a68s/liba68s/sin.c"
+      },
+      "passed": true,
+      "errors": [],
+      "source": {
+        "path": "lang/a68s/liba68s/sin.c",
+        "bytes": 94,
+        "sha256": "c99497f4a8c7fc26a0a1bf9c40cde5618cf2acd4a40671b55a4c334e980ab23f"
+      },
+      "compact": {
+        "path": "em44/sin.o/member.k",
+        "bytes": 99,
+        "sha256": "a88245b5d5205a256236452819b9278194b10db2bfef5427c7febd7cf631c473"
+      },
+      "decoded": {
+        "path": "em44/sin.o/member.e",
+        "bytes": 184,
+        "sha256": "0f40801766c6ebe711f25522f7bac9842255eb47ae1c37d0aca024fb2017df95"
+      },
+      "actualSource": {
+        "file": "lang/a68s/liba68s/sin.c",
+        "lines": 4
+      }
+    },
+    {
+      "id": "em44/cos.o",
+      "model": "em44",
+      "member": "cos.o",
+      "expectedSource": {
+        "file": "lang/a68s/liba68s/cos.c"
+      },
+      "passed": true,
+      "errors": [],
+      "source": {
+        "path": "lang/a68s/liba68s/cos.c",
+        "bytes": 94,
+        "sha256": "b48b16118d6fa7531972ac50b54246eda5622ded6f33d3e5cfa62239c87beb6f"
+      },
+      "compact": {
+        "path": "em44/cos.o/member.k",
+        "bytes": 99,
+        "sha256": "4f2ee6540b76bc89597826e01114f487fbee8bfba4c2f969fb94572ad3b663a7"
+      },
+      "decoded": {
+        "path": "em44/cos.o/member.e",
+        "bytes": 184,
+        "sha256": "b5bae9d684842d7fb672c5e93702444ecd94d2b66a5991d4dfbec869a371fa6c"
+      },
+      "actualSource": {
+        "file": "lang/a68s/liba68s/cos.c",
+        "lines": 4
+      }
+    },
+    {
+      "id": "em44/arctan.o",
+      "model": "em44",
+      "member": "arctan.o",
+      "expectedSource": {
+        "file": "lang/a68s/liba68s/arctan.c"
+      },
+      "passed": true,
+      "errors": [],
+      "source": {
+        "path": "lang/a68s/liba68s/arctan.c",
+        "bytes": 97,
+        "sha256": "3ce6ab1428c35af1789d4f4d6ae8ca0b4053d636eced46612b4c3bee78ec1afb"
+      },
+      "compact": {
+        "path": "em44/arctan.o/member.k",
+        "bytes": 111,
+        "sha256": "8f4b0c73b9c16915d63963e361db2dd65b237668c686dac312b0151b7b78dbeb"
+      },
+      "decoded": {
+        "path": "em44/arctan.o/member.e",
+        "bytes": 196,
+        "sha256": "5f1a42990e1389f85db89e2c4583af58e67607660071a882c15c0603f034cc5b"
+      },
+      "actualSource": {
+        "file": "lang/a68s/liba68s/arctan.c",
+        "lines": 4
+      }
+    },
+    {
+      "id": "em44/sqrt.o",
+      "model": "em44",
+      "member": "sqrt.o",
+      "expectedSource": {
+        "file": "lang/a68s/liba68s/sqrt.c"
+      },
+      "passed": true,
+      "errors": [],
+      "source": {
+        "path": "lang/a68s/liba68s/sqrt.c",
+        "bytes": 114,
+        "sha256": "b671df1f189d2af1e7f915b15224ddbfd8d70ee27bf99c7606c64b4df5735ff4"
+      },
+      "compact": {
+        "path": "em44/sqrt.o/member.k",
+        "bytes": 103,
+        "sha256": "3c069f13cadb06f3853d71680b3244c536843c537923083505a0e284e93404ab"
+      },
+      "decoded": {
+        "path": "em44/sqrt.o/member.e",
+        "bytes": 188,
+        "sha256": "f59a1563ee389f8adb483281e41ac1486ffbb06669078ad74767919967347daa"
+      },
+      "actualSource": {
+        "file": "lang/a68s/liba68s/sqrt.c",
+        "lines": 7
+      }
+    },
+    {
+      "id": "em44/exp.o",
+      "model": "em44",
+      "member": "exp.o",
+      "expectedSource": {
+        "file": "lang/a68s/liba68s/exp.c"
+      },
+      "passed": true,
+      "errors": [],
+      "source": {
+        "path": "lang/a68s/liba68s/exp.c",
+        "bytes": 94,
+        "sha256": "665d13686e3ea0411c72cd6e7c3e2c365b3b5cfef243f3dc20103ed511ae7834"
+      },
+      "compact": {
+        "path": "em44/exp.o/member.k",
+        "bytes": 99,
+        "sha256": "765e2201fc9217b491326fafef844de805c9ce7fe89f06f05d8817abfbe926c6"
+      },
+      "decoded": {
+        "path": "em44/exp.o/member.e",
+        "bytes": 184,
+        "sha256": "a23e4b64ea219bad66628c8ffc8498a8bbfdd75f43efb3145d18495d37c1fd07"
+      },
+      "actualSource": {
+        "file": "lang/a68s/liba68s/exp.c",
+        "lines": 4
+      }
+    },
+    {
+      "id": "em44/ln.o",
+      "model": "em44",
+      "member": "ln.o",
+      "expectedSource": {
+        "file": "lang/a68s/liba68s/ln.c"
+      },
+      "passed": true,
+      "errors": [],
+      "source": {
+        "path": "lang/a68s/liba68s/ln.c",
+        "bytes": 94,
+        "sha256": "8ae3cbe28fd4c28ede32dcdf3e83c55f4a80fd4888b912951bca729aac917525"
+      },
+      "compact": {
+        "path": "em44/ln.o/member.k",
+        "bytes": 95,
+        "sha256": "59a7419818b0cfdc74eb797c6013f3be51dd545ca30d76a236acf5a93b0a0f7b"
+      },
+      "decoded": {
+        "path": "em44/ln.o/member.e",
+        "bytes": 180,
+        "sha256": "e8328bf5a794d113d6bda2c11a65d39f334e829273a9f88d98732c61ba5a46fa"
+      },
+      "actualSource": {
+        "file": "lang/a68s/liba68s/ln.c",
+        "lines": 5
+      }
+    },
+    {
+      "id": "em44/maxr.o",
+      "model": "em44",
+      "member": "maxr.o",
+      "expectedSource": {
+        "file": "lang/a68s/liba68s/maxr.c"
+      },
+      "passed": true,
+      "errors": [],
+      "source": {
+        "path": "lang/a68s/liba68s/maxr.c",
+        "bytes": 96,
+        "sha256": "252a0c80d429bd51dc41ca3f4d004c81044a49776fca7db3a1458f2e7b82c6e8"
+      },
+      "compact": {
+        "path": "em44/maxr.o/member.k",
+        "bytes": 117,
+        "sha256": "9a210e04651b1ef794c77cdb32118fe32b48814683b1ac72585fb3b4e9ce1f3a"
+      },
+      "decoded": {
+        "path": "em44/maxr.o/member.e",
+        "bytes": 183,
+        "sha256": "e1c693c721cd3a2bdbaefb4ef97417bca2923c8f2e1c630961c9bcf0f23cb5c4"
+      },
+      "actualSource": {
+        "file": "lang/a68s/liba68s/maxr.c",
+        "lines": 8
+      }
+    },
+    {
+      "id": "em44/cleanup.o",
+      "model": "em44",
+      "member": "cleanup.o",
+      "expectedSource": {
+        "file": "lang/a68s/liba68s/cleanup.c"
+      },
+      "passed": true,
+      "errors": [],
+      "source": {
+        "path": "lang/a68s/liba68s/cleanup.c",
+        "bytes": 675,
+        "sha256": "031ab69385052d1f707c2cbd973be7d5f695c161ad3e49f4aba798d566b94d4b"
+      },
+      "compact": {
+        "path": "em44/cleanup.o/member.k",
+        "bytes": 167,
+        "sha256": "3692f1df0f982e3d68bdfa3b2b55cacd12f64971e4c9320a908d080fb87f5d90"
+      },
+      "decoded": {
+        "path": "em44/cleanup.o/member.e",
+        "bytes": 331,
+        "sha256": "596925cd9cfd68b886103b2874c02c4daf594912e4b9bce36f8b7242e5824e75"
+      },
+      "actualSource": {
+        "file": "lang/a68s/liba68s/cleanup.c",
+        "lines": 30
+      }
+    },
+    {
+      "id": "em44/ini.o",
+      "model": "em44",
+      "member": "ini.o",
+      "expectedSource": {
+        "file": "lang/a68s/liba68s/ini.c"
+      },
+      "passed": true,
+      "errors": [],
+      "source": {
+        "path": "lang/a68s/liba68s/ini.c",
+        "bytes": 538,
+        "sha256": "c56f75d6b0d4b60a1902b9258b34bb43aa29ab9f529ee2bae662c54a6c25695b"
+      },
+      "compact": {
+        "path": "em44/ini.o/member.k",
+        "bytes": 265,
+        "sha256": "03a07a7201a320d257af1dd5dce481d8edeb766502cc8d7d01bce0ac48ab5ce2"
+      },
+      "decoded": {
+        "path": "em44/ini.o/member.e",
+        "bytes": 692,
+        "sha256": "9ca2dd91e7903100264fce6d2aa530cea1b5cc3f5c1dbaae6a19303c972e5190"
+      },
+      "actualSource": {
+        "file": "lang/a68s/liba68s/ini.c",
+        "lines": 17
+      }
+    }
+  ],
+  "commands": [
+    {
+      "argv": [
+        "/Users/runner/work/ack/ack/.obj/staging/bin/aal",
+        "t",
+        "/Users/runner/work/ack/ack/.obj/staging/share/ack/em24/liba68s.a"
+      ],
+      "cwd": "/Users/runner/work/ack/ack/.obj/em-library-reproducibility/a68-source",
+      "exitCode": 0,
+      "timedOut": false,
+      "stdout": {
+        "path": "em24/list.stdout",
+        "bytes": 1054,
+        "sha256": "80ab112a8b757245697d1ec0e9332da3b7dba294e564e584b3e05d8a45289be6"
+      },
+      "stderr": {
+        "path": "em24/list.stderr",
+        "bytes": 0,
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      }
+    },
+    {
+      "argv": [
+        "/Users/runner/work/ack/ack/.obj/staging/bin/aal",
+        "p",
+        "/Users/runner/work/ack/ack/.obj/staging/share/ack/em24/liba68s.a",
+        "aclose.o"
+      ],
+      "cwd": "/Users/runner/work/ack/ack/.obj/em-library-reproducibility/a68-source",
+      "exitCode": 0,
+      "timedOut": false,
+      "stdout": {
+        "path": "em24/aclose.o/member.k",
+        "bytes": 100,
+        "sha256": "c6aed4d5023b4d8bf002ed6eaee36ee1a2c0b74bb85a831c09a32e37ed872fbf"
+      },
+      "stderr": {
+        "path": "em24/aclose.o/extract.stderr",
+        "bytes": 0,
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      }
+    },
+    {
+      "argv": [
+        "/Users/runner/work/ack/ack/.obj/staging/lib/ack/em_decode",
+        "/Users/runner/work/ack/ack/.obj/em-library-reproducibility/a68-source/em24/aclose.o/member.k"
+      ],
+      "cwd": "/Users/runner/work/ack/ack/.obj/em-library-reproducibility/a68-source",
+      "exitCode": 0,
+      "timedOut": false,
+      "stdout": {
+        "path": "em24/aclose.o/member.e",
+        "bytes": 176,
+        "sha256": "0e2db52b757aa0861912c5859b5a23b62ba30c4f110567c79f20df6fb0f7ef67"
+      },
+      "stderr": {
+        "path": "em24/aclose.o/decode.stderr",
+        "bytes": 0,
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      }
+    },
+    {
+      "argv": [
+        "/Users/runner/work/ack/ack/.obj/staging/bin/aal",
+        "p",
+        "/Users/runner/work/ack/ack/.obj/staging/share/ack/em24/liba68s.a",
+        "aopen.o"
+      ],
+      "cwd": "/Users/runner/work/ack/ack/.obj/em-library-reproducibility/a68-source",
+      "exitCode": 0,
+      "timedOut": false,
+      "stdout": {
+        "path": "em24/aopen.o/member.k",
+        "bytes": 376,
+        "sha256": "dc48a02035463c712a4dbc31a759fac3f2dfc6357e173d8aff2d0d69d93f9d54"
+      },
+      "stderr": {
+        "path": "em24/aopen.o/extract.stderr",
+        "bytes": 0,
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      }
+    },
+    {
+      "argv": [
+        "/Users/runner/work/ack/ack/.obj/staging/lib/ack/em_decode",
+        "/Users/runner/work/ack/ack/.obj/em-library-reproducibility/a68-source/em24/aopen.o/member.k"
+      ],
+      "cwd": "/Users/runner/work/ack/ack/.obj/em-library-reproducibility/a68-source",
+      "exitCode": 0,
+      "timedOut": false,
+      "stdout": {
+        "path": "em24/aopen.o/member.e",
+        "bytes": 901,
+        "sha256": "39e64b66374a3dd44a81875038bad87f2695983c5a084abed8c1823a89aebcd3"
+      },
+      "stderr": {
+        "path": "em24/aopen.o/decode.stderr",
+        "bytes": 0,
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      }
+    },
+    {
+      "argv": [
+        "/Users/runner/work/ack/ack/.obj/staging/bin/aal",
+        "p",
+        "/Users/runner/work/ack/ack/.obj/staging/share/ack/em24/liba68s.a",
+        "powi.o"
+      ],
+      "cwd": "/Users/runner/work/ack/ack/.obj/em-library-reproducibility/a68-source",
+      "exitCode": 0,
+      "timedOut": false,
+      "stdout": {
+        "path": "em24/powi.o/member.k",
+        "bytes": 222,
+        "sha256": "36c9760a92bcac664a357fcafb45f50257c09d29fa5bb34b7d1a44d7c1064142"
+      },
+      "stderr": {
+        "path": "em24/powi.o/extract.stderr",
+        "bytes": 0,
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      }
+    },
+    {
+      "argv": [
+        "/Users/runner/work/ack/ack/.obj/staging/lib/ack/em_decode",
+        "/Users/runner/work/ack/ack/.obj/em-library-reproducibility/a68-source/em24/powi.o/member.k"
+      ],
+      "cwd": "/Users/runner/work/ack/ack/.obj/em-library-reproducibility/a68-source",
+      "exitCode": 0,
+      "timedOut": false,
+      "stdout": {
+        "path": "em24/powi.o/member.e",
+        "bytes": 581,
+        "sha256": "56320e627ffa0564561e3ab7a17efa0ca48afe9ec5388db8200c010237b7e640"
+      },
+      "stderr": {
+        "path": "em24/powi.o/decode.stderr",
+        "bytes": 0,
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      }
+    },
+    {
+      "argv": [
+        "/Users/runner/work/ack/ack/.obj/staging/bin/aal",
+        "p",
+        "/Users/runner/work/ack/ack/.obj/staging/share/ack/em24/liba68s.a",
+        "powr.o"
+      ],
+      "cwd": "/Users/runner/work/ack/ack/.obj/em-library-reproducibility/a68-source",
+      "exitCode": 0,
+      "timedOut": false,
+      "stdout": {
+        "path": "em24/powr.o/member.k",
+        "bytes": 252,
+        "sha256": "350ecb2bf09fc11aecad189f8e667ecb34cf46ae237e89fa97beb8891d61c828"
+      },
+      "stderr": {
+        "path": "em24/powr.o/extract.stderr",
+        "bytes": 0,
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      }
+    },
+    {
+      "argv": [
+        "/Users/runner/work/ack/ack/.obj/staging/lib/ack/em_decode",
+        "/Users/runner/work/ack/ack/.obj/em-library-reproducibility/a68-source/em24/powr.o/member.k"
+      ],
+      "cwd": "/Users/runner/work/ack/ack/.obj/em-library-reproducibility/a68-source",
+      "exitCode": 0,
+      "timedOut": false,
+      "stdout": {
+        "path": "em24/powr.o/member.e",
+        "bytes": 704,
+        "sha256": "059b8f49a1464877c4a671d6ac800305ed5e24940a471a91a728e19bddffacaa"
+      },
+      "stderr": {
+        "path": "em24/powr.o/decode.stderr",
+        "bytes": 0,
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      }
+    },
+    {
+      "argv": [
+        "/Users/runner/work/ack/ack/.obj/staging/bin/aal",
+        "p",
+        "/Users/runner/work/ack/ack/.obj/staging/share/ack/em24/liba68s.a",
+        "mod.o"
+      ],
+      "cwd": "/Users/runner/work/ack/ack/.obj/em-library-reproducibility/a68-source",
+      "exitCode": 0,
+      "timedOut": false,
+      "stdout": {
+        "path": "em24/mod.o/member.k",
+        "bytes": 145,
+        "sha256": "d1fcb719d46d5d085bd4066e0422b831eaf94be893021a2f0021f8b010241b13"
+      },
+      "stderr": {
+        "path": "em24/mod.o/extract.stderr",
+        "bytes": 0,
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      }
+    },
+    {
+      "argv": [
+        "/Users/runner/work/ack/ack/.obj/staging/lib/ack/em_decode",
+        "/Users/runner/work/ack/ack/.obj/em-library-reproducibility/a68-source/em24/mod.o/member.k"
+      ],
+      "cwd": "/Users/runner/work/ack/ack/.obj/em-library-reproducibility/a68-source",
+      "exitCode": 0,
+      "timedOut": false,
+      "stdout": {
+        "path": "em24/mod.o/member.e",
+        "bytes": 331,
+        "sha256": "90ca804deefb9e2cfe0e4771472c048317404c8ca8b8eaf8519f713800079ff9"
+      },
+      "stderr": {
+        "path": "em24/mod.o/decode.stderr",
+        "bytes": 0,
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      }
+    },
+    {
+      "argv": [
+        "/Users/runner/work/ack/ack/.obj/staging/bin/aal",
+        "p",
+        "/Users/runner/work/ack/ack/.obj/staging/share/ack/em24/liba68s.a",
+        "entier.o"
+      ],
+      "cwd": "/Users/runner/work/ack/ack/.obj/em-library-reproducibility/a68-source",
+      "exitCode": 0,
+      "timedOut": false,
+      "stdout": {
+        "path": "em24/entier.o/member.k",
+        "bytes": 240,
+        "sha256": "b889da2e992285fd650649ebe1ee978f4bfc40c1ec789852869222684793cde6"
+      },
+      "stderr": {
+        "path": "em24/entier.o/extract.stderr",
+        "bytes": 0,
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      }
+    },
+    {
+      "argv": [
+        "/Users/runner/work/ack/ack/.obj/staging/lib/ack/em_decode",
+        "/Users/runner/work/ack/ack/.obj/em-library-reproducibility/a68-source/em24/entier.o/member.k"
+      ],
+      "cwd": "/Users/runner/work/ack/ack/.obj/em-library-reproducibility/a68-source",
+      "exitCode": 0,
+      "timedOut": false,
+      "stdout": {
+        "path": "em24/entier.o/member.e",
+        "bytes": 535,
+        "sha256": "4315bd6d505493168f538b8018f9dd8b9b7115a97f3dfd21998073c129bf1638"
+      },
+      "stderr": {
+        "path": "em24/entier.o/decode.stderr",
+        "bytes": 0,
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      }
+    },
+    {
+      "argv": [
+        "/Users/runner/work/ack/ack/.obj/staging/bin/aal",
+        "p",
+        "/Users/runner/work/ack/ack/.obj/staging/share/ack/em24/liba68s.a",
+        "signi.o"
+      ],
+      "cwd": "/Users/runner/work/ack/ack/.obj/em-library-reproducibility/a68-source",
+      "exitCode": 0,
+      "timedOut": false,
+      "stdout": {
+        "path": "em24/signi.o/member.k",
+        "bytes": 118,
+        "sha256": "29c9ce03113a7fc8fbad5dbd6ea04d590a734ea0b2788374cb0fe8ed11ccb4d2"
+      },
+      "stderr": {
+        "path": "em24/signi.o/extract.stderr",
+        "bytes": 0,
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      }
+    },
+    {
+      "argv": [
+        "/Users/runner/work/ack/ack/.obj/staging/lib/ack/em_decode",
+        "/Users/runner/work/ack/ack/.obj/em-library-reproducibility/a68-source/em24/signi.o/member.k"
+      ],
+      "cwd": "/Users/runner/work/ack/ack/.obj/em-library-reproducibility/a68-source",
+      "exitCode": 0,
+      "timedOut": false,
+      "stdout": {
+        "path": "em24/signi.o/member.e",
+        "bytes": 240,
+        "sha256": "2c5e8affffe178683a27390aa033e358cef9175a924f07bb997f514712f214b9"
+      },
+      "stderr": {
+        "path": "em24/signi.o/decode.stderr",
+        "bytes": 0,
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      }
+    },
+    {
+      "argv": [
+        "/Users/runner/work/ack/ack/.obj/staging/bin/aal",
+        "p",
+        "/Users/runner/work/ack/ack/.obj/staging/share/ack/em24/liba68s.a",
+        "signr.o"
+      ],
+      "cwd": "/Users/runner/work/ack/ack/.obj/em-library-reproducibility/a68-source",
+      "exitCode": 0,
+      "timedOut": false,
+      "stdout": {
+        "path": "em24/signr.o/member.k",
+        "bytes": 152,
+        "sha256": "b6a5b940c89d23c824e39a65148542984c57f49c9fcd335c4d01a9d3cc7a17c6"
+      },
+      "stderr": {
+        "path": "em24/signr.o/extract.stderr",
+        "bytes": 0,
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      }
+    },
+    {
+      "argv": [
+        "/Users/runner/work/ack/ack/.obj/staging/lib/ack/em_decode",
+        "/Users/runner/work/ack/ack/.obj/em-library-reproducibility/a68-source/em24/signr.o/member.k"
+      ],
+      "cwd": "/Users/runner/work/ack/ack/.obj/em-library-reproducibility/a68-source",
+      "exitCode": 0,
+      "timedOut": false,
+      "stdout": {
+        "path": "em24/signr.o/member.e",
+        "bytes": 319,
+        "sha256": "13b4758dccc4cfdcf036c8b136ed32d5bc63df774156adef7595e0dea35ce7cb"
+      },
+      "stderr": {
+        "path": "em24/signr.o/decode.stderr",
+        "bytes": 0,
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      }
+    },
+    {
+      "argv": [
+        "/Users/runner/work/ack/ack/.obj/staging/bin/aal",
+        "p",
+        "/Users/runner/work/ack/ack/.obj/staging/share/ack/em24/liba68s.a",
+        "timesten.o"
+      ],
+      "cwd": "/Users/runner/work/ack/ack/.obj/em-library-reproducibility/a68-source",
+      "exitCode": 0,
+      "timedOut": false,
+      "stdout": {
+        "path": "em24/timesten.o/member.k",
+        "bytes": 386,
+        "sha256": "152d11ff348d3bfbb859f863cf7e686e1b229f917d996cd2d73fa5d67937b4ba"
+      },
+      "stderr": {
+        "path": "em24/timesten.o/extract.stderr",
+        "bytes": 0,
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      }
+    },
+    {
+      "argv": [
+        "/Users/runner/work/ack/ack/.obj/staging/lib/ack/em_decode",
+        "/Users/runner/work/ack/ack/.obj/em-library-reproducibility/a68-source/em24/timesten.o/member.k"
+      ],
+      "cwd": "/Users/runner/work/ack/ack/.obj/em-library-reproducibility/a68-source",
+      "exitCode": 0,
+      "timedOut": false,
+      "stdout": {
+        "path": "em24/timesten.o/member.e",
+        "bytes": 1062,
+        "sha256": "4c82b7b2caba2867ea6c063bdfa893bc6e28d9444371a04fe7f8a074c9826b77"
+      },
+      "stderr": {
+        "path": "em24/timesten.o/decode.stderr",
+        "bytes": 0,
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      }
+    },
+    {
+      "argv": [
+        "/Users/runner/work/ack/ack/.obj/staging/bin/aal",
+        "p",
+        "/Users/runner/work/ack/ack/.obj/staging/share/ack/em24/liba68s.a",
+        "shl.o"
+      ],
+      "cwd": "/Users/runner/work/ack/ack/.obj/em-library-reproducibility/a68-source",
+      "exitCode": 0,
+      "timedOut": false,
+      "stdout": {
+        "path": "em24/shl.o/member.k",
+        "bytes": 147,
+        "sha256": "a73404b804b0d654ef682abeb3ae2b34f3f13a90292e342a805856b03283d7de"
+      },
+      "stderr": {
+        "path": "em24/shl.o/extract.stderr",
+        "bytes": 0,
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      }
+    },
+    {
+      "argv": [
+        "/Users/runner/work/ack/ack/.obj/staging/lib/ack/em_decode",
+        "/Users/runner/work/ack/ack/.obj/em-library-reproducibility/a68-source/em24/shl.o/member.k"
+      ],
+      "cwd": "/Users/runner/work/ack/ack/.obj/em-library-reproducibility/a68-source",
+      "exitCode": 0,
+      "timedOut": false,
+      "stdout": {
+        "path": "em24/shl.o/member.e",
+        "bytes": 358,
+        "sha256": "c766caa8890ee558530974a3d2d152b2390477555da38509ab5d1418fffd2331"
+      },
+      "stderr": {
+        "path": "em24/shl.o/decode.stderr",
+        "bytes": 0,
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      }
+    },
+    {
+      "argv": [
+        "/Users/runner/work/ack/ack/.obj/staging/bin/aal",
+        "p",
+        "/Users/runner/work/ack/ack/.obj/staging/share/ack/em24/liba68s.a",
+        "shr.o"
+      ],
+      "cwd": "/Users/runner/work/ack/ack/.obj/em-library-reproducibility/a68-source",
+      "exitCode": 0,
+      "timedOut": false,
+      "stdout": {
+        "path": "em24/shr.o/member.k",
+        "bytes": 147,
+        "sha256": "d5c4d1d444a4370e93dfa72c011bd262cea11b6aca17a5f662e37a1a1dda0b08"
+      },
+      "stderr": {
+        "path": "em24/shr.o/extract.stderr",
+        "bytes": 0,
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      }
+    },
+    {
+      "argv": [
+        "/Users/runner/work/ack/ack/.obj/staging/lib/ack/em_decode",
+        "/Users/runner/work/ack/ack/.obj/em-library-reproducibility/a68-source/em24/shr.o/member.k"
+      ],
+      "cwd": "/Users/runner/work/ack/ack/.obj/em-library-reproducibility/a68-source",
+      "exitCode": 0,
+      "timedOut": false,
+      "stdout": {
+        "path": "em24/shr.o/member.e",
+        "bytes": 358,
+        "sha256": "f85070ff3c655cc0f618a04d959793e589252fc2bcfd1ff252c3e732604e8b29"
+      },
+      "stderr": {
+        "path": "em24/shr.o/decode.stderr",
+        "bytes": 0,
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      }
+    },
+    {
+      "argv": [
+        "/Users/runner/work/ack/ack/.obj/staging/bin/aal",
+        "p",
+        "/Users/runner/work/ack/ack/.obj/staging/share/ack/em24/liba68s.a",
+        "time.o"
+      ],
+      "cwd": "/Users/runner/work/ack/ack/.obj/em-library-reproducibility/a68-source",
+      "exitCode": 0,
+      "timedOut": false,
+      "stdout": {
+        "path": "em24/time.o/member.k",
+        "bytes": 127,
+        "sha256": "acaed575b57fe930e2e272f5fb221dd05d7f5d078b5abe5166b79ba4b5157234"
+      },
+      "stderr": {
+        "path": "em24/time.o/extract.stderr",
+        "bytes": 0,
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      }
+    },
+    {
+      "argv": [
+        "/Users/runner/work/ack/ack/.obj/staging/lib/ack/em_decode",
+        "/Users/runner/work/ack/ack/.obj/em-library-reproducibility/a68-source/em24/time.o/member.k"
+      ],
+      "cwd": "/Users/runner/work/ack/ack/.obj/em-library-reproducibility/a68-source",
+      "exitCode": 0,
+      "timedOut": false,
+      "stdout": {
+        "path": "em24/time.o/member.e",
+        "bytes": 270,
+        "sha256": "382cbf4f4812a62bad64ee3ec24b344e47339bc5f4d96ff5f8c553f3e9cbb4c8"
+      },
+      "stderr": {
+        "path": "em24/time.o/decode.stderr",
+        "bytes": 0,
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      }
+    },
+    {
+      "argv": [
+        "/Users/runner/work/ack/ack/.obj/staging/bin/aal",
+        "p",
+        "/Users/runner/work/ack/ack/.obj/staging/share/ack/em24/liba68s.a",
+        "sin.o"
+      ],
+      "cwd": "/Users/runner/work/ack/ack/.obj/em-library-reproducibility/a68-source",
+      "exitCode": 0,
+      "timedOut": false,
+      "stdout": {
+        "path": "em24/sin.o/member.k",
+        "bytes": 94,
+        "sha256": "52d68e926c9104c71265b3b06c5d7f8ae1e1ff72e139302fcaed9edc0335ecf1"
+      },
+      "stderr": {
+        "path": "em24/sin.o/extract.stderr",
+        "bytes": 0,
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      }
+    },
+    {
+      "argv": [
+        "/Users/runner/work/ack/ack/.obj/staging/lib/ack/em_decode",
+        "/Users/runner/work/ack/ack/.obj/em-library-reproducibility/a68-source/em24/sin.o/member.k"
+      ],
+      "cwd": "/Users/runner/work/ack/ack/.obj/em-library-reproducibility/a68-source",
+      "exitCode": 0,
+      "timedOut": false,
+      "stdout": {
+        "path": "em24/sin.o/member.e",
+        "bytes": 176,
+        "sha256": "ada1cf079b78d6a3a7875875a39cf01a589bdebc9fccb11864a9fc01211b2065"
+      },
+      "stderr": {
+        "path": "em24/sin.o/decode.stderr",
+        "bytes": 0,
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      }
+    },
+    {
+      "argv": [
+        "/Users/runner/work/ack/ack/.obj/staging/bin/aal",
+        "p",
+        "/Users/runner/work/ack/ack/.obj/staging/share/ack/em24/liba68s.a",
+        "cos.o"
+      ],
+      "cwd": "/Users/runner/work/ack/ack/.obj/em-library-reproducibility/a68-source",
+      "exitCode": 0,
+      "timedOut": false,
+      "stdout": {
+        "path": "em24/cos.o/member.k",
+        "bytes": 94,
+        "sha256": "8029a3dc381ae1e9e7e1fd22a4050a4afff23019b03a4ed34c0517e1cffdcf8a"
+      },
+      "stderr": {
+        "path": "em24/cos.o/extract.stderr",
+        "bytes": 0,
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      }
+    },
+    {
+      "argv": [
+        "/Users/runner/work/ack/ack/.obj/staging/lib/ack/em_decode",
+        "/Users/runner/work/ack/ack/.obj/em-library-reproducibility/a68-source/em24/cos.o/member.k"
+      ],
+      "cwd": "/Users/runner/work/ack/ack/.obj/em-library-reproducibility/a68-source",
+      "exitCode": 0,
+      "timedOut": false,
+      "stdout": {
+        "path": "em24/cos.o/member.e",
+        "bytes": 176,
+        "sha256": "41a677a308568209ce36dd32b1617d788181232f3cdf3764c396b087756f442b"
+      },
+      "stderr": {
+        "path": "em24/cos.o/decode.stderr",
+        "bytes": 0,
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      }
+    },
+    {
+      "argv": [
+        "/Users/runner/work/ack/ack/.obj/staging/bin/aal",
+        "p",
+        "/Users/runner/work/ack/ack/.obj/staging/share/ack/em24/liba68s.a",
+        "arctan.o"
+      ],
+      "cwd": "/Users/runner/work/ack/ack/.obj/em-library-reproducibility/a68-source",
+      "exitCode": 0,
+      "timedOut": false,
+      "stdout": {
+        "path": "em24/arctan.o/member.k",
+        "bytes": 106,
+        "sha256": "51a155d373b055639c6dcdc9bacf0fcba69088280d0cc068975a2c51d820dedc"
+      },
+      "stderr": {
+        "path": "em24/arctan.o/extract.stderr",
+        "bytes": 0,
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      }
+    },
+    {
+      "argv": [
+        "/Users/runner/work/ack/ack/.obj/staging/lib/ack/em_decode",
+        "/Users/runner/work/ack/ack/.obj/em-library-reproducibility/a68-source/em24/arctan.o/member.k"
+      ],
+      "cwd": "/Users/runner/work/ack/ack/.obj/em-library-reproducibility/a68-source",
+      "exitCode": 0,
+      "timedOut": false,
+      "stdout": {
+        "path": "em24/arctan.o/member.e",
+        "bytes": 188,
+        "sha256": "7ed231c97bab8b9eb44fbdb7f9830d17496aa8f9dbc08707b3da1dc70e4512bb"
+      },
+      "stderr": {
+        "path": "em24/arctan.o/decode.stderr",
+        "bytes": 0,
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      }
+    },
+    {
+      "argv": [
+        "/Users/runner/work/ack/ack/.obj/staging/bin/aal",
+        "p",
+        "/Users/runner/work/ack/ack/.obj/staging/share/ack/em24/liba68s.a",
+        "sqrt.o"
+      ],
+      "cwd": "/Users/runner/work/ack/ack/.obj/em-library-reproducibility/a68-source",
+      "exitCode": 0,
+      "timedOut": false,
+      "stdout": {
+        "path": "em24/sqrt.o/member.k",
+        "bytes": 98,
+        "sha256": "bc4ca027123b814b9968dbc642a6f72237f64832548efee21cd891673875dba2"
+      },
+      "stderr": {
+        "path": "em24/sqrt.o/extract.stderr",
+        "bytes": 0,
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      }
+    },
+    {
+      "argv": [
+        "/Users/runner/work/ack/ack/.obj/staging/lib/ack/em_decode",
+        "/Users/runner/work/ack/ack/.obj/em-library-reproducibility/a68-source/em24/sqrt.o/member.k"
+      ],
+      "cwd": "/Users/runner/work/ack/ack/.obj/em-library-reproducibility/a68-source",
+      "exitCode": 0,
+      "timedOut": false,
+      "stdout": {
+        "path": "em24/sqrt.o/member.e",
+        "bytes": 180,
+        "sha256": "64fb3668a3bdc3acc2a8317f17bd71d2c5638d7b65b8c81e9429c4c887568063"
+      },
+      "stderr": {
+        "path": "em24/sqrt.o/decode.stderr",
+        "bytes": 0,
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      }
+    },
+    {
+      "argv": [
+        "/Users/runner/work/ack/ack/.obj/staging/bin/aal",
+        "p",
+        "/Users/runner/work/ack/ack/.obj/staging/share/ack/em24/liba68s.a",
+        "exp.o"
+      ],
+      "cwd": "/Users/runner/work/ack/ack/.obj/em-library-reproducibility/a68-source",
+      "exitCode": 0,
+      "timedOut": false,
+      "stdout": {
+        "path": "em24/exp.o/member.k",
+        "bytes": 94,
+        "sha256": "19f7dc1c3ecb14da881adee6168520b76d85b5bfdcec488522ff450cc9d6de81"
+      },
+      "stderr": {
+        "path": "em24/exp.o/extract.stderr",
+        "bytes": 0,
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      }
+    },
+    {
+      "argv": [
+        "/Users/runner/work/ack/ack/.obj/staging/lib/ack/em_decode",
+        "/Users/runner/work/ack/ack/.obj/em-library-reproducibility/a68-source/em24/exp.o/member.k"
+      ],
+      "cwd": "/Users/runner/work/ack/ack/.obj/em-library-reproducibility/a68-source",
+      "exitCode": 0,
+      "timedOut": false,
+      "stdout": {
+        "path": "em24/exp.o/member.e",
+        "bytes": 176,
+        "sha256": "f614af2d67877f94bd66cc357bbb8532b36d82a3c8a1efa7f8e9674105ff1085"
+      },
+      "stderr": {
+        "path": "em24/exp.o/decode.stderr",
+        "bytes": 0,
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      }
+    },
+    {
+      "argv": [
+        "/Users/runner/work/ack/ack/.obj/staging/bin/aal",
+        "p",
+        "/Users/runner/work/ack/ack/.obj/staging/share/ack/em24/liba68s.a",
+        "ln.o"
+      ],
+      "cwd": "/Users/runner/work/ack/ack/.obj/em-library-reproducibility/a68-source",
+      "exitCode": 0,
+      "timedOut": false,
+      "stdout": {
+        "path": "em24/ln.o/member.k",
+        "bytes": 90,
+        "sha256": "c44f61a22d0fb2ebd12e92d436901f83a19ebbea0ae70e14b088f31b138bab85"
+      },
+      "stderr": {
+        "path": "em24/ln.o/extract.stderr",
+        "bytes": 0,
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      }
+    },
+    {
+      "argv": [
+        "/Users/runner/work/ack/ack/.obj/staging/lib/ack/em_decode",
+        "/Users/runner/work/ack/ack/.obj/em-library-reproducibility/a68-source/em24/ln.o/member.k"
+      ],
+      "cwd": "/Users/runner/work/ack/ack/.obj/em-library-reproducibility/a68-source",
+      "exitCode": 0,
+      "timedOut": false,
+      "stdout": {
+        "path": "em24/ln.o/member.e",
+        "bytes": 172,
+        "sha256": "7b87b64fdbe298c07b37ea9060e9fc86e91a2e476132abf10ec9839a76df336c"
+      },
+      "stderr": {
+        "path": "em24/ln.o/decode.stderr",
+        "bytes": 0,
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      }
+    },
+    {
+      "argv": [
+        "/Users/runner/work/ack/ack/.obj/staging/bin/aal",
+        "p",
+        "/Users/runner/work/ack/ack/.obj/staging/share/ack/em24/liba68s.a",
+        "maxr.o"
+      ],
+      "cwd": "/Users/runner/work/ack/ack/.obj/em-library-reproducibility/a68-source",
+      "exitCode": 0,
+      "timedOut": false,
+      "stdout": {
+        "path": "em24/maxr.o/member.k",
+        "bytes": 119,
+        "sha256": "6ca3321f6ffc405885cecf20da4e6443404f866e54e23d95193f4e7f09c9dcfd"
+      },
+      "stderr": {
+        "path": "em24/maxr.o/extract.stderr",
+        "bytes": 0,
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      }
+    },
+    {
+      "argv": [
+        "/Users/runner/work/ack/ack/.obj/staging/lib/ack/em_decode",
+        "/Users/runner/work/ack/ack/.obj/em-library-reproducibility/a68-source/em24/maxr.o/member.k"
+      ],
+      "cwd": "/Users/runner/work/ack/ack/.obj/em-library-reproducibility/a68-source",
+      "exitCode": 0,
+      "timedOut": false,
+      "stdout": {
+        "path": "em24/maxr.o/member.e",
+        "bytes": 190,
+        "sha256": "82422d903037161489bbea40ebdeb430e51d0492a948a12b34d1338721803a99"
+      },
+      "stderr": {
+        "path": "em24/maxr.o/decode.stderr",
+        "bytes": 0,
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      }
+    },
+    {
+      "argv": [
+        "/Users/runner/work/ack/ack/.obj/staging/bin/aal",
+        "p",
+        "/Users/runner/work/ack/ack/.obj/staging/share/ack/em24/liba68s.a",
+        "cleanup.o"
+      ],
+      "cwd": "/Users/runner/work/ack/ack/.obj/em-library-reproducibility/a68-source",
+      "exitCode": 0,
+      "timedOut": false,
+      "stdout": {
+        "path": "em24/cleanup.o/member.k",
+        "bytes": 181,
+        "sha256": "75ae925155834a5515a7ff254cb7d65d7b6de1507c89314e78fecb4d2a856b61"
+      },
+      "stderr": {
+        "path": "em24/cleanup.o/extract.stderr",
+        "bytes": 0,
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      }
+    },
+    {
+      "argv": [
+        "/Users/runner/work/ack/ack/.obj/staging/lib/ack/em_decode",
+        "/Users/runner/work/ack/ack/.obj/em-library-reproducibility/a68-source/em24/cleanup.o/member.k"
+      ],
+      "cwd": "/Users/runner/work/ack/ack/.obj/em-library-reproducibility/a68-source",
+      "exitCode": 0,
+      "timedOut": false,
+      "stdout": {
+        "path": "em24/cleanup.o/member.e",
+        "bytes": 385,
+        "sha256": "3628d336080fc763bd01513d409d2fc6f5c487e19aa54c01573135f933b1a182"
+      },
+      "stderr": {
+        "path": "em24/cleanup.o/decode.stderr",
+        "bytes": 0,
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      }
+    },
+    {
+      "argv": [
+        "/Users/runner/work/ack/ack/.obj/staging/bin/aal",
+        "p",
+        "/Users/runner/work/ack/ack/.obj/staging/share/ack/em24/liba68s.a",
+        "ini.o"
+      ],
+      "cwd": "/Users/runner/work/ack/ack/.obj/em-library-reproducibility/a68-source",
+      "exitCode": 0,
+      "timedOut": false,
+      "stdout": {
+        "path": "em24/ini.o/member.k",
+        "bytes": 294,
+        "sha256": "8507c5e324710b9f9c093ecab30b82ad0db625fac6ce6707ba54a0e5f47a7501"
+      },
+      "stderr": {
+        "path": "em24/ini.o/extract.stderr",
+        "bytes": 0,
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      }
+    },
+    {
+      "argv": [
+        "/Users/runner/work/ack/ack/.obj/staging/lib/ack/em_decode",
+        "/Users/runner/work/ack/ack/.obj/em-library-reproducibility/a68-source/em24/ini.o/member.k"
+      ],
+      "cwd": "/Users/runner/work/ack/ack/.obj/em-library-reproducibility/a68-source",
+      "exitCode": 0,
+      "timedOut": false,
+      "stdout": {
+        "path": "em24/ini.o/member.e",
+        "bytes": 799,
+        "sha256": "afecce8517867661b57fd70665187f3545d94399bcffa8a79161e1243fcd5068"
+      },
+      "stderr": {
+        "path": "em24/ini.o/decode.stderr",
+        "bytes": 0,
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      }
+    },
+    {
+      "argv": [
+        "/Users/runner/work/ack/ack/.obj/staging/bin/aal",
+        "t",
+        "/Users/runner/work/ack/ack/.obj/staging/share/ack/em44/liba68s.a"
+      ],
+      "cwd": "/Users/runner/work/ack/ack/.obj/em-library-reproducibility/a68-source",
+      "exitCode": 0,
+      "timedOut": false,
+      "stdout": {
+        "path": "em44/list.stdout",
+        "bytes": 1054,
+        "sha256": "80ab112a8b757245697d1ec0e9332da3b7dba294e564e584b3e05d8a45289be6"
+      },
+      "stderr": {
+        "path": "em44/list.stderr",
+        "bytes": 0,
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      }
+    },
+    {
+      "argv": [
+        "/Users/runner/work/ack/ack/.obj/staging/bin/aal",
+        "p",
+        "/Users/runner/work/ack/ack/.obj/staging/share/ack/em44/liba68s.a",
+        "aclose.o"
+      ],
+      "cwd": "/Users/runner/work/ack/ack/.obj/em-library-reproducibility/a68-source",
+      "exitCode": 0,
+      "timedOut": false,
+      "stdout": {
+        "path": "em44/aclose.o/member.k",
+        "bytes": 100,
+        "sha256": "8879ea53f50ac133f0ccaf7a7bf6cf9371ea47d0aa073888f08800404664a878"
+      },
+      "stderr": {
+        "path": "em44/aclose.o/extract.stderr",
+        "bytes": 0,
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      }
+    },
+    {
+      "argv": [
+        "/Users/runner/work/ack/ack/.obj/staging/lib/ack/em_decode",
+        "/Users/runner/work/ack/ack/.obj/em-library-reproducibility/a68-source/em44/aclose.o/member.k"
+      ],
+      "cwd": "/Users/runner/work/ack/ack/.obj/em-library-reproducibility/a68-source",
+      "exitCode": 0,
+      "timedOut": false,
+      "stdout": {
+        "path": "em44/aclose.o/member.e",
+        "bytes": 176,
+        "sha256": "1e5a83dcaf08b112c0b36c0b8ce74d89f6986d9ec641e6dd541d00a1e322b925"
+      },
+      "stderr": {
+        "path": "em44/aclose.o/decode.stderr",
+        "bytes": 0,
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      }
+    },
+    {
+      "argv": [
+        "/Users/runner/work/ack/ack/.obj/staging/bin/aal",
+        "p",
+        "/Users/runner/work/ack/ack/.obj/staging/share/ack/em44/liba68s.a",
+        "aopen.o"
+      ],
+      "cwd": "/Users/runner/work/ack/ack/.obj/em-library-reproducibility/a68-source",
+      "exitCode": 0,
+      "timedOut": false,
+      "stdout": {
+        "path": "em44/aopen.o/member.k",
+        "bytes": 371,
+        "sha256": "c0a7a5e9fa8c3eb3f81e5fc4cba909cadfaaf95473b8bee3e857770ac4d3cbee"
+      },
+      "stderr": {
+        "path": "em44/aopen.o/extract.stderr",
+        "bytes": 0,
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      }
+    },
+    {
+      "argv": [
+        "/Users/runner/work/ack/ack/.obj/staging/lib/ack/em_decode",
+        "/Users/runner/work/ack/ack/.obj/em-library-reproducibility/a68-source/em44/aopen.o/member.k"
+      ],
+      "cwd": "/Users/runner/work/ack/ack/.obj/em-library-reproducibility/a68-source",
+      "exitCode": 0,
+      "timedOut": false,
+      "stdout": {
+        "path": "em44/aopen.o/member.e",
+        "bytes": 874,
+        "sha256": "8d92837faadd2cc9bc76bd62254bd0ca033a87b3fc23b3a8556b9858288678b9"
+      },
+      "stderr": {
+        "path": "em44/aopen.o/decode.stderr",
+        "bytes": 0,
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      }
+    },
+    {
+      "argv": [
+        "/Users/runner/work/ack/ack/.obj/staging/bin/aal",
+        "p",
+        "/Users/runner/work/ack/ack/.obj/staging/share/ack/em44/liba68s.a",
+        "powi.o"
+      ],
+      "cwd": "/Users/runner/work/ack/ack/.obj/em-library-reproducibility/a68-source",
+      "exitCode": 0,
+      "timedOut": false,
+      "stdout": {
+        "path": "em44/powi.o/member.k",
+        "bytes": 222,
+        "sha256": "eca898ad6d6410bf540e8e7ec6221f16f161921f041ada5fc7c97f2753317856"
+      },
+      "stderr": {
+        "path": "em44/powi.o/extract.stderr",
+        "bytes": 0,
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      }
+    },
+    {
+      "argv": [
+        "/Users/runner/work/ack/ack/.obj/staging/lib/ack/em_decode",
+        "/Users/runner/work/ack/ack/.obj/em-library-reproducibility/a68-source/em44/powi.o/member.k"
+      ],
+      "cwd": "/Users/runner/work/ack/ack/.obj/em-library-reproducibility/a68-source",
+      "exitCode": 0,
+      "timedOut": false,
+      "stdout": {
+        "path": "em44/powi.o/member.e",
+        "bytes": 590,
+        "sha256": "0bfff7e96203a9a34f227568aa7c838621e26130a9d8abd2c5ec3c03e28b5084"
+      },
+      "stderr": {
+        "path": "em44/powi.o/decode.stderr",
+        "bytes": 0,
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      }
+    },
+    {
+      "argv": [
+        "/Users/runner/work/ack/ack/.obj/staging/bin/aal",
+        "p",
+        "/Users/runner/work/ack/ack/.obj/staging/share/ack/em44/liba68s.a",
+        "powr.o"
+      ],
+      "cwd": "/Users/runner/work/ack/ack/.obj/em-library-reproducibility/a68-source",
+      "exitCode": 0,
+      "timedOut": false,
+      "stdout": {
+        "path": "em44/powr.o/member.k",
+        "bytes": 241,
+        "sha256": "eb864eb2040dbac83cf9f4d84e6b2cf5c564e8243a718c6bbc29ae525e0d4eef"
+      },
+      "stderr": {
+        "path": "em44/powr.o/extract.stderr",
+        "bytes": 0,
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      }
+    },
+    {
+      "argv": [
+        "/Users/runner/work/ack/ack/.obj/staging/lib/ack/em_decode",
+        "/Users/runner/work/ack/ack/.obj/em-library-reproducibility/a68-source/em44/powr.o/member.k"
+      ],
+      "cwd": "/Users/runner/work/ack/ack/.obj/em-library-reproducibility/a68-source",
+      "exitCode": 0,
+      "timedOut": false,
+      "stdout": {
+        "path": "em44/powr.o/member.e",
+        "bytes": 641,
+        "sha256": "03aaffef205046419d9ac542a3c2e8386727e04044bb5f507f05d81fc4943758"
+      },
+      "stderr": {
+        "path": "em44/powr.o/decode.stderr",
+        "bytes": 0,
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      }
+    },
+    {
+      "argv": [
+        "/Users/runner/work/ack/ack/.obj/staging/bin/aal",
+        "p",
+        "/Users/runner/work/ack/ack/.obj/staging/share/ack/em44/liba68s.a",
+        "mod.o"
+      ],
+      "cwd": "/Users/runner/work/ack/ack/.obj/em-library-reproducibility/a68-source",
+      "exitCode": 0,
+      "timedOut": false,
+      "stdout": {
+        "path": "em44/mod.o/member.k",
+        "bytes": 145,
+        "sha256": "746f843020d1cd1f86806e374f3620179921b552d88cee90a7dd3e6396b00503"
+      },
+      "stderr": {
+        "path": "em44/mod.o/extract.stderr",
+        "bytes": 0,
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      }
+    },
+    {
+      "argv": [
+        "/Users/runner/work/ack/ack/.obj/staging/lib/ack/em_decode",
+        "/Users/runner/work/ack/ack/.obj/em-library-reproducibility/a68-source/em44/mod.o/member.k"
+      ],
+      "cwd": "/Users/runner/work/ack/ack/.obj/em-library-reproducibility/a68-source",
+      "exitCode": 0,
+      "timedOut": false,
+      "stdout": {
+        "path": "em44/mod.o/member.e",
+        "bytes": 332,
+        "sha256": "23248190950c33668cdc3d574e7777bd6e2611ea0c095421526e6acdb310557a"
+      },
+      "stderr": {
+        "path": "em44/mod.o/decode.stderr",
+        "bytes": 0,
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      }
+    },
+    {
+      "argv": [
+        "/Users/runner/work/ack/ack/.obj/staging/bin/aal",
+        "p",
+        "/Users/runner/work/ack/ack/.obj/staging/share/ack/em44/liba68s.a",
+        "entier.o"
+      ],
+      "cwd": "/Users/runner/work/ack/ack/.obj/em-library-reproducibility/a68-source",
+      "exitCode": 0,
+      "timedOut": false,
+      "stdout": {
+        "path": "em44/entier.o/member.k",
+        "bytes": 242,
+        "sha256": "6c7a2824b9a2b70c1cf8f3758712810b211af1421e53002dbbbe98bb2f8f7f4f"
+      },
+      "stderr": {
+        "path": "em44/entier.o/extract.stderr",
+        "bytes": 0,
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      }
+    },
+    {
+      "argv": [
+        "/Users/runner/work/ack/ack/.obj/staging/lib/ack/em_decode",
+        "/Users/runner/work/ack/ack/.obj/em-library-reproducibility/a68-source/em44/entier.o/member.k"
+      ],
+      "cwd": "/Users/runner/work/ack/ack/.obj/em-library-reproducibility/a68-source",
+      "exitCode": 0,
+      "timedOut": false,
+      "stdout": {
+        "path": "em44/entier.o/member.e",
+        "bytes": 523,
+        "sha256": "e2141cbedf381032336ddec5b4108a122c81bef61063d64f72b5ff7271db9e67"
+      },
+      "stderr": {
+        "path": "em44/entier.o/decode.stderr",
+        "bytes": 0,
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      }
+    },
+    {
+      "argv": [
+        "/Users/runner/work/ack/ack/.obj/staging/bin/aal",
+        "p",
+        "/Users/runner/work/ack/ack/.obj/staging/share/ack/em44/liba68s.a",
+        "signi.o"
+      ],
+      "cwd": "/Users/runner/work/ack/ack/.obj/em-library-reproducibility/a68-source",
+      "exitCode": 0,
+      "timedOut": false,
+      "stdout": {
+        "path": "em44/signi.o/member.k",
+        "bytes": 118,
+        "sha256": "83322cb13a91c1a24263a855413d14fb6e7977eedbcf262b0cc81a9e80ba4b8a"
+      },
+      "stderr": {
+        "path": "em44/signi.o/extract.stderr",
+        "bytes": 0,
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      }
+    },
+    {
+      "argv": [
+        "/Users/runner/work/ack/ack/.obj/staging/lib/ack/em_decode",
+        "/Users/runner/work/ack/ack/.obj/em-library-reproducibility/a68-source/em44/signi.o/member.k"
+      ],
+      "cwd": "/Users/runner/work/ack/ack/.obj/em-library-reproducibility/a68-source",
+      "exitCode": 0,
+      "timedOut": false,
+      "stdout": {
+        "path": "em44/signi.o/member.e",
+        "bytes": 240,
+        "sha256": "bc7e82b25f939675572731d6029b2c7f89c571286678fd0e72ff7f6161031162"
+      },
+      "stderr": {
+        "path": "em44/signi.o/decode.stderr",
+        "bytes": 0,
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      }
+    },
+    {
+      "argv": [
+        "/Users/runner/work/ack/ack/.obj/staging/bin/aal",
+        "p",
+        "/Users/runner/work/ack/ack/.obj/staging/share/ack/em44/liba68s.a",
+        "signr.o"
+      ],
+      "cwd": "/Users/runner/work/ack/ack/.obj/em-library-reproducibility/a68-source",
+      "exitCode": 0,
+      "timedOut": false,
+      "stdout": {
+        "path": "em44/signr.o/member.k",
+        "bytes": 151,
+        "sha256": "a248e3437311faf39938cb3c5c87d962768ea19bc9e729c5ba544512ddfd3421"
+      },
+      "stderr": {
+        "path": "em44/signr.o/extract.stderr",
+        "bytes": 0,
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      }
+    },
+    {
+      "argv": [
+        "/Users/runner/work/ack/ack/.obj/staging/lib/ack/em_decode",
+        "/Users/runner/work/ack/ack/.obj/em-library-reproducibility/a68-source/em44/signr.o/member.k"
+      ],
+      "cwd": "/Users/runner/work/ack/ack/.obj/em-library-reproducibility/a68-source",
+      "exitCode": 0,
+      "timedOut": false,
+      "stdout": {
+        "path": "em44/signr.o/member.e",
+        "bytes": 306,
+        "sha256": "21e088c99375c24fbb7aae7a82377cc8f5b9f4e0fd9462f05e9e57bf2d935e00"
+      },
+      "stderr": {
+        "path": "em44/signr.o/decode.stderr",
+        "bytes": 0,
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      }
+    },
+    {
+      "argv": [
+        "/Users/runner/work/ack/ack/.obj/staging/bin/aal",
+        "p",
+        "/Users/runner/work/ack/ack/.obj/staging/share/ack/em44/liba68s.a",
+        "timesten.o"
+      ],
+      "cwd": "/Users/runner/work/ack/ack/.obj/em-library-reproducibility/a68-source",
+      "exitCode": 0,
+      "timedOut": false,
+      "stdout": {
+        "path": "em44/timesten.o/member.k",
+        "bytes": 361,
+        "sha256": "49bcc9254118cb009eb7341848610106126665f08756cf08f49b55b7e89bc123"
+      },
+      "stderr": {
+        "path": "em44/timesten.o/extract.stderr",
+        "bytes": 0,
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      }
+    },
+    {
+      "argv": [
+        "/Users/runner/work/ack/ack/.obj/staging/lib/ack/em_decode",
+        "/Users/runner/work/ack/ack/.obj/em-library-reproducibility/a68-source/em44/timesten.o/member.k"
+      ],
+      "cwd": "/Users/runner/work/ack/ack/.obj/em-library-reproducibility/a68-source",
+      "exitCode": 0,
+      "timedOut": false,
+      "stdout": {
+        "path": "em44/timesten.o/member.e",
+        "bytes": 935,
+        "sha256": "29c6ce6a7924f90f0eb83b81862014420c459996ac1c05b6d0f2763746714268"
+      },
+      "stderr": {
+        "path": "em44/timesten.o/decode.stderr",
+        "bytes": 0,
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      }
+    },
+    {
+      "argv": [
+        "/Users/runner/work/ack/ack/.obj/staging/bin/aal",
+        "p",
+        "/Users/runner/work/ack/ack/.obj/staging/share/ack/em44/liba68s.a",
+        "shl.o"
+      ],
+      "cwd": "/Users/runner/work/ack/ack/.obj/em-library-reproducibility/a68-source",
+      "exitCode": 0,
+      "timedOut": false,
+      "stdout": {
+        "path": "em44/shl.o/member.k",
+        "bytes": 147,
+        "sha256": "1461c51b76a071f8f1cfc56d12cbc02f66106747e21fda3b55234570255e65ad"
+      },
+      "stderr": {
+        "path": "em44/shl.o/extract.stderr",
+        "bytes": 0,
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      }
+    },
+    {
+      "argv": [
+        "/Users/runner/work/ack/ack/.obj/staging/lib/ack/em_decode",
+        "/Users/runner/work/ack/ack/.obj/em-library-reproducibility/a68-source/em44/shl.o/member.k"
+      ],
+      "cwd": "/Users/runner/work/ack/ack/.obj/em-library-reproducibility/a68-source",
+      "exitCode": 0,
+      "timedOut": false,
+      "stdout": {
+        "path": "em44/shl.o/member.e",
+        "bytes": 359,
+        "sha256": "36604ae9990c84821f089f9f45429fcb9dc285e66203e893449c6a009b5660d2"
+      },
+      "stderr": {
+        "path": "em44/shl.o/decode.stderr",
+        "bytes": 0,
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      }
+    },
+    {
+      "argv": [
+        "/Users/runner/work/ack/ack/.obj/staging/bin/aal",
+        "p",
+        "/Users/runner/work/ack/ack/.obj/staging/share/ack/em44/liba68s.a",
+        "shr.o"
+      ],
+      "cwd": "/Users/runner/work/ack/ack/.obj/em-library-reproducibility/a68-source",
+      "exitCode": 0,
+      "timedOut": false,
+      "stdout": {
+        "path": "em44/shr.o/member.k",
+        "bytes": 147,
+        "sha256": "1f318676bfbbde43e015c0c09406d8174e9d39ef8fc1c29ff1780cd4b28cb389"
+      },
+      "stderr": {
+        "path": "em44/shr.o/extract.stderr",
+        "bytes": 0,
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      }
+    },
+    {
+      "argv": [
+        "/Users/runner/work/ack/ack/.obj/staging/lib/ack/em_decode",
+        "/Users/runner/work/ack/ack/.obj/em-library-reproducibility/a68-source/em44/shr.o/member.k"
+      ],
+      "cwd": "/Users/runner/work/ack/ack/.obj/em-library-reproducibility/a68-source",
+      "exitCode": 0,
+      "timedOut": false,
+      "stdout": {
+        "path": "em44/shr.o/member.e",
+        "bytes": 359,
+        "sha256": "5547101b0d8719823acb1044a7c84eb7d8649342f0734b39d9109aaaa0d9bd4b"
+      },
+      "stderr": {
+        "path": "em44/shr.o/decode.stderr",
+        "bytes": 0,
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      }
+    },
+    {
+      "argv": [
+        "/Users/runner/work/ack/ack/.obj/staging/bin/aal",
+        "p",
+        "/Users/runner/work/ack/ack/.obj/staging/share/ack/em44/liba68s.a",
+        "time.o"
+      ],
+      "cwd": "/Users/runner/work/ack/ack/.obj/em-library-reproducibility/a68-source",
+      "exitCode": 0,
+      "timedOut": false,
+      "stdout": {
+        "path": "em44/time.o/member.k",
+        "bytes": 125,
+        "sha256": "d956e74bc115970eed3945794c23f634fa67414c02cbb4d6e67c0cc2f908a7e3"
+      },
+      "stderr": {
+        "path": "em44/time.o/extract.stderr",
+        "bytes": 0,
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      }
+    },
+    {
+      "argv": [
+        "/Users/runner/work/ack/ack/.obj/staging/lib/ack/em_decode",
+        "/Users/runner/work/ack/ack/.obj/em-library-reproducibility/a68-source/em44/time.o/member.k"
+      ],
+      "cwd": "/Users/runner/work/ack/ack/.obj/em-library-reproducibility/a68-source",
+      "exitCode": 0,
+      "timedOut": false,
+      "stdout": {
+        "path": "em44/time.o/member.e",
+        "bytes": 263,
+        "sha256": "0e2cb4c5d3d74cb4b9efaa78cfe0ff5b47b10bfbda58c525809d91b6c26435a6"
+      },
+      "stderr": {
+        "path": "em44/time.o/decode.stderr",
+        "bytes": 0,
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      }
+    },
+    {
+      "argv": [
+        "/Users/runner/work/ack/ack/.obj/staging/bin/aal",
+        "p",
+        "/Users/runner/work/ack/ack/.obj/staging/share/ack/em44/liba68s.a",
+        "sin.o"
+      ],
+      "cwd": "/Users/runner/work/ack/ack/.obj/em-library-reproducibility/a68-source",
+      "exitCode": 0,
+      "timedOut": false,
+      "stdout": {
+        "path": "em44/sin.o/member.k",
+        "bytes": 99,
+        "sha256": "a88245b5d5205a256236452819b9278194b10db2bfef5427c7febd7cf631c473"
+      },
+      "stderr": {
+        "path": "em44/sin.o/extract.stderr",
+        "bytes": 0,
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      }
+    },
+    {
+      "argv": [
+        "/Users/runner/work/ack/ack/.obj/staging/lib/ack/em_decode",
+        "/Users/runner/work/ack/ack/.obj/em-library-reproducibility/a68-source/em44/sin.o/member.k"
+      ],
+      "cwd": "/Users/runner/work/ack/ack/.obj/em-library-reproducibility/a68-source",
+      "exitCode": 0,
+      "timedOut": false,
+      "stdout": {
+        "path": "em44/sin.o/member.e",
+        "bytes": 184,
+        "sha256": "0f40801766c6ebe711f25522f7bac9842255eb47ae1c37d0aca024fb2017df95"
+      },
+      "stderr": {
+        "path": "em44/sin.o/decode.stderr",
+        "bytes": 0,
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      }
+    },
+    {
+      "argv": [
+        "/Users/runner/work/ack/ack/.obj/staging/bin/aal",
+        "p",
+        "/Users/runner/work/ack/ack/.obj/staging/share/ack/em44/liba68s.a",
+        "cos.o"
+      ],
+      "cwd": "/Users/runner/work/ack/ack/.obj/em-library-reproducibility/a68-source",
+      "exitCode": 0,
+      "timedOut": false,
+      "stdout": {
+        "path": "em44/cos.o/member.k",
+        "bytes": 99,
+        "sha256": "4f2ee6540b76bc89597826e01114f487fbee8bfba4c2f969fb94572ad3b663a7"
+      },
+      "stderr": {
+        "path": "em44/cos.o/extract.stderr",
+        "bytes": 0,
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      }
+    },
+    {
+      "argv": [
+        "/Users/runner/work/ack/ack/.obj/staging/lib/ack/em_decode",
+        "/Users/runner/work/ack/ack/.obj/em-library-reproducibility/a68-source/em44/cos.o/member.k"
+      ],
+      "cwd": "/Users/runner/work/ack/ack/.obj/em-library-reproducibility/a68-source",
+      "exitCode": 0,
+      "timedOut": false,
+      "stdout": {
+        "path": "em44/cos.o/member.e",
+        "bytes": 184,
+        "sha256": "b5bae9d684842d7fb672c5e93702444ecd94d2b66a5991d4dfbec869a371fa6c"
+      },
+      "stderr": {
+        "path": "em44/cos.o/decode.stderr",
+        "bytes": 0,
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      }
+    },
+    {
+      "argv": [
+        "/Users/runner/work/ack/ack/.obj/staging/bin/aal",
+        "p",
+        "/Users/runner/work/ack/ack/.obj/staging/share/ack/em44/liba68s.a",
+        "arctan.o"
+      ],
+      "cwd": "/Users/runner/work/ack/ack/.obj/em-library-reproducibility/a68-source",
+      "exitCode": 0,
+      "timedOut": false,
+      "stdout": {
+        "path": "em44/arctan.o/member.k",
+        "bytes": 111,
+        "sha256": "8f4b0c73b9c16915d63963e361db2dd65b237668c686dac312b0151b7b78dbeb"
+      },
+      "stderr": {
+        "path": "em44/arctan.o/extract.stderr",
+        "bytes": 0,
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      }
+    },
+    {
+      "argv": [
+        "/Users/runner/work/ack/ack/.obj/staging/lib/ack/em_decode",
+        "/Users/runner/work/ack/ack/.obj/em-library-reproducibility/a68-source/em44/arctan.o/member.k"
+      ],
+      "cwd": "/Users/runner/work/ack/ack/.obj/em-library-reproducibility/a68-source",
+      "exitCode": 0,
+      "timedOut": false,
+      "stdout": {
+        "path": "em44/arctan.o/member.e",
+        "bytes": 196,
+        "sha256": "5f1a42990e1389f85db89e2c4583af58e67607660071a882c15c0603f034cc5b"
+      },
+      "stderr": {
+        "path": "em44/arctan.o/decode.stderr",
+        "bytes": 0,
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      }
+    },
+    {
+      "argv": [
+        "/Users/runner/work/ack/ack/.obj/staging/bin/aal",
+        "p",
+        "/Users/runner/work/ack/ack/.obj/staging/share/ack/em44/liba68s.a",
+        "sqrt.o"
+      ],
+      "cwd": "/Users/runner/work/ack/ack/.obj/em-library-reproducibility/a68-source",
+      "exitCode": 0,
+      "timedOut": false,
+      "stdout": {
+        "path": "em44/sqrt.o/member.k",
+        "bytes": 103,
+        "sha256": "3c069f13cadb06f3853d71680b3244c536843c537923083505a0e284e93404ab"
+      },
+      "stderr": {
+        "path": "em44/sqrt.o/extract.stderr",
+        "bytes": 0,
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      }
+    },
+    {
+      "argv": [
+        "/Users/runner/work/ack/ack/.obj/staging/lib/ack/em_decode",
+        "/Users/runner/work/ack/ack/.obj/em-library-reproducibility/a68-source/em44/sqrt.o/member.k"
+      ],
+      "cwd": "/Users/runner/work/ack/ack/.obj/em-library-reproducibility/a68-source",
+      "exitCode": 0,
+      "timedOut": false,
+      "stdout": {
+        "path": "em44/sqrt.o/member.e",
+        "bytes": 188,
+        "sha256": "f59a1563ee389f8adb483281e41ac1486ffbb06669078ad74767919967347daa"
+      },
+      "stderr": {
+        "path": "em44/sqrt.o/decode.stderr",
+        "bytes": 0,
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      }
+    },
+    {
+      "argv": [
+        "/Users/runner/work/ack/ack/.obj/staging/bin/aal",
+        "p",
+        "/Users/runner/work/ack/ack/.obj/staging/share/ack/em44/liba68s.a",
+        "exp.o"
+      ],
+      "cwd": "/Users/runner/work/ack/ack/.obj/em-library-reproducibility/a68-source",
+      "exitCode": 0,
+      "timedOut": false,
+      "stdout": {
+        "path": "em44/exp.o/member.k",
+        "bytes": 99,
+        "sha256": "765e2201fc9217b491326fafef844de805c9ce7fe89f06f05d8817abfbe926c6"
+      },
+      "stderr": {
+        "path": "em44/exp.o/extract.stderr",
+        "bytes": 0,
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      }
+    },
+    {
+      "argv": [
+        "/Users/runner/work/ack/ack/.obj/staging/lib/ack/em_decode",
+        "/Users/runner/work/ack/ack/.obj/em-library-reproducibility/a68-source/em44/exp.o/member.k"
+      ],
+      "cwd": "/Users/runner/work/ack/ack/.obj/em-library-reproducibility/a68-source",
+      "exitCode": 0,
+      "timedOut": false,
+      "stdout": {
+        "path": "em44/exp.o/member.e",
+        "bytes": 184,
+        "sha256": "a23e4b64ea219bad66628c8ffc8498a8bbfdd75f43efb3145d18495d37c1fd07"
+      },
+      "stderr": {
+        "path": "em44/exp.o/decode.stderr",
+        "bytes": 0,
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      }
+    },
+    {
+      "argv": [
+        "/Users/runner/work/ack/ack/.obj/staging/bin/aal",
+        "p",
+        "/Users/runner/work/ack/ack/.obj/staging/share/ack/em44/liba68s.a",
+        "ln.o"
+      ],
+      "cwd": "/Users/runner/work/ack/ack/.obj/em-library-reproducibility/a68-source",
+      "exitCode": 0,
+      "timedOut": false,
+      "stdout": {
+        "path": "em44/ln.o/member.k",
+        "bytes": 95,
+        "sha256": "59a7419818b0cfdc74eb797c6013f3be51dd545ca30d76a236acf5a93b0a0f7b"
+      },
+      "stderr": {
+        "path": "em44/ln.o/extract.stderr",
+        "bytes": 0,
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      }
+    },
+    {
+      "argv": [
+        "/Users/runner/work/ack/ack/.obj/staging/lib/ack/em_decode",
+        "/Users/runner/work/ack/ack/.obj/em-library-reproducibility/a68-source/em44/ln.o/member.k"
+      ],
+      "cwd": "/Users/runner/work/ack/ack/.obj/em-library-reproducibility/a68-source",
+      "exitCode": 0,
+      "timedOut": false,
+      "stdout": {
+        "path": "em44/ln.o/member.e",
+        "bytes": 180,
+        "sha256": "e8328bf5a794d113d6bda2c11a65d39f334e829273a9f88d98732c61ba5a46fa"
+      },
+      "stderr": {
+        "path": "em44/ln.o/decode.stderr",
+        "bytes": 0,
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      }
+    },
+    {
+      "argv": [
+        "/Users/runner/work/ack/ack/.obj/staging/bin/aal",
+        "p",
+        "/Users/runner/work/ack/ack/.obj/staging/share/ack/em44/liba68s.a",
+        "maxr.o"
+      ],
+      "cwd": "/Users/runner/work/ack/ack/.obj/em-library-reproducibility/a68-source",
+      "exitCode": 0,
+      "timedOut": false,
+      "stdout": {
+        "path": "em44/maxr.o/member.k",
+        "bytes": 117,
+        "sha256": "9a210e04651b1ef794c77cdb32118fe32b48814683b1ac72585fb3b4e9ce1f3a"
+      },
+      "stderr": {
+        "path": "em44/maxr.o/extract.stderr",
+        "bytes": 0,
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      }
+    },
+    {
+      "argv": [
+        "/Users/runner/work/ack/ack/.obj/staging/lib/ack/em_decode",
+        "/Users/runner/work/ack/ack/.obj/em-library-reproducibility/a68-source/em44/maxr.o/member.k"
+      ],
+      "cwd": "/Users/runner/work/ack/ack/.obj/em-library-reproducibility/a68-source",
+      "exitCode": 0,
+      "timedOut": false,
+      "stdout": {
+        "path": "em44/maxr.o/member.e",
+        "bytes": 183,
+        "sha256": "e1c693c721cd3a2bdbaefb4ef97417bca2923c8f2e1c630961c9bcf0f23cb5c4"
+      },
+      "stderr": {
+        "path": "em44/maxr.o/decode.stderr",
+        "bytes": 0,
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      }
+    },
+    {
+      "argv": [
+        "/Users/runner/work/ack/ack/.obj/staging/bin/aal",
+        "p",
+        "/Users/runner/work/ack/ack/.obj/staging/share/ack/em44/liba68s.a",
+        "cleanup.o"
+      ],
+      "cwd": "/Users/runner/work/ack/ack/.obj/em-library-reproducibility/a68-source",
+      "exitCode": 0,
+      "timedOut": false,
+      "stdout": {
+        "path": "em44/cleanup.o/member.k",
+        "bytes": 167,
+        "sha256": "3692f1df0f982e3d68bdfa3b2b55cacd12f64971e4c9320a908d080fb87f5d90"
+      },
+      "stderr": {
+        "path": "em44/cleanup.o/extract.stderr",
+        "bytes": 0,
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      }
+    },
+    {
+      "argv": [
+        "/Users/runner/work/ack/ack/.obj/staging/lib/ack/em_decode",
+        "/Users/runner/work/ack/ack/.obj/em-library-reproducibility/a68-source/em44/cleanup.o/member.k"
+      ],
+      "cwd": "/Users/runner/work/ack/ack/.obj/em-library-reproducibility/a68-source",
+      "exitCode": 0,
+      "timedOut": false,
+      "stdout": {
+        "path": "em44/cleanup.o/member.e",
+        "bytes": 331,
+        "sha256": "596925cd9cfd68b886103b2874c02c4daf594912e4b9bce36f8b7242e5824e75"
+      },
+      "stderr": {
+        "path": "em44/cleanup.o/decode.stderr",
+        "bytes": 0,
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      }
+    },
+    {
+      "argv": [
+        "/Users/runner/work/ack/ack/.obj/staging/bin/aal",
+        "p",
+        "/Users/runner/work/ack/ack/.obj/staging/share/ack/em44/liba68s.a",
+        "ini.o"
+      ],
+      "cwd": "/Users/runner/work/ack/ack/.obj/em-library-reproducibility/a68-source",
+      "exitCode": 0,
+      "timedOut": false,
+      "stdout": {
+        "path": "em44/ini.o/member.k",
+        "bytes": 265,
+        "sha256": "03a07a7201a320d257af1dd5dce481d8edeb766502cc8d7d01bce0ac48ab5ce2"
+      },
+      "stderr": {
+        "path": "em44/ini.o/extract.stderr",
+        "bytes": 0,
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      }
+    },
+    {
+      "argv": [
+        "/Users/runner/work/ack/ack/.obj/staging/lib/ack/em_decode",
+        "/Users/runner/work/ack/ack/.obj/em-library-reproducibility/a68-source/em44/ini.o/member.k"
+      ],
+      "cwd": "/Users/runner/work/ack/ack/.obj/em-library-reproducibility/a68-source",
+      "exitCode": 0,
+      "timedOut": false,
+      "stdout": {
+        "path": "em44/ini.o/member.e",
+        "bytes": 692,
+        "sha256": "9ca2dd91e7903100264fce6d2aa530cea1b5cc3f5c1dbaae6a19303c972e5190"
+      },
+      "stderr": {
+        "path": "em44/ini.o/decode.stderr",
+        "bytes": 0,
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      }
+    }
+  ],
+  "errors": [],
+  "sourceCheckout": {
+    "repository": "https://github.com/CrispStrobe/ack",
+    "revision": "4c9ee7a2d19df66f12568a034bdc3f3c14e91806",
+    "dirty": false,
+    "changedPaths": [],
+    "sha256": "cdc24eee709aaef755a00266ed7e1f054de11539e055a249725c7a6466775777",
+    "excludedPaths": [
+      ".obj",
+      ".ninja_log",
+      "compile_commands.json",
+      "bdos.img",
+      ".obj/em-library-reproducibility/a68-source"
+    ]
+  },
+  "sourceInventory": {
+    "path": "source-inventory.json",
+    "bytes": 1871660,
+    "sha256": "b5ab6178094c3f9ea281ed6e86e4bb9ac09c69bca2e26f62a4de7e662ea07e66"
+  },
+  "summary": {
+    "expectedMembers": 42,
+    "members": 42,
+    "passed": 42,
+    "failed": 0
+  }
+}

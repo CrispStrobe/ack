@@ -62,6 +62,50 @@ def main():
     incomplete = {"total_count": 5, "artifacts": metadata["artifacts"][:-1]}
     control("incomplete inventory rejected", lambda: verifier.validate_artifact_inventory(binding, incomplete), "five-artifact")
 
+    regressions, _ = verifier.load_helper("ack_retry_inventory_controls", "regressions/verify-regressions.py")
+    baseline = regressions.Audit(args.repo.resolve())
+    expected = verifier.git_source_entries(args.repo, baseline, regressions.COMMON_EXCLUSIONS)
+    observed = [{**entry, "mode": 0o755} if entry["type"] == "symlink" else dict(entry) for entry in expected]
+    exclusions = [*regressions.COMMON_EXCLUSIONS, ".obj/em-library-reproducibility/source"]
+    inventory = {"repository": "https://github.com/CrispStrobe/ack", "revision": verifier.SOURCE,
+                 "dirty": False, "changedPaths": [], "files": observed,
+                 "sha256": verifier.inventory_digest(observed), "excludedPaths": exclusions}
+    control("exact Git-derived host inventory accepted with eight observed symlink modes",
+            lambda: verifier.validate_host_inventory(inventory, expected, baseline.source_inventory, exclusions))
+    regular = next(i for i, entry in enumerate(observed) if entry["type"] == "file")
+    executable = next(i for i, entry in enumerate(observed) if entry["type"] == "file" and entry["mode"] == 0o755)
+    symlink = next(i for i, entry in enumerate(observed) if entry["type"] == "symlink")
+
+    def changed_content(files):
+        files[regular]["bytes"] += 1
+        files[regular]["sha256"] = "0" * 64
+
+    def reordered(files):
+        files[0], files[1] = files[1], files[0]
+
+    mutations = [
+        ("changed regular bytes with repaired raw digest rejected", changed_content, "regular source entry differs"),
+        ("changed regular executable mode with repaired raw digest rejected",
+         lambda files: files[executable].update(mode=0o644), "regular source entry differs"),
+        ("changed symlink target with repaired raw digest rejected",
+         lambda files: files[symlink].update(target="../incorrect.h"), "symlink source entry differs"),
+        ("missing source entry with repaired raw digest rejected", lambda files: files.pop(), "entry count"),
+        ("extra source entry with repaired raw digest rejected",
+         lambda files: files.append({**files[regular], "path": "unexpected-extra-source"}), "entry count"),
+        ("duplicate source entry with repaired raw digest rejected",
+         lambda files: files.__setitem__(1, dict(files[0])), "duplicate retained source path"),
+        ("reordered source entries with repaired raw digest rejected", reordered, "membership/order"),
+        ("unexpected symlink mode with repaired raw digest rejected",
+         lambda files: files[symlink].update(mode=0o777), "unexpected observed symlink mode"),
+        ("extra symlink metadata with repaired raw digest rejected",
+         lambda files: files[symlink].update(unexpected=True), "symlink source entry differs"),
+    ]
+    for name, mutation, error in mutations:
+        corrupted = copy.deepcopy(inventory)
+        mutation(corrupted["files"])
+        corrupted["sha256"] = verifier.inventory_digest(corrupted["files"])
+        control(name, lambda: verifier.validate_host_inventory(corrupted, expected, baseline.source_inventory, exclusions), error)
+
     with tempfile.TemporaryDirectory(prefix="ack-intel-retry-checker-") as temporary:
         root = Path(temporary)
 
@@ -108,8 +152,10 @@ def main():
             "--head-runs", previous / "final-head-runs.json", "--output", root / "host"]),
             "whole-job qualification did not succeed")
 
-    report = {"schema_version": 1, "scope": "Verifier controls only; synthetic command artifacts plus actual cancelled-job rejection. No successful retry, compiler execution or host qualification is claimed.",
+    report = {"schema_version": 1, "scope": "Verifier controls only; synthetic command artifacts and source inventories derived from pinned Git, plus actual cancelled-job rejection. No successful retry, compiler execution or host qualification is claimed.",
               "helper": verifier.record(helper.read_bytes()), "pinned_command_script": verifier.record(script),
+              "canonical_git_inventory": baseline.source_inventory,
+              "synthetic_host_inventory": {"files": len(observed), "sha256": inventory["sha256"]},
               "controls": rows, "control_count": len(rows), "passed": True,
               "qualification_passed": False}
     args.output.parent.mkdir(parents=True, exist_ok=True)

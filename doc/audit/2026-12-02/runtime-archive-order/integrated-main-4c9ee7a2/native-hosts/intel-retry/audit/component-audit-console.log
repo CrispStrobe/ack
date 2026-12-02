@@ -1,0 +1,36 @@
+{
+  "run_id": 46987421479,
+  "job_id": 143844855144,
+  "artifact_id": 15664741515,
+  "macos": {
+    "ProductName": "macOS",
+    "ProductVersion": "15.7.9",
+    "BuildVersion": "24G830"
+  },
+  "machine": "x86_64",
+  "audit_passed": true,
+  "qualification_passed": true,
+  "passed": true
+}
+{
+  "artifact_id": 15662002747,
+  "archive_bytes": 49443,
+  "archive_sha256": "f0fad3c60db2cf12a8081430cd1953f68932de9da978a1f3f93fdeb2a408e34d",
+  "member_count": 65,
+  "passed": true
+}
+{
+  "status": "passed",
+  "errors": [],
+  "sourceInventory": {
+    "files": 9148,
+    "sha256": "cdc24eee709aaef755a00266ed7e1f054de11539e055a249725c7a6466775777"
+  },
+  "retainedBundle": {
+    "file": "retained-regressions.tar.xz",
+    "bytes": 406116,
+    "sha256": "095c4af17ed9a5166daa55e9d8a62a55cfa2d4a78d01951b8a7fda80cd227c1c"
+  },
+  "retainedFileCount": 894,
+  "artifactReferenceDigestsChecked": 1169
+}

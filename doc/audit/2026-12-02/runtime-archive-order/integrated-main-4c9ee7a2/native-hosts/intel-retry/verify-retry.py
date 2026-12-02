@@ -180,6 +180,109 @@ def load_helper(name, relative):
     return module, {"path": path.relative_to(FALLBACK.parent).as_posix(), **record(path.read_bytes())}
 
 
+def inventory_digest(entries):
+    return record(json.dumps(entries, sort_keys=True, separators=(",", ":")).encode())["sha256"]
+
+
+def git_source_entries(repo, baseline, exclusions):
+    """Reconstruct every entry independently; Git symlinks use the old canonical mode."""
+    identity, blobs = baseline.primitives.source_inventory(exclusions, SOURCE)
+    require(identity == baseline.source_inventory, "independent Git inventory disagreement")
+    entries = []
+    for row in git(repo, "ls-tree", "-r", "-z", SOURCE).split(b"\0"):
+        if not row:
+            continue
+        metadata, path = row.split(b"\t", 1)
+        mode, kind, oid = metadata.split()
+        path = path.decode()
+        if any(path == excluded or path.startswith(excluded + "/") for excluded in exclusions):
+            continue
+        require(kind == b"blob", "unexpected Git source entry")
+        if mode == b"120000":
+            entry = {"path": path, "mode": 0o777, "type": "symlink", "target": baseline.git(path).decode()}
+        else:
+            require(mode in (b"100644", b"100755"), "unexpected Git regular-file mode")
+            entry = {"path": path, "mode": int(mode, 8) & 0o777, "type": "file", **blobs[path]}
+        entries.append(entry)
+    entries.sort(key=lambda entry: entry["path"])
+    require(len(entries) == 9148 and sum(entry["type"] == "symlink" for entry in entries) == 8,
+            "fixed Git source inventory counts")
+    require(inventory_digest(entries) == identity["sha256"], "complete independent Git inventory digest")
+    return entries
+
+
+def validate_host_inventory(inventory, expected, git_identity, exclusions):
+    """Allow only this run's observed symlink modes; compare every other field exactly."""
+    require(set(inventory) == {"repository", "revision", "dirty", "changedPaths", "files", "sha256", "excludedPaths"},
+            "retained source inventory field membership")
+    require(inventory["repository"] == "https://github.com/CrispStrobe/ack"
+            and inventory["revision"] == SOURCE and inventory["dirty"] is False
+            and inventory["changedPaths"] == [] and inventory["excludedPaths"] == exclusions,
+            "retained source inventory provenance")
+    files = inventory["files"]
+    require(isinstance(files, list) and len(files) == 9148, "retained source inventory entry count")
+    paths = [entry["path"] for entry in files]
+    require(len(set(paths)) == len(paths), "duplicate retained source path")
+    require(paths == [entry["path"] for entry in expected], "retained source path membership/order")
+    raw_digest = inventory_digest(files)
+    require(raw_digest == inventory["sha256"], "raw retained inventory digest")
+    normalized, differences = [], []
+    for observed, pinned in zip(files, expected):
+        if pinned["type"] == "file":
+            require(observed == pinned, "regular source entry differs from Git: " + pinned["path"])
+            normalized.append(observed)
+        else:
+            require(type(observed.get("mode")) is int and observed["mode"] == 0o755,
+                    "unexpected observed symlink mode: " + pinned["path"])
+            projected = {**observed, "mode": 0o777}
+            require(projected == pinned, "symlink source entry differs from Git: " + pinned["path"])
+            normalized.append(projected)
+            differences.append({"path": pinned["path"], "target": pinned["target"],
+                                "observed_mode": observed["mode"], "git_canonical_mode": pinned["mode"]})
+    require(len(differences) == 8 and len(files) - len(differences) == 9140,
+            "exact regular-file/symlink membership")
+    require(normalized == expected and inventory_digest(normalized) == git_identity["sha256"],
+            "normalized inventory differs from independent Git inventory")
+    return {"raw_host_inventory": {"files": len(files), "sha256": raw_digest},
+            "normalized_git_inventory": dict(git_identity), "regular_files_exact": 9140,
+            "symlink_targets_exact": 8, "symlink_permission_differences": differences}
+
+
+def prepare_host_inventory_adapter(repo, regressions, metadata, em_zip):
+    baseline_class = regressions.Audit
+    baseline = baseline_class(repo.resolve())
+    expected = git_source_entries(repo, baseline, regressions.COMMON_EXCLUSIONS)
+    # Artifact checks API size/digest, run/head/branch, expiration, ZIP CRC,
+    # duplicate members and regular files before any inventory is trusted.
+    artifact = regressions.Artifact(em_zip, metadata, "ack-em-library-reproducibility-macos-" + regressions.HEAD,
+                                    baseline.primitives)
+    observations, documents = {}, {}
+    for prefix in ("source", "a68-source"):
+        path = prefix + "/source-inventory.json"
+        documents[prefix] = artifact.json(path)
+        observations[prefix] = validate_host_inventory(documents[prefix], expected, baseline.source_inventory,
+            [*regressions.COMMON_EXCLUSIONS, ".obj/em-library-reproducibility/" + prefix])
+    require(documents["source"]["files"] == documents["a68-source"]["files"],
+            "C and Algol retained source inventories differ")
+    require(observations["source"] == observations["a68-source"], "C and Algol source identities differ")
+    verified = observations["source"]
+
+    class VerifiedHostInventoryAudit(baseline_class):
+        def __init__(self, selected_repo):
+            super().__init__(selected_repo)
+            require(self.source_inventory == verified["normalized_git_inventory"],
+                    "Git inventory changed after independent host comparison")
+            # This is the fully compared raw filesystem inventory, not a
+            # substituted receipt hash or a relaxed source() implementation.
+            self.source_inventory = dict(verified["raw_host_inventory"])
+
+    regressions.Audit = VerifiedHostInventoryAudit
+    return {**verified, "artifact": artifact.identity,
+            "retained_inventory_files": {prefix + "/source-inventory.json":
+                record(artifact.get(prefix + "/source-inventory.json")) for prefix in documents},
+            "scope": "All regular-file metadata/content and all symlink paths/targets equal pinned Git. Only the eight observed symlink permission fields are projected from 0755 to the existing verifier's canonical 0777; raw retained inventory bytes and their digest remain unchanged."}
+
+
 def invoke(module, arguments):
     old_argv = sys.argv
     captured = io.StringIO()
@@ -234,6 +337,8 @@ def main():
         mips_metadata.write_text(json.dumps(selected["mips"], indent=2) + "\n")
         console += invoke(mips, ["--repo", args.repo, "--zip", args.mips_zip, "--metadata", mips_metadata,
                                 "--output", args.output / "mips"])
+        result["source_inventory_reconciliation"] = prepare_host_inventory_adapter(
+            args.repo, regressions, metadata, args.em_zip)
         console += invoke(regressions, ["--repo", args.repo, "--metadata", args.metadata,
                                        "--optimizer-zip", args.optimizer_zip, "--em-zip", args.em_zip,
                                        "--output", args.output / "regressions"])

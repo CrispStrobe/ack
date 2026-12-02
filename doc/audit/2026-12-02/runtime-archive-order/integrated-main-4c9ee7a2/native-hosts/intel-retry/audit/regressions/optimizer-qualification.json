@@ -1,0 +1,468 @@
+{
+  "schemaVersion": 1,
+  "status": "passed",
+  "sourceCheckout": {
+    "repository": "https://github.com/CrispStrobe/ack",
+    "revision": "4c9ee7a2d19df66f12568a034bdc3f3c14e91806",
+    "dirty": false,
+    "changedPaths": [],
+    "sha256": "cdc24eee709aaef755a00266ed7e1f054de11539e055a249725c7a6466775777",
+    "excludedPaths": [
+      ".obj",
+      ".ninja_log",
+      "compile_commands.json",
+      "bdos.img"
+    ]
+  },
+  "tools": {
+    "/Users/runner/work/ack/ack/.obj/staging/lib/ack/em_encode": "4aae37eb1a3a902dba773523787f243db18b4069012e07e20fadfa016c255489",
+    "/Users/runner/work/ack/ack/.obj/staging/lib/ack/em_decode": "adc80ee9f69caa1176561d83bdcf8a23a91dd3147071d098df317aa2f6779a88",
+    "/Users/runner/work/ack/ack/.obj/staging/lib/ack/em_opt": "79f5379705f3969f7d9e7e40cf7be5e7f65c07291e356bc6a1cc7621df3a9223",
+    "/Users/runner/work/ack/ack/.obj/staging/lib/ack/em_opt2": "e1967198849ddb378f345e8824fe8db52ac2c98ed70e278f0e5be5cd7557045d"
+  },
+  "fixtureSha256": "c0b81ae1e35d77c639066787535253324bba6bea68547fec3eef01715252d205",
+  "payloadHex": "41434b000a0d1a0d0aff454e4400",
+  "cells": [
+    {
+      "optimizer": "/Users/runner/work/ack/ack/.obj/staging/lib/ack/em_opt",
+      "inputMode": "filename",
+      "status": "passed",
+      "ordinary": {
+        "path": "0-em_opt-filename-ordinary.m",
+        "bytes": 70,
+        "sha256": "6facf0539c23fd29ac8b1b01dc851f04e7106fab7fc3811f28add961021faf6b"
+      },
+      "library": {
+        "path": "0-em_opt-filename-library.m",
+        "bytes": 89,
+        "sha256": "1fbc538d1844da3a15b50dcce80118b2ea2612048e34f586ea8858d0ff9031dd"
+      },
+      "byteIdentityExceptExportMessage": true,
+      "decoderEncoderRoundtrip": true
+    },
+    {
+      "optimizer": "/Users/runner/work/ack/ack/.obj/staging/lib/ack/em_opt",
+      "inputMode": "stdin",
+      "status": "passed",
+      "ordinary": {
+        "path": "0-em_opt-stdin-ordinary.m",
+        "bytes": 70,
+        "sha256": "6facf0539c23fd29ac8b1b01dc851f04e7106fab7fc3811f28add961021faf6b"
+      },
+      "library": {
+        "path": "0-em_opt-stdin-library.m",
+        "bytes": 89,
+        "sha256": "1fbc538d1844da3a15b50dcce80118b2ea2612048e34f586ea8858d0ff9031dd"
+      },
+      "byteIdentityExceptExportMessage": true,
+      "decoderEncoderRoundtrip": true
+    },
+    {
+      "optimizer": "/Users/runner/work/ack/ack/.obj/staging/lib/ack/em_opt2",
+      "inputMode": "filename",
+      "status": "passed",
+      "ordinary": {
+        "path": "1-em_opt2-filename-ordinary.m",
+        "bytes": 70,
+        "sha256": "6facf0539c23fd29ac8b1b01dc851f04e7106fab7fc3811f28add961021faf6b"
+      },
+      "library": {
+        "path": "1-em_opt2-filename-library.m",
+        "bytes": 89,
+        "sha256": "1fbc538d1844da3a15b50dcce80118b2ea2612048e34f586ea8858d0ff9031dd"
+      },
+      "byteIdentityExceptExportMessage": true,
+      "decoderEncoderRoundtrip": true
+    },
+    {
+      "optimizer": "/Users/runner/work/ack/ack/.obj/staging/lib/ack/em_opt2",
+      "inputMode": "stdin",
+      "status": "passed",
+      "ordinary": {
+        "path": "1-em_opt2-stdin-ordinary.m",
+        "bytes": 70,
+        "sha256": "6facf0539c23fd29ac8b1b01dc851f04e7106fab7fc3811f28add961021faf6b"
+      },
+      "library": {
+        "path": "1-em_opt2-stdin-library.m",
+        "bytes": 89,
+        "sha256": "1fbc538d1844da3a15b50dcce80118b2ea2612048e34f586ea8858d0ff9031dd"
+      },
+      "byteIdentityExceptExportMessage": true,
+      "decoderEncoderRoundtrip": true
+    }
+  ],
+  "negativeControls": [
+    {
+      "name": "lf-to-crlf",
+      "status": "rejected-as-required",
+      "failure": "library output changed binary payload bytes",
+      "artifact": {
+        "path": "negative-lf-to-crlf.m",
+        "bytes": 91,
+        "sha256": "68cddd8afe8bb3acd468539658103763e80a45697f2af16931b9ad3d96f7086f"
+      },
+      "decoderExitCode": 0,
+      "reencoderExitCode": 0
+    },
+    {
+      "name": "sub-as-eof",
+      "status": "rejected-as-required",
+      "failure": "library output changed binary payload bytes",
+      "artifact": {
+        "path": "negative-sub-as-eof.m",
+        "bytes": 54,
+        "sha256": "a261e8b8748917334c713f2a8f2484bd0c2aefd9a0ab61fdb3efda923521bcb9"
+      },
+      "decoderExitCode": 0,
+      "reencoderExitCode": 0
+    }
+  ],
+  "commands": [
+    {
+      "command": [
+        "/Users/runner/work/ack/ack/.obj/staging/lib/ack/em_encode",
+        "input.e",
+        "input.k"
+      ],
+      "exitCode": 0,
+      "stdinBytes": null,
+      "stdoutBytes": 0,
+      "stdoutSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "stderr": ""
+    },
+    {
+      "command": [
+        "/Users/runner/work/ack/ack/.obj/staging/lib/ack/em_opt",
+        "/Users/runner/work/ack/ack/.obj/em-opt-binary/input.k"
+      ],
+      "exitCode": 0,
+      "stdinBytes": null,
+      "stdoutBytes": 70,
+      "stdoutSha256": "6facf0539c23fd29ac8b1b01dc851f04e7106fab7fc3811f28add961021faf6b",
+      "stderr": ""
+    },
+    {
+      "command": [
+        "/Users/runner/work/ack/ack/.obj/staging/lib/ack/em_opt",
+        "-L",
+        "/Users/runner/work/ack/ack/.obj/em-opt-binary/input.k"
+      ],
+      "exitCode": 0,
+      "stdinBytes": null,
+      "stdoutBytes": 89,
+      "stdoutSha256": "1fbc538d1844da3a15b50dcce80118b2ea2612048e34f586ea8858d0ff9031dd",
+      "stderr": ""
+    },
+    {
+      "command": [
+        "/Users/runner/work/ack/ack/.obj/staging/lib/ack/em_decode",
+        "/Users/runner/work/ack/ack/.obj/em-opt-binary/0-em_opt-filename-ordinary.m",
+        "/Users/runner/work/ack/ack/.obj/em-opt-binary/0-em_opt-filename-ordinary.e"
+      ],
+      "exitCode": 0,
+      "stdinBytes": null,
+      "stdoutBytes": 0,
+      "stdoutSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "stderr": ""
+    },
+    {
+      "command": [
+        "/Users/runner/work/ack/ack/.obj/staging/lib/ack/em_encode",
+        "/Users/runner/work/ack/ack/.obj/em-opt-binary/0-em_opt-filename-ordinary.e",
+        "/Users/runner/work/ack/ack/.obj/em-opt-binary/0-em_opt-filename-ordinary.roundtrip.k"
+      ],
+      "exitCode": 0,
+      "stdinBytes": null,
+      "stdoutBytes": 0,
+      "stdoutSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "stderr": ""
+    },
+    {
+      "command": [
+        "/Users/runner/work/ack/ack/.obj/staging/lib/ack/em_decode",
+        "/Users/runner/work/ack/ack/.obj/em-opt-binary/0-em_opt-filename-library.m",
+        "/Users/runner/work/ack/ack/.obj/em-opt-binary/0-em_opt-filename-library.e"
+      ],
+      "exitCode": 0,
+      "stdinBytes": null,
+      "stdoutBytes": 0,
+      "stdoutSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "stderr": ""
+    },
+    {
+      "command": [
+        "/Users/runner/work/ack/ack/.obj/staging/lib/ack/em_encode",
+        "/Users/runner/work/ack/ack/.obj/em-opt-binary/0-em_opt-filename-library.e",
+        "/Users/runner/work/ack/ack/.obj/em-opt-binary/0-em_opt-filename-library.roundtrip.k"
+      ],
+      "exitCode": 0,
+      "stdinBytes": null,
+      "stdoutBytes": 0,
+      "stdoutSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "stderr": ""
+    },
+    {
+      "command": [
+        "/Users/runner/work/ack/ack/.obj/staging/lib/ack/em_opt"
+      ],
+      "exitCode": 0,
+      "stdinBytes": 67,
+      "stdoutBytes": 70,
+      "stdoutSha256": "6facf0539c23fd29ac8b1b01dc851f04e7106fab7fc3811f28add961021faf6b",
+      "stderr": ""
+    },
+    {
+      "command": [
+        "/Users/runner/work/ack/ack/.obj/staging/lib/ack/em_opt",
+        "-L"
+      ],
+      "exitCode": 0,
+      "stdinBytes": 67,
+      "stdoutBytes": 89,
+      "stdoutSha256": "1fbc538d1844da3a15b50dcce80118b2ea2612048e34f586ea8858d0ff9031dd",
+      "stderr": ""
+    },
+    {
+      "command": [
+        "/Users/runner/work/ack/ack/.obj/staging/lib/ack/em_decode",
+        "/Users/runner/work/ack/ack/.obj/em-opt-binary/0-em_opt-stdin-ordinary.m",
+        "/Users/runner/work/ack/ack/.obj/em-opt-binary/0-em_opt-stdin-ordinary.e"
+      ],
+      "exitCode": 0,
+      "stdinBytes": null,
+      "stdoutBytes": 0,
+      "stdoutSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "stderr": ""
+    },
+    {
+      "command": [
+        "/Users/runner/work/ack/ack/.obj/staging/lib/ack/em_encode",
+        "/Users/runner/work/ack/ack/.obj/em-opt-binary/0-em_opt-stdin-ordinary.e",
+        "/Users/runner/work/ack/ack/.obj/em-opt-binary/0-em_opt-stdin-ordinary.roundtrip.k"
+      ],
+      "exitCode": 0,
+      "stdinBytes": null,
+      "stdoutBytes": 0,
+      "stdoutSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "stderr": ""
+    },
+    {
+      "command": [
+        "/Users/runner/work/ack/ack/.obj/staging/lib/ack/em_decode",
+        "/Users/runner/work/ack/ack/.obj/em-opt-binary/0-em_opt-stdin-library.m",
+        "/Users/runner/work/ack/ack/.obj/em-opt-binary/0-em_opt-stdin-library.e"
+      ],
+      "exitCode": 0,
+      "stdinBytes": null,
+      "stdoutBytes": 0,
+      "stdoutSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "stderr": ""
+    },
+    {
+      "command": [
+        "/Users/runner/work/ack/ack/.obj/staging/lib/ack/em_encode",
+        "/Users/runner/work/ack/ack/.obj/em-opt-binary/0-em_opt-stdin-library.e",
+        "/Users/runner/work/ack/ack/.obj/em-opt-binary/0-em_opt-stdin-library.roundtrip.k"
+      ],
+      "exitCode": 0,
+      "stdinBytes": null,
+      "stdoutBytes": 0,
+      "stdoutSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "stderr": ""
+    },
+    {
+      "command": [
+        "/Users/runner/work/ack/ack/.obj/staging/lib/ack/em_opt2",
+        "/Users/runner/work/ack/ack/.obj/em-opt-binary/input.k"
+      ],
+      "exitCode": 0,
+      "stdinBytes": null,
+      "stdoutBytes": 70,
+      "stdoutSha256": "6facf0539c23fd29ac8b1b01dc851f04e7106fab7fc3811f28add961021faf6b",
+      "stderr": ""
+    },
+    {
+      "command": [
+        "/Users/runner/work/ack/ack/.obj/staging/lib/ack/em_opt2",
+        "-L",
+        "/Users/runner/work/ack/ack/.obj/em-opt-binary/input.k"
+      ],
+      "exitCode": 0,
+      "stdinBytes": null,
+      "stdoutBytes": 89,
+      "stdoutSha256": "1fbc538d1844da3a15b50dcce80118b2ea2612048e34f586ea8858d0ff9031dd",
+      "stderr": ""
+    },
+    {
+      "command": [
+        "/Users/runner/work/ack/ack/.obj/staging/lib/ack/em_decode",
+        "/Users/runner/work/ack/ack/.obj/em-opt-binary/1-em_opt2-filename-ordinary.m",
+        "/Users/runner/work/ack/ack/.obj/em-opt-binary/1-em_opt2-filename-ordinary.e"
+      ],
+      "exitCode": 0,
+      "stdinBytes": null,
+      "stdoutBytes": 0,
+      "stdoutSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "stderr": ""
+    },
+    {
+      "command": [
+        "/Users/runner/work/ack/ack/.obj/staging/lib/ack/em_encode",
+        "/Users/runner/work/ack/ack/.obj/em-opt-binary/1-em_opt2-filename-ordinary.e",
+        "/Users/runner/work/ack/ack/.obj/em-opt-binary/1-em_opt2-filename-ordinary.roundtrip.k"
+      ],
+      "exitCode": 0,
+      "stdinBytes": null,
+      "stdoutBytes": 0,
+      "stdoutSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "stderr": ""
+    },
+    {
+      "command": [
+        "/Users/runner/work/ack/ack/.obj/staging/lib/ack/em_decode",
+        "/Users/runner/work/ack/ack/.obj/em-opt-binary/1-em_opt2-filename-library.m",
+        "/Users/runner/work/ack/ack/.obj/em-opt-binary/1-em_opt2-filename-library.e"
+      ],
+      "exitCode": 0,
+      "stdinBytes": null,
+      "stdoutBytes": 0,
+      "stdoutSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "stderr": ""
+    },
+    {
+      "command": [
+        "/Users/runner/work/ack/ack/.obj/staging/lib/ack/em_encode",
+        "/Users/runner/work/ack/ack/.obj/em-opt-binary/1-em_opt2-filename-library.e",
+        "/Users/runner/work/ack/ack/.obj/em-opt-binary/1-em_opt2-filename-library.roundtrip.k"
+      ],
+      "exitCode": 0,
+      "stdinBytes": null,
+      "stdoutBytes": 0,
+      "stdoutSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "stderr": ""
+    },
+    {
+      "command": [
+        "/Users/runner/work/ack/ack/.obj/staging/lib/ack/em_opt2"
+      ],
+      "exitCode": 0,
+      "stdinBytes": 67,
+      "stdoutBytes": 70,
+      "stdoutSha256": "6facf0539c23fd29ac8b1b01dc851f04e7106fab7fc3811f28add961021faf6b",
+      "stderr": ""
+    },
+    {
+      "command": [
+        "/Users/runner/work/ack/ack/.obj/staging/lib/ack/em_opt2",
+        "-L"
+      ],
+      "exitCode": 0,
+      "stdinBytes": 67,
+      "stdoutBytes": 89,
+      "stdoutSha256": "1fbc538d1844da3a15b50dcce80118b2ea2612048e34f586ea8858d0ff9031dd",
+      "stderr": ""
+    },
+    {
+      "command": [
+        "/Users/runner/work/ack/ack/.obj/staging/lib/ack/em_decode",
+        "/Users/runner/work/ack/ack/.obj/em-opt-binary/1-em_opt2-stdin-ordinary.m",
+        "/Users/runner/work/ack/ack/.obj/em-opt-binary/1-em_opt2-stdin-ordinary.e"
+      ],
+      "exitCode": 0,
+      "stdinBytes": null,
+      "stdoutBytes": 0,
+      "stdoutSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "stderr": ""
+    },
+    {
+      "command": [
+        "/Users/runner/work/ack/ack/.obj/staging/lib/ack/em_encode",
+        "/Users/runner/work/ack/ack/.obj/em-opt-binary/1-em_opt2-stdin-ordinary.e",
+        "/Users/runner/work/ack/ack/.obj/em-opt-binary/1-em_opt2-stdin-ordinary.roundtrip.k"
+      ],
+      "exitCode": 0,
+      "stdinBytes": null,
+      "stdoutBytes": 0,
+      "stdoutSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "stderr": ""
+    },
+    {
+      "command": [
+        "/Users/runner/work/ack/ack/.obj/staging/lib/ack/em_decode",
+        "/Users/runner/work/ack/ack/.obj/em-opt-binary/1-em_opt2-stdin-library.m",
+        "/Users/runner/work/ack/ack/.obj/em-opt-binary/1-em_opt2-stdin-library.e"
+      ],
+      "exitCode": 0,
+      "stdinBytes": null,
+      "stdoutBytes": 0,
+      "stdoutSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "stderr": ""
+    },
+    {
+      "command": [
+        "/Users/runner/work/ack/ack/.obj/staging/lib/ack/em_encode",
+        "/Users/runner/work/ack/ack/.obj/em-opt-binary/1-em_opt2-stdin-library.e",
+        "/Users/runner/work/ack/ack/.obj/em-opt-binary/1-em_opt2-stdin-library.roundtrip.k"
+      ],
+      "exitCode": 0,
+      "stdinBytes": null,
+      "stdoutBytes": 0,
+      "stdoutSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "stderr": ""
+    },
+    {
+      "command": [
+        "/Users/runner/work/ack/ack/.obj/staging/lib/ack/em_decode",
+        "/Users/runner/work/ack/ack/.obj/em-opt-binary/negative-lf-to-crlf.m",
+        "/Users/runner/work/ack/ack/.obj/em-opt-binary/negative-lf-to-crlf.e"
+      ],
+      "exitCode": 0,
+      "stdinBytes": null,
+      "stdoutBytes": 0,
+      "stdoutSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "stderr": ""
+    },
+    {
+      "command": [
+        "/Users/runner/work/ack/ack/.obj/staging/lib/ack/em_encode",
+        "/Users/runner/work/ack/ack/.obj/em-opt-binary/negative-lf-to-crlf.e",
+        "/Users/runner/work/ack/ack/.obj/em-opt-binary/negative-lf-to-crlf.roundtrip.k"
+      ],
+      "exitCode": 0,
+      "stdinBytes": null,
+      "stdoutBytes": 0,
+      "stdoutSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "stderr": ""
+    },
+    {
+      "command": [
+        "/Users/runner/work/ack/ack/.obj/staging/lib/ack/em_decode",
+        "/Users/runner/work/ack/ack/.obj/em-opt-binary/negative-sub-as-eof.m",
+        "/Users/runner/work/ack/ack/.obj/em-opt-binary/negative-sub-as-eof.e"
+      ],
+      "exitCode": 0,
+      "stdinBytes": null,
+      "stdoutBytes": 0,
+      "stdoutSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "stderr": ""
+    },
+    {
+      "command": [
+        "/Users/runner/work/ack/ack/.obj/staging/lib/ack/em_encode",
+        "/Users/runner/work/ack/ack/.obj/em-opt-binary/negative-sub-as-eof.e",
+        "/Users/runner/work/ack/ack/.obj/em-opt-binary/negative-sub-as-eof.roundtrip.k"
+      ],
+      "exitCode": 0,
+      "stdinBytes": null,
+      "stdoutBytes": 0,
+      "stdoutSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "stderr": ""
+    }
+  ],
+  "encodedFixture": {
+    "path": "input.k",
+    "bytes": 67,
+    "sha256": "10357f87d59412f478db7cfae696fedee3c9cb6e673b764f728628f7d9d37815"
+  }
+}

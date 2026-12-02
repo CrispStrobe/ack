@@ -28,14 +28,60 @@ exit-17 failure propagation, and internal pipeline failure propagation through
 `tee`; failed commands stop subsequent commands. These controls check the log
 wrapper, not ACK's macOS qualification.
 
-The initial run, job and head-run metadata establish that this push started
-only the intended workflow and acquired an Intel runner. The source/host,
-dependency and MIPS steps passed before `make` began. The whole job and retained
-optimizer/EM artifacts still require verification; no completed qualification
-is claimed by this checkpoint. The final audit must bind every artifact to this
-new workflow/run and preserve Intel-only scope.
+## Completed qualification
 
-## Prepared artifact verifier
+The retry passed all 14 actual job steps on **Intel macOS 15.7.9, build
+24G830, x86-64**. The [final aggregate audit](audit/retry-audit.json) passes
+after independently checking the final run/job metadata, all five downloaded
+artifact identities, the exact retained script, all 17 ordered command traces,
+and the source/host, MIPS and regression artifacts. The initial queued/running
+snapshots remain unchanged beside the final metadata.
+
+| Component | Verified result |
+| --- | --- |
+| Source and host | Clean checkout of exact `4c9ee7a2`; complete successful Intel job |
+| MIPS tables | 65 retained files and 12 generator controls |
+| Binary optimizer | 4 cells, 4 ordinary/library comparisons, 8 round-trip comparisons and 2 required rejections |
+| C source metadata | 90 candidate cells, 24 compact comparisons and 12 debug comparisons |
+| Archive padding | 18 controls and 16 complete archive-byte comparisons |
+| Algol metadata | 42 members and 86 retained commands |
+| Regression retention | 894 original files and 1,169 reference-digest checks |
+
+The original five ZIPs total 1,663,429 bytes and are retained in
+[artifacts](artifacts), with their GitHub identities in
+[final-artifacts.json](final-artifacts.json) and independent download hashes in
+[download-identities.json](download-identities.json). The unmodified
+8,542,837-byte command log is inside `artifacts/command-artifact.zip`; its
+SHA-256 is `69053795bfb58b27cab49b145825994b1c83ef283d50ac884dcf65cf83222bdd`.
+The expanded log is not duplicated in Git. The
+[regression audit](audit/regressions/audit.json) also retains a compressed
+406,116-byte bundle of its original evidence.
+
+This closes the current source's Intel macOS compiler-host gate. It does not
+qualify arm64: both earlier arm64 attempts ended before runner assignment.
+The first Intel job's timeout remains a failure. The metadata regressions do
+not by themselves claim full native library regeneration on macOS; the
+separate Linux/WASM comparisons retain that scope.
+
+## Source inventory reconciliation
+
+The [first audit failure](first-audit-failure/README.md) is preserved. macOS
+recorded mode `0755` for eight symlinks; the existing Git auditor constructs
+canonical symlink mode `0777`. The
+[independent full-entry comparison](audit/source-inventory-reconciliation.json)
+checks all 9,148 paths: 9,140 regular files match exactly in type, permissions,
+size and content, and all eight link paths and targets match exactly.
+
+The wrapper first authenticates the complete EM ZIP, verifies each unchanged
+raw inventory and its digest, then permits only those eight observed symlink
+mode fields to project to the existing canonical mode. Both the C and Algol
+inventories must independently pass and agree. The raw host inventory digest
+is `cdc24eee709aaef755a00266ed7e1f054de11539e055a249725c7a6466775777`;
+the independently reconstructed Git digest is
+`1bc60c269ef3cad9f8eb7508af450d0ed7270e028ddb377a0da440235b6f180c`.
+The old verifiers, artifact bytes and source receipts remain unchanged.
+
+## Reproduce the artifact audit
 
 [verify-retry.py](verify-retry.py) composes the existing source/host, MIPS and
 retained-regression audits without changing the first attempt's fixed records.
@@ -45,24 +91,28 @@ exact step order, matching artifact provenance, size/digest checks, exact script
 bytes and all 17 complete command traces in order. Only completion of every
 component audit can make the aggregate qualification pass.
 
-[checker-controls.py](checker-controls.py) passes [15 controls](checker-controls.json),
+[checker-controls.py](checker-controls.py) passes [25 controls](checker-controls.json),
 including deliberate provenance, membership, script and trace corruptions, and
 strict rejection of the actual cancelled first Intel job. These are verifier
-controls, not successful host qualification. Independent review also checks
-the published `cfef448b` tree and confirms the expected traces with real Bash
-and no-op commands.
+controls, separate from successful host qualification. Source-inventory
+controls repair the raw digest after corrupting regular bytes, executable
+permissions, link targets, entry membership/order or link metadata, ensuring
+that rejection depends on comparison with pinned Git. Independent review
+checked the published workflow, the actual full-entry source comparison and
+the narrow adapter before the final artifact audit was repeated successfully.
 
-After downloading the five artifacts and fetching the final metadata, run:
+From this directory, using a Git checkout containing both pinned commits, run:
 
 ```sh
 python3 -B verify-retry.py --repo /path/to/ack \
   --binding binding.json --run final-run.json --jobs final-jobs.json \
   --head-runs final-head-runs.json --metadata final-artifacts.json \
-  --host-zip source-host-artifact.zip --mips-zip mips-artifact.zip \
-  --optimizer-zip optimizer-artifact.zip --em-zip em-metadata-artifact.zip \
-  --command-zip command-artifact.zip --output audit
+  --host-zip artifacts/source-host-artifact.zip --mips-zip artifacts/mips-artifact.zip \
+  --optimizer-zip artifacts/optimizer-artifact.zip --em-zip artifacts/em-metadata-artifact.zip \
+  --command-zip artifacts/command-artifact.zip --output /tmp/ack-intel-retry-audit
 ```
 
-Run the verifier from this directory, or use its full path. The filenames in
-this interface describe required inputs; the initial checkpoint does not yet
-contain final-run artifacts or a passing audit.
+The audit reads retained CI evidence; it does not rebuild ACK or execute target
+programs. Its output includes the expanded command log. Run the corruption
+controls separately with `python3 -B checker-controls.py --repo /path/to/ack
+--output /tmp/ack-intel-retry-controls.json`.
