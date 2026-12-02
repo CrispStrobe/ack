@@ -1,0 +1,44 @@
+{
+  "schemaVersion": 1,
+  "source": "c97d283d8df9c5500991f0750dde1b30de3207ed",
+  "scope": "Source inspection and verifier preparation only; no current CI artifact has yet been audited.",
+  "sourceCatalogTargets": 23,
+  "sourceCatalogLanguageTargetPairs": 148,
+  "publicFixtures": 19,
+  "matrixFixtures": 26,
+  "derivedCellsPerFullHost": 592,
+  "derivedExecutionsPerFullHost": 408,
+  "derivedExplicitlyUnexecutedPerFullHost": 184,
+  "reviewedMatrixHosts": {
+    "wasm/targets/chromium/qualification.json": [
+      "chromium",
+      "node"
+    ],
+    "wasm/targets/firefox/qualification.json": [
+      "firefox"
+    ],
+    "wasm/targets/webkit/qualification.json": [
+      "webkit"
+    ],
+    "wasm-mips-only/.obj/wasm/targets-node/qualification.json": [
+      "node"
+    ]
+  },
+  "sourceFiles": {
+    "wasm/targets.json": "d5b8713c06910dd9d5dba756cb85a7399aed9af8eaf0fcc766d9183408b40406",
+    "scripts/test-wasm-targets.py": "c2f51facde110d272504400764a4ba8beaf466972a1a1a3dc5dbca4b959fe63a",
+    "scripts/test-wasm-target-editor.py": "6ef2efc6dd6468bf84d03ad529f56212de3bf88587754bb5b3b5b9d6e6733385",
+    "scripts/test-wasm.py": "7032a3561259efd5ab0227834363291eab40207c98003d3439e29c90cea12102",
+    "scripts/test-occam-runtime.py": "7dcac598096cc242e5de829d605ee32913ab639e7577f16670a50404c6b6ea5b",
+    "scripts/occam_runtime_evidence.py": "5629ffb14877f44dfcc30890b4fc7cc29dc9e62b8c097b04f28e2046a803f5a3",
+    ".github/workflows/wasm.yml": "469bf4f529213f0eb146bdca3328b0bca00559fd3f34bc586e72ce6d5cc01d16"
+  },
+  "adaptedFrom": {
+    "source": "8ae423cd8371c491ec2c30a438981b75627638c7",
+    "files": {
+      "preserve-retained-binaries.py": "91bff59031fce40088f34f6af16b7debf2a60374e55ce5349819197d8263ab3a",
+      "audit.py": "2ffe70d18b82a845d4e93815811da76d3b29081065b0ec3b39f9d2b8c837102c",
+      "replay-retained-binaries.py": "dead61d705b97231ad0484165821ade51dadd689024d9ee40c61409de7065bde"
+    }
+  }
+}
