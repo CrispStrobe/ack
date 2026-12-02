@@ -34,6 +34,40 @@ MODES = {'default': {}, 'no-peephole': {'I51_PEEP': '0'}, 'legacy': {'I51_RA': '
 CODE_WINDOW_FIXTURE = 'tests/wasm/i51-code-window-output.e'
 
 
+def inline_thunks(lines):
+    """mach/i51/be ends a file with thunks, ".Tn:" up to a RET or LJMP,
+    which code repeated in it calls; a label may also stand inside
+    another's body. Put each called thunk's instructions in place of the
+    call and drop the thunks, so the checks see the code each procedure
+    runs where it runs."""
+    thunk = re.compile(rb'^\.T[0-9]+:$')
+    starts = [i for i, line in enumerate(lines) if thunk.match(line)]
+    if not starts:
+        return lines
+    region = starts[0]
+    while region > 0 and lines[region - 1] != b'.sect .text':
+        region -= 1
+    region -= 1
+    bodies = {}
+    for i in starts:
+        body = []
+        for line in lines[i + 1:]:
+            if thunk.match(line):
+                continue
+            if line == b'\tret':
+                break
+            if line.startswith(b'\tljmp '):
+                body.append(b'\tlcall ' + line[len(b'\tljmp '):])
+                break
+            body.append(line)
+        bodies[lines[i][:-1]] = body
+    out = []
+    for line in lines[:region]:
+        target = line[len(b'\tlcall '):] if line.startswith(b'\tlcall .T') else None
+        out += bodies[target] if target in bodies else [line]
+    return out
+
+
 def code_window_checks(assembly, mode, backend_arguments):
     """Independent oracles for the known EM fixture, applied to emitted bytes.
 
@@ -41,7 +75,7 @@ def code_window_checks(assembly, mode, backend_arguments):
     and procedure. Byte equality alone cannot detect an emitter that bypasses
     the procedure buffer in both native and Wasm builds.
     """
-    lines = assembly.splitlines()
+    lines = inline_thunks(assembly.splitlines())
     names = ('plain_address', 'rom_address', 'rom_address_minus', 'rom_word',
              'rom_byte', 'indirect_word', 'constant_byte', 'rom_store',
              'rom_pointer', 'window_end')

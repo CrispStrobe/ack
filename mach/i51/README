@@ -195,7 +195,14 @@ Targets: STC12C5A60S2, STC15F2K60S2, STC89C52(RC), STC15W408AS, generic
   forms of section 3); what it does not handle (sets, blocks, lxl/lxa,
   gto, lor/str, unusual sizes) uses the first translator,
   instruction by instruction, with the held top of stack. A peephole pass
-  follows. ncg, the original choice, was not needed; the ABI above does
+  follows, and a last pass over the file moves repeated code into
+  thunks at its end, ".Tn:" called with LCALL: calls that end alike
+  (the pushes of their last arguments, the call, the asp), then any
+  straight run of instructions that occurs more than once, when that
+  saves bytes. A thunk adds a return address to the hardware stack while
+  it runs; calls of the procedure itself, calls through pointers and
+  the routines that read the hardware stack (.pro, .prop, .isave) stay
+  in place. ncg, the original choice, was not needed; the ABI above does
   not depend on the choice.
 
 6. Assembler and linker
