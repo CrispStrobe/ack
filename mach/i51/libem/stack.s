@@ -10,6 +10,7 @@
 
 .define .pushd, .push16, .pop16, .popdptr, .push32, .pop32, .pop45, .push45
 .define .ld16, .st16, .ld32, .st32, .lbadd, .pushab, .popab, .dptrwin
+.define .ld32b, .st32b, .push32b, .pop32b
 
 ! Push DPTR.
 .pushd:
@@ -116,6 +117,26 @@
 	mov .sph,DPH
 	ret
 
+! Push and pop R0..R3 (R0 lowest), for mach/i51/be.
+.push32b:
+	clr c
+	mov a,.spl
+	subb a,#4
+	mov .spl,a
+	mov DPL,a
+	mov a,.sph
+	subb a,#0
+	mov .sph,a
+	mov DPH,a
+	ljmp .st32b
+.pop32b:
+	mov DPL,.spl
+	mov DPH,.sph
+	lcall .ld32b
+	mov .spl,DPL
+	mov .sph,DPH
+	ret
+
 .ld16:
 	movx a,@dptr
 	mov r6,a
@@ -151,6 +172,37 @@
 	movx @dptr,a
 	inc dptr
 	sjmp .st16
+
+! The same with R0..R3 (R0 lowest).
+.ld32b:
+	movx a,@dptr
+	mov r0,a
+	inc dptr
+	movx a,@dptr
+	mov r1,a
+	inc dptr
+	movx a,@dptr
+	mov r2,a
+	inc dptr
+	movx a,@dptr
+	mov r3,a
+	inc dptr
+	ret
+
+.st32b:
+	mov a,r0
+	movx @dptr,a
+	inc dptr
+	mov a,r1
+	movx @dptr,a
+	inc dptr
+	mov a,r2
+	movx @dptr,a
+	inc dptr
+	mov a,r3
+	movx @dptr,a
+	inc dptr
+	ret
 
 ! DPTR += LB.
 .lbadd:

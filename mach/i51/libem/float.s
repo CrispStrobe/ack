@@ -24,12 +24,36 @@
 
 .define .adf4, .sbf4, .mlf4, .dvf4, .ngf4, .cmf4, .fif4, .fef4
 .define .cif, .cuf, .cfi
+.define .adf4r, .sbf4r, .mlf4r, .dvf4r, .cmf4r
+.define .adf4s, .sbf4s, .mlf4s, .dvf4s, .cmf4s
+.define .cif2r, .cuf2r, .cif4r, .cuf4r, .cfi2r, .cfi4r
 
 ACC0 = 0xe0
+
+! Register forms (mach/i51/be keeps 4-byte values in registers): the
+! routines ending in r take a in R4..R7 and b in R0..R3 instead of the
+! EM stack, those ending in s a in R0..R3 and b in R4..R7; both leave
+! the result in R4..R7 (cmf4r, cmf4s and cfi2r in R6:R7).
 
 ! Pop b, then a; both unpacked (b in .t4...t7, a in R4..R7).
 .fbin:
 	lcall .pop32
+	lcall .funb
+	lcall .pop32
+	sjmp .funa
+
+! The same with a in R4..R7 and b in R0..R3 (.fbins: the other way).
+.fbinr:
+	lcall .fxch
+.fbins:
+	lcall .funb
+	lcall .fcpa
+.funa:
+	lcall .fun
+	mov c,F0
+	mov SIGNA,c
+	ret
+.funb:
 	lcall .fun
 	mov c,F0
 	mov SIGNB,c
@@ -37,10 +61,34 @@ ACC0 = 0xe0
 	mov .t5,r5
 	mov .t6,r6
 	mov .t7,r7
-	lcall .pop32
-	lcall .fun
-	mov c,F0
-	mov SIGNA,c
+	ret
+
+! Exchange R0..R3 and R4..R7.
+.fxch:
+	mov a,r0
+	xch a,r4
+	mov r0,a
+	mov a,r1
+	xch a,r5
+	mov r1,a
+	mov a,r2
+	xch a,r6
+	mov r2,a
+	mov a,r3
+	xch a,r7
+	mov r3,a
+	ret
+
+! R4..R7 := R0..R3.
+.fcpa:
+	mov a,r0
+	mov r4,a
+	mov a,r1
+	mov r5,a
+	mov a,r2
+	mov r6,a
+	mov a,r3
+	mov r7,a
 	ret
 
 ! Unpack R4..R7 (see above); zero and denormals become zero.
@@ -237,6 +285,20 @@ ACC0 = 0xe0
 	lcall .fbin
 	lcall .fadd
 	ljmp .push32
+.sbf4r:
+	lcall .fbinr
+	cpl SIGNB
+	ljmp .fadd
+.sbf4s:
+	lcall .fbins
+	cpl SIGNB
+	ljmp .fadd
+.adf4r:
+	lcall .fbinr
+	ljmp .fadd
+.adf4s:
+	lcall .fbins
+	ljmp .fadd
 
 ! a + b, unpacked operands, packed result in R4..R7.
 .fadd:
@@ -428,6 +490,12 @@ ACC0 = 0xe0
 	lcall .fbin
 	lcall .fmul
 	ljmp .push32
+.mlf4r:
+	lcall .fbinr
+	ljmp .fmul
+.mlf4s:
+	lcall .fbins
+	ljmp .fmul
 
 ! a * b, unpacked operands, packed result in R4..R7.
 .fmul:
@@ -527,6 +595,12 @@ ACC0 = 0xe0
 	lcall .fbin
 	lcall .fdiv
 	ljmp .push32
+.dvf4r:
+	lcall .fbinr
+	ljmp .fdiv
+.dvf4s:
+	lcall .fbins
+	ljmp .fdiv
 
 ! a / b, unpacked operands, packed result in R4..R7.
 .fdiv:
@@ -686,17 +760,36 @@ ACC0 = 0xe0
 ! < nor <= hold (> and >= do: one word cannot say "unordered").
 .cmf4:
 	lcall .pop32
+	lcall .fcmb
+	lcall .pop32
+	lcall .fcmf
+	ljmp .push16
+
+! The same with a in R4..R7 and b in R0..R3 (.cmf4s: the other way),
+! the result in R6:R7.
+.cmf4r:
+	lcall .fxch
+.cmf4s:
+	lcall .fcmb
+	lcall .fcpa
+	sjmp .fcmf
+
+! b (R4..R7) into .t4...t7, B != 0 if it is a NaN.
+.fcmb:
 	lcall .fczero
 	lcall .fpnan
-	mov r0,a
+	mov BREG,a
 	mov .t4,r4
 	mov .t5,r5
 	mov .t6,r6
 	mov .t7,r7
-	lcall .pop32
+	ret
+
+! a (R4..R7) against b: -1, 0 or 1 in R6:R7.
+.fcmf:
 	lcall .fczero
 	lcall .fpnan
-	orl a,r0
+	orl a,BREG
 	jnz 5f
 	mov a,r7
 	orl a,.t7
@@ -748,7 +841,7 @@ ACC0 = 0xe0
 	mov r6,#0
 	mov r7,#0
 4:
-	ljmp .push16
+	ret
 
 ! Flush a packed subnormal to signed zero before comparison, matching
 ! arithmetic's .fun input contract. Preserve R0, which carries the other
@@ -779,21 +872,39 @@ ACC0 = 0xe0
 	mov a,r6
 	cjne a,#4,2f
 	lcall .pop32
-	sjmp 3f
+	lcall .fcv4
+	ljmp .push32
 2:
 	lcall .pop16
 	mov a,r6
 	mov r4,a
 	mov a,r7
 	mov r5,a
+	lcall .fcv2
+	ljmp .push32
+
+! The same in registers: a 2-byte source in R4:R5, a 4-byte one in
+! R4..R7; the result in R4..R7.
+.cif2r:
+	setb F0
+	sjmp .fcv2
+.cuf2r:
+	clr F0
+.fcv2:
 	mov r6,#0
 	mov r7,#0
-	jnb F0,3f
+	jnb F0,.fcv4
 	mov a,r5
-	jnb ACC7,3f
+	jnb ACC7,.fcv4
 	mov r6,#0xff
 	mov r7,#0xff
-3:
+	sjmp .fcv4
+.cif4r:
+	setb F0
+	sjmp .fcv4
+.cuf4r:
+	clr F0
+.fcv4:
 	clr SIGNA
 	jnb F0,4f
 	mov a,r7
@@ -823,8 +934,7 @@ ACC0 = 0xe0
 	mov r6,a
 	mov r2,#158		! 127 + 31
 	mov r1,#0
-	lcall .fpk
-	ljmp .push32
+	ljmp .fpk
 
 ! Float to integer, truncating: destination size (2 or 4) on top, then
 ! source size, then the value; cfu too. Out of range (and NaN): 0x8000 or
@@ -834,6 +944,21 @@ ACC0 = 0xe0
 	mov .t0,r6		! destination size
 	lcall .pop16
 	lcall .pop32
+	lcall .fcfi
+	mov a,.t0
+	cjne a,#2,1f
+	ljmp .push16
+1:
+	ljmp .push32
+
+! The same in registers: the float in R4..R7, a 2-byte result in R6:R7,
+! a 4-byte one in R4..R7.
+.cfi2r:
+	mov .t0,#2
+	sjmp .fcfi
+.cfi4r:
+	mov .t0,#4
+.fcfi:
 	lcall .fun
 	mov a,r7
 	clr c
@@ -941,9 +1066,8 @@ ACC0 = 0xe0
 	mov r6,a
 	mov a,r5
 	mov r7,a
-	ljmp .push16
 .cfu10:
-	ljmp .push32
+	ret
 
 ! Split: x = f * 2^e, 0.5 <= |f| < 1. Pop x, push f, then e (a word).
 ! 0, denormals, inf and NaN: f = x (a denormal becomes 0), e = 0.

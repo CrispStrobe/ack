@@ -14,6 +14,7 @@
 .define .inc, .dec, .lor0, .lor1, .lor2, .str0, .str1, .str2
 .define .lxl, .lxa, .lpb, .dch, .cai, .calldptr, .gto, .unwind
 .define .prop, .poolld, .unwp, .ldi4, .sdi4
+.define .ldlr, .sdlr, .ldlb, .sdlb, .frar, .lfrr
 
 ! Procedure entry; DPTR = size of locals.
 .pro:
@@ -169,6 +170,34 @@
 	djnz r2,1b
 	mov .spl,DPL
 	mov .sph,DPH
+	ret
+
+! The 4-byte registers of mach/i51/be, R4..R7 and R0..R3 (lowest
+! first): a local at frame offset DPTR into them or from them; .fra from
+! R4..R7 and back.
+.ldlr:
+	lcall .lbadd
+	ljmp .ld32
+.sdlr:
+	lcall .lbadd
+	ljmp .st32
+.ldlb:
+	lcall .lbadd
+	ljmp .ld32b
+.sdlb:
+	lcall .lbadd
+	ljmp .st32b
+.frar:
+	mov .fra,r4
+	mov .fra+1,r5
+	mov .fra+2,r6
+	mov .fra+3,r7
+	ret
+.lfrr:
+	mov r4,.fra
+	mov r5,.fra+1
+	mov r6,.fra+2
+	mov r7,.fra+3
 	ret
 
 ! Push DPTR bytes from .fra (.ldin: from idata at R0).

@@ -10,6 +10,7 @@
 
 .define .tst, .cmpw, .cmi2, .cmu2, .cmi4, .cmu4
 .define .tlt, .tle, .teq, .tne, .tge, .tgt
+.define .cmi4r, .cmu4r, .cmi4s, .cmu4s
 
 ! Pop a word; A = its sign.
 .tst:
@@ -57,14 +58,17 @@
 	mov a,#0xff
 	ret
 
-! Push A (0, 1 or 0xFF) as a word: 0, 1 or -1.
+! Push A (0, 1 or 0xFF) as a word: 0, 1 or -1 (.worda: into R6:R7).
 .pusha:
+	lcall .worda
+	ljmp .push16
+.worda:
 	mov r6,a
 	mov r7,#0
 	cjne a,#0xff,1f
 	mov r7,a
 1:
-	ljmp .push16
+	ret
 
 .cmi2:
 	lcall .cmpw
@@ -82,6 +86,32 @@
 	mov r1,#0
 .cmp4:
 	lcall .bin4
+	lcall .cmp32
+	sjmp .pusha
+
+! The same in registers (mach/i51/be): a in R4..R7 and b in R0..R3 (r),
+! or the other way (s); the result in R6:R7.
+.cmi4s:
+	lcall .bin4s
+	sjmp .cmi4c
+.cmi4r:
+	lcall .bin4r
+.cmi4c:
+	mov r1,#1
+	sjmp .cmp4c
+.cmu4s:
+	lcall .bin4s
+	sjmp .cmu4c
+.cmu4r:
+	lcall .bin4r
+.cmu4c:
+	mov r1,#0
+.cmp4c:
+	lcall .cmp32
+	sjmp .worda
+
+! a (R4..R7) against b (.t4...t7), signed if R1 = 1: A = 0, 1 or 0xFF.
+.cmp32:
 	mov a,r7
 	xrl a,.t7
 	jnb ACC7,1f
@@ -110,10 +140,10 @@
 3:
 	mov a,#1
 2:
-	sjmp .pusha
+	ret
 4:
 	mov a,#0xff
-	sjmp .pusha
+	ret
 
 .bool:
 	mov r6,#0
