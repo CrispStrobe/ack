@@ -1,0 +1,39 @@
+{
+  "status": "passed",
+  "scope": "Verifier replay and wrong-source rejection; not a current-main artifact.",
+  "verifierSha256": "9f71261e5a588b4723bd8261397f642d7132c0a6b45f6aa0a1c83666780e5525",
+  "positiveCandidateAudit": {
+    "status": "passed",
+    "headRevision": "4824d11ee55cde078fabeabac2f33cccf014ff18",
+    "actualCheckout": "af50756e0d7920d4670487e0462517520c935183",
+    "gitTrees": {
+      "4824d11ee55cde078fabeabac2f33cccf014ff18": "31c00ba989fa2047a400f3ed568d51a9216e86bf",
+      "af50756e0d7920d4670487e0462517520c935183": "31c00ba989fa2047a400f3ed568d51a9216e86bf"
+    },
+    "run": 46936223826,
+    "windowsJob": 143658519584,
+    "outerArtifact": {
+      "id": 15639434860,
+      "name": "ack-windows-af50756e0d7920d4670487e0462517520c935183",
+      "bytes": 3646441,
+      "sha256": "e8bba5828958f6ee3f2fa310ed8b3d75074fd8e0726e6546be834a0d24b17ea4",
+      "zipEntries": 3,
+      "crcs": "passed"
+    },
+    "manifestSha256": "8eb78ac59c190ed4910f60cc134fbdf0dcb4fbb41b66cd8d0fe3be51efcb261d",
+    "installer": {
+      "filename": "ack-af50756e0d7920d4670487e0462517520c935183-windows-x86_64-setup.exe",
+      "bytes": 3716450,
+      "sha256": "f2ececff4f2efd8fa87dc20fbfdc95fa73ba640ee69859a0ea7b3f79909f0181"
+    },
+    "installerPeMachine": "0x8664",
+    "scope": "Independent downloaded-byte and exact-source audit. The installer was built by CI, not installed or executed by this audit; installed Windows behavior remains unqualified here."
+  },
+  "wrongSourceControl": {
+    "expectedHead": "4c9ee7a2d19df66f12568a034bdc3f3c14e91806",
+    "actualArtifactHead": "4824d11ee55cde078fabeabac2f33cccf014ff18",
+    "returncode": 1,
+    "diagnostic": "ValueError: artifact run/source identity",
+    "stderrSha256": "8db71f1e215eb11bf9a580fac6091349af9b2e01ef5ff9be03871dece9932e4f"
+  }
+}

@@ -15,8 +15,11 @@ combines deterministic runtime archive ordering and a MINIX68K link repair
 with main through `21d71c8f`, including the latest compiler changes. Its
 candidate `4824d11e` passed full WASM, Linux, macOS, Windows, numerical and consumer
 checks, independent package/installer verification and fresh local smoke.
-PR #121 is now integrated at `d2da1324`, with the identical complete tree.
-Final main checks and guarded `main`/`default` alignment remain open.
+PR #121 integrated at `d2da1324`, with the identical complete tree; its delayed
+main workflows have completed and its broad WASM bytes are independently
+verified. PR #122 has since merged at `4c9ee7a2`, adding the shared C frontend
+local-initializer repair. Fresh checks of that combined source and guarded
+`main`/`default` alignment remain open.
 The [delivery record](doc/WASM-DELIVERY-2026-12-02.md)
 keeps each result bound to its own source revision.
 
@@ -279,7 +282,8 @@ Its macOS gate has passed, and #108's subsequent delivery at `4ce1a9b1` is
 complete. The [combined #121 continuation](doc/WASM-ARCHIVE-ORDER-2026-12-02.md)
 now has its own 69-step WASM pass, independent package and regeneration audit,
 and fresh local smoke at `4824d11e`. All applicable native gates passed before
-integration at `d2da1324`; final main qualification and delivery remain open. The earlier
+integration at `d2da1324`. The subsequently merged #122 creates a new compiler
+boundary at `4c9ee7a2`, whose final qualification and delivery remain open. The earlier
 [`4d9cb494` package](doc/WASM-COMPLETION-2026-12-01.md#verified-complete-package-4d9cb494)
 and the older
 [138-pair receipt](doc/WASM-COMPLETION-2026-12-01.md#clean-intermediate-package-8f173afe)
@@ -361,10 +365,11 @@ remain separate roadmap work.
 ## Project status
 
 The current priority in [PLAN.md](PLAN.md) is qualifying and delivering the
-combined runtime archive repair in [PR #121](https://github.com/CrispStrobe/ack/pull/121),
-reconciled with main through `21d71c8f`. Ordinary WASM CI now checks archive
+combined source `4c9ee7a2`, including the runtime archive repair in
+[PR #121](https://github.com/CrispStrobe/ack/pull/121) and the shared C initializer
+change in [PR #122](https://github.com/CrispStrobe/ack/pull/122). Ordinary WASM CI now checks archive
 ordering and the release-package smoke suite before integration. Qualify the
-integrated main `d2da1324` before a guarded default update. Full WASM, Linux,
+latest integrated main before a guarded default update. Full WASM, Linux,
 macOS, Windows, numerical and consumer gates, independent package/installer
 verification and fresh local smoke passed before integration at `4824d11e`.
 The earlier delivery remains

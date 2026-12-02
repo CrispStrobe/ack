@@ -1,14 +1,44 @@
 # WASM delivery qualification — 2 December 2026
 
-**PR #121 is integrated at `d2da1324`; final main qualification is pending.**
-Its candidate `4824d11e` passed full WASM, Linux, macOS, Windows, numerical and
-consumer checks, independent artifact verification and fresh local smoke.
-The integrated commit preserves the exact candidate tree. `default` remains
-at the completed #108 delivery `4ce1a9b1` until final main qualification and
-guarded alignment finish.
-Earlier qualification and failure records retain their original source identities.
+**Current main is `4c9ee7a2`, after #121 and #122; fresh combined-source
+qualification is in progress.** The previous `d2da1324` main workflows have
+completed successfully, and its broad WASM artifact has passed independent
+retained-byte verification. The subsequent shared C frontend change creates a
+new compiler boundary and is included in documentation PR #123. `default`
+remains at `4ce1a9b1` until the current-source gates and guarded alignment finish.
+Earlier qualification and failure records retain their original identities.
 
-## Current combined source
+## Resumed combined-source qualification
+
+PR #122 merged as `4c9ee7a2d19df66f12568a034bdc3f3c14e91806`, tree
+`e27db8a8af3c55047fb039f924e5cc19737e8903`. Its five-path delta changes the
+C frontend's odd-sized local-initializer copy, registers and supplies the
+regression, and updates two i51 documents. Reconciliation checkpoint
+`2f2f75c6f97761e40ab838044d310585dd8cfabc` merges this main history into #123;
+all compiler, runtime, test and workflow leaves remain exactly those of main.
+
+Current-source runs are [full WASM 46960853697](https://github.com/CrispStrobe/ack/actions/runs/46960853697),
+[Linux 46960853643](https://github.com/CrispStrobe/ack/actions/runs/46960853643),
+[numerical 46960853618](https://github.com/CrispStrobe/ack/actions/runs/46960853618),
+[consumer 46960853661](https://github.com/CrispStrobe/ack/actions/runs/46960853661)
+and [native packages 46960853665](https://github.com/CrispStrobe/ack/actions/runs/46960853665).
+The already-existing [Brickwright release dispatch 46961761423](https://github.com/CrispStrobe/ack/actions/runs/46961761423)
+also targets this source; it is not duplicated. Ordinary pushes skip macOS
+and Windows compiler jobs. Applying `ci:compiler` to #123 requests those
+current-source jobs in [run 46962288066](https://github.com/CrispStrobe/ack/actions/runs/46962288066).
+The run request and queued jobs are not passing qualification results.
+
+The earlier integration `d2da1324` now has successful Linux, numerical,
+consumer, full WASM, native-package and Brickwright publication workflows.
+Its [full WASM run 46946428844](https://github.com/CrispStrobe/ack/actions/runs/46946428844)
+produced artifact `15646048082`, 195,933,754 bytes, SHA-256
+`0cb7e708f8ca7561f87cde04750048ca71b638b5fc95bcf10d3e6051e1c8098f`.
+Independent verification reconstructs source identity and checks its retained
+package, executable comparisons and EM regeneration. The separate package
+comparison and published-release audit are in progress. Neither those results
+nor #121's completed macOS/Windows checks are relabelled as evidence for #122.
+
+## Qualified #121 source boundaries
 
 | Boundary | Source and status |
 | --- | --- |
@@ -74,7 +104,7 @@ The separate
 8051 implementation remains with its existing owner, and archival evidence
 branches remain preserved.
 
-### Integrated-main boundary
+### Earlier integrated-main boundary
 
 PR #121 merged at `d2da1324bdf929dd35e86f4195ad20beeaf6c145` on
 2 December 2026 at 19:35:42 CET. Its parents are the verified main `21d71c8f`
@@ -91,7 +121,7 @@ documentation-only continuation and verify its implementation identity before
 the non-forced default update. Published package provenance stays bound to
 the exact implementation revision it built.
 
-### Interruption checkpoint
+### Historical interruption checkpoint
 
 At 2026-12-02 18:53:22 UTC, direct main check-runs and workflow-run APIs returned zero
 entries for `d2da1324`. GitHub's observed status update reported Actions recovery

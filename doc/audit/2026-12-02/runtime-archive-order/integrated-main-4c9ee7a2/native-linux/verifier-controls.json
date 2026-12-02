@@ -1,0 +1,119 @@
+{
+  "status": "passed",
+  "scope": "Checker controls only; no new compiler execution or GitHub artifact.",
+  "candidateSource": "4824d11ee55cde078fabeabac2f33cccf014ff18",
+  "originalVerifierSha256": "b1cf2a0197f42f6f5c1f4cb3450610c5234c3b8c94272ad805068f0b977a1c75",
+  "repairedVerifierSha256": "4681b9cde67e7de27a0104da6f5aee50b1590f68fdd3993e93fd787758ca259b",
+  "groups": 6,
+  "originalFalseAcceptances": 4,
+  "results": [
+    {
+      "case": "unchanged",
+      "controlFixture": false,
+      "packageBytes": 17673460,
+      "packageSha256": "644265ba9290036e093707595b1567b4789bcda248cce889d6f300373c26bc30",
+      "original": {
+        "returncode": 0,
+        "stdoutSha256": "e31e971ddd19e52668c92c4ef3fa1114d798ff69803a052579066fb274b98bfc",
+        "stderrSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "diagnostic": ""
+      },
+      "repaired": {
+        "returncode": 0,
+        "stdoutSha256": "8056122f74aa4b46a9e498537e398abf2c59e4837225cd0d99611a0ace5b62a2",
+        "stderrSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "diagnostic": ""
+      }
+    },
+    {
+      "case": "empty-checksums",
+      "controlFixture": true,
+      "packageBytes": 17651421,
+      "packageSha256": "d4a9540b39e181be4f9bf4b258f324c72c0d6dfc1b8c7619b16d9fae0b5af0fe",
+      "original": {
+        "returncode": 0,
+        "stdoutSha256": "5c9c57f9d7db67d359a45f33e805b0c3163ad9436bb326eb10321f754f7ed2a6",
+        "stderrSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "diagnostic": ""
+      },
+      "repaired": {
+        "returncode": 1,
+        "stdoutSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "stderrSha256": "dc7e131acfed13cc0fa19e368cc080cb0d6917c736952754f1b21f07ed2f3e06",
+        "diagnostic": "    assert checked == {stem + \".manifest.json\", stem + \".tar.gz\"}, \"complete checksum file\"\n           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nAssertionError: complete checksum file"
+      }
+    },
+    {
+      "case": "omitted-manifest-checksum",
+      "controlFixture": true,
+      "packageBytes": 17651527,
+      "packageSha256": "a9edcba5fd43f9792cf65b81055dfb1d2264f3c08c0b14ec8153d3737121e923",
+      "original": {
+        "returncode": 0,
+        "stdoutSha256": "9d7e2a89f418ba4c54bb6e4ef9e936fb96592da9a9b28e7a416f7c4352a8ad84",
+        "stderrSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "diagnostic": ""
+      },
+      "repaired": {
+        "returncode": 1,
+        "stdoutSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "stderrSha256": "dc7e131acfed13cc0fa19e368cc080cb0d6917c736952754f1b21f07ed2f3e06",
+        "diagnostic": "    assert checked == {stem + \".manifest.json\", stem + \".tar.gz\"}, \"complete checksum file\"\n           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nAssertionError: complete checksum file"
+      }
+    },
+    {
+      "case": "duplicate-checksum",
+      "controlFixture": true,
+      "packageBytes": 17651584,
+      "packageSha256": "4e6e853bbaeb8e79e2bb6f44442711a70909db2a98bbb8c199b448f4d8775bc1",
+      "original": {
+        "returncode": 0,
+        "stdoutSha256": "f2cf99528e28da3540b342228d5bd2f6d0922eba5fba4ea787b9ff8d9e6e8352",
+        "stderrSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "diagnostic": ""
+      },
+      "repaired": {
+        "returncode": 1,
+        "stdoutSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "stderrSha256": "d0a05ed8e5afddc8172bfb95624c2188a59f640a2dcc01e84ec38a6280005b37",
+        "diagnostic": "    assert filename in {stem + \".manifest.json\", stem + \".tar.gz\"} and filename not in checked, \"checksum membership\"\n           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nAssertionError: checksum membership"
+      }
+    },
+    {
+      "case": "unexpected-member",
+      "controlFixture": true,
+      "packageBytes": 17651725,
+      "packageSha256": "550e330639beb189fea2389ee473dcb6bd86196e0998703159829db822d9140d",
+      "original": {
+        "returncode": 0,
+        "stdoutSha256": "33828d809a5f40612fbfcdabfc2713c0b633e7b8e47359675e96f6b40277d7a7",
+        "stderrSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "diagnostic": ""
+      },
+      "repaired": {
+        "returncode": 1,
+        "stdoutSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "stderrSha256": "7af480491abda29a1f14905f9244b04be7cb970e1ede37dbe108e104e2bd3292",
+        "diagnostic": "    assert set(package.namelist()) == expected_names, \"exact package ZIP membership\"\n           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nAssertionError: exact package ZIP membership"
+      }
+    },
+    {
+      "case": "wrong-source",
+      "controlFixture": true,
+      "packageBytes": 17673460,
+      "packageSha256": "644265ba9290036e093707595b1567b4789bcda248cce889d6f300373c26bc30",
+      "original": {
+        "returncode": 1,
+        "stdoutSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "stderrSha256": "09a313e07ac43e505f927f671610375883f99f1042cec8519ee14ef1b3a7b9fb",
+        "diagnostic": "  File \"/opt/codex/runtimes/codex-primary-runtime/dependencies/python/lib/python3.12/zipfile/__init__.py\", line 1575, in getinfo\n    raise KeyError(\nKeyError: \"There is no item named 'ack-4c9ee7a2d19df66f12568a034bdc3f3c14e91806-linux-x86_64.manifest.json' in the archive\""
+      },
+      "repaired": {
+        "returncode": 1,
+        "stdoutSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "stderrSha256": "7af480491abda29a1f14905f9244b04be7cb970e1ede37dbe108e104e2bd3292",
+        "diagnostic": "    assert set(package.namelist()) == expected_names, \"exact package ZIP membership\"\n           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nAssertionError: exact package ZIP membership"
+      }
+    }
+  ]
+}
