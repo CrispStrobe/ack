@@ -1,15 +1,42 @@
 # WASM delivery qualification — 2 December 2026
 
-**The combined candidate passes the complete WASM workflow and independent
-package and EM-regeneration audits. Delivery remains open for macOS, #108
-integration, final main checks and main/default alignment.** This record
-supersedes earlier status summaries while preserving their source boundaries.
+**Predecessor `8ae423cd` has completed its ten applicable CI jobs and
+independent package and EM-regeneration audits. Current candidate `2c48ceb8`
+incorporates the subsequently merged PR #107 changes and requires fresh
+source-bound qualification.** Integration, final main checks and guarded
+main/default alignment remain open. The predecessor's evidence below keeps
+its original source and package identities.
 
-## Source and artifact identity
+## Current combined source
+
+[PR #107](https://github.com/CrispStrobe/ack/pull/107) merged externally into
+`main` at `d7fc748b7f2233b71bf9dded66bce615da789813`.
+[PR #108](https://github.com/CrispStrobe/ack/pull/108) now incorporates that
+mainline work in candidate `2c48ceb8e556025ba2ebe38a0ab510c61a7061a6`, tree
+`499afd3317c8e86dfe3e2a4b8bb9ca0db885f087`. The incoming compiler/runtime
+change spans 13 paths, so the passing predecessor results do not qualify
+this newer source. Its applicable CI, rebuilt WASM package, matrix and
+independent artifact checks remain open, including fresh qualification of
+the five i51 destinations.
+
+The independently checked merge preserves the exact union of those incoming
+paths and #108's existing disjoint changes. That content check establishes
+what was combined; it does not replace execution of the changed source.
+Documentation PR #110 preserves both histories at `bfbbf7f9`; its subsequent
+status edits do not change the implementation candidate.
+
+Current-source runs include [WASM `46818077283`](https://github.com/CrispStrobe/ack/actions/runs/46818077283),
+[native `46818077157`](https://github.com/CrispStrobe/ack/actions/runs/46818077157)
+and [macOS/Windows `46818082796`](https://github.com/CrispStrobe/ack/actions/runs/46818082796).
+These and the applicable numerical/consumer gates need their own passing
+results and artifact verification. No predecessor counts below are presented
+as results of these new runs.
+
+## Qualified predecessor: source and artifact identity
 
 | Item | Exact identity |
 | --- | --- |
-| Candidate | `8ae423cd8371c491ec2c30a438981b75627638c7` |
+| Qualified predecessor | `8ae423cd8371c491ec2c30a438981b75627638c7` |
 | Git tree | `85575a2e7007e6f088d93a0b6088f4af0f31c65c` |
 | Source inventory | 9,132 Git entries; independently recomputed SHA-256 `2604b3ed14bef760b7b7561f1de47368bac05bf643a04bffdb066a2a40e83f28` |
 | WASM workflow | [46758550996](https://github.com/CrispStrobe/ack/actions/runs/46758550996), job `143040701001`; all 67 steps pass |
@@ -18,7 +45,7 @@ supersedes earlier status summaries while preserving their source boundaries.
 | Full package SHA-256 | `62a5b3a2eb6b7ec09969b144d055d7f3894672276e9fb9938ebc9d6089a01da5` |
 | MIPS package SHA-256 | `72c94edb836a6ec7a892346faafd00774772e6e89eefadc1816d29bd76714674` |
 
-The source is clean. The downloaded ZIP passes every entry CRC, with 33,105
+The predecessor source is clean. Its downloaded ZIP passes every entry CRC, with 33,105
 entries and no duplicate names. The manifest's complete source inventory was
 recomputed from pinned Git blobs; its hash was not merely accepted from the
 manifest. The [saved audit evidence](https://github.com/CrispStrobe/ack/tree/09b2ce9ef28731f2be81bc946b0ef8a450422d4c/doc/audit/2026-12-02/wasm-cleanup-qualification)
@@ -32,14 +59,15 @@ is accounted for. These audits examine the same CI execution; their counts
 are not added together. The complete source-inventory recomputation and
 durable executable replay close limitations left in that earlier summary.
 
-## Reconciled work
+## Predecessor reconciliation
 
-[PR #108](https://github.com/CrispStrobe/ack/pull/108) preserves the process-group
-cleanup repair and main through `4f6925d7`, including #95, #109 and #105. Its
-parents are `4ce7f5d7` and `4f6925d7`. The integration review found disjoint
-main-side and candidate-side changes and verified all 9,132 leaves against
-their expected union. No compiler or 8051 implementation was added by this
-cleanup continuation; draft #107 remains with the separate 8051 owner.
+Predecessor `8ae423cd` preserves the process-group cleanup repair and main
+through `4f6925d7`, including #95, #109 and #105. Its parents are `4ce7f5d7`
+and `4f6925d7`. The integration review found disjoint main-side and
+candidate-side changes and verified all 9,132 leaves against their expected
+union. No compiler or 8051 implementation was added by the process-cleanup
+repair itself. PR #107's later external integration and its inclusion in
+`2c48ceb8` are recorded separately above.
 
 #93 and #105 are already merged. #93's external merge at `4dde1323` occurred
 while macOS had not passed; that historical event is not an all-green
@@ -48,13 +76,14 @@ retain the revisions recorded in the [completion history](WASM-COMPLETION-2026-1
 [EM-library repair](WASM-EM-LIBRARIES-2026-12-01.md) and
 [process-cleanup report](WASM-REBUILD-PROCESS-CLEANUP-2026-12-01.md).
 
-## Complete candidate qualification
+## Completed predecessor qualification
 
-The hosted workflow executes the compiler, target models, editor, application
-worker and three desktop browser engines. The independent audit then verifies
-its downloaded bytes and retained observations; the audit does not rerun those
-compiler or browser executions. Separately, the process-control suite was run
-again locally from the clean candidate and passed all 23 groups.
+The predecessor's hosted workflow executed the compiler, target models,
+editor, application worker and three desktop browser engines. The independent
+audit then verified its downloaded bytes and retained observations; the audit
+did not rerun those compiler or browser executions. Separately, the
+process-control suite was run again locally from clean `8ae423cd` and passed
+all 23 groups.
 
 | Scope | Verified result |
 | --- | --- |
@@ -75,11 +104,11 @@ fixture sources, and the packaged target catalog was compared with maintained
 platform definitions. The 4,200 count is artifact references, including repeated
 native references across reports; it is not a unique-program count.
 
-## Actual EM-library regeneration
+## Predecessor EM-library regeneration
 
-CI regenerated every selected library member and archive after the original
-package gates. The independent regeneration audit verifies retained bytes and
-recipe evidence from that exact run:
+CI regenerated every selected library member and archive for `8ae423cd`
+after the original package gates. The independent regeneration audit verifies
+retained bytes and recipe evidence from that exact run:
 
 | Item | Verified result |
 | --- | --- |
@@ -87,7 +116,7 @@ recipe evidence from that exact run:
 | Archives | 34 complete normalized archive comparisons, including exact member names, order, contents and zero odd-byte padding |
 | Recipes | 2,528 projected, scheduled and executed recipes |
 | Retained snapshots | 2,494 baseline files, 2,528 post-rebuild outputs and 34 rebuilt archive files |
-| Protected source inputs | 595 tracked Git blobs independently rehashed from exact candidate source |
+| Protected source inputs | 595 tracked Git blobs independently rehashed from exact predecessor source |
 | Protected staged inputs | 88 records bound to the retained native inventory; absent executable bytes are not independently rehashed |
 
 All 2,460 member comparisons pass. All 34 normalized original, rebuilt, staged
@@ -99,8 +128,9 @@ whole-distribution, debug-build or cross-host reproducibility result.
 
 ## CI and remaining delivery gates
 
-Nine applicable actual jobs pass on `8ae423cd`. Deliberately skipped duplicate
-push/PR jobs are excluded from that count.
+All ten applicable actual jobs for predecessor `8ae423cd` passed.
+Deliberately skipped duplicate push/PR jobs are excluded from that count.
+This table records the predecessor's runs, not current `2c48ceb8` results.
 
 | Gate | Workflow run | Result |
 | --- | --- | --- |
@@ -109,45 +139,59 @@ push/PR jobs are excluded from that count.
 | Windows | [46758560055](https://github.com/CrispStrobe/ack/actions/runs/46758560055) | Pass |
 | cuf64, push and PR | [46758550839](https://github.com/CrispStrobe/ack/actions/runs/46758550839), [46758560423](https://github.com/CrispStrobe/ack/actions/runs/46758560423) | Both pass |
 | Consumer head and pin, push and PR | [46758550640](https://github.com/CrispStrobe/ack/actions/runs/46758550640), [46758560268](https://github.com/CrispStrobe/ack/actions/runs/46758560268) | All four pass |
-| macOS | [46758560055](https://github.com/CrispStrobe/ack/actions/runs/46758560055) | Attempts 1 (`143040742314`) and 2 (`143118291819`) cancelled without a runner; qualification remains open |
+| macOS | [46758560055](https://github.com/CrispStrobe/ack/actions/runs/46758560055) | Attempt 3, job `143238388524`: all 11 steps passed; earlier attempts remain recorded below |
 
 Attempt 1 ended at 2026-12-02T00:01:22Z and attempt 2 at
 2026-12-02T01:09:52Z. Both jobs report `runner_id=0` and no executed steps.
 The public annotations for [attempt 1](https://api.github.com/repos/CrispStrobe/ack/check-runs/143040742314/annotations)
 and [attempt 2](https://api.github.com/repos/CrispStrobe/ack/check-runs/143118291819/annotations)
-identify failure to acquire a hosted runner after repeated attempts. Both also carry a notice that macOS arm64 capacity
-constraints can lengthen queues. This establishes runner-acquisition failure,
-not an ACK build result; the capacity notice provides context without proving
+identify failure to acquire a hosted runner after repeated attempts. Both
+also carry a notice that macOS arm64 capacity constraints can lengthen queues.
+This establishes runner-acquisition failure, not an ACK build result; the capacity notice provides context without proving
 the precise allocation cause for either job. The [saved runner diagnostics](https://github.com/CrispStrobe/ack/tree/29ff1caf59307e0e005c5378d317e34a99e37b76/doc/audit/2026-12-02/macos-runner-diagnostics)
 preserve both job responses and their annotations.
 
 After inspecting these previously unexamined annotations on 2 December, one
-targeted retry of cancelled job `143118291819` was requested. The candidate,
-`macos-latest` runner selection, 30-minute job timeout and required checks are
-unchanged. The nine passing candidate jobs are preserved. A retry request
-does not complete qualification: the macOS gate remains open until the
-required steps actually execute and pass.
+targeted retry of cancelled job `143118291819` was requested. The predecessor,
+`macos-latest` runner selection, 30-minute job timeout and required checks were
+unchanged, preserving the nine other passing jobs. At the saved
+2026-12-02T05:19:56Z observation, the replacement had received a runner, passed
+setup and MIPS-table controls, and was executing the native build/regression
+step. That saved partial observation remains distinct from the final result.
 
 The third attempt, [job `143238388524`](https://github.com/CrispStrobe/ack/actions/runs/46758560055/job/143238388524),
-has received a runner. At the saved 2026-12-02T05:19:56Z observation, setup,
-checkout, dependency installation, the MIPS-table controls and their artifact
-upload have passed;
-the native build and regression step is running. This partial progress is
-recorded separately from a completed macOS result.
+subsequently passed all 11 steps at 2026-12-02T05:33:29Z. Its synthetic PR
+checkout `79ccac4a33e9cb6af72667d0df1b06e34f285632` has tree
+`85575a2e7007e6f088d93a0b6088f4af0f31c65c`, exactly matching predecessor
+`8ae423cd`. This closes the missing macOS gate for that predecessor; it does
+not qualify current `2c48ceb8` with its later compiler/runtime changes.
 
-The documentation-content comparison recorded for `44eb57e2` remains bound to
-that seven-path documentation checkpoint. This later status correction does
-not change the qualified implementation at `8ae423cd` or relabel its receipts;
-the earlier comparison does not automatically cover this correction.
+The documentation-content comparison recorded for `44eb57e2` remains bound
+to that seven-path checkpoint on the predecessor. Later documentation merges
+and status corrections keep their own source boundaries; the earlier
+comparison does not automatically cover them.
 
-At this checkpoint, `main` remains `4f6925d7`, `default` remains `92e02dc9`,
-and #108 remains open at `8ae423cd`. Finish the macOS gate, recheck current
-refs and prospective merge contents, integrate #108, and verify the resulting
-main before the already-authorized guarded main/default alignment. A later
-source change needs its own applicable qualification; these receipts cannot
-be relabelled as evidence for another compiler revision.
+At this checkpoint, `main` is `d7fc748b`, `default` remains `92e02dc9`, and
+#108 remains open at `2c48ceb8`. Complete its applicable CI and independent
+package verification, recheck current refs and prospective merge contents,
+then integrate the reviewed candidate and verify resulting main before the
+already-authorized guarded default alignment. The predecessor's receipts
+cannot be relabelled as evidence for this changed compiler/runtime source.
 
-## Evidence limits
+## Separate Occam evidence follow-up
+
+[PR #111](https://github.com/CrispStrobe/ack/pull/111) retains actual compiler
+and runtime diagnostics, file bytes and command-path bindings. Its initial
+qualification at harness `9e5757b102d50f51486dd029d709ad6ee41717ec` uses the
+unchanged native compiler package built from `8ae423cd`; the [immutable local
+evidence](https://github.com/CrispStrobe/ack/tree/6ac159d927f5615a4b77ec661dbb333b3bf17efb/doc/audit/2026-12-02/occam-retained-evidence)
+preserves both identities. PR #111 now incorporates `2c48ceb8` at head
+`7ac588f5814e4cac69e4f50d4bfde15737fc70ab`. The initial local EM observations
+do not qualify those newer compiler/runtime inputs or retroactively add
+missing bytes to the predecessor's receipts. Its current-source qualification
+remains separate from #108's delivery gates.
+
+## Predecessor evidence limits
 
 All 91 qualification reports receive top-level/source/package linkage checks;
 the matrix, public compiler, editor and Occam rows receive the deeper checks
@@ -156,8 +200,8 @@ toolchain inventories are internally checked, but absent native executables,
 the original full native build graph, generated recipe bodies and generated
 headers cannot be independently rehashed from this artifact.
 
-Occam negative diagnostic labels and exit conditions are checked, but actual
-stderr bytes are absent. Terminal/descriptor observations are retained as
+In these `8ae423cd` receipts, Occam negative diagnostic labels and exit
+conditions are checked, but actual stderr bytes are absent. Terminal/descriptor observations are retained as
 booleans, and deleted file-roundtrip output cannot be rehashed. The compact
 receipt and binary bundles preserve reports, all audited program bytes and
 native fixture inputs; the exact compiler packages are also retained. The

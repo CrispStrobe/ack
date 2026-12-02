@@ -1,11 +1,13 @@
 # Completing the maintained WASM matrix — 1 December 2026
 
 **Current status, 2 December 2026:** [the delivery record](WASM-DELIVERY-2026-12-02.md)
-qualifies combined `8ae423cd`: the 67-step WASM workflow, complete matrix,
-browser/offline gates and actual EM regeneration pass with independent artifact
-audits. macOS qualification, #108 integration and final main/default checks
-remain open. This report preserves the earlier source boundaries and their
-status at the time; it does not relabel old receipts as current-source execution.
+records all ten applicable jobs passed for predecessor `8ae423cd`, including
+macOS, alongside its independently audited 67-step WASM workflow, complete
+matrix, browser/offline gates and EM regeneration. Current #108 candidate
+`2c48ceb8` incorporates merged #107 compiler/runtime changes and needs fresh
+source-bound qualification before integration and main/default alignment.
+This report preserves the earlier source boundaries and their status at the
+time; it does not relabel old receipts as current-source execution.
 
 ## Earlier integration boundary
 

@@ -7,17 +7,14 @@ and target runtimes. This fork extends the
 [original Amsterdam Compiler Kit](https://github.com/davidgiven/ack) with
 language/runtime repairs, an 8051/STC route and a WebAssembly-hosted compiler.
 
-**Current state (2 December 2026):** the [combined Wasm candidate](doc/WASM-DELIVERY-2026-12-02.md)
-at `8ae423cd` passes all 67 WASM workflow steps for **148 language/platform
-pairs across all 23 maintained targets**. Node, Chromium, Firefox and WebKit
-each pass 592 native-byte comparisons, with 408 checked target executions and
-184 explicitly unexecuted cells per host. The packages and actual regeneration
-of 2,460 EM-library members are independently audited. PRs #93/#105 are merged;
-PR #108 remains open pending macOS and final integration checks. Nine applicable
-CI jobs have passed; macOS qualification remains open after two jobs failed
-to obtain a hosted runner. The delivery record tracks the new diagnostic
-evidence and one targeted retry. Main/default alignment is
-still pending; earlier qualification retains its own source identity.
+**Current state (2 December 2026):** the [Wasm delivery record](doc/WASM-DELIVERY-2026-12-02.md)
+separates qualified predecessor `8ae423cd` from current PR #108 candidate
+`2c48ceb8`. The predecessor passes all ten applicable CI jobs and its audited
+**148-pair/23-target WASM matrix**, including 592 native-byte comparisons,
+408 checked target executions and 184 explicitly unexecuted cells per host.
+Its macOS job has now passed all 11 steps. The newer candidate includes
+PR #107's merged compiler/runtime changes and needs fresh qualification and
+package verification before integration and `main`/`default` alignment.
 
 **At a glance**
 
@@ -266,14 +263,15 @@ The i51/Z80 compatibility entry points (`ack-i51.mjs`, `i51-worker.mjs` and
 single-source contract and typed defines are described in
 [WASM-I51.md](doc/WASM-I51.md); canonical requests also support multiple files.
 
-The verified `8ae423cd` candidate package contains 148 language/platform pairs. Two
+The verified predecessor `8ae423cd` package contains 148 language/platform pairs. Two
 independent fixtures at `-O0` and `-O1` pass **592 native/hosted byte comparisons
 in each of Node, Chromium, Firefox and WebKit**. Each host has 408 checked target
 executions and 184 explicitly unexecuted cells. The three desktop engines also
 pass the editor, repaired embedding fixture, CP/M worker and cold-offline gates.
 The [current verification record](doc/WASM-DELIVERY-2026-12-02.md) binds these
-results and the complete EM-library regeneration audit to that combined source.
-It also records the outstanding macOS and integration gates. The earlier
+results and the complete EM-library regeneration audit to that predecessor.
+Its macOS gate has passed; the newer `2c48ceb8` candidate still requires its
+own applicable qualification and artifact verification. The earlier
 [`4d9cb494` package](doc/WASM-COMPLETION-2026-12-01.md#verified-complete-package-4d9cb494)
 and the older
 [138-pair receipt](doc/WASM-COMPLETION-2026-12-01.md#clean-intermediate-package-8f173afe)
@@ -346,18 +344,19 @@ remain separate roadmap work.
   link, CPU-model execution, OS execution and physical hardware results are
   distinct. The complete `4d9cb494` qualification and the combined `8ae423cd`
   audit retain separate source/package identities; the current delivery record
-  states the remaining host and integration gates.
+  states the fresh qualification and integration gates for `2c48ceb8`.
 - **Browsers and hosts:** desktop engines are tested separately. Mobile and
   embedded webviews, Windows installer execution and macOS package relocation
   remain open qualification work.
 
 ## Project status
 
-The current priority in [PLAN.md](PLAN.md) is completing delivery of the
-qualified Wasm candidate. The combined compiler, CP/M, editor, offline and EM
-regeneration gates pass at `8ae423cd`; macOS and final main/default delivery
-remain open. Reconcile concurrent PRs and integrate only after applicable
-checks pass for the reviewed source and package.
+The current priority in [PLAN.md](PLAN.md) is qualifying current Wasm candidate
+`2c48ceb8`, which incorporates PR #107's merged compiler/runtime changes.
+Predecessor `8ae423cd` retains its completed compiler, CP/M, editor, offline,
+EM regeneration and native CI gates. Reconcile concurrent PRs and finish
+current-source CI and artifact verification before integration and guarded
+main/default delivery.
 After that, broaden runtime and link qualification beyond the fixed fixtures,
 continue reducing genuine corpus failures, and track the remaining spec-004
 prose/ucsim-stc parity with the external debug-symbol work.
