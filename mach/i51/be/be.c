@@ -1346,7 +1346,7 @@ static int is_leaf(size_t from, size_t to, arith nlocals)
 	}
 	if (nlocals + args + 2 > LEAFSIZE)
 		return 0;
-	if (!nlocals && !args)
+	if (!nlocals && !args && (!getenv("I51_RA") || atoi(getenv("I51_RA")) >= 2))
 		return 0; /* nothing to keep: a bare procedure (ra.h) */
 	leafn = nlocals;
 	leafa = args;
