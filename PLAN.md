@@ -9,19 +9,20 @@ Completed work needs linked evidence; an unchecked step is a proposal, not a
 support claim.
 
 **Current priority (2026-12-02): qualify the latest combined WebAssembly
-source and finish delivery.** [The delivery record](doc/WASM-DELIVERY-2026-12-02.md)
-separates predecessor `8ae423cd` from current PR #108 candidate `2c48ceb8`.
-The predecessor has completed all ten applicable CI jobs, including the
-11-step macOS job `143238388524`, and retains its independently audited
-148-pair/23-target matrix, packages and EM-library regeneration evidence.
-PR #107 subsequently merged into `main` at `d7fc748b`. The current candidate
-incorporates that 13-path compiler/runtime change and requires its own
-applicable CI, rebuilt packages and artifact verification. PR #108 integration,
-final integrated-source checks and guarded `main`/`default` alignment remain
-open. The earlier qualification counts and package identities below remain
-bound to their recorded sources. PRs #93 and #105 are already merged; #93's
-external merge preceded a passing macOS gate and remains a separate historical
-qualification boundary.
+source and finish its delivery.** [The delivery record](doc/WASM-DELIVERY-2026-12-02.md)
+now tracks integrated `main` at `c97d283d`, including PR #112's 8051 size
+changes, #110's documentation and #111's retained Occam evidence checks.
+PR #108 is already merged: its integrated source `4ce1a9b1` completed its
+applicable CI and retained-package audit, and `default` was advanced to that
+revision without forcing. That earlier delivery is complete.
+
+The newer `c97d283d` compiler/runtime requires its own native, hosted/browser,
+package and EM-library regeneration results before another guarded default
+alignment. Ordinary push CI skips the macOS and Windows jobs in `ccpp.yml`;
+the documentation reconciliation requests them with the existing
+`ci:compiler` PR label. Earlier counts, packages and failure records retain
+their original source identities. The 8051 implementation remains with its
+existing owner; this continuation qualifies its integration.
 
 The dated checkpoints below preserve their original source identities and
 outstanding gates at that time; the delivery record above gives current status.

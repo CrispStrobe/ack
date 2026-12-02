@@ -8,13 +8,13 @@ and target runtimes. This fork extends the
 language/runtime repairs, an 8051/STC route and a WebAssembly-hosted compiler.
 
 **Current state (2 December 2026):** the [Wasm delivery record](doc/WASM-DELIVERY-2026-12-02.md)
-separates qualified predecessor `8ae423cd` from current PR #108 candidate
-`2c48ceb8`. The predecessor passes all ten applicable CI jobs and its audited
-**148-pair/23-target WASM matrix**, including 592 native-byte comparisons,
-408 checked target executions and 184 explicitly unexecuted cells per host.
-Its macOS job has now passed all 11 steps. The newer candidate includes
-PR #107's merged compiler/runtime changes and needs fresh qualification and
-package verification before integration and `main`/`default` alignment.
+records completed delivery of PR #108 at `4ce1a9b1`, now on `default`, and
+the newer combined `main` at `c97d283d` after PRs #112, #110 and #111.
+The delivered revision has an audited **148-pair/23-target WASM matrix**,
+with 592 native-byte comparisons, 408 checked target executions and 184
+explicitly unexecuted cells per host. The newer compiler/runtime is undergoing
+fresh qualification and package verification before the next guarded
+`main`/`default` alignment. Earlier evidence keeps its recorded source identity.
 
 **At a glance**
 
