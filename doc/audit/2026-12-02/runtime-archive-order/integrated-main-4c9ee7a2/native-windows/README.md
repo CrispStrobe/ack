@@ -1,10 +1,29 @@
-# Windows package audit: current-main artifact pending
+# Windows package audit: 4c9ee7a2
 
-Expected current source: `4c9ee7a2d19df66f12568a034bdc3f3c14e91806`, tree
+**Passed.** Exact source: `4c9ee7a2d19df66f12568a034bdc3f3c14e91806`, tree
 `e27db8a8af3c55047fb039f924e5cc19737e8903`.
 The ordinary [package run 46960853665](https://github.com/CrispStrobe/ack/actions/runs/46960853665)
-has a pending Windows job `143750491472`; no current-main package-byte pass is
-claimed at this checkpoint.
+and Windows job `143750491472` completed successfully. The downloaded artifact,
+manifest and installer pass the independent byte/source audit; this does not
+replace the separate C/C++ native-host qualification.
+
+| Item | Verified identity |
+| --- | --- |
+| Workflow artifact | `15653806380`; 3,648,626 bytes; SHA-256 `005d5118d816bc0e8f6ca518e151ce05ea093786947ff502ae3ae0303badd23e` |
+| Installer | 3,718,625 bytes; SHA-256 `6d7789874ddc7e4198b4037a6276de5880e8f1058d850a96ec10bc6d883be00a` |
+| Wrapper | Exactly three entries, unique names, all CRCs and both checksum entries verified |
+| Manifest | Exact revision, Git tree, source URL, version, commit time and Windows x86-64 host verified |
+| PE machine | `0x8664`, matching the declared x86-64 host |
+
+The [audit](windows-package-audit.json), [manifest](windows-manifest.json),
+[checksums](windows-checksums.sha256), [artifact metadata](windows-artifact-metadata.json),
+and raw [run](workflow-run.json)/[job](workflow-jobs.json) responses are retained.
+The separate [provenance check](job-provenance.json) verifies run/head/job/step
+and artifact bindings. The [source-validation job log excerpt](source-job-checkout.json)
+independently identifies current main. The large Windows build-job log could
+not be downloaded (`Transport closed`); its checkout-log inspection is not
+claimed. The build's manifest revision/tree/time corroborate the independently
+selected workflow source.
 
 The prepared [verifier](verify-windows-package.py) has now been replayed against
 the completed candidate artifact `15639434860`, whose
@@ -14,8 +33,8 @@ head `4824d11e`, and checkout `af50756e`. The
 and rejection of those same bytes when labeled as current main. These are
 checker replays, not new Windows builds or installer executions.
 
-When the current package is available, retain its raw artifact/run/job metadata
-and use these exact expected identities with the actual metadata file:
+To reproduce the completed audit with its downloaded artifact and retained
+metadata:
 
 ```sh
 python3 -B verify-windows-package.py \

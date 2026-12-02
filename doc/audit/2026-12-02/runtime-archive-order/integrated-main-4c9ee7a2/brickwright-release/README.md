@@ -4,8 +4,29 @@ Expected source: `4c9ee7a2d19df66f12568a034bdc3f3c14e91806`.
 Existing manual release run:
 [46961761423](https://github.com/CrispStrobe/ack/actions/runs/46961761423),
 package job `143751476787`. It was queued at the initial audit observation;
-no duplicate workflow was triggered. Current-source artifact and public-release
-qualification remain open until that run produces verifiable bytes.
+no duplicate workflow was triggered. Its package job subsequently passed all
+14 actual steps and uploaded artifact `15652061496`. The separate
+`package-before-publication.json` records a successful byte/source audit while
+publication job `143765988420` was queued. The strict complete-release verifier
+remains unchanged; public release qualification is still open until successful
+publication and exact tag/asset metadata are independently verified.
+
+## Current artifact bytes
+
+The downloaded artifact is **13,702,994 bytes**, SHA-256
+`e1ffc583c2826fad643dabc5a48dd492026a1c5cf07498845f37031c97fdf18d`,
+matching independently fetched Actions metadata. Its inner package ZIP is
+**13,682,872 bytes**, SHA-256
+`d38c9d6e9d2343f1a72b3b8725b26b3538d28ee7866f4c0d7593b01d6a9dbc11`.
+The clean-source manifest identifies `4c9ee7a2`; its source inventory matches
+9,148 Git leaves and complete tree `e27db8a8af3c55047fb039f924e5cc19737e8903`.
+All 146 inner entries, 551 decoded filesystem payloads, and 218 canonical ACK
+archives containing 17,306 members pass retained-byte checks.
+
+`verify-before-publication.py` reuses the controlled wrapper/package primitives
+and records only the completed package job and verified bytes. It makes no
+public-release assertion. The extracted package can therefore support the
+separate focused frontend replay without fabricating a publication result.
 
 ## Restored audit helper
 

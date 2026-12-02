@@ -1,0 +1,57 @@
+{
+  "schemaVersion": 1,
+  "status": "passed",
+  "scope": "package bytes and successful package job only",
+  "publication": "pending at capture",
+  "releaseAuditComplete": false,
+  "source": "4c9ee7a2d19df66f12568a034bdc3f3c14e91806",
+  "workflowRun": 46961761423,
+  "artifact": {
+    "id": 15652061496,
+    "bytes": 13702994,
+    "sha256": "e1ffc583c2826fad643dabc5a48dd492026a1c5cf07498845f37031c97fdf18d"
+  },
+  "innerZip": {
+    "bytes": 13682872,
+    "sha256": "d38c9d6e9d2343f1a72b3b8725b26b3538d28ee7866f4c0d7593b01d6a9dbc11"
+  },
+  "package": {
+    "directory": "/workspace/scratch/ea3c7b80cb78/brickwright-4c9ee7a2/package-audit/package",
+    "revision": "4c9ee7a2d19df66f12568a034bdc3f3c14e91806",
+    "gitTree": "e27db8a8af3c55047fb039f924e5cc19737e8903",
+    "manifest": {
+      "bytes": 208290,
+      "sha256": "9e6bd2182d315cd64513649f4d1159209e10d8801c6e38ef81219c5559b21425"
+    },
+    "source": {
+      "changedPaths": [],
+      "dirty": false,
+      "repository": "https://github.com/CrispStrobe/ack",
+      "revision": "4c9ee7a2d19df66f12568a034bdc3f3c14e91806",
+      "sourceFileCount": 9148,
+      "sourceTreeSha256": "1bc60c269ef3cad9f8eb7508af450d0ed7270e028ddb377a0da440235b6f180c"
+    },
+    "verifiedSourceInventory": {
+      "files": 9148,
+      "sha256": "1bc60c269ef3cad9f8eb7508af450d0ed7270e028ddb377a0da440235b6f180c"
+    },
+    "packageEntries": 146,
+    "decodedPayloads": 551,
+    "decodedArchives": 218
+  },
+  "canonicalArchives": 218,
+  "canonicalArchiveMembers": 17306,
+  "packageJob": {
+    "id": 143751476787,
+    "passedActualSteps": 14
+  },
+  "verifier": {
+    "bytes": 5249,
+    "sha256": "b2953756d4621cad5bb282b1bc6ad5ca9554a94212cdd3830892367caf7683f4"
+  },
+  "limits": [
+    "No public release/tag/asset identity is claimed.",
+    "No new compilation or execution was performed by this byte audit.",
+    "No physical-hardware, mobile/webview, cross-host or ZIP-reproducibility claim."
+  ]
+}

@@ -1,0 +1,211 @@
+{
+  "total_count": 4,
+  "jobs": [
+    {
+      "id": 143748137608,
+      "run_id": 46960853665,
+      "workflow_name": "Compiler packages and versioned releases",
+      "head_branch": "main",
+      "run_url": "https://api.github.com/repos/CrispStrobe/ack/actions/runs/46960853665",
+      "run_attempt": 1,
+      "node_id": "CR_kwDOV_6Ntc8AAAAheA6CiA",
+      "head_sha": "4c9ee7a2d19df66f12568a034bdc3f3c14e91806",
+      "url": "https://api.github.com/repos/CrispStrobe/ack/actions/jobs/143748137608",
+      "html_url": "https://github.com/CrispStrobe/ack/actions/runs/46960853665/job/143748137608",
+      "status": "completed",
+      "conclusion": "success",
+      "created_at": "2026-12-02T20:13:16Z",
+      "started_at": "2026-12-02T20:16:28Z",
+      "completed_at": "2026-12-02T20:16:40Z",
+      "name": "source",
+      "steps": [
+        {
+          "name": "Set up job",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 1,
+          "started_at": "2026-12-02T20:16:29Z",
+          "completed_at": "2026-12-02T20:16:30Z"
+        },
+        {
+          "name": "Run actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 2,
+          "started_at": "2026-12-02T20:16:30Z",
+          "completed_at": "2026-12-02T20:16:37Z"
+        },
+        {
+          "name": "Validate release identity",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 3,
+          "started_at": "2026-12-02T20:16:37Z",
+          "completed_at": "2026-12-02T20:16:37Z"
+        },
+        {
+          "name": "Post Run actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 6,
+          "started_at": "2026-12-02T20:16:37Z",
+          "completed_at": "2026-12-02T20:16:38Z"
+        },
+        {
+          "name": "Complete job",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 7,
+          "started_at": "2026-12-02T20:16:38Z",
+          "completed_at": "2026-12-02T20:16:38Z"
+        }
+      ],
+      "check_run_url": "https://api.github.com/repos/CrispStrobe/ack/check-runs/143748137608",
+      "labels": [
+        "ubuntu-latest"
+      ],
+      "runner_id": 1000539879,
+      "runner_name": "GitHub Actions 1000539879",
+      "runner_group_id": 0,
+      "runner_group_name": "GitHub Actions"
+    },
+    {
+      "id": 143750491472,
+      "run_id": 46960853665,
+      "workflow_name": "Compiler packages and versioned releases",
+      "head_branch": "main",
+      "run_url": "https://api.github.com/repos/CrispStrobe/ack/actions/runs/46960853665",
+      "run_attempt": 1,
+      "node_id": "CR_kwDOV_6Ntc8AAAAheDJtUA",
+      "head_sha": "4c9ee7a2d19df66f12568a034bdc3f3c14e91806",
+      "url": "https://api.github.com/repos/CrispStrobe/ack/actions/jobs/143750491472",
+      "html_url": "https://github.com/CrispStrobe/ack/actions/runs/46960853665/job/143750491472",
+      "status": "completed",
+      "conclusion": "success",
+      "created_at": "2026-12-02T20:16:40Z",
+      "started_at": "2026-12-02T20:27:01Z",
+      "completed_at": "2026-12-02T20:50:05Z",
+      "name": "build-windows",
+      "steps": [
+        {
+          "name": "Set up job",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 1,
+          "started_at": "2026-12-02T20:27:02Z",
+          "completed_at": "2026-12-02T20:27:04Z"
+        },
+        {
+          "name": "Run msys2/setup-msys2@ec48f7c5447b3140e2b088413ae3a55687bccb6e",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 2,
+          "started_at": "2026-12-02T20:27:04Z",
+          "completed_at": "2026-12-02T20:28:36Z"
+        },
+        {
+          "name": "Run actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 3,
+          "started_at": "2026-12-02T20:28:36Z",
+          "completed_at": "2026-12-02T20:28:48Z"
+        },
+        {
+          "name": "Build and package installer",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 4,
+          "started_at": "2026-12-02T20:28:48Z",
+          "completed_at": "2026-12-02T20:49:54Z"
+        },
+        {
+          "name": "Upload Windows installer",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 5,
+          "started_at": "2026-12-02T20:49:54Z",
+          "completed_at": "2026-12-02T20:49:56Z"
+        },
+        {
+          "name": "Post Run actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 10,
+          "started_at": "2026-12-02T20:49:56Z",
+          "completed_at": "2026-12-02T20:49:59Z"
+        },
+        {
+          "name": "Complete job",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 11,
+          "started_at": "2026-12-02T20:49:59Z",
+          "completed_at": "2026-12-02T20:49:59Z"
+        }
+      ],
+      "check_run_url": "https://api.github.com/repos/CrispStrobe/ack/check-runs/143750491472",
+      "labels": [
+        "windows-latest"
+      ],
+      "runner_id": 1000539951,
+      "runner_name": "GitHub Actions 1000539951",
+      "runner_group_id": 0,
+      "runner_group_name": "GitHub Actions"
+    },
+    {
+      "id": 143750495590,
+      "run_id": 46960853665,
+      "workflow_name": "Compiler packages and versioned releases",
+      "head_branch": "main",
+      "run_url": "https://api.github.com/repos/CrispStrobe/ack/actions/runs/46960853665",
+      "run_attempt": 1,
+      "node_id": "CR_kwDOV_6Ntc8AAAAheDJ9Zg",
+      "head_sha": "4c9ee7a2d19df66f12568a034bdc3f3c14e91806",
+      "url": "https://api.github.com/repos/CrispStrobe/ack/actions/jobs/143750495590",
+      "html_url": "https://github.com/CrispStrobe/ack/actions/runs/46960853665/job/143750495590",
+      "status": "completed",
+      "conclusion": "skipped",
+      "created_at": "2026-12-02T20:16:40Z",
+      "started_at": "2026-12-02T20:16:40Z",
+      "completed_at": "2026-12-02T20:16:40Z",
+      "name": "build-linux",
+      "steps": [],
+      "check_run_url": "https://api.github.com/repos/CrispStrobe/ack/check-runs/143750495590",
+      "labels": [
+        "ubuntu-latest"
+      ],
+      "runner_id": null,
+      "runner_name": null,
+      "runner_group_id": null,
+      "runner_group_name": null
+    },
+    {
+      "id": 143773260616,
+      "run_id": 46960853665,
+      "workflow_name": "Compiler packages and versioned releases",
+      "head_branch": "main",
+      "run_url": "https://api.github.com/repos/CrispStrobe/ack/actions/runs/46960853665",
+      "run_attempt": 1,
+      "node_id": "CR_kwDOV_6Ntc8AAAAheY3bSA",
+      "head_sha": "4c9ee7a2d19df66f12568a034bdc3f3c14e91806",
+      "url": "https://api.github.com/repos/CrispStrobe/ack/actions/jobs/143773260616",
+      "html_url": "https://github.com/CrispStrobe/ack/actions/runs/46960853665/job/143773260616",
+      "status": "completed",
+      "conclusion": "skipped",
+      "created_at": "2026-12-02T20:50:06Z",
+      "started_at": "2026-12-02T20:50:06Z",
+      "completed_at": "2026-12-02T20:50:05Z",
+      "name": "publish",
+      "steps": [],
+      "check_run_url": "https://api.github.com/repos/CrispStrobe/ack/check-runs/143773260616",
+      "labels": [
+        "ubuntu-latest"
+      ],
+      "runner_id": null,
+      "runner_name": null,
+      "runner_group_id": null,
+      "runner_group_name": null
+    }
+  ]
+}

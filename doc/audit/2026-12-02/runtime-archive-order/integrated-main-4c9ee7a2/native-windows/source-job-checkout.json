@@ -1,0 +1,13 @@
+{
+  "job": 143748137608,
+  "run": 46960853665,
+  "purpose": "Release source-validation job, distinct from the Windows build job.",
+  "actualCheckout": "4c9ee7a2d19df66f12568a034bdc3f3c14e91806",
+  "logBytes": 30762,
+  "logSha256": "2321fb1611b3457750542259bc0eb118ba413ef7fb18981f673a7995c1c897fa",
+  "checkoutExcerpt": [
+    "2026-12-02T20:16:37.7557284Z [command]/usr/bin/git log -1 --format=%H",
+    "2026-12-02T20:16:37.7583798Z 4c9ee7a2d19df66f12568a034bdc3f3c14e91806"
+  ],
+  "logEncoding": "UTF-8 encoding of connector-decoded text"
+}
