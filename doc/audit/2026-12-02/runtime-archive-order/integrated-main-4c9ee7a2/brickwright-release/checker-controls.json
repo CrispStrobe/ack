@@ -1,0 +1,93 @@
+{
+  "schemaVersion": 1,
+  "status": "passed",
+  "inputSource": "d2da1324bdf929dd35e86f4195ad20beeaf6c145",
+  "inputArtifact": {
+    "bytes": 13702876,
+    "sha256": "5c2888e49883755678d5fc3e9a0243e242c00ee997bf987f583717a2860237fb"
+  },
+  "controlCount": 11,
+  "controls": [
+    {
+      "name": "real downloaded workflow artifact and public identity",
+      "expected": "accept",
+      "status": "passed",
+      "observed": "accepted",
+      "controlFixture": false,
+      "source": "d2da1324bdf929dd35e86f4195ad20beeaf6c145",
+      "packageEntries": 146
+    },
+    {
+      "name": "explicit synthetic control accepted",
+      "expected": "accept",
+      "status": "passed",
+      "observed": "accepted",
+      "controlFixture": true,
+      "source": "d2da1324bdf929dd35e86f4195ad20beeaf6c145",
+      "packageEntries": 146
+    },
+    {
+      "name": "synthetic wrapper rejected as real",
+      "expected": "reject",
+      "status": "passed",
+      "observed": "synthetic fixture forbidden in real artifact audit"
+    },
+    {
+      "name": "wrong expected source rejected",
+      "expected": "reject",
+      "status": "passed",
+      "observed": "workflow expected source revision"
+    },
+    {
+      "name": "missing checksum rejected",
+      "expected": "reject",
+      "status": "passed",
+      "observed": "exactly three checksum records"
+    },
+    {
+      "name": "extra checksum rejected",
+      "expected": "reject",
+      "status": "passed",
+      "observed": "exactly three checksum records"
+    },
+    {
+      "name": "duplicate checksum rejected",
+      "expected": "reject",
+      "status": "passed",
+      "observed": "unique expected checksum names"
+    },
+    {
+      "name": "nested asset corruption despite repaired outer identities",
+      "expected": "reject",
+      "status": "passed",
+      "observed": "package ack-driver.wasm: digest"
+    },
+    {
+      "name": "wrong public asset digest rejected",
+      "expected": "reject",
+      "status": "passed",
+      "observed": "public asset API bytes/digest: ack-wasm.zip"
+    },
+    {
+      "name": "wrong public tag target rejected",
+      "expected": "reject",
+      "status": "passed",
+      "observed": "public tag target"
+    },
+    {
+      "name": "skipped release step cannot count as passed",
+      "expected": "reject",
+      "status": "passed",
+      "observed": "all actual release steps passed"
+    }
+  ],
+  "verifier": {
+    "bytes": 13025,
+    "sha256": "f22295a4ff80b22ff7d4ff89c37cba0f7d09b30d2e5ee4d8f0198ad9c12f13ed"
+  },
+  "limits": [
+    "Checker controls reuse the downloaded predecessor package, with mutations isolated in temporary scratch.",
+    "Synthetic cases carry artifact/run ID zero and require explicit control mode.",
+    "No new compiler build, target execution, public download or current-main artifact qualification."
+  ]
+}
