@@ -871,6 +871,13 @@ static void jump_ne(const char* x)
 		emitf("\tcjne a,%s,", x);
 }
 
+/* Item e is known to be below 0x100: its high byte is 0. */
+static int byte_only(struct ve* e)
+{
+	long h = item_hi(e);
+	return h > 0 && h <= 0x100;
+}
+
 /* Compare the top two items (a below b) and branch to p's label. */
 static void ra_cmpbr(int cond, int sign, struct e_instr* p)
 {
@@ -897,7 +904,31 @@ static void ra_cmpbr(int cond, int sign, struct e_instr* p)
 			a = b;
 			b = t;
 		}
-		if (b->k == VC && b->v == 0)
+		if (b->k == VC && (a->k == VC || (byte_only(a) && (b->v & 0xff00))))
+		{
+			/* known: two constants, or a byte against a larger one */
+			int eq = a->k == VC && ((a->v ^ b->v) & 0xffff) == 0;
+			if (eq == (cond == C_EQ))
+				jump_to("sjmp", p);
+		}
+		else if (byte_only(a) && byte_only(b))
+		{
+			/* the high bytes are both 0 */
+			emitf("\tmov a,%s\n", bsrc(a, 0));
+			if (cond == C_NE)
+			{
+				jump_ne(dsrc(b, 0));
+				put_ilb(p);
+				emitf("\n");
+			}
+			else
+			{
+				if (strcmp(dsrc(b, 0), "#0"))
+					emitf("\txrl a,%s\n", dsrc(b, 0));
+				jump_to("jz", p);
+			}
+		}
+		else if (b->k == VC && (b->v & 0xffff) == 0)
 		{
 			emitf("\tmov a,%s\n\torl a,%s\n", bsrc(a, 0), bsrc(a, 1));
 			jump_to(cond == C_EQ ? "jz" : "jnz", p);
@@ -969,7 +1000,9 @@ static void ra_zbr(int cond, struct e_instr* p)
 	{
 		case C_EQ:
 		case C_NE:
-			emitf("\tmov a,%s\n\torl a,%s\n", bsrc(t, 0), bsrc(t, 1));
+			emitf("\tmov a,%s\n", bsrc(t, 0));
+			if (!byte_only(t))
+				emitf("\torl a,%s\n", bsrc(t, 1));
 			jump_to(cond == C_EQ ? "jz" : "jnz", p);
 			break;
 		case C_LT:
@@ -3251,6 +3284,16 @@ static void peephole(char* text)
 				}
 			}
 		next:
+			/* after an unconditional jump or a return, up to the next
+			 * label: unreachable (a branch folded at compile time) */
+			if ((!strncmp(ln[i], "\tsjmp ", 6) || !strncmp(ln[i], "\tljmp ", 6)
+			    || !strcmp(ln[i], "\tret") || !strcmp(ln[i], "\treti"))
+			    && ln[j][0] == '\t' && ln[j][1] != '.')
+			{
+				ln[j][0] = 0;
+				changed = 1;
+				continue;
+			}
 			/* sjmp L; L: */
 			if (sscanf(ln[i], "\tsjmp %63s", a) == 1)
 			{
