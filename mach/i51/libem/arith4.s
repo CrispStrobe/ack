@@ -9,6 +9,7 @@
 
 .define .bin4, .adi4, .sbi4, .mli4, .dvu4, .rmu4, .dvi4, .rmi4, .ngi4
 .define .sli4, .sri4, .sru4, .neg4567, .bin4r, .bin4s
+.define .sli4r, .sri4r, .sru4r
 .define .adi4r, .sbi4r, .mli4r, .dvu4r, .rmu4r, .dvi4r, .rmi4r
 .define .adi4s, .sbi4s, .mli4s, .dvu4s, .rmu4s, .dvi4s, .rmi4s
 
@@ -359,22 +360,43 @@
 ! Shift count (popped first, a word) in R2, capped at 32; then the value.
 .shift4:
 	lcall .pop16
-	mov a,r7
-	jnz 1f
 	mov a,r6
+	mov r2,a
+	mov a,r7
+	mov r3,a
+	lcall .cnt4
+	ljmp .pop32
+
+! The count R2:R3 -> R2, 33 and above as 32 (unsigned).
+.cnt4:
+	mov a,r3
+	jnz 1f
+	mov a,r2
 	clr c
 	subb a,#33
 	jc 2f
 1:
-	mov r6,#32
+	mov r2,#32
 2:
-	mov a,r6
-	mov r2,a
-	ljmp .pop32
+	ret
 
 .sli4:
 	lcall .shift4
-1:
+	lcall .sl4
+	ljmp .push32
+.sri4:
+	lcall .shift4
+	lcall .sr4i
+	ljmp .push32
+.sru4:
+	lcall .shift4
+	lcall .sr4u
+	ljmp .push32
+
+! The register forms of mach/i51/be: R4..R7 shifted by R2:R3, in place.
+.sli4r:
+	lcall .cnt4
+.sl4:
 	mov a,r2
 	jz 2f
 	clr c
@@ -391,16 +413,18 @@
 	rlc a
 	mov r7,a
 	dec r2
-	sjmp 1b
+	sjmp .sl4
 2:
-	ljmp .push32
+	ret
 
-.sri4:
-	lcall .shift4
+.sri4r:
+	lcall .cnt4
+.sr4i:
 	mov r3,#1
 	sjmp .shr4
-.sru4:
-	lcall .shift4
+.sru4r:
+	lcall .cnt4
+.sr4u:
 	mov r3,#0
 .shr4:
 	mov a,r2
@@ -426,7 +450,7 @@
 	dec r2
 	sjmp .shr4
 2:
-	ljmp .push32
+	ret
 
 .define .rol4, .ror4
 

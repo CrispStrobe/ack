@@ -1623,6 +1623,7 @@ static int ra_quad2(const char* name, int res2)
 
 
 static struct e_instr* ra_next;
+static int ra_used_next;
 
 /* The instruction with code after q in its block, or 0. */
 static struct e_instr* code_after(struct e_instr* q)
@@ -1638,6 +1639,15 @@ static struct e_instr* code_after(struct e_instr* q)
 static int is4(struct e_instr* q)
 {
 	return q && q->em_argtype == cst_ptyp && q->em_cst == 4;
+}
+
+static int quad_store(struct e_instr* q);
+
+/* q shifts a 4-byte value (its count on top) */
+static int shift4(struct e_instr* q)
+{
+	return q && (q->em_opcode == op_sli || q->em_opcode == op_slu || q->em_opcode == op_sri
+	    || q->em_opcode == op_sru) && is4(q);
 }
 
 /*
@@ -1668,7 +1678,12 @@ static int quad_use(struct e_instr* q, int second)
 			return is4(q) && !second;
 		case op_ldl: case op_lde: case op_ldc:
 			return !second && quad_use(r, 1);
+		case op_dup:
+			/* dup 4; sdl/sde: stored from the registers */
+			return is4(q) && !second && r && quad_store(r);
 		case op_loc:
+			if (shift4(r))
+				return !second; /* the count */
 			/* loc 4; loc <to>; cfi (cfu, cff, cii...) */
 			if (q->em_argtype != cst_ptyp || q->em_cst != 4)
 				return 0;
@@ -1677,10 +1692,35 @@ static int quad_use(struct e_instr* q, int second)
 			    || r->em_opcode == op_cff || r->em_opcode == op_cii || r->em_opcode == op_ciu
 			    || r->em_opcode == op_cui || r->em_opcode == op_cuu);
 		case op_lae: case op_lal: case op_lol: case op_loe:
+			if ((q->em_opcode == op_lol || q->em_opcode == op_loe) && shift4(r))
+				return !second; /* the count */
 			/* an address, then sti 4 */
 			return !second && r && r->em_opcode == op_sti && is4(r);
 	}
 	return 0;
+}
+
+/* q stores 4 bytes that this path can store from registers. */
+static int quad_store(struct e_instr* q)
+{
+	if (q->em_opcode == op_sdl)
+		return q->em_argtype == cst_ptyp;
+	return q->em_opcode == op_sde && !is_idata(q)
+	    && !(q->em_argtype == nof_ptyp && is_rom_dlb(q->em_dlb));
+}
+
+/* l loads the 4 bytes that s stores (sdl n; ldl n, sde x; lde x). */
+static int reload(struct e_instr* s, struct e_instr* l)
+{
+	if (!l || l->em_argtype != s->em_argtype)
+		return 0;
+	if (s->em_opcode == op_sdl)
+		return l->em_opcode == op_ldl && l->em_cst == s->em_cst;
+	if (l->em_opcode != op_lde || l->em_off != s->em_off)
+		return 0;
+	if (s->em_argtype == nof_ptyp)
+		return l->em_dlb == s->em_dlb;
+	return s->em_argtype == sof_ptyp && !strcmp(l->em_dnam, s->em_dnam);
 }
 
 static const char* const qldl[2] = { ".ldlr", ".ldlb" };
@@ -1730,11 +1770,18 @@ static int ra_quad(struct e_instr* p)
 			}
 			push_quad(q);
 			return 1;
+		case op_dup:
+			/* dup 4; sdl/sde: store the value and keep it (the
+			 * stores leave the registers alone) */
+			if (!four || nv < 2 || !ra_next || !quad_store(ra_next))
+				return 0;
+			p = ra_next;
+			op = p->em_opcode;
+			n = p->em_cst;
+			/* fall through */
 		case op_sdl:
 		case op_sde:
-			if (nv < 2 || (p->em_argtype != cst_ptyp && op == op_sdl))
-				return 0;
-			if (op == op_sde && (is_idata(p) || (p->em_argtype == nof_ptyp && is_rom_dlb(p->em_dlb))))
+			if (nv < 2 || !quad_store(p))
 				return 0;
 			if (quad_in(nv - 2) < 0)
 				flush_below(2);
@@ -1750,7 +1797,10 @@ static int ra_quad(struct e_instr* p)
 				dptr_arg(p);
 				emitf("\tlcall .st32%s\n", qsuf[q]);
 			}
-			pop_n(2);
+			if (p == ra_next || reload(p, ra_next))
+				ra_used_next = 1; /* the value stays: dup 4, or a load of it */
+			else
+				pop_n(2);
 			return 1;
 
 		case op_loi:
@@ -1815,6 +1865,27 @@ static int ra_quad(struct e_instr* p)
 			vs[nv - 1].hi = 2; /* 0 or 1 */
 			return 1;
 		case op_cmu: return four && ra_quad2(".cmu4", 1);
+		case op_sli: case op_slu: case op_sri: case op_sru:
+			/* the value into R4..R7 (from the EM stack if not here),
+			 * the count into R2:R3 */
+			if (!four || nv < 1)
+				return 0;
+			if (nv >= 3)
+			{
+				flush_below(3);
+				place_quad(0, Q47);
+				ra_place(2, P23);
+			}
+			else
+			{
+				flush_below(1);
+				ra_place(0, P23);
+				emitf("\tlcall .pop32\n");
+			}
+			nv = 0;
+			emitf("\tlcall .s%s4r\n", op == op_sri ? "ri" : op == op_sru ? "ru" : "li");
+			push_quad(Q47);
+			return 1;
 		case op_ngi:
 			if (!four || nv < 2)
 				return 0;
@@ -1890,7 +1961,7 @@ static int ra_quad(struct e_instr* p)
 }
 
 static struct e_instr* ra_next; /* the next instruction with code, or 0 */
-static int ra_used_next;        /* ra_mnem consumed it */
+static int ra_used_next;        /* ra_mnem (or ra_quad) consumed it */
 
 /* Translate p; 0 if this path does not (then the first path does). */
 static int ra_mnem(struct e_instr* p)
@@ -2168,9 +2239,9 @@ static int ra_mnem(struct e_instr* p)
 				return 0;
 			to = vs[nv - 1].v;
 			from = vs[nv - 2].v;
-			if (from == to && (from == 2 || from == 1))
+			if (from == to && (from == 2 || from == 1 || from == 4))
 			{
-				if (from == 2)
+				if (from != 1)
 				{
 					pop_n(2);
 					return 1;
