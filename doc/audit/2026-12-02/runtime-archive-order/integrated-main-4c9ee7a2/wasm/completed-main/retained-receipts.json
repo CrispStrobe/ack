@@ -1,0 +1,76 @@
+{
+  "file": "retained-receipts.tar.xz",
+  "bytes": 585852,
+  "sha256": "a959b678840d40a0b808db42e1175316c9eebf70f6ee9fa6bc213b236acba17b",
+  "members": {
+    "em-regeneration-summary.json": {
+      "bytes": 2010381,
+      "sha256": "d725a8bb6e728f3d30bf6acfb4a5cf3b78c6e1e2d8fe7931d21d7203c851de6c"
+    },
+    "full-archives.json": {
+      "bytes": 38489,
+      "sha256": "2a4cdc22b9c93c6df1b8698f31e835b71cccaadcb7e0e071b9bebc2c9100a8d2"
+    },
+    "full-build-receipt.json": {
+      "bytes": 1027905,
+      "sha256": "08766af065101b1ee359aa270341cd177e1fb1437a194e1a6cc46931eac89643"
+    },
+    "full-manifest.json": {
+      "bytes": 208290,
+      "sha256": "12699f2aef39beb34900d60b82ab6b24d5a3ccc2c0455967408959fe2dd3db97"
+    },
+    "mips-archives.json": {
+      "bytes": 1800,
+      "sha256": "e7a3cea62e577e2e08adc933dc8d2c022f37433779b3d06fef5d405ac965c0fc"
+    },
+    "mips-build-receipt.json": {
+      "bytes": 602540,
+      "sha256": "e571545adafc41c60ec4ff50d093813184315fa55cd9e00113b359d7ed194b46"
+    },
+    "mips-manifest.json": {
+      "bytes": 40332,
+      "sha256": "1778fea071a52af822e736b3f521198b2c33fbcbe0a4a9c654137366e6259b35"
+    },
+    "pinned-wasm-workflow.yml": {
+      "bytes": 32003,
+      "sha256": "40c190c3fa2337fa35bcbaaf7c41eb835ecf698c82d55bf5423f621c5d916c01"
+    },
+    "qualification-statuses.json": {
+      "bytes": 9770,
+      "sha256": "396d33e82320c66d09fba308e2ebef1db10f42ab8d39ca56d28a2d59b796c3c7"
+    },
+    "wasm-mips-only__.obj__wasm__targets-node__cases.json": {
+      "bytes": 28863,
+      "sha256": "71454f37d917242b167316771bf4ca33ad14e4b6a052ec438c87ed1509c9f8b1"
+    },
+    "wasm-mips-only__.obj__wasm__targets-node__qualification.json": {
+      "bytes": 307473,
+      "sha256": "a21ff7dde8004dc609e3adb0bd12bd8c5f3124c5baeec2c8334f82b928d46852"
+    },
+    "wasm__targets__chromium__cases.json": {
+      "bytes": 180859,
+      "sha256": "78f461d2b0ad8e1f75bb13442c8dcacff595b19a88247ff205bfe9a09fce2999"
+    },
+    "wasm__targets__chromium__qualification.json": {
+      "bytes": 9204700,
+      "sha256": "b0faf537525b217fda42c61bc4217884410418b7e723e463538d39e0cabdd3e7"
+    },
+    "wasm__targets__firefox__cases.json": {
+      "bytes": 180859,
+      "sha256": "78f461d2b0ad8e1f75bb13442c8dcacff595b19a88247ff205bfe9a09fce2999"
+    },
+    "wasm__targets__firefox__qualification.json": {
+      "bytes": 5367239,
+      "sha256": "08e9b263c1e45af1a6b4bdea421c1f5179ec6303e43f7cbbddaea9015798c907"
+    },
+    "wasm__targets__webkit__cases.json": {
+      "bytes": 180859,
+      "sha256": "78f461d2b0ad8e1f75bb13442c8dcacff595b19a88247ff205bfe9a09fce2999"
+    },
+    "wasm__targets__webkit__qualification.json": {
+      "bytes": 6426322,
+      "sha256": "0c9740281139a8eec308e097083c7f7840896452437ab2b04f7329dc0c17a249"
+    }
+  },
+  "scope": "Original JSON receipts and case inputs, pinned workflow source, and computed archive/status inventories. Gzip wrappers were decompressed without changing payload bytes. Full compiler and executable bytes require the exact Actions artifact."
+}

@@ -25,7 +25,7 @@ The mutation builder is `../check-supplement-controls.py`. It invokes only
 retained-byte audit helpers, with a separate scratch output for the large
 synthetic ZIPs and extracted packages. It does not invoke compilers, emulators,
 or browsers. The real input and both altered artifacts are distinct from the
-pending original-main artifact.
+separate original-main artifact.
 
 Replay from the repository root with the exact downloaded predecessor ZIP:
 
