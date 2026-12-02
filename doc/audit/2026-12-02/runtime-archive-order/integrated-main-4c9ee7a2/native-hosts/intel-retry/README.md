@@ -34,3 +34,35 @@ dependency and MIPS steps passed before `make` began. The whole job and retained
 optimizer/EM artifacts still require verification; no completed qualification
 is claimed by this checkpoint. The final audit must bind every artifact to this
 new workflow/run and preserve Intel-only scope.
+
+## Prepared artifact verifier
+
+[verify-retry.py](verify-retry.py) composes the existing source/host, MIPS and
+retained-regression audits without changing the first attempt's fixed records.
+A separate binding file must identify the actual retry workflow commit/tree,
+run, job and all five artifact IDs. It requires a complete successful job,
+exact step order, matching artifact provenance, size/digest checks, exact script
+bytes and all 17 complete command traces in order. Only completion of every
+component audit can make the aggregate qualification pass.
+
+[checker-controls.py](checker-controls.py) passes [15 controls](checker-controls.json),
+including deliberate provenance, membership, script and trace corruptions, and
+strict rejection of the actual cancelled first Intel job. These are verifier
+controls, not successful host qualification. Independent review also checks
+the published `cfef448b` tree and confirms the expected traces with real Bash
+and no-op commands.
+
+After downloading the five artifacts and fetching the final metadata, run:
+
+```sh
+python3 -B verify-retry.py --repo /path/to/ack \
+  --binding binding.json --run final-run.json --jobs final-jobs.json \
+  --head-runs final-head-runs.json --metadata final-artifacts.json \
+  --host-zip source-host-artifact.zip --mips-zip mips-artifact.zip \
+  --optimizer-zip optimizer-artifact.zip --em-zip em-metadata-artifact.zip \
+  --command-zip command-artifact.zip --output audit
+```
+
+Run the verifier from this directory, or use its full path. The filenames in
+this interface describe required inputs; the initial checkpoint does not yet
+contain final-run artifacts or a passing audit.

@@ -1,0 +1,104 @@
+{
+  "schema_version": 1,
+  "scope": "Verifier controls only; synthetic command artifacts plus actual cancelled-job rejection. No successful retry, compiler execution or host qualification is claimed.",
+  "helper": {
+    "bytes": 13552,
+    "sha256": "ffa52ac4ffeba0b54e66415fabb852c68536dfaf67478dc913dd04626a80e751"
+  },
+  "pinned_command_script": {
+    "bytes": 1089,
+    "sha256": "b0dcd2cc8c6220abde096b7459d347ea5e7af4f376c70b473178d26d7de6a00f"
+  },
+  "controls": [
+    {
+      "name": "synthetic binding accepted",
+      "expected": "acceptance",
+      "passed": true
+    },
+    {
+      "name": "synthetic artifact inventory accepted",
+      "expected": "acceptance",
+      "passed": true
+    },
+    {
+      "name": "wrong workflow head rejected",
+      "expected": "rejection",
+      "observed": "artifact provenance mismatch: source_host",
+      "passed": true
+    },
+    {
+      "name": "unbound artifact ID rejected",
+      "expected": "rejection",
+      "observed": "bound artifact ID mismatch: source_host",
+      "passed": true
+    },
+    {
+      "name": "unexpected run attempt rejected",
+      "expected": "rejection",
+      "observed": "this retry uses a new push, not a workflow rerun",
+      "passed": true
+    },
+    {
+      "name": "incomplete inventory rejected",
+      "expected": "rejection",
+      "observed": "complete five-artifact inventory",
+      "passed": true
+    },
+    {
+      "name": "pinned script and traces accepted with unrelated diagnostics",
+      "expected": "acceptance",
+      "passed": true
+    },
+    {
+      "name": "rehashed changed script rejected",
+      "expected": "rejection",
+      "observed": "command script differs from pinned main",
+      "passed": true
+    },
+    {
+      "name": "missing command trace rejected",
+      "expected": "rejection",
+      "observed": "all 17 command traces must occur exactly once and in order",
+      "passed": true
+    },
+    {
+      "name": "reordered command traces rejected",
+      "expected": "rejection",
+      "observed": "all 17 command traces must occur exactly once and in order",
+      "passed": true
+    },
+    {
+      "name": "duplicate command trace rejected",
+      "expected": "rejection",
+      "observed": "all 17 command traces must occur exactly once and in order",
+      "passed": true
+    },
+    {
+      "name": "command substrings do not substitute for trace lines",
+      "expected": "rejection",
+      "observed": "all 17 command traces must occur exactly once and in order",
+      "passed": true
+    },
+    {
+      "name": "duplicate ZIP member rejected",
+      "expected": "rejection",
+      "observed": "command artifact exact membership",
+      "passed": true
+    },
+    {
+      "name": "unrepaired artifact digest rejected",
+      "expected": "rejection",
+      "observed": "command artifact size/digest",
+      "passed": true
+    },
+    {
+      "name": "actual cancelled first job rejected by strict host verifier",
+      "expected": "rejection",
+      "observed": "whole-job qualification did not succeed",
+      "passed": true
+    }
+  ],
+  "control_count": 15,
+  "passed": true,
+  "qualification_passed": false
+}
