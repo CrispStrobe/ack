@@ -1,0 +1,447 @@
+{
+  "schema": "ack-occam-audit-adaptation-controls-v1",
+  "source": {
+    "gitTree": "974f4c88e31bff9f05a5d6d241a87e1c1e5b2986",
+    "harnessHashes": {
+      "scripts/occam_runtime_evidence.py": "5629ffb14877f44dfcc30890b4fc7cc29dc9e62b8c097b04f28e2046a803f5a3",
+      "scripts/test-occam-runtime.py": "7dcac598096cc242e5de829d605ee32913ab639e7577f16670a50404c6b6ea5b",
+      "tests/occam/retained-evidence.py": "f57d70d4c44080f374195dc226efcb68e3c0b7b96a5c63343dce71f074c0951a"
+    },
+    "pinnedFilesRehashed": 100,
+    "revision": "7ac588f5814e4cac69e4f50d4bfde15737fc70ab",
+    "sourceInventory": {
+      "build.py": {
+        "bytes": 2606,
+        "sha256": "ae1a7b6c4875426390289514fb46c1dbe58a814cb883df1233e1abd677231c9e"
+      },
+      "h/em_mon.h": {
+        "bytes": 695,
+        "sha256": "212a36b8dad993de76440b37f60f492618f37c2e5a4722b5c61d3221ad0a0ab2"
+      },
+      "h/ocm_chan.h": {
+        "bytes": 2470,
+        "sha256": "cf175f2278b1ed1c1b164d126512259f7d336a9602c390a3e125f4585400beef"
+      },
+      "h/ocm_parco.h": {
+        "bytes": 805,
+        "sha256": "a1c7a28e8362fe6d8a5a050278aa191d4f1e8258b22ede84016801c891ca5fc5"
+      },
+      "h/ocm_proc.h": {
+        "bytes": 1895,
+        "sha256": "e37c30e0d01e6b9a33b6ec5c982fa82430420208782f72923c49b55d03bc6b79"
+      },
+      "lang/occam/comp/build.py": {
+        "bytes": 598,
+        "sha256": "82f013b15b9c889ad16bcffa6dca16e97238ecd4da1bec4f4b746700aef152ca"
+      },
+      "lang/occam/comp/builtin.c": {
+        "bytes": 2111,
+        "sha256": "25a5f960fc66cad2daf12b2a29e629c0a6d81b6261f5e3f56e879df2751ded76"
+      },
+      "lang/occam/comp/code.c": {
+        "bytes": 11268,
+        "sha256": "ae394a08330594efd18b1e7a85486949cbee44a23d9f36bde63754980a3c9cbe"
+      },
+      "lang/occam/comp/code.h": {
+        "bytes": 1127,
+        "sha256": "5c1095ae4cb7fd16dcc0bcd9bbd59bc6dc320b5a83d98a41cd2df42bd52be2cc"
+      },
+      "lang/occam/comp/em.c": {
+        "bytes": 8880,
+        "sha256": "0b3e9ee93e2dbb0c42da035c98a2c4f6c3cde3b4e9ddc03c02fa06bb9c832703"
+      },
+      "lang/occam/comp/expr.c": {
+        "bytes": 11037,
+        "sha256": "bcedd5c75902cb58b0c7e8cd224a65e93c22de1045908530920b3f7e23636976"
+      },
+      "lang/occam/comp/expr.h": {
+        "bytes": 1877,
+        "sha256": "8497ccc69037d34562638d4f2378402346a1bd8576a855f05c3fef1cfdab4a81"
+      },
+      "lang/occam/comp/frontend.h": {
+        "bytes": 869,
+        "sha256": "3e5b8534971e19ae4c9d351d8540c2f14f218b8edefaaea75be094b3c00ee1d2"
+      },
+      "lang/occam/comp/keytab.c": {
+        "bytes": 2036,
+        "sha256": "183c226741dcc18cc5266f218c175aa29a6b41c7be98c3663db19fc7f843738c"
+      },
+      "lang/occam/comp/lex.l": {
+        "bytes": 6023,
+        "sha256": "e88f9303344e467a4e98de129bb5cc7479fdd98c045346fd0ca3d5adc30e93b5"
+      },
+      "lang/occam/comp/occam-em.h": {
+        "bytes": 2129,
+        "sha256": "4a81ea7d1df0a0d8feb70d745fe57ef98cb966b04c3554f6c4aff625fb4421fb"
+      },
+      "lang/occam/comp/occam.g": {
+        "bytes": 24216,
+        "sha256": "6d3daaa9d9f54e10a3f8f96436df999cc5b7eabeee852bb97d5e3cfa677c140b"
+      },
+      "lang/occam/comp/proto.main": {
+        "bytes": 1586,
+        "sha256": "8a0753fb54f59a4ff47344d05ca7627fc5580c5f4df7991e00604cad08f5b098"
+      },
+      "lang/occam/comp/proto.make": {
+        "bytes": 2830,
+        "sha256": "439b01b85513bcbd7bed9dd76ae0c4ebe20753c605682bfe5cc10deba9a36481"
+      },
+      "lang/occam/comp/report.c": {
+        "bytes": 835,
+        "sha256": "e9febcda55efa4ebb2575d840bdcb3d196c614437a8dc4931ce017fed659c5ac"
+      },
+      "lang/occam/comp/sizes.h": {
+        "bytes": 345,
+        "sha256": "f0db6cccd68c6f124d4d65bf8e88d1d7919db7ee791bbf336d07fc87b3d5d5db"
+      },
+      "lang/occam/comp/symtab.c": {
+        "bytes": 4673,
+        "sha256": "75e21ca98dc4d1b58566d68a8d089865ecbcaeb1363a9616336957c2f35cc326"
+      },
+      "lang/occam/comp/symtab.h": {
+        "bytes": 2663,
+        "sha256": "3128cd3fedaff980d03a3b34ae6d467128167a4392c7d77ae412f0a2c7af04f0"
+      },
+      "lang/occam/comp/todo": {
+        "bytes": 132,
+        "sha256": "06a9b722f3be1629f589bd7fd68c66b4de8d59e80ccb8bb134a80f2fd7844dd4"
+      },
+      "lang/occam/comp/token.h": {
+        "bytes": 441,
+        "sha256": "891aa1226bf6bd62199967bc78d9db460308402473ea245cc6d43d37a7754bbe"
+      },
+      "lang/occam/headers/build.py": {
+        "bytes": 226,
+        "sha256": "eac956d5c51002937975bf339ca35bbe3101fbf09bd96c71d8df52c12b28ad69"
+      },
+      "lang/occam/headers/dec.ocm": {
+        "bytes": 1085,
+        "sha256": "434cd25dcbeef6e0b35e7cdf0881739b74a5f044924c749a3277cf4c08f952f0"
+      },
+      "lang/occam/headers/printd.ocm": {
+        "bytes": 644,
+        "sha256": "b1749601d01d9aceab277a9e88ee658522b6c235f2d64c92596fad00eca96747"
+      },
+      "lang/occam/headers/prints.ocm": {
+        "bytes": 769,
+        "sha256": "7b616ea430dd977017fed5b8048be369981003760e4f88f216b7fc3bae83ce87"
+      },
+      "lang/occam/lib/LIST": {
+        "bytes": 94,
+        "sha256": "e5e1590d6d34b7e44723789bfaa0b5aab56f01bb626e943be0c204a4366810d8"
+      },
+      "lang/occam/lib/build.py": {
+        "bytes": 2566,
+        "sha256": "392aa84a75cc14d30b6c6c37ffc8005af9ab8cb2211c18c1453ca1ea51a4e6ec"
+      },
+      "lang/occam/lib/builtin.c": {
+        "bytes": 1484,
+        "sha256": "7b1b6a19bda199455170ed325bc6fe7b3a589ac9b1272e800808b9fe8367f3c7"
+      },
+      "lang/occam/lib/chan_strct.c": {
+        "bytes": 552,
+        "sha256": "318fb1b2f75b46b8383be6dfc763f9b0323bb54975435fb2a305f2237ccd75da"
+      },
+      "lang/occam/lib/channel.c": {
+        "bytes": 2438,
+        "sha256": "02503c6f6cb1d8b538140540060c2eabf44082fbca3843a547ad7b4c0ab1f676"
+      },
+      "lang/occam/lib/co.c": {
+        "bytes": 2322,
+        "sha256": "2c188e30a1a4d5e9185c409ec54f98395006a6a605317155cce833176dbf8821"
+      },
+      "lang/occam/lib/darwin.c": {
+        "bytes": 2415,
+        "sha256": "9008887214ec32467bf9f5572702db783c1a0737f45f321a39a352076d053ed5"
+      },
+      "lang/occam/lib/em.c": {
+        "bytes": 1477,
+        "sha256": "dc232c831503b68757c7b6ebcca1197bdf86e4e4bf57a04fdd318fdae5f0b451"
+      },
+      "lang/occam/lib/linux.c": {
+        "bytes": 3266,
+        "sha256": "ba127f636888bb28997217ceedb784ccdeab3e1d07282171d341aa3f26226daf"
+      },
+      "lang/occam/lib/misc.e": {
+        "bytes": 575,
+        "sha256": "c8319fa9a7b26128bfb11ad2e2d3cbee0e492e2f7a75dbce66365557263440e3"
+      },
+      "lang/occam/lib/now.c": {
+        "bytes": 1062,
+        "sha256": "bff2846c3bcf9a25d126f8c95aacbe8ba7d5da780a315803066f002e44de95c8"
+      },
+      "lang/occam/lib/ocrt.c": {
+        "bytes": 1129,
+        "sha256": "e7de3a72de7ccc9a7a04b7fd439c0384741e518765fd64ad97f13997bd4515ad"
+      },
+      "lang/occam/lib/par.c": {
+        "bytes": 2100,
+        "sha256": "2804f06ca80c6a251928b25bc5f1266991e35c0e92167026a5afdbc6228dfe34"
+      },
+      "lang/occam/lib/par_misc.e": {
+        "bytes": 2723,
+        "sha256": "bc2cfb6f219b3c2336d4b16667fe6b4af4cb6ffac24ba45eb09bacea8e26e4c7"
+      },
+      "lang/occam/lib/parco.c": {
+        "bytes": 2686,
+        "sha256": "e238fe0e39f50e6a3fe412444c998fe4dc87d8586ce9838f344fb5bdffc55462"
+      },
+      "lang/occam/lib/unixio.h": {
+        "bytes": 541,
+        "sha256": "38375ad9019d96d577ba2a8bf1958b3cba00299462b153b13826a8e0878292b2"
+      },
+      "lang/occam/test/copy.ocm": {
+        "bytes": 308,
+        "sha256": "3868d45f04610c1038b9ac0d940da19e4b1858b2459edd3cb5d24c3e57b25a65"
+      },
+      "lang/occam/test/matmul.ocm": {
+        "bytes": 1874,
+        "sha256": "383d8201697cd56cf734ee6647e10e2682c4d4e46d94edaa3f0906a92941486f"
+      },
+      "lang/occam/test/use_prnt.ocm": {
+        "bytes": 285,
+        "sha256": "30001947acdd320575f7553572bae7c1398f558239849580f48f0f7af72137b0"
+      },
+      "lang/occam/test/xxtoy.ocm": {
+        "bytes": 449,
+        "sha256": "8cffd8e1e49eb2cfa7e0f947bf755414d5be6fdb431d5cc5aef75de1901ab11b"
+      },
+      "lib/descr/fe": {
+        "bytes": 5087,
+        "sha256": "057bd5adacd1ef1685e1f7187be5dedc4857e45377b6f6d08fad0a8cf19c17e8"
+      },
+      "mach/m68020/libem/rck.s": {
+        "bytes": 460,
+        "sha256": "df27e22573b105c10a781cb68d115deb6c089b45544d1485f340f9fb6c452c88"
+      },
+      "mach/m68020/ncg/table": {
+        "bytes": 209198,
+        "sha256": "9db2a51ff00d9ea0234cc9722e95e1a26f51a868e711de67f91266d94a9eac42"
+      },
+      "mach/mips/mcg/platform.c": {
+        "bytes": 18347,
+        "sha256": "bea8f1fd6f9df178482f880dfc44da10343b585d000d50cd056ad4f0c31d9e62"
+      },
+      "mach/mips/mcg/table": {
+        "bytes": 30395,
+        "sha256": "f38e7b3ea1eecff3dc03a01750b50d2d208306739a942416ebbb689225cb2db1"
+      },
+      "mach/proto/mcg/parse_em.c": {
+        "bytes": 15887,
+        "sha256": "fb40497501c4dcc2824f8a11b2fb1a64ba2667ad985f9cab256c99a753dc00ac"
+      },
+      "mach/proto/mcg/pass_prologueepilogue.c": {
+        "bytes": 1738,
+        "sha256": "f9675bcdb46cd19f07f1768debc1bc21e5b3a1014a6011feeab1458a29d72d2f"
+      },
+      "mach/proto/mcg/procedure.h": {
+        "bytes": 876,
+        "sha256": "2242142d8ce89a8963aac1fb20bf84e8c7a50d6a4279e6913bb756a4b3e026cf"
+      },
+      "modules/src/em_hostio/build.py": {
+        "bytes": 150,
+        "sha256": "93183e6b5147b8291bb53fa07a43629c8d29f077268ca9cbccbd17ea14aeca1c"
+      },
+      "modules/src/em_hostio/em_hostio.h": {
+        "bytes": 299,
+        "sha256": "449498b5b2967055583ba80d410c7e583bf4809b4f971b249e5c281b7731db4e"
+      },
+      "modules/src/em_hostio/hostio.c": {
+        "bytes": 4579,
+        "sha256": "cec310a593750518c7fb6ed93fe9e715992196069e23c2d92d72fff49ce2e8b5"
+      },
+      "plat/build.py": {
+        "bytes": 1117,
+        "sha256": "c8aad2c5bb016817867d93042a73f7c152b0bbae88f3924363b09a56dbd2993c"
+      },
+      "plat/em/libsys/_fcntl.e": {
+        "bytes": 178,
+        "sha256": "72c80f5f77587eb9de0b33bca939d45d38623bd677419e78ea12cda652011483"
+      },
+      "plat/em/libsys/_open.e": {
+        "bytes": 339,
+        "sha256": "9029d4aae4e19dc00c6b8104b62d3db9d93d65e1b541fffed58300883c16a145"
+      },
+      "plat/em/libsys/fcntl.c": {
+        "bytes": 472,
+        "sha256": "c9d3b581674ac74b3f4a5e0e2c5dd449534f7ffab66bf4895f7da6bc70fd4f66"
+      },
+      "plat/em/libsys/open.c": {
+        "bytes": 758,
+        "sha256": "187407ce3f794aa59dd580273046e7eaa9e320b0f7a7402014e681c9184bf18c"
+      },
+      "plat/linux68k/build.py": {
+        "bytes": 1148,
+        "sha256": "ce548173ab427bffb81c9d53683e9615191a399f0b2d52a0805d85057837cd92"
+      },
+      "scripts/occam_runtime_evidence.py": {
+        "bytes": 12625,
+        "sha256": "5629ffb14877f44dfcc30890b4fc7cc29dc9e62b8c097b04f28e2046a803f5a3"
+      },
+      "scripts/test-occam-runtime.py": {
+        "bytes": 19188,
+        "sha256": "7dcac598096cc242e5de829d605ee32913ab639e7577f16670a50404c6b6ea5b"
+      },
+      "tests/occam/alt-input.ocm": {
+        "bytes": 252,
+        "sha256": "de44b68f18cde32b18b3feddd003c9a486eaccf93a954a9f6f1dbc79f85f8b3e"
+      },
+      "tests/occam/arrays.ocm": {
+        "bytes": 549,
+        "sha256": "c29fbfea2c8b18744c93921b53f1618cd2d3eec0b92b0ce2c12c182b39cf477b"
+      },
+      "tests/occam/bounds.ocm": {
+        "bytes": 64,
+        "sha256": "c1ff1558235ea640b1047b17b46e979ab48521726b66102a000d95321b52cefb"
+      },
+      "tests/occam/byte-width.ocm": {
+        "bytes": 605,
+        "sha256": "30d173b5d459e5eccd9a89c1ebc96674190b66a105bb46c188435ea2b615f5d3"
+      },
+      "tests/occam/channels.ocm": {
+        "bytes": 995,
+        "sha256": "7ee8746c0650380d1e05b06776224e95ef0d614968b7f569778f902c9918117a"
+      },
+      "tests/occam/clock.ocm": {
+        "bytes": 351,
+        "sha256": "5beb166b90bc2ce8ffe449d3b2af21a9f3f91030832ea58effdb210028b9fdb8"
+      },
+      "tests/occam/deadlock.ocm": {
+        "bytes": 45,
+        "sha256": "24b16744e412c2187d63366fba4cbdd9ee96baacc94f23889051e378a8bf1761"
+      },
+      "tests/occam/dos-key386.s": {
+        "bytes": 162,
+        "sha256": "8a0915cfe76df172669051c4ac1c0d2947e841f6cbeaba63c4584abb0d1b940a"
+      },
+      "tests/occam/dos-key86.s": {
+        "bytes": 168,
+        "sha256": "0b24662a67ac53c9a5604b5b20c98d20aa588db9199a5582e963378e732e922d"
+      },
+      "tests/occam/dos-protocol.c": {
+        "bytes": 5098,
+        "sha256": "99d3baa22a8ac88bec9d279d869e65f0d322b8fe12974d39e77abf257bab782e"
+      },
+      "tests/occam/dos-runner.s": {
+        "bytes": 1812,
+        "sha256": "626379ad73219473d29d3af83e7f189d1c0773a45245983816f506a1e9db3a43"
+      },
+      "tests/occam/dos-test-dependencies.json": {
+        "bytes": 6718,
+        "sha256": "8a5c0a31ea5d27b7d195714757c5e0479f2541390b0de22c7f7e032acaa9e151"
+      },
+      "tests/occam/files.ocm": {
+        "bytes": 643,
+        "sha256": "16da0d3d696fcc95e72b205ddd5adbb2b9c4ba2a790e8b6d33e5703339d6fb61"
+      },
+      "tests/occam/hello.ocm": {
+        "bytes": 29,
+        "sha256": "df971afbad5dbe74116512ca201406a038dca3a1d2d27ee41b71eddac0a07be7"
+      },
+      "tests/occam/integers.ocm": {
+        "bytes": 1182,
+        "sha256": "90ba8ad58ae6e4a5e2191e1afcb4fd41aa727dc2ed4521083ca956b6eb63a394"
+      },
+      "tests/occam/range-abi.e": {
+        "bytes": 1198,
+        "sha256": "c8b2e10e722f478080fb27d58100cc32e4e6696d5d06bca8ad1c9f9c137e78a4"
+      },
+      "tests/occam/retained-evidence.py": {
+        "bytes": 9812,
+        "sha256": "f57d70d4c44080f374195dc226efcb68e3c0b7b96a5c63343dce71f074c0951a"
+      },
+      "tests/occam/terminal.ocm": {
+        "bytes": 84,
+        "sha256": "706bff98947d091692faf4520b6a2b26c18335d66a4e70aa72bb1e71fc1a01af"
+      },
+      "tests/ppc/narrow-store.e": {
+        "bytes": 1994,
+        "sha256": "5e06591485e8220341414e7da14e221f06caeab23f81dc739d994699f209c96b"
+      },
+      "util/emvm/bin2c.py": {
+        "bytes": 468,
+        "sha256": "153f43ad54bbeca2304f9665aef9028674bb4e50d5b6cbbe7024f615ff306daf"
+      },
+      "util/emvm/build.py": {
+        "bytes": 804,
+        "sha256": "f596f6ec1780a2ec6d9ecfec62fbf85564963038aa32593897126d0ba5e82ad3"
+      },
+      "util/emvm/emvm.c": {
+        "bytes": 20297,
+        "sha256": "b998fee9b7efe0be0b95693c010dca18cfc12f9fd554b7c3a8b8a861ee95cd35"
+      },
+      "util/emvm/emvm.h": {
+        "bytes": 1496,
+        "sha256": "55149323c81a1f3d784408d9c515db5b7514c084483f8050cddb2480f2cd0fa8"
+      },
+      "util/emvm/emvm_hostio.h": {
+        "bytes": 532,
+        "sha256": "db482fee087ce4d1c24e2b44cfa8f9d1990206fdd3c1d0fb33187a6fcd24772c"
+      },
+      "util/emvm/gen_optab.py": {
+        "bytes": 3594,
+        "sha256": "412883a9aa6f6a8c6bbc837c5f603f5fb7379dedad4ea6955aafa9b42d6a05ea"
+      },
+      "util/emvm/host.c": {
+        "bytes": 1901,
+        "sha256": "74522e5d22a23873bc18efe570b80e8e218ca24383e56af0d0f025a72607c082"
+      },
+      "util/emvm/hostio.c": {
+        "bytes": 9772,
+        "sha256": "00f0f6ee3b8d75d27cb4deb233ae5937603f340fb060aa524001381df085f285"
+      },
+      "util/emvm/hosttty.c": {
+        "bytes": 3938,
+        "sha256": "8f33601c143d9f16d3dc52ded1da17f996c3ee2688f43b621932a7eeefd842ce"
+      },
+      "util/emvm/stc12.c": {
+        "bytes": 1481,
+        "sha256": "30c09bc27d1b455b615e398e0b7a7a39cfcb5326f94f6698c0a2e19dd80a76cf"
+      },
+      "util/int/m_hostio.c": {
+        "bytes": 4015,
+        "sha256": "c86617db7f905ad405745c1467d01a87887b600d6cc969ca7b0d85fa7fd25f91"
+      },
+      "util/int/m_ioctl.c": {
+        "bytes": 7163,
+        "sha256": "036add0ac42774b2aa45d9e515561b00498ea7bc5391bbf7756a42f378c85c3d"
+      },
+      "util/int/moncalls.c": {
+        "bytes": 26592,
+        "sha256": "3649c15d0b06b59e618c47beb592ac4ad0d500dc0d2e5ea754ca9c5b46c3fbef"
+      }
+    }
+  },
+  "currentSourceQualification": false,
+  "reportStatus": "passed",
+  "totals": {
+    "compile_observations": 362,
+    "corruption_groups": 104,
+    "executions": 250,
+    "files": 16,
+    "retainedFiles": 868,
+    "rows": 362
+  },
+  "sourceMismatchControl": {
+    "status": "passed",
+    "control": "An actual 7ac588f5 archive cannot qualify c97d283d.",
+    "command": [
+      "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/bin/python3",
+      "doc/audit/2026-12-02/integrated-c97d283d/occam-audit/audit.py",
+      "--repository",
+      "/workspace/scratch/c466a719206b/ack",
+      "--revision",
+      "c97d283d8df9c5500991f0750dde1b30de3207ed",
+      "--bundles",
+      "/workspace/scratch/bff85991b1fd/ack-occam-evidence/doc/audit/2026-12-02/occam-retained-evidence/ci-7ac588f5",
+      "--output",
+      "doc/audit/2026-12-02/integrated-c97d283d/occam-audit/validation-source-mismatch"
+    ],
+    "exitCode": 1,
+    "stdout": "{\n  \"status\": \"failed\",\n  \"error\": \"bundle source/target mismatch\",\n  \"totals\": null,\n  \"report\": \"/workspace/scratch/c466a719206b/ack-evidence/doc/audit/2026-12-02/integrated-c97d283d/occam-audit/validation-source-mismatch/report.json\"\n}\n",
+    "stderr": "",
+    "expectedFailure": "bundle source/target mismatch"
+  },
+  "historicalEvidence": "https://github.com/CrispStrobe/ack/tree/5d29c4a0bba34fb283a28fbf789bb54e333024a0/doc/audit/2026-12-02/occam-retained-evidence/ci-7ac588f5",
+  "limitation": "Replays existing historical evidence to validate the adapted auditor; no new compiler/target executions."
+}

@@ -1,0 +1,65 @@
+{
+  "status": "passed",
+  "sourceRevision": "c97d283d8df9c5500991f0750dde1b30de3207ed",
+  "sourceTree": "f377559e9c9a8f1acad1cd4c984fc6a2bb50f68f",
+  "artifacts": {
+    "ack-linux-c97d283d.zip": {
+      "bytes": 16061292,
+      "sha256": "0d55f88c392996336e8f887e87286776fb8e38c492e6e5208b475d8891c7d3b9"
+    },
+    "ack-linux-relocation-c97d283d.zip": {
+      "bytes": 18408,
+      "sha256": "bf93ee84254986abbabd642d914080e91fdc7f163a5b10eba19a4867bdd50bb4"
+    }
+  },
+  "nativeWorkflow": 46841265434,
+  "nativeArtifact": 15584448112,
+  "relocationArtifact": 15583744174,
+  "archive": {
+    "filename": "ack-c97d283d8df9c5500991f0750dde1b30de3207ed-linux-x86_64.tar.gz",
+    "bytes": 16100704,
+    "sha256": "2273819fc90f6534d4969d1919088b320582940b408a8bfb87450643ac31befe"
+  },
+  "manifestSha256": "174670beb36d6cad1d587f8aa476be20925b398fd4dc543922972c7d834f0942",
+  "outerPackageEntries": 3,
+  "tarEntries": 905,
+  "regularFiles": 769,
+  "directories": 136,
+  "linksOrSpecialFiles": 0,
+  "installationSha256": "025361d33e6b007eea5a70b7d23066f4cbc3df5a4439ee298c17ad66831fc70e",
+  "sourceIdenticalFiles": 252,
+  "sourceDescriptorMatches": [
+    "cpm",
+    "em22",
+    "em24",
+    "em44",
+    "emvm",
+    "fe",
+    "linux386",
+    "linux68k",
+    "linuxmips",
+    "linuxppc",
+    "mcs51",
+    "minix68k",
+    "msdos386",
+    "msdos86",
+    "osx386",
+    "osxppc",
+    "pc86",
+    "pdpv7",
+    "rpi",
+    "stc12",
+    "stc15",
+    "stc15w",
+    "stc89",
+    "z80bench"
+  ],
+  "relocationRecordedLinks": 32,
+  "relocationRecordedCheckedExecutions": 16,
+  "limits": [
+    "Compiled package bytes are bound to the exact downloaded artifact and recorded source, not an independent compiler rebuild.",
+    "Relocation program binaries and original QEMU executable bytes are absent from its artifact; their recorded hashes cannot be independently rehashed.",
+    "Staging-hidden/restored status is a recorded observation, not repeated locally.",
+    "Recorded relocation executions were checked, not rerun by this audit."
+  ]
+}

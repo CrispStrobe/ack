@@ -1,0 +1,266 @@
+{
+  "status": "passed",
+  "bundle": "relocation-receipts.tar.gz",
+  "bytes": 4065,
+  "sha256": "2613cb89214d7853ccec0e6e11206dd275b1443fd58b007f877571d5c34057b0",
+  "files": [
+    {
+      "path": "cpm-bas-O6-compile.json",
+      "bytes": 303,
+      "sha256": "4cf7c007aecac21107213aa94fdb47b268d338c05c81f268ac08609ff1510221"
+    },
+    {
+      "path": "cpm-bas-default-compile.json",
+      "bytes": 297,
+      "sha256": "c24f951b31bfb3e70298372bb470383d03c29862e5033476127fd56a21530ab4"
+    },
+    {
+      "path": "cpm-c-O6-compile.json",
+      "bytes": 312,
+      "sha256": "d3f8c4b3737569e1543e874b027293b5d4a10142375e9bd33c2bf900fa1ae3a9"
+    },
+    {
+      "path": "cpm-c-default-compile.json",
+      "bytes": 306,
+      "sha256": "39306f60b205e68ff6d05526b69f88fee343ff5958207a206fbdfd1fbea28e60"
+    },
+    {
+      "path": "cpm-mod-O6-compile.json",
+      "bytes": 303,
+      "sha256": "a665b71829216ff18ffceb1fcd2066d61220ccf0146528d56b3bde1e5631a42d"
+    },
+    {
+      "path": "cpm-mod-default-compile.json",
+      "bytes": 297,
+      "sha256": "575601230573f12f20d22c3d64d4ef360604a1a024aa7f2d0a8e37bfca1bc71a"
+    },
+    {
+      "path": "cpm-p-O6-compile.json",
+      "bytes": 299,
+      "sha256": "2c25d563bb2b91b23f72ff69559b45e2447fa2066927aaa5a1b763a62367cc55"
+    },
+    {
+      "path": "cpm-p-default-compile.json",
+      "bytes": 293,
+      "sha256": "63faca88342ff6ca1f6b4557c70fba86eadeae21ad7f5458fe0dcede55d8da2c"
+    },
+    {
+      "path": "linux386-bas-O6-compile.json",
+      "bytes": 313,
+      "sha256": "21dd86b0c4f0368ce0d5d80491acec8119b105598894171d18516b307460c4cc"
+    },
+    {
+      "path": "linux386-bas-O6-execute.json",
+      "bytes": 215,
+      "sha256": "6e5a4f38b66a560bc859d5d1f6ca802a40794af1c7a3073a17de9caa8f8af7fe"
+    },
+    {
+      "path": "linux386-bas-default-compile.json",
+      "bytes": 307,
+      "sha256": "2e1649226601a8f80d473efb6a5694131c14016a699fd97c96586c4e781041a3"
+    },
+    {
+      "path": "linux386-bas-default-execute.json",
+      "bytes": 220,
+      "sha256": "1a8bc36764589bc69bacb6e2f8b60a848651ac5aa31d088481c40223f0852f48"
+    },
+    {
+      "path": "linux386-c-O6-compile.json",
+      "bytes": 322,
+      "sha256": "fb2d7c8604554572591208134d2607cd9049edb10c6eeaf3e843ece90e252c56"
+    },
+    {
+      "path": "linux386-c-O6-execute.json",
+      "bytes": 213,
+      "sha256": "9e3ba46b7727a78683e197f8e37d62a18e673b663ee67a6e968870e85d902b3a"
+    },
+    {
+      "path": "linux386-c-default-compile.json",
+      "bytes": 316,
+      "sha256": "451a96f7a5c33b6dfa536fe48c5ced9ee9ba8036fa609edd6c553de6d394b373"
+    },
+    {
+      "path": "linux386-c-default-execute.json",
+      "bytes": 218,
+      "sha256": "8c9ee5ac3c5b9dc7b9d9fc5fdd281d8538bdd00c590397120d72bd61803311e2"
+    },
+    {
+      "path": "linux386-mod-O6-compile.json",
+      "bytes": 313,
+      "sha256": "0ba4cf5ff8689507682264a8e9b6d84fe6fa4ca5aca3e7a0881a5c2aa411a887"
+    },
+    {
+      "path": "linux386-mod-O6-execute.json",
+      "bytes": 215,
+      "sha256": "e47e63d96da6d91fc78f77240b6dfc319a3cdadcfee1a84fec8ffc1403a771ec"
+    },
+    {
+      "path": "linux386-mod-default-compile.json",
+      "bytes": 307,
+      "sha256": "c3e3567ee51f27115165fb9020c515302373bb74e34c86c8a81b431df54c1f16"
+    },
+    {
+      "path": "linux386-mod-default-execute.json",
+      "bytes": 220,
+      "sha256": "3888a64d7dc8fb088de190dbcbd8c3e4c50b5d4ce279d4b2c433c0e9af74c92c"
+    },
+    {
+      "path": "linux386-p-O6-compile.json",
+      "bytes": 309,
+      "sha256": "767359129d32af606c2fb55a401dafb804310cc50fa7aef9d6ab3d929b3bb83c"
+    },
+    {
+      "path": "linux386-p-O6-execute.json",
+      "bytes": 213,
+      "sha256": "2945719ed71b1e1173e892c2e6acfe824bb34992f97ea2af86982645260cf7c4"
+    },
+    {
+      "path": "linux386-p-default-compile.json",
+      "bytes": 303,
+      "sha256": "4d3ff86b176358b1d19ef54d2a64ece70cd06d0f3b1102583c2a05bdf4718c1a"
+    },
+    {
+      "path": "linux386-p-default-execute.json",
+      "bytes": 218,
+      "sha256": "6f8b9f71ad081bee8f704384976fb7a45d7488636fc9cad6916e5168449e5cf5"
+    },
+    {
+      "path": "linux386-version.json",
+      "bytes": 291,
+      "sha256": "fedeb6fd7a4b598cd03d1d0d013bd7ccd23c6c794201a853a5d0666adee77da8"
+    },
+    {
+      "path": "linux68k-bas-O6-compile.json",
+      "bytes": 313,
+      "sha256": "bb7cc87c8d313eb25b0dc99007ab6468be50ce77e98e1fd410755433e7d31c46"
+    },
+    {
+      "path": "linux68k-bas-O6-execute.json",
+      "bytes": 215,
+      "sha256": "a29eae8adaa620b39474290f761c393d416ea4378441278eea8300d645b7b979"
+    },
+    {
+      "path": "linux68k-bas-default-compile.json",
+      "bytes": 307,
+      "sha256": "7a02e2b71189d3de1a97771c7f61733bc0c89119a3198983a60d84a37d770c7d"
+    },
+    {
+      "path": "linux68k-bas-default-execute.json",
+      "bytes": 220,
+      "sha256": "b06f6971a23de823942c94afd80fcd99e9622add72f7d1c673401ca1cc168684"
+    },
+    {
+      "path": "linux68k-c-O6-compile.json",
+      "bytes": 322,
+      "sha256": "f24ad76147275e70689612ef80de9b48f9a1617b859e3aa8709ad2157a71aed1"
+    },
+    {
+      "path": "linux68k-c-O6-execute.json",
+      "bytes": 213,
+      "sha256": "e9063be803d2ab2e83f417f62a98e49e91e9137f398b9c4ecdacf56d4884def7"
+    },
+    {
+      "path": "linux68k-c-default-compile.json",
+      "bytes": 316,
+      "sha256": "4eecfb449c3f2a2d0c438b2b780f2fd5dce2a57ab775117f68780b23277c7925"
+    },
+    {
+      "path": "linux68k-c-default-execute.json",
+      "bytes": 218,
+      "sha256": "e55ec118e41fd32dbef58eab08c156839377c1ecddb15be3d5a5bcb323e4289c"
+    },
+    {
+      "path": "linux68k-mod-O6-compile.json",
+      "bytes": 313,
+      "sha256": "3c8cc76d60980886e0603be039d46fcfd99514c6cad409c440bf8ba1747230e5"
+    },
+    {
+      "path": "linux68k-mod-O6-execute.json",
+      "bytes": 215,
+      "sha256": "67ae2c9b19093ae05336b4ed8e8df0e1b2486158995ad8c721745fd6600e24f2"
+    },
+    {
+      "path": "linux68k-mod-default-compile.json",
+      "bytes": 307,
+      "sha256": "1c8fc998ca2f1df1f24054103728c3e96e08f24c560034ed7cae003fc81c7b5b"
+    },
+    {
+      "path": "linux68k-mod-default-execute.json",
+      "bytes": 220,
+      "sha256": "d95955039ff14ead7f184d8c95101304bbeb5441660f73a84298f6e426bbf985"
+    },
+    {
+      "path": "linux68k-p-O6-compile.json",
+      "bytes": 309,
+      "sha256": "549eec7e4d1a40da3305827aa1d8c6f9d19e17e06892d0c622cb0cbc368890ef"
+    },
+    {
+      "path": "linux68k-p-O6-execute.json",
+      "bytes": 213,
+      "sha256": "589d38ac2641a7da0b4f8716fc8c1e7f0598e80efebc0ddc18529233c0cd36b1"
+    },
+    {
+      "path": "linux68k-p-default-compile.json",
+      "bytes": 303,
+      "sha256": "21c20c2c523047a017883799e3da0d9ac322cbb1ec949e63cfc95148c7b99a01"
+    },
+    {
+      "path": "linux68k-p-default-execute.json",
+      "bytes": 218,
+      "sha256": "ae10d97e896c865ea12e9e3055d02fa0ef3dab3e2ec233a8d8e30cc99e8802e1"
+    },
+    {
+      "path": "linux68k-version.json",
+      "bytes": 291,
+      "sha256": "7d6263834f9632e4603ebb0bc83d27e743040bcf79dce6481f8387643bed7709"
+    },
+    {
+      "path": "msdos86-bas-O6-compile.json",
+      "bytes": 311,
+      "sha256": "599a65bb889200522a28bf073c6b8dfd18b3c5a09284f7a00f4783cae7eb99d6"
+    },
+    {
+      "path": "msdos86-bas-default-compile.json",
+      "bytes": 305,
+      "sha256": "bb8434b36059648fad6c27f727a62d17ed6a326437c2313152a727bf5d8beffc"
+    },
+    {
+      "path": "msdos86-c-O6-compile.json",
+      "bytes": 320,
+      "sha256": "6bbe8efa707343db2c0d8a764a3a4f34c86e46e48590f0f511d05e7741994bab"
+    },
+    {
+      "path": "msdos86-c-default-compile.json",
+      "bytes": 314,
+      "sha256": "2507f6585c3b21f3142a13fd7cc7311d68eb8d06a11c59ddca11221ad1a0292d"
+    },
+    {
+      "path": "msdos86-mod-O6-compile.json",
+      "bytes": 311,
+      "sha256": "f897d2b9e2173498f8029b738d912c5d6d1dacaa69daa29b72768947847247f1"
+    },
+    {
+      "path": "msdos86-mod-default-compile.json",
+      "bytes": 305,
+      "sha256": "79d49ba1eb478f5816014f63dd14a4a05642795bbfaf6be4af27954d778e53ef"
+    },
+    {
+      "path": "msdos86-p-O6-compile.json",
+      "bytes": 307,
+      "sha256": "737255aa4babcb8be06ec5187e70c0628e1dda5438cbb78f49942c2c6034179a"
+    },
+    {
+      "path": "msdos86-p-default-compile.json",
+      "bytes": 301,
+      "sha256": "8ba10a5e471848af9399abb6674a6f074cf99d7ac2e1ce37e5ab60a183861cc2"
+    },
+    {
+      "path": "summary.json",
+      "bytes": 15563,
+      "sha256": "f681f1d1cd3a856268c6253d44e5d61ecd2f2e3a77ba4aa985f6e245a07f19a8"
+    }
+  ],
+  "fileCount": 51,
+  "expandedBytes": 29473,
+  "inventorySha256": "335c80a467daca80994a15c1ce210c7a973fae613be2a14ce145edabe16fb5a5"
+}

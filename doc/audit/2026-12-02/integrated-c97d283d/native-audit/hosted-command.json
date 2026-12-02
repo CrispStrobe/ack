@@ -1,0 +1,23 @@
+{
+  "command": [
+    "python3",
+    "scripts/test-i51-output.py",
+    "--staging",
+    "/workspace/scratch/c466a719206b/native-current/extracted/ack",
+    "--package",
+    "/workspace/scratch/c466a719206b/native-current/consumer-wasm-package",
+    "--output",
+    "/workspace/scratch/c466a719206b/native-current/hosted-output"
+  ],
+  "cwd": "/workspace/scratch/c466a719206b/ack-oracle",
+  "oracleRevision": "5d8cb3340bcd1f14f646e859a7f7abaf8ba773a3",
+  "compilerRevision": "c97d283d8df9c5500991f0750dde1b30de3207ed",
+  "nodeVersion": "v24.22.3",
+  "timeoutSeconds": 180,
+  "scope": "Local native-versus-Node-hosted i51 backend assembly/diagnostic gate; no browser or target-application execution",
+  "startedEpoch": 1796201350.4110901,
+  "returncode": 0,
+  "elapsedSeconds": 8.976064920425415,
+  "stdoutSha256": "6ac41b7114c141b7c78f14d2349267881d00e6e5f76194a4674d7bcde112c8d0",
+  "stderrSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+}

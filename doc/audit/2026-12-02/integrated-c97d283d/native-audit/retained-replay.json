@@ -1,0 +1,15 @@
+{
+  "status": "passed",
+  "sourceRevision": "c97d283d8df9c5500991f0750dde1b30de3207ed",
+  "oracleRevision": "5d8cb3340bcd1f14f646e859a7f7abaf8ba773a3",
+  "nativeOutputFilesRehashed": 62,
+  "hostedOutputFilesRehashed": 608,
+  "relocationReceiptFilesRehashed": 51,
+  "nativePlacementCasesReplayed": 12,
+  "actualOutputCorruptionsReplayed": 6,
+  "hostedAssemblyAndDiagnosticComparisonsReplayed": 87,
+  "hostedCodeWindowCasesReplayed": 12,
+  "largeBufferCasesReplayed": 6,
+  "malformedEmCasesReplayed": 3,
+  "scope": "Retained-byte replay only; does not execute compiler, Node or target applications"
+}

@@ -1,0 +1,16 @@
+{
+  "schemaVersion": 1,
+  "repository": "https://github.com/CrispStrobe/ack",
+  "revision": "c97d283d8df9c5500991f0750dde1b30de3207ed",
+  "sourceTree": "f377559e9c9a8f1acad1cd4c984fc6a2bb50f68f",
+  "sourceCommitTime": "2026-12-02T09:26:14+01:00",
+  "host": "linux-x86_64",
+  "version": "c97d283d8df9c5500991f0750dde1b30de3207ed",
+  "sourceUrl": "https://github.com/CrispStrobe/ack/tree/c97d283d8df9c5500991f0750dde1b30de3207ed",
+  "qualification": "See the workflows for this exact revision; installed targets are not all execution-qualified.",
+  "artifact": {
+    "filename": "ack-c97d283d8df9c5500991f0750dde1b30de3207ed-linux-x86_64.tar.gz",
+    "bytes": 16100704,
+    "sha256": "2273819fc90f6534d4969d1919088b320582940b408a8bfb87450643ac31befe"
+  }
+}

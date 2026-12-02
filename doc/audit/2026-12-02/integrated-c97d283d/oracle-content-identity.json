@@ -1,0 +1,14 @@
+{
+  "schema": "ack-oracle-source-content-identity-v1",
+  "baseImplementation": "c97d283d8df9c5500991f0750dde1b30de3207ed",
+  "fixedOracleSource": "5d8cb3340bcd1f14f646e859a7f7abaf8ba773a3",
+  "tree": "bef88c49ef7dc29dc3afb21fef711c8e410a3535",
+  "changedPaths": [
+    ".github/workflows/wasm.yml",
+    "scripts/test-i51-output.py",
+    "tests/wasm/i51-output.py"
+  ],
+  "allOtherLeafEntriesIdentical": true,
+  "compilerRuntimeUnchanged": true,
+  "limits": "The branch changes the assembly verification oracle and its workflow, so current-main CI does not qualify the new oracle. Source-content equality applies to unchanged compiler/runtime files only."
+}

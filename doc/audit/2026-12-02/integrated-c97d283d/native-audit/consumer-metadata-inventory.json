@@ -1,0 +1,26 @@
+{
+  "status": "passed",
+  "bundle": "consumer-metadata.tar.gz",
+  "bytes": 69375,
+  "sha256": "2caab3c19945b52c28e31359c20d1773b276cccf9984919ef8f9ddb0d0bbaa42",
+  "files": [
+    {
+      "path": "SHA256SUMS",
+      "bytes": 244,
+      "sha256": "3ee0947cec57b0833dac61b5a1a036eae0d539b73a2688d6f52a08f10ea5f068"
+    },
+    {
+      "path": "build-receipt.json",
+      "bytes": 1027058,
+      "sha256": "da295b9e666abf8573a9037f76b3740e31563ad92249c1f7a68d9cc9158bd332"
+    },
+    {
+      "path": "manifest.json",
+      "bytes": 208024,
+      "sha256": "5522d62afedb9e2363eeb84c581e000682995356cace64e5b3a378419514065e"
+    }
+  ],
+  "fileCount": 3,
+  "expandedBytes": 1235326,
+  "inventorySha256": "67566a059acb63edae6bbbaf4027aa88aaa6fa00f3a4a74ac1cea5be1f306927"
+}

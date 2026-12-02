@@ -1,0 +1,20 @@
+{
+  "status": "passed",
+  "control": "An actual 7ac588f5 archive cannot qualify c97d283d.",
+  "command": [
+    "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/bin/python3",
+    "doc/audit/2026-12-02/integrated-c97d283d/occam-audit/audit.py",
+    "--repository",
+    "/workspace/scratch/c466a719206b/ack",
+    "--revision",
+    "c97d283d8df9c5500991f0750dde1b30de3207ed",
+    "--bundles",
+    "/workspace/scratch/bff85991b1fd/ack-occam-evidence/doc/audit/2026-12-02/occam-retained-evidence/ci-7ac588f5",
+    "--output",
+    "doc/audit/2026-12-02/integrated-c97d283d/occam-audit/validation-source-mismatch"
+  ],
+  "exitCode": 1,
+  "stdout": "{\n  \"status\": \"failed\",\n  \"error\": \"bundle source/target mismatch\",\n  \"totals\": null,\n  \"report\": \"/workspace/scratch/c466a719206b/ack-evidence/doc/audit/2026-12-02/integrated-c97d283d/occam-audit/validation-source-mismatch/report.json\"\n}\n",
+  "stderr": "",
+  "expectedFailure": "bundle source/target mismatch"
+}

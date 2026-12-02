@@ -1,0 +1,63 @@
+test_procedure_in_wrong_section_is_still_rejected (__main__.SectionPlacement.test_procedure_in_wrong_section_is_still_rejected) ... ok
+test_shared_suffix_and_tail_jump_keep_procedure_ownership (__main__.SectionPlacement.test_shared_suffix_and_tail_jump_keep_procedure_ownership) ... ok
+test_straight_line_and_called_thunk (__main__.SectionPlacement.test_straight_line_and_called_thunk) ... ok
+test_uncalled_thunk_in_wrong_section_is_still_checked (__main__.SectionPlacement.test_uncalled_thunk_in_wrong_section_is_still_checked) ... FAIL
+test_wrong_section_before_called_thunk_is_not_hidden (__main__.SectionPlacement.test_wrong_section_before_called_thunk_is_not_hidden) ... 
+  test_wrong_section_before_called_thunk_is_not_hidden (__main__.SectionPlacement.test_wrong_section_before_called_thunk_is_not_hidden) (section=b'.rom') ... FAIL
+  test_wrong_section_before_called_thunk_is_not_hidden (__main__.SectionPlacement.test_wrong_section_before_called_thunk_is_not_hidden) (section=b'.data') ... FAIL
+  test_wrong_section_before_called_thunk_is_not_hidden (__main__.SectionPlacement.test_wrong_section_before_called_thunk_is_not_hidden) (section=b'.bss') ... FAIL
+  test_wrong_section_before_called_thunk_is_not_hidden (__main__.SectionPlacement.test_wrong_section_before_called_thunk_is_not_hidden) (section=b'.idata') ... FAIL
+  test_wrong_section_before_called_thunk_is_not_hidden (__main__.SectionPlacement.test_wrong_section_before_called_thunk_is_not_hidden) (section=b'.ibss') ... FAIL
+
+======================================================================
+FAIL: test_uncalled_thunk_in_wrong_section_is_still_checked (__main__.SectionPlacement.test_uncalled_thunk_in_wrong_section_is_still_checked)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/workspace/scratch/c466a719206b/ack-oracle/tests/wasm/i51-output.py", line 105, in test_uncalled_thunk_in_wrong_section_is_still_checked
+    self.assertFalse(checks.pop('instructionsInText'))
+AssertionError: True is not false
+
+======================================================================
+FAIL: test_wrong_section_before_called_thunk_is_not_hidden (__main__.SectionPlacement.test_wrong_section_before_called_thunk_is_not_hidden) (section=b'.rom')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/workspace/scratch/c466a719206b/ack-oracle/tests/wasm/i51-output.py", line 99, in test_wrong_section_before_called_thunk_is_not_hidden
+    self.assertFalse(checks.pop('instructionsInText'))
+AssertionError: True is not false
+
+======================================================================
+FAIL: test_wrong_section_before_called_thunk_is_not_hidden (__main__.SectionPlacement.test_wrong_section_before_called_thunk_is_not_hidden) (section=b'.data')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/workspace/scratch/c466a719206b/ack-oracle/tests/wasm/i51-output.py", line 99, in test_wrong_section_before_called_thunk_is_not_hidden
+    self.assertFalse(checks.pop('instructionsInText'))
+AssertionError: True is not false
+
+======================================================================
+FAIL: test_wrong_section_before_called_thunk_is_not_hidden (__main__.SectionPlacement.test_wrong_section_before_called_thunk_is_not_hidden) (section=b'.bss')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/workspace/scratch/c466a719206b/ack-oracle/tests/wasm/i51-output.py", line 99, in test_wrong_section_before_called_thunk_is_not_hidden
+    self.assertFalse(checks.pop('instructionsInText'))
+AssertionError: True is not false
+
+======================================================================
+FAIL: test_wrong_section_before_called_thunk_is_not_hidden (__main__.SectionPlacement.test_wrong_section_before_called_thunk_is_not_hidden) (section=b'.idata')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/workspace/scratch/c466a719206b/ack-oracle/tests/wasm/i51-output.py", line 99, in test_wrong_section_before_called_thunk_is_not_hidden
+    self.assertFalse(checks.pop('instructionsInText'))
+AssertionError: True is not false
+
+======================================================================
+FAIL: test_wrong_section_before_called_thunk_is_not_hidden (__main__.SectionPlacement.test_wrong_section_before_called_thunk_is_not_hidden) (section=b'.ibss')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/workspace/scratch/c466a719206b/ack-oracle/tests/wasm/i51-output.py", line 99, in test_wrong_section_before_called_thunk_is_not_hidden
+    self.assertFalse(checks.pop('instructionsInText'))
+AssertionError: True is not false
+
+----------------------------------------------------------------------
+Ran 5 tests in 0.002s
+
+FAILED (failures=6)

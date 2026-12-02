@@ -1,0 +1,20 @@
+{
+  "status": "passed",
+  "sourceRevision": "c97d283d8df9c5500991f0750dde1b30de3207ed",
+  "workflow": 46842715018,
+  "job": 143327111978,
+  "artifact": 15586025654,
+  "outerBytes": 11761539,
+  "outerSha256": "4f9b0323306d11880e5359f2a7504c4f143ad287f33b033411ae59839f6f4412",
+  "packageBytes": 11731114,
+  "packageSha256": "7f0d668ed47f6da893c97f8dec0430a95af53109c0f00876726e4f2972ea24a2",
+  "manifestSha256": "5522d62afedb9e2363eeb84c581e000682995356cace64e5b3a378419514065e",
+  "packageFiles": 146,
+  "decodedPayloads": 550,
+  "sourceFiles": 9136,
+  "sourceInventorySha256": "1fd15f99ef4e1253f97c4cf915eb2a7c17d5e90ad935cda2244b2bc9f3bc5905",
+  "copiedSourceAssetsChecked": 16,
+  "adapterImportRelocationsChecked": 1,
+  "scope": "Independent package/source audit of an externally dispatched consumer build; no browser qualification or publication action by this audit",
+  "sourceTree": "f377559e9c9a8f1acad1cd4c984fc6a2bb50f68f"
+}

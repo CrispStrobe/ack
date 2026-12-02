@@ -1,0 +1,977 @@
+{
+  "status": "passed",
+  "compilerRevision": "c97d283d8df9c5500991f0750dde1b30de3207ed",
+  "oracleRevision": "5d8cb3340bcd1f14f646e859a7f7abaf8ba773a3",
+  "scope": "Actual native host compiler output and oracle corruption controls; no Wasm or target application execution",
+  "host": "Linux-6.18.64-x86_64-with-glibc2.41",
+  "python": "3.12.16 (main, Oct 26 2026, 14:08:45) [Clang 23.1.3 ]",
+  "inputs": {
+    "tests/wasm/i51-code-window-output.e": "a986e38da41a182fa51250b21ab7a6fa3f1c400d3cb091a86be8c39146da095a",
+    "before/scripts/test-i51-output.py": "0ab592bca4efb55f384c406b961b01dc942359afbd60ef9ac10f7329ea87ba2f",
+    "after/scripts/test-i51-output.py": "1cc38a585ab573fadca6cc1f0d46ea5cf7ad8e475a2036910e57794e47de1593",
+    "synthetic-controls-before.log": "9954907db4924e4dfc46adb59780d06822bfbd7f3857df5e175fcc2f5b642f28",
+    "synthetic-controls-after.log": "2730099cba9b6610a32c99c270d4b5af253c703fa6ca1461a6b3e252d097972b"
+  },
+  "tools": {
+    "bin/ack": "b6c8ad1de41ffec86862b3cc6329132e3c18492b9338978deda7fcd2b9dd1dce",
+    "lib/ack/stc12/be": "df3afc684dc46636b1ee8a4bd3e3e12328b47e6243637935fbf67a113a612446"
+  },
+  "compileCommands": [
+    {
+      "command": [
+        "/workspace/scratch/c466a719206b/native-current/extracted/ack/bin/ack",
+        "-mstc89",
+        "-O0",
+        "-c.m",
+        "-o",
+        "input.m",
+        "main.e"
+      ],
+      "cwd": "/workspace/scratch/c466a719206b/native-current/code-window/user-O0",
+      "environmentOverrides": {
+        "ACKDIR": "/workspace/scratch/c466a719206b/native-current/extracted/ack",
+        "I51_RA": "1",
+        "I51_PEEP": "1"
+      },
+      "returncode": 0,
+      "timeoutSeconds": 30,
+      "stdoutSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "stderrSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "stdoutHex": "",
+      "stderrHex": "",
+      "stdoutBytes": 0,
+      "stderrBytes": 0,
+      "inputSha256": "f3dd9ad743851f6e83ccefed223c7aa10500445d1331a0ae7774beef8097db66"
+    },
+    {
+      "command": [
+        "/workspace/scratch/c466a719206b/native-current/extracted/ack/bin/ack",
+        "-mstc89",
+        "-O1",
+        "-c.m",
+        "-o",
+        "input.m",
+        "main.e"
+      ],
+      "cwd": "/workspace/scratch/c466a719206b/native-current/code-window/user-O1",
+      "environmentOverrides": {
+        "ACKDIR": "/workspace/scratch/c466a719206b/native-current/extracted/ack",
+        "I51_RA": "1",
+        "I51_PEEP": "1"
+      },
+      "returncode": 0,
+      "timeoutSeconds": 30,
+      "stdoutSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "stderrSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "stdoutHex": "",
+      "stderrHex": "",
+      "stdoutBytes": 0,
+      "stderrBytes": 0,
+      "inputSha256": "f3dd9ad743851f6e83ccefed223c7aa10500445d1331a0ae7774beef8097db66"
+    },
+    {
+      "command": [
+        "/workspace/scratch/c466a719206b/native-current/extracted/ack/bin/ack",
+        "-mstc89",
+        "-O0",
+        "-c.m",
+        "-o",
+        "input.m",
+        "main.e"
+      ],
+      "cwd": "/workspace/scratch/c466a719206b/native-current/code-window/library-O0",
+      "environmentOverrides": {
+        "ACKDIR": "/workspace/scratch/c466a719206b/native-current/extracted/ack",
+        "I51_RA": "1",
+        "I51_PEEP": "1"
+      },
+      "returncode": 0,
+      "timeoutSeconds": 30,
+      "stdoutSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "stderrSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "stdoutHex": "",
+      "stderrHex": "",
+      "stdoutBytes": 0,
+      "stderrBytes": 0,
+      "inputSha256": "f3dd9ad743851f6e83ccefed223c7aa10500445d1331a0ae7774beef8097db66"
+    },
+    {
+      "command": [
+        "/workspace/scratch/c466a719206b/native-current/extracted/ack/bin/ack",
+        "-mstc89",
+        "-O1",
+        "-c.m",
+        "-o",
+        "input.m",
+        "main.e"
+      ],
+      "cwd": "/workspace/scratch/c466a719206b/native-current/code-window/library-O1",
+      "environmentOverrides": {
+        "ACKDIR": "/workspace/scratch/c466a719206b/native-current/extracted/ack",
+        "I51_RA": "1",
+        "I51_PEEP": "1"
+      },
+      "returncode": 0,
+      "timeoutSeconds": 30,
+      "stdoutSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "stderrSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "stdoutHex": "",
+      "stderrHex": "",
+      "stdoutBytes": 0,
+      "stderrBytes": 0,
+      "inputSha256": "f3dd9ad743851f6e83ccefed223c7aa10500445d1331a0ae7774beef8097db66"
+    }
+  ],
+  "outputs": [
+    {
+      "variant": "user",
+      "optimization": 0,
+      "mode": "default",
+      "backendArguments": [
+        "-c"
+      ],
+      "assembly": "user-O0/default/native.stdout.bin",
+      "assemblySha256": "915f72c66966abd22ff4af09f59c018a3500b0fdef9d9451433bedfb70a1dc18",
+      "assemblyBytes": 2207,
+      "checks": {
+        "procedureBoundaries": true,
+        "instructionsInText": true,
+        "namedDataInXdata": true,
+        "numericDataInRom": true,
+        "biasedPointerInRom": true,
+        "ordinarySymbolInProcedure": true,
+        "biasedSymbolInProcedure": true,
+        "negativeOffsetInProcedure": true,
+        "wordReadInProcedure": true,
+        "byteReadInProcedure": true,
+        "indirectReadInProcedure": true,
+        "constantReadInProcedure": true,
+        "storeInProcedure": true,
+        "pointerReadInProcedure": true,
+        "codeReadsStayInTheirProcedures": true
+      },
+      "process": {
+        "command": [
+          "/workspace/scratch/c466a719206b/native-current/extracted/ack/lib/ack/stc12/be",
+          "-c",
+          "input.m"
+        ],
+        "cwd": "/workspace/scratch/c466a719206b/native-current/code-window/user-O0",
+        "environmentOverrides": {
+          "I51_RA": "1",
+          "I51_PEEP": "1"
+        },
+        "returncode": 0,
+        "timeoutSeconds": 10,
+        "stdoutSha256": "915f72c66966abd22ff4af09f59c018a3500b0fdef9d9451433bedfb70a1dc18",
+        "stderrSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "stdoutHex": null,
+        "stderrHex": "",
+        "stdoutBytes": 2207,
+        "stderrBytes": 0
+      },
+      "thunkLabels": 6
+    },
+    {
+      "variant": "user",
+      "optimization": 0,
+      "mode": "no-peephole",
+      "backendArguments": [
+        "-c"
+      ],
+      "assembly": "user-O0/no-peephole/native.stdout.bin",
+      "assemblySha256": "2af7083f36b16c2ff797d1633fdf3cac8fe3b25e6a310efcfa3226de370dd324",
+      "assemblyBytes": 2850,
+      "checks": {
+        "procedureBoundaries": true,
+        "instructionsInText": true,
+        "namedDataInXdata": true,
+        "numericDataInRom": true,
+        "biasedPointerInRom": true,
+        "ordinarySymbolInProcedure": true,
+        "biasedSymbolInProcedure": true,
+        "negativeOffsetInProcedure": true,
+        "wordReadInProcedure": true,
+        "byteReadInProcedure": true,
+        "indirectReadInProcedure": true,
+        "constantReadInProcedure": true,
+        "storeInProcedure": true,
+        "pointerReadInProcedure": true,
+        "codeReadsStayInTheirProcedures": true
+      },
+      "process": {
+        "command": [
+          "/workspace/scratch/c466a719206b/native-current/extracted/ack/lib/ack/stc12/be",
+          "-c",
+          "input.m"
+        ],
+        "cwd": "/workspace/scratch/c466a719206b/native-current/code-window/user-O0",
+        "environmentOverrides": {
+          "I51_RA": "1",
+          "I51_PEEP": "0"
+        },
+        "returncode": 0,
+        "timeoutSeconds": 10,
+        "stdoutSha256": "2af7083f36b16c2ff797d1633fdf3cac8fe3b25e6a310efcfa3226de370dd324",
+        "stderrSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "stdoutHex": null,
+        "stderrHex": "",
+        "stdoutBytes": 2850,
+        "stderrBytes": 0
+      },
+      "thunkLabels": 0
+    },
+    {
+      "variant": "user",
+      "optimization": 0,
+      "mode": "legacy",
+      "backendArguments": [
+        "-c"
+      ],
+      "assembly": "user-O0/legacy/native.stdout.bin",
+      "assemblySha256": "7c8813d92d655cbe81b0f59923fc3264cf7b8e03f47e2504253bc26334e8e3a7",
+      "assemblyBytes": 2025,
+      "checks": {
+        "procedureBoundaries": true,
+        "instructionsInText": true,
+        "namedDataInXdata": true,
+        "numericDataInRom": true,
+        "biasedPointerInRom": true,
+        "ordinarySymbolInProcedure": true,
+        "biasedSymbolInProcedure": true,
+        "negativeOffsetInProcedure": true,
+        "wordReadInProcedure": true,
+        "byteReadInProcedure": true,
+        "indirectReadInProcedure": true,
+        "constantReadInProcedure": true,
+        "storeInProcedure": true,
+        "pointerReadInProcedure": true,
+        "codeReadsStayInTheirProcedures": true
+      },
+      "process": {
+        "command": [
+          "/workspace/scratch/c466a719206b/native-current/extracted/ack/lib/ack/stc12/be",
+          "-c",
+          "input.m"
+        ],
+        "cwd": "/workspace/scratch/c466a719206b/native-current/code-window/user-O0",
+        "environmentOverrides": {
+          "I51_RA": "0",
+          "I51_PEEP": "1"
+        },
+        "returncode": 0,
+        "timeoutSeconds": 10,
+        "stdoutSha256": "7c8813d92d655cbe81b0f59923fc3264cf7b8e03f47e2504253bc26334e8e3a7",
+        "stderrSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "stdoutHex": null,
+        "stderrHex": "",
+        "stdoutBytes": 2025,
+        "stderrBytes": 0
+      },
+      "thunkLabels": 6
+    },
+    {
+      "variant": "user",
+      "optimization": 1,
+      "mode": "default",
+      "backendArguments": [
+        "-c"
+      ],
+      "assembly": "user-O1/default/native.stdout.bin",
+      "assemblySha256": "915f72c66966abd22ff4af09f59c018a3500b0fdef9d9451433bedfb70a1dc18",
+      "assemblyBytes": 2207,
+      "checks": {
+        "procedureBoundaries": true,
+        "instructionsInText": true,
+        "namedDataInXdata": true,
+        "numericDataInRom": true,
+        "biasedPointerInRom": true,
+        "ordinarySymbolInProcedure": true,
+        "biasedSymbolInProcedure": true,
+        "negativeOffsetInProcedure": true,
+        "wordReadInProcedure": true,
+        "byteReadInProcedure": true,
+        "indirectReadInProcedure": true,
+        "constantReadInProcedure": true,
+        "storeInProcedure": true,
+        "pointerReadInProcedure": true,
+        "codeReadsStayInTheirProcedures": true
+      },
+      "process": {
+        "command": [
+          "/workspace/scratch/c466a719206b/native-current/extracted/ack/lib/ack/stc12/be",
+          "-c",
+          "input.m"
+        ],
+        "cwd": "/workspace/scratch/c466a719206b/native-current/code-window/user-O1",
+        "environmentOverrides": {
+          "I51_RA": "1",
+          "I51_PEEP": "1"
+        },
+        "returncode": 0,
+        "timeoutSeconds": 10,
+        "stdoutSha256": "915f72c66966abd22ff4af09f59c018a3500b0fdef9d9451433bedfb70a1dc18",
+        "stderrSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "stdoutHex": null,
+        "stderrHex": "",
+        "stdoutBytes": 2207,
+        "stderrBytes": 0
+      },
+      "thunkLabels": 6
+    },
+    {
+      "variant": "user",
+      "optimization": 1,
+      "mode": "no-peephole",
+      "backendArguments": [
+        "-c"
+      ],
+      "assembly": "user-O1/no-peephole/native.stdout.bin",
+      "assemblySha256": "2af7083f36b16c2ff797d1633fdf3cac8fe3b25e6a310efcfa3226de370dd324",
+      "assemblyBytes": 2850,
+      "checks": {
+        "procedureBoundaries": true,
+        "instructionsInText": true,
+        "namedDataInXdata": true,
+        "numericDataInRom": true,
+        "biasedPointerInRom": true,
+        "ordinarySymbolInProcedure": true,
+        "biasedSymbolInProcedure": true,
+        "negativeOffsetInProcedure": true,
+        "wordReadInProcedure": true,
+        "byteReadInProcedure": true,
+        "indirectReadInProcedure": true,
+        "constantReadInProcedure": true,
+        "storeInProcedure": true,
+        "pointerReadInProcedure": true,
+        "codeReadsStayInTheirProcedures": true
+      },
+      "process": {
+        "command": [
+          "/workspace/scratch/c466a719206b/native-current/extracted/ack/lib/ack/stc12/be",
+          "-c",
+          "input.m"
+        ],
+        "cwd": "/workspace/scratch/c466a719206b/native-current/code-window/user-O1",
+        "environmentOverrides": {
+          "I51_RA": "1",
+          "I51_PEEP": "0"
+        },
+        "returncode": 0,
+        "timeoutSeconds": 10,
+        "stdoutSha256": "2af7083f36b16c2ff797d1633fdf3cac8fe3b25e6a310efcfa3226de370dd324",
+        "stderrSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "stdoutHex": null,
+        "stderrHex": "",
+        "stdoutBytes": 2850,
+        "stderrBytes": 0
+      },
+      "thunkLabels": 0
+    },
+    {
+      "variant": "user",
+      "optimization": 1,
+      "mode": "legacy",
+      "backendArguments": [
+        "-c"
+      ],
+      "assembly": "user-O1/legacy/native.stdout.bin",
+      "assemblySha256": "7c8813d92d655cbe81b0f59923fc3264cf7b8e03f47e2504253bc26334e8e3a7",
+      "assemblyBytes": 2025,
+      "checks": {
+        "procedureBoundaries": true,
+        "instructionsInText": true,
+        "namedDataInXdata": true,
+        "numericDataInRom": true,
+        "biasedPointerInRom": true,
+        "ordinarySymbolInProcedure": true,
+        "biasedSymbolInProcedure": true,
+        "negativeOffsetInProcedure": true,
+        "wordReadInProcedure": true,
+        "byteReadInProcedure": true,
+        "indirectReadInProcedure": true,
+        "constantReadInProcedure": true,
+        "storeInProcedure": true,
+        "pointerReadInProcedure": true,
+        "codeReadsStayInTheirProcedures": true
+      },
+      "process": {
+        "command": [
+          "/workspace/scratch/c466a719206b/native-current/extracted/ack/lib/ack/stc12/be",
+          "-c",
+          "input.m"
+        ],
+        "cwd": "/workspace/scratch/c466a719206b/native-current/code-window/user-O1",
+        "environmentOverrides": {
+          "I51_RA": "0",
+          "I51_PEEP": "1"
+        },
+        "returncode": 0,
+        "timeoutSeconds": 10,
+        "stdoutSha256": "7c8813d92d655cbe81b0f59923fc3264cf7b8e03f47e2504253bc26334e8e3a7",
+        "stderrSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "stdoutHex": null,
+        "stderrHex": "",
+        "stdoutBytes": 2025,
+        "stderrBytes": 0
+      },
+      "thunkLabels": 6
+    },
+    {
+      "variant": "library",
+      "optimization": 0,
+      "mode": "default",
+      "backendArguments": [
+        "-c",
+        "-l"
+      ],
+      "assembly": "library-O0/default/native.stdout.bin",
+      "assemblySha256": "936a6d6c4a721e0ea26ca472e488a1010fe1fb23b8d81f88c4377f0e9fb79e0d",
+      "assemblyBytes": 2146,
+      "checks": {
+        "procedureBoundaries": true,
+        "instructionsInText": true,
+        "namedDataInXdata": true,
+        "numericDataInRom": true,
+        "biasedPointerInRom": true,
+        "ordinarySymbolInProcedure": true,
+        "biasedSymbolInProcedure": true,
+        "negativeOffsetInProcedure": true,
+        "wordReadInProcedure": true,
+        "byteReadInProcedure": true,
+        "indirectReadInProcedure": true,
+        "constantReadInProcedure": true,
+        "storeInProcedure": true,
+        "pointerReadInProcedure": true,
+        "codeReadsStayInTheirProcedures": true
+      },
+      "process": {
+        "command": [
+          "/workspace/scratch/c466a719206b/native-current/extracted/ack/lib/ack/stc12/be",
+          "-c",
+          "-l",
+          "input.m"
+        ],
+        "cwd": "/workspace/scratch/c466a719206b/native-current/code-window/library-O0",
+        "environmentOverrides": {
+          "I51_RA": "1",
+          "I51_PEEP": "1"
+        },
+        "returncode": 0,
+        "timeoutSeconds": 10,
+        "stdoutSha256": "936a6d6c4a721e0ea26ca472e488a1010fe1fb23b8d81f88c4377f0e9fb79e0d",
+        "stderrSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "stdoutHex": null,
+        "stderrHex": "",
+        "stdoutBytes": 2146,
+        "stderrBytes": 0
+      },
+      "thunkLabels": 6
+    },
+    {
+      "variant": "library",
+      "optimization": 0,
+      "mode": "no-peephole",
+      "backendArguments": [
+        "-c",
+        "-l"
+      ],
+      "assembly": "library-O0/no-peephole/native.stdout.bin",
+      "assemblySha256": "a5c49412abdcd27df0a7269d67f7c23864be119777b361cd52e3acd51a523bc6",
+      "assemblyBytes": 2789,
+      "checks": {
+        "procedureBoundaries": true,
+        "instructionsInText": true,
+        "namedDataInXdata": true,
+        "numericDataInRom": true,
+        "biasedPointerInRom": true,
+        "ordinarySymbolInProcedure": true,
+        "biasedSymbolInProcedure": true,
+        "negativeOffsetInProcedure": true,
+        "wordReadInProcedure": true,
+        "byteReadInProcedure": true,
+        "indirectReadInProcedure": true,
+        "constantReadInProcedure": true,
+        "storeInProcedure": true,
+        "pointerReadInProcedure": true,
+        "codeReadsStayInTheirProcedures": true
+      },
+      "process": {
+        "command": [
+          "/workspace/scratch/c466a719206b/native-current/extracted/ack/lib/ack/stc12/be",
+          "-c",
+          "-l",
+          "input.m"
+        ],
+        "cwd": "/workspace/scratch/c466a719206b/native-current/code-window/library-O0",
+        "environmentOverrides": {
+          "I51_RA": "1",
+          "I51_PEEP": "0"
+        },
+        "returncode": 0,
+        "timeoutSeconds": 10,
+        "stdoutSha256": "a5c49412abdcd27df0a7269d67f7c23864be119777b361cd52e3acd51a523bc6",
+        "stderrSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "stdoutHex": null,
+        "stderrHex": "",
+        "stdoutBytes": 2789,
+        "stderrBytes": 0
+      },
+      "thunkLabels": 0
+    },
+    {
+      "variant": "library",
+      "optimization": 0,
+      "mode": "legacy",
+      "backendArguments": [
+        "-c",
+        "-l"
+      ],
+      "assembly": "library-O0/legacy/native.stdout.bin",
+      "assemblySha256": "7c8813d92d655cbe81b0f59923fc3264cf7b8e03f47e2504253bc26334e8e3a7",
+      "assemblyBytes": 2025,
+      "checks": {
+        "procedureBoundaries": true,
+        "instructionsInText": true,
+        "namedDataInXdata": true,
+        "numericDataInRom": true,
+        "biasedPointerInRom": true,
+        "ordinarySymbolInProcedure": true,
+        "biasedSymbolInProcedure": true,
+        "negativeOffsetInProcedure": true,
+        "wordReadInProcedure": true,
+        "byteReadInProcedure": true,
+        "indirectReadInProcedure": true,
+        "constantReadInProcedure": true,
+        "storeInProcedure": true,
+        "pointerReadInProcedure": true,
+        "codeReadsStayInTheirProcedures": true
+      },
+      "process": {
+        "command": [
+          "/workspace/scratch/c466a719206b/native-current/extracted/ack/lib/ack/stc12/be",
+          "-c",
+          "-l",
+          "input.m"
+        ],
+        "cwd": "/workspace/scratch/c466a719206b/native-current/code-window/library-O0",
+        "environmentOverrides": {
+          "I51_RA": "0",
+          "I51_PEEP": "1"
+        },
+        "returncode": 0,
+        "timeoutSeconds": 10,
+        "stdoutSha256": "7c8813d92d655cbe81b0f59923fc3264cf7b8e03f47e2504253bc26334e8e3a7",
+        "stderrSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "stdoutHex": null,
+        "stderrHex": "",
+        "stdoutBytes": 2025,
+        "stderrBytes": 0
+      },
+      "thunkLabels": 6
+    },
+    {
+      "variant": "library",
+      "optimization": 1,
+      "mode": "default",
+      "backendArguments": [
+        "-c",
+        "-l"
+      ],
+      "assembly": "library-O1/default/native.stdout.bin",
+      "assemblySha256": "936a6d6c4a721e0ea26ca472e488a1010fe1fb23b8d81f88c4377f0e9fb79e0d",
+      "assemblyBytes": 2146,
+      "checks": {
+        "procedureBoundaries": true,
+        "instructionsInText": true,
+        "namedDataInXdata": true,
+        "numericDataInRom": true,
+        "biasedPointerInRom": true,
+        "ordinarySymbolInProcedure": true,
+        "biasedSymbolInProcedure": true,
+        "negativeOffsetInProcedure": true,
+        "wordReadInProcedure": true,
+        "byteReadInProcedure": true,
+        "indirectReadInProcedure": true,
+        "constantReadInProcedure": true,
+        "storeInProcedure": true,
+        "pointerReadInProcedure": true,
+        "codeReadsStayInTheirProcedures": true
+      },
+      "process": {
+        "command": [
+          "/workspace/scratch/c466a719206b/native-current/extracted/ack/lib/ack/stc12/be",
+          "-c",
+          "-l",
+          "input.m"
+        ],
+        "cwd": "/workspace/scratch/c466a719206b/native-current/code-window/library-O1",
+        "environmentOverrides": {
+          "I51_RA": "1",
+          "I51_PEEP": "1"
+        },
+        "returncode": 0,
+        "timeoutSeconds": 10,
+        "stdoutSha256": "936a6d6c4a721e0ea26ca472e488a1010fe1fb23b8d81f88c4377f0e9fb79e0d",
+        "stderrSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "stdoutHex": null,
+        "stderrHex": "",
+        "stdoutBytes": 2146,
+        "stderrBytes": 0
+      },
+      "thunkLabels": 6
+    },
+    {
+      "variant": "library",
+      "optimization": 1,
+      "mode": "no-peephole",
+      "backendArguments": [
+        "-c",
+        "-l"
+      ],
+      "assembly": "library-O1/no-peephole/native.stdout.bin",
+      "assemblySha256": "a5c49412abdcd27df0a7269d67f7c23864be119777b361cd52e3acd51a523bc6",
+      "assemblyBytes": 2789,
+      "checks": {
+        "procedureBoundaries": true,
+        "instructionsInText": true,
+        "namedDataInXdata": true,
+        "numericDataInRom": true,
+        "biasedPointerInRom": true,
+        "ordinarySymbolInProcedure": true,
+        "biasedSymbolInProcedure": true,
+        "negativeOffsetInProcedure": true,
+        "wordReadInProcedure": true,
+        "byteReadInProcedure": true,
+        "indirectReadInProcedure": true,
+        "constantReadInProcedure": true,
+        "storeInProcedure": true,
+        "pointerReadInProcedure": true,
+        "codeReadsStayInTheirProcedures": true
+      },
+      "process": {
+        "command": [
+          "/workspace/scratch/c466a719206b/native-current/extracted/ack/lib/ack/stc12/be",
+          "-c",
+          "-l",
+          "input.m"
+        ],
+        "cwd": "/workspace/scratch/c466a719206b/native-current/code-window/library-O1",
+        "environmentOverrides": {
+          "I51_RA": "1",
+          "I51_PEEP": "0"
+        },
+        "returncode": 0,
+        "timeoutSeconds": 10,
+        "stdoutSha256": "a5c49412abdcd27df0a7269d67f7c23864be119777b361cd52e3acd51a523bc6",
+        "stderrSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "stdoutHex": null,
+        "stderrHex": "",
+        "stdoutBytes": 2789,
+        "stderrBytes": 0
+      },
+      "thunkLabels": 0
+    },
+    {
+      "variant": "library",
+      "optimization": 1,
+      "mode": "legacy",
+      "backendArguments": [
+        "-c",
+        "-l"
+      ],
+      "assembly": "library-O1/legacy/native.stdout.bin",
+      "assemblySha256": "7c8813d92d655cbe81b0f59923fc3264cf7b8e03f47e2504253bc26334e8e3a7",
+      "assemblyBytes": 2025,
+      "checks": {
+        "procedureBoundaries": true,
+        "instructionsInText": true,
+        "namedDataInXdata": true,
+        "numericDataInRom": true,
+        "biasedPointerInRom": true,
+        "ordinarySymbolInProcedure": true,
+        "biasedSymbolInProcedure": true,
+        "negativeOffsetInProcedure": true,
+        "wordReadInProcedure": true,
+        "byteReadInProcedure": true,
+        "indirectReadInProcedure": true,
+        "constantReadInProcedure": true,
+        "storeInProcedure": true,
+        "pointerReadInProcedure": true,
+        "codeReadsStayInTheirProcedures": true
+      },
+      "process": {
+        "command": [
+          "/workspace/scratch/c466a719206b/native-current/extracted/ack/lib/ack/stc12/be",
+          "-c",
+          "-l",
+          "input.m"
+        ],
+        "cwd": "/workspace/scratch/c466a719206b/native-current/code-window/library-O1",
+        "environmentOverrides": {
+          "I51_RA": "0",
+          "I51_PEEP": "1"
+        },
+        "returncode": 0,
+        "timeoutSeconds": 10,
+        "stdoutSha256": "7c8813d92d655cbe81b0f59923fc3264cf7b8e03f47e2504253bc26334e8e3a7",
+        "stderrSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "stdoutHex": null,
+        "stderrHex": "",
+        "stdoutBytes": 2025,
+        "stderrBytes": 0
+      },
+      "thunkLabels": 6
+    }
+  ],
+  "corruptions": [
+    {
+      "case": "rom",
+      "path": "user-O0/default/wrong-section-rom.s",
+      "sha256": "37391ea8e47be63f7408ac80e9224b0e9492ace42af8e9c7bb7057adb1269b25",
+      "bytes": 2218,
+      "baselineChecks": {
+        "procedureBoundaries": true,
+        "instructionsInText": true,
+        "namedDataInXdata": true,
+        "numericDataInRom": true,
+        "biasedPointerInRom": true,
+        "ordinarySymbolInProcedure": true,
+        "biasedSymbolInProcedure": true,
+        "negativeOffsetInProcedure": true,
+        "wordReadInProcedure": true,
+        "byteReadInProcedure": true,
+        "indirectReadInProcedure": true,
+        "constantReadInProcedure": true,
+        "storeInProcedure": true,
+        "pointerReadInProcedure": true,
+        "codeReadsStayInTheirProcedures": true
+      },
+      "fixedChecks": {
+        "procedureBoundaries": true,
+        "instructionsInText": false,
+        "namedDataInXdata": true,
+        "numericDataInRom": true,
+        "biasedPointerInRom": true,
+        "ordinarySymbolInProcedure": true,
+        "biasedSymbolInProcedure": true,
+        "negativeOffsetInProcedure": true,
+        "wordReadInProcedure": true,
+        "byteReadInProcedure": true,
+        "indirectReadInProcedure": true,
+        "constantReadInProcedure": true,
+        "storeInProcedure": true,
+        "pointerReadInProcedure": true,
+        "codeReadsStayInTheirProcedures": true
+      }
+    },
+    {
+      "case": "data",
+      "path": "user-O0/default/wrong-section-data.s",
+      "sha256": "fb08a6ccddb79acf4b4038065da255782f4a8e08757aa7b06a434ad0d35daec6",
+      "bytes": 2219,
+      "baselineChecks": {
+        "procedureBoundaries": true,
+        "instructionsInText": true,
+        "namedDataInXdata": true,
+        "numericDataInRom": true,
+        "biasedPointerInRom": true,
+        "ordinarySymbolInProcedure": true,
+        "biasedSymbolInProcedure": true,
+        "negativeOffsetInProcedure": true,
+        "wordReadInProcedure": true,
+        "byteReadInProcedure": true,
+        "indirectReadInProcedure": true,
+        "constantReadInProcedure": true,
+        "storeInProcedure": true,
+        "pointerReadInProcedure": true,
+        "codeReadsStayInTheirProcedures": true
+      },
+      "fixedChecks": {
+        "procedureBoundaries": true,
+        "instructionsInText": false,
+        "namedDataInXdata": true,
+        "numericDataInRom": true,
+        "biasedPointerInRom": true,
+        "ordinarySymbolInProcedure": true,
+        "biasedSymbolInProcedure": true,
+        "negativeOffsetInProcedure": true,
+        "wordReadInProcedure": true,
+        "byteReadInProcedure": true,
+        "indirectReadInProcedure": true,
+        "constantReadInProcedure": true,
+        "storeInProcedure": true,
+        "pointerReadInProcedure": true,
+        "codeReadsStayInTheirProcedures": true
+      }
+    },
+    {
+      "case": "bss",
+      "path": "user-O0/default/wrong-section-bss.s",
+      "sha256": "5535190db3dc9c9be5d8cedd12e89407b9e72f7fac749fdca079b1182cc549b8",
+      "bytes": 2218,
+      "baselineChecks": {
+        "procedureBoundaries": true,
+        "instructionsInText": true,
+        "namedDataInXdata": true,
+        "numericDataInRom": true,
+        "biasedPointerInRom": true,
+        "ordinarySymbolInProcedure": true,
+        "biasedSymbolInProcedure": true,
+        "negativeOffsetInProcedure": true,
+        "wordReadInProcedure": true,
+        "byteReadInProcedure": true,
+        "indirectReadInProcedure": true,
+        "constantReadInProcedure": true,
+        "storeInProcedure": true,
+        "pointerReadInProcedure": true,
+        "codeReadsStayInTheirProcedures": true
+      },
+      "fixedChecks": {
+        "procedureBoundaries": true,
+        "instructionsInText": false,
+        "namedDataInXdata": true,
+        "numericDataInRom": true,
+        "biasedPointerInRom": true,
+        "ordinarySymbolInProcedure": true,
+        "biasedSymbolInProcedure": true,
+        "negativeOffsetInProcedure": true,
+        "wordReadInProcedure": true,
+        "byteReadInProcedure": true,
+        "indirectReadInProcedure": true,
+        "constantReadInProcedure": true,
+        "storeInProcedure": true,
+        "pointerReadInProcedure": true,
+        "codeReadsStayInTheirProcedures": true
+      }
+    },
+    {
+      "case": "idata",
+      "path": "user-O0/default/wrong-section-idata.s",
+      "sha256": "3a5cd81b8de2a9378ffca3d3317389079b7fe2667c81fbca9590863c71e44a09",
+      "bytes": 2220,
+      "baselineChecks": {
+        "procedureBoundaries": true,
+        "instructionsInText": true,
+        "namedDataInXdata": true,
+        "numericDataInRom": true,
+        "biasedPointerInRom": true,
+        "ordinarySymbolInProcedure": true,
+        "biasedSymbolInProcedure": true,
+        "negativeOffsetInProcedure": true,
+        "wordReadInProcedure": true,
+        "byteReadInProcedure": true,
+        "indirectReadInProcedure": true,
+        "constantReadInProcedure": true,
+        "storeInProcedure": true,
+        "pointerReadInProcedure": true,
+        "codeReadsStayInTheirProcedures": true
+      },
+      "fixedChecks": {
+        "procedureBoundaries": true,
+        "instructionsInText": false,
+        "namedDataInXdata": true,
+        "numericDataInRom": true,
+        "biasedPointerInRom": true,
+        "ordinarySymbolInProcedure": true,
+        "biasedSymbolInProcedure": true,
+        "negativeOffsetInProcedure": true,
+        "wordReadInProcedure": true,
+        "byteReadInProcedure": true,
+        "indirectReadInProcedure": true,
+        "constantReadInProcedure": true,
+        "storeInProcedure": true,
+        "pointerReadInProcedure": true,
+        "codeReadsStayInTheirProcedures": true
+      }
+    },
+    {
+      "case": "ibss",
+      "path": "user-O0/default/wrong-section-ibss.s",
+      "sha256": "0f43bae7fe3a3eb195ae8ccd6faf9255b3f97b9253f6a366fd2129f116d40a74",
+      "bytes": 2219,
+      "baselineChecks": {
+        "procedureBoundaries": true,
+        "instructionsInText": true,
+        "namedDataInXdata": true,
+        "numericDataInRom": true,
+        "biasedPointerInRom": true,
+        "ordinarySymbolInProcedure": true,
+        "biasedSymbolInProcedure": true,
+        "negativeOffsetInProcedure": true,
+        "wordReadInProcedure": true,
+        "byteReadInProcedure": true,
+        "indirectReadInProcedure": true,
+        "constantReadInProcedure": true,
+        "storeInProcedure": true,
+        "pointerReadInProcedure": true,
+        "codeReadsStayInTheirProcedures": true
+      },
+      "fixedChecks": {
+        "procedureBoundaries": true,
+        "instructionsInText": false,
+        "namedDataInXdata": true,
+        "numericDataInRom": true,
+        "biasedPointerInRom": true,
+        "ordinarySymbolInProcedure": true,
+        "biasedSymbolInProcedure": true,
+        "negativeOffsetInProcedure": true,
+        "wordReadInProcedure": true,
+        "byteReadInProcedure": true,
+        "indirectReadInProcedure": true,
+        "constantReadInProcedure": true,
+        "storeInProcedure": true,
+        "pointerReadInProcedure": true,
+        "codeReadsStayInTheirProcedures": true
+      }
+    },
+    {
+      "case": "unused-bss",
+      "path": "user-O0/default/wrong-section-unused-bss.s",
+      "sha256": "13a9b705e30e2e983d3ab6aba013032b249e36514b4f122e6c98cdc48ac75fd9",
+      "bytes": 2240,
+      "baselineChecks": {
+        "procedureBoundaries": true,
+        "instructionsInText": true,
+        "namedDataInXdata": true,
+        "numericDataInRom": true,
+        "biasedPointerInRom": true,
+        "ordinarySymbolInProcedure": true,
+        "biasedSymbolInProcedure": true,
+        "negativeOffsetInProcedure": true,
+        "wordReadInProcedure": true,
+        "byteReadInProcedure": true,
+        "indirectReadInProcedure": true,
+        "constantReadInProcedure": true,
+        "storeInProcedure": true,
+        "pointerReadInProcedure": true,
+        "codeReadsStayInTheirProcedures": true
+      },
+      "fixedChecks": {
+        "procedureBoundaries": true,
+        "instructionsInText": false,
+        "namedDataInXdata": true,
+        "numericDataInRom": true,
+        "biasedPointerInRom": true,
+        "ordinarySymbolInProcedure": true,
+        "biasedSymbolInProcedure": true,
+        "negativeOffsetInProcedure": true,
+        "wordReadInProcedure": true,
+        "byteReadInProcedure": true,
+        "indirectReadInProcedure": true,
+        "constantReadInProcedure": true,
+        "storeInProcedure": true,
+        "pointerReadInProcedure": true,
+        "codeReadsStayInTheirProcedures": true
+      }
+    }
+  ],
+  "compilerInstallationUnchanged": true,
+  "summary": {
+    "nativeCompilerInvocations": 4,
+    "nativeBackendInvocations": 12,
+    "passingOriginalOutputs": 12,
+    "rejectedActualOutputCorruptions": 6,
+    "checksPerOutput": 15
+  }
+}
