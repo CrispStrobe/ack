@@ -161,8 +161,8 @@
 .pop45       A DPTR R4 R5 .sp SP
 .popab       A B DPTR .sp SP
 .popdptr     A DPTR R6 R7 .tf .sp SP
-.pro         A C DPTR R2 R3 R6 R7 .tf .sp .lb .trp SP ?.exit ?.putc ?jmp@a+dptr
-.prop        A C DPTR R0 R1 R2 R3 R6 R7 .t0 .t1 .tf .sp .lb .trp SP ?.exit ?.putc ?jmp@a+dptr
+.pro         A C DPTR R0 R1 R2 R3 R6 R7 .tf .sp .lb .trp SP ?.exit ?.putc ?jmp@a+dptr
+.prop        A C DPTR R0 R1 R2 R3 R6 R7 .tf .sp .lb .trp SP ?.exit ?.putc ?jmp@a+dptr
 .push16      A C DPTR .tf .sp SP
 .push32      A C DPTR .sp SP
 .push32b     A C DPTR .sp SP
