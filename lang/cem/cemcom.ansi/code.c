@@ -567,6 +567,31 @@ void code_declaration(
 	}
 }
 
+/*	copy_init() copies the initial value of a local whose size is not
+    a word multiple (char s[] = "abc") from its data label: the words
+    with one blm, the odd bytes after them one by one, instead of
+    loading the whole value onto the stack and storing it back with
+    two byte loops (load_block(), store_block()). Both ends are word
+    aligned: data labels are, and the caller checks the local.
+*/
+static void copy_init(label lab, arith dst, arith sz)
+{
+	arith n = sz - sz % word_size;
+	arith piece;
+
+	C_lae_dlb(lab, (arith)0);
+	C_lal(dst);
+	C_blm(n);
+	for (; n < sz; n += piece)
+	{
+		piece = sz - n >= 2 && word_size > 2 ? 2 : 1;
+		C_lae_dlb(lab, n);
+		C_loi(piece);
+		C_lal(dst + n);
+		C_sti(piece);
+	}
+}
+
 void loc_init(struct expr* expr, struct idf* id)
 {
 	/*	loc_init() generates code for the assignment of
@@ -601,17 +626,26 @@ void loc_init(struct expr* expr, struct idf* id)
 			}
 			else
 			{
-				C_lae_dlb((label)df->df_address, (arith)0);
-				load_block(tp->tp_size, tp->tp_align);
 				if (unknownsize)
 				{
 					/* tmpoffset += tp->tp_size; */
 					unknownsize = 0;
 
-					tmpoffset = NewLocal(tp->tp_size, tp->tp_align, regtype(tp), df->df_sc);
+					/* word aligned when copy_init() can then copy it */
+					tmpoffset = NewLocal(tp->tp_size,
+					    tp->tp_size > word_size && tp->tp_align < word_align ? word_align : tp->tp_align,
+					    regtype(tp), df->df_sc);
 				}
-				C_lal(tmpoffset);
-				store_block(tp->tp_size, tmpoffset % tp->tp_align ? 1 : tp->tp_align);
+				if (!suitable_sz(tp->tp_size, tp->tp_align) && tp->tp_size > word_size
+				    && tmpoffset % word_align == 0)
+					copy_init((label)df->df_address, tmpoffset, tp->tp_size);
+				else
+				{
+					C_lae_dlb((label)df->df_address, (arith)0);
+					load_block(tp->tp_size, tp->tp_align);
+					C_lal(tmpoffset);
+					store_block(tp->tp_size, tmpoffset % tp->tp_align ? 1 : tp->tp_align);
+				}
 				df->df_address = tmpoffset;
 				tmpoffset = 0;
 			}
