@@ -1,0 +1,40 @@
+{
+  "schema_version": 1,
+  "status": "passed",
+  "source_commit": "4824d11ee55cde078fabeabac2f33cccf014ff18",
+  "source_tree": "31c00ba989fa2047a400f3ed568d51a9216e86bf",
+  "workflow_run_id": 46932513900,
+  "linux_job_id": 143644976938,
+  "package_artifact": {
+    "id": 15635226987,
+    "bytes": 17673460,
+    "sha256": "644265ba9290036e093707595b1567b4789bcda248cce889d6f300373c26bc30",
+    "zip_entries": 3,
+    "crc": "passed"
+  },
+  "receipt_artifact": {
+    "id": 15636227915,
+    "bytes": 18471,
+    "sha256": "4d60683349bc2c1f8bfed67a51b07cd3ca39d7b259972a3353d60c0ca049bb56",
+    "zip_entries": 51,
+    "crc": "passed"
+  },
+  "manifest_sha256": "cfac62c7d04010ca40cd80b830b077112820c56381225e452bdd7492ed4e86bb",
+  "archive": {
+    "filename": "ack-4824d11ee55cde078fabeabac2f33cccf014ff18-linux-x86_64.tar.gz",
+    "bytes": 17721464,
+    "sha256": "587a52707691869612a81993a37dfead9948a34a32f0ee5a8cc80352f88ee43a"
+  },
+  "tar_members": 906,
+  "regular_files_hashed": 770,
+  "source_and_license_notices": "verified against exact Git commit and external manifest",
+  "receipt_checks": {
+    "unique_compilations": 32,
+    "expected_output_executions": 16,
+    "explicit_link_only": 16,
+    "raw_command_receipts_verified": 48,
+    "staging_hidden": true,
+    "staging_restored": true
+  },
+  "scope": "Independent downloaded-package and retained-CI-receipt audit. This does not constitute a fresh compiler or emulator execution. The relocation artifact contains receipt hashes but does not retain the 32 compiled executable files, so their binary hashes were not independently rehashed here."
+}

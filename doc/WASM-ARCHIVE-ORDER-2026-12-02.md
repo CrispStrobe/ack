@@ -139,6 +139,22 @@ Revision, artifact digest, byte length, artifact ID and run ID must be supplied
 together; partial identities are rejected. The original source-bound audit
 and its limitations remain unchanged.
 
+The current-source [Linux package audit](audit/2026-12-02/runtime-archive-order/candidate-4824d11e/native-linux/linux-package-audit.json)
+independently verifies downloaded artifact `15635226987`, the exact source
+tree, package checksums, license/source notices and all 770 regular files in
+its 906-member archive. The separate retained relocation artifact
+`15636227915` verifies 32 unique compiler links and 16 output-checked
+executions with the original staging directory hidden and restored. These
+are checked CI observations, not fresh local executions; that receipt
+artifact does not retain the 32 compiled executable files for rehashing.
+The audit helper accepts explicit repository, artifact and output paths.
+
+Since the native-label request had not produced a current-source run by
+17:55 UTC, #121 was temporarily converted to draft and restored to ready for
+review at 17:55:05 UTC to invoke its existing native-job trigger. Its source
+remained `4824d11e`, and its final state is ready. This is a second request,
+not an observed macOS/Windows pass.
+
 ## Audited predecessor and local replay
 
 The [independent artifact audit](audit/2026-12-02/runtime-archive-order/README.md)
