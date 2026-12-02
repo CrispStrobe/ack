@@ -92,3 +92,26 @@ browser or emitted programs again. Native compiler binaries absent from the
 artifact cannot be independently rehashed. Browser/mobile/hardware and
 cross-host reproducibility claims remain restricted to their separately
 recorded qualification scope.
+
+## Compare the independent consumer build
+
+`compare-packages.py` binds the main and consumer packages to their successful
+audit reports, rechecks every packaged file and decoded target payload, and
+compares the actual bytes without normalization. It records exact manifest
+field differences; only native executable/inventory hashes and the original
+native payload hashes are classified as known provenance metadata. Other
+manifest changes remain separately visible.
+
+```sh
+python3 compare-packages.py --main-package /absolute/path/ack-wasm-c97d283d.zip \
+  --main-audit /absolute/path/package-audit/report.json \
+  --consumer-artifact /absolute/path/ack-consumer-wasm-c97d283d.zip \
+  --consumer-audit /absolute/path/native-audit/consumer-package-audit.json \
+  --output /absolute/path/package-audit/same-source-comparison.json
+```
+
+The comparison also accepts `--consumer-package` for a previously retained
+inner archive, checked against the consumer audit's exact package digest.
+`--preserve-consumer-package` saves that inner archive when requested.
+Agreement between these two builds is limited to this source and these runs;
+it is not a compiler rerun or a general cross-host reproducibility result.
