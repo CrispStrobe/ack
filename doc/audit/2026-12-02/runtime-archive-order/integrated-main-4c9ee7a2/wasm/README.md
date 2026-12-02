@@ -1,15 +1,19 @@
-# Latest-main WASM qualification — in progress
+# WASM qualification for source 4c9ee7a2
 
 Source `4c9ee7a2d19df66f12568a034bdc3f3c14e91806` includes PR #122's
 C frontend change after the separately audited archive integration at
 `d2da1324`. The original [WASM run 46960853697](https://github.com/CrispStrobe/ack/actions/runs/46960853697),
-job `143748137870`, is still in progress at this checkpoint. Its broad artifact
-and matrix qualification remain open. The separately audited current-source
-release-workflow package now passes the focused local initializer replay:
+job `143748137870`, has completed all 69 actual steps successfully. Its
+[completed artifact audit](completed-main/README.md) verifies exact source,
+package bytes, full matrix membership, retained executable comparisons and
+EM regeneration, plus actual agreement with the published release. Each full
+host has 592 byte matches, 408 checked executions and 184 explicitly unexecuted
+cells. The separately audited current-source release-workflow package also
+passes the focused local initializer replay:
 six native/hosted byte comparisons and twelve checked execution observations.
-This is a local Node/CP/M/EM result, not a new browser result or a substitute
-for the pending broad workflow. The predecessor's completed broad
-qualification remains in its own directory.
+That focused replay is a local Node/CP/M/EM result with separate counts and
+source bindings. Browser qualification belongs to the completed broad workflow.
+The predecessor's completed broad qualification remains in its own directory.
 
 ## Independent source and matrix membership
 
@@ -91,7 +95,7 @@ The [source-addressed package audit](../brickwright-release/README.md) verifies
 [artifact 15652061496](https://github.com/CrispStrobe/ack/actions/runs/46961761423/artifacts/15652061496)
 from workflow `46961761423`, outer SHA-256
 `e1ffc583c2826fad643dabc5a48dd492026a1c5cf07498845f37031c97fdf18d`.
-It is a separate build from the pending broad WASM workflow. Its package
+It is a separate build from the completed broad WASM workflow. Its package
 manifest and the audited native package both identify clean implementation
 source `4c9ee7a2`. The audit establishes package bytes independently; public
 release publication has its own status in that release record.
@@ -156,6 +160,7 @@ node doc/audit/2026-12-02/runtime-archive-order/integrated-main-4c9ee7a2/wasm/re
 
 The harness verifies package hashes and exact source identity before running.
 An unavailable, timed-out, crashed or mismatched selected route cannot become
-a passing execution. The broad four-host matrix, its artifact audit and
-source-derived membership comparison remain pending separately; no new
-desktop-browser, mobile/webview or physical-hardware result is claimed here.
+a passing execution. The [completed broad four-host audit](completed-main/README.md)
+records the separate browser, retained-byte and source-derived membership
+results. The focused replay adds no browser, mobile/webview or physical-hardware
+execution result.
