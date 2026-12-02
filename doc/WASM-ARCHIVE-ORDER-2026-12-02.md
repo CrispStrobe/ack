@@ -14,7 +14,7 @@ main changes and runs its new regressions before integration.
 | Combined implementation | `4824d11ee55cde078fabeabac2f33cccf014ff18`, tree `31c00ba989fa2047a400f3ed568d51a9216e86bf`; preserves both histories and adds the premerge gates |
 | Completed predecessor workflow | [WASM run 46922891549](https://github.com/CrispStrobe/ack/actions/runs/46922891549), bound to `7dffb798` |
 | Delivered default | `4ce1a9b19285771b14a86b104b3f97285de3052d`, unchanged by this continuation |
-| Current combined qualification | All seven applicable candidate jobs, independent artifact audits and fresh local smoke passed; integrated at `d2da1324` with the identical complete tree; final main qualification and delivery remain open |
+| #121 candidate/integration qualification | All seven applicable candidate jobs, independent artifact audits and fresh local smoke passed; integrated at `d2da1324` with the identical complete tree. The later #122 merge creates the current boundary tracked in the [delivery record](WASM-DELIVERY-2026-12-02.md). |
 
 The main-side changes and #121's changes have disjoint paths. Main nevertheless
 includes substantive compiler changes, notably #119's C frontend and optimizer
@@ -23,9 +23,11 @@ Earlier merged work includes #115's static frames, #117's runtime matrix,
 #118's five-target release execution gate and #120's emulator checkout repair.
 Their histories are retained instead of replaying the old branches.
 
-The branch inventory also identified `feat/cem-odd-local-init` at `af6fb08a`,
-now preserved in draft [PR #122](https://github.com/CrispStrobe/ack/pull/122). It remains
-outside this candidate and unqualified here. The documentation checkpoint
+At the candidate checkpoint, the branch inventory also identified
+`feat/cem-odd-local-init` at `af6fb08a`, then preserved in draft
+[PR #122](https://github.com/CrispStrobe/ack/pull/122). It was outside this
+candidate and unqualified here; its subsequent integration is recorded below.
+The documentation checkpoint
 `checkpoint/wasm-delivery-notes-20261202` at `ac9cba2b` and archival evidence
 `evidence/wasm-integrated-delivery-20261202` at `367032a9` preserve earlier
 `c97d283d` package, native, Windows and assembly-oracle audits. Their useful
@@ -113,13 +115,14 @@ entries from `4824d11e`, as checked by its
 [content-identity record](audit/2026-12-02/runtime-archive-order/documentation-content-identity.json).
 Its evidence updates therefore leave the implementation under CI unchanged.
 
-### Current-source continuation
+### Historical candidate continuation
 
 The [implementation review](audit/2026-12-02/runtime-archive-order/candidate-4824d11e/implementation-review.json)
 checks the complete 33-file delta against main `21d71c8f` and finds no blocking
-defect. All 28 source-order controls pass. Draft #122 changes disjoint paths,
-but its cross-target C frontend change would require new qualification if it
-were integrated; it is not part of this candidate.
+defect. All 28 source-order controls pass. At that checkpoint, draft #122
+changed disjoint paths, but its cross-target C frontend change required new
+qualification before delivery. It is not part of this candidate; the later
+combined source `4c9ee7a2` is qualified separately.
 
 The [initial CI snapshot](audit/2026-12-02/runtime-archive-order/candidate-4824d11e/initial-ci.json)
 recorded passing Linux, numerical and both consumer jobs at `4824d11e`, while

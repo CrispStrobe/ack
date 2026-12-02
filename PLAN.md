@@ -13,7 +13,9 @@ main `4c9ee7a2`, including the archive repair and local-initializer change.**
 [PR #121](https://github.com/CrispStrobe/ack/pull/121) was qualified before
 integration at `d2da1324`. Its delayed main workflows have now completed, and
 the downloaded broad WASM artifact has passed independent retained-byte
-verification. Candidate and integrated packages are being compared separately.
+verification. Their independently built packages match across all 145
+non-manifest assets, 551 decoded payloads and 218 complete normalized runtime
+archives; the predecessor's separate published release is also verified.
 
 [PR #122](https://github.com/CrispStrobe/ack/pull/122) subsequently merged as
 `4c9ee7a2d19df66f12568a034bdc3f3c14e91806`, changing the shared C frontend's
@@ -21,8 +23,13 @@ odd-sized local-initializer copy and adding its regression. The existing
 [documentation PR #123](https://github.com/CrispStrobe/ack/pull/123) now includes
 that complete main history; no implementation branch is replayed. Its
 `ci:compiler` label requests macOS and Windows checks on the combined source,
-which ordinary main pushes skip. Those jobs, current-main hosted/native checks,
-rebuilt packages and public-package identity remain required before delivery.
+which ordinary main pushes skip. Current-main Linux, numerical and both
+consumer jobs have passed. Its Linux package/relocation, Windows installer
+bytes, and source-addressed public WASM release have passed independent audits.
+A focused replay of the new local-initializer regression passes six native/WASM
+binary comparisons and twelve checked execution observations, including the
+deliberately failing controls. The original-main full WASM run and separate
+macOS/Windows compiler jobs remain open, as does guarded delivery.
 
 The [delivery record](doc/WASM-DELIVERY-2026-12-02.md) separates the completed
 candidate results, the resumed `d2da1324` audit and the new `4c9ee7a2` gates.
@@ -700,8 +707,10 @@ compiler and target runtime, and packaging is reproducible.
   update isolation. The [offline continuation](doc/WASM-OFFLINE-2026-11-30.md)
   records exact source/package boundaries, the Firefox lifecycle assertion
   correction and the pinned-WebKit cache-persistence repair. Its implementation is integrated through PR #57; PR #55 is closed as
-  superseded. Current combined CI and delivery are tracked in
-  [PR #63](https://github.com/CrispStrobe/ack/pull/63).
+  superseded. The subsequent combined qualification was tracked in
+  [PR #63](https://github.com/CrispStrobe/ack/pull/63); the current continuation
+  is [PR #123](https://github.com/CrispStrobe/ack/pull/123), with exact source
+  boundaries in the [delivery record](doc/WASM-DELIVERY-2026-12-02.md).
 - [ ] Extend measured browser/application qualification to mobile devices and
   embedded webviews.
 
@@ -768,7 +777,9 @@ The [CP/M execution continuation](doc/WASM-CPM-RUNNER-2026-11-30.md) tracks
 the exact clean `0317e3c3` local qualification and preserved package, separately
 from compiler hosting and earlier offline PR #55 evidence. All three local
 steps above are complete; PR #57 is now integrated, while its earlier queued full-native gate remains
-a separately recorded boundary. PR #63 requires fresh combined qualification. It reuses ACK's CPU/BIOS/BDOS implementation and project-owned startup
+a separately recorded boundary. PR #63 subsequently required its own combined
+qualification; the [delivery record](doc/WASM-DELIVERY-2026-12-02.md) tracks
+the current source and PR #123. This runner reuses ACK's CPU/BIOS/BDOS implementation and project-owned startup
 image. It is not EM interpretation, a WebAssembly application backend, a Z80
 core or broader CP/M compatibility. The same current Wasm priority and
 source-bound qualification policy apply.

@@ -18,8 +18,13 @@ checks, independent package/installer verification and fresh local smoke.
 PR #121 integrated at `d2da1324`, with the identical complete tree; its delayed
 main workflows have completed and its broad WASM bytes are independently
 verified. PR #122 has since merged at `4c9ee7a2`, adding the shared C frontend
-local-initializer repair. Fresh checks of that combined source and guarded
-`main`/`default` alignment remain open.
+local-initializer repair. That combined source passes Linux, numerical and
+consumer CI; its Linux package/relocation, Windows installer bytes and
+[published WASM release](https://github.com/CrispStrobe/ack/releases/tag/brickwright-wasm-4c9ee7a2d19df66f12568a034bdc3f3c14e91806)
+are independently verified. Focused initializer qualification passes six
+native/WASM byte comparisons and twelve checked execution observations.
+The original-main full WASM run, separate macOS/Windows compiler jobs and
+guarded `main`/`default` alignment remain open.
 The [delivery record](doc/WASM-DELIVERY-2026-12-02.md)
 keeps each result bound to its own source revision.
 

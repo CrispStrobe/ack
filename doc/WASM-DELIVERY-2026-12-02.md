@@ -26,7 +26,40 @@ The already-existing [Brickwright release dispatch 46961761423](https://github.c
 also targets this source; it is not duplicated. Ordinary pushes skip macOS
 and Windows compiler jobs. Applying `ci:compiler` to #123 requests those
 current-source jobs in [run 46962288066](https://github.com/CrispStrobe/ack/actions/runs/46962288066).
-The run request and queued jobs are not passing qualification results.
+Its immutable run head is `2f2f75c6`; the observed Windows merge checkout
+`068b39fd` has the same complete tree as that head and all 7,995 implementation
+leaves equal current main. The source receipts are retained separately in the
+[native-host audit](audit/2026-12-02/runtime-archive-order/integrated-main-4c9ee7a2/native-hosts/README.md).
+The run request, queued jobs and early source receipts are not completed native
+host qualification results.
+
+### Completed and remaining combined-source gates
+
+| Check | Current result and evidence |
+| --- | --- |
+| Linux compiler/runtime | Run `46960853643`, job `143748137460`: all 72 actual steps passed. The [package audit](audit/2026-12-02/runtime-archive-order/integrated-main-4c9ee7a2/native-linux/README.md) verifies 770 files, 32 unique compile/link receipts and 16 expected-output executions, with the original staging tree hidden during relocation. |
+| Numerical runtime and consumers | Numerical run `46960853618`: all 13 actual steps passed. Both consumer jobs in `46960853661` passed; each has nine successful steps and a skipped optional failure-artifact step. [Exact run/job snapshots](audit/2026-12-02/runtime-archive-order/integrated-main-4c9ee7a2/numerical-consumer-ci.json) retain the source identities. |
+| Generic Windows package | The package job in `46960853665` passed all seven steps. The [installer audit](audit/2026-12-02/runtime-archive-order/integrated-main-4c9ee7a2/native-windows/README.md) verifies the wrapper, checksums, source receipt and x86-64 PE bytes; it does not install or execute the installer, or substitute for native compiler CI. |
+| Public WASM release | Run `46961761423` passed all 14 package and four publication steps. The [strict release audit](audit/2026-12-02/runtime-archive-order/integrated-main-4c9ee7a2/brickwright-release/README.md) verifies all 146 entries, 551 decoded payloads, 218 canonical archives, the exact source tag and all four public API asset identities against downloaded workflow bytes. |
+| Focused #122 initializer regression | The [retained replay](audit/2026-12-02/runtime-archive-order/integrated-main-4c9ee7a2/wasm/initializer-replay-summary.json) compares six native/WASM binaries and checks twelve executions across CP/M's two-byte and EM44's four-byte models. Positive `-O0`/`-O1` cases and deliberate failures pass their explicit contracts. |
+| Full original-main WASM/browser gate | Run `46960853697` resumed after its dependency step was delayed. Its own completed workflow and artifact audit remain open. The earlier stalled observation and [resumption observation](audit/2026-12-02/runtime-archive-order/integrated-main-4c9ee7a2/wasm/resumed-workflow-observation.json) are retained. |
+| macOS and Windows compiler hosts | Run `46962288066` remains open. Its source equivalence has been checked; completed host results remain required. |
+
+The existing full WASM run on the reconciliation checkpoint,
+[46962273125](https://github.com/CrispStrobe/ack/actions/runs/46962273125), is
+also progressing. Its [separate source record](audit/2026-12-02/runtime-archive-order/integrated-main-4c9ee7a2/implementation-equivalent-2f2f75c6/README.md)
+preserves `2f2f75c6` rather than relabelling that run as the original-main run.
+Both sources share all implementation leaves; any eventual package comparison
+must still compare their actual bytes and retain both manifest identities.
+
+The initializer replay uses the exact pinned core fixture and header with a
+documented entry-point rename and a small failure-count driver. Its negative
+CP/M control requires exact failure output plus the target's normal warm-return
+termination; ordinary CP/M startup does not propagate C `exit(9)` through the
+runner's separate BDOS status extension. The initial mistaken status assumption
+and corrected target-specific contract are preserved. EM44's negative control
+requires exit 9. These twelve Node/native observations are separate from the
+four-host matrix and do not claim new browser or language-conformance coverage.
 
 The earlier integration `d2da1324` now has successful Linux, numerical,
 consumer, full WASM, native-package and Brickwright publication workflows.
@@ -34,8 +67,12 @@ Its [full WASM run 46946428844](https://github.com/CrispStrobe/ack/actions/runs/
 produced artifact `15646048082`, 195,933,754 bytes, SHA-256
 `0cb7e708f8ca7561f87cde04750048ca71b638b5fc95bcf10d3e6051e1c8098f`.
 Independent verification reconstructs source identity and checks its retained
-package, executable comparisons and EM regeneration. The separate package
-comparison and published-release audit are in progress. Neither those results
+package, executable comparisons and EM regeneration. The separate
+[candidate/main comparison](audit/2026-12-02/runtime-archive-order/integrated-main-d2da1324/candidate-main-comparison/result.json)
+and [published-release audit](audit/2026-12-02/runtime-archive-order/integrated-main-d2da1324/brickwright-release/COMPLETED-AUDIT.md)
+are complete: all 145 non-manifest assets, 551 decoded payloads and 218 complete
+normalized runtime archives match across the independently built packages.
+Neither those results
 nor #121's completed macOS/Windows checks are relabelled as evidence for #122.
 
 ## Qualified #121 source boundaries
@@ -113,13 +150,15 @@ and candidate `4824d11e`; the complete tree remains
 The [integration receipt](audit/2026-12-02/runtime-archive-order/integrated-main-d2da1324/initial-integration.json)
 records that boundary and the unchanged `default` ref.
 
-The main push is expected to run Linux, numerical, two consumer jobs, full
+At that integration checkpoint, the main push was expected to run Linux,
+numerical, two consumer jobs, full
 WASM, generic package source/Windows jobs and the source-addressed Brickwright
-package/publish jobs. Their actual outcomes and main artifact audits remain
-open. Keep main stable while those jobs qualify `d2da1324`, then close the
-documentation-only continuation and verify its implementation identity before
-the non-forced default update. Published package provenance stays bound to
-the exact implementation revision it built.
+package/publish jobs. Those workflows subsequently passed; the completed broad
+WASM, package comparison and published-release audits are linked above. The
+later #122 merge introduced the current `4c9ee7a2` qualification boundary.
+The documentation-only closeout and non-forced default update now depend on
+that combined source. Published package provenance stays bound to the exact
+implementation revision it built.
 
 ### Historical interruption checkpoint
 
