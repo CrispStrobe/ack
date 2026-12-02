@@ -1,10 +1,10 @@
 # WASM delivery qualification — 2 December 2026
 
-**Current main is `4c9ee7a2`, after #121 and #122. Its identical implementation
-has completed full WASM/browser qualification at reconciled PR source
-`2f2f75c6`, and the audited package bytes match its published release.** Linux,
-Windows, numerical and consumer checks are complete. The original-main full
-WASM run and macOS host qualification remain open. `default` stays at
+**Current main is `4c9ee7a2`, after #121 and #122. Full WASM/browser qualification
+has passed at that exact source and separately at reconciled PR source
+`2f2f75c6`; both audited packages match the published release's delivered
+content.** Linux, Windows, numerical and consumer checks are complete. macOS
+host qualification remains open while the isolated Intel replay runs. `default` stays at
 `4ce1a9b1` until the remaining gates and guarded alignment finish. Earlier
 qualification and failure records retain their original identities.
 
@@ -47,14 +47,14 @@ capacity warning. The reviewed isolated Intel replay is now executing in
 | Public WASM release | Run `46961761423` passed all 14 package and four publication steps. The [strict release audit](audit/2026-12-02/runtime-archive-order/integrated-main-4c9ee7a2/brickwright-release/README.md) verifies all 146 entries, 551 decoded payloads, 218 canonical archives, the exact source tag and all four public API asset identities against downloaded workflow bytes. |
 | Focused #122 initializer regression | The [retained replay](audit/2026-12-02/runtime-archive-order/integrated-main-4c9ee7a2/wasm/initializer-replay-summary.json) compares six native/WASM binaries and checks twelve executions across CP/M's two-byte and EM44's four-byte models. Positive `-O0`/`-O1` cases and deliberate failures pass their explicit contracts. |
 | Full WASM/browser qualification of the identical implementation | Run `46962273125` passed all 69 steps at `2f2f75c6`. The [independent audit](audit/2026-12-02/runtime-archive-order/integrated-main-4c9ee7a2/implementation-equivalent-2f2f75c6/README.md) reconstructs all 9,235 source leaves and verifies the actual packages, complete 148-pair/four-host matrix, strict membership and 2,460-member/34-archive EM regeneration. Each full host retains 184 explicitly unexecuted cells. |
-| Full original-main WASM/browser gate | Run `46960853697` resumed after an earlier observation showed four completed steps and no active-step marker. Its own completed workflow and artifact audit remain open. The earlier stalled observation and [resumption observation](audit/2026-12-02/runtime-archive-order/integrated-main-4c9ee7a2/wasm/resumed-workflow-observation.json) are retained; they do not establish the delay's cause. |
+| Full original-main WASM/browser gate | Run `46960853697`, job `143748137870`, passed all 69 actual steps at exact source `4c9ee7a2`. Its [independent artifact audit](audit/2026-12-02/runtime-archive-order/integrated-main-4c9ee7a2/wasm/completed-main/README.md) verifies all 9,148 source leaves, complete package and matrix membership, retained executable bytes and EM regeneration. All 145 non-manifest files, 551 payloads and 218 normalized archives match the separately audited published release. |
 | Windows compiler host | Job `143753388064` in run `46962288066` passed all eleven steps. Its [source-bound summary](audit/2026-12-02/runtime-archive-order/integrated-main-4c9ee7a2/native-hosts/windows-job-summary.json) and separately downloaded installer audit corroborate checkout `068b39fd`, whose implementation is identical to main. The installer remains labelled with its actual checkout, and no installer execution is claimed. |
 | macOS compiler host | Both arm64 attempts ended without a runner or test step; attempt 2's [annotations](audit/2026-12-02/runtime-archive-order/integrated-main-4c9ee7a2/native-hosts/macos-attempt-2-browser-annotations.json) report hosted-runner acquisition failure and an arm64 capacity warning. The isolated Intel job `143815472278` in run `46979284131` is executing the unchanged Mac test commands against exact source `4c9ee7a2`. Its preflight passed, but a completed build and actual host receipt remain required. |
 
 The completed [reconciliation-source run 46962273125](https://github.com/CrispStrobe/ack/actions/runs/46962273125)
 and its [source-specific audit](audit/2026-12-02/runtime-archive-order/integrated-main-4c9ee7a2/implementation-equivalent-2f2f75c6/README.md)
-remain bound to `2f2f75c6`; they do not relabel the still-running original-main
-workflow. Its actual artifact `15657141190` is 195,962,013 bytes, SHA-256
+remain bound to `2f2f75c6`; they do not relabel the original-main workflow.
+Its actual artifact `15657141190` is 195,962,013 bytes, SHA-256
 `f2c8ea5856fe3816eac94a819b8ff1639872e4424adb502632554c7177915dd6`.
 The [actual package comparison](audit/2026-12-02/runtime-archive-order/integrated-main-4c9ee7a2/implementation-equivalent-2f2f75c6/release-package-comparison.json)
 confirms all 145 non-manifest files, 551 decoded payloads and 218 complete
@@ -62,6 +62,17 @@ normalized archives are byte-identical to the independently audited published
 `4c9ee7a2` package. Functional manifest metadata agrees. The complete source
 trees, manifests, native staging provenance and ZIP bytes retain their distinct
 identities; the implementation comparison covers all 7,995 leaves.
+
+The original-main artifact `15659160158` is independently downloaded and
+verified at **195,957,982 bytes**, SHA-256
+`18266504fe1decb81f700dc85b6e091ff7254762972f9d35aa914ca79b78f772`.
+Its [completed audit](audit/2026-12-02/runtime-archive-order/integrated-main-4c9ee7a2/wasm/completed-main/README.md)
+reconstructs the exact 9,148-leaf source inventory and preserves a compact
+585,852-byte receipt bundle. Each of Node, Chromium, Firefox and WebKit has
+592 native-byte matches, 408 checked executions and 184 explicitly unexecuted
+cells. Isolated MIPS covers native and Node only. The earlier stalled
+observation and [resumption record](audit/2026-12-02/runtime-archive-order/integrated-main-4c9ee7a2/wasm/resumed-workflow-observation.json)
+remain historical evidence and do not establish the delay's cause.
 
 The initializer replay uses the exact pinned core fixture and header with a
 documented entry-point rename and a small failure-count driver. Its negative

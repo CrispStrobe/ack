@@ -10,21 +10,24 @@ language/runtime repairs, an 8051/STC route and a WebAssembly-hosted compiler.
 **Current state (2 December 2026):** main `4c9ee7a2` includes
 [PR #121's runtime archive ordering and MINIX68K repair](doc/WASM-ARCHIVE-ORDER-2026-12-02.md)
 and PR #122's shared C frontend local-initializer change. The full 69-step
-WASM workflow passed at reconciled PR source `2f2f75c6`, whose 7,995
-implementation leaves are identical to main. Its independently audited
+WASM workflow passed at exact main source `4c9ee7a2` and separately at
+reconciled PR source `2f2f75c6`, whose 7,995 implementation leaves are identical
+to main. Each independently audited
 **148-pair/23-target matrix** records 592 native-byte comparisons, 408 checked
 target executions and 184 explicitly unexecuted cells in each of Node,
 Chromium, Firefox and WebKit. All 145 non-manifest files, 551 payloads and
 218 normalized archives match the independently built
 [published WASM release](https://github.com/CrispStrobe/ack/releases/tag/brickwright-wasm-4c9ee7a2d19df66f12568a034bdc3f3c14e91806)
-at `4c9ee7a2`; both source and manifest identities remain explicit.
+at `4c9ee7a2`; each source, manifest and package ZIP retains its own identity.
 
 Linux, Windows, numerical and consumer qualification have passed for this
 implementation. Linux package relocation and Windows installer bytes are
 independently audited. Focused initializer qualification adds six native/WASM
-byte comparisons and twelve checked execution observations. The separate
-original-main full WASM run, macOS host qualification and guarded `main`/`default`
-alignment remain open. `default` still records the completed delivery at
+byte comparisons and twelve checked execution observations. macOS host
+qualification and guarded `main`/`default` alignment remain open. The isolated
+Intel Mac replay is executing the unchanged native commands against exact
+source `4c9ee7a2`; the two arm64 attempts ended before runner assignment.
+`default` still records the completed delivery at
 `4ce1a9b1`.
 The [delivery record](doc/WASM-DELIVERY-2026-12-02.md)
 keeps each result bound to its own source revision.
