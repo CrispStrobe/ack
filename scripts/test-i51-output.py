@@ -195,10 +195,12 @@ def main():
         report['tools'][str(args.baseline_backend)] = sha(args.baseline_backend)
     sources = [(Path(name).stem, Path(name).suffix, (ROOT / name).read_bytes(), name)
                for name in FIXTURES]
+    # More than 32 KB of assembly even with be's call thunks (which leave
+    # each call 2 lines).
     large = ('int sink(int);\nint grow(int x) {\n' +
-             ''.join('x=sink(x+%d);\n' % i for i in range(512)) +
+             ''.join('x=sink(x+%d);\n' % i for i in range(1024)) +
              'return x;}\nint main(void){return grow(7);}\n').encode()
-    sources.append(('large-procedure', '.c', large, 'generated:512 calls with distinct constants'))
+    sources.append(('large-procedure', '.c', large, 'generated:1024 calls with distinct constants'))
     sources = [(name, suffix, data, source, 'stc12', [])
                for name, suffix, data, source in sources] if not args.code_window_only else []
     if not args.skip_code_window:
@@ -261,7 +263,7 @@ def main():
                 row.update(assemblyBytes=len(records[0][1]), assemblySha256=sha(result_dir / 'native.stdout.bin'),
                            wasm=info, passed=not info['aborted'] and not info['crash'] and
                            all(record == records[0] for record in records) and records[0][0] == expected_exit)
-                if source.startswith('generated:512'):
+                if source.startswith('generated:1024'):
                     row['passed'] = row['passed'] and row['assemblyBytes'] > 32768
                 if source == 'tests/wasm/i51-float-output.c':
                     assembly = records[0][1]
