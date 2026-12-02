@@ -184,6 +184,7 @@ jobs:
         run: |
           python3 tests/wasm/build.py
           python3 tests/wasm/em-library-rebuild.py
+          python3 tests/wasm/i51-output.py
           node tests/wasm/targets.mjs
           node tests/wasm/requests.mjs
           node tests/wasm/offline-contract.mjs
