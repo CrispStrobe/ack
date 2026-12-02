@@ -91,6 +91,22 @@ documentation-only continuation and verify its implementation identity before
 the non-forced default update. Published package provenance stays bound to
 the exact implementation revision it built.
 
+### Interruption checkpoint
+
+At 2026-12-02 18:53:22 UTC, direct main check-runs and workflow-run APIs returned zero
+entries for `d2da1324`. GitHub's observed status update reported Actions recovery
+with delayed background work. The local execution environment also became
+unavailable before any main artifact could be audited. This is an infrastructure
+boundary, not a passing main result.
+
+Completed candidate receipts are retained in remote checkpoint
+`7c649fc2295bd18022264750cc9c7078c37d3450`. The
+[resumption record](audit/2026-12-02/runtime-archive-order/integrated-main-d2da1324/README.md)
+preserves remaining gates, prepared native helpers, review limits and a release
+audit recovery recipe. Two unfinished convenience helper drafts were not
+recovered; no completed qualification depends on them. PR #123 targets main and
+remains a draft. `default` stays at `4ce1a9b1`.
+
 ## Earlier `c97d283d` checkpoint
 
 After #112's 8051 size changes, #110's documentation and #111's Occam evidence

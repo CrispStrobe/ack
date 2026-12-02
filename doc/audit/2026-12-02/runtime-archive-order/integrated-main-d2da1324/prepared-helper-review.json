@@ -1,0 +1,23 @@
+{
+  "status": "reviewed-as-unrun-preparation",
+  "reviewedBlobs": {
+    "linux": "fdb29f2b47ac2b7d7fe585b4d695aa7b2509f0aa",
+    "windows": "4040a2ca46a895c6fcd026fa7c3b11d28f52ec8c"
+  },
+  "findings": [
+    {
+      "scope": "linux",
+      "finding": "Checksum-file completeness and exact outer ZIP membership are not enforced; add explicit checks and replay before claiming that scope.",
+      "effect": "External ZIP SHA and nested tar/manifest checks remain; no main result exists."
+    },
+    {
+      "scope": "job-provenance",
+      "finding": "Linux identity IDs and Windows job ID require separate raw API/job-log review; these byte verifiers do not prove CI success."
+    },
+    {
+      "scope": "windows-pe",
+      "finding": "Expected 0x8664 is supported by the completed candidate artifact audit."
+    }
+  ],
+  "validation": "No executor or new compiler invocation was possible during this review; no new main pass is claimed."
+}

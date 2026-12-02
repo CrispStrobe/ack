@@ -1,0 +1,51 @@
+{
+  "schemaVersion": 1,
+  "status": "blocked-before-integrated-main-qualification",
+  "observedAtUtc": "2026-12-02 18:53:22 UTC",
+  "repository": "CrispStrobe/ack",
+  "main": "d2da1324bdf929dd35e86f4195ad20beeaf6c145",
+  "completeTree": "31c00ba989fa2047a400f3ed568d51a9216e86bf",
+  "candidate": "4824d11ee55cde078fabeabac2f33cccf014ff18",
+  "wholeCandidateTreePreserved": true,
+  "candidateActualPassedJobs": 7,
+  "default": "4ce1a9b19285771b14a86b104b3f97285de3052d",
+  "documentation": {
+    "pullRequest": 123,
+    "base": "main",
+    "draft": true,
+    "previousSavedCheckpoint": "7c649fc2295bd18022264750cc9c7078c37d3450"
+  },
+  "checkRunsResponse": {
+    "total_count": 0,
+    "check_runs": []
+  },
+  "workflowRunsResponse": {
+    "total_count": 0,
+    "workflow_runs": []
+  },
+  "environment": {
+    "status": "unavailable",
+    "effect": "No local process or new artifact verification can run; completed candidate audits were already committed."
+  },
+  "githubStatus": {
+    "observedAtUtc": "2026-12-02 18:40:47 UTC",
+    "url": "https://www.githubstatus.com/",
+    "incident": "https://www.githubstatus.com/incidents/121bhnw0ptrb",
+    "lastObservedUpdateUtc": "2026-12-02T18:23:00Z",
+    "summary": "Actions major outage remained listed; mitigation was applied and paused background work was being processed during recovery.",
+    "relationshipToMissingRuns": "Consistent with the observed delay; not independent proof of the cause of this specific push event."
+  },
+  "preservedPreparation": {
+    "nativeLinux": "Reconstructed helper and completed wrong-source rejection; positive replay and main audit pending.",
+    "nativeWindows": "Reconstructed helper; positive/negative replays and main audit pending.",
+    "brickwrightRelease": "Recovery recipe against committed helpers; two unfinished scratch helper drafts were not recovered and no controls or main release audit completed."
+  },
+  "remaining": [
+    "Inspect latest refs, branches and PRs before resuming",
+    "Observe and qualify all applicable integrated-main jobs",
+    "Audit actual main Linux/Windows/WASM and Brickwright artifacts",
+    "Compare independently audited candidate/main packages and verify published release identity",
+    "Finish documentation-only PR after implementation identity review",
+    "Guarded non-forced default fast-forward after all gates pass"
+  ]
+}

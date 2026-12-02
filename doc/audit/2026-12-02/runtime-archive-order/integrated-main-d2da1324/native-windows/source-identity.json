@@ -1,0 +1,20 @@
+{
+  "integratedMain": "d2da1324bdf929dd35e86f4195ad20beeaf6c145",
+  "candidate": "4824d11ee55cde078fabeabac2f33cccf014ff18",
+  "candidateNativeCheckout": "af50756e0d7920d4670487e0462517520c935183",
+  "completeTree": "31c00ba989fa2047a400f3ed568d51a9216e86bf",
+  "integratedParents": [
+    "21d71c8f6e3efe2e33ec997646c0b92cebebe0fa",
+    "4824d11ee55cde078fabeabac2f33cccf014ff18"
+  ],
+  "integratedCommitTime": "2026-12-02T19:35:42+01:00",
+  "sourceIdentity": "Integrated main, candidate, and prior actual native checkout have identical complete Git trees.",
+  "priorNativeQualification": {
+    "run": 46936223826,
+    "macosJob": 143658518974,
+    "windowsJob": 143658519584,
+    "conclusions": "success"
+  },
+  "expectedMainPolicy": "Native macOS is skipped on ordinary main pushes by ccpp.yml; the preceding exact-tree PR native job qualifies this source tree. release.yml builds a fresh Windows installer from integrated main.",
+  "sourceRead": "git show -s --format=%H,%T,%P,%cI"
+}

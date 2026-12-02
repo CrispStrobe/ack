@@ -1,0 +1,4 @@
+Preserved diagnostic excerpt from the completed wrong-source control.
+The full scratch log became inaccessible after executor loss.
+
+KeyError: "There is no item named 'ack-d2da1324bdf929dd35e86f4195ad20beeaf6c145-linux-x86_64.manifest.json' in the archive"

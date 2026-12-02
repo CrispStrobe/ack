@@ -30,6 +30,10 @@ MINIX68K links. Linux, macOS, Windows, numerical and consumer checks pass;
 the downloaded Windows installer also passes its byte/source audit.
 PR #121 is integrated at `d2da1324`, whose complete tree equals the candidate.
 Final main qualification and guarded default alignment remain open.
+The [resumption record](doc/audit/2026-12-02/runtime-archive-order/integrated-main-d2da1324/README.md)
+records zero registered main runs during the GitHub Actions incident and an
+unavailable execution environment. Completed candidate evidence and prepared
+audit procedures are saved remotely; remaining delivery gates stay open.
 Earlier evidence retains its original
 source identity. The 8051 implementation remains with its existing owner.
 
