@@ -1,0 +1,24 @@
+{
+  "status": "cancelled-before-execution",
+  "run": 46962288066,
+  "attempt": 2,
+  "job": 143787858124,
+  "head": "2f2f75c6f97761e40ab838044d310585dd8cfabc",
+  "recordedStartedAt": "2026-12-02T21:11:54Z",
+  "completedAt": "2026-12-02T21:34:42Z",
+  "runnerId": 0,
+  "runnerName": "",
+  "executedSteps": 0,
+  "conclusion": "cancelled",
+  "cancellationReason": "Unknown. The supported API records establish cancellation without runner assignment or steps; no compiler/build failure is inferred.",
+  "totalTargetedRetries": 1,
+  "furtherRetriesIssued": false,
+  "windowsPreserved": {
+    "originalJob": 143753388064,
+    "attempt2ApiRecord": 143787964596,
+    "conclusion": "success",
+    "sameStartedAt": "2026-12-02T20:39:30Z",
+    "sameCompletedAt": "2026-12-02T21:02:43Z"
+  },
+  "deliveryGate": "Current-implementation macOS qualification remains unfulfilled. Windows is complete; no macOS pass or final delivery is inferred."
+}

@@ -1,0 +1,23 @@
+{
+  "schemaVersion": 1,
+  "recordedAtUtc": "2026-12-02 21:47:17 UTC",
+  "workflowRun": 46962288066,
+  "attempt": 2,
+  "job": 143787858124,
+  "sourceType": "Public GitHub job annotations observed through the browser UI; distinct from the connector API records.",
+  "sourceUrl": "https://github.com/CrispStrobe/ack/actions/runs/46962288066/job/143787858124",
+  "observedAnnotations": {
+    "errorCount": 2,
+    "noticeCount": 1,
+    "internalServerError": true,
+    "correlationId": "8b76dce2-9b21-4d76-abe6-6aeab93e8793",
+    "hostedRunnerAcquisition": "GitHub reported that no hosted runner acquired this job after multiple attempts.",
+    "capacityNotice": "GitHub warned that macOS arm64 capacity constraints can lengthen job queues."
+  },
+  "interpretation": "The job failed before a hosted runner executed the qualification. This is not an ACK compiler failure or a macOS pass.",
+  "limits": [
+    "This observation identifies the annotations for attempt 2 only; it does not infer attempt 1's underlying cause.",
+    "The browser was signed out; the annotations were publicly visible. No authentication or workflow action was performed in the browser.",
+    "A separate Intel macOS qualification would cover that actual host architecture and could not convert either arm64 attempt into a pass."
+  ]
+}

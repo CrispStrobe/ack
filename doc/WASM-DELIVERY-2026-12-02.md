@@ -4,7 +4,7 @@
 has completed full WASM/browser qualification at reconciled PR source
 `2f2f75c6`, and the audited package bytes match its published release.** Linux,
 Windows, numerical and consumer checks are complete. The original-main full
-WASM run and the targeted macOS retry remain open. `default` stays at
+WASM run and macOS host qualification remain open. `default` stays at
 `4ce1a9b1` until the remaining gates and guarded alignment finish. Earlier
 qualification and failure records retain their original identities.
 
@@ -31,8 +31,10 @@ Its immutable run head is `2f2f75c6`; the observed Windows merge checkout
 leaves equal current main. The source receipts are retained separately in the
 [native-host audit](audit/2026-12-02/runtime-archive-order/integrated-main-4c9ee7a2/native-hosts/README.md).
 The early source receipt alone does not establish a completed native job.
-Windows has since completed as recorded below. macOS was cancelled before
-receiving a runner or running any steps; a targeted retry is pending.
+Windows has since completed as recorded below. Both macOS attempts were
+cancelled before receiving a runner or running any steps. The second attempt's
+public annotations report a hosted-runner acquisition failure and an arm64
+capacity warning; an isolated Intel macOS replay is being prepared.
 
 ### Completed and remaining combined-source gates
 
@@ -46,7 +48,7 @@ receiving a runner or running any steps; a targeted retry is pending.
 | Full WASM/browser qualification of the identical implementation | Run `46962273125` passed all 69 steps at `2f2f75c6`. The [independent audit](audit/2026-12-02/runtime-archive-order/integrated-main-4c9ee7a2/implementation-equivalent-2f2f75c6/README.md) reconstructs all 9,235 source leaves and verifies the actual packages, complete 148-pair/four-host matrix, strict membership and 2,460-member/34-archive EM regeneration. Each full host retains 184 explicitly unexecuted cells. |
 | Full original-main WASM/browser gate | Run `46960853697` resumed after an earlier observation showed four completed steps and no active-step marker. Its own completed workflow and artifact audit remain open. The earlier stalled observation and [resumption observation](audit/2026-12-02/runtime-archive-order/integrated-main-4c9ee7a2/wasm/resumed-workflow-observation.json) are retained; they do not establish the delay's cause. |
 | Windows compiler host | Job `143753388064` in run `46962288066` passed all eleven steps. Its [source-bound summary](audit/2026-12-02/runtime-archive-order/integrated-main-4c9ee7a2/native-hosts/windows-job-summary.json) and separately downloaded installer audit corroborate checkout `068b39fd`, whose implementation is identical to main. The installer remains labelled with its actual checkout, and no installer execution is claimed. |
-| macOS compiler host | Attempt 1 job `143753387481` was cancelled with no runner and zero steps. The [single targeted retry](audit/2026-12-02/runtime-archive-order/integrated-main-4c9ee7a2/macos-retry-operation.json) is attempt 2, job `143787858124`, queued on the same immutable run head. Its completed result and actual checkout evidence remain required. The cancellation cause is not established. |
+| macOS compiler host | Attempt 1 job `143753387481` and the single targeted retry, job `143787858124`, both ended without a runner or any test step. The second attempt's [public annotations](audit/2026-12-02/runtime-archive-order/integrated-main-4c9ee7a2/native-hosts/macos-attempt-2-browser-annotations.json) identify hosted-runner acquisition failure and warn of arm64 capacity constraints. An isolated source-pinned Intel replay is being prepared; no macOS pass is yet claimed. |
 
 The completed [reconciliation-source run 46962273125](https://github.com/CrispStrobe/ack/actions/runs/46962273125)
 and its [source-specific audit](audit/2026-12-02/runtime-archive-order/integrated-main-4c9ee7a2/implementation-equivalent-2f2f75c6/README.md)

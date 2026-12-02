@@ -23,7 +23,7 @@ Linux, Windows, numerical and consumer qualification have passed for this
 implementation. Linux package relocation and Windows installer bytes are
 independently audited. Focused initializer qualification adds six native/WASM
 byte comparisons and twelve checked execution observations. The separate
-original-main full WASM run, macOS compiler retry and guarded `main`/`default`
+original-main full WASM run, macOS host qualification and guarded `main`/`default`
 alignment remain open. `default` still records the completed delivery at
 `4ce1a9b1`.
 The [delivery record](doc/WASM-DELIVERY-2026-12-02.md)

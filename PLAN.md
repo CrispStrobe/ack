@@ -34,7 +34,7 @@ installer bytes are audited. Full WASM run `46962273125` also passed all 69
 steps at reconciliation source `2f2f75c6`, whose 7,995 implementation leaves
 equal main. Its independently audited package matches the published `4c9ee7a2`
 package across all 145 non-manifest assets, 551 payloads and 218 normalized
-archives. The original-main full WASM run and macOS compiler job remain open,
+archives. The original-main full WASM run and macOS host qualification remain open,
 as does guarded delivery; the two full runs retain their own identities.
 
 The [delivery record](doc/WASM-DELIVERY-2026-12-02.md) separates the completed

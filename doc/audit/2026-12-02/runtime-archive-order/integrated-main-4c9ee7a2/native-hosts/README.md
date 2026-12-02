@@ -1,6 +1,7 @@
 # Native host qualification for the 4c9ee7a2 implementation
 
-**Windows passed and its installer bytes are audited; macOS remains pending.**
+**Windows passed and its installer bytes are audited. macOS remains unqualified
+after two cancellations before runner assignment.**
 This record covers [native PR run 46962288066](https://github.com/CrispStrobe/ack/actions/runs/46962288066),
 whose immutable workflow head is `2f2f75c6f97761e40ab838044d310585dd8cfabc`.
 It is separate from the main-push Linux gate and the generic Windows package
@@ -99,10 +100,40 @@ The [retry record](macos-retry.json) and actual attempt-2
 [run](macos-attempt-2-initial-run.json)/[job](macos-attempt-2-initial-jobs.json)
 responses identify replacement macOS job `143787858124`, recorded at
 21:11:54 UTC, initially queued on the unchanged workflow head. No source,
-workflow, runner selection or timeout was changed. The cancellation cause
-remains unknown, and the request is not a macOS pass.
+workflow, runner selection or timeout was changed. At that request checkpoint,
+the cancellation cause was unknown; the request itself was not a macOS pass.
 
 Attempt 2 exposes the preserved Windows success as API job record
 `143787964596`, with the same original start/completion times. It is not counted
 as a new Windows execution. The original verified Windows job and its evidence
 remain recorded above. This subtask has issued no retry or trigger.
+
+## Second macOS attempt: cancelled before execution
+
+Replacement job `143787858124` was also cancelled, at **21:34:42 UTC**, with
+`runner_id: 0`, an empty runner name and no steps. The
+[attempt-2 summary](macos-attempt-2-summary.json) and final
+[job](macos-attempt-2-final-jobs.json)/[run](macos-attempt-2-final-run.json)
+records retain the unchanged immutable source and preserved Windows result.
+No additional retry of that arm64 job was issued. The API records did not expose
+a cause, and neither cancelled attempt supplies an ACK build result.
+
+The subsequently inspected public
+[job annotations](https://github.com/CrispStrobe/ack/actions/runs/46962288066/job/143787858124)
+report an internal server error and failure to acquire a hosted runner after
+multiple attempts, accompanied by a macOS arm64 capacity warning. The
+[browser observation](macos-attempt-2-browser-annotations.json) preserves the
+exact job, correlation ID and observation boundary. It is separate from the
+API receipts and does not infer attempt 1's cause. No login or workflow action
+was performed through the browser.
+
+The current-implementation macOS gate therefore remains unfulfilled. The
+Windows result, its independently audited package and the exact implementation
+content comparison remain valid, but they do not establish macOS qualification
+or completion of the final delivery gate.
+
+A separate source-pinned Intel macOS replay is being prepared to run the
+unchanged macOS qualification commands on a supported standard runner. It
+would qualify only the observed Intel host, retain both unsuccessful arm64
+attempts, and leave the compiler checkout at exact main `4c9ee7a2`. Preparation
+does not establish a successful execution or close the macOS gate.
