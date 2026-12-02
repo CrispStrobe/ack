@@ -24,9 +24,10 @@ Linux, Windows, numerical and consumer qualification have passed for this
 implementation. Linux package relocation and Windows installer bytes are
 independently audited. Focused initializer qualification adds six native/WASM
 byte comparisons and twelve checked execution observations. macOS host
-qualification and guarded `main`/`default` alignment remain open. The isolated
-Intel Mac replay is executing the unchanged native commands against exact
-source `4c9ee7a2`; the two arm64 attempts ended before runner assignment.
+qualification and guarded `main`/`default` alignment remain open. The first
+isolated Intel Mac replay at exact source `4c9ee7a2` reached its 30-minute job
+limit; a bounded replay with retained command logs is being prepared.
+The two arm64 attempts ended before runner assignment.
 `default` still records the completed delivery at
 `4ce1a9b1`.
 The [delivery record](doc/WASM-DELIVERY-2026-12-02.md)

@@ -4,7 +4,8 @@
 has passed at that exact source and separately at reconciled PR source
 `2f2f75c6`; both audited packages match the published release's delivered
 content.** Linux, Windows, numerical and consumer checks are complete. macOS
-host qualification remains open while the isolated Intel replay runs. `default` stays at
+host qualification remains open after the first isolated Intel replay reached
+its 30-minute job limit. A bounded replay is being prepared. `default` stays at
 `4ce1a9b1` until the remaining gates and guarded alignment finish. Earlier
 qualification and failure records retain their original identities.
 
@@ -34,8 +35,13 @@ The early source receipt alone does not establish a completed native job.
 Windows has since completed as recorded below. Both macOS attempts were
 cancelled before receiving a runner or running any steps. The second attempt's
 public annotations report a hosted-runner acquisition failure and an arm64
-capacity warning. The reviewed isolated Intel replay is now executing in
-[run 46979284131](https://github.com/CrispStrobe/ack/actions/runs/46979284131).
+capacity warning. The first isolated Intel replay in
+[run 46979284131](https://github.com/CrispStrobe/ack/actions/runs/46979284131)
+was cancelled after reaching its 30-minute job limit. Its actual host is
+macOS 15.7.9 on x86-64, and its clean checkout is exact source `4c9ee7a2`.
+The MIPS and source/host artifacts are retained, but no optimizer or EM
+metadata artifact was produced. A bounded retry with a retained command log
+is being prepared; a complete passing job remains required.
 
 ### Completed and remaining combined-source gates
 
@@ -49,7 +55,7 @@ capacity warning. The reviewed isolated Intel replay is now executing in
 | Full WASM/browser qualification of the identical implementation | Run `46962273125` passed all 69 steps at `2f2f75c6`. The [independent audit](audit/2026-12-02/runtime-archive-order/integrated-main-4c9ee7a2/implementation-equivalent-2f2f75c6/README.md) reconstructs all 9,235 source leaves and verifies the actual packages, complete 148-pair/four-host matrix, strict membership and 2,460-member/34-archive EM regeneration. Each full host retains 184 explicitly unexecuted cells. |
 | Full original-main WASM/browser gate | Run `46960853697`, job `143748137870`, passed all 69 actual steps at exact source `4c9ee7a2`. Its [independent artifact audit](audit/2026-12-02/runtime-archive-order/integrated-main-4c9ee7a2/wasm/completed-main/README.md) verifies all 9,148 source leaves, complete package and matrix membership, retained executable bytes and EM regeneration. All 145 non-manifest files, 551 payloads and 218 normalized archives match the separately audited published release. |
 | Windows compiler host | Job `143753388064` in run `46962288066` passed all eleven steps. Its [source-bound summary](audit/2026-12-02/runtime-archive-order/integrated-main-4c9ee7a2/native-hosts/windows-job-summary.json) and separately downloaded installer audit corroborate checkout `068b39fd`, whose implementation is identical to main. The installer remains labelled with its actual checkout, and no installer execution is claimed. |
-| macOS compiler host | Both arm64 attempts ended without a runner or test step; attempt 2's [annotations](audit/2026-12-02/runtime-archive-order/integrated-main-4c9ee7a2/native-hosts/macos-attempt-2-browser-annotations.json) report hosted-runner acquisition failure and an arm64 capacity warning. The isolated Intel job `143815472278` in run `46979284131` is executing the unchanged Mac test commands against exact source `4c9ee7a2`. Its preflight passed, but a completed build and actual host receipt remain required. |
+| macOS compiler host | Both arm64 attempts ended without a runner or test step; attempt 2's [annotations](audit/2026-12-02/runtime-archive-order/integrated-main-4c9ee7a2/native-hosts/macos-attempt-2-browser-annotations.json) report hosted-runner acquisition failure and an arm64 capacity warning. Intel job `143815472278` reached its 30-minute job limit, as confirmed by its [public annotations](audit/2026-12-02/runtime-archive-order/integrated-main-4c9ee7a2/native-hosts/intel-fallback/browser-timeout-annotations.json). Its source/host receipt and MIPS controls pass, but the cancelled make block and absent regression artifacts leave the whole-job gate open. |
 
 The completed [reconciliation-source run 46962273125](https://github.com/CrispStrobe/ack/actions/runs/46962273125)
 and its [source-specific audit](audit/2026-12-02/runtime-archive-order/integrated-main-4c9ee7a2/implementation-equivalent-2f2f75c6/README.md)

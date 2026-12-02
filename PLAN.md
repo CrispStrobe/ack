@@ -39,8 +39,10 @@ all 69 steps. Its independently downloaded artifact passes source, membership,
 retained-byte and release comparisons at exact source `4c9ee7a2`; the two
 full runs retain their own identities. macOS host qualification and guarded
 delivery remain open. After two arm64 attempts ended before runner assignment,
-the reviewed Intel macOS replay is executing the unchanged commands against
-exact source `4c9ee7a2` in run `46979284131`.
+the Intel macOS replay at exact source `4c9ee7a2` reached its 30-minute job
+limit in run `46979284131`. Its host/source and MIPS receipts are retained;
+the cancelled build is not a passing Mac result. A bounded replay with more
+build time and a retained command log is being prepared.
 
 The [delivery record](doc/WASM-DELIVERY-2026-12-02.md) separates the completed
 candidate results, the resumed `d2da1324` audit and the new `4c9ee7a2` gates.

@@ -1,7 +1,8 @@
 # Native host qualification for the 4c9ee7a2 implementation
 
-**Windows passed and its installer bytes are audited. macOS remains unqualified
-after two cancellations before runner assignment.**
+**Windows passed and its installer bytes are audited. The macOS gate remains
+open after two arm64 cancellations before runner assignment and a 30-minute
+timeout in the first Intel replay.**
 This record covers [native PR run 46962288066](https://github.com/CrispStrobe/ack/actions/runs/46962288066),
 whose immutable workflow head is `2f2f75c6f97761e40ab838044d310585dd8cfabc`.
 It is separate from the main-push Linux gate and the generic Windows package
@@ -132,7 +133,7 @@ Windows result, its independently audited package and the exact implementation
 content comparison remain valid, but they do not establish macOS qualification
 or completion of the final delivery gate.
 
-A separately reviewed source-pinned Intel macOS replay is executing in
+A separately reviewed source-pinned Intel macOS replay ran in
 [run 46979284131](https://github.com/CrispStrobe/ack/actions/runs/46979284131),
 job `143815472278`. The [publication record](intel-fallback/publication.json)
 binds workflow commit `6df1088d` to the reviewed isolated workflow tree and
@@ -142,6 +143,15 @@ source and actual Intel host identity. The other five workflows are manual
 only on this isolated branch, whose initial inventory shows one run and job.
 
 The [reviewed recipe](intel-fallback/preparation/README.md) retains trigger,
-source and step comparisons. A successful source/host preflight is not a
-completed build. Only an actual passing Intel job can close PLAN's generic
-macOS host gate; neither unsuccessful arm64 attempt is converted into a pass.
+source and step comparisons. The run ended cancelled after reaching its
+30-minute execution limit, confirmed in the
+[public annotations](intel-fallback/browser-timeout-annotations.json). Its
+downloaded source/host receipt identifies macOS 15.7.9 on x86-64 and the clean
+exact `4c9ee7a2` checkout. The completed MIPS artifact remains valid, but no
+optimizer or EM metadata artifact exists. Successful always-upload step
+conclusions do not establish that those absent files were produced.
+
+The [Intel attempt record](intel-fallback/README.md) keeps those partial results
+separate from whole-job qualification. A 60-minute replay with retained command
+logs is being prepared. Only an actual passing Intel job can close PLAN's
+generic macOS host gate; none of these cancelled attempts becomes a pass.
