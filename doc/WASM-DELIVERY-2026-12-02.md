@@ -29,13 +29,19 @@ regeneration gate and applicable native/consumer CI. Current-main runs are
 [numerical runtime](https://github.com/CrispStrobe/ack/actions/runs/46841265572),
 [packages](https://github.com/CrispStrobe/ack/actions/runs/46841265535) and
 [consumer matrix](https://github.com/CrispStrobe/ack/actions/runs/46841265525).
-At this checkpoint the consumer jobs pass; the other gates are still running
-or queued. Their artifacts require independent verification when available.
+At the 2 December 09:17 UTC checkpoint, native Linux, numerical runtime and
+both consumer jobs pass. The full WASM workflow has passed its language/target
+matrix and editor checks and is completing the later application and
+regeneration gates. The Windows packaging job remains queued. The completed
+native Linux and independently dispatched consumer WASM package audits are
+recorded below; the full workflow artifact still needs independent verification.
 
 Ordinary pushes deliberately skip `ccpp.yml`'s macOS and Windows jobs. The
 documentation reconciliation PR requests those existing jobs with
-`ci:compiler`. Its source-content comparison must show that only the reviewed
-documentation differs from the implementation under qualification. A skipped
+`ci:compiler`. In [run 46843274823](https://github.com/CrispStrobe/ack/actions/runs/46843274823),
+Windows has passed all 11 executed steps; macOS remains queued without an
+executed step. That run's head `55ef2c5f` differs from `c97d283d` only in the
+four reviewed documentation paths, with every other leaf identical. A skipped
 job, or a passing job on an older compiler, cannot close this boundary.
 
 Keep the 8051 implementation with its existing owner, preserve archival

@@ -549,13 +549,15 @@ separate; regressions feed Lane A rather than inflate acceptance statistics.
 ## Lane E — WebAssembly-hosted compiler (current priority)
 
 **Current delivery status (2026-12-02):** the [combined-source record](doc/WASM-DELIVERY-2026-12-02.md)
-closes all ten applicable CI jobs and the broad WASM/browser/offline and
-regeneration gates for predecessor `8ae423cd`. Its audited regeneration scope
-is 2,460 members, 34 archives and 2,528 executed recipes. Current candidate
-`2c48ceb8` incorporates the subsequently merged #107 compiler/runtime changes
-and needs fresh applicable CI, rebuilt packages and independent artifact
-verification before #108 integration, final main gates and main/default
-alignment. Mobile/webview qualification stays separate.
+records #108's completed delivery and main/default alignment at `4ce1a9b1`.
+The newer combined source `c97d283d` includes #112's 8051 size changes and
+#111's retained Occam evidence checks; it is undergoing its own full
+WASM/browser/offline, regeneration and applicable native/consumer gates.
+[PR #114](https://github.com/CrispStrobe/ack/pull/114) repairs the assembly
+section oracle without changing the compiler/runtime, with 87 fresh local
+native/Node-hosted assembly and diagnostic cases passing. Its branch CI and
+the newer combined source's artifact audit remain separate from the delivered
+baseline and its predecessors. Mobile/webview qualification stays separate.
 
 **Historical rebuild process cleanup continuation (2026-12-01):**
 [PR #108](https://github.com/CrispStrobe/ack/pull/108) fixes an independently
