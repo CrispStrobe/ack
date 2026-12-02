@@ -102,6 +102,13 @@ class RetainedEvidenceControls(unittest.TestCase):
                             "compiler command|compiler output")
         self.reject(lambda receipt, _: self.row(receipt, "hello")["command"].__setitem__(-1, "/tmp/wrong.exe"),
                     "execution command")
+        for name in ("hello", "syntax"):
+            with self.subTest(extra_flag=name):
+                self.reject(lambda receipt, _, name=name:
+                            self.row(receipt, name)["compile"]["command"].insert(3, "-DALTERED=1"),
+                            "unexpected compiler flags")
+        self.reject(lambda receipt, _: self.row(receipt, "syntax")["compile"]["command"].__setitem__(-1, "/tmp/another.ocm"),
+                    "wrong rejection compiler source")
 
     def test_file_roundtrip_requires_distinct_retained_bytes(self):
         def missing(receipt, output):
