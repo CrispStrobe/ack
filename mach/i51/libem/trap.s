@@ -9,7 +9,7 @@
 ! argument and is disarmed while it runs; rtt returns to the code after
 ! the trapping instruction. Without a handler the platform's .fatal runs.
 
-.define .trap, .trp, .sig, .sim, .lim, .rtt, .unimp
+.define .trap, .trapu, .trp, .sig, .sim, .lim, .rtt, .unimp
 
 ! Trap number in R6:R7.
 .trap:
@@ -32,10 +32,17 @@
 	rr a
 4:
 	djnz r5,3b
-	jnb 0xe0,2f		! ACC.0
-	ret
+	jb 0xe0,5f		! ACC.0
 2:
-	anl .tf,#0xe3		! not ignored: clear HIN, HOUT, HIN2
+	ljmp .trapu
+5:
+	ret
+
+! A trap that is not ignored; the runtime raises those that cannot be
+! (16 and up) here directly, so a program without ignorable traps does
+! not link .trap.
+.trapu:
+	anl .tf,#0xe3		! clear HIN, HOUT, HIN2
 	mov a,.trpl
 	orl a,.trph
 	jnz 4f
@@ -46,11 +53,12 @@
 	mov DPH,.trph
 	mov .trpl,#0
 	mov .trph,#0
-	ljmp .calldptr		! the handler's rtt returns to our caller
+	clr a
+	jmp @a+dptr		! the handler's rtt returns to our caller
 
 .trp:
 	lcall .pop16
-	sjmp .trap
+	ljmp .trap
 
 ! Push the old handler, install the popped one (-2: none).
 .sig:
@@ -93,4 +101,4 @@
 .unimp:
 	mov r6,#EILLINS
 	mov r7,#0
-	ljmp .trap
+	ljmp .trapu

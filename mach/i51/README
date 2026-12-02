@@ -169,8 +169,9 @@ Targets: STC12C5A60S2, STC15F2K60S2, STC89C52(RC), STC15W408AS, generic
     .isrtop    top of the interrupt handlers' own EM stack, which sits
                between .stacktop and .isrtop (96 bytes; 32 on the
                256-byte-xdata parts after the PR91 integration repair)
-    .minstack  EM stack a program must have left at reset, or it stops
-               with status 0xED before running
+    .minstack  EM stack a program must have left at reset; aslod -m
+               (the platform's descr) refuses to link a program whose
+               data and BSS leave less
     .stkgap    room kept between the EM stack and the heap: a full-frame
                entry traps ESTACK if SP would come within .stkgap of HP,
                and brk traps EHEAP if HP would come within .stkgap of SP
@@ -272,11 +273,10 @@ Targets: STC12C5A60S2, STC15F2K60S2, STC89C52(RC), STC15W408AS, generic
   generated from its part data (scripts/gen-i51-boot.py): the vector
   table, the console UART setup and the stack limits of section 4. The
   startup code (libem/start.s) sets SP above the idata variables,
-  clears idata up to there, checks that data, BSS and .minstack fit
-  below .stacktop (else exit status 0xED), copies initialised data from
-  code memory, clears BSS, copies the initialised idata variables, sets
-  .sp and .hp and calls _m_a_i_n. The exit status follows the program's UART output as
-  one byte: 0 on success, the trap number then 0xEE after an unhandled
+  clears idata up to there, copies initialised data from code memory,
+  clears BSS, copies the initialised idata variables, sets .sp and .hp
+  and calls _m_a_i_n. The exit status follows the program's UART output
+  as one byte: 0 on success, the trap number then 0xEE after an unhandled
   trap, the trap number then 0xED after a stack or heap overflow.
 
   C programs start in lang/cem/libcc.ansi/head_i51.s (c-ansi.o), not in

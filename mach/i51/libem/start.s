@@ -10,6 +10,7 @@
 !   .stacktop  top of the main EM stack (xdata)
 !   .isrtop    top of the interrupt EM stack, above .stacktop
 !   .minstack  EM stack (bytes) a program must have left at reset
+!              (aslod -m checks it at link time)
 ! The console is UART1, 9600 baud from 11.0592 MHz (timer 1, mode 2).
 
 .define .start, .putc, .getc, .exit, .fatal, .isave, .irestore
@@ -31,29 +32,16 @@ TI = 0x99
 	mov @r0,a
 	djnz r0,1b
 	lcall .uart
-	! Data, BSS and a minimal stack must fit below .stacktop; otherwise
-	! report 0xED instead of running into a trap.
+	! Data, BSS and a minimal stack fit below .stacktop: aslod -m checks
+	! that when it links the program (the platform's descr).
 	mov dptr,#endbss
 	mov .hpl,DPL		! the heap starts at endbss
 	mov .hph,DPH
-	mov a,DPL
-	add a,#.minstack
-	mov r6,a
-	clr a
-	addc a,DPH
-	mov r7,a
 	mov dptr,#.stacktop-4	! a bottom frame header: _m_a_i_n's frame
 	mov .spl,DPL
 	mov .sph,DPH
 	mov .lbl,DPL
 	mov .lbh,DPH
-	clr c
-	mov a,DPL
-	subb a,r6
-	mov a,DPH
-	subb a,r7
-	mov a,#0xed
-	jc .exit
 	! Copy initialised data: code[endrom ...] -> xdata[begdata, enddata);
 	! then clear up to endbss (BSS follows the data).
 	mov dptr,#enddata
@@ -122,8 +110,8 @@ TI = 0x99
 
 ! End of program: the status byte follows the output on the UART: the
 ! exit status; 0xEE after an unhandled trap and 0xED after a stack or
-! heap overflow, both preceded by the trap number; 0xED alone if the
-! program does not fit at reset. Then the CPU idles in SJMP $.
+! heap overflow, both preceded by the trap number. Then the CPU idles
+! in SJMP $.
 .exit:
 	lcall .putc
 1:

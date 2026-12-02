@@ -261,7 +261,7 @@
 	push DPH
 	mov r6,#21		! EMEMFLT
 	mov r7,#0
-	lcall .trap
+	lcall .trapu
 	pop DPH
 	pop DPL
 1:

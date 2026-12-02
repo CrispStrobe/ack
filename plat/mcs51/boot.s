@@ -24,7 +24,7 @@ T2L = 0xd7
 .define .stacktop, .isrtop, .minstack, .stkgap, .nullv, .uart
 .isrtop = 0x8000
 .stacktop = .isrtop - 96
-.minstack = 128		! checked at reset
+.minstack = 128		! checked at link time (aslod -m)
 .stkgap = 32		! EM stack kept above the heap
 
 .sect .text

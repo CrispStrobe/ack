@@ -14,7 +14,7 @@ import sys
 from pathlib import Path
 
 # plat: part data, the part, top of on-chip xdata, interrupt EM stack,
-#       minimal main EM stack checked at reset, vectors used, and the gap
+#       minimal main EM stack (checked by aslod -m), vectors used, and the gap
 #       the EM stack keeps above the heap (checked at each procedure entry
 #       and by brk). The 256-byte parts use a smaller heap gap, but retain
 #       32 bytes for interrupt frames independently of main-stack capacity.
@@ -90,7 +90,7 @@ def main():
          ".define .stacktop, .isrtop, .minstack, .stkgap, .nullv, .uart",
          f".isrtop = 0x{top:04x}",
          f".stacktop = .isrtop - {isrstack}",
-         f".minstack = {minstack}\t\t! checked at reset",
+         f".minstack = {minstack}\t\t! checked at link time (aslod -m)",
          f".stkgap = {stkgap}\t\t! EM stack kept above the heap",
          "",
          ".sect .text", ".sect .rom", ".sect .data", ".sect .bss", "",
