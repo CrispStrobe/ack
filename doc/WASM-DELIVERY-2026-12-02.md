@@ -118,7 +118,8 @@ and [attempt 2](https://api.github.com/repos/CrispStrobe/ack/check-runs/14311829
 identify failure to acquire a hosted runner after repeated attempts. Both also carry a notice that macOS arm64 capacity
 constraints can lengthen queues. This establishes runner-acquisition failure,
 not an ACK build result; the capacity notice provides context without proving
-the precise allocation cause for either job.
+the precise allocation cause for either job. The [saved runner diagnostics](https://github.com/CrispStrobe/ack/tree/29ff1caf59307e0e005c5378d317e34a99e37b76/doc/audit/2026-12-02/macos-runner-diagnostics)
+preserve both job responses and their annotations.
 
 After inspecting these previously unexamined annotations on 2 December, one
 targeted retry of cancelled job `143118291819` was requested. The candidate,
@@ -128,8 +129,9 @@ does not complete qualification: the macOS gate remains open until the
 required steps actually execute and pass.
 
 The third attempt, [job `143238388524`](https://github.com/CrispStrobe/ack/actions/runs/46758560055/job/143238388524),
-has received a runner. At this observation, setup, checkout, dependency
-installation, the MIPS-table controls and their artifact upload have passed;
+has received a runner. At the saved 2026-12-02T05:19:56Z observation, setup,
+checkout, dependency installation, the MIPS-table controls and their artifact
+upload have passed;
 the native build and regression step is running. This partial progress is
 recorded separately from a completed macOS result.
 
