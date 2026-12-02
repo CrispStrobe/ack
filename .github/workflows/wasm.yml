@@ -185,6 +185,7 @@ jobs:
           python3 tests/wasm/build.py
           python3 tests/wasm/em-library-rebuild.py
           python3 tests/wasm/i51-output.py
+          python3 tests/wasm/runtime-archive-order.py
           node tests/wasm/targets.mjs
           node tests/wasm/requests.mjs
           node tests/wasm/offline-contract.mjs
@@ -234,6 +235,10 @@ jobs:
           .obj/emu8051-stc/opcodes.c .obj/emu8051-stc/disasm.c
           .obj/emu8051-stc/stc12.c .obj/emu8051-stc/debug.c
           .obj/emu8051-stc/checkpoint.c -lm
+      - name: Check the release package before integration
+        run: >-
+          node tests/wasm/brickwright-package.mjs .obj/wasm/extracted
+          "$(git rev-parse HEAD)" .obj/emu8051-run
       - name: Check i51 binary32 arithmetic and subnormal comparisons
         run: |
           for target_part in stc12:0 mcs51:2; do

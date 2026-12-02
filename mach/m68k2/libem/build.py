@@ -1,11 +1,11 @@
 from build import PLATS
 from build.ack import ackclibrary
-from glob import glob
+from build.archive import sorted_glob
 
 for plat in PLATS:
     ackclibrary(
         name=f"lib_{plat}",
-        srcs=(glob("mach/m68k2/libem/*.s") + glob("mach/m68k2/libem/*.c")),
+        srcs=(sorted_glob("mach/m68k2/libem/*.s") + sorted_glob("mach/m68k2/libem/*.c")),
         plat=plat,
         deps=["h"],
     )

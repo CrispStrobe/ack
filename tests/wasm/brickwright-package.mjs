@@ -24,7 +24,7 @@ for (const file of manifest.files) {
 }
 
 const i51Parts = {mcs51: 2, stc12: 0, stc15: 1, stc15w: 3, stc89: 2};
-const targets = {cpm: '.com', msdos86: '.com', z80bench: '.bin', msdos386: '.exe', pc86: '.img',
+const targets = {cpm: '.com', msdos86: '.com', z80bench: '.bin', msdos386: '.exe', pc86: '.img', minix68k: '.out',
     ...Object.fromEntries(Object.keys(i51Parts).map(part => [part, '.ihx']))};
 for (const [target, extension] of Object.entries(targets)) {
     assert.equal(manifest.capabilities.targetDetails[target]?.extension, extension, target);
@@ -39,6 +39,14 @@ const examples = {
     modula2: ['main.mod', "MODULE smoke; FROM InOut IMPORT WriteString, WriteLn; BEGIN WriteString('ACK offline'); WriteLn END smoke.\n"],
     basic: ['main.bas', '10 PRINT "ACK offline"\n20 END\n']
 };
+const minixSource = `int execn(char *);
+int execnl(char *, char *, ...);
+
+int main(void) {
+    int status = execn("/bin/true");
+    return status + execnl("/bin/true", "true", (char *)0);
+}
+`;
 const i51Source = `volatile int seed = 4;
 
 static int total(int value) {
@@ -62,6 +70,13 @@ try {
         assert.equal(result.exitCode, 0, language);
         assert.equal(new TextDecoder().decode(result.stdout).trim(), 'ACK offline', language);
         console.log(`Offline CP/M ${language} passed`);
+    }
+    for (const optimize of [0, 1]) {
+        const {target, artifact} = await compiler.compile({language: 'c', target: 'minix68k',
+            files: {'main.c': minixSource}, entrypoints: ['main.c'], output: 'program.out', optimize});
+        assert.equal(target, 'minix68k');
+        assert.ok(artifact.length > 0, 'MINIX68K execn and execnl link together');
+        console.log(`Offline MINIX68K execn and execnl -O${optimize} passed`);
     }
     for (const [target, part] of Object.entries(i51Parts)) {
         for (const optimize of [0, 1]) {

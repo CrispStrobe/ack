@@ -6,6 +6,10 @@ on:
     paths:
       - '.github/workflows/brickwright-wasm-release.yml'
       - 'tests/wasm/brickwright-package.mjs'
+      - 'tests/wasm/runtime-archive-order.py'
+      - 'build/archive.py'
+      - 'plat/*/libsys/build.py'
+      - 'mach/*/libem/build.py'
       - 'scripts/stc12-run/**'
     tags: ['brickwright-wasm-*']
   workflow_dispatch:
@@ -37,6 +41,8 @@ jobs:
       - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4.4.0
         with:
           node-version: '22.16.0'
+      - name: Verify runtime archive ordering
+        run: python3 tests/wasm/runtime-archive-order.py
       - name: Install build dependencies
         run: |
           sudo apt-get update
