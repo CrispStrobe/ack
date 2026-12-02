@@ -78,6 +78,23 @@ and
 .I nnnn
 apply.
 .TP
+.BI \-O ib:il:xl
+Static frames for the code of the i51 back end (mach/i51/README, section
+4). Before linking,
+.I led
+reads the whole program, builds its call graph and keeps the static
+variant of each procedure that be emitted twice only where no two of its
+activations can be live at once; it places the static blocks so that
+procedures live together share no byte: the idata blocks from
+.I ib
+below
+.I il
+(section 5, the idata variables, then starts above them), the xdata
+blocks at the start of section 3 (bss), which must end below
+.IR xl .
+Without this flag (or with \fB\-r\fP or \fB\-c\fP) every such procedure
+keeps its frame variant.
+.TP
 .B \-o
 The
 .I name

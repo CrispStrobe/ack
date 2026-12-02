@@ -34,6 +34,9 @@ T2L = 0xd7
 .sect .rom
 .sect .data
 .sect .bss
+.sect .end
+.sect .idata
+.sect .ibss
 
 .sect .text
 begtext:
@@ -89,11 +92,13 @@ begtext:
 	sjmp .halt
 
 ! Labels at the start of each data section.
-.define begtext, begdata, begbss
+.define begtext, begdata, begbss, begidata
 .sect .data
 begdata:
 .sect .rom
 begrom:
+.sect .idata
+begidata:		! (above the static frames' idata: util/led/ovl.c)
 .sect .bss
 begbss:
 .nullv:			! empty argv and envp

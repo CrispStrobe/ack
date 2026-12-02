@@ -16,7 +16,10 @@ already gives debuggers (format "ack"): asm is a disassembly of the code
 with the source lines interleaved, lineMap one {addr, file, line} per
 instruction. debug.json maps every source line, code symbol and data
 symbol to its address -- the input stc-compiler's symbol table builder
-needs to describe an ACK build as it describes an SDCC one from the .cdb.
+needs to describe an ACK build as it describes an SDCC one from the .cdb
+-- and says where each procedure with a frame keeps its locals: in its
+static blocks in xram and iram, with their addresses and sizes, or in its
+EM frame ("frame": true; mach/i51/README, section 4).
 
 -NL changes the image (line numbers limit the optimiser), and -Gline adds no
 code to it: like SDCC's --debug, a map is only valid for the image it was
@@ -193,7 +196,7 @@ def main():
         sys.exit("no line labels in the image: build with -Gline -NL")
     names = {}
     for addr, sect, name in syms:
-        if sect == "0" and not name.startswith((".Ll", ".I", ".S")) and addr not in names:
+        if sect == "0" and not name.startswith((".Ll", ".I", ".S", ".O")) and addr not in names:
             names[addr] = name
 
     asm, line_map = [], []
@@ -227,10 +230,20 @@ def main():
         space = {"2": "xram", "3": "xram", "5": "iram", "6": "iram"}
         data_syms = {n: {"space": space[s], "addr": a} for a, s, n in syms
                      if s in space and re.fullmatch(r"_\w+", n)}
+        # Where each procedure with a frame keeps its locals and arguments
+        # (mach/i51/README, section 4): at fixed addresses if the linker kept
+        # its static variant -- the xdata block .Ox_<p> and the idata block
+        # .Oi_<p>, their sizes .OX_<p> and .OI_<p> -- else in its EM frame.
+        named = {n: a for a, s, n in syms if n.startswith((".Ox_", ".Oi_", ".OX_", ".OI_"))}
+        local_syms = {}
+        for p in sorted({n[4:] for a, s, n in syms if n.startswith(".OS_")}):
+            blocks = {sp: {"addr": named[f".O{k}_{p}"], "size": named.get(f".O{k.upper()}_{p}", 0)}
+                      for k, sp in (("x", "xram"), ("i", "iram")) if f".O{k}_{p}" in named}
+            local_syms["_" + p] = blocks or {"frame": True}
         args.map.write_text(json.dumps({
             "format": "ack-i51", "v": VERSION, "source": src_name,
             "lines": [{"addr": a, "file": src_name, "line": l} for a, l in sorted(lines.items())],
-            "code": code_syms, "data": data_syms,
+            "code": code_syms, "data": data_syms, "locals": local_syms,
         }, indent=1, sort_keys=True) + "\n")
     print(f"{len(lines)} source lines, {len(line_map)} instructions mapped, "
           f"code 0x0000..0x{end:04X}")

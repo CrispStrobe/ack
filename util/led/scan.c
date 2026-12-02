@@ -29,11 +29,6 @@ static char rcsid[] = "$Id$";
 
 #define READ 0
 
-#define IND_EMIT(x) int_align(IND_CHAR(x) + (x).oh_nchar)
-#define IND_RELO(x) (IND_EMIT(x) + (x).oh_nsect * sizeof(ind_t))
-#ifdef SYMDBUG
-#define IND_DBUG(x) (IND_RELO(x) + sizeof(ind_t))
-#endif /* SYMDBUG */
 
 FILE* infile; /* Current input stream */
 char* archname; /* Name of archive, if reading from archive. */

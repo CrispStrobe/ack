@@ -15,6 +15,7 @@
 .define .lxl, .lxa, .lpb, .dch, .cai, .calldptr, .gto, .unwind
 .define .prop, .poolld, .unwp, .ldi4, .sdi4
 .define .ldlr, .sdlr, .ldlb, .sdlb, .frar, .lfrr
+.define .sfarg, .sfargi
 
 ! Procedure entry; DPTR = size of locals. .prop, for the variable pool
 ! of mach/i51/be (doc/I51-REGALLOC.md, R4), also saves R1 bytes of idata
@@ -150,6 +151,41 @@
 	inc dptr
 	inc r0
 	djnz r1,1b
+	ret
+
+! The entry of a static variant (mach/i51/be/ovl.h): copy R2 bytes of
+! arguments from the EM stack to the procedure's block, in idata at R0
+! (.sfargi) or in xdata at DPTR (.sfarg). The EM SP does not move: the
+! caller drops the arguments.
+.sfargi:
+	mov DPL,.spl
+	mov DPH,.sph
+1:
+	movx a,@dptr
+	mov @r0,a
+	inc dptr
+	inc r0
+	djnz r2,1b
+	ret
+.sfarg:
+	mov r4,DPL
+	mov r5,DPH
+	mov DPL,.spl
+	mov DPH,.sph
+1:
+	movx a,@dptr
+	inc dptr
+	mov r6,DPL
+	mov r7,DPH
+	mov DPL,r4
+	mov DPH,r5
+	movx @dptr,a
+	inc dptr
+	mov r4,DPL
+	mov r5,DPH
+	mov DPL,r6
+	mov DPH,r7
+	djnz r2,1b
 	ret
 
 ! lde and sde of a variable in idata (mach/i51/be): R0 = its address.

@@ -14,6 +14,9 @@
    stc-compiler generates (I51-PLAN M5.2), the file statics mach/i51/be
    keeps in idata are "iram" at their idata address, an exported variable
    "xram" -- and the program runs.
+5. Locals: a procedure the linker gives static frames has its blocks in
+   the map (xram in bss, iram below 0x80) and a recursive one its frame,
+   and the program, which checks the values it keeps there, runs.
 """
 import argparse
 import json
@@ -60,6 +63,30 @@ int main(void)
         bw_task0();
     }
     return bw_runs == 1 && bw_ms == 7 ? 0 : 1;
+}
+"""
+
+
+# Static frames (mach/i51/README, section 4): sum() keeps an array and
+# its index in static blocks, fact() recurses and keeps its frame.
+LOCALS = """int sum(int n)
+{
+    int v[6], i, s = 0;
+    for (i = 0; i < 6; i++)
+        v[i] = n * i;
+    for (i = 0; i < 6; i++)
+        s += v[i];
+    return s;
+}
+int fact(int n)
+{
+    int k[2];
+    k[0] = n;
+    return n < 2 ? 1 : k[0] * fact(n - 1);
+}
+int main(void)
+{
+    return sum(3) == 45 && fact(5) == 120 ? 0 : 1;
 }
 """
 
@@ -141,8 +168,8 @@ def main():
         data = json.loads((tmp / "smap.json").read_text())["data"]
         for name in ("_bw_ms", "_bw_task0_state", "_bw_task0_until"):
             d = data.get(name)
-            if not d or d["space"] != "iram" or not 0x50 <= d["addr"] < 0x90:
-                failures.append(f"{name}: expected in iram at 0x50..0x8f, map says {d}")
+            if not d or d["space"] != "iram" or not 0x50 <= d["addr"] < 0x80:
+                failures.append(f"{name}: expected in iram at 0x50..0x7f, map says {d}")
         if data.get("_bw_runs", {}).get("space") != "xram":
             failures.append(f"_bw_runs: expected in xram, map says {data.get('_bw_runs')}")
         run([staging / "bin/aslod", "-r", "-x", tmp / "s.out", tmp / "s.ihx"])
@@ -154,6 +181,28 @@ def main():
         else:
             print("scheduler state in iram:", {n: hex(data[n]["addr"]) for n in sorted(data)
                                                if data[n]["space"] == "iram"})
+
+        # 5: locals
+        (tmp / "loc.c").write_text(LOCALS)
+        run([ack, f"-m{args.plat}", "-O", "-Gline", "-NL", "-c.out", "-o", tmp / "l.out",
+             "loc.c"], cwd=tmp, env=env)
+        run([sys.executable, "-I", root / "scripts/i51-debuginfo.py", "--staging", staging,
+             "--image", tmp / "l.out", "--source", tmp / "loc.c", "--map", tmp / "lmap.json"])
+        loc = json.loads((tmp / "lmap.json").read_text())["locals"]
+        s = loc.get("_sum", {})
+        if not (s.get("xram", {}).get("size") == 12 and s.get("iram")
+                and 0x50 <= s["iram"]["addr"] < 0x80):
+            failures.append(f"_sum: expected static blocks in xram and iram, map says {s}")
+        if loc.get("_fact") != {"frame": True}:
+            failures.append(f"_fact: expected its frame, map says {loc.get('_fact')}")
+        run([staging / "bin/aslod", "-r", "-x", tmp / "l.out", tmp / "l.ihx"])
+        r = subprocess.run([str(args.emu8051_run), "-p", args.part, str(tmp / "l.ihx")],
+                           stdin=subprocess.DEVNULL, capture_output=True, timeout=600)
+        if r.returncode != 0 or not r.stdout or r.stdout[-1] != 0:
+            failures.append(f"the locals program did not finish cleanly (exit {r.returncode}, "
+                            f"output {r.stdout[-8:].hex()})")
+        else:
+            print("locals:", {p: loc[p] for p in sorted(loc)})
 
     for f in failures:
         print("FAIL:", f)

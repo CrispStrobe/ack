@@ -17,6 +17,11 @@
 #define IND_SECT(x) int_align(IND_HEAD + sizeof(struct outhead))
 #define IND_NAME(x) int_align(IND_SECT(x) + (x).oh_nsect * sizeof(struct outsect))
 #define IND_CHAR(x) (IND_NAME(x) + (x).oh_nname * sizeof(struct outname))
+#define IND_EMIT(x) int_align(IND_CHAR(x) + (x).oh_nchar)
+#define IND_RELO(x) (IND_EMIT(x) + (x).oh_nsect * sizeof(ind_t))
+#ifdef SYMDBUG
+#define IND_DBUG(x) (IND_RELO(x) + sizeof(ind_t))
+#endif /* SYMDBUG */
 #ifdef SYMDBUG
 #define OFF_DBUG(x) (OFF_CHAR(x) + (x).oh_nchar)
 #endif /* SYMDBUG */

@@ -21,6 +21,7 @@ static char rcsid[] = "$Id$";
 #include "sym.h"
 #include "error.h"
 #include "extract.h"
+#include "ovl.h"
 
 static void getexternal(struct outname*);
 static void get_names(struct outhead*);
@@ -30,6 +31,7 @@ static void transfer(struct outname*, struct outname*);
 static void process(struct outhead*);
 
 extern struct orig relorig[];
+extern char *archname, *modulname;
 
 /*
  * Get section sizes and symboltable information from present module.
@@ -39,6 +41,7 @@ void extract(void)
 	struct outhead head;
 
 	get_modul();
+	ovl_rewrite(archname ? archname : modulname); /* mach/i51/be's variants */
 	/*
 	 * Copy head because we need it so often but it can change place,
 	 * so we can't trust a pointer to it.
