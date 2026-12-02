@@ -271,7 +271,8 @@ Targets: STC12C5A60S2, STC15F2K60S2, STC89C52(RC), STC15W408AS, generic
   Part limits come from one table (mach/i51/parts/README) shared with
   stc-compiler, the lab and brickwright. Each platform's boot.s is
   generated from its part data (scripts/gen-i51-boot.py): the vector
-  table, the console UART setup and the stack limits of section 4. The
+  table, the console (.uart, .putc and .exit, in the five free bytes
+  after each vector) and the stack limits of section 4. The
   startup code (libem/start.s) sets SP above the idata variables,
   clears idata up to there, copies initialised data from code memory,
   clears BSS, copies the initialised idata variables, sets .sp and .hp

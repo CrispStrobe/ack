@@ -11,9 +11,11 @@
 !   .isrtop    top of the interrupt EM stack, above .stacktop
 !   .minstack  EM stack (bytes) a program must have left at reset
 !              (aslod -m checks it at link time)
-! The console is UART1, 9600 baud from 11.0592 MHz (timer 1, mode 2).
+!   .uart      sets up the console, UART1 at 9600 baud from 11.0592 MHz
+!   .putc      writes A to it
+!   .exit      ends the program with status A
 
-.define .start, .putc, .getc, .exit, .fatal, .isave, .irestore
+.define .start, .getc, .fatal, .isave, .irestore
 
 TCON = 0x88
 TMOD = 0x89
@@ -108,16 +110,8 @@ TI = 0x99
 	clr a
 	ljmp .exit
 
-! End of program: the status byte follows the output on the UART: the
-! exit status; 0xEE after an unhandled trap and 0xED after a stack or
-! heap overflow, both preceded by the trap number. Then the CPU idles
-! in SJMP $.
-.exit:
-	lcall .putc
-1:
-	jnb TI,1b
-.halt:
-	sjmp .halt
+! An unhandled trap: its number, then the status 0xED (ESTACK, EHEAP)
+! or 0xEE, and the end (the platform's .exit).
 .fatal:
 	mov a,r6
 	lcall .putc
@@ -129,11 +123,6 @@ TI = 0x99
 	addc a,#0
 	ljmp .exit
 
-.putc:
-	jnb TI,.putc
-	clr TI
-	mov SBUF,a
-	ret
 .getc:
 	jnb RI,.getc
 	clr RI
