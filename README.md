@@ -228,8 +228,9 @@ black-box comparisons and their source boundaries.
   gate requires 114 positive native-byte comparisons and 46 API controls per
   host; see [WASM-I51.md](doc/WASM-I51.md) for the measured revision and limits.
 - **External integration**: stc-compiler emits the spec-004 `space` field and
-  emu8051-stc PR #5 now selects iram/sfr/xram for the scheduler addresses.
-  The remaining spec-004 prose and any ucsim-stc parity are external work.
+  emu8051-stc selects iram/sfr/xram for the scheduler addresses. The full
+  debug-symbol test now passes 22/22 with the current ACK staging tree; the
+  remaining spec-004 prose and optional ucsim-stc parity are external.
   M5.3 Keil input is implemented above.
 - **Still open**: broader browser/mobile coverage.
 
