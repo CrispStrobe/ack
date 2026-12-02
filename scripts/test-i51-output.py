@@ -75,7 +75,8 @@ def code_window_checks(assembly, mode, backend_arguments):
     and procedure. Byte equality alone cannot detect an emitter that bypasses
     the procedure buffer in both native and Wasm builds.
     """
-    lines = inline_thunks(assembly.splitlines())
+    original_lines = assembly.splitlines()
+    lines = inline_thunks(original_lines)
     names = ('plain_address', 'rom_address', 'rom_address_minus', 'rom_word',
              'rom_byte', 'indirect_word', 'constant_byte', 'rom_store',
              'rom_pointer', 'window_end')
@@ -94,9 +95,16 @@ def code_window_checks(assembly, mode, backend_arguments):
         if line.startswith(b'.sect '):
             section = line[6:]
         sections.append(section)
-    checks['instructionsInText'] = all(
-        section == b'.text' for line, section in zip(lines, sections)
-        if line.startswith(b'\t') and not line.lstrip().startswith(b'.'))
+    # Check emitted sections before thunk expansion discards their definitions
+    # and moves instructions into the caller. Otherwise a thunk in ROM/BSS,
+    # including one never called by this fixture, can disappear from the check.
+    section = None
+    checks['instructionsInText'] = True
+    for line in original_lines:
+        if line.startswith(b'.sect '):
+            section = line[6:]
+        elif line.startswith(b'\t') and not line.lstrip().startswith(b'.'):
+            checks['instructionsInText'] &= section == b'.text'
 
     def data(label, values, section):
         if lines.count(label) != 1:
