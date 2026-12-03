@@ -54,6 +54,41 @@ stack/heap limits, reentrancy/interrupt overlap and unsupported services.
 Report code/data/cycle cost on named parts. A larger arithmetic type or a
 passing emulator cannot close the existing level-5 physical-board gate.
 
+## Desktop/full-EM follow-up — 3 December 2026, 13:35 CET
+
+At main `a6f6d90ae9cdfe495a9ea0954c16dcc2b5c7ffc2`, public EM44
+ingress/runner #133 and publication-gate #135 are merged. Open #131's i51
+performance changes and #134's existing native long-long repairs retain their
+candidate status; neither is new default i51 behavior. Use the
+[current inventory](../PLAN.md) before overlapping implementation.
+
+- [ ] SC04/SC05/SC07/SC08: include the qualified i51 compiler, assembler,
+  part data and runtime in each advertised desktop SDK. Exercise actual
+  extracted SDK output and its existing execution controls; porting the host
+  to Apple Silicon/Windows does not alter chip pointers, SFRs or binary32.
+  Inventory the existing SDCC-built compact-VM route separately from native
+  ACK output and black-box references. Any replacement with a normal
+  MIT/BSD/Apache production path requires equivalent behavior and budget gates.
+- [ ] EM01/EM05 and SC02/SC06: preserve the compact EMVM's MCU memory and
+  UART/service contract when publishing a shared full desktop/Wasm runner.
+  Reuse common byte-I/O/debug/session pieces only where measured to fit; full
+  file/clock/debug features do not become mandatory MCU payload. Keep i51
+  address spaces, optimized/static-frame locations and ISR context explicit.
+- [ ] W64-1/W64-4 and SC03: exact64 helpers must preserve current 16-bit
+  pointer/resource bounds, main/ISR safety and selected checked/wrapping
+  semantics. Prove signed minima, unsigned limits, conversions and call-clobber
+  behavior with native/Wasm artifacts and named-part code/RAM/stack/cycle
+  measurements. Refuse infeasible programs rather than silently truncate.
+- [ ] EM06/W64-2/W64-3: modern Linux/macOS/Windows targets and conditional
+  RP2350/Pico 2 are separate ISA/ABI/board projects. RP2350 requires its own
+  Cortex-M33 versus Hazard3 architecture choice and boot/peripheral/runtime
+  proof; neither it nor 64-bit addresses is an i51 profile extension.
+
+**Acceptance:** the existing native i51/compact profiles and failure controls
+remain passing at exact source; every new compiler-host package is installed
+and exercised independently. Full-interpreter releases, SDK build success and
+emulated fixtures do not satisfy physical-board or optional ucsim/editor work.
+
 ## Goal and non-goals
 
 Goal: ACK's languages (ANSI C, Pascal, Modula-2, ACK BASIC) produce flashable

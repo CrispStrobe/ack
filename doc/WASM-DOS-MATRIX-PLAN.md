@@ -35,6 +35,32 @@ consumer programs pass this adapter plus mixed-ABI, overflow, resource-limit,
 wrong-output and stale-artifact controls. Preserve the completed historical
 receipts; requalify any changed compiler/runtime source before promotion.
 
+## Desktop and EM delivery boundary
+
+The current shared intake is main `a6f6d90a` on 3 December 2026; #133/#135
+deliver a full EM44 browser API/publication gate. The
+[desktop milestone](SHARED-TOOLCHAIN-ROADMAP.md#integrated-em44-and-desktop-delivery)
+does not change this DOS86 source-bound 24-cell receipt or execute DOS in the
+full EM runner.
+
+- [ ] SC04/SC05/SC07/SC08: package DOS86 compiler/runtime assets in named
+  desktop SDKs and `.COM` application releases only with exact source/profile/
+  provider identities, installed/relocated compilation and this guest adapter's
+  actual output/status controls. Distinguish temporary CI downloads from
+  durable signed/verified releases; classify test engines as optional/reference.
+- [ ] EM01/EM03/EM06: qualify external consumer modules for DOS86's actual
+  widths, startup and C/runtime conventions. Open #137's EM22/CP-M candidate
+  does not establish a DOS86 ABI or browser DOS execution. A passing full
+  EM44 consumer is a useful semantic oracle, not the DOS86 executable.
+- [ ] SC02/SC06, W64-1/W64-4: carry bounded session/debug metadata and exact64
+  helper tests into this route only with measured memory/stack and guest
+  error/status evidence. Preserve pointer limits and wrong-output/timeout/
+  stale-file controls. Wide-address and modern native64 OS ports stay separate.
+
+**Done:** the named extracted SDK produces the same qualified DOS86 behavior
+and the consumer independently accepts it. The canonical six-cell host matrix
+and this DOS guest matrix remain separately reportable dimensions.
+
 ## Historical source and observed gap
 
 This inventory describes compiler source
