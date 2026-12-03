@@ -43,6 +43,7 @@ on:
       - 'scripts/test-occam-bare-platforms.py'
       - 'scripts/test-occam-pdpv7.py'
       - 'scripts/test-occam-dos.py'
+      - 'scripts/dos_execution.py'
       - 'scripts/test-occam-i51.py'
       - 'scripts/fetch-dos-test-deps.py'
       - 'scripts/test-em-io-widths.py'
@@ -121,6 +122,7 @@ on:
       - 'scripts/test-occam-bare-platforms.py'
       - 'scripts/test-occam-pdpv7.py'
       - 'scripts/test-occam-dos.py'
+      - 'scripts/dos_execution.py'
       - 'scripts/test-occam-i51.py'
       - 'scripts/fetch-dos-test-deps.py'
       - 'scripts/test-em-io-widths.py'
@@ -186,6 +188,7 @@ jobs:
           python3 tests/wasm/em-library-rebuild.py
           python3 tests/wasm/i51-output.py
           python3 tests/wasm/runtime-archive-order.py
+          python3 tests/wasm/dos-execution.py
           node tests/wasm/targets.mjs
           node tests/wasm/requests.mjs
           node tests/wasm/offline-contract.mjs
@@ -335,6 +338,7 @@ jobs:
           python3 scripts/fetch-dos-test-deps.py --output .obj/wasm/dos-test-deps
           source .obj/wasm/dos-test-deps/env.sh
           python3 scripts/test-occam-dos.py --staging .obj/wasm/native/staging --dosbox "$ACK_DOSBOX" --flavor dosbox-x --cwsdpmi "$ACK_CWSDPMI" --output .obj/wasm/occam-dos
+          python3 tests/wasm/dos-execution.py --staging .obj/wasm/native/staging --dosbox "$ACK_DOSBOX" --dependency-receipt .obj/wasm/dos-test-deps/provisioning.json --output .obj/wasm/dos-execution-controls
       - name: Check installed Darwin, Minix, DOS, V7 and VideoCore Occam links
         run: >-
           python3 scripts/test-occam-platform-links.py --staging .obj/wasm/native/staging
@@ -427,6 +431,7 @@ jobs:
           --output .obj/wasm/minix-converter
       - name: Compare every advertised language and target in Node and three browsers
         run: |
+          source .obj/wasm/dos-test-deps/env.sh
           for browser in chromium firefox webkit; do
             node_args=()
             if [ "$browser" != chromium ]; then node_args+=(--skip-node); fi
@@ -437,6 +442,7 @@ jobs:
               --em-int .obj/wasm/native/staging/lib/ack/em_int \
               --pc86-emu .obj/wasm/native/plat/pc86/emu/+emu/emu \
               --z80-emu .obj/wasm/native/plat/z80bench/emu/+emu/emu \
+              --dosbox "$ACK_DOSBOX" --dos-dependency-receipt .obj/wasm/dos-test-deps/provisioning.json \
               --i51-emu .obj/emu8051-run \
               --output ".obj/wasm/targets/$browser"
           done
@@ -604,6 +610,7 @@ jobs:
             .obj/wasm/occam-bare-platforms/
             .obj/wasm/occam-pdpv7/
             .obj/wasm/occam-dos/
+            .obj/wasm/dos-execution-controls/
             .obj/wasm/dos-test-deps/provisioning.json
             .obj/wasm/em-io-widths/
             .obj/wasm/pascal-pointer-widths/

@@ -1,0 +1,70 @@
+{
+  "status": "passed",
+  "scope": "Audit controls over copied real local native/Firefox DOS86 evidence; not the remote full artifact.",
+  "source": "7da0314f44e7902cfb914c183a2befd2158b3475",
+  "unchangedFullSourceCells": 592,
+  "auditScript": {
+    "bytes": 23565,
+    "sha256": "be3319b293972fc07adff68726439756da2a414093514dc4a758bc011bb1e6ac"
+  },
+  "controls": [
+    {
+      "control": "positive",
+      "passed": true,
+      "rejected": false,
+      "observedGroups": {
+        "native": 24,
+        "firefox": 24
+      },
+      "error": null,
+      "archive": {
+        "bytes": 1993964,
+        "sha256": "f8a999bb2d24531f403ac8ab94d308db79b3f9baa6ac7d96cecd39f66d38ea19"
+      }
+    },
+    {
+      "control": "missing-result",
+      "passed": true,
+      "rejected": true,
+      "observedGroups": {},
+      "error": "exact DOS file membership",
+      "archive": {
+        "bytes": 1993746,
+        "sha256": "12795dc25cc81a61578df5c135d71ad683c866473954cf766cded4557b90eddd"
+      }
+    },
+    {
+      "control": "modified-result",
+      "passed": true,
+      "rejected": true,
+      "observedGroups": {},
+      "error": "actual DOS termination word",
+      "archive": {
+        "bytes": 1994041,
+        "sha256": "c017843579754cc48f7a48b515009e31601883a7f9f9550eb3446ff16bd4906b"
+      }
+    },
+    {
+      "control": "wrong-stdout",
+      "passed": true,
+      "rejected": true,
+      "observedGroups": {},
+      "error": "actual exact source-pinned stdout",
+      "archive": {
+        "bytes": 1994124,
+        "sha256": "5336d9917deed1b6e9ea10c92dc5d8191225e74335a4c13b06bc0aac5b7aafbc"
+      }
+    },
+    {
+      "control": "absent-cell",
+      "passed": true,
+      "rejected": true,
+      "observedGroups": {},
+      "error": "native: DOS86 membership/order",
+      "archive": {
+        "bytes": 1993721,
+        "sha256": "79c60f97129416496a6226c3445dc2aec7ba2f4f8a0db44dbe8729e1f47e94ea"
+      }
+    }
+  ]
+}

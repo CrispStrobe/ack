@@ -25,6 +25,8 @@ import sys
 import threading
 
 from brickwright_provenance import inventory_hash, sha256, source_metadata, staged_inventory
+from dos_execution import (prepare_dos86_runner, execute_dos86_artifact,
+                           verify_dos86_runner, verify_dos86_execution)
 
 ROOT = Path(__file__).resolve().parents[1]
 FIXTURES = ROOT / 'tests/wasm'
@@ -32,7 +34,8 @@ SPEC = importlib.util.spec_from_file_location('ack_wasm_base', ROOT / 'scripts/t
 BASE = importlib.util.module_from_spec(SPEC)
 SPEC.loader.exec_module(BASE)
 LANGUAGES = ('c', 'pascal', 'modula2', 'basic', 'fortran', 'occam', 'algol68')
-HARNESS = ('scripts/test-wasm-targets.py', 'tests/wasm/target-contract.mjs', 'tests/wasm/target-node.mjs')
+HARNESS = ('scripts/test-wasm-targets.py', 'scripts/dos_execution.py',
+           'tests/occam/dos-runner.s', 'tests/wasm/target-contract.mjs', 'tests/wasm/target-node.mjs')
 
 
 def require(condition, message):
@@ -159,6 +162,10 @@ def artifact_record(path, args):
 def runner_catalog(args, targets):
     catalog = {target: {'status': 'unavailable', 'reason': 'no execution runner qualified by this harness'}
                for target in targets}
+    if args.dosbox and 'msdos86' in catalog:
+        catalog['msdos86'] = prepare_dos86_runner(
+            args.native_ack, args.dosbox, args.dosbox_flavor,
+            args.output / 'dos-runner', args.timeout, args.dos_dependency_receipt)
     if 'cpm' in catalog:
         require(args.emu.is_file() and os.access(args.emu, os.X_OK), 'required native CP/M runner missing')
         catalog['cpm'] = {'status': 'available', 'kind': '8080-cpm', 'command': [str(args.emu)],
@@ -232,6 +239,9 @@ def execute_artifact(artifact, fixture, runner, args):
             and fixture['id'] not in ('fortran-integer-core', 'fortran-integer-arrays')):
         return {'status': 'not-run', 'reason': 'This bare-metal runner has no guest exit status; '
                 'the no-output fixture lacks an independently checked failure diagnostic.'}
+    if runner['kind'] == 'dos86':
+        return execute_dos86_artifact(artifact, fixture['expectedOutput'], runner,
+                                      artifact.parent / 'dos-execution', args.timeout)
     artifact.chmod(artifact.stat().st_mode | 0o100)
     command = [*runner['command'], str(artifact)]
     diagnostic_log = artifact.parent / runner['diagnosticLog'] if runner.get('diagnosticLog') else None
@@ -453,6 +463,10 @@ def main():
     parser.add_argument('--emu', type=Path, default=ROOT / '.obj/wasm/native/plat/cpm/emu/+emu/emu')
     parser.add_argument('--pc86-emu', type=Path, help='require pc86 BIOS execution and exact boot terminal-loop observation')
     parser.add_argument('--z80-emu', type=Path, help='require z80bench CPU execution with its real port-latch contract')
+    parser.add_argument('--dosbox', type=Path, help='require msdos86 execution with DOS guest status and exact output')
+    parser.add_argument('--dosbox-flavor', choices=('dosbox', 'dosbox-x'), default='dosbox-x')
+    parser.add_argument('--dos-dependency-receipt', type=Path,
+                        help='pinned DOS test provisioning receipt; requires --dosbox')
     parser.add_argument('--emvm', type=Path, help='also require execution of em22/emvm with this native EM runner')
     parser.add_argument('--em-int', type=Path, help='require em22/em24/em44 execution with the full checked EM interpreter')
     parser.add_argument('--emvm-host', type=Path, help='execute emvm including Occam with the compact host and real I/O')
@@ -467,9 +481,11 @@ def main():
     args = parser.parse_args()
     if args.skip_node and not args.browser:
         parser.error('--skip-node requires a selected browser host')
+    if args.dos_dependency_receipt and not args.dosbox:
+        parser.error('--dos-dependency-receipt requires --dosbox')
     if not math.isfinite(args.timeout) or not 0 < args.timeout <= 300:
         parser.error('--timeout must be finite and between 0 and 300 seconds')
-    for attribute in ('package', 'native_ack', 'emu', 'output', 'emvm', 'em_int', 'emvm_host', 'i51_emu', 'executable', 'pc86_emu', 'z80_emu'):
+    for attribute in ('package', 'native_ack', 'emu', 'output', 'emvm', 'em_int', 'emvm_host', 'i51_emu', 'executable', 'pc86_emu', 'z80_emu', 'dosbox', 'dos_dependency_receipt'):
         if getattr(args, attribute) is not None:
             setattr(args, attribute, getattr(args, attribute).resolve())
     if not args.native_ack.is_file() or not os.access(args.native_ack, os.X_OK):
@@ -561,6 +577,8 @@ def main():
         require(sha256(args.emu) == native_identity['emuSha256'], 'CP/M runner changed during qualification')
         require(artifact_record(input_file, args) == input_identity, 'fixture input changed during qualification')
         for runner in runners.values():
+            if runner.get('kind') == 'dos86':
+                verify_dos86_runner(runner)
             if 'sha256' in runner:
                 require(sha256(Path(runner['command'][0])) == runner['sha256'], 'execution runner changed during qualification')
         retained = []
@@ -569,6 +587,9 @@ def main():
                 if 'artifact' in cell:
                     actual = artifact_record(args.output / cell['artifact']['path'], args)
                     require(actual == cell['artifact'], 'retained artifact changed during qualification')
+                    if cell['execution'].get('runner') == 'dos86' and cell['execution']['status'] == 'passed':
+                        verify_dos86_execution(cell['execution'],
+                            (args.output / cell['artifact']['path']).parent / 'dos-execution')
                     retained.append(actual)
         report['retainedArtifacts'] = {'fileCount': len(retained),
             'sha256': inventory_hash(sorted(retained, key=lambda item: item['path']))}
@@ -577,6 +598,16 @@ def main():
             if summary['compiled'] != len(cells) or summary['executionsFailed'] or (
                     name != 'native' and summary['nativeByteMatches'] != len(cells)):
                 failures.append(name)
+        if args.dosbox and 'msdos86' in targets:
+            required_dos = sum(cell['target'] == 'msdos86' for cell in cells)
+            groups = {'native': report['nativeCells'],
+                      **{name: engine['cells'] for name, engine in report['engines'].items()}}
+            report['requiredDos86Executions'] = required_dos
+            for name, group in groups.items():
+                executed_dos = [cell for cell in group if cell['target'] == 'msdos86'
+                                and cell['execution']['status'] == 'passed']
+                require(len(executed_dos) == required_dos,
+                        name + ': a required DOS86 execution failed or was omitted')
         require(not failures, 'failed compilation, byte comparison or execution cells: ' + ', '.join(failures))
         report['status'] = 'passed'
     except Exception as error:

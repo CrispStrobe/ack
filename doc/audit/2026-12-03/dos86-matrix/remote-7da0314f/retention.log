@@ -1,0 +1,21 @@
+{
+  "status": "passed",
+  "source": "7da0314f44e7902cfb914c183a2befd2158b3475",
+  "originalArtifact": {
+    "id": 15673041156,
+    "bytes": 200078339,
+    "sha256": "d5889575eafee7b48f228a943d46cbe38142c40a10e292ba6ec50a5624ff1426"
+  },
+  "archive": {
+    "bytes": 39084324,
+    "sha256": "7881f568917bd8283e15a68d07ee0b1000d5542e3aad89e9fa53cc1fc762ecca"
+  },
+  "retainedFiles": 19901,
+  "omittedFiles": 15507,
+  "verification": {
+    "status": "passed",
+    "membersComparedDirectly": 19901,
+    "bytesComparedDirectly": 355634225
+  },
+  "errors": []
+}

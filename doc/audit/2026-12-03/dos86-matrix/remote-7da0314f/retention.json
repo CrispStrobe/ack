@@ -1,0 +1,108 @@
+{
+  "archive": {
+    "bytes": 39084324,
+    "sha256": "7881f568917bd8283e15a68d07ee0b1000d5542e3aad89e9fa53cc1fc762ecca"
+  },
+  "canonicalMetadata": {
+    "compression": "xz",
+    "fileMode": "0644",
+    "format": "pax",
+    "gid": 0,
+    "gname": "",
+    "mtime": 0,
+    "preset": 6,
+    "sort": "lexicographic original member path",
+    "uid": 0,
+    "uname": ""
+  },
+  "errors": [],
+  "limits": [
+    "This verifies byte preservation only; independent compiler/execution qualification remains in its audit.",
+    "The original outer ZIP is retained separately in scratch and is not included in this archive.",
+    "All full and isolated MIPS matrix directories, all DOS controls and Occam DOS outputs are retained.",
+    "The two original compiler ZIPs retain their complete distribution contents; duplicate extracted package files and the legacy ZIP alias may be omitted.",
+    "All qualification and build receipts are retained; other runtime suites' raw executables/logs may be omitted as individually inventoried.",
+    "EM regeneration receipts/logs are retained; raw before/after rebuild archives may be omitted.",
+    "External DOSBox/CWSDPMI/shared-library binaries remain outside the compiler distributions; provisioning records are retained.",
+    "Tar metadata is canonicalized; original file content and archive member paths are unchanged."
+  ],
+  "omittedDirectoryEntries": 0,
+  "omittedFiles": 15507,
+  "omittedInventory": {
+    "bytes": 2639896,
+    "sha256": "07f1ad60770d527864e2729f9dd5f734ab9ab166282124060aa1071170e2b828"
+  },
+  "omittedUncompressedBytes": 207041700,
+  "originalArtifact": {
+    "bytes": 200078339,
+    "id": 15673041156,
+    "sha256": "d5889575eafee7b48f228a943d46cbe38142c40a10e292ba6ec50a5624ff1426"
+  },
+  "originalFiles": 35408,
+  "originalUncompressedBytes": 562675925,
+  "retainedFiles": 19901,
+  "retainedInventory": {
+    "bytes": 4841432,
+    "sha256": "0a86c3b4f998715255867be2030bad4ef4b7a4d20532a7557739b6c8f4ce1b97"
+  },
+  "retainedUncompressedBytes": 355634225,
+  "schemaVersion": 1,
+  "selection": {
+    "compiler-build-log": {
+      "bytes": 8939990,
+      "files": 2
+    },
+    "compiler-build-receipt": {
+      "bytes": 1630445,
+      "files": 2
+    },
+    "compiler-distribution-zip": {
+      "bytes": 15397860,
+      "files": 2
+    },
+    "compiler-manifest": {
+      "bytes": 248622,
+      "files": 2
+    },
+    "complete-dos-rejection-controls": {
+      "bytes": 276981,
+      "files": 76
+    },
+    "complete-full-matrices": {
+      "bytes": 249811218,
+      "files": 18940
+    },
+    "complete-isolated-mips-matrix": {
+      "bytes": 9774782,
+      "files": 242
+    },
+    "complete-occam-dos-suite": {
+      "bytes": 2876203,
+      "files": 522
+    },
+    "dos-dependency-provisioning": {
+      "bytes": 19197,
+      "files": 1
+    },
+    "em-regeneration-receipts-and-logs": {
+      "bytes": 46969493,
+      "files": 29
+    },
+    "other-qualification-receipt": {
+      "bytes": 19689434,
+      "files": 83
+    }
+  },
+  "source": "7da0314f44e7902cfb914c183a2befd2158b3475",
+  "status": "passed",
+  "utility": {
+    "bytes": 13176,
+    "sha256": "0ac60acc89bf39ca1e5d12cacd630d3a4839bea9f100e2cf927776a9ef5caee4"
+  },
+  "verification": {
+    "bytesComparedDirectly": 355634225,
+    "membersComparedDirectly": 19901,
+    "status": "passed"
+  },
+  "workflowRun": 47001087079
+}

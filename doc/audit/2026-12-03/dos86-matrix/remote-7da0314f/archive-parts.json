@@ -1,0 +1,38 @@
+{
+  "status": "passed",
+  "archive": {
+    "path": "retained-evidence.tar.xz",
+    "bytes": 39084324,
+    "sha256": "7881f568917bd8283e15a68d07ee0b1000d5542e3aad89e9fa53cc1fc762ecca"
+  },
+  "parts": [
+    {
+      "path": "retained-evidence.tar.xz.part01",
+      "bytes": 8000000,
+      "sha256": "2e17f16553717cad3cbdd7516ffb0ac0091e0d650817a6e30e3d1253c62e2f58"
+    },
+    {
+      "path": "retained-evidence.tar.xz.part02",
+      "bytes": 8000000,
+      "sha256": "0632ca862758cab377eef79f720683c96fc5ec18c08e1f0594a7f9c8db071173"
+    },
+    {
+      "path": "retained-evidence.tar.xz.part03",
+      "bytes": 8000000,
+      "sha256": "9467e2ad2add6f6da9f70300622c8ddf98d725e1d53670ffff7dda1d65169f71"
+    },
+    {
+      "path": "retained-evidence.tar.xz.part04",
+      "bytes": 8000000,
+      "sha256": "1b17b55c4a9533a2bbe0f3b3ccfd8acca9c1899b7cfd51eee3a117b14dce30c5"
+    },
+    {
+      "path": "retained-evidence.tar.xz.part05",
+      "bytes": 7084324,
+      "sha256": "58821a34808e9f3acc69370fd360c92a06f01310c98abcdd874c506f70397721"
+    }
+  ],
+  "reason": "The upload transport has a 16 MiB request-body limit; binary parts fit that bound after base64 encoding.",
+  "reassembly": "Concatenate parts in listed order; the resulting bytes are the unchanged audited archive.",
+  "reassemblyVerifiedExact": true
+}
