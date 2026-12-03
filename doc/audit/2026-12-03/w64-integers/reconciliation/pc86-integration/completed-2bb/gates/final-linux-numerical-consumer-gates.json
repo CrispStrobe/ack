@@ -1,0 +1,1818 @@
+{
+  "schema": "ack-final-linux-numerical-consumer-gates-v1",
+  "observedAtUtc": "2026-12-03T17:46:54.742191+00:00",
+  "scope": "Assigned Linux, numerical and consumer gates only. Full Wasm and native macOS/Windows have separate reviewers.",
+  "qualificationPushRevision": "2bb507e47fb596ac3484b3312cafc6d5ddc727f9",
+  "actualPrCheckoutRevision": "53493b99d0c7ebe9825f8f5f2930c0461c54d8b4",
+  "sharedTree": "beb057a9e7f3204e1446e94450f2329f678ad632",
+  "fullPrPushTreeEquality": "Independently verified by local Git objects in numerical-pr-review.json",
+  "allAssignedExecutedGatesPassed": true,
+  "executedSuccessfulJobs": 7,
+  "runs": [
+    {
+      "event": "push",
+      "gate": "linux",
+      "id": 47157505082,
+      "reusedTerminalSnapshot": true,
+      "jobs": [
+        {
+          "id": 144435460511,
+          "name": "build-linux",
+          "status": "completed",
+          "conclusion": "success",
+          "run_id": 47157505082,
+          "logs_url": null,
+          "steps": [
+            {
+              "name": "Set up job",
+              "status": "completed",
+              "conclusion": "success",
+              "number": 1
+            },
+            {
+              "name": "Run actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1",
+              "status": "completed",
+              "conclusion": "success",
+              "number": 2
+            },
+            {
+              "name": "apt",
+              "status": "completed",
+              "conclusion": "success",
+              "number": 3
+            },
+            {
+              "name": "Python build dependencies",
+              "status": "completed",
+              "conclusion": "success",
+              "number": 4
+            },
+            {
+              "name": "Check reproducible MIPS assembler tables",
+              "status": "completed",
+              "conclusion": "success",
+              "number": 5
+            },
+            {
+              "name": "Preserve MIPS table reproducibility controls",
+              "status": "completed",
+              "conclusion": "success",
+              "number": 6
+            },
+            {
+              "name": "make",
+              "status": "completed",
+              "conclusion": "success",
+              "number": 7
+            },
+            {
+              "name": "Check logical C source records and archive padding",
+              "status": "completed",
+              "conclusion": "success",
+              "number": 8
+            },
+            {
+              "name": "Preserve EM library reproducibility controls",
+              "status": "completed",
+              "conclusion": "success",
+              "number": 9
+            },
+            {
+              "name": "Check external EM ingress (EM44 interpreter/linux386, EM22 interpreter/CP/M/pc86)",
+              "status": "completed",
+              "conclusion": "success",
+              "number": 10
+            },
+            {
+              "name": "Preserve external EM ingress report",
+              "status": "completed",
+              "conclusion": "success",
+              "number": 11
+            },
+            {
+              "name": "Check the em_int instruction budget",
+              "status": "completed",
+              "conclusion": "success",
+              "number": 12
+            },
+            {
+              "name": "Check 8080 range checks and resumable traps",
+              "status": "completed",
+              "conclusion": "success",
+              "number": 13
+            },
+            {
+              "name": "Preserve 8080 range and trap regression",
+              "status": "completed",
+              "conclusion": "success",
+              "number": 14
+            },
+            {
+              "name": "Check MIPS aggregate initializer layout",
+              "status": "completed",
+              "conclusion": "success",
+              "number": 15
+            },
+            {
+              "name": "Preserve MIPS aggregate layout regression",
+              "status": "completed",
+              "conclusion": "success",
+              "number": 16
+            },
+            {
+              "name": "Check large archive member lists",
+              "status": "completed",
+              "conclusion": "success",
+              "number": 17
+            },
+            {
+              "name": "Check optimizer binary library output",
+              "status": "completed",
+              "conclusion": "success",
+              "number": 18
+            },
+            {
+              "name": "Preserve optimizer binary-output regression",
+              "status": "completed",
+              "conclusion": "success",
+              "number": 19
+            },
+            {
+              "name": "i51 assembler against sdas8051",
+              "status": "completed",
+              "conclusion": "success",
+              "number": 20
+            },
+            {
+              "name": "em_ass library selection",
+              "status": "completed",
+              "conclusion": "success",
+              "number": 21
+            },
+            {
+              "name": "Check out emu8051-stc (pinned)",
+              "status": "completed",
+              "conclusion": "success",
+              "number": 22
+            },
+            {
+              "name": "Build the emu8051-stc runner",
+              "status": "completed",
+              "conclusion": "success",
+              "number": 23
+            },
+            {
+              "name": "Execute all five compact Occam profiles and retained i51 arguments",
+              "status": "completed",
+              "conclusion": "success",
+              "number": 24
+            },
+            {
+              "name": "Check interrupted main-stack preservation on all five i51 platforms",
+              "status": "completed",
+              "conclusion": "success",
+              "number": 25
+            },
+            {
+              "name": "Execute compact small-board language runtimes",
+              "status": "completed",
+              "conclusion": "success",
+              "number": 26
+            },
+            {
+              "name": "Check MCG conversion classes against independent IEEE values",
+              "status": "completed",
+              "conclusion": "success",
+              "number": 27
+            },
+            {
+              "name": "Check MCG scalar locals and BSS/HOL memory semantics",
+              "status": "completed",
+              "conclusion": "success",
+              "number": 28
+            },
+            {
+              "name": "Check Pascal division boundaries in checked EM and four Linux targets",
+              "status": "completed",
+              "conclusion": "success",
+              "number": 29
+            },
+            {
+              "name": "Preserve Pascal division boundary receipts",
+              "status": "completed",
+              "conclusion": "success",
+              "number": 30
+            },
+            {
+              "name": "Check MIPS decomposition, masks and instruction encodings",
+              "status": "completed",
+              "conclusion": "success",
+              "number": 31
+            },
+            {
+              "name": "Execute restored Fortran and Occam language runtimes",
+              "status": "completed",
+              "conclusion": "success",
+              "number": 32
+            },
+            {
+              "name": "Reject missing and contradictory retained Occam evidence",
+              "status": "completed",
+              "conclusion": "success",
+              "number": 33
+            },
+            {
+              "name": "Check compact Occam host and original EMVM compatibility",
+              "status": "completed",
+              "conclusion": "success",
+              "number": 34
+            },
+            {
+              "name": "Execute installed Algol programs and retain explicit link-only routes",
+              "status": "completed",
+              "conclusion": "success",
+              "number": 35
+            },
+            {
+              "name": "Execute CP/M Occam and check VideoCore UART protocols",
+              "status": "completed",
+              "conclusion": "success",
+              "number": 36
+            },
+            {
+              "name": "Execute PC and Z80 Occam and check the constrained V7 contract",
+              "status": "completed",
+              "conclusion": "success",
+              "number": 37
+            },
+            {
+              "name": "Execute both DOS Occam runtimes with verified DOSBox-X and CWSDPMI",
+              "status": "completed",
+              "conclusion": "success",
+              "number": 38
+            },
+            {
+              "name": "Check installed Darwin, Minix, DOS, V7 and VideoCore Occam links",
+              "status": "completed",
+              "conclusion": "success",
+              "number": 39
+            },
+            {
+              "name": "Check full EM C I/O and Pascal pointer widths",
+              "status": "completed",
+              "conclusion": "success",
+              "number": 40
+            },
+            {
+              "name": "Check direct and buffered Modula-2 I/O on all EM data models",
+              "status": "completed",
+              "conclusion": "success",
+              "number": 41
+            },
+            {
+              "name": "Preserve empty EM initializers and malformed-label rejection",
+              "status": "completed",
+              "conclusion": "success",
+              "number": 42
+            },
+            {
+              "name": "Preserve restored runtime qualification",
+              "status": "completed",
+              "conclusion": "success",
+              "number": 43
+            },
+            {
+              "name": "z80bench and emvm parity (ACK, SDCC, em22 on the host and on an STC12)",
+              "status": "completed",
+              "conclusion": "success",
+              "number": 44
+            },
+            {
+              "name": "i51 SFR headers and boot.s match mach/i51/parts",
+              "status": "completed",
+              "conclusion": "success",
+              "number": 45
+            },
+            {
+              "name": "i51 bench examples on emu8051-stc; HEX in stcgal's reader",
+              "status": "completed",
+              "conclusion": "success",
+              "number": 46
+            },
+            {
+              "name": "Check strict Pascal heap-exhaustion classification",
+              "status": "completed",
+              "conclusion": "success",
+              "number": 47
+            },
+            {
+              "name": "Link-time RAM boundaries match the linked startup layout",
+              "status": "completed",
+              "conclusion": "success",
+              "number": 48
+            },
+            {
+              "name": "Native 8051 test suite (mach/i51) on emu8051-stc",
+              "status": "completed",
+              "conclusion": "success",
+              "number": 49
+            },
+            {
+              "name": "Preserve i51 execution and capacity receipts",
+              "status": "completed",
+              "conclusion": "success",
+              "number": 50
+            },
+            {
+              "name": "C and Modula-2 exit callbacks on three 8051 boards",
+              "status": "completed",
+              "conclusion": "success",
+              "number": 51
+            },
+            {
+              "name": "sdas8051 sources through scripts/sdas2ack.py (M5.1)",
+              "status": "completed",
+              "conclusion": "success",
+              "number": 52
+            },
+            {
+              "name": "i51 floating point against binary32",
+              "status": "completed",
+              "conclusion": "success",
+              "number": 53
+            },
+            {
+              "name": "Preserve i51 binary32 operands, images and execution receipts",
+              "status": "completed",
+              "conclusion": "success",
+              "number": 54
+            },
+            {
+              "name": "i51 register allocator checks (clobber table, differential fuzz)",
+              "status": "completed",
+              "conclusion": "success",
+              "number": 55
+            },
+            {
+              "name": "Intel ASM51 sources through scripts/asm51toack.py (M5.1)",
+              "status": "completed",
+              "conclusion": "success",
+              "number": 56
+            },
+            {
+              "name": "i51asm front end over the ASM51, sdas8051 and ACK syntaxes (M5.1)",
+              "status": "completed",
+              "conclusion": "success",
+              "number": 57
+            },
+            {
+              "name": "Three-way check against the independent asm51 assembler (M5.1)",
+              "status": "completed",
+              "conclusion": "success",
+              "number": 58
+            },
+            {
+              "name": "Preserve ASM51 reference and independent macro controls",
+              "status": "completed",
+              "conclusion": "success",
+              "number": 59
+            },
+            {
+              "name": "i51 debug artifacts (listing and address map)",
+              "status": "completed",
+              "conclusion": "success",
+              "number": 60
+            },
+            {
+              "name": "i51 parity sweep against SDCC -mmcs51 (doc/I51-PARITY.md)",
+              "status": "completed",
+              "conclusion": "success",
+              "number": 61
+            },
+            {
+              "name": "Check out bw-board (pinned)",
+              "status": "completed",
+              "conclusion": "success",
+              "number": 62
+            },
+            {
+              "name": "Blink in bw-board's circuit model (LED on P1.0)",
+              "status": "completed",
+              "conclusion": "success",
+              "number": 63
+            },
+            {
+              "name": "Upload z80bench parity receipt",
+              "status": "completed",
+              "conclusion": "success",
+              "number": 64
+            },
+            {
+              "name": "Description schema tests",
+              "status": "completed",
+              "conclusion": "success",
+              "number": 65
+            },
+            {
+              "name": "Description reader tests",
+              "status": "completed",
+              "conclusion": "success",
+              "number": 66
+            },
+            {
+              "name": "Check integer parsing algorithms",
+              "status": "completed",
+              "conclusion": "success",
+              "number": 67
+            },
+            {
+              "name": "Check numeric algorithms and formatted I/O bounds",
+              "status": "completed",
+              "conclusion": "success",
+              "number": 68
+            },
+            {
+              "name": "Check temporary-file failures and compiler callers",
+              "status": "completed",
+              "conclusion": "success",
+              "number": 69
+            },
+            {
+              "name": "Package the Linux compiler",
+              "status": "completed",
+              "conclusion": "success",
+              "number": 70
+            },
+            {
+              "name": "Qualify the extracted Linux package",
+              "status": "completed",
+              "conclusion": "success",
+              "number": 71
+            },
+            {
+              "name": "Upload package qualification diagnostics",
+              "status": "completed",
+              "conclusion": "success",
+              "number": 72
+            },
+            {
+              "name": "Upload Linux compiler and source manifest",
+              "status": "completed",
+              "conclusion": "success",
+              "number": 73
+            },
+            {
+              "name": "Post Check out bw-board (pinned)",
+              "status": "completed",
+              "conclusion": "success",
+              "number": 144
+            },
+            {
+              "name": "Post Check out emu8051-stc (pinned)",
+              "status": "completed",
+              "conclusion": "success",
+              "number": 145
+            },
+            {
+              "name": "Post Run actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1",
+              "status": "completed",
+              "conclusion": "success",
+              "number": 146
+            },
+            {
+              "name": "Complete job",
+              "status": "completed",
+              "conclusion": "success",
+              "number": 147
+            }
+          ]
+        },
+        {
+          "id": 144435462681,
+          "name": "build-macos",
+          "status": "completed",
+          "conclusion": "skipped",
+          "run_id": 47157505082,
+          "logs_url": null,
+          "steps": null
+        },
+        {
+          "id": 144435463534,
+          "name": "build-windows",
+          "status": "completed",
+          "conclusion": "skipped",
+          "run_id": 47157505082,
+          "logs_url": null,
+          "steps": null
+        }
+      ],
+      "workflowStatus": "completed",
+      "workflowConclusion": "success",
+      "workflowName": "C/C++ CI"
+    },
+    {
+      "event": "push",
+      "gate": "numerical",
+      "id": 47157505263,
+      "observedAtUtc": "2026-12-03 17:45:14 UTC",
+      "jobs": [
+        {
+          "id": 144435461119,
+          "name": "cuf64",
+          "status": "completed",
+          "conclusion": "success",
+          "run_id": 47157505263,
+          "logs_url": null,
+          "steps": [
+            {
+              "name": "Set up job",
+              "status": "completed",
+              "conclusion": "success",
+              "number": 1
+            },
+            {
+              "name": "Run actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1",
+              "status": "completed",
+              "conclusion": "success",
+              "number": 2
+            },
+            {
+              "name": "dependencies",
+              "status": "completed",
+              "conclusion": "success",
+              "number": 3
+            },
+            {
+              "name": "build ACK",
+              "status": "completed",
+              "conclusion": "success",
+              "number": 4
+            },
+            {
+              "name": "Run bounded numeric and integer-library regressions",
+              "status": "completed",
+              "conclusion": "success",
+              "number": 5
+            },
+            {
+              "name": "Check exact 64-bit values on existing 32-bit Linux targets",
+              "status": "completed",
+              "conclusion": "success",
+              "number": 6
+            },
+            {
+              "name": "Check integer constant diagnostics and unevaluated operands",
+              "status": "completed",
+              "conclusion": "success",
+              "number": 7
+            },
+            {
+              "name": "Check C, Pascal and BASIC on i386",
+              "status": "completed",
+              "conclusion": "success",
+              "number": 8
+            },
+            {
+              "name": "Check C, Pascal and BASIC on m68k",
+              "status": "completed",
+              "conclusion": "success",
+              "number": 9
+            },
+            {
+              "name": "Language link/run matrix on Linux targets",
+              "status": "completed",
+              "conclusion": "success",
+              "number": 10
+            },
+            {
+              "name": "Compile Pascal sets and ISO 7185 for vc4",
+              "status": "completed",
+              "conclusion": "success",
+              "number": 11
+            },
+            {
+              "name": "Verify qualification left the source checkout clean",
+              "status": "completed",
+              "conclusion": "success",
+              "number": 12
+            },
+            {
+              "name": "Upload runtime diagnostics",
+              "status": "completed",
+              "conclusion": "success",
+              "number": 13
+            },
+            {
+              "name": "Post Run actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1",
+              "status": "completed",
+              "conclusion": "success",
+              "number": 26
+            },
+            {
+              "name": "Complete job",
+              "status": "completed",
+              "conclusion": "success",
+              "number": 27
+            }
+          ]
+        }
+      ],
+      "workflowStatus": "completed",
+      "workflowConclusion": "success",
+      "workflowName": "cuf64 runtime"
+    },
+    {
+      "event": "push",
+      "gate": "consumers",
+      "id": 47157505018,
+      "reusedTerminalSnapshot": true,
+      "jobs": [
+        {
+          "id": 144435460332,
+          "name": "compile (fork-head)",
+          "status": "completed",
+          "conclusion": "success",
+          "run_id": 47157505018,
+          "logs_url": null,
+          "steps": [
+            {
+              "name": "Set up job",
+              "status": "completed",
+              "conclusion": "success",
+              "number": 1
+            },
+            {
+              "name": "Run actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1",
+              "status": "completed",
+              "conclusion": "success",
+              "number": 2
+            },
+            {
+              "name": "Install host build dependencies",
+              "status": "completed",
+              "conclusion": "success",
+              "number": 3
+            },
+            {
+              "name": "Check receipt integrity",
+              "status": "completed",
+              "conclusion": "success",
+              "number": 4
+            },
+            {
+              "name": "Build and compile the established consumer pin",
+              "status": "completed",
+              "conclusion": "skipped",
+              "number": 5
+            },
+            {
+              "name": "Build and compile the candidate fork head",
+              "status": "completed",
+              "conclusion": "success",
+              "number": 6
+            },
+            {
+              "name": "Upload compile receipts and binaries",
+              "status": "completed",
+              "conclusion": "success",
+              "number": 7
+            },
+            {
+              "name": "Upload BASIC FOR regression receipts and binaries",
+              "status": "completed",
+              "conclusion": "success",
+              "number": 8
+            },
+            {
+              "name": "Post Run actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1",
+              "status": "completed",
+              "conclusion": "success",
+              "number": 16
+            },
+            {
+              "name": "Complete job",
+              "status": "completed",
+              "conclusion": "success",
+              "number": 17
+            }
+          ]
+        },
+        {
+          "id": 144435460827,
+          "name": "compile (consumer-pin)",
+          "status": "completed",
+          "conclusion": "success",
+          "run_id": 47157505018,
+          "logs_url": null,
+          "steps": [
+            {
+              "name": "Set up job",
+              "status": "completed",
+              "conclusion": "success",
+              "number": 1
+            },
+            {
+              "name": "Run actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1",
+              "status": "completed",
+              "conclusion": "success",
+              "number": 2
+            },
+            {
+              "name": "Install host build dependencies",
+              "status": "completed",
+              "conclusion": "success",
+              "number": 3
+            },
+            {
+              "name": "Check receipt integrity",
+              "status": "completed",
+              "conclusion": "success",
+              "number": 4
+            },
+            {
+              "name": "Build and compile the established consumer pin",
+              "status": "completed",
+              "conclusion": "success",
+              "number": 5
+            },
+            {
+              "name": "Build and compile the candidate fork head",
+              "status": "completed",
+              "conclusion": "skipped",
+              "number": 6
+            },
+            {
+              "name": "Upload compile receipts and binaries",
+              "status": "completed",
+              "conclusion": "success",
+              "number": 7
+            },
+            {
+              "name": "Upload BASIC FOR regression receipts and binaries",
+              "status": "completed",
+              "conclusion": "success",
+              "number": 8
+            },
+            {
+              "name": "Post Run actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1",
+              "status": "completed",
+              "conclusion": "success",
+              "number": 16
+            },
+            {
+              "name": "Complete job",
+              "status": "completed",
+              "conclusion": "success",
+              "number": 17
+            }
+          ]
+        }
+      ],
+      "workflowStatus": "completed",
+      "workflowConclusion": "success",
+      "workflowName": "Brickwright DOS and CP/M compile matrix"
+    },
+    {
+      "event": "pull_request",
+      "gate": "numerical",
+      "id": 47157527520,
+      "reusedTerminalSnapshot": true,
+      "jobs": [
+        {
+          "id": 144435546105,
+          "name": "cuf64",
+          "status": "completed",
+          "conclusion": "success",
+          "run_id": 47157527520,
+          "logs_url": null,
+          "steps": [
+            {
+              "name": "Set up job",
+              "status": "completed",
+              "conclusion": "success",
+              "number": 1
+            },
+            {
+              "name": "Run actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1",
+              "status": "completed",
+              "conclusion": "success",
+              "number": 2
+            },
+            {
+              "name": "dependencies",
+              "status": "completed",
+              "conclusion": "success",
+              "number": 3
+            },
+            {
+              "name": "build ACK",
+              "status": "completed",
+              "conclusion": "success",
+              "number": 4
+            },
+            {
+              "name": "Run bounded numeric and integer-library regressions",
+              "status": "completed",
+              "conclusion": "success",
+              "number": 5
+            },
+            {
+              "name": "Check exact 64-bit values on existing 32-bit Linux targets",
+              "status": "completed",
+              "conclusion": "success",
+              "number": 6
+            },
+            {
+              "name": "Check integer constant diagnostics and unevaluated operands",
+              "status": "completed",
+              "conclusion": "success",
+              "number": 7
+            },
+            {
+              "name": "Check C, Pascal and BASIC on i386",
+              "status": "completed",
+              "conclusion": "success",
+              "number": 8
+            },
+            {
+              "name": "Check C, Pascal and BASIC on m68k",
+              "status": "completed",
+              "conclusion": "success",
+              "number": 9
+            },
+            {
+              "name": "Language link/run matrix on Linux targets",
+              "status": "completed",
+              "conclusion": "success",
+              "number": 10
+            },
+            {
+              "name": "Compile Pascal sets and ISO 7185 for vc4",
+              "status": "completed",
+              "conclusion": "success",
+              "number": 11
+            },
+            {
+              "name": "Verify qualification left the source checkout clean",
+              "status": "completed",
+              "conclusion": "success",
+              "number": 12
+            },
+            {
+              "name": "Upload runtime diagnostics",
+              "status": "completed",
+              "conclusion": "success",
+              "number": 13
+            },
+            {
+              "name": "Post Run actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1",
+              "status": "completed",
+              "conclusion": "success",
+              "number": 26
+            },
+            {
+              "name": "Complete job",
+              "status": "completed",
+              "conclusion": "success",
+              "number": 27
+            }
+          ]
+        }
+      ],
+      "workflowStatus": "completed",
+      "workflowConclusion": "success",
+      "workflowName": "cuf64 runtime"
+    },
+    {
+      "event": "pull_request",
+      "gate": "consumers",
+      "id": 47157527417,
+      "reusedTerminalSnapshot": true,
+      "jobs": [
+        {
+          "id": 144435544414,
+          "name": "compile (consumer-pin)",
+          "status": "completed",
+          "conclusion": "success",
+          "run_id": 47157527417,
+          "logs_url": null,
+          "steps": [
+            {
+              "name": "Set up job",
+              "status": "completed",
+              "conclusion": "success",
+              "number": 1
+            },
+            {
+              "name": "Run actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1",
+              "status": "completed",
+              "conclusion": "success",
+              "number": 2
+            },
+            {
+              "name": "Install host build dependencies",
+              "status": "completed",
+              "conclusion": "success",
+              "number": 3
+            },
+            {
+              "name": "Check receipt integrity",
+              "status": "completed",
+              "conclusion": "success",
+              "number": 4
+            },
+            {
+              "name": "Build and compile the established consumer pin",
+              "status": "completed",
+              "conclusion": "success",
+              "number": 5
+            },
+            {
+              "name": "Build and compile the candidate fork head",
+              "status": "completed",
+              "conclusion": "skipped",
+              "number": 6
+            },
+            {
+              "name": "Upload compile receipts and binaries",
+              "status": "completed",
+              "conclusion": "success",
+              "number": 7
+            },
+            {
+              "name": "Upload BASIC FOR regression receipts and binaries",
+              "status": "completed",
+              "conclusion": "success",
+              "number": 8
+            },
+            {
+              "name": "Post Run actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1",
+              "status": "completed",
+              "conclusion": "success",
+              "number": 16
+            },
+            {
+              "name": "Complete job",
+              "status": "completed",
+              "conclusion": "success",
+              "number": 17
+            }
+          ]
+        },
+        {
+          "id": 144435544489,
+          "name": "compile (fork-head)",
+          "status": "completed",
+          "conclusion": "success",
+          "run_id": 47157527417,
+          "logs_url": null,
+          "steps": [
+            {
+              "name": "Set up job",
+              "status": "completed",
+              "conclusion": "success",
+              "number": 1
+            },
+            {
+              "name": "Run actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1",
+              "status": "completed",
+              "conclusion": "success",
+              "number": 2
+            },
+            {
+              "name": "Install host build dependencies",
+              "status": "completed",
+              "conclusion": "success",
+              "number": 3
+            },
+            {
+              "name": "Check receipt integrity",
+              "status": "completed",
+              "conclusion": "success",
+              "number": 4
+            },
+            {
+              "name": "Build and compile the established consumer pin",
+              "status": "completed",
+              "conclusion": "skipped",
+              "number": 5
+            },
+            {
+              "name": "Build and compile the candidate fork head",
+              "status": "completed",
+              "conclusion": "success",
+              "number": 6
+            },
+            {
+              "name": "Upload compile receipts and binaries",
+              "status": "completed",
+              "conclusion": "success",
+              "number": 7
+            },
+            {
+              "name": "Upload BASIC FOR regression receipts and binaries",
+              "status": "completed",
+              "conclusion": "success",
+              "number": 8
+            },
+            {
+              "name": "Post Run actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1",
+              "status": "completed",
+              "conclusion": "success",
+              "number": 16
+            },
+            {
+              "name": "Complete job",
+              "status": "completed",
+              "conclusion": "success",
+              "number": 17
+            }
+          ]
+        }
+      ],
+      "workflowStatus": "completed",
+      "workflowConclusion": "success",
+      "workflowName": "Brickwright DOS and CP/M compile matrix"
+    }
+  ],
+  "checkoutSourceObservations": [
+    {
+      "runId": 47157505018,
+      "jobId": 144435460332,
+      "event": "push",
+      "gate": "consumers",
+      "job": "compile (fork-head)",
+      "workflowHarnessCheckout": "2bb507e47fb596ac3484b3312cafc6d5ddc727f9",
+      "compilerSource": "2bb507e47fb596ac3484b3312cafc6d5ddc727f9",
+      "compilerMode": "candidate fork head",
+      "method": "Actual job log: actions/checkout git log -1 --format=%H; consumer-pin also requires explicit pinned worktree command.",
+      "matchesAdvertisedCheckout": true,
+      "excerpt": [
+        {
+          "line": 118,
+          "text": "2026-12-03T17:17:52.5066414Z [command]/usr/bin/git log -1 --format=%H"
+        },
+        {
+          "line": 119,
+          "text": "2026-12-03T17:17:52.5091436Z 2bb507e47fb596ac3484b3312cafc6d5ddc727f9"
+        }
+      ],
+      "artifactUploadLines": [
+        "2026-12-03T17:19:52.5560492Z Artifact ack-compile-matrix-fork-head-2bb507e47fb596ac3484b3312cafc6d5ddc727f9 has been successfully uploaded! Final size is 58163 bytes. Artifact ID is 15752578309",
+        "2026-12-03T17:19:53.5090562Z Artifact ack-basic-for-fork-head-2bb507e47fb596ac3484b3312cafc6d5ddc727f9 has been successfully uploaded! Final size is 152363 bytes. Artifact ID is 15753688518"
+      ]
+    },
+    {
+      "runId": 47157505018,
+      "jobId": 144435460827,
+      "event": "push",
+      "gate": "consumers",
+      "job": "compile (consumer-pin)",
+      "workflowHarnessCheckout": "2bb507e47fb596ac3484b3312cafc6d5ddc727f9",
+      "compilerSource": "7afa32a0a0f13e865fa2e8104e442689005cd627",
+      "compilerMode": "established compatibility baseline",
+      "method": "Actual job log: actions/checkout git log -1 --format=%H; consumer-pin also requires explicit pinned worktree command.",
+      "matchesAdvertisedCheckout": true,
+      "excerpt": [
+        {
+          "line": 118,
+          "text": "2026-12-03T17:26:42.3505291Z [command]/usr/bin/git log -1 --format=%H"
+        },
+        {
+          "line": 119,
+          "text": "2026-12-03T17:26:42.3530375Z 2bb507e47fb596ac3484b3312cafc6d5ddc727f9"
+        }
+      ],
+      "pinSourceExcerpt": {
+        "line": 264,
+        "text": "2026-12-03T17:27:05.9359178Z \u001b[36;1mgit worktree add --detach .obj/consumer-pin 7afa32a0a0f13e865fa2e8104e442689005cd627\u001b[0m"
+      },
+      "artifactUploadLines": [
+        "2026-12-03T17:29:35.7106905Z Artifact ack-compile-matrix-consumer-pin-2bb507e47fb596ac3484b3312cafc6d5ddc727f9 has been successfully uploaded! Final size is 57223 bytes. Artifact ID is 15752649807",
+        "2026-12-03T17:29:37.4152892Z Artifact ack-basic-for-consumer-pin-2bb507e47fb596ac3484b3312cafc6d5ddc727f9 has been successfully uploaded! Final size is 147402 bytes. Artifact ID is 15752729831"
+      ]
+    },
+    {
+      "runId": 47157527417,
+      "jobId": 144435544489,
+      "event": "pull_request",
+      "gate": "consumers",
+      "job": "compile (fork-head)",
+      "workflowHarnessCheckout": "53493b99d0c7ebe9825f8f5f2930c0461c54d8b4",
+      "compilerSource": "53493b99d0c7ebe9825f8f5f2930c0461c54d8b4",
+      "compilerMode": "candidate fork head",
+      "method": "Actual job log: actions/checkout git log -1 --format=%H; consumer-pin also requires explicit pinned worktree command.",
+      "matchesAdvertisedCheckout": true,
+      "excerpt": [
+        {
+          "line": 130,
+          "text": "2026-12-03T17:32:12.9191132Z [command]/usr/bin/git log -1 --format=%H"
+        },
+        {
+          "line": 131,
+          "text": "2026-12-03T17:32:12.9221656Z 53493b99d0c7ebe9825f8f5f2930c0461c54d8b4"
+        }
+      ],
+      "artifactUploadLines": [
+        "2026-12-03T17:34:28.8979651Z Artifact ack-compile-matrix-fork-head-53493b99d0c7ebe9825f8f5f2930c0461c54d8b4 has been successfully uploaded! Final size is 58163 bytes. Artifact ID is 15754809232",
+        "2026-12-03T17:34:29.8017408Z Artifact ack-basic-for-fork-head-53493b99d0c7ebe9825f8f5f2930c0461c54d8b4 has been successfully uploaded! Final size is 152360 bytes. Artifact ID is 15754854081"
+      ]
+    },
+    {
+      "runId": 47157527417,
+      "jobId": 144435544414,
+      "event": "pull_request",
+      "gate": "consumers",
+      "job": "compile (consumer-pin)",
+      "workflowHarnessCheckout": "53493b99d0c7ebe9825f8f5f2930c0461c54d8b4",
+      "compilerSource": "7afa32a0a0f13e865fa2e8104e442689005cd627",
+      "compilerMode": "established compatibility baseline",
+      "method": "Actual job log: actions/checkout git log -1 --format=%H; consumer-pin also requires explicit pinned worktree command.",
+      "matchesAdvertisedCheckout": true,
+      "excerpt": [
+        {
+          "line": 130,
+          "text": "2026-12-03T17:33:50.0048486Z [command]/usr/bin/git log -1 --format=%H"
+        },
+        {
+          "line": 131,
+          "text": "2026-12-03T17:33:50.0075617Z 53493b99d0c7ebe9825f8f5f2930c0461c54d8b4"
+        }
+      ],
+      "pinSourceExcerpt": {
+        "line": 276,
+        "text": "2026-12-03T17:34:12.3792811Z \u001b[36;1mgit worktree add --detach .obj/consumer-pin 7afa32a0a0f13e865fa2e8104e442689005cd627\u001b[0m"
+      },
+      "artifactUploadLines": [
+        "2026-12-03T17:36:38.8796723Z Artifact ack-compile-matrix-consumer-pin-53493b99d0c7ebe9825f8f5f2930c0461c54d8b4 has been successfully uploaded! Final size is 57227 bytes. Artifact ID is 15754849566",
+        "2026-12-03T17:36:40.4931951Z Artifact ack-basic-for-consumer-pin-53493b99d0c7ebe9825f8f5f2930c0461c54d8b4 has been successfully uploaded! Final size is 147386 bytes. Artifact ID is 15756155613"
+      ]
+    },
+    {
+      "runId": 47157527520,
+      "jobId": 144435546105,
+      "event": "pull_request",
+      "gate": "numerical",
+      "job": "cuf64",
+      "workflowHarnessCheckout": "53493b99d0c7ebe9825f8f5f2930c0461c54d8b4",
+      "compilerSource": "53493b99d0c7ebe9825f8f5f2930c0461c54d8b4",
+      "tree": "beb057a9e7f3204e1446e94450f2329f678ad632",
+      "dirty": false,
+      "status": [],
+      "compilerMode": "candidate synthetic PR merge, full tree equals push 2bb507e",
+      "method": "Retained artifact wide-integers/qualification.json git-derived source and compilerSource identities; both constants reports independently retain harness HEAD/tree/clean status. Git object tree equality verified locally by independent review-numerical.py. Full job log retrieval failed with Transport closed.",
+      "artifactId": 15755281006,
+      "artifactSha256": "0028666bd3d72ffc7f622a2de95f83ce81403b4818fcc7e78880b428bb4e906e",
+      "matchesAdvertisedCheckout": true,
+      "review": "numerical-pr-review.json"
+    }
+  ],
+  "eventSourceAssociationsWithoutDirectCheckoutLog": [
+    {
+      "runId": 47157505082,
+      "jobId": 144435460511,
+      "event": "push",
+      "gate": "linux",
+      "eventHead": "2bb507e47fb596ac3484b3312cafc6d5ddc727f9",
+      "sourceAssociation": "GitHub commit-filtered push workflow endpoint, upload names and workflow_run metadata. Full actual checkout logs could not be retrieved: Transport closed.",
+      "actualCheckoutDirectlyObserved": false
+    },
+    {
+      "runId": 47157505263,
+      "jobId": 144435461119,
+      "event": "push",
+      "gate": "numerical",
+      "eventHead": "2bb507e47fb596ac3484b3312cafc6d5ddc727f9",
+      "sourceAssociation": "GitHub commit-filtered push workflow endpoint, upload names and workflow_run metadata. Full actual checkout logs could not be retrieved: Transport closed.",
+      "actualCheckoutDirectlyObserved": false
+    }
+  ],
+  "policySkips": [
+    {
+      "event": "push",
+      "runId": 47157505082,
+      "jobId": 144435462681,
+      "name": "build-macos",
+      "conclusion": "skipped"
+    },
+    {
+      "event": "push",
+      "runId": 47157505082,
+      "jobId": 144435463534,
+      "name": "build-windows",
+      "conclusion": "skipped"
+    },
+    {
+      "runId": 47157527451,
+      "jobId": 144435547550,
+      "status": "completed",
+      "conclusion": "skipped"
+    },
+    {
+      "event": "pull_request",
+      "runId": 47157527450,
+      "name": "Wasm hosted compiler",
+      "conclusion": "skipped"
+    }
+  ],
+  "policySkipsCountAsPasses": false,
+  "independentNumericalReview": {
+    "schema": "ack-independent-w64-numerical-audit-v1",
+    "observedAtUtc": "2026-12-03T17:42:51.292154+00:00",
+    "passed": true,
+    "artifact": {
+      "id": 15755281006,
+      "runId": 47157527520,
+      "jobId": 144435546105,
+      "name": "ack-c-runtime-53493b99d0c7ebe9825f8f5f2930c0461c54d8b4",
+      "sha256": "0028666bd3d72ffc7f622a2de95f83ce81403b4818fcc7e78880b428bb4e906e",
+      "bytes": 2069235,
+      "zipMembers": 2411,
+      "auditedW64MemberBytes": 3792835
+    },
+    "sources": {
+      "eventHead": "2bb507e47fb596ac3484b3312cafc6d5ddc727f9",
+      "actualHarnessCheckout": "53493b99d0c7ebe9825f8f5f2930c0461c54d8b4",
+      "actualCompilerSource": "53493b99d0c7ebe9825f8f5f2930c0461c54d8b4",
+      "tree": "beb057a9e7f3204e1446e94450f2329f678ad632",
+      "actualSourceMethod": "Retained git-derived wide-integers source/compilerSource identities; clean status; constants harness identity.",
+      "fullJobLogRetrieval": "Unavailable: connector returned Transport closed; not used as source evidence.",
+      "prAndPushFullTreeEqualityVerifiedLocally": true
+    },
+    "scope": "W64 long long values on existing 32-bit linux386/linux68k targets; retained numerical and diagnostic receipts only.",
+    "limitations": [
+      "No compiler or guest rerun; observed exit status and timeouts are retained execution receipts, cross-checked against raw captured streams.",
+      "The compiler and qemu executables are not retained in this compact artifact. Their reported identities are checked for consistency, not rehashed from executable bytes.",
+      "Only W64 numerical/constant suites receive this independent raw-content audit; other successful numerical-job stages are workflow evidence.",
+      "Pure fixture generator definitions from the pinned source are evaluated to verify retained generated text and expected bytes. This is not a new independent language-conformance run.",
+      "No native 64-bit target/backend, browser execution, broad SC01 completion, or MINIX qualification is inferred."
+    ],
+    "wideIntegers": {
+      "targets": [
+        "linux386",
+        "linux68k"
+      ],
+      "optimizations": [
+        0,
+        1,
+        6
+      ],
+      "fixtures": [
+        "oracle-control",
+        "literals-arithmetic",
+        "shifts",
+        "division",
+        "conversions-calls",
+        "formatted-io",
+        "legacy-lladdsub",
+        "legacy-llbitset",
+        "legacy-llcmp",
+        "legacy-llconvert",
+        "legacy-lldivrem",
+        "legacy-llmul",
+        "legacy-llshift",
+        "legacy-llswitch"
+      ],
+      "passedCells": 84,
+      "runnerReceipts": {
+        "linux386": {
+          "path": "/usr/bin/qemu-i386",
+          "sha256": "9fbe4659862462e6132ef595cbf16a38e763632dfd9da8ddfc66a60bb6e86c88"
+        },
+        "linux68k": {
+          "path": "/usr/bin/qemu-m68k",
+          "sha256": "88aefe9b456a3883483f460ced4feff5dae1563f1476782831bd501c078b1c54"
+        }
+      },
+      "oracleNegativeControls": 6
+    },
+    "constantDiagnostics": [
+      {
+        "target": "linux386",
+        "checks": 147,
+        "frontend_rejections": 48,
+        "frontend_acceptances": 97,
+        "runtime_checks": 2,
+        "failures": 0,
+        "linkedAssertionsPerRun": 96
+      },
+      {
+        "target": "linux68k",
+        "checks": 147,
+        "frontend_rejections": 48,
+        "frontend_acceptances": 97,
+        "runtime_checks": 2,
+        "failures": 0,
+        "linkedAssertionsPerRun": 96
+      }
+    ],
+    "counts": {
+      "assertions": 8555,
+      "pinnedWideHarnessSources": 13,
+      "wideSourceInstances": 306,
+      "wideBinaries": 84,
+      "wideStreams": 528,
+      "wideCommands": 264,
+      "oracleNegativeControls": 6,
+      "wideCells": 84,
+      "compilerFileReceiptComparisons": 84,
+      "constantStreams": 596,
+      "constantArtifacts": 198,
+      "constantFrontendAccepts": 194,
+      "constantSourceInstances": 294,
+      "constantFrontendRejects": 96,
+      "constantRuntimeChecks": 4,
+      "constantCommands": 298,
+      "pinnedConstantHarnessSources": 1,
+      "compilerInventoryEntries": 767,
+      "auditedUniqueZipMembers": 2146,
+      "constantRecordBytesHashBoundUniqueMembers": 1086
+    },
+    "auditor": {
+      "path": "review-numerical.py",
+      "sha256": "0eda8f3e4f6f5011527858eb8f91865bce45e3849f7d354c759bda83abd57a7c"
+    }
+  },
+  "consumerLogReview": {
+    "file": "consumer-log-outcomes.json",
+    "compileOnlyCellsPerJob": 20,
+    "rawConsumerArtifactsAudited": false,
+    "compilerSources": {
+      "push fork-head": "2bb507e47fb596ac3484b3312cafc6d5ddc727f9",
+      "PR fork-head": "53493b99d0c7ebe9825f8f5f2930c0461c54d8b4",
+      "consumer-pin (both events)": "7afa32a0a0f13e865fa2e8104e442689005cd627"
+    },
+    "baselineScope": "The consumer pin is a compatibility control, not a second candidate compiler-source pass."
+  },
+  "artifactMetadata": {
+    "pr-numerical-artifacts.json": {
+      "artifacts": [
+        {
+          "id": 15755281006,
+          "name": "ack-c-runtime-53493b99d0c7ebe9825f8f5f2930c0461c54d8b4",
+          "size_in_bytes": 2069235,
+          "url": "https://api.github.com/repos/CrispStrobe/ack/actions/artifacts/15755281006",
+          "archive_download_url": "https://api.github.com/repos/CrispStrobe/ack/actions/artifacts/15755281006/zip",
+          "expired": false,
+          "created_at": "2026-12-03T17:30:59Z",
+          "expires_at": "2027-03-03T17:01:20Z",
+          "updated_at": "2026-12-03T17:30:59Z",
+          "digest": "sha256:0028666bd3d72ffc7f622a2de95f83ce81403b4818fcc7e78880b428bb4e906e",
+          "workflow_run": {
+            "id": 47157527520,
+            "repository_id": 1476300213,
+            "head_repository_id": 1476300213,
+            "head_branch": "work/w64-integer-boundaries-20261203",
+            "head_sha": "2bb507e47fb596ac3484b3312cafc6d5ddc727f9"
+          }
+        }
+      ]
+    },
+    "numerical-push-artifacts.json": {
+      "artifacts": [
+        {
+          "id": 15755209615,
+          "name": "ack-c-runtime-2bb507e47fb596ac3484b3312cafc6d5ddc727f9",
+          "size_in_bytes": 2069509,
+          "url": "https://api.github.com/repos/CrispStrobe/ack/actions/artifacts/15755209615",
+          "archive_download_url": "https://api.github.com/repos/CrispStrobe/ack/actions/artifacts/15755209615/zip",
+          "expired": false,
+          "created_at": "2026-12-03T17:44:11Z",
+          "expires_at": "2027-03-03T17:01:13Z",
+          "updated_at": "2026-12-03T17:44:11Z",
+          "digest": "sha256:c4fdd04199aa2c145b6787849cd5c9e2be818e3655cd96a8c71708389f9baed6",
+          "workflow_run": {
+            "id": 47157505263,
+            "repository_id": 1476300213,
+            "head_repository_id": 1476300213,
+            "head_branch": "work/w64-integer-boundaries-20261203",
+            "head_sha": "2bb507e47fb596ac3484b3312cafc6d5ddc727f9"
+          }
+        }
+      ]
+    },
+    "consumer-push-artifacts.json": {
+      "workflowSource": "2bb507e47fb596ac3484b3312cafc6d5ddc727f9",
+      "runId": 47157505018,
+      "event": "push",
+      "workflowStatus": "completed",
+      "workflowConclusion": "success",
+      "compilerSourcesByMode": {
+        "fork-head": "2bb507e47fb596ac3484b3312cafc6d5ddc727f9",
+        "consumer-pin": "7afa32a0a0f13e865fa2e8104e442689005cd627"
+      },
+      "artifactMetadata": [
+        {
+          "id": 15753688518,
+          "name": "ack-basic-for-fork-head-2bb507e47fb596ac3484b3312cafc6d5ddc727f9",
+          "size_in_bytes": 152363,
+          "url": "https://api.github.com/repos/CrispStrobe/ack/actions/artifacts/15753688518",
+          "archive_download_url": "https://api.github.com/repos/CrispStrobe/ack/actions/artifacts/15753688518/zip",
+          "expired": false,
+          "created_at": "2026-12-03T17:19:53Z",
+          "expires_at": "2027-03-03T17:01:13Z",
+          "updated_at": "2026-12-03T17:19:53Z",
+          "digest": "sha256:139be07d773df139556facb91249624107477fc0dadb5caf76b9e70db631dcb3",
+          "workflow_run": {
+            "id": 47157505018,
+            "repository_id": 1476300213,
+            "head_repository_id": 1476300213,
+            "head_branch": "work/w64-integer-boundaries-20261203",
+            "head_sha": "2bb507e47fb596ac3484b3312cafc6d5ddc727f9"
+          }
+        },
+        {
+          "id": 15752729831,
+          "name": "ack-basic-for-consumer-pin-2bb507e47fb596ac3484b3312cafc6d5ddc727f9",
+          "size_in_bytes": 147402,
+          "url": "https://api.github.com/repos/CrispStrobe/ack/actions/artifacts/15752729831",
+          "archive_download_url": "https://api.github.com/repos/CrispStrobe/ack/actions/artifacts/15752729831/zip",
+          "expired": false,
+          "created_at": "2026-12-03T17:29:37Z",
+          "expires_at": "2027-03-03T17:01:13Z",
+          "updated_at": "2026-12-03T17:29:37Z",
+          "digest": "sha256:bb3827b0f458a84ff0966b97a38e9dfacf0c48979589b816d6ee5cf5d2b3b223",
+          "workflow_run": {
+            "id": 47157505018,
+            "repository_id": 1476300213,
+            "head_repository_id": 1476300213,
+            "head_branch": "work/w64-integer-boundaries-20261203",
+            "head_sha": "2bb507e47fb596ac3484b3312cafc6d5ddc727f9"
+          }
+        },
+        {
+          "id": 15752649807,
+          "name": "ack-compile-matrix-consumer-pin-2bb507e47fb596ac3484b3312cafc6d5ddc727f9",
+          "size_in_bytes": 57223,
+          "url": "https://api.github.com/repos/CrispStrobe/ack/actions/artifacts/15752649807",
+          "archive_download_url": "https://api.github.com/repos/CrispStrobe/ack/actions/artifacts/15752649807/zip",
+          "expired": false,
+          "created_at": "2026-12-03T17:29:35Z",
+          "expires_at": "2027-03-03T17:01:13Z",
+          "updated_at": "2026-12-03T17:29:35Z",
+          "digest": "sha256:0baf840be397dd3c386acf16aca8c735d68e153e79e2017aac47b098f9d1dc75",
+          "workflow_run": {
+            "id": 47157505018,
+            "repository_id": 1476300213,
+            "head_repository_id": 1476300213,
+            "head_branch": "work/w64-integer-boundaries-20261203",
+            "head_sha": "2bb507e47fb596ac3484b3312cafc6d5ddc727f9"
+          }
+        },
+        {
+          "id": 15752578309,
+          "name": "ack-compile-matrix-fork-head-2bb507e47fb596ac3484b3312cafc6d5ddc727f9",
+          "size_in_bytes": 58163,
+          "url": "https://api.github.com/repos/CrispStrobe/ack/actions/artifacts/15752578309",
+          "archive_download_url": "https://api.github.com/repos/CrispStrobe/ack/actions/artifacts/15752578309/zip",
+          "expired": false,
+          "created_at": "2026-12-03T17:19:52Z",
+          "expires_at": "2027-03-03T17:01:13Z",
+          "updated_at": "2026-12-03T17:19:52Z",
+          "digest": "sha256:6bcd22cfc6cfc935cc0f076faeab0d1d9b4e4a1c8648813a2b7e117332f2a991",
+          "workflow_run": {
+            "id": 47157505018,
+            "repository_id": 1476300213,
+            "head_repository_id": 1476300213,
+            "head_branch": "work/w64-integer-boundaries-20261203",
+            "head_sha": "2bb507e47fb596ac3484b3312cafc6d5ddc727f9"
+          }
+        }
+      ],
+      "scope": "Artifact metadata only; no consumer ZIP downloaded or independently replayed."
+    },
+    "pr-consumer-artifacts.json": {
+      "artifacts": [
+        {
+          "id": 15756155613,
+          "name": "ack-basic-for-consumer-pin-53493b99d0c7ebe9825f8f5f2930c0461c54d8b4",
+          "size_in_bytes": 147386,
+          "url": "https://api.github.com/repos/CrispStrobe/ack/actions/artifacts/15756155613",
+          "archive_download_url": "https://api.github.com/repos/CrispStrobe/ack/actions/artifacts/15756155613/zip",
+          "expired": false,
+          "created_at": "2026-12-03T17:36:40Z",
+          "expires_at": "2027-03-03T17:01:20Z",
+          "updated_at": "2026-12-03T17:36:40Z",
+          "digest": "sha256:813aaf2242f35e5e72a13d90d9ddd3273b68d1ae35638753dffc69fb444fc4e2",
+          "workflow_run": {
+            "id": 47157527417,
+            "repository_id": 1476300213,
+            "head_repository_id": 1476300213,
+            "head_branch": "work/w64-integer-boundaries-20261203",
+            "head_sha": "2bb507e47fb596ac3484b3312cafc6d5ddc727f9"
+          }
+        },
+        {
+          "id": 15754854081,
+          "name": "ack-basic-for-fork-head-53493b99d0c7ebe9825f8f5f2930c0461c54d8b4",
+          "size_in_bytes": 152360,
+          "url": "https://api.github.com/repos/CrispStrobe/ack/actions/artifacts/15754854081",
+          "archive_download_url": "https://api.github.com/repos/CrispStrobe/ack/actions/artifacts/15754854081/zip",
+          "expired": false,
+          "created_at": "2026-12-03T17:34:29Z",
+          "expires_at": "2027-03-03T17:01:20Z",
+          "updated_at": "2026-12-03T17:34:29Z",
+          "digest": "sha256:68c03895a055e8e9a728cc87863fb6302c9e01729c1b3c02803a18f2fc8a1bad",
+          "workflow_run": {
+            "id": 47157527417,
+            "repository_id": 1476300213,
+            "head_repository_id": 1476300213,
+            "head_branch": "work/w64-integer-boundaries-20261203",
+            "head_sha": "2bb507e47fb596ac3484b3312cafc6d5ddc727f9"
+          }
+        },
+        {
+          "id": 15754849566,
+          "name": "ack-compile-matrix-consumer-pin-53493b99d0c7ebe9825f8f5f2930c0461c54d8b4",
+          "size_in_bytes": 57227,
+          "url": "https://api.github.com/repos/CrispStrobe/ack/actions/artifacts/15754849566",
+          "archive_download_url": "https://api.github.com/repos/CrispStrobe/ack/actions/artifacts/15754849566/zip",
+          "expired": false,
+          "created_at": "2026-12-03T17:36:38Z",
+          "expires_at": "2027-03-03T17:01:20Z",
+          "updated_at": "2026-12-03T17:36:38Z",
+          "digest": "sha256:61749ff1f88e441973e37e6437830357943c17771475e768707f9fd3eafdbb3d",
+          "workflow_run": {
+            "id": 47157527417,
+            "repository_id": 1476300213,
+            "head_repository_id": 1476300213,
+            "head_branch": "work/w64-integer-boundaries-20261203",
+            "head_sha": "2bb507e47fb596ac3484b3312cafc6d5ddc727f9"
+          }
+        },
+        {
+          "id": 15754809232,
+          "name": "ack-compile-matrix-fork-head-53493b99d0c7ebe9825f8f5f2930c0461c54d8b4",
+          "size_in_bytes": 58163,
+          "url": "https://api.github.com/repos/CrispStrobe/ack/actions/artifacts/15754809232",
+          "archive_download_url": "https://api.github.com/repos/CrispStrobe/ack/actions/artifacts/15754809232/zip",
+          "expired": false,
+          "created_at": "2026-12-03T17:34:28Z",
+          "expires_at": "2027-03-03T17:01:20Z",
+          "updated_at": "2026-12-03T17:34:28Z",
+          "digest": "sha256:5bf6806c0423486739f2f8da99cf0441500401d7e909795bcdcfa7ba0a588849",
+          "workflow_run": {
+            "id": 47157527417,
+            "repository_id": 1476300213,
+            "head_repository_id": 1476300213,
+            "head_branch": "work/w64-integer-boundaries-20261203",
+            "head_sha": "2bb507e47fb596ac3484b3312cafc6d5ddc727f9"
+          }
+        }
+      ]
+    },
+    "linux-artifacts.json": {
+      "artifacts": [
+        {
+          "id": 15756071117,
+          "name": "ack-asm51-macros-2bb507e47fb596ac3484b3312cafc6d5ddc727f9",
+          "size_in_bytes": 225460,
+          "url": "https://api.github.com/repos/CrispStrobe/ack/actions/artifacts/15756071117",
+          "archive_download_url": "https://api.github.com/repos/CrispStrobe/ack/actions/artifacts/15756071117/zip",
+          "expired": false,
+          "created_at": "2026-12-03T17:38:35Z",
+          "expires_at": "2027-03-03T17:01:13Z",
+          "updated_at": "2026-12-03T17:38:35Z",
+          "digest": "sha256:342c5939974fff5dfd2712e55b72bceac55922c210fbeaf6644910d55ec2dcee",
+          "workflow_run": {
+            "id": 47157505082,
+            "repository_id": 1476300213,
+            "head_repository_id": 1476300213,
+            "head_branch": "work/w64-integer-boundaries-20261203",
+            "head_sha": "2bb507e47fb596ac3484b3312cafc6d5ddc727f9"
+          }
+        },
+        {
+          "id": 15756001157,
+          "name": "z80bench-parity-2bb507e47fb596ac3484b3312cafc6d5ddc727f9",
+          "size_in_bytes": 1644,
+          "url": "https://api.github.com/repos/CrispStrobe/ack/actions/artifacts/15756001157",
+          "archive_download_url": "https://api.github.com/repos/CrispStrobe/ack/actions/artifacts/15756001157/zip",
+          "expired": false,
+          "created_at": "2026-12-03T17:38:49Z",
+          "expires_at": "2027-03-03T17:01:13Z",
+          "updated_at": "2026-12-03T17:38:49Z",
+          "digest": "sha256:bf1ce84247ae1c5168ade2aeacf3dac235a9dbd3cb59c35c6f17ef458f252cd9",
+          "workflow_run": {
+            "id": 47157505082,
+            "repository_id": 1476300213,
+            "head_repository_id": 1476300213,
+            "head_branch": "work/w64-integer-boundaries-20261203",
+            "head_sha": "2bb507e47fb596ac3484b3312cafc6d5ddc727f9"
+          }
+        },
+        {
+          "id": 15755955252,
+          "name": "ack-mips-data-layout-2bb507e47fb596ac3484b3312cafc6d5ddc727f9",
+          "size_in_bytes": 12456,
+          "url": "https://api.github.com/repos/CrispStrobe/ack/actions/artifacts/15755955252",
+          "archive_download_url": "https://api.github.com/repos/CrispStrobe/ack/actions/artifacts/15755955252/zip",
+          "expired": false,
+          "created_at": "2026-12-03T17:32:49Z",
+          "expires_at": "2027-03-03T17:01:13Z",
+          "updated_at": "2026-12-03T17:32:49Z",
+          "digest": "sha256:28c909fba7fa091848da1800516546dbb386c1b666fde2d4548d9584a5673e36",
+          "workflow_run": {
+            "id": 47157505082,
+            "repository_id": 1476300213,
+            "head_repository_id": 1476300213,
+            "head_branch": "work/w64-integer-boundaries-20261203",
+            "head_sha": "2bb507e47fb596ac3484b3312cafc6d5ddc727f9"
+          }
+        },
+        {
+          "id": 15755345533,
+          "name": "ack-em-opt-binary-linux-2bb507e47fb596ac3484b3312cafc6d5ddc727f9",
+          "size_in_bytes": 8953,
+          "url": "https://api.github.com/repos/CrispStrobe/ack/actions/artifacts/15755345533",
+          "archive_download_url": "https://api.github.com/repos/CrispStrobe/ack/actions/artifacts/15755345533/zip",
+          "expired": false,
+          "created_at": "2026-12-03T17:32:52Z",
+          "expires_at": "2027-03-03T17:01:13Z",
+          "updated_at": "2026-12-03T17:32:52Z",
+          "digest": "sha256:8065c782415ed6d7a186ad6f6348c95f2818b17d3729f41f8b116a299bc33327",
+          "workflow_run": {
+            "id": 47157505082,
+            "repository_id": 1476300213,
+            "head_repository_id": 1476300213,
+            "head_branch": "work/w64-integer-boundaries-20261203",
+            "head_sha": "2bb507e47fb596ac3484b3312cafc6d5ddc727f9"
+          }
+        },
+        {
+          "id": 15755245582,
+          "name": "ack-external-em-2bb507e47fb596ac3484b3312cafc6d5ddc727f9",
+          "size_in_bytes": 1437,
+          "url": "https://api.github.com/repos/CrispStrobe/ack/actions/artifacts/15755245582",
+          "archive_download_url": "https://api.github.com/repos/CrispStrobe/ack/actions/artifacts/15755245582/zip",
+          "expired": false,
+          "created_at": "2026-12-03T17:32:45Z",
+          "expires_at": "2027-03-03T17:01:13Z",
+          "updated_at": "2026-12-03T17:32:45Z",
+          "digest": "sha256:19e159a090ea04bf241c1298203f5f337e4a8908402a1c03d24a14b7e7bce856",
+          "workflow_run": {
+            "id": 47157505082,
+            "repository_id": 1476300213,
+            "head_repository_id": 1476300213,
+            "head_branch": "work/w64-integer-boundaries-20261203",
+            "head_sha": "2bb507e47fb596ac3484b3312cafc6d5ddc727f9"
+          }
+        },
+        {
+          "id": 15755165693,
+          "name": "ack-i80-ranges-2bb507e47fb596ac3484b3312cafc6d5ddc727f9",
+          "size_in_bytes": 306764,
+          "url": "https://api.github.com/repos/CrispStrobe/ack/actions/artifacts/15755165693",
+          "archive_download_url": "https://api.github.com/repos/CrispStrobe/ack/actions/artifacts/15755165693/zip",
+          "expired": false,
+          "created_at": "2026-12-03T17:32:48Z",
+          "expires_at": "2027-03-03T17:01:13Z",
+          "updated_at": "2026-12-03T17:32:48Z",
+          "digest": "sha256:77ff43d74680e3676f7c5181bc019be962643d3efbabe31e5d9902c3b9924743",
+          "workflow_run": {
+            "id": 47157505082,
+            "repository_id": 1476300213,
+            "head_repository_id": 1476300213,
+            "head_branch": "work/w64-integer-boundaries-20261203",
+            "head_sha": "2bb507e47fb596ac3484b3312cafc6d5ddc727f9"
+          }
+        },
+        {
+          "id": 15754971945,
+          "name": "ack-em-library-reproducibility-linux-2bb507e47fb596ac3484b3312cafc6d5ddc727f9",
+          "size_in_bytes": 1303172,
+          "url": "https://api.github.com/repos/CrispStrobe/ack/actions/artifacts/15754971945",
+          "archive_download_url": "https://api.github.com/repos/CrispStrobe/ack/actions/artifacts/15754971945/zip",
+          "expired": false,
+          "created_at": "2026-12-03T17:32:05Z",
+          "expires_at": "2027-03-03T17:01:13Z",
+          "updated_at": "2026-12-03T17:32:05Z",
+          "digest": "sha256:f619efd3a1b6c7d536cdd53548e0017af5684bcdd1c567585d7d999243a03602",
+          "workflow_run": {
+            "id": 47157505082,
+            "repository_id": 1476300213,
+            "head_repository_id": 1476300213,
+            "head_branch": "work/w64-integer-boundaries-20261203",
+            "head_sha": "2bb507e47fb596ac3484b3312cafc6d5ddc727f9"
+          }
+        },
+        {
+          "id": 15754954286,
+          "name": "ack-i51-float-2bb507e47fb596ac3484b3312cafc6d5ddc727f9",
+          "size_in_bytes": 208986,
+          "url": "https://api.github.com/repos/CrispStrobe/ack/actions/artifacts/15754954286",
+          "archive_download_url": "https://api.github.com/repos/CrispStrobe/ack/actions/artifacts/15754954286/zip",
+          "expired": false,
+          "created_at": "2026-12-03T17:37:58Z",
+          "expires_at": "2027-03-03T17:01:13Z",
+          "updated_at": "2026-12-03T17:37:58Z",
+          "digest": "sha256:b459b0e13f1b028709721160a6a018db8a0566e9c87c74664d1308188d06205f",
+          "workflow_run": {
+            "id": 47157505082,
+            "repository_id": 1476300213,
+            "head_repository_id": 1476300213,
+            "head_branch": "work/w64-integer-boundaries-20261203",
+            "head_sha": "2bb507e47fb596ac3484b3312cafc6d5ddc727f9"
+          }
+        },
+        {
+          "id": 15754262535,
+          "name": "ack-pascal-division-2bb507e47fb596ac3484b3312cafc6d5ddc727f9",
+          "size_in_bytes": 891102,
+          "url": "https://api.github.com/repos/CrispStrobe/ack/actions/artifacts/15754262535",
+          "archive_download_url": "https://api.github.com/repos/CrispStrobe/ack/actions/artifacts/15754262535/zip",
+          "expired": false,
+          "created_at": "2026-12-03T17:33:50Z",
+          "expires_at": "2027-03-03T17:01:13Z",
+          "updated_at": "2026-12-03T17:33:50Z",
+          "digest": "sha256:7a32312cdf406fe4b215a163e7ad65a2d8fed70e384746d0fe8d0b6d6f82f56e",
+          "workflow_run": {
+            "id": 47157505082,
+            "repository_id": 1476300213,
+            "head_repository_id": 1476300213,
+            "head_branch": "work/w64-integer-boundaries-20261203",
+            "head_sha": "2bb507e47fb596ac3484b3312cafc6d5ddc727f9"
+          }
+        },
+        {
+          "id": 15754063399,
+          "name": "ack-restored-runtimes-2bb507e47fb596ac3484b3312cafc6d5ddc727f9",
+          "size_in_bytes": 26384717,
+          "url": "https://api.github.com/repos/CrispStrobe/ack/actions/artifacts/15754063399",
+          "archive_download_url": "https://api.github.com/repos/CrispStrobe/ack/actions/artifacts/15754063399/zip",
+          "expired": false,
+          "created_at": "2026-12-03T17:36:52Z",
+          "expires_at": "2027-03-03T17:01:13Z",
+          "updated_at": "2026-12-03T17:36:52Z",
+          "digest": "sha256:3cbdccf7a13bae4972a71bf02c1c3294192a0db71de1091d66a3df552ebd5ba2",
+          "workflow_run": {
+            "id": 47157505082,
+            "repository_id": 1476300213,
+            "head_repository_id": 1476300213,
+            "head_branch": "work/w64-integer-boundaries-20261203",
+            "head_sha": "2bb507e47fb596ac3484b3312cafc6d5ddc727f9"
+          }
+        },
+        {
+          "id": 15753859325,
+          "name": "ack-linux-2bb507e47fb596ac3484b3312cafc6d5ddc727f9",
+          "size_in_bytes": 17705329,
+          "url": "https://api.github.com/repos/CrispStrobe/ack/actions/artifacts/15753859325",
+          "archive_download_url": "https://api.github.com/repos/CrispStrobe/ack/actions/artifacts/15753859325/zip",
+          "expired": false,
+          "created_at": "2026-12-03T17:39:37Z",
+          "expires_at": "2027-03-03T17:01:13Z",
+          "updated_at": "2026-12-03T17:39:37Z",
+          "digest": "sha256:3115321a490120e93d45383330815a6e7c1e7e0af3541efdbdfce127cdac0a3b",
+          "workflow_run": {
+            "id": 47157505082,
+            "repository_id": 1476300213,
+            "head_repository_id": 1476300213,
+            "head_branch": "work/w64-integer-boundaries-20261203",
+            "head_sha": "2bb507e47fb596ac3484b3312cafc6d5ddc727f9"
+          }
+        },
+        {
+          "id": 15753214770,
+          "name": "ack-package-check-2bb507e47fb596ac3484b3312cafc6d5ddc727f9",
+          "size_in_bytes": 18387,
+          "url": "https://api.github.com/repos/CrispStrobe/ack/actions/artifacts/15753214770",
+          "archive_download_url": "https://api.github.com/repos/CrispStrobe/ack/actions/artifacts/15753214770/zip",
+          "expired": false,
+          "created_at": "2026-12-03T17:39:34Z",
+          "expires_at": "2027-03-03T17:01:13Z",
+          "updated_at": "2026-12-03T17:39:34Z",
+          "digest": "sha256:1f7ea8d3df4ffa193d6d7f86440f069c2bc9d35d7f37df9ffe0531a1a9deed63",
+          "workflow_run": {
+            "id": 47157505082,
+            "repository_id": 1476300213,
+            "head_repository_id": 1476300213,
+            "head_branch": "work/w64-integer-boundaries-20261203",
+            "head_sha": "2bb507e47fb596ac3484b3312cafc6d5ddc727f9"
+          }
+        },
+        {
+          "id": 15753139524,
+          "name": "ack-mips-tables-linux-2bb507e47fb596ac3484b3312cafc6d5ddc727f9",
+          "size_in_bytes": 49439,
+          "url": "https://api.github.com/repos/CrispStrobe/ack/actions/artifacts/15753139524",
+          "archive_download_url": "https://api.github.com/repos/CrispStrobe/ack/actions/artifacts/15753139524/zip",
+          "expired": false,
+          "created_at": "2026-12-03T17:28:09Z",
+          "expires_at": "2027-03-03T17:01:13Z",
+          "updated_at": "2026-12-03T17:28:09Z",
+          "digest": "sha256:af5c28da8ab1065c143a69fae6db0afc4296e99d9e401d528150ebe9221d2e18",
+          "workflow_run": {
+            "id": 47157505082,
+            "repository_id": 1476300213,
+            "head_repository_id": 1476300213,
+            "head_branch": "work/w64-integer-boundaries-20261203",
+            "head_sha": "2bb507e47fb596ac3484b3312cafc6d5ddc727f9"
+          }
+        }
+      ]
+    }
+  },
+  "artifactDownloadScope": "Only PR numerical artifact 15755281006 was downloaded by this reviewer. Push numerical artifact 15755209615 is metadata-only; no duplicate download was needed.",
+  "laterDocsCheckpoint": "ea129f119539f2d4b784058c444cd88123d2fdd0 is not relabeled as the executed CI source; source composition is owned by the integration reviewer."
+}

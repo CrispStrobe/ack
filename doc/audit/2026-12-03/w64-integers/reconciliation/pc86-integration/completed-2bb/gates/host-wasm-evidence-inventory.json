@@ -1,0 +1,93 @@
+{
+  "schema": "ack-w64-host-wasm-evidence-inventory-v1",
+  "created_at_utc": "2026-12-03T18:02:25.200500+00:00",
+  "source": "2bb507e47fb596ac3484b3312cafc6d5ddc727f9",
+  "original_pr_checkout": "53493b99d0c7ebe9825f8f5f2930c0461c54d8b4",
+  "qualified_git_tree": "beb057a9e7f3204e1446e94450f2329f678ad632",
+  "scope": "Terminal full-Wasm and Windows evidence; fresh Mac cancelled before all steps. Native aggregate workflow failed. This inventory does not include other agents' numerical, consumer or Linux files.",
+  "files": [
+    {
+      "file": "HOST-WASM-EVIDENCE.md",
+      "bytes": 4527,
+      "sha256": "b8d830b60fc6d5c0a63dbd64cdb14f6067123efedeb14450233e7249666be663"
+    },
+    {
+      "file": "host-wasm-workflow-status.json",
+      "bytes": 845,
+      "sha256": "69d3f5d0838fe1ab04e37700876605261e05a24659f554835938a39c44948534"
+    },
+    {
+      "file": "native-checkout-sources.json",
+      "bytes": 1277,
+      "sha256": "4b9d291700a4e0534d4100092bb3b98848a6316253f1a56729dc67293510a34e"
+    },
+    {
+      "file": "macos-cancellation-observation.json",
+      "bytes": 1361,
+      "sha256": "6f555b15bdf897195d0dadb8e1d32b33a8ddc9f5985203008f6c9ef9a2ae3d99"
+    },
+    {
+      "file": "macos-job-144435546006.json",
+      "bytes": 524,
+      "sha256": "434fbc3f6ab110df3b50d5e4d5e167349b60fc09a4e5c51a01aca8d88d0e4506"
+    },
+    {
+      "file": "macos-queue-144435546006.json",
+      "bytes": 499,
+      "sha256": "d6d44af9daf916b93666c1d969fb0b2d011f4b7dd9ffaa34599e364212082d92"
+    },
+    {
+      "file": "native-hosts-47157527451.json",
+      "bytes": 1375,
+      "sha256": "093a47bc5d88ea193f62ecb86c0ee35fad8da97034411e7d62beb6cf922a9dfc"
+    },
+    {
+      "file": "wasm-47157505095.json",
+      "bytes": 6611,
+      "sha256": "8bb821d5716c8e79be610cd67757514986b03cc921fc49e638379ed5bd048799"
+    },
+    {
+      "file": "wasm-artifact-metadata.json",
+      "bytes": 988,
+      "sha256": "c21a700f820b53716ee8e5278f981c746fb31f5bc4c6ffd86405ed8b50058acb"
+    },
+    {
+      "file": "windows-artifact-metadata.json",
+      "bytes": 803,
+      "sha256": "cd51a5242b0743256413a21cfaffcf6e209d7f5e419e7e1eb687f728e6102f65"
+    },
+    {
+      "file": "windows-constant-verification.json",
+      "bytes": 2766,
+      "sha256": "8635e1d4e7cb99c61a6aae2298abb295da40e786c9bfac1ecc9324df433ffc83"
+    },
+    {
+      "file": "windows-job-144435546248.json",
+      "bytes": 1707,
+      "sha256": "4ae1d26f55139b867cae0cc32dc9ddf59f90e33f63f4f33a3133bd112ef70896"
+    },
+    {
+      "file": "w64-windows-15755948179.zip",
+      "bytes": 868833,
+      "sha256": "699a853882b33ef15fb0fece9b3e9b3b9009e3806c3342cb2ff4b9b6f2e8ad68"
+    },
+    {
+      "file": "latest.json",
+      "bytes": 8361,
+      "sha256": "57c18ce8c22489ba0ca8968f9396ab4730952c99fdc688aa712f197b3fd28b4a"
+    }
+  ],
+  "retained_raw_zip_bytes": 868833,
+  "large_wasm_artifact": {
+    "artifact_id": 15756229195,
+    "bytes": 209050755,
+    "github_reported_sha256": "83a3311ba929bd07f926d0e4a33be0253c065a73f0775050cbc2b44ab5f59079",
+    "downloaded_or_replayed_by_this_monitor": false
+  },
+  "verifier": {
+    "path": "/tmp/ack-w64-final-963865bfbe75/verify-native-artifact.py",
+    "bytes": 8792,
+    "sha256": "dbcec7fd2bc4cd26657b621d5f1ee927a59587e2f901a4e5e9075682e2329d97"
+  },
+  "inventory_note": "This manifest excludes itself; every listed file is a terminal or explicitly historical snapshot."
+}

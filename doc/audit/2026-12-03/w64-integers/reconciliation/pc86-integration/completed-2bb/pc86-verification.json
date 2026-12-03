@@ -1,0 +1,89 @@
+{
+  "artifact": {
+    "bytes": 209050755,
+    "sha256": "83a3311ba929bd07f926d0e4a33be0253c065a73f0775050cbc2b44ab5f59079"
+  },
+  "auditorSha256": "aa1bc190b6e611427d86b7c6ea826005e7aa7df768f77c2b433426709760eefb",
+  "controls": 25,
+  "expectedLFCR": {
+    "bytes": 78,
+    "sha256": "777308a1661207bc8a3be0f8ee65735fb9a29bdf2308ce8931d99e589419d79b"
+  },
+  "limits": [
+    "The external-EM receipt retains digests, not its raw PC86 images or stdout bytes.",
+    "Recorded nativeBytes equality is checked as a receipt claim, not independently replayed.",
+    "The complete sourceTreeSha256 is retained without independent full-tree recomputation.",
+    "Other PC86 matrix observations have a separate audit and are not substituted for this fixture."
+  ],
+  "manifestSha256": "a08b0f8927b2b0b4ede010e32f389e392f8811867d42e12475bbe625ac13f0e7",
+  "pc86": {
+    "compact-em22-pc86": {
+      "artifactSha256": "2744bc5baab2a7ffb63d7218e845a8be3b38c8bbf13dd350ee488b3ea410748d",
+      "name": "compact-em22-pc86",
+      "status": "passed",
+      "stdoutSha256": "777308a1661207bc8a3be0f8ee65735fb9a29bdf2308ce8931d99e589419d79b"
+    },
+    "readable-em22-pc86-O0": {
+      "artifactSha256": "2744bc5baab2a7ffb63d7218e845a8be3b38c8bbf13dd350ee488b3ea410748d",
+      "name": "readable-em22-pc86-O0",
+      "nativeBytes": "equal",
+      "status": "passed",
+      "stdoutSha256": "777308a1661207bc8a3be0f8ee65735fb9a29bdf2308ce8931d99e589419d79b"
+    },
+    "readable-em22-pc86-O1": {
+      "artifactSha256": "2744bc5baab2a7ffb63d7218e845a8be3b38c8bbf13dd350ee488b3ea410748d",
+      "name": "readable-em22-pc86-O1",
+      "nativeBytes": "equal",
+      "status": "passed",
+      "stdoutSha256": "777308a1661207bc8a3be0f8ee65735fb9a29bdf2308ce8931d99e589419d79b"
+    }
+  },
+  "publicApiSha256": "4012b9615c51b5bd9a489a00f026b654e250705cd1c010a50b1467409c5334d3",
+  "retainedReport": {
+    "member": "wasm/external-em/external-em.json",
+    "sha256": "978267cfc14e98e4b3ea911d5226986d3788a0f529ff92228a767da9948c399e"
+  },
+  "schemaVersion": 1,
+  "scope": "Package declarations and retained external-EM receipt verification; no image or stdout replay.",
+  "source": {
+    "changedPaths": [],
+    "dirty": false,
+    "repository": "https://github.com/CrispStrobe/ack",
+    "revision": "2bb507e47fb596ac3484b3312cafc6d5ddc727f9",
+    "sourceFileCount": 9679,
+    "sourceTreeSha256": "25e70ab2acc667f8531de0f6121dbf8a15f4bf92d7a26d2f1da01d81ed6515c5"
+  },
+  "sourceWidths": {
+    "cpm": {
+      "descriptorSha256": "4387672fa6e6624e5298387ab6ce2b7263845f3b9951101857561b9d73328b23",
+      "pointerBytes": 2,
+      "wordBytes": 2
+    },
+    "em22": {
+      "descriptorSha256": "1cd929f87ed9d22e01a0583523af1b14060e060d470ea7877c1afc8d3c51026a",
+      "pointerBytes": 2,
+      "wordBytes": 2
+    },
+    "pc86": {
+      "descriptorSha256": "2c991c3a5cfb791650a73bf8548df2546040c4c7a65158e782e988c076b3c16e",
+      "pointerBytes": 2,
+      "wordBytes": 2
+    }
+  },
+  "status": "passed",
+  "workflowCommand": [
+    "node",
+    "tests/wasm/external-em.mjs",
+    "--package",
+    ".obj/wasm/extracted",
+    "--native-ackdir",
+    ".obj/wasm/native/staging",
+    "--linux386-runner",
+    "$(command -v qemu-i386)",
+    "--pc86-emu",
+    ".obj/wasm/native/plat/pc86/emu/+emu/emu",
+    "--output",
+    ".obj/wasm/external-em"
+  ],
+  "workflowSha256": "aeeb4197e4f2ce59c734488575e415ce425bd3ad05f925946a601a221a9ff14d"
+}

@@ -1,0 +1,100 @@
+{
+  "artifactId": 15756229195,
+  "artifactSha256": "83a3311ba929bd07f926d0e4a33be0253c065a73f0775050cbc2b44ab5f59079",
+  "source": "2bb507e47fb596ac3484b3312cafc6d5ddc727f9",
+  "reports": [
+    {
+      "member": "wasm/package/manifest.json",
+      "file": "wasm--package--manifest.json.gz",
+      "bytes": 240279,
+      "sha256": "a08b0f8927b2b0b4ede010e32f389e392f8811867d42e12475bbe625ac13f0e7",
+      "gzipBytes": 46615,
+      "gzipSha256": "0fdf40df80ae3df644dbd01fb8374e74a4eb94efdab881739dacc303b27e8162"
+    },
+    {
+      "member": "wasm/build-receipt.json",
+      "file": "wasm--build-receipt.json.gz",
+      "bytes": 1034272,
+      "sha256": "82d1662cc67e8e2c26187dd048371821831a6fcda4272dbcc29ee90e0f2fea40",
+      "gzipBytes": 25389,
+      "gzipSha256": "0533c4ff39e20a372dc8791bc8e1e75aa200d3841e0b6d2316cebbb99b8cfdf5"
+    },
+    {
+      "member": "wasm/data-models.json",
+      "file": "wasm--data-models.json.gz",
+      "bytes": 5196,
+      "sha256": "5511a13d9e7dffbc3bb634360ee4bb79a323b7f823fd4ee2c4347891770a55a0",
+      "gzipBytes": 1702,
+      "gzipSha256": "1196ca0c9f96ea7bc24e44a1a9a29fcc163249b56c276c6e20e15eaa3e6fc276"
+    },
+    {
+      "member": "wasm/data-model-live.json",
+      "file": "wasm--data-model-live.json.gz",
+      "bytes": 570086,
+      "sha256": "6fd043e599251eedfd328aea90347807929a746d44555c03f9238251c6563bef",
+      "gzipBytes": 35121,
+      "gzipSha256": "5fa3fd9f1835e73c8b97ed38f7faeecb681bdd7dd616768b507e24222eb2de58"
+    },
+    {
+      "member": "wasm/external-em/external-em.json",
+      "file": "wasm--external-em--external-em.json.gz",
+      "bytes": 4317,
+      "sha256": "978267cfc14e98e4b3ea911d5226986d3788a0f529ff92228a767da9948c399e",
+      "gzipBytes": 928,
+      "gzipSha256": "153bf9067dfa1ab76f908f36f928a5e43d66a8645242752844bd73e917e2204a"
+    },
+    {
+      "member": "wasm/targets/chromium/cases.json",
+      "file": "wasm--targets--chromium--cases.json.gz",
+      "bytes": 211996,
+      "sha256": "86da2be502d15989f5e26b183035890999343ab613acb399786c5030dc266be1",
+      "gzipBytes": 13490,
+      "gzipSha256": "640a49f27bbb835f6cfb7662dbfe896be7c03c728a73768ef571eda18f77d96c"
+    },
+    {
+      "member": "wasm/targets/chromium/qualification.json",
+      "file": "wasm--targets--chromium--qualification.json.gz",
+      "bytes": 11442908,
+      "sha256": "288965a2e33d241e1a26555ad0c139c8620d8cc4a8472ff9a2130522a663f189",
+      "gzipBytes": 480940,
+      "gzipSha256": "641f11219fd404a28be8e3599194427a4a13c4a49225480d985c1a3cc957b7d7"
+    },
+    {
+      "member": "wasm/targets/firefox/cases.json",
+      "file": "wasm--targets--firefox--cases.json.gz",
+      "bytes": 211996,
+      "sha256": "86da2be502d15989f5e26b183035890999343ab613acb399786c5030dc266be1",
+      "gzipBytes": 13490,
+      "gzipSha256": "640a49f27bbb835f6cfb7662dbfe896be7c03c728a73768ef571eda18f77d96c"
+    },
+    {
+      "member": "wasm/targets/firefox/qualification.json",
+      "file": "wasm--targets--firefox--qualification.json.gz",
+      "bytes": 6839805,
+      "sha256": "15ea0c07678dd8bf814d633d6f3d6015101996929180d08128a0876bfa1b42f2",
+      "gzipBytes": 297893,
+      "gzipSha256": "9072302688da4c97126ce531e143be658576664134aa498084f3e5b6709d78e4"
+    },
+    {
+      "member": "wasm/targets/webkit/cases.json",
+      "file": "wasm--targets--webkit--cases.json.gz",
+      "bytes": 211996,
+      "sha256": "86da2be502d15989f5e26b183035890999343ab613acb399786c5030dc266be1",
+      "gzipBytes": 13490,
+      "gzipSha256": "640a49f27bbb835f6cfb7662dbfe896be7c03c728a73768ef571eda18f77d96c"
+    },
+    {
+      "member": "wasm/targets/webkit/qualification.json",
+      "file": "wasm--targets--webkit--qualification.json.gz",
+      "bytes": 7962951,
+      "sha256": "7d7b4ce35eecaaa302c9bc5c147071e6e2ade3d4e735a98e127306d33fd454fc",
+      "gzipBytes": 308349,
+      "gzipSha256": "0ee59e9423009eb83cc794992cc12c06dfa48486a524e636c1c71c6db713ae1a"
+    }
+  ],
+  "limits": [
+    "Selected original report bytes preserved through deterministic gzip.",
+    "Full hosted artifact and nested package are identified by their verified hashes; this selection is not the complete archive.",
+    "Independent raw retained-byte audits were performed on the complete original artifact before this checkpoint."
+  ]
+}

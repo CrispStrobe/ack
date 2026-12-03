@@ -1,0 +1,18 @@
+{
+  "observed_at": "2026-12-03T18:00:03.621Z",
+  "run_id": 47157527451,
+  "event": "pull_request",
+  "workflow_head": "2bb507e47fb596ac3484b3312cafc6d5ddc727f9",
+  "expected_original_pr_checkout": "53493b99d0c7ebe9825f8f5f2930c0461c54d8b4",
+  "actual_checkout": null,
+  "job": {
+    "id": 144435546006,
+    "name": "build-macos",
+    "status": "completed",
+    "conclusion": "cancelled",
+    "steps": []
+  },
+  "workflow_conclusion": "failure",
+  "explicit_cancellation_reason": null,
+  "fresh_macos_qualification": false
+}

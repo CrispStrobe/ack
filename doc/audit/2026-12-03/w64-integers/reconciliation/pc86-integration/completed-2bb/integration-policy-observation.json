@@ -1,0 +1,44 @@
+{
+  "schemaVersion": 1,
+  "scope": "Read-only GitHub branch/ruleset observation before final intake. No branch protection, ruleset or required check was changed. This does not itself qualify source.",
+  "sources": [
+    "https://api.github.com/repos/CrispStrobe/ack/branches/main",
+    "https://api.github.com/repos/CrispStrobe/ack/branches/default",
+    "https://api.github.com/repos/CrispStrobe/ack/rulesets?includes_parents=true"
+  ],
+  "observations": [
+    {
+      "name": "main",
+      "sha": "566b073d5025aff825ed30fa6d0ed08dcf3e4bff",
+      "tree": "6fe3dd3b7d500f90053dc5b2289d1c25ff35f103",
+      "message": "Merge pull request #145 from CrispStrobe/work/external-em22-msdos86-20261203\n\nQualify msdos86 as an EM22 external-EM destination",
+      "protected": false,
+      "protection": {
+        "enabled": false,
+        "required_status_checks": {
+          "enforcement_level": "off",
+          "contexts": [],
+          "checks": []
+        }
+      }
+    },
+    {
+      "name": "default",
+      "sha": "13eee468bcae3f8374efb3413ed8f4cd4b340a1b",
+      "tree": "c72633775227a16f03b97b88cb187b333da671d7",
+      "message": "Merge pull request #128 from CrispStrobe/fix/dos386-full-width-realloc-stack\n\nInitialize the full DOS386 stack pointer during DPMI realloc",
+      "protected": false,
+      "protection": {
+        "enabled": false,
+        "required_status_checks": {
+          "enforcement_level": "off",
+          "contexts": [],
+          "checks": []
+        }
+      }
+    },
+    {
+      "rulesets": []
+    }
+  ]
+}

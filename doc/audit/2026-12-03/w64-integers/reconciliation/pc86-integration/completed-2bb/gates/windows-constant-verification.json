@@ -1,0 +1,71 @@
+{
+  "schema": "ack-w64-native-artifact-verification-v1",
+  "verified_at_utc": "2026-12-03T17:52:29.769075+00:00",
+  "status": "verified_with_recorded_provenance_limits",
+  "artifact_integrity": "passed",
+  "case_checks": "passed",
+  "run_id": 47157527451,
+  "job_id": 144435546248,
+  "job_name": "build-windows",
+  "artifact_id": 15755948179,
+  "artifact_file": "w64-windows-15755948179.zip",
+  "artifact_bytes": 868833,
+  "artifact_sha256": "699a853882b33ef15fb0fece9b3e9b3b9009e3806c3342cb2ff4b9b6f2e8ad68",
+  "github_digest_matches": true,
+  "report_member": "wide-constants/report.json",
+  "report_sha256": "ccd40a634fc2db9864a4d7da9f48bed9a976679b41a91b4bf52fd0dd32fba63f",
+  "harness_source": {
+    "head": "53493b99d0c7ebe9825f8f5f2930c0461c54d8b4",
+    "tree": null,
+    "status": [
+      "?? ack-setup.exe"
+    ],
+    "tracked_diff_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "script": {
+      "path": "D:/a/ack/ack/tests/wide-integers/constant-errors.py",
+      "bytes": 22284,
+      "sha256": "a6fc454c8c5922fb17c701fafd6ed75b9154e44d7bfdb07a18a124d40ccef550"
+    }
+  },
+  "harness_script_matches_git": true,
+  "independently_verified_git_tree": "beb057a9e7f3204e1446e94450f2329f678ad632",
+  "compiler_source": {
+    "declared_revision": "53493b99d0c7ebe9825f8f5f2930c0461c54d8b4",
+    "binding": "caller-declared; not inferred from the harness checkout"
+  },
+  "compiler_fingerprints_stable": 41,
+  "compiler_binary_contents_independently_rehashed": false,
+  "target_platform": "linux386",
+  "execution_requested": false,
+  "case_counts": {
+    "accept": 97,
+    "reject": 48
+  },
+  "independently_hashed_records": {
+    "sources": 145,
+    "stdout_streams": 145,
+    "stderr_streams": 145,
+    "readable_em_outputs": 97,
+    "process_streams": 4
+  },
+  "process_controls": {
+    "passed": 2,
+    "report_sha256": "91daadb88c0423f623df8107a685a88f1889ec702932c91ebc438b3ff24acbb5",
+    "control_and_helper_match_git": true,
+    "timeout_cleanup_reported_confirmed": true,
+    "before_after_hashes_match_retained_streams": true
+  },
+  "explicit_host_fields": [
+    {
+      "path": "wide-constant-processes/report.json/host_os",
+      "value": "nt"
+    }
+  ],
+  "host_architecture_inferred_from_runner_or_paths": false,
+  "provenance_limits": [
+    "Raw harness tree is null and is preserved as null; the missing-field cause is not established.",
+    "Raw status retains the listed untracked generated files; tracked diff is empty. No clean-worktree claim is made.",
+    "An independent Git commit-tree comparison does not populate missing fields in the raw report."
+  ],
+  "verification_scope": "Retained frontend diagnostics and process-control evidence; no native target runtime or additional architecture claim."
+}

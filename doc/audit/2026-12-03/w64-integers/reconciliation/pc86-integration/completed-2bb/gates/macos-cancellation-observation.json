@@ -1,0 +1,39 @@
+{
+  "observed_at": "2026-12-03T18:00:34.088Z",
+  "run-metadata": [
+    {
+      "id": 47157527451,
+      "name": "C/C++ CI",
+      "status": "completed",
+      "conclusion": "failure",
+      "run_number": 1064,
+      "jobs_url": "https://api.github.com/repos/CrispStrobe/ack/actions/runs/47157527451/jobs",
+      "logs_url": "https://api.github.com/repos/CrispStrobe/ack/actions/runs/47157527451/logs",
+      "workflow_id": 434357052
+    }
+  ],
+  "macos-logs": {
+    "isError": true,
+    "content": [
+      {
+        "type": "text",
+        "text": "GitHub API error 404: ﻿<?xml version=\"1.0\" encoding=\"utf-8\"?><Error><Code>BlobNotFound</Code><Message>The specified blob does not exist.\nRequestId:1de4f9b1-101e-00f3-1050-833f11000000\nTime:2026-12-03T18:00:34.0205133Z</Message></Error>"
+      }
+    ]
+  },
+  "macos-artifact": {
+    "artifacts": []
+  },
+  "public_actions_page": {
+    "url": "https://github.com/CrispStrobe/ack/actions/runs/47157527451/job/144435546006",
+    "result": "Not accessible through the web lookup tool; no annotation or explicit cancellation reason obtained."
+  },
+  "interpretation": {
+    "job_conclusion": "cancelled",
+    "executed_steps": 0,
+    "aggregate_workflow_conclusion": "failure",
+    "explicit_cancellation_reason": null,
+    "compiler_test_failure_observed": false,
+    "fresh_macos_qualification": false
+  }
+}

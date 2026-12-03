@@ -1,0 +1,31 @@
+[
+  {
+    "run_id": 47157527451,
+    "job_id": 144435546248,
+    "job_name": "build-windows",
+    "workflow_head": "2bb507e47fb596ac3484b3312cafc6d5ddc727f9",
+    "actual_reported_checkout": "53493b99d0c7ebe9825f8f5f2930c0461c54d8b4",
+    "reported_tree": null,
+    "reported_status": [
+      "?? ack-setup.exe"
+    ],
+    "tracked_diff_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "independent_git_tree": "beb057a9e7f3204e1446e94450f2329f678ad632",
+    "method": "Retained wide-constants/report.json; harness script independently compared with actual checkout Git blob.",
+    "artifact_id": 15755948179,
+    "raw_zip_sha256": "699a853882b33ef15fb0fece9b3e9b3b9009e3806c3342cb2ff4b9b6f2e8ad68",
+    "verification_file": "windows-constant-verification.json"
+  },
+  {
+    "run_id": 47157527451,
+    "job_id": 144435546006,
+    "job_name": "build-macos",
+    "workflow_head": "2bb507e47fb596ac3484b3312cafc6d5ddc727f9",
+    "expected_original_pr_checkout": "53493b99d0c7ebe9825f8f5f2930c0461c54d8b4",
+    "actual_reported_checkout": null,
+    "reported_tree": null,
+    "reported_status": null,
+    "method": "No checkout or report: job cancelled with zero executed steps; no fresh Mac artifact exists.",
+    "fresh_qualification": false
+  }
+]

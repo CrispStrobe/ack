@@ -1,0 +1,700 @@
+{
+  "schema": "ack-macos-native-source-composition-v1",
+  "observedAtUtc": "2026-12-03T18:01:13.053701+00:00",
+  "recommendation": {
+    "boundedNativeImplementationCarryForwardSupported": true,
+    "freshFinalMacExecutionEstablished": false,
+    "completeRawInputIdentityEstablished": false,
+    "fullFinalMacArtifactIdentityEstablished": false,
+    "decision": "Use the successful historical macOS build/test result as explicitly source-composed evidence for the unchanged native compiler implementation and native test payloads. Record final-source macOS as cancelled with zero executed steps; do not describe all final-source jobs as passed.",
+    "mergeConstraint": "This analysis does not satisfy or bypass a required GitHub status check. If branch protection/rulesets require a successful final-source macOS check, that required success is still missing. If the check is not required, the integration owner may use this bounded composition alongside separately qualified changed Wasm code, while retaining the cancelled-without-execution limit.",
+    "branchRulesIndependentlyInspected": false,
+    "branchRulesNote": "No branch protection/ruleset configuration was inspected in this read-only source review; no rule, label, workflow or requirement was modified."
+  },
+  "sources": {
+    "historicalActualMacCheckout": "6f155abf4fc4708f4d09c2331b51120bd5524730",
+    "historicalPushCandidate": "a8e103441c707be89c304fbdf936ddb209c142e0",
+    "historicalSharedTree": "ce4efc81afd9649b3239dcb3f6f85f074d0fb44e",
+    "finalCandidate": "2bb507e47fb596ac3484b3312cafc6d5ddc727f9",
+    "finalTree": "beb057a9e7f3204e1446e94450f2329f678ad632",
+    "historicalFullTreeEqualityVerified": true,
+    "finalFullTreeEqualsHistorical": false
+  },
+  "exactGitComparison": {
+    "changedPaths": [
+      ".github/workflows/brickwright-wasm-release.yml",
+      ".github/workflows/wasm.yml",
+      "PLAN.md",
+      "doc/EXTERNAL-EM.md",
+      "doc/SHARED-TOOLCHAIN-ROADMAP.md",
+      "doc/TARGET-DATA-MODELS.md",
+      "doc/W64-INTEGER-BOUNDARIES-2026-12-03.md",
+      "doc/WASM.md",
+      "scripts/build-wasm.py",
+      "tests/wasm/data-models.mjs",
+      "tests/wasm/external-em-requests.mjs",
+      "tests/wasm/external-em.mjs",
+      "wasm/ack.mjs"
+    ],
+    "changedNonMarkdownPaths": [
+      ".github/workflows/brickwright-wasm-release.yml",
+      ".github/workflows/wasm.yml",
+      "scripts/build-wasm.py",
+      "tests/wasm/data-models.mjs",
+      "tests/wasm/external-em-requests.mjs",
+      "tests/wasm/external-em.mjs",
+      "wasm/ack.mjs"
+    ],
+    "unchangedTrackedEntries": 9666,
+    "unchangedNonMarkdownEntries": 9532,
+    "unchangedInventorySha256": "9ad5cb298b6bda89ec6e791b743897aba7c255082905f5a4d4a7785d2920d556",
+    "nativeNamespaceComparisons": [
+      {
+        "prefix": "build/",
+        "trackedEntries": 13,
+        "samePathModeBlobInventory": true,
+        "inventorySha256": "e8aa3b0a76e845b87f4c14b0836fbf524be3afabf93ac8c3b61d85674ed23576"
+      },
+      {
+        "prefix": "lang/",
+        "trackedEntries": 1767,
+        "samePathModeBlobInventory": true,
+        "inventorySha256": "5dd2d385d8b0882f47def8618a1572cd72f07571f58ded9ea8a84dbebf5542aa"
+      },
+      {
+        "prefix": "mach/",
+        "trackedEntries": 3725,
+        "samePathModeBlobInventory": true,
+        "inventorySha256": "5c7638a8ab8a885ab3a601e34d9b54fb27f0cfadb7ad6a2fb2d43bf8a232b983"
+      },
+      {
+        "prefix": "modules/",
+        "trackedEntries": 206,
+        "samePathModeBlobInventory": true,
+        "inventorySha256": "79c75aabf9e43d664247026c60b0967af5ed8781cbcec78034074a0d0c85655d"
+      },
+      {
+        "prefix": "plat/",
+        "trackedEntries": 879,
+        "samePathModeBlobInventory": true,
+        "inventorySha256": "27dd11d63941f525cfb8220744e20f8e65ae2de2e97af6999d5564cfeab039ff"
+      },
+      {
+        "prefix": "h/",
+        "trackedEntries": 24,
+        "samePathModeBlobInventory": true,
+        "inventorySha256": "5652af20e9db113b9cb83b9b15da3f6c985cc9d9fe51a6881536ae2f1d66d604"
+      },
+      {
+        "prefix": "util/",
+        "trackedEntries": 789,
+        "samePathModeBlobInventory": true,
+        "inventorySha256": "f593d779448adde100fea94143baa4fc48d8789028e9b547eece8e865d81ca6e"
+      },
+      {
+        "prefix": "lib/",
+        "trackedEntries": 35,
+        "samePathModeBlobInventory": true,
+        "inventorySha256": "5a802ce6f340d08d1f3d8033d224e79b165b73cf77587fe80df9f32aae226fba"
+      },
+      {
+        "prefix": "examples/",
+        "trackedEntries": 19,
+        "samePathModeBlobInventory": true,
+        "inventorySha256": "b1ea5f7fd9d6f76750fe4ab1c752da60daed10de58f40a50f43e4f225f3bd783"
+      },
+      {
+        "prefix": "etc/",
+        "trackedEntries": 5,
+        "samePathModeBlobInventory": true,
+        "inventorySha256": "48b96c7df6dd7531b8f06c301416f34ac2e78dbe3aeafdd3bc0eeaac654b9a18"
+      }
+    ],
+    "buildRecipeAndBuildSupportEntriesUnchanged": 200,
+    "criticalIdenticalInputs": [
+      {
+        "path": "Makefile",
+        "blob": "3b1c195eaec23406bdf419bedda2bf8bf3fea6bd",
+        "mode": "100644",
+        "bytes": 1788,
+        "sha256": "b1bc8135b4e4e444fedc4454e6a6a170dbb587d2ca6f161ee6769d29030d017e",
+        "identicalAtHistoricalAndFinalSource": true
+      },
+      {
+        "path": "build.py",
+        "blob": "49a8e1caafb3a241d5cbe51045f28662f937d357",
+        "mode": "100644",
+        "bytes": 2606,
+        "sha256": "ae1a7b6c4875426390289514fb46c1dbe58a814cb883df1233e1abd677231c9e",
+        "identicalAtHistoricalAndFinalSource": true
+      },
+      {
+        "path": ".github/workflows/ccpp.yml",
+        "blob": "b8ed21feb4782f6535899efaf2da5b3221c033a6",
+        "mode": "100644",
+        "bytes": 31903,
+        "sha256": "40c6baab3a48c2b77d34b4d028f8b3cb6f9f3b85c6af3fae2f929a1ebfb03ed6",
+        "identicalAtHistoricalAndFinalSource": true
+      },
+      {
+        "path": "build/ab.mk",
+        "blob": "e84377cc1aa9ca70083aae17e26104faf096c886",
+        "mode": "100644",
+        "bytes": 3722,
+        "sha256": "3fa97f8a43f59d8daccb0cd5f67f7ffcba0eec263af7aa93ad3331065f9ee6a5",
+        "identicalAtHistoricalAndFinalSource": true
+      },
+      {
+        "path": "build/ab.py",
+        "blob": "54d942e8303f21fa16b4bf30a9bc5819fe3aa905",
+        "mode": "100644",
+        "bytes": 22575,
+        "sha256": "391ff6a00f666c7a8420f1055d107c6d27c8b6c24957e4373cc5ab86f49acd7b",
+        "identicalAtHistoricalAndFinalSource": true
+      },
+      {
+        "path": "build/config.py",
+        "blob": "169e3ec3e90d77d1c33dfb8ba78a44a155b28313",
+        "mode": "100644",
+        "bytes": 64,
+        "sha256": "89792e4b6282bad781a9e3b511ca2ffb210d2601cf50fece5da78b86a9909a57",
+        "identicalAtHistoricalAndFinalSource": true
+      },
+      {
+        "path": "build/ack.py",
+        "blob": "a16a86dc50d4f4bdb552aac76a097fd9f4da14d6",
+        "mode": "100644",
+        "bytes": 3588,
+        "sha256": "0f76787336921b13ef97b577267b79230936b7203aaa52647384124e729a027c",
+        "identicalAtHistoricalAndFinalSource": true
+      },
+      {
+        "path": "build/c.py",
+        "blob": "687daec49d4fc13577130ce446897608243f53ca",
+        "mode": "100644",
+        "bytes": 12520,
+        "sha256": "d96b2c7e9c78be5ef7184b5c88c6ad3ef5a6347f9993722d415b976803b81159",
+        "identicalAtHistoricalAndFinalSource": true
+      },
+      {
+        "path": "h/build.py",
+        "blob": "3cb7937343d6a277a1568864711873ab86366962",
+        "mode": "100644",
+        "bytes": 1107,
+        "sha256": "2e6ff432c3817affff06c283394d7a74602f7e4e9291276d79647a88bd3bb695",
+        "identicalAtHistoricalAndFinalSource": true
+      },
+      {
+        "path": "util/ack/build.py",
+        "blob": "ac609561dcc4808fbc96ee412bf5e6fff521ecd6",
+        "mode": "100644",
+        "bytes": 1039,
+        "sha256": "4fc604ce8f53486026bad91e85ad79fe2a383b3bc42e6c88343669a1bdf2f2c3",
+        "identicalAtHistoricalAndFinalSource": true
+      },
+      {
+        "path": "scripts/brickwright_provenance.py",
+        "blob": "4d73a121c0401d0194e6e50362e56e587ca0df4e",
+        "mode": "100644",
+        "bytes": 3417,
+        "sha256": "7cc1687e03ea5e292e83567c32611a3f53b950b8fd99019a83b6c9293baa3d3f",
+        "identicalAtHistoricalAndFinalSource": true
+      },
+      {
+        "path": "lang/a68s/runtime.py",
+        "blob": "b7d7dfd35699d5f688132eeb14b106dc27ec41be",
+        "mode": "100644",
+        "bytes": 4491,
+        "sha256": "1fd45c23d13b271da37939b69780a913a4d3ffe1a9763255432b269e242a8ac0",
+        "identicalAtHistoricalAndFinalSource": true
+      },
+      {
+        "path": "lang/a68s/models.py",
+        "blob": "61d63219b6f172d1c6d42006b1fc0e15ee1783c6",
+        "mode": "100644",
+        "bytes": 773,
+        "sha256": "7ef3164f71c1411b3f132ab39b4460760fd5f300c62c84dd80a707fe347b0d69",
+        "identicalAtHistoricalAndFinalSource": true
+      },
+      {
+        "path": "lang/a68s/bootstrap.py",
+        "blob": "ac99f1d032e9634dcff06006946f055fcc53a750",
+        "mode": "100644",
+        "bytes": 24705,
+        "sha256": "26f75e68c181d41f1f004a245b0bbda4cf20d8de95b872b4b2a97fd1eee0ffde",
+        "identicalAtHistoricalAndFinalSource": true
+      },
+      {
+        "path": "lang/a68s/README.md",
+        "blob": "bb9e90d70755bae57b2a0b3536dca7f2e2a91e21",
+        "mode": "100644",
+        "bytes": 4134,
+        "sha256": "3c2bb0fae5a709ee4dd2e81c15986553862900df2d9024c713d67670e4ab5083",
+        "identicalAtHistoricalAndFinalSource": true
+      },
+      {
+        "path": "lang/fortran/README.md",
+        "blob": "38d118ced7fbe78ac61018031da1ca747e14bcd2",
+        "mode": "100644",
+        "bytes": 6106,
+        "sha256": "3095fcb16b6144655805b6d29f7e0ff0b8200f51918cf6404fc8a9ffb8e35b8a",
+        "identicalAtHistoricalAndFinalSource": true
+      },
+      {
+        "path": "scripts/test-mips-table-reproducibility.py",
+        "blob": "7f64fc2f4ec403aef7b0beec76dc18919db6535b",
+        "mode": "100644",
+        "bytes": 10635,
+        "sha256": "53ffaf8d23ea58604c7463f125e3525f667937db2baba10ee1030013724e8b2f",
+        "identicalAtHistoricalAndFinalSource": true
+      },
+      {
+        "path": "tests/archiver/member-list.py",
+        "blob": "dc3cf76751892c8f769c999950a6bc8923da6e99",
+        "mode": "100644",
+        "bytes": 14010,
+        "sha256": "28fa021f528bd160e130fd072e1cf4ff4b8cf92b90d5e9f2281c8bb6924aae3d",
+        "identicalAtHistoricalAndFinalSource": true
+      },
+      {
+        "path": "scripts/test-c-source-metadata.py",
+        "blob": "dd0691970a84faf13f3a47a42e57a13dac4ee596",
+        "mode": "100644",
+        "bytes": 15258,
+        "sha256": "8d20cf05c782bdacd744bdb5f32b125667dafb798c82294e4963b9c5f545f417",
+        "identicalAtHistoricalAndFinalSource": true
+      },
+      {
+        "path": "tests/archiver/padding.py",
+        "blob": "d5e109dc5681091d4dcae32e0055418427091910",
+        "mode": "100644",
+        "bytes": 13646,
+        "sha256": "3969250cdb692528a2b47ebb2c9da20ad77d75bb7e22fb8cfc615256d90545d5",
+        "identicalAtHistoricalAndFinalSource": true
+      },
+      {
+        "path": "scripts/test-a68-library-metadata.py",
+        "blob": "f1568d302273a3ae87f50bf5b2637e877bb041bf",
+        "mode": "100644",
+        "bytes": 8699,
+        "sha256": "8dfb4299eeb85f7df61c9e2e28145adc1ae485ca182401bdbe33d692a8438d28",
+        "identicalAtHistoricalAndFinalSource": true
+      },
+      {
+        "path": "scripts/test-em-opt-binary.py",
+        "blob": "608100c419a8df0d62f55305b60673e4a2b697c8",
+        "mode": "100644",
+        "bytes": 10562,
+        "sha256": "6e5c4fba104f63ab6564b0a72b07706217f0abb894099cea53fa181297c4ed5b",
+        "identicalAtHistoricalAndFinalSource": true
+      },
+      {
+        "path": "scripts/test-native-numerics.py",
+        "blob": "2a5a55fd591d727205ce99332e092bad687bc835",
+        "mode": "100644",
+        "bytes": 4478,
+        "sha256": "ad18e1c6ad9038a89a2d117e0b105d3c2877c334c96cc9ab0074e482d97f89c0",
+        "identicalAtHistoricalAndFinalSource": true
+      },
+      {
+        "path": "scripts/test-decimal-conversion.py",
+        "blob": "10b189496641393fb443324a41ec4460a47aab32",
+        "mode": "100644",
+        "bytes": 14580,
+        "sha256": "5958e9904723857e873a36970833362ef6e519c6aa8c9ffdb7f8a6d46f1ac086",
+        "identicalAtHistoricalAndFinalSource": true
+      },
+      {
+        "path": "scripts/test-ieee-emission.py",
+        "blob": "ce066b270cb3c5d70d86698c0f20f10cc24a7642",
+        "mode": "100644",
+        "bytes": 10220,
+        "sha256": "a5812de37406a303c5767bc00c62e147d819b582f648bdbf7fc91d1acfce74d1",
+        "identicalAtHistoricalAndFinalSource": true
+      },
+      {
+        "path": "scripts/test-em-float-transport.py",
+        "blob": "07809428dfeafd43b8195d42a655f2ce8d4baa51",
+        "mode": "100644",
+        "bytes": 4524,
+        "sha256": "07cab9efad06d2242dd55d88a69cdac2e738c819ad3763b98af02d645c7e1ccf",
+        "identicalAtHistoricalAndFinalSource": true
+      },
+      {
+        "path": "scripts/test-assembler-floats.py",
+        "blob": "07903b65f39f42693e3cb8caa82976ced26ade6f",
+        "mode": "100644",
+        "bytes": 6353,
+        "sha256": "e3d84718aecbd3e7b3934f5868bdd48baa2798dff5f37c1cc654ac1bd5fa534e",
+        "identicalAtHistoricalAndFinalSource": true
+      },
+      {
+        "path": "scripts/test-m2-specials.py",
+        "blob": "d1e349d38ff91afcb0c3307c96b1537d81214f9a",
+        "mode": "100644",
+        "bytes": 2709,
+        "sha256": "1073d5bdc026f1760ffff0eb4cfdc9d0deab0dd5383200385f125196807aa619",
+        "identicalAtHistoricalAndFinalSource": true
+      },
+      {
+        "path": "tests/inttypes/check-native.py",
+        "blob": "767536a4dbd9268bc8048c3ff33feb977038b3ea",
+        "mode": "100644",
+        "bytes": 4766,
+        "sha256": "38df081832551c71ed96f19160d5be6e4d5b03aa0ed034b3267280d187ed1c77",
+        "identicalAtHistoricalAndFinalSource": true
+      },
+      {
+        "path": "tests/inttypes/check-printf-native.py",
+        "blob": "21a2e94b409af01ecf37b0babe02871a864106ba",
+        "mode": "100644",
+        "bytes": 4461,
+        "sha256": "d9de40c20edb88f9ac3bc1fb7ff807c16fc807f7cd74a77cc8b215f20aac0448",
+        "identicalAtHistoricalAndFinalSource": true
+      },
+      {
+        "path": "scripts/test-host-subprocess.py",
+        "blob": "f662b37b4baad4d69226288ebe5b0390d79240d3",
+        "mode": "100644",
+        "bytes": 9981,
+        "sha256": "ad93d73ca150d93909cf4bda0e7275ae29b43cb5331b1af465af9d199f90c308",
+        "identicalAtHistoricalAndFinalSource": true
+      },
+      {
+        "path": "scripts/test-host-tempfiles.py",
+        "blob": "45caf197b64e46761f0c1e883b1d16e1bca1abc9",
+        "mode": "100644",
+        "bytes": 14678,
+        "sha256": "365a3985b285d1fa0aeb13dffd0960e56bf6ef4f14cd45100fbebef85138db75",
+        "identicalAtHistoricalAndFinalSource": true
+      },
+      {
+        "path": "tests/wide-integers/constant-errors.py",
+        "blob": "cc0223650aa01598bc7476c4f6db9e388e910ab0",
+        "mode": "100644",
+        "bytes": 22284,
+        "sha256": "a6fc454c8c5922fb17c701fafd6ed75b9154e44d7bfdb07a18a124d40ccef550",
+        "identicalAtHistoricalAndFinalSource": true
+      }
+    ]
+  },
+  "functionalInputClosure": {
+    "method": "Static review of the unchanged macOS workflow, make entry point, build loader/recipes, explicitly invoked Python gates and their repository helper imports, combined with exhaustive path/mode/blob comparison of the two Git trees. No build or test was rerun.",
+    "macWorkflowExactBytesUnchanged": true,
+    "nativeBuildAndTestPayloadsUnchanged": true,
+    "nativeCommandEntryPoints": [
+      "scripts/test-mips-table-reproducibility.py",
+      "tests/archiver/member-list.py",
+      "scripts/test-c-source-metadata.py",
+      "tests/archiver/padding.py",
+      "scripts/test-a68-library-metadata.py",
+      "scripts/test-em-opt-binary.py",
+      "scripts/test-native-numerics.py",
+      "scripts/test-decimal-conversion.py",
+      "scripts/test-ieee-emission.py",
+      "scripts/test-em-float-transport.py",
+      "scripts/test-assembler-floats.py",
+      "scripts/test-m2-specials.py",
+      "tests/inttypes/check-native.py",
+      "tests/inttypes/check-printf-native.py",
+      "scripts/test-host-subprocess.py",
+      "scripts/test-host-tempfiles.py",
+      "tests/wide-integers/constant-errors.py"
+    ],
+    "buildSelection": "gmake selects Makefile +all; build/ab.mk invokes build/ab.py with root build.py. Build targets resolve build.py files through the unchanged loader. Default PLATS=all, common compiler/runtime sources and native tests are unchanged. Mac is POSIX, so existing native EM/Algol bootstrap selection is unchanged.",
+    "buildDiscoveryNuance": "build/ab.mk discovers all files named build.py for timestamps, including unchanged tests/wasm/build.py. Discovery does not execute that unittest file: the native target graph and macOS workflow do not call it. Its import of scripts/build-wasm.py therefore does not introduce that changed packager into native compilation.",
+    "changedWasmFiles": "The two changed workflow files own separate hosted/release jobs. The changed Wasm builder/API/JavaScript controls are not executed or compiled by the native macOS job. They do enter whole-checkout provenance inventories.",
+    "nativeImportedRepositoryHelpers": [
+      "scripts/brickwright_provenance.py",
+      "lang/a68s/runtime.py",
+      "lang/a68s/models.py"
+    ],
+    "copiedDocumentation": "The native build exports lang/a68s/README.md and lang/fortran/README.md; both are byte-identical. The six changed Markdown documents are outside these native export inputs.",
+    "versionConstruction": "h/build.py still emits #define VERSION 3 and the configured default platform/prefix. No changed source-revision-derived native compiler version-generation rule was found. Other native sources, build rules and static version strings are identical."
+  },
+  "provenanceDifferences": {
+    "entireCheckoutIsReadByNativeMetadataGates": true,
+    "actualConsumers": [
+      {
+        "path": "scripts/test-c-source-metadata.py",
+        "line": 88
+      },
+      {
+        "path": "scripts/test-a68-library-metadata.py",
+        "line": 108
+      },
+      {
+        "path": "scripts/test-em-opt-binary.py",
+        "line": 88
+      }
+    ],
+    "inventoryMechanism": "scripts/brickwright_provenance.py source_metadata enumerates tracked/source files and hashes their bytes, and records git HEAD, status and source inventory digest. Thus all thirteen changed files are real metadata inputs; complete raw-input equality would be false.",
+    "withinRunInvariant": "The optimizer regression repeats the source inventory at completion and requires the same revision/inventory within that run. It does not require the historical checkout hash to equal the final checkout hash.",
+    "identityFieldsThatMustRemainHistorical": [
+      "git HEAD",
+      "git tree",
+      "whole-source inventory digest",
+      "compiler-source declaration",
+      "artifact name with github.sha",
+      "report file hashes",
+      "artifact ZIP hash"
+    ],
+    "freshFinalMetadataNotClaimed": true
+  },
+  "historicalMacEvidence": {
+    "jobObservation": {
+      "runId": 47146539283,
+      "job": {
+        "id": 144395986675,
+        "name": "build-macos",
+        "status": "completed",
+        "conclusion": "success",
+        "run_id": 47146539283,
+        "logs_url": null,
+        "steps": [
+          {
+            "name": "Set up job",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 1
+          },
+          {
+            "name": "Run actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 2
+          },
+          {
+            "name": "brew",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 3
+          },
+          {
+            "name": "Python build dependencies",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 4
+          },
+          {
+            "name": "Check reproducible MIPS assembler tables",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 5
+          },
+          {
+            "name": "Preserve MIPS table reproducibility controls",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 6
+          },
+          {
+            "name": "make",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 7
+          },
+          {
+            "name": "Preserve optimizer binary-output regression",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 8
+          },
+          {
+            "name": "Preserve EM library reproducibility controls",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 9
+          },
+          {
+            "name": "Post Run actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 18
+          },
+          {
+            "name": "Complete job",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 19
+          }
+        ]
+      },
+      "source": "GitHub fetch_workflow_run_jobs freshly observed during composition review"
+    },
+    "artifactId": 15748862191,
+    "artifactBytes": 1379353,
+    "artifactSha256": "a2b65d0499e52513e60c4bb0625ad020e0c7ce70a3b5ea84923874d65b743727",
+    "rawReportMember": "wide-constants/report.json",
+    "rawReportSha256": "d7352caf8d62bc836a153ce6b6b4c1cc43c3f4175de90ac2c78e3ca056b0cfef",
+    "retainedHarnessIdentity": {
+      "head": "6f155abf4fc4708f4d09c2331b51120bd5524730",
+      "tree": "ce4efc81afd9649b3239dcb3f6f85f074d0fb44e",
+      "status": [],
+      "tracked_diff_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "script": {
+        "path": "/Users/runner/work/ack/ack/tests/wide-integers/constant-errors.py",
+        "bytes": 22284,
+        "sha256": "a6fc454c8c5922fb17c701fafd6ed75b9154e44d7bfdb07a18a124d40ccef550"
+      }
+    },
+    "retainedCompilerSource": {
+      "declared_revision": "6f155abf4fc4708f4d09c2331b51120bd5524730",
+      "binding": "caller-declared; not inferred from the harness checkout"
+    },
+    "frontendCounts": {
+      "checks": 145,
+      "frontend_rejections": 48,
+      "frontend_acceptances": 97,
+      "runtime_checks": 0,
+      "failures": 0
+    },
+    "executionRequested": false,
+    "explicitHostOs": null,
+    "explicitHostArchitecture": null,
+    "previousFullRawReview": "9963696ff/doc/audit/2026-12-03/w64-integers/reconciliation/qualification-a8/macos-constant-verification.json",
+    "thisReviewScope": "Rechecked archive identity, raw source/tree/clean identity, case/stage counts and final-source harness hash. Did not repeat the existing full historical stream audit."
+  },
+  "limitations": [
+    "macos-latest, Homebrew packages and most host build tools are moving external inputs. The old successful environment cannot establish behavior on a newly assigned runner image or newly resolved dependency versions. libconf==2.0.1 and action commits are pinned, but the complete host environment is not.",
+    "No final-source Mac compiler bytes or Mac source-bound receipts exist from the unexecuted job; exact binary reproducibility across environments is not asserted.",
+    "Historical raw Mac JSON has no explicit architecture field. Do not infer Apple Silicon, Intel, universal support or an additional architecture from the job label or paths.",
+    "The Mac workflow builds and tests the compiler and uploads regression evidence; it does not produce a relocated/distributed Mac SDK package, signed/notarized application or installation qualification.",
+    "The retained Mac constant suite is frontend-only: 145 checks with no linked guest runtime execution. Other native test steps retain their historical workflow result.",
+    "Changed Wasm packaging/API/controls require their own final-source hosted evidence and are not qualified by this macOS composition.",
+    "No existing requirement was altered, and the final macOS job cancelled with zero executed steps is neither a pass nor an executed compiler failure."
+  ],
+  "priorFinalMacQueueObservation": {
+    "observed_at": "2026-12-03T17:58:01.895Z",
+    "repository": "CrispStrobe/ack",
+    "run_id": 47157527451,
+    "event": "pull_request",
+    "workflow_head": "2bb507e47fb596ac3484b3312cafc6d5ddc727f9",
+    "expected_original_pr_checkout": "53493b99d0c7ebe9825f8f5f2930c0461c54d8b4",
+    "actual_checkout_verification": "pending; no executed job steps or retained Mac report",
+    "job": {
+      "id": 144435546006,
+      "name": "build-macos",
+      "status": "queued",
+      "conclusion": null,
+      "steps": []
+    }
+  },
+  "finalMacJobObservation": {
+    "sourceFile": "native-hosts-47157527451.json",
+    "snapshot": {
+      "observed_at": "2026-12-03T18:00:03.621Z",
+      "push_source": "2bb507e47fb596ac3484b3312cafc6d5ddc727f9",
+      "pr_merge_observed": "53493b99d0c7ebe9825f8f5f2930c0461c54d8b4",
+      "id": 47157527451,
+      "event": "pull_request",
+      "gate": "native-hosts",
+      "jobs": [
+        {
+          "id": 144435546006,
+          "name": "build-macos",
+          "status": "completed",
+          "conclusion": "cancelled",
+          "steps": []
+        },
+        {
+          "id": 144435546248,
+          "name": "build-windows",
+          "status": "completed",
+          "conclusion": "success",
+          "steps": [
+            [
+              1,
+              "Set up job",
+              "completed",
+              "success"
+            ],
+            [
+              2,
+              "Run msys2/setup-msys2@ec48f7c5447b3140e2b088413ae3a55687bccb6e",
+              "completed",
+              "success"
+            ],
+            [
+              3,
+              "Run actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1",
+              "completed",
+              "success"
+            ],
+            [
+              4,
+              "Check reproducible MIPS assembler tables",
+              "completed",
+              "success"
+            ],
+            [
+              5,
+              "Preserve MIPS table reproducibility controls",
+              "completed",
+              "success"
+            ],
+            [
+              6,
+              "Check bounded compiler process capture",
+              "completed",
+              "success"
+            ],
+            [
+              7,
+              "build",
+              "completed",
+              "success"
+            ],
+            [
+              8,
+              "Preserve optimizer binary-output regression",
+              "completed",
+              "success"
+            ],
+            [
+              9,
+              "Preserve EM library reproducibility controls",
+              "completed",
+              "success"
+            ],
+            [
+              10,
+              "upload setup",
+              "completed",
+              "success"
+            ],
+            [
+              20,
+              "Post Run actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1",
+              "completed",
+              "success"
+            ],
+            [
+              21,
+              "Complete job",
+              "completed",
+              "success"
+            ]
+          ]
+        },
+        {
+          "id": 144435547550,
+          "name": "build-linux",
+          "status": "completed",
+          "conclusion": "skipped",
+          "steps": []
+        }
+      ]
+    },
+    "actualMacJob": {
+      "id": 144435546006,
+      "name": "build-macos",
+      "status": "completed",
+      "conclusion": "cancelled",
+      "steps": []
+    },
+    "executedSteps": 0,
+    "conclusion": "cancelled",
+    "cause": "No cancellation reason independently established from available step payload."
+  }
+}

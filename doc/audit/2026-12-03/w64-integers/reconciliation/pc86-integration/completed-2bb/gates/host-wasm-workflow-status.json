@@ -1,0 +1,27 @@
+{
+  "observed_at": "2026-12-03T18:01:57.925Z",
+  "push": [
+    {
+      "id": 47157505095,
+      "name": "Wasm hosted compiler",
+      "status": "completed",
+      "conclusion": "success",
+      "run_number": 619,
+      "jobs_url": "https://api.github.com/repos/CrispStrobe/ack/actions/runs/47157505095/jobs",
+      "logs_url": "https://api.github.com/repos/CrispStrobe/ack/actions/runs/47157505095/logs",
+      "workflow_id": 435551110
+    }
+  ],
+  "pull_request": [
+    {
+      "id": 47157527451,
+      "name": "C/C++ CI",
+      "status": "completed",
+      "conclusion": "failure",
+      "run_number": 1064,
+      "jobs_url": "https://api.github.com/repos/CrispStrobe/ack/actions/runs/47157527451/jobs",
+      "logs_url": "https://api.github.com/repos/CrispStrobe/ack/actions/runs/47157527451/logs",
+      "workflow_id": 434357052
+    }
+  ]
+}
