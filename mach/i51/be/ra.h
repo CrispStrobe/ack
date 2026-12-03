@@ -4328,6 +4328,37 @@ static int fold_inc16(char** ln, size_t i, size_t n)
 	return 1;
 }
 
+/* "mov rN,S; mov D,rN" with rN dead after: "mov D,S" (one byte less;
+ * S a direct address, a constant or another register, D direct). */
+static int fold_reg_hop(char** ln, size_t i, size_t n)
+{
+	int r, r2, budget = 60;
+	size_t j;
+	char src[64], dst[64], want[24];
+	if (sscanf(ln[i], "\tmov r%d,%63s", &r, src) != 2 || r < 0 || r > 5 || strchr(ln[i], '!')
+	    || src[0] == 'a' || src[0] == '@' || strlen(ln[i]) != 8 + strlen(src))
+		return 0;
+	for (j = i + 1; j < n && !ln[j][0]; j++)
+		;
+	if (j >= n || sscanf(ln[j], "\tmov %63[^,],r%d", dst, &r2) != 2 || r2 != r
+	    || strstr(ln[j], SFRMARK) || dst[0] == 'a' || dst[0] == '@' || dst[0] == 'r')
+		return 0;
+	snprintf(want, sizeof want, ",r%d", r);
+	if (strstr(ln[j], DEADMARK))
+	{
+		/* the register's last use */
+		snprintf(want, sizeof want, ",r%d%s", r, DEADMARK);
+		if (strcmp(ln[j] + strlen(ln[j]) - strlen(want), want))
+			return 0;
+	}
+	else if (strchr(ln[j], '!') || strcmp(ln[j] + strlen(ln[j]) - strlen(want), want)
+	    || !reg_dead_at(ln, n, j + 1, r, &budget, 0))
+		return 0;
+	ln[i] = idf_text("\tmov %s,%s", dst, src);
+	ln[j][0] = 0;
+	return 1;
+}
+
 /* Register values known from "mov rN,#K" along straight-line code: a
  * second load of the same value goes, and so do orl/xrl a,rN of 0 and
  * anl a,rN of 0xff (A and the carry are as they were). One pass. */
@@ -4439,7 +4470,7 @@ static void peephole(char* text)
 				continue;
 			}
 			if (fold_dead_move(ln, i) || fold_dead_reg(ln, i, n) || fold_dead_acc(ln, i, n)
-			    || fold_inc16(ln, i, n) || fold_dead_store_ret(ln, i, n))
+			    || fold_inc16(ln, i, n) || fold_dead_store_ret(ln, i, n) || fold_reg_hop(ln, i, n))
 			{
 				changed = 1;
 				continue;
