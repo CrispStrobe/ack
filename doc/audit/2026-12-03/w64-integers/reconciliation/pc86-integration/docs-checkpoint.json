@@ -1,0 +1,15 @@
+{
+  "commit": "ea129f119539f2d4b784058c444cd88123d2fdd0",
+  "tree": "75bb1b672d1a07b39e4c0b62ed4d9d419c84fb44",
+  "parent": "2bb507e47fb596ac3484b3312cafc6d5ddc727f9",
+  "changedPaths": [
+    "PLAN.md",
+    "README.md",
+    "doc/README.md",
+    "doc/SHARED-TOOLCHAIN-ROADMAP.md"
+  ],
+  "unchangedNonMarkdownEntries": 9539,
+  "scope": "Documentation-only checkpoint. Existing CI and package qualification retain source2bb507e4; no fresh-source or package-byte-equivalence claim.",
+  "qualificationSource": "2bb507e47fb596ac3484b3312cafc6d5ddc727f9",
+  "prQualificationSource": "53493b99d0c7ebe9825f8f5f2930c0461c54d8b4"
+}

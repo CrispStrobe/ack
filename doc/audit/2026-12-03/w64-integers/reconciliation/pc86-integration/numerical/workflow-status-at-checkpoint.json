@@ -1,0 +1,1150 @@
+{
+  "observedAtUtc": "2026-12-03 17:43:50 UTC",
+  "candidateRevision": "2bb507e47fb596ac3484b3312cafc6d5ddc727f9",
+  "candidateTree": "beb057a9e7f3204e1446e94450f2329f678ad632",
+  "advertisedPrMergeRevision": "53493b99d0c7ebe9825f8f5f2930c0461c54d8b4",
+  "checkoutSourceObservations": [
+    {
+      "runId": 47157505018,
+      "jobId": 144435460332,
+      "event": "push",
+      "gate": "consumers",
+      "job": "compile (fork-head)",
+      "workflowHarnessCheckout": "2bb507e47fb596ac3484b3312cafc6d5ddc727f9",
+      "compilerSource": "2bb507e47fb596ac3484b3312cafc6d5ddc727f9",
+      "compilerMode": "candidate fork head",
+      "method": "Actual job log: actions/checkout git log -1 --format=%H; consumer-pin also requires explicit pinned worktree command.",
+      "matchesAdvertisedCheckout": true,
+      "excerpt": [
+        {
+          "line": 118,
+          "text": "2026-12-03T17:17:52.5066414Z [command]/usr/bin/git log -1 --format=%H"
+        },
+        {
+          "line": 119,
+          "text": "2026-12-03T17:17:52.5091436Z 2bb507e47fb596ac3484b3312cafc6d5ddc727f9"
+        }
+      ],
+      "artifactUploadLines": [
+        "2026-12-03T17:19:52.5560492Z Artifact ack-compile-matrix-fork-head-2bb507e47fb596ac3484b3312cafc6d5ddc727f9 has been successfully uploaded! Final size is 58163 bytes. Artifact ID is 15752578309",
+        "2026-12-03T17:19:53.5090562Z Artifact ack-basic-for-fork-head-2bb507e47fb596ac3484b3312cafc6d5ddc727f9 has been successfully uploaded! Final size is 152363 bytes. Artifact ID is 15753688518"
+      ]
+    },
+    {
+      "runId": 47157505018,
+      "jobId": 144435460827,
+      "event": "push",
+      "gate": "consumers",
+      "job": "compile (consumer-pin)",
+      "workflowHarnessCheckout": "2bb507e47fb596ac3484b3312cafc6d5ddc727f9",
+      "compilerSource": "7afa32a0a0f13e865fa2e8104e442689005cd627",
+      "compilerMode": "established compatibility baseline",
+      "method": "Actual job log: actions/checkout git log -1 --format=%H; consumer-pin also requires explicit pinned worktree command.",
+      "matchesAdvertisedCheckout": true,
+      "excerpt": [
+        {
+          "line": 118,
+          "text": "2026-12-03T17:26:42.3505291Z [command]/usr/bin/git log -1 --format=%H"
+        },
+        {
+          "line": 119,
+          "text": "2026-12-03T17:26:42.3530375Z 2bb507e47fb596ac3484b3312cafc6d5ddc727f9"
+        }
+      ],
+      "pinSourceExcerpt": {
+        "line": 264,
+        "text": "2026-12-03T17:27:05.9359178Z \u001b[36;1mgit worktree add --detach .obj/consumer-pin 7afa32a0a0f13e865fa2e8104e442689005cd627\u001b[0m"
+      },
+      "artifactUploadLines": [
+        "2026-12-03T17:29:35.7106905Z Artifact ack-compile-matrix-consumer-pin-2bb507e47fb596ac3484b3312cafc6d5ddc727f9 has been successfully uploaded! Final size is 57223 bytes. Artifact ID is 15752649807",
+        "2026-12-03T17:29:37.4152892Z Artifact ack-basic-for-consumer-pin-2bb507e47fb596ac3484b3312cafc6d5ddc727f9 has been successfully uploaded! Final size is 147402 bytes. Artifact ID is 15752729831"
+      ]
+    },
+    {
+      "runId": 47157527417,
+      "jobId": 144435544489,
+      "event": "pull_request",
+      "gate": "consumers",
+      "job": "compile (fork-head)",
+      "workflowHarnessCheckout": "53493b99d0c7ebe9825f8f5f2930c0461c54d8b4",
+      "compilerSource": "53493b99d0c7ebe9825f8f5f2930c0461c54d8b4",
+      "compilerMode": "candidate fork head",
+      "method": "Actual job log: actions/checkout git log -1 --format=%H; consumer-pin also requires explicit pinned worktree command.",
+      "matchesAdvertisedCheckout": true,
+      "excerpt": [
+        {
+          "line": 130,
+          "text": "2026-12-03T17:32:12.9191132Z [command]/usr/bin/git log -1 --format=%H"
+        },
+        {
+          "line": 131,
+          "text": "2026-12-03T17:32:12.9221656Z 53493b99d0c7ebe9825f8f5f2930c0461c54d8b4"
+        }
+      ],
+      "artifactUploadLines": [
+        "2026-12-03T17:34:28.8979651Z Artifact ack-compile-matrix-fork-head-53493b99d0c7ebe9825f8f5f2930c0461c54d8b4 has been successfully uploaded! Final size is 58163 bytes. Artifact ID is 15754809232",
+        "2026-12-03T17:34:29.8017408Z Artifact ack-basic-for-fork-head-53493b99d0c7ebe9825f8f5f2930c0461c54d8b4 has been successfully uploaded! Final size is 152360 bytes. Artifact ID is 15754854081"
+      ]
+    },
+    {
+      "runId": 47157527417,
+      "jobId": 144435544414,
+      "event": "pull_request",
+      "gate": "consumers",
+      "job": "compile (consumer-pin)",
+      "workflowHarnessCheckout": "53493b99d0c7ebe9825f8f5f2930c0461c54d8b4",
+      "compilerSource": "7afa32a0a0f13e865fa2e8104e442689005cd627",
+      "compilerMode": "established compatibility baseline",
+      "method": "Actual job log: actions/checkout git log -1 --format=%H; consumer-pin also requires explicit pinned worktree command.",
+      "matchesAdvertisedCheckout": true,
+      "excerpt": [
+        {
+          "line": 130,
+          "text": "2026-12-03T17:33:50.0048486Z [command]/usr/bin/git log -1 --format=%H"
+        },
+        {
+          "line": 131,
+          "text": "2026-12-03T17:33:50.0075617Z 53493b99d0c7ebe9825f8f5f2930c0461c54d8b4"
+        }
+      ],
+      "pinSourceExcerpt": {
+        "line": 276,
+        "text": "2026-12-03T17:34:12.3792811Z \u001b[36;1mgit worktree add --detach .obj/consumer-pin 7afa32a0a0f13e865fa2e8104e442689005cd627\u001b[0m"
+      },
+      "artifactUploadLines": [
+        "2026-12-03T17:36:38.8796723Z Artifact ack-compile-matrix-consumer-pin-53493b99d0c7ebe9825f8f5f2930c0461c54d8b4 has been successfully uploaded! Final size is 57227 bytes. Artifact ID is 15754849566",
+        "2026-12-03T17:36:40.4931951Z Artifact ack-basic-for-consumer-pin-53493b99d0c7ebe9825f8f5f2930c0461c54d8b4 has been successfully uploaded! Final size is 147386 bytes. Artifact ID is 15756155613"
+      ]
+    },
+    {
+      "runId": 47157527520,
+      "jobId": 144435546105,
+      "event": "pull_request",
+      "gate": "numerical",
+      "job": "cuf64",
+      "workflowHarnessCheckout": "53493b99d0c7ebe9825f8f5f2930c0461c54d8b4",
+      "compilerSource": "53493b99d0c7ebe9825f8f5f2930c0461c54d8b4",
+      "tree": "beb057a9e7f3204e1446e94450f2329f678ad632",
+      "dirty": false,
+      "status": [],
+      "compilerMode": "candidate synthetic PR merge, full tree equals push 2bb507e",
+      "method": "Retained artifact wide-integers/qualification.json git-derived source and compilerSource identities; both constants reports independently retain harness HEAD/tree/clean status. Git object tree equality verified locally by independent review-numerical.py. Full job log retrieval failed with Transport closed.",
+      "artifactId": 15755281006,
+      "artifactSha256": "0028666bd3d72ffc7f622a2de95f83ce81403b4818fcc7e78880b428bb4e906e",
+      "matchesAdvertisedCheckout": true,
+      "review": "numerical-pr-review.json"
+    }
+  ],
+  "prLinuxPolicySkip": {
+    "runId": 47157527451,
+    "jobId": 144435547550,
+    "status": "completed",
+    "conclusion": "skipped"
+  },
+  "runs": [
+    {
+      "event": "push",
+      "gate": "linux",
+      "id": 47157505082,
+      "reusedTerminalSnapshot": true,
+      "jobs": [
+        {
+          "id": 144435460511,
+          "name": "build-linux",
+          "status": "completed",
+          "conclusion": "success",
+          "run_id": 47157505082,
+          "logs_url": null,
+          "steps": [
+            {
+              "name": "Set up job",
+              "status": "completed",
+              "conclusion": "success",
+              "number": 1
+            },
+            {
+              "name": "Run actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1",
+              "status": "completed",
+              "conclusion": "success",
+              "number": 2
+            },
+            {
+              "name": "apt",
+              "status": "completed",
+              "conclusion": "success",
+              "number": 3
+            },
+            {
+              "name": "Python build dependencies",
+              "status": "completed",
+              "conclusion": "success",
+              "number": 4
+            },
+            {
+              "name": "Check reproducible MIPS assembler tables",
+              "status": "completed",
+              "conclusion": "success",
+              "number": 5
+            },
+            {
+              "name": "Preserve MIPS table reproducibility controls",
+              "status": "completed",
+              "conclusion": "success",
+              "number": 6
+            },
+            {
+              "name": "make",
+              "status": "completed",
+              "conclusion": "success",
+              "number": 7
+            },
+            {
+              "name": "Check logical C source records and archive padding",
+              "status": "completed",
+              "conclusion": "success",
+              "number": 8
+            },
+            {
+              "name": "Preserve EM library reproducibility controls",
+              "status": "completed",
+              "conclusion": "success",
+              "number": 9
+            },
+            {
+              "name": "Check external EM ingress (EM44 interpreter/linux386, EM22 interpreter/CP/M/pc86)",
+              "status": "completed",
+              "conclusion": "success",
+              "number": 10
+            },
+            {
+              "name": "Preserve external EM ingress report",
+              "status": "completed",
+              "conclusion": "success",
+              "number": 11
+            },
+            {
+              "name": "Check the em_int instruction budget",
+              "status": "completed",
+              "conclusion": "success",
+              "number": 12
+            },
+            {
+              "name": "Check 8080 range checks and resumable traps",
+              "status": "completed",
+              "conclusion": "success",
+              "number": 13
+            },
+            {
+              "name": "Preserve 8080 range and trap regression",
+              "status": "completed",
+              "conclusion": "success",
+              "number": 14
+            },
+            {
+              "name": "Check MIPS aggregate initializer layout",
+              "status": "completed",
+              "conclusion": "success",
+              "number": 15
+            },
+            {
+              "name": "Preserve MIPS aggregate layout regression",
+              "status": "completed",
+              "conclusion": "success",
+              "number": 16
+            },
+            {
+              "name": "Check large archive member lists",
+              "status": "completed",
+              "conclusion": "success",
+              "number": 17
+            },
+            {
+              "name": "Check optimizer binary library output",
+              "status": "completed",
+              "conclusion": "success",
+              "number": 18
+            },
+            {
+              "name": "Preserve optimizer binary-output regression",
+              "status": "completed",
+              "conclusion": "success",
+              "number": 19
+            },
+            {
+              "name": "i51 assembler against sdas8051",
+              "status": "completed",
+              "conclusion": "success",
+              "number": 20
+            },
+            {
+              "name": "em_ass library selection",
+              "status": "completed",
+              "conclusion": "success",
+              "number": 21
+            },
+            {
+              "name": "Check out emu8051-stc (pinned)",
+              "status": "completed",
+              "conclusion": "success",
+              "number": 22
+            },
+            {
+              "name": "Build the emu8051-stc runner",
+              "status": "completed",
+              "conclusion": "success",
+              "number": 23
+            },
+            {
+              "name": "Execute all five compact Occam profiles and retained i51 arguments",
+              "status": "completed",
+              "conclusion": "success",
+              "number": 24
+            },
+            {
+              "name": "Check interrupted main-stack preservation on all five i51 platforms",
+              "status": "completed",
+              "conclusion": "success",
+              "number": 25
+            },
+            {
+              "name": "Execute compact small-board language runtimes",
+              "status": "completed",
+              "conclusion": "success",
+              "number": 26
+            },
+            {
+              "name": "Check MCG conversion classes against independent IEEE values",
+              "status": "completed",
+              "conclusion": "success",
+              "number": 27
+            },
+            {
+              "name": "Check MCG scalar locals and BSS/HOL memory semantics",
+              "status": "completed",
+              "conclusion": "success",
+              "number": 28
+            },
+            {
+              "name": "Check Pascal division boundaries in checked EM and four Linux targets",
+              "status": "completed",
+              "conclusion": "success",
+              "number": 29
+            },
+            {
+              "name": "Preserve Pascal division boundary receipts",
+              "status": "completed",
+              "conclusion": "success",
+              "number": 30
+            },
+            {
+              "name": "Check MIPS decomposition, masks and instruction encodings",
+              "status": "completed",
+              "conclusion": "success",
+              "number": 31
+            },
+            {
+              "name": "Execute restored Fortran and Occam language runtimes",
+              "status": "completed",
+              "conclusion": "success",
+              "number": 32
+            },
+            {
+              "name": "Reject missing and contradictory retained Occam evidence",
+              "status": "completed",
+              "conclusion": "success",
+              "number": 33
+            },
+            {
+              "name": "Check compact Occam host and original EMVM compatibility",
+              "status": "completed",
+              "conclusion": "success",
+              "number": 34
+            },
+            {
+              "name": "Execute installed Algol programs and retain explicit link-only routes",
+              "status": "completed",
+              "conclusion": "success",
+              "number": 35
+            },
+            {
+              "name": "Execute CP/M Occam and check VideoCore UART protocols",
+              "status": "completed",
+              "conclusion": "success",
+              "number": 36
+            },
+            {
+              "name": "Execute PC and Z80 Occam and check the constrained V7 contract",
+              "status": "completed",
+              "conclusion": "success",
+              "number": 37
+            },
+            {
+              "name": "Execute both DOS Occam runtimes with verified DOSBox-X and CWSDPMI",
+              "status": "completed",
+              "conclusion": "success",
+              "number": 38
+            },
+            {
+              "name": "Check installed Darwin, Minix, DOS, V7 and VideoCore Occam links",
+              "status": "completed",
+              "conclusion": "success",
+              "number": 39
+            },
+            {
+              "name": "Check full EM C I/O and Pascal pointer widths",
+              "status": "completed",
+              "conclusion": "success",
+              "number": 40
+            },
+            {
+              "name": "Check direct and buffered Modula-2 I/O on all EM data models",
+              "status": "completed",
+              "conclusion": "success",
+              "number": 41
+            },
+            {
+              "name": "Preserve empty EM initializers and malformed-label rejection",
+              "status": "completed",
+              "conclusion": "success",
+              "number": 42
+            },
+            {
+              "name": "Preserve restored runtime qualification",
+              "status": "completed",
+              "conclusion": "success",
+              "number": 43
+            },
+            {
+              "name": "z80bench and emvm parity (ACK, SDCC, em22 on the host and on an STC12)",
+              "status": "completed",
+              "conclusion": "success",
+              "number": 44
+            },
+            {
+              "name": "i51 SFR headers and boot.s match mach/i51/parts",
+              "status": "completed",
+              "conclusion": "success",
+              "number": 45
+            },
+            {
+              "name": "i51 bench examples on emu8051-stc; HEX in stcgal's reader",
+              "status": "completed",
+              "conclusion": "success",
+              "number": 46
+            },
+            {
+              "name": "Check strict Pascal heap-exhaustion classification",
+              "status": "completed",
+              "conclusion": "success",
+              "number": 47
+            },
+            {
+              "name": "Link-time RAM boundaries match the linked startup layout",
+              "status": "completed",
+              "conclusion": "success",
+              "number": 48
+            },
+            {
+              "name": "Native 8051 test suite (mach/i51) on emu8051-stc",
+              "status": "completed",
+              "conclusion": "success",
+              "number": 49
+            },
+            {
+              "name": "Preserve i51 execution and capacity receipts",
+              "status": "completed",
+              "conclusion": "success",
+              "number": 50
+            },
+            {
+              "name": "C and Modula-2 exit callbacks on three 8051 boards",
+              "status": "completed",
+              "conclusion": "success",
+              "number": 51
+            },
+            {
+              "name": "sdas8051 sources through scripts/sdas2ack.py (M5.1)",
+              "status": "completed",
+              "conclusion": "success",
+              "number": 52
+            },
+            {
+              "name": "i51 floating point against binary32",
+              "status": "completed",
+              "conclusion": "success",
+              "number": 53
+            },
+            {
+              "name": "Preserve i51 binary32 operands, images and execution receipts",
+              "status": "completed",
+              "conclusion": "success",
+              "number": 54
+            },
+            {
+              "name": "i51 register allocator checks (clobber table, differential fuzz)",
+              "status": "completed",
+              "conclusion": "success",
+              "number": 55
+            },
+            {
+              "name": "Intel ASM51 sources through scripts/asm51toack.py (M5.1)",
+              "status": "completed",
+              "conclusion": "success",
+              "number": 56
+            },
+            {
+              "name": "i51asm front end over the ASM51, sdas8051 and ACK syntaxes (M5.1)",
+              "status": "completed",
+              "conclusion": "success",
+              "number": 57
+            },
+            {
+              "name": "Three-way check against the independent asm51 assembler (M5.1)",
+              "status": "completed",
+              "conclusion": "success",
+              "number": 58
+            },
+            {
+              "name": "Preserve ASM51 reference and independent macro controls",
+              "status": "completed",
+              "conclusion": "success",
+              "number": 59
+            },
+            {
+              "name": "i51 debug artifacts (listing and address map)",
+              "status": "completed",
+              "conclusion": "success",
+              "number": 60
+            },
+            {
+              "name": "i51 parity sweep against SDCC -mmcs51 (doc/I51-PARITY.md)",
+              "status": "completed",
+              "conclusion": "success",
+              "number": 61
+            },
+            {
+              "name": "Check out bw-board (pinned)",
+              "status": "completed",
+              "conclusion": "success",
+              "number": 62
+            },
+            {
+              "name": "Blink in bw-board's circuit model (LED on P1.0)",
+              "status": "completed",
+              "conclusion": "success",
+              "number": 63
+            },
+            {
+              "name": "Upload z80bench parity receipt",
+              "status": "completed",
+              "conclusion": "success",
+              "number": 64
+            },
+            {
+              "name": "Description schema tests",
+              "status": "completed",
+              "conclusion": "success",
+              "number": 65
+            },
+            {
+              "name": "Description reader tests",
+              "status": "completed",
+              "conclusion": "success",
+              "number": 66
+            },
+            {
+              "name": "Check integer parsing algorithms",
+              "status": "completed",
+              "conclusion": "success",
+              "number": 67
+            },
+            {
+              "name": "Check numeric algorithms and formatted I/O bounds",
+              "status": "completed",
+              "conclusion": "success",
+              "number": 68
+            },
+            {
+              "name": "Check temporary-file failures and compiler callers",
+              "status": "completed",
+              "conclusion": "success",
+              "number": 69
+            },
+            {
+              "name": "Package the Linux compiler",
+              "status": "completed",
+              "conclusion": "success",
+              "number": 70
+            },
+            {
+              "name": "Qualify the extracted Linux package",
+              "status": "completed",
+              "conclusion": "success",
+              "number": 71
+            },
+            {
+              "name": "Upload package qualification diagnostics",
+              "status": "completed",
+              "conclusion": "success",
+              "number": 72
+            },
+            {
+              "name": "Upload Linux compiler and source manifest",
+              "status": "completed",
+              "conclusion": "success",
+              "number": 73
+            },
+            {
+              "name": "Post Check out bw-board (pinned)",
+              "status": "completed",
+              "conclusion": "success",
+              "number": 144
+            },
+            {
+              "name": "Post Check out emu8051-stc (pinned)",
+              "status": "completed",
+              "conclusion": "success",
+              "number": 145
+            },
+            {
+              "name": "Post Run actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1",
+              "status": "completed",
+              "conclusion": "success",
+              "number": 146
+            },
+            {
+              "name": "Complete job",
+              "status": "completed",
+              "conclusion": "success",
+              "number": 147
+            }
+          ]
+        },
+        {
+          "id": 144435462681,
+          "name": "build-macos",
+          "status": "completed",
+          "conclusion": "skipped",
+          "run_id": 47157505082,
+          "logs_url": null,
+          "steps": null
+        },
+        {
+          "id": 144435463534,
+          "name": "build-windows",
+          "status": "completed",
+          "conclusion": "skipped",
+          "run_id": 47157505082,
+          "logs_url": null,
+          "steps": null
+        }
+      ]
+    },
+    {
+      "event": "push",
+      "gate": "numerical",
+      "id": 47157505263,
+      "observedAtUtc": "2026-12-03 17:43:50 UTC",
+      "jobs": [
+        {
+          "id": 144435461119,
+          "name": "cuf64",
+          "status": "in_progress",
+          "conclusion": null,
+          "run_id": 47157505263,
+          "logs_url": null,
+          "steps": [
+            {
+              "name": "Set up job",
+              "status": "completed",
+              "conclusion": "success",
+              "number": 1
+            },
+            {
+              "name": "Run actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1",
+              "status": "completed",
+              "conclusion": "success",
+              "number": 2
+            },
+            {
+              "name": "dependencies",
+              "status": "completed",
+              "conclusion": "success",
+              "number": 3
+            },
+            {
+              "name": "build ACK",
+              "status": "in_progress",
+              "conclusion": null,
+              "number": 4
+            },
+            {
+              "name": "Run bounded numeric and integer-library regressions",
+              "status": "pending",
+              "conclusion": null,
+              "number": 5
+            },
+            {
+              "name": "Check exact 64-bit values on existing 32-bit Linux targets",
+              "status": "pending",
+              "conclusion": null,
+              "number": 6
+            },
+            {
+              "name": "Check integer constant diagnostics and unevaluated operands",
+              "status": "pending",
+              "conclusion": null,
+              "number": 7
+            },
+            {
+              "name": "Check C, Pascal and BASIC on i386",
+              "status": "pending",
+              "conclusion": null,
+              "number": 8
+            },
+            {
+              "name": "Check C, Pascal and BASIC on m68k",
+              "status": "pending",
+              "conclusion": null,
+              "number": 9
+            },
+            {
+              "name": "Language link/run matrix on Linux targets",
+              "status": "pending",
+              "conclusion": null,
+              "number": 10
+            },
+            {
+              "name": "Compile Pascal sets and ISO 7185 for vc4",
+              "status": "pending",
+              "conclusion": null,
+              "number": 11
+            },
+            {
+              "name": "Verify qualification left the source checkout clean",
+              "status": "pending",
+              "conclusion": null,
+              "number": 12
+            },
+            {
+              "name": "Upload runtime diagnostics",
+              "status": "pending",
+              "conclusion": null,
+              "number": 13
+            },
+            {
+              "name": "Post Run actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1",
+              "status": "pending",
+              "conclusion": null,
+              "number": 26
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "event": "push",
+      "gate": "consumers",
+      "id": 47157505018,
+      "reusedTerminalSnapshot": true,
+      "jobs": [
+        {
+          "id": 144435460332,
+          "name": "compile (fork-head)",
+          "status": "completed",
+          "conclusion": "success",
+          "run_id": 47157505018,
+          "logs_url": null,
+          "steps": [
+            {
+              "name": "Set up job",
+              "status": "completed",
+              "conclusion": "success",
+              "number": 1
+            },
+            {
+              "name": "Run actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1",
+              "status": "completed",
+              "conclusion": "success",
+              "number": 2
+            },
+            {
+              "name": "Install host build dependencies",
+              "status": "completed",
+              "conclusion": "success",
+              "number": 3
+            },
+            {
+              "name": "Check receipt integrity",
+              "status": "completed",
+              "conclusion": "success",
+              "number": 4
+            },
+            {
+              "name": "Build and compile the established consumer pin",
+              "status": "completed",
+              "conclusion": "skipped",
+              "number": 5
+            },
+            {
+              "name": "Build and compile the candidate fork head",
+              "status": "completed",
+              "conclusion": "success",
+              "number": 6
+            },
+            {
+              "name": "Upload compile receipts and binaries",
+              "status": "completed",
+              "conclusion": "success",
+              "number": 7
+            },
+            {
+              "name": "Upload BASIC FOR regression receipts and binaries",
+              "status": "completed",
+              "conclusion": "success",
+              "number": 8
+            },
+            {
+              "name": "Post Run actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1",
+              "status": "completed",
+              "conclusion": "success",
+              "number": 16
+            },
+            {
+              "name": "Complete job",
+              "status": "completed",
+              "conclusion": "success",
+              "number": 17
+            }
+          ]
+        },
+        {
+          "id": 144435460827,
+          "name": "compile (consumer-pin)",
+          "status": "completed",
+          "conclusion": "success",
+          "run_id": 47157505018,
+          "logs_url": null,
+          "steps": [
+            {
+              "name": "Set up job",
+              "status": "completed",
+              "conclusion": "success",
+              "number": 1
+            },
+            {
+              "name": "Run actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1",
+              "status": "completed",
+              "conclusion": "success",
+              "number": 2
+            },
+            {
+              "name": "Install host build dependencies",
+              "status": "completed",
+              "conclusion": "success",
+              "number": 3
+            },
+            {
+              "name": "Check receipt integrity",
+              "status": "completed",
+              "conclusion": "success",
+              "number": 4
+            },
+            {
+              "name": "Build and compile the established consumer pin",
+              "status": "completed",
+              "conclusion": "success",
+              "number": 5
+            },
+            {
+              "name": "Build and compile the candidate fork head",
+              "status": "completed",
+              "conclusion": "skipped",
+              "number": 6
+            },
+            {
+              "name": "Upload compile receipts and binaries",
+              "status": "completed",
+              "conclusion": "success",
+              "number": 7
+            },
+            {
+              "name": "Upload BASIC FOR regression receipts and binaries",
+              "status": "completed",
+              "conclusion": "success",
+              "number": 8
+            },
+            {
+              "name": "Post Run actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1",
+              "status": "completed",
+              "conclusion": "success",
+              "number": 16
+            },
+            {
+              "name": "Complete job",
+              "status": "completed",
+              "conclusion": "success",
+              "number": 17
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "event": "pull_request",
+      "gate": "numerical",
+      "id": 47157527520,
+      "reusedTerminalSnapshot": true,
+      "jobs": [
+        {
+          "id": 144435546105,
+          "name": "cuf64",
+          "status": "completed",
+          "conclusion": "success",
+          "run_id": 47157527520,
+          "logs_url": null,
+          "steps": [
+            {
+              "name": "Set up job",
+              "status": "completed",
+              "conclusion": "success",
+              "number": 1
+            },
+            {
+              "name": "Run actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1",
+              "status": "completed",
+              "conclusion": "success",
+              "number": 2
+            },
+            {
+              "name": "dependencies",
+              "status": "completed",
+              "conclusion": "success",
+              "number": 3
+            },
+            {
+              "name": "build ACK",
+              "status": "completed",
+              "conclusion": "success",
+              "number": 4
+            },
+            {
+              "name": "Run bounded numeric and integer-library regressions",
+              "status": "completed",
+              "conclusion": "success",
+              "number": 5
+            },
+            {
+              "name": "Check exact 64-bit values on existing 32-bit Linux targets",
+              "status": "completed",
+              "conclusion": "success",
+              "number": 6
+            },
+            {
+              "name": "Check integer constant diagnostics and unevaluated operands",
+              "status": "completed",
+              "conclusion": "success",
+              "number": 7
+            },
+            {
+              "name": "Check C, Pascal and BASIC on i386",
+              "status": "completed",
+              "conclusion": "success",
+              "number": 8
+            },
+            {
+              "name": "Check C, Pascal and BASIC on m68k",
+              "status": "completed",
+              "conclusion": "success",
+              "number": 9
+            },
+            {
+              "name": "Language link/run matrix on Linux targets",
+              "status": "completed",
+              "conclusion": "success",
+              "number": 10
+            },
+            {
+              "name": "Compile Pascal sets and ISO 7185 for vc4",
+              "status": "completed",
+              "conclusion": "success",
+              "number": 11
+            },
+            {
+              "name": "Verify qualification left the source checkout clean",
+              "status": "completed",
+              "conclusion": "success",
+              "number": 12
+            },
+            {
+              "name": "Upload runtime diagnostics",
+              "status": "completed",
+              "conclusion": "success",
+              "number": 13
+            },
+            {
+              "name": "Post Run actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1",
+              "status": "completed",
+              "conclusion": "success",
+              "number": 26
+            },
+            {
+              "name": "Complete job",
+              "status": "completed",
+              "conclusion": "success",
+              "number": 27
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "event": "pull_request",
+      "gate": "consumers",
+      "id": 47157527417,
+      "reusedTerminalSnapshot": true,
+      "jobs": [
+        {
+          "id": 144435544414,
+          "name": "compile (consumer-pin)",
+          "status": "completed",
+          "conclusion": "success",
+          "run_id": 47157527417,
+          "logs_url": null,
+          "steps": [
+            {
+              "name": "Set up job",
+              "status": "completed",
+              "conclusion": "success",
+              "number": 1
+            },
+            {
+              "name": "Run actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1",
+              "status": "completed",
+              "conclusion": "success",
+              "number": 2
+            },
+            {
+              "name": "Install host build dependencies",
+              "status": "completed",
+              "conclusion": "success",
+              "number": 3
+            },
+            {
+              "name": "Check receipt integrity",
+              "status": "completed",
+              "conclusion": "success",
+              "number": 4
+            },
+            {
+              "name": "Build and compile the established consumer pin",
+              "status": "completed",
+              "conclusion": "success",
+              "number": 5
+            },
+            {
+              "name": "Build and compile the candidate fork head",
+              "status": "completed",
+              "conclusion": "skipped",
+              "number": 6
+            },
+            {
+              "name": "Upload compile receipts and binaries",
+              "status": "completed",
+              "conclusion": "success",
+              "number": 7
+            },
+            {
+              "name": "Upload BASIC FOR regression receipts and binaries",
+              "status": "completed",
+              "conclusion": "success",
+              "number": 8
+            },
+            {
+              "name": "Post Run actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1",
+              "status": "completed",
+              "conclusion": "success",
+              "number": 16
+            },
+            {
+              "name": "Complete job",
+              "status": "completed",
+              "conclusion": "success",
+              "number": 17
+            }
+          ]
+        },
+        {
+          "id": 144435544489,
+          "name": "compile (fork-head)",
+          "status": "completed",
+          "conclusion": "success",
+          "run_id": 47157527417,
+          "logs_url": null,
+          "steps": [
+            {
+              "name": "Set up job",
+              "status": "completed",
+              "conclusion": "success",
+              "number": 1
+            },
+            {
+              "name": "Run actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1",
+              "status": "completed",
+              "conclusion": "success",
+              "number": 2
+            },
+            {
+              "name": "Install host build dependencies",
+              "status": "completed",
+              "conclusion": "success",
+              "number": 3
+            },
+            {
+              "name": "Check receipt integrity",
+              "status": "completed",
+              "conclusion": "success",
+              "number": 4
+            },
+            {
+              "name": "Build and compile the established consumer pin",
+              "status": "completed",
+              "conclusion": "skipped",
+              "number": 5
+            },
+            {
+              "name": "Build and compile the candidate fork head",
+              "status": "completed",
+              "conclusion": "success",
+              "number": 6
+            },
+            {
+              "name": "Upload compile receipts and binaries",
+              "status": "completed",
+              "conclusion": "success",
+              "number": 7
+            },
+            {
+              "name": "Upload BASIC FOR regression receipts and binaries",
+              "status": "completed",
+              "conclusion": "success",
+              "number": 8
+            },
+            {
+              "name": "Post Run actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1",
+              "status": "completed",
+              "conclusion": "success",
+              "number": 16
+            },
+            {
+              "name": "Complete job",
+              "status": "completed",
+              "conclusion": "success",
+              "number": 17
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

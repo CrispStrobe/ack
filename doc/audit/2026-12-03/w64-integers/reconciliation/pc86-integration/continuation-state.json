@@ -1,0 +1,33 @@
+{
+  "repository": "CrispStrobe/ack",
+  "mainIntake": "b98cfcae083977f92fdeff0f493d6de2cf898d13",
+  "compatibilityDefaultAtLastFetch": "13eee468bcae3f8374efb3413ed8f4cd4b340a1b",
+  "sc01Head": "1674d25783424c50e95b84328f6faa66614231e8",
+  "qualificationSource": "2bb507e47fb596ac3484b3312cafc6d5ddc727f9",
+  "qualificationTree": "beb057a9e7f3204e1446e94450f2329f678ad632",
+  "prQualificationSource": "53493b99d0c7ebe9825f8f5f2930c0461c54d8b4",
+  "documentationHead": "ea129f119539f2d4b784058c444cd88123d2fdd0",
+  "documentationTree": "75bb1b672d1a07b39e4c0b62ed4d9d419c84fb44",
+  "nonMarkdownEntriesUnchanged": 9539,
+  "w64EvidenceHead": "714458f02cbe677c5174c388f635cdb061bc6716",
+  "sc01EvidenceHead": "d45e70782e6faae3fc7cabaa2c968900ac8b3916",
+  "consumerBaselineCompiler": "7afa32a0a0f13e865fa2e8104e442689005cd627",
+  "runs": {
+    "pushWasm": 47157505095,
+    "pushLinux": 47157505082,
+    "pushNumerical": 47157505263,
+    "pushConsumers": 47157505018,
+    "prNativeHosts": 47157527451,
+    "prNumerical": 47157527520,
+    "prConsumers": 47157527417
+  },
+  "openPRs": {
+    "134": "qualification in progress",
+    "136": "draft; combined qualification in progress",
+    "127": "separate draft, historical gates passed; not reconciled"
+  },
+  "mergedThisSession": [
+    139
+  ],
+  "note": "State checkpoint, not a gate-completion claim. Latest observed job states are under gates/. No SC01/W64 merge or default alignment yet."
+}

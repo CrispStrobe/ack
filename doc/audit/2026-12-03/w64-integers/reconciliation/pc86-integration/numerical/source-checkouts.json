@@ -1,0 +1,132 @@
+[
+  {
+    "runId": 47157505018,
+    "jobId": 144435460332,
+    "event": "push",
+    "gate": "consumers",
+    "job": "compile (fork-head)",
+    "workflowHarnessCheckout": "2bb507e47fb596ac3484b3312cafc6d5ddc727f9",
+    "compilerSource": "2bb507e47fb596ac3484b3312cafc6d5ddc727f9",
+    "compilerMode": "candidate fork head",
+    "method": "Actual job log: actions/checkout git log -1 --format=%H; consumer-pin also requires explicit pinned worktree command.",
+    "matchesAdvertisedCheckout": true,
+    "excerpt": [
+      {
+        "line": 118,
+        "text": "2026-12-03T17:17:52.5066414Z [command]/usr/bin/git log -1 --format=%H"
+      },
+      {
+        "line": 119,
+        "text": "2026-12-03T17:17:52.5091436Z 2bb507e47fb596ac3484b3312cafc6d5ddc727f9"
+      }
+    ],
+    "artifactUploadLines": [
+      "2026-12-03T17:19:52.5560492Z Artifact ack-compile-matrix-fork-head-2bb507e47fb596ac3484b3312cafc6d5ddc727f9 has been successfully uploaded! Final size is 58163 bytes. Artifact ID is 15752578309",
+      "2026-12-03T17:19:53.5090562Z Artifact ack-basic-for-fork-head-2bb507e47fb596ac3484b3312cafc6d5ddc727f9 has been successfully uploaded! Final size is 152363 bytes. Artifact ID is 15753688518"
+    ]
+  },
+  {
+    "runId": 47157505018,
+    "jobId": 144435460827,
+    "event": "push",
+    "gate": "consumers",
+    "job": "compile (consumer-pin)",
+    "workflowHarnessCheckout": "2bb507e47fb596ac3484b3312cafc6d5ddc727f9",
+    "compilerSource": "7afa32a0a0f13e865fa2e8104e442689005cd627",
+    "compilerMode": "established compatibility baseline",
+    "method": "Actual job log: actions/checkout git log -1 --format=%H; consumer-pin also requires explicit pinned worktree command.",
+    "matchesAdvertisedCheckout": true,
+    "excerpt": [
+      {
+        "line": 118,
+        "text": "2026-12-03T17:26:42.3505291Z [command]/usr/bin/git log -1 --format=%H"
+      },
+      {
+        "line": 119,
+        "text": "2026-12-03T17:26:42.3530375Z 2bb507e47fb596ac3484b3312cafc6d5ddc727f9"
+      }
+    ],
+    "pinSourceExcerpt": {
+      "line": 264,
+      "text": "2026-12-03T17:27:05.9359178Z \u001b[36;1mgit worktree add --detach .obj/consumer-pin 7afa32a0a0f13e865fa2e8104e442689005cd627\u001b[0m"
+    },
+    "artifactUploadLines": [
+      "2026-12-03T17:29:35.7106905Z Artifact ack-compile-matrix-consumer-pin-2bb507e47fb596ac3484b3312cafc6d5ddc727f9 has been successfully uploaded! Final size is 57223 bytes. Artifact ID is 15752649807",
+      "2026-12-03T17:29:37.4152892Z Artifact ack-basic-for-consumer-pin-2bb507e47fb596ac3484b3312cafc6d5ddc727f9 has been successfully uploaded! Final size is 147402 bytes. Artifact ID is 15752729831"
+    ]
+  },
+  {
+    "runId": 47157527417,
+    "jobId": 144435544489,
+    "event": "pull_request",
+    "gate": "consumers",
+    "job": "compile (fork-head)",
+    "workflowHarnessCheckout": "53493b99d0c7ebe9825f8f5f2930c0461c54d8b4",
+    "compilerSource": "53493b99d0c7ebe9825f8f5f2930c0461c54d8b4",
+    "compilerMode": "candidate fork head",
+    "method": "Actual job log: actions/checkout git log -1 --format=%H; consumer-pin also requires explicit pinned worktree command.",
+    "matchesAdvertisedCheckout": true,
+    "excerpt": [
+      {
+        "line": 130,
+        "text": "2026-12-03T17:32:12.9191132Z [command]/usr/bin/git log -1 --format=%H"
+      },
+      {
+        "line": 131,
+        "text": "2026-12-03T17:32:12.9221656Z 53493b99d0c7ebe9825f8f5f2930c0461c54d8b4"
+      }
+    ],
+    "artifactUploadLines": [
+      "2026-12-03T17:34:28.8979651Z Artifact ack-compile-matrix-fork-head-53493b99d0c7ebe9825f8f5f2930c0461c54d8b4 has been successfully uploaded! Final size is 58163 bytes. Artifact ID is 15754809232",
+      "2026-12-03T17:34:29.8017408Z Artifact ack-basic-for-fork-head-53493b99d0c7ebe9825f8f5f2930c0461c54d8b4 has been successfully uploaded! Final size is 152360 bytes. Artifact ID is 15754854081"
+    ]
+  },
+  {
+    "runId": 47157527417,
+    "jobId": 144435544414,
+    "event": "pull_request",
+    "gate": "consumers",
+    "job": "compile (consumer-pin)",
+    "workflowHarnessCheckout": "53493b99d0c7ebe9825f8f5f2930c0461c54d8b4",
+    "compilerSource": "7afa32a0a0f13e865fa2e8104e442689005cd627",
+    "compilerMode": "established compatibility baseline",
+    "method": "Actual job log: actions/checkout git log -1 --format=%H; consumer-pin also requires explicit pinned worktree command.",
+    "matchesAdvertisedCheckout": true,
+    "excerpt": [
+      {
+        "line": 130,
+        "text": "2026-12-03T17:33:50.0048486Z [command]/usr/bin/git log -1 --format=%H"
+      },
+      {
+        "line": 131,
+        "text": "2026-12-03T17:33:50.0075617Z 53493b99d0c7ebe9825f8f5f2930c0461c54d8b4"
+      }
+    ],
+    "pinSourceExcerpt": {
+      "line": 276,
+      "text": "2026-12-03T17:34:12.3792811Z \u001b[36;1mgit worktree add --detach .obj/consumer-pin 7afa32a0a0f13e865fa2e8104e442689005cd627\u001b[0m"
+    },
+    "artifactUploadLines": [
+      "2026-12-03T17:36:38.8796723Z Artifact ack-compile-matrix-consumer-pin-53493b99d0c7ebe9825f8f5f2930c0461c54d8b4 has been successfully uploaded! Final size is 57227 bytes. Artifact ID is 15754849566",
+      "2026-12-03T17:36:40.4931951Z Artifact ack-basic-for-consumer-pin-53493b99d0c7ebe9825f8f5f2930c0461c54d8b4 has been successfully uploaded! Final size is 147386 bytes. Artifact ID is 15756155613"
+    ]
+  },
+  {
+    "runId": 47157527520,
+    "jobId": 144435546105,
+    "event": "pull_request",
+    "gate": "numerical",
+    "job": "cuf64",
+    "workflowHarnessCheckout": "53493b99d0c7ebe9825f8f5f2930c0461c54d8b4",
+    "compilerSource": "53493b99d0c7ebe9825f8f5f2930c0461c54d8b4",
+    "tree": "beb057a9e7f3204e1446e94450f2329f678ad632",
+    "dirty": false,
+    "status": [],
+    "compilerMode": "candidate synthetic PR merge, full tree equals push 2bb507e",
+    "method": "Retained artifact wide-integers/qualification.json git-derived source and compilerSource identities; both constants reports independently retain harness HEAD/tree/clean status. Git object tree equality verified locally by independent review-numerical.py. Full job log retrieval failed with Transport closed.",
+    "artifactId": 15755281006,
+    "artifactSha256": "0028666bd3d72ffc7f622a2de95f83ce81403b4818fcc7e78880b428bb4e906e",
+    "matchesAdvertisedCheckout": true,
+    "review": "numerical-pr-review.json"
+  }
+]

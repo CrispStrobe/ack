@@ -1,0 +1,117 @@
+{
+  "schema": "ack-independent-w64-numerical-audit-v1",
+  "observedAtUtc": "2026-12-03T17:42:51.292154+00:00",
+  "passed": true,
+  "artifact": {
+    "id": 15755281006,
+    "runId": 47157527520,
+    "jobId": 144435546105,
+    "name": "ack-c-runtime-53493b99d0c7ebe9825f8f5f2930c0461c54d8b4",
+    "sha256": "0028666bd3d72ffc7f622a2de95f83ce81403b4818fcc7e78880b428bb4e906e",
+    "bytes": 2069235,
+    "zipMembers": 2411,
+    "auditedW64MemberBytes": 3792835
+  },
+  "sources": {
+    "eventHead": "2bb507e47fb596ac3484b3312cafc6d5ddc727f9",
+    "actualHarnessCheckout": "53493b99d0c7ebe9825f8f5f2930c0461c54d8b4",
+    "actualCompilerSource": "53493b99d0c7ebe9825f8f5f2930c0461c54d8b4",
+    "tree": "beb057a9e7f3204e1446e94450f2329f678ad632",
+    "actualSourceMethod": "Retained git-derived wide-integers source/compilerSource identities; clean status; constants harness identity.",
+    "fullJobLogRetrieval": "Unavailable: connector returned Transport closed; not used as source evidence.",
+    "prAndPushFullTreeEqualityVerifiedLocally": true
+  },
+  "scope": "W64 long long values on existing 32-bit linux386/linux68k targets; retained numerical and diagnostic receipts only.",
+  "limitations": [
+    "No compiler or guest rerun; observed exit status and timeouts are retained execution receipts, cross-checked against raw captured streams.",
+    "The compiler and qemu executables are not retained in this compact artifact. Their reported identities are checked for consistency, not rehashed from executable bytes.",
+    "Only W64 numerical/constant suites receive this independent raw-content audit; other successful numerical-job stages are workflow evidence.",
+    "Pure fixture generator definitions from the pinned source are evaluated to verify retained generated text and expected bytes. This is not a new independent language-conformance run.",
+    "No native 64-bit target/backend, browser execution, broad SC01 completion, or MINIX qualification is inferred."
+  ],
+  "wideIntegers": {
+    "targets": [
+      "linux386",
+      "linux68k"
+    ],
+    "optimizations": [
+      0,
+      1,
+      6
+    ],
+    "fixtures": [
+      "oracle-control",
+      "literals-arithmetic",
+      "shifts",
+      "division",
+      "conversions-calls",
+      "formatted-io",
+      "legacy-lladdsub",
+      "legacy-llbitset",
+      "legacy-llcmp",
+      "legacy-llconvert",
+      "legacy-lldivrem",
+      "legacy-llmul",
+      "legacy-llshift",
+      "legacy-llswitch"
+    ],
+    "passedCells": 84,
+    "runnerReceipts": {
+      "linux386": {
+        "path": "/usr/bin/qemu-i386",
+        "sha256": "9fbe4659862462e6132ef595cbf16a38e763632dfd9da8ddfc66a60bb6e86c88"
+      },
+      "linux68k": {
+        "path": "/usr/bin/qemu-m68k",
+        "sha256": "88aefe9b456a3883483f460ced4feff5dae1563f1476782831bd501c078b1c54"
+      }
+    },
+    "oracleNegativeControls": 6
+  },
+  "constantDiagnostics": [
+    {
+      "target": "linux386",
+      "checks": 147,
+      "frontend_rejections": 48,
+      "frontend_acceptances": 97,
+      "runtime_checks": 2,
+      "failures": 0,
+      "linkedAssertionsPerRun": 96
+    },
+    {
+      "target": "linux68k",
+      "checks": 147,
+      "frontend_rejections": 48,
+      "frontend_acceptances": 97,
+      "runtime_checks": 2,
+      "failures": 0,
+      "linkedAssertionsPerRun": 96
+    }
+  ],
+  "counts": {
+    "assertions": 8555,
+    "pinnedWideHarnessSources": 13,
+    "wideSourceInstances": 306,
+    "wideBinaries": 84,
+    "wideStreams": 528,
+    "wideCommands": 264,
+    "oracleNegativeControls": 6,
+    "wideCells": 84,
+    "compilerFileReceiptComparisons": 84,
+    "constantStreams": 596,
+    "constantArtifacts": 198,
+    "constantFrontendAccepts": 194,
+    "constantSourceInstances": 294,
+    "constantFrontendRejects": 96,
+    "constantRuntimeChecks": 4,
+    "constantCommands": 298,
+    "pinnedConstantHarnessSources": 1,
+    "compilerInventoryEntries": 767,
+    "auditedUniqueZipMembers": 2146,
+    "constantRecordBytesHashBoundUniqueMembers": 1086
+  },
+  "auditor": {
+    "path": "review-numerical.py",
+    "sha256": "0eda8f3e4f6f5011527858eb8f91865bce45e3849f7d354c759bda83abd57a7c"
+  }
+}

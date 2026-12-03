@@ -1,0 +1,477 @@
+{
+  "schema": "ack-consumer-job-log-review-v1",
+  "scope": "Twenty compile-only outcomes per mode: 8 target/language cells and 12 BASIC loop/optimization cells. Actual job-log summaries and source checkouts; consumer artifact bytes not downloaded or independently audited.",
+  "notExecutionEvidence": true,
+  "expectedCells": [
+    "msdos86/c",
+    "msdos86/pascal",
+    "msdos86/basic",
+    "msdos86/modula2",
+    "msdos86/integer-for/unoptimized",
+    "msdos86/integer-for/optimized",
+    "msdos86/integer-for-overflow/unoptimized",
+    "msdos86/integer-for-overflow/optimized",
+    "msdos86/floating-for/unoptimized",
+    "msdos86/floating-for/optimized",
+    "cpm/c",
+    "cpm/pascal",
+    "cpm/basic",
+    "cpm/modula2",
+    "cpm/integer-for/unoptimized",
+    "cpm/integer-for/optimized",
+    "cpm/integer-for-overflow/unoptimized",
+    "cpm/integer-for-overflow/optimized",
+    "cpm/floating-for/unoptimized",
+    "cpm/floating-for/optimized"
+  ],
+  "observations": [
+    {
+      "runId": 47157505018,
+      "jobId": 144435460332,
+      "event": "push",
+      "mode": "fork-head",
+      "workflowHarnessCheckout": "2bb507e47fb596ac3484b3312cafc6d5ddc727f9",
+      "compilerSource": "2bb507e47fb596ac3484b3312cafc6d5ddc727f9",
+      "compileCellsPassed": 20,
+      "completeExpectedMembership": true,
+      "excerpt": [
+        {
+          "line": 18037,
+          "text": "2026-12-03T17:19:51.2310415Z msdos86/c: compile passed",
+          "cell": "msdos86/c"
+        },
+        {
+          "line": 18038,
+          "text": "2026-12-03T17:19:51.2310863Z msdos86/pascal: compile passed",
+          "cell": "msdos86/pascal"
+        },
+        {
+          "line": 18039,
+          "text": "2026-12-03T17:19:51.2311127Z msdos86/basic: compile passed",
+          "cell": "msdos86/basic"
+        },
+        {
+          "line": 18040,
+          "text": "2026-12-03T17:19:51.2311379Z msdos86/modula2: compile passed",
+          "cell": "msdos86/modula2"
+        },
+        {
+          "line": 18041,
+          "text": "2026-12-03T17:19:51.2311670Z cpm/c: compile passed",
+          "cell": "cpm/c"
+        },
+        {
+          "line": 18042,
+          "text": "2026-12-03T17:19:51.2311898Z cpm/pascal: compile passed",
+          "cell": "cpm/pascal"
+        },
+        {
+          "line": 18043,
+          "text": "2026-12-03T17:19:51.2312132Z cpm/basic: compile passed",
+          "cell": "cpm/basic"
+        },
+        {
+          "line": 18044,
+          "text": "2026-12-03T17:19:51.2312357Z cpm/modula2: compile passed",
+          "cell": "cpm/modula2"
+        },
+        {
+          "line": 18045,
+          "text": "2026-12-03T17:19:51.5308953Z msdos86/integer-for/unoptimized: compile passed",
+          "cell": "msdos86/integer-for/unoptimized"
+        },
+        {
+          "line": 18046,
+          "text": "2026-12-03T17:19:51.5309765Z msdos86/integer-for/optimized: compile passed",
+          "cell": "msdos86/integer-for/optimized"
+        },
+        {
+          "line": 18047,
+          "text": "2026-12-03T17:19:51.5310283Z msdos86/integer-for-overflow/unoptimized: compile passed",
+          "cell": "msdos86/integer-for-overflow/unoptimized"
+        },
+        {
+          "line": 18048,
+          "text": "2026-12-03T17:19:51.5310650Z msdos86/integer-for-overflow/optimized: compile passed",
+          "cell": "msdos86/integer-for-overflow/optimized"
+        },
+        {
+          "line": 18049,
+          "text": "2026-12-03T17:19:51.5310981Z msdos86/floating-for/unoptimized: compile passed",
+          "cell": "msdos86/floating-for/unoptimized"
+        },
+        {
+          "line": 18050,
+          "text": "2026-12-03T17:19:51.5311300Z msdos86/floating-for/optimized: compile passed",
+          "cell": "msdos86/floating-for/optimized"
+        },
+        {
+          "line": 18051,
+          "text": "2026-12-03T17:19:51.5311596Z cpm/integer-for/unoptimized: compile passed",
+          "cell": "cpm/integer-for/unoptimized"
+        },
+        {
+          "line": 18052,
+          "text": "2026-12-03T17:19:51.5311883Z cpm/integer-for/optimized: compile passed",
+          "cell": "cpm/integer-for/optimized"
+        },
+        {
+          "line": 18053,
+          "text": "2026-12-03T17:19:51.5312191Z cpm/integer-for-overflow/unoptimized: compile passed",
+          "cell": "cpm/integer-for-overflow/unoptimized"
+        },
+        {
+          "line": 18054,
+          "text": "2026-12-03T17:19:51.5312523Z cpm/integer-for-overflow/optimized: compile passed",
+          "cell": "cpm/integer-for-overflow/optimized"
+        },
+        {
+          "line": 18055,
+          "text": "2026-12-03T17:19:51.5312961Z cpm/floating-for/unoptimized: compile passed",
+          "cell": "cpm/floating-for/unoptimized"
+        },
+        {
+          "line": 18056,
+          "text": "2026-12-03T17:19:51.5313263Z cpm/floating-for/optimized: compile passed",
+          "cell": "cpm/floating-for/optimized"
+        }
+      ]
+    },
+    {
+      "runId": 47157505018,
+      "jobId": 144435460827,
+      "event": "push",
+      "mode": "consumer-pin",
+      "workflowHarnessCheckout": "2bb507e47fb596ac3484b3312cafc6d5ddc727f9",
+      "compilerSource": "7afa32a0a0f13e865fa2e8104e442689005cd627",
+      "compileCellsPassed": 20,
+      "completeExpectedMembership": true,
+      "excerpt": [
+        {
+          "line": 4045,
+          "text": "2026-12-03T17:29:33.4188523Z msdos86/c: compile passed",
+          "cell": "msdos86/c"
+        },
+        {
+          "line": 4046,
+          "text": "2026-12-03T17:29:33.4188929Z msdos86/pascal: compile passed",
+          "cell": "msdos86/pascal"
+        },
+        {
+          "line": 4047,
+          "text": "2026-12-03T17:29:33.4189239Z msdos86/basic: compile passed",
+          "cell": "msdos86/basic"
+        },
+        {
+          "line": 4048,
+          "text": "2026-12-03T17:29:33.4189598Z msdos86/modula2: compile passed",
+          "cell": "msdos86/modula2"
+        },
+        {
+          "line": 4049,
+          "text": "2026-12-03T17:29:33.4189920Z cpm/c: compile passed",
+          "cell": "cpm/c"
+        },
+        {
+          "line": 4050,
+          "text": "2026-12-03T17:29:33.4190196Z cpm/pascal: compile passed",
+          "cell": "cpm/pascal"
+        },
+        {
+          "line": 4051,
+          "text": "2026-12-03T17:29:33.4190477Z cpm/basic: compile passed",
+          "cell": "cpm/basic"
+        },
+        {
+          "line": 4052,
+          "text": "2026-12-03T17:29:33.4190756Z cpm/modula2: compile passed",
+          "cell": "cpm/modula2"
+        },
+        {
+          "line": 4053,
+          "text": "2026-12-03T17:29:33.9984444Z msdos86/integer-for/unoptimized: compile passed",
+          "cell": "msdos86/integer-for/unoptimized"
+        },
+        {
+          "line": 4054,
+          "text": "2026-12-03T17:29:33.9984958Z msdos86/integer-for/optimized: compile passed",
+          "cell": "msdos86/integer-for/optimized"
+        },
+        {
+          "line": 4055,
+          "text": "2026-12-03T17:29:33.9985415Z msdos86/integer-for-overflow/unoptimized: compile passed",
+          "cell": "msdos86/integer-for-overflow/unoptimized"
+        },
+        {
+          "line": 4056,
+          "text": "2026-12-03T17:29:33.9985887Z msdos86/integer-for-overflow/optimized: compile passed",
+          "cell": "msdos86/integer-for-overflow/optimized"
+        },
+        {
+          "line": 4057,
+          "text": "2026-12-03T17:29:33.9986301Z msdos86/floating-for/unoptimized: compile passed",
+          "cell": "msdos86/floating-for/unoptimized"
+        },
+        {
+          "line": 4058,
+          "text": "2026-12-03T17:29:33.9986686Z msdos86/floating-for/optimized: compile passed",
+          "cell": "msdos86/floating-for/optimized"
+        },
+        {
+          "line": 4059,
+          "text": "2026-12-03T17:29:33.9987209Z cpm/integer-for/unoptimized: compile passed",
+          "cell": "cpm/integer-for/unoptimized"
+        },
+        {
+          "line": 4060,
+          "text": "2026-12-03T17:29:33.9987552Z cpm/integer-for/optimized: compile passed",
+          "cell": "cpm/integer-for/optimized"
+        },
+        {
+          "line": 4061,
+          "text": "2026-12-03T17:29:33.9987934Z cpm/integer-for-overflow/unoptimized: compile passed",
+          "cell": "cpm/integer-for-overflow/unoptimized"
+        },
+        {
+          "line": 4062,
+          "text": "2026-12-03T17:29:33.9988364Z cpm/integer-for-overflow/optimized: compile passed",
+          "cell": "cpm/integer-for-overflow/optimized"
+        },
+        {
+          "line": 4063,
+          "text": "2026-12-03T17:29:33.9988771Z cpm/floating-for/unoptimized: compile passed",
+          "cell": "cpm/floating-for/unoptimized"
+        },
+        {
+          "line": 4064,
+          "text": "2026-12-03T17:29:33.9989111Z cpm/floating-for/optimized: compile passed",
+          "cell": "cpm/floating-for/optimized"
+        }
+      ]
+    },
+    {
+      "runId": 47157527417,
+      "jobId": 144435544489,
+      "event": "pull_request",
+      "mode": "fork-head",
+      "workflowHarnessCheckout": "53493b99d0c7ebe9825f8f5f2930c0461c54d8b4",
+      "compilerSource": "53493b99d0c7ebe9825f8f5f2930c0461c54d8b4",
+      "compileCellsPassed": 20,
+      "completeExpectedMembership": true,
+      "excerpt": [
+        {
+          "line": 18049,
+          "text": "2026-12-03T17:34:27.6800086Z msdos86/c: compile passed",
+          "cell": "msdos86/c"
+        },
+        {
+          "line": 18050,
+          "text": "2026-12-03T17:34:27.6800973Z msdos86/pascal: compile passed",
+          "cell": "msdos86/pascal"
+        },
+        {
+          "line": 18051,
+          "text": "2026-12-03T17:34:27.6801422Z msdos86/basic: compile passed",
+          "cell": "msdos86/basic"
+        },
+        {
+          "line": 18052,
+          "text": "2026-12-03T17:34:27.6801867Z msdos86/modula2: compile passed",
+          "cell": "msdos86/modula2"
+        },
+        {
+          "line": 18053,
+          "text": "2026-12-03T17:34:27.6802312Z cpm/c: compile passed",
+          "cell": "cpm/c"
+        },
+        {
+          "line": 18054,
+          "text": "2026-12-03T17:34:27.6802704Z cpm/pascal: compile passed",
+          "cell": "cpm/pascal"
+        },
+        {
+          "line": 18055,
+          "text": "2026-12-03T17:34:27.6803120Z cpm/basic: compile passed",
+          "cell": "cpm/basic"
+        },
+        {
+          "line": 18056,
+          "text": "2026-12-03T17:34:27.6803498Z cpm/modula2: compile passed",
+          "cell": "cpm/modula2"
+        },
+        {
+          "line": 18057,
+          "text": "2026-12-03T17:34:28.0048364Z msdos86/integer-for/unoptimized: compile passed",
+          "cell": "msdos86/integer-for/unoptimized"
+        },
+        {
+          "line": 18058,
+          "text": "2026-12-03T17:34:28.0049060Z msdos86/integer-for/optimized: compile passed",
+          "cell": "msdos86/integer-for/optimized"
+        },
+        {
+          "line": 18059,
+          "text": "2026-12-03T17:34:28.0049679Z msdos86/integer-for-overflow/unoptimized: compile passed",
+          "cell": "msdos86/integer-for-overflow/unoptimized"
+        },
+        {
+          "line": 18060,
+          "text": "2026-12-03T17:34:28.0050265Z msdos86/integer-for-overflow/optimized: compile passed",
+          "cell": "msdos86/integer-for-overflow/optimized"
+        },
+        {
+          "line": 18061,
+          "text": "2026-12-03T17:34:28.0050775Z msdos86/floating-for/unoptimized: compile passed",
+          "cell": "msdos86/floating-for/unoptimized"
+        },
+        {
+          "line": 18062,
+          "text": "2026-12-03T17:34:28.0051265Z msdos86/floating-for/optimized: compile passed",
+          "cell": "msdos86/floating-for/optimized"
+        },
+        {
+          "line": 18063,
+          "text": "2026-12-03T17:34:28.0051745Z cpm/integer-for/unoptimized: compile passed",
+          "cell": "cpm/integer-for/unoptimized"
+        },
+        {
+          "line": 18064,
+          "text": "2026-12-03T17:34:28.0052262Z cpm/integer-for/optimized: compile passed",
+          "cell": "cpm/integer-for/optimized"
+        },
+        {
+          "line": 18065,
+          "text": "2026-12-03T17:34:28.0052822Z cpm/integer-for-overflow/unoptimized: compile passed",
+          "cell": "cpm/integer-for-overflow/unoptimized"
+        },
+        {
+          "line": 18066,
+          "text": "2026-12-03T17:34:28.0053379Z cpm/integer-for-overflow/optimized: compile passed",
+          "cell": "cpm/integer-for-overflow/optimized"
+        },
+        {
+          "line": 18067,
+          "text": "2026-12-03T17:34:28.0054375Z cpm/floating-for/unoptimized: compile passed",
+          "cell": "cpm/floating-for/unoptimized"
+        },
+        {
+          "line": 18068,
+          "text": "2026-12-03T17:34:28.0054916Z cpm/floating-for/optimized: compile passed",
+          "cell": "cpm/floating-for/optimized"
+        }
+      ]
+    },
+    {
+      "runId": 47157527417,
+      "jobId": 144435544414,
+      "event": "pull_request",
+      "mode": "consumer-pin",
+      "workflowHarnessCheckout": "53493b99d0c7ebe9825f8f5f2930c0461c54d8b4",
+      "compilerSource": "7afa32a0a0f13e865fa2e8104e442689005cd627",
+      "compileCellsPassed": 20,
+      "completeExpectedMembership": true,
+      "excerpt": [
+        {
+          "line": 4057,
+          "text": "2026-12-03T17:36:37.0564334Z msdos86/c: compile passed",
+          "cell": "msdos86/c"
+        },
+        {
+          "line": 4058,
+          "text": "2026-12-03T17:36:37.0564717Z msdos86/pascal: compile passed",
+          "cell": "msdos86/pascal"
+        },
+        {
+          "line": 4059,
+          "text": "2026-12-03T17:36:37.0576602Z msdos86/basic: compile passed",
+          "cell": "msdos86/basic"
+        },
+        {
+          "line": 4060,
+          "text": "2026-12-03T17:36:37.0576954Z msdos86/modula2: compile passed",
+          "cell": "msdos86/modula2"
+        },
+        {
+          "line": 4061,
+          "text": "2026-12-03T17:36:37.0577254Z cpm/c: compile passed",
+          "cell": "cpm/c"
+        },
+        {
+          "line": 4062,
+          "text": "2026-12-03T17:36:37.0577535Z cpm/pascal: compile passed",
+          "cell": "cpm/pascal"
+        },
+        {
+          "line": 4063,
+          "text": "2026-12-03T17:36:37.0577814Z cpm/basic: compile passed",
+          "cell": "cpm/basic"
+        },
+        {
+          "line": 4064,
+          "text": "2026-12-03T17:36:37.0578085Z cpm/modula2: compile passed",
+          "cell": "cpm/modula2"
+        },
+        {
+          "line": 4065,
+          "text": "2026-12-03T17:36:37.3269705Z msdos86/integer-for/unoptimized: compile passed",
+          "cell": "msdos86/integer-for/unoptimized"
+        },
+        {
+          "line": 4066,
+          "text": "2026-12-03T17:36:37.3270210Z msdos86/integer-for/optimized: compile passed",
+          "cell": "msdos86/integer-for/optimized"
+        },
+        {
+          "line": 4067,
+          "text": "2026-12-03T17:36:37.3270654Z msdos86/integer-for-overflow/unoptimized: compile passed",
+          "cell": "msdos86/integer-for-overflow/unoptimized"
+        },
+        {
+          "line": 4068,
+          "text": "2026-12-03T17:36:37.3271135Z msdos86/integer-for-overflow/optimized: compile passed",
+          "cell": "msdos86/integer-for-overflow/optimized"
+        },
+        {
+          "line": 4069,
+          "text": "2026-12-03T17:36:37.3271605Z msdos86/floating-for/unoptimized: compile passed",
+          "cell": "msdos86/floating-for/unoptimized"
+        },
+        {
+          "line": 4070,
+          "text": "2026-12-03T17:36:37.3272010Z msdos86/floating-for/optimized: compile passed",
+          "cell": "msdos86/floating-for/optimized"
+        },
+        {
+          "line": 4071,
+          "text": "2026-12-03T17:36:37.3272404Z cpm/integer-for/unoptimized: compile passed",
+          "cell": "cpm/integer-for/unoptimized"
+        },
+        {
+          "line": 4072,
+          "text": "2026-12-03T17:36:37.3272653Z cpm/integer-for/optimized: compile passed",
+          "cell": "cpm/integer-for/optimized"
+        },
+        {
+          "line": 4073,
+          "text": "2026-12-03T17:36:37.3272917Z cpm/integer-for-overflow/unoptimized: compile passed",
+          "cell": "cpm/integer-for-overflow/unoptimized"
+        },
+        {
+          "line": 4074,
+          "text": "2026-12-03T17:36:37.3273202Z cpm/integer-for-overflow/optimized: compile passed",
+          "cell": "cpm/integer-for-overflow/optimized"
+        },
+        {
+          "line": 4075,
+          "text": "2026-12-03T17:36:37.3273496Z cpm/floating-for/unoptimized: compile passed",
+          "cell": "cpm/floating-for/unoptimized"
+        },
+        {
+          "line": 4076,
+          "text": "2026-12-03T17:36:37.3273763Z cpm/floating-for/optimized: compile passed",
+          "cell": "cpm/floating-for/optimized"
+        }
+      ]
+    }
+  ]
+}

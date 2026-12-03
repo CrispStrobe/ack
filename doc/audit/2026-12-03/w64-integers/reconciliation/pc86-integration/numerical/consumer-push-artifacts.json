@@ -1,0 +1,90 @@
+{
+  "workflowSource": "2bb507e47fb596ac3484b3312cafc6d5ddc727f9",
+  "runId": 47157505018,
+  "event": "push",
+  "workflowStatus": "completed",
+  "workflowConclusion": "success",
+  "compilerSourcesByMode": {
+    "fork-head": "2bb507e47fb596ac3484b3312cafc6d5ddc727f9",
+    "consumer-pin": "7afa32a0a0f13e865fa2e8104e442689005cd627"
+  },
+  "artifactMetadata": [
+    {
+      "id": 15753688518,
+      "name": "ack-basic-for-fork-head-2bb507e47fb596ac3484b3312cafc6d5ddc727f9",
+      "size_in_bytes": 152363,
+      "url": "https://api.github.com/repos/CrispStrobe/ack/actions/artifacts/15753688518",
+      "archive_download_url": "https://api.github.com/repos/CrispStrobe/ack/actions/artifacts/15753688518/zip",
+      "expired": false,
+      "created_at": "2026-12-03T17:19:53Z",
+      "expires_at": "2027-03-03T17:01:13Z",
+      "updated_at": "2026-12-03T17:19:53Z",
+      "digest": "sha256:139be07d773df139556facb91249624107477fc0dadb5caf76b9e70db631dcb3",
+      "workflow_run": {
+        "id": 47157505018,
+        "repository_id": 1476300213,
+        "head_repository_id": 1476300213,
+        "head_branch": "work/w64-integer-boundaries-20261203",
+        "head_sha": "2bb507e47fb596ac3484b3312cafc6d5ddc727f9"
+      }
+    },
+    {
+      "id": 15752729831,
+      "name": "ack-basic-for-consumer-pin-2bb507e47fb596ac3484b3312cafc6d5ddc727f9",
+      "size_in_bytes": 147402,
+      "url": "https://api.github.com/repos/CrispStrobe/ack/actions/artifacts/15752729831",
+      "archive_download_url": "https://api.github.com/repos/CrispStrobe/ack/actions/artifacts/15752729831/zip",
+      "expired": false,
+      "created_at": "2026-12-03T17:29:37Z",
+      "expires_at": "2027-03-03T17:01:13Z",
+      "updated_at": "2026-12-03T17:29:37Z",
+      "digest": "sha256:bb3827b0f458a84ff0966b97a38e9dfacf0c48979589b816d6ee5cf5d2b3b223",
+      "workflow_run": {
+        "id": 47157505018,
+        "repository_id": 1476300213,
+        "head_repository_id": 1476300213,
+        "head_branch": "work/w64-integer-boundaries-20261203",
+        "head_sha": "2bb507e47fb596ac3484b3312cafc6d5ddc727f9"
+      }
+    },
+    {
+      "id": 15752649807,
+      "name": "ack-compile-matrix-consumer-pin-2bb507e47fb596ac3484b3312cafc6d5ddc727f9",
+      "size_in_bytes": 57223,
+      "url": "https://api.github.com/repos/CrispStrobe/ack/actions/artifacts/15752649807",
+      "archive_download_url": "https://api.github.com/repos/CrispStrobe/ack/actions/artifacts/15752649807/zip",
+      "expired": false,
+      "created_at": "2026-12-03T17:29:35Z",
+      "expires_at": "2027-03-03T17:01:13Z",
+      "updated_at": "2026-12-03T17:29:35Z",
+      "digest": "sha256:0baf840be397dd3c386acf16aca8c735d68e153e79e2017aac47b098f9d1dc75",
+      "workflow_run": {
+        "id": 47157505018,
+        "repository_id": 1476300213,
+        "head_repository_id": 1476300213,
+        "head_branch": "work/w64-integer-boundaries-20261203",
+        "head_sha": "2bb507e47fb596ac3484b3312cafc6d5ddc727f9"
+      }
+    },
+    {
+      "id": 15752578309,
+      "name": "ack-compile-matrix-fork-head-2bb507e47fb596ac3484b3312cafc6d5ddc727f9",
+      "size_in_bytes": 58163,
+      "url": "https://api.github.com/repos/CrispStrobe/ack/actions/artifacts/15752578309",
+      "archive_download_url": "https://api.github.com/repos/CrispStrobe/ack/actions/artifacts/15752578309/zip",
+      "expired": false,
+      "created_at": "2026-12-03T17:19:52Z",
+      "expires_at": "2027-03-03T17:01:13Z",
+      "updated_at": "2026-12-03T17:19:52Z",
+      "digest": "sha256:6bcd22cfc6cfc935cc0f076faeab0d1d9b4e4a1c8648813a2b7e117332f2a991",
+      "workflow_run": {
+        "id": 47157505018,
+        "repository_id": 1476300213,
+        "head_repository_id": 1476300213,
+        "head_branch": "work/w64-integer-boundaries-20261203",
+        "head_sha": "2bb507e47fb596ac3484b3312cafc6d5ddc727f9"
+      }
+    }
+  ],
+  "scope": "Artifact metadata only; no consumer ZIP downloaded or independently replayed."
+}
