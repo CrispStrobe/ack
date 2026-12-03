@@ -13,6 +13,28 @@ The completed scope is
 six languages, two unchanged fixtures each, at `-O0` and `-O1`.
 No additional fixtures or compiler/runtime repairs were needed.
 
+## Shared-toolchain continuation — 3 December 2026
+
+The [shared roadmap](SHARED-TOOLCHAIN-ROADMAP.md) reuses this completed DOS86
+adapter and its failure controls. SC01/SC08 must keep artifact format, DOS ABI,
+language/width profile and execution stage distinct. SC03 adds semantic/ABI
+and stack-budget cases; SC04/SC05/SC07 preserve provider/dependency identity and
+exact consumer receipts. SC02/SC06 session/debugger work must retain actual
+guest termination and the existing output/error checks.
+
+Planned EM01–EM06 consumer work reaches DOS86 only after the EM44/Linux i386
+pilots: compile for the actual small-memory profile, link matching startup and
+runtime helpers, then execute unchanged expected-output fixtures. W64-1/W64-4
+may supply exact64 helpers with measured code/stack/memory cost; they do not
+widen DOS86 pointers. W64-2/W64-3 wide-address/native64 platforms remain
+separate contracts. ACK owns compiler/runtime changes; consumer projects own
+their generated modules and downstream pin acceptance.
+
+**Done for a new DOS86 increment:** source/native/Wasm artifacts and named
+consumer programs pass this adapter plus mixed-ABI, overflow, resource-limit,
+wrong-output and stale-artifact controls. Preserve the completed historical
+receipts; requalify any changed compiler/runtime source before promotion.
+
 ## Historical source and observed gap
 
 This inventory describes compiler source

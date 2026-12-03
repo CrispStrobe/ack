@@ -10,7 +10,8 @@ interfaces, but do not establish current runtime qualification.
 | Document | Purpose |
 | --- | --- |
 | [Project README](../README.md) | Build, native CLI, language/platform limits, test commands |
-| [Development plan](../PLAN.md) | Prioritized lanes, scoped steps, dependencies, definitions of done |
+| [Development plan](../PLAN.md) | Current scope, prioritized ACK lanes and preserved delivery history |
+| [Shared ACK/Cowgol/CrispBASIC roadmap](SHARED-TOOLCHAIN-ROADMAP.md) | Canonical SC01–SC08, EM01–EM06 and W64-1–W64-4 ownership, dependencies, tests and planned status; exact64 values, wide models and native64 are separate tracks |
 | [DOS86 matrix execution](WASM-DOS-MATRIX-2026-12-03.md) | Strict guest-status/output adapter, source-bound local and CI qualification, retained bytes and integration gates |
 | [DOS386 matrix execution](WASM-DOS386-MATRIX-2026-12-03.md) | Full native/Node/three-browser qualification, checked DPMI/guest results, independent artifacts, preserved local failures and delivery |
 | [DOS386 matrix plan](WASM-DOS386-MATRIX-PLAN.md) | Separate protected-mode scope and gates for the existing 28 cells |
@@ -42,6 +43,16 @@ interfaces, but do not establish current runtime qualification.
 | [Linux POSIX headers](POSIX-HEADERS-2026-12-01.md) | `termios.h`/`dirent.h` support, and why `sys/mman.h` needs per-architecture stubs |
 | [Wide-character ABI](WCHAR-ABI.md) | Why `wchar_t` remains byte-sized and what a 4-byte ABI project would require |
 
+## Active planning entry points
+
+The [shared roadmap](SHARED-TOOLCHAIN-ROADMAP.md) is the canonical cross-project
+scope; [PLAN.md](../PLAN.md) maps it into ACK's lanes. The specialized active
+plans are [Brickwright](BRICKWRIGHT-PLAN.md), [i51/STC](I51-PLAN.md),
+[DOS86](WASM-DOS-MATRIX-PLAN.md), [DOS386](WASM-DOS386-MATRIX-PLAN.md) and
+[remaining target execution](WASM-REMAINING-EXECUTION-PLAN.md). Their current
+addenda preserve earlier receipts and unfinished work. Historical audit and
+completion files remain source-bound evidence, not parallel current roadmaps.
+
 ## Architecture and tools
 
 The principal route is source frontend → EM → optimization → machine code
@@ -53,6 +64,10 @@ headers, libraries, and output-format rules under `plat/`.
 - [ACK overview](ack.doc) and [toolkit](toolkit.doc).
 - [EM introduction](em/intro.nr), [machine model](em/mach.nr),
   [instruction descriptions](em/descr.nr), and [traps](em/traps.nr).
+- [External frontend contract scope](SHARED-TOOLCHAIN-ROADMAP.md#em01),
+  [frontend stage rules](../lib/descr/fe), [driver options](../util/ack/ack.1.X),
+  [EM assembler formats](../util/ass/em_ass.6) and
+  [C emitter API](../modules/src/em_code/em_code.3X).
 - [Code generator](cg.doc), [new code generator](ncg.doc),
   [peephole optimizer](peep.doc), and [optimizer documentation](ego).
 - [Assembler and runtime manual pages](../man).

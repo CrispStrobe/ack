@@ -2,7 +2,13 @@
 
 Status: full native/Node/three-browser qualification, all applicable CI and
 the independent original-artifact audit pass at `51c3e61b`; portable retained
-replay also passes and delivery remains open. The
+replay also passes. PR #126 merged at `ea20570b4f8c89230c24812a943c06126b7b3759`
+on 3 December 2026; `main` and `default` were observed there at that checkpoint.
+Later publication preflight observed #128 merged into `main` at `13eee468`,
+while `default` remained at `ea20570b`. The later loader/package change has its
+own source boundary: the qualifying `51c3e61b` receipts and published
+`4c9ee7a2` package do not qualify it by inheritance. Merge observations do not
+substitute for any remaining guarded delivery receipt. The
 [continuation record](WASM-DOS386-MATRIX-2026-12-03.md) separates the passing
 new matrix/adapter controls from the preserved local Occam timeouts.
 The [DOS86 continuation](WASM-DOS-MATRIX-2026-12-03.md) is delivered at observed
@@ -53,8 +59,9 @@ DOS386 runner is required.
 - [x] Complete portable verification of the full retained evidence: all 24,476
   files/modes, original inventory binding and three rejection/acceptance
   controls pass.
-- [ ] Update complete matrix totals from actual receipts and deliver the
-  reviewed implementation without rewriting shared history.
+- [ ] Record any remaining guarded delivery closeout, preserving the
+  observed #126 merge and existing actual totals without rewriting shared
+  history or changing the qualifying artifact's identity.
 
 All 28 cells pass after the 24-cell DOS86 expansion. Actual complete reports
 now record 460 checked executions and 132 unexecuted cells per host.
@@ -64,3 +71,35 @@ targets, PDP V7 and VideoCore remain [separate execution work](WASM-REMAINING-EX
 CWSDPMI remain external test dependencies, outside delivered compiler or
 application packages. This plan does not add browser-side DOS execution,
 physical hardware or broad language conformance claims.
+
+## Shared-toolchain continuation — 3 December 2026
+
+[PR #128](https://github.com/CrispStrobe/ack/pull/128) merged at
+[`13eee468bcae3f8374efb3413ed8f4cd4b340a1b`](https://github.com/CrispStrobe/ack/commit/13eee468bcae3f8374efb3413ed8f4cd4b340a1b)
+on 3 December 2026. It changes `plat/msdos386/stub.s` stack initialization and
+`tests/wasm/brickwright-package.mjs` for the downstream FreeDOS/CWSDPMI route.
+Reconcile its own source-bound qualification independently; the existing
+DOSBox matrix alone does not prove that environment. This documentation update
+records the observed merge and adds no source/package execution evidence.
+
+The [canonical roadmap](SHARED-TOOLCHAIN-ROADMAP.md) assigns ACK the supplier
+ABI/runtime and consumer projects their emitted modules and pinned adoption:
+
+- [ ] SC01/SC08: report DOS386 integer/pointer/float, DPMI/runtime and format
+  profiles separately from host/browser status and native64 targets.
+- [ ] SC02/SC03/SC06: add shared semantic, bounded session and debugger cases
+  without replacing DPMI startup, actual guest exit or output oracles.
+- [ ] SC04/SC05/SC07: retain exact startup/provider/runner dependencies and
+  staged package identities; qualify the actual downstream loader environment,
+  including malformed input, DPMI failure, stale files and wrong results.
+- [ ] EM01–EM06: after the EM44/Linux i386 pilot, qualify consumer-emitted
+  modules, runtime startup and mixed-language ABI against the actual DOS386
+  model. EM05's browser EM runner is separate from browser-side DOS execution.
+- [ ] W64-1/W64-4: audit existing i386 wide helpers and qualify exact64 values
+  with conversions, calls/varargs and limits. W64-2/W64-3 wide addresses and
+  Linux x86_64/AArch64 outputs require their own profiles; DOS386 stays i386.
+
+**Done for an increment:** independent expected results and failure controls
+pass for the identified source/package in both the established matrix and any
+advertised downstream environment. New language/runtime behavior requires new
+evidence; prior passing fixture counts remain historical at their own source.

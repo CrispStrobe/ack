@@ -1,10 +1,17 @@
 # Remaining hosted-matrix target execution
 
-Status: planning only, based on repository source reviewed at `51c3e61b`.
-Finish the [DOS386 delivery](WASM-DOS386-MATRIX-2026-12-03.md)
-before beginning another implementation. Its source-bound full qualification
-now records 132 excluded execution cells across the five targets below. Compilation and
-hosted/native artifact comparisons retain their separate qualification.
+Status: originally scoped at `ea20570b`; publication preflight on 3 December
+2026 observed `main` at `13eee468` after DOS386 #128 merged, with `default`
+still at `ea20570b`. DOS386 PR #126 was already merged; its
+[qualifying source `51c3e61b`](WASM-DOS386-MATRIX-2026-12-03.md)
+records 132 excluded execution cells across the five targets below. Open
+[PR #127](https://github.com/CrispStrobe/ack/pull/127) implements a bounded
+native MINIX68K C pilot; review its exact source, four existing C cells and
+controls before promotion. It is not merged and does not qualify the full
+28-cell MINIX matrix. Merged DOS386 #128 retains its separate source and
+downstream-runtime gate; the preceding matrix and published `4c9ee7a2` package
+do not qualify its changed loader. Compilation and hosted/native artifact
+comparisons retain their own evidence; this update adds no execution results.
 
 ## Existing evidence and missing execution environments
 
@@ -73,3 +80,32 @@ Darwin, PDP V7 and VideoCore remain separate scopes. Selecting a CPU core or
 passing host-side contract tests cannot close their application execution
 requirements. Mobile/webview and physical-hardware qualification also retain
 their own gates in [PLAN.md](../PLAN.md).
+
+## Shared EM/64-bit program and ownership
+
+This plan covers missing execution of **existing** advertised targets. The
+[shared roadmap](SHARED-TOOLCHAIN-ROADMAP.md) adds EM01–EM06 and W64-1–W64-4
+without changing these 132 exclusions or treating new native64 platforms as
+already present. ACK owns loader/runtime contracts and tests; Cowgol/CrispBASIC
+own their language modules and supplier adoption; downstream machine owners
+own independent implementation and environment evidence.
+
+- [ ] SC01/SC08: keep model, ISA/OS, language, image format and evidence stages
+  explicit; generate current status only after retained runtime receipts pass.
+- [ ] SC02/SC03/SC06: share service, semantic, trap/resource and source-debug
+  protocol tests while respecting each target's actual process/clock/file ABI.
+- [ ] SC04/SC05/SC07: identify optional runner/CPU libraries and reference tools
+  separately from delivered compiler/application payloads; bind their versions,
+  notices and configuration to exact source/artifacts and failure controls.
+- [ ] EM01/EM06: use external frontend/native ABI fixtures only after the
+  EM44/Linux i386 pilot; none bypasses the missing loader/startup/message/OS
+  services described here. EM02–EM05 consumer/browser work has its own gates.
+- [ ] W64-1/W64-4: qualify exact64 values/helpers for each feasible existing
+  model with bounds and conversion tests. W64-2's format/model extension and
+  W64-3's Linux x86_64/AArch64 platforms are separate planned increments;
+  legacy Darwin/PDP/VideoCore qualification does not follow from those ports.
+
+**Done:** each promoted existing target retains unchanged fixture expectations,
+actual guest output/termination and malformed-image, unsupported-service,
+timeout and provenance controls. A scoped C pilot cannot promote other
+languages, full OS behavior, browser guest execution or physical hardware.

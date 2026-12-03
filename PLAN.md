@@ -1,5 +1,83 @@
 # ACK development plan
 
+## Current scope — 3 December 2026
+
+This plan coordinates existing ACK work and the newly scoped ACK/Cowgol/
+CrispBASIC program. The canonical task definitions, owners, dependencies and
+acceptance tests are in the [shared toolchain roadmap](doc/SHARED-TOOLCHAIN-ROADMAP.md).
+The documentation checkpoint scopes future implementation; it does not mark
+new EM integrations, wider integers, wider address models or native64 targets
+as implemented.
+
+The original planning baseline is `ea20570b4f8c89230c24812a943c06126b7b3759`,
+which contains merged DOS386 execution PR #126. Publication preflight on
+3 December 2026 observed `main` at
+[`13eee468bcae3f8374efb3413ed8f4cd4b340a1b`](https://github.com/CrispStrobe/ack/commit/13eee468bcae3f8374efb3413ed8f4cd4b340a1b)
+after [#128](https://github.com/CrispStrobe/ack/pull/128) merged; `default`
+remained at `ea20570b`. #128 changes DOS386 loader stack initialization and its
+package regression. Preserve both source histories when integrating this plan.
+
+The subsequent reconciliation on 3 December 2026 takes in `main` at
+[`c0dd3410151a26ff5bafe4da09079b84b85b78c2`](https://github.com/CrispStrobe/ack/commit/c0dd3410151a26ff5bafe4da09079b84b85b78c2).
+That history includes #128 at `13eee468`, the native 8051 assembler wrapper
+[#132](https://github.com/CrispStrobe/ack/pull/132) at `ac6deb31`, and the
+bounded native external-EM contract
+[#130](https://github.com/CrispStrobe/ack/pull/130) at `c0dd3410`.
+Their implementation is preserved unchanged by this documentation update.
+The [external-EM guide](doc/EXTERNAL-EM.md) now defines explicit EM44/C-runtime
+ingress for the full interpreter and Linux i386; the broader EM01 and browser
+EM05 gates remain open.
+
+The full hosted matrix receipt remains bound to qualifying source `51c3e61b`:
+592 native-byte comparisons, 460 checked target executions and 132 explicit
+exclusions per Node/Chromium/Firefox/WebKit host. Those results do not qualify
+later changed source. The public compiler package retains identity `4c9ee7a2`;
+this documentation change creates no new package or source execution evidence.
+Record any guarded delivery closeout separately from observed merges.
+
+Open [#127](https://github.com/CrispStrobe/ack/pull/127), at reviewed preflight
+head `a6d738d9c168ab4c01394b64383b8ae623d3d7d7`, is the bounded MINIX68K C
+pilot. Reconcile its latest source and #128's own qualification before
+starting overlapping implementation. Earlier receipts and delivery notes
+describe only the revisions they actually tested.
+At this reconciliation intake, #127 remained open at that same head, and
+the separate i51 floating-runtime performance
+[#131](https://github.com/CrispStrobe/ack/pull/131) remained open at
+`a6db722a740b86fd4e670fd1e25e9b1f1d930eb0`. Neither open implementation is
+included here; review its current source and evidence before overlapping work.
+
+| Work | ACK ownership and dependency | Canonical tasks |
+| --- | --- | --- |
+| Capability and generated status | Extend the existing catalog with ABI/width/runtime and separate evidence stages; generate current documentation | SC01, SC08; Lanes B/C |
+| Shared runtime and debugging | Reuse existing full/compact EM host I/O, i51 maps and interpreter tracing; define adapters and a source/session protocol | SC02, SC06; Lane H and i51 plan |
+| Semantics, resource analysis and benchmarks | Minimized cross-language cases, independent oracles, measured stack/static-frame/ISR analysis and comparable size/cycle results | SC03; Lanes A/D/G |
+| Packages and dependencies | Exact provider choice, deterministic generation/bootstrap/archives, package relocation and role-specific dependency inventories | SC04, SC05; Lane B |
+| Supplier qualification | Exact source/artifact/runner receipts and separately tested downstream pin updates | SC07; Lanes C/E and integration plans |
+| External EM | Publish the actual contract, Cowgol direct backend, compact then rich CrispBASIC routes, browser ingress/runner and native ABI proof | EM01–EM06; Lane F |
+| Complete 64-bit program | Exact signed/unsigned64 values first; separate new word/pointer/address models, versioned images, Linux x86_64/AArch64 targets and consumer adoption | W64-1–W64-4; Lane F |
+
+**Next implementation increments:** extend the bounded EM01 contract and SC01
+metadata, alongside the W64-1 audit, then small Cowgol EM and compact BASIC
+proofs. The W64-1 audit is underway in a separate implementation continuation;
+this documentation checkpoint records no audit results or new wide-value
+support. Packaging, dependency inventories,
+semantic fixtures and documentation can proceed in parallel. Rich language
+runtime support depends on verified exact64 semantics where required; wider
+address formats and native64 ISA work have separate gates. Existing correctness,
+remaining-execution, release and external integration work stays active.
+
+Active scoped plans are [Brickwright integration](doc/BRICKWRIGHT-PLAN.md),
+[i51/STC](doc/I51-PLAN.md), [DOS86](doc/WASM-DOS-MATRIX-PLAN.md),
+[DOS386](doc/WASM-DOS386-MATRIX-PLAN.md) and
+[remaining target execution](doc/WASM-REMAINING-EXECUTION-PLAN.md).
+The [documentation index](doc/README.md) links the implementation records.
+
+## Historical delivery notes — 29 November to 3 December 2026
+
+The notes in this section preserve the sequence and source boundaries of the
+earlier work. Their then-current pending/delivered labels are historical; the
+current scope above and active lane updates below govern new implementation.
+
 Status: active; foundation audit completed on 2026-11-29. A1–A3 and B1–B2
 are complete in the audit integration. The foundation audit's compiler, runtime,
 and package qualification is bound to `f0a71544`; its closing changes only record
@@ -294,13 +372,14 @@ attribution. Keep ACK useful independently of Brickwright, with the native
 `ack` driver as the supported command-line interface. Integration helpers should
 describe and qualify that driver, rather than become a competing compiler driver.
 
-The current implementation priority is **hosting ACK in WebAssembly for
-in-app and browser use**. The initial C/CP/M pilot has expanded to a candidate covering seven language
-families and every feasible maintained language/platform pair.
-Correctness, honest qualification, approachable documentation, and controlled
-artifacts remain requirements for that route. Wider language coverage and
-additional hardware proceed through their own gates; passing a build is not
-a release-quality claim.
+The WebAssembly-hosted compiler now covers seven language families and all
+148 feasible maintained language/platform pairs, with execution scope recorded
+separately. Current priorities are preserving that qualification, completing
+the remaining execution scopes, and implementing the shared EM/64-bit program
+in [Lane F](#lane-f--external-em-and-the-complete-64-bit-program).
+Correctness, honest qualification, approachable documentation and controlled
+artifacts remain requirements. Wider language coverage and additional hardware
+proceed through their own gates; passing a build is not a release-quality claim.
 
 Three separate WebAssembly questions must remain separate:
 
@@ -376,6 +455,12 @@ Work can proceed in parallel within lanes, subject to the dependencies below.
 Do not begin a hardware or browser product claim before its qualification gate.
 
 ## Lane A — audit, repairs, and repository consolidation (P0)
+
+Shared work: SC03 adds cross-project semantic and resource-analysis cases;
+W64-1 begins with an audit of the existing Linux i386 long-long path, frontend
+folding, EM tools and runtime helpers. Historical numeric repairs below remain
+scoped evidence, not proof of complete integer64 support. See the
+[W64-1 acceptance matrix](doc/SHARED-TOOLCHAIN-ROADMAP.md#w64-1).
 
 ### A1. Establish the inventory and preserve all work
 
@@ -528,8 +613,10 @@ be downloaded; the first actual release remains a separately qualified action.
 
 **Evidence:** [six successful qualification runs and verified packages](doc/AUDIT-2026-11-29.md#qualified-candidate-and-results).
 The Windows installer was built and its bytes verified, not installed or run in
-this audit. Release publication itself remains unexercised; no version tag or
-published release was created. B3 remains open.
+that audit. At the 29 November checkpoint no release was published. A later
+source-addressed [Wasm release](https://github.com/CrispStrobe/ack/releases/tag/brickwright-wasm-4c9ee7a2d19df66f12568a034bdc3f3c14e91806)
+is independently documented; it does not close the native installation and
+cross-host package gates in B3.
 
 ### B3. Qualify distributable packages
 
@@ -545,23 +632,49 @@ path; signed/attested provenance is added only with a tested verification route.
 **Incremental progress:** the [Linux relocation gate passed](doc/REPAIRS-2026-11-29.md#verified-packages)
 with 32 links and 16 expected-output executions across the four principal
 languages. Linux archive license/source notices are included and verified.
-macOS/Windows installation,
-reproducible compiler-build measurements, and release publication remain open.
+Windows installer execution, macOS package relocation and full cross-host
+package reproducibility remain open. The later Wasm payload/archive equality
+and immutable release evidence retain their own narrower scope.
+
+- [ ] Apply SC04 to provider identity, generated files, bootstrap and complete
+  package inventories; compare payload and complete-package reproducibility
+  separately and qualify extraction/relocation for each advertised host.
+- [ ] Apply SC05 to the actual default build and shipped/runtime closure,
+  optional firmware SDKs, test engines and reference tools. Evaluate owned or
+  alternative stages only after a measured compatibility and licensing audit.
+- [ ] Apply SC08 to generated current capability/status tables and stable
+  user-facing README examples, preserving historical manuals and receipts.
+
+**Shared gate:** the [SC04–SC08 roadmap](doc/SHARED-TOOLCHAIN-ROADMAP.md#shared-engineering-work)
+defines provider-order, stale-package, dependency-role and documentation-drift
+controls; a top-level license or successful package build alone closes none of
+the unmeasured installation/runtime gates.
 
 ## Lane C — capability catalog and qualification (P1)
 
-### C1. Define a small machine-readable capability schema
+### C1. Extend the existing capability catalog (SC01/SC08)
 
-- [ ] Record language/dialect, backend, platform, ABI, integer/floating widths,
-  object/executable format, runtime dependencies, and evidence status.
-- [ ] Populate existing DOS86, CP/M, linux386, and linux68k routes first.
-- [ ] Validate catalog references and generate documentation tables from it.
+The current [Wasm catalog](wasm/targets.json) already describes 23 platforms,
+148 language/platform pairs, artifact formats, optimization levels, runner
+selection and constrained language profiles. Extend that working source rather
+than introducing a competing driver or claiming the catalog is absent.
 
-**DoD:** schema validation fails on inconsistent/missing evidence; each status is
-one of planned, buildable, compile-qualified, execution-qualified, or limited;
-evidence records exact revisions and flags; the catalog does not replace `ack`.
+- [ ] Add language dialect, compiler host, backend/ISA/OS/board, ABI, integer,
+  word/pointer/floating widths, semantics, dependencies and resource budgets.
+- [ ] Adapt Cowgol and CrispBASIC catalogs to common SC01 fields while keeping
+  local route IDs and logical-board profiles distinct.
+- [ ] Link independent acceptance/object/link/emulator/OS/browser/physical
+  evidence and explicit exclusions; generate documentation with SC08.
+
+**DoD:** schema/version validation rejects incompatible widths, stale evidence
+and mismatched execution modalities; every profile has exact source/flags and
+stage-specific outcomes. Existing catalog consumers remain compatible through
+an explicit version or adapter.
 
 ### C2. Generalize existing helpers without breaking receipt consumers
+
+Coordinate SC04/SC07 receipt adapters and provider identity. The native driver
+and existing build/compile/runtime helpers remain the implementation base.
 
 - [ ] Add explicit platform/language selection and deterministic artifact paths.
 - [ ] Reuse provenance functions; version schemas and retain compatibility tests
@@ -585,6 +698,12 @@ visible; all promoted cells have fresh receipts; old failures remain available;
 compiler and emulator regressions are isolated by controlled comparisons.
 
 ## Lane D — corpus-driven language compatibility (P1/P2)
+
+SC03 adds a shared semantic catalogue and comparable benchmarks. Reuse
+CrispBASIC's interpreter/compiler oracle approach and Cowgol's portable/backend
+probes for overlapping defined behavior, with explicit language differences.
+Record equal algorithms, numeric contracts, optimization and runtime costs;
+resource or unsupported cases stay outside passing benchmark denominators.
 
 ### D1. Make C corpus findings reproducible
 
@@ -808,16 +927,17 @@ execute in the native CP/M runner for output checks. That historical C result
 does not qualify the later language expansion, browser-side CP/M
 execution, mobile webviews, or offline startup.
 
-**Current scope after completed DOS86 delivery:** finish retained evidence and deliver the qualified
-[DOS386 matrix adapter](doc/WASM-DOS386-MATRIX-PLAN.md) for the 28
-existing `msdos386` cells, preserving fixtures and strict guest-status/output
-checks. The [DOS86 continuation](doc/WASM-DOS-MATRIX-2026-12-03.md) qualifies
+**Current scope after DOS86/DOS386 integration:** preserve the source-bound
+[DOS386 matrix evidence](doc/WASM-DOS386-MATRIX-PLAN.md) for the 28 existing
+`msdos386` cells and reconcile merged #128's loader/package change with its
+own downstream evidence. Preserve fixtures and strict guest-status/output checks. The [DOS86 continuation](doc/WASM-DOS-MATRIX-2026-12-03.md) qualifies
 all 24 existing DOS86 cells at `7da0314f`; full CI and independent audits pass,
 and delivery is observed at `5c3d21e9`, with the exact candidate tree and both
 remote refs independently verified. DOS386's full source-bound qualification
 and independent original-artifact audit pass at `51c3e61b`, including 460
-checked executions and 132 exclusions per host. Portable retained replay passes;
-delivery remains open. The
+checked executions and 132 exclusions per host. Portable retained replay passes
+at that qualifying source; #126 and later #128 are now merged, with any guarded
+closeout and new-source qualification recorded separately. The
 [combined delivery](doc/WASM-DELIVERY-2026-12-02.md) of qualified implementation
 `4c9ee7a2` is complete at observed checkpoint `4d6f67e0`, including guarded
 default alignment.
@@ -860,7 +980,7 @@ source-bound qualification policy apply.
 resource controls and fresh-state behavior are verified; editor execution is
 bounded and cancellable; required CI passes before integration.
 
-### E5. Host all feasible maintained language/platform pairs (DOS386 qualified; delivery pending)
+### E5. Host all feasible maintained language/platform pairs (DOS386 qualified and merged)
 
 - [x] Package the driver-selected native stages and runtime data for all 23
   configured platforms, with explicit per-language capability restrictions.
@@ -925,10 +1045,17 @@ bounded and cancellable; required CI passes before integration.
   at `51c3e61b`; every full host records 460 checked executions and 132 exclusions.
 - [x] Complete portable full retained replay: all 24,476 retained files and modes,
   the original inventory binding and three retention controls pass.
-- [ ] Complete guarded DOS386 delivery.
-- [ ] Prove the separately scoped [MINIX68K C pilot](doc/WASM-REMAINING-EXECUTION-PLAN.md)
-  before expanding another target's complete matrix. The existing Linux68K CPU
-  core supplies neither a MINIX loader nor its startup/message ABI by itself.
+- [ ] Record any remaining guarded DOS386 delivery closeout separately from
+  the observed #126 merge at `ea20570b`; retain the qualifying `51c3e61b`
+  receipt and the published package's original identity.
+- [ ] Review and qualify the separately scoped [MINIX68K C pilot](doc/WASM-REMAINING-EXECUTION-PLAN.md)
+  in open #127 before expanding that target's complete matrix. The existing
+  Linux68K CPU core supplies neither a MINIX loader nor its startup/message ABI.
+- [ ] Reconcile merged #128's own source/package and downstream
+  FreeDOS/CWSDPMI evidence with the existing DOS gates. The merge at
+  `13eee468` changes compiler/runtime source; `51c3e61b` receipts and the
+  published `4c9ee7a2` package do not qualify that change by inheritance.
+  A DOSBox pass alone does not establish the downstream environment (SC07).
 
 The [current delivery record](doc/WASM-DELIVERY-2026-12-02.md) preserves the
 completed #108 delivery and the separate gates for each later integration. Its predecessor
@@ -953,91 +1080,127 @@ and successful links alone do not close execution or final integration gates.
 have reproducible reasons; every advertised cell has a fresh source-bound
 artifact comparison; the existing CP/M and offline behaviors remain qualified.
 
-## Lane F — EM execution and WebAssembly output research (P3)
+## Lane F — external EM and the complete 64-bit program
 
-### F1. Select a separately scoped experiment
+The full EM22/24/44 interpreter is restored in native and Wasm builds. Its
+file/clock/terminal support, real runtime tests and existing compiler stages
+are the base for new work. The [native external-EM contract](doc/EXTERNAL-EM.md)
+now supplies bounded EM44 ingress with explicit C startup/runtime for the full
+interpreter and Linux i386. The public Wasm compiler API currently accepts
+language source; browser `.e`/compact EM ingress and a general public EM runner
+still require explicit packaging/API work. The compact integer-only `emvm`
+route, full EM execution, CP/M worker and direct Wasm application output remain
+distinct.
 
-- [ ] Assess the historical EM interpreter against the EM instructions emitted
-  by today's frontends; compare a maintained interpreter with a Wasm backend.
-- [ ] Specify memory, integer widths, traps, floating behavior, calls, and I/O.
+### F1. External frontend contract (EM01)
 
-**DoD:** decision record with explicit supported instruction subset and ABI;
-effort estimate and stop/go gate; no dependency imposed on Lane E's first ship.
+**Bounded progress:** [#130](https://github.com/CrispStrobe/ack/pull/130), head
+`513321930ef8b3249ceb4cea0df62386f042d5fc`, merged at `c0dd3410`.
+It adds `scripts/external-em.py`, the EM44/C-runtime contract and
+`tests/external-em/`. The PR records three unit and ten live checks, including
+interpreter/Linux i386 output and status at two optimization settings, compact
+encoding, and profile/header/runtime controls. This reconciliation does not
+rerun or extend those results. Clean-package qualification, the complete
+malformed-input/trap and ABI matrix, EM22/24, other targets and browser ingress
+remain open; the broad checkboxes below are not completed by this pilot.
 
-### F2. Prove cross-language behavior
+- [ ] Publish and execute the actual textual `.e` → compact module → linked
+  EM-image and EM → native-backend pipelines, driver selections and runtime ABI.
+- [ ] Start with full EM44 and Linux i386; specify EM22/24 compatibility,
+  widths, calls/results, symbols, trap policy, constants and debug metadata.
 
-- [ ] Implement one route with integer/control-flow fixtures, then runtime I/O
-  and floating features only as justified by the selected design.
+**DoD:** clean-package examples and malformed/mismatched-profile controls pass;
+no promise that one target-specialized EM artifact runs under every model.
 
-**DoD:** programs from all four languages execute against independent expected
-outputs; traps and unsupported features are explicit; browser/WASI host ABI and
-security/resource boundaries are documented before productizing it.
+### F2. Cowgol and compact CrispBASIC proofs (EM02/EM03)
+
+- [ ] Coordinate Cowgol's direct typed-backend EM emitter and archlink/runtime
+  integration; preserve its workspace/call-graph and integer semantics.
+- [ ] Extend CrispBASIC's existing compact C89/ACK bridge to EM44, retaining
+  checked32 helpers, supported subset and early rejection of other features.
+
+**DoD:** independent semantics agree on full EM44 and one existing native ACK
+target; complete build/link/runtime artifacts and supplier identities exist.
+
+### F3. Rich lowering, browser execution and native reuse (EM04–EM06)
+
+- [ ] Support rich CrispBASIC shared typed lowering/runtime after exact64 and
+  floating/string/array/error contracts are qualified; no automatic C99 claim.
+- [ ] Package explicit EM ingress/encode/decode/optimizer stages and expose
+  the existing full interpreter through bounded worker/session APIs (EM05).
+- [ ] Qualify native output and mixed-language calls in both directions for
+  each selected profile (EM06), including startup, ownership and error paths.
+
+**DoD:** semantic, resource, lifecycle, offline and exact-source tests pass.
+Interpreted EM execution does not imply a direct Wasm application backend.
+
+### F4. Exact64 values, wider models and native64 targets (W64-1–W64-4)
+
+- [ ] W64-1: audit the existing Linux i386 long-long path; implement exact
+  signed/unsigned64 parsing, constants, EM encoding, optimization, interpreter,
+  runtime/conversions, calls, formatted I/O and exact serialization. Supply
+  helpers and explicit capacity refusal on existing small targets.
+- [ ] W64-2: separately specify 64-bit word/pointer/address models, offsets,
+  relocations and versioned images/objects, preserving EM22/24/44 layouts and
+  reader compatibility. Specify bounded browser memory behavior explicitly.
+- [ ] W64-3: stage Linux x86_64 and Linux AArch64 backend/platform/ABI work
+  after the existing-target EM06 pilot and wide-model contract. macOS and
+  Windows ISA/OS ports require separate ABI/runtime/package qualification.
+- [ ] W64-4: coordinate exact Cowgol and CrispBASIC value/runtime adoption and
+  cross-model regressions; preserve compact signed32 as a separate profile.
+
+**DoD:** every operation and stage has an independent boundary oracle and
+negative controls, including signed minimum, unsigned maximum, conversions,
+optimizer/runtime agreement and values beyond JavaScript Number precision.
+Wide integers, wide addresses, binary64 floats, 64-bit hosts and native64 output
+are recorded separately. The [canonical W64 scope](doc/SHARED-TOOLCHAIN-ROADMAP.md#complete-64-bit-program)
+contains the full operation/format/runtime matrix and implementation gates.
 
 ## Lane G — additional machines and embedded platforms (P2/P3)
 
-### G1. Survey existing backends and cross-project target overlap before choosing ports
+### G1. Survey backends and current cross-project target overlap
 
-Cross-project inventory (2026-11-30): [CrispBASIC](https://github.com/CrispStrobe/crispbasic)
-provides a BBC BASIC interpreter, an independent C99 compiler and two
-real compiled-MCU routes; [Cowgol](https://github.com/CrispStrobe/cowgol)
-provides native retro backends and a C backend with 23 named public build
-paths. These are **reference implementations and qualification evidence,
-not working ACK ports**. A shared CPU name does not imply a shared ABI,
-link format, BASIC dialect, floating-point implementation or runtime.
+Current planning inventory, 3 December 2026: Cowgol at `967d2cd4` has 23 public
+catalog paths and eight normal aggregate routes; CrispBASIC at `d9d2bca7` has
+34 canonical application routes plus 18 separate logical GPIO profiles.
+These are different denominators. Their firmware/native/compact routes have
+expanded since the [preserved 30 November survey](https://github.com/CrispStrobe/ack/blob/ea20570b4f8c89230c24812a943c06126b7b3759/PLAN.md#lane-g--additional-machines-and-embedded-platforms-p2p3).
+They supply reusable contracts and test ideas; they are not ACK ports.
 
-**First evaluate the two overlapping real firmware destinations:**
-
-| Candidate machine | CrispBASIC today | Cowgol today | ACK feasibility question |
+| Candidate | CrispBASIC current route | Cowgol current route | ACK feasibility gate |
 | --- | --- | --- | --- |
-| Arduino Uno / ATmega328P (AVR8) | Independent BASIC-to-C compilation with AVR GCC and avr-libc; ELF/HEX; binary64 toolchain required for qualified BASIC numerics | C-backend AVR GCC firmware; ELF/HEX; UART/GPIO/timing contract and simulator execution | No ACK AVR backend. Can an integer-first EM/backend/runtime and four language subsets fit the actual flash/SRAM/stack limits? Treat floating point and binary64 as separate gates. |
-| Raspberry Pi Pico / RP2040 (Cortex-M0+) | BASIC-to-C Pico SDK/ARM GCC; UF2, ELF and BIN; separate PicoBB interpreter route | C-backend ARM GCC; RP2040 **SRAM-loader** ELF/BIN with defined console/GPIO/timing and machine execution tests | No qualified ACK Cortex-M0+ route. Select and document an SRAM loader **or** flash/UF2 contract; do not treat these formats or startup environments as interchangeable. |
+| AVR Uno/Nano/Mega/ATmega168P | Compiled AVR firmware; rich binary64 requires the appropriate AVR toolchain/libf7 | C-backend AVR firmware through an explicit legacy SDK/toolchain route | No ACK AVR backend. Measure exact chip flash/RAM/stack, console/timer ownership and language subset before choosing an integer-first pilot. |
+| RP2040/Pico | Flash UF2/ELF/BIN and a separately named SRAM-loader route | C-backend RP2040 SRAM-loader firmware | Choose SRAM versus flash/UF2 contract and Cortex-M0+ startup/runtime. ACK `rpi` is VideoCore IV GPU, not this ARM CPU. |
+| micro:bit v2, ESP8266, STM32F103, PyBadge, ESP32/C3/S3 | SDK firmware ZIP/ELF routes; artifact builds do not prove physical boot | Named SDK firmware routes with their own dependency profiles | Concrete board/ISA/loader/runtime study; do not infer MCU support from logical profiles or family labels. |
+| Eater/BBC 6502 and STC89 | Compact application routes with restricted language semantics | Native 6502-family or STC89 firmware routes | Survey backend and runtime reuse by exact machine. ACK already has native i51/STC platforms; a new consumer ABI still needs qualification. |
+| Linux and Wasm | Rich C99/native/Wasm routes and compact routes with distinct runtime subsets | Portable C routes; complete browser CP/M; other final-application routes have separate stages | Use EM01–EM06 to qualify shared contracts. A compiler hosted on Linux x86-64 does not imply native64 target output. |
 
-Both projects also run in **Linux-hosted** environments and have **WebAssembly**
-routes, but with different mechanisms: CrispBASIC interprets BASIC with BBCSDL
-(including WASM); Cowgol compiles host applications through C and has WASM
-application/compiler tools. ACK already runs its *compiler host tools* on
-Linux x86-64 but does not thereby generate native x86-64 target binaries.
-Use this overlap to inform [Lane E](#lane-e--webassembly-hosted-compiler-current-priority)
-and [Lane F](#lane-f--em-execution-and-webassembly-output-research-p3);
-do not count it as a new MCU or as completed ACK Wasm support.
+Pinned source inventories: [CrispBASIC compilation targets](https://github.com/CrispStrobe/crispbasic/blob/d9d2bca72dffa72494dcc6e4711b8d82bd0e1c63/COMPILATION-TARGETS.md),
+[firmware](https://github.com/CrispStrobe/crispbasic/blob/d9d2bca72dffa72494dcc6e4711b8d82bd0e1c63/COMPILING-BOARDS.md),
+[Cowgol catalog](https://github.com/CrispStrobe/cowgol/blob/967d2cd42d8f3afe20ab582e8c6c1451bfbd35e5/doc/brickwright-targets.json)
+and [dependencies](https://github.com/CrispStrobe/cowgol/blob/967d2cd42d8f3afe20ab582e8c6c1451bfbd35e5/doc/production-dependencies.md).
+Cowgol's open #57/#58 work is excluded from this delivered baseline.
 
-**Other overlapping board/profile names have unequal implementation levels:**
+- [ ] Inventory maintained, historical and incomplete ACK 6502-family/68000
+  backends and runtime pieces; map existing ACK platforms before choosing ports.
+- [ ] Reproduce and pin Uno/Pico reference build and execution evidence from
+  both projects, distinguishing artifact builds, CPU-model tests, host logical
+  simulation and physical boards. Other SDK routes need their own run evidence.
+- [ ] Write separate feasibility notes for ATmega328P/Uno, RP2040/Pico,
+  6502/65C02, bare-metal 68000 and RV32. Record ISA/ABI, all widths, memory,
+  runtime, linker/startup/loader, device ownership, dependency roles and costs.
+  An EM-to-C bridge is a separately evaluated alternative, not a required or
+  already implemented ACK backend.
+- [ ] Compare ACK i51 static-frame/linker proofs and Cowgol workspace/liveness
+  analysis for stack bounds and main/ISR overlap (SC03). Preserve fallback or
+  refusal for recursion, indirect calls, coroutines and interrupt nesting;
+  include CrispBASIC ownership/unwind behavior before storage reuse.
+- [ ] Select one end-to-end new-machine pilot after measured feasibility.
+  Uno and Pico remain candidates; W64-3's native64 platforms have their own lane.
 
-| Board or family | CrispBASIC scope | Cowgol scope | ACK disposition |
-| --- | --- | --- | --- |
-| Classic Arduino Nano, Arduino Mega | Logical-pin simulation profiles, **not** CrispBASIC compiled firmware for these boards | Real AVR firmware build paths | Consider after an Uno/AVR feasibility or pilot gate, using each board's pin/flash/RAM constraints |
-| BBC micro:bit, ESP8266, PyBadge | Host-driven logical-board simulation, **not** code executed on those MCUs | Named firmware routes with real SDK cross-builds; physical boards untested | Later board-level study, not automatic ACK MCU support |
-| Eater W65C02 | Host-driven VIA terminal simulation, **not** a CrispBASIC 6502 interpreter/compiler | Native 65C02 ROM build and machine-model execution | Keep the 6502/65C02 backend survey; do not call the logical simulation native execution |
-| STM32 | Logical **STM32F030** profile | **STM32F103** Blue Pill firmware | Different chips and board contracts; no common binary target established |
-| ESP32 | Logical **ESP32-4848S040** profile | ESP32 Dev Module and ESP32-C3/S3 firmware | Different boards/SoCs and pin maps; independently scope each |
-| 8051 / STC | Generic/other STC-family logical profiles, not 8051 firmware | STC89C52RC/8051 firmware with SDCC and simulator execution | Different concrete controllers; retain memory/ABI feasibility gate |
-
-- [ ] Inventory existing ACK 6502-family and 68000 backends, including
-  historical branches; identify maintained code, incomplete experiments,
-  existing runtime pieces and existing ACK platform overlaps.
-- [ ] Reproduce and pin the **Uno and Pico** reference build and execution
-  evidence from both projects, keeping actual firmware, emulated CPU runs,
-  host-only simulation and physical-board observations distinct.
-- [ ] Write separate ACK feasibility notes for **ATmega328P/Uno (AVR8)**,
-  **RP2040/Pico (ARM Cortex-M0+)**, 6502/65C02, bare-metal 68000 and RV32.
-  Compare an EM-to-native-code-generator/platform route with any *proposed*
-  EM-to-C bridge as alternatives, not as already implemented functionality.
-  Distinguish the existing ACK Raspberry Pi **VideoCore IV GPU** target from
-  RP2040's ARM CPU. Defer other 8051/AVR variants until memory and ABI costs
-  are measured; Uno feasibility is the explicitly scoped AVR exception.
-- [ ] For each candidate, record exact MCU/board, ISA, calling convention,
-  data/pointer/float widths, memory model, language runtime needs, linker
-  format, startup/loader, console/GPIO/timer ownership, licensing, toolchain
-  versions and emulator/physical-device test strategy. Reuse documentation and
-  public test *ideas* before proposing code reuse; check each component license.
-- [ ] Select **one** end-to-end pilot after a measured feasibility gate.
-  Both Uno and Pico are candidates; neither is a promise of implementation.
-
-**DoD:** a revision-pinned cross-project matrix distinguishes compiled
-firmware, host-driven simulation, emulator execution and physical hardware;
-both Uno and Pico have build/ABI/resource feasibility reports; other candidates
-have bounded evidence and explicit deferrals; exactly one pilot is selected
-without advertising any new ACK target before qualification.
+**DoD:** revision-pinned matrix with accurate modalities; Uno/Pico ABI/resource
+reports; explicit deferrals for other candidates; one selected pilot with no
+new advertised ACK machine before build/link/runtime qualification.
 
 ### G2. Implement one end-to-end machine route
 
@@ -1069,15 +1232,16 @@ qualified separately for each frontend/target pair.
 - [ ] If Uno is feasible, survey Nano/Mega (ATmega328P/ATmega2560) as separate
   AVR memory/ABI/loader and UART/pin variants rather than one generic
   Arduino support claim.
-- [ ] Compare Cowgol's micro:bit v2, ESP8266 and PyBadge SDK firmware routes
-  with CrispBASIC's **logical** profiles; select a concrete board/chip and
-  prove startup, language runtime, binary format and execution independently.
+- [ ] Compare the actual micro:bit v2, ESP8266, PyBadge and other SDK firmware
+  routes in both repositories alongside their separate logical profiles;
+  select a concrete board/chip and prove startup, runtime, binary format and
+  execution independently.
 - [ ] Keep STM32F030 vs STM32F103, ESP32-4848S040 vs ESP32 Dev/C3/S3,
   and generic/STC15 vs STC89/8051 as **different** target contracts; do not
   conflate shared family labels with supported machines.
-- [ ] Consult the Eater 65C02 and other Cowgol native backends for compiler
-  architecture/ABI feasibility, while recognizing CrispBASIC's Eater profile
-  as simulated VIA pins only.
+- [ ] Consult the Eater 65C02 and other Cowgol native backends plus
+  CrispBASIC's compact Eater/BBC routes for architecture/ABI feasibility.
+  Keep compiled ROM/application evidence separate from logical VIA profiles.
 
 **DoD:** advance only named board variants with recorded feasibility and
 one pilot's reusable qualification approach; each newly announced target has
@@ -1088,6 +1252,12 @@ reported as native execution.
 
 ### H1. Define the smallest cross-language ABI
 
+SC02 starts from ACK's existing `modules/src/em_hostio` file/clock/terminal
+abstraction and full/compact EM adapters, plus Cowgol and CrispBASIC contracts.
+The remaining task is a versioned shared interface, language bindings and
+conformance, not invention of an absent host-I/O layer. SC06 separately extends
+existing i51 debug maps and full-EM tracing into a source/session protocol.
+
 - [ ] Specify fixed-width types, pointer/string ownership, error codes, calling
   convention, capability discovery and unsupported-operation behavior;
   prototype console and monotonic timing.
@@ -1096,10 +1266,17 @@ reported as native execution.
   interfaces with Cowgol's portable `bw_*` host ABI. Document differences
   in logical pin IDs, pin-mode/latch/read semantics, output bytes and clock
   ownership instead of assuming ABI or language compatibility.
-- [ ] Define ACK's **own** versioned ABI and C, Pascal, Modula-2 and BASIC
-  bindings with equivalent examples. Reuse common test traces or target
-  descriptions where licensing permits; do not require programs to use
-  BBC BASIC syntax or Cowgol source interfaces.
+- [ ] Define versioned ACK adapters and C, Pascal, Modula-2 and BASIC bindings
+  for the agreed SC02 contract, with equivalent examples and runtime ownership.
+  Reuse common test traces/target descriptions while preserving each language's
+  syntax, strings, initialization and cleanup conventions.
+- [ ] Add shared fresh-session, byte-I/O/EOF, file/clock, quota/deadline,
+  cancellation, concurrent-run and recovery controls; make unsupported services
+  explicit and keep deterministic clocks separate from real device timing.
+- [ ] Scope SC06 source identity, breakpoints/step/call frames, typed values,
+  optimized/static-frame behavior, coroutines and interrupt/address spaces.
+  Preserve existing i51/spec-004 and interpreter trace facilities; do not label
+  them a complete common browser debugger.
 
 **DoD:** the same observable program works through four bindings on one
 hosted and one retro or newly qualified route; ABI versioning and unavailable
@@ -1129,10 +1306,12 @@ capabilities as supported.
 | M0: reviewed foundation — complete | A1–A3, B1 | Audit fixes and plan on remote main; applicable CI green at `f0a71544`; closing documentation checked; remaining limits recorded |
 | M1: usable native distribution | B2–B3, C1–C2 | Verified downloadable packages and catalog; install/relocation checks; controlled first release |
 | M2: trustworthy language routes | C3, D1–D2 | Fresh stage-separated qualification and reproducible corpus baselines |
-| M3: DOS386 qualified; delivery pending | E1–E5 | The [DOS386 record](doc/WASM-DOS386-MATRIX-2026-12-03.md) binds all five passing CI jobs and independent original-artifact audits to `51c3e61b`: 592 cells, 460 checked executions and 132 exclusions per full host. All 52 DOS86/DOS386 cells pass; all 145 non-manifest assets, 551 payloads and 218 normalized archives match the authenticated delivered predecessor. Portable full retained replay passes; PR #126 delivery remains open. The [next scoped pilot](doc/WASM-REMAINING-EXECUTION-PLAN.md) addresses MINIX68K's loader/startup/message ABI. The [previous compiler delivery](doc/WASM-DELIVERY-2026-12-02.md) and public `4c9ee7a2` package retain their identities. Arm64 macOS and mobile/webviews stay open. |
+| M3: hosted compiler and DOS execution qualified | E1–E5 | DOS386 source `51c3e61b` records 592 comparisons, 460 checked executions and 132 exclusions per full host; #126 merged at `ea20570b`. Original compiler/package identity and any guarded delivery closeout remain separate. #128 subsequently merged at `13eee468` and retains its own source/runtime gate; #127 remains open. Earlier counts do not qualify the changed loader. ARM64 macOS and mobile/webviews remain open. |
 | M4: one new machine and shared API | G1–G2, H1 | Reproducible Uno/Pico cross-project feasibility and one independently qualified ACK route with cross-language console/timing ABI |
 | M5: additional shared board families (conditional) | G3, H2 | Concrete board selection, new ACK runtime/ABI evidence and scoped executable/physical checks; logical simulation is not firmware |
-| Research gates | F1–F2 | Explicit decision records and separately tested EM/Wasm capabilities |
+| M6: external EM consumer pilots | F1–F2; SC01–SC03; EM01–EM03 | Qualified EM44 and existing-native outputs from Cowgol and compact CrispBASIC, with exact supplier/runtime contracts |
+| M7: exact64 and complete browser/rich routes | F3–F4; W64-1/W64-4; EM04–EM06 | Full operation/stage boundary tests, correct consumer semantics, bounded browser execution and existing-target ABI proof |
+| M8: wide models and native64 targets | W64-2/W64-3 | Versioned layouts/images and separately qualified Linux x86_64/AArch64; macOS/Windows remain explicit OS/ABI ports |
 
 Do not date-promise the research milestones before their feasibility steps.
 Reassess ordering when audit/corpus failures reveal a shared correctness blocker.
