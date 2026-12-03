@@ -1,0 +1,154 @@
+{
+  "descriptors": {
+    "/ack/share/ack/descr/cpm": {
+      "bytes": 2170,
+      "sha256": "4387672fa6e6624e5298387ab6ce2b7263845f3b9951101857561b9d73328b23",
+      "sourcePath": "plat/cpm/descr"
+    },
+    "/ack/share/ack/descr/em22": {
+      "bytes": 1463,
+      "sha256": "1cd929f87ed9d22e01a0583523af1b14060e060d470ea7877c1afc8d3c51026a",
+      "sourcePath": "plat/em22/descr"
+    },
+    "/ack/share/ack/descr/em24": {
+      "bytes": 1511,
+      "sha256": "17e51401caf19bd4bbabe686988f4d08991d3e4802adead6c956ffa217e9f597",
+      "sourcePath": "plat/em24/descr"
+    },
+    "/ack/share/ack/descr/em44": {
+      "bytes": 1510,
+      "sha256": "4ba5c5615852959e7d10b65197cbce35c9bcfcaa9fa7aa166874cc79105f634a",
+      "sourcePath": "plat/em44/descr"
+    },
+    "/ack/share/ack/descr/emvm": {
+      "bytes": 1545,
+      "sha256": "db8278e7056671ff02c96c1e848af2a929164eab53715cb0c3c4d03025568d33",
+      "sourcePath": "plat/emvm/descr"
+    },
+    "/ack/share/ack/descr/fe": {
+      "bytes": 5087,
+      "sha256": "057bd5adacd1ef1685e1f7187be5dedc4857e45377b6f6d08fad0a8cf19c17e8",
+      "sourcePath": "lib/descr/fe"
+    },
+    "/ack/share/ack/descr/linux386": {
+      "bytes": 2078,
+      "sha256": "fbb7fa0019e44a20cc189deea8b7246bff9cce13a39593deb41d9a49fc0691f1",
+      "sourcePath": "plat/linux386/descr"
+    },
+    "/ack/share/ack/descr/linux68k": {
+      "bytes": 2186,
+      "sha256": "fcef57fde676f7970468112476f03dd9cad70020976d9c4a7fc0726aeec27123",
+      "sourcePath": "plat/linux68k/descr"
+    },
+    "/ack/share/ack/descr/linuxmips": {
+      "bytes": 2098,
+      "sha256": "cb1a46c02d94c19ee239fc4fcd2aaa0a04966c168d30a861950210e99c0d1377",
+      "sourcePath": "plat/linuxmips/descr"
+    },
+    "/ack/share/ack/descr/linuxppc": {
+      "bytes": 1985,
+      "sha256": "2c25ab0123d6cdef09529bdf3ee7bd930fe22760a98c491dd0fe7b8679c1c0b5",
+      "sourcePath": "plat/linuxppc/descr"
+    },
+    "/ack/share/ack/descr/mcs51": {
+      "bytes": 2954,
+      "sha256": "b17ca7f8a1d4036499161e7d62ee9f6a312e54c2a30c7e23ca9682f529faabf8",
+      "sourcePath": "plat/mcs51/descr"
+    },
+    "/ack/share/ack/descr/minix68k": {
+      "bytes": 2143,
+      "sha256": "fb8df9f6935579897ea8ba2ae9313eaf57345b31fe265eb815f2b767f98870f9",
+      "sourcePath": "plat/minix68k/descr"
+    },
+    "/ack/share/ack/descr/msdos386": {
+      "bytes": 1932,
+      "sha256": "1682d173da520db6b6848bac32bd81a9fde723173e3bd8cf3599a5998a7167c4",
+      "sourcePath": "plat/msdos386/descr"
+    },
+    "/ack/share/ack/descr/msdos86": {
+      "bytes": 1995,
+      "sha256": "bf6bc7b3e7bd143a3a5d596551a3ebad140bc94a46803fbe02e2212967683b0c",
+      "sourcePath": "plat/msdos86/descr"
+    },
+    "/ack/share/ack/descr/osx386": {
+      "bytes": 2000,
+      "sha256": "8e0eecba5ec0a287734bbb3ad17eda9239fb32f5a2065ce7a8abbbf04d182367",
+      "sourcePath": "plat/osx386/descr"
+    },
+    "/ack/share/ack/descr/osxppc": {
+      "bytes": 1958,
+      "sha256": "624bcecc02094bb90bd3f5dbdbe2a460ffad7e4c5b7e40c5b3e1a99e7d4de6b4",
+      "sourcePath": "plat/osxppc/descr"
+    },
+    "/ack/share/ack/descr/pc86": {
+      "bytes": 1766,
+      "sha256": "2c991c3a5cfb791650a73bf8548df2546040c4c7a65158e782e988c076b3c16e",
+      "sourcePath": "plat/pc86/descr"
+    },
+    "/ack/share/ack/descr/pdpv7": {
+      "bytes": 1800,
+      "sha256": "3826b02c10d70d4e9a28fd36bdaed265bc130cdc78cc7bc656b8e47ba072412d",
+      "sourcePath": "plat/pdpv7/descr"
+    },
+    "/ack/share/ack/descr/rpi": {
+      "bytes": 1741,
+      "sha256": "5c3ab5888f24be11ece3b4b388cee3cc4f4dcb8eee4cf1c6b120584a3ae1611e",
+      "sourcePath": "plat/rpi/descr"
+    },
+    "/ack/share/ack/descr/stc12": {
+      "bytes": 2900,
+      "sha256": "450f6b08b1b27f67b4080a8329c06ff8140cf940faf9e70990d2a5bd32de4d7e",
+      "sourcePath": "plat/stc12/descr"
+    },
+    "/ack/share/ack/descr/stc15": {
+      "bytes": 2900,
+      "sha256": "f547d95a70f8b35c2d6dfb9ee32f0c91106cf23dae539d5d2d3b4de910112706",
+      "sourcePath": "plat/stc15/descr"
+    },
+    "/ack/share/ack/descr/stc15w": {
+      "bytes": 3172,
+      "sha256": "71a31cbbf1ca648c9224a4717c37d7de932ab88fe5ad689e76df99d82c0826c0",
+      "sourcePath": "plat/stc15w/descr"
+    },
+    "/ack/share/ack/descr/stc89": {
+      "bytes": 3157,
+      "sha256": "b4daee77990b84aa31981a7158bc5a9612a28cc2d27addc472a060bc0e0af8eb",
+      "sourcePath": "plat/stc89/descr"
+    },
+    "/ack/share/ack/descr/z80bench": {
+      "bytes": 2082,
+      "sha256": "0539a33df399019a71e461454e7f66c19e3510ffdd65004a2c34d95d828d8c37",
+      "sourcePath": "plat/z80bench/descr"
+    }
+  },
+  "filesystemSha256": "1a6f5e75d683f887b9d816e841451ffeac5d62b229637529a4b283b7db28965a",
+  "manifestSha256": "bf87da809f65cc7010c99332946ec02beffcd8adef563728f9acdcf6069db183",
+  "schemaVersion": 1,
+  "scope": "Declared layouts and descriptor bytes; not compiler execution or type semantics.",
+  "status": "passed",
+  "targets": [
+    "cpm",
+    "em22",
+    "em24",
+    "em44",
+    "emvm",
+    "linux386",
+    "linux68k",
+    "linuxmips",
+    "linuxppc",
+    "mcs51",
+    "minix68k",
+    "msdos386",
+    "msdos86",
+    "osx386",
+    "osxppc",
+    "pc86",
+    "pdpv7",
+    "rpi",
+    "stc12",
+    "stc15",
+    "stc15w",
+    "stc89",
+    "z80bench"
+  ]
+}

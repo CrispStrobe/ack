@@ -62,6 +62,10 @@ publisher or infer unmeasured runtime behavior.
 During compilation the loader rejects aliased/duplicate filesystem paths and
 verifies the selected platform and frontend descriptor payload hashes before
 installing them in the compiler's virtual filesystem.
+It uses Web Crypto where available and a tested local SHA-256 fallback on
+ordinary HTTP origins; metadata verification does not add a secure-context
+requirement to ordinary compilation. Offline installation keeps its separate
+HTTPS/localhost requirement.
 
 ## Source and package verification
 
@@ -115,9 +119,9 @@ Fresh hosted build/matrix results retain their own CI source and artifact
 identities; they must complete before this increment is integrated.
 
 At implementation source
-[`48eeac098`](https://github.com/CrispStrobe/ack/commit/48eeac0986683df4783b70e5e1c511f2303227e9),
-the [local evidence](audit/2026-12-03/target-data-models/README.md) records 63
-passing Python test methods, 168 JavaScript/API controls, and a live
+[`e4f3a179`](https://github.com/CrispStrobe/ack/commit/e4f3a179b88f6f40caed8883bd6b91a4ebf3f4f5),
+the [local evidence](audit/2026-12-03/target-data-models/http-compatible/README.md)
+records 63 passing Python test methods, 230 JavaScript/API controls, and a live
 compatibility pass: 46 positive layout links and 46 intended frontend refusals
 across 23 targets at both optimization settings. That compatibility fixture
 retains compiler payloads from `51c3e61b`; only `manifest.json` and `runtime.mjs`

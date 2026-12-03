@@ -1,0 +1,76 @@
+{
+  "schemaVersion": 1,
+  "implementationSource": "e4f3a179b88f6f40caed8883bd6b91a4ebf3f4f5",
+  "implementationTree": "c03223adf6e12e69b4036bbfde42edd835bfc78f",
+  "localRegressionStatus": "passed",
+  "localCommands": 10,
+  "pythonTestMethods": 63,
+  "javaScriptApiControls": 230,
+  "declaredTargets": 23,
+  "liveCompatibility": {
+    "cells": 46,
+    "expectedCells": 46,
+    "linked": 46,
+    "checkedFrontendRefusals": 46,
+    "failed": 0
+  },
+  "retainedCompilerSource": {
+    "changedPaths": [],
+    "dirty": false,
+    "repository": "https://github.com/CrispStrobe/ack",
+    "revision": "51c3e61b190763f50ec0fa6d0576d6bb7a2954ef",
+    "sourceFileCount": 9530,
+    "sourceTreeSha256": "50231e4a93615281f3fd17b208858b439fc3c0d603bdcbf75fe473ed066840f2"
+  },
+  "changedPackageAssets": [
+    "manifest.json",
+    "runtime.mjs"
+  ],
+  "unchangedCompilerPayloadFiles": 144,
+  "descriptorPayloadsVerified": 24,
+  "scope": "Local source/API/parser/package controls and actual compiler layout/link compatibility with retained compiler payloads, including ordinary HTTP SHA-256 fallback. This is not a new compiler build or target execution qualification.",
+  "freshSourceQualification": {
+    "status": "pending",
+    "observedJobs": "Required jobs queued without steps; Windows and macOS policy skips. No fresh gate success is claimed.",
+    "workflowRuns": [
+      {
+        "name": "Wasm hosted compiler",
+        "id": 47100808522
+      },
+      {
+        "name": "C/C++ CI",
+        "id": 47100808540
+      },
+      {
+        "name": "cuf64 runtime",
+        "id": 47100808482
+      },
+      {
+        "name": "Brickwright DOS and CP/M compile matrix",
+        "id": 47100808537
+      }
+    ]
+  },
+  "files": [
+    {
+      "path": "local-regressions.json",
+      "bytes": 3530,
+      "sha256": "569981af70a7560f691e0479648392c3e1a700239e53ef2a411d0d3f07700648"
+    },
+    {
+      "path": "compatibility-live.json.gz",
+      "bytes": 35294,
+      "sha256": "ea4859b7410087aa9da8fa8ed5983ee21eb71fe5bb4a044449a1fca7548e7512"
+    },
+    {
+      "path": "compatibility-descriptors.json",
+      "bytes": 5196,
+      "sha256": "f2976cf12e43e7e3e2115382a477a0c479aba4d542f8324d045c4e5307e238b0"
+    },
+    {
+      "path": "compatibility-provenance.json.gz",
+      "bytes": 7569,
+      "sha256": "a1105e54e59ea5e87cfec97a7dbda1e27b16fe812489a1dc84d24206e3cfaf55"
+    }
+  ]
+}

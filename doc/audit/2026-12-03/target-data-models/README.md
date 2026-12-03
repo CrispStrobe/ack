@@ -1,5 +1,10 @@
 # Declared target data-model evidence
 
+The later [HTTP-compatible checkpoint](http-compatible/README.md) records
+implementation `e4f3a179` with 230 JavaScript/API controls and its own complete
+46-cell compatibility pass. The evidence below retains the earlier
+`48eeac098` checkpoint without relabeling its results.
+
 Implementation source:
 [`48eeac0986683df4783b70e5e1c511f2303227e9`](https://github.com/CrispStrobe/ack/commit/48eeac0986683df4783b70e5e1c511f2303227e9).
 Its Git tree is `132b2c6e9ec51202af3ab94a8fb82be6803950ba`.
