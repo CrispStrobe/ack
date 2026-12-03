@@ -2852,8 +2852,10 @@ static int ra_mnem(struct e_instr* p)
 				struct ve h;
 				pop_n(2);
 				simple(nv - 1);
-				if (op == op_cui || op == op_cuu)
+				if (op == op_cui || op == op_cuu
+				    || (item_hi(&vs[nv - 1]) > 0 && item_hi(&vs[nv - 1]) <= 0x8000))
 				{
+					/* unsigned, or known not negative */
 					h.k = VC;
 					h.v = 0;
 				}
@@ -4348,6 +4350,14 @@ static int fold_known_regs(char** ln, size_t n)
 		        || (!strcmp(op, "anl") && known[r] == 0xff)))
 		{
 			ln[i][0] = 0;
+			changed = 1;
+			continue;
+		}
+		if (sscanf(l, "\t%7s a,r%d", op, &r) == 2 && r >= 0 && r < 8 && strlen(l) == strlen(op) + 6
+		    && known[r] == 0 && (!strcmp(op, "anl") || !strcmp(op, "mov")))
+		{
+			/* A becomes 0: one byte either way, and the A before may die */
+			strcpy(ln[i], "\tclr a");
 			changed = 1;
 			continue;
 		}

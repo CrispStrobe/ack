@@ -1227,6 +1227,13 @@ static void pseudo(struct e_instr* p)
 				int i;
 				hasnloc = 1;
 				emitf("\tmov 0x%02x,0x08\n\tmov 0x%02x,0x09\n", LEAFSP, LEAFSP + 1);
+				if (leafa >= 3 && !regarg)
+				{
+					/* three bytes or more: the runtime's loop */
+					emitf("\tmov r0,#0x%02x\n\tmov r2,#%d\n\tlcall .sfargi\n",
+					    LEAF + (int)leafn, (int)leafa);
+					break;
+				}
 				if (leafa && !regarg)
 					emitf("\tmov 0x82,0x08\n\tmov 0x83,0x09\n"); /* DPTR := EM SP */
 				if (regarg)
