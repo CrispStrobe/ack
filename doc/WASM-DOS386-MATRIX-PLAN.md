@@ -1,6 +1,13 @@
 # DOS386 execution continuation in the hosted compiler matrix
 
-Status: full native/Node/three-browser qualification, all applicable CI and
+Current shared reconciliation: **3 December 2026**, main
+`bb0d1663938393261f4fec6c9434c8d1d2c0e217`. The public EM22/EM44
+compiler/runner API, publication gate and instruction budget are merged; they
+do not replace the DOS386 DPMI/guest contract. The earlier delivery observations preserve their
+original sources and branch states. See [PLAN.md](../PLAN.md) for current
+candidates and [RELEASING.md](RELEASING.md) for host/product evidence.
+
+Historical delivery status: full native/Node/three-browser qualification, all applicable CI and
 the independent original-artifact audit pass at `51c3e61b`; portable retained
 replay also passes. PR #126 merged at `ea20570b4f8c89230c24812a943c06126b7b3759`
 on 3 December 2026; `main` and `default` were observed there at that checkpoint.
@@ -103,3 +110,26 @@ ABI/runtime and consumer projects their emitted modules and pinned adoption:
 pass for the identified source/package in both the established matrix and any
 advertised downstream environment. New language/runtime behavior requires new
 evidence; prior passing fixture counts remain historical at their own source.
+
+## Modern SDK and full-runtime follow-up
+
+- [ ] SC04/SC05/SC07/SC08: include DOS386 stages/startup/libraries in each
+  advertised modern SDK with source-bound provider identity and installed/
+  relocated compilation. Publish named `.EXE` applications with their DPMI/
+  runtime requirements and independently verified guest receipts. The six
+  Linux/macOS/Windows host cells do not automatically supply a DOS guest.
+- [ ] EM01–EM06 and SC02/SC06: compare complete Cowgol/compact CrispBASIC
+  EM44 results with correctly specialized DOS386 native output; add shared
+  debugger/session metadata only while preserving true DPMI startup, guest
+  exit, exception and output behavior. The full native/Wasm EM runner and
+  instruction budget remain distinct from browser-side DOS execution.
+- [ ] W64-1/W64-4: review open #134's bounded i386/m68020 native long-long
+  work before reuse, then qualify every actually emitted wide operation/helper
+  and conversion on DOS386. That candidate adds neither complete EM integer64
+  nor wider DOS pointers. W64-2/W64-3 modern Linux/macOS/Windows ABI targets,
+  and conditional Linux RV64/FreeBSD, have independent profiles and tests.
+
+**Acceptance:** source-bound SDK/application releases pass the actual advertised
+DOSBox or downstream FreeDOS/CWSDPMI environment with corruption, startup,
+timeout and wrong-result controls. Existing counts stay tied to `51c3e61b`;
+new host packages or full-interpreter releases add no inherited guest evidence.
