@@ -12,7 +12,9 @@
  *   VC  a constant;
  *   VS  an address constant (a data label + offset);
  *   VR  a value in a register pair: R2:R3, R4:R5, R0:R1 or R6:R7;
- *   VL  a variable that is read lazily: a 2-byte local in idata;
+ *   VL  a variable that is read lazily: a 2-byte local in idata, or
+ *       a variable of the file in idata (s, a byte with byte set;
+ *       read before anything but a load or arithmetic, ra_vl_read);
  *   VF  a frame address: LB + a constant (lal, adp).
  *
  * An operation takes its operands from the model and leaves its result
@@ -58,6 +60,7 @@ struct ve {
 	long hi;     /* VR, VL: the value is below hi (unsigned), 0: unknown */
 	char s[120]; /* VS: the label */
 	int rom;     /* VS: the label is in .rom: its EM address is s + 0x8000 */
+	int byte;    /* VL with s: one byte, the high byte is 0 */
 };
 
 #define MAXV 64
@@ -92,7 +95,14 @@ static char* bsrc(struct ve* e, int i)
 	{
 		case VC: sprintf(buf[j], "#%d", (int)((e->v >> (8 * i)) & 0xff)); break;
 		case VR: sprintf(buf[j], "r%d", pairlo[e->r] + i); break;
-		case VL: sprintf(buf[j], "0x%02x", (int)e->v + i); break;
+		case VL:
+			if (e->byte && i)
+				strcpy(buf[j], "#0");
+			else if (e->s[0])
+				sprintf(buf[j], "%.120s+%ld", e->s, e->v + i);
+			else
+				sprintf(buf[j], "0x%02x", (int)e->v + i);
+			break;
 		default: fatal("ra: bad operand", NULL);
 	}
 	return buf[j];
@@ -220,7 +230,7 @@ static void push_entry(struct ve* e)
 				emitf("\tmov a,%s\n\tmov 0xf0,%s\n\tlcall .pushab\n", rn(e->r, 0), rn(e->r, 1));
 			break;
 		case VL:
-			emitf("\tmov a,0x%02x\n\tmov 0xf0,0x%02x\n\tlcall .pushab\n", (int)e->v, (int)e->v + 1);
+			emitf("\tmov a,%s\n\tmov 0xf0,%s\n\tlcall .pushab\n", bsrc(e, 0), bsrc(e, 1));
 			break;
 		case VF:
 			emitf("\tmov dptr,#%d\n\tlcall .lbadd\n", (int)(e->v & 0xffff));
@@ -276,6 +286,8 @@ static void push_vl(int addr)
 	vs[nv].k = VL;
 	vs[nv].v = addr;
 	vs[nv].hi = 0;
+	vs[nv].s[0] = 0;
+	vs[nv].byte = 0;
 	nv++;
 }
 
@@ -293,7 +305,7 @@ static void load_into(struct ve* src, int r)
 			emitf("\tmov %s,0x82\n\tmov %s,0x83\n", rn(r, 0), rn(r, 1));
 			break;
 		case VL:
-			emitf("\tmov %s,0x%02x\n\tmov %s,0x%02x\n", rn(r, 0), (int)src->v, rn(r, 1), (int)src->v + 1);
+			emitf("\tmov %s,%s\n\tmov %s,%s\n", rn(r, 0), bsrc(src, 0), rn(r, 1), bsrc(src, 1));
 			break;
 		case VF:
 			emitf("\tmov dptr,#%d\n\tlcall .lbadd\n\tmov %s,0x82\n\tmov %s,0x83\n",
@@ -386,7 +398,7 @@ static void before_write_var(int addr)
 {
 	int i;
 	for (i = 0; i < nv; i++)
-		if (vs[i].k == VL && vs[i].v > addr - 2 && vs[i].v < addr + 2)
+		if (vs[i].k == VL && !vs[i].s[0] && vs[i].v > addr - 2 && vs[i].v < addr + 2)
 		{
 			if (materialize(i) < 0)
 				i = -1; /* went to memory: look again from the bottom */
@@ -677,7 +689,7 @@ static void set_dptr(int i)
 		case VR: /* the item is used up: its pair is dead after this */
 			emitf("\tmov 0x82,%s" DEADMARK "\n\tmov 0x83,%s" DEADMARK "\n", rn(e->r, 0), rn(e->r, 1));
 			break;
-		case VL: emitf("\tmov 0x82,0x%02x\n\tmov 0x83,0x%02x\n", (int)e->v, (int)e->v + 1); break;
+		case VL: emitf("\tmov 0x82,%s\n\tmov 0x83,%s\n", bsrc(e, 0), bsrc(e, 1)); break;
 		case VF: emitf("\tmov dptr,#%d\n\tlcall .lbadd\n", (int)(e->v & 0xffff)); break;
 	}
 }
@@ -717,11 +729,12 @@ static void window_check(int i, int load)
 enum { B_ADD, B_SUB, B_AND, B_OR, B_XOR };
 
 static int byte_only(struct ve* e);
+static int low_byte_next(void);
 
 static void ra_binop(int op)
 {
 	struct ve *a, *b, src;
-	int d, i, fresh;
+	int d, i, fresh, low;
 	long hi;
 
 	need(2);
@@ -767,8 +780,9 @@ static void ra_binop(int op)
 		pop_n(1);
 		return;
 	}
-	/* commutative: the register operand on the left */
-	if (op != B_SUB && b->k == VR && a->k != VR)
+	/* commutative: the register operand on the left, a constant on the
+	 * right */
+	if (op != B_SUB && ((b->k == VR && a->k != VR) || (a->k == VC && b->k == VL)))
 	{
 		struct ve t = *a;
 		*a = *b;
@@ -788,11 +802,14 @@ static void ra_binop(int op)
 			d = alloc_pair(); /* a spill only takes items below */
 		dptr_sym(&sym);
 		emitf("\tmov a,%s\n\tadd a,0x82\n\tmov %s,a\n", bsrc(&src, 0), rn(d, 0));
-		if (one)
+		if (low_byte_next())
+			;
+		else if (one)
 			emitf("\tclr a\n");
 		else
 			emitf("\tmov a,%s\n", bsrc(&src, 1));
-		emitf("\taddc a,0x83\n\tmov %s,a\n", rn(d, 1));
+		if (!low_byte_next())
+			emitf("\taddc a,0x83\n\tmov %s,a\n", rn(d, 1));
 		hi = item_hi(&sym) && item_hi(&src) ? item_hi(&sym) + item_hi(&src) - 1 : 0;
 		pop_n(2);
 		push_vr(d);
@@ -825,7 +842,8 @@ static void ra_binop(int op)
 		src = *a;
 	if (op == B_SUB)
 		emitf("\tclr c\n");
-	for (i = 0; i < 2; i++)
+	low = low_byte_next();
+	for (i = 0; i < 2 - low; i++)
 	{
 		const char* ins;
 		/* constant byte shortcuts */
@@ -1264,7 +1282,7 @@ static int keep_below(int k, int result67)
 	{
 		if (vs[i].k == VR)
 			regs++;
-		else if (vs[i].k == VL && leaf)
+		else if (vs[i].k == VL && (leaf || vs[i].s[0]))
 			regs = 99; /* leaf block: not preserved (no calls in leaves anyway) */
 	}
 	if (regs > 3)
@@ -1757,8 +1775,20 @@ static int ra_logic4(int op)
 {
 	static const char* const ins[] = { "anl", "orl", "xrl" };
 	int i, k = op == op_and ? 0 : op == op_ior ? 1 : 2;
-	int bc = vs[nv - 1].k == VC && vs[nv - 2].k == VC;
-	long b = bc ? (vs[nv - 1].v & 0xffff) | (vs[nv - 2].v & 0xffff) << 16 : 0;
+	int bc;
+	long b;
+
+	if (nv >= 4 && vs[nv - 3].k == VC && vs[nv - 4].k == VC
+	    && !(vs[nv - 1].k == VC && vs[nv - 2].k == VC))
+	{
+		/* commutative: the constant on top */
+		struct ve t[2];
+		memcpy(t, &vs[nv - 4], sizeof t);
+		memcpy(&vs[nv - 4], &vs[nv - 2], sizeof t);
+		memcpy(&vs[nv - 2], t, sizeof t);
+	}
+	bc = vs[nv - 1].k == VC && vs[nv - 2].k == VC;
+	b = bc ? (vs[nv - 1].v & 0xffff) | (vs[nv - 2].v & 0xffff) << 16 : 0;
 
 	if (nv >= 4)
 	{
@@ -2105,6 +2135,68 @@ static int ra_quad(struct e_instr* p)
 }
 
 static struct e_instr* ra_next; /* the next instruction with code, or 0 */
+
+/* Whether the value the current instruction leaves is only stored as a
+ * byte: no-op conversions (loc 2; loc 2; ciu and the like), then a byte
+ * store -- ste of a byte in idata, or an address and sti 1. Its high
+ * byte need not be computed (M3.19). */
+static int ra_cur_op; /* the EM instruction ra_mnem translates */
+
+static int low_byte_next(void)
+{
+	struct e_instr* q = ra_next;
+	struct e_instr* end = body + nbody;
+	int k = 0;
+#define LB_NEXT() \
+	do { \
+		q++; \
+		while (q < end && q->em_type == EM_MNEM && (q->em_opcode == op_lin \
+		    || q->em_opcode == op_lni || q->em_opcode == op_nop)) \
+			q++; \
+		if (q >= end || q->em_type != EM_MNEM) \
+			return 0; \
+	} while (0)
+	if (!q || q < body || q >= end)
+		return 0;
+	switch (ra_cur_op)
+	{
+		case op_adi: case op_adu: case op_sbi: case op_sbu: case op_and: case op_ior:
+		case op_xor: case op_inc: case op_dec:
+			break;
+		default:
+			return 0; /* (lof, stf: an address) */
+	}
+	for (;;)
+	{
+		struct e_instr* q2;
+		if (q->em_opcode != op_loc || q->em_argtype != cst_ptyp || q->em_cst != 2)
+			break;
+		q2 = q;
+		LB_NEXT();
+		if (q->em_opcode != op_loc || q->em_argtype != cst_ptyp || q->em_cst != 2)
+		{
+			q = q2;
+			break;
+		}
+		LB_NEXT();
+		if (q->em_opcode != op_ciu && q->em_opcode != op_cii && q->em_opcode != op_cuu
+		    && q->em_opcode != op_cui)
+			return 0;
+		LB_NEXT();
+		if (++k > 4)
+			return 0;
+	}
+	if (q->em_opcode == op_ste && is_idata(q) && idata_byte(q))
+		return 1;
+	if (q->em_opcode == op_lae || q->em_opcode == op_lal || q->em_opcode == op_lol
+	    || q->em_opcode == op_loe)
+	{
+		LB_NEXT();
+		return q->em_opcode == op_sti && q->em_argtype == cst_ptyp && q->em_cst == 1;
+	}
+#undef LB_NEXT
+	return 0;
+}
 static int ra_used_next;        /* ra_mnem (or ra_quad) consumed it */
 
 /* A rom of one code label, loaded (case.h): the label's address. */
@@ -2219,6 +2311,29 @@ static void ra_case(struct casetab* t)
 	ra_dead = 1;
 }
 
+/* The file's idata variables the model reads lazily (VL with s) are read
+ * before any instruction but a load, arithmetic, a compare or a branch:
+ * one that may store, call, or leave the model to the first path. */
+static void ra_vl_read(int op)
+{
+	int i;
+	switch (op)
+	{
+		case op_loc: case op_lol: case op_loe: case op_lae: case op_lal: case op_ldc:
+		case op_adi: case op_sbi: case op_adu: case op_sbu: case op_and: case op_ior:
+		case op_xor: case op_com: case op_ngi: case op_cmi: case op_cmu: case op_cms:
+		case op_zeq: case op_zne: case op_zlt: case op_zle: case op_zgt: case op_zge:
+		case op_beq: case op_bne: case op_blt: case op_ble: case op_bgt: case op_bge:
+		case op_teq: case op_tne: case op_tlt: case op_tle: case op_tgt: case op_tge:
+		case op_cii: case op_ciu: case op_cui: case op_cuu: case op_exg:
+		case op_lin: case op_lni: case op_nop: case op_bra:
+			return;
+	}
+	for (i = 0; i < nv; i++)
+		if (vs[i].k == VL && vs[i].s[0] && materialize(i) < 0)
+			i = -1; /* went to memory: look again from the bottom */
+}
+
 /* Translate p; 0 if this path does not (then the first path does). */
 static int ra_mnem(struct e_instr* p)
 {
@@ -2238,6 +2353,8 @@ static int ra_mnem(struct e_instr* p)
 			line_info(p); /* -Gline (M5.2): labels on this path too */
 		return 1; /* no code, and no effect on the call state below */
 	}
+	ra_vl_read(op);
+	ra_cur_op = op;
 	if (op != op_asp && op != op_lfr)
 		ra_skip_asp = ra_result67 = 0;
 	if (op != op_asp)
@@ -2287,7 +2404,7 @@ static int ra_mnem(struct e_instr* p)
 					set_dptr(nv - 1);
 					emitf("\tmov 0x%02x,0x82\n\tmov 0x%02x,0x83\n", a, a + 1);
 				}
-				else if (!(vs[nv - 1].k == VL && vs[nv - 1].v == a))
+				else if (!(vs[nv - 1].k == VL && !vs[nv - 1].s[0] && vs[nv - 1].v == a))
 				{
 					const char* m = vs[nv - 1].k == VR ? DEADMARK : "";
 					emitf("\tmov 0x%02x,%s%s\n\tmov 0x%02x,%s%s\n", a, bsrc(&vs[nv - 1], 0), m,
@@ -2349,10 +2466,25 @@ static int ra_mnem(struct e_instr* p)
 				ra_lab_const(case_inline(p)); /* (case.h) */
 				return 1;
 			}
+			if (is_idata(p))
+			{
+				/* a variable in idata (idata_scan): read lazily */
+				if (nv == MAXV)
+					flush_n(1);
+				if (p->em_argtype == nof_ptyp)
+					snprintf(vs[nv].s, sizeof(vs[nv].s), ".D%ld", (long)p->em_dlb);
+				else
+					snprintf(vs[nv].s, sizeof(vs[nv].s), "%s%s", dpfx(p->em_dnam), p->em_dnam);
+				vs[nv].k = VL;
+				vs[nv].v = (long)(p->em_off & 0xffff);
+				vs[nv].byte = idata_byte(p);
+				vs[nv].hi = vs[nv].byte ? 0x100 : 0;
+				nv++;
+				return 1;
+			}
 			r = alloc_pair();
 			if (is_idata(p))
 			{
-				/* a variable in idata (idata_scan) */
 				emitf("\tmov %s,%s\n\tmov %s,%s\n", rn(r, 0), idata_addr(p, 0), rn(r, 1),
 				    idata_byte(p) ? "#0" : idata_addr(p, 1));
 				push_vr(r);
@@ -2870,11 +3002,15 @@ static int ra_mnem(struct e_instr* p)
 				push_vr(P67);
 				return 1;
 			}
-			{
-				int r = alloc_pair();
-				emitf("\tmov %s,0x%02x\n\tmov %s,0x%02x\n", rn(r, 0), FRA, rn(r, 1), FRA + 1);
-				push_vr(r);
-			}
+			/* .fra, read lazily (ra_vl_read: before the next call) */
+			if (nv == MAXV)
+				flush_n(1);
+			snprintf(vs[nv].s, sizeof(vs[nv].s), "0x%02x", FRA);
+			vs[nv].k = VL;
+			vs[nv].v = 0;
+			vs[nv].byte = 0;
+			vs[nv].hi = 0;
+			nv++;
 			return 1;
 		case op_ret:
 			if (ovl_cur && p->em_argtype == cst_ptyp && n == 4)
@@ -3167,13 +3303,17 @@ static int names_reg(const char* l, int r)
 
 static int fold_dead_move(char** ln, size_t i)
 {
-	int r, dir;
+	int r, dir = -1;
 	size_t k;
-	char want[16], ds[8];
-	if (sscanf(ln[i], "\tmov 0x%x,r%d", &dir, &r) != 2 || !strstr(ln[i], DEADMARK))
+	char want[16], ds[100];
+	if (sscanf(ln[i], "\tmov 0x%x,r%d", &dir, &r) == 2 && strstr(ln[i], DEADMARK))
+		snprintf(ds, sizeof ds, "0x%02x", dir);
+	else if (sscanf(ln[i], "\tmov %95[^,],r%d", ds, &r) == 2 && (ds[0] == '_'
+	    || (ds[0] == '.' && ds[1] == 'D')) && strstr(ln[i], SFRMARK))
+		dir = -1; /* a variable in idata, stored as the pair dies (M3.19) */
+	else
 		return 0;
 	snprintf(want, sizeof want, "\tmov r%d,a", r);
-	snprintf(ds, sizeof ds, "0x%02x", dir);
 	for (k = i; k-- > 0 && i - k <= 8;)
 	{
 		const char* l = ln[k];
@@ -3183,10 +3323,10 @@ static int fold_dead_move(char** ln, size_t i)
 		{
 			/* longer than the line it replaces: a string of its own
 			 * (a few per procedure; not freed) */
-			char* t = malloc(16);
+			char* t = malloc(strlen(ds) + 16);
 			if (!t)
 				fatal("out of memory", NULL);
-			snprintf(t, 16, "\tmov %s,a", ds);
+			sprintf(t, "\tmov %s,a", ds);
 			ln[k] = t;
 			ln[i][0] = 0;
 			return 1;
