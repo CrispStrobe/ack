@@ -160,54 +160,109 @@ def cases():
 def run_command(argv, work, env, timeout, stem):
     started = time.monotonic()
     record = {"argv": list(map(str, argv)), "cwd": str(work), "ACKDIR": env["ACKDIR"],
-              "timeout_seconds": timeout, "timed_out": False, "returncode": None}
-    try:
-        process = subprocess.Popen(record["argv"], cwd=work, env=env, stdin=subprocess.DEVNULL,
-                                   stdout=subprocess.PIPE, stderr=subprocess.PIPE,
-                                   start_new_session=(os.name == "posix"))
+              "timeout_seconds": timeout, "timed_out": False, "returncode": None,
+              "capture_stable": True}
+    paths = {name: work / (stem + "." + name) for name in ("stdout", "stderr")}
+    # File-backed capture does not wait forever for inherited pipe handles
+    # after the driver dies. Hash only after the required cleanup is confirmed.
+    with paths["stdout"].open("xb") as stdout, paths["stderr"].open("xb") as stderr:
         try:
-            stdout, stderr = process.communicate(timeout=timeout)
-        except subprocess.TimeoutExpired:
-            record["timed_out"] = True
-            if os.name == "posix":
+            process = subprocess.Popen(record["argv"], cwd=work, env=env,
+                                       stdin=subprocess.DEVNULL, stdout=stdout, stderr=stderr,
+                                       start_new_session=(os.name == "posix"))
+        except OSError as error:
+            record["spawn_error"] = str(error)
+            stderr.write(str(error).encode())
+        else:
+            try:
+                record["returncode"] = process.wait(timeout=timeout)
+            except subprocess.TimeoutExpired:
+                record["timed_out"] = True
+            abnormal = (record["timed_out"] or process.returncode is not None
+                        and (process.returncode < 0 or os.name == "nt" and process.returncode >= 0x80000000))
+            if abnormal:
+                cleanup = {"strategy": "posix-process-group" if os.name == "posix" else "windows-taskkill-tree",
+                           "confirmed": False, "leader_reaped": False, "errors": []}
+                record["cleanup"] = cleanup
+                tree_stopped = False
+                if os.name == "posix":
+                    try:
+                        os.killpg(process.pid, signal.SIGKILL)
+                        tree_stopped = True
+                    except ProcessLookupError:
+                        tree_stopped = True  # The entire group has already gone.
+                    except OSError as error:
+                        cleanup["errors"].append(str(error))
+                else:
+                    # Kill the tree while the driver PID still exists. Killing
+                    # only ack.exe would leave its _spawnvp compiler children.
+                    system_root = env.get("SystemRoot") or env.get("SYSTEMROOT")
+                    taskkill = str(Path(system_root) / "System32/taskkill.exe") if system_root else "taskkill"
+                    command = [taskkill, "/PID", str(process.pid), "/T", "/F"]
+                    cleanup["argv"] = command
+                    cleanup["timeout_seconds"] = 5
+                    cleanup["returncode"] = None
+                    killer = None
+                    with (work / (stem + ".cleanup.stdout")).open("xb") as kill_out, \
+                         (work / (stem + ".cleanup.stderr")).open("xb") as kill_err:
+                        try:
+                            killer = subprocess.Popen(command, env=env, stdin=subprocess.DEVNULL,
+                                                      stdout=kill_out, stderr=kill_err)
+                            cleanup["returncode"] = killer.wait(timeout=5)
+                            tree_stopped = cleanup["returncode"] == 0
+                        except (OSError, subprocess.TimeoutExpired) as error:
+                            cleanup["errors"].append(str(error))
+                        finally:
+                            if killer is not None and killer.poll() is None:
+                                try:
+                                    killer.kill()
+                                except OSError as error:
+                                    cleanup["errors"].append(str(error))
+                                try:
+                                    killer.wait(timeout=5)
+                                except subprocess.TimeoutExpired as error:
+                                    cleanup["errors"].append(str(error))
+                    # Preserve the cleanup tool's observations even on failure;
+                    # they are not described as stable compiler output.
+                    cleanup["stdout_path"] = stem + ".cleanup.stdout"
+                    cleanup["stderr_path"] = stem + ".cleanup.stderr"
+                # A fallback stops the leader if tree cleanup failed, but does
+                # not establish that its descendants stopped.
+                if process.poll() is None:
+                    try:
+                        process.kill()
+                    except OSError as error:
+                        cleanup["errors"].append(str(error))
                 try:
-                    os.killpg(process.pid, signal.SIGKILL)
-                except ProcessLookupError:
-                    pass
-            else:
-                process.kill()
-            stdout, stderr = process.communicate()
-        record["returncode"] = process.returncode
-        if record["timed_out"] or process.returncode < 0:
-            # A reaped leader can leave descendants writing evidence files.
-            # Stop the whole group before hashing outputs, as the library
-            # rebuild harness does for timeout and signal termination.
-            if os.name == "posix":
-                try:
-                    os.killpg(process.pid, signal.SIGKILL)
-                except ProcessLookupError:
-                    pass
-            elif process.poll() is None:
-                process.kill()
-            process.wait()
-            record["process_group_cleanup"] = True
-    except OSError as error:
-        record["spawn_error"] = str(error)
-        stdout, stderr = b"", str(error).encode()
+                    record["returncode"] = process.wait(timeout=5)
+                    cleanup["leader_reaped"] = True
+                except subprocess.TimeoutExpired as error:
+                    cleanup["errors"].append(str(error))
+                cleanup["confirmed"] = tree_stopped and cleanup["leader_reaped"]
+                record["capture_stable"] = cleanup["confirmed"]
+                if os.name == "posix":
+                    record["process_group_cleanup"] = cleanup["confirmed"]
+                else:
+                    record["process_tree_cleanup"] = cleanup["confirmed"]
     record["duration_seconds"] = round(time.monotonic() - started, 6)
+    observed = {}
+    for name, path in paths.items():
+        if record["capture_stable"]:
+            observed[name] = path.read_bytes()
+            record[name] = file_record(path, work.parent)
+        else:
+            observed[name] = b""
+            record[name] = {"path": str(path.relative_to(work.parent)), "capture_stable": False}
     record["signal_or_sanitizer_failure"] = (
-        record["returncode"] is not None and record["returncode"] < 0
-        or bool(CRASH.search((stdout + stderr).decode(errors="replace"))))
-    for name, data in (("stdout", stdout), ("stderr", stderr)):
-        path = work / (stem + "." + name)
-        path.write_bytes(data)
-        record[name] = file_record(path, work.parent)
-    record["stderr_text"] = stderr.decode(errors="replace")
+        record["returncode"] is not None
+        and (record["returncode"] < 0 or os.name == "nt" and record["returncode"] >= 0x80000000)
+        or bool(CRASH.search((observed["stdout"] + observed["stderr"]).decode(errors="replace"))))
+    record["stderr_text"] = observed["stderr"].decode(errors="replace")
     return record
 
 
 def healthy(record):
-    return (not record["timed_out"] and not record["signal_or_sanitizer_failure"]
+    return (record["capture_stable"] and not record["timed_out"] and not record["signal_or_sanitizer_failure"]
             and "spawn_error" not in record)
 
 
@@ -254,6 +309,11 @@ def main():
     def command(argv, stem):
         record = run_command(argv, work, env, args.timeout, stem)
         report["commands"].append(record)
+        if not record["capture_stable"]:
+            report["status"] = "failed"
+            report["failures"] = ["process-tree cleanup was not confirmed; remaining checks were not run"]
+            save()
+            raise RuntimeError(report["failures"][0] + "; retained " + str(output / "report.json"))
         return record
 
     def compile_case(case, reject):

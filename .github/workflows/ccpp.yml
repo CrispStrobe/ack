@@ -501,6 +501,8 @@ jobs:
         name: ack-mips-tables-windows-${{ github.sha }}
         path: .obj/mips-table-reproducibility/
         if-no-files-found: warn
+    - name: Check bounded compiler process capture
+      run: python3 tests/wide-integers/process-controls.py --output .obj/em-library-reproducibility/wide-constant-processes
     - name: build
       run: |
         python3 -m pip install --target .obj/python-deps libconf==2.0.1
