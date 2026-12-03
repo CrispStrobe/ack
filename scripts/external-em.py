@@ -85,8 +85,10 @@ def build(ack, model, runtime, target, source, output, optimize=False, env=None,
     source = Path(source)
     data = source.read_bytes() if source.suffix == ".e" else None
     flags = validate_request(model, runtime, target, source, data)
-    command = [str(ack)] + flags + (["-O"] if optimize else []) + [str(source), "-o", str(output)]
-    result = subprocess.run(command, env=env, capture_output=True, timeout=timeout)
+    output = Path(output).resolve()
+    command = [str(ack)] + flags + (["-O"] if optimize else []) + [str(source.resolve()), "-o", str(output)]
+    # ACK leaves intermediate .k/.m/.o files in its working directory.
+    result = subprocess.run(command, cwd=output.parent, env=env, capture_output=True, timeout=timeout)
     if result.returncode != 0:
         raise ExternalEMError("ack failed (%d): %s" % (result.returncode,
                                                        result.stderr.decode(errors="replace").strip()))

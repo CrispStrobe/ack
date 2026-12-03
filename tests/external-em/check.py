@@ -129,6 +129,8 @@ def live(args, report):
                        "--runtime", "c", "-o", work / "driver.out", FIXTURE])
     expect("driver-cli-builds", with_driver.returncode == 0 and run([interpreter, work / "driver.out"]).returncode
            == EXPECTED_EXIT)
+    stray = sorted(path.name for path in ROOT.iterdir() if path.suffix in (".k", ".m", ".o"))
+    expect("no-intermediates-in-source-tree", not stray, stray)
     return failures
 
 
