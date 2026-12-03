@@ -210,6 +210,10 @@ static void case_scan(void)
 		else
 			t->csb = -2; /* named otherwise */
 	}
+	if (getenv("I51_CASE_DEBUG"))
+		for (i = 0; i < ncasetabs; i++)
+			fprintf(stderr, "case .D%ld: kind %d, %d items, ok %d\n", casetabs[i].dlb,
+			    casetabs[i].csb, casetabs[i].n, casetabs[i].csb >= 0 && case_ok(&casetabs[i]));
 	for (i = j = 0; i < ncasetabs; i++)
 		if (casetabs[i].csb >= 0 && case_ok(&casetabs[i]))
 			casetabs[j++] = casetabs[i];
