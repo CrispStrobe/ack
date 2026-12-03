@@ -129,7 +129,7 @@ python3 tests/external-em/check.py --staging .obj/staging \
 ## In the browser (Wasm package)
 
 The hosted compiler accepts `language: 'em'`, `runtime: 'c'` and an explicit
-model. EM22 can target `em22` or `cpm`, and EM44 can target `em44` or
+model. EM22 can target `em22`, `cpm` or `pc86`, and EM44 can target `em44` or
 `linux386`. A package advertises its available targets per model.
 It refuses the same inputs as `scripts/external-em.py` before any worker
 starts, plus `.k` input without the compact-EM magic and preprocessor
@@ -139,13 +139,15 @@ full EM interpreter. Use `createCpmRunner()` for the CP/M `.COM` output. See
 [the Wasm guide](WASM.md#run-an-external-em-program).
 `tests/wasm/external-em.mjs` checks the fixtures' exact output and status
 through the Wasm compiler and runners, byte equality with native ACK for all
-four targets at `-O0`/`-O1`, compact input, and timeout, cancellation,
+five targets at `-O0`/`-O1`, compact input, and timeout, cancellation,
 output-limit, instruction-limit (`instructionLimit`, `INSTRUCTION_LIMIT`)
 and recovery controls in Node workers. CI includes those checks in the Wasm
 release workflow. A local Chromium check covered EM44 compile, run, timeout,
 and recovery.
 
-The browser route does not offer `pc86`; it is a native destination only.
+The Wasm compiler can produce `pc86` boot images. Execution qualification
+uses the native 8086 emulator; the public browser API does not expose a PC86
+runner or a guest exit status for its terminal-loop convention.
 
 Not covered yet: EM24, other native targets (including `msdos86`), `pc86`
 in the browser, a browser-engine gate for the EM runner, and mixed-language

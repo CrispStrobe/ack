@@ -22,26 +22,26 @@ and qualification changes.
 
 ## Current implementation checkpoint — 3 December 2026
 
-This reconciliation preserves ACK main
-[`fcb1bb595a5f8d8a50963127993ff999cd42dead`](https://github.com/CrispStrobe/ack/tree/fcb1bb595a5f8d8a50963127993ff999cd42dead),
-tree `7fb24ec9128168c13cf162b65434acdb9efab69c`. The configured default
+The reconciliation base is ACK main
+[`b98cfcae083977f92fdeff0f493d6de2cf898d13`](https://github.com/CrispStrobe/ack/tree/b98cfcae083977f92fdeff0f493d6de2cf898d13),
+tree `c6603075f44285c60f01750cfc8aa44db8da51f8`. The configured default
 branch is `main`; the separate compatibility branch named `default` was at
 `13eee468bcae3f8374efb3413ed8f4cd4b340a1b`. The original planning and audit
 identities below remain historical evidence, not the current implementation.
 
 | Work | Merged capability or candidate at this checkpoint | Remaining acceptance boundary |
 | --- | --- | --- |
-| EM01 | [#130](https://github.com/CrispStrobe/ack/pull/130) supplies native external EM44/C-runtime ingress; [#137](https://github.com/CrispStrobe/ack/pull/137) adds EM22/CP-M and [#141](https://github.com/CrispStrobe/ack/pull/141) native pc86. | Complete ABI, malformed-input and clean-package coverage, EM24 and additional destinations remain open. CP/M and pc86 retain distinct console/exit conventions; pc86 is not a browser route. |
-| EM05 | [#133](https://github.com/CrispStrobe/ack/pull/133)/[#135](https://github.com/CrispStrobe/ack/pull/135) supply public `.e`/`.k` EM44 input, `createEmRunner()` and its publication gate; [#140](https://github.com/CrispStrobe/ack/pull/140) extends the packaged compiler/runners to EM22/CP-M with per-model targets. | Node gates and a recorded Chromium smoke remain bounded evidence. Complete consumer toolchains, the three-engine external-EM gate, editor integration and source debugging stay open. |
+| EM01 | [#130](https://github.com/CrispStrobe/ack/pull/130) supplies native external EM44/C-runtime ingress; [#137](https://github.com/CrispStrobe/ack/pull/137) adds EM22/CP-M and [#141](https://github.com/CrispStrobe/ack/pull/141) native pc86. | Complete ABI, malformed-input and clean-package coverage, EM24 and additional destinations remain open. CP/M and pc86 retain distinct console/exit conventions; PC86 execution qualification uses the native emulator. |
+| EM05 | [#133](https://github.com/CrispStrobe/ack/pull/133)/[#135](https://github.com/CrispStrobe/ack/pull/135) supply public `.e`/`.k` EM44 input, `createEmRunner()` and its publication gate; [#140](https://github.com/CrispStrobe/ack/pull/140) extends the packaged compiler/runners to EM22/CP-M with per-model targets; [#144](https://github.com/CrispStrobe/ack/pull/144) adds compilation to PC86 boot images. | Node gates and a recorded Chromium smoke remain bounded evidence. Complete consumer toolchains, the three-engine external-EM gate, editor integration and source debugging stay open. |
 | SC02/SC06 | [#138](https://github.com/CrispStrobe/ack/pull/138) adds `em_int -n` and the public `instructionLimit` request field with boundary, failure and recovery controls. | Executed-work/trap-location reporting, bounded host operations and a pause/step/frame/value session protocol are further work. Wall deadlines/cancellation remain necessary. |
-| W64-1 | Open [#134](https://github.com/CrispStrobe/ack/pull/134), head `33fe687592ae73fd49b5d6880a4d001629654900`, repairs and audits existing native C long-long boundaries on i386/m68020. | Candidate evidence is not merged support. It does not add general integer64 execution to `em_int`, 64-bit addresses or a native64 backend; native macOS qualification remains unresolved. |
-| SC01 | Draft [#136](https://github.com/CrispStrobe/ack/pull/136), reconciled candidate `08dbcd67e99a40c3768cd7ae060afabd4e8b82dc`, derives source-bound storage models and preserves the merged EM22/per-model API. Original head `e4f3a179` passed its [full Wasm gate](https://github.com/CrispStrobe/ack/actions/runs/47100808522), native, numerical and consumer push checks. | The candidate's fresh [combined-source Wasm gate](https://github.com/CrispStrobe/ack/actions/runs/47138711025) has been requested. It is not delivered; original passes do not qualify changed source, and storage widths do not complete the shared semantics/evidence schema. |
+| W64-1 | Open [#134](https://github.com/CrispStrobe/ack/pull/134), reconciled head `a8e103441c707be89c304fbdf936ddb209c142e0`, repairs and audits existing native C long-long boundaries on i386/m68020. | Candidate evidence is not merged support. It does not add general integer64 execution to `em_int`, 64-bit addresses or a native64 backend; its fresh full Wasm gate and integration remain open. |
+| SC01 | The bounded [#136 storage adapter](https://github.com/CrispStrobe/ack/pull/136) derives source-bound default models and preserves the EM22/per-model API. Fresh `08dbcd67` Linux compiler, numerical and full Wasm gates passed; implementation-identical consumer and inherited #143 checks retain their own source identities. [Independent package/matrix evidence](https://github.com/CrispStrobe/ack/tree/c56b16884b758430c11905f5ef0ec30332575507/doc/audit/2026-12-03/target-data-models/em22-reconciliation/fresh-qualification) qualifies the earlier reviewed composition `88234b32`. The later #144 reconciliation adds five metadata controls and regular hosted PC86 boot checks; its combined W64 hosted qualification remains pending. | Declared widths do not complete shared arithmetic/overflow semantics, host/target/route distinctions, resource budgets or stage-specific consumer evidence. Those broader SC01 fields and adapters remain open. |
 
 Merged i51 #131 floating-runtime, #142 size-gap and #143 asm51 reference
 cross-check work are preserved in this main revision, together with roadmap
 #139. Open #127 (MINIX68K C pilot) and #134 (W64 repairs) retain separate
-review and execution gates. This documentation pass adds no
-implementation or execution results.
+review and execution gates. The storage adapter has its linked qualification;
+the broader roadmap keeps its separate implementation and execution gates.
 
 The preceding 13:35 CET intake recorded a source-addressed
 [Wasm package at `4dd50ab9`](https://github.com/CrispStrobe/ack/releases/tag/brickwright-wasm-4dd50ab9ad4d7674fbc9211ce984bfaf31220c38)

@@ -31,7 +31,7 @@ function fixture(selected = Object.keys(models)) {
       defaultTarget: selected[0], dataModelSchemaVersion: 1, targetDetails: details}};
 }
 function externalFixture(externalModels = {
-  em22: {word: 2, pointer: 2, targets: ['em22', 'cpm']},
+  em22: {word: 2, pointer: 2, targets: ['em22', 'cpm', 'pc86']},
   em44: {word: 4, pointer: 4, targets: ['em44', 'linux386']},
 }) {
   const targets = Object.values(externalModels).flatMap(model => model.targets);
@@ -111,6 +111,7 @@ for (const externalModels of [
   undefined,
   {em22: {word: 2, pointer: 2, targets: ['em22']}},
   {em22: {word: 2, pointer: 2, targets: ['cpm']}},
+  {em22: {word: 2, pointer: 2, targets: ['pc86']}},
   {em44: {word: 4, pointer: 4, targets: ['em44', 'linux386']}},
   {em22: {word: 2, pointer: 2, targets: ['cpm']},
     em44: {word: 4, pointer: 4, targets: ['linux386']}},
@@ -147,6 +148,7 @@ for (const hasDataModels of [true, false]) check(() => {
 // 2/4 case isolates the word comparison. Neither is an EM22/EM44 ABI.
 for (const [target, wordBytes, pointerBytes] of [
   ['cpm', 2, 4], ['cpm', 4, 4], ['linux386', 2, 4], ['linux386', 2, 2],
+  ['pc86', 2, 4], ['pc86', 4, 4],
 ]) check(() => {
   const manifest = externalFixture();
   const model = manifest.capabilities.targetDetails[target].dataModel;
@@ -158,6 +160,16 @@ for (const [target, wordBytes, pointerBytes] of [
   compilerCapabilities(declarationOnly);
   assert.throws(() => compilerCapabilities(manifest), error => error.code === 'INVALID_PACKAGE' &&
     /External EM capability conflicts/.test(error.message));
+});
+check(() => {
+  const manifest = externalFixture({em22: {word: 2, pointer: 2, targets: ['pc86']}});
+  manifest.capabilities.targetDetails.pc86.stages = [stage];
+  assert.throws(() => compilerCapabilities(manifest), error => error.code === 'INVALID_PACKAGE');
+});
+check(() => {
+  const manifest = externalFixture({em44: {word: 4, pointer: 4, targets: ['pc86']}});
+  assert.throws(() => compilerCapabilities(manifest), error => error.code === 'INVALID_PACKAGE' &&
+    /Invalid external EM model: em44/.test(error.message));
 });
 
 const payload = {schemaVersion: 1, files: []};

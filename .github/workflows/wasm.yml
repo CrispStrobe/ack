@@ -397,6 +397,7 @@ jobs:
           node tests/wasm/external-em.mjs --package .obj/wasm/extracted
           --native-ackdir .obj/wasm/native/staging
           --linux386-runner "$(command -v qemu-i386)"
+          --pc86-emu .obj/wasm/native/plat/pc86/emu/+emu/emu
           --output .obj/wasm/external-em
       - name: Compare full Occam runtime execution on native and Wasm EM hosts
         run: |
