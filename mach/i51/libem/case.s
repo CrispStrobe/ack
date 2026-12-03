@@ -8,7 +8,35 @@
 ! Case jumps. Descriptors are in xdata, or in the code window; their
 ! jump targets are code addresses.
 
-.define .csa, .csb
+.define .csa, .csb, .ccase
+
+! The jump of both (a routine of its own, so that a program with only
+! one kind of case table links only that one): to the target R6:R7, or
+! to the default of the descriptor at .t0:.t1 when it is 0; with no
+! default either, the trap ECASE.
+.ccase:
+	mov a,r6
+	orl a,r7
+	jnz .cjump
+.cdefault:
+	mov DPL,.t0
+	mov DPH,.t1
+#ifdef __I51_CODEWIN
+	lcall .ldp16	! may be in the code window
+#else
+	lcall .ld16	! may be in the code window
+#endif
+	mov a,r6
+	orl a,r7
+	jnz .cjump
+	mov r6,#ECASE
+	mov r7,#0
+	ljmp .trapu
+.cjump:
+	mov DPL,r6
+	mov DPH,r7
+	clr a
+	jmp @a+dptr
 
 ! Index table: [default][lower bound][upper - lower][targets...].
 .csa:
@@ -41,13 +69,13 @@
 	mov a,r7
 	subb a,r3
 	mov r7,a		! index - lower (signed)
-	jb ACC7,.cdefault
+	jb ACC7,1f
 	clr c
 	mov a,.t2
 	subb a,r6
 	mov a,.t3
 	subb a,r7
-	jc .cdefault		! beyond the range
+	jc 1f			! beyond the range
 	mov a,r6		! target at descriptor + 6 + 2 * index
 	add a,r6
 	mov r6,a
@@ -69,32 +97,11 @@
 #ifdef __I51_CODEWIN
 	lcall .ldp16	! may be in the code window
 #else
-	lcall .ld16
+	lcall .ld16	! may be in the code window
 #endif
-	mov a,r6
-	orl a,r7
-	jz .cdefault
-	sjmp .cjump
-
-.cdefault:
-	mov DPL,.t0
-	mov DPH,.t1
-#ifdef __I51_CODEWIN
-	lcall .ldp16	! may be in the code window
-#else
-	lcall .ld16
-#endif
-	mov a,r6
-	orl a,r7
-	jnz .cjump
-	mov r6,#ECASE
-	mov r7,#0
-	ljmp .trapu
-.cjump:
-	mov DPL,r6
-	mov DPH,r7
-	clr a
-	jmp @a+dptr
+	ljmp .ccase
+1:
+	ljmp .cdefault
 
 ! Search table: [default][count] then count pairs [value][target].
 .csb:
@@ -120,7 +127,7 @@
 1:
 	mov a,.t2
 	orl a,.t3
-	jz .cdefault
+	jz 4f
 #ifdef __I51_CODEWIN
 	lcall .ldp16		! value
 #else
@@ -138,10 +145,7 @@
 #else
 	lcall .ld16		! target
 #endif
-	mov a,r6
-	orl a,r7
-	jz .cdefault
-	sjmp .cjump
+	ljmp .ccase
 2:
 	inc dptr
 	inc dptr
@@ -151,3 +155,5 @@
 3:
 	dec .t2
 	sjmp 1b
+4:
+	ljmp .cdefault

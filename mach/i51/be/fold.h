@@ -11,10 +11,10 @@
  * one that never jumps goes, and so does the code from a bra up to the
  * label it jumps to when no other label lies between.
  *
- * Folded: adi adu sbi sbu mli mlu and ior xor sli slu sri sru dvu rmu (dvi
- * rmi with operands not negative), ngi com cmi cmu cms of 2 and 4 bytes,
- * cii ciu cui cuu between 1, 2 and 4 bytes, beq bne blt ble bgt bge and
- * zeq zne zlt zle zgt zge. Nothing that would trap (a division by zero,
+ * Folded: adi adu sbi sbu mli mlu and ior xor sli slu sri sru dvu rmu dvi
+ * rmi (truncating toward zero, as the runtime does), ngi com cmi cmu cms
+ * of 2 and 4 bytes, cii ciu cui cuu between 1, 2 and 4 bytes, beq bne blt
+ * ble bgt bge and zeq zne zlt zle zgt zge. Nothing that would trap (a division by zero,
  * a shift out of range) is folded.
  */
 
@@ -94,7 +94,9 @@ static int fold_binary(int op, int size, unsigned long x, unsigned long y, unsig
 			*r = op == op_dvu ? x / y : x % y;
 			break;
 		case op_dvi: case op_rmi:
-			if (sx < 0 || sy <= 0)
+			/* the runtime truncates toward zero, as C does; not the
+			 * one quotient that does not fit */
+			if (sy == 0 || (sy == -1 && sx == (size == 4 ? -2147483647L - 1 : -32768L)))
 				return 0;
 			*r = op == op_dvi ? (unsigned long)(sx / sy) : (unsigned long)(sx % sy);
 			break;
@@ -234,6 +236,15 @@ static int fold_pass(void)
 		int size;
 		if (p->em_type != EM_MNEM)
 			continue;
+		/* cms 2 tested for zero only: xor 2 (zero if equal, as cms) */
+		if (p->em_opcode == op_cms && p->em_argtype == cst_ptyp && p->em_cst == 2 && j >= 0
+		    && (body[j].em_opcode == op_teq || body[j].em_opcode == op_tne
+		        || body[j].em_opcode == op_zeq || body[j].em_opcode == op_zne))
+		{
+			p->em_opcode = op_xor;
+			changed = 1;
+			continue;
+		}
 		/* a conversion to the same size, of words: nothing */
 		if (p->em_opcode == op_loc && p->em_argtype == cst_ptyp && p->em_cst == 2 && k >= 0
 		    && body[j].em_opcode == op_loc && body[j].em_argtype == cst_ptyp
@@ -360,6 +371,255 @@ static int fold_pass(void)
 			fold_nop(k);
 			changed = 1;
 		}
+	}
+	return changed;
+}
+
+/*
+ * Narrowing. (uint8_t)((int32_t)x | (int32_t)y) converts to longs and
+ * back: only the low word of the long operation is used, and the low
+ * word of a sum, difference, product or logical operation depends only
+ * on the low words of its operands. A conversion of 4 bytes to 2 or 1
+ * makes the long expression under it a word expression where every
+ * part of it allows: a widening of a word (loc 2; loc 4; cxx) goes, a
+ * long constant or load becomes a word one (the low word is first, at
+ * the lower address), adi ... xor of 4 become ones of 2. The pieces are
+ * found by their stack effects, walking back; anything else (a label, a
+ * call, an operation whose low word depends on the high words) stops it.
+ */
+
+/* The instruction with code before body[i], or -1 (as fold_next). */
+static long fold_prev(long i)
+{
+	for (i--; i >= 0; i--)
+	{
+		struct e_instr* p = &body[i];
+		if (p->em_type != EM_MNEM)
+			return -1;
+		if (p->em_opcode != op_lin && p->em_opcode != op_lni && p->em_opcode != op_nop)
+			return i;
+	}
+	return -1;
+}
+
+/* The stack effect of body[i] in bytes; 0 if not known. */
+static int fold_effect(long i, int* pop, int* push)
+{
+	struct e_instr* p = &body[i];
+	int cst = p->em_argtype == cst_ptyp;
+	arith n = p->em_cst;
+	long a, b;
+	unsigned long s1, s2;
+	*pop = 0;
+	switch (p->em_opcode)
+	{
+		case op_loc: case op_lol: case op_loe: case op_lal: case op_lae: case op_lil:
+			*push = 2;
+			return 1;
+		case op_ldc: case op_ldl: case op_lde:
+			*push = 4;
+			return 1;
+		case op_loi:
+			if (!cst || n < 1 || n > 4)
+				return 0;
+			*pop = 2;
+			*push = n;
+			return 1;
+		case op_lof: case op_adp:
+			*pop = *push = 2;
+			return 1;
+		case op_ldf:
+			*pop = 2;
+			*push = 4;
+			return 1;
+		case op_ngi: case op_com:
+			if (!cst || (n != 2 && n != 4))
+				return 0;
+			*pop = *push = n;
+			return 1;
+		case op_adi: case op_adu: case op_sbi: case op_sbu: case op_mli: case op_mlu:
+		case op_and: case op_ior: case op_xor: case op_dvi: case op_dvu: case op_rmi:
+		case op_rmu:
+			if (!cst || (n != 2 && n != 4))
+				return 0;
+			*pop = 2 * n;
+			*push = n;
+			return 1;
+		case op_sli: case op_slu: case op_sri: case op_sru:
+			if (!cst || (n != 2 && n != 4))
+				return 0;
+			*pop = n + 2;
+			*push = n;
+			return 1;
+		case op_ads:
+			if (!cst || n != 2)
+				return 0;
+			*pop = 4;
+			*push = 2;
+			return 1;
+		case op_cii: case op_ciu: case op_cui: case op_cuu:
+			b = fold_prev(i);
+			a = b >= 0 ? fold_prev(b) : -1;
+			if (!fold_const(a, 2, &s1) || !fold_const(b, 2, &s2) || (s1 != 1 && s1 != 2
+			    && s1 != 4) || (s2 != 1 && s2 != 2 && s2 != 4))
+				return 0;
+			*pop = 4 + (s1 == 4 ? 4 : 2);
+			*push = s2 == 4 ? 4 : 2;
+			return 1;
+	}
+	return 0;
+}
+
+/* The first instruction of the expression ending at body[e] that pushes
+ * size bytes; -1 if not found. */
+static long fold_start(long e, int size)
+{
+	int need = size, pop, push;
+	for (; e >= 0; e = fold_prev(e))
+	{
+		if (!fold_effect(e, &pop, &push) || push > need)
+			return -1;
+		need += pop - push;
+		if (!need)
+			return e;
+	}
+	return -1;
+}
+
+/* Makes the long expression ending at body[e] a word expression of its
+ * low word (only checks when !apply); its first instruction, or -1. */
+static long fold_low(long e, int apply)
+{
+	struct e_instr* p;
+	long a, b, r;
+	unsigned long s1, s2;
+	if (e < 0)
+		return -1;
+	p = &body[e];
+	switch (p->em_opcode)
+	{
+		case op_ldc:
+			if (apply)
+				fold_set(e, 2, (unsigned long)p->em_cst);
+			return e;
+		case op_ldl: case op_lde:
+			if (apply)
+				p->em_opcode = p->em_opcode == op_ldl ? op_lol : op_loe;
+			return e;
+		case op_loi:
+			if (p->em_argtype != cst_ptyp || p->em_cst != 4)
+				return -1;
+			r = fold_start(fold_prev(e), 2);
+			if (r >= 0 && apply)
+				p->em_cst = 2;
+			return r;
+		case op_ngi: case op_com:
+			if (p->em_argtype != cst_ptyp || p->em_cst != 4)
+				return -1;
+			r = fold_low(fold_prev(e), apply);
+			if (r >= 0 && apply)
+				p->em_cst = 2;
+			return r;
+		case op_adi: case op_adu: case op_sbi: case op_sbu: case op_mli: case op_mlu:
+		case op_and: case op_ior: case op_xor:
+			if (p->em_argtype != cst_ptyp || p->em_cst != 4)
+				return -1;
+			r = fold_low(fold_prev(e), apply);
+			r = r >= 0 ? fold_low(fold_prev(r), apply) : -1;
+			if (r >= 0 && apply)
+				p->em_cst = 2;
+			return r;
+		case op_cii: case op_ciu: case op_cui: case op_cuu:
+			b = fold_prev(e);
+			a = b >= 0 ? fold_prev(b) : -1;
+			if (!fold_const(a, 2, &s1) || !fold_const(b, 2, &s2) || s2 != 4)
+				return -1;
+			if (s1 == 2)
+			{
+				r = fold_start(fold_prev(a), 2);
+				if (r >= 0 && apply)
+				{
+					fold_nop(a);
+					fold_nop(b);
+					fold_nop(e);
+				}
+				return r;
+			}
+			if (s1 == 1)
+			{
+				/* (a byte widened to a long: to a word) */
+				r = fold_start(fold_prev(a), 2);
+				if (r >= 0 && apply)
+					body[b].em_cst = 2;
+				return r;
+			}
+			return -1;
+	}
+	return -1;
+}
+
+/* Instruction labels that nothing jumps to any more (their branches
+ * folded) go, so the folds see straight code across them. Not in a
+ * procedure with a case table (csa, csb: its table names labels). */
+static int fold_labels(void)
+{
+	size_t i, j, from = 0;
+	int changed = 0;
+	for (i = 0; i < nbody; i++)
+	{
+		struct e_instr* p = &body[i];
+		if (p->em_type == EM_PSEU && p->em_opcode == ps_pro)
+			from = i;
+		if (p->em_type != EM_DEFILB)
+			continue;
+		for (j = from + 1; j < nbody; j++)
+		{
+			struct e_instr* q = &body[j];
+			if (q->em_type == EM_PSEU && q->em_opcode == ps_end)
+				break;
+			if (q->em_type == EM_MNEM && (q->em_opcode == op_csa || q->em_opcode == op_csb))
+				break;
+			if (q->em_type != EM_DEFILB && q->em_argtype == ilb_ptyp && q->em_ilb == p->em_ilb)
+				break;
+		}
+		if (j == nbody || body[j].em_type != EM_PSEU || body[j].em_opcode != ps_end)
+			continue;
+		p->em_type = EM_MNEM;
+		fold_nop((long)i);
+		changed = 1;
+	}
+	return changed;
+}
+
+static int fold_narrow(void)
+{
+	size_t i;
+	int changed = 0;
+	for (i = 0; i < nbody; i++)
+	{
+		struct e_instr* p = &body[i];
+		long b, a;
+		unsigned long s1, s2;
+		if (p->em_type != EM_MNEM || (p->em_opcode != op_cii && p->em_opcode != op_ciu
+		    && p->em_opcode != op_cui && p->em_opcode != op_cuu))
+			continue;
+		b = fold_prev((long)i);
+		a = b >= 0 ? fold_prev(b) : -1;
+		if (!fold_const(a, 2, &s1) || !fold_const(b, 2, &s2) || s1 != 4
+		    || (s2 != 1 && s2 != 2))
+			continue;
+		if (fold_low(fold_prev(a), 0) < 0)
+			continue;
+		fold_low(fold_prev(a), 1);
+		if (s2 == 2)
+		{
+			fold_nop(a);
+			fold_nop(b);
+			fold_nop((long)i);
+		}
+		else
+			body[a].em_cst = 2;
+		changed = 1;
 	}
 	return changed;
 }
@@ -567,7 +827,20 @@ static void fold_unused(void)
 
 static void fold_all(void)
 {
-	while (fold_pass() | fold_inline())
+	size_t i;
+	/* A branch's label arrives as a constant (mnem1 and ra_mnem turn it
+	 * into one when they emit it); the folds below look for labels. */
+	for (i = 0; i < nbody; i++)
+	{
+		struct e_instr* p = &body[i];
+		if (p->em_type == EM_MNEM && p->em_argtype == cst_ptyp
+		    && (em_flag[p->em_opcode - sp_fmnem] & EM_PAR) == PAR_B)
+		{
+			p->em_ilb = p->em_cst;
+			p->em_argtype = ilb_ptyp;
+		}
+	}
+	while (fold_pass() | fold_labels() | fold_narrow() | fold_inline())
 		;
 	fold_unused();
 	fold_frames();

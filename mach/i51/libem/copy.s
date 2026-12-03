@@ -8,33 +8,31 @@
 ! Block operations on xdata: loi/sti of any size, dup, exg, zer, blm.
 
 .define .xcopy, .loin, .loi2, .loi4, .stin, .sti2, .sti4
-.define .dupn, .dup2, .dup4, .exgn, .exg2, .exg4, .zern, .zer2, .zer4, .blm
+.define .dupn, .dup2, .dup4, .exgn, .exg2, .exg4, .zern, .zer2, .zer4, .blm, .blmf
 
 ! Copy R2:R3 bytes from .t0:.t1 to .t2:.t3, lowest address first.
 .xcopy:
 	mov a,r2
 	orl a,r3
 	jz 3f
+	mov a,r2		! R3 rounds up: DJNZ R2 then R3
+	jz 1f
+	inc r3
+1:
 	mov DPL,.t0
 	mov DPH,.t1
 	movx a,@dptr
-	mov BREG,a
 	inc dptr
 	mov .t0,DPL
 	mov .t1,DPH
 	mov DPL,.t2
 	mov DPH,.t3
-	mov a,BREG
 	movx @dptr,a
 	inc dptr
 	mov .t2,DPL
 	mov .t3,DPH
-	mov a,r2
-	jnz 1f
-	dec r3
-1:
-	dec r2
-	sjmp .xcopy
+	djnz r2,1b
+	djnz r3,1b
 3:
 	ret
 
@@ -244,6 +242,23 @@ EMEMFLT = 21
 	sjmp 1b
 2:
 	ret
+
+! The same as .blm for areas that cannot overlap (be: a copy from a data
+! label to a local or to another label): forwards only.
+.blmf:
+	mov r2,DPL
+	mov r3,DPH
+	lcall .pop16
+	mov .t2,r6
+	mov .t3,r7
+	lcall .pop16
+	mov .t0,r6
+	mov .t1,r7
+#ifdef __I51_CODEWIN
+	ljmp .xcopyp		! the source may be in the code window
+#else
+	ljmp .xcopy
+#endif
 
 ! Pop destination, pop source, move DPTR bytes; the areas may overlap.
 .blm:

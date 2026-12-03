@@ -9,7 +9,7 @@
 
 .define .bin4, .adi4, .sbi4, .mli4, .dvu4, .rmu4, .dvi4, .rmi4, .ngi4
 .define .sli4, .sri4, .sru4, .neg4567, .bin4r, .bin4s
-.define .sli4r, .sri4r, .sru4r
+.define .sli4r, .sri4r, .sru4r, .sl4, .sr4i, .sr4u
 .define .adi4r, .sbi4r, .mli4r, .dvu4r, .rmu4r, .dvi4r, .rmi4r
 .define .adi4s, .sbi4s, .mli4s, .dvu4s, .rmu4s, .dvi4s, .rmi4s
 
@@ -381,7 +381,9 @@
 	lcall .sr4u
 	ljmp .push32
 
-! The register forms of mach/i51/be: R4..R7 shifted by R2:R3, in place.
+! The register forms of mach/i51/be: R4..R7 shifted by R2:R3, in place;
+! .sl4, .sr4i and .sr4u take a count below 32 in R2 (the be moves whole
+! bytes itself when the count is a constant).
 .sli4r:
 	lcall .cnt4
 .sl4:
@@ -419,28 +421,9 @@
 	mov c,ACC7
 	anl c,F0
 	mov F0,c
+	inc r2
+	sjmp 2f
 1:
-	mov a,r2
-	anl a,#0x38
-	jz 3f
-	mov a,r5		! 8 or more: a whole byte
-	mov r4,a
-	mov a,r6
-	mov r5,a
-	mov a,r7
-	mov r6,a
-	mov c,F0
-	clr a
-	subb a,#0
-	mov r7,a
-	mov a,r2
-	add a,#-8
-	mov r2,a
-	sjmp 1b
-3:
-	mov a,r2
-	jz 2f
-4:
 	mov a,r7
 	mov c,F0
 	rrc a
@@ -454,8 +437,8 @@
 	mov a,r4
 	rrc a
 	mov r4,a
-	djnz r2,4b
 2:
+	djnz r2,1b
 	ret
 
 .define .rol4, .ror4
