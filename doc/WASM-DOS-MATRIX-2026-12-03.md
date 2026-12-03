@@ -1,8 +1,8 @@
 # DOS86 execution in the hosted compiler matrix
 
-Status: adapter implemented; local native, Node, Firefox and WebKit DOS86
-qualification passed at `7da0314f`. Full CI and Chromium qualification are
-still in progress; no new full-matrix execution total is claimed yet.
+Status: adapter implemented; local DOS86 qualification and all five applicable
+CI jobs passed at `7da0314f`. Independent remote-artifact verification and
+guarded integration remain pending; full-matrix totals await audited receipts.
 
 ## Starting source and reconciliation
 
@@ -47,8 +47,8 @@ DOSBox; browser-side DOS execution and physical hardware are outside this scope.
 - [x] Implement the adapter and wire the native/hosted matrix and CI.
 - [x] Pass 19 independent protocol groups and seven actual DOS controls.
 - [x] Execute all 24 native and Node cells from the matching fresh package.
-- [ ] Complete Chromium qualification; local Firefox and WebKit each pass all 24 cells.
-- [ ] Preserve the existing Occam DOS suite and pass applicable CI.
+- [x] Complete the full Chromium, Firefox and WebKit matrix CI step.
+- [x] Preserve the existing Occam DOS suite and pass all applicable CI jobs.
 - [x] Independently audit and save complete local source/package/execution evidence.
 - [ ] Independently inspect the complete remote artifact and Chromium evidence.
 - [ ] Integrate after the required gates and verify remote refs.
@@ -105,9 +105,10 @@ bad-oracle exits 1. The existing CI gate still tests both DOS86 and DOS386.
 Local Chromium is not qualified. The Playwright CDN returned HTTP 403;
 an independently hash-verified Debian Chromium 156.0.8078.79 printed its
 version but failed at startup when `socket()` returned `Operation not permitted`.
-The failure is retained, and no restriction was bypassed. The running
+The failure is retained, and no restriction was bypassed. The remote
 [full WASM workflow](https://github.com/CrispStrobe/ack/actions/runs/47001087079)
-will supply its own Chromium and full-matrix evidence.
+has now passed all 69 steps, including its own Chromium and full matrices;
+its downloaded artifact awaits independent verification.
 
 ### Reproduction
 
@@ -154,10 +155,20 @@ missing result bytes, nonzero guest status with consistent replacement hashes,
 wrong stdout with consistent replacement hashes, and an absent cell are each
 rejected. The verifier's SHA-256 is
 `be3319b293972fc07adff68726439756da2a414093514dc4a758bc011bb1e6ac`.
-These controls qualify the verifier; they do not supply the pending full
-remote artifact or Chromium execution result.
+These controls qualify the verifier; they do not replace the required full
+remote-artifact audit.
 
 ## CI checkpoints
+
+The [full WASM job](https://github.com/CrispStrobe/ack/actions/runs/47001087079/job/143893596675)
+passed all 69 steps at exact source `7da0314f`. The completed API snapshot and
+independently fetched artifact metadata are retained in
+[ci-completed.json](audit/2026-12-03/dos86-matrix/ci-completed.json).
+Artifact `15673041156` is 200,078,339 bytes with SHA-256
+`d5889575eafee7b48f228a943d46cbe38142c40a10e292ba6ec50a5624ff1426`.
+Its run and artifact metadata both name the qualifying source. The snapshot
+also preserves skipped PR runs and cancelled duplicate evidence-branch runs;
+those are distinct from the five successful qualifying jobs.
 
 At implementation source `7da0314f`, the [Linux job](https://github.com/CrispStrobe/ack/actions/runs/47001087207/job/143893769621)
 passes all 72 steps, the [numerical job](https://github.com/CrispStrobe/ack/actions/runs/47001087022/job/143893740967)
