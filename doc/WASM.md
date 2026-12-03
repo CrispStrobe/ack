@@ -58,7 +58,7 @@ physical hardware, mobile or embedded-webview behavior.
 
 ## Run an external EM program
 
-Compilers outside ACK can hand readable (`.e`) or compact (`.k`) EM44 modules
+Compilers outside ACK can hand readable (`.e`) or compact (`.k`) EM22 and EM44 modules
 to the hosted compiler and run the result in the full EM interpreter. The
 contract is [External EM ingress](EXTERNAL-EM.md): the request names the model
 and runtime explicitly; nothing is inferred from a filename.
@@ -66,7 +66,7 @@ and runtime explicitly; nothing is inferred from a filename.
 ```js
 import { createCompiler, getCompilerCapabilities } from './ack.mjs';
 import { createEmRunner } from './em.mjs';
-const { externalEm } = await getCompilerCapabilities();   // models, runtimes, targets
+const { externalEm } = await getCompilerCapabilities();   // models and their targets
 const compiler = createCompiler();
 const { artifact } = await compiler.compile({
   language: 'em', model: 'em44', runtime: 'c', target: 'em44',
@@ -76,9 +76,11 @@ const runner = createEmRunner();
 const { stdout, exitCode, files, messages } = await runner.run({ artifact, stdin: '' });
 ```
 
-`linux386` is the other qualified target for the same modules; its output is a
-native executable, not something this runner executes. The runner accepts only
-EM44 load images, starts a fresh worker and interpreter instance per run,
+EM44 can also target `linux386` to produce a native Linux executable. EM22 can
+target `cpm` to produce a `.COM` for `createCpmRunner()`. Check
+`externalEm.models[model].targets` for the routes a package provides.
+The full EM runner accepts EM22 and EM44 load images and reports the active
+model. It starts a fresh worker and interpreter instance per run,
 verifies the packaged interpreter's size/SHA-256 before executing it, and
 exposes no host environment or directories: the program sees a flat working
 directory holding the image, optional input `files` and anything it creates.

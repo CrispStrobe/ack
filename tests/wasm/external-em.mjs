@@ -3,9 +3,8 @@
  * node tests/wasm/external-em.mjs --package DIR --output DIR
  *     [--native-ackdir STAGING] [--linux386-runner qemu-i386]
  *
- * The fixture (tests/external-em/program.e) prints a known transcript and
- * exits 42. Native ACK, when given, supplies the compact (.k) input and the
- * byte oracle for both targets; the linux386 runner executes the Wasm output.
+ * The fixtures print known transcripts. Native ACK supplies compact (.k)
+ * inputs and the byte oracle; the optional linux386 runner executes ELF output.
  */
 import assert from 'node:assert/strict';
 import {spawnSync} from 'node:child_process';
@@ -24,24 +23,29 @@ assert.ok(args['--package'] && args['--output'], '--package and --output are req
 const packageURL = pathToFileURL(args['--package'] + '/');
 const {createCompiler, getCompilerCapabilities} = await import(new URL('ack.mjs', packageURL));
 const {createEmRunner} = await import(new URL('em.mjs', packageURL));
+const {createCpmRunner} = await import(new URL('cpm.mjs', packageURL));
+const {compilerCapabilities} = await import(new URL('runtime.mjs', packageURL));
 const out = args['--output'];
 await rm(out, {recursive: true, force: true});
 await mkdir(out, {recursive: true});
 const fixture = await readFile(new URL('../external-em/program.e', import.meta.url));
 const expected = await readFile(new URL('../external-em/program.stdout', import.meta.url));
+const fixture22 = await readFile(new URL('../external-em/program22.e', import.meta.url));
+const expected22 = await readFile(new URL('../external-em/program22.stdout', import.meta.url), 'latin1');
 const sha = bytes => createHash('sha256').update(bytes).digest('hex');
 const results = [];
 async function control(name, action) {
     try { results.push({name, status: 'passed', ...(await action() ?? {})}); }
     catch (error) { results.push({name, status: 'failed', code: error.code, message: String(error.message).slice(0, 2000)}); }
 }
-const compile = async (files, target = 'em44', optimize = 0) => {
+const compile = async (files, target = 'em44', optimize = 0, model = 'em44') => {
     const compiler = createCompiler({baseURL: packageURL, timeoutMs: 120000});
     try {
-        return await compiler.compile({language: 'em', model: 'em44', runtime: 'c', target, optimize, files});
+        return await compiler.compile({language: 'em', model, runtime: 'c', target, optimize, files});
     } finally { compiler.dispose(); }
 };
 const runner = createEmRunner({baseURL: packageURL, timeoutMs: 60000});
+const cpm = createCpmRunner({baseURL: packageURL, timeoutMs: 60000});
 const exact = result => {
     assert.equal(result.exitCode, 42, 'exit status');
     assert.equal(Buffer.from(result.stdout).toString('latin1'), expected.toString('latin1'), 'stdout');
@@ -54,12 +58,29 @@ const native = (argv, cwd) => {
 const nativeDir = resolve(out, 'native');
 await mkdir(nativeDir, {recursive: true});
 await writeFile(resolve(nativeDir, 'program.e'), fixture);
+await writeFile(resolve(nativeDir, 'program22.e'), fixture22);
 
 await control('capability-declared', async () => {
     const caps = await getCompilerCapabilities({baseURL: packageURL});
-    assert.deepEqual(caps.externalEm?.models, {em44: {word: 4, pointer: 4}});
+    assert.deepEqual(caps.externalEm?.models, {
+        em22: {word: 2, pointer: 2, targets: ['em22', 'cpm']},
+        em44: {word: 4, pointer: 4, targets: ['em44', 'linux386']},
+    });
     assert.deepEqual(caps.externalEm.runtimes, ['c']);
     return {targets: caps.externalEm.targets};
+});
+await control('optional-models-and-targets', async () => {
+    const manifest = JSON.parse(await readFile(new URL('manifest.json', packageURL)));
+    const caps = manifest.capabilities;
+    caps.externalEm = {models: {em44: {word: 4, pointer: 4}}, runtimes: ['c'], targets: ['em44']};
+    assert.deepEqual(compilerCapabilities(manifest).externalEm.models.em44.targets, ['em44']);
+    caps.externalEm = {models: {em22: {word: 2, pointer: 2, targets: ['cpm']}}, runtimes: ['c'], targets: ['cpm']};
+    assert.deepEqual(compilerCapabilities(manifest).externalEm.models.em22.targets, ['cpm']);
+    caps.externalEm.models.em22.targets = ['linux386'];
+    assert.throws(() => compilerCapabilities(manifest), {code: 'INVALID_PACKAGE'});
+    caps.externalEm.models.em22.targets = ['cpm'];
+    caps.targetDetails.cpm.stages = caps.targetDetails.cpm.stages.filter(path => !path.endsWith('/em_encode'));
+    assert.throws(() => compilerCapabilities(manifest), {code: 'INVALID_PACKAGE'});
 });
 const images = {};
 for (const optimize of [0, 1]) {
@@ -110,6 +131,41 @@ if (args['--native-ackdir']) {
         const result = await compile({'program.k': await readFile(resolve(nativeDir, 'program.k'))});
         exact(await runner.run({artifact: result.artifact}));
     });
+}
+async function run22(artifact, target) {
+    const result = await (target === 'em22' ? runner : cpm).run({artifact});
+    if (target === 'em22') {
+        assert.equal(result.exitCode, 42);
+        assert.equal(result.model, 'em22');
+        assert.equal(result.target, 'em22');
+    }
+    const stdout = target === 'cpm' ? expected22.replaceAll('\n', '\r\n') : expected22;
+    assert.equal(Buffer.from(result.stdout).toString('latin1'), stdout);
+    return {artifactSha256: sha(artifact), stdoutSha256: sha(result.stdout)};
+}
+for (const target of ['em22', 'cpm']) {
+    for (const optimize of [0, 1]) {
+        await control(`readable-em22-${target}-O${optimize}`, async () => {
+            const result = await compile({'program22.e': fixture22}, target, optimize, 'em22');
+            assert.ok(result.stages.some(stage => stage.program.endsWith('em_encode')), 'em_encode stage ran');
+            const detail = await run22(result.artifact, target);
+            if (args['--native-ackdir']) {
+                const file = target === 'cpm' ? 'em22.com' : 'em22.out';
+                native(['-m' + target, '-O' + optimize, '-.c', 'program22.e', '-o', file], nativeDir);
+                assert.equal(detail.artifactSha256, sha(await readFile(resolve(nativeDir, file))));
+                detail.nativeBytes = 'equal';
+            }
+            return detail;
+        });
+    }
+    if (args['--native-ackdir']) {
+        await control(`compact-em22-${target}`, async () => {
+            native(['-m' + target, '-c.k', 'program22.e'], nativeDir);
+            const result = await compile({'program22.k': await readFile(resolve(nativeDir, 'program22.k'))},
+                target, 0, 'em22');
+            return run22(result.artifact, target);
+        });
+    }
 }
 await control('missing-runtime-refused', async () => {
     const compiler = createCompiler({baseURL: packageURL});
@@ -193,6 +249,7 @@ await control('busy-and-disposed', async () => {
     await assert.rejects(local.run({artifact: images[0]}), error => error.code === 'DISPOSED');
 });
 runner.dispose();
+cpm.dispose();
 const failed = results.filter(result => result.status !== 'passed');
 const report = {schemaVersion: 1, status: failed.length ? 'failed' : 'passed',
     fixtureSha256: sha(fixture), nativeOracle: Boolean(args['--native-ackdir']),

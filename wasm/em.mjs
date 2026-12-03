@@ -1,4 +1,4 @@
-/* Run an EM44 load image in ACK's full checked EM interpreter (em_int), with a
+/* Run an EM22 or EM44 load image in ACK's full checked EM interpreter (em_int), with a
  * fresh worker and interpreter instance for each run. The deadline and worker
  * termination bound every run; an optional instructionLimit is a deterministic
  * em_int instruction budget (em_int -n) that ends the run as INSTRUCTION_LIMIT. */
@@ -55,11 +55,12 @@ function normalize(request) {
   if (!request.artifact.length || request.artifact.length > EM_LIMITS.artifactBytes) {
     throw failure('RangeError', 'INPUT_LIMIT', `EM load image must contain 1–${EM_LIMITS.artifactBytes} bytes`);
   }
-  const model = emLoadImageModel(request.artifact);
-  if (!model) throw failure('TypeError', 'INVALID_REQUEST', 'artifact is not an EM load image');
-  if (model.word !== 4 || model.pointer !== 4) {
+  const sizes = emLoadImageModel(request.artifact);
+  if (!sizes) throw failure('TypeError', 'INVALID_REQUEST', 'artifact is not an EM load image');
+  const {word, pointer} = sizes;
+  if (word !== pointer || (word !== 2 && word !== 4)) {
     throw failure('RangeError', 'UNSUPPORTED_OPTION',
-      `EM load image is ${model.word}/${model.pointer}; this runner is qualified for EM44 (4/4) only`);
+      `EM load image is ${word}/${pointer}; this runner supports EM22 (2/2) and EM44 (4/4)`);
   }
   const input = request.stdin ?? new Uint8Array();
   if (typeof input !== 'string' && !(input instanceof Uint8Array)) {
@@ -96,7 +97,7 @@ function normalize(request) {
   return {
     // Buffer is a Uint8Array subclass whose slice() aliases its input. Always
     // allocate owned storage, including for Node fs.readFile() results.
-    artifact: Uint8Array.from(request.artifact), stdin, args: [...args], files,
+    artifact: Uint8Array.from(request.artifact), model: `em${word}${pointer}`, stdin, args: [...args], files,
     maxOutputBytes: integer(request.maxOutputBytes ?? EM_LIMITS.defaultOutputBytes,
       EM_LIMITS.maximumOutputBytes, 'maxOutputBytes'),
     instructionLimit: request.instructionLimit === undefined ? null

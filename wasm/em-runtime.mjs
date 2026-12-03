@@ -108,7 +108,7 @@ export async function runEm(base, request, onProgress = () => {}, onFatal = () =
     delete files['int.mess'];
     onProgress({event: 'end', stage: 'em_int', exitCode});
     return {...details(), files, messages, elapsedMs: performance.now() - started,
-      model: 'em44', target: 'em44', manifestSha256, source: manifest.source,
+      model: request.model, target: request.model, manifestSha256, source: manifest.source,
       runner: {moduleSha256: await sha256(moduleBytes), wasmSha256: await sha256(wasmBinary)}};
   } catch (error) {
     if (trapped) error = trapped;
