@@ -1,0 +1,19 @@
+{
+  "status": "pass",
+  "uniqueExecutedCases": 80,
+  "exactOriginalFailureOutputs": 20,
+  "exactRepairedPassOutputs": 20,
+  "exactNonvolatilePassOutputs": 40,
+  "originalFailedAssertions": 60,
+  "byteIdenticalControlPairs": 20,
+  "verifiedArchiveMembers": 181,
+  "hotPasses": 3,
+  "checks": [
+    "every compiler and emulator exited zero",
+    "exact three failure lines required for every baseline regression cell",
+    "exact completion bytes required for every repair/control cell",
+    "every retained firmware image matches its executed SHA-256",
+    "every archive member matches the independent inventory",
+    "nonvolatile firmware pair bytes directly compared"
+  ]
+}

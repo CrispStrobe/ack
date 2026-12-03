@@ -105,8 +105,8 @@ python3 tests/wide-integers/em64-values.py \
 ```
 
 The parser harness compiles the actual function extracted from `assci.c` and
-compares its results with Python integers. Use `--cflags=-m32
---require-long-bits 32` to test an actual 32-bit-long host toolchain; that
+compares its results with Python integers. Pass both `--cflags=-m32` and
+`--require-long-bits 32` to test an actual 32-bit-long host toolchain; that
 requires the host's 32-bit development headers and libraries. Windows uses
 `--require-long-bits 32` for its normal `long` ABI.
 

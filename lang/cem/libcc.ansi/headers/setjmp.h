@@ -23,6 +23,9 @@ typedef struct {
 	void (*__pc)(void);
 	void *__sp;
 	void *__lb;
+#if defined(__i51)
+	char __pool[11];	/* mach/i51: and the variable pool (i51/setjmp.s: 23 bytes in all) */
+#endif
 } jmp_buf[1];
 
 extern int __setjmp(jmp_buf _env, int _savemask);

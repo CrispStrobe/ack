@@ -1,0 +1,19 @@
+{
+  "source": "b215e92cc0cce317ff869a13d366da1a9bcb7e85",
+  "tree": "6061053d93bc2147804d7acb6f77fe0280b195cb",
+  "commands": [
+    "make +common",
+    "ninja -f .obj/build.ninja -j4 plat/stc12/+all plat/stc15/+all plat/stc89/+all plat/stc15w/+all plat/mcs51/+all",
+    "ninja -f .obj/build.ninja -j2 plat/stc12/+all plat/stc15/+all plat/stc89/+all plat/stc15w/+all plat/mcs51/+all"
+  ],
+  "completion": "passed after pruning completed per-rule scratch sandboxes and rerunning missing outputs",
+  "failuresPreserved": [
+    "Initial make used incorrect target spellings plat/stc12+all without the slash; +common completed before make rejected the next target.",
+    "Initial platform ninja run exhausted /dev/shm inodes, causing bwrap no-space failures. Build sandboxing remained enabled. Completed scratch sandbox directories were pruned; all remaining 1288 actions passed."
+  ],
+  "archive": {
+    "path": "execution-artifacts.tar.xz",
+    "bytes": 237228,
+    "sha256": "52be260804e717e27b5118618b5d009858f573d0457e496d1f562c97d9d50758"
+  }
+}

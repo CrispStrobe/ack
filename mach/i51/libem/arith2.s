@@ -113,6 +113,16 @@
 1:
 	mov r4,#0
 	mov r5,#0
+	mov a,r3		! a byte by a byte: DIV AB
+	orl a,r7
+	jnz 5f
+	mov a,r6
+	mov BREG,r2
+	div ab
+	mov r6,a
+	mov r4,BREG
+	ret
+5:
 	mov r0,#16
 2:
 	clr c
