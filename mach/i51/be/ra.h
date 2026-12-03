@@ -66,7 +66,6 @@ struct ve {
 #define MAXV 64
 static struct ve vs[MAXV];
 static int nv;
-#define CMS4_INLINE 5 /* inline compares per file (be.c analyse) */
 static int ralab;        /* local labels .R<n> */
 static int ra_skip_asp;  /* drop the asp after a register-argument call */
 static int ra_result67;  /* and the lfr 2 after it finds R6:R7 */
@@ -2045,7 +2044,30 @@ static int ra_quad(struct e_instr* p)
 		case op_sbf: return four && ra_quad2(".sbf4", 0);
 		case op_mlf: return four && ra_quad2(".mlf4", 0);
 		case op_dvf: return four && ra_quad2(".dvf4", 0);
-		case op_cmf: return four && ra_quad2(".cmf4", 1);
+		case op_cmf:
+			if (four && nv >= 4 && vs[nv - 1].k == VC && vs[nv - 2].k == VC
+			    && !(vs[nv - 1].v & 0xffff) && !(vs[nv - 2].v & 0xffff) && ra_next
+			    && (ra_next->em_opcode == op_zeq || ra_next->em_opcode == op_zne))
+			{
+				/* against 0 (be.c analyse), then a branch: +0 and -0
+				 * are 0, every other value has a bit besides the sign */
+				if (ra_next->em_argtype == cst_ptyp)
+				{
+					ra_next->em_ilb = ra_next->em_cst;
+					ra_next->em_argtype = ilb_ptyp;
+				}
+				pop_n(2);
+				flush_below(2);
+				if ((q = quad_in(nv - 2)) < 0)
+					place_quad(nv - 2, q = Q47);
+				emitf("\tmov a,%s\n\tanl a,#0x7f\n\torl a,%s\n\torl a,%s\n\torl a,%s\n",
+				    rn(qhi[q], 1), rn(qhi[q], 0), rn(qlo[q], 1), rn(qlo[q], 0));
+				jump_to(ra_next->em_opcode == op_zeq ? "jz" : "jnz", ra_next);
+				pop_n(2);
+				ra_used_next = 1;
+				return 1;
+			}
+			return four && ra_quad2(".cmf4", 1);
 		case op_adi: case op_adu: return four && ra_quad2(".adi4", 0);
 		case op_sbi: case op_sbu:
 			if (four && nv >= 2 && vs[nv - 1].k == VC && vs[nv - 2].k == VC)

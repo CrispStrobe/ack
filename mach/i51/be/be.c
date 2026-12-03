@@ -1376,6 +1376,7 @@ struct proc {
 static struct proc* procs;
 static size_t nprocs;
 static int cms4_sites; /* ldc; cms 4; zeq/zne in the file (analyse) */
+#define CMS4_INLINE 5 /* ra.h inlines them up to this many */
 
 static struct proc* find_proc(const char* name)
 {
@@ -1773,6 +1774,26 @@ static void idata_scan(void)
 	free(lut);
 }
 
+/* Whether data label d is one 4-byte floating rom: its bits in *u. */
+static int float_rom(long d, uint32_t* u)
+{
+	size_t i;
+	for (i = 0; i + 2 < nbody; i++)
+		if (body[i].em_type == EM_DEFDLB && body[i].em_dlb == d)
+		{
+			struct e_instr* r = &body[i + 1];
+			float f;
+			if (r->em_type != EM_PSEU || r->em_opcode != ps_rom || r->em_argtype != fco_ptyp
+			    || r->em_size != 4 || body[i + 2].em_type == EM_PSEU
+			    && (body[i + 2].em_opcode == ps_rom || body[i + 2].em_opcode == ps_con))
+				return 0;
+			f = strtof(r->em_string, NULL);
+			memcpy(u, &f, 4);
+			return 1;
+		}
+	return 0;
+}
+
 /* Whether b addresses n bytes after a (lae or lal, in xdata). */
 static int same_place(struct e_instr* a, struct e_instr* b, arith n)
 {
@@ -1887,6 +1908,47 @@ static void analyse(void)
 		    && body[i + 1].em_type == EM_MNEM
 		    && (body[i + 1].em_opcode == op_zeq || body[i + 1].em_opcode == op_zne))
 			cms4_sites++;
+	/* "lde F; cmf 4; zeq/zne" against a float constant F (a lone rom):
+	 * equal is the same bits, unless F is 0 (then +0 and -0 both are:
+	 * ldc 0 for ra.h's cmf, always) or a NaN or infinite (left alone).
+	 * The nonzero ones only if then no cmf is left in the file and ra.h
+	 * inlines every compare (else .cmf4 is linked anyway). */
+	{
+		int pass, fsites = 0, other = 0;
+		for (pass = 0; pass < 2; pass++)
+			for (i = 0; i < nbody; i++)
+			{
+				struct e_instr* q = &body[i];
+				uint32_t u;
+				if (q[0].em_type != EM_MNEM || q[0].em_opcode != op_cmf)
+					continue;
+				if (i == 0 || i + 1 >= nbody || q[-1].em_type != EM_MNEM
+				    || q[-1].em_opcode != op_lde || q[-1].em_argtype != nof_ptyp
+				    || q[-1].em_off != 0 || q[0].em_argtype != cst_ptyp || q[0].em_cst != 4
+				    || q[1].em_type != EM_MNEM
+				    || (q[1].em_opcode != op_zeq && q[1].em_opcode != op_zne)
+				    || !float_rom(q[-1].em_dlb, &u) || (u & 0x7f800000UL) == 0x7f800000UL)
+				{
+					other += pass == 0;
+					continue;
+				}
+				if (pass == 0)
+				{
+					if (u & 0x7fffffffUL)
+						fsites++;
+					continue;
+				}
+				if ((u & 0x7fffffffUL) && (other || cms4_sites + fsites > CMS4_INLINE))
+					continue;
+				q[-1].em_opcode = op_ldc;
+				q[-1].em_argtype = cst_ptyp;
+				q[-1].em_cst = (u & 0x7fffffffUL) ? (arith)(int32_t)u : 0;
+				if (u & 0x7fffffffUL)
+					q[0].em_opcode = op_cms;
+			}
+		if (!other && cms4_sites + fsites <= CMS4_INLINE)
+			cms4_sites += fsites;
+	}
 	for (i = 0; i < nprocs; i++)
 	{
 		struct proc* f = &procs[i];
