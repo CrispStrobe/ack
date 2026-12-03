@@ -16,6 +16,12 @@ existing C cells, 29 independent controls and the process-cleanup regression.
 Independent source/raw-byte audit and complete portable replay also pass.
 Remote CI and guarded delivery remain open; the complete 28-cell MINIX matrix
 is a later scope.
+The [candidate review](doc/audit/2026-12-03/minix68k-pilot/delivery-review/README.md)
+verifies all 8,006 implementation entries unchanged from `de76f10e` through
+the retained-evidence candidate `8855f2c3`. Concurrent PR #128 (`632f934d`)
+repairs the DOS386 loader's full stack-pointer initialization. Its independent
+source/reassembly review is retained separately; the changed executable bytes
+require fresh package and DOS execution qualification before integration.
 DOS386 PR #126 is delivered at `ea20570b4`, with the exact reviewed candidate
 tree and both remote `main`/`default` refs verified. The
 [delivery receipt](doc/audit/2026-12-03/dos386-matrix/delivery-review/completed-delivery.json)

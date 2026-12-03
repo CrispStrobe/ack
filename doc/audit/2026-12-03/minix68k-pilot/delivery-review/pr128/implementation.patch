@@ -1,0 +1,32 @@
+diff --git a/plat/msdos386/stub.s b/plat/msdos386/stub.s
+index 2e31daa02..26a369b58 100644
+--- a/plat/msdos386/stub.s
++++ b/plat/msdos386/stub.s
+@@ -232,7 +232,7 @@ realloc:
+     o32 mov (dpmi_ebp), esp     ! yes, saving esp into the ebp field
+     mov (dpmi_ss), ss
+     mov ss, (psegds)
+-    mov sp, dosstack
++    o32 mov esp, dosstack      ! clear the upper half for 32-bit stack segments
+     sti
+     pusha
+ 
+diff --git a/tests/wasm/brickwright-package.mjs b/tests/wasm/brickwright-package.mjs
+index dcaa4319d..9792a9ad6 100644
+--- a/tests/wasm/brickwright-package.mjs
++++ b/tests/wasm/brickwright-package.mjs
+@@ -29,6 +29,14 @@ const targets = {cpm: '.com', msdos86: '.com', z80bench: '.bin', msdos386: '.exe
+ for (const [target, extension] of Object.entries(targets)) {
+     assert.equal(manifest.capabilities.targetDetails[target]?.extension, extension, target);
+ }
++const filesystem = JSON.parse(await readFile(new URL(manifest.filesystem, baseURL), 'utf8'));
++const dos386Stub = filesystem.files.find(file => file.path === '/ack/share/ack/msdos386/stub.exe');
++assert.ok(dos386Stub, 'Missing the DOS386 loader stub');
++// In the 16-bit realloc code, match MOV SS,[selector], MOV ESP,imm32, STI, PUSHA.
++// The operand-size override and zero upper immediate keep the first push in bounds
++// on DPMI hosts using a 32-bit stack. Ignore link-dependent offsets.
++assert.match(Buffer.from(dos386Stub.data, 'base64').toString('latin1'),
++    /\x8e\x16..\x66\xbc..\x00\x00\xfb\x60/s, 'DOS386 realloc must initialize the full ESP');
+ const {createCompiler} = await import(new URL('ack.mjs', baseURL));
+ const {createCpmRunner} = await import(new URL('cpm.mjs', baseURL));
+ const compiler = createCompiler({baseURL, timeoutMs: 90000});

@@ -5,6 +5,9 @@ Status: the native C pilot is locally qualified at clean runner/harness source
 controls, two process-cleanup controls, independent retained-byte verification
 and a complete portable replay. Applicable remote CI and guarded delivery
 remain open in [PR #127](https://github.com/CrispStrobe/ack/pull/127).
+The [candidate and concurrent-work review](audit/2026-12-03/minix68k-pilot/delivery-review/README.md)
+verifies the unchanged implementation at the retained-evidence head and
+records the remaining remote gates separately from concurrent DOS386 PR #128.
 The preceding [DOS386 delivery](WASM-DOS386-MATRIX-2026-12-03.md) is complete
 at `ea20570b4`, with both remote refs and its exact reviewed tree verified.
 

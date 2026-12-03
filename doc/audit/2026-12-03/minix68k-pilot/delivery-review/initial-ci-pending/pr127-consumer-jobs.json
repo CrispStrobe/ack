@@ -1,0 +1,31 @@
+{
+  "content": [
+    {
+      "type": "text",
+      "text": "Action completed."
+    }
+  ],
+  "structuredContent": {
+    "jobs": [
+      {
+        "id": 144049776857,
+        "name": "compile (consumer-pin)",
+        "status": "queued",
+        "conclusion": null,
+        "run_id": 47047189404,
+        "logs_url": null,
+        "steps": null
+      },
+      {
+        "id": 144049777234,
+        "name": "compile (fork-head)",
+        "status": "queued",
+        "conclusion": null,
+        "run_id": 47047189404,
+        "logs_url": null,
+        "steps": null
+      }
+    ]
+  },
+  "isError": false
+}
