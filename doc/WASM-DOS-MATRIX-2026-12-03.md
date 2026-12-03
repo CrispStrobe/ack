@@ -135,3 +135,14 @@ alongside existing runner coverage. Emscripten, native build prerequisites,
 Playwright/browser binaries and DOS runtime shared libraries must be installed;
 the normal workflow records their setup. Old source/package receipts remain
 bound to their own revisions.
+
+## CI checkpoints
+
+At implementation source `7da0314f`, the [Linux job](https://github.com/CrispStrobe/ack/actions/runs/47001087207/job/143893769621)
+passes all 72 steps, the [numerical job](https://github.com/CrispStrobe/ack/actions/runs/47001087022/job/143893740967)
+passes all 13, and both [consumer compile jobs](https://github.com/CrispStrobe/ack/actions/runs/47001087077)
+pass. Their retained API snapshots are [Linux](audit/2026-12-03/dos86-matrix/ci-linux.json)
+and [numerical/consumer](audit/2026-12-03/dos86-matrix/ci-initial-passes.json).
+macOS and Windows were skipped by the existing workflow policy; those skips
+are not new executed qualifications. This continuation changes Linux test
+infrastructure and preserves the compiler/runtime implementation.
