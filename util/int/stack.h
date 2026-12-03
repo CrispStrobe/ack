@@ -45,6 +45,7 @@ long wpop(void);
 void dppush(ptr p);
 void wpush(long l);
 void npush(long l, size n);
+void upush64(uint64_t value);
 void push_dt(ptr d, size n);
 void pushw_dt(ptr d);
 void push_st(ptr s, size n);

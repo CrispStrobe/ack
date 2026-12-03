@@ -815,6 +815,29 @@ void npush(long l, size n)
 	}
 }
 
+/** Push an eight-byte integer without narrowing through the host's long.
+ *  The byte order and shadow type match the existing integer stack format;
+ *  the EM word and pointer sizes remain unchanged.
+ */
+void upush64(uint64_t value)
+{
+	int i;
+
+	LOG(("@s7 upush64(%llu)", (unsigned long long)value));
+	incSP(8L);
+	ch_in_stack(SP, 8L);
+	ch_wordaligned(SP);
+	for (i = 0; i < 8; i++)
+	{
+		ch_st_prot(SP + i);
+		stack_loc(SP + i) = (char)(value & UINT64_C(255));
+#ifdef LOGGING
+		st_sh(SP + i) = SH_INT;
+#endif /* LOGGING */
+		value >>= 8;
+	}
+}
+
 /** Push "n" bytes of data pointed to by the
  *  data pointer "d" unto the stack.
  */

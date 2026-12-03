@@ -244,6 +244,14 @@ jobs:
             if [ "$browser" != chromium ]; then node_args+=(--skip-node); fi
             python3 scripts/test-wasm-em64.py "${node_args[@]}" --package .obj/wasm/extracted --native-report .obj/wasm/em64-native/qualification.json --browser "$browser" --output ".obj/wasm/em64-hosts/$browser"
           done
+      - name: Execute unsigned64 arithmetic in Node and three browsers
+        run: |
+          python3 tests/wide-integers/em64-unsigned.py --staging .obj/wasm/native/staging --output .obj/wasm/em64-unsigned-native
+          for browser in chromium firefox webkit; do
+            node_args=()
+            if [ "$browser" != chromium ]; then node_args+=(--skip-node); fi
+            python3 scripts/test-wasm-em64.py "${node_args[@]}" --package .obj/wasm/extracted --native-report .obj/wasm/em64-unsigned-native/qualification.json --browser "$browser" --output ".obj/wasm/em64-unsigned-hosts/$browser"
+          done
       - name: Check logical source records and archive padding in the rebuilt toolchain
         run: |
           python3 scripts/test-c-source-metadata.py --staging .obj/wasm/native/staging --output .obj/wasm/em-library-reproducibility/source
@@ -608,6 +616,8 @@ jobs:
             .obj/wasm/data-model-live.json
             .obj/wasm/em64-native/
             .obj/wasm/em64-hosts/
+            .obj/wasm/em64-unsigned-native/
+            .obj/wasm/em64-unsigned-hosts/
             .obj/wasm/package/
             .obj/wasm/check/
             .obj/wasm/cpm-runner/
