@@ -13,8 +13,8 @@ in the existing repositories:
   package, browser, machine and application-ABI lanes.
 - [Cowgol local EM/64-bit roadmap](https://github.com/CrispStrobe/cowgol/blob/work/shared-em-64bit-roadmap-20261203/doc/ack-em-roadmap.md)
   and [Cowgol plan](https://github.com/CrispStrobe/cowgol/blob/work/shared-em-64bit-roadmap-20261203/PLAN.md).
-- [CrispBASIC local EM/64-bit roadmap](https://github.com/CrispStrobe/crispbasic/blob/docs/shared-em-64bit-roadmap-20261203/docs/ack-em-roadmap.md)
-  and [CrispBASIC plan](https://github.com/CrispStrobe/crispbasic/blob/docs/shared-em-64bit-roadmap-20261203/PLAN.md).
+- [CrispBASIC local EM/64-bit roadmap](https://github.com/CrispStrobe/crispbasic/blob/74380c1b856c11efbe19cc7432fcb3d50e8ea30c/docs/ack-em-roadmap.md)
+  and [CrispBASIC plan](https://github.com/CrispStrobe/crispbasic/blob/74380c1b856c11efbe19cc7432fcb3d50e8ea30c/PLAN.md).
 
 ## Starting evidence and useful differences
 
