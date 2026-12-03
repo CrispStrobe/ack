@@ -168,6 +168,29 @@ class ResultProtocol(unittest.TestCase):
             self.assertEqual(file_inventory(directory), before)
 
 
+class HostCapture(unittest.TestCase):
+    """A faulting guest can make DOSBox log without bound; capture stays bounded."""
+
+    def test_flooding_host_streams_are_bounded_and_counted(self):
+        size = 3 * gate.MAX_HOST_BYTES + 7
+        program = ("import sys; sys.stdout.buffer.write(b'o' * 5); "
+                   "sys.stderr.buffer.write(b'e' * %d)" % size)
+        record = gate.run_process([sys.executable, "-c", program], ROOT, None, 30)
+        self.assertEqual((record["exitCode"], record["timedOut"]), (0, False))
+        self.assertEqual(bytes.fromhex(record["stdoutHex"]), b"ooooo")
+        self.assertEqual((record["stdoutBytes"], record["stdoutTruncated"]), (5, False))
+        self.assertEqual(bytes.fromhex(record["stderrHex"]), b"e" * gate.MAX_HOST_BYTES)
+        self.assertEqual((record["stderrBytes"], record["stderrTruncated"]), (size, True))
+
+    def test_timeout_keeps_bounded_bytes(self):
+        program = ("import sys, time; sys.stderr.buffer.write(b'x' * %d); sys.stderr.flush(); "
+                   "time.sleep(30)" % (2 * gate.MAX_HOST_BYTES))
+        record = gate.run_process([sys.executable, "-c", program], ROOT, None, 2)
+        self.assertTrue(record["timedOut"])
+        self.assertEqual(record["stderrBytes"], 2 * gate.MAX_HOST_BYTES)
+        self.assertEqual(len(bytes.fromhex(record["stderrHex"])), gate.MAX_HOST_BYTES)
+
+
 class ProtectedModeProtocol(unittest.TestCase):
     def files(self):
         return {"STDOUT.TXT": b"OK \r\n", "STDERR.TXT": b"", "RESULT.BIN": b"\x00\x00",
@@ -573,7 +596,7 @@ def main():
     if not math.isfinite(args.timeout) or args.timeout <= 0:
         parser.error("--timeout must be a positive finite number")
     suite = unittest.TestSuite(unittest.defaultTestLoader.loadTestsFromTestCase(cls)
-                               for cls in (ResultProtocol, ProtectedModeProtocol))
+                               for cls in (ResultProtocol, HostCapture, ProtectedModeProtocol))
     result = unittest.TextTestRunner(verbosity=2).run(suite)
     if not result.wasSuccessful():
         return 1

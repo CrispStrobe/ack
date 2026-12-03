@@ -48,6 +48,7 @@ Modules may be built for these destinations:
 | `em22` | `em22` | `lib/ack/em_int` | main's result | LF |
 | `em22` | `cpm` | an 8080 CP/M system (ACK's `plat/cpm/emu` in the checks) | **not available** | CR LF |
 | `em22` | `pc86` | a PC booting the 8086 floppy image (ACK's `plat/pc86/emu` in the checks) | **not available** | LF CR |
+| `em22` | `msdos86` | MS-DOS running the 8086 `.COM` program (pinned DOSBox-X in the checks) | DOS exit code | CR LF |
 
 CP/M has no process exit status: ACK's CP/M startup returns to the command
 processor, so main's result is not observable there. ACK's CP/M library also
@@ -58,6 +59,13 @@ returns `Halted.` before a terminal loop. The checks require that exact frame
 and stop the emulator at the halt marker; an 8086 fault such as a divide
 overflow ends the emulator with an error before it. Producers that need a
 result on CP/M or `pc86` must print it.
+
+`msdos86` writes a raw `.COM` program. The checks run it with the shared
+INT 21h launcher in `scripts/dos_execution.py` under the hash-pinned DOSBox-X
+from `scripts/fetch-dos-test-deps.py`: standard output and standard error go
+to separate files, and the launcher records the actual DOS termination word
+(INT 21h function 4Dh). Main's result is the exit code in that word, with a
+normal termination type; DOSBox's own process status is not used.
 
 Other destinations may work but are not part of this contract until they
 have their own execution checks. The models are separate: an EM44 module is
@@ -93,7 +101,7 @@ libc symbols; declare module-private data with `ina`.
 python3 scripts/external-em.py --ack .obj/staging/bin/ack \
     --model em44 --runtime c [--target linux386] [-O] -o prog.out prog.e
 python3 scripts/external-em.py --ack .obj/staging/bin/ack \
-    --model em22 --runtime c [--target cpm|pc86] [-O] -o prog.out prog.e
+    --model em22 --runtime c [--target cpm|pc86|msdos86] [-O] -o prog.out prog.e
 ```
 
 It refuses an unknown model, a missing or unknown runtime, an unqualified
@@ -110,20 +118,23 @@ division and remainder, procedure parameters, an indirect call via
 ground at 2-byte words and adds two-word (32-bit) addition, subtraction,
 unsigned decimal conversion and signed division and remainder. The live
 checks require exact output on every destination (each with and without
-`-O`; framed console output on `pc86`) and status 42 where the destination has one, deterministic `.k`
+`-O`; framed console output on `pc86`) and status 42 where the destination
+has one (the DOS termination word `2a 00` on `msdos86`), deterministic `.k`
 encoding and execution of the encoded module for both models, and the
 negative controls above, including an EM44 module refused by `em22`. CI runs
 it in the Linux job of `ccpp.yml`.
 
 The staging tree needs the `em44`, `linux386`, `em22` and `cpm` platforms
-plus `pc86` for the boot-image destination (the default `PLATS = all` has
-them) and the CP/M and pc86 emulators:
+plus `pc86` and `msdos86` (the default `PLATS = all` has them), the CP/M and
+pc86 emulators, and the pinned DOSBox-X:
 
 ```sh
 make +compiler +em-interpreter plat/cpm/emu/+emu plat/pc86/emu/+emu
+python3 scripts/fetch-dos-test-deps.py --output .obj/dos-test-deps
+source .obj/dos-test-deps/env.sh
 python3 tests/external-em/check.py --staging .obj/staging \
     --runner "$(command -v qemu-i386)" --cpm-emu .obj/plat/cpm/emu/+emu/emu \
-    --pc86-emu .obj/plat/pc86/emu/+emu/emu --output .obj/external-em
+    --pc86-emu .obj/plat/pc86/emu/+emu/emu --dosbox "$ACK_DOSBOX" --output .obj/external-em
 ```
 
 ## In the browser (Wasm package)
@@ -145,11 +156,11 @@ and recovery controls in Node workers. CI includes those checks in the Wasm
 release workflow. A local Chromium check covered EM44 compile, run, timeout,
 and recovery.
 
-The browser route does not offer `pc86`; it is a native destination only.
+`msdos86` is a native destination only; the browser route does not offer it.
 
-Not covered yet: EM24, other native targets (including `msdos86`), `pc86`
-in the browser, a browser-engine gate for the EM runner, and mixed-language
-calls beyond the C runtime.
+Not covered yet: EM24, other native targets, `msdos86` in the browser, a
+browser-engine gate for the EM runner, and mixed-language calls beyond the C
+runtime.
 
 The reconciliation at main `bb0d1663938393261f4fec6c9434c8d1d2c0e217`
 preserves merged [#137](https://github.com/CrispStrobe/ack/pull/137) native

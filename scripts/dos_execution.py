@@ -12,12 +12,17 @@ from pathlib import Path
 import shutil
 import signal
 import subprocess
+import threading
 
 
 ROOT = Path(__file__).resolve().parents[1]
 LAUNCHER = ROOT / "tests/occam/dos-runner.s"
 DPMI_PROBE = ROOT / "tests/wasm/dos-dpmi-probe.s"
 DEPENDENCIES = ROOT / "tests/occam/dos-test-dependencies.json"
+# Host bytes retained per stream. A guest that faults can make DOSBox log an
+# unhandled interrupt on every instruction (hundreds of MB before a timeout);
+# the rest is drained and counted, never held in memory or written to disk.
+MAX_HOST_BYTES = 1 << 20
 CONFIGURATION = ("[sdl]\nfullscreen=false\noutput=surface\n[cpu]\ncore=normal\ncycles=max\n"
                  "[mixer]\nnosound=true\n[midi]\nmididevice=none\n"
                  "[dos]\nxms=true\nems=true\numb=true\n")
@@ -47,18 +52,36 @@ def _write_json(path, value):
     path.write_text(json.dumps(value, indent=2) + "\n")
 
 
+def _drain(stream, retained):
+    """Keep the first MAX_HOST_BYTES of a pipe and count the rest."""
+    while True:
+        chunk = stream.read(65536)
+        if not chunk:
+            break
+        room = MAX_HOST_BYTES - len(retained["data"])
+        if room > 0:
+            retained["data"] += chunk[:room]
+        retained["total"] += len(chunk)
+
+
 def run_process(command, cwd, env, timeout):
-    """Retain host bytes and terminate the process group on a bounded timeout."""
+    """Retain bounded host bytes and terminate the process group on a timeout."""
     _timeout(timeout)
     record = {"command": [str(arg) for arg in command], "timeoutSeconds": timeout, "exitCode": None,
               "timedOut": False, "stdoutHex": "", "stderrHex": ""}
     process = None
+    streams = {"stdout": {"data": b"", "total": 0}, "stderr": {"data": b"", "total": 0}}
+    readers = []
     try:
         process = subprocess.Popen(record["command"], cwd=cwd, env=env,
                                    stdout=subprocess.PIPE, stderr=subprocess.PIPE,
                                    start_new_session=(os.name == "posix"))
+        readers = [threading.Thread(target=_drain, args=(getattr(process, name), streams[name]), daemon=True)
+                   for name in ("stdout", "stderr")]
+        for reader in readers:
+            reader.start()
         try:
-            stdout, stderr = process.communicate(timeout=timeout)
+            process.wait(timeout=timeout)
         except subprocess.TimeoutExpired:
             record["timedOut"] = True
             if os.name == "posix":
@@ -68,17 +91,23 @@ def run_process(command, cwd, env, timeout):
                     pass
             else:
                 process.kill()
-            stdout, stderr = process.communicate(timeout=5)
-        record.update(exitCode=process.returncode, stdoutHex=stdout.hex(), stderrHex=stderr.hex())
+            process.wait(timeout=5)
+        for reader in readers:
+            reader.join(timeout=5)
+        record["exitCode"] = process.returncode
     except (OSError, subprocess.TimeoutExpired) as error:
         record["error"] = str(error)
         if process is not None and process.poll() is None:
             process.kill()
             process.wait(timeout=5)
+    for name in ("stdout", "stderr"):
+        record[name + "Hex"] = streams[name]["data"].hex()
+        record[name + "Bytes"] = streams[name]["total"]
+        record[name + "Truncated"] = streams[name]["total"] > len(streams[name]["data"])
     return record
 
 
-def evaluate_dos_result(executed, files, expected_output, *, target="msdos86"):
+def evaluate_dos_result(executed, files, expected_output, *, target="msdos86", expected_exit=0):
     """Check retained guest bytes independently of the emulator host status.
 
     ``files`` maps actual directory entry names to bytes.  Fold DOS filenames
@@ -103,8 +132,11 @@ def evaluate_dos_result(executed, files, expected_output, *, target="msdos86"):
     stderr = folded.get("STDERR.TXT")
     result = folded.get("RESULT.BIN")
     expected = expected_output.encode("utf-8")
-    if result != b"\x00\x00":
-        errors.append("DOS termination word must be exactly 00 00")
+    _require(isinstance(expected_exit, int) and 0 <= expected_exit <= 255, "invalid expected DOS exit")
+    # INT 21h AH=4Dh: AL is the program's exit code, AH 0 a normal termination.
+    word = bytes((expected_exit, 0))
+    if result != word:
+        errors.append("DOS termination word must be exactly " + word.hex(" "))
     if actual is None or actual.replace(b"\r\n", b"\n") != expected:
         errors.append("DOS stdout does not exactly match the expected output")
     if stderr != b"":
@@ -138,7 +170,7 @@ def evaluate_dos_result(executed, files, expected_output, *, target="msdos86"):
             "stderr": None if stderr is None else stderr.decode("utf-8", errors="replace"),
             "normalizedOutput": None if actual is None else actual.replace(b"\r\n", b"\n").decode("utf-8", errors="replace"),
             "expectedOutput": expected_output, "expectedOutputHex": expected.hex(),
-            "expectedExitCode": 0, "expectedDosResultHex": "0000",
+            "expectedExitCode": expected_exit, "expectedDosResultHex": word.hex(),
             "guestExitStatusAvailable": True, "normalization": "CRLF to LF only", **startup}
 
 
@@ -171,7 +203,8 @@ def verify_dos_execution(record, output):
     _require(observed == record["files"], "retained DOS execution files changed")
     target = "msdos386" if record.get("runner") == "dos386" else "msdos86"
     _require(record.get("target", target) == target, "DOS execution target disagrees with its runner")
-    checked = evaluate_dos_result(record["runnerProcess"], files, record["expectedOutput"], target=target)
+    checked = evaluate_dos_result(record["runnerProcess"], files, record["expectedOutput"], target=target,
+                                  expected_exit=record.get("expectedExitCode", 0))
     _require(checked["status"] == "passed", "retained DOS result no longer passes")
     _require(json.loads((output / "execution.json").read_text()) == record,
              "retained DOS execution receipt changed")
@@ -270,12 +303,13 @@ def prepare_dos_runner(native_ack, dosbox, flavor, output, timeout,
     return report
 
 
-def execute_dos_artifact(artifact, expected_output, runner, output, timeout):
+def execute_dos_artifact(artifact, expected_output, runner, output, timeout, expected_exit=0):
     """Execute unchanged emitted bytes in an isolated fresh mounted directory."""
     target = "msdos386" if runner["kind"] == "dos386" else "msdos86"
     report = {"status": "failed", "runner": runner["kind"], "target": target, "errors": [],
-              "expectedOutput": expected_output, "expectedExitCode": 0,
-              "expectedDosResultHex": "0000", "guestExitStatusAvailable": True}
+              "expectedOutput": expected_output, "expectedExitCode": expected_exit,
+              "expectedDosResultHex": bytes((expected_exit, 0)).hex() if isinstance(expected_exit, int)
+              and 0 <= expected_exit <= 255 else None, "guestExitStatusAvailable": True}
     output = Path(output).absolute()
     created = False
     try:
@@ -339,7 +373,8 @@ def execute_dos_artifact(artifact, expected_output, runner, output, timeout):
             _require(not path.is_symlink(), "DOS execution created a symbolic link: " + path.name)
             if path.is_file():
                 files[path.name] = path.read_bytes()
-        report.update(evaluate_dos_result(executed, files, expected_output, target=target))
+        report.update(evaluate_dos_result(executed, files, expected_output, target=target,
+                                          expected_exit=expected_exit))
         report["files"] = {name: {"sha256": hashlib.sha256(data).hexdigest(), "bytes": len(data)}
                            for name, data in sorted(files.items())}
         _verify_files(copied)
@@ -364,8 +399,8 @@ def prepare_dos86_runner(native_ack, dosbox, flavor, output, timeout, dependency
     return prepare_dos_runner(native_ack, dosbox, flavor, output, timeout, dependency_receipt)
 
 
-def execute_dos86_artifact(artifact, expected_output, runner, output, timeout):
-    return execute_dos_artifact(artifact, expected_output, runner, output, timeout)
+def execute_dos86_artifact(artifact, expected_output, runner, output, timeout, expected_exit=0):
+    return execute_dos_artifact(artifact, expected_output, runner, output, timeout, expected_exit)
 
 
 def verify_dos86_runner(runner):

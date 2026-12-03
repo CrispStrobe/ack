@@ -23,16 +23,18 @@ import sys
 
 # model -> (word size, pointer size, destinations ACK can build from that EM)
 MODELS = {
-    "em22": (2, 2, ("em22", "cpm", "pc86")),
+    "em22": (2, 2, ("em22", "cpm", "pc86", "msdos86")),
     "em44": (4, 4, ("em44", "linux386")),
 }
 # Destinations whose process exit status carries main's result. CP/M has no
 # exit status: ACK's startup returns to the command processor. A bare pc86
 # boot image prints "Halted." and stops; there is no process to report one.
-EXIT_STATUS = {"em22": True, "em44": True, "linux386": True, "cpm": False, "pc86": False}
+EXIT_STATUS = {"em22": True, "em44": True, "linux386": True, "cpm": False, "pc86": False,
+               "msdos86": True}
 # Console line ending written for "\n": ACK's CP/M library emits CR LF and
 # pc86's BIOS console LF CR.
-NEWLINE = {"em22": b"\n", "em44": b"\n", "linux386": b"\n", "cpm": b"\r\n", "pc86": b"\n\r"}
+NEWLINE = {"em22": b"\n", "em44": b"\n", "linux386": b"\n", "cpm": b"\r\n", "pc86": b"\n\r",
+           "msdos86": b"\r\n"}
 # runtime -> ACK driver flag selecting that language's startup/libraries
 RUNTIMES = {"c": "-.c"}
 HEADER = re.compile(rb"^[ \t]*mes[ \t]+2[ \t]*,[ \t]*(\d+)[ \t]*,[ \t]*(\d+)[ \t]*$")
@@ -96,6 +98,13 @@ def check_pc86(data):
     return {"bytes": len(data)}
 
 
+def check_dos_com(data):
+    """Validate a DOS .COM program: raw code loaded at 0x100 in one segment."""
+    if not data or len(data) > 0xFF00 or data[:2] in (b"MZ", b"ZM") or data[:4] == b"\x7fELF":
+        raise ExternalEMError("not a DOS .COM program")
+    return {"bytes": len(data)}
+
+
 def build(ack, model, runtime, target, source, output, optimize=False, env=None, timeout=120):
     source = Path(source)
     data = source.read_bytes() if source.suffix == ".e" else None
@@ -111,6 +120,8 @@ def build(ack, model, runtime, target, source, output, optimize=False, env=None,
         check_eout(Path(output).read_bytes(), model)
     elif target == "pc86":
         check_pc86(Path(output).read_bytes())
+    elif target == "msdos86":
+        check_dos_com(Path(output).read_bytes())
     return command
 
 

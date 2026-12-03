@@ -26,6 +26,9 @@ HERE = Path(__file__).resolve().parent
 spec = importlib.util.spec_from_file_location("external_em", ROOT / "scripts/external-em.py")
 external_em = importlib.util.module_from_spec(spec)
 spec.loader.exec_module(external_em)
+dos_spec = importlib.util.spec_from_file_location("dos_execution", ROOT / "scripts/dos_execution.py")
+dos_execution = importlib.util.module_from_spec(dos_spec)
+dos_spec.loader.exec_module(dos_execution)
 FIXTURE = HERE / "program.e"
 EXPECTED_STDOUT = (HERE / "program.stdout").read_bytes()
 EXPECTED_EXIT = 42
@@ -76,12 +79,15 @@ class Unit(unittest.TestCase):
         self.assertEqual(external_em.validate_request("em44", "c", "linux386", "p.k"), ["-mlinux386", "-.c"])
         data22 = FIXTURES["em22"][0].read_bytes()
         self.assertEqual(external_em.validate_request("em22", "c", "pc86", "p.e", data22), ["-mpc86", "-.c"])
+        self.assertEqual(external_em.validate_request("em22", "c", "msdos86", "p.e", data22),
+                         ["-mmsdos86", "-.c"])
         self.assertEqual(external_em.validate_request("em22", "c", "em22", "p.e", data22), ["-mem22", "-.c"])
         self.assertEqual(external_em.validate_request("em22", "c", "cpm", "p.e", data22), ["-mcpm", "-.c"])
         refused = [("em24", "c", "em24", "p.e", data),            # unqualified model
                    ("em22", "c", "em44", "p.e", data22),          # EM44 target for EM22
                    ("em44", "c", "cpm", "p.e", data),             # 16-bit target for EM44
                    ("em44", "c", "pc86", "p.e", data),            # 16-bit target for EM44
+                   ("em44", "c", "msdos86", "p.e", data),         # 16-bit target for EM44
                    ("em22", "c", "em22", "p.e", data),            # EM44 module as EM22
                    ("em44", None, "em44", "p.e", data),           # runtime is mandatory
                    ("em44", "pascal", "em44", "p.e", data),       # unqualified runtime
@@ -112,6 +118,17 @@ class Unit(unittest.TestCase):
         self.assertFalse(external_em.EXIT_STATUS["cpm"])
         self.assertFalse(external_em.EXIT_STATUS["pc86"])
 
+    def test_dos_termination_word(self):
+        executed = {"exitCode": 0, "timedOut": False}
+        files = {"STDOUT.TXT": b"ok\r\n", "STDERR.TXT": b"", "RESULT.BIN": b"\x2a\x00"}
+        self.assertEqual(dos_execution.evaluate_dos_result(executed, files, "ok\n",
+                                                           expected_exit=42)["status"], "passed")
+        # The default stays exit 0, and an abnormal termination type is refused.
+        self.assertEqual(dos_execution.evaluate_dos_result(executed, files, "ok\n")["status"], "failed")
+        files["RESULT.BIN"] = b"\x2a\x02"
+        self.assertEqual(dos_execution.evaluate_dos_result(executed, files, "ok\n",
+                                                           expected_exit=42)["status"], "failed")
+
     def test_pc86_image_and_framing(self):
         sector = bytearray(512)
         sector[510:512] = b"\x55\xaa"
@@ -119,6 +136,10 @@ class Unit(unittest.TestCase):
         for bad in (bytes(sector), bytes(512) + b"\x90", bytes(sector) + bytes(0x10001)):
             with self.assertRaises(external_em.ExternalEMError):
                 external_em.check_pc86(bad)
+        self.assertEqual(external_em.check_dos_com(b"\xb4\x4c\xcd\x21")["bytes"], 4)
+        for bad in (b"", b"MZ" + bytes(30), bytes(0xFF01)):
+            with self.assertRaises(external_em.ExternalEMError):
+                external_em.check_dos_com(bad)
         self.assertIsNotNone(PC86_BANNER.match(b"ACKBOOT\n\r...\n\rRunning.\n\rx"))
         self.assertIsNone(PC86_BANNER.match(b"x ACKBOOT\n\r...\n\rRunning.\n\r"))
 
@@ -147,7 +168,14 @@ def live(args, report):
     runners = {"em44": [interpreter], "em22": [interpreter],
                "linux386": [args.runner] if args.runner else [],
                "cpm": [args.cpm_emu.resolve()] if args.cpm_emu else None,
-               "pc86": [args.pc86_emu.resolve()] if args.pc86_emu else None}
+               "pc86": [args.pc86_emu.resolve()] if args.pc86_emu else None,
+               "msdos86": [args.dosbox] if args.dosbox else None}
+    dos_runner = None
+    if args.dosbox:
+        # DOS execution uses the shared INT 21h launcher (scripts/dos_execution.py):
+        # exact stdout, empty stderr and the actual DOS termination word.
+        dos_runner = dos_execution.prepare_dos86_runner(ack, args.dosbox, "dosbox-x",
+                                                        args.output.resolve() / "dos-runner", 60)
     for model, (fixture, stdout) in FIXTURES.items():
         for target in external_em.MODELS[model][2]:
             if runners[target] is None:
@@ -163,6 +191,15 @@ def live(args, report):
                     expect(name + "-build", False, str(error))
                     continue
                 expected = stdout.replace(b"\n", external_em.NEWLINE[target])
+                if target == "msdos86":
+                    executed = dos_execution.execute_dos86_artifact(
+                        image, stdout.decode(), dos_runner, work / (name + "-dos"), 60, EXPECTED_EXIT)
+                    report["commands"].append({"argv": executed.get("command"), "dos": {
+                        key: executed.get(key) for key in ("status", "errors", "stdoutHex", "dosResultHex")}})
+                    expected_crlf = stdout.replace(b"\n", external_em.NEWLINE[target]).hex()
+                    expect(name, executed["status"] == "passed" and executed["stdoutHex"] == expected_crlf,
+                           "DOS result %s" % executed.get("dosResultHex"))
+                    continue
                 if target == "pc86":
                     body, raw = run_pc86(runners[target][0], image, work)
                     report["commands"].append({"argv": [str(runners[target][0]), str(image)],
@@ -224,6 +261,7 @@ def main():
     parser.add_argument("--runner", type=Path, help="linux386 runner, e.g. qemu-i386")
     parser.add_argument("--cpm-emu", type=Path, help="CP/M runner, e.g. ACK's plat/cpm/emu")
     parser.add_argument("--pc86-emu", type=Path, help="pc86 floppy-image runner, e.g. ACK's plat/pc86/emu")
+    parser.add_argument("--dosbox", type=Path, help="pinned DOSBox-X for msdos86 (scripts/fetch-dos-test-deps.py)")
     parser.add_argument("--output", type=Path, required=True)
     args = parser.parse_args()
     args.output.mkdir(parents=True, exist_ok=True)
