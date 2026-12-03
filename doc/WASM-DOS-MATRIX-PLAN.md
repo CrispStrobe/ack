@@ -1,11 +1,14 @@
 # DOS86 execution in the WebAssembly target matrix
 
-**Status: implementation and qualification complete at `7da0314f`.** The prerequisite
+**Status: qualified at `7da0314f` and delivered at observed `5c3d21e9`.** The prerequisite
 [delivery](WASM-DELIVERY-2026-12-02.md) is complete; the
 [continuation record](WASM-DOS-MATRIX-2026-12-03.md) tracks this separate scope.
 The [independent full-artifact audit](audit/2026-12-03/dos86-matrix/remote-7da0314f/summary.json)
 passes all **24 existing `msdos86` matrix cells** in native, Node, Chromium,
-Firefox and WebKit reports. Guarded delivery is tracked in the continuation.
+Firefox and WebKit reports. The
+[delivery review](audit/2026-12-03/dos86-matrix/delivery-review/completed-delivery.json)
+records the external PR #125 merge, the exact reviewed tree and both remote
+refs already aligned at that checkpoint.
 The completed scope is
 six languages, two unchanged fixtures each, at `-O0` and `-O1`.
 No additional fixtures or compiler/runtime repairs were needed.
@@ -93,6 +96,8 @@ identify the new execution harness independently. Do not relabel old results.
 - [x] Execute the unchanged DOS86 artifacts from Chromium, Firefox and WebKit,
   retain exact output/status evidence, and pass applicable CI on the integrated source.
 - [x] Update matrix counts only from complete receipts, retaining the other targets' exclusions.
+- [x] Verify completed PR #125 integration and main/default alignment at
+  `5c3d21e9`, preserving qualified source and package identities.
 
 These are native DOSBox executions of emitted bytes, not browser-side DOS
 execution, mobile/webview support, physical hardware or language-wide conformance.

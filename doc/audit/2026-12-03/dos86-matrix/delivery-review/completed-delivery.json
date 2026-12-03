@@ -1,0 +1,92 @@
+{
+  "schemaVersion": 1,
+  "status": "passed",
+  "observedAtUtc": "2026-12-03T04:31:25Z",
+  "observedAtEuropeBerlin": "2026-12-03T05:31:25+01:00",
+  "observation": "PR #125 merge and both refs were already completed when read; this review did not perform the merge or ref update.",
+  "pullRequest": {
+    "url": "https://github.com/CrispStrobe/ack/pull/125",
+    "number": 125,
+    "state": "closed",
+    "merged": true,
+    "headRef": "work/wasm-dos86-matrix-20261203",
+    "headSha": "ade9c2ae45738e04c436ed84859db35b8c1f853a",
+    "baseRef": "main",
+    "baseSha": "97d2f0310ecfcbdb0060d85c6d7a54d3e3b9b8cb",
+    "mergeCommitSha": "5c3d21e91a821032a0a7f1e466c75d4f1248a9a7",
+    "mergedAtUtc": "2026-12-03T04:29:39Z"
+  },
+  "remoteRefs": {
+    "main": "5c3d21e91a821032a0a7f1e466c75d4f1248a9a7",
+    "default": "5c3d21e91a821032a0a7f1e466c75d4f1248a9a7"
+  },
+  "remoteRefReadCommand": [
+    "git",
+    "ls-remote",
+    "origin",
+    "refs/heads/main",
+    "refs/heads/default"
+  ],
+  "merge": {
+    "revision": "5c3d21e91a821032a0a7f1e466c75d4f1248a9a7",
+    "tree": "715d0a0ccf807e19285279ba2c87332817e64852",
+    "parents": [
+      "97d2f0310ecfcbdb0060d85c6d7a54d3e3b9b8cb",
+      "ade9c2ae45738e04c436ed84859db35b8c1f853a"
+    ],
+    "matchesReviewedCandidateTree": true,
+    "previousAlignedHeadIsAncestor": true,
+    "historyRewritePerformedByThisReview": false
+  },
+  "implementationComparison": {
+    "qualifiedSource": "7da0314f44e7902cfb914c183a2befd2158b3475",
+    "reviewedCandidate": "ade9c2ae45738e04c436ed84859db35b8c1f853a",
+    "observedMerge": "5c3d21e91a821032a0a7f1e466c75d4f1248a9a7",
+    "excludedPaths": [
+      "PLAN.md",
+      "README.md",
+      "doc/**"
+    ],
+    "comparedFields": [
+      "Git mode",
+      "Git object type",
+      "Git object ID",
+      "path"
+    ],
+    "entries": 7997,
+    "identical": true,
+    "canonicalLsTreeLinesSha256": "08001d862157bfdfe80a2f80e6cc9f405cebabbccac3ff8708c91020f6626a70"
+  },
+  "retainedByteReplay": {
+    "summary": "summary.json",
+    "bytes": 120184,
+    "sha256": "e86f044af34c7c9e3b4f62f0ab1c335f5b83a2bc4e98d1c2b308e0d3771259ae",
+    "status": "passed",
+    "files": 19901,
+    "rawBytes": 355634225,
+    "omittedFilesAccounted": 15507,
+    "dosExecutionObservations": 168,
+    "distinctDos86Cells": 24,
+    "verifier": {
+      "path": "replay.py",
+      "bytes": 8700,
+      "sha256": "f729d3d98578adbbaa55bd0e252ebb77d9260d0525effde5be6bb27949e2ece6"
+    }
+  },
+  "packageComparison": {
+    "path": "package-comparison.json",
+    "bytes": 55090,
+    "sha256": "66532dd7f22b300da0d8492ed58a24a40f7876ad37de2effc85e0234841ac909",
+    "status": "passed",
+    "identicalAssets": 145,
+    "identicalPayloads": 551,
+    "identicalNormalizedArchives": 218
+  },
+  "limits": [
+    "Qualification remains bound to source 7da0314f and the previously recorded five passing candidate jobs; this review adds no new execution results.",
+    "All recorded source, workflow, artifact and package identities remain unchanged.",
+    "The original full artifact and external emulator/shared-library binaries were not redownloaded.",
+    "Observed endpoint ancestry is fast-forward-compatible; the update actor and mechanism are not inferred.",
+    "The separate DOS386 continuation remains unqualified; no prospective execution counts are added."
+  ]
+}

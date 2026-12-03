@@ -1,0 +1,1223 @@
+{
+  "schemaVersion": 1,
+  "status": "passed",
+  "previousSource": "4c9ee7a2d19df66f12568a034bdc3f3c14e91806",
+  "newSource": "7da0314f44e7902cfb914c183a2befd2158b3475",
+  "verifierSha256": "25e0b7151add315f4d5757a289bf00bb93fb44597c5d7b2d02beb482475fed36",
+  "limits": [
+    "Old package identities come from its previously audited retained manifest; no previous executable bytes were downloaded again.",
+    "Actual new ZIP entries and decoded payloads are rehashed and compared to that authenticated inventory.",
+    "This is a package identity comparison, not new native-host qualification or cross-host build reproducibility.",
+    "Source, native build provenance and original archive metadata keep their separate identities."
+  ],
+  "previousRetainedArchive": {
+    "path": "doc/audit/2026-12-02/runtime-archive-order/integrated-main-4c9ee7a2/wasm/completed-main/retained-receipts.tar.xz",
+    "bytes": 585852,
+    "sha256": "a959b678840d40a0b808db42e1175316c9eebf70f6ee9fa6bc213b236acba17b"
+  },
+  "previousPackage": {
+    "bytes": 13682859,
+    "sha256": "fb216ce791677c5e55ee0dcff14310fc81d1b768afe34e89fd6f56127cfa316e",
+    "workflowRun": 46960853697,
+    "outerArtifact": {
+      "id": 15659160158,
+      "bytes": 195957982,
+      "sha256": "18266504fe1decb81f700dc85b6e091ff7254762972f9d35aa914ca79b78f772"
+    }
+  },
+  "previousManifest": {
+    "path": "previous-full-manifest.json",
+    "bytes": 208290,
+    "sha256": "12699f2aef39beb34900d60b82ab6b24d5a3ccc2c0455967408959fe2dd3db97",
+    "source": {
+      "changedPaths": [],
+      "dirty": false,
+      "repository": "https://github.com/CrispStrobe/ack",
+      "revision": "4c9ee7a2d19df66f12568a034bdc3f3c14e91806",
+      "sourceFileCount": 9148,
+      "sourceTreeSha256": "1bc60c269ef3cad9f8eb7508af450d0ed7270e028ddb377a0da440235b6f180c"
+    }
+  },
+  "newPackage": {
+    "path": "/workspace/scratch/c6ef72d47d2f/dos86-integration-review/ack-wasm.zip",
+    "bytes": 13682869,
+    "sha256": "df907542245140250e728c2fe1064395edea294c09858da141151a198a9414a6"
+  },
+  "newManifest": {
+    "path": "new-full-manifest.json",
+    "bytes": 208290,
+    "sha256": "db3554be79ffb4e02c6030d2716f6623810bf9247a849de7bba9af94df709e2f",
+    "source": {
+      "changedPaths": [],
+      "dirty": false,
+      "repository": "https://github.com/CrispStrobe/ack",
+      "revision": "7da0314f44e7902cfb914c183a2befd2158b3475",
+      "sourceFileCount": 9483,
+      "sourceTreeSha256": "0e232cdc45d91bdcc09f590e70eee1690cb8f814e4973f3267953fef8bba4969"
+    }
+  },
+  "manifestBytesIdentical": false,
+  "zipIdentityMatchesPreviousReceipt": false,
+  "newIndependentAudits": {
+    "execution": {
+      "path": "/workspace/scratch/c6ef72d47d2f/ack/doc/audit/2026-12-03/dos86-matrix/remote-7da0314f/summary.json",
+      "bytes": 136805,
+      "sha256": "d4cfcc3a92e6523078581f814d7acba793d4391863e140428c8af7795d1e02b2",
+      "source": "7da0314f44e7902cfb914c183a2befd2158b3475",
+      "workflowRun": 47001087079,
+      "outerArtifact": {
+        "id": 15673041156,
+        "bytes": 200078339,
+        "sha256": "d5889575eafee7b48f228a943d46cbe38142c40a10e292ba6ec50a5624ff1426"
+      }
+    },
+    "package": {
+      "path": "/workspace/scratch/c6ef72d47d2f/ack/doc/audit/2026-12-03/dos86-matrix/remote-7da0314f/package-audit/summary.json",
+      "bytes": 5987,
+      "sha256": "4dc343a88f40f32f4a418873f3d1da0e026ef115d824f0a21dde5fd1603abe9a",
+      "source": "7da0314f44e7902cfb914c183a2befd2158b3475",
+      "workflowRun": 47001087079,
+      "outerArtifact": {
+        "id": 15673041156,
+        "bytes": 200078339,
+        "sha256": "d5889575eafee7b48f228a943d46cbe38142c40a10e292ba6ec50a5624ff1426"
+      }
+    }
+  },
+  "assetComparison": {
+    "previousCount": 145,
+    "newCount": 145,
+    "identicalCount": 145,
+    "differences": {}
+  },
+  "payloadComparison": {
+    "previousCount": 551,
+    "newCount": 551,
+    "identicalCount": 551,
+    "archives": 218,
+    "identicalArchives": 218,
+    "differences": {}
+  },
+  "functionalManifestDifferences": [],
+  "nativePayloadHashDifferences": [
+    {
+      "path": "/ack/share/ack/cpm/libbasic.a",
+      "previous": "d7815dfd42e42bd2919de57b1b559512107fc7883d4af7e408fcca9cbfaf69a0",
+      "new": "b14238d63988d8e896e6a564b74809e8d5690225d5377b0f5f1ddc58c686c6d7"
+    },
+    {
+      "path": "/ack/share/ack/cpm/libc.a",
+      "previous": "65a40597bab3d89d06ea238622e8609599258d71b4d159a388e67651039cdce5",
+      "new": "ef73571ec4126c6c9e0a0c183c54c8fd31f411df55c248a30bdef63997101cd5"
+    },
+    {
+      "path": "/ack/share/ack/cpm/libem.a",
+      "previous": "a03d050c0440436937e33d0f5d8346e40c06408b8d43cf1dd857c5dd72ac9dc6",
+      "new": "bad53dd87201f5f9e03f1a2a238c36cecbc69842af4e59c1b42ea1a874fe1cfa"
+    },
+    {
+      "path": "/ack/share/ack/cpm/libend.a",
+      "previous": "0a72a132243b635657cbd25c2d3ae5b23128f4b8057a9ecd71aad2757c57bbfa",
+      "new": "d6fc4b03b8c02b7d34fb1c78a2a59e7f25d240dca282aa4e8dd8424141770d18"
+    },
+    {
+      "path": "/ack/share/ack/cpm/libfortran.a",
+      "previous": "f36aa546ef4ba2c4f18ab06abc588b4d675fdd511ee905be00bb708adabda3ce",
+      "new": "641813ecbea9c5b90114886eff80ebce20b001dd05146e39ff8e26020c748599"
+    },
+    {
+      "path": "/ack/share/ack/cpm/libmodula2.a",
+      "previous": "95cacfade3c5817e203155e2a3e352745a91caad7da38a2df6bed5c5858da26d",
+      "new": "3268c74f02966d01844b302e408874be917e306c064b96a7a19ace02379bfe43"
+    },
+    {
+      "path": "/ack/share/ack/cpm/liboccam.a",
+      "previous": "41b0eb62ccea112b689aa10c6dfd3c252855c134a9dadbb84fdbc751f722e31b",
+      "new": "3b44f521d3ee0679b8ae18da0a9cf046e69cfbf419370be60aac789f7be14e27"
+    },
+    {
+      "path": "/ack/share/ack/cpm/libpascal.a",
+      "previous": "0f4e08f0ce356f1c11a7dff20dc6dc404ccb7b4a141435e3601568bd834ba3ce",
+      "new": "1f6f419926c0768832ba7597f1a95be9f9d5dd09aceef40ea3c7728c225e1589"
+    },
+    {
+      "path": "/ack/share/ack/cpm/libsys.a",
+      "previous": "1374bc8665b2360f80c9ec3c451fd78060ea5c2c16ec453adf2f33b96994d9f4",
+      "new": "ac758cb95756558419ed70dfc340496bef2a8091a16365ea5e567a4f3d37c6d6"
+    },
+    {
+      "path": "/ack/share/ack/em22/libbasic.a",
+      "previous": "0a51555cca826aaf60bf71a6db7075dbe69ca0e3f52772cb338f8fefa45dd1b3",
+      "new": "c2765310ed57da63868747f5719387d09bff99c3ffcf33ee1f5336d4b9c317e7"
+    },
+    {
+      "path": "/ack/share/ack/em22/libc.a",
+      "previous": "4c376802c45542d0af7db8a75ab9863e18fefe5a85983532f3e23b035b0108c5",
+      "new": "f726a7da2d938a0eefd6bc19859544e8a18b7a7b7fea904459252f25c7a05c38"
+    },
+    {
+      "path": "/ack/share/ack/em22/libend.a",
+      "previous": "d22c08d3b2f62337c6cf7d0db862e663c5069801d59e5a1d6a9a57f49e5742cd",
+      "new": "af2f40f3a68bc54cd41dbeff78b8f251647b60dc04e7678d5bd786bb4f24901b"
+    },
+    {
+      "path": "/ack/share/ack/em22/libfortran.a",
+      "previous": "44bef26b64d0599938f5be23f7d2dbe7a2592232c5780c45b54bb5f8ba6498b1",
+      "new": "fa9260a3d71e22623fa611797d0c0fcbb11416eef543766148fafe9aa7fa11fe"
+    },
+    {
+      "path": "/ack/share/ack/em22/libmodula2.a",
+      "previous": "34843b8215d46556433e7d6b40dc1df3f3aefb0272c176a787680320392c68a2",
+      "new": "2233ae9cdc4bbf52e09545691e4404d23d91c1796718c13ecb4cbb57c5c55414"
+    },
+    {
+      "path": "/ack/share/ack/em22/liboccam.a",
+      "previous": "82f790836f7b5442e2ea099a460cc10720283e99d2f9a4db5d207fc80929b5f9",
+      "new": "97ee5bf8e2ed681f4c1e6358fbf01a1e8a69b8c818b5279ea941bdf50ef913d8"
+    },
+    {
+      "path": "/ack/share/ack/em22/libpascal.a",
+      "previous": "409fe1c4b6d61e997f822658d0405f6e24a6ddb7f2e782651ba2302c3f468090",
+      "new": "a61e14cdf41a2d69e39c1ea2d3f503732bfdff638ac8557a9a5ecc6f869ad531"
+    },
+    {
+      "path": "/ack/share/ack/em22/libsys.a",
+      "previous": "e4f90f7cb96e9a84c8e03b449a7d7a61f72821623c60bd33f83594219f823bfe",
+      "new": "5b16685d8166ab96d2c50239f61a5ab86906c3a4516fa06def7369c7fbb9f18c"
+    },
+    {
+      "path": "/ack/share/ack/em24/liba68s.a",
+      "previous": "d50ba85169627760050bf88654e1d73e09646c1c4fe07e4c7111a0f3f7ad9cc7",
+      "new": "bca32d1a81ca928660495098d789012ac5b3f5c65661227935b919f6450e8c68"
+    },
+    {
+      "path": "/ack/share/ack/em24/libbasic.a",
+      "previous": "449c7038e4f9d2a2a0ceafec88742a4e597d6a8fbe85ff28a49ea315b65474be",
+      "new": "dae4024af915446bb21811d4a8407a15b2a382928eb187a546c99f7be91338bd"
+    },
+    {
+      "path": "/ack/share/ack/em24/libc.a",
+      "previous": "be38446e9a6fd1a17e100198fd498cebe7ddee134a5e4c2248bd6728615026d8",
+      "new": "f89d9cbdd0a30f6755e660306daca4b3b71ffd70d27eabe77b61a22c26ca8f35"
+    },
+    {
+      "path": "/ack/share/ack/em24/libend.a",
+      "previous": "61da1234ee43b82eee31fe25ca02f3b77c483cfb6365868dab9e2fb604e42749",
+      "new": "13cbfb9fe8ffe49107c7a91ff8aec4fca7853500f1802ad46e1dba8fdbcac0a1"
+    },
+    {
+      "path": "/ack/share/ack/em24/libfortran.a",
+      "previous": "633459fd0ee68136febc3cfb2792eebdc24caf24ed7acbb6d4e300639a685f39",
+      "new": "a00babe423e51601d4ab534dfb2de7d4816cba9fbcaa55ce0afe686c760d94cf"
+    },
+    {
+      "path": "/ack/share/ack/em24/libmodula2.a",
+      "previous": "7737e5f95e10c07fa6f531b54ae83375d3c8ea7dc8894365c1640154b6c6c913",
+      "new": "257ea3263535f0e43233d21d186240a126796418609de8e383e0757c9b9cfe9b"
+    },
+    {
+      "path": "/ack/share/ack/em24/liboccam.a",
+      "previous": "b06d33a1207402844bd09cd3bf0cd2ca9ebb16ccda9e172a8ddfbb9f9f89593b",
+      "new": "21714a3f2be400af390823b7a3ca986716f668b51ea56ee3b8a04c4b7147c8d9"
+    },
+    {
+      "path": "/ack/share/ack/em24/libpascal.a",
+      "previous": "4644945762959634693ab85b0738f1a1fdfbedb4a4c88e6b19ec22bd69770679",
+      "new": "63a84649cca912f6cd23d7a9611b5d7599ee9520f76b3d6efc2bdab3319ebae3"
+    },
+    {
+      "path": "/ack/share/ack/em24/libsys.a",
+      "previous": "cb5f64b33fd5eb1643c27cbc1674065b7aeb5dbfeba4865905cdcd8e4a2d9835",
+      "new": "72cba6b8574c1a671b682b042b05ed4bc11af1fef1a25b285fdc0d2e5061b9ae"
+    },
+    {
+      "path": "/ack/share/ack/em44/liba68s.a",
+      "previous": "485fb3e84535c6e34e437428ce96571f58b13f0b4a22b5dcc71f5cfcde47b4b5",
+      "new": "b7221e349278752f198d3e18edfff10bc7dc38080f5776e5cd95c1c024c9af96"
+    },
+    {
+      "path": "/ack/share/ack/em44/libbasic.a",
+      "previous": "551bb4a85fb00e86241d3f869d14522593fe6246853e34ee0dbef6a96c054d25",
+      "new": "a0e182752817be8ad429de68975e6d81d578c2fa5dd3a22f74fac301349dd86d"
+    },
+    {
+      "path": "/ack/share/ack/em44/libc.a",
+      "previous": "14272d7704f95169dc90d1149a7994c8455e4aab67dad34a08d04818c163380d",
+      "new": "5231ca0f25fe2e3937125725533c6d0d3ec73d160c1ef79be905b8a2917117fd"
+    },
+    {
+      "path": "/ack/share/ack/em44/libend.a",
+      "previous": "c1f5e1d95335f0c52088722b91e1814f12a2c7eba246b1e21c2e66e03d1daedd",
+      "new": "b9380cf4b91f3c9b86c56783c8067629c3862ff199745aeb77b5b1adf1170419"
+    },
+    {
+      "path": "/ack/share/ack/em44/libfortran.a",
+      "previous": "09e5398eb718116cae48c90c19e79c9b87e40d4567a5c90b3ffb9e8ab02b8c69",
+      "new": "6ba92d16a56c8ed12aa30c5562b66e5b89aa24bc7e1acd575c0967867d9e5cd5"
+    },
+    {
+      "path": "/ack/share/ack/em44/libmodula2.a",
+      "previous": "7ddd8a578dd4de24144332c181f1e25b9bc41e3a0fdb30e4ed1fac91c1bff5dd",
+      "new": "d247a2373ddd0fb0ccb421b2c560e7c8ffd7272336dd5fc0bc0fe28a7d0d72d8"
+    },
+    {
+      "path": "/ack/share/ack/em44/liboccam.a",
+      "previous": "b824b442d2efc73e6d435b6465f64d50d1d60f53d2e0bf67a75edb12690bd4e0",
+      "new": "ca1f12b371d79fd6a496a413b4897b975c2e42da1ebe16c58f49d5cfcba26a0c"
+    },
+    {
+      "path": "/ack/share/ack/em44/libpascal.a",
+      "previous": "f4af1a9cd8f00bbd60fe9486996646634eb7b8181863831652d242891441e8b1",
+      "new": "84adaaa5a556e1c456751b1004d9b9299e9f5ff912e8988b447cd4c845714aaa"
+    },
+    {
+      "path": "/ack/share/ack/em44/libsys.a",
+      "previous": "2e7ab7d67e0c8ab1d10294dcefa5a246202076a7f9237538f4cc47010556465c",
+      "new": "de2466986556c678ab169c81044db6b04b481b17bfb8ab1bd5e27331f5826ba3"
+    },
+    {
+      "path": "/ack/share/ack/emvm/libbasic.a",
+      "previous": "d1fd8823908db1924bedb39a4939c49864e0c1217caf8498735dea474fb04c2c",
+      "new": "92a7c7df29ffb4e55115872ec925b71293a604afc45ed8b5f8a552cf4b85f840"
+    },
+    {
+      "path": "/ack/share/ack/emvm/libc.a",
+      "previous": "dbb12fa5a5680f497727268a45fc5e5317392113af4cae4fc2a5744657a9712e",
+      "new": "66980bef795f5eab99a834240424bc973d3d091740aef905282bbe22b53d4e03"
+    },
+    {
+      "path": "/ack/share/ack/emvm/libend.a",
+      "previous": "4ebb1f00cac6c173845ef31d39c94133d2ac41e6842d07c32aa6d60cad766b37",
+      "new": "aa37d3d878610237381cdb86e5f5b392eadb158e8ad6d489d620c38b41a8dfd2"
+    },
+    {
+      "path": "/ack/share/ack/emvm/libfortran.a",
+      "previous": "203cd94ecb713883a5b015fbaf2f807813d8c8eb198262fb93efc3cb2ba38e61",
+      "new": "1bdbe2eec999a4829b0aff23fee1d35fcb0e8e97b7891f20fd65cd8c732fa6ab"
+    },
+    {
+      "path": "/ack/share/ack/emvm/libmodula2.a",
+      "previous": "5e271e281c64864e8b7ee9e1ee5910836bda28dcbda1d8b8a010d6511399dccd",
+      "new": "b93b870d076b78b80fecd3244c54d2a5aaeb84c558793d2c1e1bb7e58f44faca"
+    },
+    {
+      "path": "/ack/share/ack/emvm/liboccam.a",
+      "previous": "01f5ab7abe20bed98b80c63c14e02e0fdf79d7ca300e44a05f7771344a701d8d",
+      "new": "3022b7718f53f56d78eb0afcbd75b80694b218ff21b655c163a398bd1c559870"
+    },
+    {
+      "path": "/ack/share/ack/emvm/libpascal.a",
+      "previous": "b05c4e3a94a8691667757589fa81d2daf599bfef4b62eb2bdf7e5c02b2176677",
+      "new": "7fc23a3432e2d85960997f9749f9f96edd55d62c4ef19ddfc6fc9e5f21430832"
+    },
+    {
+      "path": "/ack/share/ack/emvm/libsys.a",
+      "previous": "625c8e9baaed239b1d16b9963c497cfb4a6e97db798379607f967d8f66ae517e",
+      "new": "41149ec0e12b16ce7d08af8c0692003f5e54f90668b6374856323532689cd8dd"
+    },
+    {
+      "path": "/ack/share/ack/linux386/liba68s.a",
+      "previous": "1199290a390b54d63deee8aaca2fde72ec543b409845ec6c3ee0a77508593d1a",
+      "new": "08178d7ae9ff73b89f6b42e2a11962cfc7e883e3a217d54dc5daf128c51d86c3"
+    },
+    {
+      "path": "/ack/share/ack/linux386/libbasic.a",
+      "previous": "18178da4f4b562ce6af4d8d1fb14868c5dc6b64470928eb26d15fa5a3370a275",
+      "new": "20feff85172e92cde516dfc7d869326d162d322fdc3b02a3813a37f1abc6427c"
+    },
+    {
+      "path": "/ack/share/ack/linux386/libc.a",
+      "previous": "b76613a86a9667468c61c314d768acba45308e817471a564543e2794c849f9ea",
+      "new": "f4dee542a6a6169b88f280796425fbabf7bc102a4435c1fc46893ae20f466581"
+    },
+    {
+      "path": "/ack/share/ack/linux386/libem.a",
+      "previous": "07927c00984c19282f497e33cb7e4e3ee581ca863e4c8268ae6ad709a21980f8",
+      "new": "4b610786b9c5061700535feb546844f475058f8aaca47425ea0b2f254472501d"
+    },
+    {
+      "path": "/ack/share/ack/linux386/libend.a",
+      "previous": "d99cc0b5062012029541daf6af68071332c5ddc4c4a10b3e52599eacd9ac5811",
+      "new": "41f54e00619549bae6eabf62e117da489a8edc0195d68ea477407ba93620cdfc"
+    },
+    {
+      "path": "/ack/share/ack/linux386/libfortran.a",
+      "previous": "d197f61b0ca5d8b8f13e51e358f979d3e13ef2aee8fe2be0fb99476e16d14f3d",
+      "new": "f06efc98e9afcf693c7bd8f091af8fc9346e4434b97217bf8231f962d51871ae"
+    },
+    {
+      "path": "/ack/share/ack/linux386/libmodula2.a",
+      "previous": "3f4c3d5854424ec226ba5c867ea606f4655fba1134f7b93d1eb6c962cb6d1c57",
+      "new": "82372c5e49b5980fab2275af8101d8bebaf3ce48f259b29c4ca2fd4fc5bbe2ab"
+    },
+    {
+      "path": "/ack/share/ack/linux386/liboccam.a",
+      "previous": "d02d5db00c085f3e83c7311e9cbbbe75b1b365dab68a4227e265c5622c46debb",
+      "new": "85e20aa6fbae43c640e613d1f1a0ef617339a428a35f05c1b23c777bb64d10e0"
+    },
+    {
+      "path": "/ack/share/ack/linux386/libpascal.a",
+      "previous": "fd4ec88f26508c59339a25e547ec364a4763a8e3a30aa2985b9f6ce31c35e21a",
+      "new": "56758ecb9338d65764bd3feef10df8e461e2d0b014253719c9132383e0b79ff8"
+    },
+    {
+      "path": "/ack/share/ack/linux386/libsys.a",
+      "previous": "68eeae87718052ef1532a9647f9fa40cd3e5e0c774a3cca9f0b8bb0aa1552a5a",
+      "new": "114a228f5e026e7b96f376dbf2012bbb1a315dcd3d2f2b0f73d55e9c79a8dc95"
+    },
+    {
+      "path": "/ack/share/ack/linux68k/liba68s.a",
+      "previous": "57f3e204777668ad53786f0771647ada7996cba5d4c9f92571a6b229cd2b4e0e",
+      "new": "d4b301eb645e2db4ea465648cf951c9394b52875e3c6c05c4b56facfe64cdcd3"
+    },
+    {
+      "path": "/ack/share/ack/linux68k/libbasic.a",
+      "previous": "66cc4bf537b743078f4e7837a573bc44930dddb069b1ed3b824eab803ba76a9e",
+      "new": "1fc45d26571aecc7facd732d717966d1a8d8d6e5670b84cf6af128c6925e65f2"
+    },
+    {
+      "path": "/ack/share/ack/linux68k/libc.a",
+      "previous": "5efc918f3a6e3dabbb5fa3c9fbd9ceea53c1b7787d59542f1e6d88cc52bec34f",
+      "new": "14b567875a96471e1251db797d0e9b38f278ff7afc3edef65e9ee66607d1f5fb"
+    },
+    {
+      "path": "/ack/share/ack/linux68k/libem.a",
+      "previous": "62fa0cf354506a78058f9032f63d9cbe4880f15cc4af3506dddc8bfbbc7ed12d",
+      "new": "1ef0e70b93a79236b3d0c89df837f62bdb26261f5fd32449123a063307652110"
+    },
+    {
+      "path": "/ack/share/ack/linux68k/libend.a",
+      "previous": "10bb932c218c9fbecbc56b56ecca2ed53879d1be0de00657285714e0de9a8c7e",
+      "new": "3c61b456d16a92981cd0ddc727ef594244f1fe51a43ac666354416beb4249da7"
+    },
+    {
+      "path": "/ack/share/ack/linux68k/libfortran.a",
+      "previous": "1fac97f54b6747837b9997170ee5ea5175d0e19b4fc0bae05d0415a1f43333ed",
+      "new": "f8c0ba014d0e8013d78c9c3e3e6df7b8701569aab1d40a6279d768d5dc59925b"
+    },
+    {
+      "path": "/ack/share/ack/linux68k/libmodula2.a",
+      "previous": "2d54aa1871bdc06cf080615cac040703b1f8c2ccca71ffb2c483f8df88593efc",
+      "new": "76b7be43cfe54d5d6881da97df275072368cc70539eb79b6e1fda7a43b61bcb7"
+    },
+    {
+      "path": "/ack/share/ack/linux68k/liboccam.a",
+      "previous": "3fc799738420ffbd857a03e97af98ae696612bf092937db281e7f30a3fe0715d",
+      "new": "fa72c0e9d87161f50296c7bf6d20cd054a386c5094d1f5200ecde3a90d1bfebe"
+    },
+    {
+      "path": "/ack/share/ack/linux68k/libpascal.a",
+      "previous": "aac8ba0f1c953ea898f8d0a1df3f7f5500a9893f0d6eb0d7f19898b91e065cdf",
+      "new": "ef118aca750c59bce6cd43d84779cfe21d09e87f0d685cf15c558698bba91aab"
+    },
+    {
+      "path": "/ack/share/ack/linux68k/libsys.a",
+      "previous": "e84c4ae4647dd22f00f5acc15dc8822ea396001cfc3712657545129a662adc52",
+      "new": "b554741bca5ebc4eb56c1dc1cac218c4658e2c7b1340fbc7b0c0539ab938e44a"
+    },
+    {
+      "path": "/ack/share/ack/linuxmips/liba68s.a",
+      "previous": "c623fc3fd7a8c8dffd62cb4128ee35f6d2a6bb91f9c213bbd2dde0808515b6d6",
+      "new": "ffbf44f5d746dc218ccc8086586884b44ce520183b25175fea5586da74f8435a"
+    },
+    {
+      "path": "/ack/share/ack/linuxmips/libbasic.a",
+      "previous": "4baf0c60f49216f202499c18196415224b7153c6adf54cd08559fc52820beef4",
+      "new": "ba7359bbf57da9f571e15904dcae1397f36e70f78895626a4f4828fe447fa603"
+    },
+    {
+      "path": "/ack/share/ack/linuxmips/libc.a",
+      "previous": "061f4aab8f522dbab47d160f3e7b7a8e078217df59892a2ed1815fa289faf9b7",
+      "new": "3d8ff086090d5d93e6e489e26b29f0679d0f967e0beb2be7e75bc0ffb96a4fd3"
+    },
+    {
+      "path": "/ack/share/ack/linuxmips/libem.a",
+      "previous": "d1efaa1fa65f292f6bffc45e4043b6e47e77e896d361376985c2c546b74e6501",
+      "new": "55bd2fb71540c731ffe9767a8cf9ac7c3ef785c0fc5dbe57321c725cec9b1947"
+    },
+    {
+      "path": "/ack/share/ack/linuxmips/libend.a",
+      "previous": "276bd8a470b65e5877a8d66f04b10ac77d14d2764d0f48caa159662950de4f05",
+      "new": "347dcf7e20033bccc536ce21b067dd1f98dd023336960fff17ded66bd173a99d"
+    },
+    {
+      "path": "/ack/share/ack/linuxmips/libfortran.a",
+      "previous": "efb785b7fdaf60e8a327d8ff13db511d84cd4f61d010850a3a360b646739ab94",
+      "new": "0e7e2cb6592d6aaff927864563281b125e0762d6689bda611ccfd7b6fe7b0f58"
+    },
+    {
+      "path": "/ack/share/ack/linuxmips/libmodula2.a",
+      "previous": "e6e5d532b3864de44c86c7caffc619c9905b2991370868525488dcd50e3adf07",
+      "new": "50a37a2f30b617ed2104853cbef3feedec427e62ce64214942de649733baa50a"
+    },
+    {
+      "path": "/ack/share/ack/linuxmips/liboccam.a",
+      "previous": "2baa298a33f00b693f680770b15c389a1f952a49ca1a48866e18da1197c28a9d",
+      "new": "19b6eb95966e61e1eef7602cdcb71bfc0f692681e0c3230a5e374d20bc1da402"
+    },
+    {
+      "path": "/ack/share/ack/linuxmips/libpascal.a",
+      "previous": "d4d034bec84ad1368dc1ce8f8f77a82b4df50462b595bde749434c59768f6b14",
+      "new": "756bc4f3233e1040ae061deb4dbc45cefdf2a4756528291f2bb5159c2696dcb1"
+    },
+    {
+      "path": "/ack/share/ack/linuxmips/libsys.a",
+      "previous": "e14b3f2d3d3349f88e7a9616a95ea537b912bd5d672e0869a6eab949f686df50",
+      "new": "9233b07fce0ff69947d1b52d46c0f17c22597bd3edae26501ec2414ae567b9cf"
+    },
+    {
+      "path": "/ack/share/ack/linuxppc/liba68s.a",
+      "previous": "4d48d00ee55d2ec6fbdc164f44498bf67c9d58715d6e8c90e1f203a12a13433f",
+      "new": "37d993c287bb83534763efe68a65db12ac927b2c6a61165659d3bc5c81bb2ecb"
+    },
+    {
+      "path": "/ack/share/ack/linuxppc/libbasic.a",
+      "previous": "fa156154ad81d943b51a0fdb0c07f7ae4dd6f345475b484e8ac2ae41484cccee",
+      "new": "e510b660d902d894ae5930ba5b30d5575cbe1027f06afcf8dc15d1e00828d9c7"
+    },
+    {
+      "path": "/ack/share/ack/linuxppc/libc.a",
+      "previous": "9473f209989bea0d6a92452842602d7762252d2496c1ff79f57be51898721a21",
+      "new": "27c3bb72bebc9fa3f2b75901d7267c7229e6a42105483c29471163f380659126"
+    },
+    {
+      "path": "/ack/share/ack/linuxppc/libem.a",
+      "previous": "92896b65c7d2d753f1af17c807bce934849f47e9bc5cfa5a2fee0c31e99cce65",
+      "new": "3c892b3fb20cb60e2ce74dc5919567306ad94f57fed3f9c31060ce141828253a"
+    },
+    {
+      "path": "/ack/share/ack/linuxppc/libend.a",
+      "previous": "0a65ca9cd51f658537a7adc9e5714a7879e209142b5ee7dfc7a50a2dea13325e",
+      "new": "2168e8e87d7988469acb9392265f49fb07ad9333bf6c5f13e1b58b7d8c357bc1"
+    },
+    {
+      "path": "/ack/share/ack/linuxppc/libfortran.a",
+      "previous": "3e7430055bec7cd3972d86f8f9dce3b4243205905d4da1a3d51543adabe975d5",
+      "new": "c81f5fa8cdd85cc1d34851186436e19011f4126777e1cab0404cfbbf7523f5bd"
+    },
+    {
+      "path": "/ack/share/ack/linuxppc/libmodula2.a",
+      "previous": "308b48595eb121ac1a71650bff4d525e0af6a09f260e0e0a0e631045b1890880",
+      "new": "ddf7db9c86b5b6453179d0ce6a06a98f42e597084b29aa80935cba8ffb825637"
+    },
+    {
+      "path": "/ack/share/ack/linuxppc/liboccam.a",
+      "previous": "27ec7d709c14160e40f167cad1533cd3b858230c3a71e649864a6a64e5071439",
+      "new": "1d85d18b1724e407e8718538ab01a5c22b33a0db99ce46de09f0030ec6c557c8"
+    },
+    {
+      "path": "/ack/share/ack/linuxppc/libpascal.a",
+      "previous": "d5a9b398441087f9e615dfaaf23afb4cc32e06125607631e9a434be1bbc4e5b1",
+      "new": "26a582ac6a9cb8a467948e431019052d7c2d7b998e21d5ecfc1bd36dbc726c7f"
+    },
+    {
+      "path": "/ack/share/ack/linuxppc/libsys.a",
+      "previous": "0ef84fcf2ea8ea040fbc5bc742dd0d71dd8fdd1ee5cacff8b91b59a54adceaa9",
+      "new": "663ce083b1517a465dae11c64b3971f925fd5f23b2c7ebb36a543743e3b71b1c"
+    },
+    {
+      "path": "/ack/share/ack/mcs51/libbasic.a",
+      "previous": "fb12e680cbc50e74eb828b498ad62902cf408087c8dd0f27cd9311c7013369e7",
+      "new": "c8a9bc8a131e92e13340aebd5e344c6b014ede5e6d4d378a492513e76f6b274b"
+    },
+    {
+      "path": "/ack/share/ack/mcs51/libc.a",
+      "previous": "c293ec1da6d1a3d6c4a60ed665f71afce4407a61e949276a108e504c160496e7",
+      "new": "2b79dcd6282380675f86826cc38f4508812f5f9630ee5389c666094026cd78d4"
+    },
+    {
+      "path": "/ack/share/ack/mcs51/libem.a",
+      "previous": "072ee664d04669b39a6f2239ab34b460d86ae6df2363791ba0d50988de32a10c",
+      "new": "116e0dd0b46a1bdaf1e1ee5ff4a2f1b4d49e71cf2527e86c51b6d377662bd725"
+    },
+    {
+      "path": "/ack/share/ack/mcs51/libend.a",
+      "previous": "3a3173d40503e8f17aef9fb5a940401fa86a0850273c6beada43b314be446e92",
+      "new": "f37ec813a3a5e0865131db6a3cee03455bfaacdf4fb3daf63fcbd842a7389254"
+    },
+    {
+      "path": "/ack/share/ack/mcs51/libfortran.a",
+      "previous": "0772655a14fbb4b5c107cd4f95cd158f6e36d4abaac9d57804ef98b999707a67",
+      "new": "1fc9b6ac8193015c5811cd8d4f2277d9b5d5059be46ca5dcecd230483320a824"
+    },
+    {
+      "path": "/ack/share/ack/mcs51/libfp.a",
+      "previous": "e4ae81fd94557e511005f046824c4c578abb1255697e04831fa99c2437e8853b",
+      "new": "ba47f82bebd67d38d9096cf9a1947bc1b31ca6d291cc24dd1f151a3433972a39"
+    },
+    {
+      "path": "/ack/share/ack/mcs51/libmodula2.a",
+      "previous": "1363935fd01581a58543f0e2d38780af412eab189dc9792f1a6720dfef57dec6",
+      "new": "dc9b6a4af7568c528fa5a3a8b16f40867fda83e2eafe98545618056ad103733c"
+    },
+    {
+      "path": "/ack/share/ack/mcs51/liboccam.a",
+      "previous": "337a3638af72b9f6f252c302d8606069cdc35fb6b415329a866042daff7f1830",
+      "new": "4c9b80f01d2139d2e04f286a13b6f0b7c7ebca58e2849f3a91c7f12d8500459a"
+    },
+    {
+      "path": "/ack/share/ack/mcs51/libpascal.a",
+      "previous": "4a19a7cba65699c2221efd6589489a0326146366b9b94203bc730a6a7b217504",
+      "new": "a09a2748a5f651b43d29acac09f7e08f918ee2a9cbd72197ec25f990db30ec43"
+    },
+    {
+      "path": "/ack/share/ack/mcs51/libsys.a",
+      "previous": "1ef344a7f6875b305ef5107014d86c1cca53128288f2c9842759a9a3fbf4cc6e",
+      "new": "fb7264e12ba64c50f85ab39d460a7b2d2fb7a40ef984dc38245d5a16ac7cb2b0"
+    },
+    {
+      "path": "/ack/share/ack/minix68k/liba68s.a",
+      "previous": "7599bc6935ed0717923bc8b72697f674893278897424a98c08cfacc37f73e814",
+      "new": "89f5f77c17cef092f47b4d8dd8627e1c618ed617503eb4e2bfafa4fec610d131"
+    },
+    {
+      "path": "/ack/share/ack/minix68k/libbasic.a",
+      "previous": "c2cd4147e985910e479da4cf6e5558f3f22032648e493f9f4f9b6166f84d07a2",
+      "new": "015892e50a0ef62a07c9863c77a11854486ffe0313f48a9bccc0af712b36b0a9"
+    },
+    {
+      "path": "/ack/share/ack/minix68k/libc.a",
+      "previous": "8f80b091de23f89bb4feecc579f112619b32c46066c8cf889d179191a38db570",
+      "new": "d1f384066b243516932ec32fa49f755699bbb42c97d837cf29772451185bfdc0"
+    },
+    {
+      "path": "/ack/share/ack/minix68k/libem.a",
+      "previous": "56af01342b23a5ae750f2326174aef216fc4e38494a997f66b76bc21ff3232a5",
+      "new": "940eb39d333cef8bdf648a91225a9e5b127d1dc8aeeda587312f8ea23329edd7"
+    },
+    {
+      "path": "/ack/share/ack/minix68k/libend.a",
+      "previous": "acc2aaf2c74b0ff8d97a4390d67d72ba5dc4e6cec6f39acce5b870825829733d",
+      "new": "8c7adbadb46d67e8b06aed41b6709b9a0d623f70e2cc560fcac2372a919b15d6"
+    },
+    {
+      "path": "/ack/share/ack/minix68k/libfortran.a",
+      "previous": "2854d82ab72f08a36467a4c529179484158f698e1222337e54514a1433432e9c",
+      "new": "5cce1d442c5b732085ceb10a63b6b6b55551ee8e8455d738e11b08ad63bce540"
+    },
+    {
+      "path": "/ack/share/ack/minix68k/libmodula2.a",
+      "previous": "e2677ac8c80b856fbc85a03e3fad7be8ba8a0a50d23551025fc6765e069c8bee",
+      "new": "57c608645a0c76a8028674db824a4866d8597d82dddcd302d6c9d0a4ebb4c5c4"
+    },
+    {
+      "path": "/ack/share/ack/minix68k/liboccam.a",
+      "previous": "d9b17c6fb84f0ef648b573830bbb77ce19a3fe0c71894206bb903fefffbb2b7c",
+      "new": "30357a61628c2034af39800f7bf64e33fb4313ba2112ffcef386367016e1727d"
+    },
+    {
+      "path": "/ack/share/ack/minix68k/libpascal.a",
+      "previous": "50e95cb4f80feb8884147ec8533290bf5641d7cc184b8a27bfb0fecae107d347",
+      "new": "97fc3cf63587d9ce5b39cc63c4b60aaf81f99b7ae74937a54db03a9e636645f9"
+    },
+    {
+      "path": "/ack/share/ack/minix68k/libsys.a",
+      "previous": "999b78d96c44eb7206425bd8370ee03428efc8e2410d737a21e48e5c7dd11e50",
+      "new": "8bcb2797b931fc2b0ef6cb307bd8ac814e93090c44c299a437a2876e4cf51cc2"
+    },
+    {
+      "path": "/ack/share/ack/msdos386/liba68s.a",
+      "previous": "d140cd2e99744a37f9835d72e9c76ab26c059e87403819b553b4fa4a971425d0",
+      "new": "490e13bf739eccc068af7851185540772367d566aebb4781febcf34b9e6620d8"
+    },
+    {
+      "path": "/ack/share/ack/msdos386/libbasic.a",
+      "previous": "822bd9d9c5c3b494ed04a3dd0b2da0816cc9bb6a5c98a6eecbd28cd4a5c1b520",
+      "new": "b20c9949d3db0caac64c4f058284b8f8801fb8aa3cf6751435885c2f3021d61c"
+    },
+    {
+      "path": "/ack/share/ack/msdos386/libc.a",
+      "previous": "846e1095d4ae8891669b143ec74a21e169ec55f842af816a3f8b33814faeae37",
+      "new": "afcdeec629a9dfb173251751fe6a59ec73710d414f446dac0aff0a9deaa45846"
+    },
+    {
+      "path": "/ack/share/ack/msdos386/libem.a",
+      "previous": "d2732a61a7efbbfd3e72a902ffcffb0d5e6107ae693f76096a6a6e5d7802244a",
+      "new": "234350e0fb44d3c927004b7ff3ebbcc20e6301d616ee4eb96d13e8047d282f49"
+    },
+    {
+      "path": "/ack/share/ack/msdos386/libend.a",
+      "previous": "29753877090fea7e27af0e257bca4672f49e84ccb2ecb916e05aeec7af02d506",
+      "new": "c05854c8184e47fc533567d06e04e4965937c492dcfb1cd50c23f935f10b4c45"
+    },
+    {
+      "path": "/ack/share/ack/msdos386/libfortran.a",
+      "previous": "bd8b6ff07c9950c7be3a00c4142533126a1d4016dcd97e525eae0d64cec7396e",
+      "new": "cf01cea1c6e9ef0849c7859e8c9f0c6f7a16714489c2b477b11f5c4ae631b1a2"
+    },
+    {
+      "path": "/ack/share/ack/msdos386/libmodula2.a",
+      "previous": "7168041616734584017c266d50a2ae898a35f47e5a782572edaa21c2fecb4302",
+      "new": "afaf2ca20759ebcc4a8156020c2ffad5d0c83d885ae5db6eaee262b9c8a31c6b"
+    },
+    {
+      "path": "/ack/share/ack/msdos386/liboccam.a",
+      "previous": "295bb01eabab968b76658957aee1fa83ae092a7508cf6c78c207fced8da37803",
+      "new": "f901fb969b86d1f3078d351e82013bb075e5e8093212e73bf073ef52018f7cb8"
+    },
+    {
+      "path": "/ack/share/ack/msdos386/libpascal.a",
+      "previous": "6a6aac6fcf200b804349f7bbc7f1836f50c8dfc463e66e4fd7b20777cb05f41c",
+      "new": "60e2b38b3cca05c246076a53ed01376fbb208be04f77b3fdc8c1710b96cc60bf"
+    },
+    {
+      "path": "/ack/share/ack/msdos386/libsys.a",
+      "previous": "2884d79d26d252ebebca1967bb7c6af85d41a4049ab8c7640b37becddb78e4dd",
+      "new": "70a18c2495dbb1f4c8e5bda1658708d08b23a7824d1c83b940e2364ae85647ce"
+    },
+    {
+      "path": "/ack/share/ack/msdos86/libbasic.a",
+      "previous": "d7924b7bb9b24055e5c0c6a06daa8e647b4c12b7178cfe648b96ca6959b9b052",
+      "new": "9fcb136ab6041ad847ed72697d4cc673e31c95d1ce4458357c961ee48161854e"
+    },
+    {
+      "path": "/ack/share/ack/msdos86/libc.a",
+      "previous": "1f0c76af0850d77970e44212d67f6d3083672806fb640427847c2ff8255db898",
+      "new": "a05dadbb0506a546556e990e2b014ad26517184c4c4721c50677e739d2dc85f5"
+    },
+    {
+      "path": "/ack/share/ack/msdos86/libem.a",
+      "previous": "3164293251308e319f3588890b78020d58735ee5cdf69fdf4048e599ac5d01c3",
+      "new": "8cd1c2ba2d8c25f4834d8dcddc9456b22b0e3cbe0de08d038a16ecd47b0033b0"
+    },
+    {
+      "path": "/ack/share/ack/msdos86/libend.a",
+      "previous": "ac15ac1482e2adf77bdf3d220c67e81cfd42f9771badb9db1d8a857e2a36757d",
+      "new": "1fd5697bbf45d67cfbcb4651023626b92bfbccca2a4f2f496ffb972e73641687"
+    },
+    {
+      "path": "/ack/share/ack/msdos86/libfortran.a",
+      "previous": "ebf49c418be84bc9d8af794ea367471f676e507c31c060aec03cf8301fa72f7b",
+      "new": "9af4aee443dd8cf601ece2db6ff6d9136f984a7a2ebac9e0df66eba179c01e52"
+    },
+    {
+      "path": "/ack/share/ack/msdos86/libmodula2.a",
+      "previous": "8b50f2773af64e6b6eb4e0d10668d4e433c64cf130c07e9f86fda4385f800a1b",
+      "new": "72fdc833a6eeb6257e3c0f536a06b632467637ec847f3d088f73f1a833135387"
+    },
+    {
+      "path": "/ack/share/ack/msdos86/liboccam.a",
+      "previous": "aa867c96f1b73951f9dcfe6c0c4c744308889d56eb958e144f5087ca05494fc0",
+      "new": "09ce126df894d2992a6df54480b8be39d182821b6ef08bd3355a444140140439"
+    },
+    {
+      "path": "/ack/share/ack/msdos86/libpascal.a",
+      "previous": "ba375c691f34e9794801eb5c7c08596c68a9fbca038cefc1fb84d23a24e8026a",
+      "new": "ce5fefb7cd80a88d38f8558e718996643c34e58a90d9febef3aa9991419df6c9"
+    },
+    {
+      "path": "/ack/share/ack/msdos86/libsys.a",
+      "previous": "ec1182a3c030df326ea9ba2bd18cc264156af52e1f311d0299be9d8a658ecb26",
+      "new": "fd117e78df2cc4010003fb6818782c8fb2ac6a513f8a735c86ef52748bf91910"
+    },
+    {
+      "path": "/ack/share/ack/osx386/liba68s.a",
+      "previous": "74c2aa5891737d5792a8814b5d3fc756a2d882c27333774d1abd091b7861b7be",
+      "new": "0ca0c079f063154fbad15cd5cce88b43a5eb83403b19512057225ea210c2b907"
+    },
+    {
+      "path": "/ack/share/ack/osx386/libbasic.a",
+      "previous": "67a7888001acbfab79473dbaafe9b310d944a7a365cd85768425149404833a3b",
+      "new": "34bfc8961a16f9f4b5e41f27bf97a182ea1d6afa0dd4c7f4f8818295c68125cf"
+    },
+    {
+      "path": "/ack/share/ack/osx386/libc.a",
+      "previous": "4a2801eb33dcaefac303e0425edd0bfe55368b1fca5a6f04e7a2af8d62a2b4f7",
+      "new": "5a0db57ccbecd86cb1cba1eb2622de4b0cd6912d7fab11899e90df2d81967b00"
+    },
+    {
+      "path": "/ack/share/ack/osx386/libem.a",
+      "previous": "c135edd348a13243c66eac54c11a5b047e6504b4c498ad29908b5ede0d2b3bbf",
+      "new": "c6a3d4eee4542ee90404a3c4074f3d2883163166a877c7e1a265e82d46cec876"
+    },
+    {
+      "path": "/ack/share/ack/osx386/libend.a",
+      "previous": "a2aab1096f70083334dbd8b50080f9735118f015f07d9a571c15e8e38d53335e",
+      "new": "a6db40086131e90f0ca7687c11a5245207a426da332742886e438ca9179808ea"
+    },
+    {
+      "path": "/ack/share/ack/osx386/libfortran.a",
+      "previous": "3968c14c3ad8e42b531a7ca0496dda8710d844c7cac7baf9bcfb16a4323d8afd",
+      "new": "49a9c2999621706399f00aedc6929b978535cbc88ed79a4f8208b79e6e7e9007"
+    },
+    {
+      "path": "/ack/share/ack/osx386/libmodula2.a",
+      "previous": "c705f43ea1e706840c37134664cb992d2c6c1e2eaf37b00e7d4797df499a09cd",
+      "new": "52a8b64e0157fb024c0686c3233272eef4f894d45d1a05fb64fd797791e74d5d"
+    },
+    {
+      "path": "/ack/share/ack/osx386/liboccam.a",
+      "previous": "701954bcbb9d903cafcce01275f085f091df3758789bf1eedc7b0d814b1d3ffc",
+      "new": "21e12336447d1138370ac24cba4b8962fbf4dcfd917b522205204b8099f5f144"
+    },
+    {
+      "path": "/ack/share/ack/osx386/libpascal.a",
+      "previous": "6c19cccf886e0b8e9c7824b12f7fc1fe78172ab7f0c2814de2122858956eae83",
+      "new": "bd8d0fa73b5d9a59478574f6b3bc8cfce09946b9f05203e73a202baf3512d444"
+    },
+    {
+      "path": "/ack/share/ack/osx386/libsys.a",
+      "previous": "b667d99f5fbb3dfd295bef6ca05d4bc7e7363a78faf9e4aa7350cfc4032e49b9",
+      "new": "88bf4d50e57b7d1656c5ddaab3561ba8b1ea269853aa7d6a7170bf46dcde4601"
+    },
+    {
+      "path": "/ack/share/ack/osxppc/liba68s.a",
+      "previous": "49b6a84d393220e45e22f30ecb7428d34acda98115cf51ff4e43c9088cc87cd5",
+      "new": "5de635c96d027840add0e1df3546b795745ceb0647b3e63ecd80776f710173f6"
+    },
+    {
+      "path": "/ack/share/ack/osxppc/libbasic.a",
+      "previous": "fc4eb4d88def611cd35de6080567e336f5a36a439dfe5d0842b46d1a327fc59c",
+      "new": "36db3cdd8ab82b518f6f9074fc23d7e4fed5cf7d5e8a2ebb826f8e56bd2da6c0"
+    },
+    {
+      "path": "/ack/share/ack/osxppc/libc.a",
+      "previous": "11a8d91f47af14288d4a13e8285cab21a2c7c09b65369a07071df4d2f2a4075a",
+      "new": "9c66b5c0acf8842a47daaf8f0d63a8e9ddc4e31fe6d4a9c77619e4f1e34f2993"
+    },
+    {
+      "path": "/ack/share/ack/osxppc/libem.a",
+      "previous": "b781c443f4dd9977bd291d34331b46f4a435d37049c32d9fda76872834165735",
+      "new": "75c7813c2b2c209b83c4d264b297eb9d080fcda281120bcaf38bbc6c5200740d"
+    },
+    {
+      "path": "/ack/share/ack/osxppc/libend.a",
+      "previous": "86bed21b1044b69b6c21ed1292467576f1c251a8fcb80f45fcccde586f08af6a",
+      "new": "f2574778fdafb38dbbf0100ecef551775666627e3ba7aa8c898d72e84f07815f"
+    },
+    {
+      "path": "/ack/share/ack/osxppc/libfortran.a",
+      "previous": "6a61fdf1d214c7712e68c2a4cf7e40778c0bfdfe09d009a52a252e82d5f5196b",
+      "new": "d970180df63ef9961486bf1a4c83ec7d32d98f996bf995c6d2e362fd9b93c27f"
+    },
+    {
+      "path": "/ack/share/ack/osxppc/libmodula2.a",
+      "previous": "2aa47a84b0fe7a99f8bc6bab573ade1e55e041473735082e2d591d2eac50d9dd",
+      "new": "3804512ca696dcf8cee65c191e86bc4e263b6b5ef6552fdc0021fdf3d6f133a8"
+    },
+    {
+      "path": "/ack/share/ack/osxppc/liboccam.a",
+      "previous": "908ca9ed2e66b0cfabe62d91a9d0d8e83dba69e4541065a676ecaf7685e12b86",
+      "new": "b4a80ed061371ae8a0d749874a83d9dd1f5d43d383fbbb092e371d3097ef3096"
+    },
+    {
+      "path": "/ack/share/ack/osxppc/libpascal.a",
+      "previous": "ee6a9764eb625f4d84a0537f126ccf221e2ce565b9677ffa9afa5874d7f6ffdd",
+      "new": "ffabb8d6e99424942f2a4486056a4da823cdf39c99ebf423ad22a56cd2abcf71"
+    },
+    {
+      "path": "/ack/share/ack/osxppc/libsys.a",
+      "previous": "c912d93721bd1be478c71e1b6d25430986c6db1ec8d1bcc193595b7ca7d0e1cf",
+      "new": "ab6deb1255aeee1228627b3d2a6740b082534bfbe1ed12636b481d38e7b5c5de"
+    },
+    {
+      "path": "/ack/share/ack/pc86/libbasic.a",
+      "previous": "6d882f73f123d75bc5736c687679b30f48be7bcefea73001cd9c856767dd4e46",
+      "new": "6b3cf2fdb2e6d52c89bdcf4825dd22a3e8064881ef0fb796c396f7d08376db61"
+    },
+    {
+      "path": "/ack/share/ack/pc86/libc.a",
+      "previous": "85574f774e4fb2fd1cbdc41894d5cefb53d8aeda428f42520d1027acc2473910",
+      "new": "19bf54281e3cb33fcd7608e4df81cd4a1aff6aeb8029dd21d8be6e48332db47c"
+    },
+    {
+      "path": "/ack/share/ack/pc86/libem.a",
+      "previous": "aad6ba5ebdacd2465351fb11782c60834467061e089c989ff4d77401d5cfbafe",
+      "new": "5214fbec1294a5069354fc83c59c2b0735c43a8cb16d53626fafd9dc8bfa8db1"
+    },
+    {
+      "path": "/ack/share/ack/pc86/libend.a",
+      "previous": "87f7a9019f8b44d12f413f2e9a8a4486a0fd824cad56089caf7cb6f1f244d345",
+      "new": "d2dae9656012767b88ce9fbeeeb23f84200a4b3a6fec7ef50bd13b329f18c9be"
+    },
+    {
+      "path": "/ack/share/ack/pc86/libfortran.a",
+      "previous": "3c2d095196046885fefd88dec44ca6ef5cd0b3104b0ab6d9a0e99c16133e9a90",
+      "new": "86018b5d8cb4ae449c7cfab0ba0f8a91bcdb22b4aa352544f914456ead32cce6"
+    },
+    {
+      "path": "/ack/share/ack/pc86/libmodula2.a",
+      "previous": "00b4f77b71ccc3858cd0b06381b9bd7dc04c1752955dbf6040e35c6d58c63eab",
+      "new": "659bee1827f52c93045bbbc6b48b4137d2beddc2c3ddb2532651e120ee6be52f"
+    },
+    {
+      "path": "/ack/share/ack/pc86/liboccam.a",
+      "previous": "0181fe7306a5105663de275b361161af50f300ac9ba9c033c4ee8ffd1e9aba8d",
+      "new": "694089f8c2762b38ae929de7ba2e5ada757d20081c0e3a6893124f9a4d141c1d"
+    },
+    {
+      "path": "/ack/share/ack/pc86/libpascal.a",
+      "previous": "eb3118cc8cf0c407f2f6489376f5657d9a6b2005946798802a879bd0fa4593cf",
+      "new": "6c55ca18e05acf80c1107bf65f7998a8019d1b6c338573d229630c1cbc08bf5f"
+    },
+    {
+      "path": "/ack/share/ack/pc86/libsys.a",
+      "previous": "7bafad7f4ba7289a1f5896d2824ed69dad116394d67ce5515ed5e9a216cfd11b",
+      "new": "d8b7cc935589ec8bc188f580011c62b4e9f9dde91793f78e3efc14ea2d1964d7"
+    },
+    {
+      "path": "/ack/share/ack/pdpv7/libbasic.a",
+      "previous": "3fb4eff99bb8b8576c58c32288636dc1d2c5062b04417088f39b4ad8754a82c1",
+      "new": "ea1ea90e0b0636b5295f0c00fc05aee1a1624bc47bab1659c795016d61bcab57"
+    },
+    {
+      "path": "/ack/share/ack/pdpv7/libc.a",
+      "previous": "4b1d6794f7d33dabd16e38b6b6c032a2e0926ae7a068dbebf9702afea8327ce4",
+      "new": "f5f84bf84563735e6a28ce3498d86020320ba44a611697a93a8bc3da9e30df44"
+    },
+    {
+      "path": "/ack/share/ack/pdpv7/libem.a",
+      "previous": "03a31e462a17fb249cfd7e5b0712c1713bb7ee4f543b3a7b59ca310f4c6e5b4d",
+      "new": "dcb6b7b7194496a3f2bbf5683048bb273d8a3e11e6c200fc88b17da75ce8af16"
+    },
+    {
+      "path": "/ack/share/ack/pdpv7/libend.a",
+      "previous": "cf9fb7b63e38a383f1dcb89e1b2ccf6eade3ad977cb7dcc597a8cc0bd8f1a6f1",
+      "new": "7ac5fc5a2b433543c76f9ec7a3d168baf1bf0ceaf1c454b311fdeea55bd53876"
+    },
+    {
+      "path": "/ack/share/ack/pdpv7/libfortran.a",
+      "previous": "605baf6c4186d11501277ec3dbbb39323db83665ce6cecdb4afe0de4a35b7434",
+      "new": "aed739685e1cc106283b8fffd8f05f5cb8f90e8632e6ca87fc6bb6a459c9dcad"
+    },
+    {
+      "path": "/ack/share/ack/pdpv7/libmodula2.a",
+      "previous": "b7a14246f9f8066867c31f56d59b0ce92a87d97472357ace4470962b0a100347",
+      "new": "fe1c84b255841f6de92f34ad34f43e0da7c1d89228db77a22b9e7dfdae494276"
+    },
+    {
+      "path": "/ack/share/ack/pdpv7/liboccam.a",
+      "previous": "96f3c861967448528c567e55f4e24b5dee09bbee0581722b586c10ee42d5772e",
+      "new": "644309dfd1c953c911c4ceeef8c128a7534c52e81da4819cc449587aefe27848"
+    },
+    {
+      "path": "/ack/share/ack/pdpv7/libpascal.a",
+      "previous": "8c731d7d3736933a14de46d92c9c3c9183d59b0c2c15d15975474da3f06f97f8",
+      "new": "bda2dc94ebbafde53d8159f49a6a3af1b673c2cfc6fa4a50a83c41631bf44989"
+    },
+    {
+      "path": "/ack/share/ack/pdpv7/libsys.a",
+      "previous": "1efed4003454e6880274a176ad6dc74f5bdb8f1046830e7b749599b82dfa0b0b",
+      "new": "9ab583e4f1276aec2c9fcdc99ca75dcb11d0c5db6082c04bb9c154503faf3e5f"
+    },
+    {
+      "path": "/ack/share/ack/rpi/libbasic.a",
+      "previous": "49ba71ccc0dfa966f95ff0365c9520aa38a1c4870a2371f0fbdf2a675b217d64",
+      "new": "06cc5e306d4fdc5936ad22ec374ef328cab1ec7c842e83e653e3bcbaab7063af"
+    },
+    {
+      "path": "/ack/share/ack/rpi/libc.a",
+      "previous": "72b5f4df573083c53b09eafdeee1f2b79cecf750289ad0250ae99fce3a6d35e0",
+      "new": "953feb8729cb4edfd8f74421d775f44b2d44d905724ea880a6fbab27f545c9f4"
+    },
+    {
+      "path": "/ack/share/ack/rpi/libem.a",
+      "previous": "7dd30322256801fb3db814967e6299d63a2b77fb2222be7e82779b4ea249a91f",
+      "new": "ee7eb3bab89fcd8f24c4d59f7ea862d446b76e3a43d924438aac48e2be063c5a"
+    },
+    {
+      "path": "/ack/share/ack/rpi/libend.a",
+      "previous": "06fece9ff5a8be80fb2ed78dd2390458635b6116f6cdaf25bbbd0ce93517278c",
+      "new": "afa84aaeb1d199c74858b7176c1a92b7754b107de50e79c4a52e34e1b0397af2"
+    },
+    {
+      "path": "/ack/share/ack/rpi/libfortran.a",
+      "previous": "38de73b81de71e473ccf96ed9cb280443eacb26dd34e4b7c78100d9259e0f320",
+      "new": "ee301189782daabdc9e936df081ec14a2f5b61d9243b148da41b0c73d7c8ae87"
+    },
+    {
+      "path": "/ack/share/ack/rpi/libmodula2.a",
+      "previous": "4a542d3a630c09edd1bb6d6772549ff2c0541f1c33d411aebf5a1991d65485ff",
+      "new": "6695a51e0e734add59ac450007b8eaa19fd65a9ae810a4ae6eaae7ed35b67292"
+    },
+    {
+      "path": "/ack/share/ack/rpi/liboccam.a",
+      "previous": "7152653bc9f4f92c7b3257924405134fb7fc92af5c3bfd9e95576738ed9ea4c9",
+      "new": "2c2525da1b761f901f0ccf5d4eadb56c17b8d19528eafde4d374869932d90463"
+    },
+    {
+      "path": "/ack/share/ack/rpi/libpascal.a",
+      "previous": "26002f333ed17037bbae8229aafff485133b95df7607fdc06022436212c62c6e",
+      "new": "0827314449b14fc3e3b8494a65ecff7653663af5dfe85a830499df633207ab01"
+    },
+    {
+      "path": "/ack/share/ack/rpi/libsys.a",
+      "previous": "9f194e2b746f0efbb4e59e1ae7bf1bc9ee47b4dfc4ac13c57ecce7f762a97ea5",
+      "new": "8c96a2d7d9a44dee39d1717fb953c6b66a4f516210189c846c45956e3a8a8639"
+    },
+    {
+      "path": "/ack/share/ack/stc12/libbasic.a",
+      "previous": "41492fbef0ac58fd933616df9e1a0e530282b84d22068c86fe590a64785d8209",
+      "new": "5e12fe31d475bf9061f33c2cb1cad81690fcd6d8575a021c5f299fb53e2ef3fc"
+    },
+    {
+      "path": "/ack/share/ack/stc12/libc.a",
+      "previous": "0a0c83b989ee33ad9991106e37c615a98abaa67f845e0aa5cd0a7cf93f65dfbd",
+      "new": "985b496340bafeae6b7737c83464fd1d0d7a473c65d4be66cde5d7e0bd85397b"
+    },
+    {
+      "path": "/ack/share/ack/stc12/libem.a",
+      "previous": "91ce29aecdf6437c2858a16a4505cad457a99d430c9cca13128df9b7fb225673",
+      "new": "5dd1a8ee971bdaab8ccd30eafe54b38604247ea601dcc01d99902d4726449268"
+    },
+    {
+      "path": "/ack/share/ack/stc12/libend.a",
+      "previous": "9b253b0b730cd77913bf9d3414273a0aac36045a915a1cb593982b5039306d71",
+      "new": "014b051b24caa7e834829ea50bd978d10fc5123d67feda588e054be09eadb637"
+    },
+    {
+      "path": "/ack/share/ack/stc12/libfortran.a",
+      "previous": "3063528dc547a492f1ec3cdee9bd0a327d850b7551e1fab31b2bcfd86f59e2b7",
+      "new": "a0e531202fe16413c116a42f62067621beebb474fb5909e1459e5598965415c2"
+    },
+    {
+      "path": "/ack/share/ack/stc12/libfp.a",
+      "previous": "d2b2e2e0a2e5ca00c743d84bde07f1289a85f3c24950497d0407a41d1c6c188b",
+      "new": "18bb9aa82e2dcf48a22c38f0bc0018e00da1bd200a2a472dad56d60fb7043cea"
+    },
+    {
+      "path": "/ack/share/ack/stc12/libmodula2.a",
+      "previous": "c7bc95b4d5179143abab9433c8296a9d22c1c8e0bae5d069eeeb6b662a158a3f",
+      "new": "de36cfbe4f174595c52e8523c5b365ab36d7ab80efe172b59996e46b1a2561b7"
+    },
+    {
+      "path": "/ack/share/ack/stc12/liboccam.a",
+      "previous": "8f61fd86aaf299b0c7a4f5621c16b777080da2670ddb24f06c45ab57dd3209ab",
+      "new": "a00e27342d8d3ce3a3bcbc930872fc2e7fdf2369f1891affc61907b5ae77daab"
+    },
+    {
+      "path": "/ack/share/ack/stc12/libpascal.a",
+      "previous": "2f78395bd65f7ab97b2fd338ddf6bfc66a8eee7abe691e5a390d070ad913d722",
+      "new": "e4679d12105a5987bcc962b1e952af41baca81ae8f3ebd246d12cb2202f0fc8f"
+    },
+    {
+      "path": "/ack/share/ack/stc12/libsys.a",
+      "previous": "a2605b042ec63e4f266b4a6c774802fe80655c4c35f2fe6d0c7b1a080c8ab52d",
+      "new": "8f3abda803f7a5ed8b4852c285d1b67c94008bcce8aad40e5a5197df276a55bf"
+    },
+    {
+      "path": "/ack/share/ack/stc15/libbasic.a",
+      "previous": "924e9e8b26bc04efa9fb7370b88cbebbca49c44f64a24d17d6beea1de4ec8a72",
+      "new": "4d4282eb1b743cad33710dbc5ebd2fcff36c42014d604b63434897bee30c6e82"
+    },
+    {
+      "path": "/ack/share/ack/stc15/libc.a",
+      "previous": "2a07bd1d631d0c33942a682ca0b3a177edade048e7891b35b8882199e88cd073",
+      "new": "c9987d243f1abc2bfc5a54e2237e9d7b31f45af1d735b16cdcaf90e1adeb68af"
+    },
+    {
+      "path": "/ack/share/ack/stc15/libem.a",
+      "previous": "e1641302ab1e92bd956a71b1b727d2650ef5b48086078c75f8986d45ed2a0ff1",
+      "new": "882b5cd57bfb7a80f0184ca250436ab86aec5ac3dd73c202fdf7254e8b719825"
+    },
+    {
+      "path": "/ack/share/ack/stc15/libend.a",
+      "previous": "0e3d9145b9fe792a6fdde310a54a1fb85860a94f9c898cf0914f4e2f98c486bb",
+      "new": "052b17abd9c18c394ccece3a0f92e0e00a4205ca32ad7333dd694dd4d9b06109"
+    },
+    {
+      "path": "/ack/share/ack/stc15/libfortran.a",
+      "previous": "cfb74f6a2d07fae61f910e757cc2c2134dfc9d145bc4c18ae4801b6fdb9f1341",
+      "new": "afeea2bb22533819b0287365abbe693034d909789c730d4da8d7ac0cfbfca133"
+    },
+    {
+      "path": "/ack/share/ack/stc15/libfp.a",
+      "previous": "2f890c5ea54424ba9cf059f707193475149e2ed8d5ea503e687a38f96f1ba311",
+      "new": "8b43281f21b8d8bfd93df086c2b3ce4c914ddc58835cb8a261575b2996201a7b"
+    },
+    {
+      "path": "/ack/share/ack/stc15/libmodula2.a",
+      "previous": "eaef8304b31b08619e22c4be3c4f6b9912bb80fa03e8dfa32ce1b6d5e99d9c55",
+      "new": "ae1c88969be2451b737985d5fc46b48b3c25672d56d28cbc7c1d9b46b3d664ec"
+    },
+    {
+      "path": "/ack/share/ack/stc15/liboccam.a",
+      "previous": "ef96d9c00a33d5b95162702f116fbf5830c9bf303f0fb4d5dc35b321da43e5d7",
+      "new": "518a8bb887e2d1bc1678820229e89977c66327bb2c61440d5fd65044bdd6ce5c"
+    },
+    {
+      "path": "/ack/share/ack/stc15/libpascal.a",
+      "previous": "6405763909a2ab0a12185cf376582cb05ba09297993e9165d95514d058f4601e",
+      "new": "d6b4ffc058a471262b26e01be0508e2c15019c65ccbe8b00d9b19a8bb67d50c2"
+    },
+    {
+      "path": "/ack/share/ack/stc15/libsys.a",
+      "previous": "4fe7fadd00e6d16cdf0ab8ca5b99664c18f1ae599d5981063edc65b20f4fe0e6",
+      "new": "45c334b4908cec1e62b9a8e8e555f86f5a567f3b710b67ff763e4845da536992"
+    },
+    {
+      "path": "/ack/share/ack/stc15w/libbasic.a",
+      "previous": "e7241d43b8eb6b93e21dfcf335e77f5652204a8377e6e2cd75f839a5c94c6445",
+      "new": "82161571e6a2795ee48f026933cc723ad8ee1408db7b1d5f8b206203afc1f46c"
+    },
+    {
+      "path": "/ack/share/ack/stc15w/libc.a",
+      "previous": "f129486611157364efd817b07244a620ae9009bf93475987fa66622a01c87140",
+      "new": "920a1c355c0900d2079f611bccf8b1e69f821668a935cc0a3c8b72b07a7356d1"
+    },
+    {
+      "path": "/ack/share/ack/stc15w/libem.a",
+      "previous": "fc991a0f31889d028fd45c1338b99e7a5568707d1ab2608a1c0284ba0c0658cc",
+      "new": "ab6d40a7ae1bf1ab0da70ff3c1bd6e263ce9074684f11751ee4436b63ae24139"
+    },
+    {
+      "path": "/ack/share/ack/stc15w/libend.a",
+      "previous": "86dac7577b7a93f04cad1a15d5cc25db7034c27ab94fae3de776d6d9d6f93e44",
+      "new": "886a69c244b9479071ce879d6931f7e36bb8c59fbef0d6787a4a8f7cc11adfdd"
+    },
+    {
+      "path": "/ack/share/ack/stc15w/libfortran.a",
+      "previous": "461f4f99b919306cb29f71fb94d393dfe94b565f936a2ac50f8811e552c1f89e",
+      "new": "8dd8cd2651f8456d84fd97e8025775abf9188c290fde38248d612fce03217029"
+    },
+    {
+      "path": "/ack/share/ack/stc15w/libfp.a",
+      "previous": "5c434f6c40bf7692f5aae9d2b7e7e472fb0c002c592551147752672b7ef39df3",
+      "new": "c96c5cba7e6d552f05e3b9f6bd91268173eb0966da456c1b081f62d89311f58b"
+    },
+    {
+      "path": "/ack/share/ack/stc15w/libmodula2.a",
+      "previous": "366c645162c1c26fb6c183cd4510f58821c38c1270e80f396d550677cf1f4445",
+      "new": "14422e9ff52561992d86a3164a77bbd0fb6d5e2a450908f2641da9bf77c6f116"
+    },
+    {
+      "path": "/ack/share/ack/stc15w/liboccam.a",
+      "previous": "067bfcfb4739234bde9176e2bcc8f6ceefbfcf9983cc6b9fff64cf5ad03a6da3",
+      "new": "06a75439536c086cfa151af5b88bee0bdb9b87ff744131f1117237b0569bf8a3"
+    },
+    {
+      "path": "/ack/share/ack/stc15w/libpascal.a",
+      "previous": "ae98defcdcd5c95b4698f1df6f06bffa843156a598352bb0ee6cdc7ffbe9ab05",
+      "new": "30de5f800b8b8b12385eb8ac06df9046bcb5c7a70d9a2523be8fdf752d397a32"
+    },
+    {
+      "path": "/ack/share/ack/stc15w/libsys.a",
+      "previous": "c5a5b6ec10a4e68bd39ec055c6edc6065fc5abb64dbf8fbbd7737d2891f0d900",
+      "new": "dabaaa0783a9de56970bb52c43f5dcf773a1c60f06292fdff40fd1ca79c9cf54"
+    },
+    {
+      "path": "/ack/share/ack/stc89/libbasic.a",
+      "previous": "9a8a8b9d05a68958b3119305c4e8ac237fd53073dddd71ea934422e591bfae65",
+      "new": "4f1d6f5940d9d3cd46b67779678b5f4fa229516b96ed92c757ab6e5429a84990"
+    },
+    {
+      "path": "/ack/share/ack/stc89/libc.a",
+      "previous": "825e5763059db12797590ae0b39c031b395f99e700dbd9b865b12d25ff16380f",
+      "new": "ece306125b97454b1e3c1c72e0ab9e7ac40fca3a3ffb188f41861c31cb406880"
+    },
+    {
+      "path": "/ack/share/ack/stc89/libem.a",
+      "previous": "ad04e21a267f22ad8b7b7ff661e7e7f69f78237d37b1fdb4fc0438d3b23473c7",
+      "new": "61f173ae86aeddb9d56f614d382d7741db1183cca2169c5a005c3580f482e37a"
+    },
+    {
+      "path": "/ack/share/ack/stc89/libend.a",
+      "previous": "e9f7bdc17e0342639cddade6f5672f86b5c1364de674f5071e6c9f528058eb8f",
+      "new": "c099cc41ac5d089b8554f8af9b167ccf8e60ec3ef1281b2d2f19aab274c0e0de"
+    },
+    {
+      "path": "/ack/share/ack/stc89/libfortran.a",
+      "previous": "71c760bb73a7458c0db3b7c10a4e60638486c7229a1528c233cedbff41f34b68",
+      "new": "f8829e88890f1ea64db30412300138be491d5efb1c8c24ef8494b4a378a38960"
+    },
+    {
+      "path": "/ack/share/ack/stc89/libfp.a",
+      "previous": "c281f3fdf9d6c54915d4d5e1af38a9dfb5ba6cf158dbb1322af781d4c1f0af34",
+      "new": "ccdaaf15273a210250efefaac93a69c80915289547ec00d50ff0e1ffcd69955b"
+    },
+    {
+      "path": "/ack/share/ack/stc89/libmodula2.a",
+      "previous": "43ddc93da6ff2c8f5b8efc4fc2440a4e657526eae14f29348aa8e0d6b02a0083",
+      "new": "04abe5fb6bd4419b23c9e49d424d36976eab4e6fe3bfe2cd3a29430d894df02d"
+    },
+    {
+      "path": "/ack/share/ack/stc89/liboccam.a",
+      "previous": "9323398cecd7dbdfe2d40a77ee02026ce03ec493a16d0e7ed8f994d60cce3935",
+      "new": "85a263abae63e70e5694b89cfc6aae969005d4cc20809973b3aa3cd4cde8021b"
+    },
+    {
+      "path": "/ack/share/ack/stc89/libpascal.a",
+      "previous": "9ea8f6aec46a44b0014786ab0e5eaec9abbb17205f43393d9064ec34a8ccc3da",
+      "new": "e0f2c71b2fb02762c1cea72bb809432942cff04b008ef0e06de25c76778dbb5e"
+    },
+    {
+      "path": "/ack/share/ack/stc89/libsys.a",
+      "previous": "826f526d7e9f0fd98504a2c5dcff89ffd9f408573dd1652a3eae4aec4ac28071",
+      "new": "992caf0726b0a241e395381b30cca18ac18a121710b7f5db5a1e126b4214cc01"
+    },
+    {
+      "path": "/ack/share/ack/z80bench/libbasic.a",
+      "previous": "6e913aa3e610f663282133a0b6a1c142c3a43434f107c4a2a20b640c24e5936b",
+      "new": "4ee930dd4bb5ae545c813134a2de8a18086d76fc1ac5a48c96b247e83b1d1e2a"
+    },
+    {
+      "path": "/ack/share/ack/z80bench/libc.a",
+      "previous": "8741a1a1d794f4a8b1ddf0ac610d38aec0fbb10feeebc13ce3a5c34ede0dddb8",
+      "new": "66756119a27e48364a159ac7d6744c1883e362087a087e868d4cd4caa24baa71"
+    },
+    {
+      "path": "/ack/share/ack/z80bench/libem.a",
+      "previous": "893caa55638376d30ca6d89b1f26e04efadee409b3d1ff958813734fccdeb301",
+      "new": "357dd59c5e89d351df3c247ff8b82b321f19247c9f41c2eb6e6833e950fe86b5"
+    },
+    {
+      "path": "/ack/share/ack/z80bench/libend.a",
+      "previous": "2249646f52321b0c8b83350a39d739f4621cf74af5abc65aeebf804f49aa1533",
+      "new": "c9a0fad7fff5888fc17e20090fc606a1843e85b62657b14f710d06880fed2ec3"
+    },
+    {
+      "path": "/ack/share/ack/z80bench/libfortran.a",
+      "previous": "8defd707f84eca35fbc76f2064014f8e08b2545eed7045f8170f9f197b8f8639",
+      "new": "92e259e25e28b0c635a297415b88ae06889bff79f07ec5ea1cc5a02d7d6cca33"
+    },
+    {
+      "path": "/ack/share/ack/z80bench/libmodula2.a",
+      "previous": "71a2f717b8d5570134fc79f649c06fd01260116bde74a9867620be3440ea89c5",
+      "new": "5c91a24e8d613aacdcae8d1df0a0049661718a942ee303198eeb9971fe1586e8"
+    },
+    {
+      "path": "/ack/share/ack/z80bench/liboccam.a",
+      "previous": "f7fa8527e2d0232c4324281d4073e81096608f734c3c4460f8ed01a99a48b245",
+      "new": "6b87ae8baa2975dfbb46e4e8c67bf4776ba5bf68cd243945830b2bf03e1c1807"
+    },
+    {
+      "path": "/ack/share/ack/z80bench/libpascal.a",
+      "previous": "3eaa6a248e37e7761b4e7acc90839618eed2869a39203853b7cec0acd055400b",
+      "new": "60f384edf9edc1eaef4cde055ae93b879d7821df2645fbc45b16501be92fa6cf"
+    },
+    {
+      "path": "/ack/share/ack/z80bench/libsys.a",
+      "previous": "c143579b32065a59d288151f42399738fd2108445341f06a3de027c9a0e714a6",
+      "new": "e86ea4f1c1567c819bb23c96fc640840b561170c23a6993d0366851334620a7f"
+    }
+  ],
+  "nativeArchiveProvenanceComparison": {
+    "changedRawArchiveHashes": 218,
+    "changedOtherRawPayloadHashes": [],
+    "scope": "Raw native hashes are retained manifest provenance; complete normalized archive hashes are checked separately. Old raw native archives were not downloaded again; no raw-header byte comparison or native-host qualification is claimed."
+  },
+  "nativeProvenance": {
+    "previous": {
+      "ackSha256": "0575d4211cd04d430fbcd8bb757109ff09f8b06e909f3275d4dc5a8ea16b4d2e",
+      "emuSha256": "8ff95e2649421206eb245f1df79b42ea9887ca18347658eb1e4437be79cb7a97",
+      "toolchainFileCount": 647,
+      "toolchainSha256": "c79f6be45c9021a2514e9594004a732844d7889a271ad35a368cac9d41eae589"
+    },
+    "new": {
+      "ackSha256": "0575d4211cd04d430fbcd8bb757109ff09f8b06e909f3275d4dc5a8ea16b4d2e",
+      "emuSha256": "8ff95e2649421206eb245f1df79b42ea9887ca18347658eb1e4437be79cb7a97",
+      "toolchainFileCount": 647,
+      "toolchainSha256": "ff9a9bd1cd57b5507fd447010e09cde47b4141c214e2c95b72b38c120d8b9c26"
+    }
+  },
+  "sourceChanges": {
+    "documentationPaths": 336,
+    "harnessPaths": [
+      ".github/workflows/wasm.yml",
+      "scripts/dos_execution.py",
+      "scripts/test-wasm-targets.py",
+      "tests/wasm/dos-execution.py"
+    ],
+    "compilerRuntimeChanges": []
+  }
+}

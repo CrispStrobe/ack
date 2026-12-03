@@ -1,0 +1,23 @@
+{"status": "passed", "path": "/workspace/scratch/c6ef72d47d2f/dos86-delivery-replay/retained-evidence.tar.xz", "bytes": 39084324, "sha256": "7881f568917bd8283e15a68d07ee0b1000d5542e3aad89e9fa53cc1fc762ecca"}
+{
+  "status": "passed",
+  "qualifiedSource": "7da0314f44e7902cfb914c183a2befd2158b3475",
+  "reviewedCandidate": "ade9c2ae45738e04c436ed84859db35b8c1f853a",
+  "verifierSha256": "f729d3d98578adbbaa55bd0e252ebb77d9260d0525effde5be6bb27949e2ece6",
+  "limits": [
+    "Retained-byte review only; no new compiler/browser/emulator execution.",
+    "Original 200,078,339-byte artifact is not redownloaded or substituted by this subset.",
+    "External emulator/shared-library binaries are not included; their source-bound receipt identities are checked.",
+    "Only the DOS guest bytes receive the full deep execution audit; other matrix rows receive source-derived membership/receipt checks."
+  ],
+  "identicalImplementationEntries": 7997,
+  "retainedInventory": {
+    "files": 19901,
+    "bytes": 355634225,
+    "omittedFilesAccounted": 15507,
+    "archiveBytes": 39084324,
+    "archiveSha256": "7881f568917bd8283e15a68d07ee0b1000d5542e3aad89e9fa53cc1fc762ecca"
+  },
+  "dosExecutionObservations": 168,
+  "distinctDOS86Cells": 24
+}

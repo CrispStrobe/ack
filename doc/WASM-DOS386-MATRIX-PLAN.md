@@ -1,8 +1,13 @@
-# Planned DOS386 execution in the hosted compiler matrix
+# DOS386 execution continuation in the hosted compiler matrix
 
-Status: planned and unimplemented. Begin after the
-[DOS86 continuation](WASM-DOS-MATRIX-2026-12-03.md) completes qualification and
-delivery. This is a separate protected-mode execution scope.
+Status: continuation starting; implementation and qualification remain open.
+The [DOS86 continuation](WASM-DOS-MATRIX-2026-12-03.md) is delivered at observed
+merge `5c3d21e91a821032a0a7f1e466c75d4f1248a9a7`, with both remote refs already
+aligned. The [delivery review](audit/2026-12-03/dos86-matrix/delivery-review/completed-delivery.json)
+verifies the exact reviewed candidate tree and all 7,997 qualified implementation
+entries. Work starts from that delivered baseline on
+`work/wasm-dos386-matrix-20261203`. This is a separate protected-mode execution
+scope; the DOS86 receipts do not qualify these 28 cells.
 
 ## Existing cells and oracle
 
@@ -28,7 +33,9 @@ DOS386 runner is required.
 
 ## Gates
 
-- [ ] Reconcile recent main, PRs and active branches before implementation.
+- [x] Reconcile recent main, PRs and active branches before implementation.
+  PR #125 was the sole open PR at the initial review and subsequently merged
+  externally; its evidence alias and historical branches require no replay.
 - [ ] Generalize the existing adapter for DOS386 while keeping all DOS86
   output/status, freshness, timeout and retained-file checks.
 - [ ] Add independent protected-mode guest-failure and DPMI-startup rejection

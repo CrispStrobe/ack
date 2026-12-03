@@ -2,8 +2,10 @@
 
 Status: implementation, all five applicable CI jobs and independent artifact
 audits passed at `7da0314f`. The complete matrices now record 432 checked
-executions and 160 explicit exclusions per host. Guarded integration remains
-the final delivery step.
+executions and 160 explicit exclusions per host. PR #125 was observed merged
+externally at `5c3d21e9`, with `main` and `default` already aligned; the
+[delivery review](audit/2026-12-03/dos86-matrix/delivery-review/completed-delivery.json)
+verifies its exact reviewed tree and unchanged qualified implementation.
 
 ## Starting source and reconciliation
 
@@ -52,7 +54,8 @@ DOSBox; browser-side DOS execution and physical hardware are outside this scope.
 - [x] Preserve the existing Occam DOS suite and pass all applicable CI jobs.
 - [x] Independently audit and save complete local source/package/execution evidence.
 - [x] Independently inspect the complete remote artifact and Chromium evidence.
-- [ ] Integrate after the required gates and verify remote refs.
+- [x] Verify completed integration after the required candidate gates and
+  remote refs, observed at external merge `5c3d21e9`.
 
 The audited full matrices contain 592 compilation/comparison cells,
 432 checked executions and 160 unexecuted cells per host. This adds exactly
@@ -141,7 +144,37 @@ The remaining matrix exclusions are unchanged:
 | **Total** | **160** |
 
 The [separate DOS386 plan](WASM-DOS386-MATRIX-PLAN.md) is the next scoped
-execution step after delivery; its 28 cells remain unexecuted in this matrix.
+execution continuation from the delivered baseline; its 28 cells remain
+unexecuted in this matrix, with implementation and qualification gates open.
+
+## Completed delivery and retained-byte review
+
+PR #125 was observed merged externally on 3 December 2026 at 05:29:39 CET as
+`5c3d21e91a821032a0a7f1e466c75d4f1248a9a7`. At the separate read-only review
+on the same date at 05:31:25 CET, `main` and `default` both named that commit.
+Its complete Git tree `715d0a0ccf807e19285279ba2c87332817e64852` equals reviewed
+candidate `ade9c2ae45738e04c436ed84859db35b8c1f853a`. All 7,997 entries outside
+`PLAN.md`, `README.md` and `doc/` match qualified source `7da0314f`, including
+their Git modes and object identities. The prior aligned `97d2f031` is a parent
+of the merge; no shared history is rewritten by this closeout. The review
+observed the merge and ref alignment; it did not perform or infer their updater.
+
+The [bounded replay](audit/2026-12-03/dos86-matrix/delivery-review/summary.json)
+rehashes all five transport parts and all 19,901 retained files, representing
+355,634,225 raw bytes, with the 15,507 omissions separately accounted. It
+replays the independent source-pinned audit of all 168 DOS execution
+observations across seven report groups, checks complete full/MIPS matrix
+membership and preserves the 24 distinct cell identities per compiler host.
+The [package comparison replay](audit/2026-12-03/dos86-matrix/delivery-review/package-comparison.json)
+rehashes the new package bytes and confirms all 145 non-manifest assets, 551
+payloads and 218 normalized archives against the authenticated prior inventory.
+
+This is retained-byte verification, with no new compiler, browser or emulator
+execution and no redownload of the original full artifact. The original source,
+workflow, package and failure identities remain unchanged. The
+[reproduction instructions](audit/2026-12-03/dos86-matrix/delivery-review/README.md)
+retain the portable replay tool and its precise limits. DOS386 qualification is
+the separate unfinished continuation; its prospective counts are not added here.
 
 ## Local qualification at 7da0314f
 

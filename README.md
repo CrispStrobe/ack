@@ -12,9 +12,14 @@ is qualified at source `7da0314f`. Node, Chromium, Firefox and WebKit each pass
 **592 native-byte comparisons, 432 checked target executions and 160 explicitly
 unexecuted cells**. This adds execution of the 24 existing DOS86 cells with
 actual guest termination and exact output checks. All five applicable CI jobs
-and independent artifact audits pass; guarded PR #125 delivery is pending.
+and independent artifact audits pass. PR #125 was observed merged externally
+at `5c3d21e9`, with `main` and `default` already aligned. The
+[delivery review](doc/audit/2026-12-03/dos86-matrix/delivery-review/completed-delivery.json)
+verifies the exact reviewed tree and unchanged qualified implementation.
 Compiler/runtime source is unchanged, and all 145 non-manifest assets, 551
 payloads and 218 normalized archives match the prior qualified package.
+The separate [28-cell DOS386 continuation](doc/WASM-DOS386-MATRIX-PLAN.md)
+is starting from this delivered baseline; its execution remains unqualified.
 
 **Previous compiler delivery:** implementation `4c9ee7a2` includes
 [PR #121's runtime archive ordering and MINIX68K repair](doc/WASM-ARCHIVE-ORDER-2026-12-02.md)
@@ -303,7 +308,8 @@ adds strict execution of the existing 24 DOS86 cells, taking each full host to
 432 checked executions and 160 explicit exclusions. Browser-produced DOS
 artifacts run in native DOSBox-X. The complete three-engine editor, embedding,
 CP/M worker and offline gates and actual library regeneration pass. Full
-package/retained-byte audits pass; guarded integration remains pending.
+package/retained-byte audits pass. PR #125 delivery is verified at `5c3d21e9`,
+whose complete tree equals the reviewed candidate `ade9c2ae`.
 
 The verified predecessor `8ae423cd` package contains 148 language/platform pairs. Two
 independent fixtures at `-O0` and `-O1` pass **592 native/hosted byte comparisons
@@ -412,8 +418,10 @@ published `4c9ee7a2` package retain their original source identities.
 The [DOS86 continuation](doc/WASM-DOS-MATRIX-2026-12-03.md) now passes all
 applicable CI and independent audits at `7da0314f`, including all 24 DOS86
 cells. Full matrices record 432 checked executions and 160 explicit exclusions
-per host. Guarded PR #125 delivery is pending; the next implementation scope
-in [PLAN.md](PLAN.md) is the separate [28-cell DOS386 adapter](doc/WASM-DOS386-MATRIX-PLAN.md).
+per host. The external PR #125 merge and both remote refs were verified at
+`5c3d21e9`. The current unfinished implementation scope in [PLAN.md](PLAN.md)
+is the separate [28-cell DOS386 adapter](doc/WASM-DOS386-MATRIX-PLAN.md),
+whose qualification gates remain open.
 Subsequent work broadens runtime and link qualification beyond the
 fixed fixtures, continues reducing corpus failures, and tracks the remaining
 spec-004 prose/ucsim-stc parity with the external debug-symbol work.
