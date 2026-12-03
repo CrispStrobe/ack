@@ -1,11 +1,11 @@
 /* Exercise public metadata discovery without loading compiler executables. */
 import assert from 'node:assert/strict';
 import {execFileSync} from 'node:child_process';
-import {copyFile, mkdtemp, rm, writeFile} from 'node:fs/promises';
+import {copyFile, mkdtemp, readFile, rm, writeFile} from 'node:fs/promises';
 import {tmpdir} from 'node:os';
 import {join, sep} from 'node:path';
 import {fileURLToPath, pathToFileURL} from 'node:url';
-import {compilerCapabilities} from '../../wasm/runtime.mjs';
+import {compilerCapabilities, verifyDataModelFiles} from '../../wasm/runtime.mjs';
 
 const root = new URL('../../', import.meta.url);
 const models = JSON.parse(execFileSync(process.env.PYTHON || 'python3',
@@ -105,6 +105,36 @@ check(() => {
   model.c.pointer = {bytes: 2, alignmentBytes: 2};
   assert.throws(() => compilerCapabilities(manifest), /External EM capability conflicts/);
 });
+
+const payload = {schemaVersion: 1, files: []};
+for (const [source, path] of [['plat/linux386/descr', '/ack/share/ack/descr/linux386'],
+  ['lib/descr/fe', '/ack/share/ack/descr/fe']]) {
+  payload.files.push({path, data: (await readFile(new URL(source, root))).toString('base64')});
+}
+await verifyDataModelFiles(payload, models.linux386); controls++;
+for (const mutate of [
+  value => { value.schemaVersion = true; },
+  value => { value.files.pop(); },
+  value => { value.files.push(structuredClone(value.files[0])); },
+  value => { value.files.push({...value.files[0], path: '/ack/share/ack/descr/./linux386'}); },
+  value => { value.files.push({...value.files[0], path: '/ack/share/ack/descr//linux386'}); },
+  value => { value.files.push({...value.files[0], path: '/ack/share/ack/descr/x/../linux386'}); },
+  value => { value.files[0].data = '%%%invalid%%%'; },
+  value => { value.files[0].data = Buffer.from('substituted descriptor').toString('base64'); },
+]) {
+  const changed = structuredClone(payload);
+  mutate(changed);
+  await assert.rejects(verifyDataModelFiles(changed, models.linux386), error => error.code === 'INVALID_PACKAGE');
+  controls++;
+}
+for (const path of ['/ack/share/ack/descr/./linux386', '/ack/share/ack/descr//linux386',
+  '/ack/share/ack/descr/x/../linux386', '/ack/share\\ack/descr/linux386', '/ack/share/ack/descr/linux386\0']) {
+  check(() => {
+    const manifest = fixture();
+    manifest.filesystemInventory.push({path, sha256: 'a'.repeat(64), nativeSha256: 'a'.repeat(64)});
+    assert.throws(() => compilerCapabilities(manifest), error => error.code === 'INVALID_PACKAGE');
+  });
+}
 
 const temporary = await mkdtemp(join(tmpdir(), 'ack-data-model-api-'));
 try {

@@ -1,7 +1,7 @@
 # Declared target data models
 
 This SC01 increment exposes the default layouts already selected by ACK's
-platform descriptors. It is being implemented on top of `4dd50ab9a`, which
+platform descriptors. Its starting source is `4dd50ab9a`, which
 includes the merged external-EM browser work in PR #133. The independent W64
 repairs (#134), i51 performance changes (#131) and MINIX68K pilot (#127) remain
 separate implementation and qualification work.
@@ -22,17 +22,99 @@ Four-byte pointers remain four-byte pointers even when an eight-byte integer
 type is enabled. C layouts do not describe the representations of every
 other language, and user-supplied native `-V` overrides have a separate scope.
 
-## Implementation gate
+## Package and public API
 
-The intended additive package extension is versioned independently from the
-existing package manifest. New packages must describe every advertised target;
-existing packages without the extension remain readable. Validation must
-reject unknown versions, incomplete or inconsistent layouts, swapped target
-profiles, and metadata that no longer matches the descriptor bytes.
+New packages declare `capabilities.dataModelSchemaVersion: 1` and include
+`dataModel` in every `capabilities.targetDetails[target]`. The extension is
+versioned independently from the existing package manifest. Existing packages
+without the extension remain readable; a missing extension means the layout
+is unavailable through this API, not that the target has a different layout.
 
-The completion gate is a real 23-target inventory, independent known-layout
+```js
+import { getCompilerCapabilities } from './ack.mjs';
+
+const capabilities = await getCompilerCapabilities();
+const model = capabilities.targetDetails.em24?.dataModel;
+// For a new package containing em24:
+// model.em = { wordBytes: 2, pointerBytes: 4 }
+// model.c.pointer = { bytes: 4, alignmentBytes: 2 }
+```
+
+Each model has its own `schemaVersion: 1`, a target-specific
+`profile: "ack-<target>-default"`, the descriptor's `architecture` ID, and
+the following fields:
+
+| Field | Meaning |
+| --- | --- |
+| `em.wordBytes`, `em.pointerBytes` | EM storage model selected by the platform |
+| `c.pointer`, `c.short`, `c.int`, `c.long`, `c.float`, `c.double`, `c.longDouble` | Default C `bytes` and `alignmentBytes` declarations |
+| `c.longLong` | An explicit `-Vq` layout, or `null` when the default driver does not select one |
+| `descriptor` | Canonical `plat/<target>/descr` source path and SHA-256 |
+| `frontend` | Canonical `lib/descr/fe` source path and SHA-256 |
+
+Discovery returns independent nested objects. Changing a returned layout does
+not alter a future discovery result or select a different compiler ABI.
+The API rejects unknown versions, missing/mixed declarations, incompatible
+widths, unexpected fields, wrong target profiles and descriptor digests that
+disagree with the package inventory. It also checks the separate external-EM
+capability against the declared 4/4 profile. It does not authenticate a remote
+publisher or infer unmeasured runtime behavior.
+During compilation the loader rejects aliased/duplicate filesystem paths and
+verifies the selected platform and frontend descriptor payload hashes before
+installing them in the compiler's virtual filesystem.
+
+## Source and package verification
+
+`scripts/target_data_model.py` recognizes the current default C argument
+template, relevant descriptor variables and reviewed layout flags. Unknown
+layout syntax and overrides require an explicit adapter update. The native
+driver continues to select all compilation, linking and runtime stages.
+
+The builder re-derives metadata before publishing the manifest and checks the
+exported platform/frontend descriptor digests. This closes the gap between
+initial catalog extraction and the later source snapshot. The frontend
+descriptor is also compiled into the native driver; the existing fresh-build
+recipes and whole-source provenance bind that embedded table. Hashing the
+exported descriptor alone is not an independent measurement of the driver ABI.
+
+Run the independent decoded-payload check on an extracted new package:
+
+```sh
+python3 scripts/verify-wasm-data-models.py --package .obj/wasm/extracted \
+  --output .obj/wasm/data-models.json
+```
+
+It compares the full declarations with the current source, decodes the actual
+packaged descriptors, checks their exact bytes and SHA-256 values, and rejects
+missing/duplicate/stale entries. A failed check removes any prior success
+receipt. The hosted target matrix independently compares the public metadata
+with the manifest and rechecks source declarations before executing its cells.
+
+The live Node gate uses the real packaged C frontend at `-O0` and `-O1` for
+every advertised target. Each positive source checks `sizeof` and member
+alignment for the declared C types and must reach the linker. The corresponding
+negative source asserts a deliberately wrong integer size and must fail in
+the C frontend with the intended diagnostic. It retains source, stage,
+diagnostic and artifact bytes in its report:
+
+```sh
+node tests/wasm/data-model-live.mjs --package .obj/wasm/extracted \
+  --output .obj/wasm/data-model-live.json
+```
+
+These are frontend layout and link checks; the generated programs are not
+executed by this gate.
+
+## Qualification and remaining SC01 scope
+
+Local regression gates cover the 23-target inventory, independent known-layout
 expectations, malformed/stale metadata controls, package/API compatibility,
-and a reproducible reference table with a drift check. Build/link/runtime
+and the reproducible reference table's drift check. The package corruption
+fixtures contain metadata and descriptor bytes, not compiler executables.
+Fresh hosted build/matrix results retain their own CI source and artifact
+identities; they must complete before this increment is integrated.
+
+Build/link/runtime
 evidence, endianness, overflow and conversion semantics, dependencies, device
 budgets, and the shared Cowgol/CrispBASIC adapters remain later SC01 work.
 

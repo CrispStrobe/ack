@@ -6,6 +6,9 @@ on:
     paths:
       - 'wasm/**'
       - 'scripts/*wasm*'
+      - 'scripts/target_data_model.py'
+      - 'scripts/generate-target-data-models.py'
+      - 'doc/TARGET-DATA-MODELS.md'
       - 'scripts/test-pascal-file-layout.py'
       - 'scripts/test-vc4-runtime.py'
       - 'scripts/test-i80-ranges.py'
@@ -86,6 +89,9 @@ on:
     paths:
       - 'wasm/**'
       - 'scripts/*wasm*'
+      - 'scripts/target_data_model.py'
+      - 'scripts/generate-target-data-models.py'
+      - 'doc/TARGET-DATA-MODELS.md'
       - 'scripts/test-pascal-file-layout.py'
       - 'scripts/test-vc4-runtime.py'
       - 'scripts/test-i80-ranges.py'
@@ -187,11 +193,15 @@ jobs:
       - name: Check SDK parsing and JavaScript API contracts
         run: |
           python3 tests/wasm/build.py
+          python3 tests/wasm/data_model.py
+          python3 tests/wasm/data_model_package.py
+          python3 scripts/generate-target-data-models.py --check
           python3 tests/wasm/em-library-rebuild.py
           python3 tests/wasm/i51-output.py
           python3 tests/wasm/runtime-archive-order.py
           python3 tests/wasm/dos-execution.py
           node tests/wasm/targets.mjs
+          node tests/wasm/data-models.mjs
           node tests/wasm/requests.mjs
           node tests/wasm/external-em-requests.mjs
           node tests/wasm/offline-contract.mjs
@@ -220,6 +230,10 @@ jobs:
           python3 scripts/build-wasm.py 2>&1 | tee .obj/wasm-build.log
       - name: Extract the distributable compiler package
         run: python3 -m zipfile -e .obj/wasm/ack-wasm-cpm.zip .obj/wasm/extracted
+      - name: Verify source-bound declared data models in the extracted package
+        run: |
+          python3 scripts/verify-wasm-data-models.py --package .obj/wasm/extracted --output .obj/wasm/data-models.json
+          node tests/wasm/data-model-live.mjs --package .obj/wasm/extracted --output .obj/wasm/data-model-live.json
       - name: Check logical source records and archive padding in the rebuilt toolchain
         run: |
           python3 scripts/test-c-source-metadata.py --staging .obj/wasm/native/staging --output .obj/wasm/em-library-reproducibility/source

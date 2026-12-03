@@ -86,6 +86,14 @@ proceed in parallel. Each staged gate can produce a useful release.
 coordinates the common vocabulary and each repository owns its adapter.
 Dependencies: inventory first; schema versioning feeds every EM/W64 task.
 
+ACK's first [declared data-model adapter](TARGET-DATA-MODELS.md) derives the
+23 native platforms' default EM/C storage layouts, checks source/package
+descriptor identities and publishes an additive versioned capability extension.
+Its generated reference and local controls are bounded progress; integration
+and fresh hosted qualification have their own gates. Complete semantic,
+dependency, resource and evidence fields, and the Cowgol/CrispBASIC adapters,
+remain in the tasks below.
+
 - [ ] Map existing ACK `wasm/targets.json`, Cowgol's target catalog and
   CrispBASIC's application/profile inventories into a shared interchange
   schema. Keep native manifests authoritative; migrate incrementally through

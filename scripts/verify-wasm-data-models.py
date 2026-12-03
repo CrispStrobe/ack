@@ -17,10 +17,25 @@ def require(condition, message):
         raise ValueError(message)
 
 
+def canonical_entries(entries):
+    require(isinstance(entries, list), "package omits filesystem entries")
+    seen = set()
+    for entry in entries:
+        require(isinstance(entry, dict), "invalid filesystem entry")
+        path = entry.get("path")
+        require(isinstance(path, str) and path.startswith("/ack/")
+                and all(part not in ("", ".", "..") for part in path.split("/")[1:])
+                and "\\" not in path and "\0" not in path,
+                "noncanonical filesystem path")
+        require(path not in seen, "duplicate filesystem path: " + path)
+        seen.add(path)
+
+
 def verify_package_models(package, root=ROOT):
     manifest_path = package / "manifest.json"
     manifest = json.loads(manifest_path.read_text())
-    require(manifest.get("schemaVersion") == 1, "unsupported package manifest")
+    require(type(manifest.get("schemaVersion")) is int and manifest["schemaVersion"] == 1,
+            "unsupported package manifest")
     caps = manifest.get("capabilities", {})
     require(type(caps.get("dataModelSchemaVersion")) is int
             and caps["dataModelSchemaVersion"] == 1, "package must declare data model schema 1")
@@ -30,12 +45,13 @@ def verify_package_models(package, root=ROOT):
             and len(targets) == len(set(targets)), "invalid package target IDs")
     require(isinstance(details, dict) and set(details) == set(targets), "incomplete package target details")
     inventory = manifest.get("filesystemInventory")
-    require(isinstance(inventory, list), "package omits filesystem inventory")
+    canonical_entries(inventory)
     require(manifest.get("filesystem") == "filesystem.json", "unsupported package filesystem path")
     fs_path = package / "filesystem.json"
     filesystem = json.loads(fs_path.read_text())
-    require(filesystem.get("schemaVersion") == 1 and isinstance(filesystem.get("files"), list),
+    require(type(filesystem.get("schemaVersion")) is int and filesystem["schemaVersion"] == 1,
             "unsupported package filesystem")
+    canonical_entries(filesystem.get("files"))
     verified = {}
     for target in targets:
         require(isinstance(details[target], dict), "invalid target detail")

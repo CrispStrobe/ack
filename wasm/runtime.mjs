@@ -26,6 +26,39 @@ function exactKeys(value, keys) {
     Object.keys(value).length === keys.length && keys.every(key => Object.hasOwn(value, key));
 }
 
+function canonicalFilesystemEntries(entries) {
+  if (!Array.isArray(entries)) throw manifestError('Missing compiler filesystem entries');
+  const paths = new Set();
+  for (const entry of entries) {
+    const path = entry?.path;
+    if (typeof path !== 'string' || !path.startsWith('/ack/') || /[\\\0]/.test(path) ||
+        path.split('/').slice(1).some(part => part === '' || part === '.' || part === '..') || paths.has(path)) {
+      throw manifestError('Noncanonical or duplicate compiler filesystem path');
+    }
+    paths.add(path);
+  }
+}
+
+/** Validate actual source-bound descriptor payloads before installing them. */
+export async function verifyDataModelFiles(filesystem, model) {
+  if (filesystem?.schemaVersion !== 1) throw manifestError('Unsupported compiler filesystem bundle');
+  canonicalFilesystemEntries(filesystem.files);
+  if (!model) return; // Existing packages have no declared-layout extension.
+  for (const [field, path] of [
+    ['descriptor', '/ack/share/ack/descr/' + model.profile.slice(4, -8)],
+    ['frontend', '/ack/share/ack/descr/fe'],
+  ]) {
+    const entry = filesystem.files.find(item => item.path === path);
+    if (!entry || typeof entry.data !== 'string') throw manifestError('Missing declared data model descriptor');
+    let bytes;
+    try { bytes = decodeBase64(entry.data); }
+    catch { throw manifestError('Invalid declared data model descriptor encoding'); }
+    const digest = new Uint8Array(await globalThis.crypto.subtle.digest('SHA-256', bytes));
+    const hex = [...digest].map(byte => byte.toString(16).padStart(2, '0')).join('');
+    if (hex !== model[field].sha256) throw manifestError('Declared data model descriptor bytes differ from metadata');
+  }
+}
+
 /** Declared default C layout. This is not a runtime or arithmetic-support claim. */
 function dataModelContract(model, target, inventory) {
   const invalid = () => { throw manifestError('Invalid declared data model: ' + target); };
@@ -100,6 +133,7 @@ export function compilerCapabilities(manifest) {
       !Array.isArray(manifest.filesystemInventory))) {
     throw manifestError('Unsupported declared data model schema');
   }
+  if (hasDataModels) canonicalFilesystemEntries(manifest.filesystemInventory);
   for (const target of caps.targets) {
     const detail = legacy ? {label: 'CP/M (Intel 8080)', languages: caps.languages,
       extension: '.com', optimization: caps.optimization, maxArtifactBytes: 64 * 1024,
@@ -318,9 +352,7 @@ export async function runCompilation(base, request, onProgress = () => {}) {
       [path, await loadExecutable(manifest.stages[path], baseURL)])),
     readJSON(assetURL(manifest.filesystem, baseURL)),
   ]);
-  if (filesystem.schemaVersion !== 1 || !Array.isArray(filesystem.files)) {
-    throw new Error('Unsupported compiler filesystem bundle');
-  }
+  await verifyDataModelFiles(filesystem, detail.dataModel);
   const executables = new Map(stagePairs);
   const stdout = [];
   const stderr = [];

@@ -100,12 +100,14 @@ class DescriptorControls(unittest.TestCase):
             ("var w=4", "var w={p}"),
             ("var p={w}", "var p={w}+1"),
             ("var w=4", "var w=4\nvar w=2"),
+            ("var w=4", "var w=4\nvar w =2"),
             ("var w=4", "var w=0"),
             ("var w=4", "var w=-4"),
             ("var w=4", "var w=8"),
             ("var wa=4", "var wa=3"),
             ("var pa={w}", "var pa={missing}"),
             ("var ARCH=i386", "var ARCH=unknown"),
+            ("var PLATFORM=linux386", "var PLATFORM=linux68k"),
         )
         for before, after in changes:
             with self.subTest(after=after), fixture() as (root, path):
@@ -127,6 +129,41 @@ class DescriptorControls(unittest.TestCase):
         with fixture() as (root, path):
             path.write_text(path.read_text().replace("-Vrq{q}.{qa}n1", "-Vrn1"))
             self.assertIsNone(descriptor_data_model(root, "linux386")["c"]["longLong"])
+
+    def test_optimization_mapflag_cannot_change_the_default_c_layout(self):
+        # This changes the real driver at -O0/-O1 without touching the args
+        # template or descriptor sizes. The original adapter accepted it and
+        # incorrectly advertised a four-byte C int.
+        with fixture() as (root, _):
+            path = root / "lib/descr/fe"
+            path.write_text(path.read_text().replace(
+                "name cem\n", "name cem\n\tmapflag -O* CEM_F={CEM_F?} -Vi2.2\n"))
+            with self.assertRaisesRegex(ValueError, "mapflag contract"):
+                descriptor_data_model(root, "linux386")
+
+    def test_platform_and_other_frontend_stages_cannot_override_layout_inputs(self):
+        for location in ("platform", "frontend"):
+            for assignment in ("CEM_F={CEM_F?} -Vi2.2", "CC_ALIGN=-Vi2.2", "wa=2",
+                               "PLATFORM=linux68k", "ARCH=em22", "q =4", "LFLAG=-Vi2.2"):
+                with self.subTest(location=location, assignment=assignment), fixture() as (root, descriptor):
+                    path = descriptor if location == "platform" else root / "lib/descr/fe"
+                    stage = "name be\n" if location == "platform" else "name cpp\n"
+                    text = path.read_text()
+                    self.assertEqual(text.count(stage), 1)
+                    path.write_text(text.replace(stage, stage + "\tmapflag -O* " + assignment + "\n"))
+                    with self.assertRaisesRegex(ValueError, "unreviewed mapflag"):
+                        descriptor_data_model(root, "linux386")
+
+    def test_mapflag_cannot_override_an_indirect_layout_variable(self):
+        for location in ("platform", "frontend"):
+            with self.subTest(location=location), fixture() as (root, descriptor):
+                descriptor.write_text(descriptor.read_text().replace("var w=4", "var word=4\nvar w={word}"))
+                self.assertEqual(descriptor_data_model(root, "linux386")["c"]["int"]["bytes"], 4)
+                path = descriptor if location == "platform" else root / "lib/descr/fe"
+                stage = "name be\n" if location == "platform" else "name cpp\n"
+                path.write_text(path.read_text().replace(stage, stage + "\tmapflag -O* word=2\n"))
+                with self.assertRaisesRegex(ValueError, "unreviewed mapflag"):
+                    descriptor_data_model(root, "linux386")
 
     def test_unknown_optional_overrides_and_frontend_template_fail(self):
         with fixture() as (root, path):

@@ -659,6 +659,16 @@ The current [Wasm catalog](wasm/targets.json) already describes 23 platforms,
 selection and constrained language profiles. Extend that working source rather
 than introducing a competing driver or claiming the catalog is absent.
 
+**Bounded continuation, 3 December 2026:** the
+[declared data-model adapter](doc/TARGET-DATA-MODELS.md) starts from `4dd50ab9a`,
+including merged browser external-EM PR #133. It projects EM word/pointer
+sizes and default C widths/alignments directly from all 23 native descriptors,
+binds their source hashes, exports versioned package/API metadata, and generates
+a checked reference table. Its local malformed/stale-package and compatibility
+controls do not qualify arithmetic or execution; fresh hosted package/CI gates
+and integration remain separate. Open #127/#131/#134 implementation is not
+replayed by this work. The complete SC01 checkboxes below remain open.
+
 - [ ] Add language dialect, compiler host, backend/ISA/OS/board, ABI, integer,
   word/pointer/floating widths, semantics, dependencies and resource budgets.
 - [ ] Adapt Cowgol and CrispBASIC catalogs to common SC01 fields while keeping

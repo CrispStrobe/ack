@@ -29,6 +29,13 @@ const result = await compiler.compile({
 compiler.dispose();
 ```
 
+New packages also advertise `dataModelSchemaVersion: 1` and
+`capabilities.targetDetails[target].dataModel`: source-bound EM word/pointer
+sizes and default C storage widths/alignments. See the
+[generated reference and versioned contract](TARGET-DATA-MODELS.md).
+Older packages omit that extension. A declared layout is separate from
+arithmetic, runtime and execution qualification.
+
 The small STC89/STC15W parts use self-checking integer programs in all six
 available languages. Occam uses the same checked integer/array profile on all
 five 8051 destinations, with three console channels and explicit unavailable

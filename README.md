@@ -143,6 +143,10 @@ language/platform pairs** in the [current capability catalog](wasm/targets.json)
 The catalog records language profiles and explicit unsupported combinations.
 Buildability, linking, execution and physical-machine qualification remain
 separate properties.
+The generated [declared data-model reference](doc/TARGET-DATA-MODELS.md) records
+the native descriptors' word/pointer sizes and default C widths/alignments;
+new compiler packages expose the same source-bound declarations through the
+capability API. These layouts do not establish arithmetic or runtime support.
 
 | `ack -m...` platform | Output and environment |
 | --- | --- |

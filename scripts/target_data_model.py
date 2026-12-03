@@ -33,6 +33,20 @@ FRONTEND_ARGS = (
     "-Vw{w}.{wa}i{w}.{wa}p{p}.{pa}f{f}.{fa}s{s}.{sa}l{l}.{la}"
     "d{d}.{da}x{x}.{xa} {CC_ALIGN?} {CEM_F?} {LFLAG?} < >"
 )
+FRONTEND_MAPFLAGS = (
+    "mapflag -M* CEM_F={CEM_F?} -M*",
+    "mapflag -L CEM_F={CEM_F?} -L",
+    "mapflag -A CEM_F={CEM_F?} -A",
+    "mapflag -NL LFLAG=",
+    "mapflag -KR CEM_F={CEM_F?} -R",
+    "mapflag -w CEM_F={CEM_F?} -w",
+    "mapflag -wa CEM_F={CEM_F?} -a",
+    "mapflag -wo CEM_F={CEM_F?} -o",
+    "mapflag -ws CEM_F={CEM_F?} -s",
+    "mapflag -g* CEM_F={CEM_F?} -g",
+    "mapflag -p CEM_F={CEM_F?} -p",
+    "mapflag -V* CEM_F={CEM_F?} -V*",
+)
 
 
 def _require(condition, message):
@@ -115,9 +129,13 @@ def _lines(text):
 def _variables(lines):
     variables = {}
     for line in lines:
-        match = re.fullmatch(r"var ([A-Za-z_][A-Za-z0-9_]*)=(.*)", line)
-        if match:
-            variables.setdefault(match[1], []).append(match[2])
+        if not re.match(r"var(?:\s|$)", line):
+            continue
+        # doassign() also accepts whitespace before '='. Do not ignore a
+        # second definition merely because it uses that legal spelling.
+        match = re.fullmatch(r"var\s+([A-Za-z_][A-Za-z0-9_]*)\s*=(.*)", line)
+        _require(match is not None, "unsupported descriptor variable assignment")
+        variables.setdefault(match[1], []).append(match[2])
     return variables
 
 
@@ -140,16 +158,43 @@ def _numeric(variables, name, trail=()):
     return int(value)
 
 
-def _frontend_contract(text):
+def _sensitive_variables(variables):
+    names = {"w", "wa", "p", "pa", "q", "qa", "ARCH", "PLATFORM",
+             "CC_ALIGN", "CEM_F", "LFLAG"}
+    names.update(key for pair in TYPE_VARIABLES.values() for key in pair)
+    pending = list(names)
+    while pending:
+        for value in variables.get(pending.pop(), []):
+            for name in re.findall(r"\{([A-Za-z_][A-Za-z0-9_]*)\??\}", value):
+                if name not in names:
+                    names.add(name)
+                    pending.append(name)
+    return names
+
+
+def _reject_layout_mapflags(lines, sensitive):
+    for line in lines:
+        if not re.match(r"mapflag(?:\s|$)", line):
+            continue
+        parts = line.split(None, 2)
+        # A match without an assignment only consumes a flag in the driver.
+        if len(parts) == 2:
+            continue
+        assignment = (re.fullmatch(r"([A-Za-z_][A-Za-z0-9_]*)\s*=(.*)", parts[2])
+                      if len(parts) == 3 else None)
+        _require(assignment is not None, "unsupported descriptor mapflag assignment")
+        _require(assignment[1] not in sensitive,
+                 "unreviewed mapflag changes data-model variable " + assignment[1])
+
+
+def _frontend_contract(text, sensitive):
     lines = _lines(text)
     variables = _variables(lines)
     _require(_value(variables, "LFLAG") == "-L",
              "review the default C frontend flags")
     # All layout variables must still come from the selected platform. An
     # inherited frontend default or new override needs an explicit adapter.
-    data_names = {"w", "wa", "p", "pa", "q", "qa", "ARCH", "CC_ALIGN", "CEM_F"}
-    data_names.update(key for pair in TYPE_VARIABLES.values() for key in pair)
-    _require(not (set(variables) & data_names),
+    _require(not (set(variables) & (sensitive - {"LFLAG"})),
              "unexpected frontend data-model defaults")
     starts = [index for index, line in enumerate(lines) if line == "name cem"]
     _require(len(starts) == 1, "expected one default C frontend stage")
@@ -161,6 +206,13 @@ def _frontend_contract(text):
     stage = lines[start:end]
     args = [" ".join(line[5:].split()) for line in stage if line.startswith("args ")]
     _require(args == [FRONTEND_ARGS], "unsupported default C frontend layout template")
+    maps = tuple(" ".join(line.split()) for line in stage
+                 if re.match(r"mapflag(?:\s|$)", line))
+    _require(maps == FRONTEND_MAPFLAGS,
+             "unsupported default C frontend mapflag contract")
+    # A preceding cpp or any other stage can assign the same global variables.
+    # Checking only the C stage would miss an -O0/-O1-triggered layout override.
+    _reject_layout_mapflags(lines[:start] + lines[end:], sensitive)
     for prefix, expected in (("from ", "from .c"), ("to ", "to .k"),
                               ("program ", "program {EM}/lib/ack/em_cemcom.ansi")):
         _require([line for line in stage if line.startswith(prefix)] == [expected],
@@ -205,10 +257,15 @@ def descriptor_data_model(root, target):
     frontend_path = "lib/descr/fe"
     descriptor = (root / descriptor_path).read_bytes()
     frontend = (root / frontend_path).read_bytes()
-    _frontend_contract(frontend.decode("utf-8"))
     lines = _lines(descriptor.decode("utf-8"))
     variables = _variables(lines)
-    _require("name cem" not in lines, "platform overrides the C frontend stage")
+    sensitive = _sensitive_variables(variables)
+    _frontend_contract(frontend.decode("utf-8"), sensitive)
+    _reject_layout_mapflags(lines, sensitive)
+    _require(not any(re.fullmatch(r"name\s+cem", line) for line in lines),
+             "platform overrides the C frontend stage")
+    _require(_value(variables, "PLATFORM") == target,
+             "descriptor PLATFORM does not match target")
     _require(not _value(variables, "CEM_F", optional=True)
              and not _value(variables, "LFLAG", optional=True),
              "unsupported platform C frontend flags")
