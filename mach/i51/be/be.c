@@ -1375,6 +1375,7 @@ struct proc {
 };
 static struct proc* procs;
 static size_t nprocs;
+static int cms4_sites; /* ldc; cms 4; zeq/zne in the file (analyse) */
 
 static struct proc* find_proc(const char* name)
 {
@@ -1842,6 +1843,15 @@ static void analyse(void)
 			}
 		}
 	}
+	/* long compares against a constant before a branch: ra.h inlines
+	 * them while they cost less than linking .cms4 */
+	for (i = 1; i + 1 < nbody; i++)
+		if (body[i].em_type == EM_MNEM && body[i].em_opcode == op_cms
+		    && body[i].em_argtype == cst_ptyp && body[i].em_cst == 4
+		    && body[i - 1].em_type == EM_MNEM && body[i - 1].em_opcode == op_ldc
+		    && body[i + 1].em_type == EM_MNEM
+		    && (body[i + 1].em_opcode == op_zeq || body[i + 1].em_opcode == op_zne))
+			cms4_sites++;
 	for (i = 0; i < nprocs; i++)
 	{
 		struct proc* f = &procs[i];

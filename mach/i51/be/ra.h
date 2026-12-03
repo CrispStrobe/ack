@@ -66,6 +66,7 @@ struct ve {
 #define MAXV 64
 static struct ve vs[MAXV];
 static int nv;
+#define CMS4_INLINE 5 /* inline compares per file (be.c analyse) */
 static int ralab;        /* local labels .R<n> */
 static int ra_skip_asp;  /* drop the asp after a register-argument call */
 static int ra_result67;  /* and the lfr 2 after it finds R6:R7 */
@@ -2081,6 +2082,59 @@ static int ra_quad(struct e_instr* p)
 				pop_n(2);
 				push_vr(qlo[q]);
 				vs[nv - 1].hi = 0x100;
+				return 1;
+			}
+			if (four && nv >= 4 && vs[nv - 1].k == VC && vs[nv - 2].k == VC && ra_next
+			    && (ra_next->em_opcode == op_zeq || ra_next->em_opcode == op_zne)
+			    && cms4_sites <= CMS4_INLINE)
+			{
+				/* against another constant, then a branch: the bytes
+				 * compared here, nothing linked */
+				unsigned long c = ((unsigned long)(vs[nv - 2].v & 0xffff) << 16)
+				    | (unsigned long)(vs[nv - 1].v & 0xffff);
+				int eq = ra_next->em_opcode == op_zeq, b;
+				char k[8];
+				const char* r[4];
+				if (ra_next->em_argtype == cst_ptyp)
+				{
+					ra_next->em_ilb = ra_next->em_cst;
+					ra_next->em_argtype = ilb_ptyp;
+				}
+				pop_n(2);
+				flush_below(2);
+				if ((q = quad_in(nv - 2)) < 0)
+					place_quad(nv - 2, q = Q47);
+				r[0] = rn(qlo[q], 0);
+				r[1] = rn(qlo[q], 1);
+				r[2] = rn(qhi[q], 0);
+				r[3] = rn(qhi[q], 1);
+				if (eq)
+					ralab++;
+				for (b = 0; b < 4; b++)
+				{
+					snprintf(k, sizeof k, "#%lu", (c >> (8 * b)) & 0xff);
+					emitf("\tmov a,%s\n", r[b]);
+					if (eq && b == 3)
+					{
+						if (strcmp(k, "#0"))
+							emitf("\txrl a,%s\n", k);
+						jump_to("jz", ra_next);
+						emitf(".R%d:\n", ralab);
+					}
+					else
+					{
+						jump_ne(k);
+						if (eq)
+							emitf(".R%d\n", ralab);
+						else
+						{
+							put_ilb(ra_next);
+							emitf("\n");
+						}
+					}
+				}
+				pop_n(2);
+				ra_used_next = 1;
 				return 1;
 			}
 			if (!four || !ra_quad2(".cms4", 1))
