@@ -909,6 +909,11 @@ DOS/CP-M matrix in BRICKWRIGHT-PLAN.
   (syntax auto-detected where unambiguous; .hex/.bin; listing and map);
   `scripts/test-i51asm.py` (CI) requires the same bytes over both fixture
   sets. User doc: [I51-ASM.md](I51-ASM.md).
+  Cross-check 2026-12-03: with `--asm51 PATH` the three converter tests
+  also assemble every fixture with the independent clean-room asm51
+  (pinned commit, built in CI) and require ACK image == asm51 image ==
+  stored reference; all 69 ASM51 images, 28 macro controls and 7 sdas
+  fixtures agree three ways.
 - **M5.2 Listings and symbols**: `as` listing with addresses and bytes; `led`
   symbol map. DoD: ACK builds yield the listing `{asm, lineMap, format, v:1}`
   and the spec-004 symbols JSON (including `bw_ms`, `<task>_state`,
