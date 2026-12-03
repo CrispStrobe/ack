@@ -502,7 +502,7 @@ static int var_home(arith n)
 static void pool_plan(struct proc* f)
 {
 	size_t i;
-	int gto = 0, banned = 0, nc = 0, j, m;
+	int gto = 0, mes11 = 0, sj = 0, banned = 0, nc = 0, j, m;
 	struct { arith off; long count; } cand[64];
 
 	pool_n = pool_save = 0;
@@ -510,7 +510,14 @@ static void pool_plan(struct proc* f)
 	{
 		struct e_instr* p = &body[i];
 		if (p->em_type == EM_STARTMES && p->em_cst == 11)
-			gto = 1;
+			mes11 = 1;
+		/* C's setjmp: __setjmp keeps the whole pool in the jmp_buf and
+		 * longjmp puts it back (lang/cem/libcc.ansi/i51/setjmp.s), so
+		 * the target's pool is as it was at the setjmp: the target
+		 * saves only its own slots and may keep variables there (C
+		 * leaves those changed after the setjmp indeterminate). */
+		if (p->em_type == EM_MNEM && p->em_opcode == op_cal && !strcmp(p->em_pnam, "__setjmp"))
+			sj = 1;
 		if (p->em_type == EM_STARTMES && p->em_cst == 3)
 		{
 			arith a[5];
@@ -546,13 +553,45 @@ static void pool_plan(struct proc* f)
 				break;
 		}
 	}
-	if (gto)
+	if (gto || (mes11 && !sj))
 	{
 		pool_save = POOLN;
 		return;
 	}
 	if (banned)
 		return;
+	/* The C front end gives no register messages to a procedure that
+	 * calls setjmp. Its word arguments are candidates still if no
+	 * argument's address is taken: each counts its word accesses (the
+	 * check below drops one accessed otherwise). */
+	if (sj && !nc)
+	{
+		for (i = f->from; i < f->to; i++)
+		{
+			struct e_instr* p = &body[i];
+			if (p->em_type == EM_MNEM && p->em_argtype == cst_ptyp && p->em_cst >= 0
+			    && (p->em_opcode == op_lal || p->em_opcode == op_ldl
+			        || p->em_opcode == op_sdl))
+				return;
+		}
+		for (i = f->from; i < f->to; i++)
+		{
+			struct e_instr* p = &body[i];
+			if (p->em_type != EM_MNEM || p->em_argtype != cst_ptyp || p->em_cst < 0
+			    || (p->em_cst & 1) || !ovl_word(p->em_opcode))
+				continue;
+			for (j = 0; j < nc && cand[j].off != p->em_cst; j++)
+				;
+			if (j == nc)
+			{
+				if (nc == 64)
+					continue;
+				cand[nc].off = p->em_cst;
+				cand[nc++].count = 0;
+			}
+			cand[j].count++;
+		}
+	}
 	/* every frame access must be a 2-byte one at the candidate's offset */
 	for (i = f->from; i < f->to; i++)
 	{
@@ -563,9 +602,9 @@ static void pool_plan(struct proc* f)
 		switch (p->em_opcode)
 		{
 			case op_lol: case op_stl: case op_inl: case op_del: case op_zrl:
-				sz = 0; break; /* exact 2-byte access */
+			case op_lil: case op_sil:
+				sz = 0; break; /* exact 2-byte access (lil, sil: of the pointer) */
 			case op_lal: sz = 2; break;
-			case op_lil: case op_sil: sz = 2; break;
 			case op_ldl: case op_sdl: sz = 4; break;
 			default: continue;
 		}
@@ -1143,12 +1182,34 @@ static void ra_helper2(const char* name)
 
 static void ra_mul(void)
 {
+	int j;
 	need(2);
 	if (vs[nv - 1].k == VC && vs[nv - 2].k == VC)
 	{
 		long z = vs[nv - 2].v * vs[nv - 1].v;
 		pop_n(2);
 		push_vc(z);
+		return;
+	}
+	if (vs[nv - 2].k == VC && !(vs[nv - 1].k == VC))
+	{
+		struct ve t = vs[nv - 1];
+		vs[nv - 1] = vs[nv - 2];
+		vs[nv - 2] = t;
+	}
+	for (j = 0; j < nv - 2 && vs[j].k != VR; j++)
+		;
+	if (j < nv - 2 && vs[nv - 1].k == VC && (vs[nv - 1].v & 0xffff) >= 2
+	    && (vs[nv - 1].v & 0xffff) <= 255)
+	{
+		/* by a byte constant with values in registers below (.mul16
+		 * would push them): two MUL AB, nothing else clobbered */
+		int c = (int)(vs[nv - 1].v & 0xff), d;
+		pop_n(1);
+		d = top_reg();
+		emitf("\tmov a,%s\n\tmov 0xf0,#%d\n\tmul ab\n\txch a,%s\n\tmov 0xf0,#%d\n\tmul ab\n"
+		       "\txch a,%s\n\tadd a,0xf0\n\tmov %s,a\n",
+		    rn(d, 1), c, rn(d, 0), c, rn(d, 0), rn(d, 1));
 		return;
 	}
 	flush_below(2);
@@ -2938,6 +2999,18 @@ static int ra_mnem(struct e_instr* p)
 			}
 			return 1;
 		}
+		case op_lil:
+		case op_sil:
+		{
+			/* through a pointer in the pool: lol n; loi 2 (sti 2) */
+			struct e_instr q = *p;
+			if (p->em_argtype != cst_ptyp || var_home(n) < 0)
+				return 0;
+			push_vl(var_home(n));
+			q.em_opcode = op == op_lil ? op_loi : op_sti;
+			q.em_cst = 2;
+			return ra_mnem(&q) || (fatal("ra: lil", NULL), 0);
+		}
 		case op_lof:
 		case op_stf:
 		{
@@ -2970,6 +3043,29 @@ static int ra_mnem(struct e_instr* p)
 				pop_n(k);
 				emitf("\tlcall _%s\t! arguments in R6:R7 (R4:R5)\n", p->em_pnam);
 				restore_below(saved, 1);
+				ra_skip_asp = 1;
+				return 1;
+			}
+			/* <i51code.h>'s readers: MOVC here, the result in R6:R7 as
+			 * from a register-argument procedure (asp 2, lfr 2) */
+			if (nv && (!strcmp(p->em_pnam, "code_read8") || !strcmp(p->em_pnam, "code_read16")))
+			{
+				int j, busy = 0;
+				for (j = 0; j < nv - 1; j++)
+					if (vs[j].k == VR && vs[j].r == P67)
+						busy = 1;
+				if (busy)
+				{
+					simple(nv - 1);
+					ra_place(nv - 1, P67);
+				}
+				set_dptr(nv - 1);
+				pop_n(1);
+				emitf("\tclr a\n\tmovc a,@a+dptr\n\tmov r6,a\n");
+				if (p->em_pnam[9] == '8')
+					emitf("\tmov r7,#0\n");
+				else
+					emitf("\tmov a,#1\n\tmovc a,@a+dptr\n\tmov r7,a\n");
 				ra_skip_asp = 1;
 				return 1;
 			}
