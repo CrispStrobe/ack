@@ -9,42 +9,40 @@ The documentation checkpoint scopes future implementation; it does not mark
 new EM integrations, wider integers, wider address models or native64 targets
 as implemented.
 
-The original planning baseline is `ea20570b4f8c89230c24812a943c06126b7b3759`,
-which contains merged DOS386 execution PR #126. Publication preflight on
-3 December 2026 observed `main` at
-[`13eee468bcae3f8374efb3413ed8f4cd4b340a1b`](https://github.com/CrispStrobe/ack/commit/13eee468bcae3f8374efb3413ed8f4cd4b340a1b)
-after [#128](https://github.com/CrispStrobe/ack/pull/128) merged; `default`
-remained at `ea20570b`. #128 changes DOS386 loader stack initialization and its
-package regression. Preserve both source histories when integrating this plan.
+The current implementation checkpoint is **3 December 2026, 13:35 CET**, at
+main [`a6f6d90ae9cdfe495a9ea0954c16dcc2b5c7ffc2`](https://github.com/CrispStrobe/ack/tree/a6f6d90ae9cdfe495a9ea0954c16dcc2b5c7ffc2),
+tree `a747c5c35e4114d109b9ce3f57af5eea36c671f9`. GitHub's configured default
+branch is `main`; the separate `default` compatibility branch is at `13eee468`.
+The original planning base `ea20570b`, later `13eee468`/`c0dd3410` intakes and
+their historical receipts remain preserved below and in the canonical roadmap.
 
-The subsequent reconciliation on 3 December 2026 takes in `main` at
-[`c0dd3410151a26ff5bafe4da09079b84b85b78c2`](https://github.com/CrispStrobe/ack/commit/c0dd3410151a26ff5bafe4da09079b84b85b78c2).
-That history includes #128 at `13eee468`, the native 8051 assembler wrapper
-[#132](https://github.com/CrispStrobe/ack/pull/132) at `ac6deb31`, and the
-bounded native external-EM contract
-[#130](https://github.com/CrispStrobe/ack/pull/130) at `c0dd3410`.
-Their implementation is preserved unchanged by this documentation update.
-The [external-EM guide](doc/EXTERNAL-EM.md) now defines explicit EM44/C-runtime
-ingress for the full interpreter and Linux i386; the broader EM01 and browser
-EM05 gates remain open.
+Merged [#130](https://github.com/CrispStrobe/ack/pull/130) provides bounded
+native external EM44 ingress. Merged
+[#133](https://github.com/CrispStrobe/ack/pull/133) adds public Wasm `.e`/`.k`
+EM44 ingress and `createEmRunner()`; merged
+[#135](https://github.com/CrispStrobe/ack/pull/135) adds its release gate.
+EM01/EM05 remain partial: the integrated consumer, three-browser, editor,
+instruction-budget, debugger, native full-runtime port and durable desktop
+release gates are now the next scope. The native assembler wrapper #132 and
+DOS386 loader repair #128 remain delivered changes with their own evidence.
 
-The full hosted matrix receipt remains bound to qualifying source `51c3e61b`:
-592 native-byte comparisons, 460 checked target executions and 132 explicit
-exclusions per Node/Chromium/Firefox/WebKit host. Those results do not qualify
-later changed source. The public compiler package retains identity `4c9ee7a2`;
-this documentation change creates no new package or source execution evidence.
-Record any guarded delivery closeout separately from observed merges.
+| Open work at intake | Exact candidate head | Boundary |
+| --- | --- | --- |
+| [#134](https://github.com/CrispStrobe/ack/pull/134), W64-1 boundaries | `33fe687592ae73fd49b5d6880a4d001629654900` | Existing native C long-long repairs/audit; not full-interpreter integer64, address64 or native64 output. |
+| [#136](https://github.com/CrispStrobe/ack/pull/136), SC01 storage metadata (draft) | `e4f3a179b88f6f40caed8883bd6b91a4ebf3f4f5` | Descriptor-derived widths and source identity; broader semantics/evidence schema remains open. |
+| [#137](https://github.com/CrispStrobe/ack/pull/137), EM22 | `81d6fd9d375ec178a93694e0d91f6deb1306c9d4` | Native full EM22/CP-M candidate; no browser EM22/EM24/DOS86 promotion. |
+| [#127](https://github.com/CrispStrobe/ack/pull/127), MINIX68K C pilot (draft) | `a6d738d9c168ab4c01394b64383b8ae623d3d7d7` | Four C cells, not the full 28-cell/OS/hardware claim. |
+| [#131](https://github.com/CrispStrobe/ack/pull/131), i51 floating performance | `9203a556d8f17c8fbf990b480cb108e1b6984725` | Candidate measurements remain separate from merged default behavior. |
 
-Open [#127](https://github.com/CrispStrobe/ack/pull/127), at reviewed preflight
-head `a6d738d9c168ab4c01394b64383b8ae623d3d7d7`, is the bounded MINIX68K C
-pilot. Reconcile its latest source and #128's own qualification before
-starting overlapping implementation. Earlier receipts and delivery notes
-describe only the revisions they actually tested.
-At this reconciliation intake, #127 remained open at that same head, and
-the separate i51 floating-runtime performance
-[#131](https://github.com/CrispStrobe/ack/pull/131) remained open at
-`a6db722a740b86fd4e670fd1e25e9b1f1d930eb0`. Neither open implementation is
-included here; review its current source and evidence before overlapping work.
+Reconcile these candidates before overlapping implementation. No pending code
+is incorporated or qualified by this documentation update. The earlier full
+hosted-matrix receipt remains bound to `51c3e61b`: 592 native-byte comparisons,
+460 checked target executions and 132 exclusions per Node/Chromium/Firefox/
+WebKit host. It does not qualify every later change. Published Wasm
+[`4dd50ab9`](https://github.com/CrispStrobe/ack/releases/tag/brickwright-wasm-4dd50ab9ad4d7674fbc9211ce984bfaf31220c38)
+has its own source identity; `4c9ee7a2` remains a historical package. Native
+CI archives/installers are temporary artifacts, with actual host/run/release
+boundaries recorded in [RELEASING.md](doc/RELEASING.md#desktop-delivery-checkpoint).
 
 | Work | ACK ownership and dependency | Canonical tasks |
 | --- | --- | --- |
@@ -56,15 +54,23 @@ included here; review its current source and evidence before overlapping work.
 | External EM | Publish the actual contract, Cowgol direct backend, compact then rich CrispBASIC routes, browser ingress/runner and native ABI proof | EM01–EM06; Lane F |
 | Complete 64-bit program | Exact signed/unsigned64 values first; separate new word/pointer/address models, versioned images, Linux x86_64/AArch64 targets and consumer adoption | W64-1–W64-4; Lane F |
 
-**Next implementation increments:** extend the bounded EM01 contract and SC01
-metadata, alongside the W64-1 audit, then small Cowgol EM and compact BASIC
-proofs. The W64-1 audit is underway in a separate implementation continuation;
-this documentation checkpoint records no audit results or new wide-value
-support. Packaging, dependency inventories,
-semantic fixtures and documentation can proceed in parallel. Rich language
-runtime support depends on verified exact64 semantics where required; wider
-address formats and native64 ISA work have separate gates. Existing correctness,
-remaining-execution, release and external integration work stays active.
+**Next implementation increments:** deliver the
+[integrated EM44 and desktop milestone](doc/SHARED-TOOLCHAIN-ROADMAP.md#integrated-em44-and-desktop-delivery)
+using the existing SC/EM/W64 task IDs. First reconcile the open SC01, EM22 and
+W64-1 work, then package one versioned full-interpreter core for native/Wasm,
+complete actual Cowgol/compact CrispBASIC pipelines and qualify native CLI,
+Node and three browsers. Add instruction budgeting and source/session
+debugging, then source-bound SDK/runner/application releases with real
+installation and relocation evidence in the six desktop host cells.
+
+Do not block useful EM44 releases on W64-2/W64-3. Exact64 semantics progress
+through W64-1 and consumer W64-4 independently; wide addresses and native64
+backends retain their own gates. Linux x86_64/AArch64 are the first native64
+outputs, followed by prioritized macOS ARM64, separate macOS x86_64, Windows
+x64 and then Windows ARM64 ports. Linux RV64, FreeBSD and RP2350 require a
+named use case and a separate feasibility/acceptance decision. Existing
+correctness, historical-machine execution, release and integration work stays
+active; no new profile is advertised by this planning change.
 
 Active scoped plans are [Brickwright integration](doc/BRICKWRIGHT-PLAN.md),
 [i51/STC](doc/I51-PLAN.md), [DOS86](doc/WASM-DOS-MATRIX-PLAN.md),
@@ -645,6 +651,20 @@ and immutable release evidence retain their own narrower scope.
 - [ ] Apply SC08 to generated current capability/status tables and stable
   user-facing README examples, preserving historical manuals and receipts.
 
+- [ ] Ship compiler SDK, full-interpreter runner and named application
+  products through immutable source-bound releases. Qualify Linux x86_64 and
+  AArch64, macOS x86_64 and ARM64, Windows x64 and ARM64 independently for
+  build, installation, execution, relocation and release verification; staged
+  releases list only their actually passing cells.
+- [ ] Add current-source Apple Silicon and native Windows full-runtime port
+  tests, actual Windows install/uninstall/launch and macOS relocation, signed
+  release verification, offline package closure and independent rebuild
+  comparisons. Use [the release acceptance matrix](doc/RELEASING.md#planned-desktop-release-qualification).
+- [ ] Scope qualified MIT/BSD/Apache production replacements for remaining
+  nonmatching build/runtime defaults; keep GPL/copyleft toolchains, SDKs and
+  reference engines explicit optional routes (SC05). Do not report the goal
+  as the current GNU-dependent build's closure.
+
 **Shared gate:** the [SC04–SC08 roadmap](doc/SHARED-TOOLCHAIN-ROADMAP.md#shared-engineering-work)
 defines provider-order, stale-package, dependency-role and documentation-drift
 controls; a top-level license or successful package build alone closes none of
@@ -658,6 +678,13 @@ The current [Wasm catalog](wasm/targets.json) already describes 23 platforms,
 148 language/platform pairs, artifact formats, optimization levels, runner
 selection and constrained language profiles. Extend that working source rather
 than introducing a competing driver or claiming the catalog is absent.
+
+
+At this checkpoint draft #136 supplies a candidate descriptor-derived storage
+model extension. Review its exact source before adding a competing schema;
+arithmetic semantics, host/target distinctions and stage-specific evidence
+remain SC01 follow-ups. Native-host OS/ISA, emitted artifact OS/ISA, interpreter
+profile and application route must be independently queryable.
 
 - [ ] Add language dialect, compiler host, backend/ISA/OS/board, ABI, integer,
   word/pointer/floating widths, semantics, dependencies and resource budgets.
@@ -1086,9 +1113,10 @@ The full EM22/24/44 interpreter is restored in native and Wasm builds. Its
 file/clock/terminal support, real runtime tests and existing compiler stages
 are the base for new work. The [native external-EM contract](doc/EXTERNAL-EM.md)
 now supplies bounded EM44 ingress with explicit C startup/runtime for the full
-interpreter and Linux i386. The public Wasm compiler API currently accepts
-language source; browser `.e`/compact EM ingress and a general public EM runner
-still require explicit packaging/API work. The compact integer-only `emvm`
+interpreter and Linux i386. Merged #133 adds public `.e`/`.k` EM44 input and
+`createEmRunner()`; #135 adds its publication checks. Complete consumer/editor
+integration, all three browser engines, instruction budgets, debugger/session
+APIs and versioned native full-runtime packages remain explicit work. The compact integer-only `emvm`
 route, full EM execution, CP/M worker and direct Wasm application output remain
 distinct.
 
@@ -1101,8 +1129,10 @@ It adds `scripts/external-em.py`, the EM44/C-runtime contract and
 interpreter/Linux i386 output and status at two optimization settings, compact
 encoding, and profile/header/runtime controls. This reconciliation does not
 rerun or extend those results. Clean-package qualification, the complete
-malformed-input/trap and ABI matrix, EM22/24, other targets and browser ingress
-remain open; the broad checkboxes below are not completed by this pilot.
+malformed-input/trap and ABI matrix, EM22/24 and other targets remain open.
+Browser ingress has since landed in #133. Native EM22/CP-M is proposed in open
+#137 and must retain its own source/profile/runtime evidence; the broad
+checkboxes below are not completed by these bounded increments.
 
 - [ ] Publish and execute the actual textual `.e` → compact module → linked
   EM-image and EM → native-backend pipelines, driver selections and runtime ABI.
@@ -1113,6 +1143,16 @@ remain open; the broad checkboxes below are not completed by this pilot.
 no promise that one target-specialized EM artifact runs under every model.
 
 ### F2. Cowgol and compact CrispBASIC proofs (EM02/EM03)
+
+
+These are implemented bounded pilots, not absent emitters: Cowgol #61's direct
+EM44 backend is on both `main` and `master`, with #62's interop only on
+`master`; CrispBASIC #73's compact checked32 EM44 bridge is on main. The
+[EM02](doc/SHARED-TOOLCHAIN-ROADMAP.md#em02) and
+[EM03](doc/SHARED-TOOLCHAIN-ROADMAP.md#em03) checkpoint paragraphs bind those
+results and pending integration stacks to their actual revisions. Complete
+portable/browser producers, package/provider/map coverage and EM22 adoption
+remain open. Preserve Cowgol's no-recursion/static-workspace contract.
 
 - [ ] Coordinate Cowgol's direct typed-backend EM emitter and archlink/runtime
   integration; preserve its workspace/call-graph and integer semantics.
@@ -1126,8 +1166,14 @@ target; complete build/link/runtime artifacts and supplier identities exist.
 
 - [ ] Support rich CrispBASIC shared typed lowering/runtime after exact64 and
   floating/string/array/error contracts are qualified; no automatic C99 claim.
-- [ ] Package explicit EM ingress/encode/decode/optimizer stages and expose
-  the existing full interpreter through bounded worker/session APIs (EM05).
+- [ ] Complete the delivered EM44 API's packaged-stage inventory, editor
+  source/model/runtime/download/run path and actual Cowgol/CrispBASIC toolchains
+  (EM05). Run the whole pipeline in Node, Chromium, Firefox and WebKit with
+  offline assets, exact results and invalid-input/lifecycle controls.
+- [ ] Package one maintained full-interpreter semantic core for native and
+  Wasm hosts with versioned profile/image/runtime/session contracts. Add
+  native Apple Silicon and Windows ports, resource and SC06 debugger adapters,
+  then qualify the six desktop cells; keep compact EMVM separately bounded.
 - [ ] Qualify native output and mixed-language calls in both directions for
   each selected profile (EM06), including startup, ownership and error paths.
 
@@ -1135,6 +1181,13 @@ target; complete build/link/runtime artifacts and supplier identities exist.
 Interpreted EM execution does not imply a direct Wasm application backend.
 
 ### F4. Exact64 values, wider models and native64 targets (W64-1–W64-4)
+
+
+Open #134 is bounded progress in the existing native long-long path, not
+completion of W64-1. Its transport audit records exact 8-byte constants through
+some EM tools, while full-image initializer and integer-execution/conversion
+gaps remain; do not infer arithmetic from 8-byte stack/result storage. Review
+that candidate and retain the operation-by-stage audit before extending it.
 
 - [ ] W64-1: audit the existing Linux i386 long-long path; implement exact
   signed/unsigned64 parsing, constants, EM encoding, optimization, interpreter,
@@ -1144,8 +1197,10 @@ Interpreted EM execution does not imply a direct Wasm application backend.
   relocations and versioned images/objects, preserving EM22/24/44 layouts and
   reader compatibility. Specify bounded browser memory behavior explicitly.
 - [ ] W64-3: stage Linux x86_64 and Linux AArch64 backend/platform/ABI work
-  after the existing-target EM06 pilot and wide-model contract. macOS and
-  Windows ISA/OS ports require separate ABI/runtime/package qualification.
+  after the existing-target EM06 pilot and wide-model contract. Next prioritize
+  macOS ARM64, retain separate macOS x86_64 work, then Windows x64 and Windows
+  ARM64. Each requires its own object/loader/system/runtime/debug and release
+  ABI; compiler-host or interpreted EM execution is not native-output evidence.
 - [ ] W64-4: coordinate exact Cowgol and CrispBASIC value/runtime adoption and
   cross-model regressions; preserve compact signed32 as a separate profile.
 
@@ -1160,7 +1215,7 @@ contains the full operation/format/runtime matrix and implementation gates.
 
 ### G1. Survey backends and current cross-project target overlap
 
-Current planning inventory, 3 December 2026: Cowgol at `967d2cd4` has 23 public
+Original planning inventory, 3 December 2026: Cowgol at `967d2cd4` has 23 public
 catalog paths and eight normal aggregate routes; CrispBASIC at `d9d2bca7` has
 34 canonical application routes plus 18 separate logical GPIO profiles.
 These are different denominators. Their firmware/native/compact routes have
@@ -1248,6 +1303,27 @@ one pilot's reusable qualification approach; each newly announced target has
 a full build/link/runtime status and no source-only or logical-GPIO result is
 reported as native execution.
 
+### Selective additions after demonstrated demand
+
+Use the existing SC01/SC02/SC03/SC05/SC07 and EM06/W64-3 gates; this is not a
+new supported-target list. See the [canonical feasibility table](doc/SHARED-TOOLCHAIN-ROADMAP.md#selective-platform-additions).
+
+- [ ] Consider Linux RV64 after the first native64 Linux ABI work, with exact
+  ISA/extensions/data model and an application use case, execution oracle and
+  permitted production dependencies. Keep it separate from RV32 firmware.
+- [ ] Consider FreeBSD as its own OS/system ABI on a named CPU, with startup,
+  runtime, package and actual FreeBSD execution gates; Linux results do not
+  qualify it.
+- [ ] Consider RP2350/Pico 2 only with a concrete board/use case and a choice
+  of Cortex-M33 or Hazard3 RISC-V architecture, boot/flash/SRAM format,
+  peripheral/interrupt ownership, memory budgets and toolchain/SDK inventory.
+  Qualify artifact/model execution before a separately recorded physical-board
+  claim. This MCU work does not widen pointers or satisfy native64 goals.
+
+**DoD:** a named owner and useful consumer program justify each proposed port;
+resource, ABI, runtime and dependency gates are reviewable before coding.
+Candidates without that evidence stay deferred and absent from support claims.
+
 ## Lane H — portable application and hardware contract (P2/P3)
 
 ### H1. Define the smallest cross-language ABI
@@ -1277,6 +1353,12 @@ existing i51 debug maps and full-EM tracing into a source/session protocol.
   optimized/static-frame behavior, coroutines and interrupt/address spaces.
   Preserve existing i51/spec-004 and interpreter trace facilities; do not label
   them a complete common browser debugger.
+
+- [ ] Define shared full-runtime version negotiation and native/Wasm host
+  adapters, instruction-budget accounting, blocked-I/O deadlines and process/
+  worker termination. Qualify pause/step/frame/value inspection on unoptimized
+  EM44 first, including source-map mismatch, cancel while paused and fresh-run
+  recovery. Native Windows services require a port, not a POSIX build claim.
 
 **DoD:** the same observable program works through four bindings on one
 hosted and one retro or newly qualified route; ABI versioning and unavailable
@@ -1309,7 +1391,7 @@ capabilities as supported.
 | M3: hosted compiler and DOS execution qualified | E1–E5 | DOS386 source `51c3e61b` records 592 comparisons, 460 checked executions and 132 exclusions per full host; #126 merged at `ea20570b`. Original compiler/package identity and any guarded delivery closeout remain separate. #128 subsequently merged at `13eee468` and retains its own source/runtime gate; #127 remains open. Earlier counts do not qualify the changed loader. ARM64 macOS and mobile/webviews remain open. |
 | M4: one new machine and shared API | G1–G2, H1 | Reproducible Uno/Pico cross-project feasibility and one independently qualified ACK route with cross-language console/timing ABI |
 | M5: additional shared board families (conditional) | G3, H2 | Concrete board selection, new ACK runtime/ABI evidence and scoped executable/physical checks; logical simulation is not firmware |
-| M6: external EM consumer pilots | F1–F2; SC01–SC03; EM01–EM03 | Qualified EM44 and existing-native outputs from Cowgol and compact CrispBASIC, with exact supplier/runtime contracts |
+| M6: integrated EM44 and desktop delivery | B3/C1, F1–F3/H1; SC01–SC08; EM01–EM03/EM05/EM06 pilot | Complete consumer pipelines in CLI/Node/three browsers; versioned full native/Wasm runner, budget/debugger acceptance and durable SDK/runner/application releases qualified per six-cell host matrix; wider-address/native64 work remains separate |
 | M7: exact64 and complete browser/rich routes | F3–F4; W64-1/W64-4; EM04–EM06 | Full operation/stage boundary tests, correct consumer semantics, bounded browser execution and existing-target ABI proof |
 | M8: wide models and native64 targets | W64-2/W64-3 | Versioned layouts/images and separately qualified Linux x86_64/AArch64; macOS/Windows remain explicit OS/ABI ports |
 

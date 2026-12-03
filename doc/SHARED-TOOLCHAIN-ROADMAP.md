@@ -16,7 +16,80 @@ in the existing repositories:
 - [CrispBASIC local EM/64-bit roadmap](https://github.com/CrispStrobe/crispbasic/blob/74380c1b856c11efbe19cc7432fcb3d50e8ea30c/docs/ack-em-roadmap.md)
   and [CrispBASIC plan](https://github.com/CrispStrobe/crispbasic/blob/74380c1b856c11efbe19cc7432fcb3d50e8ea30c/PLAN.md).
 
-## Starting evidence and useful differences
+## Current implementation checkpoint — 3 December 2026, 13:35 CET
+
+This delivery scope is based on ACK main
+[`a6f6d90ae9cdfe495a9ea0954c16dcc2b5c7ffc2`](https://github.com/CrispStrobe/ack/tree/a6f6d90ae9cdfe495a9ea0954c16dcc2b5c7ffc2),
+tree `a747c5c35e4114d109b9ce3f57af5eea36c671f9`. The configured default
+branch is `main`; the separate compatibility branch named `default` was at
+`13eee468bcae3f8374efb3413ed8f4cd4b340a1b`. The original planning and audit
+identities below remain historical evidence, not the current implementation.
+
+| Work | Merged capability or candidate at this checkpoint | Remaining acceptance boundary |
+| --- | --- | --- |
+| EM01 | [#130](https://github.com/CrispStrobe/ack/pull/130) supplies native external EM44/C-runtime ingress and full-interpreter/Linux i386 fixtures. | The complete ABI, malformed-input, clean-package and additional-profile matrix remains open. |
+| EM05 | [#133](https://github.com/CrispStrobe/ack/pull/133), merged as `4dd50ab9`, supplies public `.e`/`.k` EM44 input, packaged encoding and `createEmRunner()`; [#135](https://github.com/CrispStrobe/ack/pull/135), merged as `a6f6d90a`, adds external-EM qualification to Wasm publication. | Node request/live controls and a recorded Chromium smoke are bounded progress. Complete Cowgol/CrispBASIC toolchains, the three-engine external-EM gate, editor integration, instruction budgets and source debugging are not closed by those PRs. |
+| W64-1 | Open [#134](https://github.com/CrispStrobe/ack/pull/134), head `33fe687592ae73fd49b5d6880a4d001629654900`, repairs and audits existing native C long-long boundaries on i386/m68020. | Candidate evidence is not merged support. It does not add general integer64 execution to `em_int`, 64-bit addresses or a native64 backend. |
+| SC01 | Draft [#136](https://github.com/CrispStrobe/ack/pull/136), head `e4f3a179b88f6f40caed8883bd6b91a4ebf3f4f5`, derives source-bound storage models from existing descriptors. | Review and integrate this work before extending it; storage widths do not specify arithmetic semantics or complete the shared schema. |
+| EM01/EM03/EM06 | Open [#137](https://github.com/CrispStrobe/ack/pull/137), head `81d6fd9d375ec178a93694e0d91f6deb1306c9d4`, proposes native external EM22 and CP/M qualification. | No browser EM22, EM24 or DOS86 promotion is implied. Preserve CP/M's distinct exit and newline conventions. |
+
+The published source-addressed
+[Wasm package at `4dd50ab9`](https://github.com/CrispStrobe/ack/releases/tag/brickwright-wasm-4dd50ab9ad4d7674fbc9211ce984bfaf31220c38)
+and the native compiler artifacts are different distribution products. At this
+checkpoint, the release inventory contains Wasm prereleases but no durable
+versioned native SDK/runner release. The [release guide](RELEASING.md#desktop-delivery-checkpoint)
+records exact CI and asset boundaries; a Windows installer build is not an
+installation or full-interpreter qualification. Open #127 (MINIX68K C pilot)
+and #131 (i51 floating performance) also retain separate review and execution
+gates. This documentation pass adds no implementation or test results.
+
+## Integrated EM44 and desktop delivery
+
+Deliver a useful common compiler/interpreter route before making wider
+addresses or every historical machine a prerequisite. This is a coordinated
+milestone using the existing IDs below, not another task numbering scheme.
+ACK owns the EM contract, full interpreter, native ports and supplier packages;
+Cowgol and CrispBASIC own their language lowering, complete consumer packages
+and adoption receipts. Each PR names the responsible maintainer/reviewer.
+
+| Deliverable and owner | Dependencies | Acceptance before advertising it |
+| --- | --- | --- |
+| Versioned full-interpreter product — ACK (EM01, EM05, SC01/SC02) | Existing EM44 contract; audit native `util/int` and hosted adapters | One maintained semantic core built for native and Wasm hosts, explicit image/profile/runtime/API versions, predictable incompatible-version refusal, console/files/arguments/clock/trap behavior, matching expected-output fixtures and preserved EM22/24/44 compatibility. Package a usable standalone runner, not only an internal compiler stage. |
+| Modern desktop SDK and runner — ACK (SC04/SC05/SC07/SC08, EM05) | Full-runtime contract; host portability fixes and dependency closure | Compile, install, relocate and execute from extracted packages in all six cells below. Native Windows full-interpreter services need an actual port; Apple Silicon needs actual native build/run evidence. Compiler-host support and emitted-target support are recorded independently. |
+| Complete external-EM consumer path — Cowgol/CrispBASIC with ACK (EM02/EM03/EM05, SC03/SC07) | Qualified EM44 runtime; consumer supplier pin and every required stage | Start with Cowgol 8/16/32-bit static-workspace programs and CrispBASIC compact checked32. In native CLI, Node, Chromium, Firefox and WebKit: source → EM or compact C bridge → ACK encoding/optimization/link → linked EM44 → full runner. Exact output, status, files and deliberate semantic failures agree. Include every frontend/runtime asset and prove offline operation; rich EM04 retains its separate semantics gate. |
+| Bounded execution and shared debugging — ACK and consumer adapters (SC02/SC06, EM01/EM05) | Versioned runtime/session and source maps | Count EM execution work with an instruction budget, including a defined policy for host operations; retain deadlines/cancel for blocking work. Native and Wasm adapters support the first unoptimized source-level breakpoint/step/frame/value scenarios, stale-map refusal and clean restart. Trace output alone is not a debugger. |
+| Durable SDK, runner and named application releases — each supplier/consumer (SC04/SC05/SC07/SC08) | Above product's actual host/profile gates, not all future W64 work | Source-bound immutable assets, complete dependency/notices inventory, package verification, relocation, fresh-machine launch, signed/attested release verification and downstream receipts. CI retention downloads remain evidence rather than the permanent distribution interface. |
+
+The first release may cover a smaller explicitly named passing host set, with
+remaining cells marked planned. Completing the desktop milestone requires
+all six; release notes must never infer a cell from a neighboring OS or ISA.
+Use the [detailed release acceptance](RELEASING.md#planned-desktop-release-qualification)
+for SDK, runner and application assets.
+
+| Native compiler/runner host cell | Evidence boundary at this checkpoint | Next required gate |
+| --- | --- | --- |
+| Linux x86_64 | Current-main Linux build and extracted compiler-package gate pass; a retained CI archive exists. | Separately package/run the versioned full interpreter and consumer applications; publish durable verified SDK/runner assets. |
+| Linux AArch64 | No six-cell qualification or durable package established here. | Native build, full EM execution, dependency/relocation tests and release assets on AArch64; an x86 emulator run is separate evidence. |
+| macOS x86_64 | Prior Intel-host build qualification has its own source receipt. | Current-source SDK and full-runner build/run, relocation, minimum OS/runtime contract and signed/notarized release verification. |
+| macOS ARM64 (Apple Silicon) | Not qualified by the prior Intel run; unassigned/cancelled jobs are not compiler failures. | Prioritize native Apple Silicon build/run and full-runner portability, then extracted SDK/application and signing gates. |
+| Windows x64 | Candidate CI builds an installer; actual installation/full-runtime execution is not established by that artifact. | Native full-interpreter port, clean install/launch/relocation/uninstall, process/resource controls and verified signed release. |
+| Windows ARM64 | Separate planned host and runtime port. | Native ARM64 toolchain/SDK/runtime qualification; record emulation separately and deliver an ARM64 asset only after execution passes. |
+
+The full interpreter remains useful for language development, cross-language
+semantic regression, historical software, teaching and reproducible application
+execution without waiting for a native backend on each host. Measure startup,
+download, memory and execution cost on representative programs; it is not a
+promise of native performance or of host access to every service. EM44 gives
+this milestone a stable first data model. Exact64 values (W64-1), wide-address
+models (W64-2) and native64 outputs (W64-3) can follow their own acceptance gates.
+
+Keep `util/emvm` as a separately versioned constrained product: the compact
+integer-only EM22 host/UART routes retain their memory, pointer and service
+limits. Share only interfaces and implementation pieces that fit measured
+budgets; a full desktop interpreter release must not silently enlarge an MCU
+profile or convert a compact VM artifact into a full-EM claim.
+
+## Original planning evidence and useful differences
 
 The planning baseline is ACK
 [`ea20570b`](https://github.com/CrispStrobe/ack/tree/ea20570b4f8c89230c24812a943c06126b7b3759),
@@ -191,6 +264,14 @@ Dependencies: SC01 and source inventory; supports SC07/SC08.
   replacing the advertised artifact. Test failed builds, partial writes and
   interrupted publication; preserve the prior valid artifact and diagnostics.
 
+- [ ] Deliver separately identified compiler SDK, full-interpreter runner and
+  named application assets for the six desktop cells. Version source/profile/
+  runtime compatibility; test relocated and offline use without build-tree
+  fallbacks. Implement native installation, release signing/verification and
+  independent rebuild receipts as specified in [RELEASING.md](RELEASING.md).
+  Hash final signed assets and distinguish reproducible unsigned payloads from
+  time-dependent signatures or notarization records.
+
 **Done when:** reordered directory enumeration cannot select a different
 provider; stale, omitted or modified payloads fail verification; an extracted
 package works at a new path; a deliberate partial publication cannot be
@@ -207,10 +288,11 @@ SC01/SC04 inventories; this work does not change existing licensing policy.
   libraries, runtime providers, SDK/board packages, shipped assets, execution
   engines and black-box references separately, including versions, source
   provenance, notices and redistribution terms.
-- [ ] Set the scoped production goal to qualified, permitted permissive
-  components in normal production paths. Keep optional/reference GPL or other
-  copyleft paths explicit and independently selectable; inventory and replace
-  remaining nonmatching defaults through reviewed tasks with parity gates.
+- [ ] Set the normal production goal to qualified, permitted MIT/BSD/Apache
+  components. Keep GPL and other copyleft toolchains, SDKs and engines explicit
+  optional/reference paths rather than silent production prerequisites;
+  inventory and replace remaining nonmatching defaults through reviewed tasks
+  with output, semantic and clean-package parity gates.
   This is planned dependency work, not a claim that the current default
   dependency closure already meets that goal.
 - [ ] Describe the actual default route before evaluating replacements.
@@ -247,8 +329,15 @@ Dependencies: SC01/SC02, EM01/EM05 for the EM session.
   output/events and termination. Address optimized-out values, static frames,
   coroutines, interrupts, separate address spaces and immutable source maps.
 - [ ] Use exact wide-value serialization and cancellation/restart semantics;
-  start with one unoptimized EM profile before optimizing or adding browser,
-  Windows and machine-specific adapters.
+  start with one unoptimized full EM44 profile and implement native and Wasm
+  adapters over the same versioned core. Port host services for Windows and
+  Apple Silicon as required; defer optimized/machine-specific stepping until
+  the initial source/frame/value contract is proven.
+- [ ] Add a deterministic instruction budget and report executed work/trap
+  location consistently. Define accounting across calls and host operations,
+  pause/resume and repeated sessions; retain wall deadlines and worker/process
+  termination for blocked I/O. Test infinite loops, budget boundaries, pending
+  input, cancel while paused, unknown opcodes and recovery without stale state.
 
 **Done when:** the same protocol scenarios work in the first two independent
 adapters; stale maps, invalid addresses, lost workers and unsupported stepping
@@ -321,6 +410,13 @@ The full checklist below remains open, including clean-package examples,
 broader invalid-input/trap and ABI controls and EM22/24 compatibility. Public
 browser ingress/runner work remains [EM05](#em05).
 
+Merged #133 now supplies that bounded EM44 browser ingress and public full
+runner; #135 adds its publication gate. Those are EM05 progress, not evidence
+that every EM01 profile/ABI gate is complete. Open #137's EM22/CP/M extension
+must be reviewed at its exact candidate source before any profile promotion.
+The shared native/Wasm full-runtime version and desktop packaging work are
+part of the integrated delivery milestone above.
+
 The implementation already distinguishes three formats: textual EM `.e`,
 compact EM modules (`.k`, optimized `.m`/`.g`), and the linked EM executable
 load image produced by `em_ass`. The full interpreter executes the linked
@@ -359,6 +455,20 @@ overflow controls fail predictably. Legacy inputs keep their documented ABI.
 **Cowgol direct EM backend.** Owner: Cowgol; ACK owns contract fixes.
 Dependencies: EM01, SC01/SC03; W64-1 only for advertised wide operations.
 
+
+**Bounded consumer progress:** Cowgol's direct EM44 emitter/linker/runtime is
+merged through [#61](https://github.com/CrispStrobe/cowgol/pull/61). At this
+checkpoint, `main` is `5afb28f2d0026ecffe168f8c82fea37bd75d9cca`; `master`
+at `6b3572c5aad95b3b40b75408f25034a8e2a463f2` also includes
+[#62 mixed-language qualification](https://github.com/CrispStrobe/cowgol/pull/62)
+with 48 programs and 144 live executions in its named interpreter/native
+routes. The scoped language contract is 8/16/32-bit integers, static workspace
+and no recursion. The open integration stack through
+[#65](https://github.com/CrispStrobe/cowgol/pull/65) (`30cba7b2`) and separate
+[#66 EM22 proposal](https://github.com/CrispStrobe/cowgol/pull/66) (`fb09f2a7`)
+must be reconciled before adoption. Complete portable/browser packaging,
+64-bit consumption and broad desktop qualification remain open.
+
 - [ ] Add an EM emitter through Cowgol's existing typed frontend/COB/backend
   pipeline and target/archlink integration. Preserve type information,
   static workspace and call-graph reasoning; do not add a separate parser or
@@ -381,6 +491,20 @@ correctly. Packaging includes every required supplier stage/runtime.
 
 **CrispBASIC compact bridge.** Owner: CrispBASIC; ACK owns compiler/runtime
 regressions. Dependencies: EM01 and existing compact-profile semantics.
+
+
+**Bounded consumer progress:** CrispBASIC main
+`929b813348cb180917da95a5babfbf533310119c` includes
+[#73](https://github.com/CrispStrobe/crispbasic/pull/73): compact signed32 C89
+is compiled to exported EM44 `.e`, then the same module is linked with the C
+runtime for full `em_int` and Linux i386 comparisons. Six live EM cases compare
+those routes with host compact C; the
+[109-test compact workflow](https://github.com/CrispStrobe/crispbasic/actions/runs/47072098009/job/144133840821)
+is not 109 EM cases. Held/open
+[#74](https://github.com/CrispStrobe/crispbasic/pull/74) at `06916c43` adds
+validation/publication work and is not merged support. EM22, complete corpus/
+provider/source-map/distribution gates, rich EM04 and the full browser producer
+chain remain open.
 
 - [ ] Extend the existing compact C89-to-ACK path with an explicit EM44
   destination and first native comparison, then separately qualify EM22 with
@@ -426,15 +550,30 @@ only for passing profiles; EMVM and small MCUs keep their measured limits.
 ACK for EM package/API; Cowgol/CrispBASIC for their complete browser routes.
 Dependencies: EM01, SC02/SC04/SC07; EM02/EM03 for consumer proofs.
 
-- [ ] Expose bounded `.e`/compact-module input through an explicit API and
-  capability profile. Package `em_encode`/`em_decode` and any required
-  optimizer stages instead of assuming the native frontend stage rules imply
-  their inclusion in the current Wasm payload.
-- [ ] Wrap the **existing full EM interpreter Wasm stage** with a public
-  run/session interface, argument/file/console contract, validation and
-  quotas. Keep it distinct from the existing integer-only compact `emvm`
-  host route and the public CP/M execution worker. Add editor download/run
-  behavior with the selected format/profile visible.
+
+**Bounded implementation progress:** merged #133 adds `.e`/`.k` EM44 input,
+packaged `em_encode` and `createEmRunner()` over the existing full interpreter.
+Its gate has 25 request controls and 13 live Node checks, plus a recorded local
+Chromium smoke; see [EXTERNAL-EM.md](EXTERNAL-EM.md) and
+[the gate source](../tests/wasm/external-em.mjs). Merged #135 makes that
+qualification part of Wasm publication. The remaining items extend this
+working route; they do not reimplement or describe it as absent.
+
+- [ ] Complete the existing bounded `.e`/`.k` API's stage and compatibility
+  inventory, including versioned profile/runtime capability fields, optional
+  decode/inspection and optimizer paths. Verify all actually required files
+  in the published manifest; do not assume native driver stages are packaged.
+- [ ] Extend the existing public full-EM runner into the shared versioned
+  native/Wasm runtime product with instruction budgets and SC06 debugging.
+  Preserve argument/file/console limits, fresh sessions, cancellation and
+  errors. Keep the integer-only compact `emvm` host and CP/M worker distinct.
+  Add explicit EM input/model/runtime selection and linked-image download/run
+  behavior to the editor; its current Run action is CP/M-only.
+- [ ] Run the complete external-EM pipeline in Node, Chromium, Firefox and
+  WebKit against the exact published bytes, with source/runtime identities,
+  byte equality where meaningful, independent output/status/file oracles and
+  every required negative control. A Chromium smoke or compiler-only matrix
+  does not replace the new Firefox/WebKit runner gate.
 - [ ] Make complete browser builds include the selected consumer frontend,
   ACK stages, startup/runtime files and final artifact verification. Preserve
   intermediate-output APIs, but do not label generated C or EM as a complete
@@ -575,10 +714,20 @@ separately. Their order follows a backend/ABI feasibility review.
 - [ ] Build/link/run C first, then qualify every advertised language/runtime
   profile, mixed-language boundary and consumer route. Add emulator and actual
   compatible-host gates with independent expected output and failure controls.
-- [ ] Scope **macOS x86_64/arm64** and **Windows x64/ARM64** as subsequent
-  OS/ABI ports: object formats, loader, calling conventions, runtime/CRT,
-  syscall or system-library binding, debugging and packaging require separate
-  work. Existing compiler-host support does not qualify these target outputs.
+- [ ] After the Linux pilots, prioritize **macOS ARM64 (Apple Silicon)** as
+  the next native-output OS/ABI port; retain **macOS x86_64** as an explicit
+  separate goal. Qualify Mach-O/relocations, the selected system-library ABI,
+  startup, calling convention, runtime, debug information and signed application
+  execution on each actual architecture. Legacy `osx386`/`osxppc` output does
+  not satisfy these modern Darwin ports.
+- [ ] Stage **Windows x64**, then **Windows ARM64**, separately: PE/COFF or
+  the selected conversion path, calling conventions, runtime/CRT/system APIs,
+  exception/unwind policy, loader, debugging and signed application packaging.
+  A Windows-hosted compiler or EM runner is useful before either native-output
+  backend exists and does not qualify it by implication.
+- [ ] Consider Linux RV64 and FreeBSD only through the gated platform
+  selection below. They do not delay the initial Linux/macOS/Windows program;
+  no new target is advertised on the strength of an ISA name or cross-build.
 
 **Done when:** each announced target has reproducible native artifacts, correct
 64-bit data/pointer behavior, working runtime/ABI fixtures and package receipts.
@@ -609,6 +758,25 @@ semantics at every advertised width; wrong runtime/profile versions fail;
 small targets reject infeasible programs with measured reasons. Public target
 tables show integer width, pointer width, output ISA and execution evidence
 separately, with no automatic promotion from one passing model to another.
+
+## Selective platform additions
+
+Use SC01, SC02, SC03, SC05, SC07 and EM06/W64-3 as applicable; these are
+conditional extensions of existing tasks. ACK owns a feasibility proposal,
+the consuming project supplies a named application/use case, and the platform
+maintainer owns the loader/runtime and execution receipt. A useful existing
+hosted EM route is preferable to an unqualified new target checkbox.
+
+| Candidate | Admission and acceptance gate |
+| --- | --- |
+| Linux RV64 | After the Linux x86_64/AArch64 ABI approach is proven, select the exact ISA/extensions, LP64 data/call ABI, ELF/startup/system binding and dependency providers. Require meaningful consumer demand, actual linked application execution, wide arithmetic/ABI negatives and native or separately labelled emulator evidence. It is not the existing RV32 firmware route. |
+| FreeBSD | Name the initial CPU architecture and minimum OS release. Reuse an ISA backend only after separately implementing FreeBSD loader, startup, system/library ABI, runtime and packaging; execute on FreeBSD. Linux ELF success is insufficient. |
+| RP2350 / Pico 2 | Select a concrete board and **Cortex-M33 or Hazard3 RISC-V** architecture, as exposed by the [manufacturer's architecture description](https://www.raspberrypi.com/products/rp2350/). Specify boot/flash or SRAM delivery, toolchain/SDK roles, interrupt/UART/GPIO ownership, memory/stack budgets and language subset. Require actual firmware bytes and bounded model execution, then a physical-board receipt before a hardware-support claim. This remains a separate MCU feasibility task, not part of 64-bit address/native64 support. |
+
+Admit a port only with a maintainer, demonstrable user benefit, a permitted
+normal-production dependency route, measurable scope and independent
+failure/semantic tests. Unproven candidates remain planned; repeat existing
+language and consumer gates before adding them to a supported catalog.
 
 ## Completion record for each implementation increment
 

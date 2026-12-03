@@ -9,8 +9,7 @@ The inherited rolling `dev` release workflow has been retired.
 | Trigger | Outputs | Qualification |
 | --- | --- | --- |
 | Ordinary push, or pull request from an external fork | Linux compiler archive, source manifest and checksums from C/C++ CI | Native build, optimizer tests, decimal oracles in actual 32-bit and 64-bit Linux binaries, host failure checks, extracted-package qualification |
-| Push to `main` or the compatibility branch `default` | Windows installer, source manifest and checksums | Windows build; target execution is a separate result |
-| Pull request labelled `ci:compiler` or `ci:full` | macOS build and Windows installer artifacts | Opt-in host build checks; Linux push CI still runs for same-repository PRs |
+| Pull request labelled `ci:compiler` or `ci:full` | macOS build checks and Windows installer artifact | Opt-in host checks; Linux push CI still runs for same-repository PRs; macOS does not currently publish a compiler SDK archive |
 | Manual C/C++ CI dispatch | All three host builds; Linux and Windows artifacts | No release is published |
 | Manual compiler-packages dispatch | Linux and Windows packages, with the release qualification commands | No release is published, even when dispatched on a tag |
 | Push of a new version tag | Linux and Windows packages, then a GitHub release after both jobs succeed | The exact tagged source is rebuilt and tested; the commit must already be reachable from `main` |
@@ -19,8 +18,107 @@ Workflow artifacts are temporary downloads subject to GitHub retention. Source
 commits remain in Git. Versioned releases are the intended durable distribution
 channel once a version has been selected and qualified.
 
-The Windows build currently omits CP/M, as documented in `build.py`. Building a
-host package does not qualify every installed language/platform combination.
+Ordinary push CI currently runs the Linux job; macOS and Windows jobs require
+the opt-in pull-request labels or manual dispatch in
+[the native CI workflow](../.github/workflows/ccpp.yml). The Windows build
+omits CP/M and the POSIX-dependent full EM interpreter/Algol bootstrap routes,
+as documented in [build.py](../build.py). Building a host package does not
+qualify every installed language/platform combination or execute an installer.
+
+## Desktop delivery checkpoint
+
+Observed for the documentation intake on **3 December 2026, 13:35 CET**,
+based on main `a6f6d90ae9cdfe495a9ea0954c16dcc2b5c7ffc2`. This is a
+source-bound inventory; later publication must check fresh source and assets.
+
+| Product/evidence | Available artifact or run | What remains unqualified |
+| --- | --- | --- |
+| Linux x86_64 compiler on current main | [C/C++ run 47097696636](https://github.com/CrispStrobe/ack/actions/runs/47097696636) passed the Linux build and extracted-package gate; [compiler artifact 15714734096](https://github.com/CrispStrobe/ack/actions/runs/47097696636/artifacts/15714734096) is a CI download. | A durable native SDK/standalone full-runner release and all six desktop cells do not follow from this Linux archive. |
+| Windows x64 compiler candidate | [Run 47083266619](https://github.com/CrispStrobe/ack/actions/runs/47083266619) contains a successful Windows build and [installer artifact 15711296274](https://github.com/CrispStrobe/ack/actions/runs/47083266619/artifacts/15711296274), recorded for merge checkout `2a5f85f098a11ecf58b6dc60974c54d637fb63b1` associated with open #134. | The aggregate run failed/cancelled through its macOS leg before runner assignment. The Windows artifact is candidate build evidence, not current-main installation, native full-interpreter execution or a versioned release. |
+| Intel macOS host | [Prior successful Intel run 46987421479](https://github.com/CrispStrobe/ack/actions/runs/46987421479), retained in [the delivery record](WASM-DELIVERY-2026-12-02.md), qualifies its own source/build scope. | Current-source SDK relocation, signed publication and native Apple Silicon qualification need independent evidence. |
+| Published Wasm compiler/full EM44 runner | [Release `brickwright-wasm-4dd50ab9…`](https://github.com/CrispStrobe/ack/releases/tag/brickwright-wasm-4dd50ab9ad4d7674fbc9211ce984bfaf31220c38), published 3 December 2026, contains the ZIP, manifest, build receipt and checksums; [publication run 47097110228](https://github.com/CrispStrobe/ack/actions/runs/47097110228) retains its own workflow scope. | This release precedes #135's automated publication-stage external-EM check. Its release note records additional Node EM qualification; a new release must run the current gate on its own bytes. It is not a native desktop SDK or evidence for every browser consumer. |
+
+The [release inventory](https://github.com/CrispStrobe/ack/releases) at this
+checkpoint contains source-addressed Wasm prereleases, not a durable versioned
+native SDK/runner family. Prior `4c9ee7a2` Wasm receipts stay historical; newer
+packages do not inherit their qualification. Temporary artifacts may expire,
+so preserve source/asset/runner hashes and raw results in the qualification
+record before relying on them for a release.
+
+## Planned desktop release qualification
+
+This is the delivery work for SC04/SC05/SC07/SC08 and EM01/EM05 in the
+[canonical milestone](SHARED-TOOLCHAIN-ROADMAP.md#integrated-em44-and-desktop-delivery).
+It does not change current workflow behavior or claim packages exist. ACK
+release maintainers own compiler SDK/full runner assets; Cowgol/CrispBASIC
+maintainers own their consumer SDK/application bundles and pinned adoption.
+Each product may first release a smaller, accurately labelled passing subset.
+
+| Host cell | Required native build/run and package evidence |
+| --- | --- |
+| Linux x86_64 | Reuse current compiler relocation checks, add the separately packaged full runner and consumer application, declare minimum host ABI/library closure, and execute after extraction on a clean supported host. |
+| Linux AArch64 | Actual AArch64 compiler and full-runner builds, named application execution, dependency/relocation tests and architecture-specific assets; cross-building or emulation alone has its own narrower label. |
+| macOS x86_64 | Current-source Intel SDK/runner/application execution, minimum OS/runtime contract, relocation and signed/notarized package verification. |
+| macOS ARM64 | Prioritize native Apple Silicon portability, compile/run and fresh extracted-package gates, then signed/notarized assets. Any universal archive must verify both architecture slices separately. |
+| Windows x64 | Port full-interpreter host services, build the SDK/runner, actually install/launch/uninstall on clean Windows, exercise process cancellation and temporary-file behavior, and verify signed final assets. |
+| Windows ARM64 | Separate native ARM64 port/build, ABI/dependency closure, installation/launch and signed artifacts; x64 emulation does not qualify the native ARM64 cell. |
+
+- [ ] **Compiler SDK:** include the driver, every declared stage, matching
+  startup/headers/libraries, the external-EM wrapper/fixtures where supported,
+  notices and a machine-readable compatibility manifest. From an extracted
+  installation, compile/link language smoke tests and external EM, then run
+  every advertised runner/profile fixture. List unsupported targets rather
+  than installing misleading descriptors or assuming all hosts have POSIX.
+- [ ] **Full runner:** publish an independently usable native `em_int` runner
+  and matching Wasm runner assets from one versioned semantic core. Record
+  accepted image/model/runtime/API versions, limits and host service adapters.
+  Run an existing ACK-language application and each initial external consumer,
+  including console, arguments/files, nonzero status, traps, capacity, timeout,
+  cancellation and restart. Preserve legacy EM22/24/44 support where advertised;
+  the initial public external/Wasm contract remains EM44 until extended.
+- [ ] **Applications:** package at least one named Cowgol 8/16/32-bit and one
+  compact checked32 CrispBASIC application with the precise EM image/runtime
+  dependency or selected native executable. Reproduce the build from the
+  consumer and supplier pins, compare independent expected output/status and
+  launch from a clean installation. Application Wasm, a Wasm-hosted compiler
+  and an EM image running through Wasm have separate product labels.
+- [ ] **Relocation and dependency closure:** hide the original staging/source
+  tree; extract/install in another root and test writable private temporary
+  directories, spaces/non-ASCII paths, read-only installation, missing libraries,
+  wrong architecture, offline launch and cleanup. Unsupported path cases must
+  fail clearly until repaired; the present Windows no-spaces restriction is
+  not silently declared solved. Inventory host dynamic libraries, bootstrap
+  tools, runtime providers and all shipped assets separately.
+- [ ] **Production dependencies:** qualify MIT/BSD/Apache normal production
+  components and scope replacements for nonmatching defaults with semantic,
+  output and package tests. GNU/copyleft build or SDK/reference paths remain
+  explicit optional alternatives after replacement; the present GNU-dependent
+  build is not already compliant. Preserve notices and reference provenance.
+- [ ] **Publication:** use immutable version/source tags and complete artifact
+  manifests. Stage and verify all assets before publication; on failed build,
+  interrupted upload, missing asset or hash mismatch, retain the previous valid
+  release and diagnostic evidence. CI retention links are not the durable API.
+  Supplier and consumer releases bind one another by exact source and hashes.
+- [ ] **Signing and verification:** implement documented release signatures/
+  attestations and verify a deliberately modified asset fails. For macOS,
+  qualify Developer ID signing/notarization and verification on clean supported
+  Intel/Apple Silicon machines, including any required stapled ticket. For
+  Windows, qualify Authenticode verification and actual signed installation/
+  launch on each supported architecture. For Linux, publish verified signed
+  manifest/checksums and record the clean-host dependency/minimum-ABI check.
+  Availability of keys or successful unsigned CI is not evidence this is done.
+- [ ] **Reproducibility:** retain two independent source-bound rebuilds for
+  each claimed reproducible route, including tool/provider content and ordered
+  archives. Compare unsigned payloads and explain signature/notarization time
+  metadata separately; hash the final signed distributable as actually shipped.
+  SDK, runner and application receipts each retain their own pass/fail scope.
+
+**Done when:** a user can fetch a durable named SDK/runner/application,
+verify it and run its documented example after installation on each advertised
+host with no hidden build-tree dependency. Negative controls detect substituted
+providers/assets, missing services, stale source maps, invalid images, resource
+limits and wrong output. Native64 emitted Linux/macOS/Windows executables remain
+separate EM06/W64-3 ABI deliverables; a portable EM runner can ship before them.
 
 ## Selecting a release
 
@@ -140,5 +238,7 @@ The Linux package must also pass the extracted-package gate above.
 DOS/CP/M compilation does not execute those programs. Historical guest receipts
 remain tied to their recorded compiler and emulator revisions. A release note
 must distinguish source acceptance, linking, fixture execution and broader
-conformance. Browser-hosted compilers, WebAssembly output and new MCU ports are
-planned separately and are not properties of these native host packages.
+conformance. The separately published browser-hosted compiler/full EM44
+runner is not a property of these native host packages. Direct WebAssembly
+application output, new MCU targets and modern native64 OS/ABI ports retain
+their own planned implementation and execution gates.
