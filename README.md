@@ -57,12 +57,13 @@ the image consumed by the full interpreter. See the [EM manuals](doc/em),
 External compiler producers can use the bounded [EM44/EM22 ingress
 contract](doc/EXTERNAL-EM.md) with explicit C startup and runtime selection:
 EM44 for the full interpreter or Linux i386 output, EM22 for the full
-interpreter, 8080 CP/M or an 8086 pc86 boot image. The native wrapper and public
-Wasm API validate the selected model and runtime. Both can produce pc86
-boot images; execution qualification uses the native emulator, with no public
-PC86 browser runner.
-EM24, additional destinations and mixed-language contracts retain their own
-qualification gates. Four-byte words do not imply general integer64 arithmetic.
+interpreter, 8080 CP/M, an 8086 pc86 boot image or an 8086 MS-DOS .COM program.
+The native wrapper and public Wasm API validate the selected model and runtime
+and compile to these destinations. PC86 boot execution is checked with the
+native emulator; MS-DOS execution uses DOSBox-X. The package does not provide
+browser runners for either target. EM24, additional destinations and
+mixed-language contracts retain their own qualification gates. Four-byte words
+do not imply general integer64 arithmetic.
 
 ## Build and run
 
@@ -114,16 +115,7 @@ python3 tests/frontend/check.py --ack .obj/staging/bin/ack \
     --platform linux386 --runner qemu-i386
 python3 tests/frontend/check.py --ack .obj/staging/bin/ack \
     --platform linux68k --runner qemu-m68k
-python3 scripts/test-wide-integers.py --staging .obj/staging \
-    --compiler-source . --target linux386 --target linux68k \
-    --output .obj/wide-integers
 ```
-
-The [wide-integer gate](tests/wide-integers/README.md) checks exact C
-`long long` values on those existing 32-bit targets. Its
-[boundary audit](doc/W64-INTEGER-BOUNDARIES-2026-12-03.md) and
-[EM transport inventory](doc/W64-EM-TRANSPORT-2026-12-03.md) distinguish tested
-native operations from the remaining full-interpreter and wider-model work.
 
 The [release guide](doc/RELEASING.md) explains package manifests, checksums,
 `ACKDIR`, host prerequisites and relocation evidence. Historical build notes
@@ -278,11 +270,12 @@ artifact; it does not switch the CP/M worker into a different machine.
 
 The public EM API accepts readable `.e` or compact `.k` modules with
 `language: "em"` and explicit `model` and `runtime: "c"`. EM44 targets
-`em44` or `linux386`; EM22 targets `em22`, `cpm` or `pc86`. Import
-`createEmRunner` from `em.mjs` to execute a linked EM22/EM44 image in a fresh
-full-interpreter worker, with optional `instructionLimit`. CP/M output uses
-`createCpmRunner`; native Linux output needs its own runner, and PC86 boot
-images use the native emulator for execution qualification. The
+`em44` or `linux386`; EM22 targets `em22`, `cpm`, `pc86` or `msdos86`.
+PC86 boot images are checked with the native emulator, and MS-DOS `.COM`
+programs run in DOS or DOSBox-X; neither route has a packaged browser runner.
+Import `createEmRunner` from `em.mjs` to execute a linked EM22/EM44 image in a
+fresh full-interpreter worker, with optional `instructionLimit`. CP/M output
+uses `createCpmRunner`; native Linux output needs its own runner. The
 [external-EM example](doc/WASM.md#run-an-external-em-program)
 shows the complete handoff, arguments/files and resource limits.
 

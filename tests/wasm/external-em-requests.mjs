@@ -46,6 +46,9 @@ await control('readable-em22-cpm', () => compile(em({model: 'em22', target: 'cpm
 await control('readable-em22-pc86', () => compile(em({model: 'em22', target: 'pc86',
     files: {'program.e': fixture22}}), 'ABORTED'));
 await control('em44-refuses-pc86', () => compile(em({target: 'pc86'}), 'UNSUPPORTED_TARGET'));
+await control('readable-em22-msdos86', () => compile(em({model: 'em22', target: 'msdos86',
+    files: {'program.e': fixture22}}), 'ABORTED'));
+await control('em44-refuses-msdos86', () => compile(em({target: 'msdos86'}), 'UNSUPPORTED_TARGET'));
 await control('compact-em44', () => compile(em({files: {'program.k': compact}}), 'ABORTED'));
 await control('two-modules', () => compile(em({files: {'a.e': fixture, 'b.k': compact}}), 'ABORTED'));
 await control('missing-model', () => compile(em({model: undefined}), 'UNSUPPORTED_OPTION'));
