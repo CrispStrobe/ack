@@ -29,6 +29,14 @@ const targets = {cpm: '.com', msdos86: '.com', z80bench: '.bin', msdos386: '.exe
 for (const [target, extension] of Object.entries(targets)) {
     assert.equal(manifest.capabilities.targetDetails[target]?.extension, extension, target);
 }
+const filesystem = JSON.parse(await readFile(new URL(manifest.filesystem, baseURL), 'utf8'));
+const dos386Stub = filesystem.files.find(file => file.path === '/ack/share/ack/msdos386/stub.exe');
+assert.ok(dos386Stub, 'Missing the DOS386 loader stub');
+// In the 16-bit realloc code, match MOV SS,[selector], MOV ESP,imm32, STI, PUSHA.
+// The operand-size override and zero upper immediate keep the first push in bounds
+// on DPMI hosts using a 32-bit stack. Ignore link-dependent offsets.
+assert.match(Buffer.from(dos386Stub.data, 'base64').toString('latin1'),
+    /\x8e\x16..\x66\xbc..\x00\x00\xfb\x60/s, 'DOS386 realloc must initialize the full ESP');
 const {createCompiler} = await import(new URL('ack.mjs', baseURL));
 const {createCpmRunner} = await import(new URL('cpm.mjs', baseURL));
 const compiler = createCompiler({baseURL, timeoutMs: 90000});
