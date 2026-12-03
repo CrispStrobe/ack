@@ -89,6 +89,21 @@ python3 tests/external-em/check.py --staging .obj/staging \
     --runner "$(command -v qemu-i386)" --output .obj/external-em
 ```
 
-Not covered yet: browser/WASM ingestion of `.e`/`.k` (the published WASM API
-admits only ACK's own source languages), EM22/EM24, other native targets and
-mixed-language calls beyond the C runtime.
+## In the browser (Wasm package)
+
+The hosted compiler admits the same route with `language: 'em'` and explicit
+`model: 'em44'` and `runtime: 'c'`, for the `em44` and `linux386` targets.
+It refuses the same inputs as `scripts/external-em.py` before any worker
+starts, plus `.k` input without the compact-EM magic and preprocessor
+defines. Readable input runs through the packaged `em_encode` stage. The
+public `createEmRunner()` (`em.mjs`) executes the resulting EM44 load image
+in the packaged full EM interpreter; see [the Wasm guide](WASM.md#run-an-external-em-program).
+`tests/wasm/external-em.mjs` requires the fixture's exact output and status
+through the Wasm compiler and runner, byte equality with native ACK for both
+targets at `-O0`/`-O1`, compact input, and timeout, cancellation,
+output-limit and recovery controls in Node workers; CI runs it in the Wasm
+workflow. A local Chromium check of the same compile/run/timeout/recovery
+sequence passed, but browser engines are not yet part of that gate.
+
+Not covered yet: EM22/EM24, other native targets, a browser-engine gate for
+the EM runner, and mixed-language calls beyond the C runtime.

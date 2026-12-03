@@ -32,6 +32,7 @@ OBJECTS = Path(".obj/wasm/objects")
 WEB_ASSETS = {name: "wasm/" + name for name in (
     "ack.mjs", "runtime.mjs", "worker.mjs", "offline.mjs",
     "cpm.mjs", "cpm-worker.mjs", "cpm-runtime.mjs",
+    "em.mjs", "em-worker.mjs", "em-runtime.mjs",
     "offline-worker.js", "index.html", "editor.mjs")}
 WEB_ASSETS.update({
     "ack-i51.mjs": "wasm/i51/ack-i51.mjs",
@@ -270,6 +271,10 @@ def algol_models(targets):
     return sorted(models)
 
 
+EM_ENCODE = "/ack/lib/ack/em_encode"
+EXTERNAL_EM_TARGETS = ("em44", "linux386")
+
+
 def compiler_stages(targets):
     """Resolve staged executable exports back to their native link recipes."""
     exports = {}
@@ -296,6 +301,12 @@ def compiler_stages(targets):
     modules = {virtual: {"module": name + ".mjs", "wasm": name + ".wasm"}
                for name, (virtual, _) in stages.items() if name != "ack-driver"}
     common = set(modules)
+    # External EM ingress (doc/EXTERNAL-EM.md) encodes readable .e input with
+    # em_encode. Only the targets qualified for that route load the stage.
+    external = external_em_targets(targets)
+    if external:
+        stages["stage-encode"] = (EM_ENCODE, "util/misc/+em_encode/em_encode")
+        modules[EM_ENCODE] = {"module": "stage-encode.mjs", "wasm": "stage-encode.wasm"}
     details = {}
     old_names = {"/ack/lib/ack/cpm/ncg": "stage-ncg",
                  "/ack/lib/ack/cpm/top": "stage-top",
@@ -317,8 +328,14 @@ def compiler_stages(targets):
                 stages[name] = (virtual, relative)
                 by_native[native] = name
             modules[virtual] = {"module": name + ".mjs", "wasm": name + ".wasm"}
-        details[target] = contract | {"stages": sorted(common | programs)}
+        extra = {EM_ENCODE} if target in external else set()
+        details[target] = contract | {"stages": sorted(common | programs | extra)}
     return stages, modules, details
+
+
+def external_em_targets(targets):
+    """Targets of the selected package that admit external EM44 (C runtime)."""
+    return [name for name in EXTERNAL_EM_TARGETS if name in targets]
 
 
 def native_build(source, jobs, targets):
@@ -662,7 +679,11 @@ def main(argv=None):
                                         if any(language in target["languages"] for target in targets.values())],
                          "targets": list(targets), "optimization": [0, 1],
                          "defaultTarget": "cpm" if "cpm" in targets else next(iter(targets)),
-                         "targetDetails": target_details},
+                         "targetDetails": target_details,
+                         **({"externalEm": {"models": {"em44": {"word": 4, "pointer": 4}},
+                                            "runtimes": ["c"],
+                                            "targets": external_em_targets(targets)}}
+                            if external_em_targets(targets) else {})},
         "files": package_file_inventory(output),
     }
     write_json(output / "manifest.json", manifest)

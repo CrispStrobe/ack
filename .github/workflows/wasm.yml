@@ -52,6 +52,7 @@ on:
       - 'scripts/test-pascal-writes.py'
       - 'scripts/brickwright_provenance.py'
       - 'tests/wasm/**'
+      - 'tests/external-em/**'
       - 'tests/archiver/**'
       - 'tests/vc4/**'
       - 'tests/fortran/**'
@@ -131,6 +132,7 @@ on:
       - 'scripts/test-pascal-writes.py'
       - 'scripts/brickwright_provenance.py'
       - 'tests/wasm/**'
+      - 'tests/external-em/**'
       - 'tests/archiver/**'
       - 'tests/vc4/**'
       - 'tests/fortran/**'
@@ -191,6 +193,7 @@ jobs:
           python3 tests/wasm/dos-execution.py
           node tests/wasm/targets.mjs
           node tests/wasm/requests.mjs
+          node tests/wasm/external-em-requests.mjs
           node tests/wasm/offline-contract.mjs
       - name: Install native and browser dependencies
         run: |
@@ -375,6 +378,12 @@ jobs:
               --ackdir .obj/wasm/native/staging --platform "$model" \
               --output ".obj/wasm/em-int-host/$model"
           done
+      - name: Compile external EM in Wasm and run it in the public EM runner
+        run: >-
+          node tests/wasm/external-em.mjs --package .obj/wasm/extracted
+          --native-ackdir .obj/wasm/native/staging
+          --linux386-runner "$(command -v qemu-i386)"
+          --output .obj/wasm/external-em
       - name: Compare full Occam runtime execution on native and Wasm EM hosts
         run: |
           for model in em22 em24 em44; do
@@ -581,6 +590,7 @@ jobs:
             .obj/wasm/minix-converter/
             .obj/wasm/cpm-files/
             .obj/wasm/em-opt-binary/
+            .obj/wasm/external-em/external-em.json
             .obj/wasm/em-library-reproducibility/
             .obj/wasm/runtime-diagnostics/
             .obj/wasm/exit-callbacks/
