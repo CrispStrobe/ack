@@ -1899,10 +1899,38 @@ static void ovl_end(size_t k)
 	ovl_second = 0;
 }
 
+/* "lde X; dup 4; cmf 4" (em_opt's form of "x == x") loads X twice:
+ * a reload costs less than the runtime's .dup4, which links the block
+ * copy (M3.19). Not for ldl, whose reload goes through the frame. */
+static void dup_reload(void)
+{
+	size_t i;
+	for (i = 0; i < nbody; i++)
+	{
+		struct e_instr* p = &body[i];
+		struct e_instr* q;
+		if (p->em_type != EM_MNEM || p->em_opcode != op_lde
+		    || (p->em_argtype != nof_ptyp && p->em_argtype != sof_ptyp))
+			continue;
+		q = case_next(i);
+		if (q && q->em_type == EM_MNEM && q->em_opcode == op_dup && q->em_argtype == cst_ptyp
+		    && q->em_cst == 4)
+		{
+			/* only before a compare: a kept copy ("dup 4; sde y") is
+			 * cheaper with .dup4 where that is linked anyway */
+			struct e_instr* c = case_next((size_t)(q - body));
+			if (c && c->em_type == EM_MNEM && (c->em_opcode == op_cmf
+			    || c->em_opcode == op_cmi || c->em_opcode == op_cmu))
+				*q = *p;
+		}
+	}
+}
+
 static void emit_all(void)
 {
 	size_t i, k = 0, n = nbody, np = nprocs;
 
+	dup_reload();
 	case_scan(); /* before ovl_plan appends to body */
 	ra_analyse();
 	ovl_plan(); /* appends the static variants to body and procs */
