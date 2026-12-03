@@ -53,11 +53,11 @@ driver's `-c.e` option emits readable EM; `em_ass` links compact modules into
 the image consumed by the full interpreter. See the [EM manuals](doc/em),
 [driver manual](util/ack/ack.1.X) and [assembler contract](util/ass/em_ass.6).
 
-External compiler producers can use the bounded
-[native EM44/EM22 ingress contract](doc/EXTERNAL-EM.md) with explicit C startup and
-runtime selection: EM44 for the full interpreter or Linux i386 output, EM22 for
-the full interpreter or 8080 CP/M. Its wrapper checks the selected model and
-runtime; EM24, other destinations and EM22 browser ingress retain their separate
+External compiler producers can use the bounded [native EM44/EM22 ingress
+contract](doc/EXTERNAL-EM.md) with explicit C startup and runtime selection:
+EM44 for the full interpreter or Linux i386 output, EM22 for the full
+interpreter, 8080 CP/M or an 8086 pc86 boot image. Its wrapper checks the
+selected model and runtime; EM24 and other destinations retain their separate
 qualification gates.
 
 ## Build and run

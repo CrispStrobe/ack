@@ -44,11 +44,17 @@ Modules may be built for these destinations:
 | `em44` | `linux386` | Linux i386 (or `qemu-i386`) | main's result | LF |
 | `em22` | `em22` | `lib/ack/em_int` | main's result | LF |
 | `em22` | `cpm` | an 8080 CP/M system (ACK's `plat/cpm/emu` in the checks) | **not available** | CR LF |
+| `em22` | `pc86` | a PC booting the 8086 floppy image (ACK's `plat/pc86/emu` in the checks) | **not available** | LF CR |
 
 CP/M has no process exit status: ACK's CP/M startup returns to the command
 processor, so main's result is not observable there. ACK's CP/M library also
-writes each `\n` to the console as CR LF. Producers that need a result on
-CP/M must print it.
+writes each `\n` to the console as CR LF. A `pc86` program is a bare boot
+image: the console shows `ACKBOOT`, one dot per loaded sector and `Running.`,
+then the program's output with each `\n` written as LF CR, and after main
+returns `Halted.` before a terminal loop. The checks require that exact frame
+and stop the emulator at the halt marker; an 8086 fault such as a divide
+overflow ends the emulator with an error before it. Producers that need a
+result on CP/M or `pc86` must print it.
 
 Other destinations may work but are not part of this contract until they
 have their own execution checks. The models are separate: an EM44 module is
@@ -84,7 +90,7 @@ libc symbols; declare module-private data with `ina`.
 python3 scripts/external-em.py --ack .obj/staging/bin/ack \
     --model em44 --runtime c [--target linux386] [-O] -o prog.out prog.e
 python3 scripts/external-em.py --ack .obj/staging/bin/ack \
-    --model em22 --runtime c [--target cpm] [-O] -o prog.out prog.e
+    --model em22 --runtime c [--target cpm|pc86] [-O] -o prog.out prog.e
 ```
 
 It refuses an unknown model, a missing or unknown runtime, an unqualified
@@ -101,19 +107,20 @@ division and remainder, procedure parameters, an indirect call via
 ground at 2-byte words and adds two-word (32-bit) addition, subtraction,
 unsigned decimal conversion and signed division and remainder. The live
 checks require exact output on every destination (each with and without
-`-O`) and status 42 where the destination has one, deterministic `.k`
+`-O`; framed console output on `pc86`) and status 42 where the destination has one, deterministic `.k`
 encoding and execution of the encoded module for both models, and the
 negative controls above, including an EM44 module refused by `em22`. CI runs
 it in the Linux job of `ccpp.yml`.
 
 The staging tree needs the `em44`, `linux386`, `em22` and `cpm` platforms
-(the default `PLATS = all` has them) and the CP/M emulator:
+plus `pc86` for the boot-image destination (the default `PLATS = all` has
+them) and the CP/M and pc86 emulators:
 
 ```sh
-make +compiler +em-interpreter plat/cpm/emu/+emu
+make +compiler +em-interpreter plat/cpm/emu/+emu plat/pc86/emu/+emu
 python3 tests/external-em/check.py --staging .obj/staging \
     --runner "$(command -v qemu-i386)" --cpm-emu .obj/plat/cpm/emu/+emu/emu \
-    --output .obj/external-em
+    --pc86-emu .obj/plat/pc86/emu/+emu/emu --output .obj/external-em
 ```
 
 ## In the browser (Wasm package)
@@ -135,6 +142,8 @@ and recovery controls in Node workers. CI includes those checks in the Wasm
 release workflow. A local Chromium check covered EM44 compile, run, timeout,
 and recovery.
 
-Not covered yet: EM24, other native targets (including the 16-bit
-`pc86`/`msdos86` routes), a browser-engine gate for the EM runner, and
-mixed-language calls beyond the C runtime.
+The browser route does not offer `pc86`; it is a native destination only.
+
+Not covered yet: EM24, other native targets (including `msdos86`), `pc86`
+in the browser, a browser-engine gate for the EM runner, and mixed-language
+calls beyond the C runtime.

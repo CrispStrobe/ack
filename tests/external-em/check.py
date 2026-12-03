@@ -10,6 +10,9 @@ record the runtime-less hazard that the driver exists to prevent.
 
 import argparse
 import hashlib
+import re
+import select
+import time
 import importlib.util
 import json
 import os
@@ -27,6 +30,34 @@ FIXTURE = HERE / "program.e"
 EXPECTED_STDOUT = (HERE / "program.stdout").read_bytes()
 EXPECTED_EXIT = 42
 # model -> (fixture, expected stdout); each fixture's main returns 42.
+# pc86 boots from a floppy image and ends in a terminal loop: the runner
+# requires the exact boot banner and halt marker, then stops the emulator.
+PC86_BANNER = re.compile(rb"\AACKBOOT\n\r\.*\n\rRunning\.\n\r")
+PC86_HALT = b"\n\rHalted.\n\r"
+
+
+def run_pc86(emulator, image, cwd, timeout=60):
+    """Return the program's console bytes, or None without banner and halt."""
+    process = subprocess.Popen([str(emulator), str(image)], cwd=cwd, stdin=subprocess.DEVNULL,
+                               stdout=subprocess.PIPE, stderr=subprocess.PIPE)
+    output, deadline = b"", time.monotonic() + timeout
+    try:
+        while PC86_HALT not in output and time.monotonic() < deadline:
+            if select.select([process.stdout], [], [], 0.2)[0]:
+                chunk = process.stdout.read1(4096)
+                if not chunk:
+                    break
+                output += chunk
+    finally:
+        if process.poll() is None:
+            process.kill()
+        process.communicate()
+    banner = PC86_BANNER.match(output)
+    if not banner or not output.endswith(PC86_HALT):
+        return None, output
+    return output[banner.end():-len(PC86_HALT)], output
+
+
 FIXTURES = {
     "em44": (FIXTURE, EXPECTED_STDOUT),
     "em22": (HERE / "program22.e", (HERE / "program22.stdout").read_bytes()),
@@ -44,11 +75,13 @@ class Unit(unittest.TestCase):
         self.assertEqual(external_em.validate_request("em44", "c", "em44", "p.e", data), ["-mem44", "-.c"])
         self.assertEqual(external_em.validate_request("em44", "c", "linux386", "p.k"), ["-mlinux386", "-.c"])
         data22 = FIXTURES["em22"][0].read_bytes()
+        self.assertEqual(external_em.validate_request("em22", "c", "pc86", "p.e", data22), ["-mpc86", "-.c"])
         self.assertEqual(external_em.validate_request("em22", "c", "em22", "p.e", data22), ["-mem22", "-.c"])
         self.assertEqual(external_em.validate_request("em22", "c", "cpm", "p.e", data22), ["-mcpm", "-.c"])
         refused = [("em24", "c", "em24", "p.e", data),            # unqualified model
                    ("em22", "c", "em44", "p.e", data22),          # EM44 target for EM22
                    ("em44", "c", "cpm", "p.e", data),             # 16-bit target for EM44
+                   ("em44", "c", "pc86", "p.e", data),            # 16-bit target for EM44
                    ("em22", "c", "em22", "p.e", data),            # EM44 module as EM22
                    ("em44", None, "em44", "p.e", data),           # runtime is mandatory
                    ("em44", "pascal", "em44", "p.e", data),       # unqualified runtime
@@ -77,6 +110,17 @@ class Unit(unittest.TestCase):
         self.assertEqual(set(external_em.EXIT_STATUS), targets)
         self.assertEqual(set(external_em.NEWLINE), targets)
         self.assertFalse(external_em.EXIT_STATUS["cpm"])
+        self.assertFalse(external_em.EXIT_STATUS["pc86"])
+
+    def test_pc86_image_and_framing(self):
+        sector = bytearray(512)
+        sector[510:512] = b"\x55\xaa"
+        self.assertEqual(external_em.check_pc86(bytes(sector) + b"\x90")["bytes"], 513)
+        for bad in (bytes(sector), bytes(512) + b"\x90", bytes(sector) + bytes(0x10001)):
+            with self.assertRaises(external_em.ExternalEMError):
+                external_em.check_pc86(bad)
+        self.assertIsNotNone(PC86_BANNER.match(b"ACKBOOT\n\r...\n\rRunning.\n\rx"))
+        self.assertIsNone(PC86_BANNER.match(b"x ACKBOOT\n\r...\n\rRunning.\n\r"))
 
 
 def live(args, report):
@@ -102,7 +146,8 @@ def live(args, report):
 
     runners = {"em44": [interpreter], "em22": [interpreter],
                "linux386": [args.runner] if args.runner else [],
-               "cpm": [args.cpm_emu.resolve()] if args.cpm_emu else None}
+               "cpm": [args.cpm_emu.resolve()] if args.cpm_emu else None,
+               "pc86": [args.pc86_emu.resolve()] if args.pc86_emu else None}
     for model, (fixture, stdout) in FIXTURES.items():
         for target in external_em.MODELS[model][2]:
             if runners[target] is None:
@@ -117,9 +162,15 @@ def live(args, report):
                 except external_em.ExternalEMError as error:
                     expect(name + "-build", False, str(error))
                     continue
+                expected = stdout.replace(b"\n", external_em.NEWLINE[target])
+                if target == "pc86":
+                    body, raw = run_pc86(runners[target][0], image, work)
+                    report["commands"].append({"argv": [str(runners[target][0]), str(image)],
+                                               "stdout": raw.decode(errors="replace")})
+                    expect(name, body == expected, "framed" if body is not None else "no banner/halt")
+                    continue
                 result = run(runners[target] + [image])
                 status_ok = result.returncode == EXPECTED_EXIT or not external_em.EXIT_STATUS[target]
-                expected = stdout.replace(b"\n", external_em.NEWLINE[target])
                 expect(name, status_ok and result.stdout == expected, "exit %d" % result.returncode)
 
     for model, (fixture, stdout) in FIXTURES.items():
@@ -172,6 +223,7 @@ def main():
     parser.add_argument("--staging", type=Path, help="ACK staging tree with em44, linux386 and em_int")
     parser.add_argument("--runner", type=Path, help="linux386 runner, e.g. qemu-i386")
     parser.add_argument("--cpm-emu", type=Path, help="CP/M runner, e.g. ACK's plat/cpm/emu")
+    parser.add_argument("--pc86-emu", type=Path, help="pc86 floppy-image runner, e.g. ACK's plat/pc86/emu")
     parser.add_argument("--output", type=Path, required=True)
     args = parser.parse_args()
     args.output.mkdir(parents=True, exist_ok=True)
