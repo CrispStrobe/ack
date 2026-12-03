@@ -49,7 +49,8 @@ DOSBox; browser-side DOS execution and physical hardware are outside this scope.
 - [x] Execute all 24 native and Node cells from the matching fresh package.
 - [ ] Complete Chromium qualification; local Firefox and WebKit each pass all 24 cells.
 - [ ] Preserve the existing Occam DOS suite and pass applicable CI.
-- [ ] Independently inspect retained source/package/execution evidence.
+- [x] Independently audit and save complete local source/package/execution evidence.
+- [ ] Independently inspect the complete remote artifact and Chromium evidence.
 - [ ] Integrate after the required gates and verify remote refs.
 
 The established full-matrix totals remain 592 compilation/comparison cells,
@@ -135,6 +136,26 @@ alongside existing runner coverage. Emscripten, native build prerequisites,
 Playwright/browser binaries and DOS runtime shared libraries must be installed;
 the normal workflow records their setup. Old source/package receipts remain
 bound to their own revisions.
+
+## Independent remote audit gate
+
+The [remote verifier](audit/2026-12-03/dos86-matrix/remote-audit/verify-dos86-artifact.py)
+extends the established package and full-matrix membership audits with checks
+of every retained DOS guest file. It derives the 24 cell identities and exact
+expected text from pinned Git, compares the fixtures with the preceding
+compiler baseline, and requires complete native/Node/Chromium, native/Firefox
+and native/WebKit reports. It does not import the production DOS result
+evaluator. Missing bytes, altered status/output, omitted cells or a DOS cell
+marked `not-run` fail the audit.
+
+Its [controlled replay](audit/2026-12-03/dos86-matrix/remote-audit/controls.json)
+passes five controls: an actual local native/Firefox report is accepted;
+missing result bytes, nonzero guest status with consistent replacement hashes,
+wrong stdout with consistent replacement hashes, and an absent cell are each
+rejected. The verifier's SHA-256 is
+`be3319b293972fc07adff68726439756da2a414093514dc4a758bc011bb1e6ac`.
+These controls qualify the verifier; they do not supply the pending full
+remote artifact or Chromium execution result.
 
 ## CI checkpoints
 
