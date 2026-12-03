@@ -26,6 +26,12 @@ TR1 = 0x8e
 RI = 0x98
 TI = 0x99
 
+! The STC12 and STC15 have a second data pointer (AUXR1.DPS selects it).
+#if defined(__stc12) || defined(__stc15)
+#define DUALDPTR
+AUXR1 = 0xa2
+#endif
+
 .start:
 	mov HSP,#endibss-1	! the hardware stack starts above the variables
 	mov r0,#endibss-1	! clear 0x01 up to there: runtime state, leaf
@@ -50,16 +56,24 @@ TI = 0x99
 	mov r4,DPL
 	mov r5,DPH
 	mov dptr,#endrom
+#ifdef DUALDPTR
+	! Two data pointers (AUXR1.DPS): the source in DPTR0, the
+	! destination in DPTR1.
+	xrl AUXR1,#1
+#else
 	mov r2,DPL
 	mov r3,DPH
+#endif
 	mov dptr,#begdata
-2:
-	mov a,DPL
-	cjne a,0x04,3f		! R4
-	mov a,DPH
-	cjne a,0x05,3f		! R5
-	sjmp 4f
+	sjmp 2f
 3:
+#ifdef DUALDPTR
+	xrl AUXR1,#1
+	clr a
+	movc a,@a+dptr
+	inc dptr
+	xrl AUXR1,#1
+#else
 	push DPL
 	push DPH
 	mov DPL,r2
@@ -71,25 +85,32 @@ TI = 0x99
 	mov r3,DPH
 	pop DPH
 	pop DPL
+#endif
 	movx @dptr,a
 	inc dptr
-	sjmp 2b
-4:
+2:
 	mov a,DPL
-	cjne a,.hpl,5f
+	cjne a,0x04,3b		! R4
 	mov a,DPH
-	cjne a,.hph,5f
-	sjmp 6f
+	cjne a,0x05,3b		! R5
+	sjmp 4f
 5:
 	clr a
 	movx @dptr,a
 	inc dptr
-	sjmp 4b
-6:
+4:
+	mov a,DPL
+	cjne a,.hpl,5b
+	mov a,DPH
+	cjne a,.hph,5b
 	! Initialised idata variables (.idata, mach/i51/be): their values
-	! follow the data's in code memory, where R2:R3 now points.
+	! follow the data's in code memory, where the source pointer now is.
+#ifdef DUALDPTR
+	xrl AUXR1,#1		! back to DPTR0
+#else
 	mov DPL,r2
 	mov DPH,r3
+#endif
 	mov r0,#begidata	! (boot.s; IDATA0 or above the static frames)
 	sjmp 8f
 7:
