@@ -79,6 +79,7 @@ def audit(args):
             need(actual == {'bytes': entry['bytes'], 'sha256': entry['sha256']}, 'package asset differs: ' + path)
             observed_files[path] = actual
         nested_bytes = raw('ack-wasm.zip')
+        need(raw('ack-wasm-cpm.zip') == nested_bytes, 'the compatibility archive used by the live gate differs from the release archive')
         need(build['archive']['path'].endswith('/.obj/wasm/ack-wasm.zip') and
              build['archive']['bytes'] == len(nested_bytes) and build['archive']['sha256'] == sha(nested_bytes), 'nested archive receipt')
         with zipfile.ZipFile(io.BytesIO(nested_bytes)) as nested:
@@ -147,7 +148,7 @@ def audit(args):
         expected_summary = {'cells': 46, 'expectedCells': 46, 'linked': 46, 'checkedFrontendRefusals': 46, 'failed': 0}
         need(live['summary'] == expected_summary, 'live summary disagrees with audited cells')
         return {'schemaVersion': 1, 'status': 'passed', 'source': source, 'artifact': archive_identity,
-                'manifestSha256': manifest_sha, 'nestedArchive': {'bytes': len(nested_bytes), 'sha256': sha(nested_bytes)},
+                'manifestSha256': manifest_sha, 'nestedArchive': {'bytes': len(nested_bytes), 'sha256': sha(nested_bytes), 'liveCompatibilityArchiveMatches': True},
                 'retainedReports': {p: {'member': prefix + 'wasm/' + p, 'sha256': sha(raw(p))} for p in ('data-models.json', 'data-model-live.json', 'build-receipt.json')},
                 'packageFiles': len(files), 'filesystemPayloads': len(payloads), 'descriptors': descriptors,
                 'liveSummary': expected_summary, 'linkedArtifacts': artifacts, 'host': live['engine'],

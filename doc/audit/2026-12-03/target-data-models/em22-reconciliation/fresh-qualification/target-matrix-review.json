@@ -1,0 +1,1039 @@
+{
+  "artifact": {
+    "bytes": 209011959,
+    "id": 15747353843,
+    "jobId": 144368161067,
+    "runId": 47138711025,
+    "sha256": "ecf0764215e654469a465b99cd4c0ef169907bb1b560327f34df325d49614884"
+  },
+  "checks": {
+    "assertions": 78675,
+    "crossReportNativeByteComparisons": 1184,
+    "dosGuestExecutions": 364,
+    "emInterpreterLogs": 560,
+    "hashedRetainedFiles": 9324,
+    "hostedByteComparisons": 2368,
+    "pc86BootLoopExecutions": 168,
+    "retainedMatrixArtifacts": 4144
+  },
+  "derivedCoverage": {
+    "cellsPerHost": 592,
+    "distinctCompilationColumnsIncludingNative": 5,
+    "exclusionsByTarget": {
+      "minix68k": 28,
+      "osx386": 28,
+      "osxppc": 28,
+      "pdpv7": 24,
+      "rpi": 24
+    },
+    "executionExclusionsPerHost": 132,
+    "executionPassesPerHost": 460,
+    "fixtures": 26,
+    "hostedArtifactsComparedByteForByteToNative": 2368,
+    "hostedEngines": [
+      "node",
+      "chromium",
+      "firefox",
+      "webkit"
+    ],
+    "languageTargetPairs": 148,
+    "languages": [
+      "c",
+      "pascal",
+      "modula2",
+      "basic",
+      "fortran",
+      "occam",
+      "algol68"
+    ],
+    "nativeReferenceGroups": 3,
+    "optimizationLevels": [
+      0,
+      1
+    ],
+    "retainedMatrixArtifactInstances": 4144,
+    "targets": 23
+  },
+  "limitations": [
+    "This is retained-evidence verification, not a compiler or emulator rerun.",
+    "The exact tested source is 08dbcd67; no claim that these workflows ran on the later reconciliation head.",
+    "Actual package and output artifact bytes were rehashed; native staging and runner identities are receipt-bound because their full executable inventories are not all retained in this ZIP.",
+    "Execution passes are fixed-fixture checks in native runners, not execution inside browser engines.",
+    "PC86 passes establish exact guest output and observed boot terminal loop with deliberate host SIGTERM; they do not supply a guest exit status. Z80bench also explicitly lacks guest exit status.",
+    "The 132 cells without a qualified runner per host establish compilation and byte identity only, not execution success."
+  ],
+  "observedAt": "2026-12-03T16:33:57.428941+00:00",
+  "package": {
+    "files": 151,
+    "sha256": "4a58032527207e12e734df2bef21f29e31797fa6c9c55a9024773ba539e3e0f1"
+  },
+  "reports": {
+    "chromium": {
+      "casesSha256": "aae962aea250d684ecc5da83ab2570012b6571c08969bc4b44424d72d6cd6fbb",
+      "engineVersions": {
+        "chromium": {
+          "name": "chromium",
+          "playwrightVersion": "1.62.0",
+          "version": "151.0.7922.34"
+        },
+        "node": {
+          "arch": "x64",
+          "name": "node",
+          "platform": "linux",
+          "version": "v22.16.0"
+        }
+      },
+      "groups": {
+        "chromium": {
+          "counts": {
+            "cells": 592,
+            "compiled": 592,
+            "executionsNotRun": 132,
+            "executionsPassed": 460,
+            "executionsWithGuestExitStatus": 412,
+            "executionsWithoutGuestExitStatus": 48,
+            "nativeByteMatches": 592
+          },
+          "executionExclusionsByTarget": {
+            "minix68k": 28,
+            "osx386": 28,
+            "osxppc": 28,
+            "pdpv7": 24,
+            "rpi": 24
+          },
+          "executionRunners": {
+            "8080-cpm": 24,
+            "8080-z80bench": 24,
+            "ack-em-interpreter": 80,
+            "ack-emvm-host": 24,
+            "dos386": 28,
+            "dos86": 24,
+            "emu8051-stc": 120,
+            "pc86-bios": 24,
+            "qemu-i386": 28,
+            "qemu-m68k": 28,
+            "qemu-mipsel": 28,
+            "qemu-ppc": 28
+          },
+          "targets": {
+            "cpm": {
+              "cells": 24,
+              "executionsPassed": 24
+            },
+            "em22": {
+              "cells": 24,
+              "executionsPassed": 24
+            },
+            "em24": {
+              "cells": 28,
+              "executionsPassed": 28
+            },
+            "em44": {
+              "cells": 28,
+              "executionsPassed": 28
+            },
+            "emvm": {
+              "cells": 24,
+              "executionsPassed": 24
+            },
+            "linux386": {
+              "cells": 28,
+              "executionsPassed": 28
+            },
+            "linux68k": {
+              "cells": 28,
+              "executionsPassed": 28
+            },
+            "linuxmips": {
+              "cells": 28,
+              "executionsPassed": 28
+            },
+            "linuxppc": {
+              "cells": 28,
+              "executionsPassed": 28
+            },
+            "mcs51": {
+              "cells": 24,
+              "executionsPassed": 24
+            },
+            "minix68k": {
+              "cells": 28,
+              "notRun": 28
+            },
+            "msdos386": {
+              "cells": 28,
+              "executionsPassed": 28
+            },
+            "msdos86": {
+              "cells": 24,
+              "executionsPassed": 24
+            },
+            "osx386": {
+              "cells": 28,
+              "notRun": 28
+            },
+            "osxppc": {
+              "cells": 28,
+              "notRun": 28
+            },
+            "pc86": {
+              "cells": 24,
+              "executionsPassed": 24
+            },
+            "pdpv7": {
+              "cells": 24,
+              "notRun": 24
+            },
+            "rpi": {
+              "cells": 24,
+              "notRun": 24
+            },
+            "stc12": {
+              "cells": 24,
+              "executionsPassed": 24
+            },
+            "stc15": {
+              "cells": 24,
+              "executionsPassed": 24
+            },
+            "stc15w": {
+              "cells": 24,
+              "executionsPassed": 24
+            },
+            "stc89": {
+              "cells": 24,
+              "executionsPassed": 24
+            },
+            "z80bench": {
+              "cells": 24,
+              "executionsPassed": 24
+            }
+          }
+        },
+        "native": {
+          "counts": {
+            "cells": 592,
+            "compiled": 592,
+            "executionsNotRun": 132,
+            "executionsPassed": 460,
+            "executionsWithGuestExitStatus": 412,
+            "executionsWithoutGuestExitStatus": 48
+          },
+          "executionExclusionsByTarget": {
+            "minix68k": 28,
+            "osx386": 28,
+            "osxppc": 28,
+            "pdpv7": 24,
+            "rpi": 24
+          },
+          "executionRunners": {
+            "8080-cpm": 24,
+            "8080-z80bench": 24,
+            "ack-em-interpreter": 80,
+            "ack-emvm-host": 24,
+            "dos386": 28,
+            "dos86": 24,
+            "emu8051-stc": 120,
+            "pc86-bios": 24,
+            "qemu-i386": 28,
+            "qemu-m68k": 28,
+            "qemu-mipsel": 28,
+            "qemu-ppc": 28
+          },
+          "targets": {
+            "cpm": {
+              "cells": 24,
+              "executionsPassed": 24
+            },
+            "em22": {
+              "cells": 24,
+              "executionsPassed": 24
+            },
+            "em24": {
+              "cells": 28,
+              "executionsPassed": 28
+            },
+            "em44": {
+              "cells": 28,
+              "executionsPassed": 28
+            },
+            "emvm": {
+              "cells": 24,
+              "executionsPassed": 24
+            },
+            "linux386": {
+              "cells": 28,
+              "executionsPassed": 28
+            },
+            "linux68k": {
+              "cells": 28,
+              "executionsPassed": 28
+            },
+            "linuxmips": {
+              "cells": 28,
+              "executionsPassed": 28
+            },
+            "linuxppc": {
+              "cells": 28,
+              "executionsPassed": 28
+            },
+            "mcs51": {
+              "cells": 24,
+              "executionsPassed": 24
+            },
+            "minix68k": {
+              "cells": 28,
+              "notRun": 28
+            },
+            "msdos386": {
+              "cells": 28,
+              "executionsPassed": 28
+            },
+            "msdos86": {
+              "cells": 24,
+              "executionsPassed": 24
+            },
+            "osx386": {
+              "cells": 28,
+              "notRun": 28
+            },
+            "osxppc": {
+              "cells": 28,
+              "notRun": 28
+            },
+            "pc86": {
+              "cells": 24,
+              "executionsPassed": 24
+            },
+            "pdpv7": {
+              "cells": 24,
+              "notRun": 24
+            },
+            "rpi": {
+              "cells": 24,
+              "notRun": 24
+            },
+            "stc12": {
+              "cells": 24,
+              "executionsPassed": 24
+            },
+            "stc15": {
+              "cells": 24,
+              "executionsPassed": 24
+            },
+            "stc15w": {
+              "cells": 24,
+              "executionsPassed": 24
+            },
+            "stc89": {
+              "cells": 24,
+              "executionsPassed": 24
+            },
+            "z80bench": {
+              "cells": 24,
+              "executionsPassed": 24
+            }
+          }
+        },
+        "node": {
+          "counts": {
+            "cells": 592,
+            "compiled": 592,
+            "executionsNotRun": 132,
+            "executionsPassed": 460,
+            "executionsWithGuestExitStatus": 412,
+            "executionsWithoutGuestExitStatus": 48,
+            "nativeByteMatches": 592
+          },
+          "executionExclusionsByTarget": {
+            "minix68k": 28,
+            "osx386": 28,
+            "osxppc": 28,
+            "pdpv7": 24,
+            "rpi": 24
+          },
+          "executionRunners": {
+            "8080-cpm": 24,
+            "8080-z80bench": 24,
+            "ack-em-interpreter": 80,
+            "ack-emvm-host": 24,
+            "dos386": 28,
+            "dos86": 24,
+            "emu8051-stc": 120,
+            "pc86-bios": 24,
+            "qemu-i386": 28,
+            "qemu-m68k": 28,
+            "qemu-mipsel": 28,
+            "qemu-ppc": 28
+          },
+          "targets": {
+            "cpm": {
+              "cells": 24,
+              "executionsPassed": 24
+            },
+            "em22": {
+              "cells": 24,
+              "executionsPassed": 24
+            },
+            "em24": {
+              "cells": 28,
+              "executionsPassed": 28
+            },
+            "em44": {
+              "cells": 28,
+              "executionsPassed": 28
+            },
+            "emvm": {
+              "cells": 24,
+              "executionsPassed": 24
+            },
+            "linux386": {
+              "cells": 28,
+              "executionsPassed": 28
+            },
+            "linux68k": {
+              "cells": 28,
+              "executionsPassed": 28
+            },
+            "linuxmips": {
+              "cells": 28,
+              "executionsPassed": 28
+            },
+            "linuxppc": {
+              "cells": 28,
+              "executionsPassed": 28
+            },
+            "mcs51": {
+              "cells": 24,
+              "executionsPassed": 24
+            },
+            "minix68k": {
+              "cells": 28,
+              "notRun": 28
+            },
+            "msdos386": {
+              "cells": 28,
+              "executionsPassed": 28
+            },
+            "msdos86": {
+              "cells": 24,
+              "executionsPassed": 24
+            },
+            "osx386": {
+              "cells": 28,
+              "notRun": 28
+            },
+            "osxppc": {
+              "cells": 28,
+              "notRun": 28
+            },
+            "pc86": {
+              "cells": 24,
+              "executionsPassed": 24
+            },
+            "pdpv7": {
+              "cells": 24,
+              "notRun": 24
+            },
+            "rpi": {
+              "cells": 24,
+              "notRun": 24
+            },
+            "stc12": {
+              "cells": 24,
+              "executionsPassed": 24
+            },
+            "stc15": {
+              "cells": 24,
+              "executionsPassed": 24
+            },
+            "stc15w": {
+              "cells": 24,
+              "executionsPassed": 24
+            },
+            "stc89": {
+              "cells": 24,
+              "executionsPassed": 24
+            },
+            "z80bench": {
+              "cells": 24,
+              "executionsPassed": 24
+            }
+          }
+        }
+      },
+      "limitations": [
+        "Fixed fixtures, not language-wide conformance.",
+        "An execution pass requires an available runner and an exact checked result; other cells establish compilation and byte identity only.",
+        "Hosted artifacts execute in native runners, not in the browser.",
+        "Desktop browser qualification does not establish mobile or embedded-webview support."
+      ],
+      "reportSha256": "68132ab548d94a12b7e29fb31012de819b360cdb508a48b8e2914de33d6c7e0c",
+      "retainedArtifacts": {
+        "fileCount": 1776,
+        "sha256": "8c0b12c7cc522ca727dd7b376e0e35f9922b528081fc18242360c0c9f5433fd2"
+      }
+    },
+    "firefox": {
+      "casesSha256": "aae962aea250d684ecc5da83ab2570012b6571c08969bc4b44424d72d6cd6fbb",
+      "engineVersions": {
+        "firefox": {
+          "name": "firefox",
+          "playwrightVersion": "1.62.0",
+          "version": "153.0"
+        }
+      },
+      "groups": {
+        "firefox": {
+          "counts": {
+            "cells": 592,
+            "compiled": 592,
+            "executionsNotRun": 132,
+            "executionsPassed": 460,
+            "executionsWithGuestExitStatus": 412,
+            "executionsWithoutGuestExitStatus": 48,
+            "nativeByteMatches": 592
+          },
+          "executionExclusionsByTarget": {
+            "minix68k": 28,
+            "osx386": 28,
+            "osxppc": 28,
+            "pdpv7": 24,
+            "rpi": 24
+          },
+          "executionRunners": {
+            "8080-cpm": 24,
+            "8080-z80bench": 24,
+            "ack-em-interpreter": 80,
+            "ack-emvm-host": 24,
+            "dos386": 28,
+            "dos86": 24,
+            "emu8051-stc": 120,
+            "pc86-bios": 24,
+            "qemu-i386": 28,
+            "qemu-m68k": 28,
+            "qemu-mipsel": 28,
+            "qemu-ppc": 28
+          },
+          "targets": {
+            "cpm": {
+              "cells": 24,
+              "executionsPassed": 24
+            },
+            "em22": {
+              "cells": 24,
+              "executionsPassed": 24
+            },
+            "em24": {
+              "cells": 28,
+              "executionsPassed": 28
+            },
+            "em44": {
+              "cells": 28,
+              "executionsPassed": 28
+            },
+            "emvm": {
+              "cells": 24,
+              "executionsPassed": 24
+            },
+            "linux386": {
+              "cells": 28,
+              "executionsPassed": 28
+            },
+            "linux68k": {
+              "cells": 28,
+              "executionsPassed": 28
+            },
+            "linuxmips": {
+              "cells": 28,
+              "executionsPassed": 28
+            },
+            "linuxppc": {
+              "cells": 28,
+              "executionsPassed": 28
+            },
+            "mcs51": {
+              "cells": 24,
+              "executionsPassed": 24
+            },
+            "minix68k": {
+              "cells": 28,
+              "notRun": 28
+            },
+            "msdos386": {
+              "cells": 28,
+              "executionsPassed": 28
+            },
+            "msdos86": {
+              "cells": 24,
+              "executionsPassed": 24
+            },
+            "osx386": {
+              "cells": 28,
+              "notRun": 28
+            },
+            "osxppc": {
+              "cells": 28,
+              "notRun": 28
+            },
+            "pc86": {
+              "cells": 24,
+              "executionsPassed": 24
+            },
+            "pdpv7": {
+              "cells": 24,
+              "notRun": 24
+            },
+            "rpi": {
+              "cells": 24,
+              "notRun": 24
+            },
+            "stc12": {
+              "cells": 24,
+              "executionsPassed": 24
+            },
+            "stc15": {
+              "cells": 24,
+              "executionsPassed": 24
+            },
+            "stc15w": {
+              "cells": 24,
+              "executionsPassed": 24
+            },
+            "stc89": {
+              "cells": 24,
+              "executionsPassed": 24
+            },
+            "z80bench": {
+              "cells": 24,
+              "executionsPassed": 24
+            }
+          }
+        },
+        "native": {
+          "counts": {
+            "cells": 592,
+            "compiled": 592,
+            "executionsNotRun": 132,
+            "executionsPassed": 460,
+            "executionsWithGuestExitStatus": 412,
+            "executionsWithoutGuestExitStatus": 48
+          },
+          "executionExclusionsByTarget": {
+            "minix68k": 28,
+            "osx386": 28,
+            "osxppc": 28,
+            "pdpv7": 24,
+            "rpi": 24
+          },
+          "executionRunners": {
+            "8080-cpm": 24,
+            "8080-z80bench": 24,
+            "ack-em-interpreter": 80,
+            "ack-emvm-host": 24,
+            "dos386": 28,
+            "dos86": 24,
+            "emu8051-stc": 120,
+            "pc86-bios": 24,
+            "qemu-i386": 28,
+            "qemu-m68k": 28,
+            "qemu-mipsel": 28,
+            "qemu-ppc": 28
+          },
+          "targets": {
+            "cpm": {
+              "cells": 24,
+              "executionsPassed": 24
+            },
+            "em22": {
+              "cells": 24,
+              "executionsPassed": 24
+            },
+            "em24": {
+              "cells": 28,
+              "executionsPassed": 28
+            },
+            "em44": {
+              "cells": 28,
+              "executionsPassed": 28
+            },
+            "emvm": {
+              "cells": 24,
+              "executionsPassed": 24
+            },
+            "linux386": {
+              "cells": 28,
+              "executionsPassed": 28
+            },
+            "linux68k": {
+              "cells": 28,
+              "executionsPassed": 28
+            },
+            "linuxmips": {
+              "cells": 28,
+              "executionsPassed": 28
+            },
+            "linuxppc": {
+              "cells": 28,
+              "executionsPassed": 28
+            },
+            "mcs51": {
+              "cells": 24,
+              "executionsPassed": 24
+            },
+            "minix68k": {
+              "cells": 28,
+              "notRun": 28
+            },
+            "msdos386": {
+              "cells": 28,
+              "executionsPassed": 28
+            },
+            "msdos86": {
+              "cells": 24,
+              "executionsPassed": 24
+            },
+            "osx386": {
+              "cells": 28,
+              "notRun": 28
+            },
+            "osxppc": {
+              "cells": 28,
+              "notRun": 28
+            },
+            "pc86": {
+              "cells": 24,
+              "executionsPassed": 24
+            },
+            "pdpv7": {
+              "cells": 24,
+              "notRun": 24
+            },
+            "rpi": {
+              "cells": 24,
+              "notRun": 24
+            },
+            "stc12": {
+              "cells": 24,
+              "executionsPassed": 24
+            },
+            "stc15": {
+              "cells": 24,
+              "executionsPassed": 24
+            },
+            "stc15w": {
+              "cells": 24,
+              "executionsPassed": 24
+            },
+            "stc89": {
+              "cells": 24,
+              "executionsPassed": 24
+            },
+            "z80bench": {
+              "cells": 24,
+              "executionsPassed": 24
+            }
+          }
+        }
+      },
+      "limitations": [
+        "Fixed fixtures, not language-wide conformance.",
+        "An execution pass requires an available runner and an exact checked result; other cells establish compilation and byte identity only.",
+        "Hosted artifacts execute in native runners, not in the browser.",
+        "Desktop browser qualification does not establish mobile or embedded-webview support."
+      ],
+      "reportSha256": "20f3c40c47a9b0e849aa86d3d91a0374376f825f903553e4f880199950465104",
+      "retainedArtifacts": {
+        "fileCount": 1184,
+        "sha256": "36fc84b63e6a328bd865bd4c5cd390075e15bcf8e5f63a49e9a54cfb5c8c2f7c"
+      }
+    },
+    "webkit": {
+      "casesSha256": "aae962aea250d684ecc5da83ab2570012b6571c08969bc4b44424d72d6cd6fbb",
+      "engineVersions": {
+        "webkit": {
+          "name": "webkit",
+          "playwrightVersion": "1.62.0",
+          "version": "26.5"
+        }
+      },
+      "groups": {
+        "native": {
+          "counts": {
+            "cells": 592,
+            "compiled": 592,
+            "executionsNotRun": 132,
+            "executionsPassed": 460,
+            "executionsWithGuestExitStatus": 412,
+            "executionsWithoutGuestExitStatus": 48
+          },
+          "executionExclusionsByTarget": {
+            "minix68k": 28,
+            "osx386": 28,
+            "osxppc": 28,
+            "pdpv7": 24,
+            "rpi": 24
+          },
+          "executionRunners": {
+            "8080-cpm": 24,
+            "8080-z80bench": 24,
+            "ack-em-interpreter": 80,
+            "ack-emvm-host": 24,
+            "dos386": 28,
+            "dos86": 24,
+            "emu8051-stc": 120,
+            "pc86-bios": 24,
+            "qemu-i386": 28,
+            "qemu-m68k": 28,
+            "qemu-mipsel": 28,
+            "qemu-ppc": 28
+          },
+          "targets": {
+            "cpm": {
+              "cells": 24,
+              "executionsPassed": 24
+            },
+            "em22": {
+              "cells": 24,
+              "executionsPassed": 24
+            },
+            "em24": {
+              "cells": 28,
+              "executionsPassed": 28
+            },
+            "em44": {
+              "cells": 28,
+              "executionsPassed": 28
+            },
+            "emvm": {
+              "cells": 24,
+              "executionsPassed": 24
+            },
+            "linux386": {
+              "cells": 28,
+              "executionsPassed": 28
+            },
+            "linux68k": {
+              "cells": 28,
+              "executionsPassed": 28
+            },
+            "linuxmips": {
+              "cells": 28,
+              "executionsPassed": 28
+            },
+            "linuxppc": {
+              "cells": 28,
+              "executionsPassed": 28
+            },
+            "mcs51": {
+              "cells": 24,
+              "executionsPassed": 24
+            },
+            "minix68k": {
+              "cells": 28,
+              "notRun": 28
+            },
+            "msdos386": {
+              "cells": 28,
+              "executionsPassed": 28
+            },
+            "msdos86": {
+              "cells": 24,
+              "executionsPassed": 24
+            },
+            "osx386": {
+              "cells": 28,
+              "notRun": 28
+            },
+            "osxppc": {
+              "cells": 28,
+              "notRun": 28
+            },
+            "pc86": {
+              "cells": 24,
+              "executionsPassed": 24
+            },
+            "pdpv7": {
+              "cells": 24,
+              "notRun": 24
+            },
+            "rpi": {
+              "cells": 24,
+              "notRun": 24
+            },
+            "stc12": {
+              "cells": 24,
+              "executionsPassed": 24
+            },
+            "stc15": {
+              "cells": 24,
+              "executionsPassed": 24
+            },
+            "stc15w": {
+              "cells": 24,
+              "executionsPassed": 24
+            },
+            "stc89": {
+              "cells": 24,
+              "executionsPassed": 24
+            },
+            "z80bench": {
+              "cells": 24,
+              "executionsPassed": 24
+            }
+          }
+        },
+        "webkit": {
+          "counts": {
+            "cells": 592,
+            "compiled": 592,
+            "executionsNotRun": 132,
+            "executionsPassed": 460,
+            "executionsWithGuestExitStatus": 412,
+            "executionsWithoutGuestExitStatus": 48,
+            "nativeByteMatches": 592
+          },
+          "executionExclusionsByTarget": {
+            "minix68k": 28,
+            "osx386": 28,
+            "osxppc": 28,
+            "pdpv7": 24,
+            "rpi": 24
+          },
+          "executionRunners": {
+            "8080-cpm": 24,
+            "8080-z80bench": 24,
+            "ack-em-interpreter": 80,
+            "ack-emvm-host": 24,
+            "dos386": 28,
+            "dos86": 24,
+            "emu8051-stc": 120,
+            "pc86-bios": 24,
+            "qemu-i386": 28,
+            "qemu-m68k": 28,
+            "qemu-mipsel": 28,
+            "qemu-ppc": 28
+          },
+          "targets": {
+            "cpm": {
+              "cells": 24,
+              "executionsPassed": 24
+            },
+            "em22": {
+              "cells": 24,
+              "executionsPassed": 24
+            },
+            "em24": {
+              "cells": 28,
+              "executionsPassed": 28
+            },
+            "em44": {
+              "cells": 28,
+              "executionsPassed": 28
+            },
+            "emvm": {
+              "cells": 24,
+              "executionsPassed": 24
+            },
+            "linux386": {
+              "cells": 28,
+              "executionsPassed": 28
+            },
+            "linux68k": {
+              "cells": 28,
+              "executionsPassed": 28
+            },
+            "linuxmips": {
+              "cells": 28,
+              "executionsPassed": 28
+            },
+            "linuxppc": {
+              "cells": 28,
+              "executionsPassed": 28
+            },
+            "mcs51": {
+              "cells": 24,
+              "executionsPassed": 24
+            },
+            "minix68k": {
+              "cells": 28,
+              "notRun": 28
+            },
+            "msdos386": {
+              "cells": 28,
+              "executionsPassed": 28
+            },
+            "msdos86": {
+              "cells": 24,
+              "executionsPassed": 24
+            },
+            "osx386": {
+              "cells": 28,
+              "notRun": 28
+            },
+            "osxppc": {
+              "cells": 28,
+              "notRun": 28
+            },
+            "pc86": {
+              "cells": 24,
+              "executionsPassed": 24
+            },
+            "pdpv7": {
+              "cells": 24,
+              "notRun": 24
+            },
+            "rpi": {
+              "cells": 24,
+              "notRun": 24
+            },
+            "stc12": {
+              "cells": 24,
+              "executionsPassed": 24
+            },
+            "stc15": {
+              "cells": 24,
+              "executionsPassed": 24
+            },
+            "stc15w": {
+              "cells": 24,
+              "executionsPassed": 24
+            },
+            "stc89": {
+              "cells": 24,
+              "executionsPassed": 24
+            },
+            "z80bench": {
+              "cells": 24,
+              "executionsPassed": 24
+            }
+          }
+        }
+      },
+      "limitations": [
+        "Fixed fixtures, not language-wide conformance.",
+        "An execution pass requires an available runner and an exact checked result; other cells establish compilation and byte identity only.",
+        "Hosted artifacts execute in native runners, not in the browser.",
+        "Desktop browser qualification does not establish mobile or embedded-webview support."
+      ],
+      "reportSha256": "aa4776d165f60d695a5f748fc666a22e465b862709f1188173e78f11245f1a6a",
+      "retainedArtifacts": {
+        "fileCount": 1184,
+        "sha256": "0468f6578b9b0a8d68ffac34aee3cf4a283c26c043f1187e4c2af6772b9bd243"
+      }
+    }
+  },
+  "review": "independent retained target-matrix audit",
+  "schemaVersion": 1,
+  "scope": "Read-only ZIP and git object inspection; no harness imports, compiler reruns, or extraction.",
+  "source": {
+    "changedPaths": [],
+    "dirty": false,
+    "repository": "https://github.com/CrispStrobe/ack",
+    "revision": "08dbcd67e99a40c3768cd7ae060afabd4e8b82dc",
+    "sourceFileCount": 9645,
+    "sourceTreeSha256": "d22de87ab6739fccc93f73388f27ccf30a9cb94aa1e8f6497f331c49ce1d01b6"
+  },
+  "status": "passed",
+  "testedRevision": "08dbcd67e99a40c3768cd7ae060afabd4e8b82dc"
+}

@@ -1,0 +1,95 @@
+{
+  "artifactBytes": 209011959,
+  "artifactFile": "ack-sc01-08dbcd67-wasm.zip",
+  "artifactId": 15747353843,
+  "artifactSha256": "ecf0764215e654469a465b99cd4c0ef169907bb1b560327f34df325d49614884",
+  "reports": [
+    {
+      "bytes": 5196,
+      "gzipBytes": 1701,
+      "gzipSha256": "7eb401a8048b4fe63bd478b8a07c043a27e9af92e1c46952cdb8d44f08149f6b",
+      "member": "wasm/data-models.json",
+      "retainedFile": "data-models.json.gz",
+      "sha256": "fd456329c7ccca7770f35815ed674d63898c222bc41f9e61b6a1537e5450c6db"
+    },
+    {
+      "bytes": 570068,
+      "gzipBytes": 35116,
+      "gzipSha256": "60bdac61f7f0bc6109e28f3c521595d8d731bbf29a6282fca9a9efb56a0aed76",
+      "member": "wasm/data-model-live.json",
+      "retainedFile": "data-model-live.json.gz",
+      "sha256": "6091438034f846e9e6632121b687a9867931c622deae4b3a797510c3a5aa284e"
+    },
+    {
+      "bytes": 1034272,
+      "gzipBytes": 25388,
+      "gzipSha256": "e8ee61ac563c2eed2678713b6f3b02a149bc9bdc37c8fe7bf137c601bd4e58c0",
+      "member": "wasm/build-receipt.json",
+      "retainedFile": "build-receipt.json.gz",
+      "sha256": "8c2b452cd070fddace82759f379c15161ba32307a445220a70ed3eebdd34f62b"
+    },
+    {
+      "bytes": 11439241,
+      "gzipBytes": 480917,
+      "gzipSha256": "4bb7b455f6a8edd4f110b8ccdcda0fc730753393c77ba0824635fcdca7d78552",
+      "member": "wasm/targets/chromium/qualification.json",
+      "retainedFile": "target-chromium.json.gz",
+      "sha256": "68132ab548d94a12b7e29fb31012de819b360cdb508a48b8e2914de33d6c7e0c"
+    },
+    {
+      "bytes": 6837046,
+      "gzipBytes": 297800,
+      "gzipSha256": "72a44c3ac9f6425eb8bae7cc5bba2bad5de1096fcb62164376921502673aec47",
+      "member": "wasm/targets/firefox/qualification.json",
+      "retainedFile": "target-firefox.json.gz",
+      "sha256": "20f3c40c47a9b0e849aa86d3d91a0374376f825f903553e4f880199950465104"
+    },
+    {
+      "bytes": 7957559,
+      "gzipBytes": 307991,
+      "gzipSha256": "ac86d70d280cb390ee0d26bc6d10b17d32f406a8faba23c9df392824ee841e1b",
+      "member": "wasm/targets/webkit/qualification.json",
+      "retainedFile": "target-webkit.json.gz",
+      "sha256": "aa4776d165f60d695a5f748fc666a22e465b862709f1188173e78f11245f1a6a"
+    },
+    {
+      "bytes": 3526,
+      "gzipBytes": 819,
+      "gzipSha256": "20ba077c7884a422b1674e5d353869df3d8aa3f02e6b43259fb20ec42c95f1f1",
+      "member": "wasm/external-em/external-em.json",
+      "retainedFile": "external-em.json.gz",
+      "sha256": "e680b89b8bf14b631b818fa0fe7749f5e9104d12f5f70fd5cfd99ddc73f1dd0b"
+    }
+  ],
+  "reviewFiles": [
+    {
+      "bytes": 14002,
+      "file": "verify-hosted-artifact.py",
+      "sha256": "cea84799906b22fd9090cc79967844154ff7321578320e52da0584a8657b0523"
+    },
+    {
+      "bytes": 13897,
+      "file": "verification.json",
+      "sha256": "ffa406f24328b5b347002df01c0bf46b17a3a8e2e07ebdf6bedfd597bedc9e70"
+    },
+    {
+      "bytes": 23187,
+      "file": "review-target-matrix.py",
+      "sha256": "470f731f2976ffe93531ccd15bd93591d11024c5953a214e966e07ce6ecb8bd3"
+    },
+    {
+      "bytes": 28661,
+      "file": "target-matrix-review.json",
+      "sha256": "0ae8fdf745cee051f36d5ee729b15283b1a3cbd00e981c76cd3385c6d510b020"
+    },
+    {
+      "bytes": 7071,
+      "file": "workflow-status.json.gz",
+      "rawBytes": 70527,
+      "rawSha256": "421cf0b386d35bcec32da3e650d3609dff162f36c55ce307eb195d2cfaf013fe",
+      "sha256": "cd55104f2a289a554c864afd6ef1bb1cdc2bb04098ca6280a2837cefef18cf24"
+    }
+  ],
+  "schemaVersion": 1,
+  "source": "08dbcd67e99a40c3768cd7ae060afabd4e8b82dc"
+}
