@@ -76,7 +76,7 @@ checks all 60 package files, 115 decoded payloads,
 19 normalized archives, 201 native staging files and the complete source
 inventory. It verifies all actual guest bytes and hosted/native comparisons.
 The auditor does not import the production result checker; its
-[nine controlled cases](audit/2026-12-03/dos386-matrix/audit/development-receipts/auditor-controls-final.json)
+[nine controlled cases](audit/2026-12-03/dos386-matrix/audit/development-receipts/auditor-controls-inventory-binding.json)
 reject repaired-hash corruptions of guest status, stdout, DPMI evidence,
 matrix membership and the CWSDPMI input.
 
@@ -94,7 +94,7 @@ preserves 3,377 files and 38,163,826 original bytes in a 5,725,384-byte archive,
 including the matching scoped package, native staging with executable modes,
 all matrix and control files, and both failed Occam attempts below. Exact
 CWSDPMI source and notices accompany the copied test inputs. A separate
-[portable replay](audit/2026-12-03/dos386-matrix/audit/retained-replay/summary.json)
+[portable replay](audit/2026-12-03/dos386-matrix/audit/retained-replay-inventory-binding/summary.json)
 verified every retained byte and mode after extraction to a new directory,
 then passed the independent source/package/native and guest-evidence audits.
 That replay checks saved observations; it does not execute DOS again.
@@ -133,7 +133,7 @@ The following workflows identify exact implementation `51c3e61b`:
 
 | Workflow | Observed result at this checkpoint |
 | --- | --- |
-| [Full WASM and browsers](https://github.com/CrispStrobe/ack/actions/runs/47036602915) | Running the complete Node/three-browser target matrix; its preceding 49 steps passed. |
+| [Full WASM and browsers](https://github.com/CrispStrobe/ack/actions/runs/47036602915) | The complete Node/three-browser target-matrix step passed; remaining editor/offline/regeneration/package checks are running. |
 | [Linux compiler/runtime](https://github.com/CrispStrobe/ack/actions/runs/47036603042) | Passed, 72 successful steps. |
 | [Numerical runtime](https://github.com/CrispStrobe/ack/actions/runs/47036602776) | Passed, 13 successful steps. |
 | [Both consumer compile jobs](https://github.com/CrispStrobe/ack/actions/runs/47036602757) | Both passed; each has nine successful steps and one conditional skip. |
@@ -168,5 +168,6 @@ python3 scripts/test-wasm-targets.py --targets msdos86 msdos386 \
 
 The ordinary full workflow keeps all 23 targets and the three browser engines.
 MINIX68K, both Darwin targets, PDP V7 and VideoCore remain separate execution
-work. No physical-hardware, mobile/webview, cross-host reproducibility or
+work. The [next-scope assessment](WASM-REMAINING-EXECUTION-PLAN.md) proposes
+a bounded MINIX68K application-ABI pilot after this delivery. No physical-hardware, mobile/webview, cross-host reproducibility or
 language-wide conformance claim is added.

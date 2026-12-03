@@ -39,14 +39,17 @@ metadata. No original local path, SDK, browser or running emulator is required.
 The checkout must contain that source revision and the delivered baseline Git
 objects. The two failed Occam attempts remain explicit failed observations.
 
-The [observed relocated replay](retained-replay/summary.json) passed with all
+The [observed relocated replay](retained-replay-inventory-binding/summary.json) passed with all
 3,377 retained files, 427 directories and 38,163,826 raw bytes verified.
-Its [independent audit](retained-replay/independent-audit-summary.json) passed
+Its [independent audit](retained-replay-inventory-binding/independent-audit-summary.json) passed
 all 104 scoped matrix observations and 16 real controls, while preserving the
 two Occam qualification failures at 63/64 and 62/64. The focused replay's
 actual `86 00` termination result and diagnostic bytes matched the original
 failed executable, and nine predecessor comparison files matched the pinned
 prior retained inventory. The precise timeout cause remains unproven.
+The [earlier replay](retained-replay/summary.json) remains unchanged. The later
+replay and final auditor controls use the core verifier after adding the
+original full-ZIP inventory binding; the retained local archive bytes are identical.
 
 ## Local scoped package and matrix
 
@@ -113,6 +116,9 @@ replaces one obsolete explanatory count; its qualification checks remain intact.
 The output preserves the exact adapted helper and its original/replacement hashes.
 Full mode also deeply audits all 16 real DOS rejection controls and requires
 the separate existing 64-case Occam gate to pass from its raw guest files.
+It independently hashes every actual original ZIP file and saves
+`original-files.json.gz`; the passed summary records that inventory's canonical
+entry digest, file count, total bytes and compressed/decoded identities.
 
 After the full artifact audit passes, compare its actual compiler package with
 the delivered DOS86 package from `7da0314f`:
@@ -134,6 +140,9 @@ inventory and audit. The old and new source manifests are saved separately.
 Raw native archive provenance differences are reported separately from actual
 normalized payload comparisons. Any changed asset, payload or functional
 manifest field fails this comparison.
+The companion also derives the isolated MIPS matrix's complete 28-cell membership
+from pinned source, checks native and Node artifacts/raw bytes, and verifies its
+source-derived execution receipts and counts.
 
 ### Replay selected retained remote files
 
@@ -149,7 +158,9 @@ python3 doc/audit/2026-12-03/dos386-matrix/audit/replay-full-retained.py \
 This mode requires the complete original file inventory and the unchanged
 passed original audit, each with a recorded digest. Every selected member must
 match its original byte identity, and every original qualification report must
-be present. All files read by the deep DOS, package and EM regeneration checks
+be present. The original passed audit independently binds the full inventory's
+canonical digest, count and total bytes, including members omitted from the
+selected archive. All files read by the deep DOS, package and EM regeneration checks
 are mandatory. That includes all three raw EM rebuild tarballs, full and MIPS
 package trees, the legacy package ZIP alias, and every matrix artifact used by
 the original auditor.
@@ -208,7 +219,8 @@ JSON receipts below; they do not assert completion of the full browser matrix.
 | Receipt | Observed result |
 | --- | --- |
 | [Combined local audit 3](development-receipts/local-audit-3-package-matrix-controls-original-occam.json) | Package/source inventory, all 104 matrix observations, 16 real controls and original failed Occam attempt independently verified. |
-| [Final auditor controls](development-receipts/auditor-controls-final.json) | Passing retained evidence accepted; all eight deliberately corrupted variants rejected, including repaired hashes. |
+| [Final auditor controls](development-receipts/auditor-controls-inventory-binding.json) | Passing retained evidence accepted; all eight deliberately corrupted variants rejected, including repaired hashes; matches the core with full original-inventory binding. |
+| [Earlier auditor controls](development-receipts/auditor-controls-final.json) | Earlier core's successful nine-control receipt preserved before the full original-inventory binding was added. |
 | [Real controls](development-receipts/real-controls-audited.json) | Seven DOS86 and nine DOS386 controls checked from actual raw files. |
 | [Original Occam attempt audit](development-receipts/occam-original-failure-audited.json) | Audit passed; qualification remains failed at 63/64. |
 | [Occam retry audit](development-receipts/occam-retry-failure-audited.json) | Audit passed; qualification remains failed at 62/64. |
@@ -217,6 +229,7 @@ JSON receipts below; they do not assert completion of the full browser matrix.
 | [Initial Occam auditor failure](development-receipts/occam-audit-1-failed-auditor-parser.json) | Auditor parser did not yet accept source literal byte repetition; corrected parser and audit are retained separately. |
 | [Predecessor package authentication](development-receipts/previous-package-authentication-2.json) | Actual delivered package recovered from Git-pinned retained archive and all assets/payloads rehashed; this is preparation for the new remote comparison. |
 | [Initial package-authentication helper failure](development-receipts/previous-package-authentication-1-failed-metadata-shape.json) | Compared whole metadata objects with different informational path fields; corrected comparison retains exact byte/digest checks. |
+| [Isolated MIPS checker against prior evidence](development-receipts/isolated-mips-prior-retained-check.json) | Source-derived 28-cell membership per native/Node host and actual artifact/byte comparisons passed using the delivered predecessor's retained evidence. |
 
 The development audit errors are auditor/input errors, not additional guest
 qualification attempts. All receipts remain unchanged. The two real Occam

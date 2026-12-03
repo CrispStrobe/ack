@@ -11,6 +11,7 @@ import argparse
 import ast
 import base64
 import collections
+import gzip
 import hashlib
 import importlib.util
 import io
@@ -566,6 +567,30 @@ def local_package(repo, revision, expected, args, helper):
                       'payloads': len(observed), 'normalizedArchives': archives, 'sourceInventory': source, 'native': native}
 
 
+def inventory_original_members(archive, output):
+    """Bind every actual original ZIP file to the completed full audit."""
+    entries = []
+    directories = 0
+    for member in sorted(archive.infolist(), key=lambda row: row.filename):
+        if member.is_dir():
+            directories += 1
+            continue
+        hasher, size = hashlib.sha256(), 0
+        with archive.open(member) as stream:
+            for block in iter(lambda: stream.read(1024 * 1024), b''):
+                hasher.update(block)
+                size += len(block)
+        require(size == member.file_size, 'actual original ZIP member length')
+        entries.append({'path': member.filename, 'bytes': size, 'sha256': hasher.hexdigest()})
+    decoded = canonical({'schemaVersion': 1, 'files': entries}) + b'\n'
+    compressed = gzip.compress(decoded, mtime=0)
+    (output / 'original-files.json.gz').write_bytes(compressed)
+    return {'path': 'original-files.json.gz', **identity(compressed),
+            'decodedBytes': len(decoded), 'decodedSha256': digest(decoded),
+            'fileCount': len(entries), 'fileBytes': sum(row['bytes'] for row in entries),
+            'directoryEntries': directories, 'canonicalEntriesSha256': digest(canonical(entries))}
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--repo', required=True, type=Path)
@@ -630,6 +655,7 @@ def main():
                     if not name.endswith('/'):
                         safe_path(name)
                 require(sum(row.file_size for row in archive.infolist()) < 4 * 1024 ** 3 and archive.testzip() is None, 'bounded artifact content/CRC')
+                summary['originalFileInventory'] = inventory_original_members(archive, args.output)
                 manifest_bytes = read(archive, 'wasm/package/manifest.json')
                 manifest = load_json(manifest_bytes)
                 provisioning = read(archive, 'wasm/dos-test-deps/provisioning.json')

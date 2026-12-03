@@ -78,14 +78,23 @@ def original_metadata(evidence, retention, revision):
     audit.require(original['artifact'] == retention['originalArtifact']
                   and original['workflowRun'] == retention['workflowRun'], 'original Actions identity agreement')
     audit.require(original['verifier'] == audit.identity((HERE / 'verify-dos-artifact.py').read_bytes()), 'same independently controlled core verifier')
+    projected = sorted([{key: row[key] for key in ('path', 'bytes', 'sha256')} for row in rows], key=lambda row: row['path'])
+    bound_inventory = original['originalFileInventory']
+    audit.require(len(projected) == bound_inventory['fileCount']
+                  and sum(row['bytes'] for row in projected) == bound_inventory['fileBytes']
+                  and audit.digest(audit.canonical(projected)) == bound_inventory['canonicalEntriesSha256'],
+                  'complete original inventory independently bound by passed original audit')
     audit.require(original['packageAudit']['status'] == 'passed' and original['packageAudit']['source'] == revision
                   and original['packageAudit']['artifact'] == original['artifact'], 'original complete package audit')
+    audit.require(bound_inventory['fileCount'] + bound_inventory['directoryEntries'] == original['packageAudit']['outerZipEntries'],
+                  'original inventory covers every original ZIP entry')
     audit.require(sum(row['path'].endswith('/qualification.json') for row in rows)
                   == original['packageAudit']['otherQualificationTopLevelScan']['reports'], 'complete original qualification-report inventory')
     return {row['path']: row for row in rows}, original, {
         'originalArtifact': original['artifact'], 'workflowRun': original['workflowRun'],
         'originalAudit': audit.identity(original_audit_bytes), 'originalInventoryDecoded': audit.identity(decoded),
-        'originalFileCount': len(rows), 'originalFileBytes': sum(row['bytes'] for row in rows)}
+        'originalFileCount': len(rows), 'originalFileBytes': sum(row['bytes'] for row in rows),
+        'canonicalEntriesSha256': bound_inventory['canonicalEntriesSha256']}
 
 
 def retained_package_audit(reader, repo, revision, output):
@@ -208,6 +217,8 @@ def main():
         result['packageAudit'] = retained_package_audit(reader, args.repo, args.revision, args.output / 'package-audit')
         for field in ('packages', 'emRegeneration', 'otherQualificationTopLevelScan'):
             audit.require(result['packageAudit'][field] == original_audit['packageAudit'][field], 'retained/original package audit agreement: ' + field)
+        mips = module('audit-isolated-mips.py', 'retained_isolated_mips_membership')
+        result['isolatedMipsMembership'] = mips.audit_mips(reader, args.repo, args.revision, expected, result['packageAudit']['packages']['mips'])
         result['deliveredPackageComparison'] = package_comparison(reader, args.repo, args.revision, result['packageAudit'], args.output / 'package-comparison')
         used = [original_inventory[name] for name in sorted(reader.used)]
         used_bytes = (json.dumps({'files': used}, indent=2) + '\n').encode()

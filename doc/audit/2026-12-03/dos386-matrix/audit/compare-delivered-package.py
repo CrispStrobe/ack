@@ -131,6 +131,9 @@ def main():
         with zipfile.ZipFile(io.BytesIO(raw_artifact)) as archive:
             audit.require(archive.namelist().count('wasm/ack-wasm.zip') == 1, 'unique new full compiler ZIP')
             new_data = audit.read(archive, 'wasm/ack-wasm.zip')
+            mips = audit.module(Path(__file__).with_name('audit-isolated-mips.py'), 'independent_full_mips_membership')
+            expected = audit.source_expectations(args.repo, args.revision, audit.DEFAULT_BASELINE)
+            result['isolatedMipsMembership'] = mips.audit_mips(archive, args.repo, args.revision, expected, package_audit['packages']['mips'])
         prior_data, prior_audit, result['previousPackage'] = previous_package(args.repo, args.revision, args.previous_package)
         old, old_manifest, old_assets, old_payloads = rehash_package(prior_data, PREVIOUS_SOURCE, prior_audit['packages']['full'])
         new, new_manifest, new_assets, new_payloads = rehash_package(new_data, args.revision, package_audit['packages']['full'])
