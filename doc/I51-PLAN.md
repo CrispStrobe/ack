@@ -829,6 +829,44 @@ The main route. Split into small, separately reviewable steps.
   24x24 multiply would save about 28K cycles but was left out because it
   costs about 75 bytes.
 
+- **M3.18 Per-test size gaps**: done (2026-12-03). Measured (stc12
+  sweep, CI): over the 36 tests both compilers passed before, ACK's
+  images go from 1.00x to 0.95x SDCC's size (49969 -> 47524 bytes
+  against 49867) and from 1.12x to 1.05x its cycles; 19 of them are now
+  at or below SDCC's size (16 before).
+  - lang/cem/cemcom.ansi/idf.c: locals larger than a word are word
+    aligned, so a known-size initialised array (char k7[7] = "xyz")
+    takes the M3.16 blm copy too.
+  - mach/i51/be/fold.h: the branch folds of M3.15 never fired (be reads
+    a branch's label as a constant); they now do, labels nothing jumps
+    to any more go, and a trivial procedure whose branch folded is
+    inlined. A long expression of which a conversion keeps only the low
+    word or byte is computed in words (widenings go, long constants and
+    loads become word ones, adi ... xor of 4 become ones of 2). Signed
+    division and remainder of negative constants fold (the runtime
+    truncates toward zero). cms 2 tested only for zero is an xor 2.
+  - mach/i51/be/ra.h: a long shifted by a constant of 8 or more moves
+    whole bytes inline and calls the bit loop for the rest; .shr4 is a
+    bit loop again (M3.17's byte step cost every program 23 bytes).
+    4-byte idata variables are loaded and stored with MOV direct in the
+    register path (before: .ldi4/.sdi4 and the stack forms).
+  - mach/i51/libem: .csa and .csb no longer link each other; .blmf, a
+    forward-only copy, for blm from a data label to a local or another
+    label; .xcopy counts with DJNZ.
+  - lang/cem/libcc.ansi/i51/strcmp.s: strcmp in 54 bytes (189 in C).
+  - mach/i51/tests/narrow.c checks the narrowing and every constant long
+    shift count; fold.c gains negative divisions.
+  Per test (bytes, cycles; SDCC in brackets): localinit 1835 -> 1327
+  (1316), 10304 -> 7296; foldcii 1387 -> 1022 (1025), 4032 -> 3072;
+  andbool 2096 -> 1847 (1762), 6080 -> 5248; floatbench 4079 -> 3928
+  (3862), 574784 -> 526592 (466880); fold.c 1067 -> 776 (816); idata
+  2118 -> 1779 (1478), 12800 -> 11008; csa 1189 -> 1124 and csb 1197 ->
+  1117 (948); utf8 1013 -> 961 (866); wide 933 -> 848 (910); frames
+  3412 -> 3243 (2956).
+  Not done: setjmp (1.26x: longjmp and .blm in libc), idata (1.20x),
+  csa/csb (1.18x: the EM case runtime against inline tables), frames
+  and andbool (1.15x), utf8 (1.11x). A looped .fm8 or product clear in
+  float.s would save 5 to 18 bytes for 9K to 17K cycles: left out.
 ### M4 — Language matrix on `i51`
 
 Pascal, Modula-2 and ACK BASIC on `plat/stc12`, same cell discipline as the
