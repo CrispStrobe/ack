@@ -3712,6 +3712,81 @@ static int fold_sfr_test(char** ln, size_t i)
 	return 1;
 }
 
+/*
+ * A register R0..R5 set by "mov rN,X" that nothing reads before it is set
+ * again or the code reaches an EM label (.I: the model is flushed there,
+ * only R6:R7 carry a merge value) or jumps to one: the move goes (M3.19;
+ * the byte loads "movx a,@dptr; mov r2,a; mov r3,#0" before a compare
+ * of A), or a C procedure is called (R0..R3: arguments are on the EM
+ * stack or in R4..R7). Other calls, returns, other labels and jumps
+ * elsewhere end the search as reads. A line names the register as rN, @rN or its direct address.
+ */
+static int reg_named(const char* l, int r)
+{
+	char d[16];
+	if (names_reg(l, r))
+		return 1;
+	snprintf(d, sizeof d, "0x%02x", r);
+	return strstr(l, d) != NULL;
+}
+
+static int fold_dead_reg(char** ln, size_t i, size_t n)
+{
+	int r, k;
+	size_t j;
+	char d[16];
+	if (strncmp(ln[i], "\tmov r", 6) || ln[i][6] < '0' || ln[i][6] > '5' || ln[i][7] != ',')
+		return 0;
+	r = ln[i][6] - '0';
+	if (reg_named(ln[i] + 8, r) || strchr(ln[i], '!'))
+		return 0;
+	for (j = i + 1, k = 0; j < n && k < 40; j++)
+	{
+		const char* l = ln[j];
+		if (!l[0])
+			continue;
+		k++;
+		if (l[0] != '\t')
+		{
+			if (l[0] == '.' && l[1] == 'I')
+				break; /* an EM label: dead */
+			return 0;
+		}
+		if (reg_named(l, r))
+		{
+			snprintf(d, sizeof d, "\tmov r%d,", r);
+			if (!strncmp(l, d, strlen(d)) && !reg_named(l + strlen(d), r) && !strchr(l, '!'))
+				break; /* set again */
+			return 0;
+		}
+		if (r < 4 && !strncmp(l, "\tlcall _", 8))
+			break; /* a C procedure: arguments on the EM stack or in R4..R7 */
+		if (!strcmp(l, "\tlcall .pushd") || !strcmp(l, "\tlcall .asp2")
+		    || !strcmp(l, "\tlcall .asp4") || !strcmp(l, "\tlcall .asp6"))
+			continue; /* read DPTR or nothing (R6:R7 only set) */
+		if (!strncmp(l, "\tlcall", 6) || !strncmp(l, "\tacall", 6) || !strncmp(l, "\tret", 4)
+		    || !strncmp(l, "\tjmp", 4) || !strncmp(l, "\t.data", 6))
+			return 0;
+		if (l[1] == 'j' || !strncmp(l, "\tsjmp", 5)
+		    || !strncmp(l, "\tljmp", 5) || !strncmp(l, "\tcjne", 5) || !strncmp(l, "\tdjnz", 5))
+		{
+			/* a jump: its target the last operand */
+			const char* c = strrchr(l, ',');
+			const char* tg = c ? c + 1 : strchr(l + 1, ' ');
+			while (tg && (*tg == ' ' || *tg == '\t'))
+				tg++;
+			if (!tg || tg[0] != '.' || tg[1] != 'I')
+				return 0;
+			if (!strncmp(l, "\tsjmp", 5) || !strncmp(l, "\tljmp", 5))
+				break;
+		}
+	}
+	if (j >= n || k >= 40)
+		return 0;
+	ln[i][0] = 0;
+	return 1;
+}
+
 static void peephole(char* text)
 {
 	char** ln = NULL;
@@ -3749,7 +3824,7 @@ static void peephole(char* text)
 				changed = 1;
 				continue;
 			}
-			if (fold_dead_move(ln, i))
+			if (fold_dead_move(ln, i) || fold_dead_reg(ln, i, n))
 			{
 				changed = 1;
 				continue;
