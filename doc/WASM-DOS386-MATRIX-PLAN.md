@@ -2,7 +2,9 @@
 
 Status: full native/Node/three-browser qualification, all applicable CI and
 the independent original-artifact audit pass at `51c3e61b`; portable retained
-replay also passes and delivery remains open. The
+replay also passes and delivery is complete at `ea20570b4`. The
+[delivery receipt](audit/2026-12-03/dos386-matrix/delivery-review/completed-delivery.json)
+verifies the exact candidate tree and both remote refs. The
 [continuation record](WASM-DOS386-MATRIX-2026-12-03.md) separates the passing
 new matrix/adapter controls from the preserved local Occam timeouts.
 The [DOS86 continuation](WASM-DOS-MATRIX-2026-12-03.md) is delivered at observed
@@ -53,7 +55,7 @@ DOS386 runner is required.
 - [x] Complete portable verification of the full retained evidence: all 24,476
   files/modes, original inventory binding and three rejection/acceptance
   controls pass.
-- [ ] Update complete matrix totals from actual receipts and deliver the
+- [x] Update complete matrix totals from actual receipts and deliver the
   reviewed implementation without rewriting shared history.
 
 All 28 cells pass after the 24-cell DOS86 expansion. Actual complete reports

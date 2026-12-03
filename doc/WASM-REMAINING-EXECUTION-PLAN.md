@@ -1,8 +1,10 @@
 # Remaining hosted-matrix target execution
 
-Status: planning only, based on repository source reviewed at `51c3e61b`.
-Finish the [DOS386 delivery](WASM-DOS386-MATRIX-2026-12-03.md)
-before beginning another implementation. Its source-bound full qualification
+Status: the bounded MINIX68K C pilot is the active implementation scope.
+The [DOS386 delivery](WASM-DOS386-MATRIX-2026-12-03.md) completed at `ea20570b4`;
+its [delivery receipt](audit/2026-12-03/dos386-matrix/delivery-review/completed-delivery.json)
+verifies both remote refs and the exact reviewed tree. The following assessment
+was based on repository source reviewed at `51c3e61b`. Its source-bound full qualification
 now records 132 excluded execution cells across the five targets below. Compilation and
 hosted/native artifact comparisons retain their separate qualification.
 

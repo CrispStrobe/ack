@@ -17,7 +17,8 @@ including 364 raw DOS observations, 16 real adapter controls and the separate
 64-case Occam DOS gate. Compiler/runtime source is unchanged, and all 145
 non-manifest assets, 551 payloads and 218 normalized archives match the
 delivered predecessor package. Portable retained replay also passes;
-[PR #126](https://github.com/CrispStrobe/ack/pull/126) delivery remains open.
+[PR #126](https://github.com/CrispStrobe/ack/pull/126) is delivered at `ea20570b4`,
+with both remote refs verified by the [delivery receipt](doc/audit/2026-12-03/dos386-matrix/delivery-review/completed-delivery.json).
 The two failed local Occam timeout attempts retain their own evidence.
 
 The preceding [DOS86 delivery review](doc/audit/2026-12-03/dos86-matrix/delivery-review/completed-delivery.json)
@@ -313,7 +314,7 @@ cells, taking each full host to 460 checked executions and 132 explicit exclusio
 artifacts run in native DOSBox-X. The complete three-engine editor, embedding,
 CP/M worker and offline gates and actual library regeneration pass. Full
 package/original-artifact audits pass. Portable retained replay passes; PR #126
-delivery remains open; the preceding DOS86 delivery is verified at `5c3d21e9`.
+is delivered at `ea20570b4`; the preceding DOS86 delivery is verified at `5c3d21e9`.
 
 The verified predecessor `8ae423cd` package contains 148 language/platform pairs. Two
 independent fixtures at `-O0` and `-O1` pass **592 native/hosted byte comparisons
@@ -424,8 +425,8 @@ applicable CI and the independent original-artifact audit at `51c3e61b`,
 including all 24 DOS86 and 28 DOS386 cells. Full matrices record 460 checked
 executions and 132 explicit exclusions per host. The preceding external
 PR #125 merge and both remote refs were verified at `5c3d21e9`.
-Current work in [PLAN.md](PLAN.md) finishes
-PR #126 delivery before the [MINIX68K pilot](doc/WASM-REMAINING-EXECUTION-PLAN.md).
+PR #126 is delivered at `ea20570b4`. Current work in [PLAN.md](PLAN.md) is the
+bounded [MINIX68K C pilot](doc/WASM-REMAINING-EXECUTION-PLAN.md).
 Subsequent work broadens runtime and link qualification beyond the
 fixed fixtures, continues reducing corpus failures, and tracks the remaining
 spec-004 prose/ucsim-stc parity with the external debug-symbol work.
