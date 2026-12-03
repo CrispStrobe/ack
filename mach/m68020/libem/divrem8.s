@@ -30,7 +30,11 @@ xl=28
 	clr.l	d2		! remainder in d2:d3
 	rts
 
-1:	! Here y >= 2**32.
+1:	! For y >= 2**63 the quotient is only 0 or 1.  Handle
+	! this before normalization: right=32 needs a zero left shift.
+	tst.l	d1
+	bmi	2f
+	! Here 2**32 <= y < 2**63.
 	move.l	d0, a0		! save xh
 	move.l	d1, a1		! save yh
 	move.l	d7, a2		! save caller's d7
@@ -73,4 +77,20 @@ xl=28
 	addx.l	d7, d2		! fix remainder
 1:	clr.l	d0		! d0:d1 = quotient
 	move.l	a2, d7		! restore caller's d7
+	rts
+
+2:	! High words in d0/d1 are magnitudes from the signed wrappers;
+	! the stack may still contain their original signed high words.
+	move.l	d0, d2
+	move.l	(xl, sp), d3
+	sub.l	(yl, sp), d3
+	subx.l	d1, d2		! d2:d3 = x - y (modulo 2**64)
+	bcc	3f
+	add.l	(yl, sp), d3
+	addx.l	d1, d2		! x < y: restore x as the remainder
+	clr.l	d0
+	clr.l	d1		! d0:d1 = 0
+	rts
+3:	clr.l	d0
+	move.l	#1, d1		! x >= y: d0:d1 = 1, remainder is x - y
 	rts

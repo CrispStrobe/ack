@@ -199,26 +199,42 @@ def run(command, directory, env, timeout, stem):
     started = time.monotonic()
     record = {'command': command, 'cwd': str(directory), 'timeoutSeconds': timeout,
               'returnCode': None, 'timedOut': False}
-    try:
-        child = subprocess.Popen(command, cwd=directory, env=env, stdout=subprocess.PIPE,
-                                 stderr=subprocess.PIPE, start_new_session=True)
+    stdout_path = directory / (stem + '.stdout')
+    stderr_path = directory / (stem + '.stderr')
+    # File-backed capture lets us notice a signaled leader even when a surviving
+    # descendant still holds its output descriptors. Match the process-group
+    # cleanup policy in test-em-library-rebuild.py before hashing any evidence.
+    with stdout_path.open('wb') as stdout, stderr_path.open('wb') as stderr:
         try:
-            stdout, stderr = child.communicate(timeout=timeout)
-        except subprocess.TimeoutExpired:
-            record['timedOut'] = True
+            child = subprocess.Popen(command, cwd=directory, env=env, stdout=stdout,
+                                     stderr=stderr, start_new_session=True)
+
+            def signal_group(number):
+                try:
+                    os.killpg(child.pid, number)
+                except ProcessLookupError:
+                    pass  # The entire group may already have exited.
+
             try:
-                os.killpg(child.pid, signal.SIGKILL)
-            except ProcessLookupError:
-                pass  # The group may finish between the timeout and cleanup.
-            stdout, stderr = child.communicate()
-        record['returnCode'] = child.returncode
-    except OSError as error:
-        stdout, stderr = b'', str(error).encode()
-        record['launchError'] = str(error)
+                record['returnCode'] = child.wait(timeout=timeout)
+            except subprocess.TimeoutExpired:
+                record['timedOut'] = True
+                signal_group(signal.SIGTERM)
+                try:
+                    record['returnCode'] = child.wait(timeout=5)
+                except subprocess.TimeoutExpired:
+                    pass
+            finally:
+                if record['timedOut'] or (record['returnCode'] is not None
+                                          and record['returnCode'] < 0):
+                    signal_group(signal.SIGKILL)
+                    record['returnCode'] = child.wait()
+        except OSError as error:
+            stderr.write(str(error).encode())
+            record['launchError'] = str(error)
     record['durationSeconds'] = round(time.monotonic() - started, 6)
-    for name, data in [('stdout', stdout), ('stderr', stderr)]:
-        path = directory / (stem + '.' + name)
-        path.write_bytes(data)
+    for name, path in [('stdout', stdout_path), ('stderr', stderr_path)]:
+        data = path.read_bytes()
         record[name + 'Path'] = str(path)
         record[name + 'Sha256'] = sha(path)
         record[name + 'Hex'] = data.hex()
