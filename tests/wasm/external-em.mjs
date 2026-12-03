@@ -63,7 +63,7 @@ await writeFile(resolve(nativeDir, 'program22.e'), fixture22);
 await control('capability-declared', async () => {
     const caps = await getCompilerCapabilities({baseURL: packageURL});
     assert.deepEqual(caps.externalEm?.models, {
-        em22: {word: 2, pointer: 2, targets: ['em22', 'cpm', 'pc86']},
+        em22: {word: 2, pointer: 2, targets: ['em22', 'cpm', 'pc86', 'msdos86']},
         em44: {word: 4, pointer: 4, targets: ['em44', 'linux386']},
     });
     assert.deepEqual(caps.externalEm.runtimes, ['c']);
@@ -133,6 +133,12 @@ if (args['--native-ackdir']) {
     });
 }
 async function run22(artifact, target) {
+    if (target === 'msdos86') {
+        assert.ok(artifact.length > 0 && artifact.length <= 0xff00);
+        assert.ok(!['MZ', 'ZM', '\x7fELF'].some(magic => Buffer.from(artifact).subarray(0, magic.length)
+            .equals(Buffer.from(magic))));
+        return {artifactSha256: sha(artifact)};
+    }
     if (target === 'pc86') {
         assert.ok(artifact.length > 512 && artifact.length <= 512 + 0x10000);
         assert.deepEqual([...artifact.subarray(510, 512)], [0x55, 0xaa]);
@@ -169,7 +175,7 @@ sys.stdout.buffer.write(body)
     assert.equal(Buffer.from(result.stdout).toString('latin1'), stdout);
     return {artifactSha256: sha(artifact), stdoutSha256: sha(result.stdout)};
 }
-for (const [target, file] of [['em22', 'em22.out'], ['cpm', 'em22.com'], ['pc86', 'em22.img']]) {
+for (const [target, file] of [['em22', 'em22.out'], ['cpm', 'em22.com'], ['pc86', 'em22.img'], ['msdos86', 'em22-dos.com']]) {
     for (const optimize of [0, 1]) {
         await control(`readable-em22-${target}-O${optimize}`, async () => {
             const result = await compile({'program22.e': fixture22}, target, optimize, 'em22');
@@ -188,7 +194,13 @@ for (const [target, file] of [['em22', 'em22.out'], ['cpm', 'em22.com'], ['pc86'
             native(['-m' + target, '-c.k', 'program22.e'], nativeDir);
             const result = await compile({'program22.k': await readFile(resolve(nativeDir, 'program22.k'))},
                 target, 0, 'em22');
-            return run22(result.artifact, target);
+            const detail = await run22(result.artifact, target);
+            if (target === 'msdos86') {
+                native(['-m' + target, '-O0', '-.c', 'program22.k', '-o', file], nativeDir);
+                assert.equal(detail.artifactSha256, sha(await readFile(resolve(nativeDir, file))));
+                detail.nativeBytes = 'equal';
+            }
+            return detail;
         });
     }
 }
