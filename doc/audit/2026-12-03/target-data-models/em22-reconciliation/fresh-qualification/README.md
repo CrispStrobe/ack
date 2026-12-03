@@ -36,11 +36,24 @@ manifest and archive identity. Preserve each retained report's actual source.
 | `4b3465d7` | [Consumers](https://github.com/CrispStrobe/ack/actions/runs/47137608986) | Both consumer jobs; the only following `08dbcd67` change is retaining two CI report paths |
 | `5a29457d` | [PR #143 Linux](https://github.com/CrispStrobe/ack/actions/runs/47135434238) | The four inherited test/workflow files, including independent asm51 reference checks |
 
-At this checkpoint numerical, both consumer jobs and PR #143's Linux gate
-passed. Fresh `08dbcd67` Linux and Wasm runs are still in progress; the new
-descriptor/live-layout step has passed. Final workflow outcomes and inspection
-of the newly retained artifact remain required before integration. This is not
-a merge or compatibility-branch promotion receipt.
+At this checkpoint fresh `08dbcd67` Linux and numerical, both consumer jobs,
+and PR #143's Linux gate passed. The full Wasm run remains in progress; the new
+descriptor/live-layout step has passed. Its final workflow outcome and
+inspection of the newly retained artifact remain required before integration.
+This is not a merge or compatibility-branch promotion receipt.
+
+## Retained native receipts
+
+[native-retained-review.json](native-retained-review.json) checks the original
+GitHub artifact digests and raw native reports at `08dbcd67`. The relocated
+package passed 32 compile checks: 16 Linux i386/m68k executions with exact
+output, plus 16 CP/M/DOS compile-only checks. The original staging directory
+was hidden during relocation and restored afterward. External-EM reports
+record all 20 expected cases passing, with both fixture hashes matched against
+pinned Git. The original [external-EM ZIP](native-external-em.zip) and
+[package-check ZIP](native-package-check.zip) preserve the raw observations.
+This review does not rerun programs or independently download the native
+compiler package; pc86 keeps its framed-console convention.
 
 ## Next independent increment
 

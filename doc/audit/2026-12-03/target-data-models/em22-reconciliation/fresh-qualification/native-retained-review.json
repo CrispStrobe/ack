@@ -1,0 +1,163 @@
+{
+  "artifacts": [
+    {
+      "bytes": 1437,
+      "file": "native-external-em.zip",
+      "githubArtifactDigestMatched": true,
+      "id": 15743763855,
+      "sha256": "f7343884085a42d54f61f8ae05f9d245cd15ea95e42e36e0f947196a00bdfbaa",
+      "source": "08dbcd67e99a40c3768cd7ae060afabd4e8b82dc",
+      "workflowRun": 47138709730
+    },
+    {
+      "bytes": 18404,
+      "file": "native-package-check.zip",
+      "githubArtifactDigestMatched": true,
+      "id": 15745063747,
+      "sha256": "9c78e7465a69d6389df347e298a4e41ac63989494f85acbee9575137d49032d9",
+      "source": "08dbcd67e99a40c3768cd7ae060afabd4e8b82dc",
+      "workflowRun": 47138709730
+    }
+  ],
+  "externalEm": {
+    "caseResults": [
+      {
+        "detail": "exit 42",
+        "name": "em44-O0",
+        "pass": true
+      },
+      {
+        "detail": "exit 42",
+        "name": "em44-O",
+        "pass": true
+      },
+      {
+        "detail": "exit 42",
+        "name": "linux386-O0",
+        "pass": true
+      },
+      {
+        "detail": "exit 42",
+        "name": "linux386-O",
+        "pass": true
+      },
+      {
+        "detail": "exit 42",
+        "name": "em22-O0",
+        "pass": true
+      },
+      {
+        "detail": "exit 42",
+        "name": "em22-O",
+        "pass": true
+      },
+      {
+        "detail": "exit 0",
+        "name": "cpm-O0",
+        "pass": true
+      },
+      {
+        "detail": "exit 0",
+        "name": "cpm-O",
+        "pass": true
+      },
+      {
+        "detail": "framed",
+        "name": "pc86-O0",
+        "pass": true
+      },
+      {
+        "detail": "framed",
+        "name": "pc86-O",
+        "pass": true
+      },
+      {
+        "detail": [
+          "86ae07f1885cfb19115d6f33a50e30bfb433067b4c5747f7a325b09907beb365"
+        ],
+        "name": "em44-compact-encoding-deterministic",
+        "pass": true
+      },
+      {
+        "detail": "",
+        "name": "em44-compact-module-executes",
+        "pass": true
+      },
+      {
+        "detail": [
+          "3fdda76bee2423f25e0918b3b868fbbffdf0601b077abc5097a8d413043c66f1"
+        ],
+        "name": "em22-compact-encoding-deterministic",
+        "pass": true
+      },
+      {
+        "detail": "",
+        "name": "em22-compact-module-executes",
+        "pass": true
+      },
+      {
+        "detail": "",
+        "name": "ack-refuses-model-mismatch",
+        "pass": true
+      },
+      {
+        "detail": "",
+        "name": "ack-refuses-em44-module-on-em22",
+        "pass": true
+      },
+      {
+        "detail": "",
+        "name": "ack-refuses-missing-header",
+        "pass": true
+      },
+      {
+        "detail": "observed exit 0",
+        "name": "runtime-less-link-loses-status",
+        "pass": true
+      },
+      {
+        "detail": "",
+        "name": "driver-cli-builds",
+        "pass": true
+      },
+      {
+        "detail": [],
+        "name": "no-intermediates-in-source-tree",
+        "pass": true
+      }
+    ],
+    "cases": 20,
+    "commands": 33,
+    "fixtures": {
+      "em22": {
+        "path": "tests/external-em/program22.e",
+        "sha256": "2901a3386ff4bc3aed3d098b4ec9aec5edc0f30ebac366738e6307161531bfb4"
+      },
+      "em44": {
+        "path": "tests/external-em/program.e",
+        "sha256": "ff1fe9f3774057c44d30a98b3d53de6f6861c5197ab8020bfc3f506577a2fb9b"
+      }
+    },
+    "sourceBinding": "Artifact metadata identifies exact CI source 08dbcd67; fixture bytes independently match pinned Git. The report itself does not contain a complete compiler source identity."
+  },
+  "limits": [
+    "No local compiler or target rerun; this audits retained CI reports and original archive digests.",
+    "Native compiler package bytes were not downloaded independently in this narrow review.",
+    "CP/M and DOS package smoke entries are compilation-only; pc86 external EM uses its explicit framed-console convention."
+  ],
+  "packageRelocation": {
+    "archiveSha256": "c7b7554b85241a51c761d2eeba0471450941d06516873723f6df588627cd5afb",
+    "compiled": 32,
+    "compiledOnly": 16,
+    "executedOutputChecked": 16,
+    "gitTree": "48615c8ccce79a6e229e8bef4885345026395910",
+    "host": "Linux-7.0.0-1020-azure-x86_64-with-glibc2.39",
+    "manifestSha256": "9d0e0bdb247c11dbb1ef34ab2194230ee0e2ee7c38a78b4d61d5c336895d5597",
+    "source": "08dbcd67e99a40c3768cd7ae060afabd4e8b82dc",
+    "stagingHidden": true,
+    "stagingRestored": true
+  },
+  "schemaVersion": 1,
+  "source": "08dbcd67e99a40c3768cd7ae060afabd4e8b82dc",
+  "status": "passed"
+}
