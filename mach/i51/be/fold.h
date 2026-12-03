@@ -11,10 +11,10 @@
  * one that never jumps goes, and so does the code from a bra up to the
  * label it jumps to when no other label lies between.
  *
- * Folded: adi adu sbi sbu mli mlu and ior xor sli slu sri sru dvu rmu (dvi
- * rmi with operands not negative), ngi com cmi cmu cms of 2 and 4 bytes,
- * cii ciu cui cuu between 1, 2 and 4 bytes, beq bne blt ble bgt bge and
- * zeq zne zlt zle zgt zge. Nothing that would trap (a division by zero,
+ * Folded: adi adu sbi sbu mli mlu and ior xor sli slu sri sru dvu rmu dvi
+ * rmi (truncating toward zero, as the runtime does), ngi com cmi cmu cms
+ * of 2 and 4 bytes, cii ciu cui cuu between 1, 2 and 4 bytes, beq bne blt
+ * ble bgt bge and zeq zne zlt zle zgt zge. Nothing that would trap (a division by zero,
  * a shift out of range) is folded.
  */
 
@@ -94,7 +94,9 @@ static int fold_binary(int op, int size, unsigned long x, unsigned long y, unsig
 			*r = op == op_dvu ? x / y : x % y;
 			break;
 		case op_dvi: case op_rmi:
-			if (sx < 0 || sy <= 0)
+			/* the runtime truncates toward zero, as C does; not the
+			 * one quotient that does not fit */
+			if (sy == 0 || (sy == -1 && sx == (size == 4 ? -2147483647L - 1 : -32768L)))
 				return 0;
 			*r = op == op_dvi ? (unsigned long)(sx / sy) : (unsigned long)(sx % sy);
 			break;
