@@ -1906,12 +1906,13 @@ static void analyse(void)
 		for (k = 3; k < 7; k++)
 			q[k].em_opcode = op_nop, q[k].em_argtype = 0;
 	}
-	/* long compares against a constant before a branch: ra.h inlines
-	 * them while they cost less than linking .cms4 */
+	/* long compares against a nonzero constant before a branch: ra.h
+	 * inlines them while they cost less than linking .cms4 */
 	for (i = 1; i + 1 < nbody; i++)
 		if (body[i].em_type == EM_MNEM && body[i].em_opcode == op_cms
 		    && body[i].em_argtype == cst_ptyp && body[i].em_cst == 4
 		    && body[i - 1].em_type == EM_MNEM && body[i - 1].em_opcode == op_ldc
+		    && body[i - 1].em_argtype == cst_ptyp && body[i - 1].em_cst != 0
 		    && body[i + 1].em_type == EM_MNEM
 		    && (body[i + 1].em_opcode == op_zeq || body[i + 1].em_opcode == op_zne))
 			cms4_sites++;
