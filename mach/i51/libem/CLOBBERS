@@ -209,9 +209,12 @@
 .sig         A C DPTR R2 R3 R6 R7 .tf .sp .trp SP
 .sil         A C DPTR R2 R3 R6 R7 .tf .sp SP
 .sim         A DPTR R6 R7 .tf .sp .trp SP
+.sl4         A C R2 R4 R5 R6 R7 SP
 .sli2        A C DPTR R2 R6 R7 .tf .sp SP
 .sli4        A C DPTR R2 R3 R4 R5 R6 R7 .tf .sp SP
 .sli4r       A C R2 R4 R5 R6 R7 SP
+.sr4i        A C R2 R4 R5 R6 R7 PSW SP
+.sr4u        A C R2 R4 R5 R6 R7 PSW SP
 .sri2        A C DPTR R2 R6 R7 .tf .sp SP
 .sri4        A C DPTR R2 R3 R4 R5 R6 R7 .tf .sp PSW SP
 .sri4r       A C R2 R4 R5 R6 R7 PSW SP

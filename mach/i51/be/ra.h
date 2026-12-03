@@ -1921,6 +1921,45 @@ static int ra_quad(struct e_instr* p)
 			 * the count into R2:R3 */
 			if (!four || nv < 1)
 				return 0;
+			if (vs[nv - 1].k == VC && vs[nv - 1].v >= 8 && vs[nv - 1].v < 32)
+			{
+				/* a constant count of 8 or more: whole bytes here,
+				 * the bits left by the runtime's loop */
+				int c = (int)vs[nv - 1].v, k = c / 8, i;
+				if (nv >= 3)
+				{
+					flush_below(3);
+					place_quad(0, Q47);
+				}
+				else
+				{
+					flush_below(1);
+					emitf("\tlcall .pop32\n");
+				}
+				nv = 0;
+				if (op == op_sli || op == op_slu)
+				{
+					for (i = 7; i >= 4 + k; i--)
+						emitf("\tmov a,r%d\n\tmov r%d,a\n", i - k, i);
+					emitf("\tclr a\n");
+					for (; i >= 4; i--)
+						emitf("\tmov r%d,a\n", i);
+				}
+				else
+				{
+					for (i = 4; i + k <= 7; i++)
+						emitf("\tmov a,r%d\n\tmov r%d,a\n", i + k, i);
+					/* (A holds the old R7) */
+					emitf(op == op_sri ? "\trlc a\n\tsubb a,0xe0\n" : "\tclr a\n");
+					for (; i <= 7; i++)
+						emitf("\tmov r%d,a\n", i);
+				}
+				if (c % 8)
+					emitf("\tmov r2,#%d\n\tlcall .s%s\n", c % 8,
+					    op == op_sri ? "r4i" : op == op_sru ? "r4u" : "l4");
+				push_quad(Q47);
+				return 1;
+			}
 			if (nv >= 3)
 			{
 				flush_below(3);
