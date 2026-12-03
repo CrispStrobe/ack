@@ -172,6 +172,9 @@ def programs():
         p.body.append('    }')
     for index, value in enumerate([MINIMUM, MINIMUM + 1, -1, MAXIMUM]):
         p.emit('call.signed.%d' % index, 'wide_signed(%s)' % literal(value, True), value, signed=True)
+    p.body.append('    wide_live_pointers();')
+    p.expected.extend('call.pointer%d=%016x\n' % (index, value)
+                      for index, value in enumerate([0, 19, 0, 19]))
     result['conversions-calls'] = (*p.result(), True)
 
     p = Program()

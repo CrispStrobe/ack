@@ -37,5 +37,6 @@ static void emit_s(const char* label, S64 value) { observe(label, &value); }
 
 U64 wide_mix(U64 first, unsigned int tag, U64 second);
 S64 wide_signed(S64 value);
+void wide_live_pointers(void);
 
 #endif

@@ -30,7 +30,8 @@ linking), requiring exactly `@@FINISHED\n` without failure messages.
 The other six fixtures cover literal spellings and exact static values,
 constant/runtime arithmetic, unsigned constant/variable shifts, large unsigned
 and signed divisors, narrow/wide conversions, separate-unit calls with live
-caller values, and `printf`/`scanf`. Python arbitrary-precision arithmetic
+caller values and four live pointers across division helpers, and
+`printf`/`scanf`. Python arbitrary-precision arithmetic
 computes the expected values. The target observer reads bytes through unsigned
 characters, so target 64-bit formatting, shifting, comparisons and repeated
 target-side expected constants do not implement that oracle. The separate
@@ -43,3 +44,32 @@ shift counts stay in 0..63, signed quotients truncate toward zero, and
 `INT64_MIN / -1` (including remainder) is excluded. Historical inherited
 fixtures keep their original dialect assumptions. No language-wide conformance
 or coverage of every 64-bit operand is inferred from this bounded gate.
+
+## Constant-expression diagnostics
+
+The separate frontend gate checks invalid constant division, remainder and
+shift counts before the compiler performs host arithmetic. It also checks
+valid promotions and operands that must remain unevaluated, including `sizeof`,
+short-circuit expressions and conditional branches:
+
+```sh
+python3 tests/wide-integers/constant-errors.py \
+  --ack /absolute/compiler/staging/bin/ack \
+  --compiler-source "$(git rev-parse HEAD)" \
+  --platform linux386 --runner qemu-i386 \
+  --output /absolute/fresh/constant-evidence
+```
+
+Repeat with `--platform linux68k --runner qemu-m68k` for the other target.
+Each target has 48 required diagnostics, 97 accepted frontend controls and
+two linked execution checks at `-O0`/`-O6`. Omitting `--runner` runs the 145
+frontend checks only; that is the native macOS/Windows CI scope. The source
+revision is caller-declared and recorded separately from the harness revision
+and actual driver/frontend hashes. A compiler crash, timeout or sanitizer
+failure never counts as a successful diagnostic. Reports and generated inputs
+remain in the selected fresh output directory even on failure.
+
+The [first boundary audit](../../doc/W64-INTEGER-BOUNDARIES-2026-12-03.md)
+records failures before the repairs, qualification results and remaining W64
+work. The [EM transport audit](../../doc/W64-EM-TRANSPORT-2026-12-03.md) records
+the distinct full-EM load-image and interpreter limits.

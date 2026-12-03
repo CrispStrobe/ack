@@ -1136,6 +1136,16 @@ Interpreted EM execution does not imply a direct Wasm application backend.
 
 ### F4. Exact64 values, wider models and native64 targets (W64-1–W64-4)
 
+**First bounded W64-1 increment:**
+[#134](https://github.com/CrispStrobe/ack/pull/134) records the
+[C integer boundary audit and repairs](doc/W64-INTEGER-BOUNDARIES-2026-12-03.md)
+on existing Linux i386/m68020 targets. It adds independent execution oracles,
+compiler-diagnostic controls and retained failures before the repairs. The
+[EM transport and language inventory](doc/W64-EM-TRANSPORT-2026-12-03.md)
+measures exact typed-constant transport and the remaining assembler/interpreter
+refusals. Qualification and delivery status live in that audit; this increment
+does not close the complete operation/target/serialization matrix below.
+
 - [ ] W64-1: audit the existing Linux i386 long-long path; implement exact
   signed/unsigned64 parsing, constants, EM encoding, optimization, interpreter,
   runtime/conversions, calls, formatted I/O and exact serialization. Supply

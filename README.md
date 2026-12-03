@@ -109,7 +109,16 @@ python3 tests/frontend/check.py --ack .obj/staging/bin/ack \
     --platform linux386 --runner qemu-i386
 python3 tests/frontend/check.py --ack .obj/staging/bin/ack \
     --platform linux68k --runner qemu-m68k
+python3 scripts/test-wide-integers.py --staging .obj/staging \
+    --compiler-source . --target linux386 --target linux68k \
+    --output .obj/wide-integers
 ```
+
+The [wide-integer gate](tests/wide-integers/README.md) checks exact C
+`long long` values on those existing 32-bit targets. Its
+[boundary audit](doc/W64-INTEGER-BOUNDARIES-2026-12-03.md) and
+[EM transport inventory](doc/W64-EM-TRANSPORT-2026-12-03.md) distinguish tested
+native operations from the remaining full-interpreter and wider-model work.
 
 The [release guide](doc/RELEASING.md) explains package manifests, checksums,
 `ACKDIR`, host prerequisites and relocation evidence. Historical build notes

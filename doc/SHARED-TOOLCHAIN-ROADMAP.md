@@ -42,8 +42,12 @@ described under [EM01](#em01), without closing that complete task. Open #127
 remained at `a6d738d9` and open #131's i51 floating-runtime work at `a6db722a`;
 their implementation is excluded from this reconciliation. The earlier
 planning/preflight observations above retain their original identities.
-The W64-1 audit is underway separately; this checkpoint records no new numeric
-capability or completed audit result.
+Subsequent W64-1 work is recorded in the
+[integer boundary audit](W64-INTEGER-BOUNDARIES-2026-12-03.md) and the
+[EM transport/language inventory](W64-EM-TRANSPORT-2026-12-03.md), with separate
+source identities and qualification gates. Open #133 supplies the concurrent
+browser external-EM lane; its review and integration remain independent of
+the native integer repairs.
 
 | Repository | Existing strength to preserve and share | Scope that must remain explicit |
 | --- | --- | --- |
@@ -492,6 +496,17 @@ integer64 operations. Audit [Linux i386's descriptor](../plat/linux386/descr),
 [EM44's descriptor](../plat/em44/descr), [integer dispatch](../util/int/text.h),
 [integer arithmetic](../util/int/do_intar.c),
 [conversions](../util/int/do_conv.c) and the existing runtime helpers first.
+
+**Bounded audit progress:** [#134](https://github.com/CrispStrobe/ack/pull/134)
+repairs measured C constant-folding and existing i386/m68020 runtime/codegen
+defects and introduces an independent integer oracle. The
+[implementation receipt](W64-INTEGER-BOUNDARIES-2026-12-03.md) retains exact
+before/after identities and delivery status. The
+[EM inventory](W64-EM-TRANSPORT-2026-12-03.md) checks typed I8/U8 transport through
+both optimizer routes and documents full-assembler/interpreter refusal plus
+the other six language families' current mappings. The complete matrix,
+wide full-EM execution, small-target helpers and browser serialization below
+remain open.
 
 - [ ] Produce a signed/unsigned operation matrix for every frontend, EM
   encoder/decoder/assembler, optimizer, interpreter, native backend and
