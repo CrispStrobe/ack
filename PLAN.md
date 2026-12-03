@@ -9,9 +9,10 @@ Completed work needs linked evidence; an unchecked step is a proposal, not a
 support claim.
 
 **Current priority (2026-12-03): the scoped 24-cell `msdos86` matrix execution
-adapter.** The [DOS86 plan](doc/WASM-DOS-MATRIX-PLAN.md) remains unimplemented;
-its strict guest-status and output checks must pass before adding executed
-cells to the existing totals.
+adapter.** Implementation and qualification are tracked in the
+[DOS86 continuation](doc/WASM-DOS-MATRIX-2026-12-03.md), following the
+[scoped plan](doc/WASM-DOS-MATRIX-PLAN.md). Strict guest-status and output checks
+must pass before adding executed cells to the existing totals.
 
 **Completed delivery:** PR #123 merged at observed checkpoint `4d6f67e0`,
 and `default` advanced from `4ce1a9b1` without forcing. The
