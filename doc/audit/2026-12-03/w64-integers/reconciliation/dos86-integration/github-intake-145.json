@@ -1,0 +1,588 @@
+{
+  "schemaVersion": 1,
+  "pr": {
+    "url": "https://github.com/CrispStrobe/ack/pull/145",
+    "number": 145,
+    "state": "closed",
+    "merged": true,
+    "mergeable": false,
+    "draft": false,
+    "body": "Adds **`msdos86`**, an 8086 MS-DOS `.COM` program, as a fourth EM22 destination, after `em22`, `cpm` and `pc86`. It is the first 16-bit native destination with a real exit status and a file system.\n\n## Changes\n- `scripts/external-em.py`:\n  - `em22` targets `msdos86`;\n  - `check_dos_com` validates a bounded raw `.COM` program (refusing empty, `MZ` and ELF images);\n  - the declared facts are: exit status available, CR LF console.\n- `tests/external-em/check.py --dosbox`:\n  - runs the program with the shared INT 21h launcher (`scripts/dos_execution.py`) under the hash-pinned DOSBox-X;\n  - requires exact stdout, empty stderr and the actual DOS termination word `2a 00`: main returned 42 with a normal termination type;\n  - new unit checks cover the request, the refusal of `msdos86` as an EM44 target, `.COM` validation and the termination-word rule.\n- `scripts/dos_execution.py`: optional `expected_exit` (default 0) on `evaluate_dos_result`, `execute_dos_artifact` and `execute_dos86_artifact`. Existing callers are unchanged.\n- CI: the external-EM step moves after the Linux job's existing \"Execute both DOS Occam runtimes\" step and sources its `env.sh`, so nothing is downloaded twice. The instruction-budget step stays where it was.\n- Docs: destination table, the DOS execution paragraph, local commands, the not-covered list, and the README paragraph. The stale sentence from #141 saying the browser has no `pc86` is fixed: #144 added it. `msdos86` is native-only.\n\n## Local qualification\nDOSBox-X comes from `fetch-dos-test-deps.py`. One host library the CI installs with apt (`libinstpatch`) was extracted privately here instead.\n- `tests/external-em/check.py`: 6 unit + 22 live, 0 failed. `msdos86-O0` and `msdos86-O` give DOS result `2a00`.\n- Mutation: dropping the expected exit (back to 0) fails both `msdos86` cases. Restored byte for byte.\n- `tests/wasm/dos-execution.py`: 32 result-protocol controls OK, and its live DOSBox-X qualification passed with the changed harness.\n\n## Harness defect found and fixed (second commit)\nA guest that faults on a divide makes DOSBox-X log `Illegal Unhandled Interrupt Called 0` for every instruction until the timeout. A Cowgol EM22 program with a disabled `MIN / -1` guard produced about 300 MB on stderr in 20 s. `run_process` held all of it in memory until the host killed the test process.\n\nThe fix:\n- `run_process` now drains both pipes in reader threads. It keeps the first 1 MiB of each and records `stdoutBytes`/`stderrBytes` plus a truncation flag.\n- The same mutant now fails cleanly by timeout, at 94 MiB peak RSS with 1 MiB retained. An unchanged control still passes with `0000`.\n- New `HostCapture` tests in `tests/wasm/dos-execution.py` cover a 3 MiB stream and a timeout. Removing the cap fails both.\n- `verify_dos_execution` re-evaluated stored records as if they expected exit 0. It now passes `expectedExitCode` through.\n\nAfter this commit: external-EM 6 unit + 22 live, 0 failed; DOS harness 34 controls OK, and its live DOSBox-X qualification passed.\n\n🤖 Generated with [Claude Code](https://claude.com/claude-code)\n\n",
+    "title": "Qualify msdos86 as an EM22 external-EM destination",
+    "base": "main",
+    "base_sha": "b98cfcae083977f92fdeff0f493d6de2cf898d13",
+    "head": "work/external-em22-msdos86-20261203",
+    "head_sha": "c1db56815c1dc2b68b17b07e3422574f6b8cd22c",
+    "head_repo_id": 1476300213,
+    "head_repo_full_name": "CrispStrobe/ack",
+    "merge_commit_sha": "566b073d5025aff825ed30fa6d0ed08dcf3e4bff",
+    "user": {
+      "login": "CrispStrobe",
+      "name": "CrispStrobe",
+      "email": null,
+      "avatar_url": "https://avatars.githubusercontent.com/u/154636388?v=4",
+      "id": 154636388
+    },
+    "requested_reviewers": null,
+    "requested_team_reviewers": null,
+    "diff": null,
+    "comments": null,
+    "created_at": "2026-12-03T16:40:10Z",
+    "updated_at": "2026-12-03T17:49:42Z",
+    "closed_at": "2026-12-03T17:49:42Z",
+    "merged_at": "2026-12-03T17:49:42Z",
+    "commits": 2,
+    "changed_files": 7,
+    "additions": 166,
+    "deletions": 45,
+    "display_url": "https://github.com/CrispStrobe/ack/pull/145",
+    "display_title": "Qualify msdos86 as an EM22 external-EM destination"
+  },
+  "pushRuns": [
+    {
+      "id": 47154722695,
+      "name": "C/C++ CI",
+      "status": "completed",
+      "conclusion": "success",
+      "run_number": 1059,
+      "jobs_url": "https://api.github.com/repos/CrispStrobe/ack/actions/runs/47154722695/jobs",
+      "logs_url": "https://api.github.com/repos/CrispStrobe/ack/actions/runs/47154722695/logs",
+      "workflow_id": 434357052
+    },
+    {
+      "id": 47154722502,
+      "name": "cuf64 runtime",
+      "status": "completed",
+      "conclusion": "success",
+      "run_number": 980,
+      "jobs_url": "https://api.github.com/repos/CrispStrobe/ack/actions/runs/47154722502/jobs",
+      "logs_url": "https://api.github.com/repos/CrispStrobe/ack/actions/runs/47154722502/logs",
+      "workflow_id": 434653984
+    },
+    {
+      "id": 47154722689,
+      "name": "Brickwright DOS and CP/M compile matrix",
+      "status": "completed",
+      "conclusion": "success",
+      "run_number": 744,
+      "jobs_url": "https://api.github.com/repos/CrispStrobe/ack/actions/runs/47154722689/jobs",
+      "logs_url": "https://api.github.com/repos/CrispStrobe/ack/actions/runs/47154722689/logs",
+      "workflow_id": 434357050
+    },
+    {
+      "id": 47154722719,
+      "name": "Wasm hosted compiler",
+      "status": "completed",
+      "conclusion": "success",
+      "run_number": 615,
+      "jobs_url": "https://api.github.com/repos/CrispStrobe/ack/actions/runs/47154722719/jobs",
+      "logs_url": "https://api.github.com/repos/CrispStrobe/ack/actions/runs/47154722719/logs",
+      "workflow_id": 435551110
+    }
+  ],
+  "prRuns": [
+    {
+      "id": 47154737166,
+      "name": "Wasm hosted compiler",
+      "status": "completed",
+      "conclusion": "skipped",
+      "run_number": 616,
+      "jobs_url": "https://api.github.com/repos/CrispStrobe/ack/actions/runs/47154737166/jobs",
+      "logs_url": "https://api.github.com/repos/CrispStrobe/ack/actions/runs/47154737166/logs",
+      "workflow_id": 435551110
+    },
+    {
+      "id": 47154737317,
+      "name": "C/C++ CI",
+      "status": "completed",
+      "conclusion": "skipped",
+      "run_number": 1060,
+      "jobs_url": "https://api.github.com/repos/CrispStrobe/ack/actions/runs/47154737317/jobs",
+      "logs_url": "https://api.github.com/repos/CrispStrobe/ack/actions/runs/47154737317/logs",
+      "workflow_id": 434357052
+    },
+    {
+      "id": 47154737484,
+      "name": "cuf64 runtime",
+      "status": "completed",
+      "conclusion": "cancelled",
+      "run_number": 981,
+      "jobs_url": "https://api.github.com/repos/CrispStrobe/ack/actions/runs/47154737484/jobs",
+      "logs_url": "https://api.github.com/repos/CrispStrobe/ack/actions/runs/47154737484/logs",
+      "workflow_id": 434653984
+    },
+    {
+      "id": 47154737282,
+      "name": "Brickwright DOS and CP/M compile matrix",
+      "status": "completed",
+      "conclusion": "cancelled",
+      "run_number": 745,
+      "jobs_url": "https://api.github.com/repos/CrispStrobe/ack/actions/runs/47154737282/jobs",
+      "logs_url": "https://api.github.com/repos/CrispStrobe/ack/actions/runs/47154737282/logs",
+      "workflow_id": 434357050
+    }
+  ],
+  "linuxJobs": [
+    {
+      "id": 144425494548,
+      "name": "build-linux",
+      "status": "completed",
+      "conclusion": "success",
+      "relevantSteps": [
+        {
+          "name": "Execute both DOS Occam runtimes with verified DOSBox-X and CWSDPMI",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 36
+        },
+        {
+          "name": "Check external EM ingress (EM44 interpreter/linux386, EM22 interpreter/CP/M/pc86/DOS)",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 37
+        },
+        {
+          "name": "Preserve external EM ingress report",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 38
+        },
+        {
+          "name": "Check installed Darwin, Minix, DOS, V7 and VideoCore Occam links",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 39
+        }
+      ]
+    },
+    {
+      "id": 144425497537,
+      "name": "build-windows",
+      "status": "completed",
+      "conclusion": "skipped",
+      "relevantSteps": []
+    },
+    {
+      "id": 144425497850,
+      "name": "build-macos",
+      "status": "completed",
+      "conclusion": "skipped",
+      "relevantSteps": []
+    }
+  ],
+  "wasmJobs": [
+    {
+      "id": 144425582814,
+      "name": "multi-language-cpm",
+      "status": "completed",
+      "conclusion": "success",
+      "relevantSteps": [
+        {
+          "name": "Execute both DOS Occam runtimes with verified DOSBox-X and CWSDPMI",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 33
+        },
+        {
+          "name": "Check installed Darwin, Minix, DOS, V7 and VideoCore Occam links",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 34
+        },
+        {
+          "name": "Compile external EM in Wasm and run it in the public EM runner",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 42
+        },
+        {
+          "name": "Compare every advertised language and target in Node and three browsers",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 51
+        }
+      ]
+    }
+  ],
+  "linuxArtifacts": [
+    {
+      "id": 15753110796,
+      "name": "z80bench-parity-c1db56815c1dc2b68b17b07e3422574f6b8cd22c",
+      "size_in_bytes": 1644,
+      "url": "https://api.github.com/repos/CrispStrobe/ack/actions/artifacts/15753110796",
+      "archive_download_url": "https://api.github.com/repos/CrispStrobe/ack/actions/artifacts/15753110796/zip",
+      "expired": false,
+      "created_at": "2026-12-03T17:05:38Z",
+      "expires_at": "2027-03-03T16:47:13Z",
+      "updated_at": "2026-12-03T17:05:38Z",
+      "digest": "sha256:6374eaac720c92c3eb075f95f059b7247c03969e2d1b0fb376118275379c5628",
+      "workflow_run": {
+        "id": 47154722695,
+        "repository_id": 1476300213,
+        "head_repository_id": 1476300213,
+        "head_branch": "work/external-em22-msdos86-20261203",
+        "head_sha": "c1db56815c1dc2b68b17b07e3422574f6b8cd22c"
+      }
+    },
+    {
+      "id": 15753110012,
+      "name": "ack-mips-data-layout-c1db56815c1dc2b68b17b07e3422574f6b8cd22c",
+      "size_in_bytes": 12456,
+      "url": "https://api.github.com/repos/CrispStrobe/ack/actions/artifacts/15753110012",
+      "archive_download_url": "https://api.github.com/repos/CrispStrobe/ack/actions/artifacts/15753110012/zip",
+      "expired": false,
+      "created_at": "2026-12-03T17:00:33Z",
+      "expires_at": "2027-03-03T16:47:13Z",
+      "updated_at": "2026-12-03T17:00:33Z",
+      "digest": "sha256:08c3fa44f1faa99327262475ae67c7f0208f299092ce8f4f94ac14da3bae5a8b",
+      "workflow_run": {
+        "id": 47154722695,
+        "repository_id": 1476300213,
+        "head_repository_id": 1476300213,
+        "head_branch": "work/external-em22-msdos86-20261203",
+        "head_sha": "c1db56815c1dc2b68b17b07e3422574f6b8cd22c"
+      }
+    },
+    {
+      "id": 15752935990,
+      "name": "ack-asm51-macros-c1db56815c1dc2b68b17b07e3422574f6b8cd22c",
+      "size_in_bytes": 225440,
+      "url": "https://api.github.com/repos/CrispStrobe/ack/actions/artifacts/15752935990",
+      "archive_download_url": "https://api.github.com/repos/CrispStrobe/ack/actions/artifacts/15752935990/zip",
+      "expired": false,
+      "created_at": "2026-12-03T17:05:25Z",
+      "expires_at": "2027-03-03T16:47:13Z",
+      "updated_at": "2026-12-03T17:05:25Z",
+      "digest": "sha256:d73d096316d65076261e9230f5b31a4a15faf163878786af0a5bb24510268924",
+      "workflow_run": {
+        "id": 47154722695,
+        "repository_id": 1476300213,
+        "head_repository_id": 1476300213,
+        "head_branch": "work/external-em22-msdos86-20261203",
+        "head_sha": "c1db56815c1dc2b68b17b07e3422574f6b8cd22c"
+      }
+    },
+    {
+      "id": 15752715312,
+      "name": "ack-em-opt-binary-linux-c1db56815c1dc2b68b17b07e3422574f6b8cd22c",
+      "size_in_bytes": 8954,
+      "url": "https://api.github.com/repos/CrispStrobe/ack/actions/artifacts/15752715312",
+      "archive_download_url": "https://api.github.com/repos/CrispStrobe/ack/actions/artifacts/15752715312/zip",
+      "expired": false,
+      "created_at": "2026-12-03T17:00:36Z",
+      "expires_at": "2027-03-03T16:47:13Z",
+      "updated_at": "2026-12-03T17:00:36Z",
+      "digest": "sha256:9148f844a54856dcacb1b016c088c3d9f96eefd123fe2ec9ee4a5137590ca9b5",
+      "workflow_run": {
+        "id": 47154722695,
+        "repository_id": 1476300213,
+        "head_repository_id": 1476300213,
+        "head_branch": "work/external-em22-msdos86-20261203",
+        "head_sha": "c1db56815c1dc2b68b17b07e3422574f6b8cd22c"
+      }
+    },
+    {
+      "id": 15752691115,
+      "name": "ack-linux-c1db56815c1dc2b68b17b07e3422574f6b8cd22c",
+      "size_in_bytes": 17704789,
+      "url": "https://api.github.com/repos/CrispStrobe/ack/actions/artifacts/15752691115",
+      "archive_download_url": "https://api.github.com/repos/CrispStrobe/ack/actions/artifacts/15752691115/zip",
+      "expired": false,
+      "created_at": "2026-12-03T17:06:20Z",
+      "expires_at": "2027-03-03T16:47:13Z",
+      "updated_at": "2026-12-03T17:06:20Z",
+      "digest": "sha256:162768fa0d92672f4f79931c5aa1ea5f988bc2de1caf76625f9a6b4ab215e659",
+      "workflow_run": {
+        "id": 47154722695,
+        "repository_id": 1476300213,
+        "head_repository_id": 1476300213,
+        "head_branch": "work/external-em22-msdos86-20261203",
+        "head_sha": "c1db56815c1dc2b68b17b07e3422574f6b8cd22c"
+      }
+    },
+    {
+      "id": 15752655769,
+      "name": "ack-external-em-c1db56815c1dc2b68b17b07e3422574f6b8cd22c",
+      "size_in_bytes": 1696,
+      "url": "https://api.github.com/repos/CrispStrobe/ack/actions/artifacts/15752655769",
+      "archive_download_url": "https://api.github.com/repos/CrispStrobe/ack/actions/artifacts/15752655769/zip",
+      "expired": false,
+      "created_at": "2026-12-03T17:03:44Z",
+      "expires_at": "2027-03-03T16:47:13Z",
+      "updated_at": "2026-12-03T17:03:44Z",
+      "digest": "sha256:55eb0f783ca3c35c7030a173093bb1fe11241955b7a4d9cae786b4f9903aa621",
+      "workflow_run": {
+        "id": 47154722695,
+        "repository_id": 1476300213,
+        "head_repository_id": 1476300213,
+        "head_branch": "work/external-em22-msdos86-20261203",
+        "head_sha": "c1db56815c1dc2b68b17b07e3422574f6b8cd22c"
+      }
+    },
+    {
+      "id": 15752127502,
+      "name": "ack-i51-float-c1db56815c1dc2b68b17b07e3422574f6b8cd22c",
+      "size_in_bytes": 208999,
+      "url": "https://api.github.com/repos/CrispStrobe/ack/actions/artifacts/15752127502",
+      "archive_download_url": "https://api.github.com/repos/CrispStrobe/ack/actions/artifacts/15752127502/zip",
+      "expired": false,
+      "created_at": "2026-12-03T17:04:53Z",
+      "expires_at": "2027-03-03T16:47:13Z",
+      "updated_at": "2026-12-03T17:04:53Z",
+      "digest": "sha256:87c4c0227c7642f501cbcde90d1c87d3434073c4313a41d440af20a05e5eeb1d",
+      "workflow_run": {
+        "id": 47154722695,
+        "repository_id": 1476300213,
+        "head_repository_id": 1476300213,
+        "head_branch": "work/external-em22-msdos86-20261203",
+        "head_sha": "c1db56815c1dc2b68b17b07e3422574f6b8cd22c"
+      }
+    },
+    {
+      "id": 15752122220,
+      "name": "ack-restored-runtimes-c1db56815c1dc2b68b17b07e3422574f6b8cd22c",
+      "size_in_bytes": 26372398,
+      "url": "https://api.github.com/repos/CrispStrobe/ack/actions/artifacts/15752122220",
+      "archive_download_url": "https://api.github.com/repos/CrispStrobe/ack/actions/artifacts/15752122220/zip",
+      "expired": false,
+      "created_at": "2026-12-03T17:03:54Z",
+      "expires_at": "2027-03-03T16:47:13Z",
+      "updated_at": "2026-12-03T17:03:54Z",
+      "digest": "sha256:727684eee7c54fbf38249cb80c97283b69d6eaa60f169c93a2cde538eb556e76",
+      "workflow_run": {
+        "id": 47154722695,
+        "repository_id": 1476300213,
+        "head_repository_id": 1476300213,
+        "head_branch": "work/external-em22-msdos86-20261203",
+        "head_sha": "c1db56815c1dc2b68b17b07e3422574f6b8cd22c"
+      }
+    },
+    {
+      "id": 15752038043,
+      "name": "ack-package-check-c1db56815c1dc2b68b17b07e3422574f6b8cd22c",
+      "size_in_bytes": 18372,
+      "url": "https://api.github.com/repos/CrispStrobe/ack/actions/artifacts/15752038043",
+      "archive_download_url": "https://api.github.com/repos/CrispStrobe/ack/actions/artifacts/15752038043/zip",
+      "expired": false,
+      "created_at": "2026-12-03T17:06:17Z",
+      "expires_at": "2027-03-03T16:47:13Z",
+      "updated_at": "2026-12-03T17:06:17Z",
+      "digest": "sha256:b7be1cf13870011604bd1ff42376410cc084c103b5517adde8406d82d35e796e",
+      "workflow_run": {
+        "id": 47154722695,
+        "repository_id": 1476300213,
+        "head_repository_id": 1476300213,
+        "head_branch": "work/external-em22-msdos86-20261203",
+        "head_sha": "c1db56815c1dc2b68b17b07e3422574f6b8cd22c"
+      }
+    },
+    {
+      "id": 15751976925,
+      "name": "ack-pascal-division-c1db56815c1dc2b68b17b07e3422574f6b8cd22c",
+      "size_in_bytes": 891068,
+      "url": "https://api.github.com/repos/CrispStrobe/ack/actions/artifacts/15751976925",
+      "archive_download_url": "https://api.github.com/repos/CrispStrobe/ack/actions/artifacts/15751976925/zip",
+      "expired": false,
+      "created_at": "2026-12-03T17:01:14Z",
+      "expires_at": "2027-03-03T16:47:13Z",
+      "updated_at": "2026-12-03T17:01:14Z",
+      "digest": "sha256:0a1ba79e16c8872667c35ec7d155a23c40a6cfa7368f89b0fae94a42fb0bdd3f",
+      "workflow_run": {
+        "id": 47154722695,
+        "repository_id": 1476300213,
+        "head_repository_id": 1476300213,
+        "head_branch": "work/external-em22-msdos86-20261203",
+        "head_sha": "c1db56815c1dc2b68b17b07e3422574f6b8cd22c"
+      }
+    },
+    {
+      "id": 15751763707,
+      "name": "ack-i80-ranges-c1db56815c1dc2b68b17b07e3422574f6b8cd22c",
+      "size_in_bytes": 306750,
+      "url": "https://api.github.com/repos/CrispStrobe/ack/actions/artifacts/15751763707",
+      "archive_download_url": "https://api.github.com/repos/CrispStrobe/ack/actions/artifacts/15751763707/zip",
+      "expired": false,
+      "created_at": "2026-12-03T17:00:32Z",
+      "expires_at": "2027-03-03T16:47:13Z",
+      "updated_at": "2026-12-03T17:00:32Z",
+      "digest": "sha256:58764756e9479bc9373d4020d04053cdd9c2e26ff2ff9fd92fc3461acae55f9c",
+      "workflow_run": {
+        "id": 47154722695,
+        "repository_id": 1476300213,
+        "head_repository_id": 1476300213,
+        "head_branch": "work/external-em22-msdos86-20261203",
+        "head_sha": "c1db56815c1dc2b68b17b07e3422574f6b8cd22c"
+      }
+    },
+    {
+      "id": 15751148168,
+      "name": "ack-mips-tables-linux-c1db56815c1dc2b68b17b07e3422574f6b8cd22c",
+      "size_in_bytes": 49438,
+      "url": "https://api.github.com/repos/CrispStrobe/ack/actions/artifacts/15751148168",
+      "archive_download_url": "https://api.github.com/repos/CrispStrobe/ack/actions/artifacts/15751148168/zip",
+      "expired": false,
+      "created_at": "2026-12-03T16:57:37Z",
+      "expires_at": "2027-03-03T16:47:13Z",
+      "updated_at": "2026-12-03T16:57:37Z",
+      "digest": "sha256:17dc423fe7ec27c4ca4bc08b1caef5807dc1585b3b0b1a1b48e6878ad4e0819f",
+      "workflow_run": {
+        "id": 47154722695,
+        "repository_id": 1476300213,
+        "head_repository_id": 1476300213,
+        "head_branch": "work/external-em22-msdos86-20261203",
+        "head_sha": "c1db56815c1dc2b68b17b07e3422574f6b8cd22c"
+      }
+    },
+    {
+      "id": 15750049941,
+      "name": "ack-em-library-reproducibility-linux-c1db56815c1dc2b68b17b07e3422574f6b8cd22c",
+      "size_in_bytes": 1298563,
+      "url": "https://api.github.com/repos/CrispStrobe/ack/actions/artifacts/15750049941",
+      "archive_download_url": "https://api.github.com/repos/CrispStrobe/ack/actions/artifacts/15750049941/zip",
+      "expired": false,
+      "created_at": "2026-12-03T17:00:29Z",
+      "expires_at": "2027-03-03T16:47:13Z",
+      "updated_at": "2026-12-03T17:00:29Z",
+      "digest": "sha256:ac49e10700098b56ab01ae3a196c37cad546bbda8ff14fb83a511da6f5b25b0f",
+      "workflow_run": {
+        "id": 47154722695,
+        "repository_id": 1476300213,
+        "head_repository_id": 1476300213,
+        "head_branch": "work/external-em22-msdos86-20261203",
+        "head_sha": "c1db56815c1dc2b68b17b07e3422574f6b8cd22c"
+      }
+    }
+  ],
+  "wasmArtifacts": [
+    {
+      "id": 15754284341,
+      "name": "ack-wasm-targets-c1db56815c1dc2b68b17b07e3422574f6b8cd22c",
+      "size_in_bytes": 208935322,
+      "url": "https://api.github.com/repos/CrispStrobe/ack/actions/artifacts/15754284341",
+      "archive_download_url": "https://api.github.com/repos/CrispStrobe/ack/actions/artifacts/15754284341/zip",
+      "expired": false,
+      "created_at": "2026-12-03T17:47:21Z",
+      "expires_at": "2027-03-03T16:47:13Z",
+      "updated_at": "2026-12-03T17:47:21Z",
+      "digest": "sha256:b656d0e94348a54e6356a287894f46f26352418333b14640216c40d8eda8a8eb",
+      "workflow_run": {
+        "id": 47154722719,
+        "repository_id": 1476300213,
+        "head_repository_id": 1476300213,
+        "head_branch": "work/external-em22-msdos86-20261203",
+        "head_sha": "c1db56815c1dc2b68b17b07e3422574f6b8cd22c"
+      }
+    }
+  ],
+  "mainPushRuns": [
+    {
+      "id": 47166840780,
+      "name": "Compiler packages and versioned releases",
+      "status": "queued",
+      "conclusion": null,
+      "run_number": 162,
+      "jobs_url": "https://api.github.com/repos/CrispStrobe/ack/actions/runs/47166840780/jobs",
+      "logs_url": "https://api.github.com/repos/CrispStrobe/ack/actions/runs/47166840780/logs",
+      "workflow_id": 434522380
+    },
+    {
+      "id": 47166840659,
+      "name": "Brickwright ACK Wasm package",
+      "status": "in_progress",
+      "conclusion": null,
+      "run_number": 23,
+      "jobs_url": "https://api.github.com/repos/CrispStrobe/ack/actions/runs/47166840659/jobs",
+      "logs_url": "https://api.github.com/repos/CrispStrobe/ack/actions/runs/47166840659/logs",
+      "workflow_id": 437235159
+    },
+    {
+      "id": 47166840651,
+      "name": "Brickwright DOS and CP/M compile matrix",
+      "status": "in_progress",
+      "conclusion": null,
+      "run_number": 758,
+      "jobs_url": "https://api.github.com/repos/CrispStrobe/ack/actions/runs/47166840651/jobs",
+      "logs_url": "https://api.github.com/repos/CrispStrobe/ack/actions/runs/47166840651/logs",
+      "workflow_id": 434357050
+    },
+    {
+      "id": 47166840549,
+      "name": "C/C++ CI",
+      "status": "completed",
+      "conclusion": "cancelled",
+      "run_number": 1073,
+      "jobs_url": "https://api.github.com/repos/CrispStrobe/ack/actions/runs/47166840549/jobs",
+      "logs_url": "https://api.github.com/repos/CrispStrobe/ack/actions/runs/47166840549/logs",
+      "workflow_id": 434357052
+    },
+    {
+      "id": 47166840757,
+      "name": "cuf64 runtime",
+      "status": "completed",
+      "conclusion": "cancelled",
+      "run_number": 994,
+      "jobs_url": "https://api.github.com/repos/CrispStrobe/ack/actions/runs/47166840757/jobs",
+      "logs_url": "https://api.github.com/repos/CrispStrobe/ack/actions/runs/47166840757/logs",
+      "workflow_id": 434653984
+    },
+    {
+      "id": 47166840669,
+      "name": "Wasm hosted compiler",
+      "status": "completed",
+      "conclusion": "cancelled",
+      "run_number": 629,
+      "jobs_url": "https://api.github.com/repos/CrispStrobe/ack/actions/runs/47166840669/jobs",
+      "logs_url": "https://api.github.com/repos/CrispStrobe/ack/actions/runs/47166840669/logs",
+      "workflow_id": 435551110
+    }
+  ],
+  "mainReleaseLookup": {
+    "error": "GitHub API error 404: {\"message\":\"Not Found\",\"documentation_url\":\"https://docs.github.com/rest/releases/releases#get-a-release-by-tag-name\",\"status\":\"404\"}",
+    "error_code": "NOT_FOUND",
+    "error_data": {
+      "message": "Not Found",
+      "documentation_url": "https://docs.github.com/rest/releases/releases#get-a-release-by-tag-name",
+      "status": "404"
+    }
+  },
+  "latestPublishedSourceReleaseInFetchedList": {
+    "id": 468047065,
+    "tag": "brickwright-wasm-b98cfcae083977f92fdeff0f493d6de2cf898d13",
+    "target": "b98cfcae083977f92fdeff0f493d6de2cf898d13",
+    "published_at": "2026-12-03T16:43:54Z",
+    "draft": false,
+    "prerelease": true,
+    "url": "https://github.com/CrispStrobe/ack/releases/tag/brickwright-wasm-b98cfcae083977f92fdeff0f493d6de2cf898d13",
+    "body": "Source revision b98cfcae083977f92fdeff0f493d6de2cf898d13. This archive passed offline CP/M, 8051 and external EM44 execution tests.",
+    "assets": [
+      {
+        "id": 828085264,
+        "name": "ack-wasm.zip",
+        "bytes": 13727711,
+        "digest": "sha256:9fc014d5bcc367cf008bc47dd2673896ac105795fb17c99cef789143ca8c1f16",
+        "url": "https://github.com/CrispStrobe/ack/releases/download/brickwright-wasm-b98cfcae083977f92fdeff0f493d6de2cf898d13/ack-wasm.zip"
+      },
+      {
+        "id": 828085266,
+        "name": "build-receipt.json",
+        "bytes": 1034272,
+        "digest": "sha256:3aa8f22dc03481fe3113759afb94b76d2086722076cf045d8c38bd30dd372594",
+        "url": "https://github.com/CrispStrobe/ack/releases/download/brickwright-wasm-b98cfcae083977f92fdeff0f493d6de2cf898d13/build-receipt.json"
+      },
+      {
+        "id": 828085263,
+        "name": "manifest.json",
+        "bytes": 209844,
+        "digest": "sha256:71998317df46b3ee8b2f88614080c764d84d0ec70f1b793230e885b4ffce19d6",
+        "url": "https://github.com/CrispStrobe/ack/releases/download/brickwright-wasm-b98cfcae083977f92fdeff0f493d6de2cf898d13/manifest.json"
+      },
+      {
+        "id": 828085267,
+        "name": "SHA256SUMS",
+        "bytes": 244,
+        "digest": "sha256:bf3709d1ee158b3e8fa19db63c9e4aac9fa00c58245fc3788c7c6e41e446da82",
+        "url": "https://github.com/CrispStrobe/ack/releases/download/brickwright-wasm-b98cfcae083977f92fdeff0f493d6de2cf898d13/SHA256SUMS"
+      }
+    ]
+  }
+}

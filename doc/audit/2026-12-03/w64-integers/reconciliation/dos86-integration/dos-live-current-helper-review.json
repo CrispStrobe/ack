@@ -1,0 +1,188 @@
+{
+  "schema": "ack-current-dos-helper-historical-tools-v1",
+  "startedAtUtc": "2026-12-03T18:18:22.478628+00:00",
+  "scope": "Current Python runner and hand-encoded DOS86 result controls. The historical ACK compiler assembles only the fixed launcher; no current W64 compiler qualification.",
+  "harnessBefore": {
+    "revision": "0f35b2f235f23bc196a50d1b6d54d8f887ba6ba3",
+    "tree": "32458d0488ef80f5f2976067884ab2164c0e8234",
+    "relevantStatus": "",
+    "files": {
+      "scripts/dos_execution.py": {
+        "bytes": 24379,
+        "sha256": "b2c27672315f4e4e53696b8cc2c6b37b7ee5524885258fd66b0c457aa76fb736"
+      },
+      "tests/wasm/dos-execution.py": {
+        "bytes": 37065,
+        "sha256": "dd9732d34b5911f08e9dc59efd57f517f5335fb5ab1ea5f80d4b7b9839cc5cb1"
+      },
+      "tests/occam/dos-runner.s": {
+        "bytes": 1812,
+        "sha256": "626379ad73219473d29d3af83e7f189d1c0773a45245983816f506a1e9db3a43"
+      }
+    }
+  },
+  "historicalCompiler": {
+    "revision": "51c3e61b190763f50ec0fa6d0576d6bb7a2954ef",
+    "tree": "ec3fb965a7abba79721e8fc7394036617c1fba5d",
+    "githubArtifact": {
+      "id": 15687435567,
+      "workflowRun": 47036603042,
+      "bytes": 17676098,
+      "sha256": "b0980aafd9dbddfddfee33a9c905e943e06c7d0160d38eaac0f3446b6779b9c9",
+      "headSha": "51c3e61b190763f50ec0fa6d0576d6bb7a2954ef"
+    },
+    "sourceReceiptSha256": "deead2f35c1b17c875b4bee135e91796b1668c636194efaf84f683c18efb4abd",
+    "inventorySha256": "65df2dfd2f695056433f2bc76e91fb101616df0b43aaafdc9605d50ac183b09c",
+    "rehashedEntriesBefore": 770,
+    "driverSha256": "b6c8ad1de41ffec86862b3cc6329132e3c18492b9338978deda7fcd2b9dd1dce",
+    "rehashedEntriesAfter": 770
+  },
+  "dosbox": {
+    "sha256": "bbd53de9caa572c3712b5578476e26b20f4003a171e068f965aede2c456f9d9c",
+    "dependencyReceiptSha256": "541f7670ae5e8cd62864b5ef567cf59c61e7ca7ecb212b818f5ddb7372126c21",
+    "dependencyManifestSha256": "8a5c0a31ea5d27b7d195714757c5e0479f2541390b0de22c7f7e032acaa9e151",
+    "sharedLibraryFingerprintsVerified": 74
+  },
+  "limits": [
+    "Compiler source is authenticated historical51c3e61b, distinct from the current harness source.",
+    "DOS86 hand-encoded guest controls only; no new DOS386/current-W64 build, browser execution, or whole matrix claim.",
+    "No installation, dependency download, historical checkout modification or package rebuild."
+  ],
+  "command": [
+    "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/bin/python3",
+    "/tmp/ack-963865bfbe75/tests/wasm/dos-execution.py",
+    "--staging",
+    "/workspace/scratch/160c1cd219fc/native-compiler-51c3e61b/extracted/ack",
+    "--dosbox",
+    "/workspace/scratch/c6ef72d47d2f/deps/dos-initial/root/usr/bin/dosbox-x",
+    "--flavor",
+    "dosbox-x",
+    "--dependency-receipt",
+    "/workspace/scratch/c6ef72d47d2f/deps/dos-initial/provisioning.json",
+    "--output",
+    "/tmp/ack-w64-final-963865bfbe75/msdos86-intake/dos-live-current-helper"
+  ],
+  "returnCode": 0,
+  "harnessAfter": {
+    "revision": "0f35b2f235f23bc196a50d1b6d54d8f887ba6ba3",
+    "tree": "32458d0488ef80f5f2976067884ab2164c0e8234",
+    "relevantStatus": "",
+    "files": {
+      "scripts/dos_execution.py": {
+        "bytes": 24379,
+        "sha256": "b2c27672315f4e4e53696b8cc2c6b37b7ee5524885258fd66b0c457aa76fb736"
+      },
+      "tests/wasm/dos-execution.py": {
+        "bytes": 37065,
+        "sha256": "dd9732d34b5911f08e9dc59efd57f517f5335fb5ab1ea5f80d4b7b9839cc5cb1"
+      },
+      "tests/occam/dos-runner.s": {
+        "bytes": 1812,
+        "sha256": "626379ad73219473d29d3af83e7f189d1c0773a45245983816f506a1e9db3a43"
+      }
+    }
+  },
+  "historicalToolsUnchanged": true,
+  "harnessUnchanged": true,
+  "live": {
+    "status": "passed",
+    "sourceRevision": "0f35b2f235f23bc196a50d1b6d54d8f887ba6ba3",
+    "sourceStatus": "",
+    "sourceUnchanged": true,
+    "unitControls": {
+      "groups": 37,
+      "passed": true
+    },
+    "cases": [
+      {
+        "case": "success",
+        "passed": true,
+        "checks": {
+          "classification": true,
+          "inputUnchanged": true,
+          "hostSuccess": true,
+          "actualGuestStatus": true,
+          "actualStdout": true,
+          "actualStderr": true
+        }
+      },
+      {
+        "case": "guest-exit-one",
+        "passed": true,
+        "checks": {
+          "classification": true,
+          "inputUnchanged": true,
+          "hostSuccess": true,
+          "actualGuestStatus": true,
+          "actualStdout": true,
+          "actualStderr": true,
+          "rejectionReason": true
+        }
+      },
+      {
+        "case": "wrong-output",
+        "passed": true,
+        "checks": {
+          "classification": true,
+          "inputUnchanged": true,
+          "hostSuccess": true,
+          "actualGuestStatus": true,
+          "actualStdout": true,
+          "actualStderr": true,
+          "rejectionReason": true
+        }
+      },
+      {
+        "case": "missing-space",
+        "passed": true,
+        "checks": {
+          "classification": true,
+          "inputUnchanged": true,
+          "hostSuccess": true,
+          "actualGuestStatus": true,
+          "actualStdout": true,
+          "actualStderr": true,
+          "rejectionReason": true
+        }
+      },
+      {
+        "case": "guest-stderr",
+        "passed": true,
+        "checks": {
+          "classification": true,
+          "inputUnchanged": true,
+          "hostSuccess": true,
+          "actualGuestStatus": true,
+          "actualStdout": true,
+          "actualStderr": true,
+          "rejectionReason": true
+        }
+      },
+      {
+        "case": "guest-timeout",
+        "passed": true,
+        "checks": {
+          "classification": true,
+          "inputUnchanged": true,
+          "actualTimeout": true,
+          "guestReachedLoop": true,
+          "noCompletedGuestStatus": true,
+          "actualStderr": true,
+          "rejectionReason": true
+        }
+      },
+      {
+        "case": "stale-success-directory",
+        "passed": true,
+        "checks": {
+          "classification": true,
+          "rejectionReason": true,
+          "existingEvidencePreserved": true
+        }
+      }
+    ]
+  },
+  "passed": true,
+  "completedAtUtc": "2026-12-03T18:18:39.740236+00:00",
+  "scriptSha256": "a5cfc22f05981c5b682c0e92fb32dfd57c9cd2590048cfc6519c0e6b8c502bb4"
+}

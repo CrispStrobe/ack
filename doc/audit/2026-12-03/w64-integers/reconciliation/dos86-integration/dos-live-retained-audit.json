@@ -1,0 +1,77 @@
+{
+  "schema": "ack-retained-dos86-control-audit-v1",
+  "passed": true,
+  "sourceRevision": "0f35b2f235f23bc196a50d1b6d54d8f887ba6ba3",
+  "sourceHashesMatchGit": true,
+  "qualificationSha256": "ed993bd3917d7b475925e60dedd341e642147d18e18bf810ec423dfbd5c8744d",
+  "retainedFilesRehashed": 75,
+  "allRetainedFileMembershipVerified": true,
+  "rawGuestExecutionsVerified": 6,
+  "logicalControlsVerified": 7,
+  "cells": [
+    {
+      "case": "success",
+      "classification": "passed",
+      "actualGuestResultHex": "0000",
+      "hostExit": 0,
+      "timedOut": false,
+      "captureComplete": true,
+      "passed": true
+    },
+    {
+      "case": "guest-exit-one",
+      "classification": "failed",
+      "actualGuestResultHex": "0100",
+      "hostExit": 0,
+      "timedOut": false,
+      "captureComplete": true,
+      "passed": true
+    },
+    {
+      "case": "wrong-output",
+      "classification": "failed",
+      "actualGuestResultHex": "0000",
+      "hostExit": 0,
+      "timedOut": false,
+      "captureComplete": true,
+      "passed": true
+    },
+    {
+      "case": "missing-space",
+      "classification": "failed",
+      "actualGuestResultHex": "0000",
+      "hostExit": 0,
+      "timedOut": false,
+      "captureComplete": true,
+      "passed": true
+    },
+    {
+      "case": "guest-stderr",
+      "classification": "failed",
+      "actualGuestResultHex": "0000",
+      "hostExit": 0,
+      "timedOut": false,
+      "captureComplete": true,
+      "passed": true
+    },
+    {
+      "case": "guest-timeout",
+      "classification": "failed",
+      "actualGuestResultHex": null,
+      "hostExit": -9,
+      "timedOut": true,
+      "captureComplete": true,
+      "passed": true
+    },
+    {
+      "case": "stale-success-directory",
+      "classification": "rejected before execution",
+      "passed": true
+    }
+  ],
+  "limits": [
+    "Current Python runner with hand-encoded DOS86 guests and historical51c3e61b ACK used only to assemble the launcher.",
+    "No current W64 code generation, DOS386, browser target execution, or whole matrix qualification.",
+    "This audit reads retained bytes and does not rerun compiler or emulator."
+  ]
+}

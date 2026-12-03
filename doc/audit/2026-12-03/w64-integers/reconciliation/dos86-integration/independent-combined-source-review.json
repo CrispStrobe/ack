@@ -1,0 +1,57 @@
+{
+  "schemaVersion": 1,
+  "status": "passed",
+  "qualifiedBase": "2bb507e47fb596ac3484b3312cafc6d5ddc727f9",
+  "combinedSource": "9a850f690958ff25a33486d4ce9e1a56e98c1e02",
+  "tree": "9122ecc7281a02c745cec8163f58a535684b0fd6",
+  "incomingMain": "649ced4135eb152b899a38c39b55dff2416b86af",
+  "sc01": "0f35b2f235f23bc196a50d1b6d54d8f887ba6ba3",
+  "incomingAndSc01AreAncestors": true,
+  "nativeNamespaceEntriesCompared": 7427,
+  "nativeNamespaceModeTypeAndBlobUnchanged": true,
+  "unchangedSC01AndHostedGatePaths": [
+    "wasm/runtime.mjs",
+    "scripts/target_data_model.py",
+    "scripts/generate-target-data-models.py",
+    "scripts/verify-wasm-data-models.py",
+    "wasm/targets.json",
+    "tests/wasm/data_model.py",
+    "tests/wasm/data_model_package.py",
+    "tests/wasm/data-model-live.mjs",
+    ".github/workflows/wasm.yml"
+  ],
+  "incomingPathsPreservedExactly": [
+    "scripts/external-em.py",
+    "tests/external-em/check.py",
+    "wasm/ack.mjs",
+    "tests/wasm/external-em-requests.mjs",
+    "tests/wasm/external-em.mjs"
+  ],
+  "sc01AndDosRepairPathsPreservedExactly": [
+    "scripts/build-wasm.py",
+    "wasm/runtime.mjs",
+    "tests/wasm/data-models.mjs",
+    "scripts/dos_execution.py",
+    "tests/wasm/dos-execution.py"
+  ],
+  "wideIntegerGateFixtureAndAuditEntriesUnchanged": 41,
+  "preflightInputHashesMatchPublishedSource": {
+    "tests/wasm/data-models.mjs": true,
+    "wasm/runtime.mjs": true,
+    "wasm/ack.mjs": true,
+    "scripts/build-wasm.py": true,
+    "scripts/target_data_model.py": true,
+    "scripts/generate-target-data-models.py": true,
+    "scripts/verify-wasm-data-models.py": true,
+    "tests/wasm/data_model.py": true,
+    "tests/wasm/data_model_package.py": true,
+    "tests/wasm/external-em-requests.mjs": true,
+    "doc/EXTERNAL-EM.md": true,
+    "doc/TARGET-DATA-MODELS.md": true
+  },
+  "limits": [
+    "Source composition only; no new CI result, environment execution or fresh package identity is inferred.",
+    "The final source contains the DOS helper repair and new external-EM API/harness changes; their focused and queued hosted checks retain separate scopes.",
+    "Original 2bb507e4 package/receipts and explicit test-overlay reports retain their original identities."
+  ]
+}

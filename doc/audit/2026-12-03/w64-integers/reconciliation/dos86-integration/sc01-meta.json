@@ -1,0 +1,108 @@
+{
+  "base": "1674d25783424c50e95b84328f6faa66614231e8",
+  "baseTree": "6400d13e3566b38d61a969d6e02f4f731680c98a",
+  "localCommit": "354453c7859ac51ad28072776c4f055d85e0646c",
+  "expectedTree": "32458d0488ef80f5f2976067884ab2164c0e8234",
+  "parents": [
+    "1674d25783424c50e95b84328f6faa66614231e8",
+    "649ced4135eb152b899a38c39b55dff2416b86af"
+  ],
+  "entries": [
+    {
+      "path": ".github/workflows/ccpp.yml",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "faf48fc70f11e79b310789d29f16d60bb885d735",
+      "sha256": "b176952f839d27276741486345cc478c12d93bc260f20f59cf48e1bcffeffcfa",
+      "bytes": 31444
+    },
+    {
+      "path": "README.md",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "74f4d365124575dc66074210e6573de27f5fa92c",
+      "sha256": "60424b2a1492a75acf418be87cbb2ca3cc0450c488ddfc033f666a0f83afa806",
+      "bytes": 22511
+    },
+    {
+      "path": "doc/EXTERNAL-EM.md",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "60aaef73bc0414b3a831a878050f8e22850e8733",
+      "sha256": "25502b0bbcba293748928cb787d57653e79010a48d60a6cbaedca39a6050d258",
+      "bytes": 15448
+    },
+    {
+      "path": "scripts/build-wasm.py",
+      "mode": "100755",
+      "type": "blob",
+      "sha": "ffa35103c2873aecd25d3d89ef10b4ecebdd7a25",
+      "sha256": "302f2e6b5bb703d79df82347aa5f8e77482372e01928d43d9ee06846b3a42668",
+      "bytes": 37198
+    },
+    {
+      "path": "scripts/dos_execution.py",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "64a224eb78c7474794a97308de079c897da6285e",
+      "sha256": "b2c27672315f4e4e53696b8cc2c6b37b7ee5524885258fd66b0c457aa76fb736",
+      "bytes": 24379
+    },
+    {
+      "path": "scripts/external-em.py",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "a432aec14824b38b7094cb93d0b20750c88bb343",
+      "sha256": "38f09340be2cb3bbe7647d41522d5e7c2bd4f6564bb3b03299853813fa62f5fa",
+      "bytes": 6744
+    },
+    {
+      "path": "tests/external-em/check.py",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "2ab79b86d39411bcc0d0ad1620bebe1320acac57",
+      "sha256": "96a0deb42f9ed0bb916f20bd6a3ab53fdb83a02a5adfbf2cf328522ee717f852",
+      "bytes": 15884
+    },
+    {
+      "path": "tests/wasm/data-models.mjs",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "c0987b5b81863d09ce986b05a387161f8d8c2c2e",
+      "sha256": "81f89b253de1963e559bb747882c485a86672e08a1f1ec7b2aa16ffef0ba5c8c",
+      "bytes": 13101
+    },
+    {
+      "path": "tests/wasm/dos-execution.py",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "53ef35cd8b6301f419292fbf73b311491b534706",
+      "sha256": "dd9732d34b5911f08e9dc59efd57f517f5335fb5ab1ea5f80d4b7b9839cc5cb1",
+      "bytes": 37065
+    },
+    {
+      "path": "tests/wasm/external-em-requests.mjs",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "a1fbb4adbeb98b59bc4ec41a537d731a004a4942",
+      "sha256": "3f9789ca815d2fed5bb5af79f8b86c78b176a81e288605d6839e06feaf7c5f2e",
+      "bytes": 7366
+    },
+    {
+      "path": "tests/wasm/external-em.mjs",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "1d998aa86d3acdd57d1a371647f7127d241ee665",
+      "sha256": "114af8acd4af18d8c8b43fc3754e8db5ddb4fbc028bc8d8771947e032af9274d",
+      "bytes": 16596
+    },
+    {
+      "path": "wasm/ack.mjs",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "412d7a9342020e9be513aeea8fa0df7ec1cde5c3",
+      "sha256": "f0fec80bacff8629e417e505c8f233ff0bc826ff4e0246a6f82ccd677e390b43",
+      "bytes": 19936
+    }
+  ]
+}

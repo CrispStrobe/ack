@@ -1,0 +1,43 @@
+{
+  "schemaVersion": 1,
+  "status": "passed",
+  "scope": "Explicit test overlay using verified 2bb507e4 compiled payloads plus #147 ack.mjs and builder-derived SC01-compatible capabilities; not a clean rebuilt package or release.",
+  "command": [
+    "node",
+    "tests/wasm/external-em.mjs",
+    "--package",
+    "/tmp/ack-w64-final-963865bfbe75/msdos86-intake/overlay-package",
+    "--output",
+    "/tmp/ack-w64-final-963865bfbe75/msdos86-intake/overlay-live"
+  ],
+  "workingDirectory": "/tmp/ack-963865bfbe75",
+  "harnessSha256": "114af8acd4af18d8c8b43fc3754e8db5ddb4fbc028bc8d8771947e032af9274d",
+  "reportSha256": "849c1d803bfe8d9c134e473630a9579a08e151f0c4e7dfcb65a3ed38251125be",
+  "overlayManifestSha256": "62ecfb87ea72ec1194fd4fd3eeaf7af16ba557e676014d3e12a21dbec3fc020f",
+  "controls": 23,
+  "allPassed": true,
+  "nativeOracle": false,
+  "linux386Runner": false,
+  "postRunPayloadInventoryMatched": true,
+  "postRunUnchangedPayloads": 149,
+  "msdos86": [
+    {
+      "name": "readable-em22-msdos86-O0",
+      "status": "passed",
+      "artifactSha256": "7d6f2079e3f5902d5b21da830b09a3abd1517ddb902315e904e721130db7a871"
+    },
+    {
+      "name": "readable-em22-msdos86-O1",
+      "status": "passed",
+      "artifactSha256": "7d6f2079e3f5902d5b21da830b09a3abd1517ddb902315e904e721130db7a871"
+    }
+  ],
+  "limits": [
+    "No native compiler or Linux386/PC86 emulator paths were supplied.",
+    "Compact-input controls require --native-ackdir and were not selected; this run does not qualify compact DOS86 input.",
+    "DOS86 observations validate readable EM22 O0/O1 compilation and COM format, with artifact hashes; no DOS execution, stdout or guest-status observation was made.",
+    "PC86 observations without --pc86-emu validate the boot-image form rather than running the image.",
+    "Native-byte parity and DOSBox-X guest receipts retain their separate source identities; this overlay adds neither.",
+    "No current sourceTreeSha256, clean source declaration, fresh full build, publication, or new all-host matrix claim is made."
+  ]
+}

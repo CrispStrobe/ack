@@ -1,0 +1,42 @@
+test_dos_eof_byte_is_not_silently_removed (__main__.ResultProtocol.test_dos_eof_byte_is_not_silently_removed) ... ok
+test_duplicate_case_aliases_are_rejected (__main__.ResultProtocol.test_duplicate_case_aliases_are_rejected) ... ok
+test_each_result_file_is_required (__main__.ResultProtocol.test_each_result_file_is_required) ... ok
+test_embedded_nul_is_not_discarded (__main__.ResultProtocol.test_embedded_nul_is_not_discarded) ... ok
+test_empty_output_is_accepted_when_expected (__main__.ResultProtocol.test_empty_output_is_accepted_when_expected) ... ok
+test_exact_status_and_output (__main__.ResultProtocol.test_exact_status_and_output) ... ok
+test_existing_success_evidence_cannot_be_reused (__main__.ResultProtocol.test_existing_success_evidence_cannot_be_reused) ... ok
+test_guest_exit_one_rejected_despite_host_success (__main__.ResultProtocol.test_guest_exit_one_rejected_despite_host_success) ... ok
+test_guest_stderr_must_be_empty (__main__.ResultProtocol.test_guest_stderr_must_be_empty) ... ok
+test_guest_termination_type_is_checked (__main__.ResultProtocol.test_guest_termination_type_is_checked) ... ok
+test_host_failure_overrides_successful_guest_files (__main__.ResultProtocol.test_host_failure_overrides_successful_guest_files) ... ok
+test_lf_output_is_accepted (__main__.ResultProtocol.test_lf_output_is_accepted) ... ok
+test_lone_carriage_return_is_not_normalized (__main__.ResultProtocol.test_lone_carriage_return_is_not_normalized) ... ok
+test_lowercase_dos_filenames_are_accepted (__main__.ResultProtocol.test_lowercase_dos_filenames_are_accepted) ... ok
+test_process_error_overrides_successful_guest_files (__main__.ResultProtocol.test_process_error_overrides_successful_guest_files) ... ok
+test_result_must_be_exactly_two_bytes (__main__.ResultProtocol.test_result_must_be_exactly_two_bytes) ... ok
+test_timeout_overrides_successful_guest_files (__main__.ResultProtocol.test_timeout_overrides_successful_guest_files) ... ok
+test_whitespace_is_not_trimmed (__main__.ResultProtocol.test_whitespace_is_not_trimmed) ... ok
+test_wrong_output_is_rejected_with_zero_guest_exit (__main__.ResultProtocol.test_wrong_output_is_rejected_with_zero_guest_exit) ... ok
+test_delayed_descendant_output_is_fully_captured (__main__.HostCapture.test_delayed_descendant_output_is_fully_captured) ... ok
+test_exited_parent_does_not_end_capture_deadline (__main__.HostCapture.test_exited_parent_does_not_end_capture_deadline) ... ok
+test_flooding_host_streams_are_bounded_and_counted (__main__.HostCapture.test_flooding_host_streams_are_bounded_and_counted) ... ok
+test_timeout_keeps_bounded_bytes (__main__.HostCapture.test_timeout_keeps_bounded_bytes) ... ok
+test_unfinished_capture_is_an_explicit_failure (__main__.HostCapture.test_unfinished_capture_is_an_explicit_failure) ... ok
+test_16bit_only_dpmi_host_is_rejected (__main__.ProtectedModeProtocol.test_16bit_only_dpmi_host_is_rejected) ... ok
+test_changed_cwsdpmi_is_rejected_at_final_verification (__main__.ProtectedModeProtocol.test_changed_cwsdpmi_is_rejected_at_final_verification) ... ok
+test_cwsdpmi_is_required_before_any_external_invocation (__main__.ProtectedModeProtocol.test_cwsdpmi_is_required_before_any_external_invocation) ... ok
+test_duplicate_startup_names_are_rejected (__main__.ProtectedModeProtocol.test_duplicate_startup_names_are_rejected) ... ok
+test_each_startup_record_is_required_even_with_successful_guest (__main__.ProtectedModeProtocol.test_each_startup_record_is_required_even_with_successful_guest) ... ok
+test_failure_marker_overrides_all_success_evidence (__main__.ProtectedModeProtocol.test_failure_marker_overrides_all_success_evidence) ... ok
+test_good_startup_does_not_override_guest_exit (__main__.ProtectedModeProtocol.test_good_startup_does_not_override_guest_exit) ... ok
+test_installed_32bit_host_and_guest_success (__main__.ProtectedModeProtocol.test_installed_32bit_host_and_guest_success) ... ok
+test_nonzero_query_result_is_not_an_installed_host (__main__.ProtectedModeProtocol.test_nonzero_query_result_is_not_an_installed_host) ... ok
+test_other_capability_bits_do_not_hide_32bit_support (__main__.ProtectedModeProtocol.test_other_capability_bits_do_not_hide_32bit_support) ... ok
+test_probe_must_be_exactly_two_words (__main__.ProtectedModeProtocol.test_probe_must_be_exactly_two_words) ... ok
+test_startup_marker_is_exact (__main__.ProtectedModeProtocol.test_startup_marker_is_exact) ... ok
+test_wrong_cwsdpmi_in_provisioning_receipt_is_rejected_before_launch (__main__.ProtectedModeProtocol.test_wrong_cwsdpmi_in_provisioning_receipt_is_rejected_before_launch) ... ok
+
+----------------------------------------------------------------------
+Ran 37 tests in 10.656s
+
+OK

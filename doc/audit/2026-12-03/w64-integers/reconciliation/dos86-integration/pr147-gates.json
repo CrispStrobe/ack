@@ -1,0 +1,232 @@
+{
+  "observed_at": "2026-12-03T18:12:12.930Z",
+  "repository": "CrispStrobe/ack",
+  "pr_number": 147,
+  "head": "c31f096360b74946ff8ee21c161cf0f5c65084c1",
+  "merge": "649ced4135eb152b899a38c39b55dff2416b86af",
+  "observations": {
+    "head-push": {
+      "workflow_runs": [
+        {
+          "id": 47169658292,
+          "name": "Wasm hosted compiler",
+          "status": "queued",
+          "conclusion": null,
+          "run_number": 630,
+          "jobs_url": "https://api.github.com/repos/CrispStrobe/ack/actions/runs/47169658292/jobs",
+          "logs_url": "https://api.github.com/repos/CrispStrobe/ack/actions/runs/47169658292/logs",
+          "workflow_id": 435551110
+        },
+        {
+          "id": 47169658097,
+          "name": "Brickwright DOS and CP/M compile matrix",
+          "status": "queued",
+          "conclusion": null,
+          "run_number": 759,
+          "jobs_url": "https://api.github.com/repos/CrispStrobe/ack/actions/runs/47169658097/jobs",
+          "logs_url": "https://api.github.com/repos/CrispStrobe/ack/actions/runs/47169658097/logs",
+          "workflow_id": 434357050
+        },
+        {
+          "id": 47169658681,
+          "name": "C/C++ CI",
+          "status": "queued",
+          "conclusion": null,
+          "run_number": 1074,
+          "jobs_url": "https://api.github.com/repos/CrispStrobe/ack/actions/runs/47169658681/jobs",
+          "logs_url": "https://api.github.com/repos/CrispStrobe/ack/actions/runs/47169658681/logs",
+          "workflow_id": 434357052
+        },
+        {
+          "id": 47169658812,
+          "name": "cuf64 runtime",
+          "status": "queued",
+          "conclusion": null,
+          "run_number": 995,
+          "jobs_url": "https://api.github.com/repos/CrispStrobe/ack/actions/runs/47169658812/jobs",
+          "logs_url": "https://api.github.com/repos/CrispStrobe/ack/actions/runs/47169658812/logs",
+          "workflow_id": 434653984
+        }
+      ]
+    },
+    "head-pr": {
+      "workflow_runs": [
+        {
+          "id": 47169696744,
+          "name": "Wasm hosted compiler",
+          "status": "completed",
+          "conclusion": "skipped",
+          "run_number": 631,
+          "jobs_url": "https://api.github.com/repos/CrispStrobe/ack/actions/runs/47169696744/jobs",
+          "logs_url": "https://api.github.com/repos/CrispStrobe/ack/actions/runs/47169696744/logs",
+          "workflow_id": 435551110
+        },
+        {
+          "id": 47169695490,
+          "name": "cuf64 runtime",
+          "status": "queued",
+          "conclusion": null,
+          "run_number": 996,
+          "jobs_url": "https://api.github.com/repos/CrispStrobe/ack/actions/runs/47169695490/jobs",
+          "logs_url": "https://api.github.com/repos/CrispStrobe/ack/actions/runs/47169695490/logs",
+          "workflow_id": 434653984
+        },
+        {
+          "id": 47169696932,
+          "name": "C/C++ CI",
+          "status": "completed",
+          "conclusion": "skipped",
+          "run_number": 1075,
+          "jobs_url": "https://api.github.com/repos/CrispStrobe/ack/actions/runs/47169696932/jobs",
+          "logs_url": "https://api.github.com/repos/CrispStrobe/ack/actions/runs/47169696932/logs",
+          "workflow_id": 434357052
+        },
+        {
+          "id": 47169695509,
+          "name": "Brickwright DOS and CP/M compile matrix",
+          "status": "queued",
+          "conclusion": null,
+          "run_number": 760,
+          "jobs_url": "https://api.github.com/repos/CrispStrobe/ack/actions/runs/47169695509/jobs",
+          "logs_url": "https://api.github.com/repos/CrispStrobe/ack/actions/runs/47169695509/logs",
+          "workflow_id": 434357050
+        }
+      ]
+    },
+    "merge-push": {
+      "workflow_runs": [
+        {
+          "id": 47169706642,
+          "name": "Brickwright DOS and CP/M compile matrix",
+          "status": "queued",
+          "conclusion": null,
+          "run_number": 761,
+          "jobs_url": "https://api.github.com/repos/CrispStrobe/ack/actions/runs/47169706642/jobs",
+          "logs_url": "https://api.github.com/repos/CrispStrobe/ack/actions/runs/47169706642/logs",
+          "workflow_id": 434357050
+        },
+        {
+          "id": 47169706660,
+          "name": "Brickwright ACK Wasm package",
+          "status": "queued",
+          "conclusion": null,
+          "run_number": 24,
+          "jobs_url": "https://api.github.com/repos/CrispStrobe/ack/actions/runs/47169706660/jobs",
+          "logs_url": "https://api.github.com/repos/CrispStrobe/ack/actions/runs/47169706660/logs",
+          "workflow_id": 437235159
+        },
+        {
+          "id": 47169706727,
+          "name": "Compiler packages and versioned releases",
+          "status": "pending",
+          "conclusion": null,
+          "run_number": 163,
+          "jobs_url": "https://api.github.com/repos/CrispStrobe/ack/actions/runs/47169706727/jobs",
+          "logs_url": "https://api.github.com/repos/CrispStrobe/ack/actions/runs/47169706727/logs",
+          "workflow_id": 434522380
+        },
+        {
+          "id": 47169706657,
+          "name": "cuf64 runtime",
+          "status": "queued",
+          "conclusion": null,
+          "run_number": 997,
+          "jobs_url": "https://api.github.com/repos/CrispStrobe/ack/actions/runs/47169706657/jobs",
+          "logs_url": "https://api.github.com/repos/CrispStrobe/ack/actions/runs/47169706657/logs",
+          "workflow_id": 434653984
+        },
+        {
+          "id": 47169706675,
+          "name": "C/C++ CI",
+          "status": "queued",
+          "conclusion": null,
+          "run_number": 1076,
+          "jobs_url": "https://api.github.com/repos/CrispStrobe/ack/actions/runs/47169706675/jobs",
+          "logs_url": "https://api.github.com/repos/CrispStrobe/ack/actions/runs/47169706675/logs",
+          "workflow_id": 434357052
+        },
+        {
+          "id": 47169706635,
+          "name": "Wasm hosted compiler",
+          "status": "queued",
+          "conclusion": null,
+          "run_number": 632,
+          "jobs_url": "https://api.github.com/repos/CrispStrobe/ack/actions/runs/47169706635/jobs",
+          "logs_url": "https://api.github.com/repos/CrispStrobe/ack/actions/runs/47169706635/logs",
+          "workflow_id": 435551110
+        }
+      ]
+    },
+    "pr": {
+      "url": "https://github.com/CrispStrobe/ack/pull/147",
+      "number": 147,
+      "state": "closed",
+      "merged": true,
+      "title": "Expose MS-DOS as an external EM22 target in ACK Wasm",
+      "base": "main",
+      "base_sha": "566b073d5025aff825ed30fa6d0ed08dcf3e4bff",
+      "head": "feat/wasm-external-em22-dos",
+      "head_sha": "c31f096360b74946ff8ee21c161cf0f5c65084c1",
+      "merge_commit_sha": "649ced4135eb152b899a38c39b55dff2416b86af",
+      "created_at": "2026-12-03T18:04:45Z",
+      "updated_at": "2026-12-03T18:04:52Z",
+      "merged_at": "2026-12-03T18:04:52Z",
+      "changed_files": 5,
+      "additions": 28,
+      "deletions": 11
+    }
+  },
+  "job_and_tag_observed_at": "2026-12-03T18:12:59.381Z",
+  "job_observations": {
+    "head-wasm": {
+      "jobs": [
+        {
+          "id": 144479200830,
+          "name": "multi-language-cpm",
+          "status": "queued",
+          "conclusion": null,
+          "run_id": 47169658292,
+          "logs_url": null,
+          "steps": null
+        }
+      ]
+    },
+    "merge-wasm": {
+      "jobs": [
+        {
+          "id": 144479650208,
+          "name": "multi-language-cpm",
+          "status": "queued",
+          "conclusion": null,
+          "run_id": 47169706635,
+          "logs_url": null,
+          "steps": null
+        }
+      ]
+    },
+    "merge-wasm-release": {
+      "jobs": [
+        {
+          "id": 144479374676,
+          "name": "package",
+          "status": "queued",
+          "conclusion": null,
+          "run_id": 47169706660,
+          "logs_url": null,
+          "steps": null
+        }
+      ]
+    },
+    "merge-native-packages": {
+      "jobs": []
+    },
+    "source-release-tags": {
+      "chunk_id": "f33c8d",
+      "wall_time_seconds": 5.661108194,
+      "exit_code": 0,
+      "original_token_count": 0,
+      "output": ""
+    }
+  },
+  "scope": "Read-only one-shot intake; no reruns, cancellations, artifact downloads, or remote mutations. Workflow source is the queried commit; actual job checkout is not established by queued/skipped runs."
+}

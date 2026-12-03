@@ -1,0 +1,84 @@
+{
+  "schemaVersion": 1,
+  "kind": "native external-EM retained receipt review",
+  "source": "c1db56815c1dc2b68b17b07e3422574f6b8cd22c",
+  "main": "566b073d5025aff825ed30fa6d0ed08dcf3e4bff",
+  "mainTree": "6fe3dd3b7d500f90053dc5b2289d1c25ff35f103",
+  "headTree": "6fe3dd3b7d500f90053dc5b2289d1c25ff35f103",
+  "sameHeadAndMergeTree": true,
+  "unitChecks": 6,
+  "liveCases": 22,
+  "allPassed": true,
+  "msdos86Cases": [
+    {
+      "name": "msdos86-O0",
+      "pass": true,
+      "detail": "DOS result 2a00"
+    },
+    {
+      "name": "msdos86-O",
+      "pass": true,
+      "detail": "DOS result 2a00"
+    }
+  ],
+  "dosCommands": [
+    {
+      "argv": [
+        "/home/runner/work/ack/ack/.obj/dos-test-deps/root/usr/bin/dosbox-x",
+        "-fastlaunch",
+        "-conf",
+        "/home/runner/work/ack/ack/.obj/external-em/work/msdos86-O0-dos/dosbox.conf",
+        "-c",
+        "mount c \"/home/runner/work/ack/ack/.obj/external-em/work/msdos86-O0-dos\"",
+        "-c",
+        "c:",
+        "-c",
+        "RUN.BAT"
+      ],
+      "dos": {
+        "status": "passed",
+        "errors": [],
+        "stdoutHex": "73756d3d3130303030300d0a646966663d34303030300d0a627974653d34340d0a776f72643d300d0a713d2d330d0a723d2d310d0a6c713d2d31343238350d0a6c723d2d350d0a696e643d370d0a",
+        "dosResultHex": "2a00"
+      }
+    },
+    {
+      "argv": [
+        "/home/runner/work/ack/ack/.obj/dos-test-deps/root/usr/bin/dosbox-x",
+        "-fastlaunch",
+        "-conf",
+        "/home/runner/work/ack/ack/.obj/external-em/work/msdos86-O-dos/dosbox.conf",
+        "-c",
+        "mount c \"/home/runner/work/ack/ack/.obj/external-em/work/msdos86-O-dos\"",
+        "-c",
+        "c:",
+        "-c",
+        "RUN.BAT"
+      ],
+      "dos": {
+        "status": "passed",
+        "errors": [],
+        "stdoutHex": "73756d3d3130303030300d0a646966663d34303030300d0a627974653d34340d0a776f72643d300d0a713d2d330d0a723d2d310d0a6c713d2d31343238350d0a6c723d2d350d0a696e643d370d0a",
+        "dosResultHex": "2a00"
+      }
+    }
+  ],
+  "expectedCRLF": {
+    "bytes": 78,
+    "sha256": "c03550ee0ef08e636bbbb620955c52f4e487e58425100b8f0c4313259c956ce6"
+  },
+  "reportSha256": "3631df74ab8fd88efc028bfb4bd4b0d1b322fc1b92cdadb15e2869ae080cd953",
+  "unchangedFromB98": {
+    "wasm/ack.mjs": true,
+    "wasm/runtime.mjs": true,
+    "scripts/build-wasm.py": true,
+    "wasm/targets.json": true,
+    ".github/workflows/wasm.yml": true
+  },
+  "limits": [
+    "Source binding comes from the GitHub workflow/artifact head; report.json has fixture hashes but no clean compiler-source/build attestation.",
+    "The retained report has exact DOS stdoutHex and termination-word bytes, but does not retain the raw COM images, full execution.json files, DOS runner/process fingerprints or separate guest stderr bytes.",
+    "Two readable DOS86 optimization cases are retained; compact-module execution is retained for EM22/EM44 interpreter targets, not a separately executed compact DOS86 input.",
+    "No claim that the 2bb507e4 package includes the native msdos86 wrapper route or that the public Wasm EM22 API offers msdos86."
+  ]
+}

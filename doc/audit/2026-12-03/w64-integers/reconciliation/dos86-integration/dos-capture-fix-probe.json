@@ -1,0 +1,99 @@
+{
+  "schema": "ack-pr145-process-capture-fix-verification-v1",
+  "fixedBehaviorPassed": true,
+  "scope": "Isolated synthetic host process/descendant probe, source functions loaded by AST only; no repository mutation, compiler rerun or emulator execution.",
+  "reproduced": true,
+  "results": [
+    {
+      "source": "2bb507e47fb596ac3484b3312cafc6d5ddc727f9",
+      "moduleSha256": "73dc1c591a7acbf8c7c0758a045918887f6faaa6353326285b341d3283cd22de",
+      "requestedTimeoutSeconds": 0.25,
+      "elapsedSeconds": 0.252338,
+      "directChildReturnCode": 0,
+      "ownedProcessGroupPresentAtReturn": false,
+      "record": {
+        "command": [
+          "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/bin/python3",
+          "-c",
+          "import subprocess,sys; subprocess.Popen([sys.executable,'-c','import time; time.sleep(30)']); print('parent-exited',flush=True)"
+        ],
+        "timeoutSeconds": 0.25,
+        "exitCode": 0,
+        "timedOut": true,
+        "stdoutHex": "706172656e742d6578697465640a",
+        "stderrHex": ""
+      },
+      "cleanup": {
+        "ownedProcessGroupOnly": true,
+        "killed": false
+      }
+    },
+    {
+      "source": "566b073d5025aff825ed30fa6d0ed08dcf3e4bff",
+      "moduleSha256": "ceec886c2218a7643f578a981a661be8beede49fa40f6ddb7f421096b2f23ca3",
+      "requestedTimeoutSeconds": 0.25,
+      "elapsedSeconds": 10.065172,
+      "directChildReturnCode": 0,
+      "ownedProcessGroupPresentAtReturn": true,
+      "record": {
+        "command": [
+          "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/bin/python3",
+          "-c",
+          "import subprocess,sys; subprocess.Popen([sys.executable,'-c','import time; time.sleep(30)']); print('parent-exited',flush=True)"
+        ],
+        "timeoutSeconds": 0.25,
+        "exitCode": 0,
+        "timedOut": false,
+        "stdoutHex": "",
+        "stderrHex": "",
+        "stdoutBytes": 0,
+        "stdoutTruncated": false,
+        "stderrBytes": 0,
+        "stderrTruncated": false
+      },
+      "cleanup": {
+        "ownedProcessGroupOnly": true,
+        "killed": true
+      }
+    },
+    {
+      "source": "worktree-fixed",
+      "moduleSha256": "b2c27672315f4e4e53696b8cc2c6b37b7ee5524885258fd66b0c457aa76fb736",
+      "requestedTimeoutSeconds": 0.25,
+      "elapsedSeconds": 0.250829,
+      "directChildReturnCode": 0,
+      "ownedProcessGroupPresentAtReturn": false,
+      "record": {
+        "command": [
+          "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/bin/python3",
+          "-c",
+          "import subprocess,sys; subprocess.Popen([sys.executable,'-c','import time; time.sleep(30)']); print('parent-exited',flush=True)"
+        ],
+        "timeoutSeconds": 0.25,
+        "exitCode": 0,
+        "timedOut": true,
+        "stdoutHex": "706172656e742d6578697465640a",
+        "stderrHex": "",
+        "captureComplete": true,
+        "stdoutBytes": 14,
+        "stdoutTruncated": false,
+        "stderrBytes": 0,
+        "stderrTruncated": false
+      },
+      "cleanup": {
+        "ownedProcessGroupOnly": true,
+        "killed": false
+      }
+    }
+  ],
+  "finding": "The changed helper waits only for the direct child and does not require pipe EOF. It can return successful/non-timeout status after ten seconds despite a 0.25-second deadline while an owned descendant still holds capture pipes.",
+  "recommendation": "Use one monotonic deadline covering process completion and stream EOF. If a reader has not completed by that deadline, terminate the owned process group, finish bounded draining/cleanup, and return a timeout or explicit incomplete-capture failure. Never treat alive capture readers as a successful completed capture.",
+  "neededControls": [
+    "direct child exits zero while descendant holds both pipes",
+    "descendant emits after direct-parent exit and before/after deadline",
+    "normal simultaneous stdout/stderr flood keeps exact cap and total counts",
+    "direct-child timeout preserves prefix and terminates the process group",
+    "failure/exception cleanup marks unfinished capture and avoids leaked descendants"
+  ],
+  "probeSha256": "1041186f88426ef0f900177978e43faeca3e798011c021ad3b0fa95629256ad7"
+}

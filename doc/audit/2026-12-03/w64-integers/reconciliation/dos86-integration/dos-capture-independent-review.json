@@ -1,0 +1,34 @@
+{
+  "schema": "ack-dos-capture-independent-source-review-v1",
+  "observed_at_utc": "2026-12-03T18:17:05.764372+00:00",
+  "scope": "Read-only review of the narrow worktree diff and retained before/after probe. No edits, staging, commits, compiler/emulator runs or broad test reruns.",
+  "files": [
+    {
+      "path": "scripts/dos_execution.py",
+      "bytes": 24379,
+      "sha256": "b2c27672315f4e4e53696b8cc2c6b37b7ee5524885258fd66b0c457aa76fb736"
+    },
+    {
+      "path": "tests/wasm/dos-execution.py",
+      "bytes": 37065,
+      "sha256": "dd9732d34b5911f08e9dc59efd57f517f5335fb5ab1ea5f80d4b7b9839cc5cb1"
+    }
+  ],
+  "blocking_findings": [],
+  "reviewed_properties": [
+    "One monotonic deadline covers direct-child exit and both capture-reader EOFs; reader waits do not each receive a fresh full timeout.",
+    "Incomplete capture after direct-child success sets timeout and triggers POSIX group cleanup even after its session leader exited.",
+    "Cleanup and remaining reader waits share one bounded five-second deadline. Incomplete/errored EOF capture produces an explicit error.",
+    "The version, launcher and DPMI preparation consumers reject process errors; evaluate_dos_result rejects timeout/error, so valid guest files cannot convert incomplete capture into a passing result.",
+    "Each stream retains at most MAX_HOST_BYTES (1 MiB), drains/counts remaining bytes, and snapshots prefix/count together under a lock.",
+    "Closed streams are not closed concurrently with live reader threads; escaped-session and non-POSIX direct-process limits remain explicit failed-capture boundaries.",
+    "New controls cover leader-exit with inherited pipes, late descendant output within deadline, and escaped-session incomplete capture; existing flood and direct-timeout controls require capture completion."
+  ],
+  "limitations": [
+    "Non-POSIX cleanup still kills only the direct process; this review does not establish descendant-tree cleanup there.",
+    "Escaped POSIX sessions can survive the owned group kill; incomplete capture fails, and the synthetic control cleans up its own escaped child.",
+    "The 37 dependency-free controls were reported by the implementation owner and were not rerun by this review."
+  ],
+  "retained_probe": "dos-capture-fix-probe.json",
+  "probe_observation": "The recorded #145 helper returned false success after 10.065 seconds for a 0.25-second deadline; fixed helper returned timeout with complete capture after 0.251 seconds and no remaining owned group."
+}

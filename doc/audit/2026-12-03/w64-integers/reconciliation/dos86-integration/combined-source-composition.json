@@ -1,0 +1,86 @@
+{
+  "schemaVersion": 1,
+  "status": "passed",
+  "source": "9a850f690958ff25a33486d4ce9e1a56e98c1e02",
+  "tree": "9122ecc7281a02c745cec8163f58a535684b0fd6",
+  "parents": [
+    "ea129f119539f2d4b784058c444cd88123d2fdd0",
+    "0f35b2f235f23bc196a50d1b6d54d8f887ba6ba3"
+  ],
+  "incomingMain": "649ced4135eb152b899a38c39b55dff2416b86af",
+  "sc01": "0f35b2f235f23bc196a50d1b6d54d8f887ba6ba3",
+  "previousQualificationSource": "2bb507e47fb596ac3484b3312cafc6d5ddc727f9",
+  "changedPathsSince2bb": [
+    ".github/workflows/ccpp.yml",
+    "PLAN.md",
+    "README.md",
+    "doc/EXTERNAL-EM.md",
+    "doc/README.md",
+    "doc/SHARED-TOOLCHAIN-ROADMAP.md",
+    "scripts/build-wasm.py",
+    "scripts/dos_execution.py",
+    "scripts/external-em.py",
+    "tests/external-em/check.py",
+    "tests/wasm/data-models.mjs",
+    "tests/wasm/dos-execution.py",
+    "tests/wasm/external-em-requests.mjs",
+    "tests/wasm/external-em.mjs",
+    "wasm/ack.mjs"
+  ],
+  "changedNonMarkdownInputs": [
+    ".github/workflows/ccpp.yml",
+    "scripts/build-wasm.py",
+    "scripts/dos_execution.py",
+    "scripts/external-em.py",
+    "tests/external-em/check.py",
+    "tests/wasm/data-models.mjs",
+    "tests/wasm/dos-execution.py",
+    "tests/wasm/external-em-requests.mjs",
+    "tests/wasm/external-em.mjs",
+    "wasm/ack.mjs"
+  ],
+  "unchangedNativeNamespaceEntries": 7447,
+  "unchangedW64ImplementationFiles": [
+    ".github/workflows/cuf64-runtime.yml",
+    "lang/cem/cemcom.ansi/ch3bin.c",
+    "lang/cem/cemcom.ansi/cstoper.c",
+    "lang/cem/cemcom.ansi/cstoper.h",
+    "mach/i386/libem/divrem8.s",
+    "mach/i386/ncg/table",
+    "mach/m68020/libem/divrem8.s",
+    "mach/m68020/ncg/table",
+    "scripts/test-wide-integers.py",
+    "tests/plat/long-long/lldivrem,e,.c",
+    "tests/plat/long-long/llshift,e,.c",
+    "tests/wide-integers/call-helpers.c",
+    "tests/wide-integers/constant-errors.py",
+    "tests/wide-integers/observe.h",
+    "tests/wide-integers/process-controls.py"
+  ],
+  "unchangedOriginalAuditFiles": 26,
+  "macWindowsJobDefinitionsIdentical": {
+    "build-macos": true,
+    "build-windows": true
+  },
+  "preflightInputsBoundToPublishedSource": {
+    "tests/wasm/data-models.mjs": "81f89b253de1963e559bb747882c485a86672e08a1f1ec7b2aa16ffef0ba5c8c",
+    "wasm/runtime.mjs": "f53dd1c39f1155caa068f2eac5aac8438fb34bfb28ba260cef45db16aeb80722",
+    "wasm/ack.mjs": "f0fec80bacff8629e417e505c8f233ff0bc826ff4e0246a6f82ccd677e390b43",
+    "scripts/build-wasm.py": "302f2e6b5bb703d79df82347aa5f8e77482372e01928d43d9ee06846b3a42668",
+    "scripts/target_data_model.py": "1cf2bf22b593b87e67895503e452d42cf74f8c49151078ae515aea894f831c6c",
+    "scripts/generate-target-data-models.py": "14a0ee8a96cb38a0f3045881b16aa24da7e3fcb12f22f740c27b5f10acb6f580",
+    "scripts/verify-wasm-data-models.py": "a06b2b90f2b67e70434aee883830ffb34aef2887a46cc7ef44baf736ee5ef620",
+    "tests/wasm/data_model.py": "2fd391a18699cfa63d7e072181725d7c40b55c58f147f40777e1aef1e3ceb17c",
+    "tests/wasm/data_model_package.py": "d1b8971186a5b9aa0368117df7a1c1f6dac1d0118b532162fc4894adc3456f23",
+    "tests/wasm/external-em-requests.mjs": "3f9789ca815d2fed5bb5af79f8b86c78b176a81e288605d6839e06feaf7c5f2e",
+    "scripts/dos_execution.py": "b2c27672315f4e4e53696b8cc2c6b37b7ee5524885258fd66b0c457aa76fb736",
+    "tests/wasm/dos-execution.py": "dd9732d34b5911f08e9dc59efd57f517f5335fb5ab1ea5f80d4b7b9839cc5cb1"
+  },
+  "sourceInputLimits": [
+    "Changes to DOS execution helper and external-EM wrappers/tests are real runtime and test inputs.",
+    "Whole-tree/source inventory digests and complete workflow identities differ.",
+    "Native Mac/Windows job definitions and compiler implementation match the earlier checkpoints, but this is not a new host/environment execution.",
+    "The focused overlay uses authenticated2bb binaries and final API/metadata changes; it is not a fresh rebuilt package.",
+    "Fresh combined CI is requested; no merge or default update is qualified by this source comparison alone."
+  ]
+}

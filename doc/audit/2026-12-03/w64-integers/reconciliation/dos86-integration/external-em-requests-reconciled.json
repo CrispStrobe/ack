@@ -1,0 +1,182 @@
+{
+ "schemaVersion": 1,
+ "status": "passed",
+ "results": [
+  {
+   "name": "header-parser",
+   "status": "passed"
+  },
+  {
+   "name": "readable-em44",
+   "status": "passed"
+  },
+  {
+   "name": "readable-em44-linux386",
+   "status": "passed"
+  },
+  {
+   "name": "readable-em22",
+   "status": "passed"
+  },
+  {
+   "name": "readable-em22-cpm",
+   "status": "passed"
+  },
+  {
+   "name": "readable-em22-pc86",
+   "status": "passed"
+  },
+  {
+   "name": "em44-refuses-pc86",
+   "status": "passed"
+  },
+  {
+   "name": "readable-em22-msdos86",
+   "status": "passed"
+  },
+  {
+   "name": "em44-refuses-msdos86",
+   "status": "passed"
+  },
+  {
+   "name": "compact-em44",
+   "status": "passed"
+  },
+  {
+   "name": "two-modules",
+   "status": "passed"
+  },
+  {
+   "name": "missing-model",
+   "status": "passed"
+  },
+  {
+   "name": "unqualified-model",
+   "status": "passed"
+  },
+  {
+   "name": "missing-runtime",
+   "status": "passed"
+  },
+  {
+   "name": "unqualified-runtime",
+   "status": "passed"
+  },
+  {
+   "name": "unqualified-target",
+   "status": "passed"
+  },
+  {
+   "name": "em22-refuses-linux386",
+   "status": "passed"
+  },
+  {
+   "name": "header-model-mismatch",
+   "status": "passed"
+  },
+  {
+   "name": "missing-header",
+   "status": "passed"
+  },
+  {
+   "name": "not-compact-em",
+   "status": "passed"
+  },
+  {
+   "name": "non-em-entrypoint",
+   "status": "passed"
+  },
+  {
+   "name": "explicit-non-em-entrypoint",
+   "status": "passed"
+  },
+  {
+   "name": "defines-refused",
+   "status": "passed"
+  },
+  {
+   "name": "model-without-em-language",
+   "status": "passed"
+  },
+  {
+   "name": "c-request-keeps-em-auxiliary",
+   "status": "passed"
+  },
+  {
+   "name": "runner-accepts-em44-image",
+   "status": "passed"
+  },
+  {
+   "name": "runner-refuses-non-em",
+   "status": "passed"
+  },
+  {
+   "name": "runner-accepts-em22-image",
+   "status": "passed"
+  },
+  {
+   "name": "runner-refuses-em24",
+   "status": "passed"
+  },
+  {
+   "name": "runner-refuses-reserved-file",
+   "status": "passed"
+  },
+  {
+   "name": "runner-refuses-path-file",
+   "status": "passed"
+  },
+  {
+   "name": "runner-refuses-step-option",
+   "status": "passed"
+  },
+  {
+   "name": "runner-accepts-instruction-limit",
+   "status": "passed"
+  },
+  {
+   "name": "runner-refuses-instruction-limit-zero",
+   "status": "passed"
+  },
+  {
+   "name": "runner-refuses-instruction-limit-negative",
+   "status": "passed"
+  },
+  {
+   "name": "runner-refuses-instruction-limit-fraction",
+   "status": "passed"
+  },
+  {
+   "name": "runner-refuses-instruction-limit-string",
+   "status": "passed"
+  },
+  {
+   "name": "runner-refuses-instruction-limit-nan",
+   "status": "passed"
+  },
+  {
+   "name": "runner-refuses-instruction-limit-infinite",
+   "status": "passed"
+  },
+  {
+   "name": "runner-refuses-instruction-limit-null",
+   "status": "passed"
+  },
+  {
+   "name": "runner-refuses-instruction-limit-over-maximum",
+   "status": "passed"
+  },
+  {
+   "name": "runner-refuses-instruction-limit-unsafe",
+   "status": "passed"
+  },
+  {
+   "name": "runner-accepts-absent-instruction-limit",
+   "status": "passed"
+  },
+  {
+   "name": "runner-refuses-oversized-stdin",
+   "status": "passed"
+  }
+ ]
+}

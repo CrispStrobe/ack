@@ -1,0 +1,55 @@
+{
+  "scope": "Focused working-tree preflight for SC01 reconciliation with main649ced; source identities are recorded separately after publication.",
+  "commands": [
+    {
+      "command": [
+        "python3",
+        "tests/wasm/build.py"
+      ],
+      "exitCode": 0,
+      "output": "...............................\n----------------------------------------------------------------------\nRan 31 tests in 0.124s\n\nOK\n"
+    },
+    {
+      "command": [
+        "node",
+        "tests/wasm/targets.mjs"
+      ],
+      "exitCode": 0,
+      "output": "Wasm target API: 50 controls passed\n"
+    },
+    {
+      "command": [
+        "node",
+        "tests/wasm/requests.mjs"
+      ],
+      "exitCode": 0,
+      "output": "Wasm request API: 22/22 controls passed\n"
+    },
+    {
+      "command": [
+        "node",
+        "tests/wasm/offline-contract.mjs"
+      ],
+      "exitCode": 0,
+      "output": "{\n  \"passed\": 20,\n  \"failed\": 0,\n  \"failures\": []\n}\n"
+    },
+    {
+      "command": [
+        "git",
+        "diff",
+        "--check"
+      ],
+      "exitCode": 0,
+      "output": ""
+    }
+  ],
+  "passed": true,
+  "fileSha256": {
+    "scripts/build-wasm.py": "302f2e6b5bb703d79df82347aa5f8e77482372e01928d43d9ee06846b3a42668",
+    "scripts/dos_execution.py": "b2c27672315f4e4e53696b8cc2c6b37b7ee5524885258fd66b0c457aa76fb736",
+    "wasm/ack.mjs": "f0fec80bacff8629e417e505c8f233ff0bc826ff4e0246a6f82ccd677e390b43",
+    "wasm/runtime.mjs": "f53dd1c39f1155caa068f2eac5aac8438fb34bfb28ba260cef45db16aeb80722",
+    "tests/wasm/data-models.mjs": "81f89b253de1963e559bb747882c485a86672e08a1f1ec7b2aa16ffef0ba5c8c",
+    "tests/wasm/dos-execution.py": "dd9732d34b5911f08e9dc59efd57f517f5335fb5ab1ea5f80d4b7b9839cc5cb1"
+  }
+}

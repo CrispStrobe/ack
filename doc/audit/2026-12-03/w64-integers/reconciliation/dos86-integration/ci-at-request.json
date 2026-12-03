@@ -1,0 +1,128 @@
+{
+  "schemaVersion": 1,
+  "scope": "Initial GitHub workflow observation after publishing 9a850f69; queued and skipped runs are not passes. Actual executed PR checkouts must be read from future job evidence.",
+  "source": "9a850f690958ff25a33486d4ce9e1a56e98c1e02",
+  "tree": "9122ecc7281a02c745cec8163f58a535684b0fd6",
+  "main": "649ced4135eb152b899a38c39b55dff2416b86af",
+  "compatibilityDefault": "13eee468bcae3f8374efb3413ed8f4cd4b340a1b",
+  "prospectivePrMerge": {
+    "commit": "7887a63456c02d37fd0f65ed24494f91fa5cd4f0",
+    "tree": "9122ecc7281a02c745cec8163f58a535684b0fd6",
+    "matchesSourceTree": true,
+    "executionConfirmed": false
+  },
+  "pushRuns": [
+    {
+      "id": 47172395600,
+      "name": "cuf64 runtime",
+      "status": "queued",
+      "conclusion": null,
+      "run_number": 999,
+      "jobs_url": "https://api.github.com/repos/CrispStrobe/ack/actions/runs/47172395600/jobs",
+      "logs_url": "https://api.github.com/repos/CrispStrobe/ack/actions/runs/47172395600/logs",
+      "workflow_id": 434653984
+    },
+    {
+      "id": 47172395529,
+      "name": "Brickwright DOS and CP/M compile matrix",
+      "status": "queued",
+      "conclusion": null,
+      "run_number": 763,
+      "jobs_url": "https://api.github.com/repos/CrispStrobe/ack/actions/runs/47172395529/jobs",
+      "logs_url": "https://api.github.com/repos/CrispStrobe/ack/actions/runs/47172395529/logs",
+      "workflow_id": 434357050
+    },
+    {
+      "id": 47172395472,
+      "name": "Wasm hosted compiler",
+      "status": "queued",
+      "conclusion": null,
+      "run_number": 634,
+      "jobs_url": "https://api.github.com/repos/CrispStrobe/ack/actions/runs/47172395472/jobs",
+      "logs_url": "https://api.github.com/repos/CrispStrobe/ack/actions/runs/47172395472/logs",
+      "workflow_id": 435551110
+    },
+    {
+      "id": 47172395422,
+      "name": "C/C++ CI",
+      "status": "queued",
+      "conclusion": null,
+      "run_number": 1078,
+      "jobs_url": "https://api.github.com/repos/CrispStrobe/ack/actions/runs/47172395422/jobs",
+      "logs_url": "https://api.github.com/repos/CrispStrobe/ack/actions/runs/47172395422/logs",
+      "workflow_id": 434357052
+    }
+  ],
+  "prRuns": [
+    {
+      "id": 47172412175,
+      "name": "Wasm hosted compiler",
+      "status": "completed",
+      "conclusion": "skipped",
+      "run_number": 635,
+      "jobs_url": "https://api.github.com/repos/CrispStrobe/ack/actions/runs/47172412175/jobs",
+      "logs_url": "https://api.github.com/repos/CrispStrobe/ack/actions/runs/47172412175/logs",
+      "workflow_id": 435551110
+    },
+    {
+      "id": 47172412128,
+      "name": "cuf64 runtime",
+      "status": "queued",
+      "conclusion": null,
+      "run_number": 1000,
+      "jobs_url": "https://api.github.com/repos/CrispStrobe/ack/actions/runs/47172412128/jobs",
+      "logs_url": "https://api.github.com/repos/CrispStrobe/ack/actions/runs/47172412128/logs",
+      "workflow_id": 434653984
+    },
+    {
+      "id": 47172412178,
+      "name": "C/C++ CI",
+      "status": "queued",
+      "conclusion": null,
+      "run_number": 1079,
+      "jobs_url": "https://api.github.com/repos/CrispStrobe/ack/actions/runs/47172412178/jobs",
+      "logs_url": "https://api.github.com/repos/CrispStrobe/ack/actions/runs/47172412178/logs",
+      "workflow_id": 434357052
+    },
+    {
+      "id": 47172412299,
+      "name": "Brickwright DOS and CP/M compile matrix",
+      "status": "queued",
+      "conclusion": null,
+      "run_number": 764,
+      "jobs_url": "https://api.github.com/repos/CrispStrobe/ack/actions/runs/47172412299/jobs",
+      "logs_url": "https://api.github.com/repos/CrispStrobe/ack/actions/runs/47172412299/logs",
+      "workflow_id": 434357050
+    }
+  ],
+  "openPullRequests": [
+    {
+      "number": 146,
+      "title": "i51: close more per-test size gaps to SDCC (M3.19)",
+      "draft": false,
+      "head": "557e48c6b54aa1a68a11000cbcfa16131c9e31fa",
+      "updatedAt": "2026-12-03T17:46:17Z"
+    },
+    {
+      "number": 136,
+      "title": "Expose source-bound target data models through compiler capabilities",
+      "draft": true,
+      "head": "0f35b2f235f23bc196a50d1b6d54d8f887ba6ba3",
+      "updatedAt": "2026-12-03T18:17:09Z"
+    },
+    {
+      "number": 134,
+      "title": "Repair exact 64-bit integer boundaries and qualify existing Linux routes",
+      "draft": false,
+      "head": "9a850f690958ff25a33486d4ce9e1a56e98c1e02",
+      "updatedAt": "2026-12-03T18:19:00Z"
+    },
+    {
+      "number": 127,
+      "title": "Prove a bounded native MINIX68K C application runner",
+      "draft": true,
+      "head": "a6d738d9c168ab4c01394b64383b8ae623d3d7d7",
+      "updatedAt": "2026-12-03T06:32:13Z"
+    }
+  ]
+}

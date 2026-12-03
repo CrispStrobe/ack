@@ -1,0 +1,536 @@
+{
+ "fixtures": {
+  "em44": {
+   "path": "tests/external-em/program.e",
+   "sha256": "ff1fe9f3774057c44d30a98b3d53de6f6861c5197ab8020bfc3f506577a2fb9b"
+  },
+  "em22": {
+   "path": "tests/external-em/program22.e",
+   "sha256": "2901a3386ff4bc3aed3d098b4ec9aec5edc0f30ebac366738e6307161531bfb4"
+  }
+ },
+ "cases": [
+  {
+   "name": "em44-O0",
+   "pass": true,
+   "detail": "exit 42"
+  },
+  {
+   "name": "em44-O",
+   "pass": true,
+   "detail": "exit 42"
+  },
+  {
+   "name": "linux386-O0",
+   "pass": true,
+   "detail": "exit 42"
+  },
+  {
+   "name": "linux386-O",
+   "pass": true,
+   "detail": "exit 42"
+  },
+  {
+   "name": "em22-O0",
+   "pass": true,
+   "detail": "exit 42"
+  },
+  {
+   "name": "em22-O",
+   "pass": true,
+   "detail": "exit 42"
+  },
+  {
+   "name": "cpm-O0",
+   "pass": true,
+   "detail": "exit 0"
+  },
+  {
+   "name": "cpm-O",
+   "pass": true,
+   "detail": "exit 0"
+  },
+  {
+   "name": "pc86-O0",
+   "pass": true,
+   "detail": "framed"
+  },
+  {
+   "name": "pc86-O",
+   "pass": true,
+   "detail": "framed"
+  },
+  {
+   "name": "msdos86-O0",
+   "pass": true,
+   "detail": "DOS result 2a00"
+  },
+  {
+   "name": "msdos86-O",
+   "pass": true,
+   "detail": "DOS result 2a00"
+  },
+  {
+   "name": "em44-compact-encoding-deterministic",
+   "pass": true,
+   "detail": [
+    "86ae07f1885cfb19115d6f33a50e30bfb433067b4c5747f7a325b09907beb365"
+   ]
+  },
+  {
+   "name": "em44-compact-module-executes",
+   "pass": true,
+   "detail": ""
+  },
+  {
+   "name": "em22-compact-encoding-deterministic",
+   "pass": true,
+   "detail": [
+    "3fdda76bee2423f25e0918b3b868fbbffdf0601b077abc5097a8d413043c66f1"
+   ]
+  },
+  {
+   "name": "em22-compact-module-executes",
+   "pass": true,
+   "detail": ""
+  },
+  {
+   "name": "ack-refuses-model-mismatch",
+   "pass": true,
+   "detail": ""
+  },
+  {
+   "name": "ack-refuses-em44-module-on-em22",
+   "pass": true,
+   "detail": ""
+  },
+  {
+   "name": "ack-refuses-missing-header",
+   "pass": true,
+   "detail": ""
+  },
+  {
+   "name": "runtime-less-link-loses-status",
+   "pass": true,
+   "detail": "observed exit 0"
+  },
+  {
+   "name": "driver-cli-builds",
+   "pass": true,
+   "detail": ""
+  },
+  {
+   "name": "no-intermediates-in-source-tree",
+   "pass": true,
+   "detail": []
+  }
+ ],
+ "commands": [
+  {
+   "argv": [
+    "/home/runner/work/ack/ack/.obj/staging/bin/ack",
+    "-mem44",
+    "-.c",
+    "/home/runner/work/ack/ack/tests/external-em/program.e",
+    "-o",
+    "/home/runner/work/ack/ack/.obj/external-em/work/em44-O0.out"
+   ]
+  },
+  {
+   "argv": [
+    "/home/runner/work/ack/ack/.obj/staging/lib/ack/em_int",
+    "/home/runner/work/ack/ack/.obj/external-em/work/em44-O0.out"
+   ],
+   "exit": 42,
+   "stdout": "sum=42\ndiff=38\nbyte=44\nhalf=0\nq=-3\nr=-1\nind=7\n",
+   "stderr": ""
+  },
+  {
+   "argv": [
+    "/home/runner/work/ack/ack/.obj/staging/bin/ack",
+    "-mem44",
+    "-.c",
+    "-O",
+    "/home/runner/work/ack/ack/tests/external-em/program.e",
+    "-o",
+    "/home/runner/work/ack/ack/.obj/external-em/work/em44-O.out"
+   ]
+  },
+  {
+   "argv": [
+    "/home/runner/work/ack/ack/.obj/staging/lib/ack/em_int",
+    "/home/runner/work/ack/ack/.obj/external-em/work/em44-O.out"
+   ],
+   "exit": 42,
+   "stdout": "sum=42\ndiff=38\nbyte=44\nhalf=0\nq=-3\nr=-1\nind=7\n",
+   "stderr": ""
+  },
+  {
+   "argv": [
+    "/home/runner/work/ack/ack/.obj/staging/bin/ack",
+    "-mlinux386",
+    "-.c",
+    "/home/runner/work/ack/ack/tests/external-em/program.e",
+    "-o",
+    "/home/runner/work/ack/ack/.obj/external-em/work/linux386-O0.out"
+   ]
+  },
+  {
+   "argv": [
+    "/usr/bin/qemu-i386",
+    "/home/runner/work/ack/ack/.obj/external-em/work/linux386-O0.out"
+   ],
+   "exit": 42,
+   "stdout": "sum=42\ndiff=38\nbyte=44\nhalf=0\nq=-3\nr=-1\nind=7\n",
+   "stderr": ""
+  },
+  {
+   "argv": [
+    "/home/runner/work/ack/ack/.obj/staging/bin/ack",
+    "-mlinux386",
+    "-.c",
+    "-O",
+    "/home/runner/work/ack/ack/tests/external-em/program.e",
+    "-o",
+    "/home/runner/work/ack/ack/.obj/external-em/work/linux386-O.out"
+   ]
+  },
+  {
+   "argv": [
+    "/usr/bin/qemu-i386",
+    "/home/runner/work/ack/ack/.obj/external-em/work/linux386-O.out"
+   ],
+   "exit": 42,
+   "stdout": "sum=42\ndiff=38\nbyte=44\nhalf=0\nq=-3\nr=-1\nind=7\n",
+   "stderr": ""
+  },
+  {
+   "argv": [
+    "/home/runner/work/ack/ack/.obj/staging/bin/ack",
+    "-mem22",
+    "-.c",
+    "/home/runner/work/ack/ack/tests/external-em/program22.e",
+    "-o",
+    "/home/runner/work/ack/ack/.obj/external-em/work/em22-O0.out"
+   ]
+  },
+  {
+   "argv": [
+    "/home/runner/work/ack/ack/.obj/staging/lib/ack/em_int",
+    "/home/runner/work/ack/ack/.obj/external-em/work/em22-O0.out"
+   ],
+   "exit": 42,
+   "stdout": "sum=100000\ndiff=40000\nbyte=44\nword=0\nq=-3\nr=-1\nlq=-14285\nlr=-5\nind=7\n",
+   "stderr": ""
+  },
+  {
+   "argv": [
+    "/home/runner/work/ack/ack/.obj/staging/bin/ack",
+    "-mem22",
+    "-.c",
+    "-O",
+    "/home/runner/work/ack/ack/tests/external-em/program22.e",
+    "-o",
+    "/home/runner/work/ack/ack/.obj/external-em/work/em22-O.out"
+   ]
+  },
+  {
+   "argv": [
+    "/home/runner/work/ack/ack/.obj/staging/lib/ack/em_int",
+    "/home/runner/work/ack/ack/.obj/external-em/work/em22-O.out"
+   ],
+   "exit": 42,
+   "stdout": "sum=100000\ndiff=40000\nbyte=44\nword=0\nq=-3\nr=-1\nlq=-14285\nlr=-5\nind=7\n",
+   "stderr": ""
+  },
+  {
+   "argv": [
+    "/home/runner/work/ack/ack/.obj/staging/bin/ack",
+    "-mcpm",
+    "-.c",
+    "/home/runner/work/ack/ack/tests/external-em/program22.e",
+    "-o",
+    "/home/runner/work/ack/ack/.obj/external-em/work/cpm-O0.out"
+   ]
+  },
+  {
+   "argv": [
+    "/home/runner/work/ack/ack/.obj/plat/cpm/emu/+emu/emu",
+    "/home/runner/work/ack/ack/.obj/external-em/work/cpm-O0.out"
+   ],
+   "exit": 0,
+   "stdout": "sum=100000\r\ndiff=40000\r\nbyte=44\r\nword=0\r\nq=-3\r\nr=-1\r\nlq=-14285\r\nlr=-5\r\nind=7\r\n",
+   "stderr": ""
+  },
+  {
+   "argv": [
+    "/home/runner/work/ack/ack/.obj/staging/bin/ack",
+    "-mcpm",
+    "-.c",
+    "-O",
+    "/home/runner/work/ack/ack/tests/external-em/program22.e",
+    "-o",
+    "/home/runner/work/ack/ack/.obj/external-em/work/cpm-O.out"
+   ]
+  },
+  {
+   "argv": [
+    "/home/runner/work/ack/ack/.obj/plat/cpm/emu/+emu/emu",
+    "/home/runner/work/ack/ack/.obj/external-em/work/cpm-O.out"
+   ],
+   "exit": 0,
+   "stdout": "sum=100000\r\ndiff=40000\r\nbyte=44\r\nword=0\r\nq=-3\r\nr=-1\r\nlq=-14285\r\nlr=-5\r\nind=7\r\n",
+   "stderr": ""
+  },
+  {
+   "argv": [
+    "/home/runner/work/ack/ack/.obj/staging/bin/ack",
+    "-mpc86",
+    "-.c",
+    "/home/runner/work/ack/ack/tests/external-em/program22.e",
+    "-o",
+    "/home/runner/work/ack/ack/.obj/external-em/work/pc86-O0.out"
+   ]
+  },
+  {
+   "argv": [
+    "/home/runner/work/ack/ack/.obj/plat/pc86/emu/+emu/emu",
+    "/home/runner/work/ack/ack/.obj/external-em/work/pc86-O0.out"
+   ],
+   "stdout": "ACKBOOT\n\r...\n\rRunning.\n\rsum=100000\n\rdiff=40000\n\rbyte=44\n\rword=0\n\rq=-3\n\rr=-1\n\rlq=-14285\n\rlr=-5\n\rind=7\n\r\n\rHalted.\n\r"
+  },
+  {
+   "argv": [
+    "/home/runner/work/ack/ack/.obj/staging/bin/ack",
+    "-mpc86",
+    "-.c",
+    "-O",
+    "/home/runner/work/ack/ack/tests/external-em/program22.e",
+    "-o",
+    "/home/runner/work/ack/ack/.obj/external-em/work/pc86-O.out"
+   ]
+  },
+  {
+   "argv": [
+    "/home/runner/work/ack/ack/.obj/plat/pc86/emu/+emu/emu",
+    "/home/runner/work/ack/ack/.obj/external-em/work/pc86-O.out"
+   ],
+   "stdout": "ACKBOOT\n\r...\n\rRunning.\n\rsum=100000\n\rdiff=40000\n\rbyte=44\n\rword=0\n\rq=-3\n\rr=-1\n\rlq=-14285\n\rlr=-5\n\rind=7\n\r\n\rHalted.\n\r"
+  },
+  {
+   "argv": [
+    "/home/runner/work/ack/ack/.obj/staging/bin/ack",
+    "-mmsdos86",
+    "-.c",
+    "/home/runner/work/ack/ack/tests/external-em/program22.e",
+    "-o",
+    "/home/runner/work/ack/ack/.obj/external-em/work/msdos86-O0.out"
+   ]
+  },
+  {
+   "argv": [
+    "/home/runner/work/ack/ack/.obj/dos-test-deps/root/usr/bin/dosbox-x",
+    "-fastlaunch",
+    "-conf",
+    "/home/runner/work/ack/ack/.obj/external-em/work/msdos86-O0-dos/dosbox.conf",
+    "-c",
+    "mount c \"/home/runner/work/ack/ack/.obj/external-em/work/msdos86-O0-dos\"",
+    "-c",
+    "c:",
+    "-c",
+    "RUN.BAT"
+   ],
+   "dos": {
+    "status": "passed",
+    "errors": [],
+    "stdoutHex": "73756d3d3130303030300d0a646966663d34303030300d0a627974653d34340d0a776f72643d300d0a713d2d330d0a723d2d310d0a6c713d2d31343238350d0a6c723d2d350d0a696e643d370d0a",
+    "dosResultHex": "2a00"
+   }
+  },
+  {
+   "argv": [
+    "/home/runner/work/ack/ack/.obj/staging/bin/ack",
+    "-mmsdos86",
+    "-.c",
+    "-O",
+    "/home/runner/work/ack/ack/tests/external-em/program22.e",
+    "-o",
+    "/home/runner/work/ack/ack/.obj/external-em/work/msdos86-O.out"
+   ]
+  },
+  {
+   "argv": [
+    "/home/runner/work/ack/ack/.obj/dos-test-deps/root/usr/bin/dosbox-x",
+    "-fastlaunch",
+    "-conf",
+    "/home/runner/work/ack/ack/.obj/external-em/work/msdos86-O-dos/dosbox.conf",
+    "-c",
+    "mount c \"/home/runner/work/ack/ack/.obj/external-em/work/msdos86-O-dos\"",
+    "-c",
+    "c:",
+    "-c",
+    "RUN.BAT"
+   ],
+   "dos": {
+    "status": "passed",
+    "errors": [],
+    "stdoutHex": "73756d3d3130303030300d0a646966663d34303030300d0a627974653d34340d0a776f72643d300d0a713d2d330d0a723d2d310d0a6c713d2d31343238350d0a6c723d2d350d0a696e643d370d0a",
+    "dosResultHex": "2a00"
+   }
+  },
+  {
+   "argv": [
+    "/home/runner/work/ack/ack/.obj/staging/bin/ack",
+    "-mem44",
+    "-c.k",
+    "em44.e"
+   ],
+   "exit": 0,
+   "stdout": "",
+   "stderr": ""
+  },
+  {
+   "argv": [
+    "/home/runner/work/ack/ack/.obj/staging/bin/ack",
+    "-mem44",
+    "-c.k",
+    "em44.e"
+   ],
+   "exit": 0,
+   "stdout": "",
+   "stderr": ""
+  },
+  {
+   "argv": [
+    "/home/runner/work/ack/ack/.obj/staging/lib/ack/em_int",
+    "/home/runner/work/ack/ack/.obj/external-em/work/em44-from-k.out"
+   ],
+   "exit": 42,
+   "stdout": "sum=42\ndiff=38\nbyte=44\nhalf=0\nq=-3\nr=-1\nind=7\n",
+   "stderr": ""
+  },
+  {
+   "argv": [
+    "/home/runner/work/ack/ack/.obj/staging/bin/ack",
+    "-mem22",
+    "-c.k",
+    "em22.e"
+   ],
+   "exit": 0,
+   "stdout": "",
+   "stderr": ""
+  },
+  {
+   "argv": [
+    "/home/runner/work/ack/ack/.obj/staging/bin/ack",
+    "-mem22",
+    "-c.k",
+    "em22.e"
+   ],
+   "exit": 0,
+   "stdout": "",
+   "stderr": ""
+  },
+  {
+   "argv": [
+    "/home/runner/work/ack/ack/.obj/staging/lib/ack/em_int",
+    "/home/runner/work/ack/ack/.obj/external-em/work/em22-from-k.out"
+   ],
+   "exit": 42,
+   "stdout": "sum=100000\ndiff=40000\nbyte=44\nword=0\nq=-3\nr=-1\nlq=-14285\nlr=-5\nind=7\n",
+   "stderr": ""
+  },
+  {
+   "argv": [
+    "/home/runner/work/ack/ack/.obj/staging/bin/ack",
+    "-mem44",
+    "-.c",
+    "/home/runner/work/ack/ack/.obj/external-em/work/em22-header.e",
+    "-o",
+    "/home/runner/work/ack/ack/.obj/external-em/work/em22-header.out"
+   ],
+   "exit": 1,
+   "stdout": "",
+   "stderr": "em_ass: file em22-header.k: line 1: Fatal error: Inconsistent word size\n"
+  },
+  {
+   "argv": [
+    "/home/runner/work/ack/ack/.obj/staging/bin/ack",
+    "-mem22",
+    "-.c",
+    "/home/runner/work/ack/ack/tests/external-em/program.e",
+    "-o",
+    "/home/runner/work/ack/ack/.obj/external-em/work/em44-on-em22.out"
+   ],
+   "exit": 1,
+   "stdout": "",
+   "stderr": "em_ass: file program.k: line 1: Fatal error: Inconsistent word size\n"
+  },
+  {
+   "argv": [
+    "/home/runner/work/ack/ack/.obj/staging/bin/ack",
+    "-mem44",
+    "-.c",
+    "/home/runner/work/ack/ack/.obj/external-em/work/headless.e",
+    "-o",
+    "/home/runner/work/ack/ack/.obj/external-em/work/headless.out"
+   ],
+   "exit": 1,
+   "stdout": "",
+   "stderr": "/home/runner/work/ack/ack/.obj/external-em/work/headless.e, line 1: EM code should start with mes 2\n"
+  },
+  {
+   "argv": [
+    "/home/runner/work/ack/ack/.obj/staging/bin/ack",
+    "-mem44",
+    "/home/runner/work/ack/ack/tests/external-em/program.e",
+    "-o",
+    "/home/runner/work/ack/ack/.obj/external-em/work/no-runtime.out"
+   ],
+   "exit": 0,
+   "stdout": "",
+   "stderr": ""
+  },
+  {
+   "argv": [
+    "/home/runner/work/ack/ack/.obj/staging/lib/ack/em_int",
+    "/home/runner/work/ack/ack/.obj/external-em/work/no-runtime.out"
+   ],
+   "exit": 0,
+   "stdout": "sum=42\ndiff=38\nbyte=44\nhalf=0\nq=-3\nr=-1\nind=7\n",
+   "stderr": ""
+  },
+  {
+   "argv": [
+    "/usr/bin/python3",
+    "/home/runner/work/ack/ack/scripts/external-em.py",
+    "--ack",
+    "/home/runner/work/ack/ack/.obj/staging/bin/ack",
+    "--model",
+    "em44",
+    "--runtime",
+    "c",
+    "-o",
+    "/home/runner/work/ack/ack/.obj/external-em/work/driver.out",
+    "/home/runner/work/ack/ack/tests/external-em/program.e"
+   ],
+   "exit": 0,
+   "stdout": "",
+   "stderr": ""
+  },
+  {
+   "argv": [
+    "/home/runner/work/ack/ack/.obj/staging/lib/ack/em_int",
+    "/home/runner/work/ack/ack/.obj/external-em/work/driver.out"
+   ],
+   "exit": 42,
+   "stdout": "sum=42\ndiff=38\nbyte=44\nhalf=0\nq=-3\nr=-1\nind=7\n",
+   "stderr": ""
+  }
+ ],
+ "unit": {
+  "run": 6,
+  "failures": 0
+ },
+ "failures": []
+}

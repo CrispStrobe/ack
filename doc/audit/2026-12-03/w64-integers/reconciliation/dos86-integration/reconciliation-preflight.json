@@ -1,0 +1,97 @@
+{
+  "schemaVersion": 1,
+  "head": "1674d25783424c50e95b84328f6faa66614231e8",
+  "mergeHead": "649ced4135eb152b899a38c39b55dff2416b86af",
+  "scope": "Local working-tree preflight during SC01 reconciliation; not a clean committed-source or rebuilt-package qualification.",
+  "files": {
+    "tests/wasm/data-models.mjs": "81f89b253de1963e559bb747882c485a86672e08a1f1ec7b2aa16ffef0ba5c8c",
+    "wasm/runtime.mjs": "f53dd1c39f1155caa068f2eac5aac8438fb34bfb28ba260cef45db16aeb80722",
+    "wasm/ack.mjs": "f0fec80bacff8629e417e505c8f233ff0bc826ff4e0246a6f82ccd677e390b43",
+    "scripts/build-wasm.py": "302f2e6b5bb703d79df82347aa5f8e77482372e01928d43d9ee06846b3a42668",
+    "scripts/target_data_model.py": "1cf2bf22b593b87e67895503e452d42cf74f8c49151078ae515aea894f831c6c",
+    "scripts/generate-target-data-models.py": "14a0ee8a96cb38a0f3045881b16aa24da7e3fcb12f22f740c27b5f10acb6f580",
+    "scripts/verify-wasm-data-models.py": "a06b2b90f2b67e70434aee883830ffb34aef2887a46cc7ef44baf736ee5ef620",
+    "tests/wasm/data_model.py": "2fd391a18699cfa63d7e072181725d7c40b55c58f147f40777e1aef1e3ceb17c",
+    "tests/wasm/data_model_package.py": "d1b8971186a5b9aa0368117df7a1c1f6dac1d0118b532162fc4894adc3456f23",
+    "tests/wasm/external-em-requests.mjs": "3f9789ca815d2fed5bb5af79f8b86c78b176a81e288605d6839e06feaf7c5f2e",
+    "doc/EXTERNAL-EM.md": "25502b0bbcba293748928cb787d57653e79010a48d60a6cbaedca39a6050d258",
+    "doc/TARGET-DATA-MODELS.md": "5bb01254177a68ef84f00446bf85f1923d5ce31746ed8665eaba4aa2e68a328b"
+  },
+  "commands": [
+    {
+      "name": "metadata-js",
+      "command": "node tests/wasm/data-models.mjs",
+      "chunk_id": "3a8d6c",
+      "wall_time_seconds": 0.291933293,
+      "exit_code": 0,
+      "original_token_count": 16,
+      "output": "Declared data model API: 134 controls passed across 23 targets\n"
+    },
+    {
+      "name": "metadata-python",
+      "command": "python3 tests/wasm/data_model.py",
+      "chunk_id": "099937",
+      "wall_time_seconds": 0.143766072,
+      "exit_code": 0,
+      "original_token_count": 29,
+      "output": "................\n----------------------------------------------------------------------\nRan 16 tests in 0.104s\n\nOK\n"
+    },
+    {
+      "name": "package-python",
+      "command": "python3 tests/wasm/data_model_package.py",
+      "chunk_id": "1406e1",
+      "wall_time_seconds": 0.536154654,
+      "exit_code": 0,
+      "original_token_count": 29,
+      "output": "................\n----------------------------------------------------------------------\nRan 16 tests in 0.421s\n\nOK\n"
+    },
+    {
+      "name": "external-requests",
+      "command": "node tests/wasm/external-em-requests.mjs /tmp/ack-w64-final-963865bfbe75/msdos86-intake/external-em-requests-reconciled.json",
+      "chunk_id": "30ef9e",
+      "wall_time_seconds": 0.12800028,
+      "exit_code": 0,
+      "original_token_count": 352,
+      "output": "PASS header-parser \nPASS readable-em44 \nPASS readable-em44-linux386 \nPASS readable-em22 \nPASS readable-em22-cpm \nPASS readable-em22-pc86 \nPASS em44-refuses-pc86 \nPASS readable-em22-msdos86 \nPASS em44-refuses-msdos86 \nPASS compact-em44 \nPASS two-modules \nPASS missing-model \nPASS unqualified-model \nPASS missing-runtime \nPASS unqualified-runtime \nPASS unqualified-target \nPASS em22-refuses-linux386 \nPASS header-model-mismatch \nPASS missing-header \nPASS not-compact-em \nPASS non-em-entrypoint \nPASS explicit-non-em-entrypoint \nPASS defines-refused \nPASS model-without-em-language \nPASS c-request-keeps-em-auxiliary \nPASS runner-accepts-em44-image \nPASS runner-refuses-non-em \nPASS runner-accepts-em22-image \nPASS runner-refuses-em24 \nPASS runner-refuses-reserved-file \nPASS runner-refuses-path-file \nPASS runner-refuses-step-option \nPASS runner-accepts-instruction-limit \nPASS runner-refuses-instruction-limit-zero \nPASS runner-refuses-instruction-limit-negative \nPASS runner-refuses-instruction-limit-fraction \nPASS runner-refuses-instruction-limit-string \nPASS runner-refuses-instruction-limit-nan \nPASS runner-refuses-instruction-limit-infinite \nPASS runner-refuses-instruction-limit-null \nPASS runner-refuses-instruction-limit-over-maximum \nPASS runner-refuses-instruction-limit-unsafe \nPASS runner-accepts-absent-instruction-limit \nPASS runner-refuses-oversized-stdin \nexternal-em requests: 44/44 passed\n"
+    },
+    {
+      "name": "generated-reference",
+      "command": "python3 scripts/generate-target-data-models.py --check",
+      "chunk_id": "8ad1f2",
+      "wall_time_seconds": 0.014576934,
+      "exit_code": 0,
+      "original_token_count": 11,
+      "output": "Declared data model table: 23 targets match\n"
+    },
+    {
+      "name": "diff-check",
+      "command": "git diff --check -- doc/EXTERNAL-EM.md tests/wasm/data-models.mjs",
+      "chunk_id": "c1f044",
+      "wall_time_seconds": 0.000044068,
+      "exit_code": 0,
+      "original_token_count": 0,
+      "output": ""
+    }
+  ],
+  "summary": {
+    "metadataControls": 134,
+    "targets": 23,
+    "modelPythonTests": 16,
+    "packagePythonTests": 16,
+    "externalRequestControls": 44,
+    "generatedReferenceTargets": 23,
+    "passed": true
+  },
+  "newMetadataControls": [
+    "msdos86-only external EM22 model subset",
+    "msdos86 declared 2/4 layout conflicts with EM22",
+    "msdos86 declared 4/4 layout conflicts with EM22",
+    "msdos86 external EM22 target requires em_encode",
+    "EM44 cannot advertise msdos86"
+  ],
+  "preservedBoundaries": [
+    "Native #145 has DOSBox-X guest qualification with exact DOS termination word 2a00.",
+    "Wasm #147 DOS86 checks validate COM form and native-byte equality; they do not execute DOS in a browser worker.",
+    "The 2bb507e4 package/receipts predate msdos86 external-EM support."
+  ]
+}

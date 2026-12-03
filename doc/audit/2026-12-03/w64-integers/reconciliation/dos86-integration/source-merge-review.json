@@ -1,0 +1,65 @@
+{
+  "base": "b98cfcae083977f92fdeff0f493d6de2cf898d13",
+  "main": "566b073d5025aff825ed30fa6d0ed08dcf3e4bff",
+  "changedFiles": [
+    ".github/workflows/ccpp.yml",
+    "README.md",
+    "doc/EXTERNAL-EM.md",
+    "scripts/dos_execution.py",
+    "scripts/external-em.py",
+    "tests/external-em/check.py",
+    "tests/wasm/dos-execution.py"
+  ],
+  "merges": [
+    {
+      "ours": "1674d25783424c50e95b84328f6faa66614231e8",
+      "mergeBase": "b98cfcae083977f92fdeff0f493d6de2cf898d13",
+      "overlap": [
+        "README.md",
+        "doc/EXTERNAL-EM.md"
+      ],
+      "files": [
+        {
+          "path": "README.md",
+          "mergeExitCode": 0
+        },
+        {
+          "path": "doc/EXTERNAL-EM.md",
+          "mergeExitCode": 1,
+          "conflicts": [
+            "and recovery.\n\n<<<<<<< 1674d25783424c50e95b84328f6faa66614231e8\nThe Wasm compiler can produce `pc86` boot images. Execution qualification\nuses the native 8086 emulator; the public browser API does not expose a PC86\nrunner or a guest exit status for its terminal-loop convention.\n=======\n`msdos86` is a native destination only; the browser route does not offer it.\n>>>>>>> 566b073d5025aff825ed30fa6d0ed08dcf3e4bff\n\nNot covered yet: EM24, other native targets, `msdos86` in the browser, a"
+          ]
+        }
+      ]
+    },
+    {
+      "ours": "ea129f119539f2d4b784058c444cd88123d2fdd0",
+      "mergeBase": "b98cfcae083977f92fdeff0f493d6de2cf898d13",
+      "overlap": [
+        ".github/workflows/ccpp.yml",
+        "README.md",
+        "doc/EXTERNAL-EM.md"
+      ],
+      "files": [
+        {
+          "path": ".github/workflows/ccpp.yml",
+          "mergeExitCode": 0
+        },
+        {
+          "path": "README.md",
+          "mergeExitCode": 1,
+          "conflicts": [
+            "contract](doc/EXTERNAL-EM.md) with explicit C startup and runtime selection:\nEM44 for the full interpreter or Linux i386 output, EM22 for the full\n<<<<<<< ea129f119539f2d4b784058c444cd88123d2fdd0\ninterpreter, 8080 CP/M or an 8086 pc86 boot image. The native wrapper and public\nWasm API validate the selected model and runtime. Both can produce pc86\nboot images; execution qualification uses the native emulator, with no public\nPC86 browser runner.\nEM24, additional destinations and mixed-language contracts retain their own\nqualification gates. Four-byte words do not imply general integer64 arithmetic.\n=======\ninterpreter, 8080 CP/M, an 8086 pc86 boot image or an 8086 MS-DOS .COM program.\nThe native wrapper and public Wasm API validate the selected model and runtime;\npc86 is native-only. EM24, additional destinations and mixed-language contracts\nretain their own qualification gates. Four-byte words do not imply general\ninteger64 arithmetic.\n>>>>>>> 566b073d5025aff825ed30fa6d0ed08dcf3e4bff\n\n## Build and run"
+          ]
+        },
+        {
+          "path": "doc/EXTERNAL-EM.md",
+          "mergeExitCode": 1,
+          "conflicts": [
+            "and recovery.\n\n<<<<<<< ea129f119539f2d4b784058c444cd88123d2fdd0\nThe Wasm compiler can produce `pc86` boot images. Execution qualification\nuses the native 8086 emulator; the public browser API does not expose a PC86\nrunner or a guest exit status for its terminal-loop convention.\n=======\n`msdos86` is a native destination only; the browser route does not offer it.\n>>>>>>> 566b073d5025aff825ed30fa6d0ed08dcf3e4bff\n\nNot covered yet: EM24, other native targets, `msdos86` in the browser, a"
+          ]
+        }
+      ]
+    }
+  ]
+}

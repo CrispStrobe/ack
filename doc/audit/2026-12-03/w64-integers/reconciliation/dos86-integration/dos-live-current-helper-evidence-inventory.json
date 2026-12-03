@@ -1,0 +1,345 @@
+{
+  "schema": "ack-dos-live-evidence-archive-v1",
+  "revision": "0f35b2f235f23bc196a50d1b6d54d8f887ba6ba3",
+  "archive": {
+    "name": "dos-live-current-helper-evidence.tar.gz",
+    "bytes": 89479,
+    "sha256": "84b45643d07b589f4080c5f01abdda5ea8fa64803574a0cbe416e5207ae8b263"
+  },
+  "entries": 83,
+  "allArchiveBytesVerified": true,
+  "files": {
+    "msdos86-intake/dos-live-console.log": {
+      "bytes": 4829,
+      "sha256": "032726b46cb932c75a4b8ae81e90e47758c683cb0c2cee0201de8b9f002c4348"
+    },
+    "msdos86-intake/dos-live-current-helper-review.json": {
+      "bytes": 6317,
+      "sha256": "1ecf0d4b52b14d1c193a6bc2264f7e76da57b0b2cb6e9ef365baa96d14423c2f"
+    },
+    "msdos86-intake/dos-live-current-helper/guest-exit-one/RESULT.BIN": {
+      "bytes": 2,
+      "sha256": "47dc540c94ceb704a23875c11273e16bb0b8a87aed84de911f2133568115f254"
+    },
+    "msdos86-intake/dos-live-current-helper/guest-exit-one/RUN.BAT": {
+      "bytes": 29,
+      "sha256": "da17f422ce9bb56b9bc07ddde1b0d3100be6f3ea4c9cfb97d9e70abf06d19533"
+    },
+    "msdos86-intake/dos-live-current-helper/guest-exit-one/RUNNER.COM": {
+      "bytes": 256,
+      "sha256": "8b1a021589d0cd33ae38ec117e009bad3e81e524d1093c7a365ec351af17d24f"
+    },
+    "msdos86-intake/dos-live-current-helper/guest-exit-one/STDERR.TXT": {
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "msdos86-intake/dos-live-current-helper/guest-exit-one/STDOUT.TXT": {
+      "bytes": 5,
+      "sha256": "6316c05671c8f1ada7882bf1cab797a97f2a39c86ea1eb28bbf523586c25c042"
+    },
+    "msdos86-intake/dos-live-current-helper/guest-exit-one/TEST.COM": {
+      "bytes": 23,
+      "sha256": "ca99638507f6661e2a92268416f40c815a1a73906789b27b9b79567be090b29d"
+    },
+    "msdos86-intake/dos-live-current-helper/guest-exit-one/dosbox.conf": {
+      "bytes": 144,
+      "sha256": "89fd409f9a1c9e2fdcb1609b65f0a45bd385fda9da73395558e27a57a9d95a47"
+    },
+    "msdos86-intake/dos-live-current-helper/guest-exit-one/execution.json": {
+      "bytes": 9829,
+      "sha256": "aa8d5aec1c21106967d032e8ffb10c8509607756c8fc544ee74398675d27dd9f"
+    },
+    "msdos86-intake/dos-live-current-helper/guest-exit-one/host-process.json": {
+      "bytes": 6017,
+      "sha256": "19f8f73e704261b8d0dec1eaf38163345779eea07ba9d19c124221323f0ae7da"
+    },
+    "msdos86-intake/dos-live-current-helper/guest-exit-one/host-stderr.bin": {
+      "bytes": 2696,
+      "sha256": "4b5b5ca1d2e714cd75a18d44bb7fa646e14ad9c1d0afa52381611fb8b08bbcc5"
+    },
+    "msdos86-intake/dos-live-current-helper/guest-exit-one/host-stdout.bin": {
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "msdos86-intake/dos-live-current-helper/guest-stderr/RESULT.BIN": {
+      "bytes": 2,
+      "sha256": "96a296d224f285c67bee93c30f8a309157f0daa35dc5b87e410b78630a09cfc7"
+    },
+    "msdos86-intake/dos-live-current-helper/guest-stderr/RUN.BAT": {
+      "bytes": 29,
+      "sha256": "da17f422ce9bb56b9bc07ddde1b0d3100be6f3ea4c9cfb97d9e70abf06d19533"
+    },
+    "msdos86-intake/dos-live-current-helper/guest-stderr/RUNNER.COM": {
+      "bytes": 256,
+      "sha256": "8b1a021589d0cd33ae38ec117e009bad3e81e524d1093c7a365ec351af17d24f"
+    },
+    "msdos86-intake/dos-live-current-helper/guest-stderr/STDERR.TXT": {
+      "bytes": 5,
+      "sha256": "1024b0ad175c3eb72daa63956c63226deec57f04ccf175d9f219ea595eca2b7b"
+    },
+    "msdos86-intake/dos-live-current-helper/guest-stderr/STDOUT.TXT": {
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "msdos86-intake/dos-live-current-helper/guest-stderr/TEST.COM": {
+      "bytes": 23,
+      "sha256": "859cc0d0516dc16bada111545e9fe6f237cd9b532141131b57ba54ece8e3dcb6"
+    },
+    "msdos86-intake/dos-live-current-helper/guest-stderr/dosbox.conf": {
+      "bytes": 144,
+      "sha256": "89fd409f9a1c9e2fdcb1609b65f0a45bd385fda9da73395558e27a57a9d95a47"
+    },
+    "msdos86-intake/dos-live-current-helper/guest-stderr/execution.json": {
+      "bytes": 9777,
+      "sha256": "70cb3de04c61d731e705515c7b45de4a057f9509ca197966af580cb6145e5621"
+    },
+    "msdos86-intake/dos-live-current-helper/guest-stderr/host-process.json": {
+      "bytes": 6005,
+      "sha256": "303e1e6d0afeffe013ea134ce1d99d347d973cec22f7858cc5a962d542e47341"
+    },
+    "msdos86-intake/dos-live-current-helper/guest-stderr/host-stderr.bin": {
+      "bytes": 2692,
+      "sha256": "e69967a757f84a72e60521a59c0287e830d951c0c95cb051dc236c8a7b93d483"
+    },
+    "msdos86-intake/dos-live-current-helper/guest-stderr/host-stdout.bin": {
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "msdos86-intake/dos-live-current-helper/guest-timeout/RUN.BAT": {
+      "bytes": 29,
+      "sha256": "da17f422ce9bb56b9bc07ddde1b0d3100be6f3ea4c9cfb97d9e70abf06d19533"
+    },
+    "msdos86-intake/dos-live-current-helper/guest-timeout/RUNNER.COM": {
+      "bytes": 256,
+      "sha256": "8b1a021589d0cd33ae38ec117e009bad3e81e524d1093c7a365ec351af17d24f"
+    },
+    "msdos86-intake/dos-live-current-helper/guest-timeout/STDERR.TXT": {
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "msdos86-intake/dos-live-current-helper/guest-timeout/STDOUT.TXT": {
+      "bytes": 6,
+      "sha256": "801115e8a2ac6d55d01712db55d9c96d0fdafdb2e832ab08e3d5c20554bfad37"
+    },
+    "msdos86-intake/dos-live-current-helper/guest-timeout/TEST.COM": {
+      "bytes": 25,
+      "sha256": "c0acb193d833e45ae1d2cc18d0f01e322d0c85ffef2bbfa6ca3cac992c50ec5f"
+    },
+    "msdos86-intake/dos-live-current-helper/guest-timeout/dosbox.conf": {
+      "bytes": 144,
+      "sha256": "89fd409f9a1c9e2fdcb1609b65f0a45bd385fda9da73395558e27a57a9d95a47"
+    },
+    "msdos86-intake/dos-live-current-helper/guest-timeout/execution.json": {
+      "bytes": 10417,
+      "sha256": "fed2298c467992dcfb92e0559a029fac97913b794d4834e529fd74b4d0064175"
+    },
+    "msdos86-intake/dos-live-current-helper/guest-timeout/host-process.json": {
+      "bytes": 6600,
+      "sha256": "8c2d43a0e71a1dc47d3bf2ff4c92fd0b2ae4552986677d73b224daccabbd9bec"
+    },
+    "msdos86-intake/dos-live-current-helper/guest-timeout/host-stderr.bin": {
+      "bytes": 2989,
+      "sha256": "0a9fc40dadce87fef6f6b84a1014777f00df01a788dd6c466175461ab31006be"
+    },
+    "msdos86-intake/dos-live-current-helper/guest-timeout/host-stdout.bin": {
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "msdos86-intake/dos-live-current-helper/inputs/guest-exit-one.com": {
+      "bytes": 23,
+      "sha256": "ca99638507f6661e2a92268416f40c815a1a73906789b27b9b79567be090b29d"
+    },
+    "msdos86-intake/dos-live-current-helper/inputs/guest-stderr.com": {
+      "bytes": 23,
+      "sha256": "859cc0d0516dc16bada111545e9fe6f237cd9b532141131b57ba54ece8e3dcb6"
+    },
+    "msdos86-intake/dos-live-current-helper/inputs/guest-timeout.com": {
+      "bytes": 25,
+      "sha256": "c0acb193d833e45ae1d2cc18d0f01e322d0c85ffef2bbfa6ca3cac992c50ec5f"
+    },
+    "msdos86-intake/dos-live-current-helper/inputs/missing-space.com": {
+      "bytes": 22,
+      "sha256": "433b7bb5da85492a9f2ccb8f9d800e8ff58518119f68ef72c57d41d97ca563de"
+    },
+    "msdos86-intake/dos-live-current-helper/inputs/success.com": {
+      "bytes": 23,
+      "sha256": "c0034d6d4cf133bffaae60fe47f3379eb8171822fa67d94590469b86b1f09055"
+    },
+    "msdos86-intake/dos-live-current-helper/inputs/wrong-output.com": {
+      "bytes": 25,
+      "sha256": "f032fdf97a4135b7e6b44aaf2408b189eb949475b37e94ceceb640c4e7513164"
+    },
+    "msdos86-intake/dos-live-current-helper/missing-space/RESULT.BIN": {
+      "bytes": 2,
+      "sha256": "96a296d224f285c67bee93c30f8a309157f0daa35dc5b87e410b78630a09cfc7"
+    },
+    "msdos86-intake/dos-live-current-helper/missing-space/RUN.BAT": {
+      "bytes": 29,
+      "sha256": "da17f422ce9bb56b9bc07ddde1b0d3100be6f3ea4c9cfb97d9e70abf06d19533"
+    },
+    "msdos86-intake/dos-live-current-helper/missing-space/RUNNER.COM": {
+      "bytes": 256,
+      "sha256": "8b1a021589d0cd33ae38ec117e009bad3e81e524d1093c7a365ec351af17d24f"
+    },
+    "msdos86-intake/dos-live-current-helper/missing-space/STDERR.TXT": {
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "msdos86-intake/dos-live-current-helper/missing-space/STDOUT.TXT": {
+      "bytes": 4,
+      "sha256": "19d8c9921b99c82d78c985136a5e28f6382011641fb6160c0c1a7573a402ea66"
+    },
+    "msdos86-intake/dos-live-current-helper/missing-space/TEST.COM": {
+      "bytes": 22,
+      "sha256": "433b7bb5da85492a9f2ccb8f9d800e8ff58518119f68ef72c57d41d97ca563de"
+    },
+    "msdos86-intake/dos-live-current-helper/missing-space/dosbox.conf": {
+      "bytes": 144,
+      "sha256": "89fd409f9a1c9e2fdcb1609b65f0a45bd385fda9da73395558e27a57a9d95a47"
+    },
+    "msdos86-intake/dos-live-current-helper/missing-space/execution.json": {
+      "bytes": 9823,
+      "sha256": "50edf3b8eea47bebcd8612376b11aa18cdd821037697e07bbf8a3162ae8971e6"
+    },
+    "msdos86-intake/dos-live-current-helper/missing-space/host-process.json": {
+      "bytes": 6011,
+      "sha256": "83a5db2c8372c7f407a399dafed2e8c86f39415113a60b02c5fcf953b392a96f"
+    },
+    "msdos86-intake/dos-live-current-helper/missing-space/host-stderr.bin": {
+      "bytes": 2694,
+      "sha256": "16f41d1136de91daf105159af7cbb92416eb71dc2b7b1ca72933c8e101fd5775"
+    },
+    "msdos86-intake/dos-live-current-helper/missing-space/host-stdout.bin": {
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "msdos86-intake/dos-live-current-helper/preparation/RUNNER.COM": {
+      "bytes": 256,
+      "sha256": "8b1a021589d0cd33ae38ec117e009bad3e81e524d1093c7a365ec351af17d24f"
+    },
+    "msdos86-intake/dos-live-current-helper/preparation/dos-runner.o": {
+      "bytes": 877,
+      "sha256": "2eb5aec425625ae67e22c8b4434880f42a93b478b44f458cc0551eb97f0e2880"
+    },
+    "msdos86-intake/dos-live-current-helper/preparation/dosbox.conf": {
+      "bytes": 144,
+      "sha256": "89fd409f9a1c9e2fdcb1609b65f0a45bd385fda9da73395558e27a57a9d95a47"
+    },
+    "msdos86-intake/dos-live-current-helper/preparation/preparation.json": {
+      "bytes": 40430,
+      "sha256": "0c52cc254c6694ecb5d5b1c8f0152db7749f8c05d4d00255d16b9f35030dc910"
+    },
+    "msdos86-intake/dos-live-current-helper/qualification.json": {
+      "bytes": 120991,
+      "sha256": "ed993bd3917d7b475925e60dedd341e642147d18e18bf810ec423dfbd5c8744d"
+    },
+    "msdos86-intake/dos-live-current-helper/success/RESULT.BIN": {
+      "bytes": 2,
+      "sha256": "96a296d224f285c67bee93c30f8a309157f0daa35dc5b87e410b78630a09cfc7"
+    },
+    "msdos86-intake/dos-live-current-helper/success/RUN.BAT": {
+      "bytes": 29,
+      "sha256": "da17f422ce9bb56b9bc07ddde1b0d3100be6f3ea4c9cfb97d9e70abf06d19533"
+    },
+    "msdos86-intake/dos-live-current-helper/success/RUNNER.COM": {
+      "bytes": 256,
+      "sha256": "8b1a021589d0cd33ae38ec117e009bad3e81e524d1093c7a365ec351af17d24f"
+    },
+    "msdos86-intake/dos-live-current-helper/success/STDERR.TXT": {
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "msdos86-intake/dos-live-current-helper/success/STDOUT.TXT": {
+      "bytes": 5,
+      "sha256": "6316c05671c8f1ada7882bf1cab797a97f2a39c86ea1eb28bbf523586c25c042"
+    },
+    "msdos86-intake/dos-live-current-helper/success/TEST.COM": {
+      "bytes": 23,
+      "sha256": "c0034d6d4cf133bffaae60fe47f3379eb8171822fa67d94590469b86b1f09055"
+    },
+    "msdos86-intake/dos-live-current-helper/success/dosbox.conf": {
+      "bytes": 144,
+      "sha256": "89fd409f9a1c9e2fdcb1609b65f0a45bd385fda9da73395558e27a57a9d95a47"
+    },
+    "msdos86-intake/dos-live-current-helper/success/execution.json": {
+      "bytes": 9686,
+      "sha256": "f5779ddb63dff65cb2413220165ececacf34f2361a49b331105c152b189e00ac"
+    },
+    "msdos86-intake/dos-live-current-helper/success/host-process.json": {
+      "bytes": 5975,
+      "sha256": "c856adff23c7e068555c4933de18e302680812aec11ec342b88821d799184a6b"
+    },
+    "msdos86-intake/dos-live-current-helper/success/host-stderr.bin": {
+      "bytes": 2682,
+      "sha256": "353cf17993077caaa1f880779cf5bf1e78b1f8ddc284081154ac05792a17d066"
+    },
+    "msdos86-intake/dos-live-current-helper/success/host-stdout.bin": {
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "msdos86-intake/dos-live-current-helper/wrong-output/RESULT.BIN": {
+      "bytes": 2,
+      "sha256": "96a296d224f285c67bee93c30f8a309157f0daa35dc5b87e410b78630a09cfc7"
+    },
+    "msdos86-intake/dos-live-current-helper/wrong-output/RUN.BAT": {
+      "bytes": 29,
+      "sha256": "da17f422ce9bb56b9bc07ddde1b0d3100be6f3ea4c9cfb97d9e70abf06d19533"
+    },
+    "msdos86-intake/dos-live-current-helper/wrong-output/RUNNER.COM": {
+      "bytes": 256,
+      "sha256": "8b1a021589d0cd33ae38ec117e009bad3e81e524d1093c7a365ec351af17d24f"
+    },
+    "msdos86-intake/dos-live-current-helper/wrong-output/STDERR.TXT": {
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "msdos86-intake/dos-live-current-helper/wrong-output/STDOUT.TXT": {
+      "bytes": 7,
+      "sha256": "75186f6a0bcbf88890938372041a60b9b0482872816bb0e1f035091db3845c11"
+    },
+    "msdos86-intake/dos-live-current-helper/wrong-output/TEST.COM": {
+      "bytes": 25,
+      "sha256": "f032fdf97a4135b7e6b44aaf2408b189eb949475b37e94ceceb640c4e7513164"
+    },
+    "msdos86-intake/dos-live-current-helper/wrong-output/dosbox.conf": {
+      "bytes": 144,
+      "sha256": "89fd409f9a1c9e2fdcb1609b65f0a45bd385fda9da73395558e27a57a9d95a47"
+    },
+    "msdos86-intake/dos-live-current-helper/wrong-output/execution.json": {
+      "bytes": 9822,
+      "sha256": "7a1d7898f7980a0b042052169e7025cadf7f20dd656b8a60a0dde8bf5610e0ca"
+    },
+    "msdos86-intake/dos-live-current-helper/wrong-output/host-process.json": {
+      "bytes": 6005,
+      "sha256": "9e6a76b229a4a89a4f8877309cd53dba6231f78b991284411b26c0ebedca4eb3"
+    },
+    "msdos86-intake/dos-live-current-helper/wrong-output/host-stderr.bin": {
+      "bytes": 2692,
+      "sha256": "74b7bc0f2625ddbb149f9fee965c8e7145ab3705679280ad78ccc91973254e01"
+    },
+    "msdos86-intake/dos-live-current-helper/wrong-output/host-stdout.bin": {
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "msdos86-intake/dos-live-retained-audit.json": {
+      "bytes": 2149,
+      "sha256": "e8d6eafeabd391e7ce28e4479ddac232c5ed9fc5c9a71b729ddaf760b51e82b7"
+    },
+    "msdos86-intake/historical-compiler-receipt.json": {
+      "bytes": 171032,
+      "sha256": "deead2f35c1b17c875b4bee135e91796b1668c636194efaf84f683c18efb4abd"
+    },
+    "msdos86-intake/historical-dos-provisioning.json": {
+      "bytes": 18047,
+      "sha256": "541f7670ae5e8cd62864b5ef567cf59c61e7ca7ecb212b818f5ddb7372126c21"
+    },
+    "review-dos-live-evidence.py": {
+      "bytes": 5534,
+      "sha256": "3dfff57bf0e5789ce1052d34c63f4a223f895573cb669e336ca7a1cfa66a6bba"
+    },
+    "run-dos-live-current-helper.py": {
+      "bytes": 6654,
+      "sha256": "a5cfc22f05981c5b682c0e92fb32dfd57c9cd2590048cfc6519c0e6b8c502bb4"
+    }
+  }
+}
