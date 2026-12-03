@@ -382,11 +382,23 @@
 	ljmp .push32
 
 ! The register forms of mach/i51/be: R4..R7 shifted by R2:R3, in place;
-! .sl4, .sr4i and .sr4u take a count below 32 in R2 (the be moves whole
-! bytes itself when the count is a constant).
+! .sl4, .sr4i and .sr4u take a count up to 32 in R2 and move whole
+! bytes before the bit loop (the be moves them itself when the count is
+! a constant).
 .sli4r:
 	lcall .cnt4
 .sl4:
+	mov a,r2		! whole bytes first
+	add a,#0xf8
+	jnc 3f
+	mov r2,a
+	mov a,r4
+	mov r4,#0
+	xch a,r5
+	xch a,r6
+	mov r7,a
+	sjmp .sl4
+3:
 	mov a,r2
 	jz 2f
 	clr c
@@ -403,7 +415,7 @@
 	rlc a
 	mov r7,a
 	dec r2
-	sjmp .sl4
+	sjmp 3b
 2:
 	ret
 
@@ -421,6 +433,21 @@
 	mov c,ACC7
 	anl c,F0
 	mov F0,c
+3:
+	mov a,r2		! whole bytes first
+	add a,#0xf8
+	jnc 4f
+	mov r2,a
+	clr a			! the byte shifted in
+	jnb F0,5f
+	cpl a
+5:
+	xch a,r7
+	xch a,r6
+	xch a,r5
+	mov r4,a
+	sjmp 3b
+4:
 	inc r2
 	sjmp 2f
 1:

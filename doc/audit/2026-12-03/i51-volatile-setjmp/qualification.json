@@ -1,0 +1,3430 @@
+{
+  "schemaVersion": 1,
+  "status": "pass",
+  "beforeSource": "86472a9116c6750db79524a144ba7e86c5a5f254",
+  "afterSource": "b215e92cc0cce317ff869a13d366da1a9bcb7e85",
+  "afterTree": "6061053d93bc2147804d7acb6f77fe0280b195cb",
+  "trackedDirtyState": "",
+  "scope": "before and after i51 backends; identical freshly built fixed-source runtime libraries and compiler stages",
+  "stageDifferencePaths": [
+    "lib/ack/mcs51/be",
+    "lib/ack/stc12/be",
+    "lib/ack/stc15/be",
+    "lib/ack/stc15w/be",
+    "lib/ack/stc89/be"
+  ],
+  "beforeBackendSha256": "f3b7066f4ebc926fe57142505ddccddef9455189e6663340070c3a63eed84766",
+  "afterBackendSha256": "e6ca66425ca02243c8d39962a85ff47e32b6ee2be2b585465a6180841a05f802",
+  "runnerSource": "df59238dbd557083b1270a1f8d615099431b722a",
+  "runnerSha256": "846754c9900cee4932418b28605098605928f6be801f429f14e9cb06c3b2644e",
+  "runnerAdapterSha256": "d14061e8f5ffaade1a0b05002529eecfd6249245908f0d3501fc0867b78e370e",
+  "fixtureSha256": "b33136b808122edda734c252fb5ee5d8dc47b5382dfd004cccbf788d526fc2e5",
+  "controlSha256": "8874ea4ae0ab2dbf30f6f048686b3450e6864fc33041a3a19df4ac3a6d5cd51b",
+  "harnessSha256": "b445ff0bdc2773b747f11e84e189b1c38abe7ffa070a5e99172e7f1504c9c489",
+  "platforms": {
+    "stc12": 0,
+    "stc15": 1,
+    "stc89": 2,
+    "stc15w": 3,
+    "mcs51": 2
+  },
+  "optimizationFlags": [
+    "-O0",
+    "-O",
+    "-O2",
+    "-O3"
+  ],
+  "cases": [
+    {
+      "platform": "stc12",
+      "part": 0,
+      "optimization": "-O0",
+      "scenario": "volatile",
+      "backend": "before",
+      "compile": {
+        "command": [
+          "/tmp/ack-i51-evidence/before-stage/bin/ack",
+          "-mstc12",
+          "-O0",
+          "-I/dev/shm/ack-review-148/tests/plat/lib",
+          "-o",
+          "/tmp/ack-i51-evidence/cases/stc12/O0/volatile/before/program.ihx",
+          "/dev/shm/ack-review-148/mach/i51/tests/setjmpvolatile.c",
+          "/tmp/ack-i51-evidence/cases/stc12/test.o"
+        ],
+        "exitCode": 0,
+        "stdout": "",
+        "stdoutHex": "",
+        "stderr": ""
+      },
+      "testObjectSha256": "e10b8025bee75cccba50cc275430abc8aacc7c7f60492534a58d6ed10f93d970",
+      "imageSha256": "c831b6f25cb3fe80496ac7b0cc32cbce1d61ffe85fff5c5ba935452367c00126",
+      "imagePath": "cases/stc12/O0/volatile/before/program.ihx",
+      "run": {
+        "command": [
+          "/dev/shm/ack-i51-emu/emu8051-run",
+          "-p",
+          "0",
+          "-n",
+          "200000000",
+          "/tmp/ack-i51-evidence/cases/stc12/O0/volatile/before/program.ihx"
+        ],
+        "exitCode": 0,
+        "stdout": "@@FAIL 0x34\n@@FAIL 0x35\n@@FAIL 0x36\n@@FINISHED\n\u0000",
+        "stdoutHex": "40404641494c20307833340a40404641494c20307833350a40404641494c20307833360a404046494e49534845440a00",
+        "stderr": ""
+      },
+      "status": "runtime-failed"
+    },
+    {
+      "platform": "stc12",
+      "part": 0,
+      "optimization": "-O0",
+      "scenario": "volatile",
+      "backend": "after",
+      "compile": {
+        "command": [
+          "/dev/shm/ack-review-148/.obj/staging/bin/ack",
+          "-mstc12",
+          "-O0",
+          "-I/dev/shm/ack-review-148/tests/plat/lib",
+          "-o",
+          "/tmp/ack-i51-evidence/cases/stc12/O0/volatile/after/program.ihx",
+          "/dev/shm/ack-review-148/mach/i51/tests/setjmpvolatile.c",
+          "/tmp/ack-i51-evidence/cases/stc12/test.o"
+        ],
+        "exitCode": 0,
+        "stdout": "",
+        "stdoutHex": "",
+        "stderr": ""
+      },
+      "testObjectSha256": "e10b8025bee75cccba50cc275430abc8aacc7c7f60492534a58d6ed10f93d970",
+      "imageSha256": "d7ca58f02f0a81a4b156e42f31df4e39d66d3292a8602c42727d6562067c3dbe",
+      "imagePath": "cases/stc12/O0/volatile/after/program.ihx",
+      "run": {
+        "command": [
+          "/dev/shm/ack-i51-emu/emu8051-run",
+          "-p",
+          "0",
+          "-n",
+          "200000000",
+          "/tmp/ack-i51-evidence/cases/stc12/O0/volatile/after/program.ihx"
+        ],
+        "exitCode": 0,
+        "stdout": "@@FINISHED\n\u0000",
+        "stdoutHex": "404046494e49534845440a00",
+        "stderr": ""
+      },
+      "status": "pass"
+    },
+    {
+      "platform": "stc12",
+      "part": 0,
+      "optimization": "-O0",
+      "scenario": "nonvolatile",
+      "backend": "before",
+      "compile": {
+        "command": [
+          "/tmp/ack-i51-evidence/before-stage/bin/ack",
+          "-mstc12",
+          "-O0",
+          "-I/dev/shm/ack-review-148/tests/plat/lib",
+          "-o",
+          "/tmp/ack-i51-evidence/cases/stc12/O0/nonvolatile/before/program.ihx",
+          "/tmp/ack-i51-evidence/nonvolatile-control.c",
+          "/tmp/ack-i51-evidence/cases/stc12/test.o"
+        ],
+        "exitCode": 0,
+        "stdout": "",
+        "stdoutHex": "",
+        "stderr": ""
+      },
+      "testObjectSha256": "e10b8025bee75cccba50cc275430abc8aacc7c7f60492534a58d6ed10f93d970",
+      "imageSha256": "6e6d096f1d60ebbd21aba3fa2b628a8c2fd7f299c7672deb5bc18a4096a57f43",
+      "imagePath": "cases/stc12/O0/nonvolatile/before/program.ihx",
+      "run": {
+        "command": [
+          "/dev/shm/ack-i51-emu/emu8051-run",
+          "-p",
+          "0",
+          "-n",
+          "200000000",
+          "/tmp/ack-i51-evidence/cases/stc12/O0/nonvolatile/before/program.ihx"
+        ],
+        "exitCode": 0,
+        "stdout": "@@FINISHED\n\u0000",
+        "stdoutHex": "404046494e49534845440a00",
+        "stderr": ""
+      },
+      "status": "pass"
+    },
+    {
+      "platform": "stc12",
+      "part": 0,
+      "optimization": "-O0",
+      "scenario": "nonvolatile",
+      "backend": "after",
+      "compile": {
+        "command": [
+          "/dev/shm/ack-review-148/.obj/staging/bin/ack",
+          "-mstc12",
+          "-O0",
+          "-I/dev/shm/ack-review-148/tests/plat/lib",
+          "-o",
+          "/tmp/ack-i51-evidence/cases/stc12/O0/nonvolatile/after/program.ihx",
+          "/tmp/ack-i51-evidence/nonvolatile-control.c",
+          "/tmp/ack-i51-evidence/cases/stc12/test.o"
+        ],
+        "exitCode": 0,
+        "stdout": "",
+        "stdoutHex": "",
+        "stderr": ""
+      },
+      "testObjectSha256": "e10b8025bee75cccba50cc275430abc8aacc7c7f60492534a58d6ed10f93d970",
+      "imageSha256": "6e6d096f1d60ebbd21aba3fa2b628a8c2fd7f299c7672deb5bc18a4096a57f43",
+      "imagePath": "cases/stc12/O0/nonvolatile/after/program.ihx",
+      "run": {
+        "command": [
+          "/dev/shm/ack-i51-emu/emu8051-run",
+          "-p",
+          "0",
+          "-n",
+          "200000000",
+          "/tmp/ack-i51-evidence/cases/stc12/O0/nonvolatile/after/program.ihx"
+        ],
+        "exitCode": 0,
+        "stdout": "@@FINISHED\n\u0000",
+        "stdoutHex": "404046494e49534845440a00",
+        "stderr": ""
+      },
+      "status": "pass"
+    },
+    {
+      "platform": "stc12",
+      "part": 0,
+      "optimization": "-O",
+      "scenario": "volatile",
+      "backend": "before",
+      "compile": {
+        "command": [
+          "/tmp/ack-i51-evidence/before-stage/bin/ack",
+          "-mstc12",
+          "-O",
+          "-I/dev/shm/ack-review-148/tests/plat/lib",
+          "-o",
+          "/tmp/ack-i51-evidence/cases/stc12/O/volatile/before/program.ihx",
+          "/dev/shm/ack-review-148/mach/i51/tests/setjmpvolatile.c",
+          "/tmp/ack-i51-evidence/cases/stc12/test.o"
+        ],
+        "exitCode": 0,
+        "stdout": "",
+        "stdoutHex": "",
+        "stderr": ""
+      },
+      "testObjectSha256": "e10b8025bee75cccba50cc275430abc8aacc7c7f60492534a58d6ed10f93d970",
+      "imageSha256": "c831b6f25cb3fe80496ac7b0cc32cbce1d61ffe85fff5c5ba935452367c00126",
+      "imagePath": "cases/stc12/O/volatile/before/program.ihx",
+      "run": {
+        "command": [
+          "/dev/shm/ack-i51-emu/emu8051-run",
+          "-p",
+          "0",
+          "-n",
+          "200000000",
+          "/tmp/ack-i51-evidence/cases/stc12/O/volatile/before/program.ihx"
+        ],
+        "exitCode": 0,
+        "stdout": "@@FAIL 0x34\n@@FAIL 0x35\n@@FAIL 0x36\n@@FINISHED\n\u0000",
+        "stdoutHex": "40404641494c20307833340a40404641494c20307833350a40404641494c20307833360a404046494e49534845440a00",
+        "stderr": ""
+      },
+      "status": "runtime-failed"
+    },
+    {
+      "platform": "stc12",
+      "part": 0,
+      "optimization": "-O",
+      "scenario": "volatile",
+      "backend": "after",
+      "compile": {
+        "command": [
+          "/dev/shm/ack-review-148/.obj/staging/bin/ack",
+          "-mstc12",
+          "-O",
+          "-I/dev/shm/ack-review-148/tests/plat/lib",
+          "-o",
+          "/tmp/ack-i51-evidence/cases/stc12/O/volatile/after/program.ihx",
+          "/dev/shm/ack-review-148/mach/i51/tests/setjmpvolatile.c",
+          "/tmp/ack-i51-evidence/cases/stc12/test.o"
+        ],
+        "exitCode": 0,
+        "stdout": "",
+        "stdoutHex": "",
+        "stderr": ""
+      },
+      "testObjectSha256": "e10b8025bee75cccba50cc275430abc8aacc7c7f60492534a58d6ed10f93d970",
+      "imageSha256": "d7ca58f02f0a81a4b156e42f31df4e39d66d3292a8602c42727d6562067c3dbe",
+      "imagePath": "cases/stc12/O/volatile/after/program.ihx",
+      "run": {
+        "command": [
+          "/dev/shm/ack-i51-emu/emu8051-run",
+          "-p",
+          "0",
+          "-n",
+          "200000000",
+          "/tmp/ack-i51-evidence/cases/stc12/O/volatile/after/program.ihx"
+        ],
+        "exitCode": 0,
+        "stdout": "@@FINISHED\n\u0000",
+        "stdoutHex": "404046494e49534845440a00",
+        "stderr": ""
+      },
+      "status": "pass"
+    },
+    {
+      "platform": "stc12",
+      "part": 0,
+      "optimization": "-O",
+      "scenario": "nonvolatile",
+      "backend": "before",
+      "compile": {
+        "command": [
+          "/tmp/ack-i51-evidence/before-stage/bin/ack",
+          "-mstc12",
+          "-O",
+          "-I/dev/shm/ack-review-148/tests/plat/lib",
+          "-o",
+          "/tmp/ack-i51-evidence/cases/stc12/O/nonvolatile/before/program.ihx",
+          "/tmp/ack-i51-evidence/nonvolatile-control.c",
+          "/tmp/ack-i51-evidence/cases/stc12/test.o"
+        ],
+        "exitCode": 0,
+        "stdout": "",
+        "stdoutHex": "",
+        "stderr": ""
+      },
+      "testObjectSha256": "e10b8025bee75cccba50cc275430abc8aacc7c7f60492534a58d6ed10f93d970",
+      "imageSha256": "6e6d096f1d60ebbd21aba3fa2b628a8c2fd7f299c7672deb5bc18a4096a57f43",
+      "imagePath": "cases/stc12/O/nonvolatile/before/program.ihx",
+      "run": {
+        "command": [
+          "/dev/shm/ack-i51-emu/emu8051-run",
+          "-p",
+          "0",
+          "-n",
+          "200000000",
+          "/tmp/ack-i51-evidence/cases/stc12/O/nonvolatile/before/program.ihx"
+        ],
+        "exitCode": 0,
+        "stdout": "@@FINISHED\n\u0000",
+        "stdoutHex": "404046494e49534845440a00",
+        "stderr": ""
+      },
+      "status": "pass"
+    },
+    {
+      "platform": "stc12",
+      "part": 0,
+      "optimization": "-O",
+      "scenario": "nonvolatile",
+      "backend": "after",
+      "compile": {
+        "command": [
+          "/dev/shm/ack-review-148/.obj/staging/bin/ack",
+          "-mstc12",
+          "-O",
+          "-I/dev/shm/ack-review-148/tests/plat/lib",
+          "-o",
+          "/tmp/ack-i51-evidence/cases/stc12/O/nonvolatile/after/program.ihx",
+          "/tmp/ack-i51-evidence/nonvolatile-control.c",
+          "/tmp/ack-i51-evidence/cases/stc12/test.o"
+        ],
+        "exitCode": 0,
+        "stdout": "",
+        "stdoutHex": "",
+        "stderr": ""
+      },
+      "testObjectSha256": "e10b8025bee75cccba50cc275430abc8aacc7c7f60492534a58d6ed10f93d970",
+      "imageSha256": "6e6d096f1d60ebbd21aba3fa2b628a8c2fd7f299c7672deb5bc18a4096a57f43",
+      "imagePath": "cases/stc12/O/nonvolatile/after/program.ihx",
+      "run": {
+        "command": [
+          "/dev/shm/ack-i51-emu/emu8051-run",
+          "-p",
+          "0",
+          "-n",
+          "200000000",
+          "/tmp/ack-i51-evidence/cases/stc12/O/nonvolatile/after/program.ihx"
+        ],
+        "exitCode": 0,
+        "stdout": "@@FINISHED\n\u0000",
+        "stdoutHex": "404046494e49534845440a00",
+        "stderr": ""
+      },
+      "status": "pass"
+    },
+    {
+      "platform": "stc12",
+      "part": 0,
+      "optimization": "-O2",
+      "scenario": "volatile",
+      "backend": "before",
+      "compile": {
+        "command": [
+          "/tmp/ack-i51-evidence/before-stage/bin/ack",
+          "-mstc12",
+          "-O2",
+          "-I/dev/shm/ack-review-148/tests/plat/lib",
+          "-o",
+          "/tmp/ack-i51-evidence/cases/stc12/O2/volatile/before/program.ihx",
+          "/dev/shm/ack-review-148/mach/i51/tests/setjmpvolatile.c",
+          "/tmp/ack-i51-evidence/cases/stc12/test.o"
+        ],
+        "exitCode": 0,
+        "stdout": "",
+        "stdoutHex": "",
+        "stderr": ""
+      },
+      "testObjectSha256": "e10b8025bee75cccba50cc275430abc8aacc7c7f60492534a58d6ed10f93d970",
+      "imageSha256": "2ab4d3b5418af5209d663b711c493de2f1cbe99afb73a41eeb7387102e242fc7",
+      "imagePath": "cases/stc12/O2/volatile/before/program.ihx",
+      "run": {
+        "command": [
+          "/dev/shm/ack-i51-emu/emu8051-run",
+          "-p",
+          "0",
+          "-n",
+          "200000000",
+          "/tmp/ack-i51-evidence/cases/stc12/O2/volatile/before/program.ihx"
+        ],
+        "exitCode": 0,
+        "stdout": "@@FAIL 0x34\n@@FAIL 0x35\n@@FAIL 0x36\n@@FINISHED\n\u0000",
+        "stdoutHex": "40404641494c20307833340a40404641494c20307833350a40404641494c20307833360a404046494e49534845440a00",
+        "stderr": ""
+      },
+      "status": "runtime-failed"
+    },
+    {
+      "platform": "stc12",
+      "part": 0,
+      "optimization": "-O2",
+      "scenario": "volatile",
+      "backend": "after",
+      "compile": {
+        "command": [
+          "/dev/shm/ack-review-148/.obj/staging/bin/ack",
+          "-mstc12",
+          "-O2",
+          "-I/dev/shm/ack-review-148/tests/plat/lib",
+          "-o",
+          "/tmp/ack-i51-evidence/cases/stc12/O2/volatile/after/program.ihx",
+          "/dev/shm/ack-review-148/mach/i51/tests/setjmpvolatile.c",
+          "/tmp/ack-i51-evidence/cases/stc12/test.o"
+        ],
+        "exitCode": 0,
+        "stdout": "",
+        "stdoutHex": "",
+        "stderr": ""
+      },
+      "testObjectSha256": "e10b8025bee75cccba50cc275430abc8aacc7c7f60492534a58d6ed10f93d970",
+      "imageSha256": "1cf538116d8a4a6937d2db3b82269c03c01e3b2b383e2fa70a7727aa01979256",
+      "imagePath": "cases/stc12/O2/volatile/after/program.ihx",
+      "run": {
+        "command": [
+          "/dev/shm/ack-i51-emu/emu8051-run",
+          "-p",
+          "0",
+          "-n",
+          "200000000",
+          "/tmp/ack-i51-evidence/cases/stc12/O2/volatile/after/program.ihx"
+        ],
+        "exitCode": 0,
+        "stdout": "@@FINISHED\n\u0000",
+        "stdoutHex": "404046494e49534845440a00",
+        "stderr": ""
+      },
+      "status": "pass"
+    },
+    {
+      "platform": "stc12",
+      "part": 0,
+      "optimization": "-O2",
+      "scenario": "nonvolatile",
+      "backend": "before",
+      "compile": {
+        "command": [
+          "/tmp/ack-i51-evidence/before-stage/bin/ack",
+          "-mstc12",
+          "-O2",
+          "-I/dev/shm/ack-review-148/tests/plat/lib",
+          "-o",
+          "/tmp/ack-i51-evidence/cases/stc12/O2/nonvolatile/before/program.ihx",
+          "/tmp/ack-i51-evidence/nonvolatile-control.c",
+          "/tmp/ack-i51-evidence/cases/stc12/test.o"
+        ],
+        "exitCode": 0,
+        "stdout": "",
+        "stdoutHex": "",
+        "stderr": ""
+      },
+      "testObjectSha256": "e10b8025bee75cccba50cc275430abc8aacc7c7f60492534a58d6ed10f93d970",
+      "imageSha256": "defc487392bf118cdc1ef79e875410dc76750c33d522a8fa366850929fbc7913",
+      "imagePath": "cases/stc12/O2/nonvolatile/before/program.ihx",
+      "run": {
+        "command": [
+          "/dev/shm/ack-i51-emu/emu8051-run",
+          "-p",
+          "0",
+          "-n",
+          "200000000",
+          "/tmp/ack-i51-evidence/cases/stc12/O2/nonvolatile/before/program.ihx"
+        ],
+        "exitCode": 0,
+        "stdout": "@@FINISHED\n\u0000",
+        "stdoutHex": "404046494e49534845440a00",
+        "stderr": ""
+      },
+      "status": "pass"
+    },
+    {
+      "platform": "stc12",
+      "part": 0,
+      "optimization": "-O2",
+      "scenario": "nonvolatile",
+      "backend": "after",
+      "compile": {
+        "command": [
+          "/dev/shm/ack-review-148/.obj/staging/bin/ack",
+          "-mstc12",
+          "-O2",
+          "-I/dev/shm/ack-review-148/tests/plat/lib",
+          "-o",
+          "/tmp/ack-i51-evidence/cases/stc12/O2/nonvolatile/after/program.ihx",
+          "/tmp/ack-i51-evidence/nonvolatile-control.c",
+          "/tmp/ack-i51-evidence/cases/stc12/test.o"
+        ],
+        "exitCode": 0,
+        "stdout": "",
+        "stdoutHex": "",
+        "stderr": ""
+      },
+      "testObjectSha256": "e10b8025bee75cccba50cc275430abc8aacc7c7f60492534a58d6ed10f93d970",
+      "imageSha256": "defc487392bf118cdc1ef79e875410dc76750c33d522a8fa366850929fbc7913",
+      "imagePath": "cases/stc12/O2/nonvolatile/after/program.ihx",
+      "run": {
+        "command": [
+          "/dev/shm/ack-i51-emu/emu8051-run",
+          "-p",
+          "0",
+          "-n",
+          "200000000",
+          "/tmp/ack-i51-evidence/cases/stc12/O2/nonvolatile/after/program.ihx"
+        ],
+        "exitCode": 0,
+        "stdout": "@@FINISHED\n\u0000",
+        "stdoutHex": "404046494e49534845440a00",
+        "stderr": ""
+      },
+      "status": "pass"
+    },
+    {
+      "platform": "stc12",
+      "part": 0,
+      "optimization": "-O3",
+      "scenario": "volatile",
+      "backend": "before",
+      "compile": {
+        "command": [
+          "/tmp/ack-i51-evidence/before-stage/bin/ack",
+          "-mstc12",
+          "-O3",
+          "-I/dev/shm/ack-review-148/tests/plat/lib",
+          "-o",
+          "/tmp/ack-i51-evidence/cases/stc12/O3/volatile/before/program.ihx",
+          "/dev/shm/ack-review-148/mach/i51/tests/setjmpvolatile.c",
+          "/tmp/ack-i51-evidence/cases/stc12/test.o"
+        ],
+        "exitCode": 0,
+        "stdout": "",
+        "stdoutHex": "",
+        "stderr": ""
+      },
+      "testObjectSha256": "e10b8025bee75cccba50cc275430abc8aacc7c7f60492534a58d6ed10f93d970",
+      "imageSha256": "2ab4d3b5418af5209d663b711c493de2f1cbe99afb73a41eeb7387102e242fc7",
+      "imagePath": "cases/stc12/O3/volatile/before/program.ihx",
+      "run": {
+        "command": [
+          "/dev/shm/ack-i51-emu/emu8051-run",
+          "-p",
+          "0",
+          "-n",
+          "200000000",
+          "/tmp/ack-i51-evidence/cases/stc12/O3/volatile/before/program.ihx"
+        ],
+        "exitCode": 0,
+        "stdout": "@@FAIL 0x34\n@@FAIL 0x35\n@@FAIL 0x36\n@@FINISHED\n\u0000",
+        "stdoutHex": "40404641494c20307833340a40404641494c20307833350a40404641494c20307833360a404046494e49534845440a00",
+        "stderr": ""
+      },
+      "status": "runtime-failed"
+    },
+    {
+      "platform": "stc12",
+      "part": 0,
+      "optimization": "-O3",
+      "scenario": "volatile",
+      "backend": "after",
+      "compile": {
+        "command": [
+          "/dev/shm/ack-review-148/.obj/staging/bin/ack",
+          "-mstc12",
+          "-O3",
+          "-I/dev/shm/ack-review-148/tests/plat/lib",
+          "-o",
+          "/tmp/ack-i51-evidence/cases/stc12/O3/volatile/after/program.ihx",
+          "/dev/shm/ack-review-148/mach/i51/tests/setjmpvolatile.c",
+          "/tmp/ack-i51-evidence/cases/stc12/test.o"
+        ],
+        "exitCode": 0,
+        "stdout": "",
+        "stdoutHex": "",
+        "stderr": ""
+      },
+      "testObjectSha256": "e10b8025bee75cccba50cc275430abc8aacc7c7f60492534a58d6ed10f93d970",
+      "imageSha256": "1cf538116d8a4a6937d2db3b82269c03c01e3b2b383e2fa70a7727aa01979256",
+      "imagePath": "cases/stc12/O3/volatile/after/program.ihx",
+      "run": {
+        "command": [
+          "/dev/shm/ack-i51-emu/emu8051-run",
+          "-p",
+          "0",
+          "-n",
+          "200000000",
+          "/tmp/ack-i51-evidence/cases/stc12/O3/volatile/after/program.ihx"
+        ],
+        "exitCode": 0,
+        "stdout": "@@FINISHED\n\u0000",
+        "stdoutHex": "404046494e49534845440a00",
+        "stderr": ""
+      },
+      "status": "pass"
+    },
+    {
+      "platform": "stc12",
+      "part": 0,
+      "optimization": "-O3",
+      "scenario": "nonvolatile",
+      "backend": "before",
+      "compile": {
+        "command": [
+          "/tmp/ack-i51-evidence/before-stage/bin/ack",
+          "-mstc12",
+          "-O3",
+          "-I/dev/shm/ack-review-148/tests/plat/lib",
+          "-o",
+          "/tmp/ack-i51-evidence/cases/stc12/O3/nonvolatile/before/program.ihx",
+          "/tmp/ack-i51-evidence/nonvolatile-control.c",
+          "/tmp/ack-i51-evidence/cases/stc12/test.o"
+        ],
+        "exitCode": 0,
+        "stdout": "",
+        "stdoutHex": "",
+        "stderr": ""
+      },
+      "testObjectSha256": "e10b8025bee75cccba50cc275430abc8aacc7c7f60492534a58d6ed10f93d970",
+      "imageSha256": "defc487392bf118cdc1ef79e875410dc76750c33d522a8fa366850929fbc7913",
+      "imagePath": "cases/stc12/O3/nonvolatile/before/program.ihx",
+      "run": {
+        "command": [
+          "/dev/shm/ack-i51-emu/emu8051-run",
+          "-p",
+          "0",
+          "-n",
+          "200000000",
+          "/tmp/ack-i51-evidence/cases/stc12/O3/nonvolatile/before/program.ihx"
+        ],
+        "exitCode": 0,
+        "stdout": "@@FINISHED\n\u0000",
+        "stdoutHex": "404046494e49534845440a00",
+        "stderr": ""
+      },
+      "status": "pass"
+    },
+    {
+      "platform": "stc12",
+      "part": 0,
+      "optimization": "-O3",
+      "scenario": "nonvolatile",
+      "backend": "after",
+      "compile": {
+        "command": [
+          "/dev/shm/ack-review-148/.obj/staging/bin/ack",
+          "-mstc12",
+          "-O3",
+          "-I/dev/shm/ack-review-148/tests/plat/lib",
+          "-o",
+          "/tmp/ack-i51-evidence/cases/stc12/O3/nonvolatile/after/program.ihx",
+          "/tmp/ack-i51-evidence/nonvolatile-control.c",
+          "/tmp/ack-i51-evidence/cases/stc12/test.o"
+        ],
+        "exitCode": 0,
+        "stdout": "",
+        "stdoutHex": "",
+        "stderr": ""
+      },
+      "testObjectSha256": "e10b8025bee75cccba50cc275430abc8aacc7c7f60492534a58d6ed10f93d970",
+      "imageSha256": "defc487392bf118cdc1ef79e875410dc76750c33d522a8fa366850929fbc7913",
+      "imagePath": "cases/stc12/O3/nonvolatile/after/program.ihx",
+      "run": {
+        "command": [
+          "/dev/shm/ack-i51-emu/emu8051-run",
+          "-p",
+          "0",
+          "-n",
+          "200000000",
+          "/tmp/ack-i51-evidence/cases/stc12/O3/nonvolatile/after/program.ihx"
+        ],
+        "exitCode": 0,
+        "stdout": "@@FINISHED\n\u0000",
+        "stdoutHex": "404046494e49534845440a00",
+        "stderr": ""
+      },
+      "status": "pass"
+    },
+    {
+      "platform": "stc15",
+      "part": 1,
+      "optimization": "-O0",
+      "scenario": "volatile",
+      "backend": "before",
+      "compile": {
+        "command": [
+          "/tmp/ack-i51-evidence/before-stage/bin/ack",
+          "-mstc15",
+          "-O0",
+          "-I/dev/shm/ack-review-148/tests/plat/lib",
+          "-o",
+          "/tmp/ack-i51-evidence/cases/stc15/O0/volatile/before/program.ihx",
+          "/dev/shm/ack-review-148/mach/i51/tests/setjmpvolatile.c",
+          "/tmp/ack-i51-evidence/cases/stc15/test.o"
+        ],
+        "exitCode": 0,
+        "stdout": "",
+        "stdoutHex": "",
+        "stderr": ""
+      },
+      "testObjectSha256": "e10b8025bee75cccba50cc275430abc8aacc7c7f60492534a58d6ed10f93d970",
+      "imageSha256": "475878fee04cff19f09e29ee2ad9c74d9cfe523114a5f520941bd476feacc5c0",
+      "imagePath": "cases/stc15/O0/volatile/before/program.ihx",
+      "run": {
+        "command": [
+          "/dev/shm/ack-i51-emu/emu8051-run",
+          "-p",
+          "1",
+          "-n",
+          "200000000",
+          "/tmp/ack-i51-evidence/cases/stc15/O0/volatile/before/program.ihx"
+        ],
+        "exitCode": 0,
+        "stdout": "@@FAIL 0x34\n@@FAIL 0x35\n@@FAIL 0x36\n@@FINISHED\n\u0000",
+        "stdoutHex": "40404641494c20307833340a40404641494c20307833350a40404641494c20307833360a404046494e49534845440a00",
+        "stderr": ""
+      },
+      "status": "runtime-failed"
+    },
+    {
+      "platform": "stc15",
+      "part": 1,
+      "optimization": "-O0",
+      "scenario": "volatile",
+      "backend": "after",
+      "compile": {
+        "command": [
+          "/dev/shm/ack-review-148/.obj/staging/bin/ack",
+          "-mstc15",
+          "-O0",
+          "-I/dev/shm/ack-review-148/tests/plat/lib",
+          "-o",
+          "/tmp/ack-i51-evidence/cases/stc15/O0/volatile/after/program.ihx",
+          "/dev/shm/ack-review-148/mach/i51/tests/setjmpvolatile.c",
+          "/tmp/ack-i51-evidence/cases/stc15/test.o"
+        ],
+        "exitCode": 0,
+        "stdout": "",
+        "stdoutHex": "",
+        "stderr": ""
+      },
+      "testObjectSha256": "e10b8025bee75cccba50cc275430abc8aacc7c7f60492534a58d6ed10f93d970",
+      "imageSha256": "938221fefd2d9ec54756567b19bbd657f09c0409c6130790c547db196ab60382",
+      "imagePath": "cases/stc15/O0/volatile/after/program.ihx",
+      "run": {
+        "command": [
+          "/dev/shm/ack-i51-emu/emu8051-run",
+          "-p",
+          "1",
+          "-n",
+          "200000000",
+          "/tmp/ack-i51-evidence/cases/stc15/O0/volatile/after/program.ihx"
+        ],
+        "exitCode": 0,
+        "stdout": "@@FINISHED\n\u0000",
+        "stdoutHex": "404046494e49534845440a00",
+        "stderr": ""
+      },
+      "status": "pass"
+    },
+    {
+      "platform": "stc15",
+      "part": 1,
+      "optimization": "-O0",
+      "scenario": "nonvolatile",
+      "backend": "before",
+      "compile": {
+        "command": [
+          "/tmp/ack-i51-evidence/before-stage/bin/ack",
+          "-mstc15",
+          "-O0",
+          "-I/dev/shm/ack-review-148/tests/plat/lib",
+          "-o",
+          "/tmp/ack-i51-evidence/cases/stc15/O0/nonvolatile/before/program.ihx",
+          "/tmp/ack-i51-evidence/nonvolatile-control.c",
+          "/tmp/ack-i51-evidence/cases/stc15/test.o"
+        ],
+        "exitCode": 0,
+        "stdout": "",
+        "stdoutHex": "",
+        "stderr": ""
+      },
+      "testObjectSha256": "e10b8025bee75cccba50cc275430abc8aacc7c7f60492534a58d6ed10f93d970",
+      "imageSha256": "adcbe6f4e8fcecbd5124c3e9d4180bdd5f4951667887fca957b2a23d594a781f",
+      "imagePath": "cases/stc15/O0/nonvolatile/before/program.ihx",
+      "run": {
+        "command": [
+          "/dev/shm/ack-i51-emu/emu8051-run",
+          "-p",
+          "1",
+          "-n",
+          "200000000",
+          "/tmp/ack-i51-evidence/cases/stc15/O0/nonvolatile/before/program.ihx"
+        ],
+        "exitCode": 0,
+        "stdout": "@@FINISHED\n\u0000",
+        "stdoutHex": "404046494e49534845440a00",
+        "stderr": ""
+      },
+      "status": "pass"
+    },
+    {
+      "platform": "stc15",
+      "part": 1,
+      "optimization": "-O0",
+      "scenario": "nonvolatile",
+      "backend": "after",
+      "compile": {
+        "command": [
+          "/dev/shm/ack-review-148/.obj/staging/bin/ack",
+          "-mstc15",
+          "-O0",
+          "-I/dev/shm/ack-review-148/tests/plat/lib",
+          "-o",
+          "/tmp/ack-i51-evidence/cases/stc15/O0/nonvolatile/after/program.ihx",
+          "/tmp/ack-i51-evidence/nonvolatile-control.c",
+          "/tmp/ack-i51-evidence/cases/stc15/test.o"
+        ],
+        "exitCode": 0,
+        "stdout": "",
+        "stdoutHex": "",
+        "stderr": ""
+      },
+      "testObjectSha256": "e10b8025bee75cccba50cc275430abc8aacc7c7f60492534a58d6ed10f93d970",
+      "imageSha256": "adcbe6f4e8fcecbd5124c3e9d4180bdd5f4951667887fca957b2a23d594a781f",
+      "imagePath": "cases/stc15/O0/nonvolatile/after/program.ihx",
+      "run": {
+        "command": [
+          "/dev/shm/ack-i51-emu/emu8051-run",
+          "-p",
+          "1",
+          "-n",
+          "200000000",
+          "/tmp/ack-i51-evidence/cases/stc15/O0/nonvolatile/after/program.ihx"
+        ],
+        "exitCode": 0,
+        "stdout": "@@FINISHED\n\u0000",
+        "stdoutHex": "404046494e49534845440a00",
+        "stderr": ""
+      },
+      "status": "pass"
+    },
+    {
+      "platform": "stc15",
+      "part": 1,
+      "optimization": "-O",
+      "scenario": "volatile",
+      "backend": "before",
+      "compile": {
+        "command": [
+          "/tmp/ack-i51-evidence/before-stage/bin/ack",
+          "-mstc15",
+          "-O",
+          "-I/dev/shm/ack-review-148/tests/plat/lib",
+          "-o",
+          "/tmp/ack-i51-evidence/cases/stc15/O/volatile/before/program.ihx",
+          "/dev/shm/ack-review-148/mach/i51/tests/setjmpvolatile.c",
+          "/tmp/ack-i51-evidence/cases/stc15/test.o"
+        ],
+        "exitCode": 0,
+        "stdout": "",
+        "stdoutHex": "",
+        "stderr": ""
+      },
+      "testObjectSha256": "e10b8025bee75cccba50cc275430abc8aacc7c7f60492534a58d6ed10f93d970",
+      "imageSha256": "475878fee04cff19f09e29ee2ad9c74d9cfe523114a5f520941bd476feacc5c0",
+      "imagePath": "cases/stc15/O/volatile/before/program.ihx",
+      "run": {
+        "command": [
+          "/dev/shm/ack-i51-emu/emu8051-run",
+          "-p",
+          "1",
+          "-n",
+          "200000000",
+          "/tmp/ack-i51-evidence/cases/stc15/O/volatile/before/program.ihx"
+        ],
+        "exitCode": 0,
+        "stdout": "@@FAIL 0x34\n@@FAIL 0x35\n@@FAIL 0x36\n@@FINISHED\n\u0000",
+        "stdoutHex": "40404641494c20307833340a40404641494c20307833350a40404641494c20307833360a404046494e49534845440a00",
+        "stderr": ""
+      },
+      "status": "runtime-failed"
+    },
+    {
+      "platform": "stc15",
+      "part": 1,
+      "optimization": "-O",
+      "scenario": "volatile",
+      "backend": "after",
+      "compile": {
+        "command": [
+          "/dev/shm/ack-review-148/.obj/staging/bin/ack",
+          "-mstc15",
+          "-O",
+          "-I/dev/shm/ack-review-148/tests/plat/lib",
+          "-o",
+          "/tmp/ack-i51-evidence/cases/stc15/O/volatile/after/program.ihx",
+          "/dev/shm/ack-review-148/mach/i51/tests/setjmpvolatile.c",
+          "/tmp/ack-i51-evidence/cases/stc15/test.o"
+        ],
+        "exitCode": 0,
+        "stdout": "",
+        "stdoutHex": "",
+        "stderr": ""
+      },
+      "testObjectSha256": "e10b8025bee75cccba50cc275430abc8aacc7c7f60492534a58d6ed10f93d970",
+      "imageSha256": "938221fefd2d9ec54756567b19bbd657f09c0409c6130790c547db196ab60382",
+      "imagePath": "cases/stc15/O/volatile/after/program.ihx",
+      "run": {
+        "command": [
+          "/dev/shm/ack-i51-emu/emu8051-run",
+          "-p",
+          "1",
+          "-n",
+          "200000000",
+          "/tmp/ack-i51-evidence/cases/stc15/O/volatile/after/program.ihx"
+        ],
+        "exitCode": 0,
+        "stdout": "@@FINISHED\n\u0000",
+        "stdoutHex": "404046494e49534845440a00",
+        "stderr": ""
+      },
+      "status": "pass"
+    },
+    {
+      "platform": "stc15",
+      "part": 1,
+      "optimization": "-O",
+      "scenario": "nonvolatile",
+      "backend": "before",
+      "compile": {
+        "command": [
+          "/tmp/ack-i51-evidence/before-stage/bin/ack",
+          "-mstc15",
+          "-O",
+          "-I/dev/shm/ack-review-148/tests/plat/lib",
+          "-o",
+          "/tmp/ack-i51-evidence/cases/stc15/O/nonvolatile/before/program.ihx",
+          "/tmp/ack-i51-evidence/nonvolatile-control.c",
+          "/tmp/ack-i51-evidence/cases/stc15/test.o"
+        ],
+        "exitCode": 0,
+        "stdout": "",
+        "stdoutHex": "",
+        "stderr": ""
+      },
+      "testObjectSha256": "e10b8025bee75cccba50cc275430abc8aacc7c7f60492534a58d6ed10f93d970",
+      "imageSha256": "adcbe6f4e8fcecbd5124c3e9d4180bdd5f4951667887fca957b2a23d594a781f",
+      "imagePath": "cases/stc15/O/nonvolatile/before/program.ihx",
+      "run": {
+        "command": [
+          "/dev/shm/ack-i51-emu/emu8051-run",
+          "-p",
+          "1",
+          "-n",
+          "200000000",
+          "/tmp/ack-i51-evidence/cases/stc15/O/nonvolatile/before/program.ihx"
+        ],
+        "exitCode": 0,
+        "stdout": "@@FINISHED\n\u0000",
+        "stdoutHex": "404046494e49534845440a00",
+        "stderr": ""
+      },
+      "status": "pass"
+    },
+    {
+      "platform": "stc15",
+      "part": 1,
+      "optimization": "-O",
+      "scenario": "nonvolatile",
+      "backend": "after",
+      "compile": {
+        "command": [
+          "/dev/shm/ack-review-148/.obj/staging/bin/ack",
+          "-mstc15",
+          "-O",
+          "-I/dev/shm/ack-review-148/tests/plat/lib",
+          "-o",
+          "/tmp/ack-i51-evidence/cases/stc15/O/nonvolatile/after/program.ihx",
+          "/tmp/ack-i51-evidence/nonvolatile-control.c",
+          "/tmp/ack-i51-evidence/cases/stc15/test.o"
+        ],
+        "exitCode": 0,
+        "stdout": "",
+        "stdoutHex": "",
+        "stderr": ""
+      },
+      "testObjectSha256": "e10b8025bee75cccba50cc275430abc8aacc7c7f60492534a58d6ed10f93d970",
+      "imageSha256": "adcbe6f4e8fcecbd5124c3e9d4180bdd5f4951667887fca957b2a23d594a781f",
+      "imagePath": "cases/stc15/O/nonvolatile/after/program.ihx",
+      "run": {
+        "command": [
+          "/dev/shm/ack-i51-emu/emu8051-run",
+          "-p",
+          "1",
+          "-n",
+          "200000000",
+          "/tmp/ack-i51-evidence/cases/stc15/O/nonvolatile/after/program.ihx"
+        ],
+        "exitCode": 0,
+        "stdout": "@@FINISHED\n\u0000",
+        "stdoutHex": "404046494e49534845440a00",
+        "stderr": ""
+      },
+      "status": "pass"
+    },
+    {
+      "platform": "stc15",
+      "part": 1,
+      "optimization": "-O2",
+      "scenario": "volatile",
+      "backend": "before",
+      "compile": {
+        "command": [
+          "/tmp/ack-i51-evidence/before-stage/bin/ack",
+          "-mstc15",
+          "-O2",
+          "-I/dev/shm/ack-review-148/tests/plat/lib",
+          "-o",
+          "/tmp/ack-i51-evidence/cases/stc15/O2/volatile/before/program.ihx",
+          "/dev/shm/ack-review-148/mach/i51/tests/setjmpvolatile.c",
+          "/tmp/ack-i51-evidence/cases/stc15/test.o"
+        ],
+        "exitCode": 0,
+        "stdout": "",
+        "stdoutHex": "",
+        "stderr": ""
+      },
+      "testObjectSha256": "e10b8025bee75cccba50cc275430abc8aacc7c7f60492534a58d6ed10f93d970",
+      "imageSha256": "566d705fce6db25f0844adce9f9437f403b264ebaa72111d35cfb7f6e2bcfaaf",
+      "imagePath": "cases/stc15/O2/volatile/before/program.ihx",
+      "run": {
+        "command": [
+          "/dev/shm/ack-i51-emu/emu8051-run",
+          "-p",
+          "1",
+          "-n",
+          "200000000",
+          "/tmp/ack-i51-evidence/cases/stc15/O2/volatile/before/program.ihx"
+        ],
+        "exitCode": 0,
+        "stdout": "@@FAIL 0x34\n@@FAIL 0x35\n@@FAIL 0x36\n@@FINISHED\n\u0000",
+        "stdoutHex": "40404641494c20307833340a40404641494c20307833350a40404641494c20307833360a404046494e49534845440a00",
+        "stderr": ""
+      },
+      "status": "runtime-failed"
+    },
+    {
+      "platform": "stc15",
+      "part": 1,
+      "optimization": "-O2",
+      "scenario": "volatile",
+      "backend": "after",
+      "compile": {
+        "command": [
+          "/dev/shm/ack-review-148/.obj/staging/bin/ack",
+          "-mstc15",
+          "-O2",
+          "-I/dev/shm/ack-review-148/tests/plat/lib",
+          "-o",
+          "/tmp/ack-i51-evidence/cases/stc15/O2/volatile/after/program.ihx",
+          "/dev/shm/ack-review-148/mach/i51/tests/setjmpvolatile.c",
+          "/tmp/ack-i51-evidence/cases/stc15/test.o"
+        ],
+        "exitCode": 0,
+        "stdout": "",
+        "stdoutHex": "",
+        "stderr": ""
+      },
+      "testObjectSha256": "e10b8025bee75cccba50cc275430abc8aacc7c7f60492534a58d6ed10f93d970",
+      "imageSha256": "98a4b12b48e241759905cf345c0c8e6262da9f81f1a9bfbca016462e14a2ff14",
+      "imagePath": "cases/stc15/O2/volatile/after/program.ihx",
+      "run": {
+        "command": [
+          "/dev/shm/ack-i51-emu/emu8051-run",
+          "-p",
+          "1",
+          "-n",
+          "200000000",
+          "/tmp/ack-i51-evidence/cases/stc15/O2/volatile/after/program.ihx"
+        ],
+        "exitCode": 0,
+        "stdout": "@@FINISHED\n\u0000",
+        "stdoutHex": "404046494e49534845440a00",
+        "stderr": ""
+      },
+      "status": "pass"
+    },
+    {
+      "platform": "stc15",
+      "part": 1,
+      "optimization": "-O2",
+      "scenario": "nonvolatile",
+      "backend": "before",
+      "compile": {
+        "command": [
+          "/tmp/ack-i51-evidence/before-stage/bin/ack",
+          "-mstc15",
+          "-O2",
+          "-I/dev/shm/ack-review-148/tests/plat/lib",
+          "-o",
+          "/tmp/ack-i51-evidence/cases/stc15/O2/nonvolatile/before/program.ihx",
+          "/tmp/ack-i51-evidence/nonvolatile-control.c",
+          "/tmp/ack-i51-evidence/cases/stc15/test.o"
+        ],
+        "exitCode": 0,
+        "stdout": "",
+        "stdoutHex": "",
+        "stderr": ""
+      },
+      "testObjectSha256": "e10b8025bee75cccba50cc275430abc8aacc7c7f60492534a58d6ed10f93d970",
+      "imageSha256": "9152bd059317fa3b0ae50254c836dc647f91f731b3b8192481617e1755b22efb",
+      "imagePath": "cases/stc15/O2/nonvolatile/before/program.ihx",
+      "run": {
+        "command": [
+          "/dev/shm/ack-i51-emu/emu8051-run",
+          "-p",
+          "1",
+          "-n",
+          "200000000",
+          "/tmp/ack-i51-evidence/cases/stc15/O2/nonvolatile/before/program.ihx"
+        ],
+        "exitCode": 0,
+        "stdout": "@@FINISHED\n\u0000",
+        "stdoutHex": "404046494e49534845440a00",
+        "stderr": ""
+      },
+      "status": "pass"
+    },
+    {
+      "platform": "stc15",
+      "part": 1,
+      "optimization": "-O2",
+      "scenario": "nonvolatile",
+      "backend": "after",
+      "compile": {
+        "command": [
+          "/dev/shm/ack-review-148/.obj/staging/bin/ack",
+          "-mstc15",
+          "-O2",
+          "-I/dev/shm/ack-review-148/tests/plat/lib",
+          "-o",
+          "/tmp/ack-i51-evidence/cases/stc15/O2/nonvolatile/after/program.ihx",
+          "/tmp/ack-i51-evidence/nonvolatile-control.c",
+          "/tmp/ack-i51-evidence/cases/stc15/test.o"
+        ],
+        "exitCode": 0,
+        "stdout": "",
+        "stdoutHex": "",
+        "stderr": ""
+      },
+      "testObjectSha256": "e10b8025bee75cccba50cc275430abc8aacc7c7f60492534a58d6ed10f93d970",
+      "imageSha256": "9152bd059317fa3b0ae50254c836dc647f91f731b3b8192481617e1755b22efb",
+      "imagePath": "cases/stc15/O2/nonvolatile/after/program.ihx",
+      "run": {
+        "command": [
+          "/dev/shm/ack-i51-emu/emu8051-run",
+          "-p",
+          "1",
+          "-n",
+          "200000000",
+          "/tmp/ack-i51-evidence/cases/stc15/O2/nonvolatile/after/program.ihx"
+        ],
+        "exitCode": 0,
+        "stdout": "@@FINISHED\n\u0000",
+        "stdoutHex": "404046494e49534845440a00",
+        "stderr": ""
+      },
+      "status": "pass"
+    },
+    {
+      "platform": "stc15",
+      "part": 1,
+      "optimization": "-O3",
+      "scenario": "volatile",
+      "backend": "before",
+      "compile": {
+        "command": [
+          "/tmp/ack-i51-evidence/before-stage/bin/ack",
+          "-mstc15",
+          "-O3",
+          "-I/dev/shm/ack-review-148/tests/plat/lib",
+          "-o",
+          "/tmp/ack-i51-evidence/cases/stc15/O3/volatile/before/program.ihx",
+          "/dev/shm/ack-review-148/mach/i51/tests/setjmpvolatile.c",
+          "/tmp/ack-i51-evidence/cases/stc15/test.o"
+        ],
+        "exitCode": 0,
+        "stdout": "",
+        "stdoutHex": "",
+        "stderr": ""
+      },
+      "testObjectSha256": "e10b8025bee75cccba50cc275430abc8aacc7c7f60492534a58d6ed10f93d970",
+      "imageSha256": "566d705fce6db25f0844adce9f9437f403b264ebaa72111d35cfb7f6e2bcfaaf",
+      "imagePath": "cases/stc15/O3/volatile/before/program.ihx",
+      "run": {
+        "command": [
+          "/dev/shm/ack-i51-emu/emu8051-run",
+          "-p",
+          "1",
+          "-n",
+          "200000000",
+          "/tmp/ack-i51-evidence/cases/stc15/O3/volatile/before/program.ihx"
+        ],
+        "exitCode": 0,
+        "stdout": "@@FAIL 0x34\n@@FAIL 0x35\n@@FAIL 0x36\n@@FINISHED\n\u0000",
+        "stdoutHex": "40404641494c20307833340a40404641494c20307833350a40404641494c20307833360a404046494e49534845440a00",
+        "stderr": ""
+      },
+      "status": "runtime-failed"
+    },
+    {
+      "platform": "stc15",
+      "part": 1,
+      "optimization": "-O3",
+      "scenario": "volatile",
+      "backend": "after",
+      "compile": {
+        "command": [
+          "/dev/shm/ack-review-148/.obj/staging/bin/ack",
+          "-mstc15",
+          "-O3",
+          "-I/dev/shm/ack-review-148/tests/plat/lib",
+          "-o",
+          "/tmp/ack-i51-evidence/cases/stc15/O3/volatile/after/program.ihx",
+          "/dev/shm/ack-review-148/mach/i51/tests/setjmpvolatile.c",
+          "/tmp/ack-i51-evidence/cases/stc15/test.o"
+        ],
+        "exitCode": 0,
+        "stdout": "",
+        "stdoutHex": "",
+        "stderr": ""
+      },
+      "testObjectSha256": "e10b8025bee75cccba50cc275430abc8aacc7c7f60492534a58d6ed10f93d970",
+      "imageSha256": "98a4b12b48e241759905cf345c0c8e6262da9f81f1a9bfbca016462e14a2ff14",
+      "imagePath": "cases/stc15/O3/volatile/after/program.ihx",
+      "run": {
+        "command": [
+          "/dev/shm/ack-i51-emu/emu8051-run",
+          "-p",
+          "1",
+          "-n",
+          "200000000",
+          "/tmp/ack-i51-evidence/cases/stc15/O3/volatile/after/program.ihx"
+        ],
+        "exitCode": 0,
+        "stdout": "@@FINISHED\n\u0000",
+        "stdoutHex": "404046494e49534845440a00",
+        "stderr": ""
+      },
+      "status": "pass"
+    },
+    {
+      "platform": "stc15",
+      "part": 1,
+      "optimization": "-O3",
+      "scenario": "nonvolatile",
+      "backend": "before",
+      "compile": {
+        "command": [
+          "/tmp/ack-i51-evidence/before-stage/bin/ack",
+          "-mstc15",
+          "-O3",
+          "-I/dev/shm/ack-review-148/tests/plat/lib",
+          "-o",
+          "/tmp/ack-i51-evidence/cases/stc15/O3/nonvolatile/before/program.ihx",
+          "/tmp/ack-i51-evidence/nonvolatile-control.c",
+          "/tmp/ack-i51-evidence/cases/stc15/test.o"
+        ],
+        "exitCode": 0,
+        "stdout": "",
+        "stdoutHex": "",
+        "stderr": ""
+      },
+      "testObjectSha256": "e10b8025bee75cccba50cc275430abc8aacc7c7f60492534a58d6ed10f93d970",
+      "imageSha256": "9152bd059317fa3b0ae50254c836dc647f91f731b3b8192481617e1755b22efb",
+      "imagePath": "cases/stc15/O3/nonvolatile/before/program.ihx",
+      "run": {
+        "command": [
+          "/dev/shm/ack-i51-emu/emu8051-run",
+          "-p",
+          "1",
+          "-n",
+          "200000000",
+          "/tmp/ack-i51-evidence/cases/stc15/O3/nonvolatile/before/program.ihx"
+        ],
+        "exitCode": 0,
+        "stdout": "@@FINISHED\n\u0000",
+        "stdoutHex": "404046494e49534845440a00",
+        "stderr": ""
+      },
+      "status": "pass"
+    },
+    {
+      "platform": "stc15",
+      "part": 1,
+      "optimization": "-O3",
+      "scenario": "nonvolatile",
+      "backend": "after",
+      "compile": {
+        "command": [
+          "/dev/shm/ack-review-148/.obj/staging/bin/ack",
+          "-mstc15",
+          "-O3",
+          "-I/dev/shm/ack-review-148/tests/plat/lib",
+          "-o",
+          "/tmp/ack-i51-evidence/cases/stc15/O3/nonvolatile/after/program.ihx",
+          "/tmp/ack-i51-evidence/nonvolatile-control.c",
+          "/tmp/ack-i51-evidence/cases/stc15/test.o"
+        ],
+        "exitCode": 0,
+        "stdout": "",
+        "stdoutHex": "",
+        "stderr": ""
+      },
+      "testObjectSha256": "e10b8025bee75cccba50cc275430abc8aacc7c7f60492534a58d6ed10f93d970",
+      "imageSha256": "9152bd059317fa3b0ae50254c836dc647f91f731b3b8192481617e1755b22efb",
+      "imagePath": "cases/stc15/O3/nonvolatile/after/program.ihx",
+      "run": {
+        "command": [
+          "/dev/shm/ack-i51-emu/emu8051-run",
+          "-p",
+          "1",
+          "-n",
+          "200000000",
+          "/tmp/ack-i51-evidence/cases/stc15/O3/nonvolatile/after/program.ihx"
+        ],
+        "exitCode": 0,
+        "stdout": "@@FINISHED\n\u0000",
+        "stdoutHex": "404046494e49534845440a00",
+        "stderr": ""
+      },
+      "status": "pass"
+    },
+    {
+      "platform": "stc89",
+      "part": 2,
+      "optimization": "-O0",
+      "scenario": "volatile",
+      "backend": "before",
+      "compile": {
+        "command": [
+          "/tmp/ack-i51-evidence/before-stage/bin/ack",
+          "-mstc89",
+          "-O0",
+          "-I/dev/shm/ack-review-148/tests/plat/lib",
+          "-o",
+          "/tmp/ack-i51-evidence/cases/stc89/O0/volatile/before/program.ihx",
+          "/dev/shm/ack-review-148/mach/i51/tests/setjmpvolatile.c",
+          "/tmp/ack-i51-evidence/cases/stc89/test.o"
+        ],
+        "exitCode": 0,
+        "stdout": "",
+        "stdoutHex": "",
+        "stderr": ""
+      },
+      "testObjectSha256": "e88c3dbc70dd33cae55f9de5e3339c9b5ad293093d0a851d40c9fdaf8976631f",
+      "imageSha256": "37fda97b34240cef3ff5a8cd30c0f550e111628c75961e35344349c14147894a",
+      "imagePath": "cases/stc89/O0/volatile/before/program.ihx",
+      "run": {
+        "command": [
+          "/dev/shm/ack-i51-emu/emu8051-run",
+          "-p",
+          "2",
+          "-n",
+          "200000000",
+          "/tmp/ack-i51-evidence/cases/stc89/O0/volatile/before/program.ihx"
+        ],
+        "exitCode": 0,
+        "stdout": "@@FAIL 0x34\n@@FAIL 0x35\n@@FAIL 0x36\n@@FINISHED\n\u0000",
+        "stdoutHex": "40404641494c20307833340a40404641494c20307833350a40404641494c20307833360a404046494e49534845440a00",
+        "stderr": ""
+      },
+      "status": "runtime-failed"
+    },
+    {
+      "platform": "stc89",
+      "part": 2,
+      "optimization": "-O0",
+      "scenario": "volatile",
+      "backend": "after",
+      "compile": {
+        "command": [
+          "/dev/shm/ack-review-148/.obj/staging/bin/ack",
+          "-mstc89",
+          "-O0",
+          "-I/dev/shm/ack-review-148/tests/plat/lib",
+          "-o",
+          "/tmp/ack-i51-evidence/cases/stc89/O0/volatile/after/program.ihx",
+          "/dev/shm/ack-review-148/mach/i51/tests/setjmpvolatile.c",
+          "/tmp/ack-i51-evidence/cases/stc89/test.o"
+        ],
+        "exitCode": 0,
+        "stdout": "",
+        "stdoutHex": "",
+        "stderr": ""
+      },
+      "testObjectSha256": "e88c3dbc70dd33cae55f9de5e3339c9b5ad293093d0a851d40c9fdaf8976631f",
+      "imageSha256": "6ad3869547b709ebf2da2f46b68f835be1cb65f5c56f7f9a5a7b17fd0685f35d",
+      "imagePath": "cases/stc89/O0/volatile/after/program.ihx",
+      "run": {
+        "command": [
+          "/dev/shm/ack-i51-emu/emu8051-run",
+          "-p",
+          "2",
+          "-n",
+          "200000000",
+          "/tmp/ack-i51-evidence/cases/stc89/O0/volatile/after/program.ihx"
+        ],
+        "exitCode": 0,
+        "stdout": "@@FINISHED\n\u0000",
+        "stdoutHex": "404046494e49534845440a00",
+        "stderr": ""
+      },
+      "status": "pass"
+    },
+    {
+      "platform": "stc89",
+      "part": 2,
+      "optimization": "-O0",
+      "scenario": "nonvolatile",
+      "backend": "before",
+      "compile": {
+        "command": [
+          "/tmp/ack-i51-evidence/before-stage/bin/ack",
+          "-mstc89",
+          "-O0",
+          "-I/dev/shm/ack-review-148/tests/plat/lib",
+          "-o",
+          "/tmp/ack-i51-evidence/cases/stc89/O0/nonvolatile/before/program.ihx",
+          "/tmp/ack-i51-evidence/nonvolatile-control.c",
+          "/tmp/ack-i51-evidence/cases/stc89/test.o"
+        ],
+        "exitCode": 0,
+        "stdout": "",
+        "stdoutHex": "",
+        "stderr": ""
+      },
+      "testObjectSha256": "e88c3dbc70dd33cae55f9de5e3339c9b5ad293093d0a851d40c9fdaf8976631f",
+      "imageSha256": "b8d2be553b6a1ac69938af8f8ce30c967d275d018a5dd6c74c37f60242101e02",
+      "imagePath": "cases/stc89/O0/nonvolatile/before/program.ihx",
+      "run": {
+        "command": [
+          "/dev/shm/ack-i51-emu/emu8051-run",
+          "-p",
+          "2",
+          "-n",
+          "200000000",
+          "/tmp/ack-i51-evidence/cases/stc89/O0/nonvolatile/before/program.ihx"
+        ],
+        "exitCode": 0,
+        "stdout": "@@FINISHED\n\u0000",
+        "stdoutHex": "404046494e49534845440a00",
+        "stderr": ""
+      },
+      "status": "pass"
+    },
+    {
+      "platform": "stc89",
+      "part": 2,
+      "optimization": "-O0",
+      "scenario": "nonvolatile",
+      "backend": "after",
+      "compile": {
+        "command": [
+          "/dev/shm/ack-review-148/.obj/staging/bin/ack",
+          "-mstc89",
+          "-O0",
+          "-I/dev/shm/ack-review-148/tests/plat/lib",
+          "-o",
+          "/tmp/ack-i51-evidence/cases/stc89/O0/nonvolatile/after/program.ihx",
+          "/tmp/ack-i51-evidence/nonvolatile-control.c",
+          "/tmp/ack-i51-evidence/cases/stc89/test.o"
+        ],
+        "exitCode": 0,
+        "stdout": "",
+        "stdoutHex": "",
+        "stderr": ""
+      },
+      "testObjectSha256": "e88c3dbc70dd33cae55f9de5e3339c9b5ad293093d0a851d40c9fdaf8976631f",
+      "imageSha256": "b8d2be553b6a1ac69938af8f8ce30c967d275d018a5dd6c74c37f60242101e02",
+      "imagePath": "cases/stc89/O0/nonvolatile/after/program.ihx",
+      "run": {
+        "command": [
+          "/dev/shm/ack-i51-emu/emu8051-run",
+          "-p",
+          "2",
+          "-n",
+          "200000000",
+          "/tmp/ack-i51-evidence/cases/stc89/O0/nonvolatile/after/program.ihx"
+        ],
+        "exitCode": 0,
+        "stdout": "@@FINISHED\n\u0000",
+        "stdoutHex": "404046494e49534845440a00",
+        "stderr": ""
+      },
+      "status": "pass"
+    },
+    {
+      "platform": "stc89",
+      "part": 2,
+      "optimization": "-O",
+      "scenario": "volatile",
+      "backend": "before",
+      "compile": {
+        "command": [
+          "/tmp/ack-i51-evidence/before-stage/bin/ack",
+          "-mstc89",
+          "-O",
+          "-I/dev/shm/ack-review-148/tests/plat/lib",
+          "-o",
+          "/tmp/ack-i51-evidence/cases/stc89/O/volatile/before/program.ihx",
+          "/dev/shm/ack-review-148/mach/i51/tests/setjmpvolatile.c",
+          "/tmp/ack-i51-evidence/cases/stc89/test.o"
+        ],
+        "exitCode": 0,
+        "stdout": "",
+        "stdoutHex": "",
+        "stderr": ""
+      },
+      "testObjectSha256": "e88c3dbc70dd33cae55f9de5e3339c9b5ad293093d0a851d40c9fdaf8976631f",
+      "imageSha256": "37fda97b34240cef3ff5a8cd30c0f550e111628c75961e35344349c14147894a",
+      "imagePath": "cases/stc89/O/volatile/before/program.ihx",
+      "run": {
+        "command": [
+          "/dev/shm/ack-i51-emu/emu8051-run",
+          "-p",
+          "2",
+          "-n",
+          "200000000",
+          "/tmp/ack-i51-evidence/cases/stc89/O/volatile/before/program.ihx"
+        ],
+        "exitCode": 0,
+        "stdout": "@@FAIL 0x34\n@@FAIL 0x35\n@@FAIL 0x36\n@@FINISHED\n\u0000",
+        "stdoutHex": "40404641494c20307833340a40404641494c20307833350a40404641494c20307833360a404046494e49534845440a00",
+        "stderr": ""
+      },
+      "status": "runtime-failed"
+    },
+    {
+      "platform": "stc89",
+      "part": 2,
+      "optimization": "-O",
+      "scenario": "volatile",
+      "backend": "after",
+      "compile": {
+        "command": [
+          "/dev/shm/ack-review-148/.obj/staging/bin/ack",
+          "-mstc89",
+          "-O",
+          "-I/dev/shm/ack-review-148/tests/plat/lib",
+          "-o",
+          "/tmp/ack-i51-evidence/cases/stc89/O/volatile/after/program.ihx",
+          "/dev/shm/ack-review-148/mach/i51/tests/setjmpvolatile.c",
+          "/tmp/ack-i51-evidence/cases/stc89/test.o"
+        ],
+        "exitCode": 0,
+        "stdout": "",
+        "stdoutHex": "",
+        "stderr": ""
+      },
+      "testObjectSha256": "e88c3dbc70dd33cae55f9de5e3339c9b5ad293093d0a851d40c9fdaf8976631f",
+      "imageSha256": "6ad3869547b709ebf2da2f46b68f835be1cb65f5c56f7f9a5a7b17fd0685f35d",
+      "imagePath": "cases/stc89/O/volatile/after/program.ihx",
+      "run": {
+        "command": [
+          "/dev/shm/ack-i51-emu/emu8051-run",
+          "-p",
+          "2",
+          "-n",
+          "200000000",
+          "/tmp/ack-i51-evidence/cases/stc89/O/volatile/after/program.ihx"
+        ],
+        "exitCode": 0,
+        "stdout": "@@FINISHED\n\u0000",
+        "stdoutHex": "404046494e49534845440a00",
+        "stderr": ""
+      },
+      "status": "pass"
+    },
+    {
+      "platform": "stc89",
+      "part": 2,
+      "optimization": "-O",
+      "scenario": "nonvolatile",
+      "backend": "before",
+      "compile": {
+        "command": [
+          "/tmp/ack-i51-evidence/before-stage/bin/ack",
+          "-mstc89",
+          "-O",
+          "-I/dev/shm/ack-review-148/tests/plat/lib",
+          "-o",
+          "/tmp/ack-i51-evidence/cases/stc89/O/nonvolatile/before/program.ihx",
+          "/tmp/ack-i51-evidence/nonvolatile-control.c",
+          "/tmp/ack-i51-evidence/cases/stc89/test.o"
+        ],
+        "exitCode": 0,
+        "stdout": "",
+        "stdoutHex": "",
+        "stderr": ""
+      },
+      "testObjectSha256": "e88c3dbc70dd33cae55f9de5e3339c9b5ad293093d0a851d40c9fdaf8976631f",
+      "imageSha256": "b8d2be553b6a1ac69938af8f8ce30c967d275d018a5dd6c74c37f60242101e02",
+      "imagePath": "cases/stc89/O/nonvolatile/before/program.ihx",
+      "run": {
+        "command": [
+          "/dev/shm/ack-i51-emu/emu8051-run",
+          "-p",
+          "2",
+          "-n",
+          "200000000",
+          "/tmp/ack-i51-evidence/cases/stc89/O/nonvolatile/before/program.ihx"
+        ],
+        "exitCode": 0,
+        "stdout": "@@FINISHED\n\u0000",
+        "stdoutHex": "404046494e49534845440a00",
+        "stderr": ""
+      },
+      "status": "pass"
+    },
+    {
+      "platform": "stc89",
+      "part": 2,
+      "optimization": "-O",
+      "scenario": "nonvolatile",
+      "backend": "after",
+      "compile": {
+        "command": [
+          "/dev/shm/ack-review-148/.obj/staging/bin/ack",
+          "-mstc89",
+          "-O",
+          "-I/dev/shm/ack-review-148/tests/plat/lib",
+          "-o",
+          "/tmp/ack-i51-evidence/cases/stc89/O/nonvolatile/after/program.ihx",
+          "/tmp/ack-i51-evidence/nonvolatile-control.c",
+          "/tmp/ack-i51-evidence/cases/stc89/test.o"
+        ],
+        "exitCode": 0,
+        "stdout": "",
+        "stdoutHex": "",
+        "stderr": ""
+      },
+      "testObjectSha256": "e88c3dbc70dd33cae55f9de5e3339c9b5ad293093d0a851d40c9fdaf8976631f",
+      "imageSha256": "b8d2be553b6a1ac69938af8f8ce30c967d275d018a5dd6c74c37f60242101e02",
+      "imagePath": "cases/stc89/O/nonvolatile/after/program.ihx",
+      "run": {
+        "command": [
+          "/dev/shm/ack-i51-emu/emu8051-run",
+          "-p",
+          "2",
+          "-n",
+          "200000000",
+          "/tmp/ack-i51-evidence/cases/stc89/O/nonvolatile/after/program.ihx"
+        ],
+        "exitCode": 0,
+        "stdout": "@@FINISHED\n\u0000",
+        "stdoutHex": "404046494e49534845440a00",
+        "stderr": ""
+      },
+      "status": "pass"
+    },
+    {
+      "platform": "stc89",
+      "part": 2,
+      "optimization": "-O2",
+      "scenario": "volatile",
+      "backend": "before",
+      "compile": {
+        "command": [
+          "/tmp/ack-i51-evidence/before-stage/bin/ack",
+          "-mstc89",
+          "-O2",
+          "-I/dev/shm/ack-review-148/tests/plat/lib",
+          "-o",
+          "/tmp/ack-i51-evidence/cases/stc89/O2/volatile/before/program.ihx",
+          "/dev/shm/ack-review-148/mach/i51/tests/setjmpvolatile.c",
+          "/tmp/ack-i51-evidence/cases/stc89/test.o"
+        ],
+        "exitCode": 0,
+        "stdout": "",
+        "stdoutHex": "",
+        "stderr": ""
+      },
+      "testObjectSha256": "e88c3dbc70dd33cae55f9de5e3339c9b5ad293093d0a851d40c9fdaf8976631f",
+      "imageSha256": "c819c5211b31fb4baa31acedebdfd6ddcf7ff41bc51beb1370fa2fae38a2250c",
+      "imagePath": "cases/stc89/O2/volatile/before/program.ihx",
+      "run": {
+        "command": [
+          "/dev/shm/ack-i51-emu/emu8051-run",
+          "-p",
+          "2",
+          "-n",
+          "200000000",
+          "/tmp/ack-i51-evidence/cases/stc89/O2/volatile/before/program.ihx"
+        ],
+        "exitCode": 0,
+        "stdout": "@@FAIL 0x34\n@@FAIL 0x35\n@@FAIL 0x36\n@@FINISHED\n\u0000",
+        "stdoutHex": "40404641494c20307833340a40404641494c20307833350a40404641494c20307833360a404046494e49534845440a00",
+        "stderr": ""
+      },
+      "status": "runtime-failed"
+    },
+    {
+      "platform": "stc89",
+      "part": 2,
+      "optimization": "-O2",
+      "scenario": "volatile",
+      "backend": "after",
+      "compile": {
+        "command": [
+          "/dev/shm/ack-review-148/.obj/staging/bin/ack",
+          "-mstc89",
+          "-O2",
+          "-I/dev/shm/ack-review-148/tests/plat/lib",
+          "-o",
+          "/tmp/ack-i51-evidence/cases/stc89/O2/volatile/after/program.ihx",
+          "/dev/shm/ack-review-148/mach/i51/tests/setjmpvolatile.c",
+          "/tmp/ack-i51-evidence/cases/stc89/test.o"
+        ],
+        "exitCode": 0,
+        "stdout": "",
+        "stdoutHex": "",
+        "stderr": ""
+      },
+      "testObjectSha256": "e88c3dbc70dd33cae55f9de5e3339c9b5ad293093d0a851d40c9fdaf8976631f",
+      "imageSha256": "a746d4888a82ad8b596b6c18fee5a1e0d0e4a97b5be38ec57454616f37194053",
+      "imagePath": "cases/stc89/O2/volatile/after/program.ihx",
+      "run": {
+        "command": [
+          "/dev/shm/ack-i51-emu/emu8051-run",
+          "-p",
+          "2",
+          "-n",
+          "200000000",
+          "/tmp/ack-i51-evidence/cases/stc89/O2/volatile/after/program.ihx"
+        ],
+        "exitCode": 0,
+        "stdout": "@@FINISHED\n\u0000",
+        "stdoutHex": "404046494e49534845440a00",
+        "stderr": ""
+      },
+      "status": "pass"
+    },
+    {
+      "platform": "stc89",
+      "part": 2,
+      "optimization": "-O2",
+      "scenario": "nonvolatile",
+      "backend": "before",
+      "compile": {
+        "command": [
+          "/tmp/ack-i51-evidence/before-stage/bin/ack",
+          "-mstc89",
+          "-O2",
+          "-I/dev/shm/ack-review-148/tests/plat/lib",
+          "-o",
+          "/tmp/ack-i51-evidence/cases/stc89/O2/nonvolatile/before/program.ihx",
+          "/tmp/ack-i51-evidence/nonvolatile-control.c",
+          "/tmp/ack-i51-evidence/cases/stc89/test.o"
+        ],
+        "exitCode": 0,
+        "stdout": "",
+        "stdoutHex": "",
+        "stderr": ""
+      },
+      "testObjectSha256": "e88c3dbc70dd33cae55f9de5e3339c9b5ad293093d0a851d40c9fdaf8976631f",
+      "imageSha256": "b5bc7ff03cacfebbc21edb527e26014a3d9db6061b1f0f05434dd1c51b41a972",
+      "imagePath": "cases/stc89/O2/nonvolatile/before/program.ihx",
+      "run": {
+        "command": [
+          "/dev/shm/ack-i51-emu/emu8051-run",
+          "-p",
+          "2",
+          "-n",
+          "200000000",
+          "/tmp/ack-i51-evidence/cases/stc89/O2/nonvolatile/before/program.ihx"
+        ],
+        "exitCode": 0,
+        "stdout": "@@FINISHED\n\u0000",
+        "stdoutHex": "404046494e49534845440a00",
+        "stderr": ""
+      },
+      "status": "pass"
+    },
+    {
+      "platform": "stc89",
+      "part": 2,
+      "optimization": "-O2",
+      "scenario": "nonvolatile",
+      "backend": "after",
+      "compile": {
+        "command": [
+          "/dev/shm/ack-review-148/.obj/staging/bin/ack",
+          "-mstc89",
+          "-O2",
+          "-I/dev/shm/ack-review-148/tests/plat/lib",
+          "-o",
+          "/tmp/ack-i51-evidence/cases/stc89/O2/nonvolatile/after/program.ihx",
+          "/tmp/ack-i51-evidence/nonvolatile-control.c",
+          "/tmp/ack-i51-evidence/cases/stc89/test.o"
+        ],
+        "exitCode": 0,
+        "stdout": "",
+        "stdoutHex": "",
+        "stderr": ""
+      },
+      "testObjectSha256": "e88c3dbc70dd33cae55f9de5e3339c9b5ad293093d0a851d40c9fdaf8976631f",
+      "imageSha256": "b5bc7ff03cacfebbc21edb527e26014a3d9db6061b1f0f05434dd1c51b41a972",
+      "imagePath": "cases/stc89/O2/nonvolatile/after/program.ihx",
+      "run": {
+        "command": [
+          "/dev/shm/ack-i51-emu/emu8051-run",
+          "-p",
+          "2",
+          "-n",
+          "200000000",
+          "/tmp/ack-i51-evidence/cases/stc89/O2/nonvolatile/after/program.ihx"
+        ],
+        "exitCode": 0,
+        "stdout": "@@FINISHED\n\u0000",
+        "stdoutHex": "404046494e49534845440a00",
+        "stderr": ""
+      },
+      "status": "pass"
+    },
+    {
+      "platform": "stc89",
+      "part": 2,
+      "optimization": "-O3",
+      "scenario": "volatile",
+      "backend": "before",
+      "compile": {
+        "command": [
+          "/tmp/ack-i51-evidence/before-stage/bin/ack",
+          "-mstc89",
+          "-O3",
+          "-I/dev/shm/ack-review-148/tests/plat/lib",
+          "-o",
+          "/tmp/ack-i51-evidence/cases/stc89/O3/volatile/before/program.ihx",
+          "/dev/shm/ack-review-148/mach/i51/tests/setjmpvolatile.c",
+          "/tmp/ack-i51-evidence/cases/stc89/test.o"
+        ],
+        "exitCode": 0,
+        "stdout": "",
+        "stdoutHex": "",
+        "stderr": ""
+      },
+      "testObjectSha256": "e88c3dbc70dd33cae55f9de5e3339c9b5ad293093d0a851d40c9fdaf8976631f",
+      "imageSha256": "c819c5211b31fb4baa31acedebdfd6ddcf7ff41bc51beb1370fa2fae38a2250c",
+      "imagePath": "cases/stc89/O3/volatile/before/program.ihx",
+      "run": {
+        "command": [
+          "/dev/shm/ack-i51-emu/emu8051-run",
+          "-p",
+          "2",
+          "-n",
+          "200000000",
+          "/tmp/ack-i51-evidence/cases/stc89/O3/volatile/before/program.ihx"
+        ],
+        "exitCode": 0,
+        "stdout": "@@FAIL 0x34\n@@FAIL 0x35\n@@FAIL 0x36\n@@FINISHED\n\u0000",
+        "stdoutHex": "40404641494c20307833340a40404641494c20307833350a40404641494c20307833360a404046494e49534845440a00",
+        "stderr": ""
+      },
+      "status": "runtime-failed"
+    },
+    {
+      "platform": "stc89",
+      "part": 2,
+      "optimization": "-O3",
+      "scenario": "volatile",
+      "backend": "after",
+      "compile": {
+        "command": [
+          "/dev/shm/ack-review-148/.obj/staging/bin/ack",
+          "-mstc89",
+          "-O3",
+          "-I/dev/shm/ack-review-148/tests/plat/lib",
+          "-o",
+          "/tmp/ack-i51-evidence/cases/stc89/O3/volatile/after/program.ihx",
+          "/dev/shm/ack-review-148/mach/i51/tests/setjmpvolatile.c",
+          "/tmp/ack-i51-evidence/cases/stc89/test.o"
+        ],
+        "exitCode": 0,
+        "stdout": "",
+        "stdoutHex": "",
+        "stderr": ""
+      },
+      "testObjectSha256": "e88c3dbc70dd33cae55f9de5e3339c9b5ad293093d0a851d40c9fdaf8976631f",
+      "imageSha256": "a746d4888a82ad8b596b6c18fee5a1e0d0e4a97b5be38ec57454616f37194053",
+      "imagePath": "cases/stc89/O3/volatile/after/program.ihx",
+      "run": {
+        "command": [
+          "/dev/shm/ack-i51-emu/emu8051-run",
+          "-p",
+          "2",
+          "-n",
+          "200000000",
+          "/tmp/ack-i51-evidence/cases/stc89/O3/volatile/after/program.ihx"
+        ],
+        "exitCode": 0,
+        "stdout": "@@FINISHED\n\u0000",
+        "stdoutHex": "404046494e49534845440a00",
+        "stderr": ""
+      },
+      "status": "pass"
+    },
+    {
+      "platform": "stc89",
+      "part": 2,
+      "optimization": "-O3",
+      "scenario": "nonvolatile",
+      "backend": "before",
+      "compile": {
+        "command": [
+          "/tmp/ack-i51-evidence/before-stage/bin/ack",
+          "-mstc89",
+          "-O3",
+          "-I/dev/shm/ack-review-148/tests/plat/lib",
+          "-o",
+          "/tmp/ack-i51-evidence/cases/stc89/O3/nonvolatile/before/program.ihx",
+          "/tmp/ack-i51-evidence/nonvolatile-control.c",
+          "/tmp/ack-i51-evidence/cases/stc89/test.o"
+        ],
+        "exitCode": 0,
+        "stdout": "",
+        "stdoutHex": "",
+        "stderr": ""
+      },
+      "testObjectSha256": "e88c3dbc70dd33cae55f9de5e3339c9b5ad293093d0a851d40c9fdaf8976631f",
+      "imageSha256": "b5bc7ff03cacfebbc21edb527e26014a3d9db6061b1f0f05434dd1c51b41a972",
+      "imagePath": "cases/stc89/O3/nonvolatile/before/program.ihx",
+      "run": {
+        "command": [
+          "/dev/shm/ack-i51-emu/emu8051-run",
+          "-p",
+          "2",
+          "-n",
+          "200000000",
+          "/tmp/ack-i51-evidence/cases/stc89/O3/nonvolatile/before/program.ihx"
+        ],
+        "exitCode": 0,
+        "stdout": "@@FINISHED\n\u0000",
+        "stdoutHex": "404046494e49534845440a00",
+        "stderr": ""
+      },
+      "status": "pass"
+    },
+    {
+      "platform": "stc89",
+      "part": 2,
+      "optimization": "-O3",
+      "scenario": "nonvolatile",
+      "backend": "after",
+      "compile": {
+        "command": [
+          "/dev/shm/ack-review-148/.obj/staging/bin/ack",
+          "-mstc89",
+          "-O3",
+          "-I/dev/shm/ack-review-148/tests/plat/lib",
+          "-o",
+          "/tmp/ack-i51-evidence/cases/stc89/O3/nonvolatile/after/program.ihx",
+          "/tmp/ack-i51-evidence/nonvolatile-control.c",
+          "/tmp/ack-i51-evidence/cases/stc89/test.o"
+        ],
+        "exitCode": 0,
+        "stdout": "",
+        "stdoutHex": "",
+        "stderr": ""
+      },
+      "testObjectSha256": "e88c3dbc70dd33cae55f9de5e3339c9b5ad293093d0a851d40c9fdaf8976631f",
+      "imageSha256": "b5bc7ff03cacfebbc21edb527e26014a3d9db6061b1f0f05434dd1c51b41a972",
+      "imagePath": "cases/stc89/O3/nonvolatile/after/program.ihx",
+      "run": {
+        "command": [
+          "/dev/shm/ack-i51-emu/emu8051-run",
+          "-p",
+          "2",
+          "-n",
+          "200000000",
+          "/tmp/ack-i51-evidence/cases/stc89/O3/nonvolatile/after/program.ihx"
+        ],
+        "exitCode": 0,
+        "stdout": "@@FINISHED\n\u0000",
+        "stdoutHex": "404046494e49534845440a00",
+        "stderr": ""
+      },
+      "status": "pass"
+    },
+    {
+      "platform": "stc15w",
+      "part": 3,
+      "optimization": "-O0",
+      "scenario": "volatile",
+      "backend": "before",
+      "compile": {
+        "command": [
+          "/tmp/ack-i51-evidence/before-stage/bin/ack",
+          "-mstc15w",
+          "-O0",
+          "-I/dev/shm/ack-review-148/tests/plat/lib",
+          "-o",
+          "/tmp/ack-i51-evidence/cases/stc15w/O0/volatile/before/program.ihx",
+          "/dev/shm/ack-review-148/mach/i51/tests/setjmpvolatile.c",
+          "/tmp/ack-i51-evidence/cases/stc15w/test.o"
+        ],
+        "exitCode": 0,
+        "stdout": "",
+        "stdoutHex": "",
+        "stderr": ""
+      },
+      "testObjectSha256": "e88c3dbc70dd33cae55f9de5e3339c9b5ad293093d0a851d40c9fdaf8976631f",
+      "imageSha256": "5bcaad77b141a7389e8418b4cea97154203d8d2597451830e0e53cf74aa6bc86",
+      "imagePath": "cases/stc15w/O0/volatile/before/program.ihx",
+      "run": {
+        "command": [
+          "/dev/shm/ack-i51-emu/emu8051-run",
+          "-p",
+          "3",
+          "-n",
+          "200000000",
+          "/tmp/ack-i51-evidence/cases/stc15w/O0/volatile/before/program.ihx"
+        ],
+        "exitCode": 0,
+        "stdout": "@@FAIL 0x34\n@@FAIL 0x35\n@@FAIL 0x36\n@@FINISHED\n\u0000",
+        "stdoutHex": "40404641494c20307833340a40404641494c20307833350a40404641494c20307833360a404046494e49534845440a00",
+        "stderr": ""
+      },
+      "status": "runtime-failed"
+    },
+    {
+      "platform": "stc15w",
+      "part": 3,
+      "optimization": "-O0",
+      "scenario": "volatile",
+      "backend": "after",
+      "compile": {
+        "command": [
+          "/dev/shm/ack-review-148/.obj/staging/bin/ack",
+          "-mstc15w",
+          "-O0",
+          "-I/dev/shm/ack-review-148/tests/plat/lib",
+          "-o",
+          "/tmp/ack-i51-evidence/cases/stc15w/O0/volatile/after/program.ihx",
+          "/dev/shm/ack-review-148/mach/i51/tests/setjmpvolatile.c",
+          "/tmp/ack-i51-evidence/cases/stc15w/test.o"
+        ],
+        "exitCode": 0,
+        "stdout": "",
+        "stdoutHex": "",
+        "stderr": ""
+      },
+      "testObjectSha256": "e88c3dbc70dd33cae55f9de5e3339c9b5ad293093d0a851d40c9fdaf8976631f",
+      "imageSha256": "a5d696fe40feea3f833636197de086c4bb755719940c505f84e5318b3e5a8c12",
+      "imagePath": "cases/stc15w/O0/volatile/after/program.ihx",
+      "run": {
+        "command": [
+          "/dev/shm/ack-i51-emu/emu8051-run",
+          "-p",
+          "3",
+          "-n",
+          "200000000",
+          "/tmp/ack-i51-evidence/cases/stc15w/O0/volatile/after/program.ihx"
+        ],
+        "exitCode": 0,
+        "stdout": "@@FINISHED\n\u0000",
+        "stdoutHex": "404046494e49534845440a00",
+        "stderr": ""
+      },
+      "status": "pass"
+    },
+    {
+      "platform": "stc15w",
+      "part": 3,
+      "optimization": "-O0",
+      "scenario": "nonvolatile",
+      "backend": "before",
+      "compile": {
+        "command": [
+          "/tmp/ack-i51-evidence/before-stage/bin/ack",
+          "-mstc15w",
+          "-O0",
+          "-I/dev/shm/ack-review-148/tests/plat/lib",
+          "-o",
+          "/tmp/ack-i51-evidence/cases/stc15w/O0/nonvolatile/before/program.ihx",
+          "/tmp/ack-i51-evidence/nonvolatile-control.c",
+          "/tmp/ack-i51-evidence/cases/stc15w/test.o"
+        ],
+        "exitCode": 0,
+        "stdout": "",
+        "stdoutHex": "",
+        "stderr": ""
+      },
+      "testObjectSha256": "e88c3dbc70dd33cae55f9de5e3339c9b5ad293093d0a851d40c9fdaf8976631f",
+      "imageSha256": "4746cf56431f34d0a4fff98c83e8d4a69cd829bdc84004abc4205b94e0e5fd05",
+      "imagePath": "cases/stc15w/O0/nonvolatile/before/program.ihx",
+      "run": {
+        "command": [
+          "/dev/shm/ack-i51-emu/emu8051-run",
+          "-p",
+          "3",
+          "-n",
+          "200000000",
+          "/tmp/ack-i51-evidence/cases/stc15w/O0/nonvolatile/before/program.ihx"
+        ],
+        "exitCode": 0,
+        "stdout": "@@FINISHED\n\u0000",
+        "stdoutHex": "404046494e49534845440a00",
+        "stderr": ""
+      },
+      "status": "pass"
+    },
+    {
+      "platform": "stc15w",
+      "part": 3,
+      "optimization": "-O0",
+      "scenario": "nonvolatile",
+      "backend": "after",
+      "compile": {
+        "command": [
+          "/dev/shm/ack-review-148/.obj/staging/bin/ack",
+          "-mstc15w",
+          "-O0",
+          "-I/dev/shm/ack-review-148/tests/plat/lib",
+          "-o",
+          "/tmp/ack-i51-evidence/cases/stc15w/O0/nonvolatile/after/program.ihx",
+          "/tmp/ack-i51-evidence/nonvolatile-control.c",
+          "/tmp/ack-i51-evidence/cases/stc15w/test.o"
+        ],
+        "exitCode": 0,
+        "stdout": "",
+        "stdoutHex": "",
+        "stderr": ""
+      },
+      "testObjectSha256": "e88c3dbc70dd33cae55f9de5e3339c9b5ad293093d0a851d40c9fdaf8976631f",
+      "imageSha256": "4746cf56431f34d0a4fff98c83e8d4a69cd829bdc84004abc4205b94e0e5fd05",
+      "imagePath": "cases/stc15w/O0/nonvolatile/after/program.ihx",
+      "run": {
+        "command": [
+          "/dev/shm/ack-i51-emu/emu8051-run",
+          "-p",
+          "3",
+          "-n",
+          "200000000",
+          "/tmp/ack-i51-evidence/cases/stc15w/O0/nonvolatile/after/program.ihx"
+        ],
+        "exitCode": 0,
+        "stdout": "@@FINISHED\n\u0000",
+        "stdoutHex": "404046494e49534845440a00",
+        "stderr": ""
+      },
+      "status": "pass"
+    },
+    {
+      "platform": "stc15w",
+      "part": 3,
+      "optimization": "-O",
+      "scenario": "volatile",
+      "backend": "before",
+      "compile": {
+        "command": [
+          "/tmp/ack-i51-evidence/before-stage/bin/ack",
+          "-mstc15w",
+          "-O",
+          "-I/dev/shm/ack-review-148/tests/plat/lib",
+          "-o",
+          "/tmp/ack-i51-evidence/cases/stc15w/O/volatile/before/program.ihx",
+          "/dev/shm/ack-review-148/mach/i51/tests/setjmpvolatile.c",
+          "/tmp/ack-i51-evidence/cases/stc15w/test.o"
+        ],
+        "exitCode": 0,
+        "stdout": "",
+        "stdoutHex": "",
+        "stderr": ""
+      },
+      "testObjectSha256": "e88c3dbc70dd33cae55f9de5e3339c9b5ad293093d0a851d40c9fdaf8976631f",
+      "imageSha256": "5bcaad77b141a7389e8418b4cea97154203d8d2597451830e0e53cf74aa6bc86",
+      "imagePath": "cases/stc15w/O/volatile/before/program.ihx",
+      "run": {
+        "command": [
+          "/dev/shm/ack-i51-emu/emu8051-run",
+          "-p",
+          "3",
+          "-n",
+          "200000000",
+          "/tmp/ack-i51-evidence/cases/stc15w/O/volatile/before/program.ihx"
+        ],
+        "exitCode": 0,
+        "stdout": "@@FAIL 0x34\n@@FAIL 0x35\n@@FAIL 0x36\n@@FINISHED\n\u0000",
+        "stdoutHex": "40404641494c20307833340a40404641494c20307833350a40404641494c20307833360a404046494e49534845440a00",
+        "stderr": ""
+      },
+      "status": "runtime-failed"
+    },
+    {
+      "platform": "stc15w",
+      "part": 3,
+      "optimization": "-O",
+      "scenario": "volatile",
+      "backend": "after",
+      "compile": {
+        "command": [
+          "/dev/shm/ack-review-148/.obj/staging/bin/ack",
+          "-mstc15w",
+          "-O",
+          "-I/dev/shm/ack-review-148/tests/plat/lib",
+          "-o",
+          "/tmp/ack-i51-evidence/cases/stc15w/O/volatile/after/program.ihx",
+          "/dev/shm/ack-review-148/mach/i51/tests/setjmpvolatile.c",
+          "/tmp/ack-i51-evidence/cases/stc15w/test.o"
+        ],
+        "exitCode": 0,
+        "stdout": "",
+        "stdoutHex": "",
+        "stderr": ""
+      },
+      "testObjectSha256": "e88c3dbc70dd33cae55f9de5e3339c9b5ad293093d0a851d40c9fdaf8976631f",
+      "imageSha256": "a5d696fe40feea3f833636197de086c4bb755719940c505f84e5318b3e5a8c12",
+      "imagePath": "cases/stc15w/O/volatile/after/program.ihx",
+      "run": {
+        "command": [
+          "/dev/shm/ack-i51-emu/emu8051-run",
+          "-p",
+          "3",
+          "-n",
+          "200000000",
+          "/tmp/ack-i51-evidence/cases/stc15w/O/volatile/after/program.ihx"
+        ],
+        "exitCode": 0,
+        "stdout": "@@FINISHED\n\u0000",
+        "stdoutHex": "404046494e49534845440a00",
+        "stderr": ""
+      },
+      "status": "pass"
+    },
+    {
+      "platform": "stc15w",
+      "part": 3,
+      "optimization": "-O",
+      "scenario": "nonvolatile",
+      "backend": "before",
+      "compile": {
+        "command": [
+          "/tmp/ack-i51-evidence/before-stage/bin/ack",
+          "-mstc15w",
+          "-O",
+          "-I/dev/shm/ack-review-148/tests/plat/lib",
+          "-o",
+          "/tmp/ack-i51-evidence/cases/stc15w/O/nonvolatile/before/program.ihx",
+          "/tmp/ack-i51-evidence/nonvolatile-control.c",
+          "/tmp/ack-i51-evidence/cases/stc15w/test.o"
+        ],
+        "exitCode": 0,
+        "stdout": "",
+        "stdoutHex": "",
+        "stderr": ""
+      },
+      "testObjectSha256": "e88c3dbc70dd33cae55f9de5e3339c9b5ad293093d0a851d40c9fdaf8976631f",
+      "imageSha256": "4746cf56431f34d0a4fff98c83e8d4a69cd829bdc84004abc4205b94e0e5fd05",
+      "imagePath": "cases/stc15w/O/nonvolatile/before/program.ihx",
+      "run": {
+        "command": [
+          "/dev/shm/ack-i51-emu/emu8051-run",
+          "-p",
+          "3",
+          "-n",
+          "200000000",
+          "/tmp/ack-i51-evidence/cases/stc15w/O/nonvolatile/before/program.ihx"
+        ],
+        "exitCode": 0,
+        "stdout": "@@FINISHED\n\u0000",
+        "stdoutHex": "404046494e49534845440a00",
+        "stderr": ""
+      },
+      "status": "pass"
+    },
+    {
+      "platform": "stc15w",
+      "part": 3,
+      "optimization": "-O",
+      "scenario": "nonvolatile",
+      "backend": "after",
+      "compile": {
+        "command": [
+          "/dev/shm/ack-review-148/.obj/staging/bin/ack",
+          "-mstc15w",
+          "-O",
+          "-I/dev/shm/ack-review-148/tests/plat/lib",
+          "-o",
+          "/tmp/ack-i51-evidence/cases/stc15w/O/nonvolatile/after/program.ihx",
+          "/tmp/ack-i51-evidence/nonvolatile-control.c",
+          "/tmp/ack-i51-evidence/cases/stc15w/test.o"
+        ],
+        "exitCode": 0,
+        "stdout": "",
+        "stdoutHex": "",
+        "stderr": ""
+      },
+      "testObjectSha256": "e88c3dbc70dd33cae55f9de5e3339c9b5ad293093d0a851d40c9fdaf8976631f",
+      "imageSha256": "4746cf56431f34d0a4fff98c83e8d4a69cd829bdc84004abc4205b94e0e5fd05",
+      "imagePath": "cases/stc15w/O/nonvolatile/after/program.ihx",
+      "run": {
+        "command": [
+          "/dev/shm/ack-i51-emu/emu8051-run",
+          "-p",
+          "3",
+          "-n",
+          "200000000",
+          "/tmp/ack-i51-evidence/cases/stc15w/O/nonvolatile/after/program.ihx"
+        ],
+        "exitCode": 0,
+        "stdout": "@@FINISHED\n\u0000",
+        "stdoutHex": "404046494e49534845440a00",
+        "stderr": ""
+      },
+      "status": "pass"
+    },
+    {
+      "platform": "stc15w",
+      "part": 3,
+      "optimization": "-O2",
+      "scenario": "volatile",
+      "backend": "before",
+      "compile": {
+        "command": [
+          "/tmp/ack-i51-evidence/before-stage/bin/ack",
+          "-mstc15w",
+          "-O2",
+          "-I/dev/shm/ack-review-148/tests/plat/lib",
+          "-o",
+          "/tmp/ack-i51-evidence/cases/stc15w/O2/volatile/before/program.ihx",
+          "/dev/shm/ack-review-148/mach/i51/tests/setjmpvolatile.c",
+          "/tmp/ack-i51-evidence/cases/stc15w/test.o"
+        ],
+        "exitCode": 0,
+        "stdout": "",
+        "stdoutHex": "",
+        "stderr": ""
+      },
+      "testObjectSha256": "e88c3dbc70dd33cae55f9de5e3339c9b5ad293093d0a851d40c9fdaf8976631f",
+      "imageSha256": "f46ae508495247b5299430ba96a4575fab8113ecd0d50d117816fcb81f78c3d6",
+      "imagePath": "cases/stc15w/O2/volatile/before/program.ihx",
+      "run": {
+        "command": [
+          "/dev/shm/ack-i51-emu/emu8051-run",
+          "-p",
+          "3",
+          "-n",
+          "200000000",
+          "/tmp/ack-i51-evidence/cases/stc15w/O2/volatile/before/program.ihx"
+        ],
+        "exitCode": 0,
+        "stdout": "@@FAIL 0x34\n@@FAIL 0x35\n@@FAIL 0x36\n@@FINISHED\n\u0000",
+        "stdoutHex": "40404641494c20307833340a40404641494c20307833350a40404641494c20307833360a404046494e49534845440a00",
+        "stderr": ""
+      },
+      "status": "runtime-failed"
+    },
+    {
+      "platform": "stc15w",
+      "part": 3,
+      "optimization": "-O2",
+      "scenario": "volatile",
+      "backend": "after",
+      "compile": {
+        "command": [
+          "/dev/shm/ack-review-148/.obj/staging/bin/ack",
+          "-mstc15w",
+          "-O2",
+          "-I/dev/shm/ack-review-148/tests/plat/lib",
+          "-o",
+          "/tmp/ack-i51-evidence/cases/stc15w/O2/volatile/after/program.ihx",
+          "/dev/shm/ack-review-148/mach/i51/tests/setjmpvolatile.c",
+          "/tmp/ack-i51-evidence/cases/stc15w/test.o"
+        ],
+        "exitCode": 0,
+        "stdout": "",
+        "stdoutHex": "",
+        "stderr": ""
+      },
+      "testObjectSha256": "e88c3dbc70dd33cae55f9de5e3339c9b5ad293093d0a851d40c9fdaf8976631f",
+      "imageSha256": "90aed02b44bded1def4098866e49317923afd3ad6ee468a491b9ed97d505461c",
+      "imagePath": "cases/stc15w/O2/volatile/after/program.ihx",
+      "run": {
+        "command": [
+          "/dev/shm/ack-i51-emu/emu8051-run",
+          "-p",
+          "3",
+          "-n",
+          "200000000",
+          "/tmp/ack-i51-evidence/cases/stc15w/O2/volatile/after/program.ihx"
+        ],
+        "exitCode": 0,
+        "stdout": "@@FINISHED\n\u0000",
+        "stdoutHex": "404046494e49534845440a00",
+        "stderr": ""
+      },
+      "status": "pass"
+    },
+    {
+      "platform": "stc15w",
+      "part": 3,
+      "optimization": "-O2",
+      "scenario": "nonvolatile",
+      "backend": "before",
+      "compile": {
+        "command": [
+          "/tmp/ack-i51-evidence/before-stage/bin/ack",
+          "-mstc15w",
+          "-O2",
+          "-I/dev/shm/ack-review-148/tests/plat/lib",
+          "-o",
+          "/tmp/ack-i51-evidence/cases/stc15w/O2/nonvolatile/before/program.ihx",
+          "/tmp/ack-i51-evidence/nonvolatile-control.c",
+          "/tmp/ack-i51-evidence/cases/stc15w/test.o"
+        ],
+        "exitCode": 0,
+        "stdout": "",
+        "stdoutHex": "",
+        "stderr": ""
+      },
+      "testObjectSha256": "e88c3dbc70dd33cae55f9de5e3339c9b5ad293093d0a851d40c9fdaf8976631f",
+      "imageSha256": "e43ccca5b48cd218b30430a6cb478d6a038369518b41e4f77ccffc2a5f092851",
+      "imagePath": "cases/stc15w/O2/nonvolatile/before/program.ihx",
+      "run": {
+        "command": [
+          "/dev/shm/ack-i51-emu/emu8051-run",
+          "-p",
+          "3",
+          "-n",
+          "200000000",
+          "/tmp/ack-i51-evidence/cases/stc15w/O2/nonvolatile/before/program.ihx"
+        ],
+        "exitCode": 0,
+        "stdout": "@@FINISHED\n\u0000",
+        "stdoutHex": "404046494e49534845440a00",
+        "stderr": ""
+      },
+      "status": "pass"
+    },
+    {
+      "platform": "stc15w",
+      "part": 3,
+      "optimization": "-O2",
+      "scenario": "nonvolatile",
+      "backend": "after",
+      "compile": {
+        "command": [
+          "/dev/shm/ack-review-148/.obj/staging/bin/ack",
+          "-mstc15w",
+          "-O2",
+          "-I/dev/shm/ack-review-148/tests/plat/lib",
+          "-o",
+          "/tmp/ack-i51-evidence/cases/stc15w/O2/nonvolatile/after/program.ihx",
+          "/tmp/ack-i51-evidence/nonvolatile-control.c",
+          "/tmp/ack-i51-evidence/cases/stc15w/test.o"
+        ],
+        "exitCode": 0,
+        "stdout": "",
+        "stdoutHex": "",
+        "stderr": ""
+      },
+      "testObjectSha256": "e88c3dbc70dd33cae55f9de5e3339c9b5ad293093d0a851d40c9fdaf8976631f",
+      "imageSha256": "e43ccca5b48cd218b30430a6cb478d6a038369518b41e4f77ccffc2a5f092851",
+      "imagePath": "cases/stc15w/O2/nonvolatile/after/program.ihx",
+      "run": {
+        "command": [
+          "/dev/shm/ack-i51-emu/emu8051-run",
+          "-p",
+          "3",
+          "-n",
+          "200000000",
+          "/tmp/ack-i51-evidence/cases/stc15w/O2/nonvolatile/after/program.ihx"
+        ],
+        "exitCode": 0,
+        "stdout": "@@FINISHED\n\u0000",
+        "stdoutHex": "404046494e49534845440a00",
+        "stderr": ""
+      },
+      "status": "pass"
+    },
+    {
+      "platform": "stc15w",
+      "part": 3,
+      "optimization": "-O3",
+      "scenario": "volatile",
+      "backend": "before",
+      "compile": {
+        "command": [
+          "/tmp/ack-i51-evidence/before-stage/bin/ack",
+          "-mstc15w",
+          "-O3",
+          "-I/dev/shm/ack-review-148/tests/plat/lib",
+          "-o",
+          "/tmp/ack-i51-evidence/cases/stc15w/O3/volatile/before/program.ihx",
+          "/dev/shm/ack-review-148/mach/i51/tests/setjmpvolatile.c",
+          "/tmp/ack-i51-evidence/cases/stc15w/test.o"
+        ],
+        "exitCode": 0,
+        "stdout": "",
+        "stdoutHex": "",
+        "stderr": ""
+      },
+      "testObjectSha256": "e88c3dbc70dd33cae55f9de5e3339c9b5ad293093d0a851d40c9fdaf8976631f",
+      "imageSha256": "f46ae508495247b5299430ba96a4575fab8113ecd0d50d117816fcb81f78c3d6",
+      "imagePath": "cases/stc15w/O3/volatile/before/program.ihx",
+      "run": {
+        "command": [
+          "/dev/shm/ack-i51-emu/emu8051-run",
+          "-p",
+          "3",
+          "-n",
+          "200000000",
+          "/tmp/ack-i51-evidence/cases/stc15w/O3/volatile/before/program.ihx"
+        ],
+        "exitCode": 0,
+        "stdout": "@@FAIL 0x34\n@@FAIL 0x35\n@@FAIL 0x36\n@@FINISHED\n\u0000",
+        "stdoutHex": "40404641494c20307833340a40404641494c20307833350a40404641494c20307833360a404046494e49534845440a00",
+        "stderr": ""
+      },
+      "status": "runtime-failed"
+    },
+    {
+      "platform": "stc15w",
+      "part": 3,
+      "optimization": "-O3",
+      "scenario": "volatile",
+      "backend": "after",
+      "compile": {
+        "command": [
+          "/dev/shm/ack-review-148/.obj/staging/bin/ack",
+          "-mstc15w",
+          "-O3",
+          "-I/dev/shm/ack-review-148/tests/plat/lib",
+          "-o",
+          "/tmp/ack-i51-evidence/cases/stc15w/O3/volatile/after/program.ihx",
+          "/dev/shm/ack-review-148/mach/i51/tests/setjmpvolatile.c",
+          "/tmp/ack-i51-evidence/cases/stc15w/test.o"
+        ],
+        "exitCode": 0,
+        "stdout": "",
+        "stdoutHex": "",
+        "stderr": ""
+      },
+      "testObjectSha256": "e88c3dbc70dd33cae55f9de5e3339c9b5ad293093d0a851d40c9fdaf8976631f",
+      "imageSha256": "90aed02b44bded1def4098866e49317923afd3ad6ee468a491b9ed97d505461c",
+      "imagePath": "cases/stc15w/O3/volatile/after/program.ihx",
+      "run": {
+        "command": [
+          "/dev/shm/ack-i51-emu/emu8051-run",
+          "-p",
+          "3",
+          "-n",
+          "200000000",
+          "/tmp/ack-i51-evidence/cases/stc15w/O3/volatile/after/program.ihx"
+        ],
+        "exitCode": 0,
+        "stdout": "@@FINISHED\n\u0000",
+        "stdoutHex": "404046494e49534845440a00",
+        "stderr": ""
+      },
+      "status": "pass"
+    },
+    {
+      "platform": "stc15w",
+      "part": 3,
+      "optimization": "-O3",
+      "scenario": "nonvolatile",
+      "backend": "before",
+      "compile": {
+        "command": [
+          "/tmp/ack-i51-evidence/before-stage/bin/ack",
+          "-mstc15w",
+          "-O3",
+          "-I/dev/shm/ack-review-148/tests/plat/lib",
+          "-o",
+          "/tmp/ack-i51-evidence/cases/stc15w/O3/nonvolatile/before/program.ihx",
+          "/tmp/ack-i51-evidence/nonvolatile-control.c",
+          "/tmp/ack-i51-evidence/cases/stc15w/test.o"
+        ],
+        "exitCode": 0,
+        "stdout": "",
+        "stdoutHex": "",
+        "stderr": ""
+      },
+      "testObjectSha256": "e88c3dbc70dd33cae55f9de5e3339c9b5ad293093d0a851d40c9fdaf8976631f",
+      "imageSha256": "e43ccca5b48cd218b30430a6cb478d6a038369518b41e4f77ccffc2a5f092851",
+      "imagePath": "cases/stc15w/O3/nonvolatile/before/program.ihx",
+      "run": {
+        "command": [
+          "/dev/shm/ack-i51-emu/emu8051-run",
+          "-p",
+          "3",
+          "-n",
+          "200000000",
+          "/tmp/ack-i51-evidence/cases/stc15w/O3/nonvolatile/before/program.ihx"
+        ],
+        "exitCode": 0,
+        "stdout": "@@FINISHED\n\u0000",
+        "stdoutHex": "404046494e49534845440a00",
+        "stderr": ""
+      },
+      "status": "pass"
+    },
+    {
+      "platform": "stc15w",
+      "part": 3,
+      "optimization": "-O3",
+      "scenario": "nonvolatile",
+      "backend": "after",
+      "compile": {
+        "command": [
+          "/dev/shm/ack-review-148/.obj/staging/bin/ack",
+          "-mstc15w",
+          "-O3",
+          "-I/dev/shm/ack-review-148/tests/plat/lib",
+          "-o",
+          "/tmp/ack-i51-evidence/cases/stc15w/O3/nonvolatile/after/program.ihx",
+          "/tmp/ack-i51-evidence/nonvolatile-control.c",
+          "/tmp/ack-i51-evidence/cases/stc15w/test.o"
+        ],
+        "exitCode": 0,
+        "stdout": "",
+        "stdoutHex": "",
+        "stderr": ""
+      },
+      "testObjectSha256": "e88c3dbc70dd33cae55f9de5e3339c9b5ad293093d0a851d40c9fdaf8976631f",
+      "imageSha256": "e43ccca5b48cd218b30430a6cb478d6a038369518b41e4f77ccffc2a5f092851",
+      "imagePath": "cases/stc15w/O3/nonvolatile/after/program.ihx",
+      "run": {
+        "command": [
+          "/dev/shm/ack-i51-emu/emu8051-run",
+          "-p",
+          "3",
+          "-n",
+          "200000000",
+          "/tmp/ack-i51-evidence/cases/stc15w/O3/nonvolatile/after/program.ihx"
+        ],
+        "exitCode": 0,
+        "stdout": "@@FINISHED\n\u0000",
+        "stdoutHex": "404046494e49534845440a00",
+        "stderr": ""
+      },
+      "status": "pass"
+    },
+    {
+      "platform": "mcs51",
+      "part": 2,
+      "optimization": "-O0",
+      "scenario": "volatile",
+      "backend": "before",
+      "compile": {
+        "command": [
+          "/tmp/ack-i51-evidence/before-stage/bin/ack",
+          "-mmcs51",
+          "-O0",
+          "-I/dev/shm/ack-review-148/tests/plat/lib",
+          "-o",
+          "/tmp/ack-i51-evidence/cases/mcs51/O0/volatile/before/program.ihx",
+          "/dev/shm/ack-review-148/mach/i51/tests/setjmpvolatile.c",
+          "/tmp/ack-i51-evidence/cases/mcs51/test.o"
+        ],
+        "exitCode": 0,
+        "stdout": "",
+        "stdoutHex": "",
+        "stderr": ""
+      },
+      "testObjectSha256": "e10b8025bee75cccba50cc275430abc8aacc7c7f60492534a58d6ed10f93d970",
+      "imageSha256": "3b2de9d7dce3c6206e923aabca177324bf80396771ceff19ad9da29f79726447",
+      "imagePath": "cases/mcs51/O0/volatile/before/program.ihx",
+      "run": {
+        "command": [
+          "/dev/shm/ack-i51-emu/emu8051-run",
+          "-p",
+          "2",
+          "-n",
+          "200000000",
+          "/tmp/ack-i51-evidence/cases/mcs51/O0/volatile/before/program.ihx"
+        ],
+        "exitCode": 0,
+        "stdout": "@@FAIL 0x34\n@@FAIL 0x35\n@@FAIL 0x36\n@@FINISHED\n\u0000",
+        "stdoutHex": "40404641494c20307833340a40404641494c20307833350a40404641494c20307833360a404046494e49534845440a00",
+        "stderr": ""
+      },
+      "status": "runtime-failed"
+    },
+    {
+      "platform": "mcs51",
+      "part": 2,
+      "optimization": "-O0",
+      "scenario": "volatile",
+      "backend": "after",
+      "compile": {
+        "command": [
+          "/dev/shm/ack-review-148/.obj/staging/bin/ack",
+          "-mmcs51",
+          "-O0",
+          "-I/dev/shm/ack-review-148/tests/plat/lib",
+          "-o",
+          "/tmp/ack-i51-evidence/cases/mcs51/O0/volatile/after/program.ihx",
+          "/dev/shm/ack-review-148/mach/i51/tests/setjmpvolatile.c",
+          "/tmp/ack-i51-evidence/cases/mcs51/test.o"
+        ],
+        "exitCode": 0,
+        "stdout": "",
+        "stdoutHex": "",
+        "stderr": ""
+      },
+      "testObjectSha256": "e10b8025bee75cccba50cc275430abc8aacc7c7f60492534a58d6ed10f93d970",
+      "imageSha256": "14d8bceb5ab93631da0d503b5fd05f0f62ee82aab3c7acfe11c03c61a82e4d17",
+      "imagePath": "cases/mcs51/O0/volatile/after/program.ihx",
+      "run": {
+        "command": [
+          "/dev/shm/ack-i51-emu/emu8051-run",
+          "-p",
+          "2",
+          "-n",
+          "200000000",
+          "/tmp/ack-i51-evidence/cases/mcs51/O0/volatile/after/program.ihx"
+        ],
+        "exitCode": 0,
+        "stdout": "@@FINISHED\n\u0000",
+        "stdoutHex": "404046494e49534845440a00",
+        "stderr": ""
+      },
+      "status": "pass"
+    },
+    {
+      "platform": "mcs51",
+      "part": 2,
+      "optimization": "-O0",
+      "scenario": "nonvolatile",
+      "backend": "before",
+      "compile": {
+        "command": [
+          "/tmp/ack-i51-evidence/before-stage/bin/ack",
+          "-mmcs51",
+          "-O0",
+          "-I/dev/shm/ack-review-148/tests/plat/lib",
+          "-o",
+          "/tmp/ack-i51-evidence/cases/mcs51/O0/nonvolatile/before/program.ihx",
+          "/tmp/ack-i51-evidence/nonvolatile-control.c",
+          "/tmp/ack-i51-evidence/cases/mcs51/test.o"
+        ],
+        "exitCode": 0,
+        "stdout": "",
+        "stdoutHex": "",
+        "stderr": ""
+      },
+      "testObjectSha256": "e10b8025bee75cccba50cc275430abc8aacc7c7f60492534a58d6ed10f93d970",
+      "imageSha256": "22b5f8beb6bfbf2d3da84bfa764c28cfeca549c65b442c58c3875d4944611070",
+      "imagePath": "cases/mcs51/O0/nonvolatile/before/program.ihx",
+      "run": {
+        "command": [
+          "/dev/shm/ack-i51-emu/emu8051-run",
+          "-p",
+          "2",
+          "-n",
+          "200000000",
+          "/tmp/ack-i51-evidence/cases/mcs51/O0/nonvolatile/before/program.ihx"
+        ],
+        "exitCode": 0,
+        "stdout": "@@FINISHED\n\u0000",
+        "stdoutHex": "404046494e49534845440a00",
+        "stderr": ""
+      },
+      "status": "pass"
+    },
+    {
+      "platform": "mcs51",
+      "part": 2,
+      "optimization": "-O0",
+      "scenario": "nonvolatile",
+      "backend": "after",
+      "compile": {
+        "command": [
+          "/dev/shm/ack-review-148/.obj/staging/bin/ack",
+          "-mmcs51",
+          "-O0",
+          "-I/dev/shm/ack-review-148/tests/plat/lib",
+          "-o",
+          "/tmp/ack-i51-evidence/cases/mcs51/O0/nonvolatile/after/program.ihx",
+          "/tmp/ack-i51-evidence/nonvolatile-control.c",
+          "/tmp/ack-i51-evidence/cases/mcs51/test.o"
+        ],
+        "exitCode": 0,
+        "stdout": "",
+        "stdoutHex": "",
+        "stderr": ""
+      },
+      "testObjectSha256": "e10b8025bee75cccba50cc275430abc8aacc7c7f60492534a58d6ed10f93d970",
+      "imageSha256": "22b5f8beb6bfbf2d3da84bfa764c28cfeca549c65b442c58c3875d4944611070",
+      "imagePath": "cases/mcs51/O0/nonvolatile/after/program.ihx",
+      "run": {
+        "command": [
+          "/dev/shm/ack-i51-emu/emu8051-run",
+          "-p",
+          "2",
+          "-n",
+          "200000000",
+          "/tmp/ack-i51-evidence/cases/mcs51/O0/nonvolatile/after/program.ihx"
+        ],
+        "exitCode": 0,
+        "stdout": "@@FINISHED\n\u0000",
+        "stdoutHex": "404046494e49534845440a00",
+        "stderr": ""
+      },
+      "status": "pass"
+    },
+    {
+      "platform": "mcs51",
+      "part": 2,
+      "optimization": "-O",
+      "scenario": "volatile",
+      "backend": "before",
+      "compile": {
+        "command": [
+          "/tmp/ack-i51-evidence/before-stage/bin/ack",
+          "-mmcs51",
+          "-O",
+          "-I/dev/shm/ack-review-148/tests/plat/lib",
+          "-o",
+          "/tmp/ack-i51-evidence/cases/mcs51/O/volatile/before/program.ihx",
+          "/dev/shm/ack-review-148/mach/i51/tests/setjmpvolatile.c",
+          "/tmp/ack-i51-evidence/cases/mcs51/test.o"
+        ],
+        "exitCode": 0,
+        "stdout": "",
+        "stdoutHex": "",
+        "stderr": ""
+      },
+      "testObjectSha256": "e10b8025bee75cccba50cc275430abc8aacc7c7f60492534a58d6ed10f93d970",
+      "imageSha256": "3b2de9d7dce3c6206e923aabca177324bf80396771ceff19ad9da29f79726447",
+      "imagePath": "cases/mcs51/O/volatile/before/program.ihx",
+      "run": {
+        "command": [
+          "/dev/shm/ack-i51-emu/emu8051-run",
+          "-p",
+          "2",
+          "-n",
+          "200000000",
+          "/tmp/ack-i51-evidence/cases/mcs51/O/volatile/before/program.ihx"
+        ],
+        "exitCode": 0,
+        "stdout": "@@FAIL 0x34\n@@FAIL 0x35\n@@FAIL 0x36\n@@FINISHED\n\u0000",
+        "stdoutHex": "40404641494c20307833340a40404641494c20307833350a40404641494c20307833360a404046494e49534845440a00",
+        "stderr": ""
+      },
+      "status": "runtime-failed"
+    },
+    {
+      "platform": "mcs51",
+      "part": 2,
+      "optimization": "-O",
+      "scenario": "volatile",
+      "backend": "after",
+      "compile": {
+        "command": [
+          "/dev/shm/ack-review-148/.obj/staging/bin/ack",
+          "-mmcs51",
+          "-O",
+          "-I/dev/shm/ack-review-148/tests/plat/lib",
+          "-o",
+          "/tmp/ack-i51-evidence/cases/mcs51/O/volatile/after/program.ihx",
+          "/dev/shm/ack-review-148/mach/i51/tests/setjmpvolatile.c",
+          "/tmp/ack-i51-evidence/cases/mcs51/test.o"
+        ],
+        "exitCode": 0,
+        "stdout": "",
+        "stdoutHex": "",
+        "stderr": ""
+      },
+      "testObjectSha256": "e10b8025bee75cccba50cc275430abc8aacc7c7f60492534a58d6ed10f93d970",
+      "imageSha256": "14d8bceb5ab93631da0d503b5fd05f0f62ee82aab3c7acfe11c03c61a82e4d17",
+      "imagePath": "cases/mcs51/O/volatile/after/program.ihx",
+      "run": {
+        "command": [
+          "/dev/shm/ack-i51-emu/emu8051-run",
+          "-p",
+          "2",
+          "-n",
+          "200000000",
+          "/tmp/ack-i51-evidence/cases/mcs51/O/volatile/after/program.ihx"
+        ],
+        "exitCode": 0,
+        "stdout": "@@FINISHED\n\u0000",
+        "stdoutHex": "404046494e49534845440a00",
+        "stderr": ""
+      },
+      "status": "pass"
+    },
+    {
+      "platform": "mcs51",
+      "part": 2,
+      "optimization": "-O",
+      "scenario": "nonvolatile",
+      "backend": "before",
+      "compile": {
+        "command": [
+          "/tmp/ack-i51-evidence/before-stage/bin/ack",
+          "-mmcs51",
+          "-O",
+          "-I/dev/shm/ack-review-148/tests/plat/lib",
+          "-o",
+          "/tmp/ack-i51-evidence/cases/mcs51/O/nonvolatile/before/program.ihx",
+          "/tmp/ack-i51-evidence/nonvolatile-control.c",
+          "/tmp/ack-i51-evidence/cases/mcs51/test.o"
+        ],
+        "exitCode": 0,
+        "stdout": "",
+        "stdoutHex": "",
+        "stderr": ""
+      },
+      "testObjectSha256": "e10b8025bee75cccba50cc275430abc8aacc7c7f60492534a58d6ed10f93d970",
+      "imageSha256": "22b5f8beb6bfbf2d3da84bfa764c28cfeca549c65b442c58c3875d4944611070",
+      "imagePath": "cases/mcs51/O/nonvolatile/before/program.ihx",
+      "run": {
+        "command": [
+          "/dev/shm/ack-i51-emu/emu8051-run",
+          "-p",
+          "2",
+          "-n",
+          "200000000",
+          "/tmp/ack-i51-evidence/cases/mcs51/O/nonvolatile/before/program.ihx"
+        ],
+        "exitCode": 0,
+        "stdout": "@@FINISHED\n\u0000",
+        "stdoutHex": "404046494e49534845440a00",
+        "stderr": ""
+      },
+      "status": "pass"
+    },
+    {
+      "platform": "mcs51",
+      "part": 2,
+      "optimization": "-O",
+      "scenario": "nonvolatile",
+      "backend": "after",
+      "compile": {
+        "command": [
+          "/dev/shm/ack-review-148/.obj/staging/bin/ack",
+          "-mmcs51",
+          "-O",
+          "-I/dev/shm/ack-review-148/tests/plat/lib",
+          "-o",
+          "/tmp/ack-i51-evidence/cases/mcs51/O/nonvolatile/after/program.ihx",
+          "/tmp/ack-i51-evidence/nonvolatile-control.c",
+          "/tmp/ack-i51-evidence/cases/mcs51/test.o"
+        ],
+        "exitCode": 0,
+        "stdout": "",
+        "stdoutHex": "",
+        "stderr": ""
+      },
+      "testObjectSha256": "e10b8025bee75cccba50cc275430abc8aacc7c7f60492534a58d6ed10f93d970",
+      "imageSha256": "22b5f8beb6bfbf2d3da84bfa764c28cfeca549c65b442c58c3875d4944611070",
+      "imagePath": "cases/mcs51/O/nonvolatile/after/program.ihx",
+      "run": {
+        "command": [
+          "/dev/shm/ack-i51-emu/emu8051-run",
+          "-p",
+          "2",
+          "-n",
+          "200000000",
+          "/tmp/ack-i51-evidence/cases/mcs51/O/nonvolatile/after/program.ihx"
+        ],
+        "exitCode": 0,
+        "stdout": "@@FINISHED\n\u0000",
+        "stdoutHex": "404046494e49534845440a00",
+        "stderr": ""
+      },
+      "status": "pass"
+    },
+    {
+      "platform": "mcs51",
+      "part": 2,
+      "optimization": "-O2",
+      "scenario": "volatile",
+      "backend": "before",
+      "compile": {
+        "command": [
+          "/tmp/ack-i51-evidence/before-stage/bin/ack",
+          "-mmcs51",
+          "-O2",
+          "-I/dev/shm/ack-review-148/tests/plat/lib",
+          "-o",
+          "/tmp/ack-i51-evidence/cases/mcs51/O2/volatile/before/program.ihx",
+          "/dev/shm/ack-review-148/mach/i51/tests/setjmpvolatile.c",
+          "/tmp/ack-i51-evidence/cases/mcs51/test.o"
+        ],
+        "exitCode": 0,
+        "stdout": "",
+        "stdoutHex": "",
+        "stderr": ""
+      },
+      "testObjectSha256": "e10b8025bee75cccba50cc275430abc8aacc7c7f60492534a58d6ed10f93d970",
+      "imageSha256": "98fdab3929fc1e830f9f1943d205ee12bb0e0fd9257cfb06b6c042305ce1dda2",
+      "imagePath": "cases/mcs51/O2/volatile/before/program.ihx",
+      "run": {
+        "command": [
+          "/dev/shm/ack-i51-emu/emu8051-run",
+          "-p",
+          "2",
+          "-n",
+          "200000000",
+          "/tmp/ack-i51-evidence/cases/mcs51/O2/volatile/before/program.ihx"
+        ],
+        "exitCode": 0,
+        "stdout": "@@FAIL 0x34\n@@FAIL 0x35\n@@FAIL 0x36\n@@FINISHED\n\u0000",
+        "stdoutHex": "40404641494c20307833340a40404641494c20307833350a40404641494c20307833360a404046494e49534845440a00",
+        "stderr": ""
+      },
+      "status": "runtime-failed"
+    },
+    {
+      "platform": "mcs51",
+      "part": 2,
+      "optimization": "-O2",
+      "scenario": "volatile",
+      "backend": "after",
+      "compile": {
+        "command": [
+          "/dev/shm/ack-review-148/.obj/staging/bin/ack",
+          "-mmcs51",
+          "-O2",
+          "-I/dev/shm/ack-review-148/tests/plat/lib",
+          "-o",
+          "/tmp/ack-i51-evidence/cases/mcs51/O2/volatile/after/program.ihx",
+          "/dev/shm/ack-review-148/mach/i51/tests/setjmpvolatile.c",
+          "/tmp/ack-i51-evidence/cases/mcs51/test.o"
+        ],
+        "exitCode": 0,
+        "stdout": "",
+        "stdoutHex": "",
+        "stderr": ""
+      },
+      "testObjectSha256": "e10b8025bee75cccba50cc275430abc8aacc7c7f60492534a58d6ed10f93d970",
+      "imageSha256": "589f61776a5e6b6d3f1a7b0d77f8875069cb6bd5e7f39218144529eb60b1eb60",
+      "imagePath": "cases/mcs51/O2/volatile/after/program.ihx",
+      "run": {
+        "command": [
+          "/dev/shm/ack-i51-emu/emu8051-run",
+          "-p",
+          "2",
+          "-n",
+          "200000000",
+          "/tmp/ack-i51-evidence/cases/mcs51/O2/volatile/after/program.ihx"
+        ],
+        "exitCode": 0,
+        "stdout": "@@FINISHED\n\u0000",
+        "stdoutHex": "404046494e49534845440a00",
+        "stderr": ""
+      },
+      "status": "pass"
+    },
+    {
+      "platform": "mcs51",
+      "part": 2,
+      "optimization": "-O2",
+      "scenario": "nonvolatile",
+      "backend": "before",
+      "compile": {
+        "command": [
+          "/tmp/ack-i51-evidence/before-stage/bin/ack",
+          "-mmcs51",
+          "-O2",
+          "-I/dev/shm/ack-review-148/tests/plat/lib",
+          "-o",
+          "/tmp/ack-i51-evidence/cases/mcs51/O2/nonvolatile/before/program.ihx",
+          "/tmp/ack-i51-evidence/nonvolatile-control.c",
+          "/tmp/ack-i51-evidence/cases/mcs51/test.o"
+        ],
+        "exitCode": 0,
+        "stdout": "",
+        "stdoutHex": "",
+        "stderr": ""
+      },
+      "testObjectSha256": "e10b8025bee75cccba50cc275430abc8aacc7c7f60492534a58d6ed10f93d970",
+      "imageSha256": "dfa46fb7515b14b05a6ec056350cdee51cbc0dd61ef9eb8a050be1d311c185a0",
+      "imagePath": "cases/mcs51/O2/nonvolatile/before/program.ihx",
+      "run": {
+        "command": [
+          "/dev/shm/ack-i51-emu/emu8051-run",
+          "-p",
+          "2",
+          "-n",
+          "200000000",
+          "/tmp/ack-i51-evidence/cases/mcs51/O2/nonvolatile/before/program.ihx"
+        ],
+        "exitCode": 0,
+        "stdout": "@@FINISHED\n\u0000",
+        "stdoutHex": "404046494e49534845440a00",
+        "stderr": ""
+      },
+      "status": "pass"
+    },
+    {
+      "platform": "mcs51",
+      "part": 2,
+      "optimization": "-O2",
+      "scenario": "nonvolatile",
+      "backend": "after",
+      "compile": {
+        "command": [
+          "/dev/shm/ack-review-148/.obj/staging/bin/ack",
+          "-mmcs51",
+          "-O2",
+          "-I/dev/shm/ack-review-148/tests/plat/lib",
+          "-o",
+          "/tmp/ack-i51-evidence/cases/mcs51/O2/nonvolatile/after/program.ihx",
+          "/tmp/ack-i51-evidence/nonvolatile-control.c",
+          "/tmp/ack-i51-evidence/cases/mcs51/test.o"
+        ],
+        "exitCode": 0,
+        "stdout": "",
+        "stdoutHex": "",
+        "stderr": ""
+      },
+      "testObjectSha256": "e10b8025bee75cccba50cc275430abc8aacc7c7f60492534a58d6ed10f93d970",
+      "imageSha256": "dfa46fb7515b14b05a6ec056350cdee51cbc0dd61ef9eb8a050be1d311c185a0",
+      "imagePath": "cases/mcs51/O2/nonvolatile/after/program.ihx",
+      "run": {
+        "command": [
+          "/dev/shm/ack-i51-emu/emu8051-run",
+          "-p",
+          "2",
+          "-n",
+          "200000000",
+          "/tmp/ack-i51-evidence/cases/mcs51/O2/nonvolatile/after/program.ihx"
+        ],
+        "exitCode": 0,
+        "stdout": "@@FINISHED\n\u0000",
+        "stdoutHex": "404046494e49534845440a00",
+        "stderr": ""
+      },
+      "status": "pass"
+    },
+    {
+      "platform": "mcs51",
+      "part": 2,
+      "optimization": "-O3",
+      "scenario": "volatile",
+      "backend": "before",
+      "compile": {
+        "command": [
+          "/tmp/ack-i51-evidence/before-stage/bin/ack",
+          "-mmcs51",
+          "-O3",
+          "-I/dev/shm/ack-review-148/tests/plat/lib",
+          "-o",
+          "/tmp/ack-i51-evidence/cases/mcs51/O3/volatile/before/program.ihx",
+          "/dev/shm/ack-review-148/mach/i51/tests/setjmpvolatile.c",
+          "/tmp/ack-i51-evidence/cases/mcs51/test.o"
+        ],
+        "exitCode": 0,
+        "stdout": "",
+        "stdoutHex": "",
+        "stderr": ""
+      },
+      "testObjectSha256": "e10b8025bee75cccba50cc275430abc8aacc7c7f60492534a58d6ed10f93d970",
+      "imageSha256": "98fdab3929fc1e830f9f1943d205ee12bb0e0fd9257cfb06b6c042305ce1dda2",
+      "imagePath": "cases/mcs51/O3/volatile/before/program.ihx",
+      "run": {
+        "command": [
+          "/dev/shm/ack-i51-emu/emu8051-run",
+          "-p",
+          "2",
+          "-n",
+          "200000000",
+          "/tmp/ack-i51-evidence/cases/mcs51/O3/volatile/before/program.ihx"
+        ],
+        "exitCode": 0,
+        "stdout": "@@FAIL 0x34\n@@FAIL 0x35\n@@FAIL 0x36\n@@FINISHED\n\u0000",
+        "stdoutHex": "40404641494c20307833340a40404641494c20307833350a40404641494c20307833360a404046494e49534845440a00",
+        "stderr": ""
+      },
+      "status": "runtime-failed"
+    },
+    {
+      "platform": "mcs51",
+      "part": 2,
+      "optimization": "-O3",
+      "scenario": "volatile",
+      "backend": "after",
+      "compile": {
+        "command": [
+          "/dev/shm/ack-review-148/.obj/staging/bin/ack",
+          "-mmcs51",
+          "-O3",
+          "-I/dev/shm/ack-review-148/tests/plat/lib",
+          "-o",
+          "/tmp/ack-i51-evidence/cases/mcs51/O3/volatile/after/program.ihx",
+          "/dev/shm/ack-review-148/mach/i51/tests/setjmpvolatile.c",
+          "/tmp/ack-i51-evidence/cases/mcs51/test.o"
+        ],
+        "exitCode": 0,
+        "stdout": "",
+        "stdoutHex": "",
+        "stderr": ""
+      },
+      "testObjectSha256": "e10b8025bee75cccba50cc275430abc8aacc7c7f60492534a58d6ed10f93d970",
+      "imageSha256": "589f61776a5e6b6d3f1a7b0d77f8875069cb6bd5e7f39218144529eb60b1eb60",
+      "imagePath": "cases/mcs51/O3/volatile/after/program.ihx",
+      "run": {
+        "command": [
+          "/dev/shm/ack-i51-emu/emu8051-run",
+          "-p",
+          "2",
+          "-n",
+          "200000000",
+          "/tmp/ack-i51-evidence/cases/mcs51/O3/volatile/after/program.ihx"
+        ],
+        "exitCode": 0,
+        "stdout": "@@FINISHED\n\u0000",
+        "stdoutHex": "404046494e49534845440a00",
+        "stderr": ""
+      },
+      "status": "pass"
+    },
+    {
+      "platform": "mcs51",
+      "part": 2,
+      "optimization": "-O3",
+      "scenario": "nonvolatile",
+      "backend": "before",
+      "compile": {
+        "command": [
+          "/tmp/ack-i51-evidence/before-stage/bin/ack",
+          "-mmcs51",
+          "-O3",
+          "-I/dev/shm/ack-review-148/tests/plat/lib",
+          "-o",
+          "/tmp/ack-i51-evidence/cases/mcs51/O3/nonvolatile/before/program.ihx",
+          "/tmp/ack-i51-evidence/nonvolatile-control.c",
+          "/tmp/ack-i51-evidence/cases/mcs51/test.o"
+        ],
+        "exitCode": 0,
+        "stdout": "",
+        "stdoutHex": "",
+        "stderr": ""
+      },
+      "testObjectSha256": "e10b8025bee75cccba50cc275430abc8aacc7c7f60492534a58d6ed10f93d970",
+      "imageSha256": "dfa46fb7515b14b05a6ec056350cdee51cbc0dd61ef9eb8a050be1d311c185a0",
+      "imagePath": "cases/mcs51/O3/nonvolatile/before/program.ihx",
+      "run": {
+        "command": [
+          "/dev/shm/ack-i51-emu/emu8051-run",
+          "-p",
+          "2",
+          "-n",
+          "200000000",
+          "/tmp/ack-i51-evidence/cases/mcs51/O3/nonvolatile/before/program.ihx"
+        ],
+        "exitCode": 0,
+        "stdout": "@@FINISHED\n\u0000",
+        "stdoutHex": "404046494e49534845440a00",
+        "stderr": ""
+      },
+      "status": "pass"
+    },
+    {
+      "platform": "mcs51",
+      "part": 2,
+      "optimization": "-O3",
+      "scenario": "nonvolatile",
+      "backend": "after",
+      "compile": {
+        "command": [
+          "/dev/shm/ack-review-148/.obj/staging/bin/ack",
+          "-mmcs51",
+          "-O3",
+          "-I/dev/shm/ack-review-148/tests/plat/lib",
+          "-o",
+          "/tmp/ack-i51-evidence/cases/mcs51/O3/nonvolatile/after/program.ihx",
+          "/tmp/ack-i51-evidence/nonvolatile-control.c",
+          "/tmp/ack-i51-evidence/cases/mcs51/test.o"
+        ],
+        "exitCode": 0,
+        "stdout": "",
+        "stdoutHex": "",
+        "stderr": ""
+      },
+      "testObjectSha256": "e10b8025bee75cccba50cc275430abc8aacc7c7f60492534a58d6ed10f93d970",
+      "imageSha256": "dfa46fb7515b14b05a6ec056350cdee51cbc0dd61ef9eb8a050be1d311c185a0",
+      "imagePath": "cases/mcs51/O3/nonvolatile/after/program.ihx",
+      "run": {
+        "command": [
+          "/dev/shm/ack-i51-emu/emu8051-run",
+          "-p",
+          "2",
+          "-n",
+          "200000000",
+          "/tmp/ack-i51-evidence/cases/mcs51/O3/nonvolatile/after/program.ihx"
+        ],
+        "exitCode": 0,
+        "stdout": "@@FINISHED\n\u0000",
+        "stdoutHex": "404046494e49534845440a00",
+        "stderr": ""
+      },
+      "status": "pass"
+    }
+  ],
+  "unchangedControlImages": [
+    {
+      "platform": "stc12",
+      "optimization": "-O0",
+      "equal": true
+    },
+    {
+      "platform": "stc12",
+      "optimization": "-O",
+      "equal": true
+    },
+    {
+      "platform": "stc12",
+      "optimization": "-O2",
+      "equal": true
+    },
+    {
+      "platform": "stc12",
+      "optimization": "-O3",
+      "equal": true
+    },
+    {
+      "platform": "stc15",
+      "optimization": "-O0",
+      "equal": true
+    },
+    {
+      "platform": "stc15",
+      "optimization": "-O",
+      "equal": true
+    },
+    {
+      "platform": "stc15",
+      "optimization": "-O2",
+      "equal": true
+    },
+    {
+      "platform": "stc15",
+      "optimization": "-O3",
+      "equal": true
+    },
+    {
+      "platform": "stc89",
+      "optimization": "-O0",
+      "equal": true
+    },
+    {
+      "platform": "stc89",
+      "optimization": "-O",
+      "equal": true
+    },
+    {
+      "platform": "stc89",
+      "optimization": "-O2",
+      "equal": true
+    },
+    {
+      "platform": "stc89",
+      "optimization": "-O3",
+      "equal": true
+    },
+    {
+      "platform": "stc15w",
+      "optimization": "-O0",
+      "equal": true
+    },
+    {
+      "platform": "stc15w",
+      "optimization": "-O",
+      "equal": true
+    },
+    {
+      "platform": "stc15w",
+      "optimization": "-O2",
+      "equal": true
+    },
+    {
+      "platform": "stc15w",
+      "optimization": "-O3",
+      "equal": true
+    },
+    {
+      "platform": "mcs51",
+      "optimization": "-O0",
+      "equal": true
+    },
+    {
+      "platform": "mcs51",
+      "optimization": "-O",
+      "equal": true
+    },
+    {
+      "platform": "mcs51",
+      "optimization": "-O2",
+      "equal": true
+    },
+    {
+      "platform": "mcs51",
+      "optimization": "-O3",
+      "equal": true
+    }
+  ],
+  "summary": {
+    "beforeRegressionFailures": 20,
+    "beforeRegressionCases": 20,
+    "afterRegressionPasses": 20,
+    "afterRegressionCases": 20,
+    "nonvolatileControlPasses": 40,
+    "nonvolatileControlCases": 40,
+    "unchangedControlImages": 20
+  }
+}

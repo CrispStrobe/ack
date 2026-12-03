@@ -9,12 +9,16 @@
 ! address); no frame is made, so LB is the caller's and .sp is the SP of
 ! the caller with the arguments pushed, which its code after the call
 ! pops. The buffer gets the resume address, that SP, LB and the hardware
-! SP of the caller (without setjmp's return address). i51 has no signal
+! SP of the caller (without setjmp's return address), then the 16 bytes
+! of the variable pool (idata POOL..POOL+15, mach/i51/be): longjmp puts
+! them back, so that the caller of setjmp saves only the pool slots it
+! uses itself, and may keep variables there (mach/i51/be/ra.h,
+! pool_plan). i51 has no signal
 ! masks: savemask is ignored, as in setjmp.e without _POSIX_SOURCE and
 ! __BSD4_2.
 !
 ! void longjmp(jmp_buf env, int val): puts val (1 if 0) in .fra, loads
-! SP, LB and the hardware SP, and jumps to the resume address, where the
+! SP, LB, the hardware SP and the pool, and jumps to the resume address, where the
 ! caller pops the arguments of its __setjmp and reads .fra -- what
 ! "gto" does with an EM descriptor (.gto, mach/i51/libem/frame.s).
 
@@ -22,6 +26,7 @@
 .sph = 0x09
 .lbh = 0x0b
 .fra = 0x0e
+POOL = 0x40		! mach/i51/libem/i51.h
 HSP = 0x81
 DPL = 0x82
 DPH = 0x83
@@ -61,6 +66,14 @@ ___setjmp:
 	mov a,HSP		! the hardware SP
 	add a,#0xfe
 	movx @dptr,a
+	inc dptr
+	mov r0,#POOL		! the pool
+3:
+	mov a,@r0
+	movx @dptr,a
+	inc dptr
+	inc r0
+	cjne r0,#POOL+16,3b
 	clr a
 	mov .fra,a
 	mov .fra+1,a
@@ -94,6 +107,14 @@ _longjmp:
 	cjne r0,#.lbh+1,2b
 	movx a,@dptr		! the hardware SP
 	mov HSP,a
+	inc dptr
+	mov r0,#POOL		! the pool
+3:
+	movx a,@dptr
+	mov @r0,a
+	inc dptr
+	inc r0
+	cjne r0,#POOL+16,3b
 	mov DPL,r4
 	mov DPH,r5
 	clr a
