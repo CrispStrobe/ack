@@ -15,6 +15,7 @@ interfaces, but do not establish current runtime qualification.
 | [DOS386 matrix execution](WASM-DOS386-MATRIX-2026-12-03.md) | Full native/Node/three-browser qualification, checked DPMI/guest results, independent artifacts, preserved local failures and delivery |
 | [DOS386 matrix plan](WASM-DOS386-MATRIX-PLAN.md) | Separate protected-mode scope and gates for the existing 28 cells |
 | [Remaining execution plan](WASM-REMAINING-EXECUTION-PLAN.md) | The five remaining targets and a bounded MINIX68K C pilot with explicit loader/startup/message requirements |
+| [MINIX68K C pilot](WASM-MINIX68K-PILOT-2026-12-03.md) | Optional native 68000 runner, exact executable/startup ABI, four unchanged C cells and independent failure controls |
 | [Wasm delivery — 2 December](WASM-DELIVERY-2026-12-02.md) | Completed #108 delivery/default alignment; fresh combined-source qualification after #112, #110 and #111 |
 | [Wasm completion history](WASM-COMPLETION-2026-12-01.md) | Restored language/runtime routes and earlier source-bound 148-pair qualification; current delivery is tracked above |
 | [EM library reproducibility](WASM-EM-LIBRARIES-2026-12-01.md) | Source metadata and archive-padding repairs, original failures and permanent regeneration gate |

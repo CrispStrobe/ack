@@ -1,0 +1,29 @@
+{
+  "schemaVersion": 1,
+  "kind": "preserved-failed-development-observation",
+  "status": "failed",
+  "errors": [
+    "malformed runner error observation"
+  ],
+  "passedCells": 4,
+  "passedControls": 24,
+  "archive": {
+    "path": "first-stop-timeout.tar.xz",
+    "bytes": 64516,
+    "sha256": "89619ef788b8d0e37ffb522eaeba96ec3619650b2ff20dde77c66177f0e3db9a"
+  },
+  "inventory": {
+    "path": "first-stop-timeout-files.json.gz",
+    "bytes": 7833,
+    "sha256": "f7f89f544b7b0fe6805212410acf4dcacb433bec7d75a1b65842b9e4b889f29f",
+    "decodedBytes": 47421,
+    "decodedSha256": "ae91c0e683477984788bf6f9fb3fa44ccb1451188e722183f30acc531c58d8d4"
+  },
+  "retainedFiles": 256,
+  "retainedBytes": 683179,
+  "limits": [
+    "Original exploratory failure before clean final source/build receipts; never promoted to qualified success.",
+    "Contains original reports, executable inputs and raw command/guest evidence; the older manual runner executable was subsequently rebuilt and is not included.",
+    "Runner/source binding is enforced by the later final gate."
+  ]
+}

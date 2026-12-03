@@ -29,6 +29,7 @@
 
 static jmp_buf stopped;
 static unsigned char* memory;
+static unsigned char* input_image;
 static uint32_t load_base = MIN_LOAD_BASE;
 static uint32_t text_bytes, data_bytes, bss_bytes, total_bytes;
 static uint32_t entry_point, initial_sp, initial_break, current_break;
@@ -37,6 +38,9 @@ static uint64_t relocations, instructions, stdout_bytes, stderr_bytes;
 static uint64_t max_instructions = UINT64_C(10000000);
 static uint64_t max_output_bytes = UINT64_C(1048576);
 static int guest_exited, guest_exit;
+static int resetting, trap_return_pending;
+static uint32_t active_pc;
+static uint16_t active_opcode;
 static const char* error_code;
 static const char* error_message;
 static const char* result_path;
@@ -138,6 +142,7 @@ static void message_call(void)
         uint16_t count = get16(message + 6);
         uint32_t address = get32(message + 10);
         unsigned char* bytes;
+        size_t written;
         FILE* output;
         if (fd != 1 && fd != 2)
             fail("UNSUPPORTED_FD", "WRITE supports only guest stdout and stderr");
@@ -145,14 +150,15 @@ static void message_call(void)
             fail("SYSCALL_ARGUMENT", "WRITE count exceeds the signed target reply range");
         if ((uint64_t)count > max_output_bytes - stdout_bytes - stderr_bytes)
             fail("OUTPUT_LIMIT", "guest output exceeded the configured byte limit");
-        bytes = span(address, count);
+        bytes = count ? span(address, count) : NULL;
         output = fd == 1 ? stdout : stderr;
-        if (fwrite(bytes, 1, count, output) != count || fflush(output) != 0)
-            fail("HOST_IO", "cannot write guest console bytes");
+        written = count ? fwrite(bytes, 1, count, output) : 0;
         if (fd == 1)
-            stdout_bytes += count;
+            stdout_bytes += written;
         else
-            stderr_bytes += count;
+            stderr_bytes += written;
+        if (written != count || fflush(output) != 0)
+            fail("HOST_IO", "cannot write guest console bytes");
         put16(message + 2, count);
     }
     else if (destination == 0 && call == 17) /* MM: BRK */
@@ -186,20 +192,23 @@ unsigned int cpu_read_byte(unsigned int address)
 
 unsigned int cpu_read_word(unsigned int address)
 {
-    if (address == TRAP_RETURN)
+    if (address == TRAP_RETURN && active_pc == TRAP_RETURN)
         return 0x4e73; /* RTE after the real trap exception frame. */
     return get16(address);
 }
 
 unsigned int cpu_read_long(unsigned int address)
 {
-    if (address == 0)
+    if (resetting && address == 0)
         return initial_sp;
-    if (address == 4)
+    if (resetting && address == 4)
         return entry_point;
     if (address == 0x80) /* TRAP #0 vector fetch */
     {
+        if (active_opcode != 0x4e40)
+            fail_address("MEMORY", "guest read of reserved trap vector", address);
         message_call();
+        trap_return_pending = 1;
         return TRAP_RETURN;
     }
     if (address >= 8 && address < 0x400 && !(address & 3))
@@ -238,8 +247,16 @@ void cpu_instr_callback(int pc)
     if (instructions == max_instructions)
         fail("INSTRUCTION_LIMIT", "guest exceeded the configured instruction limit");
     instructions++;
-    if (address != TRAP_RETURN)
-        span(address, 2);
+    active_pc = address;
+    if (address == TRAP_RETURN)
+    {
+        if (!trap_return_pending)
+            fail_address("UNSUPPORTED_TRAP", "entry into reserved trap-return code", address);
+        trap_return_pending = 0;
+        active_opcode = 0x4e73;
+    }
+    else
+        active_opcode = get16(address);
 }
 
 static void relocate(uint32_t offset)
@@ -271,7 +288,7 @@ static void load_image(const char* path)
         fail("IMAGE_SIZE", "executable size is unavailable or exceeds the loader limit");
     }
     bytes = (size_t)measured;
-    image = malloc(bytes ? bytes : 1);
+    image = input_image = malloc(bytes ? bytes : 1);
     if (!image)
     {
         fclose(input);
@@ -281,6 +298,7 @@ static void load_image(const char* path)
     {
         fclose(input);
         free(image);
+        input_image = NULL;
         fail("IMAGE_IO", "cannot read complete executable");
     }
     fclose(input);
@@ -315,6 +333,7 @@ static void load_image(const char* path)
     position = payload + 4;
     if (offset)
     {
+        int extended = 0;
         relocate(offset);
         for (;;)
         {
@@ -323,7 +342,11 @@ static void load_image(const char* path)
                 fail("RELOCATION", "unterminated relocation stream");
             delta = image[position++];
             if (!delta)
+            {
+                if (extended)
+                    fail("RELOCATION", "relocation stream ends after an extension");
                 break;
+            }
             if (delta != 1 && (delta & 1))
                 fail("RELOCATION", "odd relocation delta");
             delta = delta == 1 ? 254 : delta;
@@ -331,14 +354,20 @@ static void load_image(const char* path)
                 fail("RELOCATION", "relocation offset overflow");
             offset += delta;
             if (image[position - 1] != 1)
+            {
                 relocate(offset);
+                extended = 0;
+            }
             else if (offset >= initialized)
                 fail("RELOCATION", "relocation extension exceeds initialized segments");
+            else
+                extended = 1;
         }
     }
     if (position != bytes)
         fail("RELOCATION", "trailing bytes after the relocation stream");
     free(image);
+    input_image = NULL;
     entry_point = load_base;
     initial_break = current_break = load_base + allocated;
     heap_limit = load_base + total_bytes - MIN_STACK_BYTES;
@@ -358,8 +387,7 @@ static uint64_t number(const char* value)
 {
     char* end;
     unsigned long long parsed;
-    if (!value[0] || value[0] == '-' || value[0] == '+'
-        || value[0] == ' ' || value[0] == '\t')
+    if (value[0] < '0' || value[0] > '9')
         fail("ARGUMENT", "invalid numeric option");
     errno = 0;
     parsed = strtoull(value, &end, 0);
@@ -434,7 +462,7 @@ static int write_result(void)
 
 int main(int argc, char** argv)
 {
-    const char* executable = NULL;
+    const char* volatile executable = NULL;
     int i, result;
     /* Find the result path first so malformed subsequent options can still
      * produce a machine-readable failure. */
@@ -497,11 +525,19 @@ int main(int argc, char** argv)
         load_image(executable);
         m68k_init();
         m68k_set_cpu_type(M68K_CPU_TYPE_68000);
+        resetting = 1;
         m68k_pulse_reset();
+        resetting = 0;
         for (;;)
+        {
+            uint64_t before = instructions;
             m68k_execute(10000);
+            if (instructions == before)
+                fail("CPU_STOPPED", "CPU stopped without a guest EXIT message");
+        }
     }
     result = write_result();
+    free(input_image);
     free(memory);
     return result;
 }

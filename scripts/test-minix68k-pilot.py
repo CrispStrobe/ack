@@ -22,7 +22,7 @@ import subprocess
 import sys
 import time
 
-from brickwright_provenance import source_metadata, staged_inventory
+from brickwright_provenance import inventory_hash, source_metadata, staged_inventory
 
 ROOT = Path(__file__).resolve().parents[1]
 DEFAULT_BASE = 0x10000
@@ -43,6 +43,13 @@ def identity(path):
 
 def write_json(path, value):
     Path(path).write_text(json.dumps(value, indent=2) + '\n')
+
+
+def terminate_requested(signum, frame):
+    # The outer build gate grants a short SIGTERM cleanup period before its
+    # hard timeout. Raising here runs command()'s finally block and stops the
+    # active child session rather than leaving it behind after our exit.
+    raise RuntimeError('pilot interrupted by signal ' + str(signum))
 
 
 def recorded(path, root):
@@ -94,7 +101,8 @@ def canonical_fixtures():
 
 
 def source_paths():
-    fixed = ['scripts/test-minix68k-pilot.py', 'scripts/test-wasm-targets.py',
+    fixed = ['scripts/test-minix68k-pilot.py', 'scripts/check-minix68k-pilot.py',
+             'scripts/test-wasm-targets.py',
              'scripts/test-wasm.py', 'scripts/brickwright_provenance.py',
              'tests/wasm/hello.c', 'tests/wasm/integers.c',
              'plat/minix68k/boot.s', 'plat/minix68k/build.py',
@@ -268,6 +276,7 @@ def loader_controls(args, report, checkpoint):
                                    'expectedGuestExit': 0, 'observation': observation})
         checkpoint()
     stream = 32 + 16 + 26
+    extended = modified_word(base[:stream] + bytes(256), 12, 26 + 256)
     mutants = [
         ('short-header', base[:31], 'HEADER'),
         ('bad-magic', modified_word(base, 0, 0x04100300), 'HEADER'),
@@ -276,6 +285,7 @@ def loader_controls(args, report, checkpoint):
         ('segments-exceed-allocation', modified_word(base, 16, 65536), 'HEADER'),
         ('truncated-initialized-segment', base[:stream - 1], 'HEADER'),
         ('unterminated-relocation', base[:-1], 'RELOCATION'),
+        ('unfinished-relocation-extension', extended + bytes.fromhex('000000060100'), 'RELOCATION'),
         ('odd-relocation', modified_word(base, stream, 7), 'RELOCATION'),
         ('relocation-crosses-payload', modified_word(base, stream, 40), 'RELOCATION'),
         ('relocated-pointer-outside-allocation', modified_word(base, 38, 0xfffffff0), 'RELOCATION'),
@@ -298,6 +308,29 @@ def loader_controls(args, report, checkpoint):
     report['controls'].append({'id': 'unsupported-trap', 'status': 'passed',
                                'expectedError': 'UNSUPPORTED_TRAP', 'observation': observation})
     checkpoint()
+    stopped = fixtures / 'stopped-cpu.out'
+    stopped.write_bytes(struct.pack('>8I', 0x04100301, 32, 4, 0, 0, 0, 65536, 0)
+                        + bytes.fromhex('4e722700') + bytes(4))
+    observation = execute(args, stopped, args.output / 'stopped-cpu')
+    required_error(observation, 'CPU_STOPPED')
+    report['controls'].append({'id': 'stopped-cpu', 'status': 'passed',
+                               'expectedError': 'CPU_STOPPED', 'observation': observation})
+    checkpoint()
+    # MOVE.L abs.l,D0 requests all four bytes in one memory callback. The
+    # first address is valid in the first case, but the complete span is not.
+    # Reading the reserved trap vector as data must not invoke a syscall.
+    for name, address in [('cross-allocation-long-read', DEFAULT_BASE + 65536 - 2),
+                          ('reserved-trap-vector-read', 0x80)]:
+        path = fixtures / (name + '.out')
+        path.write_bytes(struct.pack('>8I', 0x04100301, 32, 6, 0, 0, 0, 65536, 0)
+                         + bytes.fromhex('2039') + struct.pack('>I', address) + bytes(4))
+        observation = execute(args, path, args.output / name)
+        required_error(observation, 'MEMORY')
+        require(observation['result']['error'].get('address') == address,
+                name + ': rejection must identify the exact requested memory span')
+        report['controls'].append({'id': name, 'status': 'passed',
+                                   'expectedError': 'MEMORY', 'observation': observation})
+        checkpoint()
     # SEND and RECEIVE are deliberately unavailable; never silently treat
     # them as the supported synchronous BOTH operation.
     for value, name in [(1, 'unsupported-send'), (2, 'unsupported-receive')]:
@@ -388,6 +421,7 @@ def main():
                          'Only synchronous BOTH IPC with WRITE, BRK and EXIT belongs to the pilot ABI.']}
     checkpoint = lambda: write_json(args.output / 'qualification.json', report)
     checkpoint()
+    signal.signal(signal.SIGTERM, terminate_requested)
     try:
         require(args.runner.is_file() and os.access(args.runner, os.X_OK), 'runner must be executable')
         paths = source_paths()
@@ -397,11 +431,30 @@ def main():
         report['runner'] = {'path': str(args.runner), **identity(args.runner)}
         if args.runner_build_receipt:
             receipt = json.loads(args.runner_build_receipt.read_bytes())
-            require(receipt.get('artifact') == identity(args.runner), 'runner differs from its build receipt')
+            require(receipt.get('schemaVersion') == 1, 'unsupported runner build receipt')
+            require({key: receipt.get('artifact', {}).get(key) for key in ('bytes', 'sha256')}
+                    == identity(args.runner), 'runner differs from its build receipt')
+            built = receipt.get('source')
+            require(isinstance(built, dict) and built.get('dirty') is False
+                    and source['dirty'] is False
+                    and built.get('revision') == source['revision'],
+                    'runner qualification requires the same clean build and harness revision')
+            files = built.get('files')
+            require(isinstance(files, list) and files
+                    and all(isinstance(row, dict) and isinstance(row.get('path'), str) for row in files),
+                    'runner build receipt must retain its complete source inventory')
+            indexed = {row['path']: row for row in files}
+            require(len(indexed) == len(files) and inventory_hash(files) == built.get('sha256'),
+                    'runner build source inventory is duplicated or has a mismatched digest')
+            require(all(indexed.get(row['path']) == row and row.get('type') != 'missing'
+                        for row in source['files']),
+                    'current runner/harness/fixture source differs from the runner build receipt')
             copied = args.output / 'runner-build.json'
             copied.write_bytes(args.runner_build_receipt.read_bytes())
             report['runner']['buildReceipt'] = recorded(copied, args.output)
-            report['runner']['buildSource'] = receipt.get('source')
+            report['runner']['buildSource'] = {key: built[key] for key in ('revision', 'dirty', 'sha256')}
+            report['runner']['buildSource']['fileCount'] = len(files)
+            report['runner']['buildSource']['currentSelectedEntriesVerified'] = len(source['files'])
         else:
             report['runner']['buildSource'] = None
             report['limits'].append('Runner bytes and current source are recorded separately; no runner build receipt was supplied.')
@@ -444,7 +497,7 @@ def main():
         report['summary'] = {'nativeCells': len(report['cells']),
                              'checkedExecutions': len(report['cells']),
                              'independentControls': len(report['controls'])}
-        require(report['summary'] == {'nativeCells': 4, 'checkedExecutions': 4, 'independentControls': 25},
+        require(report['summary'] == {'nativeCells': 4, 'checkedExecutions': 4, 'independentControls': 29},
                 'pilot/control membership changed; review the explicit scope')
         report['status'] = 'passed'
     except Exception as error:

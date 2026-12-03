@@ -38,6 +38,17 @@ jobs:
         if-no-files-found: warn
     - name: make
       run: make
+    - name: Check bounded MINIX68K C application pilot
+      run: >-
+        python3 scripts/check-minix68k-pilot.py --staging .obj/staging
+        --output .obj/minix68k-c-pilot
+    - name: Preserve MINIX68K C pilot evidence
+      if: always()
+      uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+      with:
+        name: ack-minix68k-c-pilot-${{ github.sha }}
+        path: .obj/minix68k-c-pilot/
+        if-no-files-found: warn
     - name: Check logical C source records and archive padding
       run: |
         make +em-interpreter
