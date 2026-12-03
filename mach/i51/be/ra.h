@@ -2768,11 +2768,19 @@ static int ra_mnem(struct e_instr* p)
 		}
 
 		case op_tlt: case op_tge: case op_teq: case op_tne:
-			/* a word in a register (a cmf result) against zero */
-			if (!nv || vs[nv - 1].k != VR)
+			/* a word (a cmf result, a variable: !x) against zero */
+			need(1);
+			if (vs[nv - 1].k == VC)
+			{
+				int v = (int)(short)(vs[nv - 1].v & 0xffff);
+				vs[nv - 1].v = op == op_tlt ? v < 0 : op == op_tge ? v >= 0
+				    : op == op_teq ? v == 0 : v != 0;
+				return 1;
+			}
+			if (vs[nv - 1].k != VR && vs[nv - 1].k != VL)
 				return 0;
 			{
-				int r = vs[nv - 1].r;
+				int r = top_reg();
 				if (op == op_tlt || op == op_tge)
 					emitf("\tmov a,%s\n\trlc a\n", rn(r, 1));
 				else
