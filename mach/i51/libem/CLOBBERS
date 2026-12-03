@@ -32,6 +32,7 @@
 .blm         A B C DPTR R2 R3 R6 R7 .t0 .t1 .t2 .t3 .tf .sp SP
 .cai         A DPTR R6 R7 .tf .sp SP ?jmp@a+dptr
 .calldptr    A ?jmp@a+dptr
+.ccase       A C DPTR R6 R7 .tf .sp .trp SP ?.exit ?.putc ?jmp@a+dptr
 .cfi         A C DPTR R0 R4 R5 R6 R7 .t0 .tf .sp SP
 .cfi2r       A C R0 R4 R5 R6 R7 .t0 .tf SP
 .cfi4r       A C R0 R4 R5 R6 R7 .t0 .tf SP
