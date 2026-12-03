@@ -1,0 +1,241 @@
+{
+  "status": "passed",
+  "source": "51c3e61b190763f50ec0fa6d0576d6bb7a2954ef",
+  "matrix": "/workspace/scratch/c6ef72d47d2f/ack/.obj/dos386-qualification/node",
+  "hosts": [
+    "node"
+  ],
+  "scope": "Independent auditor controls over copied real local DOS86/DOS386 evidence; no new compiler/DOS execution.",
+  "originalInventory": {
+    "files": 1874,
+    "bytes": 13343375,
+    "sha256": "d6b9e68b521d590d295f8a914ac4cd74c825315ad5484042db09840298409a83"
+  },
+  "auditScript": {
+    "bytes": 49167,
+    "sha256": "10263cc3f5f9b7fe29a92163b65f0678e97e20175d9a058cf6219c7700eabbd8"
+  },
+  "controlScript": {
+    "bytes": 7509,
+    "sha256": "aa6560ad9b6a51104281aef5ff5c37fe6860c1f5d91241fcd7aaf26dd30e59c7"
+  },
+  "controls": [
+    {
+      "control": "positive",
+      "passed": true,
+      "rejected": false,
+      "error": null,
+      "observedDosExecutions": {
+        "native": 52,
+        "node": 52
+      },
+      "mutations": [],
+      "mutatedReceipt": {
+        "bytes": 1820571,
+        "sha256": "293b5b16838116976e5b843ed5b7980174868b4b2e48b3b1df954be986b3d756"
+      }
+    },
+    {
+      "control": "guest-exit-one-dos86",
+      "passed": true,
+      "rejected": true,
+      "error": "actual DOS termination word",
+      "observedDosExecutions": null,
+      "mutations": [
+        {
+          "path": "native/msdos86/hello-O0/dos-execution/RESULT.BIN",
+          "before": {
+            "bytes": 2,
+            "sha256": "96a296d224f285c67bee93c30f8a309157f0daa35dc5b87e410b78630a09cfc7"
+          },
+          "after": {
+            "bytes": 2,
+            "sha256": "47dc540c94ceb704a23875c11273e16bb0b8a87aed84de911f2133568115f254"
+          },
+          "replacementHex": "0100",
+          "fileDigestRepaired": true
+        }
+      ],
+      "mutatedReceipt": {
+        "bytes": 1820571,
+        "sha256": "bd3dbc220e5a8e08826979192b043d38e421fbddbc5e53f3b9a8860fabe1467b"
+      }
+    },
+    {
+      "control": "guest-exit-one-dos386",
+      "passed": true,
+      "rejected": true,
+      "error": "actual DOS termination word",
+      "observedDosExecutions": null,
+      "mutations": [
+        {
+          "path": "native/msdos386/hello-O0/dos-execution/RESULT.BIN",
+          "before": {
+            "bytes": 2,
+            "sha256": "96a296d224f285c67bee93c30f8a309157f0daa35dc5b87e410b78630a09cfc7"
+          },
+          "after": {
+            "bytes": 2,
+            "sha256": "47dc540c94ceb704a23875c11273e16bb0b8a87aed84de911f2133568115f254"
+          },
+          "replacementHex": "0100",
+          "fileDigestRepaired": true
+        }
+      ],
+      "mutatedReceipt": {
+        "bytes": 1820571,
+        "sha256": "ba2ed377bf8a1f4c815b8198190748a27382af81141f780d734bac525c4e2bed"
+      }
+    },
+    {
+      "control": "wrong-stdout",
+      "passed": true,
+      "rejected": true,
+      "error": "actual exact source-pinned stdout",
+      "observedDosExecutions": null,
+      "mutations": [
+        {
+          "path": "native/msdos386/hello-O0/dos-execution/STDOUT.TXT",
+          "before": {
+            "bytes": 16,
+            "sha256": "8e2f74534441e3edfc058d68f8846c3bf6bab01b1b0f36c614fc70d3d80501ea"
+          },
+          "after": {
+            "bytes": 14,
+            "sha256": "d86baa1524f05e9df3dab7c25ab790ee2a8d4fb52b6f85adaca0a55e14b67ba7"
+          },
+          "replacementHex": "57524f4e47204f55545055540d0a",
+          "fileDigestRepaired": true
+        }
+      ],
+      "mutatedReceipt": {
+        "bytes": 1820563,
+        "sha256": "efce0c383990e5aadd007bbf96edc311da4f9fa2e57aa1dc1814f4c7537a8bc2"
+      }
+    },
+    {
+      "control": "absent-dpmi-proof",
+      "passed": true,
+      "rejected": true,
+      "error": "exact DOS file membership",
+      "observedDosExecutions": null,
+      "mutations": [
+        {
+          "path": "native/msdos386/hello-O0/dos-execution/DPMI.BIN",
+          "before": {
+            "bytes": 4,
+            "sha256": "6b1e73a0094b7b812d3b9e22cffb4f8239319847522c4fa103753b6950020f93"
+          },
+          "after": null,
+          "replacementHex": null,
+          "fileDigestRepaired": true
+        }
+      ],
+      "mutatedReceipt": {
+        "bytes": 1820415,
+        "sha256": "430fff699814933a1f3fa8e68ce157ad83f5cd69b3dece884c64808ed06d58e7"
+      }
+    },
+    {
+      "control": "no-32bit-dpmi-host",
+      "passed": true,
+      "rejected": true,
+      "error": "actual installed 32-bit DPMI host proof",
+      "observedDosExecutions": null,
+      "mutations": [
+        {
+          "path": "native/msdos386/hello-O0/dos-execution/DPMI.BIN",
+          "before": {
+            "bytes": 4,
+            "sha256": "6b1e73a0094b7b812d3b9e22cffb4f8239319847522c4fa103753b6950020f93"
+          },
+          "after": {
+            "bytes": 4,
+            "sha256": "df3f619804a92fdb4057192dc43dd748ea778adc52bc498ce80524c014b81119"
+          },
+          "replacementHex": "00000000",
+          "fileDigestRepaired": true
+        }
+      ],
+      "mutatedReceipt": {
+        "bytes": 1820571,
+        "sha256": "560a360a08dddca1ad7e5cbc329f14f9f35dafb19583fa358a02de5e7f22e4ee"
+      }
+    },
+    {
+      "control": "wrong-startup-marker",
+      "passed": true,
+      "rejected": true,
+      "error": "actual DPMI startup marker",
+      "observedDosExecutions": null,
+      "mutations": [
+        {
+          "path": "native/msdos386/hello-O0/dos-execution/DPMIOK.TXT",
+          "before": {
+            "bytes": 7,
+            "sha256": "5f14c516e0c7a2be0aa613a98a475138fe4e5824bd7715e51ae46652059c709b"
+          },
+          "after": {
+            "bytes": 8,
+            "sha256": "53e6f628e00e033372a1c4e452422910af1477ae62abffd80289ff855cce2b2a"
+          },
+          "replacementHex": "4641494c45440d0a",
+          "fileDigestRepaired": true
+        }
+      ],
+      "mutatedReceipt": {
+        "bytes": 1820573,
+        "sha256": "a1b2e43c3bb77df7e2e24c63aafa6dc6e15b50e9beca2fe746faf12d26d88f00"
+      }
+    },
+    {
+      "control": "absent-cell",
+      "passed": true,
+      "rejected": true,
+      "error": "native: complete actual cell membership/order",
+      "observedDosExecutions": null,
+      "mutations": [
+        {
+          "removedCell": [
+            "msdos386",
+            "c",
+            "console",
+            "hello",
+            0
+          ],
+          "summaryCountsRepaired": true
+        }
+      ],
+      "mutatedReceipt": {
+        "bytes": 1806539,
+        "sha256": "8c11f4161285d2128af2602181eafbc0551ee0e350afce1c6dcc468f326b002f"
+      }
+    },
+    {
+      "control": "cwsdpmi-copy-mismatch",
+      "passed": true,
+      "rejected": true,
+      "error": "actual CWSDPMI executable copy: byte identity",
+      "observedDosExecutions": null,
+      "mutations": [
+        {
+          "path": "native/msdos386/hello-O0/dos-execution/CWSDPMI.EXE",
+          "before": {
+            "bytes": 21325,
+            "sha256": "2de899fecaa90632b8b9bdfc0305cb0375e59ae252c37e32d06c1ed3f98a8f44"
+          },
+          "after": {
+            "bytes": 21326,
+            "sha256": "6cda5c035bc3c7b77c00d997385e8e9c8e8b263a4b14ace1fc1bab952f37eda7"
+          },
+          "replacementHex": null,
+          "fileDigestRepaired": true
+        }
+      ],
+      "mutatedReceipt": {
+        "bytes": 1820571,
+        "sha256": "68a6d952f5b2bf7432fbc285280544d3257c45452a86f405158a689ca87420bc"
+      }
+    }
+  ]
+}

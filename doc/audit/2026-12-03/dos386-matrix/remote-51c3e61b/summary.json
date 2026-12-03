@@ -1,0 +1,411 @@
+{
+  "schemaVersion": 1,
+  "status": "passed",
+  "scope": "Original full CI qualification and independently verified selected-file retention; portable retained replay result is recorded separately.",
+  "sourceRevision": "51c3e61b190763f50ec0fa6d0576d6bb7a2954ef",
+  "sourceGitTree": "ec3fb965a7abba79721e8fc7394036617c1fba5d",
+  "sourceInventory": {
+    "files": 9530,
+    "sha256": "50231e4a93615281f3fd17b208858b439fc3c0d603bdcbf75fe473ed066840f2"
+  },
+  "originalArtifact": {
+    "id": 15687554174,
+    "bytes": 208792630,
+    "sha256": "1d6d1f5463247a6a17c7cfba0b0055e88103fbe64445e989ff91ea1b9560a41d"
+  },
+  "workflowRun": 47036602915,
+  "originalAudit": {
+    "path": "original-audit-summary.json",
+    "bytes": 319770,
+    "sha256": "71503eb81246358d3be79490c584bc6e3f85e31c75684d62b52a6dc3209fd241"
+  },
+  "originalInventory": {
+    "path": "original-files.json.gz",
+    "bytes": 936285,
+    "sha256": "df120a1bd461a94f1a1f2e9aa375abeffe1370e3046649deb35082a5e7fa5542",
+    "decodedBytes": 6311961,
+    "decodedSha256": "9f8d7828cddc800a79de7003091b114c812a74afc4c0095f17ab30ad568ec3d0"
+  },
+  "selectedArchive": {
+    "path": "retained-evidence.tar.xz",
+    "bytes": 61947192,
+    "sha256": "564cb8fa54c05e119ee130488416f1ad4bb7b43d1d23eaee529e176b2e9fced9"
+  },
+  "archiveParts": [
+    {
+      "path": "retained-evidence.tar.xz.part01",
+      "bytes": 8000000,
+      "sha256": "5781607991cd7270d0e9961cb56b4a5f42d0a45c122aaeb599d7589407d4233a"
+    },
+    {
+      "path": "retained-evidence.tar.xz.part02",
+      "bytes": 8000000,
+      "sha256": "fce404ea8a9a1c93e4bb370494dd1a2d8300f35ccd1a59e43fcc0ac05840bd8b"
+    },
+    {
+      "path": "retained-evidence.tar.xz.part03",
+      "bytes": 8000000,
+      "sha256": "37bb54d5db1d38a32799b0e3fa65700f96fd5c5eb2c31118ec405a0a88c6baf0"
+    },
+    {
+      "path": "retained-evidence.tar.xz.part04",
+      "bytes": 8000000,
+      "sha256": "43715bbe4d9431d6bc1c9e89e3857eb32a8a73183d8b28c7d2585451ef04a88e"
+    },
+    {
+      "path": "retained-evidence.tar.xz.part05",
+      "bytes": 8000000,
+      "sha256": "e83b1989e21846d5e8a09251b58ffcc2a6419f74ed6134c9985e6a6e0426b314"
+    },
+    {
+      "path": "retained-evidence.tar.xz.part06",
+      "bytes": 8000000,
+      "sha256": "0468207c20bb1978cc9a7cd8f9b2b480fe68dfdea15a3a317947f45fc77cdd52"
+    },
+    {
+      "path": "retained-evidence.tar.xz.part07",
+      "bytes": 8000000,
+      "sha256": "d5d2a5c5b2682b733ced2d77eb7055b9c0618ebbb64ef1d136d4e4245f8da3fe"
+    },
+    {
+      "path": "retained-evidence.tar.xz.part08",
+      "bytes": 5947192,
+      "sha256": "0136d7a6aa71caa4d07b04e119cdee57d41b4df85b29da613ce5f6674954ba0e"
+    }
+  ],
+  "retention": {
+    "originalFileCount": 38710,
+    "originalFileBytes": 582448757,
+    "retainedFileCount": 24476,
+    "retainedDirectoryCount": 5247,
+    "retainedFileBytes": 455835425,
+    "omittedFileCount": 14234,
+    "omittedFileBytes": 126613332,
+    "qualificationReportCount": 93,
+    "verification": {
+      "originalContainerIdentityRechecked": true,
+      "allOriginalMembersIndependentlyRehashed": true,
+      "auditorOriginalInventoryCopiedUnchanged": true,
+      "originalInventoryBoundToPassedOriginalAudit": true,
+      "includedAndOmittedPartitionEveryOriginalFileExactlyOnce": true,
+      "everyOriginalQualificationReportRetained": true,
+      "reopenedArchive": true,
+      "exactMembership": true,
+      "allOriginalAndArchivedFileBytesEqual": true,
+      "allOriginalAndArchivedModesEqual": true,
+      "fileDigestsRechecked": true,
+      "reassemblyBytesEqual": true
+    }
+  },
+  "fullMatrices": [
+    {
+      "report": "wasm/targets/chromium/qualification.json",
+      "cellsPerHost": 592,
+      "summary": {
+        "native": {
+          "cells": 592,
+          "compiled": 592,
+          "nativeByteMatches": 0,
+          "executionsPassed": 460,
+          "executionsFailed": 0,
+          "executionsNotRun": 132
+        },
+        "node": {
+          "cells": 592,
+          "compiled": 592,
+          "nativeByteMatches": 592,
+          "executionsPassed": 460,
+          "executionsFailed": 0,
+          "executionsNotRun": 132
+        },
+        "chromium": {
+          "cells": 592,
+          "compiled": 592,
+          "nativeByteMatches": 592,
+          "executionsPassed": 460,
+          "executionsFailed": 0,
+          "executionsNotRun": 132
+        }
+      },
+      "runnerIdentities": {
+        "msdos86": {
+          "launcher": {
+            "bytes": 256,
+            "sha256": "8b1a021589d0cd33ae38ec117e009bad3e81e524d1093c7a365ec351af17d24f"
+          },
+          "emulatorSha256": "bbd53de9caa572c3712b5578476e26b20f4003a171e068f965aede2c456f9d9c",
+          "cwsdpmiSha256": null
+        },
+        "msdos386": {
+          "launcher": {
+            "bytes": 256,
+            "sha256": "16f0590d1b1a22fd79494e12e0f61640edce32e46481c076f07779fb3cb54f1d"
+          },
+          "emulatorSha256": "bbd53de9caa572c3712b5578476e26b20f4003a171e068f965aede2c456f9d9c",
+          "cwsdpmiSha256": "2de899fecaa90632b8b9bdfc0305cb0375e59ae252c37e32d06c1ed3f98a8f44"
+        }
+      }
+    },
+    {
+      "report": "wasm/targets/firefox/qualification.json",
+      "cellsPerHost": 592,
+      "summary": {
+        "native": {
+          "cells": 592,
+          "compiled": 592,
+          "nativeByteMatches": 0,
+          "executionsPassed": 460,
+          "executionsFailed": 0,
+          "executionsNotRun": 132
+        },
+        "firefox": {
+          "cells": 592,
+          "compiled": 592,
+          "nativeByteMatches": 592,
+          "executionsPassed": 460,
+          "executionsFailed": 0,
+          "executionsNotRun": 132
+        }
+      },
+      "runnerIdentities": {
+        "msdos86": {
+          "launcher": {
+            "bytes": 256,
+            "sha256": "8b1a021589d0cd33ae38ec117e009bad3e81e524d1093c7a365ec351af17d24f"
+          },
+          "emulatorSha256": "bbd53de9caa572c3712b5578476e26b20f4003a171e068f965aede2c456f9d9c",
+          "cwsdpmiSha256": null
+        },
+        "msdos386": {
+          "launcher": {
+            "bytes": 256,
+            "sha256": "16f0590d1b1a22fd79494e12e0f61640edce32e46481c076f07779fb3cb54f1d"
+          },
+          "emulatorSha256": "bbd53de9caa572c3712b5578476e26b20f4003a171e068f965aede2c456f9d9c",
+          "cwsdpmiSha256": "2de899fecaa90632b8b9bdfc0305cb0375e59ae252c37e32d06c1ed3f98a8f44"
+        }
+      }
+    },
+    {
+      "report": "wasm/targets/webkit/qualification.json",
+      "cellsPerHost": 592,
+      "summary": {
+        "native": {
+          "cells": 592,
+          "compiled": 592,
+          "nativeByteMatches": 0,
+          "executionsPassed": 460,
+          "executionsFailed": 0,
+          "executionsNotRun": 132
+        },
+        "webkit": {
+          "cells": 592,
+          "compiled": 592,
+          "nativeByteMatches": 592,
+          "executionsPassed": 460,
+          "executionsFailed": 0,
+          "executionsNotRun": 132
+        }
+      },
+      "runnerIdentities": {
+        "msdos86": {
+          "launcher": {
+            "bytes": 256,
+            "sha256": "8b1a021589d0cd33ae38ec117e009bad3e81e524d1093c7a365ec351af17d24f"
+          },
+          "emulatorSha256": "bbd53de9caa572c3712b5578476e26b20f4003a171e068f965aede2c456f9d9c",
+          "cwsdpmiSha256": null
+        },
+        "msdos386": {
+          "launcher": {
+            "bytes": 256,
+            "sha256": "16f0590d1b1a22fd79494e12e0f61640edce32e46481c076f07779fb3cb54f1d"
+          },
+          "emulatorSha256": "bbd53de9caa572c3712b5578476e26b20f4003a171e068f965aede2c456f9d9c",
+          "cwsdpmiSha256": "2de899fecaa90632b8b9bdfc0305cb0375e59ae252c37e32d06c1ed3f98a8f44"
+        }
+      }
+    }
+  ],
+  "dosExecutionObservations": 364,
+  "distinctDosCellsPerGroup": {
+    "msdos86": 24,
+    "msdos386": 28,
+    "total": 52
+  },
+  "controls": {
+    "status": "passed",
+    "protocolGroups": 32,
+    "realCases": 16
+  },
+  "remoteOccam": [
+    {
+      "auditStatus": "passed",
+      "qualificationStatus": "passed",
+      "cases": 64,
+      "passes": 64,
+      "receipt": "wasm/occam-dos/qualification.json",
+      "receiptIdentity": {
+        "bytes": 549325,
+        "sha256": "058fbd6c1675c07130edde49fdbf30cd88f360c49de8dae5f9f603839aedbde5"
+      }
+    }
+  ],
+  "packages": {
+    "full": {
+      "archive": {
+        "bytes": 13682862,
+        "sha256": "6a3698a6050d0274024787f0627159af337d79c4b05fef7289be1292f165a080"
+      },
+      "manifest": {
+        "bytes": 208290,
+        "sha256": "cc4c1bdfd9547ba445dd45e968861b4320c01c63b0ad4949245d09ed589118ea"
+      },
+      "files": 146,
+      "payloads": 551,
+      "archives": 218,
+      "wasmModules": 61,
+      "source": {
+        "changedPaths": [],
+        "dirty": false,
+        "repository": "https://github.com/CrispStrobe/ack",
+        "revision": "51c3e61b190763f50ec0fa6d0576d6bb7a2954ef",
+        "sourceFileCount": 9530,
+        "sourceTreeSha256": "50231e4a93615281f3fd17b208858b439fc3c0d603bdcbf75fe473ed066840f2"
+      }
+    },
+    "mips": {
+      "archive": {
+        "bytes": 1714990,
+        "sha256": "4afe264edccab0b1f391b4ea4b561492b3323652d57ea2c2d2530e65fb2c85b9"
+      },
+      "manifest": {
+        "bytes": 40332,
+        "sha256": "7cc5254050b75272af1750c39e360b407e2ddf184bbbe119fa880b9646de7fb5"
+      },
+      "files": 58,
+      "payloads": 103,
+      "archives": 10,
+      "wasmModules": 17,
+      "source": {
+        "changedPaths": [],
+        "dirty": false,
+        "repository": "https://github.com/CrispStrobe/ack",
+        "revision": "51c3e61b190763f50ec0fa6d0576d6bb7a2954ef",
+        "sourceFileCount": 9530,
+        "sourceTreeSha256": "50231e4a93615281f3fd17b208858b439fc3c0d603bdcbf75fe473ed066840f2"
+      }
+    }
+  },
+  "independentFullAndMipsBuilds": {
+    "commonPayloads": 103,
+    "commonArchives": 10,
+    "differentPayloads": [],
+    "commonWasmModules": 17,
+    "differentWasmModules": [],
+    "scope": "Independent full and isolated MIPS builds within one Linux CI job; not cross-host/full-package reproducibility"
+  },
+  "emRegeneration": {
+    "members": 2460,
+    "archives": 34,
+    "recipesScheduledAndExecuted": 2528,
+    "rawArchiveChanges": 34,
+    "orderedMemberPayloadsAndZeroPadding": "passed",
+    "normalizedPackageIdentity": "passed"
+  },
+  "otherQualificationTopLevelScan": {
+    "reports": 93,
+    "explicitStatusPassed": 65,
+    "explicitBooleanPassed": 22,
+    "missingTopLevelStatus": 8
+  },
+  "ci": {
+    "record": "../ci/summary.json",
+    "applicableSuccessfulJobs": 5,
+    "policySkippedJobs": 2,
+    "wasmSuccessfulSteps": 69
+  },
+  "predecessorPackageComparison": {
+    "record": "../audit/package-comparison/comparison.json",
+    "status": "passed",
+    "previousSource": "7da0314f44e7902cfb914c183a2befd2158b3475",
+    "assets": {
+      "previousCount": 145,
+      "newCount": 145,
+      "identicalCount": 145,
+      "differences": {}
+    },
+    "payloads": {
+      "previousCount": 551,
+      "newCount": 551,
+      "identicalCount": 551,
+      "archives": 218,
+      "identicalArchives": 218,
+      "differences": {}
+    },
+    "provenance": "Distinct source/native manifests retained; actual assets and normalized payloads compared."
+  },
+  "portableReplay": {
+    "script": "../audit/replay-full-retained.py",
+    "status": "passed",
+    "record": "../audit/full-retained-replay/summary.json",
+    "receipt": {
+      "bytes": 332605,
+      "sha256": "7549170c37e62e8b73e939c1e58c060fb4a14113fd942698fb2f8e07588ad542"
+    },
+    "requiredOriginalMembers": {
+      "path": "required-original-members.json",
+      "bytes": 2180344,
+      "sha256": "c6d788e751b3924622b30ba2eda55a43609a330b172937dc2c1259adf639ba2c",
+      "files": 10686,
+      "fileBytes": 373240243
+    },
+    "retentionVerification": {
+      "archive": {
+        "path": "retained-evidence.tar.xz",
+        "bytes": 61947192,
+        "sha256": "564cb8fa54c05e119ee130488416f1ad4bb7b43d1d23eaee529e176b2e9fced9"
+      },
+      "parts": 8,
+      "files": 24476,
+      "directories": 5247,
+      "fileBytes": 455835425,
+      "inventoryCompressed": {
+        "bytes": 885902,
+        "sha256": "89ead200c1383f5f015f2d55e5dd277de27efbb1b332bc664476541e04e19281"
+      },
+      "inventoryDecoded": {
+        "bytes": 9641650,
+        "sha256": "0ffd72bd07f17b2caa42c8ad06b87af8b7801a67b0456778ce2457c397eca80f"
+      },
+      "exactMembership": true,
+      "allBytesAndModesVerified": true
+    },
+    "limits": [
+      "Selected retained files are bound to the complete original inventory and the independently passed original audit.",
+      "Original Actions ZIP identity is recorded separately; this replay does not reconstruct or rehash that absent ZIP container.",
+      "Every original file read by these checks is mandatory; every original qualification report is retained.",
+      "No new compiler, browser or DOS execution; original file bytes, source expectations and package/EM relationships are rechecked.",
+      "Other target execution receipts and other qualification reports preserve their original narrower audit scope."
+    ]
+  },
+  "localEvidence": {
+    "record": "../local-51c3e61b/summary.json",
+    "originalOccamStatus": "failed",
+    "originalOccamPassed": 63,
+    "retryOccamStatus": "failed",
+    "retryOccamPassed": 62,
+    "casesPerAttempt": 64,
+    "effectOfRemotePass": "None: both original local failure observations and focused replay remain unchanged; no cause is inferred."
+  },
+  "limits": [
+    "This selected tar.xz has a different identity from the original Actions ZIP and does not reconstruct that ZIP.",
+    "Every selected original file is retained byte-for-byte; other original raw evidence is inventoried but not deeply replayed.",
+    "Deep DOS guest checks are distinct from broader target receipt checks and top-level qualification scans.",
+    "No new compiler, browser or emulator execution is performed by retained replay.",
+    "Browser-produced DOS artifacts execute in native DOSBox, not inside the browser.",
+    "Physical hardware, skipped Windows/macOS jobs and 132 explicit execution exclusions are not newly qualified.",
+    "The cause of earlier local Occam timeouts remains unproven.",
+    "The complete remote native staging tree was absent from the original full artifact; toolchain identities and package relationships are checked from source-bound receipts."
+  ]
+}

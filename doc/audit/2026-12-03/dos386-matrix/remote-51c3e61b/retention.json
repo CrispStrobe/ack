@@ -1,0 +1,176 @@
+{
+  "schemaVersion": 1,
+  "status": "passed",
+  "scope": "Retention byte/mode verification. The original full audit and selected retained archive have distinct container identities.",
+  "sourceRevision": "51c3e61b190763f50ec0fa6d0576d6bb7a2954ef",
+  "originalArtifact": {
+    "id": 15687554174,
+    "bytes": 208792630,
+    "sha256": "1d6d1f5463247a6a17c7cfba0b0055e88103fbe64445e989ff91ea1b9560a41d"
+  },
+  "workflowRun": 47036602915,
+  "originalAudit": {
+    "path": "original-audit-summary.json",
+    "bytes": 319770,
+    "sha256": "71503eb81246358d3be79490c584bc6e3f85e31c75684d62b52a6dc3209fd241"
+  },
+  "originalInventory": {
+    "path": "original-files.json.gz",
+    "bytes": 936285,
+    "sha256": "df120a1bd461a94f1a1f2e9aa375abeffe1370e3046649deb35082a5e7fa5542",
+    "decodedBytes": 6311961,
+    "decodedSha256": "9f8d7828cddc800a79de7003091b114c812a74afc4c0095f17ab30ad568ec3d0"
+  },
+  "originalFileCount": 38710,
+  "originalFileBytes": 582448757,
+  "archive": {
+    "path": "retained-evidence.tar.xz",
+    "bytes": 61947192,
+    "sha256": "564cb8fa54c05e119ee130488416f1ad4bb7b43d1d23eaee529e176b2e9fced9"
+  },
+  "parts": [
+    {
+      "path": "retained-evidence.tar.xz.part01",
+      "bytes": 8000000,
+      "sha256": "5781607991cd7270d0e9961cb56b4a5f42d0a45c122aaeb599d7589407d4233a"
+    },
+    {
+      "path": "retained-evidence.tar.xz.part02",
+      "bytes": 8000000,
+      "sha256": "fce404ea8a9a1c93e4bb370494dd1a2d8300f35ccd1a59e43fcc0ac05840bd8b"
+    },
+    {
+      "path": "retained-evidence.tar.xz.part03",
+      "bytes": 8000000,
+      "sha256": "37bb54d5db1d38a32799b0e3fa65700f96fd5c5eb2c31118ec405a0a88c6baf0"
+    },
+    {
+      "path": "retained-evidence.tar.xz.part04",
+      "bytes": 8000000,
+      "sha256": "43715bbe4d9431d6bc1c9e89e3857eb32a8a73183d8b28c7d2585451ef04a88e"
+    },
+    {
+      "path": "retained-evidence.tar.xz.part05",
+      "bytes": 8000000,
+      "sha256": "e83b1989e21846d5e8a09251b58ffcc2a6419f74ed6134c9985e6a6e0426b314"
+    },
+    {
+      "path": "retained-evidence.tar.xz.part06",
+      "bytes": 8000000,
+      "sha256": "0468207c20bb1978cc9a7cd8f9b2b480fe68dfdea15a3a317947f45fc77cdd52"
+    },
+    {
+      "path": "retained-evidence.tar.xz.part07",
+      "bytes": 8000000,
+      "sha256": "d5d2a5c5b2682b733ced2d77eb7055b9c0618ebbb64ef1d136d4e4245f8da3fe"
+    },
+    {
+      "path": "retained-evidence.tar.xz.part08",
+      "bytes": 5947192,
+      "sha256": "0136d7a6aa71caa4d07b04e119cdee57d41b4df85b29da613ce5f6674954ba0e"
+    }
+  ],
+  "retainedFileCount": 24476,
+  "retainedDirectoryCount": 5247,
+  "retainedFileBytes": 455835425,
+  "retainedInventory": {
+    "path": "retained-files.json.gz",
+    "bytes": 885902,
+    "sha256": "89ead200c1383f5f015f2d55e5dd277de27efbb1b332bc664476541e04e19281",
+    "decodedBytes": 9641650,
+    "decodedSha256": "0ffd72bd07f17b2caa42c8ad06b87af8b7801a67b0456778ce2457c397eca80f"
+  },
+  "omittedFileCount": 14234,
+  "omittedFileBytes": 126613332,
+  "omittedInventory": {
+    "path": "omitted-files.json.gz",
+    "bytes": 415019,
+    "sha256": "5c11304b9e1eac0a2719cf9e4ed1312f8a992122f62be57e6c5eae21d6e76b64",
+    "decodedBytes": 7844868,
+    "decodedSha256": "5f4eb21639f913aef3c0d425b852b25c651d3498b7fa3335ac46428ab40a4b47"
+  },
+  "selection": {
+    "path": "selection.json",
+    "bytes": 3098,
+    "sha256": "834e314ad51406af41e6cbc60a1b03bfdd74c57f97469d0e7acf562083ce5875"
+  },
+  "qualificationReportCount": 93,
+  "verification": {
+    "originalContainerIdentityRechecked": true,
+    "allOriginalMembersIndependentlyRehashed": true,
+    "auditorOriginalInventoryCopiedUnchanged": true,
+    "originalInventoryBoundToPassedOriginalAudit": true,
+    "includedAndOmittedPartitionEveryOriginalFileExactlyOnce": true,
+    "everyOriginalQualificationReportRetained": true,
+    "reopenedArchive": true,
+    "exactMembership": true,
+    "allOriginalAndArchivedFileBytesEqual": true,
+    "allOriginalAndArchivedModesEqual": true,
+    "fileDigestsRechecked": true,
+    "reassemblyBytesEqual": true
+  },
+  "archiveMetadata": {
+    "ordering": "sorted directory paths, then sorted file paths",
+    "uid": 0,
+    "gid": 0,
+    "mtime": 0,
+    "format": "PAX tar with xz preset6",
+    "fileModes": "Original ZIP Unix permission bits; raw ZIP external attributes are recorded per file.",
+    "syntheticDirectoryMode": "0755",
+    "originalZipDirectoryEntries": 0
+  },
+  "supplementaryFiles": [
+    {
+      "path": "cwsdpmi/COPYING",
+      "bytes": 18326,
+      "sha256": "9f2e250993c6206fac643824e05e5a0d7d3e0895d9e09a5ce4b12bc2610afc11"
+    },
+    {
+      "path": "cwsdpmi/COPYING.CWS",
+      "bytes": 1692,
+      "sha256": "2047dc5c069fe346c9b8030edcccb49760fb8dedb5a0d78f998e522cdec547a5"
+    },
+    {
+      "path": "cwsdpmi/CSDPMI7B.VER",
+      "bytes": 50,
+      "sha256": "333b2ac917f3d5f5a5483e16540df93b10e065b07d4d7ccced9ffbd9169e9a90"
+    },
+    {
+      "path": "cwsdpmi/CWSDPMI.DOC",
+      "bytes": 9623,
+      "sha256": "4d278854e4ae881ebad408bb9c94dc4072f954875f29dc502b7847e06ba65978"
+    },
+    {
+      "path": "cwsdpmi/CWSDPMI.LSM",
+      "bytes": 599,
+      "sha256": "71bf68b3ce28d62e4a3888637606e0c0a19f03d0968e876fad5ea6c7c3fb6f04"
+    },
+    {
+      "path": "cwsdpmi/SOURCES.ZIP",
+      "bytes": 91059,
+      "sha256": "1a372e61b86c96fb3d35821c3c7d024f3130ef8ea7dad702761fabf50abf04d7"
+    },
+    {
+      "path": "cwsdpmi/origin.json",
+      "bytes": 2436,
+      "sha256": "8eb84b8b36f0f0a62cbec88151b95c99ac156f6764ef3c109b568500f58c957f"
+    }
+  ],
+  "supplementaryScope": "cwsdpmi/ is separate from original ZIP member inventories and selected original-member archive.",
+  "excludedExternalBinaries": [
+    "host DOSBox-X executable",
+    "Emscripten SDK/tool binaries",
+    "host shared-library binaries"
+  ],
+  "externalEvidenceNote": "Actual guest CWSDPMI.EXE copies and deliberate installer controls remain unchanged in original guest evidence; unmodified publisher source and notices accompany the official binary separately.",
+  "originalArtifactMetadata": {
+    "path": "artifact-metadata.json",
+    "bytes": 954,
+    "sha256": "ef36acfe9ad920d907a667fe8d800e4c6d211a8d1cbb9a37ef8a3af22b86eb13"
+  },
+  "selectionReview": {
+    "path": "selection-review.json",
+    "bytes": 1043,
+    "sha256": "2a6f63f53d0d6ed73f80a5fede6ae105a5e8897c7f60d0f495ef9e84155b7cfd"
+  }
+}

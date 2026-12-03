@@ -1,0 +1,26 @@
+{
+  "command": [
+    "python3",
+    "doc/audit/2026-12-03/dos386-matrix/audit/verify-dos-artifact.py",
+    "--repo",
+    ".",
+    "--revision",
+    "51c3e61b190763f50ec0fa6d0576d6bb7a2954ef",
+    "--artifact",
+    "/workspace/scratch/c6ef72d47d2f/dos386-ci-watch/ack-wasm-targets-51c3e61b.zip",
+    "--artifact-sha256",
+    "1d6d1f5463247a6a17c7cfba0b0055e88103fbe64445e989ff91ea1b9560a41d",
+    "--artifact-bytes",
+    "208792630",
+    "--artifact-id",
+    "15687554174",
+    "--workflow-run",
+    "47036602915",
+    "--output",
+    "/workspace/scratch/c6ef72d47d2f/dos386-remote-original-audit-1"
+  ],
+  "workingDirectory": "/workspace/scratch/c6ef72d47d2f/ack",
+  "exitCode": 0,
+  "status": "passed",
+  "retainedResultScope": "Audit summaries, complete original-file identity inventory, adapted helper and package-audit log; extracted raw compiler package is retained in the separate remote archive."
+}

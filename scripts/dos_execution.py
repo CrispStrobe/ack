@@ -1,4 +1,4 @@
-"""Bounded DOS86 execution with the existing INT 21h test launcher.
+"""Bounded DOS86/DOS386 execution with the existing INT 21h test launcher.
 
 DOSBox's exit status describes the emulator, not the DOS program.  A pass also
 requires the launcher's exact DOS termination word and separate checked output
@@ -16,6 +16,7 @@ import subprocess
 
 ROOT = Path(__file__).resolve().parents[1]
 LAUNCHER = ROOT / "tests/occam/dos-runner.s"
+DPMI_PROBE = ROOT / "tests/wasm/dos-dpmi-probe.s"
 DEPENDENCIES = ROOT / "tests/occam/dos-test-dependencies.json"
 CONFIGURATION = ("[sdl]\nfullscreen=false\noutput=surface\n[cpu]\ncore=normal\ncycles=max\n"
                  "[mixer]\nnosound=true\n[midi]\nmididevice=none\n"
@@ -77,7 +78,7 @@ def run_process(command, cwd, env, timeout):
     return record
 
 
-def evaluate_dos86_result(executed, files, expected_output):
+def evaluate_dos_result(executed, files, expected_output, *, target="msdos86"):
     """Check retained guest bytes independently of the emulator host status.
 
     ``files`` maps actual directory entry names to bytes.  Fold DOS filenames
@@ -108,6 +109,27 @@ def evaluate_dos86_result(executed, files, expected_output):
         errors.append("DOS stdout does not exactly match the expected output")
     if stderr != b"":
         errors.append("DOS stderr must exist and be empty")
+    startup = {}
+    if target == "msdos386":
+        marker = folded.get("DPMIOK.TXT")
+        probe = folded.get("DPMI.BIN")
+        startup_output = folded.get("DPMIOUT.TXT")
+        if marker != b"READY\r\n":
+            errors.append("CWSDPMI startup and probe did not complete successfully")
+        if "DPMIFAIL.TXT" in folded:
+            errors.append("DOS batch recorded a DPMI startup failure")
+        if startup_output is None:
+            errors.append("CWSDPMI startup output must be retained")
+        if (probe is None or len(probe) != 4 or probe[:2] != b"\x00\x00"
+                or not (int.from_bytes(probe[2:], "little") & 1)):
+            errors.append("DPMI probe must report an installed 32-bit host")
+        startup = {"dpmiStartup": {
+            "markerHex": None if marker is None else marker.hex(),
+            "probeHex": None if probe is None else probe.hex(),
+            "stdoutHex": None if startup_output is None else startup_output.hex(),
+            "failureMarkerPresent": "DPMIFAIL.TXT" in folded}}
+    elif target != "msdos86":
+        errors.append("unsupported DOS execution target")
     return {"status": "failed" if errors else "passed", "errors": errors,
             "stdoutHex": None if actual is None else actual.hex(),
             "stderrHex": None if stderr is None else stderr.hex(),
@@ -117,7 +139,7 @@ def evaluate_dos86_result(executed, files, expected_output):
             "normalizedOutput": None if actual is None else actual.replace(b"\r\n", b"\n").decode("utf-8", errors="replace"),
             "expectedOutput": expected_output, "expectedOutputHex": expected.hex(),
             "expectedExitCode": 0, "expectedDosResultHex": "0000",
-            "guestExitStatusAvailable": True, "normalization": "CRLF to LF only"}
+            "guestExitStatusAvailable": True, "normalization": "CRLF to LF only", **startup}
 
 
 def _verify_files(records):
@@ -127,7 +149,7 @@ def _verify_files(records):
                  "DOS runner input changed: " + name)
 
 
-def verify_dos86_runner(runner):
+def verify_dos_runner(runner):
     """Recheck prepared inputs and pinned shared libraries at the final gate."""
     _verify_files(runner["immutableFiles"])
     _verify_files(runner.get("dependencyFiles", {}))
@@ -135,10 +157,10 @@ def verify_dos86_runner(runner):
              "DOS runner library search path changed")
 
 
-def verify_dos86_execution(record, output):
+def verify_dos_execution(record, output):
     """Rehash retained guest/status bytes when the complete matrix closes."""
     output = Path(output)
-    _require(record["status"] == "passed", "DOS86 execution did not pass")
+    _require(record["status"] == "passed", "DOS execution did not pass")
     files = {}
     for path in output.iterdir():
         _require(not path.is_symlink(), "DOS evidence contains a symbolic link: " + path.name)
@@ -147,17 +169,25 @@ def verify_dos86_execution(record, output):
     observed = {name: {"sha256": hashlib.sha256(data).hexdigest(), "bytes": len(data)}
                 for name, data in sorted(files.items())}
     _require(observed == record["files"], "retained DOS execution files changed")
-    checked = evaluate_dos86_result(record["runnerProcess"], files, record["expectedOutput"])
+    target = "msdos386" if record.get("runner") == "dos386" else "msdos86"
+    _require(record.get("target", target) == target, "DOS execution target disagrees with its runner")
+    checked = evaluate_dos_result(record["runnerProcess"], files, record["expectedOutput"], target=target)
     _require(checked["status"] == "passed", "retained DOS result no longer passes")
     _require(json.loads((output / "execution.json").read_text()) == record,
              "retained DOS execution receipt changed")
 
 
-def prepare_dos86_runner(native_ack, dosbox, flavor, output, timeout,
-                         dependency_receipt=None):
+def prepare_dos_runner(native_ack, dosbox, flavor, output, timeout,
+                       dependency_receipt=None, *, target="msdos86", cwsdpmi=None):
     """Build and identify a fresh launcher using the matrix's native compiler."""
     _timeout(timeout)
+    _require(target in ("msdos86", "msdos386"), "unsupported DOS execution target")
     _require(flavor in ("dosbox", "dosbox-x"), "unsupported DOSBox flavor")
+    _require(target == "msdos386" or cwsdpmi is None, "DOS86 does not use CWSDPMI")
+    if target == "msdos386":
+        _require(cwsdpmi is not None, "DOS386 requires a CWSDPMI executable")
+        cwsdpmi = Path(cwsdpmi).resolve(strict=True)
+        _require(cwsdpmi.is_file() and cwsdpmi.stat().st_size > 0, "CWSDPMI executable is missing or empty")
     native_ack = Path(native_ack).resolve(strict=True)
     dosbox = Path(shutil.which(str(dosbox)) or dosbox).resolve(strict=True)
     _require(native_ack.is_file() and os.access(native_ack, os.X_OK), "native ACK is not executable")
@@ -170,7 +200,8 @@ def prepare_dos86_runner(native_ack, dosbox, flavor, output, timeout,
     launcher = output / "RUNNER.COM"
     env = dict(os.environ, ACKDIR=str(native_ack.parent.parent),
                SDL_VIDEODRIVER="dummy", SDL_AUDIODRIVER="dummy")
-    report = {"status": "preparing", "kind": "dos86",
+    report = {"status": "preparing", "kind": "dos386" if target == "msdos386" else "dos86",
+              "target": target, "programName": "TEST.EXE" if target == "msdos386" else "TEST.COM",
               "flavor": flavor, "command": [str(dosbox)], "sha256": _sha(dosbox),
               "normalizeCRLF": True, "guestExitStatusUnavailable": False,
               "configuration": CONFIGURATION, "libraryPath": os.environ.get("LD_LIBRARY_PATH", ""),
@@ -178,6 +209,8 @@ def prepare_dos86_runner(native_ack, dosbox, flavor, output, timeout,
                                  "launcherSource": _identity(LAUNCHER), "configuration": _identity(config),
                                  "adapter": _identity(Path(__file__))},
               "dependencyFiles": {}}
+    if target == "msdos386":
+        report["immutableFiles"].update(cwsdpmi=_identity(cwsdpmi), dpmiProbeSource=_identity(DPMI_PROBE))
     try:
         revision, tree = subprocess.check_output(
             ["git", "log", "-1", "--format=%H%n%T"], cwd=ROOT, text=True, timeout=10).splitlines()
@@ -189,6 +222,9 @@ def prepare_dos86_runner(native_ack, dosbox, flavor, output, timeout,
                      "DOS provisioning receipt has a different dependency manifest")
             _require(receipt.get("dosboxSha256") == report["sha256"],
                      "DOS provisioning receipt identifies a different emulator")
+            if target == "msdos386":
+                _require(receipt.get("cwsdpmiSha256") == report["immutableFiles"]["cwsdpmi"]["sha256"],
+                         "DOS provisioning receipt identifies a different CWSDPMI executable")
             _require(receipt.get("headlessDosProbe", {}).get("exitCode") == 0
                      and receipt["headlessDosProbe"].get("outputHex") == b"DOS-DEPENDENCIES-OK\r\n".hex(),
                      "DOS provisioning receipt has no passing headless probe")
@@ -207,13 +243,24 @@ def prepare_dos86_runner(native_ack, dosbox, flavor, output, timeout,
         version_bytes = bytes.fromhex(version["stdoutHex"]) + bytes.fromhex(version["stderrHex"])
         _require(version["exitCode"] in (0, 1) and not version["timedOut"] and not version.get("error")
                  and b"dosbox" in version_bytes.lower(), "DOSBox version probe failed")
-        command = [native_ack, "-mmsdos86", "-o", launcher, LAUNCHER]
+        command = [native_ack, "-mmsdos86", "-o", launcher]
+        if target == "msdos386":
+            command.append("-DTARGET386=1")
+        command.append(LAUNCHER)
         report["compileLauncher"] = run_process(command, output, env, timeout)
         compiled = report["compileLauncher"]
         _require(compiled["exitCode"] == 0 and not compiled["timedOut"] and not compiled.get("error")
-                 and launcher.is_file() and launcher.stat().st_size > 0, "could not build the DOS86 launcher")
+                 and launcher.is_file() and launcher.stat().st_size > 0, "could not build the DOS launcher")
         report["immutableFiles"]["launcher"] = _identity(launcher)
-        verify_dos86_runner(report)
+        if target == "msdos386":
+            probe = output / "DPMIPRB.COM"
+            report["compileDpmiProbe"] = run_process(
+                [native_ack, "-mmsdos86", "-o", probe, DPMI_PROBE], output, env, timeout)
+            compiled = report["compileDpmiProbe"]
+            _require(compiled["exitCode"] == 0 and not compiled["timedOut"] and not compiled.get("error")
+                     and probe.is_file() and probe.stat().st_size > 0, "could not build the DPMI startup probe")
+            report["immutableFiles"]["dpmiProbe"] = _identity(probe)
+        verify_dos_runner(report)
         report["status"] = "available"
     except BaseException as error:
         report.update(status="failed", error=str(error))
@@ -223,20 +270,23 @@ def prepare_dos86_runner(native_ack, dosbox, flavor, output, timeout,
     return report
 
 
-def execute_dos86_artifact(artifact, expected_output, runner, output, timeout):
+def execute_dos_artifact(artifact, expected_output, runner, output, timeout):
     """Execute unchanged emitted bytes in an isolated fresh mounted directory."""
-    report = {"status": "failed", "runner": runner["kind"], "errors": [],
+    target = "msdos386" if runner["kind"] == "dos386" else "msdos86"
+    report = {"status": "failed", "runner": runner["kind"], "target": target, "errors": [],
               "expectedOutput": expected_output, "expectedExitCode": 0,
               "expectedDosResultHex": "0000", "guestExitStatusAvailable": True}
     output = Path(output).absolute()
     created = False
     try:
         _timeout(timeout)
-        _require(runner["status"] == "available", "DOS86 runner is unavailable")
+        _require(runner["status"] == "available", "DOS runner is unavailable")
         _require(not output.exists() and not output.is_symlink(),
                  "use a fresh DOS execution directory; existing results are stale")
         _require(not any(character in str(output) for character in ('"', '\n', '\r', '\0')),
                  "DOS mount path contains unsupported command characters")
+        _require(runner["kind"] in ("dos86", "dos386") and runner.get("target", target) == target,
+                 "DOS runner has an inconsistent target")
         _verify_files(runner["immutableFiles"])
         _require(os.environ.get("LD_LIBRARY_PATH", "") == runner["libraryPath"],
                  "DOS runner library search path changed")
@@ -245,20 +295,35 @@ def execute_dos86_artifact(artifact, expected_output, runner, output, timeout):
         output.mkdir(parents=True, exist_ok=False)
         created = True
         copied = {}
-        for name, path in (("TEST.COM", artifact),
-                           ("RUNNER.COM", Path(runner["immutableFiles"]["launcher"]["path"])),
-                           ("dosbox.conf", Path(runner["immutableFiles"]["configuration"]["path"]))):
+        program_name = "TEST.EXE" if target == "msdos386" else "TEST.COM"
+        inputs = [(program_name, artifact),
+                  ("RUNNER.COM", Path(runner["immutableFiles"]["launcher"]["path"])),
+                  ("dosbox.conf", Path(runner["immutableFiles"]["configuration"]["path"]))]
+        if target == "msdos386":
+            inputs += [("CWSDPMI.EXE", Path(runner["immutableFiles"]["cwsdpmi"]["path"])),
+                       ("DPMIPRB.COM", Path(runner["immutableFiles"]["dpmiProbe"]["path"]))]
+        for name, path in inputs:
             destination = output / name
             shutil.copyfile(path, destination)
             copied[name] = _identity(destination)
-        _require(copied["TEST.COM"]["sha256"] == original["sha256"], "copied DOS artifact differs")
+        _require(copied[program_name]["sha256"] == original["sha256"], "copied DOS artifact differs")
         batch = output / "RUN.BAT"
-        batch.write_bytes(b"@echo off\r\nRUNNER.COM\r\nexit\r\n")
+        if target == "msdos386":
+            batch.write_bytes(b"@echo off\r\nCWSDPMI -p -s- > DPMIOUT.TXT\r\n"
+                              b"if errorlevel 1 goto dpmi_failed\r\n"
+                              b"DPMIPRB.COM\r\nif errorlevel 1 goto dpmi_failed\r\n"
+                              b"echo READY>DPMIOK.TXT\r\nRUNNER.COM\r\ngoto done\r\n"
+                              b":dpmi_failed\r\necho FAILED>DPMIFAIL.TXT\r\n:done\r\nexit\r\n")
+        else:
+            batch.write_bytes(b"@echo off\r\nRUNNER.COM\r\nexit\r\n")
         copied["RUN.BAT"] = _identity(batch)
         report.update(artifact=original, inputFiles=copied,
                       launcherSha256=copied["RUNNER.COM"]["sha256"],
                       configurationSha256=copied["dosbox.conf"]["sha256"],
                       emulatorSha256=runner["sha256"], timeoutSeconds=timeout)
+        if target == "msdos386":
+            report.update(cwsdpmiSha256=copied["CWSDPMI.EXE"]["sha256"],
+                          dpmiProbeSha256=copied["DPMIPRB.COM"]["sha256"])
         flags = ["-fastlaunch"] if runner["flavor"] == "dosbox-x" else []
         command = [*runner["command"], *flags, "-conf", output / "dosbox.conf",
                    "-c", 'mount c "' + str(output) + '"', "-c", "c:", "-c", "RUN.BAT"]
@@ -274,7 +339,7 @@ def execute_dos86_artifact(artifact, expected_output, runner, output, timeout):
             _require(not path.is_symlink(), "DOS execution created a symbolic link: " + path.name)
             if path.is_file():
                 files[path.name] = path.read_bytes()
-        report.update(evaluate_dos86_result(executed, files, expected_output))
+        report.update(evaluate_dos_result(executed, files, expected_output, target=target))
         report["files"] = {name: {"sha256": hashlib.sha256(data).hexdigest(), "bytes": len(data)}
                            for name, data in sorted(files.items())}
         _verify_files(copied)
@@ -287,3 +352,25 @@ def execute_dos86_artifact(artifact, expected_output, runner, output, timeout):
         if created:
             _write_json(output / "execution.json", report)
     return report
+
+
+# Keep the DOS86 API for existing callers and retained evidence replayers.
+# Its protocol and prepared bytes are unchanged; both targets share one checker.
+def evaluate_dos86_result(executed, files, expected_output):
+    return evaluate_dos_result(executed, files, expected_output)
+
+
+def prepare_dos86_runner(native_ack, dosbox, flavor, output, timeout, dependency_receipt=None):
+    return prepare_dos_runner(native_ack, dosbox, flavor, output, timeout, dependency_receipt)
+
+
+def execute_dos86_artifact(artifact, expected_output, runner, output, timeout):
+    return execute_dos_artifact(artifact, expected_output, runner, output, timeout)
+
+
+def verify_dos86_runner(runner):
+    return verify_dos_runner(runner)
+
+
+def verify_dos86_execution(record, output):
+    return verify_dos_execution(record, output)

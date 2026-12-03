@@ -1,0 +1,124 @@
+{
+  "auditStatus": "passed",
+  "source": "51c3e61b190763f50ec0fa6d0576d6bb7a2954ef",
+  "replayScript": {
+    "bytes": 17668,
+    "sha256": "f96016a64fad9fd9ebb925a78a7f13badea8b815390a84339104a5fe21b9a9d7"
+  },
+  "errors": [],
+  "retention": {
+    "archive": {
+      "path": "retained-evidence.tar.xz",
+      "bytes": 5725384,
+      "sha256": "adb2526e44d7e77c9309d89730d6618e2155607bebb4c75c4df924b3d6dfee19"
+    },
+    "parts": 1,
+    "files": 3377,
+    "directories": 427,
+    "fileBytes": 38163826,
+    "inventoryCompressed": {
+      "bytes": 87835,
+      "sha256": "66c1286ed556ef55298d27a5c25350c0b02e119161c2f7acc5d3108ed039afdd"
+    },
+    "inventoryDecoded": {
+      "bytes": 1578670,
+      "sha256": "d4d38bd2f08dd85b2fbf25593a00a854d35a8efa78ce6d0f6135e5ad60148e12"
+    },
+    "exactMembership": true,
+    "allBytesAndModesVerified": true
+  },
+  "auditCommand": [
+    "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/bin/python3",
+    "/workspace/scratch/c6ef72d47d2f/ack/doc/audit/2026-12-03/dos386-matrix/audit/verify-dos-artifact.py",
+    "--repo",
+    "/workspace/scratch/c6ef72d47d2f/ack",
+    "--revision",
+    "51c3e61b190763f50ec0fa6d0576d6bb7a2954ef",
+    "--local-matrix",
+    "node=/workspace/scratch/c6ef72d47d2f/dos386-retained-replay-inventory-binding/extracted/qualification/node",
+    "--controls",
+    "/workspace/scratch/c6ef72d47d2f/dos386-retained-replay-inventory-binding/extracted/qualification/controls",
+    "--occam-evidence",
+    "failed=/workspace/scratch/c6ef72d47d2f/dos386-retained-replay-inventory-binding/extracted/qualification/occam-dos-original",
+    "--occam-evidence",
+    "failed=/workspace/scratch/c6ef72d47d2f/dos386-retained-replay-inventory-binding/extracted/qualification/occam-dos-retry",
+    "--package",
+    "/workspace/scratch/c6ef72d47d2f/dos386-retained-replay-inventory-binding/extracted/package/ack-wasm.zip",
+    "--build-receipt",
+    "/workspace/scratch/c6ef72d47d2f/dos386-retained-replay-inventory-binding/extracted/build/build-receipt.json",
+    "--staging",
+    "/workspace/scratch/c6ef72d47d2f/dos386-retained-replay-inventory-binding/extracted/native/staging",
+    "--cpm-emulator",
+    "/workspace/scratch/c6ef72d47d2f/dos386-retained-replay-inventory-binding/extracted/native/cpm-emu",
+    "--dependency-receipt",
+    "/workspace/scratch/c6ef72d47d2f/dos386-retained-replay-inventory-binding/extracted/dependencies/provisioning.json",
+    "--output",
+    "/workspace/scratch/c6ef72d47d2f/dos386-retained-replay-inventory-binding/independent-audit"
+  ],
+  "auditExitCode": 0,
+  "independentAudit": {
+    "path": "independent-audit/summary.json",
+    "bytes": 158132,
+    "sha256": "7747aaac796a00ff2b839e8df128e7775a75d3cf16b2668eb43882758227e76d",
+    "status": "passed",
+    "dosExecutionObservations": 104,
+    "realControls": "passed"
+  },
+  "focusedReplayAndFailureHistory": {
+    "auditStatus": "passed",
+    "focusedReplay": {
+      "status": "passed",
+      "elapsedSeconds": 16.86171376799996,
+      "timeoutSeconds": 25,
+      "artifact": {
+        "bytes": 24012,
+        "sha256": "aa387066847e78ea872141cf968568b2d81e94423b5cf5d87b8f3cc244255a09"
+      },
+      "guestFiles": {
+        "STDOUT.TXT": "",
+        "STDERR.TXT": "444541444c4f434b0d0a61626f7274210d0a",
+        "RESULT.BIN": "8600"
+      },
+      "inputsIdenticalToFailedCell": true
+    },
+    "originalOccam": {
+      "qualificationStatus": "failed",
+      "passed": 63,
+      "cells": 64
+    },
+    "retryOccam": {
+      "qualificationStatus": "failed",
+      "passed": 62,
+      "cells": 64,
+      "failures": [
+        {
+          "case": "bounds",
+          "optimization": 0,
+          "sameExecutableAsPassingOriginal": true,
+          "artifactSha256": "6f4ea3f73b11a8cfef9a50cf2174a631d9e04b27e094ede3fa1110d6362d8e74",
+          "timedOut": true
+        },
+        {
+          "case": "bounds",
+          "optimization": 1,
+          "sameExecutableAsPassingOriginal": true,
+          "artifactSha256": "6f4ea3f73b11a8cfef9a50cf2174a631d9e04b27e094ede3fa1110d6362d8e74",
+          "timedOut": true
+        }
+      ]
+    },
+    "authenticatedPredecessorFiles": 9,
+    "predecessorInventory": {
+      "gitSource": "51c3e61b190763f50ec0fa6d0576d6bb7a2954ef",
+      "path": "doc/audit/2026-12-03/dos86-matrix/remote-7da0314f/retained-files.json.gz",
+      "bytes": 611897,
+      "sha256": "3f76f93b7d7742f9776d55884f6ef45a14f37ba11cc1d5bb8775c2cd1cc2d6c6"
+    },
+    "limit": "Exact bytes establish these observations; the cause of the timed-out attempts remains unproven."
+  },
+  "limits": [
+    "Offline retained-byte audit only; no new compiler, browser or DOS executions.",
+    "Both failed 64-case Occam attempts retain their failed status.",
+    "Host emulator/SDK/shared-library binaries are not included; their recorded identities remain separate dependencies."
+  ]
+}

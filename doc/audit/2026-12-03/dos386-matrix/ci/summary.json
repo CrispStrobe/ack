@@ -1,0 +1,140 @@
+{
+  "schemaVersion": 1,
+  "status": "passed",
+  "source": "51c3e61b190763f50ec0fa6d0576d6bb7a2954ef",
+  "observedAtUtc": "2026-12-03T05:23:38.805110+00:00",
+  "observedAtEuropeBerlin": "2026-12-03T06:23:38.805110+01:00",
+  "applicableSuccessfulJobs": 5,
+  "policySkippedJobs": 2,
+  "workflows": [
+    {
+      "id": 47036602757,
+      "name": "Brickwright DOS and CP/M compile matrix",
+      "headSha": "51c3e61b190763f50ec0fa6d0576d6bb7a2954ef",
+      "conclusion": "success",
+      "runAttempt": 1,
+      "url": "https://github.com/CrispStrobe/ack/actions/runs/47036602757",
+      "jobs": [
+        {
+          "id": 144014259443,
+          "name": "compile (fork-head)",
+          "conclusion": "success",
+          "successfulSteps": 9,
+          "conditionalSkippedSteps": 1,
+          "completedAtUtc": "2026-12-03T04:50:18Z",
+          "url": "https://github.com/CrispStrobe/ack/actions/runs/47036602757/job/144014259443"
+        },
+        {
+          "id": 144014259801,
+          "name": "compile (consumer-pin)",
+          "conclusion": "success",
+          "successfulSteps": 9,
+          "conditionalSkippedSteps": 1,
+          "completedAtUtc": "2026-12-03T04:51:01Z",
+          "url": "https://github.com/CrispStrobe/ack/actions/runs/47036602757/job/144014259801"
+        }
+      ],
+      "rawRecord": {
+        "path": "run-47036602757.json",
+        "bytes": 22228,
+        "sha256": "8dd0ef54802619aebeb90e9ed2c69511d80e8b888121143032a019f7062a8cd2"
+      }
+    },
+    {
+      "id": 47036602776,
+      "name": "cuf64 runtime",
+      "headSha": "51c3e61b190763f50ec0fa6d0576d6bb7a2954ef",
+      "conclusion": "success",
+      "runAttempt": 1,
+      "url": "https://github.com/CrispStrobe/ack/actions/runs/47036602776",
+      "jobs": [
+        {
+          "id": 144014260074,
+          "name": "cuf64",
+          "conclusion": "success",
+          "successfulSteps": 13,
+          "conditionalSkippedSteps": 0,
+          "completedAtUtc": "2026-12-03T05:03:11Z",
+          "url": "https://github.com/CrispStrobe/ack/actions/runs/47036602776/job/144014260074"
+        }
+      ],
+      "rawRecord": {
+        "path": "run-47036602776.json",
+        "bytes": 19080,
+        "sha256": "6acc52cc0e0107a931a4c92f6f5ecdc7428805dafa1e1166ee682d3c9acf51b6"
+      }
+    },
+    {
+      "id": 47036602915,
+      "name": "Wasm hosted compiler",
+      "headSha": "51c3e61b190763f50ec0fa6d0576d6bb7a2954ef",
+      "conclusion": "success",
+      "runAttempt": 1,
+      "url": "https://github.com/CrispStrobe/ack/actions/runs/47036602915",
+      "jobs": [
+        {
+          "id": 144014260446,
+          "name": "multi-language-cpm",
+          "conclusion": "success",
+          "successfulSteps": 69,
+          "conditionalSkippedSteps": 0,
+          "completedAtUtc": "2026-12-03T05:21:25Z",
+          "url": "https://github.com/CrispStrobe/ack/actions/runs/47036602915/job/144014260446"
+        }
+      ],
+      "rawRecord": {
+        "path": "run-47036602915.json",
+        "bytes": 35625,
+        "sha256": "a53e4ca73ac2bb4bd4d7149ff3706eb97484fa59dfad1ccfbfe324c7040488c5"
+      }
+    },
+    {
+      "id": 47036603042,
+      "name": "C/C++ CI",
+      "headSha": "51c3e61b190763f50ec0fa6d0576d6bb7a2954ef",
+      "conclusion": "success",
+      "runAttempt": 1,
+      "url": "https://github.com/CrispStrobe/ack/actions/runs/47036603042",
+      "jobs": [
+        {
+          "id": 144014260995,
+          "name": "build-linux",
+          "conclusion": "success",
+          "successfulSteps": 72,
+          "conditionalSkippedSteps": 0,
+          "completedAtUtc": "2026-12-03T04:50:39Z",
+          "url": "https://github.com/CrispStrobe/ack/actions/runs/47036603042/job/144014260995"
+        },
+        {
+          "id": 144014262998,
+          "name": "build-windows",
+          "conclusion": "skipped",
+          "successfulSteps": 0,
+          "conditionalSkippedSteps": 0,
+          "completedAtUtc": "2026-12-03T04:37:20Z",
+          "url": "https://github.com/CrispStrobe/ack/actions/runs/47036603042/job/144014262998"
+        },
+        {
+          "id": 144014263126,
+          "name": "build-macos",
+          "conclusion": "skipped",
+          "successfulSteps": 0,
+          "conditionalSkippedSteps": 0,
+          "completedAtUtc": "2026-12-03T04:37:20Z",
+          "url": "https://github.com/CrispStrobe/ack/actions/runs/47036603042/job/144014263126"
+        }
+      ],
+      "rawRecord": {
+        "path": "run-47036603042.json",
+        "bytes": 37678,
+        "sha256": "a387325640a65c6a271c6a89c0456047b6e1af25c49698cb8154d72082b9f8e5"
+      }
+    }
+  ],
+  "limits": [
+    "These are GitHub workflow/job/step outcomes, distinct from independent downloaded-artifact verification.",
+    "Consumer-pin uses the workflow-pinned historical compiler as a compatibility control; fork-head qualifies this candidate.",
+    "macOS and Windows jobs are skipped by the existing workflow policy and provide no new host qualification.",
+    "Local legacy Occam failures remain separately preserved; they are not relabelled by CI success."
+  ]
+}

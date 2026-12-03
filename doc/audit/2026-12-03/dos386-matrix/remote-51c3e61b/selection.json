@@ -1,0 +1,110 @@
+{
+  "schemaVersion": 1,
+  "originalFiles": 38710,
+  "originalFileBytes": 582448757,
+  "selectedFiles": 24476,
+  "selectedFileBytes": 455835425,
+  "omittedFiles": 14234,
+  "omittedFileBytes": 126613332,
+  "syntheticDirectories": 5247,
+  "originalQualificationReports": 93,
+  "selectedQualificationReports": 93,
+  "categories": {
+    "complete-32-protocol-16-real-control-evidence": [
+      224,
+      880572
+    ],
+    "complete-em-reproducibility-source-pipeline-rebuild-evidence": [
+      1099,
+      65578729
+    ],
+    "complete-full-chromium-node-matrix": [
+      9078,
+      121430263
+    ],
+    "complete-full-compiler-package-tree": [
+      146,
+      43091942
+    ],
+    "complete-full-firefox-matrix": [
+      6508,
+      72373899
+    ],
+    "complete-full-webkit-matrix": [
+      6508,
+      75123490
+    ],
+    "complete-isolated-mips-node-matrix": [
+      242,
+      9775069
+    ],
+    "complete-isolated-mips-package-tree": [
+      58,
+      5318837
+    ],
+    "complete-passed-64-case-occam-evidence": [
+      522,
+      2876203
+    ],
+    "external-dos-dependency-provisioning-receipt": [
+      1,
+      19197
+    ],
+    "full-compiler-package": [
+      1,
+      13682862
+    ],
+    "full-source-bound-build-receipt": [
+      1,
+      1027905
+    ],
+    "isolated-mips-compiler-package": [
+      1,
+      1714990
+    ],
+    "isolated-mips-source-bound-build-receipt": [
+      1,
+      602540
+    ],
+    "legacy-alias-exact-package-copy": [
+      1,
+      13682862
+    ],
+    "original-full-build-log": [
+      1,
+      7360955
+    ],
+    "original-isolated-mips-build-log": [
+      1,
+      1579035
+    ],
+    "other-original-qualification-top-level-report": [
+      83,
+      19716075
+    ]
+  },
+  "selection": {
+    "prefixes": {
+      "wasm/targets/chromium/": "complete-full-chromium-node-matrix",
+      "wasm/targets/firefox/": "complete-full-firefox-matrix",
+      "wasm/targets/webkit/": "complete-full-webkit-matrix",
+      "wasm/dos-execution-controls/": "complete-32-protocol-16-real-control-evidence",
+      "wasm/occam-dos/": "complete-passed-64-case-occam-evidence",
+      "wasm/package/": "complete-full-compiler-package-tree",
+      "wasm-mips-only/.obj/wasm/package/": "complete-isolated-mips-package-tree",
+      "wasm-mips-only/.obj/wasm/targets-node/": "complete-isolated-mips-node-matrix",
+      "wasm/em-library-reproducibility/": "complete-em-reproducibility-source-pipeline-rebuild-evidence"
+    },
+    "exact": {
+      "wasm/ack-wasm.zip": "full-compiler-package",
+      "wasm/ack-wasm-cpm.zip": "legacy-alias-exact-package-copy",
+      "wasm/build-receipt.json": "full-source-bound-build-receipt",
+      "wasm/dos-test-deps/provisioning.json": "external-dos-dependency-provisioning-receipt",
+      "wasm-mips-only/.obj/wasm/ack-wasm.zip": "isolated-mips-compiler-package",
+      "wasm-mips-only/.obj/wasm/build-receipt.json": "isolated-mips-source-bound-build-receipt",
+      "wasm-build.log": "original-full-build-log",
+      "wasm-mips-only/.obj/wasm-build.log": "original-isolated-mips-build-log"
+    },
+    "everyOriginalQualificationReport": true
+  }
+}

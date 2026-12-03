@@ -1,0 +1,208 @@
+{
+  "status": "passed",
+  "source": "51c3e61b190763f50ec0fa6d0576d6bb7a2954ef",
+  "mode": "verified-retained-original-members",
+  "adapter": {
+    "originalHelper": {
+      "path": "doc/audit/2026-12-02/runtime-archive-order/verify_artifact.py",
+      "original": {
+        "bytes": 19657,
+        "sha256": "bfdc0eb609cafcdace862f1cb87dc097b73f60985982c2b9fab2c9bdf0f7423e"
+      },
+      "adapted": {
+        "bytes": 19661,
+        "sha256": "4a78f1cb67fb5afc9736123d92449fafcd5b47e73c2f159ce6ac4b88ff43c0b4"
+      },
+      "change": "Replace one obsolete explanatory count; no qualification check changed."
+    },
+    "extractedBody": {
+      "bytes": 11215,
+      "sha256": "199d1dad31f4fcd9f654057aa2bf757ceb0ebf94a60a6990aba7da7ce0e70624"
+    },
+    "changes": [
+      "Replace unavailable outer ZIP CRC check with the verified original-member reader type check.",
+      "Label the selected retained reader member count distinctly from original ZIP entries."
+    ],
+    "unchanged": "All package, payload, source, matrix, EM regeneration and qualification-report checks in the original body."
+  },
+  "retainedReaderEntries": 24476,
+  "sourceInventory": {
+    "files": 9530,
+    "sha256": "50231e4a93615281f3fd17b208858b439fc3c0d603bdcbf75fe473ed066840f2"
+  },
+  "packages": {
+    "full": {
+      "archive": {
+        "bytes": 13682862,
+        "sha256": "6a3698a6050d0274024787f0627159af337d79c4b05fef7289be1292f165a080"
+      },
+      "manifest": {
+        "bytes": 208290,
+        "sha256": "cc4c1bdfd9547ba445dd45e968861b4320c01c63b0ad4949245d09ed589118ea"
+      },
+      "files": 146,
+      "payloads": 551,
+      "archives": 218,
+      "wasmModules": 61,
+      "source": {
+        "changedPaths": [],
+        "dirty": false,
+        "repository": "https://github.com/CrispStrobe/ack",
+        "revision": "51c3e61b190763f50ec0fa6d0576d6bb7a2954ef",
+        "sourceFileCount": 9530,
+        "sourceTreeSha256": "50231e4a93615281f3fd17b208858b439fc3c0d603bdcbf75fe473ed066840f2"
+      }
+    },
+    "mips": {
+      "archive": {
+        "bytes": 1714990,
+        "sha256": "4afe264edccab0b1f391b4ea4b561492b3323652d57ea2c2d2530e65fb2c85b9"
+      },
+      "manifest": {
+        "bytes": 40332,
+        "sha256": "7cc5254050b75272af1750c39e360b407e2ddf184bbbe119fa880b9646de7fb5"
+      },
+      "files": 58,
+      "payloads": 103,
+      "archives": 10,
+      "wasmModules": 17,
+      "source": {
+        "changedPaths": [],
+        "dirty": false,
+        "repository": "https://github.com/CrispStrobe/ack",
+        "revision": "51c3e61b190763f50ec0fa6d0576d6bb7a2954ef",
+        "sourceFileCount": 9530,
+        "sourceTreeSha256": "50231e4a93615281f3fd17b208858b439fc3c0d603bdcbf75fe473ed066840f2"
+      }
+    }
+  },
+  "independentFullAndMipsBuilds": {
+    "commonPayloads": 103,
+    "commonArchives": 10,
+    "differentPayloads": [],
+    "commonWasmModules": 17,
+    "differentWasmModules": [],
+    "scope": "Independent full and isolated MIPS builds within one Linux CI job; not cross-host/full-package reproducibility"
+  },
+  "matrices": [
+    {
+      "report": "wasm/targets/chromium/qualification.json",
+      "nativeArtifacts": 592,
+      "hostedArtifactsAndDirectComparisons": 1184,
+      "summary": {
+        "native": {
+          "cells": 592,
+          "compiled": 592,
+          "nativeByteMatches": 0,
+          "executionsPassed": 460,
+          "executionsFailed": 0,
+          "executionsNotRun": 132
+        },
+        "node": {
+          "cells": 592,
+          "compiled": 592,
+          "nativeByteMatches": 592,
+          "executionsPassed": 460,
+          "executionsFailed": 0,
+          "executionsNotRun": 132
+        },
+        "chromium": {
+          "cells": 592,
+          "compiled": 592,
+          "nativeByteMatches": 592,
+          "executionsPassed": 460,
+          "executionsFailed": 0,
+          "executionsNotRun": 132
+        }
+      }
+    },
+    {
+      "report": "wasm/targets/firefox/qualification.json",
+      "nativeArtifacts": 592,
+      "hostedArtifactsAndDirectComparisons": 592,
+      "summary": {
+        "native": {
+          "cells": 592,
+          "compiled": 592,
+          "nativeByteMatches": 0,
+          "executionsPassed": 460,
+          "executionsFailed": 0,
+          "executionsNotRun": 132
+        },
+        "firefox": {
+          "cells": 592,
+          "compiled": 592,
+          "nativeByteMatches": 592,
+          "executionsPassed": 460,
+          "executionsFailed": 0,
+          "executionsNotRun": 132
+        }
+      }
+    },
+    {
+      "report": "wasm/targets/webkit/qualification.json",
+      "nativeArtifacts": 592,
+      "hostedArtifactsAndDirectComparisons": 592,
+      "summary": {
+        "native": {
+          "cells": 592,
+          "compiled": 592,
+          "nativeByteMatches": 0,
+          "executionsPassed": 460,
+          "executionsFailed": 0,
+          "executionsNotRun": 132
+        },
+        "webkit": {
+          "cells": 592,
+          "compiled": 592,
+          "nativeByteMatches": 592,
+          "executionsPassed": 460,
+          "executionsFailed": 0,
+          "executionsNotRun": 132
+        }
+      }
+    },
+    {
+      "report": "wasm-mips-only/.obj/wasm/targets-node/qualification.json",
+      "nativeArtifacts": 28,
+      "hostedArtifactsAndDirectComparisons": 28,
+      "summary": {
+        "native": {
+          "cells": 28,
+          "compiled": 28,
+          "nativeByteMatches": 0,
+          "executionsPassed": 28,
+          "executionsFailed": 0,
+          "executionsNotRun": 0
+        },
+        "node": {
+          "cells": 28,
+          "compiled": 28,
+          "nativeByteMatches": 28,
+          "executionsPassed": 28,
+          "executionsFailed": 0,
+          "executionsNotRun": 0
+        }
+      }
+    }
+  ],
+  "emRegeneration": {
+    "members": 2460,
+    "archives": 34,
+    "recipesScheduledAndExecuted": 2528,
+    "rawArchiveChanges": 34,
+    "orderedMemberPayloadsAndZeroPadding": "passed",
+    "normalizedPackageIdentity": "passed"
+  },
+  "otherQualificationTopLevelScan": {
+    "reports": 93,
+    "explicitStatusPassed": 65,
+    "explicitBooleanPassed": 22,
+    "missingTopLevelStatus": 8
+  },
+  "limits": [
+    "This selected archive is not the original Actions ZIP; original container CRCs are not rerun.",
+    "Every original member used by these checks is required and rehashed against the complete original file inventory.",
+    "Other qualification reports retain the existing top-level-only scan scope."
+  ]
+}

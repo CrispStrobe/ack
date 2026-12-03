@@ -7,14 +7,23 @@ and target runtimes. This fork extends the
 [original Amsterdam Compiler Kit](https://github.com/davidgiven/ack) with
 language/runtime repairs, an 8051/STC route and a WebAssembly-hosted compiler.
 
-**Current state (3 December 2026):** the [DOS86 matrix adapter](doc/WASM-DOS-MATRIX-2026-12-03.md)
-is qualified at source `7da0314f`. Node, Chromium, Firefox and WebKit each pass
-**592 native-byte comparisons, 432 checked target executions and 160 explicitly
-unexecuted cells**. This adds execution of the 24 existing DOS86 cells with
-actual guest termination and exact output checks. All five applicable CI jobs
-and independent artifact audits pass; guarded PR #125 delivery is pending.
-Compiler/runtime source is unchanged, and all 145 non-manifest assets, 551
-payloads and 218 normalized archives match the prior qualified package.
+**Current state (3 December 2026):** the [DOS86/DOS386 matrix execution](doc/WASM-DOS386-MATRIX-2026-12-03.md)
+is qualified at source `51c3e61b`. Node, Chromium, Firefox and WebKit each pass
+**592 native-byte comparisons, 460 checked target executions and 132 explicitly
+unexecuted cells**. All 24 DOS86 and 28 DOS386 cells require actual guest
+termination and exact output; DOS386 also requires checked 32-bit DPMI startup.
+All five applicable CI jobs and the independent original-artifact audit pass,
+including 364 raw DOS observations, 16 real adapter controls and the separate
+64-case Occam DOS gate. Compiler/runtime source is unchanged, and all 145
+non-manifest assets, 551 payloads and 218 normalized archives match the
+delivered predecessor package. Portable retained replay also passes;
+[PR #126](https://github.com/CrispStrobe/ack/pull/126) delivery remains open.
+The two failed local Occam timeout attempts retain their own evidence.
+
+The preceding [DOS86 delivery review](doc/audit/2026-12-03/dos86-matrix/delivery-review/completed-delivery.json)
+records PR #125's external merge at `5c3d21e9` and both remote refs already
+aligned there. The [next execution scope](doc/WASM-REMAINING-EXECUTION-PLAN.md)
+proposes a bounded MINIX68K C pilot for the remaining target-runner work.
 
 **Previous compiler delivery:** implementation `4c9ee7a2` includes
 [PR #121's runtime archive ordering and MINIX68K repair](doc/WASM-ARCHIVE-ORDER-2026-12-02.md)
@@ -67,7 +76,7 @@ keeps each result and the published package bound to their source revisions.
   object builds.
 
 **Start here:** [development plan](PLAN.md) · [Wasm compiler](doc/WASM.md) ·
-[current DOS86 evidence](doc/WASM-DOS-MATRIX-2026-12-03.md) ·
+[current DOS execution evidence](doc/WASM-DOS386-MATRIX-2026-12-03.md) ·
 [8051/STC plan](doc/I51-PLAN.md) · [documentation index](doc/README.md) ·
 [package and release guide](doc/RELEASING.md)
 
@@ -297,13 +306,14 @@ The i51/Z80 compatibility entry points (`ack-i51.mjs`, `i51-worker.mjs` and
 single-source contract and typed defines are described in
 [WASM-I51.md](doc/WASM-I51.md); canonical requests also support multiple files.
 
-Current source `7da0314f` preserves all 148 language/platform pairs and their
-592 native/hosted comparisons. The [DOS86 continuation](doc/WASM-DOS-MATRIX-2026-12-03.md)
-adds strict execution of the existing 24 DOS86 cells, taking each full host to
-432 checked executions and 160 explicit exclusions. Browser-produced DOS
+Current source `51c3e61b` preserves all 148 language/platform pairs and their
+592 native/hosted comparisons. The [DOS386 continuation](doc/WASM-DOS386-MATRIX-2026-12-03.md)
+adds strict execution of the existing 28 protected-mode cells to the 24 DOS86
+cells, taking each full host to 460 checked executions and 132 explicit exclusions. Browser-produced DOS
 artifacts run in native DOSBox-X. The complete three-engine editor, embedding,
 CP/M worker and offline gates and actual library regeneration pass. Full
-package/retained-byte audits pass; guarded integration remains pending.
+package/original-artifact audits pass. Portable retained replay passes; PR #126
+delivery remains open; the preceding DOS86 delivery is verified at `5c3d21e9`.
 
 The verified predecessor `8ae423cd` package contains 148 language/platform pairs. Two
 independent fixtures at `-O0` and `-O1` pass **592 native/hosted byte comparisons
@@ -409,11 +419,13 @@ qualification gates for the combined implementation and independent artifact
 audits have passed. Documentation PR #123 and guarded default alignment are
 recorded at delivery checkpoint `4d6f67e0`. Predecessor results and the
 published `4c9ee7a2` package retain their original source identities.
-The [DOS86 continuation](doc/WASM-DOS-MATRIX-2026-12-03.md) now passes all
-applicable CI and independent audits at `7da0314f`, including all 24 DOS86
-cells. Full matrices record 432 checked executions and 160 explicit exclusions
-per host. Guarded PR #125 delivery is pending; the next implementation scope
-in [PLAN.md](PLAN.md) is the separate [28-cell DOS386 adapter](doc/WASM-DOS386-MATRIX-PLAN.md).
+The [DOS386 continuation](doc/WASM-DOS386-MATRIX-2026-12-03.md) passes all
+applicable CI and the independent original-artifact audit at `51c3e61b`,
+including all 24 DOS86 and 28 DOS386 cells. Full matrices record 460 checked
+executions and 132 explicit exclusions per host. The preceding external
+PR #125 merge and both remote refs were verified at `5c3d21e9`.
+Current work in [PLAN.md](PLAN.md) finishes
+PR #126 delivery before the [MINIX68K pilot](doc/WASM-REMAINING-EXECUTION-PLAN.md).
 Subsequent work broadens runtime and link qualification beyond the
 fixed fixtures, continues reducing corpus failures, and tracks the remaining
 spec-004 prose/ucsim-stc parity with the external debug-symbol work.

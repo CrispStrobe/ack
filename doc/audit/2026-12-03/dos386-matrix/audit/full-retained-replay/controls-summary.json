@@ -1,0 +1,39 @@
+{
+  "status": "passed",
+  "scope": "Independent retention controls; no source, original evidence or guest execution modified.",
+  "verifier": {
+    "bytes": 6773,
+    "sha256": "f0b827bb31d51766d0b9ac3d64804e4564f9ba3da0ea1b65ca6417ba6d2b7851"
+  },
+  "controls": [
+    {
+      "control": "actual-full-retained-positive",
+      "passed": true,
+      "receipt": {
+        "bytes": 332605,
+        "sha256": "7549170c37e62e8b73e939c1e58c060fb4a14113fd942698fb2f8e07588ad542"
+      },
+      "dosExecutionObservations": 364
+    },
+    {
+      "control": "omitted-original-member-removed-from-full-inventory",
+      "passed": true,
+      "removedMember": "wasm/a68-host/24/arrays-closures-integers-reals/init.image",
+      "memberWasOutsideSelectedArchive": true,
+      "compressedAndDecodedInventoryHashesRepaired": true,
+      "rejected": true,
+      "error": "complete original inventory independently bound by passed original audit"
+    },
+    {
+      "control": "required-raw-em-archive-unavailable",
+      "passed": true,
+      "member": "wasm/em-library-reproducibility/rebuild/outputs-after-attempt.tar.gz",
+      "originalBytesPreserved": true,
+      "controlledReaderHidesOnlyThisMember": true,
+      "rejected": true,
+      "error": "required original member unavailable: wasm/em-library-reproducibility/rebuild/outputs-after-attempt.tar.gz"
+    }
+  ],
+  "errors": [],
+  "source": "51c3e61b190763f50ec0fa6d0576d6bb7a2954ef"
+}

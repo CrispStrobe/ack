@@ -1,0 +1,810 @@
+{
+  "status": "passed",
+  "scope": "Development check against actual previously delivered isolated MIPS evidence; no new qualification or execution.",
+  "source": "7da0314f44e7902cfb914c183a2befd2158b3475",
+  "verifier": {
+    "bytes": 7857,
+    "sha256": "8c1c24d1e6017e243ee65f2b13703ad3cecd95e49c8a4668a1915a61536ee84b"
+  },
+  "errors": [],
+  "audit": {
+    "status": "passed",
+    "source": "7da0314f44e7902cfb914c183a2befd2158b3475",
+    "report": "wasm-mips-only/.obj/wasm/targets-node/qualification.json",
+    "receipt": {
+      "bytes": 307556,
+      "sha256": "9eadef004e2c2a772ba212182c50cfda6cd6464eefe42c6bd86ac57969ab999d"
+    },
+    "sourceDerivedCellsPerHost": 28,
+    "nativeArtifacts": 28,
+    "nodeArtifactsAndActualByteMatches": 28,
+    "executionReceiptsPerHost": 28,
+    "observations": [
+      {
+        "host": "native",
+        "cell": [
+          "linuxmips",
+          "c",
+          "console",
+          "hello",
+          0
+        ],
+        "artifact": {
+          "bytes": 13293,
+          "sha256": "994ef15c6650cc71f9a9c8690123c2807af1242decf3ea9be2e41ef01549ad24"
+        }
+      },
+      {
+        "host": "native",
+        "cell": [
+          "linuxmips",
+          "c",
+          "console",
+          "hello",
+          1
+        ],
+        "artifact": {
+          "bytes": 13293,
+          "sha256": "994ef15c6650cc71f9a9c8690123c2807af1242decf3ea9be2e41ef01549ad24"
+        }
+      },
+      {
+        "host": "native",
+        "cell": [
+          "linuxmips",
+          "c",
+          "console",
+          "integers",
+          0
+        ],
+        "artifact": {
+          "bytes": 64215,
+          "sha256": "6b9465d5848b307d5594dab66525afd01a41ef164fe5952c8980197afcb3245f"
+        }
+      },
+      {
+        "host": "native",
+        "cell": [
+          "linuxmips",
+          "c",
+          "console",
+          "integers",
+          1
+        ],
+        "artifact": {
+          "bytes": 64215,
+          "sha256": "6b9465d5848b307d5594dab66525afd01a41ef164fe5952c8980197afcb3245f"
+        }
+      },
+      {
+        "host": "native",
+        "cell": [
+          "linuxmips",
+          "pascal",
+          "console",
+          "pascal-hello",
+          0
+        ],
+        "artifact": {
+          "bytes": 12241,
+          "sha256": "4560d9756f0db31385163567904542beb16a8ae4b157a81db6fc58d087f30bb6"
+        }
+      },
+      {
+        "host": "native",
+        "cell": [
+          "linuxmips",
+          "pascal",
+          "console",
+          "pascal-hello",
+          1
+        ],
+        "artifact": {
+          "bytes": 12241,
+          "sha256": "4560d9756f0db31385163567904542beb16a8ae4b157a81db6fc58d087f30bb6"
+        }
+      },
+      {
+        "host": "native",
+        "cell": [
+          "linuxmips",
+          "pascal",
+          "console",
+          "pascal-integers",
+          0
+        ],
+        "artifact": {
+          "bytes": 15020,
+          "sha256": "4badfd9dc9ba5f9312067fab267d61d6907fdca0162c02def2957c7d319c38e3"
+        }
+      },
+      {
+        "host": "native",
+        "cell": [
+          "linuxmips",
+          "pascal",
+          "console",
+          "pascal-integers",
+          1
+        ],
+        "artifact": {
+          "bytes": 15020,
+          "sha256": "4badfd9dc9ba5f9312067fab267d61d6907fdca0162c02def2957c7d319c38e3"
+        }
+      },
+      {
+        "host": "native",
+        "cell": [
+          "linuxmips",
+          "modula2",
+          "console",
+          "modula2-hello",
+          0
+        ],
+        "artifact": {
+          "bytes": 63820,
+          "sha256": "c90c1302606ab2adc00dc54aefe9772b5c4982533a78a401d9f6712b2ddc07ef"
+        }
+      },
+      {
+        "host": "native",
+        "cell": [
+          "linuxmips",
+          "modula2",
+          "console",
+          "modula2-hello",
+          1
+        ],
+        "artifact": {
+          "bytes": 63820,
+          "sha256": "c90c1302606ab2adc00dc54aefe9772b5c4982533a78a401d9f6712b2ddc07ef"
+        }
+      },
+      {
+        "host": "native",
+        "cell": [
+          "linuxmips",
+          "modula2",
+          "console",
+          "modula2-integers",
+          0
+        ],
+        "artifact": {
+          "bytes": 64993,
+          "sha256": "ea228c0d52bde31cad8fa071f5d88aeee4d05869a1376f110233e52fdcc3068a"
+        }
+      },
+      {
+        "host": "native",
+        "cell": [
+          "linuxmips",
+          "modula2",
+          "console",
+          "modula2-integers",
+          1
+        ],
+        "artifact": {
+          "bytes": 64993,
+          "sha256": "ea228c0d52bde31cad8fa071f5d88aeee4d05869a1376f110233e52fdcc3068a"
+        }
+      },
+      {
+        "host": "native",
+        "cell": [
+          "linuxmips",
+          "basic",
+          "console",
+          "basic-hello",
+          0
+        ],
+        "artifact": {
+          "bytes": 96609,
+          "sha256": "b0a040140db66d93329fa01c67d1419ad33c9a17a0d85ad0c4296e78af91fd22"
+        }
+      },
+      {
+        "host": "native",
+        "cell": [
+          "linuxmips",
+          "basic",
+          "console",
+          "basic-hello",
+          1
+        ],
+        "artifact": {
+          "bytes": 96609,
+          "sha256": "b0a040140db66d93329fa01c67d1419ad33c9a17a0d85ad0c4296e78af91fd22"
+        }
+      },
+      {
+        "host": "native",
+        "cell": [
+          "linuxmips",
+          "basic",
+          "console",
+          "basic-integers",
+          0
+        ],
+        "artifact": {
+          "bytes": 99417,
+          "sha256": "3e4c70c7b076e6ddc9f717a148383d4e84b5a63a402d56cccef4e5aecec6c2d7"
+        }
+      },
+      {
+        "host": "native",
+        "cell": [
+          "linuxmips",
+          "basic",
+          "console",
+          "basic-integers",
+          1
+        ],
+        "artifact": {
+          "bytes": 99417,
+          "sha256": "3e4c70c7b076e6ddc9f717a148383d4e84b5a63a402d56cccef4e5aecec6c2d7"
+        }
+      },
+      {
+        "host": "native",
+        "cell": [
+          "linuxmips",
+          "fortran",
+          "console",
+          "fortran-hello",
+          0
+        ],
+        "artifact": {
+          "bytes": 175783,
+          "sha256": "2ee8deb4535d807a94218fd280f850ab27df8fe2d6f14eaf09b1d503d1c726a7"
+        }
+      },
+      {
+        "host": "native",
+        "cell": [
+          "linuxmips",
+          "fortran",
+          "console",
+          "fortran-hello",
+          1
+        ],
+        "artifact": {
+          "bytes": 175783,
+          "sha256": "2ee8deb4535d807a94218fd280f850ab27df8fe2d6f14eaf09b1d503d1c726a7"
+        }
+      },
+      {
+        "host": "native",
+        "cell": [
+          "linuxmips",
+          "fortran",
+          "console",
+          "fortran-integers",
+          0
+        ],
+        "artifact": {
+          "bytes": 177125,
+          "sha256": "2385be106a07f3b94b1097ed932fd6ad49fcc5dad56eb94fe45c14e99af540df"
+        }
+      },
+      {
+        "host": "native",
+        "cell": [
+          "linuxmips",
+          "fortran",
+          "console",
+          "fortran-integers",
+          1
+        ],
+        "artifact": {
+          "bytes": 177125,
+          "sha256": "2385be106a07f3b94b1097ed932fd6ad49fcc5dad56eb94fe45c14e99af540df"
+        }
+      },
+      {
+        "host": "native",
+        "cell": [
+          "linuxmips",
+          "occam",
+          "console",
+          "occam-hello",
+          0
+        ],
+        "artifact": {
+          "bytes": 84229,
+          "sha256": "669ecfd7b8c6fef8e8bf2b4366b00aee139970a9661cb3e3a42ef9bf31985866"
+        }
+      },
+      {
+        "host": "native",
+        "cell": [
+          "linuxmips",
+          "occam",
+          "console",
+          "occam-hello",
+          1
+        ],
+        "artifact": {
+          "bytes": 84229,
+          "sha256": "669ecfd7b8c6fef8e8bf2b4366b00aee139970a9661cb3e3a42ef9bf31985866"
+        }
+      },
+      {
+        "host": "native",
+        "cell": [
+          "linuxmips",
+          "occam",
+          "console",
+          "occam-channels",
+          0
+        ],
+        "artifact": {
+          "bytes": 99070,
+          "sha256": "ed4c083a0634f91f537815f0282edc1c4af31453bb3d86d1627dc9a0fdf3f69e"
+        }
+      },
+      {
+        "host": "native",
+        "cell": [
+          "linuxmips",
+          "occam",
+          "console",
+          "occam-channels",
+          1
+        ],
+        "artifact": {
+          "bytes": 99070,
+          "sha256": "ed4c083a0634f91f537815f0282edc1c4af31453bb3d86d1627dc9a0fdf3f69e"
+        }
+      },
+      {
+        "host": "native",
+        "cell": [
+          "linuxmips",
+          "algol68",
+          "console",
+          "algol68-hello",
+          0
+        ],
+        "artifact": {
+          "bytes": 177853,
+          "sha256": "91ac94cef01552737966e85775dcc85edc9498b8e41a420a780293019638dbe2"
+        }
+      },
+      {
+        "host": "native",
+        "cell": [
+          "linuxmips",
+          "algol68",
+          "console",
+          "algol68-hello",
+          1
+        ],
+        "artifact": {
+          "bytes": 177853,
+          "sha256": "91ac94cef01552737966e85775dcc85edc9498b8e41a420a780293019638dbe2"
+        }
+      },
+      {
+        "host": "native",
+        "cell": [
+          "linuxmips",
+          "algol68",
+          "console",
+          "algol68-runtime",
+          0
+        ],
+        "artifact": {
+          "bytes": 218931,
+          "sha256": "07fae0ebfcccbd2bd042d9fd3fab24c465213f723ac28e84ab70394c66444363"
+        }
+      },
+      {
+        "host": "native",
+        "cell": [
+          "linuxmips",
+          "algol68",
+          "console",
+          "algol68-runtime",
+          1
+        ],
+        "artifact": {
+          "bytes": 218931,
+          "sha256": "07fae0ebfcccbd2bd042d9fd3fab24c465213f723ac28e84ab70394c66444363"
+        }
+      },
+      {
+        "host": "node",
+        "cell": [
+          "linuxmips",
+          "c",
+          "console",
+          "hello",
+          0
+        ],
+        "artifact": {
+          "bytes": 13293,
+          "sha256": "994ef15c6650cc71f9a9c8690123c2807af1242decf3ea9be2e41ef01549ad24"
+        }
+      },
+      {
+        "host": "node",
+        "cell": [
+          "linuxmips",
+          "c",
+          "console",
+          "hello",
+          1
+        ],
+        "artifact": {
+          "bytes": 13293,
+          "sha256": "994ef15c6650cc71f9a9c8690123c2807af1242decf3ea9be2e41ef01549ad24"
+        }
+      },
+      {
+        "host": "node",
+        "cell": [
+          "linuxmips",
+          "c",
+          "console",
+          "integers",
+          0
+        ],
+        "artifact": {
+          "bytes": 64215,
+          "sha256": "6b9465d5848b307d5594dab66525afd01a41ef164fe5952c8980197afcb3245f"
+        }
+      },
+      {
+        "host": "node",
+        "cell": [
+          "linuxmips",
+          "c",
+          "console",
+          "integers",
+          1
+        ],
+        "artifact": {
+          "bytes": 64215,
+          "sha256": "6b9465d5848b307d5594dab66525afd01a41ef164fe5952c8980197afcb3245f"
+        }
+      },
+      {
+        "host": "node",
+        "cell": [
+          "linuxmips",
+          "pascal",
+          "console",
+          "pascal-hello",
+          0
+        ],
+        "artifact": {
+          "bytes": 12241,
+          "sha256": "4560d9756f0db31385163567904542beb16a8ae4b157a81db6fc58d087f30bb6"
+        }
+      },
+      {
+        "host": "node",
+        "cell": [
+          "linuxmips",
+          "pascal",
+          "console",
+          "pascal-hello",
+          1
+        ],
+        "artifact": {
+          "bytes": 12241,
+          "sha256": "4560d9756f0db31385163567904542beb16a8ae4b157a81db6fc58d087f30bb6"
+        }
+      },
+      {
+        "host": "node",
+        "cell": [
+          "linuxmips",
+          "pascal",
+          "console",
+          "pascal-integers",
+          0
+        ],
+        "artifact": {
+          "bytes": 15020,
+          "sha256": "4badfd9dc9ba5f9312067fab267d61d6907fdca0162c02def2957c7d319c38e3"
+        }
+      },
+      {
+        "host": "node",
+        "cell": [
+          "linuxmips",
+          "pascal",
+          "console",
+          "pascal-integers",
+          1
+        ],
+        "artifact": {
+          "bytes": 15020,
+          "sha256": "4badfd9dc9ba5f9312067fab267d61d6907fdca0162c02def2957c7d319c38e3"
+        }
+      },
+      {
+        "host": "node",
+        "cell": [
+          "linuxmips",
+          "modula2",
+          "console",
+          "modula2-hello",
+          0
+        ],
+        "artifact": {
+          "bytes": 63820,
+          "sha256": "c90c1302606ab2adc00dc54aefe9772b5c4982533a78a401d9f6712b2ddc07ef"
+        }
+      },
+      {
+        "host": "node",
+        "cell": [
+          "linuxmips",
+          "modula2",
+          "console",
+          "modula2-hello",
+          1
+        ],
+        "artifact": {
+          "bytes": 63820,
+          "sha256": "c90c1302606ab2adc00dc54aefe9772b5c4982533a78a401d9f6712b2ddc07ef"
+        }
+      },
+      {
+        "host": "node",
+        "cell": [
+          "linuxmips",
+          "modula2",
+          "console",
+          "modula2-integers",
+          0
+        ],
+        "artifact": {
+          "bytes": 64993,
+          "sha256": "ea228c0d52bde31cad8fa071f5d88aeee4d05869a1376f110233e52fdcc3068a"
+        }
+      },
+      {
+        "host": "node",
+        "cell": [
+          "linuxmips",
+          "modula2",
+          "console",
+          "modula2-integers",
+          1
+        ],
+        "artifact": {
+          "bytes": 64993,
+          "sha256": "ea228c0d52bde31cad8fa071f5d88aeee4d05869a1376f110233e52fdcc3068a"
+        }
+      },
+      {
+        "host": "node",
+        "cell": [
+          "linuxmips",
+          "basic",
+          "console",
+          "basic-hello",
+          0
+        ],
+        "artifact": {
+          "bytes": 96609,
+          "sha256": "b0a040140db66d93329fa01c67d1419ad33c9a17a0d85ad0c4296e78af91fd22"
+        }
+      },
+      {
+        "host": "node",
+        "cell": [
+          "linuxmips",
+          "basic",
+          "console",
+          "basic-hello",
+          1
+        ],
+        "artifact": {
+          "bytes": 96609,
+          "sha256": "b0a040140db66d93329fa01c67d1419ad33c9a17a0d85ad0c4296e78af91fd22"
+        }
+      },
+      {
+        "host": "node",
+        "cell": [
+          "linuxmips",
+          "basic",
+          "console",
+          "basic-integers",
+          0
+        ],
+        "artifact": {
+          "bytes": 99417,
+          "sha256": "3e4c70c7b076e6ddc9f717a148383d4e84b5a63a402d56cccef4e5aecec6c2d7"
+        }
+      },
+      {
+        "host": "node",
+        "cell": [
+          "linuxmips",
+          "basic",
+          "console",
+          "basic-integers",
+          1
+        ],
+        "artifact": {
+          "bytes": 99417,
+          "sha256": "3e4c70c7b076e6ddc9f717a148383d4e84b5a63a402d56cccef4e5aecec6c2d7"
+        }
+      },
+      {
+        "host": "node",
+        "cell": [
+          "linuxmips",
+          "fortran",
+          "console",
+          "fortran-hello",
+          0
+        ],
+        "artifact": {
+          "bytes": 175783,
+          "sha256": "2ee8deb4535d807a94218fd280f850ab27df8fe2d6f14eaf09b1d503d1c726a7"
+        }
+      },
+      {
+        "host": "node",
+        "cell": [
+          "linuxmips",
+          "fortran",
+          "console",
+          "fortran-hello",
+          1
+        ],
+        "artifact": {
+          "bytes": 175783,
+          "sha256": "2ee8deb4535d807a94218fd280f850ab27df8fe2d6f14eaf09b1d503d1c726a7"
+        }
+      },
+      {
+        "host": "node",
+        "cell": [
+          "linuxmips",
+          "fortran",
+          "console",
+          "fortran-integers",
+          0
+        ],
+        "artifact": {
+          "bytes": 177125,
+          "sha256": "2385be106a07f3b94b1097ed932fd6ad49fcc5dad56eb94fe45c14e99af540df"
+        }
+      },
+      {
+        "host": "node",
+        "cell": [
+          "linuxmips",
+          "fortran",
+          "console",
+          "fortran-integers",
+          1
+        ],
+        "artifact": {
+          "bytes": 177125,
+          "sha256": "2385be106a07f3b94b1097ed932fd6ad49fcc5dad56eb94fe45c14e99af540df"
+        }
+      },
+      {
+        "host": "node",
+        "cell": [
+          "linuxmips",
+          "occam",
+          "console",
+          "occam-hello",
+          0
+        ],
+        "artifact": {
+          "bytes": 84229,
+          "sha256": "669ecfd7b8c6fef8e8bf2b4366b00aee139970a9661cb3e3a42ef9bf31985866"
+        }
+      },
+      {
+        "host": "node",
+        "cell": [
+          "linuxmips",
+          "occam",
+          "console",
+          "occam-hello",
+          1
+        ],
+        "artifact": {
+          "bytes": 84229,
+          "sha256": "669ecfd7b8c6fef8e8bf2b4366b00aee139970a9661cb3e3a42ef9bf31985866"
+        }
+      },
+      {
+        "host": "node",
+        "cell": [
+          "linuxmips",
+          "occam",
+          "console",
+          "occam-channels",
+          0
+        ],
+        "artifact": {
+          "bytes": 99070,
+          "sha256": "ed4c083a0634f91f537815f0282edc1c4af31453bb3d86d1627dc9a0fdf3f69e"
+        }
+      },
+      {
+        "host": "node",
+        "cell": [
+          "linuxmips",
+          "occam",
+          "console",
+          "occam-channels",
+          1
+        ],
+        "artifact": {
+          "bytes": 99070,
+          "sha256": "ed4c083a0634f91f537815f0282edc1c4af31453bb3d86d1627dc9a0fdf3f69e"
+        }
+      },
+      {
+        "host": "node",
+        "cell": [
+          "linuxmips",
+          "algol68",
+          "console",
+          "algol68-hello",
+          0
+        ],
+        "artifact": {
+          "bytes": 177853,
+          "sha256": "91ac94cef01552737966e85775dcc85edc9498b8e41a420a780293019638dbe2"
+        }
+      },
+      {
+        "host": "node",
+        "cell": [
+          "linuxmips",
+          "algol68",
+          "console",
+          "algol68-hello",
+          1
+        ],
+        "artifact": {
+          "bytes": 177853,
+          "sha256": "91ac94cef01552737966e85775dcc85edc9498b8e41a420a780293019638dbe2"
+        }
+      },
+      {
+        "host": "node",
+        "cell": [
+          "linuxmips",
+          "algol68",
+          "console",
+          "algol68-runtime",
+          0
+        ],
+        "artifact": {
+          "bytes": 218931,
+          "sha256": "07fae0ebfcccbd2bd042d9fd3fab24c465213f723ac28e84ab70394c66444363"
+        }
+      },
+      {
+        "host": "node",
+        "cell": [
+          "linuxmips",
+          "algol68",
+          "console",
+          "algol68-runtime",
+          1
+        ],
+        "artifact": {
+          "bytes": 218931,
+          "sha256": "07fae0ebfcccbd2bd042d9fd3fab24c465213f723ac28e84ab70394c66444363"
+        }
+      }
+    ],
+    "scope": "Complete source-derived isolated MIPS membership, actual compile artifacts/raw Node bytes and existing execution receipts; no new target execution."
+  }
+}

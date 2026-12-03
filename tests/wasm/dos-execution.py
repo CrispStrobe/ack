@@ -1,11 +1,12 @@
 #!/usr/bin/env python3
-"""Independent acceptance/rejection controls for DOS86 matrix execution.
+"""Independent acceptance/rejection controls for DOS86/DOS386 execution.
 
 With no options, run the dependency-free result-protocol controls. Supply
 --staging, --dosbox and a fresh --output directory to additionally execute
 independently specified real-mode machine-code programs in actual DOSBox.
-Only RUNNER.COM is compiled by ACK; the guest controls do not depend on ACK
-frontends agreeing with themselves about program output or termination.
+Only RUNNER.COM is compiled by ACK for DOS86. Add --cwsdpmi to exercise
+protected-mode assembly guests and independently failing DPMI startup paths.
+The guest controls do not use high-level ACK frontends to specify results.
 """
 
 import argparse
@@ -13,6 +14,7 @@ import hashlib
 import importlib.util
 import json
 import math
+import os
 import shutil
 import struct
 import subprocess
@@ -166,6 +168,105 @@ class ResultProtocol(unittest.TestCase):
             self.assertEqual(file_inventory(directory), before)
 
 
+class ProtectedModeProtocol(unittest.TestCase):
+    def files(self):
+        return {"STDOUT.TXT": b"OK \r\n", "STDERR.TXT": b"", "RESULT.BIN": b"\x00\x00",
+                "DPMIOK.TXT": b"READY\r\n", "DPMI.BIN": b"\x00\x00\x01\x00", "DPMIOUT.TXT": b""}
+
+    def evaluate(self, files):
+        return gate.evaluate_dos_result({"exitCode": 0, "timedOut": False}, files, "OK \n", target="msdos386")
+
+    def test_installed_32bit_host_and_guest_success(self):
+        self.assertEqual(self.evaluate(self.files())["status"], "passed")
+
+    def test_each_startup_record_is_required_even_with_successful_guest(self):
+        for missing in ("DPMIOK.TXT", "DPMI.BIN", "DPMIOUT.TXT"):
+            files = self.files()
+            del files[missing]
+            with self.subTest(missing=missing):
+                self.assertEqual(self.evaluate(files)["status"], "failed")
+
+    def test_nonzero_query_result_is_not_an_installed_host(self):
+        for probe in (b"\x87\x16\x01\x00", b"\x01\x00\x01\x00", b"\x00\x01\x01\x00"):
+            files = dict(self.files(), **{"DPMI.BIN": probe})
+            with self.subTest(probe=probe.hex()):
+                self.assertEqual(self.evaluate(files)["status"], "failed")
+
+    def test_16bit_only_dpmi_host_is_rejected(self):
+        for flags in (0, 2, 0x100, 0xfffe):
+            files = dict(self.files(), **{"DPMI.BIN": b"\x00\x00" + struct.pack("<H", flags)})
+            with self.subTest(flags=flags):
+                self.assertEqual(self.evaluate(files)["status"], "failed")
+
+    def test_other_capability_bits_do_not_hide_32bit_support(self):
+        for flags in (1, 3, 0x101):
+            files = dict(self.files(), **{"DPMI.BIN": b"\x00\x00" + struct.pack("<H", flags)})
+            with self.subTest(flags=flags):
+                self.assertEqual(self.evaluate(files)["status"], "passed")
+
+    def test_probe_must_be_exactly_two_words(self):
+        for probe in (b"", b"\x00\x00", b"\x00\x00\x01", b"\x00\x00\x01\x00\x00"):
+            files = dict(self.files(), **{"DPMI.BIN": probe})
+            with self.subTest(probe=probe.hex()):
+                self.assertEqual(self.evaluate(files)["status"], "failed")
+
+    def test_startup_marker_is_exact(self):
+        for marker in (b"", b"READY", b"READY\n", b"READY \r\n", b"READY\r\nREADY\r\n"):
+            files = dict(self.files(), **{"DPMIOK.TXT": marker})
+            with self.subTest(marker=marker):
+                self.assertEqual(self.evaluate(files)["status"], "failed")
+
+    def test_failure_marker_overrides_all_success_evidence(self):
+        for failure in (b"", b"FAILED\r\n"):
+            files = dict(self.files(), **{"DPMIFAIL.TXT": failure})
+            self.assertEqual(self.evaluate(files)["status"], "failed")
+
+    def test_duplicate_startup_names_are_rejected(self):
+        for name in ("DPMIOK.TXT", "DPMI.BIN", "DPMIOUT.TXT"):
+            files = self.files()
+            files[name.lower()] = files[name]
+            with self.subTest(name=name):
+                self.assertEqual(self.evaluate(files)["status"], "failed")
+
+    def test_good_startup_does_not_override_guest_exit(self):
+        files = dict(self.files(), **{"RESULT.BIN": b"\x01\x00"})
+        self.assertEqual(self.evaluate(files)["status"], "failed")
+
+    def test_cwsdpmi_is_required_before_any_external_invocation(self):
+        with tempfile.TemporaryDirectory() as temporary:
+            with self.assertRaisesRegex(RuntimeError, "requires a CWSDPMI"):
+                gate.prepare_dos_runner("absent-ack", "absent-emulator", "dosbox-x",
+                                        Path(temporary) / "preparation", 1, target="msdos386")
+
+    def test_changed_cwsdpmi_is_rejected_at_final_verification(self):
+        with tempfile.TemporaryDirectory() as temporary:
+            binary = Path(temporary) / "CWSDPMI.EXE"
+            binary.write_bytes(b"original DPMI binary")
+            runner = {"immutableFiles": {"cwsdpmi": {"path": str(binary.resolve()),
+                      "sha256": sha(binary), "bytes": binary.stat().st_size}},
+                      "libraryPath": os.environ.get("LD_LIBRARY_PATH", "")}
+            gate.verify_dos_runner(runner)
+            binary.write_bytes(b"modified DPMI binary")
+            with self.assertRaisesRegex(RuntimeError, "input changed: cwsdpmi"):
+                gate.verify_dos_runner(runner)
+
+    def test_wrong_cwsdpmi_in_provisioning_receipt_is_rejected_before_launch(self):
+        with tempfile.TemporaryDirectory() as temporary:
+            directory = Path(temporary)
+            binary = directory / "CWSDPMI.EXE"
+            binary.write_bytes(b"local DPMI dependency")
+            receipt = directory / "provisioning.json"
+            receipt.write_text(json.dumps({"manifestSha256": sha(gate.DEPENDENCIES),
+                               "dosboxSha256": sha(Path(sys.executable).resolve()),
+                               "cwsdpmiSha256": "0" * 64}))
+            with self.assertRaisesRegex(RuntimeError, "different CWSDPMI executable"):
+                gate.prepare_dos_runner(sys.executable, sys.executable, "dosbox-x",
+                    directory / "preparation", 1, receipt, target="msdos386", cwsdpmi=binary)
+            report = json.loads((directory / "preparation/preparation.json").read_text())
+            self.assertNotIn("version", report)
+            self.assertNotIn("compileLauncher", report)
+
+
 def write_program(data, *, handle=1, exit_code=0):
     """8086 COM: write exact bytes with INT 21h/40h, then INT 21h/4Ch.
 
@@ -193,6 +294,153 @@ def file_inventory(directory):
 # MOV BX,1; MOV DX,0113h; MOV CX,6; MOV AH,40h; INT 21h;
 # MOV AH,3Eh; INT 21h; JMP short -2; followed by the six marker bytes.
 LOOP_PROGRAM = bytes.fromhex("bb0100ba1301b90600b440cd21b43ecd21ebfe") + b"LOOP\r\n"
+
+
+def dpmi_substitute(exit_code):
+    """Independent MZ executable: MOV AX,4Cxxh; INT 21h; no resident host.
+
+    This test-only substitute proves the installer-error and zero-exit/no-host
+    cases. The 32-byte MZ header has no relocations and a real allocated stack.
+    """
+    program = b"\xb8" + struct.pack("<H", 0x4c00 | exit_code) + b"\xcd\x21"
+    header = struct.pack("<14H", 0x5a4d, 32 + len(program), 1, 0, 2,
+                         0x100, 0xffff, 0, 0x1000, 0, 0, 0, 0x1c, 0)
+    return header + b"\x00" * 4 + program
+
+
+def protected_mode_controls(args, output):
+    """Real i386 guests plus independent MZ DPMI-startup substitutions."""
+    output.mkdir(parents=True, exist_ok=False)
+    inputs = output / "inputs"
+    inputs.mkdir()
+    source = ROOT / "tests/wasm/dos386-control.s"
+    report = {"schemaVersion": 1, "status": "running",
+              "scope": "Native ACK assembled i386 protected-mode guests; literal output/exit oracles; independent fake DPMI startup MZ programs",
+              "sourceRevision": subprocess.check_output(["git", "rev-parse", "HEAD"], cwd=ROOT, text=True).strip(),
+              "sourceSha256": {str(path.relative_to(ROOT)): sha(path) for path in
+                               (source, ROOT / "tests/wasm/dos-dpmi-probe.s", ADAPTER, Path(__file__).resolve())},
+              "cells": []}
+    failed = False
+    try:
+        native_ack = args.staging.resolve() / "bin/ack"
+        runner = gate.prepare_dos_runner(native_ack, args.dosbox, args.flavor,
+            output / "preparation", args.timeout, args.dependency_receipt,
+            target="msdos386", cwsdpmi=args.cwsdpmi)
+        report["runner"] = runner
+        env = dict(os.environ, ACKDIR=str(args.staging.resolve()))
+        variants = [
+            ("success", None, "OK \n", True, "0000", b"OK \r\n", b""),
+            ("guest-exit-one", "GUEST_EXIT_ONE", "OK \n", False, "0100", b"OK \r\n", b""),
+            ("wrong-output", "GUEST_WRONG_OUTPUT", "OK \n", False, "0000", b"WRONG\r\n", b""),
+            ("missing-space", "GUEST_MISSING_SPACE", "OK \n", False, "0000", b"OK\r\n", b""),
+            ("guest-stderr", "GUEST_STDERR", "", False, "0000", b"", b"ERR\r\n"),
+            ("guest-timeout", "GUEST_TIMEOUT", "", False, None, b"LOOP\r\n", b""),
+        ]
+        success_directory = None
+        for name, define, expected, accepted, status, stdout, stderr in variants:
+            artifact = inputs / (name + ".exe")
+            command = [native_ack, "-mmsdos386", "-.c", "-o", artifact]
+            if define:
+                command.append("-D" + define + "=1")
+            command.append(source)
+            compiled = gate.run_process(command, inputs, env, args.timeout)
+            row = {"case": name, "compile": compiled, "passed": False}
+            report["cells"].append(row)
+            if (compiled["exitCode"] != 0 or compiled["timedOut"] or compiled.get("error")
+                    or not artifact.is_file()):
+                failed = True
+                print("DOS386", name, "COMPILE FAILED", flush=True)
+                continue
+            original = artifact.read_bytes()
+            directory = output / name
+            timeout = min(args.timeout, 5.0) if name == "guest-timeout" else args.timeout
+            result = gate.execute_dos_artifact(artifact, expected, runner, directory, timeout)
+            checks = {"classification": result.get("status") == ("passed" if accepted else "failed"),
+                      "inputUnchanged": artifact.read_bytes() == original,
+                      "realDpmiStartup": result.get("dpmiStartup", {}).get("markerHex") == b"READY\r\n".hex()}
+            if name == "guest-timeout":
+                checks.update(actualTimeout=result.get("timedOut") is True,
+                              guestReachedLoop=result.get("stdoutHex") == stdout.hex(),
+                              noCompletedGuestStatus=result.get("dosResultHex") is None,
+                              actualStderr=result.get("stderrHex") == stderr.hex())
+            else:
+                checks.update(hostSuccess=result.get("exitCode") == 0 and result.get("timedOut") is False,
+                              actualGuestStatus=result.get("dosResultHex") == status,
+                              actualStdout=result.get("stdoutHex") == stdout.hex(),
+                              actualStderr=result.get("stderrHex") == stderr.hex())
+            if not accepted:
+                checks["rejectionReason"] = bool(result.get("errors"))
+            if accepted and result.get("status") == "passed":
+                gate.verify_dos_execution(result, directory)
+                success_directory = directory
+            row.update(inputSha256=sha(artifact), inputBytes=len(original), expectedOutput=expected,
+                       expectedAcceptance=accepted, checks=checks, execution=result, passed=all(checks.values()))
+            failed = failed or not row["passed"]
+            print("DOS386", name, "passed" if row["passed"] else "FAILED", flush=True)
+
+        guest = inputs / "success.exe"
+        for name, exit_code in (("dpmi-startup-exit-one", 1), ("dpmi-startup-no-host", 0)):
+            substitute = inputs / (name + ".exe")
+            substitute.write_bytes(dpmi_substitute(exit_code))
+            # Deliberate substitutions have their own recorded identity and no
+            # claimed provisioner receipt. The positive runner above retains the
+            # supplied pinned receipt; no production identity check is disabled.
+            rejected_runner = gate.prepare_dos_runner(native_ack, args.dosbox, args.flavor,
+                output / (name + "-preparation"), args.timeout,
+                target="msdos386", cwsdpmi=substitute)
+            directory = output / name
+            result = gate.execute_dos_artifact(guest, "OK \n", rejected_runner, directory, args.timeout)
+            files = {path.name.upper(): path.read_bytes() for path in directory.iterdir() if path.is_file()}
+            checks = {"classification": result.get("status") == "failed",
+                      "hostSuccess": result.get("exitCode") == 0 and result.get("timedOut") is False,
+                      "failureMarker": files.get("DPMIFAIL.TXT") == b"FAILED\r\n",
+                      "noSuccessMarker": "DPMIOK.TXT" not in files,
+                      "noGuestResult": "RESULT.BIN" not in files,
+                      "guestNotLaunched": "STDOUT.TXT" not in files and "STDERR.TXT" not in files,
+                      "rejectionReason": bool(result.get("errors"))}
+            if exit_code:
+                checks["probeNotRun"] = "DPMI.BIN" not in files
+            else:
+                probe = files.get("DPMI.BIN", b"")
+                checks["actualProbeRejectedMissingHost"] = len(probe) == 4 and probe[:2] != b"\x00\x00"
+            row = {"case": name, "substituteHex": substitute.read_bytes().hex(),
+                   "runner": rejected_runner, "execution": result, "checks": checks,
+                   "passed": all(checks.values())}
+            report["cells"].append(row)
+            failed = failed or not row["passed"]
+            print("DOS386", name, "passed" if row["passed"] else "FAILED", flush=True)
+
+        if success_directory is not None:
+            before = file_inventory(success_directory)
+            result = gate.execute_dos_artifact(inputs / "guest-timeout.exe", "OK \n",
+                                               runner, success_directory, 2.0)
+            checks = {"classification": result.get("status") == "failed",
+                      "rejectionReason": bool(result.get("errors")),
+                      "notLaunched": "command" not in result,
+                      "existingEvidencePreserved": file_inventory(success_directory) == before}
+            row = {"case": "stale-success-directory", "execution": result,
+                   "checks": checks, "passed": all(checks.values())}
+        else:
+            row = {"case": "stale-success-directory", "passed": False,
+                   "error": "real protected-mode success prerequisite failed"}
+        report["cells"].append(row)
+        failed = failed or not row["passed"]
+        print("DOS386", row["case"], "passed" if row["passed"] else "FAILED", flush=True)
+        gate.verify_dos_runner(runner)
+    except BaseException as error:
+        failed = True
+        report["error"] = f"{type(error).__name__}: {error}"
+        print("DOS386 " + report["error"], file=sys.stderr, flush=True)
+        if not isinstance(error, Exception):
+            raise
+    finally:
+        unchanged = all(sha(ROOT / name) == digest for name, digest in report["sourceSha256"].items())
+        report["sourceUnchanged"] = unchanged
+        failed = failed or not unchanged
+        report["retainedFiles"] = file_inventory(output)
+        report["status"] = "failed" if failed else "passed"
+        (output / "qualification.json").write_text(json.dumps(report, indent=2) + "\n")
+    return report
 
 
 def actual_controls(args, unit_result):
@@ -284,6 +532,12 @@ def actual_controls(args, unit_result):
             failed = True
             report["cells"].append({"case": "stale-success-directory", "passed": False,
                                     "error": "real success prerequisite failed"})
+        if args.cwsdpmi is not None:
+            protected = protected_mode_controls(args, output / "dos386")
+            report["dos386"] = {"receipt": "dos386/qualification.json", "status": protected["status"],
+                                "cells": len(protected["cells"]),
+                                "passed": sum(row["passed"] for row in protected["cells"])}
+            failed = failed or protected["status"] != "passed"
     except BaseException as error:
         failed = True
         report["error"] = f"{type(error).__name__}: {error}"
@@ -307,15 +561,19 @@ def main():
     parser.add_argument("--flavor", choices=("dosbox", "dosbox-x"), default="dosbox-x")
     parser.add_argument("--output", type=Path)
     parser.add_argument("--dependency-receipt", type=Path)
+    parser.add_argument("--cwsdpmi", type=Path, help="also require protected-mode DOS386 and DPMI-startup controls")
     parser.add_argument("--timeout", type=float, default=25.0)
     args = parser.parse_args()
     if bool(args.staging) != bool(args.output):
         parser.error("--staging and --output must be supplied together")
     if args.dependency_receipt is not None and args.staging is None:
         parser.error("--dependency-receipt requires real DOS controls with --staging and --output")
+    if args.cwsdpmi is not None and args.staging is None:
+        parser.error("--cwsdpmi requires real DOS controls with --staging and --output")
     if not math.isfinite(args.timeout) or args.timeout <= 0:
         parser.error("--timeout must be a positive finite number")
-    suite = unittest.defaultTestLoader.loadTestsFromTestCase(ResultProtocol)
+    suite = unittest.TestSuite(unittest.defaultTestLoader.loadTestsFromTestCase(cls)
+                               for cls in (ResultProtocol, ProtectedModeProtocol))
     result = unittest.TextTestRunner(verbosity=2).run(suite)
     if not result.wasSuccessful():
         return 1
