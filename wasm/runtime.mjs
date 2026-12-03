@@ -21,6 +21,56 @@ function manifestError(message) {
   return Object.assign(new Error(message), { name: 'PackageError', code: 'INVALID_PACKAGE' });
 }
 
+function exactKeys(value, keys) {
+  return value !== null && typeof value === 'object' && !Array.isArray(value) &&
+    Object.keys(value).length === keys.length && keys.every(key => Object.hasOwn(value, key));
+}
+
+/** Declared default C layout. This is not a runtime or arithmetic-support claim. */
+function dataModelContract(model, target, inventory) {
+  const invalid = () => { throw manifestError('Invalid declared data model: ' + target); };
+  const architectures = ['em22', 'em24', 'em44', 'i386', 'i51', 'i80', 'i86',
+    'm68020', 'm68k2', 'mips', 'pdp', 'powerpc', 'vc4'];
+  const typeWidths = {short: [2], int: [2, 4], long: [4], longLong: [8], pointer: [2, 4],
+    float: [4], double: [4, 8], longDouble: [4, 8]};
+  if (!exactKeys(model, ['schemaVersion', 'profile', 'architecture', 'em', 'c', 'descriptor', 'frontend']) ||
+      model.schemaVersion !== 1 || model.profile !== 'ack-' + target + '-default' ||
+      !architectures.includes(model.architecture) ||
+      !exactKeys(model.em, ['wordBytes', 'pointerBytes']) ||
+      ![2, 4].includes(model.em.wordBytes) || ![2, 4].includes(model.em.pointerBytes) ||
+      model.em.pointerBytes < model.em.wordBytes || !exactKeys(model.c, Object.keys(typeWidths))) invalid();
+  const emModel = {em22: [2, 2], em24: [2, 4], em44: [4, 4]}[model.architecture];
+  if (emModel && (model.em.wordBytes !== emModel[0] || model.em.pointerBytes !== emModel[1])) invalid();
+  const c = {};
+  for (const [type, widths] of Object.entries(typeWidths)) {
+    const layout = model.c[type];
+    if (type === 'longLong' && layout === null) { c[type] = null; continue; }
+    if (!exactKeys(layout, ['bytes', 'alignmentBytes']) || !widths.includes(layout.bytes) ||
+        ![1, 2, 4, 8].includes(layout.alignmentBytes) || layout.alignmentBytes > layout.bytes ||
+        layout.bytes % layout.alignmentBytes !== 0) invalid();
+    c[type] = {bytes: layout.bytes, alignmentBytes: layout.alignmentBytes};
+  }
+  if (c.int.bytes !== model.em.wordBytes || c.pointer.bytes !== model.em.pointerBytes ||
+      c.longDouble.bytes < c.double.bytes) invalid();
+  const references = {};
+  for (const [key, sourcePath, packagePath] of [
+    ['descriptor', 'plat/' + target + '/descr', '/ack/share/ack/descr/' + target],
+    ['frontend', 'lib/descr/fe', '/ack/share/ack/descr/fe'],
+  ]) {
+    const ref = model[key];
+    if (!exactKeys(ref, ['path', 'sha256']) || ref.path !== sourcePath ||
+        typeof ref.sha256 !== 'string' || !/^[a-f0-9]{64}$/.test(ref.sha256)) invalid();
+    // The exported descriptors are unchanged source bytes. The manifest's
+    // source identity separately binds the frontend table compiled into ack.
+    const entries = inventory.filter(entry => entry?.path === packagePath);
+    if (entries.length !== 1 || entries[0].sha256 !== ref.sha256 ||
+        entries[0].nativeSha256 !== ref.sha256) invalid();
+    references[key] = {path: ref.path, sha256: ref.sha256};
+  }
+  return {schemaVersion: 1, profile: model.profile, architecture: model.architecture,
+    em: {...model.em}, c, ...references};
+}
+
 /** Validate package declarations without compiling or instantiating any stage. */
 export function compilerCapabilities(manifest) {
   const caps = manifest?.capabilities;
@@ -45,6 +95,11 @@ export function compilerCapabilities(manifest) {
     throw manifestError('Compiler package omits target details');
   }
   const targetDetails = Object.create(null);
+  const hasDataModels = Object.hasOwn(caps, 'dataModelSchemaVersion');
+  if (hasDataModels && (caps.dataModelSchemaVersion !== 1 || legacy ||
+      !Array.isArray(manifest.filesystemInventory))) {
+    throw manifestError('Unsupported declared data model schema');
+  }
   for (const target of caps.targets) {
     const detail = legacy ? {label: 'CP/M (Intel 8080)', languages: caps.languages,
       extension: '.com', optimization: caps.optimization, maxArtifactBytes: 64 * 1024,
@@ -73,11 +128,15 @@ export function compilerCapabilities(manifest) {
           path.split('/').some(part => part === '..') || !Object.hasOwn(manifest.stages, path))) {
       throw manifestError('Invalid compiler target details: ' + target);
     }
+    if (Object.hasOwn(detail, 'dataModel') !== hasDataModels) {
+      throw manifestError('Compiler package omits or mixes declared data models');
+    }
     targetDetails[target] = {
       label: detail.label, languages: [...detail.languages], extension: detail.extension,
       optimization: [...detail.optimization], maxArtifactBytes: detail.maxArtifactBytes,
       runner: detail.runner, stages: [...detail.stages],
       note: detail.note ?? '', languageProfiles: {...(detail.languageProfiles ?? {})},
+      ...(hasDataModels ? {dataModel: dataModelContract(detail.dataModel, target, manifest.filesystemInventory)} : {}),
     };
   }
   const defaultTarget = caps.defaultTarget ?? (caps.targets.includes('cpm') ? 'cpm' : caps.targets[0]);
@@ -96,9 +155,14 @@ export function compilerCapabilities(manifest) {
         !Object.hasOwn(manifest.stages, '/ack/lib/ack/em_encode')) {
       throw manifestError('Invalid external EM capability');
     }
+    if (hasDataModels && em.targets.some(target =>
+      targetDetails[target].dataModel.em.wordBytes !== 4 ||
+      targetDetails[target].dataModel.em.pointerBytes !== 4)) {
+      throw manifestError('External EM capability conflicts with declared data model');
+    }
     externalEm = {models: {em44: {word: 4, pointer: 4}}, runtimes: ['c'], targets: [...em.targets]};
   }
-  return {languages: [...caps.languages], targets: [...caps.targets],
+  return {...(hasDataModels ? {dataModelSchemaVersion: 1} : {}), languages: [...caps.languages], targets: [...caps.targets],
     optimization: [...caps.optimization], defaultTarget, targetDetails, externalEm};
 }
 
