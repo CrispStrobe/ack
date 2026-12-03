@@ -11,10 +11,14 @@ in the existing repositories:
 
 - [ACK development plan](../PLAN.md), including the existing audit, corpus,
   package, browser, machine and application-ABI lanes.
-- [Cowgol local EM/64-bit roadmap](https://github.com/CrispStrobe/cowgol/blob/work/shared-em-64bit-roadmap-20261203/doc/ack-em-roadmap.md)
-  and [Cowgol plan](https://github.com/CrispStrobe/cowgol/blob/work/shared-em-64bit-roadmap-20261203/PLAN.md).
-- [CrispBASIC local EM/64-bit roadmap](https://github.com/CrispStrobe/crispbasic/blob/74380c1b856c11efbe19cc7432fcb3d50e8ea30c/docs/ack-em-roadmap.md)
-  and [CrispBASIC plan](https://github.com/CrispStrobe/crispbasic/blob/74380c1b856c11efbe19cc7432fcb3d50e8ea30c/PLAN.md).
+- [Cowgol local EM/64-bit roadmap](https://github.com/CrispStrobe/cowgol/blob/d10f5e7b98b9cf56972b0c9b218be891e17881ae/doc/ack-em-roadmap.md)
+  and [Cowgol plan](https://github.com/CrispStrobe/cowgol/blob/d10f5e7b98b9cf56972b0c9b218be891e17881ae/PLAN.md).
+- [CrispBASIC local EM/64-bit roadmap](https://github.com/CrispStrobe/crispbasic/blob/71d0756233dcca45888584e914fee5a200c99799/docs/ack-em-roadmap.md)
+  and [CrispBASIC plan](https://github.com/CrispStrobe/crispbasic/blob/71d0756233dcca45888584e914fee5a200c99799/PLAN.md).
+
+These cross-repository links are immutable checkpoints for this coordinated
+delivery scope. Each repository's current PLAN records later implementation
+and qualification changes.
 
 ## Current implementation checkpoint — 3 December 2026, 13:35 CET
 
@@ -42,6 +46,18 @@ records exact CI and asset boundaries; a Windows installer build is not an
 installation or full-interpreter qualification. Open #127 (MINIX68K C pilot)
 and #131 (i51 floating performance) also retain separate review and execution
 gates. This documentation pass adds no implementation or test results.
+
+**Cross-repository publication preflight, 3 December 2026, 14:01 CET.** Cowgol
+has integrated #63/#64/#58/#65; `main` and default `master` are aligned at
+[`628df0a6`](https://github.com/CrispStrobe/cowgol/commit/628df0a6196914718f9de444e3e188999bd77b26),
+whose tree is the exact qualified #65 tree. Its EM22 #66 and separate Cgen
+buffered-close follow-up retain their own gates. CrispBASIC main remains
+`929b813348cb180917da95a5babfbf533310119c`; its composed expression/EM44
+candidate [#74](https://github.com/CrispStrobe/crispbasic/pull/74) remains open
+and held at `06916c43c14a6f7cad9b49851004e494b53ff34f`. Documentation based
+on that candidate does not qualify or integrate it. The linked local plans
+record detailed evidence and remaining work; earlier branch observations
+below remain historical snapshots.
 
 ## Integrated EM44 and desktop delivery
 
