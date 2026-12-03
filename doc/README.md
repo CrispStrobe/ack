@@ -39,7 +39,7 @@ interfaces, but do not establish current runtime qualification.
 | [Brickwright plan](BRICKWRIGHT-PLAN.md) | Existing DOS/CP/M integration, compiler pin, compile/runtime evidence |
 | [Numeric regression notes](../tests/cuf64/README.md) | Conversion boundaries, exact decimal input, IEEE constants, signed zero, and supported rounding contract |
 | [Host temporary files](HOST-TEMPFILES.md) | Runtime directory selection, bounded failures, scratch-stream ownership and cleanup |
-| [External EM ingress](EXTERNAL-EM.md) | Delivered native/Wasm EM44 producer contract and full runner; model/runtime/format boundaries, full interpreter versus compact EMVM, and planned versioned native/Wasm delivery |
+| [External EM ingress](EXTERNAL-EM.md) | Delivered native/Wasm EM22/EM44 producer contract and full runner; native pc86 destination, model/runtime boundaries, compact EMVM and planned versioned native/Wasm delivery |
 | [Linux POSIX headers](POSIX-HEADERS-2026-12-01.md) | `termios.h`/`dirent.h` support, and why `sys/mman.h` needs per-architecture stubs |
 | [Wide-character ABI](WCHAR-ABI.md) | Why `wchar_t` remains byte-sized and what a 4-byte ABI project would require |
 
@@ -54,9 +54,9 @@ addenda preserve earlier receipts and unfinished work. Historical audit and
 completion files remain source-bound evidence, not parallel current roadmaps.
 
 
-The [current checkpoint](SHARED-TOOLCHAIN-ROADMAP.md#current-implementation-checkpoint--3-december-2026-1335-cet)
-records delivered #133/#135 EM44 API/publication work and the still-open
-W64-1, storage-model and EM22 candidates. The
+The [current checkpoint](SHARED-TOOLCHAIN-ROADMAP.md#current-implementation-checkpoint--3-december-2026)
+records delivered native/Wasm EM22/EM44, native pc86 and instruction-budget
+work, with W64-1 and storage-model candidates still separate. The
 [integrated delivery milestone](SHARED-TOOLCHAIN-ROADMAP.md#integrated-em44-and-desktop-delivery)
 coordinates complete consumer pipelines, a shared full native/Wasm interpreter,
 budgets/debugging and durable desktop releases. A compiler host, emitted ISA/OS,
@@ -81,7 +81,7 @@ headers, libraries, and output-format rules under `plat/`.
 - [Code generator](cg.doc), [new code generator](ncg.doc),
   [peephole optimizer](peep.doc), and [optimizer documentation](ego).
 - [Assembler and runtime manual pages](../man).
-- [Historical EM interpreter notes](int/README), [restoration receipt](WASM-COMPLETION-2026-12-01.md) and [current runtime families](EXTERNAL-EM.md#full-interpreter-and-compact-emvm): full EM22/24/44, public EM44 execution, compact EMVM and compiler hosting retain distinct contracts.
+- [Historical EM interpreter notes](int/README), [restoration receipt](WASM-COMPLETION-2026-12-01.md) and [current runtime families](EXTERNAL-EM.md#full-interpreter-and-compact-emvm): full EM22/24/44, public EM22/EM44 execution, compact EMVM and compiler hosting retain distinct contracts.
 
 ## Language references
 

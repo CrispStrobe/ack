@@ -45,6 +45,11 @@ packages do not inherit their qualification. Temporary artifacts may expire,
 so preserve source/asset/runner hashes and raw results in the qualification
 record before relying on them for a release.
 
+The later source reconciliation at `bb0d1663` includes native/Wasm EM22,
+native pc86, instruction budgeting and i51 updates. The inventory above
+retains its 13:35 CET source and publication identities; this reconciliation
+does not re-audit later release assets or transfer those results to newer code.
+
 ## Planned desktop release qualification
 
 This is the delivery work for SC04/SC05/SC07/SC08 and EM01/EM05 in the
@@ -75,7 +80,8 @@ Each product may first release a smaller, accurately labelled passing subset.
   Run an existing ACK-language application and each initial external consumer,
   including console, arguments/files, nonzero status, traps, capacity, timeout,
   cancellation and restart. Preserve legacy EM22/24/44 support where advertised;
-  the initial public external/Wasm contract remains EM44 until extended.
+  the public external/Wasm contract now accepts EM22/EM44; EM24 public
+  ingress retains its separate qualification gate.
 - [ ] **Applications:** package at least one named Cowgol 8/16/32-bit and one
   compact checked32 CrispBASIC application with the precise EM image/runtime
   dependency or selected native executable. Reproduce the build from the

@@ -4,6 +4,7 @@
 
 /* $Id$ */
 
+#include <limits.h>
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
@@ -42,6 +43,28 @@ extern long inr; /* from log.c */
 
 static char* dflt_av[] = { "e.out", 0 }; /* default arguments */
 
+/* Instruction budget (-n): 0 means unlimited. */
+static unsigned long long insn_budget;
+
+/* Parse a decimal instruction budget; returns 0 for an invalid value. Digits
+ * are accumulated by hand: <em_abs.h> redefines ERANGE as an EM trap number. */
+static int parse_budget(const char* text, unsigned long long* budget)
+{
+	unsigned long long value = 0;
+
+	if (*text == '\0')
+		return 0;
+	for (; *text; text++)
+	{
+		unsigned digit = (unsigned)(*text - '0');
+		if (*text < '0' || *text > '9' || value > (ULLONG_MAX - digit) / 10)
+			return 0;
+		value = value * 10 + digit;
+	}
+	*budget = value;
+	return 1;
+}
+
 /** Check dynamically that the interpreter can run on the target machine. */
 static void check_requirements(char* name)
 {
@@ -65,6 +88,8 @@ int em_int_main(int argc, char* argv[])
 	int nosetjmp = 1;
 	int must_disassemble = 0;
 	int must_tally = 0;
+	unsigned long long insn_count = 0;
+	unsigned long long insn_stop;
 
 	prog_name = argv[0];
 
@@ -89,6 +114,13 @@ int em_int_main(int argc, char* argv[])
 				case 'I': /* IgnMask pre-setting */
 					if (atoi(argv[i] + 2) < 16)
 						PreIgnMask = BIT(atoi(argv[i] + 2));
+					break;
+				case 'n': /* instruction budget */
+					if (!parse_budget(argv[i] + 2, &insn_budget))
+					{
+						fprintf(stderr, "%s: bad instruction limit: %s\n", prog_name, argv[i]);
+						exit(1);
+					}
 					break;
 				case 'm': /* messagefile name override */
 					strcpy(mess_file, argv[i] + 2);
@@ -158,9 +190,21 @@ int em_int_main(int argc, char* argv[])
 	OnTrap = TR_HALT; /* default trap handling */
 	call(ENTRY, RSB_STP);
 
-	/* Run the machine */
+	/* Run the machine; at most insn_budget instructions when one is set. */
+	insn_stop = insn_budget ? insn_budget : ULLONG_MAX;
 	while (running)
 	{
+		if (++insn_count > insn_stop)
+		{
+			running = 0;
+			fprintf(stderr, "%s: instruction limit of %llu exceeded\n", prog_name, insn_budget);
+			message("instruction limit of %llu exceeded; program stopped", insn_budget);
+			if (must_tally)
+			{
+				out_tally();
+			}
+			close_down_instruction_limit();
+		}
 #ifdef LOGGING
 		inr++;
 		if (must_log && inr >= log_start)

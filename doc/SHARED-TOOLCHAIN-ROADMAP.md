@@ -20,44 +20,55 @@ These cross-repository links are immutable checkpoints for this coordinated
 delivery scope. Each repository's current PLAN records later implementation
 and qualification changes.
 
-## Current implementation checkpoint — 3 December 2026, 13:35 CET
+## Current implementation checkpoint — 3 December 2026
 
-This delivery scope is based on ACK main
-[`a6f6d90ae9cdfe495a9ea0954c16dcc2b5c7ffc2`](https://github.com/CrispStrobe/ack/tree/a6f6d90ae9cdfe495a9ea0954c16dcc2b5c7ffc2),
-tree `a747c5c35e4114d109b9ce3f57af5eea36c671f9`. The configured default
+This reconciliation preserves ACK main
+[`bb0d1663938393261f4fec6c9434c8d1d2c0e217`](https://github.com/CrispStrobe/ack/tree/bb0d1663938393261f4fec6c9434c8d1d2c0e217),
+tree `6dd0d43d5400f38c91346bf8deb1f39d3a919db9`. The configured default
 branch is `main`; the separate compatibility branch named `default` was at
 `13eee468bcae3f8374efb3413ed8f4cd4b340a1b`. The original planning and audit
 identities below remain historical evidence, not the current implementation.
 
 | Work | Merged capability or candidate at this checkpoint | Remaining acceptance boundary |
 | --- | --- | --- |
-| EM01 | [#130](https://github.com/CrispStrobe/ack/pull/130) supplies native external EM44/C-runtime ingress and full-interpreter/Linux i386 fixtures. | The complete ABI, malformed-input, clean-package and additional-profile matrix remains open. |
-| EM05 | [#133](https://github.com/CrispStrobe/ack/pull/133), merged as `4dd50ab9`, supplies public `.e`/`.k` EM44 input, packaged encoding and `createEmRunner()`; [#135](https://github.com/CrispStrobe/ack/pull/135), merged as `a6f6d90a`, adds external-EM qualification to Wasm publication. | Node request/live controls and a recorded Chromium smoke are bounded progress. Complete Cowgol/CrispBASIC toolchains, the three-engine external-EM gate, editor integration, instruction budgets and source debugging are not closed by those PRs. |
-| W64-1 | Open [#134](https://github.com/CrispStrobe/ack/pull/134), head `33fe687592ae73fd49b5d6880a4d001629654900`, repairs and audits existing native C long-long boundaries on i386/m68020. | Candidate evidence is not merged support. It does not add general integer64 execution to `em_int`, 64-bit addresses or a native64 backend. |
-| SC01 | Draft [#136](https://github.com/CrispStrobe/ack/pull/136), head `e4f3a179b88f6f40caed8883bd6b91a4ebf3f4f5`, derives source-bound storage models from existing descriptors. | Review and integrate this work before extending it; storage widths do not specify arithmetic semantics or complete the shared schema. |
-| EM01/EM03/EM06 | Open [#137](https://github.com/CrispStrobe/ack/pull/137), head `81d6fd9d375ec178a93694e0d91f6deb1306c9d4`, proposes native external EM22 and CP/M qualification. | No browser EM22, EM24 or DOS86 promotion is implied. Preserve CP/M's distinct exit and newline conventions. |
+| EM01 | [#130](https://github.com/CrispStrobe/ack/pull/130) supplies native external EM44/C-runtime ingress; [#137](https://github.com/CrispStrobe/ack/pull/137) adds EM22/CP-M and [#141](https://github.com/CrispStrobe/ack/pull/141) native pc86. | Complete ABI, malformed-input and clean-package coverage, EM24 and additional destinations remain open. CP/M and pc86 retain distinct console/exit conventions; pc86 is not a browser route. |
+| EM05 | [#133](https://github.com/CrispStrobe/ack/pull/133)/[#135](https://github.com/CrispStrobe/ack/pull/135) supply public `.e`/`.k` EM44 input, `createEmRunner()` and its publication gate; [#140](https://github.com/CrispStrobe/ack/pull/140) extends the packaged compiler/runners to EM22/CP-M with per-model targets. | Node gates and a recorded Chromium smoke remain bounded evidence. Complete consumer toolchains, the three-engine external-EM gate, editor integration and source debugging stay open. |
+| SC02/SC06 | [#138](https://github.com/CrispStrobe/ack/pull/138) adds `em_int -n` and the public `instructionLimit` request field with boundary, failure and recovery controls. | Executed-work/trap-location reporting, bounded host operations and a pause/step/frame/value session protocol are further work. Wall deadlines/cancellation remain necessary. |
+| W64-1 | Open [#134](https://github.com/CrispStrobe/ack/pull/134), head `33fe687592ae73fd49b5d6880a4d001629654900`, repairs and audits existing native C long-long boundaries on i386/m68020. | Candidate evidence is not merged support. It does not add general integer64 execution to `em_int`, 64-bit addresses or a native64 backend; native macOS qualification remains unresolved. |
+| SC01 | Draft [#136](https://github.com/CrispStrobe/ack/pull/136), reconciled candidate `08dbcd67e99a40c3768cd7ae060afabd4e8b82dc`, derives source-bound storage models and preserves the merged EM22/per-model API. Original head `e4f3a179` passed its [full Wasm gate](https://github.com/CrispStrobe/ack/actions/runs/47100808522), native, numerical and consumer push checks. | The candidate's fresh [combined-source Wasm gate](https://github.com/CrispStrobe/ack/actions/runs/47138711025) has been requested. It is not delivered; original passes do not qualify changed source, and storage widths do not complete the shared semantics/evidence schema. |
 
-The published source-addressed
+Merged i51 #131 floating-runtime and #142 size-gap work are preserved in this
+main revision. Open #127 (MINIX68K C pilot) and #143 (asm51 reference checks)
+retain separate review and execution gates. This documentation pass adds no
+implementation or execution results.
+
+The preceding 13:35 CET intake recorded a source-addressed
 [Wasm package at `4dd50ab9`](https://github.com/CrispStrobe/ack/releases/tag/brickwright-wasm-4dd50ab9ad4d7674fbc9211ce984bfaf31220c38)
-and the native compiler artifacts are different distribution products. At this
-checkpoint, the release inventory contains Wasm prereleases but no durable
-versioned native SDK/runner release. The [release guide](RELEASING.md#desktop-delivery-checkpoint)
-records exact CI and asset boundaries; a Windows installer build is not an
-installation or full-interpreter qualification. Open #127 (MINIX68K C pilot)
-and #131 (i51 floating performance) also retain separate review and execution
-gates. This documentation pass adds no implementation or test results.
+and temporary native CI artifacts, with no durable native SDK/runner family
+established by that inventory. Those observations retain their source and
+publication identities in [the release guide](RELEASING.md#desktop-delivery-checkpoint).
+This source reconciliation does not audit subsequent release assets. A Windows
+installer build remains separate from installation or full-runtime execution.
 
-**Cross-repository publication preflight, 3 December 2026, 14:01 CET.** Cowgol
-has integrated #63/#64/#58/#65; `main` and default `master` are aligned at
-[`628df0a6`](https://github.com/CrispStrobe/cowgol/commit/628df0a6196914718f9de444e3e188999bd77b26),
-whose tree is the exact qualified #65 tree. Its EM22 #66 and separate Cgen
-buffered-close follow-up retain their own gates. CrispBASIC main remains
-`929b813348cb180917da95a5babfbf533310119c`; its composed expression/EM44
-candidate [#74](https://github.com/CrispStrobe/crispbasic/pull/74) remains open
-and held at `06916c43c14a6f7cad9b49851004e494b53ff34f`. Documentation based
-on that candidate does not qualify or integrate it. The linked local plans
-record detailed evidence and remaining work; earlier branch observations
-below remain historical snapshots.
+**Cross-repository publication preflight, 3 December 2026, 16:24 CET.**
+Cowgol `main` and default `master` are both
+[`22204bb6e8a3c0590780bb56f2b40b8851bf8fe7`](https://github.com/CrispStrobe/cowgol/commit/22204bb6e8a3c0590780bb56f2b40b8851bf8fe7),
+the #69 merge. #61, #62, #63, #64, #65, #66, #67 and #69 are merged;
+#62's `2f9e77d9` interop head is an ancestor of both current branches.
+The open continuations are [#68 Cgen close/bootstrap](https://github.com/CrispStrobe/cowgol/pull/68)
+at `928a6aa5c0268895cbd9d91d886852db5acff850` and
+[#70 pc86 EM22](https://github.com/CrispStrobe/cowgol/pull/70)
+at `735d1472037310b56fb03170562af0b015df8f88`.
+
+CrispBASIC main is
+[`a46472e6835824469250a5584f7e8c3cb4f4f70a`](https://github.com/CrispStrobe/crispbasic/commit/a46472e6835824469250a5584f7e8c3cb4f4f70a),
+the #74 merge; #68 through #74 are merged. Open [#75 documentation](https://github.com/CrispStrobe/crispbasic/pull/75)
+(`1b193be1`), [#76 IDE](https://github.com/CrispStrobe/crispbasic/pull/76)
+(`ec49f4bf`) and [#77 compact EM22](https://github.com/CrispStrobe/crispbasic/pull/77)
+(`2eab983e1f014bcc2098c0978de67ee7b41eac72`) keep their own gates.
+The original EM02/EM03 measurements below retain their exact historical
+sources. This intake records integration and candidates, without rerunning
+consumer qualification or transferring old results to the newer revisions.
 
 ## Integrated EM44 and desktop delivery
 
@@ -84,7 +95,7 @@ for SDK, runner and application assets.
 
 | Native compiler/runner host cell | Evidence boundary at this checkpoint | Next required gate |
 | --- | --- | --- |
-| Linux x86_64 | Current-main Linux build and extracted compiler-package gate pass; a retained CI archive exists. | Separately package/run the versioned full interpreter and consumer applications; publish durable verified SDK/runner assets. |
+| Linux x86_64 | The `a6f6d90a` intake records a passing Linux build and extracted compiler-package gate with a retained CI archive. | Separately package/run the versioned full interpreter and consumer applications; publish durable verified SDK/runner assets. |
 | Linux AArch64 | No six-cell qualification or durable package established here. | Native build, full EM execution, dependency/relocation tests and release assets on AArch64; an x86 emulator run is separate evidence. |
 | macOS x86_64 | Prior Intel-host build qualification has its own source receipt. | Current-source SDK and full-runner build/run, relocation, minimum OS/runtime contract and signed/notarized release verification. |
 | macOS ARM64 (Apple Silicon) | Not qualified by the prior Intel run; unassigned/cancelled jobs are not compiler failures. | Prioritize native Apple Silicon build/run and full-runner portability, then extracted SDK/application and signing gates. |
@@ -349,8 +360,10 @@ Dependencies: SC01/SC02, EM01/EM05 for the EM session.
   adapters over the same versioned core. Port host services for Windows and
   Apple Silicon as required; defer optimized/machine-specific stepping until
   the initial source/frame/value contract is proven.
-- [ ] Add a deterministic instruction budget and report executed work/trap
-  location consistently. Define accounting across calls and host operations,
+- [x] Supply deterministic EM instruction budgeting through native `em_int -n`
+  and the Wasm `instructionLimit` field, with exact-boundary and recovery
+  controls ([#138](https://github.com/CrispStrobe/ack/pull/138)).
+- [ ] Extend that budget to report executed work/trap locations consistently. Define accounting across calls and host operations,
   pause/resume and repeated sessions; retain wall deadlines and worker/process
   termination for blocked I/O. Test infinite loops, budget boundaries, pending
   input, cancel while paused, unknown opcodes and recovery without stale state.
@@ -423,13 +436,14 @@ live checks for exact output/status, optimization, compact encoding and
 profile/header/runtime refusals. Those recorded results retain their source
 scope; this documentation reconciliation creates no new execution evidence.
 The full checklist below remains open, including clean-package examples,
-broader invalid-input/trap and ABI controls and EM22/24 compatibility. Public
+broader invalid-input/trap and ABI controls and complete model compatibility. Public
 browser ingress/runner work remains [EM05](#em05).
 
-Merged #133 now supplies that bounded EM44 browser ingress and public full
-runner; #135 adds its publication gate. Those are EM05 progress, not evidence
-that every EM01 profile/ABI gate is complete. Open #137's EM22/CP/M extension
-must be reviewed at its exact candidate source before any profile promotion.
+Merged #133/#135 supply the bounded EM44 browser ingress, public full runner
+and publication gate; #140 adds Wasm EM22/CP-M. Native EM22/CP-M (#137) and
+pc86 (#141) are also merged. Each retains its own source-bound profile
+evidence; none completes the broader EM01 ABI/malformed-input matrix. EM24
+and additional native destinations remain separately qualified work.
 The shared native/Wasm full-runtime version and desktop packaging work are
 part of the integrated delivery milestone above.
 
@@ -472,25 +486,32 @@ overflow controls fail predictably. Legacy inputs keep their documented ABI.
 Dependencies: EM01, SC01/SC03; W64-1 only for advertised wide operations.
 
 
-**Bounded consumer progress:** Cowgol's direct EM44 emitter/linker/runtime is
-merged through [#61](https://github.com/CrispStrobe/cowgol/pull/61). At this
-checkpoint, `main` is `5afb28f2d0026ecffe168f8c82fea37bd75d9cca`; `master`
-at `6b3572c5aad95b3b40b75408f25034a8e2a463f2` also includes
-[#62 mixed-language qualification](https://github.com/CrispStrobe/cowgol/pull/62)
-with 48 programs and 144 live executions in its named interpreter/native
-routes. The scoped language contract is 8/16/32-bit integers, static workspace
-and no recursion. The open integration stack through
-[#65](https://github.com/CrispStrobe/cowgol/pull/65) (`30cba7b2`) and separate
-[#66 EM22 proposal](https://github.com/CrispStrobe/cowgol/pull/66) (`fb09f2a7`)
-must be reconciled before adoption. Complete portable/browser packaging,
-64-bit consumption and broad desktop qualification remain open.
+**Bounded consumer progress:** Cowgol's direct EM44 emitter/linker/runtime
+(#61), mixed-language qualification (#62), and subsequent #63–#67/#69 work
+are merged. At the 16:24 CET intake, `main` and `master` both point to
+`22204bb6e8a3c0590780bb56f2b40b8851bf8fe7`; #62's `2f9e77d9` head is an
+ancestor, not work isolated on another default branch.
 
-- [ ] Add an EM emitter through Cowgol's existing typed frontend/COB/backend
-  pipeline and target/archlink integration. Preserve type information,
+The original [#62 qualification](https://github.com/CrispStrobe/cowgol/pull/62)
+records **48 programs and 144 live executions** in its named interpreter/
+native routes, with the original integration observed at `6b3572c5`.
+Those measurements retain that source boundary; they do not automatically
+qualify later runtime or model changes. Preserve the 8/16/32-bit integer,
+static-workspace and no-recursion language contract.
+
+Native EM22 work through #66 and its file-error repairs in #69 are now integrated. The open
+[#68 Cgen close/bootstrap](https://github.com/CrispStrobe/cowgol/pull/68)
+(`928a6aa5`) and [#70 pc86 EM22](https://github.com/CrispStrobe/cowgol/pull/70)
+(`735d1472`) continuations remain separate from this merged baseline.
+Complete portable/browser packaging, 64-bit consumption and broad desktop
+qualification remain open.
+
+- [ ] Complete portable/package qualification of the existing EM emitter
+  through Cowgol's typed frontend/COB/backend and target/archlink integration. Preserve type information,
   static workspace and call-graph reasoning; do not add a separate parser or
   route direct emission through the C backend merely to reach EM.
-- [ ] Implement byte/word/32-bit values, explicit conversions, control flow,
-  procedures, arrays and console/runtime binding first. Preserve Cowgol's
+- [ ] Extend byte/word/32-bit, conversion, control-flow, procedure, array
+  and console/runtime qualification across the advertised packages. Preserve Cowgol's
   defined wrapping/shift/division behavior with checks/helpers where EM
   differs; reject unsupported widths/features before producing a false success.
 - [ ] Compare the direct route against existing native/C routes, then add
@@ -510,20 +531,26 @@ regressions. Dependencies: EM01 and existing compact-profile semantics.
 
 
 **Bounded consumer progress:** CrispBASIC main
-`929b813348cb180917da95a5babfbf533310119c` includes
-[#73](https://github.com/CrispStrobe/crispbasic/pull/73): compact signed32 C89
-is compiled to exported EM44 `.e`, then the same module is linked with the C
-runtime for full `em_int` and Linux i386 comparisons. Six live EM cases compare
-those routes with host compact C; the
+`a46472e6835824469250a5584f7e8c3cb4f4f70a` is the
+[#74](https://github.com/CrispStrobe/crispbasic/pull/74) merge and includes
+#68 through #74. The earlier
+[#73](https://github.com/CrispStrobe/crispbasic/pull/73) checkpoint at
+`929b813348cb180917da95a5babfbf533310119c` supplied the compact signed32 C89
+bridge: export EM44 `.e`, then link that module with the C runtime for full
+`em_int` and Linux i386 comparisons. Its **six live EM cases** and the
 [109-test compact workflow](https://github.com/CrispStrobe/crispbasic/actions/runs/47072098009/job/144133840821)
-is not 109 EM cases. Held/open
-[#74](https://github.com/CrispStrobe/crispbasic/pull/74) at `06916c43` adds
-validation/publication work and is not merged support. EM22, complete corpus/
-provider/source-map/distribution gates, rich EM04 and the full browser producer
-chain remain open.
+retain their original source/fixture identities; the latter is not 109 EM
+cases and neither count qualifies later source by inheritance.
 
-- [ ] Extend the existing compact C89-to-ACK path with an explicit EM44
-  destination and first native comparison, then separately qualify EM22 with
+The composed expression/EM44 validation work #74 is now merged. Open
+[#77 compact EM22](https://github.com/CrispStrobe/crispbasic/pull/77), head
+`2eab983e1f014bcc2098c0978de67ee7b41eac72`, keeps its own narrow-word/pointer
+and execution gates. Documentation #75 and IDE #76 are separate open work.
+Complete corpus/provider/source-map/distribution gates, rich EM04 and the
+full browser producer chain remain open.
+
+- [ ] Qualify the existing compact C89-to-EM44 route and native comparison
+  across the advertised packages, then separately qualify EM22 with
   its own narrow-word/pointer and capacity contract. Preserve checked signed32
   arithmetic, static arrays, literal strings, control flow and GOSUB semantics.
 - [ ] Keep target exit/byte console helpers, runtime startup and error messages
@@ -573,14 +600,18 @@ Its gate has 25 request controls and 13 live Node checks, plus a recorded local
 Chromium smoke; see [EXTERNAL-EM.md](EXTERNAL-EM.md) and
 [the gate source](../tests/wasm/external-em.mjs). Merged #135 makes that
 qualification part of Wasm publication. The remaining items extend this
-working route; they do not reimplement or describe it as absent.
+working route; they do not reimplement or describe it as absent. Merged #138
+adds deterministic instruction budgeting and #140 adds packaged EM22/CP-M
+compilation/execution with per-model targets. The original 25/13 counts above
+retain their original EM44 source identity; newer controls have separate receipts.
 
 - [ ] Complete the existing bounded `.e`/`.k` API's stage and compatibility
   inventory, including versioned profile/runtime capability fields, optional
   decode/inspection and optimizer paths. Verify all actually required files
   in the published manifest; do not assume native driver stages are packaged.
 - [ ] Extend the existing public full-EM runner into the shared versioned
-  native/Wasm runtime product with instruction budgets and SC06 debugging.
+  native/Wasm runtime product, preserving the delivered instruction budget
+  and adding bounded host operations and SC06 debugging.
   Preserve argument/file/console limits, fresh sessions, cancellation and
   errors. Keep the integer-only compact `emvm` host and CP/M worker distinct.
   Add explicit EM input/model/runtime selection and linked-image download/run

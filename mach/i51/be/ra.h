@@ -1670,7 +1670,7 @@ static int quad_use(struct e_instr* q, int second)
 	switch (q->em_opcode)
 	{
 		case op_sde:
-			if (is_idata(q) || (q->em_argtype == nof_ptyp && is_rom_dlb(q->em_dlb)))
+			if (q->em_argtype == nof_ptyp && is_rom_dlb(q->em_dlb))
 				return 0;
 			return 1;
 		case op_sdl:
@@ -1754,7 +1754,7 @@ static int quad_store(struct e_instr* q)
 {
 	if (q->em_opcode == op_sdl)
 		return q->em_argtype == cst_ptyp;
-	return q->em_opcode == op_sde && !is_idata(q)
+	return q->em_opcode == op_sde
 	    && !(q->em_argtype == nof_ptyp && is_rom_dlb(q->em_dlb));
 }
 
@@ -1803,11 +1803,17 @@ static int ra_quad(struct e_instr* p)
 		case op_lde:
 			if (p->em_argtype != cst_ptyp && op == op_ldl)
 				return 0;
-			if (op == op_lde && (is_idata(p) || (p->em_argtype == nof_ptyp && is_rom_dlb(p->em_dlb))))
+			if (op == op_lde && p->em_argtype == nof_ptyp && is_rom_dlb(p->em_dlb))
 				return 0;
 			if (!quad_use(ra_next, 0) || (q = alloc_quad(0)) < 0)
 				return 0;
-			if (op == op_ldl)
+			if (op == op_lde && is_idata(p))
+			{
+				int i; /* in idata: MOV direct */
+				for (i = 0; i < 4; i++)
+					emitf("\tmov r%d,%s\n", (q == Q47 ? 4 : 0) + i, idata_addr(p, i));
+			}
+			else if (op == op_ldl)
 			{
 				dptr_cst(frame(n));
 				emitf("\tlcall %s\n", qldl[q]);
@@ -1840,6 +1846,12 @@ static int ra_quad(struct e_instr* p)
 			{
 				dptr_cst(frame(n));
 				emitf("\tlcall %s\n", qsdl[q]);
+			}
+			else if (is_idata(p))
+			{
+				int i; /* in idata: MOV direct */
+				for (i = 0; i < 4; i++)
+					emitf("\tmov %s,r%d\n", idata_addr(p, i), (q == Q47 ? 4 : 0) + i);
 			}
 			else
 			{
@@ -1921,6 +1933,45 @@ static int ra_quad(struct e_instr* p)
 			 * the count into R2:R3 */
 			if (!four || nv < 1)
 				return 0;
+			if (vs[nv - 1].k == VC && vs[nv - 1].v >= 8 && vs[nv - 1].v < 32)
+			{
+				/* a constant count of 8 or more: whole bytes here,
+				 * the bits left by the runtime's loop */
+				int c = (int)vs[nv - 1].v, k = c / 8, i;
+				if (nv >= 3)
+				{
+					flush_below(3);
+					place_quad(0, Q47);
+				}
+				else
+				{
+					flush_below(1);
+					emitf("\tlcall .pop32\n");
+				}
+				nv = 0;
+				if (op == op_sli || op == op_slu)
+				{
+					for (i = 7; i >= 4 + k; i--)
+						emitf("\tmov a,r%d\n\tmov r%d,a\n", i - k, i);
+					emitf("\tclr a\n");
+					for (; i >= 4; i--)
+						emitf("\tmov r%d,a\n", i);
+				}
+				else
+				{
+					for (i = 4; i + k <= 7; i++)
+						emitf("\tmov a,r%d\n\tmov r%d,a\n", i + k, i);
+					/* (A holds the old R7) */
+					emitf(op == op_sri ? "\trlc a\n\tsubb a,0xe0\n" : "\tclr a\n");
+					for (; i <= 7; i++)
+						emitf("\tmov r%d,a\n", i);
+				}
+				if (c % 8)
+					emitf("\tmov r2,#%d\n\tlcall .s%s\n", c % 8,
+					    op == op_sri ? "r4i" : op == op_sru ? "r4u" : "l4");
+				push_quad(Q47);
+				return 1;
+			}
 			if (nv >= 3)
 			{
 				flush_below(3);

@@ -9,7 +9,7 @@
 
 .define .bin4, .adi4, .sbi4, .mli4, .dvu4, .rmu4, .dvi4, .rmi4, .ngi4
 .define .sli4, .sri4, .sru4, .neg4567, .bin4r, .bin4s
-.define .sli4r, .sri4r, .sru4r
+.define .sli4r, .sri4r, .sru4r, .sl4, .sr4i, .sr4u
 .define .adi4r, .sbi4r, .mli4r, .dvu4r, .rmu4r, .dvi4r, .rmi4r
 .define .adi4s, .sbi4s, .mli4s, .dvu4s, .rmu4s, .dvi4s, .rmi4s
 
@@ -107,55 +107,43 @@
 	lcall .mul32
 	ljmp .push32
 
-! a * b, low 32 bits: shift and add into .t8...tb.
+! a * b, low 32 bits: byte products (MUL AB) added row by row into
+! .t8...tb; row i is a_i * b, from .t8+i up, carry in .tc.
 .mul32:
-	mov .t8,#0
-	mov .t9,#0
-	mov .ta,#0
-	mov .tb,#0
-	mov r0,#32
-1:
-	mov a,.t7		! b >>= 1, low bit into C
-	clr c
-	rrc a
-	mov .t7,a
-	mov a,.t6
-	rrc a
-	mov .t6,a
-	mov a,.t5
-	rrc a
-	mov .t5,a
-	mov a,.t4
-	rrc a
-	mov .t4,a
-	jnc 2f
-	mov a,.t8
-	add a,r4
+	clr a
 	mov .t8,a
-	mov a,.t9
-	addc a,r5
 	mov .t9,a
-	mov a,.ta
-	addc a,r6
 	mov .ta,a
-	mov a,.tb
-	addc a,r7
 	mov .tb,a
+	mov r2,#.t8		! the row's first byte
+1:
+	mov a,r2
+	mov r0,a
+	add a,#4-.t8		! a_i is R(4+i)
+	mov r1,a
+	mov a,@r1
+	mov r3,a
+	mov r1,#.t4
+	mov .tc,#0
 2:
-	clr c			! a <<= 1
-	mov a,r4
-	rlc a
-	mov r4,a
-	mov a,r5
-	rlc a
-	mov r5,a
-	mov a,r6
-	rlc a
-	mov r6,a
-	mov a,r7
-	rlc a
-	mov r7,a
-	djnz r0,1b
+	mov a,@r1
+	mov BREG,r3
+	mul ab
+	add a,@r0
+	mov @r0,a
+	mov a,BREG
+	addc a,#0
+	xch a,.tc
+	add a,@r0
+	mov @r0,a
+	jnc 3f
+	inc .tc
+3:
+	inc r0
+	inc r1
+	cjne r0,#.tc,2b
+	inc r2
+	cjne r2,#.tc,1b
 	mov r4,.t8
 	mov r5,.t9
 	mov r6,.ta
@@ -393,7 +381,9 @@
 	lcall .sr4u
 	ljmp .push32
 
-! The register forms of mach/i51/be: R4..R7 shifted by R2:R3, in place.
+! The register forms of mach/i51/be: R4..R7 shifted by R2:R3, in place;
+! .sl4, .sr4i and .sr4u take a count below 32 in R2 (the be moves whole
+! bytes itself when the count is a constant).
 .sli4r:
 	lcall .cnt4
 .sl4:
@@ -420,22 +410,22 @@
 .sri4r:
 	lcall .cnt4
 .sr4i:
-	mov r3,#1
+	setb F0
 	sjmp .shr4
 .sru4r:
 	lcall .cnt4
 .sr4u:
-	mov r3,#0
-.shr4:
-	mov a,r2
-	jz 2f
-	mov a,r7
-	cjne r3,#1,1f		! CJNE sets C: choose the incoming bit after it
+	clr F0
+.shr4:				! F0: signed
+	mov a,r7		! F0: the bit shifted in
 	mov c,ACC7
-	sjmp 3f
+	anl c,F0
+	mov F0,c
+	inc r2
+	sjmp 2f
 1:
-	clr c
-3:
+	mov a,r7
+	mov c,F0
 	rrc a
 	mov r7,a
 	mov a,r6
@@ -447,9 +437,8 @@
 	mov a,r4
 	rrc a
 	mov r4,a
-	dec r2
-	sjmp .shr4
 2:
+	djnz r2,1b
 	ret
 
 .define .rol4, .ror4

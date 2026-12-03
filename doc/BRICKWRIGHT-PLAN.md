@@ -2,21 +2,22 @@
 
 ## Current integration scope — 3 December 2026
 
-The current intake is **3 December 2026, 13:35 CET**, at main
-`a6f6d90ae9cdfe495a9ea0954c16dcc2b5c7ffc2`. The native/Wasm compiler,
+The current reconciliation is **3 December 2026**, at main
+`bb0d1663938393261f4fec6c9434c8d1d2c0e217`. The native/Wasm compiler,
 23-target catalog, full EM22/24/44 runtime, five native i51/STC destinations
 and CP/M execution worker are implemented. Merged #133 additionally supplies
-public external `.e`/`.k` EM44 ingress and a full EM44 worker; #135 adds its
-publication gate. The editor Run action remains CP/M-only, and a complete
-Cowgol/CrispBASIC external-EM producer plus three-browser runner gate is still
-integration work.
+public external `.e`/`.k` EM44 ingress and a full worker; #135 adds its
+publication gate, #137/#140 extend native/Wasm EM22/CP-M, #141 adds native
+pc86, and #138 adds deterministic instruction budgeting. The editor Run action
+remains CP/M-only, and a complete Cowgol/CrispBASIC external-EM producer plus
+three-browser runner gate is still integration work.
 
 Original planning base `ea20570b`, the later #128 merge at `13eee468`, the
 DOS86/DOS386 matrix qualifying source `51c3e61b` (132 excluded cells) and
 published package `4c9ee7a2` retain their historical identities. The
 [published EM44-capable Wasm package](https://github.com/CrispStrobe/ack/releases/tag/brickwright-wasm-4dd50ab9ad4d7674fbc9211ce984bfaf31220c38)
 is source-bound to `4dd50ab9`; no old receipt automatically qualifies newer
-code. #127's MINIX68K C pilot and #134/#136/#137 remain open at this intake;
+code. #127's MINIX68K C pilot and #134/#136 remain open at this intake;
 see [the exact candidate inventory](../PLAN.md). The 29 November inventory
 and repair-candidate narrative below are **historical** evidence, not the
 current target/API map.
@@ -62,8 +63,9 @@ existing IDs. No consumer pin or production UI changes through this document.
   assets. Require exact output/status/files, semantic failures, offline cold
   start and recovery. Their source-bound pilots are progress; generated EM
   alone is not a complete browser application route. Rich EM04 stays separate.
-- [ ] ACK and UI adapters (SC02/SC06): add deterministic instruction budgets
-  and a shared source-map/breakpoint/step/frame/value protocol, beginning with
+- [ ] ACK and UI adapters (SC02/SC06): preserve the delivered instruction
+  budget, bound host operations and add a shared source-map/breakpoint/step/
+  frame/value protocol, beginning with
   unoptimized EM44. Retain wall deadlines/cancel for blocked services, stale-map
   refusal and fresh-session restart. Existing interpreter traces and i51 maps
   are inputs, not evidence that the whole debugger is shipped.

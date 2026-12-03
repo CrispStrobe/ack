@@ -37,8 +37,8 @@ receipts; requalify any changed compiler/runtime source before promotion.
 
 ## Desktop and EM delivery boundary
 
-The current shared intake is main `a6f6d90a` on 3 December 2026; #133/#135
-deliver a full EM44 browser API/publication gate. The
+The current shared reconciliation is main `bb0d1663` on 3 December 2026;
+the public EM22/EM44 API, publication gate and instruction budget are merged. The
 [desktop milestone](SHARED-TOOLCHAIN-ROADMAP.md#integrated-em44-and-desktop-delivery)
 does not change this DOS86 source-bound 24-cell receipt or execute DOS in the
 full EM runner.
@@ -49,8 +49,8 @@ full EM runner.
   actual output/status controls. Distinguish temporary CI downloads from
   durable signed/verified releases; classify test engines as optional/reference.
 - [ ] EM01/EM03/EM06: qualify external consumer modules for DOS86's actual
-  widths, startup and C/runtime conventions. Open #137's EM22/CP-M candidate
-  does not establish a DOS86 ABI or browser DOS execution. A passing full
+  widths, startup and C/runtime conventions. Merged EM22/CP-M and native
+  pc86 qualification do not establish a DOS86 ABI or browser DOS execution. A passing full
   EM44 consumer is a useful semantic oracle, not the DOS86 executable.
 - [ ] SC02/SC06, W64-1/W64-4: carry bounded session/debug metadata and exact64
   helper tests into this route only with measured memory/stack and guest

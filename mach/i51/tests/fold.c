@@ -37,6 +37,9 @@ int main(void)
 		fail(9);
 	if (u < v || i > j || ul < (unsigned long)l || k > 0)
 		fail(10);
+	if (l / k != -33333L || l % k != 1L || (k - 4) / 2 != -3L || -l % 7 != -5L
+	    || -i / j != 2 || i % -j != -1)
+		fail(11);
 	finished();
 	return 0;
 }

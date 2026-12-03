@@ -9,9 +9,9 @@ The documentation checkpoint scopes future implementation; it does not mark
 new EM integrations, wider integers, wider address models or native64 targets
 as implemented.
 
-The current implementation checkpoint is **3 December 2026, 13:35 CET**, at
-main [`a6f6d90ae9cdfe495a9ea0954c16dcc2b5c7ffc2`](https://github.com/CrispStrobe/ack/tree/a6f6d90ae9cdfe495a9ea0954c16dcc2b5c7ffc2),
-tree `a747c5c35e4114d109b9ce3f57af5eea36c671f9`. GitHub's configured default
+The current implementation reconciliation is **3 December 2026**, at
+main [`bb0d1663938393261f4fec6c9434c8d1d2c0e217`](https://github.com/CrispStrobe/ack/tree/bb0d1663938393261f4fec6c9434c8d1d2c0e217),
+tree `6dd0d43d5400f38c91346bf8deb1f39d3a919db9`. GitHub's configured default
 branch is `main`; the separate `default` compatibility branch is at `13eee468`.
 The original planning base `ea20570b`, later `13eee468`/`c0dd3410` intakes and
 their historical receipts remain preserved below and in the canonical roadmap.
@@ -21,18 +21,29 @@ native external EM44 ingress. Merged
 [#133](https://github.com/CrispStrobe/ack/pull/133) adds public Wasm `.e`/`.k`
 EM44 ingress and `createEmRunner()`; merged
 [#135](https://github.com/CrispStrobe/ack/pull/135) adds its release gate.
-EM01/EM05 remain partial: the integrated consumer, three-browser, editor,
-instruction-budget, debugger, native full-runtime port and durable desktop
-release gates are now the next scope. The native assembler wrapper #132 and
-DOS386 loader repair #128 remain delivered changes with their own evidence.
+Merged [#137](https://github.com/CrispStrobe/ack/pull/137) and
+[#140](https://github.com/CrispStrobe/ack/pull/140) add native and Wasm
+EM22/CP-M; [#141](https://github.com/CrispStrobe/ack/pull/141) adds native
+pc86. [#138](https://github.com/CrispStrobe/ack/pull/138) supplies a
+deterministic interpreter instruction budget. EM01/EM05 remain partial: the
+integrated consumer, three-browser, editor, source-debugger, bounded host-service,
+native full-runtime port and durable desktop release gates are the next scope.
+The native assembler wrapper #132 and DOS386 loader repair #128 remain
+delivered changes with their own evidence.
 
 | Open work at intake | Exact candidate head | Boundary |
 | --- | --- | --- |
 | [#134](https://github.com/CrispStrobe/ack/pull/134), W64-1 boundaries | `33fe687592ae73fd49b5d6880a4d001629654900` | Existing native C long-long repairs/audit; not full-interpreter integer64, address64 or native64 output. |
-| [#136](https://github.com/CrispStrobe/ack/pull/136), SC01 storage metadata (draft) | `e4f3a179b88f6f40caed8883bd6b91a4ebf3f4f5` | Descriptor-derived widths and source identity; broader semantics/evidence schema remains open. |
-| [#137](https://github.com/CrispStrobe/ack/pull/137), EM22 | `81d6fd9d375ec178a93694e0d91f6deb1306c9d4` | Native full EM22/CP-M candidate; no browser EM22/EM24/DOS86 promotion. |
+| [#136](https://github.com/CrispStrobe/ack/pull/136), SC01 storage metadata (draft) | `08dbcd67e99a40c3768cd7ae060afabd4e8b82dc` | Reconciled EM22/EM44 metadata candidate; fresh combined-source qualification and broader semantics/evidence schema remain open. |
 | [#127](https://github.com/CrispStrobe/ack/pull/127), MINIX68K C pilot (draft) | `a6d738d9c168ab4c01394b64383b8ae623d3d7d7` | Four C cells, not the full 28-cell/OS/hardware claim. |
-| [#131](https://github.com/CrispStrobe/ack/pull/131), i51 floating performance | `9203a556d8f17c8fbf990b480cb108e1b6984725` | Candidate measurements remain separate from merged default behavior. |
+| [#143](https://github.com/CrispStrobe/ack/pull/143), asm51 reference cross-check | `5a29457d90fbf240f443fd51a220c8c876ca99d8` | Separate optional three-way assembler comparison; do not duplicate or treat it as merged. |
+
+The original #136 head `e4f3a179` passed its [full Wasm gate](https://github.com/CrispStrobe/ack/actions/runs/47100808522)
+and native, numerical and consumer push checks. Reconciled candidate
+`08dbcd67` is saved remotely; its fresh [combined-source Wasm gate](https://github.com/CrispStrobe/ack/actions/runs/47138711025)
+has been requested. It is not delivered, and the original passes
+do not qualify the changed combined source. The i51 floating work #131 and size-gap
+work #142 are now merged and preserved in the main revision above.
 
 Reconcile these candidates before overlapping implementation. No pending code
 is incorporated or qualified by this documentation update. The earlier full
@@ -56,12 +67,14 @@ boundaries recorded in [RELEASING.md](doc/RELEASING.md#desktop-delivery-checkpoi
 
 **Next implementation increments:** deliver the
 [integrated EM44 and desktop milestone](doc/SHARED-TOOLCHAIN-ROADMAP.md#integrated-em44-and-desktop-delivery)
-using the existing SC/EM/W64 task IDs. First reconcile the open SC01, EM22 and
-W64-1 work, then package one versioned full-interpreter core for native/Wasm,
-complete actual Cowgol/compact CrispBASIC pipelines and qualify native CLI,
-Node and three browsers. Add instruction budgeting and source/session
-debugging, then source-bound SDK/runner/application releases with real
-installation and relocation evidence in the six desktop host cells.
+using the existing SC/EM/W64 task IDs. First reconcile the open SC01 and
+W64-1 work with the merged EM22 and budget changes, then package one versioned
+full-interpreter core for native/Wasm, complete actual Cowgol/compact CrispBASIC
+pipelines and qualify native CLI,
+Node and three browsers. Extend the delivered instruction budget with bounded
+host operations and source/session debugging, then source-bound
+SDK/runner/application releases with real installation and relocation evidence
+in the six desktop host cells.
 
 Do not block useful EM44 releases on W64-2/W64-3. Exact64 semantics progress
 through W64-1 and consumer W64-4 independently; wide addresses and native64
@@ -1112,11 +1125,13 @@ artifact comparison; the existing CP/M and offline behaviors remain qualified.
 The full EM22/24/44 interpreter is restored in native and Wasm builds. Its
 file/clock/terminal support, real runtime tests and existing compiler stages
 are the base for new work. The [native external-EM contract](doc/EXTERNAL-EM.md)
-now supplies bounded EM44 ingress with explicit C startup/runtime for the full
-interpreter and Linux i386. Merged #133 adds public `.e`/`.k` EM44 input and
-`createEmRunner()`; #135 adds its publication checks. Complete consumer/editor
-integration, all three browser engines, instruction budgets, debugger/session
-APIs and versioned native full-runtime packages remain explicit work. The compact integer-only `emvm`
+supplies bounded EM44 and EM22 ingress with explicit C startup/runtime.
+Merged #133/#135 provide the public `.e`/`.k` API, full runner and publication
+checks; #137/#140 extend native/Wasm EM22 and CP/M, and #141 adds native pc86.
+The full public runner accepts EM22/EM44, with #138 instruction budgeting.
+Complete consumer/editor integration, all three browser engines, bounded
+host operations, debugger/session APIs and versioned native full-runtime
+packages remain explicit work. The compact integer-only `emvm`
 route, full EM execution, CP/M worker and direct Wasm application output remain
 distinct.
 
@@ -1129,9 +1144,9 @@ It adds `scripts/external-em.py`, the EM44/C-runtime contract and
 interpreter/Linux i386 output and status at two optimization settings, compact
 encoding, and profile/header/runtime controls. This reconciliation does not
 rerun or extend those results. Clean-package qualification, the complete
-malformed-input/trap and ABI matrix, EM22/24 and other targets remain open.
-Browser ingress has since landed in #133. Native EM22/CP-M is proposed in open
-#137 and must retain its own source/profile/runtime evidence; the broad
+malformed-input/trap and ABI matrix, EM24 and additional targets remain open.
+Native EM22/CP-M (#137), Wasm EM22/CP-M (#140) and native pc86 (#141) are now
+merged. Each retains its own source/profile/runtime evidence; the broad
 checkboxes below are not completed by these bounded increments.
 
 - [ ] Publish and execute the actual textual `.e` → compact module → linked
@@ -1145,14 +1160,17 @@ no promise that one target-specialized EM artifact runs under every model.
 ### F2. Cowgol and compact CrispBASIC proofs (EM02/EM03)
 
 
-These are implemented bounded pilots, not absent emitters: Cowgol #61's direct
-EM44 backend is on both `main` and `master`, with #62's interop only on
-`master`; CrispBASIC #73's compact checked32 EM44 bridge is on main. The
-[EM02](doc/SHARED-TOOLCHAIN-ROADMAP.md#em02) and
-[EM03](doc/SHARED-TOOLCHAIN-ROADMAP.md#em03) checkpoint paragraphs bind those
-results and pending integration stacks to their actual revisions. Complete
-portable/browser producers, package/provider/map coverage and EM22 adoption
-remain open. Preserve Cowgol's no-recursion/static-workspace contract.
+These are implemented bounded pilots. At the 3 December 2026, 16:24 CET
+consumer intake, Cowgol `main` and `master` are both `22204bb6`, including
+#61/#62's direct EM44/interop work and the later #63–#67/#69 integration.
+CrispBASIC main `a46472e6` includes #68–#74 and its compact checked32 EM44
+bridge. The [EM02](doc/SHARED-TOOLCHAIN-ROADMAP.md#em02) and
+[EM03](doc/SHARED-TOOLCHAIN-ROADMAP.md#em03) records bind the historical
+48-program/144-execution and six-EM-case results to their original sources.
+Cowgol #68 Cgen close/bootstrap and #70 pc86 EM22, plus CrispBASIC #77 compact
+EM22, remain separate candidates. Complete portable/browser producers,
+package/provider/map coverage and broader model adoption remain open.
+Preserve Cowgol's no-recursion/static-workspace contract.
 
 - [ ] Coordinate Cowgol's direct typed-backend EM emitter and archlink/runtime
   integration; preserve its workspace/call-graph and integer semantics.
@@ -1355,7 +1373,8 @@ existing i51 debug maps and full-EM tracing into a source/session protocol.
   them a complete common browser debugger.
 
 - [ ] Define shared full-runtime version negotiation and native/Wasm host
-  adapters, instruction-budget accounting, blocked-I/O deadlines and process/
+  adapters, the delivered instruction budget, bounded host operations,
+  blocked-I/O deadlines and process/
   worker termination. Qualify pause/step/frame/value inspection on unoptimized
   EM44 first, including source-map mismatch, cancel while paused and fresh-run
   recovery. Native Windows services require a port, not a POSIX build claim.

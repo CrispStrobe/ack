@@ -2,9 +2,10 @@
 import assert from 'node:assert/strict';
 import {readFile, writeFile} from 'node:fs/promises';
 import {createCompiler, readableEmModel} from '../../wasm/ack.mjs';
-import {createEmRunner, emLoadImageModel} from '../../wasm/em.mjs';
+import {EM_LIMITS, createEmRunner, emLoadImageModel} from '../../wasm/em.mjs';
 
 const fixture = await readFile(new URL('../external-em/program.e', import.meta.url));
+const fixture22 = await readFile(new URL('../external-em/program22.e', import.meta.url));
 const compact = Uint8Array.from([0xad, 0x00, 0x9f, 0x7a]);
 const results = [];
 const stopped = new AbortController();
@@ -38,13 +39,19 @@ await control('header-parser', () => {
 });
 await control('readable-em44', () => compile(em(), 'ABORTED'));
 await control('readable-em44-linux386', () => compile(em({target: 'linux386', optimize: 1}), 'ABORTED'));
+await control('readable-em22', () => compile(em({model: 'em22', target: 'em22',
+    files: {'program.e': fixture22}}), 'ABORTED'));
+await control('readable-em22-cpm', () => compile(em({model: 'em22', target: 'cpm',
+    files: {'program.e': fixture22}}), 'ABORTED'));
 await control('compact-em44', () => compile(em({files: {'program.k': compact}}), 'ABORTED'));
 await control('two-modules', () => compile(em({files: {'a.e': fixture, 'b.k': compact}}), 'ABORTED'));
 await control('missing-model', () => compile(em({model: undefined}), 'UNSUPPORTED_OPTION'));
-await control('unqualified-model', () => compile(em({model: 'em22'}), 'UNSUPPORTED_OPTION'));
+await control('unqualified-model', () => compile(em({model: 'em24'}), 'UNSUPPORTED_OPTION'));
 await control('missing-runtime', () => compile(em({runtime: undefined}), 'UNSUPPORTED_OPTION'));
 await control('unqualified-runtime', () => compile(em({runtime: 'pascal'}), 'UNSUPPORTED_OPTION'));
 await control('unqualified-target', () => compile(em({target: 'cpm'}), 'UNSUPPORTED_TARGET'));
+await control('em22-refuses-linux386', () => compile(em({model: 'em22', target: 'linux386',
+    files: {'program.e': fixture22}}), 'UNSUPPORTED_TARGET'));
 await control('header-model-mismatch', () => compile(em({files: {'program.e':
     new TextDecoder().decode(fixture).replace('mes 2,4,4', 'mes 2,2,2')}}), 'INVALID_REQUEST'));
 await control('missing-header', () => compile(em({files: {'program.e': ' exp $main\n'}}), 'INVALID_REQUEST'));
@@ -61,13 +68,25 @@ await control('c-request-keeps-em-auxiliary', () => compile({target: 'em44',
     files: {'main.c': 'int main(void){return 0;}\n', 'notes.e': ' mes 2,2,2\n'}}, 'ABORTED'));
 await control('runner-accepts-em44-image', () => run({artifact: image(4, 4)}, 'ABORTED'));
 await control('runner-refuses-non-em', () => run({artifact: new Uint8Array(64).fill(0x7f)}, 'INVALID_REQUEST'));
-await control('runner-refuses-em22', () => run({artifact: image(2, 2)}, 'UNSUPPORTED_OPTION'));
+await control('runner-accepts-em22-image', () => run({artifact: image(2, 2)}, 'ABORTED'));
+await control('runner-refuses-em24', () => run({artifact: image(2, 4)}, 'UNSUPPORTED_OPTION'));
 await control('runner-refuses-reserved-file', () => run({artifact: image(4, 4),
     files: {'int.mess': new Uint8Array(1)}}, 'INVALID_REQUEST'));
 await control('runner-refuses-path-file', () => run({artifact: image(4, 4),
     files: {'../x': new Uint8Array(1)}}, 'INVALID_REQUEST'));
 await control('runner-refuses-step-option', () => run({artifact: image(4, 4), maxSteps: 10},
     'UNSUPPORTED_OPTION'));
+await control('runner-accepts-instruction-limit', async () => {
+    await run({artifact: image(4, 4), instructionLimit: 1}, 'ABORTED');
+    await run({artifact: image(4, 4), instructionLimit: EM_LIMITS.maximumInstructions}, 'ABORTED');
+});
+for (const [label, value] of [['zero', 0], ['negative', -5], ['fraction', 2.5], ['string', '1000'],
+    ['nan', NaN], ['infinite', Infinity], ['null', null], ['over-maximum', EM_LIMITS.maximumInstructions + 1], ['unsafe', 2 ** 53]]) {
+    await control(`runner-refuses-instruction-limit-${label}`, () =>
+        run({artifact: image(4, 4), instructionLimit: value}, 'INVALID_REQUEST'));
+}
+await control('runner-accepts-absent-instruction-limit', () =>
+    run({artifact: image(4, 4), instructionLimit: undefined}, 'ABORTED'));
 await control('runner-refuses-oversized-stdin', () => run({artifact: image(4, 4),
     stdin: new Uint8Array(1024 * 1024 + 1)}, 'INPUT_LIMIT'));
 compiler.dispose();

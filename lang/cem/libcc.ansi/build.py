@@ -38,10 +38,13 @@ for plat in PLATS:
         deps=["h"],
     )
 
+    # The i51 platforms have some routines in assembly (./i51/).
+    i51_asm = {"./core/string/strcmp.c": "./i51/strcmp.s"} if plat in I51_PLATS else {}
+
     libc = ackclibrary(
         name=f"lib_{plat}",
         plat=plat,
-        srcs=[
+        srcs=[i51_asm.get(s, s) for s in [
             ".+ctype_tab",
             ".+ctype_files",
             "./core/ctype/tolower.c",
@@ -217,7 +220,7 @@ for plat in PLATS:
             "./sys/stdio/tmpfile.c",
             "./sys/stdio/tmpnam.c",
             "./sys/stdio/ungetc.c",
-        ],
+        ]],
         deps=["lang/cem/libcc.ansi/headers"],
     )
 

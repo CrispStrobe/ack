@@ -11,10 +11,10 @@
 ! A float on the EM stack is little-endian: R4 (lowest) .. R7 after
 ! .pop32, sign and exponent bits 7..1 in R7, exponent bit 0 in R6 bit 7.
 !
-! Unpacked (.fun): significand in R4 (low), R5, R6 with the hidden bit
+! Unpacked (.funa): significand in R4 (low), R5, R6 with the hidden bit
 ! set in R6 bit 7, biased exponent in R7 (0: zero, 255: inf or NaN), sign
-! in F0. The second operand of a binary operation is kept unpacked in
-! .t4 .t5 .t6 (significand) and .t7 (exponent), signs in SIGNA / SIGNB.
+! in SIGNA. The second operand of a binary operation is kept unpacked in
+! .t4 .t5 .t6 (significand) and .t7 (exponent), its sign in SIGNB.
 !
 ! Results are rounded to nearest, ties to even (.fpk). Denormals are not
 ! supported: a denormal operand counts as zero, a result below the
@@ -35,33 +35,70 @@ ACC0 = 0xe0
 ! EM stack, those ending in s a in R0..R3 and b in R4..R7; both leave
 ! the result in R4..R7 (cmf4r, cmf4s and cfi2r in R6:R7).
 
-! Pop b, then a; both unpacked (b in .t4...t7, a in R4..R7).
-.fbin:
-	lcall .pop32
-	lcall .funb
-	lcall .pop32
-	sjmp .funa
-
-! The same with a in R4..R7 and b in R0..R3 (.fbins: the other way).
-.fbinr:
-	lcall .fxch
-.fbins:
-	lcall .funb
-	lcall .fcpa
+! Unpack R4..R7 in place (see above), the sign into SIGNA; zero and
+! denormals become zero.
 .funa:
-	lcall .fun
-	mov c,F0
+	mov a,r6
+	rlc a
+	mov a,r7
+	rlc a
 	mov SIGNA,c
+	mov r7,a
+	jz 1f
+	mov a,r6
+	orl a,#0x80
+	mov r6,a
 	ret
+1:
+	mov r4,a
+	mov r5,a
+	mov r6,a
+	ret
+
+! Unpack R4..R7 into .t4...t7, the sign into SIGNB.
 .funb:
-	lcall .fun
-	mov c,F0
+	lcall .funa
+	mov c,SIGNA
 	mov SIGNB,c
 	mov .t4,r4
 	mov .t5,r5
 	mov .t6,r6
 	mov .t7,r7
 	ret
+
+! Pop b, then a; both unpacked (b in .t4...t7, a in R4..R7).
+.fbin:
+	lcall .pop32
+	lcall .funb
+	lcall .pop32
+	ljmp .funa
+
+! a in R0..R3 and b in R4..R7.
+.fbins:
+	lcall .funb
+	lcall .fcpa
+	ljmp .funa
+
+! a in R4..R7 and b in R0..R3: b into .t4...t7, a in place.
+.fbinr:
+	mov a,r2
+	rlc a
+	mov a,r3
+	rlc a
+	mov SIGNB,c
+	mov .t7,a
+	jz 1f
+	mov a,r2
+	orl a,#0x80
+	mov .t6,a
+	mov .t5,r1
+	mov .t4,r0
+	ljmp .funa
+1:
+	mov .t6,a
+	mov .t5,a
+	mov .t4,a
+	ljmp .funa
 
 ! Exchange R0..R3 and R4..R7.
 .fxch:
@@ -91,38 +128,11 @@ ACC0 = 0xe0
 	mov r7,a
 	ret
 
-! Unpack R4..R7 (see above); zero and denormals become zero.
-.fun:
-	mov a,r6
-	rlc a
-	mov a,r7
-	rlc a
-	mov F0,c
-	mov r7,a
-	jz 1f
-	mov a,r6
-	orl a,#0x80
-	mov r6,a
-	ret
-1:
-	mov r4,a
-	mov r5,a
-	mov r6,a
-	ret
-
 ! Pack the unpacked R4..R7 (exponent in R7, sign SIGNA) unchanged.
 .frep:
-	mov a,r6
-	rlc a
-	mov r6,a
 	mov a,r7
-	mov c,SIGNA
-	rrc a
-	mov r7,a
-	mov a,r6
-	rrc a
-	mov r6,a
-	ret
+	mov r2,a
+	sjmp .fpk5
 
 ! Normalize, round and pack: significand R6 (high), R5, R4, round byte
 ! R3 (bits below the last, a sticky bit ORed into its bit 0), biased
@@ -130,6 +140,9 @@ ACC0 = 0xe0
 ! sign SIGNA. Result in R4..R7.
 .fpk:
 	mov a,r6
+	jb ACC7,3f		! normalized already
+	mov r0,#0		! R0 counts the shifts
+	jnz 2f
 	orl a,r5
 	orl a,r4
 	orl a,r3
@@ -144,17 +157,12 @@ ACC0 = 0xe0
 	mov a,r3
 	mov r4,a
 	mov r3,#0
-	mov a,r2
-	clr c
-	subb a,#8
-	mov r2,a
-	mov a,r1
-	subb a,#0
-	mov r1,a
+	mov a,r0
+	add a,#8
+	mov r0,a
 	sjmp 1b
 2:
-	mov a,r6
-	jb ACC7,3f
+	jb ACC7,4f
 	clr c
 	mov a,r3
 	rlc a
@@ -168,12 +176,16 @@ ACC0 = 0xe0
 	mov a,r6
 	rlc a
 	mov r6,a
-	mov a,r2		! E -= 1
-	jnz 4f
-	dec r1
-4:
-	dec r2
+	inc r0
 	sjmp 2b
+4:
+	clr c			! E -= R0
+	mov a,r2
+	subb a,r0
+	mov r2,a
+	mov a,r1
+	subb a,#0
+	mov r1,a
 3:
 	mov a,r3		! round to nearest, ties to even
 	jnb ACC7,5f
@@ -181,16 +193,12 @@ ACC0 = 0xe0
 	mov a,r4
 	jnb ACC0,5f
 6:
-	mov a,r4
-	add a,#1
-	mov r4,a
-	clr a
-	addc a,r5
-	mov r5,a
-	clr a
-	addc a,r6
-	mov r6,a
-	jnc 5f
+	inc r4
+	cjne r4,#0,5f
+	inc r5
+	cjne r5,#0,5f
+	inc r6
+	cjne r6,#0,5f
 	mov r6,#0x80		! carried out: 2.0, E += 1
 	inc r2
 	cjne r2,#0,5f
@@ -203,15 +211,13 @@ ACC0 = 0xe0
 	jz .fzero		! E = 0: no denormals
 	cpl a
 	jz .finf		! E = 255
-	mov a,r6
-	rlc a
-	mov r6,a
-	mov a,r2
+.fpk5:
+	mov a,r2		! pack exponent R2, sign SIGNA
 	mov c,SIGNA
 	rrc a
 	mov r7,a
 	mov a,r6
-	rrc a
+	mov ACC7,c
 	mov r6,a
 	ret
 
@@ -527,67 +533,103 @@ ACC0 = 0xe0
 3:
 	ljmp .fzero
 4:
-	clr a			! 24 x 24 bits into .t8...td
+	add a,.t7		! E = ea + eb - 126, in R1 .t0
+	mov .t0,a
+	clr a
+	rlc a
+	mov r1,a
+	mov a,.t0
+	clr c
+	subb a,#126
+	mov .t0,a
+	jnc 5f
+	dec r1
+5:
+	mov a,.t4		! b with 8 significant bits or fewer
+	orl a,.t5		! (0.5, 3.0, small integers) needs one row
+	jz 6f
+	mov a,r4		! a has: exchange the two
+	orl a,r5
+	jnz 6f
+	mov a,r4
+	xch a,.t4
+	mov r4,a
+	mov a,r5
+	xch a,.t5
+	mov r5,a
+	mov a,r6
+	xch a,.t6
+	mov r6,a
+6:
+	clr a			! the 48-bit product in .t8...td
 	mov .t8,a
 	mov .t9,a
 	mov .ta,a
-	mov r0,#.t8
-	mov a,r4
-	mov r3,a
+	mov .tb,a
+	mov .tc,a
+	mov .td,a
+	mov r0,#.t8		! row j: a * b_j into .t8+j..., none for b_j = 0
+	mov a,.t4
+	jz 6f
 	lcall .fm8
+6:
 	mov r0,#.t9
-	mov a,r5
-	mov r3,a
+	mov a,.t5
+	jz 6f
 	lcall .fm8
+6:
 	mov r0,#.ta
-	mov a,r6
-	mov r3,a
+	mov a,.t6
 	lcall .fm8
 	mov r6,.td
 	mov r5,.tc
 	mov r4,.tb
 	mov r3,.ta
-	mov a,.t9
-	orl a,.t8
-	jz 5f
+	mov a,.t8		! the low 16 bits into the sticky bit
+	orl a,.t9
+	jz 7f
 	orl 0x03,#1		! R3: sticky
-5:
-	mov a,r7		! E = ea + eb - 126
-	add a,.t7
-	mov r2,a
-	clr a
-	rlc a
-	mov r1,a
-	mov a,r2
-	clr c
-	subb a,#126
-	mov r2,a
-	mov a,r1
-	subb a,#0
-	mov r1,a
+7:
+	mov r2,.t0
 	ljmp .fpk
 
-! Add R3 * (.t4 .t5 .t6) to the bytes at @R0 (3 of them, the 4th set).
+! Add a (R4 R5 R6) * A to the bytes at @R0 (3 of them, the 4th set).
 .fm8:
-	mov r1,#.t4
-	mov r2,#0
-1:
-	mov a,@r1
+	mov r3,a
+	mov a,r4
 	mov BREG,r3
 	mul ab
 	add a,@r0
 	mov @r0,a
+	inc r0
 	mov a,BREG
 	addc a,#0
-	xch a,r2
+	mov r2,a
+	mov a,r5
+	mov BREG,r3
+	mul ab
+	add a,r2
+	xch a,BREG
+	addc a,#0
+	xch a,BREG
 	add a,@r0
 	mov @r0,a
-	mov a,r2
+	inc r0
+	mov a,BREG
 	addc a,#0
 	mov r2,a
+	mov a,r6
+	mov BREG,r3
+	mul ab
+	add a,r2
+	xch a,BREG
+	addc a,#0
+	xch a,BREG
+	add a,@r0
+	mov @r0,a
 	inc r0
-	inc r1
-	cjne r1,#.t7,1b
+	mov a,BREG
+	addc a,#0
 	mov @r0,a
 	ret
 
@@ -647,83 +689,96 @@ ACC0 = 0xe0
 	clr a
 	addc a,.td
 	mov .td,a
-	mov .t8,r4		! remainder
-	mov .t9,r5
-	mov .ta,r6
-	mov .tb,#0
-	mov r0,#26		! 26 quotient bits: 24, round, normalisation
+	mov a,r4		! the remainder R1 R2 R3 := a
+	mov r1,a
+	mov a,r5
+	mov r2,a
+	mov a,r6
+	mov r3,a
+	clr c			! a < b: the quotient is below 1, so take
+	mov a,r1		! 2a and E - 1 (C: bit 24 of the remainder)
+	subb a,.t4
+	mov a,r2
+	subb a,.t5
+	mov a,r3
+	subb a,.t6
+	jnc 6f
+	mov a,.tc
+	jnz 1f
+	dec .td
+1:
+	dec .tc
+	mov a,r1
+	add a,r1
+	mov r1,a
+	mov a,r2
+	rlc a
+	mov r2,a
+	mov a,r3
+	rlc a
+	mov r3,a
 6:
+	! Restoring division: 24 quotient bits into R6 R5 R4 (R0 points at
+	! the byte, R7 collects it inverted: the 1 it starts with comes out
+	! after 8 bits), then the round bit. The first bit is 1.
+	mov r0,#6
+	mov r7,#1
+	sjmp 3f
+1:
+	mov a,r1		! remainder *= 2
+	add a,r1
+	mov r1,a
+	mov a,r2
+	rlc a
+	mov r2,a
+	mov a,r3
+	rlc a
+	mov r3,a
+	jc 3f			! the remainder is above 2^24: subtract
+	cjne a,.t6,2f		! the high bytes decide, unless equal
+	mov a,r1
+	subb a,.t4
+	mov a,r2
+	subb a,.t5
+2:
+	jc 4f			! remainder < b: bit 0
+3:
 	clr c
-	mov a,.t8
+	mov a,r1
 	subb a,.t4
 	mov r1,a
-	mov a,.t9
+	mov a,r2
 	subb a,.t5
 	mov r2,a
-	mov a,.ta
+	mov a,r3
 	subb a,.t6
+	mov r3,a
+	clr c
+4:
+	mov a,r7
+	rlc a
 	mov r7,a
-	mov a,.tb
-	subb a,#0
-	jc 9f
-	mov .tb,a
-	mov .ta,r7
-	mov .t9,r2
-	mov .t8,r1
-9:
-	cpl c
-	mov a,r3
-	rlc a
-	mov r3,a
-	mov a,r4
-	rlc a
-	mov r4,a
-	mov a,r5
-	rlc a
-	mov r5,a
-	mov a,r6
-	rlc a
-	mov r6,a
-	clr c
-	mov a,.t8
-	rlc a
-	mov .t8,a
-	mov a,.t9
-	rlc a
-	mov .t9,a
-	mov a,.ta
-	rlc a
-	mov .ta,a
-	mov a,.tb
-	rlc a
-	mov .tb,a
-	djnz r0,6b
-	mov r0,#6		! align as 32 bits for .fpk; the low 6 are 0
-1:
-	clr c
-	mov a,r3
-	rlc a
-	mov r3,a
-	mov a,r4
-	rlc a
-	mov r4,a
-	mov a,r5
-	rlc a
-	mov r5,a
-	mov a,r6
-	rlc a
-	mov r6,a
-	djnz r0,1b
-	mov a,.t8		! sticky: the remainder covers every lower bit
-	orl a,.t9
-	orl a,.ta
-	orl a,.tb
-	jz .fdiv10
+	jnc 1b
+	cpl a
+	cjne r0,#3,6f
+	rr a			! the round bit into R3 bit 7, and the
+	anl a,#0x80		! remainder as the sticky bit
+	xch a,r3
+	orl a,r1
+	orl a,r2
+	jz 7f
 	orl 0x03,#1		! R3: sticky
-.fdiv10:
+7:
 	mov r2,.tc
 	mov r1,.td
 	ljmp .fpk
+6:
+	mov @r0,a		! a quotient byte
+	mov r7,#1
+	dec r0
+	cjne r0,#3,1b
+	mov r7,#0x80		! one bit only: the round bit
+	sjmp 1b
 
 ! Negate the float on top of the stack, in place.
 .ngf4:
@@ -844,7 +899,7 @@ ACC0 = 0xe0
 	ret
 
 ! Flush a packed subnormal to signed zero before comparison, matching
-! arithmetic's .fun input contract. Preserve R0, which carries the other
+! arithmetic's .funa input contract. Preserve R0, which carries the other
 ! operand's NaN test, and leave all normal/inf/NaN bit patterns unchanged.
 .fczero:
 	mov a,r7
@@ -959,7 +1014,7 @@ ACC0 = 0xe0
 .cfi4r:
 	mov .t0,#4
 .fcfi:
-	lcall .fun
+	lcall .funa
 	mov a,r7
 	clr c
 	subb a,#127
@@ -1028,7 +1083,7 @@ ACC0 = 0xe0
 	mov r4,a
 	djnz r0,8b
 4:
-	jnb F0,9f		! negative: negate
+	jnb SIGNA,9f		! negative: negate
 	clr c
 	clr a
 	subb a,r4

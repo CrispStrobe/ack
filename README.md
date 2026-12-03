@@ -16,7 +16,7 @@ be embedded in applications such as Brickwright.
 - **Compile in a browser:** the packaged JavaScript API runs the same compiler
   stages in workers and returns target bytes and diagnostics.
 - **Run supported artifacts:** separate browser workers execute 8080 CP/M
-  programs and linked EM44 images; native builds provide the full EM
+  programs and linked EM22/EM44 images; native builds provide the full EM
   interpreter on supported POSIX hosts. Other outputs need the matching
   machine and operating-system environment.
 - **Study or extend a compiler:** frontend, EM, backend, platform and language
@@ -54,13 +54,13 @@ driver's `-c.e` option emits readable EM; `em_ass` links compact modules into
 the image consumed by the full interpreter. See the [EM manuals](doc/em),
 [driver manual](util/ack/ack.1.X) and [assembler contract](util/ass/em_ass.6).
 
-External compiler producers can use the bounded
-[EM44 ingress contract](doc/EXTERNAL-EM.md) with explicit C startup and runtime
-selection for full-interpreter or Linux i386 output. Native CLI and public
-Wasm APIs both accept external EM44 modules and validate the selected model
-and runtime. Additional model, destination and mixed-language contracts need
-their own qualification; a four-byte word does not imply general integer64
-arithmetic.
+External compiler producers can use the bounded [EM44/EM22 ingress
+contract](doc/EXTERNAL-EM.md) with explicit C startup and runtime selection:
+EM44 for the full interpreter or Linux i386 output, EM22 for the full
+interpreter, 8080 CP/M or an 8086 pc86 boot image. The native wrapper and public
+Wasm API validate the selected model and runtime; pc86 is native-only.
+EM24, additional destinations and mixed-language contracts retain their own
+qualification gates. Four-byte words do not imply general integer64 arithmetic.
 
 ## Build and run
 
@@ -182,7 +182,7 @@ do not become modern 64-bit applications because ACK runs on a 64-bit host.
 | --- | --- |
 | Use ACK on Linux | Source builds and source-bound Linux x86_64 CI compiler archives; selected emitted targets have independent execution gates. |
 | Use ACK on macOS or Windows | Host build paths exist with scoped Intel macOS and Windows build evidence. Native Apple Silicon/Windows ARM64, current package relocation and Windows installation/full-interpreter execution require additional qualification. |
-| Run portable EM applications | The full native interpreter supports its documented EM22/24/44 models on supported POSIX builds; the public Wasm runner accepts linked EM44. Runtime services and numeric limits are profile-specific. |
+| Run portable EM applications | The full native interpreter supports its documented EM22/24/44 models on supported POSIX builds; the public Wasm runner accepts linked EM22/EM44. Runtime services and numeric limits are profile-specific. |
 | Emit native x86_64/AArch64 desktop applications | Planned ACK backends and OS/ABI ports. First Linux x86_64/AArch64, then macOS ARM64 and x86_64, Windows x64 and ARM64 under separate gates. |
 | Download a durable compiler/runner package | Published Wasm packages are source-addressed releases. A coordinated native SDK/standalone runner/application release family is planned; temporary CI archives/installers are identified as such. |
 
@@ -262,14 +262,15 @@ acceptance checks. Selecting another compiler target returns that target's
 artifact; it does not switch the CP/M worker into a different machine.
 
 The public EM API accepts readable `.e` or compact `.k` modules with
-`language: "em"`, `model: "em44"`, `runtime: "c"` and target `em44` or
-`linux386`. Import `createEmRunner` from `em.mjs` to execute a linked EM44
-artifact in a fresh full-interpreter worker; native Linux output needs its
-own runner. The [external-EM example](doc/WASM.md#run-an-external-em-program)
+`language: "em"` and explicit `model` and `runtime: "c"`. EM44 targets
+`em44` or `linux386`; EM22 targets `em22` or `cpm`. Import `createEmRunner`
+from `em.mjs` to execute a linked EM22/EM44 image in a fresh full-interpreter
+worker, with optional `instructionLimit`. CP/M output uses `createCpmRunner`;
+native Linux output needs its own runner. The [external-EM example](doc/WASM.md#run-an-external-em-program)
 shows the complete handoff, arguments/files and resource limits.
 
 The editor's current Run action remains CP/M-only. Complete Cowgol/CrispBASIC
-browser toolchains, the external-EM three-browser gate, instruction budgeting
+browser toolchains, the external-EM three-browser gate, bounded host operations
 and a shared source debugger are tracked in
 [EM05](doc/SHARED-TOOLCHAIN-ROADMAP.md#em05). Interpreted EM execution is useful
 for applications, teaching and semantic tests; direct WebAssembly application
@@ -332,8 +333,8 @@ remaining-execution and integration work visible. The
   source/artifact qualification contracts;
 - complete Cowgol and compact then rich CrispBASIC EM routes, browser
   toolchains and qualified native/mixed-language boundaries;
-- a versioned full native/Wasm interpreter, source debugging and instruction
-  budgets, plus verified SDK/runner/application releases for the six modern
+- a versioned full native/Wasm interpreter, source debugging and consistent
+  instruction/host-service budgets, plus verified SDK/runner/application releases for the six modern
   desktop host cells; the compact EMVM keeps its separate resource profile;
 - exact signed/unsigned64 values and helpers throughout ACK, followed by
   separate 64-bit word/pointer/address models and versioned images;

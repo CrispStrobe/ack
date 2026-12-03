@@ -1,9 +1,9 @@
 # DOS386 execution continuation in the hosted compiler matrix
 
-Current shared intake: **3 December 2026, 13:35 CET**, main
-`a6f6d90ae9cdfe495a9ea0954c16dcc2b5c7ffc2`. Merged #133/#135 add an
-EM44 compiler/runner API and publication gate; they do not replace the DOS386
-DPMI/guest contract. The earlier delivery observations below preserve their
+Current shared reconciliation: **3 December 2026**, main
+`bb0d1663938393261f4fec6c9434c8d1d2c0e217`. The public EM22/EM44
+compiler/runner API, publication gate and instruction budget are merged; they
+do not replace the DOS386 DPMI/guest contract. The earlier delivery observations preserve their
 original sources and branch states. See [PLAN.md](../PLAN.md) for current
 candidates and [RELEASING.md](RELEASING.md) for host/product evidence.
 

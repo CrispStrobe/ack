@@ -1,12 +1,12 @@
 # Remaining hosted-matrix target execution
 
-Current shared intake: **3 December 2026, 13:35 CET**, main
-`a6f6d90ae9cdfe495a9ea0954c16dcc2b5c7ffc2`. Original scope at `ea20570b`
+Current shared reconciliation: **3 December 2026**, main
+`bb0d1663938393261f4fec6c9434c8d1d2c0e217`. Original scope at `ea20570b`
 and later DOS386 #128 merge at `13eee468` retain their historical boundaries.
 The [qualifying source `51c3e61b`](WASM-DOS386-MATRIX-2026-12-03.md)
-records 132 excluded execution cells across the five targets below. Merged
-#133/#135 public EM44 ingress/runner/publication work does not close any of
-these missing guest environments.
+records 132 excluded execution cells across the five targets below. The merged
+public EM22/EM44 ingress, runner, publication and instruction-budget work does
+not close any of these missing guest environments.
 
 Open [#127](https://github.com/CrispStrobe/ack/pull/127), head
 `a6d738d9c168ab4c01394b64383b8ae623d3d7d7`, implements a bounded native
