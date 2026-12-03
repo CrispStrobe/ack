@@ -1,0 +1,289 @@
+#!/usr/bin/env python3
+"""i51asm: assemble 8051 (MCS-51 / STC) assembly with ACK (I51-PLAN M5.1).
+
+    i51asm [--syntax ack|asm51|sdas] [--plat stc12|stc15|stc89|stc15w|mcs51]
+           [-o out.hex|out.ihx|out.bin] [--lst] [--map] [--keep DIR] file...
+
+One front end for the three assembly dialects ACK's i51 target accepts:
+
+  asm51  Intel ASM51 / Keil A51 (ASEM-51 style): ORG/END, 0FFH, EQU, DB.
+         Converted and assembled by scripts/asm51toack.py.
+  sdas   sdas8051 (SDCC's assembler): .area/.org/.globl, 0x1F, name::.
+         Converted by scripts/sdas2ack.py.
+  ack    ACK's own i51 assembler syntax (.sect, ! comments), as the
+         compiler emits it. Several files are assembled and linked together.
+
+Without --syntax the dialect is detected from the source; when that is not
+unambiguous i51asm stops and asks for --syntax. The output is Intel HEX
+(.hex/.ihx, the default: <first source>.hex) or a raw binary (.bin, from
+address 0, gaps filled with 0x00). --lst writes <out>.lst, a disassembly of
+the image with the symbols; --map writes <out>.map, the symbol addresses.
+
+ACK is found through $ACKDIR (the install prefix holding lib/ack/<plat>/as),
+--ackdir, or an `ack` driver on PATH. Exit status: 0 success, 1 error, 2
+usage, 3 an ASM51 module with EXTRN was assembled to an object only.
+"""
+import argparse
+import importlib.util
+import os
+import re
+import shutil
+import subprocess
+import sys
+import tempfile
+from pathlib import Path
+
+HERE = Path(__file__).resolve().parent
+PLATS = ("stc12", "stc15", "stc89", "stc15w", "mcs51")
+
+
+class Error(Exception):
+    pass
+
+
+def run(cmd, cwd, what):
+    r = subprocess.run([str(c) for c in cmd], cwd=cwd, capture_output=True, text=True)
+    if r.returncode != 0:
+        raise Error(f"{what} failed: {(r.stdout + r.stderr).strip()[-600:]}")
+    return r
+
+
+def find_ack(explicit, plat):
+    cands = []
+    if explicit:
+        cands.append(Path(explicit))
+    elif os.environ.get("ACKDIR"):
+        cands.append(Path(os.environ["ACKDIR"]))
+    else:
+        drv = shutil.which("ack")
+        if drv:
+            cands.append(Path(drv).resolve().parent.parent)
+    for c in cands:
+        c = c.resolve()
+        if (c / f"lib/ack/{plat}/as").is_file() and (c / "lib/ack/em_led").is_file():
+            return c
+        raise Error(f"no ACK i51 toolchain for --plat {plat} under {c} "
+                    f"(expected lib/ack/{plat}/as and lib/ack/em_led)")
+    raise Error("ACK not found: set ACKDIR to the ACK install prefix, pass --ackdir, "
+                "or put the `ack` driver on PATH")
+
+
+# ------------------------------------------------------------- detection
+
+def _code(text, comment):
+    return [l.split(comment, 1)[0] for l in text.splitlines()]
+
+
+def detect(path, text):
+    """-> 'ack' | 'asm51' | 'sdas'; Error if it cannot tell."""
+    ext = path.suffix.lower()
+    if ext == ".a51":
+        return "asm51"
+    if re.search(r"^\s*\.sect\b", text, re.M):
+        return "ack"
+    lines = _code(text, ";")
+    sdas = asm51 = 0
+    for l in lines:
+        if re.match(r"\s*([\w$]+::|\.(area|globl|module|org|db|dw|byte|word|ascii|asciz|"
+                    r"equ|ds|blkb|fcb|fdb)\b)", l, re.I):
+            sdas += 1
+        if re.search(r"\b0[xX][0-9A-Fa-f]+\b|\b\d+\$:", l):
+            sdas += 1
+        if re.match(r"\s*(ORG|END|DB|DW|DS|CSEG|RSEG|USING)\b", l, re.I) or \
+           re.match(r"\s*\$\w", l) or \
+           re.search(r"\b(EQU|SET|DATA|BIT|SEGMENT|MACRO)\b", l, re.I) and \
+           not l.lstrip().startswith(".") or \
+           re.search(r"(?<![\w.])\d[0-9A-Fa-f]*[Hh]\b", l):
+            asm51 += 1
+    if sdas and not asm51:
+        return "sdas"
+    if asm51 and not sdas:
+        return "asm51"
+    if not sdas and not asm51:
+        raise Error(f"{path.name}: cannot tell the syntax (no ORG/END/0FFH, .area/.globl/:: "
+                    "or .sect); pass --syntax ack|asm51|sdas")
+    raise Error(f"{path.name}: the syntax is ambiguous (both ASM51 and sdas8051 constructs "
+                "seen); pass --syntax asm51 or --syntax sdas")
+
+
+# --------------------------------------------------------------- pipelines
+
+def build_asm51(src, ack, plat, work):
+    out = work / "out.ihx"
+    r = subprocess.run([sys.executable, "-I", str(HERE / "asm51toack.py"), "--staging", str(ack),
+                        "--plat", plat, "--keep", str(work), str(src), "-o", str(out)],
+                       capture_output=True, text=True)
+    if r.returncode == 3:
+        obj = out.with_suffix(".o")
+        raise Unlinked(obj, r.stderr.strip().replace("asm51toack: ", ""))
+    if r.returncode != 0:
+        raise Error((r.stderr or r.stdout).strip().replace("asm51toack: ", "", 1))
+    return out, work / "a.out"
+
+
+class Unlinked(Exception):
+    def __init__(self, obj, msg):
+        super().__init__(msg)
+        self.obj = obj
+
+
+def build_sdas(src, ack, plat, work):
+    r = subprocess.run([sys.executable, "-I", str(HERE / "sdas2ack.py"), str(src)],
+                       capture_output=True, text=True)
+    if r.returncode != 0:
+        raise Error(f"{src.name}: " + (r.stderr or r.stdout).strip().replace("sdas2ack: ", "", 1))
+    (work / "a.s").write_text(r.stdout)
+    flags = r.stdout.splitlines()[0].split(":", 1)[1].split()
+    run([ack / f"lib/ack/{plat}/as", "-o", "a.o", "a.s"], work, "i51 as")
+    run([ack / "lib/ack/em_led", *flags, "-o", "a.out", "a.o"], work, "em_led")
+    run([sys.executable, "-I", HERE / "i51-aout2ihx.py", "a.out", "out.ihx"], work, "i51-aout2ihx")
+    return work / "out.ihx", work / "a.out"
+
+
+def build_ack(srcs, ack, plat, work):
+    objs = []
+    for i, s in enumerate(srcs):
+        o = work / f"{i}_{s.stem}.o"
+        run([ack / f"lib/ack/{plat}/as", "-o", o, s], work, f"i51 as ({s.name})")
+        objs.append(o)
+    run([ack / "lib/ack/em_led", "-b0:0", "-o", "a.out", *objs], work, "em_led")
+    run([sys.executable, "-I", HERE / "i51-aout2ihx.py", "a.out", "out.ihx"], work, "i51-aout2ihx")
+    return work / "out.ihx", work / "a.out"
+
+
+# ----------------------------------------------------------------- outputs
+
+def read_ihx(path):
+    image = {}
+    for line in Path(path).read_text().splitlines():
+        line = line.strip()
+        if line.startswith(":") and line[7:9] == "00":
+            n, addr = int(line[1:3], 16), int(line[3:7], 16)
+            for i in range(n):
+                image[addr + i] = int(line[9 + 2 * i:11 + 2 * i], 16)
+    return image
+
+
+def debuginfo():
+    spec = importlib.util.spec_from_file_location("i51_debuginfo", HERE / "i51-debuginfo.py")
+    mod = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(mod)
+    return mod
+
+
+def write_lst(path, image, syms, dbg):
+    """Disassembly of every contiguous run of bytes, with the code labels.
+    Data (DB/DW) is disassembled like code: the listing does not know."""
+    names = {}
+    for a, s, n in syms:
+        if not n.startswith((".L", ".I", ".S", ".O")) and a not in names:
+            names[a] = n
+    out = []
+    addrs = sorted(image)
+    runs, start = [], None
+    for i, a in enumerate(addrs):
+        if start is None:
+            start = a
+        if i + 1 == len(addrs) or addrs[i + 1] != a + 1:
+            runs.append((start, a + 1))
+            start = None
+    for lo, hi in runs:
+        code = bytes(image.get(a, 0) for a in range(hi))
+        out.append(f"; area 0x{lo:04X}..0x{hi - 1:04X}")
+        pc = lo
+        while pc < hi:
+            if pc in names:
+                out.append(f"{names[pc]}:")
+            size, text = dbg.disasm(code + b"\0\0\0", pc, names)
+            size = max(1, min(size, hi - pc))
+            raw = " ".join(f"{b:02X}" for b in code[pc:pc + size])
+            out.append(f"  {pc:04X}  {raw:<9} {text}")
+            pc += size
+    path.write_text("\n".join(out) + "\n")
+
+
+def write_map(path, syms):
+    sect = {"A": "abs", "0": "text", "1": "rom", "2": "data", "3": "bss", "5": "idata", "6": "ibss"}
+    rows = sorted({(a, s, n) for a, s, n in syms if not n.startswith((".L", ".I", ".S", ".O"))})
+    lines = ["; address  section  symbol"]
+    lines += [f"  {a:04X}     {sect.get(s, s):<8} {n}" for a, s, n in rows]
+    path.write_text("\n".join(lines) + "\n")
+
+
+def main(argv=None):
+    p = argparse.ArgumentParser(prog="i51asm", description=__doc__,
+                                formatter_class=argparse.RawDescriptionHelpFormatter)
+    p.add_argument("files", nargs="+", type=Path)
+    p.add_argument("--syntax", choices=("ack", "asm51", "sdas"))
+    p.add_argument("--plat", choices=PLATS, default="stc12")
+    p.add_argument("-o", "--output", type=Path)
+    p.add_argument("--lst", action="store_true", help="also write <out>.lst")
+    p.add_argument("--map", action="store_true", help="also write <out>.map")
+    p.add_argument("--keep", type=Path, help="keep converted source, objects and a.out here")
+    p.add_argument("--ackdir", help="ACK install prefix (default: $ACKDIR, else from PATH)")
+    args = p.parse_args(argv)
+
+    try:
+        for f in args.files:
+            if not f.is_file():
+                raise Error(f"{f}: no such file")
+        texts = [f.read_text(errors="replace") for f in args.files]
+        syntax = args.syntax
+        if not syntax:
+            found = {detect(f, t) for f, t in zip(args.files, texts)}
+            if len(found) > 1:
+                raise Error("the files are in different syntaxes: " + ", ".join(sorted(found)))
+            syntax = found.pop()
+        if syntax != "ack" and len(args.files) > 1:
+            raise Error(f"--syntax {syntax} takes one source file (only ack syntax links several)")
+        out = args.output or args.files[0].with_suffix(".hex")
+        kind = out.suffix.lower()
+        if kind not in (".hex", ".ihx", ".bin"):
+            raise Error(f"{out}: the output must end in .hex, .ihx or .bin")
+        ack = find_ack(args.ackdir, args.plat)
+
+        tmp = None
+        if args.keep:
+            work = args.keep.resolve()
+            work.mkdir(parents=True, exist_ok=True)
+        else:
+            tmp = tempfile.TemporaryDirectory(prefix="i51asm-")
+            work = Path(tmp.name)
+        try:
+            srcs = [f.resolve() for f in args.files]
+            try:
+                if syntax == "asm51":
+                    ihx, aout = build_asm51(srcs[0], ack, args.plat, work)
+                elif syntax == "sdas":
+                    ihx, aout = build_sdas(srcs[0], ack, args.plat, work)
+                else:
+                    ihx, aout = build_ack(srcs, ack, args.plat, work)
+            except Unlinked as u:
+                obj = out.with_suffix(".o")
+                shutil.copyfile(u.obj, obj)
+                print(f"i51asm: {u}", file=sys.stderr)
+                return 3
+            image = read_ihx(ihx)
+            if kind == ".bin":
+                top = max(image) + 1 if image else 0
+                out.write_bytes(bytes(image.get(a, 0) for a in range(top)))
+            else:
+                shutil.copyfile(ihx, out)
+            if args.lst or args.map:
+                dbg = debuginfo()
+                syms = dbg.symbols(ack / "bin/anm", aout)
+                if args.lst:
+                    write_lst(out.with_suffix(".lst"), image, syms, dbg)
+                if args.map:
+                    write_map(out.with_suffix(".map"), syms)
+        finally:
+            if tmp:
+                tmp.cleanup()
+    except Error as e:
+        print(f"i51asm: {e}", file=sys.stderr)
+        return 1
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())

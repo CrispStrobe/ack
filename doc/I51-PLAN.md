@@ -787,6 +787,11 @@ DOS/CP-M matrix in BRICKWRIGHT-PLAN.
   overlapping ORG areas (2) or use an AT89C52-only register (1).
   `scripts/test-asm51toack.py` (CI) checks the 66 against ASEM-51's
   images kept beside them.
+  Front end 2026-12-03: `scripts/i51asm` runs either converter, or ACK's
+  own syntax, through `as`, `em_led` and `i51-aout2ihx.py` in one command
+  (syntax auto-detected where unambiguous; .hex/.bin; listing and map);
+  `scripts/test-i51asm.py` (CI) requires the same bytes over both fixture
+  sets. User doc: [I51-ASM.md](I51-ASM.md).
 - **M5.2 Listings and symbols**: `as` listing with addresses and bytes; `led`
   symbol map. DoD: ACK builds yield the listing `{asm, lineMap, format, v:1}`
   and the spec-004 symbols JSON (including `bw_ms`, `<task>_state`,
