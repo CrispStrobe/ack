@@ -1003,6 +1003,60 @@ The main route. Split into small, separately reviewable steps.
   intshift (1.29x). In size: idata (1.12x, long compares through
   .cms4), frames (1.09x), utf8 (1.06x), from_ui_to_d (1.06x), bug-164,
   andbool, bug-310 (C startup and exit), volatile.
+- **M3.21 Every test at SDCC's size, then cycles**: done (2026-12-03).
+  Measured (stc12 sweep, CI): over the 38 tests of M3.20, ACK's images
+  go from 0.82x to 0.80x SDCC's size (53005 -> 51501 bytes against
+  64302) and from 1.00x to 0.96x its cycles (893120 -> 862080 against
+  896064); 35 of them are at or below SDCC's size (27 before). With
+  the new test (peep.c, which SDCC also passes) the sweep counts 39.
+  - mach/i51/libem/start.s: on the STC12 and STC15 the data copy keeps
+    the source in the second data pointer (AUXR1.DPS) instead of
+    saving and reloading DPTR for every byte, and both loops test at
+    the bottom: 16 bytes less in every program and the empty test
+    2304 -> 1728 cycles. Other parts keep the one-pointer loop.
+  - mach/i51/be (peephole, ra.h): registers R0..R5 followed through
+    jumps to the peephole's own labels and past runtime calls that
+    read none of them; an instruction that only sets A (and the carry)
+    goes when both are set again before any read, or at an EM label;
+    stores into a static variant's or a leaf's own variables before
+    its ret go; a word in RAM plus or minus one is inc/dec with a
+    carry test, plus a byte the low byte's add and jnc around inc
+    (outside the library, whose plain sequences are shared as thunks);
+    known zero registers fold into clr a; a register that only carries
+    a byte from one direct address to another is dropped.
+  - ldc K; cms 4; zeq/zne compares the bytes with cjne while a file
+    has at most five such compares (more cost more than .cms4); float
+    equality against a constant compares bits: against 0 every byte
+    but the sign, against another finite value like a long when no
+    .cmf4 is left in the file (NaN and infinite constants keep .cmf4).
+  - Short copies from a data label (blm of 1 to 255 bytes to a local
+    or another label) go through .bcopy (DPTR, R2:R3, R1) instead of
+    pushing both addresses for .blmf, .pop16 and .xcopy; an array of
+    odd size initialised from a string is one blm. A leaf takes three
+    or more argument bytes with .sfargi instead of an unrolled copy. A
+    long made from a word known not to be negative gets a zero high
+    word.
+  - mach/i51/tests/peep.c checks these paths.
+  Per test (bytes, cycles; SDCC in brackets): utf8 917 -> 822 (866),
+  2944 -> 2112; from_ui_to_d 1198 -> 1016 (1133), 3776 -> 2496 (2880);
+  from_si_to_d 1226 -> 1050 (1226), 4544 -> 2944 (3264); andbool 1840
+  -> 1762 (1762), 5248 -> 4288 (3968); volatile 1314 -> 1270 (1285);
+  bug-164 775 -> 741 (741); bug-310 753 -> 731 (733); localinit 1274 ->
+  1154 (1316), 7232 -> 5312 (5440); idata 1654 -> 1616 (1478); frames
+  3223 -> 3197 (2956); cases 2624 -> 2600 (2360), 10432 -> 9344 (5760);
+  intshift 4288 -> 3584 (3328); doublecmp 4160 -> 3456 (3008). Every
+  test is smaller and no slower than before.
+  Not done: register arguments (deferred). Still above SDCC in size:
+  idata (1.09x: many small word and long operations on variables in
+  idata), frames (1.08x: procedures that keep frames by design) and
+  cases (1.10x: main has a frame because it calls setjmp, and setjmp
+  and longjmp are larger). In cycles: cases (1.62x, the same frame and
+  setjmp), narrow (1.18x), doublecmp (1.15x, .cmf4 on two variables),
+  setjmp (1.14x), floatbench (1.11x), intshift and andbool (1.08x)
+  and the new peep.c (1.76x: its loops on words in a static variant's
+  block). Clearing only the runtime state and .ibss at reset (not the
+  leaf, pool and static frame blocks) would save about 150 cycles per
+  program but costs 9 bytes in each: left out.
 ### M4 — Language matrix on `i51`
 
 Pascal, Modula-2 and ACK BASIC on `plat/stc12`, same cell discipline as the
