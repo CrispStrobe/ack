@@ -22,6 +22,7 @@ interfaces, but do not establish current runtime qualification.
 | [EM rebuild process cleanup](WASM-REBUILD-PROCESS-CLEANUP-2026-12-01.md) | Reproduced surviving-process defect, stable failure capture, independent process controls and delivery dependencies |
 | [Earlier target expansion](WASM-TARGETS-2026-11-30.md) | Historical target inventory and initial matrix; retains its original source boundary |
 | [Wasm compiler](WASM.md) | Multi-language/target package: existing ACK driver, worker API, source selection, resource budgets and build commands |
+| [8051 assembler front end](I51-ASM.md) | `scripts/i51asm`: ASM51, sdas8051 and ACK syntaxes to Intel HEX/binary, listing and map |
 | [8051/Z80 compatibility API](WASM-I51.md) | Existing single-source response format backed by the canonical compiler, bounded defines and shared qualification |
 | [CP/M worker execution](WASM-CPM-RUNNER-2026-11-30.md) | Bounded local execution of emitted 8080 programs, raw console/files API, editor Run action and source-bound qualification |
 | [Offline compiler continuation](WASM-OFFLINE-2026-11-30.md) | Verified package caching, cold browser startup, update lifecycle, concurrent-branch review and live qualification status |
