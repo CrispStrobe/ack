@@ -223,8 +223,9 @@ Targets: STC12C5A60S2, STC15F2K60S2, STC89C52(RC), STC15W408AS, generic
   So an EM frame, where a procedure keeps one, is [arguments][saved LB,
   saved SP][locals] in xdata,
   with LB pointing at the header: locals are at LB-n and argument n at
-  LB+4+n, util/emvm's layout. The saved hardware SP lets `gto` (and so
-  longjmp) unwind the hardware stack as well as the EM stack. Available
+  LB+4+n, util/emvm's layout. The saved hardware SP lets `gto` unwind
+  the hardware stack as well as the EM stack (C's longjmp keeps the
+  hardware SP in its buffer: lang/cem/libcc.ansi/i51/setjmp.s). Available
   idata (endibss -- 0x50 without idata variables or blocks -- up to 0xFF on parts
   with 256 bytes of idata) bounds call depth together with interrupt
   saves, pool saves and temporary spills; a fixed call-depth limit
