@@ -1,0 +1,166 @@
+{
+  "schema": "ack-w64-final-historical-evidence-inventory-v1",
+  "observed_at": "2026-12-03T17:04:00.496756+00:00",
+  "source_scope": {
+    "push": "a8e103441c707be89c304fbdf936ddb209c142e0",
+    "native_pr": "6f155abf4fc4708f4d09c2331b51120bd5524730",
+    "shared_tree": "ce4efc81afd9649b3239dcb3f6f85f074d0fb44e",
+    "later_main": "b98cfcae083977f92fdeff0f493d6de2cf898d13",
+    "later_main_qualified_by_this_evidence": false
+  },
+  "pending_runs": [],
+  "all_applicable_monitored_gates_passed": true,
+  "raw_artifacts": [
+    {
+      "file": "w64-macos-15748862191.zip",
+      "artifact_id": 15748862191,
+      "run_id": 47146539283,
+      "bytes": 1379353,
+      "sha256": "a2b65d0499e52513e60c4bb0625ad020e0c7ce70a3b5ea84923874d65b743727",
+      "github_digest_matches": true,
+      "purpose": "Mac frontend/source evidence"
+    },
+    {
+      "file": "w64-windows-15748629190.zip",
+      "artifact_id": 15748629190,
+      "run_id": 47146539283,
+      "bytes": 868837,
+      "sha256": "4545c593b0877e8635eb2df872e2b396d9e17b949e23b10845a4f12088331ddc",
+      "github_digest_matches": true,
+      "purpose": "Windows frontend/process evidence"
+    },
+    {
+      "file": "w64-numerical-15746899942.zip",
+      "artifact_id": 15746899942,
+      "run_id": 47146523550,
+      "bytes": 2069361,
+      "sha256": "ab66d9a968c091bd23430b9c052d3f46db3e04a29d94fe629e1cd1df2c33bdbe",
+      "github_digest_matches": true,
+      "purpose": "Native wide-integer runtime/diagnostic evidence"
+    }
+  ],
+  "full_wasm_artifact_metadata": {
+    "id": 15751793206,
+    "name": "ack-wasm-targets-a8e103441c707be89c304fbdf936ddb209c142e0",
+    "size_in_bytes": 209054998,
+    "url": "https://api.github.com/repos/CrispStrobe/ack/actions/artifacts/15751793206",
+    "archive_download_url": "https://api.github.com/repos/CrispStrobe/ack/actions/artifacts/15751793206/zip",
+    "expired": false,
+    "created_at": "2026-12-03T16:59:01Z",
+    "expires_at": "2027-03-03T16:06:00Z",
+    "updated_at": "2026-12-03T16:59:01Z",
+    "digest": "sha256:af6326c62c0c434d3b99db2d5aa3950b729755a111bca5d54bc02a00ab4605d5",
+    "workflow_run": {
+      "id": 47146523441,
+      "repository_id": 1476300213,
+      "head_repository_id": 1476300213,
+      "head_branch": "work/w64-integer-boundaries-20261203",
+      "head_sha": "a8e103441c707be89c304fbdf936ddb209c142e0"
+    }
+  },
+  "full_wasm_archive_downloaded": false,
+  "full_wasm_archive_independently_replayed": false,
+  "later_candidate": "2bb507e47fb596ac3484b3312cafc6d5ddc727f9",
+  "later_candidate_qualified_by_this_evidence": false,
+  "prior_pending_checkpoint": [
+    "EVIDENCE.md",
+    "artifact-inventory.json"
+  ],
+  "files": [
+    {
+      "file": "EVIDENCE.md",
+      "bytes": 4262,
+      "sha256": "383f154e71d21eea00f74c2eac3dd1de67203c28f45e672842fdb0392e4f8eda"
+    },
+    {
+      "file": "FINAL-STATUS.md",
+      "bytes": 4044,
+      "sha256": "9ebf5d6ae5711a81112aab6fa1c25778340f5321ce293617f4230868eb22b669"
+    },
+    {
+      "file": "artifact-inventory.json",
+      "bytes": 3864,
+      "sha256": "d2201684f000828e565b1aba6ba76656ed9401568a609555ee093a33cd54cbbf"
+    },
+    {
+      "file": "checkout-sources.json",
+      "bytes": 2153,
+      "sha256": "8dde05c136a5b3445fe4e93a06b73bbb1e34f096ed0191577acb20fb31ad33e4"
+    },
+    {
+      "file": "consumers-47146523555.json",
+      "bytes": 1722,
+      "sha256": "a4cbb4a1be6e8d1db6d4a7bea8bf88bc509cb5be7a5b9d1b70ade131dfe284d9"
+    },
+    {
+      "file": "consumers-pr-47146539156.json",
+      "bytes": 1760,
+      "sha256": "60f90041fb00ba34ca0436007c93b66f2240ce8e03ddb69def10cbe13130319f"
+    },
+    {
+      "file": "final-workflow-status.json",
+      "bytes": 3384,
+      "sha256": "ae8404f7e6e1894373069a8fd55fc9079ee813851d07056d6325569d4bfa2a76"
+    },
+    {
+      "file": "latest.json",
+      "bytes": 20556,
+      "sha256": "a8c5246010b8a7ef9a89d55b8e421ecf28ce3167158031b45aa0d499f83b2049"
+    },
+    {
+      "file": "linux-47146523562.json",
+      "bytes": 6270,
+      "sha256": "952b2d6f42c0019f931bf5b5e39227f9b5ac1729e0f1e0dd6a32c2ec562c985a"
+    },
+    {
+      "file": "macos-constant-verification.json",
+      "bytes": 1761,
+      "sha256": "0f3ca685a2e8a6e7831f507d44675010f701fbe024c38cce4d962c25087c4e49"
+    },
+    {
+      "file": "native-hosts-47146539283.json",
+      "bytes": 1966,
+      "sha256": "874da8a050b8a2a23f2dccca5d1b6c38dddaca389f2e8ae2fb4964dd571fd73e"
+    },
+    {
+      "file": "numerical-47146523550.json",
+      "bytes": 1271,
+      "sha256": "68d4c49175de84e8d35cb5fcb02cff126ea71678a427e612c658606fbc4ab625"
+    },
+    {
+      "file": "numerical-pr-47146539222.json",
+      "bytes": 1309,
+      "sha256": "f00b3453bb3005227d02f449075a6d71479743ae491dab08e3798ab5368eedd4"
+    },
+    {
+      "file": "numerical-verification.json",
+      "bytes": 3046,
+      "sha256": "ee9bb3000dae73dae7ab118a6c73aeb9b2f3323964c52848523d94f49aa198e9"
+    },
+    {
+      "file": "w64-macos-15748862191.zip",
+      "bytes": 1379353,
+      "sha256": "a2b65d0499e52513e60c4bb0625ad020e0c7ce70a3b5ea84923874d65b743727"
+    },
+    {
+      "file": "w64-numerical-15746899942.zip",
+      "bytes": 2069361,
+      "sha256": "ab66d9a968c091bd23430b9c052d3f46db3e04a29d94fe629e1cd1df2c33bdbe"
+    },
+    {
+      "file": "w64-windows-15748629190.zip",
+      "bytes": 868837,
+      "sha256": "4545c593b0877e8635eb2df872e2b396d9e17b949e23b10845a4f12088331ddc"
+    },
+    {
+      "file": "wasm-47146523441.json",
+      "bytes": 6505,
+      "sha256": "bff15f744a4275da417c4f2c73f00ffcfca205b9a24d40138c680dd86c040536"
+    },
+    {
+      "file": "windows-constant-verification.json",
+      "bytes": 2521,
+      "sha256": "a1bba6d49e48202b211d1c2c48adff5451b8ae9a03f086ce134847e366a9a317"
+    }
+  ]
+}

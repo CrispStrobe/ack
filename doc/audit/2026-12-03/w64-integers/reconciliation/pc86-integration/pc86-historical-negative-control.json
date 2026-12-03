@@ -1,0 +1,7 @@
+{
+  "auditorSha256": "aa1bc190b6e611427d86b7c6ea826005e7aa7df768f77c2b433426709760eefb",
+  "error": "external EM declaration lacks the exact five qualified routes",
+  "revision": "08dbcd67e99a40c3768cd7ae060afabd4e8b82dc",
+  "schemaVersion": 1,
+  "status": "failed"
+}

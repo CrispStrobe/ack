@@ -1,0 +1,43 @@
+{
+  "schemaVersion": 1,
+  "previous": "88234b3245355ddece977cda4cb10a8d9ef58cdc",
+  "candidate": "1674d25783424c50e95b84328f6faa66614231e8",
+  "main": "b98cfcae083977f92fdeff0f493d6de2cf898d13",
+  "changedPaths": [
+    ".github/workflows/brickwright-wasm-release.yml",
+    ".github/workflows/wasm.yml",
+    "PLAN.md",
+    "doc/EXTERNAL-EM.md",
+    "doc/SHARED-TOOLCHAIN-ROADMAP.md",
+    "doc/TARGET-DATA-MODELS.md",
+    "doc/WASM.md",
+    "scripts/build-wasm.py",
+    "tests/wasm/data-models.mjs",
+    "tests/wasm/external-em-requests.mjs",
+    "tests/wasm/external-em.mjs",
+    "wasm/ack.mjs"
+  ],
+  "changedNonMarkdownPaths": [
+    ".github/workflows/brickwright-wasm-release.yml",
+    ".github/workflows/wasm.yml",
+    "scripts/build-wasm.py",
+    "tests/wasm/data-models.mjs",
+    "tests/wasm/external-em-requests.mjs",
+    "tests/wasm/external-em.mjs",
+    "wasm/ack.mjs"
+  ],
+  "compilerOrNativeRuntimeChanges": false,
+  "targetDescriptorChanges": false,
+  "unchangedComparedWithMain": [
+    ".github/workflows/brickwright-wasm-release.yml",
+    "tests/wasm/external-em-requests.mjs",
+    "tests/wasm/external-em.mjs",
+    "wasm/ack.mjs"
+  ],
+  "reviewedMergedBuildSource": "scripts/build-wasm.py",
+  "addedIntegrationControls": [
+    "tests/wasm/data-models.mjs",
+    ".github/workflows/wasm.yml"
+  ],
+  "qualification": "63 Python tests; 263 JS/API controls; table drift and source review. Fresh combined hosted qualification pending in W64."
+}

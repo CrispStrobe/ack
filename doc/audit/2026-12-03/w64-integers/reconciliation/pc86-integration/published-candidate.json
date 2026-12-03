@@ -1,0 +1,9 @@
+{
+  "branch": "work/w64-integer-boundaries-20261203",
+  "commit": "2bb507e47fb596ac3484b3312cafc6d5ddc727f9",
+  "tree": "beb057a9e7f3204e1446e94450f2329f678ad632",
+  "parents": [
+    "a8e103441c707be89c304fbdf936ddb209c142e0",
+    "1674d25783424c50e95b84328f6faa66614231e8"
+  ]
+}

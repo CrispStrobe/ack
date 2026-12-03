@@ -1,0 +1,126 @@
+{
+  "schemaVersion": 1,
+  "scope": "Read-only readiness intake; no merges, test reruns, or repository edits.",
+  "repository": "CrispStrobe/ack",
+  "pullRequest": 127,
+  "prState": {
+    "state": "open",
+    "draft": true,
+    "mergeable": false,
+    "head": "a6d738d9c168ab4c01394b64383b8ae623d3d7d7",
+    "url": "https://github.com/CrispStrobe/ack/pull/127"
+  },
+  "reviewedMain": "b98cfcae083977f92fdeff0f493d6de2cf898d13",
+  "qualifiedImplementation": "de76f10ef2007a730adfa2a76f29a15b26ddd6ae",
+  "mergeBase": "ea20570b4f8c89230c24812a943c06126b7b3759",
+  "implementationDeltaQualifiedToHead": "None outside PLAN.md and doc/; verified by Git diff.",
+  "historicalWorkflows": [
+    {
+      "id": 47047189404,
+      "name": "Brickwright DOS and CP/M compile matrix",
+      "status": "completed",
+      "conclusion": "success"
+    },
+    {
+      "id": 47047189219,
+      "name": "cuf64 runtime",
+      "status": "completed",
+      "conclusion": "success"
+    },
+    {
+      "id": 47047189226,
+      "name": "C/C++ CI",
+      "status": "completed",
+      "conclusion": "success"
+    },
+    {
+      "id": 47047189202,
+      "name": "Wasm hosted compiler",
+      "status": "completed",
+      "conclusion": "success"
+    }
+  ],
+  "historicalLinuxJobs": [
+    {
+      "id": 144049904827,
+      "name": "build-linux",
+      "status": "completed",
+      "conclusion": "success",
+      "relevantSteps": [
+        {
+          "name": "Check bounded MINIX68K C application pilot",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 8
+        },
+        {
+          "name": "Preserve MINIX68K C pilot evidence",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 9
+        },
+        {
+          "name": "Complete job",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 141
+        }
+      ]
+    },
+    {
+      "id": 144049906413,
+      "name": "build-windows",
+      "status": "completed",
+      "conclusion": "skipped",
+      "relevantSteps": []
+    },
+    {
+      "id": 144049906852,
+      "name": "build-macos",
+      "status": "completed",
+      "conclusion": "skipped",
+      "relevantSteps": []
+    }
+  ],
+  "pilotArtifacts": [
+    {
+      "id": 15692650578,
+      "name": "ack-minix68k-c-pilot-de76f10ef2007a730adfa2a76f29a15b26ddd6ae",
+      "size_in_bytes": 25256463,
+      "url": "https://api.github.com/repos/CrispStrobe/ack/actions/artifacts/15692650578",
+      "archive_download_url": "https://api.github.com/repos/CrispStrobe/ack/actions/artifacts/15692650578/zip",
+      "expired": false,
+      "created_at": "2026-12-03T06:22:27Z",
+      "expires_at": "2027-03-03T06:03:55Z",
+      "updated_at": "2026-12-03T06:22:27Z",
+      "digest": "sha256:3f89a2fb22fb1c46bfa6073343acf5192c1e7b5cc2320047d5c977e7beab46fe",
+      "workflow_run": {
+        "id": 47047189226,
+        "repository_id": 1476300213,
+        "head_repository_id": 1476300213,
+        "head_branch": "work/minix68k-c-pilot-20261203",
+        "head_sha": "de76f10ef2007a730adfa2a76f29a15b26ddd6ae"
+      }
+    }
+  ],
+  "pathsChangedOnBothSides": [
+    ".github/workflows/ccpp.yml",
+    "PLAN.md",
+    "README.md",
+    "doc/README.md",
+    "doc/WASM-DOS386-MATRIX-PLAN.md",
+    "doc/WASM-REMAINING-EXECUTION-PLAN.md"
+  ],
+  "assessment": "Historical implementation has completed all four applicable push workflows. PR is still draft and GitHub reports mergeable:false. It has not been reconciled with later main changes and should remain a separate next increment.",
+  "nextIncrement": [
+    "After bounded #136/#134 delivery, reconcile the pilot with final main, preserving later workflow checks and current roadmap/evidence statements.",
+    "Re-run its fresh native compiler+runner four-cell C pilot, independent controls, and retained raw-artifact audit on the reconciled source; W64 changes the C/m68020 compiler and runtime so prior pilot execution is not fresh combined evidence.",
+    "Use unchanged-source composition for unrelated gates where justified; investigate actual compiler/runner or workflow changes before deciding broader reruns.",
+    "Preserve four-cell native C pilot scope: no whole MINIX OS, 28-cell language matrix, browser-side MINIX execution, hardware or cross-host claim. Ordinary hosted-matrix exclusions stay unchanged."
+  ],
+  "limits": [
+    "Historical artifact metadata checked; no duplicate 25 MB download or raw replay in this readiness intake.",
+    "A read-only legacy merge preview was stopped before completion; pathsChangedOnBothSides identifies overlap, not an asserted exhaustive conflict list.",
+    "No fresh qualification at a6d738d9 or current/future combined main is claimed."
+  ]
+}
