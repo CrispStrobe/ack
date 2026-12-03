@@ -23,8 +23,14 @@ import sys
 
 # model -> (word size, pointer size, destinations ACK can build from that EM)
 MODELS = {
+    "em22": (2, 2, ("em22", "cpm")),
     "em44": (4, 4, ("em44", "linux386")),
 }
+# Destinations whose process exit status carries main's result. CP/M has no
+# exit status: ACK's startup returns to the command processor.
+EXIT_STATUS = {"em22": True, "em44": True, "linux386": True, "cpm": False}
+# Console line ending written for "\n": ACK's CP/M library emits CR LF.
+NEWLINE = {"em22": b"\n", "em44": b"\n", "linux386": b"\n", "cpm": b"\r\n"}
 # runtime -> ACK driver flag selecting that language's startup/libraries
 RUNTIMES = {"c": "-.c"}
 HEADER = re.compile(rb"^[ \t]*mes[ \t]+2[ \t]*,[ \t]*(\d+)[ \t]*,[ \t]*(\d+)[ \t]*$")
