@@ -4128,6 +4128,10 @@ static int acc_dead_after(char** ln, size_t i, size_t n, int want)
 		k++;
 		if (local_label(l))
 			continue; /* (forward liveness passes labels) */
+		if (l[0] == '.' && l[1] == 'I')
+			return 1; /* an EM label: nothing lives in A or C across it */
+		if ((!strncmp(l, "\tsjmp .I", 9) || !strncmp(l, "\tljmp .I", 9)))
+			return 1;
 		if (want == 'c' && !strncmp(l, "\tcjne", 5))
 			return 1; /* sets the carry on both paths */
 		if (!strcmp(l, "\tret"))
@@ -4276,7 +4280,9 @@ static int next_lines(char** ln, size_t i, size_t n, size_t* at, int cnt)
 
 /* A word in RAM plus or minus one, A and the carry dead after:
  *	mov a,X; add a,#1; mov X,a; mov a,X+1; addc a,#0; mov X+1,a
- * -> inc X; mov a,X; jnz L; inc X+1; L:   (and -1: dec, 4 bytes less) */
+ * -> inc X; mov a,X; jnz L; inc X+1; L:   (and -1: dec, 4 bytes less);
+ * other constants with a high byte of 0 or 0xFF: the low byte as
+ * before, then jnc/jc L; inc/dec X+1; L: (2 bytes less) */
 static int fold_inc16(char** ln, size_t i, size_t n)
 {
 	size_t at[6];
@@ -4296,11 +4302,22 @@ static int fold_inc16(char** ln, size_t i, size_t n)
 		return 0;
 	k0 &= 0xff;
 	k1 &= 0xff;
-	if (!((k0 == 1 && k1 == 0) || (k0 == 0xff && k1 == 0xff)))
+	if (!(k1 == 0 || k1 == 0xff) || (k0 == 0 && k1 == 0))
 		return 0;
+	if (no_window_checks && !((k0 == 1 && k1 == 0) || (k0 == 0xff && k1 == 0xff)))
+		return 0; /* the library: its plain sequences are shared as thunks */
 	if (!acc_dead_after(ln, at[5], n, 'a') || !acc_dead_after(ln, at[5], n, 'c'))
 		return 0;
 	skiplab++;
+	if (!(k0 == 1 && k1 == 0) && !(k0 == 0xff && k1 == 0xff))
+	{
+		/* plus a byte (the high byte takes the carry), or minus one
+		 * (plus 0xFF..; the high byte loses one unless it carries) */
+		ln[at[3]] = idf_text("\t%s .S%d\n\t%s %s\n.S%d:", k1 ? "jc" : "jnc", skiplab,
+		    k1 ? "dec" : "inc", x1, skiplab);
+		ln[at[4]][0] = ln[at[5]][0] = 0;
+		return 1;
+	}
 	if (k0 == 1)
 		ln[i] = idf_text("\tinc %s\n\tmov a,%s\n\tjnz .S%d\n\tinc %s\n.S%d:", x, x, skiplab,
 		    x1, skiplab);
