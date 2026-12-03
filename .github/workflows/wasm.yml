@@ -55,6 +55,7 @@ on:
       - 'scripts/test-pascal-writes.py'
       - 'scripts/brickwright_provenance.py'
       - 'tests/wasm/**'
+      - 'tests/wide-integers/**'
       - 'tests/external-em/**'
       - 'tests/archiver/**'
       - 'tests/vc4/**'
@@ -138,6 +139,7 @@ on:
       - 'scripts/test-pascal-writes.py'
       - 'scripts/brickwright_provenance.py'
       - 'tests/wasm/**'
+      - 'tests/wide-integers/**'
       - 'tests/external-em/**'
       - 'tests/archiver/**'
       - 'tests/vc4/**'
@@ -234,6 +236,14 @@ jobs:
         run: |
           python3 scripts/verify-wasm-data-models.py --package .obj/wasm/extracted --output .obj/wasm/data-models.json
           node tests/wasm/data-model-live.mjs --package .obj/wasm/extracted --output .obj/wasm/data-model-live.json
+      - name: Execute exact64 EM values in Node and three browsers
+        run: |
+          python3 tests/wide-integers/em64-values.py --staging .obj/wasm/native/staging --output .obj/wasm/em64-native
+          for browser in chromium firefox webkit; do
+            node_args=()
+            if [ "$browser" != chromium ]; then node_args+=(--skip-node); fi
+            python3 scripts/test-wasm-em64.py "${node_args[@]}" --package .obj/wasm/extracted --native-report .obj/wasm/em64-native/qualification.json --browser "$browser" --output ".obj/wasm/em64-hosts/$browser"
+          done
       - name: Check logical source records and archive padding in the rebuilt toolchain
         run: |
           python3 scripts/test-c-source-metadata.py --staging .obj/wasm/native/staging --output .obj/wasm/em-library-reproducibility/source
@@ -596,6 +606,8 @@ jobs:
             .obj/wasm/build-receipt.json
             .obj/wasm/data-models.json
             .obj/wasm/data-model-live.json
+            .obj/wasm/em64-native/
+            .obj/wasm/em64-hosts/
             .obj/wasm/package/
             .obj/wasm/check/
             .obj/wasm/cpm-runner/
