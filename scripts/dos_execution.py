@@ -78,7 +78,7 @@ def run_process(command, cwd, env, timeout):
     return record
 
 
-def evaluate_dos_result(executed, files, expected_output, *, target="msdos86"):
+def evaluate_dos_result(executed, files, expected_output, *, target="msdos86", expected_exit=0):
     """Check retained guest bytes independently of the emulator host status.
 
     ``files`` maps actual directory entry names to bytes.  Fold DOS filenames
@@ -103,8 +103,11 @@ def evaluate_dos_result(executed, files, expected_output, *, target="msdos86"):
     stderr = folded.get("STDERR.TXT")
     result = folded.get("RESULT.BIN")
     expected = expected_output.encode("utf-8")
-    if result != b"\x00\x00":
-        errors.append("DOS termination word must be exactly 00 00")
+    _require(isinstance(expected_exit, int) and 0 <= expected_exit <= 255, "invalid expected DOS exit")
+    # INT 21h AH=4Dh: AL is the program's exit code, AH 0 a normal termination.
+    word = bytes((expected_exit, 0))
+    if result != word:
+        errors.append("DOS termination word must be exactly " + word.hex(" "))
     if actual is None or actual.replace(b"\r\n", b"\n") != expected:
         errors.append("DOS stdout does not exactly match the expected output")
     if stderr != b"":
@@ -138,7 +141,7 @@ def evaluate_dos_result(executed, files, expected_output, *, target="msdos86"):
             "stderr": None if stderr is None else stderr.decode("utf-8", errors="replace"),
             "normalizedOutput": None if actual is None else actual.replace(b"\r\n", b"\n").decode("utf-8", errors="replace"),
             "expectedOutput": expected_output, "expectedOutputHex": expected.hex(),
-            "expectedExitCode": 0, "expectedDosResultHex": "0000",
+            "expectedExitCode": expected_exit, "expectedDosResultHex": word.hex(),
             "guestExitStatusAvailable": True, "normalization": "CRLF to LF only", **startup}
 
 
@@ -270,12 +273,13 @@ def prepare_dos_runner(native_ack, dosbox, flavor, output, timeout,
     return report
 
 
-def execute_dos_artifact(artifact, expected_output, runner, output, timeout):
+def execute_dos_artifact(artifact, expected_output, runner, output, timeout, expected_exit=0):
     """Execute unchanged emitted bytes in an isolated fresh mounted directory."""
     target = "msdos386" if runner["kind"] == "dos386" else "msdos86"
     report = {"status": "failed", "runner": runner["kind"], "target": target, "errors": [],
-              "expectedOutput": expected_output, "expectedExitCode": 0,
-              "expectedDosResultHex": "0000", "guestExitStatusAvailable": True}
+              "expectedOutput": expected_output, "expectedExitCode": expected_exit,
+              "expectedDosResultHex": bytes((expected_exit, 0)).hex() if isinstance(expected_exit, int)
+              and 0 <= expected_exit <= 255 else None, "guestExitStatusAvailable": True}
     output = Path(output).absolute()
     created = False
     try:
@@ -339,7 +343,8 @@ def execute_dos_artifact(artifact, expected_output, runner, output, timeout):
             _require(not path.is_symlink(), "DOS execution created a symbolic link: " + path.name)
             if path.is_file():
                 files[path.name] = path.read_bytes()
-        report.update(evaluate_dos_result(executed, files, expected_output, target=target))
+        report.update(evaluate_dos_result(executed, files, expected_output, target=target,
+                                          expected_exit=expected_exit))
         report["files"] = {name: {"sha256": hashlib.sha256(data).hexdigest(), "bytes": len(data)}
                            for name, data in sorted(files.items())}
         _verify_files(copied)
@@ -364,8 +369,8 @@ def prepare_dos86_runner(native_ack, dosbox, flavor, output, timeout, dependency
     return prepare_dos_runner(native_ack, dosbox, flavor, output, timeout, dependency_receipt)
 
 
-def execute_dos86_artifact(artifact, expected_output, runner, output, timeout):
-    return execute_dos_artifact(artifact, expected_output, runner, output, timeout)
+def execute_dos86_artifact(artifact, expected_output, runner, output, timeout, expected_exit=0):
+    return execute_dos_artifact(artifact, expected_output, runner, output, timeout, expected_exit)
 
 
 def verify_dos86_runner(runner):

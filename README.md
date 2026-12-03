@@ -57,10 +57,11 @@ the image consumed by the full interpreter. See the [EM manuals](doc/em),
 External compiler producers can use the bounded [EM44/EM22 ingress
 contract](doc/EXTERNAL-EM.md) with explicit C startup and runtime selection:
 EM44 for the full interpreter or Linux i386 output, EM22 for the full
-interpreter, 8080 CP/M or an 8086 pc86 boot image. The native wrapper and public
-Wasm API validate the selected model and runtime; pc86 is native-only.
-EM24, additional destinations and mixed-language contracts retain their own
-qualification gates. Four-byte words do not imply general integer64 arithmetic.
+interpreter, 8080 CP/M, an 8086 pc86 boot image or an 8086 MS-DOS .COM program.
+The native wrapper and public Wasm API validate the selected model and runtime;
+pc86 is native-only. EM24, additional destinations and mixed-language contracts
+retain their own qualification gates. Four-byte words do not imply general
+integer64 arithmetic.
 
 ## Build and run
 
