@@ -56,7 +56,7 @@ the image consumed by the full interpreter. See the [EM manuals](doc/em),
 External compiler producers can use the bounded
 [native EM44/EM22 ingress contract](doc/EXTERNAL-EM.md) with explicit C startup and
 runtime selection: EM44 for the full interpreter or Linux i386 output, EM22 for
-the full interpreter or 8080 CP/M. Its wrapper checks the selected model and
+the full interpreter, 8080 CP/M or an 8086 pc86 boot image. Its wrapper checks the selected model and
 runtime; EM24, other destinations and EM22 browser ingress retain their separate
 qualification gates.
 

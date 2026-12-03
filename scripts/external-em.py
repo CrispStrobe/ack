@@ -23,14 +23,16 @@ import sys
 
 # model -> (word size, pointer size, destinations ACK can build from that EM)
 MODELS = {
-    "em22": (2, 2, ("em22", "cpm")),
+    "em22": (2, 2, ("em22", "cpm", "pc86")),
     "em44": (4, 4, ("em44", "linux386")),
 }
 # Destinations whose process exit status carries main's result. CP/M has no
-# exit status: ACK's startup returns to the command processor.
-EXIT_STATUS = {"em22": True, "em44": True, "linux386": True, "cpm": False}
-# Console line ending written for "\n": ACK's CP/M library emits CR LF.
-NEWLINE = {"em22": b"\n", "em44": b"\n", "linux386": b"\n", "cpm": b"\r\n"}
+# exit status: ACK's startup returns to the command processor. A bare pc86
+# boot image prints "Halted." and stops; there is no process to report one.
+EXIT_STATUS = {"em22": True, "em44": True, "linux386": True, "cpm": False, "pc86": False}
+# Console line ending written for "\n": ACK's CP/M library emits CR LF and
+# pc86's BIOS console LF CR.
+NEWLINE = {"em22": b"\n", "em44": b"\n", "linux386": b"\n", "cpm": b"\r\n", "pc86": b"\n\r"}
 # runtime -> ACK driver flag selecting that language's startup/libraries
 RUNTIMES = {"c": "-.c"}
 HEADER = re.compile(rb"^[ \t]*mes[ \t]+2[ \t]*,[ \t]*(\d+)[ \t]*,[ \t]*(\d+)[ \t]*$")
@@ -87,6 +89,13 @@ def check_eout(data, model):
     return {"word": word, "pointer": pointer, "bytes": len(data)}
 
 
+def check_pc86(data):
+    """Validate a pc86 boot floppy image: a boot sector, then the program."""
+    if len(data) <= 512 or len(data) > 512 + 0x10000 or data[510:512] != b"\x55\xaa":
+        raise ExternalEMError("not a pc86 boot image")
+    return {"bytes": len(data)}
+
+
 def build(ack, model, runtime, target, source, output, optimize=False, env=None, timeout=120):
     source = Path(source)
     data = source.read_bytes() if source.suffix == ".e" else None
@@ -100,6 +109,8 @@ def build(ack, model, runtime, target, source, output, optimize=False, env=None,
                                                        result.stderr.decode(errors="replace").strip()))
     if target == model:
         check_eout(Path(output).read_bytes(), model)
+    elif target == "pc86":
+        check_pc86(Path(output).read_bytes())
     return command
 
 
