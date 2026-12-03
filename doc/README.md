@@ -39,7 +39,7 @@ interfaces, but do not establish current runtime qualification.
 | [Brickwright plan](BRICKWRIGHT-PLAN.md) | Existing DOS/CP/M integration, compiler pin, compile/runtime evidence |
 | [Numeric regression notes](../tests/cuf64/README.md) | Conversion boundaries, exact decimal input, IEEE constants, signed zero, and supported rounding contract |
 | [Host temporary files](HOST-TEMPFILES.md) | Runtime directory selection, bounded failures, scratch-stream ownership and cleanup |
-| [External EM ingress](EXTERNAL-EM.md) | EM44 contract for compilers that emit readable EM: model, explicit runtime, destinations and live checks |
+| [External EM ingress](EXTERNAL-EM.md) | EM44 and EM22 contract for compilers that emit readable EM: models, explicit runtime, destinations and live checks |
 | [Linux POSIX headers](POSIX-HEADERS-2026-12-01.md) | `termios.h`/`dirent.h` support, and why `sys/mman.h` needs per-architecture stubs |
 | [Wide-character ABI](WCHAR-ABI.md) | Why `wchar_t` remains byte-sized and what a 4-byte ABI project would require |
 
