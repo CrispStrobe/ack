@@ -89,6 +89,16 @@ independently encoded MZ installers. One installer exits 1; the other exits
 zero without installing a DPMI host. Both fail before guest launch. Reusing
 an existing success directory is rejected without changing its bytes.
 
+The [retained local evidence](audit/2026-12-03/dos386-matrix/local-51c3e61b/README.md)
+preserves 3,377 files and 38,163,826 original bytes in a 5,725,384-byte archive,
+including the matching scoped package, native staging with executable modes,
+all matrix and control files, and both failed Occam attempts below. Exact
+CWSDPMI source and notices accompany the copied test inputs. A separate
+[portable replay](audit/2026-12-03/dos386-matrix/audit/retained-replay/summary.json)
+verified every retained byte and mode after extraction to a new directory,
+then passed the independent source/package/native and guest-evidence audits.
+That replay checks saved observations; it does not execute DOS again.
+
 ## Preserved local Occam failures
 
 The unchanged separate 64-case Occam DOS suite has its own results:

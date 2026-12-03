@@ -1,0 +1,189 @@
+{
+  "schemaVersion": 1,
+  "scope": "Retained local qualification of the DOS86/DOS386 execution adapters at exact source 51c3e61b; matrix and controls passed, both independent legacy Occam attempts failed as recorded.",
+  "source": {
+    "changedPaths": [],
+    "dirty": false,
+    "repository": "https://github.com/CrispStrobe/ack",
+    "revision": "51c3e61b190763f50ec0fa6d0576d6bb7a2954ef",
+    "sourceFileCount": 9530,
+    "sourceTreeSha256": "50231e4a93615281f3fd17b208858b439fc3c0d603bdcbf75fe473ed066840f2",
+    "gitTree": "ec3fb965a7abba79721e8fc7394036617c1fba5d",
+    "inventoryPath": "build/source-inventory.json"
+  },
+  "package": {
+    "path": "package/ack-wasm.zip",
+    "bytes": 1827916,
+    "sha256": "07c70d5755b4274d39d20faf0419e733c97dbf59862eccc4b6c8ed9ea773b02f",
+    "targets": [
+      "msdos386",
+      "msdos86"
+    ],
+    "filesIncludingManifest": 60,
+    "decodedFilesystemPayloads": 115,
+    "manifestSha256": "f436eb221349b7e67c5658a95b04a392722aae1bacf92be8760abf16320362a9"
+  },
+  "native": {
+    "ackSha256": "b3430a41243ec65b48d5f7198d6c4a085784b1fcf8397f29e30b3b7016b79cd5",
+    "emuSha256": "908359dfd38a97fdc6d5e7314b7f863adf5f4cf1094bce2df3a469427d9b6498",
+    "toolchainFileCount": 201,
+    "toolchainSha256": "833ad2569174a9b4bedafa0e487bdcbf60fb4ecc74fc0db2d932955acf9e8392",
+    "stagingPath": "native/staging",
+    "inventoryPath": "build/native-inventory.json",
+    "cpmEmulatorPath": "native/cpm-emu",
+    "originalModesPreserved": true
+  },
+  "matrix": {
+    "path": "qualification/node/qualification.json",
+    "sha256": "293b5b16838116976e5b843ed5b7980174868b4b2e48b3b1df954be986b3d756",
+    "status": "passed",
+    "summary": {
+      "native": {
+        "cells": 52,
+        "compiled": 52,
+        "nativeByteMatches": 0,
+        "executionsPassed": 52,
+        "executionsFailed": 0,
+        "executionsNotRun": 0
+      },
+      "node": {
+        "cells": 52,
+        "compiled": 52,
+        "nativeByteMatches": 52,
+        "executionsPassed": 52,
+        "executionsFailed": 0,
+        "executionsNotRun": 0
+      }
+    },
+    "requiredDos86ExecutionsPerHost": 24,
+    "requiredDos386ExecutionsPerHost": 28,
+    "distinctCellsPerHost": 52,
+    "retainedNativeAndNodeExecutionObservations": 104,
+    "scope": "Two fixed fixtures and O0/O1 for six DOS86 and seven DOS386 language profiles; native target execution, not browser-side DOS execution."
+  },
+  "controls": {
+    "path": "qualification/controls/qualification.json",
+    "sha256": "67c0a0f80153c3bc6183fc5182ee6cb43c3feadf74af5625c366def359ff0f6b",
+    "status": "passed",
+    "protocolGroups": {
+      "groups": 32,
+      "passed": true
+    },
+    "realDos86Controls": {
+      "cells": 7,
+      "passed": 7
+    },
+    "realDos386Controls": {
+      "path": "qualification/controls/dos386/qualification.json",
+      "sha256": "9eb84fbe007f09220b75ce4714b08e41a3c90e8c8b765567d02e851916e5093a",
+      "cells": 9,
+      "passed": 9,
+      "status": "passed"
+    }
+  },
+  "legacyOccamAttempts": [
+    {
+      "path": "qualification/occam-dos-original/qualification.json",
+      "sha256": "e45759dc0173ddf919262a243da61a854f4caf9e9e1deb78f31ff4514cac454e",
+      "status": "failed",
+      "sourceRevision": "51c3e61b190763f50ec0fa6d0576d6bb7a2954ef",
+      "cells": 64,
+      "passedCells": 63,
+      "failedCells": [
+        {
+          "target": "msdos386",
+          "case": "deadlock",
+          "optimization": 1,
+          "artifactSha256": "aa387066847e78ea872141cf968568b2d81e94423b5cf5d87b8f3cc244255a09",
+          "hostExitCode": null,
+          "hostTimedOut": true,
+          "stdoutHex": "",
+          "stderrHex": "",
+          "dosResultHex": null
+        }
+      ]
+    },
+    {
+      "path": "qualification/occam-dos-retry/qualification.json",
+      "sha256": "6eac4fbafed201635b90a8fa202a9acc593b4f825fa356ac82c8dc73170047b0",
+      "status": "failed",
+      "sourceRevision": "51c3e61b190763f50ec0fa6d0576d6bb7a2954ef",
+      "cells": 64,
+      "passedCells": 62,
+      "failedCells": [
+        {
+          "target": "msdos386",
+          "case": "bounds",
+          "optimization": 0,
+          "artifactSha256": "6f4ea3f73b11a8cfef9a50cf2174a631d9e04b27e094ede3fa1110d6362d8e74",
+          "hostExitCode": null,
+          "hostTimedOut": true,
+          "stdoutHex": "",
+          "stderrHex": "",
+          "dosResultHex": null
+        },
+        {
+          "target": "msdos386",
+          "case": "bounds",
+          "optimization": 1,
+          "artifactSha256": "6f4ea3f73b11a8cfef9a50cf2174a631d9e04b27e094ede3fa1110d6362d8e74",
+          "hostExitCode": null,
+          "hostTimedOut": true,
+          "stdoutHex": "",
+          "stderrHex": "",
+          "dosResultHex": null
+        }
+      ]
+    }
+  ],
+  "focusedReplay": {
+    "path": "diagnostic/replay.json",
+    "sha256": "fdf4dcb8f103d279f64744f88b7cf2ff0b61e669e721a5eb72068444481bde76",
+    "status": "passed",
+    "elapsedSeconds": 16.86171376799996,
+    "timeoutSeconds": 25,
+    "guestResultHex": "8600",
+    "scope": "One diagnostic replay of the exact initially timed-out deadlock-O1 bytes, with original config/timeout; not a replacement for either failed 64-case attempt."
+  },
+  "diagnosis": {
+    "path": "diagnostic/diagnosis.json",
+    "sha256": "d2928dbcb99fdb755e6a7f32876c6657443ef5cc8416b714ac6a38d88cab1d40",
+    "finding": "Failed cases timed out without a guest result; their bytes are identical to independently passed observations. Exact cause remains unproven. The inherited abort loop is a source-based possible explanation, not a causal timing measurement. No runtime source, oracle or timeout was changed."
+  },
+  "historicalBaseline": {
+    "sourceRevision": "7da0314f44e7902cfb914c183a2befd2158b3475",
+    "path": "diagnostic/baseline",
+    "scope": "Selected original DOS386 deadlock files, full historical receipt and verified archive/member identities; historical executable retains its distinct build identity."
+  },
+  "retention": {
+    "status": "passed",
+    "archive": {
+      "path": "retained-evidence.tar.xz",
+      "bytes": 5725384,
+      "sha256": "adb2526e44d7e77c9309d89730d6618e2155607bebb4c75c4df924b3d6dfee19"
+    },
+    "retainedFileCount": 3377,
+    "retainedDirectoryCount": 427,
+    "retainedFileBytes": 38163826,
+    "allOriginalBytesAndModesRechecked": true,
+    "record": "retention.json",
+    "inventory": "retained-files.json.gz",
+    "independentCanonicalRepackBytesEqual": true
+  },
+  "externalDependencyNotices": {
+    "path": "dependencies/cwsdpmi",
+    "scope": "Actual copied CWSDPMI test inputs plus verbatim notices, full original nested source archive and exact publisher origin. Host DOSBox-X, SDK and shared-library binaries are excluded; nothing is added to compiler/application package."
+  },
+  "limitations": [
+    "Both local Occam attempts remain failed; their observations must not be relabelled as a 64/64 local pass.",
+    "Remote full matrix/browser and 64-case Occam results belong to their own source-bound receipts, not this local archive.",
+    "Retained-byte replay verifies saved evidence; it does not rerun DOS or rebuild the compiler.",
+    "No physical hardware, browser-side DOS, mobile/webview, language-wide conformance or cross-host reproducibility claim."
+  ],
+  "independentPortableReplay": {
+    "status": "passed",
+    "record": "../audit/retained-replay/summary.json",
+    "sha256": "246be09ef980520a033f5aedd7d99e1fcbef550c65eacc62aef3b91990a4e511",
+    "scope": "Independent relocated archive membership/bytes/modes, combined package/native/matrix/controls audit, both failed legacy attempts, focused replay and selected historical comparison."
+  }
+}

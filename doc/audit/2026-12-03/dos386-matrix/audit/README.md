@@ -15,6 +15,39 @@ exact startup batch order, a `READY` marker, an installed 32-bit DPMI host resul
 and no failure marker. Both routes require actual termination `00 00`, exact
 source-derived stdout after CRLF-to-LF only and an existing empty stderr file.
 
+## Replay the retained local evidence
+
+Run from the checkout with a fresh external output directory:
+
+```sh
+python3 doc/audit/2026-12-03/dos386-matrix/audit/replay-local-retained.py \
+  --evidence-dir doc/audit/2026-12-03/dos386-matrix/local-51c3e61b \
+  --repo . --output /tmp/ack-dos386-retained-replay
+```
+
+The wrapper verifies every archive part, the reassembled archive, compressed
+and decoded inventories, exact file/directory membership, raw bytes and Unix
+permission modes. It extracts into the fresh output directory and invokes the
+independent package, matrix, real-control and both legacy Occam attempt audits
+using only relocated paths. It also checks the focused replay's actual guest
+files against the failed original input bytes and authenticates the retained
+predecessor comparison files against the Git-pinned prior inventory.
+
+The expected source defaults to the full implementation revision
+`51c3e61b190763f50ec0fa6d0576d6bb7a2954ef`; it is checked against retention
+metadata. No original local path, SDK, browser or running emulator is required.
+The checkout must contain that source revision and the delivered baseline Git
+objects. The two failed Occam attempts remain explicit failed observations.
+
+The [observed relocated replay](retained-replay/summary.json) passed with all
+3,377 retained files, 427 directories and 38,163,826 raw bytes verified.
+Its [independent audit](retained-replay/independent-audit-summary.json) passed
+all 104 scoped matrix observations and 16 real controls, while preserving the
+two Occam qualification failures at 63/64 and 62/64. The focused replay's
+actual `86 00` termination result and diagnostic bytes matched the original
+failed executable, and nine predecessor comparison files matched the pinned
+prior retained inventory. The precise timeout cause remains unproven.
+
 ## Local scoped package and matrix
 
 Supply the exact clean build revision and fresh output directory. In these

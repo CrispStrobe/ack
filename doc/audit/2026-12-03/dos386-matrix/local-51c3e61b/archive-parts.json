@@ -1,0 +1,17 @@
+{
+  "schemaVersion": 1,
+  "archive": {
+    "path": "retained-evidence.tar.xz",
+    "bytes": 5725384,
+    "sha256": "adb2526e44d7e77c9309d89730d6618e2155607bebb4c75c4df924b3d6dfee19"
+  },
+  "parts": [
+    {
+      "path": "retained-evidence.tar.xz",
+      "bytes": 5725384,
+      "sha256": "adb2526e44d7e77c9309d89730d6618e2155607bebb4c75c4df924b3d6dfee19"
+    }
+  ],
+  "reassemblyVerifiedExact": true,
+  "reassembly": "Concatenate parts in the listed order; if the sole part is the archive, use it directly."
+}

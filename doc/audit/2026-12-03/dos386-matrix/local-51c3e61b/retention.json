@@ -1,0 +1,52 @@
+{
+  "schemaVersion": 1,
+  "status": "passed",
+  "scope": "Retention verification only; failed qualification observations retain their failed status.",
+  "sourceRevision": "51c3e61b190763f50ec0fa6d0576d6bb7a2954ef",
+  "archive": {
+    "path": "retained-evidence.tar.xz",
+    "bytes": 5725384,
+    "sha256": "adb2526e44d7e77c9309d89730d6618e2155607bebb4c75c4df924b3d6dfee19"
+  },
+  "parts": [
+    {
+      "path": "retained-evidence.tar.xz",
+      "bytes": 5725384,
+      "sha256": "adb2526e44d7e77c9309d89730d6618e2155607bebb4c75c4df924b3d6dfee19"
+    }
+  ],
+  "retainedFileCount": 3377,
+  "retainedDirectoryCount": 427,
+  "retainedFileBytes": 38163826,
+  "retainedInventory": {
+    "path": "retained-files.json.gz",
+    "bytes": 87835,
+    "sha256": "66c1286ed556ef55298d27a5c25350c0b02e119161c2f7acc5d3108ed039afdd",
+    "decodedBytes": 1578670,
+    "decodedSha256": "d4d38bd2f08dd85b2fbf25593a00a854d35a8efa78ce6d0f6135e5ad60148e12"
+  },
+  "verification": {
+    "reopenedArchive": true,
+    "exactMembership": true,
+    "allOriginalAndArchivedFileBytesEqual": true,
+    "allOriginalAndArchivedModesEqual": true,
+    "fileDigestsRechecked": true,
+    "reassemblyBytesEqual": true,
+    "independentCanonicalRepackBytesEqual": true
+  },
+  "archiveMetadata": {
+    "ordering": "sorted directory paths, then sorted file paths",
+    "uid": 0,
+    "gid": 0,
+    "mtime": 0,
+    "format": "PAX tar with xz preset6",
+    "fileModes": "original filesystem permission bits",
+    "syntheticDirectoryMode": "0755"
+  },
+  "excludedExternalBinaries": [
+    "host DOSBox-X executable",
+    "Emscripten SDK/tool binaries",
+    "host shared-library binaries"
+  ],
+  "externalEvidenceNote": "Actual copied CWSDPMI.EXE inputs remain in guest directories; unmodified publisher sources and notices accompany them. No such dependency is added to the compiler/application package."
+}
