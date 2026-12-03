@@ -3863,40 +3863,58 @@ static int reg_named(const char* l, int r)
 	return strstr(l, d) != NULL;
 }
 
-static int fold_dead_reg(char** ln, size_t i, size_t n)
+/* A local label of the peephole's own making (.R<n>, .S<n>). */
+static int local_label(const char* l)
 {
-	int r, k;
+	return l[0] == '.' && (l[1] == 'R' || l[1] == 'S') && isdigit((unsigned char)l[2]);
+}
+
+/* The line of label lab (of length len), or n. */
+static size_t find_label(char** ln, size_t n, const char* lab, size_t len)
+{
 	size_t j;
+	for (j = 0; j < n; j++)
+		if (!strncmp(ln[j], lab, len) && ln[j][len] == ':')
+			return j;
+	return n;
+}
+
+/* Whether register r (0..5) is dead at line j: set again or at an EM
+ * label (where no register value survives) on every path before any
+ * read, following jumps to local labels. *budget bounds the lines. */
+static int reg_dead_at(char** ln, size_t n, size_t j, int r, int* budget, int depth)
+{
 	char d[16];
-	if (strncmp(ln[i], "\tmov r", 6) || ln[i][6] < '0' || ln[i][6] > '5' || ln[i][7] != ',')
-		return 0;
-	r = ln[i][6] - '0';
-	if (reg_named(ln[i] + 8, r) || strchr(ln[i], '!'))
-		return 0;
-	for (j = i + 1, k = 0; j < n && k < 40; j++)
+	for (; j < n; j++)
 	{
 		const char* l = ln[j];
 		if (!l[0])
 			continue;
-		k++;
+		if (--*budget < 0)
+			return 0;
 		if (l[0] != '\t')
 		{
 			if (l[0] == '.' && l[1] == 'I')
-				break; /* an EM label: dead */
+				return 1; /* an EM label: dead */
+			if (local_label(l))
+				continue;
 			return 0;
 		}
 		if (reg_named(l, r))
 		{
 			snprintf(d, sizeof d, "\tmov r%d,", r);
 			if (!strncmp(l, d, strlen(d)) && !reg_named(l + strlen(d), r) && !strchr(l, '!'))
-				break; /* set again */
+				return 1; /* set again */
 			return 0;
 		}
 		if (r < 4 && !strncmp(l, "\tlcall _", 8))
-			break; /* a C procedure: arguments on the EM stack or in R4..R7 */
+			return 1; /* a C procedure: arguments on the EM stack or in R4..R7 */
 		if (!strcmp(l, "\tlcall .pushd") || !strcmp(l, "\tlcall .asp2")
-		    || !strcmp(l, "\tlcall .asp4") || !strcmp(l, "\tlcall .asp6"))
-			continue; /* read DPTR or nothing (R6:R7 only set) */
+		    || !strcmp(l, "\tlcall .asp4") || !strcmp(l, "\tlcall .asp6")
+		    || !strcmp(l, "\tlcall .dptrwin") || !strcmp(l, "\tlcall .lbadd")
+		    || !strcmp(l, "\tlcall .pushab") || !strcmp(l, "\tlcall .push16")
+		    || !strcmp(l, "\tlcall .pop16"))
+			continue; /* read DPTR, A and B, R6:R7 or nothing */
 		if (!strncmp(l, "\tlcall", 6) || !strncmp(l, "\tacall", 6) || !strncmp(l, "\tret", 4)
 		    || !strncmp(l, "\tjmp", 4) || !strncmp(l, "\t.data", 6))
 			return 0;
@@ -3906,17 +3924,248 @@ static int fold_dead_reg(char** ln, size_t i, size_t n)
 			/* a jump: its target the last operand */
 			const char* c = strrchr(l, ',');
 			const char* tg = c ? c + 1 : strchr(l + 1, ' ');
+			int uncond = !strncmp(l, "\tsjmp", 5) || !strncmp(l, "\tljmp", 5);
+			size_t len;
 			while (tg && (*tg == ' ' || *tg == '\t'))
 				tg++;
-			if (!tg || tg[0] != '.' || tg[1] != 'I')
+			if (!tg || tg[0] != '.')
 				return 0;
-			if (!strncmp(l, "\tsjmp", 5) || !strncmp(l, "\tljmp", 5))
-				break;
+			len = strcspn(tg, " \t");
+			if (tg[1] != 'I')
+			{
+				size_t t;
+				if (!local_label(tg) || depth >= 4)
+					return 0;
+				t = find_label(ln, n, tg, len);
+				if (t >= n || !reg_dead_at(ln, n, t + 1, r, budget, depth + 1))
+					return 0;
+			}
+			if (uncond)
+				return 1;
 		}
 	}
-	if (j >= n || k >= 40)
+	return 0;
+}
+
+static int fold_dead_reg(char** ln, size_t i, size_t n)
+{
+	int r, budget = 60;
+	if (strncmp(ln[i], "\tmov r", 6) || ln[i][6] < '0' || ln[i][6] > '5' || ln[i][7] != ',')
+		return 0;
+	r = ln[i][6] - '0';
+	if (reg_named(ln[i] + 8, r) || strchr(ln[i], '!'))
+		return 0;
+	if (!reg_dead_at(ln, n, i + 1, r, &budget, 0))
 		return 0;
 	ln[i][0] = 0;
+	return 1;
+}
+
+/* Whether line l names the accumulator: "a" or "ab" as an operand, acc
+ * or its address, or the PSW (whose parity bit follows A). */
+static int names_acc(const char* l)
+{
+	const char* q = l + 1;
+	q += strcspn(q, " \t"); /* past the mnemonic */
+	for (; *q && *q != '!'; q++)
+	{
+		if (*q == 'a' && !isalnum((unsigned char)q[-1]) && q[-1] != '_' && q[-1] != '.'
+		    && (!isalnum((unsigned char)q[1]) || (q[1] == 'b' && !isalnum((unsigned char)q[2])))
+		    && q[1] != '_')
+			return 1;
+		if (!strncmp(q, "acc", 3) || !strncmp(q, "0xe", 3) || !strncmp(q, "0xd", 3)
+		    || !strncmp(q, "psw", 3))
+			return 1;
+	}
+	return 0;
+}
+
+/* Whether line l is control flow or anything the scan must stop at. */
+static int stops_scan(const char* l)
+{
+	return l[0] != '\t' || l[1] == 'j' || !strncmp(l, "\tsjmp", 5) || !strncmp(l, "\tljmp", 5)
+	    || !strncmp(l, "\tajmp", 5) || !strncmp(l, "\tcjne", 5) || !strncmp(l, "\tdjnz", 5)
+	    || !strncmp(l, "\tlcall", 6) || !strncmp(l, "\tacall", 6) || !strncmp(l, "\tret", 4)
+	    || !strncmp(l, "\t.", 2) || !strncmp(l, "\tpush", 5) || !strncmp(l, "\tpop", 4);
+}
+
+/* A direct address whose read has no effect: RAM, a placeholder, or
+ * SP, DPTR, PSW, ACC, B (not a port or a peripheral's register). */
+static int quiet_direct(long v)
+{
+	return v < 0x80 || v > 0xff || v == 0x81 || v == 0x82 || v == 0x83 || v == 0xd0
+	    || v == 0xe0 || v == 0xf0;
+}
+
+/* An instruction that writes A from a plain source and reads nothing
+ * else of the machine state: mov a,#K / rN / direct (no SFR) / @Ri,
+ * clr a, movx a,@dptr / @Ri. */
+static int sets_acc(const char* l)
+{
+	const char* o;
+	if (!strcmp(l, "\tclr a") || !strcmp(l, "\tmovx a,@dptr") || !strcmp(l, "\tmovx a,@r0")
+	    || !strcmp(l, "\tmovx a,@r1"))
+		return 1;
+	if (strncmp(l, "\tmov a,", 7))
+		return 0;
+	o = l + 7;
+	if (o[0] == '#' || o[0] == '@' || (o[0] == 'r' && isdigit((unsigned char)o[1]) && !o[2]))
+		return !strchr(o, '!');
+	if (o[0] == '0' && o[1] == 'x')
+	{
+		long v = strtol(o, NULL, 16);
+		return quiet_direct(v) && !strchr(o, '!');
+	}
+	return (o[0] == '_' || o[0] == '.') && !strchr(o, '!');
+}
+
+/* A or the carry (want 'a' or 'c') is dead after line i: set before it is
+ * read, within straight-line code. */
+static int acc_dead_after(char** ln, size_t i, size_t n, int want)
+{
+	size_t j;
+	int k = 0;
+	for (j = i + 1; j < n && k < 12; j++)
+	{
+		const char* l = ln[j];
+		if (!l[0])
+			continue;
+		k++;
+		if (want == 'c' && !strncmp(l, "\tcjne", 5))
+			return 1; /* sets the carry on both paths */
+		if (stops_scan(l))
+			return 0;
+		if (want == 'a')
+		{
+			if (sets_acc(l))
+				return 1;
+			if (names_acc(l))
+				return 0;
+		}
+		else
+		{
+			if (!strcmp(l, "\tclr c") || !strcmp(l, "\tsetb c") || !strncmp(l, "\tadd a,", 7)
+			    || !strncmp(l, "\tmov c,", 7))
+				return 1;
+			if (!strncmp(l, "\taddc", 5) || !strncmp(l, "\tsubb", 5) || !strncmp(l, "\trlc", 4)
+			    || !strncmp(l, "\trrc", 4) || !strncmp(l, "\tcpl c", 6) || strstr(l, ",c")
+			    || strstr(l, " c,") || strstr(l, "0xd") || strstr(l, "psw") || !strncmp(l, "\tda", 3))
+				return 0;
+		}
+	}
+	return 0;
+}
+
+/* An instruction whose only effect is on A (and the flags) whose result
+ * nothing reads: dropped. */
+static int fold_dead_acc(char** ln, size_t i, size_t n)
+{
+	const char* l = ln[i];
+	int carry = 0;
+	if (sets_acc(l) && strncmp(l, "\tmovx", 5))
+		;
+	else if (!strncmp(l, "\tadd a,", 7) || !strncmp(l, "\taddc a,", 8) || !strncmp(l, "\tsubb a,", 8)
+	    || !strcmp(l, "\trlc a") || !strcmp(l, "\trrc a"))
+		carry = 1;
+	else if (!strncmp(l, "\tanl a,", 7) || !strncmp(l, "\torl a,", 7) || !strncmp(l, "\txrl a,", 7)
+	    || !strcmp(l, "\tswap a") || !strcmp(l, "\trl a") || !strcmp(l, "\trr a")
+	    || !strcmp(l, "\tcpl a") || !strcmp(l, "\tinc a") || !strcmp(l, "\tdec a"))
+		;
+	else
+		return 0;
+	if (strchr(l, '!') || strchr(l, '@'))
+		return 0;
+	{
+		/* the source operand must not be an SFR (a read may act) */
+		const char* c = strchr(l, ',');
+		if (c && c[1] == '0' && c[2] == 'x')
+		{
+			if (!quiet_direct(strtol(c + 1, NULL, 16)))
+				return 0;
+		}
+	}
+	if (!acc_dead_after(ln, i, n, 'a') || (carry && !acc_dead_after(ln, i, n, 'c')))
+		return 0;
+	ln[i][0] = 0;
+	return 1;
+}
+
+/* Whether direct operand b names the byte after direct operand a
+ * ("0x40" "0x41", "S+2" "S+3", "S" "S+1"). */
+static int next_direct(const char* a, const char* b)
+{
+	const char *pa, *pb;
+	if (a[0] == '0' && a[1] == 'x')
+		return b[0] == '0' && b[1] == 'x' && strtol(b, NULL, 16) == strtol(a, NULL, 16) + 1
+		    && (strtol(a, NULL, 16) < 0x7f || strtol(a, NULL, 16) > 0xff);
+	if (!(a[0] == '_' || a[0] == '.'))
+		return 0;
+	pa = strrchr(a, '+');
+	pb = strrchr(b, '+');
+	if (!pb)
+		return 0;
+	if (!pa)
+		return (size_t)(pb - b) == strlen(a) && !strncmp(a, b, pb - b) && atol(pb + 1) == 1;
+	return pa - a == pb - b && !strncmp(a, b, pa - a) && atol(pb + 1) == atol(pa + 1) + 1;
+}
+
+/* A direct operand the peephole may read and write freely: RAM below
+ * 0x80, a placeholder or a symbol (not an SFR). */
+static int plain_direct(const char* a)
+{
+	if (a[0] == '0' && a[1] == 'x')
+		return strtol(a, NULL, 16) < 0x80 || strtol(a, NULL, 16) > 0xff;
+	return (a[0] == '_' || a[0] == '.') && !strchr(a, '!') && !strchr(a, '@');
+}
+
+/* The next n non-blank lines from i: their indices in at[]. */
+static int next_lines(char** ln, size_t i, size_t n, size_t* at, int cnt)
+{
+	int c = 0;
+	for (; i < n && c < cnt; i++)
+		if (ln[i][0])
+		{
+			if (ln[i][0] != '\t')
+				return 0;
+			at[c++] = i;
+		}
+	return c == cnt;
+}
+
+/* A word in RAM plus or minus one, A and the carry dead after:
+ *	mov a,X; add a,#1; mov X,a; mov a,X+1; addc a,#0; mov X+1,a
+ * -> inc X; mov a,X; jnz L; inc X+1; L:   (and -1: dec, 4 bytes less) */
+static int fold_inc16(char** ln, size_t i, size_t n)
+{
+	size_t at[6];
+	char x[64], x1[64], w[96];
+	int k0, k1;
+	if (strncmp(ln[i], "\tmov a,", 7) || !next_lines(ln, i, n, at, 6))
+		return 0;
+	if (sscanf(ln[i], "\tmov a,%63s", x) != 1 || !plain_direct(x)
+	    || sscanf(ln[at[1]], "\tadd a,#%i", &k0) != 1)
+		return 0;
+	snprintf(w, sizeof w, "\tmov %s,a", x);
+	if (strcmp(ln[at[2]], w) || sscanf(ln[at[3]], "\tmov a,%63s", x1) != 1
+	    || !next_direct(x, x1) || sscanf(ln[at[4]], "\taddc a,#%i", &k1) != 1)
+		return 0;
+	snprintf(w, sizeof w, "\tmov %s,a", x1);
+	if (strcmp(ln[at[5]], w))
+		return 0;
+	k0 &= 0xff;
+	k1 &= 0xff;
+	if (!((k0 == 1 && k1 == 0) || (k0 == 0xff && k1 == 0xff)))
+		return 0;
+	if (!acc_dead_after(ln, at[5], n, 'a') || !acc_dead_after(ln, at[5], n, 'c'))
+		return 0;
+	skiplab++;
+	if (k0 == 1)
+		ln[i] = idf_text("\tinc %s\n\tmov a,%s\n\tjnz .S%d\n\tinc %s\n.S%d:", x, x, skiplab,
+		    x1, skiplab);
+	else
+		ln[i] = idf_text("\tmov a,%s\n\tjnz .S%d\n\tdec %s\n.S%d:\n\tdec %s", x, skiplab, x1,
+		    skiplab, x);
+	ln[at[1]][0] = ln[at[2]][0] = ln[at[3]][0] = ln[at[4]][0] = ln[at[5]][0] = 0;
 	return 1;
 }
 
@@ -3957,7 +4206,8 @@ static void peephole(char* text)
 				changed = 1;
 				continue;
 			}
-			if (fold_dead_move(ln, i) || fold_dead_reg(ln, i, n))
+			if (fold_dead_move(ln, i) || fold_dead_reg(ln, i, n) || fold_dead_acc(ln, i, n)
+			    || fold_inc16(ln, i, n))
 			{
 				changed = 1;
 				continue;
@@ -4043,9 +4293,42 @@ static void peephole(char* text)
 				continue;
 			}
 		}
-		/* close the gaps */
+		/* close the gaps; lines a rule made of several become lines */
 		{
-			size_t w = 0;
+			size_t w = 0, extra = 0;
+			for (i = 0; i < n; i++)
+				for (p = ln[i]; (p = strchr(p, '\n')) != NULL; p++)
+					extra++;
+			if (extra)
+			{
+				char** nl = malloc((n + extra + 1) * sizeof(*nl));
+				size_t m = 0;
+				if (!nl)
+					fatal("out of memory", NULL);
+				for (i = 0; i < n; i++)
+				{
+					char* q = ln[i];
+					char* e;
+					if (!strchr(q, '\n'))
+					{
+						nl[m++] = q;
+						continue;
+					}
+					q = dup_bytes(q, strlen(q)); /* (not freed) */
+					while ((e = strchr(q, '\n')) != NULL)
+					{
+						*e = 0;
+						nl[m++] = q;
+						q = e + 1;
+					}
+					nl[m++] = q;
+				}
+				free(ln);
+				ln = nl;
+				n = m;
+				cap = n + extra + 1;
+				changed = 1;
+			}
 			for (i = 0; i < n; i++)
 				if (ln[i][0] || (i + 1 == n))
 					ln[w++] = ln[i];
