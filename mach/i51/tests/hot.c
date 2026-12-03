@@ -88,6 +88,7 @@ static int mul(int a, int b)
 }
 
 static volatile int cnt;
+static long lz;
 
 /* references without the paths under test */
 static unsigned int times(unsigned int a, unsigned int c)
@@ -176,6 +177,35 @@ int main(void)
 	ASSERT((l >> cnt) == -1L && (u >> cnt) == 1UL && (l << cnt) == 0L);
 	cnt = 8;
 	ASSERT((u << cnt) == 0x22C4DA00UL && (l >> cnt) == -3988796L);
+
+	/* a long against 0; minus a constant */
+	lz = 0;
+	ASSERT(lz == 0);
+	lz = 0x10000L;
+	ASSERT(lz != 0);
+	lz -= 0x10001L;
+	ASSERT(lz == -1L && lz != 0);
+	lz -= -5L;
+	ASSERT(lz == 4);
+	lz = (long)cnt - 9;
+	ASSERT(lz == -1L);
+
+	/* division and remainder of bytes (DIV AB) and words, against
+	 * repeated subtraction */
+	for (i = 0; i < 700; i += 37)
+	{
+		unsigned int d, n, q = 0, r = (unsigned int)i;
+		cnt = i % 251 + 1;
+		d = (unsigned int)cnt;
+		while (r >= d)
+		{
+			r -= d;
+			q++;
+		}
+		n = (unsigned int)i;
+		ASSERT(n / d == q && n % d == r);
+		ASSERT(-i / cnt == -(int)q && -i % cnt == -(int)r);
+	}
 	finished();
 	return 0;
 }
