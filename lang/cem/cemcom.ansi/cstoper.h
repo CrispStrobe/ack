@@ -13,5 +13,6 @@ struct expr;
 void cstbin(struct expr** expp, int oper, struct expr* expr);
 void cut_size(struct expr* expr);
 void init_cst(void);
+void check_shift_count(struct expr* value, struct expr* count);
 
 #endif /* CSTOPER_H_ */

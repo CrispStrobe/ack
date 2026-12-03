@@ -25,7 +25,29 @@ writh full_mask[MAXSIZE + 1];
 arith max_int; /* maximum integer on target machine	*/
 arith max_unsigned; /* maximum unsigned on target machine	*/
 #endif /* NOCROSS */
-extern int ResultKnown;
+extern int ResultKnown, InSizeof;
+
+static void invalid_constant(struct expr* expr, char* message)
+{
+	/* An unevaluated operand still needs a harmless value for type checking,
+	 * but must never execute invalid host arithmetic while being folded. */
+	if (ResultKnown || InSizeof)
+		expr_warning(expr, "%s", message);
+	else
+		expr_error(expr, "%s", message);
+}
+
+void check_shift_count(struct expr* value, struct expr* count)
+{
+	/* Check before ch3bin narrows the count to target int. Otherwise, e.g.
+	 * 4294967296ULL becomes zero on a 32-bit target and hides the error. */
+	if (is_cp_cst(count)
+	    && (unsigned writh)count->VL_VALUE >= (unsigned writh)value->ex_type->tp_size * 8)
+	{
+		invalid_constant(count, "shift count outside target type width");
+		count->VL_VALUE = 0;
+	}
+}
 
 void cstbin(struct expr** expp, int oper, struct expr* expr)
 {
@@ -36,6 +58,7 @@ void cstbin(struct expr** expp, int oper, struct expr* expr)
 	unsigned writh o1 = (unsigned writh)(*expp)->VL_VALUE;
 	unsigned writh o2 = (unsigned writh)expr->VL_VALUE;
 	int uns = (*expp)->ex_type->tp_unsigned;
+	int size = (int)(*expp)->ex_type->tp_size;
 
 	assert(is_ld_cst(*expp) && is_cp_cst(expr));
 	switch (oper)
@@ -46,10 +69,13 @@ void cstbin(struct expr** expp, int oper, struct expr* expr)
 		case '/':
 			if (o2 == 0)
 			{
-				if (!ResultKnown)
-					expr_error(expr, "division by 0");
-				else
-					expr_warning(expr, "division by 0");
+				invalid_constant(expr, "division by 0");
+				break;
+			}
+			if (!uns && (writh)o2 == -1
+			    && o1 == ~((unsigned writh)full_mask[size] >> 1))
+			{
+				invalid_constant(expr, "overflow in signed constant division");
 				break;
 			}
 			if (uns)
@@ -60,10 +86,13 @@ void cstbin(struct expr** expp, int oper, struct expr* expr)
 		case '%':
 			if (o2 == 0)
 			{
-				if (!ResultKnown)
-					expr_error(expr, "modulo by 0");
-				else
-					expr_warning(expr, "modulo by 0");
+				invalid_constant(expr, "modulo by 0");
+				break;
+			}
+			if (!uns && (writh)o2 == -1
+			    && o1 == ~((unsigned writh)full_mask[size] >> 1))
+			{
+				invalid_constant(expr, "overflow in signed constant remainder");
 				break;
 			}
 			if (uns)
@@ -78,9 +107,19 @@ void cstbin(struct expr** expp, int oper, struct expr* expr)
 			o1 -= o2;
 			break;
 		case LEFT:
+			if (o2 >= (unsigned writh)size * 8)
+			{
+				invalid_constant(expr, "shift count outside target type width");
+				break;
+			}
 			o1 <<= o2;
 			break;
 		case RIGHT:
+			if (o2 >= (unsigned writh)size * 8)
+			{
+				invalid_constant(expr, "shift count outside target type width");
+				break;
+			}
 			if (o2 == 0)
 				break;
 			if (uns)
