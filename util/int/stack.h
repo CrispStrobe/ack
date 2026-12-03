@@ -8,6 +8,7 @@
 #ifndef STACK_H_
 #define STACK_H_
 
+#include <stdint.h>
 #include "global.h"
 
 void init_stack(void);
@@ -31,6 +32,7 @@ void st_mvs(ptr s2, ptr s1, size n);
 void st_mvd(ptr s, ptr d, size n);
 ptr dppop(void);
 unsigned long upop(size n);
+uint64_t upop64(void);
 unsigned long uwpop(void);
 long spop(size n);
 long swpop(void);

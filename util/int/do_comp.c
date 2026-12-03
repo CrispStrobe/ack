@@ -20,15 +20,33 @@
 
 static void compare_obj(size);
 
+/* XORing the sign bit maps two's-complement signed order to unsigned order.
+ * This avoids both a host-long truncation and an out-of-range signed cast.
+ */
+static long compare_wide(uint64_t signbit)
+{
+	uint64_t t = upop64() ^ signbit;
+	uint64_t s = upop64() ^ signbit;
+	return s < t ? -1L : s > t ? 1L : 0L;
+}
+
 void DoCMI(size l)
 {
 	/* CMI w: Compare w byte integers, Push negative, zero, positive for <, = or > */
-	long t = spop(arg_wi(l));
-	long s = spop(l);
+	long result;
+
+	if (l == 8)
+		result = compare_wide(UINT64_C(1) << 63);
+	else
+	{
+		long t = spop(arg_wi(l));
+		long s = spop(l);
+		result = t < s ? 1 : t > s ? -1 : 0;
+	}
 
 	LOG(("@T6 DoCMI(%ld)", l));
 	spoilFRA();
-	wpush((long)(t < s ? 1 : t > s ? -1 : 0));
+	wpush(result);
 }
 
 void DoCMF(size l)
@@ -49,12 +67,20 @@ void DoCMF(size l)
 void DoCMU(size l)
 {
 	/* CMU w: Compare w byte unsigneds */
-	unsigned long t = upop(arg_wi(l));
-	unsigned long s = upop(l);
+	long result;
+
+	if (l == 8)
+		result = compare_wide(0);
+	else
+	{
+		unsigned long t = upop(arg_wi(l));
+		unsigned long s = upop(l);
+		result = t < s ? 1 : t > s ? -1 : 0;
+	}
 
 	LOG(("@T6 DoCMU(%ld)", l));
 	spoilFRA();
-	wpush((long)(t < s ? 1 : t > s ? -1 : 0));
+	wpush(result);
 }
 
 void DoCMS(size l)

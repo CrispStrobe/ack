@@ -1058,11 +1058,81 @@ static long myatol(char* s)
 	return (minus ? -total : total);
 }
 
+/*
+ * Parse only the new eight-byte integer form here.  The historical narrow
+ * initializer path retains its existing conversion rules.  The length is
+ * explicit: compact EM strings may contain a zero byte or other trailing data.
+ */
+static bool parse_wide_initializer(int header, uint64_t* result)
+{
+	uint64_t value = 0;
+	uint64_t limit;
+	int pos = 0;
+	bool negative = false;
+
+	if (strlngth == 0)
+	{
+		error("Invalid 64-bit integer initializer");
+		return false;
+	}
+	if (string[pos] == '+' || string[pos] == '-')
+	{
+		negative = string[pos] == '-';
+		pos++;
+	}
+	if (pos == strlngth || (negative && header == DATA_UCON))
+	{
+		error("Invalid 64-bit integer initializer");
+		return false;
+	}
+	limit = header == DATA_UCON ? UINT64_MAX
+	    : negative ? (UINT64_C(1) << 63) : (uint64_t)INT64_MAX;
+	for (; pos < strlngth; pos++)
+	{
+		unsigned int digit = (unsigned char)string[pos] - '0';
+
+		if (digit > 9)
+		{
+			error("Invalid 64-bit integer initializer");
+			return false;
+		}
+		if (value > (limit - digit) / 10)
+		{
+			error("64-bit integer initializer out of range");
+			return false;
+		}
+		value = value * 10 + digit;
+	}
+	*result = negative ? UINT64_C(0) - value : value;
+	return true;
+}
+
 static void extvcon(int header)
 {
 	/*
 	 * generate data for a constant initialized by a string.
 	 */
+
+	if (consiz == 8)
+	{
+		uint64_t value;
+		int i;
+
+		if (!parse_wide_initializer(header, &value))
+			return;
+
+		/*
+		 * Existing byte descriptors preserve the image format and work in
+		 * older loaders.  Eight-byte values do not change words or pointers.
+		 */
+		for (i = 0; i < 8; i++)
+		{
+			set_mode(DATA_BYTES);
+			ext8((int)(value & UINT64_C(255)));
+			value >>= 8;
+		}
+		return;
+	}
 
 	set_mode(header);
 	if (consiz > 4)

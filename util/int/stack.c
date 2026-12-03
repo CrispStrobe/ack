@@ -644,6 +644,30 @@ unsigned long upop(size n)
 	return (l);
 }
 
+/** Pop an eight-byte integer without depending on the host's long width.
+ *  Existing word/pointer operations keep their narrower stack interfaces.
+ */
+uint64_t upop64(void)
+{
+	uint64_t value = 0;
+	int i;
+
+	ch_in_stack(SP, 8L);
+	ch_wordaligned(SP);
+#ifdef LOGGING
+	if (!is_st_set(SP, 8L, SH_INT))
+	{
+		warning(WLIEXP);
+		warn_stbits(SP, 8L);
+	}
+#endif
+	for (i = 7; i >= 0; i--)
+		value = (value << 8) | btou(stack_loc(SP + i));
+	decSP(8L);
+	LOG(("@s7 upop64(), return: %llu", (unsigned long long)value));
+	return value;
+}
+
 /** Pop and return a word size unsigned integer from the stack. */
 unsigned long uwpop(void)
 {
