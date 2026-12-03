@@ -1,0 +1,3559 @@
+{
+  "schemaVersion": 1,
+  "status": "passed",
+  "source": {
+    "revision": "de76f10ef2007a730adfa2a76f29a15b26ddd6ae",
+    "files": 9632,
+    "sha256": "c6a7fcecf1ca0e0f6580af81c87e7f8d96b85277d52264a81b5c932d63889296"
+  },
+  "compilerSource": {
+    "revision": "51c3e61b190763f50ec0fa6d0576d6bb7a2954ef",
+    "files": 9530,
+    "sha256": "50231e4a93615281f3fd17b208858b439fc3c0d603bdcbf75fe473ed066840f2"
+  },
+  "compilerStagedFiles": 770,
+  "compilerStagingArchive": {
+    "path": "compiler-staging.tar.gz",
+    "bytes": 17715862,
+    "sha256": "a5a283bd621e63f3eddcf1044d08696bd7a2251ff4962a29d21cd3ce378f9e64",
+    "files": 770,
+    "toolchainSha256": "65df2dfd2f695056433f2bc76e91fb101616df0b43aaafdc9605d50ac183b09c",
+    "identityScope": "New retained staging archive; not the original package or Actions ZIP.",
+    "metadata": "Exact relative file names, bytes and permission modes; archive ownership and times normalized."
+  },
+  "runner": {
+    "bytes": 2400760,
+    "sha256": "711ce303fd3ff38ff9136bb35d54397a8ce83212adec3d1fcd4fb393ecf05c52"
+  },
+  "summary": {
+    "nativeCells": 4,
+    "checkedExecutions": 4,
+    "independentControls": 29
+  },
+  "actualExecutionObservations": 33,
+  "processCleanup": {
+    "controls": 2,
+    "historicalLeakObserved": true,
+    "fixedDescendantsTerminated": true
+  },
+  "commands": [
+    {
+      "record": "commands/version-cc.json",
+      "command": [
+        "/usr/bin/cc",
+        "--version"
+      ],
+      "exitCode": 0,
+      "stdout": {
+        "bytes": 231,
+        "sha256": "78fc11ae2c3ff7c235eb18ed90989d18f6cc864fb27027f839368cd0888deebc"
+      },
+      "stderr": {
+        "bytes": 0,
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      }
+    },
+    {
+      "record": "commands/version-ar.json",
+      "command": [
+        "/usr/bin/ar",
+        "--version"
+      ],
+      "exitCode": 0,
+      "stdout": {
+        "bytes": 283,
+        "sha256": "aef15107335caff84acdf0ee8d6b3be67cfb486a3351fc0056a91c1a9cd5945d"
+      },
+      "stderr": {
+        "bytes": 0,
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      }
+    },
+    {
+      "record": "commands/version-ninja.json",
+      "command": [
+        "/workspace/scratch/160c1cd219fc/build-deps/bin/ninja",
+        "--version"
+      ],
+      "exitCode": 0,
+      "stdout": {
+        "bytes": 36,
+        "sha256": "e2d14d3b09221b66ba4be4e6fcdf0b867181f75109973bd744ba1833d231a543"
+      },
+      "stderr": {
+        "bytes": 0,
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      }
+    },
+    {
+      "record": "commands/version-make.json",
+      "command": [
+        "/usr/bin/make",
+        "--version"
+      ],
+      "exitCode": 0,
+      "stdout": {
+        "bytes": 300,
+        "sha256": "cb84250d994234272d0a465014ce2931be76e9e0cb114b9bffa078c3c211e8eb"
+      },
+      "stderr": {
+        "bytes": 0,
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      }
+    },
+    {
+      "record": "commands/generate-runner-graph.json",
+      "command": [
+        "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/bin/python3",
+        "-c",
+        "\nimport runpy\nimport sys\nimport types\nfrom pathlib import Path\nroot = Path.cwd()\noutput = Path(sys.argv[1])\npackage = types.ModuleType(\"build\")\npackage.__path__ = [str(root / \"build\")]\nsys.modules[\"build\"] = package\nvalues = {\n    \"AB_SANDBOX\": \"no\", \"OSX\": \"no\", \"HOSTCC\": \"cc\",\n    \"HOSTCFLAGS\": \"-O1 -g -fno-strict-aliasing -Werror=implicit-function-declaration\",\n    \"HOSTAR\": \"ar\", \"HOSTLDFLAGS\": \"-g\", \"SHELL\": \"/bin/sh\",\n    \"PYTHON\": sys.executable, \"CP\": \"cp\",\n}\nsys.argv = [\"build/ab.py\", \"-o\", str(output)]\nfor key, value in values.items():\n    sys.argv += [\"-D\", key + \"=\" + value]\nsys.argv += [\"plat/minix68k/emu/build.py\"]\nrunpy.run_path(str(root / \"build/ab.py\"), run_name=\"__main__\")\n",
+        "/workspace/scratch/160c1cd219fc/minix-pilot-qualified/runner-build"
+      ],
+      "exitCode": 0,
+      "stdout": {
+        "bytes": 160,
+        "sha256": "65b2eb9435ff031237c5f672df4abaa12bfb0e5ba2efad3808b2686b1daa661b"
+      },
+      "stderr": {
+        "bytes": 0,
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      }
+    },
+    {
+      "record": "commands/build-runner.json",
+      "command": [
+        "ninja",
+        "-j2",
+        "-f",
+        "/workspace/scratch/160c1cd219fc/minix-pilot-qualified/runner-build/build.ninja",
+        "plat/minix68k/emu/+emu"
+      ],
+      "exitCode": 0,
+      "stdout": {
+        "bytes": 836,
+        "sha256": "2357cca3822b862340c3a6317515ebf43817bed6ce87828de3dd83d3917cebeb"
+      },
+      "stderr": {
+        "bytes": 0,
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      }
+    },
+    {
+      "record": "commands/process-cleanup.json",
+      "command": [
+        "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/bin/python3",
+        "/workspace/scratch/160c1cd219fc/ack/tests/minix68k/process-cleanup.py",
+        "--output",
+        "/workspace/scratch/160c1cd219fc/minix-pilot-qualified/process-cleanup"
+      ],
+      "exitCode": 0,
+      "stdout": {
+        "bytes": 3240,
+        "sha256": "23be59266dcf402c66bc8f5d4461d27e71db262db3e98f67f528c53a6c8a6178"
+      },
+      "stderr": {
+        "bytes": 0,
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      }
+    },
+    {
+      "record": "commands/pilot.json",
+      "command": [
+        "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/bin/python3",
+        "/workspace/scratch/160c1cd219fc/ack/scripts/test-minix68k-pilot.py",
+        "--staging",
+        "/workspace/scratch/160c1cd219fc/native-compiler-51c3e61b/extracted/ack",
+        "--compiler-receipt",
+        "/workspace/scratch/160c1cd219fc/minix-pilot-qualified/compiler-build.json",
+        "--runner",
+        "/workspace/scratch/160c1cd219fc/minix-pilot-qualified/runner-build/plat/minix68k/emu/+emu/emu",
+        "--runner-build-receipt",
+        "/workspace/scratch/160c1cd219fc/minix-pilot-qualified/runner-build.json",
+        "--output",
+        "/workspace/scratch/160c1cd219fc/minix-pilot-qualified/pilot"
+      ],
+      "exitCode": 0,
+      "stdout": {
+        "bytes": 141,
+        "sha256": "5c6bf52a0b19c954d4966a82850d82505a85aee401a247783e35c0b33bfb9b83"
+      },
+      "stderr": {
+        "bytes": 0,
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      }
+    },
+    {
+      "record": "pilot/hello-O0/compile.json",
+      "command": [
+        "/workspace/scratch/160c1cd219fc/native-compiler-51c3e61b/extracted/ack/bin/ack",
+        "-mminix68k",
+        "-O0",
+        "-o",
+        "program.out",
+        "main.c"
+      ],
+      "exitCode": 0,
+      "stdout": {
+        "bytes": 0,
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      "stderr": {
+        "bytes": 0,
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      }
+    },
+    {
+      "record": "pilot/hello-O0-run/execution.json",
+      "command": [
+        "/workspace/scratch/160c1cd219fc/minix-pilot-qualified/runner-build/plat/minix68k/emu/+emu/emu",
+        "--result",
+        "/workspace/scratch/160c1cd219fc/minix-pilot-qualified/pilot/hello-O0-run/result.json",
+        "--max-instructions",
+        "10000000",
+        "--max-output-bytes",
+        "1048576",
+        "--load-base",
+        "65536",
+        "/workspace/scratch/160c1cd219fc/minix-pilot-qualified/pilot/hello-O0-run/program.out"
+      ],
+      "exitCode": 0,
+      "stdout": {
+        "bytes": 15,
+        "sha256": "f312e84807fcc1182013d3abf378aeb4ec0b736f0b3432625ee87ab1ad68307c"
+      },
+      "stderr": {
+        "bytes": 0,
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      }
+    },
+    {
+      "record": "pilot/hello-O1/compile.json",
+      "command": [
+        "/workspace/scratch/160c1cd219fc/native-compiler-51c3e61b/extracted/ack/bin/ack",
+        "-mminix68k",
+        "-O1",
+        "-o",
+        "program.out",
+        "main.c"
+      ],
+      "exitCode": 0,
+      "stdout": {
+        "bytes": 0,
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      "stderr": {
+        "bytes": 0,
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      }
+    },
+    {
+      "record": "pilot/hello-O1-run/execution.json",
+      "command": [
+        "/workspace/scratch/160c1cd219fc/minix-pilot-qualified/runner-build/plat/minix68k/emu/+emu/emu",
+        "--result",
+        "/workspace/scratch/160c1cd219fc/minix-pilot-qualified/pilot/hello-O1-run/result.json",
+        "--max-instructions",
+        "10000000",
+        "--max-output-bytes",
+        "1048576",
+        "--load-base",
+        "65536",
+        "/workspace/scratch/160c1cd219fc/minix-pilot-qualified/pilot/hello-O1-run/program.out"
+      ],
+      "exitCode": 0,
+      "stdout": {
+        "bytes": 15,
+        "sha256": "f312e84807fcc1182013d3abf378aeb4ec0b736f0b3432625ee87ab1ad68307c"
+      },
+      "stderr": {
+        "bytes": 0,
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      }
+    },
+    {
+      "record": "pilot/integers-O0/compile.json",
+      "command": [
+        "/workspace/scratch/160c1cd219fc/native-compiler-51c3e61b/extracted/ack/bin/ack",
+        "-mminix68k",
+        "-O0",
+        "-o",
+        "program.out",
+        "main.c"
+      ],
+      "exitCode": 0,
+      "stdout": {
+        "bytes": 0,
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      "stderr": {
+        "bytes": 0,
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      }
+    },
+    {
+      "record": "pilot/integers-O0-run/execution.json",
+      "command": [
+        "/workspace/scratch/160c1cd219fc/minix-pilot-qualified/runner-build/plat/minix68k/emu/+emu/emu",
+        "--result",
+        "/workspace/scratch/160c1cd219fc/minix-pilot-qualified/pilot/integers-O0-run/result.json",
+        "--max-instructions",
+        "10000000",
+        "--max-output-bytes",
+        "1048576",
+        "--load-base",
+        "65536",
+        "/workspace/scratch/160c1cd219fc/minix-pilot-qualified/pilot/integers-O0-run/program.out"
+      ],
+      "exitCode": 0,
+      "stdout": {
+        "bytes": 33,
+        "sha256": "ded7c05c476d476ea41db44248c01980f2ebec8786cfe2ec08c60eabcefa75f9"
+      },
+      "stderr": {
+        "bytes": 0,
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      }
+    },
+    {
+      "record": "pilot/integers-O1/compile.json",
+      "command": [
+        "/workspace/scratch/160c1cd219fc/native-compiler-51c3e61b/extracted/ack/bin/ack",
+        "-mminix68k",
+        "-O1",
+        "-o",
+        "program.out",
+        "main.c"
+      ],
+      "exitCode": 0,
+      "stdout": {
+        "bytes": 0,
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      "stderr": {
+        "bytes": 0,
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      }
+    },
+    {
+      "record": "pilot/integers-O1-run/execution.json",
+      "command": [
+        "/workspace/scratch/160c1cd219fc/minix-pilot-qualified/runner-build/plat/minix68k/emu/+emu/emu",
+        "--result",
+        "/workspace/scratch/160c1cd219fc/minix-pilot-qualified/pilot/integers-O1-run/result.json",
+        "--max-instructions",
+        "10000000",
+        "--max-output-bytes",
+        "1048576",
+        "--load-base",
+        "65536",
+        "/workspace/scratch/160c1cd219fc/minix-pilot-qualified/pilot/integers-O1-run/program.out"
+      ],
+      "exitCode": 0,
+      "stdout": {
+        "bytes": 33,
+        "sha256": "ded7c05c476d476ea41db44248c01980f2ebec8786cfe2ec08c60eabcefa75f9"
+      },
+      "stderr": {
+        "bytes": 0,
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      }
+    },
+    {
+      "record": "pilot/canonical-second-base/execution.json",
+      "command": [
+        "/workspace/scratch/160c1cd219fc/minix-pilot-qualified/runner-build/plat/minix68k/emu/+emu/emu",
+        "--result",
+        "/workspace/scratch/160c1cd219fc/minix-pilot-qualified/pilot/canonical-second-base/result.json",
+        "--max-instructions",
+        "10000000",
+        "--max-output-bytes",
+        "1048576",
+        "--load-base",
+        "196608",
+        "/workspace/scratch/160c1cd219fc/minix-pilot-qualified/pilot/canonical-second-base/program.out"
+      ],
+      "exitCode": 0,
+      "stdout": {
+        "bytes": 15,
+        "sha256": "f312e84807fcc1182013d3abf378aeb4ec0b736f0b3432625ee87ab1ad68307c"
+      },
+      "stderr": {
+        "bytes": 0,
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      }
+    },
+    {
+      "record": "pilot/control-success/compile.json",
+      "command": [
+        "/workspace/scratch/160c1cd219fc/native-compiler-51c3e61b/extracted/ack/bin/ack",
+        "-mminix68k",
+        "-O0",
+        "-DCONTROL_KIND=0",
+        "-o",
+        "program.out",
+        "main.c"
+      ],
+      "exitCode": 0,
+      "stdout": {
+        "bytes": 0,
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      "stderr": {
+        "bytes": 0,
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      }
+    },
+    {
+      "record": "pilot/run-success/execution.json",
+      "command": [
+        "/workspace/scratch/160c1cd219fc/minix-pilot-qualified/runner-build/plat/minix68k/emu/+emu/emu",
+        "--result",
+        "/workspace/scratch/160c1cd219fc/minix-pilot-qualified/pilot/run-success/result.json",
+        "--max-instructions",
+        "10000000",
+        "--max-output-bytes",
+        "1048576",
+        "--load-base",
+        "65536",
+        "/workspace/scratch/160c1cd219fc/minix-pilot-qualified/pilot/run-success/program.out"
+      ],
+      "exitCode": 0,
+      "stdout": {
+        "bytes": 3,
+        "sha256": "a12b7cb43c9d9134b5bb1b35e9096b66775d9e92e7611d1cc92b02edd6782a87"
+      },
+      "stderr": {
+        "bytes": 0,
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      }
+    },
+    {
+      "record": "pilot/control-nonzero-exit/compile.json",
+      "command": [
+        "/workspace/scratch/160c1cd219fc/native-compiler-51c3e61b/extracted/ack/bin/ack",
+        "-mminix68k",
+        "-O0",
+        "-DCONTROL_KIND=1",
+        "-o",
+        "program.out",
+        "main.c"
+      ],
+      "exitCode": 0,
+      "stdout": {
+        "bytes": 0,
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      "stderr": {
+        "bytes": 0,
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      }
+    },
+    {
+      "record": "pilot/run-nonzero-exit/execution.json",
+      "command": [
+        "/workspace/scratch/160c1cd219fc/minix-pilot-qualified/runner-build/plat/minix68k/emu/+emu/emu",
+        "--result",
+        "/workspace/scratch/160c1cd219fc/minix-pilot-qualified/pilot/run-nonzero-exit/result.json",
+        "--max-instructions",
+        "10000000",
+        "--max-output-bytes",
+        "1048576",
+        "--load-base",
+        "65536",
+        "/workspace/scratch/160c1cd219fc/minix-pilot-qualified/pilot/run-nonzero-exit/program.out"
+      ],
+      "exitCode": 1,
+      "stdout": {
+        "bytes": 3,
+        "sha256": "a12b7cb43c9d9134b5bb1b35e9096b66775d9e92e7611d1cc92b02edd6782a87"
+      },
+      "stderr": {
+        "bytes": 0,
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      }
+    },
+    {
+      "record": "pilot/control-wrong-output/compile.json",
+      "command": [
+        "/workspace/scratch/160c1cd219fc/native-compiler-51c3e61b/extracted/ack/bin/ack",
+        "-mminix68k",
+        "-O0",
+        "-DCONTROL_KIND=2",
+        "-o",
+        "program.out",
+        "main.c"
+      ],
+      "exitCode": 0,
+      "stdout": {
+        "bytes": 0,
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      "stderr": {
+        "bytes": 0,
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      }
+    },
+    {
+      "record": "pilot/run-wrong-output/execution.json",
+      "command": [
+        "/workspace/scratch/160c1cd219fc/minix-pilot-qualified/runner-build/plat/minix68k/emu/+emu/emu",
+        "--result",
+        "/workspace/scratch/160c1cd219fc/minix-pilot-qualified/pilot/run-wrong-output/result.json",
+        "--max-instructions",
+        "10000000",
+        "--max-output-bytes",
+        "1048576",
+        "--load-base",
+        "65536",
+        "/workspace/scratch/160c1cd219fc/minix-pilot-qualified/pilot/run-wrong-output/program.out"
+      ],
+      "exitCode": 0,
+      "stdout": {
+        "bytes": 6,
+        "sha256": "70fe0cc3d60b592d78de7e8eb42b919fe0733bf3adcf50c3104aad90afd07c55"
+      },
+      "stderr": {
+        "bytes": 0,
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      }
+    },
+    {
+      "record": "pilot/control-stderr/compile.json",
+      "command": [
+        "/workspace/scratch/160c1cd219fc/native-compiler-51c3e61b/extracted/ack/bin/ack",
+        "-mminix68k",
+        "-O0",
+        "-DCONTROL_KIND=3",
+        "-o",
+        "program.out",
+        "main.c"
+      ],
+      "exitCode": 0,
+      "stdout": {
+        "bytes": 0,
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      "stderr": {
+        "bytes": 0,
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      }
+    },
+    {
+      "record": "pilot/run-stderr/execution.json",
+      "command": [
+        "/workspace/scratch/160c1cd219fc/minix-pilot-qualified/runner-build/plat/minix68k/emu/+emu/emu",
+        "--result",
+        "/workspace/scratch/160c1cd219fc/minix-pilot-qualified/pilot/run-stderr/result.json",
+        "--max-instructions",
+        "10000000",
+        "--max-output-bytes",
+        "1048576",
+        "--load-base",
+        "65536",
+        "/workspace/scratch/160c1cd219fc/minix-pilot-qualified/pilot/run-stderr/program.out"
+      ],
+      "exitCode": 0,
+      "stdout": {
+        "bytes": 3,
+        "sha256": "a12b7cb43c9d9134b5bb1b35e9096b66775d9e92e7611d1cc92b02edd6782a87"
+      },
+      "stderr": {
+        "bytes": 4,
+        "sha256": "2f04b3a77625532f0d36a27e3c3a97d307133a910f4ab2bec0e55b7cf0440965"
+      }
+    },
+    {
+      "record": "pilot/control-instruction-limit/compile.json",
+      "command": [
+        "/workspace/scratch/160c1cd219fc/native-compiler-51c3e61b/extracted/ack/bin/ack",
+        "-mminix68k",
+        "-O0",
+        "-DCONTROL_KIND=4",
+        "-o",
+        "program.out",
+        "main.c"
+      ],
+      "exitCode": 0,
+      "stdout": {
+        "bytes": 0,
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      "stderr": {
+        "bytes": 0,
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      }
+    },
+    {
+      "record": "pilot/run-instruction-limit/execution.json",
+      "command": [
+        "/workspace/scratch/160c1cd219fc/minix-pilot-qualified/runner-build/plat/minix68k/emu/+emu/emu",
+        "--result",
+        "/workspace/scratch/160c1cd219fc/minix-pilot-qualified/pilot/run-instruction-limit/result.json",
+        "--max-instructions",
+        "10000",
+        "--max-output-bytes",
+        "1048576",
+        "--load-base",
+        "65536",
+        "/workspace/scratch/160c1cd219fc/minix-pilot-qualified/pilot/run-instruction-limit/program.out"
+      ],
+      "exitCode": 2,
+      "stdout": {
+        "bytes": 5,
+        "sha256": "72b9b90d61a6d03b8ac54cdaceab6c546f85ed48937bf87de5ed88be4ab953e1"
+      },
+      "stderr": {
+        "bytes": 0,
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      }
+    },
+    {
+      "record": "pilot/control-invalid-memory-span/compile.json",
+      "command": [
+        "/workspace/scratch/160c1cd219fc/native-compiler-51c3e61b/extracted/ack/bin/ack",
+        "-mminix68k",
+        "-O0",
+        "-DCONTROL_KIND=5",
+        "-o",
+        "program.out",
+        "main.c"
+      ],
+      "exitCode": 0,
+      "stdout": {
+        "bytes": 0,
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      "stderr": {
+        "bytes": 0,
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      }
+    },
+    {
+      "record": "pilot/run-invalid-memory-span/execution.json",
+      "command": [
+        "/workspace/scratch/160c1cd219fc/minix-pilot-qualified/runner-build/plat/minix68k/emu/+emu/emu",
+        "--result",
+        "/workspace/scratch/160c1cd219fc/minix-pilot-qualified/pilot/run-invalid-memory-span/result.json",
+        "--max-instructions",
+        "10000000",
+        "--max-output-bytes",
+        "1048576",
+        "--load-base",
+        "65536",
+        "/workspace/scratch/160c1cd219fc/minix-pilot-qualified/pilot/run-invalid-memory-span/program.out"
+      ],
+      "exitCode": 2,
+      "stdout": {
+        "bytes": 0,
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      "stderr": {
+        "bytes": 0,
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      }
+    },
+    {
+      "record": "pilot/control-unsupported-syscall/compile.json",
+      "command": [
+        "/workspace/scratch/160c1cd219fc/native-compiler-51c3e61b/extracted/ack/bin/ack",
+        "-mminix68k",
+        "-O0",
+        "-DCONTROL_KIND=6",
+        "-o",
+        "program.out",
+        "main.c"
+      ],
+      "exitCode": 0,
+      "stdout": {
+        "bytes": 0,
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      "stderr": {
+        "bytes": 0,
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      }
+    },
+    {
+      "record": "pilot/run-unsupported-syscall/execution.json",
+      "command": [
+        "/workspace/scratch/160c1cd219fc/minix-pilot-qualified/runner-build/plat/minix68k/emu/+emu/emu",
+        "--result",
+        "/workspace/scratch/160c1cd219fc/minix-pilot-qualified/pilot/run-unsupported-syscall/result.json",
+        "--max-instructions",
+        "10000000",
+        "--max-output-bytes",
+        "1048576",
+        "--load-base",
+        "65536",
+        "/workspace/scratch/160c1cd219fc/minix-pilot-qualified/pilot/run-unsupported-syscall/program.out"
+      ],
+      "exitCode": 2,
+      "stdout": {
+        "bytes": 0,
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      "stderr": {
+        "bytes": 0,
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      }
+    },
+    {
+      "record": "pilot/output-limit/execution.json",
+      "command": [
+        "/workspace/scratch/160c1cd219fc/minix-pilot-qualified/runner-build/plat/minix68k/emu/+emu/emu",
+        "--result",
+        "/workspace/scratch/160c1cd219fc/minix-pilot-qualified/pilot/output-limit/result.json",
+        "--max-instructions",
+        "10000000",
+        "--max-output-bytes",
+        "2",
+        "--load-base",
+        "65536",
+        "/workspace/scratch/160c1cd219fc/minix-pilot-qualified/pilot/output-limit/program.out"
+      ],
+      "exitCode": 2,
+      "stdout": {
+        "bytes": 0,
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      "stderr": {
+        "bytes": 0,
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      }
+    },
+    {
+      "record": "pilot/direct-relocation-0x10000/execution.json",
+      "command": [
+        "/workspace/scratch/160c1cd219fc/minix-pilot-qualified/runner-build/plat/minix68k/emu/+emu/emu",
+        "--result",
+        "/workspace/scratch/160c1cd219fc/minix-pilot-qualified/pilot/direct-relocation-0x10000/result.json",
+        "--max-instructions",
+        "10000000",
+        "--max-output-bytes",
+        "1048576",
+        "--load-base",
+        "65536",
+        "/workspace/scratch/160c1cd219fc/minix-pilot-qualified/pilot/direct-relocation-0x10000/program.out"
+      ],
+      "exitCode": 0,
+      "stdout": {
+        "bytes": 0,
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      "stderr": {
+        "bytes": 0,
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      }
+    },
+    {
+      "record": "pilot/direct-relocation-0x30000/execution.json",
+      "command": [
+        "/workspace/scratch/160c1cd219fc/minix-pilot-qualified/runner-build/plat/minix68k/emu/+emu/emu",
+        "--result",
+        "/workspace/scratch/160c1cd219fc/minix-pilot-qualified/pilot/direct-relocation-0x30000/result.json",
+        "--max-instructions",
+        "10000000",
+        "--max-output-bytes",
+        "1048576",
+        "--load-base",
+        "196608",
+        "/workspace/scratch/160c1cd219fc/minix-pilot-qualified/pilot/direct-relocation-0x30000/program.out"
+      ],
+      "exitCode": 0,
+      "stdout": {
+        "bytes": 0,
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      "stderr": {
+        "bytes": 0,
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      }
+    },
+    {
+      "record": "pilot/short-header/execution.json",
+      "command": [
+        "/workspace/scratch/160c1cd219fc/minix-pilot-qualified/runner-build/plat/minix68k/emu/+emu/emu",
+        "--result",
+        "/workspace/scratch/160c1cd219fc/minix-pilot-qualified/pilot/short-header/result.json",
+        "--max-instructions",
+        "10000000",
+        "--max-output-bytes",
+        "1048576",
+        "--load-base",
+        "65536",
+        "/workspace/scratch/160c1cd219fc/minix-pilot-qualified/pilot/short-header/program.out"
+      ],
+      "exitCode": 2,
+      "stdout": {
+        "bytes": 0,
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      "stderr": {
+        "bytes": 0,
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      }
+    },
+    {
+      "record": "pilot/bad-magic/execution.json",
+      "command": [
+        "/workspace/scratch/160c1cd219fc/minix-pilot-qualified/runner-build/plat/minix68k/emu/+emu/emu",
+        "--result",
+        "/workspace/scratch/160c1cd219fc/minix-pilot-qualified/pilot/bad-magic/result.json",
+        "--max-instructions",
+        "10000000",
+        "--max-output-bytes",
+        "1048576",
+        "--load-base",
+        "65536",
+        "/workspace/scratch/160c1cd219fc/minix-pilot-qualified/pilot/bad-magic/program.out"
+      ],
+      "exitCode": 2,
+      "stdout": {
+        "bytes": 0,
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      "stderr": {
+        "bytes": 0,
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      }
+    },
+    {
+      "record": "pilot/wrong-header-size/execution.json",
+      "command": [
+        "/workspace/scratch/160c1cd219fc/minix-pilot-qualified/runner-build/plat/minix68k/emu/+emu/emu",
+        "--result",
+        "/workspace/scratch/160c1cd219fc/minix-pilot-qualified/pilot/wrong-header-size/result.json",
+        "--max-instructions",
+        "10000000",
+        "--max-output-bytes",
+        "1048576",
+        "--load-base",
+        "65536",
+        "/workspace/scratch/160c1cd219fc/minix-pilot-qualified/pilot/wrong-header-size/program.out"
+      ],
+      "exitCode": 2,
+      "stdout": {
+        "bytes": 0,
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      "stderr": {
+        "bytes": 0,
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      }
+    },
+    {
+      "record": "pilot/text-size-overflow/execution.json",
+      "command": [
+        "/workspace/scratch/160c1cd219fc/minix-pilot-qualified/runner-build/plat/minix68k/emu/+emu/emu",
+        "--result",
+        "/workspace/scratch/160c1cd219fc/minix-pilot-qualified/pilot/text-size-overflow/result.json",
+        "--max-instructions",
+        "10000000",
+        "--max-output-bytes",
+        "1048576",
+        "--load-base",
+        "65536",
+        "/workspace/scratch/160c1cd219fc/minix-pilot-qualified/pilot/text-size-overflow/program.out"
+      ],
+      "exitCode": 2,
+      "stdout": {
+        "bytes": 0,
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      "stderr": {
+        "bytes": 0,
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      }
+    },
+    {
+      "record": "pilot/segments-exceed-allocation/execution.json",
+      "command": [
+        "/workspace/scratch/160c1cd219fc/minix-pilot-qualified/runner-build/plat/minix68k/emu/+emu/emu",
+        "--result",
+        "/workspace/scratch/160c1cd219fc/minix-pilot-qualified/pilot/segments-exceed-allocation/result.json",
+        "--max-instructions",
+        "10000000",
+        "--max-output-bytes",
+        "1048576",
+        "--load-base",
+        "65536",
+        "/workspace/scratch/160c1cd219fc/minix-pilot-qualified/pilot/segments-exceed-allocation/program.out"
+      ],
+      "exitCode": 2,
+      "stdout": {
+        "bytes": 0,
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      "stderr": {
+        "bytes": 0,
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      }
+    },
+    {
+      "record": "pilot/truncated-initialized-segment/execution.json",
+      "command": [
+        "/workspace/scratch/160c1cd219fc/minix-pilot-qualified/runner-build/plat/minix68k/emu/+emu/emu",
+        "--result",
+        "/workspace/scratch/160c1cd219fc/minix-pilot-qualified/pilot/truncated-initialized-segment/result.json",
+        "--max-instructions",
+        "10000000",
+        "--max-output-bytes",
+        "1048576",
+        "--load-base",
+        "65536",
+        "/workspace/scratch/160c1cd219fc/minix-pilot-qualified/pilot/truncated-initialized-segment/program.out"
+      ],
+      "exitCode": 2,
+      "stdout": {
+        "bytes": 0,
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      "stderr": {
+        "bytes": 0,
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      }
+    },
+    {
+      "record": "pilot/unterminated-relocation/execution.json",
+      "command": [
+        "/workspace/scratch/160c1cd219fc/minix-pilot-qualified/runner-build/plat/minix68k/emu/+emu/emu",
+        "--result",
+        "/workspace/scratch/160c1cd219fc/minix-pilot-qualified/pilot/unterminated-relocation/result.json",
+        "--max-instructions",
+        "10000000",
+        "--max-output-bytes",
+        "1048576",
+        "--load-base",
+        "65536",
+        "/workspace/scratch/160c1cd219fc/minix-pilot-qualified/pilot/unterminated-relocation/program.out"
+      ],
+      "exitCode": 2,
+      "stdout": {
+        "bytes": 0,
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      "stderr": {
+        "bytes": 0,
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      }
+    },
+    {
+      "record": "pilot/unfinished-relocation-extension/execution.json",
+      "command": [
+        "/workspace/scratch/160c1cd219fc/minix-pilot-qualified/runner-build/plat/minix68k/emu/+emu/emu",
+        "--result",
+        "/workspace/scratch/160c1cd219fc/minix-pilot-qualified/pilot/unfinished-relocation-extension/result.json",
+        "--max-instructions",
+        "10000000",
+        "--max-output-bytes",
+        "1048576",
+        "--load-base",
+        "65536",
+        "/workspace/scratch/160c1cd219fc/minix-pilot-qualified/pilot/unfinished-relocation-extension/program.out"
+      ],
+      "exitCode": 2,
+      "stdout": {
+        "bytes": 0,
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      "stderr": {
+        "bytes": 0,
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      }
+    },
+    {
+      "record": "pilot/odd-relocation/execution.json",
+      "command": [
+        "/workspace/scratch/160c1cd219fc/minix-pilot-qualified/runner-build/plat/minix68k/emu/+emu/emu",
+        "--result",
+        "/workspace/scratch/160c1cd219fc/minix-pilot-qualified/pilot/odd-relocation/result.json",
+        "--max-instructions",
+        "10000000",
+        "--max-output-bytes",
+        "1048576",
+        "--load-base",
+        "65536",
+        "/workspace/scratch/160c1cd219fc/minix-pilot-qualified/pilot/odd-relocation/program.out"
+      ],
+      "exitCode": 2,
+      "stdout": {
+        "bytes": 0,
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      "stderr": {
+        "bytes": 0,
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      }
+    },
+    {
+      "record": "pilot/relocation-crosses-payload/execution.json",
+      "command": [
+        "/workspace/scratch/160c1cd219fc/minix-pilot-qualified/runner-build/plat/minix68k/emu/+emu/emu",
+        "--result",
+        "/workspace/scratch/160c1cd219fc/minix-pilot-qualified/pilot/relocation-crosses-payload/result.json",
+        "--max-instructions",
+        "10000000",
+        "--max-output-bytes",
+        "1048576",
+        "--load-base",
+        "65536",
+        "/workspace/scratch/160c1cd219fc/minix-pilot-qualified/pilot/relocation-crosses-payload/program.out"
+      ],
+      "exitCode": 2,
+      "stdout": {
+        "bytes": 0,
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      "stderr": {
+        "bytes": 0,
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      }
+    },
+    {
+      "record": "pilot/relocated-pointer-outside-allocation/execution.json",
+      "command": [
+        "/workspace/scratch/160c1cd219fc/minix-pilot-qualified/runner-build/plat/minix68k/emu/+emu/emu",
+        "--result",
+        "/workspace/scratch/160c1cd219fc/minix-pilot-qualified/pilot/relocated-pointer-outside-allocation/result.json",
+        "--max-instructions",
+        "10000000",
+        "--max-output-bytes",
+        "1048576",
+        "--load-base",
+        "65536",
+        "/workspace/scratch/160c1cd219fc/minix-pilot-qualified/pilot/relocated-pointer-outside-allocation/program.out"
+      ],
+      "exitCode": 2,
+      "stdout": {
+        "bytes": 0,
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      "stderr": {
+        "bytes": 0,
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      }
+    },
+    {
+      "record": "pilot/trailing-relocation-byte/execution.json",
+      "command": [
+        "/workspace/scratch/160c1cd219fc/minix-pilot-qualified/runner-build/plat/minix68k/emu/+emu/emu",
+        "--result",
+        "/workspace/scratch/160c1cd219fc/minix-pilot-qualified/pilot/trailing-relocation-byte/result.json",
+        "--max-instructions",
+        "10000000",
+        "--max-output-bytes",
+        "1048576",
+        "--load-base",
+        "65536",
+        "/workspace/scratch/160c1cd219fc/minix-pilot-qualified/pilot/trailing-relocation-byte/program.out"
+      ],
+      "exitCode": 2,
+      "stdout": {
+        "bytes": 0,
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      "stderr": {
+        "bytes": 0,
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      }
+    },
+    {
+      "record": "pilot/unsupported-trap/execution.json",
+      "command": [
+        "/workspace/scratch/160c1cd219fc/minix-pilot-qualified/runner-build/plat/minix68k/emu/+emu/emu",
+        "--result",
+        "/workspace/scratch/160c1cd219fc/minix-pilot-qualified/pilot/unsupported-trap/result.json",
+        "--max-instructions",
+        "10000000",
+        "--max-output-bytes",
+        "1048576",
+        "--load-base",
+        "65536",
+        "/workspace/scratch/160c1cd219fc/minix-pilot-qualified/pilot/unsupported-trap/program.out"
+      ],
+      "exitCode": 2,
+      "stdout": {
+        "bytes": 0,
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      "stderr": {
+        "bytes": 0,
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      }
+    },
+    {
+      "record": "pilot/stopped-cpu/execution.json",
+      "command": [
+        "/workspace/scratch/160c1cd219fc/minix-pilot-qualified/runner-build/plat/minix68k/emu/+emu/emu",
+        "--result",
+        "/workspace/scratch/160c1cd219fc/minix-pilot-qualified/pilot/stopped-cpu/result.json",
+        "--max-instructions",
+        "10000000",
+        "--max-output-bytes",
+        "1048576",
+        "--load-base",
+        "65536",
+        "/workspace/scratch/160c1cd219fc/minix-pilot-qualified/pilot/stopped-cpu/program.out"
+      ],
+      "exitCode": 2,
+      "stdout": {
+        "bytes": 0,
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      "stderr": {
+        "bytes": 0,
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      }
+    },
+    {
+      "record": "pilot/cross-allocation-long-read/execution.json",
+      "command": [
+        "/workspace/scratch/160c1cd219fc/minix-pilot-qualified/runner-build/plat/minix68k/emu/+emu/emu",
+        "--result",
+        "/workspace/scratch/160c1cd219fc/minix-pilot-qualified/pilot/cross-allocation-long-read/result.json",
+        "--max-instructions",
+        "10000000",
+        "--max-output-bytes",
+        "1048576",
+        "--load-base",
+        "65536",
+        "/workspace/scratch/160c1cd219fc/minix-pilot-qualified/pilot/cross-allocation-long-read/program.out"
+      ],
+      "exitCode": 2,
+      "stdout": {
+        "bytes": 0,
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      "stderr": {
+        "bytes": 0,
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      }
+    },
+    {
+      "record": "pilot/reserved-trap-vector-read/execution.json",
+      "command": [
+        "/workspace/scratch/160c1cd219fc/minix-pilot-qualified/runner-build/plat/minix68k/emu/+emu/emu",
+        "--result",
+        "/workspace/scratch/160c1cd219fc/minix-pilot-qualified/pilot/reserved-trap-vector-read/result.json",
+        "--max-instructions",
+        "10000000",
+        "--max-output-bytes",
+        "1048576",
+        "--load-base",
+        "65536",
+        "/workspace/scratch/160c1cd219fc/minix-pilot-qualified/pilot/reserved-trap-vector-read/program.out"
+      ],
+      "exitCode": 2,
+      "stdout": {
+        "bytes": 0,
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      "stderr": {
+        "bytes": 0,
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      }
+    },
+    {
+      "record": "pilot/unsupported-send/execution.json",
+      "command": [
+        "/workspace/scratch/160c1cd219fc/minix-pilot-qualified/runner-build/plat/minix68k/emu/+emu/emu",
+        "--result",
+        "/workspace/scratch/160c1cd219fc/minix-pilot-qualified/pilot/unsupported-send/result.json",
+        "--max-instructions",
+        "10000000",
+        "--max-output-bytes",
+        "1048576",
+        "--load-base",
+        "65536",
+        "/workspace/scratch/160c1cd219fc/minix-pilot-qualified/pilot/unsupported-send/program.out"
+      ],
+      "exitCode": 2,
+      "stdout": {
+        "bytes": 0,
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      "stderr": {
+        "bytes": 0,
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      }
+    },
+    {
+      "record": "pilot/unsupported-receive/execution.json",
+      "command": [
+        "/workspace/scratch/160c1cd219fc/minix-pilot-qualified/runner-build/plat/minix68k/emu/+emu/emu",
+        "--result",
+        "/workspace/scratch/160c1cd219fc/minix-pilot-qualified/pilot/unsupported-receive/result.json",
+        "--max-instructions",
+        "10000000",
+        "--max-output-bytes",
+        "1048576",
+        "--load-base",
+        "65536",
+        "/workspace/scratch/160c1cd219fc/minix-pilot-qualified/pilot/unsupported-receive/program.out"
+      ],
+      "exitCode": 2,
+      "stdout": {
+        "bytes": 0,
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      "stderr": {
+        "bytes": 0,
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      }
+    }
+  ],
+  "executions": [
+    {
+      "id": "hello-O0-run",
+      "artifact": {
+        "bytes": 3776,
+        "sha256": "b1cf48d081a0c419ecd64263f37cc67a59788ef8e2aa76ae8a9c45aa177998ad"
+      },
+      "guestExit": 0,
+      "error": null,
+      "instructions": 1681,
+      "stdout": {
+        "bytes": 15,
+        "sha256": "f312e84807fcc1182013d3abf378aeb4ec0b736f0b3432625ee87ab1ad68307c"
+      },
+      "stderr": {
+        "bytes": 0,
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      "loadBase": 65536
+    },
+    {
+      "id": "hello-O1-run",
+      "artifact": {
+        "bytes": 3776,
+        "sha256": "b1cf48d081a0c419ecd64263f37cc67a59788ef8e2aa76ae8a9c45aa177998ad"
+      },
+      "guestExit": 0,
+      "error": null,
+      "instructions": 1681,
+      "stdout": {
+        "bytes": 15,
+        "sha256": "f312e84807fcc1182013d3abf378aeb4ec0b736f0b3432625ee87ab1ad68307c"
+      },
+      "stderr": {
+        "bytes": 0,
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      "loadBase": 65536
+    },
+    {
+      "id": "integers-O0-run",
+      "artifact": {
+        "bytes": 16711,
+        "sha256": "1d946790e23d88387acf265e96615d87aa85a4fce5d0fa39f0a70292d5977b88"
+      },
+      "guestExit": 0,
+      "error": null,
+      "instructions": 5833,
+      "stdout": {
+        "bytes": 33,
+        "sha256": "ded7c05c476d476ea41db44248c01980f2ebec8786cfe2ec08c60eabcefa75f9"
+      },
+      "stderr": {
+        "bytes": 0,
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      "loadBase": 65536
+    },
+    {
+      "id": "integers-O1-run",
+      "artifact": {
+        "bytes": 16711,
+        "sha256": "1d946790e23d88387acf265e96615d87aa85a4fce5d0fa39f0a70292d5977b88"
+      },
+      "guestExit": 0,
+      "error": null,
+      "instructions": 5833,
+      "stdout": {
+        "bytes": 33,
+        "sha256": "ded7c05c476d476ea41db44248c01980f2ebec8786cfe2ec08c60eabcefa75f9"
+      },
+      "stderr": {
+        "bytes": 0,
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      "loadBase": 65536
+    },
+    {
+      "id": "canonical-second-base",
+      "artifact": {
+        "bytes": 3776,
+        "sha256": "b1cf48d081a0c419ecd64263f37cc67a59788ef8e2aa76ae8a9c45aa177998ad"
+      },
+      "guestExit": 0,
+      "error": null,
+      "instructions": 1681,
+      "stdout": {
+        "bytes": 15,
+        "sha256": "f312e84807fcc1182013d3abf378aeb4ec0b736f0b3432625ee87ab1ad68307c"
+      },
+      "stderr": {
+        "bytes": 0,
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      "loadBase": 196608
+    },
+    {
+      "id": "run-success",
+      "artifact": {
+        "bytes": 947,
+        "sha256": "c4199e4996b69b21b0fe6eb2558326667a17924f65dcc0f735eb07e8ee3ba2b3"
+      },
+      "guestExit": 0,
+      "error": null,
+      "instructions": 136,
+      "stdout": {
+        "bytes": 3,
+        "sha256": "a12b7cb43c9d9134b5bb1b35e9096b66775d9e92e7611d1cc92b02edd6782a87"
+      },
+      "stderr": {
+        "bytes": 0,
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      "loadBase": 65536
+    },
+    {
+      "id": "run-nonzero-exit",
+      "artifact": {
+        "bytes": 947,
+        "sha256": "c484e220ac5c2c98b7b5a33923509f41bab95ed0ddf1f88b6ce8539ac5386490"
+      },
+      "guestExit": 7,
+      "error": null,
+      "instructions": 135,
+      "stdout": {
+        "bytes": 3,
+        "sha256": "a12b7cb43c9d9134b5bb1b35e9096b66775d9e92e7611d1cc92b02edd6782a87"
+      },
+      "stderr": {
+        "bytes": 0,
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      "loadBase": 65536
+    },
+    {
+      "id": "run-wrong-output",
+      "artifact": {
+        "bytes": 951,
+        "sha256": "52a48542e593d7bb2a264fcec151d4de95313af8b05e5afbfb8dae715408613f"
+      },
+      "guestExit": 0,
+      "error": null,
+      "instructions": 136,
+      "stdout": {
+        "bytes": 6,
+        "sha256": "70fe0cc3d60b592d78de7e8eb42b919fe0733bf3adcf50c3104aad90afd07c55"
+      },
+      "stderr": {
+        "bytes": 0,
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      "loadBase": 65536
+    },
+    {
+      "id": "run-stderr",
+      "artifact": {
+        "bytes": 989,
+        "sha256": "050cec54e7f60ab69ef5f1c50f6e8d66ffe49cea80bc2cb33b6ea9c992ecf9e0"
+      },
+      "guestExit": 0,
+      "error": null,
+      "instructions": 196,
+      "stdout": {
+        "bytes": 3,
+        "sha256": "a12b7cb43c9d9134b5bb1b35e9096b66775d9e92e7611d1cc92b02edd6782a87"
+      },
+      "stderr": {
+        "bytes": 4,
+        "sha256": "2f04b3a77625532f0d36a27e3c3a97d307133a910f4ab2bec0e55b7cf0440965"
+      },
+      "loadBase": 65536
+    },
+    {
+      "id": "run-instruction-limit",
+      "artifact": {
+        "bytes": 951,
+        "sha256": "f6c41d1bb7ac3f759b99f472f6cda5675e50acf7980962173da969c98ee914a4"
+      },
+      "guestExit": null,
+      "error": "INSTRUCTION_LIMIT",
+      "instructions": 10000,
+      "stdout": {
+        "bytes": 5,
+        "sha256": "72b9b90d61a6d03b8ac54cdaceab6c546f85ed48937bf87de5ed88be4ab953e1"
+      },
+      "stderr": {
+        "bytes": 0,
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      "loadBase": 65536
+    },
+    {
+      "id": "run-invalid-memory-span",
+      "artifact": {
+        "bytes": 912,
+        "sha256": "431fb007a420e55adf4532918b4d8e888d12c458a8d5a6dc092ce0f3f6ec7c1a"
+      },
+      "guestExit": null,
+      "error": "MEMORY",
+      "instructions": 29,
+      "stdout": {
+        "bytes": 0,
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      "stderr": {
+        "bytes": 0,
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      "loadBase": 65536
+    },
+    {
+      "id": "run-unsupported-syscall",
+      "artifact": {
+        "bytes": 955,
+        "sha256": "4bb6ccdcd5d966a39eb1d67a6b6e21a38be2048ef7478dacd2750f3d5c115e51"
+      },
+      "guestExit": null,
+      "error": "UNSUPPORTED_SYSCALL",
+      "instructions": 62,
+      "stdout": {
+        "bytes": 0,
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      "stderr": {
+        "bytes": 0,
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      "loadBase": 65536
+    },
+    {
+      "id": "output-limit",
+      "artifact": {
+        "bytes": 947,
+        "sha256": "c4199e4996b69b21b0fe6eb2558326667a17924f65dcc0f735eb07e8ee3ba2b3"
+      },
+      "guestExit": null,
+      "error": "OUTPUT_LIMIT",
+      "instructions": 66,
+      "stdout": {
+        "bytes": 0,
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      "stderr": {
+        "bytes": 0,
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      "loadBase": 65536
+    },
+    {
+      "id": "direct-relocation-0x10000",
+      "artifact": {
+        "bytes": 79,
+        "sha256": "34c0e15c2c3df2670905c003f121eb0ff434c8cca65896941144b17e1128f227"
+      },
+      "guestExit": 0,
+      "error": null,
+      "instructions": 4,
+      "stdout": {
+        "bytes": 0,
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      "stderr": {
+        "bytes": 0,
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      "loadBase": 65536
+    },
+    {
+      "id": "direct-relocation-0x30000",
+      "artifact": {
+        "bytes": 79,
+        "sha256": "34c0e15c2c3df2670905c003f121eb0ff434c8cca65896941144b17e1128f227"
+      },
+      "guestExit": 0,
+      "error": null,
+      "instructions": 4,
+      "stdout": {
+        "bytes": 0,
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      "stderr": {
+        "bytes": 0,
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      "loadBase": 196608
+    },
+    {
+      "id": "short-header",
+      "artifact": {
+        "bytes": 31,
+        "sha256": "97a609f58e4f07f70f3d7c467d43a2e8b50af7a4cba430b2d520d71b083bce79"
+      },
+      "guestExit": null,
+      "error": "HEADER",
+      "instructions": 0,
+      "stdout": {
+        "bytes": 0,
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      "stderr": {
+        "bytes": 0,
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      "loadBase": 65536
+    },
+    {
+      "id": "bad-magic",
+      "artifact": {
+        "bytes": 79,
+        "sha256": "e2939f6d2c2e2bc50e88fdfbc9356532b2010a5846cf35cf7017d416191b126a"
+      },
+      "guestExit": null,
+      "error": "HEADER",
+      "instructions": 0,
+      "stdout": {
+        "bytes": 0,
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      "stderr": {
+        "bytes": 0,
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      "loadBase": 65536
+    },
+    {
+      "id": "wrong-header-size",
+      "artifact": {
+        "bytes": 79,
+        "sha256": "372ef844d3869bad1e43650c07bd9e2487d350d5a3522525f457c695f56511e7"
+      },
+      "guestExit": null,
+      "error": "HEADER",
+      "instructions": 0,
+      "stdout": {
+        "bytes": 0,
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      "stderr": {
+        "bytes": 0,
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      "loadBase": 65536
+    },
+    {
+      "id": "text-size-overflow",
+      "artifact": {
+        "bytes": 79,
+        "sha256": "8352a48a1a702ef78f0b49cdcd22d94ed03e11ed4eb59baa1287b1db3131969b"
+      },
+      "guestExit": null,
+      "error": "HEADER",
+      "instructions": 0,
+      "stdout": {
+        "bytes": 0,
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      "stderr": {
+        "bytes": 0,
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      "loadBase": 65536
+    },
+    {
+      "id": "segments-exceed-allocation",
+      "artifact": {
+        "bytes": 79,
+        "sha256": "81d712c1fca59ea63fa8a5587ae5b046b3f0ecf0f9645d1b3b14f8d7d6960fb9"
+      },
+      "guestExit": null,
+      "error": "HEADER",
+      "instructions": 0,
+      "stdout": {
+        "bytes": 0,
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      "stderr": {
+        "bytes": 0,
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      "loadBase": 65536
+    },
+    {
+      "id": "truncated-initialized-segment",
+      "artifact": {
+        "bytes": 73,
+        "sha256": "11dcc993f30ecc8eb36ccdbc6272aab18b87a96b12618502dd700494576fef9a"
+      },
+      "guestExit": null,
+      "error": "HEADER",
+      "instructions": 0,
+      "stdout": {
+        "bytes": 0,
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      "stderr": {
+        "bytes": 0,
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      "loadBase": 65536
+    },
+    {
+      "id": "unterminated-relocation",
+      "artifact": {
+        "bytes": 78,
+        "sha256": "dd8d52dcfb96fc0890b9a86b0458e5dc2b8126524d9318fec4416ddae129b167"
+      },
+      "guestExit": null,
+      "error": "RELOCATION",
+      "instructions": 0,
+      "stdout": {
+        "bytes": 0,
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      "stderr": {
+        "bytes": 0,
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      "loadBase": 65536
+    },
+    {
+      "id": "unfinished-relocation-extension",
+      "artifact": {
+        "bytes": 336,
+        "sha256": "9e226d5c72b0099a0369998bc521424e77d4f371244901e201edab832d4b82e9"
+      },
+      "guestExit": null,
+      "error": "RELOCATION",
+      "instructions": 0,
+      "stdout": {
+        "bytes": 0,
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      "stderr": {
+        "bytes": 0,
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      "loadBase": 65536
+    },
+    {
+      "id": "odd-relocation",
+      "artifact": {
+        "bytes": 79,
+        "sha256": "39ca629eb6df3723a73db8ad9f223bb3b65d1aaf51e4ff081dbebf407ab9110e"
+      },
+      "guestExit": null,
+      "error": "RELOCATION",
+      "instructions": 0,
+      "stdout": {
+        "bytes": 0,
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      "stderr": {
+        "bytes": 0,
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      "loadBase": 65536
+    },
+    {
+      "id": "relocation-crosses-payload",
+      "artifact": {
+        "bytes": 79,
+        "sha256": "bdb2ead6b210ef0dff2e9f6d5d7f44b0f996122911fdd8454d96b7bbe459f250"
+      },
+      "guestExit": null,
+      "error": "RELOCATION",
+      "instructions": 0,
+      "stdout": {
+        "bytes": 0,
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      "stderr": {
+        "bytes": 0,
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      "loadBase": 65536
+    },
+    {
+      "id": "relocated-pointer-outside-allocation",
+      "artifact": {
+        "bytes": 79,
+        "sha256": "58273c1524d8df4349156a314a7c0001310e69cdd424b6742ffc93ac385b6c06"
+      },
+      "guestExit": null,
+      "error": "RELOCATION",
+      "instructions": 0,
+      "stdout": {
+        "bytes": 0,
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      "stderr": {
+        "bytes": 0,
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      "loadBase": 65536
+    },
+    {
+      "id": "trailing-relocation-byte",
+      "artifact": {
+        "bytes": 80,
+        "sha256": "fa59847d21805a18513371a4d67654601e0d63815f330a2baaa96c923a011ed6"
+      },
+      "guestExit": null,
+      "error": "RELOCATION",
+      "instructions": 0,
+      "stdout": {
+        "bytes": 0,
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      "stderr": {
+        "bytes": 0,
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      "loadBase": 65536
+    },
+    {
+      "id": "unsupported-trap",
+      "artifact": {
+        "bytes": 38,
+        "sha256": "7316ada70d57581d123c77b8867c990fb9173e29642e32ee4a39b4a13902f229"
+      },
+      "guestExit": null,
+      "error": "UNSUPPORTED_TRAP",
+      "instructions": 1,
+      "stdout": {
+        "bytes": 0,
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      "stderr": {
+        "bytes": 0,
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      "loadBase": 65536
+    },
+    {
+      "id": "stopped-cpu",
+      "artifact": {
+        "bytes": 40,
+        "sha256": "fce98a1c73fbbfc20715100f91f6da2b2a5daa2371365566333c91caf0744008"
+      },
+      "guestExit": null,
+      "error": "CPU_STOPPED",
+      "instructions": 1,
+      "stdout": {
+        "bytes": 0,
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      "stderr": {
+        "bytes": 0,
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      "loadBase": 65536
+    },
+    {
+      "id": "cross-allocation-long-read",
+      "artifact": {
+        "bytes": 42,
+        "sha256": "ce48890b704a67150ee72d6d0b853b23e1aa37cd163bcf6a5433fbf0d13bfc27"
+      },
+      "guestExit": null,
+      "error": "MEMORY",
+      "instructions": 1,
+      "stdout": {
+        "bytes": 0,
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      "stderr": {
+        "bytes": 0,
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      "loadBase": 65536
+    },
+    {
+      "id": "reserved-trap-vector-read",
+      "artifact": {
+        "bytes": 42,
+        "sha256": "f91e9bdf14cf6c356ef862ad17bfd696241a8bb8eadf2ba82a65a4f4be6ea95a"
+      },
+      "guestExit": null,
+      "error": "MEMORY",
+      "instructions": 1,
+      "stdout": {
+        "bytes": 0,
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      "stderr": {
+        "bytes": 0,
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      "loadBase": 65536
+    },
+    {
+      "id": "unsupported-send",
+      "artifact": {
+        "bytes": 79,
+        "sha256": "2641615e3b51a86e72c08ce98e5ed6f9a63c1752a13680d63706155494f2bbd7"
+      },
+      "guestExit": null,
+      "error": "UNSUPPORTED_IPC",
+      "instructions": 4,
+      "stdout": {
+        "bytes": 0,
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      "stderr": {
+        "bytes": 0,
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      "loadBase": 65536
+    },
+    {
+      "id": "unsupported-receive",
+      "artifact": {
+        "bytes": 79,
+        "sha256": "e6c96a0b1a18c390281bdca7495fee83e12004695c348ed4b1fd8a28595fc29d"
+      },
+      "guestExit": null,
+      "error": "UNSUPPORTED_IPC",
+      "instructions": 4,
+      "stdout": {
+        "bytes": 0,
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      "stderr": {
+        "bytes": 0,
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      "loadBase": 65536
+    }
+  ],
+  "requiredOriginalFiles": {
+    "count": 341,
+    "sha256": "75c93ce4b3734a7f8ce3c3b67fbd82b69dbfb6ea01d2d426e40b6272872d469d",
+    "files": [
+      {
+        "path": "commands/build-runner.json",
+        "bytes": 814,
+        "sha256": "5b7defa236b3cab312b41b4d8c99214834ee7193f5ea8a7e3b4596327c112842"
+      },
+      {
+        "path": "commands/build-runner.stderr",
+        "bytes": 0,
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      {
+        "path": "commands/build-runner.stdout",
+        "bytes": 836,
+        "sha256": "2357cca3822b862340c3a6317515ebf43817bed6ce87828de3dd83d3917cebeb"
+      },
+      {
+        "path": "commands/generate-runner-graph.json",
+        "bytes": 1632,
+        "sha256": "53acd99386fe0c33932dcd2f00756be56e05650ca74b0aa39a7020d4cd0095aa"
+      },
+      {
+        "path": "commands/generate-runner-graph.stderr",
+        "bytes": 0,
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      {
+        "path": "commands/generate-runner-graph.stdout",
+        "bytes": 160,
+        "sha256": "65b2eb9435ff031237c5f672df4abaa12bfb0e5ba2efad3808b2686b1daa661b"
+      },
+      {
+        "path": "commands/pilot.json",
+        "bytes": 1316,
+        "sha256": "59e39eaabb2a53cf59c3bdc75a6a0401eb36f4c8982ecf58f6100b48d561152a"
+      },
+      {
+        "path": "commands/pilot.stderr",
+        "bytes": 0,
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      {
+        "path": "commands/pilot.stdout",
+        "bytes": 141,
+        "sha256": "5c6bf52a0b19c954d4966a82850d82505a85aee401a247783e35c0b33bfb9b83"
+      },
+      {
+        "path": "commands/process-cleanup.json",
+        "bytes": 921,
+        "sha256": "1bfea706a47db3cf9797ea24f17413a2195d25ddaf3dfa988db22411c9b65a13"
+      },
+      {
+        "path": "commands/process-cleanup.stderr",
+        "bytes": 0,
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      {
+        "path": "commands/process-cleanup.stdout",
+        "bytes": 3240,
+        "sha256": "23be59266dcf402c66bc8f5d4461d27e71db262db3e98f67f528c53a6c8a6178"
+      },
+      {
+        "path": "commands/version-ar.json",
+        "bytes": 698,
+        "sha256": "5c20c296ed259c6fde3833f12f91edb682e1ddfe989ee82e7eed83e7340f6a7f"
+      },
+      {
+        "path": "commands/version-ar.stderr",
+        "bytes": 0,
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      {
+        "path": "commands/version-ar.stdout",
+        "bytes": 283,
+        "sha256": "aef15107335caff84acdf0ee8d6b3be67cfb486a3351fc0056a91c1a9cd5945d"
+      },
+      {
+        "path": "commands/version-cc.json",
+        "bytes": 699,
+        "sha256": "8c38138b44436f192cbadbda2ceba853811334cd10b06ced220820c27a3318c6"
+      },
+      {
+        "path": "commands/version-cc.stderr",
+        "bytes": 0,
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      {
+        "path": "commands/version-cc.stdout",
+        "bytes": 231,
+        "sha256": "78fc11ae2c3ff7c235eb18ed90989d18f6cc864fb27027f839368cd0888deebc"
+      },
+      {
+        "path": "commands/version-make.json",
+        "bytes": 704,
+        "sha256": "e2d32bcb12d0cf1bd225e41294e31072e9b07ebd1e08b7a7efa0e01a40774ffe"
+      },
+      {
+        "path": "commands/version-make.stderr",
+        "bytes": 0,
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      {
+        "path": "commands/version-make.stdout",
+        "bytes": 300,
+        "sha256": "cb84250d994234272d0a465014ce2931be76e9e0cb114b9bffa078c3c211e8eb"
+      },
+      {
+        "path": "commands/version-ninja.json",
+        "bytes": 745,
+        "sha256": "df2059fc69b42d055dbc6ba46f9a7d572805b6962a2e01d60e96440ab0eed460"
+      },
+      {
+        "path": "commands/version-ninja.stderr",
+        "bytes": 0,
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      {
+        "path": "commands/version-ninja.stdout",
+        "bytes": 36,
+        "sha256": "e2d14d3b09221b66ba4be4e6fcdf0b867181f75109973bd744ba1833d231a543"
+      },
+      {
+        "path": "compiler-build.json",
+        "bytes": 171032,
+        "sha256": "deead2f35c1b17c875b4bee135e91796b1668c636194efaf84f683c18efb4abd"
+      },
+      {
+        "path": "compiler-staging.tar.gz",
+        "bytes": 17715862,
+        "sha256": "a5a283bd621e63f3eddcf1044d08696bd7a2251ff4962a29d21cd3ce378f9e64"
+      },
+      {
+        "path": "pilot/bad-magic/execution.json",
+        "bytes": 826,
+        "sha256": "6176521c5b8b8d21923054c929339a69db299d25a60ccca3e057075449f94195"
+      },
+      {
+        "path": "pilot/bad-magic/execution.stderr",
+        "bytes": 0,
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      {
+        "path": "pilot/bad-magic/execution.stdout",
+        "bytes": 0,
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      {
+        "path": "pilot/bad-magic/observation.json",
+        "bytes": 2290,
+        "sha256": "ad7fbbf8c3b126c2d3af1ab7f1f7b7fa0576c5decf44086c1e408628b458f33d"
+      },
+      {
+        "path": "pilot/bad-magic/program.out",
+        "bytes": 79,
+        "sha256": "e2939f6d2c2e2bc50e88fdfbc9356532b2010a5846cf35cf7017d416191b126a"
+      },
+      {
+        "path": "pilot/bad-magic/result.json",
+        "bytes": 491,
+        "sha256": "8f0665e390ce22a65f391eab0789875b73a4739309cb425e4cc0b7f19be37149"
+      },
+      {
+        "path": "pilot/canonical-second-base/execution.json",
+        "bytes": 851,
+        "sha256": "340e5063bafa394a00251e45d2f9515023952b4e76e38ca3cd98077d18a18599"
+      },
+      {
+        "path": "pilot/canonical-second-base/execution.stderr",
+        "bytes": 0,
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      {
+        "path": "pilot/canonical-second-base/execution.stdout",
+        "bytes": 15,
+        "sha256": "f312e84807fcc1182013d3abf378aeb4ec0b736f0b3432625ee87ab1ad68307c"
+      },
+      {
+        "path": "pilot/canonical-second-base/observation.json",
+        "bytes": 2341,
+        "sha256": "ac2deb379678d9ca3f9ded6d277a9f6e1539c85645bb69e90bfe7f741cd00e93"
+      },
+      {
+        "path": "pilot/canonical-second-base/program.out",
+        "bytes": 3776,
+        "sha256": "b1cf48d081a0c419ecd64263f37cc67a59788ef8e2aa76ae8a9c45aa177998ad"
+      },
+      {
+        "path": "pilot/canonical-second-base/result.json",
+        "bytes": 453,
+        "sha256": "d161563991f8e6a6e5944faa46df0803c1e96247ec32f25b2f09c8e4d3c8fc60"
+      },
+      {
+        "path": "pilot/compiler-build.json",
+        "bytes": 171032,
+        "sha256": "deead2f35c1b17c875b4bee135e91796b1668c636194efaf84f683c18efb4abd"
+      },
+      {
+        "path": "pilot/control-instruction-limit/compile.json",
+        "bytes": 591,
+        "sha256": "a7b203e233fbce58bd297cedd148f5d5ce9f40b1628cfa35f84950b0c5183402"
+      },
+      {
+        "path": "pilot/control-instruction-limit/compile.stderr",
+        "bytes": 0,
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      {
+        "path": "pilot/control-instruction-limit/compile.stdout",
+        "bytes": 0,
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      {
+        "path": "pilot/control-instruction-limit/main.c",
+        "bytes": 1003,
+        "sha256": "1f5cf58b1affda9a625975ebb5ba8e9a6ccebed07a76bcaa677731c59ac0f753"
+      },
+      {
+        "path": "pilot/control-instruction-limit/program.out",
+        "bytes": 951,
+        "sha256": "f6c41d1bb7ac3f759b99f472f6cda5675e50acf7980962173da969c98ee914a4"
+      },
+      {
+        "path": "pilot/control-invalid-memory-span/compile.json",
+        "bytes": 592,
+        "sha256": "1b9ab878803c213d3ec0b66b939a3b9fb1fdb79c2d2a26c38a20ab251dc2c4c6"
+      },
+      {
+        "path": "pilot/control-invalid-memory-span/compile.stderr",
+        "bytes": 0,
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      {
+        "path": "pilot/control-invalid-memory-span/compile.stdout",
+        "bytes": 0,
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      {
+        "path": "pilot/control-invalid-memory-span/main.c",
+        "bytes": 1003,
+        "sha256": "1f5cf58b1affda9a625975ebb5ba8e9a6ccebed07a76bcaa677731c59ac0f753"
+      },
+      {
+        "path": "pilot/control-invalid-memory-span/program.out",
+        "bytes": 912,
+        "sha256": "431fb007a420e55adf4532918b4d8e888d12c458a8d5a6dc092ce0f3f6ec7c1a"
+      },
+      {
+        "path": "pilot/control-nonzero-exit/compile.json",
+        "bytes": 593,
+        "sha256": "5564d1f9005ab21afc9bfe77cd6b91f396d652e5b412fe69e748fc89c4eb52aa"
+      },
+      {
+        "path": "pilot/control-nonzero-exit/compile.stderr",
+        "bytes": 0,
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      {
+        "path": "pilot/control-nonzero-exit/compile.stdout",
+        "bytes": 0,
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      {
+        "path": "pilot/control-nonzero-exit/main.c",
+        "bytes": 1003,
+        "sha256": "1f5cf58b1affda9a625975ebb5ba8e9a6ccebed07a76bcaa677731c59ac0f753"
+      },
+      {
+        "path": "pilot/control-nonzero-exit/program.out",
+        "bytes": 947,
+        "sha256": "c484e220ac5c2c98b7b5a33923509f41bab95ed0ddf1f88b6ce8539ac5386490"
+      },
+      {
+        "path": "pilot/control-stderr/compile.json",
+        "bytes": 592,
+        "sha256": "2eb86acdeaa67aab449f6aef2c4ba9f26fab79a725cad9baf4022ca8e8e50d27"
+      },
+      {
+        "path": "pilot/control-stderr/compile.stderr",
+        "bytes": 0,
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      {
+        "path": "pilot/control-stderr/compile.stdout",
+        "bytes": 0,
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      {
+        "path": "pilot/control-stderr/main.c",
+        "bytes": 1003,
+        "sha256": "1f5cf58b1affda9a625975ebb5ba8e9a6ccebed07a76bcaa677731c59ac0f753"
+      },
+      {
+        "path": "pilot/control-stderr/program.out",
+        "bytes": 989,
+        "sha256": "050cec54e7f60ab69ef5f1c50f6e8d66ffe49cea80bc2cb33b6ea9c992ecf9e0"
+      },
+      {
+        "path": "pilot/control-success/compile.json",
+        "bytes": 592,
+        "sha256": "8ade034ce6aac4b6fa006cf5dbd0217b98d69339ab757315d215618d59461342"
+      },
+      {
+        "path": "pilot/control-success/compile.stderr",
+        "bytes": 0,
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      {
+        "path": "pilot/control-success/compile.stdout",
+        "bytes": 0,
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      {
+        "path": "pilot/control-success/main.c",
+        "bytes": 1003,
+        "sha256": "1f5cf58b1affda9a625975ebb5ba8e9a6ccebed07a76bcaa677731c59ac0f753"
+      },
+      {
+        "path": "pilot/control-success/program.out",
+        "bytes": 947,
+        "sha256": "c4199e4996b69b21b0fe6eb2558326667a17924f65dcc0f735eb07e8ee3ba2b3"
+      },
+      {
+        "path": "pilot/control-unsupported-syscall/compile.json",
+        "bytes": 592,
+        "sha256": "07820a288c9cd6544f5584874bf573eaf58746c18c737a05ac17c86ee4c235f8"
+      },
+      {
+        "path": "pilot/control-unsupported-syscall/compile.stderr",
+        "bytes": 0,
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      {
+        "path": "pilot/control-unsupported-syscall/compile.stdout",
+        "bytes": 0,
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      {
+        "path": "pilot/control-unsupported-syscall/main.c",
+        "bytes": 1003,
+        "sha256": "1f5cf58b1affda9a625975ebb5ba8e9a6ccebed07a76bcaa677731c59ac0f753"
+      },
+      {
+        "path": "pilot/control-unsupported-syscall/program.out",
+        "bytes": 955,
+        "sha256": "4bb6ccdcd5d966a39eb1d67a6b6e21a38be2048ef7478dacd2750f3d5c115e51"
+      },
+      {
+        "path": "pilot/control-wrong-output/compile.json",
+        "bytes": 593,
+        "sha256": "0d2e0c6d1d412f8e2402b587eea2801383e803f304ce28c7b0aad92eab73e17c"
+      },
+      {
+        "path": "pilot/control-wrong-output/compile.stderr",
+        "bytes": 0,
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      {
+        "path": "pilot/control-wrong-output/compile.stdout",
+        "bytes": 0,
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      {
+        "path": "pilot/control-wrong-output/main.c",
+        "bytes": 1003,
+        "sha256": "1f5cf58b1affda9a625975ebb5ba8e9a6ccebed07a76bcaa677731c59ac0f753"
+      },
+      {
+        "path": "pilot/control-wrong-output/program.out",
+        "bytes": 951,
+        "sha256": "52a48542e593d7bb2a264fcec151d4de95313af8b05e5afbfb8dae715408613f"
+      },
+      {
+        "path": "pilot/cross-allocation-long-read/execution.json",
+        "bytes": 860,
+        "sha256": "d8481c499b3cb0c3ef998f00d1ad36900ec2ab2dbcefc3c679d16ac3e4507c21"
+      },
+      {
+        "path": "pilot/cross-allocation-long-read/execution.stderr",
+        "bytes": 0,
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      {
+        "path": "pilot/cross-allocation-long-read/execution.stdout",
+        "bytes": 0,
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      {
+        "path": "pilot/cross-allocation-long-read/observation.json",
+        "bytes": 2439,
+        "sha256": "1369bfb60ba0a55e6a21197fe9767e28a404a04a7cac66584e2c075f502cfe92"
+      },
+      {
+        "path": "pilot/cross-allocation-long-read/program.out",
+        "bytes": 42,
+        "sha256": "ce48890b704a67150ee72d6d0b853b23e1aa37cd163bcf6a5433fbf0d13bfc27"
+      },
+      {
+        "path": "pilot/cross-allocation-long-read/result.json",
+        "bytes": 532,
+        "sha256": "5e46225e673b842aab43feeacdb482cf19bcbd6ed882486eb7af4633d7ce2a68"
+      },
+      {
+        "path": "pilot/direct-relocation-0x10000/execution.json",
+        "bytes": 857,
+        "sha256": "ad4091fc389b6f16aa0acd7384848b50ec4b867f6c449483450912cf4c14277a"
+      },
+      {
+        "path": "pilot/direct-relocation-0x10000/execution.stderr",
+        "bytes": 0,
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      {
+        "path": "pilot/direct-relocation-0x10000/execution.stdout",
+        "bytes": 0,
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      {
+        "path": "pilot/direct-relocation-0x10000/observation.json",
+        "bytes": 2315,
+        "sha256": "9821fe989f0fa706553280f49981e1e74824169843feaebf7fb19983b97c289d"
+      },
+      {
+        "path": "pilot/direct-relocation-0x10000/program.out",
+        "bytes": 79,
+        "sha256": "34c0e15c2c3df2670905c003f121eb0ff434c8cca65896941144b17e1128f227"
+      },
+      {
+        "path": "pilot/direct-relocation-0x10000/result.json",
+        "bytes": 439,
+        "sha256": "b7e075223b7e35191391605aadf8c0bd212aefe823cb9274a0652516a42070fc"
+      },
+      {
+        "path": "pilot/direct-relocation-0x30000/execution.json",
+        "bytes": 858,
+        "sha256": "7289964b8904975fd6324d61e1ccc59971f04d5c12af30ac2fc71555d752e312"
+      },
+      {
+        "path": "pilot/direct-relocation-0x30000/execution.stderr",
+        "bytes": 0,
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      {
+        "path": "pilot/direct-relocation-0x30000/execution.stdout",
+        "bytes": 0,
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      {
+        "path": "pilot/direct-relocation-0x30000/observation.json",
+        "bytes": 2321,
+        "sha256": "4196fd91f25d1bebc0cb7fb136f93335063834d92cd5d3756f9b58ab83573bca"
+      },
+      {
+        "path": "pilot/direct-relocation-0x30000/program.out",
+        "bytes": 79,
+        "sha256": "34c0e15c2c3df2670905c003f121eb0ff434c8cca65896941144b17e1128f227"
+      },
+      {
+        "path": "pilot/direct-relocation-0x30000/result.json",
+        "bytes": 443,
+        "sha256": "65fea2fa09882cb2896f050763b32d332750b83c31045d7906e18c2337952f3f"
+      },
+      {
+        "path": "pilot/hello-O0-run/execution.json",
+        "bytes": 832,
+        "sha256": "23d86d3a608c78386b790adc03064ce91cc9b1935c2c863686626a3e65557c87"
+      },
+      {
+        "path": "pilot/hello-O0-run/execution.stderr",
+        "bytes": 0,
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      {
+        "path": "pilot/hello-O0-run/execution.stdout",
+        "bytes": 15,
+        "sha256": "f312e84807fcc1182013d3abf378aeb4ec0b736f0b3432625ee87ab1ad68307c"
+      },
+      {
+        "path": "pilot/hello-O0-run/observation.json",
+        "bytes": 2281,
+        "sha256": "c2d5168d75685720e2cd14bb7dd353915768277bbba0f1932d4e00f0d22b02fc"
+      },
+      {
+        "path": "pilot/hello-O0-run/program.out",
+        "bytes": 3776,
+        "sha256": "b1cf48d081a0c419ecd64263f37cc67a59788ef8e2aa76ae8a9c45aa177998ad"
+      },
+      {
+        "path": "pilot/hello-O0-run/result.json",
+        "bytes": 449,
+        "sha256": "9f8a0f08147d2bd5b84e94375b45431394424b3d0092e5c8cb24b09cc5d703e2"
+      },
+      {
+        "path": "pilot/hello-O0/compile.json",
+        "bytes": 568,
+        "sha256": "f88a43dd7500aae0b17624a61416f298cd8a794499f3e4d3930abab42af231b3"
+      },
+      {
+        "path": "pilot/hello-O0/compile.stderr",
+        "bytes": 0,
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      {
+        "path": "pilot/hello-O0/compile.stdout",
+        "bytes": 0,
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      {
+        "path": "pilot/hello-O0/main.c",
+        "bytes": 81,
+        "sha256": "bb11109424fef6bd970b3e0561be71ecdf1e2eae32b22b20c3b908ec0dc13efa"
+      },
+      {
+        "path": "pilot/hello-O0/program.out",
+        "bytes": 3776,
+        "sha256": "b1cf48d081a0c419ecd64263f37cc67a59788ef8e2aa76ae8a9c45aa177998ad"
+      },
+      {
+        "path": "pilot/hello-O1-run/execution.json",
+        "bytes": 833,
+        "sha256": "aefceb1ae1fefdcc059159f77fc2a9fd3b1da57e3e52c7b618a93dcf486b40f9"
+      },
+      {
+        "path": "pilot/hello-O1-run/execution.stderr",
+        "bytes": 0,
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      {
+        "path": "pilot/hello-O1-run/execution.stdout",
+        "bytes": 15,
+        "sha256": "f312e84807fcc1182013d3abf378aeb4ec0b736f0b3432625ee87ab1ad68307c"
+      },
+      {
+        "path": "pilot/hello-O1-run/observation.json",
+        "bytes": 2282,
+        "sha256": "a51ff4798abbd00914ce57df91d0e7a7dff0785ec6d038e9f247caaa602c9a78"
+      },
+      {
+        "path": "pilot/hello-O1-run/program.out",
+        "bytes": 3776,
+        "sha256": "b1cf48d081a0c419ecd64263f37cc67a59788ef8e2aa76ae8a9c45aa177998ad"
+      },
+      {
+        "path": "pilot/hello-O1-run/result.json",
+        "bytes": 449,
+        "sha256": "9f8a0f08147d2bd5b84e94375b45431394424b3d0092e5c8cb24b09cc5d703e2"
+      },
+      {
+        "path": "pilot/hello-O1/compile.json",
+        "bytes": 569,
+        "sha256": "cdf58022872784aff11addafb86bfe380c6dd1fc1ebabfef29cad234f1d7e734"
+      },
+      {
+        "path": "pilot/hello-O1/compile.stderr",
+        "bytes": 0,
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      {
+        "path": "pilot/hello-O1/compile.stdout",
+        "bytes": 0,
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      {
+        "path": "pilot/hello-O1/main.c",
+        "bytes": 81,
+        "sha256": "bb11109424fef6bd970b3e0561be71ecdf1e2eae32b22b20c3b908ec0dc13efa"
+      },
+      {
+        "path": "pilot/hello-O1/program.out",
+        "bytes": 3776,
+        "sha256": "b1cf48d081a0c419ecd64263f37cc67a59788ef8e2aa76ae8a9c45aa177998ad"
+      },
+      {
+        "path": "pilot/integers-O0-run/execution.json",
+        "bytes": 839,
+        "sha256": "e487ecce8a4654ac74627eb362ed73f811b2de7c48cd896350d06dfb6ba25baa"
+      },
+      {
+        "path": "pilot/integers-O0-run/execution.stderr",
+        "bytes": 0,
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      {
+        "path": "pilot/integers-O0-run/execution.stdout",
+        "bytes": 33,
+        "sha256": "ded7c05c476d476ea41db44248c01980f2ebec8786cfe2ec08c60eabcefa75f9"
+      },
+      {
+        "path": "pilot/integers-O0-run/observation.json",
+        "bytes": 2340,
+        "sha256": "c5d8b38fa31854902224488f21d3d9abc958489b4381e83468b8013198094c17"
+      },
+      {
+        "path": "pilot/integers-O0-run/program.out",
+        "bytes": 16711,
+        "sha256": "1d946790e23d88387acf265e96615d87aa85a4fce5d0fa39f0a70292d5977b88"
+      },
+      {
+        "path": "pilot/integers-O0-run/result.json",
+        "bytes": 452,
+        "sha256": "269c91110dfeeb9e2453f8200b2534ad2e4a7a120ee782d7b98617753bdd4d74"
+      },
+      {
+        "path": "pilot/integers-O0/compile.json",
+        "bytes": 568,
+        "sha256": "d4a3f161ad4244dd3141ecf7a8f15bccecd04eca393548ecbc0afae018c4d0ce"
+      },
+      {
+        "path": "pilot/integers-O0/compile.stderr",
+        "bytes": 0,
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      {
+        "path": "pilot/integers-O0/compile.stdout",
+        "bytes": 0,
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      {
+        "path": "pilot/integers-O0/main.c",
+        "bytes": 578,
+        "sha256": "f86acea18ad279e37a2bf51b83f850f026784dfcfc2b7b1fa9cb836ab15afe00"
+      },
+      {
+        "path": "pilot/integers-O0/program.out",
+        "bytes": 16711,
+        "sha256": "1d946790e23d88387acf265e96615d87aa85a4fce5d0fa39f0a70292d5977b88"
+      },
+      {
+        "path": "pilot/integers-O1-run/execution.json",
+        "bytes": 837,
+        "sha256": "3dd68a6ec618e95441059841f63c32bb071967ac4af8af84126e10a9a95d8cb3"
+      },
+      {
+        "path": "pilot/integers-O1-run/execution.stderr",
+        "bytes": 0,
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      {
+        "path": "pilot/integers-O1-run/execution.stdout",
+        "bytes": 33,
+        "sha256": "ded7c05c476d476ea41db44248c01980f2ebec8786cfe2ec08c60eabcefa75f9"
+      },
+      {
+        "path": "pilot/integers-O1-run/observation.json",
+        "bytes": 2338,
+        "sha256": "9ac9ea48a992e734c04c20d54ba19b75cd1f29db577775cd51324cf3f00c29c4"
+      },
+      {
+        "path": "pilot/integers-O1-run/program.out",
+        "bytes": 16711,
+        "sha256": "1d946790e23d88387acf265e96615d87aa85a4fce5d0fa39f0a70292d5977b88"
+      },
+      {
+        "path": "pilot/integers-O1-run/result.json",
+        "bytes": 452,
+        "sha256": "269c91110dfeeb9e2453f8200b2534ad2e4a7a120ee782d7b98617753bdd4d74"
+      },
+      {
+        "path": "pilot/integers-O1/compile.json",
+        "bytes": 568,
+        "sha256": "11431ebb7b85fcd4ec0e092ac296502ad19664dfab03789614fa5d894d777d94"
+      },
+      {
+        "path": "pilot/integers-O1/compile.stderr",
+        "bytes": 0,
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      {
+        "path": "pilot/integers-O1/compile.stdout",
+        "bytes": 0,
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      {
+        "path": "pilot/integers-O1/main.c",
+        "bytes": 578,
+        "sha256": "f86acea18ad279e37a2bf51b83f850f026784dfcfc2b7b1fa9cb836ab15afe00"
+      },
+      {
+        "path": "pilot/integers-O1/program.out",
+        "bytes": 16711,
+        "sha256": "1d946790e23d88387acf265e96615d87aa85a4fce5d0fa39f0a70292d5977b88"
+      },
+      {
+        "path": "pilot/loader-images/bad-magic.out",
+        "bytes": 79,
+        "sha256": "e2939f6d2c2e2bc50e88fdfbc9356532b2010a5846cf35cf7017d416191b126a"
+      },
+      {
+        "path": "pilot/loader-images/cross-allocation-long-read.out",
+        "bytes": 42,
+        "sha256": "ce48890b704a67150ee72d6d0b853b23e1aa37cd163bcf6a5433fbf0d13bfc27"
+      },
+      {
+        "path": "pilot/loader-images/exit-zero.out",
+        "bytes": 79,
+        "sha256": "34c0e15c2c3df2670905c003f121eb0ff434c8cca65896941144b17e1128f227"
+      },
+      {
+        "path": "pilot/loader-images/odd-relocation.out",
+        "bytes": 79,
+        "sha256": "39ca629eb6df3723a73db8ad9f223bb3b65d1aaf51e4ff081dbebf407ab9110e"
+      },
+      {
+        "path": "pilot/loader-images/relocated-pointer-outside-allocation.out",
+        "bytes": 79,
+        "sha256": "58273c1524d8df4349156a314a7c0001310e69cdd424b6742ffc93ac385b6c06"
+      },
+      {
+        "path": "pilot/loader-images/relocation-crosses-payload.out",
+        "bytes": 79,
+        "sha256": "bdb2ead6b210ef0dff2e9f6d5d7f44b0f996122911fdd8454d96b7bbe459f250"
+      },
+      {
+        "path": "pilot/loader-images/reserved-trap-vector-read.out",
+        "bytes": 42,
+        "sha256": "f91e9bdf14cf6c356ef862ad17bfd696241a8bb8eadf2ba82a65a4f4be6ea95a"
+      },
+      {
+        "path": "pilot/loader-images/segments-exceed-allocation.out",
+        "bytes": 79,
+        "sha256": "81d712c1fca59ea63fa8a5587ae5b046b3f0ecf0f9645d1b3b14f8d7d6960fb9"
+      },
+      {
+        "path": "pilot/loader-images/short-header.out",
+        "bytes": 31,
+        "sha256": "97a609f58e4f07f70f3d7c467d43a2e8b50af7a4cba430b2d520d71b083bce79"
+      },
+      {
+        "path": "pilot/loader-images/stopped-cpu.out",
+        "bytes": 40,
+        "sha256": "fce98a1c73fbbfc20715100f91f6da2b2a5daa2371365566333c91caf0744008"
+      },
+      {
+        "path": "pilot/loader-images/text-size-overflow.out",
+        "bytes": 79,
+        "sha256": "8352a48a1a702ef78f0b49cdcd22d94ed03e11ed4eb59baa1287b1db3131969b"
+      },
+      {
+        "path": "pilot/loader-images/trailing-relocation-byte.out",
+        "bytes": 80,
+        "sha256": "fa59847d21805a18513371a4d67654601e0d63815f330a2baaa96c923a011ed6"
+      },
+      {
+        "path": "pilot/loader-images/truncated-initialized-segment.out",
+        "bytes": 73,
+        "sha256": "11dcc993f30ecc8eb36ccdbc6272aab18b87a96b12618502dd700494576fef9a"
+      },
+      {
+        "path": "pilot/loader-images/unfinished-relocation-extension.out",
+        "bytes": 336,
+        "sha256": "9e226d5c72b0099a0369998bc521424e77d4f371244901e201edab832d4b82e9"
+      },
+      {
+        "path": "pilot/loader-images/unsupported-receive.out",
+        "bytes": 79,
+        "sha256": "e6c96a0b1a18c390281bdca7495fee83e12004695c348ed4b1fd8a28595fc29d"
+      },
+      {
+        "path": "pilot/loader-images/unsupported-send.out",
+        "bytes": 79,
+        "sha256": "2641615e3b51a86e72c08ce98e5ed6f9a63c1752a13680d63706155494f2bbd7"
+      },
+      {
+        "path": "pilot/loader-images/unsupported-trap.out",
+        "bytes": 38,
+        "sha256": "7316ada70d57581d123c77b8867c990fb9173e29642e32ee4a39b4a13902f229"
+      },
+      {
+        "path": "pilot/loader-images/unterminated-relocation.out",
+        "bytes": 78,
+        "sha256": "dd8d52dcfb96fc0890b9a86b0458e5dc2b8126524d9318fec4416ddae129b167"
+      },
+      {
+        "path": "pilot/loader-images/wrong-header-size.out",
+        "bytes": 79,
+        "sha256": "372ef844d3869bad1e43650c07bd9e2487d350d5a3522525f457c695f56511e7"
+      },
+      {
+        "path": "pilot/odd-relocation/execution.json",
+        "bytes": 836,
+        "sha256": "8d2935fb59364e5a93a5476a767212e0eaebf5bc7b15241303919ad8ba3cc607"
+      },
+      {
+        "path": "pilot/odd-relocation/execution.stderr",
+        "bytes": 0,
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      {
+        "path": "pilot/odd-relocation/execution.stdout",
+        "bytes": 0,
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      {
+        "path": "pilot/odd-relocation/observation.json",
+        "bytes": 2341,
+        "sha256": "578aac2b5cc3a1c67504f7617f86aba8b12df9b8933fdd33feb12e718e8caddc"
+      },
+      {
+        "path": "pilot/odd-relocation/program.out",
+        "bytes": 79,
+        "sha256": "39ca629eb6df3723a73db8ad9f223bb3b65d1aaf51e4ff081dbebf407ab9110e"
+      },
+      {
+        "path": "pilot/odd-relocation/result.json",
+        "bytes": 512,
+        "sha256": "540bb405f73b30697d6bf020e11aec62c9b541b15a7f32ea2c83286be195243a"
+      },
+      {
+        "path": "pilot/output-limit/execution.json",
+        "bytes": 826,
+        "sha256": "9182475045f8a04ca26fb25549dd2c7b9a3e1a5b9083ca55d0b453b503653b15"
+      },
+      {
+        "path": "pilot/output-limit/execution.stderr",
+        "bytes": 0,
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      {
+        "path": "pilot/output-limit/execution.stdout",
+        "bytes": 0,
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      {
+        "path": "pilot/output-limit/observation.json",
+        "bytes": 2327,
+        "sha256": "6f49e53356d875d34d5aab33e066bf74afcac0de40d2ea540f048c60e697e22e"
+      },
+      {
+        "path": "pilot/output-limit/program.out",
+        "bytes": 947,
+        "sha256": "c4199e4996b69b21b0fe6eb2558326667a17924f65dcc0f735eb07e8ee3ba2b3"
+      },
+      {
+        "path": "pilot/output-limit/result.json",
+        "bytes": 521,
+        "sha256": "f9f73d7c8fcaf6bd38abf46498c0824ab45226c62cef638f7a04e0b52fe47b6e"
+      },
+      {
+        "path": "pilot/qualification.json",
+        "bytes": 303743,
+        "sha256": "570c461d766cd5a642ce2cc2c4464617d3667f28bda74445734a93dfdebc5d91"
+      },
+      {
+        "path": "pilot/relocated-pointer-outside-allocation/execution.json",
+        "bytes": 879,
+        "sha256": "32b6175b6a0530070ad459910d9cf0fbc37f1a5d04731f5346455f475037b534"
+      },
+      {
+        "path": "pilot/relocated-pointer-outside-allocation/execution.stderr",
+        "bytes": 0,
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      {
+        "path": "pilot/relocated-pointer-outside-allocation/execution.stdout",
+        "bytes": 0,
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      {
+        "path": "pilot/relocated-pointer-outside-allocation/observation.json",
+        "bytes": 2466,
+        "sha256": "f68bc46f76f0d9f7fabf476efaecc7a6a59f8a91b197bb33dfa578b9358e5995"
+      },
+      {
+        "path": "pilot/relocated-pointer-outside-allocation/program.out",
+        "bytes": 79,
+        "sha256": "58273c1524d8df4349156a314a7c0001310e69cdd424b6742ffc93ac385b6c06"
+      },
+      {
+        "path": "pilot/relocated-pointer-outside-allocation/result.json",
+        "bytes": 506,
+        "sha256": "999f249c52512348bc2911ab46649ad52ad8acb1c73391f42c0c07108299eed8"
+      },
+      {
+        "path": "pilot/relocation-crosses-payload/execution.json",
+        "bytes": 859,
+        "sha256": "cf0857dd1eaf3cc831fd81129d44f1480e62591f89b142a360e26817a95a0adb"
+      },
+      {
+        "path": "pilot/relocation-crosses-payload/execution.stderr",
+        "bytes": 0,
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      {
+        "path": "pilot/relocation-crosses-payload/execution.stdout",
+        "bytes": 0,
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      {
+        "path": "pilot/relocation-crosses-payload/observation.json",
+        "bytes": 2412,
+        "sha256": "be558bbd841f34d80b1741b6c53c7790e9e17006449056f9058918c951ef9c1f"
+      },
+      {
+        "path": "pilot/relocation-crosses-payload/program.out",
+        "bytes": 79,
+        "sha256": "bdb2ead6b210ef0dff2e9f6d5d7f44b0f996122911fdd8454d96b7bbe459f250"
+      },
+      {
+        "path": "pilot/relocation-crosses-payload/result.json",
+        "bytes": 512,
+        "sha256": "540bb405f73b30697d6bf020e11aec62c9b541b15a7f32ea2c83286be195243a"
+      },
+      {
+        "path": "pilot/reserved-trap-vector-read/execution.json",
+        "bytes": 858,
+        "sha256": "ea82101b002ad00663156543cda14941723ad6b977df7ef827b33935118ca1fc"
+      },
+      {
+        "path": "pilot/reserved-trap-vector-read/execution.stderr",
+        "bytes": 0,
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      {
+        "path": "pilot/reserved-trap-vector-read/execution.stdout",
+        "bytes": 0,
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      {
+        "path": "pilot/reserved-trap-vector-read/observation.json",
+        "bytes": 2419,
+        "sha256": "329800320b12e1db1feb146951fc05b506101fad22b9b05e07ecaacf6437072d"
+      },
+      {
+        "path": "pilot/reserved-trap-vector-read/program.out",
+        "bytes": 42,
+        "sha256": "f91e9bdf14cf6c356ef862ad17bfd696241a8bb8eadf2ba82a65a4f4be6ea95a"
+      },
+      {
+        "path": "pilot/reserved-trap-vector-read/result.json",
+        "bytes": 518,
+        "sha256": "2637f95f034848efe802d02314481f12d95ac0e04a302c5da5c38bc9eaafb7e9"
+      },
+      {
+        "path": "pilot/run-instruction-limit/execution.json",
+        "bytes": 846,
+        "sha256": "06512cdb6e6817265a3bfa82ee9434737660bcb22903223795861e54a623f9e1"
+      },
+      {
+        "path": "pilot/run-instruction-limit/execution.stderr",
+        "bytes": 0,
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      {
+        "path": "pilot/run-instruction-limit/execution.stdout",
+        "bytes": 5,
+        "sha256": "72b9b90d61a6d03b8ac54cdaceab6c546f85ed48937bf87de5ed88be4ab953e1"
+      },
+      {
+        "path": "pilot/run-instruction-limit/observation.json",
+        "bytes": 2407,
+        "sha256": "1ccc4e957175aca7b36ea425322fb72dc7d32b453dbef0d80672577f537e1df7"
+      },
+      {
+        "path": "pilot/run-instruction-limit/program.out",
+        "bytes": 951,
+        "sha256": "f6c41d1bb7ac3f759b99f472f6cda5675e50acf7980962173da969c98ee914a4"
+      },
+      {
+        "path": "pilot/run-instruction-limit/result.json",
+        "bytes": 532,
+        "sha256": "bfe47e1d7431455435332ac2b116393c4812f7d67e82f74d8991bd32690604af"
+      },
+      {
+        "path": "pilot/run-invalid-memory-span/execution.json",
+        "bytes": 853,
+        "sha256": "a94454d8ae3b203099fc3dd4b22c527d428173e041dfa9d319378cc69e696e0d"
+      },
+      {
+        "path": "pilot/run-invalid-memory-span/execution.stderr",
+        "bytes": 0,
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      {
+        "path": "pilot/run-invalid-memory-span/execution.stdout",
+        "bytes": 0,
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      {
+        "path": "pilot/run-invalid-memory-span/observation.json",
+        "bytes": 2429,
+        "sha256": "cd6394088df38e31fe76ae2e8737ca6292729357559f3c66b75fc42a90df4001"
+      },
+      {
+        "path": "pilot/run-invalid-memory-span/program.out",
+        "bytes": 912,
+        "sha256": "431fb007a420e55adf4532918b4d8e888d12c458a8d5a6dc092ce0f3f6ec7c1a"
+      },
+      {
+        "path": "pilot/run-invalid-memory-span/result.json",
+        "bytes": 540,
+        "sha256": "8af06fad69bb7142479f01d53f0468aeea65e5d3ebbc164716f0607bbbccb3a9"
+      },
+      {
+        "path": "pilot/run-nonzero-exit/execution.json",
+        "bytes": 837,
+        "sha256": "010b72e21febe96b7aeede30e9f646f8eb969b8bff7d8e99f3587e2946fdefad"
+      },
+      {
+        "path": "pilot/run-nonzero-exit/execution.stderr",
+        "bytes": 0,
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      {
+        "path": "pilot/run-nonzero-exit/execution.stdout",
+        "bytes": 3,
+        "sha256": "a12b7cb43c9d9134b5bb1b35e9096b66775d9e92e7611d1cc92b02edd6782a87"
+      },
+      {
+        "path": "pilot/run-nonzero-exit/observation.json",
+        "bytes": 2271,
+        "sha256": "12b5b8de113f33a4cc4b91b93178392a4884629fc5cd1c18db9d976eaca29190"
+      },
+      {
+        "path": "pilot/run-nonzero-exit/program.out",
+        "bytes": 947,
+        "sha256": "c484e220ac5c2c98b7b5a33923509f41bab95ed0ddf1f88b6ce8539ac5386490"
+      },
+      {
+        "path": "pilot/run-nonzero-exit/result.json",
+        "bytes": 444,
+        "sha256": "c91b8879517bc1570bb94d8fc6f7530ab970bbf97b7f6b426662f29a823749d2"
+      },
+      {
+        "path": "pilot/run-stderr/execution.json",
+        "bytes": 828,
+        "sha256": "1cc4918a5f79805213ce8380ba108c66f6881eb086c7b78cfd62fa5aa776d675"
+      },
+      {
+        "path": "pilot/run-stderr/execution.stderr",
+        "bytes": 4,
+        "sha256": "2f04b3a77625532f0d36a27e3c3a97d307133a910f4ab2bec0e55b7cf0440965"
+      },
+      {
+        "path": "pilot/run-stderr/execution.stdout",
+        "bytes": 3,
+        "sha256": "a12b7cb43c9d9134b5bb1b35e9096b66775d9e92e7611d1cc92b02edd6782a87"
+      },
+      {
+        "path": "pilot/run-stderr/observation.json",
+        "bytes": 2246,
+        "sha256": "9e9ca64cb55e4e532af0ef2dcdc16086b893dd2be5a586cdf962d075082bdcf2"
+      },
+      {
+        "path": "pilot/run-stderr/program.out",
+        "bytes": 989,
+        "sha256": "050cec54e7f60ab69ef5f1c50f6e8d66ffe49cea80bc2cb33b6ea9c992ecf9e0"
+      },
+      {
+        "path": "pilot/run-stderr/result.json",
+        "bytes": 444,
+        "sha256": "0391593b281d64a0295273f3dc19575295060da21f200f8b55395651c8e1d9a5"
+      },
+      {
+        "path": "pilot/run-success/execution.json",
+        "bytes": 829,
+        "sha256": "a5ed7118bba9d01ab9a9760fc23e8760785249c0622d6e6a0890efbe3eda0948"
+      },
+      {
+        "path": "pilot/run-success/execution.stderr",
+        "bytes": 0,
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      {
+        "path": "pilot/run-success/execution.stdout",
+        "bytes": 3,
+        "sha256": "a12b7cb43c9d9134b5bb1b35e9096b66775d9e92e7611d1cc92b02edd6782a87"
+      },
+      {
+        "path": "pilot/run-success/observation.json",
+        "bytes": 2243,
+        "sha256": "95c6dbaef29896ad75bf9a833ce152130b7ca502c977d1f194f542544733ea7f"
+      },
+      {
+        "path": "pilot/run-success/program.out",
+        "bytes": 947,
+        "sha256": "c4199e4996b69b21b0fe6eb2558326667a17924f65dcc0f735eb07e8ee3ba2b3"
+      },
+      {
+        "path": "pilot/run-success/result.json",
+        "bytes": 444,
+        "sha256": "c6c79f2430819ebf55da7fdb2f8edb20d415fa1e82c43fa82742e827d7a394e6"
+      },
+      {
+        "path": "pilot/run-unsupported-syscall/execution.json",
+        "bytes": 854,
+        "sha256": "1c360dff67f20dd4e2377ed1148ee41a2269918eb36c105d8a59ad4fb29706e9"
+      },
+      {
+        "path": "pilot/run-unsupported-syscall/execution.stderr",
+        "bytes": 0,
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      {
+        "path": "pilot/run-unsupported-syscall/execution.stdout",
+        "bytes": 0,
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      {
+        "path": "pilot/run-unsupported-syscall/observation.json",
+        "bytes": 2411,
+        "sha256": "dd7906f8e44a48744b1f6cf28c47d4a34095121f663cc6a23532fed607f8349a"
+      },
+      {
+        "path": "pilot/run-unsupported-syscall/program.out",
+        "bytes": 955,
+        "sha256": "4bb6ccdcd5d966a39eb1d67a6b6e21a38be2048ef7478dacd2750f3d5c115e51"
+      },
+      {
+        "path": "pilot/run-unsupported-syscall/result.json",
+        "bytes": 527,
+        "sha256": "5e64cc891e50a839e08cebb6a7b974f31ecd568dd3d9c4ce097828fa4b27eac9"
+      },
+      {
+        "path": "pilot/run-wrong-output/execution.json",
+        "bytes": 839,
+        "sha256": "ae66f1444d399205025306b7d0d97946c879f8983c72975f930069f13b842778"
+      },
+      {
+        "path": "pilot/run-wrong-output/execution.stderr",
+        "bytes": 0,
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      {
+        "path": "pilot/run-wrong-output/execution.stdout",
+        "bytes": 6,
+        "sha256": "70fe0cc3d60b592d78de7e8eb42b919fe0733bf3adcf50c3104aad90afd07c55"
+      },
+      {
+        "path": "pilot/run-wrong-output/observation.json",
+        "bytes": 2279,
+        "sha256": "d916c0f70f36bd6882277b5d1fa9093a072ffdc9e95019465b5f47360a9fa7e4"
+      },
+      {
+        "path": "pilot/run-wrong-output/program.out",
+        "bytes": 951,
+        "sha256": "52a48542e593d7bb2a264fcec151d4de95313af8b05e5afbfb8dae715408613f"
+      },
+      {
+        "path": "pilot/run-wrong-output/result.json",
+        "bytes": 444,
+        "sha256": "6dfdc60796238f06417e32149ba6ad1f95511e141a4d98c422fa4e988d939290"
+      },
+      {
+        "path": "pilot/runner-build.json",
+        "bytes": 2149193,
+        "sha256": "3646ddf339ebc764cc4fe6538f8806d3a3850ad34ce9c33da38fb10d7b485575"
+      },
+      {
+        "path": "pilot/segments-exceed-allocation/execution.json",
+        "bytes": 860,
+        "sha256": "c1e989691fdeb9454771a11be515632e40f92d54e98aca7c47977a432119562a"
+      },
+      {
+        "path": "pilot/segments-exceed-allocation/execution.stderr",
+        "bytes": 0,
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      {
+        "path": "pilot/segments-exceed-allocation/execution.stdout",
+        "bytes": 0,
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      {
+        "path": "pilot/segments-exceed-allocation/observation.json",
+        "bytes": 2406,
+        "sha256": "fa2737032cdc710c3c35c52b6377fdc0fad76a592e694147d6c3cbfa739ee9d2"
+      },
+      {
+        "path": "pilot/segments-exceed-allocation/program.out",
+        "bytes": 79,
+        "sha256": "81d712c1fca59ea63fa8a5587ae5b046b3f0ecf0f9645d1b3b14f8d7d6960fb9"
+      },
+      {
+        "path": "pilot/segments-exceed-allocation/result.json",
+        "bytes": 505,
+        "sha256": "b4e1f7e296033d5a24697ab3317cea943b9d2699fd09a5b968fab0d945566d06"
+      },
+      {
+        "path": "pilot/short-header/execution.json",
+        "bytes": 832,
+        "sha256": "0f95acc641c8388fe72675128f525005bebfc49e108fc0ad23351e9a4e52054a"
+      },
+      {
+        "path": "pilot/short-header/execution.stderr",
+        "bytes": 0,
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      {
+        "path": "pilot/short-header/execution.stdout",
+        "bytes": 0,
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      {
+        "path": "pilot/short-header/observation.json",
+        "bytes": 2308,
+        "sha256": "d7bb23f44e6084fa77beb6f74093d5e415f6b0eda5f7596d10d0450a805a364b"
+      },
+      {
+        "path": "pilot/short-header/program.out",
+        "bytes": 31,
+        "sha256": "97a609f58e4f07f70f3d7c467d43a2e8b50af7a4cba430b2d520d71b083bce79"
+      },
+      {
+        "path": "pilot/short-header/result.json",
+        "bytes": 491,
+        "sha256": "8f0665e390ce22a65f391eab0789875b73a4739309cb425e4cc0b7f19be37149"
+      },
+      {
+        "path": "pilot/stopped-cpu/execution.json",
+        "bytes": 829,
+        "sha256": "8ecfa6f2e94a81fbfde65b0b807b5d409f80d5917721d692db308a747eb4ec64"
+      },
+      {
+        "path": "pilot/stopped-cpu/execution.stderr",
+        "bytes": 0,
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      {
+        "path": "pilot/stopped-cpu/execution.stdout",
+        "bytes": 0,
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      {
+        "path": "pilot/stopped-cpu/observation.json",
+        "bytes": 2323,
+        "sha256": "b3ee323e65b5638419227d94641f382916c038a437a8380c3aa47f6d8f8654ae"
+      },
+      {
+        "path": "pilot/stopped-cpu/program.out",
+        "bytes": 40,
+        "sha256": "fce98a1c73fbbfc20715100f91f6da2b2a5daa2371365566333c91caf0744008"
+      },
+      {
+        "path": "pilot/stopped-cpu/result.json",
+        "bytes": 513,
+        "sha256": "47314bf8390432a36426cf9b780aeca198680c653beb521c26691fdbcb1013fa"
+      },
+      {
+        "path": "pilot/text-size-overflow/execution.json",
+        "bytes": 844,
+        "sha256": "9b100eb54c306635f3606c7936fbf7734a847c86b112fd057f378b083c000b9f"
+      },
+      {
+        "path": "pilot/text-size-overflow/execution.stderr",
+        "bytes": 0,
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      {
+        "path": "pilot/text-size-overflow/execution.stdout",
+        "bytes": 0,
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      {
+        "path": "pilot/text-size-overflow/observation.json",
+        "bytes": 2362,
+        "sha256": "db8c42c8986bf92e4a3087d1217f7578e10e311c284e6a36125d7e9d7a4a1a52"
+      },
+      {
+        "path": "pilot/text-size-overflow/program.out",
+        "bytes": 79,
+        "sha256": "8352a48a1a702ef78f0b49cdcd22d94ed03e11ed4eb59baa1287b1db3131969b"
+      },
+      {
+        "path": "pilot/text-size-overflow/result.json",
+        "bytes": 509,
+        "sha256": "826406157f2ee9ca048f596657389c99b0d3a0d0382941aba8b7f90040bc98bb"
+      },
+      {
+        "path": "pilot/trailing-relocation-byte/execution.json",
+        "bytes": 856,
+        "sha256": "3cffb4a2b4609afa25b9e16a95baf3729ba177c3079bd77df6ea641e78c5f3b3"
+      },
+      {
+        "path": "pilot/trailing-relocation-byte/execution.stderr",
+        "bytes": 0,
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      {
+        "path": "pilot/trailing-relocation-byte/execution.stdout",
+        "bytes": 0,
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      {
+        "path": "pilot/trailing-relocation-byte/observation.json",
+        "bytes": 2388,
+        "sha256": "9809707a1b34bdb3c6f625fdb9065b93356e3d4a71b3cf5b595dd899895d99e3"
+      },
+      {
+        "path": "pilot/trailing-relocation-byte/program.out",
+        "bytes": 80,
+        "sha256": "fa59847d21805a18513371a4d67654601e0d63815f330a2baaa96c923a011ed6"
+      },
+      {
+        "path": "pilot/trailing-relocation-byte/result.json",
+        "bytes": 499,
+        "sha256": "6327b5e0b99a34b2fecf2f181004e9c6ae1f4e177f66f541fd32ded5bb14410d"
+      },
+      {
+        "path": "pilot/truncated-initialized-segment/execution.json",
+        "bytes": 865,
+        "sha256": "9c08da651bd951f112e4369dea02aa0d075c6dd146b154284502aecfaf5edaa2"
+      },
+      {
+        "path": "pilot/truncated-initialized-segment/execution.stderr",
+        "bytes": 0,
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      {
+        "path": "pilot/truncated-initialized-segment/execution.stdout",
+        "bytes": 0,
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      {
+        "path": "pilot/truncated-initialized-segment/observation.json",
+        "bytes": 2422,
+        "sha256": "09519a27e00dac499173863a63a5e2e64838611b9f38da488fbff843a2ac3505"
+      },
+      {
+        "path": "pilot/truncated-initialized-segment/program.out",
+        "bytes": 73,
+        "sha256": "11dcc993f30ecc8eb36ccdbc6272aab18b87a96b12618502dd700494576fef9a"
+      },
+      {
+        "path": "pilot/truncated-initialized-segment/result.json",
+        "bytes": 504,
+        "sha256": "e9c1e28221abe83d7fd9c2b4bc419bab474cac09ec6f5c668705bcc19e0fba29"
+      },
+      {
+        "path": "pilot/unfinished-relocation-extension/execution.json",
+        "bytes": 870,
+        "sha256": "df9ebe44d4fe1b7924a189255217ec0114c53b61f3219a42889e6df73cc8dea2"
+      },
+      {
+        "path": "pilot/unfinished-relocation-extension/execution.stderr",
+        "bytes": 0,
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      {
+        "path": "pilot/unfinished-relocation-extension/execution.stdout",
+        "bytes": 0,
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      {
+        "path": "pilot/unfinished-relocation-extension/observation.json",
+        "bytes": 2431,
+        "sha256": "f2f4ae1df81c4d11802cdc0eb275c3b2fa081335d5bbe523294b5e57414bd305"
+      },
+      {
+        "path": "pilot/unfinished-relocation-extension/program.out",
+        "bytes": 336,
+        "sha256": "9e226d5c72b0099a0369998bc521424e77d4f371244901e201edab832d4b82e9"
+      },
+      {
+        "path": "pilot/unfinished-relocation-extension/result.json",
+        "bytes": 499,
+        "sha256": "798756e025289cbabfa741b56a9eea9b5216dae3507dee7bb6b36e9f4b2154f8"
+      },
+      {
+        "path": "pilot/unsupported-receive/execution.json",
+        "bytes": 846,
+        "sha256": "11e41117a312769c6ca411f24f09d2799ecce966329d3b989d348bd5f3fb41bf"
+      },
+      {
+        "path": "pilot/unsupported-receive/execution.stderr",
+        "bytes": 0,
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      {
+        "path": "pilot/unsupported-receive/execution.stdout",
+        "bytes": 0,
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      {
+        "path": "pilot/unsupported-receive/observation.json",
+        "bytes": 2384,
+        "sha256": "3db06d98d0c337bed823aa574a70227271e8a9b09fadf93df196a8661a6f72d5"
+      },
+      {
+        "path": "pilot/unsupported-receive/program.out",
+        "bytes": 79,
+        "sha256": "e6c96a0b1a18c390281bdca7495fee83e12004695c348ed4b1fd8a28595fc29d"
+      },
+      {
+        "path": "pilot/unsupported-receive/result.json",
+        "bytes": 525,
+        "sha256": "efecddaaa012ccf87f8342cde7198103e6bcb605c2f0fac841ce061faf245b04"
+      },
+      {
+        "path": "pilot/unsupported-send/execution.json",
+        "bytes": 838,
+        "sha256": "bd56acd20c2755819b4767dab870954529545f5af6cd28a9bceed6eac27a9ebd"
+      },
+      {
+        "path": "pilot/unsupported-send/execution.stderr",
+        "bytes": 0,
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      {
+        "path": "pilot/unsupported-send/execution.stdout",
+        "bytes": 0,
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      {
+        "path": "pilot/unsupported-send/observation.json",
+        "bytes": 2364,
+        "sha256": "263f6dcc9846f25f6aee984165833b0dfa80235724a19f7e6f133e7297fe2f2f"
+      },
+      {
+        "path": "pilot/unsupported-send/program.out",
+        "bytes": 79,
+        "sha256": "2641615e3b51a86e72c08ce98e5ed6f9a63c1752a13680d63706155494f2bbd7"
+      },
+      {
+        "path": "pilot/unsupported-send/result.json",
+        "bytes": 525,
+        "sha256": "efecddaaa012ccf87f8342cde7198103e6bcb605c2f0fac841ce061faf245b04"
+      },
+      {
+        "path": "pilot/unsupported-trap/execution.json",
+        "bytes": 840,
+        "sha256": "ecd3d2c326785b62302b839d753e43e37d4fe6627690e8f6f9bdfa9f9b1143e6"
+      },
+      {
+        "path": "pilot/unsupported-trap/execution.stderr",
+        "bytes": 0,
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      {
+        "path": "pilot/unsupported-trap/execution.stdout",
+        "bytes": 0,
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      {
+        "path": "pilot/unsupported-trap/observation.json",
+        "bytes": 2381,
+        "sha256": "cc5d18b25a11068dbae9a5498717a426e5bee0624d2b93fca5564006a387d36b"
+      },
+      {
+        "path": "pilot/unsupported-trap/program.out",
+        "bytes": 38,
+        "sha256": "7316ada70d57581d123c77b8867c990fb9173e29642e32ee4a39b4a13902f229"
+      },
+      {
+        "path": "pilot/unsupported-trap/result.json",
+        "bytes": 534,
+        "sha256": "bc3e63df87a840d6024a40fde32a3feebd6a2b8adf3eb63c5291cb1c474c2f23"
+      },
+      {
+        "path": "pilot/unterminated-relocation/execution.json",
+        "bytes": 854,
+        "sha256": "368d9f4b169e74407951bee71667558ea2c59d23cadc264f21f8d8419f27ca6c"
+      },
+      {
+        "path": "pilot/unterminated-relocation/execution.stderr",
+        "bytes": 0,
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      {
+        "path": "pilot/unterminated-relocation/execution.stdout",
+        "bytes": 0,
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      {
+        "path": "pilot/unterminated-relocation/observation.json",
+        "bytes": 2370,
+        "sha256": "dc3315d9120a74ac51cc18be326a95c23078d8875add63ca758fa09170322f54"
+      },
+      {
+        "path": "pilot/unterminated-relocation/program.out",
+        "bytes": 78,
+        "sha256": "dd8d52dcfb96fc0890b9a86b0458e5dc2b8126524d9318fec4416ddae129b167"
+      },
+      {
+        "path": "pilot/unterminated-relocation/result.json",
+        "bytes": 487,
+        "sha256": "bc2abda2198f0080e71e5a625b845617f598926ead5c71e46ca4f249441f69a8"
+      },
+      {
+        "path": "pilot/wrong-header-size/execution.json",
+        "bytes": 842,
+        "sha256": "e14153a87335d410d15cebbcd7eecfc5057a03cc6f01d99b113387dffedf4cd7"
+      },
+      {
+        "path": "pilot/wrong-header-size/execution.stderr",
+        "bytes": 0,
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      {
+        "path": "pilot/wrong-header-size/execution.stdout",
+        "bytes": 0,
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      {
+        "path": "pilot/wrong-header-size/observation.json",
+        "bytes": 2338,
+        "sha256": "5dc776f8f22a6d228acec30f4a615a0e82d83686989273e7bc774932e6856b45"
+      },
+      {
+        "path": "pilot/wrong-header-size/program.out",
+        "bytes": 79,
+        "sha256": "372ef844d3869bad1e43650c07bd9e2487d350d5a3522525f457c695f56511e7"
+      },
+      {
+        "path": "pilot/wrong-header-size/result.json",
+        "bytes": 491,
+        "sha256": "8f0665e390ce22a65f391eab0789875b73a4739309cb425e4cc0b7f19be37149"
+      },
+      {
+        "path": "process-cleanup/nested-graceful-cleanup/nested-compiler.stderr",
+        "bytes": 0,
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      {
+        "path": "process-cleanup/nested-graceful-cleanup/nested-compiler.stdout",
+        "bytes": 0,
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      {
+        "path": "process-cleanup/nested-graceful-cleanup/outer.json",
+        "bytes": 1948,
+        "sha256": "3f4a41f21b2ce9026763bb927d633cf241b4a7ed37b04bea64ecc7a397f97bff"
+      },
+      {
+        "path": "process-cleanup/nested-graceful-cleanup/outer.stderr",
+        "bytes": 845,
+        "sha256": "af6069c51100de71c7d6bad986fe1680c9fa05d2a66abbdf7fcc28a015583db8"
+      },
+      {
+        "path": "process-cleanup/nested-graceful-cleanup/outer.stdout",
+        "bytes": 0,
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      {
+        "path": "process-cleanup/nested-graceful-cleanup/processes.json",
+        "bytes": 44,
+        "sha256": "8d4bd925cc01277110a24ca4d2aa94c5b5c55bc223270a8d7a5fd9c96c414898"
+      },
+      {
+        "path": "process-cleanup/nested-graceful-cleanup/writes.log",
+        "bytes": 484,
+        "sha256": "a2b60c24859456062a91d0a28fda58bca673243e022a632cfb699e2eafeaf055"
+      },
+      {
+        "path": "process-cleanup/old-kill-only/nested-compiler.stderr",
+        "bytes": 0,
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      {
+        "path": "process-cleanup/old-kill-only/nested-compiler.stdout",
+        "bytes": 0,
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      {
+        "path": "process-cleanup/old-kill-only/outer.stderr",
+        "bytes": 0,
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      {
+        "path": "process-cleanup/old-kill-only/outer.stdout",
+        "bytes": 0,
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      {
+        "path": "process-cleanup/old-kill-only/processes.json",
+        "bytes": 44,
+        "sha256": "fcbe8f2d12b82673c7e2411cd50a6021191238b29eb31761545bf571e21358ae"
+      },
+      {
+        "path": "process-cleanup/old-kill-only/writes.log",
+        "bytes": 594,
+        "sha256": "7f94208fb54edd6c6a1812bbfb83fb2de7d953226238eaf3d1b2544175af3a26"
+      },
+      {
+        "path": "process-cleanup/summary.json",
+        "bytes": 3240,
+        "sha256": "23be59266dcf402c66bc8f5d4461d27e71db262db3e98f67f528c53a6c8a6178"
+      },
+      {
+        "path": "runner-build.json",
+        "bytes": 2149193,
+        "sha256": "3646ddf339ebc764cc4fe6538f8806d3a3850ad34ce9c33da38fb10d7b485575"
+      },
+      {
+        "path": "runner-build/build.ninja",
+        "bytes": 27249,
+        "sha256": "cc9d88ff71614bb0ecab9985365a63d9f1c3218af7cd8dc3128c7e64795e6ff2"
+      },
+      {
+        "path": "runner-build/compile_commands.json",
+        "bytes": 7742,
+        "sha256": "8d9cdbf894d51dfb2b8469a077b1696a55fd5b82ea7a632abab1303cf80b8306"
+      },
+      {
+        "path": "runner-build/plat/linux68k/emu/+m68k_engine/m68k.h",
+        "bytes": 15458,
+        "sha256": "2d0776c2311af7ecfabff3857b4309c22df2a15c6d990e2a38b3d775a592cca8"
+      },
+      {
+        "path": "runner-build/plat/linux68k/emu/+m68k_engine/m68k_in.c",
+        "bytes": 239087,
+        "sha256": "ada6d4b48b2f528d1b7d4beb5bad11cf82846f7d74ba909284ef100abe004333"
+      },
+      {
+        "path": "runner-build/plat/linux68k/emu/+m68k_engine/m68kconf.h",
+        "bytes": 8705,
+        "sha256": "d830e7a547c3b5e181096abbbb8db43946935325d5f9f7842cb2f6871fc3a2f3"
+      },
+      {
+        "path": "runner-build/plat/linux68k/emu/+m68k_engine/m68kcpu.c",
+        "bytes": 52159,
+        "sha256": "340a41204884106f81e2d360a1027243fe6bf1fa0f006442cf0901f836148d86"
+      },
+      {
+        "path": "runner-build/plat/linux68k/emu/+m68k_engine/m68kcpu.h",
+        "bytes": 68154,
+        "sha256": "1b6706426babfc7062db117843bc6bc0abc8cfada4b04cc8bdbb7d3e809c0cbc"
+      },
+      {
+        "path": "runner-build/plat/linux68k/emu/+m68k_engine/m68kdasm.c",
+        "bytes": 111007,
+        "sha256": "4226a5efd2fe68a1e3f4ff1e0db56ebd9fc288d4ba2dc45dfcac6ef79be8ab55"
+      },
+      {
+        "path": "runner-build/plat/linux68k/emu/+m68k_engine/m68kfpu.c",
+        "bytes": 37719,
+        "sha256": "77e7c7f053a59f0e8af72355dac952470c63c7c281b848470eb85bf579a91774"
+      },
+      {
+        "path": "runner-build/plat/linux68k/emu/+m68k_engine/m68kmake",
+        "bytes": 65624,
+        "sha256": "a09ec5fa35debe34cd7f3c89d8607e4fb325ec89165fcd91263ea8ef9b3607a4"
+      },
+      {
+        "path": "runner-build/plat/linux68k/emu/+m68k_engine/m68kmmu.h",
+        "bytes": 9002,
+        "sha256": "66bdbef424dc672c79d316cad6060d487a9cd574b0c12d008e82505a4a27df89"
+      },
+      {
+        "path": "runner-build/plat/linux68k/emu/+m68k_engine/m68kops.c",
+        "bytes": 795311,
+        "sha256": "e150f446e87d34afa7766c94a22d8e91e986edb3dd33fc818fe555200e4bf361"
+      },
+      {
+        "path": "runner-build/plat/linux68k/emu/+m68k_engine/m68kops.h",
+        "bytes": 772,
+        "sha256": "f7a4709892d071901c677afafbab575fd99945c76cf1e9869789b54fac13199a"
+      },
+      {
+        "path": "runner-build/plat/linux68k/emu/+m68kmake/m68kmake",
+        "bytes": 65624,
+        "sha256": "a09ec5fa35debe34cd7f3c89d8607e4fb325ec89165fcd91263ea8ef9b3607a4"
+      },
+      {
+        "path": "runner-build/plat/linux68k/emu/+support_hdr/m68kfpu.c",
+        "bytes": 37719,
+        "sha256": "77e7c7f053a59f0e8af72355dac952470c63c7c281b848470eb85bf579a91774"
+      },
+      {
+        "path": "runner-build/plat/linux68k/emu/+support_hdr/m68kmmu.h",
+        "bytes": 9002,
+        "sha256": "66bdbef424dc672c79d316cad6060d487a9cd574b0c12d008e82505a4a27df89"
+      },
+      {
+        "path": "runner-build/plat/linux68k/emu/+support_hdr/softfloat/mamesf.h",
+        "bytes": 2856,
+        "sha256": "0060a07e2a2292bb98a79917a8ddd02ae3225173ce37d919eb7e76a8cc661aac"
+      },
+      {
+        "path": "runner-build/plat/linux68k/emu/+support_hdr/softfloat/milieu.h",
+        "bytes": 2232,
+        "sha256": "48da7850cbd2481c3d87f7bde42815d0e64d08a2772afb847b5f91d90afcf9be"
+      },
+      {
+        "path": "runner-build/plat/linux68k/emu/+support_hdr/softfloat/softfloat.h",
+        "bytes": 17855,
+        "sha256": "5cf048506ee233be66e1ec0ce7f15e0184e3758c14c41829a7f3ab0195f7b509"
+      },
+      {
+        "path": "runner-build/plat/minix68k/emu/+emu/emu",
+        "bytes": 2400760,
+        "sha256": "711ce303fd3ff38ff9136bb35d54397a8ce83212adec3d1fcd4fb393ecf05c52"
+      },
+      {
+        "path": "source-after-pilot.json",
+        "bytes": 2002956,
+        "sha256": "b902e7bf990e2b181057f722bf0fd5d981209661e6d52a7e28aef1011e1177bf"
+      },
+      {
+        "path": "source-after-runner.json",
+        "bytes": 2002956,
+        "sha256": "b902e7bf990e2b181057f722bf0fd5d981209661e6d52a7e28aef1011e1177bf"
+      },
+      {
+        "path": "source-after-staging-retention.json",
+        "bytes": 2002956,
+        "sha256": "b902e7bf990e2b181057f722bf0fd5d981209661e6d52a7e28aef1011e1177bf"
+      },
+      {
+        "path": "source-before.json",
+        "bytes": 2002956,
+        "sha256": "b902e7bf990e2b181057f722bf0fd5d981209661e6d52a7e28aef1011e1177bf"
+      },
+      {
+        "path": "summary.json",
+        "bytes": 14064,
+        "sha256": "c61e7e4f92b93666427c1d31a38ceb078a860dbf4359a7b0fc36b3a46a7ca14d"
+      }
+    ]
+  },
+  "auditor": {
+    "bytes": 38399,
+    "sha256": "6c4375c08b0c6cbfb9f4d0bc8c56af190a8f1d96d717dcf7be9fc052edc7bf0e"
+  },
+  "errors": [],
+  "limits": [
+    "Retained-byte/source audit only; no new compiler, CPU or browser execution.",
+    "Four native C cells and 29 controls; no 28-cell MINIX matrix, operating-system or hardware claim.",
+    "Compiler package source and clean runner/harness source retain distinct identities.",
+    "The compiler staging archive is a separately identified copy, not the original package or Actions ZIP.",
+    "Recorded host build-tool identities/version output are preserved; their binaries are not retained or independently rebuilt.",
+    "Independent fixed controls and original output bytes are checked; a result receipt is not a CPU instruction trace.",
+    "Git inventories are checked against pinned objects, independent of the current working tree."
+  ]
+}

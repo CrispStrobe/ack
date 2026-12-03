@@ -11,9 +11,11 @@ support claim.
 **Current priority (2026-12-03): implement and qualify the bounded
 [MINIX68K C pilot](doc/WASM-REMAINING-EXECUTION-PLAN.md).**
 Its [implementation continuation](doc/WASM-MINIX68K-PILOT-2026-12-03.md)
-is saved in PR #127. It adds a separately bounded native runner and independent
-controls for the four existing C cells; clean-source qualification and delivery
-remain open. The complete 28-cell MINIX matrix is a later scope.
+is saved in PR #127. Clean runner/harness source `de76f10e` passes all four
+existing C cells, 29 independent controls and the process-cleanup regression.
+Independent source/raw-byte audit and complete portable replay also pass.
+Remote CI and guarded delivery remain open; the complete 28-cell MINIX matrix
+is a later scope.
 DOS386 PR #126 is delivered at `ea20570b4`, with the exact reviewed candidate
 tree and both remote `main`/`default` refs verified. The
 [delivery receipt](doc/audit/2026-12-03/dos386-matrix/delivery-review/completed-delivery.json)

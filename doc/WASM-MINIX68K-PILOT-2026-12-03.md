@@ -1,8 +1,10 @@
 # Bounded MINIX68K C application pilot
 
-Status: implementation and independent controls are saved in
-[PR #127](https://github.com/CrispStrobe/ack/pull/127). Final clean-source
-qualification, applicable CI and delivery are still required at this checkpoint.
+Status: the native C pilot is locally qualified at clean runner/harness source
+`de76f10ef2007a730adfa2a76f29a15b26ddd6ae`, with four C cells, 29 independent
+controls, two process-cleanup controls, independent retained-byte verification
+and a complete portable replay. Applicable remote CI and guarded delivery
+remain open in [PR #127](https://github.com/CrispStrobe/ack/pull/127).
 The preceding [DOS386 delivery](WASM-DOS386-MATRIX-2026-12-03.md) is complete
 at `ea20570b4`, with both remote refs and its exact reviewed tree verified.
 
@@ -96,7 +98,45 @@ During development, the first trial used an older manual runner and reached
 the 30-second bound on the actual STOP control after four C cases and 24
 controls had passed. A rebuilt runner passed four C cases and all 29 controls.
 That first observation remains a failed development trial. These exploratory
-results do not replace the required clean-source build and final receipts.
+results remain separate from the clean-source qualification below.
+
+## Clean local qualification and retained evidence
+
+The [build/test receipt](audit/2026-12-03/minix68k-pilot/local-de76f10e/qualification-summary.json)
+records a clean 9,632-entry runner/harness source inventory at `de76f10e`,
+SHA-256 `c6a7fcecf1ca0e0f6580af81c87e7f8d96b85277d52264a81b5c932d63889296`.
+The declared AB/Ninja rule built a fresh native runner; the gate verified
+unchanged source across building, retaining the compiler and running the pilot.
+
+The local native compiler is the separately authenticated Linux CI package
+from source `51c3e61b`, run `47036603042`, artifact `15687435567`. Its original
+source inventory has 9,530 entries. All 770 extracted compiler files and modes
+were checked against that package and then retained for portable verification.
+This local gate does not relabel the earlier package as a new compiler build.
+The remote gate instead builds the native compiler from the new source.
+
+| Local gate | Observed result |
+| --- | --- |
+| Existing C matrix cells | Four checked compilations/executions; exact stdout, empty stderr and guest exit zero |
+| Guest, loader and oracle controls | 29 passed; 33 total raw execution observations including the four C cells |
+| Process cleanup | Old kill-only cleanup demonstrably leaked descendants and late writes; current cleanup stopped both descendants and stabilized the evidence |
+| Independent retained-byte audit | 9,632 runner/harness source entries, 9,530 compiler source entries, 770 compiler files/modes, all 33 raw executions and 52 command records verified |
+| Auditor controls | Original evidence accepted; six altered variants rejected, including nonzero guest status with host exit zero and repaired hashes |
+| Portable replay | All five archive parts, 375 files, 39,587,380 raw bytes and permission modes verified; independent audit passed again after extraction |
+
+The [audit and reproduction guide](audit/2026-12-03/minix68k-pilot/README.md)
+links the original audit, explicit rejection controls and relocated replay.
+The complete local evidence archive is 19,586,256 bytes, SHA-256
+`40f6661cd938e6056bac040f87066e54a8181080b1896c14aa454a670cd8fa0c`.
+It includes the original raw compiler staging archive, compiled runner,
+generated sources, build commands, receipts and guest observations. It has its
+own identity, separate from the original native package or an Actions ZIP.
+
+The [failed development trial](audit/2026-12-03/minix68k-pilot/development/first-stop-timeout.json)
+retains its four passing C cases and 24 completed controls before the STOP
+timeout. Its raw observations are not promoted to final qualification. The
+later source/binary binding prevents that old-runner/new-source mismatch from
+passing the final gate.
 
 ## Build and reproduction
 
