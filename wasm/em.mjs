@@ -1,6 +1,7 @@
-/* Run an EM44 load image in ACK's full checked EM interpreter (em_int), with a
- * fresh worker and interpreter instance for each run. The interpreter has no
- * instruction budget; the deadline and worker termination bound execution. */
+/* Run an EM22 or EM44 load image in ACK's full checked EM interpreter (em_int), with a
+ * fresh worker and interpreter instance for each run. The deadline and worker
+ * termination bound every run; an optional instructionLimit is a deterministic
+ * em_int instruction budget (em_int -n) that ends the run as INSTRUCTION_LIMIT. */
 export const EM_LIMITS = Object.freeze({
   artifactBytes: 16 * 1024 * 1024,
   stdinBytes: 1024 * 1024,
@@ -10,6 +11,7 @@ export const EM_LIMITS = Object.freeze({
   maximumOutputBytes: 4 * 1024 * 1024,
   defaultTimeoutMs: 30000,
   maximumTimeoutMs: 300000,
+  maximumInstructions: 1e12,
 });
 
 export const EM_FILE_NAME = /^[A-Za-z0-9_][A-Za-z0-9_.-]{0,63}$/;
@@ -43,7 +45,7 @@ function normalize(request) {
   if (!request || typeof request !== 'object' || Array.isArray(request)) {
     throw failure('TypeError', 'INVALID_REQUEST', 'Supply an EM run request');
   }
-  const supported = new Set(['artifact', 'stdin', 'args', 'files', 'maxOutputBytes']);
+  const supported = new Set(['artifact', 'stdin', 'args', 'files', 'maxOutputBytes', 'instructionLimit']);
   for (const key of Object.keys(request)) {
     if (!supported.has(key)) throw failure('TypeError', 'UNSUPPORTED_OPTION', `Unsupported runner option: ${key}`);
   }
@@ -98,12 +100,15 @@ function normalize(request) {
     artifact: Uint8Array.from(request.artifact), model: `em${word}${pointer}`, stdin, args: [...args], files,
     maxOutputBytes: integer(request.maxOutputBytes ?? EM_LIMITS.defaultOutputBytes,
       EM_LIMITS.maximumOutputBytes, 'maxOutputBytes'),
+    instructionLimit: request.instructionLimit === undefined ? null
+      : integer(request.instructionLimit, EM_LIMITS.maximumInstructions, 'instructionLimit'),
   };
 }
 
 /** Buffered console input/output and an ephemeral flat working directory. No
  * host directories or environment are exposed. Guest nonzero exits are results;
- * host limits, interpreter failures and cancellation are errors. Error
+ * host limits (including INSTRUCTION_LIMIT when request.instructionLimit EM
+ * instructions have run), interpreter failures and cancellation are errors. Error
  * stdout/stderr, when present, are Uint8Array values like result streams.
  */
 export function createEmRunner({baseURL = new URL('./', import.meta.url), timeoutMs = EM_LIMITS.defaultTimeoutMs} = {}) {

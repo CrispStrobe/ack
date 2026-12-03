@@ -2,7 +2,7 @@
 import assert from 'node:assert/strict';
 import {readFile, writeFile} from 'node:fs/promises';
 import {createCompiler, readableEmModel} from '../../wasm/ack.mjs';
-import {createEmRunner, emLoadImageModel} from '../../wasm/em.mjs';
+import {EM_LIMITS, createEmRunner, emLoadImageModel} from '../../wasm/em.mjs';
 
 const fixture = await readFile(new URL('../external-em/program.e', import.meta.url));
 const fixture22 = await readFile(new URL('../external-em/program22.e', import.meta.url));
@@ -76,6 +76,17 @@ await control('runner-refuses-path-file', () => run({artifact: image(4, 4),
     files: {'../x': new Uint8Array(1)}}, 'INVALID_REQUEST'));
 await control('runner-refuses-step-option', () => run({artifact: image(4, 4), maxSteps: 10},
     'UNSUPPORTED_OPTION'));
+await control('runner-accepts-instruction-limit', async () => {
+    await run({artifact: image(4, 4), instructionLimit: 1}, 'ABORTED');
+    await run({artifact: image(4, 4), instructionLimit: EM_LIMITS.maximumInstructions}, 'ABORTED');
+});
+for (const [label, value] of [['zero', 0], ['negative', -5], ['fraction', 2.5], ['string', '1000'],
+    ['nan', NaN], ['infinite', Infinity], ['null', null], ['over-maximum', EM_LIMITS.maximumInstructions + 1], ['unsafe', 2 ** 53]]) {
+    await control(`runner-refuses-instruction-limit-${label}`, () =>
+        run({artifact: image(4, 4), instructionLimit: value}, 'INVALID_REQUEST'));
+}
+await control('runner-accepts-absent-instruction-limit', () =>
+    run({artifact: image(4, 4), instructionLimit: undefined}, 'ABORTED'));
 await control('runner-refuses-oversized-stdin', () => run({artifact: image(4, 4),
     stdin: new Uint8Array(1024 * 1024 + 1)}, 'INPUT_LIMIT'));
 compiler.dispose();

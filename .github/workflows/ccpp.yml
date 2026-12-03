@@ -63,6 +63,8 @@ jobs:
         name: ack-external-em-${{ github.sha }}
         path: .obj/external-em/report.json
         if-no-files-found: warn
+    - name: Check the em_int instruction budget
+      run: python3 scripts/test-em-int-budget.py --staging .obj/staging --output .obj/em-int-budget
     - name: Check 8080 range checks and resumable traps
       run: >-
         python3 scripts/test-i80-ranges.py --staging .obj/staging

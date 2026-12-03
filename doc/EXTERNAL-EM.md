@@ -127,12 +127,14 @@ defines. Readable input runs through the packaged `em_encode` stage. The
 public `createEmRunner()` (`em.mjs`) executes EM22 and EM44 load images in the
 full EM interpreter. Use `createCpmRunner()` for the CP/M `.COM` output. See
 [the Wasm guide](WASM.md#run-an-external-em-program).
-`tests/wasm/external-em.mjs` requires the fixture's exact output and status
+`tests/wasm/external-em.mjs` checks the fixtures' exact output and status
 through the Wasm compiler and runners, byte equality with native ACK for all
 four targets at `-O0`/`-O1`, compact input, and timeout, cancellation,
-output-limit and recovery controls in Node workers. CI includes those checks
-in the Wasm release workflow.
+output-limit, instruction-limit (`instructionLimit`, `INSTRUCTION_LIMIT`)
+and recovery controls in Node workers. CI includes those checks in the Wasm
+release workflow. A local Chromium check covered EM44 compile, run, timeout,
+and recovery.
 
-Not covered yet: EM24, EM22 browser-engine qualification, other native targets (including
-the 16-bit `pc86`/`msdos86` routes), a browser-engine gate for the EM runner,
-and mixed-language calls beyond the C runtime.
+Not covered yet: EM24, other native targets (including the 16-bit
+`pc86`/`msdos86` routes), a browser-engine gate for the EM runner, and
+mixed-language calls beyond the C runtime.

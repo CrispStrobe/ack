@@ -55,6 +55,21 @@ For ignoring more than one trap, several \fB\-I\fP flags are needed.
 The argument \fIfile\fP is the name of a file on which the messages will
 appear.
 The default file name is \fIint.mess\fP.
+.IP \fB\-n\fP\fIN\fP
+Execute at most \fIN\fP EM instructions (a decimal number).
+\fB\-n0\fP, like omitting the option, means no limit.
+A value that is not a plain decimal number in the range of an unsigned
+long long is refused with exit status 1 before the program runs.
+When the program would execute instruction \fIN\fP+1, the machine stops:
+the interpreter writes
+`\fIint\fP: instruction limit of \fIN\fP exceeded' to standard error
+and a message to the message file, then terminates itself with the signal
+SIGXCPU (shell status 152), without a core file.
+Since a program can exit with any status, a signal, rather than an exit
+status, distinguishes this outcome from a normal exit and from a trap
+(status 1).
+Where the interpreter cannot terminate by SIGXCPU (the WebAssembly build)
+it exits with status 152 instead and notifies its host directly.
 .IP \fB\-r\fP\fIN\fP
 Determines the size of the Function Return Area.
 Default: 2 \(mu pointer size.
