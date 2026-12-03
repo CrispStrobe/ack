@@ -1,0 +1,125 @@
+{
+  "observedAtUtc": "2026-12-03 20:46:58 UTC",
+  "qualificationSource": "68ea90ee35ea307e9a7d95fd6a3e03864f769403",
+  "qualificationTree": "50332b29b07e97d3fb745a96b21e63cff1894ad8",
+  "nativeCheckout": "d42044089a6b8bebc420cdc2eb4a7f6fe26cf385",
+  "runs": [
+    {
+      "id": 47175844407,
+      "name": "Wasm hosted compiler",
+      "event": "push",
+      "status": "completed",
+      "conclusion": "success",
+      "headSha": "68ea90ee35ea307e9a7d95fd6a3e03864f769403",
+      "runAttempt": 1,
+      "createdAt": "2026-12-03T18:37:13Z",
+      "updatedAt": "2026-12-03T20:02:25Z",
+      "url": "https://github.com/CrispStrobe/ack/actions/runs/47175844407"
+    },
+    {
+      "id": 47175844406,
+      "name": "C/C++ CI",
+      "event": "push",
+      "status": "completed",
+      "conclusion": "success",
+      "headSha": "68ea90ee35ea307e9a7d95fd6a3e03864f769403",
+      "runAttempt": 1,
+      "createdAt": "2026-12-03T18:37:13Z",
+      "updatedAt": "2026-12-03T19:07:03Z",
+      "url": "https://github.com/CrispStrobe/ack/actions/runs/47175844406"
+    },
+    {
+      "id": 47175844409,
+      "name": "cuf64 runtime",
+      "event": "push",
+      "status": "completed",
+      "conclusion": "success",
+      "headSha": "68ea90ee35ea307e9a7d95fd6a3e03864f769403",
+      "runAttempt": 1,
+      "createdAt": "2026-12-03T18:37:13Z",
+      "updatedAt": "2026-12-03T19:02:21Z",
+      "url": "https://github.com/CrispStrobe/ack/actions/runs/47175844409"
+    },
+    {
+      "id": 47175844509,
+      "name": "Brickwright DOS and CP/M compile matrix",
+      "event": "push",
+      "status": "completed",
+      "conclusion": "success",
+      "headSha": "68ea90ee35ea307e9a7d95fd6a3e03864f769403",
+      "runAttempt": 1,
+      "createdAt": "2026-12-03T18:37:13Z",
+      "updatedAt": "2026-12-03T19:03:19Z",
+      "url": "https://github.com/CrispStrobe/ack/actions/runs/47175844509"
+    },
+    {
+      "id": 47175863337,
+      "name": "C/C++ CI",
+      "event": "pull_request",
+      "status": "completed",
+      "conclusion": "success",
+      "headSha": "68ea90ee35ea307e9a7d95fd6a3e03864f769403",
+      "runAttempt": 2,
+      "createdAt": "2026-12-03T18:37:19Z",
+      "updatedAt": "2026-12-03T20:26:46Z",
+      "url": "https://github.com/CrispStrobe/ack/actions/runs/47175863337"
+    },
+    {
+      "id": 47175863934,
+      "name": "cuf64 runtime",
+      "event": "pull_request",
+      "status": "completed",
+      "conclusion": "success",
+      "headSha": "68ea90ee35ea307e9a7d95fd6a3e03864f769403",
+      "runAttempt": 1,
+      "createdAt": "2026-12-03T18:37:19Z",
+      "updatedAt": "2026-12-03T19:21:32Z",
+      "url": "https://github.com/CrispStrobe/ack/actions/runs/47175863934"
+    },
+    {
+      "id": 47175863368,
+      "name": "Brickwright DOS and CP/M compile matrix",
+      "event": "pull_request",
+      "status": "completed",
+      "conclusion": "success",
+      "headSha": "68ea90ee35ea307e9a7d95fd6a3e03864f769403",
+      "runAttempt": 1,
+      "createdAt": "2026-12-03T18:37:19Z",
+      "updatedAt": "2026-12-03T19:16:15Z",
+      "url": "https://github.com/CrispStrobe/ack/actions/runs/47175863368"
+    }
+  ],
+  "externalMainChange": {
+    "pullRequest": 148,
+    "mergedAtUtc": "2026-12-03T20:37:16Z",
+    "head": "86472a9116c6750db79524a144ba7e86c5a5f254",
+    "merge": "7938d152b58e0c483d30877be7dc52ed2849d683"
+  },
+  "currentW64Reconciliation": {
+    "commit": "333e3903f0c44f0f2d051d59b58579239dd61b38",
+    "tree": "fcf07749998e5a6f72630d1559ff820bf0e7132b",
+    "parents": [
+      "5d761e53bfd296d1a7b65bbce55cebf550f1e4c2",
+      "7938d152b58e0c483d30877be7dc52ed2849d683",
+      "4a42ef5e0a434b67208d79e1f241faba4cc5b0ac"
+    ],
+    "status": "new composition; fresh CI pending, no qualification transferred from 68ea90ee",
+    "requestedRuns": {
+      "wasm": 47199427057,
+      "linux": 47199426853,
+      "numerical": 47199426872,
+      "consumers": 47199427035,
+      "nativePr": 47199440737
+    }
+  },
+  "em64Continuation": {
+    "pr": 149,
+    "currentSource": "bd8bdd8c8fd5cc29c12e3d414d78b81d86e7e692",
+    "currentTree": "7e2009021169669e53c4dc74b7ae11a474912bc8",
+    "qualifiedEarlierLocalSource": "aa99ef23c00769e61d129bf07dd7128d670fbb5f",
+    "earlierParserCases": 343,
+    "earlierNativeChecks": 76,
+    "earlierRuntimeImages": 36,
+    "currentCombinedHostedQualification": "pending"
+  }
+}

@@ -1,0 +1,28 @@
+--- original/review-numerical.py
++++ current/review-numerical-68ea.py
+@@ -12,11 +12,11 @@
+ import subprocess
+ import zipfile
+ 
+-PR = '53493b99d0c7ebe9825f8f5f2930c0461c54d8b4'
+-PUSH = '2bb507e47fb596ac3484b3312cafc6d5ddc727f9'
+-TREE = 'beb057a9e7f3204e1446e94450f2329f678ad632'
+-ZIP_SHA = '0028666bd3d72ffc7f622a2de95f83ce81403b4818fcc7e78880b428bb4e906e'
+-ZIP_SIZE = 2069235
++PR = '68ea90ee35ea307e9a7d95fd6a3e03864f769403'
++PUSH = '68ea90ee35ea307e9a7d95fd6a3e03864f769403'
++TREE = '50332b29b07e97d3fb745a96b21e63cff1894ad8'
++ZIP_SHA = 'b2754ca087a3ffef86c5850470e1a208cbaa1e8f902d13a6276b28117bc3c359'
++ZIP_SIZE = 2069315
+ EMPTY = hashlib.sha256(b'').hexdigest()
+ TARGETS = ['linux386', 'linux68k']
+ LEVELS = [0, 1, 6]
+@@ -59,7 +59,7 @@
+         'schema': 'ack-independent-w64-numerical-audit-v1',
+         'observedAtUtc': datetime.now(timezone.utc).isoformat(),
+         'passed': False,
+-        'artifact': {'id': 15755281006, 'runId': 47157527520, 'jobId': 144435546105,
++        'artifact': {'id': 15760434224, 'runId': 47175844409, 'jobId': 144501338525,
+                      'name': 'ack-c-runtime-' + PR, 'sha256': ZIP_SHA, 'bytes': ZIP_SIZE},
+         'sources': {'eventHead': PUSH, 'actualHarnessCheckout': PR, 'actualCompilerSource': PR,
+                     'tree': TREE, 'actualSourceMethod': 'Retained git-derived wide-integers source/compilerSource identities; clean status; constants harness identity.',

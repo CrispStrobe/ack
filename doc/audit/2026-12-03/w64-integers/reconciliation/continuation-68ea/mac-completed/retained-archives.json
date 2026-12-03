@@ -1,0 +1,70 @@
+{
+  "archives": [
+    {
+      "artifactId": 15769465542,
+      "filename": "artifact-15769465542.zip",
+      "bytes": 49445,
+      "sha256": "03cff3c320cff72f6413df5fe8f3e1396529f4136e7d91de9450a0819fb50fca",
+      "parts": [
+        {
+          "path": "artifacts/artifact-15769465542.zip",
+          "bytes": 49445,
+          "sha256": "03cff3c320cff72f6413df5fe8f3e1396529f4136e7d91de9450a0819fb50fca"
+        }
+      ]
+    },
+    {
+      "artifactId": 15769992054,
+      "filename": "artifact-15769992054.zip",
+      "bytes": 1379711,
+      "sha256": "1b5bf7a970cccb3e8ef061f056671c45de2b7d846a6b6ea336416e1e142f7d96",
+      "parts": [
+        {
+          "path": "artifacts/artifact-15769992054.zip.part-00",
+          "bytes": 262144,
+          "sha256": "b3d710bdeda1487418df3581efc50b6e54093dc52d2d88e13e7bc941bc1051e2"
+        },
+        {
+          "path": "artifacts/artifact-15769992054.zip.part-01",
+          "bytes": 262144,
+          "sha256": "e1a1c2a0589a000b5c66d02b1a83809622b39476b5760118e38173c2abc10520"
+        },
+        {
+          "path": "artifacts/artifact-15769992054.zip.part-02",
+          "bytes": 262144,
+          "sha256": "05c49a8b2d1cd982bb8b7c2d1d0a2ee86988245f0cf4a38302104388a6e760aa"
+        },
+        {
+          "path": "artifacts/artifact-15769992054.zip.part-03",
+          "bytes": 262144,
+          "sha256": "8af6e629c24291afc03210ecd82dd39fec17c1fc623668b8c2185e02b33b23a2"
+        },
+        {
+          "path": "artifacts/artifact-15769992054.zip.part-04",
+          "bytes": 262144,
+          "sha256": "a68e098ec4cb546de507f33ee0c95a2ddf0656ced93832dd340a94d80bf152e8"
+        },
+        {
+          "path": "artifacts/artifact-15769992054.zip.part-05",
+          "bytes": 68991,
+          "sha256": "17a28f44be1625d0180204e59d81982e7d99886b4e21847f7bbd3717e327052f"
+        }
+      ]
+    },
+    {
+      "artifactId": 15770831822,
+      "filename": "artifact-15770831822.zip",
+      "bytes": 8957,
+      "sha256": "670b8bad30353cca0fe0286664c3b259194400fa00d1620db1fe90aac2bb18c7",
+      "parts": [
+        {
+          "path": "artifacts/artifact-15770831822.zip",
+          "bytes": 8957,
+          "sha256": "670b8bad30353cca0fe0286664c3b259194400fa00d1620db1fe90aac2bb18c7"
+        }
+      ]
+    }
+  ],
+  "originalZipBytesPreserved": true,
+  "reconstruction": "Concatenate each archive parts array in its listed order, then verify bytes and sha256 before passing it to the audit scripts."
+}

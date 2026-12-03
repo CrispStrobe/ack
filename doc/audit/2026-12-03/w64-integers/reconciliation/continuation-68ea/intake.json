@@ -1,0 +1,378 @@
+{
+  "schema": "ack-continuation-intake-68ea90ee-v1",
+  "recordedUtc": "2026-12-03 20:19:03 UTC",
+  "qualificationStatus": "incomplete: macOS retry is running; independent inner-artifact audit outputs were lost before collection",
+  "sources": {
+    "implementation": "68ea90ee35ea307e9a7d95fd6a3e03864f769403",
+    "implementationTree": "50332b29b07e97d3fb745a96b21e63cff1894ad8",
+    "reviewHead": "5d761e53bfd296d1a7b65bbce55cebf550f1e4c2",
+    "sc01Head": "b41bc840e517ec1abeb1805c1c74e44492d357b4",
+    "main": "81627adeed23d4f65bbe4de2fd6b3b76e74d815f",
+    "windowsActualCheckout": "d42044089a6b8bebc420cdc2eb4a7f6fe26cf385",
+    "windowsTreeFromGitHubGitCommitApi": "50332b29b07e97d3fb745a96b21e63cff1894ad8",
+    "windowsParents": [
+      "81627adeed23d4f65bbe4de2fd6b3b76e74d815f",
+      "68ea90ee35ea307e9a7d95fd6a3e03864f769403"
+    ]
+  },
+  "workflows": [
+    {
+      "id": 47175844407,
+      "name": "Wasm hosted compiler",
+      "event": "push",
+      "head": "68ea90ee35ea307e9a7d95fd6a3e03864f769403",
+      "status": "completed",
+      "conclusion": "success",
+      "attempt": 1,
+      "url": "https://github.com/CrispStrobe/ack/actions/runs/47175844407",
+      "observedPhase": "initial intake before Mac retry"
+    },
+    {
+      "id": 47175844406,
+      "name": "C/C++ CI",
+      "event": "push",
+      "head": "68ea90ee35ea307e9a7d95fd6a3e03864f769403",
+      "status": "completed",
+      "conclusion": "success",
+      "attempt": 1,
+      "url": "https://github.com/CrispStrobe/ack/actions/runs/47175844406",
+      "observedPhase": "initial intake before Mac retry"
+    },
+    {
+      "id": 47175844409,
+      "name": "cuf64 runtime",
+      "event": "push",
+      "head": "68ea90ee35ea307e9a7d95fd6a3e03864f769403",
+      "status": "completed",
+      "conclusion": "success",
+      "attempt": 1,
+      "url": "https://github.com/CrispStrobe/ack/actions/runs/47175844409",
+      "observedPhase": "initial intake before Mac retry"
+    },
+    {
+      "id": 47175844509,
+      "name": "Brickwright DOS and CP/M compile matrix",
+      "event": "push",
+      "head": "68ea90ee35ea307e9a7d95fd6a3e03864f769403",
+      "status": "completed",
+      "conclusion": "success",
+      "attempt": 1,
+      "url": "https://github.com/CrispStrobe/ack/actions/runs/47175844509",
+      "observedPhase": "initial intake before Mac retry"
+    },
+    {
+      "id": 47175863337,
+      "name": "C/C++ CI",
+      "event": "pull_request",
+      "head": "68ea90ee35ea307e9a7d95fd6a3e03864f769403",
+      "status": "completed",
+      "conclusion": "failure",
+      "attempt": 1,
+      "url": "https://github.com/CrispStrobe/ack/actions/runs/47175863337",
+      "observedPhase": "initial intake before Mac retry"
+    },
+    {
+      "id": 47175863934,
+      "name": "cuf64 runtime",
+      "event": "pull_request",
+      "head": "68ea90ee35ea307e9a7d95fd6a3e03864f769403",
+      "status": "completed",
+      "conclusion": "success",
+      "attempt": 1,
+      "url": "https://github.com/CrispStrobe/ack/actions/runs/47175863934",
+      "observedPhase": "initial intake before Mac retry"
+    },
+    {
+      "id": 47175863368,
+      "name": "Brickwright DOS and CP/M compile matrix",
+      "event": "pull_request",
+      "head": "68ea90ee35ea307e9a7d95fd6a3e03864f769403",
+      "status": "completed",
+      "conclusion": "success",
+      "attempt": 1,
+      "url": "https://github.com/CrispStrobe/ack/actions/runs/47175863368",
+      "observedPhase": "initial intake before Mac retry"
+    }
+  ],
+  "macRetry": [
+    {
+      "id": 144561867921,
+      "name": "build-macos",
+      "status": "in_progress",
+      "conclusion": null,
+      "runAttempt": 2,
+      "runner": "GitHub Actions 1000546787",
+      "labels": [
+        "macos-latest"
+      ],
+      "steps": [
+        {
+          "number": 1,
+          "name": "Set up job",
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "number": 2,
+          "name": "Run actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1",
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "number": 3,
+          "name": "brew",
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "number": 4,
+          "name": "Python build dependencies",
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "number": 5,
+          "name": "Check reproducible MIPS assembler tables",
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "number": 6,
+          "name": "Preserve MIPS table reproducibility controls",
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "number": 7,
+          "name": "make",
+          "status": "in_progress",
+          "conclusion": null
+        },
+        {
+          "number": 8,
+          "name": "Preserve optimizer binary-output regression",
+          "status": "pending",
+          "conclusion": null
+        },
+        {
+          "number": 9,
+          "name": "Preserve EM library reproducibility controls",
+          "status": "pending",
+          "conclusion": null
+        },
+        {
+          "number": 18,
+          "name": "Post Run actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1",
+          "status": "pending",
+          "conclusion": null
+        }
+      ]
+    },
+    {
+      "id": 144561870035,
+      "name": "build-windows",
+      "status": "completed",
+      "conclusion": "success",
+      "runAttempt": 2,
+      "runner": "GitHub Actions 1000546456",
+      "labels": [
+        "windows-latest"
+      ],
+      "steps": [
+        {
+          "number": 1,
+          "name": "Set up job",
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "number": 2,
+          "name": "Run msys2/setup-msys2@ec48f7c5447b3140e2b088413ae3a55687bccb6e",
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "number": 3,
+          "name": "Run actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1",
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "number": 4,
+          "name": "Check reproducible MIPS assembler tables",
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "number": 5,
+          "name": "Preserve MIPS table reproducibility controls",
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "number": 6,
+          "name": "Check bounded compiler process capture",
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "number": 7,
+          "name": "build",
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "number": 8,
+          "name": "Preserve optimizer binary-output regression",
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "number": 9,
+          "name": "Preserve EM library reproducibility controls",
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "number": 10,
+          "name": "upload setup",
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "number": 20,
+          "name": "Post Run actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1",
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "number": 21,
+          "name": "Complete job",
+          "status": "completed",
+          "conclusion": "success"
+        }
+      ]
+    },
+    {
+      "id": 144561872093,
+      "name": "build-linux",
+      "status": "completed",
+      "conclusion": "skipped",
+      "runAttempt": 2,
+      "runner": null,
+      "labels": [
+        "ubuntu-24.04"
+      ],
+      "steps": []
+    }
+  ],
+  "authenticatedArtifacts": [
+    {
+      "id": 15765989235,
+      "run": 47175844407,
+      "bytes": 208331146,
+      "sha256": "32b7c308fc5764aa259e5ae6856b1752f31fe6c248de6d958bcc713477ee5a24",
+      "wholeZipDigestAndLengthMatchedGitHubMetadata": true,
+      "downloadedBytesLostWithExecutionEnvironment": true
+    },
+    {
+      "id": 15760434224,
+      "run": 47175844409,
+      "bytes": 2069315,
+      "sha256": "b2754ca087a3ffef86c5850470e1a208cbaa1e8f902d13a6276b28117bc3c359",
+      "wholeZipDigestAndLengthMatchedGitHubMetadata": true,
+      "downloadedBytesLostWithExecutionEnvironment": true
+    },
+    {
+      "id": 15765211110,
+      "run": 47175863337,
+      "bytes": 3648189,
+      "sha256": "9890be653052ec913439d96dcc2bf2479aa642c79d6e184a060fbe6688ac3513",
+      "wholeZipDigestAndLengthMatchedGitHubMetadata": true,
+      "downloadedBytesLostWithExecutionEnvironment": true
+    },
+    {
+      "id": 15763283398,
+      "run": 47175863337,
+      "bytes": 868996,
+      "sha256": "0d0c9b54b417f676a7d221d42bcf141cca7e07128ad07791de3913d810b45645",
+      "wholeZipDigestAndLengthMatchedGitHubMetadata": true,
+      "downloadedBytesLostWithExecutionEnvironment": true
+    }
+  ],
+  "retainedReportObservations": {
+    "numerical": {
+      "cleanSource": "68ea90ee35ea307e9a7d95fd6a3e03864f769403",
+      "tree": "50332b29b07e97d3fb745a96b21e63cff1894ad8",
+      "wideExecution": {
+        "passed": 84,
+        "required": 84,
+        "failed": 0
+      },
+      "constantsPerTarget": {
+        "targets": [
+          "linux386",
+          "linux68k"
+        ],
+        "checks": 147,
+        "rejections": 48,
+        "acceptances": 97,
+        "runtimeChecks": 2,
+        "failures": 0
+      }
+    },
+    "windows": {
+      "checkout": "d42044089a6b8bebc420cdc2eb4a7f6fe26cf385",
+      "rawHarnessTree": null,
+      "rawStatus": [
+        "?? ack-setup.exe"
+      ],
+      "trackedDiffSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "frontend": {
+        "checks": 145,
+        "rejections": 48,
+        "acceptances": 97,
+        "runtimeChecks": 0,
+        "failures": 0
+      },
+      "processControls": 2,
+      "installerManifestTree": "50332b29b07e97d3fb745a96b21e63cff1894ad8"
+    },
+    "wasm": {
+      "source": "68ea90ee35ea307e9a7d95fd6a3e03864f769403",
+      "dirty": false,
+      "sourceFileCount": 9682,
+      "sourceTreeSha256": "d51b9ae5b77fd2334c1375cc68abab373c8569b50d608811f5e867e95f7ddeec",
+      "manifestSha256": "0e3eb60691d823a01c87d83141d6739691fb44113c64ee960a08e874604c2f55",
+      "layout": {
+        "linked": 46,
+        "requiredFrontendRefusals": 46,
+        "failed": 0
+      },
+      "matrixPerHost": {
+        "compileCells": 592,
+        "checkedExecutions": 460,
+        "exclusions": 132
+      },
+      "hostedNativeByteMatches": 2368,
+      "externalEmStatus": "passed"
+    }
+  },
+  "independentAudit": {
+    "status": "incomplete",
+    "completed": "Whole ZIP digest/length checks and actual-source/tree observations above.",
+    "uncollected": "Previous unchanged hosted-package and full-target-matrix auditors ran but their exit codes and final report files were not collected before the execution environment was lost. Their results are not claimed as passed.",
+    "remaining": [
+      "Recover or repeat the inner-artifact auditors against these exact artifacts/source.",
+      "Finish native Windows and numerical inner-file audits.",
+      "Observe and audit actual macOS retry completion and retained artifacts."
+    ]
+  },
+  "limits": [
+    "No native64 target, full EM integer64 execution, broad SC01 completion or MINIX qualification is inferred.",
+    "Consumer-pin compiles its established compiler revision; only fork-head compiles this candidate.",
+    "Raw Windows null tree and generated-file dirtiness are preserved.",
+    "Workflow aggregate statuses and retained-report observations are distinct from independent inner-file review.",
+    "No integration or default-branch promotion is claimed by this checkpoint."
+  ]
+}
