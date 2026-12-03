@@ -963,6 +963,46 @@ The main route. Split into small, separately reviewable steps.
   and exit, 20 bytes), volatile, setjmp (6 bytes: a setjmp target saves
   all 16 pool bytes). Cycles: setjmp (2.0x, the frame and pool copy of
   the target), narrow (1.79x), table (1.58x), intrem (1.44x).
+- **M3.20 Cycles first, then size**: done (2026-12-03). Measured (stc12
+  sweep, CI): over the 38 tests both compilers pass, ACK's images go from
+  1.07x to 1.00x SDCC's cycles (959040 -> 893120 against 896064) and stay
+  at 0.82x its size (53110 -> 53005 bytes against 64302); 27 of them are
+  at or below SDCC's size (26 before).
+  - mach/i51/be/ra.h, lang/cem/libcc.ansi/i51/setjmp.s: __setjmp keeps
+    the 16 pool bytes in the jmp_buf (23 bytes on i51, setjmp.h) and
+    longjmp puts them back, so a procedure that calls setjmp saves only
+    the pool slots it uses, not the whole pool on every call, and its
+    word arguments may live there (the C front end gives it no register
+    messages). lil/sil on a pool variable go through the pointer in the
+    pool instead of .lil/.sil on the frame.
+  - A multiply by a byte constant with values live in registers below is
+    two MUL AB (.mul16 would push them); code_read8/code_read16 are MOVC
+    in place; cms 4 against 0 ORs the bytes; minus a 4-byte constant is
+    .adi4 with its negative (one routine less to link).
+  - libem: .sl4/.sr4i/.sr4u (long shifts by a run-time count) move whole
+    bytes before the bit loop; .udiv16 divides a byte by a byte with DIV
+    AB.
+  - mach/i51/tests/hot.c checks these paths (SDCC fails it: its
+    functions are not reentrant without --stack-auto; too large for
+    stc89 and stc15w).
+  Per test (bytes, cycles; SDCC in brackets): setjmp 1676 -> 1640
+  (1670), 17600 -> 11712 (8704); narrow 4846 -> 4876 (12075), 69440 ->
+  46592 (38720); table 934 -> 778 (1318), 22592 -> 11264 (14272); intrem
+  1356 -> 1368 (1585), 9152 -> 4032 (6336); intdiv 9152 -> 4032; bytediv
+  5120 -> 2944; frames 10112 -> 9280 (8576); intops 156032 -> 147584;
+  floatbench 3913 -> 3879 (3862), 526016 -> 521408; idata 1680 -> 1654
+  (1478). Costs: the shift and divide fast paths add 12 to 30 bytes where
+  linked (andbool 1823 -> 1840, volatile 1300 -> 1314, intops 2250 ->
+  2293); cases and recurse take 512 and 256 more cycles (their setjmp
+  copies the pool, and the bigger jmp_buf is cleared at reset).
+  Not done: register arguments (deferred). A faster data copy and BSS
+  clear in .start saved 130 to 500 cycles per test but cost 18 bytes in
+  every program: left out. Still above SDCC in cycles: cases (1.81x),
+  doublecmp, from_si_to_d, localinit, andbool, from_ui_to_d (1.3x to
+  1.4x, mostly .start's data copy, strcmp, conversions), setjmp (1.35x),
+  intshift (1.29x). In size: idata (1.12x, long compares through
+  .cms4), frames (1.09x), utf8 (1.06x), from_ui_to_d (1.06x), bug-164,
+  andbool, bug-310 (C startup and exit), volatile.
 ### M4 — Language matrix on `i51`
 
 Pascal, Modula-2 and ACK BASIC on `plat/stc12`, same cell discipline as the
