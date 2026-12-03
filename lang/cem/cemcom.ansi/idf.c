@@ -244,8 +244,12 @@ void declare_idf(struct decspecs* ds, struct declarator* dc, int lvl)
 						}
 						if (type->tp_size != (arith)-1)
 						{
-							newdef->df_address
-							    = NewLocal(type->tp_size, type->tp_align, regtype(type), sc);
+							/* word aligned when larger than a word, so that
+							   loc_init() can copy an initialiser with blm */
+							newdef->df_address = NewLocal(type->tp_size,
+							    type->tp_size > word_size && type->tp_align < word_align
+							        ? word_align : type->tp_align,
+							    regtype(type), sc);
 						}
 						break;
 					case STATIC:
