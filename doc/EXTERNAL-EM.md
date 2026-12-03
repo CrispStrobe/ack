@@ -140,8 +140,8 @@ python3 tests/external-em/check.py --staging .obj/staging \
 ## In the browser (Wasm package)
 
 The hosted compiler accepts `language: 'em'`, `runtime: 'c'` and an explicit
-model. EM22 can target `em22`, `cpm` or `pc86`, and EM44 can target `em44` or
-`linux386`. A package advertises its available targets per model.
+model. EM22 can target `em22`, `cpm`, `pc86`, or `msdos86`. EM44 can target
+`em44` or `linux386`. A package advertises its available targets per model.
 It refuses the same inputs as `scripts/external-em.py` before any worker
 starts, plus `.k` input without the compact-EM magic and preprocessor
 defines. Readable input runs through the packaged `em_encode` stage. The
@@ -150,15 +150,17 @@ full EM interpreter. Use `createCpmRunner()` for the CP/M `.COM` output. See
 [the Wasm guide](WASM.md#run-an-external-em-program).
 `tests/wasm/external-em.mjs` checks the fixtures' exact output and status
 through the Wasm compiler and runners, byte equality with native ACK for all
-five targets at `-O0`/`-O1`, compact input, and timeout, cancellation,
+six targets at `-O0`/`-O1`, compact input, and timeout, cancellation,
 output-limit, instruction-limit (`instructionLimit`, `INSTRUCTION_LIMIT`)
 and recovery controls in Node workers. CI includes those checks in the Wasm
 release workflow. A local Chromium check covered EM44 compile, run, timeout,
 and recovery.
 
-`msdos86` is a native destination only; the browser route does not offer it.
+The Wasm compiler emits a raw `.COM` for `msdos86`. Run it in DOS or a DOS emulator.
+The package checks compare the compiled bytes against native ACK, and the
+native qualification exercises the resulting program in DOSBox-X.
 
-Not covered yet: EM24, other native targets, `msdos86` in the browser, a
+Not covered yet: EM24, other native targets, a
 browser-engine gate for the EM runner, and mixed-language calls beyond the C
 runtime.
 
