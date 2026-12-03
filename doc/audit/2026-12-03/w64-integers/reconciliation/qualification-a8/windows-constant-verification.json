@@ -1,0 +1,63 @@
+{
+  "schema": "ack-w64-native-artifact-verification-v1",
+  "status": "verified_with_recorded_provenance_limits",
+  "artifact_integrity": "passed",
+  "case_checks": "passed",
+  "run_id": 47146539283,
+  "job_id": 144395986149,
+  "artifact_id": 15748629190,
+  "artifact_file": "w64-windows-15748629190.zip",
+  "artifact_bytes": 868837,
+  "artifact_sha256": "4545c593b0877e8635eb2df872e2b396d9e17b949e23b10845a4f12088331ddc",
+  "github_digest_matches": true,
+  "report_member": "wide-constants/report.json",
+  "report_sha256": "efc06a920c22529bfd942342075b88c32a4b8e37e36ca6655a8d98f9bca5a6c9",
+  "harness_source": {
+    "head": "6f155abf4fc4708f4d09c2331b51120bd5524730",
+    "tree": null,
+    "status": [
+      "?? ack-setup.exe"
+    ],
+    "tracked_diff_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "script": {
+      "path": "D:/a/ack/ack/tests/wide-integers/constant-errors.py",
+      "bytes": 22284,
+      "sha256": "a6fc454c8c5922fb17c701fafd6ed75b9154e44d7bfdb07a18a124d40ccef550"
+    }
+  },
+  "harness_script_matches_git": true,
+  "compiler_source": {
+    "declared_revision": "6f155abf4fc4708f4d09c2331b51120bd5524730",
+    "binding": "caller-declared; not inferred from the harness checkout"
+  },
+  "compiler_fingerprints_stable": 41,
+  "compiler_binary_contents_independently_rehashed": false,
+  "target_platform": "linux386",
+  "execution_requested": false,
+  "case_counts": {
+    "accept": 97,
+    "reject": 48
+  },
+  "independently_hashed_records": {
+    "sources": 145,
+    "stdout_streams": 145,
+    "stderr_streams": 145,
+    "readable_em_outputs": 97,
+    "process_streams": 4
+  },
+  "process_controls": {
+    "passed": 2,
+    "report_sha256": "a896cc581075f6bec1693a790e5e9cb40354580e47c9937b38b8b8c348d46c56",
+    "control_and_helper_match_git": true,
+    "timeout_cleanup_reported_confirmed": true,
+    "before_after_hashes_match_retained_streams": true
+  },
+  "explicit_host_os": "nt",
+  "explicit_host_architecture": null,
+  "provenance_limits": [
+    "Raw harness tree is null and is preserved as null.",
+    "Raw status contains the generated untracked ack-setup.exe; the tracked-diff digest is empty. No clean-worktree claim is made.",
+    "A separate Git commit-tree comparison establishes the PR source tree; it does not fill the missing report field."
+  ],
+  "verification_note": "Initial stricter clean/tree assertions did not match raw Windows provenance; no CI case failed. Verification retains the observed null tree and untracked installer explicitly."
+}

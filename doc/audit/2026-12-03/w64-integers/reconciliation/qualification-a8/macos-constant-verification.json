@@ -1,0 +1,45 @@
+{
+  "schema": "ack-w64-native-artifact-verification-v1",
+  "status": "passed",
+  "run_id": 47146539283,
+  "job_id": 144395986675,
+  "job_name": "build-macos",
+  "artifact_id": 15748862191,
+  "artifact_file": "w64-macos-15748862191.zip",
+  "artifact_bytes": 1379353,
+  "artifact_sha256": "a2b65d0499e52513e60c4bb0625ad020e0c7ce70a3b5ea84923874d65b743727",
+  "github_digest_matches": true,
+  "report_member": "wide-constants/report.json",
+  "report_sha256": "d7352caf8d62bc836a153ce6b6b4c1cc43c3f4175de90ac2c78e3ca056b0cfef",
+  "harness_revision": "6f155abf4fc4708f4d09c2331b51120bd5524730",
+  "harness_tree": "ce4efc81afd9649b3239dcb3f6f85f074d0fb44e",
+  "harness_reported_clean": true,
+  "harness_script_matches_git": true,
+  "compiler_source": {
+    "declared_revision": "6f155abf4fc4708f4d09c2331b51120bd5524730",
+    "binding": "caller-declared; not inferred from the harness checkout"
+  },
+  "compiler_fingerprints_stable": 42,
+  "compiler_binary_contents_independently_rehashed": false,
+  "target_platform": "linux386",
+  "required_model": {
+    "int_bytes": 4,
+    "long_long_bytes": 8
+  },
+  "execution_requested": false,
+  "independent_case_counts": {
+    "accepted": 97,
+    "rejected": 48,
+    "runtime": 0
+  },
+  "independently_hashed_retained_records": {
+    "sources": 145,
+    "stdout_streams": 145,
+    "stderr_streams": 145,
+    "readable_em_outputs": 97
+  },
+  "explicit_host_os": null,
+  "explicit_host_architecture": null,
+  "host_note": "No explicit host OS/architecture field was found in the retained JSON reports. The job name is build-macos; no additional architecture is inferred from that label or runner paths.",
+  "log_transport_note": "Two GitHub connector log requests returned Transport closed; this is not a compiler failure."
+}

@@ -1,0 +1,83 @@
+{
+  "schema": "ack-w64-numerical-artifact-verification-v1",
+  "status": "passed",
+  "run_id": 47146523550,
+  "job_id": 144395930204,
+  "artifact_id": 15746899942,
+  "artifact_file": "w64-numerical-15746899942.zip",
+  "artifact_bytes": 2069361,
+  "artifact_sha256": "ab66d9a968c091bd23430b9c052d3f46db3e04a29d94fe629e1cd1df2c33bdbe",
+  "github_digest_matches": true,
+  "source": "a8e103441c707be89c304fbdf936ddb209c142e0",
+  "tree": "ce4efc81afd9649b3239dcb3f6f85f074d0fb44e",
+  "source_and_compiler_reported_clean": true,
+  "wide_runtime": {
+    "report_sha256": "8b9f587562e47dfcf26ff1c37a8846850fcf0bf0f087bb141db226f03c03a78c",
+    "grid": "2 targets x 3 optimizations x 14 fixtures",
+    "passed_cells": 84,
+    "failed_cells": 0,
+    "harness_files_matched_to_git": 13,
+    "retained_staging_fingerprint_entries": 767,
+    "staging_binaries_independently_rehashed": false,
+    "independently_hashed_records": {
+      "source_records": 306,
+      "executables": 84,
+      "streams": 528,
+      "positive_negative_controls": 6
+    },
+    "oracle_note": "Observed stdout checked against retained expected bytes and six correct/wrong oracle controls; original arithmetic audit not rerun."
+  },
+  "constant_diagnostics": [
+    {
+      "target": "linux386",
+      "report_sha256": "b694c49dde2c6bf1fee14bb87b399d69056e2c426335777a518b53dd4c0decda",
+      "harness_revision": "a8e103441c707be89c304fbdf936ddb209c142e0",
+      "harness_tree": "ce4efc81afd9649b3239dcb3f6f85f074d0fb44e",
+      "harness_reported_clean": true,
+      "harness_script_matches_git": true,
+      "compiler_source": {
+        "declared_revision": "a8e103441c707be89c304fbdf936ddb209c142e0",
+        "binding": "caller-declared; not inferred from the harness checkout"
+      },
+      "compiler_fingerprints_stable": 42,
+      "case_counts": {
+        "accept": 97,
+        "reject": 48,
+        "runtime": 2
+      },
+      "independently_hashed_records": {
+        "stdout_streams": 149,
+        "stderr_streams": 149,
+        "source_records": 147,
+        "readable_em_outputs": 97,
+        "linked_artifacts": 2
+      }
+    },
+    {
+      "target": "linux68k",
+      "report_sha256": "6b63dd90ccc4f81ad831e011459ad47ad380b4b2d3664aabe57b849669e1c1eb",
+      "harness_revision": "a8e103441c707be89c304fbdf936ddb209c142e0",
+      "harness_tree": "ce4efc81afd9649b3239dcb3f6f85f074d0fb44e",
+      "harness_reported_clean": true,
+      "harness_script_matches_git": true,
+      "compiler_source": {
+        "declared_revision": "a8e103441c707be89c304fbdf936ddb209c142e0",
+        "binding": "caller-declared; not inferred from the harness checkout"
+      },
+      "compiler_fingerprints_stable": 42,
+      "case_counts": {
+        "accept": 97,
+        "reject": 48,
+        "runtime": 2
+      },
+      "independently_hashed_records": {
+        "stdout_streams": 149,
+        "stderr_streams": 149,
+        "source_records": 147,
+        "readable_em_outputs": 97,
+        "linked_artifacts": 2
+      }
+    }
+  ],
+  "compiler_binary_contents_independently_rehashed": false
+}

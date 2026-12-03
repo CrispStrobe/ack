@@ -1,0 +1,109 @@
+{
+  "schema": "ack-w64-retained-evidence-inventory-v1",
+  "observed_at": "2026-12-03T16:48:31.057207+00:00",
+  "source_scope": {
+    "push": "a8e103441c707be89c304fbdf936ddb209c142e0",
+    "native_pr": "6f155abf4fc4708f4d09c2331b51120bd5524730",
+    "shared_tree": "ce4efc81afd9649b3239dcb3f6f85f074d0fb44e",
+    "later_main": "b98cfcae083977f92fdeff0f493d6de2cf898d13",
+    "later_main_qualified_by_this_evidence": false
+  },
+  "raw_artifacts": [
+    {
+      "file": "w64-macos-15748862191.zip",
+      "artifact_id": 15748862191,
+      "run_id": 47146539283,
+      "bytes": 1379353,
+      "sha256": "a2b65d0499e52513e60c4bb0625ad020e0c7ce70a3b5ea84923874d65b743727",
+      "github_digest_matches": true,
+      "purpose": "Mac frontend/source evidence"
+    },
+    {
+      "file": "w64-windows-15748629190.zip",
+      "artifact_id": 15748629190,
+      "run_id": 47146539283,
+      "bytes": 868837,
+      "sha256": "4545c593b0877e8635eb2df872e2b396d9e17b949e23b10845a4f12088331ddc",
+      "github_digest_matches": true,
+      "purpose": "Windows frontend/process evidence"
+    },
+    {
+      "file": "w64-numerical-15746899942.zip",
+      "artifact_id": 15746899942,
+      "run_id": 47146523550,
+      "bytes": 2069361,
+      "sha256": "ab66d9a968c091bd23430b9c052d3f46db3e04a29d94fe629e1cd1df2c33bdbe",
+      "github_digest_matches": true,
+      "purpose": "Native wide-integer runtime/diagnostic evidence"
+    }
+  ],
+  "static_json_files_at_checkpoint": [
+    {
+      "file": "checkout-sources.json",
+      "bytes": 2153,
+      "sha256": "8dde05c136a5b3445fe4e93a06b73bbb1e34f096ed0191577acb20fb31ad33e4"
+    },
+    {
+      "file": "consumers-47146523555.json",
+      "bytes": 1722,
+      "sha256": "a4cbb4a1be6e8d1db6d4a7bea8bf88bc509cb5be7a5b9d1b70ade131dfe284d9"
+    },
+    {
+      "file": "consumers-pr-47146539156.json",
+      "bytes": 1760,
+      "sha256": "60f90041fb00ba34ca0436007c93b66f2240ce8e03ddb69def10cbe13130319f"
+    },
+    {
+      "file": "linux-47146523562.json",
+      "bytes": 6270,
+      "sha256": "952b2d6f42c0019f931bf5b5e39227f9b5ac1729e0f1e0dd6a32c2ec562c985a"
+    },
+    {
+      "file": "macos-constant-verification.json",
+      "bytes": 1761,
+      "sha256": "0f3ca685a2e8a6e7831f507d44675010f701fbe024c38cce4d962c25087c4e49"
+    },
+    {
+      "file": "native-hosts-47146539283.json",
+      "bytes": 1966,
+      "sha256": "874da8a050b8a2a23f2dccca5d1b6c38dddaca389f2e8ae2fb4964dd571fd73e"
+    },
+    {
+      "file": "numerical-47146523550.json",
+      "bytes": 1271,
+      "sha256": "68d4c49175de84e8d35cb5fcb02cff126ea71678a427e612c658606fbc4ab625"
+    },
+    {
+      "file": "numerical-pr-47146539222.json",
+      "bytes": 1309,
+      "sha256": "f00b3453bb3005227d02f449075a6d71479743ae491dab08e3798ab5368eedd4"
+    },
+    {
+      "file": "numerical-verification.json",
+      "bytes": 3046,
+      "sha256": "ee9bb3000dae73dae7ab118a6c73aeb9b2f3323964c52848523d94f49aa198e9"
+    },
+    {
+      "file": "windows-constant-verification.json",
+      "bytes": 2521,
+      "sha256": "a1bba6d49e48202b211d1c2c48adff5451b8ae9a03f086ce134847e366a9a317"
+    }
+  ],
+  "verification_files": [
+    "macos-constant-verification.json",
+    "windows-constant-verification.json",
+    "numerical-verification.json"
+  ],
+  "mutable_snapshot": "latest.json",
+  "snapshot_observed_at": "2026-12-03T16:46:22.672Z",
+  "pending_runs": [
+    47146523441
+  ],
+  "limitations": [
+    "Full Wasm qualification is pending until run 47146523441 completes.",
+    "Existing results do not qualify the later main/PC86 changes or another combined source.",
+    "Windows raw harness tree is null, with untracked ack-setup.exe and empty tracked-diff digest.",
+    "Compiler source declarations and retained fingerprint equality are not independent rehashes of all staged compiler binaries.",
+    "No additional host architecture is inferred from labels or paths."
+  ]
+}
