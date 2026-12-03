@@ -1328,13 +1328,17 @@ The targeted build reused the unchanged, hash-verified native tools. All fresh
 combined hosted gates remain pending. General eight-byte arithmetic,
 conversions, wider pointers and native64 targets remain outside that increment.
 
-A dependent [unsigned64 arithmetic increment](doc/EM64-UNSIGNED-2026-12-03.md)
-starts from #149 head `55b684ba`. It scopes ADU8/SBU8/MLU8/DVU8/RMU8 on
-EM22/24/44 with Python integer/raw-byte oracles, preserved zero-divisor traps,
+The dependent [unsigned64 arithmetic increment, #151](doc/EM64-UNSIGNED-2026-12-03.md)
+is saved at implementation `1ce683f6061071053a195d105c90bd427f7bc7e7`, based on
+#149 head `55b684ba`. It adds ADU8/SBU8/MLU8/DVU8/RMU8 on EM22/24/44 and
+independent Python integer/raw-byte oracles, preserved zero-divisor traps,
 baseline refusal, narrow-byte compatibility and native/browser gates. The
-153-branch intake preserves all existing candidate lanes. Implementation and
-qualification are in progress; this does not close signed arithmetic, shifts,
-conversions, public EM24 execution, wide addresses or native64 output.
+153-branch intake preserves the existing candidate lanes. No new arithmetic
+execution pass is claimed: local execution became unavailable before the suite
+ran, and the fresh hosted gates were queued. The preceding #149 browser step
+also failed and is under a retained-artifact diagnostic. #151 remains draft;
+signed arithmetic, shifts, conversions, public EM24 execution, wide addresses
+and native64 output remain open.
 
 - [ ] W64-1: audit the existing Linux i386 long-long path; implement exact
   signed/unsigned64 parsing, constants, EM encoding, optimization, interpreter,

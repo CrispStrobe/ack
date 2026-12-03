@@ -808,12 +808,14 @@ reusing hash-identical tools after the targeted incremental build check.
 All fresh combined hosted gates remain pending. The increment does not close general arithmetic/conversions, public
 EM24 runner support, wider addresses, native64 output or consumer adoption.
 
-The dependent [unsigned64 arithmetic continuation](EM64-UNSIGNED-2026-12-03.md)
-starts from #149 head `55b684ba` and scopes five full-interpreter operations:
-ADU8/SBU8/MLU8/DVU8/RMU8. Its independent gate uses exact Python integers and
-raw-byte CMS8 checks across the existing three models and optimizer routes,
-with baseline refusals, preserved narrow programs and zero-divisor controls.
-Implementation and qualification are in progress; signed arithmetic, shifts,
+The dependent [unsigned64 arithmetic continuation, #151](EM64-UNSIGNED-2026-12-03.md)
+is saved at `1ce683f6061071053a195d105c90bd427f7bc7e7`, based on #149 head
+`55b684ba`, with ADU8/SBU8/MLU8/DVU8/RMU8. Its independent gate uses exact
+Python integers and raw-byte CMS8 checks across the three existing models and
+optimizer routes, with baseline refusals, preserved narrow programs and
+zero-divisor controls. Arithmetic execution remains unqualified after local
+executor loss; fresh hosted gates were queued. The earlier #149 browser failure
+retains its own diagnostic. #151 remains draft; signed arithmetic, shifts,
 conversions and all broader W64 acceptance remain open.
 
 ### W64-2
