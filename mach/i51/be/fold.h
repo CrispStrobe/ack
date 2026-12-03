@@ -236,6 +236,15 @@ static int fold_pass(void)
 		int size;
 		if (p->em_type != EM_MNEM)
 			continue;
+		/* cms 2 tested for zero only: xor 2 (zero if equal, as cms) */
+		if (p->em_opcode == op_cms && p->em_argtype == cst_ptyp && p->em_cst == 2 && j >= 0
+		    && (body[j].em_opcode == op_teq || body[j].em_opcode == op_tne
+		        || body[j].em_opcode == op_zeq || body[j].em_opcode == op_zne))
+		{
+			p->em_opcode = op_xor;
+			changed = 1;
+			continue;
+		}
 		/* a conversion to the same size, of words: nothing */
 		if (p->em_opcode == op_loc && p->em_argtype == cst_ptyp && p->em_cst == 2 && k >= 0
 		    && body[j].em_opcode == op_loc && body[j].em_argtype == cst_ptyp
