@@ -1,0 +1,342 @@
+{
+  "candidate": {
+    "gitTree": "be33470099592bc4b9b55b0f802da986d4a74323",
+    "parents": [
+      "08dbcd67e99a40c3768cd7ae060afabd4e8b82dc",
+      "fcb1bb595a5f8d8a50963127993ff999cd42dead"
+    ],
+    "revision": "88234b3245355ddece977cda4cb10a8d9ef58cdc"
+  },
+  "changedLeaves": [
+    {
+      "after": {
+        "blob": "d348bc70d7ebbc909ae823317bb84bc21ea3cc0e",
+        "mode": "100644",
+        "path": ".github/workflows/ccpp.yml",
+        "type": "blob"
+      },
+      "before": {
+        "blob": "f6da0a1ed75c987a92084f0b9033f39773e67988",
+        "mode": "100644",
+        "path": ".github/workflows/ccpp.yml",
+        "type": "blob"
+      },
+      "classification": "unchanged inherited PR143 test/workflow",
+      "path": ".github/workflows/ccpp.yml"
+    },
+    {
+      "after": {
+        "blob": "8cf4e6562001892b5e72d0a1b409bd2ddfc4aada",
+        "mode": "100644",
+        "path": "PLAN.md",
+        "type": "blob"
+      },
+      "before": {
+        "blob": "bbe75d6e757a5616b8c6d554df2ee7a845f6b04f",
+        "mode": "100644",
+        "path": "PLAN.md",
+        "type": "blob"
+      },
+      "classification": "documentation",
+      "path": "PLAN.md"
+    },
+    {
+      "after": {
+        "blob": "12d621a7f399da20486069e864411d2bd114d2d6",
+        "mode": "100644",
+        "path": "README.md",
+        "type": "blob"
+      },
+      "before": {
+        "blob": "fafdd6dd5f16071fdd35a864cbb07ad1efcee44e",
+        "mode": "100644",
+        "path": "README.md",
+        "type": "blob"
+      },
+      "classification": "documentation",
+      "path": "README.md"
+    },
+    {
+      "after": {
+        "blob": "7388352f6ed47d7150ec55e1c7c2927305a363c3",
+        "mode": "100644",
+        "path": "doc/BRICKWRIGHT-PLAN.md",
+        "type": "blob"
+      },
+      "before": {
+        "blob": "cc3c2f15fbc13934ac8d035417f83ce07d081fd3",
+        "mode": "100644",
+        "path": "doc/BRICKWRIGHT-PLAN.md",
+        "type": "blob"
+      },
+      "classification": "documentation",
+      "path": "doc/BRICKWRIGHT-PLAN.md"
+    },
+    {
+      "after": {
+        "blob": "e20675c66c2f228c98b72c72c8111511f7e7cc41",
+        "mode": "100644",
+        "path": "doc/EXTERNAL-EM.md",
+        "type": "blob"
+      },
+      "before": {
+        "blob": "246a9b28382f77ddb619f3f2da71782f5887a70a",
+        "mode": "100644",
+        "path": "doc/EXTERNAL-EM.md",
+        "type": "blob"
+      },
+      "classification": "documentation",
+      "path": "doc/EXTERNAL-EM.md"
+    },
+    {
+      "after": {
+        "blob": "8232ec16c11a717df2ea35e8328872162324cd62",
+        "mode": "100644",
+        "path": "doc/I51-ASM.md",
+        "type": "blob"
+      },
+      "before": {
+        "blob": "58094233171c35b54998a198696022c98c6473af",
+        "mode": "100644",
+        "path": "doc/I51-ASM.md",
+        "type": "blob"
+      },
+      "classification": "documentation",
+      "path": "doc/I51-ASM.md"
+    },
+    {
+      "after": {
+        "blob": "eaee5464af0e0463b979d8f4278be34a6d3ac4cb",
+        "mode": "100644",
+        "path": "doc/I51-PLAN.md",
+        "type": "blob"
+      },
+      "before": {
+        "blob": "008715e77c8e517e76b7afe9d8d92eedd980bcf0",
+        "mode": "100644",
+        "path": "doc/I51-PLAN.md",
+        "type": "blob"
+      },
+      "classification": "documentation",
+      "path": "doc/I51-PLAN.md"
+    },
+    {
+      "after": {
+        "blob": "e3ed1ca68e70360db5a50d1202b8d6f899861a3d",
+        "mode": "100644",
+        "path": "doc/README.md",
+        "type": "blob"
+      },
+      "before": {
+        "blob": "cca44c7d02173e87280b514b6e7f6e95c3538f07",
+        "mode": "100644",
+        "path": "doc/README.md",
+        "type": "blob"
+      },
+      "classification": "documentation",
+      "path": "doc/README.md"
+    },
+    {
+      "after": {
+        "blob": "921fbcf8229321ab004c01856f0809236bb9259a",
+        "mode": "100644",
+        "path": "doc/RELEASING.md",
+        "type": "blob"
+      },
+      "before": {
+        "blob": "52acac6b893cd5d02d868b473288451b41ff9402",
+        "mode": "100644",
+        "path": "doc/RELEASING.md",
+        "type": "blob"
+      },
+      "classification": "documentation",
+      "path": "doc/RELEASING.md"
+    },
+    {
+      "after": {
+        "blob": "efb5a80ca09e9774affd7d954903da66bc077fa8",
+        "mode": "100644",
+        "path": "doc/SHARED-TOOLCHAIN-ROADMAP.md",
+        "type": "blob"
+      },
+      "before": {
+        "blob": "fde00ea11217274ce9ea68c4e55d6f1fbea99dbd",
+        "mode": "100644",
+        "path": "doc/SHARED-TOOLCHAIN-ROADMAP.md",
+        "type": "blob"
+      },
+      "classification": "documentation",
+      "path": "doc/SHARED-TOOLCHAIN-ROADMAP.md"
+    },
+    {
+      "after": {
+        "blob": "164f5be57b90f52f73042575012f20bde448b558",
+        "mode": "100644",
+        "path": "doc/TARGET-DATA-MODELS.md",
+        "type": "blob"
+      },
+      "before": {
+        "blob": "9ac6d5dfc55b6b86044b599ab0808b390d16a1fa",
+        "mode": "100644",
+        "path": "doc/TARGET-DATA-MODELS.md",
+        "type": "blob"
+      },
+      "classification": "documentation",
+      "path": "doc/TARGET-DATA-MODELS.md"
+    },
+    {
+      "after": {
+        "blob": "ff61dfa687d29ea7c6de444bcc41c7cd637c6158",
+        "mode": "100644",
+        "path": "doc/WASM-DOS-MATRIX-PLAN.md",
+        "type": "blob"
+      },
+      "before": {
+        "blob": "85a924f3efaca2d23ea4f68bcfdc6d67d9fdc7e9",
+        "mode": "100644",
+        "path": "doc/WASM-DOS-MATRIX-PLAN.md",
+        "type": "blob"
+      },
+      "classification": "documentation",
+      "path": "doc/WASM-DOS-MATRIX-PLAN.md"
+    },
+    {
+      "after": {
+        "blob": "1577b6eb549bad02a3ff4e65ac8762221b324967",
+        "mode": "100644",
+        "path": "doc/WASM-DOS386-MATRIX-PLAN.md",
+        "type": "blob"
+      },
+      "before": {
+        "blob": "28db52e4d2ad72d0f2ac769facb2ed90f2a6e49d",
+        "mode": "100644",
+        "path": "doc/WASM-DOS386-MATRIX-PLAN.md",
+        "type": "blob"
+      },
+      "classification": "documentation",
+      "path": "doc/WASM-DOS386-MATRIX-PLAN.md"
+    },
+    {
+      "after": {
+        "blob": "a538b255c056db4db50beee06cda7750680b8430",
+        "mode": "100644",
+        "path": "doc/WASM-REMAINING-EXECUTION-PLAN.md",
+        "type": "blob"
+      },
+      "before": {
+        "blob": "a09712311011129a724287ce922610c349e0f4c5",
+        "mode": "100644",
+        "path": "doc/WASM-REMAINING-EXECUTION-PLAN.md",
+        "type": "blob"
+      },
+      "classification": "documentation",
+      "path": "doc/WASM-REMAINING-EXECUTION-PLAN.md"
+    },
+    {
+      "after": {
+        "blob": "1a66913612a4602cdd15e563d1ffc89ae7833df2",
+        "mode": "100644",
+        "path": "doc/WASM.md",
+        "type": "blob"
+      },
+      "before": {
+        "blob": "55e4ad2cd6b74c7804760aad8dd2709f14f877e3",
+        "mode": "100644",
+        "path": "doc/WASM.md",
+        "type": "blob"
+      },
+      "classification": "documentation",
+      "path": "doc/WASM.md"
+    },
+    {
+      "after": {
+        "blob": "f3d9e65d40e5650a7bc6a9959e9e103cf092ac1e",
+        "mode": "100644",
+        "path": "scripts/test-asm51toack.py",
+        "type": "blob"
+      },
+      "before": {
+        "blob": "68d3746791eb7b6c210d0f09b9f237be88fe5e5b",
+        "mode": "100644",
+        "path": "scripts/test-asm51toack.py",
+        "type": "blob"
+      },
+      "classification": "unchanged inherited PR143 test/workflow",
+      "path": "scripts/test-asm51toack.py"
+    },
+    {
+      "after": {
+        "blob": "59429eac6ac9588d98a1e964d7ed5ef0154dc5cc",
+        "mode": "100644",
+        "path": "scripts/test-i51asm.py",
+        "type": "blob"
+      },
+      "before": {
+        "blob": "ff94bbea451e10d798c4c965a59232376c4352a7",
+        "mode": "100644",
+        "path": "scripts/test-i51asm.py",
+        "type": "blob"
+      },
+      "classification": "unchanged inherited PR143 test/workflow",
+      "path": "scripts/test-i51asm.py"
+    },
+    {
+      "after": {
+        "blob": "b820a610f2f6b9392d6ca26d5dc5c7c4006fe927",
+        "mode": "100644",
+        "path": "scripts/test-sdas2ack.py",
+        "type": "blob"
+      },
+      "before": {
+        "blob": "7bbe54acadd02e455bb03ff31287e374234c239b",
+        "mode": "100644",
+        "path": "scripts/test-sdas2ack.py",
+        "type": "blob"
+      },
+      "classification": "unchanged inherited PR143 test/workflow",
+      "path": "scripts/test-sdas2ack.py"
+    }
+  ],
+  "consumerQualification": {
+    "deltaToQualificationSource": [
+      ".github/workflows/wasm.yml"
+    ],
+    "revision": "4b3465d7e5582d51058b7790c603d858e28fcfa1",
+    "run": 47137608986,
+    "scope": "Only artifact upload list adds the two data-model reports; implementation, consumers and consumer gate unchanged."
+  },
+  "inheritedTestQualification": {
+    "comparison": "all four files equal merged main byte-for-byte by blob and mode",
+    "paths": [
+      ".github/workflows/ccpp.yml",
+      "scripts/test-asm51toack.py",
+      "scripts/test-i51asm.py",
+      "scripts/test-sdas2ack.py"
+    ],
+    "revision": "5a29457d90fbf240f443fd51a220c8c876ca99d8",
+    "run": 47135434238
+  },
+  "limitations": [
+    "This is a source-composition review, not an exact-candidate hosted execution.",
+    "Complete source snapshots include documentation and test helpers; a rebuilt candidate package has a different manifest/source/archive identity.",
+    "08db hosted artifacts retain 08db identity; 4b consumer and PR143 checks retain their own source identities."
+  ],
+  "mergedMain": {
+    "gitTree": "7fb24ec9128168c13cf162b65434acdb9efab69c",
+    "revision": "fcb1bb595a5f8d8a50963127993ff999cd42dead"
+  },
+  "observedAt": "2026-12-03T15:45:52.227489+00:00",
+  "qualificationSource": {
+    "gitTree": "48615c8ccce79a6e229e8bef4885345026395910",
+    "revision": "08dbcd67e99a40c3768cd7ae060afabd4e8b82dc"
+  },
+  "schemaVersion": 1,
+  "status": "passed",
+  "totalLeaves": 9645,
+  "unchangedImplementation": {
+    "comparison": "mode, object type and Git blob identity equal for every selected path",
+    "entries": 9506,
+    "excludedFromComparison": "all Markdown plus four enumerated inherited PR143 test/workflow files",
+    "gitEntryInventorySha256": "e91edccc9c0ab29939ea174a9e0ed72b4900be3fd382000963b80397151e3ded"
+  }
+}
