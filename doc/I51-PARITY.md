@@ -9,10 +9,10 @@ ACK passes 49 of 51, SDCC 38. Over the 38 tests both pass, ACK's images are 0.83
 |---|---|---|---:|---:|---:|---:|---:|---:|
 | core/_dummy | pass | pass | 708 | 733 | 0.97 | 2304 | 2368 | 0.97 |
 | core/andbool | pass | pass | 1823 | 1762 | 1.03 | 5248 | 3968 | 1.32 |
-| core/brk | pass | build-failed: no brk/sbrk in SDCC's library (brk,c,.c:13: error 101: too many parameters) | 1942 | - | - | 9536 | - | - |
+| core/brk | pass | build-failed: no brk/sbrk in SDCC's library (brk,c,.c:13: error 101: too many parameters) | 1939 | - | - | 9536 | - | - |
 | core/bss | no-mem: aslod: data and bss end at 0x468f; the limit is 0x320 (RAM below the stack). | no-mem: ?ASlink-Error-Insufficient EXTERNAL RAM memory. | - | - | - | - | - | - |
 | core/bytediv | pass | pass | 1097 | 1233 | 0.89 | 5120 | 10560 | 0.48 |
-| core/calloc | pass | no-mem: ?ASlink-Error-Insufficient EXTERNAL RAM memory. | 2909 | - | - | 9280 | - | - |
+| core/calloc | pass | no-mem: ?ASlink-Error-Insufficient EXTERNAL RAM memory. | 2873 | - | - | 9280 | - | - |
 | core/csa | pass | pass | 937 | 948 | 0.99 | 3008 | 2688 | 1.12 |
 | core/csb | pass | pass | 948 | 948 | 1.00 | 3008 | 2688 | 1.12 |
 | core/foldcii | pass | pass | 1008 | 1025 | 0.98 | 3072 | 2816 | 1.09 |
@@ -47,7 +47,7 @@ ACK passes 49 of 51, SDCC 38. Over the 38 tests both pass, ACK's images are 0.83
 | parity/table | pass | pass | 934 | 1318 | 0.71 | 22592 | 14272 | 1.58 |
 | i51/cases | pass | pass | 2629 | 2360 | 1.11 | 9920 | 5760 | 1.72 |
 | i51/float-subnormal | pass | fail: no @@FINISHED (status 0x5a) | 2009 | 1854 | 1.08 | 11008 | 1600 | 6.88 |
-| i51/float | pass | build-failed: float.c:143: error 101: too many parameters | 6949 | - | - | 65856 | - | - |
+| i51/float | pass | build-failed: float.c:143: error 101: too many parameters | 6957 | - | - | 65856 | - | - |
 | i51/floatbench | pass | pass | 3913 | 3862 | 1.01 | 526016 | 466880 | 1.13 |
 | i51/floatio | no-mem: aslod: data and bss end at 0x95c; the limit is 0x320 (RAM below the stack). | build-failed: floatio.c:26: error 101: too many parameters | - | - | - | - | - | - |
 | i51/fold | pass | pass | 759 | 816 | 0.93 | 2368 | 2432 | 0.97 |
@@ -57,4 +57,4 @@ ACK passes 49 of 51, SDCC 38. Over the 38 tests both pass, ACK's images are 0.83
 | i51/narrow | pass | pass | 4846 | 12075 | 0.40 | 69440 | 38720 | 1.79 |
 | i51/recurse | pass | fail: @@FAIL 0x1 | 1799 | 1838 | 0.98 | 6272 | 9600 | 0.65 |
 | i51/sfr | pass | n/a: ACK's SFR window (no SDCC equivalent) | 977 | - | - | 2560 | - | - |
-| i51/stdio | pass | build-failed: stdio.c:14: warning 112: function 'ferror' implicit declaration | 4762 | - | - | 30976 | - | - |
+| i51/stdio | pass | build-failed: stdio.c:14: warning 112: function 'ferror' implicit declaration | 4680 | - | - | 30400 | - | - |
