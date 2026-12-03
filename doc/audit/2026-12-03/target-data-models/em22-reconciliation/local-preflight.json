@@ -1,0 +1,97 @@
+{
+  "schemaVersion": 1,
+  "scope": "Local metadata, package and API contract checks; no new compiled application execution claim",
+  "observedAt": "2026-12-03T15:19:36.964071+00:00",
+  "source": "e8110329af5346d048c595dbe927a024d862aa52",
+  "gitTree": "d987e9c2e3a2768e89afffdbfdb5676fcec697b2",
+  "statusBefore": "",
+  "checks": [
+    {
+      "command": [
+        "python3",
+        "tests/wasm/build.py"
+      ],
+      "exitCode": 0,
+      "log": "01-build.py.log",
+      "sha256": "7783acf3cfde0df3932e409db225a2f6a80a4ea98f414ffea873fe10a4ae0136"
+    },
+    {
+      "command": [
+        "python3",
+        "tests/wasm/data_model.py"
+      ],
+      "exitCode": 0,
+      "log": "02-data_model.py.log",
+      "sha256": "89cabf9b9b5985001e11bad3fc6b6bf8bcd672743551c595c216cec1eca03e8f"
+    },
+    {
+      "command": [
+        "python3",
+        "tests/wasm/data_model_package.py"
+      ],
+      "exitCode": 0,
+      "log": "03-data_model_package.py.log",
+      "sha256": "59575155e154a34ac125abaeea78d8bb4b0d266f1de28cac444570af741db7a9"
+    },
+    {
+      "command": [
+        "python3",
+        "scripts/generate-target-data-models.py",
+        "--check"
+      ],
+      "exitCode": 0,
+      "log": "04-generate-target-data-models.py.log",
+      "sha256": "d2ef550a48452b4c2b0a15e86b561c878c4b65abdfd736a7b4de794d7cdd3c9c"
+    },
+    {
+      "command": [
+        "node",
+        "tests/wasm/targets.mjs"
+      ],
+      "exitCode": 0,
+      "log": "05-targets.mjs.log",
+      "sha256": "19022e8e97bda9bcca3b6f371f5b6513a72a40313a3ec586ba482edfd29e3b1f"
+    },
+    {
+      "command": [
+        "node",
+        "tests/wasm/data-models.mjs"
+      ],
+      "exitCode": 0,
+      "log": "06-data-models.mjs.log",
+      "sha256": "d9c40d3ba3379ff7900616a33f7d496df61a8d7211083cde44a3ae22b457d055"
+    },
+    {
+      "command": [
+        "node",
+        "tests/wasm/requests.mjs"
+      ],
+      "exitCode": 0,
+      "log": "07-requests.mjs.log",
+      "sha256": "d1fe43d3cb719a33cbfe897f10bfb4a5a9e1bc06174c7511b803b0c643428e89"
+    },
+    {
+      "command": [
+        "node",
+        "tests/wasm/external-em-requests.mjs"
+      ],
+      "exitCode": 0,
+      "log": "08-external-em-requests.mjs.log",
+      "sha256": "5cf243638f64830448aa8707a06fb158df8af2ac26c9c3c0b18aea1e17831fd7"
+    },
+    {
+      "command": [
+        "node",
+        "tests/wasm/offline-contract.mjs"
+      ],
+      "exitCode": 0,
+      "log": "09-offline-contract.mjs.log",
+      "sha256": "77462877d1fc5fe6a13c9ac611fefcc01103c3158262ccc936983dcb677f4e41"
+    }
+  ],
+  "statusAfter": "",
+  "status": "passed",
+  "publishedEquivalentSource": "4b3465d7e5582d51058b7790c603d858e28fcfa1",
+  "publishedTreeSha": "d987e9c2e3a2768e89afffdbfdb5676fcec697b2",
+  "equivalence": "Published two-parent commit has exactly the same Git tree as the clean local preflight commit; only commit author/committer metadata differs."
+}

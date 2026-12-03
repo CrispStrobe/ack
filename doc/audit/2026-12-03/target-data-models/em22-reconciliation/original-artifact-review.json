@@ -1,0 +1,72 @@
+{
+  "schemaVersion": 1,
+  "observedAt": "2026-12-03T15:31:52.035029+00:00",
+  "scope": "Downloaded original e4f3a179 artifact audit and independent replay; not a new combined-source compiler build",
+  "artifact": {
+    "id": 15719263857,
+    "runId": 47100808522,
+    "sha256": "9e522344ccba3c94866b44f66207b57b308af6240e11120e208a6549d9226b3c",
+    "bytes": 209046038
+  },
+  "package": {
+    "source": {
+      "changedPaths": [],
+      "dirty": false,
+      "repository": "https://github.com/CrispStrobe/ack",
+      "revision": "e4f3a179b88f6f40caed8883bd6b91a4ebf3f4f5",
+      "sourceFileCount": 9640,
+      "sourceTreeSha256": "3bf2f4417ee2298919db4dffbba3b352f4cadc74ed21993a420c9ab9edd7164d"
+    },
+    "archiveSha256": "e2e47c29434074dab562b64308ec5cd273f9b4b7fccdce8f6cb0a5db834ef874",
+    "manifestSha256": "af4326e59c79d754e06183affc42712ef52d691f5af841c1c17dea4c7571fe1e",
+    "targets": [
+      "cpm",
+      "em22",
+      "em24",
+      "em44",
+      "emvm",
+      "linux386",
+      "linux68k",
+      "linuxmips",
+      "linuxppc",
+      "mcs51",
+      "minix68k",
+      "msdos386",
+      "msdos86",
+      "osx386",
+      "osxppc",
+      "pc86",
+      "pdpv7",
+      "rpi",
+      "stc12",
+      "stc15",
+      "stc15w",
+      "stc89",
+      "z80bench"
+    ],
+    "dataModelSchemaVersion": 1
+  },
+  "replay": {
+    "status": "passed",
+    "cells": 46,
+    "positiveLinks": 46,
+    "expectedFrontendRefusals": 46,
+    "sourceMatchedDescriptors": 24,
+    "harness": {
+      "path": "tests/wasm/data-model-live.mjs",
+      "sha256": "6e4810f7f8f590db129529f8f7970290666e0e070a88b85796244978aec8cb17"
+    },
+    "engine": {
+      "name": "node",
+      "version": "v24.22.3",
+      "platform": "linux",
+      "arch": "x64"
+    }
+  },
+  "finding": {
+    "originalArtifactRetainsLayoutReports": false,
+    "originalWorkflowConclusion": "success",
+    "repairCommit": "08dbcd67e99a40c3768cd7ae060afabd4e8b82dc",
+    "repair": "Upload data-models.json and data-model-live.json alongside existing package/qualification artifacts; no gate weakened."
+  }
+}
