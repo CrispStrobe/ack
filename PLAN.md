@@ -17,6 +17,17 @@ after [#128](https://github.com/CrispStrobe/ack/pull/128) merged; `default`
 remained at `ea20570b`. #128 changes DOS386 loader stack initialization and its
 package regression. Preserve both source histories when integrating this plan.
 
+The subsequent reconciliation on 3 December 2026 takes in `main` at
+[`c0dd3410151a26ff5bafe4da09079b84b85b78c2`](https://github.com/CrispStrobe/ack/commit/c0dd3410151a26ff5bafe4da09079b84b85b78c2).
+That history includes #128 at `13eee468`, the native 8051 assembler wrapper
+[#132](https://github.com/CrispStrobe/ack/pull/132) at `ac6deb31`, and the
+bounded native external-EM contract
+[#130](https://github.com/CrispStrobe/ack/pull/130) at `c0dd3410`.
+Their implementation is preserved unchanged by this documentation update.
+The [external-EM guide](doc/EXTERNAL-EM.md) now defines explicit EM44/C-runtime
+ingress for the full interpreter and Linux i386; the broader EM01 and browser
+EM05 gates remain open.
+
 The full hosted matrix receipt remains bound to qualifying source `51c3e61b`:
 592 native-byte comparisons, 460 checked target executions and 132 explicit
 exclusions per Node/Chromium/Firefox/WebKit host. Those results do not qualify
@@ -29,6 +40,11 @@ head `a6d738d9c168ab4c01394b64383b8ae623d3d7d7`, is the bounded MINIX68K C
 pilot. Reconcile its latest source and #128's own qualification before
 starting overlapping implementation. Earlier receipts and delivery notes
 describe only the revisions they actually tested.
+At this reconciliation intake, #127 remained open at that same head, and
+the separate i51 floating-runtime performance
+[#131](https://github.com/CrispStrobe/ack/pull/131) remained open at
+`a6db722a740b86fd4e670fd1e25e9b1f1d930eb0`. Neither open implementation is
+included here; review its current source and evidence before overlapping work.
 
 | Work | ACK ownership and dependency | Canonical tasks |
 | --- | --- | --- |
@@ -40,8 +56,11 @@ describe only the revisions they actually tested.
 | External EM | Publish the actual contract, Cowgol direct backend, compact then rich CrispBASIC routes, browser ingress/runner and native ABI proof | EM01–EM06; Lane F |
 | Complete 64-bit program | Exact signed/unsigned64 values first; separate new word/pointer/address models, versioned images, Linux x86_64/AArch64 targets and consumer adoption | W64-1–W64-4; Lane F |
 
-**Next implementation increments:** EM01/SC01 contract and W64-1 audit, then
-small Cowgol EM and compact BASIC proofs. Packaging, dependency inventories,
+**Next implementation increments:** extend the bounded EM01 contract and SC01
+metadata, alongside the W64-1 audit, then small Cowgol EM and compact BASIC
+proofs. The W64-1 audit is underway in a separate implementation continuation;
+this documentation checkpoint records no audit results or new wide-value
+support. Packaging, dependency inventories,
 semantic fixtures and documentation can proceed in parallel. Rich language
 runtime support depends on verified exact64 semantics where required; wider
 address formats and native64 ISA work have separate gates. Existing correctness,
@@ -1065,12 +1084,25 @@ artifact comparison; the existing CP/M and offline behaviors remain qualified.
 
 The full EM22/24/44 interpreter is restored in native and Wasm builds. Its
 file/clock/terminal support, real runtime tests and existing compiler stages
-are the base for new work. The public compiler API currently accepts language
-source, while `.e`/compact EM ingress and a general public EM runner require
-explicit packaging/API work. The compact integer-only `emvm` route, full EM
-execution, CP/M worker and direct Wasm application output remain distinct.
+are the base for new work. The [native external-EM contract](doc/EXTERNAL-EM.md)
+now supplies bounded EM44 ingress with explicit C startup/runtime for the full
+interpreter and Linux i386. The public Wasm compiler API currently accepts
+language source; browser `.e`/compact EM ingress and a general public EM runner
+still require explicit packaging/API work. The compact integer-only `emvm`
+route, full EM execution, CP/M worker and direct Wasm application output remain
+distinct.
 
 ### F1. External frontend contract (EM01)
+
+**Bounded progress:** [#130](https://github.com/CrispStrobe/ack/pull/130), head
+`513321930ef8b3249ceb4cea0df62386f042d5fc`, merged at `c0dd3410`.
+It adds `scripts/external-em.py`, the EM44/C-runtime contract and
+`tests/external-em/`. The PR records three unit and ten live checks, including
+interpreter/Linux i386 output and status at two optimization settings, compact
+encoding, and profile/header/runtime controls. This reconciliation does not
+rerun or extend those results. Clean-package qualification, the complete
+malformed-input/trap and ABI matrix, EM22/24, other targets and browser ingress
+remain open; the broad checkboxes below are not completed by this pilot.
 
 - [ ] Publish and execute the actual textual `.e` → compact module → linked
   EM-image and EM → native-backend pipelines, driver selections and runtime ABI.

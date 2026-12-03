@@ -34,6 +34,17 @@ ACK #127 (bounded MINIX68K C execution) and Cowgol #57/#58 remain open at this
 checkpoint. Reconcile current branches and source-bound qualification again
 before implementation; this documentation update adds no execution evidence.
 
+**Subsequent ACK intake, 3 December 2026:** the reconciled source is
+[`c0dd3410`](https://github.com/CrispStrobe/ack/commit/c0dd3410151a26ff5bafe4da09079b84b85b78c2),
+preserving #128 and the later #132 assembler wrapper (`ac6deb31`) and #130
+external-EM contract (`c0dd3410`). #130 supplies the bounded native EM44 pilot
+described under [EM01](#em01), without closing that complete task. Open #127
+remained at `a6d738d9` and open #131's i51 floating-runtime work at `a6db722a`;
+their implementation is excluded from this reconciliation. The earlier
+planning/preflight observations above retain their original identities.
+The W64-1 audit is underway separately; this checkpoint records no new numeric
+capability or completed audit result.
+
 | Repository | Existing strength to preserve and share | Scope that must remain explicit |
 | --- | --- | --- |
 | ACK | Frontends, EM, optimizers, machine backends, platform/startup libraries and language runtimes have separate responsibilities. Native and Wasm compiler packages produce compared target bytes, and source/artifact receipts retain failed controls. | Seven language families, 23 maintained platforms and 148 advertised language/platform pairs are not a claim that every program executes. The full hosted matrices at qualifying source `51c3e61b` have 592 comparisons, 460 checked executions and 132 exclusions per host. Full EM22/24/44 interpreters already exist in native and Wasm builds. |
@@ -296,6 +307,19 @@ are checked against an identified package without implying wider support.
 
 **Publish and qualify ACK's external EM contract.** Owner: ACK, reviewed by
 Cowgol and CrispBASIC. Dependencies: SC01/SC03; first integration gate.
+
+**Bounded implementation progress:**
+[#130](https://github.com/CrispStrobe/ack/pull/130), implementation head
+`513321930ef8b3249ceb4cea0df62386f042d5fc`, is merged at `c0dd3410`.
+The [native external-EM guide](EXTERNAL-EM.md), enforcing wrapper and live
+fixtures establish an initial EM44 profile with explicit C startup/runtime
+and interpreter/Linux i386 destinations. Its PR records three unit and ten
+live checks for exact output/status, optimization, compact encoding and
+profile/header/runtime refusals. Those recorded results retain their source
+scope; this documentation reconciliation creates no new execution evidence.
+The full checklist below remains open, including clean-package examples,
+broader invalid-input/trap and ABI controls and EM22/24 compatibility. Public
+browser ingress/runner work remains [EM05](#em05).
 
 The implementation already distinguishes three formats: textual EM `.e`,
 compact EM modules (`.k`, optimized `.m`/`.g`), and the linked EM executable
