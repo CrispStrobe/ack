@@ -569,7 +569,17 @@ static void pool_plan(struct proc* f)
 		for (i = f->from; i < f->to; i++)
 		{
 			struct e_instr* p = &body[i];
-			if (p->em_type == EM_MNEM && p->em_argtype == cst_ptyp && p->em_cst >= 0
+			if (p->em_type != EM_MNEM)
+				continue;
+			/* The C front end marks volatile reads with nop. Unlike
+			 * other changed automatics, their values must survive
+			 * longjmp, not revert to the pool saved by __setjmp.
+			 * This inferred candidate list has no per-variable
+			 * qualifiers, so leave arguments in their frame when
+			 * a volatile-access barrier is present. */
+			if (p->em_opcode == op_nop)
+				return;
+			if (p->em_argtype == cst_ptyp && p->em_cst >= 0
 			    && (p->em_opcode == op_lal || p->em_opcode == op_ldl
 			        || p->em_opcode == op_sdl))
 				return;
