@@ -52,6 +52,7 @@ export async function runEm(base, request, onProgress = () => {}, onFatal = () =
   let outputBytes = 0;
   let inputPosition = 0;
   let trapped = null;
+  let instructionLimitHit = false;
   const capture = destination => byte => {
     if (byte === undefined || byte === null) return;
     if (outputBytes === request.maxOutputBytes) {
@@ -72,6 +73,8 @@ export async function runEm(base, request, onProgress = () => {}, onFatal = () =
     stdin: () => inputPosition < request.stdin.length ? request.stdin[inputPosition++] : null,
     stdout: capture(stdout), stderr: capture(stderr),
     onRuntimeInitialized() { initialized = true; },
+    // Called by em_int itself (never by the guest) when its -n budget is spent.
+    onInstructionLimit() { instructionLimitHit = true; },
     preRun: [instance => {
       // Do not expose host environment values to the guest program.
       for (const key of Object.keys(instance.ENV)) instance.ENV[key] = undefined;
@@ -88,13 +91,18 @@ export async function runEm(base, request, onProgress = () => {}, onFatal = () =
   onProgress({event: 'start', stage: 'em_int'});
   try {
     try {
-      const status = module.callMain([IMAGE, ...request.args]);
+      const budget = request.instructionLimit ? ['-n' + request.instructionLimit] : [];
+      const status = module.callMain([...budget, IMAGE, ...request.args]);
       exitCode = Number.isInteger(status) ? status : 0;
     } catch (error) {
       if (error?.name === 'ExitStatus' && Number.isInteger(error.status)) exitCode = error.status;
       else throw error;
     }
     if (trapped) throw trapped;
+    if (instructionLimitHit) {
+      throw failure('INSTRUCTION_LIMIT',
+        `EM execution exceeded its limit of ${request.instructionLimit} instructions`);
+    }
     const files = snapshotFiles(module.FS);
     const messages = files['int.mess'] ?? new Uint8Array();
     delete files['int.mess'];

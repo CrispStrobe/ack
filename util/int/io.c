@@ -5,9 +5,19 @@
 /* $Id$ */
 
 #include <fcntl.h>
+#include <signal.h>
 #include <stdio.h>
 #include <stdarg.h>
+#include <stdlib.h>
 #include <unistd.h>
+#ifdef __EMSCRIPTEN__
+#include <emscripten.h>
+#elif !defined(_WIN32)
+#include <sys/resource.h>
+#endif
+#ifdef __linux__
+#include <sys/prctl.h>
+#endif
 
 #include "logging.h"
 #include "global.h"
@@ -142,9 +152,8 @@ void fatal(char* fmt, ...)
 	close_down(1);
 }
 
-void close_down(int rc)
+static void close_files(void)
 {
-	/* all exits should go through here */
 	if (mess_fp)
 	{
 		fclose(mess_fp);
@@ -154,8 +163,48 @@ void close_down(int rc)
 #ifdef LOGGING
 	close_log();
 #endif /* LOGGING */
+}
 
+void close_down(int rc)
+{
+	/* all exits should go through here */
+	close_files();
 	exit(rc);
+}
+
+/* The instruction budget (-n) is exhausted. A program can exit with any
+ * status, so a native interpreter ends by SIGXCPU instead, without a core
+ * file. The Wasm build has no signals: it notifies its host through
+ * Module.onInstructionLimit, then exits with INSTRUCTION_LIMIT_STATUS. */
+void close_down_instruction_limit(void)
+{
+	close_files();
+	fflush(NULL);
+#ifdef __EMSCRIPTEN__
+	EM_ASM({
+		if (typeof Module['onInstructionLimit'] === 'function') Module['onInstructionLimit']();
+	});
+#elif defined(SIGXCPU)
+	{
+		sigset_t set;
+#ifdef __linux__
+		prctl(PR_SET_DUMPABLE, 0, 0, 0, 0);
+#endif
+#ifdef RLIMIT_CORE
+		{
+			struct rlimit none = { 0, 0 };
+			setrlimit(RLIMIT_CORE, &none);
+		}
+#endif
+		signal(SIGXCPU, SIG_DFL);
+		sigemptyset(&set);
+		sigaddset(&set, SIGXCPU);
+		sigprocmask(SIG_UNBLOCK, &set, 0);
+		raise(SIGXCPU);
+	}
+#endif
+	/* Not reached where SIGXCPU terminates the process. */
+	exit(INSTRUCTION_LIMIT_STATUS);
 }
 
 static void do_fatal(FILE* fp, char* fmt, va_list ap)

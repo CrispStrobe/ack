@@ -82,10 +82,16 @@ EM44 load images, starts a fresh worker and interpreter instance per run,
 verifies the packaged interpreter's size/SHA-256 before executing it, and
 exposes no host environment or directories: the program sees a flat working
 directory holding the image, optional input `files` and anything it creates.
-`messages` is the interpreter's `int.mess` diagnostic file. The interpreter has
-no instruction budget, so the deadline (`timeoutMs`, default 30 s), an
-`AbortSignal` and `maxOutputBytes` (default 1 MiB) bound a run by terminating
-its worker; a guest's nonzero exit is a result, not an error.
+`messages` is the interpreter's `int.mess` diagnostic file. The deadline
+(`timeoutMs`, default 30 s), an `AbortSignal` and `maxOutputBytes` (default
+1 MiB) bound a run by terminating its worker; a guest's nonzero exit is a
+result, not an error. The optional request field `instructionLimit` (an
+integer from 1 to 10^12; omit it for no limit) is a deterministic budget
+passed to the interpreter as `em_int -n`: a run that would execute more EM
+instructions fails with `INSTRUCTION_LIMIT` (distinct from `TIMEOUT`), with
+the output so far and `exitCode` 152 in the error. The interpreter itself
+reports that condition to the runner, so a guest cannot fake or mask it by
+its exit status, and the runner stays usable afterwards.
 
 ## Run a compiled CP/M application
 
