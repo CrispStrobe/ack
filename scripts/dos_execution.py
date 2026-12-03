@@ -12,12 +12,17 @@ from pathlib import Path
 import shutil
 import signal
 import subprocess
+import threading
 
 
 ROOT = Path(__file__).resolve().parents[1]
 LAUNCHER = ROOT / "tests/occam/dos-runner.s"
 DPMI_PROBE = ROOT / "tests/wasm/dos-dpmi-probe.s"
 DEPENDENCIES = ROOT / "tests/occam/dos-test-dependencies.json"
+# Host bytes retained per stream. A guest that faults can make DOSBox log an
+# unhandled interrupt on every instruction (hundreds of MB before a timeout);
+# the rest is drained and counted, never held in memory or written to disk.
+MAX_HOST_BYTES = 1 << 20
 CONFIGURATION = ("[sdl]\nfullscreen=false\noutput=surface\n[cpu]\ncore=normal\ncycles=max\n"
                  "[mixer]\nnosound=true\n[midi]\nmididevice=none\n"
                  "[dos]\nxms=true\nems=true\numb=true\n")
@@ -47,18 +52,36 @@ def _write_json(path, value):
     path.write_text(json.dumps(value, indent=2) + "\n")
 
 
+def _drain(stream, retained):
+    """Keep the first MAX_HOST_BYTES of a pipe and count the rest."""
+    while True:
+        chunk = stream.read(65536)
+        if not chunk:
+            break
+        room = MAX_HOST_BYTES - len(retained["data"])
+        if room > 0:
+            retained["data"] += chunk[:room]
+        retained["total"] += len(chunk)
+
+
 def run_process(command, cwd, env, timeout):
-    """Retain host bytes and terminate the process group on a bounded timeout."""
+    """Retain bounded host bytes and terminate the process group on a timeout."""
     _timeout(timeout)
     record = {"command": [str(arg) for arg in command], "timeoutSeconds": timeout, "exitCode": None,
               "timedOut": False, "stdoutHex": "", "stderrHex": ""}
     process = None
+    streams = {"stdout": {"data": b"", "total": 0}, "stderr": {"data": b"", "total": 0}}
+    readers = []
     try:
         process = subprocess.Popen(record["command"], cwd=cwd, env=env,
                                    stdout=subprocess.PIPE, stderr=subprocess.PIPE,
                                    start_new_session=(os.name == "posix"))
+        readers = [threading.Thread(target=_drain, args=(getattr(process, name), streams[name]), daemon=True)
+                   for name in ("stdout", "stderr")]
+        for reader in readers:
+            reader.start()
         try:
-            stdout, stderr = process.communicate(timeout=timeout)
+            process.wait(timeout=timeout)
         except subprocess.TimeoutExpired:
             record["timedOut"] = True
             if os.name == "posix":
@@ -68,13 +91,19 @@ def run_process(command, cwd, env, timeout):
                     pass
             else:
                 process.kill()
-            stdout, stderr = process.communicate(timeout=5)
-        record.update(exitCode=process.returncode, stdoutHex=stdout.hex(), stderrHex=stderr.hex())
+            process.wait(timeout=5)
+        for reader in readers:
+            reader.join(timeout=5)
+        record["exitCode"] = process.returncode
     except (OSError, subprocess.TimeoutExpired) as error:
         record["error"] = str(error)
         if process is not None and process.poll() is None:
             process.kill()
             process.wait(timeout=5)
+    for name in ("stdout", "stderr"):
+        record[name + "Hex"] = streams[name]["data"].hex()
+        record[name + "Bytes"] = streams[name]["total"]
+        record[name + "Truncated"] = streams[name]["total"] > len(streams[name]["data"])
     return record
 
 
@@ -174,7 +203,8 @@ def verify_dos_execution(record, output):
     _require(observed == record["files"], "retained DOS execution files changed")
     target = "msdos386" if record.get("runner") == "dos386" else "msdos86"
     _require(record.get("target", target) == target, "DOS execution target disagrees with its runner")
-    checked = evaluate_dos_result(record["runnerProcess"], files, record["expectedOutput"], target=target)
+    checked = evaluate_dos_result(record["runnerProcess"], files, record["expectedOutput"], target=target,
+                                  expected_exit=record.get("expectedExitCode", 0))
     _require(checked["status"] == "passed", "retained DOS result no longer passes")
     _require(json.loads((output / "execution.json").read_text()) == record,
              "retained DOS execution receipt changed")
