@@ -118,22 +118,21 @@ python3 tests/external-em/check.py --staging .obj/staging \
 
 ## In the browser (Wasm package)
 
-The hosted compiler admits the same route with `language: 'em'` and explicit
-`model: 'em44'` and `runtime: 'c'`, for the `em44` and `linux386` targets.
+The hosted compiler accepts `language: 'em'`, `runtime: 'c'` and an explicit
+model. EM22 can target `em22` or `cpm`, and EM44 can target `em44` or
+`linux386`. A package advertises its available targets per model.
 It refuses the same inputs as `scripts/external-em.py` before any worker
 starts, plus `.k` input without the compact-EM magic and preprocessor
 defines. Readable input runs through the packaged `em_encode` stage. The
-public `createEmRunner()` (`em.mjs`) executes the resulting EM44 load image
-in the packaged full EM interpreter; see [the Wasm guide](WASM.md#run-an-external-em-program).
+public `createEmRunner()` (`em.mjs`) executes EM22 and EM44 load images in the
+full EM interpreter. Use `createCpmRunner()` for the CP/M `.COM` output. See
+[the Wasm guide](WASM.md#run-an-external-em-program).
 `tests/wasm/external-em.mjs` requires the fixture's exact output and status
-through the Wasm compiler and runner, byte equality with native ACK for both
-targets at `-O0`/`-O1`, compact input, and timeout, cancellation,
-output-limit and recovery controls in Node workers; CI runs it in the Wasm
-workflow. A local Chromium check of the same compile/run/timeout/recovery
-sequence passed, but browser engines are not yet part of that gate. The
-browser route admits EM44 only; EM22 is qualified natively, not in the Wasm
-package.
+through the Wasm compiler and runners, byte equality with native ACK for all
+four targets at `-O0`/`-O1`, compact input, and timeout, cancellation,
+output-limit and recovery controls in Node workers. CI includes those checks
+in the Wasm release workflow.
 
-Not covered yet: EM24, EM22 in the browser, other native targets (including
+Not covered yet: EM24, EM22 browser-engine qualification, other native targets (including
 the 16-bit `pc86`/`msdos86` routes), a browser-engine gate for the EM runner,
 and mixed-language calls beyond the C runtime.
