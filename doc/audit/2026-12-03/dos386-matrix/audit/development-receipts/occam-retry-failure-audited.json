@@ -1,0 +1,980 @@
+{
+  "auditStatus": "passed",
+  "qualificationStatus": "failed",
+  "source": "51c3e61b190763f50ec0fa6d0576d6bb7a2954ef",
+  "errors": [],
+  "receipt": "qualification.json",
+  "receiptIdentity": {
+    "bytes": 519031,
+    "sha256": "6eac4fbafed201635b90a8fa202a9acc593b4f825fa356ac82c8dc73170047b0"
+  },
+  "actualCases": 64,
+  "actualPasses": 62,
+  "cases": [
+    {
+      "target": "msdos86",
+      "case": "hello",
+      "optimization": 0,
+      "qualified": true,
+      "artifact": {
+        "bytes": 19904,
+        "sha256": "8162d20a68d59f3e4562d5d5779c65fa9aa8b2f738c5072d757dd211956f742c"
+      },
+      "dosResultHex": "0000",
+      "stdoutHex": "41434b0d0a",
+      "stderrHex": "",
+      "hostTimedOut": false,
+      "hostExitCode": 0
+    },
+    {
+      "target": "msdos86",
+      "case": "byte-width",
+      "optimization": 0,
+      "qualified": true,
+      "artifact": {
+        "bytes": 21026,
+        "sha256": "c961ba99ff8b82fb4fe5500dfeec5c2907d2665aa7db96c15bb815572eba33e8"
+      },
+      "dosResultHex": "0000",
+      "stdoutHex": "425954450d0a",
+      "stderrHex": "",
+      "hostTimedOut": false,
+      "hostExitCode": 0
+    },
+    {
+      "target": "msdos86",
+      "case": "use_prnt",
+      "optimization": 0,
+      "qualified": true,
+      "artifact": {
+        "bytes": 21668,
+        "sha256": "b839c2fa7a0354b7a8fbfbf7819fe546a8950915db0d4aa180afdd70cbd79757"
+      },
+      "dosResultHex": "0000",
+      "stdoutHex": "7068696c6f736f7068657220323034382065617473206963650d0a7068696c2e20202020202020202020202020202020363535333620616c736f0d0a31302074696d6573203130206d616b6573203130300d0a",
+      "stderrHex": "",
+      "hostTimedOut": false,
+      "hostExitCode": 0
+    },
+    {
+      "target": "msdos86",
+      "case": "copy",
+      "optimization": 0,
+      "qualified": true,
+      "artifact": {
+        "bytes": 20226,
+        "sha256": "8705340e43c65111858ddb72d4c0a92f4c8d9840e0ec7db193c05a6c36154bb2"
+      },
+      "dosResultHex": "0000",
+      "stdoutHex": "4f6363616d206368616e6e656c730d0a00ff",
+      "stderrHex": "",
+      "hostTimedOut": false,
+      "hostExitCode": 0
+    },
+    {
+      "target": "msdos86",
+      "case": "integers",
+      "optimization": 0,
+      "qualified": true,
+      "artifact": {
+        "bytes": 22814,
+        "sha256": "2ab1b67b770cbebc5bbce9517e4412640e5123a95519cc6e8044dd611cbf3696"
+      },
+      "dosResultHex": "0000",
+      "stdoutHex": "36353533360d0a2d37303030300d0a323134373438333634370d0a2d323134373438333634380d0a",
+      "stderrHex": "",
+      "hostTimedOut": false,
+      "hostExitCode": 0
+    },
+    {
+      "target": "msdos86",
+      "case": "channels",
+      "optimization": 0,
+      "qualified": true,
+      "artifact": {
+        "bytes": 23004,
+        "sha256": "8a190cecd38c6b39300722e223e9647a4bc9a81157cf2fe94ed2ada7dc29dd02"
+      },
+      "dosResultHex": "0000",
+      "stdoutHex": "3130303030300d0a414243440d0a",
+      "stderrHex": "",
+      "hostTimedOut": false,
+      "hostExitCode": 0
+    },
+    {
+      "target": "msdos86",
+      "case": "arrays",
+      "optimization": 0,
+      "qualified": true,
+      "artifact": {
+        "bytes": 21688,
+        "sha256": "4eebea448198102ebd40677c292a1666ec81186f504def56d2030bf261ab81fd"
+      },
+      "dosResultHex": "0000",
+      "stdoutHex": "736570617261746520737472696e67730d0a61646a6163656e7420737472696e67730d0a616263640d0a630d0a",
+      "stderrHex": "",
+      "hostTimedOut": false,
+      "hostExitCode": 0
+    },
+    {
+      "target": "msdos86",
+      "case": "files",
+      "optimization": 0,
+      "qualified": true,
+      "artifact": {
+        "bytes": 21372,
+        "sha256": "532f5ccc1c25ddd0e294ae1e1a442e75659d4e9e42de62aadbe63d139d14683a"
+      },
+      "dosResultHex": "0000",
+      "stdoutHex": "410d0a",
+      "stderrHex": "",
+      "hostTimedOut": false,
+      "hostExitCode": 0
+    },
+    {
+      "target": "msdos86",
+      "case": "matmul",
+      "optimization": 0,
+      "qualified": true,
+      "artifact": {
+        "bytes": 24440,
+        "sha256": "1ee8fdbb1fa741411e95a3cab26c5c84c3ba0b1b211904bda0d1a03e649fa1d8"
+      },
+      "dosResultHex": "0000",
+      "stdoutHex": "6e3f0d0a413f0d0a783f0d0a6b3f0d0a795b305d3d20202032340d0a795b315d3d20202034370d0a",
+      "stderrHex": "",
+      "hostTimedOut": false,
+      "hostExitCode": 0
+    },
+    {
+      "target": "msdos86",
+      "case": "xxtoy",
+      "optimization": 0,
+      "qualified": true,
+      "artifact": {
+        "bytes": 20354,
+        "sha256": "04b67be8800a37459ebe4711ba49e22da84adcc186b1e54d91f650b895adbb8f"
+      },
+      "dosResultHex": "0000",
+      "stdoutHex": "66580d0a",
+      "stderrHex": "",
+      "hostTimedOut": false,
+      "hostExitCode": 0
+    },
+    {
+      "target": "msdos86",
+      "case": "alt-input",
+      "optimization": 0,
+      "qualified": true,
+      "artifact": {
+        "bytes": 21056,
+        "sha256": "13b249ded7d54b3b0a565d09d82b72d456b8a63b21decad881a4293c2283cb00"
+      },
+      "dosResultHex": "0000",
+      "stdoutHex": "72656164790d0a",
+      "stderrHex": "",
+      "hostTimedOut": false,
+      "hostExitCode": 0
+    },
+    {
+      "target": "msdos86",
+      "case": "terminal-redirected",
+      "optimization": 0,
+      "qualified": true,
+      "artifact": {
+        "bytes": 19934,
+        "sha256": "90281785444bc862f29cb1c3c0d62fee438c8398b6fdca6aa7b0739f141292de"
+      },
+      "dosResultHex": "0000",
+      "stdoutHex": "510d0a",
+      "stderrHex": "",
+      "hostTimedOut": false,
+      "hostExitCode": 0
+    },
+    {
+      "target": "msdos86",
+      "case": "bounds",
+      "optimization": 0,
+      "qualified": true,
+      "artifact": {
+        "bytes": 16438,
+        "sha256": "90d0610a37f54fc9e827be40564b365f87775f49c339ae246ff8a93ac43d8dbb"
+      },
+      "dosResultHex": "8600",
+      "stdoutHex": "",
+      "stderrHex": "2f776f726b73706163652f736372617463682f6336656637326434376432662f61636b2f74657374732f6f6363616d2f626f756e64732e6f636d2028352920463a20617272617920626f756e64206572726f720d0a61626f7274210d0a",
+      "hostTimedOut": false,
+      "hostExitCode": 0
+    },
+    {
+      "target": "msdos86",
+      "case": "deadlock",
+      "optimization": 0,
+      "qualified": true,
+      "artifact": {
+        "bytes": 19884,
+        "sha256": "6fa5f057be9074e752f92345acc80448e98cc1afdae60eaaab749ad21cc4c7f0"
+      },
+      "dosResultHex": "8600",
+      "stdoutHex": "",
+      "stderrHex": "444541444c4f434b0d0a61626f7274210d0a",
+      "hostTimedOut": false,
+      "hostExitCode": 0
+    },
+    {
+      "target": "msdos86",
+      "case": "dos-protocol",
+      "optimization": 0,
+      "qualified": true,
+      "artifact": {
+        "bytes": 22704,
+        "sha256": "12af28e4e27688cf54748e39516dbc9e9c633c3d14ed212c56ee7010ef79110b"
+      },
+      "dosResultHex": "0000",
+      "stdoutHex": "646f732d6f6363616d2070726f746f636f6c207061737365640d0a",
+      "stderrHex": "",
+      "hostTimedOut": false,
+      "hostExitCode": 0
+    },
+    {
+      "target": "msdos86",
+      "case": "dos-protocol-bad-oracle",
+      "optimization": 0,
+      "qualified": true,
+      "artifact": {
+        "bytes": 22716,
+        "sha256": "9817d8f5c39fd2cbea2c8a4beb60dcfb334e36a956af2e78190700fe6ddebdcb"
+      },
+      "dosResultHex": "0100",
+      "stdoutHex": "646f732d6f6363616d2070726f746f636f6c204641494c45440d0a636865636b206174206c696e652033380d0a",
+      "stderrHex": "",
+      "hostTimedOut": false,
+      "hostExitCode": 0
+    },
+    {
+      "target": "msdos86",
+      "case": "hello",
+      "optimization": 1,
+      "qualified": true,
+      "artifact": {
+        "bytes": 19904,
+        "sha256": "8162d20a68d59f3e4562d5d5779c65fa9aa8b2f738c5072d757dd211956f742c"
+      },
+      "dosResultHex": "0000",
+      "stdoutHex": "41434b0d0a",
+      "stderrHex": "",
+      "hostTimedOut": false,
+      "hostExitCode": 0
+    },
+    {
+      "target": "msdos86",
+      "case": "byte-width",
+      "optimization": 1,
+      "qualified": true,
+      "artifact": {
+        "bytes": 21026,
+        "sha256": "c961ba99ff8b82fb4fe5500dfeec5c2907d2665aa7db96c15bb815572eba33e8"
+      },
+      "dosResultHex": "0000",
+      "stdoutHex": "425954450d0a",
+      "stderrHex": "",
+      "hostTimedOut": false,
+      "hostExitCode": 0
+    },
+    {
+      "target": "msdos86",
+      "case": "use_prnt",
+      "optimization": 1,
+      "qualified": true,
+      "artifact": {
+        "bytes": 21668,
+        "sha256": "b839c2fa7a0354b7a8fbfbf7819fe546a8950915db0d4aa180afdd70cbd79757"
+      },
+      "dosResultHex": "0000",
+      "stdoutHex": "7068696c6f736f7068657220323034382065617473206963650d0a7068696c2e20202020202020202020202020202020363535333620616c736f0d0a31302074696d6573203130206d616b6573203130300d0a",
+      "stderrHex": "",
+      "hostTimedOut": false,
+      "hostExitCode": 0
+    },
+    {
+      "target": "msdos86",
+      "case": "copy",
+      "optimization": 1,
+      "qualified": true,
+      "artifact": {
+        "bytes": 20226,
+        "sha256": "8705340e43c65111858ddb72d4c0a92f4c8d9840e0ec7db193c05a6c36154bb2"
+      },
+      "dosResultHex": "0000",
+      "stdoutHex": "4f6363616d206368616e6e656c730d0a00ff",
+      "stderrHex": "",
+      "hostTimedOut": false,
+      "hostExitCode": 0
+    },
+    {
+      "target": "msdos86",
+      "case": "integers",
+      "optimization": 1,
+      "qualified": true,
+      "artifact": {
+        "bytes": 22814,
+        "sha256": "2ab1b67b770cbebc5bbce9517e4412640e5123a95519cc6e8044dd611cbf3696"
+      },
+      "dosResultHex": "0000",
+      "stdoutHex": "36353533360d0a2d37303030300d0a323134373438333634370d0a2d323134373438333634380d0a",
+      "stderrHex": "",
+      "hostTimedOut": false,
+      "hostExitCode": 0
+    },
+    {
+      "target": "msdos86",
+      "case": "channels",
+      "optimization": 1,
+      "qualified": true,
+      "artifact": {
+        "bytes": 23004,
+        "sha256": "8a190cecd38c6b39300722e223e9647a4bc9a81157cf2fe94ed2ada7dc29dd02"
+      },
+      "dosResultHex": "0000",
+      "stdoutHex": "3130303030300d0a414243440d0a",
+      "stderrHex": "",
+      "hostTimedOut": false,
+      "hostExitCode": 0
+    },
+    {
+      "target": "msdos86",
+      "case": "arrays",
+      "optimization": 1,
+      "qualified": true,
+      "artifact": {
+        "bytes": 21688,
+        "sha256": "4eebea448198102ebd40677c292a1666ec81186f504def56d2030bf261ab81fd"
+      },
+      "dosResultHex": "0000",
+      "stdoutHex": "736570617261746520737472696e67730d0a61646a6163656e7420737472696e67730d0a616263640d0a630d0a",
+      "stderrHex": "",
+      "hostTimedOut": false,
+      "hostExitCode": 0
+    },
+    {
+      "target": "msdos86",
+      "case": "files",
+      "optimization": 1,
+      "qualified": true,
+      "artifact": {
+        "bytes": 21372,
+        "sha256": "532f5ccc1c25ddd0e294ae1e1a442e75659d4e9e42de62aadbe63d139d14683a"
+      },
+      "dosResultHex": "0000",
+      "stdoutHex": "410d0a",
+      "stderrHex": "",
+      "hostTimedOut": false,
+      "hostExitCode": 0
+    },
+    {
+      "target": "msdos86",
+      "case": "matmul",
+      "optimization": 1,
+      "qualified": true,
+      "artifact": {
+        "bytes": 24440,
+        "sha256": "1ee8fdbb1fa741411e95a3cab26c5c84c3ba0b1b211904bda0d1a03e649fa1d8"
+      },
+      "dosResultHex": "0000",
+      "stdoutHex": "6e3f0d0a413f0d0a783f0d0a6b3f0d0a795b305d3d20202032340d0a795b315d3d20202034370d0a",
+      "stderrHex": "",
+      "hostTimedOut": false,
+      "hostExitCode": 0
+    },
+    {
+      "target": "msdos86",
+      "case": "xxtoy",
+      "optimization": 1,
+      "qualified": true,
+      "artifact": {
+        "bytes": 20354,
+        "sha256": "04b67be8800a37459ebe4711ba49e22da84adcc186b1e54d91f650b895adbb8f"
+      },
+      "dosResultHex": "0000",
+      "stdoutHex": "66580d0a",
+      "stderrHex": "",
+      "hostTimedOut": false,
+      "hostExitCode": 0
+    },
+    {
+      "target": "msdos86",
+      "case": "alt-input",
+      "optimization": 1,
+      "qualified": true,
+      "artifact": {
+        "bytes": 21056,
+        "sha256": "13b249ded7d54b3b0a565d09d82b72d456b8a63b21decad881a4293c2283cb00"
+      },
+      "dosResultHex": "0000",
+      "stdoutHex": "72656164790d0a",
+      "stderrHex": "",
+      "hostTimedOut": false,
+      "hostExitCode": 0
+    },
+    {
+      "target": "msdos86",
+      "case": "terminal-redirected",
+      "optimization": 1,
+      "qualified": true,
+      "artifact": {
+        "bytes": 19934,
+        "sha256": "90281785444bc862f29cb1c3c0d62fee438c8398b6fdca6aa7b0739f141292de"
+      },
+      "dosResultHex": "0000",
+      "stdoutHex": "510d0a",
+      "stderrHex": "",
+      "hostTimedOut": false,
+      "hostExitCode": 0
+    },
+    {
+      "target": "msdos86",
+      "case": "bounds",
+      "optimization": 1,
+      "qualified": true,
+      "artifact": {
+        "bytes": 16438,
+        "sha256": "90d0610a37f54fc9e827be40564b365f87775f49c339ae246ff8a93ac43d8dbb"
+      },
+      "dosResultHex": "8600",
+      "stdoutHex": "",
+      "stderrHex": "2f776f726b73706163652f736372617463682f6336656637326434376432662f61636b2f74657374732f6f6363616d2f626f756e64732e6f636d2028352920463a20617272617920626f756e64206572726f720d0a61626f7274210d0a",
+      "hostTimedOut": false,
+      "hostExitCode": 0
+    },
+    {
+      "target": "msdos86",
+      "case": "deadlock",
+      "optimization": 1,
+      "qualified": true,
+      "artifact": {
+        "bytes": 19884,
+        "sha256": "6fa5f057be9074e752f92345acc80448e98cc1afdae60eaaab749ad21cc4c7f0"
+      },
+      "dosResultHex": "8600",
+      "stdoutHex": "",
+      "stderrHex": "444541444c4f434b0d0a61626f7274210d0a",
+      "hostTimedOut": false,
+      "hostExitCode": 0
+    },
+    {
+      "target": "msdos86",
+      "case": "dos-protocol",
+      "optimization": 1,
+      "qualified": true,
+      "artifact": {
+        "bytes": 22704,
+        "sha256": "12af28e4e27688cf54748e39516dbc9e9c633c3d14ed212c56ee7010ef79110b"
+      },
+      "dosResultHex": "0000",
+      "stdoutHex": "646f732d6f6363616d2070726f746f636f6c207061737365640d0a",
+      "stderrHex": "",
+      "hostTimedOut": false,
+      "hostExitCode": 0
+    },
+    {
+      "target": "msdos86",
+      "case": "dos-protocol-bad-oracle",
+      "optimization": 1,
+      "qualified": true,
+      "artifact": {
+        "bytes": 22716,
+        "sha256": "9817d8f5c39fd2cbea2c8a4beb60dcfb334e36a956af2e78190700fe6ddebdcb"
+      },
+      "dosResultHex": "0100",
+      "stdoutHex": "646f732d6f6363616d2070726f746f636f6c204641494c45440d0a636865636b206174206c696e652033380d0a",
+      "stderrHex": "",
+      "hostTimedOut": false,
+      "hostExitCode": 0
+    },
+    {
+      "target": "msdos386",
+      "case": "hello",
+      "optimization": 0,
+      "qualified": true,
+      "artifact": {
+        "bytes": 24012,
+        "sha256": "f203b620aa4056b8ba1f2af8451344d513034d1078211fec50ca0f33602d3daa"
+      },
+      "dosResultHex": "0000",
+      "stdoutHex": "41434b0d0a",
+      "stderrHex": "",
+      "hostTimedOut": false,
+      "hostExitCode": 0
+    },
+    {
+      "target": "msdos386",
+      "case": "byte-width",
+      "optimization": 0,
+      "qualified": true,
+      "artifact": {
+        "bytes": 25108,
+        "sha256": "a13f2ca2c68a0eecd86897621e60afa477ac77e7fe88438bd0a4e06c056704a5"
+      },
+      "dosResultHex": "0000",
+      "stdoutHex": "425954450d0a",
+      "stderrHex": "",
+      "hostTimedOut": false,
+      "hostExitCode": 0
+    },
+    {
+      "target": "msdos386",
+      "case": "use_prnt",
+      "optimization": 0,
+      "qualified": true,
+      "artifact": {
+        "bytes": 25360,
+        "sha256": "b9ca73714d26a831ecd3072f0cff57da7c3aff23e9b2fbf3002f0580dbcdbab7"
+      },
+      "dosResultHex": "0000",
+      "stdoutHex": "7068696c6f736f7068657220323034382065617473206963650d0a7068696c2e20202020202020202020202020202020363535333620616c736f0d0a31302074696d6573203130206d616b6573203130300d0a",
+      "stderrHex": "",
+      "hostTimedOut": false,
+      "hostExitCode": 0
+    },
+    {
+      "target": "msdos386",
+      "case": "copy",
+      "optimization": 0,
+      "qualified": true,
+      "artifact": {
+        "bytes": 24388,
+        "sha256": "6cf26aa20f7764a45dcd18c460bbcc486b0eb7aead299f941aa89c5b7151d2a8"
+      },
+      "dosResultHex": "0000",
+      "stdoutHex": "4f6363616d206368616e6e656c730d0a00ff",
+      "stderrHex": "",
+      "hostTimedOut": false,
+      "hostExitCode": 0
+    },
+    {
+      "target": "msdos386",
+      "case": "integers",
+      "optimization": 0,
+      "qualified": true,
+      "artifact": {
+        "bytes": 26304,
+        "sha256": "878b5ad95a6d73121939a4e7609da8ea33800b86e74c819d6ea619c827bd2655"
+      },
+      "dosResultHex": "0000",
+      "stdoutHex": "36353533360d0a2d37303030300d0a323134373438333634370d0a2d323134373438333634380d0a",
+      "stderrHex": "",
+      "hostTimedOut": false,
+      "hostExitCode": 0
+    },
+    {
+      "target": "msdos386",
+      "case": "channels",
+      "optimization": 0,
+      "qualified": true,
+      "artifact": {
+        "bytes": 26868,
+        "sha256": "d06cd42e902814dcb66d2c9507b3efa823f2e586c00a5fe45ffdffdd7b360371"
+      },
+      "dosResultHex": "0000",
+      "stdoutHex": "3130303030300d0a414243440d0a",
+      "stderrHex": "",
+      "hostTimedOut": false,
+      "hostExitCode": 0
+    },
+    {
+      "target": "msdos386",
+      "case": "arrays",
+      "optimization": 0,
+      "qualified": true,
+      "artifact": {
+        "bytes": 25928,
+        "sha256": "eac616fc8709548ad7535daaa8313733e10f632fdb56772de67421dbc89b65ac"
+      },
+      "dosResultHex": "0000",
+      "stdoutHex": "736570617261746520737472696e67730d0a61646a6163656e7420737472696e67730d0a616263640d0a630d0a",
+      "stderrHex": "",
+      "hostTimedOut": false,
+      "hostExitCode": 0
+    },
+    {
+      "target": "msdos386",
+      "case": "files",
+      "optimization": 0,
+      "qualified": true,
+      "artifact": {
+        "bytes": 25628,
+        "sha256": "354a24bdd5c1e27e18e640b9dfe6234abd7209f83e99e147a4bd15917c87103c"
+      },
+      "dosResultHex": "0000",
+      "stdoutHex": "410d0a",
+      "stderrHex": "",
+      "hostTimedOut": false,
+      "hostExitCode": 0
+    },
+    {
+      "target": "msdos386",
+      "case": "matmul",
+      "optimization": 0,
+      "qualified": true,
+      "artifact": {
+        "bytes": 28316,
+        "sha256": "4dbef27d5a6845ad1d2ff783a53dd41d9277192515e85f7e86cb11aadc3d9723"
+      },
+      "dosResultHex": "0000",
+      "stdoutHex": "6e3f0d0a413f0d0a783f0d0a6b3f0d0a795b305d3d20202032340d0a795b315d3d20202034370d0a",
+      "stderrHex": "",
+      "hostTimedOut": false,
+      "hostExitCode": 0
+    },
+    {
+      "target": "msdos386",
+      "case": "xxtoy",
+      "optimization": 0,
+      "qualified": true,
+      "artifact": {
+        "bytes": 24508,
+        "sha256": "0fe94d6feb590e1eb7729af916c5c6b571454d2cbd109e76d5a35b29c9a94e5b"
+      },
+      "dosResultHex": "0000",
+      "stdoutHex": "66580d0a",
+      "stderrHex": "",
+      "hostTimedOut": false,
+      "hostExitCode": 0
+    },
+    {
+      "target": "msdos386",
+      "case": "alt-input",
+      "optimization": 0,
+      "qualified": true,
+      "artifact": {
+        "bytes": 25200,
+        "sha256": "95d97899c22c64a890e01cef811129933e11df7eefe14be97ec5ee8e0c56ab99"
+      },
+      "dosResultHex": "0000",
+      "stdoutHex": "72656164790d0a",
+      "stderrHex": "",
+      "hostTimedOut": false,
+      "hostExitCode": 0
+    },
+    {
+      "target": "msdos386",
+      "case": "terminal-redirected",
+      "optimization": 0,
+      "qualified": true,
+      "artifact": {
+        "bytes": 24048,
+        "sha256": "676059f10a57d3b0b9c3194b9fa8497fa04dd4acd6d93efbfbfdbd05452e851d"
+      },
+      "dosResultHex": "0000",
+      "stdoutHex": "510d0a",
+      "stderrHex": "",
+      "hostTimedOut": false,
+      "hostExitCode": 0
+    },
+    {
+      "target": "msdos386",
+      "case": "bounds",
+      "optimization": 0,
+      "qualified": false,
+      "artifact": {
+        "bytes": 19656,
+        "sha256": "6f4ea3f73b11a8cfef9a50cf2174a631d9e04b27e094ede3fa1110d6362d8e74"
+      },
+      "dosResultHex": null,
+      "stdoutHex": "",
+      "stderrHex": "",
+      "hostTimedOut": true,
+      "hostExitCode": null
+    },
+    {
+      "target": "msdos386",
+      "case": "deadlock",
+      "optimization": 0,
+      "qualified": true,
+      "artifact": {
+        "bytes": 24012,
+        "sha256": "aa387066847e78ea872141cf968568b2d81e94423b5cf5d87b8f3cc244255a09"
+      },
+      "dosResultHex": "8600",
+      "stdoutHex": "",
+      "stderrHex": "444541444c4f434b0d0a61626f7274210d0a",
+      "hostTimedOut": false,
+      "hostExitCode": 0
+    },
+    {
+      "target": "msdos386",
+      "case": "dos-protocol",
+      "optimization": 0,
+      "qualified": true,
+      "artifact": {
+        "bytes": 27152,
+        "sha256": "e5abee77c1dac7dfdb99a42c98c283e2ad3fdce4fa2f5bf753cf1c35903f6370"
+      },
+      "dosResultHex": "0000",
+      "stdoutHex": "646f732d6f6363616d2070726f746f636f6c207061737365640d0a",
+      "stderrHex": "",
+      "hostTimedOut": false,
+      "hostExitCode": 0
+    },
+    {
+      "target": "msdos386",
+      "case": "dos-protocol-bad-oracle",
+      "optimization": 0,
+      "qualified": true,
+      "artifact": {
+        "bytes": 27164,
+        "sha256": "9e1b17b42c6f671e8588169fbf0135f45d592a31da1c2b42a304a78d5c351430"
+      },
+      "dosResultHex": "0100",
+      "stdoutHex": "646f732d6f6363616d2070726f746f636f6c204641494c45440d0a636865636b206174206c696e652033380d0a",
+      "stderrHex": "",
+      "hostTimedOut": false,
+      "hostExitCode": 0
+    },
+    {
+      "target": "msdos386",
+      "case": "hello",
+      "optimization": 1,
+      "qualified": true,
+      "artifact": {
+        "bytes": 24012,
+        "sha256": "f203b620aa4056b8ba1f2af8451344d513034d1078211fec50ca0f33602d3daa"
+      },
+      "dosResultHex": "0000",
+      "stdoutHex": "41434b0d0a",
+      "stderrHex": "",
+      "hostTimedOut": false,
+      "hostExitCode": 0
+    },
+    {
+      "target": "msdos386",
+      "case": "byte-width",
+      "optimization": 1,
+      "qualified": true,
+      "artifact": {
+        "bytes": 25108,
+        "sha256": "a13f2ca2c68a0eecd86897621e60afa477ac77e7fe88438bd0a4e06c056704a5"
+      },
+      "dosResultHex": "0000",
+      "stdoutHex": "425954450d0a",
+      "stderrHex": "",
+      "hostTimedOut": false,
+      "hostExitCode": 0
+    },
+    {
+      "target": "msdos386",
+      "case": "use_prnt",
+      "optimization": 1,
+      "qualified": true,
+      "artifact": {
+        "bytes": 25360,
+        "sha256": "b9ca73714d26a831ecd3072f0cff57da7c3aff23e9b2fbf3002f0580dbcdbab7"
+      },
+      "dosResultHex": "0000",
+      "stdoutHex": "7068696c6f736f7068657220323034382065617473206963650d0a7068696c2e20202020202020202020202020202020363535333620616c736f0d0a31302074696d6573203130206d616b6573203130300d0a",
+      "stderrHex": "",
+      "hostTimedOut": false,
+      "hostExitCode": 0
+    },
+    {
+      "target": "msdos386",
+      "case": "copy",
+      "optimization": 1,
+      "qualified": true,
+      "artifact": {
+        "bytes": 24388,
+        "sha256": "6cf26aa20f7764a45dcd18c460bbcc486b0eb7aead299f941aa89c5b7151d2a8"
+      },
+      "dosResultHex": "0000",
+      "stdoutHex": "4f6363616d206368616e6e656c730d0a00ff",
+      "stderrHex": "",
+      "hostTimedOut": false,
+      "hostExitCode": 0
+    },
+    {
+      "target": "msdos386",
+      "case": "integers",
+      "optimization": 1,
+      "qualified": true,
+      "artifact": {
+        "bytes": 26304,
+        "sha256": "878b5ad95a6d73121939a4e7609da8ea33800b86e74c819d6ea619c827bd2655"
+      },
+      "dosResultHex": "0000",
+      "stdoutHex": "36353533360d0a2d37303030300d0a323134373438333634370d0a2d323134373438333634380d0a",
+      "stderrHex": "",
+      "hostTimedOut": false,
+      "hostExitCode": 0
+    },
+    {
+      "target": "msdos386",
+      "case": "channels",
+      "optimization": 1,
+      "qualified": true,
+      "artifact": {
+        "bytes": 26868,
+        "sha256": "d06cd42e902814dcb66d2c9507b3efa823f2e586c00a5fe45ffdffdd7b360371"
+      },
+      "dosResultHex": "0000",
+      "stdoutHex": "3130303030300d0a414243440d0a",
+      "stderrHex": "",
+      "hostTimedOut": false,
+      "hostExitCode": 0
+    },
+    {
+      "target": "msdos386",
+      "case": "arrays",
+      "optimization": 1,
+      "qualified": true,
+      "artifact": {
+        "bytes": 25928,
+        "sha256": "eac616fc8709548ad7535daaa8313733e10f632fdb56772de67421dbc89b65ac"
+      },
+      "dosResultHex": "0000",
+      "stdoutHex": "736570617261746520737472696e67730d0a61646a6163656e7420737472696e67730d0a616263640d0a630d0a",
+      "stderrHex": "",
+      "hostTimedOut": false,
+      "hostExitCode": 0
+    },
+    {
+      "target": "msdos386",
+      "case": "files",
+      "optimization": 1,
+      "qualified": true,
+      "artifact": {
+        "bytes": 25628,
+        "sha256": "354a24bdd5c1e27e18e640b9dfe6234abd7209f83e99e147a4bd15917c87103c"
+      },
+      "dosResultHex": "0000",
+      "stdoutHex": "410d0a",
+      "stderrHex": "",
+      "hostTimedOut": false,
+      "hostExitCode": 0
+    },
+    {
+      "target": "msdos386",
+      "case": "matmul",
+      "optimization": 1,
+      "qualified": true,
+      "artifact": {
+        "bytes": 28316,
+        "sha256": "4dbef27d5a6845ad1d2ff783a53dd41d9277192515e85f7e86cb11aadc3d9723"
+      },
+      "dosResultHex": "0000",
+      "stdoutHex": "6e3f0d0a413f0d0a783f0d0a6b3f0d0a795b305d3d20202032340d0a795b315d3d20202034370d0a",
+      "stderrHex": "",
+      "hostTimedOut": false,
+      "hostExitCode": 0
+    },
+    {
+      "target": "msdos386",
+      "case": "xxtoy",
+      "optimization": 1,
+      "qualified": true,
+      "artifact": {
+        "bytes": 24508,
+        "sha256": "0fe94d6feb590e1eb7729af916c5c6b571454d2cbd109e76d5a35b29c9a94e5b"
+      },
+      "dosResultHex": "0000",
+      "stdoutHex": "66580d0a",
+      "stderrHex": "",
+      "hostTimedOut": false,
+      "hostExitCode": 0
+    },
+    {
+      "target": "msdos386",
+      "case": "alt-input",
+      "optimization": 1,
+      "qualified": true,
+      "artifact": {
+        "bytes": 25200,
+        "sha256": "95d97899c22c64a890e01cef811129933e11df7eefe14be97ec5ee8e0c56ab99"
+      },
+      "dosResultHex": "0000",
+      "stdoutHex": "72656164790d0a",
+      "stderrHex": "",
+      "hostTimedOut": false,
+      "hostExitCode": 0
+    },
+    {
+      "target": "msdos386",
+      "case": "terminal-redirected",
+      "optimization": 1,
+      "qualified": true,
+      "artifact": {
+        "bytes": 24048,
+        "sha256": "676059f10a57d3b0b9c3194b9fa8497fa04dd4acd6d93efbfbfdbd05452e851d"
+      },
+      "dosResultHex": "0000",
+      "stdoutHex": "510d0a",
+      "stderrHex": "",
+      "hostTimedOut": false,
+      "hostExitCode": 0
+    },
+    {
+      "target": "msdos386",
+      "case": "bounds",
+      "optimization": 1,
+      "qualified": false,
+      "artifact": {
+        "bytes": 19656,
+        "sha256": "6f4ea3f73b11a8cfef9a50cf2174a631d9e04b27e094ede3fa1110d6362d8e74"
+      },
+      "dosResultHex": null,
+      "stdoutHex": "",
+      "stderrHex": "",
+      "hostTimedOut": true,
+      "hostExitCode": null
+    },
+    {
+      "target": "msdos386",
+      "case": "deadlock",
+      "optimization": 1,
+      "qualified": true,
+      "artifact": {
+        "bytes": 24012,
+        "sha256": "aa387066847e78ea872141cf968568b2d81e94423b5cf5d87b8f3cc244255a09"
+      },
+      "dosResultHex": "8600",
+      "stdoutHex": "",
+      "stderrHex": "444541444c4f434b0d0a61626f7274210d0a",
+      "hostTimedOut": false,
+      "hostExitCode": 0
+    },
+    {
+      "target": "msdos386",
+      "case": "dos-protocol",
+      "optimization": 1,
+      "qualified": true,
+      "artifact": {
+        "bytes": 27152,
+        "sha256": "e5abee77c1dac7dfdb99a42c98c283e2ad3fdce4fa2f5bf753cf1c35903f6370"
+      },
+      "dosResultHex": "0000",
+      "stdoutHex": "646f732d6f6363616d2070726f746f636f6c207061737365640d0a",
+      "stderrHex": "",
+      "hostTimedOut": false,
+      "hostExitCode": 0
+    },
+    {
+      "target": "msdos386",
+      "case": "dos-protocol-bad-oracle",
+      "optimization": 1,
+      "qualified": true,
+      "artifact": {
+        "bytes": 27164,
+        "sha256": "9e1b17b42c6f671e8588169fbf0135f45d592a31da1c2b42a304a78d5c351430"
+      },
+      "dosResultHex": "0100",
+      "stdoutHex": "646f732d6f6363616d2070726f746f636f6c204641494c45440d0a636865636b206174206c696e652033380d0a",
+      "stderrHex": "",
+      "hostTimedOut": false,
+      "hostExitCode": 0
+    }
+  ],
+  "limits": [
+    "Recorded failures remain execution failures; verifying their bytes does not qualify them.",
+    "Retained-byte checks, with no new compilation or DOS execution.",
+    "The existing Occam harness has its own execution contract; it does not retroactively receive the new DPMI-startup proof."
+  ]
+}

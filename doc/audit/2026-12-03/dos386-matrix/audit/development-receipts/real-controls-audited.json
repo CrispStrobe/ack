@@ -1,0 +1,233 @@
+{
+  "source": "51c3e61b190763f50ec0fa6d0576d6bb7a2954ef",
+  "status": "passed",
+  "errors": [],
+  "verifier": {
+    "bytes": 18963,
+    "sha256": "a825c62f51775446398a5430951dbaacbf471cfa03846e1be2be60567a4460f1"
+  },
+  "controls": {
+    "source": "51c3e61b190763f50ec0fa6d0576d6bb7a2954ef",
+    "status": "passed",
+    "unitProtocolGroups": 32,
+    "inventory": {
+      "files": 223,
+      "bytes": 735554,
+      "inventorySha256": "362c1521b06e6192034fdc8a8df51e8bbfb195fceae872289850f241b2394898"
+    },
+    "targets": {
+      "msdos86": {
+        "cases": [
+          {
+            "case": "success",
+            "status": "verified",
+            "artifact": {
+              "bytes": 23,
+              "sha256": "c0034d6d4cf133bffaae60fe47f3379eb8171822fa67d94590469b86b1f09055"
+            },
+            "dosResultHex": "0000",
+            "stdoutHex": "4f4b200d0a",
+            "stderrHex": "",
+            "hostTimedOut": false,
+            "dpmiProbeHex": null
+          },
+          {
+            "case": "guest-exit-one",
+            "status": "verified",
+            "artifact": {
+              "bytes": 23,
+              "sha256": "ca99638507f6661e2a92268416f40c815a1a73906789b27b9b79567be090b29d"
+            },
+            "dosResultHex": "0100",
+            "stdoutHex": "4f4b200d0a",
+            "stderrHex": "",
+            "hostTimedOut": false,
+            "dpmiProbeHex": null
+          },
+          {
+            "case": "wrong-output",
+            "status": "verified",
+            "artifact": {
+              "bytes": 25,
+              "sha256": "f032fdf97a4135b7e6b44aaf2408b189eb949475b37e94ceceb640c4e7513164"
+            },
+            "dosResultHex": "0000",
+            "stdoutHex": "57524f4e470d0a",
+            "stderrHex": "",
+            "hostTimedOut": false,
+            "dpmiProbeHex": null
+          },
+          {
+            "case": "missing-space",
+            "status": "verified",
+            "artifact": {
+              "bytes": 22,
+              "sha256": "433b7bb5da85492a9f2ccb8f9d800e8ff58518119f68ef72c57d41d97ca563de"
+            },
+            "dosResultHex": "0000",
+            "stdoutHex": "4f4b0d0a",
+            "stderrHex": "",
+            "hostTimedOut": false,
+            "dpmiProbeHex": null
+          },
+          {
+            "case": "guest-stderr",
+            "status": "verified",
+            "artifact": {
+              "bytes": 23,
+              "sha256": "859cc0d0516dc16bada111545e9fe6f237cd9b532141131b57ba54ece8e3dcb6"
+            },
+            "dosResultHex": "0000",
+            "stdoutHex": "",
+            "stderrHex": "4552520d0a",
+            "hostTimedOut": false,
+            "dpmiProbeHex": null
+          },
+          {
+            "case": "guest-timeout",
+            "status": "verified",
+            "artifact": {
+              "bytes": 25,
+              "sha256": "c0acb193d833e45ae1d2cc18d0f01e322d0c85ffef2bbfa6ca3cac992c50ec5f"
+            },
+            "dosResultHex": null,
+            "stdoutHex": "4c4f4f500d0a",
+            "stderrHex": "",
+            "hostTimedOut": true,
+            "dpmiProbeHex": null
+          },
+          {
+            "case": "stale-success-directory",
+            "status": "verified",
+            "notLaunched": true,
+            "preservationEvidence": "Original successful execution inventory still matches every retained success file."
+          }
+        ],
+        "inventory": {
+          "files": 223,
+          "bytes": 735554,
+          "inventorySha256": "362c1521b06e6192034fdc8a8df51e8bbfb195fceae872289850f241b2394898"
+        }
+      },
+      "msdos386": {
+        "cases": [
+          {
+            "case": "success",
+            "status": "verified",
+            "artifact": {
+              "bytes": 2232,
+              "sha256": "05c8e8e964f319b9ae71dd87458d2f6b1d98c4f56da659dc8688a2884fc2d8c8"
+            },
+            "dosResultHex": "0000",
+            "stdoutHex": "4f4b200d0a",
+            "stderrHex": "",
+            "hostTimedOut": false,
+            "dpmiProbeHex": "00000100"
+          },
+          {
+            "case": "guest-exit-one",
+            "status": "verified",
+            "artifact": {
+              "bytes": 2232,
+              "sha256": "f4b310ce92168f863f4fc4bc9618cf37044a6875a3dadd9b5f107e915fcbe47a"
+            },
+            "dosResultHex": "0100",
+            "stdoutHex": "4f4b200d0a",
+            "stderrHex": "",
+            "hostTimedOut": false,
+            "dpmiProbeHex": "00000100"
+          },
+          {
+            "case": "wrong-output",
+            "status": "verified",
+            "artifact": {
+              "bytes": 2232,
+              "sha256": "52dc65f9b989714111a096b2b90b4590f1a7a856ebe4484ecab449ec5029a579"
+            },
+            "dosResultHex": "0000",
+            "stdoutHex": "57524f4e470d0a",
+            "stderrHex": "",
+            "hostTimedOut": false,
+            "dpmiProbeHex": "00000100"
+          },
+          {
+            "case": "missing-space",
+            "status": "verified",
+            "artifact": {
+              "bytes": 2228,
+              "sha256": "ede14485e5bea4c49be30b031455e0f18c018112efaeb222281d66be903133f2"
+            },
+            "dosResultHex": "0000",
+            "stdoutHex": "4f4b0d0a",
+            "stderrHex": "",
+            "hostTimedOut": false,
+            "dpmiProbeHex": "00000100"
+          },
+          {
+            "case": "guest-stderr",
+            "status": "verified",
+            "artifact": {
+              "bytes": 2232,
+              "sha256": "5a3a2097b2b904fb4b14b0da3efcab0c72d211ccc5913fdd646376b1ee0d1681"
+            },
+            "dosResultHex": "0000",
+            "stdoutHex": "",
+            "stderrHex": "4552520d0a",
+            "hostTimedOut": false,
+            "dpmiProbeHex": "00000100"
+          },
+          {
+            "case": "guest-timeout",
+            "status": "verified",
+            "artifact": {
+              "bytes": 2240,
+              "sha256": "223ff4e0de3b5c367c32dc69a7ca1b237a4f70c04d7e8e2d091bab5b741eab00"
+            },
+            "dosResultHex": null,
+            "stdoutHex": "4c4f4f500d0a",
+            "stderrHex": "",
+            "hostTimedOut": true,
+            "dpmiProbeHex": "00000100"
+          },
+          {
+            "case": "dpmi-startup-exit-one",
+            "status": "verified",
+            "substitute": {
+              "bytes": 37,
+              "sha256": "296b9ba8f4133a575cd8a209fdc440dc158d9b21d2e18c3a002303829e679849"
+            },
+            "guestNotLaunched": true,
+            "probeHex": ""
+          },
+          {
+            "case": "dpmi-startup-no-host",
+            "status": "verified",
+            "substitute": {
+              "bytes": 37,
+              "sha256": "61a4023a54173bd94831d41491b39bca26cca02bc45ee5551ff25cbcd99c89ba"
+            },
+            "guestNotLaunched": true,
+            "probeHex": "87160000"
+          },
+          {
+            "case": "stale-success-directory",
+            "status": "verified",
+            "notLaunched": true,
+            "preservationEvidence": "Original successful execution inventory still matches every retained success file."
+          }
+        ],
+        "inventory": {
+          "files": 147,
+          "bytes": 393616,
+          "inventorySha256": "b9b438858ac72b46668d1aea280bb5105c90d7c337843a383a9a361d7a6bc79c"
+        }
+      }
+    },
+    "verifiedRealControlCases": 16
+  },
+  "limits": [
+    "Retained-byte audit, not new guest executions.",
+    "32 protocol groups retain their test receipt; all 16 real positive/rejection cases receive independent raw-byte checks.",
+    "The legacy Occam gate, including any failed attempts, remains a separate qualification."
+  ]
+}

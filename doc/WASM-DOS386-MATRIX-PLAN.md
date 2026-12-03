@@ -1,6 +1,9 @@
 # DOS386 execution continuation in the hosted compiler matrix
 
-Status: continuation starting; implementation and qualification remain open.
+Status: implemented with scoped native/Node qualification at `51c3e61b`;
+full browser CI, artifact audit and delivery remain open. The
+[continuation record](WASM-DOS386-MATRIX-2026-12-03.md) separates the passing
+new matrix/adapter controls from the preserved local Occam timeouts.
 The [DOS86 continuation](WASM-DOS-MATRIX-2026-12-03.md) is delivered at observed
 merge `5c3d21e91a821032a0a7f1e466c75d4f1248a9a7`, with both remote refs already
 aligned. The [delivery review](audit/2026-12-03/dos86-matrix/delivery-review/completed-delivery.json)
@@ -36,11 +39,11 @@ DOS386 runner is required.
 - [x] Reconcile recent main, PRs and active branches before implementation.
   PR #125 was the sole open PR at the initial review and subsequently merged
   externally; its evidence alias and historical branches require no replay.
-- [ ] Generalize the existing adapter for DOS386 while keeping all DOS86
+- [x] Generalize the existing adapter for DOS386 while keeping all DOS86
   output/status, freshness, timeout and retained-file checks.
-- [ ] Add independent protected-mode guest-failure and DPMI-startup rejection
+- [x] Add independent protected-mode guest-failure and DPMI-startup rejection
   controls; preserve the existing 64-case DOS86/DOS386 Occam suite.
-- [ ] Build a matching fresh source-bound package and execute all 28 native
+- [x] Build a matching fresh source-bound package and execute all 28 native
   and Node cells, diagnosing any real runtime failures before promotion.
 - [ ] Execute the unchanged Chromium, Firefox and WebKit output artifacts.
 - [ ] Pass applicable CI and independently audit retained package/guest bytes.

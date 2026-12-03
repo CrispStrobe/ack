@@ -8,8 +8,8 @@ This file is the maintained roadmap for the CrispStrobe fork.
 Completed work needs linked evidence; an unchecked step is a proposal, not a
 support claim.
 
-**Current priority (2026-12-03): implement and qualify execution of the
-separately scoped 28 `msdos386` cells.** The
+**Current priority (2026-12-03): finish full qualification and deliver execution
+of the separately scoped 28 `msdos386` cells.** The
 [DOS86 continuation](doc/WASM-DOS-MATRIX-2026-12-03.md) passes all applicable
 CI and independent retained-byte audits at `7da0314f`: every full host has
 592 cells, 432 checked executions and 160 explicit exclusions, including all
@@ -18,8 +18,11 @@ qualified package. PR #125 was observed merged externally as `5c3d21e9`, with
 both `main` and `default` already aligned at that checkpoint. The
 [delivery review](doc/audit/2026-12-03/dos86-matrix/delivery-review/completed-delivery.json)
 verifies the exact reviewed candidate tree and unchanged qualified implementation.
-The [DOS386 continuation](doc/WASM-DOS386-MATRIX-PLAN.md) is starting from this
-delivered baseline; its implementation and qualification gates remain open.
+The [DOS386 continuation](doc/WASM-DOS386-MATRIX-2026-12-03.md) is implemented
+at `51c3e61b`: all 52 DOS86/DOS386 cells pass native and Node execution, with
+52 byte comparisons and independently audited retained evidence. Its 32 protocol
+groups and 16 real adapter controls pass. Full browser CI, artifact audit and
+delivery remain open; the separate local Occam timeout failures are preserved.
 
 **Completed delivery:** PR #123 merged at observed checkpoint `4d6f67e0`,
 and `default` advanced from `4ce1a9b1` without forcing. The
@@ -622,8 +625,9 @@ compiler/runtime source and delivered payloads remain unchanged. PR #125 was
 observed merged externally at `5c3d21e9`; the
 [delivery review](doc/audit/2026-12-03/dos86-matrix/delivery-review/completed-delivery.json)
 verifies the reviewed tree and both remote refs at that checkpoint. Work on the
-separate [28-cell DOS386 scope](doc/WASM-DOS386-MATRIX-PLAN.md) is starting from
-this baseline. Mobile/webview and arm64 macOS qualification stay separate.
+separate [28-cell DOS386 scope](doc/WASM-DOS386-MATRIX-2026-12-03.md) passes
+its native/Node matrix at `51c3e61b`; full browser CI, audit and delivery remain
+open. Mobile/webview and arm64 macOS qualification stay separate.
 
 **Historical rebuild process cleanup continuation (2026-12-01):**
 [PR #108](https://github.com/CrispStrobe/ack/pull/108) fixes an independently
@@ -804,7 +808,8 @@ existing `msdos386` cells, preserving fixtures and strict guest-status/output
 checks. The [DOS86 continuation](doc/WASM-DOS-MATRIX-2026-12-03.md) qualifies
 all 24 existing DOS86 cells at `7da0314f`; full CI and independent audits pass,
 and delivery is observed at `5c3d21e9`, with the exact candidate tree and both
-remote refs independently verified. DOS386 execution remains unqualified. The
+remote refs independently verified. DOS386's native/Node execution passes at
+`51c3e61b`; full browser qualification and delivery remain open. The
 [combined delivery](doc/WASM-DELIVERY-2026-12-02.md) of qualified implementation
 `4c9ee7a2` is complete at observed checkpoint `4d6f67e0`, including guarded
 default alignment.
@@ -847,7 +852,7 @@ source-bound qualification policy apply.
 resource controls and fresh-state behavior are verified; editor execution is
 bounded and cancellable; required CI passes before integration.
 
-### E5. Host all feasible maintained language/platform pairs (DOS86 delivered; DOS386 continuation starting)
+### E5. Host all feasible maintained language/platform pairs (DOS86 delivered; DOS386 qualification underway)
 
 - [x] Package the driver-selected native stages and runtime data for all 23
   configured platforms, with explicit per-language capability restrictions.

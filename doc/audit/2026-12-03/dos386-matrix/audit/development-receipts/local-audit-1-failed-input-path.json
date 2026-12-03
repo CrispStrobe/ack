@@ -1,0 +1,241 @@
+{
+  "status": "failed",
+  "source": "51c3e61b190763f50ec0fa6d0576d6bb7a2954ef",
+  "baselineFixtureSource": "5c3d21e91a821032a0a7f1e466c75d4f1248a9a7",
+  "mode": "local-scoped-matrices",
+  "verifier": {
+    "bytes": 44319,
+    "sha256": "9be4f52491db2de2f84948efe725e1bdcc09cf45a08c71315a84e4ccd67ae7e5"
+  },
+  "errors": [
+    "[Errno 2] No such file or directory: '/workspace/scratch/c6ef72d47d2f/ack/.obj/dos-test-deps/provisioning.json'"
+  ],
+  "sourceFiles": {
+    "tests/wasm/target-node.mjs": {
+      "bytes": 1261,
+      "sha256": "27b3fc2dfbe45554cda9e793f78e0fb7ac33f951f3e466a1e39bee87ef17bec8"
+    },
+    "scripts/fetch-dos-test-deps.py": {
+      "bytes": 6526,
+      "sha256": "66417dfcb86a00c1fac884ab621c949b7d9ade8b1a9607601fcc04ae21ed78ae"
+    },
+    "scripts/dos_execution.py": {
+      "bytes": 20087,
+      "sha256": "73dc1c591a7acbf8c7c0758a045918887f6faaa6353326285b341d3283cd22de"
+    },
+    "tests/wasm/target-contract.mjs": {
+      "bytes": 4833,
+      "sha256": "1fc0dbbeb267f33f062164a429d4657e63afee8e001157ed2b1390b4f16593c3"
+    },
+    "tests/wasm/dos-dpmi-probe.s": {
+      "bytes": 1015,
+      "sha256": "ee75ea5a71e109bab04843a2b9503ae422d4372296fcc8b483d007bfd95bb023"
+    },
+    "scripts/test-wasm-targets.py": {
+      "bytes": 40468,
+      "sha256": "2b9a35536de808ff69aab1513658bc4cf03e4036bae131d27f4ca55db1402f56"
+    },
+    "tests/occam/dos-runner.s": {
+      "bytes": 1812,
+      "sha256": "626379ad73219473d29d3af83e7f189d1c0773a45245983816f506a1e9db3a43"
+    },
+    "tests/occam/dos-test-dependencies.json": {
+      "bytes": 6718,
+      "sha256": "8a5c0a31ea5d27b7d195714757c5e0479f2541390b0de22c7f7e032acaa9e151"
+    }
+  },
+  "fixtureInputs": {
+    "tests/a68-bootstrap/hello.8": {
+      "bytes": 59,
+      "sha256": "64853559583784bafd6fd2ea58d8bd5f35d8c13956657299f5a51baf68d90dc4"
+    },
+    "tests/a68-bootstrap/runtime.8": {
+      "bytes": 1292,
+      "sha256": "f69be1fef98269c50baafc9a4a84bb8278700a67e9b82d5c33230b47bd915526"
+    },
+    "tests/fortran/integer-arrays.f": {
+      "bytes": 323,
+      "sha256": "51ff857d4c46eeff69afe00dd582eb437dac68a7646928091ea84695d20820bb"
+    },
+    "tests/fortran/integer-core.f": {
+      "bytes": 468,
+      "sha256": "f2a273d150776f264e63677b5311590c5eda2070b469e68e562b7a80281ddf0a"
+    },
+    "tests/occam-i51/arrays.ocm": {
+      "bytes": 350,
+      "sha256": "e8b6b466782fc22dd88a566cf2ebeeff4b0cbded46d6db262006154a22c7eb9a"
+    },
+    "tests/occam-i51/integers.ocm": {
+      "bytes": 453,
+      "sha256": "44f2fc87249d5d3e0dcbab1a2a915328bda35966813086bf84590504aaaae316"
+    },
+    "tests/occam/channels.ocm": {
+      "bytes": 995,
+      "sha256": "7ee8746c0650380d1e05b06776224e95ef0d614968b7f569778f902c9918117a"
+    },
+    "tests/occam/hello.ocm": {
+      "bytes": 29,
+      "sha256": "df971afbad5dbe74116512ca201406a038dca3a1d2d27ee41b71eddac0a07be7"
+    },
+    "tests/smallboard-runtime/basic-arithmetic.bas": {
+      "bytes": 86,
+      "sha256": "3af5282d87ba382a8dbe2a58088eadb301c273ea6ea5949fce595bbc760f0e3a"
+    },
+    "tests/smallboard-runtime/basic-branches.bas": {
+      "bytes": 115,
+      "sha256": "5f7dd63d917eb273e05ec9e9c6d099086d558d4d846bb076065384cf7f4005de"
+    },
+    "tests/smallboard-runtime/c-arithmetic.c": {
+      "bytes": 348,
+      "sha256": "a4f5eb13246abbac185f9f35a7e8ce3451d74f54d90ec14768c8d44e7cf5374d"
+    },
+    "tests/smallboard-runtime/c-arrays.c": {
+      "bytes": 222,
+      "sha256": "8d337333cf4532d1a5acbe40da347e88de31db5139a2a619dd8b110f4cdd3aac"
+    },
+    "tests/smallboard-runtime/modula2-arithmetic.mod": {
+      "bytes": 344,
+      "sha256": "47b54e3f881c14b82f912a6ab8849a71e4f021d1e94a4db59b080f4f17db5f0e"
+    },
+    "tests/smallboard-runtime/modula2-arrays.mod": {
+      "bytes": 197,
+      "sha256": "ad1d194b1421f16fbe9007e4a51e5a1e5f4330df0922b1e1dbbcc947df8fff69"
+    },
+    "tests/smallboard-runtime/pascal-arithmetic.p": {
+      "bytes": 366,
+      "sha256": "fa56fa121c6e9fc97a0a9fae4b1f31dbfd9c5526c01a1cd40b058e50b55d3135"
+    },
+    "tests/smallboard-runtime/pascal-arrays.p": {
+      "bytes": 205,
+      "sha256": "89ffce8feaca64cd16d9b43b6af31d457e3abd94e9b0c82cb06fddd717fe8415"
+    },
+    "tests/wasm/basic/hello.bas": {
+      "bytes": 37,
+      "sha256": "9e07cab5d2c70273630dd3d86aede8833faa5f915b34fe6a69ca08f31b3b58cc"
+    },
+    "tests/wasm/basic/integers.bas": {
+      "bytes": 348,
+      "sha256": "a4d5495068a34aef33ba1c1e91b12615aee816c51cb3ae7d79b36c64fee16d98"
+    },
+    "tests/wasm/basic/strings.bas": {
+      "bytes": 168,
+      "sha256": "146a9a9e4f9b2b411c3dac8d17849fbf89ad76a7f0b542b798fa00c4dfbfa42d"
+    },
+    "tests/wasm/basic/syntax.bas": {
+      "bytes": 380,
+      "sha256": "26617bb0d55dcc40ba1d4e66f1ed696dce87908472f78f6b4eb6c4531791edd2"
+    },
+    "tests/wasm/fortran/hello.f": {
+      "bytes": 72,
+      "sha256": "c08fecf5dfd0d8b62464426db23690b1d34ec79ce1eda397d9add3de15d0a5e9"
+    },
+    "tests/wasm/fortran/integers.f": {
+      "bytes": 281,
+      "sha256": "d5a293dbd64781bd7f15e60006819c8ab5fe0953ff31a40856e063d28fbc50ed"
+    },
+    "tests/wasm/fortran/square.f": {
+      "bytes": 89,
+      "sha256": "9ac99d5e914c67572955550fef7abba34984c190902b157970ec80ac13927a13"
+    },
+    "tests/wasm/fortran/values.inc": {
+      "bytes": 27,
+      "sha256": "88875bdb670692f8e4e3f4a6a0552d6327c97c511eaee2c9dd8ae69608321c73"
+    },
+    "tests/wasm/hello.c": {
+      "bytes": 81,
+      "sha256": "bb11109424fef6bd970b3e0561be71ecdf1e2eae32b22b20c3b908ec0dc13efa"
+    },
+    "tests/wasm/integers.c": {
+      "bytes": 546,
+      "sha256": "bcdf148d70c87a44b1bab64137a2d3c93bbcdf89650aff0f4379c0f26a2986b8"
+    },
+    "tests/wasm/modula2/hello.mod": {
+      "bytes": 119,
+      "sha256": "b77deb4d6dd3afea10ffb23834a909a64207c5632ac9d25b8f4eab6c301e2691"
+    },
+    "tests/wasm/modula2/integers.mod": {
+      "bytes": 612,
+      "sha256": "12e074cb6001fdf88838f17bbd29c9559b734ef75605229073d7afacf99a5211"
+    },
+    "tests/wasm/modula2/multiple/Values.def": {
+      "bytes": 87,
+      "sha256": "c2abde9af63911e6a57b75baf4b305582b711ecc1d4201d533d0baf87b186a8a"
+    },
+    "tests/wasm/modula2/multiple/Values.mod": {
+      "bytes": 138,
+      "sha256": "155688520a50a089b8870b54289504befbf6ca4e2947bd7b97bc5b5c92bcc84e"
+    },
+    "tests/wasm/modula2/multiple/main.mod": {
+      "bytes": 189,
+      "sha256": "eb4e9ba3bfa468c861eb75a0d7a90b47b1dd293637c2c05ce25032595edbac0c"
+    },
+    "tests/wasm/multiple/include/value.h": {
+      "bytes": 116,
+      "sha256": "5450353ca169f5ea90d0063de17e98aa08ea9dc0252e119cdffd2eecb2673ee9"
+    },
+    "tests/wasm/multiple/lib/value.c": {
+      "bytes": 95,
+      "sha256": "20aa0fc6648a3f9a0487eac36ea05efe0993e93b7210b727c096ee7eb74be21b"
+    },
+    "tests/wasm/multiple/main.c": {
+      "bytes": 163,
+      "sha256": "f508cd602cf9119f9db7d9cadf1a72f1a094553132b2d619a88d5713f05dfbee"
+    },
+    "tests/wasm/pascal/hello.p": {
+      "bytes": 67,
+      "sha256": "2f17aac4ec9b6accc50b45d8ef624fca34f715327da62647180df5c188c87b8e"
+    },
+    "tests/wasm/pascal/integers.p": {
+      "bytes": 515,
+      "sha256": "6ed983f2532734f9c45cb652e91cbbd02d80abf7ade5a15c9508c527a2c70f96"
+    },
+    "tests/wasm/pascal/sets.pas": {
+      "bytes": 357,
+      "sha256": "fb9e7fb07439e879f7bb0be8c16e01f09e3c74f48db7506bba67d2f4307d29de"
+    },
+    "tests/wasm/source-path/nested/identity.h": {
+      "bytes": 50,
+      "sha256": "57673abcf3746c31155f7bc3e3d394fec2d963b146af09f2ce085ab0a1fe89cb"
+    },
+    "tests/wasm/source-path/nested/main.c": {
+      "bytes": 143,
+      "sha256": "630ecfae7f103bc587f05a4683a5deaba54f7ee6c4550d543e6314b0f86ae270"
+    }
+  },
+  "unchangedConstructorsAndCatalog": true,
+  "packageVerifierAdaptation": {
+    "path": "doc/audit/2026-12-02/runtime-archive-order/verify_artifact.py",
+    "original": {
+      "bytes": 19657,
+      "sha256": "bfdc0eb609cafcdace862f1cb87dc097b73f60985982c2b9fab2c9bdf0f7423e"
+    },
+    "adapted": {
+      "bytes": 19661,
+      "sha256": "4a78f1cb67fb5afc9736123d92449fafcd5b47e73c2f159ce6ac4b88ff43c0b4"
+    },
+    "change": "Replace one obsolete explanatory count; no qualification check changed."
+  },
+  "packageAudit": {
+    "archive": {
+      "bytes": 1827916,
+      "sha256": "07c70d5755b4274d39d20faf0419e733c97dbf59862eccc4b6c8ed9ea773b02f"
+    },
+    "manifest": {
+      "bytes": 45179,
+      "sha256": "f436eb221349b7e67c5658a95b04a392722aae1bacf92be8760abf16320362a9"
+    },
+    "files": 60,
+    "payloads": 115,
+    "normalizedArchives": 19,
+    "sourceInventory": {
+      "files": 9530,
+      "sha256": "50231e4a93615281f3fd17b208858b439fc3c0d603bdcbf75fe473ed066840f2"
+    },
+    "native": {
+      "ackSha256": "b3430a41243ec65b48d5f7198d6c4a085784b1fcf8397f29e30b3b7016b79cd5",
+      "emuSha256": "908359dfd38a97fdc6d5e7314b7f863adf5f4cf1094bce2df3a469427d9b6498",
+      "toolchainSha256": "833ad2569174a9b4bedafa0e487bdcbf60fb4ecc74fc0db2d932955acf9e8392",
+      "toolchainFileCount": 201
+    }
+  }
+}

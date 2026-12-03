@@ -18,8 +18,10 @@ at `5c3d21e9`, with `main` and `default` already aligned. The
 verifies the exact reviewed tree and unchanged qualified implementation.
 Compiler/runtime source is unchanged, and all 145 non-manifest assets, 551
 payloads and 218 normalized archives match the prior qualified package.
-The separate [28-cell DOS386 continuation](doc/WASM-DOS386-MATRIX-PLAN.md)
-is starting from this delivered baseline; its execution remains unqualified.
+The separate [28-cell DOS386 continuation](doc/WASM-DOS386-MATRIX-2026-12-03.md)
+passes its native/Node execution and adapter controls at `51c3e61b`; full
+browser CI, artifact audit and delivery remain open. Its local Occam timeout
+attempts are preserved separately from those passing scoped gates.
 
 **Previous compiler delivery:** implementation `4c9ee7a2` includes
 [PR #121's runtime archive ordering and MINIX68K repair](doc/WASM-ARCHIVE-ORDER-2026-12-02.md)
@@ -420,8 +422,9 @@ applicable CI and independent audits at `7da0314f`, including all 24 DOS86
 cells. Full matrices record 432 checked executions and 160 explicit exclusions
 per host. The external PR #125 merge and both remote refs were verified at
 `5c3d21e9`. The current unfinished implementation scope in [PLAN.md](PLAN.md)
-is the separate [28-cell DOS386 adapter](doc/WASM-DOS386-MATRIX-PLAN.md),
-whose qualification gates remain open.
+is the separate [28-cell DOS386 adapter](doc/WASM-DOS386-MATRIX-2026-12-03.md),
+whose scoped native/Node gates pass while full browser qualification and
+delivery remain open.
 Subsequent work broadens runtime and link qualification beyond the
 fixed fixtures, continues reducing corpus failures, and tracks the remaining
 spec-004 prose/ucsim-stc parity with the external debug-symbol work.

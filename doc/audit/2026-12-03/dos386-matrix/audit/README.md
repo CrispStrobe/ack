@@ -1,0 +1,149 @@
+# Independent DOS86/DOS386 retained-evidence audit
+
+The verifier derives the full 592-cell catalog from pinned Git and reads the
+original fixture inputs from a Git snapshot. It executes only the unchanged
+`cases()` and `fixtures()` constructors, checking their source text and every
+input they read against delivered baseline `5c3d21e9`. It does not import the
+production DOS result evaluator or production matrix module.
+
+Every selected report must contain all 24 DOS86 and 28 DOS386 cells for the
+explicitly requested hosts. Executable bytes, raw hosted Base64 artifacts,
+native comparisons, source/package identities, fixture membership, counts,
+runner preparations, commands and complete per-cell DOS files are checked.
+DOS386 additionally requires the pinned CWSDPMI copy, compiled startup probe,
+exact startup batch order, a `READY` marker, an installed 32-bit DPMI host result
+and no failure marker. Both routes require actual termination `00 00`, exact
+source-derived stdout after CRLF-to-LF only and an existing empty stderr file.
+
+## Local scoped package and matrix
+
+Supply the exact clean build revision and fresh output directory. In these
+examples, `RETAINED` is a freshly extracted evidence directory, with original
+receipt bytes unchanged and native staging file modes preserved. Recorded
+absolute paths are compared within receipts; actual local inputs are supplied
+by these explicit arguments. Multiple
+`--local-matrix` arguments support separately retained Node/browser reports;
+the hosted engines are explicit to prevent a missing engine from passing.
+
+```sh
+python3 doc/audit/2026-12-03/dos386-matrix/audit/verify-dos-artifact.py \
+  --repo . --revision QUALIFIED_FULL_SHA \
+  --local-matrix node=RETAINED/qualification/node \
+  --package RETAINED/package/ack-wasm.zip \
+  --build-receipt RETAINED/build/build-receipt.json \
+  --staging RETAINED/native/staging \
+  --cpm-emulator RETAINED/native/cpm-emu \
+  --dependency-receipt RETAINED/dependencies/provisioning.json \
+  --controls RETAINED/qualification/controls \
+  --output .obj/dos386-local-audit
+```
+
+Local mode rehashes the complete actual package and native staging, compares
+decoded runtime payloads with normalized native archives, and derives the
+complete source inventory from the selected Git revision. It audits both DOS
+targets' 52 cells, with no excluded execution cell permitted. It does not
+qualify a full 23-target package solely from this scoped matrix.
+
+The optional `--controls` argument deeply checks all 16 real positive/rejection
+controls, including the actual startup-failure bytes and absence of guest output.
+It also verifies the unchanged successful-directory inventory after the stale
+directory refusal. The 32 dependency-free protocol groups retain their test
+receipt separately from those real guest observations.
+
+Use `--occam-evidence failed=DIR` or `--occam-evidence passed=DIR` for each
+separate retained Occam attempt. The auditor derives all 64 cases' output and
+exit expectations from pinned source and checks actual guest files. Each
+attempt retains its own `qualificationStatus`; successful verification of a
+failed receipt does not promote that attempt. These arguments can be repeated
+to preserve an original failure and subsequent unchanged retry separately.
+
+## Full remote artifact
+
+Supply the original Actions artifact ZIP plus the size, digest, artifact ID,
+run ID and source revision obtained independently from GitHub metadata:
+
+```sh
+python3 doc/audit/2026-12-03/dos386-matrix/audit/verify-dos-artifact.py \
+  --repo . --revision QUALIFIED_FULL_SHA \
+  --artifact .obj/dos386-full.zip \
+  --artifact-sha256 EXPECTED_SHA256 --artifact-bytes EXPECTED_BYTES \
+  --artifact-id EXPECTED_ARTIFACT_ID --workflow-run EXPECTED_RUN_ID \
+  --output .obj/dos386-full-audit
+```
+
+Full mode requires all three complete browser reports: native/Node/Chromium,
+native/Firefox and native/WebKit. It derives the successful/excluded totals
+from actual complete cell membership and preserves the five remaining excluded
+targets. It then runs the established full package, retained artifact and
+EM-library regeneration verifier. The only adaptation to that prior verifier
+replaces one obsolete explanatory count; its qualification checks remain intact.
+The output preserves the exact adapted helper and its original/replacement hashes.
+Full mode also deeply audits all 16 real DOS rejection controls and requires
+the separate existing 64-case Occam gate to pass from its raw guest files.
+
+## Auditor rejection controls
+
+Run the controls against an actual passing local report after its independent
+audit. These leave original evidence unchanged. Corruptions repair the relevant
+file hashes and receipt copies before challenging the verifier:
+
+```sh
+python3 doc/audit/2026-12-03/dos386-matrix/audit/check-controls.py \
+  --repo . --revision QUALIFIED_FULL_SHA --matrix RETAINED/qualification/node \
+  --hosts node --dependency-receipt RETAINED/dependencies/provisioning.json \
+  --output .obj/dos386-auditor-controls
+```
+
+The positive original must pass. Nonzero DOS86/DOS386 exits, wrong stdout,
+absent DPMI proof, a host without 32-bit support, a wrong startup marker, an
+omitted cell and a modified CWSDPMI copy must each fail. These are controls of
+the independent auditor, separate from the real guest rejection-control suite.
+
+`audit-real-controls.py` and `audit-occam-evidence.py` are also standalone
+replay entry points; their `--help` describes the explicit source, directory,
+native-matrix and provisioning inputs. No historical failure receipt is edited.
+
+## Limits
+
+These are retained-byte checks, with no new compiler/browser/DOS executions.
+Deep guest-file verification covers the two DOS targets. Other target receipts
+and the full artifact's package/EM-regeneration checks retain their own scope.
+Emulator/shared-library hashes are checked against source-bound provisioning
+records; those external binaries are not shipped in the compiler package.
+Browser-produced DOS artifacts execute in native DOSBox-X. No browser-side DOS
+execution, physical hardware or language-wide conformance is inferred.
+
+## Observed local qualification and audit receipts
+
+The clean implementation revision is
+`51c3e61b190763f50ec0fa6d0576d6bb7a2954ef`. The local package and scoped
+matrix audit accepted 104 real DOS executions: 24 DOS86 and 28 DOS386 cells
+for each of native and Node. All 16 real adapter controls and all nine
+independent auditor controls passed. These claims are supported by the exact
+JSON receipts below; they do not assert completion of the full browser matrix.
+
+| Receipt | Observed result |
+| --- | --- |
+| [Combined local audit 3](development-receipts/local-audit-3-package-matrix-controls-original-occam.json) | Package/source inventory, all 104 matrix observations, 16 real controls and original failed Occam attempt independently verified. |
+| [Final auditor controls](development-receipts/auditor-controls-final.json) | Passing retained evidence accepted; all eight deliberately corrupted variants rejected, including repaired hashes. |
+| [Real controls](development-receipts/real-controls-audited.json) | Seven DOS86 and nine DOS386 controls checked from actual raw files. |
+| [Original Occam attempt audit](development-receipts/occam-original-failure-audited.json) | Audit passed; qualification remains failed at 63/64. |
+| [Occam retry audit](development-receipts/occam-retry-failure-audited.json) | Audit passed; qualification remains failed at 62/64. |
+| [Earlier scoped audit 2](development-receipts/local-audit-2-scoped-package-matrix.json) | Earlier package/matrix audit passed before the separate control/Occam checks were added. |
+| [Initial local audit failure](development-receipts/local-audit-1-failed-input-path.json) | Auditor invocation used a nonexistent dependency receipt path; corrected invocation is retained separately. |
+| [Initial Occam auditor failure](development-receipts/occam-audit-1-failed-auditor-parser.json) | Auditor parser did not yet accept source literal byte repetition; corrected parser and audit are retained separately. |
+
+The two development audit errors are auditor/input errors, not additional guest
+qualification attempts. All receipts remain unchanged. The two real Occam
+qualification failures remain separate failures; no successful audit or focused
+replay changes their status. Their precise timeout cause is unproven.
+
+To include both preserved Occam attempts in a relocated local replay, add:
+
+```sh
+  --occam-evidence failed=RETAINED/qualification/occam-dos-original \
+  --occam-evidence failed=RETAINED/qualification/occam-dos-retry
+```
+
+The adjacent retained-evidence directory documents archive identities and the
+concrete extraction command. No duplicate package or raw archive is stored here.
