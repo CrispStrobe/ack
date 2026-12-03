@@ -593,6 +593,8 @@ jobs:
             .obj/wasm/targets/
             .obj/wasm/target-editor/
             .obj/wasm/build-receipt.json
+            .obj/wasm/data-models.json
+            .obj/wasm/data-model-live.json
             .obj/wasm/package/
             .obj/wasm/check/
             .obj/wasm/cpm-runner/
