@@ -607,7 +607,8 @@ now passed its own hosted/native, Intel macOS, Windows and package gates, with
 independent artifact audits. PR #123's evidence integration and guarded
 `main`/`default` alignment are complete at observed delivery checkpoint
 `4d6f67e0`, as recorded in the [delivery receipt](doc/audit/2026-12-02/runtime-archive-order/integrated-main-4c9ee7a2/delivery-review/completed-delivery.json).
-The next scoped DOS86 adapter remains unimplemented. Mobile/webview and
+The next scoped DOS86 adapter is being implemented and qualified in the
+[DOS86 continuation](doc/WASM-DOS-MATRIX-2026-12-03.md). Mobile/webview and
 arm64 macOS qualification stay separate.
 
 **Historical rebuild process cleanup continuation (2026-12-01):**
@@ -785,7 +786,7 @@ execution, mobile webviews, or offline startup.
 
 **Next scope:** implement and qualify the [planned DOS86 matrix adapter](doc/WASM-DOS-MATRIX-PLAN.md)
 for the 24 existing `msdos86` cells, preserving the fixtures and strict
-guest-status/output checks. This remains unimplemented. The
+guest-status/output checks. Implementation and qualification are in progress. The
 [combined delivery](doc/WASM-DELIVERY-2026-12-02.md) of qualified implementation
 `4c9ee7a2` is complete at observed checkpoint `4d6f67e0`, including guarded
 default alignment.
@@ -879,7 +880,7 @@ bounded and cancellable; required CI passes before integration.
   records the identical reviewed tree and non-forced alignment at `4d6f67e0`.
 - [ ] Execute the 24 existing `msdos86` matrix cells
   through the established DOS runner, following the [scoped DOS86 plan](doc/WASM-DOS-MATRIX-PLAN.md).
-  This remains unimplemented; keep fixtures, actual guest status and exact output checks.
+  Implementation and qualification are in progress; keep fixtures, actual guest status and exact output checks.
 
 The [current delivery record](doc/WASM-DELIVERY-2026-12-02.md) preserves the
 completed #108 delivery and the separate gates for each later integration. Its predecessor

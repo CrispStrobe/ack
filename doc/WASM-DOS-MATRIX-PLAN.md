@@ -1,7 +1,8 @@
 # Planned DOS86 execution in the WebAssembly target matrix
 
-**Status: planned and unimplemented.** Finish the current
-[delivery](WASM-DELIVERY-2026-12-02.md) before promoting this separate scope.
+**Status: implementation and qualification in progress.** The prerequisite
+[delivery](WASM-DELIVERY-2026-12-02.md) is complete; the
+[continuation record](WASM-DOS-MATRIX-2026-12-03.md) tracks this separate scope.
 The objective is to execute the existing **24 `msdos86` matrix cells**:
 six languages, two unchanged fixtures each, at `-O0` and `-O1`.
 No additional executions or compiler/runtime repairs are claimed here.

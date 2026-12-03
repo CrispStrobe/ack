@@ -394,8 +394,9 @@ recorded at delivery checkpoint `4d6f67e0`. Predecessor results and the
 published `4c9ee7a2` package retain their original source identities.
 The next priority in [PLAN.md](PLAN.md) is the
 [scoped 24-cell DOS86 matrix adapter](doc/WASM-DOS-MATRIX-PLAN.md). It is
-planned and unimplemented, so the 184 unexecuted cells per full host remain
-unchanged. Subsequent work broadens runtime and link qualification beyond the
+being implemented and qualified in the
+[DOS86 continuation](doc/WASM-DOS-MATRIX-2026-12-03.md); the established
+184 unexecuted cells per full host remain unchanged until fresh receipts pass. Subsequent work broadens runtime and link qualification beyond the
 fixed fixtures, continues reducing corpus failures, and tracks the remaining
 spec-004 prose/ucsim-stc parity with the external debug-symbol work.
 

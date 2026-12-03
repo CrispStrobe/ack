@@ -1,6 +1,7 @@
 # DOS86 execution in the hosted compiler matrix
 
-Status: implementation in progress; no new execution qualification claimed.
+Status: adapter implemented; source-bound qualification in progress. No new
+full-matrix execution total is claimed yet.
 
 ## Starting source and reconciliation
 
@@ -42,7 +43,7 @@ DOSBox; browser-side DOS execution and physical hardware are outside this scope.
 ## Qualification gates
 
 - [x] Reconcile the current main, pull requests and recent branches.
-- [ ] Implement the adapter and wire the native/hosted matrix and CI.
+- [x] Implement the adapter and wire the native/hosted matrix and CI.
 - [ ] Pass independent protocol/rejection controls, including actual DOS guests.
 - [ ] Execute all 24 native and Node cells from a matching fresh package.
 - [ ] Execute the unchanged Chromium, Firefox and WebKit output artifacts.
