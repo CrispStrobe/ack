@@ -4031,8 +4031,12 @@ static int acc_dead_after(char** ln, size_t i, size_t n, int want)
 		if (!l[0])
 			continue;
 		k++;
+		if (local_label(l))
+			continue; /* (forward liveness passes labels) */
 		if (want == 'c' && !strncmp(l, "\tcjne", 5))
 			return 1; /* sets the carry on both paths */
+		if (!strcmp(l, "\tret"))
+			return 1; /* a procedure returns nothing in A or the carry */
 		if (stops_scan(l))
 			return 0;
 		if (want == 'a')
@@ -4085,6 +4089,49 @@ static int fold_dead_acc(char** ln, size_t i, size_t n)
 		}
 	}
 	if (!acc_dead_after(ln, i, n, 'a') || (carry && !acc_dead_after(ln, i, n, 'c')))
+		return 0;
+	ln[i][0] = 0;
+	return 1;
+}
+
+/* A store into a procedure's own variables (the static variant's idata
+ * block, placeholders 0x700.., or a leaf's block at 0x30..0x3f) that
+ * nothing reads before the ret: dropped. */
+static int fold_dead_store_ret(char** ln, size_t i, size_t n)
+{
+	unsigned x;
+	size_t j;
+	char d[16];
+	if ((sscanf(ln[i], "\tmov 0x%x,", &x) != 1 && sscanf(ln[i], "\tinc 0x%x", &x) != 1
+	        && sscanf(ln[i], "\tdec 0x%x", &x) != 1)
+	    || strchr(ln[i], '!') || strchr(ln[i], '@')
+	    || !((x >= OVL_FAKE && x < OVL_FAKE + 0x100) || (x >= 0x30 && x <= 0x3f)))
+		return 0;
+	snprintf(d, sizeof d, "0x%02x", x);
+	for (j = i + 1; j < n; j++)
+	{
+		const char* l = ln[j];
+		if (!l[0])
+			continue;
+		if (!strcmp(l, "\tret"))
+			break;
+		if (local_label(l))
+			continue;
+		if (!strncmp(l, "\tjz ", 4) || !strncmp(l, "\tjnz ", 5) || !strncmp(l, "\tjc ", 4)
+		    || !strncmp(l, "\tjnc ", 5))
+		{
+			/* a jump forward to a local label: its path is a part of this one */
+			const char* tg = strchr(l + 1, ' ') + 1;
+			size_t t = local_label(tg) ? find_label(ln, n, tg, strlen(tg)) : n;
+			if (t < n && t > j)
+				continue;
+			return 0;
+		}
+		if (l[0] != '\t' || stops_scan(l) || strchr(l, '@') || strstr(l, d)
+		    || !strncmp(l, "\tmov 0x81", 9))
+			return 0;
+	}
+	if (j >= n)
 		return 0;
 	ln[i][0] = 0;
 	return 1;
@@ -4207,7 +4254,7 @@ static void peephole(char* text)
 				continue;
 			}
 			if (fold_dead_move(ln, i) || fold_dead_reg(ln, i, n) || fold_dead_acc(ln, i, n)
-			    || fold_inc16(ln, i, n))
+			    || fold_inc16(ln, i, n) || fold_dead_store_ret(ln, i, n))
 			{
 				changed = 1;
 				continue;
@@ -4265,6 +4312,22 @@ static void peephole(char* text)
 				ln[j][0] = 0;
 				changed = 1;
 				continue;
+			}
+			/* jz/jnz/jc/jnc L; L: (nothing else is done) */
+			if (!strncmp(ln[i], "\tjz ", 4) || !strncmp(ln[i], "\tjnz ", 5)
+			    || !strncmp(ln[i], "\tjc ", 4) || !strncmp(ln[i], "\tjnc ", 5))
+			{
+				const char* tg = strchr(ln[i] + 1, ' ') + 1;
+				size_t k = j;
+				while (k < n && !ln[k][0])
+					k++;
+				if (k < n && is_label(ln[k]) && !strncmp(ln[k], tg, strlen(tg))
+				    && ln[k][strlen(tg)] == ':')
+				{
+					ln[i][0] = 0;
+					changed = 1;
+					continue;
+				}
 			}
 			/* sjmp L; L: */
 			if (sscanf(ln[i], "\tsjmp %63s", a) == 1)
