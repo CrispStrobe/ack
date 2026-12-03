@@ -1773,6 +1773,22 @@ static void idata_scan(void)
 	free(lut);
 }
 
+/* Whether b addresses n bytes after a (lae or lal, in xdata). */
+static int same_place(struct e_instr* a, struct e_instr* b, arith n)
+{
+	if (a->em_opcode != b->em_opcode || a->em_argtype != b->em_argtype)
+		return 0;
+	if (a->em_opcode == op_lal)
+		return a->em_argtype == cst_ptyp && b->em_cst == a->em_cst + n;
+	if (a->em_opcode != op_lae || ((a->em_off | b->em_off) & IDBYTE))
+		return 0;
+	if (a->em_argtype == nof_ptyp)
+		return a->em_dlb == b->em_dlb && b->em_off == a->em_off + n;
+	if (a->em_argtype == sof_ptyp)
+		return !strcmp(a->em_dnam, b->em_dnam) && b->em_off == a->em_off + n;
+	return 0;
+}
+
 static void analyse(void)
 {
 	size_t i, j;
@@ -1842,6 +1858,25 @@ static void analyse(void)
 				banned[nbanned++] = p->em_pnam;
 			}
 		}
+	}
+	/* "lae S; lal D; blm n; lae S+n; loi 1; lal D+n; sti 1" (an array
+	 * of odd size initialised from a string): one blm n+1 */
+	for (i = 0; i + 6 < nbody; i++)
+	{
+		struct e_instr* q = &body[i];
+		int k;
+		for (k = 0; k < 7 && q[k].em_type == EM_MNEM; k++)
+			;
+		if (k < 7 || q[0].em_opcode != op_lae || q[2].em_opcode != op_blm
+		    || q[2].em_argtype != cst_ptyp || q[3].em_opcode != op_lae
+		    || q[4].em_opcode != op_loi || q[4].em_argtype != cst_ptyp || q[4].em_cst != 1
+		    || q[6].em_opcode != op_sti || q[6].em_argtype != cst_ptyp || q[6].em_cst != 1
+		    || q[1].em_opcode != q[5].em_opcode
+		    || !same_place(&q[0], &q[3], q[2].em_cst) || !same_place(&q[1], &q[5], q[2].em_cst))
+			continue;
+		q[2].em_cst++;
+		for (k = 3; k < 7; k++)
+			q[k].em_opcode = op_nop, q[k].em_argtype = 0;
 	}
 	/* long compares against a constant before a branch: ra.h inlines
 	 * them while they cost less than linking .cms4 */

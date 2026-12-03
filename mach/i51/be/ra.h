@@ -2697,6 +2697,23 @@ static int ra_mnem(struct e_instr* p)
 			nv++;
 			return 1;
 
+		case op_blm:
+			/* a short forward copy from a data label (to a local or
+			 * another label): DPTR the source, R2:R3 the destination,
+			 * R1 the count (.bcopy, not .blmf with its pops) */
+			if (p->em_argtype != cst_ptyp || n < 1 || n > 255 || nv < 2
+			    || vs[nv - 2].k != VS || vs[nv - 2].rom
+			    || (vs[nv - 1].k != VS && vs[nv - 1].k != VF) || vs[nv - 1].rom
+			    || !blm_forward(p))
+				return 0;
+			flush_below(2);
+			set_dptr(nv - 1);
+			emitf("\tmov r2,0x82\n\tmov r3,0x83\n");
+			set_dptr(nv - 2);
+			emitf("\tmov r1,#%d\n\tlcall .bcopy\n", (int)n);
+			pop_n(2);
+			return 1;
+
 		case op_lal:
 			if (leaf || p->em_argtype != cst_ptyp)
 				return 0;

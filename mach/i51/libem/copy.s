@@ -9,6 +9,7 @@
 
 .define .xcopy, .loin, .loi2, .loi4, .stin, .sti2, .sti4
 .define .dupn, .dup2, .dup4, .exgn, .exg2, .exg4, .zern, .zer2, .zer4, .blm, .blmf
+.define .bcopy
 
 ! Copy R2:R3 bytes from .t0:.t1 to .t2:.t3, lowest address first.
 .xcopy:
@@ -259,6 +260,28 @@ EMEMFLT = 21
 #else
 	ljmp .xcopy
 #endif
+
+! Copy R1 bytes (1 to 255) from DPTR to R2:R3, forwards (be: a short blm
+! from a data label). The two pointers trade places around each byte.
+.bcopy:
+	movx a,@dptr
+	inc dptr
+	xch a,r2
+	xch a,DPL
+	xch a,r2
+	xch a,r3
+	xch a,DPH
+	xch a,r3
+	movx @dptr,a
+	inc dptr
+	mov a,r2
+	xch a,DPL
+	mov r2,a
+	mov a,r3
+	xch a,DPH
+	mov r3,a
+	djnz r1,.bcopy
+	ret
 
 ! Pop destination, pop source, move DPTR bytes; the areas may overlap.
 .blm:
