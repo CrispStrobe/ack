@@ -1,0 +1,576 @@
+{
+  "candidate": {
+    "gitTree": "ce4efc81afd9649b3239dcb3f6f85f074d0fb44e",
+    "parents": [
+      "33fe687592ae73fd49b5d6880a4d001629654900",
+      "88234b3245355ddece977cda4cb10a8d9ef58cdc"
+    ],
+    "revision": "a8e103441c707be89c304fbdf936ddb209c142e0"
+  },
+  "documentationChecks": {
+    "localFragments": 37,
+    "localLinkTargets": 305,
+    "markdownFiles": 9,
+    "unchangedOpenW64Checkboxes": {
+      "PLAN": 4,
+      "sharedRoadmap": 18
+    },
+    "whitespace": "passed"
+  },
+  "freshGates": {
+    "consumers": 47146523555,
+    "linux": 47146523562,
+    "nativeHostsPrRun": 47146539283,
+    "numerical": 47146523550,
+    "observedPrMergeGitTree": "ce4efc81afd9649b3239dcb3f6f85f074d0fb44e",
+    "observedPrMergeSource": "6f155abf4fc4708f4d09c2331b51120bd5524730",
+    "pushSource": "a8e103441c707be89c304fbdf936ddb209c142e0",
+    "wasm": 47146523441
+  },
+  "limits": [
+    "Fresh combined-source qualification remains required; no integration is claimed.",
+    "Source-tree equivalence must not relabel synthetic PR checkout identities as push-source executions.",
+    "Original arithmetic and fixture evidence remains bound to its original source."
+  ],
+  "observedAt": "2026-12-03T16:15:53.629955+00:00",
+  "originalMergeBase": "78e42220030ea1198576da8fa70bf34940a58aea",
+  "originalW64": "33fe687592ae73fd49b5d6880a4d001629654900",
+  "pendingSc01Dependency": "88234b3245355ddece977cda4cb10a8d9ef58cdc",
+  "preservedDependencyPaths": [
+    {
+      "blob": "e6dfa354a5aae591bc60552e9eb70bb104c25b94",
+      "mode": "100644",
+      "path": ".github/workflows/brickwright-wasm-release.yml",
+      "type": "blob"
+    },
+    {
+      "blob": "8a8fe31c18c6ee67bb5c4d18f36e587093350400",
+      "mode": "100644",
+      "path": ".github/workflows/wasm.yml",
+      "type": "blob"
+    },
+    {
+      "blob": "5d8ef795e978a9927fab7f2f3ca8b3bc48c4fc46",
+      "mode": "100644",
+      "path": "lang/cem/cemcom.ansi/idf.c",
+      "type": "blob"
+    },
+    {
+      "blob": "826496dc1c2a0bb1212fd4e527233217efbcda37",
+      "mode": "100644",
+      "path": "lang/cem/libcc.ansi/build.py",
+      "type": "blob"
+    },
+    {
+      "blob": "31018995c189fc00e55fcf0887500eb3dfdbf825",
+      "mode": "100644",
+      "path": "lang/cem/libcc.ansi/i51/strcmp.s",
+      "type": "blob"
+    },
+    {
+      "blob": "720b3d8f9e3c199c6591d6ce6ab66efacd69fc77",
+      "mode": "100644",
+      "path": "mach/i51/be/be.c",
+      "type": "blob"
+    },
+    {
+      "blob": "bbfc0fd3c5b8a4832f04e74703332de06c348a3a",
+      "mode": "100644",
+      "path": "mach/i51/be/fold.h",
+      "type": "blob"
+    },
+    {
+      "blob": "ac239622110ce9d17f6ac2db9f3cecd34d8d22db",
+      "mode": "100644",
+      "path": "mach/i51/be/ra.h",
+      "type": "blob"
+    },
+    {
+      "blob": "0c6ae47d18e23bf14be91fdd7b155ba403ff63ef",
+      "mode": "100644",
+      "path": "mach/i51/libem/CLOBBERS",
+      "type": "blob"
+    },
+    {
+      "blob": "8ce12d8bead048fcd08981dbb94ca7281b030bb4",
+      "mode": "100644",
+      "path": "mach/i51/libem/arith4.s",
+      "type": "blob"
+    },
+    {
+      "blob": "8455ee35ce5a05c36608d509c5c44ddbf154e3f5",
+      "mode": "100644",
+      "path": "mach/i51/libem/case.s",
+      "type": "blob"
+    },
+    {
+      "blob": "b1dbc6f6bf6e6f9d76cb92816a5c90bd34a2d856",
+      "mode": "100644",
+      "path": "mach/i51/libem/copy.s",
+      "type": "blob"
+    },
+    {
+      "blob": "6190493f4efa5cf9d301173f9a1420445cdee5af",
+      "mode": "100644",
+      "path": "mach/i51/libem/float.s",
+      "type": "blob"
+    },
+    {
+      "blob": "917c86fcbb1d1f5c21a607e465bbb31af0484e0e",
+      "mode": "100644",
+      "path": "mach/i51/tests/fold.c",
+      "type": "blob"
+    },
+    {
+      "blob": "ca02423238018b0d431617b6f0a8540b92e215b1",
+      "mode": "100644",
+      "path": "mach/i51/tests/narrow.c",
+      "type": "blob"
+    },
+    {
+      "blob": "07a201e9eac96860152352949ffd65dc3cb381a3",
+      "mode": "100755",
+      "path": "scripts/build-wasm.py",
+      "type": "blob"
+    },
+    {
+      "blob": "82b97093621aeb110e3eb7772670ab5d3a01046d",
+      "mode": "100644",
+      "path": "scripts/external-em.py",
+      "type": "blob"
+    },
+    {
+      "blob": "c0d7ada7d043dc1c9ce2b9b833680a4dffed8481",
+      "mode": "100644",
+      "path": "scripts/generate-target-data-models.py",
+      "type": "blob"
+    },
+    {
+      "blob": "5a6a9d6c162568c33fde61649af797e0c2e88e59",
+      "mode": "100644",
+      "path": "scripts/target_data_model.py",
+      "type": "blob"
+    },
+    {
+      "blob": "f3d9e65d40e5650a7bc6a9959e9e103cf092ac1e",
+      "mode": "100644",
+      "path": "scripts/test-asm51toack.py",
+      "type": "blob"
+    },
+    {
+      "blob": "16673fc8e745554fe3bc590a8465e1edd225dee9",
+      "mode": "100644",
+      "path": "scripts/test-em-int-budget.py",
+      "type": "blob"
+    },
+    {
+      "blob": "59429eac6ac9588d98a1e964d7ed5ef0154dc5cc",
+      "mode": "100644",
+      "path": "scripts/test-i51asm.py",
+      "type": "blob"
+    },
+    {
+      "blob": "b820a610f2f6b9392d6ca26d5dc5c7c4006fe927",
+      "mode": "100644",
+      "path": "scripts/test-sdas2ack.py",
+      "type": "blob"
+    },
+    {
+      "blob": "1d42496aa0620c0611a25b73d996eed7ef7df64b",
+      "mode": "100755",
+      "path": "scripts/test-wasm-targets.py",
+      "type": "blob"
+    },
+    {
+      "blob": "67b1d5b76679fde031e4feb8bb259aa0e6c32f9e",
+      "mode": "100644",
+      "path": "scripts/verify-wasm-data-models.py",
+      "type": "blob"
+    },
+    {
+      "blob": "b282eb54bb35b9def98f3e2473b143d6f1570efb",
+      "mode": "100644",
+      "path": "tests/external-em/check.py",
+      "type": "blob"
+    },
+    {
+      "blob": "4f5232895d9aae8e279a218ca6f430083ad80b69",
+      "mode": "100644",
+      "path": "tests/external-em/program22.e",
+      "type": "blob"
+    },
+    {
+      "blob": "4da08addefdd895d011d5e5616d07cf97d7d0d28",
+      "mode": "100644",
+      "path": "tests/external-em/program22.stdout",
+      "type": "blob"
+    },
+    {
+      "blob": "18e32168b7a4eb968d5832e09030160c36c049b9",
+      "mode": "100644",
+      "path": "tests/wasm/data-model-live.mjs",
+      "type": "blob"
+    },
+    {
+      "blob": "f08f15b0844a888e1dde8890607e5a4d36c70b12",
+      "mode": "100644",
+      "path": "tests/wasm/data-models.mjs",
+      "type": "blob"
+    },
+    {
+      "blob": "7bd07200b111f6adfc4423c084aed4773bce16d1",
+      "mode": "100644",
+      "path": "tests/wasm/data_model.py",
+      "type": "blob"
+    },
+    {
+      "blob": "8b532a5f58d1bf16a5140ccbb3dc7d3fbbbac8b6",
+      "mode": "100644",
+      "path": "tests/wasm/data_model_package.py",
+      "type": "blob"
+    },
+    {
+      "blob": "864c1666e2363c8eb945f6df24d32af189977731",
+      "mode": "100644",
+      "path": "tests/wasm/external-em-requests.mjs",
+      "type": "blob"
+    },
+    {
+      "blob": "3433ffe1e29e14b3256d07ba4bc499b2961129a7",
+      "mode": "100644",
+      "path": "tests/wasm/external-em.mjs",
+      "type": "blob"
+    },
+    {
+      "blob": "7262191cad42cc626cab729cc6a0da355c8c1133",
+      "mode": "100644",
+      "path": "tests/wasm/target-contract.mjs",
+      "type": "blob"
+    },
+    {
+      "blob": "52e6a31ba36e48b60fd93b9bd700b5e98dcced2c",
+      "mode": "100644",
+      "path": "util/int/int.1",
+      "type": "blob"
+    },
+    {
+      "blob": "27a940bc8f01be1fb3d7210c6a97a02950cd26fb",
+      "mode": "100644",
+      "path": "util/int/io.c",
+      "type": "blob"
+    },
+    {
+      "blob": "0425183985f235c101aa7f5240f6479e4cffdc62",
+      "mode": "100644",
+      "path": "util/int/io.h",
+      "type": "blob"
+    },
+    {
+      "blob": "6734fe73d6056a26c23fc178d6d0551a4a673c62",
+      "mode": "100644",
+      "path": "util/int/main.c",
+      "type": "blob"
+    },
+    {
+      "blob": "14c8c00642ee7177f0a0551ecb730303e77564fd",
+      "mode": "100644",
+      "path": "wasm/ack.mjs",
+      "type": "blob"
+    },
+    {
+      "blob": "24573809dbd367c2fca8493a4a1ef4163735f460",
+      "mode": "100644",
+      "path": "wasm/cpm-runtime.mjs",
+      "type": "blob"
+    },
+    {
+      "blob": "2e1c2af6b846821a7493c8a345af7a6a6ef1ec62",
+      "mode": "100644",
+      "path": "wasm/em-runtime.mjs",
+      "type": "blob"
+    },
+    {
+      "blob": "140c8e85fc8eb85c01e98154aa6caf6e31df5988",
+      "mode": "100644",
+      "path": "wasm/em-worker.mjs",
+      "type": "blob"
+    },
+    {
+      "blob": "13b367d1402cf1d8fd40a4b566c375a2156982e1",
+      "mode": "100644",
+      "path": "wasm/em.mjs",
+      "type": "blob"
+    },
+    {
+      "blob": "78df0e9d5d065c067eeaa65a11e21194bddf7de9",
+      "mode": "100644",
+      "path": "wasm/runtime.mjs",
+      "type": "blob"
+    }
+  ],
+  "preservedW64Patches": [
+    {
+      "candidate": {
+        "blob": "b8ed21feb4782f6535899efaf2da5b3221c033a6",
+        "mode": "100644",
+        "path": ".github/workflows/ccpp.yml",
+        "type": "blob"
+      },
+      "original": {
+        "blob": "5ce02c6dcef7446c16c9164a54005d0bad73e992",
+        "mode": "100644",
+        "path": ".github/workflows/ccpp.yml",
+        "type": "blob"
+      },
+      "patchDeltaIdentical": true,
+      "path": ".github/workflows/ccpp.yml"
+    },
+    {
+      "candidate": {
+        "blob": "7f6d5014baef5be8520e047e3d053280c3c2a16f",
+        "mode": "100644",
+        "path": ".github/workflows/cuf64-runtime.yml",
+        "type": "blob"
+      },
+      "original": {
+        "blob": "7f6d5014baef5be8520e047e3d053280c3c2a16f",
+        "mode": "100644",
+        "path": ".github/workflows/cuf64-runtime.yml",
+        "type": "blob"
+      },
+      "patchDeltaIdentical": true,
+      "path": ".github/workflows/cuf64-runtime.yml"
+    },
+    {
+      "candidate": {
+        "blob": "866b5918b6f57ef80906053b32b633de23a883e9",
+        "mode": "100644",
+        "path": "lang/cem/cemcom.ansi/ch3bin.c",
+        "type": "blob"
+      },
+      "original": {
+        "blob": "866b5918b6f57ef80906053b32b633de23a883e9",
+        "mode": "100644",
+        "path": "lang/cem/cemcom.ansi/ch3bin.c",
+        "type": "blob"
+      },
+      "patchDeltaIdentical": true,
+      "path": "lang/cem/cemcom.ansi/ch3bin.c"
+    },
+    {
+      "candidate": {
+        "blob": "7cdbf7f8a1aca6b5da359fff0267ef3e5aadd432",
+        "mode": "100644",
+        "path": "lang/cem/cemcom.ansi/cstoper.c",
+        "type": "blob"
+      },
+      "original": {
+        "blob": "7cdbf7f8a1aca6b5da359fff0267ef3e5aadd432",
+        "mode": "100644",
+        "path": "lang/cem/cemcom.ansi/cstoper.c",
+        "type": "blob"
+      },
+      "patchDeltaIdentical": true,
+      "path": "lang/cem/cemcom.ansi/cstoper.c"
+    },
+    {
+      "candidate": {
+        "blob": "81b50e85cce32fcdd67b7553dac8561166246dd8",
+        "mode": "100644",
+        "path": "lang/cem/cemcom.ansi/cstoper.h",
+        "type": "blob"
+      },
+      "original": {
+        "blob": "81b50e85cce32fcdd67b7553dac8561166246dd8",
+        "mode": "100644",
+        "path": "lang/cem/cemcom.ansi/cstoper.h",
+        "type": "blob"
+      },
+      "patchDeltaIdentical": true,
+      "path": "lang/cem/cemcom.ansi/cstoper.h"
+    },
+    {
+      "candidate": {
+        "blob": "c6da3b8e5cca81ec3f5c8ea08b93c9bae9b937ae",
+        "mode": "100644",
+        "path": "mach/i386/libem/divrem8.s",
+        "type": "blob"
+      },
+      "original": {
+        "blob": "c6da3b8e5cca81ec3f5c8ea08b93c9bae9b937ae",
+        "mode": "100644",
+        "path": "mach/i386/libem/divrem8.s",
+        "type": "blob"
+      },
+      "patchDeltaIdentical": true,
+      "path": "mach/i386/libem/divrem8.s"
+    },
+    {
+      "candidate": {
+        "blob": "f27846fba8ceded4e610aba1411baf03bc1f8e3b",
+        "mode": "100644",
+        "path": "mach/i386/ncg/table",
+        "type": "blob"
+      },
+      "original": {
+        "blob": "f27846fba8ceded4e610aba1411baf03bc1f8e3b",
+        "mode": "100644",
+        "path": "mach/i386/ncg/table",
+        "type": "blob"
+      },
+      "patchDeltaIdentical": true,
+      "path": "mach/i386/ncg/table"
+    },
+    {
+      "candidate": {
+        "blob": "8c7d7e4d4635794d73fa0b205dcd868766c4d5d7",
+        "mode": "100644",
+        "path": "mach/m68020/libem/divrem8.s",
+        "type": "blob"
+      },
+      "original": {
+        "blob": "8c7d7e4d4635794d73fa0b205dcd868766c4d5d7",
+        "mode": "100644",
+        "path": "mach/m68020/libem/divrem8.s",
+        "type": "blob"
+      },
+      "patchDeltaIdentical": true,
+      "path": "mach/m68020/libem/divrem8.s"
+    },
+    {
+      "candidate": {
+        "blob": "fcf33948089322ca5fc79f6a1f6e9fa3f34d997d",
+        "mode": "100644",
+        "path": "mach/m68020/ncg/table",
+        "type": "blob"
+      },
+      "original": {
+        "blob": "fcf33948089322ca5fc79f6a1f6e9fa3f34d997d",
+        "mode": "100644",
+        "path": "mach/m68020/ncg/table",
+        "type": "blob"
+      },
+      "patchDeltaIdentical": true,
+      "path": "mach/m68020/ncg/table"
+    },
+    {
+      "candidate": {
+        "blob": "d1ce795bdc14f3e247dcea9893fa6c78eb6f958b",
+        "mode": "100644",
+        "path": "scripts/test-wide-integers.py",
+        "type": "blob"
+      },
+      "original": {
+        "blob": "d1ce795bdc14f3e247dcea9893fa6c78eb6f958b",
+        "mode": "100644",
+        "path": "scripts/test-wide-integers.py",
+        "type": "blob"
+      },
+      "patchDeltaIdentical": true,
+      "path": "scripts/test-wide-integers.py"
+    },
+    {
+      "candidate": {
+        "blob": "a1561cea5dd09af121ef10b6b3ec49ec732560a4",
+        "mode": "100644",
+        "path": "tests/plat/long-long/lldivrem,e,.c",
+        "type": "blob"
+      },
+      "original": {
+        "blob": "a1561cea5dd09af121ef10b6b3ec49ec732560a4",
+        "mode": "100644",
+        "path": "tests/plat/long-long/lldivrem,e,.c",
+        "type": "blob"
+      },
+      "patchDeltaIdentical": true,
+      "path": "tests/plat/long-long/lldivrem,e,.c"
+    },
+    {
+      "candidate": {
+        "blob": "5b90844350152bbd5f0d611aa470d97b5165f2cd",
+        "mode": "100644",
+        "path": "tests/plat/long-long/llshift,e,.c",
+        "type": "blob"
+      },
+      "original": {
+        "blob": "5b90844350152bbd5f0d611aa470d97b5165f2cd",
+        "mode": "100644",
+        "path": "tests/plat/long-long/llshift,e,.c",
+        "type": "blob"
+      },
+      "patchDeltaIdentical": true,
+      "path": "tests/plat/long-long/llshift,e,.c"
+    },
+    {
+      "candidate": {
+        "blob": "cb490eeed35712ccc0d292129c09c0688445cc0e",
+        "mode": "100644",
+        "path": "tests/wide-integers/call-helpers.c",
+        "type": "blob"
+      },
+      "original": {
+        "blob": "cb490eeed35712ccc0d292129c09c0688445cc0e",
+        "mode": "100644",
+        "path": "tests/wide-integers/call-helpers.c",
+        "type": "blob"
+      },
+      "patchDeltaIdentical": true,
+      "path": "tests/wide-integers/call-helpers.c"
+    },
+    {
+      "candidate": {
+        "blob": "cc0223650aa01598bc7476c4f6db9e388e910ab0",
+        "mode": "100644",
+        "path": "tests/wide-integers/constant-errors.py",
+        "type": "blob"
+      },
+      "original": {
+        "blob": "cc0223650aa01598bc7476c4f6db9e388e910ab0",
+        "mode": "100644",
+        "path": "tests/wide-integers/constant-errors.py",
+        "type": "blob"
+      },
+      "patchDeltaIdentical": true,
+      "path": "tests/wide-integers/constant-errors.py"
+    },
+    {
+      "candidate": {
+        "blob": "6164327862f8a8e542bb52e3e4fbd324033daba2",
+        "mode": "100644",
+        "path": "tests/wide-integers/observe.h",
+        "type": "blob"
+      },
+      "original": {
+        "blob": "6164327862f8a8e542bb52e3e4fbd324033daba2",
+        "mode": "100644",
+        "path": "tests/wide-integers/observe.h",
+        "type": "blob"
+      },
+      "patchDeltaIdentical": true,
+      "path": "tests/wide-integers/observe.h"
+    },
+    {
+      "candidate": {
+        "blob": "cb36d9cabd9b8c0f7329c9d06b78bbda81aa832c",
+        "mode": "100644",
+        "path": "tests/wide-integers/process-controls.py",
+        "type": "blob"
+      },
+      "original": {
+        "blob": "cb36d9cabd9b8c0f7329c9d06b78bbda81aa832c",
+        "mode": "100644",
+        "path": "tests/wide-integers/process-controls.py",
+        "type": "blob"
+      },
+      "patchDeltaIdentical": true,
+      "path": "tests/wide-integers/process-controls.py"
+    }
+  ],
+  "retainedOriginalAudit": {
+    "comparison": "Every original W64 audit path preserves its mode, type and Git blob identity.",
+    "files": 26
+  },
+  "schemaVersion": 1,
+  "scope": "Source composition and publication, not fresh execution qualification",
+  "status": "passed"
+}
