@@ -58,9 +58,12 @@ completion files remain source-bound evidence, not parallel current roadmaps.
 
 
 The [current checkpoint](SHARED-TOOLCHAIN-ROADMAP.md#current-implementation-checkpoint--3-december-2026)
-records delivered native/Wasm EM22/EM44, native/Wasm compilation to PC86 boot
-images with execution qualification using the native emulator, and instruction-budget
-work, with W64-1 and storage-model candidates still separate. The
+records merged native/public-Wasm EM22/EM44 ingress, including PC86 boot-image
+and MS-DOS `.COM` compilation. Execution checks use the native PC86 emulator
+and DOSBox-X; no browser runners for those targets are packaged. Current
+SC01/W64 implementation source `9a850f69` has focused controls;
+fresh current-source CI and integration remain pending. Earlier `2bb507e4`
+results and its Mac cancellation keep their own source boundaries. The
 [integrated delivery milestone](SHARED-TOOLCHAIN-ROADMAP.md#integrated-em44-and-desktop-delivery)
 coordinates complete consumer pipelines, a shared full native/Wasm interpreter,
 budgets/debugging and durable desktop releases. A compiler host, emitted ISA/OS,

@@ -1,9 +1,12 @@
 # W64-1: exact integer boundary audit and repairs
 
-Status: original and earlier reconciled-source results are recorded below;
-fresh combined W64/SC01/PC86 qualification and integration remain pending,
-3 December 2026;
-[PR #134](https://github.com/CrispStrobe/ack/pull/134).
+Status, 3 December 2026: implementation checkpoint
+`9a850f690958ff25a33486d4ce9e1a56e98c1e02`, tree
+`9122ecc7281a02c745cec8163f58a535684b0fd6`, retains the bounded repairs and
+incorporates SC01 `0f35b2f2`, main #145/#147 and the shared DOS capture repair.
+**Fresh current-source CI and integration remain pending.** Earlier `2bb507e4`
+qualification, the Mac execution gap and focused current controls are recorded
+separately below. [PR #134](https://github.com/CrispStrobe/ack/pull/134) remains open.
 This is the first audit increment for
 [W64-1](SHARED-TOOLCHAIN-ROADMAP.md#w64-1). It does not complete the entire
 64-bit program or introduce a wider pointer model or native64 target.
@@ -24,15 +27,20 @@ merged SC01 candidate
 `fcb1bb595a5f8d8a50963127993ff999cd42dead` and its merged EM, i51 and roadmap
 work. Its source-bound receipts remain distinct from the original audit.
 
-This continuation now merges SC01 candidate
-`1674d25783424c50e95b84328f6faa66614231e8` into `a8e10344`. SC01 remains an
-explicit, not-yet-merged dependency. The new composition preserves main
-`b98cfcae083977f92fdeff0f493d6de2cf898d13`, including #144's external EM22
-compiler route to PC86 boot images, its metadata controls and regular hosted
-PC86 execution checks using the native emulator. All original W64 production
-changes and audit evidence remain unchanged. The earlier W64/SC01 receipts do
-not qualify this later PC86 composition; its fresh combined gate remains
-pending.
+The subsequent checkpoint `2bb507e47fb596ac3484b3312cafc6d5ddc727f9` merged
+SC01 `1674d25783424c50e95b84328f6faa66614231e8` into `a8e10344`, preserving
+main `b98cfcae083977f92fdeff0f493d6de2cf898d13` and #144's public PC86
+compiler route. Its completed checks and artifacts retain that exact source;
+the native-host PR used `53493b99` with the same `beb057a9` Git tree.
+
+Current source `9a850f69` merges SC01
+`0f35b2f235f23bc196a50d1b6d54d8f887ba6ba3` into documentation checkpoint
+`ea129f119539f2d4b784058c444cd88123d2fdd0`. It preserves main
+`649ced4135eb152b899a38c39b55dff2416b86af`, including #145's native MS-DOS
+route and #147's public Wasm route, and fixes the newly shared DOS process
+capture. Original W64 production repairs and audit evidence remain preserved.
+The changed route/runner inputs require current-source qualification; #134 and
+#136 integration and compatibility `default` alignment remain pending.
 
 Affected execution routes are ACK C with eight-byte `long long` on Linux i386
 and Linux m68020. Defined integer results are checked with independent Python
@@ -144,7 +152,7 @@ require 145 frontend checks each.
 | Direct m68020 helper register controls | All four helpers across small, normalized/corrected and both high-divisor paths pass **16/16** after repair; the four normalized-path controls fail before repair. |
 | Process-capture controls | **3/3 POSIX controls pass** (normal, timed-out tree, signaled leader); injected cleanup refusal returns promptly, reports failure and omits unstable hashes. The native Windows process-tree control was included in the passing original-head Windows job recorded below. |
 | Full EM transport and language-boundary audit, baseline source | 49 expected-result checks from 61 commands pass. Expected unsupported-operation refusals are identified explicitly. |
-| Applicable hosted CI and integration | Original and earlier reconciled-source results are recorded below. Fresh qualification of the combined W64/SC01/PC86 source and integration remain pending; no all-green integration or release claim is made. |
+| Applicable hosted CI and integration | Earlier `2bb507e4` results and the Mac cancellation/source-composition boundary are recorded below. Current `9a850f69` DOS-route/shared-runner qualification and integration remain pending; no all-green integration or release claim is made. |
 
 The fixed-diagnostic source tree `d10d667848303a3d6376f471d1960cefb059a17d`
 was published as `53b023efaa0ec0be8dc6c0f5bfb33aa0d0888631`; its bytes match
@@ -212,8 +220,9 @@ limits. The [source-composition checkpoint](https://github.com/CrispStrobe/ack/c
 records the separate Git comparison.
 
 The earlier [full Wasm run](https://github.com/CrispStrobe/ack/actions/runs/47146523441)
-is retained separately at `a8e10344`; its outcome does not qualify the later
-PC86 composition. Fresh combined-source qualification remains pending.
+passed and is retained separately at `a8e10344`; its outcome does not qualify
+later source changes. The PC86-aware `2bb507e4` result and current DOS
+reconciliation have separate subsections below.
 
 The Mac report records clean harness source `6f155abf` and tree `ce4efc81`.
 The Windows report records the same head, a null tree and only the untracked
@@ -223,6 +232,105 @@ a clean Windows worktree or filling its missing tree from the separate Git
 comparison. Compiler-source declarations and stable fingerprints retain their
 reported binding. Windows process evidence explicitly records `host_os: nt`;
 the retained native reports do not establish additional host architectures.
+
+### Earlier PC86-aware checkpoint at 2bb507e4
+
+Push source `2bb507e47fb596ac3484b3312cafc6d5ddc727f9` and actual PR checkout
+`53493b99d0c7ebe9825f8f5f2930c0461c54d8b4` share tree
+`beb057a9e7f3204e1446e94450f2329f678ad632`. The immutable
+[completed checkpoint](https://github.com/CrispStrobe/ack/tree/3c037a510145c7510e0e64c3490d8bb846172667/doc/audit/2026-12-03/w64-integers/reconciliation/pc86-integration/completed-2bb)
+retains raw reports, workflow snapshots and independent audits:
+
+| Actual source | Gate | Observed result |
+| --- | --- | --- |
+| Push `2bb507e4` | [Linux](https://github.com/CrispStrobe/ack/actions/runs/47157505082) | Passed, 77 steps. |
+| Push `2bb507e4`; PR `53493b99` separately | [Numerical push](https://github.com/CrispStrobe/ack/actions/runs/47157505263) / [PR](https://github.com/CrispStrobe/ack/actions/runs/47157527520) | Both passed. The retained PR archive independently verifies 84 runtime cells, six wrong-oracle controls and 147 constant checks per target. |
+| Push `2bb507e4`; PR `53493b99` separately | [Consumer push](https://github.com/CrispStrobe/ack/actions/runs/47157505018) / [PR](https://github.com/CrispStrobe/ack/actions/runs/47157527417) | Both jobs in each passed. The consumer-pin compiler remains `7afa32a0`; these are compile outcomes, not target executions. |
+| Push `2bb507e4` | [Full Wasm](https://github.com/CrispStrobe/ack/actions/runs/47157505095) | Passed, 71 steps; original artifact `15756229195` was independently audited. |
+| PR `53493b99` | [Native hosts](https://github.com/CrispStrobe/ack/actions/runs/47157527451) | Windows job `144435546248` passed; Mac job `144435546006` was cancelled before steps. Aggregate workflow: **failure**. |
+
+Each consumer workflow identifies its harness checkout. Fork-head builds that
+candidate compiler; consumer-pin instead builds
+`7afa32a0a0f13e865fa2e8104e442689005cd627`. Their compiler identities and
+compile-only outcomes are retained separately.
+
+The Wasm archive has SHA-256
+`83a3311ba929bd07f926d0e4a33be0253c065a73f0775050cbc2b44ab5f59079`.
+The audits verify package/descriptors/layouts and 592 matrix cells per compiler
+column, with 460 checked native-runner executions and 132 explicit exclusions.
+Of those execution outcomes, 412 retain guest exit status and 48 PC86/Z80bench
+contracts do not. Node/Chromium/Firefox/WebKit artifacts match native bytes;
+hosted compilation does not imply guest execution inside a browser. The 25
+external-EM controls include PC86 receipts using the native emulator; absent
+raw external-EM images/stdout prevent replay of those particular receipts.
+Neither the general full-Wasm matrix nor this archive establishes Wasm-hosted
+execution of the separate new 84-cell wide-integer fixture suite.
+
+The Windows raw report confirms `53493b99`, 145 frontend checks and two process
+controls. Its tree is null, status contains `?? ack-setup.exe`, and the tracked
+diff is empty. The independent Git comparison does not populate that missing
+field. Stable compiler fingerprints retain their reported binding; absent
+compiler binaries were not independently rehashed. Explicit host OS is `nt`;
+no additional host architecture or target-runtime execution is inferred.
+
+The cancelled Mac job executed zero steps and produced no Mac artifact. Its
+log endpoint returned `BlobNotFound`; no explicit cancellation reason was
+obtained. The prior successful Mac job `144395986675` remains bound to
+`6f155abf`, tree `ce4efc81`, and 145 frontend checks. The independent
+source-composition review establishes unchanged native implementation, build
+recipes and executed test payloads through `2bb507e4`. Whole-source provenance
+inputs and moving host dependencies differ; this is not fresh Mac execution,
+an identical final artifact, an inferred architecture or desktop release proof.
+
+### Current DOS reconciliation
+
+Current W64 source `9a850f69` and SC01 source `0f35b2f2` include main
+`649ced41` and the shared DOS capture repair. The immutable
+[current reconciliation evidence](https://github.com/CrispStrobe/ack/tree/8f372249e3285a55c63449bb0f5dccdcd95fddca/doc/audit/2026-12-03/w64-integers/reconciliation/dos86-integration)
+retains the focused controls and source comparisons. The tested input hashes
+match the published source; preflight passed 134 metadata controls,
+44 external-EM request controls and 37 DOS unit
+controls. The before/after process probe retains #145's false success after
+10.065 seconds for a 0.25-second deadline; the repaired helper returns a timeout
+with complete capture after 0.251 seconds and no remaining owned process group.
+Direct-child completion and pipe EOF now share one deadline, with bounded
+cleanup; incomplete capture fails. Non-POSIX direct-process-only cleanup and
+escaped-session limits remain explicit.
+
+A focused **test overlay**, using the verified `2bb` compiled package plus the
+new API and builder-derived declarations, passes 23 controls and preserves 149
+base payload files. Readable DOS EM22 at O0/O1 compiles to COM artifacts. This
+is not a clean rebuilt package, compact-input qualification, native-byte parity,
+DOS guest execution or a new full matrix; no current clean package/source hash
+or release is inferred.
+
+Separate runner checks at published SC01 `0f35b2f2`, tree
+`32458d0488ef80f5f2976067884ab2164c0e8234`, pass 37 unit and seven live logical
+controls: six DOSBox-X executions and one stale-directory refusal. The current
+helper/tests remain unchanged. Authenticated historical ACK source `51c3e61b`
+assembles only the fixed launcher; guest controls are hand encoded. All 770
+historical package entries and 74 DOSBox shared-library fingerprints were
+checked unchanged. This qualifies the bounded runner controls, not current
+W64 code generation, DOS386, browser execution or the whole target matrix.
+
+The current-source push gates were initially queued at publication:
+[full Wasm 47172395472](https://github.com/CrispStrobe/ack/actions/runs/47172395472),
+[Linux 47172395422](https://github.com/CrispStrobe/ack/actions/runs/47172395422),
+[numerical 47172395600](https://github.com/CrispStrobe/ack/actions/runs/47172395600)
+and [consumers 47172395529](https://github.com/CrispStrobe/ack/actions/runs/47172395529).
+Their fresh outcomes and the new native-host PR checkout/results remain pending
+at this checkpoint. Prospective PR merge
+`7887a63456c02d37fd0f65ed24494f91fa5cd4f0` has the same Git tree as `9a850f69`,
+but is not yet an observed job checkout. The older `53493b99` checkout is not relabelled as the new
+PR source. The changed DOS runner and public route prevent treating the old
+full matrix as a current-source pass. No #134/#136 merge or `default` alignment
+has been performed by this review checkpoint.
+
+The earlier read-only policy observation at main `566b073d` found main
+unprotected, required-check enforcement off with empty contexts/checks, and
+`rulesets: []`. No rule or protection setting was changed. That observation
+does not qualify source or relax PLAN's relevant-gate requirement; live refs
+and rules must be checked again before any later integration.
 
 ### Maintained gates and evidence
 

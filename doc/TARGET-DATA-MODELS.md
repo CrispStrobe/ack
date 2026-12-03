@@ -1,13 +1,17 @@
 # Declared target data models
 
 This SC01 increment exposes the default layouts already selected by ACK's
-platform descriptors. Its starting source is `4dd50ab9a`, which
-includes the merged external-EM browser work in PR #133. The continuation
-reconciles `main` through `fcb1bb595a5f8d8a50963127993ff999cd42dead`, including
-the EM22, instruction-budget, native PC/8086 and i51 changes in #131 and
-#137–#143, together with the reconciled desktop roadmap #139. The
-independent W64 repairs (#134) and MINIX68K pilot (#127) retain their
-separate implementation and qualification boundaries.
+platform descriptors. Current SC01 implementation source
+`0f35b2f235f23bc196a50d1b6d54d8f887ba6ba3` and combined W64 source
+`9a850f690958ff25a33486d4ce9e1a56e98c1e02` preserve main `649ced4135eb152b899a38c39b55dff2416b86af`
+and its native/public-Wasm MS-DOS ingress, and add the shared DOS capture repair.
+**Fresh current-source CI and integration remain pending.** Local controls
+and the focused test overlay below do not replace a clean rebuilt package.
+
+Starting source `4dd50ab9a`, the `fcb1bb59` EM22/budget/i51/roadmap
+reconciliation and later `2bb507e4` PC86 qualification retain their own
+historical receipts. W64's broader program and the separate MINIX68K pilot
+remain independently scoped.
 
 ## Scope
 
@@ -129,12 +133,13 @@ Those receipts retain their original source and artifact identities. The
 reconciliation adds combined-model, subset, legacy-manifest and independent
 word/pointer mismatch controls, for 124 metadata/integrity controls in total.
 
-Fresh combined-source `08dbcd67` passes its
+Earlier combined-source `08dbcd67` passed its
 [full hosted workflow](https://github.com/CrispStrobe/ack/actions/runs/47138711025),
 [Linux compiler](https://github.com/CrispStrobe/ack/actions/runs/47138709730) and
 [numerical](https://github.com/CrispStrobe/ack/actions/runs/47138710126) gates.
 Both [consumer jobs](https://github.com/CrispStrobe/ack/actions/runs/47137608986)
-passed at implementation-identical `4b3465d7`; the following checkpoint only
+passed with harness `4b3465d7`: fork-head built the implementation-identical
+candidate, while consumer-pin built `7afa32a0`. The following checkpoint only
 retains the two detailed layout reports in the hosted artifact. The
 [retained package and independent audits](https://github.com/CrispStrobe/ack/tree/c56b16884b758430c11905f5ef0ec30332575507/doc/audit/2026-12-03/target-data-models/em22-reconciliation/fresh-qualification)
 verify 24 source-matched descriptors, all 46 positive links and 46 deliberate
@@ -151,13 +156,31 @@ workflow or package-byte identity claims. The complete source snapshot
 includes documentation/test files, so a rebuild carries a new source, manifest and archive identity.
 
 Main #144 subsequently added PC86 to the public EM22 compiler routes. The
-reconciliation preserves that route and extends metadata coverage to 129
-controls, including a PC86-only package, word/pointer mismatches, the required
-`em_encode` stage and refusal under EM44. The regular hosted gate now also
-boots readable and compact PC86 images with the existing native emulator.
-Fresh combined qualification is assigned to the reconciled W64 candidate;
-its pending result does not change the identities of the completed receipts
-above. This adds no public PC86 browser runner.
+PC86-aware `2bb507e4` checkpoint passed 129 metadata controls, including subset,
+width-mismatch and encoder-stage checks, and its regular hosted gate executed
+readable and compact PC86 images using the native emulator. The
+[retained package and independent audits](https://github.com/CrispStrobe/ack/tree/3c037a510145c7510e0e64c3490d8bb846172667/doc/audit/2026-12-03/w64-integers/reconciliation/pc86-integration/completed-2bb)
+confirm 24 descriptors, 46 positive layout links and 46 deliberate frontend
+refusals. These are historical frontend/link results and package identities,
+not qualification of a later snapshot or a public PC86 browser runner.
+
+Main #145/#147 then added native and public Wasm MS-DOS `.COM` ingress.
+Current `0f35b2f2`/`9a850f69` preserves six public model/target routes. Its
+[retained controls and source review](https://github.com/CrispStrobe/ack/tree/8f372249e3285a55c63449bb0f5dccdcd95fddca/doc/audit/2026-12-03/w64-integers/reconciliation/dos86-integration)
+record 134 passing metadata controls, 44 request controls and 37 DOS unit controls. The
+focused **test overlay** passed 23 checks using the verified `2bb` compiled
+package, the new API and builder-derived declarations; 149 base payloads were
+unchanged. Its readable DOS O0/O1 results check compilation and COM format.
+No native compiler/emulator paths were supplied: compact input, native-byte
+parity and DOS guest execution were not qualified by that overlay. It is not
+a clean rebuilt package, a new full matrix or a release. DOSBox-X runner
+controls retain their separate historical-compiler boundary in the
+[current audit](W64-INTEGER-BOUNDARIES-2026-12-03.md#current-dos-reconciliation).
+
+The [current-source full Wasm run](https://github.com/CrispStrobe/ack/actions/runs/47172395472)
+was initially queued; its fresh package/layout/runtime result and PR integration
+remain pending. The earlier 124- and 129-control results keep their original
+sources and counts. No public PC86 or MS-DOS browser runner is introduced.
 
 Build/link/runtime
 evidence, endianness, overflow and conversion semantics, dependencies, device
