@@ -42,7 +42,7 @@ interfaces, but do not establish current runtime qualification.
 | [Brickwright plan](BRICKWRIGHT-PLAN.md) | Existing DOS/CP/M integration, compiler pin, compile/runtime evidence |
 | [Numeric regression notes](../tests/cuf64/README.md) | Conversion boundaries, exact decimal input, IEEE constants, signed zero, and supported rounding contract |
 | [Host temporary files](HOST-TEMPFILES.md) | Runtime directory selection, bounded failures, scratch-stream ownership and cleanup |
-| [External EM ingress](EXTERNAL-EM.md) | Delivered native/Wasm EM22/EM44 producer contract and full runner; native pc86 destination, model/runtime boundaries, compact EMVM and planned versioned native/Wasm delivery |
+| [External EM ingress](EXTERNAL-EM.md) | Delivered native/Wasm EM22/EM44 producer contract and full runner; native/Wasm compilation to PC86 boot images with execution qualification using the native emulator, model/runtime boundaries, compact EMVM and planned versioned native/Wasm delivery |
 | [Linux POSIX headers](POSIX-HEADERS-2026-12-01.md) | `termios.h`/`dirent.h` support, and why `sys/mman.h` needs per-architecture stubs |
 | [Wide-character ABI](WCHAR-ABI.md) | Why `wchar_t` remains byte-sized and what a 4-byte ABI project would require |
 
@@ -58,7 +58,8 @@ completion files remain source-bound evidence, not parallel current roadmaps.
 
 
 The [current checkpoint](SHARED-TOOLCHAIN-ROADMAP.md#current-implementation-checkpoint--3-december-2026)
-records delivered native/Wasm EM22/EM44, native pc86 and instruction-budget
+records delivered native/Wasm EM22/EM44, native/Wasm compilation to PC86 boot
+images with execution qualification using the native emulator, and instruction-budget
 work, with W64-1 and storage-model candidates still separate. The
 [integrated delivery milestone](SHARED-TOOLCHAIN-ROADMAP.md#integrated-em44-and-desktop-delivery)
 coordinates complete consumer pipelines, a shared full native/Wasm interpreter,

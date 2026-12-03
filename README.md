@@ -58,7 +58,9 @@ External compiler producers can use the bounded [EM44/EM22 ingress
 contract](doc/EXTERNAL-EM.md) with explicit C startup and runtime selection:
 EM44 for the full interpreter or Linux i386 output, EM22 for the full
 interpreter, 8080 CP/M or an 8086 pc86 boot image. The native wrapper and public
-Wasm API validate the selected model and runtime; pc86 is native-only.
+Wasm API validate the selected model and runtime. Both can produce pc86
+boot images; execution qualification uses the native emulator, with no public
+PC86 browser runner.
 EM24, additional destinations and mixed-language contracts retain their own
 qualification gates. Four-byte words do not imply general integer64 arithmetic.
 
@@ -276,10 +278,12 @@ artifact; it does not switch the CP/M worker into a different machine.
 
 The public EM API accepts readable `.e` or compact `.k` modules with
 `language: "em"` and explicit `model` and `runtime: "c"`. EM44 targets
-`em44` or `linux386`; EM22 targets `em22` or `cpm`. Import `createEmRunner`
-from `em.mjs` to execute a linked EM22/EM44 image in a fresh full-interpreter
-worker, with optional `instructionLimit`. CP/M output uses `createCpmRunner`;
-native Linux output needs its own runner. The [external-EM example](doc/WASM.md#run-an-external-em-program)
+`em44` or `linux386`; EM22 targets `em22`, `cpm` or `pc86`. Import
+`createEmRunner` from `em.mjs` to execute a linked EM22/EM44 image in a fresh
+full-interpreter worker, with optional `instructionLimit`. CP/M output uses
+`createCpmRunner`; native Linux output needs its own runner, and PC86 boot
+images use the native emulator for execution qualification. The
+[external-EM example](doc/WASM.md#run-an-external-em-program)
 shows the complete handoff, arguments/files and resource limits.
 
 The editor's current Run action remains CP/M-only. Complete Cowgol/CrispBASIC

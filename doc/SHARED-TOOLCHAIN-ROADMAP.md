@@ -459,9 +459,11 @@ browser ingress/runner work remains [EM05](#em05).
 
 Merged #133/#135 supply the bounded EM44 browser ingress, public full runner
 and publication gate; #140 adds Wasm EM22/CP-M. Native EM22/CP-M (#137) and
-pc86 (#141) are also merged. Each retains its own source-bound profile
-evidence; none completes the broader EM01 ABI/malformed-input matrix. EM24
-and additional native destinations remain separately qualified work.
+pc86 (#141) are also merged. #144 adds Wasm compilation to PC86 boot images;
+execution checks use the native emulator, with no public PC86 browser runner.
+Each retains its own source-bound profile evidence; none completes the broader
+EM01 ABI/malformed-input matrix. EM24 and additional native destinations remain
+separately qualified work.
 The shared native/Wasm full-runtime version and desktop packaging work are
 part of the integrated delivery milestone above.
 
@@ -620,8 +622,10 @@ Chromium smoke; see [EXTERNAL-EM.md](EXTERNAL-EM.md) and
 qualification part of Wasm publication. The remaining items extend this
 working route; they do not reimplement or describe it as absent. Merged #138
 adds deterministic instruction budgeting and #140 adds packaged EM22/CP-M
-compilation/execution with per-model targets. The original 25/13 counts above
-retain their original EM44 source identity; newer controls have separate receipts.
+compilation/execution with per-model targets. #144 adds Wasm compilation to PC86
+boot images; execution checks use the native emulator, with no public PC86
+browser runner. The original 25/13 counts above retain their original EM44
+source identity; newer controls have separate receipts.
 
 - [ ] Complete the existing bounded `.e`/`.k` API's stage and compatibility
   inventory, including versioned profile/runtime capability fields, optional

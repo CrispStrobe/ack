@@ -1155,6 +1155,8 @@ are the base for new work. The [native external-EM contract](doc/EXTERNAL-EM.md)
 supplies bounded EM44 and EM22 ingress with explicit C startup/runtime.
 Merged #133/#135 provide the public `.e`/`.k` API, full runner and publication
 checks; #137/#140 extend native/Wasm EM22 and CP/M, and #141 adds native pc86.
+#144 adds Wasm compilation to PC86 boot images; execution checks use the native
+emulator, with no public PC86 browser runner.
 The full public runner accepts EM22/EM44, with #138 instruction budgeting.
 Complete consumer/editor integration, all three browser engines, bounded
 host operations, debugger/session APIs and versioned native full-runtime
