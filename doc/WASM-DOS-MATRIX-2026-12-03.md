@@ -1,7 +1,8 @@
 # DOS86 execution in the hosted compiler matrix
 
-Status: adapter implemented; source-bound qualification in progress. No new
-full-matrix execution total is claimed yet.
+Status: adapter implemented; local native, Node, Firefox and WebKit DOS86
+qualification passed at `7da0314f`. Full CI and Chromium qualification are
+still in progress; no new full-matrix execution total is claimed yet.
 
 ## Starting source and reconciliation
 
@@ -44,9 +45,9 @@ DOSBox; browser-side DOS execution and physical hardware are outside this scope.
 
 - [x] Reconcile the current main, pull requests and recent branches.
 - [x] Implement the adapter and wire the native/hosted matrix and CI.
-- [ ] Pass independent protocol/rejection controls, including actual DOS guests.
-- [ ] Execute all 24 native and Node cells from a matching fresh package.
-- [ ] Execute the unchanged Chromium, Firefox and WebKit output artifacts.
+- [x] Pass 19 independent protocol groups and seven actual DOS controls.
+- [x] Execute all 24 native and Node cells from the matching fresh package.
+- [ ] Complete Chromium qualification; local Firefox and WebKit each pass all 24 cells.
 - [ ] Preserve the existing Occam DOS suite and pass applicable CI.
 - [ ] Independently inspect retained source/package/execution evidence.
 - [ ] Integrate after the required gates and verify remote refs.
@@ -55,3 +56,82 @@ The established full-matrix totals remain 592 compilation/comparison cells,
 408 checked executions and 184 unexecuted cells per host. The objective is
 432 checked executions and 160 unexecuted cells; those are not measured
 results at this checkpoint. The other targets' execution exclusions remain.
+
+## Local qualification at 7da0314f
+
+The fresh, clean-source, DOS86-only package contains all six maintained
+DOS86 language frontends. It is built with pinned Emscripten 4.0.23; its
+source revision is `7da0314f44e7902cfb914c183a2befd2158b3475`, Git tree
+`15f2596742d9303095fa5bd1ed9eeca2deb6630b`. No compiler or runtime implementation
+changed from the starting main.
+
+| Matrix host | Compiled cells | Native-byte matches | Checked DOS executions | Not run |
+| --- | ---: | ---: | ---: | ---: |
+| Native oracle, separately in each report | 24 | — | 24 | 0 |
+| Node | 24 | 24 | 24 | 0 |
+| Firefox 153.0 | 24 | 24 | 24 | 0 |
+| WebKit 26.5 | 24 | 24 | 24 | 0 |
+
+The three reports retain 144 actual execution observations (native is repeated
+in each report) and 72 hosted/native byte comparisons. These are 24 distinct
+fixture/optimization cells per host, not 144 distinct matrix cells. Both
+browser runs use Playwright 1.62.0. The expected fixture text remains unchanged.
+
+The [independent audit](audit/2026-12-03/dos86-matrix/local-7da0314f/audit.json)
+checks all 9,483 source entries against pinned Git; unchanged fixture
+constructors and 128 baseline fixture files; all 52 package files, 87 decoded
+payloads, nine normalized archives and 154 native staging files. It checks
+all 144 emitted/copy pairs and their actual guest files, all 72 hosted/native
+byte comparisons, and raw hosted `artifactBase64`. The
+[summary](audit/2026-12-03/dos86-matrix/local-7da0314f/summary.json) and
+[retained inventory](audit/2026-12-03/dos86-matrix/local-7da0314f/retained-inventory.json)
+identify the 2,746-file, 4,354,212-byte raw archive, including the package,
+native staging, complete matrix/control/Occam output and dependency receipts.
+Its SHA-256 is `6c78367736d47f9df905d60dd7bf80405e5bf0802cb6b89b9ffd8c16fd05e9c8`.
+The [verifier](audit/2026-12-03/dos86-matrix/local-7da0314f/audit.py) imports no
+production gate validators. Replaying all dependency identity checks also
+requires the recorded external host dependencies; those emulator/library
+binaries are not bundled in this evidence archive or compiler package.
+
+The seven real controls include guest exit 1 despite host exit 0, wrong text,
+missing trailing space, guest stderr, and a guest that first writes and closes
+a `LOOP` marker and then times out without a result file. Reusing the real
+successful directory is rejected before launch and leaves every existing byte
+unchanged. The unchanged Occam DOS86 suite separately passes all 32 cases:
+26 normal exits, four deliberate bounds/deadlock exits 134 and two deliberate
+bad-oracle exits 1. The existing CI gate still tests both DOS86 and DOS386.
+
+Local Chromium is not qualified. The Playwright CDN returned HTTP 403;
+an independently hash-verified Debian Chromium 156.0.8078.79 printed its
+version but failed at startup when `socket()` returned `Operation not permitted`.
+The failure is retained, and no restriction was bypassed. The running
+[full WASM workflow](https://github.com/CrispStrobe/ack/actions/runs/47001087079)
+will supply its own Chromium and full-matrix evidence.
+
+### Reproduction
+
+Use the native and hosted toolchain built by `scripts/build-wasm.py` from this
+exact source, then provision the existing external DOS dependencies. For a
+fresh DOS86-only package:
+
+```sh
+python3 scripts/build-wasm.py --targets msdos86
+python3 scripts/fetch-dos-test-deps.py --output .obj/dos-test-deps
+source .obj/dos-test-deps/env.sh
+python3 tests/wasm/dos-execution.py \
+  --staging .obj/wasm/native/staging --dosbox "$ACK_DOSBOX" \
+  --dependency-receipt .obj/dos-test-deps/provisioning.json \
+  --output .obj/dos-controls
+python3 scripts/test-wasm-targets.py --targets msdos86 \
+  --dosbox "$ACK_DOSBOX" \
+  --dos-dependency-receipt .obj/dos-test-deps/provisioning.json \
+  --output .obj/dos-node
+```
+
+Add `--skip-node --browser firefox` or `--skip-node --browser webkit` with a
+new output directory for each browser. The ordinary full CI matrix does not
+use `--targets`: it keeps all 23 targets and requires the DOS86 executions
+alongside existing runner coverage. Emscripten, native build prerequisites,
+Playwright/browser binaries and DOS runtime shared libraries must be installed;
+the normal workflow records their setup. Old source/package receipts remain
+bound to their own revisions.

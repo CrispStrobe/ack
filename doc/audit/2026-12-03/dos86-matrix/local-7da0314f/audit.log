@@ -1,0 +1,69 @@
+{
+  "schemaVersion": 1,
+  "status": "passed",
+  "sourceRevision": "7da0314f44e7902cfb914c183a2befd2158b3475",
+  "baseRevision": "97d2f0310ecfcbdb0060d85c6d7a54d3e3b9b8cb",
+  "scope": "Independent retained-byte audit of local msdos86-only Node, Firefox and WebKit results; no executions rerun",
+  "limitations": [
+    "Native observations repeat once per host report; counts are not distinct programs.",
+    "No local Chromium, broad 592-cell matrix, hardware, language-wide conformance or cross-host build reproducibility claim.",
+    "Replay requires retained package, staging, matrix files and identified host dependencies."
+  ],
+  "verifierSha256": "14b11e3cfab1c8b64f257ff2fddd594ad9f9dd32f6639c4b4ca0d17909f1d310",
+  "source": {
+    "sha256": "0e232cdc45d91bdcc09f590e70eee1690cb8f814e4973f3267953fef8bba4969",
+    "files": 9483,
+    "regularFiles": 9475,
+    "symlinks": 8,
+    "gitTree": "15f2596742d9303095fa5bd1ed9eeca2deb6630b"
+  },
+  "fixtures": {
+    "baseRevision": "97d2f0310ecfcbdb0060d85c6d7a54d3e3b9b8cb",
+    "fixtureFilesUnchanged": 128,
+    "constructorsUnchanged": true,
+    "selectedFixtures": [
+      "basic-hello",
+      "basic-integers",
+      "fortran-hello",
+      "fortran-integers",
+      "hello",
+      "integers",
+      "modula2-hello",
+      "modula2-integers",
+      "occam-channels",
+      "occam-hello",
+      "pascal-hello",
+      "pascal-integers"
+    ],
+    "pinnedArchiveSha256": "fe014d267104103f34b9713f6e07b173e57a0eb778dbecf76061f2bff0cccf14"
+  },
+  "package": {
+    "files": 52,
+    "manifestSha256": "1dcc5ab637b0f8f3f016a85b593f6bf49c3444b069ceca101cc80fd5db3b9fd0",
+    "packageInventorySha256": "0c38ac006cce0ba6b07a5e71af3d6a159aa3f35e17d2c6bd899d43780142431b",
+    "zip": {
+      "path": "/workspace/scratch/0560e1f1a89b/ack/.obj/wasm/ack-wasm.zip",
+      "bytes": 1175354,
+      "sha256": "4ca0ff5539d57527f448f72f94e9966cd8c28f0cbb2aaeb62f1c4532847ded3e"
+    },
+    "payloads": 87,
+    "normalizedArchives": 9,
+    "archiveMembers": 593,
+    "nativeFiles": 154,
+    "native": {
+      "ackSha256": "3ef24e65ee9633846e668d54776285524e384ba7a34fb467c495cb5fde12c14a",
+      "emuSha256": "654fb8fdd9bff522819059027a68ee10f72e6983effb578d3ca33089b37899cd",
+      "toolchainSha256": "30307236fabf8e4b25f456f8d293a3bd7b2d5f24428337650e63279a44dbf6d9",
+      "toolchainFileCount": 154
+    }
+  },
+  "totals": {
+    "nativeExecutionObservations": 72,
+    "hostedExecutionObservations": 72,
+    "executionObservations": 144,
+    "hostedNativeByteComparisons": 72,
+    "distinctCellIdentitiesPerHost": 24,
+    "emittedArtifactFiles": 144,
+    "copiedTestComFiles": 144
+  }
+}

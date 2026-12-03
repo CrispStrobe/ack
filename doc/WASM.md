@@ -714,6 +714,19 @@ has its own actual-download gate. These are required gates for the candidate;
 completed results and exact package identities are recorded in the
 [completion report](WASM-COMPLETION-2026-12-01.md).
 
+For `msdos86`, the matrix accepts an explicit `--dosbox /path/to/dosbox-x`
+execution dependency. It builds the existing native ACK DOS launcher, places
+each emitted `.COM` in a fresh directory, and requires exact guest termination
+bytes `00 00`, expected stdout (CRLF-to-LF only), and empty stderr. Host
+emulator success alone does not qualify the DOS program. Supplying the option
+makes every selected DOS86 execution mandatory; unsupported targets retain
+their existing exclusions. The pinned external dependency receipt can be
+supplied with `--dos-dependency-receipt`. Ordinary WASM CI sources the fetched
+dependency environment separately for the matrix and retains all guest files.
+See the [DOS86 continuation](WASM-DOS-MATRIX-2026-12-03.md) for source-bound
+results and limits. These are native DOSBox executions of emitted bytes;
+the editor's browser-side Run capability remains its separate CP/M runner.
+
 Byte identity is appropriate for these fixed fixtures. `__FILE__` expands
 the provided source path, while `__DATE__` and `__TIME__` depend on the
 preprocessor's host clock. Fixtures that depend on those values need a
