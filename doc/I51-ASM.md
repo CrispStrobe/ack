@@ -153,6 +153,28 @@ bytes. It also checks `.bin`, `--lst`, `--map`, `--keep`, and the error
 cases (missing file, ambiguous or undetectable syntax, converter errors,
 bad output name, several non-ACK files, missing toolchain, bad platform).
 
+### Three-way cross-check with asm51
+
+`test-asm51toack.py`, `test-sdas2ack.py` and `test-i51asm.py` take an
+optional `--asm51 PATH`: the independent, MIT-licensed clean-room 8051
+assembler [asm51](https://github.com/CrispStrobe/asm51), which reads both
+the ASM51/A51 and the sdas8051 dialect. With it, every fixture is also
+assembled by asm51 and the check becomes three-way: ACK's image, asm51's
+image and the stored reference (ASEM-51's `.hex`, the macro controls'
+expected bytes, or sdas8051 + sdld's image) must all agree. A wrong
+reference or a converter bug that happens to agree with one reference then
+shows up as a disagreement with a third implementation.
+
+```sh
+git clone https://github.com/CrispStrobe/asm51 && make -C asm51
+python3 scripts/test-asm51toack.py --staging <ack prefix> --asm51 asm51/asm51
+python3 scripts/test-sdas2ack.py   --staging <ack prefix> --asm51 asm51/asm51
+python3 scripts/test-i51asm.py     --staging <ack prefix> --asm51 asm51/asm51
+```
+
+The C/C++ CI workflow builds asm51 from a pinned commit (`ASM51_SHA` in
+`.github/workflows/ccpp.yml`) and runs all three with `--asm51`.
+
 ## In the browser (WASM)
 
 Not available yet. The WebAssembly package ([WASM.md](WASM.md),
