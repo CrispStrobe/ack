@@ -1,11 +1,12 @@
 # W64-1: exact integer boundary audit and repairs
 
 Status, 3 December 2026: implementation checkpoint
-`9a850f690958ff25a33486d4ce9e1a56e98c1e02`, tree
-`9122ecc7281a02c745cec8163f58a535684b0fd6`, retains the bounded repairs and
-incorporates SC01 `0f35b2f2`, main #145/#147 and the shared DOS capture repair.
-**Fresh current-source CI and integration remain pending.** Earlier `2bb507e4`
-qualification, the Mac execution gap and focused current controls are recorded
+`68ea90ee35ea307e9a7d95fd6a3e03864f769403`, tree
+`50332b29b07e97d3fb745a96b21e63cff1894ad8`, retains the bounded repairs with
+SC01 `b41bc840`, main `81627ade`/#146 and the prior DOS capture repair.
+**Fresh current-source CI and integration remain pending.** The new i51
+compiler/runtime inputs are not qualified by the older full matrix or Mac
+comparison. Earlier `2bb507e4` qualification and `0f35b2f2`/`9a850f69` controls are recorded
 separately below. [PR #134](https://github.com/CrispStrobe/ack/pull/134) remains open.
 This is the first audit increment for
 [W64-1](SHARED-TOOLCHAIN-ROADMAP.md#w64-1). It does not complete the entire
@@ -33,14 +34,20 @@ main `b98cfcae083977f92fdeff0f493d6de2cf898d13` and #144's public PC86
 compiler route. Its completed checks and artifacts retain that exact source;
 the native-host PR used `53493b99` with the same `beb057a9` Git tree.
 
-Current source `9a850f69` merges SC01
+Earlier DOS checkpoint `9a850f69` merged SC01
 `0f35b2f235f23bc196a50d1b6d54d8f887ba6ba3` into documentation checkpoint
-`ea129f119539f2d4b784058c444cd88123d2fdd0`. It preserves main
+`ea129f119539f2d4b784058c444cd88123d2fdd0`. It preserved main
 `649ced4135eb152b899a38c39b55dff2416b86af`, including #145's native MS-DOS
-route and #147's public Wasm route, and fixes the newly shared DOS process
-capture. Original W64 production repairs and audit evidence remain preserved.
-The changed route/runner inputs require current-source qualification; #134 and
-#136 integration and compatibility `default` alignment remain pending.
+route and #147's public Wasm route, and fixed the newly shared DOS capture.
+
+Current source `68ea90ee` incorporates SC01
+`b41bc840e517ec1abeb1805c1c74e44492d357b4`, tree
+`2ef7a649f817b55fd67773350e97ce6fc2788961`, and main
+`81627adeed23d4f65bbe4de2fd6b3b76e74d815f`, tree
+`a4eeff92ab1a3d05f9165fcd8ef46c8b660f7525`. The twelve incoming #146 paths
+are retained unchanged, alongside the original W64 repairs and SC01/DOS
+focused inputs. The later i51 compiler/runtime changes require fresh
+qualification; #134/#136 integration and `default` alignment remain pending.
 
 Affected execution routes are ACK C with eight-byte `long long` on Linux i386
 and Linux m68020. Defined integer results are checked with independent Python
@@ -152,7 +159,7 @@ require 145 frontend checks each.
 | Direct m68020 helper register controls | All four helpers across small, normalized/corrected and both high-divisor paths pass **16/16** after repair; the four normalized-path controls fail before repair. |
 | Process-capture controls | **3/3 POSIX controls pass** (normal, timed-out tree, signaled leader); injected cleanup refusal returns promptly, reports failure and omits unstable hashes. The native Windows process-tree control was included in the passing original-head Windows job recorded below. |
 | Full EM transport and language-boundary audit, baseline source | 49 expected-result checks from 61 commands pass. Expected unsupported-operation refusals are identified explicitly. |
-| Applicable hosted CI and integration | Earlier `2bb507e4` results and the Mac cancellation/source-composition boundary are recorded below. Current `9a850f69` DOS-route/shared-runner qualification and integration remain pending; no all-green integration or release claim is made. |
+| Applicable hosted CI and integration | Earlier `2bb507e4` results, its Mac boundary and `0f35b2f2`/`9a850f69` focused controls retain their sources. Current `68ea90ee` DOS/i51 qualification and integration remain pending; no all-green integration or release claim is made. |
 
 The fixed-diagnostic source tree `d10d667848303a3d6376f471d1960cefb059a17d`
 was published as `53b023efaa0ec0be8dc6c0f5bfb33aa0d0888631`; its bytes match
@@ -282,11 +289,11 @@ recipes and executed test payloads through `2bb507e4`. Whole-source provenance
 inputs and moving host dependencies differ; this is not fresh Mac execution,
 an identical final artifact, an inferred architecture or desktop release proof.
 
-### Current DOS reconciliation
+### Earlier DOS reconciliation at 9a850f69
 
-Current W64 source `9a850f69` and SC01 source `0f35b2f2` include main
-`649ced41` and the shared DOS capture repair. The immutable
-[current reconciliation evidence](https://github.com/CrispStrobe/ack/tree/8f372249e3285a55c63449bb0f5dccdcd95fddca/doc/audit/2026-12-03/w64-integers/reconciliation/dos86-integration)
+The preceding 3 December checkpoint at W64 `9a850f69` and SC01 `0f35b2f2`
+included main `649ced41` and the shared DOS capture repair. Its immutable
+[reconciliation evidence](https://github.com/CrispStrobe/ack/tree/8f372249e3285a55c63449bb0f5dccdcd95fddca/doc/audit/2026-12-03/w64-integers/reconciliation/dos86-integration)
 retains the focused controls and source comparisons. The tested input hashes
 match the published source; preflight passed 134 metadata controls,
 44 external-EM request controls and 37 DOS unit
@@ -298,33 +305,63 @@ cleanup; incomplete capture fails. Non-POSIX direct-process-only cleanup and
 escaped-session limits remain explicit.
 
 A focused **test overlay**, using the verified `2bb` compiled package plus the
-new API and builder-derived declarations, passes 23 controls and preserves 149
+then-updated API and builder-derived declarations, passed 23 controls and preserved 149
 base payload files. Readable DOS EM22 at O0/O1 compiles to COM artifacts. This
 is not a clean rebuilt package, compact-input qualification, native-byte parity,
 DOS guest execution or a new full matrix; no current clean package/source hash
 or release is inferred.
 
 Separate runner checks at published SC01 `0f35b2f2`, tree
-`32458d0488ef80f5f2976067884ab2164c0e8234`, pass 37 unit and seven live logical
-controls: six DOSBox-X executions and one stale-directory refusal. The current
-helper/tests remain unchanged. Authenticated historical ACK source `51c3e61b`
+`32458d0488ef80f5f2976067884ab2164c0e8234`, passed 37 unit and seven live logical
+controls: six DOSBox-X executions and one stale-directory refusal. Those
+helper/test bytes remain unchanged. Authenticated historical ACK source `51c3e61b`
 assembles only the fixed launcher; guest controls are hand encoded. All 770
 historical package entries and 74 DOSBox shared-library fingerprints were
 checked unchanged. This qualifies the bounded runner controls, not current
 W64 code generation, DOS386, browser execution or the whole target matrix.
 
-The current-source push gates were initially queued at publication:
+The preceding `9a850f69` checkpoint on 3 December initially requested
 [full Wasm 47172395472](https://github.com/CrispStrobe/ack/actions/runs/47172395472),
 [Linux 47172395422](https://github.com/CrispStrobe/ack/actions/runs/47172395422),
 [numerical 47172395600](https://github.com/CrispStrobe/ack/actions/runs/47172395600)
-and [consumers 47172395529](https://github.com/CrispStrobe/ack/actions/runs/47172395529).
-Their fresh outcomes and the new native-host PR checkout/results remain pending
-at this checkpoint. Prospective PR merge
-`7887a63456c02d37fd0f65ed24494f91fa5cd4f0` has the same Git tree as `9a850f69`,
-but is not yet an observed job checkout. The older `53493b99` checkout is not relabelled as the new
-PR source. The changed DOS runner and public route prevent treating the old
-full matrix as a current-source pass. No #134/#136 merge or `default` alignment
-has been performed by this review checkpoint.
+and [consumers 47172395529](https://github.com/CrispStrobe/ack/actions/runs/47172395529),
+then observed them queued. Prospective PR merge
+`7887a63456c02d37fd0f65ed24494f91fa5cd4f0` matched the `9a850f69` tree;
+no actual job checkout was established in that snapshot. These are historical
+requests and a prospective identity, not the current source's gates.
+
+### Current reconciliation including i51
+
+The 19:20 CET intake observed #146 open; it merged at 19:21:39 CET into
+main `81627ade`. The [intake preservation record](https://github.com/CrispStrobe/ack/tree/4384f8a9c55f245df762c2688027b428fadbc719/doc/audit/2026-12-03/w64-integers/reconciliation/i51-intake)
+confirms its twelve disjoint paths are preserved unchanged in SC01
+`b41bc840` and W64 `68ea90ee`: i51 code generation, startup, setjmp/libc and
+the i51 `-O` linker route now enter the native and Wasm binaries. SC01 and DOS
+focused input bytes remain those checked at `0f35b2f2`/`9a850f69`; those controls,
+the old compiled-package overlay and Mac comparison do not qualify these new
+compiler/runtime inputs. Current-source CI and artifact reviews must precede
+integration.
+
+The following runs were requested for current source `68ea90ee`. States below
+are the initial publication observations, not completed qualification:
+
+| Gate | Run | Initial state |
+| --- | --- | --- |
+| Push full Wasm | [47175844407](https://github.com/CrispStrobe/ack/actions/runs/47175844407) | Pending |
+| Push Linux | [47175844406](https://github.com/CrispStrobe/ack/actions/runs/47175844406) | Queued |
+| Push numerical | [47175844409](https://github.com/CrispStrobe/ack/actions/runs/47175844409) | Pending |
+| Push consumers | [47175844509](https://github.com/CrispStrobe/ack/actions/runs/47175844509) | Queued |
+| PR native hosts | [47175863337](https://github.com/CrispStrobe/ack/actions/runs/47175863337) | Pending; actual checkout unverified |
+| PR numerical | [47175863934](https://github.com/CrispStrobe/ack/actions/runs/47175863934) | Queued |
+| PR consumers | [47175863368](https://github.com/CrispStrobe/ack/actions/runs/47175863368) | Queued |
+| Duplicate PR Wasm | [47175863353](https://github.com/CrispStrobe/ack/actions/runs/47175863353) | Skipped; no qualification |
+
+Prospective PR merge `d42044089a6b8bebc420cdc2eb4a7f6fe26cf385` has parents
+`81627ade` and `68ea90ee`, and the same full `50332b29` tree as the latter.
+This is a ref comparison, not an observed job checkout.
+No actual new PR checkout, current package/build result, #134/#136 merge or
+`default` alignment is established by this checkpoint. The old `53493b99` and
+`7887a634` identities are not relabelled as current job sources.
 
 The earlier read-only policy observation at main `566b073d` found main
 unprotected, required-check enforcement off with empty contexts/checks, and

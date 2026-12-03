@@ -2,11 +2,14 @@
 
 This SC01 increment exposes the default layouts already selected by ACK's
 platform descriptors. Current SC01 implementation source
-`0f35b2f235f23bc196a50d1b6d54d8f887ba6ba3` and combined W64 source
-`9a850f690958ff25a33486d4ce9e1a56e98c1e02` preserve main `649ced4135eb152b899a38c39b55dff2416b86af`
-and its native/public-Wasm MS-DOS ingress, and add the shared DOS capture repair.
-**Fresh current-source CI and integration remain pending.** Local controls
-and the focused test overlay below do not replace a clean rebuilt package.
+`b41bc840e517ec1abeb1805c1c74e44492d357b4` and combined W64 source
+`68ea90ee35ea307e9a7d95fd6a3e03864f769403` preserve main
+`81627adeed23d4f65bbe4de2fd6b3b76e74d815f`, including #146's i51
+codegen/startup/setjmp/libc and `-O` linker route, plus the prior DOS capture
+repair. The [intake preservation record](https://github.com/CrispStrobe/ack/tree/4384f8a9c55f245df762c2688027b428fadbc719/doc/audit/2026-12-03/w64-integers/reconciliation/i51-intake)
+confirms the twelve incoming paths are unchanged. **Fresh current-source CI
+and integration remain pending.** Earlier metadata/overlay controls do not
+qualify the new native/Wasm compiler/runtime binaries or a rebuilt package.
 
 Starting source `4dd50ab9a`, the `fcb1bb59` EM22/budget/i51/roadmap
 reconciliation and later `2bb507e4` PC86 qualification retain their own
@@ -165,7 +168,7 @@ refusals. These are historical frontend/link results and package identities,
 not qualification of a later snapshot or a public PC86 browser runner.
 
 Main #145/#147 then added native and public Wasm MS-DOS `.COM` ingress.
-Current `0f35b2f2`/`9a850f69` preserves six public model/target routes. Its
+The earlier `0f35b2f2`/`9a850f69` checkpoint preserved six public model/target routes. Its
 [retained controls and source review](https://github.com/CrispStrobe/ack/tree/8f372249e3285a55c63449bb0f5dccdcd95fddca/doc/audit/2026-12-03/w64-integers/reconciliation/dos86-integration)
 record 134 passing metadata controls, 44 request controls and 37 DOS unit controls. The
 focused **test overlay** passed 23 checks using the verified `2bb` compiled
@@ -175,11 +178,13 @@ No native compiler/emulator paths were supplied: compact input, native-byte
 parity and DOS guest execution were not qualified by that overlay. It is not
 a clean rebuilt package, a new full matrix or a release. DOSBox-X runner
 controls retain their separate historical-compiler boundary in the
-[current audit](W64-INTEGER-BOUNDARIES-2026-12-03.md#current-dos-reconciliation).
+[audit](W64-INTEGER-BOUNDARIES-2026-12-03.md#earlier-dos-reconciliation-at-9a850f69).
 
-The [current-source full Wasm run](https://github.com/CrispStrobe/ack/actions/runs/47172395472)
-was initially queued; its fresh package/layout/runtime result and PR integration
-remain pending. The earlier 124- and 129-control results keep their original
+Current `b41bc840`/`68ea90ee` preserves those focused metadata/request/DOS
+input bytes and incorporates #146's twelve paths unchanged. The
+[current-source full Wasm run](https://github.com/CrispStrobe/ack/actions/runs/47175844407)
+was initially pending; fresh package/layout/runtime results and PR integration
+remain open. The earlier 124-, 129- and 134-control results keep their original
 sources and counts. No public PC86 or MS-DOS browser runner is introduced.
 
 Build/link/runtime
