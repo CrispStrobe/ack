@@ -1,6 +1,7 @@
 # W64-1: exact integer boundary audit and repairs
 
-Status: bounded implementation under qualification, 3 December 2026;
+Status: bounded local qualification passed; hosted CI and integration pending,
+3 December 2026;
 [PR #134](https://github.com/CrispStrobe/ack/pull/134).
 This is the first audit increment for
 [W64-1](SHARED-TOOLCHAIN-ROADMAP.md#w64-1). It does not complete the entire
@@ -94,10 +95,14 @@ the oracle. Formatted I/O has its own fixture. A compiled control must accept
 its correct expectation and reject a deliberately changed expectation.
 
 The original long-long fixture set was not selected by any platform test
-target. All 48 inherited baseline cells passed: their prior shift patterns
-failed to expose the cross-limb defect. The new generated cases supplied the
-12 failing baseline cells. The inherited shift/division fixtures are extended
-as well, and the live-pointer reproducer joins the conversion/call fixture.
+target. All 48 inherited cells passed in the first baseline run: their prior
+shift patterns failed to expose the cross-limb defect. Its new generated cases
+supplied 12 failing cells. The final gate also extends the inherited
+shift/division fixtures and adds the live-pointer reproducer to the
+conversion/call fixture. Replaying these exact final inputs against the
+preserved original compiler produces **27 failures out of 84**; the repaired
+compiler passes **84/84**. The different earlier fixture identities and their
+results remain preserved.
 
 The [constant-expression gate](../tests/wide-integers/constant-errors.py)
 requires **147 checks per target** when a runner is supplied: 48 required
@@ -114,29 +119,50 @@ require 145 frontend checks each.
 | Expanded baseline diagnostics, same compiler | 87/147 pass; 60 failures include 44 invalid evaluated expressions, 14 unevaluated operands and two failed combined-runtime builds. Fourteen compiler commands report floating-point exceptions. |
 | First repaired execution, local source `f1557cc9` | 83/84 pass; the remaining Linux m68k `-O6` division SIGSEGV exposed the caller-register defect above. This intermediate result is retained as a failure. |
 | Repaired diagnostic replay, local source `f1557cc9` | 147/147 on each target, stable compiler fingerprints, four executions with status zero and exact empty stdout/stderr. Initial missing-dependency attempts remain separately recorded. |
-| Existing numerical/integer I/O regressions, same staged compiler | 36/36 pass across both targets and default/`-O6`; both targets' 18 err/warn checks pass. This is the selected local section of `check-c-runtime.sh`, not its other-target aggregate. |
+| Final execution gate against original `c0dd3410` staging | 57/84 pass; 27 fail: generated shifts 6, generated division 6, m68k live-pointer calls 3, expanded inherited shifts 6 and expanded inherited division 6. All 220 staged entries still match the original baseline inventory before and after the replay. |
+| Final execution gate against repaired source `45cbacd49` | **84/84 pass**, including all six correct-output and deliberately-wrong-output oracle controls. Both runs use the same final harness, fixture and expected-output identities. |
+| Final diagnostics with hardened capture harness `d76258b4`, compiler `45cbacd49` | **147/147 on each target**; stable compiler fingerprints and all four linked executions succeed. Independent replay of the same capture change also passes 147/147 on i386. |
+| Existing numerical/integer I/O regressions, final compiler `45cbacd49` | **36/36 pass** across both targets and default/`-O6`; both targets' **18 err/warn checks** pass. This is the selected local section of `check-c-runtime.sh`, not its other-target aggregate. The earlier `f1557cc9` run remains separate. |
+| Direct m68020 helper register controls | All four helpers across small, normalized/corrected and both high-divisor paths pass **16/16** after repair; the four normalized-path controls fail before repair. |
+| Process-capture controls | **3/3 POSIX controls pass** (normal, timed-out tree, signaled leader); injected cleanup refusal returns promptly, reports failure and omits unstable hashes. The native Windows process-tree control remains a hosted CI gate. |
 | Full EM transport and language-boundary audit, baseline source | 49 expected-result checks from 61 commands pass. Expected unsupported-operation refusals are identified explicitly. |
-| Combined final source and applicable hosted CI | Pending final replay and current-source CI; no all-green integration claim is made at this checkpoint. |
+| Applicable hosted CI and integration | Pending; no all-green integration or release claim is made at this checkpoint. |
 
 The fixed-diagnostic source tree `d10d667848303a3d6376f471d1960cefb059a17d`
 was published as `53b023efaa0ec0be8dc6c0f5bfb33aa0d0888631`; its bytes match
 local build/test source `f1557cc9b18ce5276565e761c159518f77dffebe`. Separate
 harness revisions, compiled-stage hashes and caller-declared source identities
-remain in the reports. Later changes require their own qualification.
+remain in the reports.
+
+Final production/build source `45cbacd49f4b6756c353b312b39aa0d1b54ec79e` has
+tree `000f92932f9a73129784b9a54666251400e7dde3`, published unchanged as
+`509b33c5bd66026336174cc39535e53ee80e3ac7`. Both final execution reports record
+clean compiler-source and harness checkouts. The later capture-only harness
+source `d76258b4a20f72295d027a3ecdb0e83c182a0a5f` has tree
+`13736ec198c80843106474a58222b7e982855a69`, published unchanged as
+`a2cd0443871aa10e250c0d55e730fc952b3c06db`. It changes test capture and the
+Windows control step, with no compiler or target runtime change. Final
+diagnostic reports distinguish that harness from the `45cbacd49` compiler.
 
 The native build covered `linux386 linux68k em22 em24 em44`. An intermediate
 build exhausted local disk space, leaving an invalid EM24 archive. Both failure
 logs and the archive diagnosis are retained; all generated build products were
 then cleaned while preserving baseline evidence, and a fresh full selected
-build completed. A subsequent source build reported no remaining work. These
-setup failures are not compiler-correctness passes or hidden retries.
+build completed. The register repair rebuilt its assembly object, library and
+staged library in three steps. The build at final source `45cbacd49` reported
+no remaining work. The setup failures are not compiler-correctness passes or
+hidden retries.
 
 ## CI and retained evidence
 
 The numerical workflow runs both the 84-cell execution matrix and per-target
 constant diagnostics after a successful build, preserving evidence under its
 existing runtime artifact. Native macOS/Windows compiler jobs also run the
-frontend-only diagnostics. Existing full compiler, hosted Wasm and consumer
+frontend-only diagnostics. The diagnostic runner uses file-backed capture and
+bounded waits; on Windows, it terminates the process tree before falling back
+to the driver alone. Unconfirmed cleanup fails the gate without hashing
+potentially changing output. A real parent/child control runs before the
+Windows compiler build. Existing full compiler, hosted Wasm and consumer
 jobs remain applicable to the changed source; queueing or skipped jobs do not
 qualify it. [PR #134](https://github.com/CrispStrobe/ack/pull/134) records current
 checkpoint and delivery status.

@@ -69,6 +69,19 @@ and actual driver/frontend hashes. A compiler crash, timeout or sanitizer
 failure never counts as a successful diagnostic. Reports and generated inputs
 remain in the selected fresh output directory even on failure.
 
+Run the diagnostic capture controls independently with:
+
+```sh
+python3 tests/wide-integers/process-controls.py \
+  --output /absolute/fresh/process-evidence
+```
+
+This exercises real parent/child processes and checks for writes after cleanup
+returns. Windows runs normal/timeout controls; POSIX also checks a signaled
+parent. Output capture uses files and bounded waits. Unconfirmed process-tree
+cleanup fails the diagnostic gate and leaves potentially changing output
+unhashed. The Windows compiler job runs these controls before its build.
+
 The [first boundary audit](../../doc/W64-INTEGER-BOUNDARIES-2026-12-03.md)
 records failures before the repairs, qualification results and remaining W64
 work. The [EM transport audit](../../doc/W64-EM-TRANSPORT-2026-12-03.md) records
