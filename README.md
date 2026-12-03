@@ -246,13 +246,17 @@ uses the same canonical compiler package through thin adapters.
 
 ## Qualification and limitations
 
-As reviewed on **3 December 2026**, DOS386 matrix work is merged in repository
-baseline `ea20570b`. Its [qualifying source `51c3e61b`](doc/WASM-DOS386-MATRIX-2026-12-03.md)
+As reviewed on **3 December 2026**, the
+[DOS386 matrix at qualifying source `51c3e61b`](doc/WASM-DOS386-MATRIX-2026-12-03.md)
 records **592 native-byte comparisons, 460 checked target executions and 132
 explicit exclusions in each of Node, Chromium, Firefox and WebKit**. These
 are two fixtures at two optimization levels for each of 148 pairs. Some
 browser-produced artifacts execute in native test runners, including DOSBox-X;
 the counts do not claim every guest machine runs in the browser.
+
+The later [DOS386 loader repair](https://github.com/CrispStrobe/ack/commit/13eee468bcae3f8374efb3413ed8f4cd4b340a1b)
+is merged. Those earlier results retain their original source scope;
+[the development plan](PLAN.md) tracks current qualification and delivery.
 
 The [published Wasm package](https://github.com/CrispStrobe/ack/releases/tag/brickwright-wasm-4c9ee7a2d19df66f12568a034bdc3f3c14e91806)
 retains source identity `4c9ee7a2`. Compiler/runtime payload comparisons and
@@ -299,9 +303,11 @@ remaining-execution and integration work visible. The
 - separately qualified Linux x86_64 and AArch64 targets, with macOS/Windows
   ports and consumer adoption staged behind their own ABI/runtime gates.
 
-These are planned work, not new advertised capabilities. Current open
-MINIX68K and DOS386 downstream-loader changes retain their own source and
-acceptance boundaries in the specialized plans.
+These are planned work, not new advertised capabilities. The MINIX68K C pilot
+remains open; the DOS386 downstream-loader repair is merged. Each retains its
+own source and acceptance boundary in the specialized plans. Earlier matrix
+counts and the published package do not establish qualification of the changed
+loader, and this documentation update adds no execution evidence.
 
 ## History
 

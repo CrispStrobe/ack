@@ -2,13 +2,17 @@
 
 ## Current integration scope — 3 December 2026
 
-ACK's current planning baseline is `ea20570b`; the native/Wasm compiler,
-23-target catalog, full EM22/24/44 runtime, five native i51/STC destinations and
-CP/M browser execution worker are implemented. DOS86/DOS386 target execution
-is qualified for the named matrix fixtures, with #126 merged. The remaining
-132 cells and open #127/#128 have their own gates. The 29 November inventory
-and repair-candidate narrative below are retained **historical** evidence;
-their missing-target and pending-browser statements are not the current map.
+ACK's original planning baseline is `ea20570b`; publication preflight observed
+`main` at `13eee468` after #128 merged, with `default` still at `ea20570b`.
+The native/Wasm compiler, 23-target catalog, full EM22/24/44 runtime, five native
+i51/STC destinations and CP/M browser execution worker are implemented.
+DOS86/DOS386 matrix evidence remains bound to source `51c3e61b`, with 132
+excluded execution cells. The merged DOS386 loader repair has its own source/
+consumer gate; the earlier matrix and published `4c9ee7a2` package do not
+qualify changed code. #127's MINIX68K C pilot remains open. The 29 November
+inventory and repair-candidate narrative below are retained **historical**
+evidence; their missing-target and pending-browser statements are not the
+current map.
 
 The [shared roadmap](SHARED-TOOLCHAIN-ROADMAP.md) adds these integration tasks.
 ACK owns supplier contracts/artifacts; Brickwright/media-lab/bw-board own their

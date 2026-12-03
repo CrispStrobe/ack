@@ -9,21 +9,26 @@ The documentation checkpoint scopes future implementation; it does not mark
 new EM integrations, wider integers, wider address models or native64 targets
 as implemented.
 
-Current repository baseline is `ea20570b4f8c89230c24812a943c06126b7b3759`
-on `main` and `default`. DOS386 execution PR #126 has merged. Its qualifying
-source `51c3e61b` and original receipts retain their own identities: each full
-Node/Chromium/Firefox/WebKit matrix has 592 native-byte comparisons, 460 checked
-target executions and 132 explicit exclusions. Record any remaining guarded
-delivery closeout separately from the observed merge. The public compiler
-package remains identified by `4c9ee7a2`; this plan creates no new release.
+The original planning baseline is `ea20570b4f8c89230c24812a943c06126b7b3759`,
+which contains merged DOS386 execution PR #126. Publication preflight on
+3 December 2026 observed `main` at
+[`13eee468bcae3f8374efb3413ed8f4cd4b340a1b`](https://github.com/CrispStrobe/ack/commit/13eee468bcae3f8374efb3413ed8f4cd4b340a1b)
+after [#128](https://github.com/CrispStrobe/ack/pull/128) merged; `default`
+remained at `ea20570b`. #128 changes DOS386 loader stack initialization and its
+package regression. Preserve both source histories when integrating this plan.
 
-Open at this checkpoint: [#127](https://github.com/CrispStrobe/ack/pull/127)
-is a bounded MINIX68K C pilot, and
-[#128](https://github.com/CrispStrobe/ack/pull/128) repairs DOS386 loader stack
-initialization for the downstream FreeDOS/CWSDPMI environment. Neither is
-promoted here. Reconcile their latest source and qualification before starting
-overlapping implementation. Earlier receipts and the delivery notes below
-describe the revisions they actually tested.
+The full hosted matrix receipt remains bound to qualifying source `51c3e61b`:
+592 native-byte comparisons, 460 checked target executions and 132 explicit
+exclusions per Node/Chromium/Firefox/WebKit host. Those results do not qualify
+later changed source. The public compiler package retains identity `4c9ee7a2`;
+this documentation change creates no new package or source execution evidence.
+Record any guarded delivery closeout separately from observed merges.
+
+Open [#127](https://github.com/CrispStrobe/ack/pull/127), at reviewed preflight
+head `a6d738d9c168ab4c01394b64383b8ae623d3d7d7`, is the bounded MINIX68K C
+pilot. Reconcile its latest source and #128's own qualification before
+starting overlapping implementation. Earlier receipts and delivery notes
+describe only the revisions they actually tested.
 
 | Work | ACK ownership and dependency | Canonical tasks |
 | --- | --- | --- |
@@ -903,16 +908,17 @@ execute in the native CP/M runner for output checks. That historical C result
 does not qualify the later language expansion, browser-side CP/M
 execution, mobile webviews, or offline startup.
 
-**Current scope after completed DOS86 delivery:** finish retained evidence and deliver the qualified
-[DOS386 matrix adapter](doc/WASM-DOS386-MATRIX-PLAN.md) for the 28
-existing `msdos386` cells, preserving fixtures and strict guest-status/output
-checks. The [DOS86 continuation](doc/WASM-DOS-MATRIX-2026-12-03.md) qualifies
+**Current scope after DOS86/DOS386 integration:** preserve the source-bound
+[DOS386 matrix evidence](doc/WASM-DOS386-MATRIX-PLAN.md) for the 28 existing
+`msdos386` cells and reconcile merged #128's loader/package change with its
+own downstream evidence. Preserve fixtures and strict guest-status/output checks. The [DOS86 continuation](doc/WASM-DOS-MATRIX-2026-12-03.md) qualifies
 all 24 existing DOS86 cells at `7da0314f`; full CI and independent audits pass,
 and delivery is observed at `5c3d21e9`, with the exact candidate tree and both
 remote refs independently verified. DOS386's full source-bound qualification
 and independent original-artifact audit pass at `51c3e61b`, including 460
-checked executions and 132 exclusions per host. Portable retained replay passes;
-delivery remains open. The
+checked executions and 132 exclusions per host. Portable retained replay passes
+at that qualifying source; #126 and later #128 are now merged, with any guarded
+closeout and new-source qualification recorded separately. The
 [combined delivery](doc/WASM-DELIVERY-2026-12-02.md) of qualified implementation
 `4c9ee7a2` is complete at observed checkpoint `4d6f67e0`, including guarded
 default alignment.
@@ -1026,9 +1032,11 @@ bounded and cancellable; required CI passes before integration.
 - [ ] Review and qualify the separately scoped [MINIX68K C pilot](doc/WASM-REMAINING-EXECUTION-PLAN.md)
   in open #127 before expanding that target's complete matrix. The existing
   Linux68K CPU core supplies neither a MINIX loader nor its startup/message ABI.
-- [ ] Review and qualify open #128's DOS386 loader change in the actual
-  downstream FreeDOS/CWSDPMI environment as well as existing DOS gates; a
-  DOSBox pass alone does not establish that consumer environment (SC07).
+- [ ] Reconcile merged #128's own source/package and downstream
+  FreeDOS/CWSDPMI evidence with the existing DOS gates. The merge at
+  `13eee468` changes compiler/runtime source; `51c3e61b` receipts and the
+  published `4c9ee7a2` package do not qualify that change by inheritance.
+  A DOSBox pass alone does not establish the downstream environment (SC07).
 
 The [current delivery record](doc/WASM-DELIVERY-2026-12-02.md) preserves the
 completed #108 delivery and the separate gates for each later integration. Its predecessor
@@ -1266,7 +1274,7 @@ capabilities as supported.
 | M0: reviewed foundation — complete | A1–A3, B1 | Audit fixes and plan on remote main; applicable CI green at `f0a71544`; closing documentation checked; remaining limits recorded |
 | M1: usable native distribution | B2–B3, C1–C2 | Verified downloadable packages and catalog; install/relocation checks; controlled first release |
 | M2: trustworthy language routes | C3, D1–D2 | Fresh stage-separated qualification and reproducible corpus baselines |
-| M3: hosted compiler and DOS execution qualified | E1–E5 | DOS386 source `51c3e61b` records 592 comparisons, 460 checked executions and 132 exclusions per full host; #126 merged at `ea20570b`. Original compiler/package identity and any guarded delivery closeout remain separate. Open #127/#128 require their own source/runtime gates; ARM64 macOS and mobile/webviews remain open. |
+| M3: hosted compiler and DOS execution qualified | E1–E5 | DOS386 source `51c3e61b` records 592 comparisons, 460 checked executions and 132 exclusions per full host; #126 merged at `ea20570b`. Original compiler/package identity and any guarded delivery closeout remain separate. #128 subsequently merged at `13eee468` and retains its own source/runtime gate; #127 remains open. Earlier counts do not qualify the changed loader. ARM64 macOS and mobile/webviews remain open. |
 | M4: one new machine and shared API | G1–G2, H1 | Reproducible Uno/Pico cross-project feasibility and one independently qualified ACK route with cross-language console/timing ABI |
 | M5: additional shared board families (conditional) | G3, H2 | Concrete board selection, new ACK runtime/ABI evidence and scoped executable/physical checks; logical simulation is not firmware |
 | M6: external EM consumer pilots | F1–F2; SC01–SC03; EM01–EM03 | Qualified EM44 and existing-native outputs from Cowgol and compact CrispBASIC, with exact supplier/runtime contracts |

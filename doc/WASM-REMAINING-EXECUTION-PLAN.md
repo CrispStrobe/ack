@@ -1,13 +1,17 @@
 # Remaining hosted-matrix target execution
 
-Status: current scope reviewed at `ea20570b` on 3 December 2026. DOS386
-PR #126 has merged; its [qualifying source `51c3e61b`](WASM-DOS386-MATRIX-2026-12-03.md)
+Status: originally scoped at `ea20570b`; publication preflight on 3 December
+2026 observed `main` at `13eee468` after DOS386 #128 merged, with `default`
+still at `ea20570b`. DOS386 PR #126 was already merged; its
+[qualifying source `51c3e61b`](WASM-DOS386-MATRIX-2026-12-03.md)
 records 132 excluded execution cells across the five targets below. Open
 [PR #127](https://github.com/CrispStrobe/ack/pull/127) implements a bounded
 native MINIX68K C pilot; review its exact source, four existing C cells and
 controls before promotion. It is not merged and does not qualify the full
-28-cell MINIX matrix. Open DOS386 #128 has a separate downstream-runtime gate.
-Compilation and hosted/native artifact comparisons retain their own evidence.
+28-cell MINIX matrix. Merged DOS386 #128 retains its separate source and
+downstream-runtime gate; the preceding matrix and published `4c9ee7a2` package
+do not qualify its changed loader. Compilation and hosted/native artifact
+comparisons retain their own evidence; this update adds no execution results.
 
 ## Existing evidence and missing execution environments
 

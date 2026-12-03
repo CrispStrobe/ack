@@ -24,13 +24,19 @@ Cowgol
 [`967d2cd4`](https://github.com/CrispStrobe/cowgol/tree/967d2cd42d8f3afe20ab582e8c6c1451bfbd35e5),
 and CrispBASIC
 [`d9d2bca7`](https://github.com/CrispStrobe/crispbasic/tree/d9d2bca72dffa72494dcc6e4711b8d82bd0e1c63).
-Reconcile current branches and open changes again before implementation.
-ACK #127 (bounded MINIX68K C execution) and #128 (DOS386 loader repair), and
-Cowgol #57/#58, are open work at this checkpoint, not delivered capabilities.
+Publication preflight on 3 December 2026 observed ACK #128 (DOS386 loader and
+package regression) merged into `main` at
+[`13eee468`](https://github.com/CrispStrobe/ack/commit/13eee468bcae3f8374efb3413ed8f4cd4b340a1b),
+while `default` remained at the original planning base `ea20570b`. The matrix
+counts below retain qualifying source `51c3e61b`; the published compiler package
+retains `4c9ee7a2`. Neither receipt automatically qualifies #128's changed code.
+ACK #127 (bounded MINIX68K C execution) and Cowgol #57/#58 remain open at this
+checkpoint. Reconcile current branches and source-bound qualification again
+before implementation; this documentation update adds no execution evidence.
 
 | Repository | Existing strength to preserve and share | Scope that must remain explicit |
 | --- | --- | --- |
-| ACK | Frontends, EM, optimizers, machine backends, platform/startup libraries and language runtimes have separate responsibilities. Native and Wasm compiler packages produce compared target bytes, and source/artifact receipts retain failed controls. | Seven language families, 23 maintained platforms and 148 advertised language/platform pairs are not a claim that every program executes. Current full hosted matrices have 592 comparisons, 460 checked executions and 132 exclusions per host. Full EM22/24/44 interpreters already exist in native and Wasm builds. |
+| ACK | Frontends, EM, optimizers, machine backends, platform/startup libraries and language runtimes have separate responsibilities. Native and Wasm compiler packages produce compared target bytes, and source/artifact receipts retain failed controls. | Seven language families, 23 maintained platforms and 148 advertised language/platform pairs are not a claim that every program executes. The full hosted matrices at qualifying source `51c3e61b` have 592 comparisons, 460 checked executions and 132 exclusions per host. Full EM22/24/44 interpreters already exist in native and Wasm builds. |
 | Cowgol | Its typed frontend and backend split, portable C route, small runtime contracts, owned CP/M tools and complete CP/M browser build offer incremental models for portability and packaging. | The catalog has 23 public paths; the normal aggregate has eight. Generated C, complete CP/M output and final application Wasm are different products. Firmware SDK routes and optional references have distinct dependencies. |
 | CrispBASIC | An interpreter and independent compiled route provide useful semantic oracles; compact C89 and rich C99 profiles make feature and resource tradeoffs visible. | Its 34 application routes and 18 logical GPIO profiles count different things. Artifact builds, AVR/RP2040 adapter execution and physical hardware are separate evidence. BBC BASIC semantics do not become ACK BASIC semantics. |
 
@@ -256,8 +262,10 @@ Dependencies: SC01, SC03 and SC04; applies at every promotion.
 - [ ] Promote ACK in Cowgol/CrispBASIC and downstream editors only through
   their own pinned supplier updates and consumer regressions. Reconcile open
   changes first; preserve source and qualification boundaries after merge.
-  The pending DOS386 repair demonstrates why DOSBox evidence and the actual
-  Brickwright FreeDOS/CWSDPMI environment need independent coverage.
+  The DOS386 repair merged in #128 demonstrates why DOSBox evidence and the
+  actual Brickwright FreeDOS/CWSDPMI environment need independent coverage.
+  Preserve its own source/package evidence; earlier `51c3e61b` matrix receipts
+  and the published `4c9ee7a2` package do not qualify the changed loader.
 
 **Done when:** a consumer verifies the exact supplier package it uses and
 rejects a changed runtime, fixture or runner; target-specific failures remain

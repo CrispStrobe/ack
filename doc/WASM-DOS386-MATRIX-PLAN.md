@@ -3,9 +3,12 @@
 Status: full native/Node/three-browser qualification, all applicable CI and
 the independent original-artifact audit pass at `51c3e61b`; portable retained
 replay also passes. PR #126 merged at `ea20570b4f8c89230c24812a943c06126b7b3759`
-on 3 December 2026; `main` and `default` were observed there. That merge
-observation does not rewrite the qualifying source or substitute for any
-remaining guarded delivery receipt. The
+on 3 December 2026; `main` and `default` were observed there at that checkpoint.
+Later publication preflight observed #128 merged into `main` at `13eee468`,
+while `default` remained at `ea20570b`. The later loader/package change has its
+own source boundary: the qualifying `51c3e61b` receipts and published
+`4c9ee7a2` package do not qualify it by inheritance. Merge observations do not
+substitute for any remaining guarded delivery receipt. The
 [continuation record](WASM-DOS386-MATRIX-2026-12-03.md) separates the passing
 new matrix/adapter controls from the preserved local Occam timeouts.
 The [DOS86 continuation](WASM-DOS-MATRIX-2026-12-03.md) is delivered at observed
@@ -71,10 +74,13 @@ physical hardware or broad language conformance claims.
 
 ## Shared-toolchain continuation — 3 December 2026
 
-Open [PR #128](https://github.com/CrispStrobe/ack/pull/128) changes DOS386 loader
-stack initialization for the downstream FreeDOS/CWSDPMI environment. Review
-and qualify it independently; the existing DOSBox matrix alone does not prove
-that environment. This plan records the open work, not its completion.
+[PR #128](https://github.com/CrispStrobe/ack/pull/128) merged at
+[`13eee468bcae3f8374efb3413ed8f4cd4b340a1b`](https://github.com/CrispStrobe/ack/commit/13eee468bcae3f8374efb3413ed8f4cd4b340a1b)
+on 3 December 2026. It changes `plat/msdos386/stub.s` stack initialization and
+`tests/wasm/brickwright-package.mjs` for the downstream FreeDOS/CWSDPMI route.
+Reconcile its own source-bound qualification independently; the existing
+DOSBox matrix alone does not prove that environment. This documentation update
+records the observed merge and adds no source/package execution evidence.
 
 The [canonical roadmap](SHARED-TOOLCHAIN-ROADMAP.md) assigns ACK the supplier
 ABI/runtime and consumer projects their emitted modules and pinned adoption:
