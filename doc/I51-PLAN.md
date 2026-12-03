@@ -904,6 +904,65 @@ The main route. Split into small, separately reviewable steps.
   csa/csb (1.18x: the EM case runtime against inline tables), frames
   and andbool (1.15x), utf8 (1.11x). A looped .fm8 or product clear in
   float.s would save 5 to 18 bytes for 9K to 17K cycles: left out.
+
+- **M3.19 More per-test size gaps**: done (2026-12-03). Measured (stc12
+  sweep, CI): over the 37 tests both compilers passed before, ACK's
+  images go from 0.85x to 0.82x SDCC's size (52369 -> 50481 bytes
+  against 61942) and from 1.08x to 1.07x its cycles (963136 -> 949120
+  against 890304); 26 of them are now at or below SDCC's size (20
+  before). With the new cases.c, 38 tests: 0.83x and 1.07x (the table
+  in doc/I51-PARITY.md). No test grows but narrow (+1 byte, thunks); no test takes
+  more cycles.
+  - mach/i51/be/case.h, ra.h: "lae .D<n>; csa 2" or "csb 2" on a rom
+    descriptor nothing else names, with a default and at most 12 other
+    targets, is a compare chain: the high byte once per group of values
+    that share it, then the low byte by XOR with the difference to the
+    value before, "jz" to the target. The descriptor is not emitted and
+    no case runtime is linked. A rom of one code label that is loaded
+    (cemcom's resume address for __setjmp) is the label's address.
+  - lang/cem/libcc.ansi/i51/setjmp.s: __setjmp and longjmp in assembly
+    (97 bytes; setjmp.e took 178 and linked .blm and .gto). No
+    frame: the buffer keeps the resume address, SP, LB and the hardware
+    SP, and longjmp restores them itself. head_i51.s no longer stores the
+    hardware SP in .start's frame for .gto (11 bytes in every C program
+    with main).
+  - mach/i51/be/ra.h: file variables in idata and .fra are model items
+    read where they are used (VL with a symbol), and read before any
+    instruction that may store or call. An add, subtract or logic result
+    that is only stored as a byte computes the low byte. A label plus a
+    value adds the label's bytes from DPTR. teq/tne/tlt/tge work on any
+    word (!x no longer links .teq and .cmp32). xor/and/or 4 put a
+    constant on top. "lde X; dup 4; cmf 4" loads X twice instead of
+    linking .dup4 and the block copy.
+  - Peephole: a move into R0..R5 that nothing reads before the next EM
+    label, a jump to one, the next move into it or (R0..R3) a C call
+    goes; "mov rN,a ... mov a,rN" with constant loads between (the old
+    rule for the adjacent pair never fired: wrong offsets); the dead-move
+    fold also stores into idata variables.
+  - Thunks: an entry inside a longer thunk only if that thunk stays
+    whenever its new callers do; led keeps or drops a thunk whole, and a
+    frame variant's thunk could link frame routines into a program whose
+    procedures all kept their static variants.
+  - util/led/ovl.c: when choosing static or frame variants, runtime
+    modules that only variants call count like thunks.
+  - mach/i51/tests/cases.c checks the case shapes (dense, sparse, several
+    high bytes, negative, a char index, a constant index, a table left to
+    the runtime), the byte sums, lazy reads around calls and setjmp.
+  Per test (bytes, cycles; SDCC in brackets): setjmp 2096 -> 1676
+  (1670), 23232 -> 17600 (8704); idata 1779 -> 1680 (1478); csa 1124 ->
+  937 and csb 1117 -> 948 (948), 5120 and 5696 -> 3008 (2688); frames
+  3243 -> 3211 (2956); andbool 1847 -> 1823 (1762); utf8 961 -> 917 (866);
+  bug-62 1083 -> 981 (1004); doublecmp 1288 -> 1079 (1183), 4928 -> 4160
+  (3008); localinit 1327 -> 1274 (1316); recurse 2219 -> 1799 (1838).
+  Not done: register arguments for exported procedures (an ABI change,
+  deferred). Still above SDCC: frames (1.09x: frames that must stay,
+  .prop's checks), idata (1.14x: long arithmetic through the runtime),
+  andbool and utf8 (1.03x, 1.06x), from_ui_to_d (1.06x: .fcmf; an
+  equality-only routine saved 64 bytes there but cost 55 where both
+  compares are linked: left out), floatbench, bug-164, bug-310 (C startup
+  and exit, 20 bytes), volatile, setjmp (6 bytes: a setjmp target saves
+  all 16 pool bytes). Cycles: setjmp (2.0x, the frame and pool copy of
+  the target), narrow (1.79x), table (1.58x), intrem (1.44x).
 ### M4 — Language matrix on `i51`
 
 Pascal, Modula-2 and ACK BASIC on `plat/stc12`, same cell discipline as the

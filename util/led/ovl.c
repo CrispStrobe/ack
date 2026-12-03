@@ -786,6 +786,70 @@ static void find_thunks(void)
 	}
 }
 
+/*
+ * Runtime modules (not be's, not the frame routines) that only variants
+ * call, such as the frame variants' load helpers or the static ones'
+ * argument copy, are linked only if a variant that calls them stays:
+ * they count like thunks (M3.19). One that anything else names -- code
+ * outside the variants, another such module, data -- is linked anyway.
+ */
+static void find_rtmods(void)
+{
+	int m, i, md;
+	int* t = xalloc((nmods + 1) * sizeof *t); /* thunk index + 1 */
+	char* any = xalloc(nmods + 1);            /* linked anyway */
+
+	for (m = 0; m < nmods; m++)
+	{
+		struct omod* o = &mods[m];
+		for (i = 0; i < o->h.oh_nrelo; i++)
+		{
+			struct outrelo* r = &o->r[i];
+			struct outname* n;
+			struct gsym* g;
+			struct thunk* th;
+			int su;
+			if (r->or_nami >= o->h.oh_nname)
+				continue;
+			n = &o->n[r->or_nami];
+			if (!(n->on_type & S_EXT) || (n->on_type & S_TYP) != S_UND
+			    || !(g = glook(nm(o, r->or_nami), 0)) || !g->defined || (md = g->m) == m)
+				continue;
+			if (mods[md].be || mods[md].h.oh_nsect <= TEXT || frame_routines(md) || any[md])
+				continue;
+			su = o->be && r->or_sect == S_MIN + TEXT ? unit_at(m, r->or_addr) : -1;
+			if (su < 0 || units[su].os < 0 || r->or_addr < units[su].os
+			    || r->or_addr >= units[su].oe)
+			{
+				any[md] = 1; /* named outside the variants */
+				continue;
+			}
+			if (!t[md])
+			{
+				thunks = realloc(thunks, (nthunks + 1) * sizeof *thunks);
+				if (!thunks)
+					fatal("overlay: out of memory");
+				memset(&thunks[nthunks], 0, sizeof *thunks);
+				thunks[nthunks].size = mods[md].s[TEXT].os_size;
+				t[md] = ++nthunks;
+			}
+			th = &thunks[t[md] - 1];
+			th->r = realloc(th->r, (th->nr + 1) * sizeof *th->r);
+			if (!th->r)
+				fatal("overlay: out of memory");
+			th->r[th->nr].u = su;
+			th->r[th->nr].f = r->or_addr >= units[su].of;
+			th->nr++;
+		}
+	}
+	/* one linked anyway counts always (as the thunk loop counts u < 0) */
+	for (md = 0; md < nmods; md++)
+		if (any[md] && t[md])
+			thunks[t[md] - 1].r[0].u = -1;
+	free(t);
+	free(any);
+}
+
 /* The bytes of the procedures with two variants, the thunks and (rt,
  * if a frame stays) the frame routines, as they would be linked. */
 static long image(int need, long rt)
@@ -885,6 +949,7 @@ static void choose(void)
 		if (frame_routines(m) && mods[m].h.oh_nsect > TEXT)
 			rt += mods[m].s[TEXT].os_size;
 	find_thunks();
+	find_rtmods();
 	a = improve(safe, 1, need, rt);
 	for (u = 0; u < ind; u++)
 		keep[u] = (char)units[u].keep;
