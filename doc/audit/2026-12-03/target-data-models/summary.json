@@ -1,0 +1,52 @@
+{
+  "schemaVersion": 1,
+  "implementationSource": "48eeac0986683df4783b70e5e1c511f2303227e9",
+  "implementationTree": "132b2c6e9ec51202af3ab94a8fb82be6803950ba",
+  "localRegressionStatus": "passed",
+  "localCommands": 10,
+  "declaredTargets": 23,
+  "liveCompatibility": {
+    "cells": 46,
+    "expectedCells": 46,
+    "linked": 46,
+    "checkedFrontendRefusals": 46,
+    "failed": 0
+  },
+  "retainedCompilerSource": {
+    "changedPaths": [],
+    "dirty": false,
+    "repository": "https://github.com/CrispStrobe/ack",
+    "revision": "51c3e61b190763f50ec0fa6d0576d6bb7a2954ef",
+    "sourceFileCount": 9530,
+    "sourceTreeSha256": "50231e4a93615281f3fd17b208858b439fc3c0d603bdcbf75fe473ed066840f2"
+  },
+  "changedPackageAssets": [
+    "manifest.json",
+    "runtime.mjs"
+  ],
+  "unchangedCompilerPayloadFiles": 144,
+  "descriptorPayloadsVerified": 24,
+  "scope": "Local source/API/parser/package controls and actual compiler layout/link compatibility with retained compiler payloads. This is not a new compiler build or target execution qualification. Fresh CI is separately pending.",
+  "files": [
+    {
+      "path": "local-regressions.json",
+      "bytes": 3484,
+      "sha256": "4b10d053d2237d703a7328ddac93ec13400e51782626733098f04f6e92b44df7"
+    },
+    {
+      "path": "compatibility-live.json.gz",
+      "bytes": 35367,
+      "sha256": "68bfb9e151d7ca9d29c28b0a033e2b79e5f1a2ff8000ac12b0aea5a949d686d8"
+    },
+    {
+      "path": "compatibility-descriptors.json",
+      "bytes": 5196,
+      "sha256": "67f7159f5bd0d4f3dbab2f41eeda9cfad4f1b1bf605ec3b51fee053eb87676f2"
+    },
+    {
+      "path": "compatibility-provenance.json.gz",
+      "bytes": 7527,
+      "sha256": "8b47b03c5c157eb2de1155c3f99857cc0994daf32dc7e4282eece20c88973e59"
+    }
+  ]
+}

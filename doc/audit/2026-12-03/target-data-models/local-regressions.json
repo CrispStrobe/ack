@@ -1,0 +1,114 @@
+{
+  "schemaVersion": 1,
+  "source": {
+    "revision": "48eeac0986683df4783b70e5e1c511f2303227e9",
+    "tree": "132b2c6e9ec51202af3ab94a8fb82be6803950ba",
+    "dirty": false
+  },
+  "scope": "Local parser, metadata integrity, generation and API regression controls; no fresh native/Wasm compiler build.",
+  "commands": [
+    {
+      "argv": [
+        "python3",
+        "tests/wasm/build.py"
+      ],
+      "exitCode": 0,
+      "stdout": "",
+      "stderr": "...............................\n----------------------------------------------------------------------\nRan 31 tests in 0.122s\n\nOK\n",
+      "seconds": 0.256
+    },
+    {
+      "argv": [
+        "python3",
+        "tests/wasm/data_model.py"
+      ],
+      "exitCode": 0,
+      "stdout": "",
+      "stderr": "................\n----------------------------------------------------------------------\nRan 16 tests in 0.128s\n\nOK\n",
+      "seconds": 0.192
+    },
+    {
+      "argv": [
+        "python3",
+        "tests/wasm/data_model_package.py"
+      ],
+      "exitCode": 0,
+      "stdout": "",
+      "stderr": "................\n----------------------------------------------------------------------\nRan 16 tests in 0.429s\n\nOK\n",
+      "seconds": 0.513
+    },
+    {
+      "argv": [
+        "python3",
+        "scripts/generate-target-data-models.py",
+        "--check"
+      ],
+      "exitCode": 0,
+      "stdout": "Declared data model table: 23 targets match\n",
+      "stderr": "",
+      "seconds": 0.052
+    },
+    {
+      "argv": [
+        "node",
+        "tests/wasm/data-models.mjs"
+      ],
+      "exitCode": 0,
+      "stdout": "Declared data model API: 51 controls passed across 23 targets\n",
+      "stderr": "",
+      "seconds": 0.207
+    },
+    {
+      "argv": [
+        "node",
+        "tests/wasm/targets.mjs"
+      ],
+      "exitCode": 0,
+      "stdout": "Wasm target API: 50 controls passed\n",
+      "stderr": "",
+      "seconds": 0.842
+    },
+    {
+      "argv": [
+        "node",
+        "tests/wasm/requests.mjs"
+      ],
+      "exitCode": 0,
+      "stdout": "Wasm request API: 22/22 controls passed\n",
+      "stderr": "",
+      "seconds": 0.096
+    },
+    {
+      "argv": [
+        "node",
+        "tests/wasm/external-em-requests.mjs"
+      ],
+      "exitCode": 0,
+      "stdout": "PASS header-parser \nPASS readable-em44 \nPASS readable-em44-linux386 \nPASS compact-em44 \nPASS two-modules \nPASS missing-model \nPASS unqualified-model \nPASS missing-runtime \nPASS unqualified-runtime \nPASS unqualified-target \nPASS header-model-mismatch \nPASS missing-header \nPASS not-compact-em \nPASS non-em-entrypoint \nPASS explicit-non-em-entrypoint \nPASS defines-refused \nPASS model-without-em-language \nPASS c-request-keeps-em-auxiliary \nPASS runner-accepts-em44-image \nPASS runner-refuses-non-em \nPASS runner-refuses-em22 \nPASS runner-refuses-reserved-file \nPASS runner-refuses-path-file \nPASS runner-refuses-step-option \nPASS runner-refuses-oversized-stdin \nexternal-em requests: 25/25 passed\n",
+      "stderr": "",
+      "seconds": 0.093
+    },
+    {
+      "argv": [
+        "node",
+        "tests/wasm/offline-contract.mjs"
+      ],
+      "exitCode": 0,
+      "stdout": "{\n  \"passed\": 20,\n  \"failed\": 0,\n  \"failures\": []\n}\n",
+      "stderr": "",
+      "seconds": 0.259
+    },
+    {
+      "argv": [
+        "git",
+        "diff",
+        "--check"
+      ],
+      "exitCode": 0,
+      "stdout": "",
+      "stderr": "",
+      "seconds": 0.01
+    }
+  ],
+  "status": "passed"
+}

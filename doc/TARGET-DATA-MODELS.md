@@ -114,6 +114,19 @@ fixtures contain metadata and descriptor bytes, not compiler executables.
 Fresh hosted build/matrix results retain their own CI source and artifact
 identities; they must complete before this increment is integrated.
 
+At implementation source
+[`48eeac098`](https://github.com/CrispStrobe/ack/commit/48eeac0986683df4783b70e5e1c511f2303227e9),
+the [local evidence](audit/2026-12-03/target-data-models/README.md) records 63
+passing Python test methods, 168 JavaScript/API controls, and a live
+compatibility pass: 46 positive layout links and 46 intended frontend refusals
+across 23 targets at both optimization settings. That compatibility fixture
+retains compiler payloads from `51c3e61b`; only `manifest.json` and `runtime.mjs`
+change. All 24 descriptor payloads match the current source exactly.
+It is not a fresh compiler build or target execution qualification.
+The source also preserves subsequently merged release-gate PR #135 at
+`a6f6d90ae`. [PR #136](https://github.com/CrispStrobe/ack/pull/136) tracks the
+fresh hosted/native/consumer qualification and integration separately.
+
 Build/link/runtime
 evidence, endianness, overflow and conversion semantics, dependencies, device
 budgets, and the shared Cowgol/CrispBASIC adapters remain later SC01 work.
