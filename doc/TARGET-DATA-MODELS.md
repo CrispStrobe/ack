@@ -1,15 +1,20 @@
 # Declared target data models
 
 This SC01 increment exposes the default layouts already selected by ACK's
-platform descriptors. Current SC01 implementation source
-`b41bc840e517ec1abeb1805c1c74e44492d357b4` and combined W64 source
-`68ea90ee35ea307e9a7d95fd6a3e03864f769403` preserve main
+platform descriptors. SC01 implementation source
+`b41bc840e517ec1abeb1805c1c74e44492d357b4` was qualified in combined W64
+source `68ea90ee35ea307e9a7d95fd6a3e03864f769403`, which preserves earlier main
 `81627adeed23d4f65bbe4de2fd6b3b76e74d815f`, including #146's i51
 codegen/startup/setjmp/libc and `-O` linker route, plus the prior DOS capture
 repair. The [intake preservation record](https://github.com/CrispStrobe/ack/tree/4384f8a9c55f245df762c2688027b428fadbc719/doc/audit/2026-12-03/w64-integers/reconciliation/i51-intake)
-confirms the twelve incoming paths are unchanged. **Fresh current-source CI
-and integration remain pending.** Earlier metadata/overlay controls do not
-qualify the new native/Wasm compiler/runtime binaries or a rebuilt package.
+confirms the twelve incoming paths are unchanged. **The `68ea90ee` composition
+now has completed required CI and source-bound package/layout audits;
+integration remains pending.** Earlier metadata/overlay controls retain their
+own boundaries. Current W64 candidate
+`333e3903f0c44f0f2d051d59b58579239dd61b38`, tree
+`fcf07749998e5a6f72630d1559ff820bf0e7132b`, reconciles newer main
+`7938d152`/#148 with repair #150. Fresh qualification of that combined source
+remains required before integration.
 
 Starting source `4dd50ab9a`, the `fcb1bb59` EM22/budget/i51/roadmap
 reconciliation and later `2bb507e4` PC86 qualification retain their own
@@ -180,11 +185,17 @@ a clean rebuilt package, a new full matrix or a release. DOSBox-X runner
 controls retain their separate historical-compiler boundary in the
 [audit](W64-INTEGER-BOUNDARIES-2026-12-03.md#earlier-dos-reconciliation-at-9a850f69).
 
-Current `b41bc840`/`68ea90ee` preserves those focused metadata/request/DOS
+The `b41bc840`/`68ea90ee` composition preserves those focused metadata/request/DOS
 input bytes and incorporates #146's twelve paths unchanged. The
 [current-source full Wasm run](https://github.com/CrispStrobe/ack/actions/runs/47175844407)
-was initially pending; fresh package/layout/runtime results and PR integration
-remain open. The earlier 124-, 129- and 134-control results keep their original
+was initially pending and has now passed. The independent
+[retained package and matrix audits](W64-INTEGER-BOUNDARIES-2026-12-03.md#completed-qualification-of-the-68ea90ee-composition)
+verify 150 hosted payloads, 551 filesystem payloads, 24 descriptors, 46 positive
+layout links and 46 deliberate frontend refusals. Every hosted compiler has
+592 compilation cells, 460 checked native-runner executions and 132 explicit
+exclusions. These guests do not thereby execute inside the browser.
+Newer main #148 and repair #150 are reconciled in `333e3903`; fresh combined
+qualification and PR integration remain open. The earlier 124-, 129- and 134-control results keep their original
 sources and counts. No public PC86 or MS-DOS browser runner is introduced.
 
 Build/link/runtime
