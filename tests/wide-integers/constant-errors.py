@@ -61,6 +61,8 @@ def compiler_files(ack, ackdir, platform):
                      "lib/ack/em_ego", "lib/ack/em_led", "bin/aelflod",
                      "share/ack/descr/fe", "share/ack/descr/" + platform):
         path = ackdir / relative
+        if not path.is_file() and Path(str(path) + ".exe").is_file():
+            path = Path(str(path) + ".exe")
         if path.is_file():
             paths.add(path)
     for directory in (ackdir / "lib/ack" / platform, ackdir / "share/ack" / platform,
@@ -94,6 +96,15 @@ def cases():
                                 "expression": value + " " + operation + " " + count,
                                 "diagnostic": "shift count outside target type width",
                                 "width": bits // 8})
+    # A constant invalid count also needs a diagnostic when the left operand
+    # is not constant: it never reaches the binary constant folder.
+    for label, ctype, width in (("int32", "int", 4), ("int64", "long long", 8)):
+        for operation, name in (("<<", "left"), (">>", "right")):
+            for count_name, count in (("negative", "-1"), ("before-narrowing", "4294967296ULL")):
+                invalid.append({"name": "dynamic-" + label + "-" + name + "-" + count_name,
+                                "expression": "operand " + operation + " " + count,
+                                "declaration": "extern " + ctype + " operand;\n",
+                                "diagnostic": "shift count outside target type width", "width": width})
 
     valid = [
         ("uint32-maximum-divide-minus-one", "4294967295U / -1", "1U"),
@@ -105,9 +116,13 @@ def cases():
          "(-9223372036854775807LL - 1LL)"),
         ("int64-minimum-remainder-one", "(-9223372036854775807LL - 1LL) % 1LL", "0LL"),
         ("int64-maximum-divide-minus-one", "9223372036854775807LL / -1LL", "-9223372036854775807LL"),
+        ("int32-minimum-widened-division", "(-2147483647 - 1) / -1LL", "2147483648LL"),
+        ("int32-minimum-widened-remainder", "(-2147483647 - 1) % -1LL", "0LL"),
         ("signed-division", "-17LL / 3LL", "-5LL"),
         ("signed-remainder", "-17LL % 3LL", "-2LL"),
         ("int32-shift-zero", "1 << 0", "1"),
+        ("promoted-char-left-eight", "(unsigned char)1 << 8", "256"),
+        ("promoted-short-left-thirty", "(short)1 << 30", "1073741824"),
         ("int32-right-31", "2147483647 >> 31", "0"),
         ("uint32-left-31", "1U << 31", "2147483648U"),
         ("uint32-right-31", "4294967295U >> 31", "1U"),
@@ -163,6 +178,19 @@ def run_command(argv, work, env, timeout, stem):
                 process.kill()
             stdout, stderr = process.communicate()
         record["returncode"] = process.returncode
+        if record["timed_out"] or process.returncode < 0:
+            # A reaped leader can leave descendants writing evidence files.
+            # Stop the whole group before hashing outputs, as the library
+            # rebuild harness does for timeout and signal termination.
+            if os.name == "posix":
+                try:
+                    os.killpg(process.pid, signal.SIGKILL)
+                except ProcessLookupError:
+                    pass
+            elif process.poll() is None:
+                process.kill()
+            process.wait()
+            record["process_group_cleanup"] = True
     except OSError as error:
         record["spawn_error"] = str(error)
         stdout, stderr = b"", str(error).encode()
@@ -231,7 +259,9 @@ def main():
     def compile_case(case, reject):
         name = case["name"]
         source, artifact = work / (name + ".c"), work / (name + ".e")
-        if reject:
+        if reject and "declaration" in case:
+            body = case["declaration"] + "int main(void) { return (int)(" + case["expression"] + "); }\n"
+        elif reject:
             body = "long long value = (" + case["expression"] + ");\nint main(void) { return 0; }\n"
         else:
             body = "int main(void) { return ((" + case["expression"] + ") != (" + case["expected"] + ")); }\n"
@@ -271,14 +301,15 @@ def main():
             build_ok = healthy(build) and build["returncode"] == 0 and binary.is_file()
             entry = {"name": name, "stage": "linked-runtime", "optimization": optimization,
                      "source": file_record(source, output), "build_command": len(report["commands"]) - 1,
-                     "expected_exit": 0, "expected_stdout_hex": "", "passed": False,
+                     "expected_exit": 0, "expected_stdout_hex": "", "expected_stderr_hex": "", "passed": False,
                      "assertion_order": [case["name"] for case in accepted]}
             if build_ok:
                 entry["artifact"] = file_record(binary, output)
                 run = command((shlex.split(args.runner) if args.runner else []) + [binary], name + "-run")
                 entry["run_command"] = len(report["commands"]) - 1
                 entry["passed"] = (healthy(run) and run["returncode"] == 0
-                                   and (output / run["stdout"]["path"]).read_bytes() == b"")
+                                   and (output / run["stdout"]["path"]).read_bytes() == b""
+                                   and (output / run["stderr"]["path"]).read_bytes() == b"")
             report["cases"].append(entry)
             save()
 

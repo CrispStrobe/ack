@@ -448,6 +448,7 @@ jobs:
         python3 tests/inttypes/check-printf-native.py --require-long-bits=64
         python3 scripts/test-host-subprocess.py
         python3 scripts/test-host-tempfiles.py --ack .obj/staging/bin/ack
+        python3 tests/wide-integers/constant-errors.py --ack .obj/staging/bin/ack --compiler-source "$(git rev-parse HEAD)" --output .obj/em-library-reproducibility/wide-constants
     - name: Preserve optimizer binary-output regression
       if: always()
       uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
@@ -519,6 +520,7 @@ jobs:
         python3 scripts/test-m2-specials.py --platform linux68k
         python3 scripts/test-host-subprocess.py --no-sanitize
         python3 scripts/test-host-tempfiles.py --no-sanitize --ack .obj/staging/bin/ack
+        python3 tests/wide-integers/constant-errors.py --ack .obj/staging/bin/ack.exe --compiler-source "$(git rev-parse HEAD)" --output .obj/em-library-reproducibility/wide-constants
         python3 scripts/package-release.py --installer ack-setup.exe --host windows-x86_64
     - name: Preserve optimizer binary-output regression
       if: always()
