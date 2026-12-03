@@ -4309,6 +4309,71 @@ static int fold_inc16(char** ln, size_t i, size_t n)
 	return 1;
 }
 
+/* Register values known from "mov rN,#K" along straight-line code: a
+ * second load of the same value goes, and so do orl/xrl a,rN of 0 and
+ * anl a,rN of 0xff (A and the carry are as they were). One pass. */
+static int fold_known_regs(char** ln, size_t n)
+{
+	int known[8], r, k, changed = 0;
+	size_t i;
+	for (r = 0; r < 8; r++)
+		known[r] = -1;
+	for (i = 0; i < n; i++)
+	{
+		const char* l = ln[i];
+		char op[8];
+		if (!l[0])
+			continue;
+		if (l[0] != '\t' || !strncmp(l, "\tlcall", 6) || !strncmp(l, "\tacall", 6)
+		    || strchr(l, '@') || strstr(l, "psw") || strstr(l, "0xd0") || !strncmp(l, "\t.", 2))
+		{
+			for (r = 0; r < 8; r++)
+				known[r] = -1;
+			continue;
+		}
+		if (sscanf(l, "\tmov r%d,#%i", &r, &k) == 2 && r >= 0 && r < 8 && !strchr(l, '!'))
+		{
+			k &= 0xff;
+			if (known[r] == k)
+			{
+				ln[i][0] = 0;
+				changed = 1;
+			}
+			else
+				known[r] = k;
+			continue;
+		}
+		if (sscanf(l, "\t%7s a,r%d", op, &r) == 2 && r >= 0 && r < 8 && strlen(l) == strlen(op) + 6
+		    && (((!strcmp(op, "orl") || !strcmp(op, "xrl")) && known[r] == 0)
+		        || (!strcmp(op, "anl") && known[r] == 0xff)))
+		{
+			ln[i][0] = 0;
+			changed = 1;
+			continue;
+		}
+		for (r = 0; r < 8; r++)
+		{
+			char d[8];
+			snprintf(d, sizeof d, "0x%02x", r);
+			if (strstr(l, d))
+				known[r] = -1;
+			snprintf(d, sizeof d, "r%d", r);
+			{
+				/* written: the first operand of these */
+				const char* q = strchr(l + 1, ' ');
+				if (q && !strncmp(q + 1, d, 2) && !isalnum((unsigned char)q[3])
+				    && (!strncmp(l, "\tmov ", 5) || !strncmp(l, "\tinc ", 5)
+				        || !strncmp(l, "\tdec ", 5) || !strncmp(l, "\tdjnz ", 6)
+				        || !strncmp(l, "\tpop ", 5)))
+					known[r] = -1;
+				if (!strncmp(l, "\txch", 4) && names_reg(l, r))
+					known[r] = -1;
+			}
+		}
+	}
+	return changed;
+}
+
 static void peephole(char* text)
 {
 	char** ln = NULL;
@@ -4449,6 +4514,8 @@ static void peephole(char* text)
 				continue;
 			}
 		}
+		if (fold_known_regs(ln, n))
+			changed = 1;
 		/* close the gaps; lines a rule made of several become lines */
 		{
 			size_t w = 0, extra = 0;
