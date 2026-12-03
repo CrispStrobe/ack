@@ -1,8 +1,8 @@
 # W64-1: exact integer boundary audit and repairs
 
-Status: original-source local and hosted results are recorded below; native
-macOS execution, fresh combined-source qualification and integration remain
-pending, 3 December 2026;
+Status: original and earlier reconciled-source results are recorded below;
+fresh combined W64/SC01/PC86 qualification and integration remain pending,
+3 December 2026;
 [PR #134](https://github.com/CrispStrobe/ack/pull/134).
 This is the first audit increment for
 [W64-1](SHARED-TOOLCHAIN-ROADMAP.md#w64-1). It does not complete the entire
@@ -17,15 +17,22 @@ through #129 at `78e42220030ea1198576da8fa70bf34940a58aea`. At that original
 checkpoint, MINIX68K #127, i51 floating-runtime #131 and browser external-EM
 #133 were separate open lanes; the original audit did not qualify them.
 
-This continuation merges SC01 candidate
+The first SC01-dependent continuation, `a8e103441c707be89c304fbdf936ddb209c142e0`,
+merged SC01 candidate
 `88234b3245355ddece977cda4cb10a8d9ef58cdc` into W64 head
-`33fe687592ae73fd49b5d6880a4d001629654900`. SC01 is an explicit,
-not-yet-merged dependency, including main
-`fcb1bb595a5f8d8a50963127993ff999cd42dead` and its merged #131/#133, later
-EM, i51 and roadmap work. All original W64 implementation and evidence are
-preserved. The reconciliation changes documentation only beyond the source
-composition; it adds no fresh execution evidence. Historical passes below do
-not qualify this combined source.
+`33fe687592ae73fd49b5d6880a4d001629654900`, preserving main
+`fcb1bb595a5f8d8a50963127993ff999cd42dead` and its merged EM, i51 and roadmap
+work. Its source-bound receipts remain distinct from the original audit.
+
+This continuation now merges SC01 candidate
+`1674d25783424c50e95b84328f6faa66614231e8` into `a8e10344`. SC01 remains an
+explicit, not-yet-merged dependency. The new composition preserves main
+`b98cfcae083977f92fdeff0f493d6de2cf898d13`, including #144's external EM22
+compiler route to PC86 boot images, its metadata controls and regular hosted
+PC86 execution checks using the native emulator. All original W64 production
+changes and audit evidence remain unchanged. The earlier W64/SC01 receipts do
+not qualify this later PC86 composition; its fresh combined gate remains
+pending.
 
 Affected execution routes are ACK C with eight-byte `long long` on Linux i386
 and Linux m68020. Defined integer results are checked with independent Python
@@ -137,7 +144,7 @@ require 145 frontend checks each.
 | Direct m68020 helper register controls | All four helpers across small, normalized/corrected and both high-divisor paths pass **16/16** after repair; the four normalized-path controls fail before repair. |
 | Process-capture controls | **3/3 POSIX controls pass** (normal, timed-out tree, signaled leader); injected cleanup refusal returns promptly, reports failure and omits unstable hashes. The native Windows process-tree control was included in the passing original-head Windows job recorded below. |
 | Full EM transport and language-boundary audit, baseline source | 49 expected-result checks from 61 commands pass. Expected unsupported-operation refusals are identified explicitly. |
-| Applicable hosted CI and integration | Original-source results are recorded below. Native macOS execution, fresh combined-source qualification and integration remain pending; no all-green integration or release claim is made. |
+| Applicable hosted CI and integration | Original and earlier reconciled-source results are recorded below. Fresh qualification of the combined W64/SC01/PC86 source and integration remain pending; no all-green integration or release claim is made. |
 
 The fixed-diagnostic source tree `d10d667848303a3d6376f471d1960cefb059a17d`
 was published as `53b023efaa0ec0be8dc6c0f5bfb33aa0d0888631`; its bytes match
@@ -182,10 +189,40 @@ SC01-dependent reconciliation above.
 | Production source `509b33c5` | [Full Wasm](https://github.com/CrispStrobe/ack/actions/runs/47081552274) | Passed; this precedes the final capture-harness revision. |
 | Final candidate `33fe6875` | [Native hosts](https://github.com/CrispStrobe/ack/actions/runs/47083266619) | Windows job `144172494213` passed. macOS was cancelled before steps or runner assignment; no macOS compiler failure was observed. |
 
-The missing native macOS execution includes its 145 frontend checks. Fresh
-combined-source qualification remains pending on all applicable routes. The
-existing full-Wasm pass does not establish Wasm-hosted execution of the new
-84-cell wide-integer fixture matrix.
+The original macOS compiler-diagnostics gap was subsequently closed at the
+source-bound checkpoint below. The existing full-Wasm pass does not establish
+Wasm-hosted execution of the new 84-cell wide-integer fixture matrix.
+
+### Earlier SC01-dependent checkpoint
+
+Push source `a8e103441c707be89c304fbdf936ddb209c142e0` and native-host PR
+source `6f155abf4fc4708f4d09c2331b51120bd5524730` have the same Git tree,
+`ce4efc81afd9649b3239dcb3f6f85f074d0fb44e`. They precede #144 and retain
+their own qualification boundaries:
+
+| Source | Gate | Observed result |
+| --- | --- | --- |
+| Push `a8e10344` | [Linux compiler](https://github.com/CrispStrobe/ack/actions/runs/47146523562) and [both consumers](https://github.com/CrispStrobe/ack/actions/runs/47146523555) | Passed. |
+| Push `a8e10344` | [Numerical and W64](https://github.com/CrispStrobe/ack/actions/runs/47146523550) | Passed; retained reports independently confirm 84 runtime cells and 147 diagnostic/acceptance/runtime checks per target. |
+| PR source `6f155abf` | [Native hosts](https://github.com/CrispStrobe/ack/actions/runs/47146539283) | macOS and Windows passed, each with 145 frontend checks. Windows additionally passed both normal/timeout process controls. |
+
+The immutable [retained evidence](https://github.com/CrispStrobe/ack/tree/9963696ff770d9c0eddec6ac13c190b063065c4d/doc/audit/2026-12-03/w64-integers/reconciliation/qualification-a8)
+preserves the three raw ZIPs, their digests, case-level checks and provenance
+limits. The [source-composition checkpoint](https://github.com/CrispStrobe/ack/commit/e5d8c27111cd701d392b252807a17caeb25819e7)
+records the separate Git comparison.
+
+The earlier [full Wasm run](https://github.com/CrispStrobe/ack/actions/runs/47146523441)
+is retained separately at `a8e10344`; its outcome does not qualify the later
+PC86 composition. Fresh combined-source qualification remains pending.
+
+The Mac report records clean harness source `6f155abf` and tree `ce4efc81`.
+The Windows report records the same head, a null tree and only the untracked
+generated `ack-setup.exe`; its tracked-diff digest is empty and its harness
+and process-control bytes match Git. Preserve those fields without claiming
+a clean Windows worktree or filling its missing tree from the separate Git
+comparison. Compiler-source declarations and stable fingerprints retain their
+reported binding. Windows process evidence explicitly records `host_os: nt`;
+the retained native reports do not establish additional host architectures.
 
 ### Maintained gates and evidence
 

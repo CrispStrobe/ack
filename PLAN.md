@@ -9,10 +9,11 @@ The documentation checkpoint scopes future implementation; it does not mark
 new EM integrations, wider integers, wider address models or native64 targets
 as implemented.
 
-The current implementation reconciliation is **3 December 2026**, at
-main [`fcb1bb595a5f8d8a50963127993ff999cd42dead`](https://github.com/CrispStrobe/ack/tree/fcb1bb595a5f8d8a50963127993ff999cd42dead),
-tree `7fb24ec9128168c13cf162b65434acdb9efab69c`. GitHub's configured default
-branch is `main`; the separate `default` compatibility branch is at `13eee468`.
+The reconciliation base on **3 December 2026** is
+main [`b98cfcae083977f92fdeff0f493d6de2cf898d13`](https://github.com/CrispStrobe/ack/tree/b98cfcae083977f92fdeff0f493d6de2cf898d13),
+tree `c6603075f44285c60f01750cfc8aa44db8da51f8`. GitHub's configured default
+branch is `main`; the separate `default` compatibility branch was at `13eee468`
+at intake. Final delivery refs are recorded in [PR #136](https://github.com/CrispStrobe/ack/pull/136).
 The original planning base `ea20570b`, later `13eee468`/`c0dd3410` intakes and
 their historical receipts remain preserved below and in the canonical roadmap.
 
@@ -24,36 +25,48 @@ EM44 ingress and `createEmRunner()`; merged
 Merged [#137](https://github.com/CrispStrobe/ack/pull/137) and
 [#140](https://github.com/CrispStrobe/ack/pull/140) add native and Wasm
 EM22/CP-M; [#141](https://github.com/CrispStrobe/ack/pull/141) adds native
-pc86. [#138](https://github.com/CrispStrobe/ack/pull/138) supplies a
+pc86; [#144](https://github.com/CrispStrobe/ack/pull/144) adds the Wasm
+compiler route to PC86 boot images, qualified with the native emulator.
+[#138](https://github.com/CrispStrobe/ack/pull/138) supplies a
 deterministic interpreter instruction budget. EM01/EM05 remain partial: the
 integrated consumer, three-browser, editor, source-debugger, bounded host-service,
 native full-runtime port and durable desktop release gates are the next scope.
 The native assembler wrapper #132 and DOS386 loader repair #128 remain
 delivered changes with their own evidence.
 
-| Open work at intake | Exact candidate head | Boundary |
+| Reconciled work | Exact source or candidate | Boundary |
 | --- | --- | --- |
-| [#134](https://github.com/CrispStrobe/ack/pull/134), W64-1 boundaries | `33fe687592ae73fd49b5d6880a4d001629654900` | Existing native C long-long repairs/audit; not full-interpreter integer64, address64 or native64 output. |
-| [#136](https://github.com/CrispStrobe/ack/pull/136), SC01 storage metadata (draft) | `08dbcd67e99a40c3768cd7ae060afabd4e8b82dc` | Reconciled EM22/EM44 metadata candidate; fresh combined-source qualification and broader semantics/evidence schema remain open. |
+| [#134](https://github.com/CrispStrobe/ack/pull/134), W64-1 boundaries | Earlier checkpoint `a8e103441c707be89c304fbdf936ddb209c142e0`; current SC01 dependency `1674d25783424c50e95b84328f6faa66614231e8` | Reconciled native C long-long repairs/audit; fresh qualification of the combined PC86 source and integration remain open. No full-interpreter integer64, address64 or native64 output claim. |
+| [#136](https://github.com/CrispStrobe/ack/pull/136), qualified SC01 storage adapter | `08dbcd67e99a40c3768cd7ae060afabd4e8b82dc` | Package/API/layout qualification passed at this source. The later #144 reconciliation awaits the combined W64 hosted gate; broader semantics/evidence schema remains open. |
 | [#127](https://github.com/CrispStrobe/ack/pull/127), MINIX68K C pilot (draft) | `a6d738d9c168ab4c01394b64383b8ae623d3d7d7` | Four C cells, not the full 28-cell/OS/hardware claim. |
 
-The original #136 head `e4f3a179` passed its [full Wasm gate](https://github.com/CrispStrobe/ack/actions/runs/47100808522)
-and native, numerical and consumer push checks. Reconciled candidate
-`08dbcd67` is saved remotely; its fresh [combined-source Wasm gate](https://github.com/CrispStrobe/ack/actions/runs/47138711025)
-has been requested. It is not delivered, and the original passes
-do not qualify the changed combined source. The i51 floating work #131 and size-gap
-work #142, asm51 reference cross-check #143 and roadmap #139 are now
-merged and preserved in the main revision above.
+The original #136 head `e4f3a179` retains its historical passes. Fresh
+qualification at `08dbcd67` now passes the full Wasm, Linux and numerical
+workflows; both consumer jobs passed at the implementation-identical `4b3465d7`
+checkpoint. The [retained artifact and independent reviews](https://github.com/CrispStrobe/ack/tree/c56b16884b758430c11905f5ef0ec30332575507/doc/audit/2026-12-03/target-data-models/em22-reconciliation/fresh-qualification)
+verify all 24 descriptors, 46 positive layout links and 46 deliberate frontend
+refusals. The complete matrix has 592 compilation cells, 460 checked executions
+and 132 explicit exclusions per compiler host. Target executions use native
+qualification runners, with guest-exit availability retained per route.
 
-Reconcile these candidates before overlapping implementation. No pending code
-is incorporated or qualified by this documentation update. The earlier full
-hosted-matrix receipt remains bound to `51c3e61b`: 592 native-byte comparisons,
-460 checked target executions and 132 exclusions per Node/Chromium/Firefox/
-WebKit host. It does not qualify every later change. Published Wasm
-[`4dd50ab9`](https://github.com/CrispStrobe/ack/releases/tag/brickwright-wasm-4dd50ab9ad4d7674fbc9211ce984bfaf31220c38)
-has its own source identity; `4c9ee7a2` remains a historical package. Native
-CI archives/installers are temporary artifacts, with actual host/run/release
-boundaries recorded in [RELEASING.md](doc/RELEASING.md#desktop-delivery-checkpoint).
+Reviewed composition `88234b32` preserves the earlier main checkpoint, including i51 #131/#142,
+asm51 #143 and roadmap #139. Its only changes after the tested implementation
+are fourteen Markdown files and four unchanged test/workflow files from
+separately qualified #143. This qualifies the bounded storage adapter without
+relabeling the original source or archive identities.
+The subsequent #144 reconciliation preserves the new PC86 compiler route,
+extends the metadata contract to 129 controls and adds actual PC86 boot
+execution to the regular hosted gate. Its fresh integrated qualification will
+run with the W64 candidate; the earlier reports retain their original source
+and package identities. PR #136 records delivery refs.
+
+Continue the existing W64 and MINIX68K candidates before overlapping work.
+Their production changes retain separate qualification. Historical hosted
+matrix source `51c3e61b`, the published
+[Wasm package at `4dd50ab9`](https://github.com/CrispStrobe/ack/releases/tag/brickwright-wasm-4dd50ab9ad4d7674fbc9211ce984bfaf31220c38)
+and package `4c9ee7a2` retain their own source identities. Native CI
+archives/installers remain temporary artifacts; current host/run/release
+boundaries are recorded in [RELEASING.md](doc/RELEASING.md#desktop-delivery-checkpoint).
 
 | Work | ACK ownership and dependency | Canonical tasks |
 | --- | --- | --- |
@@ -67,8 +80,9 @@ boundaries recorded in [RELEASING.md](doc/RELEASING.md#desktop-delivery-checkpoi
 
 **Next implementation increments:** deliver the
 [integrated EM44 and desktop milestone](doc/SHARED-TOOLCHAIN-ROADMAP.md#integrated-em44-and-desktop-delivery)
-using the existing SC/EM/W64 task IDs. First reconcile the open SC01 and
-W64-1 work with the merged EM22 and budget changes, then package one versioned
+using the existing SC/EM/W64 task IDs. The bounded SC01 storage adapter is
+qualified; finish the reconciled W64-1 candidate's own gates and delivery, then
+package one versioned
 full-interpreter core for native/Wasm, complete actual Cowgol/compact CrispBASIC
 pipelines and qualify native CLI,
 Node and three browsers. Extend the delivered instruction budget with bounded
@@ -698,15 +712,19 @@ then reconciles current main's EM22/EM44 API and instruction-budget work.
 It projects EM word/pointer sizes and default C widths/alignments directly
 from all 23 native descriptors, binds their source hashes, exports versioned
 package/API metadata, and generates a checked reference table. The original
-`e4f3a179` hosted gates passed; the combined-source gates retain their own
-source and package identities. The [integration evidence](https://github.com/CrispStrobe/ack/tree/9c51977218f2f31567ddaaf935ee8d7431af2281/doc/audit/2026-12-03/target-data-models/em22-reconciliation)
-records 124 metadata controls, independent word/pointer mismatch checks,
-and the original package's 46 positive/46 refusal layout replay.
+`e4f3a179` receipts remain historical. Fresh `08dbcd67` qualification and the
+[independent artifact reviews](https://github.com/CrispStrobe/ack/tree/c56b16884b758430c11905f5ef0ec30332575507/doc/audit/2026-12-03/target-data-models/em22-reconciliation/fresh-qualification)
+verify 124 metadata controls, independent word/pointer mismatch checks,
+24 actual descriptors and all 46 positive/46 refusal layout observations.
+Both detailed layout reports are now retained by the hosted workflow.
 
-Draft #136 remains the candidate; do not add a competing schema or infer
-arithmetic/execution support from declared storage. Native-host OS/ISA,
-emitted artifact OS/ISA, interpreter profile and application route must stay
-independently queryable. The complete SC01 checkboxes below remain open.
+- [x] Deliver the bounded versioned storage adapter through #136, preserving
+  mixed EM22/EM44, subset and legacy-package compatibility and a generated table.
+
+This completes the storage increment. Arithmetic/execution support still needs
+its own evidence. Native-host OS/ISA, emitted artifact OS/ISA, interpreter
+profile and application route must stay independently queryable. The broader
+SC01 checkboxes below remain open.
 
 - [ ] Add language dialect, compiler host, backend/ISA/OS/board, ABI, integer,
   word/pointer/floating widths, semantics, dependencies and resource budgets.
@@ -1219,8 +1237,9 @@ measures exact typed-constant transport and the remaining assembler/interpreter
 refusals. Full-image initializer and integer-execution/conversion gaps remain;
 8-byte stack/result storage does not establish integer64 arithmetic.
 Qualification and delivery status live in that audit. The candidate now
-includes the not-yet-merged SC01 dependency `88234b3245355ddece977cda4cb10a8d9ef58cdc`;
-fresh combined-source qualification remains pending. This increment does not
+includes the not-yet-merged SC01 dependency `1674d25783424c50e95b84328f6faa66614231e8`,
+preserving #144's PC86 route and its added metadata/boot controls; fresh
+combined-source qualification remains pending. This increment does not
 close the complete operation/target/serialization matrix below.
 
 - [ ] W64-1: audit the existing Linux i386 long-long path; implement exact

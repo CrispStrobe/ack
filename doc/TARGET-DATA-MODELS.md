@@ -127,8 +127,37 @@ The original implementation at `e4f3a179` passed its
 [consumer](https://github.com/CrispStrobe/ack/actions/runs/47100808537) gates.
 Those receipts retain their original source and artifact identities. The
 reconciliation adds combined-model, subset, legacy-manifest and independent
-word/pointer mismatch controls; fresh combined-source hosted qualification
-is required before this increment is integrated.
+word/pointer mismatch controls, for 124 metadata/integrity controls in total.
+
+Fresh combined-source `08dbcd67` passes its
+[full hosted workflow](https://github.com/CrispStrobe/ack/actions/runs/47138711025),
+[Linux compiler](https://github.com/CrispStrobe/ack/actions/runs/47138709730) and
+[numerical](https://github.com/CrispStrobe/ack/actions/runs/47138710126) gates.
+Both [consumer jobs](https://github.com/CrispStrobe/ack/actions/runs/47137608986)
+passed at implementation-identical `4b3465d7`; the following checkpoint only
+retains the two detailed layout reports in the hosted artifact. The
+[retained package and independent audits](https://github.com/CrispStrobe/ack/tree/c56b16884b758430c11905f5ef0ec30332575507/doc/audit/2026-12-03/target-data-models/em22-reconciliation/fresh-qualification)
+verify 24 source-matched descriptors, all 46 positive links and 46 deliberate
+frontend refusals. The full source-derived matrix has 592 compilation cells
+per host, 460 checked executions and 132 explicit exclusions. Its target
+executions use native qualification runners, not execution entirely inside
+browser engines; PC86 and Z80bench preserve their lack of guest exit status.
+
+The earlier composition `88234b32` changes only fourteen Markdown files and four
+unaltered #143 test/workflow files after `08dbcd67`. Those inherited checks
+passed at their own source; all 9,506 other non-Markdown entries match exactly.
+These are reviewed source-composition statements, not newly attributed
+workflow or package-byte identity claims. The complete source snapshot
+includes documentation/test files, so a rebuild carries a new source, manifest and archive identity.
+
+Main #144 subsequently added PC86 to the public EM22 compiler routes. The
+reconciliation preserves that route and extends metadata coverage to 129
+controls, including a PC86-only package, word/pointer mismatches, the required
+`em_encode` stage and refusal under EM44. The regular hosted gate now also
+boots readable and compact PC86 images with the existing native emulator.
+Fresh combined qualification is assigned to the reconciled W64 candidate;
+its pending result does not change the identities of the completed receipts
+above. This adds no public PC86 browser runner.
 
 Build/link/runtime
 evidence, endianness, overflow and conversion semantics, dependencies, device
