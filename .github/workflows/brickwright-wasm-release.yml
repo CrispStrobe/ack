@@ -5,7 +5,11 @@ on:
     branches: [main]
     paths:
       - '.github/workflows/brickwright-wasm-release.yml'
+      - 'scripts/build-wasm.py'
+      - 'wasm/**'
+      - 'tests/external-em/**'
       - 'tests/wasm/brickwright-package.mjs'
+      - 'tests/wasm/external-em*.mjs'
       - 'tests/wasm/runtime-archive-order.py'
       - 'build/archive.py'
       - 'plat/*/libsys/build.py'
@@ -80,6 +84,13 @@ jobs:
           python3 -m zipfile -e .obj/wasm/ack-wasm.zip .obj/wasm/brickwright-extracted
           node tests/wasm/brickwright-package.mjs .obj/wasm/brickwright-extracted "$(git rev-parse HEAD)" .obj/emu8051-run
           cp .obj/wasm/brickwright-extracted/manifest.json .obj/wasm/manifest.json
+      - name: Qualify external EM on the packaged interpreter
+        run: |
+          node tests/wasm/external-em-requests.mjs
+          node tests/wasm/external-em.mjs --package .obj/wasm/brickwright-extracted \
+            --native-ackdir .obj/wasm/native/staging --output .obj/wasm/brickwright-em
+      - name: Generate release checksums
+        run: |
           cd .obj/wasm
           sha256sum ack-wasm.zip manifest.json build-receipt.json > SHA256SUMS
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
@@ -91,6 +102,13 @@ jobs:
             .obj/wasm/build-receipt.json
             .obj/wasm/SHA256SUMS
           if-no-files-found: error
+
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        if: always()
+        with:
+          name: brickwright-external-em-qualification
+          path: .obj/wasm/brickwright-em/external-em.json
+          if-no-files-found: ignore
 
   publish:
     needs: package
@@ -121,5 +139,5 @@ jobs:
           fi
           gh release create "$tag" --target "$revision" --prerelease \
             --title "ACK Wasm $revision" \
-            --notes "Source revision $revision. This archive passed offline CP/M and 8051 execution tests." \
+            --notes "Source revision $revision. This archive passed offline CP/M, 8051 and external EM44 execution tests." \
             ack-wasm.zip manifest.json build-receipt.json SHA256SUMS
