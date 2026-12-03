@@ -52,6 +52,15 @@ jobs:
         name: ack-em-library-reproducibility-linux-${{ github.sha }}
         path: .obj/em-library-reproducibility/
         if-no-files-found: warn
+    - name: Check external EM ingress on the EM44 interpreter and linux386
+      run: python3 tests/external-em/check.py --staging .obj/staging --runner "$(command -v qemu-i386)" --output .obj/external-em
+    - name: Preserve external EM ingress report
+      if: always()
+      uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+      with:
+        name: ack-external-em-${{ github.sha }}
+        path: .obj/external-em/report.json
+        if-no-files-found: warn
     - name: Check 8080 range checks and resumable traps
       run: >-
         python3 scripts/test-i80-ranges.py --staging .obj/staging
