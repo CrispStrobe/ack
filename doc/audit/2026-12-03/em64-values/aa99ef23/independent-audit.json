@@ -1,0 +1,12 @@
+{
+  "pass": true,
+  "sourceStable": true,
+  "sourceClean": true,
+  "nativeChecks": 76,
+  "runtimeImagesRehashed": 36,
+  "parserCases": 343,
+  "toolExecutablesRehashed": 12,
+  "archiveMembersRehashed": 283,
+  "archiveSha256": "c3a9b12e8c3090f7a0dd6468bad019238001d6ad8cc1e95ea27bee18b44ab786",
+  "scope": "Retained source, image, executable and archive identity audit; native semantics are evidenced by the raw program execution records."
+}

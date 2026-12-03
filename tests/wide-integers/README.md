@@ -86,3 +86,63 @@ The [first boundary audit](../../doc/W64-INTEGER-BOUNDARIES-2026-12-03.md)
 records failures before the repairs, qualification results and remaining W64
 work. The [EM transport audit](../../doc/W64-EM-TRANSPORT-2026-12-03.md) records
 the distinct full-EM load-image and interpreter limits.
+
+## Full EM exact64 constants and comparisons
+
+The next bounded gate targets the full EM assembler/interpreter directly. It
+adds exact `I8`/`U8` initializer bytes and signed/unsigned `CMI8`/`CMU8` comparison
+without changing EM22/EM24/EM44 pointer or address widths. Other eight-byte
+integer arithmetic and conversions retain explicit refusal.
+
+Build the relevant tools and run the parser and complete native gate:
+
+```sh
+make NINJA='ninja -j2' util/misc/+all util/opt/+all util/ass/+all +em-interpreter
+python3 tests/wide-integers/initializer-unit.py \
+  --require-long-bits 64 --output .obj/em64-parser
+python3 tests/wide-integers/em64-values.py \
+  --staging .obj/staging --output .obj/em64-values
+```
+
+The parser harness compiles the actual function extracted from `assci.c` and
+compares its results with Python integers. Use `--cflags=-m32
+--require-long-bits 32` to test an actual 32-bit-long host toolchain; that
+requires the host's 32-bit development headers and libraries. Windows uses
+`--require-long-bits 32` for its normal `long` ABI.
+
+For before/after and compatibility proof, build the same tool targets from
+exact baseline `5d761e53bfd296d1a7b65bbce55cebf550f1e4c2` in a separate checkout,
+then supply both its staging path and source path:
+
+```sh
+python3 tests/wide-integers/em64-values.py \
+  --staging .obj/staging \
+  --baseline-staging /absolute/baseline/.obj/staging \
+  --baseline-source /absolute/baseline \
+  --output .obj/em64-values-with-baseline
+```
+
+This proves the original initializer/comparison refusals, unchanged narrow
+images and legacy-reader acceptance of the new byte-data encoding. The normal
+fixtures cover exact initializer bytes, load/store, eight-byte calls/results,
+descriptor splitting, repeats and Python-oracle comparisons in plain,
+`em_opt` and `em_opt2` routes. Deliberately wrong expectations and unsupported
+operations must produce the exact specified status and diagnostics. Inputs,
+commands, reports and runnable images remain in the output directory.
+
+The public Wasm gate consumes that current-source native report and a built,
+extracted package:
+
+```sh
+python3 scripts/test-wasm-em64.py \
+  --package .obj/wasm/extracted \
+  --native-report .obj/em64-values/qualification.json \
+  --browser chromium --output .obj/em64-hosts/chromium
+```
+
+Repeat for Firefox and WebKit with `--skip-node` to avoid rerunning the Node
+pass. The gate checks source and image identities before actual public-runner
+execution. EM22 and EM44 execute; EM24 must refuse before execution. A native
+pass does not qualify the Wasm module or any browser. The
+[implementation receipt](../../doc/EM64-VALUES-2026-12-03.md) records the exact
+qualified sources and outstanding gates.
