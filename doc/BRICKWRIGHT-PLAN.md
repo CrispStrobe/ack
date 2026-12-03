@@ -1,5 +1,41 @@
 # ACK integration plan for Brickwright
 
+## Current integration scope — 3 December 2026
+
+ACK's current planning baseline is `ea20570b`; the native/Wasm compiler,
+23-target catalog, full EM22/24/44 runtime, five native i51/STC destinations and
+CP/M browser execution worker are implemented. DOS86/DOS386 target execution
+is qualified for the named matrix fixtures, with #126 merged. The remaining
+132 cells and open #127/#128 have their own gates. The 29 November inventory
+and repair-candidate narrative below are retained **historical** evidence;
+their missing-target and pending-browser statements are not the current map.
+
+The [shared roadmap](SHARED-TOOLCHAIN-ROADMAP.md) adds these integration tasks.
+ACK owns supplier contracts/artifacts; Brickwright/media-lab/bw-board own their
+UI, machine behavior, exact consumer environment and independent acceptance.
+Cowgol and CrispBASIC own language semantics and their compiler/runtime adapters.
+No consumer pin or advertised editor route changes through this plan update.
+
+| Task IDs | Scoped integration work and acceptance |
+| --- | --- |
+| SC01, SC08 | Adapt the existing capability catalogs into common dialect/target/profile/status fields; generate labels from exact evidence. Reject a logical GPIO profile advertised as firmware, or a compile-only result advertised as execution. |
+| SC02, SC06 | Reuse existing host I/O and i51/debug metadata; define byte/session/lifecycle and source-stepper adapters. Test EOF, cancellation, stale maps, worker restart and unsupported operations; keep existing spec-004/ucsim follow-up separate. |
+| SC03 | Share minimized semantic/ABI fixtures and comparable resource benchmarks. Keep BBC BASIC and ACK BASIC distinct; retain wrong-output, overflow, capacity and main/ISR/stack controls. |
+| SC04, SC05, SC07 | Bind complete supplier/provider packages and dependency roles, verify staged publication/relocation, and qualify downstream pinned updates in their actual machine/OS environment. Test changed runtime/bytes and stale evidence rejection. |
+| EM01–EM06 | Publish external EM profiles; add Cowgol direct EM and compact then rich CrispBASIC routes; package browser ingress and the existing full interpreter; qualify native/mixed-language ABI. Full EM images, intermediate `.e` and native artifacts have different format/run contracts. |
+| W64-1–W64-4 | Stage exact64 values/helpers, separate wide word/pointer/image models, Linux x86_64/AArch64 outputs and consumer adoption. Display widths/ISA independently and reject incompatible versions or resource claims. |
+
+**Dependencies and done:** use EM01/SC01 before consumer implementations,
+W64-1 before rich exact64 adoption, and the existing-target EM06 pilot before
+native64 platform work. Each promotion requires fresh source/fixture/artifact/
+runner receipts and the consumer's own tests. The compact CrispBASIC C89/ACK
+handoff already exists for selected targets; rich C99 compatibility remains a
+separate EM04 project. See [current PLAN](../PLAN.md),
+[remaining execution](WASM-REMAINING-EXECUTION-PLAN.md) and
+[DOS386 scope](WASM-DOS386-MATRIX-PLAN.md) before overlapping changes.
+
+## Historical integration baseline — 29 November 2026
+
 Status: first compile/runtime matrix retained, partial guest acceptance,
 2026-11-29. This is the compiler fork's part of
 the [cross-repository language plan](https://github.com/CrispStrobe/brickwright/blob/main/docs/ACK-LANGUAGE-PLAN.md).
@@ -127,7 +163,7 @@ sandboxing, or relaxes staged-toolchain verification. The subsequent successful
 build and actual execution receipts are recorded next; the failed attempts
 above remain part of the history.
 
-#### Current recorded evidence
+#### Recorded evidence at the historical checkpoint
 
 [CI run `46232485163`](https://github.com/CrispStrobe/ack/actions/runs/46232485163)
 at helper/fixture commit `4c4250cf8b02f724d8565f2fd86846278af1e777` successfully

@@ -6,6 +6,54 @@ predates this fork's 8051 target. This plan records the implemented native
 route, its qualification boundaries, and the remaining integration with the
 SDCC routes in [`stc-compiler`](https://github.com/CrispStrobe/stc-compiler).
 
+## Shared-toolchain continuation — 3 December 2026
+
+The [canonical shared roadmap](SHARED-TOOLCHAIN-ROADMAP.md) extends this plan
+without changing the qualified i51 ABI, clean-room policy, M0–M6 history or
+outstanding physical-board and external ucsim/editor gates. All tasks in this
+continuation remain planned. ACK owns backend/runtime work; Cowgol/CrispBASIC
+own their emitted code and language semantics; machine/service consumers own
+their adoption evidence.
+
+- [ ] SC01/SC08: expose exact chip, flash/idata/xdata/code spaces, integer/
+  pointer/binary32 widths, runtime/profile restrictions and separate compile,
+  emulated and physical evidence through the common catalog/status adapters.
+- [ ] SC02: bind existing console/timing and part facts to the shared session/
+  GPIO contract. Verify pin latches/read semantics, UART/timer ownership,
+  interrupts, unsupported services and deterministic trace expectations.
+- [ ] SC03: compare i51's linker-proven static frames/overlay selection with
+  Cowgol workspace/liveness analysis. Measure worst-case stack and main/ISR
+  overlap; preserve frame fallback or refusal for recursion, indirect calls,
+  coroutines, interrupt nesting and resource exhaustion. CrispBASIC ownership
+  and error unwinding must remain correct before any storage reuse.
+- [ ] SC04/SC05/SC07: retain deterministic providers, complete compiler/runtime
+  identity, package roles/notices and exact downstream receipts. Optional
+  black-box references do not become production dependencies by implication.
+- [ ] SC06: adapt existing `-Gline`, i51 map `space` fields and spec-004 symbols
+  to the shared debugger protocol, including optimized/static locals and
+  interrupt frames. Preserve current emu8051 checks; optional ucsim parity and
+  editor integration still need their own evidence.
+- [ ] EM01/EM02/EM03/EM06: select an i51-compatible external EM profile only
+  after full EM44/Linux i386 pilots. Qualify Cowgol and compact CrispBASIC
+  startup, checked/wrapping arithmetic, helper ABI and memory use with actual
+  i51 outputs. EM04 rich BASIC is conditional on measured runtime capacity.
+- [ ] EM05: extend the canonical Wasm compiler/package and compatibility
+  adapters only with required EM stages, runtime identities and lifecycle
+  tests; an emitted HEX image is separate from application execution.
+- [ ] W64-1/W64-4: audit and add exact signed/unsigned64 helper operations,
+  conversions, loads/stores, calls/results and serialization for existing
+  small models where feasible. Preserve 16-bit pointers, SFR/code windows,
+  binary32 policy and stack/data budgets. Reject programs that cannot fit.
+- [ ] W64-2/W64-3: keep new wide-address models and Linux native64 backends
+  separate; they do not widen an 8051's physical memories or change this ABI.
+
+**Dependencies and done:** SC01/EM01 contract first, W64-1 arithmetic/helpers
+before wide consumer adoption. Source-bound native/Wasm byte comparisons and
+CPU execution must cover minimum/maximum values, overflow/traps, bad pointers,
+stack/heap limits, reentrancy/interrupt overlap and unsupported services.
+Report code/data/cycle cost on named parts. A larger arithmetic type or a
+passing emulator cannot close the existing level-5 physical-board gate.
+
 ## Goal and non-goals
 
 Goal: ACK's languages (ANSI C, Pascal, Modula-2, ACK BASIC) produce flashable
