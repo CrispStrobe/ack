@@ -1670,7 +1670,7 @@ static int quad_use(struct e_instr* q, int second)
 	switch (q->em_opcode)
 	{
 		case op_sde:
-			if (is_idata(q) || (q->em_argtype == nof_ptyp && is_rom_dlb(q->em_dlb)))
+			if (q->em_argtype == nof_ptyp && is_rom_dlb(q->em_dlb))
 				return 0;
 			return 1;
 		case op_sdl:
@@ -1754,7 +1754,7 @@ static int quad_store(struct e_instr* q)
 {
 	if (q->em_opcode == op_sdl)
 		return q->em_argtype == cst_ptyp;
-	return q->em_opcode == op_sde && !is_idata(q)
+	return q->em_opcode == op_sde
 	    && !(q->em_argtype == nof_ptyp && is_rom_dlb(q->em_dlb));
 }
 
@@ -1803,11 +1803,17 @@ static int ra_quad(struct e_instr* p)
 		case op_lde:
 			if (p->em_argtype != cst_ptyp && op == op_ldl)
 				return 0;
-			if (op == op_lde && (is_idata(p) || (p->em_argtype == nof_ptyp && is_rom_dlb(p->em_dlb))))
+			if (op == op_lde && p->em_argtype == nof_ptyp && is_rom_dlb(p->em_dlb))
 				return 0;
 			if (!quad_use(ra_next, 0) || (q = alloc_quad(0)) < 0)
 				return 0;
-			if (op == op_ldl)
+			if (op == op_lde && is_idata(p))
+			{
+				int i; /* in idata: MOV direct */
+				for (i = 0; i < 4; i++)
+					emitf("\tmov r%d,%s\n", (q == Q47 ? 4 : 0) + i, idata_addr(p, i));
+			}
+			else if (op == op_ldl)
 			{
 				dptr_cst(frame(n));
 				emitf("\tlcall %s\n", qldl[q]);
@@ -1840,6 +1846,12 @@ static int ra_quad(struct e_instr* p)
 			{
 				dptr_cst(frame(n));
 				emitf("\tlcall %s\n", qsdl[q]);
+			}
+			else if (is_idata(p))
+			{
+				int i; /* in idata: MOV direct */
+				for (i = 0; i < 4; i++)
+					emitf("\tmov %s,r%d\n", idata_addr(p, i), (q == Q47 ? 4 : 0) + i);
 			}
 			else
 			{
