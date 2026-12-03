@@ -797,6 +797,37 @@ The main route. Split into small, separately reviewable steps.
   below SDCC's 2688); tests/plat/core/localinit checks sizes 3 to 9 and
   the neighbouring locals on every target (1835 bytes, SDCC 1316: its
   known-size odd local still takes the old path).
+- **M3.17 Float runtime cycles**: done (2026-12-03; mach/i51/libem/float.s,
+  arith4.s). Division is a restoring division with the remainder in
+  R1..R3. Most steps are decided by comparing the high bytes alone, and
+  the quotient is collected a byte at a time. The dividend is scaled
+  first so that the first quotient bit is 1, and a 25th step gives the
+  round bit (before: 26 steps on .t8...tb, then a 6-bit realignment).
+  Multiplication adds one row of MUL AB products for each nonzero byte
+  of b, and swaps the operands when only a has a significand of 8 bits
+  or fewer (0.5, small integers), so one row is enough. .fpk returns
+  early when the significand is already normalised, counts its shifts
+  instead of decrementing the exponent each time, and rounds by
+  incrementing in place. The register forms unpack b straight from
+  R0..R3, with no exchange and copy. In arith4.s, .mul32 multiplies row
+  by row with MUL AB (10 byte products instead of 32 shift-and-add
+  steps), and .shr4 shifts whole bytes before single bits (h >> 31 in
+  floatbench). Results stay bit-exact: i51-float-diff passes, and so
+  does a variant with significands masked to 8 or 16 bits, which
+  exercises the short rows. Measured (stc12, CI): floatbench
+  4010 -> 4079 bytes (SDCC 3862) and 840768 -> 574784 cycles
+  (SDCC 466880): 1.80x -> 1.23x SDCC's cycles, 1.04x -> 1.06x its size;
+  the same cycles on stc15 (4037 -> 4106 bytes). float.c 6897 -> 6977
+  bytes, 73856 -> 66944 cycles; floatio (mcs51, -fp) 26173 -> 26254
+  bytes, 45.8M -> 43.1M clocks; mulminus1 998 -> 976 bytes, 5056 -> 3264
+  cycles; intops 168384 -> 157248 cycles; andbool +23 bytes (.shr4). Over
+  the sweep, ACK's images stay at 1.00x SDCC's size (49882 -> 49969 bytes
+  against 49867) and take 1.12x its cycles (1.44x before).
+  Not done: floatbench still takes 1.23x SDCC's cycles. About 250K of
+  its 575K cycles are spent outside the float runtime (EM stack traffic,
+  .xcopy, .ld32b, .sfarg), and division alone takes 104K. An unrolled
+  24x24 multiply would save about 28K cycles but was left out because it
+  costs about 75 bytes.
 
 ### M4 — Language matrix on `i51`
 
