@@ -232,7 +232,7 @@ realloc:
     o32 mov (dpmi_ebp), esp     ! yes, saving esp into the ebp field
     mov (dpmi_ss), ss
     mov ss, (psegds)
-    mov sp, dosstack
+    o32 mov esp, dosstack      ! clear the upper half for 32-bit stack segments
     sti
     pusha
 
