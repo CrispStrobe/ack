@@ -2046,7 +2046,19 @@ static int ra_quad(struct e_instr* p)
 		case op_dvf: return four && ra_quad2(".dvf4", 0);
 		case op_cmf: return four && ra_quad2(".cmf4", 1);
 		case op_adi: case op_adu: return four && ra_quad2(".adi4", 0);
-		case op_sbi: case op_sbu: return four && ra_quad2(".sbi4", 0);
+		case op_sbi: case op_sbu:
+			if (four && nv >= 2 && vs[nv - 1].k == VC && vs[nv - 2].k == VC)
+			{
+				/* minus a constant: plus its negative (one routine
+				 * less to link where .adi4 is) */
+				unsigned long c = ((unsigned long)(vs[nv - 2].v & 0xffff) << 16)
+				    | (unsigned long)(vs[nv - 1].v & 0xffff);
+				c = (0 - c) & 0xffffffffUL;
+				vs[nv - 2].v = (long)(c >> 16);
+				vs[nv - 1].v = (long)(c & 0xffff);
+				return ra_quad2(".adi4", 0);
+			}
+			return four && ra_quad2(".sbi4", 0);
 		case op_mli: case op_mlu: return four && ra_quad2(".mli4", 0);
 		case op_dvi: return four && ra_quad2(".dvi4", 0);
 		case op_dvu: return four && ra_quad2(".dvu4", 0);
@@ -2054,6 +2066,23 @@ static int ra_quad(struct e_instr* p)
 		case op_rmu: return four && ra_quad2(".rmu4", 0);
 		case op_cmi: return four && ra_quad2(".cmi4", 1);
 		case op_cms:
+			if (four && nv >= 4 && vs[nv - 1].k == VC && vs[nv - 2].k == VC
+			    && !(vs[nv - 1].v & 0xffff) && !(vs[nv - 2].v & 0xffff))
+			{
+				/* against 0: the OR of the bytes, nothing linked */
+				pop_n(2);
+				flush_below(2);
+				if ((q = quad_in(nv - 2)) < 0)
+					place_quad(nv - 2, q = Q47);
+				emitf("\tmov a,%s\n\torl a,%s\n\torl a,%s\n\torl a,%s\n"
+				       "\tmov %s,a\n\tmov %s,#0\n",
+				    rn(qlo[q], 0), rn(qlo[q], 1), rn(qhi[q], 0), rn(qhi[q], 1),
+				    rn(qlo[q], 0), rn(qlo[q], 1));
+				pop_n(2);
+				push_vr(qlo[q]);
+				vs[nv - 1].hi = 0x100;
+				return 1;
+			}
 			if (!four || !ra_quad2(".cms4", 1))
 				return 0;
 			vs[nv - 1].hi = 2; /* 0 or 1 */
