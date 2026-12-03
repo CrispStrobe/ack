@@ -1,0 +1,83 @@
+{
+  "base": "b98cfcae083977f92fdeff0f493d6de2cf898d13",
+  "commands": [
+    {
+      "command": [
+        "node",
+        "tests/wasm/data-models.mjs"
+      ],
+      "exitCode": 0,
+      "output": "Declared data model API: 129 controls passed across 23 targets\n"
+    },
+    {
+      "command": [
+        "node",
+        "tests/wasm/external-em-requests.mjs"
+      ],
+      "exitCode": 0,
+      "output": "PASS header-parser \nPASS readable-em44 \nPASS readable-em44-linux386 \nPASS readable-em22 \nPASS readable-em22-cpm \nPASS readable-em22-pc86 \nPASS em44-refuses-pc86 \nPASS compact-em44 \nPASS two-modules \nPASS missing-model \nPASS unqualified-model \nPASS missing-runtime \nPASS unqualified-runtime \nPASS unqualified-target \nPASS em22-refuses-linux386 \nPASS header-model-mismatch \nPASS missing-header \nPASS not-compact-em \nPASS non-em-entrypoint \nPASS explicit-non-em-entrypoint \nPASS defines-refused \nPASS model-without-em-language \nPASS c-request-keeps-em-auxiliary \nPASS runner-accepts-em44-image \nPASS runner-refuses-non-em \nPASS runner-accepts-em22-image \nPASS runner-refuses-em24 \nPASS runner-refuses-reserved-file \nPASS runner-refuses-path-file \nPASS runner-refuses-step-option \nPASS runner-accepts-instruction-limit \nPASS runner-refuses-instruction-limit-zero \nPASS runner-refuses-instruction-limit-negative \nPASS runner-refuses-instruction-limit-fraction \nPASS runner-refuses-instruction-limit-string \nPASS runner-refuses-instruction-limit-nan \nPASS runner-refuses-instruction-limit-infinite \nPASS runner-refuses-instruction-limit-null \nPASS runner-refuses-instruction-limit-over-maximum \nPASS runner-refuses-instruction-limit-unsafe \nPASS runner-accepts-absent-instruction-limit \nPASS runner-refuses-oversized-stdin \nexternal-em requests: 42/42 passed\n"
+    },
+    {
+      "command": [
+        "python3",
+        "tests/wasm/build.py"
+      ],
+      "exitCode": 0,
+      "output": "...............................\n----------------------------------------------------------------------\nRan 31 tests in 0.116s\n\nOK\n"
+    },
+    {
+      "command": [
+        "python3",
+        "tests/wasm/data_model.py"
+      ],
+      "exitCode": 0,
+      "output": "................\n----------------------------------------------------------------------\nRan 16 tests in 0.085s\n\nOK\n"
+    },
+    {
+      "command": [
+        "python3",
+        "tests/wasm/data_model_package.py"
+      ],
+      "exitCode": 0,
+      "output": "................\n----------------------------------------------------------------------\nRan 16 tests in 0.457s\n\nOK\n"
+    },
+    {
+      "command": [
+        "python3",
+        "scripts/generate-target-data-models.py",
+        "--check"
+      ],
+      "exitCode": 0,
+      "output": "Declared data model table: 23 targets match\n"
+    },
+    {
+      "command": [
+        "node",
+        "tests/wasm/targets.mjs"
+      ],
+      "exitCode": 0,
+      "output": "Wasm target API: 50 controls passed\n"
+    },
+    {
+      "command": [
+        "node",
+        "tests/wasm/requests.mjs"
+      ],
+      "exitCode": 0,
+      "output": "Wasm request API: 22/22 controls passed\n"
+    },
+    {
+      "command": [
+        "node",
+        "tests/wasm/offline-contract.mjs"
+      ],
+      "exitCode": 0,
+      "output": "{\n  \"passed\": 20,\n  \"failed\": 0,\n  \"failures\": []\n}\n"
+    }
+  ],
+  "candidate": "1674d25783424c50e95b84328f6faa66614231e8",
+  "tree": "6400d13e3566b38d61a969d6e02f4f731680c98a",
+  "python": "Python 3.12.16",
+  "node": "v24.22.3",
+  "localTreeMatchesPublishedTree": true
+}

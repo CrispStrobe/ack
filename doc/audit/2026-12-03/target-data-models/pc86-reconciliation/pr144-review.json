@@ -1,0 +1,400 @@
+{
+  "schemaVersion": 1,
+  "repository": "CrispStrobe/ack",
+  "pullRequest": 144,
+  "observedAtUtc": "2026-12-03 16:49:46 UTC",
+  "scope": "Read-only exact Git diff, GitHub workflow metadata, publication log and small retained external-EM receipt. No repository edits or test/compiler reruns.",
+  "result": "No direct implementation conflict found; new combined source needs focused integration controls and its own explicitly identified hosted evidence.",
+  "sources": {
+    "base": {
+      "revision": "fcb1bb595a5f8d8a50963127993ff999cd42dead",
+      "tree": "7fb24ec9128168c13cf162b65434acdb9efab69c"
+    },
+    "pr144Head": {
+      "revision": "e25ea3942d14de7a4eaeb6d694adc8b8e2e33fe1",
+      "tree": "c6603075f44285c60f01750cfc8aa44db8da51f8"
+    },
+    "pr144Merge": {
+      "revision": "b98cfcae083977f92fdeff0f493d6de2cf898d13",
+      "tree": "c6603075f44285c60f01750cfc8aa44db8da51f8"
+    },
+    "sc01ReviewedComposition": {
+      "revision": "88234b3245355ddece977cda4cb10a8d9ef58cdc",
+      "tree": "be33470099592bc4b9b55b0f802da986d4a74323"
+    },
+    "sc01DocumentationCloseout": {
+      "revision": "e6859226bdc608cf8fae5b276dd119da0c1445b1",
+      "tree": "c5c0b5d7d646eac1d6b6d6e7aa692955eadcfc54"
+    },
+    "w64Reconciliation": {
+      "revision": "a8e103441c707be89c304fbdf936ddb209c142e0",
+      "tree": "ce4efc81afd9649b3239dcb3f6f85f074d0fb44e",
+      "parents": [
+        "33fe687592ae73fd49b5d6880a4d001629654900",
+        "88234b3245355ddece977cda4cb10a8d9ef58cdc"
+      ]
+    }
+  },
+  "exactDiff": {
+    "files": 7,
+    "additions": 48,
+    "deletions": 15,
+    "changedPaths": [
+      ".github/workflows/brickwright-wasm-release.yml",
+      "doc/EXTERNAL-EM.md",
+      "doc/WASM.md",
+      "scripts/build-wasm.py",
+      "tests/wasm/external-em-requests.mjs",
+      "tests/wasm/external-em.mjs",
+      "wasm/ack.mjs"
+    ],
+    "headAndMergeTreesIdentical": true,
+    "effects": [
+      "Adds pc86 to the EM22 target catalog in the package builder and public request admission; EM44 continues to reject pc86.",
+      "Adds two request controls and readable O0/O1 plus compact PC86 live cases.",
+      "Release workflow builds and supplies the native PC86 emulator for boot-banner, exact console and halt-marker observations.",
+      "No compiler backend, native runtime, target descriptor, EM interpreter or emulator implementation changes."
+    ],
+    "pathsOverlappingW64DeltaFrom88234": []
+  },
+  "workflowSnapshots": {
+    "e25ea394Push": [
+      {
+        "id": 47150005423,
+        "name": "C/C++ CI",
+        "status": "completed",
+        "conclusion": "success"
+      },
+      {
+        "id": 47150005317,
+        "name": "Wasm hosted compiler",
+        "status": "in_progress",
+        "conclusion": null
+      },
+      {
+        "id": 47150005314,
+        "name": "cuf64 runtime",
+        "status": "in_progress",
+        "conclusion": null
+      },
+      {
+        "id": 47150005090,
+        "name": "Brickwright DOS and CP/M compile matrix",
+        "status": "completed",
+        "conclusion": "success"
+      }
+    ],
+    "b98cfcaePush": [
+      {
+        "id": 47150159724,
+        "name": "Brickwright DOS and CP/M compile matrix",
+        "status": "in_progress",
+        "conclusion": null
+      },
+      {
+        "id": 47150158445,
+        "name": "Wasm hosted compiler",
+        "status": "in_progress",
+        "conclusion": null
+      },
+      {
+        "id": 47150159075,
+        "name": "Compiler packages and versioned releases",
+        "status": "in_progress",
+        "conclusion": null
+      },
+      {
+        "id": 47150158668,
+        "name": "Brickwright ACK Wasm package",
+        "status": "completed",
+        "conclusion": "success"
+      },
+      {
+        "id": 47150158542,
+        "name": "C/C++ CI",
+        "status": "in_progress",
+        "conclusion": null
+      },
+      {
+        "id": 47150158459,
+        "name": "cuf64 runtime",
+        "status": "completed",
+        "conclusion": "success"
+      }
+    ],
+    "releaseJobs": [
+      {
+        "id": 144409071790,
+        "name": "package",
+        "status": "completed",
+        "conclusion": "success",
+        "run_id": 47150158668,
+        "logs_url": null,
+        "steps": [
+          {
+            "name": "Set up job",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 1
+          },
+          {
+            "name": "Run actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 2
+          },
+          {
+            "name": "Check release source",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 3
+          },
+          {
+            "name": "Run actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 4
+          },
+          {
+            "name": "Verify runtime archive ordering",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 5
+          },
+          {
+            "name": "Install build dependencies",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 6
+          },
+          {
+            "name": "Install pinned Emscripten",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 7
+          },
+          {
+            "name": "Check out the pinned 8051 emulator",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 8
+          },
+          {
+            "name": "Build the 8051 test runner",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 9
+          },
+          {
+            "name": "Build and verify the archive",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 10
+          },
+          {
+            "name": "Qualify external EM on the packaged compiler and execution targets",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 11
+          },
+          {
+            "name": "Generate release checksums",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 12
+          },
+          {
+            "name": "Run actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 13
+          },
+          {
+            "name": "Run actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 14
+          },
+          {
+            "name": "Post Run actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 27
+          },
+          {
+            "name": "Post Run actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 28
+          },
+          {
+            "name": "Complete job",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 29
+          }
+        ]
+      },
+      {
+        "id": 144419777359,
+        "name": "publish",
+        "status": "completed",
+        "conclusion": "success",
+        "run_id": 47150158668,
+        "logs_url": null,
+        "steps": [
+          {
+            "name": "Set up job",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 1
+          },
+          {
+            "name": "Run actions/download-artifact@634f93cb2916e3fdff6788551b99b062d0335ce0",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 2
+          },
+          {
+            "name": "Publish the source-addressed release",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 3
+          },
+          {
+            "name": "Complete job",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 4
+          }
+        ]
+      }
+    ],
+    "fullHostedProgress": {
+      "head": {
+        "runId": 47150005317,
+        "jobId": 144408522220,
+        "lastSuccessfulStep": 50,
+        "activeStep": 51,
+        "activeStepName": "Compare every advertised language and target in Node and three browsers"
+      },
+      "merge": {
+        "runId": 47150158445,
+        "jobId": 144409069752,
+        "lastSuccessfulStep": 50,
+        "activeStep": 51,
+        "activeStepName": "Compare every advertised language and target in Node and three browsers"
+      },
+      "note": "Progress sample precedes final run-status sample. Both full hosted runs remain in progress; neither is a complete pass."
+    }
+  },
+  "releaseEvidence": {
+    "runId": 47150158668,
+    "source": "b98cfcae083977f92fdeff0f493d6de2cf898d13",
+    "releaseUrl": "https://github.com/CrispStrobe/ack/releases/tag/brickwright-wasm-b98cfcae083977f92fdeff0f493d6de2cf898d13",
+    "publicationObservedInLog": true,
+    "artifacts": [
+      {
+        "id": 15749741625,
+        "name": "brickwright-ack-wasm",
+        "size_in_bytes": 13748564,
+        "url": "https://api.github.com/repos/CrispStrobe/ack/actions/artifacts/15749741625",
+        "archive_download_url": "https://api.github.com/repos/CrispStrobe/ack/actions/artifacts/15749741625/zip",
+        "expired": false,
+        "created_at": "2026-12-03T16:39:09Z",
+        "expires_at": "2027-03-03T16:24:19Z",
+        "updated_at": "2026-12-03T16:39:09Z",
+        "digest": "sha256:52a62b6825896f3365dc4831f484fb72f8dd962f9048e3e69cbe7a11db8ef559",
+        "workflow_run": {
+          "id": 47150158668,
+          "repository_id": 1476300213,
+          "head_repository_id": 1476300213,
+          "head_branch": "main",
+          "head_sha": "b98cfcae083977f92fdeff0f493d6de2cf898d13"
+        }
+      },
+      {
+        "id": 15749268446,
+        "name": "brickwright-external-em-qualification",
+        "size_in_bytes": 1055,
+        "url": "https://api.github.com/repos/CrispStrobe/ack/actions/artifacts/15749268446",
+        "archive_download_url": "https://api.github.com/repos/CrispStrobe/ack/actions/artifacts/15749268446/zip",
+        "expired": false,
+        "created_at": "2026-12-03T16:39:11Z",
+        "expires_at": "2027-03-03T16:24:19Z",
+        "updated_at": "2026-12-03T16:39:11Z",
+        "digest": "sha256:c5bc3e2550bbe12c7d32252b5a198bb7f90f0c2fa12997e2aec6c2284ea3c6e4",
+        "workflow_run": {
+          "id": 47150158668,
+          "repository_id": 1476300213,
+          "head_repository_id": 1476300213,
+          "head_branch": "main",
+          "head_sha": "b98cfcae083977f92fdeff0f493d6de2cf898d13"
+        }
+      }
+    ],
+    "retainedReceipt": {
+      "artifactId": 15749268446,
+      "bytes": 1055,
+      "sha256": "c5bc3e2550bbe12c7d32252b5a198bb7f90f0c2fa12997e2aec6c2284ea3c6e4",
+      "downloadedZip": "pr144-external-em-qualification.zip",
+      "json": "pr144-external-em.json",
+      "digestMatchesGitHub": true,
+      "controlCount": 25,
+      "passed": 25,
+      "failed": 0,
+      "fixtureShaMatchesExactSource": true,
+      "nativeOracle": true,
+      "linux386Runner": false,
+      "pc86Controls": [
+        "readable-em22-pc86-O0",
+        "readable-em22-pc86-O1",
+        "compact-em22-pc86"
+      ],
+      "pc86ImageSha256": "2744bc5baab2a7ffb63d7218e845a8be3b38c8bbf13dd350ee488b3ea410748d",
+      "pc86ConsoleSha256": "777308a1661207bc8a3be0f8ee65735fb9a29bdf2308ce8931d99e589419d79b",
+      "pc86ConsoleHashMatchesExactSourceExpectedLFCR": true,
+      "readableO0O1NativeByteEqualityRecorded": true,
+      "limits": [
+        "Receipt retains hashes rather than raw PC86 images/stdout; independent byte replay was not possible from this small artifact.",
+        "Native emulator observation is framed console plus halt marker, not a guest exit-code or browser-execution qualification.",
+        "Release package job log fetch returned Transport closed; exact source is associated by artifact workflow_run.head_sha, commit-filtered workflow query and source-addressed publication log. No independent checkout-log verification claimed.",
+        "PR body says 21 live controls; actual retained receipt contains 25."
+      ]
+    }
+  },
+  "integrationAssessment": {
+    "sc01": [
+      "SC01 validates per-model word/pointer metadata in runtime.mjs; PC86 already has a source-declared 2/2 model. The new route is structurally compatible.",
+      "The old 124 metadata controls omit externalEm PC86 membership even though the general 23-target metadata fixture includes PC86. Explicit PC86 model admission/subset and isolated word/pointer contradiction controls are a useful focused closure.",
+      "08db source artifacts remain valid for their original implementation, but cannot be relabeled as testing a new SC01+#144 composition.",
+      "Statements limiting every post-08db change to Markdown and #143 files apply only through 88234/e685, not to the subsequent merge of #144."
+    ],
+    "w64": [
+      "a8 already contains 88234 as a parent. Its W64-specific changed-path set has no intersection with the seven #144 paths.",
+      "W64 alters the C frontend and native runtime/backend behavior, so neither the 08db SC01 evidence nor b98 release evidence substitutes for W64 combined-source CI.",
+      "A single later full hosted run on W64+SC01+#144 can cover the final combined package and avoid a redundant full SC01-only rebuild."
+    ],
+    "actualExecutionGap": "The ordinary full-Wasm external-EM command at b98 does not pass --pc86-emu. It checks PC86 image structure/byte identity but only the release workflow boots those external-EM images. Supplying the already-built emulator in ordinary CI closes that gap."
+  },
+  "recommendedGates": {
+    "beforeSC01Integration": [
+      "Pass the planned focused metadata controls (129 proposed), existing request controls and builder/package metadata regressions on the reconciled source.",
+      "Retain the #144 route and release workflow, add --pc86-emu to the ordinary full-Wasm external-EM command using the already-built emulator.",
+      "Update stale native-only route wording and source-composition claims. Label this a reviewed integration checkpoint while fresh combined hosted qualification remains pending."
+    ],
+    "finalCombinedDelivery": [
+      "Preserve ongoing a8 qualification as its own evidence; then merge the reconciled SC01/#144 checkpoint into W64 and push normal CI on one exact combined revision.",
+      "Before merging #134, require that combined source's applicable Linux, numerical, consumer and full-Wasm gates, plus retained package/layout/PC86 receipts, to pass.",
+      "Guard final head/tree composition and preserve actual workflow and artifact identities; investigate executed failures before delivery."
+    ],
+    "separateSC01FullRebuildRequired": false,
+    "rationale": "Focused source-model integration controls plus separately passed SC01 and #144 package evidence support the intermediate merge. Final full combined W64 qualification covers the new composition; an additional SC01-only full rebuild would repeat unchanged compiler/runtime coverage.",
+    "nonClaims": [
+      "No new integer64/address64/native64 capability.",
+      "No PC86 execution inside browser engines.",
+      "No complete hosted pass on b98/e25 while their workflows remain running.",
+      "No prior artifact relabeled as the new combined source."
+    ]
+  }
+}
