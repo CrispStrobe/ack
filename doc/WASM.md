@@ -56,6 +56,37 @@ hardware. Native CPU/model execution evidence is recorded separately from
 native/hosted artifact equality; desktop browser gates do not establish
 physical hardware, mobile or embedded-webview behavior.
 
+## Run an external EM program
+
+Compilers outside ACK can hand readable (`.e`) or compact (`.k`) EM44 modules
+to the hosted compiler and run the result in the full EM interpreter. The
+contract is [External EM ingress](EXTERNAL-EM.md): the request names the model
+and runtime explicitly; nothing is inferred from a filename.
+
+```js
+import { createCompiler, getCompilerCapabilities } from './ack.mjs';
+import { createEmRunner } from './em.mjs';
+const { externalEm } = await getCompilerCapabilities();   // models, runtimes, targets
+const compiler = createCompiler();
+const { artifact } = await compiler.compile({
+  language: 'em', model: 'em44', runtime: 'c', target: 'em44',
+  files: { 'program.e': emText }, optimize: 1,
+});
+const runner = createEmRunner();
+const { stdout, exitCode, files, messages } = await runner.run({ artifact, stdin: '' });
+```
+
+`linux386` is the other qualified target for the same modules; its output is a
+native executable, not something this runner executes. The runner accepts only
+EM44 load images, starts a fresh worker and interpreter instance per run,
+verifies the packaged interpreter's size/SHA-256 before executing it, and
+exposes no host environment or directories: the program sees a flat working
+directory holding the image, optional input `files` and anything it creates.
+`messages` is the interpreter's `int.mess` diagnostic file. The interpreter has
+no instruction budget, so the deadline (`timeoutMs`, default 30 s), an
+`AbortSignal` and `maxOutputBytes` (default 1 MiB) bound a run by terminating
+its worker; a guest's nonzero exit is a result, not an error.
+
 ## Run a compiled CP/M application
 
 The new package's `cpm.mjs` exports `createCpmRunner()` independently of
