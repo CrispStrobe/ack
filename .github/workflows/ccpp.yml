@@ -320,6 +320,17 @@ jobs:
       run: python3 scripts/test-asm51toack.py --staging .obj/staging --json .obj/asm51-macros.json
     - name: i51asm front end over the ASM51, sdas8051 and ACK syntaxes (M5.1)
       run: python3 scripts/test-i51asm.py --staging .obj/staging
+    - name: Three-way check against the independent asm51 assembler (M5.1)
+      env:
+        # github.com/CrispStrobe/asm51, pinned; bump deliberately
+        ASM51_SHA: 0e978254bd6370b881c9c5c212bd93ac68935aa6
+      run: |
+        git clone --quiet https://github.com/CrispStrobe/asm51 .obj/asm51
+        git -C .obj/asm51 checkout --quiet "$ASM51_SHA"
+        make -C .obj/asm51 asm51
+        python3 scripts/test-asm51toack.py --staging .obj/staging --asm51 .obj/asm51/asm51
+        python3 scripts/test-sdas2ack.py --staging .obj/staging --asm51 .obj/asm51/asm51
+        python3 scripts/test-i51asm.py --staging .obj/staging --asm51 .obj/asm51/asm51
     - name: Preserve ASM51 reference and independent macro controls
       if: always()
       uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2

@@ -3,12 +3,18 @@
 (I51-PLAN M5.1).
 
     test-sdas2ack.py --staging <ack prefix> [--plat stc12] [--sdas sdas8051 --sdld sdld]
+                     [--asm51 PATH]
 
 For each mach/i51/tests/sdas/*.asm: assemble and link with sdas8051 and
 sdld (code at 0), and convert, assemble with ACK's i51 as and link with
 em_led with the section bases the converter gives (one section per
 .org). Every byte sdas8051 defines must be the same in ACK's image,
 and ACK's image may only hold zeros (.org padding) anywhere else.
+
+With --asm51 PATH (the independent clean-room assembler from
+github.com/CrispStrobe/asm51) each source is also assembled by asm51 in its
+sdas dialect, and asm51's image must equal sdas8051's exactly: ACK image ==
+asm51 image == sdas8051 reference.
 """
 import argparse
 import shutil
@@ -42,6 +48,8 @@ def main():
     p.add_argument("--plat", default="stc12")
     p.add_argument("--sdas", default=shutil.which("sdas8051"))
     p.add_argument("--sdld", default=shutil.which("sdld"))
+    p.add_argument("--asm51", type=Path,
+                   help="also require the independent asm51 assembler's image to match")
     args = p.parse_args()
     if not (args.sdas and args.sdld):
         p.error("needs sdas8051 and sdld")
@@ -65,6 +73,10 @@ def main():
                 run([led, *flags, "-o", "a.out", "a.o"], tmp)
                 run([sys.executable, "-I", root / "scripts/i51-aout2ihx.py", "a.out", "a.ihx"], tmp)
                 mine = ihx(tmp / "a.ihx")
+                theirs = None
+                if args.asm51:
+                    run([args.asm51.resolve(), "-x", "sdas", "-o", "x.hex", "t.asm"], tmp)
+                    theirs = ihx(tmp / "x.hex")
                 got = bytes(mine.get(a, 0) for a in range(max(mine) + 1)) if mine else b""
             except RuntimeError as e:
                 print(f"{src.name:24} FAIL: {e}")
@@ -72,18 +84,25 @@ def main():
                 continue
             bad = [a for a, b in want.items() if a >= len(got) or got[a] != b]
             extra = [a for a in range(len(got)) if a not in want and got[a] != 0]
-            if bad or extra:
+            if theirs is not None and theirs != want:
+                failures += 1
+                a = min(a for a in set(want) | set(theirs) if want.get(a) != theirs.get(a))
+                print(f"{src.name:24} FAIL: asm51 differs from sdas at 0x{a:04x}: "
+                      f"asm51 {theirs.get(a)}, sdas {want.get(a)}")
+            elif bad or extra:
                 failures += 1
                 a = (bad or extra)[0]
                 print(f"{src.name:24} FAIL: {len(bad)} bytes differ, {len(extra)} extra; "
                       f"first at 0x{a:04x}: ack {got[a] if a < len(got) else None}, "
                       f"sdas {want.get(a)}")
             else:
-                print(f"{src.name:24} {len(want)} bytes identical")
+                print(f"{src.name:24} {len(want)} bytes identical"
+                      + (" (ACK, asm51, sdas8051)" if args.asm51 else ""))
     if failures:
         print(f"FAIL: {failures} fixture(s)")
         return 1
-    print("PASS: every fixture assembles to sdas8051's bytes")
+    print("PASS: every fixture assembles to sdas8051's bytes"
+          + (", in ACK and in asm51" if args.asm51 else ""))
     return 0
 
 

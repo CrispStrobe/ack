@@ -3,11 +3,11 @@
 This SC01 increment exposes the default layouts already selected by ACK's
 platform descriptors. Its starting source is `4dd50ab9a`, which
 includes the merged external-EM browser work in PR #133. The continuation
-reconciles `main` through `bb0d1663938393261f4fec6c9434c8d1d2c0e217`, including
+reconciles `main` through `fcb1bb595a5f8d8a50963127993ff999cd42dead`, including
 the EM22, instruction-budget, native PC/8086 and i51 changes in #131 and
-#137–#142. The independent W64 repairs (#134), MINIX68K pilot (#127),
-desktop roadmap (#139) and asm51 cross-check (#143) retain their separate
-implementation and qualification boundaries.
+#137–#143, together with the reconciled desktop roadmap #139. The
+independent W64 repairs (#134) and MINIX68K pilot (#127) retain their
+separate implementation and qualification boundaries.
 
 ## Scope
 

@@ -2,17 +2,25 @@
 
 ## Current integration scope — 3 December 2026
 
-ACK's original planning baseline is `ea20570b`; publication preflight observed
-`main` at `13eee468` after #128 merged, with `default` still at `ea20570b`.
-The native/Wasm compiler, 23-target catalog, full EM22/24/44 runtime, five native
-i51/STC destinations and CP/M browser execution worker are implemented.
-DOS86/DOS386 matrix evidence remains bound to source `51c3e61b`, with 132
-excluded execution cells. The merged DOS386 loader repair has its own source/
-consumer gate; the earlier matrix and published `4c9ee7a2` package do not
-qualify changed code. #127's MINIX68K C pilot remains open. The 29 November
-inventory and repair-candidate narrative below are retained **historical**
-evidence; their missing-target and pending-browser statements are not the
-current map.
+The current reconciliation is **3 December 2026**, at main
+`bb0d1663938393261f4fec6c9434c8d1d2c0e217`. The native/Wasm compiler,
+23-target catalog, full EM22/24/44 runtime, five native i51/STC destinations
+and CP/M execution worker are implemented. Merged #133 additionally supplies
+public external `.e`/`.k` EM44 ingress and a full worker; #135 adds its
+publication gate, #137/#140 extend native/Wasm EM22/CP-M, #141 adds native
+pc86, and #138 adds deterministic instruction budgeting. The editor Run action
+remains CP/M-only, and a complete Cowgol/CrispBASIC external-EM producer plus
+three-browser runner gate is still integration work.
+
+Original planning base `ea20570b`, the later #128 merge at `13eee468`, the
+DOS86/DOS386 matrix qualifying source `51c3e61b` (132 excluded cells) and
+published package `4c9ee7a2` retain their historical identities. The
+[published EM44-capable Wasm package](https://github.com/CrispStrobe/ack/releases/tag/brickwright-wasm-4dd50ab9ad4d7674fbc9211ce984bfaf31220c38)
+is source-bound to `4dd50ab9`; no old receipt automatically qualifies newer
+code. #127's MINIX68K C pilot and #134/#136 remain open at this intake;
+see [the exact candidate inventory](../PLAN.md). The 29 November inventory
+and repair-candidate narrative below are **historical** evidence, not the
+current target/API map.
 
 The [shared roadmap](SHARED-TOOLCHAIN-ROADMAP.md) adds these integration tasks.
 ACK owns supplier contracts/artifacts; Brickwright/media-lab/bw-board own their
@@ -26,7 +34,7 @@ No consumer pin or advertised editor route changes through this plan update.
 | SC02, SC06 | Reuse existing host I/O and i51/debug metadata; define byte/session/lifecycle and source-stepper adapters. Test EOF, cancellation, stale maps, worker restart and unsupported operations; keep existing spec-004/ucsim follow-up separate. |
 | SC03 | Share minimized semantic/ABI fixtures and comparable resource benchmarks. Keep BBC BASIC and ACK BASIC distinct; retain wrong-output, overflow, capacity and main/ISR/stack controls. |
 | SC04, SC05, SC07 | Bind complete supplier/provider packages and dependency roles, verify staged publication/relocation, and qualify downstream pinned updates in their actual machine/OS environment. Test changed runtime/bytes and stale evidence rejection. |
-| EM01–EM06 | Publish external EM profiles; add Cowgol direct EM and compact then rich CrispBASIC routes; package browser ingress and the existing full interpreter; qualify native/mixed-language ABI. Full EM images, intermediate `.e` and native artifacts have different format/run contracts. |
+| EM01–EM06 | Extend delivered EM44 ingress/runner and the bounded Cowgol/compact CrispBASIC pilots into complete native/Node/three-browser toolchains; qualify rich lowering and native/mixed-language ABI separately. Full EM images, intermediate `.e` and native artifacts have different format/run contracts. |
 | W64-1–W64-4 | Stage exact64 values/helpers, separate wide word/pointer/image models, Linux x86_64/AArch64 outputs and consumer adoption. Display widths/ISA independently and reject incompatible versions or resource claims. |
 
 **Dependencies and done:** use EM01/SC01 before consumer implementations,
@@ -37,6 +45,45 @@ handoff already exists for selected targets; rich C99 compatibility remains a
 separate EM04 project. See [current PLAN](../PLAN.md),
 [remaining execution](WASM-REMAINING-EXECUTION-PLAN.md) and
 [DOS386 scope](WASM-DOS386-MATRIX-PLAN.md) before overlapping changes.
+
+## Desktop and full-runtime delivery continuation
+
+The [canonical milestone](SHARED-TOOLCHAIN-ROADMAP.md#integrated-em44-and-desktop-delivery)
+and [release gates](RELEASING.md#planned-desktop-release-qualification) use the
+existing IDs. No consumer pin or production UI changes through this document.
+
+- [ ] ACK (EM01/EM05, SC01/SC02): supply one versioned full native/Wasm
+  semantic core, standalone runner and compatibility manifest; port native
+  Windows services and qualify Apple Silicon/Linux AArch64 along with the
+  other desktop cells. Keep full interpreter, compact EMVM and CP/M worker
+  visibly separate in consumer selection and artifact validation.
+- [ ] Cowgol/CrispBASIC and Brickwright (EM02/EM03/EM05, SC03/SC07): execute
+  the complete first 8/16/32-bit Cowgol and compact checked32 BASIC paths in
+  CLI, Node, Chromium, Firefox and WebKit with all frontend/stage/runtime
+  assets. Require exact output/status/files, semantic failures, offline cold
+  start and recovery. Their source-bound pilots are progress; generated EM
+  alone is not a complete browser application route. Rich EM04 stays separate.
+- [ ] ACK and UI adapters (SC02/SC06): preserve the delivered instruction
+  budget, bound host operations and add a shared source-map/breakpoint/step/
+  frame/value protocol, beginning with
+  unoptimized EM44. Retain wall deadlines/cancel for blocked services, stale-map
+  refusal and fresh-session restart. Existing interpreter traces and i51 maps
+  are inputs, not evidence that the whole debugger is shipped.
+- [ ] Suppliers and consumers (SC04/SC05/SC07/SC08): publish durable SDK,
+  runner and named application releases with exact source/provider/runtime
+  identity, MIT/BSD/Apache production-dependency goals, optional/reference
+  copyleft roles, installation/relocation and signed-asset verification.
+  Display temporary CI artifacts separately from supported release downloads.
+- [ ] ACK and target consumers (EM06/W64-1–W64-4): keep exact64 helpers,
+  new wide-address formats and native64 OS/ABI ports independent. Linux
+  x86_64/AArch64 precede prioritized macOS ARM64, separate Intel macOS,
+  Windows x64 then ARM64. Linux RV64, FreeBSD and RP2350 require the canonical
+  use-case/architecture/runtime/dependency gates before any UI support label.
+
+**Acceptance:** a consumer verifies the exact release it launches, makes host,
+output and execution profile distinguishable, rejects incompatible/missing
+assets, and passes its own actual guest environment. A desktop EM release
+cannot close DOS DPMI, MINIX/PDP/Darwin/VideoCore or physical-board gates.
 
 ## Historical integration baseline — 29 November 2026
 

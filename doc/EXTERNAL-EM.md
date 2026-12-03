@@ -4,7 +4,10 @@ ACK's lower pipeline — EM encoding, optimisation, code generation, assembly,
 linking and the EM interpreter — can serve compilers that are not part of
 ACK. Such a producer emits **readable EM** (`.e`) and lets ACK do the rest.
 This document is the contract those producers (Cowgol's EM backend,
-CrispBASIC's compact EM route) build against.
+CrispBASIC's compact EM route) build against. Both have bounded native EM44
+pilots; their exact integration/evidence boundaries and remaining complete
+toolchain gates are tracked under [EM02](SHARED-TOOLCHAIN-ROADMAP.md#em02) and
+[EM03](SHARED-TOOLCHAIN-ROADMAP.md#em03).
 
 ## Artifacts
 
@@ -95,7 +98,7 @@ python3 scripts/external-em.py --ack .obj/staging/bin/ack \
 
 It refuses an unknown model, a missing or unknown runtime, an unqualified
 target, a non-EM input and a header that does not match the model, then
-validates the EM44 load image header.
+validates the selected destination's load image or executable format.
 
 ## Qualification
 
@@ -147,3 +150,88 @@ The browser route does not offer `pc86`; it is a native destination only.
 Not covered yet: EM24, other native targets (including `msdos86`), `pc86`
 in the browser, a browser-engine gate for the EM runner, and mixed-language
 calls beyond the C runtime.
+
+The reconciliation at main `bb0d1663938393261f4fec6c9434c8d1d2c0e217`
+preserves merged [#137](https://github.com/CrispStrobe/ack/pull/137) native
+EM22/CP-M, [#140](https://github.com/CrispStrobe/ack/pull/140) Wasm EM22,
+[#141](https://github.com/CrispStrobe/ack/pull/141) native pc86 and
+[#138](https://github.com/CrispStrobe/ack/pull/138) instruction budgeting.
+The earlier #133/#135 EM44 API and publication gate remain part of that
+history. Current source and historical release observations are separated in
+[the plan](../PLAN.md) and [release guide](RELEASING.md#desktop-delivery-checkpoint).
+
+## Full interpreter and compact EMVM
+
+These are different execution profiles and products. Their source is already
+present; the next work packages and qualifies the full core consistently
+across hosts rather than inventing another interpreter.
+
+| Route | Current model and useful behavior | Boundary |
+| --- | --- | --- |
+| Native full `em_int` (`util/int`) | EM22/EM24/EM44 on supported POSIX builds; real language-runtime, file/clock/terminal, argument and diagnostic facilities. | Profile-dependent representations and services; native Windows full-runtime port and the six-cell release matrix are not yet qualified. |
+| Full interpreter in Wasm | The existing packaged interpreter core is used by language/runtime qualification. Public `em.mjs` accepts linked EM22/EM44 images, buffered console/arguments/files and an optional instruction budget. | EM24 public ingress and a source-debug session protocol remain open. No host directories or general process API are exposed; working-file quotas need enforcement during guest operations. |
+| Compact `emvm_host` | Integer-only EM22, two-byte word/pointers, constrained memory, POSIX/Wasm file/clock/terminal adapter. | Separate capability and capacity contract; no floating or other pointer models. It is not the native Windows full interpreter. |
+| Original compact UART/embedded `emvm` | Small interpreter core, including original host/embedded build routes and measured constrained fixtures. | Preserve device-specific memory budgets and service restrictions. A host test or a full-runtime desktop release does not qualify a physical MCU. |
+
+The [public runner adapter](../wasm/em-runtime.mjs) currently checks returned
+working-file sizes and counts after execution. Enforcing those limits during
+guest file growth remains part of bounded host-service work; the interpreter's
+instruction counter and wall deadline are separate limits.
+
+The full route is already useful beyond minimal bytecode examples. Existing
+[C I/O](../scripts/test-em-io-widths.py),
+[Pascal pointer](../scripts/test-pascal-pointer-widths.py),
+[Modula-2 I/O](../scripts/test-m2-io-widths.py),
+[Fortran](../scripts/test-fortran-runtime.py),
+[Occam](../scripts/test-occam-runtime.py) and
+[Algol 68S](../scripts/test-a68-runtime.py) checks execute installed runtime
+programs in their declared models. Six language profiles are cataloged on
+EM22; Algol 68S additionally uses EM24/44 rather than EM22. These fixtures
+establish their named behavior, not arbitrary POSIX or language conformance.
+
+Use the full interpreter for deterministic language/runtime comparisons,
+cross-language experiments, historical software, teaching and applications
+whose measured performance and service requirements fit the profile. Measure
+execution, startup/download and memory costs before selecting it for an
+application. EM44's four-byte words/pointers and binary64 floating operations
+do not provide general exact integer64 arithmetic: the current full core's
+integer arithmetic/conversion paths and image initializers still require the
+[W64-1 operation-by-stage work](SHARED-TOOLCHAIN-ROADMAP.md#w64-1).
+
+## Planned shared full-runtime delivery
+
+ACK owns this work under EM01/EM05 and SC01/SC02/SC04/SC06/SC07/SC08; language
+consumers own their bindings and independent expected results. The
+[desktop milestone](SHARED-TOOLCHAIN-ROADMAP.md#integrated-em44-and-desktop-delivery)
+starts with EM44 and can ship before wide-address/native64 backends.
+
+- [ ] Keep one maintained full-interpreter semantic core and version its
+  image/model, runtime/host services and CLI/worker/debug interfaces separately.
+  Define accepted legacy versions and explicit refusal of mixed profile,
+  wrong runtime, malformed lengths, unsupported operations and stale assets.
+- [ ] Build usable native and Wasm runner products with equivalent supported
+  console/files/arguments/status/traps and observable bounds. Port native
+  Windows services and qualify Apple Silicon, Linux AArch64 and the other
+  desktop cells; a compiler-host build alone is insufficient. Preserve the
+  compact EMVM's independent resource profile and refusal behavior.
+- [ ] Extend the delivered instruction budget with executed-work/trap-location
+  reporting and bounded host operations while retaining deadline/cancel termination. Prove
+  exact boundary behavior, infinite-loop rejection, pending I/O cancellation,
+  clean restart and no memory/file/session leakage.
+- [ ] Adapt existing `fil`/`lin`, trace/stop/dump and i51 source metadata into
+  SC06's versioned breakpoint/step/frame/value protocol. Begin with unoptimized
+  EM44 in native and Wasm sessions; reject stale maps and unavailable values,
+  and serialize wide values exactly when W64-1 enables them.
+- [ ] Qualify the actual Cowgol 8/16/32-bit and compact CrispBASIC producer
+  pipelines in CLI, Node and Chromium/Firefox/WebKit. Include all compiler,
+  encoder/optimizer/linker and runtime assets in verified offline packages;
+  preserve their independent arithmetic/error/ownership oracles.
+- [ ] Publish source-bound standalone runner, SDK and named application
+  releases with fresh-machine execution, relocation and signing/verification
+  evidence for every advertised host. Use [the release gates](RELEASING.md#planned-desktop-release-qualification).
+
+Exact64 values and helpers (W64-1/W64-4), 64-bit word/pointer/address models
+with versioned images (W64-2), and native Linux/macOS/Windows ISA/ABI outputs
+(W64-3/EM06) remain separate projects. Eight-byte constants surviving an
+encoder, or a full interpreter running on a 64-bit OS, closes none of those
+operation/model/backend gates.

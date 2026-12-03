@@ -1,17 +1,23 @@
 # Remaining hosted-matrix target execution
 
-Status: originally scoped at `ea20570b`; publication preflight on 3 December
-2026 observed `main` at `13eee468` after DOS386 #128 merged, with `default`
-still at `ea20570b`. DOS386 PR #126 was already merged; its
-[qualifying source `51c3e61b`](WASM-DOS386-MATRIX-2026-12-03.md)
-records 132 excluded execution cells across the five targets below. Open
-[PR #127](https://github.com/CrispStrobe/ack/pull/127) implements a bounded
-native MINIX68K C pilot; review its exact source, four existing C cells and
-controls before promotion. It is not merged and does not qualify the full
-28-cell MINIX matrix. Merged DOS386 #128 retains its separate source and
-downstream-runtime gate; the preceding matrix and published `4c9ee7a2` package
-do not qualify its changed loader. Compilation and hosted/native artifact
-comparisons retain their own evidence; this update adds no execution results.
+Current shared reconciliation: **3 December 2026**, main
+`bb0d1663938393261f4fec6c9434c8d1d2c0e217`. Original scope at `ea20570b`
+and later DOS386 #128 merge at `13eee468` retain their historical boundaries.
+The [qualifying source `51c3e61b`](WASM-DOS386-MATRIX-2026-12-03.md)
+records 132 excluded execution cells across the five targets below. The merged
+public EM22/EM44 ingress, runner, publication and instruction-budget work does
+not close any of these missing guest environments.
+
+Open [#127](https://github.com/CrispStrobe/ack/pull/127), head
+`a6d738d9c168ab4c01394b64383b8ae623d3d7d7`, implements a bounded native
+MINIX68K C pilot; review its exact source, four existing C cells and controls
+before promotion. It is not merged and does not qualify the full 28-cell
+MINIX matrix. DOS386 #128 keeps its own changed-source/downstream-runtime
+gate; old matrix and `4c9ee7a2` package receipts do not qualify it by inheritance.
+Current published Wasm versus native CI/package boundaries and other open
+candidates are recorded in [PLAN.md](../PLAN.md) and
+[RELEASING.md](RELEASING.md#desktop-delivery-checkpoint). This documentation
+update adds no execution results.
 
 ## Existing evidence and missing execution environments
 
@@ -109,3 +115,35 @@ own independent implementation and environment evidence.
 actual guest output/termination and malformed-image, unsupported-service,
 timeout and provenance controls. A scoped C pilot cannot promote other
 languages, full OS behavior, browser guest execution or physical hardware.
+
+## Relationship to modern desktop delivery
+
+ACK owns the guest execution gaps above and the modern full-runtime/backend
+work as separate obligations. The
+[integrated EM44 milestone](SHARED-TOOLCHAIN-ROADMAP.md#integrated-em44-and-desktop-delivery)
+can ship a useful full native/Wasm runner and complete consumer applications
+without waiting for every legacy OS. That sequencing must not remove failed
+or excluded cells from this plan.
+
+- [ ] SC01/SC07/SC08: distinguish modern compiler/runner host cells, existing
+  guest ISA/OS execution, new native-output targets and release availability in
+  catalog adapters and reports. Legacy `osx386`/`osxppc` are not modern macOS
+  Intel/Apple Silicon ABIs; a macOS-hosted EM runner does not execute them.
+- [ ] SC02/SC03/SC06 and EM01/EM05/EM06: share service, malformed-image,
+  budget, debugger and semantic tests where contracts overlap. Preserve each
+  machine's loader/process/syscall requirements and genuine exit/trace oracle;
+  full EM execution cannot substitute for a CPU/OS application's observation.
+- [ ] SC04/SC05/SC07: publish immutable SDK/runner/application products with
+  source-bound provenance, installed/relocated launch and dependency roles.
+  Default MIT/BSD/Apache replacement work and optional/reference copyleft
+  runner choices retain independent feasibility and conformance checks.
+- [ ] W64-1–W64-4: keep exact integer values, wide word/pointer/image formats
+  and modern native64 Linux/macOS/Windows ports independent of the 132
+  historical exclusions. Conditional Linux RV64, FreeBSD and RP2350 proposals
+  enter only through the canonical use-case/ABI/dependency/architecture gates;
+  they add no supported-target or physical-board evidence here.
+
+**Acceptance:** every newly promoted guest has its own current-source retained
+execution evidence; every desktop product has its separate host/release receipt.
+Neither a native compiler build nor the full EM interpreter may turn an
+unimplemented guest environment into a passing cell.
