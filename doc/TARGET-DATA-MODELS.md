@@ -62,6 +62,10 @@ publisher or infer unmeasured runtime behavior.
 During compilation the loader rejects aliased/duplicate filesystem paths and
 verifies the selected platform and frontend descriptor payload hashes before
 installing them in the compiler's virtual filesystem.
+It uses Web Crypto where available and a tested local SHA-256 fallback on
+ordinary HTTP origins; metadata verification does not add a secure-context
+requirement to ordinary compilation. Offline installation keeps its separate
+HTTPS/localhost requirement.
 
 ## Source and package verification
 

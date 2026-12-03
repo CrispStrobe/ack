@@ -1,6 +1,7 @@
 /* Exercise public metadata discovery without loading compiler executables. */
 import assert from 'node:assert/strict';
 import {execFileSync} from 'node:child_process';
+import {createHash} from 'node:crypto';
 import {copyFile, mkdtemp, readFile, rm, writeFile} from 'node:fs/promises';
 import {tmpdir} from 'node:os';
 import {join, sep} from 'node:path';
@@ -134,6 +135,32 @@ for (const path of ['/ack/share/ack/descr/./linux386', '/ack/share/ack/descr//li
     manifest.filesystemInventory.push({path, sha256: 'a'.repeat(64), nativeSha256: 'a'.repeat(64)});
     assert.throws(() => compilerCapabilities(manifest), error => error.code === 'INVALID_PACKAGE');
   });
+}
+
+// HTTP origins lack crypto.subtle. Exercise the same integrity gate against
+// Node's independent SHA-256 oracle, including padding boundaries and binary
+// values, while actually removing both forms of the optional browser API.
+const cryptoProperty = Object.getOwnPropertyDescriptor(globalThis, 'crypto');
+try {
+  for (const crypto of [undefined, {}]) {
+    Object.defineProperty(globalThis, 'crypto', {configurable: true, value: crypto});
+    await verifyDataModelFiles(payload, models.linux386); controls++;
+    for (const length of [0, 1, 3, 55, 56, 63, 64, 65, 119, 120, 127, 128, 129, 1024, 65537]) {
+      const bytes = Uint8Array.from({length}, (_, i) => (i * 197 + length * 37) & 255);
+      const digest = createHash('sha256').update(bytes).digest('hex');
+      const model = structuredClone(models.linux386);
+      model.descriptor.sha256 = digest;
+      const filesystem = structuredClone(payload);
+      filesystem.files[0].data = Buffer.from(bytes).toString('base64');
+      await verifyDataModelFiles(filesystem, model); controls++;
+      model.descriptor.sha256 = (digest[0] === '0' ? '1' : '0') + digest.slice(1);
+      await assert.rejects(verifyDataModelFiles(filesystem, model), error => error.code === 'INVALID_PACKAGE');
+      controls++;
+    }
+  }
+} finally {
+  if (cryptoProperty) Object.defineProperty(globalThis, 'crypto', cryptoProperty);
+  else delete globalThis.crypto;
 }
 
 const temporary = await mkdtemp(join(tmpdir(), 'ack-data-model-api-'));
