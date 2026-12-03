@@ -1,0 +1,12 @@
+{
+  "source": "68ea90ee35ea307e9a7d95fd6a3e03864f769403",
+  "sourceTree": "50332b29b07e97d3fb745a96b21e63cff1894ad8",
+  "prospectivePrMerge": "d42044089a6b8bebc420cdc2eb4a7f6fe26cf385",
+  "prospectivePrTree": "50332b29b07e97d3fb745a96b21e63cff1894ad8",
+  "parents": [
+    "81627adeed23d4f65bbe4de2fd6b3b76e74d815f",
+    "68ea90ee35ea307e9a7d95fd6a3e03864f769403"
+  ],
+  "sameFullTree": true,
+  "scope": "Prospective merge-ref comparison only; no actual job checkout claim."
+}

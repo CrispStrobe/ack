@@ -1,0 +1,334 @@
+{
+  "schema": "ack-late-main-source-preservation-review-v1",
+  "observedAtUtc": "2026-12-03T18:39:09.717472+00:00",
+  "passed": true,
+  "remoteCommitExistence": [
+    {
+      "requestedRevision": "b41bc840e517ec1abeb1805c1c74e44492d357b4",
+      "returnedRevision": "b41bc840e517ec1abeb1805c1c74e44492d357b4",
+      "url": "https://github.com/CrispStrobe/ack/commit/b41bc840e517ec1abeb1805c1c74e44492d357b4",
+      "source": "GitHub connector fetch_commit; local Git objects independently supply complete tree/parent proof"
+    },
+    {
+      "requestedRevision": "68ea90ee35ea307e9a7d95fd6a3e03864f769403",
+      "returnedRevision": "68ea90ee35ea307e9a7d95fd6a3e03864f769403",
+      "url": "https://github.com/CrispStrobe/ack/commit/68ea90ee35ea307e9a7d95fd6a3e03864f769403",
+      "source": "GitHub connector fetch_commit; local Git objects independently supply complete tree/parent proof"
+    }
+  ],
+  "newMain": {
+    "revision": "81627adeed23d4f65bbe4de2fd6b3b76e74d815f",
+    "tree": "a4eeff92ab1a3d05f9165fcd8ef46c8b660f7525",
+    "parents": [
+      "649ced4135eb152b899a38c39b55dff2416b86af",
+      "557e48c6b54aa1a68a11000cbcfa16131c9e31fa"
+    ]
+  },
+  "reconciliations": [
+    {
+      "name": "sc01",
+      "revision": "b41bc840e517ec1abeb1805c1c74e44492d357b4",
+      "tree": "2ef7a649f817b55fd67773350e97ce6fc2788961",
+      "parents": [
+        "0f35b2f235f23bc196a50d1b6d54d8f887ba6ba3",
+        "81627adeed23d4f65bbe4de2fd6b3b76e74d815f"
+      ],
+      "previous": {
+        "revision": "0f35b2f235f23bc196a50d1b6d54d8f887ba6ba3",
+        "tree": "32458d0488ef80f5f2976067884ab2164c0e8234",
+        "parents": [
+          "1674d25783424c50e95b84328f6faa66614231e8",
+          "649ced4135eb152b899a38c39b55dff2416b86af"
+        ]
+      },
+      "totalTrackedEntries": 9648,
+      "changedPaths": [
+        "doc/I51-PARITY.md",
+        "doc/I51-PLAN.md",
+        "lang/cem/libcc.ansi/build.py",
+        "lang/cem/libcc.ansi/head_i51.s",
+        "lang/cem/libcc.ansi/i51/setjmp.s",
+        "mach/i51/README",
+        "mach/i51/be/be.c",
+        "mach/i51/be/case.h",
+        "mach/i51/be/ra.h",
+        "mach/i51/build.py",
+        "mach/i51/tests/cases.c",
+        "util/led/ovl.c"
+      ],
+      "all12IncomingEntriesMatchMainAndIntake": true,
+      "everyOtherEntryMatchesPreviousBranch": true,
+      "retainedPriorEntries": 9636,
+      "exactExpectedCombinedTreeVerified": true,
+      "incomingEntries": [
+        {
+          "path": "doc/I51-PARITY.md",
+          "mode": "100644",
+          "type": "blob",
+          "oid": "03e13085ecfc2439c407cb519edeee8e662c45c4",
+          "sha256": "8d27bea48dbb6bf5a1c3f5dd6174ba667032b0b4579d2ba0d7c8a2cd429b3362"
+        },
+        {
+          "path": "doc/I51-PLAN.md",
+          "mode": "100644",
+          "type": "blob",
+          "oid": "e4ab5a3c6884621269d5fc4ef1eeabb0b28544dd",
+          "sha256": "00b593f28d9845738c5800d50b434da3c6d29a6bd069389dcb05c718dd0fe3ee"
+        },
+        {
+          "path": "lang/cem/libcc.ansi/build.py",
+          "mode": "100644",
+          "type": "blob",
+          "oid": "210b9d596eef22f95c29142cc8513444c4f06e9b",
+          "sha256": "b7754166c1bf230f3d77ed764e122cc86948a9f01a3487368391425d1a62313a"
+        },
+        {
+          "path": "lang/cem/libcc.ansi/head_i51.s",
+          "mode": "100644",
+          "type": "blob",
+          "oid": "aa7df722440c53b21c2dc98718abf304b7769e5c",
+          "sha256": "2b010eed7a3b90ef9c0b234cb4e4f2ce11c4d76fb4040c0adadd62ae21a7170a"
+        },
+        {
+          "path": "lang/cem/libcc.ansi/i51/setjmp.s",
+          "mode": "100644",
+          "type": "blob",
+          "oid": "9663302fa079a9ed09386d18614630859b656fc3",
+          "sha256": "e63f324038aa21153056104d4408772734c643fd4a68fa4ae8584e7309f390d5"
+        },
+        {
+          "path": "mach/i51/README",
+          "mode": "100644",
+          "type": "blob",
+          "oid": "53041c4fcaedccb97c5e2953760732814321940c",
+          "sha256": "4f6e568b14568360de70a006d8762d75541acc9207eeb6f504ae5d61379719f5"
+        },
+        {
+          "path": "mach/i51/be/be.c",
+          "mode": "100644",
+          "type": "blob",
+          "oid": "2f00b3f791c6557f5b44fea035572a9394bd65c9",
+          "sha256": "6c1d75afe0f2d399376361c30f2ad7f002c73ec9ab9218268ac5ca6ac2b198e5"
+        },
+        {
+          "path": "mach/i51/be/case.h",
+          "mode": "100644",
+          "type": "blob",
+          "oid": "e0610033c1fb1968ea50800d10ee63b6dfcb41b4",
+          "sha256": "f3e8776342b2677697a8fc8f77da77f5076f5cb9aa955c9736a6afde4ff728ad"
+        },
+        {
+          "path": "mach/i51/be/ra.h",
+          "mode": "100644",
+          "type": "blob",
+          "oid": "b86bc54bee42e6bc1a093cc24984c248f78db9e9",
+          "sha256": "6c06abdae93176002be899c519a59f83d31985174f3753d7b70945eda08e5055"
+        },
+        {
+          "path": "mach/i51/build.py",
+          "mode": "100644",
+          "type": "blob",
+          "oid": "8edcb63a2250d15bfb39ba4d58e6239f25ea6caa",
+          "sha256": "d8f2458258641052d2aab81947340b9bb6ed05b3583db1ce9aa254f737b46d80"
+        },
+        {
+          "path": "mach/i51/tests/cases.c",
+          "mode": "100644",
+          "type": "blob",
+          "oid": "e00d7972932bbf1654533724aa0f9361a8c9f37a",
+          "sha256": "80c1ad2d45777098bb0400268adf2b076dfb7c95b383ed0c928570ed0f6bf39a"
+        },
+        {
+          "path": "util/led/ovl.c",
+          "mode": "100644",
+          "type": "blob",
+          "oid": "9f74695351a304cbee7968baf3590b0807220ed4",
+          "sha256": "4585bcbd16f90c6a1439da4ccaf8ce5a092bbdce471155e568cc503bdc524a8b"
+        }
+      ]
+    },
+    {
+      "name": "w64",
+      "revision": "68ea90ee35ea307e9a7d95fd6a3e03864f769403",
+      "tree": "50332b29b07e97d3fb745a96b21e63cff1894ad8",
+      "parents": [
+        "cfd1b0e97c3b640407d4e33507286de77f59e29e",
+        "b41bc840e517ec1abeb1805c1c74e44492d357b4"
+      ],
+      "previous": {
+        "revision": "cfd1b0e97c3b640407d4e33507286de77f59e29e",
+        "tree": "49466b6f36abb0e21536ff482457a6cd24c3e491",
+        "parents": [
+          "9a850f690958ff25a33486d4ce9e1a56e98c1e02"
+        ]
+      },
+      "totalTrackedEntries": 9682,
+      "changedPaths": [
+        "doc/I51-PARITY.md",
+        "doc/I51-PLAN.md",
+        "lang/cem/libcc.ansi/build.py",
+        "lang/cem/libcc.ansi/head_i51.s",
+        "lang/cem/libcc.ansi/i51/setjmp.s",
+        "mach/i51/README",
+        "mach/i51/be/be.c",
+        "mach/i51/be/case.h",
+        "mach/i51/be/ra.h",
+        "mach/i51/build.py",
+        "mach/i51/tests/cases.c",
+        "util/led/ovl.c"
+      ],
+      "all12IncomingEntriesMatchMainAndIntake": true,
+      "everyOtherEntryMatchesPreviousBranch": true,
+      "retainedPriorEntries": 9670,
+      "exactExpectedCombinedTreeVerified": true,
+      "incomingEntries": [
+        {
+          "path": "doc/I51-PARITY.md",
+          "mode": "100644",
+          "type": "blob",
+          "oid": "03e13085ecfc2439c407cb519edeee8e662c45c4",
+          "sha256": "8d27bea48dbb6bf5a1c3f5dd6174ba667032b0b4579d2ba0d7c8a2cd429b3362"
+        },
+        {
+          "path": "doc/I51-PLAN.md",
+          "mode": "100644",
+          "type": "blob",
+          "oid": "e4ab5a3c6884621269d5fc4ef1eeabb0b28544dd",
+          "sha256": "00b593f28d9845738c5800d50b434da3c6d29a6bd069389dcb05c718dd0fe3ee"
+        },
+        {
+          "path": "lang/cem/libcc.ansi/build.py",
+          "mode": "100644",
+          "type": "blob",
+          "oid": "210b9d596eef22f95c29142cc8513444c4f06e9b",
+          "sha256": "b7754166c1bf230f3d77ed764e122cc86948a9f01a3487368391425d1a62313a"
+        },
+        {
+          "path": "lang/cem/libcc.ansi/head_i51.s",
+          "mode": "100644",
+          "type": "blob",
+          "oid": "aa7df722440c53b21c2dc98718abf304b7769e5c",
+          "sha256": "2b010eed7a3b90ef9c0b234cb4e4f2ce11c4d76fb4040c0adadd62ae21a7170a"
+        },
+        {
+          "path": "lang/cem/libcc.ansi/i51/setjmp.s",
+          "mode": "100644",
+          "type": "blob",
+          "oid": "9663302fa079a9ed09386d18614630859b656fc3",
+          "sha256": "e63f324038aa21153056104d4408772734c643fd4a68fa4ae8584e7309f390d5"
+        },
+        {
+          "path": "mach/i51/README",
+          "mode": "100644",
+          "type": "blob",
+          "oid": "53041c4fcaedccb97c5e2953760732814321940c",
+          "sha256": "4f6e568b14568360de70a006d8762d75541acc9207eeb6f504ae5d61379719f5"
+        },
+        {
+          "path": "mach/i51/be/be.c",
+          "mode": "100644",
+          "type": "blob",
+          "oid": "2f00b3f791c6557f5b44fea035572a9394bd65c9",
+          "sha256": "6c1d75afe0f2d399376361c30f2ad7f002c73ec9ab9218268ac5ca6ac2b198e5"
+        },
+        {
+          "path": "mach/i51/be/case.h",
+          "mode": "100644",
+          "type": "blob",
+          "oid": "e0610033c1fb1968ea50800d10ee63b6dfcb41b4",
+          "sha256": "f3e8776342b2677697a8fc8f77da77f5076f5cb9aa955c9736a6afde4ff728ad"
+        },
+        {
+          "path": "mach/i51/be/ra.h",
+          "mode": "100644",
+          "type": "blob",
+          "oid": "b86bc54bee42e6bc1a093cc24984c248f78db9e9",
+          "sha256": "6c06abdae93176002be899c519a59f83d31985174f3753d7b70945eda08e5055"
+        },
+        {
+          "path": "mach/i51/build.py",
+          "mode": "100644",
+          "type": "blob",
+          "oid": "8edcb63a2250d15bfb39ba4d58e6239f25ea6caa",
+          "sha256": "d8f2458258641052d2aab81947340b9bb6ed05b3583db1ce9aa254f737b46d80"
+        },
+        {
+          "path": "mach/i51/tests/cases.c",
+          "mode": "100644",
+          "type": "blob",
+          "oid": "e00d7972932bbf1654533724aa0f9361a8c9f37a",
+          "sha256": "80c1ad2d45777098bb0400268adf2b076dfb7c95b383ed0c928570ed0f6bf39a"
+        },
+        {
+          "path": "util/led/ovl.c",
+          "mode": "100644",
+          "type": "blob",
+          "oid": "9f74695351a304cbee7968baf3590b0807220ed4",
+          "sha256": "4585bcbd16f90c6a1439da4ccaf8ce5a092bbdce471155e568cc503bdc524a8b"
+        }
+      ]
+    }
+  ],
+  "focusedImplementationPreservation": {
+    "sc01": {
+      "referenceRevision": "0f35b2f235f23bc196a50d1b6d54d8f887ba6ba3",
+      "checkedPaths": [
+        ".github/workflows/wasm.yml",
+        "scripts/build-wasm.py",
+        "scripts/dos_execution.py",
+        "scripts/generate-target-data-models.py",
+        "scripts/target_data_model.py",
+        "scripts/test-wasm-targets.py",
+        "scripts/verify-wasm-data-models.py",
+        "tests/wasm/data-model-live.mjs",
+        "tests/wasm/data-models.mjs",
+        "tests/wasm/data_model.py",
+        "tests/wasm/data_model_package.py",
+        "tests/wasm/dos-execution.py",
+        "tests/wasm/target-contract.mjs",
+        "wasm/runtime.mjs"
+      ],
+      "allPreservedExactly": true
+    },
+    "w64": {
+      "referenceRevision": "9a850f690958ff25a33486d4ce9e1a56e98c1e02",
+      "checkedPaths": [
+        ".github/workflows/ccpp.yml",
+        ".github/workflows/cuf64-runtime.yml",
+        "lang/cem/cemcom.ansi/ch3bin.c",
+        "lang/cem/cemcom.ansi/cstoper.c",
+        "lang/cem/cemcom.ansi/cstoper.h",
+        "mach/i386/libem/divrem8.s",
+        "mach/i386/ncg/table",
+        "mach/m68020/libem/divrem8.s",
+        "mach/m68020/ncg/table",
+        "scripts/test-wide-integers.py",
+        "tests/plat/long-long/lldivrem,e,.c",
+        "tests/plat/long-long/llshift,e,.c",
+        "tests/wide-integers/call-helpers.c",
+        "tests/wide-integers/constant-errors.py",
+        "tests/wide-integers/observe.h",
+        "tests/wide-integers/process-controls.py"
+      ],
+      "allPreservedExactly": true
+    },
+    "dosRunner": {
+      "scripts/dos_execution.py": {
+        "bytes": 24379,
+        "sha256": "b2c27672315f4e4e53696b8cc2c6b37b7ee5524885258fd66b0c457aa76fb736",
+        "matchesQualified0f35Helper": true
+      },
+      "tests/wasm/dos-execution.py": {
+        "bytes": 37065,
+        "sha256": "dd9732d34b5911f08e9dc59efd57f517f5335fb5ab1ea5f80d4b7b9839cc5cb1",
+        "matchesQualified0f35Helper": true
+      }
+    }
+  },
+  "qualificationLimits": [
+    "Pure source/tree review; no compiler/emulator run, new CI result, or artifact audit.",
+    "The 12 new #146 paths remain a distinct behavioral qualification boundary; old2bb/9a/0f35 results are not relabelled as covering the new combined source.",
+    "Existing37 controls and six actual DOS86 executions remain exact-helper evidence because both runner files are byte-identical; current whole compiler/package qualification still needs new combined gates."
+  ],
+  "recommendation": "The published tree composition is correct with no unreviewed adaptation. Proceed with already requested fresh CI at68ea90ee; retain all source-specific historical evidence and distinguish executed failures, skipped jobs, and queued/cancelled infrastructure."
+}

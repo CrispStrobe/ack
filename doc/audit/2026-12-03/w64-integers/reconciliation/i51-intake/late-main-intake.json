@@ -1,0 +1,864 @@
+{
+  "schema": "ack-late-main-pr146-intake-v1",
+  "observedAtUtc": "2026-12-03T18:37:29.671899+00:00",
+  "identities": {
+    "priorMain": {
+      "revision": "649ced4135eb152b899a38c39b55dff2416b86af",
+      "tree": "4e270fd30e8be341a747a2b3600563c49e3c4218",
+      "parents": [
+        "566b073d5025aff825ed30fa6d0ed08dcf3e4bff",
+        "c31f096360b74946ff8ee21c161cf0f5c65084c1"
+      ],
+      "subject": "Merge pull request #147 from CrispStrobe/feat/wasm-external-em22-dos"
+    },
+    "newMain": {
+      "revision": "81627adeed23d4f65bbe4de2fd6b3b76e74d815f",
+      "tree": "a4eeff92ab1a3d05f9165fcd8ef46c8b660f7525",
+      "parents": [
+        "649ced4135eb152b899a38c39b55dff2416b86af",
+        "557e48c6b54aa1a68a11000cbcfa16131c9e31fa"
+      ],
+      "subject": "Merge pull request #146 from CrispStrobe/perf/i51-size-gaps-2"
+    },
+    "prHead": {
+      "revision": "557e48c6b54aa1a68a11000cbcfa16131c9e31fa",
+      "tree": "4a7311695ac2fcb725961cfa29eed126c15b413d",
+      "parents": [
+        "f6f3baeeab146d0cf7d6587c8a9a92fe667d0944"
+      ],
+      "subject": "doc: I51-PARITY rows from CI (libc built with the new back end) [skip ci]"
+    },
+    "priorCi": {
+      "revision": "f6f3baeeab146d0cf7d6587c8a9a92fe667d0944",
+      "tree": "219ec1698288f55493793a9c308686fe47238352",
+      "parents": [
+        "f47eb9515fea252bf659e2dedb3d9788abb190bb"
+      ],
+      "subject": "doc: I51-PLAN M3.19, I51-PARITY after the size-gap work"
+    },
+    "sc01": {
+      "revision": "0f35b2f235f23bc196a50d1b6d54d8f887ba6ba3",
+      "tree": "32458d0488ef80f5f2976067884ab2164c0e8234",
+      "parents": [
+        "1674d25783424c50e95b84328f6faa66614231e8",
+        "649ced4135eb152b899a38c39b55dff2416b86af"
+      ],
+      "subject": "Reconcile DOS86 EM22 and bound DOS capture through pipe EOF [skip ci]"
+    },
+    "w64Implementation": {
+      "revision": "9a850f690958ff25a33486d4ce9e1a56e98c1e02",
+      "tree": "9122ecc7281a02c745cec8163f58a535684b0fd6",
+      "parents": [
+        "ea129f119539f2d4b784058c444cd88123d2fdd0",
+        "0f35b2f235f23bc196a50d1b6d54d8f887ba6ba3"
+      ],
+      "subject": "Reconcile current DOS86 routes and inherited-pipe timeout repair"
+    },
+    "w64Docs": {
+      "revision": "cfd1b0e97c3b640407d4e33507286de77f59e29e",
+      "tree": "49466b6f36abb0e21536ff482457a6cd24c3e491",
+      "parents": [
+        "9a850f690958ff25a33486d4ce9e1a56e98c1e02"
+      ],
+      "subject": "docs: Record qualified checkpoints and pending DOS reconciliation gates [skip ci]"
+    }
+  },
+  "actualPrBranchMergeBaseWithPriorMain": "fcb1bb595a5f8d8a50963127993ff999cd42dead",
+  "changedFiles": [
+    {
+      "path": "doc/I51-PARITY.md",
+      "additions": 49,
+      "deletions": 48,
+      "newMainBlob": "03e13085ecfc2439c407cb519edeee8e662c45c4",
+      "prHeadBlob": "03e13085ecfc2439c407cb519edeee8e662c45c4",
+      "sameAsPrHead": true,
+      "bytes": 5253,
+      "sha256": "8d27bea48dbb6bf5a1c3f5dd6174ba667032b0b4579d2ba0d7c8a2cd429b3362"
+    },
+    {
+      "path": "doc/I51-PLAN.md",
+      "additions": 59,
+      "deletions": 0,
+      "newMainBlob": "e4ab5a3c6884621269d5fc4ef1eeabb0b28544dd",
+      "prHeadBlob": "e4ab5a3c6884621269d5fc4ef1eeabb0b28544dd",
+      "sameAsPrHead": true,
+      "bytes": 72215,
+      "sha256": "00b593f28d9845738c5800d50b434da3c6d29a6bd069389dcb05c718dd0fe3ee"
+    },
+    {
+      "path": "lang/cem/libcc.ansi/build.py",
+      "additions": 4,
+      "deletions": 1,
+      "newMainBlob": "210b9d596eef22f95c29142cc8513444c4f06e9b",
+      "prHeadBlob": "210b9d596eef22f95c29142cc8513444c4f06e9b",
+      "sameAsPrHead": true,
+      "bytes": 9678,
+      "sha256": "b7754166c1bf230f3d77ed764e122cc86948a9f01a3487368391425d1a62313a"
+    },
+    {
+      "path": "lang/cem/libcc.ansi/head_i51.s",
+      "additions": 3,
+      "deletions": 11,
+      "newMainBlob": "aa7df722440c53b21c2dc98718abf304b7769e5c",
+      "prHeadBlob": "aa7df722440c53b21c2dc98718abf304b7769e5c",
+      "sameAsPrHead": true,
+      "bytes": 1498,
+      "sha256": "2b010eed7a3b90ef9c0b234cb4e4f2ce11c4d76fb4040c0adadd62ae21a7170a"
+    },
+    {
+      "path": "lang/cem/libcc.ansi/i51/setjmp.s",
+      "additions": 112,
+      "deletions": 0,
+      "newMainBlob": "9663302fa079a9ed09386d18614630859b656fc3",
+      "prHeadBlob": "9663302fa079a9ed09386d18614630859b656fc3",
+      "sameAsPrHead": true,
+      "bytes": 2250,
+      "sha256": "e63f324038aa21153056104d4408772734c643fd4a68fa4ae8584e7309f390d5"
+    },
+    {
+      "path": "mach/i51/README",
+      "additions": 3,
+      "deletions": 2,
+      "newMainBlob": "53041c4fcaedccb97c5e2953760732814321940c",
+      "prHeadBlob": "53041c4fcaedccb97c5e2953760732814321940c",
+      "sameAsPrHead": true,
+      "bytes": 27772,
+      "sha256": "4f6e568b14568360de70a006d8762d75541acc9207eeb6f504ae5d61379719f5"
+    },
+    {
+      "path": "mach/i51/be/be.c",
+      "additions": 52,
+      "deletions": 7,
+      "newMainBlob": "2f00b3f791c6557f5b44fea035572a9394bd65c9",
+      "prHeadBlob": "2f00b3f791c6557f5b44fea035572a9394bd65c9",
+      "sameAsPrHead": true,
+      "bytes": 73593,
+      "sha256": "6c1d75afe0f2d399376361c30f2ad7f002c73ec9ab9218268ac5ca6ac2b198e5"
+    },
+    {
+      "path": "mach/i51/be/case.h",
+      "additions": 273,
+      "deletions": 0,
+      "newMainBlob": "e0610033c1fb1968ea50800d10ee63b6dfcb41b4",
+      "prHeadBlob": "e0610033c1fb1968ea50800d10ee63b6dfcb41b4",
+      "sameAsPrHead": true,
+      "bytes": 7689,
+      "sha256": "f3e8776342b2677697a8fc8f77da77f5076f5cb9aa955c9736a6afde4ff728ad"
+    },
+    {
+      "path": "mach/i51/be/ra.h",
+      "additions": 441,
+      "deletions": 38,
+      "newMainBlob": "b86bc54bee42e6bc1a093cc24984c248f78db9e9",
+      "prHeadBlob": "b86bc54bee42e6bc1a093cc24984c248f78db9e9",
+      "sameAsPrHead": true,
+      "bytes": 107724,
+      "sha256": "6c06abdae93176002be899c519a59f83d31985174f3753d7b70945eda08e5055"
+    },
+    {
+      "path": "mach/i51/build.py",
+      "additions": 1,
+      "deletions": 1,
+      "newMainBlob": "8edcb63a2250d15bfb39ba4d58e6239f25ea6caa",
+      "prHeadBlob": "8edcb63a2250d15bfb39ba4d58e6239f25ea6caa",
+      "sameAsPrHead": true,
+      "bytes": 608,
+      "sha256": "d8f2458258641052d2aab81947340b9bb6ed05b3583db1ce9aa254f737b46d80"
+    },
+    {
+      "path": "mach/i51/tests/cases.c",
+      "additions": 150,
+      "deletions": 0,
+      "newMainBlob": "e00d7972932bbf1654533724aa0f9361a8c9f37a",
+      "prHeadBlob": "e00d7972932bbf1654533724aa0f9361a8c9f37a",
+      "sameAsPrHead": true,
+      "bytes": 3295,
+      "sha256": "80c1ad2d45777098bb0400268adf2b076dfb7c95b383ed0c928570ed0f6bf39a"
+    },
+    {
+      "path": "util/led/ovl.c",
+      "additions": 65,
+      "deletions": 0,
+      "newMainBlob": "9f74695351a304cbee7968baf3590b0807220ed4",
+      "prHeadBlob": "9f74695351a304cbee7968baf3590b0807220ed4",
+      "sameAsPrHead": true,
+      "bytes": 41814,
+      "sha256": "4585bcbd16f90c6a1439da4ccaf8ce5a092bbdce471155e568cc503bdc524a8b"
+    }
+  ],
+  "fileCount": 12,
+  "nonMarkdownFileCount": 10,
+  "additions": 1212,
+  "deletions": 108,
+  "all12IncomingBlobsEqualPrHead": true,
+  "sourceComposition": {
+    "priorCiToPrHeadChangedPaths": [
+      "doc/I51-PARITY.md"
+    ],
+    "allNonMarkdownEntriesEqualBetweenPriorCiAndPrHead": true,
+    "priorCiDoesNotIncludePr145Or147": true,
+    "reviewBranches": {
+      "sc01": {
+        "mergeBaseWithNewMain": "649ced4135eb152b899a38c39b55dff2416b86af",
+        "changedPathsFromPriorMain": 21,
+        "overlappingPaths": [],
+        "pathOverlapAbsent": true
+      },
+      "w64Implementation": {
+        "mergeBaseWithNewMain": "649ced4135eb152b899a38c39b55dff2416b86af",
+        "changedPathsFromPriorMain": 66,
+        "overlappingPaths": [],
+        "pathOverlapAbsent": true
+      },
+      "w64Docs": {
+        "mergeBaseWithNewMain": "649ced4135eb152b899a38c39b55dff2416b86af",
+        "changedPathsFromPriorMain": 66,
+        "overlappingPaths": [],
+        "pathOverlapAbsent": true
+      }
+    }
+  },
+  "patchSha256": "1059216b4e25976bc6a46085bf54079e51bd223ec9bd0fde5abf8fca2e116620",
+  "pr": {
+    "number": 146,
+    "url": "https://github.com/CrispStrobe/ack/pull/146",
+    "title": "i51: close more per-test size gaps to SDCC (M3.19)",
+    "state": "closed",
+    "merged": true,
+    "merged_at": "2026-12-03T18:21:39Z",
+    "head": "perf/i51-size-gaps-2",
+    "head_sha": "557e48c6b54aa1a68a11000cbcfa16131c9e31fa",
+    "base": "main",
+    "base_sha": "b98cfcae083977f92fdeff0f493d6de2cf898d13",
+    "merge_commit_sha": "81627adeed23d4f65bbe4de2fd6b3b76e74d815f"
+  },
+  "ci": {
+    "priorSource": "f6f3baeeab146d0cf7d6587c8a9a92fe667d0944",
+    "priorPushRuns": [
+      {
+        "id": 47159946033,
+        "name": "Brickwright DOS and CP/M compile matrix",
+        "status": "completed",
+        "conclusion": "success",
+        "jobs": [
+          {
+            "id": 144444322785,
+            "name": "compile (fork-head)",
+            "status": "completed",
+            "conclusion": "success",
+            "stepCount": 10,
+            "executedStepCount": 9,
+            "relevantSteps": []
+          },
+          {
+            "id": 144444323385,
+            "name": "compile (consumer-pin)",
+            "status": "completed",
+            "conclusion": "success",
+            "stepCount": 10,
+            "executedStepCount": 9,
+            "relevantSteps": []
+          }
+        ]
+      },
+      {
+        "id": 47159945850,
+        "name": "C/C++ CI",
+        "status": "completed",
+        "conclusion": "success",
+        "jobs": [
+          {
+            "id": 144444333663,
+            "name": "build-linux",
+            "status": "completed",
+            "conclusion": "success",
+            "stepCount": 77,
+            "executedStepCount": 77,
+            "relevantSteps": [
+              {
+                "number": 10,
+                "name": "Check external EM ingress (EM44 interpreter/linux386, EM22 interpreter/CP/M/pc86)",
+                "status": "completed",
+                "conclusion": "success"
+              },
+              {
+                "number": 11,
+                "name": "Preserve external EM ingress report",
+                "status": "completed",
+                "conclusion": "success"
+              },
+              {
+                "number": 20,
+                "name": "i51 assembler against sdas8051",
+                "status": "completed",
+                "conclusion": "success"
+              },
+              {
+                "number": 22,
+                "name": "Check out emu8051-stc (pinned)",
+                "status": "completed",
+                "conclusion": "success"
+              },
+              {
+                "number": 23,
+                "name": "Build the emu8051-stc runner",
+                "status": "completed",
+                "conclusion": "success"
+              },
+              {
+                "number": 24,
+                "name": "Execute all five compact Occam profiles and retained i51 arguments",
+                "status": "completed",
+                "conclusion": "success"
+              },
+              {
+                "number": 25,
+                "name": "Check interrupted main-stack preservation on all five i51 platforms",
+                "status": "completed",
+                "conclusion": "success"
+              },
+              {
+                "number": 26,
+                "name": "Execute compact small-board language runtimes",
+                "status": "completed",
+                "conclusion": "success"
+              },
+              {
+                "number": 32,
+                "name": "Execute restored Fortran and Occam language runtimes",
+                "status": "completed",
+                "conclusion": "success"
+              },
+              {
+                "number": 41,
+                "name": "Check direct and buffered Modula-2 I/O on all EM data models",
+                "status": "completed",
+                "conclusion": "success"
+              },
+              {
+                "number": 45,
+                "name": "i51 SFR headers and boot.s match mach/i51/parts",
+                "status": "completed",
+                "conclusion": "success"
+              },
+              {
+                "number": 46,
+                "name": "i51 bench examples on emu8051-stc; HEX in stcgal's reader",
+                "status": "completed",
+                "conclusion": "success"
+              },
+              {
+                "number": 49,
+                "name": "Native 8051 test suite (mach/i51) on emu8051-stc",
+                "status": "completed",
+                "conclusion": "success"
+              },
+              {
+                "number": 50,
+                "name": "Preserve i51 execution and capacity receipts",
+                "status": "completed",
+                "conclusion": "success"
+              },
+              {
+                "number": 51,
+                "name": "C and Modula-2 exit callbacks on three 8051 boards",
+                "status": "completed",
+                "conclusion": "success"
+              },
+              {
+                "number": 52,
+                "name": "sdas8051 sources through scripts/sdas2ack.py (M5.1)",
+                "status": "completed",
+                "conclusion": "success"
+              },
+              {
+                "number": 53,
+                "name": "i51 floating point against binary32",
+                "status": "completed",
+                "conclusion": "success"
+              },
+              {
+                "number": 54,
+                "name": "Preserve i51 binary32 operands, images and execution receipts",
+                "status": "completed",
+                "conclusion": "success"
+              },
+              {
+                "number": 55,
+                "name": "i51 register allocator checks (clobber table, differential fuzz)",
+                "status": "completed",
+                "conclusion": "success"
+              },
+              {
+                "number": 57,
+                "name": "i51asm front end over the ASM51, sdas8051 and ACK syntaxes (M5.1)",
+                "status": "completed",
+                "conclusion": "success"
+              },
+              {
+                "number": 60,
+                "name": "i51 debug artifacts (listing and address map)",
+                "status": "completed",
+                "conclusion": "success"
+              },
+              {
+                "number": 61,
+                "name": "i51 parity sweep against SDCC -mmcs51 (doc/I51-PARITY.md)",
+                "status": "completed",
+                "conclusion": "success"
+              },
+              {
+                "number": 63,
+                "name": "Blink in bw-board's circuit model (LED on P1.0)",
+                "status": "completed",
+                "conclusion": "success"
+              },
+              {
+                "number": 70,
+                "name": "Package the Linux compiler",
+                "status": "completed",
+                "conclusion": "success"
+              },
+              {
+                "number": 71,
+                "name": "Qualify the extracted Linux package",
+                "status": "completed",
+                "conclusion": "success"
+              },
+              {
+                "number": 72,
+                "name": "Upload package qualification diagnostics",
+                "status": "completed",
+                "conclusion": "success"
+              },
+              {
+                "number": 145,
+                "name": "Post Check out emu8051-stc (pinned)",
+                "status": "completed",
+                "conclusion": "success"
+              }
+            ]
+          },
+          {
+            "id": 144444336271,
+            "name": "build-macos",
+            "status": "completed",
+            "conclusion": "skipped",
+            "stepCount": 0,
+            "executedStepCount": 0,
+            "relevantSteps": []
+          },
+          {
+            "id": 144444434624,
+            "name": "build-windows",
+            "status": "completed",
+            "conclusion": "skipped",
+            "stepCount": 0,
+            "executedStepCount": 0,
+            "relevantSteps": []
+          }
+        ]
+      },
+      {
+        "id": 47159945980,
+        "name": "Wasm hosted compiler",
+        "status": "completed",
+        "conclusion": "success",
+        "jobs": [
+          {
+            "id": 144444333629,
+            "name": "multi-language-cpm",
+            "status": "completed",
+            "conclusion": "success",
+            "stepCount": 70,
+            "executedStepCount": 70,
+            "relevantSteps": [
+              {
+                "number": 5,
+                "name": "Install native and browser dependencies",
+                "status": "completed",
+                "conclusion": "success"
+              },
+              {
+                "number": 9,
+                "name": "Extract the distributable compiler package",
+                "status": "completed",
+                "conclusion": "success"
+              },
+              {
+                "number": 13,
+                "name": "Check the release package before integration",
+                "status": "completed",
+                "conclusion": "success"
+              },
+              {
+                "number": 14,
+                "name": "Check i51 binary32 arithmetic and subnormal comparisons",
+                "status": "completed",
+                "conclusion": "success"
+              },
+              {
+                "number": 17,
+                "name": "Execute all five compact Occam profiles and retained i51 arguments",
+                "status": "completed",
+                "conclusion": "success"
+              },
+              {
+                "number": 19,
+                "name": "Check interrupted main-stack preservation on all five i51 platforms",
+                "status": "completed",
+                "conclusion": "success"
+              },
+              {
+                "number": 20,
+                "name": "Execute constrained language profiles and Pascal buffer controls",
+                "status": "completed",
+                "conclusion": "success"
+              },
+              {
+                "number": 23,
+                "name": "Check Pascal division through all checked target models",
+                "status": "completed",
+                "conclusion": "success"
+              },
+              {
+                "number": 27,
+                "name": "Execute restored Occam controls on four Linux targets and all full EM models",
+                "status": "completed",
+                "conclusion": "success"
+              },
+              {
+                "number": 36,
+                "name": "Check direct and buffered Modula-2 I/O on every EM data model",
+                "status": "completed",
+                "conclusion": "success"
+              },
+              {
+                "number": 38,
+                "name": "Execute VideoCore IV helper bytes and check language links",
+                "status": "completed",
+                "conclusion": "success"
+              },
+              {
+                "number": 42,
+                "name": "Compile external EM in Wasm and run it in the public EM runner",
+                "status": "completed",
+                "conclusion": "success"
+              },
+              {
+                "number": 45,
+                "name": "Compare both real Algol compiler models and source failures on native and Wasm hosts",
+                "status": "completed",
+                "conclusion": "success"
+              },
+              {
+                "number": 49,
+                "name": "Check Pascal file records against target data models",
+                "status": "completed",
+                "conclusion": "success"
+              },
+              {
+                "number": 51,
+                "name": "Compare every advertised language and target in Node and three browsers",
+                "status": "completed",
+                "conclusion": "success"
+              },
+              {
+                "number": 52,
+                "name": "Qualify target selection and real editor downloads in three browsers",
+                "status": "completed",
+                "conclusion": "success"
+              },
+              {
+                "number": 53,
+                "name": "Qualify the i51 compatibility API and actual demo through the canonical package",
+                "status": "completed",
+                "conclusion": "success"
+              },
+              {
+                "number": 54,
+                "name": "Preserve i51 assembly across native and Wasm output buffering",
+                "status": "completed",
+                "conclusion": "success"
+              },
+              {
+                "number": 59,
+                "name": "Compare native, Node and browser artifacts and execute CP/M outputs",
+                "status": "completed",
+                "conclusion": "success"
+              },
+              {
+                "number": 60,
+                "name": "Execute qualified CP/M programs and bounded runner controls in Node and three browsers",
+                "status": "completed",
+                "conclusion": "success"
+              },
+              {
+                "number": 61,
+                "name": "Qualify application embedding and artifact downloads in three browser engines",
+                "status": "completed",
+                "conclusion": "success"
+              },
+              {
+                "number": 62,
+                "name": "Qualify disconnected startup, compilation and CP/M execution in three browser engines",
+                "status": "completed",
+                "conclusion": "success"
+              },
+              {
+                "number": 63,
+                "name": "Rebuild every packaged EM library and verify exact payloads",
+                "status": "completed",
+                "conclusion": "success"
+              },
+              {
+                "number": 64,
+                "name": "Qualify a fresh single-target MIPS package",
+                "status": "completed",
+                "conclusion": "success"
+              },
+              {
+                "number": 66,
+                "name": "Preserve the package and qualification receipts",
+                "status": "completed",
+                "conclusion": "success"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": 47159945855,
+        "name": "cuf64 runtime",
+        "status": "completed",
+        "conclusion": "success",
+        "jobs": [
+          {
+            "id": 144444333680,
+            "name": "cuf64",
+            "status": "completed",
+            "conclusion": "success",
+            "stepCount": 13,
+            "executedStepCount": 13,
+            "relevantSteps": [
+              {
+                "number": 8,
+                "name": "Language link/run matrix on Linux targets",
+                "status": "completed",
+                "conclusion": "success"
+              }
+            ]
+          }
+        ]
+      }
+    ],
+    "priorPrRunsSummary": [
+      {
+        "id": 47159959500,
+        "name": "C/C++ CI",
+        "status": "completed",
+        "conclusion": "skipped"
+      },
+      {
+        "id": 47159959449,
+        "name": "Wasm hosted compiler",
+        "status": "completed",
+        "conclusion": "skipped"
+      },
+      {
+        "id": 47159958843,
+        "name": "cuf64 runtime",
+        "status": "completed",
+        "conclusion": "success"
+      },
+      {
+        "id": 47159958851,
+        "name": "Brickwright DOS and CP/M compile matrix",
+        "status": "completed",
+        "conclusion": "success"
+      }
+    ],
+    "exactPrHeadRuns": {
+      "push": [],
+      "pullRequest": [],
+      "reasonForNoRuns": "Head557e48c6 is a one-file Markdown-only follow-up with [skip ci]; exact-head execution is not claimed."
+    },
+    "newMainPushRuns": [
+      {
+        "id": 47172909836,
+        "name": "Compiler packages and versioned releases",
+        "status": "pending",
+        "conclusion": null,
+        "jobs": []
+      },
+      {
+        "id": 47172909784,
+        "name": "cuf64 runtime",
+        "status": "queued",
+        "conclusion": null,
+        "jobs": [
+          {
+            "id": 144491102858,
+            "name": "cuf64",
+            "status": "queued",
+            "conclusion": null,
+            "stepCount": 0,
+            "executedStepCount": 0,
+            "relevantSteps": []
+          }
+        ]
+      },
+      {
+        "id": 47172909856,
+        "name": "C/C++ CI",
+        "status": "queued",
+        "conclusion": null,
+        "jobs": [
+          {
+            "id": 144491106835,
+            "name": "build-linux",
+            "status": "queued",
+            "conclusion": null,
+            "stepCount": 0,
+            "executedStepCount": 0,
+            "relevantSteps": []
+          },
+          {
+            "id": 144491109311,
+            "name": "build-macos",
+            "status": "completed",
+            "conclusion": "skipped",
+            "stepCount": 0,
+            "executedStepCount": 0,
+            "relevantSteps": []
+          },
+          {
+            "id": 144491109904,
+            "name": "build-windows",
+            "status": "completed",
+            "conclusion": "skipped",
+            "stepCount": 0,
+            "executedStepCount": 0,
+            "relevantSteps": []
+          }
+        ]
+      },
+      {
+        "id": 47172909935,
+        "name": "Brickwright DOS and CP/M compile matrix",
+        "status": "queued",
+        "conclusion": null,
+        "jobs": [
+          {
+            "id": 144490838976,
+            "name": "compile (fork-head)",
+            "status": "queued",
+            "conclusion": null,
+            "stepCount": 0,
+            "executedStepCount": 0,
+            "relevantSteps": []
+          },
+          {
+            "id": 144490839612,
+            "name": "compile (consumer-pin)",
+            "status": "queued",
+            "conclusion": null,
+            "stepCount": 0,
+            "executedStepCount": 0,
+            "relevantSteps": []
+          }
+        ]
+      },
+      {
+        "id": 47172909800,
+        "name": "Wasm hosted compiler",
+        "status": "queued",
+        "conclusion": null,
+        "jobs": [
+          {
+            "id": 144490849096,
+            "name": "multi-language-cpm",
+            "status": "queued",
+            "conclusion": null,
+            "stepCount": 0,
+            "executedStepCount": 0,
+            "relevantSteps": []
+          }
+        ]
+      }
+    ],
+    "artifactMetadata": [
+      {
+        "id": 15756416336,
+        "name": "ack-package-check-f6f3baeeab146d0cf7d6587c8a9a92fe667d0944",
+        "bytes": 18420,
+        "digest": "sha256:7dd2d06ea8b186f95e8b4443a6777a8ea9f186583bf21f8c142cb61c52504476",
+        "workflowRun": 47159945850,
+        "workflowHeadSha": "f6f3baeeab146d0cf7d6587c8a9a92fe667d0944",
+        "createdAt": "2026-12-03T17:44:41Z",
+        "downloaded": false,
+        "independentlyAudited": false
+      },
+      {
+        "id": 15755397379,
+        "name": "ack-linux-f6f3baeeab146d0cf7d6587c8a9a92fe667d0944",
+        "bytes": 17746708,
+        "digest": "sha256:f97e9a2accee33d6839cb709d48b0a00ae3624f825da59948d9f658bdd85ffbf",
+        "workflowRun": 47159945850,
+        "workflowHeadSha": "f6f3baeeab146d0cf7d6587c8a9a92fe667d0944",
+        "createdAt": "2026-12-03T17:44:42Z",
+        "downloaded": false,
+        "independentlyAudited": false
+      },
+      {
+        "id": 15755244206,
+        "name": "ack-i51-float-f6f3baeeab146d0cf7d6587c8a9a92fe667d0944",
+        "bytes": 208885,
+        "digest": "sha256:646d4d2e8a17e57f6c86c2ec444c89ef2b68d385c8a58a81fca26aea0cac024a",
+        "workflowRun": 47159945850,
+        "workflowHeadSha": "f6f3baeeab146d0cf7d6587c8a9a92fe667d0944",
+        "createdAt": "2026-12-03T17:43:21Z",
+        "downloaded": false,
+        "independentlyAudited": false
+      },
+      {
+        "id": 15756994914,
+        "name": "ack-wasm-targets-f6f3baeeab146d0cf7d6587c8a9a92fe667d0944",
+        "bytes": 208103879,
+        "digest": "sha256:c1922ffd0ea1f8447b62a0b58a3e86f66d0060bbb25acb3205c06f00fd5165f7",
+        "workflowRun": 47159945980,
+        "workflowHeadSha": "f6f3baeeab146d0cf7d6587c8a9a92fe667d0944",
+        "createdAt": "2026-12-03T18:20:37Z",
+        "downloaded": false,
+        "independentlyAudited": false
+      }
+    ],
+    "sourceProofLimits": [
+      "API workflow lookup and artifact metadata associate historical runs with f6f3baee; Git independently verifies its tree219ec169 and only one Markdown difference to PRhead557e48c6.",
+      "No historical artifact was downloaded or independently audited during this late intake; no new final-source package or execution claim.",
+      "Direct job-log requests returned no checkout lines, so an actual checkout receipt was not independently recovered during this intake.",
+      "Native macOS/Windows jobs in the historical f6 push and new merge push are skipped, not passes. PR-only skipped gates are not passes.",
+      "The successful historical cuf64 lane predates our W64 additions and is not the final W64 numerical qualification.",
+      "Consumer-pin remains a historical compiler compatibility control; only fork-head exercises the branch compiler."
+    ]
+  },
+  "assessment": {
+    "pathOverlap": "No changed path overlaps with SC010f35, W64implementation9a850f69, or W64docsheadcfd1 relative to their common649ced base. A clean textual reconciliation is expected; this intake does not perform it.",
+    "newBehavior": [
+      "i51 inline case handling and dispatch-descriptor removal.",
+      "i51 register allocation/lazy idata loads/byte results/comparison and duplication optimizations.",
+      "i51 startup and setjmp/longjmp implementation plus conditional libc build recipe.",
+      "Shared em_led executable gains runtime-module sizing in i51 overlay selection, through find_rtmods called from choose."
+    ],
+    "boundedLinkerRisk": "util/led/main.c invokes ovl_pass0 only when a -O overlay option is present. The changed choose/find_rtmods path is thus gated by overlay use; the five i51 platform descriptors supply that option. Non-i51 arithmetic/backend source is unchanged by #146, but the shared linker binary and Wasm linker stage will be rebuilt. No whole-package identity or all-target equivalence claim follows.",
+    "w64AndSc01Interaction": "No edit conflict with W64 arithmetic fixes, SC01 model/API code, or the repaired DOS runner. Their output packaging can include a different shared linker and i51 compiler/runtime bytes after reconciliation, so prior2bb/9a/0f35 results cannot be relabelled as covering the new combined source.",
+    "recommendation": "Carry all12 incoming blobs unchanged into a deliberate reconciliation, record exact resulting source/tree and preserved W64/SC01/DOS blobs, then qualify that single combined source through existing CI gates. Retain the successful f6 i51/native/Wasm gates as historical evidence only. Keep PR integration pending fresh combined gates; do not broaden implementation or rerun unrelated historical artifacts for this intake.",
+    "minimumNextGateAttention": [
+      "Native Linux i51 suite including cases.c, setjmp/longjmp, register allocator/fuzz, frame/static overlay and RAM boundaries.",
+      "Rebuilt native and Wasm packages with source manifests; fresh full target matrix and i51 compatibility/output checks on the combined source.",
+      "Preserve the current W64 numerical/constant diagnostics and SC01 metadata/live/API plus DOS capture controls in the combined workflow; separate policy skips and infrastructure non-execution."
+    ],
+    "scope": "Read-only intake. No merge, branch/ref/index update, new CI dispatch, compiler/emulator run, or artifact download."
+  },
+  "parentDecision": "Parent subsequently authorized carrying newmain816 into SC01 and then W64, preserving all12 incoming blobs and requesting fresh combined CI. The report remains a pre-reconciliation source and gate snapshot."
+}
