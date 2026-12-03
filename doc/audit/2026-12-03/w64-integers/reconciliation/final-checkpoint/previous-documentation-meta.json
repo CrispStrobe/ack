@@ -1,0 +1,49 @@
+{
+  "base": "9a850f690958ff25a33486d4ce9e1a56e98c1e02",
+  "baseTree": "9122ecc7281a02c745cec8163f58a535684b0fd6",
+  "localCommit": "178d3f04be43262143e5b3d836506b7630151b3f",
+  "expectedTree": "49466b6f36abb0e21536ff482457a6cd24c3e491",
+  "unchangedNonMarkdownEntries": 9539,
+  "entries": [
+    {
+      "path": "PLAN.md",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "c125fea6e3a395a53dda647f32e57daea0d4a5ca",
+      "sha256": "73c1ee750b35ea420a5a53bfa61a998ae8304f1339e3b90b8d82c6aebab87ac3",
+      "bytes": 102235
+    },
+    {
+      "path": "doc/README.md",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "645e36a01e0dfe76f8daea625662abfbdbaab44d",
+      "sha256": "2106da2b4f4512e5e947e78539f464f8dcaf7e820f2998c780a6d51729bb4977",
+      "bytes": 11740
+    },
+    {
+      "path": "doc/SHARED-TOOLCHAIN-ROADMAP.md",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "ebdfba1bf07f51644e993dfc4f9a2a9c0d23c708",
+      "sha256": "c9b2f8c72d0fe97f3461d457da40e1b01c352bca913ae22add84d9037283d9df",
+      "bytes": 63057
+    },
+    {
+      "path": "doc/TARGET-DATA-MODELS.md",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "1aecd6271dc581ea8d27e9477331c3fedb9968f2",
+      "sha256": "74ee9d4c0ec27e9008efa086b3657d5bb7b3725f33cb9763d36f5f245f7632fd",
+      "bytes": 14255
+    },
+    {
+      "path": "doc/W64-INTEGER-BOUNDARIES-2026-12-03.md",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "978df802095c1ce25a13fb3da677af156b508711",
+      "sha256": "b8a90cf10d4aa6e3b21ab193dbfd66c149155fef30d277aa5e402ab1819d58cb",
+      "bytes": 27566
+    }
+  ]
+}

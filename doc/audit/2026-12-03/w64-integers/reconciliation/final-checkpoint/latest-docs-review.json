@@ -1,0 +1,20 @@
+{
+  "base": "68ea90ee35ea307e9a7d95fd6a3e03864f769403",
+  "localLinkTargets": 261,
+  "failures": [],
+  "checkboxStatesPreserved": true,
+  "checkboxCounts": {
+    "PLAN.md": 124,
+    "doc/SHARED-TOOLCHAIN-ROADMAP.md": 69
+  },
+  "uncheckedTaskLinesPreserved": true,
+  "targetTableRowsPreserved": true,
+  "fileSha256": {
+    "PLAN.md": "fddb0954d122ae3f9bcce1c3e3847367e435491986bcc70c4646b0a065b28e03",
+    "doc/README.md": "17976a7f741b504038681df697c8c82dc543408592bd730919bfc23a30ef4c05",
+    "doc/SHARED-TOOLCHAIN-ROADMAP.md": "748540724c0c51e43181207f55a0c4ffb4ee6846d24c0497603d6930417a13cb",
+    "doc/TARGET-DATA-MODELS.md": "7ef96650be91c49548c462dc0ee8b0a1fc1d9701df0136705f29a862b4f86fca",
+    "doc/W64-INTEGER-BOUNDARIES-2026-12-03.md": "bf09e8f34ae2ef3893a729b4344edf8607205c37b19c0b1c372528b148d68cea"
+  },
+  "scope": "Only five Markdown status files; current-source qualification remains pending. Earlier receipts preserve their exact source and execution scope."
+}

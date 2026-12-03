@@ -1,0 +1,10 @@
+{
+  "commit": "5d761e53bfd296d1a7b65bbce55cebf550f1e4c2",
+  "tree": "c332a7ed75d4a6c096c48e6dff6be16c569f7bac",
+  "parent": "68ea90ee35ea307e9a7d95fd6a3e03864f769403",
+  "verifiedBlobs": 5,
+  "unchangedNonMarkdownEntries": 9542,
+  "cleanLocalWorktree": true,
+  "refUpdate": "expected previous head, force=false",
+  "qualificationBoundary": "Documentation-only composition. CI implementation source remains 68ea90ee; actual job checkout must be read from executed receipts."
+}

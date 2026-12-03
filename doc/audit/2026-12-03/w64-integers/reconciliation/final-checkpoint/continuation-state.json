@@ -1,0 +1,80 @@
+{
+  "schemaVersion": 2,
+  "observedAtUTC": "2026-12-03 18:49:04 UTC",
+  "observedAtEuropeBerlin": "2026-12-03T19:49:04+01:00",
+  "implementationSource": "68ea90ee35ea307e9a7d95fd6a3e03864f769403",
+  "implementationTree": "50332b29b07e97d3fb745a96b21e63cff1894ad8",
+  "documentationHead": "5d761e53bfd296d1a7b65bbce55cebf550f1e4c2",
+  "documentationTree": "c332a7ed75d4a6c096c48e6dff6be16c569f7bac",
+  "documentationComposition": {
+    "changedMarkdownFiles": 5,
+    "unchangedNonMarkdownEntries": 9542,
+    "proof": "published-latest-docs.json"
+  },
+  "sc01Head": "b41bc840e517ec1abeb1805c1c74e44492d357b4",
+  "sc01Tree": "2ef7a649f817b55fd67773350e97ce6fc2788961",
+  "previousEvidenceHead": "4384f8a9c55f245df762c2688027b428fadbc719",
+  "mainAtLatestObservation": "81627adeed23d4f65bbe4de2fd6b3b76e74d815f",
+  "compatibilityDefault": "13eee468bcae3f8374efb3413ed8f4cd4b340a1b",
+  "prospectivePrMergeBeforeDocumentation": "d42044089a6b8bebc420cdc2eb4a7f6fe26cf385",
+  "prospectivePrMergeQualification": "Ref/tree comparison only; no new actual executed PR checkout verified. Documentation update may produce a different prospective PR ref.",
+  "delivery": {
+    "roadmapPr139": "merged fcb1bb595a5f8d8a50963127993ff999cd42dead",
+    "sc01Pr136": "open, draft",
+    "w64Pr134": "open",
+    "defaultAdvanced": false
+  },
+  "currentQualification": {
+    "status": "pending",
+    "source": "68ea90ee35ea307e9a7d95fd6a3e03864f769403",
+    "allRelevantRunsPendingOrQueued": true,
+    "duplicatePrWasm": "skipped, no qualification",
+    "executedCheckout": null,
+    "reasonForQueue": null,
+    "details": "ci-and-refs-at-checkpoint.json"
+  },
+  "historicalEvidence": [
+    {
+      "label": "Original repaired W64 / earlier reconciliations",
+      "path": "../../"
+    },
+    {
+      "label": "Completed 2bb full package, matrix, Windows, Mac gap",
+      "commit": "3c037a510145c7510e0e64c3490d8bb846172667",
+      "path": "../pc86-integration/completed-2bb"
+    },
+    {
+      "label": "DOS capture/live controls and explicitly marked overlay",
+      "commit": "8f372249e3285a55c63449bb0f5dccdcd95fddca",
+      "path": "../dos86-integration"
+    },
+    {
+      "label": "Late i51 source preservation",
+      "commit": "4384f8a9c55f245df762c2688027b428fadbc719",
+      "path": "../i51-intake"
+    }
+  ],
+  "nextSteps": [
+    "Fetch main, compatibility default, open PRs, candidate heads and evidence head before edits; review concurrent changes rather than replacing them.",
+    "Inspect the seven relevant implementation-source runs and their jobs in ci-and-refs-at-checkpoint.json. Queued, pending, skipped and cancelled states are not passes.",
+    "Read executed checkout and package provenance from completed jobs. Keep fork-head, consumer-pin, harness, compiler-host and target-runner identities separate.",
+    "Audit current Linux, numerical/W64, consumers, full Wasm package/layout/matrix and native Mac/Windows results and retained artifacts; repair or rerun only concrete failed or missing gates.",
+    "Apply PLAN integration gates before guarded SC01/W64 merges. Verify source preservation and the five-document-only composition; do not relabel old qualification as the new compiler build.",
+    "Only after relevant integration gates pass, align the compatibility default ref without forcing or discarding concurrent work.",
+    "Continue the broader open SC01/W64/desktop milestones and retain MINIX68K #127 as a separate review lane."
+  ],
+  "independentOpenCandidates": [
+    127
+  ],
+  "incorporatedLatePr146": {
+    "mainMerge": "81627adeed23d4f65bbe4de2fd6b3b76e74d815f",
+    "incomingPaths": 12,
+    "allIncomingBytesPreserved": true
+  },
+  "localCheckpoints": {
+    "sourceWorktree": "/tmp/ack-963865bfbe75",
+    "combinedWorktree": "/tmp/ack-w64-963865bfbe75",
+    "evidenceWorkingDirectory": "/tmp/ack-w64-final-963865bfbe75/msdos86-intake"
+  }
+}
+

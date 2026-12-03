@@ -1,0 +1,14 @@
+{
+  "base": "9a850f690958ff25a33486d4ce9e1a56e98c1e02",
+  "localLinkTargets": 260,
+  "failures": [],
+  "checkboxStatesPreserved": true,
+  "fileSha256": {
+    "PLAN.md": "73c1ee750b35ea420a5a53bfa61a998ae8304f1339e3b90b8d82c6aebab87ac3",
+    "doc/README.md": "2106da2b4f4512e5e947e78539f464f8dcaf7e820f2998c780a6d51729bb4977",
+    "doc/SHARED-TOOLCHAIN-ROADMAP.md": "c9b2f8c72d0fe97f3461d457da40e1b01c352bca913ae22add84d9037283d9df",
+    "doc/TARGET-DATA-MODELS.md": "74ee9d4c0ec27e9008efa086b3657d5bb7b3725f33cb9763d36f5f245f7632fd",
+    "doc/W64-INTEGER-BOUNDARIES-2026-12-03.md": "b8a90cf10d4aa6e3b21ab193dbfd66c149155fef30d277aa5e402ab1819d58cb"
+  },
+  "reviewedClarification": "Preflight ran in the merge worktree; tested input hashes were subsequently matched to published source. Current implementation source and later docs-only head remain separate."
+}
