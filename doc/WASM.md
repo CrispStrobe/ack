@@ -65,7 +65,7 @@ physical hardware, mobile or embedded-webview behavior.
 
 ## Run an external EM program
 
-Compilers outside ACK can hand readable (`.e`) or compact (`.k`) EM44 modules
+Compilers outside ACK can hand readable (`.e`) or compact (`.k`) EM22 and EM44 modules
 to the hosted compiler and run the result in the full EM interpreter. The
 contract is [External EM ingress](EXTERNAL-EM.md): the request names the model
 and runtime explicitly; nothing is inferred from a filename.
@@ -73,7 +73,7 @@ and runtime explicitly; nothing is inferred from a filename.
 ```js
 import { createCompiler, getCompilerCapabilities } from './ack.mjs';
 import { createEmRunner } from './em.mjs';
-const { externalEm } = await getCompilerCapabilities();   // models, runtimes, targets
+const { externalEm } = await getCompilerCapabilities();   // models and their targets
 const compiler = createCompiler();
 const { artifact } = await compiler.compile({
   language: 'em', model: 'em44', runtime: 'c', target: 'em44',
@@ -83,16 +83,24 @@ const runner = createEmRunner();
 const { stdout, exitCode, files, messages } = await runner.run({ artifact, stdin: '' });
 ```
 
-`linux386` is the other qualified target for the same modules; its output is a
-native executable, not something this runner executes. The runner accepts only
-EM44 load images, starts a fresh worker and interpreter instance per run,
+EM44 can also target `linux386` to produce a native Linux executable. EM22 can
+target `cpm` to produce a `.COM` for `createCpmRunner()`. Check
+`externalEm.models[model].targets` for the routes a package provides.
+The full EM runner accepts EM22 and EM44 load images and reports the active
+model. It starts a fresh worker and interpreter instance per run,
 verifies the packaged interpreter's size/SHA-256 before executing it, and
 exposes no host environment or directories: the program sees a flat working
 directory holding the image, optional input `files` and anything it creates.
-`messages` is the interpreter's `int.mess` diagnostic file. The interpreter has
-no instruction budget, so the deadline (`timeoutMs`, default 30 s), an
-`AbortSignal` and `maxOutputBytes` (default 1 MiB) bound a run by terminating
-its worker; a guest's nonzero exit is a result, not an error.
+`messages` is the interpreter's `int.mess` diagnostic file. The deadline
+(`timeoutMs`, default 30 s), an `AbortSignal` and `maxOutputBytes` (default
+1 MiB) bound a run by terminating its worker; a guest's nonzero exit is a
+result, not an error. The optional request field `instructionLimit` (an
+integer from 1 to 10^12; omit it for no limit) is a deterministic budget
+passed to the interpreter as `em_int -n`: a run that would execute more EM
+instructions fails with `INSTRUCTION_LIMIT` (distinct from `TIMEOUT`), with
+the output so far and `exitCode` 152 in the error. The interpreter itself
+reports that condition to the runner, so a guest cannot fake or mask it by
+its exit status, and the runner stays usable afterwards.
 
 ## Run a compiled CP/M application
 

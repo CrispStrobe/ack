@@ -10,6 +10,9 @@ record the runtime-less hazard that the driver exists to prevent.
 
 import argparse
 import hashlib
+import re
+import select
+import time
 import importlib.util
 import json
 import os
@@ -26,7 +29,39 @@ spec.loader.exec_module(external_em)
 FIXTURE = HERE / "program.e"
 EXPECTED_STDOUT = (HERE / "program.stdout").read_bytes()
 EXPECTED_EXIT = 42
+# model -> (fixture, expected stdout); each fixture's main returns 42.
+# pc86 boots from a floppy image and ends in a terminal loop: the runner
+# requires the exact boot banner and halt marker, then stops the emulator.
+PC86_BANNER = re.compile(rb"\AACKBOOT\n\r\.*\n\rRunning\.\n\r")
+PC86_HALT = b"\n\rHalted.\n\r"
 
+
+def run_pc86(emulator, image, cwd, timeout=60):
+    """Return the program's console bytes, or None without banner and halt."""
+    process = subprocess.Popen([str(emulator), str(image)], cwd=cwd, stdin=subprocess.DEVNULL,
+                               stdout=subprocess.PIPE, stderr=subprocess.PIPE)
+    output, deadline = b"", time.monotonic() + timeout
+    try:
+        while PC86_HALT not in output and time.monotonic() < deadline:
+            if select.select([process.stdout], [], [], 0.2)[0]:
+                chunk = process.stdout.read1(4096)
+                if not chunk:
+                    break
+                output += chunk
+    finally:
+        if process.poll() is None:
+            process.kill()
+        process.communicate()
+    banner = PC86_BANNER.match(output)
+    if not banner or not output.endswith(PC86_HALT):
+        return None, output
+    return output[banner.end():-len(PC86_HALT)], output
+
+
+FIXTURES = {
+    "em44": (FIXTURE, EXPECTED_STDOUT),
+    "em22": (HERE / "program22.e", (HERE / "program22.stdout").read_bytes()),
+}
 
 class Unit(unittest.TestCase):
     def test_header(self):
@@ -39,7 +74,15 @@ class Unit(unittest.TestCase):
         data = FIXTURE.read_bytes()
         self.assertEqual(external_em.validate_request("em44", "c", "em44", "p.e", data), ["-mem44", "-.c"])
         self.assertEqual(external_em.validate_request("em44", "c", "linux386", "p.k"), ["-mlinux386", "-.c"])
-        refused = [("em22", "c", "em44", "p.e", data),            # unqualified model
+        data22 = FIXTURES["em22"][0].read_bytes()
+        self.assertEqual(external_em.validate_request("em22", "c", "pc86", "p.e", data22), ["-mpc86", "-.c"])
+        self.assertEqual(external_em.validate_request("em22", "c", "em22", "p.e", data22), ["-mem22", "-.c"])
+        self.assertEqual(external_em.validate_request("em22", "c", "cpm", "p.e", data22), ["-mcpm", "-.c"])
+        refused = [("em24", "c", "em24", "p.e", data),            # unqualified model
+                   ("em22", "c", "em44", "p.e", data22),          # EM44 target for EM22
+                   ("em44", "c", "cpm", "p.e", data),             # 16-bit target for EM44
+                   ("em44", "c", "pc86", "p.e", data),            # 16-bit target for EM44
+                   ("em22", "c", "em22", "p.e", data),            # EM44 module as EM22
                    ("em44", None, "em44", "p.e", data),           # runtime is mandatory
                    ("em44", "pascal", "em44", "p.e", data),       # unqualified runtime
                    ("em44", "c", "pc86", "p.e", data),            # 16-bit native target
@@ -58,7 +101,26 @@ class Unit(unittest.TestCase):
         with self.assertRaises(external_em.ExternalEMError):
             external_em.check_eout(bytes(header), "em44")
         with self.assertRaises(external_em.ExternalEMError):
+            external_em.check_eout(bytes(header), "em22")
+        with self.assertRaises(external_em.ExternalEMError):
             external_em.check_eout(b"\x7fELF" + bytes(28), "em44")
+
+    def test_exit_status_scope(self):
+        targets = {t for _, _, ts in external_em.MODELS.values() for t in ts}
+        self.assertEqual(set(external_em.EXIT_STATUS), targets)
+        self.assertEqual(set(external_em.NEWLINE), targets)
+        self.assertFalse(external_em.EXIT_STATUS["cpm"])
+        self.assertFalse(external_em.EXIT_STATUS["pc86"])
+
+    def test_pc86_image_and_framing(self):
+        sector = bytearray(512)
+        sector[510:512] = b"\x55\xaa"
+        self.assertEqual(external_em.check_pc86(bytes(sector) + b"\x90")["bytes"], 513)
+        for bad in (bytes(sector), bytes(512) + b"\x90", bytes(sector) + bytes(0x10001)):
+            with self.assertRaises(external_em.ExternalEMError):
+                external_em.check_pc86(bad)
+        self.assertIsNotNone(PC86_BANNER.match(b"ACKBOOT\n\r...\n\rRunning.\n\rx"))
+        self.assertIsNone(PC86_BANNER.match(b"x ACKBOOT\n\r...\n\rRunning.\n\r"))
 
 
 def live(args, report):
@@ -82,39 +144,61 @@ def live(args, report):
         if not ok:
             failures.append(name)
 
-    runners = {"em44": [interpreter], "linux386": [args.runner] if args.runner else []}
-    for target in ("em44", "linux386"):
-        for optimize in (False, True):
-            name = "%s-%s" % (target, "O" if optimize else "O0")
-            image = work / (name + ".out")
-            try:
-                report["commands"].append({"argv": external_em.build(
-                    ack, "em44", "c", target, FIXTURE, image, optimize, env)})
-            except external_em.ExternalEMError as error:
-                expect(name + "-build", False, str(error))
+    runners = {"em44": [interpreter], "em22": [interpreter],
+               "linux386": [args.runner] if args.runner else [],
+               "cpm": [args.cpm_emu.resolve()] if args.cpm_emu else None,
+               "pc86": [args.pc86_emu.resolve()] if args.pc86_emu else None}
+    for model, (fixture, stdout) in FIXTURES.items():
+        for target in external_em.MODELS[model][2]:
+            if runners[target] is None:
+                expect(target + "-runner", False, "no runner given for " + target)
                 continue
-            result = run(runners[target] + [image])
-            expect(name, result.returncode == EXPECTED_EXIT and result.stdout == EXPECTED_STDOUT,
-                   "exit %d" % result.returncode)
+            for optimize in (False, True):
+                name = "%s-%s" % (target, "O" if optimize else "O0")
+                image = work / (name + ".out")
+                try:
+                    report["commands"].append({"argv": external_em.build(
+                        ack, model, "c", target, fixture, image, optimize, env)})
+                except external_em.ExternalEMError as error:
+                    expect(name + "-build", False, str(error))
+                    continue
+                expected = stdout.replace(b"\n", external_em.NEWLINE[target])
+                if target == "pc86":
+                    body, raw = run_pc86(runners[target][0], image, work)
+                    report["commands"].append({"argv": [str(runners[target][0]), str(image)],
+                                               "stdout": raw.decode(errors="replace")})
+                    expect(name, body == expected, "framed" if body is not None else "no banner/halt")
+                    continue
+                result = run(runners[target] + [image])
+                status_ok = result.returncode == EXPECTED_EXIT or not external_em.EXIT_STATUS[target]
+                expect(name, status_ok and result.stdout == expected, "exit %d" % result.returncode)
 
-    digests = set()
-    for attempt in range(2):
-        encoded = work / "program.k"
-        encoded.unlink(missing_ok=True)
-        (work / "program.e").write_bytes(FIXTURE.read_bytes())
-        run([ack, "-mem44", "-c.k", "program.e"])
-        digests.add(hashlib.sha256(encoded.read_bytes()).hexdigest() if encoded.exists() else None)
-    expect("compact-encoding-deterministic", len(digests) == 1 and None not in digests, sorted(map(str, digests)))
-    from_compact = work / "from-k.out"
-    external_em.build(ack, "em44", "c", "em44", work / "program.k", from_compact, False, env)
-    result = run([interpreter, from_compact])
-    expect("compact-module-executes", result.returncode == EXPECTED_EXIT and result.stdout == EXPECTED_STDOUT)
+    for model, (fixture, stdout) in FIXTURES.items():
+        digests = set()
+        for attempt in range(2):
+            encoded = work / (model + ".k")
+            encoded.unlink(missing_ok=True)
+            (work / (model + ".e")).write_bytes(fixture.read_bytes())
+            run([ack, "-m" + model, "-c.k", model + ".e"])
+            digests.add(hashlib.sha256(encoded.read_bytes()).hexdigest() if encoded.exists() else None)
+        expect(model + "-compact-encoding-deterministic", len(digests) == 1 and None not in digests,
+               sorted(map(str, digests)))
+        from_compact = work / (model + "-from-k.out")
+        try:
+            external_em.build(ack, model, "c", model, work / (model + ".k"), from_compact, False, env)
+            result = run([interpreter, from_compact])
+            ok = result.returncode == EXPECTED_EXIT and result.stdout == stdout
+        except external_em.ExternalEMError as error:
+            ok = False
+        expect(model + "-compact-module-executes", ok)
 
     # Negative controls: ACK's own refusals stay in force.
     wrong_model = work / "em22-header.e"
     wrong_model.write_bytes(FIXTURE.read_bytes().replace(b"mes 2,4,4", b"mes 2,2,2", 1))
     result = run([ack, "-mem44", "-.c", wrong_model, "-o", work / "em22-header.out"])
     expect("ack-refuses-model-mismatch", result.returncode != 0 and b"word size" in result.stderr)
+    result = run([ack, "-mem22", "-.c", FIXTURE, "-o", work / "em44-on-em22.out"])
+    expect("ack-refuses-em44-module-on-em22", result.returncode != 0 and b"word size" in result.stderr)
     headless = work / "headless.e"
     headless.write_bytes(FIXTURE.read_bytes().split(b"\n", 1)[1])
     result = run([ack, "-mem44", "-.c", headless, "-o", work / "headless.out"])
@@ -138,11 +222,14 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__.split("\n")[0])
     parser.add_argument("--staging", type=Path, help="ACK staging tree with em44, linux386 and em_int")
     parser.add_argument("--runner", type=Path, help="linux386 runner, e.g. qemu-i386")
+    parser.add_argument("--cpm-emu", type=Path, help="CP/M runner, e.g. ACK's plat/cpm/emu")
+    parser.add_argument("--pc86-emu", type=Path, help="pc86 floppy-image runner, e.g. ACK's plat/pc86/emu")
     parser.add_argument("--output", type=Path, required=True)
     args = parser.parse_args()
     args.output.mkdir(parents=True, exist_ok=True)
-    report = {"fixture": str(FIXTURE.relative_to(ROOT)),
-              "fixtureSha256": hashlib.sha256(FIXTURE.read_bytes()).hexdigest(),
+    report = {"fixtures": {model: {"path": str(path.relative_to(ROOT)),
+                                   "sha256": hashlib.sha256(path.read_bytes()).hexdigest()}
+                           for model, (path, _) in FIXTURES.items()},
               "cases": [], "commands": []}
     unit = unittest.TextTestRunner(verbosity=2).run(unittest.defaultTestLoader.loadTestsFromTestCase(Unit))
     report["unit"] = {"run": unit.testsRun, "failures": len(unit.failures) + len(unit.errors)}

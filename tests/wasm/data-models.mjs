@@ -30,6 +30,18 @@ function fixture(selected = Object.keys(models)) {
     capabilities: {languages: ['c'], targets: selected, optimization: [0, 1],
       defaultTarget: selected[0], dataModelSchemaVersion: 1, targetDetails: details}};
 }
+function externalFixture(externalModels = {
+  em22: {word: 2, pointer: 2, targets: ['em22', 'cpm']},
+  em44: {word: 4, pointer: 4, targets: ['em44', 'linux386']},
+}) {
+  const targets = Object.values(externalModels).flatMap(model => model.targets);
+  const manifest = fixture(targets);
+  const encode = '/ack/lib/ack/em_encode';
+  manifest.stages[encode] = {module: 'absent-encode.mjs', wasm: 'absent-encode.wasm'};
+  for (const target of targets) manifest.capabilities.targetDetails[target].stages.push(encode);
+  manifest.capabilities.externalEm = {models: structuredClone(externalModels), runtimes: ['c'], targets};
+  return manifest;
+}
 let controls = 0;
 function check(test) { test(); controls++; }
 check(() => {
@@ -95,16 +107,57 @@ for (const mutate of [
   mutate(manifest);
   assert.throws(() => compilerCapabilities(manifest), error => error.code === 'INVALID_PACKAGE');
 });
+for (const externalModels of [
+  undefined,
+  {em22: {word: 2, pointer: 2, targets: ['em22']}},
+  {em22: {word: 2, pointer: 2, targets: ['cpm']}},
+  {em44: {word: 4, pointer: 4, targets: ['em44', 'linux386']}},
+  {em22: {word: 2, pointer: 2, targets: ['cpm']},
+    em44: {word: 4, pointer: 4, targets: ['linux386']}},
+]) check(() => {
+  const manifest = externalFixture(externalModels);
+  assert.deepEqual(compilerCapabilities(manifest).externalEm, manifest.capabilities.externalEm);
+});
 check(() => {
-  const manifest = fixture(['em44', 'linux386']);
-  manifest.stages['/ack/lib/ack/em_encode'] = {module: 'absent-encode.mjs', wasm: 'absent-encode.wasm'};
-  manifest.capabilities.externalEm = {models: {em44: {word: 4, pointer: 4}}, runtimes: ['c'], targets: ['em44', 'linux386']};
-  compilerCapabilities(manifest);
-  const model = modelOf(manifest);
-  model.em = {wordBytes: 2, pointerBytes: 2};
-  model.c.int = {bytes: 2, alignmentBytes: 2};
-  model.c.pointer = {bytes: 2, alignmentBytes: 2};
-  assert.throws(() => compilerCapabilities(manifest), /External EM capability conflicts/);
+  const manifest = externalFixture();
+  const before = structuredClone(manifest);
+  const caps = compilerCapabilities(manifest);
+  caps.externalEm.models.em22.targets.pop();
+  caps.externalEm.models.em44.word = 2;
+  caps.externalEm.targets.pop();
+  caps.targetDetails.cpm.dataModel.em.pointerBytes = 4;
+  assert.deepEqual(manifest, before);
+  assert.deepEqual(compilerCapabilities(manifest).externalEm, before.capabilities.externalEm);
+});
+for (const hasDataModels of [true, false]) check(() => {
+  const manifest = externalFixture({em44: {word: 4, pointer: 4, targets: ['em44', 'linux386']}});
+  const expected = structuredClone(manifest.capabilities.externalEm);
+  delete manifest.capabilities.externalEm.models.em44.targets;
+  if (!hasDataModels) {
+    delete manifest.capabilities.dataModelSchemaVersion;
+    delete manifest.filesystemInventory;
+    for (const detail of Object.values(manifest.capabilities.targetDetails)) delete detail.dataModel;
+  }
+  const caps = compilerCapabilities(manifest);
+  assert.deepEqual(caps.externalEm, expected);
+  assert.equal(caps.dataModelSchemaVersion, hasDataModels ? 1 : undefined);
+});
+// Keep each altered layout valid in isolation, so the external-model check
+// must reject it. CP/M's 2/4 case isolates the pointer comparison; Linux's
+// 2/4 case isolates the word comparison. Neither is an EM22/EM44 ABI.
+for (const [target, wordBytes, pointerBytes] of [
+  ['cpm', 2, 4], ['cpm', 4, 4], ['linux386', 2, 4], ['linux386', 2, 2],
+]) check(() => {
+  const manifest = externalFixture();
+  const model = manifest.capabilities.targetDetails[target].dataModel;
+  model.em = {wordBytes, pointerBytes};
+  model.c.int = {bytes: wordBytes, alignmentBytes: wordBytes};
+  model.c.pointer = {bytes: pointerBytes, alignmentBytes: pointerBytes};
+  const declarationOnly = structuredClone(manifest);
+  delete declarationOnly.capabilities.externalEm;
+  compilerCapabilities(declarationOnly);
+  assert.throws(() => compilerCapabilities(manifest), error => error.code === 'INVALID_PACKAGE' &&
+    /External EM capability conflicts/.test(error.message));
 });
 
 const payload = {schemaVersion: 1, files: []};

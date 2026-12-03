@@ -292,7 +292,10 @@ def algol_models(targets):
 
 
 EM_ENCODE = "/ack/lib/ack/em_encode"
-EXTERNAL_EM_TARGETS = ("em44", "linux386")
+EXTERNAL_EM_MODELS = {
+    "em22": (2, 2, ("em22", "cpm")),
+    "em44": (4, 4, ("em44", "linux386")),
+}
 
 
 def compiler_stages(targets):
@@ -323,7 +326,7 @@ def compiler_stages(targets):
     common = set(modules)
     # External EM ingress (doc/EXTERNAL-EM.md) encodes readable .e input with
     # em_encode. Only the targets qualified for that route load the stage.
-    external = external_em_targets(targets)
+    external = external_em_capability(targets).get("targets", ())
     if external:
         stages["stage-encode"] = (EM_ENCODE, "util/misc/+em_encode/em_encode")
         modules[EM_ENCODE] = {"module": "stage-encode.mjs", "wasm": "stage-encode.wasm"}
@@ -353,9 +356,17 @@ def compiler_stages(targets):
     return stages, modules, details
 
 
-def external_em_targets(targets):
-    """Targets of the selected package that admit external EM44 (C runtime)."""
-    return [name for name in EXTERNAL_EM_TARGETS if name in targets]
+def external_em_capability(targets):
+    """External EM models and their qualified destinations in this package."""
+    models = {}
+    for model, (word, pointer, qualified) in EXTERNAL_EM_MODELS.items():
+        supported = [target for target in qualified if target in targets]
+        if supported:
+            models[model] = {"word": word, "pointer": pointer, "targets": supported}
+    if not models:
+        return {}
+    return {"models": models, "runtimes": ["c"],
+            "targets": [target for model in models.values() for target in model["targets"]]}
 
 
 def native_build(source, jobs, targets):
@@ -680,6 +691,7 @@ def main(argv=None):
         "toolchainSha256": native_inventory["sha256"],
         "toolchainFileCount": native_inventory["fileCount"],
     }
+    external_em = external_em_capability(targets)
     manifest = {
         "schemaVersion": 1,
         "driver": {"module": "ack-driver.mjs", "wasm": "ack-driver.wasm"},
@@ -705,10 +717,7 @@ def main(argv=None):
                          "defaultTarget": "cpm" if "cpm" in targets else next(iter(targets)),
                          "dataModelSchemaVersion": 1,
                          "targetDetails": target_details,
-                         **({"externalEm": {"models": {"em44": {"word": 4, "pointer": 4}},
-                                            "runtimes": ["c"],
-                                            "targets": external_em_targets(targets)}}
-                            if external_em_targets(targets) else {})},
+                         **({"externalEm": external_em} if external_em else {})},
         "files": package_file_inventory(output),
     }
     write_json(output / "manifest.json", manifest)

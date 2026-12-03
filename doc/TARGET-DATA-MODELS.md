@@ -2,9 +2,12 @@
 
 This SC01 increment exposes the default layouts already selected by ACK's
 platform descriptors. Its starting source is `4dd50ab9a`, which
-includes the merged external-EM browser work in PR #133. The independent W64
-repairs (#134), i51 performance changes (#131) and MINIX68K pilot (#127) remain
-separate implementation and qualification work.
+includes the merged external-EM browser work in PR #133. The continuation
+reconciles `main` through `bb0d1663938393261f4fec6c9434c8d1d2c0e217`, including
+the EM22, instruction-budget, native PC/8086 and i51 changes in #131 and
+#137–#142. The independent W64 repairs (#134), MINIX68K pilot (#127),
+desktop roadmap (#139) and asm51 cross-check (#143) retain their separate
+implementation and qualification boundaries.
 
 ## Scope
 
@@ -56,8 +59,10 @@ Discovery returns independent nested objects. Changing a returned layout does
 not alter a future discovery result or select a different compiler ABI.
 The API rejects unknown versions, missing/mixed declarations, incompatible
 widths, unexpected fields, wrong target profiles and descriptor digests that
-disagree with the package inventory. It also checks the separate external-EM
-capability against the declared 4/4 profile. It does not authenticate a remote
+disagree with the package inventory. It also checks each external-EM model's
+targets against that model's word and pointer widths: EM22 requires 2/2 and
+EM44 requires 4/4. Combined packages, target subsets and older EM44 manifests
+with a flat target list remain readable. It does not authenticate a remote
 publisher or infer unmeasured runtime behavior.
 During compilation the loader rejects aliased/duplicate filesystem paths and
 verifies the selected platform and frontend descriptor payload hashes before
@@ -115,8 +120,15 @@ Local regression gates cover the 23-target inventory, independent known-layout
 expectations, malformed/stale metadata controls, package/API compatibility,
 and the reproducible reference table's drift check. The package corruption
 fixtures contain metadata and descriptor bytes, not compiler executables.
-Fresh hosted build/matrix results retain their own CI source and artifact
-identities; they must complete before this increment is integrated.
+The original implementation at `e4f3a179` passed its
+[full hosted workflow](https://github.com/CrispStrobe/ack/actions/runs/47100808522),
+[Linux compiler](https://github.com/CrispStrobe/ack/actions/runs/47100808540),
+[numerical](https://github.com/CrispStrobe/ack/actions/runs/47100808482) and
+[consumer](https://github.com/CrispStrobe/ack/actions/runs/47100808537) gates.
+Those receipts retain their original source and artifact identities. The
+reconciliation adds combined-model, subset, legacy-manifest and independent
+word/pointer mismatch controls; fresh combined-source hosted qualification
+is required before this increment is integrated.
 
 Build/link/runtime
 evidence, endianness, overflow and conversion semantics, dependencies, device
