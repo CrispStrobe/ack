@@ -1,0 +1,224 @@
+name: Inspect retained EM64 failure
+
+on:
+  workflow_dispatch:
+  push:
+    branches: ['ci/em64-retained-diagnostic-20261203']
+    paths: ['.github/workflows/em64-retained-diagnostic.yml']
+
+permissions:
+  contents: read
+  actions: read
+
+concurrency:
+  group: em64-retained-diagnostic-20261203
+  cancel-in-progress: false
+
+jobs:
+  inspect:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    outputs:
+      phase: ${{ steps.inspect.outputs.phase }}
+      cause: ${{ steps.inspect.outputs.cause }}
+      detail: ${{ steps.inspect.outputs.detail }}
+    steps:
+      - name: Read and verify the exact failed artifact
+        id: inspect
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          python3 - <<'PY'
+          import hashlib
+          import json
+          import os
+          from pathlib import Path
+          import re
+          import shutil
+          import urllib.error
+          import urllib.parse
+          import urllib.request
+          import zipfile
+          from datetime import datetime, timezone
+          
+          REPOSITORY = "CrispStrobe/ack"
+          ARTIFACT = 15774373819
+          RUN = 47199799766
+          SOURCE = "bd8bdd8c8fd5cc29c12e3d414d78b81d86e7e692"
+          DIGEST = "352148ba7c4826c81a6e7f8832df6307db3efec64e74be063842966f76637671"
+          SIZE = 42169617
+          REQUESTED = [
+              "wasm/em64-native/qualification.json",
+              "wasm/em64-hosts/chromium/qualification.json",
+              "wasm/em64-hosts/chromium/node-raw.json",
+              "wasm/em64-hosts/chromium/node-process.json",
+          ]
+          root = Path(os.environ["RUNNER_TEMP"]) / "ack-em64-retained-diagnostic"
+          root.mkdir(exist_ok=True)
+          report = {
+              "schema": "ack-retained-em64-failure-inspection-v1",
+              "inspectedAtUtc": datetime.now(timezone.utc).isoformat(),
+              "diagnosticWorkflowSource": os.environ["GITHUB_SHA"],
+              "artifact": {"id": ARTIFACT, "run": RUN, "source": SOURCE, "sha256": DIGEST, "bytes": SIZE},
+              "scope": "Read exact retained qualification/Node JSON from one failed workflow artifact. No compiler execution or qualification pass is implied.",
+              "requestedPaths": REQUESTED,
+              "status": "failed",
+          }
+          def require(condition, message):
+              if not condition:
+                  raise RuntimeError(message)
+          
+          def clean(value, limit=180):
+              text = json.dumps(value, ensure_ascii=True) if isinstance(value, (dict, list)) else str(value)
+              text = re.sub(r"\s+", " ", text)
+              text = re.sub(r"[^A-Za-z0-9 _.,:;()=/+!?\-\[\]]", "?", text)
+              return text.strip()[:limit] or "none"
+          
+          def request_api(suffix):
+              return urllib.request.Request(
+                  "https://api.github.com/repos/" + REPOSITORY + suffix,
+                  headers={
+                      "Accept": "application/vnd.github+json",
+                      "X-GitHub-Api-Version": "2022-11-28",
+                      "Authorization": "Bearer " + os.environ["GH_TOKEN"],
+                      "User-Agent": "ACK-retained-failure-inspection",
+                  },
+              )
+          
+          class NoRedirect(urllib.request.HTTPRedirectHandler):
+              def redirect_request(self, req, fp, code, msg, headers, newurl):
+                  return None
+          
+          phase = cause = detail = "inspection did not complete"
+          failure = None
+          try:
+              with urllib.request.urlopen(request_api("/actions/artifacts/" + str(ARTIFACT)), timeout=60) as response:
+                  metadata = json.load(response)
+              require(metadata["id"] == ARTIFACT and metadata["name"] == "ack-wasm-targets-" + SOURCE, "artifact ID/name mismatch")
+              require(metadata["workflow_run"]["id"] == RUN and metadata["workflow_run"]["head_sha"] == SOURCE, "artifact workflow/source mismatch")
+              require(metadata["size_in_bytes"] == SIZE and metadata["digest"] == "sha256:" + DIGEST and metadata["expired"] is False,
+                      "artifact size/digest/expiration mismatch")
+              report["apiMetadata"] = metadata
+              opener = urllib.request.build_opener(NoRedirect())
+              try:
+                  response = opener.open(request_api("/actions/artifacts/" + str(ARTIFACT) + "/zip"), timeout=60)
+              except urllib.error.HTTPError as error:
+                  require(error.code in (301, 302, 303, 307, 308), "artifact download did not return a signed redirect")
+                  location = error.headers["Location"]
+              else:
+                  response.close()
+                  raise RuntimeError("artifact archive endpoint did not return its expected signed redirect")
+              url = urllib.parse.urlsplit(location)
+              require(url.scheme == "https" and url.hostname and not url.username and not url.password, "invalid signed archive URL")
+              # The GitHub token is used only at api.github.com; the signed download gets no Authorization header.
+              archive = root / "failed-artifact.zip"
+              digest = hashlib.sha256()
+              size = 0
+              with urllib.request.urlopen(urllib.request.Request(location, headers={"User-Agent": "ACK-retained-failure-inspection"}), timeout=120) as response, archive.open("wb") as target:
+                  while True:
+                      block = response.read(1024 * 1024)
+                      if not block:
+                          break
+                      size += len(block)
+                      require(size <= SIZE, "download exceeds expected artifact size")
+                      digest.update(block)
+                      target.write(block)
+              require(size == SIZE and digest.hexdigest() == DIGEST, "downloaded artifact bytes differ from GitHub identity")
+              report["outerIdentityVerified"] = True
+              reports = {}
+              membership = []
+              with zipfile.ZipFile(archive) as source:
+                  names = source.namelist()
+                  require(len(names) == len(set(names)), "duplicate ZIP members")
+                  report["outerZipMembers"] = len(names)
+                  for index, name in enumerate(REQUESTED):
+                      if name not in names:
+                          membership.append({"path": name, "present": False})
+                          continue
+                      info = source.getinfo(name)
+                      require(not info.is_dir() and info.file_size <= 16 * 1024 * 1024, "unexpected report size/type")
+                      body = source.read(name)
+                      parsed = json.loads(body)
+                      require(isinstance(parsed, dict), "expected a JSON object in retained report")
+                      retained = "source-report-" + str(index) + ".json"
+                      (root / retained).write_bytes(body)
+                      membership.append({"path": name, "present": True, "bytes": len(body),
+                                         "sha256": hashlib.sha256(body).hexdigest(), "retained": retained})
+                      reports[name] = parsed
+              report["membership"] = membership
+              report["reports"] = reports
+              native = reports.get(REQUESTED[0], {})
+              host = reports.get(REQUESTED[1], {})
+              node = reports.get(REQUESTED[2], host.get("engines", {}).get("node", {}))
+              process = reports.get(REQUESTED[3], {})
+              bad = [row for row in node.get("cases", []) if row.get("status") not in ("passed", "refused-as-required")]
+              controls = [row for row in node.get("controls", []) if row.get("status") != "passed"]
+              first = (bad + controls + [{}])[0]
+              phase = "native=%s; host=%s; node=%s; process=%s; failed-cases=%s" % (
+                  native.get("status", "missing"), host.get("status", "missing"), node.get("status", "missing"),
+                  process.get("status", "missing"), len(bad))
+              def message(value):
+                  return value.get("message", value) if isinstance(value, dict) else value
+              reason = first.get("error") or node.get("error") or host.get("error") or native.get("error")
+              cause = message(reason) if reason else "No error field retained; inspect membership and full inspection artifact."
+              if first:
+                  detail = "%s; exit=%s; stdout=%s; stderr=%s" % (
+                      first.get("name", "unnamed"), first.get("exitCode", "missing"),
+                      first.get("stdoutHex", "")[:32], bytes.fromhex(first.get("stderrHex", "")).decode(errors="replace")[:90])
+              elif process.get("stderr"):
+                  lines = [line.strip() for line in process["stderr"].splitlines() if line.strip()]
+                  significant = [line for line in lines if re.search(r"(?:Error|Exception):", line)]
+                  detail = (significant or lines or ["No Node stderr"])[-1]
+              else:
+                  detail = "native-checks=%d; runtime-images=%d; host-error=%s" % (
+                      len(native.get("checks", [])), len(native.get("runtimeCases", [])), message(host.get("error", "none")))
+              report["display"] = {"phase": clean(phase), "cause": clean(cause), "detail": clean(detail)}
+              report["status"] = "inspected"
+          except Exception as error:
+              failure = error
+              report["inspectionError"] = {"type": type(error).__name__, "message": str(error)}
+              phase, cause, detail = "inspection failed", type(error).__name__, str(error)
+          finally:
+              (root / "inspection.json").write_text(json.dumps(report, indent=2) + "\n")
+              with open(os.environ["GITHUB_OUTPUT"], "a") as output:
+                  for key, value in (("phase", phase), ("cause", cause), ("detail", detail)):
+                      output.write(key + "=" + clean(value) + "\n")
+              print(clean(phase))
+              print(clean(cause))
+              print(clean(detail))
+          if failure:
+              raise SystemExit(1)
+          PY
+      - name: Retain the complete diagnostic JSON
+        if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        with:
+          name: ack-em64-failure-inspection-${{ github.sha }}
+          path: |
+            ${{ runner.temp }}/ack-em64-retained-diagnostic/inspection.json
+            ${{ runner.temp }}/ack-em64-retained-diagnostic/source-report-*.json
+          if-no-files-found: error
+  phase:
+    needs: inspect
+    if: always()
+    name: 'EM64 phase | ${{ needs.inspect.outputs.phase }}'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 2
+    steps:
+      - run: echo 'The job name is a bounded diagnostic from the pinned retained artifact.'
+  cause:
+    needs: inspect
+    if: always()
+    name: 'EM64 cause | ${{ needs.inspect.outputs.cause }}'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 2
+    steps:
+      - run: echo 'No compiler tests run in this read-only diagnostic job.'
+  detail:
+    needs: inspect
+    if: always()
+    name: 'EM64 detail | ${{ needs.inspect.outputs.detail }}'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 2
+    steps:
+      - run: echo 'Full selected reports are retained in the inspection artifact.'
