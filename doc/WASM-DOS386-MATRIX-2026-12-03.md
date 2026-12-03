@@ -1,8 +1,8 @@
 # DOS386 execution in the hosted compiler matrix
 
 Status: implementation and scoped native/Node qualification pass at
-`51c3e61b190763f50ec0fa6d0576d6bb7a2954ef`. Full browser CI, its independent
-artifact audit and guarded delivery remain open in
+`51c3e61b190763f50ec0fa6d0576d6bb7a2954ef`. All five applicable CI jobs pass;
+the independent full-artifact audit and guarded delivery remain open in
 [PR #126](https://github.com/CrispStrobe/ack/pull/126). The existing local
 Occam negative-control timeouts below remain failures, separately from the
 passing new matrix and adapter controls.
@@ -133,14 +133,16 @@ The following workflows identify exact implementation `51c3e61b`:
 
 | Workflow | Observed result at this checkpoint |
 | --- | --- |
-| [Full WASM and browsers](https://github.com/CrispStrobe/ack/actions/runs/47036602915) | The complete Node/three-browser target-matrix step passed; remaining editor/offline/regeneration/package checks are running. |
+| [Full WASM and browsers](https://github.com/CrispStrobe/ack/actions/runs/47036602915) | Passed, all 69 steps, including the complete target matrix, editor/offline/CP/M gates, EM regeneration and isolated MIPS package. |
 | [Linux compiler/runtime](https://github.com/CrispStrobe/ack/actions/runs/47036603042) | Passed, 72 successful steps. |
 | [Numerical runtime](https://github.com/CrispStrobe/ack/actions/runs/47036602776) | Passed, 13 successful steps. |
 | [Both consumer compile jobs](https://github.com/CrispStrobe/ack/actions/runs/47036602757) | Both passed; each has nine successful steps and one conditional skip. |
 
-Full WASM completion and independently downloaded artifact checks remain
-open at this checkpoint. The prepared full-artifact and portable retained
-auditors have not yet qualified the pending remote result. macOS and Windows are skipped by the existing
+The [source-bound CI records](audit/2026-12-03/dos386-matrix/ci/summary.json)
+record all five successful jobs, the two policy-skipped jobs and their exact
+completion times. Independently downloaded artifact checks remain open at
+this checkpoint. The prepared full-artifact and portable retained auditors
+have not yet qualified the remote result. macOS and Windows are skipped by the existing
 workflow policy and are not newly qualified by this test-infrastructure change.
 The prospective full-matrix totals are 460 checked executions and 132 explicit
 exclusions per host; they must not replace the preceding 432/160 results until
