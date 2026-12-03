@@ -3842,7 +3842,7 @@ static void peephole(char* text)
 			if (!strncmp(ln[i], "\tmov r", 6) && strlen(ln[i]) == 9 && !strcmp(ln[i] + 7, ",a"))
 			{
 				size_t k = j;
-				while (k < n && (!ln[k][0] || !strncmp(ln[k], "\tmov dptr,#", 12)
+				while (k < n && (!ln[k][0] || !strncmp(ln[k], "\tmov dptr,#", 11)
 				    || (!strncmp(ln[k], "\tmov r", 6) && ln[k][6] != ln[i][6]
 				    && !strncmp(ln[k] + 7, ",#", 2))))
 					k++;

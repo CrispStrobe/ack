@@ -120,12 +120,18 @@ int main(void)
 	c8 = c8 + 255;
 	ASSERT(c8 == 6);
 
-	/* lazily read variables are read before a call changes them: the
-	 * last argument is pushed first, before bump() runs */
+	/* lazily read variables are read before a call changes them: ACK
+	 * pushes the last argument first, before bump() runs (the order is
+	 * the compiler's: SDCC calls bump() first) */
 	c8 = 1;
 	w = 2;
+#if defined(__SDCC)
+	ASSERT(pair(bump(), c8) == 1011 && c8 == 11);
+	ASSERT(pair(bump(), w) == 1202 && w == 202);
+#else
 	ASSERT(pair(bump(), c8) == 1001 && c8 == 11);
 	ASSERT(pair(bump(), w) == 1102 && w == 202);
+#endif
 	n = w;
 	w = 5;
 	ASSERT(n == 202 && w == 5);
