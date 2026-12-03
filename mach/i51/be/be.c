@@ -1860,6 +1860,7 @@ static void analyse(void)
 
 #include "fold.h" /* constant folding */
 #include "ovl.h"  /* static frames */
+#include "case.h" /* case jumps inline */
 #include "ra.h"  /* the second code path */
 
 /* Whether the blm at p copies from a data label (lae) to a local (lal)
@@ -1902,6 +1903,7 @@ static void emit_all(void)
 {
 	size_t i, k = 0, n = nbody, np = nprocs;
 
+	case_scan(); /* before ovl_plan appends to body */
 	ra_analyse();
 	ovl_plan(); /* appends the static variants to body and procs */
 	for (i = 0; i < n; i++)
@@ -1991,7 +1993,7 @@ struct asmtext {
 	size_t n;
 	/* .Tn: ln[from..to], then jump (or RET); or with in > 0, a label
 	 * in .T<in> before its line from */
-	struct thunk { size_t from, to; const char* jump; int in; } *t;
+	struct thunk { size_t from, to; const char* jump; int in, wm; } *t; /* wm: the worlds that call it */
 	int nt;
 };
 
@@ -2034,6 +2036,7 @@ static void use_thunk(struct asmtext* x, size_t from, size_t to, int n)
 		x->rep[i] = -1;
 	x->rep[from] = n;
 	x->runend[from] = (int)to;
+	x->t[n - 1].wm |= 1 << x->world[from];
 }
 
 static int new_thunk(struct asmtext* x, size_t from, size_t to, const char* jump)
@@ -2045,6 +2048,7 @@ static int new_thunk(struct asmtext* x, size_t from, size_t to, const char* jump
 	x->t[x->nt].to = to;
 	x->t[x->nt].jump = jump;
 	x->t[x->nt].in = 0;
+	x->t[x->nt].wm = 0;
 	return ++x->nt;
 }
 
@@ -2270,22 +2274,28 @@ static void outline(struct asmtext* x)
 			long count = 0;
 			size_t end = 0;
 			int thunk, in = 0, j, ok[3];
-			/* the end of a longer thunk: a label in it costs nothing */
-			for (j = 0; j < x->nt && !in; j++)
-				if (!x->t[j].jump && !x->t[j].in && x->t[j].to - x->t[j].from + 1 > w
-				    && same_lines(ln, x->t[j].to + 1 - w, first[k], w))
-					in = j + 1;
 			/* the windows still free that do not overlap, by side
 			 * (WS, WF), each with the code outside the variants */
 			{
 				long c[3] = { 0, 0, 0 };
-				int v;
+				int v, wm = 0;
 				for (i = first[k] + 1; i; i = next[i - 1])
 					if (i - 1 >= end && run_free(by, i - 1, w))
 					{
 						c[(int)x->world[i - 1]]++;
+						wm |= 1 << x->world[i - 1];
 						end = i - 1 + w;
 					}
+				/* the end of a longer thunk: a label in it costs
+				 * nothing -- if that thunk stays whenever these
+				 * callers do: led keeps or drops a thunk whole, and
+				 * a frame variant's thunk may call frame routines
+				 * a static variant does not link (M3.19) */
+				for (j = 0; j < x->nt && !in; j++)
+					if (!x->t[j].jump && !x->t[j].in && x->t[j].to - x->t[j].from + 1 > w
+					    && ((x->t[j].wm & (1 << WC)) || !(wm & ~x->t[j].wm))
+					    && same_lines(ln, x->t[j].to + 1 - w, first[k], w))
+						in = j + 1;
 				ok[WC] = 0;
 				for (v = WS; v <= WF; v++)
 				{
@@ -2476,6 +2486,13 @@ int main(int argc, char** argv)
 
 static void dispatch(struct e_instr* p)
 {
+	/* an inlined case descriptor (case.h): neither label nor items */
+	if (p->em_type == EM_DEFDLB)
+		case_skip = case_find(p->em_dlb) != NULL;
+	else if (!(p->em_type == EM_PSEU && p->em_opcode == ps_rom))
+		case_skip = 0;
+	if (case_skip)
+		return;
 	{
 		switch (p->em_type)
 		{

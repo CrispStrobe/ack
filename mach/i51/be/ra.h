@@ -716,6 +716,8 @@ static void window_check(int i, int load)
 /* Binary operation on the top two items, result replacing them. */
 enum { B_ADD, B_SUB, B_AND, B_OR, B_XOR };
 
+static int byte_only(struct ve* e);
+
 static void ra_binop(int op)
 {
 	struct ve *a, *b, src;
@@ -771,6 +773,31 @@ static void ra_binop(int op)
 		struct ve t = *a;
 		*a = *b;
 		*b = t;
+	}
+	if (op == B_ADD && (a->k == VS) != (b->k == VS) && (a->k == VR || a->k == VL
+	    || b->k == VR || b->k == VL))
+	{
+		/* a label plus a value: the label's bytes from DPTR, not
+		 * through a pair (M3.19) */
+		struct ve sym = a->k == VS ? *a : *b;
+		int x = a->k == VS ? nv - 1 : nv - 2, one;
+		src = vs[x];
+		one = byte_only(&src);
+		d = dest_for(x);
+		if (d < 0)
+			d = alloc_pair(); /* a spill only takes items below */
+		dptr_sym(&sym);
+		emitf("\tmov a,%s\n\tadd a,0x82\n\tmov %s,a\n", bsrc(&src, 0), rn(d, 0));
+		if (one)
+			emitf("\tclr a\n");
+		else
+			emitf("\tmov a,%s\n", bsrc(&src, 1));
+		emitf("\taddc a,0x83\n\tmov %s,a\n", rn(d, 1));
+		hi = item_hi(&sym) && item_hi(&src) ? item_hi(&sym) + item_hi(&src) - 1 : 0;
+		pop_n(2);
+		push_vr(d);
+		vs[nv - 1].hi = hi <= 0x10000L ? hi : 0;
+		return;
 	}
 	simple(nv - 1);
 	simple(nv - 2);
@@ -1398,6 +1425,10 @@ static void merge_plan(struct proc* f)
 			if (lab[k].ilb == ref)
 				lab[k].bad = 1;
 	}
+	/* targets of inlined case jumps (case.h) */
+	for (k = 0; k < nl; k++)
+		if (!lab[k].bad && case_target(f->from, f->to, lab[k].ilb))
+			lab[k].bad = 1;
 	/* depths: forward simulation, again until nothing changes */
 	for (pass = 0; pass < 4; pass++)
 	{
@@ -1454,6 +1485,17 @@ static void merge_plan(struct proc* f)
 						lab[k].depth = depth;
 						changed = 1;
 					}
+			if (p->em_opcode == op_csa || p->em_opcode == op_csb)
+			{
+				/* an inlined one's targets: the depth after it */
+				struct casetab* t = case_at(i, f->from);
+				for (k = 0; t && k < nl; k++)
+					if (lab[k].depth < 0 && case_has(t, lab[k].ilb))
+					{
+						lab[k].depth = depth;
+						changed = 1;
+					}
+			}
 			switch (p->em_opcode)
 			{
 				case op_bra: case op_ret: case op_rtt: case op_csa: case op_csb: case op_gto:
@@ -2065,6 +2107,118 @@ static int ra_quad(struct e_instr* p)
 static struct e_instr* ra_next; /* the next instruction with code, or 0 */
 static int ra_used_next;        /* ra_mnem (or ra_quad) consumed it */
 
+/* A rom of one code label, loaded (case.h): the label's address. */
+static void ra_lab_const(struct casetab* t)
+{
+	long l;
+	int lab;
+	case_item(t, 0, &l, &lab);
+	if (nv == MAXV)
+		flush_n(1);
+	vs[nv].k = VS;
+	snprintf(vs[nv].s, sizeof(vs[nv].s), ".I%d_%ld", procno, l);
+	vs[nv].v = 0;
+	vs[nv].rom = 0;
+	nv++;
+}
+
+/*
+ * A case jump inline (case.h): the index, the top item, against each
+ * value whose target is not the default. Values with the same high byte
+ * form a group: the high byte is compared once, then the low byte by
+ * XOR with the difference to the value before, "jz" to the target.
+ */
+static void ra_case(struct casetab* t)
+{
+	long cnt = case_count(t), j, dflt, v, target;
+	long val[256], tgt[256];
+	int lab, n = 0, i, k, only, done = 0;
+	struct e_instr d, to;
+	struct ve* x;
+
+	case_item(t, 0, &dflt, &lab);
+	for (j = 0; j < cnt; j++)
+	{
+		case_entry(t, (int)j, &v, &target);
+		if (target < 0 || target == dflt)
+			continue;
+		for (i = 0; i < n && val[i] != v; i++)
+			;
+		if (i < n)
+			continue; /* csb: the first pair wins, as in .csb */
+		/* sorted by value: the groups in turn */
+		for (i = n; i > 0 && val[i - 1] > v; i--)
+		{
+			val[i] = val[i - 1];
+			tgt[i] = tgt[i - 1];
+		}
+		val[i] = v;
+		tgt[i] = target;
+		n++;
+	}
+	need(1);
+	flush_below(1);
+	simple(nv - 1);
+	x = &vs[nv - 1];
+	d.em_ilb = dflt;
+	if (x->k == VC)
+	{
+		/* a constant index: one jump */
+		for (i = 0; i < n && val[i] != (x->v & 0xffff); i++)
+			;
+		d.em_ilb = i < n ? tgt[i] : dflt;
+		pop_n(1);
+		jump_to("sjmp", &d);
+		ra_dead = 1;
+		return;
+	}
+	only = byte_only(x); /* the high byte is 0 */
+	if (!only && n)
+		emitf("\tmov a,%s\n", bsrc(x, 1));
+	for (i = 0; i < n; i = k)
+	{
+		int hi = (int)(val[i] >> 8), prev = 0, last;
+		for (k = i; k < n && (val[k] >> 8) == hi; k++)
+			;
+		last = k == n;
+		if (only && hi)
+			break; /* not reached */
+		if (!only)
+		{
+			ralab++;
+			if (hi == 0)
+				emitf("\tjnz ");
+			else
+				emitf("\tcjne a,#%d,", hi);
+			if (last)
+				put_ilb(&d);
+			else
+				emitf(".R%d", ralab);
+			emitf("\n");
+		}
+		emitf("\tmov a,%s\n", bsrc(x, 0));
+		for (j = i; j < k; j++)
+		{
+			int lo = (int)(val[j] & 0xff);
+			if (lo != prev)
+				emitf("\txrl a,#%d\n", lo ^ prev);
+			prev = lo;
+			to.em_ilb = tgt[j];
+			jump_to("jz", &to);
+		}
+		jump_to("sjmp", &d);
+		done = !only ? last : 1;
+		if (!only && !last)
+			emitf(".R%d:\n", ralab);
+		if (only)
+			break;
+	}
+	if (!done)
+		jump_to("sjmp", &d);
+	pop_n(1);
+	ra_dead = 1;
+}
+
 /* Translate p; 0 if this path does not (then the first path does). */
 static int ra_mnem(struct e_instr* p)
 {
@@ -2189,7 +2343,13 @@ static int ra_mnem(struct e_instr* p)
 
 		case op_loe:
 		{
-			int r = alloc_pair();
+			int r;
+			if (case_inline(p))
+			{
+				ra_lab_const(case_inline(p)); /* (case.h) */
+				return 1;
+			}
+			r = alloc_pair();
 			if (is_idata(p))
 			{
 				/* a variable in idata (idata_scan) */
@@ -2239,6 +2399,18 @@ static int ra_mnem(struct e_instr* p)
 			if (p->em_argtype == cst_ptyp)
 			{
 				push_vc(n);
+				return 1;
+			}
+			if (op == op_lae && ra_next && case_inline(p) && case_inline(p)->csb == CASE_LAB)
+			{
+				ra_used_next = 1; /* the loi */
+				ra_lab_const(case_inline(p));
+				return 1;
+			}
+			if (op == op_lae && ra_next && case_inline(p))
+			{
+				ra_case(case_inline(p));
+				ra_used_next = 1; /* the csa or csb */
 				return 1;
 			}
 			if (nv == MAXV)
@@ -3450,14 +3622,22 @@ static void peephole(char* text)
 			}
 			if (j >= n)
 				continue;
-			/* mov rN,a; mov a,rN: the second is a no-op */
-			if (ln[i][0] == '\t' && !strncmp(ln[i], "\tmov r", 7) && strlen(ln[i]) == 10
-			    && !strcmp(ln[i] + 8, ",a") && !strncmp(ln[j], "\tmov a,r", 9)
-			    && strlen(ln[j]) == 10 && ln[j][9] == ln[i][7])
+			/* mov rN,a; mov a,rN: the second is a no-op, also with
+			 * constant loads of other registers or DPTR between */
+			if (!strncmp(ln[i], "\tmov r", 6) && strlen(ln[i]) == 9 && !strcmp(ln[i] + 7, ",a"))
 			{
-				ln[j][0] = 0;
-				changed = 1;
-				continue;
+				size_t k = j;
+				while (k < n && (!ln[k][0] || !strncmp(ln[k], "\tmov dptr,#", 12)
+				    || (!strncmp(ln[k], "\tmov r", 6) && ln[k][6] != ln[i][6]
+				    && !strncmp(ln[k] + 7, ",#", 2))))
+					k++;
+				if (k < n && !strncmp(ln[k], "\tmov a,r", 8) && strlen(ln[k]) == 9
+				    && ln[k][8] == ln[i][6])
+				{
+					ln[k][0] = 0;
+					changed = 1;
+					continue;
+				}
 			}
 			/* mov X,0x82; mov Y,0x83; mov 0x82,X; mov 0x83,Y: DPTR is unchanged */
 			if (j + 2 < n && sscanf(ln[i], "\tmov %63[^,],", a) == 1

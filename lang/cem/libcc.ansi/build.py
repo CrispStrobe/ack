@@ -39,7 +39,10 @@ for plat in PLATS:
     )
 
     # The i51 platforms have some routines in assembly (./i51/).
-    i51_asm = {"./core/string/strcmp.c": "./i51/strcmp.s"} if plat in I51_PLATS else {}
+    i51_asm = {
+        "./core/string/strcmp.c": "./i51/strcmp.s",
+        "./core/setjmp/setjmp.e": "./i51/setjmp.s",
+    } if plat in I51_PLATS else {}
 
     libc = ackclibrary(
         name=f"lib_{plat}",
