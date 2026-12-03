@@ -1,0 +1,32 @@
+{
+  "status": "passed",
+  "description": "Lossless gzip copies of the original retention inventories; the original retention receipt identifies the uncompressed bytes.",
+  "files": [
+    {
+      "original": {
+        "path": "retained-files.json",
+        "bytes": 4841432,
+        "sha256": "0a86c3b4f998715255867be2030bad4ef4b7a4d20532a7557739b6c8f4ce1b97"
+      },
+      "stored": {
+        "path": "retained-files.json.gz",
+        "bytes": 611897,
+        "sha256": "3f76f93b7d7742f9776d55884f6ef45a14f37ba11cc1d5bb8775c2cd1cc2d6c6"
+      },
+      "roundTripExact": true
+    },
+    {
+      "original": {
+        "path": "omitted-files.json",
+        "bytes": 2639896,
+        "sha256": "07f1ad60770d527864e2729f9dd5f734ab9ab166282124060aa1071170e2b828"
+      },
+      "stored": {
+        "path": "omitted-files.json.gz",
+        "bytes": 133089,
+        "sha256": "d5177f825c5ece250c021733bb03b212fba30ac7e3c3976a6dcc164a27ed8be3"
+      },
+      "roundTripExact": true
+    }
+  ]
+}

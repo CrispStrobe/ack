@@ -1,13 +1,16 @@
-# Planned DOS86 execution in the WebAssembly target matrix
+# DOS86 execution in the WebAssembly target matrix
 
-**Status: implementation and qualification in progress.** The prerequisite
+**Status: implementation and qualification complete at `7da0314f`.** The prerequisite
 [delivery](WASM-DELIVERY-2026-12-02.md) is complete; the
 [continuation record](WASM-DOS-MATRIX-2026-12-03.md) tracks this separate scope.
-The objective is to execute the existing **24 `msdos86` matrix cells**:
+The [independent full-artifact audit](audit/2026-12-03/dos86-matrix/remote-7da0314f/summary.json)
+passes all **24 existing `msdos86` matrix cells** in native, Node, Chromium,
+Firefox and WebKit reports. Guarded delivery is tracked in the continuation.
+The completed scope is
 six languages, two unchanged fixtures each, at `-O0` and `-O1`.
-No additional executions or compiler/runtime repairs are claimed here.
+No additional fixtures or compiler/runtime repairs were needed.
 
-## Source and observed gap
+## Historical source and observed gap
 
 This inventory describes compiler source
 `4c9ee7a2d19df66f12568a034bdc3f3c14e91806`, tree
@@ -31,10 +34,12 @@ row is `no execution runner qualified by this harness`.
 | `rpi` | 24 |
 | **Total** | **184** |
 
-The existing full matrix has 592 cells, with 408 checked executions and
+At this baseline, the full matrix has 592 cells, with 408 checked executions and
 184 explicitly unexecuted cells per host. All 24 DOS86 artifacts already
 compile and match native bytes. Passing their new execution gate would leave
-160 unexecuted cells; that is an objective, not an observed result.
+160 unexecuted cells. That objective is now observed at separate source
+`7da0314f`, with 432 checked executions per host; the baseline receipts retain
+their original 408/184 counts.
 The [retained receipt bundle](audit/2026-12-02/runtime-archive-order/integrated-main-4c9ee7a2/wasm/completed-main/retained-receipts.tar.xz)
 also contains `wasm__targets__chromium__qualification.json` for replaying this count.
 
@@ -80,14 +85,14 @@ identify the new execution harness independently. Do not relabel old results.
 
 ## Completion gates
 
-- [ ] Recheck current PRs/branches; keep the existing delivery and 8051 work separate.
-- [ ] Implement the shared DOS86 adapter without changing the existing fixtures.
-- [ ] Preserve the existing DOS suite and add real guest-failure, wrong-output,
+- [x] Recheck current PRs/branches; keep the existing delivery and 8051 work separate.
+- [x] Implement the shared DOS86 adapter without changing the existing fixtures.
+- [x] Preserve the existing DOS suite and add real guest-failure, wrong-output,
   missing/stale-result and timeout rejection controls.
-- [ ] Execute all 24 native and Node cells; diagnose any actual failures before promotion.
-- [ ] Execute the unchanged DOS86 artifacts from Chromium, Firefox and WebKit,
+- [x] Execute all 24 native and Node cells; diagnose any actual failures before promotion.
+- [x] Execute the unchanged DOS86 artifacts from Chromium, Firefox and WebKit,
   retain exact output/status evidence, and pass applicable CI on the integrated source.
-- [ ] Update matrix counts only from complete receipts, retaining the other targets' exclusions.
+- [x] Update matrix counts only from complete receipts, retaining the other targets' exclusions.
 
 These are native DOSBox executions of emitted bytes, not browser-side DOS
 execution, mobile/webview support, physical hardware or language-wide conformance.

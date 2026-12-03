@@ -1,8 +1,9 @@
 # DOS86 execution in the hosted compiler matrix
 
-Status: adapter implemented; local DOS86 qualification and all five applicable
-CI jobs passed at `7da0314f`. Independent remote-artifact verification and
-guarded integration remain pending; full-matrix totals await audited receipts.
+Status: implementation, all five applicable CI jobs and independent artifact
+audits passed at `7da0314f`. The complete matrices now record 432 checked
+executions and 160 explicit exclusions per host. Guarded integration remains
+the final delivery step.
 
 ## Starting source and reconciliation
 
@@ -50,13 +51,97 @@ DOSBox; browser-side DOS execution and physical hardware are outside this scope.
 - [x] Complete the full Chromium, Firefox and WebKit matrix CI step.
 - [x] Preserve the existing Occam DOS suite and pass all applicable CI jobs.
 - [x] Independently audit and save complete local source/package/execution evidence.
-- [ ] Independently inspect the complete remote artifact and Chromium evidence.
+- [x] Independently inspect the complete remote artifact and Chromium evidence.
 - [ ] Integrate after the required gates and verify remote refs.
 
-The established full-matrix totals remain 592 compilation/comparison cells,
-408 checked executions and 184 unexecuted cells per host. The objective is
-432 checked executions and 160 unexecuted cells; those are not measured
-results at this checkpoint. The other targets' execution exclusions remain.
+The audited full matrices contain 592 compilation/comparison cells,
+432 checked executions and 160 unexecuted cells per host. This adds exactly
+the 24 existing DOS86 cells to the previous 408/184 baseline. Fixtures,
+compiler/runtime implementation and the other targets' exclusions are unchanged.
+
+## Complete remote qualification at 7da0314f
+
+The [independent artifact audit](audit/2026-12-03/dos86-matrix/remote-7da0314f/summary.json)
+passed against the downloaded bytes of artifact `15673041156`, whose identity
+is independently recorded in [the completed CI snapshot](audit/2026-12-03/dos86-matrix/ci-completed.json).
+It checks all 9,483 source entries against pinned Git and derives matrix
+membership and fixture bytes from that source. The full WASM workflow passes
+all 69 steps, including editor downloads, embedding, CP/M workers, three-engine
+offline startup and actual EM-library regeneration.
+
+| Compiler host | Compiled cells | Native-byte matches | Checked executions | Not run | DOS86 passed |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| Native oracle, repeated in each report | 592 | — | 432 | 160 | 24 |
+| Node | 592 | 592 | 432 | 160 | 24 |
+| Chromium | 592 | 592 | 432 | 160 | 24 |
+| Firefox | 592 | 592 | 432 | 160 | 24 |
+| WebKit | 592 | 592 | 432 | 160 | 24 |
+
+The raw DOS files support 168 execution observations across seven report
+groups: native repeats in three reports, while each of the four hosted engines
+appears once. There are 24 distinct cell identities per compiler host. Every
+DOS observation has actual guest result `00 00`, exact pinned expected output,
+empty stderr and bounded host completion. The auditor also verifies the
+emitted/copied program, launcher, configuration, commands and complete retained
+file inventory. The remote control receipt passes 19 protocol groups and seven
+real controls; the preserved Occam DOS suite passes all 64 cases, 32 per target.
+
+The [package audit](audit/2026-12-03/dos86-matrix/remote-7da0314f/package-audit/summary.json)
+verifies all 146 full-package files, 551 decoded filesystem payloads, 218
+normalized runtime archives and 61 WASM modules. Actual EM regeneration checks
+2,460 members, 34 complete archives and 2,528 scheduled/executed recipes.
+The independent MIPS-only package passes all 28 native/Node comparisons and
+28 checked executions per host with no exclusions. Its 103 common payloads
+and 17 common WASM modules match the full build.
+
+The full compiler ZIP is 13,682,869 bytes, SHA-256
+`df907542245140250e728c2fe1064395edea294c09858da141151a198a9414a6`.
+The [comparison with qualified source 4c9ee7a2](audit/2026-12-03/dos86-matrix/package-comparison/comparison.json)
+rehashes the new bytes against the authenticated prior manifest: all 145
+non-manifest assets, 551 payloads and 218 complete normalized archives match.
+The manifest and ZIP retain their new source/build identities. All 218 raw
+native archive hashes differ in their recorded provenance, while other raw
+payload hashes and the native ACK/CP/M emulator hashes match. Old raw archives
+were not downloaded again; no raw-header comparison or new native-host
+qualification is inferred. The public `4c9ee7a2` release keeps its identity.
+
+### Retained bytes and audit limits
+
+The [retention receipt](audit/2026-12-03/dos86-matrix/remote-7da0314f/retention.json)
+identifies [the 39,084,324-byte archive stored in five parts](audit/2026-12-03/dos86-matrix/remote-7da0314f/archive-parts.json),
+SHA-256 `7881f568917bd8283e15a68d07ee0b1000d5542e3aad89e9fa53cc1fc762ecca`.
+All 19,901 retained files, representing 355,634,225 raw bytes, were compared
+directly with the original ZIP after reopening both containers. This preserves
+the complete full and MIPS matrices, all DOS controls and Occam DOS output,
+both compiler ZIPs, all qualification/build receipts and EM regeneration logs.
+The [retained inventory](audit/2026-12-03/dos86-matrix/remote-7da0314f/retained-files.json.gz)
+records every hash. The [omitted inventory](audit/2026-12-03/dos86-matrix/remote-7da0314f/omitted-files.json.gz)
+explicitly accounts for the remaining 15,507 files, including duplicate package
+copies, other suites' raw output and raw EM regeneration archives.
+
+The complete 200,078,339-byte original artifact remains separately identified
+by its GitHub ID and digest. Replaying the original full artifact verifier
+requires that ZIP; the retained archive is not a relabelled copy of it. Other
+runtime qualification receipts are scanned at their top level by the broad
+audit; the new DOS matrix bytes, package identities, matrix membership and EM
+regeneration have the separate deeper checks described above. These checks do
+not establish cross-host package reproducibility, mobile/webview support,
+physical hardware results or language-wide conformance.
+
+The remaining matrix exclusions are unchanged:
+
+| Target | Unexecuted cells per host |
+| --- | ---: |
+| `minix68k` | 28 |
+| `msdos386` | 28 |
+| `osx386` | 28 |
+| `osxppc` | 28 |
+| `pdpv7` | 24 |
+| `rpi` | 24 |
+| **Total** | **160** |
+
+The [separate DOS386 plan](WASM-DOS386-MATRIX-PLAN.md) is the next scoped
+execution step after delivery; its 28 cells remain unexecuted in this matrix.
 
 ## Local qualification at 7da0314f
 
@@ -108,7 +193,7 @@ version but failed at startup when `socket()` returned `Operation not permitted`
 The failure is retained, and no restriction was bypassed. The remote
 [full WASM workflow](https://github.com/CrispStrobe/ack/actions/runs/47001087079)
 has now passed all 69 steps, including its own Chromium and full matrices;
-its downloaded artifact awaits independent verification.
+its downloaded artifact has passed the independent verification above.
 
 ### Reproduction
 

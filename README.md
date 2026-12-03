@@ -7,7 +7,16 @@ and target runtimes. This fork extends the
 [original Amsterdam Compiler Kit](https://github.com/davidgiven/ack) with
 language/runtime repairs, an 8051/STC route and a WebAssembly-hosted compiler.
 
-**Current state (3 December 2026):** delivered implementation `4c9ee7a2` includes
+**Current state (3 December 2026):** the [DOS86 matrix adapter](doc/WASM-DOS-MATRIX-2026-12-03.md)
+is qualified at source `7da0314f`. Node, Chromium, Firefox and WebKit each pass
+**592 native-byte comparisons, 432 checked target executions and 160 explicitly
+unexecuted cells**. This adds execution of the 24 existing DOS86 cells with
+actual guest termination and exact output checks. All five applicable CI jobs
+and independent artifact audits pass; guarded PR #125 delivery is pending.
+Compiler/runtime source is unchanged, and all 145 non-manifest assets, 551
+payloads and 218 normalized archives match the prior qualified package.
+
+**Previous compiler delivery:** implementation `4c9ee7a2` includes
 [PR #121's runtime archive ordering and MINIX68K repair](doc/WASM-ARCHIVE-ORDER-2026-12-02.md)
 and PR #122's shared C frontend local-initializer change. The full 69-step
 WASM workflow passed at exact source `4c9ee7a2` and separately at
@@ -58,7 +67,7 @@ keeps each result and the published package bound to their source revisions.
   object builds.
 
 **Start here:** [development plan](PLAN.md) · [Wasm compiler](doc/WASM.md) ·
-[current delivery evidence](doc/WASM-DELIVERY-2026-12-02.md) ·
+[current DOS86 evidence](doc/WASM-DOS-MATRIX-2026-12-03.md) ·
 [8051/STC plan](doc/I51-PLAN.md) · [documentation index](doc/README.md) ·
 [package and release guide](doc/RELEASING.md)
 
@@ -288,6 +297,14 @@ The i51/Z80 compatibility entry points (`ack-i51.mjs`, `i51-worker.mjs` and
 single-source contract and typed defines are described in
 [WASM-I51.md](doc/WASM-I51.md); canonical requests also support multiple files.
 
+Current source `7da0314f` preserves all 148 language/platform pairs and their
+592 native/hosted comparisons. The [DOS86 continuation](doc/WASM-DOS-MATRIX-2026-12-03.md)
+adds strict execution of the existing 24 DOS86 cells, taking each full host to
+432 checked executions and 160 explicit exclusions. Browser-produced DOS
+artifacts run in native DOSBox-X. The complete three-engine editor, embedding,
+CP/M worker and offline gates and actual library regeneration pass. Full
+package/retained-byte audits pass; guarded integration remains pending.
+
 The verified predecessor `8ae423cd` package contains 148 language/platform pairs. Two
 independent fixtures at `-O0` and `-O1` pass **592 native/hosted byte comparisons
 in each of Node, Chromium, Firefox and WebKit**. Each host has 408 checked target
@@ -392,11 +409,12 @@ qualification gates for the combined implementation and independent artifact
 audits have passed. Documentation PR #123 and guarded default alignment are
 recorded at delivery checkpoint `4d6f67e0`. Predecessor results and the
 published `4c9ee7a2` package retain their original source identities.
-The next priority in [PLAN.md](PLAN.md) is the
-[scoped 24-cell DOS86 matrix adapter](doc/WASM-DOS-MATRIX-PLAN.md). It is
-being implemented and qualified in the
-[DOS86 continuation](doc/WASM-DOS-MATRIX-2026-12-03.md); the established
-184 unexecuted cells per full host remain unchanged until fresh receipts pass. Subsequent work broadens runtime and link qualification beyond the
+The [DOS86 continuation](doc/WASM-DOS-MATRIX-2026-12-03.md) now passes all
+applicable CI and independent audits at `7da0314f`, including all 24 DOS86
+cells. Full matrices record 432 checked executions and 160 explicit exclusions
+per host. Guarded PR #125 delivery is pending; the next implementation scope
+in [PLAN.md](PLAN.md) is the separate [28-cell DOS386 adapter](doc/WASM-DOS386-MATRIX-PLAN.md).
+Subsequent work broadens runtime and link qualification beyond the
 fixed fixtures, continues reducing corpus failures, and tracks the remaining
 spec-004 prose/ucsim-stc parity with the external debug-symbol work.
 

@@ -1,0 +1,17 @@
+{
+  "sourceRevision": "7da0314f44e7902cfb914c183a2befd2158b3475",
+  "workflowRun": 47001087079,
+  "artifactId": 15673041156,
+  "outerArtifact": {
+    "path": "/workspace/scratch/0560e1f1a89b/ack/.obj/dos86-remote-audit/ack-wasm-7da0314f.zip",
+    "bytes": 200078339,
+    "sha256": "d5889575eafee7b48f228a943d46cbe38142c40a10e292ba6ec50a5624ff1426"
+  },
+  "member": "wasm/ack-wasm.zip",
+  "package": {
+    "path": "/workspace/scratch/0560e1f1a89b/ack/.obj/dos86-package-comparison/new-full-package.zip",
+    "bytes": 13682869,
+    "sha256": "df907542245140250e728c2fe1064395edea294c09858da141151a198a9414a6"
+  },
+  "scope": "Outer size/hash independently match supplied GitHub artifact metadata; extraction verifies member CRC; execution/source qualification is in the separate full audit."
+}

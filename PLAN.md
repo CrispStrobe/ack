@@ -8,11 +8,14 @@ This file is the maintained roadmap for the CrispStrobe fork.
 Completed work needs linked evidence; an unchecked step is a proposal, not a
 support claim.
 
-**Current priority (2026-12-03): the scoped 24-cell `msdos86` matrix execution
-adapter.** Implementation and qualification are tracked in the
-[DOS86 continuation](doc/WASM-DOS-MATRIX-2026-12-03.md), following the
-[scoped plan](doc/WASM-DOS-MATRIX-PLAN.md). Strict guest-status and output checks
-must pass before adding executed cells to the existing totals.
+**Current priority (2026-12-03): deliver the qualified DOS86 matrix adapter,
+then execute the separately scoped 28 `msdos386` cells.** The
+[DOS86 continuation](doc/WASM-DOS-MATRIX-2026-12-03.md) passes all applicable
+CI and independent retained-byte audits at `7da0314f`: every full host has
+592 cells, 432 checked executions and 160 explicit exclusions, including all
+24 unchanged DOS86 cells. Its compiler/runtime payloads match the preceding
+qualified package. Guarded PR #125 integration remains the final delivery step.
+The [DOS386 plan](doc/WASM-DOS386-MATRIX-PLAN.md) is planned and unimplemented.
 
 **Completed delivery:** PR #123 merged at observed checkpoint `4d6f67e0`,
 and `default` advanced from `4ce1a9b1` without forcing. The
@@ -597,7 +600,7 @@ separate; regressions feed Lane A rather than inflate acceptance statistics.
 
 ## Lane E — WebAssembly-hosted compiler (current priority)
 
-**Current delivery status (2026-12-03): complete.** The [combined-source record](doc/WASM-DELIVERY-2026-12-02.md)
+**Previous compiler delivery (2026-12-03): complete.** The [combined-source record](doc/WASM-DELIVERY-2026-12-02.md)
 tracks qualified implementation `4c9ee7a2`, which includes #121's archive
 repair and the subsequently merged #122 C-initializer change. Candidate `4824d11e` passed all
 seven applicable jobs and independent package audits before integration at
@@ -607,9 +610,13 @@ now passed its own hosted/native, Intel macOS, Windows and package gates, with
 independent artifact audits. PR #123's evidence integration and guarded
 `main`/`default` alignment are complete at observed delivery checkpoint
 `4d6f67e0`, as recorded in the [delivery receipt](doc/audit/2026-12-02/runtime-archive-order/integrated-main-4c9ee7a2/delivery-review/completed-delivery.json).
-The next scoped DOS86 adapter is being implemented and qualified in the
-[DOS86 continuation](doc/WASM-DOS-MATRIX-2026-12-03.md). Mobile/webview and
-arm64 macOS qualification stay separate.
+The [DOS86 continuation](doc/WASM-DOS-MATRIX-2026-12-03.md) now passes all five
+applicable CI jobs and independent package/execution audits at `7da0314f`.
+The complete 592-cell matrices execute 432 cells and explicitly exclude 160
+per host. All 24 DOS86 cells pass actual guest-status and exact-output checks;
+compiler/runtime source and delivered payloads remain unchanged. Guarded
+PR #125 delivery is pending. The separate [28-cell DOS386 plan](doc/WASM-DOS386-MATRIX-PLAN.md)
+follows delivery. Mobile/webview and arm64 macOS qualification stay separate.
 
 **Historical rebuild process cleanup continuation (2026-12-01):**
 [PR #108](https://github.com/CrispStrobe/ack/pull/108) fixes an independently
@@ -784,9 +791,12 @@ execute in the native CP/M runner for output checks. That historical C result
 does not qualify the later language expansion, browser-side CP/M
 execution, mobile webviews, or offline startup.
 
-**Next scope:** implement and qualify the [planned DOS86 matrix adapter](doc/WASM-DOS-MATRIX-PLAN.md)
-for the 24 existing `msdos86` cells, preserving the fixtures and strict
-guest-status/output checks. Implementation and qualification are in progress. The
+**Next scope after DOS86 delivery:** implement and qualify the
+[planned DOS386 matrix adapter](doc/WASM-DOS386-MATRIX-PLAN.md) for the 28
+existing `msdos386` cells, preserving fixtures and strict guest-status/output
+checks. The [DOS86 continuation](doc/WASM-DOS-MATRIX-2026-12-03.md) qualifies
+all 24 existing DOS86 cells at `7da0314f`; full CI and independent audits pass,
+and guarded PR #125 delivery remains pending. The
 [combined delivery](doc/WASM-DELIVERY-2026-12-02.md) of qualified implementation
 `4c9ee7a2` is complete at observed checkpoint `4d6f67e0`, including guarded
 default alignment.
@@ -829,7 +839,7 @@ source-bound qualification policy apply.
 resource controls and fresh-state behavior are verified; editor execution is
 bounded and cancellable; required CI passes before integration.
 
-### E5. Host all feasible maintained language/platform pairs (qualified delivery complete; DOS86 expansion planned)
+### E5. Host all feasible maintained language/platform pairs (DOS86 qualification complete; delivery pending)
 
 - [x] Package the driver-selected native stages and runtime data for all 23
   configured platforms, with explicit per-language capability restrictions.
@@ -878,9 +888,15 @@ bounded and cancellable; required CI passes before integration.
 - [x] Integrate documentation PR #123 and complete guarded main/default alignment.
   The [delivery receipt](doc/audit/2026-12-02/runtime-archive-order/integrated-main-4c9ee7a2/delivery-review/completed-delivery.json)
   records the identical reviewed tree and non-forced alignment at `4d6f67e0`.
-- [ ] Execute the 24 existing `msdos86` matrix cells
+- [x] Execute the 24 existing `msdos86` matrix cells
   through the established DOS runner, following the [scoped DOS86 plan](doc/WASM-DOS-MATRIX-PLAN.md).
-  Implementation and qualification are in progress; keep fixtures, actual guest status and exact output checks.
+  Source `7da0314f` passes all applicable CI and independent source/package/raw
+  execution audits. Each full host records 432 checked executions and 160
+  exclusions; fixtures and compiler/runtime payload identities are unchanged.
+- [ ] Integrate DOS86 PR #125 and verify guarded main/default alignment.
+- [ ] Execute the 28 existing `msdos386` cells through the separately
+  [planned protected-mode adapter](doc/WASM-DOS386-MATRIX-PLAN.md), preserving
+  DOS86 checks, CWSDPMI provenance and actual guest-status/output controls.
 
 The [current delivery record](doc/WASM-DELIVERY-2026-12-02.md) preserves the
 completed #108 delivery and the separate gates for each later integration. Its predecessor
@@ -1081,7 +1097,7 @@ capabilities as supported.
 | M0: reviewed foundation — complete | A1–A3, B1 | Audit fixes and plan on remote main; applicable CI green at `f0a71544`; closing documentation checked; remaining limits recorded |
 | M1: usable native distribution | B2–B3, C1–C2 | Verified downloadable packages and catalog; install/relocation checks; controlled first release |
 | M2: trustworthy language routes | C3, D1–D2 | Fresh stage-separated qualification and reproducible corpus baselines |
-| M3: qualified delivery complete; mobile and arm64 scope open | E1–E5 | The [delivery record](doc/WASM-DELIVERY-2026-12-02.md) preserves the separate #108 and #121 boundaries. Combined #122 source `4c9ee7a2` passed all applicable qualification gates and artifact audits, including Intel macOS. PR #123 merged with the identical reviewed tree; the [completed delivery receipt](doc/audit/2026-12-02/runtime-archive-order/integrated-main-4c9ee7a2/delivery-review/completed-delivery.json) records guarded main/default alignment at observed checkpoint `4d6f67e0`. The published package remains bound to `4c9ee7a2`; each full host still has 184 unexecuted cells. DOS86 expansion is planned; arm64 macOS and mobile/webview qualification stay open. |
+| M3: DOS86 qualification complete; guarded delivery pending | E1–E5 | The [DOS86 record](doc/WASM-DOS-MATRIX-2026-12-03.md) binds all five passing CI jobs and independent audits to `7da0314f`: 592 cells, 432 checked executions and 160 exclusions per full host. All 24 DOS86 cells pass; all 145 non-manifest assets, 551 payloads and 218 normalized archives match the authenticated preceding package. Guarded PR #125 delivery remains pending; DOS386's 28 cells are the next planned execution scope. The [previous delivery](doc/WASM-DELIVERY-2026-12-02.md) and public `4c9ee7a2` package retain their identities. Arm64 macOS and mobile/webviews stay open. |
 | M4: one new machine and shared API | G1–G2, H1 | Reproducible Uno/Pico cross-project feasibility and one independently qualified ACK route with cross-language console/timing ABI |
 | M5: additional shared board families (conditional) | G3, H2 | Concrete board selection, new ACK runtime/ABI evidence and scoped executable/physical checks; logical simulation is not firmware |
 | Research gates | F1–F2 | Explicit decision records and separately tested EM/Wasm capabilities |
