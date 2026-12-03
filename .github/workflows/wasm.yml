@@ -338,7 +338,7 @@ jobs:
           python3 scripts/fetch-dos-test-deps.py --output .obj/wasm/dos-test-deps
           source .obj/wasm/dos-test-deps/env.sh
           python3 scripts/test-occam-dos.py --staging .obj/wasm/native/staging --dosbox "$ACK_DOSBOX" --flavor dosbox-x --cwsdpmi "$ACK_CWSDPMI" --output .obj/wasm/occam-dos
-          python3 tests/wasm/dos-execution.py --staging .obj/wasm/native/staging --dosbox "$ACK_DOSBOX" --dependency-receipt .obj/wasm/dos-test-deps/provisioning.json --output .obj/wasm/dos-execution-controls
+          python3 tests/wasm/dos-execution.py --staging .obj/wasm/native/staging --dosbox "$ACK_DOSBOX" --cwsdpmi "$ACK_CWSDPMI" --dependency-receipt .obj/wasm/dos-test-deps/provisioning.json --output .obj/wasm/dos-execution-controls
       - name: Check installed Darwin, Minix, DOS, V7 and VideoCore Occam links
         run: >-
           python3 scripts/test-occam-platform-links.py --staging .obj/wasm/native/staging
@@ -442,7 +442,8 @@ jobs:
               --em-int .obj/wasm/native/staging/lib/ack/em_int \
               --pc86-emu .obj/wasm/native/plat/pc86/emu/+emu/emu \
               --z80-emu .obj/wasm/native/plat/z80bench/emu/+emu/emu \
-              --dosbox "$ACK_DOSBOX" --dos-dependency-receipt .obj/wasm/dos-test-deps/provisioning.json \
+              --dosbox "$ACK_DOSBOX" --cwsdpmi "$ACK_CWSDPMI" \
+              --dos-dependency-receipt .obj/wasm/dos-test-deps/provisioning.json \
               --i51-emu .obj/emu8051-run \
               --output ".obj/wasm/targets/$browser"
           done

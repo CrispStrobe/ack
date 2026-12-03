@@ -727,6 +727,17 @@ See the [DOS86 continuation](WASM-DOS-MATRIX-2026-12-03.md) for source-bound
 results and limits. These are native DOSBox executions of emitted bytes;
 the editor's browser-side Run capability remains its separate CP/M runner.
 
+The [DOS386 continuation](WASM-DOS386-MATRIX-PLAN.md) extends this same
+adapter when `--cwsdpmi /path/to/CWSDPMI.EXE` is supplied together with
+`--dosbox`. The matrix then requires every selected `msdos386` cell to execute.
+It builds the real-mode launcher with `-DTARGET386=1`, copies the emitted bytes
+as `TEST.EXE`, and records the separate CWSDPMI identity and startup evidence.
+The ordinary full CI matrix requests both DOS targets; supplying `--dosbox`
+alone preserves the DOS86-only execution scope. DOSBox-X and CWSDPMI remain
+external test dependencies. Implementation and measured qualification status
+are tracked in that continuation; its prospective execution totals are not
+results until matching source-bound receipts pass.
+
 Byte identity is appropriate for these fixed fixtures. `__FILE__` expands
 the provided source path, while `__DATE__` and `__TIME__` depend on the
 preprocessor's host clock. Fixtures that depend on those values need a
