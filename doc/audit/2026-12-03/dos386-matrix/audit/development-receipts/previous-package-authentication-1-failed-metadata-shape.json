@@ -1,0 +1,11 @@
+{
+  "status": "failed",
+  "scope": "Development of predecessor package authentication; no new guest or compiler execution.",
+  "verifier": {
+    "bytes": 13541,
+    "sha256": "449a481b2c79931947c073ce63d60f724e43ec5f6310a779074bdea920a3442b"
+  },
+  "error": "prior archive identity agreement",
+  "cause": "archive-parts.json includes an informational path key; retention.json records bytes and SHA256 only. Compared whole objects rather than projecting the byte identity.",
+  "correction": "Compare bytes and SHA256 explicitly; still rehash every part and complete archive."
+}

@@ -114,6 +114,56 @@ The output preserves the exact adapted helper and its original/replacement hashe
 Full mode also deeply audits all 16 real DOS rejection controls and requires
 the separate existing 64-case Occam gate to pass from its raw guest files.
 
+After the full artifact audit passes, compare its actual compiler package with
+the delivered DOS86 package from `7da0314f`:
+
+```sh
+python3 doc/audit/2026-12-03/dos386-matrix/audit/compare-delivered-package.py \
+  --repo . --revision QUALIFIED_FULL_SHA \
+  --artifact .obj/dos386-full.zip --new-audit .obj/dos386-full-audit \
+  --output .obj/dos386-delivered-package-comparison
+```
+
+This command requires the completed full execution and package audit receipts,
+rehashes the identified new outer artifact, authenticates the predecessor ZIP
+from the Git-pinned retained multipart archive, and rehashes and byte-compares
+both packages' 145 assets and 551 decoded runtime payloads, including 218
+normalized archives. An optional `--previous-package PATH` can reuse an already
+extracted predecessor ZIP; its exact bytes still must match the pinned prior
+inventory and audit. The old and new source manifests are saved separately.
+Raw native archive provenance differences are reported separately from actual
+normalized payload comparisons. Any changed asset, payload or functional
+manifest field fails this comparison.
+
+### Replay selected retained remote files
+
+After the original full ZIP has passed the audit and its required files have
+been retained, use:
+
+```sh
+python3 doc/audit/2026-12-03/dos386-matrix/audit/replay-full-retained.py \
+  --repo . --revision QUALIFIED_FULL_SHA --evidence-dir REMOTE_RETENTION \
+  --output /tmp/ack-dos386-full-retained-replay
+```
+
+This mode requires the complete original file inventory and the unchanged
+passed original audit, each with a recorded digest. Every selected member must
+match its original byte identity, and every original qualification report must
+be present. All files read by the deep DOS, package and EM regeneration checks
+are mandatory. That includes all three raw EM rebuild tarballs, full and MIPS
+package trees, the legacy package ZIP alias, and every matrix artifact used by
+the original auditor.
+
+The original Actions ZIP identity and selected retained archive identity remain
+separate. The retained replay does not claim to reconstruct or rehash the absent
+original ZIP. It adapts the source-pinned legacy package auditor by replacing
+only its unavailable outer-container CRC check with the verified original-member
+reader and renaming its member-count field. All package, payload, source, matrix,
+EM regeneration and qualification-report checks in that body remain in place.
+The adapted body and exact list of original members read are saved with the
+replay output. The actual retained compiler package is also compared with the
+authenticated delivered predecessor, keeping both source manifests distinct.
+
 ## Auditor rejection controls
 
 Run the controls against an actual passing local report after its independent
@@ -165,8 +215,10 @@ JSON receipts below; they do not assert completion of the full browser matrix.
 | [Earlier scoped audit 2](development-receipts/local-audit-2-scoped-package-matrix.json) | Earlier package/matrix audit passed before the separate control/Occam checks were added. |
 | [Initial local audit failure](development-receipts/local-audit-1-failed-input-path.json) | Auditor invocation used a nonexistent dependency receipt path; corrected invocation is retained separately. |
 | [Initial Occam auditor failure](development-receipts/occam-audit-1-failed-auditor-parser.json) | Auditor parser did not yet accept source literal byte repetition; corrected parser and audit are retained separately. |
+| [Predecessor package authentication](development-receipts/previous-package-authentication-2.json) | Actual delivered package recovered from Git-pinned retained archive and all assets/payloads rehashed; this is preparation for the new remote comparison. |
+| [Initial package-authentication helper failure](development-receipts/previous-package-authentication-1-failed-metadata-shape.json) | Compared whole metadata objects with different informational path fields; corrected comparison retains exact byte/digest checks. |
 
-The two development audit errors are auditor/input errors, not additional guest
+The development audit errors are auditor/input errors, not additional guest
 qualification attempts. All receipts remain unchanged. The two real Occam
 qualification failures remain separate failures; no successful audit or focused
 replay changes their status. Their precise timeout cause is unproven.

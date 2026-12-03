@@ -129,15 +129,18 @@ its success does not relabel either failed local attempt.
 
 ## Required remote gates and delivery
 
-The following workflows were requested for exact implementation `51c3e61b`:
+The following workflows identify exact implementation `51c3e61b`:
 
-- [Full WASM and browsers](https://github.com/CrispStrobe/ack/actions/runs/47036602915).
-- [Linux compiler/runtime](https://github.com/CrispStrobe/ack/actions/runs/47036603042).
-- [Numerical runtime](https://github.com/CrispStrobe/ack/actions/runs/47036602776).
-- [Both consumer compile jobs](https://github.com/CrispStrobe/ack/actions/runs/47036602757).
+| Workflow | Observed result at this checkpoint |
+| --- | --- |
+| [Full WASM and browsers](https://github.com/CrispStrobe/ack/actions/runs/47036602915) | Running the complete Node/three-browser target matrix; its preceding 49 steps passed. |
+| [Linux compiler/runtime](https://github.com/CrispStrobe/ack/actions/runs/47036603042) | Passed, 72 successful steps. |
+| [Numerical runtime](https://github.com/CrispStrobe/ack/actions/runs/47036602776) | Passed, 13 successful steps. |
+| [Both consumer compile jobs](https://github.com/CrispStrobe/ack/actions/runs/47036602757) | Both passed; each has nine successful steps and one conditional skip. |
 
-Their complete results and independently downloaded artifact checks remain
-open at this checkpoint. macOS and Windows are skipped by the existing
+Full WASM completion and independently downloaded artifact checks remain
+open at this checkpoint. The prepared full-artifact and portable retained
+auditors have not yet qualified the pending remote result. macOS and Windows are skipped by the existing
 workflow policy and are not newly qualified by this test-infrastructure change.
 The prospective full-matrix totals are 460 checked executions and 132 explicit
 exclusions per host; they must not replace the preceding 432/160 results until

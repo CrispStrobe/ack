@@ -1,0 +1,37 @@
+{
+  "status": "passed",
+  "scope": "Authenticate and rehash the actual delivered predecessor package only; no new remote qualification claimed.",
+  "verifier": {
+    "bytes": 13584,
+    "sha256": "90f0b65b6e43b6da73b63cad72fb23a029166ce37470b1c36e9a6cb9ea896d4b"
+  },
+  "previousPackage": {
+    "source": "7da0314f44e7902cfb914c183a2befd2158b3475",
+    "origin": {
+      "gitSource": "51c3e61b190763f50ec0fa6d0576d6bb7a2954ef",
+      "retainedArchive": {
+        "bytes": 39084324,
+        "sha256": "7881f568917bd8283e15a68d07ee0b1000d5542e3aad89e9fa53cc1fc762ecca"
+      },
+      "parts": 5,
+      "authentication": "Every prior archive part and complete reassembled bytes verified from pinned Git."
+    },
+    "archive": {
+      "bytes": 13682869,
+      "sha256": "df907542245140250e728c2fe1064395edea294c09858da141151a198a9414a6"
+    },
+    "workflowRun": 47001087079,
+    "outerArtifact": {
+      "id": 15673041156,
+      "bytes": 200078339,
+      "sha256": "d5889575eafee7b48f228a943d46cbe38142c40a10e292ba6ec50a5624ff1426"
+    }
+  },
+  "manifest": {
+    "bytes": 208290,
+    "sha256": "db3554be79ffb4e02c6030d2716f6623810bf9247a849de7bba9af94df709e2f"
+  },
+  "assets": 145,
+  "payloads": 551,
+  "normalizedArchives": 218
+}
