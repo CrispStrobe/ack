@@ -134,6 +134,44 @@ await control('timeout-then-recovery', async () => {
     assert.ok(Date.now() - started < 15000, 'timeout was not prompt');
     exact(await runner.run({artifact: images[0]}));
 });
+await control('instruction-limit-then-recovery', async () => {
+    const started = Date.now();
+    await assert.rejects(runner.run({artifact: loop, instructionLimit: 1000000}, {timeoutMs: 20000}),
+        error => error.code === 'INSTRUCTION_LIMIT' && error.exitCode === 152 &&
+            /instruction limit of 1000000 exceeded\n$/.test(Buffer.from(error.stderr).toString('latin1')) ||
+            assert.fail(`expected INSTRUCTION_LIMIT, got ${error.code}: ${error.message}`));
+    assert.ok(Date.now() - started < 15000, 'instruction limit did not stop the run promptly');
+    exact(await runner.run({artifact: images[0]}));
+});
+await control('instruction-limit-boundary', async () => {
+    // The fixture's exact count (minimal passing budget), derived by bisection
+    // over real runs, then checked directly on both sides in Wasm and native.
+    let low = 1, high = 1000000;
+    exact(await runner.run({artifact: images[0], instructionLimit: high}));
+    while (low < high) {
+        const middle = Math.floor((low + high) / 2);
+        try { exact(await runner.run({artifact: images[0], instructionLimit: middle})); high = middle; }
+        catch (error) {
+            if (error.code !== 'INSTRUCTION_LIMIT') throw error;
+            low = middle + 1;
+        }
+    }
+    exact(await runner.run({artifact: images[0], instructionLimit: low}));
+    await assert.rejects(runner.run({artifact: images[0], instructionLimit: low - 1}),
+        error => error.code === 'INSTRUCTION_LIMIT');
+    if (args['--native-ackdir']) {
+        // Native em_int agrees on the byte-identical native image.
+        const nativeRun = budget => spawnSync(resolve(args['--native-ackdir'], 'lib/ack/em_int'),
+            ['-n' + budget, 'em44-O0.out'], {cwd: nativeDir, encoding: 'latin1', timeout: 30000});
+        assert.equal(nativeRun(low).status, 42, 'native em_int at the exact count');
+        assert.equal(nativeRun(low - 1).signal, 'SIGXCPU', 'native em_int below the exact count');
+    }
+    const unlimited = await runner.run({artifact: images[0]});
+    const generous = await runner.run({artifact: images[0], instructionLimit: 1e12});
+    assert.deepEqual([generous.exitCode, generous.stdout, generous.stderr],
+        [unlimited.exitCode, unlimited.stdout, unlimited.stderr]);
+    return {instructionCount: low};
+});
 await control('cancellation', async () => {
     const controller = new AbortController();
     setTimeout(() => controller.abort(), 300);

@@ -101,7 +101,8 @@ in the packaged full EM interpreter; see [the Wasm guide](WASM.md#run-an-externa
 `tests/wasm/external-em.mjs` requires the fixture's exact output and status
 through the Wasm compiler and runner, byte equality with native ACK for both
 targets at `-O0`/`-O1`, compact input, and timeout, cancellation,
-output-limit and recovery controls in Node workers; CI runs it in the Wasm
+output-limit, instruction-limit (`instructionLimit`, `INSTRUCTION_LIMIT`)
+and recovery controls in Node workers; CI runs it in the Wasm
 workflow. A local Chromium check of the same compile/run/timeout/recovery
 sequence passed, but browser engines are not yet part of that gate.
 
