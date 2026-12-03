@@ -1,7 +1,8 @@
 # W64-1: exact integer boundary audit and repairs
 
-Status: bounded local qualification passed; hosted CI and integration pending,
-3 December 2026;
+Status: original-source local and hosted results are recorded below; native
+macOS execution, fresh combined-source qualification and integration remain
+pending, 3 December 2026;
 [PR #134](https://github.com/CrispStrobe/ack/pull/134).
 This is the first audit increment for
 [W64-1](SHARED-TOOLCHAIN-ROADMAP.md#w64-1). It does not complete the entire
@@ -12,9 +13,19 @@ This is the first audit increment for
 The baseline is `c0dd3410151a26ff5bafe4da09079b84b85b78c2`, preserving the
 DOS386 stack repair (#128), 8051 assembler wrapper (#132) and native
 external-EM contract (#130). The shared roadmap was reconciled and merged
-through #129 at `78e42220030ea1198576da8fa70bf34940a58aea`. Open MINIX68K #127,
-i51 floating-runtime #131 and browser external-EM #133 remain separate lanes;
-this work does not duplicate or qualify their implementations.
+through #129 at `78e42220030ea1198576da8fa70bf34940a58aea`. At that original
+checkpoint, MINIX68K #127, i51 floating-runtime #131 and browser external-EM
+#133 were separate open lanes; the original audit did not qualify them.
+
+This continuation merges SC01 candidate
+`88234b3245355ddece977cda4cb10a8d9ef58cdc` into W64 head
+`33fe687592ae73fd49b5d6880a4d001629654900`. SC01 is an explicit,
+not-yet-merged dependency, including main
+`fcb1bb595a5f8d8a50963127993ff999cd42dead` and its merged #131/#133, later
+EM, i51 and roadmap work. All original W64 implementation and evidence are
+preserved. The reconciliation changes documentation only beyond the source
+composition; it adds no fresh execution evidence. Historical passes below do
+not qualify this combined source.
 
 Affected execution routes are ACK C with eight-byte `long long` on Linux i386
 and Linux m68020. Defined integer results are checked with independent Python
@@ -124,9 +135,9 @@ require 145 frontend checks each.
 | Final diagnostics with hardened capture harness `d76258b4`, compiler `45cbacd49` | **147/147 on each target**; stable compiler fingerprints and all four linked executions succeed. Independent replay of the same capture change also passes 147/147 on i386. |
 | Existing numerical/integer I/O regressions, final compiler `45cbacd49` | **36/36 pass** across both targets and default/`-O6`; both targets' **18 err/warn checks** pass. This is the selected local section of `check-c-runtime.sh`, not its other-target aggregate. The earlier `f1557cc9` run remains separate. |
 | Direct m68020 helper register controls | All four helpers across small, normalized/corrected and both high-divisor paths pass **16/16** after repair; the four normalized-path controls fail before repair. |
-| Process-capture controls | **3/3 POSIX controls pass** (normal, timed-out tree, signaled leader); injected cleanup refusal returns promptly, reports failure and omits unstable hashes. The native Windows process-tree control remains a hosted CI gate. |
+| Process-capture controls | **3/3 POSIX controls pass** (normal, timed-out tree, signaled leader); injected cleanup refusal returns promptly, reports failure and omits unstable hashes. The native Windows process-tree control was included in the passing original-head Windows job recorded below. |
 | Full EM transport and language-boundary audit, baseline source | 49 expected-result checks from 61 commands pass. Expected unsupported-operation refusals are identified explicitly. |
-| Applicable hosted CI and integration | Pending; no all-green integration or release claim is made at this checkpoint. |
+| Applicable hosted CI and integration | Original-source results are recorded below. Native macOS execution, fresh combined-source qualification and integration remain pending; no all-green integration or release claim is made. |
 
 The fixed-diagnostic source tree `d10d667848303a3d6376f471d1960cefb059a17d`
 was published as `53b023efaa0ec0be8dc6c0f5bfb33aa0d0888631`; its bytes match
@@ -154,6 +165,29 @@ no remaining work. The setup failures are not compiler-correctness passes or
 hidden retries.
 
 ## CI and retained evidence
+
+### Historical hosted results
+
+The 3 December 2026 intake recorded these results for original W64 sources.
+The final candidate head is `33fe687592ae73fd49b5d6880a4d001629654900`;
+the earlier production source is
+`509b33c5bd66026336174cc39535e53ee80e3ac7`. These receipts do not describe the
+SC01-dependent reconciliation above.
+
+| Qualifying source | Gate | Observed result |
+| --- | --- | --- |
+| Final candidate `33fe6875` | [Linux compiler](https://github.com/CrispStrobe/ack/actions/runs/47083144177) | Passed. |
+| Final candidate `33fe6875` | [Numerical and wide-integer checks](https://github.com/CrispStrobe/ack/actions/runs/47083144098) | Passed. |
+| Final candidate `33fe6875` | [Consumers](https://github.com/CrispStrobe/ack/actions/runs/47083144113) | Passed. |
+| Production source `509b33c5` | [Full Wasm](https://github.com/CrispStrobe/ack/actions/runs/47081552274) | Passed; this precedes the final capture-harness revision. |
+| Final candidate `33fe6875` | [Native hosts](https://github.com/CrispStrobe/ack/actions/runs/47083266619) | Windows job `144172494213` passed. macOS was cancelled before steps or runner assignment; no macOS compiler failure was observed. |
+
+The missing native macOS execution includes its 145 frontend checks. Fresh
+combined-source qualification remains pending on all applicable routes. The
+existing full-Wasm pass does not establish Wasm-hosted execution of the new
+84-cell wide-integer fixture matrix.
+
+### Maintained gates and evidence
 
 The numerical workflow runs both the 84-cell execution matrix and per-target
 constant diagnostics after a successful build, preserving evidence under its

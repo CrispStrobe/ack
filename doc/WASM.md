@@ -3,14 +3,15 @@
 ## Multi-target and historical-language continuation
 
 Run the existing ACK compiler inside an application or browser through a
-JavaScript API and dedicated compiler worker. The current candidate packages
+JavaScript API and dedicated compiler worker. The current package catalog has
 **148 language/platform pairs** on all 23 maintained platforms. C, Pascal,
 Modula-2, ACK BASIC and Fortran cover every target with documented profiles;
 Occam has 23 runtime routes with explicit profiles; Algol 68S has ten routes using distinct 2/4
 and 4/4 compiler models. The [completion report](WASM-COMPLETION-2026-12-01.md)
-records current qualification and remaining work, and the [catalog](../wasm/targets.json)
-records the exact per-target capabilities. Earlier restoration and CP/M
-receipts retain their original source/package identities.
+records the earlier restoration qualification, and the [catalog](../wasm/targets.json)
+records exact per-target capabilities. The [current plan](../PLAN.md) separates
+merged implementation from pending work and source-bound releases. Earlier
+restoration and CP/M receipts retain their original source/package identities.
 
 The API's `target` selects the native driver's platform description and output
 format. Existing requests keep the CP/M default. Both `-O0` and `-O1` are
@@ -28,6 +29,13 @@ const result = await compiler.compile({
 });
 compiler.dispose();
 ```
+
+New packages also advertise `dataModelSchemaVersion: 1` and
+`capabilities.targetDetails[target].dataModel`: source-bound EM word/pointer
+sizes and default C storage widths/alignments. See the
+[generated reference and versioned contract](TARGET-DATA-MODELS.md).
+Older packages omit that extension. A declared layout is separate from
+arithmetic, runtime and execution qualification.
 
 The small STC89/STC15W parts use self-checking integer programs in all six
 available languages. Occam uses the same checked integer/array profile on all
@@ -55,6 +63,114 @@ Run worker executes CP/M programs. Other targets require their own emulator or
 hardware. Native CPU/model execution evidence is recorded separately from
 native/hosted artifact equality; desktop browser gates do not establish
 physical hardware, mobile or embedded-webview behavior.
+
+## Run an external EM program
+
+Compilers outside ACK can hand readable (`.e`) or compact (`.k`) EM22 and EM44 modules
+to the hosted compiler and run the result in the full EM interpreter. The
+contract is [External EM ingress](EXTERNAL-EM.md): the request names the model
+and runtime explicitly; nothing is inferred from a filename.
+
+```js
+import { createCompiler, getCompilerCapabilities } from './ack.mjs';
+import { createEmRunner } from './em.mjs';
+const { externalEm } = await getCompilerCapabilities();   // models and their targets
+const compiler = createCompiler();
+const runner = createEmRunner();
+try {
+  // emText is your producer's readable EM44 module, starting with mes 2,4,4.
+  const { artifact } = await compiler.compile({
+    language: 'em', model: 'em44', runtime: 'c', target: 'em44',
+    files: { 'program.e': emText }, optimize: 1,
+  });
+  const { stdout, exitCode, files, messages } = await runner.run({ artifact, stdin: '' });
+  console.log(exitCode, new TextDecoder().decode(stdout));
+} finally {
+  compiler.dispose();
+  runner.dispose();
+}
+```
+
+EM44 can also target `linux386` to produce a native Linux executable. EM22 can
+target `cpm` to produce a `.COM` for `createCpmRunner()`. Check
+`externalEm.models[model].targets` for the routes a package provides.
+The full EM runner accepts EM22 and EM44 load images and reports the active
+model. It starts a fresh worker and interpreter instance per run,
+verifies the packaged interpreter's size/SHA-256 before executing it, and
+exposes no host environment or directories: the program sees a flat working
+directory holding the image, optional input `files` and anything it creates.
+`messages` is the interpreter's `int.mess` diagnostic file. The deadline
+(`timeoutMs`, default 30 s), an `AbortSignal` and `maxOutputBytes` (default
+1 MiB) bound a run by terminating its worker; a guest's nonzero exit is a
+result, not an error. The optional request field `instructionLimit` (an
+integer from 1 to 10^12; omit it for no limit) is a deterministic budget
+passed to the interpreter as `em_int -n`: a run that would execute more EM
+instructions fails with `INSTRUCTION_LIMIT` (distinct from `TIMEOUT`), with
+the output so far and `exitCode` 152 in the error. The interpreter itself
+reports that condition to the runner, so a guest cannot fake or mask it by
+its exit status, and the runner stays usable afterwards.
+
+### Delivered scope and qualification
+
+The initial EM44 API was merged through [#133](https://github.com/CrispStrobe/ack/pull/133).
+The [external-EM gate](../tests/wasm/external-em.mjs) records 25 request
+controls and 13 live Node checks for the named fixture, native/hosted bytes,
+output/status, compact input and lifecycle failures; a local Chromium smoke
+has a narrower scope. Merged [#135](https://github.com/CrispStrobe/ack/pull/135)
+adds this gate before Wasm publication. The existing general compiler matrix's
+three-browser results do not automatically qualify a new external-EM runner
+or each consumer's complete producer chain. Merged
+[#138](https://github.com/CrispStrobe/ack/pull/138) adds instruction-budget
+controls and [#140](https://github.com/CrispStrobe/ack/pull/140) extends the
+packaged compiler and runners to EM22/CP-M, with per-model capabilities.
+Those newer fixtures and results retain their own revisions; the original
+25/13 counts above describe the original EM44 gate only.
+
+The published source-addressed
+[`4dd50ab9` package](https://github.com/CrispStrobe/ack/releases/tag/brickwright-wasm-4dd50ab9ad4d7674fbc9211ce984bfaf31220c38)
+contains this EM44 route and has its own release evidence. Main at the later
+`a6f6d90a` intake includes the additional publication gate; qualify each later
+package rather than transferring the prior release's results. See
+[the release checkpoint](RELEASING.md#desktop-delivery-checkpoint).
+
+### Planned complete EM applications and shared runtime
+
+Extend the working API through EM01/EM05, SC01/SC02/SC04/SC06/SC07/SC08;
+Cowgol and CrispBASIC own their EM02/EM03 producer and semantic acceptance.
+Rich CrispBASIC EM04 remains separate from the compact checked32 first route.
+
+- [ ] Pin every consumer frontend, external-EM stage and runtime asset, then
+  execute the complete source → compile/encode/optimize/link → EM44 → runner
+  path in Node, Chromium, Firefox and WebKit. Compare native results with
+  independent output/status/file/error oracles; preserve Cowgol's static
+  workspace/no-recursion and compact BASIC's checked32 restrictions.
+- [ ] Add the explicit EM source/model/runtime route to the editor, with
+  intermediate export, final-image download and full-runner selection shown
+  accurately. The current editor Run action remains CP/M-only; it must not
+  dispatch an EM image to the CP/M worker or label EM as application Wasm.
+- [ ] Verify offline installation and fresh cold start with every required
+  compiler/runner asset. Test changed same-name providers, wrong manifest/
+  runtime versions, missing stages, malformed images and stale cached bytes;
+  preserve the last valid package on failed update/publication.
+- [ ] Retain limits, binary streams, flat-file ownership, status/traps,
+  concurrent sessions, cancellation, timeout, disposal and worker recovery.
+  Preserve the delivered `instructionLimit` budget and add a SC06 source-debug
+  session over the same versioned full native/Wasm core, with pause/step/frame/
+  value, source-map mismatch and blocked-I/O controls. Debug session fields
+  remain planned; `instructionLimit` is already accepted by `run()`.
+- [ ] Package the full runner and complete consumer applications as durable,
+  source-bound releases alongside the compiler SDK. Native desktop builds
+  require their own ports, installation/relocation, host-service and release
+  verification gates; a Node/browser pass does not prove a native Windows or
+  Apple Silicon binary works.
+
+**Acceptance:** the exact published bytes pass the whole named consumer route
+in each advertised engine/host, including deliberately wrong expectations,
+resource limits and clean recovery. Keep compact `emvm`, native full `em_int`,
+the public full EM22/EM44 worker and direct Wasm application output distinct.
+EM24 public ingress and W64 value/address extensions need their own profile,
+compatibility and execution matrices. See the
+[canonical desktop milestone](SHARED-TOOLCHAIN-ROADMAP.md#integrated-em44-and-desktop-delivery).
 
 ## Run a compiled CP/M application
 

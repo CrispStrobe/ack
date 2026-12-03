@@ -2,12 +2,17 @@
 """Intel ASM51 sources through scripts/asm51toack.py reproduce reference bytes
 (I51-PLAN M5.1).
 
-    test-asm51toack.py --staging <ack prefix>
+    test-asm51toack.py --staging <ack prefix> [--asm51 PATH]
 
 For every source under mach/i51/tests/asm51 with an image beside it (.hex,
 made by ASEM-51 or independently specified; see the README there): assemble it with asm51toack, and
 require every byte of the expected image, and zeros (ORG padding) anywhere
 else.
+
+With --asm51 PATH (the independent clean-room assembler from
+github.com/CrispStrobe/asm51), every source is also assembled by asm51 and
+the check becomes three-way: ACK image == asm51 image == stored reference.
+The byte-exact macro controls are checked against asm51 as well.
 
 Independent macro controls also require exact bytes for quoted/literal
 arguments, or a specific diagnostic and no artifact for malformed sources.
@@ -53,11 +58,27 @@ def assemble(root, staging, src, out):
     return row
 
 
+def asm51_image(asm51, src, out):
+    """Assemble src with the independent asm51; (image, error)."""
+    out.unlink(missing_ok=True)
+    try:
+        run = subprocess.run([str(asm51), "-x", "asm51", "-I", str(src.parent),
+                              "-o", str(out), str(src)],
+                             capture_output=True, text=True, timeout=30)
+    except subprocess.TimeoutExpired:
+        return None, "asm51 timed out"
+    if run.returncode != 0 or not out.is_file():
+        return None, f"asm51 failed: {run.stderr.strip()[-160:]}"
+    return image(out), None
+
+
 def main():
     root = Path(__file__).resolve().parents[1]
     p = argparse.ArgumentParser(description=__doc__)
     p.add_argument("--staging", type=Path, required=True)
     p.add_argument("--json", type=Path, help="write source-bound reference and macro receipts")
+    p.add_argument("--asm51", type=Path,
+                   help="also require the independent asm51 assembler's image to match")
     args = p.parse_args()
     args.staging = args.staging.resolve()
     fixture_dir = root / "mach/i51/tests/asm51"
@@ -80,6 +101,9 @@ def main():
               "nativeTools": {name: sha256(args.staging / name) for name in
                               ("lib/ack/stc12/as", "lib/ack/em_led", "bin/anm")},
               "referenceCases": [], "macroCases": []}
+    if args.asm51:
+        args.asm51 = args.asm51.resolve()
+        report["asm51"] = {"path": args.asm51.name, "sha256": sha256(args.asm51)}
     bad = 0
     with tempfile.TemporaryDirectory() as tmp:
         for hexf in fixtures:
@@ -104,8 +128,17 @@ def main():
                 a = (wrong or extra)[0]
                 print(f"{name}: FAIL at 0x{a:04x}: reference {want.get(a)}, ACK {got.get(a)}")
                 bad += 1
-            else:
-                row["passed"] = True
+                continue
+            if args.asm51:
+                theirs, err = asm51_image(args.asm51, src, Path(tmp) / "asm51.hex")
+                row["asm51Passed"] = theirs == want
+                if err or theirs != want:
+                    diff = err or "image differs from the reference at 0x%04x" % min(
+                        a for a in set(want) | set(theirs) if want.get(a) != theirs.get(a))
+                    print(f"{name}: FAIL: {diff}")
+                    bad += 1
+                    continue
+            row["passed"] = True
         reference_bad = bad
         for case in macro_cases:
             src = macro_dir / case["source"]
@@ -117,6 +150,11 @@ def main():
                 expected = dict(enumerate(bytes.fromhex(case["expectedHex"])))
                 row["passed"] = (row["exitCode"] == 0 and not row["timedOut"]
                                  and row.get("image") == expected)
+                if row["passed"] and args.asm51:
+                    theirs, err = asm51_image(args.asm51, src, Path(tmp) / "asm51.hex")
+                    row["asm51Passed"] = row["passed"] = theirs == expected
+                    if err:
+                        print(f"macro/{case['id']}: {err}")
             else:
                 row["expectedDiagnostic"] = case["reject"]
                 row["passed"] = (row["exitCode"] == 1 and not row["timedOut"]
@@ -136,7 +174,8 @@ def main():
         args.json.parent.mkdir(parents=True, exist_ok=True)
         args.json.write_text(json.dumps(report, indent=2) + "\n")
     print(f"{len(fixtures) - reference_bad}/{len(fixtures)} reference images matched "
-          f"({asem_count} ASEM-51, {independent_count} independently specified)")
+          f"({asem_count} ASEM-51, {independent_count} independently specified)"
+          + (" by both ACK and asm51" if args.asm51 else ""))
     print(f"{report['summary']['macroPassed']}/{len(macro_cases)} independent macro controls passed")
     return 1 if bad else 0
 

@@ -1,0 +1,260 @@
+/* Live external-EM ingress through the Wasm compiler and the public EM runner.
+ *
+ * node tests/wasm/external-em.mjs --package DIR --output DIR
+ *     [--native-ackdir STAGING] [--linux386-runner qemu-i386]
+ *
+ * The fixtures print known transcripts. Native ACK supplies compact (.k)
+ * inputs and the byte oracle; the optional linux386 runner executes ELF output.
+ */
+import assert from 'node:assert/strict';
+import {spawnSync} from 'node:child_process';
+import {createHash} from 'node:crypto';
+import {mkdir, readFile, rm, writeFile} from 'node:fs/promises';
+import {resolve} from 'node:path';
+import {pathToFileURL} from 'node:url';
+
+const args = {};
+for (let i = 2; i < process.argv.length; i += 2) {
+    assert.ok(['--package', '--output', '--native-ackdir', '--linux386-runner'].includes(process.argv[i])
+        && process.argv[i + 1], 'usage: --package DIR --output DIR [--native-ackdir DIR] [--linux386-runner FILE]');
+    args[process.argv[i]] = resolve(process.argv[i + 1]);
+}
+assert.ok(args['--package'] && args['--output'], '--package and --output are required');
+const packageURL = pathToFileURL(args['--package'] + '/');
+const {createCompiler, getCompilerCapabilities} = await import(new URL('ack.mjs', packageURL));
+const {createEmRunner} = await import(new URL('em.mjs', packageURL));
+const {createCpmRunner} = await import(new URL('cpm.mjs', packageURL));
+const {compilerCapabilities} = await import(new URL('runtime.mjs', packageURL));
+const out = args['--output'];
+await rm(out, {recursive: true, force: true});
+await mkdir(out, {recursive: true});
+const fixture = await readFile(new URL('../external-em/program.e', import.meta.url));
+const expected = await readFile(new URL('../external-em/program.stdout', import.meta.url));
+const fixture22 = await readFile(new URL('../external-em/program22.e', import.meta.url));
+const expected22 = await readFile(new URL('../external-em/program22.stdout', import.meta.url), 'latin1');
+const sha = bytes => createHash('sha256').update(bytes).digest('hex');
+const results = [];
+async function control(name, action) {
+    try { results.push({name, status: 'passed', ...(await action() ?? {})}); }
+    catch (error) { results.push({name, status: 'failed', code: error.code, message: String(error.message).slice(0, 2000)}); }
+}
+const compile = async (files, target = 'em44', optimize = 0, model = 'em44') => {
+    const compiler = createCompiler({baseURL: packageURL, timeoutMs: 120000});
+    try {
+        return await compiler.compile({language: 'em', model, runtime: 'c', target, optimize, files});
+    } finally { compiler.dispose(); }
+};
+const runner = createEmRunner({baseURL: packageURL, timeoutMs: 60000});
+const cpm = createCpmRunner({baseURL: packageURL, timeoutMs: 60000});
+const exact = result => {
+    assert.equal(result.exitCode, 42, 'exit status');
+    assert.equal(Buffer.from(result.stdout).toString('latin1'), expected.toString('latin1'), 'stdout');
+};
+const native = (argv, cwd) => {
+    const result = spawnSync(resolve(args['--native-ackdir'], 'bin/ack'), argv, {cwd,
+        env: {...process.env, ACKDIR: args['--native-ackdir']}, encoding: 'latin1'});
+    assert.equal(result.status, 0, 'native ack: ' + result.stderr);
+};
+const nativeDir = resolve(out, 'native');
+await mkdir(nativeDir, {recursive: true});
+await writeFile(resolve(nativeDir, 'program.e'), fixture);
+await writeFile(resolve(nativeDir, 'program22.e'), fixture22);
+
+await control('capability-declared', async () => {
+    const caps = await getCompilerCapabilities({baseURL: packageURL});
+    assert.deepEqual(caps.externalEm?.models, {
+        em22: {word: 2, pointer: 2, targets: ['em22', 'cpm']},
+        em44: {word: 4, pointer: 4, targets: ['em44', 'linux386']},
+    });
+    assert.deepEqual(caps.externalEm.runtimes, ['c']);
+    return {targets: caps.externalEm.targets};
+});
+await control('optional-models-and-targets', async () => {
+    const manifest = JSON.parse(await readFile(new URL('manifest.json', packageURL)));
+    const caps = manifest.capabilities;
+    caps.externalEm = {models: {em44: {word: 4, pointer: 4}}, runtimes: ['c'], targets: ['em44']};
+    assert.deepEqual(compilerCapabilities(manifest).externalEm.models.em44.targets, ['em44']);
+    caps.externalEm = {models: {em22: {word: 2, pointer: 2, targets: ['cpm']}}, runtimes: ['c'], targets: ['cpm']};
+    assert.deepEqual(compilerCapabilities(manifest).externalEm.models.em22.targets, ['cpm']);
+    caps.externalEm.models.em22.targets = ['linux386'];
+    assert.throws(() => compilerCapabilities(manifest), {code: 'INVALID_PACKAGE'});
+    caps.externalEm.models.em22.targets = ['cpm'];
+    caps.targetDetails.cpm.stages = caps.targetDetails.cpm.stages.filter(path => !path.endsWith('/em_encode'));
+    assert.throws(() => compilerCapabilities(manifest), {code: 'INVALID_PACKAGE'});
+});
+const images = {};
+for (const optimize of [0, 1]) {
+    await control(`readable-em44-O${optimize}`, async () => {
+        const result = await compile({'program.e': fixture}, 'em44', optimize);
+        images[optimize] = result.artifact;
+        assert.ok(result.stages.some(stage => stage.program.endsWith('em_encode')), 'em_encode stage ran');
+        const run = await runner.run({artifact: result.artifact});
+        exact(run);
+        if (args['--native-ackdir']) {
+            native(['-mem44', '-O' + optimize, '-.c', 'program.e', '-o', `em44-O${optimize}.out`], nativeDir);
+            assert.equal(sha(result.artifact), sha(await readFile(resolve(nativeDir, `em44-O${optimize}.out`))),
+                'Wasm and native EM44 images differ');
+        }
+        return {artifactSha256: sha(result.artifact), stdoutSha256: sha(run.stdout)};
+    });
+}
+await control('fresh-state-repeat', async () => {
+    const first = await runner.run({artifact: images[0]});
+    const second = await runner.run({artifact: images[0]});
+    exact(first); exact(second);
+    assert.deepEqual(Object.keys(second.files), Object.keys(first.files));
+});
+for (const optimize of [0, 1]) {
+    await control(`readable-linux386-O${optimize}`, async () => {
+        const result = await compile({'program.e': fixture}, 'linux386', optimize);
+        const file = resolve(out, `linux386-O${optimize}.exe`);
+        await writeFile(file, result.artifact, {mode: 0o755});
+        const detail = {artifactSha256: sha(result.artifact)};
+        if (args['--native-ackdir']) {
+            native(['-mlinux386', '-O' + optimize, '-.c', 'program.e', '-o', `linux386-O${optimize}.exe`], nativeDir);
+            assert.equal(detail.artifactSha256, sha(await readFile(resolve(nativeDir, `linux386-O${optimize}.exe`))),
+                'Wasm and native linux386 executables differ');
+            detail.nativeBytes = 'equal';
+        }
+        if (args['--linux386-runner']) {
+            const run = spawnSync(args['--linux386-runner'], [file], {encoding: 'latin1', timeout: 30000});
+            assert.equal(run.status, 42, 'linux386 exit');
+            assert.equal(run.stdout, expected.toString('latin1'), 'linux386 stdout');
+            detail.executed = true;
+        }
+        return detail;
+    });
+}
+if (args['--native-ackdir']) {
+    await control('compact-em44', async () => {
+        native(['-mem44', '-c.k', 'program.e'], nativeDir);
+        const result = await compile({'program.k': await readFile(resolve(nativeDir, 'program.k'))});
+        exact(await runner.run({artifact: result.artifact}));
+    });
+}
+async function run22(artifact, target) {
+    const result = await (target === 'em22' ? runner : cpm).run({artifact});
+    if (target === 'em22') {
+        assert.equal(result.exitCode, 42);
+        assert.equal(result.model, 'em22');
+        assert.equal(result.target, 'em22');
+    }
+    const stdout = target === 'cpm' ? expected22.replaceAll('\n', '\r\n') : expected22;
+    assert.equal(Buffer.from(result.stdout).toString('latin1'), stdout);
+    return {artifactSha256: sha(artifact), stdoutSha256: sha(result.stdout)};
+}
+for (const target of ['em22', 'cpm']) {
+    for (const optimize of [0, 1]) {
+        await control(`readable-em22-${target}-O${optimize}`, async () => {
+            const result = await compile({'program22.e': fixture22}, target, optimize, 'em22');
+            assert.ok(result.stages.some(stage => stage.program.endsWith('em_encode')), 'em_encode stage ran');
+            const detail = await run22(result.artifact, target);
+            if (args['--native-ackdir']) {
+                const file = target === 'cpm' ? 'em22.com' : 'em22.out';
+                native(['-m' + target, '-O' + optimize, '-.c', 'program22.e', '-o', file], nativeDir);
+                assert.equal(detail.artifactSha256, sha(await readFile(resolve(nativeDir, file))));
+                detail.nativeBytes = 'equal';
+            }
+            return detail;
+        });
+    }
+    if (args['--native-ackdir']) {
+        await control(`compact-em22-${target}`, async () => {
+            native(['-m' + target, '-c.k', 'program22.e'], nativeDir);
+            const result = await compile({'program22.k': await readFile(resolve(nativeDir, 'program22.k'))},
+                target, 0, 'em22');
+            return run22(result.artifact, target);
+        });
+    }
+}
+await control('missing-runtime-refused', async () => {
+    const compiler = createCompiler({baseURL: packageURL});
+    await assert.rejects(compiler.compile({language: 'em', model: 'em44', target: 'em44',
+        files: {'program.e': fixture}}), error => error.code === 'UNSUPPORTED_OPTION');
+    compiler.dispose();
+});
+await control('ack-diagnostic-surfaces', async () => {
+    // A well-formed header with invalid EM reaches ACK; its own diagnostic is returned.
+    await assert.rejects(compile({'program.e': ' mes 2,4,4\n exp $main\n pro $main,0\n bogus 1\n end 0\n'}),
+        error => error.code === 'COMPILE_FAILED' &&
+            /program\.e, line 4: bad mnemonic/.test(error.diagnostics ?? error.message));
+});
+const loopModule = ' mes 2,4,4\n exp $main\n pro $main,0\n1\n bra *1\n end 0\n';
+const floodModule = " mes 2,4,4\n exp $main\n exp $write\nmsg\n rom 'xxxxxxxx'\n pro $main,0\n1\n" +
+    ' loc 8\n lae msg\n loc 1\n cal $write\n asp 12\n bra *1\n end 0\n';
+const loop = (await compile({'loop.e': loopModule})).artifact;
+const flood = (await compile({'flood.e': floodModule})).artifact;
+await control('timeout-then-recovery', async () => {
+    const started = Date.now();
+    await assert.rejects(runner.run({artifact: loop}, {timeoutMs: 2000}), error => error.code === 'TIMEOUT');
+    assert.ok(Date.now() - started < 15000, 'timeout was not prompt');
+    exact(await runner.run({artifact: images[0]}));
+});
+await control('instruction-limit-then-recovery', async () => {
+    const started = Date.now();
+    await assert.rejects(runner.run({artifact: loop, instructionLimit: 1000000}, {timeoutMs: 20000}),
+        error => error.code === 'INSTRUCTION_LIMIT' && error.exitCode === 152 &&
+            /instruction limit of 1000000 exceeded\n$/.test(Buffer.from(error.stderr).toString('latin1')) ||
+            assert.fail(`expected INSTRUCTION_LIMIT, got ${error.code}: ${error.message}`));
+    assert.ok(Date.now() - started < 15000, 'instruction limit did not stop the run promptly');
+    exact(await runner.run({artifact: images[0]}));
+});
+await control('instruction-limit-boundary', async () => {
+    // The fixture's exact count (minimal passing budget), derived by bisection
+    // over real runs, then checked directly on both sides in Wasm and native.
+    let low = 1, high = 1000000;
+    exact(await runner.run({artifact: images[0], instructionLimit: high}));
+    while (low < high) {
+        const middle = Math.floor((low + high) / 2);
+        try { exact(await runner.run({artifact: images[0], instructionLimit: middle})); high = middle; }
+        catch (error) {
+            if (error.code !== 'INSTRUCTION_LIMIT') throw error;
+            low = middle + 1;
+        }
+    }
+    exact(await runner.run({artifact: images[0], instructionLimit: low}));
+    await assert.rejects(runner.run({artifact: images[0], instructionLimit: low - 1}),
+        error => error.code === 'INSTRUCTION_LIMIT');
+    if (args['--native-ackdir']) {
+        // Native em_int agrees on the byte-identical native image.
+        const nativeRun = budget => spawnSync(resolve(args['--native-ackdir'], 'lib/ack/em_int'),
+            ['-n' + budget, 'em44-O0.out'], {cwd: nativeDir, encoding: 'latin1', timeout: 30000});
+        assert.equal(nativeRun(low).status, 42, 'native em_int at the exact count');
+        assert.equal(nativeRun(low - 1).signal, 'SIGXCPU', 'native em_int below the exact count');
+    }
+    const unlimited = await runner.run({artifact: images[0]});
+    const generous = await runner.run({artifact: images[0], instructionLimit: 1e12});
+    assert.deepEqual([generous.exitCode, generous.stdout, generous.stderr],
+        [unlimited.exitCode, unlimited.stdout, unlimited.stderr]);
+    return {instructionCount: low};
+});
+await control('cancellation', async () => {
+    const controller = new AbortController();
+    setTimeout(() => controller.abort(), 300);
+    await assert.rejects(runner.run({artifact: loop}, {signal: controller.signal}), error => error.code === 'ABORTED');
+    exact(await runner.run({artifact: images[0]}));
+});
+await control('output-limit', async () => {
+    const started = Date.now();
+    await assert.rejects(runner.run({artifact: flood, maxOutputBytes: 64}, {timeoutMs: 20000}),
+        error => error.code === 'OUTPUT_LIMIT');
+    assert.ok(Date.now() - started < 15000, 'output limit did not stop the run promptly');
+});
+await control('busy-and-disposed', async () => {
+    const local = createEmRunner({baseURL: packageURL});
+    const pending = local.run({artifact: loop}, {timeoutMs: 5000});
+    await assert.rejects(local.run({artifact: images[0]}), error => error.code === 'BUSY');
+    local.dispose();
+    await assert.rejects(pending, error => error.code === 'ABORTED');
+    await assert.rejects(local.run({artifact: images[0]}), error => error.code === 'DISPOSED');
+});
+runner.dispose();
+cpm.dispose();
+const failed = results.filter(result => result.status !== 'passed');
+const report = {schemaVersion: 1, status: failed.length ? 'failed' : 'passed',
+    fixtureSha256: sha(fixture), nativeOracle: Boolean(args['--native-ackdir']),
+    linux386Runner: Boolean(args['--linux386-runner']), results};
+await writeFile(resolve(out, 'external-em.json'), JSON.stringify(report, null, 1) + '\n');
+for (const result of results) console.log(result.status === 'passed' ? 'PASS' : 'FAIL', result.name, result.message ?? '');
+console.log(`external-em wasm: ${results.length - failed.length}/${results.length} passed`);
+process.exitCode = failed.length ? 1 : 0;

@@ -495,6 +495,7 @@ static void push_down(void)
 }
 
 static void mnem1(struct e_instr* p);
+static int blm_forward(struct e_instr* p);
 
 /* A load that may leave its value in R6:R7 (loc, lol, loe, lfr 2). */
 static int producer(struct e_instr* p)
@@ -1042,7 +1043,7 @@ static void mnem1(struct e_instr* p)
 		case op_dup: sized(p, "dup"); break;
 		case op_dus: count(p); call(".dupn"); break;
 		case op_exg: sized(p, "exg"); break;
-		case op_blm: dptr_cst(n); call(".blm"); break;
+		case op_blm: dptr_cst(n); call(blm_forward(p) ? ".blmf" : ".blm"); break;
 		case op_bls: count(p); call(".blm"); break;
 
 		/* arrays, checks, traps, system */
@@ -1860,6 +1861,30 @@ static void analyse(void)
 #include "fold.h" /* constant folding */
 #include "ovl.h"  /* static frames */
 #include "ra.h"  /* the second code path */
+
+/* Whether the blm at p copies from a data label (lae) to a local (lal)
+ * or to another label: areas that cannot overlap, which .blmf copies
+ * forwards without .blm's test (and its backward loop). */
+static int blm_forward(struct e_instr* p)
+{
+	long i = (long)(p - body), d, s;
+	struct e_instr *src, *dst;
+	if (i <= 0 || (size_t)i >= nbody || (d = fold_prev(i)) < 0 || (s = fold_prev(d)) < 0)
+		return 0;
+	src = &body[s];
+	dst = &body[d];
+	if (src->em_opcode != op_lae || (src->em_argtype != nof_ptyp && src->em_argtype != sof_ptyp))
+		return 0;
+	if (dst->em_opcode == op_lal)
+		return 1;
+	if (dst->em_opcode != op_lae || (dst->em_argtype != nof_ptyp && dst->em_argtype != sof_ptyp))
+		return 0;
+	if (dst->em_argtype != src->em_argtype)
+		return 1;
+	if (src->em_argtype == nof_ptyp)
+		return dst->em_dlb != src->em_dlb;
+	return strcmp(dst->em_dnam, src->em_dnam) != 0;
+}
 
 /* After the frame variant of procs[k] (ovl.h): the end marker and the
  * blocks' sizes. */

@@ -1,0 +1,265 @@
+ mes 2,2,2
+ exp $main
+ inp $puts
+ inp $putdec
+ inp $putsdec
+ inp $addsub
+ inp $seven
+ exp $write
+ ina cws
+ ina pdval
+ ina pdbuf
+ ina bytev
+ ina wordv
+ ina minus
+ ina nl
+ ina s1
+ ina s2
+ ina s3
+ ina s4
+ ina s5
+ ina s6
+ ina s7
+ ina s8
+ ina s9
+cws
+ bss 16,0,0
+pdval
+ bss 4,0,0
+pdbuf
+ bss 12,0,0
+bytev
+ bss 2,0,0
+wordv
+ bss 2,0,0
+minus
+ rom '-'
+nl
+ rom '\012'
+s1
+ rom 'sum='
+s2
+ rom 'diff='
+s3
+ rom 'byte='
+s4
+ rom 'word='
+s5
+ rom 'q='
+s6
+ rom 'r='
+s7
+ rom 'lq='
+s8
+ rom 'lr='
+s9
+ rom 'ind='
+ pro $puts,0
+ lol 2
+ lol 0
+ loc 1
+ cal $write
+ asp 6
+ ret 0
+ end 0
+ pro $putdec,6
+ lde pdval
+ sdl -4
+ loc 12
+ stl -6
+1
+ lol -6
+ loc 1
+ sbu 2
+ stl -6
+ ldl -4
+ ldc 10
+ rmu 4
+ loc 4
+ loc 2
+ cuu
+ loc 48
+ adu 2
+ lae pdbuf
+ lol -6
+ ads 2
+ sti 1
+ ldl -4
+ ldc 10
+ dvu 4
+ dup 4
+ sdl -4
+ ldc 0
+ cmu 4
+ zne *1
+ loc 12
+ lol -6
+ sbu 2
+ lae pdbuf
+ lol -6
+ ads 2
+ loc 1
+ cal $write
+ asp 6
+ loc 1
+ lae nl
+ loc 1
+ cal $write
+ asp 6
+ ret 0
+ end 6
+ pro $putsdec,0
+ lde pdval
+ ldc 0
+ cmi 4
+ zge *1
+ loc 1
+ lae minus
+ loc 1
+ cal $write
+ asp 6
+ ldc 0
+ lde pdval
+ sbu 4
+ sde pdval
+1
+ cal $putdec
+ ret 0
+ end 0
+ pro $addsub,0
+ lae cws
+ loi 4
+ lae cws+4
+ loi 4
+ adu 4
+ lae cws+8
+ sti 4
+ lae cws
+ loi 4
+ lae cws+4
+ loi 4
+ sbu 4
+ lae cws+12
+ sti 4
+ ret 0
+ end 0
+ pro $seven,0
+ loc 7
+ ret 2
+ end 0
+ pro $main,0
+ ldc 70000
+ sde cws
+ ldc 30000
+ lae cws+4
+ sti 4
+ cal $addsub
+ loc 4
+ lae s1
+ cal $puts
+ asp 4
+ lae cws+8
+ loi 4
+ sde pdval
+ cal $putdec
+ loc 5
+ lae s2
+ cal $puts
+ asp 4
+ lae cws+12
+ loi 4
+ sde pdval
+ cal $putdec
+ loc 200
+ lae bytev
+ sti 1
+ lae bytev
+ loi 1
+ loc 100
+ adu 2
+ lae bytev
+ sti 1
+ loc 5
+ lae s3
+ cal $puts
+ asp 4
+ lae bytev
+ loi 1
+ loc 2
+ loc 4
+ cuu
+ sde pdval
+ cal $putdec
+ loc -1
+ ste wordv
+ loe wordv
+ loc 1
+ adu 2
+ ste wordv
+ loc 5
+ lae s4
+ cal $puts
+ asp 4
+ loe wordv
+ loc 2
+ loc 4
+ cuu
+ sde pdval
+ cal $putdec
+ loc 2
+ lae s5
+ cal $puts
+ asp 4
+ loc -7
+ loc 2
+ dvi 2
+ loc 2
+ loc 4
+ cii
+ sde pdval
+ cal $putsdec
+ loc 2
+ lae s6
+ cal $puts
+ asp 4
+ loc -7
+ loc 2
+ rmi 2
+ loc 2
+ loc 4
+ cii
+ sde pdval
+ cal $putsdec
+ loc 3
+ lae s7
+ cal $puts
+ asp 4
+ ldc -100000
+ ldc 7
+ dvi 4
+ sde pdval
+ cal $putsdec
+ loc 3
+ lae s8
+ cal $puts
+ asp 4
+ ldc -100000
+ ldc 7
+ rmi 4
+ sde pdval
+ cal $putsdec
+ loc 4
+ lae s9
+ cal $puts
+ asp 4
+ lpi $seven
+ cai
+ lfr 2
+ loc 2
+ loc 4
+ cuu
+ sde pdval
+ cal $putdec
+ loc 42
+ ret 2
+ end 0

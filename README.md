@@ -15,9 +15,10 @@ be embedded in applications such as Brickwright.
   platform's executable, firmware image or EM load image.
 - **Compile in a browser:** the packaged JavaScript API runs the same compiler
   stages in workers and returns target bytes and diagnostics.
-- **Run supported artifacts:** a separate browser worker executes 8080 CP/M
-  programs; native and Wasm builds also contain the full EM interpreter.
-  Other outputs need the matching machine and operating-system environment.
+- **Run supported artifacts:** separate browser workers execute 8080 CP/M
+  programs and linked EM22/EM44 images; native builds provide the full EM
+  interpreter on supported POSIX hosts. Other outputs need the matching
+  machine and operating-system environment.
 - **Study or extend a compiler:** frontend, EM, backend, platform and language
   runtime boundaries are visible in the source and historical manuals.
 
@@ -53,11 +54,13 @@ driver's `-c.e` option emits readable EM; `em_ass` links compact modules into
 the image consumed by the full interpreter. See the [EM manuals](doc/em),
 [driver manual](util/ack/ack.1.X) and [assembler contract](util/ass/em_ass.6).
 
-External compiler producers can use the bounded
-[native EM44 ingress contract](doc/EXTERNAL-EM.md) with explicit C startup and
-runtime selection for the full interpreter or Linux i386 output. Its wrapper
-checks the selected model and runtime; EM22/EM24, other destinations and public
-browser ingress retain their separate qualification gates.
+External compiler producers can use the bounded [EM44/EM22 ingress
+contract](doc/EXTERNAL-EM.md) with explicit C startup and runtime selection:
+EM44 for the full interpreter or Linux i386 output, EM22 for the full
+interpreter, 8080 CP/M or an 8086 pc86 boot image. The native wrapper and public
+Wasm API validate the selected model and runtime; pc86 is native-only.
+EM24, additional destinations and mixed-language contracts retain their own
+qualification gates. Four-byte words do not imply general integer64 arithmetic.
 
 ## Build and run
 
@@ -152,6 +155,10 @@ language/platform pairs** in the [current capability catalog](wasm/targets.json)
 The catalog records language profiles and explicit unsupported combinations.
 Buildability, linking, execution and physical-machine qualification remain
 separate properties.
+The generated [declared data-model reference](doc/TARGET-DATA-MODELS.md) records
+the native descriptors' word/pointer sizes and default C widths/alignments;
+new compiler packages expose the same source-bound declarations through the
+capability API. These layouts do not establish arithmetic or runtime support.
 
 | `ack -m...` platform | Output and environment |
 | --- | --- |
@@ -177,6 +184,24 @@ omits CP/M and the full EM interpreter/Algol bootstrap routes that require
 POSIX. Other directories under `plat/` include shared support and historical
 experiments. An existing backend does not supply a new board's startup,
 loader, peripherals or operating-system ABI automatically.
+
+### Modern desktop hosts and outputs
+
+A compiler's host, an interpreter's host and an emitted executable's target
+are separate choices. The existing Linux/i386 and historical Darwin outputs
+do not become modern 64-bit applications because ACK runs on a 64-bit host.
+
+| What you want | Present route and boundary |
+| --- | --- |
+| Use ACK on Linux | Source builds and source-bound Linux x86_64 CI compiler archives; selected emitted targets have independent execution gates. |
+| Use ACK on macOS or Windows | Host build paths exist with scoped Intel macOS and Windows build evidence. Native Apple Silicon/Windows ARM64, current package relocation and Windows installation/full-interpreter execution require additional qualification. |
+| Run portable EM applications | The full native interpreter supports its documented EM22/24/44 models on supported POSIX builds; the public Wasm runner accepts linked EM22/EM44. Runtime services and numeric limits are profile-specific. |
+| Emit native x86_64/AArch64 desktop applications | Planned ACK backends and OS/ABI ports. First Linux x86_64/AArch64, then macOS ARM64 and x86_64, Windows x64 and ARM64 under separate gates. |
+| Download a durable compiler/runner package | Published Wasm packages are source-addressed releases. A coordinated native SDK/standalone runner/application release family is planned; temporary CI archives/installers are identified as such. |
+
+See [release and host qualification](doc/RELEASING.md) for exact assets and
+limitations. The [desktop delivery plan](doc/SHARED-TOOLCHAIN-ROADMAP.md#integrated-em44-and-desktop-delivery)
+defines the six host cells without changing the existing target catalog.
 
 ### 8051 and STC
 
@@ -249,11 +274,20 @@ memory for each run. Its exit status and output remain available for your own
 acceptance checks. Selecting another compiler target returns that target's
 artifact; it does not switch the CP/M worker into a different machine.
 
-The package also contains the full EM interpreter stage used by native/Wasm
-qualification. Public `.e`/compact-module ingress and a general EM run/session
-facade are **planned** in [EM05](doc/SHARED-TOOLCHAIN-ROADMAP.md#em05), alongside
-complete Cowgol/CrispBASIC integrations. They are distinct from a direct
-WebAssembly application-output backend.
+The public EM API accepts readable `.e` or compact `.k` modules with
+`language: "em"` and explicit `model` and `runtime: "c"`. EM44 targets
+`em44` or `linux386`; EM22 targets `em22` or `cpm`. Import `createEmRunner`
+from `em.mjs` to execute a linked EM22/EM44 image in a fresh full-interpreter
+worker, with optional `instructionLimit`. CP/M output uses `createCpmRunner`;
+native Linux output needs its own runner. The [external-EM example](doc/WASM.md#run-an-external-em-program)
+shows the complete handoff, arguments/files and resource limits.
+
+The editor's current Run action remains CP/M-only. Complete Cowgol/CrispBASIC
+browser toolchains, the external-EM three-browser gate, bounded host operations
+and a shared source debugger are tracked in
+[EM05](doc/SHARED-TOOLCHAIN-ROADMAP.md#em05). Interpreted EM execution is useful
+for applications, teaching and semantic tests; direct WebAssembly application
+output is a separate backend.
 
 See [WASM.md](doc/WASM.md) for capability queries, API limits, package layout,
 the pinned Emscripten build and offline setup. The i51/Z80 compatibility API
@@ -269,17 +303,14 @@ are two fixtures at two optimization levels for each of 148 pairs. Some
 browser-produced artifacts execute in native test runners, including DOSBox-X;
 the counts do not claim every guest machine runs in the browser.
 
-The later [DOS386 loader repair](https://github.com/CrispStrobe/ack/commit/13eee468bcae3f8374efb3413ed8f4cd4b340a1b)
-is merged. Those earlier results retain their original source scope;
-[the development plan](PLAN.md) tracks current qualification and delivery.
-
-The [published Wasm package](https://github.com/CrispStrobe/ack/releases/tag/brickwright-wasm-4c9ee7a2d19df66f12568a034bdc3f3c14e91806)
-retains source identity `4c9ee7a2`. Compiler/runtime payload comparisons and
-archive regeneration evidence are recorded in the
-[delivery history](doc/WASM-DELIVERY-2026-12-02.md) and
-[archive reproducibility report](doc/WASM-ARCHIVE-ORDER-2026-12-02.md).
-No later source or complete cross-host package is qualified merely by sharing
-that release's name or passing its earlier fixtures.
+Published [source-addressed Wasm packages](https://github.com/CrispStrobe/ack/releases)
+carry compiler/runtime identity, manifests and checksums; the EM44-capable
+[`4dd50ab9` package](https://github.com/CrispStrobe/ack/releases/tag/brickwright-wasm-4dd50ab9ad4d7674fbc9211ce984bfaf31220c38)
+is one concrete release. Its scope is separate from the historical matrix
+above and from newer source commits. The [release guide](doc/RELEASING.md)
+and [development plan](PLAN.md) retain current source, execution and package
+boundaries. Archive/payload equality alone does not establish a reproducible
+complete compiler build across host platforms.
 
 - **Dialect and library limits:** C is not a complete C99/C11/POSIX or Unicode
   implementation; `wchar_t` remains byte-sized. Other frontends retain their
@@ -293,9 +324,11 @@ that release's name or passing its earlier fixtures.
 - **Execution coverage:** the remaining full-matrix exclusions are MINIX68K,
   both legacy Darwin targets, PDP V7 and VideoCore. A bounded MINIX68K C pilot
   is open work; helper instruction tests do not establish full OS execution.
-- **Host/package coverage:** Intel macOS has scoped qualification; ARM64 macOS,
-  Windows installer execution, macOS package relocation and mobile/webview
-  qualification remain open.
+- **Host/package coverage:** Intel macOS has scoped build qualification;
+  Apple Silicon, Linux AArch64 and Windows ARM64 release cells, Windows
+  installer execution, macOS relocation and mobile/webview qualification
+  remain separate gates. The full POSIX interpreter still needs a native
+  Windows port; the small EMVM core is a different product.
 
 The companion [ANSI C corpus](https://github.com/CrispStrobe/ansi-c-corpus) and
 [Pascal/BASIC corpus](https://github.com/CrispStrobe/pascal-basic-corpus) retain
@@ -311,18 +344,23 @@ remaining-execution and integration work visible. The
 
 - common capability, runtime/session, semantic-test, debugger, dependency and
   source/artifact qualification contracts;
-- a direct Cowgol EM backend, compact then rich CrispBASIC EM routes, complete
-  browser toolchains and qualified native/mixed-language boundaries;
+- complete Cowgol and compact then rich CrispBASIC EM routes, browser
+  toolchains and qualified native/mixed-language boundaries;
+- a versioned full native/Wasm interpreter, source debugging and consistent
+  instruction/host-service budgets, plus verified SDK/runner/application releases for the six modern
+  desktop host cells; the compact EMVM keeps its separate resource profile;
 - exact signed/unsigned64 values and helpers throughout ACK, followed by
   separate 64-bit word/pointer/address models and versioned images;
-- separately qualified Linux x86_64 and AArch64 targets, with macOS/Windows
-  ports and consumer adoption staged behind their own ABI/runtime gates.
+- separately qualified Linux x86_64 and AArch64 outputs, prioritized macOS
+  ARM64 then a separate Intel port, Windows x64 then ARM64, with consumer
+  adoption behind each ABI/runtime gate;
+- selective Linux RV64, FreeBSD and RP2350 feasibility only after a concrete
+  application need, dependency and execution plan justifies a port.
 
-These are planned work, not new advertised capabilities. The MINIX68K C pilot
-remains open; the DOS386 downstream-loader repair is merged. Each retains its
-own source and acceptance boundary in the specialized plans. Earlier matrix
-counts and the published package do not establish qualification of the changed
-loader, and this documentation update adds no execution evidence.
+These are the remaining delivery goals. Existing EM44 ingress and the public
+full runner are useful starting points; each additional profile, host or
+output needs its own evidence. The plan records merged versus candidate work
+without changing the historical receipts or advertising unfinished features.
 
 ## History
 
@@ -356,5 +394,8 @@ notices and third-party fixture/runtime terms remain applicable. Build tools,
 optional SDKs, reference compilers and shipped runtime payloads have different
 roles and must be inventoried separately. Current GNU build prerequisites do
 not disappear because ACK has a BSD-style license. The planned
-[dependency work](doc/SHARED-TOOLCHAIN-ROADMAP.md#sc05) records those roles and
-qualified replacements while preserving attribution and clean-room boundaries.
+[dependency work](doc/SHARED-TOOLCHAIN-ROADMAP.md#sc05) targets qualified
+MIT/BSD/Apache components for normal production, with GPL/copyleft paths
+explicitly optional/reference and remaining defaults replaced through parity
+gates. This is planned work; attribution and clean-room boundaries remain
+binding.

@@ -22,6 +22,7 @@ import sys
 import zipfile
 
 from brickwright_provenance import BUILD_PRODUCTS, sha256, source_metadata, staged_inventory
+from target_data_model import descriptor_data_model, verify_data_model
 
 
 EMSCRIPTEN_VERSION = "4.0.23"
@@ -32,6 +33,7 @@ OBJECTS = Path(".obj/wasm/objects")
 WEB_ASSETS = {name: "wasm/" + name for name in (
     "ack.mjs", "runtime.mjs", "worker.mjs", "offline.mjs",
     "cpm.mjs", "cpm-worker.mjs", "cpm-runtime.mjs",
+    "em.mjs", "em-worker.mjs", "em-runtime.mjs",
     "offline-worker.js", "index.html", "editor.mjs")}
 WEB_ASSETS.update({
     "ack-i51.mjs": "wasm/i51/ack-i51.mjs",
@@ -160,6 +162,20 @@ def package_file_inventory(output):
             for path in sorted(output.iterdir()) if path.is_file() and path.name != "manifest.json"]
 
 
+def verify_packaged_data_models(source, targets, inventory):
+    """Recheck extraction inputs and their actual exported descriptor bytes."""
+    for target, detail in targets.items():
+        model = detail["dataModel"]
+        verify_data_model(source, target, model)
+        for key, path in (("descriptor", "/ack/share/ack/descr/" + target),
+                          ("frontend", "/ack/share/ack/descr/fe")):
+            entries = [item for item in inventory if item.get("path") == path]
+            digest = model[key]["sha256"]
+            if (len(entries) != 1 or entries[0].get("sha256") != digest
+                    or entries[0].get("nativeSha256") != digest):
+                raise ValueError("packaged data model descriptor differs from source: " + path)
+
+
 def native_tool_versions(native_command):
     lua = next(value.removeprefix("LUA=") for value in native_command if value.startswith("LUA="))
     commands = {
@@ -215,7 +231,12 @@ def load_targets(path, selection):
         raise ValueError("--targets must be all or distinct target identifiers")
     if not selection or any(name not in targets for name in selection):
         raise ValueError("unknown target selection; choices: " + ", ".join(sorted(targets)))
-    return {name: targets[name] for name in sorted(selection)}, set(targets)
+    # This is a projection of the native driver's declarations, not a second
+    # authority for choosing types or compilation stages. Fail before building
+    # when a descriptor introduces a layout the bounded adapter cannot describe.
+    return {name: targets[name] | {
+        "dataModel": descriptor_data_model(Path.cwd(), name)
+    } for name in sorted(selection)}, set(targets)
 
 
 def descriptor_programs(path, target):
@@ -270,6 +291,13 @@ def algol_models(targets):
     return sorted(models)
 
 
+EM_ENCODE = "/ack/lib/ack/em_encode"
+EXTERNAL_EM_MODELS = {
+    "em22": (2, 2, ("em22", "cpm")),
+    "em44": (4, 4, ("em44", "linux386")),
+}
+
+
 def compiler_stages(targets):
     """Resolve staged executable exports back to their native link recipes."""
     exports = {}
@@ -296,6 +324,12 @@ def compiler_stages(targets):
     modules = {virtual: {"module": name + ".mjs", "wasm": name + ".wasm"}
                for name, (virtual, _) in stages.items() if name != "ack-driver"}
     common = set(modules)
+    # External EM ingress (doc/EXTERNAL-EM.md) encodes readable .e input with
+    # em_encode. Only the targets qualified for that route load the stage.
+    external = external_em_capability(targets).get("targets", ())
+    if external:
+        stages["stage-encode"] = (EM_ENCODE, "util/misc/+em_encode/em_encode")
+        modules[EM_ENCODE] = {"module": "stage-encode.mjs", "wasm": "stage-encode.wasm"}
     details = {}
     old_names = {"/ack/lib/ack/cpm/ncg": "stage-ncg",
                  "/ack/lib/ack/cpm/top": "stage-top",
@@ -317,8 +351,22 @@ def compiler_stages(targets):
                 stages[name] = (virtual, relative)
                 by_native[native] = name
             modules[virtual] = {"module": name + ".mjs", "wasm": name + ".wasm"}
-        details[target] = contract | {"stages": sorted(common | programs)}
+        extra = {EM_ENCODE} if target in external else set()
+        details[target] = contract | {"stages": sorted(common | programs | extra)}
     return stages, modules, details
+
+
+def external_em_capability(targets):
+    """External EM models and their qualified destinations in this package."""
+    models = {}
+    for model, (word, pointer, qualified) in EXTERNAL_EM_MODELS.items():
+        supported = [target for target in qualified if target in targets]
+        if supported:
+            models[model] = {"word": word, "pointer": pointer, "targets": supported}
+    if not models:
+        return {}
+    return {"models": models, "runtimes": ["c"],
+            "targets": [target for model in models.values() for target in model["targets"]]}
 
 
 def native_build(source, jobs, targets):
@@ -629,6 +677,10 @@ def main(argv=None):
     after = source_metadata(source, excluded_paths=BUILD_PRODUCTS + ("bdos.img",))
     if (before["revision"], before["sha256"]) != (after["revision"], after["sha256"]):
         raise RuntimeError("source changed during build; rerun before recording a qualified package")
+    # Extraction precedes the source snapshot. Re-derive it now as well as
+    # checking the exported bytes so a pre-snapshot edit cannot leave stale
+    # metadata in an otherwise source-matched package.
+    verify_packaged_data_models(source, targets, filesystem_inventory)
     provenance = {"repository": after["repository"], "revision": after["revision"],
                   "sourceTreeSha256": after["sha256"], "dirty": after["dirty"],
                   "changedPaths": after["changedPaths"], "sourceFileCount": len(after["files"])}
@@ -639,6 +691,7 @@ def main(argv=None):
         "toolchainSha256": native_inventory["sha256"],
         "toolchainFileCount": native_inventory["fileCount"],
     }
+    external_em = external_em_capability(targets)
     manifest = {
         "schemaVersion": 1,
         "driver": {"module": "ack-driver.mjs", "wasm": "ack-driver.wasm"},
@@ -662,7 +715,9 @@ def main(argv=None):
                                         if any(language in target["languages"] for target in targets.values())],
                          "targets": list(targets), "optimization": [0, 1],
                          "defaultTarget": "cpm" if "cpm" in targets else next(iter(targets)),
-                         "targetDetails": target_details},
+                         "dataModelSchemaVersion": 1,
+                         "targetDetails": target_details,
+                         **({"externalEm": external_em} if external_em else {})},
         "files": package_file_inventory(output),
     }
     write_json(output / "manifest.json", manifest)

@@ -54,6 +54,43 @@ stack/heap limits, reentrancy/interrupt overlap and unsupported services.
 Report code/data/cycle cost on named parts. A larger arithmetic type or a
 passing emulator cannot close the existing level-5 physical-board gate.
 
+## Desktop/full-EM follow-up — 3 December 2026
+
+At main `bb0d1663938393261f4fec6c9434c8d1d2c0e217`, public EM22/EM44
+ingress/runner and instruction budgeting are merged. The i51 floating
+performance work #131 and subsequent size-gap work #142 are also merged;
+their per-revision measurements remain in M3 below. Open #134's native
+long-long repairs and #143's assembler-reference checks remain separate
+candidates. Use the
+[current inventory](../PLAN.md) before overlapping implementation.
+
+- [ ] SC04/SC05/SC07/SC08: include the qualified i51 compiler, assembler,
+  part data and runtime in each advertised desktop SDK. Exercise actual
+  extracted SDK output and its existing execution controls; porting the host
+  to Apple Silicon/Windows does not alter chip pointers, SFRs or binary32.
+  Inventory the existing SDCC-built compact-VM route separately from native
+  ACK output and black-box references. Any replacement with a normal
+  MIT/BSD/Apache production path requires equivalent behavior and budget gates.
+- [ ] EM01/EM05 and SC02/SC06: preserve the compact EMVM's MCU memory and
+  UART/service contract when publishing a shared full desktop/Wasm runner.
+  Reuse common byte-I/O/debug/session pieces only where measured to fit; full
+  file/clock/debug features do not become mandatory MCU payload. Keep i51
+  address spaces, optimized/static-frame locations and ISR context explicit.
+- [ ] W64-1/W64-4 and SC03: exact64 helpers must preserve current 16-bit
+  pointer/resource bounds, main/ISR safety and selected checked/wrapping
+  semantics. Prove signed minima, unsigned limits, conversions and call-clobber
+  behavior with native/Wasm artifacts and named-part code/RAM/stack/cycle
+  measurements. Refuse infeasible programs rather than silently truncate.
+- [ ] EM06/W64-2/W64-3: modern Linux/macOS/Windows targets and conditional
+  RP2350/Pico 2 are separate ISA/ABI/board projects. RP2350 requires its own
+  Cortex-M33 versus Hazard3 architecture choice and boot/peripheral/runtime
+  proof; neither it nor 64-bit addresses is an i51 profile extension.
+
+**Acceptance:** the existing native i51/compact profiles and failure controls
+remain passing at exact source; every new compiler-host package is installed
+and exercised independently. Full-interpreter releases, SDK build success and
+emulated fixtures do not satisfy physical-board or optional ucsim/editor work.
+
 ## Goal and non-goals
 
 Goal: ACK's languages (ANSI C, Pascal, Modula-2, ACK BASIC) produce flashable
@@ -797,7 +834,76 @@ The main route. Split into small, separately reviewable steps.
   below SDCC's 2688); tests/plat/core/localinit checks sizes 3 to 9 and
   the neighbouring locals on every target (1835 bytes, SDCC 1316: its
   known-size odd local still takes the old path).
+- **M3.17 Float runtime cycles**: done (2026-12-03; mach/i51/libem/float.s,
+  arith4.s). Division is a restoring division with the remainder in
+  R1..R3. Most steps are decided by comparing the high bytes alone, and
+  the quotient is collected a byte at a time. The dividend is scaled
+  first so that the first quotient bit is 1, and a 25th step gives the
+  round bit (before: 26 steps on .t8...tb, then a 6-bit realignment).
+  Multiplication adds one row of MUL AB products for each nonzero byte
+  of b, and swaps the operands when only a has a significand of 8 bits
+  or fewer (0.5, small integers), so one row is enough. .fpk returns
+  early when the significand is already normalised, counts its shifts
+  instead of decrementing the exponent each time, and rounds by
+  incrementing in place. The register forms unpack b straight from
+  R0..R3, with no exchange and copy. In arith4.s, .mul32 multiplies row
+  by row with MUL AB (10 byte products instead of 32 shift-and-add
+  steps), and .shr4 shifts whole bytes before single bits (h >> 31 in
+  floatbench). Results stay bit-exact: i51-float-diff passes, and so
+  does a variant with significands masked to 8 or 16 bits, which
+  exercises the short rows. Measured (stc12, CI): floatbench
+  4010 -> 4079 bytes (SDCC 3862) and 840768 -> 574784 cycles
+  (SDCC 466880): 1.80x -> 1.23x SDCC's cycles, 1.04x -> 1.06x its size;
+  the same cycles on stc15 (4037 -> 4106 bytes). float.c 6897 -> 6977
+  bytes, 73856 -> 66944 cycles; floatio (mcs51, -fp) 26173 -> 26254
+  bytes, 45.8M -> 43.1M clocks; mulminus1 998 -> 976 bytes, 5056 -> 3264
+  cycles; intops 168384 -> 157248 cycles; andbool +23 bytes (.shr4). Over
+  the sweep, ACK's images stay at 1.00x SDCC's size (49882 -> 49969 bytes
+  against 49867) and take 1.12x its cycles (1.44x before).
+  Not done: floatbench still takes 1.23x SDCC's cycles. About 250K of
+  its 575K cycles are spent outside the float runtime (EM stack traffic,
+  .xcopy, .ld32b, .sfarg), and division alone takes 104K. An unrolled
+  24x24 multiply would save about 28K cycles but was left out because it
+  costs about 75 bytes.
 
+- **M3.18 Per-test size gaps**: done (2026-12-03). Measured (stc12
+  sweep, CI): over the 36 tests both compilers passed before, ACK's
+  images go from 1.00x to 0.95x SDCC's size (49969 -> 47524 bytes
+  against 49867) and from 1.12x to 1.05x its cycles; 19 of them are now
+  at or below SDCC's size (16 before).
+  - lang/cem/cemcom.ansi/idf.c: locals larger than a word are word
+    aligned, so a known-size initialised array (char k7[7] = "xyz")
+    takes the M3.16 blm copy too.
+  - mach/i51/be/fold.h: the branch folds of M3.15 never fired (be reads
+    a branch's label as a constant); they now do, labels nothing jumps
+    to any more go, and a trivial procedure whose branch folded is
+    inlined. A long expression of which a conversion keeps only the low
+    word or byte is computed in words (widenings go, long constants and
+    loads become word ones, adi ... xor of 4 become ones of 2). Signed
+    division and remainder of negative constants fold (the runtime
+    truncates toward zero). cms 2 tested only for zero is an xor 2.
+  - mach/i51/be/ra.h: a long shifted by a constant of 8 or more moves
+    whole bytes inline and calls the bit loop for the rest; .shr4 is a
+    bit loop again (M3.17's byte step cost every program 23 bytes).
+    4-byte idata variables are loaded and stored with MOV direct in the
+    register path (before: .ldi4/.sdi4 and the stack forms).
+  - mach/i51/libem: .csa and .csb no longer link each other; .blmf, a
+    forward-only copy, for blm from a data label to a local or another
+    label; .xcopy counts with DJNZ.
+  - lang/cem/libcc.ansi/i51/strcmp.s: strcmp in 54 bytes (189 in C).
+  - mach/i51/tests/narrow.c checks the narrowing and every constant long
+    shift count; fold.c gains negative divisions.
+  Per test (bytes, cycles; SDCC in brackets): localinit 1835 -> 1327
+  (1316), 10304 -> 7296; foldcii 1387 -> 1022 (1025), 4032 -> 3072;
+  andbool 2096 -> 1847 (1762), 6080 -> 5248; floatbench 4079 -> 3928
+  (3862), 574784 -> 526592 (466880); fold.c 1067 -> 776 (816); idata
+  2118 -> 1779 (1478), 12800 -> 11008; csa 1189 -> 1124 and csb 1197 ->
+  1117 (948); utf8 1013 -> 961 (866); wide 933 -> 848 (910); frames
+  3412 -> 3243 (2956).
+  Not done: setjmp (1.26x: longjmp and .blm in libc), idata (1.20x),
+  csa/csb (1.18x: the EM case runtime against inline tables), frames
+  and andbool (1.15x), utf8 (1.11x). A looped .fm8 or product clear in
+  float.s would save 5 to 18 bytes for 9K to 17K cycles: left out.
 ### M4 — Language matrix on `i51`
 
 Pascal, Modula-2 and ACK BASIC on `plat/stc12`, same cell discipline as the
@@ -840,6 +946,11 @@ DOS/CP-M matrix in BRICKWRIGHT-PLAN.
   (syntax auto-detected where unambiguous; .hex/.bin; listing and map);
   `scripts/test-i51asm.py` (CI) requires the same bytes over both fixture
   sets. User doc: [I51-ASM.md](I51-ASM.md).
+  Cross-check 2026-12-03: with `--asm51 PATH` the three converter tests
+  also assemble every fixture with the independent clean-room asm51
+  (pinned commit, built in CI) and require ACK image == asm51 image ==
+  stored reference; all 69 ASM51 images, 28 macro controls and 7 sdas
+  fixtures agree three ways.
 - **M5.2 Listings and symbols**: `as` listing with addresses and bytes; `led`
   symbol map. DoD: ACK builds yield the listing `{asm, lineMap, format, v:1}`
   and the spec-004 symbols JSON (including `bw_ms`, `<task>_state`,

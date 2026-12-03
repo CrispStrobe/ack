@@ -2,6 +2,7 @@
 """scripts/i51asm gives the bytes the converter tests require (I51-PLAN M5.1).
 
     test-i51asm.py --staging <ack prefix> [--plat stc12] [--sdas sdas8051 --sdld sdld]
+                   [--asm51 PATH]
 
   asm51  every mach/i51/tests/asm51 source with a reference image beside it
          (as scripts/test-asm51toack.py), and the byte-exact controls of
@@ -10,6 +11,9 @@
          are installed, else against the converter pipeline that
          scripts/test-sdas2ack.py qualifies against them
   ack    a small native-syntax source with known bytes, two files linked
+  asm51  with --asm51 PATH, the independent asm51 assembler
+         (github.com/CrispStrobe/asm51) must give the same reference images
+         for the asm51 and sdas sources (three-way check)
   also   .bin output, --lst/--map, --keep, and error cases (exit status and
          message, no output file)
 """
@@ -66,6 +70,8 @@ def main():
     p.add_argument("--plat", default="stc12")
     p.add_argument("--sdas", default=shutil.which("sdas8051"))
     p.add_argument("--sdld", default=shutil.which("sdld"))
+    p.add_argument("--asm51", type=Path,
+                   help="also require the independent asm51 assembler's image to match")
     args = p.parse_args()
     staging = args.staging.resolve()
     env = dict(os.environ, ACKDIR=str(staging))
@@ -77,6 +83,18 @@ def main():
         if err:
             bad.append(name)
             print(f"{name}: FAIL: {err}")
+
+    def cross(name, src, want, dialect):
+        """--asm51: the independent assembler's image must equal want."""
+        if not args.asm51:
+            return
+        o = tmp / "asm51.hex"
+        o.unlink(missing_ok=True)
+        r = subprocess.run([str(args.asm51.resolve()), "-x", dialect, "-I", str(src.parent),
+                            "-o", str(o), str(src)], capture_output=True, text=True, timeout=30)
+        got = image(o) if o.is_file() else None
+        check(f"{name} (asm51)", r.stderr.strip()[-200:] if r.returncode else
+              (None if got == want else "asm51 image differs from the reference"))
 
     with tempfile.TemporaryDirectory() as tmp:
         tmp = Path(tmp)
@@ -91,6 +109,7 @@ def main():
             r = i51asm(env, "--plat", args.plat, src, "-o", out)
             name = f"asm51/{src.relative_to(asm)}"
             check(name, r.stderr.strip()[-200:] if r.returncode else same(image(hexf), image(out)))
+            cross(name, src, image(hexf), "asm51")
         macro = ROOT / "tests/asm51-macros"
         for case in json.loads((macro / "cases.json").read_text())["cases"]:
             out.unlink(missing_ok=True)
@@ -129,6 +148,8 @@ def main():
             r = i51asm(env, "--plat", args.plat, src, "-o", out)
             check(f"sdas/{src.name} (vs {how})",
                   r.stderr.strip()[-200:] if r.returncode else same(want, image(out)))
+            if how == "sdas8051":
+                cross(f"sdas/{src.name}", src, want, "sdas")
 
         # ACK native syntax, two files linked
         a = tmp / "main.s"

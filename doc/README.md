@@ -11,7 +11,7 @@ interfaces, but do not establish current runtime qualification.
 | --- | --- |
 | [Project README](../README.md) | Build, native CLI, language/platform limits, test commands |
 | [Development plan](../PLAN.md) | Current scope, prioritized ACK lanes and preserved delivery history |
-| [Shared ACK/Cowgol/CrispBASIC roadmap](SHARED-TOOLCHAIN-ROADMAP.md) | Canonical SC01–SC08, EM01–EM06 and W64-1–W64-4 ownership, dependencies, tests and planned status; exact64 values, wide models and native64 are separate tracks |
+| [Shared ACK/Cowgol/CrispBASIC roadmap](SHARED-TOOLCHAIN-ROADMAP.md) | Canonical SC01–SC08, EM01–EM06 and W64-1–W64-4; merged/candidate checkpoint, integrated EM44/full-runtime/six-desktop delivery, exact64 versus wide-address/native64 gates and conditional platform selection |
 | [Exact integer boundary audit](W64-INTEGER-BOUNDARIES-2026-12-03.md) | C constant diagnostics, existing i386/m68020 long-long repairs, independent boundary oracles and source-bound qualification |
 | [Wide EM transport and language inventory](W64-EM-TRANSPORT-2026-12-03.md) | Exact typed-constant transport, measured full-EM refusals and current non-C integer mappings |
 | [DOS86 matrix execution](WASM-DOS-MATRIX-2026-12-03.md) | Strict guest-status/output adapter, source-bound local and CI qualification, retained bytes and integration gates |
@@ -24,6 +24,7 @@ interfaces, but do not establish current runtime qualification.
 | [EM rebuild process cleanup](WASM-REBUILD-PROCESS-CLEANUP-2026-12-01.md) | Reproduced surviving-process defect, stable failure capture, independent process controls and delivery dependencies |
 | [Earlier target expansion](WASM-TARGETS-2026-11-30.md) | Historical target inventory and initial matrix; retains its original source boundary |
 | [Wasm compiler](WASM.md) | Multi-language/target package: existing ACK driver, worker API, source selection, resource budgets and build commands |
+| [Declared target data models](TARGET-DATA-MODELS.md) | Generated EM word/pointer and default C size/alignment reference; versioned package metadata and source/descriptor checks |
 | [8051 assembler front end](I51-ASM.md) | `scripts/i51asm`: ASM51, sdas8051 and ACK syntaxes to Intel HEX/binary, listing and map |
 | [8051/Z80 compatibility API](WASM-I51.md) | Existing single-source response format backed by the canonical compiler, bounded defines and shared qualification |
 | [CP/M worker execution](WASM-CPM-RUNNER-2026-11-30.md) | Bounded local execution of emitted 8080 programs, raw console/files API, editor Run action and source-bound qualification |
@@ -37,11 +38,11 @@ interfaces, but do not establish current runtime qualification.
 | [Integer printf repair](INTEGER-PRINTF-2026-11-30.md) | Streamed precision and signed minima, exact output/count controls, six passing workflows, and verified packages |
 | [Follow-up validation data](audit/2026-11-29/followup-validation.json) | Exact source identities, workflows, coverage, verified package hashes, and remaining limits |
 | [Linux relocation receipt](audit/2026-11-29/followup-relocation.json) | All 32 link results, 16 Linux executions, runner/binary hashes, and staging restoration |
-| [Packages and releases](RELEASING.md) | Download/verification, immutable versions, host qualification |
+| [Packages and releases](RELEASING.md) | Actual Wasm releases versus temporary native CI artifacts; planned SDK/runner/application releases, six host cells, installation/relocation, signing and verification gates |
 | [Brickwright plan](BRICKWRIGHT-PLAN.md) | Existing DOS/CP/M integration, compiler pin, compile/runtime evidence |
 | [Numeric regression notes](../tests/cuf64/README.md) | Conversion boundaries, exact decimal input, IEEE constants, signed zero, and supported rounding contract |
 | [Host temporary files](HOST-TEMPFILES.md) | Runtime directory selection, bounded failures, scratch-stream ownership and cleanup |
-| [External EM ingress](EXTERNAL-EM.md) | EM44 contract for compilers that emit readable EM: model, explicit runtime, destinations and live checks |
+| [External EM ingress](EXTERNAL-EM.md) | Delivered native/Wasm EM22/EM44 producer contract and full runner; native pc86 destination, model/runtime boundaries, compact EMVM and planned versioned native/Wasm delivery |
 | [Linux POSIX headers](POSIX-HEADERS-2026-12-01.md) | `termios.h`/`dirent.h` support, and why `sys/mman.h` needs per-architecture stubs |
 | [Wide-character ABI](WCHAR-ABI.md) | Why `wchar_t` remains byte-sized and what a 4-byte ABI project would require |
 
@@ -54,6 +55,16 @@ plans are [Brickwright](BRICKWRIGHT-PLAN.md), [i51/STC](I51-PLAN.md),
 [remaining target execution](WASM-REMAINING-EXECUTION-PLAN.md). Their current
 addenda preserve earlier receipts and unfinished work. Historical audit and
 completion files remain source-bound evidence, not parallel current roadmaps.
+
+
+The [current checkpoint](SHARED-TOOLCHAIN-ROADMAP.md#current-implementation-checkpoint--3-december-2026)
+records delivered native/Wasm EM22/EM44, native pc86 and instruction-budget
+work, with W64-1 and storage-model candidates still separate. The
+[integrated delivery milestone](SHARED-TOOLCHAIN-ROADMAP.md#integrated-em44-and-desktop-delivery)
+coordinates complete consumer pipelines, a shared full native/Wasm interpreter,
+budgets/debugging and durable desktop releases. A compiler host, emitted ISA/OS,
+EM profile and execution/release receipt are separate dimensions. Existing
+historical Darwin, PDP, MINIX and VideoCore work remains independently scoped.
 
 ## Architecture and tools
 
@@ -73,7 +84,7 @@ headers, libraries, and output-format rules under `plat/`.
 - [Code generator](cg.doc), [new code generator](ncg.doc),
   [peephole optimizer](peep.doc), and [optimizer documentation](ego).
 - [Assembler and runtime manual pages](../man).
-- [Historical EM interpreter notes](int/README) and [current restoration](WASM-COMPLETION-2026-12-01.md): full EM22/24/44 and compact host execution are separate from compiler hosting and CP/M browser execution.
+- [Historical EM interpreter notes](int/README), [restoration receipt](WASM-COMPLETION-2026-12-01.md) and [current runtime families](EXTERNAL-EM.md#full-interpreter-and-compact-emvm): full EM22/24/44, public EM22/EM44 execution, compact EMVM and compiler hosting retain distinct contracts.
 
 ## Language references
 

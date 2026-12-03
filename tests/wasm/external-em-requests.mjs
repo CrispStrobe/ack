@@ -1,0 +1,99 @@
+/* External EM admission and EM runner validation, before any worker starts. */
+import assert from 'node:assert/strict';
+import {readFile, writeFile} from 'node:fs/promises';
+import {createCompiler, readableEmModel} from '../../wasm/ack.mjs';
+import {EM_LIMITS, createEmRunner, emLoadImageModel} from '../../wasm/em.mjs';
+
+const fixture = await readFile(new URL('../external-em/program.e', import.meta.url));
+const fixture22 = await readFile(new URL('../external-em/program22.e', import.meta.url));
+const compact = Uint8Array.from([0xad, 0x00, 0x9f, 0x7a]);
+const results = [];
+const stopped = new AbortController();
+stopped.abort();
+const compiler = createCompiler();
+const runner = createEmRunner();
+
+async function control(name, action) {
+    try { await action(); results.push({name, status: 'passed'}); }
+    catch (error) { results.push({name, status: 'failed', message: error.message}); }
+}
+// Accepted input reaches ABORTED without loading a package; refused input keeps its own code.
+const compile = (request, code) => assert.rejects(compiler.compile(request, {signal: stopped.signal}),
+    error => error.code === code || assert.fail(`expected ${code}, got ${error.code}: ${error.message}`));
+const em = (extra = {}) => ({language: 'em', model: 'em44', runtime: 'c', target: 'em44',
+    files: {'program.e': fixture}, ...extra});
+const image = (word, pointer) => {
+    const bytes = new Uint8Array(32);
+    bytes.set([0xad, 0x0e, 1, 0, 0, 0, 3, 0, word, 0, pointer, 0]);
+    return bytes;
+};
+const run = (request, code) => assert.rejects(runner.run(request, {signal: stopped.signal}),
+    error => error.code === code || assert.fail(`expected ${code}, got ${error.code}: ${error.message}`));
+
+await control('header-parser', () => {
+    assert.deepEqual(readableEmModel(new TextEncoder().encode('# producer\n mes 2,4,4\n')), [4, 4]);
+    assert.equal(readableEmModel(new TextEncoder().encode(' exp $main\n mes 2,4,4\n')), null);
+    assert.equal(readableEmModel(new Uint8Array()), null);
+    assert.deepEqual(emLoadImageModel(image(4, 4)), {word: 4, pointer: 4});
+    assert.equal(emLoadImageModel(new Uint8Array(32)), null);
+});
+await control('readable-em44', () => compile(em(), 'ABORTED'));
+await control('readable-em44-linux386', () => compile(em({target: 'linux386', optimize: 1}), 'ABORTED'));
+await control('readable-em22', () => compile(em({model: 'em22', target: 'em22',
+    files: {'program.e': fixture22}}), 'ABORTED'));
+await control('readable-em22-cpm', () => compile(em({model: 'em22', target: 'cpm',
+    files: {'program.e': fixture22}}), 'ABORTED'));
+await control('compact-em44', () => compile(em({files: {'program.k': compact}}), 'ABORTED'));
+await control('two-modules', () => compile(em({files: {'a.e': fixture, 'b.k': compact}}), 'ABORTED'));
+await control('missing-model', () => compile(em({model: undefined}), 'UNSUPPORTED_OPTION'));
+await control('unqualified-model', () => compile(em({model: 'em24'}), 'UNSUPPORTED_OPTION'));
+await control('missing-runtime', () => compile(em({runtime: undefined}), 'UNSUPPORTED_OPTION'));
+await control('unqualified-runtime', () => compile(em({runtime: 'pascal'}), 'UNSUPPORTED_OPTION'));
+await control('unqualified-target', () => compile(em({target: 'cpm'}), 'UNSUPPORTED_TARGET'));
+await control('em22-refuses-linux386', () => compile(em({model: 'em22', target: 'linux386',
+    files: {'program.e': fixture22}}), 'UNSUPPORTED_TARGET'));
+await control('header-model-mismatch', () => compile(em({files: {'program.e':
+    new TextDecoder().decode(fixture).replace('mes 2,4,4', 'mes 2,2,2')}}), 'INVALID_REQUEST'));
+await control('missing-header', () => compile(em({files: {'program.e': ' exp $main\n'}}), 'INVALID_REQUEST'));
+await control('not-compact-em', () => compile(em({files: {'program.k': 'mes 2,4,4\n'}}), 'INVALID_REQUEST'));
+await control('non-em-entrypoint', () => compile(em({files: {'program.c': 'int main(void){return 0;}\n'}}),
+    'INVALID_REQUEST'));
+await control('explicit-non-em-entrypoint', () => compile(em({files: {'program.e': fixture, 'x.c': 'int x;\n'},
+    entrypoints: ['x.c']}), 'INVALID_REQUEST'));
+await control('defines-refused', () => compile(em({defines: {X: 1}}), 'UNSUPPORTED_OPTION'));
+await control('model-without-em-language', () => compile({files: {'main.c': 'int main(void){return 0;}\n'},
+    model: 'em44', runtime: 'c', target: 'em44'}, 'UNSUPPORTED_OPTION'));
+// Existing requests are unchanged: an .e file without language em stays auxiliary.
+await control('c-request-keeps-em-auxiliary', () => compile({target: 'em44',
+    files: {'main.c': 'int main(void){return 0;}\n', 'notes.e': ' mes 2,2,2\n'}}, 'ABORTED'));
+await control('runner-accepts-em44-image', () => run({artifact: image(4, 4)}, 'ABORTED'));
+await control('runner-refuses-non-em', () => run({artifact: new Uint8Array(64).fill(0x7f)}, 'INVALID_REQUEST'));
+await control('runner-accepts-em22-image', () => run({artifact: image(2, 2)}, 'ABORTED'));
+await control('runner-refuses-em24', () => run({artifact: image(2, 4)}, 'UNSUPPORTED_OPTION'));
+await control('runner-refuses-reserved-file', () => run({artifact: image(4, 4),
+    files: {'int.mess': new Uint8Array(1)}}, 'INVALID_REQUEST'));
+await control('runner-refuses-path-file', () => run({artifact: image(4, 4),
+    files: {'../x': new Uint8Array(1)}}, 'INVALID_REQUEST'));
+await control('runner-refuses-step-option', () => run({artifact: image(4, 4), maxSteps: 10},
+    'UNSUPPORTED_OPTION'));
+await control('runner-accepts-instruction-limit', async () => {
+    await run({artifact: image(4, 4), instructionLimit: 1}, 'ABORTED');
+    await run({artifact: image(4, 4), instructionLimit: EM_LIMITS.maximumInstructions}, 'ABORTED');
+});
+for (const [label, value] of [['zero', 0], ['negative', -5], ['fraction', 2.5], ['string', '1000'],
+    ['nan', NaN], ['infinite', Infinity], ['null', null], ['over-maximum', EM_LIMITS.maximumInstructions + 1], ['unsafe', 2 ** 53]]) {
+    await control(`runner-refuses-instruction-limit-${label}`, () =>
+        run({artifact: image(4, 4), instructionLimit: value}, 'INVALID_REQUEST'));
+}
+await control('runner-accepts-absent-instruction-limit', () =>
+    run({artifact: image(4, 4), instructionLimit: undefined}, 'ABORTED'));
+await control('runner-refuses-oversized-stdin', () => run({artifact: image(4, 4),
+    stdin: new Uint8Array(1024 * 1024 + 1)}, 'INPUT_LIMIT'));
+compiler.dispose();
+runner.dispose();
+const failed = results.filter(result => result.status !== 'passed');
+const report = {schemaVersion: 1, status: failed.length ? 'failed' : 'passed', results};
+if (process.argv[2]) await writeFile(process.argv[2], JSON.stringify(report, null, 1) + '\n');
+for (const result of results) console.log(result.status === 'passed' ? 'PASS' : 'FAIL', result.name, result.message ?? '');
+console.log(`external-em requests: ${results.length - failed.length}/${results.length} passed`);
+process.exitCode = failed.length ? 1 : 0;

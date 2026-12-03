@@ -1,10 +1,13 @@
-# External EM ingress (EM44 contract)
+# External EM ingress (EM44 and EM22 contract)
 
 ACK's lower pipeline — EM encoding, optimisation, code generation, assembly,
 linking and the EM interpreter — can serve compilers that are not part of
 ACK. Such a producer emits **readable EM** (`.e`) and lets ACK do the rest.
 This document is the contract those producers (Cowgol's EM backend,
-CrispBASIC's compact EM route) build against.
+CrispBASIC's compact EM route) build against. Both have bounded native EM44
+pilots; their exact integration/evidence boundaries and remaining complete
+toolchain gates are tracked under [EM02](SHARED-TOOLCHAIN-ROADMAP.md#em02) and
+[EM03](SHARED-TOOLCHAIN-ROADMAP.md#em03).
 
 ## Artifacts
 
@@ -13,30 +16,52 @@ CrispBASIC's compact EM route) build against.
 | `.e` | the external producer, or `ack -c.e` | Human-readable EM assembly. |
 | `.k` | `ack -c.k` (`em_encode`) | Compact binary encoding of one EM module. |
 | `.m` | `ack -c.m` (`em_opt`) | Optimised compact EM. |
-| EM load image | `ack -mem44` with a runtime | Linked EM44 image (`e.out` header, magic `0x0EAD`) for `em_int`. |
-| Native executable | `ack -mlinux386` with a runtime | The same EM through the i386 code generator and linker. |
+| EM load image | `ack -mem44`/`-mem22` with a runtime | Linked EM image (`e.out` header, magic `0x0EAD`) for `em_int`. |
+| Native executable | `ack -mlinux386`/`-mcpm` with a runtime | The same EM through a native code generator and linker. |
 
 A `.k` module is not executable; it must be linked with a runtime.
 
-## The model
+## The models
 
-Only **EM44** is qualified: word size 4, pointer size 4. Every readable module
-must start with `mes 2,4,4`. ACK itself refuses a module without the header
-(`EM code should start with mes 2`) and a module whose sizes do not match the
-platform (`Inconsistent word size`). EM44 has no general 8-byte integer
-arithmetic in the interpreter; producers must lower wider integers
-themselves or refuse them.
+Two models are qualified, each with its own module header:
 
-EM44 modules may be built for these destinations:
+| Model | Word | Pointer | Header |
+| --- | --- | --- | --- |
+| `em44` | 4 | 4 | `mes 2,4,4` |
+| `em22` | 2 | 2 | `mes 2,2,2` |
 
-| Destination | Executed by | Status |
-| --- | --- | --- |
-| `em44` | `lib/ack/em_int` (the full EM interpreter) | qualified by `tests/external-em` |
-| `linux386` | Linux i386 (or `qemu-i386`) | qualified by `tests/external-em` |
+Every readable module must start with its model's header. ACK itself
+refuses a module without one (`EM code should start with mes 2`) and a module
+whose sizes do not match the platform (`Inconsistent word size`). Neither
+model has general 8-byte integer arithmetic in the interpreter; producers
+must lower wider integers themselves or refuse them. In EM22, 4-byte integers
+are two-word values: use the double-word forms (`ldc`, `lde`/`sde`,
+`ldl`/`sdl`, `loi 4`/`sti 4`, `adu 4`, `cmi 4`/`cmu 4`, `dvi 4` and so on)
+and `cii`/`cuu` to convert between one and two words.
 
-Other 32-bit destinations may work but are not part of this contract until
-they have their own execution checks. EM22/EM24 modules are separate models,
-not reinterpretations of EM44.
+Modules may be built for these destinations:
+
+| Model | Destination | Executed by | Exit status | `\n` on the console |
+| --- | --- | --- | --- | --- |
+| `em44` | `em44` | `lib/ack/em_int` (the full EM interpreter) | main's result | LF |
+| `em44` | `linux386` | Linux i386 (or `qemu-i386`) | main's result | LF |
+| `em22` | `em22` | `lib/ack/em_int` | main's result | LF |
+| `em22` | `cpm` | an 8080 CP/M system (ACK's `plat/cpm/emu` in the checks) | **not available** | CR LF |
+| `em22` | `pc86` | a PC booting the 8086 floppy image (ACK's `plat/pc86/emu` in the checks) | **not available** | LF CR |
+
+CP/M has no process exit status: ACK's CP/M startup returns to the command
+processor, so main's result is not observable there. ACK's CP/M library also
+writes each `\n` to the console as CR LF. A `pc86` program is a bare boot
+image: the console shows `ACKBOOT`, one dot per loaded sector and `Running.`,
+then the program's output with each `\n` written as LF CR, and after main
+returns `Halted.` before a terminal loop. The checks require that exact frame
+and stop the emulator at the halt marker; an 8086 fault such as a divide
+overflow ends the emulator with an error before it. Producers that need a
+result on CP/M or `pc86` must print it.
+
+Other destinations may work but are not part of this contract until they
+have their own execution checks. The models are separate: an EM44 module is
+never reinterpreted as EM22 or the reverse, and EM24 is not qualified.
 
 ## The runtime must be explicit
 
@@ -50,7 +75,8 @@ The supported runtime is **`c`**: ACK's ANSI C startup and libc, selected with
 the driver flag `-.c`. The producer then provides:
 
 * an exported procedure `$main` using the C calling convention
-  (`pro $main,N` ... `ret 4`); its result is the process exit status;
+  (`pro $main,N` ... `ret <word>`); its result is the process exit status
+  where the destination has one;
 * calls to libc/libsys procedures with the C convention: arguments pushed
   last-first, `cal $name`, `asp <bytes>` to drop them, `lfr <size>` for the
   result (for example `$write`, `$read`, `$_exit`).
@@ -66,29 +92,146 @@ libc symbols; declare module-private data with `ina`.
 ```sh
 python3 scripts/external-em.py --ack .obj/staging/bin/ack \
     --model em44 --runtime c [--target linux386] [-O] -o prog.out prog.e
+python3 scripts/external-em.py --ack .obj/staging/bin/ack \
+    --model em22 --runtime c [--target cpm|pc86] [-O] -o prog.out prog.e
 ```
 
 It refuses an unknown model, a missing or unknown runtime, an unqualified
 target, a non-EM input and a header that does not match the model, then
-validates the EM44 load image header.
+validates the selected destination's load image or executable format.
 
 ## Qualification
 
 `tests/external-em/check.py` contains unit checks of the driver and live
-checks with a language-neutral fixture, `program.e`. The fixture uses a
-static workspace with two output values, byte and halfword wrap-around,
-signed division and remainder, procedure parameters, an indirect call via
-`lpi`/`cai`, and an exit status of 42. The live checks require exact output
-and status on the interpreter and on linux386 (each with and without `-O`),
-deterministic `.k` encoding, execution of the encoded module, and the
-negative controls above. CI runs it in the Linux job of `ccpp.yml`.
+checks with two language-neutral fixtures. `program.e` (EM44) uses a static
+workspace with two output values, byte and halfword wrap-around, signed
+division and remainder, procedure parameters, an indirect call via
+`lpi`/`cai`, and an exit status of 42. `program22.e` (EM22) covers the same
+ground at 2-byte words and adds two-word (32-bit) addition, subtraction,
+unsigned decimal conversion and signed division and remainder. The live
+checks require exact output on every destination (each with and without
+`-O`; framed console output on `pc86`) and status 42 where the destination has one, deterministic `.k`
+encoding and execution of the encoded module for both models, and the
+negative controls above, including an EM44 module refused by `em22`. CI runs
+it in the Linux job of `ccpp.yml`.
+
+The staging tree needs the `em44`, `linux386`, `em22` and `cpm` platforms
+plus `pc86` for the boot-image destination (the default `PLATS = all` has
+them) and the CP/M and pc86 emulators:
 
 ```sh
-make +compiler +em-interpreter
+make +compiler +em-interpreter plat/cpm/emu/+emu plat/pc86/emu/+emu
 python3 tests/external-em/check.py --staging .obj/staging \
-    --runner "$(command -v qemu-i386)" --output .obj/external-em
+    --runner "$(command -v qemu-i386)" --cpm-emu .obj/plat/cpm/emu/+emu/emu \
+    --pc86-emu .obj/plat/pc86/emu/+emu/emu --output .obj/external-em
 ```
 
-Not covered yet: browser/WASM ingestion of `.e`/`.k` (the published WASM API
-admits only ACK's own source languages), EM22/EM24, other native targets and
-mixed-language calls beyond the C runtime.
+## In the browser (Wasm package)
+
+The hosted compiler accepts `language: 'em'`, `runtime: 'c'` and an explicit
+model. EM22 can target `em22` or `cpm`, and EM44 can target `em44` or
+`linux386`. A package advertises its available targets per model.
+It refuses the same inputs as `scripts/external-em.py` before any worker
+starts, plus `.k` input without the compact-EM magic and preprocessor
+defines. Readable input runs through the packaged `em_encode` stage. The
+public `createEmRunner()` (`em.mjs`) executes EM22 and EM44 load images in the
+full EM interpreter. Use `createCpmRunner()` for the CP/M `.COM` output. See
+[the Wasm guide](WASM.md#run-an-external-em-program).
+`tests/wasm/external-em.mjs` checks the fixtures' exact output and status
+through the Wasm compiler and runners, byte equality with native ACK for all
+four targets at `-O0`/`-O1`, compact input, and timeout, cancellation,
+output-limit, instruction-limit (`instructionLimit`, `INSTRUCTION_LIMIT`)
+and recovery controls in Node workers. CI includes those checks in the Wasm
+release workflow. A local Chromium check covered EM44 compile, run, timeout,
+and recovery.
+
+The browser route does not offer `pc86`; it is a native destination only.
+
+Not covered yet: EM24, other native targets (including `msdos86`), `pc86`
+in the browser, a browser-engine gate for the EM runner, and mixed-language
+calls beyond the C runtime.
+
+The reconciliation at main `bb0d1663938393261f4fec6c9434c8d1d2c0e217`
+preserves merged [#137](https://github.com/CrispStrobe/ack/pull/137) native
+EM22/CP-M, [#140](https://github.com/CrispStrobe/ack/pull/140) Wasm EM22,
+[#141](https://github.com/CrispStrobe/ack/pull/141) native pc86 and
+[#138](https://github.com/CrispStrobe/ack/pull/138) instruction budgeting.
+The earlier #133/#135 EM44 API and publication gate remain part of that
+history. Current source and historical release observations are separated in
+[the plan](../PLAN.md) and [release guide](RELEASING.md#desktop-delivery-checkpoint).
+
+## Full interpreter and compact EMVM
+
+These are different execution profiles and products. Their source is already
+present; the next work packages and qualifies the full core consistently
+across hosts rather than inventing another interpreter.
+
+| Route | Current model and useful behavior | Boundary |
+| --- | --- | --- |
+| Native full `em_int` (`util/int`) | EM22/EM24/EM44 on supported POSIX builds; real language-runtime, file/clock/terminal, argument and diagnostic facilities. | Profile-dependent representations and services; native Windows full-runtime port and the six-cell release matrix are not yet qualified. |
+| Full interpreter in Wasm | The existing packaged interpreter core is used by language/runtime qualification. Public `em.mjs` accepts linked EM22/EM44 images, buffered console/arguments/files and an optional instruction budget. | EM24 public ingress and a source-debug session protocol remain open. No host directories or general process API are exposed; working-file quotas need enforcement during guest operations. |
+| Compact `emvm_host` | Integer-only EM22, two-byte word/pointers, constrained memory, POSIX/Wasm file/clock/terminal adapter. | Separate capability and capacity contract; no floating or other pointer models. It is not the native Windows full interpreter. |
+| Original compact UART/embedded `emvm` | Small interpreter core, including original host/embedded build routes and measured constrained fixtures. | Preserve device-specific memory budgets and service restrictions. A host test or a full-runtime desktop release does not qualify a physical MCU. |
+
+The [public runner adapter](../wasm/em-runtime.mjs) currently checks returned
+working-file sizes and counts after execution. Enforcing those limits during
+guest file growth remains part of bounded host-service work; the interpreter's
+instruction counter and wall deadline are separate limits.
+
+The full route is already useful beyond minimal bytecode examples. Existing
+[C I/O](../scripts/test-em-io-widths.py),
+[Pascal pointer](../scripts/test-pascal-pointer-widths.py),
+[Modula-2 I/O](../scripts/test-m2-io-widths.py),
+[Fortran](../scripts/test-fortran-runtime.py),
+[Occam](../scripts/test-occam-runtime.py) and
+[Algol 68S](../scripts/test-a68-runtime.py) checks execute installed runtime
+programs in their declared models. Six language profiles are cataloged on
+EM22; Algol 68S additionally uses EM24/44 rather than EM22. These fixtures
+establish their named behavior, not arbitrary POSIX or language conformance.
+
+Use the full interpreter for deterministic language/runtime comparisons,
+cross-language experiments, historical software, teaching and applications
+whose measured performance and service requirements fit the profile. Measure
+execution, startup/download and memory costs before selecting it for an
+application. EM44's four-byte words/pointers and binary64 floating operations
+do not provide general exact integer64 arithmetic: the current full core's
+integer arithmetic/conversion paths and image initializers still require the
+[W64-1 operation-by-stage work](SHARED-TOOLCHAIN-ROADMAP.md#w64-1).
+
+## Planned shared full-runtime delivery
+
+ACK owns this work under EM01/EM05 and SC01/SC02/SC04/SC06/SC07/SC08; language
+consumers own their bindings and independent expected results. The
+[desktop milestone](SHARED-TOOLCHAIN-ROADMAP.md#integrated-em44-and-desktop-delivery)
+starts with EM44 and can ship before wide-address/native64 backends.
+
+- [ ] Keep one maintained full-interpreter semantic core and version its
+  image/model, runtime/host services and CLI/worker/debug interfaces separately.
+  Define accepted legacy versions and explicit refusal of mixed profile,
+  wrong runtime, malformed lengths, unsupported operations and stale assets.
+- [ ] Build usable native and Wasm runner products with equivalent supported
+  console/files/arguments/status/traps and observable bounds. Port native
+  Windows services and qualify Apple Silicon, Linux AArch64 and the other
+  desktop cells; a compiler-host build alone is insufficient. Preserve the
+  compact EMVM's independent resource profile and refusal behavior.
+- [ ] Extend the delivered instruction budget with executed-work/trap-location
+  reporting and bounded host operations while retaining deadline/cancel termination. Prove
+  exact boundary behavior, infinite-loop rejection, pending I/O cancellation,
+  clean restart and no memory/file/session leakage.
+- [ ] Adapt existing `fil`/`lin`, trace/stop/dump and i51 source metadata into
+  SC06's versioned breakpoint/step/frame/value protocol. Begin with unoptimized
+  EM44 in native and Wasm sessions; reject stale maps and unavailable values,
+  and serialize wide values exactly when W64-1 enables them.
+- [ ] Qualify the actual Cowgol 8/16/32-bit and compact CrispBASIC producer
+  pipelines in CLI, Node and Chromium/Firefox/WebKit. Include all compiler,
+  encoder/optimizer/linker and runtime assets in verified offline packages;
+  preserve their independent arithmetic/error/ownership oracles.
+- [ ] Publish source-bound standalone runner, SDK and named application
+  releases with fresh-machine execution, relocation and signing/verification
+  evidence for every advertised host. Use [the release gates](RELEASING.md#planned-desktop-release-qualification).
+
+Exact64 values and helpers (W64-1/W64-4), 64-bit word/pointer/address models
+with versioned images (W64-2), and native Linux/macOS/Windows ISA/ABI outputs
+(W64-3/EM06) remain separate projects. Eight-byte constants surviving an
+encoder, or a full interpreter running on a 64-bit OS, closes none of those
+operation/model/backend gates.
