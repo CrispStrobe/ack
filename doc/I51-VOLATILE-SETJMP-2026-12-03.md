@@ -1,5 +1,44 @@
 # i51 volatile setjmp review — 3 December 2026
 
+## Follow-up execution qualification
+
+The restored execution environment now supplies an actual before/after gate
+at repair source `b215e92cc0cce317ff869a13d366da1a9bcb7e85`, tree
+`6061053d93bc2147804d7acb6f77fe0280b195cb`, with no tracked source changes.
+The [retained receipt](audit/2026-12-03/i51-volatile-setjmp/qualification.json)
+records all commands, outputs, image hashes and runner identity.
+
+| Target | Original backend: regression failures | Repaired backend: passes | Nonvolatile control runs | Identical control-image pairs |
+| --- | ---: | ---: | ---: | ---: |
+| stc12 | 4/4 | 4/4 | 8/8 | 4/4 |
+| stc15 | 4/4 | 4/4 | 8/8 | 4/4 |
+| stc89 | 4/4 | 4/4 | 8/8 | 4/4 |
+| stc15w | 4/4 | 4/4 | 8/8 | 4/4 |
+| mcs51 | 4/4 | 4/4 | 8/8 | 4/4 |
+
+Each target ran `-O0`, `-O`, `-O2` and `-O3` through the pinned
+`emu8051-stc` revision `df59238dbd557083b1270a1f8d615099431b722a`.
+Every original regression cell reports all three failed assertions (signed
+word, unsigned word and pointer); all twenty repaired cells pass. All forty
+nonvolatile control runs pass, and the twenty before/after control-image pairs
+are byte-identical. The existing larger
+[`hot.c` checks](audit/2026-12-03/i51-volatile-setjmp/hot-qualification.json)
+also pass on stc12, stc15 and mcs51; its existing small-board exclusions remain.
+
+This is a controlled backend comparison. The frontend, optimizer, assembler,
+linker, startup and runtime libraries were freshly built from the repair
+source and held identical between the two staging trees. The original backend
+was rebuilt from PR #148's source using the same EM support libraries. A
+complete staging comparison verifies that only the five backend executable
+paths differ. It is not a second full build of every original-revision stage.
+The [evidence directory](audit/2026-12-03/i51-volatile-setjmp/README.md)
+preserves the firmware bytes, both backend binaries, runner, fixture sources,
+runnable comparison harness and build-failure history.
+
+The initial failed diagnostic described below remains historical. This local
+execution gate does not replace the required hosted native/Wasm qualification
+or establish physical-board execution.
+
 ## Source and finding
 
 This review concerns PR [#148](https://github.com/CrispStrobe/ack/pull/148)
@@ -76,13 +115,14 @@ The candidate's `_longjmp` restores all sixteen saved bytes at
 `POOL..POOL+15`, including those two bytes, before resuming the function.
 The generated path therefore returns the saved 5 instead of the required 9.
 
-No emulated execution of this diagnostic was completed. The local execution
-environment failed before a runner could be prepared; no before/after runtime
-pass is claimed.
+At this initial diagnostic checkpoint no emulated execution was completed:
+the local execution environment failed before a runner could be prepared.
+The later before/after execution gate above supersedes that temporary
+limitation while preserving the original diagnostic boundary.
 
 ## Bounded repair
 
-The proposed change leaves arguments in their EM frame when the synthetic
+The repair leaves arguments in their EM frame when the synthetic
 `sj && !nc` candidate path encounters `op_nop`. The C frontend uses that
 instruction as its volatile-read barrier. The synthesized list has no
 per-variable qualifiers, so proximity to one particular load is insufficient
@@ -102,10 +142,8 @@ no new capacity exclusion is introduced.
 
 ## Qualification still required
 
-The repair and new fixture were prepared after the environment failure and
-have not been compiled or executed locally. Require fresh native and Wasm
-qualification of the changed source, actual five-platform execution of the
-regression, and retained source/artifact identities before integration.
-The existing `hot.c` fixture continues to cover the intended nonvolatile
-setjmp pool optimization. The volatile cases should also be checked through
-the supported optimizer levels before claiming the complete optimized route.
+The bounded local gate above is complete, including all five emulated
+platforms and all four supported optimization settings. Fresh hosted native
+and Wasm qualification of the changed source, with actual checkout and
+artifact identities, remains necessary before integration. Earlier PR #148
+passes do not qualify the repaired backend or new fixture.
