@@ -1,5 +1,30 @@
 # Independent DOS86/DOS386 retained-evidence audit
 
+The [original full-artifact audit](full-artifact/summary.json) and
+[delivered-package comparison](package-comparison/comparison.json) passed for
+clean source `51c3e61b190763f50ec0fa6d0576d6bb7a2954ef`, Actions run
+`47036602915`, artifact `15687554174`. The original ZIP is 208,792,630 bytes,
+SHA-256 `1d6d1f5463247a6a17c7cfba0b0055e88103fbe64445e989ff91ea1b9560a41d`.
+Every full host has 592 successful compiles, 460 passed executions, 132 explicit
+not-run cells and no failures. The independent audit checked 364 actual DOS
+observations: 168 DOS86 and 196 DOS386, across all seven native/hosted observations.
+All 16 real adapter controls and the separate remote 64-case Occam gate passed.
+The isolated MIPS audit verified all 28 source-derived cells per native/Node
+host and 28 actual byte matches. All 145 package assets, 551 decoded runtime
+payloads and 218 normalized archives match the delivered predecessor byte for
+byte; source manifests and raw native archive provenance remain distinct.
+
+The [full retained replay](full-retained-replay/summary.json) also passed. It
+verified all eight archive parts, 24,476 files, 5,247 directories, 455,835,425 raw
+bytes and their permission modes, then repeated the required deep checks from a
+fresh extraction. Its [actual read-set](full-retained-replay/required-original-members.json)
+contains 10,686 original members totaling 373,240,243 bytes. All were present and
+bound to the independently audited original inventory. The original Actions ZIP
+and the 61,947,192-byte selected retained archive have separate identities.
+The [retention controls](full-retained-replay/controls-summary.json) accepted the
+completed replay and rejected a repaired-hash deletion from the full original
+inventory and an unavailable required raw EM archive.
+
 The verifier derives the full 592-cell catalog from pinned Git and reads the
 original fixture inputs from a Git snapshot. It executes only the unchanged
 `cases()` and `fixtures()` constructors, checking their source text and every
@@ -174,6 +199,21 @@ EM regeneration and qualification-report checks in that body remain in place.
 The adapted body and exact list of original members read are saved with the
 replay output. The actual retained compiler package is also compared with the
 authenticated delivered predecessor, keeping both source manifests distinct.
+
+After a successful full retained replay, its two added retention guarantees can
+be challenged without changing original evidence:
+
+```sh
+python3 doc/audit/2026-12-03/dos386-matrix/audit/check-full-retention-controls.py \
+  --repo . --evidence-dir REMOTE_RETENTION \
+  --passed-replay /tmp/ack-dos386-full-retained-replay \
+  --output /tmp/ack-dos386-full-retention-controls
+```
+
+The original inventory deletion control repairs both compressed and decoded
+hashes. The missing-archive control uses a reader that makes one required EM
+input unavailable while preserving every original byte on disk. Both must fail;
+the actual complete retained replay is the positive control.
 
 ## Auditor rejection controls
 

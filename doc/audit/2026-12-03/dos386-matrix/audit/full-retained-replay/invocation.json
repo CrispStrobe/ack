@@ -1,0 +1,18 @@
+{
+  "command": [
+    "python3",
+    "doc/audit/2026-12-03/dos386-matrix/audit/replay-full-retained.py",
+    "--repo",
+    ".",
+    "--revision",
+    "51c3e61b190763f50ec0fa6d0576d6bb7a2954ef",
+    "--evidence-dir",
+    "doc/audit/2026-12-03/dos386-matrix/remote-51c3e61b",
+    "--output",
+    "/workspace/scratch/c6ef72d47d2f/dos386-remote-retained-replay-1"
+  ],
+  "workingDirectory": "/workspace/scratch/c6ef72d47d2f/ack",
+  "exitCode": 0,
+  "status": "passed",
+  "retainedResultScope": "Audit summaries, exact required-original-member read-set, adapted package/EM body and separate source manifests; original selected bytes remain in remote retention archive parts."
+}

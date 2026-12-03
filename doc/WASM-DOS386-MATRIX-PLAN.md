@@ -1,7 +1,8 @@
 # DOS386 execution continuation in the hosted compiler matrix
 
-Status: implemented with scoped native/Node qualification at `51c3e61b`;
-full browser CI, artifact audit and delivery remain open. The
+Status: full native/Node/three-browser qualification, all applicable CI and
+the independent original-artifact audit pass at `51c3e61b`; portable retained
+replay also passes and delivery remains open. The
 [continuation record](WASM-DOS386-MATRIX-2026-12-03.md) separates the passing
 new matrix/adapter controls from the preserved local Occam timeouts.
 The [DOS86 continuation](WASM-DOS-MATRIX-2026-12-03.md) is delivered at observed
@@ -45,15 +46,21 @@ DOS386 runner is required.
   controls; preserve the existing 64-case DOS86/DOS386 Occam suite.
 - [x] Build a matching fresh source-bound package and execute all 28 native
   and Node cells, diagnosing any real runtime failures before promotion.
-- [ ] Execute the unchanged Chromium, Firefox and WebKit output artifacts.
-- [ ] Pass applicable CI and independently audit retained package/guest bytes.
+- [x] Execute the unchanged Chromium, Firefox and WebKit output artifacts.
+- [x] Pass applicable CI and independently audit the original downloaded
+  package/guest bytes: all five jobs, 364 DOS observations, 16 real controls,
+  the separate 64-case Occam gate and package/EM-regeneration checks pass.
+- [x] Complete portable verification of the full retained evidence: all 24,476
+  files/modes, original inventory binding and three rejection/acceptance
+  controls pass.
 - [ ] Update complete matrix totals from actual receipts and deliver the
   reviewed implementation without rewriting shared history.
 
-If all 28 cells pass after the 24-cell DOS86 expansion, the full-matrix
-objective becomes 460 checked executions and 132 unexecuted cells per host.
-Those are prospective totals, not results from this plan. MINIX68K, both Darwin
-targets, PDP V7 and VideoCore remain separate execution work. DOSBox-X and
+All 28 cells pass after the 24-cell DOS86 expansion. Actual complete reports
+now record 460 checked executions and 132 unexecuted cells per host.
+The [continuation record](WASM-DOS386-MATRIX-2026-12-03.md) binds those totals
+to the exact source and independently checked artifact. MINIX68K, both Darwin
+targets, PDP V7 and VideoCore remain [separate execution work](WASM-REMAINING-EXECUTION-PLAN.md). DOSBox-X and
 CWSDPMI remain external test dependencies, outside delivered compiler or
 application packages. This plan does not add browser-side DOS execution,
 physical hardware or broad language conformance claims.

@@ -1,8 +1,8 @@
 # DOS386 execution in the hosted compiler matrix
 
-Status: implementation and scoped native/Node qualification pass at
-`51c3e61b190763f50ec0fa6d0576d6bb7a2954ef`. All five applicable CI jobs pass;
-the independent full-artifact audit and guarded delivery remain open in
+Status: full source-bound qualification and independent original-artifact
+audit pass at `51c3e61b190763f50ec0fa6d0576d6bb7a2954ef`.
+All five applicable CI jobs and portable retained replay pass. Guarded delivery remains open in
 [PR #126](https://github.com/CrispStrobe/ack/pull/126). The existing local
 Occam negative-control timeouts below remain failures, separately from the
 passing new matrix and adapter controls.
@@ -99,6 +99,97 @@ verified every retained byte and mode after extraction to a new directory,
 then passed the independent source/package/native and guest-evidence audits.
 That replay checks saved observations; it does not execute DOS again.
 
+## Full hosted qualification and package audit
+
+The [independent full-artifact audit](audit/2026-12-03/dos386-matrix/audit/full-artifact/summary.json)
+passed on the original downloaded Actions artifact from run `47036602915`.
+Artifact `15687554174` is 208,792,630 bytes with SHA-256
+`1d6d1f5463247a6a17c7cfba0b0055e88103fbe64445e989ff91ea1b9560a41d`.
+Its actual bytes match independently retrieved GitHub metadata. The complete
+original inventory contains 38,710 files and 582,448,757 uncompressed bytes;
+its canonical digest is bound into the passed audit.
+
+The unchanged 148 language/platform pairs across 23 targets retain all 592
+fixture/optimization cells. Actual complete reports establish these totals:
+
+| Compiler host | Compiled cells | Native-byte comparisons | Checked executions | Explicit exclusions |
+| --- | ---: | ---: | ---: | ---: |
+| Native, repeated in each browser report | 592 | — | 460 | 132 |
+| Node | 592 | 592 | 460 | 132 |
+| Chromium | 592 | 592 | 460 | 132 |
+| Firefox | 592 | 592 | 460 | 132 |
+| WebKit | 592 | 592 | 460 | 132 |
+
+Every host has zero compilation or execution failures. The 28 DOS386 cells
+add to the delivered DOS86 result of 432 checked executions and 160 exclusions.
+The audit derives complete membership and expected classifications from pinned
+source. It deeply verifies 364 DOS observations: 168 DOS86 and 196 DOS386,
+covering 52 distinct cells in each of seven recorded native/hosted groups.
+Native observations repeat across the three browser reports, so these are
+not 364 distinct fixture/optimization combinations.
+
+The remote 32 protocol groups, all 16 real adapter controls and the separate
+64-case Occam DOS gate pass. The latter is verified from its own actual guest
+files and does not replace either failed local attempt below. The isolated
+MIPS package has its own complete 28-cell native/Node membership and 28 actual
+hosted/native byte matches, independently derived and checked by the
+[companion audit](audit/2026-12-03/dos386-matrix/audit/package-comparison/comparison.json).
+
+The full compiler ZIP is 13,682,862 bytes, SHA-256
+`6a3698a6050d0274024787f0627159af337d79c4b05fef7289be1292f165a080`.
+Its clean 9,530-entry source inventory matches the scoped local build.
+The [actual package comparison](audit/2026-12-03/dos386-matrix/audit/package-comparison/comparison.json)
+authenticated the delivered `7da0314f` package from its Git-pinned archive
+parts, then compared both packages' bytes. All 145 non-manifest assets, 551
+decoded payloads and 218 normalized runtime archives are identical. The source
+manifests and native build provenance retain distinct identities; raw native
+archive hashes are recorded separately from normalized payload bytes. The
+published `4c9ee7a2` release keeps its identity.
+
+The package audit also verifies actual EM regeneration: 2,460 members in 34
+archives across 2,528 recorded recipes. The complete workflow passes the
+three-browser editor/download, embedding, CP/M worker and disconnected-startup
+gates. The independent audit's deeper guest-byte checks cover DOS; other
+qualification reports retain the narrower checks stated in its limits.
+
+The remaining exclusions are explicit:
+
+| Target | Cells per host |
+| --- | ---: |
+| `minix68k` | 28 |
+| `osx386` | 28 |
+| `osxppc` | 28 |
+| `pdpv7` | 24 |
+| `rpi` | 24 |
+| **Total** | **132** |
+
+The [next-scope plan](WASM-REMAINING-EXECUTION-PLAN.md) explains the missing
+execution environments and proposes a bounded MINIX68K C pilot.
+
+## Durable evidence and portable replay
+
+The [retained full-CI evidence](audit/2026-12-03/dos386-matrix/remote-51c3e61b/README.md)
+contains 24,476 original files and 455,835,425 raw bytes in eight archive parts.
+Their reassembled 61,947,192-byte archive has SHA-256
+`564cb8fa54c05e119ee130488416f1ad4bb7b43d1d23eaee529e176b2e9fced9`.
+Complete included and omitted inventories account for all 38,710 original
+files exactly once. The 14,234 omitted files belong to other qualification
+families whose raw evidence is outside this selected deeper audit scope;
+all 93 original qualification reports remain retained. CWSDPMI source and
+notices accompany the archive as separate supplements.
+
+The [portable full replay](audit/2026-12-03/dos386-matrix/audit/full-retained-replay/summary.json)
+passed on its first attempt. It checked every part, all retained bytes and
+permission modes, and all 5,247 explicitly synthetic parent directories.
+It then repeated the DOS, controls, Occam, package/EM, isolated MIPS and
+predecessor-package checks. Every one of its 10,686 actual original-member
+reads is present and bound to the independently audited original inventory.
+The [three retention controls](audit/2026-12-03/dos386-matrix/audit/full-retained-replay/controls-summary.json)
+accepted the complete replay and rejected a repaired-hash inventory omission
+and an unavailable required raw EM archive. These checks do not rerun the
+compiler, browsers or DOS, and the selected archive retains its own identity
+separate from the original Actions ZIP.
+
 ## Preserved local Occam failures
 
 The unchanged separate 64-case Occam DOS suite has its own results:
@@ -127,7 +218,7 @@ cost but is not a measured causal profile. A runtime repair would be a separate
 scope. The unchanged remote 64-case gate retains its own source-bound result;
 its success does not relabel either failed local attempt.
 
-## Required remote gates and delivery
+## CI and delivery
 
 The following workflows identify exact implementation `51c3e61b`:
 
@@ -140,13 +231,13 @@ The following workflows identify exact implementation `51c3e61b`:
 
 The [source-bound CI records](audit/2026-12-03/dos386-matrix/ci/summary.json)
 record all five successful jobs, the two policy-skipped jobs and their exact
-completion times. Independently downloaded artifact checks remain open at
-this checkpoint. The prepared full-artifact and portable retained auditors
-have not yet qualified the remote result. macOS and Windows are skipped by the existing
-workflow policy and are not newly qualified by this test-infrastructure change.
-The prospective full-matrix totals are 460 checked executions and 132 explicit
-exclusions per host; they must not replace the preceding 432/160 results until
-the complete reports pass. The published `4c9ee7a2` package keeps its identity.
+completion times. Original-artifact verification, package comparison and portable full retained
+replay pass; integration remains open at this checkpoint.
+macOS and Windows are skipped by the existing workflow policy and are not
+newly qualified by this test-infrastructure change. The consumer-pin job is a
+compatibility control for its historical compiler; fork-head checks this
+candidate. Later documentation/evidence commits must preserve all 7,999
+implementation entries of qualified source `51c3e61b` before delivery.
 
 ## Reproduction
 

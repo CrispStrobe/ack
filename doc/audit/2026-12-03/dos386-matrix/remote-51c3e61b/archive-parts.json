@@ -1,0 +1,52 @@
+{
+  "schemaVersion": 1,
+  "archive": {
+    "path": "retained-evidence.tar.xz",
+    "bytes": 61947192,
+    "sha256": "564cb8fa54c05e119ee130488416f1ad4bb7b43d1d23eaee529e176b2e9fced9"
+  },
+  "parts": [
+    {
+      "path": "retained-evidence.tar.xz.part01",
+      "bytes": 8000000,
+      "sha256": "5781607991cd7270d0e9961cb56b4a5f42d0a45c122aaeb599d7589407d4233a"
+    },
+    {
+      "path": "retained-evidence.tar.xz.part02",
+      "bytes": 8000000,
+      "sha256": "fce404ea8a9a1c93e4bb370494dd1a2d8300f35ccd1a59e43fcc0ac05840bd8b"
+    },
+    {
+      "path": "retained-evidence.tar.xz.part03",
+      "bytes": 8000000,
+      "sha256": "37bb54d5db1d38a32799b0e3fa65700f96fd5c5eb2c31118ec405a0a88c6baf0"
+    },
+    {
+      "path": "retained-evidence.tar.xz.part04",
+      "bytes": 8000000,
+      "sha256": "43715bbe4d9431d6bc1c9e89e3857eb32a8a73183d8b28c7d2585451ef04a88e"
+    },
+    {
+      "path": "retained-evidence.tar.xz.part05",
+      "bytes": 8000000,
+      "sha256": "e83b1989e21846d5e8a09251b58ffcc2a6419f74ed6134c9985e6a6e0426b314"
+    },
+    {
+      "path": "retained-evidence.tar.xz.part06",
+      "bytes": 8000000,
+      "sha256": "0468207c20bb1978cc9a7cd8f9b2b480fe68dfdea15a3a317947f45fc77cdd52"
+    },
+    {
+      "path": "retained-evidence.tar.xz.part07",
+      "bytes": 8000000,
+      "sha256": "d5d2a5c5b2682b733ced2d77eb7055b9c0618ebbb64ef1d136d4e4245f8da3fe"
+    },
+    {
+      "path": "retained-evidence.tar.xz.part08",
+      "bytes": 5947192,
+      "sha256": "0136d7a6aa71caa4d07b04e119cdee57d41b4df85b29da613ce5f6674954ba0e"
+    }
+  ],
+  "reassemblyVerifiedExact": true,
+  "reassembly": "Concatenate parts in the listed order; if the sole part is the archive, use it directly."
+}

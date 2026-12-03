@@ -1,0 +1,30 @@
+{
+  "status": "passed",
+  "scope": "Conservative retention coverage for all known full auditor read prefixes, complete source-bound original inventory partition, and all qualification reports; exact read-set will follow portable replay.",
+  "source": "51c3e61b190763f50ec0fa6d0576d6bb7a2954ef",
+  "originalFiles": 38710,
+  "selectedFiles": 24476,
+  "omittedFiles": 14234,
+  "conservativeRequiredFiles": 24474,
+  "selectedQualificationReports": 93,
+  "missing": [],
+  "requiredPrefixes": [
+    "wasm/targets/chromium/",
+    "wasm/targets/firefox/",
+    "wasm/targets/webkit/",
+    "wasm/dos-execution-controls/",
+    "wasm/occam-dos/",
+    "wasm/package/",
+    "wasm/em-library-reproducibility/",
+    "wasm-mips-only/.obj/wasm/package/",
+    "wasm-mips-only/.obj/wasm/targets-node/"
+  ],
+  "requiredSingletons": [
+    "wasm-mips-only/.obj/wasm/ack-wasm.zip",
+    "wasm-mips-only/.obj/wasm/build-receipt.json",
+    "wasm/ack-wasm-cpm.zip",
+    "wasm/ack-wasm.zip",
+    "wasm/build-receipt.json",
+    "wasm/dos-test-deps/provisioning.json"
+  ]
+}

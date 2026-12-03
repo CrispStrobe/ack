@@ -1,0 +1,17 @@
+{
+  "status": "passed",
+  "scope": "Independent comparison of selected retained mode/ZIP metadata against the actual identity-verified original ZIP; complements canonical original path/bytes/SHA256 inventory binding.",
+  "source": "51c3e61b190763f50ec0fa6d0576d6bb7a2954ef",
+  "originalArtifact": {
+    "id": 15687554174,
+    "bytes": 208792630,
+    "sha256": "1d6d1f5463247a6a17c7cfba0b0055e88103fbe64445e989ff91ea1b9560a41d"
+  },
+  "selectedFiles": 24476,
+  "modes": {
+    "0644": 20846,
+    "0744": 1972,
+    "0755": 1658
+  },
+  "allSelectedModesAndZipMetadataMatch": true
+}

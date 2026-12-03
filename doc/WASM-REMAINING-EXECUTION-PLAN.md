@@ -1,9 +1,9 @@
 # Remaining hosted-matrix target execution
 
 Status: planning only, based on repository source reviewed at `51c3e61b`.
-Finish the [DOS386 qualification and delivery](WASM-DOS386-MATRIX-2026-12-03.md)
-before beginning another implementation. Its prospective completion leaves
-132 excluded execution cells across the five targets below. Compilation and
+Finish the [DOS386 delivery](WASM-DOS386-MATRIX-2026-12-03.md)
+before beginning another implementation. Its source-bound full qualification
+now records 132 excluded execution cells across the five targets below. Compilation and
 hosted/native artifact comparisons retain their separate qualification.
 
 ## Existing evidence and missing execution environments

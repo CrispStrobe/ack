@@ -1,0 +1,54 @@
+{
+  "scope": "Supplementary publisher source/notices for external CWSDPMI test inputs. Not members of the original Actions artifact or compiler/application packages.",
+  "publisherArchive": {
+    "url": "https://www.ibiblio.org/pub/micro/pc-stuff/freedos/files/repositories/1.4/tools/cwsdpmi.zip",
+    "bytes": 163241,
+    "sha256": "6ae65336f780e54dee889b5ac865992cf72738717aff5565ef84ccba3459e141"
+  },
+  "sourceLocation": {
+    "url": "https://www.ibiblio.org/pub/micro/pc-stuff/freedos/files/repositories/1.4/tools/cwsdpmi.zip",
+    "pathWithinArchive": "SOURCE/CWSDPMI/SOURCES.ZIP",
+    "retainedPath": "cwsdpmi/SOURCES.ZIP",
+    "bytes": 91059,
+    "sha256": "1a372e61b86c96fb3d35821c3c7d024f3130ef8ea7dad702761fabf50abf04d7"
+  },
+  "upstreamSiteAsRecordedVerbatimInLSM": "http://sandmann.dotster.com/cwsdpmi/",
+  "officialBinary": {
+    "pathWithinPublisherArchive": "BIN/CWSDPMI.EXE",
+    "bytes": 21325,
+    "sha256": "2de899fecaa90632b8b9bdfc0305cb0375e59ae252c37e32d06c1ed3f98a8f44"
+  },
+  "retainedOriginalMembers": {
+    "SOURCES.ZIP": {
+      "pathWithinPublisherArchive": "SOURCE/CWSDPMI/SOURCES.ZIP",
+      "bytes": 91059,
+      "sha256": "1a372e61b86c96fb3d35821c3c7d024f3130ef8ea7dad702761fabf50abf04d7"
+    },
+    "COPYING.CWS": {
+      "pathWithinPublisherArchive": "DOC/CWSDPMI/COPYING.CWS",
+      "bytes": 1692,
+      "sha256": "2047dc5c069fe346c9b8030edcccb49760fb8dedb5a0d78f998e522cdec547a5"
+    },
+    "CWSDPMI.DOC": {
+      "pathWithinPublisherArchive": "DOC/CWSDPMI/CWSDPMI.DOC",
+      "bytes": 9623,
+      "sha256": "4d278854e4ae881ebad408bb9c94dc4072f954875f29dc502b7847e06ba65978"
+    },
+    "CWSDPMI.LSM": {
+      "pathWithinPublisherArchive": "APPINFO/CWSDPMI.LSM",
+      "bytes": 599,
+      "sha256": "71bf68b3ce28d62e4a3888637606e0c0a19f03d0968e876fad5ea6c7c3fb6f04"
+    },
+    "CSDPMI7B.VER": {
+      "pathWithinPublisherArchive": "DOC/CWSDPMI/CSDPMI7B.VER",
+      "bytes": 50,
+      "sha256": "333b2ac917f3d5f5a5483e16540df93b10e065b07d4d7ccced9ffbd9169e9a90"
+    },
+    "COPYING": {
+      "pathWithinPublisherArchive": "SOURCE/CWSDPMI/SOURCES.ZIP!COPYING",
+      "bytes": 18326,
+      "sha256": "9f2e250993c6206fac643824e05e5a0d7d3e0895d9e09a5ce4b12bc2610afc11"
+    }
+  },
+  "notice": "COPYING.CWS, COPYING, CWSDPMI.DOC and package metadata are retained verbatim; these documents state their own conditions. SOURCES.ZIP is the unmodified source archive included by the pinned publisher package."
+}

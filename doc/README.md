@@ -12,8 +12,9 @@ interfaces, but do not establish current runtime qualification.
 | [Project README](../README.md) | Build, native CLI, language/platform limits, test commands |
 | [Development plan](../PLAN.md) | Prioritized lanes, scoped steps, dependencies, definitions of done |
 | [DOS86 matrix execution](WASM-DOS-MATRIX-2026-12-03.md) | Strict guest-status/output adapter, source-bound local and CI qualification, retained bytes and integration gates |
-| [DOS386 matrix execution](WASM-DOS386-MATRIX-2026-12-03.md) | Checked DPMI startup and guest results; scoped native/Node qualification, preserved local failures and full-CI delivery gates |
+| [DOS386 matrix execution](WASM-DOS386-MATRIX-2026-12-03.md) | Full native/Node/three-browser qualification, checked DPMI/guest results, independent artifacts, preserved local failures and delivery |
 | [DOS386 matrix plan](WASM-DOS386-MATRIX-PLAN.md) | Separate protected-mode scope and gates for the existing 28 cells |
+| [Remaining execution plan](WASM-REMAINING-EXECUTION-PLAN.md) | The five remaining targets and a bounded MINIX68K C pilot with explicit loader/startup/message requirements |
 | [Wasm delivery — 2 December](WASM-DELIVERY-2026-12-02.md) | Completed #108 delivery/default alignment; fresh combined-source qualification after #112, #110 and #111 |
 | [Wasm completion history](WASM-COMPLETION-2026-12-01.md) | Restored language/runtime routes and earlier source-bound 148-pair qualification; current delivery is tracked above |
 | [EM library reproducibility](WASM-EM-LIBRARIES-2026-12-01.md) | Source metadata and archive-padding repairs, original failures and permanent regeneration gate |

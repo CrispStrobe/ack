@@ -1,0 +1,25 @@
+{
+  "total_count": 1,
+  "artifacts": [
+    {
+      "id": 15687554174,
+      "node_id": "MDg6QXJ0aWZhY3QxNTY4NzU1NDE3NA==",
+      "name": "ack-wasm-targets-51c3e61b190763f50ec0fa6d0576d6bb7a2954ef",
+      "size_in_bytes": 208792630,
+      "url": "https://api.github.com/repos/CrispStrobe/ack/actions/artifacts/15687554174",
+      "archive_download_url": "https://api.github.com/repos/CrispStrobe/ack/actions/artifacts/15687554174/zip",
+      "expired": false,
+      "digest": "sha256:1d6d1f5463247a6a17c7cfba0b0055e88103fbe64445e989ff91ea1b9560a41d",
+      "created_at": "2026-12-03T05:21:21Z",
+      "updated_at": "2026-12-03T05:21:21Z",
+      "expires_at": "2027-03-03T04:37:20Z",
+      "workflow_run": {
+        "id": 47036602915,
+        "repository_id": 1476300213,
+        "head_repository_id": 1476300213,
+        "head_branch": "work/wasm-dos386-matrix-20261203",
+        "head_sha": "51c3e61b190763f50ec0fa6d0576d6bb7a2954ef"
+      }
+    }
+  ]
+}

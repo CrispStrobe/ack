@@ -1,0 +1,78 @@
+{
+  "status": "passed",
+  "source": "51c3e61b190763f50ec0fa6d0576d6bb7a2954ef",
+  "previousPackage": {
+    "source": "7da0314f44e7902cfb914c183a2befd2158b3475",
+    "origin": {
+      "gitSource": "51c3e61b190763f50ec0fa6d0576d6bb7a2954ef",
+      "retainedArchive": {
+        "bytes": 39084324,
+        "sha256": "7881f568917bd8283e15a68d07ee0b1000d5542e3aad89e9fa53cc1fc762ecca"
+      },
+      "parts": 5,
+      "authentication": "Every prior archive part and complete reassembled bytes verified from pinned Git."
+    },
+    "archive": {
+      "bytes": 13682869,
+      "sha256": "df907542245140250e728c2fe1064395edea294c09858da141151a198a9414a6"
+    },
+    "workflowRun": 47001087079,
+    "outerArtifact": {
+      "id": 15673041156,
+      "bytes": 200078339,
+      "sha256": "d5889575eafee7b48f228a943d46cbe38142c40a10e292ba6ec50a5624ff1426"
+    }
+  },
+  "newPackage": {
+    "bytes": 13682862,
+    "sha256": "6a3698a6050d0274024787f0627159af337d79c4b05fef7289be1292f165a080"
+  },
+  "assets": 145,
+  "identicalAssets": 145,
+  "payloads": 551,
+  "identicalPayloads": 551,
+  "identicalNormalizedArchives": 218,
+  "sourceManifests": {
+    "previous": {
+      "path": "previous-manifest.json",
+      "bytes": 208290,
+      "sha256": "db3554be79ffb4e02c6030d2716f6623810bf9247a849de7bba9af94df709e2f",
+      "source": {
+        "changedPaths": [],
+        "dirty": false,
+        "repository": "https://github.com/CrispStrobe/ack",
+        "revision": "7da0314f44e7902cfb914c183a2befd2158b3475",
+        "sourceFileCount": 9483,
+        "sourceTreeSha256": "0e232cdc45d91bdcc09f590e70eee1690cb8f814e4973f3267953fef8bba4969"
+      }
+    },
+    "new": {
+      "path": "new-manifest.json",
+      "bytes": 208290,
+      "sha256": "cc4c1bdfd9547ba445dd45e968861b4320c01c63b0ad4949245d09ed589118ea",
+      "source": {
+        "changedPaths": [],
+        "dirty": false,
+        "repository": "https://github.com/CrispStrobe/ack",
+        "revision": "51c3e61b190763f50ec0fa6d0576d6bb7a2954ef",
+        "sourceFileCount": 9530,
+        "sourceTreeSha256": "50231e4a93615281f3fd17b208858b439fc3c0d603bdcbf75fe473ed066840f2"
+      }
+    }
+  },
+  "nativeProvenance": {
+    "previous": {
+      "ackSha256": "0575d4211cd04d430fbcd8bb757109ff09f8b06e909f3275d4dc5a8ea16b4d2e",
+      "emuSha256": "8ff95e2649421206eb245f1df79b42ea9887ca18347658eb1e4437be79cb7a97",
+      "toolchainFileCount": 647,
+      "toolchainSha256": "ff9a9bd1cd57b5507fd447010e09cde47b4141c214e2c95b72b38c120d8b9c26"
+    },
+    "new": {
+      "ackSha256": "0575d4211cd04d430fbcd8bb757109ff09f8b06e909f3275d4dc5a8ea16b4d2e",
+      "emuSha256": "8ff95e2649421206eb245f1df79b42ea9887ca18347658eb1e4437be79cb7a97",
+      "toolchainFileCount": 647,
+      "toolchainSha256": "6d5a71bf638bdbe5be22ff9fb1cc6b5ff096e27ece842b5b31eb8bea321e8f20"
+    }
+  },
+  "scope": "Actual old/new assets and decoded normalized payload bytes compared; source and native provenance remain distinct."
+}
