@@ -1,7 +1,7 @@
 /* Live external-EM ingress through the Wasm compiler and the public EM runner.
  *
  * node tests/wasm/external-em.mjs --package DIR --output DIR
- *     [--native-ackdir STAGING] [--linux386-runner qemu-i386]
+ *     [--native-ackdir STAGING] [--linux386-runner qemu-i386] [--pc86-emu FILE]
  *
  * The fixtures print known transcripts. Native ACK supplies compact (.k)
  * inputs and the byte oracle; the optional linux386 runner executes ELF output.
@@ -11,12 +11,12 @@ import {spawnSync} from 'node:child_process';
 import {createHash} from 'node:crypto';
 import {mkdir, readFile, rm, writeFile} from 'node:fs/promises';
 import {resolve} from 'node:path';
-import {pathToFileURL} from 'node:url';
+import {fileURLToPath, pathToFileURL} from 'node:url';
 
 const args = {};
 for (let i = 2; i < process.argv.length; i += 2) {
-    assert.ok(['--package', '--output', '--native-ackdir', '--linux386-runner'].includes(process.argv[i])
-        && process.argv[i + 1], 'usage: --package DIR --output DIR [--native-ackdir DIR] [--linux386-runner FILE]');
+    assert.ok(['--package', '--output', '--native-ackdir', '--linux386-runner', '--pc86-emu'].includes(process.argv[i])
+        && process.argv[i + 1], 'usage: --package DIR --output DIR [--native-ackdir DIR] [--linux386-runner FILE] [--pc86-emu FILE]');
     args[process.argv[i]] = resolve(process.argv[i + 1]);
 }
 assert.ok(args['--package'] && args['--output'], '--package and --output are required');
@@ -63,7 +63,7 @@ await writeFile(resolve(nativeDir, 'program22.e'), fixture22);
 await control('capability-declared', async () => {
     const caps = await getCompilerCapabilities({baseURL: packageURL});
     assert.deepEqual(caps.externalEm?.models, {
-        em22: {word: 2, pointer: 2, targets: ['em22', 'cpm']},
+        em22: {word: 2, pointer: 2, targets: ['em22', 'cpm', 'pc86']},
         em44: {word: 4, pointer: 4, targets: ['em44', 'linux386']},
     });
     assert.deepEqual(caps.externalEm.runtimes, ['c']);
@@ -133,6 +133,32 @@ if (args['--native-ackdir']) {
     });
 }
 async function run22(artifact, target) {
+    if (target === 'pc86') {
+        assert.ok(artifact.length > 512 && artifact.length <= 512 + 0x10000);
+        assert.deepEqual([...artifact.subarray(510, 512)], [0x55, 0xaa]);
+        const detail = {artifactSha256: sha(artifact)};
+        if (args['--pc86-emu']) {
+            const file = resolve(out, 'pc86-wasm.img');
+            await writeFile(file, artifact);
+            const oracle = fileURLToPath(new URL('../external-em/check.py', import.meta.url));
+            const result = spawnSync('python3', ['-B', '-c', `
+from pathlib import Path
+import runpy
+import sys
+oracle, emulator, image = sys.argv[1:]
+body, raw = runpy.run_path(oracle)['run_pc86'](emulator, image, Path(image).parent, timeout=15)
+if body is None:
+    sys.stderr.buffer.write(raw[:4096])
+    sys.exit(1)
+sys.stdout.buffer.write(body)
+`, oracle, args['--pc86-emu'], file], {timeout: 20000});
+            assert.ifError(result.error);
+            assert.equal(result.status, 0, 'pc86 console: ' + result.stderr.toString('latin1'));
+            assert.equal(result.stdout.toString('latin1'), expected22.replaceAll('\n', '\n\r'));
+            detail.stdoutSha256 = sha(result.stdout);
+        }
+        return detail;
+    }
     const result = await (target === 'em22' ? runner : cpm).run({artifact});
     if (target === 'em22') {
         assert.equal(result.exitCode, 42);
@@ -143,14 +169,13 @@ async function run22(artifact, target) {
     assert.equal(Buffer.from(result.stdout).toString('latin1'), stdout);
     return {artifactSha256: sha(artifact), stdoutSha256: sha(result.stdout)};
 }
-for (const target of ['em22', 'cpm']) {
+for (const [target, file] of [['em22', 'em22.out'], ['cpm', 'em22.com'], ['pc86', 'em22.img']]) {
     for (const optimize of [0, 1]) {
         await control(`readable-em22-${target}-O${optimize}`, async () => {
             const result = await compile({'program22.e': fixture22}, target, optimize, 'em22');
             assert.ok(result.stages.some(stage => stage.program.endsWith('em_encode')), 'em_encode stage ran');
             const detail = await run22(result.artifact, target);
             if (args['--native-ackdir']) {
-                const file = target === 'cpm' ? 'em22.com' : 'em22.out';
                 native(['-m' + target, '-O' + optimize, '-.c', 'program22.e', '-o', file], nativeDir);
                 assert.equal(detail.artifactSha256, sha(await readFile(resolve(nativeDir, file))));
                 detail.nativeBytes = 'equal';

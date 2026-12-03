@@ -85,7 +85,8 @@ try {
 ```
 
 EM44 can also target `linux386` to produce a native Linux executable. EM22 can
-target `cpm` to produce a `.COM` for `createCpmRunner()`. Check
+target `cpm` to produce a `.COM` for `createCpmRunner()`, or `pc86` to
+produce a boot image for an 8086 PC. Check
 `externalEm.models[model].targets` for the routes a package provides.
 The full EM runner accepts EM22 and EM44 load images and reports the active
 model. It starts a fresh worker and interpreter instance per run,

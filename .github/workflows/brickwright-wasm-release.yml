@@ -84,11 +84,15 @@ jobs:
           python3 -m zipfile -e .obj/wasm/ack-wasm.zip .obj/wasm/brickwright-extracted
           node tests/wasm/brickwright-package.mjs .obj/wasm/brickwright-extracted "$(git rev-parse HEAD)" .obj/emu8051-run
           cp .obj/wasm/brickwright-extracted/manifest.json .obj/wasm/manifest.json
-      - name: Qualify external EM on the packaged interpreter
+      - name: Qualify external EM on the packaged compiler and execution targets
+        env:
+          PYTHONPATH: ${{ github.workspace }}/.obj/python-deps
         run: |
+          make plat/pc86/emu/+emu
           node tests/wasm/external-em-requests.mjs
           node tests/wasm/external-em.mjs --package .obj/wasm/brickwright-extracted \
-            --native-ackdir .obj/wasm/native/staging --output .obj/wasm/brickwright-em
+            --native-ackdir .obj/wasm/native/staging --pc86-emu .obj/plat/pc86/emu/+emu/emu \
+            --output .obj/wasm/brickwright-em
       - name: Generate release checksums
         run: |
           cd .obj/wasm

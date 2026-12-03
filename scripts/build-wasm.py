@@ -273,7 +273,7 @@ def algol_models(targets):
 
 EM_ENCODE = "/ack/lib/ack/em_encode"
 EXTERNAL_EM_MODELS = {
-    "em22": (2, 2, ("em22", "cpm")),
+    "em22": (2, 2, ("em22", "cpm", "pc86")),
     "em44": (4, 4, ("em44", "linux386")),
 }
 
