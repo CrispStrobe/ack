@@ -57,6 +57,18 @@ jobs:
         run: make
       - name: Run bounded numeric and integer-library regressions
         run: bash scripts/check-c-runtime.sh
+      - name: Check exact 64-bit values on existing 32-bit Linux targets
+        if: ${{ !cancelled() && steps.build.outcome == 'success' }}
+        run: >-
+          python3 scripts/test-wide-integers.py
+          --staging .obj/staging --compiler-source .
+          --target linux386 --target linux68k
+          --output .obj/c-runtime/wide-integers
+      - name: Check integer constant diagnostics and unevaluated operands
+        if: ${{ !cancelled() && steps.build.outcome == 'success' }}
+        run: |
+          python3 tests/wide-integers/constant-errors.py --ack .obj/staging/bin/ack --platform linux386 --compiler-source "$(git rev-parse HEAD)" --runner qemu-i386 --output .obj/c-runtime/wide-constants-linux386
+          python3 tests/wide-integers/constant-errors.py --ack .obj/staging/bin/ack --platform linux68k --compiler-source "$(git rev-parse HEAD)" --runner qemu-m68k --output .obj/c-runtime/wide-constants-linux68k
       - name: Check C, Pascal and BASIC on i386
         if: ${{ !cancelled() && steps.build.outcome == 'success' }}
         run: |

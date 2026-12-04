@@ -21,6 +21,9 @@ interfaces, but do not establish current runtime qualification.
 | [Project README](../README.md) | Build, native CLI, language/platform limits, test commands |
 | [Development plan](../PLAN.md) | Current scope, prioritized ACK lanes and preserved delivery history |
 | [Shared ACK/Cowgol/CrispBASIC roadmap](SHARED-TOOLCHAIN-ROADMAP.md) | Canonical SC01–SC08, EM01–EM06 and W64-1–W64-4; merged/candidate checkpoint, integrated EM44/full-runtime/six-desktop delivery, exact64 versus wide-address/native64 gates and conditional platform selection |
+| [Reconciled EM64 qualification](EM64-QUALIFICATION-2026-12-04.md) | Current SC01/W64/i51 composition, expected core-dump validation, native/Node/three-browser qualification and delivery status |
+| [Exact integer boundary audit](W64-INTEGER-BOUNDARIES-2026-12-03.md) | C constant diagnostics, existing i386/m68020 long-long repairs, independent boundary oracles and source-bound qualification |
+| [Wide EM transport and language inventory](W64-EM-TRANSPORT-2026-12-03.md) | Exact typed-constant transport, measured full-EM refusals and current non-C integer mappings |
 | [DOS86 matrix execution](WASM-DOS-MATRIX-2026-12-03.md) | Strict guest-status/output adapter, source-bound local and CI qualification, retained bytes and integration gates |
 | [DOS386 matrix execution](WASM-DOS386-MATRIX-2026-12-03.md) | Full native/Node/three-browser qualification, checked DPMI/guest results, independent artifacts, preserved local failures and delivery |
 | [DOS386 matrix plan](WASM-DOS386-MATRIX-PLAN.md) | Separate protected-mode scope and gates for the existing 28 cells |
@@ -31,6 +34,7 @@ interfaces, but do not establish current runtime qualification.
 | [EM rebuild process cleanup](WASM-REBUILD-PROCESS-CLEANUP-2026-12-01.md) | Reproduced surviving-process defect, stable failure capture, independent process controls and delivery dependencies |
 | [Earlier target expansion](WASM-TARGETS-2026-11-30.md) | Historical target inventory and initial matrix; retains its original source boundary |
 | [Wasm compiler](WASM.md) | Multi-language/target package: existing ACK driver, worker API, source selection, resource budgets and build commands |
+| [Declared target data models](TARGET-DATA-MODELS.md) | Generated EM word/pointer and default C size/alignment reference; versioned package metadata and source/descriptor checks |
 | [8051 assembler front end](I51-ASM.md) | `scripts/i51asm`: ASM51, sdas8051 and ACK syntaxes to Intel HEX/binary, listing and map |
 | [8051/Z80 compatibility API](WASM-I51.md) | Existing single-source response format backed by the canonical compiler, bounded defines and shared qualification |
 | [CP/M worker execution](WASM-CPM-RUNNER-2026-11-30.md) | Bounded local execution of emitted 8080 programs, raw console/files API, editor Run action and source-bound qualification |
@@ -48,7 +52,7 @@ interfaces, but do not establish current runtime qualification.
 | [Brickwright plan](BRICKWRIGHT-PLAN.md) | Existing DOS/CP/M integration, compiler pin, compile/runtime evidence |
 | [Numeric regression notes](../tests/cuf64/README.md) | Conversion boundaries, exact decimal input, IEEE constants, signed zero, and supported rounding contract |
 | [Host temporary files](HOST-TEMPFILES.md) | Runtime directory selection, bounded failures, scratch-stream ownership and cleanup |
-| [External EM ingress](EXTERNAL-EM.md) | Delivered native/Wasm EM22/EM44 producer contract and full runner; native pc86 destination, model/runtime boundaries, compact EMVM and planned versioned native/Wasm delivery |
+| [External EM ingress](EXTERNAL-EM.md) | Delivered native/Wasm EM22/EM44 producer contract and full runner; native/Wasm compilation to PC86 boot images with execution qualification using the native emulator, model/runtime boundaries, compact EMVM and planned versioned native/Wasm delivery |
 | [Linux POSIX headers](POSIX-HEADERS-2026-12-01.md) | `termios.h`/`dirent.h` support, and why `sys/mman.h` needs per-architecture stubs |
 | [Wide-character ABI](WCHAR-ABI.md) | Why `wchar_t` remains byte-sized and what a 4-byte ABI project would require |
 
@@ -63,14 +67,20 @@ addenda preserve earlier receipts and unfinished work. Historical audit and
 completion files remain source-bound evidence, not parallel current roadmaps.
 
 
-The [current checkpoint](SHARED-TOOLCHAIN-ROADMAP.md#current-implementation-checkpoint--3-december-2026)
-records delivered native/Wasm EM22/EM44, native pc86 and instruction-budget
-work, with W64-1 and storage-model candidates still separate. The
-[integrated delivery milestone](SHARED-TOOLCHAIN-ROADMAP.md#integrated-em44-and-desktop-delivery)
+The [current checkpoint](SHARED-TOOLCHAIN-ROADMAP.md#current-implementation-checkpoint--4-december-2026)
+records merged external EM22/EM44 routes and the reconciled SC01/W64 candidates,
+including exact64 constants/comparisons, unsigned arithmetic and the i51
+volatile/setjmp repair preserved with newer main #152/#153. The
+[EM64 continuation](EM64-QUALIFICATION-2026-12-04.md) records the test-contract
+repair, actual qualification and integration status. Earlier successful or
+failed runs retain their own source identities. Public PC86 and MS-DOS
+compilation still uses native runners for execution qualification.
+
+The [integrated delivery milestone](SHARED-TOOLCHAIN-ROADMAP.md#integrated-em44-and-desktop-delivery)
 coordinates complete consumer pipelines, a shared full native/Wasm interpreter,
 budgets/debugging and durable desktop releases. A compiler host, emitted ISA/OS,
-EM profile and execution/release receipt are separate dimensions. Existing
-historical Darwin, PDP, MINIX and VideoCore work remains independently scoped.
+EM profile and execution/release receipt are separate dimensions. Historical
+Darwin, PDP, MINIX and VideoCore work remains independently scoped.
 
 ## Architecture and tools
 

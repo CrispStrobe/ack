@@ -1255,8 +1255,8 @@ with SHIFT_CREG REG REG
 
 pat loc sru ($1&32)==0 && $2==8
 with REG REG
-  gen shrd %2,%1,{ANYCON,$1&31}
-      shr %1,{ANYCON,$1&31}	yields %2 %1
+  gen shrd %1,%2,{ANYCON,$1&31}
+      shr %2,{ANYCON,$1&31}	yields %2 %1
 pat loc sru ($1&63)==32 && $2==8
 with a_word a_word		yields {ANYCON,0} %2
 pat loc sru ($1&32)!=0 && $2==8

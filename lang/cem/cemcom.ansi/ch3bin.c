@@ -187,6 +187,7 @@ void ch3bin(struct expr** expp, int oper, struct expr* expr)
 			opnd2integral(expp, oper);
 			opnd2integral(&expr, oper);
 			arithbalance(expp, oper, &expr); /* ch. 3.3.7 */
+			check_shift_count(*expp, expr);
 			ch3cast(&expr, oper, int_type); /* cvt. rightop to int */
 			non_commutative_binop(expp, oper, expr);
 			break;

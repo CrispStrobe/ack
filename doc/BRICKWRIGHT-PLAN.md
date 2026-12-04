@@ -8,9 +8,10 @@ The current reconciliation is **3 December 2026**, at main
 and CP/M execution worker are implemented. Merged #133 additionally supplies
 public external `.e`/`.k` EM44 ingress and a full worker; #135 adds its
 publication gate, #137/#140 extend native/Wasm EM22/CP-M, #141 adds native
-pc86, and #138 adds deterministic instruction budgeting. The editor Run action
-remains CP/M-only, and a complete Cowgol/CrispBASIC external-EM producer plus
-three-browser runner gate is still integration work.
+pc86, and #138 adds deterministic instruction budgeting. The standalone ACK
+editor now routes linked EM22/EM44 images to the full interpreter, with CP/M
+using its 8080 worker. Explicit external EM source selection and complete
+Cowgol/CrispBASIC producer-to-runner browser gates remain integration work.
 
 Original planning base `ea20570b`, the later #128 merge at `13eee468`, the
 DOS86/DOS386 matrix qualifying source `51c3e61b` (132 excluded cells) and

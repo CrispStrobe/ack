@@ -1,0 +1,949 @@
+{
+  "observedUtc": "2026-12-04T03:23:33Z",
+  "repository": "CrispStrobe/ack",
+  "count": 157,
+  "branches": [
+    {
+      "branch": "agonmos",
+      "sha": "4664e0c6080c619c899e78a0b8469dbd53bc4d44",
+      "committedAt": "2023-06-10T14:07:32+02:00",
+      "subject": "Add a pass to eliminate redundant vreg copies (which happens a lot for hops with no insels)."
+    },
+    {
+      "branch": "audit/ack-20261129",
+      "sha": "0afa4837c3fc776eff2850d7c662e18b4b652ed2",
+      "committedAt": "2026-11-29T22:33:45+01:00",
+      "subject": "docs: close the audit with qualified evidence and scoped next steps [skip ci]"
+    },
+    {
+      "branch": "base_for_orca_with_refs",
+      "sha": "07074bc2ea09134a66d24d491a1965ee0578771b",
+      "committedAt": "2015-06-18T23:39:27+02:00",
+      "subject": "Rename branch."
+    },
+    {
+      "branch": "build/brickwright-wasm-release",
+      "sha": "53c2812948039af8fc73ba04fc8bbf286b98da1c",
+      "committedAt": "2026-12-01T17:27:43+01:00",
+      "subject": "Build and publish source-addressed ACK Wasm packages for Brickwright"
+    },
+    {
+      "branch": "buildsystem",
+      "sha": "8c94b1316c14e5ad98d8518e2f9c6f25d1566f5f",
+      "committedAt": "2016-09-04T19:23:02+02:00",
+      "subject": "Add unlink system call."
+    },
+    {
+      "branch": "checkpoint/intel-retry-alternative-20261202-2245",
+      "sha": "af524bf101f9ffc57b6fb2a8c88f523ca38eb604",
+      "committedAt": "2026-12-02T23:53:07+01:00",
+      "subject": "checkpoint: preserve unpublished Intel retry alternative [skip ci]"
+    },
+    {
+      "branch": "checkpoint/wasm-delivery-notes-20261202",
+      "sha": "ac9cba2b9aac54133219f37fd20703e55040ec1c",
+      "committedAt": "2026-12-02T10:17:33+01:00",
+      "subject": "docs: reconcile Lane E delivery status and Windows qualification [skip ci]"
+    },
+    {
+      "branch": "ci/em64-retained-diagnostic-20261203",
+      "sha": "06474835bf419d8a8ff088b6816666cd58272f75",
+      "committedAt": "2026-12-03T22:42:02+01:00",
+      "subject": "ci: inspect exact retained EM64 browser failure without local executor"
+    },
+    {
+      "branch": "ci/macos-intel-4c9ee7a2-20261202",
+      "sha": "cfef448bf6ab9d049a34abbb5e375afed4947ea7",
+      "committedAt": "2026-12-02T23:40:56+01:00",
+      "subject": "ci: retain logs and extend bounded Intel macOS qualification"
+    },
+    {
+      "branch": "ci/scoped-qualification-20261129",
+      "sha": "ab6bae01b54a7b09fe48f3aecf4c766eafa66dcb",
+      "committedAt": "2026-11-29T14:07:01+01:00",
+      "subject": "Make expanded CI qualification opt-in"
+    },
+    {
+      "branch": "codex/ack-language-plan-20261129",
+      "sha": "3c843306b4645dad1a56c3616bcba8689bc03169",
+      "committedAt": "2026-11-29T07:58:30+01:00",
+      "subject": "Avoid the BASIC statement separator in the overflow diagnostic comment"
+    },
+    {
+      "branch": "codex/decimal-rounding-20261129",
+      "sha": "4ddef2209f57858d7ff3cb6e74244351c943523d",
+      "committedAt": "2026-11-29T23:32:30+01:00",
+      "subject": "fix: stop EM emission when decimal workspace allocation fails"
+    },
+    {
+      "branch": "codex/ieee-constants-20261130",
+      "sha": "7d6ca11358483513d94cc24b42c20498c0d11ec1",
+      "committedAt": "2026-11-30T06:53:30+01:00",
+      "subject": "Record IEEE qualification, verified artifacts, and completion boundaries"
+    },
+    {
+      "branch": "codex/integer-printf-20261130",
+      "sha": "eb8c7e6686d8a16eb1bac75a5ed7ca06765d16cf",
+      "committedAt": "2026-11-30T09:18:10+01:00",
+      "subject": "test: qualify integer printf fields across native and target routes"
+    },
+    {
+      "branch": "codex/numeric-host-repairs-20261129",
+      "sha": "cf5ed8ff44d659c00935989319fe5b17f5a12e62",
+      "committedAt": "2026-11-30T00:27:26+01:00",
+      "subject": "docs: close numerical and host qualification with verified package evidence"
+    },
+    {
+      "branch": "codex/pdpv7-signal-error-20261201",
+      "sha": "e1de6580bfc0a75882af417c40c27067e76aa743",
+      "committedAt": "2026-12-01T14:04:18+01:00",
+      "subject": "pdpv7: unwind the saved handler when signal fails"
+    },
+    {
+      "branch": "codex/repair-closeout-20261129",
+      "sha": "63066c8ebaef235f76c68a2768ee3a24f8bebffa",
+      "committedAt": "2026-11-30T00:08:57+01:00",
+      "subject": "docs: clarify numerical scope and preserve package qualification findings [skip ci]"
+    },
+    {
+      "branch": "codex/repair-documentation-20261129",
+      "sha": "6cc39032166c13cda97614cb2ffbb21a3a89bc21",
+      "committedAt": "2026-11-29T23:24:23+01:00",
+      "subject": "docs: checkpoint repair findings and qualification scope [skip ci]"
+    },
+    {
+      "branch": "codex/review-followups-20261129",
+      "sha": "9e59cfdd3629a2698a29679f27ca2c5bee0c3137",
+      "committedAt": "2026-11-29T23:08:20+01:00",
+      "subject": "test: cover valid and malformed Pascal sets and retain error-test timeout logs"
+    },
+    {
+      "branch": "codex/tempfile-failures-20261129",
+      "sha": "1feaadf8e376f88e75f674c69872e9005990ab18",
+      "committedAt": "2026-11-29T23:54:47+01:00",
+      "subject": "Contain retained compiler objects in the host test workspace"
+    },
+    {
+      "branch": "codex/wasm-languages-20261130",
+      "sha": "bf7e6db1a4ebab67bbb30ba2effad095098b6c16",
+      "committedAt": "2026-11-30T16:15:41+01:00",
+      "subject": "Integrate current main after the i51 M3.5 merge"
+    },
+    {
+      "branch": "codex/wasm-offline-20261130",
+      "sha": "24be9949d40c6f69933942a185207412c9ec1bf2",
+      "committedAt": "2026-11-30T19:28:05+01:00",
+      "subject": "Merge current main into offline Wasm candidate"
+    },
+    {
+      "branch": "default",
+      "sha": "13eee468bcae3f8374efb3413ed8f4cd4b340a1b",
+      "committedAt": "2026-12-03T08:22:36+01:00",
+      "subject": "Merge pull request #128 from CrispStrobe/fix/dos386-full-width-realloc-stack"
+    },
+    {
+      "branch": "dist2",
+      "sha": "3f3bddef8fbb49521dbe72a585c32cd62984f77f",
+      "committedAt": "1985-02-17T00:57:20Z",
+      "subject": "fixup commit for tag 'dist2'"
+    },
+    {
+      "branch": "distr2",
+      "sha": "8d7ceb6d6ccc4f503db9ff65babc6be102799692",
+      "committedAt": "1987-08-26T13:58:31Z",
+      "subject": "fixup commit for tag 'distr2'"
+    },
+    {
+      "branch": "distr3",
+      "sha": "42e84d8dd2b6a2a7214d811f58bc2634b8edeb2f",
+      "committedAt": "1989-10-04T10:56:17Z",
+      "subject": "fixup commit for tag 'distr3'"
+    },
+    {
+      "branch": "docs/desktop-em-delivery-20261203",
+      "sha": "4d2a522d96b462c7f1e064ffaeb4a332eb0649d2",
+      "committedAt": "2026-12-03T16:29:32+01:00",
+      "subject": "Reconcile desktop and full EM roadmap with current merged work [skip ci]"
+    },
+    {
+      "branch": "docs/i51-plan-20261130",
+      "sha": "fe83c9a16be748966796478c08ae6726927aa37b",
+      "committedAt": "2026-11-30T09:02:31Z",
+      "subject": "doc: plan 8051/STC and Z80 bench support"
+    },
+    {
+      "branch": "docs/integer-printf-evidence-20261130",
+      "sha": "f2a7e88a6fa5cfc14e4a4acf4faae0db2670d474",
+      "committedAt": "2026-11-30T09:51:10+01:00",
+      "subject": "docs: bind printf closeout to the qualified source content [skip ci]"
+    },
+    {
+      "branch": "docs/runtime-archive-qualification-20261202",
+      "sha": "c567692ed0e57298c3539bee1dbdc71a3e0c5e4d",
+      "committedAt": "2026-12-03T00:18:53+01:00",
+      "subject": "docs: close completed delivery and prioritize scoped DOS86 execution [skip ci]"
+    },
+    {
+      "branch": "docs/scanf-qualification-20261130",
+      "sha": "ffd40bcfb0a9a33e393962add181f297e9b51d45",
+      "committedAt": "2026-11-30T08:57:57+01:00",
+      "subject": "Keep later BASIC and MCG integration outside scanner qualification"
+    },
+    {
+      "branch": "docs/shared-em-64bit-roadmap-20261203",
+      "sha": "e8af6ae41b3bccc99573f07e43026934511c39cb",
+      "committedAt": "2026-12-03T10:25:42+01:00",
+      "subject": "docs: reconcile shared roadmap with merged external EM pilot"
+    },
+    {
+      "branch": "docs/wasm-evidence-20261130",
+      "sha": "9d0fd4d9ed2ffd5db5501fcc09be359a9a9cff7a",
+      "committedAt": "2026-11-30T13:47:09+01:00",
+      "subject": "docs: record Wasm closing content identity"
+    },
+    {
+      "branch": "docs/wasm-languages-evidence-20261130",
+      "sha": "c9c3d037bb4dbd1c08c65407db5ebf569853eed7",
+      "committedAt": "2026-11-30T17:04:18+01:00",
+      "subject": "docs: link the live closing gate without rewriting historical CI snapshots"
+    },
+    {
+      "branch": "dtrg-6502",
+      "sha": "ee7bc0d5886a19e6ecaaa647fb4b6baa93917724",
+      "committedAt": "2023-01-08T21:03:10Z",
+      "subject": "Merge from master."
+    },
+    {
+      "branch": "dtrg-8080",
+      "sha": "63638bce98df08f84d248b0132763c155c5d8e36",
+      "committedAt": "2019-03-13T22:12:00+01:00",
+      "subject": "Turn lol; loc 1; adu w; stl into inl. (And for subtractions.)"
+    },
+    {
+      "branch": "dtrg-a68s",
+      "sha": "a450193bf60360b8b23c2ef81349ffa50f2fed89",
+      "committedAt": "2025-04-17T23:06:49+02:00",
+      "subject": "Merge from default."
+    },
+    {
+      "branch": "dtrg-ab",
+      "sha": "a71bef0febc4bb219d4c2ab432fdecde3268a734",
+      "committedAt": "2026-11-03T21:57:28+01:00",
+      "subject": "Strip out the weird conditional write code from llgen, as it's of no use  on modern systems and makes dealing with temporary directories  complicated."
+    },
+    {
+      "branch": "dtrg-b",
+      "sha": "be3865ce3dfaad1d751d81908bfc1a80f8545741",
+      "committedAt": "2024-11-04T21:37:52+01:00",
+      "subject": "Remove the B compiler driver configuration."
+    },
+    {
+      "branch": "dtrg-bcectomy",
+      "sha": "a7b0d7a473e99da686def22f00cb9f18ca9a82a8",
+      "committedAt": "2019-02-17T20:40:51+01:00",
+      "subject": "Spend the last rst on cheap fp loading; Star Trek goes to 39456 bytes.  Bodge in some experimental 8085 support, to see if that helps; Star Trek goes to 39302 bytes."
+    },
+    {
+      "branch": "dtrg-buildfailures",
+      "sha": "d568ffc5d09d6671ac9411b4e5e6151722dce8da",
+      "committedAt": "2020-06-11T18:23:44+02:00",
+      "subject": "Make sure that llgen zeroes memory after allocation."
+    },
+    {
+      "branch": "dtrg-clang",
+      "sha": "e6396f02a536fb015a2b557c1dabc00d8cad8a62",
+      "committedAt": "2016-10-30T16:31:08+01:00",
+      "subject": "Remove a bunch of bogus extern declarations for things like strcpy()."
+    },
+    {
+      "branch": "dtrg-cleanup",
+      "sha": "7cdd15259cd5f642f52e1af930914cd8f6b3bb98",
+      "committedAt": "2024-11-04T00:15:28+01:00",
+      "subject": "The compiler sanitisation features are too fragile to use by default, so turning them off."
+    },
+    {
+      "branch": "dtrg-cpp",
+      "sha": "4eb48b4274200698d54be839a5056fb83317009a",
+      "committedAt": "2024-10-18T21:31:21+02:00",
+      "subject": "Rename an io.h header file to fileio.h; this may be confusing Windows."
+    },
+    {
+      "branch": "dtrg-fixes",
+      "sha": "292e97c873291058dc7219814af956cdd6fdfb0f",
+      "committedAt": "2025-12-20T23:02:02+01:00",
+      "subject": "Build the readable em library correctly (previously it was generated compact code)."
+    },
+    {
+      "branch": "dtrg-graphcolouring",
+      "sha": "0ee1bb575ec0926f3eca14edfcb76f10a35e3dae",
+      "committedAt": "2018-10-25T04:46:19+02:00",
+      "subject": "Neuter a ghastly O(n^2) algorithm."
+    },
+    {
+      "branch": "dtrg-grind",
+      "sha": "7765383b60bf8abc7b16bbba974e96c5e5e59d79",
+      "committedAt": "2024-12-16T00:25:12+01:00",
+      "subject": "Add missing file."
+    },
+    {
+      "branch": "dtrg-installer",
+      "sha": "c2ae9be491f7e37387a879b1ff04ee17700c37f2",
+      "committedAt": "2024-02-26T22:45:45+01:00",
+      "subject": "Merge."
+    },
+    {
+      "branch": "dtrg-itoa",
+      "sha": "07a0fd423189c951c297fe15294a4696bb44b031",
+      "committedAt": "2025-07-30T21:10:49+01:00",
+      "subject": "Actually honour the radix parameter to itoa."
+    },
+    {
+      "branch": "dtrg-minixst",
+      "sha": "64836c7ce812f4b36908b9acf1c4323f0fa75445",
+      "committedAt": "2025-01-11T02:12:50+01:00",
+      "subject": "O_BINARY only exists on Windows."
+    },
+    {
+      "branch": "dtrg-osx",
+      "sha": "a463f96a0df4700ff5869b7a21fafac796e55b7f",
+      "committedAt": "2022-06-20T20:08:16+02:00",
+      "subject": "Add Windows dependencies."
+    },
+    {
+      "branch": "dtrg-pc86",
+      "sha": "17a39ab1505e289f31d0ee91b09f9ee6939e456a",
+      "committedAt": "2018-06-03T15:13:43+02:00",
+      "subject": "Modify the pc86 test harness to use 8086tiny instead of qemu. Sadly, some tests fail."
+    },
+    {
+      "branch": "dtrg-pcc",
+      "sha": "bdea2b175301d70788bfa4e9b685dc0f23ac6f13",
+      "committedAt": "2016-09-07T23:09:24+02:00",
+      "subject": "Ooops --- only emit an error in pass 2 or 3, or else we can't handle forward references."
+    },
+    {
+      "branch": "dtrg-powerpc",
+      "sha": "f83223158848ed87c09068b4be51972ef52df88a",
+      "committedAt": "2018-06-17T15:57:37+02:00",
+      "subject": "Remove c99isms. Fix Makefile glitch where optimisation was accidentally turned off."
+    },
+    {
+      "branch": "dtrg-simplify",
+      "sha": "cea6b9a140c93f947d4e6071204f064bfd184094",
+      "committedAt": "2024-12-09T02:41:03+01:00",
+      "subject": "Remember to open files in binary mode to avoid stupid translation issues."
+    },
+    {
+      "branch": "dtrg-spectrum",
+      "sha": "2b79a9bd85ea33b5e23b4e1a214b49a36dc09e67",
+      "committedAt": "2024-02-22T23:48:27+01:00",
+      "subject": "Add compiling but not necessarily working version of a Spectrum plat."
+    },
+    {
+      "branch": "dtrg-warnings",
+      "sha": "485b77017f1dd900f74162965b24388e03af72ff",
+      "committedAt": "2024-11-03T22:11:21+01:00",
+      "subject": "Don't use acct() on Haiku."
+    },
+    {
+      "branch": "dtrg-windowsd",
+      "sha": "96e06efefa39b7ccfa77e9d39129b8a2678ddc22",
+      "committedAt": "2024-10-18T22:14:33+02:00",
+      "subject": "Add missing dependency on aslod."
+    },
+    {
+      "branch": "dtrg-z80",
+      "sha": "7085141d4b796739a2eefced9912f04c4e4a11c2",
+      "committedAt": "2019-06-26T19:16:54+02:00",
+      "subject": "Archival checkin on Z80 mcg skeleton."
+    },
+    {
+      "branch": "evidence/em-library-reproducibility-20261201",
+      "sha": "ee0048699bdac77fbf98f66ff52772b8598bed90",
+      "committedAt": "2026-12-02T08:59:47+01:00",
+      "subject": "Record qualified non-forced main/default alignment"
+    },
+    {
+      "branch": "evidence/occam-retained-evidence-20261202",
+      "sha": "5d29c4a0bba34fb283a28fbf789bb54e333024a0",
+      "committedAt": "2026-12-02T06:57:48+01:00",
+      "subject": "audit: retain current-source Occam CI evidence for eight targets"
+    },
+    {
+      "branch": "evidence/sc01-data-models-20261203",
+      "sha": "7ff739aa7b8b9b82950bdcd7cadb496984fdc80a",
+      "committedAt": "2026-12-03T13:02:37+01:00",
+      "subject": "Preserve HTTP-compatible data model qualification evidence [skip ci]"
+    },
+    {
+      "branch": "evidence/sc01-em22-integration-20261203",
+      "sha": "d45e70782e6faae3fc7cabaa2c968900ac8b3916",
+      "committedAt": "2026-12-03T17:53:26+01:00",
+      "subject": "Retain PC86 reconciliation controls and independent release review [skip ci]"
+    },
+    {
+      "branch": "evidence/w64-sc01-integration-20261203",
+      "sha": "bf63b23d12dfcd139a6a2070b5581c8668b57542",
+      "committedAt": "2026-12-03T19:51:34+01:00",
+      "subject": "Save final reconciled sources, documentation proof and pending gates [skip ci]"
+    },
+    {
+      "branch": "evidence/wasm-cleanup-qualification-20261202",
+      "sha": "32b4352e01f4a8aae0ebb9b298c8b8a6b1df41ac",
+      "committedAt": "2026-12-02T06:46:35+01:00",
+      "subject": "evidence: preserve passed macOS artifacts and concurrent integration handoff"
+    },
+    {
+      "branch": "evidence/wasm-dos86-matrix-20261203",
+      "sha": "ade9c2ae45738e04c436ed84859db35b8c1f853a",
+      "committedAt": "2026-12-03T02:05:40+01:00",
+      "subject": "audit: preserve complete DOS86 matrices and promote verified execution totals [skip ci]"
+    },
+    {
+      "branch": "evidence/wasm-integrated-delivery-20261202",
+      "sha": "367032a917cdf8c552ed03ce2e385b74a903addc",
+      "committedAt": "2026-12-02T10:27:04+01:00",
+      "subject": "audit: preserve complete regeneration Occam and Windows qualification evidence [skip ci]"
+    },
+    {
+      "branch": "evidence/wasm-main-reconciliation-20261201",
+      "sha": "15576cbb672307a0df52adc7574db3b9b4edd090",
+      "committedAt": "2026-12-01T15:59:59+01:00",
+      "subject": "audit: close PDPV7 package qualification with bounded EM differences and current CI handoff [skip ci]"
+    },
+    {
+      "branch": "ez80",
+      "sha": "bd4ae38ac268ff284cd53534713866c63f2b0711",
+      "committedAt": "2024-02-21T01:06:44+01:00",
+      "subject": "Non-functioning attempt to make register corruption work with the new register allocator."
+    },
+    {
+      "branch": "feat/i51-asm51",
+      "sha": "60453f4acfd88ccc43fc7919bf66db74f04bebfb",
+      "committedAt": "2026-11-30T22:01:46Z",
+      "subject": "M5.1: Intel ASM51 / Keil A51 sources through ACK"
+    },
+    {
+      "branch": "feat/i51-m2-2b-emvm-20261130",
+      "sha": "3e77f3437269694b6728bebe0f190965eb8d22d7",
+      "committedAt": "2026-11-30T12:55:59Z",
+      "subject": "emvm platform: runtimes sized for 1-2 KB of RAM (I51-PLAN M2.2b)"
+    },
+    {
+      "branch": "feat/i51-m3-20261130",
+      "sha": "a6b7b807e16d056fb5d972093f91297fb27b2d79",
+      "committedAt": "2026-11-30T13:50:32Z",
+      "subject": "stc12/stc15: report stack and heap overflow as no-mem"
+    },
+    {
+      "branch": "feat/i51-m3-5-20261130",
+      "sha": "27a802f4620997106d4cccc163a680a02cb40e68",
+      "committedAt": "2026-11-30T14:41:10Z",
+      "subject": "mach/i51: bench examples and flasher compatibility (I51-PLAN M3.5)"
+    },
+    {
+      "branch": "feat/i51-m3-6-m3-7",
+      "sha": "0cc41a0c625e92ecb8822884ce4c392bcc418449",
+      "committedAt": "2026-11-30T15:17:44Z",
+      "subject": "mach/i51: stc89, stc15w and generic mcs51 platforms (I51-PLAN M3.6)"
+    },
+    {
+      "branch": "feat/i51-m3-8",
+      "sha": "5426880eb74a3906d7e69dae376c5ab7a1863138",
+      "committedAt": "2026-11-30T16:38:04Z",
+      "subject": "ci: build the circuit check's blink inside .obj"
+    },
+    {
+      "branch": "feat/i51-m3-9",
+      "sha": "8e0a9316ec719dc417ab5556b713df425b8eba31",
+      "committedAt": "2026-11-30T16:58:03Z",
+      "subject": "mach/i51/be: held top of stack (I51-PLAN M3.9, second round)"
+    },
+    {
+      "branch": "feat/i51-m3-9-args",
+      "sha": "d13d95523fcf70b93dd7ade8b295b094e51cdadd",
+      "committedAt": "2026-11-30T17:48:10Z",
+      "subject": "mach/i51/be: frameless leaf procedures (I51-PLAN M3.9, fourth round)"
+    },
+    {
+      "branch": "feat/i51-m3-9-held2",
+      "sha": "26f645669aea6ddf3ffa4ec3f2245f3bd9fb8dc0",
+      "committedAt": "2026-11-30T19:35:54Z",
+      "subject": "doc/I51-PLAN.md: per-test effect of the two-deep held stack, exactly"
+    },
+    {
+      "branch": "feat/i51-m3-9-locals",
+      "sha": "707d4b32fb42e84bef63e70e51e8e6b17da3c582",
+      "committedAt": "2026-11-30T17:16:07Z",
+      "subject": "mach/i51: locals of leaf procedures in idata (I51-PLAN M3.9, third round)"
+    },
+    {
+      "branch": "feat/i51-m3-9-regargs",
+      "sha": "9244106bf309237e6421ddd9e535415b90cea375",
+      "committedAt": "2026-11-30T18:25:44Z",
+      "subject": "mach/i51/be: register arguments for file-local leaves (I51-PLAN M3.9, fifth round)"
+    },
+    {
+      "branch": "feat/i51-m3-9-regargs2",
+      "sha": "93e3fc2fef7db48cf4c92b6f67439956b1346b57",
+      "committedAt": "2026-11-30T18:40:43Z",
+      "subject": "mach/i51: two register arguments; .loi2 in registers (I51-PLAN M3.9, sixth round)"
+    },
+    {
+      "branch": "feat/i51-m5-1-sdas",
+      "sha": "54807891b784bfaeae69fa978a11142a60561cb5",
+      "committedAt": "2026-11-30T21:29:39Z",
+      "subject": "M5.1: sdas8051 sources through ACK, byte-identical"
+    },
+    {
+      "branch": "feat/i51-m5-2-debug",
+      "sha": "556db155028204d637d4f1bd5475f2b70188f9f3",
+      "committedAt": "2026-11-30T20:29:27Z",
+      "subject": "mach/i51: line labels and debug artifacts (I51-PLAN M5.2, ACK half)"
+    },
+    {
+      "branch": "feat/i51-regalloc",
+      "sha": "f0de76324900af54924396ae03befad79fb5fe21",
+      "committedAt": "2026-11-30T22:26:42Z",
+      "subject": "Merge main into feat/i51-regalloc (M5.1: sdas8051 through ACK)"
+    },
+    {
+      "branch": "feat/wasm-external-em22",
+      "sha": "23e432a07b4e4f0ffab03765b6382c195f2f0726",
+      "committedAt": "2026-12-03T14:44:25+01:00",
+      "subject": "Merge remote-tracking branch 'origin/main' into feat/wasm-external-em22"
+    },
+    {
+      "branch": "feat/wasm-external-em22-dos",
+      "sha": "c31f096360b74946ff8ee21c161cf0f5c65084c1",
+      "committedAt": "2026-12-03T19:04:35+01:00",
+      "subject": "Expose MS-DOS as an external EM22 target in ACK Wasm"
+    },
+    {
+      "branch": "feat/wasm-external-em22-pc86",
+      "sha": "e25ea3942d14de7a4eaeb6d694adc8b8e2e33fe1",
+      "committedAt": "2026-12-03T17:23:28+01:00",
+      "subject": "Qualify external EM22 PC/XT images in the Wasm package"
+    },
+    {
+      "branch": "fix/ack-release-emulator-checkout",
+      "sha": "f15258c9f73ece1f99d0f7cbf67a4999c03366d5",
+      "committedAt": "2026-12-02T15:25:05+01:00",
+      "subject": "Fetch the pinned emulator without inspecting corpus submodules"
+    },
+    {
+      "branch": "fix/bem-eof-goto-clear-20261130",
+      "sha": "95a3f3b28459d6894a2cf30ae4b7aab4824dc535",
+      "committedAt": "2026-11-30T16:07:30+01:00",
+      "subject": "em_bem: handle EOF without newline, GO TO/GO SUB, and MBASIC CLEAR arguments"
+    },
+    {
+      "branch": "fix/brickwright-em-release-qualification",
+      "sha": "cf702c5875a56605e897a7d3c98e790303e44766",
+      "committedAt": "2026-12-03T12:35:21+01:00",
+      "subject": "Qualify external EM44 in Brickwright Wasm releases"
+    },
+    {
+      "branch": "fix/dos386-full-width-realloc-stack",
+      "sha": "632f934dba00c7dd3e16f9d62a7ec72fc36922a6",
+      "committedAt": "2026-12-03T07:04:34+01:00",
+      "subject": "Initialize full DOS386 stack pointer during DPMI realloc"
+    },
+    {
+      "branch": "fix/i51-leaf-rtt",
+      "sha": "6b57b4d2f631ddb39cf7bcbf2873adea3b513ad5",
+      "committedAt": "2026-11-30T20:02:02Z",
+      "subject": "mach/i51/be: a procedure with rtt is never a frameless leaf"
+    },
+    {
+      "branch": "fix/i51-volatile-setjmp-20261203",
+      "sha": "bb6ac71199b7249f70a712db98fb3e944fe636d7",
+      "committedAt": "2026-12-03T22:02:06+01:00",
+      "subject": "Preserve source-bound Windows qualification for the i51 repair [skip ci]"
+    },
+    {
+      "branch": "fix/i86-idiv-min-by-one-20261203",
+      "sha": "90c67aeaed789775b97b0ce49e5c556893ad0937",
+      "committedAt": "2026-12-03T23:09:53Z",
+      "subject": "Skip the 8086 idiv for a divisor of 1"
+    },
+    {
+      "branch": "fix/pc-set-error-type-20261129",
+      "sha": "94ea443278d7cece24c47a9e3c0cdf66ed9a3c2d",
+      "committedAt": "2026-11-29T23:02:10+01:00",
+      "subject": "em_pc: avoid crash when set element or set base type is error_type"
+    },
+    {
+      "branch": "fix/ppc-large-frames-20261130",
+      "sha": "82f4046a29fa5b266442e6aecf283f1cea61a7e5",
+      "committedAt": "2026-11-30T11:30:37+01:00",
+      "subject": "Support large stack frames on PowerPC"
+    },
+    {
+      "branch": "fix/stable-runtime-archive-order",
+      "sha": "4824d11ee55cde078fabeabac2f33cccf014ff18",
+      "committedAt": "2026-12-02T18:14:15+01:00",
+      "subject": "Reconcile current compiler and run archive release regressions before merge"
+    },
+    {
+      "branch": "fix/wasm-filesystem-decode",
+      "sha": "14377d4aa909140c6e9e319fad992a31b6b8d242",
+      "committedAt": "2026-12-01T17:18:00+01:00",
+      "subject": "Decode the packaged Wasm filesystem into typed arrays directly"
+    },
+    {
+      "branch": "gh-pages",
+      "sha": "840b61fe58561380dcd2a5174a3c6c98bfe17038",
+      "committedAt": "2022-08-19T21:04:53+02:00",
+      "subject": "Update documentation."
+    },
+    {
+      "branch": "hs",
+      "sha": "f02016aac6d8e277800fa472d9000232ad1555a0",
+      "committedAt": "2015-06-18T23:39:29+02:00",
+      "subject": "Rename branch."
+    },
+    {
+      "branch": "kernigh-linuxppc",
+      "sha": "12643f17401f031f7301af9c373d44b51bbe28ab",
+      "committedAt": "2018-03-08T18:51:07-05:00",
+      "subject": "Solve some gcc warnings in ego."
+    },
+    {
+      "branch": "kernigh-osx",
+      "sha": "6cbea83f7f969910b97e283297a83979634da190",
+      "committedAt": "2016-12-05T20:13:29-05:00",
+      "subject": "Don't share as, ncg, top between Linux and Mac OS X."
+    },
+    {
+      "branch": "kernigh-pr",
+      "sha": "12643f17401f031f7301af9c373d44b51bbe28ab",
+      "committedAt": "2018-03-08T18:51:07-05:00",
+      "subject": "Solve some gcc warnings in ego."
+    },
+    {
+      "branch": "kernigh-pr-osx",
+      "sha": "3fe285f8f8fcff0fd32de4c971400503d72158e0",
+      "committedAt": "2016-12-05T21:06:38+01:00",
+      "subject": "Fix some shell issues that would occasionally cause hangs if no tests failed."
+    },
+    {
+      "branch": "kernigh-stdc",
+      "sha": "760da1f421a2fd5f35fdc597dd389dcd332a8c5a",
+      "committedAt": "2017-11-17T17:52:37-05:00",
+      "subject": "Fix build with gcc."
+    },
+    {
+      "branch": "less_self_calls",
+      "sha": "b7441b123e4e5a5ab0da8bc98aa228af7da61038",
+      "committedAt": "2015-06-18T23:39:27+02:00",
+      "subject": "Rename branch."
+    },
+    {
+      "branch": "llgen-1-0",
+      "sha": "5cb054f106ba6c7b6db357607c2719c6dba94900",
+      "committedAt": "2006-02-04T00:57:05Z",
+      "subject": "fixup commit for tag 'llgen-1-0'"
+    },
+    {
+      "branch": "main",
+      "sha": "5c3397562c445045bc0b906ef22dd87c2696dc59",
+      "committedAt": "2026-12-04T01:11:49+01:00",
+      "subject": "Merge pull request #152 from CrispStrobe/fix/i86-idiv-min-by-one-20261203"
+    },
+    {
+      "branch": "mcg2",
+      "sha": "f7265a4c5c2a315f7f8c3469dd7134d7cb1f2c03",
+      "committedAt": "2023-06-20T00:00:41+02:00",
+      "subject": "First draft of the structure of a new register allocator."
+    },
+    {
+      "branch": "no_marshalling_hooks_branch",
+      "sha": "2bef92cf9784d13d1a169f8bf0720a964929a441",
+      "committedAt": "2015-06-18T23:39:27+02:00",
+      "subject": "Rename branch."
+    },
+    {
+      "branch": "oct-1",
+      "sha": "dc2a339e09386c2952c802ae1095c8d47ddac8e7",
+      "committedAt": "1994-12-06T09:12:22Z",
+      "subject": "fixup commit for tag 'oct-1'"
+    },
+    {
+      "branch": "pcc-import",
+      "sha": "c769bdecf8c5bc9f5dc3bf8cbbe2f060727590a0",
+      "committedAt": "2016-09-06T22:05:28+02:00",
+      "subject": "Update pcc from upstream."
+    },
+    {
+      "branch": "perf/i51-float-cycles",
+      "sha": "9203a556d8f17c8fbf990b480cb108e1b6984725",
+      "committedAt": "2026-12-03T09:30:44Z",
+      "subject": "doc: I51-PLAN M3.17 float runtime cycles; parity sweep regenerated"
+    },
+    {
+      "branch": "perf/i51-round-3",
+      "sha": "86472a9116c6750db79524a144ba7e86c5a5f254",
+      "committedAt": "2026-12-03T19:35:04Z",
+      "subject": "doc: I51-PLAN M3.20, I51-PARITY from CI after the cycle work"
+    },
+    {
+      "branch": "perf/i51-round-4",
+      "sha": "02a859ee5576fb9b1e5e8c8d5be9311b7df257b0",
+      "committedAt": "2026-12-03T23:36:30Z",
+      "subject": "doc: I51-PLAN M3.21, I51-PARITY from CI [skip ci]"
+    },
+    {
+      "branch": "perf/i51-size-gaps-2",
+      "sha": "557e48c6b54aa1a68a11000cbcfa16131c9e31fa",
+      "committedAt": "2026-12-03T17:45:56Z",
+      "subject": "doc: I51-PARITY rows from CI (libc built with the new back end) [skip ci]"
+    },
+    {
+      "branch": "release-5-6",
+      "sha": "cf1a80ecb6f216fd01d58ce8020bdec4d24da1e7",
+      "committedAt": "2005-06-24T23:20:42Z",
+      "subject": "fixup commit for tag 'release-5-6'"
+    },
+    {
+      "branch": "release-6-0-pre-1",
+      "sha": "2d80c1d2c81660d3d68d93549990cafa74943747",
+      "committedAt": "2007-02-25T22:49:23Z",
+      "subject": "fixup commit for tag 'release-6-0-pre-1'"
+    },
+    {
+      "branch": "release-6-0-pre-3",
+      "sha": "58e5e12eadb9f3e70b99859a15919dc13b3da081",
+      "committedAt": "2007-04-29T23:09:25Z",
+      "subject": "fixup commit for tag 'release-6-0-pre-3'"
+    },
+    {
+      "branch": "release-6-0-pre-4",
+      "sha": "7273130b4cfff9a29b6bdcc89b09fac135cb6804",
+      "committedAt": "2010-08-04T18:04:08Z",
+      "subject": "fixup commit for tag 'release-6-0-pre-4'"
+    },
+    {
+      "branch": "saniya_data_parallel_version",
+      "sha": "c424e6b650349b7f8244a7222749cca426015b59",
+      "committedAt": "2015-06-18T23:39:26+02:00",
+      "subject": "Rename branch."
+    },
+    {
+      "branch": "stable_2",
+      "sha": "fd651d83be3fa22649ab10fb1f50532668bffa84",
+      "committedAt": "2015-06-18T23:39:26+02:00",
+      "subject": "Rename branch."
+    },
+    {
+      "branch": "test/brickwright-wasm-i51-release-gate",
+      "sha": "b9b84321c22c0685c1fedfe4eac487522ee74f4e",
+      "committedAt": "2026-12-02T13:36:40+01:00",
+      "subject": "Run all five i51 firmware targets before publishing ACK Wasm"
+    },
+    {
+      "branch": "test/language-runtime-matrix-20261201",
+      "sha": "3c130ae7b0260a29406665f75ed1499109ce5f35",
+      "committedAt": "2026-12-01T21:11:33+01:00",
+      "subject": "Add a Pascal/BASIC Linux link and runtime smoke matrix"
+    },
+    {
+      "branch": "unlabeled-1.1.1",
+      "sha": "b6ff056a52629fe6f4583483c4796ca9a5080404",
+      "committedAt": "2015-06-18T23:39:28+02:00",
+      "subject": "Rename branch."
+    },
+    {
+      "branch": "unlabeled-1.2.1",
+      "sha": "8f5c67b2255d7f469033eb97e8cb520b67845af8",
+      "committedAt": "2015-06-18T23:39:30+02:00",
+      "subject": "Rename branch."
+    },
+    {
+      "branch": "unlabeled-2.1.1",
+      "sha": "b353cb77515adb3ad5ad74bf4e53637f829ae148",
+      "committedAt": "2015-06-18T23:39:28+02:00",
+      "subject": "Rename branch."
+    },
+    {
+      "branch": "unlabeled-2.17.1",
+      "sha": "2be9641058b125af16bbc052fb11ede31329d68b",
+      "committedAt": "2015-06-18T23:39:29+02:00",
+      "subject": "Rename branch."
+    },
+    {
+      "branch": "unlabeled-2.2.1",
+      "sha": "b41a45cd26e107dac4f4404b987e8a6ddb8a8918",
+      "committedAt": "2015-06-18T23:39:28+02:00",
+      "subject": "Rename branch."
+    },
+    {
+      "branch": "unlabeled-2.4.1",
+      "sha": "0bebc8f2de28cadfc6205b630a8d47fa8ad6059a",
+      "committedAt": "2015-06-18T23:39:27+02:00",
+      "subject": "Rename branch."
+    },
+    {
+      "branch": "unlabeled-2.6.1",
+      "sha": "eebf6cca3322ece615988f0679dfdb15faae72f0",
+      "committedAt": "2015-06-18T23:39:29+02:00",
+      "subject": "Rename branch."
+    },
+    {
+      "branch": "unlabeled-2.8.1",
+      "sha": "1535c43648423eeedd4ff06cc1af3fe7e0efe2b1",
+      "committedAt": "2015-06-18T23:39:29+02:00",
+      "subject": "Rename branch."
+    },
+    {
+      "branch": "windows",
+      "sha": "b1e928be1613af93e35d1bf838f33d097b896b56",
+      "committedAt": "2024-02-25T22:26:22+01:00",
+      "subject": "Set up ucrt more better."
+    },
+    {
+      "branch": "work/em-int-budget-20261203",
+      "sha": "f6f5072f246d153b089c36af42b7bb7241b68a20",
+      "committedAt": "2026-12-03T12:37:21Z",
+      "subject": "Add a deterministic instruction budget to em_int and the EM runner"
+    },
+    {
+      "branch": "work/em-library-reproducibility-20261201",
+      "sha": "0eeb578394a316568ac47bc220f9539fe01fa67c",
+      "committedAt": "2026-12-01T20:19:54+01:00",
+      "subject": "docs: record reconciled EM library work, qualification limits and recovered evidence"
+    },
+    {
+      "branch": "work/em64-arithmetic-20261203",
+      "sha": "1c33bb44a9a9a7390485efab8688050c98e8607f",
+      "committedAt": "2026-12-04T04:22:37+01:00",
+      "subject": "Reconcile current i51 and 8086 fixes with the complete EM64 candidates [skip ci]"
+    },
+    {
+      "branch": "work/em64-values-20261203",
+      "sha": "55b684ba37ca87bd9177c588c2a19c7ab48295f1",
+      "committedAt": "2026-12-03T21:58:32+01:00",
+      "subject": "Preserve qualification closeout and reconciled EM64 replay [skip ci]"
+    },
+    {
+      "branch": "work/external-em-ingress-20261203",
+      "sha": "513321930ef8b3249ceb4cea0df62386f042d5fc",
+      "committedAt": "2026-12-03T08:23:14Z",
+      "subject": "Run ACK in the output directory so external EM builds leave the source tree clean"
+    },
+    {
+      "branch": "work/external-em22-20261203",
+      "sha": "81d6fd9d375ec178a93694e0d91f6deb1306c9d4",
+      "committedAt": "2026-12-03T12:04:18Z",
+      "subject": "Qualify the EM22 model for external EM ingress"
+    },
+    {
+      "branch": "work/external-em22-msdos86-20261203",
+      "sha": "c1db56815c1dc2b68b17b07e3422574f6b8cd22c",
+      "committedAt": "2026-12-03T16:47:07Z",
+      "subject": "Bound DOS host capture and keep the expected exit on re-verification"
+    },
+    {
+      "branch": "work/external-em22-pc86-20261203",
+      "sha": "407892f682f65fee4fc2348a1b8d70a3a9f82b2f",
+      "committedAt": "2026-12-03T14:20:31Z",
+      "subject": "Reflow the external-EM README paragraph"
+    },
+    {
+      "branch": "work/minix68k-c-pilot-20261203",
+      "sha": "a6d738d9c168ab4c01394b64383b8ae623d3d7d7",
+      "committedAt": "2026-12-03T07:20:37+01:00",
+      "subject": "docs: retain MINIX candidate identity and concurrent DOS386 review [skip ci]"
+    },
+    {
+      "branch": "work/mips-wasm-repeatable-20261201",
+      "sha": "b2eb1a570956384c777ccbd5b9dd8b24904e5096",
+      "committedAt": "2026-12-01T18:49:40+01:00",
+      "subject": "Reconcile combined MIPS and host qualification with current main"
+    },
+    {
+      "branch": "work/sc01-data-models-20261203",
+      "sha": "b41bc840e517ec1abeb1805c1c74e44492d357b4",
+      "committedAt": "2026-12-03T19:36:21+01:00",
+      "subject": "Preserve merged i51 and linker work in SC01 review [skip ci]"
+    },
+    {
+      "branch": "work/w64-integer-boundaries-20261203",
+      "sha": "0f881c242080e0a561dd82c7e9bf9a5a06289a3e",
+      "committedAt": "2026-12-03T21:56:00+01:00",
+      "subject": "Close out 68ea qualification and record the new corrected candidate [skip ci]"
+    },
+    {
+      "branch": "work/wasm-all-targets-20261130",
+      "sha": "5095867280772b714c17ae0b685c55fb9e20a7d3",
+      "committedAt": "2026-12-01T12:46:45Z",
+      "subject": "Merge main into the all-target Wasm branch"
+    },
+    {
+      "branch": "work/wasm-api-recovery-20261130",
+      "sha": "ef854e0265759a6cf4e58fcb651c5033e7491238",
+      "committedAt": "2026-11-30T20:16:01+01:00",
+      "subject": "test(wasm): handle subset editor packages and reject symlink oracles"
+    },
+    {
+      "branch": "work/wasm-dos386-matrix-20261203",
+      "sha": "384452e538b35310377ba66315b5d17a60165ddb",
+      "committedAt": "2026-12-03T06:39:42+01:00",
+      "subject": "Qualify full DOS386 matrix and preserve independently replayed CI evidence [skip ci]"
+    },
+    {
+      "branch": "work/wasm-dos86-matrix-20261203",
+      "sha": "ade9c2ae45738e04c436ed84859db35b8c1f853a",
+      "committedAt": "2026-12-03T02:05:40+01:00",
+      "subject": "audit: preserve complete DOS86 matrices and promote verified execution totals [skip ci]"
+    },
+    {
+      "branch": "work/wasm-em-ingress-20261203",
+      "sha": "be027e8e8bc525dea069a36612a2ee77bb734e42",
+      "committedAt": "2026-12-03T09:25:02Z",
+      "subject": "Admit external EM in the Wasm compiler and add a public full-EM runner"
+    },
+    {
+      "branch": "work/wasm-em-repeatability-20261201",
+      "sha": "f742236009b07a3ee2a1772fcd5776107a25906d",
+      "committedAt": "2026-12-01T19:36:24+01:00",
+      "subject": "ci: require fresh EM library regeneration after hosted package qualification"
+    },
+    {
+      "branch": "work/wasm-host-continuation-20261201",
+      "sha": "d5022011462dec4d4f78b53267c073379937964b",
+      "committedAt": "2026-12-01T16:17:51+01:00",
+      "subject": "Document and retain WASM request and offline qualification"
+    },
+    {
+      "branch": "work/wasm-language-gaps-20261130",
+      "sha": "ef523b0758b45c60fcab7e25e8a2ca4b29018c21",
+      "committedAt": "2026-12-01T15:24:50+01:00",
+      "subject": "Reconcile WASM hosting with merged PDPV7 signal fix"
+    },
+    {
+      "branch": "work/wasm-matrix-recovery-20261130",
+      "sha": "3ebc36736ee9df654a29a86f3b5a4ed8466c7119",
+      "committedAt": "2026-11-30T20:15:02+01:00",
+      "subject": "wasm: accept declared language subsets and bind matrix process status"
+    },
+    {
+      "branch": "work/wasm-package-recovery-20261130",
+      "sha": "7e56ef08fb27a08d2438fdfb0a8ba7babf508e31",
+      "committedAt": "2026-11-30T20:14:11+01:00",
+      "subject": "docs(wasm): expose concrete target limits to capability clients"
+    },
+    {
+      "branch": "zu2-emu6800",
+      "sha": "e2b8397041a0653093389c65564007c6e614df41",
+      "committedAt": "2025-12-20T18:33:28+01:00",
+      "subject": "Merge."
+    },
+    {
+      "branch": "zzz-old-reloppc",
+      "sha": "34bfd8a81495f9ad793ba8f028e5ee3f085e9e87",
+      "committedAt": "2017-02-07T14:55:51-05:00",
+      "subject": "Use ha16/lo16 to load or store 1, 2, 8 bytes from labels."
+    }
+  ]
+}

@@ -1,0 +1,138 @@
+{
+  "schema": "ack-continuation-artifact-review-status-v1",
+  "recordedUtc": "2026-12-03 20:25:23 UTC",
+  "implementation": "68ea90ee35ea307e9a7d95fd6a3e03864f769403",
+  "implementationTree": "50332b29b07e97d3fb745a96b21e63cff1894ad8",
+  "overallIntegrationStatus": "pending macOS retry completion and its retained-artifact review",
+  "independentArtifactReview": {
+    "hostedPackage": {
+      "status": "passed",
+      "packagePayloads": 150,
+      "filesystemPayloads": 551,
+      "sourceDescriptors": 24,
+      "linkedLayoutCases": 46,
+      "requiredFrontendRefusals": 46
+    },
+    "targetMatrix": {
+      "status": "passed",
+      "assertions": 78675,
+      "rehashedFiles": 9324,
+      "hostedNativeByteComparisons": 2368,
+      "retainedArtifactInstances": 4144,
+      "crossReportNativeByteComparisons": 1184,
+      "cellsPerHost": 592,
+      "executionsPerHost": 460,
+      "exclusionsPerHost": 132,
+      "hosts": [
+        "Node",
+        "Chromium",
+        "Firefox",
+        "WebKit"
+      ],
+      "guestExecutionLocation": "native runners; browser-side guest execution is not claimed"
+    },
+    "numerical": {
+      "status": "passed",
+      "assertions": 8555,
+      "wideCells": 84,
+      "wideSourceInstances": 306,
+      "wideBinaries": 84,
+      "wideStreams": 528,
+      "diagnosticsPerTarget": 147,
+      "wrongOracleControls": 6
+    },
+    "windows": {
+      "status": "passed with recorded provenance limits",
+      "actualCheckout": "d42044089a6b8bebc420cdc2eb4a7f6fe26cf385",
+      "sameGitTreeVerified": true,
+      "frontendControls": 145,
+      "processControls": 2,
+      "rawTree": null,
+      "rawStatus": [
+        "?? ack-setup.exe"
+      ],
+      "trackedDiffEmpty": true,
+      "architectureInferred": false
+    },
+    "nativeDelivery": {
+      "status": "passed",
+      "linuxInstalledEntriesRehashed": 770,
+      "linuxRelocationChecks": 32,
+      "linuxRelocationExecutions": 16,
+      "linuxRelocationLinkOnly": 16,
+      "windowsInstallerBytesVerified": 3718202,
+      "actualWindowsInstallationClaimed": false
+    }
+  },
+  "evidence": [
+    {
+      "path": "hosted-artifact-review.json",
+      "blob": "605aa6ec880e06fc610de444e3ebe3e7160be327"
+    },
+    {
+      "path": "numerical-review.json.gz",
+      "blob": "7ea5d254fe0ac86a576a39d302512bbac2f713db"
+    },
+    {
+      "path": "windows-diagnostics-review.json",
+      "blob": "fc68a808e9f1ab00a6c0f9e0e21e0f72940c08c5"
+    },
+    {
+      "path": "target-matrix-review.json",
+      "blob": "389b3c4f4343d29d8d118484133de774376829c2"
+    },
+    {
+      "path": "review-numerical-68ea.py",
+      "blob": "771403d9b878c379225fe8f95869e97ad9f1e28e"
+    },
+    {
+      "path": "numerical-binding-only.patch",
+      "blob": "05b3179ccf8905b64541269855d890b3ddf14623"
+    },
+    {
+      "path": "native-delivery-review.json",
+      "blob": "1413ef0c507aeee5f3a31ede9cc5be71285a8138"
+    },
+    {
+      "path": "verify-native-delivery.py",
+      "blob": "abdd93b3093152d3e033aae5291740328a64cd42"
+    },
+    {
+      "path": "artifact-15762029836.zip",
+      "blob": "55c11f8ab9e818c93191d5dd1f60ab50e463a6b3"
+    }
+  ],
+  "reproduction": {
+    "unchangedAuditorsCommit": "3c037a510145c7510e0e64c3490d8bb846172667",
+    "unchangedAuditorsDirectory": "doc/audit/2026-12-03/w64-integers/reconciliation/pc86-integration/completed-2bb",
+    "unchangedAuditors": [
+      "verify-hosted-artifact.py",
+      "verify-native-artifact.py",
+      "review-target-matrix.py"
+    ],
+    "numericalOriginalCommit": "0bccf50866e0594b3a4a65a82398811252f6ebe3",
+    "numericalOriginalPath": "doc/audit/2026-12-03/w64-integers/reconciliation/pc86-integration/numerical/review-numerical.py",
+    "numericalChanges": "Only exact source/tree/ZIP-size/ZIP-hash/run/job/artifact bindings changed; all verification predicates unchanged; patch retained."
+  },
+  "interruption": {
+    "firstHostedAuditRecovered": "exit0, then repeated unchanged to reconstruct lost report",
+    "firstMatrixAudit": "exit137 during execution-environment loss; no semantic failure result",
+    "repeatedMatrixAudit": "unchanged auditor, current authenticated artifact, exit0",
+    "gateWaivers": false
+  },
+  "macRetry": {
+    "run": 47175863337,
+    "attempt": 2,
+    "job": 144561867921,
+    "latestObserved": "in_progress at make after six successful steps",
+    "runner": "GitHub Actions 1000546787",
+    "label": "macos-latest",
+    "actualArchitecture": "not inferred"
+  },
+  "limitations": [
+    "Current-source retained evidence was inspected; compilers and guest programs were not rerun by these audits.",
+    "Native compiler/emulator executable digests are receipt-bound except the independently hashed770-entry Linux installer inventory.",
+    "No full-EM integer64, native64 target, broad SC01 completion, or MINIX execution claim.",
+    "Do not overwrite initial incomplete intake; this progress record supersedes its uncollected-inner-audit status while preserving the original observation."
+  ]
+}

@@ -1,5 +1,8 @@
 #include "test.h"
 
+#define LLMIN (-9223372036854775807LL - 1LL)
+#define LLMAX 9223372036854775807LL
+
 /*
  * Test division and remainder.  Failure code will look like
  *  - 0x3d = id 0x3, 'd' for division
@@ -32,6 +35,17 @@ struct s_divrem {
 	{0x11, 0x864200000000LL, 0x10c840000000LL, 8LL, 0LL},
 	{0x12, 0x864200000000LL, 0x10c840000001LL, 7LL, 0x10c83ffffff9LL},
 	{0x13, 0x864200000000LL, 0x10c840001fffLL, 7LL, 0x10c83fff2007LL},
+	/* The signed helpers pass |LLMIN| = 2**63 to unsigned division. */
+	{0x21, LLMIN, LLMIN, 1LL, 0LL},
+	{0x22, LLMAX, LLMIN, 0LL, LLMAX},
+	{0x23, LLMIN + 1LL, LLMIN, 0LL, LLMIN + 1LL},
+	{0x24, -1LL, LLMIN, 0LL, -1LL},
+	{0x25, 0LL, LLMIN, 0LL, 0LL},
+	{0x26, 1LL, LLMIN, 0LL, 1LL},
+	{0x27, LLMIN, 1LL, LLMIN, 0LL},
+	{0x28, LLMIN, 2LL, -4611686018427387904LL, 0LL},
+	{0x29, LLMIN, -2LL, 4611686018427387904LL, 0LL},
+	{0x2a, LLMIN, LLMAX, -1LL, -1LL},
 };
 
 struct u_divrem {
@@ -46,6 +60,26 @@ struct u_divrem {
 	{0x83, 3000000000000010ULL, 1000000000000ULL, 3000ULL, 10ULL},
 	{0x91, 0x8000000000000000ULL, 3ULL, 0x2aaaaaaaaaaaaaaaULL, 2ULL},
 	{0x92, 0xffffffffffffffffULL, 3ULL, 0x5555555555555555ULL, 0ULL},
+	/* Divisors with bit 63 set must not use a 32-bit SHRD count. */
+	{0xa1, 0ULL, 0x8000000000000000ULL, 0ULL, 0ULL},
+	{0xa2, 0x7fffffffffffffffULL, 0x8000000000000000ULL,
+	 0ULL, 0x7fffffffffffffffULL},
+	{0xa3, 0x8000000000000000ULL, 0x8000000000000000ULL, 1ULL, 0ULL},
+	{0xa4, 0x8000000000000001ULL, 0x8000000000000000ULL, 1ULL, 1ULL},
+	{0xa5, 0xffffffffffffffffULL, 0x8000000000000000ULL,
+	 1ULL, 0x7fffffffffffffffULL},
+	{0xa6, 0x8000000000000000ULL, 0x8000000000000001ULL,
+	 0ULL, 0x8000000000000000ULL},
+	{0xa7, 0xffffffffffffffffULL, 0x8000000000000001ULL,
+	 1ULL, 0x7ffffffffffffffeULL},
+	{0xa8, 0xffffffffffffffffULL, 0xffffffffffffffffULL, 1ULL, 0ULL},
+	{0xa9, 0xfffffffffffffffeULL, 0xffffffffffffffffULL,
+	 0ULL, 0xfffffffffffffffeULL},
+	/* Preserve the normalization route immediately below the boundary. */
+	{0xaa, 0xffffffffffffffffULL, 0x7fffffffffffffffULL, 2ULL, 1ULL},
+	{0xab, 0x7fffffffffffffffULL, 0x7fffffffffffffffULL, 1ULL, 0ULL},
+	{0xac, 0x7ffffffffffffffeULL, 0x7fffffffffffffffULL,
+	 0ULL, 0x7ffffffffffffffeULL},
 };
 
 #define LEN(ary) (sizeof(ary) / sizeof(ary[0]))

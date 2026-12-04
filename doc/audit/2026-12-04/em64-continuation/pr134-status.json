@@ -1,0 +1,283 @@
+{
+  "schemaVersion": 1,
+  "observedAtUtc": "2026-12-04 03:24:05 UTC",
+  "repository": "CrispStrobe/ack",
+  "pr": 134,
+  "requestedSourceSha": "333e3903f0c44f0f2d051d59b58579239dd61b38",
+  "observationBoundary": "Workflow status and step metadata from GitHub; current-job actual checkout and artifacts were not audited in this read-only status check.",
+  "pushRuns": [
+    {
+      "id": 47199427035,
+      "name": "Brickwright DOS and CP/M compile matrix",
+      "status": "completed",
+      "conclusion": "success",
+      "run_number": 780,
+      "jobs_url": "https://api.github.com/repos/CrispStrobe/ack/actions/runs/47199427035/jobs",
+      "logs_url": "https://api.github.com/repos/CrispStrobe/ack/actions/runs/47199427035/logs",
+      "workflow_id": 434357050
+    },
+    {
+      "id": 47199427057,
+      "name": "Wasm hosted compiler",
+      "status": "completed",
+      "conclusion": "success",
+      "run_number": 651,
+      "jobs_url": "https://api.github.com/repos/CrispStrobe/ack/actions/runs/47199427057/jobs",
+      "logs_url": "https://api.github.com/repos/CrispStrobe/ack/actions/runs/47199427057/logs",
+      "workflow_id": 435551110
+    },
+    {
+      "id": 47199426872,
+      "name": "cuf64 runtime",
+      "status": "completed",
+      "conclusion": "success",
+      "run_number": 1018,
+      "jobs_url": "https://api.github.com/repos/CrispStrobe/ack/actions/runs/47199426872/jobs",
+      "logs_url": "https://api.github.com/repos/CrispStrobe/ack/actions/runs/47199426872/logs",
+      "workflow_id": 434653984
+    },
+    {
+      "id": 47199426853,
+      "name": "C/C++ CI",
+      "status": "completed",
+      "conclusion": "success",
+      "run_number": 1099,
+      "jobs_url": "https://api.github.com/repos/CrispStrobe/ack/actions/runs/47199426853/jobs",
+      "logs_url": "https://api.github.com/repos/CrispStrobe/ack/actions/runs/47199426853/logs",
+      "workflow_id": 434357052
+    }
+  ],
+  "prRuns": [
+    {
+      "id": 47199440737,
+      "name": "C/C++ CI",
+      "status": "completed",
+      "conclusion": "failure",
+      "run_number": 1100,
+      "jobs_url": "https://api.github.com/repos/CrispStrobe/ack/actions/runs/47199440737/jobs",
+      "logs_url": "https://api.github.com/repos/CrispStrobe/ack/actions/runs/47199440737/logs",
+      "workflow_id": 434357052
+    },
+    {
+      "id": 47199441073,
+      "name": "cuf64 runtime",
+      "status": "completed",
+      "conclusion": "success",
+      "run_number": 1019,
+      "jobs_url": "https://api.github.com/repos/CrispStrobe/ack/actions/runs/47199441073/jobs",
+      "logs_url": "https://api.github.com/repos/CrispStrobe/ack/actions/runs/47199441073/logs",
+      "workflow_id": 434653984
+    },
+    {
+      "id": 47199440872,
+      "name": "Brickwright DOS and CP/M compile matrix",
+      "status": "completed",
+      "conclusion": "success",
+      "run_number": 781,
+      "jobs_url": "https://api.github.com/repos/CrispStrobe/ack/actions/runs/47199440872/jobs",
+      "logs_url": "https://api.github.com/repos/CrispStrobe/ack/actions/runs/47199440872/logs",
+      "workflow_id": 434357050
+    },
+    {
+      "id": 47199440738,
+      "name": "Wasm hosted compiler",
+      "status": "completed",
+      "conclusion": "skipped",
+      "run_number": 652,
+      "jobs_url": "https://api.github.com/repos/CrispStrobe/ack/actions/runs/47199440738/jobs",
+      "logs_url": "https://api.github.com/repos/CrispStrobe/ack/actions/runs/47199440738/logs",
+      "workflow_id": 435551110
+    }
+  ],
+  "jobs": {
+    "linux": [
+      {
+        "id": 144586582735,
+        "name": "build-linux",
+        "runId": 47199426853,
+        "status": "completed",
+        "conclusion": "success",
+        "stepCount": 77,
+        "stepConclusions": {
+          "success": 77
+        },
+        "unsuccessfulSteps": []
+      },
+      {
+        "id": 144586585149,
+        "name": "build-windows",
+        "runId": 47199426853,
+        "status": "completed",
+        "conclusion": "skipped",
+        "stepCount": 0,
+        "stepConclusions": {},
+        "unsuccessfulSteps": []
+      },
+      {
+        "id": 144586585717,
+        "name": "build-macos",
+        "runId": 47199426853,
+        "status": "completed",
+        "conclusion": "skipped",
+        "stepCount": 0,
+        "stepConclusions": {},
+        "unsuccessfulSteps": []
+      }
+    ],
+    "wasm": [
+      {
+        "id": 144586582446,
+        "name": "multi-language-cpm",
+        "runId": 47199427057,
+        "status": "completed",
+        "conclusion": "success",
+        "stepCount": 71,
+        "stepConclusions": {
+          "success": 71
+        },
+        "unsuccessfulSteps": []
+      }
+    ],
+    "numerical": [
+      {
+        "id": 144586582949,
+        "name": "cuf64",
+        "runId": 47199426872,
+        "status": "completed",
+        "conclusion": "success",
+        "stepCount": 15,
+        "stepConclusions": {
+          "success": 15
+        },
+        "unsuccessfulSteps": []
+      }
+    ],
+    "consumers": [
+      {
+        "id": 144586582871,
+        "name": "compile (consumer-pin)",
+        "runId": 47199427035,
+        "status": "completed",
+        "conclusion": "success",
+        "stepCount": 10,
+        "stepConclusions": {
+          "success": 9,
+          "skipped": 1
+        },
+        "unsuccessfulSteps": [
+          {
+            "name": "Build and compile the candidate fork head",
+            "status": "completed",
+            "conclusion": "skipped",
+            "number": 6
+          }
+        ]
+      },
+      {
+        "id": 144586583485,
+        "name": "compile (fork-head)",
+        "runId": 47199427035,
+        "status": "completed",
+        "conclusion": "success",
+        "stepCount": 10,
+        "stepConclusions": {
+          "success": 9,
+          "skipped": 1
+        },
+        "unsuccessfulSteps": [
+          {
+            "name": "Build and compile the established consumer pin",
+            "status": "completed",
+            "conclusion": "skipped",
+            "number": 5
+          }
+        ]
+      }
+    ],
+    "nativePr": [
+      {
+        "id": 144586633455,
+        "name": "build-windows",
+        "runId": 47199440737,
+        "status": "completed",
+        "conclusion": "success",
+        "stepCount": 12,
+        "stepConclusions": {
+          "success": 12
+        },
+        "unsuccessfulSteps": []
+      },
+      {
+        "id": 144586633835,
+        "name": "build-macos",
+        "runId": 47199440737,
+        "status": "completed",
+        "conclusion": "cancelled",
+        "stepCount": 0,
+        "stepConclusions": {},
+        "unsuccessfulSteps": []
+      },
+      {
+        "id": 144586635760,
+        "name": "build-linux",
+        "runId": 47199440737,
+        "status": "completed",
+        "conclusion": "skipped",
+        "stepCount": 0,
+        "stepConclusions": {},
+        "unsuccessfulSteps": []
+      }
+    ]
+  },
+  "earlierMac": {
+    "runId": 47175863337,
+    "attempt": 2,
+    "jobs": [
+      {
+        "id": 144561867921,
+        "name": "build-macos",
+        "runId": 47175863337,
+        "status": "completed",
+        "conclusion": "success",
+        "stepCount": 11,
+        "stepConclusions": {
+          "success": 11
+        },
+        "unsuccessfulSteps": []
+      },
+      {
+        "id": 144561870035,
+        "name": "build-windows",
+        "runId": 47175863337,
+        "status": "completed",
+        "conclusion": "success",
+        "stepCount": 12,
+        "stepConclusions": {
+          "success": 12
+        },
+        "unsuccessfulSteps": []
+      },
+      {
+        "id": 144561872093,
+        "name": "build-linux",
+        "runId": 47175863337,
+        "status": "completed",
+        "conclusion": "skipped",
+        "stepCount": 0,
+        "stepConclusions": {},
+        "unsuccessfulSteps": []
+      }
+    ],
+    "existingRetainedAudit": {
+      "qualifiedHead": "d42044089a6b8bebc420cdc2eb4a7f6fe26cf385",
+      "qualifiedTree": "50332b29b07e97d3fb745a96b21e63cff1894ad8",
+      "parents": [
+        "81627adeed23d4f65bbe4de2fd6b3b76e74d815f",
+        "68ea90ee35ea307e9a7d95fd6a3e03864f769403"
+      ],
+      "path": "doc/audit/2026-12-03/w64-integers/reconciliation/continuation-68ea/mac-completed/artifact-review.json"
+    },
+    "limit": "Earlier success does not qualify changed source 333e3903."
+  },
+  "summary": "Current 333e3903 Linux, Wasm, numerical, both consumer jobs and Windows passed. Current Mac cancelled with no listed steps, so native aggregate failed. Earlier 68ea90ee/main81627ade Mac composition passed; keep source identities separate."
+}

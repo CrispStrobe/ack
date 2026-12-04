@@ -1,0 +1,85 @@
+{
+  "schema": "ack-observed-numerical-audit-summary-v1",
+  "recordedAtUtc": "2026-12-03T21:36:43Z",
+  "auditCompletedAtUtc": "2026-12-03T21:33:52.771690+00:00",
+  "artifact": {
+    "id": 15773659679,
+    "runId": 47199426872,
+    "jobId": 144586582949,
+    "name": "ack-c-runtime-333e3903f0c44f0f2d051d59b58579239dd61b38",
+    "sha256": "4d55ed75ce2c85f61c8cbf274aeb764162409b053b68949acc9e03df4ea33779",
+    "bytes": 2069452,
+    "zipMembers": 2411
+  },
+  "source": {
+    "revision": "333e3903f0c44f0f2d051d59b58579239dd61b38",
+    "tree": "fcf07749998e5a6f72630d1559ff820bf0e7132b",
+    "dirty": false
+  },
+  "observedResult": "passed",
+  "recordKind": "Summary transcribed from the completed tool output after the executor became unavailable; not the original full numerical-333e3903-review.json and not a replacement for raw artifact bytes.",
+  "auditor": {
+    "baseRevision": "0f881c242080e0a561dd82c7e9bf9a5a06289a3e",
+    "basePath": "doc/audit/2026-12-03/w64-integers/reconciliation/continuation-68ea/review-numerical-68ea.py",
+    "localName": "review-numerical-333e3903.py",
+    "localSha256": "3cc5759101316733680e4efb9a552286b0415e7b2e1c0185405316a7b21f3664",
+    "adaptation": "Only expected commit/tree, artifact SHA/size/ID, run ID and job ID literals were replaced. Verification rules unchanged."
+  },
+  "checks": {
+    "runtimeCells": 84,
+    "targets": [
+      "linux386",
+      "linux68k"
+    ],
+    "optimizations": [
+      0,
+      1,
+      6
+    ],
+    "fixtures": 14,
+    "constantChecksPerTarget": 147,
+    "constantFrontendRejectionsPerTarget": 48,
+    "constantFrontendAcceptancesPerTarget": 97,
+    "constantRuntimeChecksPerTarget": 2,
+    "linkedAssertionsPerRun": 96,
+    "wrongExpectedOutputControls": 6
+  },
+  "counts": {
+    "assertions": 8555,
+    "pinnedWideHarnessSources": 13,
+    "wideSourceInstances": 306,
+    "wideBinaries": 84,
+    "wideStreams": 528,
+    "wideCommands": 264,
+    "oracleNegativeControls": 6,
+    "wideCells": 84,
+    "compilerFileReceiptComparisons": 84,
+    "constantStreams": 596,
+    "constantArtifacts": 198,
+    "constantFrontendAccepts": 194,
+    "constantSourceInstances": 294,
+    "constantFrontendRejects": 96,
+    "constantRuntimeChecks": 4,
+    "constantCommands": 298,
+    "pinnedConstantHarnessSources": 1,
+    "compilerInventoryEntries": 767,
+    "auditedUniqueZipMembers": 2146,
+    "constantRecordBytesHashBoundUniqueMembers": 1086,
+    "auditedW64MemberBytes": 3792858
+  },
+  "evidenceState": {
+    "originalLocalReport": "/tmp/ack-ci-review-20261203/numerical-333e3903-review.json",
+    "originalLocalSummary": "/tmp/ack-ci-review-20261203/numerical-pr-review-summary.json",
+    "localAccess": "Executor unavailable after successful audit; local report and raw artifact cannot currently be opened or uploaded.",
+    "remoteOriginalArtifact": "https://github.com/CrispStrobe/ack/actions/runs/47199426872",
+    "newWasmAudit": "Incomplete. No complete source/package/matrix audit result for #150 is asserted."
+  },
+  "limitations": [
+    "Retained-byte verification; no fresh compiler or guest rerun.",
+    "Compiler/qemu executables absent from compact artifact; recorded identities checked for consistency rather than executable-byte rehash.",
+    "W64 numerical/constant suites receive independent raw-content audit; other numerical stages retain workflow-only evidence.",
+    "Pure pinned fixture generator definitions evaluated to verify retained generated text/expected bytes; no language-wide conformance claim.",
+    "Job-log retrieval failed with connector Transport closed; clean source receipts and pinned harness bytes provide the recorded binding.",
+    "Pending Mac/Wasm and integration gates remain open."
+  ]
+}

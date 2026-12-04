@@ -1,0 +1,20 @@
+{
+  "id": 15769992054,
+  "node_id": "MDg6QXJ0aWZhY3QxNTc2OTk5MjA1NA==",
+  "name": "ack-em-library-reproducibility-macos-d42044089a6b8bebc420cdc2eb4a7f6fe26cf385",
+  "size_in_bytes": 1379711,
+  "url": "https://api.github.com/repos/CrispStrobe/ack/actions/artifacts/15769992054",
+  "archive_download_url": "https://api.github.com/repos/CrispStrobe/ack/actions/artifacts/15769992054/zip",
+  "expired": false,
+  "digest": "sha256:1b5bf7a970cccb3e8ef061f056671c45de2b7d846a6b6ea336416e1e142f7d96",
+  "created_at": "2026-12-03T20:26:38Z",
+  "updated_at": "2026-12-03T20:26:38Z",
+  "expires_at": "2027-03-03T20:07:56Z",
+  "workflow_run": {
+    "id": 47175863337,
+    "repository_id": 1476300213,
+    "head_repository_id": 1476300213,
+    "head_branch": "work/w64-integer-boundaries-20261203",
+    "head_sha": "68ea90ee35ea307e9a7d95fd6a3e03864f769403"
+  }
+}

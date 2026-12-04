@@ -1,0 +1,148 @@
+# Exact wide-value regression scope
+
+Run the installed native compiler on the existing **32-bit** `linux386` and
+`linux68k` targets. This gate exercises their 64-bit C `long long` values; it
+does not add or qualify a 64-bit target ABI.
+
+```sh
+python3 scripts/test-wide-integers.py \
+  --staging /absolute/compiler/staging \
+  --compiler-source /absolute/compiler/source \
+  --target linux386 --target linux68k \
+  --output /absolute/fresh/evidence
+```
+
+The named QEMU user-mode runners must be available on `PATH`. Missing tools,
+compilation failures, signals, timeouts, wrong output and nonzero guest status
+are failed cells. The script continues after individual failures and writes a
+JSON report after every cell. Each evidence directory contains its actual
+generated/copied inputs, exact expected output, command logs and executable.
+It also records the harness/compiler source identities, staged-file inventory,
+runner hashes and artifact hashes. `--compiler-source` records the supplied
+checkout; the caller must retain the build evidence that binds it to staging.
+
+The default requires all 14 fixtures at `-O0`, `-O1` and `-O6`. Two targets
+therefore make 84 cells. Explicit fixture/optimization selection narrows the
+recorded scope. The eight inherited `tests/plat/long-long` fixtures retain
+their existing `test.c`/`test.h` oracle and EM startup convention (`-.e` at
+linking), requiring exactly `@@FINISHED\n` without failure messages.
+
+The other six fixtures cover literal spellings and exact static values,
+constant/runtime arithmetic, unsigned constant/variable shifts, large unsigned
+and signed divisors, narrow/wide conversions, separate-unit calls with live
+caller values and four live pointers across division helpers, and
+`printf`/`scanf`. Python arbitrary-precision arithmetic
+computes the expected values. The target observer reads bytes through unsigned
+characters, so target 64-bit formatting, shifting, comparisons and repeated
+target-side expected constants do not implement that oracle. The separate
+formatted-I/O fixture checks those interfaces explicitly. A real compiled
+control must match its correct expectation and reject a deliberately changed
+expected value.
+
+New cases use defined arithmetic: unsigned overflow is reduced modulo 2^64,
+shift counts stay in 0..63, signed quotients truncate toward zero, and
+`INT64_MIN / -1` (including remainder) is excluded. Historical inherited
+fixtures keep their original dialect assumptions. No language-wide conformance
+or coverage of every 64-bit operand is inferred from this bounded gate.
+
+## Constant-expression diagnostics
+
+The separate frontend gate checks invalid constant division, remainder and
+shift counts before the compiler performs host arithmetic. It also checks
+valid promotions and operands that must remain unevaluated, including `sizeof`,
+short-circuit expressions and conditional branches:
+
+```sh
+python3 tests/wide-integers/constant-errors.py \
+  --ack /absolute/compiler/staging/bin/ack \
+  --compiler-source "$(git rev-parse HEAD)" \
+  --platform linux386 --runner qemu-i386 \
+  --output /absolute/fresh/constant-evidence
+```
+
+Repeat with `--platform linux68k --runner qemu-m68k` for the other target.
+Each target has 48 required diagnostics, 97 accepted frontend controls and
+two linked execution checks at `-O0`/`-O6`. Omitting `--runner` runs the 145
+frontend checks only; that is the native macOS/Windows CI scope. The source
+revision is caller-declared and recorded separately from the harness revision
+and actual driver/frontend hashes. A compiler crash, timeout or sanitizer
+failure never counts as a successful diagnostic. Reports and generated inputs
+remain in the selected fresh output directory even on failure.
+
+Run the diagnostic capture controls independently with:
+
+```sh
+python3 tests/wide-integers/process-controls.py \
+  --output /absolute/fresh/process-evidence
+```
+
+This exercises real parent/child processes and checks for writes after cleanup
+returns. Windows runs normal/timeout controls; POSIX also checks a signaled
+parent. Output capture uses files and bounded waits. Unconfirmed process-tree
+cleanup fails the diagnostic gate and leaves potentially changing output
+unhashed. The Windows compiler job runs these controls before its build.
+
+The [first boundary audit](../../doc/W64-INTEGER-BOUNDARIES-2026-12-03.md)
+records failures before the repairs, qualification results and remaining W64
+work. The [EM transport audit](../../doc/W64-EM-TRANSPORT-2026-12-03.md) records
+the distinct full-EM load-image and interpreter limits.
+
+## Full EM exact64 constants and comparisons
+
+The next bounded gate targets the full EM assembler/interpreter directly. It
+adds exact `I8`/`U8` initializer bytes and signed/unsigned `CMI8`/`CMU8` comparison
+without changing EM22/EM24/EM44 pointer or address widths. Other eight-byte
+integer arithmetic and conversions retain explicit refusal.
+
+Build the relevant tools and run the parser and complete native gate:
+
+```sh
+make NINJA='ninja -j2' util/misc/+all util/opt/+all util/ass/+all +em-interpreter
+python3 tests/wide-integers/initializer-unit.py \
+  --require-long-bits 64 --output .obj/em64-parser
+python3 tests/wide-integers/em64-values.py \
+  --staging .obj/staging --output .obj/em64-values
+```
+
+The parser harness compiles the actual function extracted from `assci.c` and
+compares its results with Python integers. Pass both `--cflags=-m32` and
+`--require-long-bits 32` to test an actual 32-bit-long host toolchain; that
+requires the host's 32-bit development headers and libraries. Windows uses
+`--require-long-bits 32` for its normal `long` ABI.
+
+For before/after and compatibility proof, build the same tool targets from
+exact baseline `5d761e53bfd296d1a7b65bbce55cebf550f1e4c2` in a separate checkout,
+then supply both its staging path and source path:
+
+```sh
+python3 tests/wide-integers/em64-values.py \
+  --staging .obj/staging \
+  --baseline-staging /absolute/baseline/.obj/staging \
+  --baseline-source /absolute/baseline \
+  --output .obj/em64-values-with-baseline
+```
+
+This proves the original initializer/comparison refusals, unchanged narrow
+images and legacy-reader acceptance of the new byte-data encoding. The normal
+fixtures cover exact initializer bytes, load/store, eight-byte calls/results,
+descriptor splitting, repeats and Python-oracle comparisons in plain,
+`em_opt` and `em_opt2` routes. Deliberately wrong expectations and unsupported
+operations must produce the exact specified status and diagnostics. Inputs,
+commands, reports and runnable images remain in the output directory.
+
+The public Wasm gate consumes that current-source native report and a built,
+extracted package:
+
+```sh
+python3 scripts/test-wasm-em64.py \
+  --package .obj/wasm/extracted \
+  --native-report .obj/em64-values/qualification.json \
+  --browser chromium --output .obj/em64-hosts/chromium
+```
+
+Repeat for Firefox and WebKit with `--skip-node` to avoid rerunning the Node
+pass. The gate checks source and image identities before actual public-runner
+execution. EM22 and EM44 execute; EM24 must refuse before execution. A native
+pass does not qualify the Wasm module or any browser. The
+[implementation receipt](../../doc/EM64-VALUES-2026-12-03.md) records the exact
+qualified sources and outstanding gates.
