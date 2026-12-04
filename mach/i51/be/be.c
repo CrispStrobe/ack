@@ -150,6 +150,8 @@ static int idata_name(const char* s)
 /* Whether the data label of p lives in idata. */
 static int is_idata(struct e_instr* p)
 {
+	if (p->em_argtype == sof_ptyp && !strncmp(p->em_dnam, ".Oi_", 4))
+		return 1; /* a byte local of a static variant (ovl.h) */
 	if (p->em_argtype == nof_ptyp)
 		return p->em_dlb >= 0 && p->em_dlb < niddlb && iddlb[p->em_dlb];
 	if (p->em_argtype == sof_ptyp)
@@ -164,7 +166,9 @@ static const char* idata_addr(struct e_instr* p, int i)
 	static int j;
 	long off = (long)(p->em_off & 0xffff) + i;
 	j = (j + 1) & 3;
-	if (p->em_argtype == nof_ptyp)
+	if (p->em_argtype == sof_ptyp && !strncmp(p->em_dnam, ".Oi_", 4))
+		snprintf(buf[j], sizeof(buf[j]), "0x%03lx", 0x700 + off); /* OVL_FAKE (ovl.h) */
+	else if (p->em_argtype == nof_ptyp)
 		snprintf(buf[j], sizeof(buf[j]), ".D%ld+%ld", (long)p->em_dlb, off);
 	else
 		snprintf(buf[j], sizeof(buf[j]), "%s%s+%ld", dpfx(p->em_dnam), p->em_dnam, off);

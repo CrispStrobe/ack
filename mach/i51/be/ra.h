@@ -2636,12 +2636,18 @@ static int ra_mnem(struct e_instr* p)
 				/* a variable in idata (idata_scan): read lazily */
 				if (nv == MAXV)
 					flush_n(1);
+				vs[nv].v = (long)(p->em_off & 0xffff);
 				if (p->em_argtype == nof_ptyp)
 					snprintf(vs[nv].s, sizeof(vs[nv].s), ".D%ld", (long)p->em_dlb);
+				else if (!strncmp(p->em_dnam, ".Oi_", 4))
+				{
+					/* a static variant's byte local: its placeholder */
+					snprintf(vs[nv].s, sizeof(vs[nv].s), "0x%03lx", OVL_FAKE + vs[nv].v);
+					vs[nv].v = 0;
+				}
 				else
 					snprintf(vs[nv].s, sizeof(vs[nv].s), "%s%s", dpfx(p->em_dnam), p->em_dnam);
 				vs[nv].k = VL;
-				vs[nv].v = (long)(p->em_off & 0xffff);
 				vs[nv].byte = idata_byte(p);
 				vs[nv].hi = vs[nv].byte ? 0x100 : 0;
 				nv++;
@@ -4643,7 +4649,7 @@ static int fold_known_regs(char** ln, size_t n)
 #define ROTBODY 40
 static int rotate_loop(char** ln, size_t i, size_t n)
 {
-	char lh[64], lx[64], op[8], bit[64], buf[1024];
+	char lh[64], lx[64], op[8], bit[72], buf[1024];
 	size_t j, k, e, used;
 	const char* inv;
 	int nc = 0, nb = 0;
