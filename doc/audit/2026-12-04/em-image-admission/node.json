@@ -1,0 +1,122 @@
+[
+  {
+    "model": "em22",
+    "optimize": 0,
+    "name": "format/version-259",
+    "code": "UNSUPPORTED_IMAGE_VERSION",
+    "progress": []
+  },
+  {
+    "model": "em22",
+    "optimize": 0,
+    "name": "unresolved-256",
+    "code": "INVALID_REQUEST",
+    "progress": []
+  },
+  {
+    "model": "em22",
+    "optimize": 0,
+    "name": "short-header",
+    "code": "INVALID_REQUEST",
+    "progress": []
+  },
+  {
+    "model": "em22",
+    "optimize": 0,
+    "name": "valid-after-three-refusals",
+    "sha": "5fd18d7227c650276aaa41122c6345a1f2f5c8dab1cf9087993ffea2fad8f8b5",
+    "bytes": 561,
+    "stdout": "sum=100000\ndiff=40000\nbyte=44\nword=0\nq=-3\nr=-1\nlq=-14285\nlr=-5\nind=7\n",
+    "exitCode": 42
+  },
+  {
+    "model": "em22",
+    "optimize": 1,
+    "name": "format/version-259",
+    "code": "UNSUPPORTED_IMAGE_VERSION",
+    "progress": []
+  },
+  {
+    "model": "em22",
+    "optimize": 1,
+    "name": "unresolved-256",
+    "code": "INVALID_REQUEST",
+    "progress": []
+  },
+  {
+    "model": "em22",
+    "optimize": 1,
+    "name": "short-header",
+    "code": "INVALID_REQUEST",
+    "progress": []
+  },
+  {
+    "model": "em22",
+    "optimize": 1,
+    "name": "valid-after-three-refusals",
+    "sha": "5fd18d7227c650276aaa41122c6345a1f2f5c8dab1cf9087993ffea2fad8f8b5",
+    "bytes": 561,
+    "stdout": "sum=100000\ndiff=40000\nbyte=44\nword=0\nq=-3\nr=-1\nlq=-14285\nlr=-5\nind=7\n",
+    "exitCode": 42
+  },
+  {
+    "model": "em44",
+    "optimize": 0,
+    "name": "format/version-259",
+    "code": "UNSUPPORTED_IMAGE_VERSION",
+    "progress": []
+  },
+  {
+    "model": "em44",
+    "optimize": 0,
+    "name": "unresolved-256",
+    "code": "INVALID_REQUEST",
+    "progress": []
+  },
+  {
+    "model": "em44",
+    "optimize": 0,
+    "name": "short-header",
+    "code": "INVALID_REQUEST",
+    "progress": []
+  },
+  {
+    "model": "em44",
+    "optimize": 0,
+    "name": "valid-after-three-refusals",
+    "sha": "33151e22aaf72fcbbee8a407e1f1643310bd1edea8cbee45f3b96abf40122843",
+    "bytes": 549,
+    "stdout": "sum=42\ndiff=38\nbyte=44\nhalf=0\nq=-3\nr=-1\nind=7\n",
+    "exitCode": 42
+  },
+  {
+    "model": "em44",
+    "optimize": 1,
+    "name": "format/version-259",
+    "code": "UNSUPPORTED_IMAGE_VERSION",
+    "progress": []
+  },
+  {
+    "model": "em44",
+    "optimize": 1,
+    "name": "unresolved-256",
+    "code": "INVALID_REQUEST",
+    "progress": []
+  },
+  {
+    "model": "em44",
+    "optimize": 1,
+    "name": "short-header",
+    "code": "INVALID_REQUEST",
+    "progress": []
+  },
+  {
+    "model": "em44",
+    "optimize": 1,
+    "name": "valid-after-three-refusals",
+    "sha": "33151e22aaf72fcbbee8a407e1f1643310bd1edea8cbee45f3b96abf40122843",
+    "bytes": 549,
+    "stdout": "sum=42\ndiff=38\nbyte=44\nhalf=0\nq=-3\nr=-1\nind=7\n",
+    "exitCode": 42
+  }
+]

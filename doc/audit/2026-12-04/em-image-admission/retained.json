@@ -1,0 +1,22 @@
+{
+  "inputs": 39,
+  "unique": 13,
+  "observations": {
+    "baseline": {
+      "intact": 39,
+      "version-2": 39,
+      "version-4": 39,
+      "version-259": 39,
+      "unresolved": 39,
+      "short-header": 39
+    },
+    "candidate": {
+      "intact": 39,
+      "version-2": 39,
+      "version-4": 39,
+      "version-259": 39,
+      "unresolved": 39,
+      "short-header": 39
+    }
+  }
+}
